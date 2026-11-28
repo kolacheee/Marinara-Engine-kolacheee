@@ -1,0 +1,131 @@
+# Round 27 layered-sprite proof of concept
+
+## Deliverables and method
+
+- `base.png`: kept base attempt 3.
+- `edit-hair-short.png`: kept edit attempt 1.
+- `edit-hair-long.png`: kept edit attempt 1.
+- `edit-hair-tied.png`: kept edit attempt 1.
+- `edit-outfit-a.png`: kept edit attempt 1.
+- `edit-outfit-b.png`: kept edit attempt 3.
+
+Used the built-in image tool, with one complete sheet per call: 3 base calls and 7 edit calls, 10 calls total. Each base call attached only `style-ref/r26-style.png` as a style reference. Every layer call attached only the selected `out/base.png` as the image to edit; no layer was generated from scratch or edited from another layer. The output files are complete edited sheets on magenta, not extracted transparent layers.
+
+The image service saved its raw output in its default generated-image directory; selected files were copied unchanged into this folder. Local output and scratch writes were confined to this project. No local keying, resizing, image diffing, recolouring, compositing, palette reduction or other image processing was performed. Review was visual only. Discarded attempts are retained in `scratch/`.
+
+## Selection and honest observations
+
+### Base
+
+1. Rejected attempt 1 (`scratch/base-attempt-1.png`): consistent identity and baseline, but too tall in proportion and the two passing poses did not clearly exchange near and far legs.
+2. Rejected attempt 2 (`scratch/base-attempt-2.png`): larger heads and improved passing poses, but the contact poses in columns 3 and 5 repeated the same near-leg-forward arrangement.
+3. Kept attempt 3 (`out/base.png`): six well-separated figures, consistent bald character and scale, approximately aligned ground contact, and visibly opposite near/far leg ordering in both contact and passing pairs. Neutral expression and readable eyes. This was the strongest of the three permitted attempts.
+
+Remaining base limitations: the body is somewhat taller than an exact three-head ratio; the side views retain a stylised visible facial plane. The standing side-view arm is mostly down beside the torso rather than strongly separated. Skin is visually warm medium and the undergarments grey with a cool cast, but exact four-colour counts and exact background RGB were not measured. The walk has distinguishable contact/passing phases, though its animation smoothness has not been tested.
+
+### Hair edits
+
+All three first attempts were kept because they added the requested hair to all six figures without obvious gross movement, resizing, pose substitution or facial redraw on visual inspection. Short hair has chunky swept clumps; long hair extends well below the shoulders; tied hair uses a high bun. All read as brown, although exact identical palettes between separate edits were not verified.
+
+Faces, exposed body shapes, hand positions, undergarments, feet and the baseline appear stable. Long hair legitimately occludes shoulders/back regions and adjacent magenta. Visual inspection cannot establish that the other pixels are identical. No numerical preservation claim is made.
+
+### Outfit A
+
+Kept attempt 1: teal tunic and trousers with a brown belt and boots on all six figures. Bald heads and exposed arms/hands appear in their original locations, with no obvious facial or body-scale drift. The garments necessarily replace covered undergarment/leg pixels and enlarge silhouettes slightly. The trousers make near/far leg shading less conspicuous than in the base. Exact preservation outside the additions remains unverified.
+
+### Outfit B
+
+1. Rejected attempt 1 (`scratch/edit-outfit-b-attempt-1.png`): coat, tails, scarf and boots were present, but exposed far-leg skin was visibly lightened, especially the raised leg in column 4. This changed the base's near/far shading.
+2. Rejected attempt 2 (`scratch/edit-outfit-b-attempt-2.png`): restored the dark far-leg arrangement, but exposed thigh/knee shading was visibly simplified or repainted.
+3. Kept attempt 3: judged the closest visual match overall after explicitly emphasizing locked skin clusters and hand outlines. Near/far leg tones and figure placement are preserved at a broad visual level, with coat tails, scarf and boots on every figure. Some original exposed skin highlight/shadow patches still appear simplified, especially on the walking thighs/knees. This is a visual selection, not a measured least-pixel-change result.
+
+The coat edit did **not** demonstrate strict pixel-for-pixel preservation. Head positions, facial expressions and overall poses look stable, but local skin drift remains after the attempt limit. Hair and tunic edits look more stable; none has been proved pixel-identical outside the additions. These files are suitable for the separately planned extraction/diff evaluation, not a guarantee of interchangeable production layers.
+
+## Exact prompts
+
+### Base attempt 1
+
+```text
+Use case: stylized-concept. Create ONE pixel-art base body sprite sheet, exactly SIX full-body figures in ONE horizontal row. Attached image is STYLE REFERENCE ONLY: borrow approximately three-head adult proportions, slim legs, crisp square pixel clusters, four-tone shading lit upper left and selective dark outlines. Do not copy any of its five characters, hair, clothing, props or poses.
+Subject: ONE identical average adult, slim-to-medium build, bald, neutral face, clear medium-brown eyes, warm medium skin using four shades, plain fitted grey sleeveless undergarment top and fitted grey undergarment shorts, bare feet. Same identity, head dimensions, torso length, limb lengths, scale and palette in every frame.
+Left to right: (1) front three-quarter standing, (2) strict side view facing RIGHT standing, (3) strict side view facing RIGHT walking contact with near leg forward and far leg back, (4) walking passing with near leg supporting under body and far knee bent moving forward, (5) opposite walking contact with far leg forward and near leg back, (6) opposite walking passing with far leg supporting and near knee bent moving forward. Four distinct coherent frames of a walk cycle, with corresponding opposing arm swing and far limbs shaded darker. Standing arms slightly away from torso. Keep all six at the same scale, well separated, complete feet and heads, aligned on ONE ground baseline. Single wide landscape canvas, ample magenta margins and space around each figure for future hair and clothing additions. Flat solid #FF00FF background, no ground line drawn, no shadows, no labels, no text, no props, nothing else. Crisp pixel art matching the reference's cluster language.
+```
+
+### Base attempt 2
+
+```text
+Use case: stylized-concept. Create ONE pixel-art base body sprite sheet, exactly SIX full-body figures in ONE horizontal row. Attached image is STYLE REFERENCE ONLY: borrow approximately three-head adult proportions, slim legs, crisp square pixel clusters, four-tone shading lit upper left and selective dark outlines. Do not copy any of its five characters, hair, clothing, props or poses.
+Subject: ONE identical average adult, slim-to-medium build, bald, neutral face, clear medium-brown eyes, warm medium skin using four shades, plain fitted grey sleeveless undergarment top and fitted grey undergarment shorts, bare feet. Same identity, head dimensions, torso length, limb lengths, scale and palette in every frame.
+Left to right: (1) front three-quarter standing, (2) strict side view facing RIGHT standing, (3) strict side view facing RIGHT walking contact with near leg forward and far leg back, (4) walking passing with near leg supporting under body and far knee bent moving forward, (5) opposite walking contact with far leg forward and near leg back, (6) opposite walking passing with far leg supporting and near knee bent moving forward. Four distinct coherent frames of a walk cycle, with corresponding opposing arm swing and far limbs shaded darker. Standing arms slightly away from torso. Keep all six at the same scale, well separated, complete feet and heads, aligned on ONE ground baseline. Single wide landscape canvas, ample magenta margins and space around each figure for future hair and clothing additions. Flat solid #FF00FF background, no ground line drawn, no shadows, no labels, no text, no props, nothing else. Crisp pixel art matching the reference's cluster language.
+Critical corrections for this fresh redraw: make the body shorter with a larger head so full height is approximately THREE heads, like the style reference. The final two passing poses MUST have opposite near/far limb ordering: frame 4 has the LIGHTER NEAR leg straight supporting on ground and the DARKER FAR leg raised bent forward; frame 6 has the DARKER FAR leg straight supporting on ground and the LIGHTER NEAR leg raised bent forward. Frame 4 near arm forward, frame 6 near arm back. These are two different halves of a cycle, never duplicate the same passing pose.
+```
+
+### Base attempt 3 — kept
+
+```text
+Use case: stylized-concept. Create ONE pixel-art base body sprite sheet, exactly SIX full-body figures in ONE horizontal row. Attached image is STYLE REFERENCE ONLY: borrow approximately three-head adult proportions, slim legs, crisp square pixel clusters, four-tone shading lit upper left and selective dark outlines. Do not copy any of its five characters, hair, clothing, props or poses.
+Subject: ONE identical average adult, slim-to-medium build, bald, neutral face, clear medium-brown eyes, warm medium skin using four shades, plain fitted grey sleeveless undergarment top and fitted grey undergarment shorts, bare feet. Same identity, head dimensions, torso length, limb lengths, scale and palette in every frame.
+Left to right: (1) front three-quarter standing, (2) strict side view facing RIGHT standing, (3) strict side view facing RIGHT walking contact with near leg forward and far leg back, (4) walking passing with near leg supporting under body and far knee bent moving forward, (5) opposite walking contact with far leg forward and near leg back, (6) opposite walking passing with far leg supporting and near knee bent moving forward. Four distinct coherent frames of a walk cycle, with corresponding opposing arm swing and far limbs shaded darker. Standing arms slightly away from torso. Keep all six at the same scale, well separated, complete feet and heads, aligned on ONE ground baseline. Single wide landscape canvas, ample magenta margins and space around each figure for future hair and clothing additions. Flat solid #FF00FF background, no ground line drawn, no shadows, no labels, no text, no props, nothing else. Crisp pixel art matching the reference's cluster language.
+Critical corrections for this fresh redraw: make the body shorter with a larger head so full height is approximately THREE heads, like the style reference. The final two passing poses MUST have opposite near/far limb ordering: frame 4 has the LIGHTER NEAR leg straight supporting on ground and the DARKER FAR leg raised bent forward; frame 6 has the DARKER FAR leg straight supporting on ground and the LIGHTER NEAR leg raised bent forward. Frame 4 near arm forward, frame 6 near arm back. These are two different halves of a cycle, never duplicate the same passing pose.
+Highest priority: contact frames 3 and 5 must ALSO be visibly opposite. In frame 3 the LIGHT near thigh and shin extend diagonally FORWARD to the right foot, and the DARK far leg extends backward left. In frame 5 the LIGHT near thigh and shin extend diagonally BACKWARD to the left foot, and the DARK far leg extends diagonally forward right. Frame 3 LIGHT near arm swings back-left; frame 5 LIGHT near arm swings forward-right. Do not duplicate contact frames 3 and 5. Frame 4 LIGHT near arm forward-right; frame 6 LIGHT near arm back-left. Use consistent light-near/dark-far shading to make the alternating limbs unambiguous. No smiling expression.
+```
+
+### hair-short — attempt 1 — kept
+
+```text
+Edit only by adding short stylised hair with clear clumps, in a single neutral mid-brown palette of four shades to all six figures. Keep every body, face, pose, position, size, colour and the background exactly the same pixel for pixel.
+Use case: identity-preserve. The attached out/base.png is the sole image to EDIT, not a style reference. This is an additive sprite-layer experiment: retain the exact canvas dimensions and six figure registrations. Add new pixels only where the requested addition overlays the body or extends into adjacent magenta. Do not regenerate, clean up, restyle, relight, reposition or resize any existing figure. All exposed skin, eyes, eyebrows, ears, facial expressions, hands, limbs, undergarments, silhouettes outside the addition, and background must be copied exactly from the input. Preserve the four distinct walk poses including near/far limb shading. Match the base's crisp pixel clusters, selective dark outline and upper-left four-tone shading. No text, props, ground shadow or other additions.
+Addition details: Keep the hairstyle short with distinct chunky sculpted clumps. Add no accessories or facial hair. Hair must not cover the eyes.
+```
+
+### hair-long — attempt 1 — kept
+
+```text
+Edit only by adding long hair past the shoulders, in a single neutral mid-brown palette of four shades to all six figures. Keep every body, face, pose, position, size, colour and the background exactly the same pixel for pixel.
+Use case: identity-preserve. The attached out/base.png is the sole image to EDIT, not a style reference. This is an additive sprite-layer experiment: retain the exact canvas dimensions and six figure registrations. Add new pixels only where the requested addition overlays the body or extends into adjacent magenta. Do not regenerate, clean up, restyle, relight, reposition or resize any existing figure. All exposed skin, eyes, eyebrows, ears, facial expressions, hands, limbs, undergarments, silhouettes outside the addition, and background must be copied exactly from the input. Preserve the four distinct walk poses including near/far limb shading. Match the base's crisp pixel clusters, selective dark outline and upper-left four-tone shading. No text, props, ground shadow or other additions.
+Addition details: Keep the face readable and add flowing chunky hair clumps past the shoulders. Add no accessories or facial hair.
+```
+
+### hair-tied — attempt 1 — kept
+
+```text
+Edit only by adding hair tied up in a high bun, in a single neutral mid-brown palette of four shades to all six figures. Keep every body, face, pose, position, size, colour and the background exactly the same pixel for pixel.
+Use case: identity-preserve. The attached out/base.png is the sole image to EDIT, not a style reference. This is an additive sprite-layer experiment: retain the exact canvas dimensions and six figure registrations. Add new pixels only where the requested addition overlays the body or extends into adjacent magenta. Do not regenerate, clean up, restyle, relight, reposition or resize any existing figure. All exposed skin, eyes, eyebrows, ears, facial expressions, hands, limbs, undergarments, silhouettes outside the addition, and background must be copied exactly from the input. Preserve the four distinct walk poses including near/far limb shading. Match the base's crisp pixel clusters, selective dark outline and upper-left four-tone shading. No text, props, ground shadow or other additions.
+Addition details: Use a clear large stylised bun and sculpted hair clumps, with no accessory or facial hair. Keep the eyes uncovered.
+```
+
+### outfit-a — attempt 1 — kept
+
+```text
+Edit only by adding a tunic, trousers and boots over the undergarments, using one main cloth colour plus a belt to all six figures. Keep every body, face, pose, position, size, colour and the background exactly the same pixel for pixel.
+Use case: identity-preserve. The attached out/base.png is the sole image to EDIT, not a style reference. This is an additive sprite-layer experiment: retain the exact canvas dimensions and six figure registrations. Add new pixels only where the requested addition overlays the body or extends into adjacent magenta. Do not regenerate, clean up, restyle, relight, reposition or resize any existing figure. All exposed skin, eyes, eyebrows, ears, facial expressions, hands, limbs, undergarments, silhouettes outside the addition, and background must be copied exactly from the input. Preserve the four distinct walk poses including near/far limb shading. Match the base's crisp pixel clusters, selective dark outline and upper-left four-tone shading. No text, props, ground shadow or other additions.
+Addition details: Use muted teal as the single main cloth colour for tunic and trousers, a simple brown belt and brown boots. Keep the heads bald. Preserve original bare hands and their exact positions, body pose and leg silhouettes underneath the added garments.
+```
+
+### outfit-b — attempt 1
+
+```text
+Edit only by adding a long coat with tails, a scarf and boots over the undergarments to all six figures. Keep every body, face, pose, position, size, colour and the background exactly the same pixel for pixel.
+Use case: identity-preserve. The attached out/base.png is the sole image to EDIT, not a style reference. This is an additive sprite-layer experiment: retain the exact canvas dimensions and six figure registrations. Add new pixels only where the requested addition overlays the body or extends into adjacent magenta. Do not regenerate, clean up, restyle, relight, reposition or resize any existing figure. All exposed skin, eyes, eyebrows, ears, facial expressions, hands, limbs, undergarments, silhouettes outside the addition, and background must be copied exactly from the input. Preserve the four distinct walk poses including near/far limb shading. Match the base's crisp pixel clusters, selective dark outline and upper-left four-tone shading. No text, props, ground shadow or other additions.
+Addition details: Use a muted deep-blue coat with distinct long split tails, a warm ochre scarf and brown boots. Keep heads bald, the original grey undergarments wherever exposed, and original bare hands and their exact positions. Coat tails follow each existing walk pose without moving limbs.
+```
+
+### outfit-b — attempt 2
+
+```text
+Edit only by adding a long coat with tails, a scarf and boots over the undergarments to all six figures. Keep every body, face, pose, position, size, colour and the background exactly the same pixel for pixel.
+Use case: identity-preserve. The attached out/base.png is the sole image to EDIT, not a style reference. This is an additive sprite-layer experiment: retain the exact canvas dimensions and six figure registrations. Add new pixels only where the requested addition overlays the body or extends into adjacent magenta. Do not regenerate, clean up, restyle, relight, reposition or resize any existing figure. All exposed skin, eyes, eyebrows, ears, facial expressions, hands, limbs, undergarments, silhouettes outside the addition, and background must be copied exactly from the input. Preserve the four distinct walk poses including near/far limb shading. Match the base's crisp pixel clusters, selective dark outline and upper-left four-tone shading. No text, props, ground shadow or other additions.
+Addition details: Use a muted deep-blue coat with distinct long split tails, a warm ochre scarf and brown boots. Keep heads bald, the original grey undergarments wherever exposed, and original bare hands and their exact positions. Coat tails follow each existing walk pose without moving limbs.
+Critical preservation instruction: do not repaint or brighten exposed legs. In frame 4, the bent raised FAR thigh and knee must remain the original DARK BROWN skin, not light skin. In frame 3, the backward FAR leg must also retain its original dark brown. In frame 5 the forward FAR leg remains dark brown; in frame 6 the supporting FAR leg remains dark brown and raised NEAR leg remains light. Original exposed skin clusters are immutable. Sleeves, scarf, coat and boots can cover pixels, but can never recolour any still-visible skin. Preserve every unoccluded face/hand/leg pixel exactly.
+```
+
+### outfit-b — attempt 3 — kept
+
+```text
+Edit only by adding a long coat with tails, a scarf and boots over the undergarments to all six figures. Keep every body, face, pose, position, size, colour and the background exactly the same pixel for pixel.
+Use case: identity-preserve. The attached out/base.png is the sole image to EDIT, not a style reference. This is an additive sprite-layer experiment: retain the exact canvas dimensions and six figure registrations. Add new pixels only where the requested addition overlays the body or extends into adjacent magenta. Do not regenerate, clean up, restyle, relight, reposition or resize any existing figure. All exposed skin, eyes, eyebrows, ears, facial expressions, hands, limbs, undergarments, silhouettes outside the addition, and background must be copied exactly from the input. Preserve the four distinct walk poses including near/far limb shading. Match the base's crisp pixel clusters, selective dark outline and upper-left four-tone shading. No text, props, ground shadow or other additions.
+Addition details: Use a muted deep-blue coat with distinct long split tails, a warm ochre scarf and brown boots. Keep heads bald, the original grey undergarments wherever exposed, and original bare hands and their exact positions. Coat tails follow each existing walk pose without moving limbs.
+Critical preservation instruction: do not repaint or brighten exposed legs. In frame 4, the bent raised FAR thigh and knee must remain the original DARK BROWN skin, not light skin. In frame 3, the backward FAR leg must also retain its original dark brown. In frame 5 the forward FAR leg remains dark brown; in frame 6 the supporting FAR leg remains dark brown and raised NEAR leg remains light. Original exposed skin clusters are immutable. Sleeves, scarf, coat and boots can cover pixels, but can never recolour any still-visible skin. Preserve every unoccluded face/hand/leg pixel exactly.
+Treat this as painting garment pixels over an otherwise locked existing bitmap. Preserve the original blocky highlight and shadow patches on exposed knees and thighs; no smoothing or new gradients, no new antialiasing and no new skin shading. Preserve the exact hand/finger outlines and interior pixels. Keep clothing slim and follow the original limb contours. Do not reinterpret the anatomy to fit the clothes. The fixed original bitmap is more important than a polished garment illustration.
+```
+
