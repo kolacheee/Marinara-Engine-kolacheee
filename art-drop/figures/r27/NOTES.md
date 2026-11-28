@@ -21,3 +21,10 @@ Raw-image scale: the shifts are in 1744x902 image pixels (about 11 image px per 
 - Alignment: the method works. Image edits of one base sheet stayed fixed (0-1 px) on every pose, so each layer fits all six frames, including the walk.
 - Recolouring works for skin, hair and eyes from Codex's own colours: 6 skin tones, 6 hair colours and 4 eye colours composite cleanly (02-random-npcs.png, 03-creator-strip.png).
 - Weak spots: outfit A barely changed the grey undergarment top, so it reads as trousers and boots under the base vest rather than a tunic. Cloth recolouring by hue shift also shifts belts and boots, so a real version needs separate ramps per garment part. Eye recolour is small (about 1,800 raw pixels in all six poses) and subtle at 1x. The coat edit carries a little skin-shading drift on the face. Front three-quarter only: side and walk use the same layers (04-combo*-all-frames.png, 05-combo*-walk.gif).
+
+## Update (fixes after review)
+- Outfit A redone as a real long-sleeved tunic that fully covers the undershirt (raw-edits/edit-outfit-a2.png). Drift: 0,0 px on all six poses; face-band pixels changed 3.1%, 3.7%, 3.5%, 3.7%, 3.5%, 3.2%.
+- Hair recolour now maps every hair pixel by luminance onto a 5-tone ramp per colour (black, auburn, blonde, silver, blue; brown is Codex's own), so no source hue (orange specks) survives.
+- Eyes use natural colours (hazel-brown, green, blue, grey), saturation capped. Cloth recolours use muted absolute hues (teal, wine, moss, navy) with saturation and value capped inside r26's range.
+- Layer extraction now closes and fills each outfit layer so no base skin shows through gaps in clothes.
+- Still one colour per outfit: belts and boots take the cloth colour; a full version needs separate ramps per garment part.

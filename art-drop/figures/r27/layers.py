@@ -21,7 +21,7 @@ for i,c in enumerate(cols):
 if inside and len(cols)-s>20: segs.append((s,len(cols)))
 rows=np.where(bm.any(1))[0]; Y0,Y1=rows.min(),rows.max()+1
 report={"figures":len(segs),"segments":segs}
-EDITS=["edit-hair-short","edit-hair-long","edit-hair-tied","edit-outfit-a","edit-outfit-b"]
+EDITS=["edit-hair-short","edit-hair-long","edit-hair-tied","edit-outfit-a","edit-outfit-a2","edit-outfit-b"]
 layers={}
 for e in EDITS:
     if not os.path.exists(f"{W}/out/{e}.png"): continue
@@ -50,6 +50,7 @@ for e in EDITS:
         diff=(np.abs(bc-ec).max(-1)>48)
         lay=emc&(diff|~bmc)
         lay=ndimage.binary_opening(lay,iterations=1)
+        lay=ndimage.binary_fill_holes(ndimage.binary_closing(lay,iterations=(10 if "outfit" in e else 2)))&emc
         h=bc.shape[0]; face=np.zeros_like(bmc); face[int(h*0.05):int(h*0.30)]=True
         body_changed=(diff&bmc&emc)
         legs=np.zeros_like(bmc); legs[int(h*0.6):]=True

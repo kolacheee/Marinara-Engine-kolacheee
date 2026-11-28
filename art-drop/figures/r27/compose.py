@@ -5,6 +5,7 @@ from scipy import ndimage
 W=os.path.expanduser("~/Downloads/figure-samples/r27"); P=W+"/proc"; O=W+"/deliver"; os.makedirs(O+"/layers",exist_ok=True)
 base=np.load(P+"/base.npy"); bm=np.load(P+"/bm.npy"); g=json.load(open(P+"/geom.json")); segs=g["segs"]; Y0,Y1=g["Y"]
 L={n:np.asarray(Image.open(f"{P}/layer-{n}.png")).copy() for n in ("hair-short","hair-long","hair-tied","outfit-a","outfit-b")}
+if os.path.exists(f"{P}/layer-outfit-a2.png"): L["outfit-a"]=np.asarray(Image.open(f"{P}/layer-outfit-a2.png")).copy()
 f=base/255.0; mx=f.max(-1); mn=f.min(-1); V=mx; S=np.where(mx>0,(mx-mn)/np.maximum(mx,1e-6),0)
 lum=base.mean(-1)
 # eye mask: near eye whites in the face band of each figure
@@ -21,32 +22,37 @@ def recol(img,mask,h=None,smul=1.0,vmul=1.0,sset=None):
         r,gg,b=img[y,x]/255.0; hh,ss,vv=colorsys.rgb_to_hsv(r,gg,b)
         if vv<0.22: continue           # keep outline and darkest marks
         if h is not None: hh=h
-        ss=min(1,(sset if sset is not None else ss*smul)*(1 if sset is None else 1)); vv=min(1,vv*vmul)
+        ss=min(0.8,(sset if sset is not None else ss*smul)); vv=min(0.9,vv*vmul)
         out[y,x]=[int(c*255) for c in colorsys.hsv_to_rgb(hh,ss,vv)]
     return out
 SKIN={"very light":(None,0.55,1.12),"light":(None,0.78,1.05),"medium":(None,1.0,1.0),"tan":(None,1.0,0.84),"dark":(None,0.95,0.62),"very dark":(None,0.9,0.46)}
-HAIR={"black":(0.07,0.30,0.38),"brown":(None,1.0,1.0),"auburn":(0.025,1.25,1.05),"blonde":(0.12,0.85,1.45),"silver":(0.6,0.06,1.55),"blue":(0.6,1.1,0.9)}
-EYE={"brown":(None,1.0,1.0),"green":(0.32,1.0,1.0),"blue":(0.58,1.0,1.1),"grey":(0.6,0.12,1.15)}
-CLOTH={"as drawn":0.0,"teal":0.45,"wine":0.9,"moss":0.25,"navy":0.6}
+HAIR={"black":["#1c1a22","#2b2832","#3d3946","#57525f","#736d7a"],"brown":None,"auburn":["#3a1a14","#6a2a1c","#96402a","#b9603a","#d68a5a"],"blonde":["#5e4520","#93702f","#c49a45","#e0c06a","#f2dc9a"],"silver":["#3e4048","#6c707a","#9a9ea8","#c4c8d0","#e6e8ee"],"blue":["#1c2440","#2a3a6a","#3c5494","#5a76b8","#86a0d4"]}
+def hexs(r): return np.array([[int(h[i:i+2],16) for i in (1,3,5)] for h in r],float)
+def hair_ramp(rgb,m,ramp):
+    out=rgb.copy(); l=rgb.mean(-1); v=l[m]; lo,hi=np.percentile(v,2),np.percentile(v,98); R=hexs(ramp)
+    t=np.clip((l-lo)/max(1,hi-lo),0,1)*(len(R)-1); i=np.floor(t).astype(int).clip(0,len(R)-2); f=(t-i)[...,None]
+    col=R[i]*(1-f)+R[i+1]*f; out[m]=col[m].round().astype(int); return out
+EYE={"hazel-brown":(0.07,0.55,0.9),"green":(0.30,0.45,0.9),"blue":(0.58,0.5,1.0),"grey":(0.6,0.08,1.0)}
+CLOTH={"as drawn":None,"teal":(0.48,0.42),"wine":(0.97,0.5),"moss":(0.21,0.38),"navy":(0.61,0.45)}
 cache={}
 def layer_col(name,hairc=None,cloth=None):
     k=(name,hairc,cloth)
     if k in cache: return cache[k]
     a=L[name]; m=a[...,3]>0; rgb=a[...,:3].astype(int)
-    if hairc:
-        h,s,v=HAIR[hairc]; rgb=recol(rgb,m,h,s,v)
-    if cloth and CLOTH[cloth]:
+    if hairc and HAIR[hairc]:
+        rgb=hair_ramp(rgb,m,HAIR[hairc])
+    if cloth and CLOTH[cloth] is not None:
         out=rgb.copy(); ys,xs=np.where(m)
         for y,x in zip(ys,xs):
             r,gg,b=rgb[y,x]/255.0; hh,ss,vv=colorsys.rgb_to_hsv(r,gg,b)
             if ss<0.25 or vv<0.22: continue
-            out[y,x]=[int(c*255) for c in colorsys.hsv_to_rgb((hh+CLOTH[cloth])%1,ss,vv)]
+            th,ts=CLOTH[cloth]; out[y,x]=[int(c*255) for c in colorsys.hsv_to_rgb(th,min(ss,ts),min(vv,0.72))]
         rgb=out
     cache[k]=(rgb,m); return cache[k]
 def make(skinc,eyec,hair,hairc,outfit,cloth):
     img=base.copy()
     h,s,v=SKIN[skinc]; img=recol(img,skin,h,s,v)
-    h,s,v=EYE[eyec]; img=recol(img,eye,h,s,v)
+    h,s,v=EYE[eyec]; img=recol(img,eye,h,None,v,sset=s)
     alpha=bm.copy()
     for name,kw in ((outfit,{"cloth":cloth}),(hair,{"hairc":hairc})):
         if not name: continue
@@ -63,7 +69,7 @@ def frame(img,alpha,i,H=236):
     fr=Image.new("RGBA",(192,256),(0,0,0,0)); fr.alpha_composite(im,((192-im.width)//2,252-im.height)); return fr
 def grey(fr): bg=Image.new("RGBA",fr.size,(74,70,66,255)); bg.alpha_composite(fr); return bg
 # base first
-img,al=make("medium","brown",None,None,None,None)
+img,al=make("medium","hazel-brown",None,None,None,None)
 strip=Image.new("RGBA",(192*6,256)); [strip.paste(grey(frame(img,al,i)),(192*i,0)) for i in range(6)]; strip.save(O+"/01-base-body.png")
 # layers per frame (raw extracted colours)
 for n in L:
@@ -80,11 +86,11 @@ for k,c in enumerate(combos):
     img,al=make(*c); fr=frame(img,al,0); X=(k%4)*192; Yy=(k//4)*(256+28); grid.alpha_composite(fr,(X,Yy)); d.text((X+4,Yy+258),f"{c[0]}, {c[3] if c[2] else 'bald'} {(c[2] or '').replace('hair-','')}",fill=(255,255,255)); d.text((X+4,Yy+270),f"{c[1]} eyes, {c[4]} {c[5]}",fill=(230,230,230))
 grid.save(O+"/02-random-npcs.png")
 # creator strip: rows vary one option at a time
-rows=[("skin",[("medium","brown","hair-short","brown","outfit-a","as drawn") if False else (s,"brown","hair-short","brown","outfit-a","as drawn") for s in SKIN]),
-      ("hair",[("medium","brown",h,"brown","outfit-a","as drawn") for h in ["hair-short","hair-long","hair-tied",None]]),
-      ("hair colour",[("medium","brown","hair-long",c,"outfit-a","as drawn") for c in HAIR]),
+rows=[("skin",[("medium","hazel-brown","hair-short","brown","outfit-a","as drawn") if False else (s,"hazel-brown","hair-short","brown","outfit-a","as drawn") for s in SKIN]),
+      ("hair",[("medium","hazel-brown",h,"brown","outfit-a","as drawn") for h in ["hair-short","hair-long","hair-tied",None]]),
+      ("hair colour",[("medium","hazel-brown","hair-long",c,"outfit-a","as drawn") for c in HAIR]),
       ("eyes",[("medium",e,"hair-short","brown","outfit-a","as drawn") for e in EYE]),
-      ("outfit",[("medium","brown","hair-short","brown",o,cl) for o in ("outfit-a","outfit-b") for cl in ("as drawn","teal","wine")])]
+      ("outfit",[("medium","hazel-brown","hair-short","brown",o,cl) for o in ("outfit-a","outfit-b") for cl in ("as drawn","teal","wine")])]
 cw=6; cr=Image.new("RGBA",(140+192*cw,(256+16)*len(rows)),(74,70,66,255)); d=ImageDraw.Draw(cr)
 for r,(lab,cs) in enumerate(rows):
     d.text((8,r*(256+16)+120),lab,fill=(255,255,255))

@@ -226,6 +226,56 @@
    "changed_pct_face_band": 3.2
   }
  ],
+ "edit-outfit-a2": [
+  {
+   "shift_px": [
+    0,
+    0
+   ],
+   "mean_diff_in_check_region": 10.1,
+   "changed_pct_face_band": 3.1
+  },
+  {
+   "shift_px": [
+    0,
+    0
+   ],
+   "mean_diff_in_check_region": 10.5,
+   "changed_pct_face_band": 3.7
+  },
+  {
+   "shift_px": [
+    0,
+    0
+   ],
+   "mean_diff_in_check_region": 10.3,
+   "changed_pct_face_band": 3.5
+  },
+  {
+   "shift_px": [
+    0,
+    0
+   ],
+   "mean_diff_in_check_region": 10.1,
+   "changed_pct_face_band": 3.7
+  },
+  {
+   "shift_px": [
+    0,
+    0
+   ],
+   "mean_diff_in_check_region": 10.1,
+   "changed_pct_face_band": 3.5
+  },
+  {
+   "shift_px": [
+    0,
+    0
+   ],
+   "mean_diff_in_check_region": 9.6,
+   "changed_pct_face_band": 3.2
+  }
+ ],
  "edit-outfit-b": [
   {
    "shift_px": [
