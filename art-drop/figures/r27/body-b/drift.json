@@ -1,0 +1,279 @@
+{
+ "figures": 6,
+ "segments": [
+  [
+   77,
+   323
+  ],
+  [
+   462,
+   615
+  ],
+  [
+   737,
+   1044
+  ],
+  [
+   1144,
+   1349
+  ],
+  [
+   1448,
+   1773
+  ],
+  [
+   1844,
+   2098
+  ]
+ ],
+ "edit-hair-short": [
+  {
+   "shift_px": [
+    1,
+    1
+   ],
+   "mean_diff_in_check_region": 14.5,
+   "changed_pct_legs": 4.2
+  },
+  {
+   "shift_px": [
+    0,
+    1
+   ],
+   "mean_diff_in_check_region": 13.9,
+   "changed_pct_legs": 4.0
+  },
+  {
+   "shift_px": [
+    0,
+    0
+   ],
+   "mean_diff_in_check_region": 13.6,
+   "changed_pct_legs": 3.5
+  },
+  {
+   "shift_px": [
+    0,
+    1
+   ],
+   "mean_diff_in_check_region": 12.8,
+   "changed_pct_legs": 2.6
+  },
+  {
+   "shift_px": [
+    0,
+    1
+   ],
+   "mean_diff_in_check_region": 14.3,
+   "changed_pct_legs": 4.3
+  },
+  {
+   "shift_px": [
+    -1,
+    1
+   ],
+   "mean_diff_in_check_region": 14.7,
+   "changed_pct_legs": 5.3
+  }
+ ],
+ "edit-hair-long": [
+  {
+   "shift_px": [
+    0,
+    1
+   ],
+   "mean_diff_in_check_region": 11.1,
+   "changed_pct_legs": 2.5
+  },
+  {
+   "shift_px": [
+    0,
+    1
+   ],
+   "mean_diff_in_check_region": 12.2,
+   "changed_pct_legs": 3.7
+  },
+  {
+   "shift_px": [
+    0,
+    1
+   ],
+   "mean_diff_in_check_region": 11.3,
+   "changed_pct_legs": 3.4
+  },
+  {
+   "shift_px": [
+    0,
+    1
+   ],
+   "mean_diff_in_check_region": 11.1,
+   "changed_pct_legs": 3.2
+  },
+  {
+   "shift_px": [
+    0,
+    1
+   ],
+   "mean_diff_in_check_region": 11.6,
+   "changed_pct_legs": 3.5
+  },
+  {
+   "shift_px": [
+    0,
+    1
+   ],
+   "mean_diff_in_check_region": 11.5,
+   "changed_pct_legs": 2.7
+  }
+ ],
+ "edit-hair-tied": [
+  {
+   "shift_px": [
+    0,
+    0
+   ],
+   "mean_diff_in_check_region": 18.4,
+   "changed_pct_legs": 5.3
+  },
+  {
+   "shift_px": [
+    0,
+    0
+   ],
+   "mean_diff_in_check_region": 17.7,
+   "changed_pct_legs": 3.9
+  },
+  {
+   "shift_px": [
+    1,
+    0
+   ],
+   "mean_diff_in_check_region": 17.1,
+   "changed_pct_legs": 5.5
+  },
+  {
+   "shift_px": [
+    0,
+    0
+   ],
+   "mean_diff_in_check_region": 17.6,
+   "changed_pct_legs": 5.4
+  },
+  {
+   "shift_px": [
+    0,
+    0
+   ],
+   "mean_diff_in_check_region": 20.2,
+   "changed_pct_legs": 5.8
+  },
+  {
+   "shift_px": [
+    0,
+    0
+   ],
+   "mean_diff_in_check_region": 16.0,
+   "changed_pct_legs": 4.4
+  }
+ ],
+ "edit-outfit-a": [
+  {
+   "shift_px": [
+    0,
+    0
+   ],
+   "mean_diff_in_check_region": 10.1,
+   "changed_pct_face_band": 7.6
+  },
+  {
+   "shift_px": [
+    0,
+    0
+   ],
+   "mean_diff_in_check_region": 11.3,
+   "changed_pct_face_band": 8.3
+  },
+  {
+   "shift_px": [
+    0,
+    0
+   ],
+   "mean_diff_in_check_region": 10.3,
+   "changed_pct_face_band": 6.5
+  },
+  {
+   "shift_px": [
+    0,
+    0
+   ],
+   "mean_diff_in_check_region": 9.7,
+   "changed_pct_face_band": 6.6
+  },
+  {
+   "shift_px": [
+    0,
+    0
+   ],
+   "mean_diff_in_check_region": 10.1,
+   "changed_pct_face_band": 6.1
+  },
+  {
+   "shift_px": [
+    0,
+    0
+   ],
+   "mean_diff_in_check_region": 9.7,
+   "changed_pct_face_band": 6.4
+  }
+ ],
+ "edit-outfit-b": [
+  {
+   "shift_px": [
+    0,
+    0
+   ],
+   "mean_diff_in_check_region": 10.6,
+   "changed_pct_face_band": 13.1
+  },
+  {
+   "shift_px": [
+    0,
+    0
+   ],
+   "mean_diff_in_check_region": 11.1,
+   "changed_pct_face_band": 12.8
+  },
+  {
+   "shift_px": [
+    0,
+    0
+   ],
+   "mean_diff_in_check_region": 11.8,
+   "changed_pct_face_band": 12.6
+  },
+  {
+   "shift_px": [
+    0,
+    0
+   ],
+   "mean_diff_in_check_region": 10.8,
+   "changed_pct_face_band": 12.6
+  },
+  {
+   "shift_px": [
+    0,
+    0
+   ],
+   "mean_diff_in_check_region": 11.4,
+   "changed_pct_face_band": 13.2
+  },
+  {
+   "shift_px": [
+    0,
+    0
+   ],
+   "mean_diff_in_check_region": 11.5,
+   "changed_pct_face_band": 12.8
+  }
+ ]
+}

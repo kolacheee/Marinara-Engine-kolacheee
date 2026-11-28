@@ -1,0 +1,70 @@
+{
+ "skin_pixels": 272564,
+ "eye_pixels": 864,
+ "combos": [
+  [
+   "very dark",
+   "grey",
+   "hair-tied",
+   "auburn",
+   "outfit-a",
+   "as drawn"
+  ],
+  [
+   "very light",
+   "blue",
+   "hair-tied",
+   "auburn",
+   "outfit-b",
+   "moss"
+  ],
+  [
+   "light",
+   "green",
+   "hair-long",
+   "blonde",
+   "outfit-a",
+   "navy"
+  ],
+  [
+   "very dark",
+   "hazel-brown",
+   null,
+   "blonde",
+   "outfit-a",
+   "moss"
+  ],
+  [
+   "medium",
+   "hazel-brown",
+   null,
+   "auburn",
+   "outfit-a",
+   "navy"
+  ],
+  [
+   "medium",
+   "green",
+   "hair-long",
+   "black",
+   "outfit-b",
+   "wine"
+  ],
+  [
+   "very dark",
+   "hazel-brown",
+   "hair-short",
+   "brown",
+   "outfit-b",
+   "teal"
+  ],
+  [
+   "medium",
+   "hazel-brown",
+   "hair-long",
+   "blue",
+   "outfit-a",
+   "moss"
+  ]
+ ]
+}
