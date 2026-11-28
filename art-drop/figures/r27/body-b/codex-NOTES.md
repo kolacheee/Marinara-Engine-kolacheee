@@ -1,198 +1,149 @@
-# Round 27 layered sprite proof of concept
+# Round 27 layered-sprite proof of concept
 
-## Method and files
+## Deliverables and method
 
-Used the built-in image generation/editing tool, one output sheet per call: 3 base attempts and 11 edit attempts (14 calls total). Each base attempt used only `style-ref/r26-style.png` as its style reference. Every layer attempt attached only `out/base.png` as the image to edit, always starting from that same base; no edit was chained from another layer.
+Six selected, unprocessed image-tool PNG outputs:
 
-Final files:
+- `base.png`
+- `edit-hair-short.png`
+- `edit-hair-long.png`
+- `edit-hair-tied.png`
+- `edit-outfit-a.png`
+- `edit-outfit-b.png`
 
-- `base.png`: base attempt 3.
-- `edit-hair-short.png`: short hair attempt 1.
-- `edit-hair-long.png`: long hair attempt 3.
-- `edit-hair-tied.png`: tied hair attempt 3.
-- `edit-outfit-a.png`: outfit A attempt 2.
-- `edit-outfit-b.png`: outfit B attempt 2.
+All six selected files have PNG header dimensions of **2172 × 724**. These are full edited sheets on magenta, not extracted transparent layers.
 
-All final images are full composite sheets on magenta, not extracted transparent layers. Rejected attempts are preserved under `attempts/`; the kept attempts are at the final paths above. Files were copied directly from tool output without image processing. The tool automatically stages its outputs in its managed generated-images directory; all project deliverables and working copies were saved inside this folder.
+Used the built-in image tool. Each base attempt was one call producing one six-figure sheet, with only `style-ref/r26-style.png` attached as a style reference. Each of the eight edit calls attached **only the selected `out/base.png`** as its edit target. No edit was generated from scratch or from another edit. Every call requested an opaque background (`transparent_background: false`).
 
-No keying, resizing, image diffing, recolouring, palette reduction, compositing, or raster repair was performed. Inspection was visual only. Pixel identity, exact colour counts and exact #FF00FF purity have not been measured or certified.
+There were 11 image calls in total: 3 base attempts, 1 short-hair edit, 1 long-hair edit, 3 tied-hair edits, 2 outfit-A edits and 1 outfit-B edit. Three attempts was treated as the total cap per asset.
 
-## Attempt selection and honest observations
+The tool saved its originals to its automatic output location; selected outputs and rejected attempts were copied unchanged into this folder. All task-authored files are inside this folder. No keying, resizing, image diffing, recolouring, compositing, palette reduction or other image processing was performed. Verification consisted of visual inspection and reading PNG header dimensions.
 
-### Base
+## Attempt selection
 
-1. Rejected: broadly consistent identity and scale, but the two contact poses repeated the same near-leg-forward arrangement. The rendering was too fine and the body too tall relative to its head.
-2. Rejected: coarser pixel clusters and opposite contact legs improved the sheet, but the two passing frames repeated the same support-leg arrangement.
-3. Kept: best four-phase leg sequence. Frames 3 and 5 switch the near/far contact legs, and frames 4 and 6 switch the supporting leg. Six figures share a baseline, similar scale, warm skin and grey undergarments. They read as one adult woman.
+| Asset | Kept | Reason and visual observations |
+| --- | --- | --- |
+| Base | Attempt 3 | Best combination of chunky reference-like proportions, consistent identity/scale, aligned grounded feet and four distinguishable walk phases. Attempt 1 was much too tall and finely rendered. Attempt 2 improved proportions but its passing poses were effectively duplicates. Attempt 3 alternates contact legs and provides different low passing poses. |
+| Short hair | Attempt 1 | Clear short clumps across all six figures. Exposed faces, clothes, limbs and placement look closely aligned with the base; no obvious gross movement or resizing observed. |
+| Long hair | Attempt 1 | Consistent long clumped silhouette extending below the shoulders. Face landmarks and visible limbs appear close to the base. Hair necessarily occludes some arms, shoulders and clothes. No obvious gross repositioning observed. |
+| Tied hair | Attempt 2 of 3 | Least objectionable overall drift by visual judgement. Attempt 1 visibly compressed/shifted the side-view facial profiles and changed some upper-body outlines. Attempt 2 retains the body arrangement better, but facial profiles still shift slightly. Attempt 3 visibly redraws eyes and facial contours, especially toward the right end of the row. The selected version is **not a successful pixel-locked edit**. |
+| Outfit A | Attempt 2 of 2 | Attempt 1 changed several hands into round fists and used finer clothing shading. Attempt 2 preserves the original finger silhouettes and body arrangement more closely, with a blockier finish. Teal long sleeves and tunic cover the grey top and shorts, with trousers and boots covering the legs/feet. |
+| Outfit B | Attempt 1 | Coat tails, scarf, cream shirt/cuffs, trousers and boots are present in all six poses. No obvious exposed grey undergarment or bare torso/legs. Bald heads and face placement appear stable; clothing obscures much of the body, so hidden anatomy cannot be assessed visually. |
 
-Remaining base limitations: crown-to-sole proportions look closer to four heads than the requested approximately three. The frame-2 standing arm is close to the torso. Arm swing is not correctly alternating throughout the walk cycle, particularly in the first contact pose. There are small view-dependent facial and body variations; the neutral expression is slightly smiling. The side views are stylised rather than strict orthographic profiles. The base is the best of three permitted attempts, not a claim of perfect compliance.
+Rejected attempts are retained under `attempts/`:
+`base-1.png`, `base-2.png`, `edit-hair-tied-1.png`, `edit-hair-tied-2.png`, `edit-hair-tied-3.png`, `edit-outfit-a-1.png`.
+The retained tied-hair attempt 2 is also copied to the final filename.
 
-### Short hair
+## Honest limitations
 
-1. Kept: all six receive a consistent short, chunky brown hairstyle. At inspection scale the faces, body silhouettes, poses, foot positions and underwear appear closely aligned with the base. No obvious displacement warranted another attempt. Hair highlights are somewhat warmer and finer than the requested neutral four-shade treatment. Exact pixel preservation is unverified.
-
-### Long hair
-
-1. Rejected: consistent long hairstyle, but visible smoothing/redrawing of skin clusters and outlines, especially bare legs and hands.
-2. Rejected in favour of attempt 3: coarser hair and better alignment, but some body shading still looked simplified.
-3. Kept: strongest coarse-cluster match and closest apparent preservation of exposed body details among these attempts. Hair extends well below the shoulders. Some minor skin/outline and facial-detail drift remains possible or visible on close visual inspection; this is not a guaranteed fixed-base overlay. Hair is warmer brown than ideal and not verified to use exactly four shades.
-
-### Tied hair
-
-1. Rejected: bun added consistently, but walking heads and arms visibly drifted left and some details were redrawn.
-2. Rejected: position drift persisted, including the side-standing body and walking faces/hands.
-3. Kept: substantially closer body and hand placement than the first two attempts, with compact high buns. Some facial contours and local skin details still differ subtly. This was the least-changing result by visual judgment, not a numerical comparison.
-
-### Outfit A
-
-1. Rejected in favour of attempt 2: correct teal tunic, belt, trousers and boots, but finer rendering and small apparent hand/face-detail changes prompted a retry.
-2. Kept: coarser clothing clusters fit the base better; original head placement and the six underlying poses remain close. The long sleeves and approximately mid-thigh tunic fully cover the grey top in every figure, with no grey visible on the torso. Trousers use the same main muted teal cloth colour, with a brown belt and boots. Hands are not demonstrably pixel-identical. Clothing necessarily occludes much of the original body, so its hidden pixels cannot be assessed from this composite.
-
-### Outfit B
-
-1. Rejected: coat tails, scarf and boots were present, but fine linework and exposed skin/hand changes were visible.
-2. Kept: coarser rendering is closer to the base, with stable overall head placement and the same leg poses. Plum coat tails, light scarf and boots appear on all six; grey undergarments remain visible through the open coat. Some exposed knee/leg shading and hand contours still appear altered. The edit has not established exact raster preservation.
-
-## Result
-
-The experiment produced the requested base plus five independent edit sheets. It supports consistent designs and broadly stable placement, but does not establish dependable pixel-for-pixel additive layers. Visible drift occurred despite explicit preservation instructions, and the base still misses some proportion and animation details after the three-attempt limit. The files are left untouched for the separately planned extraction and measurement stage.
+- This demonstrates visually consistent edits, not proven interchangeable pixel-perfect layers. The tied-hair sheet visibly fails the strict fixed-face requirement despite all three attempts.
+- Short hair, long hair and both outfits look substantially better registered at inspection scale, but **pixel-for-pixel preservation has not been verified**. Small edge, shading, hand or face changes may remain. No numerical comparison or changed-pixel mask was made.
+- The base is compact and close to the requested large-head proportions. Its side views are stylized profiles, and the gait is a static four-pose approximation; it was not assembled or played as an animation.
+- The selected base reads as the same character in all six positions. Shorts coverage and body shading vary slightly with pose. Palette shade counts, exact brown neutrality and exact background colour uniformity were requested but not measured. Hair appears warm brown rather than strictly neutral.
+- The new garment shading is somewhat finer than the coarsest base clusters in places. Boots add volume around the original bare feet; coat tails and long hair expand the silhouette as expected.
+- No local corrections were made to hide any of these limitations. Exact prompts follow, including the retry instructions.
 
 ## Exact prompts
 
-Each prompt below was sent as written. All calls used an opaque background (`transparent_background: false`).
-
-### Base attempt 1
+### Base — attempt 1
 
 ```text
-Use case: stylized-concept. Create ONE pixel-art base sprite sheet.
-Input image is STYLE REFERENCE ONLY: use its crisp pixel clusters, selective dark outlines, upper-left light with four-tone shading, approximately three-head-tall proportions and slim legs. Do NOT copy any of its five characters, clothes, hair, props, or poses.
-Draw ONE identical adult woman SIX times in one horizontal row. Slim feminine build, narrow shoulders, slight hips, bald head, neutral face with clearly defined medium-brown eyes, single warm medium skin tone in four shades. Plain fitted grey undergarment top and briefs. Same identity and body proportions across all six.
-Exactly six full-body figures, left to right: 1 front three-quarter standing, arms slightly away from torso; 2 true side view facing RIGHT standing, arms slightly away; 3 true right-facing side view WALK CONTACT with near leg forward and far leg back, opposite arm swing; 4 right-facing WALK PASSING with near leg planted straight under body and far knee bent passing forward; 5 right-facing WALK OPPOSITE CONTACT with far leg forward and near leg back, reverse arm swing; 6 right-facing WALK OPPOSITE PASSING with far leg planted and near knee bent passing forward. The last four must read as four distinct frames of one walk cycle, not four standing poses.
-All six same scale, same head size and body height, one shared ground baseline, evenly spaced and well separated, generous magenta gaps, entire bodies and feet inside canvas. Wide landscape sheet. Flat solid #FF00FF background only. No floor lines, shadows on ground, text, labels, grid, borders, props, jewellery, hair, additional figures, or clothing. Crisp pixel art, no smooth illustration, blur, gradients or antialiasing.
+Use case: stylized-concept. Create ONE pixel-art base-body sprite sheet.
+Input image is STYLE REFERENCE ONLY: style-ref/r26-style.png. Do not copy any of its five characters. Follow its approximately three-head-tall proportions, slim legs, four-tone upper-left lighting, clean pixel clusters, selective dark outline and crisp pixel-art finish. This new base is bald, with room for big stylized hair to be added later.
+Draw ONE identical adult woman SIX times in ONE horizontal row. Slim feminine build, narrower shoulders, slight hips, same warm medium skin tone with four shades, clear medium-brown eyes, neutral face. Plain fitted grey sleeveless vest covering the ENTIRE torso (no bare midriff, no bra top), plain fitted grey shorts reaching mid-thigh (not briefs), bare feet, bald head. The six figures must be exactly the same person, size and scale, consistently aligned on one ground line, well separated.
+Left to right: (1) front three-quarter standing; (2) strict side view facing right standing; (3) strict side facing right walk contact, near leg forward and far leg back; (4) strict side facing right walk passing, near leg planted under body, far foot passing very low above ground; (5) strict side facing right opposite contact, far leg forward and near leg back; (6) strict side facing right opposite passing, far leg planted and near foot passing very low above ground. Clearly readable four-frame relaxed town walk in figures 3-6, reciprocal gentle arm swings, no high knee lifts. Standing arms slightly away from torso. Same head height/size, face, torso length and limb lengths in every figure; ground line means alignment only, do not draw a line.
+Wide landscape sheet, all six full bodies and feet visible with ample separation and margin. Flat solid #FF00FF background everywhere outside the figures. Nothing else: no labels, text, accessories, hair, props, scenery, cast shadows or grid.
 ```
 
-### Base attempt 2
+### Base — attempt 2
 
 ```text
-Use case: stylized-concept. Create ONE pixel-art base sprite sheet.
-Input image is STYLE REFERENCE ONLY: use its crisp pixel clusters, selective dark outlines, upper-left light with four-tone shading, approximately three-head-tall proportions and slim legs. Do NOT copy any of its five characters, clothes, hair, props, or poses.
-Draw ONE identical adult woman SIX times in one horizontal row. Slim feminine build, narrow shoulders, slight hips, bald head, neutral face with clearly defined medium-brown eyes, single warm medium skin tone in four shades. Plain fitted grey undergarment top and briefs. Same identity and body proportions across all six.
-Exactly six full-body figures, left to right: 1 front three-quarter standing, arms slightly away from torso; 2 true side view facing RIGHT standing, arms slightly away; 3 true right-facing side view WALK CONTACT with near leg forward and far leg back, opposite arm swing; 4 right-facing WALK PASSING with near leg planted straight under body and far knee bent passing forward; 5 right-facing WALK OPPOSITE CONTACT with far leg forward and near leg back, reverse arm swing; 6 right-facing WALK OPPOSITE PASSING with far leg planted and near knee bent passing forward. The last four must read as four distinct frames of one walk cycle, not four standing poses.
-All six same scale, same head size and body height, one shared ground baseline, evenly spaced and well separated, generous magenta gaps, entire bodies and feet inside canvas. Wide landscape sheet. Flat solid #FF00FF background only. No floor lines, shadows on ground, text, labels, grid, borders, props, jewellery, hair, additional figures, or clothing. Crisp pixel art, no smooth illustration, blur, gradients or antialiasing.
-Corrective instructions for this new drawing: make the bald figure about THREE HEADS TALL from crown to soles (head about one third of total height), matching the reference's compact proportions. Crucial: frames 3 and 5 MUST NOT repeat the same near-leg-forward silhouette. Frame 3 has the near light-toned leg extended FORWARD/right, far darker leg BACK/left. Frame 5 has the near light-toned leg extended BACK/left, far darker leg FORWARD/right. The near arm also reverses direction. Frame 4 near leg supports, far knee passes in FRONT/right of supporting leg. Frame 6 far leg supports, near knee passes in FRONT/right of supporting leg. Four visibly different walking frames.
+Use case: stylized-concept. Create ONE pixel-art base-body sprite sheet.
+Input image is STYLE REFERENCE ONLY: style-ref/r26-style.png. Do not copy any of its five characters. Follow its approximately three-head-tall proportions, slim legs, four-tone upper-left lighting, clean pixel clusters, selective dark outline and crisp pixel-art finish. This new base is bald, with room for big stylized hair to be added later.
+Draw ONE identical adult woman SIX times in ONE horizontal row. Slim feminine build, narrower shoulders, slight hips, same warm medium skin tone with four shades, clear medium-brown eyes, neutral face. Plain fitted grey sleeveless vest covering the ENTIRE torso (no bare midriff, no bra top), plain fitted grey shorts reaching mid-thigh (not briefs), bare feet, bald head. The six figures must be exactly the same person, size and scale, consistently aligned on one ground line, well separated.
+Left to right: (1) front three-quarter standing; (2) strict side view facing right standing; (3) strict side facing right walk contact, near leg forward and far leg back; (4) strict side facing right walk passing, near leg planted under body, far foot passing very low above ground; (5) strict side facing right opposite contact, far leg forward and near leg back; (6) strict side facing right opposite passing, far leg planted and near foot passing very low above ground. Clearly readable four-frame relaxed town walk in figures 3-6, reciprocal gentle arm swings, no high knee lifts. Standing arms slightly away from torso. Same head height/size, face, torso length and limb lengths in every figure; ground line means alignment only, do not draw a line.
+Wide landscape sheet, all six full bodies and feet visible with ample separation and margin. Flat solid #FF00FF background everywhere outside the figures. Nothing else: no labels, text, accessories, hair, props, scenery, cast shadows or grid.
+Correction for this new draw: use a MUCH larger head and much shorter compact torso and legs, three heads total from crown to soles (head one third of full figure height). The reference has chunky visible low-resolution pixel clusters, not fine detailed raster drawing. Preserve its coarse pixel scale and angular cluster edges, four shades per material, no smoothing or fine stippled texture. Avoid realistic five-head-tall anatomical proportions. In walk frames 3 and 5 the visible near leg must alternate: near leg points FORWARD in 3, BACKWARD in 5, with arm swing reversed. The two passing poses have gently flexed knees with toes barely above the common ground line, not a lifted rear calf.
 ```
 
-### Base attempt 3 — kept
+### Base — attempt 3 (kept)
 
 ```text
-Use case: stylized-concept. Create ONE pixel-art base sprite sheet.
-Input image is STYLE REFERENCE ONLY: use its crisp pixel clusters, selective dark outlines, upper-left light with four-tone shading, approximately three-head-tall proportions and slim legs. Do NOT copy any of its five characters, clothes, hair, props, or poses.
-Draw ONE identical adult woman SIX times in one horizontal row. Slim feminine build, narrow shoulders, slight hips, bald head, neutral face with clearly defined medium-brown eyes, single warm medium skin tone in four shades. Plain fitted grey undergarment top and briefs. Same identity and body proportions across all six.
-Exactly six full-body figures, left to right: 1 front three-quarter standing, arms slightly away from torso; 2 true side view facing RIGHT standing, arms slightly away; 3 true right-facing side view WALK CONTACT with near leg forward and far leg back, opposite arm swing; 4 right-facing WALK PASSING with near leg planted straight under body and far knee bent passing forward; 5 right-facing WALK OPPOSITE CONTACT with far leg forward and near leg back, reverse arm swing; 6 right-facing WALK OPPOSITE PASSING with far leg planted and near knee bent passing forward. The last four must read as four distinct frames of one walk cycle, not four standing poses.
-All six same scale, same head size and body height, one shared ground baseline, evenly spaced and well separated, generous magenta gaps, entire bodies and feet inside canvas. Wide landscape sheet. Flat solid #FF00FF background only. No floor lines, shadows on ground, text, labels, grid, borders, props, jewellery, hair, additional figures, or clothing. Crisp pixel art, no smooth illustration, blur, gradients or antialiasing.
-Corrective instructions for this new drawing: make the bald figure about THREE HEADS TALL from crown to soles (head about one third of total height), matching the reference's compact proportions. Crucial: frames 3 and 5 MUST NOT repeat the same near-leg-forward silhouette. Frame 3 has the near light-toned leg extended FORWARD/right, far darker leg BACK/left. Frame 5 has the near light-toned leg extended BACK/left, far darker leg FORWARD/right. The near arm also reverses direction. Frame 4 near leg supports, far knee passes in FRONT/right of supporting leg. Frame 6 far leg supports, near knee passes in FRONT/right of supporting leg. Four visibly different walking frames.
-Highest priority: FOUR DISTINCT WALK PHASES, including both passing phases. Frame 4 LIGHT near leg is the vertical straight support leg; DARK far leg is bent forward in the air. Frame 6 DARK far leg is the vertical straight support leg; LIGHT near leg is bent forward in the air with its knee ahead/right and its foot above the ground. Frame 6 near arm points backward/left, unlike frame 4. Never repeat frame 4 in frame 6. Use a compact large head and short torso; head crown-to-chin one third of crown-to-sole height. Preserve adult slim feminine anatomy within stylized three-head proportions.
+Use case: stylized-concept. Create ONE pixel-art base-body sprite sheet.
+Input image is STYLE REFERENCE ONLY: style-ref/r26-style.png. Do not copy any of its five characters. Follow its approximately three-head-tall proportions, slim legs, four-tone upper-left lighting, clean pixel clusters, selective dark outline and crisp pixel-art finish. This new base is bald, with room for big stylized hair to be added later.
+Draw ONE identical adult woman SIX times in ONE horizontal row. Slim feminine build, narrower shoulders, slight hips, same warm medium skin tone with four shades, clear medium-brown eyes, neutral face. Plain fitted grey sleeveless vest covering the ENTIRE torso (no bare midriff, no bra top), plain fitted grey shorts reaching mid-thigh (not briefs), bare feet, bald head. The six figures must be exactly the same person, size and scale, consistently aligned on one ground line, well separated.
+Left to right: (1) front three-quarter standing; (2) strict side view facing right standing; (3) strict side facing right walk contact, near leg forward and far leg back; (4) strict side facing right walk passing, near leg planted under body, far foot passing very low above ground; (5) strict side facing right opposite contact, far leg forward and near leg back; (6) strict side facing right opposite passing, far leg planted and near foot passing very low above ground. Clearly readable four-frame relaxed town walk in figures 3-6, reciprocal gentle arm swings, no high knee lifts. Standing arms slightly away from torso. Same head height/size, face, torso length and limb lengths in every figure; ground line means alignment only, do not draw a line.
+Wide landscape sheet, all six full bodies and feet visible with ample separation and margin. Flat solid #FF00FF background everywhere outside the figures. Nothing else: no labels, text, accessories, hair, props, scenery, cast shadows or grid.
+Correction for this new draw: use a MUCH larger head and much shorter compact torso and legs, three heads total from crown to soles (head one third of full figure height). The reference has chunky visible low-resolution pixel clusters, not fine detailed raster drawing. Preserve its coarse pixel scale and angular cluster edges, four shades per material, no smoothing or fine stippled texture. Avoid realistic five-head-tall anatomical proportions. In walk frames 3 and 5 the visible near leg must alternate: near leg points FORWARD in 3, BACKWARD in 5, with arm swing reversed. The two passing poses have gently flexed knees with toes barely above the common ground line, not a lifted rear calf.
+Final emphasis: figures 4 and 6 MUST BE DIFFERENT OPPOSITE passing phases, not duplicated poses. At frame 4, the foreground near arm hangs almost vertically by the hip and the near leg is planted straight beneath the body; the darker far knee/foot passes just in FRONT of the planted shin, toe 1 coarse pixel above ground. At frame 6, the darker far leg is planted beneath body; the foreground near knee/foot passes just in FRONT of that shin, toe 1 coarse pixel above ground, foreground arm gently behind vertical. Figure 3 foreground thigh angles forward toward screen-right, figure 5 foreground thigh angles backward toward screen-left. Never copy the same passing silhouette twice. All figures same head size and crown height, same grounded sole height. Keep chunky, compact approximately 3-head proportions. All side poses have only one visible eye, no peek of the other eye.
 ```
 
-### Short hair attempt 1 — kept
+### Short hair — attempt 1 (kept)
 
 ```text
-Use case: identity-preserve. Input image: out/base.png is the sole EDIT TARGET, not a style reference. Return the entire same six-figure sheet with the same canvas and framing.
-Edit only by adding short stylised hair with clear clumps, single neutral mid-brown in four shades to all six figures. Keep every body, face, pose, position, size, colour and the background exactly the same pixel for pixel.
-Keep hair short, with a compact chunky silhouette and upper-left highlights.
-This is an additive sprite-layer experiment: preserve the source raster and draw the requested addition over it. Do not regenerate, redraw, retouch, shift or resize any figure or face. Only pixels directly covered by the new addition may change. All six figures receive the same design adapted to their existing view and pose. Match existing crisp pixel clusters, selective dark outlines, four-tone upper-left shading. Keep the original flat #FF00FF background, exact spacing and common ground baseline. No other clothing, accessories, props, text, shadows, grid or marks.
+Use case: identity-preserve. IMAGE EDIT of the attached out/base.png, not a newly generated sheet. Edit only by adding short stylised hair with clear clumps, single neutral mid-brown in four shades to all six figures. Keep every body, face, pose, position, size, colour and the background exactly the same pixel for pixel.
+Add a short chunky pixie-like hairstyle to each bald head, matched to each viewing angle. The hair is the only new material. Keep the forehead, eyebrows, eyes, ears, nose, mouth, face outline, skin and entire body untouched wherever not covered by added hair.
+Maintain the original canvas dimensions and registration exactly. Lock the six original figures in place; do not recenter, crop, scale, move, retouch, restyle or redraw them. Change pixels only where the newly added item physically covers the base or extends into the immediately surrounding magenta. Everywhere else copy the existing image unchanged. Match the existing crisp chunky pixel clusters, selective dark outline and four-tone shading lit from upper left. Preserve the flat #FF00FF background. Six figures only in the same row, original ground line, no text, labels, scenery, shadows or additional objects.
 ```
 
-### Long hair attempt 1
+### Long hair — attempt 1 (kept)
 
 ```text
-Use case: identity-preserve. Input image: out/base.png is the sole EDIT TARGET, not a style reference. Return the entire same six-figure sheet with the same canvas and framing.
-Edit only by adding long hair past the shoulders, single neutral mid-brown in four shades to all six figures. Keep every body, face, pose, position, size, colour and the background exactly the same pixel for pixel.
-Long chunky locks extend past the shoulders. Keep faces, eyes, hands, bare legs and all visible body pixels untouched.
-This is an additive sprite-layer experiment: preserve the source raster and draw the requested addition over it. Do not regenerate, redraw, retouch, shift or resize any figure or face. Only pixels directly covered by the new addition may change. All six figures receive the same design adapted to their existing view and pose. Match existing crisp pixel clusters, selective dark outlines, four-tone upper-left shading. Keep the original flat #FF00FF background, exact spacing and common ground baseline. No other clothing, accessories, props, text, shadows, grid or marks.
+Use case: identity-preserve. IMAGE EDIT of the attached out/base.png, not a newly generated sheet. Edit only by adding long hair past the shoulders in the same single neutral mid-brown in four shades to all six figures. Keep every body, face, pose, position, size, colour and the background exactly the same pixel for pixel.
+Add chunky long hair extending past the shoulders on all six figures, consistent hairstyle and length for all views. Let hair fall behind the shoulders with a clear clumped silhouette. All exposed face and body pixels remain untouched, and all grey clothes stay unchanged wherever not occluded by hair.
+Maintain the original canvas dimensions and registration exactly. Lock the six original figures in place; do not recenter, crop, scale, move, retouch, restyle or redraw them. Change pixels only where the newly added item physically covers the base or extends into the immediately surrounding magenta. Everywhere else copy the existing image unchanged. Match the existing crisp chunky pixel clusters, selective dark outline and four-tone shading lit from upper left. Preserve the flat #FF00FF background. Six figures only in the same row, original ground line, no text, labels, scenery, shadows or additional objects.
 ```
 
-### Long hair attempt 2
+### Tied hair — attempt 1
 
 ```text
-Use case: identity-preserve. Input image: out/base.png is the sole EDIT TARGET, not a style reference. Return the entire same six-figure sheet with the same canvas and framing.
-Edit only by adding long hair past the shoulders, single neutral mid-brown in four shades to all six figures. Keep every body, face, pose, position, size, colour and the background exactly the same pixel for pixel.
-Long chunky locks extend past the shoulders. Keep faces, eyes, hands, bare legs and all visible body pixels untouched.
-This is an additive sprite-layer experiment: preserve the source raster and draw the requested addition over it. Do not regenerate, redraw, retouch, shift or resize any figure or face. Only pixels directly covered by the new addition may change. All six figures receive the same design adapted to their existing view and pose. Match existing crisp pixel clusters, selective dark outlines, four-tone upper-left shading. Keep the original flat #FF00FF background, exact spacing and common ground baseline. No other clothing, accessories, props, text, shadows, grid or marks.
-Correction: do not smooth or redraw the source skin clusters, leg contours, eye shapes or outlines. Copy source pixels outside the added hair without interpretation. In particular preserve the blocky knee and shin highlights and the exact hand outlines. Use the same coarse square pixel clusters for the hair; no finer rendering.
+Use case: identity-preserve. IMAGE EDIT of the attached out/base.png, not a newly generated sheet. Edit only by adding hair tied up in a bun in the same single neutral mid-brown in four shades to all six figures. Keep every body, face, pose, position, size, colour and the background exactly the same pixel for pixel.
+Add a consistent chunky swept-back hairstyle with a high bun to all six heads. Preserve all exposed facial and body pixels, expression, grey clothes and limb pixels. Do not add any ornaments.
+Maintain the original canvas dimensions and registration exactly. Lock the six original figures in place; do not recenter, crop, scale, move, retouch, restyle or redraw them. Change pixels only where the newly added item physically covers the base or extends into the immediately surrounding magenta. Everywhere else copy the existing image unchanged. Match the existing crisp chunky pixel clusters, selective dark outline and four-tone shading lit from upper left. Preserve the flat #FF00FF background. Six figures only in the same row, original ground line, no text, labels, scenery, shadows or additional objects.
 ```
 
-### Long hair attempt 3 — kept
+### Tied hair — attempt 2 (kept)
 
 ```text
-Use case: identity-preserve. Edit the attached base.png in place.
-Edit only by adding long hair past the shoulders in neutral mid-brown with four shades to all six figures. Keep every body, face, pose, position, size, colour and the background exactly the same pixel for pixel.
-Strict local edit to add hair ONLY. Preserve every original square skin highlight and shadow cluster. Do not repaint or smooth the original legs, arms, torso, undergarments, hands or face. Hair in chunky clumps, four-tone upper-left shading, crisp square pixel art with selective dark outline. Keep hair mainly behind shoulders, with all six faces fully visible. Retain the exact original canvas, scale, layout and magenta background. No other additions.
+Use case: identity-preserve. IMAGE EDIT of the attached out/base.png, not a newly generated sheet. Edit only by adding hair tied up in a bun in the same single neutral mid-brown in four shades to all six figures. Keep every body, face, pose, position, size, colour and the background exactly the same pixel for pixel.
+Add a consistent chunky swept-back hairstyle with a high bun to all six heads. Preserve all exposed facial and body pixels, expression, grey clothes and limb pixels. Do not add any ornaments.
+Maintain the original canvas dimensions and registration exactly. Lock the six original figures in place; do not recenter, crop, scale, move, retouch, restyle or redraw them. Change pixels only where the newly added item physically covers the base or extends into the immediately surrounding magenta. Everywhere else copy the existing image unchanged. Match the existing crisp chunky pixel clusters, selective dark outline and four-tone shading lit from upper left. Preserve the flat #FF00FF background. Six figures only in the same row, original ground line, no text, labels, scenery, shadows or additional objects.
+Critical correction: do not make room for the bun by shrinking, shifting or reshaping any head or face. The bald skull must remain as the unchanged supporting silhouette beneath the added hair. Keep nose tips, eyes, ears, eyebrows, mouth, jaw, neck and shoulder in their EXACT source coordinates. Build the bun into the existing magenta above/back of each head. Only overlay hair; do not reconstruct the faces or upper bodies.
 ```
 
-### Tied hair attempt 1
+### Tied hair — attempt 3
 
 ```text
-Use case: identity-preserve. Input image: out/base.png is the sole EDIT TARGET, not a style reference. Return the entire same six-figure sheet with the same canvas and framing.
-Edit only by adding hair tied up in a high bun, single neutral mid-brown in four shades to all six figures. Keep every body, face, pose, position, size, colour and the background exactly the same pixel for pixel.
-Use a clear stylised bun and chunky sculpted hair masses; do not add hair accessories.
-This is an additive sprite-layer experiment: preserve the source raster and draw the requested addition over it. Do not regenerate, redraw, retouch, shift or resize any figure or face. Only pixels directly covered by the new addition may change. All six figures receive the same design adapted to their existing view and pose. Match existing crisp pixel clusters, selective dark outlines, four-tone upper-left shading. Keep the original flat #FF00FF background, exact spacing and common ground baseline. No other clothing, accessories, props, text, shadows, grid or marks.
+Use case: identity-preserve. IMAGE EDIT of the attached out/base.png, not a newly generated sheet. Edit only by adding hair tied up in a bun in the same single neutral mid-brown in four shades to all six figures. Keep every body, face, pose, position, size, colour and the background exactly the same pixel for pixel.
+Add a consistent chunky swept-back hairstyle with a high bun to all six heads. Preserve all exposed facial and body pixels, expression, grey clothes and limb pixels. Do not add any ornaments.
+Maintain the original canvas dimensions and registration exactly. Lock the six original figures in place; do not recenter, crop, scale, move, retouch, restyle or redraw them. Change pixels only where the newly added item physically covers the base or extends into the immediately surrounding magenta. Everywhere else copy the existing image unchanged. Match the existing crisp chunky pixel clusters, selective dark outline and four-tone shading lit from upper left. Preserve the flat #FF00FF background. Six figures only in the same row, original ground line, no text, labels, scenery, shadows or additional objects.
+Critical correction: do not make room for the bun by shrinking, shifting or reshaping any head or face. The bald skull must remain as the unchanged supporting silhouette beneath the added hair. Keep nose tips, eyes, ears, eyebrows, mouth, jaw, neck and shoulder in their EXACT source coordinates. Build the bun into the existing magenta above/back of each head. Only overlay hair; do not reconstruct the faces or upper bodies.
+Use a smaller bun if necessary to fit available space. Keep absolutely all skin-colored pixels on the face, all existing facial dark outlines and all body/clothing pixels copied from the source. Do not erase or replace the existing facial contour or change its expression. Overlay a thin swept-back hair cap on the skull and a compact bun above the back of the skull. There is no need to move or scale any existing feature to accommodate hair. This is a registered layer proof-of-concept, so matching source pixel locations takes priority over beautifying the result.
 ```
 
-### Tied hair attempt 2
+### Outfit A — attempt 1
 
 ```text
-Use case: identity-preserve. Input image: out/base.png is the sole EDIT TARGET, not a style reference. Return the entire same six-figure sheet with the same canvas and framing.
-Edit only by adding hair tied up in a high bun, single neutral mid-brown in four shades to all six figures. Keep every body, face, pose, position, size, colour and the background exactly the same pixel for pixel.
-Use a clear stylised bun and chunky sculpted hair masses; do not add hair accessories.
-This is an additive sprite-layer experiment: preserve the source raster and draw the requested addition over it. Do not regenerate, redraw, retouch, shift or resize any figure or face. Only pixels directly covered by the new addition may change. All six figures receive the same design adapted to their existing view and pose. Match existing crisp pixel clusters, selective dark outlines, four-tone upper-left shading. Keep the original flat #FF00FF background, exact spacing and common ground baseline. No other clothing, accessories, props, text, shadows, grid or marks.
-Correction: keep every walking figure at its EXACT original x/y position. Do not shift the faces, hands, arms or knees even one pixel. Treat the original entire body and facial raster as locked. Only paint brown hair onto and above the scalp. Preserve every exposed skin highlight cluster, nose contour and mouth pixel. The bun may extend upward into magenta; do not shrink or reposition the figure to accommodate it.
+Use case: identity-preserve. IMAGE EDIT of the attached out/base.png, not a newly generated sheet. Edit only by adding a belted long-sleeved shirt-tunic with a mid-thigh hem, full-length trousers and boots to all six figures. Keep every body, face, pose, position, size, colour and the background exactly the same pixel for pixel.
+The tunic fully covers the grey sleeveless vest: absolutely NO grey undergarment or bare skin visible on the torso. Use muted desaturated teal as the one main cloth colour, brown belt and brown boots, full-length darker muted teal trousers. Sleeves reach wrists. Tunic hem reaches mid-thigh and covers the shorts. Preserve bald heads, faces, hands and exact pose of every limb. No hair, scarf, accessories or weapons.
+Maintain the original canvas dimensions and registration exactly. Lock the six original figures in place; do not recenter, crop, scale, move, retouch, restyle or redraw them. Change pixels only where the newly added item physically covers the base or extends into the immediately surrounding magenta. Everywhere else copy the existing image unchanged. Match the existing crisp chunky pixel clusters, selective dark outline and four-tone shading lit from upper left. Preserve the flat #FF00FF background. Six figures only in the same row, original ground line, no text, labels, scenery, shadows or additional objects.
 ```
 
-### Tied hair attempt 3 — kept
+### Outfit A — attempt 2 (kept)
 
 ```text
-Use case: identity-preserve. Edit the attached base.png in place.
-Edit only by adding mid-brown hair tied up in a compact high bun to all six figures. Keep every body, face, pose, position, size, colour and the background exactly the same pixel for pixel.
-Strict local edit of scalp region only. Treat the rest of this exact bitmap as frozen. Do not move eyes, nose, mouth, jaw, neck, torso, arms, hands, thighs, knees, shins, or feet. Do not regenerate the scene. Paint four-tone mid-brown chunky pixel-art hair over each bald scalp, with a small high bun just above it; match upper-left light and existing coarse pixel grid. Preserve the source canvas dimensions, six original placements, magenta background and all original skin and underwear pixels outside scalp coverage. No hair accessories, text or other additions.
+Use case: identity-preserve. IMAGE EDIT of the attached out/base.png, not a newly generated sheet. Edit only by adding a belted long-sleeved shirt-tunic with a mid-thigh hem, full-length trousers and boots to all six figures. Keep every body, face, pose, position, size, colour and the background exactly the same pixel for pixel.
+The tunic fully covers the grey sleeveless vest: absolutely NO grey undergarment or bare skin visible on the torso. Use muted desaturated teal as the one main cloth colour, brown belt and brown boots, full-length darker muted teal trousers. Sleeves reach wrists. Tunic hem reaches mid-thigh and covers the shorts. Preserve bald heads, faces, hands and exact pose of every limb. No hair, scarf, accessories or weapons.
+Maintain the original canvas dimensions and registration exactly. Lock the six original figures in place; do not recenter, crop, scale, move, retouch, restyle or redraw them. Change pixels only where the newly added item physically covers the base or extends into the immediately surrounding magenta. Everywhere else copy the existing image unchanged. Match the existing crisp chunky pixel clusters, selective dark outline and four-tone shading lit from upper left. Preserve the flat #FF00FF background. Six figures only in the same row, original ground line, no text, labels, scenery, shadows or additional objects.
+Critical: keep ALL exposed hands exactly unchanged. Do not turn the existing hands into round fists, shorten fingers, move wrists or change skin pixels. Sleeves must stop before the original hands. Preserve the original blocky pixel scale in clothing; no fine-resolution painted folds. All head and face pixels must be exact source copies. Overlay clothes around the existing anatomy without replacing it.
 ```
 
-### Outfit A attempt 1
+### Outfit B — attempt 1 (kept)
 
 ```text
-Use case: identity-preserve. Input image: out/base.png is the sole EDIT TARGET, not a style reference. Return the entire same six-figure sheet with the same canvas and framing.
-Edit only by adding a long-sleeved belted shirt-tunic with a mid-thigh hem, trousers and boots to all six figures. Keep every body, face, pose, position, size, colour and the background exactly the same pixel for pixel.
-Use one main muted teal cloth colour, a brown belt and dark brown boots. The tunic MUST FULLY cover the grey undergarment top: no grey visible anywhere on the torso or neckline. Cover the midriff too. Sleeves follow the existing arms and end at the original wrists, preserving hands. Trousers follow the exact existing leg poses and boots follow the exact existing feet. No hair.
-This is an additive sprite-layer experiment: preserve the source raster and draw the requested addition over it. Do not regenerate, redraw, retouch, shift or resize any figure or face. Only pixels directly covered by the new addition may change. All six figures receive the same design adapted to their existing view and pose. Match existing crisp pixel clusters, selective dark outlines, four-tone upper-left shading. Keep the original flat #FF00FF background, exact spacing and common ground baseline. No other clothing, accessories, props, text, shadows, grid or marks.
+Use case: identity-preserve. IMAGE EDIT of the attached out/base.png, not a newly generated sheet. Edit only by adding a long coat with tails OVER a long-sleeved shirt and full-length trousers, plus a scarf and boots to all six figures. Keep every body, face, pose, position, size, colour and the background exactly the same pixel for pixel.
+Use a muted olive long coat with clearly visible tails over a fully covering long-sleeved cream shirt, dark full-length trousers, a muted rust scarf and brown boots. No bare skin or grey undergarments may show anywhere on torso or legs. Sleeves reach wrists; trousers meet boots. Preserve bald heads, faces, hands and exact pose of every limb. No hair, weapons or extra accessories.
+Maintain the original canvas dimensions and registration exactly. Lock the six original figures in place; do not recenter, crop, scale, move, retouch, restyle or redraw them. Change pixels only where the newly added item physically covers the base or extends into the immediately surrounding magenta. Everywhere else copy the existing image unchanged. Match the existing crisp chunky pixel clusters, selective dark outline and four-tone shading lit from upper left. Preserve the flat #FF00FF background. Six figures only in the same row, original ground line, no text, labels, scenery, shadows or additional objects.
+Critical: preserve every exposed hand and all bald head and face pixels at their exact source locations. Do not turn existing fingers into rounded fists. Clothing sleeves must end at the existing wrists. Keep the chunky source pixel scale in the new clothing.
 ```
-
-### Outfit A attempt 2 — kept
-
-```text
-Use case: identity-preserve. Input image: out/base.png is the sole EDIT TARGET, not a style reference. Return the entire same six-figure sheet with the same canvas and framing.
-Edit only by adding a long-sleeved belted shirt-tunic with a mid-thigh hem, trousers and boots to all six figures. Keep every body, face, pose, position, size, colour and the background exactly the same pixel for pixel.
-Use one main muted teal cloth colour, a brown belt and dark brown boots. The tunic MUST FULLY cover the grey undergarment top: no grey visible anywhere on the torso or neckline. Cover the midriff too. Sleeves follow the existing arms and end at the original wrists, preserving hands. Trousers follow the exact existing leg poses and boots follow the exact existing feet. No hair.
-This is an additive sprite-layer experiment: preserve the source raster and draw the requested addition over it. Do not regenerate, redraw, retouch, shift or resize any figure or face. Only pixels directly covered by the new addition may change. All six figures receive the same design adapted to their existing view and pose. Match existing crisp pixel clusters, selective dark outlines, four-tone upper-left shading. Keep the original flat #FF00FF background, exact spacing and common ground baseline. No other clothing, accessories, props, text, shadows, grid or marks.
-Correction: leave all heads, faces and hands as exact copies of the source pixels, including original mouth and finger clusters. Do not retouch these areas. Use the same coarse square pixel clusters as the source for the clothing too. Do not alter the underlying pose or silhouette except the necessary added thickness of clothing.
-```
-
-### Outfit B attempt 1
-
-```text
-Use case: identity-preserve. Input image: out/base.png is the sole EDIT TARGET, not a style reference. Return the entire same six-figure sheet with the same canvas and framing.
-Edit only by adding a long coat with tails, a scarf and boots over the undergarments to all six figures. Keep every body, face, pose, position, size, colour and the background exactly the same pixel for pixel.
-Use a muted plum long coat with distinct split tails and a muted warm light scarf, dark brown boots. Keep grey undergarments visible only where an open coat naturally exposes them. Preserve uncovered legs, original knee positions, hands and feet placement. No trousers and no hair.
-This is an additive sprite-layer experiment: preserve the source raster and draw the requested addition over it. Do not regenerate, redraw, retouch, shift or resize any figure or face. Only pixels directly covered by the new addition may change. All six figures receive the same design adapted to their existing view and pose. Match existing crisp pixel clusters, selective dark outlines, four-tone upper-left shading. Keep the original flat #FF00FF background, exact spacing and common ground baseline. No other clothing, accessories, props, text, shadows, grid or marks.
-```
-
-### Outfit B attempt 2 — kept
-
-```text
-Use case: identity-preserve. Input image: out/base.png is the sole EDIT TARGET, not a style reference. Return the entire same six-figure sheet with the same canvas and framing.
-Edit only by adding a long coat with tails, a scarf and boots over the undergarments to all six figures. Keep every body, face, pose, position, size, colour and the background exactly the same pixel for pixel.
-Use a muted plum long coat with distinct split tails and a muted warm light scarf, dark brown boots. Keep grey undergarments visible only where an open coat naturally exposes them. Preserve uncovered legs, original knee positions, hands and feet placement. No trousers and no hair.
-This is an additive sprite-layer experiment: preserve the source raster and draw the requested addition over it. Do not regenerate, redraw, retouch, shift or resize any figure or face. Only pixels directly covered by the new addition may change. All six figures receive the same design adapted to their existing view and pose. Match existing crisp pixel clusters, selective dark outlines, four-tone upper-left shading. Keep the original flat #FF00FF background, exact spacing and common ground baseline. No other clothing, accessories, props, text, shadows, grid or marks.
-Correction: uncovered skin must remain the original coarse pixel raster, including the exact highlight clusters at knees and thighs and all original finger shapes. Do not soften, smooth or redraw bare legs or hands. Keep bald heads and faces entirely untouched. Draw the coat, scarf and boots as coarse pixel clusters matching the base grid, not fine detailed illustration.
-```
-
 

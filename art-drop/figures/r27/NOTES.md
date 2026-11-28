@@ -28,3 +28,7 @@ Raw-image scale: the shifts are in 1744x902 image pixels (about 11 image px per 
 - Eyes use natural colours (hazel-brown, green, blue, grey), saturation capped. Cloth recolours use muted absolute hues (teal, wine, moss, navy) with saturation and value capped inside r26's range.
 - Layer extraction now closes and fills each outfit layer so no base skin shows through gaps in clothes.
 - Still one colour per outfit: belts and boots take the cloth colour; a full version needs separate ramps per garment part.
+
+## Update 2
+- Outfit B redone as a long coat over a long-sleeved shirt and full-length trousers (raw-edits/edit-outfit-b2.png); no bare legs. Drift 0,0 px on all six poses; 7.3-9.4 % of the face band changed (the scarf sits in that band).
+- Hairline skin specks fixed: hair layers are closed and filled before compositing.

@@ -6,6 +6,7 @@ W=os.path.expanduser("~/Downloads/figure-samples/r27"); P=W+"/proc"; O=W+"/deliv
 base=np.load(P+"/base.npy"); bm=np.load(P+"/bm.npy"); g=json.load(open(P+"/geom.json")); segs=g["segs"]; Y0,Y1=g["Y"]
 L={n:np.asarray(Image.open(f"{P}/layer-{n}.png")).copy() for n in ("hair-short","hair-long","hair-tied","outfit-a","outfit-b")}
 if os.path.exists(f"{P}/layer-outfit-a2.png"): L["outfit-a"]=np.asarray(Image.open(f"{P}/layer-outfit-a2.png")).copy()
+if os.path.exists(f"{P}/layer-outfit-b2.png"): L["outfit-b"]=np.asarray(Image.open(f"{P}/layer-outfit-b2.png")).copy()
 f=base/255.0; mx=f.max(-1); mn=f.min(-1); V=mx; S=np.where(mx>0,(mx-mn)/np.maximum(mx,1e-6),0)
 lum=base.mean(-1)
 # eye mask: near eye whites in the face band of each figure
