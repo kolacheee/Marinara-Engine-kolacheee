@@ -2,21 +2,39 @@ import json, os, random, colorsys
 import numpy as np
 from PIL import Image, ImageDraw
 from scipy import ndimage
-W=os.path.expanduser("~/Downloads/figure-samples/r27"); P=W+"/proc"; O=W+"/deliver"; os.makedirs(O+"/layers",exist_ok=True)
+W=os.path.expanduser("~/Downloads/figure-samples/r27e"); P=W+"/proc"; O=W+"/deliver"; os.makedirs(O+"/layers",exist_ok=True)
 base=np.load(P+"/base.npy"); bm=np.load(P+"/bm.npy"); g=json.load(open(P+"/geom.json")); segs=g["segs"]; Y0,Y1=g["Y"]
 L={n:np.asarray(Image.open(f"{P}/layer-{n}.png")).copy() for n in ("hair-short","hair-long","hair-tied","outfit-a","outfit-b")}
 if os.path.exists(f"{P}/layer-outfit-a2.png"): L["outfit-a"]=np.asarray(Image.open(f"{P}/layer-outfit-a2.png")).copy()
 if os.path.exists(f"{P}/layer-outfit-b2.png"): L["outfit-b"]=np.asarray(Image.open(f"{P}/layer-outfit-b2.png")).copy()
 f=base/255.0; mx=f.max(-1); mn=f.min(-1); V=mx; S=np.where(mx>0,(mx-mn)/np.maximum(mx,1e-6),0)
 lum=base.mean(-1)
-# eye mask: near eye whites in the face band of each figure
-white=(lum>200)&(S<0.2)&bm
-eye=np.zeros_like(bm)
+# eye mask: per eye, the box around its white; iris = coloured mid-tone pixels in that box (not white, not the darkest pupil core)
+white=(lum>195)&(S<0.25)&bm
+eye=np.zeros_like(bm); pupil=np.zeros_like(bm)
 for x0,x1 in segs:
-    band=np.zeros_like(bm); band[Y0+int((Y1-Y0)*0.08):Y0+int((Y1-Y0)*0.22),x0:x1]=True
-    near=ndimage.binary_dilation(white&band,iterations=6)
-    eye|=near&band&bm&(lum>35)&(lum<150)&(S>0.3)
-skin=bm&(base[...,0]>base[...,1])&(base[...,1]>=base[...,2])&(S>0.28)&(V>0.3)&~eye&~((base.max(-1)-base.min(-1))<25)
+    band=np.zeros_like(bm); band[Y0+int((Y1-Y0)*0.06):Y0+int((Y1-Y0)*0.24),x0:x1]=True
+    lab,n=ndimage.label(white&band)
+    for sl in ndimage.find_objects(lab):
+        if sl is None: continue
+        hh=sl[0].stop-sl[0].start; ww=sl[1].stop-sl[1].start
+        if hh*ww<6: continue
+        y0,y1=sl[0].start,sl[0].stop; xa,xb=max(0,sl[1].start-ww),sl[1].stop+ww
+        box=np.zeros_like(bm); box[y0:y1,xa:xb]=True
+        cand=box&bm&~white&(lum>25)&(lum<118)&(S>0.2)
+        if cand.sum()==0: continue
+        core=cand&(lum<=np.percentile(lum[cand],22))
+        eye|=cand&~core; pupil|=core
+# skin mask: every pixel whose colour is close to a confident skin colour (catches hands and shaded limbs on every pose)
+conf=bm&(base[...,0]>base[...,1])&(base[...,1]>=base[...,2])&(S>0.28)&(V>0.3)&~eye&~pupil
+cols=np.unique((base[conf]//6),axis=0)
+from scipy.spatial import cKDTree
+tree=cKDTree(cols*6+3); dist,_=tree.query(base[bm].reshape(-1,3),k=1)
+skin=np.zeros_like(bm); skin[bm]=dist<14
+skin&=~eye&~pupil&~white
+def skinlike(rgb):
+    d,_=tree.query(rgb.reshape(-1,3),k=1); return (d<14).reshape(rgb.shape[:-1])
+eye&=~(tree.query(base.reshape(-1,3),k=1)[0].reshape(base.shape[:2])<5)
 def recol(img,mask,h=None,smul=1.0,vmul=1.0,sset=None):
     out=img.copy(); ys,xs=np.where(mask)
     for y,x in zip(ys,xs):
@@ -33,7 +51,7 @@ def hair_ramp(rgb,m,ramp):
     out=rgb.copy(); l=rgb.mean(-1); v=l[m]; lo,hi=np.percentile(v,2),np.percentile(v,98); R=hexs(ramp)
     t=np.clip((l-lo)/max(1,hi-lo),0,1)*(len(R)-1); i=np.floor(t).astype(int).clip(0,len(R)-2); f=(t-i)[...,None]
     col=R[i]*(1-f)+R[i+1]*f; out[m]=col[m].round().astype(int); return out
-EYE={"hazel-brown":(0.07,0.55,0.9),"green":(0.30,0.45,0.9),"blue":(0.58,0.5,1.0),"grey":(0.6,0.08,1.0)}
+EYE={"hazel-brown":(0.07,0.6,1.0),"green":(0.32,0.55,1.05),"blue":(0.58,0.6,1.15),"grey":(0.6,0.1,1.15)}
 CLOTH={"as drawn":None,"teal":(0.48,0.42),"wine":(0.97,0.5),"moss":(0.21,0.38),"navy":(0.61,0.45)}
 cache={}
 def layer_col(name,hairc=None,cloth=None):
@@ -57,7 +75,11 @@ def make(skinc,eyec,hair,hairc,outfit,cloth):
     alpha=bm.copy()
     for name,kw in ((outfit,{"cloth":cloth}),(hair,{"hairc":hairc})):
         if not name: continue
-        rgb,m=layer_col(name,**kw); img[m]=rgb[m]; alpha|=m
+        rgb,m=layer_col(name,**kw)
+        sk=m&skinlike(rgb)
+        if sk.any():
+            h,s_,v=SKIN[skinc]; rgb=rgb.copy(); rgb=recol(rgb,sk,h,s_,v)
+        img[m]=rgb[m]; alpha|=m
     return img,alpha
 def frame(img,alpha,i,H=236):
     x0,x1=segs[i]; xa=max(0,x0-60); al=alpha[Y0:Y1,xa:x1+60]
@@ -67,7 +89,9 @@ def frame(img,alpha,i,H=236):
     im=Image.fromarray(c,"RGBA"); bb=im.getbbox(); im=im.crop(bb)
     sc=H/(Y1-Y0); im=im.resize((max(1,round(im.width*sc)),max(1,round(im.height*sc))),Image.BOX)
     o=np.asarray(im).copy(); o[...,3]=np.where(o[...,3]>=128,255,0); im=Image.fromarray(o,"RGBA")
-    fr=Image.new("RGBA",(192,256),(0,0,0,0)); fr.alpha_composite(im,((192-im.width)//2,252-im.height)); return fr
+    hm=np.asarray(im)[...,3]>0; top=np.where(hm.any(1))[0]; hy=top.min()+int((top.max()-top.min())*0.2)
+    hx=np.where(hm[top.min():hy].any(0))[0]; cx=int((hx.min()+hx.max())/2)
+    fr=Image.new("RGBA",(192,256),(0,0,0,0)); fr.alpha_composite(im,(96-cx,252-im.height)); return fr
 def grey(fr): bg=Image.new("RGBA",fr.size,(74,70,66,255)); bg.alpha_composite(fr); return bg
 # base first
 img,al=make("medium","hazel-brown",None,None,None,None)
@@ -105,3 +129,17 @@ for k,c in enumerate([combos[0],combos[3]]):
     w=[f_.convert("RGB") for f_ in fr[2:6]]; w[0].save(f"{O}/05-combo{k+1}-walk.gif",save_all=True,append_images=w[1:],duration=160,loop=0)
 json.dump({"skin_pixels":int(skin.sum()),"eye_pixels":int(eye.sum()),"combos":combos},open(O+"/compose.json","w"),indent=1)
 print("ok",int(skin.sum()),int(eye.sum()))
+
+for sk in ("very light","medium","very dark"):
+    img,al=make(sk,"hazel-brown","hair-short","brown","outfit-a","as drawn"); fr=[grey(frame(img,al,i)) for i in range(2,6)]
+    w=[f_.convert("RGB") for f_ in fr]; w[0].save(f"{O}/06-walk-{sk.replace(' ','-')}.gif",save_all=True,append_images=w[1:],duration=160,loop=0)
+    w2=[f_.resize((384,512),Image.NEAREST) for f_ in w]; w2[0].save(f"{O}/06-walk-{sk.replace(' ','-')}-2x.gif",save_all=True,append_images=w2[1:],duration=160,loop=0)
+crops=[]
+for ec in EYE:
+    img,al=make("medium",ec,None,None,None,None); x0,x1=segs[0]; h=Y1-Y0
+    c=img[Y0+int(h*0.06):Y0+int(h*0.24),x0:x1].astype(np.uint8); im=Image.fromarray(c)
+    sc=236/h; im=im.resize((max(1,round(im.width*sc)),max(1,round(im.height*sc))),Image.BOX); crops.append((ec,im.resize((im.width*6,im.height*6),Image.NEAREST)))
+Wd=sum(c.width for _,c in crops)+10*len(crops); Hd=max(c.height for _,c in crops)+24
+ce=Image.new("RGB",(Wd,Hd),(74,70,66)); dd=ImageDraw.Draw(ce); x=0
+for ec,c in crops: ce.paste(c,(x,0)); dd.text((x+4,c.height+4),ec,fill=(255,255,255)); x+=c.width+10
+ce.save(O+"/07-eyes-6x.png")

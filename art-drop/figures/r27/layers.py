@@ -2,7 +2,7 @@ import json, os, sys, colorsys, random
 import numpy as np
 from PIL import Image, ImageFilter
 from scipy import ndimage
-W=os.path.expanduser("~/Downloads/figure-samples/r27"); O=W+"/proc"; os.makedirs(O,exist_ok=True)
+W=os.path.expanduser("~/Downloads/figure-samples/r27e"); O=W+"/proc"; os.makedirs(O,exist_ok=True)
 def load(n):
     a=np.asarray(Image.open(f"{W}/out/{n}.png").convert("RGB")).astype(int)
     key=(a[...,0]>180)&(a[...,1]<110)&(a[...,2]>180)

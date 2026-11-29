@@ -1,21 +1,20 @@
-# Round 27, body B (third base): slimmer feminine adult, matched to body A
+# Round 27, Body B (redrawn walk and eyes)
 
-The base was redrawn with body A's base sheet attached as a proportion and scale reference only: same figure height, head size and head-to-height ratio (about 3 heads), limb length and placement; only the build is slimmer and feminine. Eyes are drawn like A's (whites, coloured iris, dark pupil). Fitted vest and shorts; low passing knee. Same 3 hairstyles and 2 outfits (outfit B is a coat over a long-sleeved shirt and full-length trousers). Same pipeline as art-drop/figures/r27/.
+Base redrawn by Codex with a natural four-frame walk (contact, down, passing with the swing foot just off the ground, up; slight bob; arms swinging opposite the legs) and real eyes (white, coloured iris ring, small dark pupil, highlight). Every layer was re-made as an image edit of the new base. Same pipeline as before; frames are now anchored on the head so the walk does not jitter sideways.
 
-Files: 01-base-body.png (the gate), 02-random-npcs.png, 03-creator-strip.png, 04/05 walk frames and GIFs, layers/, raw-edits/, base-raw.png. The A-vs-B comparison is art-drop/figures/r27/00-body-A-vs-B.png.
+Files: 01-base-body.png (gate), 02-random-npcs.png, 03-creator-strip.png, 04/05 combo frames and walk GIFs, 06-walk-<skin>.gif and -2x.gif (very light, medium, very dark), 07-eyes-6x.png (all four eye colours), layers/, raw-edits/, base-raw.png.
 
 ## Drift per pose (front, side, walk 0-3)
 
 | edit | shift dx,dy (image px) | % base pixels changed where nothing should change |
 |---|---|---|
-| hair-short | 0,1, 0,1, 0,1, 0,1, 0,1, 0,1 | 2.0, 2.2, 2.3, 2.3, 2.7, 2.1 (legs) |
-| hair-long | 0,0, 0,1, 0,1, 0,1, 0,1, 0,1 | 2.0, 2.1, 2.2, 2.4, 2.6, 2.2 (legs) |
-| hair-tied | 0,1, 0,1, 0,1, 0,0, 0,1, 0,1 | 2.2, 3.8, 2.6, 3.9, 2.3, 2.3 (legs) |
-| outfit-a | 0,0, 0,0, 0,0, 0,0, 0,0, 0,0 | 8.8, 8.2, 8.3, 9.5, 7.9, 8.3 (face band) |
-| outfit-b | 0,0, 0,0, 0,0, 0,0, 0,0, 0,0 | 11.3, 10.0, 10.3, 11.0, 10.2, 10.5 (face band) |
+| hair-short | 0,0, 0,0, 0,0, 0,0, 0,0, 0,0 | 1.7, 1.8, 1.6, 1.7, 2.2, 2.2 (legs) |
+| hair-long | 0,0, 0,0, 0,0, 0,0, 0,0, 0,0 | 1.9, 2.4, 1.8, 1.8, 2.1, 2.2 (legs) |
+| hair-tied | 0,1, 0,1, 0,0, 0,1, 0,1, 0,0 | 1.5, 1.9, 2.1, 2.5, 2.7, 2.9 (legs) |
+| outfit-a | 0,0, 0,0, 0,0, 0,0, 0,0, 0,0 | 11.2, 7.7, 7.3, 5.5, 7.2, 7.9 (face band) |
+| outfit-b | 0,0, 0,0, 0,0, 0,0, 0,0, 0,0 | 13.0, 10.7, 10.8, 8.5, 10.6, 10.8 (face band) |
 
-## Verdict
-- Bodies A and B now read as adults of the same scale: same height, head size and proportions side by side.
-- Eye colour recolours on B now (1528 raw eye pixels detected, against 19 before).
-- Alignment holds: 0-1 image px on all six poses. Changed pixels: 2.0-3.9 % for hair, 7.9-9.5 % of the face band for the tunic and 10-11 % for the coat (collar and scarf sit in that band).
-- Same open point as body A: belts and boots take the cloth colour (one ramp per outfit).
+## Fixes and verdict
+- Eye colour now changes the iris only (pupil kept darkest, whites and lids untouched): 330 raw iris pixels across the six poses. Checked at 6x on every pose; on this base the colour shift is visible but subtle at 1x.
+- Skin recolours everywhere, including hands in walk frames: the skin mask now takes every pixel close to a confirmed skin colour, and skin-coloured pixels inside clothing layers (hands drawn by an edit) are recoloured too.
+- Alignment holds: 0-1 image px on all six poses.
