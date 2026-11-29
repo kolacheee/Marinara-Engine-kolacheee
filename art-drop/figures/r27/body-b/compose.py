@@ -7,8 +7,33 @@ base=np.load(P+"/base.npy"); bm=np.load(P+"/bm.npy"); g=json.load(open(P+"/geom.
 L={n:np.asarray(Image.open(f"{P}/layer-{n}.png")).copy() for n in ("hair-short","hair-long","hair-tied","outfit-a","outfit-b")}
 if os.path.exists(f"{P}/layer-outfit-a2.png"): L["outfit-a"]=np.asarray(Image.open(f"{P}/layer-outfit-a2.png")).copy()
 if os.path.exists(f"{P}/layer-outfit-b2.png"): L["outfit-b"]=np.asarray(Image.open(f"{P}/layer-outfit-b2.png")).copy()
+# close every outfit layer: fill holes inside its silhouette with the nearest layer colour, per figure
+def close_outfit(a):
+    a=a.copy(); m=a[...,3]>0; filled=np.zeros_like(m)
+    for x0,x1 in segs:
+        xa,xb=max(0,x0-60),min(m.shape[1],x1+60); sub=m[Y0:Y1,xa:xb]
+        sil=ndimage.binary_fill_holes(ndimage.binary_closing(sub,iterations=6))
+        filled[Y0:Y1,xa:xb]|=sil
+    holes=filled&~m
+    if holes.any():
+        _,(iy,ix)=ndimage.distance_transform_edt(~m,return_indices=True)
+        a[holes,:3]=a[iy[holes],ix[holes],:3]; a[holes,3]=255
+    return a,filled
+# hair layers: keep only pieces joined to the head (Codex edits leave stray hair-coloured specks on the legs and tunic)
+for n in list(L):
+    if not n.startswith("hair"): continue
+    a=L[n].copy(); m=a[...,3]>0; lab,_=ndimage.label(ndimage.binary_dilation(m,iterations=1))
+    head=np.unique(lab[Y0:Y0+int((Y1-Y0)*0.3)][m[Y0:Y0+int((Y1-Y0)*0.3)]]); head=head[head>0]
+    keep=np.isin(lab,head)&m; a[~keep]=0; L[n]=a
+SIL={}
+for n in list(L):
+    if n.startswith("outfit"): L[n],SIL[n]=close_outfit(L[n])
+LEGBAND=(0.45,0.95)
+def legband():
+    b=np.zeros(base.shape[:2],bool); h=Y1-Y0; b[Y0+int(h*LEGBAND[0]):Y0+int(h*LEGBAND[1])]=True; return b
 f=base/255.0; mx=f.max(-1); mn=f.min(-1); V=mx; S=np.where(mx>0,(mx-mn)/np.maximum(mx,1e-6),0)
 lum=base.mean(-1)
+# (leg-band cleanup happens after the skin colour tree exists)
 # eye mask: per eye, the box around its white; iris = coloured mid-tone pixels in that box (not white, not the darkest pupil core)
 white=(lum>195)&(S<0.25)&bm
 eye=np.zeros_like(bm); pupil=np.zeros_like(bm)
@@ -35,6 +60,18 @@ skin&=~eye&~pupil&~white
 def skinlike(rgb):
     d,_=tree.query(rgb.reshape(-1,3),k=1); return (d<14).reshape(rgb.shape[:-1])
 eye&=~(tree.query(base.reshape(-1,3),k=1)[0].reshape(base.shape[:2])<5)
+for n in list(L):
+    if not n.startswith("outfit"): continue
+    a=L[n].copy(); m=a[...,3]>0; sk0=m&skinlike(a[...,:3].astype(int))&legband()
+    # keep skin that reaches the layer's edge (hands); replace skin enclosed by cloth (show-through on the legs)
+    lab,nn=ndimage.label(sk0); sk=np.zeros_like(sk0)
+    for i,sl in enumerate(ndimage.find_objects(lab),1):
+        if sl is None: continue
+        comp=lab==i; ring=ndimage.binary_dilation(comp,iterations=2)&~comp
+        if ring.any() and m[ring].mean()>0.97: sk|=comp
+    if sk.any():
+        good=m&~skinlike(a[...,:3].astype(int)); _,(iy,ix)=ndimage.distance_transform_edt(~good,return_indices=True)
+        a[sk,:3]=a[iy[sk],ix[sk],:3]; L[n]=a
 def recol(img,mask,h=None,smul=1.0,vmul=1.0,sset=None):
     out=img.copy(); ys,xs=np.where(mask)
     for y,x in zip(ys,xs):
@@ -68,6 +105,26 @@ def layer_col(name,hairc=None,cloth=None):
             th,ts=CLOTH[cloth]; out[y,x]=[int(c*255) for c in colorsys.hsv_to_rgb(th,min(ss,ts),min(vv,0.72))]
         rgb=out
     cache[k]=(rgb,m); return cache[k]
+OSK={}
+def outfit_skin(name,m,sk):
+    # skin-coloured outfit pixels count as skin only where they join visible base skin (hands, neck);
+    # tan cloth and the trousers' edge over the legs stay cloth
+    k=(name,int(sk.sum()))
+    if k not in OSK:
+        vis=bm&skin&~m; vis[Y0+int((Y1-Y0)*0.8):]=False; lab,_=ndimage.label(sk); ids=np.unique(lab[ndimage.binary_dilation(vis,iterations=2)&sk]); ids=ids[ids>0]; sz=np.bincount(lab.ravel()); ids=ids[sz[ids]>=25]
+        OSK[k]=np.isin(lab,ids)
+    return OSK[k]
+HSK={}
+def hair_skin(name,m,sk):
+    # only small skin bits Codex redrew next to the face (ear, hairline) take the skin tone; the brown hair itself never does
+    k=(name,int(sk.sum()))
+    if k not in HSK:
+        lab,_=ndimage.label(sk); sz=np.bincount(lab.ravel()); rgbb=L[name][...,:3].astype(int); keep=np.zeros_like(sk)
+        for i in range(1,len(sz)):
+            c=lab==i
+            if sz[i]<400 and (bm&skin)[c].mean()>0.9 and np.abs(rgbb[c]-base[c]).sum(-1).mean()<90: keep|=c
+        HSK[k]=keep
+    return HSK[k]
 def make(skinc,eyec,hair,hairc,outfit,cloth):
     img=base.copy()
     h,s,v=SKIN[skinc]; img=recol(img,skin,h,s,v)
@@ -77,6 +134,8 @@ def make(skinc,eyec,hair,hairc,outfit,cloth):
         if not name: continue
         rgb,m=layer_col(name,**kw)
         sk=m&skinlike(rgb)
+        if name.startswith("hair"): sk=sk&hair_skin(name,m,sk)
+        if name.startswith("outfit"): sk=sk&outfit_skin(name,m,sk)
         if sk.any():
             h,s_,v=SKIN[skinc]; rgb=rgb.copy(); rgb=recol(rgb,sk,h,s_,v)
         img[m]=rgb[m]; alpha|=m
@@ -143,3 +202,35 @@ Wd=sum(c.width for _,c in crops)+10*len(crops); Hd=max(c.height for _,c in crops
 ce=Image.new("RGB",(Wd,Hd),(74,70,66)); dd=ImageDraw.Draw(ce); x=0
 for ec,c in crops: ce.paste(c,(x,0)); dd.text((x+4,c.height+4),ec,fill=(255,255,255)); x+=c.width+10
 ce.save(O+"/07-eyes-6x.png")
+
+# automated check: base skin pixels inside an outfit's filled silhouette that the outfit layer does not cover
+fails={}
+for n,sil in SIL.items():
+    m=L[n][...,3]>0
+    for i,(x0,x1) in enumerate(segs):
+        xa,xb=max(0,x0-60),min(m.shape[1],x1+60); reg=np.zeros_like(m); reg[Y0:Y1,xa:xb]=True
+        lay=L[n]; skl=m&skinlike(lay[...,:3].astype(int))&legband()
+        lab2,_=ndimage.label(skl); encl=0
+        for j,sl in enumerate(ndimage.find_objects(lab2),1):
+            if sl is None: continue
+            comp=lab2==j
+            if not (comp&reg).any(): continue
+            ring=ndimage.binary_dilation(comp,iterations=2)&~comp
+            if ring.any() and m[ring].mean()>0.97: encl+=int(comp.sum())
+        bad=int((reg&sil&skin&~m).sum())+encl; fails[f"{n} pose{i}"]=bad
+json.dump(fails,open(O+"/08-showthrough-check.json","w"),indent=1)
+print("showthrough fails:",sum(v>0 for v in fails.values()),"of",len(fails),"max px",max(fails.values()))
+
+# check 2, on the final composite: inside the leg band every pixel the outfit covers must show the outfit's own colour
+# (catches hair specks, base skin or anything else drawn over the trousers), for every outfit x hair x pose
+lb=np.zeros_like(bm); lb[Y0+int((Y1-Y0)*0.66):Y0+int((Y1-Y0)*0.95)]=True
+fails2={}
+for o in ("outfit-a","outfit-b"):
+    rgb,m=layer_col(o,cloth="as drawn")
+    for hr in ("hair-short","hair-long","hair-tied",None):
+        img,al=make("very dark","hazel-brown",hr,"brown",o,"as drawn")
+        for i,(x0,x1) in enumerate(segs):
+            reg=np.zeros_like(m); reg[:,max(0,x0-60):x1+60]=True; z=reg&lb&m
+            fails2[f"{o} {hr} pose{i}"]=int((np.abs(img[z].astype(int)-rgb[z].astype(int)).sum(-1)>6).sum())
+json.dump(fails2,open(O+"/08-legs-composite-check.json","w"),indent=1)
+print("legs composite fails:",sum(v>0 for v in fails2.values()),"of",len(fails2),"max px",max(fails2.values()))

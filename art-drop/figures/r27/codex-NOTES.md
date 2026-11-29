@@ -96,3 +96,13 @@ Add a simple muted navy long coat with separated below-knee tails, small ochre s
 Absolute locks: original canvas size; all six heads and faces; white sclera, coloured brown iris ring, small pupil and highlight in each visible eye; body scale and position; limb angles; foot locations; skin colours and every visible original skin shading cluster; magenta background outside added garments. Do not smooth, redraw, recolour or reinterpret the visible underlay. Change only the pixels covered by the three requested clothing items.
 ```
 
+
+### edit-outfit-b2 — attempt 1 (selected)
+
+Mode: built-in image edit; sole attached edit target: `out/base.png`.
+
+```text
+Use case: identity-preserve. IMAGE EDIT ONLY of the single attached out/base.png; do not generate a new sheet. On ALL SIX existing figures add the same outfit: a muted navy/indigo long coat with tails worn OVER a long-sleeved shirt and FULL-LENGTH SLATE-GREY CLOTH TROUSERS, with a scarf and boots. All twelve legs must be completely clothed: every thigh, knee and shin covered by slate-grey trouser fabric continuously from waist down into boots, including both legs in each walking pose. No bare skin or original grey undergarment visible anywhere on torso or legs. Trousers must be visibly slate grey, never tan, orange, or skin-like brown. Preserve every other pixel: exact same six poses, faces, bald heads, hands, positions and figure sizes; hands stay uncovered and in exactly their original locations. Preserve canvas dimensions and flat #FF00FF background. Keep the existing crisp pixel-art style, four-tone shading lit from upper left and selective dark outline. Change only clothing and footwear; no added objects, text, borders, lighting changes or composition changes.
+```
+
+Choice: kept attempt 1 as `out/edit-outfit-b2.png`. Opened the saved image at its full native 1902 × 827 size and checked all six figures from left to right. Every visible thigh, knee and shin is covered by slate-grey trousers down into boots, including the raised/rear legs of the walking poses. All six wear an indigo long coat with tails, long sleeves, shirt and scarf; no bare torso or leg skin or original undergarment is visible. Heads and hands remain visually in their original positions. Fine pixel-for-pixel preservation of uncovered details is not guaranteed by the edit. No further attempt was needed for the two selection criteria. Copied the selected PNG unchanged; no keying, resizing, recolouring or other image processing.
