@@ -98,6 +98,33 @@ for _ in range(2):
     eye|=ndimage.binary_dilation(eye|pupil,iterations=1)&bm&~skin&~white&~pupil&(lum>25)&(lum<170)&(S>0.2)
 # lid and lash pixels dropped from the eye mask but skin-coloured: they follow the skin tone
 skin|=bm&skinlike(base)&~eye&~pupil&~white
+# plus every skin-hued base pixel (bright orange forehead highlights fall outside the colour tree)
+_f=base/255.0; _mx=_f.max(-1); _mn=_f.min(-1); _S=np.where(_mx>0,(_mx-_mn)/np.maximum(_mx,1e-6),0); _rm=(_mx==_f[...,0])&(_mx>_mn)
+_h=np.zeros(_mx.shape); _h[_rm]=(((_f[...,1]-_f[...,2])[_rm]/(_mx-_mn)[_rm])/6.0)%1.0
+skinhued_base=bm&_rm&(((_h<0.11)&(_S>0.25)&(_S<0.85)&(_mx>0.45))|((_h>0.92)&(_S>0.4)&(_mx>0.3)))
+skin|=skinhued_base&~eye&~pupil&~white
+# hair layers, final face/hairline pass:
+#  A) cover thin rims of bald scalp left between the hair and the head outline with Codex's own hair/outline pixels
+#  B) where the hair edit repainted forehead skin or moved the brow next to the visible face, show the base instead
+brow_base=bm&~skin&~eye&~pupil&~white&(lum<110)
+for n in list(L):
+    if not n.startswith("hair"): continue
+    e=np.asarray(Image.open(f"{W}/out/edit-{n}.png").convert("RGB")).astype(int)
+    key=(e[...,0]>180)&(e[...,1]<110)&(e[...,2]>180)
+    a=L[n].copy(); m=a[...,3]>0; H_=Y1-Y0
+    for fi,(x0,x1) in enumerate(segs):
+        dx,dy=_dr["edit-"+n][fi]["shift_px"]; xa,xb=max(0,x0-40),min(m.shape[1],x1+40); sl=(slice(Y0,Y1),slice(xa,xb))
+        ec=np.roll(np.roll(e[sl],dy,0),dx,1); kc=np.roll(np.roll(key[sl],dy,0),dx,1)
+        mm=m[sl]; bms=bm[sl]; sks=skin[sl]; head=np.zeros_like(mm); head[:int(H_*0.2)]=True
+        ef=ec/255.0; emx=ef.max(-1); emn=ef.min(-1); eS=np.where(emx>0,(emx-emn)/np.maximum(emx,1e-6),0)
+        eskin=~((eS<0.25)|(emx<0.2))
+        rim=ndimage.binary_dilation(mm,iterations=2)&~mm&bms&sks&~kc&~eskin&head
+        aa=a[sl]; aa[rim,:3]=ec[rim]; aa[rim,3]=255; mm=mm|rim
+        f_=aa[...,:3]/255.0; mx_=f_.max(-1); mn_=f_.min(-1); S_=np.where(mx_>0,(mx_-mn_)/np.maximum(mx_,1e-6),0)
+        rmx=(mx_==f_[...,0])&(mx_>mn_); hu=np.zeros(mx_.shape); hu[rmx]=(((f_[...,1]-f_[...,2])[rmx]/(mx_-mn_)[rmx])/6.0)%1.0
+        bad=mm&rmx&(hu<0.12)&(S_>0.28)&(mx_>0.35)&bms
+        aa[bad]=0
+    L[n]=a
 HANDS={}
 # outfit layers: where Codex repainted a hand (often darker, like a glove) over the base hand, let the base hand show
 for n in list(L):
@@ -129,7 +156,7 @@ def recol(img,mask,h=None,smul=1.0,vmul=1.0,sset=None):
         out[y,x]=[int(c*255) for c in colorsys.hsv_to_rgb(hh,ss,vv)]
     return out
 SKIN={"very light":(None,0.55,1.12),"light":(None,0.78,1.05),"medium":(None,1.0,1.0),"tan":(None,1.0,0.84),"dark":(None,0.95,0.62),"very dark":(None,0.9,0.46)}
-HAIR={"black":["#1c1a22","#2b2832","#3d3946","#57525f","#736d7a"],"brown":None,"auburn":["#3a1a14","#6a2a1c","#96402a","#b9603a","#d68a5a"],"blonde":["#5e4520","#93702f","#c49a45","#e0c06a","#f2dc9a"],"silver":["#3e4048","#6c707a","#9a9ea8","#c4c8d0","#e6e8ee"],"blue":["#1c2440","#2a3a6a","#3c5494","#5a76b8","#86a0d4"]}
+HAIR={"black":["#1c1a22","#2b2832","#3d3946","#57525f","#736d7a"],"brown":["#2e1a12","#4f2c1c","#74432a","#9a6040","#c08a60"],"auburn":["#3a1a14","#6a2a1c","#96402a","#b9603a","#d68a5a"],"blonde":["#5e4520","#93702f","#c49a45","#e0c06a","#f2dc9a"],"silver":["#3e4048","#6c707a","#9a9ea8","#c4c8d0","#e6e8ee"],"blue":["#1c2440","#2a3a6a","#3c5494","#5a76b8","#86a0d4"]}
 def hexs(r): return np.array([[int(h[i:i+2],16) for i in (1,3,5)] for h in r],float)
 def hair_ramp(rgb,m,ramp):
     out=rgb.copy(); l=rgb.mean(-1); v=l[m]; lo,hi=np.percentile(v,2),np.percentile(v,98); R=hexs(ramp)
@@ -186,7 +213,6 @@ def hair_skin(name,m,sk):
         vis=bm&skin&~m; f_=rgbb/255.0; v_=f_.max(-1)
         hl=sk&(v_>0.82)&ndimage.binary_dilation(vis,iterations=8); hl[:Y0+int((Y1-Y0)*0.08)]=False
         for _ in range(3): hl|=ndimage.binary_dilation(hl,iterations=1)&sk&(v_>0.8)
-        keep|=hl
         HSK[k]=keep
     return HSK[k]
 def make(skinc,eyec,hair,hairc,outfit,cloth):
@@ -313,9 +339,9 @@ for sk in ("very dark","very light"):
             f_=img/255.0; mx_=f_.max(-1); mn_=f_.min(-1); S_=np.where(mx_>0,(mx_-mn_)/np.maximum(mx_,1e-6),0)
             r_,g_,b_=f_[...,0],f_[...,1],f_[...,2]; rmax=(mx_==r_)&(mx_>mn_); hue=np.zeros(mx_.shape); hue[rmax]=(((g_-b_)[rmax]/(mx_-mn_)[rmax])/6.0)%1.0
             skinhued=rmax&((hue<0.09)|(hue>0.93))&(S_>0.45)&(mx_>0.3)
-            same=(same_b&~white)|(same_l&skinhued&~same_b)
+            same=(same_b&~white&~eye&~pupil&(skinhued|skinhued_base))|(same_l&skinhued&~same_b)
             vv=img.max(-1)/255.0
-            left=al&same&skinlike(img)&(vv>=0.22)&~eye&~pupil
+            left=al&same&(skinlike(img)|skinhued)&(vv>=0.22)&~eye&~pupil
             for i,(x0,x1) in enumerate(segs):
                 reg=np.zeros_like(al); reg[:,max(0,x0-60):x1+60]=True
                 fails3[f"{sk} {o} {hr} pose{i}"]=int((left&reg).sum())

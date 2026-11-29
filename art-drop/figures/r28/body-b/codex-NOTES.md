@@ -307,3 +307,324 @@ No text, no guides, no extra figures, no crop, no resize, no new pose.
 ```
 
 
+
+
+## Grey hair redo — BRIEF-grey.md
+
+Built-in image edits, three attempts per requested image (18 total). Every attempt attached the original `out/walk1.png` or `out/walk2.png` as image 1, and the matching existing brown-haired sheet as image 2 for hairstyle shape only. All inputs remained unchanged. Selected outputs and retained attempts were copied byte-for-byte from the image tool. No keying, resizing, recolouring, cropping, compositing, or image post-processing was performed. Pillow was used only to read dimensions and sample pixels for comparison.
+
+### Result and limitations
+
+Six selected sheets are saved under the requested `out/{walk1,walk2}-hair-{short,long,tied}-grey.png` names. All selected sheets are 1744×902. Visual review compared all six heads in each result with the original bald sheet and the hairstyle reference. Hair is visually grey, covers the scalp to the outer outline, and follows the reference designs.
+
+**The strict unchanged-face requirement was not achieved by the image editor within the three-attempt cap.** All candidates have changed eyebrow-region and exposed forehead pixel values; some brow edges and hairline shading also differ. The files are the best available attempts, not pixel-exact compliant results. Exact five-tone achromatic hair and a perfectly uniform #FF00FF background are also not certified. The requested completion marker records completion of this capped attempt-and-selection workflow, not successful pixel-identity validation.
+
+For comparison, six 28×14 eyebrow windows were sampled at (140,202), (453,202), (743,202), (1034,208), (1325,202), (1617,202). Mean absolute RGB channel error (MAE, 0–255 scale) is reported below. These windows may include hair overlap, so the scores supplement visual review and do not prove preservation. Forehead samples use a small window just above each brow, retaining only output pixels visibly in the orange skin colour range. No image was altered to perform these read-only checks.
+
+### Selections
+
+| Output | Attempt | Brow MAE | Forehead MAE | Choice |
+|---|---:|---:|---:|---|
+| `out/walk1-hair-short-grey.png` | 3 | 17.44 | 30.14 | Closest measured eyebrow match among the correct-size attempts; swept pointed locks and full scalp coverage retained. |
+| `out/walk1-hair-long-grey.png` | 2 | 14.78 | 3.17 | Lowest measured eyebrow and exposed-forehead error of the three; broad fringe and long wave silhouette retained. |
+| `out/walk1-hair-tied-grey.png` | 3 | 18.06 | 8.93 | Closest measured eyebrow match; compact rear bun and segmented swept locks retained. Attempt 2 has slightly lower sampled forehead error. |
+| `out/walk2-hair-short-grey.png` | 3 | 14.05 | 27.94 | Lowest measured eyebrow and sampled forehead errors; pointed locks and scalp coverage retained. |
+| `out/walk2-hair-long-grey.png` | 2 | 20.14 | 7.09 | Closest measured eyebrow match and correct dimensions. Attempt 1 changes the brow region more; attempt 3 has a 901-pixel height. Fringe overlap differs locally from the reference. |
+| `out/walk2-hair-tied-grey.png` | 2 | 28.03 | 4.32 | Best measured eyebrow match and close exposed-forehead shading; rear bun and swept sections retained. |
+
+### walk1-hair-long-grey, attempt 1
+
+Inputs in order: `out/walk1.png` (edit target), `out/walk1-hair-long.png` (hair shape only).
+
+Retained unprocessed result: `out/attempts/grey/walk1-hair-long-grey-1.png`. Not selected. Dimensions: 1744×902. Eyebrow sample differences: 2352/2352 pixels; eyebrow MAE 20.08; exposed-forehead MAE 4.7. Exact face preservation failed.
+
+Exact prompt:
+
+```text
+Use case: precise-object-edit. IMAGE EDIT of input image 1, walk1.png, the authoritative original bald six-figure sheet. Input image 2, walk1-hair-long.png, is ONLY a hairstyle SHAPE reference; its altered facial pixels must NOT be copied.
+Add the reference long loose waves down to the waist with broad swept fringe hairstyle to ALL SIX figures of image 1: match its exact silhouette, volume, locks, length, and placement. Draw hair using ONLY 5 neutral greys: #252525 charcoal outline, #494949 deep shade, #727272 midtone, #9D9D9D light, #C7C7C7 highlight. No brown, orange, warm or skin-coloured pixels anywhere in the hair, including edges. A hair tie is dark grey. Cover the whole scalp to the head outline with hair; leave no bald strip along the outer head edge.
+CRITICAL: Keep image 1's face exactly intact, including its forehead skin shading, eyebrows in their ORIGINAL position and shape, eyes, ears, cheeks, nose, mouth. Treat the original as a locked background and draw only opaque grey hair over it. Where reference fringe or locks overlap skin or ears, draw grey hair over the original; outside actual hair coverage, preserve original pixels exactly. Do not repaint exposed forehead or hairline skin, do not introduce a new skin-coloured hairline, do not move/recolour/redraw eyebrows. Copy no face or skin from image 2. Keep the neck, body, purple-grey underwear, limbs, hands, feet, poses, positions and sizes of image 1 unchanged. Preserve original pixel-art rendering and original 1744x902 canvas with the same flat #FF00FF backdrop. No text, no layout changes, no crop, no resizing, no other edits.
+Preservation priority: return an exact 1744 by 902 pixel edit. No global colour or edge changes. Eyebrows and exposed forehead must be copied untouched from IMAGE 1, with no painted hair shadow on the skin. Hair alone may occlude original skin pixels. Never regenerate the exposed face.
+```
+
+
+### walk1-hair-long-grey, attempt 2
+
+Inputs in order: `out/walk1.png` (edit target), `out/walk1-hair-long.png` (hair shape only).
+
+Retained unprocessed result: `out/attempts/grey/walk1-hair-long-grey-2.png`. Selected. Dimensions: 1744×902. Eyebrow sample differences: 2351/2352 pixels; eyebrow MAE 14.78; exposed-forehead MAE 3.17. Exact face preservation failed.
+
+Exact prompt:
+
+```text
+Use case: precise-object-edit. IMAGE EDIT of input image 1, walk1.png, the authoritative original bald six-figure sheet. Input image 2, walk1-hair-long.png, is ONLY a hairstyle SHAPE reference; its altered facial pixels must NOT be copied.
+Add the reference long loose waves down to the waist with broad swept fringe hairstyle to ALL SIX figures of image 1: match its exact silhouette, volume, locks, length, and placement. Draw hair using ONLY 5 neutral greys: #252525 charcoal outline, #494949 deep shade, #727272 midtone, #9D9D9D light, #C7C7C7 highlight. No brown, orange, warm or skin-coloured pixels anywhere in the hair, including edges. A hair tie is dark grey. Cover the whole scalp to the head outline with hair; leave no bald strip along the outer head edge.
+CRITICAL: Keep image 1's face exactly intact, including its forehead skin shading, eyebrows in their ORIGINAL position and shape, eyes, ears, cheeks, nose, mouth. Treat the original as a locked background and draw only opaque grey hair over it. Where reference fringe or locks overlap skin or ears, draw grey hair over the original; outside actual hair coverage, preserve original pixels exactly. Do not repaint exposed forehead or hairline skin, do not introduce a new skin-coloured hairline, do not move/recolour/redraw eyebrows. Copy no face or skin from image 2. Keep the neck, body, purple-grey underwear, limbs, hands, feet, poses, positions and sizes of image 1 unchanged. Preserve original pixel-art rendering and original 1744x902 canvas with the same flat #FF00FF backdrop. No text, no layout changes, no crop, no resizing, no other edits.
+Preservation priority: return an exact 1744 by 902 pixel edit. No global colour or edge changes. Eyebrows and exposed forehead must be copied untouched from IMAGE 1, with no painted hair shadow on the skin. Hair alone may occlude original skin pixels. Never regenerate the exposed face.
+Targeted correction: the last result repainted the exposed forehead and eyebrows. Keep the source eyebrow dark pixels at exactly their source coordinates and keep the source orange forehead texture exactly. Do not copy the second image's shifted eyebrows or flattened skin shading. Regard source face/body as immutable. Only draw the five grey hair tones. Every hair pixel must have equal R=G=B; no mauve or purple outlines. Match reference silhouette faithfully.
+```
+
+
+### walk1-hair-long-grey, attempt 3
+
+Inputs in order: `out/walk1.png` (edit target), `out/walk1-hair-long.png` (hair shape only).
+
+Retained unprocessed result: `out/attempts/grey/walk1-hair-long-grey-3.png`. Not selected. Dimensions: 1744×902. Eyebrow sample differences: 2352/2352 pixels; eyebrow MAE 22.11; exposed-forehead MAE 3.24. Exact face preservation failed.
+
+Exact prompt:
+
+```text
+Use case: precise-object-edit. IMAGE EDIT of input image 1, walk1.png, the authoritative original bald six-figure sheet. Input image 2, walk1-hair-long.png, is ONLY a hairstyle SHAPE reference; its altered facial pixels must NOT be copied.
+Add the reference long loose waves down to the waist with broad swept fringe hairstyle to ALL SIX figures of image 1: match its exact silhouette, volume, locks, length, and placement. Draw hair using ONLY 5 neutral greys: #252525 charcoal outline, #494949 deep shade, #727272 midtone, #9D9D9D light, #C7C7C7 highlight. No brown, orange, warm or skin-coloured pixels anywhere in the hair, including edges. A hair tie is dark grey. Cover the whole scalp to the head outline with hair; leave no bald strip along the outer head edge.
+CRITICAL: Keep image 1's face exactly intact, including its forehead skin shading, eyebrows in their ORIGINAL position and shape, eyes, ears, cheeks, nose, mouth. Treat the original as a locked background and draw only opaque grey hair over it. Where reference fringe or locks overlap skin or ears, draw grey hair over the original; outside actual hair coverage, preserve original pixels exactly. Do not repaint exposed forehead or hairline skin, do not introduce a new skin-coloured hairline, do not move/recolour/redraw eyebrows. Copy no face or skin from image 2. Keep the neck, body, purple-grey underwear, limbs, hands, feet, poses, positions and sizes of image 1 unchanged. Preserve original pixel-art rendering and original 1744x902 canvas with the same flat #FF00FF backdrop. No text, no layout changes, no crop, no resizing, no other edits.
+Preservation priority: return an exact 1744 by 902 pixel edit. No global colour or edge changes. Eyebrows and exposed forehead must be copied untouched from IMAGE 1, with no painted hair shadow on the skin. Hair alone may occlude original skin pixels. Never regenerate the exposed face.
+Final precision instruction: modify only hair coverage, using image 1's exact underlying raster. Do not change ANY exposed skin pixels. Leave every original eyebrow where it is, even if the grey fringe covers part of it; do not draw eyebrows above or over hair. Preserve exposed forehead shading from image 1. Use purely achromatic R=G=B hair greys, no purple or warm edge colours. Keep the reference hair silhouette and lock positions exact, scalp completely covered. Output original 1744x902 dimensions.
+```
+
+
+### walk1-hair-short-grey, attempt 1
+
+Inputs in order: `out/walk1.png` (edit target), `out/walk1-hair-short.png` (hair shape only).
+
+Retained unprocessed result: `out/attempts/grey/walk1-hair-short-grey-1.png`. Not selected. Dimensions: 1744×901. Eyebrow sample differences: 2352/2352 pixels; eyebrow MAE 18.86; exposed-forehead MAE 24.16. Exact face preservation failed.
+
+Exact prompt:
+
+```text
+Use case: precise-object-edit. IMAGE EDIT of input image 1, walk1.png, the authoritative original bald six-figure sheet. Input image 2, walk1-hair-short.png, is ONLY a hairstyle SHAPE reference; its altered facial pixels must NOT be copied.
+Add the reference short tousled swept pointed locks hairstyle to ALL SIX figures of image 1: match its exact silhouette, volume, locks, length, and placement. Draw hair using ONLY 5 neutral greys: #252525 charcoal outline, #494949 deep shade, #727272 midtone, #9D9D9D light, #C7C7C7 highlight. No brown, orange, warm or skin-coloured pixels anywhere in the hair, including edges. A hair tie is dark grey. Cover the whole scalp to the head outline with hair; leave no bald strip along the outer head edge.
+CRITICAL: Keep image 1's face exactly intact, including its forehead skin shading, eyebrows in their ORIGINAL position and shape, eyes, ears, cheeks, nose, mouth. Treat the original as a locked background and draw only opaque grey hair over it. Where reference fringe or locks overlap skin or ears, draw grey hair over the original; outside actual hair coverage, preserve original pixels exactly. Do not repaint exposed forehead or hairline skin, do not introduce a new skin-coloured hairline, do not move/recolour/redraw eyebrows. Copy no face or skin from image 2. Keep the neck, body, purple-grey underwear, limbs, hands, feet, poses, positions and sizes of image 1 unchanged. Preserve original pixel-art rendering and original 1744x902 canvas with the same flat #FF00FF backdrop. No text, no layout changes, no crop, no resizing, no other edits.
+```
+
+
+### walk1-hair-short-grey, attempt 2
+
+Inputs in order: `out/walk1.png` (edit target), `out/walk1-hair-short.png` (hair shape only).
+
+Retained unprocessed result: `out/attempts/grey/walk1-hair-short-grey-2.png`. Not selected. Dimensions: 1744×902. Eyebrow sample differences: 2351/2352 pixels; eyebrow MAE 22.49; exposed-forehead MAE 26.57. Exact face preservation failed.
+
+Exact prompt:
+
+```text
+Use case: precise-object-edit. IMAGE EDIT of input image 1, walk1.png, the authoritative original bald six-figure sheet. Input image 2, walk1-hair-short.png, is ONLY a hairstyle SHAPE reference; its altered facial pixels must NOT be copied.
+Add the reference short tousled swept pointed locks hairstyle to ALL SIX figures of image 1: match its exact silhouette, volume, locks, length, and placement. Draw hair using ONLY 5 neutral greys: #252525 charcoal outline, #494949 deep shade, #727272 midtone, #9D9D9D light, #C7C7C7 highlight. No brown, orange, warm or skin-coloured pixels anywhere in the hair, including edges. A hair tie is dark grey. Cover the whole scalp to the head outline with hair; leave no bald strip along the outer head edge.
+CRITICAL: Keep image 1's face exactly intact, including its forehead skin shading, eyebrows in their ORIGINAL position and shape, eyes, ears, cheeks, nose, mouth. Treat the original as a locked background and draw only opaque grey hair over it. Where reference fringe or locks overlap skin or ears, draw grey hair over the original; outside actual hair coverage, preserve original pixels exactly. Do not repaint exposed forehead or hairline skin, do not introduce a new skin-coloured hairline, do not move/recolour/redraw eyebrows. Copy no face or skin from image 2. Keep the neck, body, purple-grey underwear, limbs, hands, feet, poses, positions and sizes of image 1 unchanged. Preserve original pixel-art rendering and original 1744x902 canvas with the same flat #FF00FF backdrop. No text, no layout changes, no crop, no resizing, no other edits.
+Retry correction: Output MUST be exactly 1744 pixels wide by 902 pixels high, identical to input 1. Preserve all original exposed face pixels without resampling or regeneration. Especially keep eyebrow edges, thickness and coordinates precisely identical to input 1. Do not apply global sharpening, smoothing, colour correction or contrast changes. Add only hair.
+```
+
+
+### walk1-hair-short-grey, attempt 3
+
+Inputs in order: `out/walk1.png` (edit target), `out/walk1-hair-short.png` (hair shape only).
+
+Retained unprocessed result: `out/attempts/grey/walk1-hair-short-grey-3.png`. Selected. Dimensions: 1744×902. Eyebrow sample differences: 2352/2352 pixels; eyebrow MAE 17.44; exposed-forehead MAE 30.14. Exact face preservation failed.
+
+Exact prompt:
+
+```text
+Use case: precise-object-edit. IMAGE EDIT of input image 1, walk1.png, the authoritative original bald six-figure sheet. Input image 2, walk1-hair-short.png, is ONLY a hairstyle SHAPE reference; its altered facial pixels must NOT be copied.
+Add the reference short tousled swept pointed locks hairstyle to ALL SIX figures of image 1: match its exact silhouette, volume, locks, length, and placement. Draw hair using ONLY 5 neutral greys: #252525 charcoal outline, #494949 deep shade, #727272 midtone, #9D9D9D light, #C7C7C7 highlight. No brown, orange, warm or skin-coloured pixels anywhere in the hair, including edges. A hair tie is dark grey. Cover the whole scalp to the head outline with hair; leave no bald strip along the outer head edge.
+CRITICAL: Keep image 1's face exactly intact, including its forehead skin shading, eyebrows in their ORIGINAL position and shape, eyes, ears, cheeks, nose, mouth. Treat the original as a locked background and draw only opaque grey hair over it. Where reference fringe or locks overlap skin or ears, draw grey hair over the original; outside actual hair coverage, preserve original pixels exactly. Do not repaint exposed forehead or hairline skin, do not introduce a new skin-coloured hairline, do not move/recolour/redraw eyebrows. Copy no face or skin from image 2. Keep the neck, body, purple-grey underwear, limbs, hands, feet, poses, positions and sizes of image 1 unchanged. Preserve original pixel-art rendering and original 1744x902 canvas with the same flat #FF00FF backdrop. No text, no layout changes, no crop, no resizing, no other edits.
+Preservation priority: return an exact 1744 by 902 pixel edit. No global colour or edge changes. Eyebrows and exposed forehead must be copied untouched from IMAGE 1, with no painted hair shadow on the skin. Hair alone may occlude original skin pixels. Never regenerate the exposed face.
+```
+
+
+### walk1-hair-tied-grey, attempt 1
+
+Inputs in order: `out/walk1.png` (edit target), `out/walk1-hair-tied.png` (hair shape only).
+
+Retained unprocessed result: `out/attempts/grey/walk1-hair-tied-grey-1.png`. Not selected. Dimensions: 1744×902. Eyebrow sample differences: 2352/2352 pixels; eyebrow MAE 34.15; exposed-forehead MAE 8.21. Exact face preservation failed.
+
+Exact prompt:
+
+```text
+Use case: precise-object-edit. IMAGE EDIT of input image 1, walk1.png, the authoritative original bald six-figure sheet. Input image 2, walk1-hair-tied.png, is ONLY a hairstyle SHAPE reference; its altered facial pixels must NOT be copied.
+Add the reference swept-back segmented locks in a compact high rear bun hairstyle to ALL SIX figures of image 1: match its exact silhouette, volume, locks, length, and placement. Draw hair using ONLY 5 neutral greys: #252525 charcoal outline, #494949 deep shade, #727272 midtone, #9D9D9D light, #C7C7C7 highlight. No brown, orange, warm or skin-coloured pixels anywhere in the hair, including edges. A hair tie is dark grey. Cover the whole scalp to the head outline with hair; leave no bald strip along the outer head edge.
+CRITICAL: Keep image 1's face exactly intact, including its forehead skin shading, eyebrows in their ORIGINAL position and shape, eyes, ears, cheeks, nose, mouth. Treat the original as a locked background and draw only opaque grey hair over it. Where reference fringe or locks overlap skin or ears, draw grey hair over the original; outside actual hair coverage, preserve original pixels exactly. Do not repaint exposed forehead or hairline skin, do not introduce a new skin-coloured hairline, do not move/recolour/redraw eyebrows. Copy no face or skin from image 2. Keep the neck, body, purple-grey underwear, limbs, hands, feet, poses, positions and sizes of image 1 unchanged. Preserve original pixel-art rendering and original 1744x902 canvas with the same flat #FF00FF backdrop. No text, no layout changes, no crop, no resizing, no other edits.
+Preservation priority: return an exact 1744 by 902 pixel edit. No global colour or edge changes. Eyebrows and exposed forehead must be copied untouched from IMAGE 1, with no painted hair shadow on the skin. Hair alone may occlude original skin pixels. Never regenerate the exposed face.
+```
+
+
+### walk1-hair-tied-grey, attempt 2
+
+Inputs in order: `out/walk1.png` (edit target), `out/walk1-hair-tied.png` (hair shape only).
+
+Retained unprocessed result: `out/attempts/grey/walk1-hair-tied-grey-2.png`. Not selected. Dimensions: 1744×902. Eyebrow sample differences: 2352/2352 pixels; eyebrow MAE 20.86; exposed-forehead MAE 6.63. Exact face preservation failed.
+
+Exact prompt:
+
+```text
+Use case: precise-object-edit. IMAGE EDIT of input image 1, walk1.png, the authoritative original bald six-figure sheet. Input image 2, walk1-hair-tied.png, is ONLY a hairstyle SHAPE reference; its altered facial pixels must NOT be copied.
+Add the reference swept-back segmented locks in a compact high rear bun hairstyle to ALL SIX figures of image 1: match its exact silhouette, volume, locks, length, and placement. Draw hair using ONLY 5 neutral greys: #252525 charcoal outline, #494949 deep shade, #727272 midtone, #9D9D9D light, #C7C7C7 highlight. No brown, orange, warm or skin-coloured pixels anywhere in the hair, including edges. A hair tie is dark grey. Cover the whole scalp to the head outline with hair; leave no bald strip along the outer head edge.
+CRITICAL: Keep image 1's face exactly intact, including its forehead skin shading, eyebrows in their ORIGINAL position and shape, eyes, ears, cheeks, nose, mouth. Treat the original as a locked background and draw only opaque grey hair over it. Where reference fringe or locks overlap skin or ears, draw grey hair over the original; outside actual hair coverage, preserve original pixels exactly. Do not repaint exposed forehead or hairline skin, do not introduce a new skin-coloured hairline, do not move/recolour/redraw eyebrows. Copy no face or skin from image 2. Keep the neck, body, purple-grey underwear, limbs, hands, feet, poses, positions and sizes of image 1 unchanged. Preserve original pixel-art rendering and original 1744x902 canvas with the same flat #FF00FF backdrop. No text, no layout changes, no crop, no resizing, no other edits.
+Preservation priority: return an exact 1744 by 902 pixel edit. No global colour or edge changes. Eyebrows and exposed forehead must be copied untouched from IMAGE 1, with no painted hair shadow on the skin. Hair alone may occlude original skin pixels. Never regenerate the exposed face.
+Targeted correction: the last result repainted the exposed forehead and eyebrows. Keep the source eyebrow dark pixels at exactly their source coordinates and keep the source orange forehead texture exactly. Do not copy the second image's shifted eyebrows or flattened skin shading. Regard source face/body as immutable. Only draw the five grey hair tones. Every hair pixel must have equal R=G=B; no mauve or purple outlines. Match reference silhouette faithfully.
+```
+
+
+### walk1-hair-tied-grey, attempt 3
+
+Inputs in order: `out/walk1.png` (edit target), `out/walk1-hair-tied.png` (hair shape only).
+
+Retained unprocessed result: `out/attempts/grey/walk1-hair-tied-grey-3.png`. Selected. Dimensions: 1744×902. Eyebrow sample differences: 2352/2352 pixels; eyebrow MAE 18.06; exposed-forehead MAE 8.93. Exact face preservation failed.
+
+Exact prompt:
+
+```text
+Use case: precise-object-edit. IMAGE EDIT of input image 1, walk1.png, the authoritative original bald six-figure sheet. Input image 2, walk1-hair-tied.png, is ONLY a hairstyle SHAPE reference; its altered facial pixels must NOT be copied.
+Add the reference swept-back segmented locks in a compact high rear bun hairstyle to ALL SIX figures of image 1: match its exact silhouette, volume, locks, length, and placement. Draw hair using ONLY 5 neutral greys: #252525 charcoal outline, #494949 deep shade, #727272 midtone, #9D9D9D light, #C7C7C7 highlight. No brown, orange, warm or skin-coloured pixels anywhere in the hair, including edges. A hair tie is dark grey. Cover the whole scalp to the head outline with hair; leave no bald strip along the outer head edge.
+CRITICAL: Keep image 1's face exactly intact, including its forehead skin shading, eyebrows in their ORIGINAL position and shape, eyes, ears, cheeks, nose, mouth. Treat the original as a locked background and draw only opaque grey hair over it. Where reference fringe or locks overlap skin or ears, draw grey hair over the original; outside actual hair coverage, preserve original pixels exactly. Do not repaint exposed forehead or hairline skin, do not introduce a new skin-coloured hairline, do not move/recolour/redraw eyebrows. Copy no face or skin from image 2. Keep the neck, body, purple-grey underwear, limbs, hands, feet, poses, positions and sizes of image 1 unchanged. Preserve original pixel-art rendering and original 1744x902 canvas with the same flat #FF00FF backdrop. No text, no layout changes, no crop, no resizing, no other edits.
+Preservation priority: return an exact 1744 by 902 pixel edit. No global colour or edge changes. Eyebrows and exposed forehead must be copied untouched from IMAGE 1, with no painted hair shadow on the skin. Hair alone may occlude original skin pixels. Never regenerate the exposed face.
+Final precision instruction: modify only hair coverage, using image 1's exact underlying raster. Do not change ANY exposed skin pixels. Leave every original eyebrow where it is, even if the grey fringe covers part of it; do not draw eyebrows above or over hair. Preserve exposed forehead shading from image 1. Use purely achromatic R=G=B hair greys, no purple or warm edge colours. Keep the reference hair silhouette and lock positions exact, scalp completely covered. Output original 1744x902 dimensions.
+```
+
+
+### walk2-hair-long-grey, attempt 1
+
+Inputs in order: `out/walk2.png` (edit target), `out/walk2-hair-long.png` (hair shape only).
+
+Retained unprocessed result: `out/attempts/grey/walk2-hair-long-grey-1.png`. Not selected. Dimensions: 1744×902. Eyebrow sample differences: 2352/2352 pixels; eyebrow MAE 62.02; exposed-forehead MAE 6.44. Exact face preservation failed.
+
+Exact prompt:
+
+```text
+Use case: precise-object-edit. IMAGE EDIT of input image 1, walk2.png, the authoritative original bald six-figure sheet. Input image 2, walk2-hair-long.png, is ONLY a hairstyle SHAPE reference; its altered facial pixels must NOT be copied.
+Add the reference long loose waves down to the waist with broad swept fringe hairstyle to ALL SIX figures of image 1: match its exact silhouette, volume, locks, length, and placement. Draw hair using ONLY 5 neutral greys: #252525 charcoal outline, #494949 deep shade, #727272 midtone, #9D9D9D light, #C7C7C7 highlight. No brown, orange, warm or skin-coloured pixels anywhere in the hair, including edges. A hair tie is dark grey. Cover the whole scalp to the head outline with hair; leave no bald strip along the outer head edge.
+CRITICAL: Keep image 1's face exactly intact, including its forehead skin shading, eyebrows in their ORIGINAL position and shape, eyes, ears, cheeks, nose, mouth. Treat the original as a locked background and draw only opaque grey hair over it. Where reference fringe or locks overlap skin or ears, draw grey hair over the original; outside actual hair coverage, preserve original pixels exactly. Do not repaint exposed forehead or hairline skin, do not introduce a new skin-coloured hairline, do not move/recolour/redraw eyebrows. Copy no face or skin from image 2. Keep the neck, body, purple-grey underwear, limbs, hands, feet, poses, positions and sizes of image 1 unchanged. Preserve original pixel-art rendering and original 1744x902 canvas with the same flat #FF00FF backdrop. No text, no layout changes, no crop, no resizing, no other edits.
+Preservation priority: return an exact 1744 by 902 pixel edit. No global colour or edge changes. Eyebrows and exposed forehead must be copied untouched from IMAGE 1, with no painted hair shadow on the skin. Hair alone may occlude original skin pixels. Never regenerate the exposed face.
+```
+
+
+### walk2-hair-long-grey, attempt 2
+
+Inputs in order: `out/walk2.png` (edit target), `out/walk2-hair-long.png` (hair shape only).
+
+Retained unprocessed result: `out/attempts/grey/walk2-hair-long-grey-2.png`. Selected. Dimensions: 1744×902. Eyebrow sample differences: 2352/2352 pixels; eyebrow MAE 20.14; exposed-forehead MAE 7.09. Exact face preservation failed.
+
+Exact prompt:
+
+```text
+Use case: precise-object-edit. IMAGE EDIT of input image 1, walk2.png, the authoritative original bald six-figure sheet. Input image 2, walk2-hair-long.png, is ONLY a hairstyle SHAPE reference; its altered facial pixels must NOT be copied.
+Add the reference long loose waves down to the waist with broad swept fringe hairstyle to ALL SIX figures of image 1: match its exact silhouette, volume, locks, length, and placement. Draw hair using ONLY 5 neutral greys: #252525 charcoal outline, #494949 deep shade, #727272 midtone, #9D9D9D light, #C7C7C7 highlight. No brown, orange, warm or skin-coloured pixels anywhere in the hair, including edges. A hair tie is dark grey. Cover the whole scalp to the head outline with hair; leave no bald strip along the outer head edge.
+CRITICAL: Keep image 1's face exactly intact, including its forehead skin shading, eyebrows in their ORIGINAL position and shape, eyes, ears, cheeks, nose, mouth. Treat the original as a locked background and draw only opaque grey hair over it. Where reference fringe or locks overlap skin or ears, draw grey hair over the original; outside actual hair coverage, preserve original pixels exactly. Do not repaint exposed forehead or hairline skin, do not introduce a new skin-coloured hairline, do not move/recolour/redraw eyebrows. Copy no face or skin from image 2. Keep the neck, body, purple-grey underwear, limbs, hands, feet, poses, positions and sizes of image 1 unchanged. Preserve original pixel-art rendering and original 1744x902 canvas with the same flat #FF00FF backdrop. No text, no layout changes, no crop, no resizing, no other edits.
+Preservation priority: return an exact 1744 by 902 pixel edit. No global colour or edge changes. Eyebrows and exposed forehead must be copied untouched from IMAGE 1, with no painted hair shadow on the skin. Hair alone may occlude original skin pixels. Never regenerate the exposed face.
+Targeted correction: the last result repainted the exposed forehead and eyebrows. Keep the source eyebrow dark pixels at exactly their source coordinates and keep the source orange forehead texture exactly. Do not copy the second image's shifted eyebrows or flattened skin shading. Regard source face/body as immutable. Only draw the five grey hair tones. Every hair pixel must have equal R=G=B; no mauve or purple outlines. Match reference silhouette faithfully.
+```
+
+
+### walk2-hair-long-grey, attempt 3
+
+Inputs in order: `out/walk2.png` (edit target), `out/walk2-hair-long.png` (hair shape only).
+
+Retained unprocessed result: `out/attempts/grey/walk2-hair-long-grey-3.png`. Not selected. Dimensions: 1744×901. Eyebrow sample differences: 2352/2352 pixels; eyebrow MAE 37.31; exposed-forehead MAE 6.47. Exact face preservation failed.
+
+Exact prompt:
+
+```text
+Use case: precise-object-edit. IMAGE EDIT of input image 1, walk2.png, the authoritative original bald six-figure sheet. Input image 2, walk2-hair-long.png, is ONLY a hairstyle SHAPE reference; its altered facial pixels must NOT be copied.
+Add the reference long loose waves down to the waist with broad swept fringe hairstyle to ALL SIX figures of image 1: match its exact silhouette, volume, locks, length, and placement. Draw hair using ONLY 5 neutral greys: #252525 charcoal outline, #494949 deep shade, #727272 midtone, #9D9D9D light, #C7C7C7 highlight. No brown, orange, warm or skin-coloured pixels anywhere in the hair, including edges. A hair tie is dark grey. Cover the whole scalp to the head outline with hair; leave no bald strip along the outer head edge.
+CRITICAL: Keep image 1's face exactly intact, including its forehead skin shading, eyebrows in their ORIGINAL position and shape, eyes, ears, cheeks, nose, mouth. Treat the original as a locked background and draw only opaque grey hair over it. Where reference fringe or locks overlap skin or ears, draw grey hair over the original; outside actual hair coverage, preserve original pixels exactly. Do not repaint exposed forehead or hairline skin, do not introduce a new skin-coloured hairline, do not move/recolour/redraw eyebrows. Copy no face or skin from image 2. Keep the neck, body, purple-grey underwear, limbs, hands, feet, poses, positions and sizes of image 1 unchanged. Preserve original pixel-art rendering and original 1744x902 canvas with the same flat #FF00FF backdrop. No text, no layout changes, no crop, no resizing, no other edits.
+Preservation priority: return an exact 1744 by 902 pixel edit. No global colour or edge changes. Eyebrows and exposed forehead must be copied untouched from IMAGE 1, with no painted hair shadow on the skin. Hair alone may occlude original skin pixels. Never regenerate the exposed face.
+Final precision instruction: modify only hair coverage, using image 1's exact underlying raster. Do not change ANY exposed skin pixels. Leave every original eyebrow where it is, even if the grey fringe covers part of it; do not draw eyebrows above or over hair. Preserve exposed forehead shading from image 1. Use purely achromatic R=G=B hair greys, no purple or warm edge colours. Keep the reference hair silhouette and lock positions exact, scalp completely covered. Output original 1744x902 dimensions.
+```
+
+
+### walk2-hair-short-grey, attempt 1
+
+Inputs in order: `out/walk2.png` (edit target), `out/walk2-hair-short.png` (hair shape only).
+
+Retained unprocessed result: `out/attempts/grey/walk2-hair-short-grey-1.png`. Not selected. Dimensions: 1744×902. Eyebrow sample differences: 2352/2352 pixels; eyebrow MAE 19.21; exposed-forehead MAE 43.54. Exact face preservation failed.
+
+Exact prompt:
+
+```text
+Use case: precise-object-edit. IMAGE EDIT of input image 1, walk2.png, the authoritative original bald six-figure sheet. Input image 2, walk2-hair-short.png, is ONLY a hairstyle SHAPE reference; its altered facial pixels must NOT be copied.
+Add the reference short tousled swept pointed locks hairstyle to ALL SIX figures of image 1: match its exact silhouette, volume, locks, length, and placement. Draw hair using ONLY 5 neutral greys: #252525 charcoal outline, #494949 deep shade, #727272 midtone, #9D9D9D light, #C7C7C7 highlight. No brown, orange, warm or skin-coloured pixels anywhere in the hair, including edges. A hair tie is dark grey. Cover the whole scalp to the head outline with hair; leave no bald strip along the outer head edge.
+CRITICAL: Keep image 1's face exactly intact, including its forehead skin shading, eyebrows in their ORIGINAL position and shape, eyes, ears, cheeks, nose, mouth. Treat the original as a locked background and draw only opaque grey hair over it. Where reference fringe or locks overlap skin or ears, draw grey hair over the original; outside actual hair coverage, preserve original pixels exactly. Do not repaint exposed forehead or hairline skin, do not introduce a new skin-coloured hairline, do not move/recolour/redraw eyebrows. Copy no face or skin from image 2. Keep the neck, body, purple-grey underwear, limbs, hands, feet, poses, positions and sizes of image 1 unchanged. Preserve original pixel-art rendering and original 1744x902 canvas with the same flat #FF00FF backdrop. No text, no layout changes, no crop, no resizing, no other edits.
+Preservation priority: return an exact 1744 by 902 pixel edit. No global colour or edge changes. Eyebrows and exposed forehead must be copied untouched from IMAGE 1, with no painted hair shadow on the skin. Hair alone may occlude original skin pixels. Never regenerate the exposed face.
+```
+
+
+### walk2-hair-short-grey, attempt 2
+
+Inputs in order: `out/walk2.png` (edit target), `out/walk2-hair-short.png` (hair shape only).
+
+Retained unprocessed result: `out/attempts/grey/walk2-hair-short-grey-2.png`. Not selected. Dimensions: 1744×902. Eyebrow sample differences: 2352/2352 pixels; eyebrow MAE 18.41; exposed-forehead MAE 32.97. Exact face preservation failed.
+
+Exact prompt:
+
+```text
+Use case: precise-object-edit. IMAGE EDIT of input image 1, walk2.png, the authoritative original bald six-figure sheet. Input image 2, walk2-hair-short.png, is ONLY a hairstyle SHAPE reference; its altered facial pixels must NOT be copied.
+Add the reference short tousled swept pointed locks hairstyle to ALL SIX figures of image 1: match its exact silhouette, volume, locks, length, and placement. Draw hair using ONLY 5 neutral greys: #252525 charcoal outline, #494949 deep shade, #727272 midtone, #9D9D9D light, #C7C7C7 highlight. No brown, orange, warm or skin-coloured pixels anywhere in the hair, including edges. A hair tie is dark grey. Cover the whole scalp to the head outline with hair; leave no bald strip along the outer head edge.
+CRITICAL: Keep image 1's face exactly intact, including its forehead skin shading, eyebrows in their ORIGINAL position and shape, eyes, ears, cheeks, nose, mouth. Treat the original as a locked background and draw only opaque grey hair over it. Where reference fringe or locks overlap skin or ears, draw grey hair over the original; outside actual hair coverage, preserve original pixels exactly. Do not repaint exposed forehead or hairline skin, do not introduce a new skin-coloured hairline, do not move/recolour/redraw eyebrows. Copy no face or skin from image 2. Keep the neck, body, purple-grey underwear, limbs, hands, feet, poses, positions and sizes of image 1 unchanged. Preserve original pixel-art rendering and original 1744x902 canvas with the same flat #FF00FF backdrop. No text, no layout changes, no crop, no resizing, no other edits.
+Preservation priority: return an exact 1744 by 902 pixel edit. No global colour or edge changes. Eyebrows and exposed forehead must be copied untouched from IMAGE 1, with no painted hair shadow on the skin. Hair alone may occlude original skin pixels. Never regenerate the exposed face.
+Targeted correction: the last result repainted the exposed forehead and eyebrows. Keep the source eyebrow dark pixels at exactly their source coordinates and keep the source orange forehead texture exactly. Do not copy the second image's shifted eyebrows or flattened skin shading. Regard source face/body as immutable. Only draw the five grey hair tones. Every hair pixel must have equal R=G=B; no mauve or purple outlines. Match reference silhouette faithfully.
+```
+
+
+### walk2-hair-short-grey, attempt 3
+
+Inputs in order: `out/walk2.png` (edit target), `out/walk2-hair-short.png` (hair shape only).
+
+Retained unprocessed result: `out/attempts/grey/walk2-hair-short-grey-3.png`. Selected. Dimensions: 1744×902. Eyebrow sample differences: 2352/2352 pixels; eyebrow MAE 14.05; exposed-forehead MAE 27.94. Exact face preservation failed.
+
+Exact prompt:
+
+```text
+Use case: precise-object-edit. IMAGE EDIT of input image 1, walk2.png, the authoritative original bald six-figure sheet. Input image 2, walk2-hair-short.png, is ONLY a hairstyle SHAPE reference; its altered facial pixels must NOT be copied.
+Add the reference short tousled swept pointed locks hairstyle to ALL SIX figures of image 1: match its exact silhouette, volume, locks, length, and placement. Draw hair using ONLY 5 neutral greys: #252525 charcoal outline, #494949 deep shade, #727272 midtone, #9D9D9D light, #C7C7C7 highlight. No brown, orange, warm or skin-coloured pixels anywhere in the hair, including edges. A hair tie is dark grey. Cover the whole scalp to the head outline with hair; leave no bald strip along the outer head edge.
+CRITICAL: Keep image 1's face exactly intact, including its forehead skin shading, eyebrows in their ORIGINAL position and shape, eyes, ears, cheeks, nose, mouth. Treat the original as a locked background and draw only opaque grey hair over it. Where reference fringe or locks overlap skin or ears, draw grey hair over the original; outside actual hair coverage, preserve original pixels exactly. Do not repaint exposed forehead or hairline skin, do not introduce a new skin-coloured hairline, do not move/recolour/redraw eyebrows. Copy no face or skin from image 2. Keep the neck, body, purple-grey underwear, limbs, hands, feet, poses, positions and sizes of image 1 unchanged. Preserve original pixel-art rendering and original 1744x902 canvas with the same flat #FF00FF backdrop. No text, no layout changes, no crop, no resizing, no other edits.
+Preservation priority: return an exact 1744 by 902 pixel edit. No global colour or edge changes. Eyebrows and exposed forehead must be copied untouched from IMAGE 1, with no painted hair shadow on the skin. Hair alone may occlude original skin pixels. Never regenerate the exposed face.
+Final precision instruction: modify only hair coverage, using image 1's exact underlying raster. Do not change ANY exposed skin pixels. Leave every original eyebrow where it is, even if the grey fringe covers part of it; do not draw eyebrows above or over hair. Preserve exposed forehead shading from image 1. Use purely achromatic R=G=B hair greys, no purple or warm edge colours. Keep the reference hair silhouette and lock positions exact, scalp completely covered. Output original 1744x902 dimensions.
+```
+
+
+### walk2-hair-tied-grey, attempt 1
+
+Inputs in order: `out/walk2.png` (edit target), `out/walk2-hair-tied.png` (hair shape only).
+
+Retained unprocessed result: `out/attempts/grey/walk2-hair-tied-grey-1.png`. Not selected. Dimensions: 1744×902. Eyebrow sample differences: 2352/2352 pixels; eyebrow MAE 30.41; exposed-forehead MAE 5.32. Exact face preservation failed.
+
+Exact prompt:
+
+```text
+Use case: precise-object-edit. IMAGE EDIT of input image 1, walk2.png, the authoritative original bald six-figure sheet. Input image 2, walk2-hair-tied.png, is ONLY a hairstyle SHAPE reference; its altered facial pixels must NOT be copied.
+Add the reference swept-back segmented locks in a compact high rear bun hairstyle to ALL SIX figures of image 1: match its exact silhouette, volume, locks, length, and placement. Draw hair using ONLY 5 neutral greys: #252525 charcoal outline, #494949 deep shade, #727272 midtone, #9D9D9D light, #C7C7C7 highlight. No brown, orange, warm or skin-coloured pixels anywhere in the hair, including edges. A hair tie is dark grey. Cover the whole scalp to the head outline with hair; leave no bald strip along the outer head edge.
+CRITICAL: Keep image 1's face exactly intact, including its forehead skin shading, eyebrows in their ORIGINAL position and shape, eyes, ears, cheeks, nose, mouth. Treat the original as a locked background and draw only opaque grey hair over it. Where reference fringe or locks overlap skin or ears, draw grey hair over the original; outside actual hair coverage, preserve original pixels exactly. Do not repaint exposed forehead or hairline skin, do not introduce a new skin-coloured hairline, do not move/recolour/redraw eyebrows. Copy no face or skin from image 2. Keep the neck, body, purple-grey underwear, limbs, hands, feet, poses, positions and sizes of image 1 unchanged. Preserve original pixel-art rendering and original 1744x902 canvas with the same flat #FF00FF backdrop. No text, no layout changes, no crop, no resizing, no other edits.
+Preservation priority: return an exact 1744 by 902 pixel edit. No global colour or edge changes. Eyebrows and exposed forehead must be copied untouched from IMAGE 1, with no painted hair shadow on the skin. Hair alone may occlude original skin pixels. Never regenerate the exposed face.
+```
+
+
+### walk2-hair-tied-grey, attempt 2
+
+Inputs in order: `out/walk2.png` (edit target), `out/walk2-hair-tied.png` (hair shape only).
+
+Retained unprocessed result: `out/attempts/grey/walk2-hair-tied-grey-2.png`. Selected. Dimensions: 1744×902. Eyebrow sample differences: 2351/2352 pixels; eyebrow MAE 28.03; exposed-forehead MAE 4.32. Exact face preservation failed.
+
+Exact prompt:
+
+```text
+Use case: precise-object-edit. IMAGE EDIT of input image 1, walk2.png, the authoritative original bald six-figure sheet. Input image 2, walk2-hair-tied.png, is ONLY a hairstyle SHAPE reference; its altered facial pixels must NOT be copied.
+Add the reference swept-back segmented locks in a compact high rear bun hairstyle to ALL SIX figures of image 1: match its exact silhouette, volume, locks, length, and placement. Draw hair using ONLY 5 neutral greys: #252525 charcoal outline, #494949 deep shade, #727272 midtone, #9D9D9D light, #C7C7C7 highlight. No brown, orange, warm or skin-coloured pixels anywhere in the hair, including edges. A hair tie is dark grey. Cover the whole scalp to the head outline with hair; leave no bald strip along the outer head edge.
+CRITICAL: Keep image 1's face exactly intact, including its forehead skin shading, eyebrows in their ORIGINAL position and shape, eyes, ears, cheeks, nose, mouth. Treat the original as a locked background and draw only opaque grey hair over it. Where reference fringe or locks overlap skin or ears, draw grey hair over the original; outside actual hair coverage, preserve original pixels exactly. Do not repaint exposed forehead or hairline skin, do not introduce a new skin-coloured hairline, do not move/recolour/redraw eyebrows. Copy no face or skin from image 2. Keep the neck, body, purple-grey underwear, limbs, hands, feet, poses, positions and sizes of image 1 unchanged. Preserve original pixel-art rendering and original 1744x902 canvas with the same flat #FF00FF backdrop. No text, no layout changes, no crop, no resizing, no other edits.
+Preservation priority: return an exact 1744 by 902 pixel edit. No global colour or edge changes. Eyebrows and exposed forehead must be copied untouched from IMAGE 1, with no painted hair shadow on the skin. Hair alone may occlude original skin pixels. Never regenerate the exposed face.
+Final precision instruction: modify only hair coverage, using image 1's exact underlying raster. Do not change ANY exposed skin pixels. Leave every original eyebrow where it is, even if the grey fringe covers part of it; do not draw eyebrows above or over hair. Preserve exposed forehead shading from image 1. Use purely achromatic R=G=B hair greys, no purple or warm edge colours. Keep the reference hair silhouette and lock positions exact, scalp completely covered. Output original 1744x902 dimensions.
+```
+
+
+### walk2-hair-tied-grey, attempt 3
+
+Inputs in order: `out/walk2.png` (edit target), `out/walk2-hair-tied.png` (hair shape only).
+
+Retained unprocessed result: `out/attempts/grey/walk2-hair-tied-grey-3.png`. Not selected. Dimensions: 1744×902. Eyebrow sample differences: 2352/2352 pixels; eyebrow MAE 37.2; exposed-forehead MAE 4.25. Exact face preservation failed.
+
+Exact prompt:
+
+```text
+Use case: precise-object-edit. IMAGE EDIT of input image 1, walk2.png, the authoritative original bald six-figure sheet. Input image 2, walk2-hair-tied.png, is ONLY a hairstyle SHAPE reference; its altered facial pixels must NOT be copied.
+Add the reference swept-back segmented locks in a compact high rear bun hairstyle to ALL SIX figures of image 1: match its exact silhouette, volume, locks, length, and placement. Draw hair using ONLY 5 neutral greys: #252525 charcoal outline, #494949 deep shade, #727272 midtone, #9D9D9D light, #C7C7C7 highlight. No brown, orange, warm or skin-coloured pixels anywhere in the hair, including edges. A hair tie is dark grey. Cover the whole scalp to the head outline with hair; leave no bald strip along the outer head edge.
+CRITICAL: Keep image 1's face exactly intact, including its forehead skin shading, eyebrows in their ORIGINAL position and shape, eyes, ears, cheeks, nose, mouth. Treat the original as a locked background and draw only opaque grey hair over it. Where reference fringe or locks overlap skin or ears, draw grey hair over the original; outside actual hair coverage, preserve original pixels exactly. Do not repaint exposed forehead or hairline skin, do not introduce a new skin-coloured hairline, do not move/recolour/redraw eyebrows. Copy no face or skin from image 2. Keep the neck, body, purple-grey underwear, limbs, hands, feet, poses, positions and sizes of image 1 unchanged. Preserve original pixel-art rendering and original 1744x902 canvas with the same flat #FF00FF backdrop. No text, no layout changes, no crop, no resizing, no other edits.
+Preservation priority: return an exact 1744 by 902 pixel edit. No global colour or edge changes. Eyebrows and exposed forehead must be copied untouched from IMAGE 1, with no painted hair shadow on the skin. Hair alone may occlude original skin pixels. Never regenerate the exposed face.
+Final precision instruction: modify only hair coverage, using image 1's exact underlying raster. Do not change ANY exposed skin pixels. Leave every original eyebrow where it is, even if the grey fringe covers part of it; do not draw eyebrows above or over hair. Preserve exposed forehead shading from image 1. Use purely achromatic R=G=B hair greys, no purple or warm edge colours. Keep the reference hair silhouette and lock positions exact, scalp completely covered. Output original 1744x902 dimensions.
+```
+
