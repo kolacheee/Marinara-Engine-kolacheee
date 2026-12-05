@@ -12,8 +12,6 @@ Zaktualizuj aplikację Marinara Engine do nowszej wersji, sprawdzaj dostępnoś�
 | Aplikacja na system Android | Zaktualizuj plik APK, a potem dotknij **Install / Start Marinara**. Zobacz [Android (Termux)](#android-termux). |
 | iPhone lub iPad | Zaktualizuj urządzenie, na którym działa serwer. Zobacz [iPhone i iPad](#iphone-and-ipad). |
 
-<a id="back-up-first"></a>
-
 ## Najpierw kopia zapasowa
 
 Zrób kopię zapasową przed każdym większym skokiem między wersjami i zawsze przed ewentualnym powrotem do starszej wersji.
@@ -43,8 +41,6 @@ Program uruchamiający pobiera najnowszy kod, doinstalowuje to, co się zmienił
 
 Jeśli program uruchamiający zgłasza, że Node.js jest za stary, zainstaluj Node.js 24 LTS (Long Term Support, czyli zalecane stabilne wydanie) i uruchom aplikację Marinara ponownie. Możesz też pobrać najnowszy instalator ze strony GitHub Releases i go uruchomić.
 
-<a id="macos-and-linux"></a>
-
 ### macOS i Linux
 
 1. Zamknij aplikację Marinara Engine.
@@ -55,8 +51,6 @@ Jeśli program uruchamiający zgłasza, że Node.js jest za stary, zainstaluj No
 ```
 
 Program uruchamiający pobiera najnowszy kod, doinstalowuje zmienione zależności, przebudowuje aplikację i uruchamia nową wersję. Użyj `./start.sh --skip-update`, żeby jednorazowo pominąć aktualizację, albo ustaw `AUTO_UPDATE_ENABLED=false` w pliku `.env`, żeby wyłączyć automatyczne aktualizacje. Jeśli Node.js jest za stary, zainstaluj Node.js 24 LTS i jeszcze raz uruchom program uruchamiający.
-
-<a id="docker-or-podman"></a>
 
 ### Docker lub Podman
 
@@ -84,8 +78,6 @@ Program uruchamiający aktualizuje kod, w razie potrzeby podnosi wersję środow
 
 Jeśli korzystasz z aplikacji na system Android (plik APK), [pobierz najnowszy plik APK](https://github.com/Pasta-Devs/Marinara-Engine/releases/latest/download/marinara-engine-android.apk) i otwórz go, żeby Android zaktualizował aplikację. Następnie otwórz aplikację Marinara Engine i dotknij **Install / Start Marinara**, żeby zaktualizować i uruchomić kopię w środowisku Termux. Aktualizacja nigdy nie prosi o poświadczenia podpisu ani o sekret.
 
-<a id="iphone-and-ipad"></a>
-
 ### iPhone i iPad
 
 Na tych urządzeniach serwer nie działa. Ikona na ekranie głównym to PWA, czyli strona internetowa zapisana na ekranie głównym, która otwiera się jak aplikacja.
@@ -94,8 +86,6 @@ Na tych urządzeniach serwer nie działa. Ikona na ekranie głównym to PWA, czy
 2. Odśwież aplikację z ekranu głównego albo kartę w przeglądarce Safari.
 
 Jeśli Safari wciąż pokazuje starszą wersję, zainstaluj PWA ponownie. Zobacz [Czyszczenie i ponowna instalacja aplikacji PWA](installation/ios-pwa.md#clearing-and-reinstalling-the-pwa).
-
-<a id="manual-update-git-copy-no-launcher"></a>
 
 ### Ręczna aktualizacja (kopia Git, bez programu uruchamiającego)
 
@@ -214,12 +204,10 @@ Powyższe kroki są takie same. Kilka zmian dotyczy serwera, z którego korzysta
 - **Odwrotne proxy albo tunel na tym samym komputerze.** Goście, których nginx, Caddy, Cloudflare Tunnel, Tailscale Serve lub ngrok przekazują do aplikacji Marinara, liczą się teraz jako zdalni. Bez logowania widzą stronę konfiguracji, a kopie zapasowe i inne chronione działania wymagają sekretu administratora. Zobacz [Odwrotne proxy i tunele na tym samym komputerze](REMOTE_ACCESS.md#reverse-proxies-and-tunnels-on-the-same-computer).
 - **Pominięcie logowania w Tailscale.** Bezpośrednie połączenia z adresem Tailscale tego komputera nadal pomijają logowanie. Pozostałe połączenia z `100.64.0.0/10` już go nie pomijają, a odwiedzający przez Tailscale Serve i Funnel muszą się zalogować. Zobacz [Pominięcie dla sieci Tailscale i kontenerów Docker](REMOTE_ACCESS.md#tailscale-and-docker-bypass).
 - **Docker z hasłem albo listą dozwolonych adresów.** Gdy ustawiono logowanie (logowanie w aplikacji albo Basic Auth), o logowanie prosi teraz także przeglądarka na komputerze-hoście. To samo dzieje się przy `TRUSTED_AUTH_PROXY`, chyba że łączy się właśnie to proxy. Przy samym `IP_ALLOWLIST` przeglądarka na hoście jest odrzucana, chyba że dopiszesz do listy bramę kontenera, więc użyj logowania. Zobacz [Pominięcie dla sieci Tailscale i kontenerów Docker](REMOTE_ACCESS.md#tailscale-and-docker-bypass).
-- **Czaty i profile przeniesione do innej instalacji.** Zapis czatu, profil ustawień ani pełny profil nie przenoszą już do innej instalacji wartości **Discord Mirror**, **DeepLX URL** (adres DeepLX), **DeepL API Key** (klucz API DeepL) ani **Intiface URL** (adres Intiface). Wpisz je tam ponownie. Twoje własne profile oraz pełny profil przywrócony w tej samej instalacji je zachowują.
+- **Czaty i profile przeniesione do innej instalacji.** Zapis czatu, konfiguracja czatu ani pełny profil nie przenoszą już do innej instalacji wartości **Discord Mirror**, **DeepLX URL** (adres DeepLX), **DeepL API Key** (klucz API DeepL) ani **Intiface URL** (adres Intiface). Wpisz je tam ponownie. Twoje własne konfiguracje czatu oraz pełny profil przywrócony w tej samej instalacji je zachowują.
 - **Zablokowany dostęp po aktualizacji?** Zobacz [Zablokowany dostęp po aktualizacji](REMOTE_ACCESS.md#locked-out-after-updating).
 
 </details>
-
-<a id="downgrading-to-an-older-version"></a>
 
 ## Powrót do starszej wersji
 
@@ -228,8 +216,6 @@ Powrót nie zawsze jest możliwy. Nowsze wersje zapisują dane w nowszym formaci
 Program uruchamiający pomija automatyczną aktualizację, która prowadziłaby do niezgodnej wersji, a aktualizator w aplikacji odmawia jej wgrania. Żeby wrócić do starszej kompilacji, zatrzymaj aplikację Marinara i przywróć pełną kopię zapasową wykonaną przed aktualizacją. Opisane niżej polecenie konwertujące pliki czatu nie potrafi przekształcić ustawień awatarów MMD. Nie zmieniaj ręcznie numeru formatu.
 
 Jeśli twoje dane są starsze niż format przechowywania 8, jedno polecenie konwersji może przywrócić plikom czatu poprzedni układ. Zobacz [Po przejściu na starszą wersję czaty nie pokazują wiadomości](TROUBLESHOOTING.md#chats-show-no-messages-after-switching-to-an-older-version).
-
-<a id="going-back-to-250"></a>
 
 ### Powrót do wersji 2.5.0
 

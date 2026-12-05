@@ -17,7 +17,7 @@ Intiface Central이 실행 중이고 서버가 시작되어 있지 않으면 Mar
 ## Haptic Feedback 에이전트 추가하기
 
 1. Conversation, Roleplay 또는 Game 채팅을 여세요.
-2. **Chat Settings**(채팅 설정)를 열고 **Agents**(에이전트)로 이동하세요.
+2. **Chat settings**(채팅 설정)를 열고 **Agents**(에이전트)로 이동하세요.
 3. **Haptic Feedback** 에이전트를 추가하세요. **Agents** 목록에 **Haptic Feedback** 카드가 나타납니다.
 4. 카드 위쪽의 **Haptic Feedback** 토글을 켜세요.
 
@@ -50,7 +50,7 @@ ws://127.0.0.1:12345
 
 `127.0.0.1`은 지금 쓰고 있는 이 컴퓨터를 뜻합니다. 입력란을 비워 두면 Marinara는 서버 기본값을 사용하며, 이 기본값은 `.env`의 `INTIFACE_URL` 환경 변수로 바꿀 수 있습니다. [서버 설정 참고 문서](../CONFIGURATION.md)를 참고하세요. Marinara는 주소를 채팅과 함께 저장하고 이 브라우저에도 기억해 두므로, 여기서 여는 다른 채팅도 그 주소로 시작합니다.
 
-주소는 이 Marinara 설치에만 남습니다. 채팅 내보내기, 내보낸 설정 프로필, **Export Profile**(프로필 내보내기) 파일에는 들어가지 않으며, 이런 파일을 가져와도 주소가 설정되지 않습니다. 채팅을 다른 설치로 옮긴 뒤에는 주소를 다시 입력하세요.
+주소는 이 Marinara 설치에만 남습니다. 채팅 내보내기, 내보낸 채팅 구성, **Export Profile**(프로필 내보내기) 파일에는 들어가지 않으며, 이런 파일을 가져와도 주소가 설정되지 않습니다. 채팅을 다른 설치로 옮긴 뒤에는 주소를 다시 입력하세요.
 
 Marinara를 Docker로 실행하거나 다른 기기의 브라우저에서 열면 `127.0.0.1`로는 Intiface Central에 닿지 않습니다. Intiface Central을 실행하는 컴퓨터의 주소를 입력하세요. 숫자 부분은 그 컴퓨터의 실제 주소로 바꾸세요.
 
@@ -71,8 +71,6 @@ ws://192.168.1.50:12345
 ## 우발적 접촉
 
 **Incidental contact**(우발적 접촉) 토글("Tiny taps for accidental brushes and bumps.")은 기본값이 꺼짐입니다. 꺼져 있으면 AI는 작은 우발적 접촉을 무시하고 의도적이거나 확실한 접촉에만 신호를 보냅니다. 스치거나 부딪히는 접촉에도 작은 탭 신호를 받으려면 켜세요.
-
-<a id="use-it-from-another-device"></a>
 
 ## 다른 기기에서 사용하기
 

@@ -1,6 +1,6 @@
 # Game Mode: combate
 
-El combate de Game Mode es de dos tipos: batallas **Turn-Based** con menús y batallas **Tactical** en cuadrícula. Eliges entre ellos con **Combat Preference** (Preferencia de combate) en el paso **World** (Mundo) del asistente de configuración. Para cambiarlo más tarde, abre **Chat Settings** (Ajustes del chat), expande **Combat Style** (Estilo de combate) y elige un **Battle system** (Sistema de batalla). Un conjunto de reglas que resuelve sus propias peleas puede limitar las opciones. El Game Master (GM, la IA que dirige el juego) plantea el encuentro y narra el resultado. Marinara resuelve las acciones de la batalla con matemáticas de dados fijas, así que la IA nunca decide quién golpea.
+El combate de Game Mode es de dos tipos: batallas **Turn-Based** con menús y batallas **Tactical** en cuadrícula. Eliges entre ellos con **Combate** en **Mundo**, en la página de configuración **Nueva partida**. Para cambiarlo más tarde, abre **Ajustes del chat**, expande **Combat Style** (Estilo de combate) y elige un **Battle system** (Sistema de batalla). Un conjunto de reglas que resuelve sus propias peleas puede limitar las opciones. El Game Master (GM, la IA que dirige el juego) plantea el encuentro y narra el resultado. Marinara resuelve las acciones de la batalla con matemáticas de dados fijas, así que la IA nunca decide quién golpea.
 
 ## Iniciar un encuentro
 
@@ -37,7 +37,7 @@ En una batalla Turn-Based, **Registro de combate** cuenta cada golpe con una bre
 
 Primero aparece la línea simple y poco después la sustituye la narración. Marinara pide toda la ronda en una sola solicitud, no una por golpe. Las líneas vienen de la primera fuente disponible:
 
-1. El modelo integrado, que funciona gratis en tu propia computadora. Consulta [Configurar el modelo integrado](../connections/local-model.md).
+1. Sidecar, el modelo integrado que funciona sin costo en la computadora donde se ejecuta Marinara. Consulta [Configurar Sidecar](../connections/local-model.md).
 2. El **Conexión de efectos de escena** de la partida.
 3. Líneas que escribe Marinara sin costo.
 
@@ -118,7 +118,7 @@ Si cambias de idea, haz clic en **Resume** (Reanudar). Retira la interrupción p
 
 El GM puede activar un Quick-Time Event (QTE) para momentos rápidos como esquivar o perseguir. La superposición muestra una barra de cuenta atrás que se encoge, un aviso **React quickly!** (¡Reacciona rápido!) y un botón numerado por cada opción. Haz clic en la acción que quieras antes de que se acabe el tiempo para ganar un bono. Cuanto más rápido reacciones, mayor será el bono. Si se acaba el tiempo, recibes una penalización en su lugar. Un QTE no usa dados.
 
-Para desactivar los QTE, si juegas con un lector de pantalla o sin límite de tiempo, desactiva **Quick Time Events** en el paso **Features** (Funciones) del asistente.
+Para desactivar los QTE, si juegas con un lector de pantalla o sin límite de tiempo, desactiva **Quick Time Events** en la página de configuración, en **Más opciones → Funciones**.
 
 ## Combate en el teléfono
 
@@ -143,7 +143,7 @@ Cada ronda se decide con matemáticas de dados fijas, no con la IA. Esto hace qu
 
 ### Escalado de dificultad
 
-En una partida Legacy, a continuación el daño se escala según la **Difficulty** que fijas en el asistente de configuración. Después se aplican los modificadores del clima y de los efectos de estado. El multiplicador solo se aplica a los ataques de los enemigos, así que en una partida más difícil los enemigos golpean más fuerte mientras el daño de tu grupo sigue igual.
+En una partida Legacy, a continuación el daño se escala según la **Difficulty** que fijas en la página de configuración. Después se aplican los modificadores del clima y de los efectos de estado. El multiplicador solo se aplica a los ataques de los enemigos, así que en una partida más difícil los enemigos golpean más fuerte mientras el daño de tu grupo sigue igual.
 
 | Dificultad | Multiplicador de daño enemigo |
 | --- | --- |
@@ -208,7 +208,7 @@ Una batalla Tactical reparte los turnos de una de dos formas:
 - **One at a time, by initiative** (Uno a uno, por iniciativa): cada unidad recibe un puesto en un orden tirado, y solo puede actuar la unidad a la que le toca. El tablero muestra el orden.
 - **Your whole party, then the enemies** (Todo tu grupo y luego los enemigos): cada unidad del grupo puede actuar y luego se juega la fase enemiga. Las partidas VN usan este modo.
 
-Para cambiarlo, abre **Chat Settings**, expande **Combat Style** y elige un **Turn order**. Aparece mientras el **Battle system** es Tactical, salvo que el conjunto de reglas de la partida resuelva sus propias peleas. El cambio se aplica a partir de la siguiente batalla. Una batalla en curso conserva su orden.
+Para cambiarlo, abre **Ajustes del chat**, expande **Combat Style** y elige un **Turn order**. Aparece mientras el **Battle system** es Tactical, salvo que el conjunto de reglas de la partida resuelva sus propias peleas. El cambio se aplica a partir de la siguiente batalla. Una batalla en curso conserva su orden.
 
 ### Visión, cobertura y altura
 

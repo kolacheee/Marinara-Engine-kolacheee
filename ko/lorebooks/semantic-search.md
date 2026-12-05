@@ -24,7 +24,7 @@
 
 임베딩 요청을 다른 계정의 키와 주소로 보내려면 **Embedding provider**(임베딩 연결)에서 그 계정을 고르세요. 기본값은 **Same as this provider**(이 연결과 동일)입니다. 고른 계정에 자체 임베딩 모델이 있으면 Marinara가 그 모델을 씁니다. 없으면 여기에 입력한 모델 이름을 씁니다.
 
-방법 2: 내장 모델. API 키 없이 컴퓨터에서 직접 실행되며, 선택기에서는 이름이 **Built-in model**(내장 모델)입니다. 다운로드한 뒤에 나타나며, Lite 빌드에서는 보이지 않습니다. [내장 모델 설정](../connections/local-model.md)을 참고하세요.
+방법 2: 내장 모델. API 키 없이 컴퓨터에서 직접 실행되며, 선택기에서는 이름이 **Built-in model**(내장 모델)입니다. 다운로드한 뒤에 나타나며, Lite 빌드에서는 보이지 않습니다. [Sidecar 설정](../connections/local-model.md)을 참고하세요.
 
 자체 설정이 없는 모든 계정에 소스 하나를 기본값으로 쓰려면 **Connections**를 열고 **Embeddings**(임베딩) 작업에서 고르세요. 계정에 직접 설정한 값이 계속 우선합니다. 기본 항목인 **Marinara's own search**(없음, 내장 로컬 모델)는 내장 모델을 대체 모델로 유지합니다.
 
@@ -32,7 +32,7 @@
 
 새 로어북에서는 시맨틱 검색이 꺼져 있습니다.
 
-1. 로어북을 열고 **Overview**(개요) 탭에 그대로 머무르세요.
+1. 로어북을 열고 **Book settings**(로어북 설정)를 클릭하세요(클래식 레이아웃에서는 **Overview**(개요) 탭).
 2. **Vectors**를 켜세요. 켜면 항목을 의미로도 찾을 수 있습니다. 끄면 키워드는 그대로 동작하고 로어북은 벡터화되지 않습니다.
 
 **Vectors**가 꺼져 있는 동안에는 패널에 "Semantic search is disabled by the lorebook-level Vectors toggle."이라고 표시됩니다.
@@ -47,7 +47,7 @@
 
 ## Semantic search (embeddings) 패널
 
-**Vectors**를 켜면 **Overview** 탭에 패널이 나타나며, 다음 설정이 있습니다.
+**Vectors**를 켜면 **Book settings**(클래식 레이아웃에서는 **Overview** 탭)에 패널이 나타나며, 다음 설정이 있습니다.
 
 | 설정 | 하는 일 | 기본값 | 범위 |
 | --- | --- | --- | --- |
@@ -82,5 +82,5 @@
 
 - [로어북 개요](overview.md)
 - [AI 제공자에 연결하기](../connections/connecting-to-a-provider.md)
-- [내장 모델 설정](../connections/local-model.md)
+- [Sidecar 설정](../connections/local-model.md)
 - [지식 소스: Retrieval 에이전트와 Router 에이전트](../agents/knowledge-sources.md)

@@ -14,7 +14,7 @@ Bevor du anfängst: Öffne einen Conversation-Chat, in dem schon ein paar Nachri
 2. Drück <kbd>Enter</kbd>. **Scene Prompt Setup** (Szenen-Einrichtung) öffnet sich.
 3. Siehst du **Scene persona** (Szenen-Persona), wähle, wer dich spielt. **Use the Conversation persona** (Persona der Conversation verwenden) behält die Persona der Conversation bei.
 4. Siehst du **Scene characters** (Szenen-Charaktere), lass **Let the scene planner choose characters** (Charaktere vom Szenenplaner wählen lassen) an, damit Marinara auswählt. Oder schalte es aus und wähle mindestens einen Charakter.
-5. Wähle ein **Prompt preset** (Prompt-Preset). Lass es auf **None** (keines), um das Preset deines [Einstellungsprofils](../chats/settings-profiles.md#choosing-the-default-profile) zu verwenden, das für Roleplay als Standard festgelegt ist. Marinara merkt sich deine Auswahl für die nächste Szene.
+5. Wähle ein **Prompt-Preset**. Lass es auf **Keine**, um das Preset deines Standard-[Chat-Setups](../chats/settings-profiles.md#choosing-the-default-chat-setup) für Roleplay zu verwenden. Marinara merkt sich deine Auswahl für die nächste Szene.
 6. Wähl unter **POV** (Erzählperspektive) **First Person**, **Second Person** oder **Third Person**.
 7. Wähl unter **Tense** (Zeitform) **Past**, **Present** oder **Future**.
 8. Optional: Schreib Notizen in **Extra instructions** (zusätzliche Anweisungen), um die Szene zu lenken.
@@ -28,10 +28,10 @@ Ein Charakter kann auch vorschlagen, eine Szene zu starten. Neben seiner Antwort
 
 So beginnt die Szene:
 
-- Sie geht von deinem Standard-Einstellungsprofil für Roleplay aus, wie jeder neue Roleplay-Chat. Ein [Einstellungsprofil](../chats/settings-profiles.md) ist ein gespeicherter Satz von Chat-Einstellungen.
+- Sie beginnt mit deinem Standard-Chat-Setup für Roleplay, wie jeder neue Roleplay-Chat. Ein [Chat-Setup](../chats/settings-profiles.md) ist eine gespeicherte Zusammenstellung von Chat-Einstellungen.
 - Wenn der Szenenplan sie enthält, wird zuerst ein kurzer Hinweis, wie die Szene zu spielen ist, als Erzählernachricht gepostet und danach die Beschreibung der Szene als zweite Erzählernachricht. Fehlt eines davon im Plan, entfällt es.
 - Bei einem einzelnen Charakter ist die Eröffnung im Tonfall dieses Charakters verfasst, mit gesprochenen Worten in doppelten Anführungszeichen, sofern deine Schreibanweisungen keinen anderen Stil vorgeben.
-- In einer Gruppenszene richtet sich die Eröffnung nach dem Gruppenmodus des Profils. **Merged (Narrator)** ist der Standard: Eine Antwort spricht für alle Charaktere. Im Modus **Individual** (einzeln) schreibt der Charakter die Eröffnung, der die Szene beginnt. Siehe [Gruppenchats](../chats/group-chats.md#choose-who-speaks).
+- In einer Gruppenszene richtet sich der Einstieg nach dem Gruppenmodus des Chat-Setups. **Zusammengeführt (Erzähler)** ist der Standard: Eine Antwort spricht für alle Charaktere. Im Modus **Einzeln** schreibt der Charakter, der die Szene eröffnet, den Einstieg. Siehe [Gruppenchats](../chats/group-chats.md#choose-who-speaks).
 
 ## Die Szenenleiste nutzen
 

@@ -44,7 +44,6 @@ Você pode gerar uma imagem de novo sem regenerar a resposta à qual ela pertenc
 
 A nova imagem vira a versão selecionada da mensagem. Resultados anteriores ficam num único bloco da Gallery com contador. Cada versão mantém prompt, prompt negativo e detalhes salvos. Os avatares atuais são reenviados, seguidos das imagens de entradas de lorebook usadas originalmente. Stability AI, Arli AI, SD Web UI e Draw Things não recebem imagens de entradas. O editor avisa quando imagens antigas não salvaram prompts negativos ou de personagens.
 
-<a id="image-versions"></a>
 ### Versões de imagem
 
 Abra uma imagem empilhada para escolher. Na Gallery, setas esquerda/direita, teclas e gestos horizontais mudam de bloco. Abrir pela mensagem mantém na mesma pilha. Controles acima/abaixo, teclas e gestos verticais na imagem mudam de versão. Reduza o zoom primeiro. Rolar o prompt não muda versões.

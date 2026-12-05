@@ -14,22 +14,22 @@ La coincidencia por palabra clave funciona con cualquier modelo y no necesita co
 
 ## Crear un lorebook y agregar una entrada
 
-1. Abre **Library** > **Lorebooks** (Biblioteca > Lorebooks). La Library está a la derecha.
-2. Haz clic en **New** (Nuevo: el icono del signo más). Se abre la ventana **Create Lorebook** (Crear lorebook).
+1. Abre **Biblioteca** y luego **Lorebooks**. En una computadora, Biblioteca es la barra lateral de la derecha; en un teléfono o una tableta en vertical, es una página completa que se abre desde **Biblioteca** en la parte superior derecha.
+2. Haz clic en **Nuevo lorebook** en la parte superior. Se abre la ventana **Crear lorebook**.
 3. Escribe un **Name** (Nombre). Este campo es obligatorio.
 4. Agrega una **Description** (Descripción) si quieres.
 5. Elige una **Category** (Categoría). La predeterminada es **Other**. Si vas a vincular este lorebook a un personaje, elige **Character**, porque el selector del personaje solo muestra esa categoría.
-6. Haz clic en **Create Lorebook**. El nuevo lorebook aparece en la lista.
-7. Haz clic en la fila del lorebook. Se abre el editor de página completa.
-8. Haz clic en la pestaña **Entries** (Entradas).
-9. Haz clic en **Add Entry** (Agregar entrada). Aparece una fila de entrada nueva y vacía.
-10. Escribe un nombre en la fila, como `Eldoria`, y luego haz clic en la fila para abrirla.
-11. En **Primary Keys** (Palabras clave principales), escribe `Eldoria` y pulsa <kbd>Enter</kbd>.
-12. En **Content** (Contenido), escribe el texto para la IA.
+6. Haz clic en **Create lorebook**. El nuevo lorebook aparece en la lista.
+7. Haz clic en la fila del lorebook. El lorebook se abre como una página, con sus entradas listadas a la izquierda. No hay pestañas: **Ajustes del libro**, en la parte superior, contiene los ajustes de todo el lorebook.
+8. Haz clic en **Nueva entrada** encima de la lista de entradas. La entrada nueva, llamada **Entrada nueva**, se abre en el editor de entradas. En una computadora ocupa el lado derecho de la página; en un teléfono o una tableta en vertical, se abre como una página completa.
+9. Escribe un nombre en **Nombre**, como `Eldoria`.
+10. En **Palabras clave principales**, escribe `Eldoria` y pulsa <kbd>Enter</kbd>.
+11. En **Content** (Contenido), escribe el texto para la IA.
+12. Haz clic en **Guardar** en la parte superior. Arriba dice **Cambios sin guardar** hasta que lo hagas y **Guardado** después.
 
-La entrada se guarda sola un momento después de que dejas de escribir, y ves **Saved automatically** (Guardado automáticamente). Ahora la entrada se une al prompt cada vez que su palabra clave coincide. Para las palabras clave, la posición y el momento de activación, consulta [Entradas de lorebook: claves, posición y momento de activación](entries.md).
+Ahora la entrada se une al prompt cada vez que su palabra clave coincide. Para las palabras clave, la posición y el momento de activación, consulta [Entradas de lorebook: claves, posición y momento de activación](entries.md).
 
-Si no funcionó: comprueba que el lorebook esté activo en el chat (consulta abajo), que su interruptor **Enabled** (Activado) esté activado y que la palabra clave aparezca en los últimos mensajes. Marinara solo revisa tantos mensajes como indica el ajuste **Scan Depth** (Profundidad de análisis).
+Si no funcionó: comprueba que el lorebook esté activo en el chat (consulta abajo), que su interruptor **Enabled** (Activado) esté activado y que la palabra clave aparezca en los últimos mensajes. Marinara solo revisa tantos mensajes como indica el ajuste **Scan depth** (Profundidad de análisis).
 
 ## Activar un lorebook en un chat
 
@@ -37,31 +37,31 @@ Un lorebook solo alimenta a la IA cuando está activo en el chat abierto. Hay tr
 
 | Manera | Dónde se configura | Activo en |
 | --- | --- | --- |
-| Global | El interruptor **Global** de la pestaña **Overview** (Descripción general) del lorebook | Todos los chats |
-| Vinculado | La pestaña **Overview** del lorebook, o el editor del personaje o de la persona | Los chats con ese personaje o esa persona |
-| Agregado a un chat | **Chat Settings → Lorebooks** (Ajustes del chat → Lorebooks) | Solo ese chat |
+| Global | El interruptor **Vinculado a:** de **Ajustes del libro**, en **Global, todos los chats** | Todos los chats |
+| Vinculado | **Personajes vinculados** y **Personas vinculadas** en **Ajustes del libro**, o el editor de personajes o personas | Chats con ese personaje o persona |
+| Agregado a un chat | **Chat settings → Lorebooks** (Ajustes del chat → Lorebooks) | Solo ese chat |
 
-Un lorebook no puede ser global y estar vinculado a la vez. Activar **Global** borra sus vínculos con personajes y personas al guardar.
+Un lorebook no puede ser global y estar vinculado a la vez. Con el interruptor en **Solo vinculados**, **Alcance** indica dónde está activo. Al cambiarlo a **Global, todos los chats**, se borran sus vínculos con personajes y personas cuando guardas.
 
 Un lorebook activo también necesita tener activado su interruptor **Enabled**. Para los vínculos, consulta [Vincular lorebooks a personajes y personas](linking-to-characters.md).
 
-## Los ajustes de la pestaña Overview
+## Los ajustes del libro
 
-Abre un lorebook y haz clic en **Overview** para definir cómo se comporta el lorebook completo.
+Abre un lorebook y haz clic en **Ajustes del libro** en la parte superior para configurar cómo se comporta todo el lorebook. Haz clic en **Guardar** después de cambiarlos.
 
 | Ajuste | Qué hace | Predeterminado |
 | --- | --- | --- |
-| **Scan Depth** | Cuántos mensajes recientes revisa Marinara en busca de palabras clave. 0 revisa el chat completo. | 2 |
-| **Token Budget** (Presupuesto de tokens) | La mayor cantidad de tokens que este lorebook puede agregar a una respuesta. 0 significa sin límite. | 2048 |
-| **Entry Limit** (Límite de entradas) | La mayor cantidad de entradas que este lorebook puede agregar a una respuesta. Rango de 1 a 1000. | 100 |
+| **Scan depth** | Cuántos mensajes recientes revisa Marinara en busca de palabras clave. 0 revisa el chat completo. | 2 |
+| **Token budget** (Presupuesto de tokens) | La mayor cantidad de tokens que este lorebook puede agregar a una respuesta. 0 significa sin límite. | 2048 |
+| **Entry limit** (Límite de entradas) | La mayor cantidad de entradas que este lorebook puede agregar a una respuesta. Rango de 1 a 1000. | 100 |
 | **Max Depth** (Profundidad máxima) | Pasadas extra para la recursión. Solo se muestra cuando **Recursive** (Recursivo) está activado. Rango de 1 a 10. | 3 |
 
 Los tokens son pequeños fragmentos de texto que cuentan los modelos; en inglés, más o menos tres cuartos de una palabra. Para saber qué hace cada límite y qué significa la recursión, consulta [Presupuestos de tokens y recursión en lorebooks](token-budgets.md).
 
-La pestaña también tiene estos interruptores.
+**Ajustes del libro** también tiene estos interruptores.
 
 - **Enabled** activa o desactiva el lorebook completo. Está activado de forma predeterminada.
-- **Global** hace que el lorebook esté activo en todos los chats.
+- **Vinculado a:** en **Global, todos los chats** activa el lorebook en todos los chats.
 - **Recursive** permite que el texto de una entrada activada dispare más entradas. Está desactivado de forma predeterminada.
 - **Vectors** (Vectores) permite que las entradas también coincidan por significado. Está desactivado de forma predeterminada, y las palabras clave funcionan de todos modos.
 
@@ -90,6 +90,8 @@ Abre **Library → Lorebooks** (Biblioteca → Lorebooks). En la parte superior 
 
 Haz clic en un lorebook para abrirlo.
 
+En una ventana muy ancha (unos 2560 píxeles o más), al hacer clic en un lorebook se muestra en un panel lateral junto a la lista: sus entradas en una tabla con sus palabras clave, tokens y cuándo se activa cada una, y el texto de la entrada en la que hagas clic. Haz doble clic en un lorebook, o pulsa <kbd>Enter</kbd> en el que se muestra, para abrirlo. El panel tiene **Abrir editor**, **Abrir al lado** (vista dividida) y **Ocultar panel**. Consulta [el panel lateral](../characters/library-organization.md#very-wide-windows-the-side-panel).
+
 ### Organizar tus lorebooks
 
 - **⋯** al final de una fila (o haz clic derecho en la fila) tiene **Duplicate** (Duplicar), **Move to folder** (Mover a carpeta), **Export** (Exportar), **Select** (Seleccionar) y **Delete** (Eliminar). En una pantalla táctil, mantén pulsada la fila. **Duplicate** copia el lorebook con todas sus entradas y abre la copia.
@@ -116,12 +118,15 @@ Debajo de los botones:
 
 Cada fila tiene los botones **Copy** (Copiar: duplica el lorebook) y **Delete** (Eliminar). Aparecen cuando pasas el cursor sobre la fila y en los teléfonos siempre están visibles. Un lorebook desactivado muestra una insignia **OFF**. Haz clic en la imagen para subirla o reemplazarla.
 
-<a id="save-a-lorebook-set"></a>
+### Categorías
+
+Una categoría es una etiqueta para tu biblioteca. No cambia cuándo se activa el lorebook. Las pestañas son **All** (Todos), **Active** (Activos: los lorebooks relevantes para el chat abierto), **World**, **Character**, **NPC**, **Spellbook** y **Other**. Puedes cambiar la categoría de un lorebook en **Ajustes del libro**, donde **Other** se llama **Uncategorized**.
+
 ### Guardar un conjunto de lorebooks
 
 Un conjunto de lorebooks es un grupo con nombre que usas junto, por ejemplo para un mismo mundo. Eliges todo el grupo en lugar de cada lorebook. El conjunto apunta a tus lorebooks sin copiarlos.
 
-1. En **Lorebooks**, haz clic en **Nuevo conjunto**. Se abre en **Conjuntos de lorebooks**.
+1. En la página **Lorebooks**, haz clic en **Conjuntos** (junto a **Libros**) y luego en **Nuevo conjunto**. En el panel clásico **Lorebooks**, haz clic en **Nuevo conjunto**; el conjunto nuevo se abre bajo **Conjuntos de lorebooks**.
 2. Escribe un nombre en **Nombre del conjunto**.
 3. Haz clic en **Elegir lorebooks** y marca los lorebooks del conjunto. Cada cambio se guarda solo.
 
@@ -129,16 +134,12 @@ Para editarlo, haz clic en él en **Conjuntos de lorebooks**. **Eliminar conjunt
 
 Elige un conjunto en **Usar un conjunto guardado**, encima de **Elegir lorebooks**. El campo aparece cuando tienes un conjunto, en estos lugares:
 
-- El paso **Attach Lorebooks** de un nuevo roleplay.
+- **Más opciones → Lorebooks** en la página de configuración de un roleplay nuevo.
 - Los lorebooks de fuentes fijas de un agente, como Knowledge Router. Consulta [Fuentes de conocimiento: agentes de recuperación y enrutamiento](../agents/knowledge-sources.md#choose-the-sources).
 
 Elegir un conjunto sustituye los lorebooks seleccionados. Después puedes añadir o quitar lorebooks para ese chat o agente sin cambiar el conjunto guardado.
 
 Para activar o desactivar entradas solo en un chat, abre **Ajustes del chat → Lorebooks** y haz clic en el lápiz (**Editar las entradas del lorebook**) junto al lorebook. Los interruptores de entradas solo afectan a ese chat; otras ediciones cambian el lorebook mismo.
-
-### Categorías
-
-Una categoría es una etiqueta para tu biblioteca. No cambia cuándo se activa el lorebook. Las pestañas son **All** (Todos), **Active** (Activos: los lorebooks relevantes para el chat abierto), **World**, **Character**, **NPC**, **Spellbook** y **Other**. Puedes cambiar la categoría de un lorebook en su pestaña **Overview**, donde **Other** se llama **Uncategorized**.
 
 ## Guías relacionadas
 

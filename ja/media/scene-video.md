@@ -10,7 +10,7 @@ Game Modeと**Animate illustration**は必ず画像から始まるため、先�
 
 ## 動画サービスを設定する
 
-1. **Library → Connections**(ライブラリー → 接続)を開き、**Add connection**(接続を追加)をクリックします。サービスの一覧が開きます。
+1. **ライブラリー → 接続**を開き、**新しい接続**(スマートフォンでは**新規**)をクリックします。サービスの一覧が開きます。
 2. **Video**(動画)タブを開き、サービスを選びます。サービスの一覧は下にあります。
 3. クラウドサービスの場合は、APIキーを貼り付けます。ローカルのComfyUIには不要です。SwarmUIでは、サーバーでアカウントが必要な場合にだけSwarm Auth Tokenが要ります。
 4. **Connect**(接続)をクリックし、モデルを選ぶか、デフォルトのままにします。NanoGPTにはデフォルトがないため、一覧から1つ選んでください。ComfyUIでは、ワークフローが`%model%`を使っていないかぎり、モデルは未設定のままにします。SwarmUIでは、モデルは任意です。
@@ -37,7 +37,7 @@ Game Modeと**Animate illustration**は必ず画像から始まるため、先�
 
 ### デフォルトの動画モデルにする
 
-チャットに独自の動画モデルがないときに使う動画モデルを決めるには、**Connections**(接続)パネル上部の**Defaults**(用途)ボックスにある**Video**(動画)の役割を設定します。Chat Settingsでは、これが**Default video provider**と表示されます。チャットのモデルもデフォルトもない場合、動画の操作時にモデルを選ぶよう警告が表示されます。
+チャットに専用の動画モデルがない場合に使うモデルは、**用途**ページ(**接続**ページの**メインモデル**の下にある**用途 ›**)の**動画**の役割に設定します。チャット設定では**デフォルトの動画プロバイダー**として表示されます。チャット専用のモデルもデフォルトもなければ、動画の操作時にモデルを選ぶよう警告されます。
 
 ### Video prompting instructions
 
@@ -71,7 +71,7 @@ Marinaraサーバーにすでに公開アドレスがある場合は、代わり
 
 ## Galleryから動画を作る
 
-RoleplayとGame Modeのチャットでは、Galleryからシーン動画を作れます。**Chat Settings**(チャット設定)を開き、**Gallery**(ギャラリー)を展開してください。Galleryには**Images**タブと**Videos**タブがあり、それぞれ件数が表示されます。
+RoleplayとGame Modeのチャットでは、Galleryからシーン動画を作れます。**チャット設定**を開き、**Gallery**(ギャラリー)を展開してください。Galleryには**Images**タブと**Videos**タブがあり、それぞれ件数が表示されます。
 
 ### Roleplayの場合
 
@@ -146,7 +146,7 @@ Atlas Cloudのモデルが受け付ける設定は一律ではありません。
 
 ## Game Assetsで動画を作る
 
-Game Modeには、シーン動画を作る2つ目の場所として**Game Assets**(ゲームアセット)があります。チャットの右上付近にあるフォルダーボタンをクリックしてください。コンピューターではウィンドウ、スマートフォンでは画面幅いっぱいのパネルとして開きます。Chat Settingsに移した場合は、そこの**Game Assets**セクションを開いてください。
+Game Modeには、シーン動画を作る2つ目の場所として**Game Assets**(ゲームアセット)があります。チャットの右上付近にあるフォルダーボタンをクリックしてください。コンピューターではウィンドウ、スマートフォンでは画面幅いっぱいのパネルとして開きます。チャット設定に移した場合は、そこの**Game Assets**セクションを開いてください。
 
 1. **Game Assets**を開きます。
 2. **Generate video**(「Generate a scene video from the latest illustration」)をクリックします。
@@ -156,12 +156,12 @@ Game Modeには、シーン動画を作る2つ目の場所として**Game Assets
 
 ## チャットで使う動画モデルを選ぶ
 
-動画モデルは、チャットごとに**Chat Settings → Agents → Scene Videos**(チャット設定 → エージェント → シーン動画)で選びます。
+動画モデルは、チャットごとに**チャット設定 → エージェント → シーン動画**で選びます。
 
 - **Roleplay**では、**Scene Videos**カード(「Generate manual MP4 scene videos from gallery images」)が表示されます。操作は、動画モデルの一覧の1つだけです。
 - **Game Mode**では、操作の多い**Scene Videos**カード(「Generate MP4 scene videos from game illustrations」)が表示されます。動画モデルの一覧でモデルを選びます。**Game Video Prompt**は、画像をどう動かすかを決めるテンプレートです。組み込みのデフォルトは**Cinematic Scene Video**です。**Edit Video Prompt Presets**では、このチャット用に自分のコピーを追加したり編集したりします。
 
-**Game Video Prompt**は、Game ModeでGalleryとGame Assetsから手動で作る動画に適用されます。RoleplayのGalleryのアニメーションでは、代わりに**Roleplay Gallery Animation Director**を使います。Storyboardエージェントは、独自のデフォルトの**Storyboard Video Prompt**を持ちます。チャットごとに、**Chat Settings → Agents → Storyboards**(チャット設定 → エージェント → 絵コンテ)で上書きできます。リセットすると、Storyboardエージェントのデフォルトに戻ります。
+**Game Video Prompt**は、Game ModeでGalleryとGame Assetsから手動で作る動画に適用されます。RoleplayのGalleryのアニメーションでは、代わりに**Roleplay Gallery Animation Director**を使います。Storyboardエージェントは、独自のデフォルトの**Storyboard Video Prompt**を持ちます。チャットごとに、**チャット設定 → エージェント → ストーリーボード**で上書きできます。リセットすると、Storyboardエージェントのデフォルトに戻ります。
 
 Game Modeのチャットを作成するとき、ビジュアル生成をオンにすると、設定ウィザードの**Features**ステップに動画モデルの選択欄が表示されます。
 
@@ -182,7 +182,7 @@ Game Modeのチャットを作成するとき、ビジュアル生成をオン�
 
 ### 「Choose a Video Generation connection」と表示される
 
-チャットに動画モデルがありません。**Chat Settings → Agents → Scene Videos**(チャット設定 → エージェント → シーン動画)を開いて選んでください。一覧が空の場合は、**Connections**(接続)で追加します。
+チャットに動画モデルがありません。**チャット設定 → エージェント → シーン動画**を開いて選んでください。一覧が空の場合は、**Connections**(接続)で追加します。
 
 ### 「Add or generate a gallery image before generating a scene video」と表示される
 

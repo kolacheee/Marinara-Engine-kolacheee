@@ -8,7 +8,7 @@ Ao montar o texto que envia para a IA, Marinara troca cada `{{tag}}` pelo valor 
 
 Você pode digitar macros nestes lugares:
 
-- Campos de personagem no **Character Editor** (editor de personagem): Description, Personality, Backstory, Appearance, Scenario, Public Face, Example Dialogue, System Prompt, Post-History Instructions e o campo **Depth Prompt**.
+- Campos de personagem no **Character Editor** (editor de personagem): Description, Personality, Backstory, Appearance, Scenario, Resumo público, Example Dialogue, System Prompt, Post-History Instructions e o campo **Depth Prompt**.
 - Campos de persona no **Persona Editor** (editor de persona), que são os mesmos campos do card.
 - Campos Description e Content das entradas de lorebook.
 - Seções do preset de prompt no **Preset Editor** (editor de presets).
@@ -30,18 +30,18 @@ Estas macros trazem os nomes e os campos do card de quem fala e do personagem qu
 | `{{user}}` / `{{userName}}` | O seu nome de exibição atual (ou o nome da persona). Sem persona definida, o padrão é `User`. |
 | `{{userNamePhonetic}}` | O nome Phonetic da persona, ou `{{user}}` quando esse campo está vazio. |
 | `{{char}}` / `{{charName}}` | O nome do personagem atual. O padrão é `Character`. |
-| `{{21-character-card-ID}}` | Nome de outro personagem. Troque o texto do marcador pelo ID exato de 21 caracteres do card para incluí-lo no contexto. |
+| `{{21-character-card-ID}}` | Nome de outro personagem. Troque o texto do marcador pelo ID exato de 21 caracteres do card para incluí-lo no contexto. Veja [Referenciar outro card pelo ID](#reference-another-card-by-its-id). |
 | `{{persona-21-character-card-ID}}` | Nome de outra persona. Troque o texto do marcador depois de `persona-` pelo ID exato de 21 caracteres do card para incluí-lo no contexto. |
 | `{{charNamePhonetic}}` | O nome Phonetic do personagem, ou `{{char}}` quando esse campo está vazio. |
 | `{{characters}}` | Todos os personagens do chat, incluindo os inativos, separados por vírgulas. Esta macro acrescenta apenas os nomes; ela não adiciona os cards dos personagens inativos ao prompt. |
 | `{{group}}` | Todos os outros personagens ativos do chat em grupo, sem contar quem está respondendo. A persona não faz parte dessa lista de personagens. |
-| `{{persona}}` | Os campos Description, Personality, Backstory, Appearance e Scenario da persona, unidos por quebras de linha. Public Face não é incluído. |
+| `{{persona}}` | Os campos Description, Personality, Backstory, Appearance e Scenario da persona, unidos por quebras de linha. Resumo público não é incluído. |
 | `{{personaDescription}}` | O campo Description da persona. |
 | `{{personaPersonality}}` | O campo Personality da persona. |
 | `{{personaBackstory}}` | O campo Backstory da persona. |
 | `{{personaAppearance}}` | O campo Appearance da persona. |
 | `{{personaScenario}}` | O campo Scenario da persona. |
-| `{{personaPublicFace}}` | O campo Public Face (face pública) da persona: o que os outros poderiam saber sobre você. |
+| `{{personaPublicFace}}` | O campo Resumo público da persona: o que os outros poderiam saber sobre você. |
 
 As macros de campo do personagem leem o card do personagem atual:
 
@@ -52,7 +52,7 @@ As macros de campo do personagem leem o card do personagem atual:
 | `{{backstory}}` | Backstory |
 | `{{appearance}}` | Appearance |
 | `{{scenario}}` | Scenario |
-| `{{publicFace}}` | Public Face |
+| `{{publicFace}}` | Resumo público |
 | `{{example}}` | Example Dialogue |
 | `{{charSysInfo}}` | System Prompt |
 | `{{charPostHistory}}` | Post-History Instructions |
@@ -63,9 +63,37 @@ A macro `{{group}}` acompanha o personagem que está respondendo no momento, inc
 
 O campo Phonetic tem duas funções. Ele define como o nome é pronunciado na conversão de texto em voz. E também alimenta as macros `{{charNamePhonetic}}` e `{{userNamePhonetic}}`. O campo aparece tanto no **Character Editor** quanto no **Persona Editor**.
 
-Para citar um personagem que não faz parte do chat atual, copie o ID do card e coloque-o diretamente entre chaves duplas, como `{{V1StGXR8_Z5jdHi6B-myT}}`. Não inclua os caracteres literais `<` ou `>`. Marinara troca a macro pelo nome do personagem. Nos chats de Roleplay que usam um preset de prompt, também adiciona Description, Personality, Appearance, Backstory, Scenario e Example Dialogue do card citado ao prompt de sistema; nos outros chats, a macro só vira o nome. Isso funciona em mensagens do chat e campos de prompt e, nos chats de Roleplay com preset, também em entradas de lorebook ativadas. As saudações iniciais do card citado ficam de fora. Os lorebooks ativados que estão vinculados a esse card continuam sujeitos às regras normais de palavras-chave, constant, filtros, probabilidade e orçamento de tokens. Se o personagem já estiver no chat, a macro ainda assim é trocada pelo nome dele, e o card não é adicionado uma segunda vez.
+### Referenciar outro card pelo ID
 
-Para citar uma persona diferente da ativa, acrescente `persona-` antes do ID copiado, como em `{{persona-P1StGXR8_Z5jdHi6B-myT}}`. Marinara troca a macro pelo nome da persona e adiciona os campos Description, Personality, Appearance, Backstory e Scenario desse card ao mesmo contexto de ID Macro Cards. Os lorebooks ativados que estão vinculados a essa persona mantêm as regras normais de ativação.
+Para referenciar outro personagem, copie o ID do card e coloque-o diretamente entre chaves duplas, como `{{V1StGXR8_Z5jdHi6B-myT}}`. Não inclua os caracteres literais `<` ou `>`. Marinara substitui a macro pelo nome do personagem. Em chats de Roleplay que usam um preset de prompt, também acrescenta o card referenciado ao prompt de sistema, no marcador **Cards por macro de ID** do preset quando houver um. Nos outros chats, a macro só vira o nome. Isso funciona em mensagens do chat, campos de prompt e **Notas do autor** e, em chats de Roleplay com preset, também em entradas de lorebook ativadas.
+
+Acrescente um ponto e uma palavra após o ID para escolher o que a macro fornece:
+
+| Macro | Vira | Card adicionado |
+| --- | --- | --- |
+| `{{V1StGXR8_Z5jdHi6B-myT}}` | O nome | Descrição, Personalidade, História do personagem, Aparência, Cenário e Exemplo de diálogo |
+| `{{V1StGXR8_Z5jdHi6B-myT.name}}` | O nome | Nenhum |
+| `{{V1StGXR8_Z5jdHi6B-myT.appearance}}` | O texto daquele campo | Nenhum |
+| `{{V1StGXR8_Z5jdHi6B-myT.all}}` | O nome | Todos os campos acima, além de Prompt de sistema, Instruções pós-histórico, Prompt de profundidade, Sobre mim, Comportamento no Convo, Criador, Versão, Tags, atributos de RPG e padrões dos trackers |
+
+As palavras dos campos são `description`, `personality`, `backstory`, `appearance`, `scenario`, `publicFace` e `example` (ou `example_dialogue`). Maiúsculas e minúsculas não fazem diferença. As macros dentro do campo são preenchidas como se fossem daquele card, então `{{char}}` no campo vira o nome do personagem referenciado. Uma palavra que Marinara não conhece, como `{{V1StGXR8_Z5jdHi6B-myT.secrets}}`, fica exatamente como você digitou.
+
+As saudações iniciais do card referenciado não são adicionadas. Os lorebooks ativados vinculados a esse card são adicionados junto com ele e mantêm suas regras normais de palavras-chave, ativação constante, filtros, probabilidade e orçamento de tokens. Um prompt acrescenta no máximo oito cards de personagens referenciados; os IDs seguintes ainda viram nomes.
+
+Se o personagem já está no chat, a macro ainda vira o nome dele. Em um chat com um personagem e em um grupo Mesclado, o card dele já está no prompt, então não é adicionado uma segunda vez. Em um grupo Individual, o turno de cada personagem tem apenas o próprio card. Uma referência a um membro adiciona o card dele aos turnos dos outros membros que a leem, e o turno do próprio membro não recebe uma segunda cópia. O ID de um membro em uma resposta personificada só vira o nome.
+
+Em um grupo Individual, uma referência acrescenta o card apenas aos turnos que leem essa referência. Isso vale igualmente para um membro, um personagem fora do chat e uma persona:
+
+| Onde está a referência | Turnos que recebem o card |
+| --- | --- |
+| As seções do preset, as **Notas do autor** ou uma entrada de lorebook para todos os personagens | Todos os turnos |
+| O card de personagem do próprio membro | O turno desse membro |
+| Uma entrada de lorebook limitada a determinados personagens ou tags de personagens | Os turnos desses personagens |
+| Uma mensagem do chat | Os turnos dos personagens que veem a mensagem |
+
+Um personagem não vê uma mensagem oculta para ele ou anterior ao início do seu intervalo de conhecimento. Cada turno recebe uma cópia de um card, independentemente de quantas referências lê.
+
+Para referenciar uma persona diferente da ativa, acrescente `persona-` antes do ID copiado, como `{{persona-P1StGXR8_Z5jdHi6B-myT}}`. Marinara substitui a macro pelo nome da persona e acrescenta Descrição, Personalidade, História do personagem, Aparência e Cenário desse card ao mesmo contexto de Cards por macro de ID. As mesmas palavras funcionam após o ID de uma persona: `.name` e uma palavra de campo não acrescentam card, e `.all` também acrescenta Exemplo de diálogo, Criador, Versão e Sobre mim. Dentro do campo de uma persona, `{{user}}` vira o nome dessa persona. Os lorebooks ativados vinculados a essa persona mantêm suas regras normais de ativação.
 
 ## Macros do Conversation Mode
 
@@ -78,7 +106,7 @@ Estas quatro macros só funcionam no Conversation Mode. Em qualquer outro modo, 
 | `{{persona_about}}` | O texto About Me atual da persona. |
 | `{{convo_behavior}}` | O texto **Convo Behavior** do personagem, mas só quando a opção de inserção está configurada para colocá-lo nesta macro. |
 
-Esses campos ficam na aba **Convo** do **Character Editor** e do **Persona Editor**. A configuração completa está em [Perfis do Conversation Mode](../conversation/profiles.md).
+Você edita esses campos na parte **Perfil de conversa** do **Character Editor** e do **Persona Editor**. Para a configuração completa, veja [Perfis do Conversation Mode](../conversation/profiles.md).
 
 ## Macros de posicionamento no Conversation Mode
 
@@ -107,7 +135,7 @@ Estas macros descrevem o chat atual e a requisição atual.
 | `{{chatId}}` | O ID do chat atual. |
 | `{{lastGenerationType}}` | Uma etiqueta que indica por que esta resposta está sendo gerada. |
 | `{{idle_duration}}` | Quanto tempo passou desde a última atividade no chat, em texto como `8 minutes` ou `1 hour 5 minutes`. |
-| `{{gameStoryboardKeyframeCount}}` | O alvo atual de **Keyframes per Turn** do Game Mode, de 1 a 6. O padrão é `3`. |
+| `{{gameStoryboardKeyframeCount}}` | O alvo atual de **Quadros-chave por turno** do Game Mode, de 1 a 6. O padrão é `3`. |
 | `{{agent::TYPE}}` | A saída salva de um agente do tipo indicado. |
 
 `{{reasoning}}` informa o nível que o modelo recebe, depois de combinados o seu preset, a conta e as configurações do chat. **Maximum** aparece como o nível mais alto que o modelo aceita, então pode ser `max`, `xhigh` ou `high`. Como `off` é lido como falso, `{{#if reasoning}}` mantém um bloco só enquanto o modelo pensa. Se o seu preset ou chat já tiver uma variável própria chamada `reasoning`, essa variável mantém o nome.
@@ -188,6 +216,8 @@ Estas macros trazem acaso para os prompts. Use a macro de sorteio (`{{random}}`)
 | `{{random:X:Y}}` | Um número inteiro sorteado entre X e Y, incluindo os dois. |
 | `{{random::A::B::C}}` | Sorteia uma das opções e resolve as macros apenas dentro da opção escolhida. |
 | `{{random::A@2::B@0.5}}` | Um sorteio com peso. Veja as regras de peso abaixo. |
+| `{{random:A,B,C}}` | A forma do SillyTavern: escolhe uma das opções separadas por vírgulas. Escreva `\,` para uma vírgula dentro de uma opção. |
+| `{{pick::A::B}}` ou `{{pick:A,B}}` | Como uma escolha aleatória, mas mantém a mesma escolha durante todo o chat. |
 | `{{roll:XdY}}` | O total de uma rolagem de dados. Por exemplo, `{{roll:2d6}}` rola dois dados de seis faces e soma os resultados. `{{roll:d20}}` rola um dado, e `{{roll:1d8+3}}` soma 3 à rolagem. |
 
 Um sorteio simples que você pode copiar:
@@ -238,7 +268,7 @@ Qualquer `{{NAME}}` que não seja uma macro embutida é procurado pelo nome: pri
 
 ### Variáveis do chat
 
-Você não precisa usar `{{setvar}}` para criar uma variável. A seção **Chat Variables** (variáveis do chat) do painel **Chat Settings** (configurações do chat) permite digitar diretamente um nome e um valor e usar esse nome onde as macros funcionam, inclusive nas suas próprias mensagens. Adicione `char1` com o valor `Mary`, digite `{{char1}} walks in.` e a IA lê "Mary walks in."
+Você não precisa usar `{{setvar}}` para criar uma variável. A seção **Chat Variables** (variáveis do chat) do painel **Configurações do chat** permite digitar diretamente um nome e um valor e usar esse nome onde as macros funcionam, inclusive nas suas próprias mensagens. Adicione `char1` com o valor `Mary`, digite `{{char1}} walks in.` e a IA lê "Mary walks in."
 
 Regras das variáveis do chat:
 

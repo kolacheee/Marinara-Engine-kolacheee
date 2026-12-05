@@ -6,22 +6,27 @@
 
 **Library → Settings**(라이브러리 → 설정)를 여세요. 오른쪽 위의 **Library**를 클릭한 다음 Library 목록 아래의 **Settings**를 클릭하세요. <kbd>Ctrl</kbd>+<kbd>K</kbd>(Mac에서는 <kbd>⌘</kbd>+<kbd>K</kbd>)를 누르고 `streaming`이나 `font` 같은 설정 이름을 입력하면 바로 이동할 수도 있습니다. 휴대폰에서는 오른쪽 위의 겹쳐진 모양 버튼으로 Library를 열면 Settings가 있습니다.
 
-페이지 맨 위의 **Search all settings**(모든 설정 검색) 입력란에서 이름으로 설정을 찾을 수 있습니다. `delete`, `streaming`, `quotes` 같은 단어를 입력하면 Marinara가 해당 섹션으로 바로 이동합니다. 인터페이스 언어로 된 이름과 영어 이름 모두 검색됩니다.
+페이지 맨 위의 **Search all settings**(모든 설정 검색) 입력란에서 이름으로 설정을 찾을 수 있습니다. `delete`, `streaming`, `quotes` 같은 단어를 입력하면 Marinara가 해당 섹션으로 바로 이동합니다. 입력한 모든 단어가 순서와 관계없이 일치해야 합니다. 인터페이스 언어로 된 이름과 영어 이름 모두 검색됩니다. 일치하는 항목이 없으면 없다고 표시합니다. `temperature`, `max tokens`, `stop` 같은 단어는 결과 아래에 설정 위치가 나옵니다. **Chat settings → Advanced Parameters**(채팅 설정 → 고급 파라미터)에서 채팅별로, 그리고 연결별로 설정합니다.
 
-Settings에는 탭이 9개 있습니다. 탭 아래에 나란히 있는 버튼으로 열린 탭의 각 섹션으로 이동할 수 있습니다. 이 가이드들에서 **Settings → Chatting → Message Box**(설정 → 채팅 중 → 메시지 입력창) 같은 경로는 **Chatting** 탭의 **Message Box** 섹션을 뜻합니다.
+Settings에는 탭이 10개 있습니다. 키보드가 없는 태블릿에서는 9개입니다. **Shortcuts**(단축키) 탭이 없고 **Touch Gestures**(터치 동작)는 **General** 끝에 있습니다. 탭 아래에 나란히 있는 버튼으로 열린 탭의 각 섹션으로 이동할 수 있습니다. 컴퓨터에서는 섹션이 두 열로 배치되며, 왼쪽을 위에서 아래로 읽은 다음 오른쪽을 읽습니다. 섹션 하나가 두 열에 걸쳐 나뉘지는 않습니다. 아주 넓은 화면(페이지 자체의 너비가 약 2560픽셀 이상이며, 분할 보기에서는 각 영역을 따로 측정합니다)에서는 열이 읽기 편한 너비를 유지하고, 약 3440픽셀부터 세 번째 열이 추가됩니다.
+
+**실시간 미리보기(아주 넓은 화면).** **Appearance**, **Chatting**, **Conversation**, **Roleplay**에서는 열 옆에 **Live preview**(실시간 미리보기) 패널이 표시됩니다. 해당 유형의 마지막 채팅에 현재 설정을 적용해 보여 주므로 변경 결과를 바로 볼 수 있습니다. 위쪽에서 **Roleplay** 또는 **Conversation**을 고르세요. 아직 채팅이 없으면 짧은 예시가 표시됩니다. 미리보기에서는 전송하거나 편집할 수 없습니다. **Hide panel**(패널 숨기기)은 사용하는 모든 기기에서 패널을 숨깁니다. 검색창 옆의 **Show panel**(패널 표시)로 다시 표시할 수 있습니다. 이보다 좁은 화면이나 분할된 페이지에서는 패널 없이 기존 Settings 화면이 표시됩니다. 이 가이드들에서 **Settings → Chatting → Message Box**(설정 → 채팅 중 → 메시지 입력창) 같은 경로는 **Chatting** 탭의 **Message Box** 섹션을 뜻합니다.
 
 ### 하고 싶은 일
 
 | 하고 싶은 일 | 이동할 곳 |
 | --- | --- |
 | 언어 바꾸기 | **Settings → General → Language**(설정 → 일반 → 언어) |
+| 홈에 표시할 위젯 고르기 | **Settings → General → Home**(설정 → 일반 → 홈) |
 | 글자 크게 하기 | **Settings → Appearance → Fonts & Text Size**(설정 → 모양 → 글꼴 및 텍스트 크기) |
 | 테마나 색상 바꾸기 | **Settings → Appearance → Theme**(설정 → 모양 → 테마), 또는 **Settings → Appearance → CSS Themes**(설정 → 모양 → CSS 테마)에서 준비된 모양 고르기 |
 | 알림 소리 정하기 | **Settings → General → Notifications**(설정 → 일반 → 알림) |
 | 삭제 확인 끄기 | **Settings → General → Confirmations & Help**(설정 → 일반 → 확인 및 도움말) |
 | 둘러보기 다시 보기 | **Settings → General → Confirmations & Help → Walkthroughs**(설정 → 일반 → 확인 및 도움말 → 안내) |
 | 퀵 리플라이 추가하기 | **Settings → Chatting → Message Box** |
-| 터치 스와이프 끄기 | **Settings → Chatting → Editing & Swipes**(설정 → 채팅 중 → 편집 및 스와이프) |
+| 각 메시지의 버튼 고르기 | **Settings → Chatting → Message Buttons**(설정 → 채팅 중 → 메시지 버튼) |
+| 모든 키보드 단축키 보기 | **Settings → Shortcuts → Keyboard Shortcuts**(설정 → 단축키 → 키보드 단축키) |
+| 터치 스와이프 끄기 | **Settings → Shortcuts → Touch Gestures**(설정 → 단축키 → 터치 동작) |
 | SillyTavern에서 가져오기 | **Settings → Data → SillyTavern Import**(설정 → 데이터 → SillyTavern 가져오기) |
 | 백업 만들기 | **Settings → Data → Backup & Restore**(설정 → 데이터 → 백업 및 복원) |
 | 내 데이터 삭제하기 | **Settings → Data → Delete Data**(설정 → 데이터 → 데이터 삭제) |
@@ -34,8 +39,9 @@ Settings에는 탭이 9개 있습니다. 탭 아래에 나란히 있는 버튼�
 
 | 탭 | 섹션 |
 | --- | --- |
-| **General** | **Language**, **Confirmations & Help**, **Extras**(부가 기능), **Professor Mari**, **Notifications** |
-| **Chatting** | **Responses**(응답), **Message Box**, **Editing & Swipes**, **Thinking**, **Text Formatting**(텍스트 서식), **Message Info**(메시지 정보) |
+| **General** | **Language**, **Home**(홈), **Confirmations & Help**, **Extras**(부가 기능), **Professor Mari**, **Notifications** |
+| **Chatting** | **Responses**(응답), **Message Box**, **Editing & Swipes**, **Thinking**, **Text Formatting**(텍스트 서식), **Message Info**(메시지 정보), **Message Buttons**(메시지 버튼) |
+| **Shortcuts** | **Keyboard Shortcuts**(키보드 단축키), **Touch Gestures**. [키보드 단축키와 터치 동작](../home/shortcuts-and-gestures.md)을 참고하세요. |
 | **Appearance** | **Theme**, **Fonts & Text Size**, **Accessibility**(접근성), **Text Colors**(텍스트 색상), **Layout**(레이아웃), **Effects**(효과), **Backgrounds**(배경), **Chat Buttons & Windows**(채팅 버튼 및 창), **CSS Themes**. [모양 설정](../appearance/appearance-settings.md)을 참고하세요. |
 | **Conversation**(대화) | **Conversation Layout**(대화 레이아웃), **Conversation Background**(대화 배경) |
 | **Roleplay**(롤플레이) | **Tracker Panel**(트래커 패널), **Roleplay Messages**(롤플레이 메시지), **Avatars**, **Visual Novel**(비주얼 노벨) |
@@ -64,9 +70,10 @@ Settings에는 탭이 9개 있습니다. 탭 아래에 나란히 있는 버튼�
 | 섹션 | 제어하는 내용 |
 | --- | --- |
 | **Language** | 인터페이스 언어와 이 가이드들의 언어. [Language](#language)를 참고하세요. |
-| **Confirmations & Help** | **Confirm before deleting**, **Hide chat Help button**, **Walkthroughs**. |
+| **Home** | **Built-in**(기본 제공), **Agents**(에이전트), **Personal**(개인) 아래에 홈 위젯마다 스위치가 하나씩 있습니다. 홈의 **Widgets**(위젯)로 이 섹션을 엽니다. [홈 위젯](../home/welcome.md#home-widgets)을 참고하세요. |
+| **Confirmations & Help** | **Confirm before deleting**, **Hide chat Help button**, **Feature tips**(기능 팁) 및 해당 항목의 **Show tips again**(팁 다시 표시), **Walkthroughs**. |
 | **Extras** | **Achievements**, **Disable seasonal Marinara themes**, **Music Player**. |
-| **Professor Mari** | **Search and Professor Mari settings**(검색 및 Mari 교수님 설정) 행 하나가 있습니다. **Open**(열기)을 클릭하면 Search, 빠른 답변, Professor Mari를 설정할 수 있습니다. [Professor Mari](../home/professor-mari.md)를 참고하세요. |
+| **Professor Mari** | 검색, 빠른 답변, Search와 Professor Mari 창의 크기, Professor Mari의 권한과 외모입니다. [Professor Mari](../home/professor-mari.md)를 참고하세요. |
 | **알림** | 알림 위치, 소리, 브라우저·Android 알림과 ntfy 푸시. [알림](#notifications) 참고. |
 
 ### Language
@@ -102,7 +109,7 @@ Marinara는 알림에 기본 내장 소리를 재생합니다. 직접 고른 소
 
 이 소리는 이 서버에 연결된 모든 기기에서 재생됩니다. 미리 듣기, 교체, 제거를 할 수 있습니다. 파일을 읽을 수 없으면 Marinara는 기본 내장 소리를 재생합니다. 이 파일은 백업과 프로필 내보내기에 포함됩니다.
 
-**Background Notifications**(백그라운드 알림)는 캐릭터가 스스로 보내는 Conversation 메시지를 알려 줍니다. **Generation Completion Notifications**(생성 완료 알림)는 Conversation, Roleplay, Game Mode에서 직접 시작한 응답을 알려 줍니다. 둘 다 Marinara를 열어 둔 채 다른 창을 보고 있을 때 작동합니다. 메시지 내용은 절대 표시하지 않습니다. **Notification position**(알림 위치)에서 오류 메시지와 다른 알림을 위쪽에 표시할지 아래쪽에 표시할지 고릅니다.
+**Background Notifications**(백그라운드 알림)는 캐릭터가 스스로 보내는 Conversation 메시지를 알려 줍니다. **Generation Completion Notifications**(생성 완료 알림)는 Conversation, Roleplay, Game Mode에서 직접 시작한 응답을 알려 줍니다. 둘 다 Marinara를 열어 둔 채 다른 창을 보고 있을 때 작동합니다. 메시지 내용은 절대 표시하지 않습니다. **Notification position**(알림 위치)에서 컴퓨터, 태블릿, 휴대폰 모두 오류 메시지와 다른 알림을 표시할 위치를 고릅니다. **Top**(상단)(기본값)은 상단 바와 그 아래의 페이지 헤더, 도구 모음 또는 채팅 버튼 바로 밑의 위쪽 가운데에 표시하므로 조작 항목을 가리지 않습니다. **Bottom**(하단)은 컴퓨터나 가로로 든 태블릿에서는 오른쪽 아래 모서리에 표시하며, 그 모서리가 채팅 위에 있으면 메시지 입력란 위에 표시합니다. 휴대폰이나 세로로 든 태블릿에서는 아래쪽 가장자리에 표시합니다.
 
 <a id="get-notifications-on-your-phone-while-marinara-is-closed"></a>
 #### Marinara를 닫아도 휴대폰 알림 받기
@@ -138,13 +145,24 @@ Marinara는 알림에 기본 내장 소리를 재생합니다. 직접 고른 소
 | **Quick replies**(퀵 리플라이) | 메시지 입력창 | 전송 버튼 옆에 초안 작업 버튼을 추가합니다. [지침 기반 생성과 Impersonate](../chats/guided-and-impersonate.md)를 참고하세요. |
 | **Speech-to-text microphone**(음성-텍스트 변환 마이크) | 메시지 입력창 | 채팅 입력란에 마이크 버튼을 표시합니다. |
 | **Show characters in Persona pickers**(페르소나 선택기에서 캐릭터 표시) | 메시지 입력창 | 페르소나 선택기에 캐릭터를 나열하므로, 캐릭터 중 하나로 플레이할 수 있습니다. |
-| **Up Arrow edits last message**(위쪽 화살표로 마지막 메시지 편집) | 편집 및 스와이프 | 입력란이 비어 있을 때 Up Arrow를 누르면 마지막 메시지를 편집합니다. |
+| **Up Arrow edits last message**(위쪽 화살표로 마지막 메시지 편집) | 편집 및 스와이프 | 입력란이 비어 있을 때 Up Arrow를 누르면 가장 최근 메시지를 편집합니다(Ctrl+Up: 내가 쓴 가장 최근 메시지). |
 | **Double-click edits messages**(더블 클릭으로 메시지 편집) | 편집 및 스와이프 | Roleplay 메시지를 더블 클릭하면 편집합니다. |
-| **Intuitive swipe navigation**(직관적인 스와이프 탐색) | 편집 및 스와이프 | 화살표 키나 터치 스와이프로 스와이프(메시지 하나에 남겨 둔 여러 답변) 사이를 오갑니다. |
+| **Left/Right Arrow move between swipes**(왼쪽/오른쪽 화살표로 스와이프 전환) | 편집 및 스와이프 | 화살표 키나 터치 스와이프로 스와이프(메시지 하나에 남겨 둔 여러 답변) 사이를 오갑니다. |
 | **Reroll past the newest swipe**(최신 스와이프 이후 다시 생성) | 편집 및 스와이프 | 가장 새로운 스와이프에서 한 번 더 스와이프하면 새 응답을 만듭니다. |
-| **Swipe gestures on touch screens**(터치 화면 스와이프 제스처) | 편집 및 스와이프 | 휴대폰과 태블릿의 새 레이아웃에서 쓰는 스와이프입니다. [터치 제스처](../chats/messages.md#touch-gestures)를 참고하세요. 기본값은 켜짐입니다. |
 | **Guide swipes/regens with chat input**(채팅 입력으로 스와이프/재생성 안내) | 편집 및 스와이프 | 재생성할 때 입력해 둔 초안을 지침으로 씁니다. |
-| **Always show swipe menu in Conversation**(대화에서 스와이프 메뉴 항상 표시) / **in Roleplay**(롤플레이에서 스와이프 메뉴 항상 표시) | 편집 및 스와이프 | 마우스를 올릴 때만 스와이프 화살표를 표시하는 대신 항상 표시합니다. |
+| **Show swipe arrows from the first reply (Conversation)**(대화에서 첫 응답부터 스와이프 화살표 표시) / **(Roleplay)**(롤플레이에서 첫 응답부터 스와이프 화살표 표시) | 편집 및 스와이프 | 첫 답변부터 스와이프 화살표와 개수를 표시합니다. 끄면 재생성한 뒤에만 표시합니다. |
+| **Ask before Regenerate on touch screens**(터치스크린에서 재생성 전 확인) | 편집 및 스와이프 | 휴대폰이나 태블릿에서 다음 재생성 또는 새 스와이프를 만들 때 "새 답변을 생성할까요?"라고 한 번 묻습니다. **Generate**(생성)를 고르면 이 설정이 다시 꺼집니다. |
+
+**Swipe gestures on touch screens**(터치 화면 스와이프 제스처)는 **Settings → Shortcuts → Touch Gestures**에 있습니다. [Shortcuts 탭](#the-shortcuts-tab)을 참고하세요.
+
+### 메시지 버튼
+
+**Settings → Chatting → Message Buttons**에서 각 메시지에 표시할 버튼을 고릅니다. 나머지는 **⋯** 메뉴에 있습니다. 휴대폰과 태블릿에서는 메시지를 길게 누르면 모두 표시됩니다.
+
+- **Always show the buttons**(버튼 항상 표시): 마우스를 쓸 때, 포인터를 올리지 않아도 모든 메시지에 버튼이 항상 표시됩니다.
+- **Roleplay** / **Conversation**으로 설정할 모드를 고릅니다. 각 모드가 별도의 버튼 구성을 저장합니다.
+- **Show all**(모두 표시)과 **Only ⋯**(⋯만 표시)는 모든 버튼을 한 번에 설정합니다. **Defaults**(기본값)는 처음 구성으로 되돌립니다.
+- 미리보기 메시지에서 결과를 볼 수 있습니다. 그 아래에는 버튼이 두 그룹으로 나뉩니다. **Top of the message**(메시지 위)는 **Edit**(편집), **Copy**(복사), **Branch from here**(여기서 분기)처럼 AI에 아무것도 보내지 않아 무료인 동작입니다. **Under the message**(메시지 아래)는 **Regenerate**(재생성), **Translate**(번역)처럼 AI, 음성 또는 번역 서비스에 요청하므로 비용이 들 수 있는 동작입니다.
 
 **Responses** 섹션에는 **Type out replies as they arrive (streaming)**(답장이 도착하는 대로 표시, 스트리밍), **Streaming speed**(스트리밍 속도), **Trim incomplete sentences from the response**(응답에서 완성되지 않은 문장 제거), **이어 쓰기 텍스트 앞에 새 줄 추가**(기본값은 켜짐), **Messages per page**(한 번에 표시할 메시지 수)가 있습니다. [메시지 보내기와 스트리밍](../chats/sending-and-streaming.md)을 참고하세요. **Thinking**에는 **Show Thinking In Messages**(메시지에 추론 표시)와 **Don't Collapse Thinking**(생각 접지 않기)가 있습니다. 메시지 조작은 [메시지 조작](../chats/messages.md)을 참고하세요.
 
@@ -177,7 +195,7 @@ Marinara는 알림에 기본 내장 소리를 재생합니다. 직접 고른 소
 
 | 스위치 | 하는 일 |
 | --- | --- |
-| **Show message timestamps**(타임스탬프 표시) | 메시지마다 날짜와 시간을 표시합니다. |
+| **Show message timestamps**(타임스탬프 표시) | Roleplay 메시지에는 항상 시간이 표시되며, 다른 날의 메시지에는 날짜도 표시됩니다. 켜면 모든 메시지에 날짜도 표시됩니다. 시간 위에 포인터를 올려 두면 전체 날짜를 볼 수 있습니다. |
 | **Show model name on messages**(메시지에 모델 이름 표시) | 각 응답을 쓴 모델을 표시합니다. |
 | **Show token usage on messages**(메시지에 토큰 사용량 표시) | 메시지별 프롬프트와 응답의 토큰 수를 표시합니다. |
 | **Show context usage** | 마지막으로 측정한 요청에서 컨텍스트 창이 얼마나 찼는지를 연결 전환기와 Game 채팅 설정에 표시합니다. |
@@ -185,6 +203,13 @@ Marinara는 알림에 기본 내장 소리를 재생합니다. 직접 고른 소
 | **Show "older messages not sent" note** | 이전 메시지가 프롬프트에 다 들어가지 못했을 때 최신 응답 아래에 안내를 표시합니다. 잘리거나 비어 있는 응답에는 여전히 그 응답의 안내가 표시됩니다. |
 
 **Include reasoning in exports**(내보내기에 추론 포함)와 **Include private notes in exports**(내보내기에 비공개 메모 포함)는 **Settings → Data → Chat Exports**(설정 → 데이터 → 채팅 내보내기)에 있습니다. [채팅 내보내기와 가져오기](../chats/export-import.md)를 참고하세요.
+
+## Shortcuts 탭
+
+- **Keyboard Shortcuts**는 Marinara에서 쓰는 모든 키를 작동 위치별로 나열하며 **Read the guide**(가이드 읽기)를 제공합니다. 입력 중이 아닐 때 <kbd>?</kbd>를 누르면 열립니다.
+- **Touch Gestures**는 휴대폰과 태블릿의 밀기와 당기기 동작을 나열하며 **Swipe gestures on touch screens**(기본값은 켜짐) 설정이 있습니다. 각 동작에는 같은 일을 하는 버튼도 있습니다.
+
+[키보드 단축키와 터치 동작](../home/shortcuts-and-gestures.md)과 [터치 제스처](../chats/messages.md#touch-gestures)를 참고하세요.
 
 ## Advanced 탭
 
@@ -206,7 +231,7 @@ Marinara는 대부분의 설정을 서버에 저장합니다. 그래서 브라�
 
 1. **Settings**에서 설정을 바꾸세요.
 2. 약 1초 뒤에 Marinara가 그 설정을 서버에 저장합니다.
-3. 같은 서버를 여는 다른 브라우저가 그 설정을 불러옵니다.
+3. 같은 서버를 여는 다른 브라우저가 그 설정을 불러옵니다. 이미 열려 있는 브라우저는 다른 앱이나 브라우저 탭에서 돌아올 때 불러옵니다.
 
 가장 나중에 바꾼 값이 이깁니다. 변경한 직후 두 번째 기기에서 Marinara를 열면, 그 기기의 이전 사본이 방금 바꾼 값을 덮어쓸 수 있습니다. 기기를 옮기기 전에 잠시 기다리세요.
 

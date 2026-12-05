@@ -1,18 +1,18 @@
-# Konfiguracja modelu wbudowanego
+# Konfiguracja Sidecar
 
-**Built-in model** (model wbudowany) to mały model AI, który Marinara pobiera i uruchamia na twoim komputerze. Nie potrzebuje klucza API ani konta w internecie, a nic nie opuszcza twojego komputera.
+**Sidecar** to model wbudowany: mały model AI, który Marinara pobiera i uruchamia na komputerze, na którym sama działa. Nie potrzebuje klucza API ani konta w internecie, a nic nie opuszcza tego komputera. Gdy otwierasz aplikację Marinara na telefonie, Sidecar nadal działa na komputerze, a nie na telefonie.
 
 Jest mały, więc nadaje się do pomocniczej pracy w tle: agentów typu tracker (pomocników, którzy śledzą szczegóły fabuły), efektów scen w trybie Game Mode, embeddingów lorebooków i sprawdzeń decyzyjnych. Na dobry roleplay czy poprawki Professor Mari jest za słaby. Do nich użyj mocniejszego konta. Zobacz [Łączenie z dostawcą AI](connecting-to-a-provider.md).
 
-Jeśli brakuje karty **Built-in model**, masz instalację "Lite", czyli odchudzoną wersję bez lokalnego środowiska uruchomieniowego.
+Jeśli brakuje **Sidecar** w sekcji **Na tym urządzeniu**, masz instalację "Lite", czyli odchudzoną wersję bez lokalnego środowiska uruchomieniowego.
 
-## Pobieranie modelu wbudowanego
+## Pobieranie Sidecar
 
 Zanim zaczniesz, upewnij się, że masz wolne miejsce na dysku i pamięć (RAM) na model. Rozmiary podaje tabela poniżej.
 
 1. Otwórz **Biblioteka → Połączenia**.
-2. Znajdź **Model wbudowany** w sekcji **Na tym urządzeniu**. Widnieje przy nim **Nie pobrano**.
-3. Kliknij wiersz albo **Skonfiguruj**. Otwiera się okno o tytule **Model wbudowany**.
+2. Kliknij **Nowe połączenie**, a potem **Sidecar** (z etykietą **Na tym urządzeniu**). Otwiera się okno o tytule **Sidecar**.
+3. Jeśli nie masz pewności, przeczytaj **Co potrafi?**. Sidecar nadaje się do zadań w tle, ale jest za mały do roleplayu lub pracy asystentki Professor Mari.
 4. W sekcji **Which model?** (który model?) wybierz model. **Gemma 4 E2B — Q8 (Best Quality)** ma etykietę **Recommended** (zalecany). Jeśli twój komputer ma mało pamięci, wybierz **Q4_K_M**. Potrzebuje około 3,4 GB RAM zamiast 5,4 GB.
 5. Kliknij przycisk **Download** na dole. Pokazuje rozmiar modelu, na przykład **Download 5.0 GB**.
 6. Poczekaj. Okno pokazuje trzy kroki: **Install runtime** (instalacja środowiska uruchomieniowego), **Download model** (pobranie modelu) i **Start and test** (uruchomienie i test). Środowisko uruchomieniowe to program, który uruchamia model. Jeśli go brakuje, Marinara najpierw je instaluje.
@@ -27,7 +27,10 @@ Jeśli to nie zadziałało:
 - **Local runtime failed to start.** Zobacz [Rozwiązywanie problemów](#troubleshooting).
 - **Download failed.** Okno pokazuje błąd. Sprawdź połączenie z internetem i wolne miejsce na dysku, a potem ponownie kliknij przycisk pobierania.
 
-To okno otworzysz też ze strony Połączenia: **Model wbudowany** znajduje się w sekcji **Na tym urządzeniu**.
+Możesz też zacząć od strony Połączenia. W sekcji **Na tym urządzeniu** przy **Sidecar** widnieje **Nie pobrano**:
+
+- Kliknij **Pobierz** w wierszu, żeby od razu pobrać mniejszy model Q4.
+- Albo kliknij wiersz. Jego strona pokazuje pole **Model** z przyciskami **Q8** i **Q4** oraz **Używany przez**. Wybierz jeden z modeli, a potem kliknij **Pobierz teraz**.
 
 ### Gotowe presety
 
@@ -45,7 +48,7 @@ Na Apple Silicon pojawiają się zamiast nich dwa presety MLX:
 | 8-bit MLX (Best Quality) | 5,5 GB | 7,0 GB |
 | 4-bit MLX (Smaller, Faster) | 3,4 GB | 4,5 GB |
 
-Marinara trzyma na dysku jeden model wbudowany naraz. Wybór innego modelu zastępuje poprzedni. Żeby później zmienić model, otwórz kartę i kliknij **Change model** (zmiana modelu) w oknie **Built-in model**. Na stronie karty przyciski obok pola **Model** (model) przełączają między presetami i najpierw proszą o potwierdzenie rozmiaru pobierania.
+Marinara trzyma na dysku jeden model Sidecar naraz. Wybór innego modelu zastępuje poprzedni. Żeby później zmienić model, otwórz kartę i kliknij **Change model** (zmiana modelu) w oknie **Sidecar**. Na stronie karty przyciski obok pola **Model** (model) przełączają między presetami i najpierw proszą o potwierdzenie rozmiaru pobierania.
 
 ### Własny model
 
@@ -58,40 +61,39 @@ W sekcji **Your own model** (własny model) możesz użyć modelu GGUF z serwisu
 
 Na Apple Silicon przycisk **Find files** nosi nazwę **Validate repo** (sprawdź repozytorium), a repozytorium musi być natywnie w formacie MLX. Plik GGUF na serwerze nadal tam działa i korzysta z llama.cpp zamiast z MLX.
 
-## Używanie modelu wbudowanego do zadań pomocniczych
+## Używanie Sidecar do zadań pomocniczych
 
-Po pobraniu modelu otwórz kartę **Built-in model**. Jej strona pokazuje stan modelu, zużycie pamięci i pole **Used by** (używany przez) oraz ma te kontrolki:
+Po pobraniu modelu kliknij **Sidecar** w sekcji **Na tym urządzeniu**. Jego strona pokazuje stan modelu, zużycie pamięci i pole **Używany przez** oraz ma te kontrolki:
 
 | Kontrolka | Co robi |
 | --- | --- |
 | **Use for tracker agents (roleplay)** | Utrzymuje model uruchomiony dla agentów typu tracker. Domyślnie wyłączony. |
 | **Use for game scene analysis** | Utrzymuje model uruchomiony dla efektów scen w trybie Game Mode, takich jak tła, muzyka i pogoda. Domyślnie włączony. |
 | **Use the built-in model for all tracker agents** | Kieruje wszystkich wbudowanych agentów typu tracker na ten model. Nie włącza samych agentów. |
-| **Zmień w ustawieniach domyślnych** | Otwiera sekcję **Domyślne**, w której możesz przydzielić mu inne zadania. |
 
-Gdy oba przełączniki są wyłączone, model nie uruchamia się sam. Startuje, gdy włączysz jeden z nich albo gdy użyje go czat lub zadanie. O włączaniu agentów przeczytasz w przewodniku [Memory Recall i podsumowania czatu](../agents/memory.md).
+Gdy oba przełączniki są wyłączone, model nie uruchamia się sam. Startuje, gdy włączysz jeden z nich albo gdy użyje go czat lub zadanie. Żeby przydzielić mu inne zadania, otwórz **Zadania ›** na stronie Połączenia (zobacz [Wybór modelu do każdego zadania](connecting-to-a-provider.md#choosing-the-model-for-each-job)). O włączaniu agentów przeczytasz w przewodniku [Memory Recall i podsumowania czatu](../agents/memory.md).
 
-W konfiguracji trybu Game Mode pole **Scene effects model** (model efektów scen) może korzystać z modelu wbudowanego. Zobacz [Game Mode: pierwsze kroki](../game/getting-started.md).
+W konfiguracji trybu Game Mode pole **Scene effects model** (model efektów scen) może korzystać z Sidecar. Zobacz [Game Mode: pierwsze kroki](../game/getting-started.md).
 
 ### Embeddingi lorebooków
 
-Embeddingi to liczby, dzięki którym lorebook może wyszukiwać po znaczeniu. Żeby tworzył je model wbudowany, wybierz **Built-in model (on this device)** (model wbudowany, na tym urządzeniu) jako model wektoryzacji lorebooka. Najpierw włącz **Use for tracker agents (roleplay)** albo **Use for game scene analysis**, bo inaczej zapytanie kończy się błędem. Ta droga wymaga środowiska GGUF, więc nie działa w środowisku MLX na Apple Silicon. Zobacz [Wyszukiwanie semantyczne w lorebookach](../lorebooks/semantic-search.md).
+Embeddingi to liczby, dzięki którym lorebook może wyszukiwać po znaczeniu. Żeby tworzył je Sidecar, wybierz go jako model wektoryzacji lorebooka. Najpierw włącz **Use for tracker agents (roleplay)** albo **Use for game scene analysis**, bo inaczej zapytanie kończy się błędem. Ta droga wymaga środowiska GGUF, więc nie działa w środowisku MLX na Apple Silicon. Zobacz [Wyszukiwanie semantyczne w lorebookach](../lorebooks/semantic-search.md).
 
 ### Model decyzyjny
 
-Model wbudowany możesz też wybrać jako swój model decyzyjny. Zobacz [Modele decyzyjne](decision-models.md).
+Sidecar możesz też wybrać jako swój model decyzyjny. Zobacz [Modele decyzyjne](decision-models.md).
 
 ### Model czatu
 
-Żeby czatować z modelem wbudowanym:
+Żeby czatować z Sidecar:
 
 1. Otwórz czat i kliknij przycisk modelu w polu wiadomości (ikona linku).
-2. W oknie **Model for this chat** (model dla tego czatu) wybierz **Built-in model (on this device)**. Ta pozycja jest na dole listy i pojawia się, gdy model jest już pobrany.
+2. W oknie **Model for this chat** (model dla tego czatu) wybierz **Sidecar (na urządzeniu)**. Ta pozycja jest na dole listy i pojawia się, gdy model jest już pobrany.
 3. Wyślij wiadomość. Ostrzeżenie informuje, że model jest mały, więc odpowiedzi mogą być wolne, krótkie albo słabej jakości.
 
 ## Ustawienia środowiska uruchomieniowego
 
-Żeby je otworzyć, kliknij **Runtime settings** (ustawienia środowiska uruchomieniowego) na stronie karty albo **Settings** (Ustawienia) w oknie **Built-in model**. Są podzielone na cztery grupy. Listy rozwijane i przełączniki zapisują się od razu. Pola liczbowe zapisują się po kliknięciu **Apply settings** (zastosowanie ustawień). **Physical batch size** i **Custom GPU layers** mają własne przyciski **Apply** (zastosowanie).
+Żeby je otworzyć, kliknij **Runtime settings** (ustawienia środowiska uruchomieniowego) na stronie karty albo **Settings** (Ustawienia) w oknie **Sidecar**. Są podzielone na cztery grupy. Listy rozwijane i przełączniki zapisują się od razu. Pola liczbowe zapisują się po kliknięciu **Apply settings** (zastosowanie ustawień). **Physical batch size** i **Custom GPU layers** mają własne przyciski **Apply** (zastosowanie).
 
 **Speed** (szybkość)
 
@@ -145,7 +147,7 @@ Marinara pobiera tylko te wersje llama.cpp, MLX i uv, które zatwierdzono dla tw
 
 **Local speech model** (lokalny model mowy) zamienia twój głos na tekst na twoim komputerze na potrzeby rozmów w trybie Conversation. To model Whisper, czyli model zamiany mowy na tekst. Wymaga pakietu agenta **Calls**, który instalujesz w **Biblioteka → Agenci**.
 
-1. Otwórz panel **Connections** i kliknij pozycję **Speech to text** (zamiana mowy na tekst) w sekcji **On this device** (na tym urządzeniu).
+1. Otwórz **Biblioteka → Połączenia**. W sekcji **Na tym urządzeniu** kliknij **Dyktowanie**. Jeśli tej pozycji nie widać, najpierw kliknij **Jeszcze … na tym urządzeniu**. Jej strona ma tytuł **Lokalny model mowy**.
 2. W sekcji **Local speech model** wybierz model z listy rozwijanej.
 3. Kliknij **Download Whisper** (pobranie modelu Whisper).
 4. Poczekaj na **Ready**. Zanim użyjesz Calls, uruchom aplikację Marinara Engine całkowicie od nowa.

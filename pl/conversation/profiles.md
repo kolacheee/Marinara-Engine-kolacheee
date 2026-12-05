@@ -2,16 +2,16 @@
 
 Każda postać i każda persona ma mały profil w stylu komunikatora dla trybu Conversation: nazwę wyświetlaną, biogram "o mnie" i instrukcję zachowania. Te pola nigdy nie są używane w trybach Roleplay i Game Mode.
 
-To nie jest profil ustawień (zapisany zestaw opcji czatu, zobacz [Profile ustawień](../chats/settings-profiles.md)). Jeśli dopiero poznajesz ten tryb, przeczytaj najpierw [Tryb Conversation: pierwsze kroki](getting-started.md). Persona to karta postaci, która reprezentuje ciebie.
+To nie jest konfiguracja czatu (zapisany zestaw opcji czatu, zobacz [Konfiguracje czatu](../chats/settings-profiles.md)). Jeśli dopiero poznajesz ten tryb, przeczytaj najpierw [Tryb Conversation: pierwsze kroki](getting-started.md). Persona to karta postaci, która reprezentuje ciebie.
 
 ## Gdzie są te pola
 
-Pola znajdują się w zakładce o nazwie **Convo**.
+Pola znajdują się w części **Profil Conversation** w edytorze.
 
 1. Otwórz postać w panelu **Character Editor** (edytor postaci) albo personę w panelu **Persona Editor** (edytor persony). Aby tam trafić, otwórz **Biblioteka** > **Postacie** albo **Biblioteka** > **Persony**, a potem kliknij kartę (zobacz [Tworzenie i edycja postaci](../characters/creating-and-editing-characters.md) i [Persony użytkownika: tworzenie i edycja](../characters/personas.md)).
-2. Kliknij zakładkę **Convo**.
+2. W sekcji **Na tej karcie** (**W tej personie** dla persony) kliknij **Profil Conversation**.
 
-Zakładka zawiera **Nazwa wyświetlana w trybie Convo**, **O mnie** i **Zachowanie w trybie Convo**. Przy postaci ma też **Harmonogram tygodniowy** (z przyciskiem **Edytuj harmonogram** lub **Utwórz harmonogram**, zobacz [harmonogramy](schedules.md)). Wskazówki dla selfie tej postaci przeniesiono do zakładki **Obrazy** jako **Instrukcje selfie** (zobacz [Selfie](selfies.md)).
+Zawiera **Nazwa wyświetlana w trybie Convo**, **O mnie** i **Zachowanie w trybie Convo**. Przy postaci ma też **Harmonogram tygodniowy** (z przyciskiem **Edytuj harmonogram** lub **Utwórz harmonogram**, zobacz [harmonogramy](schedules.md)). Wskazówki dla selfie tej postaci przeniesiono do **Obrazy** jako **Instrukcje selfie** (zobacz [Selfie](selfies.md)).
 
 ## Ustaw nazwę wyświetlaną
 
@@ -28,6 +28,8 @@ Aby go wypełnić:
 - Wpisz go samodzielnie. Przycisk emoji na pasku narzędzi wstawia emoji. Przycisk **Revert** (cofnij) przywraca tekst sprzed bieżącej edycji.
 - Przy zapisanej postaci kliknij przycisk różdżki (**Generate About Me from this card**).
 - Poproś asystentkę **Professor Mari** na ekranie głównym, na przykład `Write Luna's About Me as a cryptic one-line bio.` Professor Mari czyta zapisany profil, pisze biogram głosem tej postaci lub persony i go zapisuje. Jej zmianę możesz zachować albo cofnąć w zwykłym przeglądzie zmian.
+
+Na karcie z [konfiguracją gracza](../characters/interactive-onboarding.md#character-questions) pola **O mnie** i **Zachowanie w trybie Convo** mogą używać `{{name}}` z pytania o postać, dzięki czemu każdy czat odczytuje własną odpowiedź gracza.
 
 Jeśli to nie zadziałało: na karcie, która nie jest jeszcze zapisana, brakuje przycisku różdżki. Najpierw zapisz kartę.
 
@@ -58,7 +60,7 @@ Przycisk **Cancel** zamyka tryb edycji bez zapisu. Przycisk **Revert** cofa niez
 
 ## Pozwól postaci zmieniać własne About Me
 
-To opcja zaawansowana. Narzędzie o nazwie `update_about_me` pozwala postaci edytować własny biogram w trakcie czatu. Jest domyślnie wyłączone. Aby go użyć, otwórz **Chat Settings → Function Calling**, włącz **Enable Tool Use**, a potem dodaj narzędzie `update_about_me`.
+To opcja zaawansowana. Narzędzie o nazwie `update_about_me` pozwala postaci edytować własny biogram w trakcie czatu. Jest domyślnie wyłączone. Aby go użyć, otwórz **Ustawienia czatu → Wywoływanie funkcji**, włącz **Pozwól modelowi używać narzędzi**, a potem dodaj narzędzie `update_about_me`.
 
 Postać wybiera jedną z dwóch możliwości:
 

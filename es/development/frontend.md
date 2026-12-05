@@ -322,6 +322,8 @@ Los tipos de ventana modal actuales incluyen (esta lista es ilustrativa, no exha
 | `about-me-viewer`          | `AboutMeViewerModal`          | Ver un About Me del modo Conversation      |
 | `scene-prompt-preferences` | `ScenePromptPreferencesModal` | Ajustes de preferencia del prompt de escena |
 
+Cuándo usar una ventana modal: los ajustes y los editores se muestran en la propia página, nunca en una ventana modal. Las pocas ventanas permitidas para acciones puntuales se enumeran en `DESIGN.md`, § Ventanas (modales y ventanas emergentes).
+
 Patrón de las ventanas modales: todas aceptan `{ open, onClose }`, envuelven el contenido en el componente base `Modal`, usan mutaciones para las llamadas a la API y muestran el estado de carga desde `mutation.isPending`.
 
 ### Sistema de paneles (`components/panels/`)

@@ -1,6 +1,6 @@
 # Noções básicas de IA: modelos, tokens e contexto
 
-Está começando a conversar com IA? Esta página explica os poucos termos que os outros guias usam. Você não precisa de uma conta para lê-la. O tour **Noções básicas de IA**, na tela Início, apresenta tudo passo a passo.
+Está começando a conversar com IA? Esta página explica os poucos termos que os outros guias usam. Você não precisa de uma conta para lê-la. O tour **Noções básicas de IA**, na tela Início, apresenta tudo em 12 paradas curtas, cerca de 7 minutos, e ajuda você a configurar um modelo ao longo do caminho.
 
 ## O que é um modelo de IA
 
@@ -13,9 +13,12 @@ Ele não pesquisa enquanto escreve. Tudo que sabe vem do que leu antes de ficar 
 Marinara é o aplicativo em que você conversa. Ele não traz um modelo grande dentro dele. Ele envia o chat para um modelo:
 
 - **Em um serviço na internet**, como OpenRouter, NanoGPT, OpenAI ou Anthropic. Você cria uma conta lá, obtém uma chave de API (um código secreto que permite que Marinara use a sua conta), e o serviço roda o modelo. A maioria dos serviços cobra por uso. Alguns têm modelos gratuitos.
-- **No seu próprio computador**, como o [Modelo embutido](../connections/local-model.md). Ele não precisa de conta e não custa nada, mas é menor e mais lento que os modelos dos grandes serviços, e o seu computador faz o trabalho.
+- **Um servidor que você mesmo executa**, como Ollama, LM Studio, KoboldCpp ou llama.cpp, no seu computador ou em outro computador seu. Não custa nada por mensagem, mas um bom modelo de chat precisa de uma placa de vídeo potente. Veja [Conectar um modelo local ou em servidor próprio](../connections/local-self-hosted.md).
+- **Sidecar**, o modelo integrado que roda no computador em que Marinara está rodando. Ele não precisa de conta e não custa nada, mas é pequeno: serve para tarefas auxiliares, como trackers e decisões, não para o chat principal. Veja [Sidecar](../connections/local-model.md).
 
-Veja [Conectando a um provedor de IA](../connections/connecting-to-a-provider.md) para adicionar qualquer uma das opções.
+Para conversar de graça, use **AI Horde** (não precisa de conta; voluntários executam os modelos, então uma resposta pode demorar) ou um modelo gratuito no **OpenRouter** (conta e chave gratuitas; escolha um modelo marcado como gratuito). Os serviços pagos costumam ser mais rápidos e escrever melhor.
+
+Veja [Conectando a um provedor de IA](../connections/connecting-to-a-provider.md) para adicionar uma opção.
 
 ## Tokens
 
@@ -23,7 +26,7 @@ Os modelos leem e escrevem em tokens, pequenos pedaços de texto. Um token equiv
 
 ## A janela de contexto
 
-Um modelo só consegue ler uma quantidade limitada de tokens de uma vez. Esse limite é a janela de contexto dele. A cada resposta, Marinara envia ao modelo as instruções, o card de personagem, a sua persona, as informações de lore e o máximo do chat que couber.
+Um modelo só consegue ler uma quantidade limitada de tokens de uma vez. Esse limite é a janela de contexto dele. A cada resposta, Marinara envia ao modelo as instruções, o card de personagem, a sua persona, as informações de lore e o máximo do chat que couber. A resposta precisa caber na mesma janela, então Marinara reserva espaço para ela.
 
 Em um chat longo, as mensagens mais antigas deixam de caber, então o modelo se esquece delas. Marinara pode trazer de volta as partes importantes com resumos e Recuperação de memórias. Veja [Recuperação de memórias e resumos do chat](../agents/memory.md).
 
@@ -43,7 +46,7 @@ Você pode usar um modelo de chat para tudo no começo e adicionar os outros qua
 
 ## Prompts e presets
 
-O prompt é tudo que Marinara envia ao modelo para uma resposta. Um preset decide o que entra no prompt e em que ordem. **Espiar o prompt**, dentro de um chat, mostra o prompt exato que foi enviado. Veja [Editor de presets e gerenciador de prompts](../prompts/presets.md).
+O prompt é tudo que Marinara envia ao modelo para uma resposta. Um preset decide o que entra no prompt e em que ordem. **Espiar o prompt**, dentro de um chat, mostra o prompt que Marinara monta e a última requisição enviada. Veja [Editor de presets e gerenciador de prompts](../prompts/presets.md).
 
 ## Guias relacionados
 

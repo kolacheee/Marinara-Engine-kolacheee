@@ -16,7 +16,7 @@ Zanim zaczniesz: przeczytaj przewodnik [Agenci: pomocnicy AI w czatach](agents-o
 8. Napisz instrukcje agenta w sekcji **Prompt Template** (szablon promptu).
 9. Kliknij **Zapisz** u góry edytora albo naciśnij <kbd>Ctrl</kbd>+<kbd>S</kbd>.
 
-Agent pojawia się teraz w sekcji **Twoi agenci** na stronie **Agenci**. Żeby go użyć, otwórz czat, przejdź do **Chat Settings** (ustawienia czatu), włącz **Enable Agents** (włączenie agentów) i dodaj agenta z sekcji **Custom Agents**.
+Agent pojawia się teraz w sekcji **Twoi agenci** na stronie **Agenci**. Żeby go użyć, otwórz czat, przejdź do **Ustawienia czatu**, włącz **Włącz agentów** i dodaj agenta z sekcji **Custom Agents**.
 
 ## Pipeline Phase
 
@@ -88,9 +88,9 @@ Pozostałe typy, każdy z własnym uprawnieniem:
 
 ### Ustawienia agentów obrazowych w czacie
 
-Agent z uprawnieniem **Image generation** dostaje dwie dodatkowe kontrolki w **Chat Settings → Agents → Custom Agents**.
+Agent z uprawnieniem **Image generation** dostaje dwie dodatkowe kontrolki w **Ustawienia czatu → Agents → Custom Agents**.
 
-- **Image model** (model obrazów): zastępuje połączenie obrazowe tego agenta tylko w tym czacie. Zostaw **Agent default** (ustawienie domyślne agenta), żeby zachować własne ustawienie agenta. Ustawienie **Image Style** (styl obrazu) czatu dotyczy też obrazów własnych agentów.
+- **Image model** (model obrazów): zastępuje połączenie obrazowe tego agenta tylko w tym czacie. Zostaw **Agent default** (ustawienie domyślne agenta), żeby zachować własne ustawienie agenta. Ustawienie **Styl obrazów** (styl obrazu) czatu dotyczy też obrazów własnych agentów.
 - **Camera button** (przycisk aparatu): od razu tworzy obraz, bez czekania na słowa kluczowe, które aktywują agenta. Jeśli szablon agenta odmówi napisania promptu, zamiast obrazu pojawi się powiadomienie o błędzie.
 
 ## Activation Keywords
@@ -109,7 +109,7 @@ Agenci do pobrania mają tę samą sekcję. Zobacz [Słowa kluczowe aktywacji i 
 Agent może wywoływać narzędzia: funkcje, które AI uruchamia, żeby coś pobrać lub zmienić, a potem odczytuje ich wynik. Nazywa się to też wywoływaniem funkcji (function calling).
 
 1. W edytorze agenta otwórz **Tools / Function Calling** (narzędzia i wywoływanie funkcji) i włącz każde narzędzie, którego chcesz używać. Na liście są narzędzia wbudowane i twoje własne. Jak zbudować własne, opisuje przewodnik [Własne narzędzia](../extending/custom-tools.md).
-2. W **Chat Settings** otwórz **Function Calling** (wywoływanie funkcji) i włącz **Enable Tool Use** (zezwolenie na korzystanie z narzędzi). Bez tego narzędzia agenta pozostają wyłączone.
+2. W **Ustawienia czatu** otwórz **Function Calling** (wywoływanie funkcji) i włącz **Pozwól modelowi używać narzędzi**. Bez tego narzędzia agenta pozostają wyłączone.
 
 Zaimportowani agenci nigdy nie dostają dostępu do narzędzi. Przejrzyj zaimportowanego agenta, a potem samodzielnie wybierz jego narzędzia.
 
@@ -130,7 +130,7 @@ Gdy ktoś doda agenta do czatu, lista rozwijana **Prompt Mode** (tryb promptu) p
 - **Model override** (zastąpienie modelu): używa dla tego agenta innego modelu, na przykład tańszego. Zostaw puste, żeby agent korzystał z modelu czatu. Agent wysyła parametry generowania zapisane w tym połączeniu. Zobacz [Parametry agentów](../prompts/generation-parameters.md#parameters-for-agents).
 - **Agent Budget** (budżet agenta): **Context Size** (rozmiar kontekstu) to liczba ostatnich wiadomości, które agent czyta (domyślnie 5). **Max Output Tokens** (maksymalna liczba tokenów wyniku) to miejsce zarezerwowane na wynik (domyślnie 4096, od 128 do 32768).
 - **Add as Prompt Section** (dodanie jako sekcji promptu): udostępnia najnowszy wynik agenta jako sekcję, którą da się umieścić w presecie promptu.
-- **Źródła kontekstu**: to, co agent czyta poza swoimi instrukcjami. **Postacie** i **Persona** mają po trzy opcje: **Wyłączone**, **Full card** (pełna karta) lub **Public Face** (publiczny wizerunek). **Public Face** wysyła tylko imię i pole **Public Face** z karty. Jeśli pole jest puste, wysyłane jest tylko imię. Jak je napisać, opisuje [Zakładka Card](../characters/creating-and-editing-characters.md#card-tab). Gdy kilku agentów współdzieli jedno żądanie, każde źródło używa najszerszego wybranego przez nich zakresu: najpierw **Full card**, potem **Public Face**, a na końcu **Wyłączone**.
+- **Źródła kontekstu**: to, co agent czyta poza swoimi instrukcjami. **Postacie** i **Persona** mają po trzy opcje: **Wyłączone**, **Full card** (pełna karta) lub **Publiczne podsumowanie**. **Publiczne podsumowanie** wysyła tylko imię i pole **Publiczne podsumowanie** z karty. Jeśli pole jest puste, wysyłane jest tylko imię. Jak je napisać, opisuje [Zakładka Card](../characters/creating-and-editing-characters.md#card). Gdy kilku agentów współdzieli jedno żądanie, każde źródło używa najszerszego wybranego przez nich zakresu: najpierw **Full card**, potem **Publiczne podsumowanie**, a na końcu **Wyłączone**.
 
 W **Prompt Template** działają makra, takie jak `{{user}}` i `{{char}}`. Zobacz [Makra](../prompts/macros.md).
 
@@ -151,7 +151,7 @@ Ten agent przepisuje każdą odpowiedź na brytyjską odmianę angielskiego.
    ```
 
 5. Kliknij **Save**.
-6. Otwórz czat w trybie Roleplay, włącz **Enable Agents** w **Chat Settings** i dodaj agenta z sekcji **Custom Agents**.
+6. Otwórz czat w trybie Roleplay, włącz **Włącz agentów** w **Ustawienia czatu** i dodaj agenta z sekcji **Custom Agents**.
 
 Po każdej odpowiedzi agent zwraca JSON w takiej postaci:
 
@@ -179,7 +179,7 @@ Dla bezpieczeństwa Marinara pomija dołączone funkcje, czyści wybór narzędz
 
 ## Pytania aktywacyjne
 
-Pytanie aktywacyjne sprawdza, czy ostatnia scena potrzebuje twojego agenta. Wychwytuje parafrazy, które umykają słowom kluczowym. Wymaga ustawienia **Decision model** (model decyzyjny), czyli małego modelu, który odpowiada na pytania typu tak lub nie. Wybierz go w sekcji **Domyślne** na stronie Połączenia. Zobacz [Modele decyzyjne](../connections/decision-models.md). Gdy **Decision model** ma domyślną wartość **None** (brak), pola pytania pozostają wyłączone, a agent z pytaniem działa tak, jakby go nie miał.
+Pytanie aktywacyjne sprawdza, czy ostatnia scena potrzebuje twojego agenta. Wychwytuje parafrazy, które umykają słowom kluczowym. Wymaga ustawienia **Decision model** (model decyzyjny), czyli małego modelu, który odpowiada na pytania typu tak lub nie. Wybierz go dla zadania **Decyzja** na stronie **Zadania** (**Zadania ›** na stronie Połączenia). Zobacz [Modele decyzyjne](../connections/decision-models.md). Gdy **Decision model** ma domyślną wartość **None** (brak), pola pytania pozostają wyłączone, a agent z pytaniem działa tak, jakby go nie miał.
 
 1. Otwórz własnego agenta.
 2. Wpisz **Question** (pytanie) o długości do 500 znaków. Działają w nim makra `{{user}}` i `{{char}}`.

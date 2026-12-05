@@ -10,11 +10,9 @@
 
 1. 打开 **Library → Agents**，安装 **2D Avatars**、**3D Avatars** 或两个都装。都不需要重启。
 2. 在该智能体的页面上设置每个虚拟形象（见[设置虚拟形象](#set-up-an-avatar)）。
-3. 在 Roleplay 或 Game 聊天里，打开 **Chat Settings → Agents → Misc Agents**(聊天设置 → 智能体 → 其他智能体)，添加这个智能体。
+3. 在 Roleplay 或 Game 聊天里，打开 **Chat settings → Agents → Misc Agents**(聊天设置 → 智能体 → 其他智能体)，添加这个智能体。
 
 聊天开启了智能体、并且添加了对应的智能体时，虚拟形象就会显示在 Roleplay、Visual Novel(视觉小说) 或 Game 聊天里。有没有 Expression Engine 它都能用。虚拟形象不会隐藏全身立绘，如果要用虚拟形象代替全身立绘，请自己把全身立绘关掉。虚拟形象站在全身立绘原本的位置，大小也和它一样。
-
-<a id="set-up-an-avatar"></a>
 
 ## 设置虚拟形象
 
@@ -32,7 +30,7 @@
 
 ### 在聊天里调整虚拟形象的大小和位置
 
-1. 打开 **Chat Settings → Agents**，再打开 **Avatars**。
+1. 打开 **Chat settings → Agents**，再打开 **Avatars**。
 2. 在列表里选一个虚拟形象，用它的大小滑块调整。
 3. 选择 **Arrange**(排列) 来移动虚拟形象。可以用鼠标或手指拖动它们，也可以先选中一个再用方向键移动（按住 <kbd>Shift</kbd> 移动得更远）。
 4. 选择 **Done**(完成)。之后虚拟形象会停在你放的位置，点击也会重新作用于聊天。**Reset**(重置) 会把所有虚拟形象放回原位。
@@ -49,13 +47,9 @@
 
 群聊会显示所有已保存并开启虚拟形象、且对应智能体已开启的成员，没有固定上限。**Individual**(各自独立) 模式下，由正在回复的角色说话和表达情绪。**Merged (Narrator)**(合并叙述) 模式下，说话人标签和带名字的对白会指向对应角色。开启声音时，口型同步会跟随当前正在播放声音的角色。
 
-<a id="2d-avatars-pngtuber-sprites-and-mesh-avatars"></a>
-
 ## 2D 虚拟形象：PNGTuber 立绘和网格虚拟形象
 
 **2D Avatars** 显示两种虚拟形象之一。**PNGTuber 立绘**是会换表情、张嘴和眨眼的平面图片。**网格虚拟形象**是能流畅移动头部、眼睛和嘴巴的画作。选好角色或用户角色后，在该智能体的页面上设置这两种。
-
-<a id="pngtuber-sprites"></a>
 
 ### PNGTuber 立绘
 
@@ -96,8 +90,6 @@
 
 网格虚拟形象需要 WebGL2，当前的浏览器都支持。没有 WebGL2，或者浏览器为了省内存停掉了图形时，会改为显示你的 PNGTuber 设置或立绘。
 
-<a id="3d-avatars-vrm-models"></a>
-
 ## 3D 虚拟形象：VRM 模型
 
 **3D Avatars** 显示 VRM 模型。VRoid Studio、VRM add-on for Blender 和 Unity 的 UniVRM 导出的都是这种格式。VRM 1.0 和 0.x 文件都能用。还没有模型的话，可以[在 VRoid Studio 里做一个](#get-a-3d-model)，它是一款免费应用。
@@ -120,8 +112,6 @@
 
 大模型加载更慢，在手机上尤其明显。
 
-<a id="mmd-avatars-pmx-models-and-vmd-motions"></a>
-
 ## MMD 虚拟形象：PMX 模型和 VMD 动作
 
 1. 在 **3D Avatars** 页面上，在 **Avatar type** 下选择 **MMD PMX model**。
@@ -135,8 +125,6 @@
 
 MMD 虚拟形象需要 WebGL2，并使用与其他虚拟形象相同的暂停、帧率和取景控制。模型只会从你自己的 Engine 加载。请遵守作者的许可协议和条款。导入或播放它不会向 AI 服务发送任何内容。
 
-<a id="glb-and-fbx-avatars-rigged-models"></a>
-
 ## GLB 和 FBX 虚拟形象：已绑定骨骼的模型
 
 1. 在 **3D Avatars** 页面上，在 **Avatar type** 下选择 **GLB or FBX model**。
@@ -147,8 +135,6 @@ MMD 虚拟形象需要 WebGL2，并使用与其他虚拟形象相同的暂停、
 表情来自模型的混合形状（也叫形态键或变形目标）。在 **Faces and mouth shapes** 下，常见名称会自动匹配：VRoid、VRChat 和 Oculus 的口型（`aa`、`A`、`viseme_aa`、`Fcl_MTH_A`）、张开下巴（`mouthOpen`、`jawOpen`）、情绪（`happy`、`Joy`、`mouthSmile`）以及眨眼（`blink`，或者左右成对的眨眼，比如 ARKit 的 `eyeBlinkLeft` 和 `eyeBlinkRight`）。请检查预览并纠正错误的推测。没有混合形状的模型仍会活动身体，说话时也会点头。
 
 支持的格式：所有内容都已嵌入的二进制 glTF(`.glb`)，以及 FBX 2014(7.4) 或更新版本，二进制或 ASCII 格式均可。导出 FBX 时请开启 **Embed Media**(或 **Embed Textures**)，否则模型会显示成没有图片的样子。Draco、meshopt 和 KTX2 压缩无法加载，带有单独附属文件的 `.gltf` 也无法使用。保存成 `.glb` 的 VRM 应该在 **VRM model** 下导入。不支持模型自带的动画、物理效果和姿势编辑。请遵守作者的条款。导入或播放它不会向 AI 服务发送任何内容。
-
-<a id="get-a-3d-model"></a>
 
 ## 获取 3D 模型
 
@@ -195,8 +181,6 @@ PNGTuber 虚拟形象如果有[更多情绪](#pngtuber-sprites)的表情，就�
 
 **群聊。** 在 Individual 模式的群聊里，由正在回复的成员说话，你切换某个成员消息的备选回复时也是如此。在 Merged 模式的群聊里，说话人标签会控制该角色的对白和表情，即使标签位于提到其他角色的段落中也是如此。带名字的对白也会跟随其说话人。没有标签的旁白属于它提到的第一个角色，没有提到就属于上一段的角色。一段还没提到任何人的文字正在出现时，它的对白会先等着，直到出现名字或这一段结束，才确定是谁说的。在 Individual 模式的群聊里关闭流式输出时，目前只有最后一个成员的回复会让虚拟形象动起来。
 
-<a id="lip-sync-with-text-to-speech"></a>
-
 ## 配合语音合成的口型同步
 
 语音合成朗读 Roleplay 回复时，正在说话的角色的虚拟形象会跟着声音动嘴。声音大时嘴张得更大，停顿时会闭上，发“oo”这类音时嘴会变圆，发“s”这类音时会露出牙齿。要开启它，按 [Text to Speech (TTS) 设置](../media/tts-setup.md)里的说明设置语音合成。之后它就能配合 **Auto-play**(自动朗读) 和消息上的 **Speak**(朗读) 按钮工作，视觉小说布局也一样。
@@ -219,13 +203,9 @@ PNGTuber 虚拟形象如果有[更多情绪](#pngtuber-sprites)的表情，就�
 
 口型同步不会改变声音的播放方式。Marinara 会读取每段语音的一份单独副本来安排嘴巴的时机，所以播放和以前一样，在 Safari 以及 iPhone 和 iPad 上也是如此。第一段语音如果在时序准备好之前就开始播放，嘴巴会先跟随它的文字，直到改由语音时序接管。如果浏览器读不了某段语音，声音照常播放，只是嘴巴不再跟着它动。
 
-<a id="making-an-avatar-from-a-sprite"></a>
-
 ## 用立绘制作虚拟形象
 
 在 **2D Avatars** 页面上，选择一个角色或用户角色，然后使用 **Make an avatar from a sprite**(用立绘制作虚拟形象)。它以角色或用户角色已有的立绘为基础。在你保存某个结果之前，虚拟形象不会变化，所以想试多少次都可以。
-
-<a id="faces-from-the-avatar"></a>
 
 ### 用头像生成表情
 
@@ -239,8 +219,6 @@ PNGTuber 虚拟形象如果有[更多情绪](#pngtuber-sprites)的表情，就�
 **根据头像生成表情** 下方如 `Faces saved: 24 of 29. Missing: Love, Relief, Confusion, Fear, Realization.` 的计数来自保存的立绘，稍后返回仍准确。任何文件夹中名称匹配的立绘都计入，如 `happy`、`Happy`、`happy_2`；`joy` 等别名不会补齐 happy。中断后选 **生成缺失的表情**，打开制作器时只选缺失表情。**缺失的表情** 从不选择已保存的表情。
 
 虚拟形象已经保存时，每个新表情都会成为它所对应情绪的表情，即使改了名也一样。其他立绘会保留。重新生成的表情一开始没有眨眼和说话图片，因为旧图片和它对不上。请在[眨眼和说话图片](#blink-and-talk-pictures)下生成新的。从 PNGTuber Plus 导入的虚拟形象会保留它自己的表情。
-
-<a id="blink-and-talk-pictures"></a>
 
 ### 眨眼和说话图片
 
@@ -256,8 +234,6 @@ PNGTuber 虚拟形象如果有[更多情绪](#pngtuber-sprites)的表情，就�
 使用能接受参考图的图像账号时，你的立绘会作为唯一的参考图，按模型接受的尺寸和形状发送，并附上只要求改动眼睛或嘴巴的提示词。模型会移动、缩放返回的图片或给它加边距，所以会先把它和你的立绘对齐。只从中取出眼睛（用于眨眼）或嘴巴（用于说话）。其余部分都保留你立绘本身的像素，所以虚拟形象不会跳动。如果眼睛没闭上、嘴巴没张开，或者图片偏得太远、无法对齐，这张图片就会失败，并显示一条消息。请再试一次。
 
 有些账号不能编辑图片，比如 Pollinations、Together AI、Horde、DALL-E，或者没有参考图插槽的 ComfyUI 工作流。使用这类账号时，**Make** 会画出一个新表情，并把它的眨眼和说话图片画在同一张图里，好让三者一致，和[用头像生成表情](#faces-from-the-avatar)的做法一样。这一行会显示 **New face**(新表情)。**Keep** 会把表情和它的两张图片一起保留，保存后，新表情会成为该情绪的表情。你的立绘不会改变。这需要角色或用户角色填写了外貌或描述。
-
-<a id="mesh-avatar"></a>
 
 ### 生成网格虚拟形象
 
@@ -307,8 +283,6 @@ PNGTuber 虚拟形象如果有[更多情绪](#pngtuber-sprites)的表情，就�
 1. 在 VRoid Studio 里制作角色。它的表情、口型和眨眼都是标准 VRM 表情，会被自动识别。
 2. 导出为 VRM(1.0 或 0.0)。询问时，填写模型的信息和使用条款。
 3. 在 **Agents** 里打开 **3D Avatars**，选择角色或用户角色，再选择 **Import VRM**。
-
-<a id="blender-with-the-vrm-add-on-for-blender"></a>
 
 ### Blender 搭配 VRM Add-on for Blender
 

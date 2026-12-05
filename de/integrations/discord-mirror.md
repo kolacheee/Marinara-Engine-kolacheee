@@ -25,7 +25,7 @@ Behandle diese URL vertraulich. Wer sie hat, kann in deinen Discord-Kanal schrei
 Das Feld für den Webhook steckt in den Einstellungen des jeweiligen Chats, im Bereich **Connected Chats** (verknüpfte Chats). Es ist mit **Discord Mirror** beschriftet, sein Platzhalter lautet `https://discord.com/api/webhooks/...`.
 
 1. Öffne den Chat, den du spiegeln willst.
-2. Öffne **Chat Settings** (Chat-Einstellungen).
+2. Öffne **Chat-Einstellungen**.
 3. Suche den Bereich **Connected Chats**.
 4. Füge die Webhook-URL in das Eingabefeld weiter unten in diesem Bereich ein.
 
@@ -33,7 +33,7 @@ Damit ist der Mirror für diesen Chat an. Zum Ausschalten leerst du das Feld.
 
 Wenn es nicht funktioniert hat: Ist die URL kein gültiger Discord-Webhook, erscheint unter dem Feld der rote Text „Invalid webhook URL format“. Korrigiere die URL, dann wird der Mirror gespeichert. Marinara prüft die URL beim Speichern noch einmal auf dem Server.
 
-Die Webhook-URL bleibt in dieser Marinara-Installation. Chat-Exporte, exportierte Einstellungsprofile und Dateien aus **Export Profile** (Profil exportieren) lassen sie weg, und der Import dieser Dateien schaltet nie einen Mirror ein. Um einen Chat zu spiegeln, den du in eine andere Installation umgezogen hast, füge die URL dort erneut ein. Ein Einstellungsprofil, das du in dieser Installation gespeichert hast, setzt deinen Mirror beim Anwenden weiterhin.
+Die Webhook-URL bleibt in dieser Marinara-Installation. Chat-Exporte, exportierte Chat-Setups und Dateien aus **Profil exportieren** lassen sie weg, und der Import dieser Dateien schaltet nie einen Mirror ein. Um einen Chat zu spiegeln, den du in eine andere Installation umgezogen hast, füge die URL dort erneut ein. Ein Chat-Setup, das du in dieser Installation gespeichert hast, setzt deinen Mirror beim Anwenden weiterhin.
 
 ## Was gesendet wird
 

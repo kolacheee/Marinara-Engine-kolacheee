@@ -34,8 +34,6 @@ Unter Android kannst du den Datenordner der App nicht öffnen. Mit **Download Ba
 
 Wenn es nicht funktioniert: Erscheint „Backup preparation timed out after one hour.“, versuche es erneut. Kann ein anderes Gerät das Backup nicht herunterladen, prüf das Admin-Secret (siehe oben).
 
-<a id="automatic-backups"></a>
-
 ## Automatische Backups
 
 Marinara kann auf dem Rechner, auf dem es läuft, regelmäßig ein vollständiges Backup anlegen.
@@ -121,8 +119,6 @@ Profile aus sehr alten Versionen fügen nur Elemente hinzu. Deshalb speichert Ma
 
 Die Sicherheitskopie braucht so viel Platz wie ein vollständiges Backup. Um diesen Platz freizugeben, ohne den Import rückgängig zu machen, klick unter **Einstellungen → Daten → Backup & Wiederherstellung** auf **Delete Safety Copy** und bestätige. Deine Daten bleiben unverändert, aber du kannst diesen Import dann nicht mehr rückgängig machen. Wurde ein Import unterbrochen, kann **Delete Safety Copy** allein erscheinen. Die Kopie lässt sich dann nicht zum Rückgängigmachen nutzen, aber du kannst sie weiterhin löschen.
 
-<a id="enter-your-keys-again"></a>
-
 ## Keys erneut eingeben
 
 **Import Profile** stellt API-Keys und Webhook-Links nie wieder her, auch nicht aus einer `.zip` von **Download Backup**. Ein API-Key ist ein geheimer Code, den du von einem Dienst bekommst. In der Profildatei und im Profil innerhalb eines Backups sind diese Werte entfernt. Nach dem Import auf einem neuen Rechner musst du sie erneut eingeben:
@@ -131,7 +127,7 @@ Die Sicherheitskopie braucht so viel Platz wie ein vollständiges Backup. Um die
 2. Öffne jedes Konto, das du nutzt, gib den API-Key ein und speichere. Siehe [Verbindung zu einem KI-Anbieter herstellen](../connections/connecting-to-a-provider.md).
 3. Gib den Webhook-Link bei jedem eigenen Tool, das ihn verwendet, erneut ein.
 
-Auch manche Chat-Einstellungen mit Adressen oder Keys (Discord, DeepL, Intiface) bleiben leer. Gib sie in den **Chat Settings** jedes betroffenen Chats erneut ein.
+Auch manche Chat-Einstellungen mit Adressen oder Keys (Discord, DeepL, Intiface) bleiben leer. Gib sie in den **Chat-Einstellungen** jedes betroffenen Chats erneut ein.
 
 Beim Import werden bereits gesetzte Keys derselben Installation nicht gelöscht.
 
@@ -143,8 +139,6 @@ Beim Import werden bereits gesetzte Keys derselben Installation nicht gelöscht.
 4. Gib deine API-Keys erneut ein, wie oben beschrieben.
 
 Die Schlüsseldatei im Backup hilft nur, wenn du den gesamten Datenordner von Hand kopierst, wie unten beschrieben.
-
-<a id="restore-by-hand"></a>
 
 ## Von Hand wiederherstellen
 

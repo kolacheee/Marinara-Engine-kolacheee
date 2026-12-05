@@ -6,34 +6,36 @@ O Conversation Mode é o modo de chat no estilo de mensageiro: um ou mais person
 
 Antes de começar: adicione uma conta em **Connections** (veja [Conectando a um provedor de IA](../connections/connecting-to-a-provider.md)) e tenha pelo menos um personagem. Uma persona, o cartão de personagem que representa você, é opcional (veja [Personas de usuário](../characters/personas.md)).
 
-1. Abra os seus chats (**Biblioteca** no canto superior direito e depois **Chats** no topo da barra lateral), abra a aba **Convo** e clique em **Novo**. Um assistente de configuração com quatro páginas se abre.
-2. Na primeira página, **Name & Connection**, dê um nome ao chat e escolha a conta que escreve as respostas.
-3. Na segunda página, **Prompt Preset**, escolha o preset do prompt de Conversation, ou mantenha o padrão.
-4. Na terceira página, **Persona & Characters**, escolha a sua persona e um ou mais personagens.
-5. Na última página, **Automation**, escolha o quanto os personagens fazem por conta própria (veja a tabela abaixo).
-6. Clique em **Start Chatting**.
+1. Clique em **Conversation** na tela inicial. Ou abra os seus chats (**Biblioteca** no canto superior direito e depois **Chats** no topo da barra lateral), escolha a aba **Conversation** e clique em **Novo**.
+2. A página **Nova conversa** se abre em uma aba própria. Clique no título no topo para dar um nome ao chat (opcional).
+3. Em **Quem**, escolha um ou mais personagens em **Troca de mensagens** e a sua persona em **Sua persona**. **Adicionar um personagem aleatório** adiciona um personagem sorteado entre os que ainda não estão no chat. Um card com perguntas para você pode oferecer **Criar a sua persona** em **Sua persona** e faz as perguntas quando você clica em **Começar a conversar**. Veja [Configuração do jogador](../characters/interactive-onboarding.md).
+4. Em **Como os personagens falam**, confira o **Modelo** e o **Prompt** (o preset de prompt). Os padrões funcionam para a maioria dos chats.
+5. Opcional: clique em **Mais opções** para acessar **Mensagens e comandos**, **Prompt personalizado** e **Parâmetros** (veja a tabela abaixo).
+6. Clique em **Começar a conversar** na parte de baixo.
 
 Um personagem forma um chat privado. Dois ou mais formam um chat em grupo, sem precisar de outro modo. Veja [Chats em grupo](../chats/group-chats.md) para a ordem dos turnos.
 
-Se não funcionou: **Start Chatting** precisa de uma conta e de pelo menos um personagem. Você pode fechar o assistente e definir tudo depois em **Chat Settings**.
+Se não funcionou: a barra inferior informa o que falta, **Escolha um modelo para começar** ou **Adicione alguém com quem conversar para começar**. Tudo na página pode ser editado depois em **Configurações do chat**. **Salvar como padrão** mantém a página como ponto de partida para novas conversas.
+
+Um chat de Conversation não começa com a saudação do personagem (a **Primeira mensagem** dele). Você escreve primeiro, e <kbd>Enter</kbd> envia.
 
 ## Escolha as opções de Automation
+
+Estas opções ficam em **Mais opções → Mensagens e comandos**.
 
 | Opção | Padrão | O que ela faz |
 | --- | --- | --- |
 | **Autonomous Messages** | Ativada | Os personagens enviam mensagem primeiro quando você fica um tempo em silêncio. |
-| **Generate Schedules** | Desativada | Cria uma rotina semanal para cada personagem. Aparece só quando **Autonomous Messages** está ativada. |
+| **Gerar agendas** | Desativada | Cria uma rotina semanal para cada personagem, para definir a disponibilidade e os atrasos nas respostas. |
 | **Commands** | Desativada | Chave geral das ações que um personagem faz por conta própria. |
 
-Ative **Generate Schedules** e escolha o seu fuso horário no campo que aparece. Em **Chat Settings**, a mesma chave se chama **Schedules**. As agendas e os limites de check-in estão em [Agendas de personagens e mensagens autônomas](schedules.md).
+Ative **Generate Schedules** e escolha o seu fuso horário no campo que aparece. Em **Configurações do chat**, a mesma chave se chama **Schedules**. As agendas e os limites de check-in estão em [Agendas de personagens e mensagens autônomas](schedules.md).
 
-Mude essas opções depois em **Chat Settings → Autonomous Messaging**. Se os personagens escrevem com frequência demais, desative **Autonomous Messages** ali, ou defina a sua presença como **Do Not Disturb**.
-
-<a id="choose-which-commands-a-character-can-use"></a>
+Mude essas opções depois em **Configurações do chat → Mensagens autônomas**. Se os personagens escrevem com frequência demais, desative **Autonomous Messages** ali, ou defina a sua presença como **Do Not Disturb**.
 
 ## Escolha quais Commands um personagem pode usar
 
-Commands são ações que o personagem decide fazer sozinho. Você não os digita. Depois da configuração, abra **Chat Settings → Agents → Commands**. A chave geral **Commands** controla todas as famílias: quando ela está desativada, nenhuma família funciona.
+Commands são ações que o personagem decide fazer sozinho. Você não os digita. Depois da configuração, abra **Configurações do chat → Agentes → Comandos**. A chave geral **Commands** controla todas as famílias: quando ela está desativada, nenhuma família funciona.
 
 Cada família tem a sua própria chave. Todas começam ativadas, exceto **Videos**, que você mesmo precisa ativar. As famílias que pertencem a um agente opcional só aparecem quando você instala esse agente em **Biblioteca → Agentes**.
 
@@ -61,8 +63,6 @@ Cada família tem a sua própria chave. Todas começam ativadas, exceto **Videos
 
 Para **Influence** e **Notes**, veja [Chats conectados](../chats/connected-chats.md). A última coluna indica o agente a instalar em **Biblioteca → Agentes**.
 
-<a id="your-presence-status"></a>
-
 ## O seu status de presença
 
 A sua presença é uma pílula colorida na parte de baixo da lista de chats. Ela é a mesma em todos os chats. Clique nela para escolher:
@@ -76,9 +76,7 @@ A sua presença é uma pílula colorida na parte de baixo da lista de chats. Ela
 
 Se você fica em **Active** e não faz nada por 10 minutos, o Marinara define **Idle** e volta a definir **Active** quando você retorna. Se você mesmo escolhe um status, essa mudança automática para até você escolher **Active** de novo. **Idle** não interrompe os check-ins.
 
-Ao lado da pílula fica a caixa de status, que mostra "What's up?" quando está vazia. Digite ali a sua atividade atual (até 120 caracteres) para os personagens saberem. As entradas recentes aparecem em **Recent status**, para você reutilizá-las.
-
-<a id="react-and-get-notified"></a>
+Ao lado da pílula fica a caixa de status, que mostra "Status para os personagens" quando está vazia. Digite ali a sua atividade atual (até 120 caracteres) para os personagens saberem. As entradas recentes aparecem em **Recent status**, para você reutilizá-las. O **×** ao lado de uma entrada recente a remove da lista; o seu status atual permanece.
 
 ## Reaja e receba notificações
 

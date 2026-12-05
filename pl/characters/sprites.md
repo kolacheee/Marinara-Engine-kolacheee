@@ -19,8 +19,6 @@ Sprite'y widać na ekranie w trybie Roleplay Mode i Game Mode, ale nie w czatach
 
 Poniższe sekcje opisują kategorie **Facial Expressions** i **Full-body**. Kategoria **Klipy** należy do funkcji rozmów. Zobacz [Rozmowy audio i wideo w trybie Conversation](../conversation/calls.md).
 
-<a id="upload-your-own-sprites"></a>
-
 ## Wgrywanie własnych sprite'ów
 
 Można wgrać obrazy PNG, JPEG, GIF, WebP, AVIF i SVG. Najlepiej wyglądają pliki PNG z przezroczystością, bo puste miejsce wokół postaci pozostaje przezroczyste. Nieprawidłowy obraz podany jako zamiennik zostaje odrzucony, a zapisany sprite zostaje bez zmian.
@@ -32,7 +30,7 @@ Można wgrać obrazy PNG, JPEG, GIF, WebP, AVIF i SVG. Najlepiej wyglądają pli
 3. Kliknij **Upload images** (wgrywanie obrazów), przejdź do swojego folderu i zaznacz znajdujące się w nim obrazy. Można zaznaczyć kilka naraz.
 4. W oknie **Import images** (import obrazów) kliknij **Import** (import). **Cancel** (anulowanie) niczego nie dodaje.
 
-Nazwa każdego pliku staje się nazwą sprite'a (jego etykietą). Żeby później zmienić nazwę, otwórz sprite'a. Nowe sprite'y pojawiają się w siatce, poza folderami. Podfoldery nie są skanowane. Żeby uporządkować zaimportowane sprite'y, użyj przycisku **New folder** (nowy folder).
+Nazwa każdego pliku staje się nazwą sprite'a (jego etykietą). Nazwa postaci na początku jest pomijana, więc `wren-happy.png` lub `Wren_happy.png` dla Wren staje się `happy`, zgodnie z częstym nazewnictwem paczek sprite'ów. Okno **Importuj obrazy** pokazuje każdy plik z nazwą, którą otrzyma, więc możesz anulować import, zanim zostanie zapisana błędna nazwa. Żeby później zmienić nazwę, otwórz sprite'a. Nowe sprite'y pojawiają się w siatce, poza folderami. Podfoldery nie są skanowane. Żeby uporządkować zaimportowane sprite'y, użyj przycisku **New folder** (nowy folder).
 
 W edytorze persony pojedynczy sprite wgrywa się przez pole nazwy w sekcji **Add Sprite** (dodawanie sprite'a) i przycisk **Upload** (wgranie).
 
@@ -44,7 +42,7 @@ Wgrywanie całego folderu jest dostępne w edytorze persony. W przypadku postaci
 2. W sekcji **Add Sprite** kliknij **Upload Folder** (wgranie folderu).
 3. Wskaż folder z obrazami.
 
-Nazwa każdego pliku bez rozszerzenia staje się nazwą sprite'a. Wiersz postępu pokazuje "Uploading X/Y sprites". Podfoldery stają się opcjonalnymi folderami sprite'ów. Plik `catalog.json` z eksportu przywraca też foldery i zmienione etykiety. Nieprawidłowy wpis folderu zostaje zgłoszony, a nadające się obrazy i tak się importują.
+Nazwa każdego pliku bez rozszerzenia i bez nazwy persony na początku staje się nazwą sprite'a. Wiersz postępu pokazuje "Uploading X/Y sprites". Podfoldery stają się opcjonalnymi folderami sprite'ów. Plik `catalog.json` z eksportu przywraca też foldery i zmienione etykiety. Nieprawidłowy wpis folderu zostaje zgłoszony, a nadające się obrazy i tak się importują.
 
 Jeśli to nie zadziałało: nieudany lub częściowy import zgłasza błąd zamiast sukcesu z zerem obrazów. Sprawdź typy plików wymienione wyżej.
 
@@ -58,11 +56,9 @@ Jeśli to nie zadziałało: nieudany lub częściowy import zgłasza błąd zami
 
 Agent Expression Engine widzi zarówno wyraz twarzy (`happy`), jak i pełną nazwę (`happy_pajamas`). Jeśli żaden sprite nie pasuje do wszystkich słów, najpierw pomijane jest ostatnie słowo. Gdy więc brakuje sprite'a `happy_pajamas_wounded`, używany jest sprite `happy_pajamas`, a potem dowolny sprite happy.
 
-<a id="how-sprites-show-up-in-your-chat"></a>
-
 ## Jak sprite'y pokazują się na czacie
 
-O tym, kiedy i jak pojawiają się sprite'y, decydujesz w ustawieniach czatu, a nie w edytorze postaci.
+O tym, kiedy i jak pojawiają się sprite'y, decydujesz w ustawieniach czatu. Strona **Sprite'y** w edytorze postaci ma skrót: gdy postać ma sprite'y, pole **Pokaż w czatach** pokazuje jej ostatnie czaty Roleplay. Czat, który już pokazuje sprite'y, ma oznaczenie **Wyświetlane**. **Pokaż w tym czacie** otwiera ten czat z konfiguracją **Dodaj Expression Engine**, w której każda postać w czacie mająca sprite'y jest już zaznaczona jako ich właściciel. Nic się nie zmienia, dopóki nie naciśniesz tam przycisku Dodaj. Jeśli Expression Engine nie jest jeszcze zainstalowany, pole oferuje zamiast tego **Pobierz Expression Engine**.
 
 ### Roleplay Mode
 
@@ -74,7 +70,9 @@ W trybie Roleplay sprite'ami steruje agent Expression Engine. Agent to pomocnik,
 - Przynajmniej jedna postać albo persona jest wybrana jako właściciel sprite'ów.
 - Przynajmniej jedno źródło sprite'ów jest włączone.
 
-Otwórz **Chat Settings → Agents** (ustawienia czatu, agenci) i znajdź kafelek **Expression Engine**:
+Wyszukanie ustawienia sprite'ów, na przykład Awatary z wyrazami twarzy, w ustawieniach czatu bez agenta Expression Engine informuje o jego braku i oferuje **Dodaj Expression Engine** (albo **Pobierz Expression Engine**, jeśli nie jest zainstalowany).
+
+Otwórz **Ustawienia czatu → Agenci** i znajdź kafelek **Expression Engine**:
 
 - **Sprite Source** (źródło sprite'ów): **Expressions**, **Full-body** albo oba. Domyślnie oba są włączone, a przynajmniej jedno musi zostać włączone.
 - **Expression Avatars** (awatary z wyrazami twarzy) zastępuje mały awatar przy wiadomości pasującym sprite'em z wyrazem twarzy. Domyślnie jest wyłączone i działa tylko w trybie Roleplay.
@@ -84,14 +82,18 @@ Otwórz **Chat Settings → Agents** (ustawienia czatu, agenci) i znajdź kafele
 
 W trybie Game Mode sprite całej sylwetki pokazuje się automatycznie dla postaci, która mówi albo walczy. Agent Expression Engine nie jest potrzebny, wystarczą sprite'y całej sylwetki tej postaci. Zobacz [Game Mode: pierwsze kroki](../game/getting-started.md).
 
+### Gdzie stoją sprite'y
+
+W czacie Roleplay (poza trybem Visual Novel) sprite'y stoją we własnej kolumnie po swojej stronie czatu, między górnym paskiem a polem wpisywania. Wiadomości pozostawiają tę kolumnę wolną, więc sprite nigdy nie pojawia się nad tekstem wiadomości ani za nim. Na komputerze kolumna jest szeroka; na tablecie lub telefonie jest węższa, a sprite'y są mniejsze. Gdy postacie są ustawione po różnych stronach, każda strona dostaje kolumnę. W trybie Visual Novel sprite'y stoją na całej scenie tak jak wcześniej.
+
 ### Przesuwanie i zmiana rozmiaru sprite'ów
 
 Kiedy właściciel sprite'ów jest już włączony, na kafelku **Expression Engine** pojawia się sekcja **Sprite Layout** (układ sprite'ów).
 
-1. Kliknij **Arrange** (rozmieszczanie), a potem przeciągnij każdego sprite'a w wybrane miejsce.
+1. Kliknij **Arrange** (rozmieszczanie), a potem przeciągnij każdego sprite'a w wybrane miejsce. Poza trybem Visual Novel sprite porusza się w obrębie swojej kolumny.
 2. Kliknij **Done** (gotowe).
 
-**Reset** czyści twoje pozycje i przywraca układ automatyczny. **Default Side** (domyślna strona) to **Left** (lewa) albo **Right** (prawa), a na start ustawiona jest Left. Zmiana tego ustawienia odwraca bieżący układ. **Apply to** (zastosowanie do) pozwala ustawić układ dla wszystkich postaci albo dla jednej.
+**Reset** czyści twoje pozycje i przywraca układ automatyczny. **Domyślna strona** to **Left** (lewa) albo **Right** (prawa), a na start ustawiona jest Left. Zmiana tego ustawienia odwraca bieżący układ. **Apply to** (zastosowanie do) pozwala ustawić układ dla wszystkich postaci albo dla jednej.
 
 Rozmiar i stopień przezroczystości ustawiają cztery suwaki. **Expression Size** i **Full-body Size** działają w zakresie od 5% do 200%. **Expression Opacity** i **Full-body Opacity** działają w zakresie od 0% do 100%. Rozmiary i krycie startują na 100%.
 

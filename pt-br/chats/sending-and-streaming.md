@@ -11,7 +11,7 @@ Antes de começar: o seu chat precisa de um modelo. Veja [Conectando a um proved
 
 A sua mensagem aparece e, em seguida, a resposta aparece enquanto é escrita, no ritmo definido em **Velocidade do streaming**. Cada chat gera uma resposta por vez. Enquanto uma resposta está em streaming, **Send** vira um botão de parar.
 
-Se não funcionou: sem um modelo definido para o chat, a resposta falha na hora, com um aviso de que nenhuma conexão está configurada. Escolha um em [Chat Settings](chat-settings.md).
+Se não funcionou: sem um modelo definido para o chat, a resposta falha na hora, com um aviso de que nenhuma conexão está configurada. Escolha um em [Configurações do chat](chat-settings.md).
 
 ### Send on Enter
 
@@ -27,13 +27,13 @@ No Roleplay, ele vem desligado por padrão porque as mensagens de roleplay costu
 
 ## Anexar imagens e arquivos
 
-1. Toque no clipe de papel na barra de entrada.
+1. Toque no clipe de papel na barra de entrada. No celular, enquanto você digita, o clipe e o botão **Modelo e persona** se recolhem em um único botão de seta para dar espaço ao texto; toque na seta para exibi-los de novo.
 2. Escolha um arquivo. Ele aparece como uma pequena etiqueta acima da caixa de entrada.
 3. Envie normalmente.
 
 Marinara aceita imagens, arquivos PDF e arquivos de texto simples (`.txt`, `.md`, `.markdown`, `.json`, `.jsonl`, `.csv`, `.log`, `.xml`, `.yaml`, `.yml`). Cada arquivo precisa ter no máximo 20 MB. Marinara recusa um arquivo maior ou de um tipo sem suporte, com um aviso.
 
-Um modelo só consegue ver uma imagem se tiver suporte a visão. Para um modelo só de texto, ative **Image captioning** (descrição automática de imagens) em **Chat Settings → Advanced Parameters** (configurações do chat → parâmetros avançados). A opção vem desativada por padrão. Marinara então descreve cada imagem em texto, com um modelo que você escolhe, e envia essa descrição no lugar da imagem.
+Um modelo só consegue ver uma imagem se tiver suporte a visão. Para um modelo só de texto, ative **Descrição automática de imagens** em **Configurações do chat → Parâmetros avançados**. A opção vem desativada por padrão. Marinara então descreve cada imagem em texto, com um modelo que você escolhe, e envia essa descrição no lugar da imagem.
 
 ## Mostrar uma imagem da galeria dentro de uma mensagem
 
@@ -91,11 +91,15 @@ No Roleplay, um **Send** com a caixa vazia também começa uma resposta totalmen
 
 ## Quando aparece um erro de geração
 
-Uma resposta que falha mostra uma notificação (uma mensagem curta que surge na tela) na parte de baixo da tela, por cerca de 15 segundos. Você pode copiar o texto dela. Marinara reescreve alguns erros para indicar o próximo passo:
+Uma resposta que falha mostra um toast (uma mensagem pop-up curta) na parte inferior da tela por alguns segundos, e sua mensagem ganha uma linha **Falhou · Tentar novamente**. Clique em **Falhou** para ver o motivo de novo ou em **Tentar novamente** para pedir a resposta novamente. Você pode copiar o texto do toast.
+
+Quando o problema é a conexão do chat (o servidor está inacessível, recusou a chave ou a conta está sem créditos), o toast explica isso em uma frase e tem um botão **Abrir conexão** que abre a página daquela conexão.
+
+Marinara reescreve alguns outros erros como um próximo passo:
 
 | Causa | O que a notificação diz |
 | --- | --- |
-| O modelo recusa um parâmetro para o qual não tem suporte | Abra **Chat Settings → Advanced Parameters** e desative **Send** para aquele parâmetro. |
+| O modelo recusa um parâmetro para o qual não tem suporte | Abra **Configurações do chat → Parâmetros avançados** e desative **Enviar** para aquele parâmetro. |
 | O modelo exige um parâmetro que está desativado | Ative **Send** de novo no mesmo lugar. |
 | A resposta voltou vazia | Envie a sua mensagem de novo. |
 | Uma resposta já está sendo gerada | Espere, ou interrompa a resposta com o botão de parar. |

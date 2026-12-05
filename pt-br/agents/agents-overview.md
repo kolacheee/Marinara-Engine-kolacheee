@@ -13,15 +13,15 @@ Uma instalação nova não tem nenhum agente opcional. Instale-os pela **Bibliot
 Antes de começar: instale o agente primeiro. Abra **Biblioteca → Agentes**, encontre o agente em **Disponíveis** e clique em **Obter**. Veja [Instalar e atualizar agentes](#install-and-update-agents).
 
 1. Abra o chat.
-2. Abra **Chat Settings** (configurações do chat) e encontre a seção **Agents**.
-3. Ative **Enable Agents** (ativar agentes). Esse é o botão liga/desliga principal: quando ele está desligado, nenhum agente roda neste chat.
+2. Abra **Configurações do chat** e encontre a seção **Agents**.
+3. Ative **Ativar agentes**. Esse é o botão liga/desliga principal: quando ele está desligado, nenhum agente roda neste chat.
 4. Clique em **Add Agent** (adicionar agente), abra o grupo ao qual o agente pertence (como **Writer Agents** ou **Misc Agents**) e escolha-o.
 
 Os agentes que você adicionou aparecem como ativos, cada um com um pequeno botão de remover. Você pode adicionar ou remover agentes a qualquer momento.
 
 > **Observação:** cada modo de chat mostra só os agentes que funcionam nesse modo. No Conversation, os jogos instalados aparecem no seletor de jogos, e o **Calls** acrescenta controles à barra de ferramentas. No Game Mode, escolha os agentes ao criar o jogo ou adicione-os depois.
 
-Se um agente não rodou, verifique se **Enable Agents** está ativado, se o agente está ativo neste chat e se o modo dele corresponde ao do seu chat.
+Se um agente não rodou, verifique se **Ativar agentes** está ativado, se o agente está ativo neste chat e se o modo dele corresponde ao do seu chat.
 
 ### Mais controles na seção Agents
 
@@ -30,17 +30,17 @@ Estes controles ficam na mesma seção **Agents**.
 - **Agent Menus** (menus dos agentes; só no Roleplay): clique no nome de um agente para ir direto às configurações dele.
 - **Trackers Control** (controle dos trackers; só no Roleplay): um cartão fechado com as opções de tracker descritas abaixo.
 - **Agent Suite**: abre um visualizador onde você lê e edita o que os agentes salvaram neste chat.
-- **Review Agent Outputs** (revisar as saídas dos agentes): faz as mudanças em lorebooks, resumos e cards de personagem esperarem a sua aprovação. No Roleplay, essa opção fica dentro de **Trackers Control**. Veja [Aprovações de agentes e o Agent Suite](approvals-and-agent-suite.md).
+- **Revisar as saídas dos agentes**: faz as mudanças em lorebooks, resumos e cards de personagem esperarem a sua aprovação. No Roleplay, essa opção fica dentro de **Trackers Control**. Veja [Aprovações de agentes e o Agent Suite](approvals-and-agent-suite.md).
 
 Opções dentro de **Trackers Control**:
 
 - **Attach chat summaries** (anexar resumos do chat): desativado por padrão. Acrescenta os resumos salvos do chat às solicitações dos agentes, inclusive nas novas tentativas. Não remove os resumos da resposta principal nem interrompe a geração de resumos. Agentes com acesso completo ao prompt principal ainda podem ler os resumos ali.
-- **Attach Lorebooks to Trackers** (anexar lorebooks aos trackers): os agentes de tracker também recebem as entradas de lorebook usadas na resposta principal. Aparece quando o chat tem um agente de tracker.
+- **Anexar lorebooks aos trackers**: os agentes de tracker também recebem as entradas de lorebook usadas na resposta principal. Aparece quando o chat tem um agente de tracker.
 - **Individual tracker schedule** (programação individual dos trackers): impede que um tracker rode depois de cada resposta. Você o aciona na mão pelo HUD (a sobreposição de status que aparece na tela no Roleplay).
 
 ### Dar a um agente um lorebook de referência
 
-1. Em **Chat Settings**, abra **Agents** e depois as configurações do agente.
+1. Em **Configurações do chat**, abra **Agents** e depois as configurações do agente.
 2. Ative **Attach lorebook for the specific agent** (anexar lorebook para este agente). Essa opção começa desligada.
 3. Escolha um livro em **Reference lorebook** (lorebook de referência).
 
@@ -61,9 +61,21 @@ Cada agente roda em um ponto em volta da sua resposta, chamado de **pipeline pha
 ## Como saber se um agente rodou
 
 - Os agentes de tracker escrevem no HUD e nos painéis de tracker. Se a hora, o local, o humor ou os status mudaram, um tracker rodou.
-- **Agent activity** (atividade dos agentes), em **Chat Settings**, lista notas curtas dos agentes. O ícone dele gira enquanto eles trabalham e mostra um ponto quando um deles falha. Veja [Agent activity](../roleplay/getting-started.md#agent-activity).
+- **Agent activity** (atividade dos agentes), em **Configurações do chat**, lista notas curtas dos agentes. O ícone dele gira enquanto eles trabalham e mostra um ponto quando um deles falha. Veja [Agent activity](../roleplay/getting-started.md#agent-activity).
 - **Prose Guardian** e **Continuity Checker** mudam o texto da resposta. Uma resposta mais limpa ou corrigida significa que eles rodaram.
 - Para ver o rastro completo, ative o **Debug mode** (modo de depuração) em **Configurações → Avançado → Solução de problemas**. Ele registra o prompt e a resposta de cada agente no console do servidor, e as entradas de depuração dos agentes também aparecem no console do navegador. As injeções de prompt guardadas em cache aparecem na aba **Injections** (injeções) de **Agent activity**.
+
+## Veja qual modelo cada agente usa
+
+Cada agente no painel **Agentes** mostra o modelo usado nas execuções, para você conferir todos sem abrir o editor de cada um. Com um chat aberto, o grupo **Neste chat** mostra os agentes daquele chat.
+
+- O rótulo antes do modelo indica de onde ele vem. **Substituição** é a **Substituição de conexão** do próprio agente. **Herdado** é o modelo com a tarefa **Agentes** em **Conexões**, ou o modelo do chat. **Substituição no chat** é um modelo escolhido para este agente nas configurações deste chat.
+- **Se falhar** indica o modelo configurado para assumir quando o modelo do agente falha, ou **nenhum**. Mostra o que você configurou, que pode ser diferente do modelo que respondeu da última vez.
+- **Saída máxima** é o máximo de tokens (pequenos pedaços de texto) que o agente pode escrever em uma resposta. Quando o modelo permite menos, a linha mostra esse número menor ao lado do que você definiu. **Contexto** é quantas mensagens recentes do chat o agente lê.
+- **Modelo: N/A** indica um agente cujo próprio fluxo de trabalho ou pacote escolhe o modelo, como **Gacha Forge**, ou um que não faz chamadas a modelos, como **3D Avatars**.
+- Um aviso **Ignorado** significa que o agente não roda até você corrigir o modelo dele.
+
+Quando o modelo de um agente falha e o modelo de **Se falhar** assume, um aviso informa os agentes, o modelo que falhou com seu código de erro e o modelo que assumiu. **Corrigir** abre **Conexões**. **Configurações do agente** abre o agente. Quando vários agentes compartilharam a requisição, **Painel de agentes** abre a lista.
 
 ## Fique de olho no custo
 

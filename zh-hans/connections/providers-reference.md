@@ -2,7 +2,7 @@
 
 本页是一份参考资料，列出 Marinara Engine 能连接的主要服务：每个服务去哪里拿 API 密钥、默认地址是什么，以及有哪些特殊之处。想一步步添加账号，请先读[连接 AI 服务商](connecting-to-a-provider.md)。
 
-点击 **Add connection**(添加连接) 后，在对应生成内容的选项卡里选择服务：**Text**(文本)、**Image**(图片)、**Video**(视频)、**Voice**(语音) 或 **Decision**(决策)。在搜索框输入文字会搜索所有选项卡。列表中的名称与下文一致。地址是 Marinara 发送请求的网址。它在账号编辑器里叫 **Address**(地址)，在模型编辑器里叫 **Base URL**(基础 URL)。已知服务的地址由 Marinara 自动填好。只有使用代理或自己运行的服务器时才需要改。
+点击 **New connection**(新建连接) 后，在对应生成内容的选项卡里选择服务：**Text**(文本)、**Image**(图片)、**Video**(视频)、**Voice**(语音) 或 **Decision**(决策)。在搜索框输入文字会搜索所有选项卡。列表中的名称与下文一致。地址是 Marinara 发送请求的网址，属于账号设置：点击账号卡片上的 **Key, address, balance**(密钥、地址、余额)，打开 **Edit account**(编辑账号)，其中的字段叫 **Address**(地址)。已知服务的地址由 Marinara 自动填好。只有使用代理或自己运行的服务器时才需要改。模型使用所属账号的地址；如果代理为每个服务商分配了不同路径，可以在模型编辑器里点击 **+ Own address**(+ 独立地址)，让某个模型使用同一服务器上的其他路径。
 
 模型变动频繁，所以本页不列出它们。连接之后，模型列表会在选择器里载入。在选择器里点击 **Refresh model list**(刷新模型列表) 可以重新载入。
 
@@ -44,7 +44,6 @@
 - Arli AI：`https://api.arliai.com/v1`
 - Z.AI：`https://api.z.ai/api/paas/v4`
 - DeepSeek：`https://api.deepseek.com/v1`
-
 - AI Horde: `https://oai.aihorde.net/v1`
 - BeaverNet: `https://net.beaverai.org/v1`
 - OpenAI-compatible 和订阅服务：没有。由你填写地址，或者不需要地址。
@@ -151,7 +150,6 @@ GLM 5.4 仅在 GLM Coding Plan 提供。将 **地址** 设为 `https://api.z.ai/
 
 请用 DeepSeek 自己的按钮连接 DeepSeek，不要把 **OpenAI** 指向 DeepSeek 的地址。OpenAI 服务只认 OpenAI 自家的模型，所以配上 DeepSeek 模型时会隐藏生成参数控件，你的设置也几乎都不会发送出去。
 
-<a id="ai-horde"></a>
 ### AI Horde
 
 **AI Horde** 是志愿者在自己电脑运行模型的免费网络。其入口会用 AI Horde 地址创建 **OpenAI-compatible** 账号。
@@ -160,16 +158,17 @@ GLM 5.4 仅在 GLM Coding Plan 提供。将 **地址** 设为 `https://api.z.ai/
 
 模型列表显示当前志愿者运行的模型，变化频繁。排队可能几秒或几分钟。超时可换模型，或提高服务器时限（见[超时](#timeouts)）。
 
-<a id="beavernet"></a>
 ### BeaverNet
 
 **BeaverNet** 是免费社区网络：有闲置显卡的人运行模型，其他人使用。其入口用 BeaverNet 地址创建 **OpenAI-compatible** 账号。在 `net.beaverai.org/account` 创建免费密钥。
 
 ### OpenAI-compatible
 
-**OpenAI-compatible**(OpenAI 兼容) 用来连接接受 OpenAI 请求格式的服务器或代理，例如 Ollama、LM Studio 或 KoboldCpp。在 **Add connection** 列表里，它显示为 **OpenAI-compatible address**(OpenAI 兼容地址)。大多数本地服务器的密钥可以留空。地址由你自己填写。见[连接本地或自托管模型](local-self-hosted.md)。Marinara 自己运行的那个小模型，见[内置模型设置](local-model.md)。
+**OpenAI-compatible**(OpenAI 兼容) 用来连接接受 OpenAI 请求格式的服务器或代理，例如 Ollama、LM Studio 或 KoboldCpp。在 **New connection** 列表里，它显示为 **OpenAI-compatible address**(OpenAI 兼容地址)。大多数本地服务器的密钥可以留空。地址由你自己填写：服务器的 `/v1` 地址，或以 `/chat/completions` 结尾的完整聊天地址。它只接受聊天补全，由服务器套用自己的聊天模板。见[连接本地或自托管模型](local-self-hosted.md)。Marinara 自己运行的那个小模型，见 [Sidecar 设置](local-model.md)。
 
 ## 图像与视频
+
+NovelAI 目前只提供图像服务，没有聊天入口。
 
 **Images & video** 下的每个按钮都有自己的地址，以及自己那套是否需要密钥的规则。这些按钮包括 Stability AI、Together AI、NovelAI、Venice.ai、Atlas Cloud、fal.ai、SpicyAPI、Pollinations、Stable Horde、Seedance 2.0，以及本地服务器：ComfyUI、SD Web UI (AUTOMATIC1111 / Forge)、SwarmUI、RunPod Serverless (ComfyUI)、Draw Things 和 Block Entropy。Draw Things、ComfyUI、SwarmUI、SD Web UI 和 RunPod 带有 **Self-hosted**(自托管) 标签。
 
@@ -188,23 +187,25 @@ OpenAI、OpenRouter、xAI、NanoGPT、Arli AI、Z.AI 和 Google 的图像和视�
 | 来源 | 说明 |
 | --- | --- |
 | ElevenLabs | 角色声音和旁白。 |
-| OpenAI-compatible | OpenAI，或任何照搬 OpenAI 语音格式的服务器。 |
+| OpenAI-compatible | OpenAI，或任何照搬 OpenAI 语音格式的服务器。地址可以是以 `/audio/speech` 结尾的完整语音 URL。 |
 | PocketTTS | 一个在你自己电脑上运行的免费语音服务器。 |
 | xAI Voice | xAI 的语音服务。 |
 
+**Add**(添加) 中的 **Voice** 类型按钮列出 **ElevenLabs**、**PocketTTS**、**Own speech server**(自己的语音服务器)、电脑支持运行时的 **Built-in model (TTS)**(内置模型（TTS）)，以及密钥也能用于语音服务的聊天服务商：OpenAI、xAI 和 NanoGPT。**Own speech server** 是自己运行的 OpenAI 兼容语音服务器，例如 Kokoro 或 AllTalk，需要填写 **Server address**(服务器地址)，密钥可选。见[自己的语音服务器](../media/tts-setup.md#your-own-speech-server)。
+
 每个来源都会填好默认的地址和模型。**Default voice**(默认声音) 是在没有设置更具体的声音（比如单个角色的声音）时使用的声音。**Request timeout (seconds)**(请求超时，单位为秒) 是 Marinara 等待一句语音的时长。语音服务器较慢时调高它。
 
-要选择 Marinara 默认使用的语音账号，点击 **Defaults**(任务) 框里的 **Voice (Text to Speech)**(语音（语音合成）)。要用它朗读消息，在 **Text to Speech**(语音合成) 卡片里把它选为 **Source**(语音来源)。见 [Text to Speech (TTS) 设置](../media/tts-setup.md)和[使用音频连接](../media/tts-setup.md#use-a-voice-model-from-an-account)。
+要选择 Marinara 默认使用的语音账号，点击 Connections 页面主模型下方的 **Jobs ›**(任务 ›)，再点击 **Voice (Text to Speech)**(语音（文本转语音）)。要用它朗读消息，在 **Text to Speech**(文本转语音) 卡片里把它选为 **Source**(来源)。见 [Text to Speech (TTS) 设置](../media/tts-setup.md)和[使用音频连接](../media/tts-setup.md#use-a-voice-model-from-an-account)。
 
 ## 音乐与音效
 
-这类账号用于生成纯器乐音乐和音效，与语音分开。**Add connection** 列表里没有它的条目。这类账号来自升级（见下文）或导入。用 **Edit model**(编辑模型) 编辑它，在里面选择服务，并开启 **Music generation**(音乐生成)、**Sound-effect generation**(音效生成)，或同时开启两项。Game 设置会在 **Music & Sound Effects account**(音乐与音效账号) 里要求选一个，默认选项是 **Use the default Music & Sound Effects account**(使用默认的音乐与音效账号)。
+这类账号用于生成纯器乐音乐和音效，与语音分开。要添加一个，进入 **Library → Connections → New connection**(资料库 → 连接 → 新建连接)，点击 **Music**(音乐)，再点击 **ElevenLabs**、**SunoAPI** 或 **Own music server**(自己的音乐服务器)。见[添加音乐与音效账号](connecting-to-a-provider.md#adding-a-music--sound-effects-account)。升级（见下文）或导入也可以创建这类账号。用 **Edit model**(编辑模型) 编辑它，在里面选择服务，并开启 **Music generation**(音乐生成)、**Sound-effect generation**(音效生成)，或同时开启两项。Game 设置会在 **Music & Sound Effects account**(音乐与音效账号) 里要求选一个，默认选项是 **Use the default Music & Sound Effects account**(使用默认的音乐与音效账号)。
 
 可用的服务：
 
 - **ElevenLabs**：默认地址 `https://api.elevenlabs.io`。需要 ElevenLabs 密钥。音乐和音效有各自的模型字段。
 - **SunoAPI**：默认地址 `https://apibox.erweima.ai`。需要 [sunoapi.org](https://sunoapi.org/) 的密钥；开启音乐时，还需要一个公开的 HTTPS **SunoAPI music callback URL**(SunoAPI 音乐回调 URL)。这是 SunoAPI 自己的服务，不是用 Suno 订阅账号登录。
-- **Custom compatible server**(自定义兼容服务器)：你服务器的地址。需要明确的音乐或音效端点路径，以及受支持的请求格式。见[兼容音频协议](../media/tts-setup.md#game-music-and-sound-effects-on-a-compatible-audio-server)。
+- **Custom compatible server**(自定义兼容服务器)（在 **Add account**(添加账号) 中叫 **Own music server**）：你服务器的地址。需要明确的音乐或音效端点路径，以及受支持的请求格式。见[兼容音频协议](../media/tts-setup.md#game-music-and-sound-effects-on-a-compatible-audio-server)。
 
 注意：
 
@@ -222,7 +223,7 @@ OpenAI、OpenRouter、xAI、NanoGPT、Arli AI、Z.AI 和 Google 的图像和视�
 
 **Anthropic**、**Claude (Subscription)**、**OpenAI (ChatGPT)** 和 **Grok CLI (Subscription)** 无法生成嵌入。遇到这几家，就用 **Embedding provider**(嵌入服务商) 下拉菜单借用另一个账号，比如某个 OpenAI 兼容账号、**Google Gemini** 或 **Built-in model**(内置模型)。
 
-想让所有没有自己嵌入设置的账号都使用同一个嵌入来源，点击 **Defaults** 框里的 **Embeddings**(嵌入)。**Marinara's own search**(Marinara 自带的搜索) 会保留内置的嵌入模型。账号自己的嵌入模型或 **Embedding provider** 仍然优先。更改之后，请重新向量化你的世界书和记忆。见[世界书的语义搜索](../lorebooks/semantic-search.md)。
+想让所有没有自己嵌入设置的账号都使用同一个嵌入来源，点击 Connections 页面主模型下方的 **Jobs ›**，再点击 **Embeddings**(嵌入)。**Marinara's own search**(Marinara 自带的搜索) 会保留内置的嵌入模型。账号自己的嵌入模型或 **Embedding provider** 仍然优先。更改之后，请重新向量化你的世界书和记忆。见[世界书的语义搜索](../lorebooks/semantic-search.md)。
 
 ## 超时
 

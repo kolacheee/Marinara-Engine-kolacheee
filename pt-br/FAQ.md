@@ -40,19 +40,19 @@ Veja [Primeiros passos com Marinara Engine](home/welcome.md#choose-a-chat-mode) 
 
 ## Como mudo o fuso horário usado pelas agendas do Conversation Mode?
 
-Abra um chat Conversation e escolha **Schedule timezone** (fuso horário da agenda) em Chat Settings (configurações do chat). **Use device** (usar o dispositivo) volta para o fuso horário do seu dispositivo. É uma configuração global para todos os chats Conversation, e ela sincroniza com os outros dispositivos do mesmo servidor. Veja [Conversation Mode: primeiros passos](conversation/getting-started.md).
+Abra um chat Conversation e escolha **Fuso horário da agenda** em Configurações do chat. **Usar o fuso horário do dispositivo**, no fim da nota, volta para o fuso horário do seu dispositivo. É uma configuração global para todos os chats Conversation, e ela sincroniza com os outros dispositivos do mesmo servidor. Veja [Conversation Mode: primeiros passos](conversation/getting-started.md).
 
 ## Cada chat Conversation tem a própria agenda?
 
 Não. A agenda pertence ao personagem, então todo chat Conversation com esse personagem a usa. Edite-a em **Character Editor → Convo → Weekly schedule** (editor de personagem → Convo → agenda semanal).
 
-Para receber respostas instantâneas em um chat, desligue **Conversation schedules** (agendas do Conversation) nas Chat Settings desse chat. Uma substituição manual de status, como **dnd**, continua valendo, e ela pertence ao personagem em todos os chats. Use **clear** para removê-la.
+Para receber respostas instantâneas em um chat, desligue **Conversation schedules** (agendas do Conversation) nas Configurações do chat desse chat. Uma substituição manual de status, como **dnd**, continua valendo, e ela pertence ao personagem em todos os chats. Use **clear** para removê-la.
 
 ## Preciso de uma chave de API para usar Marinara?
 
-Sim, para os serviços de IA online. Uma **chave de API** é um código secreto de um serviço de IA que deixa Marinara usar a sua conta nesse serviço. Você precisa de pelo menos uma conta antes de iniciar um chat. Abra **Connections** (Conexões) e clique em **Add** (adicionar). Escolha um serviço, cole a sua chave e clique em **Connect** (conectar). Veja [Conectando a um provedor de IA](connections/connecting-to-a-provider.md).
+Sim, para os serviços de IA online. Uma **chave de API** é um código secreto de um serviço de IA que deixa Marinara usar a sua conta nesse serviço. Você precisa de pelo menos uma conta antes de iniciar um chat. Abra **Biblioteca → Conexões**, clique em **Nova conexão** (no celular, **Novo**), escolha um serviço, cole a sua chave e clique em **Conectar**. Veja [Conectando a um provedor de IA](connections/connecting-to-a-provider.md).
 
-Algumas opções não precisam de chave. As opções por assinatura (Claude, ChatGPT e Grok) fazem login por uma ferramenta de linha de comando. O **Built-in model** (modelo embutido) roda no seu computador. Veja [Como configurar o Built-in model](connections/local-model.md).
+Algumas opções não precisam de chave. **AI Horde** funciona sem conta: Marinara preenche a chave anônima. As opções por assinatura (Claude, ChatGPT e Grok) fazem login por uma ferramenta de linha de comando. **Sidecar**, o modelo embutido, roda no computador em que Marinara está em execução, mas foi feito para tarefas auxiliares, não para os seus chats. Veja [Como configurar o Sidecar](connections/local-model.md).
 
 ## Quais provedores de IA são compatíveis?
 
@@ -60,7 +60,13 @@ Marinara tem suporte a OpenAI, Anthropic, Google Gemini, OpenRouter e muitos out
 
 ## Preciso pagar para usar Marinara?
 
-Marinara é grátis. Você paga o que seu serviço de IA cobra. Algumas opções não custam nada para testar: imagens do **Pollinations** não precisam de chave, imagens do **Stable Horde** são grátis, **AI Horde** e **BeaverNet** oferecem modelos de chat gratuitos (veja [AI Horde](connections/providers-reference.md#ai-horde)), e o **No dispositivo** roda no seu computador. As opções de assinatura usam um plano pago que você talvez já tenha.
+Marinara é grátis. O serviço de IA geralmente não é: você paga o que ele cobra, e muitos serviços pedem que você adicione créditos antes que uma chave funcione. Para começar de graça:
+
+- **AI Horde** oferece modelos de chat gratuitos e não exige cadastro. Voluntários executam os modelos, então as respostas podem esperar em uma fila. **BeaverNet** é outra rede gratuita de voluntários. Veja [AI Horde](connections/providers-reference.md#ai-horde).
+- **OpenRouter** tem modelos gratuitos. Você precisa de uma conta gratuita, e os modelos gratuitos têm limites de requisições por minuto e por dia.
+- Para imagens, **Pollinations** não precisa de chave e **Stable Horde** é grátis.
+
+**Sidecar**, o modelo embutido, não custa nada, mas serve para tarefas auxiliares, como trackers, não para os seus chats. As opções de assinatura usam um plano pago que você talvez já tenha. Veja [Conectando a um provedor de IA](connections/connecting-to-a-provider.md).
 
 ## Minhas chaves de API estão seguras?
 
@@ -75,14 +81,14 @@ Um card de personagem é o perfil salvo de um personagem de IA: nome, avatar, pe
 Um lorebook é um conjunto de fatos do mundo. Cada entrada entra no prompt só quando as palavras de acionamento dela aparecem no chat. Você pode:
 
 1. Preencher **Linked Characters** (personagens vinculados) ou **Linked Personas** (personas vinculadas) no editor de lorebooks. Assim, o lorebook funciona em qualquer chat com eles.
-2. Abrir **Chat Settings → Lorebooks → Add Lorebook** (configurações do chat → lorebooks → adicionar um lorebook) para anexá-lo a um chat.
+2. Abrir **Configurações do chat → Lorebooks → Adicionar um lorebook** para anexá-lo a um chat.
 3. Limitar entradas individuais a certos personagens.
 
 Veja [Lorebooks](lorebooks/overview.md).
 
 ## O que é um agente?
 
-Um agente é um ajudante de IA opcional que roda durante um chat para fazer uma tarefa bem definida, como acompanhar a cena ou acrescentar mapas. Instalações novas não vêm com nenhum. Abra **Biblioteca → Agentes**, escolha um e instale. Depois, ative-o em cada chat, em **Chat Settings**. Veja [Agentes](agents/agents-overview.md).
+Um agente é um ajudante de IA opcional que roda durante um chat para fazer uma tarefa bem definida, como acompanhar a cena ou acrescentar mapas. Instalações novas não vêm com nenhum. Abra **Biblioteca → Agentes**, escolha um e instale. Depois, ative-o em cada chat, em **Configurações do chat**. Veja [Agentes](agents/agents-overview.md).
 
 ## Como configuro Noodle?
 
@@ -94,7 +100,7 @@ Normalmente, o chat não tem conta nem modelo, a chave de API está errada ou a 
 
 ## Por que meu personagem não lembra das mensagens antigas?
 
-Os modelos só leem uma quantidade limitada de texto de uma vez, então as mensagens antigas saem de vista nos chats longos. Duas ferramentas ajudam. O **Memory Recall** traz de volta as mensagens antigas relevantes, e os resumos comprimem as mensagens antigas em recapitulações. Os dois ficam em **Chat Settings**. Para chats longos de Roleplay, use **Advanced Memory Recall** (recuperação avançada de memória) em **Chat Settings → Memory Recall**. Veja [Memória e resumos](agents/memory.md).
+Os modelos só leem uma quantidade limitada de texto de uma vez, então as mensagens antigas saem de vista nos chats longos. Duas ferramentas ajudam. O **Memory Recall** traz de volta as mensagens antigas relevantes, e os resumos comprimem as mensagens antigas em recapitulações. Os dois ficam em **Configurações do chat**. Para chats longos de Roleplay, use **Advanced Memory Recall** (recuperação avançada de memória) em **Configurações do chat → Memory Recall**. Veja [Memória e resumos](agents/memory.md).
 
 ## Como faço backup dos meus dados?
 
@@ -132,14 +138,14 @@ Sim. Adicione uma conta de geração de imagens, como o **Pollinations** (dispen
 
 Clique em **Documentação** na barra superior. No celular, a Documentação fica no fim da página da Biblioteca (o botão de pilha no canto superior direito). No layout clássico, clique em **Documentação** nos favoritos da tela inicial. No FAQ da tela inicial, você também pode clicar em **Abrir a documentação**.
 
-- **Buscar em todos os guias**, no canto superior direito da página de documentação, busca em todos os guias e mostra a linha correspondente de cada um. No guia que você abre, cada resultado fica destacado: pressione <kbd>Enter</kbd> ou as setas para passar de um a outro.
+- **Buscar em todos os guias**, no topo da página de documentação, busca em todos os guias e mostra a linha correspondente de cada um. No guia que você abre, cada resultado fica destacado: pressione <kbd>Enter</kbd> ou as setas para passar de um a outro.
 - **Nesta página** lista as seções do guia aberto. Clique em uma para ir até ela.
 - **Todos os guias** lista todos os guias por assunto. **Anterior** e **Avançar**, no fim de um guia, levam aos guias vizinhos.
 - Para ler os guias em outro idioma, escolha-o em **Settings → General → Language → Documentation Language** (Configurações → Geral → Idioma → Idioma da documentação).
 
 ## Posso voltar ao layout antigo?
 
-Sim. Desative **Novo layout (prévia da reformulação da interface)** em **Configurações → Aparência → Tema**. A opção é salva por navegador, então cada dispositivo pode usar o layout que combina melhor com ele. Seus chats, personagens e configurações continuam os mesmos.
+Sim. Desative **Novo layout** em **Configurações → Aparência → Tema**. A opção é salva por navegador, então cada dispositivo pode usar o layout que combina melhor com ele. Seus chats, personagens e configurações continuam os mesmos.
 
 ## Por que minha lista de chats não mostra um chat que comecei em outro dispositivo?
 

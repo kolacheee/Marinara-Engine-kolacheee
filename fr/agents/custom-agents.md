@@ -16,7 +16,7 @@ Avant de commencer : lis [Agents : des aides IA pour tes chats](agents-overview.
 8. Rédige ses instructions sous **Prompt Template** (modèle de prompt).
 9. Clique sur **Save** (enregistrer) en haut de l'éditeur, ou appuie sur <kbd>Ctrl</kbd>+<kbd>S</kbd>.
 
-L'agent apparaît maintenant sous **Your agents** (tes agents) sur la page **Agents**. Pour t'en servir, ouvre un chat, va dans **Chat Settings** (réglages du chat), active **Enable Agents** (activer les agents) et ajoute l'agent depuis **Custom Agents**.
+L'agent apparaît maintenant sous **Your agents** (tes agents) sur la page **Agents**. Pour t'en servir, ouvre un chat, va dans **Réglages du chat**, active **Activer les agents** et ajoute l'agent depuis **Custom Agents**.
 
 ## Pipeline Phase
 
@@ -88,9 +88,9 @@ Autres types, chacun avec sa propre capacité :
 
 ### Contrôles des agents d'image dans un chat
 
-Un agent doté de la capacité **Image generation** reçoit deux contrôles supplémentaires dans **Chat Settings → Agents → Custom Agents** (réglages du chat → Agents → agents personnalisés).
+Un agent doté de la capacité **Image generation** reçoit deux contrôles supplémentaires dans **Réglages du chat → Agents → Custom Agents** (réglages du chat → Agents → agents personnalisés).
 
-- **Image model** (modèle d'image) : remplace la connexion d'image de cet agent, dans ce chat uniquement. Laisse-le sur **Agent default** (valeur par défaut de l'agent) pour garder le réglage propre à l'agent. Le réglage **Image Style** (style d'image) du chat s'applique aussi aux images des agents personnalisés.
+- **Image model** (modèle d'image) : remplace la connexion d'image de cet agent, dans ce chat uniquement. Laisse-le sur **Agent default** (valeur par défaut de l'agent) pour garder le réglage propre à l'agent. Le réglage **Style d'image** du chat s'applique aussi aux images des agents personnalisés.
 - **Camera button** (bouton appareil photo) : crée une image tout de suite, sans attendre les mots-clés d'activation. Si le modèle de prompt de l'agent renonce à écrire un prompt, tu reçois une notification d'erreur au lieu d'une image.
 
 ## Activation Keywords
@@ -109,7 +109,7 @@ Les agents téléchargeables ont la même section. Voir [Mots-clés et questions
 Un agent peut appeler des outils : des fonctions que l'IA exécute pour récupérer ou modifier quelque chose, avant d'en relire le résultat. On parle aussi de function calling.
 
 1. Dans l'éditeur d'agent, ouvre **Tools / Function Calling** (outils / appel de fonctions) et active chaque outil voulu. La liste contient les outils intégrés et les tiens. Pour en construire un, consulte [Outils personnalisés](../extending/custom-tools.md).
-2. Dans **Chat Settings**, ouvre **Function Calling** et active **Enable Tool Use** (autoriser l'usage des outils). Sans cela, les outils de l'agent restent désactivés.
+2. Dans **Réglages du chat**, ouvre **Function Calling** et active **Autoriser le modèle à utiliser des outils**. Sans cela, les outils de l'agent restent désactivés.
 
 Les agents importés n'obtiennent jamais d'accès aux outils. Examine un agent importé, puis sélectionne toi-même ses outils.
 
@@ -130,7 +130,7 @@ Quand quelqu'un ajoute l'agent à un chat, un menu déroulant **Prompt Mode** (m
 - **Model override** (modèle de remplacement) : utilise un autre modèle pour cet agent, par exemple un modèle moins cher. Laisse-le vide pour utiliser le modèle du chat. L'agent envoie les paramètres de génération enregistrés sur cette connexion. Voir [Paramètres des agents](../prompts/generation-parameters.md#parameters-for-agents).
 - **Agent Budget** (budget de l'agent) : **Context Size** (taille du contexte) est le nombre de messages récents que l'agent lit (5 par défaut). **Max Output Tokens** (nombre maximal de tokens en sortie) est la place réservée à la sortie (4 096 par défaut, de 128 à 32 768).
 - **Add as Prompt Section** (ajouter comme section du prompt) : expose la dernière sortie de l'agent sous forme de section que tu peux placer dans un preset de prompt.
-- **Sources de contexte** : ce que l'agent lit en plus de ses instructions. **Personnages** et **Persona** proposent chacun trois choix : **Désactivé**, **Full card** (fiche complète) ou **Public Face** (face publique). **Public Face** envoie seulement le nom et le champ **Public Face** de la fiche. Si ce champ est vide, seul le nom est envoyé. Pour en écrire un, voir [Onglet Card](../characters/creating-and-editing-characters.md#card-tab). Quand plusieurs agents partagent une requête, chaque source utilise le choix le plus large parmi eux : **Full card**, puis **Public Face**, puis **Désactivé**.
+- **Sources de contexte** : ce que l'agent lit en plus de ses instructions. **Personnages** et **Persona** proposent chacun trois choix : **Désactivé**, **Full card** (fiche complète) ou **Résumé public**. **Résumé public** envoie seulement le nom et le champ **Résumé public** de la fiche. Si ce champ est vide, seul le nom est envoyé. Pour en écrire un, voir [Onglet Card](../characters/creating-and-editing-characters.md#card). Quand plusieurs agents partagent une requête, chaque source utilise le choix le plus large parmi eux : **Full card**, puis **Résumé public**, puis **Désactivé**.
 
 Les macros comme `{{user}}` et `{{char}}` fonctionnent dans **Prompt Template**. Voir [Macros](../prompts/macros.md).
 
@@ -151,7 +151,7 @@ Cet agent réécrit chaque réponse en anglais britannique.
    ```
 
 5. Clique sur **Save**.
-6. Ouvre un chat Roleplay, active **Enable Agents** dans **Chat Settings** et ajoute l'agent depuis **Custom Agents**.
+6. Ouvre un chat Roleplay, active **Activer les agents** dans **Réglages du chat** et ajoute l'agent depuis **Custom Agents**.
 
 Après chaque réponse, l'agent renvoie un JSON de ce genre :
 
@@ -175,11 +175,9 @@ Ce verrou ne concerne que les agents issus de fichiers, de dossiers ou de dépô
 
 Par sécurité, Marinara ignore les fonctions embarquées, efface les sélections d'outils, nettoie le CSS temporaire et vérifie les capacités approuvées avant qu'un agent importé puisse modifier les messages, les trackers, les lorebooks, les arrière-plans, les sprites, les médias, les appareils haptiques, les données About Me, les prompts ou les images. Importe à part les fonctions de confiance, examine-les et attache-les toi-même à l'agent. Désactiver **Allow custom Agent imports** empêche les agents importés de tourner.
 
-<a id="activation-questions"></a>
-
 ## Questions d'activation
 
-Une question d'activation demande si la scène récente a besoin de ton agent. Elle reconnaît des reformulations que les mots-clés manquent. Elle nécessite un **Decision model** (modèle de décision), un petit modèle qui répond par oui ou par non à des questions. Choisis-en un dans l'encadré **Defaults** (valeurs par défaut) de la page Connections. Voir [Modèles de décision](../connections/decision-models.md). Avec **Decision model** sur **None** (aucun), le choix par défaut, les champs de la question restent désactivés, et un agent qui a une question s'exécute comme s'il n'en avait pas.
+Une question d'activation demande si la scène récente a besoin de ton agent. Elle reconnaît des reformulations que les mots-clés manquent. Elle nécessite un **Decision model** (modèle de décision), un petit modèle qui répond par oui ou par non à des questions. Choisis-en un pour la tâche **Décision** sur la page **Tâches** (**Tâches ›** sur la page Connexions). Voir [Modèles de décision](../connections/decision-models.md). Avec **Decision model** sur **None** (aucun), le choix par défaut, les champs de la question restent désactivés, et un agent qui a une question s'exécute comme s'il n'en avait pas.
 
 1. Ouvre l'agent personnalisé.
 2. Saisis une **Question** (question) de 500 caractères au maximum. Les macros `{{user}}` et `{{char}}` y fonctionnent.
@@ -198,8 +196,6 @@ Déroulement :
 - Les agents importés qui ont une question d'activation ou des énoncés de décision affichent un avis avec un lien vers le guide des modèles de décision. Sans Decision model, l'agent s'exécute dès que les mots-clés et **Trigger Cadence** (cadence d'activation) le permettent, et les énoncés du prompt valent non.
 
 Les questions d'activation fonctionnent de la même façon pour les agents téléchargeables, sauf ceux indiqués dans [Mots-clés et questions d'activation](built-in-agents.md#activation-keywords-and-questions). L'agent intégré Illustrator a aussi ses propres vérifications fixes pour les nouveaux lieux et la météo, voir [Vérifications par le modèle de décision](../media/scene-backgrounds.md#check-every-reply-with-a-decision-model).
-
-<a id="decision-statements-in-the-agents-prompt"></a>
 
 ## Énoncés de décision dans le prompt de l'agent
 

@@ -8,7 +8,7 @@ Marinara는 AI에 보낼 텍스트를 만들 때 각 `{{tag}}`를 현재 값으�
 
 다음 위치에서 매크로를 입력할 수 있습니다.
 
-- **Character Editor**(캐릭터 편집기)의 캐릭터 필드: Description, Personality, Backstory, Appearance, Scenario, Public Face, Example Dialogue, System Prompt, Post-History Instructions, 그리고 **Depth Prompt**(깊이 주입 프롬프트).
+- **Character Editor**(캐릭터 편집기)의 캐릭터 필드: Description, Personality, Backstory, Appearance, Scenario, Public summary(공개 요약), Example Dialogue, System Prompt, Post-History Instructions, 그리고 **Depth Prompt**(깊이 주입 프롬프트).
 - **Persona Editor**(페르소나 편집기)의 페르소나 필드(카드 필드가 같습니다).
 - 로어북 항목의 Description 및 Content 필드.
 - **Preset Editor**(프리셋 편집기)의 프롬프트 프리셋 섹션.
@@ -30,18 +30,18 @@ Marinara는 AI에 보낼 텍스트를 만들 때 각 `{{tag}}`를 현재 값으�
 | `{{user}}` / `{{userName}}` | 현재 표시 이름(또는 페르소나 이름). 페르소나를 설정하지 않았으면 기본값은 `User`입니다. |
 | `{{userNamePhonetic}}` | 페르소나의 Phonetic 이름. 비어 있으면 `{{user}}`입니다. |
 | `{{char}}` / `{{charName}}` | 현재 캐릭터의 이름. 기본값은 `Character`입니다. |
-| `{{21-character-card-ID}}` | 다른 캐릭터의 이름입니다. 자리 표시자 텍스트를 해당 카드의 정확한 21자 ID로 바꾸면 카드를 컨텍스트에 포함합니다. |
+| `{{21-character-card-ID}}` | 다른 캐릭터의 이름입니다. 자리 표시자 텍스트를 해당 카드의 정확한 21자 ID로 바꾸면 카드를 컨텍스트에 포함합니다. [ID로 다른 카드 참조하기](#reference-another-card-by-its-id)를 참고하세요. |
 | `{{persona-21-character-card-ID}}` | 다른 페르소나의 이름입니다. `persona-` 뒤의 자리 표시자 텍스트를 해당 카드의 정확한 21자 ID로 바꾸면 카드를 컨텍스트에 포함합니다. |
 | `{{charNamePhonetic}}` | 캐릭터의 Phonetic 이름. 비어 있으면 `{{char}}`입니다. |
 | `{{characters}}` | 비활성화한 캐릭터를 포함해 채팅에 있는 모든 캐릭터를 쉼표로 이어 붙입니다. 이 매크로는 이름만 추가하며, 비활성화한 캐릭터 카드를 프롬프트에 추가하지 않습니다. |
 | `{{group}}` | 그룹 채팅에서 지금 응답 중인 캐릭터를 뺀 나머지 활성 캐릭터 전부. 페르소나는 이 캐릭터 명단에 포함되지 않습니다. |
-| `{{persona}}` | 페르소나의 Description, Personality, Backstory, Appearance, Scenario를 줄바꿈으로 이어 붙입니다. Public Face는 포함하지 않습니다. |
+| `{{persona}}` | 페르소나의 Description, Personality, Backstory, Appearance, Scenario를 줄바꿈으로 이어 붙입니다. Public summary는 포함하지 않습니다. |
 | `{{personaDescription}}` | 페르소나의 Description 필드. |
 | `{{personaPersonality}}` | 페르소나의 Personality 필드. |
 | `{{personaBackstory}}` | 페르소나의 Backstory 필드. |
 | `{{personaAppearance}}` | 페르소나의 Appearance 필드. |
 | `{{personaScenario}}` | 페르소나의 Scenario 필드. |
-| `{{personaPublicFace}}` | 페르소나의 Public Face 필드. 다른 사람이 나에 대해 알 수 있는 내용입니다. |
+| `{{personaPublicFace}}` | 페르소나의 Public summary 필드. 다른 사람이 나에 대해 알 수 있는 내용입니다. |
 
 다음 캐릭터 필드 매크로는 현재 캐릭터의 카드를 읽습니다.
 
@@ -52,7 +52,7 @@ Marinara는 AI에 보낼 텍스트를 만들 때 각 `{{tag}}`를 현재 값으�
 | `{{backstory}}` | Backstory |
 | `{{appearance}}` | Appearance |
 | `{{scenario}}` | Scenario |
-| `{{publicFace}}` | Public Face |
+| `{{publicFace}}` | Public summary |
 | `{{example}}` | Example Dialogue |
 | `{{charSysInfo}}` | System Prompt |
 | `{{charPostHistory}}` | Post-History Instructions |
@@ -63,9 +63,37 @@ Marinara는 AI에 보낼 텍스트를 만들 때 각 `{{tag}}`를 현재 값으�
 
 Phonetic 이름 필드는 2가지 역할을 합니다. 음성 합성이 이름을 어떻게 발음할지 정하고, `{{charNamePhonetic}}`과 `{{userNamePhonetic}}`에도 값을 공급합니다. 이 필드는 **Character Editor**와 **Persona Editor** 양쪽에 있습니다.
 
-현재 채팅에 없는 캐릭터를 참조하려면 카드 ID를 복사해 `{{V1StGXR8_Z5jdHi6B-myT}}`처럼 중괄호 두 개 안에 직접 넣으세요. `<`나 `>` 문자는 넣지 마세요. Marinara는 매크로를 캐릭터 이름으로 바꿉니다. 프롬프트 프리셋을 쓰는 Roleplay 채팅에서는 참조한 카드의 Description, Personality, Appearance, Backstory, Scenario, Example Dialogue도 시스템 프롬프트에 추가하며, 그 밖의 채팅에서는 매크로가 이름으로만 바뀝니다. 채팅 메시지와 프롬프트 필드에서 동작하고, 프리셋을 쓰는 Roleplay 채팅에서는 활성화된 로어북 항목에서도 동작합니다. 참조한 카드의 첫 인사말은 제외됩니다. 그 카드에 연결된 활성 로어북에는 평소의 키워드, constant, 필터, 확률, 토큰 예산 규칙이 그대로 적용됩니다. 이미 채팅에 있는 캐릭터라면 매크로는 그대로 캐릭터 이름으로 바뀌고, 카드는 한 번 더 추가되지 않습니다.
+### ID로 다른 카드 참조하기
 
-활성 페르소나가 아닌 다른 페르소나를 참조하려면 `{{persona-P1StGXR8_Z5jdHi6B-myT}}`처럼 복사한 ID 앞에 `persona-`를 붙이세요. Marinara는 매크로를 페르소나 이름으로 바꾸고, 그 카드의 Description, Personality, Appearance, Backstory, Scenario를 같은 ID Macro Cards 컨텍스트에 추가합니다. 그 페르소나에 연결된 활성 로어북은 평소의 활성화 규칙을 따릅니다.
+다른 캐릭터를 참조하려면 카드 ID를 복사해 `{{V1StGXR8_Z5jdHi6B-myT}}`처럼 중괄호 두 개 안에 직접 넣으세요. `<`나 `>` 문자는 넣지 마세요. Marinara는 매크로를 캐릭터 이름으로 바꿉니다. 프롬프트 프리셋을 쓰는 Roleplay 채팅에서는 참조한 카드도 시스템 프롬프트에 추가하며, 프리셋에 **ID Macro Cards**(ID 매크로 카드) 마커가 있으면 그 위치에 넣습니다. 그 밖의 채팅에서는 매크로가 이름으로만 바뀝니다. 채팅 메시지, 프롬프트 필드, **Author's Notes**(작가노트)에서 동작하고, 프리셋을 쓰는 Roleplay 채팅에서는 활성화된 로어북 항목에서도 동작합니다.
+
+ID 뒤에 점과 단어를 붙여 매크로가 반환할 내용을 고르세요.
+
+| 매크로 | 바뀌는 내용 | 추가되는 카드 내용 |
+| --- | --- | --- |
+| `{{V1StGXR8_Z5jdHi6B-myT}}` | 이름 | 설명, 성격, 배경 이야기, 외모, 시나리오, 예시 대화 |
+| `{{V1StGXR8_Z5jdHi6B-myT.name}}` | 이름 | 없음 |
+| `{{V1StGXR8_Z5jdHi6B-myT.appearance}}` | 해당 필드 하나의 텍스트 | 없음 |
+| `{{V1StGXR8_Z5jdHi6B-myT.all}}` | 이름 | 위의 모든 필드와 시스템 프롬프트, 대화 이후 지시사항, 깊이 주입 프롬프트, 내 소개, 대화(콘보) 동작, 제작자, 버전, 태그, RPG 속성, 트래커 기본값 |
+
+필드 단어는 `description`, `personality`, `backstory`, `appearance`, `scenario`, `publicFace`, `example`(또는 `example_dialogue`)입니다. 대소문자는 구분하지 않습니다. 필드 안의 매크로는 해당 카드를 기준으로 채워지므로, 필드 안의 `{{char}}`는 참조한 캐릭터의 이름이 됩니다. `{{V1StGXR8_Z5jdHi6B-myT.secrets}}`처럼 Marinara가 모르는 단어는 입력한 그대로 남습니다.
+
+참조한 카드의 첫 인사말은 추가되지 않습니다. 그 카드에 연결된 활성 로어북은 함께 추가되며 평소의 키워드, constant, 필터, 확률, 토큰 예산 규칙을 유지합니다. 프롬프트 하나에 참조 캐릭터 카드를 최대 8개까지 추가하며, 그 이후 ID도 이름으로는 바뀝니다.
+
+캐릭터가 이미 채팅에 있어도 매크로는 이름으로 바뀝니다. 캐릭터가 한 명인 채팅과 Merged 그룹에서는 카드가 이미 프롬프트에 있으므로 두 번 추가하지 않습니다. Individual 그룹에서는 각 캐릭터의 턴에 자기 카드만 있습니다. 구성원을 참조하면 그 참조를 읽는 다른 구성원의 턴에 해당 구성원의 카드가 추가되고, 본인의 턴에는 두 번째 사본이 생기지 않습니다. 사칭 답변에서 구성원의 ID는 이름으로만 바뀝니다.
+
+Individual 그룹에서는 참조를 읽는 턴에만 카드가 추가됩니다. 구성원, 채팅 밖의 캐릭터, 페르소나 모두 같습니다.
+
+| 참조가 있는 위치 | 카드가 추가되는 턴 |
+| --- | --- |
+| 프리셋의 섹션, **Author's Notes**, 또는 모든 캐릭터에 적용되는 로어북 항목 | 모든 턴 |
+| 구성원 자신의 캐릭터 카드 | 해당 구성원의 턴 |
+| 특정 캐릭터나 캐릭터 태그로 제한된 로어북 항목 | 해당 캐릭터들의 턴 |
+| 채팅 메시지 | 그 메시지를 보는 캐릭터들의 턴 |
+
+캐릭터에게 숨긴 메시지나 지식 범위가 시작되기 전의 메시지는 해당 캐릭터가 보지 못합니다. 각 턴에서 참조를 몇 개 읽든 카드 사본은 하나만 받습니다.
+
+활성 페르소나가 아닌 다른 페르소나를 참조하려면 `{{persona-P1StGXR8_Z5jdHi6B-myT}}`처럼 복사한 ID 앞에 `persona-`를 붙이세요. Marinara는 매크로를 페르소나 이름으로 바꾸고, 그 카드의 설명, 성격, 배경 이야기, 외모, 시나리오를 같은 ID Macro Cards 컨텍스트에 추가합니다. 페르소나 ID 뒤에도 같은 단어를 쓸 수 있습니다. `.name`과 필드 단어는 카드를 추가하지 않고, `.all`은 예시 대화, 제작자, 버전, 내 소개도 추가합니다. 페르소나 필드 안의 `{{user}}`는 해당 페르소나의 이름이 됩니다. 그 페르소나에 연결된 활성 로어북은 평소의 활성화 규칙을 따릅니다.
 
 ## Conversation 모드 매크로
 
@@ -78,7 +106,7 @@ Phonetic 이름 필드는 2가지 역할을 합니다. 음성 합성이 이름�
 | `{{persona_about}}` | 페르소나의 현재 About Me. |
 | `{{convo_behavior}}` | 캐릭터의 **Convo Behavior**(대화(콘보) 동작) 텍스트. 단, 삽입 설정이 이 매크로 위치에 넣도록 되어 있을 때만 나옵니다. |
 
-이 필드들은 **Character Editor**와 **Persona Editor**의 **Convo** 탭에서 편집합니다. 전체 설정 방법은 [Conversation Mode 프로필(Display Name, About Me, Behavior)](../conversation/profiles.md)를 참고하세요.
+이 필드들은 **Character Editor**와 **Persona Editor**의 **Convo profile**(대화 프로필) 부분에서 편집합니다. 전체 설정 방법은 [Conversation Mode 프로필(Display Name, About Me, Behavior)](../conversation/profiles.md)를 참고하세요.
 
 ## Conversation 배치 매크로
 
@@ -107,7 +135,7 @@ Conversation Mode는 여러 블록을 프롬프트에 자동으로 넣어 줍니
 | `{{chatId}}` | 현재 채팅의 ID. |
 | `{{lastGenerationType}}` | 이 답변을 생성하는 이유를 나타내는 라벨. |
 | `{{idle_duration}}` | 마지막 채팅 활동 이후 지난 시간. `8 minutes`, `1 hour 5 minutes` 같은 텍스트입니다. |
-| `{{gameStoryboardKeyframeCount}}` | Game Mode의 현재 **Keyframes per Turn**(턴당 키프레임 수) 목표값. 1에서 6까지이며 기본값은 `3`입니다. |
+| `{{gameStoryboardKeyframeCount}}` | Game Mode의 현재 **Keyframes per turn**(턴당 키프레임 수) 목표값. 1에서 6까지이며 기본값은 `3`입니다. |
 | `{{agent::TYPE}}` | 지정한 종류의 에이전트가 저장한 출력. |
 
 `{{reasoning}}`은 프리셋, 계정, 채팅 설정을 겹쳐 적용한 뒤 모델이 받는 수준을 나타냅니다. **Maximum**(최대)은 모델이 받아들이는 가장 높은 수준으로 표시되므로 `max`, `xhigh`, `high` 중 하나로 읽힐 수 있습니다. `off`는 거짓으로 읽히므로 `{{#if reasoning}}`은 모델이 생각하는 동안에만 블록을 남깁니다. 프리셋이나 채팅에 이미 `reasoning`이라는 이름의 자체 변수가 있다면, 그 변수가 이름을 유지합니다.
@@ -137,8 +165,6 @@ Outlet 매크로는 Conversation, Roleplay, Game 모드의 프롬프트 섹션�
 알 수 없는 로어북 ID는 `0`으로 치환됩니다. 켜져 있든, 꺼져 있든, 폴더 안에 있든 관계없이 모든 항목을 셉니다.
 
 프롬프트 섹션, 캐릭터 카드 필드, 로어북 항목 내용 등 매크로를 치환하는 모든 곳에서 이 매크로를 쓸 수 있습니다.
-
-<a id="lorebook-include-macro"></a>
 
 ## 로어북 Include 매크로
 
@@ -188,6 +214,8 @@ Outlet 매크로는 Conversation, Roleplay, Game 모드의 프롬프트 섹션�
 | `{{random:X:Y}}` | X와 Y 사이의 무작위 정수. 양 끝값을 포함합니다. |
 | `{{random::A::B::C}}` | 선택지 하나를 무작위로 고른 뒤, 고른 선택지 안의 매크로만 치환합니다. |
 | `{{random::A@2::B@0.5}}` | 가중치를 준 무작위 선택. 아래 가중치 규칙을 참고하세요. |
+| `{{random:A,B,C}}` | SillyTavern 형식입니다. 쉼표로 구분한 선택지 중 하나를 고릅니다. 선택지 안의 쉼표는 `\,`로 쓰세요. |
+| `{{pick::A::B}}` 또는 `{{pick:A,B}}` | 무작위 선택과 같지만 채팅 전체에서 같은 선택을 유지합니다. |
 | `{{roll:XdY}}` | 주사위 굴림 합계. 예를 들어 `{{roll:2d6}}`은 6면체 주사위 2개를 굴려 더합니다. `{{roll:d20}}`은 주사위 1개를 굴리고, `{{roll:1d8+3}}`은 굴림에 3을 더합니다. |
 
 그대로 복사해 쓸 수 있는 간단한 무작위 선택 예시입니다.
@@ -238,7 +266,7 @@ Outlet 매크로는 Conversation, Roleplay, Game 모드의 프롬프트 섹션�
 
 ### 채팅 변수
 
-변수를 만들 때 반드시 `{{setvar}}`를 쓸 필요는 없습니다. **Chat Settings**(채팅 설정) 패널의 **Chat Variables**(채팅 변수) 섹션에서 이름과 값을 직접 입력한 뒤, 자신의 메시지를 포함해 매크로가 작동하는 곳에서 그 이름을 사용할 수 있습니다. `char1`에 `Mary` 값을 넣고 `{{char1}} walks in.`을 입력하면 AI는 "Mary walks in."으로 읽습니다.
+변수를 만들 때 반드시 `{{setvar}}`를 쓸 필요는 없습니다. **Chat settings**(채팅 설정) 패널의 **Chat Variables**(채팅 변수) 섹션에서 이름과 값을 직접 입력한 뒤, 자신의 메시지를 포함해 매크로가 작동하는 곳에서 그 이름을 사용할 수 있습니다. `char1`에 `Mary` 값을 넣고 `{{char1}} walks in.`을 입력하면 AI는 "Mary walks in."으로 읽습니다.
 
 채팅 변수 규칙은 다음과 같습니다.
 

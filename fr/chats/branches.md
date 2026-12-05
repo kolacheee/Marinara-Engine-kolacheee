@@ -9,7 +9,7 @@ Toutes les branches d'un même chat sont regroupées. Dans la liste des chats, l
 1. Touche le message (sur un ordinateur, passe le pointeur dessus) pour afficher la barre d'actions du message.
 2. Clique sur **Branch from here** (créer une branche ici), la petite icône de branche.
 
-Marinara copie le chat jusqu'à ce message inclus dans une nouvelle branche nommée **New Branch**. Tu peux la renommer plus tard.
+Marinara copie le chat jusqu'à ce message inclus dans une nouvelle branche. Tant que tu ne la renommes pas, elle affiche le nom du chat suivi d'un numéro de branche, par exemple **Wren · branche 3**. Ce numéro reste associé à la branche : supprimer une autre branche ne renumérote pas celles qui restent, et une nouvelle branche ne réutilise jamais le numéro d'une branche supprimée.
 
 La branche :
 
@@ -25,7 +25,7 @@ Si ça n'a pas marché : **Branch from here** n'apparaît pas dans un chat de sc
 
 ## La section Chat Branches
 
-Ouvre **Chat Settings** (réglages du chat) et déplie **Chat Branches**, sous **Chat Name** (nom du chat). Son en-tête indique le nombre de branches. Sur un ordinateur, tu peux en faire une fenêtre séparée. Voir [Vue d'ensemble des Chat Settings](chat-settings.md#popping-a-section-out-into-its-own-window).
+Ouvre **Réglages du chat** et déplie **Branches du chat**, sous **Nom du chat**. Son en-tête indique le nombre de branches. Sur un ordinateur, tu peux en faire une fenêtre séparée. Voir [Vue d'ensemble des Réglages du chat](chat-settings.md#popping-a-section-out-into-its-own-window).
 
 La section liste toutes les branches du chat, en commençant par celle que tu consultes. Chaque ligne indique le nom d'affichage et l'heure de la dernière modification. Clique sur une ligne pour passer à cette branche.
 

@@ -24,7 +24,7 @@ Weg 1: ein Konto mit Embedding-Modell.
 
 Um Embedding-Anfragen über den Key und die Adresse eines anderen Kontos zu schicken, wähle dieses Konto unter **Embedding provider** (Embedding-Anbieter). Der Standard ist **Same as this provider** (wie dieser Anbieter). Hat das gewählte Konto ein eigenes Embedding-Modell, nutzt Marinara dieses. Andernfalls nutzt es den hier eingetippten Modellnamen.
 
-Weg 2: das eingebaute Modell. Es läuft auf deinem Rechner, braucht keinen API-Key und heißt in der Auswahl **Built-in model** (eingebautes Modell). Es erscheint, nachdem du es heruntergeladen hast, und ist in Lite-Builds ausgeblendet. Siehe [Eingebautes Modell einrichten](../connections/local-model.md).
+Weg 2: das eingebaute Modell. Es läuft auf deinem Rechner, braucht keinen API-Key und heißt in der Auswahl **Built-in model** (eingebautes Modell). Es erscheint, nachdem du es heruntergeladen hast, und ist in Lite-Builds ausgeblendet. Siehe [Sidecar einrichten](../connections/local-model.md).
 
 Um eine Quelle zum Standard für jedes Konto zu machen, das keine eigene festlegt, öffne **Connections** und wähle sie in der Aufgabe **Embeddings**. Die Einstellung eines Kontos hat weiterhin Vorrang. Der Standardeintrag **Marinara's own search** (Marinaras eigene Suche) behält den eingebauten Rückfall bei.
 
@@ -32,7 +32,7 @@ Um eine Quelle zum Standard für jedes Konto zu machen, das keine eigene festleg
 
 Bei neuen Lorebooks ist die semantische Suche aus.
 
-1. Öffne das Lorebook und bleib auf dem Tab **Overview** (Übersicht).
+1. Öffne das Lorebook und klick auf **Lorebook-Einstellungen** (im klassischen Layout der Tab **Übersicht**).
 2. Schalte **Vectors** ein. Ist der Schalter an, lassen sich Einträge auch über ihre Bedeutung finden. Ist er aus, funktionieren Schlüsselwörter weiter, und das Lorebook wird nicht vektorisiert.
 
 Solange **Vectors** aus ist, zeigt das Panel „Semantic search is disabled by the lorebook-level Vectors toggle.“
@@ -47,7 +47,7 @@ Wenn es nicht funktioniert hat: Hat kein Konto ein Embedding-Modell, zeigt das P
 
 ## Das Panel Semantic search (embeddings)
 
-Nachdem du **Vectors** eingeschaltet hast, erscheint das Panel auf dem Tab **Overview** mit diesen Einstellungen.
+Nachdem du **Vektoren** eingeschaltet hast, erscheint das Panel in den **Lorebook-Einstellungen** (im klassischen Layout im Tab **Übersicht**) mit diesen Einstellungen.
 
 | Einstellung | Wirkung | Standard | Bereich |
 | --- | --- | --- | --- |
@@ -82,5 +82,5 @@ Ist ein Lorebook vektorisiert, nutzt auch der Agent **Knowledge Router** Treffer
 
 - [Lorebooks – Überblick](overview.md)
 - [Verbindung zu einem KI-Anbieter herstellen](../connections/connecting-to-a-provider.md)
-- [Eingebautes Modell einrichten](../connections/local-model.md)
+- [Sidecar einrichten](../connections/local-model.md)
 - [Wissensquellen: die Agenten Knowledge Retrieval und Knowledge Router](../agents/knowledge-sources.md)

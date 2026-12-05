@@ -1,6 +1,6 @@
 # 채팅 갤러리
 
-**Gallery**(갤러리)에는 채팅의 그림과 동영상이 보관됩니다. 일러스트, 셀카, 생성한 배경, 스토리보드 프레임과 직접 업로드한 파일이 여기에 들어갑니다. **Chat Settings**(채팅 설정)의 한 섹션이며, 컴퓨터에서는 별도 창으로 띄울 수 있습니다([채팅 설정 개요](chat-settings.md#popping-a-section-out-into-its-own-window) 참고).
+**Gallery**(갤러리)에는 채팅의 그림과 동영상이 보관됩니다. 일러스트, 셀카, 생성한 배경, 스토리보드 프레임과 직접 업로드한 파일이 여기에 들어갑니다. **Chat settings**(채팅 설정)의 한 섹션이며, 컴퓨터에서는 별도 창으로 띄울 수 있습니다([채팅 설정 개요](chat-settings.md#popping-a-section-out-into-its-own-window) 참고).
 
 채팅의 Gallery는 해당 채팅에 속합니다. 캐릭터가 어느 채팅에 있든 계속 보관할 그림은 캐릭터 자체의 Gallery에 넣으세요. [캐릭터와 페르소나 갤러리](../characters/galleries.md)를 참고하세요.
 

@@ -1,6 +1,6 @@
 # Game Mode: Kampf
 
-Kämpfe gibt es im Game Mode in zwei Arten: **Turn-Based** (Menükämpfe) und **Tactical** (Rasterkämpfe). Du wählst zwischen ihnen mit **Combat Preference** (bevorzugte Kampfart) im Schritt **World** (Welt) des Einrichtungsassistenten. Um das später zu ändern, öffne **Chat Settings** (Chat-Einstellungen), klapp **Combat Style** (Kampfstil) auf und wähle ein **Battle system** (Kampfsystem). Ein Regelsatz, der seine eigenen Kämpfe führt, kann die Auswahl einschränken. Der Game Master (GM, die KI, die das Spiel leitet) legt die Begegnung fest und erzählt das Ergebnis. Marinara wertet die Kampfaktionen mit fester Würfelmathematik aus, die KI entscheidet also nie, wer trifft.
+Kämpfe gibt es im Game Mode in zwei Arten: **Turn-Based** (Menükämpfe) und **Tactical** (Rasterkämpfe). Du wählst zwischen ihnen mit **Kampf** unter **Welt** auf der Einrichtungsseite **Neues Spiel**. Um das später zu ändern, öffne **Chat-Einstellungen**, klapp **Combat Style** (Kampfstil) auf und wähle ein **Battle system** (Kampfsystem). Ein Regelsatz, der seine eigenen Kämpfe führt, kann die Auswahl einschränken. Der Game Master (GM, die KI, die das Spiel leitet) legt die Begegnung fest und erzählt das Ergebnis. Marinara wertet die Kampfaktionen mit fester Würfelmathematik aus, die KI entscheidet also nie, wer trifft.
 
 ## Eine Kampfbegegnung beginnt
 
@@ -37,7 +37,7 @@ In einem Turn-Based-Kampf beschreibt **Kampfprotokoll** jeden Schlag mit einem k
 
 Zuerst erscheint die einfache Zeile, kurz darauf ersetzt sie der erzählende Text. Marinara fragt die gesamte Runde in einer Anfrage ab, nicht jeden Schlag einzeln. Die Zeilen stammen aus der ersten verfügbaren Quelle:
 
-1. Dem eingebauten Modell, das kostenlos auf deinem eigenen Computer läuft. Siehe [Das eingebaute Modell einrichten](../connections/local-model.md).
+1. Sidecar, dem eingebauten Modell, das kostenlos auf dem Computer läuft, auf dem Marinara läuft. Siehe [Sidecar einrichten](../connections/local-model.md).
 2. Dem **Verbindung für Szeneneffekte** des Spiels.
 3. Zeilen, die Marinara selbst kostenlos schreibt.
 
@@ -118,7 +118,7 @@ Solange der GM schreibt, kannst du mit der Schaltfläche **Interrupt** (Unterbre
 
 Für schnelle Momente wie Ausweichen oder Verfolgen kann der GM ein Quick-Time-Event (QTE) auslösen. Das Overlay zeigt eine schrumpfende Countdown-Leiste, die Aufforderung **React quickly!** (schnell reagieren) und je eine nummerierte Schaltfläche pro Möglichkeit. Klick auf die gewünschte Aktion, bevor die Zeit abläuft, dann bekommst du einen Bonus. Je schneller du reagierst, desto größer der Bonus. Läuft die Zeit ab, kassierst du stattdessen einen Malus. Ein QTE kommt ohne Würfel aus.
 
-Willst du QTEs ausschalten, etwa für Screenreader oder für Spiel ohne Zeitdruck, schalte im Schritt **Features** des Assistenten **Quick Time Events** aus.
+Willst du QTEs ausschalten, etwa für Screenreader oder für Spiel ohne Zeitdruck, schalte auf der Einrichtungsseite unter **Weitere Optionen → Funktionen** die **Quick-Time-Events** aus.
 
 ## Kampf auf dem Handy
 
@@ -143,7 +143,7 @@ Jede Runde entscheidet feste Würfelmathematik, nicht die KI. So bleibt der Kamp
 
 ### Skalierung nach Schwierigkeit
 
-In einem Legacy-Spiel wird der Schaden als Nächstes mit der **Difficulty** skaliert, die du im Einrichtungsassistenten festlegst. Modifikatoren durch Wetter und Statuseffekte wirken erst danach. Der Multiplikator gilt nur für Angriffe von Gegnern: Ein schwierigeres Spiel lässt die Gegner härter zuschlagen, während der Schaden deiner Party gleich bleibt.
+In einem Legacy-Spiel wird der Schaden als Nächstes mit der **Schwierigkeit** skaliert, die du auf der Einrichtungsseite festlegst. Modifikatoren durch Wetter und Statuseffekte wirken erst danach. Der Multiplikator gilt nur für Angriffe von Gegnern: Ein schwierigeres Spiel lässt die Gegner härter zuschlagen, während der Schaden deiner Party gleich bleibt.
 
 | Schwierigkeit | Schadensmultiplikator der Gegner |
 | --- | --- |
@@ -208,7 +208,7 @@ Ein Tactical-Kampf verteilt die Züge auf eine von zwei Arten:
 - **One at a time, by initiative** (einzeln nach Initiative): Jede Einheit bekommt einen Platz in einer ausgewürfelten Reihenfolge, und nur die Einheit, die am Zug ist, kann handeln. Das Spielfeld zeigt die Reihenfolge.
 - **Your whole party, then the enemies** (erst die ganze Party, dann die Gegner): Jede Einheit der Party kann handeln, dann folgt die Gegnerphase. VN-Spiele nutzen diese Art.
 
-Zum Ändern öffne **Chat Settings**, klapp **Combat Style** auf und wähle eine **Turn order**. Die Option erscheint, solange das **Battle system** auf Tactical steht, außer wenn der Regelsatz des Spiels seine Kämpfe selbst führt. Die Änderung gilt ab dem nächsten Kampf. Ein laufender Kampf behält seine Reihenfolge.
+Zum Ändern öffne **Chat-Einstellungen**, klapp **Combat Style** auf und wähle eine **Turn order**. Die Option erscheint, solange das **Battle system** auf Tactical steht, außer wenn der Regelsatz des Spiels seine Kämpfe selbst führt. Die Änderung gilt ab dem nächsten Kampf. Ein laufender Kampf behält seine Reihenfolge.
 
 ### Sicht, Deckung und Höhe
 

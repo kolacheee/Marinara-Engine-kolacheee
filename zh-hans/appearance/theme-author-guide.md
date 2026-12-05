@@ -124,7 +124,7 @@ mari-protected, mari-theme-important, theme, base, components, utilities, mari-a
 
 ### 主题 Token(v1)
 
-每个 Token 默认都采用应用自身的外观。浅色模式有一组适合阅读的独立值。
+每个 Token 默认都采用应用自身的外观。浅色模式有一组适合阅读的独立值。SillyTavern 和 Stage 视觉风格使用更柔和的聊天模式和 Home 颜色（色相不变，饱和度约减半），以搭配这些风格；主题自己的值仍然优先。
 
 | Token | 用途 |
 | --- | --- |
@@ -133,12 +133,15 @@ mari-protected, mari-theme-important, theme, base, components, utilities, mari-a
 | `--mari-font-chat` | Roleplay(角色扮演) 和 Conversation(对话模式) 聊天里的消息文字 |
 | `--mari-mode-conversation`, `--mari-mode-roleplay`, `--mari-mode-game` | 首页标签、最近聊天、新建聊天启动器、首页组件标题上方的小标签 |
 | `--mari-home-pink`, `--mari-home-violet` | 首页组件的其他强调色 |
+| `--mari-achievement-bronze`, `-silver`, `-gold` | Home 中按等级区分的成就徽章 |
+| `--mari-achievement-collection`, `-community`, `-creation`, `-explorer`, `-milestone` | Home 中没有等级时按类别区分的成就徽章 |
+| `--mari-home-star-4` | Home 背景星星的第四种颜色（其他颜色沿用聊天模式颜色和强调色） |
 | `--mari-status-online`, `--mari-status-idle`, `--mari-status-dnd`, `--mari-status-offline` | 在线状态圆点和标签 |
 | `--mari-gauge-ok`, `--mari-gauge-warn`, `--mari-gauge-danger` | 游戏仪表和 HP 条。正常状态下仍优先使用组件自己的颜色；危险状态始终使用该 Token。 |
 | `--mari-game-combat`, `--mari-game-combat-text` | 游戏的 Combat(战斗) 按钮 |
 | `--mari-stage-empty-bg` | 场景图加载前的游戏舞台（任意 `background` 值，包括渐变） |
 | `--mari-scrim` | Ctrl+K 后面的暗色遮罩 |
-| `--mari-user-avatar-placeholder` | 没有图片时的用户头像（渐变） |
+| `--mari-user-avatar-placeholder` | 为旧主题保留；没有图片的用户角色现在显示自己的颜色（名字颜色，没有则用角色卡的色相）。要替换它，使用 `--mari-user-avatar-image` |
 | `--mari-art-saturation-1`, `--mari-art-lightness-1`, `--mari-art-saturation-2`, `--mari-art-lightness-2` | 没有图片的卡片上的渐变。每张卡片保留自己的色相；设置这些值（百分比）可让渐变柔和一些。 |
 | `--mari-app-backdrop` | 整个应用后面的图片或渐变，只绘制一次（见下文） |
 | `--mari-accent-fx-animation` | Accent Pulse(强调色脉动) 或 RGB Mode(RGB 模式) 开启时对应的动画，否则为 `none` |

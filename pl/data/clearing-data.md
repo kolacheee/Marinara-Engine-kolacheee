@@ -34,7 +34,7 @@ Każda kategoria usuwa tylko to, co wymienia jej wiersz, z wyjątkiem folderu ga
 | **Characters** (postacie) | Wszystkie postacie i grupy wraz z awatarami, oprócz Professor Mari. |
 | **Personas** (persony) | Wszystkie persony i grupy wraz z awatarami. |
 | **Lorebooks** (lorebooki) | Wszystkie lorebooki, wpisy i foldery. |
-| **Presets** (presety) | Wszystkie presety promptów i foldery presetów, oprócz wbudowanego presetu standardowego. |
+| **Presety** | Wszystkie presety promptów i ich foldery, poza **Marinara's Universal Preset**, który wraca do wbudowanej wersji. |
 | **Connections** (połączenia) | Wszystkie zapisane konta oraz powiązane z nimi wybory modeli i ustawienia głosu. |
 | **Automation & Addons** (automatyzacja i dodatki) | Wszystkie ustawienia agentów, własne narzędzia, skrypty regex i zsynchronizowane motywy. Nie dotyczy to Personal Extensions ani External Extensions. |
 | **Media & Assets** (multimedia i zasoby) | Pliki teł, awatarów, sprite'ów, galerii, filmów scen, czcionek i źródeł wiedzy. |
@@ -43,7 +43,7 @@ Więcej szczegółów:
 
 - **Chats & Messages** usuwa też swipe'y (kilka odpowiedzi zachowanych w jednej wiadomości), wspomnienia, wyniki agentów, stan gry i obrazy czatów.
 - **Characters** i **Personas** usuwają też modele awatarów 2D i 3D.
-- **Presets** usuwa też ich grupy, sekcje i zmienne. Jeśli domyślny był inny preset, domyślnym staje się preset standardowy.
+- **Presety** usuwa też ich grupy, sekcje i zmienne. **Marinara's Universal Preset** zostaje i staje się domyślny, jeśli wcześniej domyślny był inny preset. Twoje zmiany w nim są zastępowane wbudowaną wersją.
 - **Connections** czyści też ustawienia zamiany tekstu na mowę i mowy na tekst, modele wybrane dla funkcji oraz klucz API Tripo zapisany na stronie **3D Avatars**.
 - **Automation & Addons** usuwa też wyniki agentów, pamięć agentów, foldery agentów i widgety agentów na ekranie głównym.
 - **Media & Assets** usuwa też listę zasobów i obrazy czatów.

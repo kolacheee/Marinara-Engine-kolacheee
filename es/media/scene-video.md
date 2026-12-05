@@ -10,7 +10,7 @@ Los videos de escena usan un tipo de cuenta aparte, **Video Generation** (Genera
 
 ## Configurar un servicio de video
 
-1. Abre **Library → Connections** (Biblioteca → Conexiones) y haz clic en **Add connection** (Añadir conexión). Se abre la lista de servicios.
+1. Abre **Biblioteca → Conexiones** y haz clic en **Nueva conexión** (en un teléfono, **Nuevo**). Se abre la lista de servicios.
 2. Abre la pestaña **Video** y elige un servicio. Los servicios se enumeran abajo.
 3. Pega la API key (clave de API) de un servicio en la nube. La versión local de ComfyUI no necesita ninguna. SwarmUI necesita un Swarm Auth Token solo si tu servidor requiere una cuenta.
 4. Haz clic en **Connect** (Conectar) y luego elige un modelo o conserva el predeterminado. NanoGPT no tiene predeterminado, así que elige uno de su lista. Para ComfyUI, deja el modelo sin configurar salvo que el flujo de trabajo use `%model%`. Para SwarmUI, el modelo es opcional.
@@ -37,7 +37,7 @@ Para **SwarmUI**, Marinara rellena `http://127.0.0.1:7801`. Pega un flujo de tra
 
 ### Convertirlo en el modelo de video predeterminado
 
-Para usar un modelo de video cuando un chat no tiene uno propio, establece la tarea **Video** en el cuadro **Defaults** (Valores predeterminados), en la parte superior del panel **Connections**. Chat Settings (Ajustes del chat) lo muestra como **Default video provider** (Proveedor de video predeterminado). Sin un modelo del chat y sin un predeterminado, las acciones de video muestran un aviso para que elijas uno.
+Para usar un modelo de video cuando un chat no tiene uno propio, establece la tarea **Video** en la página **Tareas** (**Tareas ›** debajo de **Modelo principal** en la página **Conexiones**). Ajustes del chat lo muestra como **Proveedor de video predeterminado**. Sin un modelo del chat y sin un predeterminado, las acciones de video muestran un aviso para que elijas uno.
 
 ### Instrucciones para los prompts de video
 
@@ -71,7 +71,7 @@ Si tu servidor de Marinara ya tiene una dirección pública, puedes configurar u
 
 ## Crear un video desde la Gallery
 
-Los chats de Roleplay y de Game Mode pueden crear videos de escena desde la Gallery. Abre **Chat Settings** y despliega **Gallery** (Galería). La Gallery tiene una pestaña **Images** (Imágenes) y una pestaña **Videos**, cada una con un contador.
+Los chats de Roleplay y de Game Mode pueden crear videos de escena desde la Gallery. Abre **Ajustes del chat** y despliega **Gallery** (Galería). La Gallery tiene una pestaña **Images** (Imágenes) y una pestaña **Videos**, cada una con un contador.
 
 ### En Roleplay
 
@@ -146,7 +146,7 @@ Las elecciones se guardan por modelo. **Reset model options** (Restablecer opcio
 
 ## Crear un video en Game Assets
 
-Game Mode tiene un segundo lugar para crear un video de escena: **Game Assets** (Recursos del juego). Haz clic en su botón de carpeta, cerca de la esquina superior derecha del chat. Se abre como una ventana en una computadora y como un panel de ancho completo en un teléfono. Si lo moviste a Chat Settings, abre allí la sección **Game Assets**.
+Game Mode tiene un segundo lugar para crear un video de escena: **Game Assets** (Recursos del juego). Haz clic en su botón de carpeta, cerca de la esquina superior derecha del chat. Se abre como una ventana en una computadora y como un panel de ancho completo en un teléfono. Si lo moviste a Ajustes del chat, abre allí la sección **Game Assets**.
 
 1. Abre **Game Assets**.
 2. Haz clic en **Generate video** (Generar video; "Generate a scene video from the latest illustration").
@@ -156,12 +156,12 @@ Game Mode tiene un segundo lugar para crear un video de escena: **Game Assets** 
 
 ## Elegir un modelo de video para un chat
 
-Cada chat elige su propio modelo de video en **Chat Settings → Agents → Scene Videos** (Ajustes del chat → Agentes → Videos de escena).
+Cada chat elige su propio modelo de video en **Ajustes del chat → Agentes → Videos de escena**.
 
 - **Roleplay** muestra una tarjeta **Scene Videos** ("Generate manual MP4 scene videos from gallery images"). Tiene un solo control, la lista de modelos de video.
 - **Game Mode** muestra una tarjeta **Scene Videos** ("Generate MP4 scene videos from game illustrations") con más controles. La lista de modelos de video elige el modelo. **Game Video Prompt** (Prompt de video del juego) es la plantilla que decide cómo se anima la imagen. El valor predeterminado integrado es **Cinematic Scene Video**. **Edit Video Prompt Presets** (Editar los presets de prompts de video) añade y edita tus propias copias para este chat.
 
-**Game Video Prompt** controla los videos manuales de la Gallery y de Game Assets en Game Mode. Las animaciones de la Gallery en Roleplay usan **Roleplay Gallery Animation Director** en su lugar. El agente Storyboard tiene su propio **Storyboard Video Prompt** (Prompt de video del storyboard) predeterminado. Cada chat puede anularlo en **Chat Settings → Agents → Storyboards**. Al restablecerlo, se vuelve al valor predeterminado del agente Storyboard.
+**Game Video Prompt** controla los videos manuales de la Gallery y de Game Assets en Game Mode. Las animaciones de la Gallery en Roleplay usan **Roleplay Gallery Animation Director** en su lugar. El agente Storyboard tiene su propio **Storyboard Video Prompt** (Prompt de video del storyboard) predeterminado. Cada chat puede anularlo en **Ajustes del chat → Agentes → Storyboards**. Al restablecerlo, se vuelve al valor predeterminado del agente Storyboard.
 
 Cuando creas un chat de Game Mode, el asistente de configuración tiene un selector de modelo de video en el paso **Features** (Funciones), después de que actives la generación visual.
 
@@ -182,7 +182,7 @@ El agente descargable Storyboard crea imágenes de fotograma clave ordenadas y c
 
 ### "Choose a Video Generation connection"
 
-Tu chat no tiene un modelo de video. Abre **Chat Settings → Agents → Scene Videos** y elige uno. Si la lista está vacía, añade uno en **Connections**.
+Tu chat no tiene un modelo de video. Abre **Ajustes del chat → Agentes → Videos de escena** y elige uno. Si la lista está vacía, añade uno en **Connections**.
 
 ### "Add or generate a gallery image before generating a scene video"
 

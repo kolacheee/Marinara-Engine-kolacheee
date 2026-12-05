@@ -2,6 +2,8 @@
 
 **Music DJ**は、シーンに合った背景音楽を流します。このガイドでは、Spotify、YouTube、手元の音声ファイルをつなぐ方法、音楽プレイヤーの使い方、Game ModeとConversationで音楽を使う方法を説明します。
 
+Music DJは既存の曲を再生します。Marinaraで新しい音楽や効果音を作るには、[音楽と効果音の生成](#generate-music-and-sound-effects)を参照してください。
+
 ## Music DJとは
 
 **Music DJ**は、任意でダウンロードするエージェントです。エージェントとは、チャットの裏側で動くヘルパーです。Music DJは返信のたびにシーンの雰囲気を読み取り、それに合った音楽を流せます。
@@ -95,13 +97,11 @@ Customモードでは、Marinaraを動かしているコンピューターの音
 
 Game Assetsの外にあるフォルダーから再生するには、サーバー上でのローカルアクセスが必要です。入力したフォルダーのパスを保存するにも、フォルダー選択画面と同じアクセスが必要です。ログインや管理用のシークレットなしで別のデバイスから使っている場合、どちらもブロックされることがあります。[リモートアクセス: ログインとIP許可リスト](../REMOTE_ACCESS.md)を参照してください。
 
-<a id="use-a-different-folder-for-a-chat-or-character"></a>
-
 ### チャットやキャラクターごとに別のフォルダーを使う
 
 チャットやキャラクターには、それぞれ専用の音楽フォルダーを持たせられます。これにより、物語ごとに別のサウンドトラックを流せます。キャラクターのフォルダーは、そのキャラクターだけが参加するすべてのチャットで再生されます。
 
-1. チャットを開き、**Chat Settings**(チャット設定)を開きます。
+1. チャットを開き、**チャット設定**を開きます。
 2. **Music DJ**の設定で**Custom**プレイヤーを選んだ状態で、**Apply to**(適用対象)を開き、フォルダーの保存先を選びます。
 3. **Choose Folder**(フォルダーを選択)をクリックするか、**Music folder on this device**(この端末の音楽フォルダー)にパスを貼り付けます。
 
@@ -120,7 +120,7 @@ Music DJは、最初に見つかったフォルダーを使います。探す順
 - **Use default**(デフォルトを使用)は、このチャットのフォルダーの指定を外します。そのあと、チャットではキャラクターのフォルダーか、デフォルトのフォルダーが再生されます。
 - **Unlink from**(リンクを解除)とキャラクターの名前が書かれたボタンは、そのキャラクターのフォルダーの指定をすべてのチャットから外します。
 
-チャットにMusic DJを追加するときにも、同じ**Apply to**の選択肢が表示されます。チャット専用のフォルダーは、チャットのエクスポート、設定プロファイル、**Export Profile**のファイルには含まれません。エージェントのエクスポートには、デフォルトのフォルダーとキャラクターのフォルダーが含まれません。どのパスもこのサーバー上のファイルを指しているため、別のサーバーでは意味がありません。
+チャットにMusic DJを追加するときにも、同じ**Apply to**の選択肢が表示されます。チャット専用のフォルダーは、チャットのエクスポート、チャットセットアップ、**Export Profile**のファイルには含まれません。エージェントのエクスポートには、デフォルトのフォルダーとキャラクターのフォルダーが含まれません。どのパスもこのサーバー上のファイルを指しているため、別のサーバーでは意味がありません。
 
 ## 音楽プレイヤーの使い方
 
@@ -145,15 +145,11 @@ Spotifyのミニプレイヤーにある**DJ**ボタン(「DJ Mari composes a pl
 
 成功すると、「DJ Mari playlist is ready」と**Open playlist**ボタンが表示されます。
 
-<a id="music-dj-in-game-mode"></a>
-
 ## Game ModeでのMusic DJ
 
 Game Modeには、Game Assetsを使った独自の背景音楽があります。代わりにMusic DJを使うには、Gameの設定で**Music DJ**トグル(「Use the Music DJ for this game instead of local music assets」)をオンにします。デフォルトではオフです。オンにすると、Roleplayと同じ**Spotify**、**YouTube**、**Custom**の選択肢と設定欄が使えます。
 
 Spotifyの場合は、シーンのたびに、サーバーが選んだソースから実在する候補曲の短いリストを作り、AIがその中から1曲を選びます。これにより、AIが存在しない曲を作り出すことを防ぎます。Game Modeでは、一度に1曲をループ再生します。現在のシーンの曲を選び直すには、**Game controls**(ゲームの操作)を開き、**Retry Music DJ**を選びます。[Gameの操作](../game/getting-started.md#the-games-controls)を参照してください。
-
-<a id="the-conversation-music-command"></a>
 
 ## ConversationのMusicコマンド
 
@@ -163,6 +159,10 @@ Conversationでは、Music DJをエージェントとして追加できません
 2. **Music**(「Let characters play songs through the active Music Player」)をオンにします。
 
 これで、キャラクターはSpotify向けに曲名を挙げたり、YouTube向けに曲の雰囲気を書いたりでき、Marinaraが有効なソースで再生します。Music DJをどこでも有効にしていなくても動きます。必要なのは、Spotifyの接続か、保存済みのYouTubeキーだけです。Spotifyが接続されていない場合や再生の権限がない場合、Spotify向けの曲コマンドは何も起こさず、エラーも表示しません。
+
+## 音楽と効果音の生成
+
+MarinaraはMusic DJなしでも、新しいインストゥルメンタル音楽や効果音を作れます。Game ModeとGacha Forgeは両方を作り、Roleplayの**サウンドキュー**は効果音を作ります。ElevenLabs、SunoAPI、または自分の互換サーバーの**音楽と効果音**アカウントが必要です。追加するには、**接続 → アカウントを追加**を開いて**音楽**をクリックします。[音楽と効果音アカウントの追加](../connections/connecting-to-a-provider.md#adding-a-music--sound-effects-account)と[生成された効果音と音楽](../game/game-assets.md#generated-sound-effects-and-music)を参照してください。
 
 ## トラブルシューティング
 

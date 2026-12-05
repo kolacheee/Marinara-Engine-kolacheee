@@ -108,11 +108,9 @@ Conversationのチャットのキャラクターを相手に、UNO、チェス�
 
 ゲームを途中で終えると、その状態が削除され、勝者は記録されません。
 
-<a id="let-characters-start-games-on-their-own"></a>
-
 ## キャラクターが自分でゲームを始められるようにする
 
-**Chat Settings → Agents → Commands**を開くか、チャットを作るときに**Automation**のステップを使います。マスターの**Commands**スイッチは、テーブルゲーム、自撮り写真、通話を含む、キャラクター主導のすべての操作を制御します。オフのときは、キャラクターが自分から何かを始めることはありません。
+**Chat settings → Agents → Commands**を開くか、チャットを作るときに**Automation**のステップを使います。マスターの**Commands**スイッチは、テーブルゲーム、自撮り写真、通話を含む、キャラクター主導のすべての操作を制御します。オフのときは、キャラクターが自分から何かを始めることはありません。
 
 インストールしたゲームには、それぞれ専用のスイッチがあり、オフにしない限りオンです。**UNO**、**Chess**、**Poker**、**8-Ball Pool**、**Tic-Tac-Toe**、**Rock-Paper-Scissors**です。BlackjackやWordleなど、ほかのゲームパッケージには、そのゲーム名のスイッチが付きます。[キャラクターが使えるCommandsの選択](getting-started.md#choose-which-commands-a-character-can-use)を参照してください。
 

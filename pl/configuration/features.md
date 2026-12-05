@@ -1,6 +1,6 @@
 # Przełączniki funkcji
 
-Niektóre zachowania serwera są opcjonalne. Każdy przełącznik zaczyna wyłączony, więc serwer, na którym nikt ich nie włączy, działa jak wcześniej. Znajdują się w różnych miejscach w **Ustawienia**:
+Niektóre zachowania serwera są opcjonalne. Wszystkie przełączniki są początkowo wyłączone z wyjątkiem **Odzyskuj usunięte wiadomości czatu**, który jest włączony, aby usuniętą wiadomość można było przywrócić przyciskiem **Cofnij**. Znajdują się w różnych miejscach w **Ustawieniach**:
 
 - **Stabilne wybory lorebooka**, **Statystyki aktywacji lorebooka** i **Wektory włączone dla nowych lorebooków**: **Ustawienia → Zaawansowane → Księgi wiedzy**.
 - **Ponawiaj nieudane wywołania dostawcy**: **Ustawienia → Zaawansowane → Limity czasu i ponawianie**.
@@ -17,14 +17,15 @@ Zmiany obowiązują od razu, bez restartu serwera ani odświeżania strony.
 | **Stable lorebook picks** (stałe wybory lorebooka) | `stableLorebookGroupPicks` | Wyłączony | `LOREBOOK_STABLE_GROUP_WINNERS` |
 | **Retry failed provider calls** (ponawiaj nieudane wywołania dostawcy) | `providerRetry` | Wyłączony | `PROVIDER_RETRY_TRANSIENT_ERRORS` |
 | **Lorebook activation stats** (statystyki aktywacji lorebooków) | `usageAndActivationStats` | Wyłączony | brak |
-| **Recover deleted chat messages** (odzyskiwanie usuniętych wiadomości czatu) | `messageTrash` | Wyłączony | brak |
+| **Odzyskuj usunięte wiadomości czatu** | `messageTrash` | Włączone | brak |
 | **Wektory włączone dla nowych lorebooków** | `newLorebookVectors` | Wyłączony | `LOREBOOK_NEW_BOOK_VECTORS` |
+| **Shuffle z wagami** | `weightedShuffle` | Wyłączone | brak |
 
 Wyszukanie nazwy przełącznika w ustawieniach prowadzi do niego.
 
 ## Gdzie zapisano ustawienia
 
-Wszystkie przełączniki są zapisywane razem w ustawieniu aplikacji `features`, jako obiekt JSON wartości logicznych. Zapisywane są tylko odstępstwa od wartości domyślnej. Brak klucza, pusty obiekt lub nieczytelna wartość oznaczają domyślne zachowanie: wszystko wyłączone.
+Wszystkie przełączniki są zapisywane razem w ustawieniu aplikacji `features`, jako obiekt JSON wartości logicznych. Zapisywane są tylko odstępstwa od wartości domyślnej. Brak klucza, pusty obiekt lub nieczytelna wartość oznaczają domyślne zachowanie: wszystko wyłączone z wyjątkiem **Odzyskuj usunięte wiadomości czatu**.
 
 Serwer trzyma kopię w pamięci, więc sprawdzanie przełącznika nie dodaje odczytów w częstych ścieżkach, np. wywołaniach dostawcy i skanowaniu lorebooków. Zapis z Settings lub dowolny zapis wiersza `features` od razu odświeża kopię.
 
@@ -60,7 +61,7 @@ Wyłączony: nic nie jest zapisywane, a edytor lorebooka ukrywa statystyki aktyw
 
 Klucz: `messageTrash`. Bez zmiennej środowiskowej.
 
-Włączony: usunięte wiadomości czatu trafiają do zakładki **Trash** (kosz) w wyszukiwaniu czatu. Przywrócisz je tam przyciskiem **Restore** (przywrócenie) w ciągu 30 dni; potem są usuwane na dobre. Wiadomości z trybu Game i usunięcia przy cofaniu nadal są trwałe.
+Włączone (domyślnie): usunięte wiadomości czatu trafiają do zakładki **Kosz** w wyszukiwaniu czatu, a powiadomienie **Przeniesiono do kosza** oferuje **Cofnij**. Użyj **Przywróć** w zakładce Kosz w ciągu 30 dni; potem wiadomości są usuwane na stałe. Wiadomości Game i usunięcia przy cofaniu nadal są trwałe.
 
 Wyłączony: usunięte wiadomości znikają od razu.
 
@@ -74,11 +75,19 @@ Wyłączony: nowy lorebook ma wyłączoną opcję **Wektory**. Słowa kluczowe n
 
 Decyduje tylko o wartości początkowej lorebooków tworzonych bez niej: przez **Utwórz lorebook** (gdzie przełącznik jest widoczny, więc możesz go zmienić dla tego lorebooka), import plików bez własnego ustawienia oraz tworzenie przez tryb Game Mode lub agenta Lorebook Keeper. Istniejące lorebooki zachowują własne ustawienie. Lorebooki tworzone przez asystentkę Professor Mari już mają na początku włączoną opcję **Wektory**.
 
+### Shuffle z wagami
+
+Klucz ustawienia: `weightedShuffle`. Brak zmiennej środowiskowej.
+
+Włączone: każdy model w puli Shuffle ma wagę, a model z wyższą wagą jest wybierany częściej. Pola wag pojawiają się obok modeli na liście Shuffle w oknie wyboru modelu czatu. Zobacz [Częstszy wybór niektórych modeli](../connections/organizing-connections.md#pick-some-models-more-often).
+
+Wyłączone: każdy model w puli ma taką samą szansę jak wcześniej. Zapisane wagi zostają zachowane.
+
 ## Pierwszeństwo
 
 1. **Zmienna środowiskowa.** Jeśli jest ustawiona, wygrywa z zapisanym przełącznikiem zarówno przy włączaniu, jak i wyłączaniu. Settings pokazuje blokadę z nazwą zmiennej. Pusta wartość oznacza brak ustawienia.
 2. **Zapisany przełącznik.** Wartość zapisana w Ustawienia > Zaawansowane > Księgi wiedzy.
-3. **Domyślna wartość.** Wyłączony.
+3. **Domyślne.** Wyłączone z wyjątkiem **Odzyskuj usunięte wiadomości czatu**, który jest włączony.
 
 | Zmienna | Steruje | Wartości |
 | --- | --- | --- |

@@ -16,8 +16,6 @@ Pojęcia używane dalej:
 
 Oficjalne obrazy są dostępne pod adresem `ghcr.io/pasta-devs/marinara-engine`.
 
-<a id="start-marinara"></a>
-
 ## Uruchamianie aplikacji Marinara
 
 Projekt zawiera gotowy plik `docker-compose.yml`. Compose to część narzędzia Docker, która czyta ten plik i uruchamia kontener. To zalecany sposób.
@@ -71,8 +69,6 @@ W miejsce `PROJECT_marinara-data` wstaw nazwę, którą wypisało pierwsze polec
 Przy pierwszym starcie Marinara tworzy też wewnątrz woluminu pusty plik ustawień `/app/data/.env`. Tam dopisuje się ustawienia serwera. Przetrwają restarty i aktualizacje obrazu. Zobacz [Konfiguracja serwera](../CONFIGURATION.md).
 
 Przy każdym starcie kontener poprawia właściciela folderu z danymi, żeby aplikacja mogła w nim zapisywać. Startuje jako root, poprawia właściciela, a potem przełącza się na użytkownika innego niż root. Działa to zarówno dla woluminu, jak i dla folderu podmontowanego z komputera.
-
-<a id="open-marinara-from-another-device"></a>
 
 ## Otwieranie aplikacji Marinara na innym urządzeniu
 
@@ -157,7 +153,7 @@ Obraz lite to mniejsze pobieranie, zbudowane na Wolfi, minimalnej bazie Linuksa 
 
 | Brak w lite | Co tracisz |
 | --- | --- |
-| Built-in model (model wbudowany) | Nie da się uruchomić modelu AI na własnym sprzęcie. |
+| Sidecar (model wbudowany) | Marinara nie może uruchomić własnego małego modelu AI do zadań pomocniczych. |
 | Lokalny model embeddingów | Brak embeddingów tekstu liczonych na urządzeniu. |
 | Memory Recall (wyszukiwanie semantyczne) | Zależy od lokalnego modelu embeddingów. |
 | Lokalne wejście głosowe Whisper | Brak zamiany mowy na tekst w rozmowach w trybie Conversation. |
@@ -215,8 +211,6 @@ docker run -d -p 127.0.0.1:7860:7860 -v marinara-data:/app/data marinara-engine
 ```bash
 docker build -f Dockerfile.lite -t marinara-engine:lite .
 ```
-
-<a id="troubleshooting"></a>
 
 ## Rozwiązywanie problemów
 

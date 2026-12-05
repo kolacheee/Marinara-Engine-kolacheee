@@ -32,7 +32,7 @@
 linear-gradient(90deg, #f59e0b, #ef4444)
 ```
 
-**Other names**(다른 이름)는 **Metadata**(메타데이터) 탭에서 **Name**(이름) 아래에 있습니다. `Clark Kent, Kal-El, Mr. Kent`처럼 별명, 전체 이름, 호칭을 입력할 수 있습니다. Roleplay 채팅 메시지에서 기본 이름과 같은 색상으로 표시됩니다. 채팅별로 **Chat Settings → Characters**(채팅 설정 → 캐릭터)의 **Color Character Names in Text**(본문의 캐릭터 이름에 색상 적용)와 **Chat Settings → Persona**(채팅 설정 → 페르소나)의 **Color Persona Name in Text**(본문의 페르소나 이름에 색상 적용)를 켜세요.
+**Other names**(다른 이름)는 **Metadata**(메타데이터) 탭에서 **Name**(이름) 아래에 있습니다. `Clark Kent, Kal-El, Mr. Kent`처럼 별명, 전체 이름, 호칭을 입력할 수 있습니다. Roleplay 채팅 메시지에서 기본 이름과 같은 색상으로 표시됩니다. 채팅별로 **Chat settings → Characters**(채팅 설정 → 캐릭터)의 **Color character names in text**(본문의 캐릭터 이름에 색상 적용)와 **Chat settings → Persona**(채팅 설정 → 페르소나)의 **Color persona name in text**(본문의 페르소나 이름에 색상 적용)를 켜세요.
 
 투명도를 바꾸려면 **Settings → Roleplay → Roleplay Messages → Roleplay Messages Background Opacity**(설정 → 롤플레이 → 롤플레이 메시지 → 롤플레이 메시지 배경 불투명도)를 사용하세요.
 
@@ -47,6 +47,7 @@ linear-gradient(90deg, #f59e0b, #ef4444)
 ### 색상이 적용되는 곳
 
 - 이름 색상은 채팅 메시지에 표시되는 이름에 적용됩니다. 캐릭터라면 채팅 목록의 이름에도, 페르소나라면 페르소나 선택 창의 이름에도 함께 적용됩니다.
+- 그림이 없는 페르소나는 어디서나 같은 색상 위에 머리글자가 표시됩니다. 이름 색상이 있으면 그 색상을 쓰고, 없으면 해당 페르소나에 지정된 변하지 않는 색상을 씁니다. 채팅 메시지, **Chat settings → Persona**의 행, 메시지 입력란 옆의 페르소나 버튼, **Colors** 미리보기, **Library → Personas**(라이브러리 → 페르소나)의 카드에 모두 같은 색상이 쓰입니다. 직접 고르려면 **Name Display Color**를 설정하세요.
 - 대사 색상은 대사 따옴표 안쪽 글자에 적용됩니다. 곧은 따옴표와 다른 형태의 따옴표 모두에서 동작합니다. **Settings**에서 이 글자를 굵게 표시할 수도 있습니다. Conversation(대화) 채팅에서는 쓰이지 않습니다.
 - 메시지 말풍선 색상은 Roleplay 채팅에서 해당 캐릭터나 페르소나의 메시지 말풍선 배경을 정합니다. Conversation 채팅과 Game 채팅에서는 쓰이지 않습니다.
 

@@ -8,7 +8,7 @@ Termos usados neste guia:
 
 - **CSS** controla cores, fontes, bordas e espaçamentos.
 - **Card CSS** é o CSS colocado dentro de um card. Ele define o tema das mensagens daquele card.
-- **Card Theming** (tema do card) é o controle, por chat, que liga o Card CSS. Ele fica em **Chat Settings → Characters** (configurações do chat → personagens), ou em **Party** (equipe) no Game.
+- **Card Theming** (tema do card) é o controle, por chat, que liga o Card CSS. Ele fica em **Configurações do chat → Characters** (configurações do chat → personagens), ou em **Party** (equipe) no Game.
 - Um **seletor** é a parte de uma regra de CSS que escolhe quais elementos serão estilizados. Um espaço entre dois seletores significa "dentro de", então `.a .b` corresponde a um `.b` que está dentro de um `.a`.
 - Um **layout** é a forma como as mensagens ficam dispostas. O Conversation tem o layout de linhas **Linear** e o layout **Bubbles**.
 
@@ -40,12 +40,12 @@ Você acrescenta o CSS ao card e depois liga o recurso no chat.
 1. Abra o personagem no Character Editor e localize o campo **Creator Notes**. As personas têm o mesmo campo no Persona Editor.
 2. Cole o bloco inicial no campo **Creator Notes** e salve o card.
 3. Abra um chat com esse personagem.
-4. Abra **Chat Settings** e depois **Characters** (ou **Party** no Game).
+4. Abra **Configurações do chat** e depois **Characters** (ou **Party** no Game).
 5. Escolha **Exclusive** ou **Chat** em **Card Theming**. O modo começa em **Disabled**.
 
 As mensagens do personagem mudam na hora.
 
-Se não funcionou: os botões **Disabled**, **Exclusive** e **Chat** só aparecem quando um personagem ativo no chat tem CSS no campo **Creator Notes**. O CSS de persona sozinho não faz os botões aparecerem, então o tema de uma persona também precisa de um personagem no chat com um bloco `<style>`. Verifique se o seu bloco `<style>` foi salvo. Nos chats de Roleplay, **Color Character Names in Text** (colorir os nomes dos personagens no texto) fica em **Characters**, logo abaixo de **Add Character** (adicionar personagem).
+Se não funcionou: os botões **Disabled**, **Exclusive** e **Chat** só aparecem quando um personagem ativo no chat tem CSS no campo **Creator Notes**. O CSS de persona sozinho não faz os botões aparecerem, então o tema de uma persona também precisa de um personagem no chat com um bloco `<style>`. Verifique se o seu bloco `<style>` foi salvo. Nos chats de Roleplay, **Colorir os nomes dos personagens no texto** fica em **Characters**, logo abaixo de **Adicionar personagem**.
 
 O nome ganha um brilho rosa e o texto fica rosa-claro em todos os layouts. A regra da bolha acrescenta um degradê roxo com borda rosa. `.mari-message-bubble` só existe no layout **Bubbles** e no roleplay, então no layout padrão de Conversation, o **Linear**, a regra da bolha não faz nada.
 
@@ -61,7 +61,7 @@ Para um teste que não deixa dúvida, use esta regra. Ela atinge o texto da mens
 
 Quando um personagem com CSS no campo **Creator Notes** está ativo, Marinara lê todos os blocos `<style>`, remove tudo o que for perigoso (veja [O que você não pode estilizar](#what-you-cannot-style)), delimita o escopo do CSS para que ele alcance apenas o chat e o insere de modo que os seletores dele tenham prioridade sobre a estilização de mensagens do próprio aplicativo.
 
-A forma de aplicação é escolhida por chat em **Chat Settings → Characters** (ou **Party** no Game).
+A forma de aplicação é escolhida por chat em **Configurações do chat → Characters** (ou **Party** no Game).
 
 | Modo | O que faz |
 | --- | --- |
@@ -271,7 +271,7 @@ Para uma fonte personalizada, embuta-a com um URI `data:` em base64 ou use uma p
 
 ## Vitrine: Eldritch Grimoire
 
-Este exemplo usa os principais ganchos em todos os modos: nomes brilhantes, texto serifado com tema, um avatar com anel, uma bolha de roleplay animada com runa no canto, uma bolha de Conversation, um indicador de digitação sinistro e a superfície do jogo. Cole-o no campo **Creator Notes** e escolha um modo de Card Theming em **Chat Settings → Characters** (ou **Party** no Game). Defina **Chat** para a superfície do jogo. Troque as cores, o glifo de `content` e as fontes para deixar tudo com a sua cara.
+Este exemplo usa os principais ganchos em todos os modos: nomes brilhantes, texto serifado com tema, um avatar com anel, uma bolha de roleplay animada com runa no canto, uma bolha de Conversation, um indicador de digitação sinistro e a superfície do jogo. Cole-o no campo **Creator Notes** e escolha um modo de Card Theming em **Configurações do chat → Characters** (ou **Party** no Game). Defina **Chat** para a superfície do jogo. Troque as cores, o glifo de `content` e as fontes para deixar tudo com a sua cara.
 
 ```html
 <style>

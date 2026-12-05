@@ -16,8 +16,8 @@ L'agent Illustrator rédige le prompt, mais c'est un modèle d'image distinct qu
 
 Tu peux lui fournir un modèle d'image de deux façons.
 
-1. Définis la tâche **Images** dans l'encadré **Valeurs par défaut** du panneau **Connexions**.
-2. Ou donne à l'agent Illustrator son propre modèle d'image sur son écran **Open Setup** (ouvrir la configuration).
+1. Définis la tâche **Images** sur la page **Tâches** (**Bibliothèque → Connexions**, puis **Tâches ›** sous **Modèle principal**).
+2. Ou donne à l'agent Illustrator son propre modèle d'image sur son écran **Ouvrir la configuration**.
 
 Si aucun modèle d'image n'est trouvé, l'image échoue et l'application te demande d'en choisir un.
 
@@ -26,17 +26,15 @@ Si aucun modèle d'image n'est trouvé, l'image échoue et l'application te dema
 Avant de commencer : installe **Illustrator** depuis **Library → Agents** (Bibliothèque → Agents). Voir [Présentation des agents](../agents/agents-overview.md).
 
 1. Ouvre le chat Roleplay que tu veux illustrer.
-2. Ouvre **Chat Settings** (réglages du chat) et repère **Agents**.
-3. Active **Enable Agents** (activer les agents).
+2. Ouvre **Réglages du chat** et repère **Agents**.
+3. Active **Activer les agents**.
 4. Dans le groupe **Misc Agents** (agents divers), repère **Illustrator** et ajoute-le avec le bouton plus.
 
 Une carte **Illustrator** avec ses propres options apparaît. Les agents consomment des tokens supplémentaires et peuvent ajouter des appels au modèle à chaque tour. Les estimations de tokens ne portent que sur les instructions des agents.
 
-<a id="game-mode-the-game-illustrator-toggle"></a>
-
 ### Game Mode : l'interrupteur Game Illustrator
 
-Game Mode n'a ni option **Prompt Mode** (mode de prompt) ni option **Prompt Model** (modèle de rédaction du prompt). Ouvre les **Chat Settings** de la partie et active **Game Illustrator** ("Auto-generate scene illustrations, NPC portraits, and location backgrounds during gameplay").
+Game Mode n'a ni option **Mode de prompt** (mode de prompt) ni option **Modèle rédacteur de prompts** (modèle de rédaction du prompt). Ouvre les **Réglages du chat** de la partie et active **Illustrator de Game** ("Auto-generate scene illustrations, NPC portraits, and location backgrounds during gameplay").
 
 ## Choisir un style graphique
 
@@ -74,6 +72,8 @@ Deux réglages de la carte aident les personnages à garder la même apparence d
 
 Quand ce réglage est activé, une fiche ou un persona qui utilise des **Tags d'image** envoie ces tags à la place de la prose de **Apparence**. Utilise-les quand la prose est écrite pour le narrateur mais convient mal à un modèle d'image. Garde la description complète dans l'onglet **Prose** de **Apparence** et mets une version plus courte, sous forme de tags, dans son onglet **Tags d'image**, avec **Utiliser pour les prompts d'image** coché. Si les tags sont décochés ou vides, les prompts d'image utilisent la prose. Le narrateur voit toujours la prose. Une alternative d'apparence active dans le chat utilise ses propres tags ou sa propre prose.
 
+Les **Tags négatifs** d'une fiche ou d'un persona parviennent au rédacteur du prompt de la même façon. Il les copie dans le prompt négatif propre à ce personnage sur NovelAI, ou dans celui de l'image quand le personnage y est seul, sauf si un tag entre directement en conflit avec la scène. Avec plusieurs personnages sur un autre modèle d'image, ils restent hors du prompt négatif, qui toucherait tout le monde. Marinara n'ajoute rien par-dessus : ils ne sont donc jamais envoyés deux fois, même avec **Grammaire du prompt** sur **Désactivé** (voir [Profils de style](style-profiles.md#prompt-grammar-modes)).
+
 **Send Avatar References** (envoyer les avatars en référence) envoie au service d'images les avatars des personnages et des personas, ou leurs sprites, comme images de référence, pour que le modèle puisse reprendre un visage ou une tenue. Tous les services ne les acceptent pas. Dans un chat Roleplay, c'est une liste comme **Attach Card Appearance**. Si les vidéos sont incluses, un clip dont **First frame** (première image) vaut **Prompt only** part de l'avatar ou du sprite du personnage, et le choix s'affiche comme **Prompt only (avatar from Send Avatar References)**.
 
 Avec **Envoyer l'avatar en référence** activé pour les images, **Reference pictures go to** (destinataire des images de référence) choisit qui les reçoit :
@@ -83,23 +83,23 @@ Avec **Envoyer l'avatar en référence** activé pour les images, **Reference pi
 - **Prompt writer** (rédacteur du prompt) : seulement le rédacteur de prompts d'Illustrator, qui les regarde et décrit ce qu'il voit dans le prompt d'image.
 - **Les deux** : le modèle d'image et le rédacteur du prompt.
 
-Le rédacteur du prompt permet de contourner les modèles d'image qui ignorent les images de référence, comme NovelAI V5. Il faut un modèle de rédaction capable de lire les images. Si le rédacteur les refuse, sa requête est renvoyée sans les images, et il n'en reçoit plus jusqu'au redémarrage du serveur. Un rédacteur dont la connexion est marquée comme incapable de lire les images n'en reçoit aucune. Envoyer des images au rédacteur consomme des tokens à chaque exécution. Au plus quatre images sont envoyées : celles des fiches nommées dans `[illustrate: characters="…"]`, ou sinon celles des personnages actifs et du persona du chat. **What to carry over from the pictures** (éléments à reprendre des images) indique ce que le rédacteur copie, par exemple seulement l'apparence et pas le style graphique. Un chat Roleplay peut définir son propre réglage **Reference pictures go to** sous **Envoyer l'avatar en référence**.
+Le rédacteur du prompt permet de contourner les modèles d'image qui ignorent les images de référence, comme NovelAI V5. Il faut un modèle de rédaction capable de lire les images. Si le rédacteur les refuse, sa requête est renvoyée sans les images, et il n'en reçoit plus jusqu'au redémarrage du serveur. Un rédacteur dont la connexion est marquée comme incapable de lire les images n'en reçoit aucune. Envoyer des images au rédacteur consomme des tokens à chaque exécution. Au plus quatre images sont envoyées : celles des fiches nommées dans `[illustrate: characters="…"]`, ou sinon celles des personnages actifs et du persona du chat, puis les images des articles de leur [garde-robe](../characters/creating-and-editing-characters.md#dress-a-character-with-the-wardrobe) qu'ils portent, puis les images des entrées de lorebook actives. **Ce qu'il faut reprendre des images** (éléments à reprendre des images) indique ce que le rédacteur copie, par exemple seulement l'apparence et pas le style graphique. Un chat Roleplay peut définir son propre réglage **Envoyer les images de référence à** sous **Envoyer l'avatar en référence**.
 
-Dans un chat Roleplay, les images de **Images de référence** d’une entrée de lorebook sont aussi envoyées au modèle d’images quand l’entrée est active pour la réponse. Utilise-les pour une tenue, un objet ou une pièce à reproduire. Aucun réglage n’est à activer. Seuls les services acceptant les images de référence les reçoivent. Stability AI, Arli AI, SD Web UI et Draw Things n’en reçoivent pas, car ils prendraient l’image de l’entrée comme point de départ. Avec **Envoyer l'avatar en référence** activé, **Rédacteur de prompts** les retient aussi. Elles suivent **Image de référence du lieu** de [World Maps](../agents/hierarchical-maps.md) et les avatars, dans la limite de six images au total. Une entrée dont **Position** vaut **Sortie** n’envoie ses images que lorsque son Outlet est utilisé, et jamais depuis le bouton **Illustrer** de la galerie.
+Dans un chat Roleplay, les images de **Images de référence** d'une entrée de lorebook sont aussi envoyées au modèle d'images quand l'entrée est active pour la réponse. Utilise-les pour une tenue, un objet ou une pièce à reproduire. Aucun réglage n'est à activer. Seuls les services acceptant les images de référence les reçoivent. Stability AI, Arli AI, SD Web UI et Draw Things n'en reçoivent pas, car ils prendraient l'image de l'entrée comme point de départ. Avec **Envoyer l'avatar en référence** activé, elles suivent **Envoyer les images de référence à**, comme les avatars : **Rédacteur de prompts** les envoie plutôt au rédacteur, après les images des personnages. Elles suivent **Image de référence du lieu** de [World Maps](../agents/hierarchical-maps.md) et les avatars, dans la limite de six images au total. Une entrée dont **Position** vaut **Sortie** n'envoie ses images que lorsque son Outlet est utilisé, et jamais depuis le bouton **Illustrer** de la galerie.
 
 ## Contrôler la fréquence des images
 
-La carte Illustrator a un bouton **Open Setup** qui ouvre l'écran de configuration complet. Tu y règles l'intervalle d'exécution par défaut et tu donnes à l'agent son propre modèle d'image.
+La carte Illustrator a un bouton **Ouvrir la configuration** qui ouvre l'écran de configuration complet. Tu y règles l'intervalle d'exécution par défaut et tu donnes à l'agent son propre modèle d'image.
 
-Chaque chat Roleplay a son propre **Image Run Interval** (intervalle des images) sur la carte, dans **Chat Settings** ("Messages between automatic images in this chat. 0 means only when you ask."). Un chat sans valeur définie utilise celle de l'écran de configuration, **5** par défaut. La carte affiche **Using agent default** ou **Chat override**. Appuie sur **Use agent default** (utiliser la valeur par défaut de l'agent) pour y revenir. Quand tu ajoutes l'agent Illustrator à un chat, la fenêtre d'ajout affiche le même champ et l'enregistre pour ce chat uniquement.
+Chaque chat Roleplay a son propre **Intervalle de génération d'images** (intervalle des images) sur la carte, dans **Réglages du chat** ("Nombre de messages entre deux images automatiques dans ce chat. 0 signifie uniquement sur demande."). Un chat sans valeur définie utilise celle de l'écran de configuration, **5** par défaut. La carte affiche **Valeur par défaut de l'agent utilisée** ou **Remplacement du chat**. Appuie sur **Utiliser la valeur par défaut de l'agent** (utiliser la valeur par défaut de l'agent) pour y revenir. Quand tu ajoutes l'agent Illustrator à un chat, la fenêtre d'ajout affiche le même champ et l'enregistre pour ce chat uniquement.
 
 Règle **Image Run Interval** sur **0** pour passer en mode manuel uniquement. Cela arrête les exécutions automatiques, y compris les arrière-plans de scène automatiques, mais garde l'agent disponible pour les actions de la Gallery. Indique un nombre positif pour reprendre.
 
-Pour créer une image tout de suite, ouvre **Chat Settings**, déplie **Gallery** et clique sur **Illustrate** (illustrer). L'agent Illustrator s'exécute une fois, sur-le-champ, et le bouton affiche **Generating...**.
+Pour créer une image tout de suite, ouvre **Réglages du chat**, déplie **Galerie** et clique sur **Illustrer** (illustrer). L'agent Illustrator s'exécute une fois, sur-le-champ, et le bouton affiche **Génération...**.
 
 ## Créer des clips
 
-Dans un chat Roleplay, **Chat Settings → Agents → Illustrator** (réglages du chat → Agents → Illustrator) propose un réglage **Illustrator makes** (ce que crée Illustrator).
+Dans un chat Roleplay, **Réglages du chat → Agents → Illustrator** (réglages du chat → Agents → Illustrator) propose un réglage **Illustrator crée** (ce que crée Illustrator).
 
 - **Pictures** (par défaut) : des images seulement.
 - **Pictures and clips** : Illustrator peut aussi transformer une nouvelle image en court clip quand le mouvement fait tout l'intérêt du moment, par exemple une scène d'action, une poursuite ou un objet qui se brise. Cela comprend les images que le narrateur demande avec `[illustrate]`. Il décrit lui-même le mouvement, en suivant les **Video prompting instructions** (instructions de prompt vidéo) du modèle vidéo. L'image s'affiche d'abord, puis le clip rejoint le même message lorsqu'il est prêt.
@@ -110,7 +110,7 @@ Les clips utilisent le modèle vidéo défini sous **Scene Videos** (vidéos de 
 **Video Run Interval** (intervalle des vidéos) apparaît dès qu'Illustrator crée des clips. C'est le nombre de messages, les tiens comme ceux de l'assistant, qui doivent passer après un clip avant le suivant. Il est distinct de **Image Run Interval**.
 
 - Avec **Clips only**, chaque exécution produit un clip, **Video Run Interval** fixe la fréquence d'exécution d'Illustrator, et **Image Run Interval** est masqué.
-- Un chat sans valeur utilise la valeur **Video Run Interval** de l'écran **Open Setup**, ou 5.
+- Un chat sans valeur utilise la valeur **Intervalle de génération vidéo** de l'écran **Ouvrir la configuration**, ou 5.
 - **0** : Illustrator ne crée aucun clip de lui-même, y compris pour les images demandées avec `[illustrate]`, qui reçoivent leur image à la place.
 - Une réponse reçoit au plus le nombre de clips fixé par **Videos per reply** (vidéos par réponse), sous **Settings → Media → Video Generation** (Paramètres → Médias → Génération de vidéos).
 - Tu peux toujours animer une image depuis la Gallery. Avec **Clips only**, le bouton **Illustrate** d'un message crée un clip.
@@ -131,8 +131,8 @@ Relancer Illustrator depuis le bouton **Illustrate** d'un message suit aussi **I
 Illustrator peint aussi des arrière-plans. Sur la carte Illustrator dans **Réglages du chat → Agents** :
 
 - **Générer les arrière-plans de scène** peint un arrière-plan quand l'histoire arrive dans un nouveau lieu, sauf si tu as déjà une image pour celui-ci.
-- **Versions météo des arrière-plans** repeint l'arrière-plan actuel selon la météo de l'histoire, en ne dessinant la pluie ou la neige animée que sur les fenêtres de la pièce.
-- **Versions horaires des fonds** repeint l’arrière-plan à l’aube, de jour, au coucher du soleil ou de nuit lorsque l’heure de l’histoire change.
+- **Variantes météo des arrière-plans** repeint l'arrière-plan actuel selon la météo de l'histoire, en ne dessinant la pluie ou la neige animée que sur les fenêtres de la pièce.
+- **Versions des arrière-plans selon l'heure de la journée** repeint l'arrière-plan à l'aube, de jour, au coucher du soleil ou de nuit lorsque l'heure de l'histoire change.
 - **Vérifications du modèle de décision** fait vérifier chaque réponse par un modèle de décision pour détecter un nouveau lieu, une nouvelle météo ou une nouvelle heure, sans attendre l’intervalle d’exécution.
 
 Les trois sont désactivés par défaut. Voir [Arrière-plans créés par Illustrator](scene-backgrounds.md).
@@ -152,13 +152,13 @@ Une vérification qui ne peut pas s'exécuter compte comme réussie : l'image es
 
 ## Plusieurs personnages avec NovelAI
 
-Quand le modèle d'image de l'agent Illustrator est NovelAI avec un modèle V4, V4.5 ou V5, le modèle qui rédige le prompt ajoute une description de personnage pour chaque personnage visible. Chaque description contient l'apparence, l'expression, la pose et la position approximative du personnage dans l'image. Marinara compare les descriptions à la liste des personnages de la scène, écarte celles qu'il ne peut pas associer et envoie les autres à NovelAI comme prompts de personnage natifs, à côté du prompt principal. Cela évite que les cheveux, les vêtements et les autres traits se mélangent entre les personnages. Les images issues du bouton **Illustrate** et de la commande `[illustrate]` d'un personnage reçoivent les mêmes descriptions.
+Quand le modèle d'image d'Illustrator est NovelAI sur un modèle V4, V4.5 ou V5, le modèle qui rédige le prompt ajoute une description par personnage visible, même s'il n'y en a qu'un. Chaque description contient l'apparence, la tenue, l'expression et la pose de ce personnage. Elle ne reçoit une position approximative dans le cadre que si la scène a une disposition claire ; sinon, NovelAI place les personnages lui-même. Marinara compare les descriptions à la liste des personnages de la scène, supprime celles qu'il ne peut pas associer, et envoie les autres à NovelAI sous forme de prompts natifs par personnage, à côté du prompt principal. Cela évite de mélanger les cheveux, les vêtements et les autres traits entre personnages. Les images créées avec **Illustrer** et avec la commande `[illustrate]` d'un personnage reçoivent les mêmes descriptions.
 
 V5 accepte jusqu'à 22 personnages. V4 et V4.5 en acceptent jusqu'à 6. S'il y a davantage de personnages visibles, les plus importants sont conservés et les autres deviennent des figurants anonymes à l'arrière-plan.
 
 Les traits fixes viennent du champ **Appearance**. S'il contient déjà des tags Danbooru, ils sont copiés tels quels. S'il est rédigé en prose, le modèle qui rédige le prompt le convertit en tags. Les vêtements viennent de la tenue actuelle du tracker de personnages quand celui-ci tourne, convertie elle aussi en tags.
 
-Avec **Attach Card Appearance** activé, ce modèle reçoit aussi le texte Appearance complet de chaque fiche et de chaque persona du chat, pour que les fiches longues ou regroupant plusieurs personnages ne soient pas tronquées. Les fiches de groupe qui décrivent plusieurs personnages sous la forme `[NAME] tags | [NAME] tags` sont listées personnage par personnage. Le modèle copie les traits fixes dans la description correspondante, considère les tags de vêtements de la fiche comme une valeur par défaut que le tracker ou la scène remplace, et ignore les personnages absents de la scène. Quand des descriptions reviennent, Marinara n'ajoute rien de plus. Sans description, c'est-à-dire dans le cas d'un seul personnage, la ligne d'apparence habituelle est ajoutée au prompt principal comme avant.
+Avec **Joindre l'apparence de la fiche** activé, ce modèle reçoit aussi le texte d'apparence complet de chaque fiche et de chaque persona du chat, pour que les fiches longues ou regroupant plusieurs personnages ne soient pas tronquées. Les fiches de groupe qui décrivent plusieurs personnages sous la forme `[NAME] tags | [NAME] tags` sont listées personnage par personnage. Le modèle copie les traits fixes dans la description correspondante, considère les tags de vêtements de la fiche comme une valeur par défaut que le tracker ou la scène remplace, et ignore les personnages absents de la scène. Quand des descriptions reviennent, Marinara ajoute une ligne d'apparence au prompt principal seulement pour un personnage visible que le rédacteur a laissé sans description. Quand le rédacteur omet toutes les descriptions, Marinara n'ajoute cette ligne que pour les personnages qu'il a indiqués comme visibles, et laisse de côté ceux dont les tags sont déjà dans le prompt principal.
 
 Aucun réglage n'est nécessaire. Les descriptions n'apparaissent qu'avec NovelAI sur son propre serveur : un proxy ou un autre service n'est donc pas concerné. Avec **Expose media prompts before sending** (afficher les prompts médias avant l'envoi) activé, la fenêtre de vérification liste les descriptions sous le prompt principal, en lecture seule. Modifie le prompt principal comme d'habitude.
 

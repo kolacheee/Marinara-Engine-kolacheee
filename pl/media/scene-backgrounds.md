@@ -7,7 +7,7 @@ Obrazy, które wgrywasz i wybierasz ręcznie, opisuje przewodnik [Biblioteka te�
 ## Zanim zaczniesz
 
 - Zainstaluj agenta **Illustrator** z **Biblioteka → Agenci**. Zobacz [Agent Illustrator](illustrator-agent.md).
-- Przypisz mu model obrazów: ustaw zadanie **Obrazy** w sekcji **Domyślne** na stronie Połączenia albo wybierz model na ekranie **Otwórz konfigurację** agenta Illustrator. Zobacz [Dostawcy generowania obrazów i konfiguracja](image-providers.md).
+- Przypisz mu model obrazów: ustaw zadanie **Obrazy** na stronie **Zadania** (**Zadania ›** na stronie Połączenia) albo wybierz model na ekranie **Otwórz konfigurację** agenta Illustrator. Zobacz [Dostawcy generowania obrazów i konfiguracja](image-providers.md).
 
 Malowane tła działają w czatach w trybie Roleplay i Game Mode, ale nie w trybie Conversation. W trybie Conversation aplikacja pokazuje komunikat "Scene background generation is available in Roleplay and Game modes."
 
@@ -51,7 +51,7 @@ Jeśli żadna nazwa nie pasuje i włączysz **Użyj ponownie tła z biblioteki, 
 Po włączeniu tej opcji tło podąża za pogodą w historii. Gdy przy gospodzie zaczyna padać, Illustrator przemalowuje jej tło, dodając deszcz na oknach. We wnętrzach animowany deszcz pada tylko za szybami, nigdy w całym pokoju.
 
 1. Otwórz **Ustawienia czatu → Agenci → Illustrator**.
-2. Włącz **Weather Versions of Backgrounds** (wersje teł dopasowane do pogody).
+2. Włącz **Warianty pogodowe teł** (wersje teł dopasowane do pogody).
 
 Potrzebny jest model obrazów, który potrafi zacząć od gotowego obrazu. Większość to potrafi, w tym OpenAI, Gemini, NovelAI i ComfyUI z wejściem obrazu. Przy modelu bez tej możliwości obraz pozostaje bez zmian.
 
@@ -73,7 +73,7 @@ Gdy obraz wnętrza po raz pierwszy otrzymuje wersję pogodową, Illustrator pyta
 
 ### Ponowne tworzenie obrazu pogody lub jego okien
 
-Gdy czat pokazuje wersję pogodową, w **Ustawienia czatu → Agenci → Illustrator** pod opcją **Weather Versions of Backgrounds** pojawia się wiersz nazwany według pogody, na przykład **This rain picture** (ten obraz z deszczem):
+Gdy czat pokazuje wersję pogodową, w **Ustawienia czatu → Agenci → Illustrator** pod opcją **Warianty pogodowe teł** pojawia się wiersz nazwany według pogody, na przykład **This rain picture** (ten obraz z deszczem):
 
 - **Remake picture** (utwórz obraz ponownie) maluje tę wersję pogodową od nowa na podstawie zwykłego obrazu.
 - **Remake windows** (utwórz okna ponownie) ponownie prosi model obrazów o maskę okien. Użyj tej opcji, gdy deszcz pada na poduszki albo omija okno.
@@ -108,7 +108,7 @@ W bibliotece wersje znajdują się pod podstawowym obrazem: karta pokazuje ich l
 
 Illustrator zwykle sprawdza scenę tylko w swoim interwale uruchamiania, więc nowe miejsce może czekać na tło przez kilka odpowiedzi. [Model decyzyjny](../connections/decision-models.md), czyli mały model odpowiadający tak lub nie, może zamiast tego sprawdzać każdą odpowiedź.
 
-Zanim zaczniesz: wybierz model decyzyjny w **Domyślne** na stronie Connections i włącz **Generuj tła scen**, **Warianty pogodowe teł**, **Wersje tła według pory dnia** lub ich dowolne połączenie.
+Zanim zaczniesz: wybierz model dla zadania **Decyzje** na stronie **Zadania** (**Zadania ›** na stronie Połączenia) i włącz **Generuj tła scen**, **Warianty pogodowe teł**, **Wersje tła według pory dnia** lub ich dowolne połączenie.
 
 1. Otwórz **Ustawienia czatu → Agenci → Illustrator**.
 2. W **Kontrole modelu decyzyjnego** wybierz jedną kontrolę, np. **Scena przeniosła się w nowe miejsce**, **Pogoda się zmieniła** lub **Zmieniła się pora dnia**, albo wszystkie włączone, np. **Nowe miejsce, zmiany pogody i pory dnia**. Widoczne są tylko kontrole włączonych ustawień. Domyślnie: **Wył.**.

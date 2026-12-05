@@ -13,15 +13,15 @@ Agentów włącza się osobno w każdym czacie, a nie przy postaci. Dwa czaty z 
 Zanim zaczniesz: najpierw zainstaluj agenta. Otwórz **Biblioteka → Agenci**, znajdź agenta w sekcji **Dostępne** i kliknij **Pobierz**. Zobacz [Instalowanie i aktualizowanie agentów](#install-and-update-agents).
 
 1. Otwórz czat.
-2. Otwórz **Chat Settings** (ustawienia czatu) i znajdź sekcję **Agents**.
-3. Włącz **Enable Agents** (włączenie agentów). To główny przełącznik: kiedy jest wyłączony, w tym czacie nie działa żaden agent.
+2. Otwórz **Ustawienia czatu** i znajdź sekcję **Agents**.
+3. Włącz **Włącz agentów**. To główny przełącznik: kiedy jest wyłączony, w tym czacie nie działa żaden agent.
 4. Kliknij **Add Agent** (dodanie agenta), otwórz grupę, do której należy agent (na przykład **Writer Agents** (agenci piszący) albo **Misc Agents** (pozostali agenci)), i wybierz go.
 
 Dodani agenci pojawiają się jako aktywni, każdy z małym przyciskiem usuwania. Agentów można dodawać i usuwać w każdej chwili.
 
 > **Uwaga:** Każdy tryb czatu pokazuje tylko agentów, którzy w nim działają. W trybie Conversation zainstalowane gry pojawiają się na liście wyboru gier, a **Calls** (rozmowy głosowe) dodaje kontrolki do paska narzędzi. W trybie Game Mode wybierz agentów podczas tworzenia gry albo dodaj ich później.
 
-Jeśli agent nie zadziałał, sprawdź, czy **Enable Agents** jest włączone, czy agent jest aktywny w tym czacie i czy jego tryb pasuje do czatu.
+Jeśli agent nie zadziałał, sprawdź, czy **Włącz agentów** jest włączone, czy agent jest aktywny w tym czacie i czy jego tryb pasuje do czatu.
 
 ### Więcej opcji w sekcji Agents
 
@@ -30,17 +30,17 @@ Te opcje są w tej samej sekcji **Agents**.
 - **Agent Menus** (menu agentów; tylko Roleplay): kliknij nazwę agenta, aby przejść do jego ustawień.
 - **Trackers Control** (sterowanie trackerami; tylko Roleplay): zwinięta karta z opisanymi niżej opcjami trackerów.
 - **Agent Suite**: otwiera podgląd, w którym można przeczytać i zmienić to, co agenci zapisali dla tego czatu.
-- **Review Agent Outputs** (przeglądanie wyników agentów): sprawia, że zmiany w lorebooku, podsumowaniu i karcie postaci czekają na twoje zatwierdzenie. W trybie Roleplay ta opcja jest w karcie **Trackers Control**. Zobacz [Zatwierdzanie zapisów agentów i Agent Suite](approvals-and-agent-suite.md).
+- **Przeglądaj wyniki agentów**: sprawia, że zmiany w lorebooku, podsumowaniu i karcie postaci czekają na twoje zatwierdzenie. W trybie Roleplay ta opcja jest w karcie **Trackers Control**. Zobacz [Zatwierdzanie zapisów agentów i Agent Suite](approvals-and-agent-suite.md).
 
 Opcje w karcie **Trackers Control**:
 
 - **Attach chat summaries** (dołączanie podsumowań czatu): domyślnie wyłączone. Dołącza zapisane podsumowania czatu do zapytań agentów, także przy ponowieniach. Nie usuwa podsumowań z głównej odpowiedzi ani nie zatrzymuje ich generowania. Agenci z dostępem do pełnego głównego promptu nadal mogą odczytać zawarte w nim podsumowania.
-- **Attach Lorebooks to Trackers** (dołączanie lorebooków do trackerów): agenci trackerów dostają też wpisy lorebooków użyte przy głównej odpowiedzi. Opcja pojawia się, gdy czat ma już agenta trackera.
+- **Dołączaj lorebooki do trackerów**: agenci trackerów dostają też wpisy lorebooków użyte przy głównej odpowiedzi. Opcja pojawia się, gdy czat ma już agenta trackera.
 - **Individual tracker schedule** (harmonogram poszczególnych trackerów): sprawia, że tracker nie uruchamia się po każdej odpowiedzi. Uruchamiasz go wtedy ręcznie z paska HUD (nakładki ze stanem na ekranie w trybie Roleplay).
 
 ### Lorebook referencyjny dla jednego agenta
 
-1. W **Chat Settings** otwórz **Agents**, a potem ustawienia agenta.
+1. W **Ustawienia czatu** otwórz **Agents**, a potem ustawienia agenta.
 2. Włącz **Attach lorebook for the specific agent** (dołącz lorebook dla tego agenta). Domyślnie ta opcja jest wyłączona.
 3. Wybierz książkę w polu **Reference lorebook** (lorebook referencyjny).
 
@@ -61,9 +61,21 @@ Każdy agent działa w jednym punkcie wokół odpowiedzi, nazywanym jego **pipel
 ## Jak sprawdzić, czy agent zadziałał
 
 - Agenci trackerów zapisują dane na pasku HUD i w panelach trackerów. Jeśli godzina, miejsce, nastrój albo statystyki się zmieniły, tracker zadziałał.
-- Sekcja **Agent activity** (aktywność agentów) w **Chat Settings** wymienia krótkie notatki od agentów. Jej ikona kręci się, gdy agenci pracują, a gdy któryś zawiedzie, pokazuje kropkę. Zobacz [Agent activity](../roleplay/getting-started.md#agent-activity).
+- Sekcja **Agent activity** (aktywność agentów) w **Ustawienia czatu** wymienia krótkie notatki od agentów. Jej ikona kręci się, gdy agenci pracują, a gdy któryś zawiedzie, pokazuje kropkę. Zobacz [Agent activity](../roleplay/getting-started.md#agent-activity).
 - Agenci **Prose Guardian** i **Continuity Checker** zmieniają tekst odpowiedzi. Oczyszczona albo poprawiona odpowiedź oznacza, że zadziałali.
 - Pełny ślad daje przełącznik **Debug mode** (tryb diagnostyczny) w **Ustawienia → Zaawansowane → Rozwiązywanie problemów**. Zapisuje on prompt i odpowiedź każdego agenta w konsoli serwera, a wpisy diagnostyczne agentów pojawiają się też w konsoli przeglądarki. Panel Cached prompt injections widać w zakładce **Injections** (wstawienia do promptu) w sekcji **Agent activity**.
+
+## Sprawdzanie, którego modelu używa każdy agent
+
+Każdy agent w panelu **Agenci** pokazuje model, którego używa podczas pracy, więc możesz sprawdzić wszystkich agentów bez otwierania ich edytorów. Gdy czat jest otwarty, grupa **W tym czacie** pokazuje jego agentów.
+
+- Etykieta przed modelem wskazuje, skąd pochodzi wybór modelu. **Zastąpienie** oznacza własne ustawienie **Zastąpienie połączenia** agenta. **Dziedziczone** oznacza model przypisany do zadania **Agenci** w panelu **Połączenia** albo model czatu. **Zastąpienie w czacie** oznacza model wybrany dla tego agenta w ustawieniach tego czatu.
+- **Jeśli zawiedzie** podaje model, który ma przejąć pracę, gdy model agenta zawiedzie, albo **brak**. Pokazuje konfigurację, która może różnić się od modelu użytego przy ostatniej odpowiedzi.
+- **Maks. liczba tokenów odpowiedzi** to największa liczba tokenów (małych kawałków tekstu), jaką agent może napisać w jednej odpowiedzi. Jeśli model dopuszcza mniej, wiersz pokazuje ten niższy limit obok ustawionej wartości. **Wiadomości w kontekście** określa, ile ostatnich wiadomości czatu agent czyta.
+- **Model: nie dotyczy** oznacza agenta, którego model wybiera własny workflow lub pakiet, jak **Gacha Forge**, albo agenta, który nie wywołuje modelu, jak **3D Avatars**.
+- Ostrzeżenie **Pominięto** oznacza, że agent nie działa, dopóki nie poprawisz jego modelu.
+
+Gdy model agenta zawiedzie i zastąpi go model z ustawienia **Jeśli zawiedzie**, powiadomienie wymienia agentów, model, który zawiódł, wraz z kodem błędu oraz model, który przejął pracę. **Napraw** otwiera panel **Połączenia**. **Ustawienia agenta** otwiera agenta. Gdy kilku agentów współdzieliło żądanie, **Panel agentów** otwiera zamiast tego ich listę.
 
 ## Pilnowanie kosztów
 

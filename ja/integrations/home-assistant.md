@@ -6,7 +6,7 @@
 
 この連携は、Home Assistantの中にインストールして、Marinaraサーバーと結び付ける小さなソフトウェアです。初回セットアップで、次のものを自動で作ります。ツールのアドレスをコピーしたり、ツールを手作業で設定したりする必要はありません。
 
-- カスタムツールの中に、スマートホーム用のツール(チャットの**Chat Settings → Function Calling**(チャット設定 → 関数呼び出し)にある**Functions**(関数)の一覧)。[カスタムツールと関数呼び出し](../extending/custom-tools.md)を参照してください。
+- カスタムツールの中に、スマートホーム用のツール(チャットの**チャット設定 → 関数呼び出し**にある**Functions**(関数)の一覧)。[カスタムツールと関数呼び出し](../extending/custom-tools.md)を参照してください。
 - **Home Assistant**という名前のエージェント1つ。チャットと並行して動くAIのヘルパーです。[エージェント: チャットを支えるAIヘルパー](../agents/agents-overview.md)を参照してください。
 - Home Assistant側からMarinaraを監視、操作するための、Home Assistantのエンティティー(デバイス、センサー、コントロール)。
 
@@ -59,7 +59,7 @@ WEBHOOK_LOCAL_URLS_ENABLED=true
 
 エージェントを作っても、すべてのチャットに付くわけではありません。スマートホームを操作したいチャットごとに追加してください。
 
-1. チャットを開き、**Chat Settings**(チャット設定)をクリックします。
+1. チャットを開き、**チャット設定**をクリックします。
 2. **Agents**セクションを開きます。
 3. **Home Assistant**エージェントを追加します。
 
@@ -146,8 +146,6 @@ automation:
 - `chat_id`: 対象のチャットです。空欄にすると、Primary Chatを使います。
 - `user_message`: 返信のターンに含める任意のメッセージです。
 
-<a id="troubleshooting"></a>
-
 ## トラブルシューティング
 
 ### セットアップ画面に接続できないと表示される
@@ -160,11 +158,11 @@ Webhookの呼び出しがブロックされている可能性が高いです。`
 
 ### ツールがFunctionsに出てこない
 
-**Marinara Sync HA Tools**を押すか、Home Assistantを再起動してから、チャットの**Chat Settings → Function Calling → Add Functions**(チャット設定 → 関数呼び出し → 関数を追加)を確認します。
+**Marinara Sync HA Tools**を押すか、Home Assistantを再起動してから、チャットの**チャット設定 → 関数呼び出し → 関数を追加**を確認します。
 
 ### Home Assistantエージェントがチャットに出てこない
 
-MarinaraのAgentsにエージェントがあるか確認します。ない場合は、**Marinara Sync HA Tools**を押して作り直します。そのあと**Chat Settings → Agents**(チャット設定 → エージェント)で追加します。
+MarinaraのAgentsにエージェントがあるか確認します。ない場合は、**Marinara Sync HA Tools**を押して作り直します。そのあと**チャット設定 → エージェント**で追加します。
 
 ### Webhookのアドレスを手動で調べる
 

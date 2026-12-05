@@ -21,15 +21,15 @@ Marinara enregistre ton microphone ou ta caméra dans ton navigateur. Selon le m
 **Avant de commencer :** tu as besoin d'un chat Conversation avec au moins un personnage, et d'un compte pour le modèle qui écrit les réponses (voir [Se connecter à un fournisseur d'IA](../connections/connecting-to-a-provider.md)).
 
 1. Facultatif : configure Text to Speech (voir [Configurer Text to Speech](#set-up-text-to-speech)). Sans lui, chaque personnage rejoint en texte seulement.
-2. Ouvre le chat, puis ouvre **Chat Settings → Agents → Calls**.
+2. Ouvre le chat, puis ouvre **Réglages du chat → Agents → Calls**.
 3. Active **Audio/Video Calls**. Un bouton d'appel apparaît à côté du nom de la conversation.
 4. Active **Call Audio Pipeline**. Aucun appel ne peut démarrer sans lui, même si tu ne fais que parler ou écouter. Il active aussi le microphone.
 5. Choisis un **Audio input mode** (ci-dessous).
 6. Clique sur **Start call**.
 
-Si ça n'a pas marché : quand tu vois "Conversation call audio is not enabled in Chat Settings", **Call Audio Pipeline** est désactivé. C'est un réglage global, donc l'activer dans un chat l'active pour tous les appels Conversation.
+Si ça n'a pas marché : quand tu vois "Conversation call audio is not enabled in Chat settings", **Call Audio Pipeline** est désactivé. C'est un réglage global, donc l'activer dans un chat l'active pour tous les appels Conversation.
 
-Pour un nouveau chat, termine d'abord l'assistant de configuration, puis ouvre les **Chat Settings** de ce chat. Les réglages d'appel s'affichent seulement quand Calls est installé.
+Pour un nouveau chat, termine d'abord la page de configuration, puis ouvre les **Réglages du chat** de ce chat. Les réglages d'appel s'affichent seulement quand Calls est installé.
 
 Deux interrupteurs se ressemblent mais font des choses différentes :
 
@@ -42,7 +42,7 @@ L'interrupteur principal **Commands** dans la même section doit être activé p
 
 Text to Speech décide quels personnages peuvent parler et avec quelle voix. Lis [Configuration de Text to Speech (TTS)](../media/tts-setup.md) pour le guide complet. En bref :
 
-1. Ouvre **Connexions** et clique sur la ligne **Voix** dans l'encadré **Tâches**.
+1. Ouvre **Connexions** et clique sur la ligne **Voix** sur la page **Tâches**.
 2. Choisis un modèle vocal ou un service vocal. Ce choix active la synthèse vocale. Le compte de ce modèle fournit la clé et l'adresse.
 3. Clique sur l'engrenage de la ligne **Voix** pour ouvrir **Réglages de Voix**.
 4. Dans **Qui parle**, choisis une **Voix partagée**, ou attribue aux personnages et aux personas leurs propres voix sous **Voix des personnages et des personas**. Des voix par personnage rendent les appels de groupe plus faciles à suivre.
@@ -96,7 +96,7 @@ La soundboard a quatre sons intégrés que tu ne peux pas supprimer : **Soft Chi
 
 ## Présence vidéo des personnages
 
-Cette partie est facultative et avancée. **Character video presence** remplace une tuile d'avatar fixe par un clip en boucle du personnage fait par IA. Elle est désactivée par défaut. L'interrupteur est dans **Chat Settings → Agents → Calls**.
+Cette partie est facultative et avancée. **Character video presence** remplace une tuile d'avatar fixe par un clip en boucle du personnage fait par IA. Elle est désactivée par défaut. L'interrupteur est dans **Réglages du chat → Agents → Calls**.
 
 **Avant de commencer :** ajoute un compte Video Generation dans **Connections**, et marque-en un comme **Default for Videos** ou choisis-en un à chaque fois.
 
@@ -141,7 +141,7 @@ Si ça n'a pas marché : sur une build Lite de Marinara, tu vois "Local Whisper 
 
 Si Local Whisper a du mal avec ta langue ou ton accent, envoie plutôt ta voix à un autre serveur de reconnaissance vocale. Tout serveur qui accepte le format de reconnaissance vocale d'OpenAI (l'adresse `/audio/transcriptions`) convient, que tu l'exécutes toi-même ou que tu utilises un service comme OpenAI ou Groq.
 
-1. Ouvre **Connexions** et clique sur l'engrenage de la ligne **Dictée** dans l'encadré **Tâches**. Les réglages du serveur de **Reconnaissance vocale** s'y trouvent. Ils sont masqués tant que Calls n'est pas installé.
+1. Ouvre **Connexions** et clique sur l'engrenage de la ligne **Dictée** sur la page **Tâches**. Les réglages du serveur de **Reconnaissance vocale** s'y trouvent. Ils sont masqués tant que Calls n'est pas installé.
 2. Saisis le champ **Server URL**, par exemple `http://localhost:8000/v1`.
 3. Saisis une **API key** si le serveur en a besoin. Elle est enregistrée chiffrée et affichée masquée.
 4. Saisis le **Model** que ton serveur utilise. Laisse vide pour envoyer `whisper-1`.
@@ -175,7 +175,7 @@ Un réglage global modifié dans un chat change tous les chats Conversation. **G
 
 ## Commandes pendant un appel
 
-Les personnages utilisent pendant un appel les mêmes commandes masquées que dans les messages normaux. Chacune a besoin de son interrupteur dans **Chat Settings → Agents → Commands** et de l'interrupteur principal **Commands** activé. Voir [Choisir quelles Commands un personnage peut utiliser](getting-started.md#choose-which-commands-a-character-can-use). Elles fonctionnent en silence et ne sont jamais dites à voix haute.
+Les personnages utilisent pendant un appel les mêmes commandes masquées que dans les messages normaux. Chacune a besoin de son interrupteur dans **Réglages du chat → Agents → Commandes** et de l'interrupteur principal **Commandes** activé. Voir [Choisir quelles Commands un personnage peut utiliser](getting-started.md#choose-which-commands-a-character-can-use). Elles fonctionnent en silence et ne sont jamais dites à voix haute.
 
 Deux commandes de plus fonctionnent pendant un appel : **Soundboard** (un personnage joue un son de la soundboard) et la commande qui permet à un personnage de quitter l'appel, ou d'y mettre fin pour tout le monde. **Notes** et **Influence** apparaissent seulement quand le chat a un chat connecté (voir [Chats connectés](../chats/connected-chats.md)). Un selfie a besoin d'un **Selfie model** (voir [Selfies](selfies.md)). Certaines commandes ajoutent une petite entrée au chat de l'appel, comme "sent a selfie" avec l'image.
 
@@ -198,6 +198,6 @@ Quand un appel se termine, une fiche apparaît dans la Conversation. Son titre e
 ## Guides associés
 
 - [Configuration de Text to Speech (TTS)](../media/tts-setup.md)
-- [Configuration du modèle intégré](../connections/local-model.md)
+- [Configurer Sidecar](../connections/local-model.md)
 - [Sprites de personnages (expressions et en pied)](../characters/sprites.md)
 - [Mode Conversation : premiers pas](getting-started.md)

@@ -4,15 +4,16 @@ Un persona est la fiche de personnage qui te représente dans un chat : ton nom,
 
 ## Créer un persona
 
-1. Clique sur **Personas** dans la barre de navigation supérieure. Si tu ne le vois pas, ouvre d'abord **More** (plus).
-2. Clique sur **New** (nouveau). La fenêtre **Create Persona** (créer un persona) s'ouvre.
-3. Saisis un nom dans **Name** (nom). C'est le seul champ obligatoire.
-4. Clique sur **Create** (créer).
+1. Ouvre **Bibliothèque**, puis **Personas**.
+2. Clique sur **Nouveau persona** en haut. La fenêtre **Créer un persona** s'ouvre. (La tuile **Nouveau persona** de la grille propose aussi un modèle.)
+3. Si tu le souhaites, clique sur l'image ronde pour choisir un avatar, comme lorsque tu crées un personnage.
+4. Saisis un nom dans **Nom \***. C'est le seul champ obligatoire.
+5. Clique sur **Créer un persona**.
 
 Le persona est créé avec une description vide et s'ouvre dans le Persona Editor (éditeur de persona).
 
-5. Ouvre l'onglet **Card** (fiche) et écris ta **Description** : ton nom, ton apparence et ta façon d'agir.
-6. Clique sur **Save** (enregistrer) dans l'en-tête.
+5. Sous **Fiche**, écris ta **Description** : ton nom, ton apparence et ta façon d'agir.
+6. Clique sur **Enregistrer** en haut.
 
 Sélectionne-le ensuite dans le chat où tu veux l'utiliser. Voir [Choisir ton persona dans un chat](choosing-your-persona.md).
 
@@ -24,7 +25,7 @@ La macro `{{user}}` est un espace réservé. Marinara la remplace par le nom du 
 
 ## La page Personas
 
-Ouvre **Bibliothèque → Personas**. Elle fonctionne comme la [page Personnages](library-organization.md#the-characters-page) : fiches avec portrait, **Importer**, **Nouveau persona** (vide ou à partir d'un modèle), un champ de recherche avec le bouton **Tags** à côté, **Modifiés récemment**, le menu de tri (**De A à Z**, **De Z à A**, **Plus récents**, **Plus anciens**, **Mon ordre**) et trois tailles de fiche. Clique sur une fiche pour ouvrir le persona dans le Persona Editor.
+Ouvre **Bibliothèque → Personas**. Elle fonctionne comme la [page Personnages](library-organization.md#the-characters-page) : fiches avec portrait, **Importer**, **Nouveau persona** (vide ou à partir d'un modèle), un champ de recherche, le menu de tri (**De A à Z**, **De Z à A**, **Récents**, **Plus récents**, **Plus anciens**, **Le plus de tokens**, **Le moins de tokens**, **Mon ordre**) et les tailles de fiche. Contrairement à la page Personnages, elle n'a pas de bouton **Tags**. Clique sur une fiche pour ouvrir le persona dans le Persona Editor.
 
 Les mêmes outils que sur la page Characters fonctionnent ici : **⋯** sur une fiche (**Duplicate**, **Move to folder**, **Export**, **Select**, **Delete**), le glissement des fiches dans **My order**, **New folder**, et **Select** pour exporter ou supprimer plusieurs personas à la fois dans `marinara-personas.zip`. Voir [Actions d'une fiche](library-organization.md#a-cards-actions).
 
@@ -33,7 +34,7 @@ Les mêmes outils que sur la page Characters fonctionnent ici : **⋯** sur une 
 Le panneau classique **Personas** affiche les mêmes dossiers et le même ordre sous forme de liste. Clique sur une ligne pour ouvrir ce persona dans le Persona Editor.
 
 | Contrôle | Ce qu'il fait |
-| --- | --- |
+| ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Download** (télécharger) | Ouvre le [Card Browser](bot-browser.md), où tu trouves aussi des personas sur PlotLight. |
 | **Open Library** (ouvrir la bibliothèque) | Ouvre la Persona Library en pleine page, avec la même grille et le même aperçu que la Character Library. |
 | **New** | Crée un persona. |
@@ -48,31 +49,32 @@ En **Manual order**, fais glisser une ligne, ou appuie sur <kbd>Alt</kbd>+<kbd>U
 
 ## Le Persona Editor
 
-Ouvrir un persona remplace la zone de chat par le Persona Editor en pleine page. L'en-tête contient :
+Le Persona Editor s'ouvre sous forme de page dans son propre onglet. Le chemin en haut affiche **Bibliothèque › Personas ›** suivi du nom du persona ; clique sur **Personas** pour revenir à la liste. En haut de la page, tu trouves :
 
-- Une flèche **Back** (retour).
-- La tuile d'avatar. Clique dessus pour téléverser une image. Si une connexion de génération d'images est configurée, un bouton baguette peut aussi en générer une.
-- Le champ de nom et un champ de commentaire, pour une courte étiquette comme `Modern AU version`.
-- **Save**, désactivé tant que tu n'as rien modifié.
-- Le menu **…** (**Plus d'actions**), avec **Demander à Professor Mari**, **Exporter le persona**, **Ajouter le persona comme personnage**, **Dupliquer le persona** et **Supprimer le persona**.
+- **Enregistrer**. Il affiche **Enregistré** quand il n'y a rien à enregistrer, et **Modifications non enregistrées** avec un bouton **Enregistrer** après une modification. <kbd>Ctrl</kbd>+<kbd>S</kbd> (<kbd>Cmd</kbd>+<kbd>S</kbd> sur Mac) enregistre aussi.
+- Le menu **⋯** (**Plus d'actions**), avec **Demander à Professor Mari**, **Exporter le persona**, **Déplacer vers Personnages**, **Ajouter le persona comme personnage**, **Dupliquer le persona** et **Supprimer le persona**.
 
-Quitter l'éditeur enregistre d'abord tes modifications. Si l'enregistrement échoue, l'éditeur reste ouvert avec ton brouillon.
+À gauche se trouvent l'avatar (**Ajouter une image** et **Téléverser** ; si une connexion de génération d'images est configurée, un bouton baguette en génère aussi un), un champ de titre ou de commentaire pour une courte étiquette comme `Modern AU version`, les tags, **Demander à Professor Mari** et **Aide-moi à remplir ceci**.
 
-Les onglets sont, dans l'ordre, **Metadata** (métadonnées), **Card**, **Convo**, **Lorebook**, **Images**, **Colors** (couleurs) et **Stats** (caractéristiques). Chaque onglet mène à sa section d'un même long formulaire.
+Rien ne s'enregistre automatiquement. Si tu quittes l'éditeur avec des modifications non enregistrées, Marinara te demande d'abord de choisir : **Enregistrer**, **Ne pas enregistrer** ou **Continuer à modifier**.
+
+**Sur ce persona** liste les parties du persona : **Fiche** (avec **Description**), **Lorebook** et **Détails**. Clique sur l'une d'elles pour y accéder. Les autres parties ont un **+** : **Images**, **Couleurs**, **Profil Conversation**, **Caractéristiques de Roleplay** et **Game Mode**. Clique sur l'une d'elles pour l'ajouter à la page.
+
+Dans une fenêtre très large, l'éditeur de persona affiche le même **Inspecteur** à côté des champs que le Character Editor (voir [L'inspecteur dans une fenêtre très large](creating-and-editing-characters.md#the-inspector-on-a-very-wide-window)). Son **Aperçu** montre les champs **Description**, **Personnalité**, **Apparence** et **Passé** du persona, avec `{{user}}` remplacé par le nom du persona, ainsi que **Chats avec ce persona**.
 
 L'éditeur de persona fonctionne comme le [Character Editor](creating-and-editing-characters.md). Les notes ci-dessous couvrent ce qui diffère.
 
-| Onglet | Notes propres aux personas |
-| --- | --- |
-| **Metadata** | Les informations d'identité et de bibliothèque. Voir la liste sous ce tableau. |
-| **Card** | Voir [Onglet Card](#card-tab) plus bas. |
-| **Convo** | Des champs utilisés uniquement en mode Conversation. Voir [Profils du mode Conversation](../conversation/profiles.md). |
+| Partie | Notes propres aux personas |
+| ------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Détails** | Les informations d'identité et de bibliothèque. Voir la liste sous ce tableau. |
+| **Fiche** | Voir [Fiche](#card) plus bas. |
+| **Profil Conversation** | Des champs utilisés uniquement en mode Conversation. Voir [Profils du mode Conversation](../conversation/profiles.md). |
 | **Lorebook** | Rattache des entrées de lorebook qui s'activent quand ce persona est dans le chat. Voir [Vue d'ensemble des lorebooks](../lorebooks/overview.md). |
 | **Images** | **Fiche de personnage**, **Sprites** (illustrations en pied pour le Game Mode et le Roleplay, avec **Facial Expressions** (expressions du visage), **En pied**, **Clips** et **Téléverser un dossier**) et **Galerie** (images et vidéos de référence, avec **Téléverser des images de persona** et **Téléverser des vidéos de persona**). Voir [Sprites de personnage](sprites.md) et [Galeries de personnages et de personas](galleries.md). |
 | **Colors** | Les couleurs du nom, des dialogues et de la bulle de message. Voir [Couleurs des personnages et Caractéristiques de Roleplay](colors-and-stats.md). |
-| **Stats** | Les barres d'état et les attributs RPG. Voir [Onglet Stats](#stats-tab) plus bas. |
+| **Caractéristiques de Roleplay** et **Game Mode** | Les barres d'état, les attributs RPG et les blocs de Game Mode. Voir [Caractéristiques de Roleplay et Game Mode](#roleplay-stats-and-game-mode) plus bas. |
 
-L'onglet **Metadata** affiche :
+**Détails** (dont la section s'intitule **Métadonnées**) affiche :
 
 - **Persona ID**, avec **Copy** (copier).
 - Le recadrage de l'avatar.
@@ -84,50 +86,47 @@ L'onglet **Metadata** affiche :
 - **Tags**.
 - **Creator Notes** (notes du créateur), jamais envoyées à l'IA.
 
-<a id="card-tab"></a>
+### Fiche
 
-### Onglet Card
-
-L'onglet **Card** contient les champs qui te décrivent à l'IA. Chacun affiche en direct une estimation du nombre de tokens (un token est un petit morceau de texte).
+**Fiche** contient les champs qui te décrivent à l'IA. **Description** est toujours affiché ; les autres champs apparaissent d'abord comme des boutons **+** en dessous. Chacun affiche une estimation du nombre de tokens.
 
 | Champ | Quoi écrire | Envoyé à l'IA |
-| --- | --- | --- |
+| -------------------- | ----------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
 | **Summary** (résumé) | Une présentation pour la bibliothèque et les aperçus. | Non |
 | **Description** | Ton identité générale et ton rôle. | Dans chaque prompt |
 | **Personality** (personnalité) | Tempérament, comportement, façons de parler. | Oui |
 | **Backstory** (passé) | Histoire, origines, relations. | Oui |
 | **Appearance** (apparence) | Physique, vêtements, détails visuels. | Oui |
 | **Scenario** (scénario) | Ta situation par défaut dans les roleplays. | Oui |
-| **Public Face** (face publique) | La fiche sans ses parties privées. | Seulement via `{{personaPublicFace}}`, ou avec la source **Persona** d'un agent réglée sur **Public Face** |
-| **Example Dialogue** (exemples de dialogue) | Des exemples d'échanges. Sépare-les avec `<START>`. Utilise `{{user}}` pour ton persona et `{{char}}` pour l'autre personnage. | Oui |
+| **Résumé public** | La fiche sans ses parties privées. | Seulement via `{{personaPublicFace}}`, ou avec la source **Persona** d'un agent réglée sur **Résumé public** |
+| **Exemple de dialogue** | Des exemples d'échanges. Sépare-les avec `<START>`. Utilise `{{user}}` pour ton persona et `{{char}}` pour l'autre personnage. | Oui |
 
-L'onglet **Tags d'image** de **Apparence** et **Profil public** fonctionnent comme pour les personnages. Voir [Onglet Fiche](creating-and-editing-characters.md#card-tab). Les zones de texte prennent en charge les macros.
+L'onglet **Tags d'image** de **Apparence**, avec ses **Tags négatifs**, et **Résumé public** fonctionnent comme pour les personnages. Voir [Fiche](creating-and-editing-characters.md#card). Les zones de texte prennent en charge les macros.
 
 Ces fonctions marchent comme sur les personnages, avec le persona pour sujet :
 
 - Le bouton baguette au-dessus de chaque champ l'écrit pour toi. Voir [Écrire un champ de la fiche avec la baguette](creating-and-editing-characters.md#write-a-card-field-with-the-wand).
-- **Add Alternative Field** (ajouter un champ alternatif), sous chaque champ, donne une autre version du champ à certains chats. La liste **Active in** (actif dans) ne montre que les chats qui utilisent ce persona, et les affectations sont suspendues quand un chat choisit un autre persona. Tu peux nommer chaque alternative et passer de l'une à l'autre depuis **Chat Settings → Card Field Alternatives** (réglages du chat → alternatives des champs de la fiche). Voir [Utiliser un champ alternatif dans certains chats](creating-and-editing-characters.md#use-an-alternative-field-in-selected-chats).
-- **Version history** (historique des versions) se trouve dans l'onglet **Metadata**. Avant ta première modification, il affiche `Previous persona states will appear here after the next edit.` **Reset** (réinitialiser) supprime tous les instantanés et remet la version à 1.0. Voir [Historique des versions](creating-and-editing-characters.md#version-history).
+- La **Garde-robe** sous **Apparence** contient les tenues et transformations qu'un chat peut choisir dans **Réglages du chat → Garde-robe**. Voir [Habiller un personnage avec la garde-robe](creating-and-editing-characters.md#dress-a-character-with-the-wardrobe).
+- **Ajouter un champ alternatif**, sous chaque champ, donne une autre version du champ à certains chats. La liste **Actif dans** ne montre que les chats qui utilisent ce persona, et les affectations sont suspendues quand un chat choisit un autre persona. Tu peux nommer chaque alternative et passer de l'une à l'autre depuis **Réglages du chat → Alternatives des champs de la fiche**. Voir [Utiliser un champ alternatif dans certains chats](creating-and-editing-characters.md#use-an-alternative-field-in-selected-chats).
+- **Historique des versions** se trouve sous **Détails**. Avant ta première modification, il affiche `Previous persona states will appear here after the next edit.` **Réinitialiser** supprime tous les instantanés et remet la version à 1.0. Voir [Historique des versions](creating-and-editing-characters.md#version-history).
 
-<a id="stats-tab"></a>
+### Caractéristiques de Roleplay et Game Mode
 
-### Onglet Stats
-
-L'onglet **Stats** comporte deux blocs distincts. Tous deux alimentent le HUD, le panneau de caractéristiques affiché à l'écran pendant un chat.
+**Caractéristiques de Roleplay** comporte deux blocs distincts. Tous deux alimentent le HUD, le panneau de caractéristiques affiché à l'écran pendant un chat.
 
 - **Enable Persona Stats** (activer les caractéristiques du persona) active les barres d'état, des jauges pour des besoins comme la faim et l'humeur. Au départ, il y a Satiety, Energy, Hygiene et Mood, chacune à 100 sur 100. L'agent **Persona Stats** les ajuste au fil de l'histoire.
 - **Enable Roleplay Stats** (Activer les Caractéristiques de Roleplay) active les Pools (des barres comme HP et MP) et les Attributes (des nombres comme la force). Les deux sont expliqués dans [Couleurs des personnages et Caractéristiques de Roleplay](colors-and-stats.md). Au départ, HP et MP sont à 100 sur 100, et STR, DEX, CON, INT, WIS et CHA à 10. Ces valeurs sont envoyées avec le persona pour le combat et le Game Mode, ainsi que pour les jets facultatifs. Les agents ne les mettent pas à jour.
 
-Un bloc **Game Mode Icon** (icône de Game Mode) définit l'image de ton pion dans un combat en Game Mode. Voir [Icône de Game Mode](colors-and-stats.md#game-mode-icon). Quand un ensemble de règles de Game Mode (des règles pour des jeux façon jeu de table) est installé, un bloc **Ruleset sheets** (fiches d'ensembles de règles) contient ta configuration de départ pour cet ensemble. Voir [Fiches d'ensembles de règles](colors-and-stats.md#ruleset-sheets). Les valeurs que tu définis servent de valeurs de départ par défaut pour les nouveaux chats.
+Sous **Game Mode**, un bloc **Icône de Game Mode** définit l'image de ton pion dans un combat en Game Mode. Voir [Icône de Game Mode](colors-and-stats.md#game-mode-icon). Quand un ensemble de règles de Game Mode (des règles pour des jeux façon jeu de table) est installé, un bloc **Fiches d'ensemble de règles** (fiches d'ensembles de règles) contient ta configuration de départ pour cet ensemble. Voir [Fiches d'ensembles de règles](colors-and-stats.md#ruleset-sheets). Les valeurs que tu définis servent de valeurs de départ par défaut pour les nouveaux chats.
 
 ## Importer et exporter des personas
 
-Pour importer, clique sur **Import** dans le panneau **Personas**. La fenêtre **Import Persona** accepte les fichiers `.marinara` et `.json`, y compris plusieurs à la fois. Un fichier Marinara restaure l'intégralité des détails, les sprites et la structure de la galerie. Un fichier JSON générique venu d'un autre outil est transposé champ par champ dans un nouveau persona. Le nom est obligatoire. Chaque fichier affiche une marque de réussite ou d'échec.
+Pour importer, clique sur **Importer** sur la page **Personas**. La fenêtre **Import Persona** accepte les fichiers `.marinara` et `.json`, y compris plusieurs à la fois. Un fichier Marinara restaure l'intégralité des détails, les sprites et la structure de la galerie. Un fichier JSON générique venu d'un autre outil est transposé champ par champ dans un nouveau persona. Le nom est obligatoire. Chaque fichier affiche une marque de réussite ou d'échec.
 
-Pour exporter, clique sur **…**, puis sur **Exporter le persona** dans l'éditeur, ou utilise **Export** (exporter) en mode sélection. La fenêtre **Export Persona** propose deux formats :
+Pour exporter, clique sur **⋯**, puis sur **Exporter le persona** dans l'éditeur, ou utilise **Exporter** en mode sélection. La fenêtre **Exporter le persona** propose deux formats :
 
 | Format | Ce que tu obtiens |
-| --- | --- |
+| ------------------- | ----------------------------------------------------------------------------------------------------------------- |
 | **Marinara Native** | Tous les détails du persona propres à Marinara, les sprites et les lorebooks attachés. Sers-t'en pour déplacer un persona d'une installation de Marinara à une autre. |
 | **Compatible JSON** | Uniquement les champs de persona simples, pour les autres outils. |
 
@@ -135,13 +134,27 @@ Un export groupé télécharge un seul zip, avec un fichier par persona.
 
 ## Dupliquer ou supprimer un persona
 
-Pour dupliquer, clique sur **Duplicate** dans une ligne ou sur **Dupliquer le persona** dans le menu **…** de l'éditeur. La copie s'appelle "{original name} (Copy)" et garde tous les champs de fiche, les couleurs, les caractéristiques et les champs Convo. Aucun chat ne change de persona.
+Pour dupliquer, clique sur **Dupliquer** dans une ligne ou sur **Dupliquer le persona** dans le menu **⋯** de l'éditeur. La copie s'appelle "{original name} (Copy)" et garde tous les champs de fiche, les couleurs, les caractéristiques et les champs Convo. Aucun chat ne change de persona.
 
 Pour supprimer, clique sur **Delete** dans une ligne ou sur **Delete persona** dans l'éditeur, puis confirme. Tu ne peux pas annuler la suppression. Pour en supprimer plusieurs, clique sur **Select**, coche les personas et utilise **Delete** dans la barre de sélection. Si une suppression échoue, ces personas restent sélectionnés pour que tu puisses réessayer.
 
+## Déplacer une fiche entre Personnages et Personas
+
+**Déplacer vers Personnages**, dans le menu **…** du Persona Editor, et **Déplacer vers Personas**, dans celui du Character Editor, rangent la même fiche dans l'autre bibliothèque. Rien n'est copié : la fiche conserve ses chats, sa galerie, ses versions, ses lorebooks et sa voix, et l'éditeur reste ouvert sur elle.
+
+- Les modifications non enregistrées sont d'abord enregistrées. Si l'enregistrement échoue, la fiche reste à sa place.
+- Les dossiers appartiennent à une seule bibliothèque : la fiche quitte donc ses dossiers.
+- Un message propose **Annuler** pendant quelques secondes. Il remet la fiche dans sa bibliothèque et ses dossiers d'origine.
+- Professor Mari reste un personnage.
+- Dans un chat où tu incarnes la fiche, tu continues à l'incarner, désormais depuis sa nouvelle bibliothèque. Ses lorebooks, sa tenue
+  et son historique de messages dans ce chat restent associés à la fiche.
+- Un Game conserve son joueur après un déplacement. Le joueur d'un nouveau Game doit toujours provenir de tes personas.
+
+Pour garder la fiche et créer plutôt une copie indépendante dans l'autre bibliothèque, utilise **Ajouter le persona comme personnage** ou **Importer le personnage comme persona**.
+
 ## Ajouter un persona comme personnage
 
-**Ajouter le persona comme personnage**, dans le menu **…** de l'en-tête de l'éditeur, crée une nouvelle fiche parmi tes personnages. Elle reprend le nom, la description, la personnalité, le scénario, le passé, l'apparence, les tags, le créateur, la version et l'avatar. Le persona reste tel quel. Pour modifier la nouvelle fiche, voir [Créer et modifier des personnages](creating-and-editing-characters.md).
+**Ajouter le persona comme personnage**, dans le menu **⋯** de l'éditeur, crée une nouvelle fiche parmi tes personnages. Elle reprend le nom, la description, la personnalité, le scénario, le passé, l'apparence, les tags, le créateur, la version et l'avatar. Le persona reste tel quel. Pour modifier la nouvelle fiche, voir [Créer et modifier des personnages](creating-and-editing-characters.md).
 
 ## Guides associés
 

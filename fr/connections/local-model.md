@@ -1,18 +1,18 @@
-# Configuration du modèle intégré
+# Configuration de Sidecar
 
-Le **Built-in model** (modèle intégré) est un petit modèle d'IA que Marinara télécharge et fait tourner sur ton propre ordinateur. Il ne demande ni clé API (un code secret, un peu comme un mot de passe) ni compte en ligne, et rien ne quitte ton ordinateur.
+**Sidecar** est le modèle intégré : un petit modèle d'IA que Marinara télécharge et exécute sur l'ordinateur où Marinara tourne. Il n'a besoin ni de clé API ni de compte en ligne, et rien ne quitte cet ordinateur. Quand tu ouvres Marinara depuis un téléphone, Sidecar tourne toujours sur l'ordinateur, pas sur le téléphone.
 
 Comme il est petit, il convient au travail d'assistance en arrière-plan : les agents trackers (des assistants qui gardent la trace des détails de l'histoire), les effets de scène en Game Mode, les embeddings des lorebooks, ces recueils de faits sur ton univers, et les vérifications de décision. Il est trop faible pour un bon roleplay ou pour les retouches de Professor Mari. Pour ça, utilise un compte plus puissant. Voir [Se connecter à un fournisseur d'IA](connecting-to-a-provider.md).
 
-Si la carte **Built-in model** n'apparaît pas, tu as une installation "Lite", une build allégée sans le runtime local.
+Si **Sidecar** n'apparaît pas dans **Sur cet appareil**, tu as une installation "Lite", une build allégée sans l'environnement d'exécution local.
 
-## Télécharger le modèle intégré
+## Télécharger Sidecar
 
 Avant de commencer, vérifie que tu as assez d'espace disque libre et de mémoire (RAM) pour le modèle. Les tailles sont dans le tableau plus bas.
 
 1. Ouvre **Library → Connections** (Bibliothèque → Connexions).
-2. Repère **Built-in model** sous **On this device** (sur cet appareil). Il affiche **Not downloaded**.
-3. Clique sur la ligne, ou sur **Set up** (configurer). Une fenêtre intitulée **Built-in model** s'ouvre.
+2. Clique sur **Nouvelle connexion**, puis sur **Sidecar** (avec l'étiquette **Sur cet appareil**). Une fenêtre intitulée **Sidecar** s'ouvre.
+3. Lis **Que peut-il faire ?** si tu hésites. Sidecar convient aux tâches en arrière-plan, mais il est trop petit pour le roleplay ou Professor Mari.
 4. Sous **Which model?** (quel modèle ?), choisis un modèle. **Gemma 4 E2B — Q8 (Best Quality)** porte l'étiquette **Recommended**. Si ton ordinateur a peu de mémoire, choisis **Q4_K_M**. Il demande environ 3,4 Go de RAM au lieu de 5,4 Go.
 5. Clique sur le bouton **Download** en bas. Il affiche la taille du modèle, par exemple **Download 5.0 GB**.
 6. Patiente. La fenêtre affiche trois étapes : **Install runtime** (installer le runtime), **Download model** (télécharger le modèle) et **Start and test** (démarrer et tester). Un runtime est le programme qui exécute le modèle. Marinara l'installe d'abord s'il manque.
@@ -27,7 +27,10 @@ Si ça n'a pas marché :
 - **Local runtime failed to start.** Voir [Dépannage](#troubleshooting).
 - **Download failed.** La fenêtre affiche l'erreur. Vérifie ta connexion internet et l'espace disque libre, puis clique de nouveau sur le bouton de téléchargement.
 
-Tu peux aussi ouvrir cette fenêtre depuis la page Connections : **Modèle intégré** figure sous **Sur cet appareil**.
+Tu peux aussi partir de la page Connexions. Sous **Sur cet appareil**, **Sidecar** indique **Non téléchargé** :
+
+- Clique sur **Télécharger** sur la ligne pour télécharger tout de suite le modèle Q4, plus petit.
+- Ou clique sur la ligne. Sa page affiche **Modèle** avec les boutons **Q8** et **Q4**, ainsi que **Utilisé par**. Choisis-en un, puis clique sur **Télécharger maintenant**.
 
 ### Presets sélectionnés
 
@@ -45,7 +48,7 @@ Sur Apple Silicon, la fenêtre affiche à la place deux presets MLX :
 | 8-bit MLX (Best Quality) | 5,5 Go | 7,0 Go |
 | 4-bit MLX (Smaller, Faster) | 3,4 Go | 4,5 Go |
 
-Marinara ne garde qu'un seul modèle intégré sur le disque à la fois. Choisir un autre modèle remplace le premier. Pour changer plus tard, ouvre la carte et clique sur **Change model** (changer de modèle) dans la fenêtre **Built-in model**. Sur la page de la carte, les boutons à côté de **Model** (modèle) passent d'un preset à l'autre et te demandent d'abord de confirmer la taille du téléchargement.
+Marinara garde un seul modèle Sidecar à la fois sur le disque. Choisir un autre modèle remplace le premier. Pour changer plus tard, ouvre la carte et clique sur **Changer de modèle** dans la fenêtre **Sidecar**. Sur la page de la carte, les boutons à côté de **Modèle** permettent de passer d'un preset à l'autre et te demandent d'abord de confirmer la taille du téléchargement.
 
 ### Utiliser ton propre modèle
 
@@ -58,40 +61,39 @@ Sous **Your own model** (ton propre modèle), tu peux utiliser un modèle GGUF d
 
 Sur Apple Silicon, **Find files** s'appelle **Validate repo** (valider le dépôt), et le dépôt doit être nativement MLX. Un fichier GGUF sur le serveur y fonctionne quand même et utilise alors llama.cpp au lieu de MLX.
 
-## Utiliser le modèle intégré pour les tâches d'assistance
+## Utiliser Sidecar pour les tâches d'assistance
 
-Ouvre la carte **Built-in model** une fois le modèle téléchargé. Sa page affiche son état, sa mémoire utilisée et **Used by** (utilisé par), et propose ces contrôles :
+Clique sur **Sidecar** sous **Sur cet appareil** après son téléchargement. Sa page affiche son état, sa consommation de mémoire et **Utilisé par**, et propose ces contrôles :
 
 | Contrôle | Ce qu'il fait |
 | --- | --- |
 | **Use for tracker agents (roleplay)** (utiliser pour les agents trackers, roleplay) | Garde le modèle en fonctionnement pour les agents trackers. Désactivé par défaut. |
 | **Use for game scene analysis** (utiliser pour l'analyse des scènes de jeu) | Le garde en fonctionnement pour les effets de scène de Game Mode, comme les arrière-plans, la musique et la météo. Activé par défaut. |
 | **Use the built-in model for all tracker agents** (utiliser le modèle intégré pour tous les agents trackers) | Fait pointer tous les agents trackers intégrés vers ce modèle. Cela ne les active pas. |
-| **Change in Defaults** (modifier dans les valeurs par défaut) | Ouvre l'encadré **Defaults** (tâches), où tu peux lui confier d'autres tâches. |
 
-Si les deux interrupteurs sont désactivés, le modèle ne démarre pas de lui-même. Il démarre quand tu en actives un, ou quand un chat ou une tâche l'utilise. Pour activer les agents, voir [Rappel de mémoire et résumés de chat](../agents/memory.md).
+Si les deux interrupteurs sont désactivés, le modèle ne démarre pas tout seul. Il démarre quand tu en actives un, ou quand un chat ou une tâche l'utilise. Pour lui attribuer d'autres tâches, ouvre **Tâches ›** sur la page Connexions (voir [Choisir le modèle de chaque tâche](connecting-to-a-provider.md#choosing-the-model-for-each-job)). Voir [Rappel de mémoire et résumés de chat](../agents/memory.md) pour activer des agents.
 
-Dans la configuration de Game Mode, **Scene effects model** (modèle des effets de scène) peut utiliser le modèle intégré. Voir [Game Mode : premiers pas](../game/getting-started.md).
+Dans la configuration de Game Mode, **Connexion des effets de scène** peut utiliser Sidecar. Voir [Game Mode : premiers pas](../game/getting-started.md).
 
 ### Embeddings des lorebooks
 
-Les embeddings sont des nombres qui permettent à un lorebook de chercher par le sens. Pour utiliser le modèle intégré pour les embeddings, choisis **Built-in model (on this device)** (modèle intégré, sur cet appareil) comme modèle de vectorisation du lorebook. Active d'abord **Use for tracker agents (roleplay)** ou **Use for game scene analysis**, sinon la requête échoue. Ce chemin a besoin du runtime GGUF : il ne fonctionne donc pas sur Apple Silicon MLX. Voir [Recherche sémantique pour les lorebooks](../lorebooks/semantic-search.md).
+Les embeddings sont des nombres qui permettent à un lorebook de chercher par le sens. Pour utiliser Sidecar à cette fin, choisis-le comme modèle de vectorisation du lorebook. Active d'abord **Utiliser pour les agents trackers (roleplay)** ou **Utiliser pour l'analyse des scènes Game**, sinon la requête échoue. Cette méthode nécessite l'environnement d'exécution GGUF, donc elle ne fonctionne pas avec MLX sur Apple Silicon. Voir [Recherche sémantique pour les lorebooks](../lorebooks/semantic-search.md).
 
 ### Modèle de décision
 
-Tu peux aussi choisir le modèle intégré comme modèle de décision (Decision model). Voir [Modèles de décision](decision-models.md).
+Tu peux aussi choisir Sidecar comme modèle de décision. Voir [Modèles de décision](decision-models.md).
 
 ### Modèle de chat
 
-Pour discuter avec le modèle intégré :
+Pour discuter avec Sidecar :
 
 1. Ouvre un chat et clique sur le bouton du modèle dans la zone de saisie du chat (l'icône de lien).
-2. Dans **Model for this chat** (modèle pour ce chat), choisis **Built-in model (on this device)**. Il se trouve en bas de la liste et s'affiche une fois le modèle téléchargé.
+2. Dans **Modèle pour ce chat**, choisis **Sidecar (sur l'appareil)**. Il se trouve en bas de la liste et apparaît une fois le modèle téléchargé.
 3. Envoie un message. Un avertissement indique que le modèle est petit : les réponses peuvent donc être lentes, courtes ou de qualité médiocre.
 
 ## Réglages du runtime
 
-Pour les ouvrir, clique sur **Runtime settings** (réglages du runtime) sur la page de la carte, ou sur **Settings** (paramètres) dans la fenêtre **Built-in model**. Ils sont répartis en quatre groupes. Les menus déroulants et les interrupteurs s'enregistrent tout de suite. Les champs numériques s'enregistrent quand tu cliques sur **Apply settings** (appliquer les réglages). **Physical batch size** et **Custom GPU layers** ont chacun leur propre bouton **Apply** (appliquer).
+Pour les ouvrir, clique sur **Réglages de l'environnement d'exécution** sur la page de la carte, ou sur **Réglages** dans la fenêtre **Sidecar**. Ils sont répartis en quatre groupes. Les menus déroulants et les interrupteurs s'enregistrent immédiatement. Les champs numériques s'enregistrent quand tu cliques sur **Appliquer les réglages**. **Taille de lot physique** et **Couches GPU personnalisées** ont chacun leur propre bouton **Appliquer**.
 
 **Speed** (vitesse)
 
@@ -145,7 +147,7 @@ Marinara ne télécharge que les versions de llama.cpp, MLX et uv approuvées po
 
 Le **Local speech model** (modèle vocal local) transforme ta voix en texte sur ton propre ordinateur pour les appels Conversation. C'est un modèle Whisper, un modèle qui transforme la parole en texte. Il a besoin du package d'agent **Calls**, que tu installes dans **Library → Agents** (Bibliothèque → Agents).
 
-1. Ouvre le panneau **Connexions** et clique sur **Modèle vocal local** dans la carte **Sur cet appareil**.
+1. Ouvre **Bibliothèque → Connexions**. Sous **Sur cet appareil**, clique sur **Dictée**. Si tu ne la vois pas, clique d'abord sur **… de plus sur cet appareil**. Sa page s'intitule **Modèle de reconnaissance vocale local**.
 2. Sous **Local speech model**, choisis un modèle dans le menu déroulant.
 3. Clique sur **Download Whisper** (télécharger Whisper).
 4. Attends **Ready**. Redémarre complètement Marinara avant d'utiliser Calls.

@@ -10,11 +10,9 @@ Los dos agentes están en **Library → Agents** (Biblioteca → Agentes), en **
 
 1. Abre **Library → Agents** e instala **2D Avatars**, **3D Avatars** o los dos. Ninguno necesita reiniciar.
 2. Configura cada avatar en la página del agente (consulta [Configurar un avatar](#set-up-an-avatar)).
-3. En un chat de Roleplay o Game, abre **Chat Settings → Agents → Misc Agents** (Ajustes del chat → Agentes → Agentes varios) y añade el agente.
+3. En un chat de Roleplay o Game, abre **Ajustes del chat → Agentes → Agentes varios** y añade el agente.
 
 Un avatar se muestra en un chat de Roleplay, de novela visual o de Game cuando los agentes están activados y el agente correspondiente está añadido. Funciona con o sin el agente Expression Engine. El avatar no oculta el sprite de cuerpo completo, así que desactívalo tú si el avatar lo reemplaza. Los avatares se colocan donde iría el sprite de cuerpo completo y comparten su tamaño.
-
-<a id="set-up-an-avatar"></a>
 
 ## Configurar un avatar
 
@@ -32,7 +30,7 @@ Abre **Agents**, abre **2D Avatars** o **3D Avatars** y usa la sección **Avatar
 
 ### Cambiar el tamaño de los avatares y moverlos en un chat
 
-1. Abre **Chat Settings → Agents** y abre **Avatars**.
+1. Abre **Ajustes del chat → Agentes** y abre **Avatars**.
 2. Elige un avatar en la lista y usa su control deslizante de tamaño.
 3. Selecciona **Arrange** (Organizar) para mover los avatares. Arrástralos con el mouse o con el dedo, o enfoca uno y usa las teclas de flecha (mantén pulsada la tecla <kbd>Shift</kbd> para moverlo más).
 4. Selecciona **Done** (Listo). Los avatares se quedan donde los pusiste y los clics vuelven a llegar al chat. **Reset** (Restablecer) devuelve todos los avatares a su lugar.
@@ -49,13 +47,9 @@ Los archivos importados se comprueban antes de guardarse. El único límite de t
 
 Los chats de grupo muestran a todos los participantes con un avatar guardado y activado cuyo agente esté activado, sin un límite fijo. En el modo **Individual**, el personaje que responde habla y expresa emociones. En el modo **Merged (Narrator)**, las etiquetas de hablante y los diálogos atribuidos por nombre dirigen al personaje correspondiente. Con las voces activadas, la sincronización labial sigue al personaje cuya voz se está reproduciendo.
 
-<a id="2d-avatars-pngtuber-sprites-and-mesh-avatars"></a>
-
 ## Avatares 2D: sprites PNGTuber y avatares de malla
 
 **2D Avatars** muestra uno de dos tipos de avatar. Los **sprites PNGTuber** son imágenes planas que cambian de cara, abren la boca y parpadean. Los **avatares de malla** son dibujos que mueven la cabeza, los ojos y la boca con suavidad. Configura los dos en la página del agente después de elegir un personaje o una persona.
-
-<a id="pngtuber-sprites"></a>
 
 ### Sprites PNGTuber
 
@@ -96,8 +90,6 @@ Cada archivo se comprueba al importarlo. Un archivo dañado, un archivo demasiad
 
 Los avatares de malla necesitan WebGL2, que tienen los navegadores actuales. Sin él, o cuando el navegador detiene los gráficos para ahorrar memoria, el avatar muestra tu configuración PNGTuber o tus sprites en su lugar.
 
-<a id="3d-avatars-vrm-models"></a>
-
 ## Avatares 3D: modelos VRM
 
 **3D Avatars** muestra modelos VRM, el formato que exportan VRoid Studio, el complemento VRM para Blender y UniVRM para Unity. Funcionan tanto los archivos VRM 1.0 como los VRM 0.x. Si todavía no tienes un modelo, [crea uno en VRoid Studio](#get-a-3d-model), una app gratuita.
@@ -120,8 +112,6 @@ Si no funcionó, la importación dice por qué. Las causas habituales:
 
 Los modelos grandes tardan más en cargar, sobre todo en los teléfonos.
 
-<a id="mmd-avatars-pmx-models-and-vmd-motions"></a>
-
 ## Avatares MMD: modelos PMX y animaciones VMD
 
 1. En la página **3D Avatars**, elige **MMD PMX model** en **Avatar type**.
@@ -135,8 +125,6 @@ Se admiten los modelos PMX 2.0 y los modelos PMX 2.1 compatibles, con imágenes 
 
 Los avatares MMD necesitan WebGL2 y usan los mismos controles de pausa, frecuencia de fotogramas y encuadre que los demás avatares. Los modelos solo se cargan desde tu Engine. Respeta las licencias y las condiciones de quienes los crearon. Importar o reproducir uno no envía nada a un servicio de IA.
 
-<a id="glb-and-fbx-avatars-rigged-models"></a>
-
 ## Avatares GLB y FBX: modelos con rigging
 
 1. En la página **3D Avatars**, elige **GLB or FBX model** en **Avatar type**.
@@ -147,8 +135,6 @@ Un modelo simple no tiene datos VRM que nombren sus huesos, así que la importac
 Las caras salen de las blend shapes del modelo (shape keys o morph targets). En **Faces and mouth shapes**, se asignan los nombres comunes: las formas de boca de VRoid, VRChat y Oculus (`aa`, `A`, `viseme_aa`, `Fcl_MTH_A`), una mandíbula abierta (`mouthOpen`, `jawOpen`), las emociones (`happy`, `Joy`, `mouthSmile`) y el parpadeo (`blink`, o un par izquierdo y derecho como `eyeBlinkLeft` y `eyeBlinkRight` de ARKit). Revisa la vista previa y corrige las suposiciones. Un modelo sin blend shapes sigue moviendo el cuerpo y asiente con la cabeza al hablar.
 
 Se admiten el glTF binario (`.glb`) con todo incrustado, y FBX 2014 (7.4) o posterior, binario o ASCII. Exporta los archivos FBX con **Embed Media** (o **Embed Textures**) activado, o el modelo se mostrará sin sus imágenes. Las compresiones Draco, meshopt y KTX2 no se cargan, y no se puede usar un `.gltf` separado con sus propios archivos. Un VRM guardado como `.glb` va en **VRM model**. No se admiten las animaciones propias del modelo, la física ni la edición de poses. Respeta las condiciones de quien creó el modelo. Importar o reproducir uno no envía nada a un servicio de IA.
-
-<a id="get-a-3d-model"></a>
 
 ## Obtener un modelo 3D
 
@@ -195,8 +181,6 @@ Un avatar PNGTuber con caras para [más emociones](#pngtuber-sprites) puede most
 
 **Chats de grupo.** En un grupo Individual, habla el miembro que responde, también cuando pides un swipe (respuesta alternativa) del mensaje de un miembro. En un grupo Merged, una etiqueta de hablante dirige el diálogo y la cara de ese personaje, incluso en un párrafo que nombra a otro. Los diálogos atribuidos por nombre también siguen a su hablante. La prosa sin etiquetas pertenece al primer personaje que nombra, o al personaje anterior. Mientras sigue apareciendo un párrafo que no nombra a nadie, su diálogo espera hasta que un nombre o el final del párrafo muestra quién habla. Con el streaming desactivado en un grupo Individual, por ahora solo la respuesta del último miembro mueve un avatar.
 
-<a id="lip-sync-with-text-to-speech"></a>
-
 ## Sincronización labial con texto a voz
 
 Cuando el texto a voz lee una respuesta de Roleplay, el avatar del personaje que habla mueve la boca con la voz. La boca se abre más con los sonidos fuertes, se cierra en las pausas, se redondea con sonidos como "oo" y enseña los dientes con sonidos como "s". Para activarla, configura el texto a voz como se describe en [Configuración de Text to Speech (TTS)](../media/tts-setup.md). Entonces funciona con **Auto-play** (Reproducción automática) y con el botón **Speak** (Hablar) de un mensaje, también en el diseño de novela visual.
@@ -219,13 +203,9 @@ Detalles:
 
 La sincronización labial no cambia cómo se reproduce la voz. Marinara lee una copia aparte de cada clip para sincronizar la boca, así que la reproducción funciona como antes, también en Safari y en iPhone y iPad. Si el primer clip empieza antes de que la sincronización esté lista, su texto mueve la boca hasta que la sincronización con la voz toma el relevo. Si tu navegador no puede leer un clip, la voz se sigue reproduciendo y solo la boca deja de seguirla.
 
-<a id="making-an-avatar-from-a-sprite"></a>
-
 ## Crear un avatar a partir de un sprite
 
 En la página **2D Avatars**, elige un personaje o una persona y luego usa **Make an avatar from a sprite** (Crear un avatar a partir de un sprite). Funciona con los sprites que ya tiene. Tu avatar no cambia hasta que guardas un resultado, así que puedes probar todas las veces que quieras.
-
-<a id="faces-from-the-avatar"></a>
 
 ### Caras a partir del avatar
 
@@ -239,8 +219,6 @@ En la página **2D Avatars**, elige un personaje o una persona y luego usa **Mak
 Bajo **Crear caras a partir del avatar**, una línea como `Faces saved: 24 of 29. Missing: Love, Relief, Confusion, Fear, Realization.` cuenta los sprites guardados, incluso al volver después. Cuenta un sprite con el nombre del rostro en cualquier carpeta, como `happy`, `Happy` o `happy_2`; otro nombre, como `joy`, deja happy faltante. Tras una interrupción, **Crear caras faltantes** abre el creador solo con los faltantes. **Caras faltantes** nunca selecciona uno guardado.
 
 Cuando el avatar ya está guardado, cada cara nueva pasa a ser la cara de la emoción para la que se dibujó, aunque le hayas cambiado el nombre. Los otros sprites se quedan. Una cara que se vuelve a crear empieza sin imágenes de parpadeo ni de habla, porque las anteriores no coincidirían. Crea otras nuevas en [Imágenes de parpadeo y de habla](#blink-and-talk-pictures). Una importación de PNGTuber Plus conserva sus propias caras.
-
-<a id="blink-and-talk-pictures"></a>
 
 ### Imágenes de parpadeo y de habla
 
@@ -256,8 +234,6 @@ La línea bajo el título cuenta todas las imágenes, como `Pictures saved: 40 o
 Con una cuenta de imagen que acepta una imagen de referencia, tu sprite es la única referencia, con el tamaño y la forma que acepta el modelo, junto con un prompt que pide cambiar solo los ojos o la boca. Los modelos mueven, escalan o añaden márgenes a la imagen que devuelven, así que primero se alinea con tu sprite. Solo se toman de ella los ojos (para un parpadeo) o la boca (para hablar). Todo lo demás conserva los píxeles propios de tu sprite, así que el avatar no da saltos. Si los ojos no se cerraron, la boca no se abrió o la imagen estaba demasiado desplazada para alinearla, la imagen falla con un mensaje. Vuelve a intentarlo.
 
 Algunas cuentas no pueden editar imágenes, como Pollinations, Together AI, Horde, DALL-E o un flujo de trabajo de ComfyUI sin un espacio para una imagen de referencia. Con una de ellas, **Make** dibuja una cara nueva con sus imágenes de parpadeo y de habla en una sola imagen, para que las tres coincidan, como hace [Caras a partir del avatar](#faces-from-the-avatar). La fila muestra **New face** (Cara nueva). **Keep** conserva juntas la cara y las dos imágenes, y al guardar, la cara nueva pasa a ser la cara de esa emoción. Tu sprite no cambia. Esto necesita una apariencia o una descripción en el personaje o la persona.
-
-<a id="mesh-avatar"></a>
 
 ### Avatar de malla
 
@@ -307,8 +283,6 @@ Un personaje o una persona puede usar sus sprites de expresión como avatar PNGT
 1. Crea el personaje en VRoid Studio. Sus caras, formas de boca y parpadeo son expresiones VRM estándar y se encuentran automáticamente.
 2. Exporta como VRM (1.0 o 0.0). Rellena los datos y las condiciones del modelo cuando te lo pida.
 3. Abre **3D Avatars** en **Agents**, elige el personaje o la persona y selecciona **Import VRM**.
-
-<a id="blender-with-the-vrm-add-on-for-blender"></a>
 
 ### Blender con VRM Add-on for Blender
 

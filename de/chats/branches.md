@@ -9,7 +9,7 @@ Alle Verzweigungen eines Chats sind gruppiert. In der Chatliste behält der Chat
 1. Tipp auf die Nachricht (am Computer zeigst du darauf), damit die Aktionsleiste der Nachricht erscheint.
 2. Klick auf **Branch from here** (ab hier verzweigen), das kleine Verzweigungssymbol.
 
-Marinara kopiert den Chat bis einschließlich dieser Nachricht in eine neue Verzweigung namens **New Branch**. Umbenennen kannst du sie später.
+Marinara kopiert den Chat bis einschließlich dieser Nachricht in eine neue Verzweigung. Bis du sie umbenennst, trägt sie den Chatnamen mit einer Verzweigungsnummer, etwa **Wren · Verzweigung 3**. Die Nummer bleibt bei dieser Verzweigung: Löschst du eine andere, werden die verbleibenden nicht neu nummeriert, und eine neue Verzweigung verwendet nie die Nummer einer gelöschten erneut.
 
 Die Verzweigung:
 
@@ -25,7 +25,7 @@ Wenn es nicht funktioniert hat: In einem Szenen-Chat erscheint **Branch from her
 
 ## Der Abschnitt „Chat Branches“
 
-Öffne **Chat Settings** (Chat-Einstellungen) und klapp **Chat Branches** unter **Chat Name** auf. Die Überschrift zeigt die Anzahl der Verzweigungen. Am Computer kannst du den Abschnitt in ein eigenes Fenster lösen. Siehe [Chat Settings](chat-settings.md#popping-a-section-out-into-its-own-window).
+Öffne **Chat-Einstellungen** und klapp **Chat Branches** unter **Chatname** auf. Die Überschrift zeigt die Anzahl der Verzweigungen. Am Computer kannst du den Abschnitt in ein eigenes Fenster lösen. Siehe [Chat Settings](chat-settings.md#popping-a-section-out-into-its-own-window).
 
 Der Abschnitt listet alle Verzweigungen des Chats auf, die gerade geöffnete zuerst. Jede Zeile zeigt den Anzeigenamen und den Zeitpunkt der letzten Änderung. Klick auf eine Zeile, um zu dieser Verzweigung zu wechseln.
 

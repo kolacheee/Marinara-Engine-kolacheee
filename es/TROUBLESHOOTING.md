@@ -13,7 +13,7 @@ Busca tu síntoma y sigue la solución. La mayoría de los problemas se resuelve
 Revisa esto en orden.
 
 1. Busca un aviso (un mensaje breve en la parte inferior de la pantalla). Normalmente nombra el problema. Consulta [Errores de conexión y de generación](#connection-and-generation-errors).
-2. Comprueba que el chat tiene una cuenta y un modelo: abre **Chat Settings** (Ajustes del chat) y mira la conexión. Si no hay ninguna, añade una cuenta en **Connections** (Conexiones). Consulta [Conectar a un proveedor de IA](connections/connecting-to-a-provider.md).
+2. Comprueba que el chat tiene una cuenta y un modelo: abre **Ajustes del chat** y mira la conexión. Si no hay ninguna, añade una cuenta en **Connections** (Conexiones). Consulta [Conectar a un proveedor de IA](connections/connecting-to-a-provider.md).
 3. Comprueba que la API key (clave de API) es correcta y que la cuenta tiene crédito. Una clave incorrecta o un saldo vacío son una causa habitual.
 4. Comprueba el nombre del modelo y, en un servidor local como Ollama o LM Studio, que el servidor esté en marcha.
 5. Envía tu mensaje de nuevo, o elige otro modelo.
@@ -80,9 +80,9 @@ Los errores de generación aparecen como un aviso en la parte inferior de la pan
 | Mensaje o síntoma | Solución |
 | --- | --- |
 | **No API connection configured for this chat** | El chat no tiene ninguna cuenta. Añade una en **Connections** y luego elígela para el chat. Consulta [Conectar a un proveedor de IA](connections/connecting-to-a-provider.md). |
-| El modelo no acepta un parámetro | Abre **Chat Settings → Advanced Parameters** (Ajustes del chat → Parámetros avanzados) y desactiva el interruptor junto al parámetro que nombra el aviso. |
+| El modelo no acepta un parámetro | Abre **Ajustes del chat → Parámetros avanzados** y desactiva el interruptor junto al parámetro que nombra el aviso. |
 | El modelo dice que un parámetro es obligatorio | Activa el interruptor de ese parámetro. |
-| **This model's chat template needs user and assistant messages to take turns** | Algunos modelos locales, como los modelos basados en Mistral en llama.cpp, necesitan mensajes que se alternen. Marinara combina los mensajes consecutivos y lo intenta una vez más. Si persiste, establece **Post-Processing Messages** (Posprocesamiento de mensajes) en **Single User Message** (Un solo mensaje de usuario) en **Chat Settings → Advanced Parameters**, o sirve el modelo con una plantilla de chat menos estricta. |
+| **This model's chat template needs user and assistant messages to take turns** | Algunos modelos locales, como los modelos basados en Mistral en llama.cpp, necesitan mensajes que se alternen. Marinara combina los mensajes consecutivos y lo intenta una vez más. Si persiste, establece **Post-Processing Messages** (Posprocesamiento de mensajes) en **Single User Message** (Un solo mensaje de usuario) en **Ajustes del chat → Parámetros avanzados**, o sirve el modelo con una plantilla de chat menos estricta. |
 | **The AI returned an empty response. Try sending your message again.** | Envía de nuevo. Si se repite, prueba otro modelo u otra cuenta. |
 | **The model declined this request** | El modelo se negó a escribir esta respuesta. En Game Mode, consulta [El modelo rechaza un turno](game/getting-started.md#the-model-declines-a-turn). En los demás modos, vuelve a intentarlo y luego prueba otro modelo, preset o tarjeta de personaje. |
 | **A generation is already in progress for this chat** | Todavía hay una respuesta en streaming. Espera, o haz clic en **Stop** (Detener), y luego vuelve a intentarlo. |
@@ -232,9 +232,9 @@ Esto casi siempre es una instalación a medias. Vuelve a ejecutar el lanzador. E
 pnpm --config.trustPolicy=off --config.confirmModulesPurge=false install --frozen-lockfile
 ```
 
-## Problemas con el modelo integrado
+## Problemas de Sidecar
 
-El **Built-in model** (Modelo integrado) se ejecuta en tu computadora sin API key. Algunos mensajes de error lo llaman sidecar. Para la configuración, consulta [Configuración del modelo integrado](connections/local-model.md).
+**Sidecar** es el modelo integrado. Se ejecuta en la computadora que ejecuta Marinara, sin API key. Para configurarlo, consulta [Configuración de Sidecar](connections/local-model.md).
 
 - **Sidecar runtime install is disabled.** En tu propia computadora, fija `SIDECAR_RUNTIME_INSTALL_ENABLED=true` en `.env`. Desde otro dispositivo, guarda primero tu secreto de administrador en **Settings → Advanced → Security**.
 - **La descarga o la configuración del modelo falla desde otro dispositivo** (una dirección de red o Docker). Puede que también necesite el secreto de administrador. En tu propia computadora no lo necesita.
@@ -246,18 +246,18 @@ El **Built-in model** (Modelo integrado) se ejecuta en tu computadora sin API ke
 
 **Memory Recall** busca mensajes anteriores que ya no caben en el prompt y vuelve a agregar los más relevantes. Mientras todo el chat quepa en la ventana de contexto, no agrega nada. Consulta [Qué agrega Memory Recall](agents/memory.md#what-memory-recall-adds).
 
-1. Abre **Chat Settings → Memory Recall** y confirma que **Enable Memory Recall** está activado.
+1. Abre **Ajustes del chat → Memory Recall** y confirma que **Enable Memory Recall** está activado.
 2. Abre **Access memories for this chat**. En **Memories for This Chat**, mira el estado de cada fragmento.
 3. **Waiting for vector** significa que la memoria todavía se está procesando. Espera y luego vuelve a chatear.
-4. **Embedding unavailable** significa que ninguna fuente de embeddings funciona. Configura una cuenta de embeddings o deja que se cargue el modelo integrado. Para usar una sola fuente en todos los chats, elígela en la tarea **Embeddings** del cuadro **Defaults** (Valores predeterminados) de **Connections**.
+4. **Embedding no disponible** significa que ninguna fuente de embeddings funciona. Configura una cuenta de embeddings o deja que se cargue el modelo integrado de embeddings. Para usar una fuente en todos los chats, elígela para la tarea **Embeddings** en la página **Tareas** de **Conexiones** (**Tareas ›** bajo **Modelo principal**).
 
 Una memoria necesita al menos 5 mensajes nuevos antes de crearse. Recall solo muestra las memorias que coinciden de cerca con tu nuevo mensaje, así que puede no devolver nada incluso cuando existen memorias.
 
 ### Advanced Memory indica que hay escenas que necesitan atención
 
-Un punto fijo en el botón **Chat Settings**, o un aviso de que Advanced Memory encontró problemas, significa que algunas memorias de escenas no están claras, están desactualizadas o faltan.
+Un punto fijo en el botón **Ajustes del chat**, o un aviso de que Advanced Memory encontró problemas, significa que algunas memorias de escenas no están claras, están desactualizadas o faltan.
 
-1. Abre **Chat Settings → Memory Recall**, o haz clic en **Fix** (Reparar) en el aviso.
+1. Abre **Ajustes del chat → Memory Recall**, o haz clic en **Fix** (Reparar) en el aviso.
 2. Haz clic en **Fix**. Repara todas las escenas que puede con el Helper model (modelo auxiliar) y nunca cambia los resúmenes que editaste.
 3. Selecciona cada número de escena bajo **need your review** (necesitan tu revisión), revisa su texto y sus personajes en **Access memories for this chat** y haz clic en **Save correction** (Guardar corrección).
 
@@ -267,8 +267,8 @@ Si **Fix** se detiene con un error, revisa la cuenta del Helper model y luego ha
 
 Los resúmenes necesitan una cuenta de texto que funcione.
 
-- Modo Roleplay: abre **Chat Settings → Chat Summary**, confirma que hay una cuenta establecida y usa **Backfill Summary** para poner al día un chat más antiguo.
-- Modo Conversation: abre **Automatic Summarization** y usa **Backfill** para reintentar los días que fallaron.
+- Modo Roleplay: abre **Ajustes del chat → Resumen del chat**, confirma que hay una cuenta establecida y usa **Resumir mensajes anteriores** para poner al día un chat más antiguo.
+- Modo Conversation: abre **Resumen automático** y usa **Backfill** para reintentar los días que fallaron.
 - Si tu chat requiere aprobación de escritura del agente, un resumen de IA espera tu revisión.
 - Un resumen que sigue fallando, por ejemplo por una API key incorrecta, se reintenta más tarde. Corrige la cuenta y luego usa **Backfill**.
 
@@ -309,18 +309,20 @@ Luego reinicia Marinara y haz clic en **Reapply Cleanup** en la ventana de gener
 
 Los storyboards convierten la narración terminada en imágenes de fotograma clave y clips opcionales. Consulta la [Guía del agente Storyboard](game/storyboard.md) y [Game Mode: primeros pasos](game/getting-started.md).
 
-- Instala **Storyboard** desde **Library → Agents** y luego activa **Enable Agents** (Activar agentes) y **Enable Storyboards** (Activar storyboards) para el chat.
+- Instala **Storyboard** desde **Library → Agents** y luego activa **Activar agentes** y **Activar storyboards** para el chat.
 - Los fotogramas clave necesitan una cuenta de imagen. Los clips también necesitan una cuenta de video.
-- Modo Game, automático: abre **Chat Settings → Agents → Storyboards** y confirma que **Automatic Storyboard Illustrations** está activado. Activa **Automatic Storyboard Animations** para tener clips.
-- Video de escena manual: abre **Chat Settings → Gallery**, genera o sube una imagen y luego usa **Video** o **Animate**. Revisa la pestaña **Videos**.
-- Modo Roleplay: añade el agente **Storyboard** al chat. Elige **Still images** o **Animations**, fija **Messages per episode** y elige la cuenta de imagen. **Manual only** se ejecuta desde **Create storyboard** en la sección **Gallery** de **Chat Settings**.
-- Si un prompt personalizado funciona mejor con todos los personajes combinados, desactiva **Use NovelAI Character Prompts**.
+- Modo Game, automático: abre **Ajustes del chat → Agentes → Storyboards** y confirma que **Ilustraciones automáticas de storyboard** está activado. Activa **Animaciones automáticas de storyboard** para tener clips.
+- Video de escena manual: abre **Ajustes del chat → Galería**, genera o sube una imagen y luego usa **Video** o **Animate**. Revisa la pestaña **Videos**.
+- Modo Roleplay: añade el agente **Storyboard** al chat. Elige **Still images** o **Animations**, fija **Messages per episode** y elige la cuenta de imagen. **Manual only** se ejecuta desde **Create storyboard** en la sección **Gallery** de **Ajustes del chat**.
+- Si un prompt personalizado funciona mejor con todos los personajes combinados, desactiva **Usar prompts de personaje de NovelAI**.
 - Los servicios lentos pueden agotar el tiempo de espera. Sube `IMAGE_GEN_TIMEOUT_MS` o `VIDEO_GEN_TIMEOUT_MS` en `.env` y luego reinicia Marinara.
-- `Outbound response exceeded 31457280 bytes`: de forma predeterminada, una respuesta de imagen de más de 30 MiB falla. Los archivos de ComfyUI que incrustan el flujo de trabajo y las imágenes de referencia pueden llegar a ese tamaño. Sube `IMAGE_GEN_MAX_RESPONSE_BYTES` en `.env` y reinicia, o desactiva los metadatos en ComfyUI.
+- Si ves `Outbound response exceeded 31457280 bytes`, la respuesta del servicio de imágenes superó el límite predeterminado de 30 MiB para las respuestas que Marinara lee en memoria. ComfyUI puede alcanzar este límite cuando incrusta el flujo de trabajo o las imágenes de referencia en el archivo. Desactiva los metadatos en ComfyUI, o aumenta `IMAGE_GEN_MAX_RESPONSE_BYTES` en `.env` y reinicia Marinara. Consulta [Tiempos de espera y límites de las respuestas de imágenes](CONFIGURATION.md#timeouts) para conocer los límites separados de las imágenes 4K recibidas por streaming desde la API nativa de Gemini.
 
 ### La generación del mundo del Game Mode muestra un error de JSON
 
 Si el modelo devuelve JSON roto (texto estructurado), Marinara abre la ventana **Repair JSON** en lugar de descartar el turno.
+
+Para configurar el mundo y terminar una sesión, la ventana ofrece primero **Intentar de nuevo**, que vuelve a consultar al modelo. Algunos modelos responden con texto sencillo en lugar de datos del juego; si sigue ocurriendo, elige otro modelo para Game Master. Para corregir la respuesta tú mismo, haz clic en **Corregir la respuesta a mano**:
 
 1. Corrige los corchetes, las comas o los campos en el editor. El banner dice **JSON is valid.** cuando el texto se analiza correctamente.
 2. Haz clic en **Format** para ordenar el diseño.
@@ -386,7 +388,7 @@ Marinara lee las tarjetas `.charx`, los paquetes `.marinara`, los paquetes de ag
 
 ### Los horarios de Conversation o Noodle usan la zona horaria equivocada, o muestran `Etc/Unknown`
 
-Para los horarios de Conversation, elige **Schedule timezone** en Conversation Chat Settings o en el editor de horario de un personaje. **Use device** la restablece.
+Para los horarios de Conversation, elige **Zona horaria del horario** en los Ajustes del chat de Conversation o en el editor de horarios de un personaje. **Usar la zona horaria del dispositivo** la restablece.
 
 Para Noodle u otras tareas del servidor, elimina cualquier línea `TZ=` en blanco de `.env` y reinicia Marinara para que use la zona horaria del host. Para fijar una, usa un nombre IANA como `TZ=Europe/Warsaw`.
 
@@ -558,7 +560,7 @@ Luego pide ayuda a la comunidad:
 - [Acceso remoto](REMOTE_ACCESS.md)
 - [Actualizar Marinara Engine](UPGRADING.md)
 - [Conectar a un proveedor de IA](connections/connecting-to-a-provider.md)
-- [Configuración del modelo integrado](connections/local-model.md)
+- [Configuración de Sidecar](connections/local-model.md)
 - [Game Mode: primeros pasos](game/getting-started.md)
 - [Descripción general de la configuración](settings/settings-overview.md)
 

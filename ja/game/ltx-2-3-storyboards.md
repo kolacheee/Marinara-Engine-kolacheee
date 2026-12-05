@@ -2,7 +2,7 @@
 
 このガイドでは、ローカルのLTX 2.3 ComfyUI image-to-videoワークフローをGame Modeの絵コンテにつなぎ、絵コンテの各フレームを短い動画クリップにする方法を説明します。ローカルのGPUとComfyUIを持つプレイヤーのための、上級者向けの設定です。この機能をStory Modeと呼ぶ人もいます。Marinaraの画面では、**Game Mode**と**Storyboards**(絵コンテ)というラベルが付いています。
 
-この設定は、**Krea 2**で作る最初のフレームの画像と、Image Style **Z-Image Turbo Narrative**を使って作りました。説明的な自然言語のシーンプロンプトを受け付ける画像のアカウントであれば、ほかのアカウントでも動作するはずです。LTXの動画はローカルのComfyUIでレンダリングします。最初のフレームの画像をローカルで作るかホスト型のサービスで作るかは、選んだ画像のアカウントによって決まります。
+この設定は、**Krea 2**で作る最初のフレームの画像と、Image style **Z-Image Turbo Narrative**を使って作りました。説明的な自然言語のシーンプロンプトを受け付ける画像のアカウントであれば、ほかのアカウントでも動作するはずです。LTXの動画はローカルのComfyUIでレンダリングします。最初のフレームの画像をローカルで作るかホスト型のサービスで作るかは、選んだ画像のアカウントによって決まります。
 
 完成した処理の流れは、次の手順で進みます。
 
@@ -22,7 +22,7 @@
 2. 十分なVRAM(グラフィックカードのメモリー)を持つGPU。最初のテストを480pとキーフレーム1枚で行うなら、8 GBのカードでも動くことがあります。
 3. 編集可能な`ltx-director-simple`ワークフロー、またはComfyUI内で最後まで完走する同等のLTX 2.3 image-to-videoグラフと、そのAPI形式の書き出しである`ltx-director-simple-api`。
 4. 最初のフレームの挿絵を作るための、Marinaraの画像のアカウント。
-5. **Library → Agents**(ライブラリー → エージェント)からダウンロードし、**Chat Settings → Agents**(チャット設定 → エージェント)でそのゲームに対してオンにした**Storyboard**エージェント。[Storyboardエージェントガイド](storyboard.md)を参照してください。
+5. **Library → Agents**(ライブラリー → エージェント)からダウンロードし、**チャット設定 → エージェント**でそのゲームに対してオンにした**Storyboard**エージェント。[Storyboardエージェントガイド](storyboard.md)を参照してください。
 
 編集可能なワークフローと、そのAPI書き出しは別々のファイルです。ComfyUIで`ltx-director-simple`を開き、ComfyUI Managerが不足していると報告したカスタムノードをすべてインストールしてから、ComfyUI上でグラフを試します。Marinaraには`ltx-director-simple-api`を読み込みます。ノードやモデルを変更したときは、そのつどグラフをAPI形式で書き出し直し、Marinaraのアカウントに保存されているJSONを置き換えてください。通常のビジュアルエディター用のワークフローをMarinaraに貼り付けないでください。
 
@@ -95,7 +95,7 @@ Marinaraは`%length_s%`、`%global_prompt%`、`%local_prompts%`、`%segment_leng
 
 ## Game Modeのチャットを設定する
 
-Game Modeのチャットを開き、**Chat Settings → Agents**(チャット設定 → エージェント)を開きます。まず**Enable Agents**(エージェントを有効にする)と**Enable Storyboards**(絵コンテを有効にする)をオンにします。ウィザードでStoryboard Optimizedの演出を選んでも、エージェントはオンになりません。
+Game Modeのチャットを開き、**チャット設定 → エージェント**を開きます。まず**エージェントを有効にする**と**ストーリーボードを有効にする**をオンにします。設定ページでStoryboard Optimizedの演出を選んでも、エージェントはオンになりません。
 
 ### Illustrator
 
@@ -103,8 +103,8 @@ Game Modeのチャットを開き、**Chat Settings → Agents**(チャット設
 | --- | --- |
 | **Game Illustrator** | On |
 | **Image model** | **Krea 2** |
-| **Image Style** | **Z-Image Turbo Narrative** |
-| **Use Campaign Art Style** | Off |
+| **画像スタイル** | **Z-Image Turbo Narrative** |
+| **キャンペーンのアートスタイルを使う** | Off |
 | **Attach Card Appearance** | Off |
 | **Send Avatar References** | この検証済みのワークフローではOff |
 
@@ -127,22 +127,22 @@ Animation Plannerは、そのターンのキャラクターの外見情報をす
 
 | 設定 | 推奨する初期値 |
 | --- | --- |
-| **Automatic Storyboard Illustrations** | On |
-| **Automatic Storyboard Animations** | On |
-| **Use NovelAI Character Prompts** | Off |
-| **Keyframes per Turn** | 通常は3。最初の8 GB VRAMのテストでは1から始めます。 |
-| **Animation Clip Duration** | 5秒 |
+| **ストーリーボードのイラストを自動作成** | On |
+| **ストーリーボードのアニメーションを自動作成** | On |
+| **NovelAIのキャラクタープロンプトを使う** | Off |
+| **ターンごとのキーフレーム数** | 通常は3。最初の8 GB VRAMのテストでは1から始めます。 |
+| **アニメーションクリップの長さ** | 5秒 |
 | **Viewer Display** | テスト中はFloating |
 | **Illustration Planner** | **Still Keyframes**(動画のないターンのための受け皿) |
 | **Animation Planner** | **LTX Simple Image-to-Video** |
-| **Use Storyboard Template** | On |
+| **ストーリーボードのテンプレートを使う** | On |
 | **Storyboard Illustration Prompt** | **Storyboard First Frame** |
 | **Storyboard Video Prompt** | **Narration Passthrough** |
 
 - おすすめのPlannerは**LTX Simple Image-to-Video**です。動かしやすい最初のフレームを1枚と、4から8文の率直な動きのプロンプトを1つ計画します。主となる動作を1つ、カメラの動きを1つに絞り、その周りの動きは控えめにして、必要な音や短いせりふを添えます。
 - **LTX Director Storyboard**は上級者向けの選択肢です。長さを意識した、より細かい演出指示と、つながりを保つためのルールを備えています。シンプルな経路が安定してから、あるいは長いクリップで複数の段階をつなぐ必要があるときに試してください。どちらも`%prompt%`という同じ受け渡しの取り決めを使います。
 - アニメーションがオンのときは、**LTX Simple Image-to-Video**が両方の出力を書きます。Krea向けの`imagePrompt`と、LTX向けの`narrationBeat`です。**Still Keyframes**は、動画のないターンでだけ使われます。
-- **Storyboard First Frame**は、Plannerが書いた自然言語の最初のフレームのシーンを、そのままKreaに送ります。キーフレームの見出し、プロンプトのラベル、外見の説明の繰り返し、キャンペーンのアートディレクションは付けません。これが適用されるよう、**Use Storyboard Template**はオンのままにしてください。
+- **Storyboard First Frame**は、Plannerが書いた自然言語の最初のフレームのシーンを、そのままKreaに送ります。キーフレームの見出し、プロンプトのラベル、外見の説明の繰り返し、キャンペーンのアートディレクションは付けません。これが適用されるよう、**ストーリーボードのテンプレートを使う**はオンのままにしてください。
 - **Narration Passthrough**は、Plannerが仕上げた`narrationBeat`を、シーンの説明を重ねずに、動画プロンプトの受け渡しの取り決めに沿って渡します。
 
 キーフレーム1枚につき、Kreaの画像ジョブが1件と、ローカルのLTX動画ジョブが1件作られます。そのため、キーフレームが3枚なら、画像のレンダリングが3回、動画のレンダリングも3回始まります。
@@ -151,13 +151,13 @@ Animation Plannerは、そのターンのキャラクターの外見情報をす
 
 扉を開ける、音のするほうを見る、短いせりふを1つ言うといった、はっきり目に見える動作が1つある完了済みのGMのターンを使います。
 
-1. 省VRAMでいちばん手早く確認するには、**Keyframes per Turn**(1ターンあたりのキーフレーム数)を1にして、**Animation Clip Duration**は5秒のままにします。
+1. 省VRAMでいちばん手早く確認するには、**ターンごとのキーフレーム数**を1にして、**アニメーションクリップの長さ**は5秒のままにします。
 2. GMのターンが完了してから、絵コンテの自動設定を2つともオンにします。
-3. **Chat Settings → Gallery**(チャット設定 → ギャラリー)を開き、**Create storyboard**(絵コンテの作成)を選びます。こうすると、次のターンを待たずに、挿絵からアニメーションまでの流れ全体が始まります。
+3. **チャット設定 → ギャラリー**を開き、**Create storyboard**(絵コンテの作成)を選びます。こうすると、次のターンを待たずに、挿絵からアニメーションまでの流れ全体が始まります。
 4. プロンプトの確認をオンにしている場合は、送信する前に最初のフレームのプロンプトを確認します。
 5. 最初のフレームが、動きの出発点として物理的に使えるポーズになっているか確認します。
 6. 最初のフレームのレンダリングと、続くComfyUIのクリップができるまで待ちます。
-7. 手動の経路がうまくいったら、**Keyframes per Turn**を3に戻し、自動設定は2つともオンのままにします。
+7. 手動の経路がうまくいったら、**ターンごとのキーフレーム数**を3に戻し、自動設定は2つともオンのままにします。
 
 設定中は**Floating**のビューアーを使うと、画像とクリップを1つずつ確かめられます。絵コンテのメディアをGameのシーンに表示したい場合は、あとで**Background**に切り替えてください。
 
@@ -195,7 +195,7 @@ APIワークフローが、インストールされているグラフと一致�
 
 ### 画像はできるが動画ができない
 
-**Automatic Storyboard Animations**と、Game Modeの**Video model**を確認します。アニメーションには、最初のフレームの挿絵と、選択済みの動画のアカウントの両方が必要です。
+**ストーリーボードのアニメーションを自動作成**と、Game Modeの**Video model**を確認します。アニメーションには、最初のフレームの挿絵と、選択済みの動画のアカウントの両方が必要です。
 
 ### LTXに開始画像が渡らない
 

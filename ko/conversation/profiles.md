@@ -2,16 +2,16 @@
 
 이 가이드에서는 Conversation Mode의 모든 캐릭터와 페르소나가 갖는 작은 채팅 앱 프로필을 설명합니다. 프로필은 표시 이름, "about me" 소개글, 행동 지시문으로 이루어집니다. 이 입력란들은 Roleplay나 Game Mode에서는 쓰이지 않습니다.
 
-이것은 설정 프로필(저장해 둔 채팅 옵션 묶음, [설정 프로필](../chats/settings-profiles.md) 참고)이 아닙니다. 이 모드가 처음이라면 [Conversation Mode: 시작하기](getting-started.md)를 먼저 읽으세요. 페르소나는 나를 대신하는 캐릭터 카드입니다.
+이것은 채팅 구성(저장해 둔 채팅 옵션 묶음, [채팅 구성](../chats/settings-profiles.md) 참고)이 아닙니다. 이 모드가 처음이라면 [Conversation Mode: 시작하기](getting-started.md)를 먼저 읽으세요. 페르소나는 나를 대신하는 캐릭터 카드입니다.
 
 ## 이 입력란이 있는 곳
 
-이 입력란들은 **Convo**(대화(콘보)) 탭에 있습니다.
+이 입력란들은 편집기의 **Convo profile**(대화 프로필) 부분에 있습니다.
 
 1. **Character Editor**에서 캐릭터를, **Persona Editor**에서 페르소나를 여세요. **Library**(라이브러리) > **Characters**(캐릭터) 또는 **Library** > **Personas**(페르소나)를 연 다음 카드를 클릭하면 됩니다([캐릭터 만들기와 편집](../characters/creating-and-editing-characters.md)과 [사용자 페르소나](../characters/personas.md) 참고).
-2. **Convo** 탭을 클릭하세요.
+2. **On this card**(이 카드에 적용)(페르소나는 **On this persona**(이 페르소나에 적용)) 아래에서 **Convo profile**을 클릭하세요.
 
-이 탭에는 **Convo Display Name**(대화(콘보) 표시 이름), **About Me**(내 소개), **Convo Behavior**(대화(콘보) 동작)가 있습니다. 캐릭터에는 **Weekly schedule**(주간 일정)도 있습니다. **Edit schedule**(일정 편집)이나 **Create schedule**(스케줄 만들기)이 함께 표시됩니다([스케줄](schedules.md) 참고). 캐릭터의 셀카에 적용할 지침은 **Images**(이미지) 탭의 **Selfie instructions**로 옮겨졌습니다([셀카](selfies.md) 참고).
+여기에는 **Convo Display Name**(대화(콘보) 표시 이름), **About Me**(내 소개), **Convo Behavior**(대화(콘보) 동작)가 있습니다. 캐릭터에는 **Weekly schedule**(주간 일정)도 있습니다. **Edit schedule**(일정 편집)이나 **Create schedule**(스케줄 만들기)이 함께 표시됩니다([스케줄](schedules.md) 참고). 캐릭터의 셀카에 적용할 지침은 **Images**(이미지)의 **Selfie instructions**로 옮겨졌습니다([셀카](selfies.md) 참고).
 
 ## 표시 이름 정하기
 
@@ -28,6 +28,8 @@
 - 직접 입력하세요. 툴바의 이모지 버튼은 이모지를 넣습니다. **Revert**(되돌리기)는 현재 편집을 시작하기 전의 텍스트로 되돌립니다.
 - 저장된 캐릭터에서 마술봉 버튼(**Generate About Me from this card**(이 카드를 바탕으로 내 소개 생성))을 클릭하세요.
 - 홈 화면에서 **Professor Mari**에게 요청하세요. 예를 들어 `Write Luna's About Me as a cryptic one-line bio.`라고 하면 됩니다. Professor Mari는 저장된 프로필을 읽고, 그 캐릭터의 말투로 소개글을 쓴 다음 저장합니다. 평소와 같은 검토 흐름에서 그 변경을 그대로 두거나 되돌릴 수 있습니다.
+
+[플레이어 설정](../characters/interactive-onboarding.md#character-questions)이 있는 카드에서는 **About Me**와 **Convo Behavior**에 캐릭터 질문의 `{{name}}`을 쓸 수 있습니다. 그러면 각 채팅에서 플레이어가 직접 입력한 답을 읽습니다.
 
 작동하지 않는 경우: 아직 저장하지 않은 카드에는 마술봉 버튼이 없습니다. 먼저 카드를 저장하세요.
 
@@ -58,7 +60,7 @@
 
 ## 캐릭터가 스스로 About Me 바꾸게 하기
 
-고급 옵션입니다. `update_about_me`라는 도구를 쓰면 캐릭터가 대화 도중 직접 자기 소개글을 바꿀 수 있습니다. 기본값은 꺼짐입니다. 쓰려면 **Chat Settings** → **Function Calling**(기능 호출)을 열고 **Enable Tool Use**(도구 사용 활성화)를 켠 다음 `update_about_me` 도구를 추가하세요.
+고급 옵션입니다. `update_about_me`라는 도구를 쓰면 캐릭터가 대화 도중 직접 자기 소개글을 바꿀 수 있습니다. 기본값은 꺼짐입니다. 쓰려면 **Chat settings → Function Calling**(채팅 설정 → 기능 호출)을 열고 **Let the model use tools**(모델의 도구 사용 허용)를 켠 다음 `update_about_me` 도구를 추가하세요.
 
 캐릭터는 두 가지 중 하나를 고릅니다.
 

@@ -112,7 +112,7 @@ El arma decide en qué se basa un ataque: un bastón, una varita o un foco ataca
 
 **Compañeros domesticados.** Un Tracker puede domesticar a una bestia salvaje debilitada durante una pelea. Se une a sus compañeros, que se muestran en la pestaña **Status**, hasta un máximo de ocho. El compañero activo aumenta la estadística en la que es más fuerte mientras esté activa una clase Tracker o Huntsmaster, y el aumento es mayor para las bestias de nivel superior y elite. Cuando el establo está lleno, libera a uno para quedarte con el recién llegado. Los compañeros se cambian fuera de las batallas.
 
-**Muerte permanente.** Con **Permadeath** (Muerte permanente) activado —una opción de configuración del paso **World** (Mundo) del asistente, desactivada de forma predeterminada—, un miembro del grupo que cae en una pelea y no se salva antes de que termine desaparece para siempre. Si está desactivado, quienes cayeron vuelven a levantarse después de la pelea.
+**Muerte permanente.** Con **Permadeath** (Muerte permanente) activado —una opción de configuración en **Mundo** de la página de configuración, desactivada de forma predeterminada—, un miembro del grupo que cae en una pelea y no se salva antes de que termine desaparece para siempre. Si está desactivado, quienes cayeron vuelven a levantarse después de la pelea.
 
 ## Pruebas de habilidad
 

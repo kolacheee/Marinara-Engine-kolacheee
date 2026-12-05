@@ -7,11 +7,11 @@ Professor Mari es el asistente integrado de la pantalla de inicio. Explica la ap
 1. Ve a la pantalla de inicio. Aparece cuando no hay ningún chat abierto.
 2. Haz clic en **Ask Professor Mari** (Pregúntale a Professor Mari) en el widget **Professor Mari**, o haz clic en **Professor** en la parte superior de Inicio.
 
-Se abre en su propia pestaña. También puedes llegar a ella desde cualquier pantalla: pulsa <kbd>Ctrl</kbd>+<kbd>K</kbd>, escribe tu pregunta y elige **Ask Prof. Mari** (Pregúntale a Professor Mari), pulsa <kbd>Ctrl</kbd>+<kbd>J</kbd> (<kbd>⌘</kbd>+<kbd>J</kbd> en un Mac) para abrir su ventana emergente, o en un teléfono toca el título de la barra superior. Su cabecera muestra **Ready to help** (Lista para ayudar) cuando está inactiva y **Working on it...** (Trabajando en ello...) mientras trabaja.
+Se abre en su propia pestaña. También puedes llegar a ella desde cualquier pantalla: pulsa <kbd>Ctrl</kbd>+<kbd>K</kbd>, escribe tu pregunta y elige **Pregúntale a Professor Mari: “…”** (la fila repite lo que escribiste), pulsa <kbd>Ctrl</kbd>+<kbd>J</kbd> (<kbd>⌘</kbd>+<kbd>J</kbd> en un Mac) para abrir su ventana emergente, o en un teléfono toca el título de la barra superior. Su cabecera muestra **Ready to help** (Lista para ayudar) cuando está inactiva y **Working on it...** (Trabajando en ello...) mientras trabaja.
 
 Escribe tu mensaje en lenguaje sencillo y pulsa <kbd>Enter</kbd>. <kbd>Shift</kbd>+<kbd>Enter</kbd> añade una línea nueva. Si desactivas **Enter sends to Professor Mari** (Enter envía a Professor Mari) en sus ajustes, <kbd>Enter</kbd> añade una línea nueva y <kbd>Ctrl</kbd>+<kbd>Enter</kbd> o el botón Send (Enviar) envía. El interruptor se guarda por dispositivo, así que puedes desactivarlo en tu teléfono y mantenerlo activado en tu computadora. Tu primer mensaje desbloquea el logro **Hello World**.
 
-Todos sus ajustes están en **Settings → General → Professor Mari → Open** (Configuración → General → Professor Mari → Abrir), o en el engranaje de Search. En una computadora, los controles deslizantes **Height** (Alto) y **Width** (Ancho) de **Professor Mari window** (Ventana de Professor Mari) cambian el tamaño de su ventana. En un teléfono, su ventana ocupa toda la pantalla.
+Todos sus ajustes están en **Configuración → General → Professor Mari**, o en el engranaje de Search. En una computadora, los controles deslizantes **Height** (Alto) y **Width** (Ancho) de **Professor Mari window** (Ventana de Professor Mari) cambian el tamaño de su ventana. En un teléfono, su ventana ocupa toda la pantalla.
 
 ## Crear un personaje con Mari
 
@@ -33,7 +33,7 @@ Lee un elemento antes de editarlo, y pregunta cuando tu solicitud es vaga.
 
 - Explicar un ajuste, un modo o un concepto.
 - Crear o editar un personaje, una persona o un lorebook. Una tarjeta de personaje le da a la IA un nombre, una personalidad y una voz. Una persona es la tarjeta de personaje que te representa. Un lorebook es un conjunto de datos del mundo que la IA lee cuando aparecen sus palabras clave.
-- Escribir el [onboarding interactivo](../characters/interactive-onboarding.md) de un personaje y rellenar una [ficha de conjunto de reglas](../characters/colors-and-stats.md#ruleset-sheets) para un conjunto de reglas de Game Mode instalado. Su cambio se rechaza, con un motivo, cuando un valor no encaja con el conjunto de reglas.
+- Escribir el [Configuración del jugador](../characters/interactive-onboarding.md) de un personaje y rellenar una [ficha de conjunto de reglas](../characters/colors-and-stats.md#ruleset-sheets) para un conjunto de reglas de Game Mode instalado. Su cambio se rechaza, con un motivo, cuando un valor no encaja con el conjunto de reglas.
 - Crear o editar un tema, un agente, un preset de prompt o un borrador de Personal Extension (Extensión personal). Un borrador permanece desactivado hasta que lees su código y lo apruebas en **Library → Extensions** (Biblioteca → Extensiones).
 - Editar una sección de un preset directamente, en lugar de reemplazar el preset entero.
 - Comparar los agentes descargables y decirte cuáles encajan con tu objetivo. En modo Workspace puede leer la descripción general de un agente y solicitar sus guías temáticas cuando estén disponibles. Pregunta por una tarea concreta, como configurar un avatar. Te envía a **Biblioteca → Agentes** para instalarlos. Consulta [Referencia de agentes descargables](../agents/built-in-agents.md).
@@ -51,8 +51,8 @@ Cuando tu solicitud deja decisiones reales sin resolver, puede preguntar en una 
 Estos lugares la abren con un borrador editable y un pequeño chip **Context** (Contexto: una etiqueta encima del cuadro de mensaje) que puedes quitar antes de enviar:
 
 - Los editores de **Character** (Personaje), **Persona**, **Lorebook** y **Preset**.
-- Las respuestas de la **FAQ**: **Ask Prof. Mari about this** (Preguntarle a Professor Mari sobre esto).
-- Search: elige un resultado y luego **Ask Prof. Mari**.
+- Las respuestas de la **FAQ**: **Pregúntale a Professor Mari sobre esto**.
+- Search: elige un resultado y luego **Pregúntale a Professor Mari** (o <kbd>Ctrl</kbd>+<kbd>Enter</kbd>).
 - Estados de error como **Try again** (Intentar de nuevo): **Ask Professor Mari**.
 
 No recibe un elemento completo solo porque hayas abierto su editor.
@@ -62,8 +62,8 @@ No recibe un elemento completo solo porque hayas abierto su editor.
 Antes de empezar: añade una cuenta para generación de texto. Consulta [Conectarse a un proveedor de IA](../connections/connecting-to-a-provider.md).
 
 1. Haz clic en el botón de conexión junto al clip. Muestra el nombre de su cuenta, o **Select connection** (Seleccionar conexión) cuando no hay ninguna elegida.
-2. Elige una cuenta de generación de texto de la lista **Connections**. Si descargaste el **Built-in model** (Modelo integrado), también aparece aquí.
-3. Haz clic en un modelo de la lista para usarlo. El modelo se guarda en la cuenta, así que tus otros chats con esa cuenta también cambian. El **Built-in model** no tiene lista de modelos.
+2. Elige una cuenta de generación de texto de la lista **Connections**. Si descargaste **Sidecar**, el modelo integrado, también aparece aquí, pero es demasiado pequeño para que ella funcione bien.
+3. Haz clic en un modelo de la lista para usarlo. El modelo se guarda en la cuenta, así que tus otros chats con esa cuenta también cambian. **Sidecar** no tiene lista de modelos.
 
 En un teléfono, toca una cuenta para usarla, o toca la flecha del final de su fila para ver primero sus modelos. Si aún no tienes cuentas, la lista muestra **Add a connection** (Añadir una conexión).
 
@@ -84,7 +84,7 @@ Una tarjeta pertenece al chat donde ella hizo el cambio. Eliminar un chat conser
 
 ### Cambios que te esperan
 
-Un cambio retenido espera en lugar de guardarse. Muestra **Apply** (Aplicar) y **Don't apply** (No aplicar). Una eliminación muestra **Delete** (Eliminar) y **Put back** (Devolver a su lugar). Los cambios se retienen en modo Manual, y también los de archivos sensibles y dependencias (consulta [Cambios retenidos para archivos y bibliotecas](#held-changes-for-files-and-libraries)). Search no enumera sus cambios: abre Professor Mari para aplicarlos o deshacerlos.
+Un cambio retenido espera en lugar de guardarse. Muestra **Apply** (Aplicar) y **Don't apply** (No aplicar). Una eliminación muestra **Delete** (Eliminar) y **Put back** (Devolver a su lugar). Los cambios se retienen en el modo **Preguntar siempre primero**, y también los de archivos sensibles y dependencias (consulta [Cambios retenidos para archivos y bibliotecas](#held-changes-for-files-and-libraries)). Search no enumera sus cambios: abre Professor Mari para aplicarlos o deshacerlos.
 
 Cuando crea o actualiza un personaje, una persona, un lorebook o un preset, el resultado puede mostrar **Open**, que abre ese elemento. Un resultado actualizado también puede mostrar **Review** (Revisar) mientras hay una revisión pendiente.
 
@@ -175,6 +175,8 @@ Sus chats están separados de tu lista de chats normal.
 Un chat largo con ella se abre en los mensajes más recientes. Desplázate hacia arriba y haz clic en **Show older** (Mostrar más antiguos) para recuperar los anteriores; te quedas en el mismo punto.
 
 Haz clic en **New chat** o escribe `/new` para empezar de nuevo. Primero guarda tu chat actual y muestra **Professor Mari's previous chat was saved.** (Se guardó el chat anterior de Professor Mari).
+
+**Ayúdame a rellenar esto** y **Pregúntale a Professor Mari**, en un editor de personaje o persona, abren el chat de esa tarjeta con ella. La primera vez es un chat nuevo; la próxima vez que preguntes por la misma tarjeta, vuelve el mismo chat. Una solicitud sobre otra tarjeta nunca continúa en este chat.
 
 ## Respuestas breves en Search
 

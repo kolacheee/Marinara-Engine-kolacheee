@@ -11,7 +11,7 @@ Avant de commencer : ton chat a besoin d'un modèle. Voir [Se connecter à un fo
 
 Ton message apparaît, puis la réponse s'affiche au fil de son écriture, au rythme défini dans **Vitesse de streaming**. Un chat ne peut générer qu'une réponse à la fois. Pendant le streaming d'une réponse, **Send** se change en bouton d'arrêt.
 
-Si ça n'a pas marché : si aucun modèle n'est défini pour le chat, la réponse échoue aussitôt avec un message qui indique qu'aucune connexion n'est configurée. Choisis-en un dans [Chat Settings](chat-settings.md).
+Si ça n'a pas marché : si aucun modèle n'est défini pour le chat, la réponse échoue aussitôt avec un message qui indique qu'aucune connexion n'est configurée. Choisis-en un dans [Réglages du chat](chat-settings.md).
 
 ### Send on Enter
 
@@ -27,13 +27,13 @@ Roleplay est désactivé par défaut, car les messages de roleplay sont souvent 
 
 ## Joindre des images et des fichiers
 
-1. Touche le trombone dans la barre de saisie.
+1. Touche le trombone dans la barre de saisie. Sur téléphone, pendant que tu tapes, le trombone et le bouton **Modèle et persona** se replient dans un seul bouton fléché pour laisser de la place à ton texte ; touche la flèche pour les faire réapparaître.
 2. Choisis un fichier. Il s'affiche sous forme de petite pastille au-dessus de la saisie.
 3. Envoie comme d'habitude.
 
 Marinara accepte les images, les fichiers PDF et les fichiers texte brut (`.txt`, `.md`, `.markdown`, `.json`, `.jsonl`, `.csv`, `.log`, `.xml`, `.yaml`, `.yml`). Chaque fichier doit peser 20 Mo au maximum. Marinara refuse un fichier plus lourd ou d'un type non pris en charge, avec une note.
 
-Un modèle ne peut voir une image que s'il prend en charge la vision. Pour un modèle qui ne traite que du texte, active **Image captioning** (description des images) dans **Chat Settings → Advanced Parameters** (réglages du chat → paramètres avancés). Ce réglage est désactivé par défaut. Marinara décrit alors chaque image en texte, avec un modèle de ton choix, et envoie cette description à la place de l'image.
+Un modèle ne peut voir une image que s'il prend en charge la vision. Pour un modèle qui ne traite que du texte, active **Description des images** dans **Réglages du chat → Paramètres avancés**. Ce réglage est désactivé par défaut. Marinara décrit alors chaque image en texte, avec un modèle de ton choix, et envoie cette description à la place de l'image.
 
 ## Afficher une image de galerie dans un message
 
@@ -81,8 +81,6 @@ Pour que cela fonctionne, le modèle doit renvoyer son raisonnement. Certains mo
 
 Clique sur le bouton d'arrêt, c'est-à-dire le bouton **Send** pendant le streaming d'une réponse. Le texte déjà arrivé est en général conservé. Un arrêt volontaire n'affiche jamais d'erreur.
 
-<a id="retry-without-retyping"></a>
-
 ## Relancer sans tout retaper
 
 Si le dernier message est le tien et que l'IA n'a jamais répondu, laisse la zone de saisie vide et clique sur **Send** (ou appuie sur <kbd>Enter</kbd>). Marinara lance une nouvelle réponse sans ajouter de message en double. En mode Conversation, le bouton affiche une flèche circulaire dans cet état. Si la zone contient un brouillon, **Send** envoie plutôt ce brouillon.
@@ -91,11 +89,15 @@ En Roleplay, un **Send** à vide lance aussi une réponse toute neuve après que
 
 ## Quand une erreur de génération apparaît
 
-Une réponse qui échoue affiche une notification toast (un court message contextuel) en bas de l'écran pendant une quinzaine de secondes. Tu peux copier son texte. Marinara reformule certaines erreurs en prochaine étape à suivre :
+Une réponse qui échoue affiche un toast (un court message flottant) en bas de l'écran pendant quelques secondes, et ton message reçoit une ligne **Échec · Réessayer**. Clique sur **Échec** pour revoir la raison, ou sur **Réessayer** pour redemander la réponse. Tu peux copier le texte du toast.
+
+Quand le problème vient de la connexion du chat (son serveur est inaccessible, il a refusé la clé ou le compte n'a plus de crédit), le toast le dit en une phrase et propose un bouton **Ouvrir la connexion** qui ouvre la page de cette connexion.
+
+Marinara reformule d'autres erreurs en une marche à suivre :
 
 | Cause | Ce que t'indique la notification |
 | --- | --- |
-| Le modèle refuse un paramètre qu'il ne prend pas en charge | Ouvre **Chat Settings → Advanced Parameters** et désactive **Send** pour ce paramètre. |
+| Le modèle refuse un paramètre qu'il ne prend pas en charge | Ouvre **Réglages du chat → Paramètres avancés** et désactive **Envoyer** pour ce paramètre. |
 | Le modèle exige un paramètre qui est désactivé | Réactive **Send** au même endroit. |
 | La réponse est revenue vide | Renvoie ton message. |
 | Une réponse est déjà en cours de génération | Attends, ou arrête-la avec le bouton d'arrêt. |

@@ -2,6 +2,16 @@
 
 在 iPhone 或 iPad 上使用 Marinara Engine。Apple 不允许 Marinara 服务器在这些设备上运行，所以要在 Safari 里打开运行在另一台设备上的服务器。然后可以把它作为 PWA 保存到主屏幕。PWA(Progressive Web App，渐进式网页应用) 是在自己的窗口里打开、用起来像应用的网站。
 
+## 有人发来了地址
+
+如果 Marinara 已在另一台设备上运行，而且有人给了你地址和登录信息，只需使用 Safari：
+
+1. 在 **Safari** 中打开地址并登录。
+2. 点击**共享**（某些 Safari 布局需要先点击 **⋯**，再点击**共享**）。
+3. 点击**添加到主屏幕**，再点击**添加**。
+
+这样就好了。本指南剩余部分介绍如何自己设置服务器。另见[主屏幕应用会保留什么](#what-the-home-screen-app-keeps)。
+
 ## 快速上手
 
 1. 在电脑、家庭服务器或 Android 手机上安装并启动 Marinara(见下面的列表)，让它保持运行。
@@ -46,19 +56,21 @@ http://<host-ip>:7860
 ## 添加到主屏幕
 
 1. 在 **Safari** 里打开你的 Marinara 服务器。
-2. 点按分享按钮，就是那个带向上箭头的方块图标。
+2. 点击共享按钮，也就是带向上箭头的方框图标。某些 Safari 布局（例如紧凑标签栏）需要先点击 **⋯**，再点击**共享**。
 3. 在分享面板里向下滚动，点按 **Add to Home Screen**(添加到主屏幕)。
 4. 需要的话改一下名字，然后点按 **Add**(添加)。
 
 主屏幕上会出现 Marinara 图标。点按它，Marinara 就会在独立窗口里打开，没有 Safari 的地址栏。
+
+### 主屏幕应用会保留什么
+
+主屏幕应用有自己的浏览器存储，与 Safari 分开。聊天、角色和大多数设置都在服务器上，所以仍然保留。Marinara 按浏览器保存的内容会在主屏幕应用中从头开始：**试试这些**的进度、主页小组件布局，以及已经看过的聊天模式提示。
 
 ## 应用不正常时改用 HTTPS
 
 PWA 在 HTTPS 下运行最好。HTTPS 是一种安全连接，地址以 `https://` 开头。普通的 `http://` 地址在 Safari 里可以用，但某些 iOS 和 iPadOS 版本会限制普通 `http://` 地址下的主屏幕应用。遇到这种情况，就让 Marinara 通过 HTTPS 提供服务，或者把它留作 Safari 书签。
 
 光靠 Tailscale 并不能让地址变成 HTTPS。要用能提供 HTTPS 的 Tailscale 设置，或者请服务器所有者把 Marinara 放到 HTTPS 后面。见[远程访问](../REMOTE_ACCESS.md#serving-over-https)。
-
-<a id="clearing-and-reinstalling-the-pwa"></a>
 
 ## 清除并重装 PWA
 

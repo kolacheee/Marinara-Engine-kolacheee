@@ -131,7 +131,7 @@ La copia de seguridad ocupa tanto espacio como una copia de seguridad completa. 
 2. Abre cada cuenta que uses, escribe su API key y guárdala. Consulta [Conectarse a un proveedor de IA](../connections/connecting-to-a-provider.md).
 3. Escribe el enlace de webhook en cada herramienta personalizada que lo use.
 
-Algunos ajustes con direcciones o claves (Discord, DeepL, Intiface) también vuelven en blanco. Escríbelos de nuevo en los **Chat Settings** de cada chat.
+Algunos ajustes con direcciones o claves (Discord, DeepL, Intiface) también vuelven en blanco. Escríbelos de nuevo en los **Chat settings** de cada chat.
 
 Importar nunca borra las claves que ya tienes en la misma instalación.
 

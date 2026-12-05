@@ -8,7 +8,7 @@ Begriffe, die in dieser Anleitung vorkommen:
 
 - **CSS** steuert Farben, Schriften, Rahmen und Abstände.
 - **Card CSS** ist CSS, das in einer Karte steckt. Es gestaltet die Nachrichten dieser Karte.
-- **Card Theming** ist das Bedienelement pro Chat, das Card CSS einschaltet. Du findest es unter **Chat Settings → Characters** (Chat-Einstellungen → Charaktere), in Game unter **Party** (Gruppe).
+- **Card Theming** ist das Bedienelement pro Chat, das Card CSS einschaltet. Du findest es unter **Chat-Einstellungen → Characters** (Chat-Einstellungen → Charaktere), in Game unter **Party** (Gruppe).
 - Ein **Selektor** ist der Teil einer CSS-Regel, der bestimmt, welche Elemente gestaltet werden. Ein Leerzeichen zwischen zwei Selektoren bedeutet „innerhalb“: `.a .b` trifft ein `.b`, das in einem `.a` liegt.
 - Ein **Layout** bestimmt, wie Nachrichten angeordnet sind. Conversation kennt das Zeilen-Layout **Linear** und das Layout **Bubbles**.
 
@@ -40,12 +40,12 @@ Du fügst das CSS in die Karte ein und schaltest es dann im Chat ein.
 1. Öffne den Charakter im Charakter-Editor und such das Feld **Creator Notes**. Personas haben dasselbe Feld im Persona-Editor.
 2. Füge den Startblock in die **Creator Notes** ein und speichere die Karte.
 3. Öffne einen Chat mit diesem Charakter.
-4. Öffne die **Chat Settings** und dort **Characters** (in Game **Party**).
+4. Öffne die **Chat-Einstellungen** und dort **Characters** (in Game **Party**).
 5. Wähle unter **Card Theming** **Exclusive** oder **Chat**. Anfangs steht es auf **Disabled**.
 
 Die Nachrichten des Charakters ändern sich sofort.
 
-Wenn es nicht funktioniert hat: Die Schaltflächen **Disabled**, **Exclusive** und **Chat** erscheinen nur, wenn ein aktiver Charakter im Chat CSS in seinen **Creator Notes** hat. Persona-CSS allein bringt sie nicht zum Vorschein. Für das Theme einer Persona braucht also auch ein Charakter im Chat einen `<style>`-Block. Prüfe, ob dein `<style>`-Block gespeichert wurde. In Roleplay-Chats liegt **Color Character Names in Text** (Charakternamen im Text einfärben) unter **Characters**, unterhalb von **Add Character** (Charakter hinzufügen).
+Wenn es nicht funktioniert hat: Die Schaltflächen **Disabled**, **Exclusive** und **Chat** erscheinen nur, wenn ein aktiver Charakter im Chat CSS in seinen **Creator Notes** hat. Persona-CSS allein bringt sie nicht zum Vorschein. Für das Theme einer Persona braucht also auch ein Charakter im Chat einen `<style>`-Block. Prüfe, ob dein `<style>`-Block gespeichert wurde. In Roleplay-Chats liegt **Charakternamen im Text einfärben** unter **Characters**, unterhalb von **Charakter hinzufügen**.
 
 Der Name leuchtet pink, und der Text wird in jedem Layout zart rosa. Die Bubble-Regel ergänzt einen lila Verlauf mit pinkem Rahmen. `.mari-message-bubble` gibt es nur im Layout **Bubbles** und im Roleplay. Im Standard-Layout **Linear** von Conversation bewirkt die Bubble-Regel deshalb nichts.
 
@@ -61,7 +61,7 @@ Für einen Test, den du nicht übersehen kannst, nimm diese Regel. Sie trifft de
 
 Ist ein Charakter mit CSS in den **Creator Notes** aktiv, liest Marinara jeden `<style>`-Block, entfernt alles Gefährliche (siehe [Was du nicht gestalten kannst](#what-you-cannot-style)), grenzt das CSS so ein, dass es nur den Chat erreicht, und fügt es so ein, dass seine Selektoren die eigene Nachrichtengestaltung der App überstimmen.
 
-Wie es angewendet wird, legst du pro Chat unter **Chat Settings → Characters** (in Game **Party**) fest.
+Wie es angewendet wird, legst du pro Chat unter **Chat-Einstellungen → Characters** (in Game **Party**) fest.
 
 | Modus | Wirkung |
 | --- | --- |
@@ -232,8 +232,6 @@ Die Popout-Karte ist das Scope-Element. Sprich sie mit `[data-card-css].mari-abo
 }
 ```
 
-<a id="what-you-cannot-style"></a>
-
 ## Was du nicht gestalten kannst
 
 Der Sanitizer, der Card CSS bereinigt, entfernt aus Sicherheitsgründen Folgendes.
@@ -271,7 +269,7 @@ Für eine eigene Schrift bettest du sie über eine base64-`data:`-URI ein, oder 
 
 ## Schaustück: Eldritch Grimoire
 
-Dieses Beispiel nutzt die wichtigsten Anker in jedem Modus: leuchtende Namen, thematisch passenden Serifentext, einen Avatar mit Ring, eine animierte Roleplay-Bubble mit Rune in der Ecke, eine Conversation-Bubble, eine unheimliche Tipp-Anzeige und die Spielfläche. Füge es in die **Creator Notes** ein und wähle dann einen Modus für Card Theming unter **Chat Settings → Characters** (in Game **Party**). Für die Spielfläche stellst du **Chat** ein. Tausch die Farben, das `content`-Zeichen und die Schriften aus, dann wird es dein eigenes.
+Dieses Beispiel nutzt die wichtigsten Anker in jedem Modus: leuchtende Namen, thematisch passenden Serifentext, einen Avatar mit Ring, eine animierte Roleplay-Bubble mit Rune in der Ecke, eine Conversation-Bubble, eine unheimliche Tipp-Anzeige und die Spielfläche. Füge es in die **Creator Notes** ein und wähle dann einen Modus für Card Theming unter **Chat-Einstellungen → Characters** (in Game **Party**). Für die Spielfläche stellst du **Chat** ein. Tausch die Farben, das `content`-Zeichen und die Schriften aus, dann wird es dein eigenes.
 
 ```html
 <style>

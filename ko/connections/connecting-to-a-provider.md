@@ -1,31 +1,41 @@
 # AI 제공자에 연결하기
 
-채팅을 하려면 Marinara Engine에 AI 모델이 있어야 합니다. AI 서비스의 계정을 추가하고, 그 API 키를 붙여넣고, 모델을 고르면 됩니다. API 키는 서비스가 발급하는 비밀 문자열로, Marinara가 그 서비스의 내 계정을 쓸 수 있게 해 줍니다. 비밀번호처럼 다루세요. 키 없이 내 컴퓨터에서 돌아가는 작은 모델인 [내장 모델](local-model.md)을 쓸 수도 있습니다.
+채팅을 하려면 Marinara Engine에 AI 모델이 있어야 합니다. AI 서비스의 계정을 추가하고, 그 API 키를 붙여넣고, 모델을 고르면 됩니다. API 키는 서비스가 발급하는 비밀 문자열로, Marinara가 그 서비스의 내 계정을 쓸 수 있게 해 줍니다. 비밀번호처럼 다루세요. Marinara는 Marinara를 실행하는 컴퓨터에서 돌아가는 내장 모델인 **Sidecar**도 제공합니다. 키는 필요 없지만, 채팅이 아닌 보조 작업을 위한 모델입니다. [Sidecar 설정](local-model.md)을 참고하세요.
+
+> **무료인가요?** Marinara는 무료입니다. 하지만 AI 서비스는 대체로 유료입니다. 대부분 사용량에 따라 요금을 청구하거나, 키를 쓰기 전에 크레딧 충전을 요구합니다. 무료로 시작하려면 다음을 참고하세요.
+>
+> - **AI Horde**는 가입이 필요 없습니다. Marinara가 익명 키를 채워 줍니다. 자원봉사자가 모델을 실행하므로 답변이 대기열에서 기다릴 수 있습니다. 무료 AI Horde 계정이 있으면 대기 시간이 줄어듭니다.
+> - **OpenRouter**에는 무료 모델이 있습니다(목록의 **Free models**(무료 모델) 태그). 무료 계정과 키가 필요하며, OpenRouter는 무료 모델의 분당·일일 요청 수를 제한합니다. [OpenRouter의 제한](https://openrouter.ai/docs/api-reference/limits)을 참고하세요.
+> - **Sidecar**는 비용이 들지 않지만, 좋은 채팅이나 롤플레이를 하기에는 너무 작습니다. 트래커와 장면 효과 같은 보조 작업을 위한 모델입니다.
 
 ## 계정 추가하기
 
 시작하기 전에 쓰려는 서비스에서 API 키를 받으세요. 서비스를 고르면 키 단계에 **Where do I find my key?**(키는 어디서 찾나요?) 링크가 있습니다. 많이 쓰는 서비스에서 이 링크가 여는 페이지는 다음과 같습니다.
 
-- OpenRouter(무료 모델 있음): `openrouter.ai/keys`
-- NanoGPT: `nano-gpt.com/api`
-- OpenAI: `platform.openai.com/api-keys`
-- Anthropic: `console.anthropic.com/settings/keys`
-- Google Gemini: `aistudio.google.com/apikey`
+- AI Horde(무료, 계정 없이 사용 가능): [aihorde.net/register](https://aihorde.net/register)
+- OpenRouter(무료 모델 있음): [openrouter.ai/keys](https://openrouter.ai/keys)
+- LinkAPI: [linkapi.ai](https://linkapi.ai/)
+- NanoGPT: [nano-gpt.com/api](https://nano-gpt.com/api)
+- OpenAI: [platform.openai.com/api-keys](https://platform.openai.com/api-keys)
+- Anthropic: [console.anthropic.com/settings/keys](https://console.anthropic.com/settings/keys)
+- Google Gemini: [aistudio.google.com/apikey](https://aistudio.google.com/apikey)
 
-대부분의 서비스는 키를 쓰기 전에 가입을 요구하며, 크레딧 충전까지 요구하는 곳도 있습니다. 다른 서비스는 [지원하는 AI 제공자](providers-reference.md)를 참고하세요. 키 없이 내 컴퓨터에서 모델을 쓰려면 [내장 모델 설정](local-model.md)을 참고하세요.
+대부분의 서비스는 키를 쓰기 전에 가입을 요구하며, 크레딧 충전까지 요구하는 곳도 있습니다. 다른 서비스는 [지원하는 AI 제공자](providers-reference.md)를 참고하세요. 내 컴퓨터에서 모델을 쓰려면 [로컬 모델 또는 자체 호스팅 모델 연결하기](local-self-hosted.md)를 참고하세요.
 
-1. **Library → Connections**(라이브러리 → 연결)를 여세요. (오른쪽 위의 **Library**를 클릭한 다음 **Connections**를 클릭하세요. 또는 <kbd>Ctrl</kbd>+<kbd>K</kbd>를 누르고 `connections`를 입력하세요.)
-2. **Add connection**(연결 추가)을 클릭하세요(휴대폰에서는 **New**(새로 만들기)). **Text**(텍스트), **Image**(이미지), **Video**(동영상), **Voice**(음성), **Decision**으로 나뉜 서비스 목록이 열립니다. 일반 채팅 모델은 **Text** 탭에서 찾으세요.
-3. 원하는 서비스를 클릭하세요. 목록에 없는 서비스는 **Search services**(서비스 검색)에 입력해 찾으세요.
-4. **API key**(API 키)에 키를 붙여넣으세요. 눈 모양 버튼을 클릭해 키를 빠짐없이 붙여넣었는지 확인하세요.
-5. **Connect**(연결)를 클릭하세요. Marinara가 키를 테스트합니다. 키가 작동하면 **Connected**(연결됨)와 함께 찾은 모델 수가 표시됩니다.
-6. **Found in … — use it for:** 아래의 각 행은 **Main**이나 **Images** 같은 작업 하나입니다. Marinara가 찾은 모델이 맡을 작업을 체크하세요. 서비스에 모델 목록이 없으면 행에 모델 ID를 입력하세요. **Done**을 클릭하거나, 작업을 지정하지 않고 계정을 보관하려면 **Skip**(건너뛰기)을 클릭하세요.
-7. 다음 단계는 Main 모델이 이미 있는지에 따라 다릅니다. Main은 채팅 답변을 쓰는 작업입니다.
-   - **아직 Main 모델이 없거나, 새 채팅에서 Add를 열었을 때:** 창에 그 서비스의 모델이 표시됩니다. **Recommended**(권장) 모델이 맨 위에 있습니다. 모델을 클릭해 추가하거나 **Search or enter model ID…**(검색 또는 모델 ID 입력…)에 이름을 입력하세요. 무엇을 고를지 모르겠다면 **Recommended** 모델을 고르세요. 나중에 바꿀 수 있습니다. **Make … my Main model**(내 메인 모델로 설정)은 체크된 상태로 두세요. 이 항목은 Main 모델이 없을 때만 표시됩니다. 새 채팅에서 Add를 열었고 이미 Main 모델이 있다면 대신 **Set … as Main**(메인으로 설정) 버튼이 표시됩니다. 그다음 **Done**(완료)을 클릭하거나, 새 채팅에서 열었다면 **Start chatting**(채팅 시작)을 클릭하세요.
-   - **작업 선택기에서 Add를 열었을 때:** 창이 닫히고 해당 작업으로 돌아가며, 목록에 새 모델이 표시됩니다.
-   - **이미 Main 모델이 있을 때:** 창이 닫히고, 계정이 추가되었다는 메시지가 모델 수와 함께 표시됩니다. 모델을 더 추가하려면 계정의 **⋯**을 클릭하고 **Add model**(모델 추가)을 고르세요.
+1. **Library → Connections**(라이브러리 → 연결)를 여세요. (오른쪽 위의 **Library**를 클릭한 다음 **Connections**를 클릭하세요. 또는 <kbd>Ctrl</kbd>+<kbd>K</kbd>를 누르고 `connections`를 입력하세요. 휴대폰이나 태블릿에서는 상단 막대의 제목을 탭해 검색하세요.)
+2. **New connection**(새 연결)을 클릭하세요(휴대폰에서는 **New**(새로 만들기)). **Recommended**(권장), **Subscriptions**(구독), **Self-hosted**(자체 호스팅), **Services A–Z**(서비스 A–Z) 순서로 서비스 목록이 열립니다. 위쪽 탭(**Text**(텍스트), **Image**(이미지), **Video**(동영상), **Voice**(음성), **Decision**(결정), **Music**(음악))으로 목록을 좁힐 수 있습니다. **Text**에는 채팅 서비스가 있습니다.
+3. 원하는 서비스를 클릭하거나 **Search services**(서비스 검색)에 입력하세요. 채팅 계정을 추가하기 전에는 **Text** 탭에 **Recommended** 서비스만 표시됩니다. 나머지를 보려면 **Show all services**(모든 서비스 보기)를 클릭하세요.
+4. **API key**(API 키)에 키를 붙여넣으세요. 눈 모양 버튼을 클릭해 키를 빠짐없이 붙여넣었는지 확인하세요. **AI Horde**는 익명 키가 이미 입력되어 있습니다.
+5. **Connect**(연결)를 클릭하세요. Marinara가 키를 테스트하고 서비스의 모델 목록을 읽습니다.
+6. 카드에 **… is connected**(… 연결됨)가 표시됩니다. **Found in … — use it for:**(…에서 찾았습니다. 사용할 용도:) 아래의 각 행은 **Main**(메인)이나 **Images**(이미지) 같은 작업 하나입니다. Main은 채팅 답변을 쓰는 작업입니다. Marinara가 찾은 모델이 맡을 작업을 체크하세요. 서비스에 모델 목록이 없으면 행에 모델 ID를 입력하세요.
+7. **Done**(완료)을 클릭하세요. 계정이 이제 맡는 작업을 알려 주는 메시지와 **Undo**(되돌리기)가 표시됩니다. 작업을 지정하지 않고 계정을 보관하려면 **Skip for now**(나중에 설정)를 클릭하세요.
 
-Connections 페이지에 내 계정이 표시됩니다. 5단계의 **Connected**가 이미 키가 작동한다는 뜻입니다. 새 모델이 Main 모델이라면 채팅을 시작해 메시지를 보내 보세요. 답변이 오면 모두 정상입니다. 이미 Main 모델이 있었다면 새 채팅은 계속 그 모델을 씁니다. 새 계정을 쓰려면 계정에 모델을 추가한 다음(**⋯** → **Add model**), 그 모델을 채팅이나 작업에 지정하세요([작업별 모델 고르기](#choosing-the-model-for-each-job) 참고).
+화면에서 확인할 내용: Connections 페이지에 계정 카드가 표시되고, 위쪽의 **Main model**(메인 모델)에 답변을 쓰는 모델이 표시됩니다. 채팅을 시작해 메시지를 보내 보세요. 답변이 오면 모두 정상입니다.
+
+다음 두 곳에서도 같은 창을 열지만, 마지막 단계가 다릅니다.
+
+- **새 채팅에서 열었을 때**는 **Connect** 후에 창에 서비스의 모델이 표시됩니다. **Recommended** 모델이 맨 위에 있습니다. 하나를 클릭하거나 **Search or enter model ID…**(검색 또는 모델 ID 입력…)에 이름을 입력한 다음 **Start chatting**(채팅 시작)을 클릭하세요. 채팅이 그 모델을 사용합니다. **Make … my Main model**(… 모델을 내 Main 모델로 설정) 또는 **Set … as Main**(… 모델을 Main으로 설정)을 선택하면 Main 모델로도 지정됩니다.
+- **작업의 모델 목록에서 열었을 때**는 해당 작업으로 돌아가며, 목록에 새 모델이 표시됩니다.
 
 작동하지 않는 경우:
 
@@ -38,11 +48,23 @@ Connections 페이지에 내 계정이 표시됩니다. 5단계의 **Connected**
 키 단계에서 **More options**(추가 옵션)를 클릭하면 다음 필드가 표시됩니다. 필요할 때만 입력하고, 그 외에는 비워 두세요.
 
 - **Name (optional)**(이름, 선택 사항): Connections 페이지에 표시되는 이름입니다. 비워 두면 서비스 이름을 씁니다. 같은 서비스의 두 번째 계정에는 `OpenAI · …a1b2`처럼 키의 마지막 4자가 붙습니다.
-- **Address**(주소): Marinara가 요청을 보내는 곳입니다. 비워 두면 Marinara가 서비스 자체 주소를 씁니다. 프록시, 게이트웨이, 직접 운영하는 서버를 쓸 때만 입력하세요. 내 컴퓨터에서 로그인하는 서비스에는 이 필드가 표시되지 않습니다.
+- **Address**(주소): Marinara가 요청을 보내는 곳입니다. 비워 두면 Marinara가 서비스 자체 주소를 씁니다. 프록시, 게이트웨이, 직접 운영하는 서버를 쓸 때만 입력하세요. 내 컴퓨터에서 로그인하는 서비스에는 이 필드가 표시되지 않습니다. OpenAI 채팅 형식을 쓰는 서비스는 `/chat/completions`로 끝나는 전체 주소도 사용할 수 있습니다. Marinara는 모든 요청에 그 앞부분을 사용합니다.
 - **Requests per minute**(분당 요청 수): 이 계정에서 Marinara의 요청 속도를 늦춥니다. 비워 두면 제한이 없습니다. 1~600 사이의 값을 쓸 수 있습니다.
 - **Parallel jobs**(병렬 작업 수): 동시에 실행되는 요청 수입니다. 비워 두면 제한이 없습니다. 단, 내 컴퓨터나 홈 네트워크의 Custom 계정(또는 자체 호스팅으로 표시한 계정)은 비워 두면 한 번에 요청 2개를 처리합니다. 1~16 사이의 값을 쓸 수 있습니다. **Edit account**(계정 편집)에서는 같은 설정이 **Parallel requests**(병렬 요청 수)라는 이름으로 표시됩니다. 요청이 빈자리를 기다릴 때는 답변 전에 실행되는 에이전트, 답변, 답변과 함께 또는 답변 후에 실행되는 에이전트, 그 밖의 모든 작업 순서로 처리됩니다. 2개 이상으로 설정하면 답변이 쓸 자리는 항상 비어 있습니다.
 
 키 대신 내 컴퓨터의 로그인을 쓰는 서비스도 있습니다. 이런 서비스에는 **Sign in**(로그인) 태그가 붙고 키 입력란이 없습니다. [Claude, ChatGPT, Grok 구독 연결](subscription-clis.md)을 참고하세요. 내 컴퓨터의 서버라면 [로컬 모델 또는 자체 호스팅 모델 연결하기](local-self-hosted.md)를 참고하세요. 테스트가 실패하면 **Continue anyway**(그래도 계속)가 나타납니다. 이 버튼은 테스트를 통과하지 않은 채로 계정을 저장합니다.
+
+### Music & Sound Effects 계정 추가하기
+
+**Music & Sound Effects**(음악 및 효과음) 계정은 Game Mode, Roleplay의 **Sound Cues**(사운드 큐), Gacha Forge 같은 에이전트를 위한 음악과 효과음을 만듭니다. 메시지를 소리 내어 읽는 음성 계정과는 별개입니다.
+
+1. **Library → Connections**에서 **New connection**을 클릭한 다음 **Music** 탭을 클릭하세요. 목록에 **ElevenLabs**, **SunoAPI**, **Own music server**(자체 음악 서버)가 표시됩니다.
+2. 사용하는 서비스를 클릭하세요.
+3. API 키를 붙여넣으세요. **Own music server**는 먼저 **Server address**(서버 주소)를 입력하세요. 키는 선택 사항입니다.
+4. **Connect**를 클릭하세요. Marinara는 키를 테스트하지 않고 계정을 저장합니다. 효과음은 켜져 있습니다. **ElevenLabs**와 **Own music server**는 음악도 켜져 있습니다. SunoAPI 음악은 다음 단계에서 콜백 URL을 추가할 때까지 꺼져 있습니다. **ElevenLabs**는 창이 닫히면 계정을 사용할 준비가 끝납니다.
+5. **SunoAPI**나 **Own music server**는 계정의 모델 편집기가 열립니다. SunoAPI는 **SunoAPI music callback URL**(SunoAPI 음악 콜백 URL)을 입력하고 **Music generation**(음악 생성)을 켜세요. 자체 서버는 **Generation API format**(생성 API 형식)을 고르고 엔드포인트 경로를 입력하세요. 그런 다음 저장하세요.
+
+첫 Music & Sound Effects 계정이 기본값이 되며, Game 설정의 **Use the default Music & Sound Effects account**(기본 음악 및 효과음 연결 사용)가 이 계정을 사용합니다. 키를 확인하려면 **Edit model**(모델 편집)로 계정의 모델을 열고 **Generate test music**(테스트 음악 생성)을 클릭하세요. 테스트 곡마다 서비스에서 요금이 발생할 수 있습니다. 서비스별 자세한 내용은 [음악 및 효과음](providers-reference.md#music--sound-effects)을 참고하세요.
 
 ### 계정 없이 채팅 시작하기
 
@@ -50,59 +72,63 @@ Connections 페이지에 내 계정이 표시됩니다. 5단계의 **Connected**
 
 ## Connections 페이지
 
-계정은 **Connections** 페이지(**Library → Connections**)에서 관리합니다. 위에서 아래로 다음 항목이 표시됩니다.
+계정은 **Connections** 페이지(**Library → Connections**)에서 관리합니다. 제목에 계정 수와 모델 수가 표시됩니다. 위에서 아래로 다음 항목이 표시됩니다.
 
-- **Import**(가져오기, 계정 파일 불러오기)와 **Add connection**.
-- 목록을 **Chat**(채팅), **Images**, **Video**, **Voice** 계정으로 좁히는 **All kinds**(모든 종류), 검색 상자(**Search accounts and models**(계정 및 모델 검색)), 정렬 메뉴.
-- 어떤 모델이 어떤 작업을 맡는지 보여 주는 **Defaults**(기본값) 상자. [작업별 모델 고르기](#choosing-the-model-for-each-job)를 참고하세요.
-- **Models**(모델), **Status**(상태), **Balance**(잔액) 열이 있는 계정 표. **On this device**(이 기기)에는 [내장 모델](local-model.md)이 표시됩니다. 계정을 클릭하면 그 아래에 저장한 모델이 표시됩니다.
+- **Import**(가져오기, 계정 파일 불러오기), 내보내기 버튼, **New connection**(휴대폰에서는 **New**).
+- **Main model**: 답변을 쓰는 모델입니다. 클릭하면 다른 모델을 고를 수 있습니다. 아래에는 어떤 작업이 Main을 쓰고 어떤 작업이 전용 모델을 쓰는지 설명하는 문장과 **Jobs ›**(작업 ›)가 표시됩니다. **Jobs ›**는 **Jobs**(작업) 페이지를 엽니다([작업별 모델 고르기](#choosing-the-model-for-each-job) 참고). 모델이 필요한 작업이 있으면 **need attention**(확인 필요) 개수가 표시됩니다.
+- 계정마다 카드 하나가 표시됩니다. 카드에는 별표를 붙인 모델과 각 모델의 작업(**Main**, **Agents**(에이전트) 등)이 나열됩니다. 카드 아래쪽의 **Browse all … models**(모델 …개 둘러보기)는 계정의 전체 목록을 엽니다. **Key, address, balance ›**(키, 주소, 잔액 ›) 또는 키가 없을 때의 **Fix key**(키 수정)는 계정 페이지를 엽니다. 문제가 있을 때만 카드에 **Needs a key**(키 필요)나 **Off**(꺼짐)가 표시됩니다.
+- **On this device**(이 기기): [Sidecar](local-model.md)와 음성 모델처럼 Marinara가 자체 컴퓨터에서 실행할 수 있는 구성 요소입니다. 아직 설정하지 않은 구성 요소는 **… more on this device**(이 기기에 …개 더 있음)를 열면 나옵니다.
 
-계정마다 **Edit account**, **Replace key**, **Add model**이 있는 **⋯** 버튼이 있습니다. **Edit account**에는 **Test account**, **Use this account**(이 계정 사용, 삭제하지 않고 끄기), [선택 사항인 필드](#optional-account-fields)도 있습니다. 폴더로 계정을 묶으려면 [연결 정리하기](organizing-connections.md)를 참고하세요.
+목록이 커지면 도구가 더 나타납니다. 모델이 약 8개이거나 계정이 3개가 되면 **Search accounts and models**(계정 및 모델 검색)가 표시됩니다. 계정 종류가 둘 이상이면 **All kinds**(모든 종류)(**Chat**(채팅), **Images**, **Video**, **Voice**)가 표시됩니다. 폴더를 만들면 **By account**(계정별) / **By folder**(폴더별)가 표시됩니다.
+
+계정마다 **Edit account**, **Replace key**, **Add model**이 있는 **⋯** 버튼이 있습니다. **Edit account**에는 **Test account**, **Use this account**(이 계정 사용, 삭제하지 않고 끄기), [선택 사항인 필드](#optional-account-fields)도 있습니다. 폴더로 모델을 묶으려면 [연결 정리하기](organizing-connections.md)를 참고하세요.
 
 **계정**은 서비스 하나에 대해 저장한 키, 로그인 또는 주소 하나입니다. 같은 서비스의 키를 2개 쓴다면 계정도 2개입니다. **모델**은 계정에서 저장해 둔 AI 모델 하나입니다. 저장한 모델마다 자기 설정이 따로 있습니다.
 
-<a id="choosing-the-model-for-each-job"></a>
-
 ## 작업별 모델 고르기
 
-작업은 모델이 나 대신 하는 일입니다. **Defaults** 상자에 작업이 표시됩니다.
+작업은 모델이 나 대신 하는 일입니다. 모든 작업을 보려면 Connections 페이지의 **Main model** 아래에서 **Jobs ›**를 클릭하세요. **Jobs** 페이지에는 모든 작업과 그 역할이 표시됩니다.
 
-| 그룹 | 작업 |
+| 작업 | 역할 |
 | --- | --- |
-| **Chat** | **Main**(메인)은 채팅의 답변을 씁니다. **Agents**(에이전트)는 보조 에이전트를 실행합니다. **Impersonate**(유저 사칭)는 나 대신 글을 씁니다. |
-| **Omnibar** | **Professor Mari**와 **Quick answers**(빠른 답변). |
-| **Pictures & sound**(그림 및 사운드) | **Images**(이미지), **Video**(비디오), **Voice (Text to Speech)**(음성, TTS), 그리고 사용할 수 있을 때는 **Dictation (Speech to Text)**(받아쓰기, 음성 인식). |
-| **Behind the scenes**(무대 뒤) | **Decision**(판단), **Embeddings**(임베딩), **Image reading**(이미지 읽기). |
+| **Main** | 채팅의 답변을 씁니다. |
+| **Agents** | 에이전트의 백그라운드 작업을 실행합니다. |
+| **Impersonate**(유저 사칭) | 요청하면 나 대신 메시지를 씁니다. |
+| **Professor Mari** | Professor Mari의 채팅에서 답합니다. |
+| **Quick answers**(빠른 답변) | 검색에서 짧은 질문에 답합니다. |
+| **Images**, **Video**, **Voice** | 그림을 그리고, 동영상 클립을 만들고, 답변을 소리 내어 읽습니다. |
+| **Dictation**(받아쓰기) | 말을 텍스트로 바꿉니다. |
+| **Decision** | 에이전트와 Illustrator를 위한 간단한 예/아니요 판정을 합니다. |
+| **Embeddings**(임베딩) | 오래된 메시지와 로어를 의미로 찾습니다. |
+| **Image reading**(이미지 읽기) | 보낸 그림을 설명합니다. |
 
-각 항목에는 그 작업을 맡은 모델이 표시됩니다. 모델이 없으면 **Follows Main**(메인 따름)이나 **Off**(꺼짐)처럼 모델 없이 그 작업이 어떻게 동작하는지 표시됩니다. 모델이 필요한 작업에는 **Not set**(설정하지 않음)이 표시되며, 상자에 조치가 필요한 작업 개수가 표시됩니다. **Defaults**를 클릭하면 상자가 접힙니다.
+페이지는 작업을 **Main model**, **Own model**(전용 모델, 자체 모델이 있는 작업), **Following another job**(다른 작업 따름, 대부분 Main 사용), **Off or not set**(꺼짐 또는 미설정)으로 나눕니다. Main과 다른 모델을 써야 할 때만 작업에 전용 모델이 필요합니다.
 
-작업의 모델을 바꾸려면 해당 항목을 클릭하세요. 세 항목을 빼면 그 작업의 **Model for**(용도별 모델) 창이 열립니다. **Decision**과 **Embeddings**는 각자의 컨트롤을 엽니다([Decision 모델](decision-models.md)과 [지원하는 AI 제공자](providers-reference.md#embeddings) 참고). **Dictation (Speech to Text)**는 음성 설정을 엽니다.
+작업의 모델을 바꾸려면 **Jobs** 페이지에서 해당 작업을 클릭하세요. 그 작업의 **Model for**(용도별 모델) 창이 열립니다. **Decision**과 **Embeddings**는 [Decision 모델](decision-models.md)과 [지원하는 AI 제공자](providers-reference.md#embeddings)도 참고하세요. **Dictation**은 음성 설정을 엽니다.
 
 **Model for** 창에서는 다음과 같이 하세요.
 
 1. 목록을 보세요.
 2. 모델을 클릭하세요. 목록에서 그 모델이 **Now**(현재) 아래에 표시되고, 이어서 **Starred**(별표) 모델이, 그다음에 저장한 모델이 계정별로 표시됩니다. 계정 아래의 **All models**(모든 모델)는 그 계정의 전체 목록을 엽니다. **Search all models or paste a model ID**(모든 모델 검색 또는 모델 ID 붙여넣기)에 입력하면 모든 계정을 한 번에 검색합니다. 먼저 모델을 저장할 필요는 없습니다.
 
-창 위쪽의 **If it fails**(실패하면)는 첫 번째 모델이 실패했을 때 대신 답할 두 번째 모델을 고릅니다. 아래쪽의 **Add account**는 계정 추가 창을 엽니다.
+창 위쪽의 **If it fails**(실패하면)는 첫 번째 모델이 실패했을 때 대신 답할 두 번째 모델을 고릅니다. 아래쪽의 **Add account**는 **Add account** 창을 엽니다.
 
 ### 기능에 모델이 필요할 때
 
-특정 종류의 모델 없이는 작동하지 않는 기능에는 **Needs an image model**(이미지 모델 필요) 라벨이 표시됩니다(동영상, 오디오, 판단, 채팅 모델도 마찬가지입니다). 이 라벨은 **Agents** 페이지의 에이전트 카드, **Chat Settings**(채팅 설정), 에이전트 편집기, 이미지 창과 동영상 창에 나타납니다. 옆의 **Set up**(설정)을 클릭한 다음 모델을 고르거나 **Add account**를 클릭하세요. 작업에 모델이 정해지면 라벨이 사라집니다.
+특정 종류의 모델 없이는 작동하지 않는 기능에는 **Needs an image model**(이미지 모델 필요) 라벨이 표시됩니다(동영상, 오디오, 판단, 채팅 모델도 마찬가지입니다). 이 라벨은 **Agents** 페이지의 에이전트 카드, **Chat settings**(채팅 설정), 에이전트 편집기, 이미지 창과 동영상 창에 나타납니다. 옆의 **Set up**(설정)을 클릭한 다음 모델을 고르거나 **Add account**를 클릭하세요. 작업에 모델이 정해지면 라벨이 사라집니다.
 
 ## 계정 테스트하기
 
 **Connect**가 이미 키를 테스트합니다. 나중에 다시 테스트하려면 계정의 **⋯**을 클릭하고 **Edit account**를 고른 다음 **Test account**(계정 테스트)를 클릭하세요. 저장하기 전에 입력한 그대로의 키와 주소를 확인합니다.
 
-<a id="choosing-a-model-for-one-chat"></a>
-
 ## 한 채팅에 쓸 모델 고르기
 
-새 채팅은 **Main** 모델을 씁니다. 한 채팅에만 다른 모델을 쓰려면 채팅 입력란의 모델 버튼(현재 모델 이름이 붙은 링크 아이콘)을 클릭하거나, **Chat Settings → Connection**(채팅 설정 → 연결)의 **Model**(모델) 필드를 쓰세요. 둘 다 **Model for this chat**(이 채팅의 모델)을 엽니다.
+새 채팅은 **Main** 모델을 씁니다. 한 채팅에만 다른 모델을 쓰려면 채팅 입력란의 모델 버튼(현재 모델 이름이 붙은 링크 아이콘)을 클릭하거나, **Chat settings → Connection**(채팅 설정 → 연결)의 **Model**(모델) 필드를 쓰세요. 둘 다 **Model for this chat**(이 채팅의 모델)을 엽니다.
 
-- **Now**에는 채팅이 쓰는 모델이 표시됩니다. **This chat only**(이 채팅만)는 채팅에 따로 고른 모델이 있다는 뜻입니다. **follows Main**(메인 따름)은 Main을 쓴다는 뜻입니다.
+- **Now**에는 채팅이 쓰는 모델이 표시됩니다. **This chat only**(이 채팅만)는 채팅에 따로 고른 모델이 있다는 뜻입니다. **same as Main**(Main과 동일)은 Main을 쓴다는 뜻입니다.
 - **Recent**(최근)와 **Starred**에는 내 모델이 계정별로 표시됩니다.
 - **Search models or paste an ID…**(모델 검색 또는 ID 붙여넣기…)는 모든 계정을 검색합니다. **Browse**(찾아보기)는 한 계정의 전체 목록을 엽니다.
-- **Follow Main**(메인 따르기)은 채팅에 따로 고른 모델을 지웁니다. **Shuffle**(셔플)은 매번 다른 모델을 고릅니다.
+- **Same as Main**(Main과 동일)은 채팅에 따로 고른 모델을 지웁니다. **Shuffle**(셔플)은 매번 다른 모델을 고릅니다.
 
 여기서 고른 모델은 그 채팅에만 적용됩니다. 고른 뒤에 나오는 메시지에는 **Make it my Main model**(내 메인 모델로 설정)과 **Undo**(되돌리기)가 있습니다. Game Mode(게임 모드)에서는 이 필드의 라벨이 **Game Master model**(GM / 파티 모델)입니다.
 
@@ -110,7 +136,7 @@ Connections 페이지에 내 계정이 표시됩니다. 5단계의 **Connected**
 
 테스트나 메시지 전송이 실패하면 다음부터 확인하세요.
 
-- 키가 틀렸거나 만료된 경우. 계정의 **⋯**을 클릭하고 **Replace key**(키 교체)를 고른 다음 키를 다시 붙여넣으세요. 키가 없는 계정에는 **Needs key**(키 필요)가 표시됩니다.
+- 키가 틀렸거나 만료된 경우. 계정의 **⋯**을 클릭하고 **Replace key**(키 교체)를 고른 다음 키를 다시 붙여넣으세요. 키가 없는 계정에는 **Needs a key**(키 필요)가 표시됩니다.
 - 계정이 꺼져 있는 경우. **Off**가 표시됩니다. **⋯**을 클릭하고 **Edit account**를 고른 다음 **Use this account**를 켜세요.
 - 다른 서비스의 키를 넣은 경우. 서비스마다 자기 키가 따로 필요합니다.
 - **Address**가 차단된 경우. 비워 두면 서비스 자체 주소를 씁니다.

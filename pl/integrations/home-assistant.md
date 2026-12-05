@@ -59,7 +59,7 @@ Po udanej konfiguracji integracja rejestruje prywatny webhook w platformie Home 
 
 Utworzenie agenta nie podpina go do każdego czatu. Dodaj go do każdego czatu, w którym chcesz sterować inteligentnym domem.
 
-1. Otwórz czat i kliknij **Chat Settings** (ustawienia czatu).
+1. Otwórz czat i kliknij **Ustawienia czatu**.
 2. Otwórz sekcję **Agents** (agenci).
 3. Dodaj agenta **Home Assistant**.
 
@@ -146,8 +146,6 @@ Ta usługa uruchamia odpowiedź AI bez widocznej wiadomości.
 - `chat_id`: czat. Puste pole oznacza czat Primary Chat.
 - `user_message`: opcjonalna wiadomość dołączana do tury z odpowiedzią.
 
-<a id="troubleshooting"></a>
-
 ## Rozwiązywanie problemów
 
 ### Formularz konfiguracji zgłasza brak połączenia
@@ -164,7 +162,7 @@ Naciśnij **Marinara Sync HA Tools** albo uruchom ponownie platformę Home Assis
 
 ### Agenta Home Assistant nie ma w moim czacie
 
-Sprawdź, czy agent istnieje w aplikacji Marinara Engine w sekcji Agents. Jeśli go nie ma, naciśnij **Marinara Sync HA Tools**, żeby go odbudować. Potem dodaj go w **Chat Settings → Agents**.
+Sprawdź, czy agent istnieje w aplikacji Marinara Engine w sekcji Agents. Jeśli go nie ma, naciśnij **Marinara Sync HA Tools**, żeby go odbudować. Potem dodaj go w **Ustawienia czatu → Agenci**.
 
 ### Ręczne odszukanie adresu webhooka
 

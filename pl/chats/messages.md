@@ -2,7 +2,9 @@
 
 Każda wiadomość, twoja albo napisana przez AI, ma pasek narzędzi. Służy on do edycji, usuwania, ponownego generowania i ukrywania pojedynczej wiadomości oraz do tworzenia od niej gałęzi.
 
-Na komputerze najedź kursorem na wiadomość, żeby pokazać jej pasek narzędzi. Na telefonie lub tablecie naciśnij i przytrzymaj wiadomość: te same działania otworzą się w wysuwanym panelu.
+Na komputerze najedź kursorem na wiadomość, żeby pokazać jej pasek narzędzi. W trybie Roleplay zawiera **Edytuj**, **Kopiuj**, **Utwórz gałąź stąd** i **⋯** (**Więcej działań**), a pod odpowiedzią znajdują się **Wygeneruj ponownie** i strzałki swipe'ów. W trybie Conversation zawiera szybkie reakcje, **Odpowiedz** i **⋯**, a **Edytuj** znajduje się w menu **⋯**. Przy najnowszej odpowiedzi **Wygeneruj ponownie** i strzałki swipe'ów są widoczne bez wskazywania jej. Na telefonie lub tablecie naciśnij i przytrzymaj wiadomość: te same działania otworzą się w wysuwanym panelu. Pod najnowszą odpowiedzią są też **Wygeneruj ponownie**, strzałki swipe'ów i **⋯**; **⋯** otwiera ten panel jednym dotknięciem (przydatne z VoiceOver lub TalkBack, gdzie dwukrotne dotknięcie działa jak pojedyncze).
+
+Gdy czytasz najnowszą wiadomość, czat pozostaje przy niej po zmianie rozmiaru okna, obróceniu tabletu lub wydłużeniu odpowiedzi po edycji. Przewiń w górę, a nad polem wiadomości pojawi się okrągły przycisk ze strzałką **Przejdź do najnowszej wiadomości**, który przeniesie cię z powrotem na dół.
 
 ## Pasek narzędzi wiadomości
 
@@ -37,14 +39,17 @@ Więcej: [Peek Prompt](peek-prompt.md), [Gałęzie czatu](branches.md), [Sceny](
 
 ## Edytowanie wiadomości
 
-1. Kliknij **Edit** na wiadomości. Tekst zmienia się w pole edycji.
+1. Otwórz wiadomość do edycji:
+   - W trybie Roleplay kliknij **Edytuj** (ołówek) przy wiadomości.
+   - W trybie Conversation kliknij **⋯** (**Więcej działań**) przy wiadomości, a potem **Edytuj**.
+   - Na telefonie lub tablecie przytrzymaj wiadomość i dotknij **Edytuj**.
 2. Zmień tekst.
-3. Kliknij **Save** (zapisanie) albo naciśnij <kbd>Ctrl</kbd>+<kbd>Enter</kbd> (na komputerze Mac <kbd>Cmd</kbd>+<kbd>Enter</kbd>).
-4. Aby przerwać bez zapisywania, kliknij **Cancel** (anulowanie) albo naciśnij <kbd>Esc</kbd>.
+3. Kliknij **Zapisz** (**zapisz** w trybie Conversation) albo naciśnij <kbd>Ctrl</kbd>+<kbd>Enter</kbd> (<kbd>Cmd</kbd>+<kbd>Enter</kbd> na komputerze Mac). Sam <kbd>Enter</kbd> zaczyna nowy wiersz. Na komputerze przyciski pokazują klawisze: **Esc anuluj** i **Ctrl+Enter zapisz**.
+4. Aby zakończyć bez zapisywania, kliknij **Anuluj** (**anuluj** w trybie Conversation) albo naciśnij <kbd>Esc</kbd>.
 
 Dwa ustawienia w **Ustawienia → Czatowanie → Edycja i swipe'y** pozwalają szybciej zacząć edycję. Oba są domyślnie włączone.
 
-- **Up Arrow edits last message** (edycja ostatniej wiadomości strzałką w górę): naciśnij <kbd>Up</kbd>, gdy pole wpisywania jest puste.
+- **Strzałka w górę edytuje ostatnią wiadomość**: naciśnij <kbd>Up</kbd>, gdy pole wiadomości jest puste, żeby edytować najnowszą wiadomość, swoją lub AI. <kbd>Ctrl</kbd>+<kbd>Up</kbd> edytuje zamiast tego twoją ostatnią wiadomość. Kursor zaczyna na końcu tekstu, a zapisanie lub anulowanie przenosi cię z powrotem do pola wiadomości.
 - **Double-click edits messages** (edycja wiadomości dwukrotnym kliknięciem): kliknij dwukrotnie albo dotknij dwukrotnie wiadomości w trybie Roleplay.
 
 ## Usuwanie wiadomości
@@ -64,6 +69,8 @@ Na pasku zaznaczania klikaj wiadomości, żeby dodać je do zaznaczenia. **Selec
 
 Wiadomości systemowe, na przykład wiersz "joined the chat", usuwa się jednym kliknięciem, bez żadnego okna.
 
+Usunięte wiadomości trafiają do kosza czatu. Aby przywrócić wiadomość, kliknij **Cofnij** w powiadomieniu albo użyj **Przywróć** w zakładce **Kosz** wyszukiwania wiadomości czatu w ciągu 30 dni.
+
 ## Swipe'y: alternatywne odpowiedzi
 
 Swipe to jedna wersja odpowiedzi AI. Jedna wiadomość może mieścić kilka swipe'ów, więc da się porównać odpowiedzi i zostawić tę, która ci się podoba. Sterowanie swipe'ami pojawia się, gdy wiadomość ma co najmniej dwa swipe'y. Pokazuje aktywny swipe i łączną liczbę, na przykład "2/4".
@@ -81,12 +88,12 @@ W nowym układzie na telefonie lub tablecie przesunięcia i długie naciśnięci
 - **Przesuń najnowszą odpowiedź** w lewo lub w prawo, żeby przełączać się między jej swipe'ami. Przesunięcie w lewo za ostatni wariant wyświetla pytanie "Wygenerować nową odpowiedź?", zanim powstanie nowa, bo nowa odpowiedź wymaga żądania.
 - **Przesuń tytuł** na górnym pasku w lewo lub w prawo, żeby przełączać się między otwartymi kartami. Ekran główny liczy się jako karta przed pierwszą z nich. Działa to w układzie telefonu, którego tablet używa w pionie; w poziomie tablet pokazuje zamiast tego pasek kart.
 - **Przesuń czat** na liście czatów w lewo, żeby pokazać opcje **Przypnij**, **Zmień nazwę**, **Tagi** i **Usuń**.
-- **Naciśnij i przytrzymaj wiadomość**, żeby zobaczyć jej działania: Wygeneruj ponownie, Edytuj, Kopiuj, Utwórz gałąź i pozostałe. Przytrzymanie wiadomości nie zaznacza jej tekstu. Aby skopiować część wiadomości, otwórz **Edytuj** i zaznacz tam słowa.
+- **Naciśnij i przytrzymaj wiadomość**, żeby zobaczyć jej działania: Wygeneruj ponownie, Edytuj, Kopiuj, Utwórz gałąź i pozostałe. Przytrzymanie wiadomości nie zaznacza jej tekstu. Aby skopiować część wiadomości, otwórz **Edytuj** i zaznacz tam słowa. Przy najnowszej odpowiedzi **⋯** pod nią otwiera te same działania jednym dotknięciem.
 - **Naciśnij i przytrzymaj czat** na liście czatów, żeby zobaczyć te same działania.
 
-Wyłącz przesunięcia przełącznikiem **Gesty przesuwania na ekranach dotykowych** w Ustawienia > Czatowanie > Edycja i swipe'y. Długie naciśnięcie działa niezależnie od tego ustawienia.
+Wyłącz gesty przesuwania opcją **Gesty przesuwania na ekranach dotykowych** w **Ustawienia › Skróty › Gesty dotykowe**. Przytrzymanie działa niezależnie od tego ustawienia. Zobacz [Skróty i gesty](../home/shortcuts-and-gestures.md#turning-swipes-off).
 
-Przy pierwszym otwarciu aplikacji Marinara na telefonie, tablecie lub komputerze krótki przewodnik pokazuje rozmieszczenie funkcji na danym rodzaju urządzenia, w tym gesty na ekranach dotykowych. Każdy tryb czatu również pokazuje wskazówki przy pierwszym otwarciu na tym urządzeniu. Możesz odtworzyć je ponownie w Ustawienia > Ogólne > Przewodniki.
+Przy pierwszym uruchomieniu aplikacji Marinara Engine na telefonie, tablecie lub komputerze krótkie oprowadzenie pokazuje, gdzie co jest na danym urządzeniu, w tym gesty na ekranach dotykowych. Po pierwszej odpowiedzi czatu może pojawić się krótka wskazówka; czat pokazuje najwyżej jedną podczas wizyty. Pomoc dla każdego trybu otwiera się przyciskiem **?** w czacie. Każde oprowadzenie możesz uruchomić ponownie w **Ustawienia › Ogólne › Potwierdzenia i pomoc › Przewodniki**.
 
 ## Ponowne generowanie, kontynuacja i ponowna próba
 
@@ -94,7 +101,7 @@ Te trzy działania wyglądają podobnie, ale robią co innego.
 
 | Działanie | Wynik |
 | --- | --- |
-| **Regenerate** | Nowy swipe. Oryginał zostaje zachowany. Na ekranie dotykowym aplikacja najpierw pyta "Regenerate this message as a new swipe?". Gdy wskazówka jest przygotowana, przycisk nosi nazwę **Regenerate (guided)**. |
+| **Wygeneruj ponownie** | Nowy swipe. Oryginał zostaje zachowany. Na ekranie dotykowym aplikacja pyta "Wygenerować nową odpowiedź?" tylko za pierwszym razem, a na komputerze nigdy; po wybraniu **Generuj** nie pyta ponownie (przywróć pytanie opcją **Pytaj przed regenerowaniem na ekranach dotykowych** w **Ustawienia › Czatowanie › Edycja i swipe'y**). Gdy wskazówka jest uzbrojona, przycisk ma etykietę **Wygeneruj ponownie (z kierowaniem)**. |
 | **Pisz dalej** (lub `/continue`) | Dalszy tekst w tej samej wiadomości, bez nowego swipe'a. |
 | **Send** (wysłanie) przy pustym polu | Świeża odpowiedź. |
 
@@ -127,6 +134,10 @@ Jeśli ukryjesz wiadomość przed jedną postacią, ta postać nadal dostaje zaw
 Aby ukryć zakres wiadomości, użyj komend `/hide` i `/unhide`. Zobacz [Lista komend slash](slash-commands.md). Numery wiadomości zaczynają się od 1 przy pierwszej wiadomości.
 
 Gdy w funkcji Advanced Memory włączona jest opcja **Decide who sees new messages** (decydowanie, kto widzi nowe wiadomości), nowe wiadomości w czacie grupowym, w którym postacie odpowiadają po kolei, są automatycznie ukrywane przed nieobecnymi postaciami. Twój własny wybór zawsze ma pierwszeństwo. Zobacz [Decydowanie, kto widzi nowe wiadomości](../agents/memory.md#deciding-who-sees-new-messages).
+
+## Otwieranie karty postaci z wiadomości
+
+Kliknij lub dotknij zdjęcia postaci obok jej wiadomości, żeby zobaczyć je w pełnym rozmiarze. Przycisk **Otwórz kartę postaci {name}** (ikona osoby) w przeglądarce zdjęcia zamyka ją i otwiera kartę tej postaci, dzięki czemu możesz edytować postać bez przechodzenia przez ustawienia czatu. W odpowiedzi grupowej z obracającymi się zdjęciami otwiera postać widoczną w chwili dotknięcia.
 
 ## Przełączniki wyświetlania wiadomości
 

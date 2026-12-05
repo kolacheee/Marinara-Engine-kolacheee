@@ -16,8 +16,6 @@ Marinara를 실행할 컴퓨터에 다음 중 하나를 설치하세요.
 
 공식 이미지는 `ghcr.io/pasta-devs/marinara-engine`에 있습니다.
 
-<a id="start-marinara"></a>
-
 ## Marinara 시작하기
 
 프로젝트에는 바로 쓸 수 있는 `docker-compose.yml` 파일이 들어 있습니다. Compose는 이 파일을 읽어 컨테이너를 시작하는 Docker의 구성 요소입니다. 이 방법을 권장합니다.
@@ -71,8 +69,6 @@ docker volume inspect PROJECT_marinara-data
 또한 Marinara는 처음 시작할 때 볼륨 안의 `/app/data/.env`에 빈 설정 파일을 만듭니다. 서버 설정은 여기에 추가하세요. 다시 시작하거나 이미지를 업데이트해도 설정이 유지됩니다. [서버 설정 참고 문서](../CONFIGURATION.md)를 참고하세요.
 
 컨테이너는 시작할 때마다 앱이 쓸 수 있도록 데이터 폴더의 소유권을 바로잡습니다. root로 시작해 소유권을 바로잡은 뒤, root가 아닌 사용자로 전환합니다. 이 동작은 볼륨에도, 내 컴퓨터에서 마운트한 폴더에도 적용됩니다.
-
-<a id="open-marinara-from-another-device"></a>
 
 ## 다른 기기에서 Marinara 열기
 
@@ -157,7 +153,7 @@ lite 이미지는 컨테이너용 최소 Linux 기반인 Wolfi 위에서 빌드�
 
 | lite에서 빠진 기능 | 사용할 수 없게 되는 것 |
 | --- | --- |
-| 내장 모델 | 내 하드웨어에서 AI 모델을 실행할 수 없습니다. |
+| Sidecar(내장 모델) | Marinara가 보조 작업용 소형 AI 모델을 자체적으로 실행할 수 없습니다. |
 | 로컬 임베딩 모델 | 기기 안에서 텍스트 임베딩을 만들 수 없습니다. |
 | Memory Recall(시맨틱 검색) | 로컬 임베딩 모델에 의존하는 기능입니다. |
 | 로컬 Whisper 음성 입력 | Conversation 통화에서 음성-텍스트 변환을 쓸 수 없습니다. |
@@ -215,8 +211,6 @@ lite 이미지를 빌드하려면 lite 빌드 파일을 쓰세요.
 ```bash
 docker build -f Dockerfile.lite -t marinara-engine:lite .
 ```
-
-<a id="troubleshooting"></a>
 
 ## 문제 해결
 

@@ -9,7 +9,7 @@ Qualquer conjunto de regras que você tenha instalado para o Game Mode funciona,
 Antes de começar: instale um conjunto de regras. Veja [Obter um conjunto de regras](../game/rulesets.md#get-a-ruleset).
 
 1. Abra o chat de Roleplay.
-2. Abra **Chat Settings** (Configurações do chat) e encontre a seção **Ruleset** (Conjunto de regras).
+2. Abra **Configurações do chat** e encontre a seção **Ruleset** (Conjunto de regras).
 3. Escolha um conjunto de regras na lista. Ela mostra os conjuntos que você tem instalados.
 4. O Marinara dá uma ficha a cada membro do chat e diz quantas acrescentou. Cada membro aparece listado abaixo do conjunto de regras.
 
@@ -66,7 +66,7 @@ O criador de conjuntos de regras monta um conjunto pequeno a partir de um formul
 
 Antes de começar: ative **Allow custom Agent imports**, porque o criador salva o conjunto de regras da mesma forma que uma importação. Veja [Obter um conjunto de regras](../game/rulesets.md#get-a-ruleset).
 
-1. Em **Chat Settings → Ruleset**, clique em **New ruleset…** (novo conjunto de regras).
+1. Em **Configurações do chat → Ruleset**, clique em **New ruleset…** (novo conjunto de regras).
 2. Digite um **Name** (nome).
 3. Em **Dice** (dados), escolha como os testes são rolados (veja a tabela abaixo). A escolha preenche atributos, reservas e trilhas iniciais, que você pode mudar.
 4. Mude **Difficulties** (dificuldades), **Stats** (atributos), **Skills** (perícias) e o restante do formulário. A maioria das seções se explica em uma linha abaixo do título.
@@ -89,7 +89,7 @@ Se um conjunto de regras instalado já rolar da forma que você escolheu, a seç
 ### Altere um conjunto de regras que você criou
 
 1. Ative o conjunto de regras em um chat.
-2. Em **Chat Settings → Ruleset**, clique em **Edit ruleset** (editar conjunto de regras).
+2. Em **Configurações do chat → Ruleset**, clique em **Edit ruleset** (editar conjunto de regras).
 3. Faça as mudanças e clique em **Save new version** (salvar nova versão).
 
 O chat passa para a nova versão e mantém todas as fichas. Renomear um atributo, uma perícia, uma reserva ou uma coluna de lista mantém o que cada personagem tem nela. Outro chat com o mesmo conjunto de regras passa para a nova versão quando você clica em **Add missing sheets** naquele chat.

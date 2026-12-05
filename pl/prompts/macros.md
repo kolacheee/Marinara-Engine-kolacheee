@@ -8,7 +8,7 @@ Kiedy Marinara buduje tekst wysyłany do AI, podmienia każdy zapis `{{tag}}` na
 
 Makra można wpisywać w tych miejscach:
 
-- Pola postaci w panelu **Character Editor** (edytor postaci): Description, Personality, Backstory, Appearance, Scenario, Public Face, Example Dialogue, System Prompt, Post-History Instructions oraz pole **Depth Prompt**.
+- Pola postaci w panelu **Character Editor** (edytor postaci): Description, Personality, Backstory, Appearance, Scenario, Publiczne podsumowanie, Example Dialogue, System Prompt, Post-History Instructions oraz pole **Depth Prompt**.
 - Pola persony w panelu **Persona Editor** (edytor persony) – te same pola karty.
 - Pola Description i Content we wpisie lorebooka.
 - Sekcje presetu promptu w panelu **Preset Editor** (edytor presetów).
@@ -30,18 +30,18 @@ Te makra wstawiają imiona oraz pola kart osoby mówiącej i odpowiadającej pos
 | `{{user}}` / `{{userName}}` | Twoja bieżąca nazwa wyświetlana (albo nazwa persony). Bez ustawionej persony domyślnie `User`. |
 | `{{userNamePhonetic}}` | Pole Phonetic name twojej persony, a przy pustym polu `{{user}}`. |
 | `{{char}}` / `{{charName}}` | Nazwa bieżącej postaci. Domyślnie `Character`. |
-| `{{21-character-card-ID}}` | Nazwa innej postaci. Zastąp tekst zastępczy dokładnym 21-znakowym ID karty, aby dodać ją do kontekstu. |
+| `{{21-character-card-ID}}` | Nazwa innej postaci. Zastąp tekst zastępczy dokładnym 21-znakowym ID karty, aby dodać ją do kontekstu. Zobacz [Odwołanie do innej karty przez jej ID](#reference-another-card-by-its-id). |
 | `{{persona-21-character-card-ID}}` | Nazwa innej persony. Zastąp tekst zastępczy po `persona-` dokładnym 21-znakowym ID jej karty, aby dodać ją do kontekstu. |
 | `{{charNamePhonetic}}` | Pole Phonetic name postaci, a przy pustym polu `{{char}}`. |
 | `{{characters}}` | Wszystkie postacie w czacie, także nieaktywne, oddzielone przecinkami. To makro dodaje tylko nazwy; nie dodaje do promptu kart nieaktywnych postaci. |
 | `{{group}}` | Wszystkie pozostałe aktywne postacie w czacie grupowym, bez postaci właśnie odpowiadającej. Persona nie należy do tej listy postaci. |
-| `{{persona}}` | Pola Description, Personality, Backstory, Appearance i Scenario twojej persony, połączone znakami nowej linii. Pole Public Face nie jest uwzględniane. |
+| `{{persona}}` | Pola Description, Personality, Backstory, Appearance i Scenario twojej persony, połączone znakami nowej linii. Pole Publiczne podsumowanie nie jest uwzględniane. |
 | `{{personaDescription}}` | Pole Description twojej persony. |
 | `{{personaPersonality}}` | Pole Personality twojej persony. |
 | `{{personaBackstory}}` | Pole Backstory twojej persony. |
 | `{{personaAppearance}}` | Pole Appearance twojej persony. |
 | `{{personaScenario}}` | Pole Scenario twojej persony. |
-| `{{personaPublicFace}}` | Pole Public Face twojej persony: to, co inni mogliby o tobie wiedzieć. |
+| `{{personaPublicFace}}` | Pole Publiczne podsumowanie twojej persony: to, co inni mogliby o tobie wiedzieć. |
 
 Makra pól postaci czytają kartę bieżącej postaci:
 
@@ -52,7 +52,7 @@ Makra pól postaci czytają kartę bieżącej postaci:
 | `{{backstory}}` | Backstory |
 | `{{appearance}}` | Appearance |
 | `{{scenario}}` | Scenario |
-| `{{publicFace}}` | Public Face |
+| `{{publicFace}}` | Publiczne podsumowanie |
 | `{{example}}` | Example Dialogue |
 | `{{charSysInfo}}` | System Prompt |
 | `{{charPostHistory}}` | Post-History Instructions |
@@ -63,9 +63,37 @@ Makro `{{group}}` podąża za postacią, która właśnie odpowiada – równie�
 
 Pole Phonetic name pełni dwie funkcje. Decyduje o tym, jak imię wymawia syntezator mowy. Zasila też makra `{{charNamePhonetic}}` i `{{userNamePhonetic}}`. Znajdziesz je zarówno w panelu **Character Editor**, jak i w panelu **Persona Editor**.
 
-Aby wskazać postać spoza bieżącego czatu, skopiuj ID jej karty i umieść je bezpośrednio w podwójnych nawiasach klamrowych, na przykład `{{V1StGXR8_Z5jdHi6B-myT}}`. Nie dodawaj dosłownych znaków `<` ani `>`. Marinara zastępuje makro imieniem postaci. W czatach Roleplay korzystających z presetu promptu dodaje też pola Description, Personality, Appearance, Backstory, Scenario i Example Dialogue wskazanej karty do promptu systemowego; w pozostałych czatach makro zamienia się tylko w imię. Działa to w wiadomościach i polach promptu, a w czatach Roleplay z presetem także w aktywowanych wpisach lorebooka. Początkowe powitania wskazanej karty są pomijane. Włączone lorebooki podpięte do tej karty nadal podlegają zwykłym regułom słów kluczowych, trybu Constant, filtrów, prawdopodobieństwa i limitu tokenów. Jeśli postać jest już w czacie, makro nadal zamienia się w jej imię, a jej karta nie jest dodawana po raz drugi.
+### Odwołanie do innej karty przez jej ID
 
-Aby odwołać się do persony innej niż aktywna, dodaj `persona-` przed skopiowanym ID, na przykład `{{persona-P1StGXR8_Z5jdHi6B-myT}}`. Marinara zamienia makro na nazwę persony i dodaje pola Description, Personality, Appearance, Backstory i Scenario jej karty do tego samego kontekstu ID Macro Cards. Włączone lorebooki podpięte do tej persony zachowują swoje zwykłe reguły aktywacji.
+Aby wskazać inną postać, skopiuj ID jej karty i umieść je bezpośrednio w podwójnych nawiasach klamrowych, na przykład `{{V1StGXR8_Z5jdHi6B-myT}}`. Nie dodawaj dosłownych znaków `<` ani `>`. Marinara zastępuje makro imieniem postaci. W czatach w trybie Roleplay korzystających z presetu promptu dodaje też wskazaną kartę do promptu systemowego, w miejscu znacznika **Karty z makrami ID** presetu, jeśli taki istnieje. W pozostałych czatach makro zamienia się tylko w imię. Działa to w wiadomościach, polach promptu i polu **Notatki autora**, a w czatach w trybie Roleplay z presetem także w aktywowanych wpisach lorebooka.
+
+Dodaj kropkę i słowo po ID, aby wybrać wynik makra:
+
+| Makro | Wynik | Dodawana karta |
+| --- | --- | --- |
+| `{{V1StGXR8_Z5jdHi6B-myT}}` | Imię | Opis, Osobowość, Historia postaci, Wygląd, Scenariusz i Przykładowy dialog |
+| `{{V1StGXR8_Z5jdHi6B-myT.name}}` | Imię | Brak |
+| `{{V1StGXR8_Z5jdHi6B-myT.appearance}}` | Tekst tego jednego pola | Brak |
+| `{{V1StGXR8_Z5jdHi6B-myT.all}}` | Imię | Wszystkie powyższe pola, a także Prompt systemowy, Instrukcje po historii, Prompt na głębokości, O mnie, Zachowanie w trybie Convo, Twórca, Wersja, Tagi, atrybuty RPG i domyślne wartości trackerów |
+
+Słowa oznaczające pola to `description`, `personality`, `backstory`, `appearance`, `scenario`, `publicFace` i `example` (lub `example_dialogue`). Wielkość liter nie ma znaczenia. Makra wewnątrz pola są rozwijane w kontekście tej karty, więc `{{char}}` w polu zamienia się w imię wskazanej postaci. Słowo, którego Marinara nie zna, na przykład `{{V1StGXR8_Z5jdHi6B-myT.secrets}}`, pozostaje dokładnie we wpisanej postaci.
+
+Początkowe powitania wskazanej karty nie są dodawane. Włączone lorebooki podpięte do tej karty są dodawane razem z nią i zachowują zwykłe reguły słów kluczowych, trybu Constant, filtrów, prawdopodobieństwa i limitu tokenów. Jeden prompt dodaje najwyżej osiem wskazanych kart postaci; kolejne ID nadal zamieniają się w imiona.
+
+Jeśli postać jest już w czacie, makro nadal zamienia się w jej imię. W czacie z jedną postacią i w grupie w trybie Merged jej karta jest już w prompcie, więc nie jest dodawana po raz drugi. W grupie w trybie Individual każda tura postaci zawiera tylko jej własną kartę. Odwołanie do członka grupy dodaje jego kartę do tur innych członków, którzy je odczytują, a jego własna tura nie dostaje drugiej kopii. ID członka grupy w odpowiedzi pisanej za ciebie zamienia się tylko w imię.
+
+W grupie w trybie Individual odwołanie dodaje kartę tylko do tur, które je odczytują. Działa to tak samo dla członka grupy, postaci spoza czatu i persony:
+
+| Miejsce odwołania | Tury, które dostają kartę |
+| --- | --- |
+| Sekcje presetu, **Notatki autora** lub wpis lorebooka dla każdej postaci | Każda tura |
+| Własna karta postaci członka grupy | Tura tego członka |
+| Wpis lorebooka ograniczony do określonych postaci lub tagów postaci | Tury tych postaci |
+| Wiadomość czatu | Tury postaci, które widzą wiadomość |
+
+Postać nie widzi wiadomości, która jest przed nią ukryta lub pochodzi sprzed początku jej zakresu wiedzy. Każda tura dostaje jedną kopię karty, niezależnie od liczby odczytanych odwołań.
+
+Aby odwołać się do persony innej niż aktywna, dodaj `persona-` przed skopiowanym ID, na przykład `{{persona-P1StGXR8_Z5jdHi6B-myT}}`. Marinara zamienia makro na nazwę persony i dodaje pola Opis, Osobowość, Historia postaci, Wygląd i Scenariusz jej karty do tego samego kontekstu kart makr ID. Te same słowa działają po ID persony: `.name` i słowo oznaczające pole nie dodają karty, a `.all` dodaje też Przykładowy dialog, Twórcę, Wersję i O mnie. W polu persony `{{user}}` zamienia się w nazwę tej persony. Włączone lorebooki podpięte do tej persony zachowują swoje zwykłe reguły aktywacji.
 
 ## Makra trybu Conversation
 
@@ -78,7 +106,7 @@ Te cztery makra działają wyłącznie w trybie Conversation Mode. W każdym inn
 | `{{persona_about}}` | Bieżące pole About Me twojej persony. |
 | `{{convo_behavior}}` | Tekst z pola **Convo Behavior** postaci, ale tylko wtedy, gdy ustawienie wstawiania kieruje go właśnie do tego makra. |
 
-Te pola edytuje się na zakładce **Convo** w panelu **Character Editor** i w panelu **Persona Editor**. Pełną konfigurację opisuje przewodnik [Profile w trybie Conversation Mode](../conversation/profiles.md).
+Te pola edytuje się w części **Profil Conversation** w panelu **Edytor postaci** i w panelu **Edytor persony**. Pełną konfigurację opisuje przewodnik [Profile w trybie Conversation Mode](../conversation/profiles.md).
 
 ## Makra rozmieszczenia w trybie Conversation
 
@@ -107,7 +135,7 @@ Te makra opisują bieżący czat i bieżące zapytanie.
 | `{{chatId}}` | Identyfikator bieżącego czatu. |
 | `{{lastGenerationType}}` | Etykieta opisująca powód wygenerowania tej odpowiedzi. |
 | `{{idle_duration}}` | Czas od ostatniej aktywności w czacie, w formie tekstu w rodzaju `8 minutes` albo `1 hour 5 minutes`. |
-| `{{gameStoryboardKeyframeCount}}` | Bieżąca wartość docelowa **Keyframes per Turn** w trybie Game Mode, od 1 do 6. Domyślnie `3`. |
+| `{{gameStoryboardKeyframeCount}}` | Bieżąca wartość docelowa **Klatki kluczowe na turę** w trybie Game Mode, od 1 do 6. Domyślnie `3`. |
 | `{{agent::TYPE}}` | Zapisany wynik agenta danego typu. |
 
 `{{reasoning}}` podaje poziom, który dostaje model, po nałożeniu na siebie ustawień presetu, konta i czatu. **Maximum** pokazuje się jako najwyższy poziom, jaki model przyjmuje, więc może to być `max`, `xhigh` albo `high`. Ponieważ `off` czyta się jako fałsz, `{{#if reasoning}}` zachowuje blok tylko wtedy, gdy model myśli. Jeśli twój preset lub czat ma już własną zmienną o nazwie `reasoning`, to ta zmienna zachowuje nazwę.
@@ -137,8 +165,6 @@ Makr outletów używa się w sekcjach promptu w trybie Conversation, Roleplay i 
 Nieznane ID lorebooków dają `0`. Liczba obejmuje wszystkie wpisy: włączone, wyłączone i w folderach.
 
 Używaj makra w sekcjach promptu, polach kart postaci, treści wpisów lorebooka i wszędzie, gdzie rozwijane są makra.
-
-<a id="lorebook-include-macro"></a>
 
 ## Makro dołączania wpisów lorebooka
 
@@ -188,6 +214,8 @@ Te makra wprowadzają do promptów element przypadku. Makro losowe (`{{random}}`
 | `{{random:X:Y}}` | Losowa liczba całkowita z przedziału od X do Y, razem z krańcami. |
 | `{{random::A::B::C}}` | Losuje jedną opcję, a potem rozwija makra tylko w wybranej opcji. |
 | `{{random::A@2::B@0.5}}` | Losowanie z wagami. Zasady opisuje sekcja niżej. |
+| `{{random:A,B,C}}` | Forma z SillyTavern: wybiera jedną z opcji oddzielonych przecinkami. Zapisz `\,`, aby umieścić przecinek wewnątrz opcji. |
+| `{{pick::A::B}}` lub `{{pick:A,B}}` | Jak wybór losowy, ale zachowuje ten sam wybór przez cały czat. |
 | `{{roll:XdY}}` | Suma rzutu kością. Na przykład `{{roll:2d6}}` rzuca dwiema sześciościennymi kośćmi i dodaje wyniki. `{{roll:d20}}` rzuca jedną kością, a `{{roll:1d8+3}}` dodaje 3 do wyniku rzutu. |
 
 Oto prosty przykład losowego wyboru do skopiowania:
@@ -238,7 +266,7 @@ Każdy zapis `{{NAME}}`, który nie jest wbudowanym makrem, jest wyszukiwany po 
 
 ### Zmienne czatu
 
-Nie musisz używać `{{setvar}}`, aby utworzyć zmienną. Sekcja **Chat Variables** (zmienne czatu) w panelu **Chat Settings** (ustawienia czatu) pozwala wpisać nazwę i wartość bezpośrednio, a potem używać tej nazwy wszędzie, gdzie działają makra, także we własnych wiadomościach. Dodaj `char1` o wartości `Mary`, wpisz `{{char1}} walks in.`, a AI przeczyta "Mary walks in."
+Nie musisz używać `{{setvar}}`, aby utworzyć zmienną. Sekcja **Chat Variables** (zmienne czatu) w panelu **Ustawienia czatu** pozwala wpisać nazwę i wartość bezpośrednio, a potem używać tej nazwy wszędzie, gdzie działają makra, także we własnych wiadomościach. Dodaj `char1` o wartości `Mary`, wpisz `{{char1}} walks in.`, a AI przeczyta "Mary walks in."
 
 Zasady dotyczące zmiennych czatu:
 

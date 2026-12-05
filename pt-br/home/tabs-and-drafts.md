@@ -6,14 +6,12 @@ No novo layout, cada chat, personagem, persona, lorebook, preset e aplicativo qu
 
 - **Computador e tablet na horizontal:** as abas ficam na barra superior. Clique em uma para voltar a ela.
 - **Celular e tablet na vertical:** toque no botão com um número no canto superior direito. **Todas as abas** mostra cada aba como um cartão. Toque em um cartão para abri-lo ou em **Concluir** para voltar.
-
-- **Seções da Library**, como Characters, Presets ou Settings, não ganham aba própria porque estão a um clique. Para manter uma na barra, arraste da lista da Library para o local desejado nas abas no computador. Fica até fechar.
+- **Seções da Biblioteca**, como Personagens, Presets ou Configurações, não ganham uma aba própria, pois estão a um clique na Biblioteca. Enquanto uma delas está na tela, a barra superior a mostra como uma aba de pré-visualização com o nome em itálico, logo depois de **Início**; ela desaparece quando você vai para outra aba. Para mantê-la na barra superior, clique duas vezes nessa aba de pré-visualização ou, no computador, arraste a seção da lista da Biblioteca para as abas e solte onde quiser. Ela fica ali até você fechá-la, como qualquer outra aba.
+- **Quando as abas não cabem** na barra superior, o botão **Configurações do chat** primeiro esconde a linha do modo e do modelo; depois, as abas ficam mais estreitas, até mostrarem só o símbolo e as primeiras letras do nome. As demais ficam no botão **Mais abas** (a seta com um número), no fim das abas. Abrir uma delas a mostra na última posição enquanto você estiver nela, sem mudar a ordem das abas.
 - **Deslize o dedo pela barra superior** para a esquerda ou para a direita no celular para ir à próxima aba ou à anterior.
-
-- **Abas de chat** começam com símbolo e cor do modo e o código **CO** para Conversation, **RP** para Roleplay, **GM** para Game, depois o nome. Chats do mesmo nome e modo recebem números, como “Luna · 2”.
+- **Abas de chat** começam com o modo do chat: o símbolo na cor do modo e um código curto, **CO** para Conversation, **RP** para Roleplay e **GM** para Game, seguidos pelo nome do chat. Dois chats abertos com o mesmo nome e modo recebem números, como "Luna · 2". Quando a barra superior está cheia, as abas de chat deixam de mostrar o código curto e mantêm o símbolo, para caberem mais abas.
 - **Outras abas** mostram símbolo (personagem, lorebook, persona etc.) e nome. Chat e personagem de mesmo nome o mantêm, pois o símbolo distingue. Mesmo tipo e nome recebem números.
 
-<a id="tabs-keep-your-place"></a>
 ## As abas guardam seu lugar
 
 Voltar recupera onde você parou:
@@ -31,9 +29,9 @@ Clique com o botão direito em uma aba no computador ou toque nela e mantenha o 
 - **Mover para a esquerda** e **Mover para a direita** movem a aba uma posição. No computador, você também pode arrastá-la.
 - **Adicionar a novo grupo** coloca a aba em um grupo. No computador, você também pode arrastar uma aba para cima de outra e deixá-la ali por um instante: quando a outra aba acender, solte e as duas viram um grupo (solte sobre um grupo para adicioná-la a ele). Soltar rápido só move a aba. Segurar Shift ao soltar agrupa na hora. Enquanto você estiver em uma aba agrupada, as abas do grupo aparecem em uma segunda linha abaixo da barra superior. Clique no nome do grupo para renomeá-lo ou fechá-lo. A linha ocupa uma faixa inteira, como pilhas do Vivaldi. Começa com nome e número de abas; clique para renomear, desagrupar ou fechar. No celular e tablet vertical, **Todas as abas** reúne as abas sob o nome do grupo.
 - **Fechar aba** fecha a aba, e **Fechar outras abas** fecha as demais.
-- **Reabrir aba fechada** traz de volta a última aba que você fechou.
+- **Reabrir aba fechada** traz de volta a última aba que você fechou, na posição que ela ocupava na barra e no grupo.
 
-No celular, feche uma aba com o **X** no cartão dela em **Todas as abas**.
+No celular ou tablet na vertical, feche uma aba com o **X** no cartão dela em **Todas as abas**. Uma mensagem **Aba fechada** com **Desfazer** aparece por alguns segundos: **Desfazer** coloca a aba de volta onde estava.
 
 ## Exibição dividida: duas páginas ao mesmo tempo
 
@@ -49,7 +47,7 @@ Cada lado funciona de forma independente: uma resposta pode chegar em streaming 
 - **A barra do segundo lado** mostra o que está aberto nele, um botão **Configurações do chat** para um chat e, em seguida, **Trocar os lados**, **Mostrar somente esta página** e **Fechar exibição dividida**.
 - **Abas:** as abas da barra superior, a lista de Chats e a Biblioteca abrem os itens no lado principal. A aba exibida no segundo lado fica marcada; clique nela para trocar os dois lados. Fechar qualquer uma das abas encerra a divisão.
 - **Tamanho:** arraste o divisor entre os lados. Clique duas vezes nele para deixá-los iguais. Com o foco no divisor, as teclas de seta também o movem.
-- **Segundo lado estreito:** abaixo de cerca de 900 pixels, ele muda para o layout de tablet e, abaixo de cerca de 560, para o layout de celular.
+- **Lados estreitos:** cada lado escolhe o layout pela própria largura. Abaixo de cerca de 900 pixels, um lado muda para o layout de tablet e, abaixo de cerca de 560, para o layout de celular. Isso também vale para o lado principal: a barra superior, a lista de Chats e o painel da Biblioteca ficam onde estão e continuam abrindo os itens ali, e o lado ganha uma barra fina própria com **Trocar os lados** e **Fechar exibição dividida**. Um lado com alterações não salvas ou uma resposta ainda sendo escrita mantém o layout até você salvar ou a resposta terminar.
 - **Configurações** sempre abre no lado principal.
 
 A exibição dividida precisa de espaço para duas páginas. Celulares nunca dividem a tela. Um tablet na horizontal divide a tela assim que os painéis laterais são fechados. Quando a janela fica estreita demais, a segunda página fica oculta, e a divisão volta quando há espaço de novo.

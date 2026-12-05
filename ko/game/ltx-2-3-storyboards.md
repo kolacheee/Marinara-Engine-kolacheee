@@ -2,7 +2,7 @@
 
 이 가이드에서는 로컬 LTX 2.3 ComfyUI 이미지-투-비디오 워크플로를 Game Mode(게임 모드) 스토리보드에 연결해, 스토리보드 프레임 하나하나를 짧은 동영상 클립으로 만드는 방법을 설명합니다. 로컬 GPU와 ComfyUI를 갖춘 플레이어를 위한 고급 설정입니다. 이 기능을 Story Mode라고 부르는 플레이어도 있습니다. Marinara에서 컨트롤 이름은 **Game Mode**와 **Storyboards**(스토리보드)입니다.
 
-이 설정은 **Krea 2** 첫 프레임 이미지와 **Z-Image Turbo Narrative** Image Style을 기준으로 다듬었습니다. 서술형 자연어 장면 프롬프트를 받아들이는 이미지 계정이라면 다른 것도 동작할 것입니다. LTX 동영상은 ComfyUI에서 로컬로 렌더링됩니다. 첫 프레임 이미지가 로컬에서 만들어지는지 호스팅 서비스에서 만들어지는지는 고른 이미지 계정에 따라 달라집니다.
+이 설정은 **Krea 2** 첫 프레임 이미지와 **Z-Image Turbo Narrative** Image style을 기준으로 다듬었습니다. 서술형 자연어 장면 프롬프트를 받아들이는 이미지 계정이라면 다른 것도 동작할 것입니다. LTX 동영상은 ComfyUI에서 로컬로 렌더링됩니다. 첫 프레임 이미지가 로컬에서 만들어지는지 호스팅 서비스에서 만들어지는지는 고른 이미지 계정에 따라 달라집니다.
 
 완성된 경로는 다음 단계로 이루어집니다.
 
@@ -22,7 +22,7 @@
 2. VRAM(그래픽 카드의 메모리)이 충분한 GPU. 8 GB 카드라면 480p, 키프레임 1개로 첫 테스트를 할 수 있습니다.
 3. 편집 가능한 `ltx-director-simple` 워크플로(또는 ComfyUI에서 끝까지 실행되는 동등한 LTX 2.3 이미지-투-비디오 그래프)와 그 API 형식 내보내기 파일인 `ltx-director-simple-api`.
 4. 첫 프레임 삽화를 만들 Marinara의 이미지 계정.
-5. **Library → Agents**(라이브러리 → 에이전트)에서 다운로드하고 **Chat Settings → Agents**(채팅 설정 → 에이전트)에서 해당 게임에 켠 **Storyboard** 에이전트. [스토리보드 에이전트 가이드](storyboard.md)를 참고하세요.
+5. **Library → Agents**(라이브러리 → 에이전트)에서 다운로드하고 **Chat settings → Agents**(채팅 설정 → 에이전트)에서 해당 게임에 켠 **Storyboard** 에이전트. [스토리보드 에이전트 가이드](storyboard.md)를 참고하세요.
 
 편집용 워크플로와 API 내보내기 파일은 서로 다른 파일입니다. ComfyUI에서 `ltx-director-simple`을 열고, ComfyUI Manager가 누락되었다고 알려 주는 사용자 지정 노드를 모두 설치한 다음, 그래프를 그 자리에서 테스트하세요. Marinara에는 `ltx-director-simple-api`를 가져오세요. 노드나 모델을 바꿀 때마다 그래프를 API 형식으로 다시 내보내고 Marinara 계정에 저장된 JSON을 교체하세요. 일반 비주얼 편집기용 워크플로를 Marinara에 붙여넣지 마세요.
 
@@ -95,7 +95,7 @@ Marinara는 `%length_s%`, `%global_prompt%`, `%local_prompts%`, `%segment_length
 
 ## Game Mode 채팅 설정하기
 
-Game Mode 채팅을 연 다음 **Chat Settings → Agents**를 여세요. 먼저 **Enable Agents**(에이전트 활성화)와 **Enable Storyboards**(스토리보드 활성화)를 켜세요. 마법사의 Storyboard Optimized(스토리보드 최적화) 연출은 에이전트를 켜지 않습니다.
+Game Mode 채팅을 연 다음 **Chat settings → Agents**를 여세요. 먼저 **Enable agents**(에이전트 활성화)와 **Enable storyboards**(스토리보드 활성화)를 켜세요. 설정 페이지의 Storyboard Optimized(스토리보드 최적화) 연출은 에이전트를 켜지 않습니다.
 
 ### Illustrator
 
@@ -103,8 +103,8 @@ Game Mode 채팅을 연 다음 **Chat Settings → Agents**를 여세요. 먼저
 | --- | --- |
 | **Game Illustrator**(게임 Illustrator) | On |
 | **Image model**(이미지 연결) | **Krea 2** |
-| **Image Style**(이미지 스타일) | **Z-Image Turbo Narrative** |
-| **Use Campaign Art Style**(캠페인 아트 스타일 사용) | Off |
+| **Image style**(이미지 스타일) | **Z-Image Turbo Narrative** |
+| **Use campaign art style**(캠페인 아트 스타일 사용) | Off |
 | **Attach Card Appearance**(카드 외형 첨부) | Off |
 | **Send Avatar References**(아바타 참조 전송) | 여기서 테스트한 워크플로에서는 Off |
 
@@ -127,22 +127,22 @@ Animation Planner는 이미 그 턴의 캐릭터 외형 컨텍스트를 받으�
 
 | 설정 | 권장 시작값 |
 | --- | --- |
-| **Automatic Storyboard Illustrations**(자동 스토리보드 일러스트) | On |
-| **Automatic Storyboard Animations**(자동 스토리보드 애니메이션) | On |
-| **Use NovelAI Character Prompts**(NovelAI 캐릭터 프롬프트 사용) | Off |
-| **Keyframes per Turn**(턴당 키프레임 수) | 보통은 3. 첫 8 GB VRAM 테스트는 1로 시작하세요. |
-| **Animation Clip Duration**(애니메이션 클립 길이) | 5초 |
+| **Automatic storyboard illustrations**(자동 스토리보드 일러스트) | On |
+| **Automatic storyboard animations**(자동 스토리보드 애니메이션) | On |
+| **Use NovelAI character prompts**(NovelAI 캐릭터 프롬프트 사용) | Off |
+| **Keyframes per turn**(턴당 키프레임 수) | 보통은 3. 첫 8 GB VRAM 테스트는 1로 시작하세요. |
+| **Animation clip duration**(애니메이션 클립 길이) | 5초 |
 | **Viewer Display**(시청자 화면) | 테스트 중에는 Floating |
 | **Illustration Planner**(일러스트 플래너) | **Still Keyframes**. 동영상이 없는 턴을 위한 대비책입니다 |
 | **Animation Planner**(애니메이션 플래너) | **LTX Simple Image-to-Video** |
-| **Use Storyboard Template**(스토리보드 템플릿 사용) | On |
+| **Use storyboard template**(스토리보드 템플릿 사용) | On |
 | **Storyboard Illustration Prompt**(스토리보드 일러스트 프롬프트) | **Storyboard First Frame** |
 | **Storyboard Video Prompt**(스토리보드 동영상 프롬프트) | **Narration Passthrough** |
 
 - **LTX Simple Image-to-Video**가 권장 플래너입니다. 이 플래너는 애니메이션에 바로 쓸 수 있는 첫 프레임 1개와 4에서 8문장 분량의 직접적인 모션 프롬프트 1개를 계획합니다. 프롬프트에는 주된 동작 하나, 카메라 움직임 하나, 그 주위의 절제된 움직임, 그리고 상황에 맞는 오디오나 짧은 대사가 들어갑니다.
 - **LTX Director Storyboard**는 길이를 고려한 더 자세한 연출과 연속성 규칙을 갖춘 고급 선택지입니다. 간단한 경로가 안정된 뒤에, 또는 긴 클립에 이어지는 단계가 더 필요할 때 써 보세요. 두 플래너 모두 같은 `%prompt%` 규약을 씁니다.
 - 애니메이션이 켜져 있으면 **LTX Simple Image-to-Video**가 두 출력을 모두 씁니다. Krea에 보낼 `imagePrompt`와 LTX에 보낼 `narrationBeat`입니다. **Still Keyframes**는 동영상이 없는 턴에만 쓰입니다.
-- **Storyboard First Frame**은 플래너가 쓴 자연어 첫 프레임 장면 전체를 Krea에 보냅니다. 키프레임 제목, 프롬프트 라벨, 반복되는 외형 메모, 캠페인 아트 디렉션은 붙이지 않습니다. 이 형식이 적용되도록 **Use Storyboard Template**은 켜 두세요.
+- **Storyboard First Frame**은 플래너가 쓴 자연어 첫 프레임 장면 전체를 Krea에 보냅니다. 키프레임 제목, 프롬프트 라벨, 반복되는 외형 메모, 캠페인 아트 디렉션은 붙이지 않습니다. 이 형식이 적용되도록 **Use storyboard template**은 켜 두세요.
 - **Narration Passthrough**는 플래너가 완성한 `narrationBeat`를 장면 요약을 다시 붙이지 않고 동영상 프롬프트 규약으로 그대로 넘깁니다.
 
 키프레임 1개마다 Krea 이미지 작업 1개와 로컬 LTX 동영상 작업 1개가 생기므로, 키프레임이 3개면 이미지 렌더링 3회와 동영상 렌더링 3회가 시작됩니다.
@@ -151,13 +151,13 @@ Animation Planner는 이미 그 턴의 캐릭터 외형 컨텍스트를 받으�
 
 문 열기, 소리 나는 쪽 바라보기, 짧은 대사 한 마디처럼 눈에 잘 띄는 동작이 하나 들어 있는 완료된 GM 턴을 쓰세요.
 
-1. 저VRAM에서 가장 빨리 확인하려면 **Keyframes per Turn**을 1로 설정하고 **Animation Clip Duration**은 5초로 두세요.
+1. 저VRAM에서 가장 빨리 확인하려면 **Keyframes per turn**을 1로 설정하고 **Animation clip duration**은 5초로 두세요.
 2. GM 턴이 끝난 뒤에 두 자동 스토리보드 설정을 켜세요.
-3. **Chat Settings → Gallery**(채팅 설정 → 갤러리)를 열고 **Create storyboard**(스토리보드 만들기)를 선택하세요. 다음 턴을 기다리지 않고 삽화와 애니메이션 전체 경로가 시작됩니다.
+3. **Chat settings → Gallery**(채팅 설정 → 갤러리)를 열고 **Create storyboard**(스토리보드 만들기)를 선택하세요. 다음 턴을 기다리지 않고 삽화와 애니메이션 전체 경로가 시작됩니다.
 4. 프롬프트 검토가 켜져 있다면 제출하기 전에 첫 프레임 프롬프트를 확인하세요.
 5. 첫 프레임이 동작을 시작하기에 물리적으로 알맞은 자세인지 확인하세요.
 6. 첫 프레임 렌더링을 기다린 다음 ComfyUI 클립을 기다리세요.
-7. 수동 경로가 잘 동작하면 **Keyframes per Turn**을 다시 3으로 설정하고 두 자동 설정은 켜 둔 채로 두세요.
+7. 수동 경로가 잘 동작하면 **Keyframes per turn**을 다시 3으로 설정하고 두 자동 설정은 켜 둔 채로 두세요.
 
 설정 중에는 이미지와 클립을 하나씩 살펴볼 수 있도록 **Floating** 뷰어를 쓰세요. 나중에 스토리보드 미디어를 Game 장면에 넣고 싶다면 **Background**로 바꾸세요.
 
@@ -195,7 +195,7 @@ API 워크플로가 설치된 그래프와 맞지 않습니다. 삭제된 노드
 
 ### 이미지는 만들어지는데 동영상이 안 만들어집니다
 
-**Automatic Storyboard Animations**와 Game Mode의 **Video model**을 확인하세요. 애니메이션에는 첫 프레임 삽화와 선택된 동영상 계정이 둘 다 필요합니다.
+**Automatic storyboard animations**와 Game Mode의 **Video model**을 확인하세요. 애니메이션에는 첫 프레임 삽화와 선택된 동영상 계정이 둘 다 필요합니다.
 
 ### LTX가 시작 이미지를 받지 못합니다
 

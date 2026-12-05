@@ -16,8 +16,6 @@ Termes employés plus bas :
 
 Les images officielles se trouvent sur `ghcr.io/pasta-devs/marinara-engine`.
 
-<a id="start-marinara"></a>
-
 ## Démarrer Marinara
 
 Le projet contient un fichier `docker-compose.yml` prêt à l'emploi. Compose est la partie de Docker qui lit ce fichier et démarre le conteneur. C'est la méthode recommandée.
@@ -71,8 +69,6 @@ Remplace `PROJECT_marinara-data` par le nom affiché par la première commande.
 Au premier démarrage, Marinara crée aussi un fichier de réglages vide à l'emplacement `/app/data/.env`, dans le volume. Ajoute-y les réglages du serveur. Ils survivent aux redémarrages et aux mises à jour de l'image. Voir la [Référence de configuration du serveur](../CONFIGURATION.md).
 
 À chaque démarrage, le conteneur corrige le propriétaire du dossier de données pour que l'application puisse y écrire. Il démarre en root, corrige le propriétaire, puis bascule sur un utilisateur non-root. Cela fonctionne pour le volume comme pour un dossier que tu montes depuis ton ordinateur.
-
-<a id="open-marinara-from-another-device"></a>
 
 ## Ouvrir Marinara depuis un autre appareil
 
@@ -157,7 +153,7 @@ L'image lite est un téléchargement plus léger, construit sur Wolfi, une base 
 
 | Absent de lite | Ce que tu perds |
 | --- | --- |
-| Modèle intégré | Tu ne peux pas faire tourner un modèle d'IA sur ton propre matériel. |
+| Sidecar (le modèle intégré) | Marinara ne peut pas faire tourner son propre petit modèle d'IA pour les tâches d'assistance. |
 | Modèle d'embeddings local | Pas d'embeddings de texte (une représentation numérique du texte) calculés sur l'appareil. |
 | Memory Recall (recherche sémantique) | Il dépend du modèle d'embeddings local. |
 | Entrée vocale Local Whisper | Pas de reconnaissance vocale pour les appels Conversation. |
@@ -215,8 +211,6 @@ Pour construire l'image lite, utilise le fichier de build lite :
 ```bash
 docker build -f Dockerfile.lite -t marinara-engine:lite .
 ```
-
-<a id="troubleshooting"></a>
 
 ## Dépannage
 

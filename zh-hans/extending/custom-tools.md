@@ -8,7 +8,7 @@
 
 ## 创建工具
 
-开始之前：工具位于 **Custom tools**(自定义工具) 页面。打开 **Library → Custom tools**(资料库 → 自定义工具)。左侧列出工具，右侧编辑选中的工具。也可以在聊天中通过 **Chat Settings → Function Calling → Add Functions → New Custom Function**(聊天设置 → 函数调用 → 添加函数 → 新建自定义函数) 开始创建工具。在经典布局中，工具位于 **Presets**(预设) 面板的 **Functions**(函数) 区块（扳手图标）。如果你从另一台设备打开 Marinara，先在 **Settings → Advanced → Security**(设置 → 高级 → 安全) 下保存管理员密钥。它必须与服务器的 `ADMIN_SECRET` 一致；见[服务器配置参考](../CONFIGURATION.md)。
+开始之前：工具位于 **Custom tools**(自定义工具) 页面。打开 **Library → Custom tools**(资料库 → 自定义工具)。左侧列出工具，右侧编辑选中的工具。也可以在聊天中通过 **聊天设置 → 函数调用 → 添加函数 → 新建自定义函数** 开始创建工具。在经典布局中，工具位于 **Presets**(预设) 面板的 **Functions**(函数) 区块（扳手图标）。如果你从另一台设备打开 Marinara，先在 **Settings → Advanced → Security**(设置 → 高级 → 安全) 下保存管理员密钥。它必须与服务器的 `ADMIN_SECRET` 一致；见[服务器配置参考](../CONFIGURATION.md)。
 
 第一次尝试时，选 **Static Result**(静态结果)：它不需要任何其他东西。
 
@@ -146,24 +146,24 @@ AI 以 `x` 为 2、`y` 为 3 调用它时，工具返回的和为 5。如果脚�
 
 1. 打开一个聊天，然后打开 **Chat Settings**。
 2. 打开 **Function Calling**(函数调用) 区块（扳手图标）。
-3. 开启 **Enable Tool Use**(启用工具调用)。它的说明写着 **Allow AI to call functions (dice rolls, game state, etc.)**。新聊天默认关闭此项。
+3. 开启 **允许模型使用工具**。它的说明写着 **Allow AI to call functions (dice rolls, game state, etc.)**。新聊天默认关闭此项。
 4. 检查是否生效：问 AI 一个你的工具能回答的问题，比如针对 `store_hours` 示例问“你们的营业时间是几点？”，回复里应该会用上工具的文字。
 
-开启 **Enable Tool Use** 且下方没有添加任何工具时，聊天可以使用所有全局启用、且它支持的工具：内置工具，加上每个在 **Library → Custom tools** 中开关已开启的自定义工具。Game 聊天要使用 `search_lorebook`，还需要开启 **Let the GM search lore**(允许 GM 搜索世界设定)。
+开启 **允许模型使用工具** 且下方没有添加任何工具时，聊天可以使用所有全局启用、且它支持的工具：内置工具，加上每个在 **Library → Custom tools** 中开关已开启的自定义工具。Game 聊天要使用 `search_lorebook`，还需要开启 **Let the GM search lore**(允许 GM 搜索世界设定)。
 
-> **注意：** 即使开启 **Enable Tool Use**，少数内置工具也要手动勾选才会启用。`web_fetch` 就是其中之一，因为它允许 AI 选择要读取的网址。Spotify 工具也一样。
+> **注意：** 即使开启 **允许模型使用工具**，少数内置工具也要手动勾选才会启用。`web_fetch` 就是其中之一，因为它允许 AI 选择要读取的网址。Spotify 工具也一样。
 
 要把聊天限定在一组选定的工具：
 
-1. 点击 **Add Functions**(添加函数)。会打开一个选择器，其中的搜索框只匹配工具名称。
+1. 点击 **添加函数**。会打开一个选择器，其中的搜索框只匹配工具名称。
 2. 勾选你想要的工具。列表中内置工具和自定义工具混在一起。
-3. 点击 **Add Selected**(添加选中项)。
+3. 点击 **添加所选项**。
 
-一旦添加了任何工具，该聊天中就只有这些工具可用。选择器里的 **New Custom Function**(新建自定义函数) 会跳转到工具编辑器。
+一旦添加了任何工具，该聊天中就只有这些工具可用。选择器里的 **新建自定义函数** 会跳转到工具编辑器。
 
 Game 聊天可以为工具规划使用单独的连接。其费用和行为见[可选的工具规划与世界设定搜索](../game/getting-started.md#optional-tool-planning-and-lore-searches)。
 
-如果没有成功：确认 **Enable Tool Use** 已开启；如果你添加过具体工具，确认该工具在聊天的列表里；并确认该工具在 **Library → Custom tools** 中的开关已开启。把 **Description** 和参数说明写得更清楚，能帮助 AI 判断何时调用它。
+如果没有成功：确认 **允许模型使用工具** 已开启；如果你添加过具体工具，确认该工具在聊天的列表里；并确认该工具在 **Library → Custom tools** 中的开关已开启。把 **Description** 和参数说明写得更清楚，能帮助 AI 判断何时调用它。
 
 ## 把工具挂到智能体上
 
@@ -173,7 +173,7 @@ Game 聊天可以为工具规划使用单独的连接。其费用和行为见[�
 2. 打开它的 **Tools / Function Calling**(工具/函数调用) 分组。
 3. 开启该智能体可以使用的工具。
 
-你仍然需要在聊天的 **Function Calling** 区块中开启 **Enable Tool Use**。智能体编辑器的底部会提醒你这一点。关于智能体的一般介绍，见[创建自定义智能体](../agents/custom-agents.md)。
+你仍然需要在聊天的 **Function Calling** 区块中开启 **允许模型使用工具**。智能体编辑器的底部会提醒你这一点。关于智能体的一般介绍，见[创建自定义智能体](../agents/custom-agents.md)。
 
 ## 导出与导入工具
 

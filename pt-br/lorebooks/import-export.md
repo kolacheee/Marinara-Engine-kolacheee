@@ -11,11 +11,11 @@ Marinara reconhece o tipo de arquivo sozinho. Os dois tipos são arquivos `.json
 
 ## Importar um lorebook
 
-1. Abra o painel **Lorebooks**.
-2. Clique no ícone de seta para baixo na linha do topo, o do meio entre três ícones. A dica dele é **Import** (importar). O ícone de mais é **New** e o ícone de visto é **Select**.
-3. Na janela **Import Lorebook**, toque ou clique na caixa com o texto **Drop one or more lorebook files here or click to browse** e escolha os seus arquivos `.json`. No computador, também dá para soltar os arquivos sobre a caixa. Você pode escolher vários de uma vez e misturar arquivos do Marinara e World Info.
+1. Abra **Biblioteca → Lorebooks**.
+2. Clique em **Importar** no topo, entre **Navegar on-line** e **Novo lorebook**.
+3. Na janela **Importar lorebook**, clique em **Procurar…** e escolha os arquivos `.json`. No computador, você também pode soltar arquivos na caixa **Solte os arquivos aqui**. (No layout clássico, a caixa diz **Solte um ou mais arquivos de lorebook aqui ou clique para procurar**.) Você pode escolher vários de uma vez e misturar arquivos do Marinara e do World Info.
 4. Espere os resultados. Cada arquivo mostra um visto verde com **Imported lorebook** ou uma marca vermelha com um erro. Com vários arquivos, uma linha de resumo mostra quantos deram certo e quantos falharam.
-5. Clique em **Close** (fechar). Os novos lorebooks ficam no painel **Lorebooks**.
+5. Clique em **Fechar**. Os novos lorebooks estão na página **Lorebooks**.
 
 Marinara mantém a data do próprio arquivo como data de criação.
 
@@ -38,8 +38,8 @@ Um lorebook importado funciona com palavras-chave de imediato. Se você usa a bu
 
 ## Exportar um lorebook
 
-1. No painel **Lorebooks**, clique em um lorebook para abri-lo.
-2. Clique no ícone de exportar no cabeçalho do editor, perto do canto superior direito. A dica dele é **Export lorebook** (exportar lorebook).
+1. Em **Biblioteca → Lorebooks**, clique em um lorebook para abri-lo.
+2. Clique em **Exportar** no topo da página do lorebook.
 3. Na janela **Export Lorebook**, escolha um formato. O navegador baixa o arquivo.
 
 | Formato | O que você recebe | Para que usar |
@@ -51,7 +51,7 @@ Um lorebook importado funciona com palavras-chave de imediato. Se você usa a bu
 
 ## Exportar vários lorebooks de uma vez
 
-1. No painel **Lorebooks**, clique no ícone de visto (**Select**).
+1. Na página **Lorebooks**, clique em **Selecionar** (o ícone de marca de seleção ao lado do título). No painel **Lorebooks** clássico, clique no ícone de marca de seleção.
 2. Marque cada lorebook que você quer.
 3. Clique em **Export** (exportar) na barra da parte de baixo.
 

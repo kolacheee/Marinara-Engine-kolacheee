@@ -10,7 +10,7 @@ Game Mode 和 **Animate illustration**(让插图动起来) 始终从图片开始
 
 ## 设置视频服务
 
-1. 打开 **Library → Connections**(资料库 → 连接)，点击 **Add connection**(添加连接)。服务列表随即打开。
+1. 打开 **资料库 → 连接**，点击 **新建连接**（手机上是 **新建**）。服务列表随即打开。
 2. 打开 **Video**(视频) 选项卡，选择一个服务。可用的服务列在下面。
 3. 云端服务需要粘贴 API 密钥。本地 ComfyUI 不需要。SwarmUI 只有在你的服务器要求账号时才需要 Swarm Auth Token。
 4. 点击 **Connect**(连接)，然后选一个模型或保留默认值。NanoGPT 没有默认值，所以要从它的列表里选一个。ComfyUI 则不要设置模型，除非工作流用到了 `%model%`。SwarmUI 的模型可填可不填。
@@ -37,7 +37,7 @@ Game Mode 和 **Animate illustration**(让插图动起来) 始终从图片开始
 
 ### 设为默认视频模型
 
-想让没有自己视频模型的聊天也能用某个视频模型，就在 **Connections** 面板顶部的 **Defaults**(默认值) 下设置 **Video** 这项工作。Chat Settings(聊天设置) 里显示为 **Default video provider**(默认视频服务商)。既没有聊天模型也没有默认模型时，视频操作会提示你先选一个。
+想让没有自己视频模型的聊天也能用某个视频模型，就在 **任务** 页面设置 **视频** 任务（**连接** 页面 **主模型** 下的 **任务 ›**）。聊天设置里显示为 **默认视频连接**。既没有聊天模型也没有默认模型时，视频操作会提示你先选一个。
 
 ### 视频提示词指令
 
@@ -71,7 +71,7 @@ Seedance 必须通过公网链接获取你的参考图。本地的 Marinara 服�
 
 ## 从 Gallery 生成视频
 
-Roleplay 和 Game Mode 聊天都能从 Gallery 生成场景视频。打开 **Chat Settings**，展开 **Gallery**。Gallery 有 **Images**(图片) 和 **Videos**(视频) 两个选项卡，各自带数量。
+Roleplay 和 Game Mode 聊天都能从 Gallery 生成场景视频。打开 **聊天设置**，展开 **Gallery**。Gallery 有 **Images**(图片) 和 **Videos**(视频) 两个选项卡，各自带数量。
 
 ### 在 Roleplay 中
 
@@ -146,7 +146,7 @@ Atlas Cloud 的模型接受的设置并不完全相同。每次请求前，Marin
 
 ## 在 Game Assets 里生成视频
 
-Game Mode 还有第二个生成场景视频的地方：**Game Assets**(游戏素材)。点击聊天右上角附近的文件夹按钮。在电脑上它以窗口形式打开，在手机上是全宽面板。如果你把它移到了 Chat Settings 里，就打开那里的 **Game Assets** 区域。
+Game Mode 还有第二个生成场景视频的地方：**Game Assets**(游戏素材)。点击聊天右上角附近的文件夹按钮。在电脑上它以窗口形式打开，在手机上是全宽面板。如果你把它移到了 聊天设置 里，就打开那里的 **Game Assets** 区域。
 
 1. 打开 **Game Assets**。
 2. 点击 **Generate video**(生成视频)（“Generate a scene video from the latest illustration”）。
@@ -156,12 +156,12 @@ Game Mode 还有第二个生成场景视频的地方：**Game Assets**(游戏素
 
 ## 为聊天选择视频模型
 
-每个聊天在 **Chat Settings → Agents → Scene Videos**(聊天设置 → 智能体 → 场景视频) 下选择自己的视频模型。
+每个聊天在 **聊天设置 → 智能体 → 场景视频** 下选择自己的视频模型。
 
 - **Roleplay** 显示一张 **Scene Videos** 卡片（“Generate manual MP4 scene videos from gallery images”）。它只有一个控件，即视频模型列表。
 - **Game Mode** 显示一张 **Scene Videos** 卡片（“Generate MP4 scene videos from game illustrations”），控件更多。视频模型列表用来选模型。**Game Video Prompt**(游戏视频提示词) 是决定图片如何动起来的模板。内置默认值是 **Cinematic Scene Video**。**Edit Video Prompt Presets**(编辑视频提示词预设) 用来为这个聊天添加和编辑你自己的副本。
 
-在 Game Mode 中，**Game Video Prompt** 控制 Gallery 和 Game Assets 里手动生成的视频。Roleplay 的 Gallery 动画则改用 **Roleplay Gallery Animation Director**。Storyboard 智能体有自己的默认 **Storyboard Video Prompt**(分镜视频提示词)。每个聊天都可以在 **Chat Settings → Agents → Storyboards**(聊天设置 → 智能体 → 分镜) 下覆盖它。重置后会回到 Storyboard 智能体的默认值。
+在 Game Mode 中，**Game Video Prompt** 控制 Gallery 和 Game Assets 里手动生成的视频。Roleplay 的 Gallery 动画则改用 **Roleplay Gallery Animation Director**。Storyboard 智能体有自己的默认 **Storyboard Video Prompt**(分镜视频提示词)。每个聊天都可以在 **聊天设置 → 智能体 → 分镜** 下覆盖它。重置后会回到 Storyboard 智能体的默认值。
 
 新建 Game Mode 聊天时，设置向导的 **Features**(功能) 步骤里有视频模型选择器，开启视觉生成之后才会出现。
 
@@ -182,7 +182,7 @@ Game Mode 还有第二个生成场景视频的地方：**Game Assets**(游戏素
 
 ### "Choose a Video Generation connection"
 
-聊天还没有视频模型。打开 **Chat Settings → Agents → Scene Videos**，选一个。如果列表是空的，就到 **Connections** 下添加一个。
+聊天还没有视频模型。打开 **聊天设置 → 智能体 → 场景视频**，选一个。如果列表是空的，就到 **Connections** 下添加一个。
 
 ### "Add or generate a gallery image before generating a scene video"
 

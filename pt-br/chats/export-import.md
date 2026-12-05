@@ -15,12 +15,14 @@ Salve um chat em um arquivo, compartilhe-o como uma história legível ou carreg
 
 Os arquivos **Markdown** e **Story** deixam de fora as mensagens de sistema e as mensagens ocultas para você. A importação de chat aceita apenas `.jsonl`, então exporte em **JSONL** se você quiser importar o chat depois.
 
-Um arquivo **JSONL** deixa de fora alguns endereços salvos com o chat: o webhook do espelhamento no Discord, o endereço do DeepLX, a chave do DeepL e o endereço do Intiface. A importação também nunca os traz. Se você usa esses dados, digite-os de novo no painel **Chat Settings** (configurações do chat) do chat importado.
+Um arquivo **JSONL** deixa de fora alguns endereços salvos com o chat: o webhook do espelhamento no Discord, o endereço do DeepLX, a chave do DeepL e o endereço do Intiface. A importação também nunca os traz. Se você usa esses dados, digite-os de novo no painel **Configurações do chat** do chat importado.
+
+Um arquivo **JSONL** do chat inteiro também mantém a memória do chat: as memórias da Memory Recall de qualquer chat e, em um chat de Roleplay, os resumos de cenas, as recordações e as configurações da Advanced Memory. Um chat importado mantém esses dados nesta instalação ou em outra. Os personagens são identificados primeiro pelo id e depois pelo nome. O arquivo não tem vetores de busca, então a fonte de embeddings os recria em segundo plano depois da importação. A Advanced Memory recupera suas cenas desde a primeira resposta, e as memórias da Memory Recall são recuperadas assim que seus vetores estão prontos. Uma exportação por intervalo deixa a memória de fora.
 
 ## Exportar um único chat
 
 1. Abra o chat.
-2. Abra **Chat Settings** e expanda **Chat Branches** (ramificações do chat), abaixo de **Chat Name** (nome do chat). Os botões de exportação ficam nesta seção mesmo que o chat tenha só uma ramificação.
+2. Abra **Configurações do chat** e expanda **Ramificações do chat** (ramificações do chat), abaixo de **Nome do chat**. Os botões de exportação ficam nesta seção mesmo que o chat tenha só uma ramificação.
 3. Toque em **JSONL**, **Text**, **Markdown** ou **Story**.
 
 O navegador baixa o arquivo. Ele contém a ramificação que você está vendo, com as mensagens dela.
@@ -40,7 +42,7 @@ Marinara exporta todas as mensagens, da primeira à última que você escolheu. 
 
 ## Exportar vários chats de uma vez
 
-1. Na barra lateral **Chats**, clique na aba do modo que você quer: **Convo**, **Roleplay** ou **Game**. Cada aba exporta só os próprios chats.
+1. Na barra lateral **Chats**, clique na aba do modo que você quer: **Conversation**, **Roleplay** ou **Game**. Cada aba exporta só os próprios chats.
 2. Clique em **Selecionar chats** (a marca de seleção) no topo da barra lateral.
 3. Clique em cada chat que você quer. Uma barra na parte de baixo mostra a contagem, por exemplo "3 selected".
 4. Clique em **Export** (exportar) na barra.
@@ -58,14 +60,14 @@ Isso cria um chat novo a partir de um arquivo `.jsonl` salvo pelo Marinara ou ex
 
 Aparece a mensagem "Imported N messages", e Marinara abre o chat novo. Para mais detalhes sobre arquivos do SillyTavern, veja [Importar do SillyTavern](../data/importing-from-sillytavern.md).
 
-Se não funcionou: uma pequena mensagem na parte de baixo da tela diz **Import failed** (a importação falhou), com o motivo. Confira se o arquivo termina em `.jsonl`.
+Se não funcionou: uma pequena mensagem na parte de baixo da tela diz **A importação falhou**, com o motivo. Confira se o arquivo termina em `.jsonl`. Um arquivo que não é um chat (um card de personagem ou um preset, por exemplo) é recusado com `That file isn't a chat.` e nada é importado.
 
 ## Importar um chat como uma nova ramificação
 
 Isso carrega um arquivo `.jsonl` em um chat que você já tem, como uma nova ramificação. Veja [Ramificações de chat](branches.md).
 
 1. Abra o chat que vai receber a ramificação.
-2. Abra **Chat Settings**, expanda **Chat Branches** e clique em **Import**.
+2. Abra **Configurações do chat**, expanda **Ramificações do chat** e clique em **Importar**.
 3. Escolha o seu arquivo `.jsonl`.
 
 Aparece a mensagem "Imported N messages as a new branch". A ramificação reaproveita os personagens, a persona, a conexão e o preset de prompt do chat aberto.

@@ -12,8 +12,6 @@ Passe Marinara Engine à une version plus récente, vérifie les mises à jour d
 | Application Android | Mets à jour l'APK, puis touche **Install / Start Marinara** (installer / démarrer Marinara). Voir [Android (Termux)](#android-termux). |
 | iPhone ou iPad | Mets à jour l'appareil qui fait tourner le serveur. Voir [iPhone et iPad](#iphone-and-ipad). |
 
-<a id="back-up-first"></a>
-
 ## Fais d'abord une sauvegarde
 
 Fais une sauvegarde avant tout grand saut de version, et toujours avant un éventuel retour à une version plus ancienne.
@@ -43,8 +41,6 @@ Pour sauter la mise à jour une seule fois, lance `start.bat --skip-update`. Pou
 
 Si le lanceur indique que Node.js est trop ancien, installe Node.js 24 LTS (Long Term Support, la version stable recommandée), puis relance Marinara. Tu peux aussi télécharger le tout dernier installateur depuis la page GitHub Releases et l'exécuter.
 
-<a id="macos-and-linux"></a>
-
 ### macOS et Linux
 
 1. Ferme Marinara Engine.
@@ -55,8 +51,6 @@ Si le lanceur indique que Node.js est trop ancien, installe Node.js 24 LTS (Long
 ```
 
 Le lanceur récupère le code le plus récent, réinstalle les dépendances modifiées, reconstruit et démarre la nouvelle version. Utilise `./start.sh --skip-update` pour sauter la mise à jour une seule fois, ou `AUTO_UPDATE_ENABLED=false` dans `.env` pour désactiver les mises à jour automatiques. Si Node.js est trop ancien, installe Node.js 24 LTS et relance le lanceur.
-
-<a id="docker-or-podman"></a>
 
 ### Docker ou Podman
 
@@ -84,8 +78,6 @@ Le lanceur met le code à jour, met Node.js à niveau si nécessaire, reconstrui
 
 Si tu utilises l'application Android (l'APK), [télécharge le dernier APK](https://github.com/Pasta-Devs/Marinara-Engine/releases/latest/download/marinara-engine-android.apk) et ouvre-le pour qu'Android mette l'application à jour. Ouvre ensuite Marinara Engine et touche **Install / Start Marinara** pour mettre à jour et démarrer la copie Termux. Une mise à jour ne te demande jamais d'identifiants de signature ni de secret.
 
-<a id="iphone-and-ipad"></a>
-
 ### iPhone et iPad
 
 Ces appareils ne font pas tourner le serveur. L'icône de l'écran d'accueil est une PWA, un site web enregistré sur l'écran d'accueil qui s'ouvre comme une application.
@@ -94,8 +86,6 @@ Ces appareils ne font pas tourner le serveur. L'icône de l'écran d'accueil est
 2. Recharge l'application de l'écran d'accueil ou l'onglet Safari.
 
 Si Safari continue d'afficher une ancienne build, réinstalle la PWA. Voir [Effacer et réinstaller la PWA](installation/ios-pwa.md#clearing-and-reinstalling-the-pwa).
-
-<a id="manual-update-git-copy-no-launcher"></a>
 
 ### Mise à jour manuelle (copie Git, sans lanceur)
 
@@ -204,8 +194,6 @@ Une mise à jour remplace le code de l'application, pas ton dossier de données 
 - **Langue des guides.** Si tu utilises une langue de documentation téléchargée, choisie dans **Settings → General → Language → Documentation Language** (Paramètres → Général → Langue → Langue de la documentation), le premier démarrage après une mise à jour l'actualise. Si elle est injoignable, Marinara garde ton pack installé, affiche en anglais les guides manquants et réessaie au démarrage suivant.
 - **Langue de l'interface.** Les packs de langue de l'interface sont un téléchargement séparé et manuel. Lors de la première mise à jour depuis une version qui incluait les traductions, l'interface revient à l'anglais. Choisis de nouveau ta langue dans **Settings → General → Language** (Paramètres → Général → Langue). Les mises à jour suivantes conservent les packs téléchargés. Utilise **Refresh language pack** (actualiser le pack de langue) pour obtenir les nouvelles traductions. Les traductions manquantes s'affichent en anglais.
 
-<a id="updating-from-250"></a>
-
 ## Mettre à jour depuis la version 2.5.0
 
 Les étapes ci-dessus restent les mêmes. Quelques changements touchent un serveur utilisé par d'autres appareils ou d'autres personnes. Ouvre les détails si c'est ton cas.
@@ -216,12 +204,10 @@ Les étapes ci-dessus restent les mêmes. Quelques changements touchent un serve
 - **Un reverse proxy ou un tunnel sur le même ordinateur.** Les visiteurs que nginx, Caddy, Cloudflare Tunnel, Tailscale Serve ou ngrok transmettent à Marinara comptent désormais comme distants. Sans connexion, ils voient la page de configuration, et les sauvegardes et les autres actions protégées demandent le secret d'administration. Voir [Reverse proxies et tunnels sur le même ordinateur](REMOTE_ACCESS.md#reverse-proxies-and-tunnels-on-the-same-computer).
 - **Exception de connexion Tailscale.** Les connexions directes vers l'adresse Tailscale de cet ordinateur passent toujours sans connexion. Les autres connexions depuis `100.64.0.0/10` ne passent plus sans connexion, et les visiteurs de Tailscale Serve et Funnel doivent se connecter. Voir [Contournement Tailscale et Docker](REMOTE_ACCESS.md#tailscale-and-docker-bypass).
 - **Docker avec un mot de passe ou une liste d'autorisation.** Avec une connexion définie (connexion d'application ou Basic Auth), le navigateur de l'ordinateur hôte doit désormais lui aussi la fournir. Il en va de même avec `TRUSTED_AUTH_PROXY`, sauf si c'est le proxy qui se connecte. Si seule `IP_ALLOWLIST` est définie, le navigateur de l'hôte est refusé à moins que tu ne listes la passerelle du conteneur : utilise donc une connexion. Voir [Contournement Tailscale et Docker](REMOTE_ACCESS.md#tailscale-and-docker-bypass).
-- **Chats et profils déplacés vers une autre installation.** Un journal de chat, un profil de réglages ou un profil complet n'emporte plus son **Discord Mirror** (miroir Discord), son **DeepLX URL** (URL DeepLX), sa **DeepL API Key** (clé API DeepL) ni son **Intiface URL** (URL Intiface) vers une autre installation. Saisis-les de nouveau là-bas. Tes propres profils, ainsi qu'un profil complet restauré sur la même installation, les conservent.
+- **Chats et profils déplacés vers une autre installation.** Un journal de chat, une configuration de chat ou un profil complet n'emporte plus son **Discord Mirror**, son **URL de DeepLX**, sa **Clé API DeepL** ni son **URL d'Intiface** vers une autre installation. Saisis-les de nouveau là-bas. Tes propres configurations de chat, ainsi qu'un profil complet restauré sur la même installation, les conservent.
 - **Verrouillé après une mise à jour ?** Voir [Verrouillé après une mise à jour](REMOTE_ACCESS.md#locked-out-after-updating).
 
 </details>
-
-<a id="downgrading-to-an-older-version"></a>
 
 ## Revenir à une ancienne version
 
@@ -230,8 +216,6 @@ Revenir en arrière n'est pas toujours possible. Les versions récentes enregist
 Le lanceur saute une mise à jour automatique qui mènerait à une version incompatible, et le programme de mise à jour intégré refuse d'en appliquer une. Pour revenir à une build plus ancienne, arrête Marinara et restaure une sauvegarde complète faite avant ta mise à jour. La commande de conversion des fichiers de chat ci-dessous ne peut pas convertir les réglages des avatars MMD. Ne change pas le numéro de format à la main.
 
 Si tes données sont antérieures au format de stockage 8, une conversion en une seule commande peut remettre les fichiers de chat dans leur ancienne organisation. Voir [Les chats n'affichent aucun message après un retour à une ancienne version](TROUBLESHOOTING.md#chats-show-no-messages-after-switching-to-an-older-version).
-
-<a id="going-back-to-250"></a>
 
 ### Revenir à la version 2.5.0
 

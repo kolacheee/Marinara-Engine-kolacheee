@@ -49,8 +49,6 @@ La section **Invites** (invitations) choisit quels personnages peuvent participe
 
 Inviter depuis un dossier est une action groupée ponctuelle, pas une synchronisation permanente. Les personnages que tu ajoutes ensuite au dossier ne sont pas invités automatiquement.
 
-<a id="random-users"></a>
-
 ## Utilisateurs aléatoires
 
 Les utilisateurs aléatoires sont six comptes d'ambiance intégrés qui ne viennent pas de ta bibliothèque : Thread Countess, Packet Soup, Orbit Notice, Glass Bulletin, Moth Hour et Brine Index. Chacun a une courte bio.
@@ -163,8 +161,6 @@ Tu peux n'en utiliser qu'un seul, ou les deux ensemble.
 - **Les posts ne parlent pas d'un chat récent** : active **Allow Noodle references** dans ce chat et vérifie que le personnage est invité. Le contexte du chat oriente l'IA, il ne garantit rien.
 - **L'activité Noodle n'apparaît pas dans les chats** : active le mode correspondant sous **Carryover to chats**, et augmente **Carry hours** si l'activité est trop ancienne.
 - **Les posts n'ont pas d'images** : active **Image generation**, choisis un modèle d'image qui fonctionne et vérifie **Images/refresh**.
-
-<a id="settings-and-defaults"></a>
 
 ## Réglages et valeurs par défaut
 

@@ -38,8 +38,6 @@ Abaixo dela, o GM escreve a parte narrativa da ficha a partir do seu personagem 
 
 Um personagem novo pode mostrar "Character data will populate as the story progresses." A ficha se completa conforme você joga.
 
-<a id="edit-a-sheet-by-hand"></a>
-
 ### Editar a ficha à mão
 
 **Retry**, **Save Sheet** e **Cancel** só aparecem depois que você clica em **Edit card** (editar card).
@@ -53,8 +51,6 @@ Um personagem novo pode mostrar "Character data will populate as the story progr
 3. Clique em **Save Sheet** (salvar a ficha). Clique em **Cancel** (cancelar) para descartar as alterações.
 
 Para a IA recriar a ficha, clique em **Retry** (tentar novamente) durante a edição. Ele usa o personagem e o histórico atual do jogo e faz uma requisição ao seu modelo. Ele cria um rascunho: "new sheet draft is ready. Review it, then save to apply." Revise o rascunho e depois clique em **Save Sheet**. Use isso depois que a história tiver mudado muito um personagem. Em uma tela estreita, o botão mostra só um ícone.
-
-<a id="the-ruleset-sheet"></a>
 
 ### A ficha do conjunto
 
@@ -135,9 +131,9 @@ Cada linha de NPC também permite fazer upload do retrato ou substituí-lo, gera
 
 ## Modos de Game Master
 
-Você escolhe quem conduz o jogo no assistente de configuração, na etapa **Party** (equipe), em **Game Master Mode** (modo de Game Master). O modo é definido quando você cria o jogo.
+Você escolhe quem conduz o jogo na página de configuração, em **Grupo**, no campo **Mestre do jogo**. O modo é definido quando você cria o jogo.
 
-- **Standalone GM** (padrão): Marinara monta um GM para você. O assistente o descreve como "A snarky narrator running the show". Você não precisa de um card de personagem.
+- **Standalone GM** (padrão): Marinara monta um GM para você. A página de configuração o descreve como "A snarky narrator running the show". Você não precisa de um card de personagem.
 - **Character GM**: um dos seus próprios cards de personagem é o GM. O modelo interpreta esse personagem enquanto continua conduzindo o jogo. Escolha esta opção para ter uma voz de narrador específica.
 
 Se este é o seu primeiro jogo, use **Standalone GM**.

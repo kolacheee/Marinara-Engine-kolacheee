@@ -2,7 +2,9 @@
 
 Chaque message, le tien comme celui de l'IA, a une barre d'outils. Elle sert à modifier, supprimer, régénérer ou masquer un message, ou à créer une branche à partir de lui.
 
-Sur un ordinateur, passe le pointeur sur un message pour faire apparaître sa barre d'outils. Sur un téléphone ou une tablette, appuie longuement sur un message : les mêmes actions s'ouvrent dans un panneau.
+Sur ordinateur, pointe sur un message pour afficher sa barre d'outils. En Roleplay, elle affiche **Modifier**, **Copier**, **Créer une branche ici** et **⋯** (**Plus d'actions**), avec **Régénérer** et les flèches de swipe sous la réponse. En Conversation, elle affiche les réactions rapides, **Répondre** et **⋯**, et **Modifier** se trouve dans **⋯**. Sur la réponse la plus récente, **Régénérer** et les flèches de swipe restent visibles sans la pointer. Sur téléphone ou tablette, fais un appui long sur un message : les mêmes actions s'ouvrent dans un panneau. La réponse la plus récente affiche aussi **Régénérer**, les flèches de swipe et **⋯** en dessous, et **⋯** ouvre ce panneau d'un toucher (pratique avec VoiceOver ou TalkBack, où un double toucher équivaut à un toucher).
+
+Pendant que tu lis le message le plus récent, le chat reste dessus quand la fenêtre change de taille, qu'une tablette pivote ou qu'une réponse s'allonge après une modification. Fais défiler vers le haut : une flèche ronde **Aller au dernier message** apparaît au-dessus de la zone de message pour te ramener en bas.
 
 ## La barre d'outils du message
 
@@ -37,14 +39,17 @@ Pour aller plus loin : [Peek Prompt](peek-prompt.md), [Branches de chat](branche
 
 ## Modifier un message
 
-1. Clique sur **Edit** sur le message. Le texte devient une zone modifiable.
+1. Ouvre le message pour le modifier :
+   - En Roleplay, clique sur **Modifier** (le crayon) sur le message.
+   - En Conversation, clique sur **⋯** (**Plus d'actions**) sur le message, puis sur **Modifier**.
+   - Sur téléphone ou tablette, fais un appui long sur le message et touche **Modifier**.
 2. Modifie le texte.
-3. Clique sur **Save** (enregistrer), ou appuie sur <kbd>Ctrl</kbd>+<kbd>Enter</kbd> (<kbd>Cmd</kbd>+<kbd>Enter</kbd> sur un Mac).
-4. Pour arrêter sans enregistrer, clique sur **Cancel** (annuler) ou appuie sur <kbd>Esc</kbd>.
+3. Clique sur **Enregistrer** (**enregistrer** en Conversation), ou appuie sur <kbd>Ctrl</kbd>+<kbd>Enter</kbd> (<kbd>Cmd</kbd>+<kbd>Enter</kbd> sur un Mac). <kbd>Enter</kbd> seul ajoute une nouvelle ligne. Sur ordinateur, les boutons affichent les touches : **Esc annuler** et **Ctrl+Enter enregistrer**.
+4. Pour arrêter sans enregistrer, clique sur **Annuler** (**annuler** en Conversation) ou appuie sur <kbd>Esc</kbd>.
 
 Deux réglages de **Settings → Chatting → Editing & Swipes** (Paramètres → Chat → Modification et swipes) permettent de lancer une modification plus vite. Les deux sont activés par défaut.
 
-- **Up Arrow edits last message** (la flèche du haut modifie le dernier message) : appuie sur <kbd>Up</kbd> quand la zone de saisie est vide.
+- **La flèche haut modifie le dernier message** : appuie sur <kbd>Up</kbd> quand la zone de saisie est vide pour modifier le dernier message, le tien ou celui de l'IA. <kbd>Ctrl</kbd>+<kbd>Up</kbd> modifie plutôt ton propre dernier message. Le curseur se place à la fin du texte, et enregistrer ou annuler te ramène dans la zone de saisie.
 - **Double-click edits messages** (le double-clic modifie les messages) : double-clique sur un message Roleplay, ou touche-le deux fois.
 
 ## Supprimer un message
@@ -64,6 +69,8 @@ Dans la barre de sélection, clique sur des messages pour les ajouter. **Select 
 
 Les messages système, comme une ligne "joined the chat", se suppriment en un clic, sans boîte de dialogue.
 
+Les messages supprimés vont dans la corbeille du chat. Pour en récupérer un, clique sur **Annuler** dans la notification, ou utilise **Restaurer** dans l'onglet **Corbeille** de la recherche de messages du chat sous 30 jours.
+
 ## Les swipes : des réponses alternatives
 
 Un swipe est une version d'une réponse de l'IA. Un même message peut en contenir plusieurs : tu compares les réponses et tu gardes celle qui te plaît. Un contrôle de swipe apparaît dès qu'un message en compte deux ou plus. Il affiche le swipe actif et le total, par exemple "2/4".
@@ -81,12 +88,12 @@ Dans la nouvelle disposition sur un téléphone ou une tablette, les swipes et l
 - **Fais glisser la réponse la plus récente** vers la gauche ou la droite pour parcourir ses swipes. Un glissement vers la gauche au-delà du dernier demande "Generate a new reply?" avant d'en créer un, car une nouvelle réponse coûte une requête.
 - **Fais glisser le titre** de la barre du haut vers la gauche ou la droite pour parcourir tes onglets ouverts. Home compte comme l'onglet précédant le premier. Cela fonctionne dans la disposition pour téléphone, qu'une tablette utilise quand elle est tenue à la verticale ; tournée sur le côté, une tablette affiche plutôt la barre d'onglets.
 - **Fais glisser un chat** de la liste des chats vers la gauche pour afficher **Pin**, **Rename**, **Tags** et **Delete**.
-- **Appuie longuement sur un message** pour afficher ses actions : Regenerate, Edit, Copy, Branch et les autres. Maintenir un message ne sélectionne pas son texte. Pour copier une partie d'un message, ouvre **Edit** et sélectionne les mots à cet endroit.
+- **Appuie longuement sur un message** pour afficher ses actions : Regenerate, Edit, Copy, Branch et les autres. Maintenir un message ne sélectionne pas son texte. Pour copier une partie d'un message, ouvre **Modifier** et sélectionne les mots à cet endroit. Sur la réponse la plus récente, **⋯** en dessous ouvre les mêmes actions d'un toucher.
 - **Appuie longuement sur un chat** dans la liste des chats pour afficher les mêmes actions.
 
-Désactive les swipes avec **Swipe gestures on touch screens** (gestes de balayage sur écran tactile) dans Settings > Chatting > Editing & Swipes. L'appui prolongé continue de fonctionner dans les deux cas.
+Désactive les swipes avec **Gestes de balayage sur écran tactile** dans **Paramètres › Raccourcis › Gestes tactiles**. L'appui long continue de fonctionner dans tous les cas. Voir [Raccourcis et gestes](../home/shortcuts-and-gestures.md#turning-swipes-off).
 
-La première fois que Marinara s'ouvre sur un téléphone, une tablette ou un ordinateur, une courte visite montre où se trouvent les éléments sur ce type d'appareil, y compris ces gestes sur les écrans tactiles. Chaque mode de chat affiche également ses astuces la première fois qu'il s'y ouvre. Relance n'importe laquelle depuis Settings > General > Walkthroughs.
+La première fois que Marinara s'ouvre sur un téléphone, une tablette ou un ordinateur, une courte visite montre où se trouvent les éléments sur ce type d'appareil, y compris ces gestes sur écran tactile. Après la première réponse d'un chat, un petit conseil peut apparaître ; un chat en affiche au plus un par visite. L'aide de chaque mode s'ouvre depuis le bouton **?** du chat. Relance ces visites depuis **Paramètres › Général › Confirmations et aide › Visites guidées**.
 
 ## Régénérer, continuer et relancer
 
@@ -94,7 +101,7 @@ Ces trois actions se ressemblent, mais font des choses différentes.
 
 | Action | Résultat |
 | --- | --- |
-| **Regenerate** | Un nouveau swipe. L'original est conservé. Sur un écran tactile, l'application demande d'abord "Regenerate this message as a new swipe?". Quand une consigne est armée, le bouton affiche **Regenerate (guided)**. |
+| **Régénérer** | Un nouveau swipe. L'original est conservé. Sur écran tactile, l'application demande "Générer une nouvelle réponse ?" uniquement la première fois, alors qu'elle ne le demande jamais sur ordinateur ; après avoir choisi **Générer**, elle ne le demande plus (réactive la question avec **Demander avant de régénérer sur écran tactile** dans **Paramètres › En discussion › Modification et swipes**). Si une direction est armée, le bouton affiche **Régénérer (guidé)**. |
 | **Continuer à écrire** (ou `/continue`) | Plus de texte dans le même message, sans nouveau swipe. |
 | **Send** (envoyer) à vide | Une réponse toute neuve. |
 
@@ -127,6 +134,10 @@ Si tu masques un message à un seul personnage, ce personnage reçoit quand mêm
 Pour masquer une plage de messages, utilise `/hide` et `/unhide`. Voir [Commandes slash](slash-commands.md). La numérotation des messages commence à 1 au premier message.
 
 Quand l'option **Decide who sees new messages** (décider qui voit les nouveaux messages) d'Advanced Memory est activée, les nouveaux messages d'un chat de groupe où les personnages répondent un par un sont automatiquement masqués aux personnages absents. Ton propre choix l'emporte toujours. Voir [Décider qui voit les nouveaux messages](../agents/memory.md#deciding-who-sees-new-messages).
+
+## Ouvrir la fiche d'un personnage depuis un message
+
+Clique ou touche l'image d'un personnage à côté de son message pour la voir en grand. Le bouton **Ouvrir la fiche de personnage de {name}** (l'icône de personne) de la visionneuse la ferme et ouvre la fiche de ce personnage, pour le modifier sans passer par les réglages du chat. Dans une réponse de groupe dont les images alternent, il ouvre le personnage affiché au moment où tu as touché l'image.
 
 ## Interrupteurs d'affichage des messages
 

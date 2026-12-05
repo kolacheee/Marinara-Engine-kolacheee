@@ -9,7 +9,7 @@ Sirve cualquier conjunto de reglas que tengas instalado para Game Mode, como 5e 
 Antes de empezar: instala un conjunto de reglas. Consulta [Obtener un conjunto de reglas](../game/rulesets.md#get-a-ruleset).
 
 1. Abre el chat de Roleplay.
-2. Abre **Chat Settings** (Ajustes del chat) y busca la sección **Ruleset** (Conjunto de reglas).
+2. Abre **Ajustes del chat** y busca la sección **Ruleset** (Conjunto de reglas).
 3. Elige un conjunto de reglas de la lista. Muestra los conjuntos que tienes instalados.
 4. Marinara da una ficha a cada miembro del chat y dice cuántas ha añadido. Cada miembro aparece listado bajo el conjunto de reglas.
 
@@ -66,7 +66,7 @@ El creador de conjuntos de reglas crea un conjunto pequeño a partir de un formu
 
 Antes de empezar: activa **Allow custom Agent imports**, porque el creador guarda el conjunto de reglas igual que una importación. Consulta [Obtener un conjunto de reglas](../game/rulesets.md#get-a-ruleset).
 
-1. En **Chat Settings → Ruleset** (Ajustes del chat → Conjunto de reglas), haz clic en **New ruleset…** (Nuevo conjunto de reglas…).
+1. En **Ajustes del chat → Conjunto de reglas**, haz clic en **New ruleset…** (Nuevo conjunto de reglas…).
 2. Escribe un **Name** (Nombre).
 3. En **Dice** (Dados), elige cómo se tiran las pruebas (consulta la tabla de abajo). Al elegir una opción se rellenan las estadísticas, reservas y contadores iniciales, que puedes cambiar.
 4. Cambia **Difficulties** (Dificultades), **Stats** (Estadísticas), **Skills** (Habilidades) y el resto del formulario. La mayoría de las secciones se explican en una línea bajo su título.
@@ -89,7 +89,7 @@ Si un conjunto instalado ya tira de la forma que elegiste, la sección **Dice** 
 ### Cambiar un conjunto de reglas que creaste
 
 1. Activa el conjunto de reglas para un chat.
-2. En **Chat Settings → Ruleset**, haz clic en **Edit ruleset** (Editar conjunto de reglas).
+2. En **Ajustes del chat → Conjunto de reglas**, haz clic en **Edit ruleset** (Editar conjunto de reglas).
 3. Haz tus cambios y haz clic en **Save new version** (Guardar nueva versión).
 
 El chat pasa a la nueva versión y conserva todas las fichas. Cambiar el nombre de una estadística, habilidad, reserva o columna de lista conserva lo que cada personaje tiene en ella. Otro chat con el mismo conjunto pasa a la nueva versión cuando haces clic en **Add missing sheets** en ese chat.

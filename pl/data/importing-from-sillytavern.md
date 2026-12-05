@@ -13,25 +13,35 @@ Przenieś dane z aplikacji SillyTavern do aplikacji Marinara Engine. Możesz zai
 | Tła | Tła czatu |
 | Persony | Persony (profil, który występuje w twoim imieniu) |
 | Skrypty regex | Skrypty regex: przypisane do poszczególnych kart i presetów oraz globalne z pliku `settings.json` (import folderu) |
+| Powiązania lorebooków | Lorebook World Info karty, lorebook persony, dodatkowe lorebooki postaci i lorebooki włączone dla wszystkich czatów (import folderu) |
+| Zmienne czatu, rozumowanie | Zmienne czatu i rozumowanie każdej odpowiedzi |
 
 ## Szybki import pojedynczych plików
 
 1. Otwórz **Ustawienia → Dane → Import z SillyTavern**.
 2. Kliknij przycisk dla swojego typu pliku.
-3. Wybierz plik. **Importuj postać**, **Importuj preset** i **Importuj lorebook** otwierają to samo okno co **Importuj** w Bibliotece, z tymi samymi opcjami i takim samym raportem o tym, co przeniesiono, a czego nie.
+3. Wybierz plik. **Importuj postać (JSON/PNG)**, **Importuj preset (JSON)** i **Importuj lorebook (JSON)** otwierają to samo okno co **Importuj** w Bibliotece, z tymi samymi opcjami i takim samym raportem o tym, co przeniesiono, a czego nie.
 
 | Przycisk | Plik |
 | --- | --- |
 | **Import Character (JSON/PNG)** (import postaci) | Karta postaci w pliku `.json` lub `.png`. |
-| **Import Chat (JSONL)** (import czatu) | Dziennik czatu w pliku `.jsonl` (jeden rekord JSON w każdym wierszu, czyli format, w którym SillyTavern zapisuje czaty). |
-| **Import Preset (JSON)** (import presetu) | Preset w pliku `.json`. |
-| **Import Lorebook (JSON)** (import lorebooka) | Plik World Info w formacie `.json`. |
+| **Importuj czat (JSONL)** | Dziennik czatu w pliku `.jsonl` (jeden rekord JSON w każdym wierszu, czyli format, w którym SillyTavern zapisuje czaty). |
+| **Importuj preset (JSON)** | Preset w pliku `.json`. |
+| **Importuj lorebook (JSON)** | Plik World Info w formacie `.json`. |
 
 Nad przyciskami opcje **Oznacz jako zaimportowane** i **Tag źródła** (obie domyślnie włączone) dodają tagi **Zaimportowane** i **ST** do importowanych elementów. Odznacz jedną z nich, żeby nie dodawać danego tagu. Okno, które się otwiera, zaczyna z tym samym wyborem. Importowane elementy zachowują swoje nazwy i opisy. Skrypt regex to reguła znajdź-i-zamień dla tekstu. Zobacz [Importowanie i eksportowanie kart postaci](../characters/import-export.md).
 
 Jeśli karta postaci zawiera w środku lorebook, okno Importuj postać pyta, co z nim zrobić: **Importuj lorebook** zachowuje go jako lorebook do ponownego użycia, **Importuj jako ukryty** zachowuje powiązanie z postacią, ale ukrywa go na liście lorebooków, a **Skip lorebook** (pominięcie lorebooka) importuje tylko postać.
 
-Przycisk **Import Chat (JSONL)** tworzy czat w trybie Roleplay, chyba że plik zapisuje inny tryb, i od razu go otwiera. Krótki komunikat podaje, co przeniesiono: notatkę autora, personę i wiadomości, które pozostają ukryte przed AI.
+Po zaimportowaniu karty jej wiersz podaje, co z nią przeniesiono: skrypty regex, notatkę postaci (zachowaną jako **Prompt na głębokości**), wpisy lorebooka przeniesione w najbliższe miejsce i lorebook World Info. Karta wskazuje nazwę swojego lorebooka World Info i zostaje z nim powiązana, gdy lorebook o tej nazwie jest tutaj dostępny. W przeciwnym razie wiersz podaje jego nazwę. Zaimportuj go przez **Importuj lorebook (JSON)**, a zostanie wtedy powiązany z kartą.
+
+Pojedynczy plik World Info nie ma własnej głębokości skanowania ani ustawienia rekurencji, bo SillyTavern przechowuje je w ustawieniach globalnych. Otrzymuje głębokość skanowania 2 z wyłączonym skanowaniem rekurencyjnym, chyba że jego wpisy używają przełączników rekurencji (wtedy rekurencja jest włączona), a import podaje, które ustawienie wybrano. Zmień je w ustawieniach lorebooka.
+
+Przycisk **Importuj czat (JSONL)** tworzy czat w trybie Roleplay, chyba że plik zapisuje inny tryb, i od razu go otwiera. Krótki komunikat podaje, co przeniesiono: notatkę autora, personę, zmienne czatu i wiadomości, które pozostają ukryte przed AI.
+
+### Import skryptów regex z pliku JSON
+
+SillyTavern eksportuje skrypty regex jako pliki `.json`. Otwórz Biblioteka → **Skrypty regex** i kliknij **Importuj** na górze. Skrypty przypisane do karty przenoszą się z kartą, a globalne z `settings.json` podczas importu folderu.
 
 ### Import czatu do wybranego trybu
 
@@ -46,28 +56,34 @@ Zanim zaczniesz: kreator czyta pliki na komputerze serwera. Jeśli SillyTavern j
 3. Wskaż folder SillyTavern. Wybierz folder główny, zwykle ten, który zawiera folder `data/` lub `public/`. Masz do wyboru jeden z tych sposobów:
    - Kliknij **Browse** (przeglądaj) i wskaż folder.
    - Jeśli nie ma okna wyboru folderu (zdalny serwer), otwiera się wbudowana przeglądarka folderów. Pokazuje tylko foldery w folderze domowym użytkownika, który uruchamia serwer. Kliknij **Select This Folder**.
-   - Wpisz ścieżkę w polu **Ścieżka folderu SillyTavern**, na przykład `/home/you/SillyTavern`. Wpisana ścieżka działa, jeśli znajduje się wewnątrz folderu domowego użytkownika, który uruchamia serwer. Jeśli na serwerze ustawiono `IMPORT_ALLOWED_ROOTS`, musi zamiast tego znajdować się wewnątrz jednego z wymienionych tam folderów.
-4. Kliknij **Scan Folder** (skanuj folder). Aplikacja pokazuje, ile elementów znalazła w każdej kategorii.
-5. W oknie **Choose exactly what to import** zaznacz elementy, które chcesz zaimportować. Przy każdej kategorii są przyciski **All** i **None** oraz przełącznik **Show** lub **Hide**, który pokazuje lub ukrywa pojedyncze elementy.
+   - Wpisz ścieżkę w polu **Folder**, na przykład `/home/you/SillyTavern`. Wpisana ścieżka działa, jeśli znajduje się wewnątrz folderu domowego użytkownika, który uruchamia serwer. Jeśli na serwerze ustawiono `IMPORT_ALLOWED_ROOTS`, musi zamiast tego znajdować się wewnątrz jednego z wymienionych tam folderów.
+4. Kliknij **Skanuj folder**. Aplikacja pokazuje, ile elementów znalazła w każdej kategorii.
+5. W oknie **Wybierz dokładnie, co zaimportować** zaznacz elementy, które chcesz zaimportować. Przy każdej kategorii są przyciski **Wszystkie** i **Brak** oraz strzałka, która pokazuje lub ukrywa pojedyncze elementy.
 6. Kliknij **Import Selected** (importuj zaznaczone). Pasek postępu pokazuje bieżący element i liczbę dla każdej kategorii.
-7. Gdy zobaczysz **Import zakończony!**, sprawdź liczbę elementów w każdej kategorii i kliknij **Gotowe**. Każdy wiersz podaje, ile elementów zaimportowano, a ile pominięto, bo już je masz. Pod licznikami lista **Nie przeniesiono** wymienia dane folderu, które nie mają tutaj odpowiadającej im funkcji, a krótka lista podaje, ile czatów zachowało notatkę autora i personę, które nazwy użytkowników z aplikacji SillyTavern nie miały tutaj persony, jak presety rozmieszczają World Info i które ustawienia presetów pominięto.
+7. Gdy zobaczysz **Import zakończony!**, sprawdź liczbę elementów w każdej kategorii i kliknij **Gotowe**. Każdy wiersz podaje, ile elementów zaimportowano, a ile pominięto, bo już je masz. Pod licznikami lista **Nie przeniesiono** wymienia dane folderu, które nie mają tutaj odpowiadającej im funkcji, a krótka lista podaje, ile czatów zachowało notatkę autora, personę i zmienne czatu, które nazwy użytkowników z aplikacji SillyTavern nie miały tutaj persony, jak presety rozmieszczają World Info, które ustawienia presetów pominięto i które lorebooki powiązano lub ustawiono jako globalne. Własny lorebook czatu (chat lore w aplikacji SillyTavern) zostaje włączony w tym czacie, gdy folder zawiera ten lorebook. Import pojedynczego czatu włącza go, gdy lorebook o tej nazwie jest już tutaj; w przeciwnym razie wynik podaje jego nazwę i po zaimportowaniu możesz dodać go w **Ustawienia czatu > Lorebooki**.
 
-Opcja **Pomiń to, co już tu jest** (domyślnie włączona) pomija postacie, czaty i persony, które już masz, niezależnie od tego, czy pochodzą z wcześniejszego importu folderu, czy z importu pojedynczych plików. Persona z aplikacji SillyTavern o tej samej nazwie co jedna z twoich nie jest kopiowana: jej czaty zostają powiązane z twoją personą. Czaty zaimportowane pojedynczo przed tą zmianą nie są rozpoznawane i trafiają tu jeszcze raz.
+Opcja **Pomiń to, co już tu jest** (domyślnie włączona) pomija postacie, czaty, persony, presety i lorebooki, które już masz, niezależnie od tego, czy pochodzą z wcześniejszego importu folderu, czy z importu pojedynczych plików. Preset lub lorebook jest uznawany za już obecny, gdy element o tej samej nazwie ma datę pliku, więc plik zmieniony w aplikacji SillyTavern zostaje zaimportowany ponownie jako nowa kopia. Persona z aplikacji SillyTavern o tej samej nazwie co jedna z twoich nie jest kopiowana: jej czaty zostają powiązane z twoją personą. Czaty zaimportowane pojedynczo przed tą zmianą nie są rozpoznawane i trafiają tu jeszcze raz.
 
 Większość elementów jest na początku zaznaczona. Aplikacja zostawia niezaznaczone standardowe presety SillyTavern, takie jak `deterministic`, `neutral` i presety `universal-*`, a baner o tym informuje. Zostaw je niezaznaczone, chyba że naprawdę potrzebujesz ich kopii.
 
-Jeśli skanowanie znajdzie postacie, pojawiają się dwie dodatkowe opcje:
+Jeśli skanowanie znajdzie postacie, pojawiają się trzy dodatkowe opcje:
 
-**Imported character tags** (domyślnie **All tags**):
+**Tagi karty** (domyślnie **Wszystkie**):
 
-- **All tags** zachowuje tagi ze źródła.
-- **No tags** pomija je.
+- **Wszystkie** zachowuje tagi ze źródła.
+- **Brak** pomija je.
 - **Existing only** zachowuje tylko tagi, które już masz.
 
-**Imported regex scripts** (domyślnie **Character only**):
+**Skrypty regex** (domyślnie **Każda postać**):
 
-- **Character only** stosuje skrypty do każdej postaci osobno.
-- **Globalny** dodaje je do sekcji **Biblioteka → Skrypty regex** (**Presety → Regexy** w klasycznym układzie), gdzie możesz zarządzać skryptami działającymi w różnych czatach. Zobacz [Skrypty regex](../extending/regex-scripts.md#manage-your-scripts).
+- **Każda postać** zachowuje skrypty każdej karty przypisane do tej postaci. Czaty z tą postacią zaczynają z opcją **Skrypty regex z zakresem** ustawioną na **Wyłączne**, więc skrypty zmieniają wiadomości tej postaci, tak jak w aplikacji SillyTavern. Zobacz [Skrypty regex](../extending/regex-scripts.md#the-per-chat-scoped-regex-scripts-setting).
+- **Globalny** dodaje je do sekcji **Biblioteka → Skrypty regex**, gdzie działają w każdym czacie. Zobacz [Skrypty regex](../extending/regex-scripts.md#manage-your-scripts).
+
+**Lorebooki** (domyślnie **Wszystkie**), dla lorebooków wewnątrz kart postaci:
+
+- **Wszystkie** importuje lorebook każdej karty do biblioteki lorebooków.
+- **Ukryte** importuje go jako ukryty w bibliotece lorebooków. Nadal działa dla swojej postaci.
+- **Brak** zachowuje lorebooki tylko wewnątrz kart.
 
 Jeśli to nie zadziałało:
 
@@ -79,19 +95,35 @@ Jeśli to nie zadziałało:
 ## Co dzieje się z twoimi danymi
 
 - Pliki czatów należące do jednej postaci trafiają do jednego czatu jako jego gałęzie. Gałąź to kopia czatu, którą kontynuujesz osobno. Każdy czat otrzymuje nazwę swojego pliku z aplikacji SillyTavern, tak jak przy imporcie pojedynczego pliku. Plik, który nadal nazywa się "New Chat", otrzymuje imię postaci.
-- Czaty grupowe importują się jako czaty Roleplay w trybie **Indywidualnie**, więc każda postać odpowiada po kolei, w kolejności wypowiedzi z aplikacji SillyTavern.
+- Czaty grupowe importują się jako czaty Roleplay w trybie **Indywidualnie**, więc każda postać odpowiada po kolei, w kolejności wypowiedzi z aplikacji SillyTavern. Pojedynczy plik czatu grupowego wiąże każdą odpowiedź z postacią o tym samym imieniu, która już jest w twojej Bibliotece, więc najpierw zaimportuj postacie; wypowiedzi rozmówcy bez dopasowania pozostają bez przypisanej postaci.
 - Wiadomości ukryte przed AI w aplikacji SillyTavern pozostają ukryte.
 - Importowane elementy zachowują datę ostatniej zmiany pliku źródłowego, a nie datę importu. Każda wiadomość czatu zachowuje datę, z którą zapisała ją aplikacja SillyTavern.
 - **Notatka autora** czatu przenosi się razem ze swoją głębokością. Jeśli w aplikacji SillyTavern miała inną częstotliwość, pozycję lub rolę, Marinara i tak dodaje ją przy każdej odpowiedzi na tej głębokości, a import o tym informuje. Notatka wyłączona w aplikacji SillyTavern pozostaje wyłączona.
+- Plik czatu otrzymuje twój domyślny preset promptu, tak jak nowy czat, a import pojedynczego pliku podaje jego nazwę. Bez domyślnego presetu czat nie ma żadnego, a import o tym informuje. Wybierz inny w **Ustawienia czatu > Preset promptu**. Czat zaimportowany jako gałąź zachowuje preset otwartego czatu.
+- **Prompt systemowy** karty zawierający `{{original}}` zastępuje **Główny prompt** presetu w czatach Roleplay z jedną postacią, tak jak w aplikacji SillyTavern: `{{original}}` staje się tekstem głównego promptu, więc jest wysyłany raz, a karta pomija swój prompt systemowy. Główny prompt z włączoną opcją **Zabroń nadpisywania** w aplikacji SillyTavern zostaje zachowany, podobnie jak główny prompt presetu w czatach grupowych. Prompt systemowy karty bez `{{original}}` jest wysyłany wewnątrz karty, tak jak wcześniej.
 - Czat zostaje powiązany z personą używaną w aplikacji SillyTavern: personą przypisaną na stałe do czatu, a jeśli takiej nie było, personą o tej samej nazwie co użytkownik czatu. Zaimportuj persony w tym samym przebiegu albo wcześniej utwórz personę o tej nazwie. Gdy nie ma dopasowania, czat nie ma persony, a import podaje nazwę brakującej persony.
 - Preset zachowuje dwa miejsca na World Info z aplikacji SillyTavern. **World Info (before)** (World Info przed) i **World Info (after)** (World Info po) stają się osobnymi sekcjami, więc wpisy ustawione za postacią nadal trafiają za nią. Preset, który wyłącza jedną z nich, pomija te wpisy, tak jak SillyTavern. Preset z tylko jednym miejscem na World Info otrzymuje jedną sekcję **World Info**, która wysyła obie grupy. Preset zaimportowany przed tą zmianą ma jedną sekcję **World Info**. Żeby to poprawić, zaimportuj go ponownie albo w jego sekcji **Kolejność promptów** dodaj **Lorebook Marker (Before)** (znacznik lorebooka przed) i **Lorebook Marker (After)** (znacznik lorebooka po) w wybranych miejscach i usuń starą sekcję **World Info**.
-- Wpisy World Info umieszczone wokół notatki autora w aplikacji SillyTavern trafiają na głębokość 4 z rolą systemową, tam, gdzie jest notatka autora (wpisy za notatką trafiają tuż za tymi przed nią). Wpisy umieszczone wokół przykładowych wiadomości trafiają za definicje postaci. Import podaje, ile wpisów przeniesiono.
-- Preset przenosi ustawienia samplerów: temperaturę, Top P, Top K, Min P, kary za częstotliwość i obecność oraz wysiłek rozumowania. To wartości początkowe dla czatów używających presetu; własne wartości połączenia lub czatu nadal mają pierwszeństwo. Maksymalna długość odpowiedzi i rozmiar kontekstu pozostają w połączeniu. Top A i kara za powtórzenia nie mają tu ustawienia i są pomijane.
+- Wpisy World Info umieszczone wokół notatki autora w aplikacji SillyTavern trafiają na głębokość 4 z rolą systemową, tam, gdzie jest notatka autora (wpisy za notatką trafiają tuż za tymi przed nią: ich kolejność zwiększa się o 1, a import o tym informuje). Wpisy umieszczone wokół przykładowych wiadomości trafiają za definicje postaci. Import podaje, ile wpisów przeniesiono.
+- Preset przenosi ustawienia samplerów: temperaturę, Top P, Top K, Min P, kary za częstotliwość i obecność, wysiłek rozumowania, początek odpowiedzi asystenta i opcję **Scalaj wiadomości systemowe**. To wartości początkowe dla czatów używających presetu; własne wartości połączenia lub czatu nadal mają pierwszeństwo. Maksymalna długość odpowiedzi i rozmiar kontekstu pozostają w połączeniu, a import podaje wartości z pliku, żeby można było je tam ustawić. Kara za powtórzenia nie jest zapisywana w presetach: import podaje jej wartość, którą możesz ustawić w **Parametry zaawansowane**, w sekcji **Samplery dla własnego serwera**, dla połączenia lub czatu. Top A nie ma tu ustawienia i jest pomijane.
+- SillyTavern samodzielnie wypełnia prompty znacznikowe (Chat History, Char Description, World Info i podobne), więc niektóre pliki wymieniają je tylko w kolejności promptów. Nadal otrzymują one swoje sekcje, a import je wymienia. Wpisy kolejności promptów bez promptu w pliku są wymieniane jako pominięte. Preset bez sekcji **Historia czatu** nie wysyła żadnych wiadomości czatu: import o tym ostrzega, podobnie jak **Ustawienia czatu > Preset promptu**, gdy czat go używa.
+- Lorebooki zostają powiązane tak jak w aplikacji SillyTavern. Lorebook World Info karty jest powiązany z postacią, podobnie jak dodatkowe lorebooki przypisane postaci w `settings.json`. Lorebook persony jest powiązany z personą. Lorebooki włączone w aplikacji SillyTavern dla wszystkich czatów stają się globalne. Lorebook wskazany z nazwy, którego nie ma w folderze ani tutaj, zostaje wymieniony, żeby można było go zaimportować i powiązać w jego ustawieniach. Gdy własny lorebook karty ma tę samą nazwę co jej lorebook World Info, zostaje powiązana tylko kopia z karty.
+- Lorebooki z folderu używają ustawień World Info aplikacji SillyTavern z `settings.json`: głębokości skanowania, skanowania rekurencyjnego, limitu kroków rekurencji (brak limitu staje się 10, tutejszym maksimum) i górnego limitu budżetu tokenów. Główny budżet w aplikacji SillyTavern to część kontekstu, co nie ma tutaj odpowiednika, więc lorebooki zachowują 2048 tokenów, chyba że ustawiono górny limit.
+- Zmienne czatu (`{{setvar}}` i `{{getvar}}`) stają się jego zmiennymi czatu, a rozumowanie każdej odpowiedzi staje się jej tokiem myślenia.
+- Punkt kontrolny staje się gałęzią czatu, z którego pochodzi, odchodzącą za ostatnią wspólną wiadomością, gdy oba są importowane w tym samym przebiegu.
+- Notatka postaci z karty trafia do pola **Prompt na głębokości** (karta Zaawansowane), wysyłanym na tej samej głębokości i z tą samą rolą.
 - Postacie, persony, lorebooki, presety i czaty otrzymują tagi **Zaimportowane** i **ST**, chyba że odznaczysz **Oznacz jako zaimportowane** lub **Tag źródła** nad przyciskiem **Importuj zaznaczone**. Ich nazwy i opisy pozostają bez zmian.
 
 ## Czego nie da się przenieść
 
-Kreator odczytuje tylko kategorie z pierwszej tabeli. Inne dane aplikacji SillyTavern, takie jak globalne ustawienia aplikacji i profile połączeń, nie są importowane. Lista **Nie przeniesiono** w wyniku importu folderu podaje liczbę znalezionych elementów bez odpowiadającej im tutaj funkcji: zestawów Quick Reply, szablonów instruct, szablonów kontekstu i promptów systemowych. Czaty zaimportowane przed tą poprawką dostały czas importu jako daty wiadomości. Żeby poprawić taki czat, usuń go i ponownie zaimportuj jego plik (przy imporcie folderu odznacz **Pomiń to, co już tu jest**).
+Kreator odczytuje tylko kategorie z pierwszej tabeli. Inne dane aplikacji SillyTavern, takie jak globalne ustawienia aplikacji i profile połączeń, nie są importowane. Lista **Nie przeniesiono** w wyniku importu folderu podaje liczbę znalezionych elementów bez odpowiadającej im tutaj funkcji: zestawów Quick Reply, szablonów instruct, szablonów kontekstu i promptów systemowych.
+
+Nie przenoszą się też:
+
+- Skrypty regex działające tylko na komendach slash, World Info lub rozumowaniu, których tutejsze skrypty regex nie obsługują. Import podaje ich liczbę.
+- Częstotliwość, pozycja i rola notatki autora. Notatka trafia do każdej odpowiedzi na swojej głębokości.
+- STscript, logit bias i CFG, które nie mają tutaj odpowiednika. Zobacz [Przejście z SillyTavern](coming-from-sillytavern.md#not-available-or-different).
+
+Czaty zaimportowane przed wprowadzeniem odczytu dat wiadomości dostały czas importu jako daty wiadomości. Żeby poprawić taki czat, usuń go i ponownie zaimportuj jego plik (przy imporcie folderu odznacz **Pomiń to, co już tu jest**).
 
 ## Powiązane przewodniki
 

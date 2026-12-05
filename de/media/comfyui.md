@@ -14,15 +14,13 @@ Ein lokales Sprachmodell und ein Bildmodell passen unter Umständen nicht gleich
 
 ## Die Marinara-Verbindung anlegen
 
-1. Öffne **Library → Connections** (Bibliothek → Verbindungen) und klick auf **Add connection** (Verbindung hinzufügen). Wähle auf dem Tab **Bild** **ComfyUI** für einen lokalen Server oder **RunPod Serverless (ComfyUI)** für einen RunPod-Endpunkt.
+1. Öffne **Bibliothek → Verbindungen** und klick auf **Neue Verbindung**. Wähle auf dem Tab **Bild** **ComfyUI** für einen lokalen Server oder **RunPod Serverless (ComfyUI)** für einen RunPod-Endpunkt.
 2. Für lokales ComfyUI trägst du seine Adresse ein (`http://127.0.0.1:8188`). Ein API-Key ist nicht nötig, außer ein vorgeschalteter Proxy verlangt einen (siehe [Einen authentifizierten Proxy verwenden](#use-an-authenticated-proxy)). Bleibt das Feld **ComfyUI workflow (optional)** leer, nutzt Marinara einen eingebauten Basis-Workflow für Text-zu-Bild.
 3. Für RunPod trägst du deinen API-Key und die **RunPod endpoint ID** ein. Ein eigener Workflow ist Pflicht.
 4. Richte am Bildmodell die **Local image defaults** (lokale Bild-Standardwerte) ein. Diese Werte ersetzen die passenden Platzhalter in deinem Workflow.
 5. Füge den Workflow ein, speichere und klick auf **Test image** (Bild testen).
 
 Wenn es nicht funktioniert hat, sieh unter [Fehlerbehebung](#troubleshooting) nach.
-
-<a id="use-an-authenticated-proxy"></a>
 
 ## Proxy mit Authentifizierung nutzen
 
@@ -166,8 +164,6 @@ Für jeden Charakter, der einen bestimmten Checkpoint, LoRA-Stapel, ControlNet-A
 
 Das kann gleichmäßigere Ergebnisse liefern als ein einziger Allzweck-Workflow, allerdings hält jedes Modell weiterhin seine eigene Kopie des JSON. Nach jeder Änderung am Workflow eines Charakters in ComfyUI wiederholst du für diese Verbindung also Export, Bearbeitung, Kopieren und Einfügen.
 
-<a id="troubleshooting"></a>
-
 ## Fehlerbehebung
 
 | Problem                                          | Was du prüfen solltest                                                                                                                                                                                                        |
@@ -181,7 +177,7 @@ Das kann gleichmäßigere Ergebnisse liefern als ein einziger Allzweck-Workflow,
 | Ein Referenzbild-Node schlägt fehl               | Für einen normalen lokalen **LoadImage**-Node nimmst du einen `%reference_image_name...%`-Platzhalter. Rohes Base64 nur mit einem Node verwenden, der dafür gebaut ist – und prüf, ob die Marinara-Funktion überhaupt eine Referenz geliefert hat. |
 | Eine ComfyUI-URL aus dem LAN oder aus der Ferne wird blockiert | Aktivier für Bildverbindungen `IMAGE_LOCAL_URLS_ENABLED`. Lass ComfyUI auf der Netzwerkschnittstelle lauschen und prüf die Firewall des Hosts. Ein ComfyUI-Server ohne Authentifizierung gehört niemals offen ins Internet. |
 | ComfyUI antwortet mit 401 oder 403 | Der Proxy vor ComfyUI hat die Anfrage abgelehnt. Trag seine Zugangsdaten in **API key** und etwaige zusätzliche Header unter **Custom Request Headers** ein und klick dann noch einmal auf **Test image**. Siehe [Proxy mit Authentifizierung nutzen](#use-an-authenticated-proxy). |
-| Fehler: `Outbound response exceeded N bytes`      | Die Antwort hat das eingestellte Limit überschritten, das standardmäßig bei 30 MiB liegt. Eingebettete Metadaten zum Workflow oder zu Referenzbildern können das verursachen. Schalte die Metadaten in ComfyUI aus oder erhöh `IMAGE_GEN_MAX_RESPONSE_BYTES` in der `.env` von Marinara und starte Marinara neu. |
+| Fehler: `Outbound response exceeded N bytes` | Die Antwort überschritt die Grenze für den Arbeitsspeicher (standardmäßig 30 MiB). Eingebettete Workflow- oder Referenzbild-Metadaten können die Ursache sein. Schalte Metadaten in ComfyUI aus oder erhöhe `IMAGE_GEN_MAX_RESPONSE_BYTES` in Marinaras `.env` und starte Marinara neu. |
 | Eine lange Bildgenerierung läuft in ein Zeitlimit | Erhöh `COMFYUI_GEN_TIMEOUT` in der `.env` von Marinara. Der Wert zählt in Sekunden, Standard ist `2400`.                                                                                                                     |
 | Eine lange Videogenerierung läuft in ein Zeitlimit | Erhöh `VIDEO_GEN_TIMEOUT_MS` in der `.env` von Marinara. Der Wert zählt in Millisekunden, Standard ist `1800000` (30 Minuten).                                                                                              |
 | Der GPU-Speicher reicht für die Generierung nicht | Verringer Bildmaße oder Modellgröße, entlade das lokale Sprachmodell, nimm ein entferntes Sprachmodell oder verschieb ComfyUI auf ein anderes Gerät.                                                                         |

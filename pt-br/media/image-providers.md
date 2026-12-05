@@ -6,13 +6,13 @@ A geração de imagens alimenta as ilustrações de cena, as selfies, os planos 
 
 A chave de API é um código secreto que um serviço dá a você para que Marinara possa usar a sua conta. Marinara preenche o endereço web de cada serviço para você, então raramente é preciso digitar um.
 
-1. Abra **Library → Connections** (Biblioteca → Conexões) e clique em **Add connection** (adicionar conexão). A lista de serviços abre.
+1. Abra **Biblioteca → Conexões** e clique em **Nova conexão** (no celular, **Novo**). A lista de serviços se abre.
 2. Abra a aba **Image** (imagem) e encontre o serviço. **Search services** (buscar serviços) ajuda você a encontrá-lo.
 3. Cole a sua chave no campo **API key** (chave de API). Serviços gratuitos e locais não precisam de chave. Para um servidor que você mesmo roda, preencha o campo de endereço.
 4. Clique em **Connect** (conectar). Marinara testa a conta.
 5. Escolha um modelo de imagem na lista ou digite o ID de um modelo. Esse é o seu modelo de imagem. Ele aparece abaixo da conta no painel **Connections**.
 6. Abra o modelo de imagem e clique em **Test image** (testar imagem). Marinara gera uma pequena imagem de teste.
-7. Marcar **Images** (imagens) no passo 5 também define a tarefa **Images** na caixa **Defaults** (padrões), no topo do painel **Connections**. Para mudar depois, clique na linha **Images**.
+7. Marcar **Imagens** no passo 5 também define a tarefa **Imagens**. Para mudar depois, clique em **Tarefas ›** abaixo de **Modelo principal** na página **Conexões**, depois clique em **Imagens**.
 
 Para adicionar outro modelo de imagem a uma conta, abra o menu **⋯** dela e clique em **Add image model** (adicionar modelo de imagem). Veja [Conectando a um provedor de IA](../connections/connecting-to-a-provider.md) para conhecer a janela inteira.
 
@@ -23,7 +23,7 @@ Se não funcionou: **Test image** falha quando a chave ou o endereço está erra
 Depois que um modelo de imagem estiver definido na tarefa **Images**, peça uma imagem em um chat.
 
 1. Adicione o agente Illustrator a um chat de Roleplay. Veja [Agente Illustrator](illustrator-agent.md).
-2. Abra **Chat Settings**, expanda **Gallery** (galeria) e clique em **Illustrate** (ilustrar).
+2. Abra **Configurações do chat**, expanda **Gallery** (galeria) e clique em **Illustrate** (ilustrar).
 3. Espere o **Generating...** terminar. A imagem aparece na Gallery.
 
 Em um chat de Roleplay, você também pode usar o comando `/illustrate`. Veja [Comandos de barra](../chats/slash-commands.md).
@@ -72,6 +72,8 @@ Observações sobre os serviços simples:
 - **SD Web UI** e **Draw Things**: inicie o programa com a interface de aplicação ativada. Marinara trata o Draw Things como um servidor AUTOMATIC1111 (o aplicativo roda no macOS ou no iOS).
 - **Block Entropy**: Marinara não tem um tratamento dedicado para ele, então envia requisições compatíveis com OpenAI. A compatibilidade não está confirmada. Teste com **Test image** antes de depender dele.
 
+Para contas **OpenAI (DALL-E)**, **xAI / Grok Imagine**, **Together AI** e **OpenAI-compatible**, digite o endereço fornecido na documentação do serviço. Marinara acrescenta `/images/generations` ao final, ou `/images/edits` quando envia imagens de referência, e mantém uma consulta como `?api-version=…`. Um endereço sem caminho, como `https://example.com`, recebe `/v1/images/generations`. Um endereço que já termina em `/images/generations` ou `/images/edits` é usado como está, com a última parte alternada entre as duas conforme necessário. Há duas exceções: um endereço do NanoGPT como `https://nano-gpt.com/api/v1` usa `/v1/images/generations` do NanoGPT, e um modelo de imagem Gemini em uma conta **OpenAI-compatible** usa `/chat/completions` nesse endereço.
+
 ## Serviços com configuração especial
 
 ### GPT Image 2.6
@@ -113,7 +115,7 @@ Roda modelos Stable Diffusion hospedados. Um modelo é obrigatório, então digi
 
 ### NovelAI
 
-NovelAI foca em arte anime. Em V4, V4.5 e V5, Marinara envia prompts nativos por personagem com posições para storyboards múltiplos, cenas do Illustrator e imagens de Professor Mari. Referências precisas funcionam em V4.5 e V5.
+A NovelAI é voltada à arte no estilo anime. Nos modelos V4, V4.5 e V5, Marinara envia prompts nativos por personagem para storyboards, cenas do Illustrator e imagens da Professor Mari, um para cada personagem visível, mesmo que seja só um. Um prompt só leva uma posição quando a cena tem uma disposição clara; caso contrário, a própria NovelAI posiciona os personagens. Imagens de referência precisas funcionam nos modelos V4.5 e V5.
 
 ### Venice.ai
 
@@ -249,7 +251,13 @@ Uma imagem de referência é uma figura já existente que você envia junto com 
 | Venice.ai, Z.AI | Sem suporte em texto para imagem |
 | Together AI, Pollinations, Stable Horde, fal.ai | Sem suporte |
 
-Precise Reference funciona em V4.5 e V5, como `nai-diffusion-4-5-full` ou `nai-diffusion-5-full`. Antigos geram sem referências e registram aviso. V5 ignora **Fidelidade de estilo (somente V4.5)** por não ter fidelidade de estilo. Cada referência custa o preço NovelAI: 5 Anlas por imagem.
+Precise Reference funciona em V4.5 e V5, como `nai-diffusion-4-5-full` ou `nai-diffusion-5-full`. Antigos geram sem referências e registram aviso. V5 ignora **Fidelidade de estilo (somente V4.5)** por não ter fidelidade de estilo. Cada referência custa o preço NovelAI: 5 Anlas por imagem de referência, em cada imagem gerada.
+
+Para limitar esse custo, defina **Imagens de referência por imagem** nas configurações de NovelAI da conexão. Se ficar vazio, não há limite. A referência de estilo entra na contagem. Quando uma imagem de chat (Illustrator, selfies, Regenerar) tem mais referências que o limite, Marinara descarta primeiro as imagens de lorebooks, depois o local de Maps, depois as imagens de roupas, e mantém por mais tempo as imagens dos próprios personagens. Outros recursos que usam essa conexão, como Game Mode e pacotes de agentes, mantêm as primeiras imagens. Um limite de 0 não envia nenhuma referência.
+
+No V5, as imagens de chat (Illustrator, selfies, Regenerar) dizem à NovelAI para que serve cada referência. Um avatar, uma folha de personagem ou uma imagem de transformação mostra quem é o personagem, então vai com **Preferir a mesma roupa** desativado e prevalecem as roupas do prompt. A imagem de uma roupa em uso vai com essa opção ativada, para manter a roupa. Uma imagem marcada como **Só a roupa** no guarda-roupa vai como referência de roupa da NovelAI, que usa a roupa e não o rosto. Isso funciona melhor quando o prompt menciona as roupas, mesmo em uma ou duas palavras: sem roupas no prompt, a NovelAI ainda copia a roupa das referências. Imagens de locais e de lorebooks são enviadas como antes.
+
+**Referências de personagem sem o estilo de arte delas** envia essas imagens como referência de personagem da NovelAI em vez de Personagem e estilo, para que as imagens transmitam quem é o personagem e o que ele veste, enquanto as tags de estilo do prompt definem o visual. A opção vem desativada por padrão e só vale para o V5.
 
 <a id="queue-media-generation-requests"></a>
 

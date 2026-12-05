@@ -7,7 +7,7 @@ Duas formas de conduzir um chat. A geração guiada aponta a próxima resposta e
 A sua direção fica fora do personagem. Ela molda a resposta, mas não aparece como mensagem do chat.
 
 1. Digite `/guided` e a sua direção na caixa de mensagem.
-2. Pressione <kbd>Enter</kbd> ou clique em **Send**.
+2. Clique em **Enviar** ou pressione <kbd>Ctrl</kbd>+<kbd>Enter</kbd> (<kbd>Cmd</kbd>+<kbd>Enter</kbd> no Mac). Em Roleplay, <kbd>Enter</kbd> sozinho inicia uma nova linha, a menos que **Enviar com Enter** esteja ativado; veja [Enviar com Enter](sending-and-streaming.md#send-on-enter).
 
 O modelo escreve a próxima resposta seguindo a sua direção. Por exemplo:
 
@@ -51,7 +51,7 @@ O Impersonate faz o modelo escrever a sua próxima mensagem com a voz da sua per
 Antes de começar: o Impersonate só funciona em chats de Roleplay. No Conversation, você vê "Impersonate is not available in Conversation mode." Ele também não está disponível no Game.
 
 1. Digite `/impersonate` na caixa de mensagem. Se quiser, acrescente uma direção depois dele.
-2. Pressione <kbd>Enter</kbd> ou clique em **Send**.
+2. Clique em **Enviar** ou pressione <kbd>Ctrl</kbd>+<kbd>Enter</kbd> (<kbd>Cmd</kbd>+<kbd>Enter</kbd> no Mac). Em Roleplay, <kbd>Enter</kbd> sozinho inicia uma nova linha, a menos que **Enviar com Enter** esteja ativado; veja [Enviar com Enter](sending-and-streaming.md#send-on-enter).
 
 O modelo publica uma mensagem de usuário como a sua persona. Por exemplo, isto escreve uma mensagem que pergunta sobre o tempo:
 
@@ -61,7 +61,7 @@ O modelo publica uma mensagem de usuário como a sua persona. Por exemplo, isto 
 
 O apelido curto é `/imp`. **Regenerate** funciona em uma mensagem que o Impersonate escreveu, então você pode conseguir outra versão.
 
-Uma mensagem publicada conta como seu turno, então agentes e trackers são executados como em uma mensagem que você digita, a menos que **Pular os agentes** esteja ativado. Escolher uma opção CYOA com **Usar o CYOA como direção** ativado também pede a resposta do personagem logo depois. Para ler e editar a mensagem antes disso, peça ao Impersonate para escrever um rascunho.
+Uma mensagem publicada conta como seu turno, então agentes e trackers são executados como em uma mensagem que você digita, a menos que **Pular os agentes nesta resposta** esteja ativado. Escolher uma opção CYOA com **Usar as escolhas da história como direção** ativado também pede a resposta do personagem logo depois. Para ler e editar a mensagem antes disso, peça ao Impersonate para escrever um rascunho.
 
 ### Escrever um rascunho primeiro
 
@@ -69,7 +69,7 @@ O rascunho vai para a caixa de mensagem em vez do chat. Não é salvo e nada é 
 
 1. Abra **Configurações do chat** em um chat de Roleplay e encontre **Personificar**.
 2. Defina **Destino do resultado** como **Rascunho de mensagem**. O padrão é **Publicar**.
-3. Digite `/impersonate` e uma orientação, se quiser, e pressione <kbd>Enter</kbd>.
+3. Digite `/impersonate` e uma direção, se quiser, e clique em **Enviar** ou pressione <kbd>Ctrl</kbd>+<kbd>Enter</kbd>.
 
 O rascunho aparece aos poucos na caixa de mensagem. Uma linha acima mostra **Escrevendo sua próxima mensagem…** durante a escrita; clique em **Parar** ali ou no botão de parar da caixa para manter o texto já escrito. Quando terminar, edite e clique em **Enviar**. Até enviar, a linha oferece:
 
@@ -89,7 +89,7 @@ Para escolher uma vez sem mudar a configuração:
 
 Com **Respostas rápidas** ativado, o menu ao lado de **Enviar** também oferece os dois: **Personificar** segue a configuração e a segunda ação faz o contrário. Um rascunho pode começar com a caixa vazia; nesse caso, o modelo escolhe o que você diz.
 
-Com **Usar o CYOA como direção** ativado e **Destino do resultado** em **Rascunho de mensagem**, clicar em uma opção CYOA escreve um rascunho usando essa opção como orientação. As opções continuam na tela até o envio.
+Com **Usar as escolhas da história como direção** ativado e **Destino do resultado** definido como **Rascunho de mensagem**, clicar em uma opção CYOA escreve um rascunho que usa a opção como direção. As opções ficam na tela até você enviar.
 
 ### As configurações do Impersonate
 
@@ -98,17 +98,17 @@ Estas configurações se aplicam a todo `/impersonate` em todos os seus chats, j
 | Controle | O que faz |
 | --- | --- |
 | **Destino do resultado** | **Publicar** adiciona a mensagem imediatamente ao chat. **Rascunho de mensagem** a escreve na caixa para você editar e enviar. Veja [Escrever um rascunho primeiro](#write-a-draft-first). Padrão: **Publicar**. |
-| **Prompt Template** (modelo de prompt) | Uma instrução opcional enviada toda vez que você usa o Impersonate. Se ficar vazio, usa o prompt do próprio chat ou o padrão embutido. Ele aceita `{{user}}`, `{{persona_description}}` e `{{impersonate_direction}}`, marcadores que Marinara substitui por texto real. Escolha **Built-in default** (padrão embutido) para ler o padrão. **Copy built-in default to edit** (copiar o padrão embutido para editar) começa uma cópia. **Save as** (salvar como) salva um modelo com nome, e **Delete template** (excluir o modelo) remove um. |
+| **Modelo de prompt** | Uma instrução opcional enviada toda vez que você usa o Impersonate. Se ficar vazio, usa o prompt do próprio chat ou o padrão embutido. Ele aceita `{{user}}`, `{{persona_description}}` e `{{impersonate_direction}}`, marcadores que Marinara substitui por texto real. Escolha **Padrão embutido** (padrão embutido) para ler o padrão. **Copiar o padrão para editar** começa uma cópia. **Salvar como** (salvar como) salva um modelo com nome, e **Excluir o modelo** remove um. |
 | **Preset** | Um preset de prompt só para as respostas do Impersonate. Padrão: **Use chat default** (usar o padrão do chat). Veja [Presets](../prompts/presets.md). |
 | **Connection** (conexão) | O modelo das respostas do Impersonate, por exemplo um mais barato ou mais rápido. Padrão: **Use chat default**. Você também pode escolher **Random** (aleatório). Veja [Conectando a um provedor de IA](../connections/connecting-to-a-provider.md). |
-| **Pular os agentes** | Pula os agentes (trackers, roteadores de lorebook e ajudantes semelhantes) durante impersonate. Isso mantém a rapidez e evita mudar o estado do mundo. Desativado por padrão. Um rascunho sempre os pula. Veja [Agentes](../agents/agents-overview.md). |
-| **Send Public Faces** (enviar faces públicas) | Nos chats de Roleplay, um personagem com **Public Face** (face pública) aparece no prompt do Impersonate só com o nome e o Public Face, para que a sua resposta saiba apenas o que você poderia saber. Isso substitui tudo o mais que o card envia: Descrição, Personalidade, História do personagem, Aparência, Cenário, Prompt de sistema, diálogo de exemplo, atributos de RPG, Instruções pós-histórico e Prompt de profundidade. Um personagem com Public Face vazio mantém o card completo. As macros que você coloca em um preset ou modelo de prompt do Impersonate, como `{{description}}`, continuam enviando os campos que nomeiam. **Regenerar** mantém a configuração usada para escrever a mensagem. Desativado por padrão. Veja [A aba Card](../characters/creating-and-editing-characters.md#card-tab). |
-| **Usar o CYOA como direção** | Clicar em uma opção CYOA (choose your own adventure, escolha a sua própria aventura) usa essa opção como direção do Impersonate em vez de publicá-la. Desativado por padrão. Se **Adicionar as escolhas CYOA à caixa de mensagem em vez de enviá-las** estiver ativado em **Configurações → Conversando → Caixa de mensagem**, um clique só acrescenta o texto à sua caixa de mensagem, e esta configuração não tem efeito. |
+| **Pular os agentes nesta resposta** | Pula os agentes (trackers, roteadores de lorebook e ajudantes semelhantes) durante impersonate. Isso mantém a rapidez e evita mudar o estado do mundo. Desativado por padrão. Um rascunho sempre os pula. Veja [Agentes](../agents/agents-overview.md). |
+| **Enviar Resumos públicos** | Nos chats de Roleplay, um personagem com **Resumo público** aparece no prompt do Impersonate só com o nome e o Resumo público, para que a sua resposta saiba apenas o que você poderia saber. Isso substitui tudo o mais que o card envia: Descrição, Personalidade, História do personagem, Aparência, Cenário, Prompt de sistema, diálogo de exemplo, atributos de RPG, Instruções pós-histórico e Prompt de profundidade. Um personagem com Resumo público vazio mantém o card completo. As macros que você coloca em um preset ou modelo de prompt do Impersonate, como `{{description}}`, continuam enviando os campos que nomeiam. **Regenerar** mantém a configuração usada para escrever a mensagem. Desativado por padrão. Veja [A aba Card](../characters/creating-and-editing-characters.md#card). |
+| **Usar as escolhas da história como direção** | Clicar em uma opção CYOA (escolha sua própria aventura) a usa como direção para o Impersonate em vez de publicá-la. Desativado por padrão. Se **Adicionar as escolhas CYOA à caixa de mensagem em vez de enviá-las** estiver ativado em **Configurações → Conversando → Caixa de mensagem**, um clique só adiciona o texto à caixa de mensagem e esta configuração não tem efeito. |
 
 ### Definir um prompt para um chat
 
 1. Digite `/impersonate_prompt` e o seu prompt entre aspas.
-2. Pressione <kbd>Enter</kbd>.
+2. Clique em **Enviar** ou pressione <kbd>Ctrl</kbd>+<kbd>Enter</kbd>.
 
 ```text
 /impersonate_prompt "You will now play as my OC:"

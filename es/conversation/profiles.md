@@ -2,16 +2,16 @@
 
 Cada personaje y cada persona tiene un pequeño perfil estilo app de chat para Conversation Mode (modo Conversación): un nombre visible, una biografía "sobre mí" y una instrucción de comportamiento. Estos campos nunca se usan en Roleplay ni en Game Mode.
 
-Este no es un perfil de ajustes (un conjunto guardado de opciones del chat, consulta [Perfiles de ajustes](../chats/settings-profiles.md)). Si el modo es nuevo para ti, lee primero [Conversation Mode: primeros pasos](getting-started.md). Una persona es la tarjeta de personaje que te representa.
+Esta no es una configuración de chat (un conjunto guardado de opciones del chat, consulta [Configuraciones de chat](../chats/settings-profiles.md)). Si el modo es nuevo para ti, lee primero [Conversation Mode: primeros pasos](getting-started.md). Una persona es la tarjeta de personaje que te representa.
 
 ## Dónde están estos campos
 
-Los campos están en una pestaña llamada **Convo**.
+Los campos están en la sección **Perfil de Conversation** del editor.
 
 1. Abre el personaje en el **Character Editor** (Editor de personajes), o la persona en el **Persona Editor** (Editor de personas). Para llegar, abre **Library** (Biblioteca) > **Characters** (Personajes) o **Library** > **Personas** (Personas), y luego haz clic en la tarjeta (consulta [Crear y editar personajes](../characters/creating-and-editing-characters.md) y [Personas de usuario](../characters/personas.md)).
-2. Haz clic en la pestaña **Convo**.
+2. En **En esta tarjeta** (**En esta persona** para una persona), haz clic en **Perfil de Conversation**.
 
-La pestaña contiene **Convo Display Name**, **About Me** y **Convo Behavior**. En un personaje también tiene **Weekly schedule** (con **Edit schedule** o **Create schedule**, consulta [horarios](schedules.md)). Las indicaciones para las selfies de ese personaje se trasladaron a la pestaña **Images** (Imágenes) como **Selfie instructions** (Instrucciones para selfies) (consulta [Selfies](selfies.md)).
+Contiene **Convo Display Name**, **About Me** y **Convo Behavior**. En un personaje también tiene **Weekly schedule** (con **Edit schedule** o **Create schedule**, consulta [horarios](schedules.md)). Las indicaciones para las selfies de ese personaje se trasladaron a **Imágenes** como **Selfie instructions** (Instrucciones para selfies) (consulta [Selfies](selfies.md)).
 
 ## Definir un nombre visible
 
@@ -28,6 +28,8 @@ Para rellenarlo:
 - Escríbelo tú. El botón de emoji de la barra de herramientas inserta un emoji. **Revert** (Deshacer) restaura el texto de antes de tu edición actual.
 - En un personaje guardado, haz clic en el botón de la varita (**Generate About Me from this card**, Generar About Me a partir de esta tarjeta).
 - Pídeselo a **Professor Mari** en la pantalla de inicio, por ejemplo `Write Luna's About Me as a cryptic one-line bio.` Ella lee el perfil guardado, escribe la biografía con la voz de esa persona y la guarda. Puedes conservar o restaurar su cambio en el flujo de revisión de siempre.
+
+En una tarjeta con [Configuración del jugador](../characters/interactive-onboarding.md#character-questions), **Acerca de mí** y **Comportamiento en Convo** pueden usar el `{{name}}` de una pregunta de personaje, para que cada chat lea la respuesta del jugador.
 
 Si no funcionó: el botón de la varita no aparece en una tarjeta que aún no está guardada. Guarda primero la tarjeta.
 
@@ -58,7 +60,7 @@ El **About Me** de la tarjeta es el predeterminado en todas partes. Puedes defin
 
 ## Dejar que un personaje cambie su propio About Me
 
-Esta es una opción avanzada. Una herramienta llamada `update_about_me` permite que un personaje edite su propia biografía durante un chat. Está desactivada de forma predeterminada. Para usarla, abre **Chat Settings → Function Calling**, activa **Enable Tool Use** y luego añade la herramienta `update_about_me`.
+Esta es una opción avanzada. Una herramienta llamada `update_about_me` permite que un personaje edite su propia biografía durante un chat. Está desactivada de forma predeterminada. Para usarla, abre **Chat settings → Function Calling**, activa **Permitir que el modelo use herramientas** y luego añade la herramienta `update_about_me`.
 
 El personaje elige una de dos opciones:
 

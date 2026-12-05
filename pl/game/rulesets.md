@@ -23,9 +23,9 @@ Własny tekst zestawu zasad, na przykład nazwy umiejętności, zaklęcia i teks
 
 ## Wybór zestawu zasad dla gry
 
-Pole **Rules** (zasady) pojawia się w kroku **World** (świat) kreatora tylko wtedy, gdy jest zainstalowany przynajmniej jeden zestaw zasad, i tylko przy nowej grze. Jest niezależne od **Combat Preference** (preferowany rodzaj walki): **Rules** decyduje o działaniu testów i arkuszy, a **Combat Preference** o tym, jak pokazywane są walki.
+Pole **Zasady** pojawia się w sekcji **Świat** na stronie konfiguracji tylko wtedy, gdy jest zainstalowany przynajmniej jeden zestaw zasad, i tylko przy nowej grze. Jest niezależne od **Walka**: **Rules** decyduje o działaniu testów i arkuszy, a **Walka** o tym, jak pokazywane są walki.
 
-1. W kreatorze konfiguracji otwórz krok **World**.
+1. Na stronie konfiguracji **Nowa gra** znajdź sekcję **Świat**.
 2. W polu **Rules** zostaw **Marinara's own rules** (własne zasady aplikacji Marinara Engine, czyli wbudowane testy d20 i arkusz sześciu atrybutów) albo wybierz zestaw zasad, na przykład **5e (SRD 5.1)**.
 3. Przeczytaj podsumowanie. Wymienia, co obejmuje zestaw, i zawiera jedną linię o walkach (zobacz [Co dzieje się podczas walk](#what-happens-in-battles)).
 4. Opcjonalnie: włącz **layers** (warstwy, zobacz niżej).
@@ -41,15 +41,15 @@ Zestaw zasad ustala się przy tworzeniu gry. Nie da się go później zmienić a
 - zmienić to, co sprzedają sklepy i jakie skarby wypadają,
 - dać GM dodatkowe instrukcje, także dotyczące budowanego świata.
 
-Niektóre warstwy się wykluczają, a kreator wyłącza tę, której nie można wybrać. Po rozpoczęciu gry warstwy są ustalone. Arkusz, który już korzysta z czegoś, co warstwa usuwa, zachowuje to.
+Niektóre warstwy się wykluczają, a strona konfiguracji wyłącza tę, której nie można wybrać. Po rozpoczęciu gry warstwy są ustalone. Arkusz, który już korzysta z czegoś, co warstwa usuwa, zachowuje to.
 
 Arkusz dodaje się w sekcji **Stats** (statystyki) w edytorze postaci lub persony (zobacz [Arkusze zestawów zasad](../characters/colors-and-stats.md#ruleset-sheets)). Gra kopiuje każdy arkusz przy generowaniu świata i nic, co zmienisz w grze, nie wraca do postaci ani persony. Członek drużyny bez arkusza dostaje pusty arkusz z każdą wartością ustawioną na domyślną wartość zestawu. Generowanie świata nigdy nie wymyśla wartości cech.
 
-Udostępniony plik konfiguracji zapamiętuje swój zestaw zasad. Jeśli go zaimportujesz, a nie masz tego zestawu albo masz jego starszą wersję, kreator informuje, o jaki zestaw chodziło, a gra korzysta z własnych zasad aplikacji Marinara Engine, chyba że zainstalujesz ten zestaw i go wybierzesz.
+Udostępniony plik konfiguracji zapamiętuje swój zestaw zasad. Jeśli go zaimportujesz, a nie masz tego zestawu albo masz jego starszą wersję, strona konfiguracji informuje, o jaki zestaw chodziło, a gra korzysta z własnych zasad aplikacji Marinara Engine, chyba że zainstalujesz ten zestaw i go wybierzesz.
 
 ## Co dzieje się podczas walk
 
-To, co zestaw zasad robi w walce, zależy od tego, jak został napisany. Linia pod zestawem zasad w kreatorze wskazuje, który wiersz ma zastosowanie.
+To, co zestaw zasad robi w walce, zależy od tego, jak został napisany. Linia pod zestawem zasad wskazuje, który wiersz ma zastosowanie.
 
 | Zestaw zasad | Walki |
 | --- | --- |

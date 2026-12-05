@@ -112,7 +112,7 @@ Broń decyduje o statystykach ataku: kostur, różdżka albo magiczny katalizato
 
 **Oswojeni towarzysze.** Tracker może oswoić w walce osłabioną dziką bestię. Trafia ona do jego towarzyszy widocznych na zakładce **Status**, których może być maksymalnie osiem. Aktywny towarzysz podnosi statystykę, w której jest najlepszy, gdy aktywna jest klasa Tracker albo Huntsmaster; premia jest większa dla bestii na wyższym poziomie i bestii elite. Gdy stajnia jest pełna, wypuść jedną bestię, żeby zatrzymać nową. Towarzyszy zmienia się poza walką.
 
-**Trwała śmierć.** Gdy opcja **Permadeath** (trwała śmierć; opcja konfiguracji w kroku **World** kreatora, domyślnie wyłączona) jest włączona, członek drużyny, który padnie w walce i nie zostanie uratowany przed jej końcem, przepada na zawsze. Gdy jest wyłączona, polegli wstają po walce.
+**Trwała śmierć.** Gdy opcja **Permadeath** (trwała śmierć; opcja w sekcji **Świat** na stronie konfiguracji, domyślnie wyłączona) jest włączona, członek drużyny, który padnie w walce i nie zostanie uratowany przed jej końcem, przepada na zawsze. Gdy jest wyłączona, polegli wstają po walce.
 
 ## Testy umiejętności
 

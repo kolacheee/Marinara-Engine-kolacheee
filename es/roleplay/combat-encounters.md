@@ -6,9 +6,9 @@ Un encuentro de combate le da a una escena de Roleplay una pantalla de batalla p
 
 Un agente es un ayudante que se ejecuta junto con las respuestas. El agente **Combat** añade la función de batalla. Está desactivado de forma predeterminada, así que lo activas en cada chat.
 
-1. Abre el chat. Abre **Chat Settings** (Ajustes del chat) con el botón de controles deslizantes del chat.
+1. Abre el chat. Abre **Ajustes del chat** (arriba a la derecha).
 2. Ve a **Agents**.
-3. Activa **Enable Agents** si está desactivado.
+3. Activa **Activar agentes** si está desactivado.
 4. Añade el agente **Combat** desde las listas que hay debajo del interruptor.
 
 Ahora aparece un botón **Encounter** (espadas cruzadas) sobre la caja de mensajes. Su tooltip (texto de ayuda) dice **Start Combat Encounter**.

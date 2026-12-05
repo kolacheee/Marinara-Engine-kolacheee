@@ -6,13 +6,13 @@
 
 API 키는 서비스가 발급하는 비밀 코드로, Marinara가 내 계정을 쓸 수 있게 해 줍니다. 각 서비스의 웹 주소는 Marinara가 채워 주므로 직접 입력할 일은 거의 없습니다.
 
-1. **Library → Connections**(라이브러리 → 연결)를 열고 **Add connection**(연결 추가)을 클릭하세요. 서비스 목록이 열립니다.
+1. **Library → Connections**(라이브러리 → 연결)를 열고 **New connection**(새 연결)을 클릭하세요(휴대폰에서는 **New**). 서비스 목록이 열립니다.
 2. **Image**(이미지) 탭을 열고 서비스를 찾으세요. **Search services**(서비스 검색)를 쓰면 찾기 쉽습니다.
 3. **API key**(API 키) 입력란에 키를 붙여넣으세요. 무료 서비스와 로컬 서비스는 키가 필요 없습니다. 직접 실행하는 서버라면 주소 입력란을 채우세요.
 4. **Connect**(연결)를 클릭하세요. Marinara가 계정을 테스트합니다.
 5. 목록에서 이미지 모델을 고르거나 모델 ID를 입력하세요. 이것이 내 이미지 모델입니다. 이 모델은 **Connections** 패널에서 계정 아래에 표시됩니다.
 6. 이미지 모델을 열고 **Test image**(이미지 테스트)를 클릭하세요. Marinara가 작은 시험용 그림을 만듭니다.
-7. 5단계에서 **Images**를 체크하면 **Connections** 패널 위쪽 **Defaults**(기본값)의 **Images** 작업도 설정됩니다. 나중에 바꾸려면 **Images** 행을 클릭하세요.
+7. 5단계에서 **Images**를 체크하면 **Images** 작업도 설정됩니다. 나중에 바꾸려면 **Connections** 페이지의 **Main model**(메인 모델) 아래에서 **Jobs ›**(작업 ›)를 클릭한 다음 **Images**를 클릭하세요.
 
 계정에 이미지 모델을 하나 더 추가하려면 그 계정의 **⋯** 메뉴를 열고 **Add image model**(이미지 모델 추가)을 클릭하세요. 창 전체에 대한 설명은 [AI 제공자에 연결하기](../connections/connecting-to-a-provider.md)를 참고하세요.
 
@@ -23,7 +23,7 @@ API 키는 서비스가 발급하는 비밀 코드로, Marinara가 내 계정을
 이미지 모델을 **Images** 작업으로 설정했다면 채팅에서 그림을 요청할 수 있습니다.
 
 1. Roleplay(롤플레이) 채팅에 Illustrator 에이전트를 추가하세요. [Illustrator 에이전트](illustrator-agent.md)를 참고하세요.
-2. **Chat Settings**(채팅 설정)를 열고 **Gallery**(갤러리)를 펼친 다음 **Illustrate**(이미지 생성)를 클릭하세요.
+2. **Chat settings**(채팅 설정)를 열고 **Gallery**(갤러리)를 펼친 다음 **Illustrate**(이미지 생성)를 클릭하세요.
 3. **Generating...**(생성 중...)이 끝날 때까지 기다리세요. 그림이 Gallery에 나타납니다.
 
 Roleplay 채팅에서는 `/illustrate` 명령어를 써도 됩니다. [슬래시 명령어](../chats/slash-commands.md)를 참고하세요.
@@ -72,6 +72,8 @@ Roleplay 채팅에서는 `/illustrate` 명령어를 써도 됩니다. [슬래시
 - **SD Web UI**와 **Draw Things**: 소프트웨어를 프로그램 인터페이스가 켜진 상태로 실행하세요. Marinara는 Draw Things를 AUTOMATIC1111 서버처럼 다룹니다(이 앱은 macOS나 iOS에서 실행됩니다).
 - **Block Entropy**: Marinara에는 전용 처리 방식이 없어서 OpenAI 호환 요청을 보냅니다. 호환 여부는 확인되지 않았습니다. 본격적으로 쓰기 전에 **Test image**로 시험해 보세요.
 
+**OpenAI (DALL-E)**, **xAI / Grok Imagine**, **Together AI**, **OpenAI-compatible** 계정에는 서비스 문서에 안내된 주소를 입력하세요. Marinara는 끝에 `/images/generations`를 붙이고, 참조 이미지를 보낼 때는 `/images/edits`를 붙이며, `?api-version=…` 같은 쿼리는 유지합니다. `https://example.com`처럼 경로가 없는 주소에는 `/v1/images/generations`를 붙입니다. 이미 `/images/generations`나 `/images/edits`로 끝나는 주소는 그대로 쓰되, 필요에 따라 마지막 부분을 둘 사이에서 바꿉니다. 예외는 두 가지입니다. `https://nano-gpt.com/api/v1` 같은 NanoGPT 주소는 NanoGPT의 `/v1/images/generations`로 보내고, **OpenAI-compatible** 계정의 Gemini 이미지 모델은 대신 해당 주소의 `/chat/completions`로 보냅니다.
+
 ## 별도 설정이 필요한 서비스
 
 ### GPT Image 2.6
@@ -113,7 +115,7 @@ OpenAI는 더 많은 프레임을 허용하지만 GIF 하나에 허용되는 픽
 
 ### NovelAI
 
-NovelAI는 애니메이션풍에 집중합니다. V4, V4.5, V5에서 다중 캐릭터 스토리보드, Illustrator 장면, Professor Mari 이미지에 위치를 포함한 네이티브 캐릭터별 프롬프트를 보냅니다. 정밀 참조는 V4.5와 V5를 지원합니다.
+NovelAI는 애니메이션풍에 집중합니다. V4, V4.5, V5 모델에서 Marinara는 스토리보드, Illustrator 장면, Professor Mari 이미지에 보이는 캐릭터마다 네이티브 캐릭터별 프롬프트를 보내며, 한 명만 있어도 마찬가지입니다. 장면의 배치가 명확할 때만 프롬프트에 위치를 넣고, 그렇지 않으면 NovelAI가 직접 캐릭터를 배치합니다. 정밀 참조 이미지는 V4.5와 V5 모델에서 작동합니다.
 
 ### Venice.ai
 
@@ -155,7 +157,6 @@ SwarmUI는 ComfyUI 작업을 자체 대기열로 나눠 처리할 수 있습니�
 
 서비스가 이미지 데이터 대신 URL을 돌려주면, 공개 CDN URL은 Marinara가 평소의 외부 요청 검사를 거쳐 다운로드합니다. 사설 주소나 루프백 주소로 된 결과 URL은 설정된 이미지 서비스와 프로토콜, 호스트 이름, 포트가 정확히 일치할 때만 허용합니다. 그 출처에서 시작된 리디렉션은 다른 로컬 서비스로 넘어갈 수 없습니다. 로컬 프록시가 결과를 다른 사설 출처에 저장한다면, 그 파일을 이미지 API와 같은 출처로 제공하도록 하세요.
 
-<a id="edit-an-existing-picture"></a>
 ## 기존 이미지 편집하기
 
 갤러리에서 **이미지 재생성**, 아바타는 캐릭터·페르소나 편집기의 **아바타 편집**를 선택합니다. 모델을 고른 뒤 **이미지 편집**를 누릅니다.
@@ -185,8 +186,6 @@ Marinara가 값을 채워 넣을 자리마다 워크플로에 다음 문자열�
 `%prompt%`가 가장 중요합니다. 이 문자열이 없으면 편집기가 경고합니다. ComfyUI에서는 입력란을 비워 두면 내장된 기본 워크플로를 씁니다. SwarmUI에서는 SwarmUI 자체 설정을 씁니다. RunPod에는 기본 워크플로가 없으므로 워크플로가 반드시 필요합니다. 세 서비스 모두 base64 원본 참조 이미지를 최대 4장까지 받습니다. 파일 이름 업로드 방식의 플레이스홀더는 로컬 ComfyUI에서만 쓸 수 있습니다.
 
 내보내기 전체 과정과 예시, 따옴표 규칙, 참조 이미지, 캐릭터별 워크플로, 네트워크 접근, 문제 해결은 [ComfyUI 워크플로 설정](comfyui.md)을 참고하세요.
-
-<a id="local-image-defaults-per-connection"></a>
 
 ## 연결마다 적용되는 Local Image Defaults
 
@@ -249,7 +248,13 @@ NovelAI에는 전용 태그인 `transparent background, alpha transparency`로 �
 | Venice.ai, Z.AI | 텍스트-이미지 생성에서는 지원하지 않음 |
 | Together AI, Pollinations, Stable Horde, fal.ai | 지원하지 않음 |
 
-정밀 참조는 `nai-diffusion-4-5-full`, `nai-diffusion-5-full` 같은 V4.5와 V5에서 됩니다. 이전 모델은 참조 없이 생성하고 경고를 남깁니다. V5는 스타일 충실도가 없어 **스타일 충실도(V4.5 전용)**를 무시합니다. 참조당 NovelAI 요금은 사진 한 장에 5 Anlas입니다.
+NovelAI 정밀 참조는 `nai-diffusion-4-5-full`이나 `nai-diffusion-5-full` 같은 V4.5와 V5 모델에서 작동합니다. 이전 모델에서는 Marinara가 참조 없이 생성하고 서버에 경고를 기록합니다. V5는 스타일 충실도가 없어 **Style fidelity (V4.5 only)**(스타일 충실도(V4.5 전용))를 무시합니다. 이미지를 생성할 때마다 참조 그림 한 장당 NovelAI 자체 요금인 5 Anlas가 듭니다.
+
+이 비용에 한도를 두려면 연결의 NovelAI 설정에서 **Reference pictures per image**(이미지당 참조 이미지 수)를 설정하세요. 비워 두면 제한이 없습니다. 스타일 참조도 이 수에 포함됩니다. 채팅 이미지(Illustrator, 셀카, Regenerate)의 참조가 한도보다 많으면 Marinara는 로어북 이미지, Maps 장소 이미지, 의상 이미지 순으로 제외하고 캐릭터 자체 이미지는 가장 오래 유지합니다. Game Mode나 에이전트 패키지처럼 해당 연결로 보내는 다른 기능은 앞쪽 이미지를 유지합니다. 한도가 0이면 참조를 전혀 보내지 않습니다.
+
+V5에서 채팅 이미지(Illustrator, 셀카, Regenerate)는 각 참조의 용도를 NovelAI에 알려 줍니다. 아바타, Character Sheet, 변신 이미지는 캐릭터가 누구인지 보여 주므로 **Prefer same outfit**을 끈 상태로 보내 프롬프트의 옷을 우선합니다. 착용 중인 의상 이미지는 이 옵션을 켜서 보내 의상을 유지합니다. 옷장에서 **Only the outfit**(의상만)으로 표시한 이미지는 NovelAI의 Outfit 참조로 보내 얼굴이 아닌 옷을 가져옵니다. 프롬프트에 한두 단어라도 옷을 적으면 가장 잘 작동합니다. 프롬프트에 옷이 없으면 NovelAI는 여전히 참조에서 의상을 복사합니다. 장소와 로어북 이미지는 이전과 같이 보냅니다.
+
+**Character references without their art style**(그림체를 제외한 캐릭터 참조)는 해당 이미지를 NovelAI의 Character & Style 대신 Character 참조로 보냅니다. 따라서 이미지는 캐릭터가 누구인지와 무엇을 입었는지 전달하고, 프롬프트의 스타일 태그가 그림체를 정합니다. 기본값은 꺼짐이며 V5에만 적용됩니다.
 
 ## 미디어 생성 요청을 순서대로 처리하기
 

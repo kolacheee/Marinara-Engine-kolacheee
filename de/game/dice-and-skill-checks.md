@@ -118,7 +118,7 @@ In einem Spiel mit Regelsatz, etwa 5e (SRD 5.1), nutzen Proben die eigenen Würf
 
 ### Wie ein gewürfelter Zug erzählt wird
 
-Fordert der GM im Text eine Probe an, wertet Marinara die Würfel aus und hat drei Wege, den Ausgang abzuschließen. Alle drei stehen unter **Chat Settings → Function Calling**.
+Fordert der GM im Text eine Probe an, wertet Marinara die Würfel aus und hat drei Wege, den Ausgang abzuschließen. Alle drei stehen unter **Chat-Einstellungen → Funktionsaufrufe**.
 
 | Einstellung | Standard | Was passiert |
 | --- | --- | --- |
@@ -144,7 +144,7 @@ Eine Probe, die in keiner dieser Formen geschrieben ist, fällt auf das letzte V
 
 - **Narrate dice outcomes immediately** wird währenddessen nicht verwendet. Die Option bleibt sichtbar, aber deaktiviert, und ihr gespeicherter Wert bleibt erhalten und gilt wieder, sobald du diese Option ausschaltest.
 - Bestehende Züge ändern sich nicht. Der Schalter betrifft nur Züge, die nach dem Einschalten generiert werden.
-- In zwei Fällen kann ein Zug weiterhin mehr als eine Anfrage kosten: wenn **Enable Tool Use** (Tool-Nutzung aktivieren) an ist und das Würfel-Tool in deiner Tool-Liste steht (ein Tool-Aufruf kostet eine volle zusätzliche Runde), oder wenn ein anderer **Game tool provider** (Anbieter für Game-Tools) als **Same as narrator** (wie der Erzähler) eingestellt ist (er stellt immer eine Planungsanfrage).
+- In zwei Fällen kann ein Zug weiterhin mehr als eine Anfrage kosten: wenn **Modell darf Tools nutzen** an ist und das Würfel-Tool in deiner Tool-Liste steht (ein Tool-Aufruf kostet eine volle zusätzliche Runde), oder wenn ein anderer **Game tool provider** (Anbieter für Game-Tools) als **Same as narrator** (wie der Erzähler) eingestellt ist (er stellt immer eine Planungsanfrage).
 - Lässt sich etwas nicht würfeln, ersetzt ein kurzer Hinweis die Zahl, nie ein erfundener Wert. **Logs** sagt, was ausgelassen wurde.
 - Während der Zug geschrieben wird, bleiben Platzhalter und Zweigblöcke aus dem Streaming-Text heraus, sodass du nie siehst, wie sich eine Zahl ändert.
 

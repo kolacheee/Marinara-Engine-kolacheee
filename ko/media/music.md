@@ -2,6 +2,8 @@
 
 **Music DJ**는 장면에 어울리는 배경 음악을 재생합니다. 이 가이드에서는 Spotify, YouTube 또는 직접 가진 오디오 파일을 연결하고, 음악 플레이어를 쓰고, Game Mode(게임 모드)와 Conversation(대화)에서 음악을 쓰는 방법을 설명합니다.
 
+Music DJ는 이미 있는 노래를 재생합니다. Marinara가 새 음악과 효과음을 작곡하게 하려면 [음악과 효과음 생성하기](#generate-music-and-sound-effects)를 참고하세요.
+
 ## Music DJ란
 
 **Music DJ**는 선택해서 설치하는 다운로드 가능한 에이전트입니다. 에이전트는 채팅 뒤에서 실행되는 도우미입니다. 답변이 나올 때마다 장면의 분위기를 읽고 어울리는 음악을 재생할 수 있습니다.
@@ -95,13 +97,11 @@ Custom 모드는 Marinara를 실행하는 컴퓨터의 오디오 파일을 재�
 
 Game Assets 밖의 폴더에서 재생하려면 서버의 로컬 접근 권한이 필요합니다. 입력한 폴더 경로를 저장할 때도 폴더 선택 창과 같은 권한이 필요합니다. 로그인이나 관리자 시크릿 없이 다른 기기에서 쓰면 둘 다 막힐 수 있습니다. [원격 접근: 로그인과 IP 허용 목록](../REMOTE_ACCESS.md)을 참고하세요.
 
-<a id="use-a-different-folder-for-a-chat-or-character"></a>
-
 ### 채팅이나 캐릭터마다 다른 폴더 쓰기
 
 채팅이나 캐릭터마다 음악 폴더를 따로 둘 수 있으므로, 이야기마다 다른 사운드트랙을 재생할 수 있습니다. 캐릭터의 폴더는 그 캐릭터 혼자 있는 모든 채팅에서 재생됩니다.
 
-1. 채팅을 열고 **Chat Settings**(채팅 설정)를 여세요.
+1. 채팅을 열고 **Chat settings**(채팅 설정)를 여세요.
 2. **Music DJ** 설정에서 **Custom** 플레이어를 선택한 상태로 **Apply to**(적용 대상)를 열고 폴더를 저장할 위치를 고르세요.
 3. **Choose Folder**(폴더 선택)를 클릭하거나 **Music folder on this device**(이 기기의 음악 폴더)에 경로를 붙여 넣으세요.
 
@@ -120,7 +120,7 @@ Music DJ는 처음 찾은 폴더를 씁니다. 이 채팅의 폴더, 캐릭터�
 - **Use default**(기본값 사용)는 이 채팅에 지정한 폴더를 해제합니다. 그러면 채팅은 캐릭터의 폴더를, 없으면 기본 폴더를 재생합니다.
 - **Unlink from**(연결 해제)과 캐릭터 이름이 적힌 버튼은 모든 채팅에서 그 캐릭터의 폴더를 해제합니다.
 
-채팅에 Music DJ를 추가할 때도 같은 **Apply to** 선택지가 나타납니다. 채팅 자체의 폴더는 채팅 내보내기, 설정 프로필, **Export Profile**(프로필 내보내기) 파일에 들어가지 않습니다. 에이전트를 내보낼 때는 기본 폴더와 캐릭터 폴더가 빠집니다. 각 경로는 이 서버의 파일을 가리키므로 다른 서버에서는 의미가 없습니다.
+채팅에 Music DJ를 추가할 때도 같은 **Apply to** 선택지가 나타납니다. 채팅 자체의 폴더는 채팅 내보내기, 채팅 구성, **Export Profile**(프로필 내보내기) 파일에 들어가지 않습니다. 에이전트를 내보낼 때는 기본 폴더와 캐릭터 폴더가 빠집니다. 각 경로는 이 서버의 파일을 가리키므로 다른 서버에서는 의미가 없습니다.
 
 ## 음악 플레이어 사용하기
 
@@ -145,15 +145,11 @@ Spotify 미니 플레이어의 **DJ** 버튼("DJ Mari composes a playlist for yo
 
 성공하면 "DJ Mari playlist is ready"와 함께 **Open playlist**(플레이리스트 열기) 버튼이 표시됩니다.
 
-<a id="music-dj-in-game-mode"></a>
-
 ## Game Mode의 Music DJ
 
 Game Mode에는 Game Assets에서 가져오는 자체 배경 음악이 있습니다. 대신 Music DJ를 쓰려면 Game 설정에서 **Music DJ** 토글을 켜세요("Use the Music DJ for this game instead of local music assets"). 기본값은 꺼짐입니다. 켜면 Roleplay와 같은 **Spotify**, **YouTube**, **Custom** 선택지와 항목을 쓸 수 있습니다.
 
 Spotify를 쓰면 장면이 끝날 때마다 서버가 고른 소스에서 실제 후보 곡의 짧은 목록을 만들고, AI가 그중 한 곡을 고릅니다. 이렇게 하면 AI가 곡을 지어내지 않습니다. Game Mode는 한 번에 한 곡을 반복 재생합니다. 현재 장면의 곡을 새로 고르려면 **Game controls**(게임 컨트롤)를 열고 **Retry Music DJ**(Music DJ 재시도)를 선택하세요. [게임 컨트롤](../game/getting-started.md#the-games-controls)을 참고하세요.
-
-<a id="the-conversation-music-command"></a>
 
 ## Conversation의 Music 명령어
 
@@ -163,6 +159,10 @@ Conversation에서는 Music DJ를 에이전트로 추가할 수 없습니다. �
 2. **Music**을 켜세요("Let characters play songs through the active Music Player").
 
 그러면 캐릭터가 Spotify용으로 곡 이름을 대거나 YouTube용으로 트랙을 설명할 때 Marinara가 현재 소스로 재생합니다. Music DJ를 어디에서도 켜지 않았어도 동작합니다. Spotify 연결이나 저장된 YouTube 키만 있으면 됩니다. Spotify가 연결되지 않았거나 재생 권한이 없으면 Spotify 곡 명령어는 아무 동작도 하지 않고 오류도 표시하지 않습니다.
+
+## 음악과 효과음 생성하기
+
+Marinara는 Music DJ 없이도 새 연주곡과 효과음을 만들 수 있습니다. Game Mode와 Gacha Forge는 둘 다 만들고, Roleplay의 **Sound Cues**(사운드 큐)는 효과음을 만듭니다. ElevenLabs, SunoAPI 또는 직접 운영하는 호환 서버의 **Music & Sound Effects**(음악 및 효과음) 계정이 필요합니다. 추가하려면 **Connections → Add account**(연결 → 계정 추가)를 열고 **Music**(음악)을 클릭하세요. [Music & Sound Effects 계정 추가하기](../connections/connecting-to-a-provider.md#adding-a-music--sound-effects-account)와 [생성된 효과음과 음악](../game/game-assets.md#generated-sound-effects-and-music)을 참고하세요.
 
 ## 문제 해결
 

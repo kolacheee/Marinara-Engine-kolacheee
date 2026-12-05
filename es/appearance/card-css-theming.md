@@ -8,7 +8,7 @@ Términos que se usan en esta guía:
 
 - **CSS** controla los colores, las fuentes, los bordes y el espaciado.
 - **Card CSS** es el CSS insertado en una tarjeta. Da estilo a los mensajes de esa tarjeta.
-- **Card Theming** es el control por chat que activa Card CSS. Está en **Chat Settings → Characters** (Ajustes del chat → Personajes), o en **Party** (Grupo) en Game.
+- **Card Theming** es el control por chat que activa Card CSS. Está en **Ajustes del chat → Personajes**, o en **Party** (Grupo) en Game.
 - Un **selector** es la parte de una regla CSS que elige a qué elementos dar estilo. Un espacio entre dos selectores significa "dentro de", así que `.a .b` coincide con un `.b` que está dentro de un `.a`.
 - Una **disposición** (layout) es cómo se ordenan los mensajes. Conversation tiene una disposición en filas **Linear** y una disposición **Bubbles**.
 
@@ -40,12 +40,12 @@ Añades CSS a la tarjeta y luego lo activas en el chat.
 1. Abre el personaje en el Character Editor (Editor de personajes) y busca **Creator Notes**. Las personas tienen el mismo campo en el Persona Editor (Editor de personas).
 2. Pega el bloque inicial en **Creator Notes** y guarda la tarjeta.
 3. Abre un chat con ese personaje.
-4. Abre **Chat Settings** y luego **Characters** (o **Party** en Game).
+4. Abre **Ajustes del chat** y luego **Characters** (o **Party** en Game).
 5. Elige **Exclusive** o **Chat** en **Card Theming**. Empieza en **Disabled**.
 
 Los mensajes del personaje cambian de inmediato.
 
-Si no funcionó: los botones **Disabled**, **Exclusive** y **Chat** solo aparecen cuando un personaje activo del chat tiene CSS en sus **Creator Notes**. El CSS de una persona por sí solo no los muestra, así que el tema de una persona también necesita un personaje en el chat con un bloque `<style>`. Comprueba que tu bloque `<style>` se guardó. En los chats de Roleplay, **Color Character Names in Text** (colorear los nombres de personajes en el texto) está en **Characters**, debajo de **Add Character** (Añadir personaje).
+Si no funcionó: los botones **Disabled**, **Exclusive** y **Chat** solo aparecen cuando un personaje activo del chat tiene CSS en sus **Creator Notes**. El CSS de una persona por sí solo no los muestra, así que el tema de una persona también necesita un personaje en el chat con un bloque `<style>`. Comprueba que tu bloque `<style>` se guardó. En los chats de Roleplay, **Colorear los nombres de personajes en el texto** está en **Characters**, debajo de **Añadir personaje**.
 
 El nombre brilla en rosa y el texto se vuelve rosa suave en todas las disposiciones. La regla de la burbuja añade un degradado morado con un borde rosa. `.mari-message-bubble` solo existe en la disposición **Bubbles** y en roleplay, así que en la disposición predeterminada **Linear** de Conversation la regla de la burbuja no hace nada.
 
@@ -61,7 +61,7 @@ Para una prueba imposible de pasar por alto, usa esta regla. Apunta al texto del
 
 Cuando un personaje con CSS en **Creator Notes** está activo, Marinara lee cada bloque `<style>`, elimina todo lo peligroso (consulta [Lo que no puedes estilizar](#what-you-cannot-style)), limita el alcance del CSS para que solo pueda llegar al chat y lo inyecta de modo que sus selectores anulen el estilo de mensajes de la propia app.
 
-Eliges cómo se aplica por chat en **Chat Settings → Characters** (o **Party** en Game).
+Eliges cómo se aplica por chat en **Ajustes del chat → Personajes** (o **Party** en Game).
 
 | Modo | Qué hace |
 | --- | --- |
@@ -232,8 +232,6 @@ La tarjeta del panel emergente es el elemento de alcance. Apunta a ella con `[da
 }
 ```
 
-<a id="what-you-cannot-style"></a>
-
 ## Lo que no puedes estilizar
 
 El saneador elimina lo siguiente por seguridad.
@@ -271,7 +269,7 @@ Para una fuente personalizada, insértala con un URI `data:` en base64, o usa un
 
 ## Muestra: Eldritch Grimoire
 
-Este ejemplo toca los enganches principales en cada modo: nombres brillantes, texto serif con estilo, un avatar con anillo, una burbuja de roleplay animada con una runa en la esquina, una burbuja de Conversation, un indicador de escritura inquietante y la superficie del juego. Pégalo en **Creator Notes** y luego elige un modo de Card Theming en **Chat Settings → Characters** (o **Party** en Game). Pon **Chat** para la superficie del juego. Cambia los colores, el glifo de `content` y las fuentes para hacerlo tuyo.
+Este ejemplo toca los enganches principales en cada modo: nombres brillantes, texto serif con estilo, un avatar con anillo, una burbuja de roleplay animada con una runa en la esquina, una burbuja de Conversation, un indicador de escritura inquietante y la superficie del juego. Pégalo en **Creator Notes** y luego elige un modo de Card Theming en **Ajustes del chat → Personajes** (o **Party** en Game). Pon **Chat** para la superficie del juego. Cambia los colores, el glifo de `content` y las fuentes para hacerlo tuyo.
 
 ```html
 <style>

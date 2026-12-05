@@ -1,6 +1,6 @@
 # Orçamento de tokens e recursão em lorebooks
 
-Os orçamentos limitam quanto texto de lorebook chega à IA, para que os lorebooks não espremam o chat. Este guia cobre o **Token Budget** (orçamento de tokens) e o **Entry Limit** (limite de entradas) de cada lorebook e o **Lorebook Token Budget** do chat. Também mostra como Marinara corta as entradas e como funciona a varredura **Recursive** (recursiva).
+Os orçamentos limitam quanto texto de lorebook chega à IA, para que os lorebooks não espremam o chat. Este guia cobre o **Token Budget** (orçamento de tokens) e o **Entry Limit** (limite de entradas) de cada lorebook e o **Orçamento de tokens do lorebook** do chat. Também mostra como Marinara corta as entradas e como funciona a varredura **Recursive** (recursiva).
 
 Tokens são pedacinhos de texto que os modelos contam. A janela de contexto de um modelo é quanto texto ele consegue ler de uma vez, contado em tokens. O texto dos lorebooks divide essa janela com o resto do prompt.
 
@@ -9,13 +9,13 @@ Tokens são pedacinhos de texto que os modelos contam. A janela de contexto de u
 Marinara aplica dois orçamentos sempre que monta um prompt. Uma entrada é pulada se fizer qualquer um deles passar do limite.
 
 - Cada lorebook tem o próprio **Token Budget**: o máximo de tokens que aquele lorebook pode acrescentar a uma resposta.
-- Cada chat tem um único **Lorebook Token Budget**: o máximo de tokens que todos os lorebooks ativos podem acrescentar juntos.
+- Cada chat tem um único **Orçamento de tokens do lorebook**: o máximo de tokens que todos os lorebooks ativos podem acrescentar juntos.
 
 ## Definir o Token Budget e o Entry Limit de um lorebook
 
-1. Abra um lorebook pelo painel **Lorebooks**.
-2. Clique na aba **Overview** (visão geral).
-3. Defina **Token Budget** e **Entry Limit**.
+1. Abra um lorebook em **Biblioteca → Lorebooks**.
+2. Clique em **Configurações do lorebook** (a aba **Visão geral** no layout clássico).
+3. Defina **Orçamento de tokens** e **Limite de entradas** e clique em **Salvar**.
 
 | Configuração | Padrão | O que faz |
 | --- | --- | --- |
@@ -26,11 +26,11 @@ O **Entry Limit** conta entradas, não tokens. Um lorebook para de acrescentar e
 
 Por exemplo, com um **Token Budget** de 2048, uma única entrada de 3000 tokens nunca consegue entrar. Diminua um orçamento se um lorebook ocupar espaço demais. Aumente-o se entradas importantes continuarem sendo puladas.
 
-## Definir o Lorebook Token Budget do chat
+## Definir o Orçamento de tokens do lorebook do chat
 
 1. Abra um chat.
-2. Abra **Chat Settings** (configurações do chat).
-3. Localize a seção **Lorebooks** e defina **Lorebook Token Budget**.
+2. Abra **Configurações do chat**.
+3. Localize a seção **Lorebooks** e defina **Orçamento de tokens do lorebook**.
 
 O padrão é 8192, e 0 significa sem limite. É o total para todos os lorebooks ativos neste chat, além do **Token Budget** próprio de cada lorebook.
 
@@ -44,11 +44,9 @@ Quando há mais entradas correspondentes do que um orçamento permite, Marinara 
 
 Marinara acrescenta cada entrada que ainda couber. Quando uma não cabe, Marinara pula essa entrada e continua verificando as demais. Assim, uma entrada menor ainda pode entrar depois que uma maior foi pulada.
 
-<a id="seeing-skipped-entries-in-active-context"></a>
-
 ## Ver as entradas puladas no Active Context
 
-1. Abra **Chat Settings**.
+1. Abra **Configurações do chat**.
 2. Expanda **Active Context** (contexto ativo). A seção mostra a varredura de lorebooks mais recente.
 
 Se entradas correspondentes foram puladas, um aviso no topo diz "N matching lore entries were skipped by token budget." Ele indica cada orçamento que pulou entradas e onde alterá-lo. Expanda o aviso para ver cada entrada pulada, o lorebook dela, as palavras-chave correspondentes, o tamanho estimado e quanto do orçamento já tinha sido usado. O motivo é um destes.
@@ -56,7 +54,7 @@ Se entradas correspondentes foram puladas, um aviso no topo diz "N matching lore
 | Motivo | Significado |
 | --- | --- |
 | **lorebook budget** | A entrada não coube no **Token Budget** daquele lorebook. |
-| **chat budget** | A entrada não coube no **Lorebook Token Budget** do chat. |
+| **chat budget** | A entrada não coube no **Orçamento de tokens do lorebook** do chat. |
 | **lorebook and chat budgets** | Os dois limites já estavam cheios. |
 | **current-location context cap** | A entrada está vinculada ao local atual do mapa, que tem um limite próprio e fixo de 2.048 tokens. |
 
@@ -76,7 +74,7 @@ Normalmente Marinara procura as chaves só nas suas mensagens recentes. Com **Re
 
 Cada entrada também tem o próprio botão liga/desliga **Recursion** (recursão), desativado por padrão, que define se o conteúdo daquela entrada pode acionar outras entradas. Deixe-o desativado, a menos que a entrada deva se encadear. Veja [Entradas de lorebook: chaves, posição e momento de acionar](entries.md).
 
-A recursão não escapa dos orçamentos. As entradas encontradas em uma passagem recursiva contam no **Token Budget**, no **Entry Limit** e no **Lorebook Token Budget** do chat.
+A recursão não escapa dos orçamentos. As entradas encontradas em uma passagem recursiva contam no **Token Budget**, no **Entry Limit** e no **Orçamento de tokens do lorebook** do chat.
 
 ## Guias relacionados
 

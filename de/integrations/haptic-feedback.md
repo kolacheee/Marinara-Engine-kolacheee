@@ -17,7 +17,7 @@ Läuft Intiface Central nicht mit gestartetem Server, kann Marinara keine Berüh
 ## Den Haptic-Feedback-Agenten hinzufügen
 
 1. Öffne einen Conversation-, Roleplay- oder Game-Chat.
-2. Öffne **Chat Settings** (Chat-Einstellungen) und wechsle zu **Agents**.
+2. Öffne **Chat-Einstellungen** und wechsle zu **Agenten**.
 3. Füge den Agenten **Haptic Feedback** hinzu. In der Liste **Agents** erscheint eine Karte **Haptic Feedback**.
 4. Schalte oben auf der Karte den Schalter **Haptic Feedback** an.
 
@@ -50,7 +50,7 @@ ws://127.0.0.1:12345
 
 `127.0.0.1` bedeutet: genau dieser Computer. Bleibt das Feld leer, nutzt Marinara den Standard des Servers, den du mit der Umgebungsvariable `INTIFACE_URL` in `.env` ändern kannst. Siehe die [Referenz zur Server-Konfiguration](../CONFIGURATION.md). Marinara speichert deine Adresse mit dem Chat und merkt sie sich in diesem Browser, sodass andere Chats, die du hier öffnest, mit ihr beginnen.
 
-Die Adresse bleibt in dieser Marinara-Installation. Chat-Exporte, exportierte Einstellungsprofile und Dateien aus **Export Profile** (Profil exportieren) lassen sie weg, und der Import dieser Dateien setzt sie nie. Trag sie erneut ein, nachdem du einen Chat in eine andere Installation umgezogen hast.
+Die Adresse bleibt in dieser Marinara-Installation. Chat-Exporte, exportierte Chat-Setups und Dateien aus **Profil exportieren** lassen sie weg, und der Import dieser Dateien setzt sie nie. Trag sie erneut ein, nachdem du einen Chat in eine andere Installation umgezogen hast.
 
 Läuft Marinara in Docker oder öffnest du es im Browser eines anderen Geräts, erreicht `127.0.0.1` Intiface Central nicht. Trag die Adresse des Computers ein, auf dem die App läuft, und ersetze die Zahlen durch seine echte Adresse:
 

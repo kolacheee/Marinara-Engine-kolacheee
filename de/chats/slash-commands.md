@@ -7,7 +7,7 @@ Ein Slash-Befehl ist eine Abkürzung, die du mit `/` beginnend ins Nachrichtenfe
 1. Tipp den Befehl unten im Chat ins Nachrichtenfeld.
 2. Klick auf **Send** (Senden) oder drück <kbd>Enter</kbd>, wenn **Send on Enter** (mit Enter senden) für deinen Chat-Modus an ist. Siehe [Nachrichten senden und streamen](sending-and-streaming.md#send-on-enter).
 
-Sobald du `/` tippst, erscheint über dem Feld ein Menü mit passenden Befehlen. Jede Zeile zeigt das Befehlsformat und eine kurze Beschreibung. Klick auf eine Zeile, um sie ins Feld einzusetzen, ergänze bei Bedarf weiteren Text und schick ihn ab. Auch der Platzhaltertext des Feldes weist auf die Befehle hin: **Write your response, / for commands** in Roleplay und „Message @Alice, / for commands“ in Conversation.
+Sobald du `/` tippst, erscheint über dem Feld ein Menü mit passenden Befehlen. Jede Zeile zeigt das Befehlsformat und eine kurze Beschreibung. Klick auf eine Zeile, um sie ins Feld einzusetzen, ergänze bei Bedarf weiteren Text und schick ihn ab. Auch der Platzhaltertext des Feldes weist auf die Befehle hin: **Write your response, / for commands** in Roleplay und „Message @Alice, / for commands“ in Conversation. Auf dem Telefon ist das Feld dafür zu schmal, deshalb steht dort nur **Nachricht…** oder **Schreib…**; `/` öffnet weiterhin das Menü.
 
 In den Tabellen steht das Format jedes Befehls in seiner Zeile. Ersetze Platzhalter in eckigen Klammern wie `[name]` oder `[range]` durch deine eigenen Werte und tippe die Klammern nicht mit. Mit `(optional)` markierte Angaben kannst du weglassen. Ein `|` trennt Alternativen. Viele Befehle haben kürzere Aliasse, etwa `/cont` für `/continue`. Um alle Befehle in der App zu sehen, tippst du:
 

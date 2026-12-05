@@ -1,6 +1,6 @@
 # KI-Grundlagen: Modelle, Tokens und Kontext
 
-Neu beim Chatten mit KI? In dieser Anleitung erfährst du, was die wenigen Fachbegriffe bedeuten, die in den anderen Anleitungen vorkommen. Zum Lesen brauchst du kein Konto. Die Tour **KI-Grundlagen** auf der Startseite führt dich Schritt für Schritt durch das Thema.
+Neu beim Chatten mit KI? In dieser Anleitung erfährst du, was die wenigen Fachbegriffe bedeuten, die in den anderen Anleitungen vorkommen. Zum Lesen brauchst du kein Konto. Die Tour **KI-Grundlagen** auf der Startseite führt dich in 12 kurzen Stationen durch das Thema, dauert etwa 7 Minuten und hilft dir dabei, ein Modell einzurichten.
 
 ## Was ein KI-Modell ist
 
@@ -13,9 +13,12 @@ Während es schreibt, schlägt es nichts nach. Alles, was es weiß, stammt aus d
 Marinara ist die App, in der du chattest. Sie enthält selbst kein großes Modell, sondern schickt deinen Chat an eines:
 
 - **Ein Dienst im Internet**, etwa OpenRouter, NanoGPT, OpenAI oder Anthropic. Du legst dort ein Konto an und holst dir einen API-Key (einen geheimen Code, mit dem Marinara dein Konto nutzen kann). Der Dienst betreibt das Modell. Die meisten Dienste rechnen nach Nutzung ab. Manche bieten kostenlose Modelle an.
-- **Ein Modell auf deinem eigenen Computer**, etwa das [integrierte Modell](../connections/local-model.md). Es braucht kein Konto und kostet nichts, ist aber kleiner und langsamer als die großen Dienste. Die Rechenarbeit übernimmt dein Computer.
+- **Ein Server, den du selbst betreibst**, etwa Ollama, LM Studio, KoboldCpp oder llama.cpp, auf deinem Computer oder einem anderen, der dir gehört. Pro Nachricht kostet er nichts, aber ein gutes Chat-Modell braucht eine leistungsfähige Grafikkarte. Siehe [Ein lokales oder selbst gehostetes Modell verbinden](../connections/local-self-hosted.md).
+- **Sidecar**, das eingebaute Modell, das auf dem Computer läuft, auf dem Marinara läuft. Es braucht kein Konto und kostet nichts, ist aber klein: Es eignet sich für Hilfsaufgaben wie Tracker und Entscheidungen, nicht für deinen Hauptchat. Siehe [Sidecar](../connections/local-model.md).
 
-Wie du eines von beiden hinzufügst, steht unter [Verbindung zu einem KI-Anbieter herstellen](../connections/connecting-to-a-provider.md).
+Zum kostenlosen Chatten nutze **AI Horde** (kein Konto nötig; Freiwillige betreiben die Modelle, daher kann eine Antwort dauern) oder ein kostenloses Modell auf **OpenRouter** (kostenloses Konto und Key nötig; wähle ein als kostenlos markiertes Modell). Kostenpflichtige Dienste sind meist schneller und schreiben besser.
+
+Wie du eines hinzufügst, steht unter [Verbindung zu einem KI-Anbieter herstellen](../connections/connecting-to-a-provider.md).
 
 ## Tokens
 
@@ -23,7 +26,7 @@ Modelle lesen und schreiben in Tokens, kleinen Textstücken. Ein Token entsprich
 
 ## Das Kontextfenster
 
-Ein Modell kann nur eine begrenzte Anzahl von Tokens auf einmal lesen. Diese Grenze ist sein Kontextfenster. Für jede Antwort schickt Marinara dem Modell die Anweisungen, die Charakterkarte, deine Persona, vorhandenes Weltwissen und so viel vom Chat, wie hineinpasst.
+Ein Modell kann nur eine begrenzte Anzahl von Tokens auf einmal lesen. Diese Grenze ist sein Kontextfenster. Für jede Antwort schickt Marinara dem Modell die Anweisungen, die Charakterkarte, deine Persona, vorhandenes Weltwissen und so viel vom Chat, wie hineinpasst. Die Antwort muss in dasselbe Fenster passen, deshalb hält Marinara Platz dafür frei.
 
 In einem langen Chat passen die ältesten Nachrichten irgendwann nicht mehr hinein, und das Modell vergisst sie. Marinara kann die wichtigen Teile mit Zusammenfassungen und Memory Recall zurückholen. Siehe [Memory Recall und Chat-Zusammenfassungen](../agents/memory.md).
 
@@ -43,7 +46,7 @@ Für den Anfang kannst du ein Chat-Modell für alles nutzen und die anderen hinz
 
 ## Prompts und Presets
 
-Der Prompt ist alles, was Marinara dem Modell für eine Antwort schickt. Ein Preset bestimmt, was in den Prompt kommt und in welcher Reihenfolge. **Prompt ansehen** in einem Chat zeigt dir genau den Prompt, der gesendet wurde. Siehe [Preset-Editor und Prompt-Manager](../prompts/presets.md).
+Der Prompt ist alles, was Marinara dem Modell für eine Antwort schickt. Ein Preset bestimmt, was in den Prompt kommt und in welcher Reihenfolge. **Prompt ansehen** in einem Chat zeigt dir den Prompt, den Marinara zusammenstellt, und die zuletzt gesendete Anfrage. Siehe [Preset-Editor und Prompt-Manager](../prompts/presets.md).
 
 ## Verwandte Anleitungen
 

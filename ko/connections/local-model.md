@@ -1,18 +1,18 @@
-# 내장 모델 설정
+# Sidecar 설정
 
-**Built-in model**(내장 모델)은 Marinara가 다운로드해 내 컴퓨터에서 직접 실행하는 작은 AI 모델입니다. API 키도 온라인 계정도 필요 없으며, 아무것도 컴퓨터 밖으로 나가지 않습니다.
+**Sidecar**는 내장 모델입니다. Marinara가 다운로드해 Marinara를 실행하는 컴퓨터에서 직접 실행하는 작은 AI 모델입니다. API 키도 온라인 계정도 필요 없으며, 아무것도 그 컴퓨터 밖으로 나가지 않습니다. 휴대폰에서 Marinara를 열어도 Sidecar는 휴대폰이 아닌 컴퓨터에서 실행됩니다.
 
 작은 모델이라서 뒤에서 돌아가는 보조 작업에 알맞습니다. 트래커 에이전트(이야기의 세부 사항을 추적하는 보조 에이전트), Game Mode(게임 모드)의 장면 효과, 로어북 임베딩, 판정이 여기에 해당합니다. 좋은 롤플레이나 Professor Mari의 편집을 맡기기에는 너무 약합니다. 그런 작업에는 더 강력한 계정을 쓰세요. [AI 제공자에 연결하기](connecting-to-a-provider.md)를 참고하세요.
 
-**Built-in model** 카드가 보이지 않는다면 "Lite" 설치본을 쓰고 있는 것입니다. Lite 설치본은 로컬 런타임을 뺀 경량 빌드입니다.
+**On this device**(이 기기)에 **Sidecar**가 보이지 않는다면 "Lite" 설치본을 쓰고 있는 것입니다. Lite 설치본은 로컬 런타임을 뺀 경량 빌드입니다.
 
-## 내장 모델 다운로드하기
+## Sidecar 다운로드하기
 
 시작하기 전에 모델을 담을 디스크 여유 공간과 메모리(RAM)가 충분한지 확인하세요. 필요한 크기는 아래 표에 있습니다.
 
 1. **Library → Connections**(라이브러리 → 연결)를 여세요.
-2. **On this device** 아래에서 **Built-in model**을 찾으세요. **Not downloaded**(다운로드되지 않음)가 표시됩니다.
-3. 행을 클릭하거나 **Set up**(설정)을 클릭하세요. **Built-in model**이라는 제목의 창이 열립니다.
+2. **New connection**(새 연결)을 클릭한 다음 **Sidecar**(**On this device** 태그)를 클릭하세요. **Sidecar**라는 제목의 창이 열립니다.
+3. 잘 모르겠다면 **What can it do?**(무엇을 할 수 있나요?)를 읽으세요. Sidecar는 백그라운드 작업에 알맞으며, 롤플레이나 Professor Mari에 쓰기에는 너무 작습니다.
 4. **Which model?**(어떤 모델을 쓸까요?) 아래에서 모델을 고르세요. **Gemma 4 E2B — Q8 (Best Quality)**에는 **Recommended**(권장) 표시가 붙어 있습니다. 컴퓨터의 메모리가 적다면 **Q4_K_M**을 고르세요. 이 모델은 RAM이 5.4 GB 대신 약 3.4 GB만 필요합니다.
 5. 아래쪽의 **Download** 버튼을 클릭하세요. 버튼에는 **Download 5.0 GB**(5.0 GB 다운로드)처럼 모델 크기가 표시됩니다.
 6. 기다리세요. 창에는 **Install runtime**(런타임 설치), **Download model**(모델 다운로드), **Start and test**(시작 및 테스트)의 세 단계가 표시됩니다. 런타임은 모델을 실행하는 프로그램입니다. 런타임이 없으면 Marinara가 먼저 설치합니다.
@@ -27,7 +27,10 @@
 - **Local runtime failed to start**(로컬 런타임을 시작하지 못함). [문제 해결](#troubleshooting)을 참고하세요.
 - **Download failed**(다운로드 실패). 창에 오류가 표시됩니다. 인터넷 연결과 디스크 여유 공간을 확인한 다음 다운로드 버튼을 다시 클릭하세요.
 
-Connections 페이지에서도 이 창을 열 수 있습니다. **On this device** 아래에 **Built-in model**이 있습니다.
+Connections 페이지에서도 시작할 수 있습니다. **On this device** 아래의 **Sidecar**에 **Not downloaded**(다운로드되지 않음)가 표시됩니다.
+
+- 행의 **Download**를 클릭하면 더 작은 Q4 모델을 바로 다운로드합니다.
+- 또는 행을 클릭하세요. 페이지에 **Q8**, **Q4** 버튼이 있는 **Model**(모델)과 **Used by**(사용처)가 표시됩니다. 하나를 고른 다음 **Download now**(지금 다운로드)를 클릭하세요.
 
 ### 엄선된 프리셋
 
@@ -45,7 +48,7 @@ Apple Silicon에서는 대신 MLX 프리셋 2가지가 표시됩니다.
 | 8-bit MLX (Best Quality) | 5.5 GB | 7.0 GB |
 | 4-bit MLX (Smaller, Faster) | 3.4 GB | 4.5 GB |
 
-Marinara는 디스크에 내장 모델을 한 번에 하나만 보관합니다. 다른 모델을 고르면 기존 모델이 새 모델로 바뀝니다. 나중에 바꾸려면 카드를 열고 **Built-in model** 창에서 **Change model**(모델 변경)을 클릭하세요. 카드의 페이지에서는 **Model**(모델) 옆의 버튼으로 프리셋을 바꿀 수 있으며, 바꾸기 전에 다운로드 크기를 확인하라고 묻습니다.
+Marinara는 디스크에 Sidecar 모델을 한 번에 하나만 보관합니다. 다른 모델을 고르면 기존 모델이 새 모델로 바뀝니다. 나중에 바꾸려면 카드를 열고 **Sidecar** 창에서 **Change model**(모델 변경)을 클릭하세요. 카드의 페이지에서는 **Model** 옆의 버튼으로 프리셋을 바꿀 수 있으며, 바꾸기 전에 다운로드 크기를 확인하라고 묻습니다.
 
 ### 직접 고른 모델 사용하기
 
@@ -58,40 +61,39 @@ Marinara는 디스크에 내장 모델을 한 번에 하나만 보관합니다. 
 
 Apple Silicon에서는 **Find files**가 **Validate repo**(레포 확인)로 표시되며, 저장소가 MLX 네이티브여야 합니다. 서버의 GGUF 파일은 Apple Silicon에서도 쓸 수 있으며, MLX 대신 llama.cpp로 실행됩니다.
 
-## 보조 작업에 내장 모델 사용하기
+## 보조 작업에 Sidecar 사용하기
 
-다운로드가 끝나면 **Built-in model** 카드를 여세요. 카드의 페이지에는 상태, 메모리 사용량, **Used by**(사용처)가 표시되며, 다음 컨트롤이 있습니다.
+다운로드가 끝나면 **On this device** 아래의 **Sidecar**를 클릭하세요. 페이지에는 상태, 메모리 사용량, **Used by**가 표시되며, 다음 컨트롤이 있습니다.
 
 | 컨트롤 | 역할 |
 | --- | --- |
 | **Use for tracker agents (roleplay)**(트래커 에이전트에 사용, 롤플레이) | 트래커 에이전트를 위해 모델을 계속 실행해 둡니다. 기본값은 꺼짐입니다. |
 | **Use for game scene analysis**(게임 장면 분석에 사용) | 배경, 음악, 날씨 같은 Game Mode 장면 효과를 위해 모델을 계속 실행해 둡니다. 기본값은 켜짐입니다. |
 | **Use the built-in model for all tracker agents**(모든 트래커 에이전트에 내장 모델 사용) | 기본 제공 트래커 에이전트가 모두 이 모델을 쓰도록 지정합니다. 에이전트를 켜 주지는 않습니다. |
-| **Change in Defaults**(기본값에서 변경) | 다른 작업도 맡길 수 있는 **Defaults**(기본값) 상자를 엽니다. |
 
-두 스위치가 모두 꺼져 있으면 모델은 저절로 시작되지 않습니다. 둘 중 하나를 켜거나, 채팅이나 작업이 모델을 쓸 때 시작됩니다. 에이전트를 켜는 방법은 [Memory Recall과 채팅 요약](../agents/memory.md)을 참고하세요.
+두 스위치가 모두 꺼져 있으면 모델은 저절로 시작되지 않습니다. 둘 중 하나를 켜거나, 채팅이나 작업이 모델을 쓸 때 시작됩니다. 다른 작업을 맡기려면 Connections 페이지에서 **Jobs ›**(작업 ›)를 여세요([작업별 모델 고르기](connecting-to-a-provider.md#choosing-the-model-for-each-job) 참고). 에이전트를 켜는 방법은 [Memory Recall과 채팅 요약](../agents/memory.md)을 참고하세요.
 
-Game Mode 설정에서는 **Scene effects model**(장면 효과 연결)로 내장 모델을 쓸 수 있습니다. [Game Mode: 시작하기](../game/getting-started.md)를 참고하세요.
+Game Mode 설정에서는 **Scene effects model**(장면 효과 연결)로 Sidecar를 쓸 수 있습니다. [Game Mode: 시작하기](../game/getting-started.md)를 참고하세요.
 
 ### 로어북 임베딩
 
-임베딩은 로어북이 의미로 검색할 수 있게 해 주는 숫자입니다. 임베딩에 내장 모델을 쓰려면 로어북의 벡터화 모델로 **Built-in model (on this device)**(내장 모델, 이 기기에서)를 고르세요. 먼저 **Use for tracker agents (roleplay)**나 **Use for game scene analysis**를 켜 두세요. 그렇지 않으면 요청이 실패합니다. 이 경로에는 GGUF 런타임이 필요하므로 Apple Silicon의 MLX에서는 작동하지 않습니다. [로어북 시맨틱 검색](../lorebooks/semantic-search.md)을 참고하세요.
+임베딩은 로어북이 의미로 검색할 수 있게 해 주는 숫자입니다. 임베딩에 Sidecar를 쓰려면 로어북의 벡터화 모델로 고르세요. 먼저 **Use for tracker agents (roleplay)**나 **Use for game scene analysis**를 켜 두세요. 그렇지 않으면 요청이 실패합니다. 이 경로에는 GGUF 런타임이 필요하므로 Apple Silicon의 MLX에서는 작동하지 않습니다. [로어북 시맨틱 검색](../lorebooks/semantic-search.md)을 참고하세요.
 
 ### Decision 모델
 
-내장 모델을 Decision 모델로 고를 수도 있습니다. [Decision 모델](decision-models.md)을 참고하세요.
+Sidecar를 Decision 모델로 고를 수도 있습니다. [Decision 모델](decision-models.md)을 참고하세요.
 
 ### 채팅 모델
 
-내장 모델과 채팅하려면 다음과 같이 하세요.
+Sidecar와 채팅하려면 다음과 같이 하세요.
 
 1. 채팅을 열고 채팅 입력란의 모델 버튼(링크 아이콘)을 클릭하세요.
-2. **Model for this chat**(이 채팅의 모델)에서 **Built-in model (on this device)**를 고르세요. 목록 맨 아래에 있으며, 모델을 다운로드한 뒤에 나타납니다.
+2. **Model for this chat**(이 채팅의 모델)에서 **Sidecar (on device)**(Sidecar, 기기에서)를 고르세요. 목록 맨 아래에 있으며, 모델을 다운로드한 뒤에 나타납니다.
 3. 메시지를 보내세요. 모델이 작아서 답변이 느리거나 짧거나 품질이 낮을 수 있다는 경고가 표시됩니다.
 
 ## 런타임 설정
 
-런타임 설정을 열려면 카드의 페이지에서 **Runtime settings**(런타임 설정)를 클릭하거나, **Built-in model** 창에서 **Settings**(설정)를 클릭하세요. 설정은 4개 그룹으로 나뉩니다. 드롭다운과 스위치는 바꾸는 즉시 저장됩니다. 숫자 입력란은 **Apply settings**(설정 적용)를 클릭하면 저장됩니다. **Physical batch size**(물리적 일괄 처리 크기)와 **Custom GPU layers**(사용자 지정 GPU 레이어)에는 각각 전용 **Apply**(적용) 버튼이 있습니다.
+런타임 설정을 열려면 카드의 페이지에서 **Runtime settings**(런타임 설정)를 클릭하거나, **Sidecar** 창에서 **Settings**(설정)를 클릭하세요. 설정은 4개 그룹으로 나뉩니다. 드롭다운과 스위치는 바꾸는 즉시 저장됩니다. 숫자 입력란은 **Apply settings**(설정 적용)를 클릭하면 저장됩니다. **Physical batch size**(물리적 일괄 처리 크기)와 **Custom GPU layers**(사용자 지정 GPU 레이어)에는 각각 전용 **Apply**(적용) 버튼이 있습니다.
 
 **Speed**(속도)
 
@@ -132,8 +134,6 @@ Game Mode 설정에서는 **Scene effects model**(장면 효과 연결)로 내�
 - **Max response tokens**는 Game Mode의 장면 분석을 제한하지 않습니다. 장면 분석에는 별도의 상한이 있습니다.
 - **Expert**의 **Diagnostics**(진단)에는 런타임 빌드, 감지된 그래픽 카드, 마지막 실행 명령이 표시됩니다.
 
-<a id="allow-runtime-installs"></a>
-
 ### 런타임 설치 허용하기
 
 런타임 설치와 재설치는 보호된 작업입니다. Windows 원클릭 설치본에서는 자동으로 허용됩니다. macOS, Linux, Docker에서는 다음 중 하나를 한 다음 다시 시도하세요.
@@ -147,7 +147,7 @@ Marinara는 현재 릴리스에 승인된 llama.cpp, MLX, uv 버전만 다운로
 
 **Local speech model**(로컬 음성 모델)은 Conversation(대화) 통화에서 내 목소리를 내 컴퓨터 안에서 직접 텍스트로 바꿉니다. 말을 텍스트로 바꾸는 음성 인식 모델인 Whisper 모델입니다. **Calls** 에이전트 패키지가 필요하며, 이 패키지는 **Library → Agents**(라이브러리 → 에이전트)에서 설치합니다.
 
-1. **Connections** 패널을 열고 **On this device**(이 기기) 아래의 **Speech to text**(음성 인식) 항목을 클릭하세요.
+1. **Library → Connections**를 여세요. **On this device** 아래에서 **Dictation**(받아쓰기)을 클릭하세요. 보이지 않으면 먼저 **… more on this device**(이 기기에 …개 더 있음)를 클릭하세요. 페이지 제목은 **Local speech model**입니다.
 2. **Local speech model** 아래의 드롭다운에서 모델을 고르세요.
 3. **Download Whisper**(Whisper 다운로드)를 클릭하세요.
 4. **Ready**가 표시될 때까지 기다리세요. Calls를 쓰기 전에 Marinara를 완전히 다시 시작하세요.
@@ -160,8 +160,6 @@ Marinara는 현재 릴리스에 승인된 llama.cpp, MLX, uv 버전만 다운로
 휴대전화나 오래된 컴퓨터라면 Tiny부터 써 보는 것이 가장 좋습니다. Base는 알아듣기 어려운 말을 더 정확하게 옮기지만 시작이 느립니다. 다운로드한 모델을 지우려면 휴지통 버튼인 **Delete Local Whisper**(로컬 Whisper 삭제)를 클릭하세요. Calls를 제거해도 모델이 지워집니다.
 
 오디오는 내 컴퓨터를 떠나지 않습니다. 채팅 모델로 가는 것은 텍스트뿐입니다. 통화에서 쓰려면 통화의 오디오 입력을 Local Whisper로 설정하세요. [Conversation 음성 통화와 영상 통화](../conversation/calls.md)를 참고하세요. 대신 **Speech to text** 서버를 켜면 통화가 음성을 그 서버로 보냅니다. [직접 운영하는 음성 인식 서버 사용하기](../conversation/calls.md#use-your-own-speech-to-text-server)를 참고하세요.
-
-<a id="troubleshooting"></a>
 
 ## 문제 해결
 

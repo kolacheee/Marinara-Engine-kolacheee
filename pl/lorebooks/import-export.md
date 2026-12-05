@@ -11,11 +11,11 @@ Marinara sama rozpoznaje rodzaj pliku. Oba rodzaje to pliki `.json` i nie potrze
 
 ## Importowanie lorebooka
 
-1. Otwórz panel **Lorebooks** (lorebooki).
-2. Kliknij ikonę strzałki pobierania w górnym rzędzie, środkową z trzech ikon. Jej podpowiedź brzmi **Import**. Ikona plusa to **New**, a ikona znacznika to **Select**.
-3. W oknie **Import Lorebook** (import lorebooka) dotknij albo kliknij pole z napisem **Drop one or more lorebook files here or click to browse** i wskaż pliki `.json`. Na komputerze możesz też upuścić pliki na to pole. Możesz wybrać kilka naraz i wymieszać pliki z aplikacji Marinara Engine z plikami World Info.
+1. Otwórz **Biblioteka → Księgi wiedzy**.
+2. Kliknij **Importuj** u góry, między **Przeglądaj online** a **Nowy lorebook**.
+3. W oknie **Importuj lorebook** kliknij **Przeglądaj…** i wskaż pliki `.json`. Na komputerze możesz też upuścić pliki na pole z napisem **Upuść pliki tutaj**. (W klasycznym układzie pole ma napis **Upuść tutaj jeden lub więcej plików lorebooków albo kliknij, aby przeglądać**.) Możesz wybrać kilka naraz i wymieszać pliki z aplikacji Marinara Engine z plikami World Info.
 4. Poczekaj na wyniki. Przy każdym pliku pojawia się zielony znacznik z napisem **Imported lorebook** albo czerwony znak z błędem. Przy kilku plikach linia podsumowania pokazuje, ile się udało, a ile nie.
-5. Kliknij **Close**. Nowe lorebooki są w panelu **Lorebooks**.
+5. Kliknij **Zamknij**. Nowe lorebooki są na stronie **Księgi wiedzy**.
 
 Marinara zachowuje datę zapisaną w pliku jako datę utworzenia.
 
@@ -38,8 +38,8 @@ Zaimportowany lorebook od razu działa ze słowami kluczowymi. Jeśli korzystasz
 
 ## Eksportowanie lorebooka
 
-1. W panelu **Lorebooks** kliknij lorebook, żeby go otworzyć.
-2. Kliknij ikonę eksportu w nagłówku edytora, blisko prawego górnego rogu. Jej podpowiedź brzmi **Export lorebook**.
+1. W **Biblioteka → Księgi wiedzy** kliknij lorebook, żeby go otworzyć.
+2. Kliknij **Eksportuj** u góry strony lorebooka.
 3. W oknie **Export Lorebook** (eksport lorebooka) wybierz format. Przeglądarka pobiera plik.
 
 | Format | Co dostajesz | Do czego służy |
@@ -51,7 +51,7 @@ Zaimportowany lorebook od razu działa ze słowami kluczowymi. Jeśli korzystasz
 
 ## Eksportowanie wielu lorebooków naraz
 
-1. W panelu **Lorebooks** kliknij ikonę znacznika (**Select**).
+1. Na stronie **Księgi wiedzy** kliknij **Zaznacz** (ikona zaznaczenia obok tytułu). W klasycznym panelu **Księgi wiedzy** kliknij ikonę zaznaczenia.
 2. Zaznacz każdy lorebook, który chcesz wyeksportować.
 3. Kliknij **Export** na pasku na dole.
 

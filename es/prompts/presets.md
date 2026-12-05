@@ -14,9 +14,9 @@ Desde el panel **Presets**:
 2. En el panel **Presets**, busca la fila de un preset. En una computadora, pasa el cursor sobre la fila para mostrar sus botones.
 3. Haz clic en el botón de marca **Assign to chat** (Asignar al chat). Una marca indica que el preset está en uso. Vuelve a hacer clic para quitar la asignación.
 
-Desde **Chat Settings** (Ajustes del chat):
+Desde **Ajustes del chat**:
 
-1. Abre el chat y luego **Chat Settings**.
+1. Abre el chat y luego **Ajustes del chat**.
 2. Busca **Prompt Preset** (Preset de prompt) y elige un preset en el menú desplegable.
 
 Si el preset tiene variables, se abre la ventana **Configure Preset Variables** (Configurar variables del preset). Consulta [Variables de preset](preset-variables.md). Cambiar de preset borra las opciones de variables anteriores.
@@ -49,7 +49,7 @@ Los scripts regex tienen su propia página, [Library → Scripts regex](../exten
 
 ## En la distribución clásica: el panel Presets
 
-El panel tiene cuatro pestañas: **Prompts**, **Regexes**, **Tools** (Herramientas) y **Profiles** (Perfiles). Cada pestaña tiene la misma fila de botones en la parte superior y un cuadro de búsqueda. En la pestaña **Prompts**, usa **Create preset** (Crear preset) para crear uno, **Import preset** (Importar preset) para cargar un archivo `.json` o **Select presets** (Seleccionar presets) para exportar o borrar varios a la vez; **Select all presets** (Seleccionar todos los presets) marca todos los presets que muestra la búsqueda. La pestaña **Regexes** contiene tus scripts de regex; consulta [Scripts de regex](../extending/regex-scripts.md#manage-your-scripts). La pestaña **Tools** contiene tus herramientas personalizadas; consulta [Herramientas personalizadas](../extending/custom-tools.md). La pestaña **Profiles** contiene tus perfiles de ajustes del chat; consulta [Perfiles de ajustes](../chats/settings-profiles.md#the-profiles-tab).
+El panel tiene cuatro pestañas: **Prompts**, **Regexes**, **Tools** (Herramientas) y **Configuraciones de chat**. Cada pestaña tiene la misma fila de botones en la parte superior y un cuadro de búsqueda. En la pestaña **Prompts**, usa **Create preset** (Crear preset) para crear uno, **Import preset** (Importar preset) para cargar un archivo `.json` o **Select presets** (Seleccionar presets) para exportar o borrar varios a la vez; **Select all presets** (Seleccionar todos los presets) marca todos los presets que muestra la búsqueda. La pestaña **Regexes** contiene tus scripts de regex; consulta [Scripts de regex](../extending/regex-scripts.md#manage-your-scripts). La pestaña **Tools** contiene tus herramientas personalizadas; consulta [Herramientas personalizadas](../extending/custom-tools.md). La pestaña **Configuraciones de chat** contiene tus configuraciones de chat; consulta [Configuraciones de chat](../chats/settings-profiles.md#the-chat-setups-tab).
 
 - **Search presets** (Buscar presets) filtra la lista.
 - El menú de orden ofrece **Manual order** (Orden manual), **A-Z**, **Z-A**, **Newest**, **Oldest**, **Most tokens** (Más tokens) y **Fewest tokens** (Menos tokens). El tamaño cuenta el texto propio de las secciones activadas, las instrucciones que un preset siempre envía. Las secciones de marcadores, como el personaje, el lorebook y el historial del chat, se rellenan por chat y no se cuentan. Cada fila muestra la estimación. Con **Manual order**, arrastra una fila, o pulsa <kbd>Alt</kbd>+<kbd>Up</kbd> o <kbd>Alt</kbd>+<kbd>Down</kbd> en una fila con el foco. En una pantalla táctil, mantén pulsada una fila para tomarla.
@@ -93,7 +93,7 @@ Un preset puede llevar un estilo de historia, un nivel de violencia y límites d
 3. Opcional: escribe **Content boundaries** (Límites de contenido), uno por línea.
 4. Haz clic en **Save**.
 
-Cuando eliges el preset para una partida, en el asistente de configuración o en **Chat Settings → Prompt Preset** (Ajustes del chat → Preset de prompt), la partida toma el estilo de historia y la violencia del preset. Los límites del preset se agregan a los que ya tiene la partida, así que no se elimina ninguno de sus propios límites. Los cambios posteriores al preset no modifican las partidas que ya lo eligieron. El ajuste se conserva al duplicar, exportar o importar el preset.
+Cuando eliges el preset para una partida, en la página de configuración o en **Ajustes del chat → Preset de prompt**, la partida toma el estilo de historia y la violencia del preset. Los límites del preset se agregan a los que ya tiene la partida, así que no se elimina ninguno de sus propios límites. Los cambios posteriores al preset no modifican las partidas que ya lo eligieron. El ajuste se conserva al duplicar, exportar o importar el preset.
 
 #### Ajustes de historia de Game
 
@@ -104,9 +104,22 @@ Un preset puede llevar un estilo de historia, un nivel de violencia y límites d
 3. Opcional: escribe **Content boundaries** (Límites de contenido), uno por línea.
 4. Haz clic en **Save**.
 
-Cuando eliges el preset para una partida, en el asistente de configuración o en **Chat Settings → Prompt Preset** (Ajustes del chat → Preset de prompt), la partida toma el estilo de historia y la violencia del preset. Los límites del preset se agregan a los que ya tiene la partida, así que no se elimina ninguno de sus propios límites. Los cambios posteriores al preset no modifican las partidas que ya lo eligieron. El ajuste se conserva al duplicar, exportar o importar el preset.
+Cuando eliges el preset para una partida, en la página de configuración o en **Ajustes del chat → Preset de prompt**, la partida toma el estilo de historia y la violencia del preset. Los límites del preset se agregan a los que ya tiene la partida, así que no se elimina ninguno de sus propios límites. Los cambios posteriores al preset no modifican las partidas que ya lo eligieron. El ajuste se conserva al duplicar, exportar o importar el preset.
 
-El **Marinara's Universal Preset** integrado aporta el texto del prompt, pero ningún parámetro de generación. Sus ajustes antiguos guardados de muestreo, razonamiento, formato y tokens se ignoran, y en su lugar se aplican los ajustes de tu cuenta, las sustituciones del chat y los valores predeterminados de la app. Crea una copia editable para personalizarlo.
+## Editar Marinara's Universal Preset
+
+**Marinara's Universal Preset** es el preset integrado, marcado como **Integrado** en el panel **Presets**. Ábrelo y edítalo como cualquier otro preset. Tus cambios se conservan cuando actualizas Marinara.
+
+Para deshacer tus cambios, restaura la versión integrada:
+
+1. Abre el preset. Cuando difiera de la versión integrada, aparecerá un icono de flecha circular (con el texto de ayuda **Restaurar valores predeterminados**) en la barra superior.
+2. Haz clic en él y luego en **Restaurar valores predeterminados** para confirmar. Se reemplazan tus cambios guardados y sin guardar en el preset.
+
+Eliminar el preset del panel **Presets** también restaura sus valores predeterminados en lugar de quitarlo, así que los chats que lo usan lo conservan.
+
+Cuando una actualización incluye una nueva versión del preset, Marinara la aplica solo si no has editado el preset. Si lo has editado, tus cambios se conservan, y **Restaurar valores predeterminados** carga la nueva versión.
+
+El preset aporta texto de prompt, pero ningún parámetro de generación, así que su pestaña **Parámetros** no tiene ajustes. Sus ajustes antiguos guardados de muestreo, razonamiento, formato y tokens se ignoran, y en su lugar se aplican los ajustes de tu cuenta, las sustituciones del chat y los valores predeterminados de la app.
 
 ## Secciones y marcadores
 
@@ -172,7 +185,7 @@ Con **XML**, un grupo se convierte en una etiqueta padre. Con **Markdown**, se c
 Cada sección tiene un ajuste **Position** (Posición) en su editor.
 
 - **Ordered (in sequence)** (Ordenado: en secuencia) coloca la sección donde está en la lista. Esta es la opción normal.
-- **Depth (from end of chat)** (Profundidad: desde el final del chat) la coloca un número fijo de mensajes hacia arriba desde el final del chat, según el número **Depth** (Profundidad). Una profundidad de 0 va después del último mensaje. Úsalo para recordatorios que el modelo debe ver cerca de los mensajes más nuevos.
+- **Depth (from end of chat)** (Profundidad: desde el final del chat) la coloca un número fijo de mensajes hacia arriba desde el final del chat, según el número **Depth** (Profundidad). Una profundidad de 0 va después del último mensaje. Úsalo para recordatorios que el modelo debe ver cerca de los mensajes más nuevos. Con **Posprocesamiento de mensajes** en **Aplicar** (el valor predeterminado), una sección de Sistema colocada así, o después de **Historial del chat**, se envía dentro del mensaje tras el que queda, ya sea tuyo o de la IA.
 
 ## Formatos de envoltura
 
@@ -190,7 +203,7 @@ Para enviar un solo **Prompt Block** sin su etiqueta ni su encabezado, expándel
 
 ## Chats de Conversation y Game
 
-Estos chats no construyen un prompt a partir de Sections. Usan un solo prompt de modo. En **Chat Settings**, la sección **Prompt Preset** tiene un menú desplegable **Prompt source** (Fuente del prompt) con tus presets. Empieza en **Default conversation prompt** o **Default game prompt**, o dice **No presets available** (No hay presets disponibles) cuando no tienes ninguno. En el panel **Presets**, el botón de asignar muestra "Prompt presets are not available in conversation mode."
+Estos chats no construyen un prompt a partir de Sections. Usan un solo prompt de modo. En **Ajustes del chat**, la sección **Prompt Preset** tiene un menú desplegable **Prompt source** (Fuente del prompt) con tus presets. Empieza en **Default conversation prompt** o **Default game prompt**, o dice **No presets available** (No hay presets disponibles) cuando no tienes ninguno. En el panel **Presets**, el botón de asignar muestra "Prompt presets are not available in conversation mode."
 
 Debajo del menú desplegable, una insignia muestra de dónde viene el prompt.
 
@@ -211,7 +224,6 @@ La caché de prompts permite que un servicio reutilice el inicio de un prompt qu
 
 Para colocarlos tú, agrega un marcador **Memory Recall** al preset. Arrástralo debajo de **Chat History**, o configura su **Position** (Posición) en **Depth (from end of chat)** (Profundidad (desde el final del chat)) para colocarlo dentro del historial. Los recuerdos que se leen antes de la historia hacen que las respuestas se ajusten más a ellos, así que la ubicación predeterminada sigue siendo antes del historial.
 
-<a id="split-the-history-with-recent-history"></a>
 ## Dividir el historial con Recent History
 
 **Historial reciente** envía los mensajes nuevos en su posición y **Historial del chat** los antiguos. Las secciones entre ellos quedan entre ambos grupos. Úsalo para detalles cambiantes, como lugar o presentes. Los permanentes van encima de **Historial del chat**.
@@ -247,6 +259,6 @@ Las declaraciones en secciones y grupos desactivados nunca se preguntan y no cue
 - [Variables de preset](preset-variables.md)
 - [Macros de prompt](macros.md)
 - [Parámetros de generación](generation-parameters.md)
-- [Perfiles de ajustes](../chats/settings-profiles.md)
+- [Configuraciones de chat](../chats/settings-profiles.md)
 - [Introducción a Chat Settings](../chats/chat-settings.md)
 - [Peek Prompt: ver qué recibió la IA](../chats/peek-prompt.md)

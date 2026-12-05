@@ -111,6 +111,12 @@ To są fundamenty globalne:
 
 - Utrwalanie czatów i wiadomości: `packages/server/src/routes/chats.routes.ts`, `packages/server/src/services/storage/chats.storage.ts`, wspólne typy i schematy czatu.
 - Postacie i persony: trasy postaci, magazyn, schematy oraz klienckie hooki i edytory postaci.
+  - Gracz czatu to identyfikator jednej karty z dowolnej biblioteki (#10015). Odczytuj go przez `chatPlayerCardId(chat)`, nigdy tylko z jednego
+    z dwóch zapisanych pól (`personaCharacterId` dla karty odgrywanej z Postaci, `personaId` dla persony):
+    karta przeniesiona do drugiej biblioteki zachowuje identyfikator w polu, w którym ją zapisano, a jej `library` określa, jak
+    ją odczytywać. Serwer ustala ją przez `resolveChatUserIdentity`, klient znajduje na listach kart przez
+    `findChatPlayerCard`, a powiązania lorebooków dopasowuje `lorebookLinkedToCards`. Zapis wysyła `playerCardId`, który
+    serwer umieszcza zgodnie z biblioteką karty. Pakiety odczytują `player` w rekordach czatu (Capability API 1.844).
 - Połączenia i dostawcy: trasy połączeń, magazyn, wspólne stałe dostawców i `services/llm`.
 - Presety promptów, lorebooki, regex i własne narzędzia: wspólne fundamenty tworzenia treści i wstawiania ich do promptu.
 - Transport generowania: `packages/client/src/hooks/use-generate.ts`, `packages/server/src/routes/generate.routes.ts` oraz rejestr dostawców.

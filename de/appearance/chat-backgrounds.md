@@ -28,12 +28,13 @@ Die Bibliothek zeigt Bilder, die du hochgeladen hast oder die Illustrator gemalt
 
 | Beschriftung | Bedeutung |
 | --- | --- |
-| **My upload** | Ein Bild, das du hochgeladen hast. Du kannst es umbenennen, taggen und löschen. |
-| **Game asset** | Ein mitgeliefertes Bild. Es ist schreibgeschützt: kein Umbenennen, keine Tags, kein Löschen. |
+| **Mein Upload** | Ein Bild, das du hochgeladen hast oder das Illustrator gemalt hat. Du kannst es umbenennen, taggen und löschen. |
+| **Mitgeliefert** | Eines der Bilder, die Marinara beim ersten Start in deine Bibliothek legt (Black, ancient_library, city_night und die übrigen). Du kannst es wie deine eigenen Bilder umbenennen, taggen und löschen. |
+| **Spielressource** | Ein Bild aus den Ressourcenpaketen für Game. Es ist schreibgeschützt: kein Umbenennen, keine Tags, kein Löschen. |
 
-Die Schaltflächen unter **Filter by source** (nach Herkunft filtern) – **All sources**, **My uploads** und **Game assets** – zeigen, wie viele Bilder jeweils dazugehören.
+Die Auswahlmöglichkeiten unter **Nach Quelle filtern** – **Alle Quellen**, **Meine Uploads**, **Mitgelieferte Bilder** und **Spielressourcen** – zeigen, wie viele Bilder jeweils dazugehören.
 
-<a id="import-a-background"></a>
+In der Auswahl des Chats nutzt du ein Bild für diesen Chat, indem du darauf tippst oder klickst; dafür gibt es keine eigene Schaltfläche.
 
 ### Einen Hintergrund importieren
 
@@ -86,8 +87,6 @@ Um ein Tag zu entfernen, klick bei geöffneter Tag-Bearbeitung darauf.
 Tags sind kleingeschrieben und dürfen Buchstaben, Zahlen, Leerzeichen, Bindestriche und Unterstriche enthalten. Jedes Tag darf bis zu 40 Zeichen lang sein.
 
 Gib Bildern Tags für die dargestellten Orte, etwa `guest bedroom` oder `harbor tavern`. Der **Background**-Agent liest die Tags bei seiner Auswahl. Illustrator verwendet ein vorhandenes Bild wieder, wenn ein Tag aus mindestens zwei Wörtern den Ort der Geschichte benennt, statt ein neues zu malen (Tags aus nur einem Wort zählen dafür nicht). Siehe [Vorhandene Bilder wiederverwenden](../media/scene-backgrounds.md#reusing-pictures-you-already-have).
-
-<a id="download-a-background"></a>
 
 ### Einen Hintergrund herunterladen
 

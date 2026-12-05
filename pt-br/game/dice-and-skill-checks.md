@@ -49,13 +49,9 @@ Se não funcionou: um texto que não seja `NdM` ou um simples `dM`, opcionalment
 
 Você pode rolar no máximo 100 dados de uma vez, e cada dado pode ter no máximo 1000 lados. Uma rolagem simples acima disso é reduzida aos limites, e o cartão mostra a notação reduzida, então `500d6` gera um cartão `100d6`. Uma rolagem que mantém ou descarta dados acima dos limites, como `101d6kh3`, é recusada com um erro de valor fora da faixa, porque a redução mudaria quais dados são mantidos.
 
-<a id="skill-checks"></a>
-
 ## Testes de perícia
 
 Um teste de perícia põe à prova algo arriscado, como se esgueirar, notar uma pista ou convencer um NPC (personagem não jogável). Você não começa um teste. O GM pede o teste na narração, e Marinara o transforma em uma rolagem animada de d20 com uma faixa de resultado. A faixa mostra a perícia e o alvo, por exemplo **Stealth Check** com **DC 15**. Cada teste resolvido ganha a própria faixa, depois dos cartões de dados que estiverem na fila.
-
-<a id="how-the-result-is-decided"></a>
 
 ### Como o resultado é decidido
 
@@ -65,8 +61,6 @@ O teste rola um d20 e soma dois modificadores:
 - Um modificador de status, tirado do status no qual a perícia se apoia. Os status usados dependem da partida, como explicado abaixo.
 
 Em uma partida compartilhada, cada teste lê os status do personagem que ele menciona.
-
-<a id="mrpg-games"></a>
 
 #### Partidas MRPG
 
@@ -84,13 +78,9 @@ Numa partida com classes **MRPG**, o que inclui toda partida nova, o modificador
 
 O teste soma um quinto da parte desse status acima de 3, arredondado para baixo, de -1 a +5. Um status baixo (2 ou menos) tira 1 do resultado, um comum não soma nada, o melhor status de um personagem novo soma cerca de +1, um de nível 10 soma +2 e o melhor no nível máximo soma +5. Como os status seguem a classe ativa, trocar de classe também muda esses bônus.
 
-<a id="legacy-games"></a>
-
 #### Partidas Legacy
 
 Numa partida **Legacy**, o modificador vem do atributo que rege a perícia na ficha do personagem. Cada perícia é ligada a um atributo automaticamente: Stealth usa Dexterity, Perception usa Wisdom, Persuasion usa Charisma. Uma perícia que Marinara não reconhece usa Intelligence.
-
-<a id="the-result"></a>
 
 #### O resultado
 
@@ -120,19 +110,15 @@ Coloque um `d20` na fila pelo menu de dados antes de o teste acontecer. O teste 
 
 Para saber como o GM termina um turno depois de uma rolagem, e quanto isso custa, veja [Como um turno com dados é narrado](#how-a-rolled-turn-is-narrated).
 
-<a id="games-that-use-a-ruleset"></a>
-
 ### Partidas com um conjunto de regras
 
 Em uma partida com um conjunto de regras, como 5e (SRD 5.1), os testes usam os dados, a escala de dificuldade e os modificadores da ficha do próprio conjunto e, em alguns conjuntos de regras, uma reserva de dados ou dados de símbolos. Veja [Testes com um conjunto de regras](rulesets.md#checks-on-a-ruleset).
 
 ## Referência
 
-<a id="how-a-rolled-turn-is-narrated"></a>
-
 ### Como um turno com dados é narrado
 
-Quando o GM pede um teste no texto, Marinara resolve os dados e tem três formas de concluir o desfecho. As três ficam em **Chat Settings → Function Calling** (configurações do chat → chamada de funções).
+Quando o GM pede um teste no texto, Marinara resolve os dados e tem três formas de concluir o desfecho. As três ficam em **Configurações do chat → Chamada de funções**.
 
 | Configuração | Padrão | O que acontece |
 | --- | --- | --- |
@@ -143,8 +129,6 @@ Quando o GM pede um teste no texto, Marinara resolve os dados e tem três formas
 Com **Narrate dice outcomes immediately**, se a solicitação extra falhar, o turno mantém os resultados resolvidos no registro dele sem salvar um desfecho adivinhado ou parcial. Um aviso com o botão **Regenerate turn** (regenerar turno) continua no turno, mesmo depois de recarregar. Uma solicitação sem rolagens reais nunca aciona a solicitação extra.
 
 Em uma conexão que tem suporte à ferramenta de dados, o GM pode, em vez disso, obter uma rolagem real durante a geração. O cartão de dados aparece assim que a ferramenta responde, e o teste concluído registra esse resultado sem rolar de novo.
-
-<a id="finishing-a-rolled-turn-in-one-request"></a>
 
 #### Terminar um turno com dados em uma só solicitação
 
@@ -160,11 +144,9 @@ Um teste que não está escrito em nenhuma dessas formas volta ao último compor
 
 - **Narrate dice outcomes immediately** não é usado enquanto esta opção está ativada. Continua visível, mas desativado, e o valor salvo dele é mantido para quando você desativar esta opção.
 - Os turnos existentes não mudam. A opção só afeta os turnos gerados depois que você a ativar.
-- Um turno ainda pode custar mais de uma solicitação em dois casos: **Enable Tool Use** está ativado e a ferramenta de dados está na sua lista de ferramentas (uma chamada de ferramenta custa uma rodada extra completa), ou um **Game tool provider** diferente de **Same as narrator** está definido (ele sempre faz uma solicitação de planejamento).
+- Um turno ainda pode custar mais de uma solicitação em dois casos: **Permitir que o modelo use ferramentas** está ativado e a ferramenta de dados está na sua lista de ferramentas (uma chamada de ferramenta custa uma rodada extra completa), ou um **Game tool provider** diferente de **Same as narrator** está definido (ele sempre faz uma solicitação de planejamento).
 - Quando algo não pode ser rolado, um aviso curto substitui o número, nunca um valor inventado. **Logs** diz o que ficou de fora.
 - Enquanto o turno é escrito, os marcadores e os blocos de ramificação ficam fora do texto em streaming, então você nunca vê um número mudar.
-
-<a id="symbol-dice-by-name"></a>
 
 ### Dados de símbolos por nome
 

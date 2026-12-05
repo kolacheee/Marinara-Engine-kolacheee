@@ -4,11 +4,11 @@ Os seus chats ficam na barra lateral à direita, em **Chats**. Clique em **Bibli
 
 ## A lista de chats e as abas de modo
 
-No topo ficam **Importar**, **Nova pasta**, **Selecionar chats** e **Novo**. No celular, todos menos **Novo** ficam no menu **⋯** ao lado dele. Abaixo deles há três abas de modo, cada uma com a quantidade de chats que contém (no celular, a primeira aparece como **Conversation**). Cada aba lista apenas os chats daquele modo.
+No topo ficam **Importar**, **Nova pasta**, **Selecionar chats** e **Novo**. No celular, todos menos **Novo** ficam no menu **⋯** ao lado dele. Abaixo ficam três abas de modo, cada uma com a quantidade de chats que contém. Cada aba lista apenas os chats daquele modo. Sem um chat aberto, a lista começa no modo do chat mais recente; um chat aberto mostra a aba do próprio modo. Em uma barra lateral muito estreita, as abas primeiro deixam de mostrar os ícones e as contagens, e só depois abreviam **Conversation** para **Convo**.
 
 | Aba | Modo |
 | --- | --- |
-| **Convo** | Conversation: um chat no estilo de aplicativo de mensagens. |
+| **Conversation** | Conversation: um chat no estilo de aplicativo de mensagens. |
 | **Roleplay** | Roleplay: uma cena com personagens e acompanhamento do mundo. |
 | **Game** | Game: um RPG para um só jogador, conduzido pela IA. |
 
@@ -23,7 +23,7 @@ Antes de começar: adicione pelo menos uma conta em **Connections** (Conexões).
 1. Clique na aba do modo que você quer.
 2. Clique em **Novo** no topo da lista. A dica do botão é **Nova conversa**, **Novo roleplay** ou **Novo jogo**, conforme a aba. Você também pode começar um em **Conversation**, **Roleplay** ou **Game** na tela inicial.
 
-Marinara cria e abre o chat. **Chat Settings** (configurações do chat) e um assistente de configuração abrem ao lado dele. Até você terminar a configuração, o chat fica fora da lista. Se você sair da configuração e escolher mantê-lo, ele aparece como **Configuração não concluída**, para você voltar depois. O chat começa com o nome **New Conversation**, **New Roleplay** ou **New Game**. Se você salvou um perfil de configurações padrão marcado com estrela para Conversation ou Roleplay, Marinara o aplica ao chat novo. Veja [Perfis de configurações](settings-profiles.md).
+Marinara cria o chat e abre sua página de configuração em uma nova aba: uma página com as escolhas principais e **Mais opções** para o restante. Veja [Conversation Mode: primeiros passos](../conversation/getting-started.md), [Roleplay Mode: primeiros passos](../roleplay/getting-started.md) e [Game Mode: primeiros passos](../game/getting-started.md). Até você terminar a configuração, o chat fica fora da lista. Se você sair da configuração e escolher mantê-la, ele aparece como **Configuração não concluída**, para você poder retomá-la. O chat começa com o nome **Nova conversa**, **Novo roleplay** ou **Novo jogo**. Assim que você escolhe os personagens, ele recebe os nomes deles, como **Luna** ou **Luna, Sam**, tanto se você o iniciou pela tela inicial quanto pela lista de Chats ou pela página de um personagem. Se outro chat já tem esse nome, o novo recebe um número: **Luna (2)**, **Luna (3)**. O modo não faz parte do nome, porque toda lista o mostra ao lado do nome. Se você salvou uma configuração de chat padrão marcada com estrela para Conversation ou Roleplay, Marinara a aplica ao novo chat. Veja [Configurações de chat](settings-profiles.md).
 
 Se não funcionou: sem nenhuma conta salva, a janela **Add account** (adicionar conta) abre no lugar de um chat. Escolha um serviço, clique em **Connect** (conectar) e depois escolha um modelo. O passo a passo completo está em [Conectando a um provedor de IA](../connections/connecting-to-a-provider.md).
 
@@ -43,11 +43,11 @@ Se não funcionou: uma mensagem pequena na parte de baixo da tela diz **Import f
 
 O nome do chat é só para você. Ele não é enviado ao modelo.
 
-1. Abra o chat e depois abra **Chat Settings**.
-2. Em **Chat Name** (nome do chat), clique no nome atual.
+1. Abra o chat e depois abra **Configurações do chat**.
+2. Em **Nome do chat**, clique no nome atual.
 3. Digite o nome novo e pressione <kbd>Enter</kbd> ou clique na marca de seleção.
 
-Veja [Chat Settings](chat-settings.md) para saber como abrir o painel.
+Veja [Configurações do chat](chat-settings.md) para saber como abrir o painel.
 
 <a id="delete-a-chat"></a>
 
@@ -56,7 +56,7 @@ Veja [Chat Settings](chat-settings.md) para saber como abrir o painel.
 1. Clique com o botão direito na linha do chat e escolha **Excluir**. Em uma tela sensível ao toque, deslize a linha para a esquerda, ou pressione e segure, e toque em **Excluir**.
 2. Na caixa de diálogo **Delete Chat** (excluir chat), clique em **Delete** (excluir).
 
-A exclusão é definitiva. Ela também interrompe qualquer resposta que ainda esteja sendo escrita para aquele chat. Para excluir vários de uma vez, veja [Como selecionar vários chats](#selecting-multiple-chats).
+O chat sai da lista na hora, e uma mensagem **Excluído** com **Desfazer** aparece por alguns segundos. **Desfazer** restaura o chat como estava (e o abre de novo se ele estava aberto). Quando a mensagem fecha, a exclusão é permanente. Isso também interrompe qualquer resposta que ainda esteja sendo escrita para aquele chat. Para excluir vários de uma vez, veja [Selecionar vários chats](#selecting-multiple-chats); a exclusão de vários chats tem um único **Desfazer** para todos eles.
 
 Se o chat tiver várias ramificações, a caixa de diálogo diz quantas são e oferece duas opções:
 
@@ -72,23 +72,23 @@ A configuração geral do aplicativo **Confirm before deleting** (confirmar ante
 As pastas agrupam chats dentro de uma aba de modo.
 
 1. Abra uma aba que tenha pelo menos um chat.
-2. Clique em **Nova pasta** (o botão de pasta no topo da lista). A pasta recebe o nome **unnamed** (depois **unnamed 2**, **unnamed 3**).
+2. Clique em **Nova pasta** (o botão de pasta no topo da lista). A nova pasta abre com o campo de nome preenchido com **sem nome** (depois **sem nome 2**, **sem nome 3**). Digite um nome e pressione <kbd>Enter</kbd>.
 
 | Para fazer isto | Faça isto |
 | --- | --- |
-| Renomear uma pasta | Dê um clique duplo ou um toque duplo nela, ou coloque o foco nela e pressione <kbd>F2</kbd>. Um nome vazio é ignorado. |
+| Renomear uma pasta | Clique no botão de lápis na linha da pasta, dê um clique duplo ou toque duplo nela, ou coloque o foco nela e pressione <kbd>F2</kbd>. Um nome vazio é ignorado. |
 | Excluir uma pasta | Clique no botão de lixeira na linha da pasta. Uma caixa de diálogo **Delete Folder** (excluir a pasta) aparece quando a pasta tem chats. Os chats vão para o nível principal e não são excluídos. |
 | Reordenar as pastas | Arraste uma pasta para cima ou para baixo. O menu de ordenação passa para **Custom** (personalizado). |
-| Mover um chat para uma pasta | Arraste a linha do chat até a pasta. Em tela sensível ao toque, primeiro pressione e segure o chat por cerca de meio segundo. |
-| Tirar um chat de uma pasta | Arraste o chat até a área vazia abaixo das pastas. |
+| Mover um chat para uma pasta | Clique com o botão direito na linha do chat e escolha **Mover para pasta**, depois a pasta. Ou arraste a linha até a pasta. Em uma tela sensível ao toque, mantenha o chat pressionado, toque em **Mover para pasta** e escolha a pasta. |
+| Tirar um chat de uma pasta | **Mover para pasta → Sem pasta**, ou arraste-o até a área vazia abaixo das pastas. |
 
-Com vários chats selecionados, arrastar um deles move a seleção inteira. Os chats que estão fora das pastas aparecem abaixo das pastas.
+Com vários chats selecionados, arrastar um deles move a seleção inteira. Os chats que estão fora das pastas aparecem abaixo das pastas. Uma pasta aberta sem chats mostra **Vazia. Arraste chats para cá.**, para que os chats listados depois dela não sejam confundidos com os dela.
 
 ## Buscar, ordenar e filtrar
 
 ### Encontrar um chat pelo nome
 
-Cada aba tem uma caixa de busca. O texto de exemplo dela é **Search conversations**, **Search roleplays** ou **Search games**. Digite uma palavra. A busca considera os nomes dos chats, as tags e os nomes dos personagens, não o texto das mensagens.
+Cada aba tem uma caixa de busca. O texto de exemplo dela é **Buscar conversas**, **Buscar roleplays** ou **Buscar jogos**. Digite uma palavra. A busca considera os nomes dos chats, as tags e os nomes dos personagens, não o texto das mensagens. Quando nada corresponde, a lista oferece **Buscar "…" em todos os chats**, que procura suas palavras nas mensagens de todos os chats.
 
 ### Filtrar por tag
 
@@ -118,8 +118,10 @@ A lista mostra 40 chats no início e acrescenta os próximos 40 conforme você r
 Para manter o aplicativo rápido, a lista de chats não recarrega o tempo todo:
 
 - Ela é atualizada na hora quando você cria, altera ou exclui um chat neste dispositivo.
-- As mudanças de outro dispositivo (um chat que você começou no celular, por exemplo) aparecem quando você volta ao aplicativo depois de usar outro aplicativo ou outra aba do navegador: a lista é atualizada uma vez nesse momento.
-- O servidor não consegue enviar mudanças automaticamente ao dispositivo. Se dois dispositivos estiverem abertos lado a lado, saia do aplicativo e volte para ver as mudanças do outro.
+- As mudanças feitas em outro dispositivo (um chat que você iniciou no celular, por exemplo) aparecem quando você volta ao aplicativo de outro aplicativo ou aba do navegador: a lista atualiza uma vez nesse momento, assim como o chat aberto (suas mensagens e configurações, como o plano de fundo), suas configurações e o tema.
+- Mudar para a aba de um chat verifica novamente as configurações dele, para que um plano de fundo alterado em outro lugar apareça.
+- Um chat aberto na tela verifica a cada 15 segundos, e sempre que você volta a ele, se outro dispositivo adicionou um turno, um swipe ou uma edição à mensagem mais recente. Se isso aconteceu, os novos turnos aparecem sozinhos, e a lista de Chats também atualiza. A verificação espera enquanto este dispositivo escreve uma resposta ou salva uma mudança.
+- O servidor não consegue enviar outras mudanças ao seu dispositivo por iniciativa própria. Se dois dispositivos estão abertos lado a lado, saia do aplicativo e volte para ver as mudanças do outro nas configurações, nas mensagens antigas ou em outros chats.
 
 <a id="selecting-multiple-chats"></a>
 
@@ -129,8 +131,8 @@ Para manter o aplicativo rápido, a lista de chats não recarrega o tempo todo:
 2. Clique em cada chat que você quer. As linhas mostram uma caixa de seleção em vez de abrir o chat.
 3. Use a barra na parte de baixo, que mostra quantos chats estão selecionados.
 
-**Export** (exportar) baixa os chats selecionados como um único arquivo `.zip` com arquivos `.jsonl`. **Delete** pede a sua confirmação em uma caixa de diálogo **Delete Chats** (excluir chats) e depois remove os chats. Clique de novo no botão de marca de seleção para sair do modo de seleção. Trocar de aba também limpa a seleção.
+**Exportar** baixa os chats selecionados como um arquivo `.zip` de arquivos `.jsonl`. **Excluir** pede confirmação em uma janela **Excluir chats**, depois os remove, e uma mensagem **N chats excluídos** com **Desfazer** aparece por alguns segundos. **Desfazer** restaura todos eles; quando a mensagem fecha, a exclusão é permanente. Clique de novo no botão de marca de seleção para sair do modo de seleção. Trocar de aba também limpa a seleção.
 
 ## Chats recentes na tela inicial
 
-A tela inicial tem um widget **Recent chats** (chats recentes) com os seus chats mais recentes. Cada um mostra o nome, um selo do modo e a última mensagem. Clique em um chat para abri-lo. Sem nenhum chat, o widget mostra **Your chats will show here** (os seus chats vão aparecer aqui). Veja [Widgets da tela inicial](../home/welcome.md#home-widgets).
+A tela inicial tem um widget **Chats recentes** com os seus chats mais recentes. Cada um mostra o nome, um selo do modo quando foi usado pela última vez e o começo da última mensagem. Clique em um chat para abri-lo. Sem nenhum chat, o widget mostra **Os seus chats vão aparecer aqui**. Veja [Widgets da tela inicial](../home/welcome.md#home-widgets).

@@ -26,8 +26,8 @@
 
 开始之前：先从 **Library → Agents**(资料库 → 智能体) 安装智能体。见[智能体概览](agents-overview.md)。
 
-1. 在 Roleplay 聊天里打开 **Chat Settings**(聊天设置)。
-2. 找到 **Agents**(智能体) 一节，开启 **Enable Agents**(启用智能体)。
+1. 在 Roleplay 聊天里打开 **Chat settings**(聊天设置)。
+2. 找到 **Agents**(智能体) 一节，开启 **Enable agents**(启用智能体)。
 3. 点击 **Add Agent**(添加智能体)。
 4. 展开 **Writer Agents**(写作智能体) 分组，选择 **Knowledge Retrieval** 或 **Knowledge Router**。
 5. 在设置窗口里挑选知识源（见下文）。
@@ -70,7 +70,7 @@
 Knowledge Router 还能按含义而不只是按关键词来找候选条目。这要用到嵌入模型，也就是一个把文本转成数字、让 Marinara 能比较含义的小模型。不用它，路由照样能工作。
 
 1. 打开世界书编辑器，找到 **Semantic search (embeddings)**(语义搜索与嵌入)。
-2. 选一个带嵌入模型的账号。如果你在 **Connections**(连接) 的 **Defaults**(默认值) 区域里为 **Embeddings**(嵌入) 工作设置了账号，这里会自动替你选上它，除非你之前选过别的来源。
+2. 选一个带嵌入模型的账号。如果你在 **Connections**(连接) 的 **Jobs**(任务) 页面里为 **Embeddings**(嵌入) 工作设置了账号，这里会自动替你选上它，除非你之前选过别的来源。
 3. 使用和聊天账号相同的嵌入来源。维度不同的向量会被跳过。
 4. 点击向量化按钮。按钮会显示还有多少条目需要向量。**Re-vectorize all**(全部重新向量化) 会把每个条目都重做一遍。
 

@@ -7,7 +7,7 @@
 指示はキャラクターの外側からのものです。返信の内容を方向づけますが、チャットのメッセージとしては表示されません。
 
 1. メッセージ入力欄に、`/guided`と指示を入力します。
-2. <kbd>Enter</kbd>を押すか、**Send**をクリックします。
+2. **送信**をクリックするか、<kbd>Ctrl</kbd>+<kbd>Enter</kbd>(Macでは<kbd>Cmd</kbd>+<kbd>Enter</kbd>)を押します。Roleplayでは、**Enterで送信**がオンでなければ、<kbd>Enter</kbd>だけを押すと改行します。[Enterで送信](sending-and-streaming.md#send-on-enter)を参照してください。
 
 モデルは、指示した方向に沿って次の返信を書きます。たとえば次のとおりです。
 
@@ -51,7 +51,7 @@ Impersonateは、次の自分のメッセージを、ペルソナの口調でモ
 始める前に: ImpersonateはRoleplayのチャットでのみ動作します。Conversationでは「Impersonate is not available in Conversation mode.」と表示されます。Gameでも使えません。
 
 1. メッセージ入力欄に`/impersonate`と入力します。必要なら、続けて指示を書きます。
-2. <kbd>Enter</kbd>を押すか、**Send**をクリックします。
+2. **送信**をクリックするか、<kbd>Ctrl</kbd>+<kbd>Enter</kbd>(Macでは<kbd>Cmd</kbd>+<kbd>Enter</kbd>)を押します。Roleplayでは、**Enterで送信**がオンでなければ、<kbd>Enter</kbd>だけを押すと改行します。[Enterで送信](sending-and-streaming.md#send-on-enter)を参照してください。
 
 モデルが、ペルソナとして自分のメッセージを投稿します。たとえば次のように書くと、天気をたずねるメッセージが書かれます。
 
@@ -61,7 +61,7 @@ Impersonateは、次の自分のメッセージを、ペルソナの口調でモ
 
 短い別名は`/imp`です。Impersonateが書いたメッセージにも**Regenerate**が使えるので、別の版を作れます。
 
-投稿されたメッセージは自分のターンとして扱われるため、**エージェントをスキップ**がオンでない限り、自分で入力した場合と同じようにエージェントやトラッカーが動きます。**CYOAを方向づけに使う**がオンの状態でCYOAの選択肢を選ぶと、その直後にキャラクターの返答も要求します。それらが動く前に読んで編集したい場合は、Impersonateで下書きを作成します。
+投稿されたメッセージは自分のターンとして扱われるため、**この返信ではエージェントをスキップ**がオンでない限り、自分で入力した場合と同じようにエージェントやトラッカーが動きます。**物語の選択肢を方向づけに使う**がオンの状態でCYOAの選択肢を選ぶと、その直後にキャラクターの返答も要求します。それらが動く前に読んで編集したい場合は、Impersonateで下書きを作成します。
 
 ### まず下書きを作成する
 
@@ -69,7 +69,7 @@ Impersonateは、次の自分のメッセージを、ペルソナの口調でモ
 
 1. Roleplayチャットで**チャット設定**を開き、**なりすまし**セクションを探します。
 2. **結果の出力先**を**メッセージの下書き**にします。既定は**投稿する**です。
-3. `/impersonate`と、必要なら指示を入力し、<kbd>Enter</kbd>を押します。
+3. `/impersonate`と、必要なら指示を入力してから、**送信**をクリックするか、<kbd>Ctrl</kbd>+<kbd>Enter</kbd>を押します。
 
 下書きがメッセージ欄に順次表示されます。作成中は上に**次のメッセージを作成中…**と表示されます。そこにある**停止**か欄内の停止ボタンをクリックすると、そこまでの文章を残して止められます。完成後に編集して**送信**をクリックします。送信するまでは、上の行で次を選べます。
 
@@ -89,7 +89,7 @@ Impersonateは、次の自分のメッセージを、ペルソナの口調でモ
 
 **クイック返信**がオンなら、**送信**の隣のメニューにも両方があります。**なりすまし**は設定に従い、もう一方の操作は逆の動作をします。欄が空でも下書きを開始でき、その場合はモデルが発言内容を選びます。
 
-**CYOAを方向づけに使う**がオンで**結果の出力先**が**メッセージの下書き**の場合、CYOAの選択肢をクリックすると、その選択肢を指示として下書きを作成します。選択肢は送信するまで画面に残ります。
+**物語の選択肢を方向づけに使う**がオンで**結果の出力先**が**メッセージの下書き**の場合、CYOAの選択肢をクリックすると、その選択肢を指示として下書きを作成します。選択肢は送信するまで画面に残ります。
 
 ### Impersonateの設定
 
@@ -98,17 +98,17 @@ Impersonateは、次の自分のメッセージを、ペルソナの口調でモ
 | 項目 | 動作 |
 | --- | --- |
 | **結果の出力先** | **投稿する**はメッセージをすぐにチャットに追加します。**メッセージの下書き**はメッセージ欄に書き込み、自分で編集して送信できます。[まず下書きを作成する](#write-a-draft-first)を参照してください。既定：**投稿する**。 |
-| **Prompt Template**(プロンプトテンプレート) | impersonateのたびに送る任意の指示です。空のままにすると、チャット自身のプロンプト、または組み込みのデフォルトが使われます。`{{user}}`、`{{persona_description}}`、`{{impersonate_direction}}`を使えます。これらは、Marinaraが実際の文章に置き換えるプレースホルダーです。**Built-in default**を選ぶとデフォルトを読めます。**Copy built-in default to edit**でコピーを作って編集を始め、**Save as**で名前を付けてテンプレートを保存し、**Delete template**でテンプレートを削除します。 |
+| **プロンプトテンプレート** | impersonateのたびに送る任意の指示です。空のままにすると、チャット自身のプロンプト、または組み込みのデフォルトが使われます。`{{user}}`、`{{persona_description}}`、`{{impersonate_direction}}`を使えます。これらは、Marinaraが実際の文章に置き換えるプレースホルダーです。**Built-in default**を選ぶとデフォルトを読めます。**デフォルトをコピーして編集**でコピーを作って編集を始め、**Save as**で名前を付けてテンプレートを保存し、**Delete template**でテンプレートを削除します。 |
 | **Preset** | impersonateの返信にだけ使うプロンプトプリセットです。デフォルトは**Use chat default**です。[プリセット](../prompts/presets.md)を参照してください。 |
 | **Connection** | impersonateの返信に使うモデルです。より安価なモデルや速いモデルなどを選べます。デフォルトは**Use chat default**です。**Random**も選べます。[AIプロバイダーへの接続](../connections/connecting-to-a-provider.md)を参照してください。 |
-| **エージェントをスキップ** | Impersonate中にエージェント（トラッカー、ロアブックのルーターなど）を省略します。処理を速め、世界の状態の変更を防ぎます。既定はオフです。下書きでは常に省略します。[エージェント](../agents/agents-overview.md)を参照してください。 |
-| **Send Public Faces**(公開情報を送信) | Roleplayチャットでは、**Public Face**(公開情報)があるキャラクターは、名前とPublic Faceだけの形でimpersonateのプロンプトに入ります。そのため、こちらの返信では知り得る情報だけを使います。これは、そのカードが送るほかのすべての内容を置き換えます。対象はDescription、Personality、Backstory、Appearance、Scenario、System Prompt、会話例、RPG属性、Post-History Instructions、Depth Promptです。Public Faceが空のキャラクターは、カード全体を保持します。impersonateのプリセットやプロンプトテンプレートに置いた`{{description}}`などのマクロは、引き続き指定された内容を送ります。**Regenerate**(再生成)は、メッセージを書いたときの設定を保持します。デフォルトはオフです。[Cardタブ](../characters/creating-and-editing-characters.md#card-tab)を参照してください。 |
-| **Use CYOA as direction** | CYOA(choose your own adventure、選択肢で進む形式)の選択肢をクリックしたときに、それを投稿する代わりに、impersonateの指示として使います。デフォルトではオフです。**Settings → Chatting → Message Box**(設定 → チャットの動作 → メッセージ入力欄)で**Add CYOA choices to the message box instead of sending them**(CYOAの選択肢を送信せずメッセージ入力欄に追加する)がオンの場合、クリックしても文章がメッセージ欄に追加されるだけで、この設定は効果がありません。 |
+| **この返信ではエージェントをスキップ** | Impersonate中にエージェント（トラッカー、ロアブックのルーターなど）を省略します。処理を速め、世界の状態の変更を防ぎます。既定はオフです。下書きでは常に省略します。[エージェント](../agents/agents-overview.md)を参照してください。 |
+| **公開用の要約を送信** | Roleplayチャットでは、**公開用の要約**があるキャラクターは、名前と公開用の要約だけの形でimpersonateのプロンプトに入ります。そのため、こちらの返信では知り得る情報だけを使います。これは、そのカードが送るほかのすべての内容を置き換えます。対象はDescription、Personality、Backstory、Appearance、Scenario、System Prompt、会話例、RPG属性、Post-History Instructions、Depth Promptです。公開用の要約が空のキャラクターは、カード全体を保持します。impersonateのプリセットやプロンプトテンプレートに置いた`{{description}}`などのマクロは、引き続き指定された内容を送ります。**Regenerate**(再生成)は、メッセージを書いたときの設定を保持します。デフォルトはオフです。[Cardタブ](../characters/creating-and-editing-characters.md#card)を参照してください。 |
+| **物語の選択肢を方向づけに使う** | CYOA(choose your own adventure、選択肢で進む形式)の選択肢をクリックしたときに、それを投稿する代わりに、impersonateの指示として使います。デフォルトではオフです。**Settings → Chatting → Message Box**(設定 → チャットの動作 → メッセージ入力欄)で**Add CYOA choices to the message box instead of sending them**(CYOAの選択肢を送信せずメッセージ入力欄に追加する)がオンの場合、クリックしても文章がメッセージ欄に追加されるだけで、この設定は効果がありません。 |
 
 ### 1つのチャットにプロンプトを設定する
 
 1. `/impersonate_prompt`と入力し、続けてプロンプトを引用符で囲んで書きます。
-2. <kbd>Enter</kbd>を押します。
+2. **送信**をクリックするか、<kbd>Ctrl</kbd>+<kbd>Enter</kbd>を押します。
 
 ```text
 /impersonate_prompt "You will now play as my OC:"

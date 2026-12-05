@@ -21,15 +21,15 @@ Marinara nimmt dein Mikrofon oder deine Kamera in deinem Browser auf. Je nach Ei
 Bevor du anfängst: Du brauchst einen Conversation-Chat mit mindestens einem Charakter und ein Konto für das Modell, das die Antworten schreibt (siehe [Verbindung zu einem KI-Anbieter herstellen](../connections/connecting-to-a-provider.md)).
 
 1. Optional: Richte Text to Speech ein (siehe [Text to Speech einrichten](#set-up-text-to-speech)). Ohne es treten alle Charaktere nur als Text bei.
-2. Öffne den Chat und dann **Chat Settings → Agents → Calls**.
+2. Öffne den Chat und dann **Chat-Einstellungen → Agenten → Calls**.
 3. Schalte **Audio/Video Calls** an. Neben dem Namen der Conversation erscheint eine Anruf-Schaltfläche.
 4. Schalte **Call Audio Pipeline** an. Ohne sie startet kein Anruf, auch wenn du nur tippst oder zuhörst. Sie schaltet außerdem das Mikrofon frei.
 5. Wähle einen **Audio input mode** (unten).
 6. Klicke auf **Start call**.
 
-Wenn es nicht funktioniert hat: Siehst du „Conversation call audio is not enabled in Chat Settings“, ist **Call Audio Pipeline** aus. Es ist eine globale Einstellung, also schaltet sie das Einschalten in einem Chat für alle Conversation-Anrufe ein.
+Wenn es nicht funktioniert hat: Siehst du „Conversation call audio is not enabled in Chat settings“, ist **Call Audio Pipeline** aus. Es ist eine globale Einstellung, also schaltet sie das Einschalten in einem Chat für alle Conversation-Anrufe ein.
 
-Schließe bei einem neuen Chat zuerst den Einrichtungsassistenten ab und öffne dann die **Chat Settings** dieses Chats. Die Einstellungen für Calls erscheinen nur, wenn Calls installiert ist.
+Schließe bei einem neuen Chat zuerst die Einrichtungsseite ab und öffne dann die **Chat-Einstellungen** dieses Chats. Die Einstellungen für Calls erscheinen nur, wenn Calls installiert ist.
 
 Zwei Schalter sehen ähnlich aus, tun aber Verschiedenes:
 
@@ -38,13 +38,11 @@ Zwei Schalter sehen ähnlich aus, tun aber Verschiedenes:
 
 Der Hauptschalter **Commands** im selben Bereich muss für Befehle im Anruf an sein. Der Anruf selbst kann damit auch aus starten.
 
-<a id="set-up-text-to-speech"></a>
-
 ### Text to Speech einrichten
 
 Text to Speech legt fest, welche Charaktere mit welcher Stimme sprechen können. Lies [Text to Speech (TTS) einrichten](../media/tts-setup.md) für die vollständige Anleitung. Kurz gefasst:
 
-1. Öffne **Verbindungen** und klick im Bereich **Aufgaben** auf die Zeile **Stimme (Text to Speech)**.
+1. Öffne **Verbindungen** und klick auf der Seite **Aufgaben** auf die Zeile **Stimme**.
 2. Wähl ein Sprachmodell oder einen Sprachdienst. Damit wird Text to Speech eingeschaltet. Der Key und die Adresse kommen aus dem Konto dieses Modells.
 3. Klick auf das Zahnrad in der Zeile **Stimme (Text to Speech)**, um **Voice settings** zu öffnen.
 4. Wähl unter **Who speaks** eine **Shared voice**, oder gib Charakteren und Personas unter **Character and persona voices** eigene Stimmen. Stimmen pro Charakter machen Gruppenanrufe leichter zu verfolgen.
@@ -98,7 +96,7 @@ Das Soundboard hat vier eingebaute Töne, die du nicht löschen kannst: **Soft C
 
 ## Character Video Presence
 
-Dieser Teil ist optional und fortgeschritten. **Character video presence** ersetzt eine Standbild-Avatarkachel durch einen wiederholten KI-Videoclip des Charakters. Es ist standardmäßig aus. Der Schalter liegt unter **Chat Settings → Agents → Calls**.
+Dieser Teil ist optional und für Fortgeschrittene. **Character video presence** ersetzt eine statische Avatar-Kachel durch einen KI-generierten Clip des Charakters in Endlosschleife. Standardmäßig ist sie aus. Der Schalter liegt unter **Chat-Einstellungen → Agenten → Calls**.
 
 Bevor du anfängst: Füge unter **Connections** ein Konto vom Typ Video Generation hinzu und markiere es als **Default for Videos** oder wähle jedes Mal eines aus.
 
@@ -121,8 +119,6 @@ Schaltest du **Character video presence** aus, schaltet das auch beide aus. Clip
 
 Nur nötig für den Modus **Mic recording + Local Whisper**, oder wenn du einen eigenen Speech-to-Text-Server willst.
 
-<a id="download-local-whisper"></a>
-
 ### Local Whisper herunterladen
 
 Local Whisper wandelt deine Sprache auf dem Rechner, auf dem Marinara läuft, in Text um. Dein Mikrofon-Audio verlässt diesen Rechner dafür nicht. Der Text geht trotzdem als Teil des Anrufs an dein Modell. Es ist der zuverlässigste Mikrofonweg für Browser mit schwacher Spracherkennung, etwa Firefox.
@@ -141,13 +137,11 @@ Ein Papierkorbsymbol, **Delete Local Whisper**, entfernt das Modell. Calls zu de
 
 Wenn es nicht funktioniert hat: In einem Lite-Build von Marinara siehst du „Local Whisper is disabled in Lite mode. Use a full Marinara install to download and run the local speech model.“ Siehst du eine Meldung über die „native ONNX runtime“, fehlt die Sprach-Engine für deine Plattform. Installiere die Abhängigkeiten mit demselben Node-Build neu, mit dem du Marinara ausführst, und starte dann neu.
 
-<a id="use-your-own-speech-to-text-server"></a>
-
 ### Einen eigenen Speech-to-Text-Server nutzen
 
 Kommt Local Whisper mit deiner Sprache oder deinem Akzent schlecht zurecht, sende deine Stimme stattdessen an einen anderen Speech-to-Text-Server. Jeder Server, der das OpenAI-Speech-to-Text-Format akzeptiert (die Adresse `/audio/transcriptions`), funktioniert, ob du ihn selbst betreibst oder einen Dienst wie OpenAI oder Groq nutzt.
 
-1. Öffne **Verbindungen** und klick im Bereich **Aufgaben** auf das Zahnrad der Zeile **Diktat (Speech to Text)**. Dort findest du die Servereinstellungen für **Sprache zu Text**. Sie sind ausgeblendet, solange Calls nicht installiert ist.
+1. Öffne **Verbindungen** und klick auf der Seite **Aufgaben** auf das Zahnrad der Zeile **Diktat**. Dort liegen die Servereinstellungen für **Spracherkennung**. Solange Calls nicht installiert ist, sind sie ausgeblendet.
 2. Gib die **Server URL** ein, zum Beispiel `http://localhost:8000/v1`.
 3. Gib einen **API key** ein, wenn der Server einen braucht. Er wird verschlüsselt gespeichert und maskiert angezeigt.
 4. Gib den **Model**-Namen ein, den dein Server nutzt. Lass es leer, um `whisper-1` zu senden.
@@ -181,7 +175,7 @@ Eine globale Einstellung, die du in einem Chat änderst, ändert sich für jeden
 
 ## Befehle in einem Anruf
 
-Charaktere nutzen im Anruf dieselben verborgenen Befehle wie in normalen Nachrichten. Jeder braucht seinen Schalter unter **Chat Settings → Agents → Commands** und den Hauptschalter **Commands** an. Siehe [Wählen, welche Commands ein Charakter nutzen darf](getting-started.md#choose-which-commands-a-character-can-use). Sie laufen still und werden nie gesprochen.
+Charaktere verwenden in einem Anruf dieselben versteckten Befehle wie in normalen Nachrichten. Dafür müssen jeweils ihr Schalter unter **Chat-Einstellungen → Agenten → Befehle** und der Hauptschalter **Befehle** an sein. Siehe [Wählen, welche Commands ein Charakter nutzen darf](getting-started.md#choose-which-commands-a-character-can-use). Sie laufen im Hintergrund und werden nie vorgelesen.
 
 Zwei Extras funktionieren in einem Anruf: **Soundboard** (ein Charakter spielt einen Soundboard-Ton ab) und Verlassen oder Beenden (ein Charakter verlässt den Anruf oder beendet ihn für alle). **Notes** und **Influence** erscheinen nur, wenn der Chat einen verbundenen Chat hat (siehe [Eine Conversation mit einem Roleplay oder Game verknüpfen](../chats/connected-chats.md)). Ein Selfie braucht ein **Selfie model** (siehe [Selfies](selfies.md)). Manche Befehle fügen dem Anruf-Chat einen kleinen Eintrag hinzu, etwa „sent a selfie“ mit dem Bild.
 
@@ -204,6 +198,6 @@ Endet ein Anruf, erscheint in der Conversation eine Karte. Ihr Titel lautet **Ca
 ## Verwandte Anleitungen
 
 - [Text to Speech (TTS) einrichten](../media/tts-setup.md)
-- [Eingebautes Modell einrichten](../connections/local-model.md)
+- [Sidecar einrichten](../connections/local-model.md)
 - [Charakter-Sprites (Ausdrücke und Ganzkörper)](../characters/sprites.md)
 - [Conversation Mode: Erste Schritte](getting-started.md)

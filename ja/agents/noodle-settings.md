@@ -174,7 +174,7 @@ Noodleは、初回のプロフィールを用意する前にアクティブな�
 Noodleとチャットは、2つの方向でコンテキストを共有できます。片方をオンにしても、もう片方はオンになりません。
 
 - **Carryover to chats**(チャットへの引き継ぎ)はNoodleの設定にあり、Noodleのアクティビティーをチャットへ送ります。[Carryover](#carryover)を参照してください。
-- **Allow Noodle references**(Noodleでの参照を許可)は、チャットのアクティビティーをNoodleへ送る、チャットごとのトグルです。チャット自身の設定の、**Connected Chats**(接続チャット)の近くにあります。[Chat Settingsの概要](../chats/chat-settings.md)を参照してください。デフォルトは**off**です。説明には「Timeline refreshes may include recent messages from this chat, with the chat name, mode, and participants stated in the prompt.」と書かれています。そのチャットで[Conversationのキャラクタースケジュール](../conversation/schedules.md)も動いている場合は、その物語でのキャラクターの現在の状態と行動(たとえば「currently dnd (At the office)」)も含まれ、そのチャットの中だけに適用されます。
+- **Allow Noodle references**(Noodleでの参照を許可)は、チャットのアクティビティーをNoodleへ送る、チャットごとのトグルです。チャット自身の設定の、**Connected Chats**(接続チャット)の近くにあります。[Chat settingsの概要](../chats/chat-settings.md)を参照してください。デフォルトは**off**です。説明には「Timeline refreshes may include recent messages from this chat, with the chat name, mode, and participants stated in the prompt.」と書かれています。そのチャットで[Conversationのキャラクタースケジュール](../conversation/schedules.md)も動いている場合は、その物語でのキャラクターの現在の状態と行動(たとえば「currently dnd (At the office)」)も含まれ、そのチャットの中だけに適用されます。
 
 どちらか一方だけでも、両方を一緒に使ってもかまいません。
 
@@ -231,6 +231,6 @@ Noodleとチャットは、2つの方向でコンテキストを共有できま�
 ## 関連ガイド
 
 - [Noodle: アプリ内のソーシャルタイムライン](noodle.md)
-- [Chat Settingsの概要](../chats/chat-settings.md)
+- [Chat settingsの概要](../chats/chat-settings.md)
 - [AIプロバイダーへの接続](../connections/connecting-to-a-provider.md)
 - [対応しているAIプロバイダー](../connections/providers-reference.md)

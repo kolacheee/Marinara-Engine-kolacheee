@@ -4,7 +4,7 @@ Ein Decision-Modell ist ein kleines Modell, das Marinara kurze Fragen zu deinem 
 
 Seine Antworten steuern, was Marinara tut, und erscheinen nie im Chat. Die Fragearten und Beispiele findest du unter [Was ein Decision-Modell beantworten kann](#what-a-decision-model-can-answer).
 
-Unser Rat: Lass es auf **None** (keines), wenn du unsicher bist. Willst du Decisions nutzen, nimm das eingebaute Modell, das du vielleicht schon hast, oder ein Chat-Modell auf einem Server, den du bereits betreibst. Beides kostet nichts extra.
+Unser Rat: Lass es auf **None**, wenn du unsicher bist. Wenn du Decisions möchtest, nutze Sidecar (das eingebaute Modell), falls du es bereits heruntergeladen hast, oder ein Chat-Modell auf einem Server, den du schon betreibst. Beides kostet nichts extra.
 
 ## Was ein Decision-Modell beantworten kann
 
@@ -63,8 +63,8 @@ Die Seite jedes eingebauten Decision-Modells zeigt zwei Zeilen:
 
 Lies vorher [Welche Möglichkeit passt?](#which-one-to-pick).
 
-1. Öffne **Library → Connections** (Bibliothek → Verbindungen). Der Bereich **Defaults** (Standardwerte) steht oben.
-2. Klick auf **Decision**. Eine Liste öffnet sich.
+1. Öffne **Bibliothek → Verbindungen** und klick unter **Hauptmodell** auf **Aufgaben ›**.
+2. Klick auf **Entscheidung**. **Modell für Entscheidung** öffnet sich.
 3. Wähle ein Modell. Die Liste hat drei Gruppen:
    - **None (decisions off)** ist der Standard. Es wird nichts gefragt, und die Felder für Aktivierungsfragen im Agenten-Editor bleiben deaktiviert.
    - **Built-in model** (eingebautes Modell) listet die Modelle, die Marinara auf deinem Rechner ausführt: **Built-in model**, **Built-in model (utility)** und **Built-in model (decisions)**. Nichts verlässt deinen Rechner.
@@ -81,7 +81,7 @@ Einträge, die gerade nicht antworten können, bleiben ausgegraut und mit Begrü
 
 ### Welche Möglichkeit passt?
 
-- **Ein Modell, das bereits im eingebauten Modell läuft.** Kostet nichts extra. Am besten für die meisten, die das eingebaute Modell nutzen.
+- **Ein Modell, das bereits in Sidecar läuft.** Kostet nichts extra. Am besten für die meisten, die Sidecar nutzen.
 - **Ein Chat-Modell auf deinem eigenen Server** (Ollama, LM Studio, llama.cpp oder ein anderer OpenAI-kompatibler Server). Kostet nichts extra. Gut, wenn dein Modell außerhalb von Marinara läuft, damit es nicht doppelt geladen wird.
 - **Ein gehostetes Decision-Modell** (TypeSafe, OpenRouter, NanoGPT oder Google Gemini). Wird pro Anfrage abgerechnet, und ein Zug kann mehrere auslösen. Ein NanoGPT-Abo enthält einige Decision-Modelle, und OpenRouter listet auch kostenlose Modelle auf. Gut für Handys und Rechner, auf denen kein lokales Modell läuft.
 - **Das eingebaute Decision-Modell.** Ein eigens dafür entwickeltes Decision-Modell, das Marinara herunterlädt und neben deinem Chat-Modell ausführt, mit eigenem Platz auf der Festplatte und eigenem Arbeitsspeicher. Die meisten laufen auf fast jedem Rechner, manche allein auf dem Prozessor. Die einzige Möglichkeit, Bilder und Clips anzusehen. Siehe [Marinara ein Decision-Modell installieren lassen](#let-marinara-install-a-decision-model).
@@ -94,11 +94,11 @@ Unter Android (Termux) werden nur JevK5 und Liquid d1 als **Built-in decision mo
 
 Schreib Presets, Karten und Agenten für „ein Decision-Modell“, niemals mit „benötigt Jev“. Eine Aussage, die Bilder anfordert, funktioniert auch mit einem Modell, das nur Text liest: Es bekommt allein den Text. Sie verwenden mit jedem Modell dieselbe Aussage-Syntax, aber Modelle können unterschiedlich antworten. Importierst du Inhalte, die Decisions nutzen, auch eigene Agenten und Installationen über Agent Organizer, zeigt Marinara einen Hinweis mit einem Link hierher. Beim Wiederherstellen eines vollständigen Profil-ZIP erscheint er nicht.
 
-## Das eingebaute Modell verwenden
+## Sidecar verwenden
 
-Hast du das eingebaute Modell heruntergeladen, kannst du es ohne Konto und ohne Kosten für Decisions verwenden. Siehe [Eingebautes Modell einrichten](local-model.md).
+Hast du Sidecar heruntergeladen, kannst du es ohne Konto und ohne Kosten für Decisions verwenden. In der Entscheidungsliste heißen seine Einträge **Built-in model**. Siehe [Sidecar einrichten](local-model.md).
 
-1. Klick auf der Connections-Seite im Bereich **Defaults** auf **Decision**.
+1. Klick auf der Seite **Aufgaben** auf **Entscheidung** (**Aufgaben ›** auf der Verbindungsseite).
 2. Wähle **Built-in model** (oder **Built-in model (utility)**, falls du eines hast).
 3. Klick auf das Zahnrad **Decision settings** und dann auf **Test**.
 
@@ -120,29 +120,29 @@ Die Ja/Nein-Wahrscheinlichkeiten eines allgemeinen Chat-Modells taugen für eine
 
 Läuft dein Chat-Modell in Ollama, LM Studio, llama.cpp oder einem anderen OpenAI-kompatiblen Server, kann es Decisions beantworten, ohne dass Marinara eine zweite Kopie lädt.
 
-1. Öffne **Library → Connections**, klick auf **Add connection** (Verbindung hinzufügen), öffne den Tab **Entscheidung** und wähle **Own decision server** (eigener Decision-Server). Gib dieselbe Adresse und denselben Key ein, die dein Chat-Modell verwendet. (Im klassischen Layout findest du am Modell unter **⋯** die Option **Use this model for decisions** (dieses Modell für Entscheidungen verwenden), die diese Angaben einträgt.)
+1. Öffne **Bibliothek → Verbindungen**, klick auf **Neue Verbindung**, öffne den Tab **Entscheidung** und wähle **Eigener Entscheidungsserver**. Gib dieselbe Adresse und denselben Key ein, die dein Chat-Modell verwendet. (Im klassischen Layout findest du am Modell unter **⋯** die Option **Dieses Modell für Entscheidungen verwenden**, die diese Angaben einträgt.)
 2. Wähle das Modell und klick dann auf **Test decision** (Entscheidung testen). Ein bestandener Test nennt, ob der Server Log-Wahrscheinlichkeiten geliefert hat und ob das Modell zuerst nachdenken musste. Klick auf **Done** (Fertig).
-3. Klick im Bereich **Defaults** auf **Decision** und wähle das neue Modell.
+3. Klick auf der Seite **Aufgaben** auf **Entscheidung** und wähle das neue Modell.
 
 Du kannst es auch selbst anlegen. Nimm ein Decision-Konto mit der Quelle **OpenAI-compatible chat model (Ollama, LM Studio, llama.cpp)**, derselben Adresse wie dein Chat-Konto (zum Beispiel `http://localhost:11434/v1` für Ollama) und dem Modellnamen, den der Server verwendet.
 
-Es wird gefragt wie das eingebaute Modell: ein Ja/Nein-Wort pro Aussage. Aussagen gehen einzeln hinaus, weil Marinara nicht wissen kann, wie viele Anfragen dein Server gleichzeitig bearbeitet. **Thinking** ist für ein Konto immer **Auto**. Ein Server auf einem anderen Rechner braucht `PROVIDER_LOCAL_URLS_ENABLED`. Siehe [Ein lokales oder selbst gehostetes Modell verbinden](local-self-hosted.md).
+Es wird gefragt wie Sidecar: ein Ja/Nein-Wort pro Aussage. Aussagen gehen einzeln hinaus, weil Marinara nicht wissen kann, wie viele Anfragen dein Server gleichzeitig bearbeitet. **Nachdenken** ist für ein Konto immer **Automatisch**. Ein Server auf einem anderen Rechner braucht `PROVIDER_LOCAL_URLS_ENABLED`. Siehe [Ein lokales oder selbst gehostetes Modell verbinden](local-self-hosted.md).
 
 ## Ein Decision-Konto einrichten
 
 Ein gehostetes Decision-Konto sendet die ausgewählten jüngsten Nachrichten und Aussagen an den Dienst und kann Geld kosten. Die Smart-Antwortreihenfolge sendet zusätzlich eine [Charakterliste](#what-the-model-sees).
 
-1. Öffne **Library → Connections** und klick auf **Add connection**.
+1. Öffne **Bibliothek → Verbindungen** und klick auf **Neue Verbindung**.
 2. Klick im Tab **Entscheidung** auf **TypeSafe** oder **Eigener Entscheidungsserver**. Für NanoGPT siehe [Über NanoGPT](#through-nanogpt). Für OpenRouter oder Google Gemini siehe [Über OpenRouter oder Google Gemini](#through-openrouter-or-google-gemini).
 3. Gib den **API key** ein oder bei **Own decision server** die **Server address** (Serveradresse). Klick auf **Connect** (Verbinden). Das Fenster schließt sich, und die Connections-Seite zeigt das neue Konto.
-4. Klick im Bereich **Defaults** auf **Decision** und wähle das neue Modell.
+4. Klick auf der Seite **Aufgaben** auf **Entscheidung** und wähle das neue Modell.
 5. Zum Testen klick auf der Connections-Seite auf das Modell, um **Edit model** zu öffnen, und dann in der Karte **Provider tests** (Anbietertests) auf **Test provider**. Ein Modell vom Typ **Own decision server** hat dort keine Schaltfläche **Test provider**. Klick stattdessen am Konto auf **⋯**, wähl **Edit account** (Konto bearbeiten) und klick auf **Test account** (Konto testen).
 
 Ein bestandener **Test provider** zeigt die Wahrscheinlichkeit, wie lange die Antwort gedauert hat, und das Zeitlimit des Kontos. **Test account** sagt nur, ob es funktioniert hat und wie lange es gedauert hat. Der Test wartet mindestens 10 Sekunden oder 5 Sekunden über ein längeres Limit hinaus. Hat die Antwort länger als das Limit gedauert, steht das im Ergebnis: Im Chat würde diese Antwort als keine Antwort zählen.
 
 Hat es nicht funktioniert, sieh unter [Fehlerbehebung](#troubleshooting) nach.
 
-Ein Decision-Modell hat diese Felder. Klick im Panel auf das Modell, um **Modell bearbeiten** zu öffnen, oder im Bereich **Standardwerte** auf das Zahnrad in der Zeile **Decision**, um **Decision settings** für das aktuelle Decision-Modell zu öffnen:
+Ein Decision-Modell hat diese Felder. Klick im Panel auf das Modell, um **Modell bearbeiten** zu öffnen, oder auf das Zahnrad **Decision settings** für das aktuelle Decision-Modell:
 
 | Feld | Was es bewirkt |
 | --- | --- |
@@ -158,7 +158,7 @@ TypeSafe sendet an `https://api.typesafe.ai`. Du kannst die **Base URL** durch e
 
 NanoGPT listet eigene Decision-Modelle wie Jev Latest auf und beantwortet sie über seine Decisions API mit deinem NanoGPT-Key. Manche sind im NanoGPT-Abo enthalten, die übrigen werden vom Guthaben abgerechnet.
 
-1. Verbinde NanoGPT wie gewohnt. Unter **Hinzufügen** listet auch der Typ-Chip **Entscheidung** den Anbieter auf.
+1. Verbinde NanoGPT wie gewohnt. Unter **Neue Verbindung** findest du es auch im Tab **Entscheidung**.
 2. Hake unter **In NanoGPT gefunden – verwenden für:** die Option **Entscheidung** an. Marinara wählt ein Decision-Modell, das in deinem Tarif enthalten ist, vorzugsweise Jev Latest.
 3. Um ein anderes zu wählen, klick am NanoGPT-Konto auf **⋯**, dann auf **Modell hinzufügen** und den Tab **Entscheidung**. Dort stehen nur Decision-Modelle. Eine Markierung **Tarif** kennzeichnet die Modelle in deinem Abo. Wähl eines und klick auf **Entscheidung testen**.
 
@@ -178,7 +178,7 @@ Bei einem OpenRouter-Konto folgen unter **Chat-Modelle** die Chat-Modelle, die L
 
 Ein vor dieser Version hinzugefügtes Konto zeigt anfangs möglicherweise keine **Decision-Modelle**, weil seine gespeicherte Modellliste älter ist. Klick auf die Aktualisieren-Schaltfläche in der Auswahl oder warte: Marinara aktualisiert gespeicherte Modelllisten einmal täglich.
 
-Ein eigenständiges **OpenRouter**-Decision-Konto, das du unter **Hinzufügen** angelegt hast, funktioniert weiterhin. Es fragt dieselbe API mit seinem eigenen Key.
+Ein eigenständiges **OpenRouter**-Decision-Konto, das du unter **Neue Verbindung** angelegt hast, funktioniert weiterhin. Es fragt dieselbe API mit seinem eigenen Key ab.
 
 Manche gehosteten Dienste antworten zeitweise langsamer als 1,5 Sekunden; dann wirken Decisions zufällig kaputt. Teste mehrmals und setz das Limit über die langsamste Antwort. Aussagen, die vor der Antwort gefragt werden, etwa die Decisions eines Presets oder die Aktivierungsfrage eines Agenten, der vor der Antwort läuft, können die Antwort jeweils bis zu dieser Dauer aufhalten.
 
@@ -295,7 +295,7 @@ Das **Built-in decision model** ist ein eigens dafür entwickeltes Decision-Mode
 
 | Modell | Download | Liest | Sprachen | Läuft auf |
 | --- | --- | --- | --- | --- |
-| **JevK5 4B** | Etwa 2,7 GB | Text | Englisch | Fast jedem Rechner: mit NVIDIA-, AMD-, Intel- oder Apple-Grafik oder allein auf dem Prozessor. Nutzt dieselbe Laufzeit wie das eingebaute Modell. |
+| **JevK5 4B** | Etwa 2,7 GB | Text | Englisch | Fast jedem Rechner: mit NVIDIA-, AMD-, Intel- oder Apple-Grafik oder allein auf dem Prozessor. Nutzt dieselbe Laufzeit wie Sidecar. |
 | **JevK5 2B** | Etwa 2 GB | Text | Englisch | Wie 4B. Schneller auf einem Prozessor oder einer kleinen Grafikkarte, etwas weniger genau. |
 | **Liquid d1 3B** | Etwa 2,3 GB | Text, Bilder | 16, darunter Japanisch, Chinesisch, Koreanisch, Deutsch, Spanisch und Russisch | Fast jedem Rechner. Die passende Wahl für Chats, die nicht auf Englisch sind. Kostenlos für Privatpersonen und Unternehmen mit weniger als 10 Millionen US-Dollar Jahresumsatz. |
 | **Valen-Decision 1.5 4B** | Etwa 5,8 GB | Text, Bilder | 8 geprüft | Linux auf einem 64-Bit-Prozessor von Intel oder AMD, nur auf dem Prozessor. |
@@ -311,10 +311,10 @@ Bevor etwas heruntergeladen wird, prüft Marinara, ob dein Rechner das Modell au
 
 ### Ein Modell installieren
 
-1. Öffne **Bibliothek → Verbindungen**. Klick unter **Auf diesem Gerät** auf **Built-in model (decisions)**. Du erreichst es auch über **Neue Verbindung → Integriertes Modell**.
+1. Öffne **Bibliothek → Verbindungen**. Klick unter **Auf diesem Gerät** auf **Entscheidungen**. Siehst du den Eintrag nicht, klick zuerst auf **… weitere auf diesem Gerät**.
 2. Wähl ein Modell in der Liste **Modell**. Darunter siehst du seine Beschreibung, dann **Answers** und **Reads** (siehe [Was auf einer Modellseite steht](#what-a-model-page-lists)), seine Sprachen und Lizenzen.
 3. Klick auf **Herunterladen** mit dem Namen und der Größe des Modells. Bestätige Größe, Hardwareeinschätzung und Lizenzen. Vorher wird nichts heruntergeladen.
-4. Klick auf **Für Entscheidung verwenden** oder wähle **Built-in model (decisions)** in der Zeile **Decision** im Kasten **Standardwerte**.
+4. Klick auf **Für Entscheidung verwenden** oder wähle auf der Seite **Aufgaben** für **Entscheidung** den Eintrag **Built-in model (decisions)**.
 
 Sobald ein Modell gelaufen ist, zeigt seine Seite auch **On this computer** mit den dort gemessenen Zeiten: für ein paar Chat-Züge, ein Bild und bei Modellen, die sie lesen können, einen Clip. Diese Zeiten stammen von deinem eigenen Rechner und zeigen dir deshalb, wie viel langsamer eine Aussage wird, wenn sie ein Bild anfordert.
 
@@ -354,5 +354,5 @@ Seine Wahrscheinlichkeiten sind kalibriert, deshalb passt die Standardschwelle 0
 - [Eigene Agenten erstellen](../agents/custom-agents.md)
 - [Bedingte Prompts](../prompts/conditional-prompts.md)
 - [Gruppenchats](../chats/group-chats.md)
-- [Eingebautes Modell einrichten](local-model.md)
+- [Sidecar einrichten](local-model.md)
 - [Verbindung zu einem KI-Anbieter herstellen](connecting-to-a-provider.md)

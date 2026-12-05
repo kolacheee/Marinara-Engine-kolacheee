@@ -4,13 +4,13 @@
 
 ## 账号列表
 
-页面在 **Defaults**(任务) 框下方以表格列出账号，包含 **Models**(模型)、**Status**(状态) 和 **Balance**(余额) 列。**On this device**(在此设备上) 下是[内置模型](local-model.md)。点击账号，会在下方显示已保存的模型，再点一次则折叠起来。模型行显示名称和徽章，比如它负责的工作（**Main**(主模型)、**Agents**(智能体)、**Images**(图片)）、**Custom settings**(自定义设置)、价格，或者订阅里包含的模型会显示 **Plan**(套餐)。本地或自托管账号还可能列出 **Default**(默认)，说明为“Whatever model the server has loaded”，且没有星标。见[使用服务器当前加载的模型](local-self-hosted.md#use-whatever-model-the-server-has-loaded)。
+页面在 **Main model**(主模型) 下方为每个账号显示一张卡片。卡片列出加了星标的模型，底部有 **Browse all … models**(浏览全部 … 个模型) 和 **Key, address, balance ›**(密钥、地址、余额 ›)。**On this device**(本设备上) 下是内置模型 [Sidecar](local-model.md)，以及 Marinara 在本机运行的其他组件。模型行显示名称和徽章，比如它负责的工作（**Main**(主模型)、**Agents**(智能体)、**Images**(图片)）、有专属设置的模型会显示 **tuned**(已调校)、价格，或者订阅里包含的模型会显示 **Plan**(套餐)。本地或自托管账号还可能列出 **Default**(默认)，说明为“Whatever model the server has loaded”，且没有星标。见[使用服务器当前加载的模型](local-self-hosted.md#use-whatever-model-the-server-has-loaded)。
 
-表格上方有：
+随着列表变长，卡片上方会出现更多工具：
 
-- **All kinds**(所有类型) 可以将列表限定为 **Chat**(聊天)、**Images**、**Video**(视频) 或 **Voice**(语音) 账号。
-- **Search accounts and models**(搜索账号和模型) 会随输入筛选列表。
-- 排序菜单提供 **Sort: Name**(排序：名称)、**Sort: Most models**(排序：模型最多) 和 **Sort: Recently changed**(排序：最近更改)。
+- **Search accounts and models**(搜索账号和模型) 会随输入筛选列表。有大约八个模型或三个账号时就会显示。
+- **All kinds**(所有类型) 可以将列表限定为 **Chat**(聊天)、**Images**、**Video**(视频) 或 **Voice**(语音) 账号。有不止一种类型时就会显示。
+- 创建文件夹后，会显示 **By account**(按账号) / **By folder**(按文件夹)（见[文件夹](#folders)）。
 
 有些账号能用到多家开发商的模型，比如 NanoGPT 或代理。它们的模型会分在 **via NanoGPT** 这样的标题下面。
 
@@ -32,15 +32,15 @@
 
 ## 星标模型
 
-星标用来标记想快速找到的模型。加了星标的模型会列在每个模型选择器靠上的 **Starred**(星标) 下：**Defaults** 框的 **Model for**(用于……的模型) 窗口、**Model for this chat**(此聊天的模型)，以及 **Chat Settings**(聊天设置) 和智能体编辑器里的模型字段。
+星标用来标记想快速找到的模型。加了星标的模型会列在每个模型选择器靠上的 **Starred**(星标) 下：**Jobs**(任务) 页面的 **Model for**(用于……的模型) 窗口、**Model for this chat**(此聊天的模型)，以及 **Chat settings**(聊天设置) 和智能体编辑器里的模型字段。
 
 要给模型加星标，点击模型行上的星标，或在账号的 **Add model** 列表里点它的星标。把某项工作交给模型，也会把它保存下来。
 
-要取消星标，再点一次它的星标。Marinara 会移除这个模型，并显示 **Undo**(撤销)，持续几秒。如果有聊天在用这个模型、它在 **Defaults** 里承担工作、有自己的设置，或者是所属账号的最后一个模型，它会留下来，只是去掉星标。提示消息会说明原因。
+要取消星标，再点一次它的星标。Marinara 会移除这个模型，并显示 **Undo**(撤销)，持续几秒。如果有聊天在用这个模型、它在 **Jobs** 页面里承担工作、有自己的设置，或者是所属账号的最后一个模型，它会留下来，只是去掉星标。提示消息会说明原因。
 
 ## 编辑和移除模型
 
-点击模型行可打开 **Edit model**(编辑模型)，里面有该模型的所有设置。**Export model**(导出模型) 会将它保存为文件（见[导出与导入](#export-and-import)）。要把某项工作交给模型，点击 **Defaults** 框里的那项工作，再在那里选择模型。
+点击模型行可打开 **Edit model**(编辑模型)，里面有该模型的所有设置。**Export model**(导出模型) 会将它保存为文件（见[导出与导入](#export-and-import)）。要把某项工作交给模型，点击 **Jobs** 页面（**Main model** 下方的 **Jobs ›**(任务 ›)）里的那项工作，再在那里选择模型。
 
 在电脑上，可以把模型行拖到某个聊天上，让这个聊天使用该模型。
 
@@ -51,7 +51,7 @@
 | 操作 | 作用 |
 | --- | --- |
 | **Edit model** | 打开模型的设置。 |
-| **Make default for…**(设为……的默认模型) | 把某项工作交给这个模型，效果和在 **Defaults** 里选它一样。勾号表示它已承担的工作。 |
+| **Make default for…**(设为……的默认模型) | 把某项工作交给这个模型，效果和在 **Jobs** 页面里选它一样。勾号表示它已承担的工作。 |
 | **Move to account…**(移到账号…) | 把模型移到另一个账号。之后它使用那个账号的密钥。它的名称、图片、工作和聊天都会跟着一起移过去，服务相关的选项会重置。 |
 | **Move to folder**(移至文件夹) | 把模型放进文件夹（见[文件夹](#folders)）。 |
 | **Duplicate**(复制) | 完整复制一份，设置相同，并打开副本。 |
@@ -74,13 +74,25 @@
 Shuffle 让聊天每写一条回复就换一个模型。用它可以把请求分摊到多个服务或多个模型上。
 
 1. 点击每个想放进池子的模型上的 **⋯**，选择 **Add to Shuffle**。
-2. 在聊天里，从聊天输入框打开 **Model for this chat**，或者打开 **Chat Settings → Connection → Model**(聊天设置 → 连接 → 模型)，然后选 **Shuffle**。
+2. 在聊天里，从聊天输入框打开 **Model for this chat**，或者打开 **Chat settings → Connection → Model**(聊天设置 → 连接 → 模型)，然后选 **Shuffle**。
 
 之后每条回复都会从你的 Shuffle 池里随机挑一个模型。
 
-如果某条回复挑中的模型失败了，而 **Main** 设置了 **If it fails**(失败时) 模型，就会改由那个模型写这条回复。一条通知会说明失败的是哪个模型以及简短原因，例如“key rejected”、“rate limited”或“not found”。这条回复会保留一个小小的 **Fallback**(后备) 标签。点按它或把鼠标指向它，就能再次看到同一行说明。
+### 让某些模型更常被选中
 
-在 **Model for this chat** 里选的模型只改变这个聊天。要更改新聊天用的模型，在 **Defaults** 框里设置 **Main**。
+池中的每个模型默认都有相同的选中概率，也可以为模型设置权重。想让一个模型负责大多数回复，其他模型偶尔换换口味时，就可以使用权重。
+
+1. 打开 **Settings → Advanced → Features**(设置 → 高级 → 功能)，开启 **Weighted Shuffle**(加权 Shuffle)。
+2. 在聊天里打开 **Model for this chat**，选择 **Shuffle**。
+3. 在池中每个模型旁的输入框里填写权重，然后按 <kbd>Enter</kbd> 或点击输入框外部。
+
+模型被选中的概率等于它的权重除以所有权重之和。权重为 1、4 和 2 时，三个模型平均每 7 条回复分别负责 1、4 和 2 条。输入框旁的百分比显示这一比例。模型正在等待审核，或其账号已关闭或需要密钥时，会显示 **Skipped**(已跳过)，而不是百分比，因为 Shuffle 不会选中它。把鼠标指向 **Skipped** 就能查看原因。
+
+新加入的模型权重为 1。权重可以是 0.001 到 1000 之间的任意数字。超出范围的值会变成最接近的有效值，例如 0 会变成 0.001。低于 0.1% 的比例显示为 `<0.1%`。要从池中移除模型，取消勾选即可。关闭 **Weighted Shuffle** 后，权重会保留，但不再使用，每个模型又会有相同的选中概率。
+
+如果某条回复挑中的模型失败了，而 **Main** 设置了 **If it fails**(失败时) 模型，就会改由那个模型写这条回复。一条通知会说明失败的是哪个模型以及简短原因，例如“key rejected”、“rate limited”或“not found”；如果服务返回了错误码，也会一并显示。这条回复会保留一个小小的 **Fallback**(后备) 标签。点按它或把鼠标指向它，就能再次看到同一行说明。
+
+在 **Model for this chat** 里选的模型只改变这个聊天。要更改新聊天用的模型，点击 Connections 页面顶部的 **Main model**。
 
 ## 经典布局
 

@@ -4,8 +4,8 @@ Narrative Director는 Roleplay(롤플레이) 채팅의 줄거리를 이끄는 �
 
 ## 채팅에 Narrative Director 추가하기
 
-1. 채팅 안의 슬라이더 버튼으로 **Chat Settings**(채팅 설정)를 열고 **Agents**(에이전트)로 이동하세요.
-2. **Enable Agents**(에이전트 활성화)를 켠 다음 **Narrative Director** 에이전트를 추가하세요.
+1. 오른쪽 위의 **Chat settings**(채팅 설정)를 열고 **Agents**(에이전트)로 이동하세요.
+2. **Enable agents**(에이전트 활성화)를 켠 다음 **Narrative Director** 에이전트를 추가하세요.
 
 이제 메시지 입력란 위에 **Push Story** 버튼이 나타나고, **Agents**에 **Narrative Director** 카드가 생깁니다. **Push Story**를 쓰거나 **Secret Plot**을 켜기 전까지 에이전트는 아무 일도 하지 않습니다.
 
@@ -20,7 +20,7 @@ Narrative Director는 Roleplay(롤플레이) 채팅의 줄거리를 이끄는 �
 3. 다음 메시지를 보내거나 새 답변을 생성하세요. AI는 그 답변 하나에 전개를 반영해 씁니다.
 4. 답변이 끝나면 **Push Story**는 저절로 꺼집니다.
 
-모드는 매번 이 메뉴에서 고릅니다. 기본 모드는 없으며, **Chat Settings**에도 모드 설정이 없습니다.
+모드는 매번 이 메뉴에서 고릅니다. 기본 모드는 없으며, **Chat settings**에도 모드 설정이 없습니다.
 
 보내기 전에 취소하려면 켜 둔 버튼을 다시 클릭하세요. "Push Story disarmed."라는 메시지가 보입니다.
 
@@ -30,7 +30,7 @@ Narrative Director는 Roleplay(롤플레이) 채팅의 줄거리를 이끄는 �
 
 **Secret Plot**은 숨겨 둔 장기 전개입니다. AI가 이야기가 어디로 갈지에 대한 비밀 계획을 품고 있습니다. 이 계획은 프롬프트에 들어가지만, 직접 열어 보지 않는 한 화면에 드러나지 않습니다. 기본값은 꺼짐입니다. **Push Story**와 달리 여러 답변에 걸쳐 작동하며, 정해진 주기마다 계획을 갱신합니다.
 
-1. **Chat Settings → Agents**를 열고 **Narrative Director** 카드를 찾으세요.
+1. **Chat settings → Agents**를 열고 **Narrative Director** 카드를 찾으세요.
 2. **Secret Plot** 토글을 켜세요. 설명 문구는 "Maintain a hidden long-term arc for this roleplay."입니다.
 3. 원하면 **Run Interval**(실행 간격)을 정하세요. 전개를 갱신하기까지 오가는 메시지(내 메시지와 AI의 메시지) 수입니다. 기본값은 8입니다. 1에서 100까지의 정수를 쓸 수 있습니다. 숫자가 작을수록 계획을 더 자주 갱신합니다.
 

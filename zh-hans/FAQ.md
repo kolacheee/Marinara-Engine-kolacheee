@@ -40,7 +40,7 @@ Android 上还可以[下载最新 APK](https://github.com/Pasta-Devs/Marinara-En
 
 ## Conversation 的日程用的时区怎么改？
 
-打开一个 Conversation，在 Chat Settings(聊天设置) 里选择 **Schedule timezone**(日程时区)。**Use device**(使用设备时区) 会把它重置为设备的时区。这是一个全局设置，对所有 Conversation 聊天生效，并会同步到连着同一个服务器的其他设备。见 [Conversation 模式：入门](conversation/getting-started.md)。
+打开一个 Conversation，在 Chat Settings(聊天设置) 里选择 **Schedule timezone**(日程时区)。说明末尾的 **使用设备时区** 会把它重置为设备的时区。这是一个全局设置，对所有 Conversation 聊天生效，并会同步到连着同一个服务器的其他设备。见 [Conversation 模式：入门](conversation/getting-started.md)。
 
 ## 每个 Conversation 聊天都有自己的日程吗？
 
@@ -50,9 +50,9 @@ Android 上还可以[下载最新 APK](https://github.com/Pasta-Devs/Marinara-En
 
 ## 用 Marinara 一定要有 API 密钥吗？
 
-用在线 AI 服务就需要。**API key**(API 密钥) 是 AI 服务发的一串秘密字符，Marinara 凭它使用你在那里的账号。开始聊天前至少要有一个账号。打开 **Connections**(连接)，点击 **Add**(添加)，选一个服务，粘贴密钥，再点击 **Connect**(连接)。见[连接 AI 服务商](connections/connecting-to-a-provider.md)。
+用在线 AI 服务就需要。**API key**(API 密钥) 是 AI 服务发的一串秘密字符，Marinara 凭它使用你在那里的账号。开始聊天前至少要有一个账号。打开 **资料库 → 连接**，点击 **新建连接**（手机上是 **新建**），选一个服务，粘贴密钥，再点击 **Connect**(连接)。见[连接 AI 服务商](connections/connecting-to-a-provider.md)。
 
-有些选项不需要密钥。订阅类选项（Claude、ChatGPT 和 Grok）通过命令行工具登录。**Built-in model**(内置模型) 在你的电脑上运行。见[内置模型设置](connections/local-model.md)。
+有些选项不需要密钥。**AI Horde** 不需要账号：Marinara 会填入匿名密钥。订阅类选项（Claude、ChatGPT 和 Grok）通过命令行工具登录。内置模型 **Sidecar** 在运行 Marinara 的电脑上运行，但它用于辅助任务，不用于聊天。见 [Sidecar 设置](connections/local-model.md)。
 
 ## 支持哪些 AI 服务商？
 
@@ -60,7 +60,13 @@ Marinara 支持 OpenAI、Anthropic、Google Gemini、OpenRouter 等众多文本�
 
 ## 用 Marinara 要花钱吗？
 
-Marinara 免费，费用由所用 AI 服务收取。有些选项可以免费试用：**Pollinations** 图片无需密钥，**Stable Horde** 图片免费，**AI Horde** 和 **BeaverNet** 免费运行聊天模型（见 [AI Horde](connections/providers-reference.md#ai-horde)），**设备端** 在自己的电脑上运行。订阅选项可以使用你已有的付费套餐。
+Marinara 免费。AI 服务通常收费：费用由所用服务收取，许多服务需要先充值，密钥才能使用。想免费开始：
+
+- **AI Horde** 免费运行聊天模型，也不需要注册。模型由志愿者运行，所以回复可能需要排队。**BeaverNet** 是另一个免费的志愿者网络。见 [AI Horde](connections/providers-reference.md#ai-horde)。
+- **OpenRouter** 有免费模型。需要注册免费账号，免费模型有每分钟和每天的请求次数限制。
+- 生成图片时，**Pollinations** 无需密钥，**Stable Horde** 免费。
+
+内置模型 **Sidecar** 不收费，但用于追踪器等辅助任务，不用于聊天。订阅选项可以使用你已有的付费套餐。见[连接 AI 服务商](connections/connecting-to-a-provider.md)。
 
 ## API 密钥安全吗？
 
@@ -75,7 +81,7 @@ Marinara 免费，费用由所用 AI 服务收取。有些选项可以免费试�
 世界书是一组世界设定。每个条目只在它的关键词出现在聊天里时，才会加入提示词。你可以：
 
 1. 在世界书编辑器里填写 **Linked Characters**(关联角色) 或 **Linked Personas**(关联用户角色)。之后，在任何有它们的聊天里，这本世界书都会生效。
-2. 打开 **Chat Settings → Lorebooks → Add Lorebook**(聊天设置 → 世界书 → 添加世界书)，把它挂到某一个聊天上。
+2. 打开 **聊天设置 → 世界书 → 添加世界书**，把它挂到某一个聊天上。
 3. 把单个条目限定给特定角色。
 
 见[世界书](lorebooks/overview.md)。
@@ -132,14 +138,14 @@ Professor Mari 是主页上的内置助手。她能讲解这个应用，也能�
 
 点击顶栏的 **Docs**(文档)。手机上的文档在 Library(资料库) 页面的最下方（右上角的叠层按钮）。经典布局中，点击主页书签里的 **Documentation**(文档)。在主页的常见问题里，也可以点击 **Open Documentation**(打开文档)。
 
-- 文档页面右上角的 **Search all guides**(搜索所有指南) 会搜索所有指南，并显示每篇里匹配的那一行。在打开的指南里，每处匹配都会高亮：按 <kbd>Enter</kbd> 或方向键在它们之间跳转。
+- 文档页面顶部的 **Search all guides**(搜索所有指南) 会搜索所有指南，并显示每篇里匹配的那一行。在打开的指南里，每处匹配都会高亮：按 <kbd>Enter</kbd> 或方向键在它们之间跳转。
 - **On this page**(本页内容) 列出所打开指南的各个章节。点击一项即可跳到那里。
 - **All guides**(所有指南) 按主题列出全部指南。指南末尾的 **Previous**(上一页) 和 **Next**(下一页) 会跳到相邻的指南。
 - 要用其他语言阅读指南，在 **Settings → General → Language → Documentation Language**(设置 → 常规 → 语言 → 文档语言) 里选择。
 
 ## 能换回旧布局吗？
 
-可以。在 **Settings → Appearance → Theme**(设置 → 外观 → 主题) 里关闭 **New layout (UI overhaul preview)**(新布局（界面改版预览）)。这个设置按浏览器分别保存，所以每台设备都能用最合适的布局。两种布局下，你的聊天、角色和设置都不变。
+可以。在 **Settings → Appearance → Theme**(设置 → 外观 → 主题) 里关闭 **新布局**。这个设置按浏览器分别保存，所以每台设备都能用最合适的布局。两种布局下，你的聊天、角色和设置都不变。
 
 ## 为什么聊天列表里没有我在另一台设备上开始的聊天？
 

@@ -322,6 +322,8 @@ Les types de fenêtre actuels comprennent notamment (cette liste est indicative,
 | `about-me-viewer`          | `AboutMeViewerModal`          | Consulter un About Me du mode Conversation |
 | `scene-prompt-preferences` | `ScenePromptPreferencesModal` | Réglages des préférences de prompt de scène |
 
+Quand utiliser une fenêtre modale : les réglages et les éditeurs s'affichent directement dans la page, jamais dans une fenêtre modale. Les rares fenêtres autorisées pour une action ponctuelle sont listées dans `DESIGN.md` § Windows (modals and popovers).
+
 Le schéma commun à toutes les fenêtres : elles acceptent `{ open, onClose }`, encapsulent leur contenu dans le composant de base `Modal`, passent par des mutations pour les appels d'API et affichent un état de chargement à partir de `mutation.isPending`.
 
 ### Système de panneaux (`components/panels/`)

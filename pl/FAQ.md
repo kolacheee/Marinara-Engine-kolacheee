@@ -2,8 +2,6 @@
 
 Krótkie odpowiedzi na częste pytania o aplikację Marinara Engine. Każda z nich prowadzi do przewodnika z pełnym opisem kroków.
 
-<a id="how-do-i-access-marinara-engine-from-my-phone-or-another-device"></a>
-
 ## Jak otworzyć aplikację Marinara Engine na telefonie lub innym urządzeniu?
 
 Marinara działa jako serwer na jednym komputerze, a otwiera się ją w przeglądarce. Skrypty startowe pozwalają innym urządzeniom dotrzeć do serwera, ale kontrola dostępu blokuje je, dopóki nie ustawisz logowania (nazwy użytkownika i hasła) na komputerze-hoście. Do tego czasu zdalne urządzenie widzi tylko stronę **Access blocked** (dostęp zablokowany).
@@ -24,8 +22,6 @@ W systemie Android możesz też [pobrać najnowszy plik APK](https://github.com/
 
 W aplikacji na system Android ekran uruchamiania oferuje opcje **Open in browser** (otwórz w przeglądarce), **Retry connection** (ponów połączenie) i **Install / Start Marinara**. Aby później zmienić wybór, użyj **Ustawienia → Wygląd → Układ → Otwórz program uruchamiający dla Androida (aplikacja lub przeglądarka)**. Starsze pliki APK logują się ręcznie pod adresem `/android-login`.
 
-<a id="can-i-play-with-other-people"></a>
-
 ## Czy mogę grać z innymi osobami?
 
 Tak. Opcjonalna gra wieloosobowa pozwala kilku osobom dzielić jedną sesję Conversation, Roleplay lub Game. Każdy uczestnik włącza ustawienie, a potem hostuje albo dołącza. Goście nie potrzebują klucza AI. Hasło nie czyni nieznanego gospodarza bezpiecznym. Przed włączeniem przeczytaj [konfigurację, ostrzeżenia i ograniczenia gry wieloosobowej](CONFIGURATION.md#optional-multiplayer).
@@ -40,19 +36,19 @@ Tak. Opcjonalna gra wieloosobowa pozwala kilku osobom dzielić jedną sesję Con
 
 ## Jak zmienić strefę czasową harmonogramów w trybie Conversation?
 
-Otwórz czat w trybie Conversation i wybierz opcję **Schedule timezone** (strefa czasowa harmonogramu) w panelu Chat Settings. **Use device** (użyj ustawień urządzenia) przywraca strefę czasową twojego urządzenia. To jedno globalne ustawienie dla wszystkich czatów w trybie Conversation, które synchronizuje się z innymi urządzeniami podłączonymi do tego samego serwera. Zobacz [Tryb Conversation: pierwsze kroki](conversation/getting-started.md).
+Otwórz czat w trybie Conversation i wybierz opcję **Strefa czasowa harmonogramu** w panelu Ustawienia czatu. **Użyj strefy czasowej urządzenia**, na końcu opisu tej opcji, przywraca strefę czasową twojego urządzenia. To jedno globalne ustawienie dla wszystkich czatów w trybie Conversation, które synchronizuje się z innymi urządzeniami podłączonymi do tego samego serwera. Zobacz [Tryb Conversation: pierwsze kroki](conversation/getting-started.md).
 
 ## Czy każdy czat w trybie Conversation ma własny harmonogram?
 
 Nie. Harmonogram należy do postaci, więc używa go każdy czat w trybie Conversation z tą postacią. Edytuj go w **Character Editor → Convo → Weekly schedule** (edytor postaci, Convo, harmonogram tygodniowy).
 
-Żeby w jednym czacie dostawać odpowiedzi od razu, wyłącz **Conversation schedules** (harmonogramy w trybie Conversation) w panelu Chat Settings tego czatu. Ręczne nadpisanie statusu, takie jak **dnd**, nadal obowiązuje i należy do postaci we wszystkich czatach. Użyj **clear**, żeby je usunąć.
+Żeby w jednym czacie dostawać odpowiedzi od razu, wyłącz **Conversation schedules** (harmonogramy w trybie Conversation) w panelu Ustawienia czatu tego czatu. Ręczne nadpisanie statusu, takie jak **dnd**, nadal obowiązuje i należy do postaci we wszystkich czatach. Użyj **clear**, żeby je usunąć.
 
 ## Czy do korzystania z aplikacji Marinara Engine potrzebny jest klucz API?
 
-Tak, w przypadku usług AI online. **Klucz API** to tajny kod od usługi AI, dzięki któremu Marinara może korzystać z twojego konta w tej usłudze. Przed rozpoczęciem czatu potrzebujesz co najmniej jednego konta. Otwórz **Connections** (Połączenia), kliknij **Add** (dodaj), wybierz usługę, wklej klucz i kliknij **Connect** (połącz). Zobacz [Łączenie z dostawcą AI](connections/connecting-to-a-provider.md).
+Tak, w przypadku usług AI online. **Klucz API** to tajny kod od usługi AI, dzięki któremu Marinara może korzystać z twojego konta w tej usłudze. Przed rozpoczęciem czatu potrzebujesz co najmniej jednego konta. Otwórz **Biblioteka → Połączenia**, kliknij **Nowe połączenie** (na telefonie **Nowe**), wybierz usługę, wklej klucz i kliknij **Połącz**. Zobacz [Łączenie z dostawcą AI](connections/connecting-to-a-provider.md).
 
-Niektóre opcje nie wymagają klucza. Opcje subskrypcyjne (Claude, ChatGPT i Grok) logują się przez narzędzie wiersza poleceń. **Built-in model** (model wbudowany) działa na twoim komputerze. Zobacz [Konfiguracja modelu wbudowanego](connections/local-model.md).
+Niektóre opcje nie wymagają klucza. **AI Horde** działa bez konta: Marinara wpisuje anonimowy klucz tej usługi. Opcje subskrypcyjne (Claude, ChatGPT i Grok) logują się przez narzędzie wiersza poleceń. **Sidecar**, model wbudowany, działa na komputerze, na którym działa Marinara, ale służy do zadań pomocniczych, a nie do prowadzenia czatów. Zobacz [Konfiguracja Sidecar](connections/local-model.md).
 
 ## Których dostawców AI obsługuje Marinara?
 
@@ -60,7 +56,13 @@ Marinara obsługuje OpenAI, Anthropic, Google Gemini, OpenRouter i wiele innych 
 
 ## Czy za korzystanie z aplikacji Marinara Engine trzeba płacić?
 
-Marinara jest darmowa. Płacisz tyle, ile nalicza usługa AI. Część opcji można wypróbować bezpłatnie: obrazy **Pollinations** nie wymagają klucza, obrazy **Stable Horde** są darmowe, **AI Horde** i **BeaverNet** udostępniają darmowe modele czatu (zobacz [AI Horde](connections/providers-reference.md#ai-horde)), a **Na urządzeniu** działa na twoim komputerze. Opcje subskrypcyjne korzystają z płatnego planu, który możesz już mieć.
+Marinara jest darmowa. Usługa AI zwykle nie: płacisz tyle, ile nalicza, a wiele usług wymaga doładowania konta, zanim klucz zacznie działać. Żeby zacząć za darmo:
+
+- **AI Horde** udostępnia darmowe modele czatu i nie wymaga rejestracji. Modele uruchamiają wolontariusze, więc odpowiedzi mogą czekać w kolejce. **BeaverNet** to kolejna darmowa sieć wolontariuszy. Zobacz [AI Horde](connections/providers-reference.md#ai-horde).
+- **OpenRouter** ma darmowe modele. Potrzebujesz darmowego konta, a darmowe modele mają limity żądań na minutę i na dzień.
+- Do obrazów: **Pollinations** nie wymaga klucza, a **Stable Horde** jest darmowe.
+
+**Sidecar**, model wbudowany, nic nie kosztuje, ale służy do zadań pomocniczych, takich jak trackery, a nie do prowadzenia czatów. Opcje subskrypcyjne korzystają z płatnego planu, który możesz już mieć. Zobacz [Łączenie z dostawcą AI](connections/connecting-to-a-provider.md).
 
 ## Czy klucze API są bezpieczne?
 
@@ -75,14 +77,14 @@ Karta postaci to zapisany profil postaci AI: imię, awatar, osobowość, histori
 Lorebook to zbiór faktów o świecie. Każdy wpis trafia do promptu tylko wtedy, gdy w czacie pojawią się jego słowa wyzwalające. Możesz:
 
 1. Wypełnić pole **Linked Characters** (powiązane postacie) lub **Linked Personas** (powiązane persony) w edytorze lorebooka. Lorebook działa wtedy w każdym czacie z nimi.
-2. Otworzyć **Chat Settings → Lorebooks → Add Lorebook** (ustawienia czatu, lorebooki, dodanie lorebooka), żeby przypisać go do jednego czatu.
+2. Otworzyć **Ustawienia czatu → Lorebooki → Dodaj lorebook** (ustawienia czatu, lorebooki, dodanie lorebooka), żeby przypisać go do jednego czatu.
 3. Ograniczyć pojedyncze wpisy do wybranych postaci.
 
 Zobacz [Lorebooki](lorebooks/overview.md).
 
 ## Czym jest agent?
 
-Agent to opcjonalny pomocnik AI, który działa w trakcie czatu i zajmuje się jednym konkretnym zadaniem, na przykład śledzi scenę albo dodaje mapy. Świeża instalacja nie ma żadnych agentów. Otwórz **Biblioteka → Agenci**, wybierz agenta i zainstaluj go. Potem włącz go osobno dla każdego czatu w **Chat Settings**. Zobacz [Agenci](agents/agents-overview.md).
+Agent to opcjonalny pomocnik AI, który działa w trakcie czatu i zajmuje się jednym konkretnym zadaniem, na przykład śledzi scenę albo dodaje mapy. Świeża instalacja nie ma żadnych agentów. Otwórz **Biblioteka → Agenci**, wybierz agenta i zainstaluj go. Potem włącz go osobno dla każdego czatu w **Ustawienia czatu**. Zobacz [Agenci](agents/agents-overview.md).
 
 ## Jak skonfigurować Noodle?
 
@@ -94,7 +96,7 @@ Zwykle czat nie ma konta ani modelu, klucz API jest błędny albo na koncie sko�
 
 ## Dlaczego postać nie pamięta wcześniejszych wiadomości?
 
-Modele czytają naraz tylko ograniczoną ilość tekstu, więc w długich czatach stare wiadomości wypadają z pola widzenia. Pomagają w tym dwa narzędzia. **Memory Recall** przywraca pasujące starsze wiadomości, a podsumowania skracają stare wiadomości do streszczeń. Oba znajdziesz w **Chat Settings**. W długich czatach w trybie Roleplay użyj funkcji **Advanced Memory Recall** (zaawansowane przywoływanie pamięci) w **Chat Settings → Memory Recall**. Zobacz [Memory Recall i podsumowania czatu](agents/memory.md).
+Modele czytają naraz tylko ograniczoną ilość tekstu, więc w długich czatach stare wiadomości wypadają z pola widzenia. Pomagają w tym dwa narzędzia. **Memory Recall** przywraca pasujące starsze wiadomości, a podsumowania skracają stare wiadomości do streszczeń. Oba znajdziesz w **Ustawienia czatu**. W długich czatach w trybie Roleplay użyj funkcji **Advanced Memory Recall** (zaawansowane przywoływanie pamięci) w **Ustawienia czatu → Memory Recall**. Zobacz [Memory Recall i podsumowania czatu](agents/memory.md).
 
 ## Jak utworzyć kopię zapasową danych?
 
@@ -132,14 +134,14 @@ Tak. Dodaj konto do generowania obrazów, na przykład **Pollinations** (bez klu
 
 Kliknij **Docs** na górnym pasku. Na telefonie dokumentacja znajduje się na dole strony biblioteki (przycisk ze stosem w prawym górnym rogu). W klasycznym układzie kliknij **Dokumentacja** w zakładkach ekranu głównego. W sekcji FAQ na ekranie głównym możesz też kliknąć **Otwórz dokumentację**.
 
-- **Szukaj we wszystkich poradnikach**, w prawym górnym rogu strony dokumentacji, przeszukuje wszystkie poradniki i pokazuje pasujący wiersz każdego z nich. W otwartym poradniku każde trafienie jest podświetlone: naciśnij <kbd>Enter</kbd> lub strzałki, aby przechodzić między nimi.
+- **Szukaj we wszystkich poradnikach**, na górze strony dokumentacji, przeszukuje wszystkie poradniki i pokazuje pasujący wiersz każdego z nich. W otwartym poradniku każde trafienie jest podświetlone: naciśnij <kbd>Enter</kbd> lub strzałki, aby przechodzić między nimi.
 - **Na tej stronie** wyświetla sekcje otwartego poradnika. Kliknij jedną, aby do niej przejść.
 - **Wszystkie poradniki** wyświetla wszystkie poradniki według tematu. **Wstecz** i **Dalej** na końcu poradnika prowadzą do sąsiednich poradników.
 - Aby czytać poradniki w innym języku, wybierz go w **Ustawienia → Ogólne → Język → Język dokumentacji**.
 
 ## Czy mogę wrócić do starego układu?
 
-Tak. Wyłącz **Nowy układ (podgląd przebudowy interfejsu)** w **Ustawienia → Wygląd → Motyw**. Ustawienie jest zapisywane osobno dla każdej przeglądarki, więc każde urządzenie może używać układu, który mu najbardziej odpowiada. Twoje czaty, postacie i ustawienia pozostają takie same.
+Tak. Wyłącz **Nowy układ** w **Ustawienia → Wygląd → Motyw**. Ustawienie jest zapisywane osobno dla każdej przeglądarki, więc każde urządzenie może używać układu, który mu najbardziej odpowiada. Twoje czaty, postacie i ustawienia pozostają takie same.
 
 ## Dlaczego lista czatów nie pokazuje czatu rozpoczętego na innym urządzeniu?
 

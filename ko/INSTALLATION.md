@@ -24,6 +24,7 @@ Android에서 Marinara는 휴대폰에 작은 Linux 시스템을 만들어 주�
 
 ## 필요한 것
 
+- 설치 후 답변을 작성할 AI 서비스를 추가해야 합니다. Marinara는 무료지만 대부분의 AI 서비스는 사용량에 따라 요금을 청구합니다. AI Horde와 OpenRouter의 무료 모델로 무료로 시작할 수 있습니다. [AI 제공자에 연결하기](connections/connecting-to-a-provider.md)를 참고하세요.
 - 소스에서 실행하려면 **Node.js** 24, 25 또는 26과 **Git**이 필요합니다. Node.js는 앱을 실행합니다. Git은 코드를 다운로드하고 업데이트합니다. 두 프로그램의 다운로드 링크는 각 플랫폼 가이드에 있습니다.
 - Docker나 Podman에는 Node.js가 필요 없습니다. 권장하는 Compose 설정은 프로젝트 파일을 다운로드할 때 Git을 한 번 사용합니다.
 

@@ -14,15 +14,13 @@ ComfyUIを家庭内ネットワークの別のコンピューターで動かし�
 
 ## Marinaraの接続を作る
 
-1. **Library → Connections**(ライブラリー → 接続)を開き、**Add connection**(接続を追加)をクリックします。**Image**(画像)タブで、ローカルサーバーなら**ComfyUI**、RunPodのエンドポイントなら**RunPod Serverless (ComfyUI)**を選びます。
+1. **Library → Connections**(ライブラリー → 接続)を開き、**新しい接続**をクリックします。**Image**(画像)タブで、ローカルサーバーなら**ComfyUI**、RunPodのエンドポイントなら**RunPod Serverless (ComfyUI)**を選びます。
 2. ローカルのComfyUIでは、そのアドレス(`http://127.0.0.1:8188`)を入力します。ComfyUIの手前にあるプロキシが要求する場合を除き、APIキーは不要です([認証付きプロキシを使う](#use-an-authenticated-proxy)を参照)。**ComfyUI workflow (optional)**(ComfyUIワークフロー、任意)欄が空のときは、Marinaraが内蔵の基本的なtext-to-imageワークフローを使います。
 3. RunPodでは、APIキーと**RunPod endpoint ID**(RunPodのエンドポイントID)を入力します。カスタムワークフローが必須です。
 4. 画像モデルで**Local image defaults**(ローカル画像のデフォルト設定)を設定します。ここで指定した値が、ワークフロー内の対応するプレースホルダーに入ります。
 5. ワークフローを貼り付けて保存し、**Test image**(画像をテスト)をクリックします。
 
 うまくいかなかった場合は、[トラブルシューティング](#troubleshooting)を参照してください。
-
-<a id="use-an-authenticated-proxy"></a>
 
 ## 認証付きプロキシを使う
 
@@ -46,8 +44,6 @@ ComfyUI自体にはログイン機能がありません。ComfyUIの手前にあ
 7. 書き出された`.json`ファイルをテキストエディターで開きます。
 
 API形式のワークフローは、通常のビジュアルエディターのワークフローとは別物です。トップレベルのキーがノードIDになっていて、各ノードは通常`class_type`と`inputs`を持ちます。必ずAPI版をエクスポートしてください。エディターの見た目のレイアウトを含む通常のワークフローファイルを貼り付けてはいけません。
-
-<a id="comfyui-video-workflows"></a>
 
 ## ComfyUIの動画ワークフロー
 
@@ -168,8 +164,6 @@ RunPodのワークフローはbase64の生データのプレースホルダー�
 
 汎用のワークフロー1つで済ませるより結果が安定しやすくなりますが、モデルごとにJSONのコピーを個別に持つことに変わりはありません。ComfyUIでそのキャラクターのワークフローを変更したら、その接続について、エクスポート、編集、コピー、貼り付けの手順をもう一度行ってください。
 
-<a id="troubleshooting"></a>
-
 ## トラブルシューティング
 
 | 問題                                             | 確認すること                                                                                                                                                                                                                  |
@@ -183,7 +177,7 @@ RunPodのワークフローはbase64の生データのプレースホルダー�
 | 参照画像のノードが失敗する                       | 通常のローカルの**LoadImage**ノードには`%reference_image_name...%`のプレースホルダーを使います。base64の生データは、それ専用のノードでのみ使い、Marinaraの機能が実際に参照画像を渡したかどうかも確認します。                |
 | リモートやLANのComfyUIのURLがブロックされる      | 画像の接続では`IMAGE_LOCAL_URLS_ENABLED`を有効にします。ComfyUIがネットワークインターフェイスで待ち受けるように設定し、ホストのファイアウォールも確認します。認証のないComfyUIサーバーをインターネットに公開しないでください。 |
 | ComfyUIが401または403を返す                      | ComfyUIの手前にあるプロキシがリクエストを拒否しました。プロキシの認証情報を**API key**(APIキー)に、追加のヘッダーを**Custom Request Headers**(カスタムリクエストヘッダー)に入力してから、もう一度**Test image**(画像をテスト)を実行します。[認証付きプロキシを使う](#use-an-authenticated-proxy)を参照してください。 |
-| エラー: `Outbound response exceeded N bytes`     | 応答が設定された上限(デフォルトは30 MiB)を超えました。画像に埋め込まれたワークフローや参照画像のメタデータが原因になることがあります。ComfyUIでメタデータをオフにするか、Marinaraの`.env`で`IMAGE_GEN_MAX_RESPONSE_BYTES`を大きくしてMarinaraを再起動します。 |
+| エラー: `Outbound response exceeded N bytes`     | 応答がメモリー上の上限(デフォルトは30 MiB)を超えました。画像に埋め込まれたワークフローや参照画像のメタデータが原因になることがあります。ComfyUIでメタデータをオフにするか、Marinaraの`.env`で`IMAGE_GEN_MAX_RESPONSE_BYTES`を大きくしてMarinaraを再起動します。 |
 | 時間のかかる画像生成がタイムアウトする           | Marinaraの`.env`で`COMFYUI_GEN_TIMEOUT`を大きくします。単位は秒で、デフォルトは`2400`です。                                                                                                                              |
 | 時間のかかる動画生成がタイムアウトする           | Marinaraの`.env`で`VIDEO_GEN_TIMEOUT_MS`を大きくします。単位はミリ秒で、デフォルトは`1800000`(30分)です。                                                                                                                |
 | 生成中にGPUメモリーが不足する                      | 画像のサイズやモデルのサイズを下げる、ローカルの言語モデルを解放する、リモートの言語モデルを使う、ComfyUIを別のデバイスへ移す、といった方法で対処します。                                                                      |

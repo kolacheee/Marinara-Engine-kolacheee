@@ -18,7 +18,7 @@ Peek Prompt(查看提示词) 会原样显示 Marinara Engine 为一条回复发�
 从输入框打开，这种方式在还没有任何 AI 回复时也能用：
 
 1. 在消息框里原样输入这段文字：`{{prompt}}`
-2. 按 <kbd>Enter</kbd> 或点击 **Send**(发送)。
+2. 点击 **Send**，或按 <kbd>Ctrl</kbd>+<kbd>Enter</kbd>（Mac 上是 <kbd>Cmd</kbd>+<kbd>Enter</kbd>）。在 Roleplay 中，单按 <kbd>Enter</kbd> 会换行，除非开启了 **按 Enter 发送**。
 
 Marinara 不会发出消息，而是清空输入框并打开这个窗口。`{{prompt_preview}}` 和 `{{preview_prompt}}` 效果相同。
 
@@ -34,11 +34,11 @@ Marinara 不会发出消息，而是清空输入框并打开这个窗口。`{{pr
 | **Prompt Preview** | 一般的预览。 |
 | **Decision test preview** | 用一次决策测试的答案拼装出的提示词。它没有发给聊天模型。 |
 
-角标下面是一个信息面板，可以显示服务商和模型、估算的 Token 数，回复完成后还会显示真实的提示词 Token 数。Token 是一小段文本，模型统计长度时数的是 Token，不是单词。面板还会用标签列出这次用到的取值，比如 **Temperature**(温度)、**Max Output Tokens**(最大输出 Token 数)、**Thinking**(思考)、**Reasoning**(推理)、**Verbosity**(详细度)、**Service Tier**(服务层级) 和 **Assistant Prefill**(助手预填)，以及 **Top P**、**Top K** 和 **Min P** 这类采样取值。**Service Tier**、**Assistant Prefill** 这类标签和采样取值都属于高级模型设置，刚开始可以先不管。如果第一个模型失败、由你的备用模型写出了回复，面板会写明失败的模型和一个简短的原因，比如“key rejected”或“rate limited”。
+角标下面是一个信息面板，可以显示账号和模型（自建服务器会显示它在 **连接** 页面上的名字，比如 KoboldCpp）、估算的 Token 数，回复完成后还会显示真实的提示词 Token 数。对于回复，还会显示回复消耗的 Token 数和结束原因：**达到输出上限（最大输出 Token 数），已截断**、**已完成：回复结束或遇到停止字符串**、**遇到停止字符串，已停止** 等。多数本地服务器会把遇到停止字符串报告为正常结束。Token 是一小段文本，模型统计长度时数的是 Token，不是单词。面板还会用标签列出这次用到的取值，比如 **Temperature**(温度)、**Max Output Tokens**(最大输出 Token 数)、**Thinking**(思考)、**Reasoning**(推理)、**Verbosity**(详细度)、**Service Tier**(服务层级) 和 **Assistant Prefill**(助手预填)，以及 **Top P**、**Top K** 和 **Min P** 这类采样取值。**Service Tier**、**Assistant Prefill** 这类标签和采样取值都属于高级模型设置，刚开始可以先不管。如果第一个模型失败、由你的备用模型写出了回复，面板会写明失败的模型和一个简短的原因，比如“key rejected”或“rate limited”。
 
 窗口其余部分就是提示词本身，分成一个个可折叠的区块，每个区块都有各自的粗略 Token 估算。聊天消息统一归在 **Chat History**(聊天记录) 下。如果看的是已保存的真实请求，服务商可能把好几轮聊天合并进了同一个块，所以要逐个展开才能看到全部文字。点击区块标题即可展开或收起。
 
-有些文字会按聊天深度插入：**Author's Note**(作者备注) 和设为 **@Depth** 的 World Info 条目。**Post-processing messages**(后处理消息) 设为 **Apply**(应用)（默认值）时，这些文字会随附近的用户消息一起发给模型，所以会出现在一条 **You**(你) 消息里。Peek 会在其中用独立标题标出它们，比如 **Author's Note · sent inside your message**(作者注释 · 随你的消息一起发送) 或 **World Info @depth 4 · sent inside your message**(世界信息 @depth 4 · 随你的消息一起发送)。设为 **Don't apply**(不应用) 时，则会作为独立的 **System**(系统) 消息发送。
+有些文字会按聊天深度插入：**Author's Note**(作者备注)、设为 **@Depth** 的 World Info 条目，以及角色的 **深度提示词**。**Post-processing messages**(后处理消息) 设为 **Apply**(应用)（默认值）时，这些文字会并入插入位置前的那条消息发给模型，无论那条消息来自你还是 AI，因此会出现在对应的 **You**(你) 或 AI 消息里。Peek 会在其中用独立标题标出它们，比如 **作者注释 · 在此消息内发送** 或 **世界信息 @depth 4 · 在此消息内发送**。**历史记录后指令** 也会以同样方式并入最后一条消息。如果没有合适的消息可以容纳这些文字（比如在工具调用之后，或紧接在分段历史的较早部分之后，而这部分必须保持不变才能用于缓存），就会把这些文字作为一条独立的用户消息发送。设为 **Don't apply**(不应用) 时，则会作为独立的 **System**(系统) 消息发送。
 
 **Exact Text Model Request** 是那条回复当时原样发出的请求。它保存在回复结束后运行的一切操作之前，比如自动摘要或隐藏消息，所以里面可能有下一条回复收不到的消息。点击 **Show current context**(显示当前上下文)，就会按聊天现在的状态拼装提示词，但不会发送。点击 **Show sent request**(显示已发送的请求) 即可返回。
 
@@ -75,8 +75,6 @@ Marinara 发现回复质量差的可能原因时，窗口会在提示词上方�
 然后对症处理：修改角色卡、调整世界书条目，或者更改生成设置。见[生成参数](../prompts/generation-parameters.md)。
 
 想看一条被引导的回复背后用了什么方向，就用消息上的 **Stored guidance**(已保存的引导)。见[引导生成与 Impersonate](guided-and-impersonate.md#read-stored-guidance)。
-
-<a id="testing-decision-statements"></a>
 
 ## 测试 Decision 语句
 

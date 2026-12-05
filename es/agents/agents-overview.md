@@ -13,15 +13,15 @@ Una instalación nueva no tiene agentes opcionales. Instálalos desde **Library 
 Antes de empezar: instala primero el agente. Abre **Library → Agents**, busca el agente en **Available** (Disponibles) y haz clic en **Get** (Obtener). Consulta [Instalar y actualizar agentes](#install-and-update-agents).
 
 1. Abre el chat.
-2. Abre **Chat Settings** (Ajustes del chat) y busca la sección **Agents** (Agentes).
-3. Activa **Enable Agents** (Activar agentes). Este es el interruptor maestro: cuando está desactivado, no se ejecuta ningún agente en este chat.
+2. Abre **Ajustes del chat** y busca la sección **Agents** (Agentes).
+3. Activa **Activar agentes**. Este es el interruptor maestro: cuando está desactivado, no se ejecuta ningún agente en este chat.
 4. Haz clic en **Add Agent** (Añadir agente), abre el grupo al que pertenece el agente (como **Writer Agents** o **Misc Agents**) y elígelo.
 
 Los agentes que añadiste aparecen como activos, cada uno con un pequeño botón para quitarlo. Puedes añadir o quitar agentes en cualquier momento.
 
 > **Nota:** Cada modo de chat muestra solo los agentes que funcionan en ese modo. En Conversation, los juegos instalados aparecen en el selector de juegos y **Calls** añade controles a la barra de herramientas. En Game Mode, elige los agentes al crear la partida o añádelos más tarde.
 
-Si un agente no se ejecutó, comprueba que **Enable Agents** esté activado, que el agente esté activo en este chat y que su modo coincida con tu chat.
+Si un agente no se ejecutó, comprueba que **Activar agentes** esté activado, que el agente esté activo en este chat y que su modo coincida con tu chat.
 
 ### Más controles en la sección Agents
 
@@ -30,17 +30,17 @@ Estos controles están en la misma sección **Agents**.
 - **Agent Menus** (Menús de agentes, solo en Roleplay): haz clic en el nombre de un agente para ir directamente a sus ajustes.
 - **Trackers Control** (Control de trackers, solo en Roleplay): una tarjeta cerrada con las opciones de los trackers (agentes de seguimiento) que se indican abajo.
 - **Agent Suite**: abre un visor donde lees y editas lo que los agentes guardaron para este chat.
-- **Review Agent Outputs** (Revisar resultados de los agentes): hace que los cambios en el lorebook (libro de trasfondo), el resumen y la tarjeta de personaje esperen tu aprobación. En Roleplay está dentro de **Trackers Control**. Consulta [Aprobaciones de agentes y el Agent Suite](approvals-and-agent-suite.md).
+- **Revisar salidas de los agentes**: hace que los cambios en el lorebook (libro de trasfondo), el resumen y la tarjeta de personaje esperen tu aprobación. En Roleplay está dentro de **Trackers Control**. Consulta [Aprobaciones de agentes y el Agent Suite](approvals-and-agent-suite.md).
 
 Opciones dentro de **Trackers Control**:
 
 - **Attach chat summaries** (Adjuntar resúmenes del chat): desactivado de forma predeterminada. Añade los resúmenes guardados del chat a las solicitudes de los agentes, incluidos los reintentos. No elimina los resúmenes de la respuesta principal ni detiene la generación de resúmenes. Los agentes con acceso completo al prompt principal (las instrucciones enviadas a la IA) pueden seguir leyendo los resúmenes ahí.
-- **Attach Lorebooks to Trackers** (Adjuntar lorebooks a los trackers): los trackers también reciben las entradas de lorebook usadas para la respuesta principal. Aparece en cuanto el chat tiene un tracker.
+- **Adjuntar lorebooks a los trackers**: los trackers también reciben las entradas de lorebook usadas para la respuesta principal. Aparece en cuanto el chat tiene un tracker.
 - **Individual tracker schedule** (Programación individual de trackers): impide que un tracker se ejecute después de cada respuesta. Lo ejecutas a mano desde el HUD (la superposición de estado en pantalla en Roleplay).
 
 ### Dar a un agente un lorebook de referencia
 
-1. En **Chat Settings**, abre **Agents** y luego los ajustes del agente.
+1. En **Ajustes del chat**, abre **Agents** y luego los ajustes del agente.
 2. Activa **Attach lorebook for the specific agent** (Adjuntar un lorebook para este agente). Empieza desactivado.
 3. Elige un libro en **Reference lorebook** (Lorebook de referencia).
 
@@ -56,14 +56,24 @@ Cada agente se ejecuta en un punto alrededor de tu respuesta, llamado su **pipel
 | **Parallel** | Al mismo tiempo que la respuesta. No puede cambiar la respuesta. | Reacciones del público en vivo |
 | **Post-Processing** | Después de la respuesta. Puede leer la respuesta, y los agentes de reescritura pueden editarla. | La mayoría de los trackers, limpieza de prosa, imágenes |
 
-<a id="tell-whether-an-agent-ran"></a>
-
 ## Saber si un agente se ejecutó
 
 - Los trackers escriben en el HUD y en los paneles de tracker. Si la hora, la ubicación, el estado de ánimo o las estadísticas cambiaron, un tracker se ejecutó.
-- **Agent activity** (Actividad de los agentes) en **Chat Settings** enumera notas breves de los agentes. Su icono gira mientras trabajan y muestra un punto cuando uno falla. Consulta [Agent activity](../roleplay/getting-started.md#agent-activity).
+- **Agent activity** (Actividad de los agentes) en **Ajustes del chat** enumera notas breves de los agentes. Su icono gira mientras trabajan y muestra un punto cuando uno falla. Consulta [Agent activity](../roleplay/getting-started.md#agent-activity).
 - **Prose Guardian** y **Continuity Checker** cambian el texto de la respuesta. Una respuesta limpiada o corregida significa que se ejecutaron.
 - Para un rastro completo, activa **Debug mode** (Modo de depuración) en **Settings → Advanced → Troubleshooting** (Configuración → Avanzado → Solución de problemas). Registra el prompt y la respuesta de cada agente en la consola del servidor, y las entradas de depuración de los agentes también aparecen en la consola del navegador. Las inyecciones de prompt guardadas en caché se muestran en la pestaña **Injections** (Inyecciones) de **Agent activity**.
+
+## Ver qué modelo usa cada agente
+
+Cada agente del panel **Agentes** muestra el modelo que usa al ejecutarse, para que puedas comprobarlos todos sin abrir sus editores. Con un chat abierto, el grupo **En este chat** muestra los agentes de ese chat.
+
+- La etiqueta anterior al modelo indica de dónde viene. **Valor propio** es el **Model override** (Modelo alternativo) del propio agente. **Heredado** es el modelo con la tarea **Agentes** en **Conexiones**, o el modelo del chat. **Valor propio del chat** es un modelo elegido para este agente en los ajustes de este chat.
+- **Si falla** indica el modelo configurado para tomar el relevo cuando falla el modelo del agente, o **ninguno**. Muestra lo que configuraste, que puede ser distinto del modelo que respondió la última vez.
+- **Salida máxima** es la mayor cantidad de tokens (pequeños fragmentos de texto) que el agente puede escribir en una respuesta. Cuando el modelo permite menos, la fila muestra ese número menor junto al que configuraste. **Contexto** indica cuántos mensajes recientes del chat lee el agente.
+- **Modelo: N/A** identifica a un agente cuyo propio flujo de trabajo o paquete elige el modelo, como **Gacha Forge**, o a uno que no hace llamadas a modelos, como **3D Avatars**.
+- Un aviso de **Omitido** significa que el agente no se ejecuta hasta que corrijas su modelo.
+
+Cuando falla el modelo de un agente y el modelo de **Si falla** toma el relevo, un aviso indica los agentes, el modelo que falló con su código de error y el modelo que tomó el relevo. **Corregir** abre **Conexiones**. **Ajustes del agente** abre el agente. Cuando varios agentes compartían la solicitud, **Panel de agentes** abre la lista en su lugar.
 
 ## Vigilar el costo
 
@@ -72,8 +82,6 @@ Cada agente añade sus propias instrucciones y a menudo su propia llamada al mod
 Un indicador encima de la lista de agentes estima los tokens (fragmentos de texto) y las llamadas adicionales por turno. Toca el icono de ayuda junto a él para ver los detalles. Se pone ámbar con un icono de advertencia cuando la carga es pesada. El costo real es más alto, porque el historial del chat y los detalles del personaje van con cada llamada.
 
 Si ves la advertencia, quita los agentes que no necesites o mueve algunos a una conexión más barata o local. Un **Reasoning Effort** (Esfuerzo de razonamiento) guardado en una conexión también se aplica a los agentes que la usan. Consulta [Parámetros para agentes](../prompts/generation-parameters.md#parameters-for-agents).
-
-<a id="install-and-update-agents"></a>
 
 ## Instalar y actualizar agentes
 
@@ -91,7 +99,6 @@ Un paquete marcado **Rules** no es un agente. Añade un conjunto de reglas de Ga
 
 Desinstalar un paquete elimina su código y sus ajustes, pero conserva los mensajes y el historial de tu chat. Borrar un agente personalizado lo elimina para siempre.
 
-<a id="read-an-agents-guides"></a>
 ### Leer las guías de un agente
 
 Abre la página del agente en **Agent Organizer** y haz clic en **Leer cómo funciona este agente**. Su descripción general se abre en la ventana de documentación. Elige un tema de la lista para leer más. En el teléfono, usa la flecha de volver para regresar a la lista. Cierra la ventana para volver a la página del agente.

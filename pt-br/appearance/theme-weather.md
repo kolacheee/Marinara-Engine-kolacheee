@@ -12,7 +12,7 @@ O próprio aplicativo sempre faz o desenho. Seu tema não desenha nada. Ele defi
 
 ### Em ambientes internos, o clima fica do lado de fora
 
-Quando a história se passa em um ambiente interno, como uma pousada, um quarto ou uma sala do World Maps, o aplicativo não faz chover na tela inteira. Ele mantém apenas a cor do clima e o clarão dos relâmpagos, e o ambiente fica seco. O aplicativo identifica o ambiente como interno pelo local do World State ("Tideglass Inn, Brinewatch") ou pelo tipo de lugar do World Maps. Quando não consegue identificar, desenha o clima normalmente. Com **Weather Versions of Backgrounds** (versões dos planos de fundo conforme o clima) ativado (veja [Versões dos planos de fundo conforme o clima](../media/scene-backgrounds.md#weather-versions-of-backgrounds)), a própria imagem de fundo mostra a chuva nas janelas, e o clima em movimento volta, desenhado apenas sobre o vidro das janelas. O visual do clima do seu tema também se aplica ali.
+Quando a história se passa em um ambiente interno, como uma pousada, um quarto ou uma sala do World Maps, o aplicativo não faz chover na tela inteira. Ele mantém apenas a cor do clima e o clarão dos relâmpagos, e o ambiente fica seco. O aplicativo identifica o ambiente como interno pelo local do World State ("Tideglass Inn, Brinewatch") ou pelo tipo de lugar do World Maps. Quando não consegue identificar, desenha o clima normalmente. Com **Versões climáticas dos planos de fundo** ativado (veja [Versões dos planos de fundo conforme o clima](../media/scene-backgrounds.md#weather-versions-of-backgrounds)), a própria imagem de fundo mostra a chuva nas janelas, e o clima em movimento volta, desenhado apenas sobre o vidro das janelas. O visual do clima do seu tema também se aplica ali.
 
 ### O clima sem tema
 
@@ -285,6 +285,7 @@ Seu tema muda o visual do clima, nunca se as pessoas o veem:
 - **Efeitos de pintura reduzidos** remove a camada de cor e os brilhos e desenha menos partículas.
 - **Intensidade da arte do tema** suaviza o clima como faz com o plano de fundo, e **Alto contraste** o mantém discreto.
 - O clima fica pausado enquanto um painel, um editor ou a Mari cobre o chat, para economizar bateria.
+- Em um dispositivo lento, o clima reduz a complexidade em etapas para não deixar o aplicativo lento: primeiro menos partículas, depois uma área de desenho menor e mais lenta e, por fim, uma imagem estática. Celulares e tablets começam um nível abaixo. O dispositivo guarda essa escolha por um dia. Isso nunca desliga o clima; você continua controlando o botão liga/desliga, e as suas cores e imagens continuam valendo em todos os níveis.
 
 ## Se não funcionou
 

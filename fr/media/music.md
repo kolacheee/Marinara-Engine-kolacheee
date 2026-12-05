@@ -2,6 +2,8 @@
 
 **Music DJ** diffuse une musique d'arrière-plan assortie à ta scène. Ce guide explique comment connecter Spotify, YouTube ou tes propres fichiers audio, utiliser le lecteur de musique, et profiter de la musique en Game Mode et en Conversation.
 
+Music DJ lit des morceaux qui existent déjà. Pour que Marinara compose de la musique et des effets sonores, voir [Générer de la musique et des effets sonores](#generate-music-and-sound-effects).
+
 ## Ce qu'est Music DJ
 
 **Music DJ** est un agent téléchargeable facultatif. Un agent est un assistant qui tourne en arrière-plan d'un chat. Après chaque réponse, il peut lire l'ambiance de la scène et lancer une musique assortie.
@@ -95,13 +97,11 @@ Dans l'éditeur de **Music DJ**, repère **Custom Music Library** (bibliothèque
 
 La lecture depuis un dossier hors de Game Assets demande un accès local au serveur. L'enregistrement d'un chemin de dossier saisi à la main demande le même accès que le sélecteur de dossier. Depuis un autre appareil, sans identifiants de connexion ni secret d'administration, les deux peuvent être bloqués. Voir [Accès à distance : connexion et liste d'autorisation d'IP](../REMOTE_ACCESS.md).
 
-<a id="use-a-different-folder-for-a-chat-or-character"></a>
-
 ### Utiliser un autre dossier pour un chat ou un personnage
 
 Un chat ou un personnage peut avoir son propre dossier de musique, pour que chaque histoire ait sa propre bande-son. Le dossier d'un personnage est lu dans tous les chats où ce personnage est le seul personnage.
 
-1. Ouvre le chat et ses **Chat Settings** (réglages du chat).
+1. Ouvre le chat et ses **Réglages du chat**.
 2. Dans les réglages **Music DJ**, avec le lecteur **Custom** sélectionné, ouvre **Apply to** (appliquer à) et choisis où enregistrer le dossier.
 3. Clique sur **Choose Folder** (choisir un dossier), ou colle le chemin dans **Music folder on this device** (dossier de musique sur cet appareil).
 
@@ -120,7 +120,7 @@ Quand un chat lit la musique de Game Assets (il n'a pas son propre dossier sur c
 - **Use default** (utiliser le dossier par défaut) retire le dossier propre à ce chat. Le chat lit alors le dossier du personnage, ou le dossier par défaut.
 - **Unlink from** (dissocier de) suivi du nom du personnage retire le dossier du personnage de tous les chats.
 
-Le même choix **Apply to** apparaît quand tu ajoutes Music DJ à un chat. Les exports de chat, les profils de réglages et les fichiers **Export Profile** (exporter le profil) laissent de côté le dossier propre à un chat. Les exports d'agent laissent de côté le dossier par défaut et les dossiers de personnage. Chaque chemin pointe vers des fichiers de ce serveur : il n'a donc aucun sens sur un autre.
+Le même choix **Appliquer à** apparaît quand tu ajoutes Music DJ à un chat. Les exports de chat, les configurations de chat et les fichiers **Export Profile** (exporter le profil) laissent de côté le dossier propre à un chat. Les exports d'agent laissent de côté le dossier par défaut et les dossiers de personnage. Chaque chemin pointe vers des fichiers de ce serveur : il n'a donc aucun sens sur un autre.
 
 ## Utiliser le lecteur de musique
 
@@ -145,15 +145,11 @@ DJ Mari a besoin de deux choses.
 
 En cas de réussite, tu vois "DJ Mari playlist is ready" avec un bouton **Open playlist** (ouvrir la playlist).
 
-<a id="music-dj-in-game-mode"></a>
-
 ## Music DJ en Game Mode
 
 Game Mode a sa propre musique d'arrière-plan, issue de Game Assets. Pour utiliser Music DJ à la place, active l'interrupteur **Music DJ** dans la configuration de la partie ("Use the Music DJ for this game instead of local music assets"). Il est désactivé par défaut. Tu retrouves alors les mêmes choix **Spotify**, **YouTube** et **Custom**, et les mêmes champs, qu'en Roleplay.
 
 Avec Spotify, après chaque scène, le serveur dresse une courte liste de vrais morceaux candidats tirés de la source choisie, et l'IA en choisit un. Cela l'empêche d'inventer un morceau. Game Mode joue un seul morceau en boucle à la fois. Pour obtenir une nouvelle sélection pour la scène actuelle, ouvre **Game controls** (contrôles du jeu) et choisis **Retry Music DJ** (relancer Music DJ). Voir [Les contrôles du jeu](../game/getting-started.md#the-games-controls).
-
-<a id="the-conversation-music-command"></a>
 
 ## La commande Music en Conversation
 
@@ -163,6 +159,10 @@ En Conversation, tu ne peux pas ajouter Music DJ comme agent. Les personnages la
 2. Active **Music** ("Let characters play songs through the active Music Player").
 
 Un personnage peut alors nommer un morceau pour Spotify, ou décrire un titre pour YouTube, et Marinara le lance sur la source active. Cela fonctionne même si Music DJ n'est activé nulle part. Il suffit que Spotify soit connecté ou qu'une clé YouTube soit enregistrée. Si Spotify n'est pas connecté ou n'a pas l'autorisation de lecture, une commande de morceau Spotify ne fait rien et n'affiche aucune erreur.
+
+## Générer de la musique et des effets sonores
+
+Marinara peut aussi composer de la musique instrumentale et des effets sonores, sans Music DJ. Game Mode et Gacha Forge créent les deux, et les **Indices sonores** de Roleplay créent des effets sonores. Il faut un compte **Musique et effets sonores** chez ElevenLabs, SunoAPI ou sur ton propre serveur compatible. Pour en ajouter un, ouvre **Connexions → Ajouter un compte** et clique sur **Musique**. Voir [Ajouter un compte Musique et effets sonores](../connections/connecting-to-a-provider.md#adding-a-music--sound-effects-account) et [Effets sonores et musique générés](../game/game-assets.md#generated-sound-effects-and-music).
 
 ## Dépannage
 

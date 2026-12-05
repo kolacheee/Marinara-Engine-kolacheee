@@ -7,13 +7,13 @@
 ## 开始之前
 
 - 从 **Library → Agents**(资料库 → 智能体) 安装 **Illustrator**。见 [Illustrator 智能体](illustrator-agent.md)。
-- 为它指定图像模型：在 Connections 页面的 **Defaults**(默认值) 框里设置 **Images**(图像) 这项工作，或在 Illustrator 的 **Open Setup**(打开设置) 页面上选择一个。见[图像生成服务商与设置](image-providers.md)。
+- 为它指定图像模型：在 **任务** 页面（Connections 页面的 **任务 ›**）设置 **图片** 任务，或在 Illustrator 的 **打开设置** 页面上选择一个。见[图像生成服务商与设置](image-providers.md)。
 
 生成的背景适用于 Roleplay(角色扮演) 和 Game 聊天，不适用于 Conversation(对话模式)。在 Conversation 中，应用会提示“Scene background generation is available in Roleplay and Game modes.”
 
 ## 立即生成背景
 
-1. 点击聊天里的滑块按钮，打开 **Chat Settings**(聊天设置)，展开 **Gallery**(图库)。
+1. 点击聊天里的滑块按钮，打开 **聊天设置**，展开 **Gallery**(图库)。
 2. 点击 **Background**(背景)。生成期间会显示 **Generating...**(正在生成...)。
 3. 完成后，新图片会加入背景库并显示在聊天后方，同时显示“Background generated.”确认。
 
@@ -27,8 +27,8 @@ Marinara 根据场景构建提示词：在游戏里，这包括题材、设定�
 
 开启后，故事来到没有背景的地点时，Illustrator 就会绘制背景，保存到背景库并显示。
 
-1. 将 **Illustrator** 添加到聊天：打开 **Chat Settings → Agents**(聊天设置 → 智能体)，开启 **Enable Agents**(启用智能体)，再从 **Misc Agents**(其他智能体) 添加 **Illustrator**。
-2. 在 **Illustrator** 卡片上开启 **Generate Scene Backgrounds**(生成场景背景)。
+1. 将 **Illustrator** 添加到聊天：打开 **聊天设置 → 智能体**，开启 **启用智能体**，再从 **Misc Agents**(其他智能体) 添加 **Illustrator**。
+2. 在 **Illustrator** 卡片上开启 **生成场景背景**。
 
 Illustrator 按 **Image Run Interval**(图片运行间隔) 检查场景，默认每 5 条消息一次。想在每次回复后检查，使用 [Decision 模型检查](#check-every-reply-with-a-decision-model)。在 Game Mode(游戏模式) 中，**Game Illustrator**(游戏插画师) 开关也涵盖背景。
 
@@ -50,8 +50,8 @@ Illustrator 按 **Image Run Interval**(图片运行间隔) 检查场景，默认
 
 开启后，背景会跟随故事里的天气变化。旅店开始下雨时，Illustrator 会重绘旅店背景，让窗外下起雨。在室内，动态雨滴只出现在窗玻璃后面，不会落满房间。
 
-1. 打开 **Chat Settings → Agents → Illustrator**(聊天设置 → 智能体 → Illustrator)。
-2. 开启 **Weather Versions of Backgrounds**(背景的天气版本)。
+1. 打开 **聊天设置 → 智能体 → 插画师**。
+2. 开启 **背景的天气变体**。
 
 这需要支持从图片开始生成的图像模型。大多数模型都支持，包括 OpenAI、Gemini、NovelAI，以及带图像输入的 ComfyUI。如果模型不支持，图片会保持原样。
 
@@ -73,7 +73,7 @@ Illustrator 按 **Image Run Interval**(图片运行间隔) 检查场景，默认
 
 ### 重做天气图片或窗户
 
-聊天显示天气版本时，**Chat Settings → Agents → Illustrator** 的 **Weather Versions of Backgrounds** 下会出现一行，以天气命名，比如 **This rain picture**(这张雨天图片)：
+聊天显示天气版本时，**聊天设置 → 智能体 → 插画师** 的 **背景的天气变体** 下会出现一行，以天气命名，比如 **This rain picture**(这张雨天图片)：
 
 - **Remake picture**(重做图片) 从普通图片重新绘制这个天气版本。
 - **Remake windows**(重做窗户) 让图像模型重新生成窗户蒙版。雨落在坐垫上或漏掉了某扇窗户时，就用这个。
@@ -108,9 +108,9 @@ Illustrator 按 **Image Run Interval**(图片运行间隔) 检查场景，默认
 
 Illustrator 通常只按运行间隔检查场景，所以到新地点后，可能要等几次回复才会生成背景。[Decision 模型](../connections/decision-models.md)是一个做是非判断的小模型，可以在每次回复后检查。
 
-开始之前：在 Connections 页面的 **默认值** 中选择 Decision 模型，并按需组合开启 **生成场景背景**、**背景的天气变体** 和 **背景时段版本**。
+开始之前：在 **任务** 页面（Connections 页面的 **任务 ›**）为 **判定** 任务选择模型，并按需组合开启 **生成场景背景**、**背景的天气变体** 和 **背景时段版本**。
 
-1. 打开 **Chat Settings → Agents → Illustrator**。
+1. 打开 **聊天设置 → 智能体 → 插画师**。
 2. 在 **决策模型检查** 下选择单项检查，例如 **场景移至新地点**、**天气变化** 或 **时段发生变化**，也可选择所有已开启项，例如 **新地点、天气和时段变化**。只会列出已开启设置对应的检查。默认为 **关闭**。
 
 每次回复之后：

@@ -14,7 +14,7 @@ Avant de commencer : ouvre un chat Conversation qui contient déjà quelques mes
 2. Appuie sur <kbd>Enter</kbd>. La fenêtre **Scene Prompt Setup** (configuration du prompt de scène) s'ouvre.
 3. Si tu vois **Scene persona** (persona de la scène), choisis le persona qui te représente. **Use the Conversation persona** (utiliser le persona de la Conversation) garde le persona de la Conversation.
 4. Si tu vois **Scene characters** (personnages de la scène), laisse **Let the scene planner choose characters** (laisser le planificateur de scène choisir les personnages) activé pour que Marinara choisisse. Ou désactive-le et choisis au moins un personnage.
-5. Choisis un **Prompt preset** (preset de prompt). Laisse-le sur **None** (aucun) pour utiliser le preset de ton [profil de réglages](../chats/settings-profiles.md#choosing-the-default-profile) Roleplay par défaut. Marinara mémorise ton choix pour la scène suivante.
+5. Choisis un **Preset de prompt**. Laisse-le sur **Aucun** pour utiliser le preset de ta [configuration de chat](../chats/settings-profiles.md#choosing-the-default-chat-setup) Roleplay par défaut. Marinara mémorise ton choix pour la scène suivante.
 6. Sous **POV** (point de vue), choisis **First Person**, **Second Person** ou **Third Person**.
 7. Sous **Tense** (temps), choisis **Past**, **Present** ou **Future**.
 8. Facultatif : tape des notes dans **Extra instructions** (instructions supplémentaires) pour orienter la scène.
@@ -28,10 +28,10 @@ Un personnage peut aussi demander à lancer une scène. Une invitation **Set up 
 
 Comment la scène s'ouvre :
 
-- Elle part de ton profil de réglages Roleplay par défaut, comme tout nouveau chat Roleplay. Un [profil de réglages](../chats/settings-profiles.md) est un ensemble enregistré de réglages de chat.
+- Elle part de ta configuration de chat Roleplay par défaut, comme tout nouveau chat Roleplay. Une [configuration de chat](../chats/settings-profiles.md) est un ensemble enregistré de réglages de chat.
 - Quand le plan de la scène en prévoit une, une courte note sur la façon de jouer la scène est d'abord publiée comme message du narrateur, puis la description de la scène comme second message du narrateur. Un plan sans note saute cette étape.
 - Avec un seul personnage, l'ouverture est écrite dans la voix de ce personnage, avec les paroles entre guillemets doubles, sauf si tes instructions d'écriture demandent un autre style.
-- Dans une scène de groupe, l'ouverture suit le mode de groupe du profil. **Merged (Narrator)** (fusionné, avec narrateur) est le mode par défaut : une seule réponse fait parler tous les personnages. En mode **Individual** (individuel), le personnage qui ouvre la scène l'écrit. Voir [Chats de groupe](../chats/group-chats.md#choose-who-speaks).
+- Dans une scène de groupe, l'ouverture suit le mode de groupe de la configuration de chat. **Fusionné (narrateur)** est le mode par défaut : une seule réponse fait parler tous les personnages. En mode **Individuel**, le personnage qui ouvre la scène l'écrit. Voir [Chats de groupe](../chats/group-chats.md#choose-who-speaks).
 
 ## Utiliser la barre de scène
 

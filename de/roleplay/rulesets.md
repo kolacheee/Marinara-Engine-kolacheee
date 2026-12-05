@@ -9,7 +9,7 @@ Jeder Regelsatz, den du für Game Mode installiert hast, funktioniert, etwa 5e (
 Bevor du anfängst: Installiere einen Regelsatz. Siehe [Einen Regelsatz bekommen](../game/rulesets.md#get-a-ruleset).
 
 1. Öffne den Roleplay-Chat.
-2. Öffne **Chat Settings** (Chat-Einstellungen) und such den Abschnitt **Ruleset** (Regelsatz).
+2. Öffne **Chat-Einstellungen** und such den Abschnitt **Ruleset** (Regelsatz).
 3. Wähl einen Regelsatz aus der Liste. Sie zeigt die Regelsätze, die du installiert hast.
 4. Marinara gibt jedem Mitglied des Chats einen Bogen und sagt, wie viele es hinzugefügt hat. Jedes Mitglied steht unter dem Regelsatz.
 

@@ -7,7 +7,7 @@
 1. 在聊天底部的消息框里输入命令。
 2. 点击 **Send**(发送)；如果当前聊天模式开启了 **Send on Enter**(按 Enter 发送)，也可以按 <kbd>Enter</kbd>。见[发送与流式输出](sending-and-streaming.md#send-on-enter)。
 
-一输入 `/`，输入框上方就会弹出匹配命令的菜单。每一行显示命令格式和一句简短说明。点击某一行，命令就会填进输入框，补上额外的文字后发送即可。输入框的提示文字也会提到命令：Roleplay(角色扮演) 中是 **Write your response, / for commands**，Conversation(对话模式) 中是“Message @Alice, / for commands”。
+一输入 `/`，输入框上方就会弹出匹配命令的菜单。每一行显示命令格式和一句简短说明。点击某一行，命令就会填进输入框，补上额外的文字后发送即可。输入框的提示文字也会提到命令：Roleplay(角色扮演) 中是 **Write your response, / for commands**，Conversation(对话模式) 中是“Message @Alice, / for commands”。 手机上的输入框太窄，放不下这些提示，因此只显示 **输入消息…** 或 **开始写作…**；输入 `/` 仍会打开菜单。
 
 表格里每一行都写着该命令的格式。把 `[name]` 或 `[range]` 这样的方括号标签换成自己的值，不要输入方括号。标有 `(optional)` 的输入可以省略。`|` 用来分隔可选项。不少命令还有更短的别名，比如 `/cont` 就是 `/continue`。想在应用里查看全部命令，输入：
 

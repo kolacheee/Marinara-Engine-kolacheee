@@ -14,9 +14,9 @@ Pelo painel **Presets**:
 2. No painel **Presets**, encontre a linha de um preset. No computador, aponte o mouse para a linha para mostrar os botões dela.
 3. Clique no botão de marca de seleção **Assign to chat** (atribuir ao chat). Uma marca de seleção mostra que o preset está em uso. Clique de novo para desfazer a atribuição.
 
-Por **Chat Settings** (configurações do chat):
+Por **Configurações do chat**:
 
-1. Abra o chat e depois **Chat Settings**.
+1. Abra o chat e depois **Configurações do chat**.
 2. Encontre **Prompt Preset** (preset de prompt) e escolha um preset no menu suspenso.
 
 Se o preset tiver variáveis, a janela **Configure Preset Variables** (configurar as variáveis do preset) abre. Veja [Variáveis de preset](preset-variables.md). Trocar de preset limpa as escolhas de variáveis feitas antes.
@@ -49,7 +49,7 @@ Os scripts de regex têm uma página própria, [Biblioteca → Scripts de regex]
 
 ## No layout clássico: o painel Presets
 
-O painel tem quatro abas: **Prompts**, **Regexes**, **Ferramentas** e **Perfis**. Cada aba tem a mesma fileira de botões no topo e um campo de busca. Na aba **Prompts**, use **Criar preset** para criar um preset, **Importar preset** para carregar um arquivo `.json` ou **Selecionar presets** para exportar ou excluir vários de uma vez; **Selecionar todos os presets** marca todos os presets que a busca mostra. A aba **Regexes** guarda os scripts de regex; veja [Scripts de regex](../extending/regex-scripts.md#manage-your-scripts). A aba **Ferramentas** guarda as ferramentas personalizadas; veja [Ferramentas personalizadas](../extending/custom-tools.md). A aba **Perfis** guarda os perfis de configurações de chat; veja [Perfis de configurações](../chats/settings-profiles.md#the-profiles-tab).
+O painel tem quatro abas: **Prompts**, **Regexes**, **Ferramentas** e **Configurações de chat**. Cada aba tem a mesma fileira de botões no topo e um campo de busca. Na aba **Prompts**, use **Criar preset** para criar um preset, **Importar preset** para carregar um arquivo `.json` ou **Selecionar presets** para exportar ou excluir vários de uma vez; **Selecionar todos os presets** marca todos os presets que a busca mostra. A aba **Regexes** guarda os scripts de regex; veja [Scripts de regex](../extending/regex-scripts.md#manage-your-scripts). A aba **Ferramentas** guarda as ferramentas personalizadas; veja [Ferramentas personalizadas](../extending/custom-tools.md). A aba **Configurações de chat** guarda as configurações de chat; veja [Configurações de chat](../chats/settings-profiles.md#the-chat-setups-tab).
 
 - **Search presets** (buscar presets) filtra a lista.
 - O menu de ordenação oferece **Manual order** (ordem manual), **A-Z**, **Z-A**, **Newest**, **Oldest**, **Most tokens** (mais tokens) e **Fewest tokens** (menos tokens). O tamanho conta o texto próprio das seções ativadas, as instruções que um preset sempre envia. As seções de marcador, como personagem, lorebook e histórico do chat, são preenchidas por chat e não entram na contagem. Cada linha mostra a estimativa. Com **Manual order**, arraste uma linha, ou pressione <kbd>Alt</kbd>+<kbd>Up</kbd> ou <kbd>Alt</kbd>+<kbd>Down</kbd> em uma linha selecionada. Em uma tela sensível ao toque, mantenha uma linha pressionada para pegá-la.
@@ -93,7 +93,7 @@ Um preset pode levar um estilo de história, um nível de violência e limites d
 3. Opcional: escreva **Limites de conteúdo**, um por linha.
 4. Clique em **Save**.
 
-Quando você escolhe o preset para um jogo, no assistente de configuração ou em **Configurações do chat → Preset de prompt**, o jogo recebe o estilo da história e a violência do preset. Os limites do preset são acrescentados aos que o jogo já tem, então nenhum limite do próprio jogo é removido. Edições posteriores no preset não mudam os jogos que já o escolheram. A configuração é mantida quando você duplica, exporta ou importa o preset.
+Quando você escolhe o preset para um jogo, na página de configuração ou em **Configurações do chat → Preset de prompt**, o jogo recebe o estilo da história e a violência do preset. Os limites do preset são acrescentados aos que o jogo já tem, então nenhum limite do próprio jogo é removido. Edições posteriores no preset não mudam os jogos que já o escolheram. A configuração é mantida quando você duplica, exporta ou importa o preset.
 
 #### Configurações da história do jogo
 
@@ -104,9 +104,22 @@ Um preset pode levar um estilo de história, um nível de violência e limites d
 3. Opcional: escreva **Limites de conteúdo**, um por linha.
 4. Clique em **Save**.
 
-Quando você escolhe o preset para um jogo, no assistente de configuração ou em **Configurações do chat → Preset de prompt**, o jogo recebe o estilo da história e a violência do preset. Os limites do preset são acrescentados aos que o jogo já tem, então nenhum limite do próprio jogo é removido. Edições posteriores no preset não mudam os jogos que já o escolheram. A configuração é mantida quando você duplica, exporta ou importa o preset.
+Quando você escolhe o preset para um jogo, na página de configuração ou em **Configurações do chat → Preset de prompt**, o jogo recebe o estilo da história e a violência do preset. Os limites do preset são acrescentados aos que o jogo já tem, então nenhum limite do próprio jogo é removido. Edições posteriores no preset não mudam os jogos que já o escolheram. A configuração é mantida quando você duplica, exporta ou importa o preset.
 
-O **Marinara's Universal Preset** integrado fornece o texto do prompt, mas nenhum parâmetro de geração. As configurações antigas de amostragem, raciocínio, formatação e tokens salvas nele são ignoradas, e no lugar delas valem as configurações da sua conta, as substituições do chat e os padrões do aplicativo. Crie uma cópia editável para personalizá-lo.
+## Editar Marinara's Universal Preset
+
+**Marinara's Universal Preset** é o preset embutido, marcado como **Embutido** no painel **Presets**. Abra-o e edite-o como qualquer outro preset. Suas edições são mantidas quando você atualiza Marinara.
+
+Para desfazer suas edições, restaure a versão embutida:
+
+1. Abra o preset. Quando ele estiver diferente da versão embutida, um ícone de seta circular (dica **Restaurar padrões**) aparece na barra superior.
+2. Clique nele e depois em **Restaurar padrões** para confirmar. Suas edições salvas e não salvas no preset são substituídas.
+
+Excluir o preset pelo painel **Presets** também restaura os padrões em vez de removê-lo, então os chats que o usam continuam com ele.
+
+Quando uma atualização traz uma nova versão do preset, Marinara só a aplica se você não tiver editado o preset. Se tiver, suas edições são mantidas, e **Restaurar padrões** traz a nova versão.
+
+O preset fornece texto de prompt, mas nenhum parâmetro de geração, então a aba **Parâmetros** não tem configurações. As configurações antigas de amostragem, raciocínio, formatação e tokens salvas nele são ignoradas, e no lugar delas valem as configurações da sua conta, as substituições do chat e os padrões do aplicativo.
 
 ## Seções e marcadores
 
@@ -172,7 +185,7 @@ Com **XML**, um grupo vira uma marcação pai. Com **Markdown**, ele vira um tí
 Cada seção tem uma **Position** (posição) no editor dela.
 
 - **Ordered (in sequence)** (em sequência) coloca a seção onde ela está na lista. Essa é a escolha normal.
-- **Depth (from end of chat)** (a partir do fim do chat) coloca a seção um número definido de mensagens acima do fim do chat, usando o número **Depth** (profundidade). Uma profundidade de 0 coloca a seção depois da última mensagem. Use para lembretes que o modelo deve ver perto das mensagens mais recentes.
+- **Depth (from end of chat)** (a partir do fim do chat) coloca a seção um número definido de mensagens acima do fim do chat, usando o número **Depth** (profundidade). Uma profundidade de 0 coloca a seção depois da última mensagem. Use para lembretes que o modelo deve ver perto das mensagens mais recentes. Com **Pós-processamento de mensagens** em **Aplicar** (o padrão), uma seção de Sistema posicionada dessa forma, ou depois de **Chat History**, é enviada dentro da mensagem que a antecede, seja ela sua ou da IA.
 
 ## Formatos de envelopamento
 
@@ -190,7 +203,7 @@ Para enviar um único **Prompt Block** sem a marcação ou o título dele, expan
 
 ## Chats de Conversation e Game
 
-Esses chats não montam o prompt a partir das Sections. Eles usam um único prompt de modo. Em **Chat Settings**, a seção **Prompt Preset** tem um menu suspenso **Prompt source** (origem do prompt) com os seus presets. Ele começa em **Default conversation prompt** ou **Default game prompt**, ou mostra **No presets available** quando você não tem nenhum. No painel **Presets**, o botão de atribuir mostra "Prompt presets are not available in conversation mode."
+Esses chats não montam o prompt a partir das Sections. Eles usam um único prompt de modo. Em **Configurações do chat**, a seção **Prompt Preset** tem um menu suspenso **Prompt source** (origem do prompt) com os seus presets. Ele começa em **Default conversation prompt** ou **Default game prompt**, ou mostra **No presets available** quando você não tem nenhum. No painel **Presets**, o botão de atribuir mostra "Prompt presets are not available in conversation mode."
 
 Abaixo do menu suspenso, um selo mostra de onde vem o prompt.
 
@@ -247,6 +260,6 @@ As declarações em seções e grupos desativados nunca são perguntadas e não 
 - [Variáveis de preset](preset-variables.md)
 - [Macros de prompt](macros.md)
 - [Parâmetros de geração](generation-parameters.md)
-- [Perfis de configurações](../chats/settings-profiles.md)
+- [Configurações de chat](../chats/settings-profiles.md)
 - [Visão geral do painel Chat Settings](../chats/chat-settings.md)
 - [Peek Prompt: veja o que a IA recebeu](../chats/peek-prompt.md)

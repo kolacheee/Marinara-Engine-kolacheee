@@ -4,14 +4,15 @@ Eine Persona ist die Charakterkarte, die dich in einem Chat vertritt: dein Name,
 
 ## Eine Persona erstellen
 
-1. Klick in der oberen Navigationsleiste auf **Personas**. Siehst du den Eintrag nicht, öffne zuerst **More** (Mehr).
-2. Klick auf **New** (Neu). Das Fenster **Create Persona** öffnet sich.
-3. Trag im Feld **Name** einen Namen ein. Das ist das einzige Pflichtfeld.
-4. Klick auf **Create**.
+1. Öffne **Bibliothek** und dann **Personas**.
+2. Klick oben auf **Neue Persona**. Das Fenster **Persona erstellen** öffnet sich. (Die Kachel **Neue Persona** im Raster bietet auch eine Vorlage an.)
+3. Klick optional auf das runde Bild, um einen Avatar auszuwählen, wie beim Erstellen eines Charakters.
+4. Trag im Feld **Name \*** einen Namen ein. Das ist das einzige Pflichtfeld.
+5. Klick auf **Persona erstellen**.
 
 Die Persona entsteht mit leerer Beschreibung und öffnet sich im Persona-Editor.
 
-5. Öffne den Tab **Card** und schreib deine **Description**: deinen Namen, dein Aussehen und wie du dich verhältst.
+5. Schreib unter **Karte** deine **Beschreibung**: deinen Namen, dein Aussehen und wie du dich verhältst.
 6. Klick in der Kopfzeile auf **Save** (Speichern).
 
 Wähle die Persona danach in dem Chat aus, in dem du sie verwenden möchtest. Siehe [Die Persona für einen Chat auswählen](choosing-your-persona.md).
@@ -24,7 +25,7 @@ Das Makro `{{user}}` ist ein Platzhalter. Marinara ersetzt es durch den Namen de
 
 ## Die Seite „Personas“
 
-Öffne **Bibliothek → Personas**. Die Seite funktioniert wie die [Characters-Seite](library-organization.md#the-characters-page): Porträtkarten, **Importieren**, **Neue Persona** – leer oder mit einer Vorlage –, ein Suchfeld mit der Schaltfläche **Tags** daneben, **Kürzlich bearbeitet**, das Sortiermenü mit **A bis Z**, **Z bis A**, **Neueste**, **Älteste** und **Meine Reihenfolge** sowie drei Kartengrößen. Klick auf eine Karte, um die Persona im Persona-Editor zu öffnen.
+Öffne **Bibliothek → Personas**. Die Seite funktioniert wie die [Characters-Seite](library-organization.md#the-characters-page): Porträtkarten, **Importieren**, **Neue Persona** (leer oder mit einer Vorlage), ein Suchfeld, das Sortiermenü (**A bis Z**, **Z bis A**, **Kürzlich**, **Neueste**, **Älteste**, **Meiste Tokens**, **Wenigste Tokens**, **Meine Reihenfolge**) und die Kartengrößen. Anders als die Characters-Seite hat sie keine Schaltfläche **Tags**. Klick auf eine Karte, um die Persona im Persona-Editor zu öffnen.
 
 Hier funktionieren dieselben Tools wie auf der Characters-Seite: **⋯** auf einer Karte mit **Duplicate** (Duplizieren), **Move to folder** (In Ordner verschieben), **Export** (Exportieren), **Select** (Auswählen) und **Delete** (Löschen), Karten durch Ziehen in **My order** anordnen, **New folder** (Neuer Ordner) und mit **Select** mehrere Personas auf einmal als `marinara-personas.zip` exportieren oder löschen. Siehe [Aktionen einer Karte](library-organization.md#a-cards-actions).
 
@@ -48,31 +49,32 @@ In **Manual order** ziehst du eine Zeile oder drückst auf einer fokussierten Ze
 
 ## Der Persona-Editor
 
-Öffnest du eine Persona, ersetzt der ganzseitige Persona-Editor den Chatbereich. Die Kopfzeile enthält:
+Der Persona-Editor öffnet sich als Seite in einem eigenen Tab. Der Pfad oben zeigt **Bibliothek › Personas ›** und den Namen der Persona; klick auf **Personas**, um zur Liste zurückzukehren. Oben auf der Seite findest du:
 
-- Einen Pfeil **Back** (Zurück).
-- Die Avatar-Kachel. Klick darauf, um ein Bild hochzuladen. Ist eine Verbindung für die Bildgenerierung eingerichtet, erzeugt eine Zauberstab-Schaltfläche auch eines.
-- Das Namensfeld und ein Kommentarfeld für eine kurze Bezeichnung wie `Modern AU version`.
-- **Save**. Die Schaltfläche bleibt ausgegraut, bis du etwas änderst.
-- Das Menü **…** (**Weitere Aktionen**) mit **Professor Mari fragen**, **Persona exportieren**, **Persona als Charakter hinzufügen**, **Persona duplizieren** und **Persona löschen**.
+- **Speichern**. Wenn nichts zu speichern ist, steht dort **Gespeichert**. Nach einer Änderung siehst du **Ungespeicherte Änderungen** mit einer Schaltfläche **Speichern**. <kbd>Ctrl</kbd>+<kbd>S</kbd> (<kbd>Cmd</kbd>+<kbd>S</kbd> auf einem Mac) speichert ebenfalls.
+- Das Menü **⋯** (**Weitere Aktionen**) mit **Professor Mari fragen**, **Persona exportieren**, **Zu Charakteren verschieben**, **Persona als Charakter hinzufügen**, **Persona duplizieren** und **Persona löschen**.
 
-Beim Verlassen des Editors werden deine Änderungen zuerst gespeichert. Schlägt das Speichern fehl, bleibt der Editor mit deinem Entwurf geöffnet.
+Links findest du den Avatar (**Bild hinzufügen** und **Hochladen**; ist eine Verbindung für die Bildgenerierung eingerichtet, erzeugt eine Zauberstab-Schaltfläche auch einen), ein Titel- oder Kommentarfeld für eine kurze Bezeichnung wie `Modern AU version`, Tags, **Professor Mari fragen** und **Hilf mir, das auszufüllen**.
 
-Die Tabs sind, in dieser Reihenfolge, **Metadaten**, **Karte**, **Gespräch**, **Lorebook**, **Bilder**, **Farben** und **Statistik**. Jeder Tab springt zu seinem Abschnitt in einem einzigen langen Formular.
+Nichts wird von selbst gespeichert. Verlässt du den Editor mit ungespeicherten Änderungen, fragt Marinara zuerst: **Speichern**, **Nicht speichern** oder **Weiter bearbeiten**.
+
+**Bei dieser Persona** listet die Teile der Persona auf: **Karte** (mit **Beschreibung**), **Lorebook** und **Details**. Klick auf einen, um dorthin zu springen. Die übrigen Teile haben ein **+**: **Bilder**, **Farben**, **Conversation-Profil**, **Roleplay-Werte** und **Game Mode**. Klick auf einen, um ihn zur Seite hinzuzufügen.
+
+In einem sehr breiten Fenster hat der Persona-Editor denselben **Inspektor** neben den Feldern wie der Charakter-Editor (siehe [Der Inspektor in einem sehr breiten Fenster](creating-and-editing-characters.md#the-inspector-on-a-very-wide-window)). Seine **Vorschau** zeigt **Beschreibung**, **Persönlichkeit**, **Aussehen** und **Hintergrundgeschichte** der Persona, mit `{{user}}` als Persona-Namen, sowie **Chats mit dieser Persona**.
 
 Der Persona-Editor funktioniert wie der [Charakter-Editor](creating-and-editing-characters.md). Die Hinweise unten beschreiben, was anders ist.
 
-| Tab | Hinweise für Personas |
+| Teil | Hinweise für Personas |
 | --- | --- |
-| **Metadata** | Identität und Bibliotheksangaben. Siehe die Liste unter dieser Tabelle. |
-| **Card** | Siehe [Tab „Card“](#card-tab) unten. |
-| **Convo** | Felder, die nur im Conversation Mode gelten. Siehe [Conversation-Mode-Profile](../conversation/profiles.md). |
+| **Details** | Identität und Bibliotheksangaben. Siehe die Liste unter dieser Tabelle. |
+| **Karte** | Siehe [Karte](#card) unten. |
+| **Conversation-Profil** | Felder, die nur im Conversation Mode gelten. Siehe [Conversation-Mode-Profile](../conversation/profiles.md). |
 | **Lorebook** | Hänge Lorebook-Einträge an, die auslösen, wenn diese Persona im Chat ist. Siehe [Lorebooks – Überblick](../lorebooks/overview.md). |
 | **Bilder** | **Charakterbogen**, **Sprites** (stehende Bilder für Game Mode und Roleplay, mit **Gesichtsausdrücke**, **Ganzkörper**, **Clips** und **Ordner hochladen**) und **Galerie** (Referenzbilder und Videos, mit **Persona-Bilder hochladen** und **Persona-Videos hochladen**). Siehe [Charakter-Sprites](sprites.md) und [Galerien für Charaktere und Personas](galleries.md). |
 | **Colors** | Farben für Name, Dialog und Nachrichtenbox. Siehe [Charakterfarben und Roleplay-Werte](colors-and-stats.md). |
-| **Stats** | Statusbalken und RPG-Attribute. Siehe [Tab „Stats“](#stats-tab) unten. |
+| **Roleplay-Werte** und **Game Mode** | Statusbalken, RPG-Attribute und Game-Mode-Blöcke. Siehe [Roleplay-Werte und Game Mode](#roleplay-stats-and-game-mode) unten. |
 
-Der Tab **Metadata** zeigt:
+**Details** (der Abschnitt trägt den Titel **Metadaten**) zeigt:
 
 - **Persona ID** mit **Copy** (Kopieren).
 - Den Zuschnitt des Avatars.
@@ -84,9 +86,9 @@ Der Tab **Metadata** zeigt:
 - **Tags**.
 - **Creator Notes**, die nie an die KI gehen.
 
-### Tab „Card“
+### Karte
 
-Der Tab **Card** enthält die Felder, die dich der KI beschreiben. Jedes zeigt eine laufend aktualisierte Token-Schätzung.
+**Karte** enthält die Felder, die dich der KI beschreiben. **Beschreibung** wird immer angezeigt; die anderen Felder erscheinen zunächst als **+**-Schaltflächen darunter. Jedes Feld zeigt eine geschätzte Token-Anzahl.
 
 | Feld | Was du schreibst | An die KI gesendet |
 | --- | --- | --- |
@@ -96,31 +98,32 @@ Der Tab **Card** enthält die Felder, die dich der KI beschreiben. Jedes zeigt e
 | **Backstory** | Vorgeschichte, Herkunft, Beziehungen. | Ja |
 | **Appearance** | Aussehen, Kleidung, visuelle Details. | Ja |
 | **Scenario** | Deine Standardsituation in Roleplays. | Ja |
-| **Public Face** | Die Karte ohne ihre privaten Teile. | Nur über `{{personaPublicFace}}` oder die auf **Public Face** gesetzte Quelle **Persona** eines Agenten |
-| **Example Dialogue** (Beispieldialog) | Beispielgespräche. Trenne sie mit `<START>`. Verwende `{{user}}` für deine Persona und `{{char}}` für den anderen Charakter. | Ja |
+| **Öffentliche Zusammenfassung** | Die Karte ohne ihre privaten Teile. | Nur über `{{personaPublicFace}}` oder die auf **Öffentliche Zusammenfassung** gesetzte Quelle **Persona** eines Agenten |
+| **Beispieldialog** | Beispielgespräche. Trenne sie mit `<START>`. Verwende `{{user}}` für deine Persona und `{{char}}` für den anderen Charakter. | Ja |
 
-Der Tab **Bild-Tags** unter **Aussehen** und **Public Face** funktionieren wie bei Charakteren. Siehe [Tab „Card“](creating-and-editing-characters.md#card-tab). Die Textfelder unterstützen Makros.
+Der Tab **Bild-Tags** unter **Aussehen** mit **Negative Tags** und **Öffentliche Zusammenfassung** funktionieren wie bei Charakteren. Siehe [Karte](creating-and-editing-characters.md#card). Die Textfelder unterstützen Makros.
 
 Diese Funktionen arbeiten wie bei Charakteren, nur mit der Persona als Gegenstand:
 
 - Die Zauberstab-Schaltfläche über jedem Feld schreibt es für dich. Siehe [Ein Kartenfeld mit dem Zauberstab schreiben](creating-and-editing-characters.md#write-a-card-field-with-the-wand).
-- **Add Alternative Field** (alternatives Feld hinzufügen) unter jedem Feld gibt ausgewählten Chats eine andere Fassung. Die Liste **Active in** zeigt nur Chats, die diese Persona verwenden, und Zuordnungen pausieren, wenn ein Chat eine andere Persona wählt. Du kannst jede Alternative benennen und unter **Chat Settings → Card Field Alternatives** (Chat-Einstellungen → Alternativen für Kartenfelder) zwischen ihnen wechseln. Siehe [Ein alternatives Feld in ausgewählten Chats verwenden](creating-and-editing-characters.md#use-an-alternative-field-in-selected-chats).
-- **Version history** (Versionsverlauf) liegt im Tab **Metadata**. Vor deiner ersten Bearbeitung steht dort `Previous persona states will appear here after the next edit.` **Reset** (Zurücksetzen) löscht jede Momentaufnahme und setzt die Version auf 1.0. Siehe [Versionsverlauf](creating-and-editing-characters.md#version-history).
+- Die **Garderobe** unter **Aussehen** enthält Outfits und Verwandlungen, die ein Chat unter **Chat-Einstellungen → Garderobe** auswählen kann. Siehe [Einen Charakter mit der Garderobe einkleiden](creating-and-editing-characters.md#dress-a-character-with-the-wardrobe).
+- **Alternatives Feld hinzufügen** unter jedem Feld gibt ausgewählten Chats eine andere Fassung. Die Liste **Active in** zeigt nur Chats, die diese Persona verwenden, und Zuordnungen pausieren, wenn ein Chat eine andere Persona wählt. Du kannst jede Alternative benennen und unter **Chat-Einstellungen → Alternativen für Kartenfelder** zwischen ihnen wechseln. Siehe [Ein alternatives Feld in ausgewählten Chats verwenden](creating-and-editing-characters.md#use-an-alternative-field-in-selected-chats).
+- **Versionsverlauf** liegt unter **Details**. Vor deiner ersten Bearbeitung steht dort `Previous persona states will appear here after the next edit.` **Reset** (Zurücksetzen) löscht jede Momentaufnahme und setzt die Version auf 1.0. Siehe [Versionsverlauf](creating-and-editing-characters.md#version-history).
 
-### Tab „Stats“
+### Roleplay-Werte und Game Mode
 
-Der Tab **Stats** hat zwei getrennte Blöcke. Beide speisen das HUD, die Werteanzeige, die während eines Chats auf dem Bildschirm erscheint.
+**Roleplay-Werte** hat zwei getrennte Blöcke. Beide speisen das HUD, die Werteanzeige, die während eines Chats auf dem Bildschirm erscheint.
 
 - **Enable Persona Stats** (Persona-Werte aktivieren) schaltet Statusbalken ein, also Anzeigen für Bedürfnisse wie Hunger und Stimmung. Neu eingeschaltet beginnt der Block mit Satiety, Energy, Hygiene und Mood, jeweils bei 100 von 100. Der Agent **Persona Stats** passt sie im Lauf der Geschichte an.
 - **Enable Roleplay Stats** (Roleplay-Werte aktivieren) schaltet Pools (Balken wie HP und MP) und Attribute (Zahlen wie Stärke) ein. Beides erklärt [Charakterfarben und Roleplay-Werte](colors-and-stats.md). Neu eingeschaltet beginnt der Block mit HP und MP bei 100 von 100 sowie STR, DEX, CON, INT, WIS und CHA bei 10. Diese Werte werden für Kampf und Game Mode sowie für optionale Würfe mit der Persona gesendet. Agenten aktualisieren sie nicht.
 
-Der Block **Game Mode Icon** (Symbol für Game Mode) legt das Bild auf deinem Token bei einem Kampf in Game Mode fest. Siehe [Symbol für Game Mode](colors-and-stats.md#game-mode-icon). Ist ein Game-Mode-Regelsatz (ein Regelwerk für Spiele im Tabletop-Stil) installiert, enthält der Block **Ruleset sheets** (Regelsatzbögen) deine Startkonfiguration dafür. Siehe [Regelsatzbögen](colors-and-stats.md#ruleset-sheets). Die Werte, die du hier setzt, sind die Startvorgaben für neue Chats.
+Unter **Game Mode** legt der Block **Game-Mode-Symbol** das Bild auf deinem Token bei einem Kampf in Game Mode fest. Siehe [Symbol für Game Mode](colors-and-stats.md#game-mode-icon). Ist ein Game-Mode-Regelsatz (ein Regelwerk für Spiele im Tabletop-Stil) installiert, enthält der Block **Ruleset sheets** (Regelsatzbögen) deine Startkonfiguration dafür. Siehe [Regelsatzbögen](colors-and-stats.md#ruleset-sheets). Die Werte, die du hier setzt, sind die Startvorgaben für neue Chats.
 
 ## Personas importieren und exportieren
 
-Zum Importieren klick im Panel **Personas** auf **Import**. Das Fenster **Import Persona** nimmt `.marinara`- und `.json`-Dateien an, auch mehrere auf einmal. Eine Marinara-Datei stellt alle Details, Sprites und die Struktur der Galerie wieder her. Eine allgemeine JSON-Datei aus einem anderen Werkzeug wird Feld für Feld einer neuen Persona zugeordnet. Ein Name ist Pflicht. Jede Datei zeigt ein Zeichen für Erfolg oder Fehlschlag.
+Zum Importieren klick auf der Seite **Personas** auf **Importieren**. Das Fenster **Import Persona** nimmt `.marinara`- und `.json`-Dateien an, auch mehrere auf einmal. Eine Marinara-Datei stellt alle Details, Sprites und die Struktur der Galerie wieder her. Eine allgemeine JSON-Datei aus einem anderen Werkzeug wird Feld für Feld einer neuen Persona zugeordnet. Ein Name ist Pflicht. Jede Datei zeigt ein Zeichen für Erfolg oder Fehlschlag.
 
-Zum Exportieren klick im Editor auf **…** und dann auf **Persona exportieren** oder nutze im Auswahlmodus **Exportieren**. Das Fenster **Persona exportieren** bietet zwei Formate:
+Zum Exportieren klick im Editor auf **⋯** und dann auf **Persona exportieren** oder nutze im Auswahlmodus **Exportieren**. Das Fenster **Persona exportieren** bietet zwei Formate:
 
 | Format | Was du bekommst |
 | --- | --- |
@@ -131,13 +134,27 @@ Ein Sammelexport lädt eine ZIP-Datei mit je einer Datei pro Persona herunter.
 
 ## Eine Persona duplizieren oder löschen
 
-Zum Duplizieren klick in einer Zeile auf **Duplizieren** oder im Menü **…** des Editors auf **Persona duplizieren**. Die Kopie heißt „{original name} (Copy)“ und behält alle Kartenfelder, Farben, Werte und Convo-Felder. Kein Chat wechselt dadurch seine Persona.
+Zum Duplizieren klick in einer Zeile auf **Duplizieren** oder im Menü **⋯** des Editors auf **Persona duplizieren**. Die Kopie heißt „{original name} (Copy)“ und behält alle Kartenfelder, Farben, Werte und Convo-Felder. Kein Chat wechselt dadurch seine Persona.
 
 Zum Löschen klick in einer Zeile auf **Delete** oder im Editor auf **Delete persona** und bestätige. Das lässt sich nicht rückgängig machen. Um mehrere zu löschen, klick auf **Select**, hak die Personas ab und nutze **Delete** in der Auswahlleiste. Schlägt eine Löschung fehl, bleiben diese Personas ausgewählt, damit du es erneut versuchen kannst.
 
+## Eine Karte zwischen Characters und Personas verschieben
+
+**Zu Charakteren verschieben** im Menü **…** des Persona-Editors und **Zu Personas verschieben** im Menü des Charakter-Editors legen dieselbe Karte in der anderen Bibliothek ab. Nichts wird kopiert: Die Karte behält ihre Chats, Galerie, Versionen, Lorebooks und Stimme, und der Editor bleibt mit ihr geöffnet.
+
+- Ungespeicherte Änderungen werden zuerst gespeichert. Schlägt das Speichern fehl, bleibt die Karte, wo sie ist.
+- Ordner gehören zu einer Bibliothek, deshalb verlässt die Karte ihre Ordner.
+- Eine Meldung bietet für ein paar Sekunden **Rückgängig** an. Damit wandert die Karte zurück in die Ordner, die sie verlassen hat.
+- Professor Mari bleibt ein Charakter.
+- In einem Chat, in dem du die Karte spielst, spielst du sie weiter, jetzt als Karte aus ihrer neuen Bibliothek. Ihre Lorebooks, ihr Outfit
+  und ihr Nachrichtenverlauf in diesem Chat bleiben bei ihr.
+- Ein Game behält nach dem Verschieben seinen Spieler. Ein neuer Game-Spieler muss weiterhin aus deinen Personas kommen.
+
+Um die Karte zu behalten und stattdessen eine unabhängige Kopie in der anderen Bibliothek anzulegen, nutze **Persona als Charakter hinzufügen** oder **Charakter als Persona importieren**.
+
 ## Eine Persona als Charakter hinzufügen
 
-**Persona als Charakter hinzufügen** im Menü **…** in der Kopfzeile des Editors legt eine neue Karte bei deinen Charakteren an. Sie übernimmt Name, Beschreibung, Persönlichkeit, Szenario, Vorgeschichte, Aussehen, Tags, Ersteller, Version und Avatar. Die Persona bleibt, wie sie war. Wie du die neue Karte bearbeitest, steht unter [Charaktere anlegen und bearbeiten](creating-and-editing-characters.md).
+**Persona als Charakter hinzufügen** im Menü **⋯** des Editors legt eine neue Karte bei deinen Charakteren an. Sie übernimmt Name, Beschreibung, Persönlichkeit, Szenario, Vorgeschichte, Aussehen, Tags, Ersteller, Version und Avatar. Die Persona bleibt, wie sie war. Wie du die neue Karte bearbeitest, steht unter [Charaktere anlegen und bearbeiten](creating-and-editing-characters.md).
 
 ## Verwandte Anleitungen
 

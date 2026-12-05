@@ -8,7 +8,7 @@ Pojęcia używane w tym przewodniku:
 
 - **CSS** decyduje o kolorach, krojach pisma, obramowaniach i odstępach.
 - **CSS karty** to kod CSS wpisany w kartę. Nadaje styl wiadomościom tej karty.
-- **Card Theming** (stylowanie kart) to ustawienie czatu, które włącza CSS karty. Znajdziesz je w **Chat Settings → Characters** (ustawienia czatu, postacie), a w trybie Game w **Party** (drużyna).
+- **Card Theming** (stylowanie kart) to ustawienie czatu, które włącza CSS karty. Znajdziesz je w **Ustawienia czatu → Characters** (ustawienia czatu, postacie), a w trybie Game w **Party** (drużyna).
 - **Selektor** to ta część reguły CSS, która wybiera elementy do ostylowania. Spacja między dwoma selektorami oznacza "wewnątrz", więc `.a .b` pasuje do elementu `.b` wewnątrz `.a`.
 - **Układ** to sposób rozmieszczenia wiadomości. Tryb Conversation ma układ wierszowy **Linear** oraz układ **Bubbles**.
 
@@ -40,12 +40,12 @@ Najpierw dodajesz CSS do karty, a potem włączasz go na czacie.
 1. Otwórz postać w edytorze postaci (Character Editor) i znajdź pole **Creator Notes**. Persony mają to samo pole w edytorze persony (Persona Editor).
 2. Wklej blok startowy w pole **Creator Notes** i zapisz kartę.
 3. Otwórz czat z tą postacią.
-4. Otwórz **Chat Settings**, a potem **Characters** (w trybie Game **Party**).
+4. Otwórz **Ustawienia czatu**, a potem **Characters** (w trybie Game **Party**).
 5. W sekcji **Card Theming** wybierz **Exclusive** albo **Chat**. Na starcie ustawienie to **Disabled** (wyłączone).
 
 Wiadomości postaci od razu zmieniają wygląd.
 
-Jeśli to nie zadziałało: przyciski **Disabled**, **Exclusive** i **Chat** pojawiają się tylko wtedy, gdy aktywna postać w czacie ma kod CSS w polu **Creator Notes**. Sam CSS persony ich nie wywoła, więc motyw persony też wymaga w czacie jednej postaci z blokiem `<style>`. Sprawdź, czy twój blok `<style>` się zapisał. W czatach Roleplay przełącznik **Color Character Names in Text** (kolorowanie imion postaci w tekście) znajduje się w **Characters**, pod **Add Character** (dodanie postaci).
+Jeśli to nie zadziałało: przyciski **Disabled**, **Exclusive** i **Chat** pojawiają się tylko wtedy, gdy aktywna postać w czacie ma kod CSS w polu **Creator Notes**. Sam CSS persony ich nie wywoła, więc motyw persony też wymaga w czacie jednej postaci z blokiem `<style>`. Sprawdź, czy twój blok `<style>` się zapisał. W czatach Roleplay przełącznik **Koloruj imiona postaci w tekście** znajduje się w **Characters**, pod **Dodaj postać**.
 
 Nazwa świeci na różowo, a tekst robi się delikatnie różowy w każdym układzie. Reguła dla dymka dodaje fioletowy gradient z różowym obramowaniem. `.mari-message-bubble` istnieje tylko w układzie **Bubbles** i w trybie Roleplay, więc w domyślnym układzie **Linear** trybu Conversation reguła dla dymka nic nie zmienia.
 
@@ -61,7 +61,7 @@ Do testu, którego nie da się przeoczyć, użyj tej reguły. Obejmuje tekst wia
 
 Gdy aktywna jest postać z kodem CSS w polu **Creator Notes**, Marinara odczytuje każdy blok `<style>`, usuwa wszystko, co niebezpieczne (zobacz [Czego nie da się ostylować](#what-you-cannot-style)), ogranicza zakres CSS tak, żeby sięgał tylko do czatu, i wstawia go tak, żeby jego selektory miały pierwszeństwo przed własnymi stylami wiadomości w aplikacji.
 
-Sposób zastosowania wybierasz osobno dla każdego czatu w **Chat Settings → Characters** (w trybie Game **Party**).
+Sposób zastosowania wybierasz osobno dla każdego czatu w **Ustawienia czatu → Characters** (w trybie Game **Party**).
 
 | Tryb | Co robi |
 | --- | --- |
@@ -269,7 +269,7 @@ Własny krój pisma osadź jako identyfikator `data:` w kodowaniu base64 albo u�
 
 ## Przykład popisowy: Eldritch Grimoire
 
-Ten przykład sięga po główne punkty zaczepienia w każdym trybie: świecące nazwy, klimatyczny tekst szeryfowy, awatar z obwódką, animowany dymek w trybie Roleplay z runą w rogu, dymek w trybie Conversation, niepokojący wskaźnik pisania i powierzchnię gry. Wklej go w pole **Creator Notes**, a potem wybierz tryb Card Theming w **Chat Settings → Characters** (w trybie Game **Party**). Dla powierzchni gry ustaw **Chat**. Podmień kolory, znak w `content` i kroje pisma, żeby karta stała się twoja.
+Ten przykład sięga po główne punkty zaczepienia w każdym trybie: świecące nazwy, klimatyczny tekst szeryfowy, awatar z obwódką, animowany dymek w trybie Roleplay z runą w rogu, dymek w trybie Conversation, niepokojący wskaźnik pisania i powierzchnię gry. Wklej go w pole **Creator Notes**, a potem wybierz tryb Card Theming w **Ustawienia czatu → Characters** (w trybie Game **Party**). Dla powierzchni gry ustaw **Chat**. Podmień kolory, znak w `content` i kroje pisma, żeby karta stała się twoja.
 
 ```html
 <style>

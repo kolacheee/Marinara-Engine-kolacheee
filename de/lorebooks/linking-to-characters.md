@@ -24,7 +24,7 @@ Sowohl der Charakter-Editor als auch der Persona-Editor haben einen Tab **Lorebo
 
 ## Ein vorhandenes Lorebook zuweisen
 
-Bevor du anfängst: Die Auswahl zeigt nur Lorebooks, deren **Category** (Kategorie) **Character** ist, auch bei Personas. Fehlt ein Lorebook, öffne es, setz im Tab **Overview** (Übersicht) die **Category** auf **Character** und versuch es erneut.
+Bevor du anfängst: Die Auswahl zeigt nur Lorebooks, deren **Kategorie** **Charakter** ist, auch bei Personas. Fehlt ein Lorebook, öffne es, setz in den **Lorebook-Einstellungen** (im klassischen Layout im Tab **Übersicht**) die **Kategorie** auf **Charakter**, speichere und versuch es erneut.
 
 1. Klick im Tab **Lorebook** auf **Assign Lorebook**.
 2. Tipp einen Teil des Namens ins Suchfeld.
@@ -59,24 +59,25 @@ In der Zeile erscheint ein **Embedded**-Badge, und die Einträge werden ab jetzt
 
 Eine Karte fasst ein eingebettetes Lorebook. Hat sie schon eines, ist **Embed into card** deaktiviert, und der Tooltip weist darauf hin, zuerst das aktuelle eingebettete Lorebook zu entfernen.
 
-Nachdem du das verknüpfte Lorebook bearbeitet hast, klick in seiner Zeile auf **Refresh** (aktualisieren), um die eingebettete Kopie aus den aktuellen Einträgen neu zu schreiben.
+Änderungen, die du im verknüpften Lorebook speicherst, werden automatisch in die Kopie in der Karte übernommen. **Karte aus Bibliothek aktualisieren** in seiner Zeile kopiert die aktuellen Einträge erneut in die Karte, etwa nach einer Änderung außerhalb des Editors.
 
 ### Ein eingebettetes Lorebook verwalten
 
 Hat eine Karte ein eingebettetes Lorebook, erscheinen unter der Liste der zugewiesenen Lorebooks diese Bedienelemente, dazu eine schreibgeschützte Liste seiner Einträge.
 
-- **Import Embedded Lorebook** (eingebettetes Lorebook importieren) macht aus den Einträgen der Karte ein normales Lorebook in deiner Bibliothek, das mit dem Charakter verknüpft ist. Gibt es bereits eine verknüpfte Kopie, heißt die Schaltfläche **Reimport Embedded Lorebook**.
-- **Edit Embedded Lorebook** (eingebettetes Lorebook bearbeiten) öffnet dieses verknüpfte Lorebook. Deine Änderungen werden in die Kopie in der Karte übernommen.
+- **Eingebettetes Lorebook importieren** macht aus den Einträgen der Karte ein normales Lorebook in deiner Bibliothek, das mit dem Charakter verknüpft ist. Gibt es bereits eine verknüpfte Kopie, heißt die Schaltfläche **Bibliothekskopie mit Karte überschreiben**: Sie ersetzt die Einträge des Bibliotheks-Lorebooks durch die der Karte.
+- **Lorebook bearbeiten** öffnet dieses verknüpfte Lorebook. Deine Änderungen werden in die Kopie in der Karte übernommen.
+- Eine Zeile unter den Schaltflächen erklärt, in welche Richtung jede davon kopiert.
 - **Remove from card** (aus Karte entfernen) löscht die eingebettete Kopie. Ein separat verknüpftes Lorebook bleibt unangetastet.
 
 Viele Karten aus anderen Tools bringen ein eingebettetes Lorebook mit. Klick auf **Import Embedded Lorebook**, um eine bearbeitbare Fassung zu bekommen.
 
-## Der Bereich Lorebooks in den Chat Settings
+## Der Bereich Lorebooks in den Chat-Einstellungen
 
 Jeder Chat hat seine eigene Lorebook-Steuerung.
 
 1. Öffne einen Chat.
-2. Öffne **Chat Settings** (Chat-Einstellungen).
+2. Öffne **Chat-Einstellungen**.
 3. Suche den Bereich **Lorebooks**. Ein Badge zeigt, wie viele Lorebooks aktiv sind.
 
 Jedes aktive Lorebook trägt ein Badge, das sagt, warum es an ist.
@@ -90,14 +91,14 @@ Jedes aktive Lorebook trägt ein Badge, das sagt, warum es an ist.
 
 Was aktiv ist, kannst du nur für diesen Chat ändern.
 
-- **Add Lorebook** (Lorebook hinzufügen) fügt diesem Chat ein Lorebook hinzu. Es trägt dann das Badge **Chat**.
+- **Lorebook hinzufügen** fügt diesem Chat ein Lorebook hinzu. Es trägt dann das Badge **Chat**.
 - Das Papierkorb-Symbol (**Remove from chat**, aus dem Chat entfernen) entfernt ein Lorebook, das du hinzugefügt hast.
 - Das durchgestrichene Auge (**Disable in this chat**, in diesem Chat deaktivieren) blendet ein automatisches Lorebook hier aus, ohne die Verknüpfung zu lösen. Es zeigt dann einen durchgestrichenen Namen und ein Badge **Disabled**.
 - Das Auge-Symbol (**Enable in this chat**, in diesem Chat aktivieren) schaltet es wieder ein.
 
-### Lorebook Token Budget
+### Lorebook-Token-Budget
 
-**Lorebook Token Budget** begrenzt, wie viele Tokens Lorebook-Text dieser Chat hinzufügen kann. Der Standard ist 8192, und 0 bedeutet keine Grenze. Die Grenze gilt zusätzlich zum eigenen **Token Budget** jedes Lorebooks. Siehe [Token-Budgets und Rekursion bei Lorebooks](token-budgets.md).
+**Lorebook-Token-Budget** begrenzt, wie viele Tokens Lorebook-Text dieser Chat hinzufügen kann. Der Standard ist 8192, und 0 bedeutet keine Grenze. Die Grenze gilt zusätzlich zum eigenen **Token-Budget** jedes Lorebooks. Siehe [Token-Budgets und Rekursion bei Lorebooks](token-budgets.md).
 
 ## Verwandte Anleitungen
 

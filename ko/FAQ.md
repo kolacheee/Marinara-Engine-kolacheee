@@ -40,19 +40,19 @@ Android 앱의 런처에는 **Open in browser**(브라우저에서 열기), **Re
 
 ## Conversation 스케줄에 쓰이는 시간대는 어떻게 바꾸나요?
 
-Conversation을 열고 Chat Settings(채팅 설정)에서 **Schedule timezone**(스케줄 시간대)을 고르세요. **Use device**(기기 설정 사용)를 고르면 기기의 시간대로 되돌아갑니다. 이 설정은 모든 Conversation 채팅에 적용되는 전역 설정 하나이며, 같은 서버에 연결된 다른 기기에도 동기화됩니다. [Conversation Mode: 시작하기](conversation/getting-started.md)를 참고하세요.
+Conversation을 열고 Chat settings(채팅 설정)에서 **Schedule timezone**(스케줄 시간대)을 고르세요. 설명 끝의 **Use device timezone**(기기 시간대 사용)을 고르면 기기의 시간대로 되돌아갑니다. 이 설정은 모든 Conversation 채팅에 적용되는 전역 설정 하나이며, 같은 서버에 연결된 다른 기기에도 동기화됩니다. [Conversation Mode: 시작하기](conversation/getting-started.md)를 참고하세요.
 
 ## 각 Conversation 채팅마다 스케줄이 따로 있나요?
 
 아니요. 스케줄은 캐릭터에 속하므로 그 캐릭터와 나누는 모든 Conversation 채팅이 같은 스케줄을 씁니다. **Character Editor → Convo → Weekly schedule**(캐릭터 편집기 → 대화(콘보) → 주간 일정)에서 편집하세요.
 
-한 채팅에서만 즉시 답장을 받으려면 그 채팅의 Chat Settings에서 **Conversation schedules**(Conversation 스케줄)를 끄세요. **dnd** 같은 수동 상태 지정은 여전히 적용되며, 이 지정도 캐릭터에 속하므로 모든 채팅에 적용됩니다. 지정을 해제하려면 **clear**를 사용하세요.
+한 채팅에서만 즉시 답장을 받으려면 그 채팅의 Chat settings에서 **Conversation schedules**(Conversation 스케줄)를 끄세요. **dnd** 같은 수동 상태 지정은 여전히 적용되며, 이 지정도 캐릭터에 속하므로 모든 채팅에 적용됩니다. 지정을 해제하려면 **clear**를 사용하세요.
 
 ## Marinara를 쓰려면 API 키가 필요한가요?
 
-네, 온라인 AI 서비스를 쓰려면 필요합니다. **API 키**는 AI 서비스에서 받는 비밀 코드로, Marinara가 그 서비스의 내 계정을 쓸 수 있게 해 줍니다. 채팅을 시작하려면 계정이 하나 이상 있어야 합니다. **Connections**(연결)를 열고 **Add**(추가)를 클릭한 다음, 서비스를 고르고 키를 붙여넣고 **Connect**(연결)를 클릭하세요. [AI 제공자에 연결하기](connections/connecting-to-a-provider.md)를 참고하세요.
+네, 온라인 AI 서비스를 쓰려면 필요합니다. **API 키**는 AI 서비스에서 받는 비밀 코드로, Marinara가 그 서비스의 내 계정을 쓸 수 있게 해 줍니다. 채팅을 시작하려면 계정이 하나 이상 있어야 합니다. **Library → Connections**(라이브러리 → 연결)를 열고 **New connection**(새 연결)(휴대폰에서는 **New**)을 클릭한 다음, 서비스를 고르고 키를 붙여넣고 **Connect**(연결)를 클릭하세요. [AI 제공자에 연결하기](connections/connecting-to-a-provider.md)를 참고하세요.
 
-키가 필요 없는 선택지도 있습니다. 구독형 옵션(Claude, ChatGPT, Grok)은 명령줄 도구로 로그인합니다. **Built-in model**(내장 모델)은 내 컴퓨터에서 실행됩니다. [내장 모델 설정](connections/local-model.md)을 참고하세요.
+키가 필요 없는 선택지도 있습니다. **AI Horde**는 계정 없이 사용할 수 있으며, Marinara가 익명 키를 채웁니다. 구독형 옵션(Claude, ChatGPT, Grok)은 명령줄 도구로 로그인합니다. 내장 모델인 **Sidecar**는 Marinara가 실행되는 컴퓨터에서 실행되지만, 채팅이 아닌 보조 작업용으로 만들어졌습니다. [Sidecar 설정](connections/local-model.md)을 참고하세요.
 
 ## 어떤 AI 제공자를 지원하나요?
 
@@ -60,7 +60,13 @@ Marinara는 텍스트, 이미지, 동영상 생성을 위해 OpenAI, Anthropic, 
 
 ## Marinara를 쓰려면 돈을 내야 하나요?
 
-Marinara는 무료입니다. 사용하는 AI 서비스의 요금만 지불합니다. 무료로 써 볼 수 있는 옵션도 있습니다. **Pollinations** 이미지는 키가 필요 없고, **Stable Horde** 이미지는 무료이며, **AI Horde**와 **BeaverNet**은 채팅 모델을 무료로 제공합니다([AI Horde](connections/providers-reference.md#ai-horde) 참고). **기기에서**은 내 컴퓨터에서 실행됩니다. 구독 옵션은 이미 보유한 유료 플랜을 사용할 수 있습니다.
+Marinara는 무료입니다. AI 서비스는 대개 유료이므로 서비스가 정한 요금을 지불하며, 키를 사용하려면 먼저 크레딧을 충전해야 하는 서비스도 많습니다. 무료로 시작하려면 다음을 쓰세요.
+
+- **AI Horde**는 가입 없이 채팅 모델을 무료로 사용할 수 있습니다. 자원봉사자가 모델을 실행하므로 답변이 대기열에서 기다릴 수 있습니다. **BeaverNet**도 무료 자원봉사 네트워크입니다. [AI Horde](connections/providers-reference.md#ai-horde)를 참고하세요.
+- **OpenRouter**에는 무료 모델이 있습니다. 무료 계정이 필요하며, 무료 모델에는 분당 및 일일 요청 제한이 있습니다.
+- 이미지의 경우 **Pollinations**는 키가 필요 없고 **Stable Horde**는 무료입니다.
+
+내장 모델인 **Sidecar**는 무료이지만, 채팅이 아닌 트래커 같은 보조 작업용입니다. 구독 옵션은 이미 보유한 유료 플랜을 사용할 수 있습니다. [AI 제공자에 연결하기](connections/connecting-to-a-provider.md)를 참고하세요.
 
 ## API 키는 안전한가요?
 
@@ -75,14 +81,14 @@ Marinara는 무료입니다. 사용하는 AI 서비스의 요금만 지불합니
 로어북은 세계 설정을 모아 둔 것입니다. 각 항목은 채팅에 트리거 단어가 나올 때만 프롬프트에 들어갑니다. 다음과 같이 쓸 수 있습니다.
 
 1. 로어북 편집기에서 **Linked Characters**(연결된 캐릭터)나 **Linked Personas**(연결된 페르소나)를 채우세요. 그러면 그 캐릭터나 페르소나가 있는 모든 채팅에서 로어북이 작동합니다.
-2. 채팅 하나에 붙이려면 **Chat Settings → Lorebooks → Add Lorebook**(채팅 설정 → 로어북 → 로어북 추가)을 여세요.
+2. 채팅 하나에 붙이려면 **Chat settings → Lorebooks → Add lorebook**(채팅 설정 → 로어북 → 로어북 추가)을 여세요.
 3. 개별 항목을 특정 캐릭터에게만 적용되도록 제한하세요.
 
 [로어북](lorebooks/overview.md)을 참고하세요.
 
 ## 에이전트란 무엇인가요?
 
-에이전트는 채팅이 진행되는 동안 장면 추적이나 지도 추가처럼 한 가지 일을 맡아 처리하는 선택형 AI 도우미입니다. 새로 설치한 상태에는 에이전트가 하나도 없습니다. **Library → Agents**(라이브러리 → 에이전트)를 열고 에이전트를 골라 설치하세요. 그런 다음 **Chat Settings**에서 채팅마다 켜세요. [에이전트](agents/agents-overview.md)를 참고하세요.
+에이전트는 채팅이 진행되는 동안 장면 추적이나 지도 추가처럼 한 가지 일을 맡아 처리하는 선택형 AI 도우미입니다. 새로 설치한 상태에는 에이전트가 하나도 없습니다. **Library → Agents**(라이브러리 → 에이전트)를 열고 에이전트를 골라 설치하세요. 그런 다음 **Chat settings**에서 채팅마다 켜세요. [에이전트](agents/agents-overview.md)를 참고하세요.
 
 ## Noodle은 어떻게 설정하나요?
 
@@ -94,7 +100,7 @@ Noodle은 캐릭터들을 위한 가상의 로컬 소셜 네트워크입니다. 
 
 ## 캐릭터가 왜 이전 메시지를 기억하지 못하나요?
 
-모델이 한 번에 읽을 수 있는 글의 양은 정해져 있어서, 채팅이 길어지면 오래된 메시지가 빠집니다. 이를 돕는 도구가 두 가지 있습니다. **Memory Recall**(기억 회상)은 관련된 이전 메시지를 다시 불러오고, 요약은 오래된 메시지를 짧은 줄거리로 압축합니다. 둘 다 **Chat Settings**에 있습니다. 긴 Roleplay 채팅에는 **Chat Settings → Memory Recall**의 **Advanced Memory Recall**(고급 기억 회상)을 쓰세요. [Memory Recall과 채팅 요약](agents/memory.md)을 참고하세요.
+모델이 한 번에 읽을 수 있는 글의 양은 정해져 있어서, 채팅이 길어지면 오래된 메시지가 빠집니다. 이를 돕는 도구가 두 가지 있습니다. **Memory Recall**(기억 회상)은 관련된 이전 메시지를 다시 불러오고, 요약은 오래된 메시지를 짧은 줄거리로 압축합니다. 둘 다 **Chat settings**에 있습니다. 긴 Roleplay 채팅에는 **Chat settings → Memory Recall**의 **Advanced Memory Recall**(고급 기억 회상)을 쓰세요. [Memory Recall과 채팅 요약](agents/memory.md)을 참고하세요.
 
 ## 데이터는 어떻게 백업하나요?
 
@@ -132,14 +138,14 @@ Professor Mari는 홈 화면에 있는 내장 어시스턴트입니다. 앱을 �
 
 위쪽 막대에서 **Docs**(문서)를 클릭하세요. 휴대폰에서는 Library 페이지(오른쪽 위의 겹친 모양 버튼) 맨 아래에 문서가 있습니다. 클래식 레이아웃에서는 Home의 북마크에서 **Documentation**(문서)을 클릭하세요. 홈의 FAQ에서 **Open Documentation**(문서 열기)을 클릭해도 됩니다.
 
-- 문서 페이지 오른쪽 위의 **Search all guides**(모든 가이드 검색)는 모든 가이드를 검색하고 가이드마다 일치하는 줄을 보여 줍니다. 연 가이드에서는 일치하는 부분이 모두 강조되며, <kbd>Enter</kbd>나 화살표로 차례로 이동할 수 있습니다.
+- 문서 페이지 위쪽의 **Search all guides**(모든 가이드 검색)는 모든 가이드를 검색하고 가이드마다 일치하는 줄을 보여 줍니다. 연 가이드에서는 일치하는 부분이 모두 강조되며, <kbd>Enter</kbd>나 화살표로 차례로 이동할 수 있습니다.
 - **On this page**(이 페이지에서)에는 열린 가이드의 섹션이 나옵니다. 하나를 클릭하면 그곳으로 이동합니다.
 - **All guides**(모든 가이드)에는 모든 가이드가 주제별로 나옵니다. 가이드 끝의 **Previous**(이전)와 **Next**(다음)는 이웃 가이드로 이동합니다.
 - 가이드를 다른 언어로 읽으려면 **Settings → General → Language → Documentation Language**(설정 → 일반 → 언어 → 문서 언어)에서 고르세요.
 
 ## 예전 레이아웃으로 돌아갈 수 있나요?
 
-네. **Settings → Appearance → Theme**(설정 → 모양 → 테마)에서 **New layout (UI overhaul preview)**(새 레이아웃(UI 개편 미리보기))를 끄세요. 이 설정은 브라우저마다 저장되므로 기기마다 잘 맞는 레이아웃을 쓸 수 있습니다. 어느 쪽이든 채팅, 캐릭터, 설정은 그대로입니다.
+네. **Settings → Appearance → Theme**(설정 → 모양 → 테마)에서 **New layout**(새 레이아웃)를 끄세요. 이 설정은 브라우저마다 저장되므로 기기마다 잘 맞는 레이아웃을 쓸 수 있습니다. 어느 쪽이든 채팅, 캐릭터, 설정은 그대로입니다.
 
 ## 다른 기기에서 시작한 채팅이 채팅 목록에 보이지 않는 이유는 무엇인가요?
 

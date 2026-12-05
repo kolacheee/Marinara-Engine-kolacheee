@@ -2,18 +2,16 @@
 
 Professor Mari 是主页上的内置助手。她能讲解这个应用、帮你完成配置，还能替你创建或编辑角色、用户角色、世界书和预设。她做的改动在一段有限的时间内可以从改动卡片上撤销（见[审查她的改动](#reviewing-her-changes)）。
 
-<a id="where-to-find-her"></a>
-
 ## 去哪里找她
 
 1. 打开主页。没有打开任何聊天时显示的就是主页。
 2. 点击 **Professor Mari** 小组件里的 **Ask Professor Mari**(问问 Professor Mari)，或者点击主页顶部的 **Professor**(教授)。
 
-她会在自己的标签页里打开。在任何界面也都能找到她：按 <kbd>Ctrl</kbd>+<kbd>K</kbd>，输入问题并选择 **Ask Prof. Mari**，按 <kbd>Ctrl</kbd>+<kbd>J</kbd>(Mac 上是 <kbd>⌘</kbd>+<kbd>J</kbd>) 打开她的弹出窗口，或者在手机上点击顶栏里的标题。她空闲时，标题栏显示 **Ready to help**(随时待命)，干活时显示 **Working on it...**。
+她会在自己的标签页里打开。在任何界面也都能找到她：按 <kbd>Ctrl</kbd>+<kbd>K</kbd>，输入问题并选择 **问问 Professor Mari：“…”**（这一行会重复你输入的内容），按 <kbd>Ctrl</kbd>+<kbd>J</kbd>(Mac 上是 <kbd>⌘</kbd>+<kbd>J</kbd>) 打开她的弹出窗口，或者在手机上点击顶栏里的标题。她空闲时，标题栏显示 **Ready to help**(随时待命)，干活时显示 **Working on it...**。
 
 用日常语言写好消息，按 <kbd>Enter</kbd> 发送。<kbd>Shift</kbd>+<kbd>Enter</kbd> 换行。如果在她的设置里关掉 **Enter sends to Professor Mari**(按 Enter 发送给 Professor Mari)，<kbd>Enter</kbd> 就变成换行，按 <kbd>Ctrl</kbd>+<kbd>Enter</kbd> 或点击发送按钮才发送。这个开关按设备保存，所以可以在手机上关闭，在电脑上保持开启。你的第一条消息会解锁 **Hello World** 成就。
 
-她的所有设置都在 **Settings → General → Professor Mari → Open**(设置 → 常规 → Professor Mari → 打开) 里，也可以点 Search 里的齿轮图标。在电脑上，**Professor Mari window**(Professor Mari 窗口) 下的 **Height**(高度) 和 **Width**(宽度) 滑块可以调整她窗口的大小。在手机上，她的窗口会占满屏幕。
+她的所有设置都在 **设置 → 常规 → Professor Mari** 里，也可以点 Search 里的齿轮图标。在电脑上，**Professor Mari window**(Professor Mari 窗口) 下的 **Height**(高度) 和 **Width**(宽度) 滑块可以调整她窗口的大小。在手机上，她的窗口会占满屏幕。
 
 ## 和 Mari 一起做一个角色
 
@@ -35,7 +33,7 @@ Professor Mari 是主页上的内置助手。她能讲解这个应用、帮你�
 
 - 讲解某个设置、某种模式或某个概念。
 - 创建或编辑角色、用户角色或世界书。角色卡为 AI 设定名字、性格和说话方式。用户角色是代表你的那张角色卡。世界书是一组世界设定，相关关键词出现时 AI 会读到它们。
-- 为角色编写[交互式引导](../characters/interactive-onboarding.md)，并为已安装的 Game Mode(游戏模式) 规则集填写[规则集人物卡](../characters/colors-and-stats.md#ruleset-sheets)。数值不符合规则集时，她的改动会被拒绝，并附上原因。
+- 为角色编写[玩家设置](../characters/interactive-onboarding.md)，并为已安装的 Game Mode(游戏模式) 规则集填写[规则集人物卡](../characters/colors-and-stats.md#ruleset-sheets)。数值不符合规则集时，她的改动会被拒绝，并附上原因。
 - 创建或编辑主题、智能体、提示词预设或 Personal Extension(个人扩展) 草稿。在你读过草稿的代码并在 **Library → Extensions**(资料库 → 扩展) 里批准之前，它一直处于关闭状态。
 - 就地编辑预设的某一部分，而不必替换整份预设。
 - 对比各个可下载的智能体，告诉你哪些适合你的目标。在 Workspace 模式下，她可以阅读智能体概述，并在有相关主题指南时获取它们。可以询问具体任务，例如如何设置头像。她会让你去 **资料库 → 智能体** 安装它们。见[可下载智能体参考](../agents/built-in-agents.md)。
@@ -53,25 +51,21 @@ Professor Mari 是主页上的内置助手。她能讲解这个应用、帮你�
 从下面这些地方打开她时，会带上一份可编辑的草稿和一个 **Context**(上下文) 小标签（输入框上方的一个标签），发送前可以删掉：
 
 - **Character**(角色)、**Persona**(用户角色)、**Lorebook**(世界书) 和 **Preset**(预设) 编辑器。
-- **FAQ**(常见问题) 答案：**Ask Prof. Mari about this**(就此问问 Professor Mari)。
-- Search：选中一个结果，然后选 **Ask Prof. Mari**。
+- **FAQ** 答案：**就此问问 Professor Mari**。
+- 搜索：选择结果，再点击 **问问 Professor Mari**（或按 <kbd>Ctrl</kbd>+<kbd>Enter</kbd>）。
 - **Try again**(再试一次) 这类出错状态：**Ask Professor Mari**。
 
 仅仅打开某个编辑器，并不会让她拿到完整的项目。
-
-<a id="pick-an-account-for-her"></a>
 
 ## 为她选择账号
 
 开始之前：先添加一个用于文本生成的账号。见[连接 AI 服务商](../connections/connecting-to-a-provider.md)。
 
 1. 点击回形针旁边的连接按钮。它显示她所用账号的名称，还没选时显示 **Select connection**(选择连接)。
-2. 从 **Connections** 列表里选一个文本生成账号。如果你下载了 **Built-in model**(内置模型)，它也会出现在这里。
-3. 点击列表里的某个模型来使用它。模型会保存到这个账号上，所以使用这个账号的其他聊天也会一起切换。**Built-in model** 没有模型列表。
+2. 从 **连接** 列表选择一个文本生成账号。如果下载了内置模型 **Sidecar**，它也会出现在这里，不过它太小，不太能胜任她的工作。
+3. 点击列表中的模型即可使用。模型会保存到账号上，所以使用同一账号的其他聊天也会切换。**Sidecar** 没有模型列表。
 
 在手机上，点按某个账号即可使用它，或者点按那一行末尾的箭头先查看它的模型。还没有任何账号时，列表显示 **Add a connection**(添加连接)。
-
-<a id="reviewing-her-changes"></a>
 
 ## 审查她的改动
 
@@ -90,7 +84,7 @@ Professor Mari 是主页上的内置助手。她能讲解这个应用、帮你�
 
 ### 等你决定的改动
 
-被暂缓的改动不会保存，而是停下来等你。它显示 **Apply**(应用) 和 **Don't apply**(不应用)。删除操作显示 **Delete**(删除) 和 **Put back**(放回)。在 Manual 模式下，以及涉及敏感文件和依赖时，改动都会被暂缓（见[文件和库的暂缓改动](#held-changes-for-files-and-libraries)）。Search 不会列出她的改动：要应用或撤销它们，请打开 Professor Mari。
+被暂缓的改动不会保存，而是停下来等你。它显示 **Apply**(应用) 和 **Don't apply**(不应用)。删除操作显示 **Delete**(删除) 和 **Put back**(放回)。在 **总是先询问** 模式下，以及涉及敏感文件和依赖时，改动都会被暂缓（见[文件和库的暂缓改动](#held-changes-for-files-and-libraries)）。Search 不会列出她的改动：要应用或撤销它们，请打开 Professor Mari。
 
 她创建或更新角色、用户角色、世界书或预设后，结果上可能显示 **Open**，用它可以打开那个项目。有待处理的审查时，更新的结果上还可能显示 **Review**(审查)。
 
@@ -132,8 +126,6 @@ Professor Mari 是主页上的内置助手。她能讲解这个应用、帮你�
 
 链接只发送一次，随你添加它的那条消息一起。之后她只会看到一行备注，需要时会重新读取那个项目。一条消息最多带 8 个链接。如果它们加起来超过模型上下文的约四分之一（最多 60,000 个字符），最后的几个就不会发送。她会改为收到一条备注，可以自己去读。被链接的内容只算作信息，绝不会被当作指令。
 
-<a id="commands-with-"></a>
-
 ### 用 / 输入命令
 
 在一行的开头或空格后输入 `/`，会列出她的命令，这样一条消息就能使用多个命令。继续输入可以筛选，然后按 <kbd>Enter</kbd>。列表里也会显示你的 Skills 和 Memories。选中其中一个，就会像 `@` 一样把它链接进来。
@@ -149,8 +141,6 @@ Professor Mari 是主页上的内置助手。她能讲解这个应用、帮你�
 | `/model` | 选择她使用的账号 |
 | `/permissions` | 选择她可以改动什么 |
 | `/approvals` | 打开等你处理的改动（仅在有改动待处理时） |
-
-<a id="sending-messages-while-she-works"></a>
 
 ## 她干活时发送消息
 
@@ -185,6 +175,8 @@ Send now 只适用于纯文字。带文件、`@` 链接或交给她的某个字�
 和她的长聊天会从最新消息处打开。向上滚动并点击 **Show older**(显示更早内容)，就能载入更早的消息；滚动位置会保持不变。
 
 点击 **New chat** 或输入 `/new`，即可重新开始。它会先保存当前聊天，并显示 **Professor Mari's previous chat was saved.**
+
+角色或用户角色编辑器中的 **帮我填写这里** 和 **问问 Professor Mari** 会打开这张卡片专属的聊天。第一次是新聊天，下次再问同一张卡片时，会回到同一个聊天。关于其他卡片的请求绝不会接着这张卡片的聊天继续。
 
 ## Search 中的快速回答
 
@@ -277,8 +269,6 @@ Skill 是一份简短的说明文档，用来改变她处理某一类请求的�
 - 依赖清单、锁文件、启动脚本、安装程序和 CI 工作流的改动会先暂存，等你批准。包的安装脚本始终保持关闭。
 - 命令过一小段时间会自行停止。
 - 如果 Marinara 提供不了 macOS 或 Linux 的 shell 沙箱，原始 shell 命令和 `mari code check` 都会关闭。她仍然可以使用结构化的文件工具和应用数据工具。
-
-<a id="held-changes-for-files-and-libraries"></a>
 
 ### 文件和库的暂缓改动
 

@@ -4,11 +4,11 @@ Tus chats están en la barra lateral de la derecha, en **Chats**. Haz clic en **
 
 ## La lista de chats y las pestañas de modo
 
-En la parte superior están **Import** (Importar), **New folder** (Nueva carpeta), **Select chats** (Seleccionar chats) y **New** (Nuevo). En un teléfono, todos salvo **New** están en el menú **⋯** que tiene al lado. Debajo hay tres pestañas de modo, cada una con el número de chats que contiene (en un teléfono, la primera dice **Conversation**, Conversación). Cada pestaña muestra solo los chats de ese modo.
+En la parte superior están **Importar**, **Nueva carpeta**, **Seleccionar chats** y **Nuevo**. En un teléfono, todos salvo **Nuevo** están en el menú **⋯** de al lado. Debajo hay tres pestañas de modo, cada una con la cantidad de chats que contiene. Cada pestaña solo muestra los chats de ese modo. Si no hay ningún chat abierto, la lista empieza en el modo de tu chat más reciente; un chat abierto muestra la pestaña de su propio modo. En una barra lateral muy estrecha, las pestañas primero ocultan sus iconos y recuentos, y solo después abrevian **Conversation** como **Convo**.
 
 | Pestaña | Modo |
 | --- | --- |
-| **Convo** | Conversation (Conversación): un chat estilo mensajería. |
+| **Conversation** | Conversation (Conversación): un chat estilo mensajería. |
 | **Roleplay** | Roleplay: una escena con personajes y seguimiento del mundo. |
 | **Game** | Game (Juego): un RPG para un solo jugador dirigido por la IA. |
 
@@ -23,7 +23,7 @@ Antes de empezar: añade al menos una cuenta en **Connections** (Conexiones). Co
 1. Haz clic en la pestaña del modo que quieras.
 2. Haz clic en **New** (Nuevo) en la parte superior de la lista. Su tooltip es **New Conversation**, **New Roleplay** o **New Game**, según la pestaña. También puedes iniciar uno desde **Conversation**, **Roleplay** o **Game** en Home.
 
-Marinara crea el chat y lo abre. **Chat Settings** (Ajustes del chat) y un asistente de configuración se abren a su lado. Hasta que termines la configuración, el chat no aparece en la lista. Si sales de la configuración y eliges conservarlo, aparece como **Setup not finished** (Configuración sin terminar), para que puedas retomarlo. El chat empieza con el nombre **New Conversation**, **New Roleplay** o **New Game**. Si guardaste un perfil de ajustes predeterminado con estrella para Conversation o Roleplay, Marinara lo aplica al chat nuevo. Consulta [Perfiles de ajustes](settings-profiles.md).
+Marinara crea el chat y abre su página de configuración en una pestaña nueva: una página con las opciones principales y **Más opciones** para el resto. Consulta [Modo Conversation: primeros pasos](../conversation/getting-started.md), [Modo Roleplay: primeros pasos](../roleplay/getting-started.md) y [Game Mode: primeros pasos](../game/getting-started.md). Hasta que termines la configuración, el chat no aparece en la lista. Si sales de la configuración y eliges conservarlo, aparece como **Configuración sin terminar**, para que puedas volver a él. El chat empieza con el nombre **Nueva conversación**, **Nuevo roleplay** o **Nueva partida**. Una vez que eliges sus personajes, toma sus nombres, como **Luna** o **Luna, Sam**, tanto si lo iniciaste desde la pantalla de inicio como desde la lista de Chats o la página de un personaje. Si otro chat ya tiene ese nombre, el nuevo se numera: **Luna (2)**, **Luna (3)**. El modo no forma parte del nombre, porque todas las listas lo muestran al lado. Si guardaste una configuración de chat predeterminada marcada con una estrella para Conversation o Roleplay, Marinara la aplica al chat nuevo. Consulta [Configuraciones de chat](settings-profiles.md).
 
 Si no funcionó: si no tienes ninguna cuenta guardada, se abre la ventana **Add account** (Añadir cuenta) en lugar de un chat. Elige un servicio, haz clic en **Connect** (Conectar) y luego elige un modelo. Los pasos completos están en [Cómo conectarte a un proveedor de IA](../connections/connecting-to-a-provider.md).
 
@@ -43,11 +43,11 @@ Si no funcionó: un mensaje pequeño en la parte inferior de la pantalla dice **
 
 El nombre del chat es solo para ti. No se envía al modelo.
 
-1. Abre el chat y luego abre **Chat Settings**.
-2. En **Chat Name** (Nombre del chat), haz clic en el nombre actual.
+1. Abre el chat y luego abre **Ajustes del chat**.
+2. En **Nombre del chat**, haz clic en el nombre actual.
 3. Escribe el nombre nuevo y luego pulsa <kbd>Enter</kbd> o haz clic en la marca de verificación.
 
-Consulta [Descripción general de Chat Settings](chat-settings.md) para saber cómo abrir el panel.
+Consulta [Descripción general de Ajustes del chat](chat-settings.md) para saber cómo abrir el panel.
 
 <a id="delete-a-chat"></a>
 
@@ -56,7 +56,7 @@ Consulta [Descripción general de Chat Settings](chat-settings.md) para saber c�
 1. Haz clic derecho en la fila del chat y elige **Delete** (Eliminar). En una pantalla táctil, desliza la fila hacia la izquierda o mantenla pulsada y toca **Delete**.
 2. En el cuadro de diálogo **Delete Chat** (Eliminar chat), haz clic en **Delete** (Eliminar).
 
-Eliminar es permanente. También detiene cualquier respuesta que aún se esté escribiendo para ese chat. Para eliminar varios a la vez, consulta [Cómo seleccionar varios chats](#selecting-multiple-chats).
+El chat desaparece de la lista de inmediato y aparece durante unos segundos un mensaje **Eliminado** con **Deshacer**. **Deshacer** restaura el chat tal como estaba (y lo vuelve a abrir si estaba abierto). Una vez que se cierra el mensaje, la eliminación es permanente. También se detiene cualquier respuesta que aún se esté escribiendo para ese chat. Para eliminar varios a la vez, consulta [Seleccionar varios chats](#selecting-multiple-chats); al eliminar varios chats hay un solo **Deshacer** para todos.
 
 Si el chat tiene varias ramas, el cuadro de diálogo dice cuántas y ofrece dos opciones:
 
@@ -72,23 +72,23 @@ El ajuste de toda la app **Confirm before deleting** (Confirmar antes de elimina
 Las carpetas agrupan chats dentro de una pestaña de modo.
 
 1. Abre una pestaña que tenga al menos un chat.
-2. Haz clic en **New folder** (Nueva carpeta; el botón de carpeta en la parte superior de la lista). La carpeta se llama **unnamed** (Sin nombre), y las siguientes, **unnamed 2** y **unnamed 3**.
+2. Haz clic en **Nueva carpeta** (el botón de carpeta de la parte superior de la lista). La carpeta nueva se abre con su cuadro de nombre, que contiene **sin nombre** (luego **sin nombre 2**, **sin nombre 3**). Escribe un nombre y pulsa <kbd>Enter</kbd>.
 
 | Para hacer esto | Haz esto |
 | --- | --- |
-| Renombrar una carpeta | Haz doble clic o doble toque en ella, o selecciónala y pulsa <kbd>F2</kbd>. Un nombre vacío se ignora. |
+| Renombrar una carpeta | Haz clic en el botón de lápiz de la fila de la carpeta, haz doble clic o doble toque en ella, o enfócala y pulsa <kbd>F2</kbd>. Un nombre vacío se ignora. |
 | Eliminar una carpeta | Haz clic en el botón de la papelera de la fila de la carpeta. Aparece un cuadro de diálogo **Delete Folder** (Eliminar carpeta) cuando la carpeta contiene chats. Los chats pasan al nivel superior y no se eliminan. |
 | Reordenar las carpetas | Arrastra una carpeta hacia arriba o hacia abajo. El menú de orden cambia a **Custom** (Personalizado). |
-| Mover un chat a una carpeta | Arrastra la fila del chat sobre la carpeta. En una pantalla táctil, primero mantén pulsado el chat durante medio segundo aproximadamente. |
-| Sacar un chat de una carpeta | Arrástralo al área vacía debajo de las carpetas. |
+| Mover un chat a una carpeta | Haz clic derecho en la fila del chat y elige **Mover a carpeta**, y luego la carpeta. O arrastra la fila a la carpeta. En una pantalla táctil, mantén pulsado el chat, toca **Mover a carpeta** y elige la carpeta. |
+| Sacar un chat de una carpeta | **Mover a carpeta → Sin carpeta**, o arrástralo al área vacía debajo de las carpetas. |
 
-Con varios chats seleccionados, arrastrar uno mueve toda la selección. Los chats que no están en carpetas aparecen debajo de las carpetas.
+Con varios chats seleccionados, arrastrar uno mueve toda la selección. Los chats que no están en carpetas aparecen debajo de las carpetas. Una carpeta abierta sin chats dice **Vacía. Arrastra chats aquí.**, para que los chats que aparecen después no se confundan con los suyos.
 
 ## Cómo buscar, ordenar y filtrar
 
 ### Encontrar un chat por su nombre
 
-Cada pestaña tiene un cuadro de búsqueda. Su marcador de posición es **Search conversations**, **Search roleplays** o **Search games**. Escribe una palabra. La búsqueda coincide con los nombres de los chats, las etiquetas y los nombres de los personajes, no con el texto de los mensajes.
+Cada pestaña tiene un cuadro de búsqueda. Su marcador de posición es **Search conversations**, **Search roleplays** o **Search games**. Escribe una palabra. La búsqueda coincide con los nombres de los chats, las etiquetas y los nombres de los personajes, no con el texto de los mensajes. Cuando no hay coincidencias, la lista ofrece **Buscar "…" en todos los chats**, que busca tus palabras dentro de los mensajes de todos los chats.
 
 ### Filtrar por etiqueta
 
@@ -118,8 +118,10 @@ La lista muestra 40 chats al principio y añade los siguientes 40 cuando te desp
 Para mantener la app rápida, la lista de Chats no se recarga constantemente:
 
 - Se actualiza de inmediato cuando creas, cambias o eliminas un chat en este dispositivo.
-- Los cambios desde otro dispositivo (por ejemplo, un chat que empezaste en tu teléfono) aparecen cuando vuelves a la app desde otra app o pestaña del navegador: la lista se actualiza una vez en ese momento.
-- El servidor no puede enviar los cambios directamente a tu dispositivo. Si tienes dos dispositivos abiertos uno al lado del otro, sal de la app y vuelve a ella para ver los cambios del otro.
+- Los cambios desde otro dispositivo (por ejemplo, un chat que iniciaste en tu teléfono) aparecen cuando vuelves a la app desde otra app o pestaña del navegador: la lista se actualiza una vez en ese momento, al igual que el chat abierto (sus mensajes y ajustes, como el fondo) y tus ajustes y tema.
+- Al cambiar a la pestaña de un chat se vuelven a comprobar sus ajustes, para mostrar un fondo que se haya cambiado en otro dispositivo.
+- Un chat abierto en pantalla comprueba cada 15 segundos, y cada vez que vuelves a él, si otro dispositivo agregó un turno, un swipe o una edición de su mensaje más reciente. Si es así, los turnos nuevos aparecen por sí solos y la lista de Chats también se actualiza. Espera mientras este dispositivo escribe una respuesta o guarda un cambio.
+- El servidor no puede enviar otros cambios a tu dispositivo por iniciativa propia. Si tienes dos dispositivos abiertos uno al lado del otro, sal de la app y vuelve a entrar para ver los cambios del otro en los ajustes, los mensajes anteriores u otros chats.
 
 <a id="selecting-multiple-chats"></a>
 
@@ -129,8 +131,8 @@ Para mantener la app rápida, la lista de Chats no se recarga constantemente:
 2. Haz clic en cada chat que quieras. Las filas muestran una casilla en lugar de abrirse.
 3. Usa la barra de la parte inferior, que muestra cuántos chats hay seleccionados.
 
-**Export** (Exportar) descarga los chats seleccionados como un solo archivo `.zip` de archivos `.jsonl`. **Delete** te pide que confirmes en un cuadro de diálogo **Delete Chats** (Eliminar chats) y luego los quita. Haz clic otra vez en el botón de la marca de verificación para salir del modo de selección. Cambiar de pestaña también borra la selección.
+**Exportar** descarga los chats seleccionados como un archivo `.zip` de archivos `.jsonl`. **Eliminar** te pide confirmación en un cuadro de diálogo **Eliminar chats**, luego los elimina y muestra durante unos segundos un mensaje **Se eliminaron N chats** con **Deshacer**. **Deshacer** los restaura todos; una vez que se cierra el mensaje, la eliminación es permanente. Haz clic de nuevo en el botón de marca de verificación para salir del modo de selección. Cambiar de pestaña también borra la selección.
 
 ## Chats recientes en la pantalla de inicio
 
-La pantalla de inicio tiene un widget **Recent chats** (Chats recientes) con tus chats más recientes. Cada uno muestra su nombre, una insignia de modo y su último mensaje. Haz clic en un chat para abrirlo. Si no tienes chats, dice **Your chats will show here** (Tus chats aparecerán aquí). Consulta [Widgets de inicio](../home/welcome.md#home-widgets).
+La pantalla de inicio tiene un widget **Recent chats** (Chats recientes) con tus chats más recientes. Cada uno muestra su nombre, una insignia de modo, cuándo se jugó por última vez y el inicio de su último mensaje. Haz clic en un chat para abrirlo. Si no tienes chats, dice **Your chats will show here** (Tus chats aparecerán aquí). Consulta [Widgets de inicio](../home/welcome.md#home-widgets).

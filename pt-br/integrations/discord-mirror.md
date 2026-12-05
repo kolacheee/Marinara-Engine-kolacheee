@@ -25,7 +25,7 @@ Guarde essa URL em segredo. Qualquer pessoa que tenha a URL consegue publicar me
 A caixa do webhook fica nas configurações de cada chat, dentro de **Connected Chats** (chats conectados). Ela se chama **Discord Mirror**, e o texto de exemplo dela é `https://discord.com/api/webhooks/...`.
 
 1. Abra o chat que você quer espelhar.
-2. Abra **Chat Settings** (configurações do chat).
+2. Abra **Configurações do chat**.
 3. Localize a seção **Connected Chats**.
 4. Cole a URL de webhook na caixa de digitação perto do fim dessa seção.
 
@@ -33,7 +33,7 @@ Pronto, o espelho está ligado para esse chat. Para desligar, apague o conteúdo
 
 Se não funcionou: uma URL que não é um webhook válido do Discord mostra o texto em vermelho "Invalid webhook URL format" embaixo da caixa. Corrija a URL e o espelho é salvo. Marinara confere a URL de novo no servidor no momento de salvar.
 
-A URL do webhook fica nesta instalação do Marinara. As exportações de chat, os perfis de configurações exportados e os arquivos do **Export Profile** (exportar perfil) a deixam de fora, e importar qualquer um deles nunca liga um espelho. Para espelhar um chat que você levou para outra instalação, cole a URL de novo lá. Um perfil de configurações que você salvou nesta instalação continua definindo o seu espelho quando você o aplica.
+A URL do webhook fica nesta instalação do Marinara. As exportações de chat, as configurações de chat exportadas e os arquivos do **Export Profile** (exportar perfil) a deixam de fora, e importar qualquer um deles nunca liga um espelho. Para espelhar um chat que você levou para outra instalação, cole a URL de novo lá. Uma configuração de chat que você salvou nesta instalação continua definindo o seu espelho quando você a aplica.
 
 ## O que é enviado
 

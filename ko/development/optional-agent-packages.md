@@ -1082,12 +1082,14 @@ export async function activate({ api }) {
 
 `api.runtime.languageModels`로 텍스트를 생성하는 패키지는 프롬프트에서 매 호출마다 같은 부분이 어디서 끝나는지 표시할 수 있습니다. `chatComplete`에 넘기는 메시지에 `cacheBreakpoint: true`를 설정하세요. 그 메시지를 포함해 그 메시지까지의 프롬프트가 캐시되므로, 같은 텍스트로 시작하는 이후 호출은 그 부분에 드는 비용이 줄어듭니다. 지침, 캐릭터 시트, 지금까지의 이야기를 앞에 두고 호출할 때마다 바이트 단위까지 똑같이 유지하세요. 바뀌는 내용은 표시한 메시지 뒤에 두세요.
 
-- Anthropic: 연결의 프롬프트 캐싱이 꺼져 있어도 Engine은 표시된 각 메시지(시스템 메시지 포함)에 캐시 중단점을 두며, 자체 중단점은 추가하지 않습니다. 캐시는 5분 동안 유지되며, 연결이 더 긴 캐시 시간을 요청하면 1시간 동안 유지됩니다. 캐시 쓰기는 입력 가격보다 비싸지만 한 번만 청구되고, 읽기는 입력 가격의 일부만 듭니다. 정확한 요율은 모델마다 다르므로 Anthropic의 모델 가격 정보를 확인하세요. Anthropic은 중단점을 최대 4개까지 받습니다. 표시된 메시지가 더 많으면 마지막 4개가 적용됩니다. 텍스트가 없는 메시지를 표시하면 그 앞 메시지가 대신 표시됩니다. 모델이 정한 최소 길이보다 짧은 앞부분은 캐시되지 않으며 평소처럼 비용이 듭니다.
-- OpenAI, Gemini, xAI, DeepSeek는 동일한 앞부분을 자체적으로 캐시하므로 표시해도 달라지는 것이 없습니다.
-- OpenRouter와 사용자 지정 OpenAI 호환 엔드포인트는 아직 표시를 받지 않습니다. 호출은 표시가 없을 때와 똑같이 전송되므로, 이 경로로 사용하는 Claude 모델은 캐시되지 않습니다.
-- Claude (Subscription): Agent SDK가 자체적으로 캐시하며 표시는 전송되지 않습니다. 연결의 캐시 시간이 적용됩니다.
+호출은 해당 연결의 다른 호출처럼 연결의 **Enable prompt caching**(프롬프트 캐싱 활성화)을 따릅니다(1.840). 꺼져 있으면 Engine은 캐싱을 요청하지 않고 표시를 무시하지만, Claude (Subscription)를 비롯해 자체적으로 캐시하는 제공자는 계속 캐시합니다. 켜져 있으면 다음과 같이 동작합니다.
 
-제공자가 보고하면 `usage`는 `cachedPromptTokens`(캐시에서 읽은 토큰)와 `cacheWritePromptTokens`(캐시에 쓴 토큰)를 보고합니다. `promptTokens`는 계속 제공자 방식으로 셉니다. Anthropic과 Claude (Subscription)에서는 캐시에서 읽지도 캐시에 쓰지도 않은 입력만 해당하므로, 전체 프롬프트는 `promptTokens + cachedPromptTokens + cacheWritePromptTokens`이고, 패키지가 앞부분을 표시하면 `promptTokens`는 캐시되지 않은 뒷부분으로 줄어듭니다. OpenAI 호환 경로(OpenRouter 포함)와 Gemini는 캐시된 토큰을 이미 `promptTokens`에 포함해 세므로, 다시 더하면 두 번 세게 됩니다. 표시된 메시지가 없는 호출은 바뀌지 않습니다.
+- Anthropic: Engine은 표시된 각 메시지(시스템 메시지 포함)에 캐시 중단점을 두며, 자체 중단점은 추가하지 않습니다. 표시한 메시지가 없는 호출은 연결이 캐시하는 위치인 마지막 시스템 메시지와 **Cache depth**(캐시 깊이)에 있는 메시지에서 캐시됩니다. 캐시는 5분 또는 1시간 동안 유지됩니다(1.815 참고). 캐시 쓰기는 입력 가격보다 비싸지만 한 번만 청구되고, 읽기는 입력 가격의 일부만 듭니다. 정확한 요율은 모델마다 다르므로 Anthropic의 모델 가격 정보를 확인하세요. Anthropic은 중단점을 최대 4개까지 받습니다. 표시된 메시지가 더 많으면 마지막 4개가 적용됩니다. 텍스트가 없는 메시지를 표시하면 그 앞 메시지가 대신 표시됩니다. 모델이 정한 최소 길이보다 짧은 앞부분은 캐시되지 않으며 평소처럼 비용이 듭니다.
+- OpenAI, Gemini, xAI, DeepSeek는 동일한 앞부분을 자체적으로 캐시하므로 표시해도 달라지는 것이 없습니다.
+- OpenRouter는 표시를 받지 않으며, 호출은 연결이 캐시하는 위치에서 캐시됩니다. 사용자 지정 OpenAI 호환 엔드포인트는 표시를 무시합니다.
+- Claude (Subscription): Agent SDK가 자체적으로 캐시하며 표시는 전송되지 않습니다.
+
+제공자가 보고하면 `usage`는 `cachedPromptTokens`(캐시에서 읽은 토큰)와 `cacheWritePromptTokens`(캐시에 쓴 토큰)를 보고합니다. `promptTokens`는 계속 제공자 방식으로 셉니다. Anthropic과 Claude (Subscription)에서는 캐시에서 읽지도 캐시에 쓰지도 않은 입력만 해당하므로, 전체 프롬프트는 `promptTokens + cachedPromptTokens + cacheWritePromptTokens`이고, 호출이 캐시되면 `promptTokens`는 캐시되지 않은 뒷부분으로 줄어듭니다. OpenAI 호환 경로(OpenRouter 포함)와 Gemini는 캐시된 토큰을 이미 `promptTokens`에 포함해 세므로, 다시 더하면 두 번 세게 됩니다.
 
 이전 Engine은 이 필드를 무시하므로 패키지는 언제든 이 필드를 설정할 수 있습니다. 패키지가 캐싱이나 캐시 사용량에 의존한다면 1.814를 선언하세요.
 
@@ -1104,11 +1106,137 @@ const cacheRead = result.usage?.cachedPromptTokens ?? 0;
 
 <a id="capability-api-1815-choose-how-long-a-marked-prompt-stays-cached"></a>
 
-### Capability API 1.815: 표시한 프롬프트의 캐시 유지 시간 고르기
+### Capability API 1.815: 패키지 프롬프트의 캐시 유지 시간 고르기
 
-`chatComplete`는 `cacheTtl: "5m" | "1h"`를 받습니다. 호출의 `cacheBreakpoint` 메시지(1.814)까지의 프롬프트가 Anthropic에서 얼마나 오래 캐시에 남는지 정합니다. 생략하면 이전처럼 연결 자체의 캐시 시간이 적용됩니다. 같은 앞부분이 5분보다 긴 간격을 두고 다시 쓰일 때는 `"1h"`를 요청하세요. 예를 들어 플레이어가 읽는 동안 장면마다 재사용하는 이야기의 컨텍스트가 그렇습니다. 1시간 캐시 쓰기는 5분 캐시 쓰기보다 비싸므로, 그 1시간 안에 앞부분을 다시 읽을 때만 이득입니다. 표시된 메시지가 없는 호출은 이 옵션을 무시합니다. 자체적으로 캐시하는 제공자(OpenAI, Gemini, xAI, DeepSeek)와 연결의 캐시 시간이 적용되는 Claude (Subscription)도 마찬가지입니다.
+`chatComplete`는 `cacheTtl: "5m" | "1h"`를 받습니다. Anthropic과 OpenRouter를 통한 Claude에서 호출의 프롬프트가 얼마나 오래 캐시에 남는지 정합니다. 연결의 **Extended token caching (1 hour)**(확장 토큰 캐싱(1시간))가 켜져 있으면 호출의 요청과 관계없이 캐시는 1시간 동안 유지됩니다(1.840). 꺼져 있으면 `"1h"`는 1시간을 요청하고, `"5m"`를 지정하거나 생략하면 5분입니다. 같은 앞부분이 5분보다 긴 간격을 두고 다시 쓰일 때는 `"1h"`를 요청하세요. 예를 들어 플레이어가 읽는 동안 장면마다 재사용하는 이야기의 컨텍스트가 그렇습니다. 1시간 캐시 쓰기는 5분 캐시 쓰기보다 비싸므로, 그 1시간 안에 앞부분을 다시 읽을 때만 이득입니다.
+
+**Enable prompt caching**이 꺼진 연결에서는 아무것도 캐시되지 않으므로 이 옵션이 아무것도 바꾸지 않습니다. 자체적으로 캐시하는 제공자(OpenAI, Gemini, xAI, DeepSeek)는 이 옵션을 무시합니다. Claude (Subscription)는 어느 쪽이든 캐시합니다. `"1h"` 또는 연결의 1시간 캐시 설정은 Agent SDK에 1시간을 요청하고, `"5m"`는 5분을 요청하며, `cacheTtl`이 없으면 해당 채팅에서처럼 Claude 계정의 기본값이 적용됩니다.
 
 이전 Engine은 이 옵션을 무시하므로 패키지는 언제든 이 옵션을 넘길 수 있습니다. 패키지가 이 옵션에 의존한다면 1.815를 선언하세요.
+
+### Capability API 1.845: Form과 기본 의상, Form 키워드
+
+- 착용한 Form의 설명이 Appearance를 대체하면 카드의 기본 의상이 벗겨집니다. `wardrobe.active(ownerId, { chatId })`는
+  채팅에서 Form 위에 입을 의상을 고르지 않은 한 `outfitIsDefault` 없이 `outfit: null`을 반환합니다.
+  설명이 없는 Form은 기본 의상을 유지합니다. 고르지 않아도 기본 의상을 입는 상황에서 기본 의상을 고르면
+  `outfitIsDefault: true`를 보고합니다.
+- Form도 키워드 태그를 받습니다. `wardrobe.list`는 Form의 `triggerTags`를 제공하며, `wardrobe.setTags`는 이를 유지합니다.
+  이전 Engine은 Form의 키워드를 버립니다.
+
+### Capability API 1.844: 채팅의 플레이어
+
+채팅의 플레이어는 Personas의 카드일 수도, Characters에서 플레이하는 카드일 수도 있으며, 카드는 채팅을 떠나지 않고 두
+라이브러리 사이를 이동할 수 있습니다. 이제 `getChat`과 `listChats`는 각 채팅에 `player`를 제공합니다. 카드의 `id`와
+현재 속한 `library`이며, 채팅에 플레이어가 없거나 카드가 더 이상 존재하지 않으면 `null`입니다.
+
+`personaId`는 저장된 Personas 필드로 유지됩니다. Characters의 카드로 플레이할 때는 비어 있고, 페르소나 카드가
+Characters로 이동해도 ID가 그대로 남으므로, 사용자가 누구로 플레이하는지 알려면 `player`를 읽으세요. 이전 Engine은
+`player`를 제공하지 않으므로 그때는 `personaId`를 대신 쓰세요.
+
+```ts
+const chat = await api.runtime.persistence.getChat(chatId);
+const playerId = chat?.player !== undefined ? (chat.player?.id ?? null) : (chat?.personaId ?? null);
+```
+
+### Capability API 1.843: 키워드 태그
+
+의상의 태그는 키워드로 사용할 수 있습니다(1.845부터는 Form도 가능). 최근 두 메시지 중 하나에 키워드가 나오면(단어 전체가 일치하며 대소문자 무시), `<current_wardrobe>`가 소유자에게 해당 의상이나 Form이 있음을 내레이터에게 알립니다. 사람마다 턴당 최대 3개입니다. 태그 자체는 모델에 보내지 않습니다.
+
+- `wardrobe.list(ownerId)`는 각 항목에 `triggerTags`를 제공합니다. 키워드인 태그로, `tags`의 부분 집합이며 없으면 비어 있습니다(1.845 이전의 Form도 비어 있음). 이전 Engine은 이 필드를 제공하지 않습니다.
+- `wardrobe.setTags(ownerId, itemId, tags, { triggerTags })`는 어떤 태그가 키워드인지 설정합니다. `tags`에 없는 항목은 버립니다. 1.845부터는 Form도 받습니다. `triggerTags`가 없으면 태그가 남아 있는 한 저장된 키워드가 유지되므로, 태그를 제거하면 키워드도 제거됩니다. 호출은 여전히 저장된 태그를 반환하므로 키워드는 `list`로 읽으세요. 이전 Engine은 옵션을 무시합니다.
+
+```ts
+const { wardrobe } = context.api.runtime;
+// Make "party" bring up the club outfit when the chat mentions it.
+await wardrobe?.setTags(villagerId, "club", ["party", "night"], { triggerTags: ["party"] });
+```
+
+### Capability API 1.842: 기본 의상
+
+카드는 의상 하나를 기본값으로 지정할 수 있습니다. 채팅에서 의상을 고르지 않았을 때 입는 의상입니다. 프롬프트와 이미지 및 스프라이트에서는 선택한 의상처럼 동작하지만, 대화 기록 뒤에 알림을 추가하지 않습니다.
+
+- `wardrobe.list(ownerId)`는 해당 항목에 `default: true`를 표시합니다. 다른 항목과 이전 Engine은 이 필드를 제공하지 않습니다.
+- `wardrobe.active(ownerId, { chatId })`는 채팅에서 의상을 고르지 않았으면 기본 의상을 `outfit`으로 반환하며 `outfitIsDefault: true`를 함께 제공합니다. 채팅에서 기본 의상을 포함해 의상을 벗었으면 `outfit`은 `null`이고 `outfitOff: true`입니다.
+- `wardrobe.setActive(ownerId, { chatId, outfitId: null })`은 선택을 해제하므로 기본 의상을 다시 입습니다. `setActive(ownerId, { chatId, outfitOff: true })`는 기본 의상을 포함해 의상을 벗깁니다. `outfitOff`와 `outfitId`를 모두 넘기면 오류가 발생합니다. 이전 Engine은 `outfitOff`를 무시하므로, 이 동작이 중요하면 먼저 `capabilityApi`를 확인하세요.
+
+```ts
+const { wardrobe } = context.api.runtime;
+const now = await wardrobe?.active(villagerId, { chatId });
+// Swimming: take everything off, even the usual clothes, until the scene puts something on.
+if (now?.outfit) await wardrobe?.setActive(villagerId, { chatId, outfitOff: true });
+```
+
+### Capability API 1.841: 옷장 태그
+
+옷장 항목에는 `date`, `formal`, `sportswear` 같은 태그를 붙일 수 있습니다. 사용자가 카드 편집기에서 의상을 구분하려고 추가하는 태그이며, 모델에 보내지 않으므로 패키지가 모델 호출 없이 태그로 의상을 고르거나 정렬할 수 있습니다.
+
+- `wardrobe.list(ownerId)`의 항목에는 문자열 배열인 `tags`가 있으며, 태그가 없으면 비어 있습니다. 이전 Engine은 이 필드를 제공하지 않습니다.
+- `wardrobe.setTags(ownerId, itemId, tags)`는 항목 하나의 태그를 바꾸며 카드의 나머지는 그대로 둡니다. 저장된 형태의 태그를 반환합니다. 앞뒤 공백을 제거하고 태그당 최대 40자, 항목당 최대 20개로 제한하며, 대소문자를 무시하고 중복을 제거합니다(첫 표기를 유지). `[]`는 태그를 모두 지웁니다. 해당 카드의 편집기 저장 작업과 차례로 실행되며 카드 버전은 만들지 않습니다. `character-write`가 필요하며, 알 수 없는 소유자나 항목이면 오류가 발생합니다. 이전 Engine에는 없으므로 존재하는지 확인하세요.
+
+패키지가 카드에 쓰는 모든 변경처럼, 태그 변경도 그 전에 열어 둔 카드 편집기 초안을 사용자가 저장하면 덮어써질 수 있습니다. 편집기는 옷장 전체를 보내기 때문입니다. 태그에는 `resources.updateCharacterExtensions` 대신 `setTags`를 쓰세요. 전자는 `wardrobe` 값 전체를 바꾸므로 패키지가 돌려보내지 않은 항목은 모두 사라집니다.
+
+예를 들어 앱 에이전트가 두 주민에게 데이트용 `date` 의상 중 하나를 입히고, 관리자 패키지가 태그 없는 옷장에 한 번 태그를 붙입니다.
+
+```ts
+const { wardrobe } = context.api.runtime;
+const items = (await wardrobe?.list(villagerId)) ?? [];
+// Tags keep the spelling the user typed, so compare without case.
+const dateOutfits = items.filter(
+  (item) => item.kind === "outfit" && item.tags?.some((tag) => tag.toLowerCase() === "date"),
+);
+const outfit = dateOutfits[Math.floor(Math.random() * dateOutfits.length)];
+if (outfit) save.villagers[villagerId].outfitId = outfit.id;
+
+// A manager with character-write: one model run suggests tags, then each item is written alone.
+for (const [itemId, tags] of Object.entries(suggestedTags)) {
+  await wardrobe?.setTags?.(villagerId, itemId, tags);
+}
+```
+
+### Capability API 1.840: 연결의 프롬프트 캐싱을 따르는 패키지 호출
+
+`api.runtime.languageModels`를 통한 `chatComplete` 호출은 해당 연결의 다른 호출처럼 연결의 **Enable prompt caching**, **Cache depth**, **Extended token caching (1 hour)**를 따릅니다. 각 설정이 패키지 호출에 미치는 영향은 1.814와 1.815 절에서 설명합니다.
+
+1.840 이전에는 연결의 캐싱이 꺼져 있어도 Anthropic이 표시된 호출은 캐시했지만 표시 없는 호출은 캐시하지 않았고, OpenRouter는 패키지 호출에서 `cache_control`을 받지 못했습니다. Claude (Subscription)는 표시된 호출에만 연결의 1시간 캐시를 적용하고 `"5m"`는 적용하지 않았으며, `cacheTtl`이 연결의 1시간 캐시보다 우선했습니다. 패키지를 바꿀 필요는 없습니다. 이 동작에 의존할 때만 1.840을 선언하세요.
+
+### Capability API 1.839: 옷장
+
+`api.runtime.wardrobe`는 캐릭터나 페르소나에 작성된 옷장을 읽습니다. `wardrobe`가 없으면 이전 Engine입니다. 앱 에이전트는 채팅의 선택을 바꾸지 않고 자체 저장 데이터에 의상 선택을 보관할 수 있습니다.
+
+- `list(ownerId)`는 `{ id, name, kind, description, spriteFolder, pictures }` 항목을 반환합니다. `kind`는 `"outfit"` 또는 `"form"`, `description`은 항목의 설명이며, `spriteFolder`는 연결된 폴더의 이름 또는 연결되지 않았거나 삭제되었을 때 null입니다. 이미지에는 `index`와 저장된 캡션에서 가져온 선택적 `label`이 있으며, 저장 경로는 담지 않습니다. 알 수 없는 소유자는 빈 목록을 반환합니다.
+- `readPicture(ownerId, itemId, index)`는 `{ base64, mimeType }`을 반환하며 이미지가 없으면 null입니다. 이 읽기 작업에는 권한이 필요 없습니다.
+- `active(ownerId, { chatId })`는 `chat-read`로 채팅의 `{ outfit, form }`을 읽습니다. 채팅이 없거나 항목 ID가 더 이상 유효하지 않으면 해당 슬롯은 null을 반환합니다.
+- `setActive(ownerId, { chatId, outfitId?, formId? })`는 `chat-write`로 채팅의 선택을 바꿉니다. 생략한 슬롯은 그대로 유지하고 null은 슬롯을 비웁니다. 각 ID는 해당 종류의 기존 항목을 가리켜야 합니다. 내레이터, Illustrator, 스프라이트는 다음 답변부터 새 선택을 따릅니다. 열린 채팅은 매 답변 뒤에 채팅을 다시 읽어 들이며 그때 선택을 표시합니다. 따라서 턴 도중의 변경(트래커 에이전트)은 해당 답변과 함께 나타나고, 채팅이 쉬는 동안의 변경은 다음 답변에 나타납니다.
+
+`sprites.resolve`는 항목 ID인 `wardrobeItem`도 받습니다. 해당 항목의 폴더가 있으면 `outfit`보다 우선하며, 알 수 없는 항목이나 삭제된 폴더는 기존 의상 매칭 방식을 그대로 둡니다. 채팅과 같은 폴더 규칙을 사용합니다. Outfit은 없는 표정의 대체 이미지를 허용하지만, Form은 해당 폴더에 포함된 스프라이트 계열에 대해서는 그 폴더 안에서만 찾습니다. 클라이언트의 `/api/sprites/:ownerId/match` 라우트도 같은 매개변수를 받습니다.
+
+예를 들어 앱 에이전트가 자체 저장 데이터에서 주민에게 "Rain gear"를 입히고 해당 의상의 행복한 스프라이트를 표시합니다. 일치하는 저장된 스프라이트가 없으면 옷장 이미지를 이미지 생성의 참조로 읽습니다.
+
+```ts
+const { wardrobe, sprites } = context.api.runtime;
+const item = (await wardrobe?.list(villagerId))?.find((entry) => entry.name === "Rain gear");
+if (item) {
+  save.villagers[villagerId].outfitId = item.id;
+  const picture = await sprites?.resolve(villagerId, {
+    kind: "expression", expression: "happy", wardrobeItem: item.id,
+  });
+  if (picture?.source === "selected" || picture?.source === "library") return picture.sprite.url;
+  const references = (await Promise.all(item.pictures.map(({ index }) =>
+    wardrobe!.readPicture(villagerId, item.id, index),
+  ))).filter((image) => image !== null).map((image) => image.base64);
+  // Pass `referenceImages: references` when generating the missing happy picture.
+}
+```
+
+### Capability API 1.838: 카드를 담는 페르소나 레코드
+
+`runtime.resources.listPersonas()`와 `createPersona()`는 `listCharacters()`가 캐릭터를 반환하는 방식으로 페르소나를 반환합니다.
+
+- `data`는 페르소나에 작성된 카드(CharacterData 객체)입니다. 이름, 설명, 성격, 시나리오, 예시 대화, 태그는 최상위에 있으며, 배경 이야기, 외모, About Me, 색상, 이미지 외모, 상태 막대(`personaStats`)는 `data.extensions`에 있습니다.
+- `comment`, `avatarPath`, `isActive`(저장된 텍스트 `"true"` / `"false"`), `createdAt`, `updatedAt`은 레코드에 있습니다.
+- `data.avatarPath`는 레코드의 `avatarPath`를 반복해서 담으므로, 여전히 평면 행을 읽는 패키지도 실제 초상화 경로를 유지합니다. 이는 호환성을 위한 사본이며 카드의 일부가 아닙니다. `avatarPath`는 레코드에서 읽으세요.
+
+1.838 이전의 `data`는 평면 페르소나 행이었습니다(`data.appearance`, JSON 텍스트 형태의 `data.tags`). 레코드 필드와 `data.extensions.<key>`를 우선하며 두 형태를 모두 읽으면 패키지 버전 하나가 이전 및 새 Engine에서 모두 동작합니다. 쓰기(`createPersona`, `updatePersona`)는 이전과 같은 필드를 받습니다.
 
 ### Capability API 1.835: 음성 클립 미리 준비하기
 
@@ -1570,7 +1698,7 @@ Engine이 반환한 생성 결과 `{ tag, path }`는
 - `runtime.services.get(key)`는 패키지가 `api.registerService`로 등록한 서비스를 반환하고, 서비스가 없거나 공유방에서 생성하는 동안에는 `null`을 반환합니다. Engine 자체 레지스트리를 읽으므로 모든 패키지에서 같은 서비스를 봅니다. `agent-runtime:`과 `mari-actions:` 키는 항상 `null`을 반환합니다. 이 키는 Engine만 읽습니다. `hostOnly`로 등록한 서비스(Capability API 1.388)도 소유자를 포함한 모든 패키지에 `null`을 반환합니다.
 - `runtime.commands.parse(content)`, `strip(content)`, `instructions()`는 Engine의 문법과 모든 패키지가 등록한 태그로 Conversation 명령을 읽습니다.
 - `runtime.logger.isLevelEnabled(level)`은 Engine 로거가 현재 그 수준의 로그를 기록하는지 알려 줍니다.
-- `runtime.persistence.patchChatMetadata(chatId, patch, { touchUpdatedAt })`는 Engine의 큐를 거치는 메타데이터 패치입니다. 채팅마다 큐가 하나씩 있으며 Engine 자체 쓰기 작업과 공유하고, 공유방 가드와 쓰기 순번을 사용합니다. 패치에 포함된 키는 해당 키를 바꾸고 다른 키는 모두 유지합니다. `patch`는 현재 메타데이터를 인자로 받는 함수일 수도 있습니다. 같은 채팅의 `withChatLock` 안에서는 그 잠금 안에서 실행됩니다. `updateChatMetadata`처럼, 더는 존재하지 않는 Global Gallery 이미지에 대한 새 참조를 거부합니다.
+- `runtime.persistence.patchChatMetadata(chatId, patch, { touchUpdatedAt })`는 Engine의 큐를 거치는 메타데이터 패치입니다. 채팅마다 큐가 하나씩 있으며 Engine 자체 쓰기 작업과 공유하고, 공유방 가드와 쓰기 순번을 사용합니다. 패치에 포함된 키는 해당 키를 바꾸고 다른 키는 모두 유지합니다. `patch`는 현재 메타데이터를 인자로 받는 함수일 수도 있습니다. 같은 채팅의 `withChatLock` 안에서는 그 잠금 안에서 실행됩니다. 그 안의 패치들은 차례로 실행되며 각각 앞선 패치의 결과를 읽고, 모두 끝나면 잠금이 끝납니다. 실행 중인 패치 함수가 기다리는 패치(예: `await wardrobe.setActive(...)`)는 그 함수 자체의 쓰기보다 먼저 반영되므로, 변경한 키만 반환하세요. 그 안에서 `await` 없이 시작한 패치는 해당 쓰기와의 순서가 정해져 있지 않으므로 반드시 기다리세요. `updateChatMetadata`처럼, 더는 존재하지 않는 Global Gallery 이미지에 대한 새 참조를 거부합니다.
 - `runtime.persistence.appendMessages(chatId, messages)`는 각 메시지를 첫 스와이프와 함께 한 번에 추가하고 반환합니다. `createChatNote`와 `createChatInfluence`는 Conversation에서 연결된 Roleplay에 노트나 일회성 영향을 추가합니다. 이 네 영속화 멤버에는 `chat-write`가 필요합니다.
 - `runtime.persistence.updateCharacterStatus(chatId, characterId, { status, activity, duration })`는 Conversation
   답변 뒤에 Engine이 처리하는 방식으로 `[schedule_update]`를 적용합니다. 캐릭터 카드에 임시 상태를 설정해

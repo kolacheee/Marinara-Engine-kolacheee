@@ -214,7 +214,7 @@ Marinara는 GitHub에 새 버전이 있는지 확인할 수 있습니다. 일부
 - **같은 컴퓨터의 리버스 프록시나 터널.** nginx, Caddy, Cloudflare Tunnel, Tailscale Serve, ngrok이 Marinara로 전달하는 방문자는 이제 원격으로 간주됩니다. 로그인이 없으면 방문자에게 설정 페이지가 표시되고, 백업을 비롯한 보호된 작업에는 관리자 시크릿이 필요합니다. [같은 컴퓨터의 리버스 프록시와 터널](REMOTE_ACCESS.md#reverse-proxies-and-tunnels-on-the-same-computer)을 참고하세요.
 - **Tailscale 로그인 우회.** 이 컴퓨터의 Tailscale 주소로 직접 접속하면 여전히 로그인을 건너뜁니다. `100.64.0.0/10`에서 오는 그 밖의 접속은 더 이상 로그인을 건너뛰지 않으며, Tailscale Serve와 Funnel 방문자는 로그인해야 합니다. [Tailscale과 Docker 우회](REMOTE_ACCESS.md#tailscale-and-docker-bypass)를 참고하세요.
 - **비밀번호나 허용 목록을 쓰는 Docker.** 로그인(앱 로그인 또는 Basic Auth)을 설정하면 이제 호스트 컴퓨터의 브라우저도 로그인을 요구받습니다. `TRUSTED_AUTH_PROXY`를 설정해도 마찬가지이며, 연결하는 쪽이 그 프록시이면 예외입니다. `IP_ALLOWLIST`만 설정했다면 컨테이너의 게이트웨이를 목록에 넣지 않는 한 호스트 브라우저가 거부되므로, 로그인을 쓰세요. [Tailscale과 Docker 우회](REMOTE_ACCESS.md#tailscale-and-docker-bypass)를 참고하세요.
-- **다른 설치로 옮긴 채팅과 프로필.** 채팅 기록, 설정 프로필, 전체 프로필은 더 이상 **Discord Mirror**(Discord 미러), **DeepLX URL**, **DeepL API Key**(DeepL API 키), **Intiface URL**을 다른 설치로 가져가지 않습니다. 옮긴 곳에서 다시 입력하세요. 내 프로필과 같은 설치에서 복원한 전체 프로필에는 그대로 남습니다.
+- **다른 설치로 옮긴 채팅과 프로필.** 채팅 기록, 채팅 구성, 전체 프로필은 더 이상 **Discord Mirror**(Discord 미러), **DeepLX URL**, **DeepL API Key**(DeepL API 키), **Intiface URL**을 다른 설치로 가져가지 않습니다. 옮긴 곳에서 다시 입력하세요. 내 채팅 구성과 같은 설치에서 복원한 전체 프로필에는 그대로 남습니다.
 - **업데이트 후 접속이 막혔나요?** [업데이트 후 접속이 막혔을 때](REMOTE_ACCESS.md#locked-out-after-updating)를 참고하세요.
 
 </details>

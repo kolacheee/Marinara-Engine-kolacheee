@@ -39,7 +39,7 @@ Asset Browser의 **Backgrounds**와 **Sprites** 폴더는 비어 있는 상태�
 1. Game Mode 채팅을 여세요.
 2. 채팅 오른쪽 위 근처의 **Game Assets** 버튼(폴더 아이콘)을 클릭하거나 탭하세요. 컴퓨터와 휴대폰 모두에서 이 버튼을 다른 곳으로 끌어 옮길 수 있습니다.
 
-이 버튼은 Game Mode 채팅에만 나타납니다. 버튼은 **Asset Browser**가 들어 있는 **Game Assets**를 엽니다. 컴퓨터에서는 이동할 수 있는 창으로, 휴대폰에서는 화면 너비의 패널로 열립니다. **Put back in Chat Settings**(채팅 설정으로 되돌리기)로 버튼을 옮겼다면 대신 Chat Settings의 **Game Assets** 섹션을 여세요.
+이 버튼은 Game Mode 채팅에만 나타납니다. 버튼은 **Asset Browser**가 들어 있는 **Game Assets**를 엽니다. 컴퓨터에서는 이동할 수 있는 창으로, 휴대폰에서는 화면 너비의 패널로 열립니다. **Put back in Chat settings**(채팅 설정으로 되돌리기)로 버튼을 옮겼다면 대신 Chat settings의 **Game Assets** 섹션을 여세요.
 
 툴바에는 **Game Assets**에서 시작하는 경로 표시, **Grid view**(격자 보기)와 **List view**(목록 보기) 전환, **Upload**(업로드), **New**(새로 만들기), **Rescan**(다시 스캔), **Open in system folder**(시스템 폴더에서 열기), **Search in folder** 입력란이 있습니다. 화면이 넓으면 왼쪽 폴더 트리로 카테고리 사이를 바로 오갈 수 있습니다.
 
@@ -139,11 +139,28 @@ Game Mode 채팅이 에셋 폴더 중 일부만 쓰게 할 수 있습니다. 예
 
 <a id="generated-sound-effects-and-music"></a>
 
+## 의미로 에셋 찾기
+
+Game Mode와 Roleplay의 **Sound Cues**(사운드 큐)는 폴더와 파일 이름의 단어로 에셋을 고르므로, "타닥거리는 불"을 요청하면 `hearth.ogg`라는 파일을 찾지 못합니다. **Match assets by meaning**(의미로 에셋 찾기)은 의미도 비교합니다. 텍스트를 모델이 숫자로 바꾸어 같은 내용을 다루는 텍스트가 서로 가까운 숫자를 갖게 하는 임베딩을 사용합니다. 음악, 환경음, 효과음, 배경에 사용할 수 있습니다.
+
+**시작하기 전에:** **Connections**(연결)의 **Embeddings**(임베딩) 작업에서 모델을 고르거나 **Marinara's own search**(Marinara 자체 검색)를 그대로 두세요. [임베딩](../connections/providers-reference.md#embeddings)을 참고하세요.
+
+1. **Settings**(설정)를 열고 **Imports**(가져오기) 탭으로 가세요.
+2. **Game Assets**에서 **Match assets by meaning**을 켜세요.
+
+이 설정은 처음에는 꺼져 있습니다. 켜면 Marinara가 모든 음악, 환경음, 효과음, 배경 파일을 벡터화합니다. 각 파일의 숫자를 한 번씩 만드는 작업입니다. 라이브러리가 크면 시간이 걸리며, 완료될 때까지 장면에서 단어로 찾은 에셋을 쓸 수 있습니다. 그 뒤에는 업로드나 **Rescan** 이후처럼 새로 추가되거나 바뀐 파일만 벡터화합니다. **Embeddings** 모델을 바꾸면 Marinara가 라이브러리를 다시 벡터화합니다.
+
+Marinara는 요청을 각 에셋의 분류, 폴더 이름, 파일 이름, 폴더 메모와 비교하며, 생성된 소리는 설명도 비교합니다. 의미가 충분히 가까운 파일만 선택됩니다. 그런 파일이 없으면 이 설정을 껐을 때처럼 단어로 찾아 결정합니다.
+
+작동하지 않는 경우: 해당 계정의 **Test embedding**(임베딩 테스트)으로 임베딩 모델을 테스트하세요. **Marinara's own search**는 Lite 빌드와 Android에서는 실행되지 않으므로, 해당 환경에서는 임베딩 모델을 고르세요. 고르지 않으면 단어로만 찾습니다.
+
 ## 효과음과 음악 생성
 
 Game Mode는 **Music & Sound Effects**(음악 및 효과음) 계정으로 효과음과 음악을 생성할 수 있습니다. ElevenLabs, SunoAPI, 또는 사용자 지정 호환 서버를 고르세요. 새 소리나 트랙을 만들 때마다 그 서비스 계정을 사용합니다. 기본 제공 오디오는 생성 없이도 계속 쓸 수 있습니다.
 
-**시작하기 전에:** **Music & Sound Effects** 계정이 필요합니다. **Add connection**(연결 추가) 목록에는 이 계정용 항목이 없습니다. 이런 계정은 업그레이드나 가져오기로 생기며, 가져오기는 **Connections**(연결) 페이지의 **Import**(가져오기)로 합니다. [제공자 설정과 제한](../connections/providers-reference.md#music--sound-effects)을 참고하세요.
+**시작하기 전에:** **Music & Sound Effects** 계정이 필요합니다. **Library → Connections → New connection**(라이브러리 → 연결 → 새 연결)에서 **Music**(음악)을 클릭한 다음 사용할 서비스를 클릭하세요. [Music & Sound Effects 계정 추가하기](../connections/connecting-to-a-provider.md#adding-a-music--sound-effects-account)를 참고하세요. 해당 계정이 없으면 설정 마법사의 **Game Audio**(게임 오디오) 카드에 같은 창을 여는 **Add account**(계정 추가) 버튼이 표시됩니다.
+
+나중에 계정을 바꾸려면 다음과 같이 하세요:
 
 1. **Connections**에서 **Edit model**(모델 편집)로 계정의 모델을 여세요.
 2. 서비스를 고르고 키를 입력한 다음 음악 모델과 효과음 모델을 선택하세요. SunoAPI 음악에는 공개 HTTPS 콜백 URL도 필요합니다. 사용자 지정 서버에는 엔드포인트 경로가 필요합니다.
@@ -152,7 +169,7 @@ Game Mode는 **Music & Sound Effects**(음악 및 효과음) 계정으로 효과
 
 그다음 게임을 만들 때 켜세요.
 
-1. 설정 마법사의 **Features** 단계에서 **Game Audio**(게임 오디오) 카드를 찾으세요.
+1. **New Game**(새 게임) 설정 페이지에서 **More options**(옵션 더 보기)를 클릭하고 **Features**(기능) 아래의 **Game Audio**를 찾으세요.
 2. 계정 선택에서 내 계정을 고르거나 **Use the default Music & Sound Effects account**(기본 음악 및 효과음 연결 사용)를 그대로 두세요.
 3. **Sound effects**(효과음)와 **Music**을 켠 채로 두거나, 원하지 않는 쪽을 끄세요.
 
@@ -163,7 +180,7 @@ Game Mode는 **Music & Sound Effects**(음악 및 효과음) 계정으로 효과
 - **Sound effects.** GM 턴이 끝나면 Marinara가 서비스에 장면에 어울리는 짧은 소리를 요청합니다.
 - **Music.** Marinara는 파티가 방문하는 장소마다, 그리고 보스 전투 같은 전투 종류마다 2분 정도 길이의 연주곡을 하나씩 작곡합니다. 각 트랙은 한 번만 만들고 이후에는 다시 씁니다. 새 장소의 트랙은 다음 장면 전환 때 시작되므로 장면 도중에 음악이 갑자기 끼어들지 않습니다. 전투 트랙은 준비되자마자 서서히 커지며 재생됩니다.
 
-생성된 소리와 트랙은 게임 에셋과 함께 저장되므로 같은 소리를 두 번 만들지 않습니다. **Music DJ**가 게임에서 음악을 재생하면 Game Mode는 음악을 생성하지 않습니다.
+생성된 소리와 트랙은 게임 에셋과 함께 저장되므로 같은 소리를 두 번 만들지 않습니다. 생성된 소리에는 생성에 사용한 설명도 함께 저장됩니다. 그러면 Game Mode와 Roleplay의 **Sound Cues**가 나중에 표현이 다른 요청에도 그 소리를 고를 수 있습니다. **Music DJ**가 게임에서 음악을 재생하면 Game Mode는 음악을 생성하지 않습니다.
 
 ## Music DJ용 사용자 지정 음악 폴더
 

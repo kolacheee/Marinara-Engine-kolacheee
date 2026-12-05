@@ -25,7 +25,7 @@ Dans **Session**, tu termines des sessions, en démarres de nouvelles et consult
 3. **Session** s'ouvre dans une fenêtre sur ordinateur ou dans un panneau sur toute la largeur sur téléphone. Sa première ligne affiche le numéro et le statut de la session en cours.
 4. Il contient deux onglets : **Session History** (historique des sessions) et **Journal**. Reste sur **Session History** pour les contrôles de session.
 
-Si tu as utilisé **Put back in Chat Settings** (remettre dans Chat Settings) pour déplacer cette fenêtre, ouvre plutôt la section **Session** dans Chat Settings.
+Si tu as utilisé **Remettre dans les réglages du chat** (remettre dans Réglages du chat) pour déplacer cette fenêtre, ouvre plutôt la section **Session** dans Réglages du chat.
 
 <a id="end-a-session"></a>
 
@@ -135,7 +135,7 @@ Quand le GM se trompe, par exemple sur la réputation d'un PNJ ou sur une quête
 
 Si ça n'a pas marché, l'éditeur explique pourquoi et garde ton brouillon pour que tu puisses le corriger. Si la partie a modifié les mêmes données pendant que tu les modifiais, l'enregistrement est refusé pour ne pas annuler le changement de la partie. **Reload** (recharger) affiche la version de la partie et abandonne tes brouillons.
 
-Tu peux modifier ces sections : **Party Cards**, **Party Sheet**, **NPCs**, **Journal**, **Player Notes**, **Inventory**, **Story**, **Session Summaries**, **World Edits**, **Story Script** et **HUD Widgets**. Une section n'apparaît que si la partie contient ces données : une partie sans monde n'a donc pas de **World Edits**. Des sections comme **World**, **Maps & Position**, **Time, Weather & Morale**, **Combat** et **Settings** portent la mention **Read-only** : tu peux les lire et y faire des recherches, mais c'est le jeu qui les gère. Les préférences de prompt, d'image, de musique et de dés se changent dans **Chat Settings** (réglages du chat).
+Tu peux modifier ces sections : **Party Cards**, **Party Sheet**, **NPCs**, **Journal**, **Player Notes**, **Inventory**, **Story**, **Session Summaries**, **World Edits**, **Story Script** et **HUD Widgets**. Une section n'apparaît que si la partie contient ces données : une partie sans monde n'a donc pas de **World Edits**. Des sections comme **World**, **Maps & Position**, **Time, Weather & Morale**, **Combat** et **Settings** portent la mention **Read-only** : tu peux les lire et y faire des recherches, mais c'est le jeu qui les gère. Les préférences de prompt, d'image, de musique et de dés se changent dans **Réglages du chat**.
 
 Règles appliquées par les vérifications :
 

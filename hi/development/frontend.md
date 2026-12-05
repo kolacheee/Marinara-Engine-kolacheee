@@ -322,6 +322,8 @@ AI Game Master वाला सरफ़ेस। यह चैट फ़ोल�
 | `about-me-viewer`          | `AboutMeViewerModal`          | Conversation मोड का About Me देखना          |
 | `scene-prompt-preferences` | `ScenePromptPreferencesModal` | सीन प्रॉम्प्ट की पसंद वाली सेटिंग्स         |
 
+मोडल कब इस्तेमाल करें: सेटिंग्स और एडिटर पेज में ही रहते हैं, कभी मोडल में नहीं। जिन गिनी-चुनी, एक बार के काम वाली विंडो की इजाज़त है, उनकी लिस्ट `DESIGN.md` के § विंडो (मोडल और पॉपओवर) में है।
+
 विंडो का पैटर्न: हर विंडो `{ open, onClose }` लेती है, सामग्री को `Modal` बेस कंपोनेंट में लपेटती है, API कॉल के लिए म्यूटेशन इस्तेमाल करती है, और लोडिंग स्टेट `mutation.isPending` से दिखाती है।
 
 ### पैनल सिस्टम (`components/panels/`)

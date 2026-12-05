@@ -24,7 +24,7 @@ Opção 1: uma conta com um modelo de embeddings.
 
 Para enviar as requisições de embeddings pela chave e pelo endereço de outra conta, escolha essa conta em **Embedding provider** (provedor de embeddings). O padrão é **Same as this provider** (o mesmo deste provedor). Se a conta escolhida tiver um modelo de embeddings próprio, Marinara o usa. Caso contrário, usa o nome de modelo digitado aqui.
 
-Opção 2: o modelo embutido. Ele roda no seu computador, sem chave de API, e se chama **Built-in model** (modelo embutido) no seletor. Ele aparece depois que você o baixa e fica oculto nas versões Lite. Veja [Como configurar o Built-in model](../connections/local-model.md).
+Opção 2: o modelo embutido. Ele roda no seu computador, sem chave de API, e se chama **Built-in model** (modelo embutido) no seletor. Ele aparece depois que você o baixa e fica oculto nas versões Lite. Veja [Configuração do Sidecar](../connections/local-model.md).
 
 Para tornar uma fonte o padrão de todas as contas que não definem nenhuma, abra **Connections** e escolha-a na tarefa **Embeddings**. A configuração própria de uma conta continua tendo prioridade. A opção padrão, **Marinara's own search** (a busca do próprio Marinara), mantém o modelo embutido como alternativa.
 
@@ -32,7 +32,7 @@ Para tornar uma fonte o padrão de todas as contas que não definem nenhuma, abr
 
 A busca semântica vem desativada em lorebooks novos.
 
-1. Abra o lorebook e fique na aba **Overview** (visão geral).
+1. Abra o lorebook e clique em **Configurações do lorebook** (a aba **Visão geral** no layout clássico).
 2. Ative **Vectors**. Com ele ativado, as entradas também podem ser encontradas pelo sentido. Com ele desativado, as palavras-chave continuam funcionando e o lorebook não é vetorizado.
 
 Com **Vectors** desativado, o painel diz "Semantic search is disabled by the lorebook-level Vectors toggle."
@@ -47,7 +47,7 @@ Se não funcionou: sem modelo de embeddings em nenhuma conta, o painel diz "No c
 
 ## O painel Semantic search (embeddings)
 
-Depois que você ativa **Vectors**, o painel aparece na aba **Overview** com estas configurações.
+Depois que você liga **Vetores**, o painel aparece em **Configurações do lorebook** (a aba **Visão geral** no layout clássico) com estas configurações.
 
 | Configuração | O que faz | Padrão | Faixa |
 | --- | --- | --- | --- |
@@ -82,5 +82,5 @@ Quando um lorebook está vetorizado, o agente **Knowledge Router** também usa a
 
 - [Visão geral dos lorebooks](overview.md)
 - [Conectando a um provedor de IA](../connections/connecting-to-a-provider.md)
-- [Como configurar o Built-in model](../connections/local-model.md)
+- [Configuração do Sidecar](../connections/local-model.md)
 - [Fontes de conhecimento: agentes Retrieval e Router](../agents/knowledge-sources.md)

@@ -137,9 +137,9 @@ Cada fila de NPC también te permite subir o reemplazar el retrato, generar un r
 
 ## Modos de Game Master
 
-Eliges quién dirige el juego en el asistente de configuración, en el paso **Party** (Grupo), bajo **Game Master Mode** (Modo del Game Master). El modo se establece cuando creas la partida.
+Eliges quién dirige el juego en la página de configuración, en **Grupo**, en el campo **Game Master**. El modo se establece cuando creas la partida.
 
-- **Standalone GM** (predeterminado): Marinara construye un GM por ti. El asistente lo describe como "A snarky narrator running the show" (Un narrador sarcástico dirigiendo el espectáculo). No necesitas ninguna tarjeta de personaje.
+- **Standalone GM** (predeterminado): Marinara construye un GM por ti. La página de configuración lo describe como "A snarky narrator running the show" (Un narrador sarcástico dirigiendo el espectáculo). No necesitas ninguna tarjeta de personaje.
 - **Character GM**: una de tus propias tarjetas de personaje es el GM. El modelo actúa como ese personaje mientras sigue dirigiendo el juego. Elige esta opción para tener una voz de narrador específica.
 
 Si es tu primera partida, usa **Standalone GM**.

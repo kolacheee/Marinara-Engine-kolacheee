@@ -1,34 +1,34 @@
 # Card Browser: buscar e importar personajes
 
-El **Card Browser** (Explorador de tarjetas) busca tarjetas de personaje en sitios públicos y las importa a tu biblioteca desde dentro de Marinara, así que no tienes que descargar y subir archivos a mano. Las versiones anteriores lo llamaban **Bot Browser** o **Browser**.
+El **Card Browser** (Explorador de tarjetas), la página **Explorar en línea** de tu Biblioteca, busca tarjetas de personaje en sitios públicos y las importa a tu biblioteca desde dentro de Marinara, así que no tienes que descargar y subir archivos a mano. Las versiones anteriores lo llamaban **Bot Browser** o **Browser**.
 
 Una tarjeta de personaje es un archivo que guarda el nombre, la personalidad, el saludo inicial y otros detalles de un personaje. No necesitas una cuenta ni una API key (clave de API) para explorar e importar con la configuración predeterminada.
 
 ## Abrir el Card Browser
 
-1. Haz clic en **Characters** (Personajes) o **Personas** en la barra de navegación superior. Si no los ves, abre primero **More** (Más).
-2. Haz clic en el botón **Download** (Descargar) de la parte de arriba. Su tooltip dice **Download character cards** (Descargar tarjetas de personaje).
+1. Abre **Biblioteca** y luego **Personajes**.
+2. Haz clic en **Explorar en línea** (el globo terráqueo) en la parte superior.
 
-El Card Browser ocupa toda el área de contenido, con el título **Browse character cards online** (Explorar tarjetas de personaje en línea). Para salir, haz clic en la flecha hacia atrás de la esquina superior izquierda.
+El Card Browser se abre como una página titulada **Explorar en línea**, con la fuente junto al título, como **Explorando ChubAI**. La ruta de la parte superior dice **Biblioteca › Personajes › Explorar en línea**; haz clic en **Personajes** para volver.
 
-El botón **Download** del panel **Lorebooks** abre el mismo explorador con lorebooks descargables en lugar de tarjetas. Consulta [Descargar un lorebook de Chub](../lorebooks/import-export.md#download-a-lorebook-from-chub).
+**Explorar en línea** en la página **Lorebooks** abre el mismo explorador con lorebooks descargables en lugar de tarjetas. Consulta [Descargar un lorebook de Chub](../lorebooks/import-export.md#download-a-lorebook-from-chub).
 
 Si lo cierras y lo vuelves a abrir, tu última búsqueda, tus filtros y el personaje seleccionado siguen ahí. Al recargar la app se reinician.
 
 ## Elegir una fuente
 
-Haz clic en el botón de fuente del encabezado. El menú muestra, en este orden: **ChubAI**, **JannyAI**, **CharacterTavern**, **Pygmalion**, **Wyvern**, **DataCat**, **PlotLight** y **PlotLight Personas** (Personas de PlotLight). **ChubAI** está seleccionada la primera vez. Cambiar de fuente borra tu texto de búsqueda, tus etiquetas y tus filtros. Cada fuente conserva su propia configuración de contenido para adultos y su propio inicio de sesión.
+Haz clic en el botón de fuente de la parte superior derecha (muestra la fuente actual, como **ChubAI**). El menú muestra, en este orden: **ChubAI**, **JannyAI (tarjetas de JanitorAI)**, **CharacterTavern**, **Pygmalion**, **Wyvern**, **DataCat**, **PlotLight** y **PlotLight Personas** (Personas de PlotLight). **ChubAI** está seleccionada la primera vez. Cambiar de fuente borra tu texto de búsqueda, tus etiquetas y tus filtros. Cada fuente conserva su propia configuración de contenido para adultos y su propio inicio de sesión.
 
 | Fuente | Contenido para adultos (NSFW) |
 | --- | --- |
-| **ChubAI** | La casilla **NSFW** funciona. Desactivada de forma predeterminada. |
-| **JannyAI** | La casilla **NSFW** funciona. Desactivada de forma predeterminada. |
+| **ChubAI** | El interruptor **NSFW** funciona. Desactivado de forma predeterminada. |
+| **JannyAI** | El interruptor **NSFW** funciona. Desactivado de forma predeterminada. |
 | **Pygmalion** | Atenuada hasta que [inicies sesión](#log-in-to-pygmalion). Después sigue la configuración de tu cuenta de Pygmalion. |
 | **Wyvern** | Siempre atenuada. Elige en su lugar el orden **🔞 Popular NSFW**. |
-| **DataCat** | Todas las tarjetas están etiquetadas como para adultos, así que la casilla queda bloqueada en activado. |
+| **DataCat** | Todas las tarjetas están etiquetadas como para adultos, así que el interruptor queda bloqueado en activado. |
 | **PlotLight** y **PlotLight Personas** | Siempre atenuada. PlotLight aplica sus propias reglas. Los resultados etiquetados como para adultos llevan una insignia **NSFW**. |
 
-¿No sabes por dónde empezar? Usa **ChubAI**, la primera fuente. Cada fuente empieza con su propio orden, y puedes cambiarlo en el menú desplegable de orden.
+**JannyAI** muestra personajes de JanitorAI, así que ahí puedes encontrar tarjetas de JanitorAI. ¿No sabes por dónde empezar? Usa **ChubAI**, la primera fuente. Cada fuente empieza con su propio orden, y puedes cambiarlo en el menú desplegable de orden.
 
 Las tarjetas para adultos muestran una pequeña insignia roja **NSFW** en su miniatura. El menú dice **ChubAI**, pero el enlace externo de una tarjeta dice **View on Chub** (Ver en Chub), que es el nombre propio del sitio.
 
@@ -58,9 +58,13 @@ Algunas tarjetas no se pueden descargar, por ejemplo cuando su creador no lo per
 
 ## Buscar, ordenar y páginas
 
-Escribe en **Search characters** (Buscar personajes). No necesitas pulsar <kbd>Enter</kbd>. Marinara busca un momento después de que dejas de escribir, y de nuevo cuando vacías el cuadro o cambias un filtro. Cada fuente tiene su propio menú desplegable de orden. Haz clic en el botón **Refresh** (Actualizar, la flecha circular) para ejecutar de nuevo la búsqueda.
+Escribe en el cuadro de búsqueda. No necesitas pulsar <kbd>Enter</kbd>. Marinara busca un momento después de que dejas de escribir, y de nuevo cuando vacías el cuadro o cambias un filtro. Cada fuente tiene su propio menú desplegable de orden. Haz clic en el botón **Actualizar** (la flecha circular) para ejecutar de nuevo la búsqueda.
 
 Debajo de los resultados están **Previous** (Anterior) y **Next** (Siguiente) con una etiqueta como **Page 2**. Cuando una fuente no puede informar un total, solo se muestra la página actual. **PlotLight** nunca informa un total, así que el encabezado dice **Browsing PlotLight** (Explorando PlotLight). Una página de PlotLight puede tener pocas tarjetas, o ninguna, y aun así tener más páginas. **Next** sigue activado, para que puedas continuar.
+
+### Abrir una tarjeta desde un enlace
+
+En **ChubAI** o **JannyAI**, pega un enlace a la página de un personaje en el cuadro de búsqueda (**Busca o pega un enlace de Chub o JannyAI**), como `chub.ai/characters/…` o `jannyai.com/characters/…`. La tarjeta se abre en su vista de detalle, donde **Importar** la agrega. El campo **Enlace** de la ventana **Importar personaje** hace lo mismo. Si el enlace no lleva a la página de un personaje, se indica.
 
 ## Filtrar por etiquetas
 

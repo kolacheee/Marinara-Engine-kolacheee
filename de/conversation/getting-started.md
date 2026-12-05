@@ -6,32 +6,36 @@ Conversation Mode ist der Chat-Modus im Messenger-Stil: ein oder mehrere Charakt
 
 Bevor du anfängst: Füge unter **Connections** ein Konto hinzu (siehe [Verbindung zu einem KI-Anbieter herstellen](../connections/connecting-to-a-provider.md)) und lege mindestens einen Charakter an. Eine Persona, die Charakterkarte, die dich vertritt, ist optional (siehe [Nutzer-Personas](../characters/personas.md)).
 
-1. Öffne deine Chats (oben rechts **Bibliothek**, dann oben in der Seitenleiste **Chats**), öffne den Tab **Convo** und klick auf **Neu**. Ein Einrichtungsassistent mit vier Seiten öffnet sich.
-2. Gib auf der ersten Seite unter **Name & Connection** dem Chat einen Namen und wähle das Konto, das die Antworten schreibt.
-3. Wähle auf der zweiten Seite unter **Prompt Preset** das Preset für den Conversation-Prompt, oder behalte den Standard.
-4. Wähle auf der dritten Seite unter **Persona & Characters** deine Persona und einen oder mehrere Charaktere.
-5. Lege auf der letzten Seite unter **Automation** fest, wie viel die Charaktere von sich aus tun (siehe die Tabelle unten).
-6. Klicke auf **Start Chatting**.
+1. Klick auf der Startseite auf **Conversation**. Oder öffne deine Chats (**Bibliothek** oben rechts, dann **Chats** oben in der Seitenleiste), wähle den Tab **Conversation** und klick auf **Neu**.
+2. Die Seite **Neue Unterhaltung** öffnet sich in einem eigenen Tab. Klick oben auf den Titel, um dem Chat einen Namen zu geben (optional).
+3. Wähle unter **Wer** einen oder mehrere Charaktere in **Chatpartner** und deine Persona in **Deine Persona**. **Zufälligen Charakter hinzufügen** würfelt einen Charakter aus denen aus, die noch nicht im Chat sind. Eine Karte mit Fragen an dich kann unter **Deine Persona** die Option **Persona erstellen** anbieten und stellt ihre Fragen, wenn du auf **Chat beginnen** klickst. Siehe [Spielereinrichtung](../characters/interactive-onboarding.md).
+4. Prüfe unter **Sprechweise** das **Modell** und den **Prompt** (das Prompt-Preset). Die Standardwerte passen für die meisten Chats.
+5. Optional: Klick auf **Weitere Optionen** für **Nachrichten und Befehle**, **Eigener Prompt** und **Parameter** (siehe Tabelle unten).
+6. Klick unten auf **Chat beginnen**.
 
 Ein Charakter ergibt einen privaten Chat. Zwei oder mehr ergeben einen Gruppenchat, dafür ist nichts Zusätzliches nötig. Siehe [Gruppenchats](../chats/group-chats.md) für das Abwechseln beim Sprechen.
 
-Wenn es nicht funktioniert hat: **Start Chatting** braucht ein Konto und mindestens einen Charakter. Du kannst den Assistenten schließen und alles später in den **Chat Settings** (Chat-Einstellungen) festlegen.
+Wenn es nicht funktioniert hat: Die untere Leiste zeigt, was fehlt: **Wähle ein Modell, um zu starten** oder **Füge einen Chatpartner hinzu, um zu starten**. Alles auf dieser Seite lässt sich später in den **Chat-Einstellungen** ändern. **Als Standard speichern** übernimmt die Seite als Ausgangspunkt für neue Conversation-Chats.
+
+Ein Conversation-Chat beginnt nicht mit der Begrüßung des Charakters (dem Feld **Erste Nachricht**). Du schreibst zuerst; <kbd>Enter</kbd> sendet.
 
 ## Automation-Optionen wählen
+
+Diese Optionen findest du unter **Weitere Optionen → Nachrichten und Befehle**.
 
 | Option | Standard | Was sie bewirkt |
 | --- | --- | --- |
 | **Autonomous Messages** | An | Charaktere schreiben dir zuerst, wenn du eine Weile still warst. |
-| **Generate Schedules** | Aus | Erstellt für jeden Charakter eine wöchentliche Routine. Erscheint nur, wenn **Autonomous Messages** an ist. |
+| **Zeitpläne generieren** | Aus | Erstellt für jeden Charakter einen Wochenablauf, der seine Verfügbarkeit und verzögerte Antworten bestimmt. |
 | **Commands** | Aus | Hauptschalter für Aktionen, die ein Charakter von sich aus ausführt. |
 
-Schalte **Generate Schedules** an und wähle dann im erscheinenden Feld deine Zeitzone. In den **Chat Settings** heißt derselbe Schalter **Schedules**. Zeitpläne und Check-in-Limits stehen in [Zeitpläne der Charaktere und autonome Nachrichten](schedules.md).
+Schalte **Zeitpläne generieren** ein und wähle deine Zeitzone im Feld, das erscheint. In den **Chat-Einstellungen** heißt derselbe Schalter **Zeitpläne**. Zeitpläne und Grenzen für Kontaktaufnahmen erklärt [Charakter-Zeitpläne und autonome Nachrichten](schedules.md).
 
-Du kannst das später unter **Chat Settings → Autonomous Messaging** ändern. Schreiben Charaktere zu oft, schalte dort **Autonomous Messages** aus oder setze deinen Status auf **Do Not Disturb**.
+Du kannst das später unter **Chat-Einstellungen → Autonome Nachrichten** ändern. Schreiben die Charaktere zu oft, schalte dort **Autonome Nachrichten** aus oder setz deinen Anwesenheitsstatus auf **Do Not Disturb**.
 
 ## Wählen, welche Commands ein Charakter nutzen darf
 
-Commands sind Aktionen, die der Charakter selbst auszuführen beschließt. Du tippst sie nicht ein. Öffne nach der Einrichtung **Chat Settings → Agents → Commands**. Der Hauptschalter **Commands** steuert alle Familien: Ist er aus, funktioniert keine Familie.
+Commands sind Aktionen, die der Charakter von sich aus ausführt. Du tippst sie nicht ein. Öffne nach der Einrichtung **Chat-Einstellungen → Agenten → Befehle**. Der Hauptschalter **Befehle** steuert alle Kategorien: Ist er aus, funktioniert keine davon.
 
 Jede Familie hat einen eigenen Schalter. Alle sind zunächst an, außer **Videos**, das du selbst einschalten musst. Familien, die zu einem optionalen Agenten gehören, erscheinen nur, wenn du diesen Agenten unter **Library → Agents** (Bibliothek → Agenten) installierst.
 
@@ -72,7 +76,7 @@ Dein Anwesenheitsstatus ist eine farbige Statusanzeige unten in der Chatliste. E
 
 Bleibst du auf **Active** und tust 10 Minuten lang nichts, setzt Marinara dich auf **Idle** und wieder auf **Active**, wenn du zurückkehrst. Wählst du selbst einen Status, endet diese automatische Änderung, bis du wieder **Active** wählst. **Idle** stoppt keine Check-ins.
 
-Neben der Anzeige liegt das Statusfeld, das „What's up?“ zeigt, wenn es leer ist. Tippe dort deine aktuelle Tätigkeit ein (bis zu 120 Zeichen), damit Charaktere Bescheid wissen. Aktuelle Einträge erscheinen unter **Recent status**, damit du sie wiederverwenden kannst.
+Neben der Statusanzeige steht das Statusfeld. Solange es leer ist, zeigt es „Status für Charaktere“. Trag dort deine aktuelle Tätigkeit ein (bis zu 120 Zeichen), damit die Charaktere Bescheid wissen. Letzte Einträge stehen unter **Letzter Status**, damit du sie wiederverwenden kannst. Das **×** neben einem solchen Eintrag entfernt ihn aus der Liste; dein aktueller Status bleibt erhalten.
 
 ## Reagieren und benachrichtigt werden
 

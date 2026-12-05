@@ -4,13 +4,18 @@ Mensagens autônomas são mensagens que um personagem envia primeiro, depois que
 
 As agendas são opcionais. Com as agendas desativadas, os personagens ainda entram em contato conforme a sua loquacidade (a frequência com que um personagem começa uma conversa) e a sua presença.
 
+Quanto tempo é "um tempo":
+
+- **Com agenda:** o tempo de espera definido na agenda do próprio personagem, 2 horas se a agenda não disser outra coisa (três vezes mais enquanto o personagem estiver ocupado).
+- **Sem agenda:** de cerca de 30 minutos para um personagem muito falante até 6 horas para um quieto (loquacidade 50 espera cerca de 3 horas). Enquanto a sua presença estiver **Inativo**, a espera é menor: de 10 minutos a 3 horas.
+
 Ir direto a: [Ative as agendas](#turn-on-schedules), se você só quer uma agenda.
 
 ## Ative as mensagens autônomas
 
 Antes de começar: abra um chat de Conversation. Os chats novos começam com isso ativado (veja [Conversation Mode: primeiros passos](getting-started.md)).
 
-1. Abra **Chat Settings** no chat.
+1. Abra **Configurações do chat** no chat.
 2. Encontre a seção **Autonomous Messaging**.
 3. Ative **Autonomous Messages**.
 
@@ -18,7 +23,7 @@ Se não funcionou: os personagens ficam em silêncio enquanto a sua presença é
 
 ### Defina o limite de check-ins
 
-Em **Chat Settings → Autonomous Messaging**, **Chat Check-In Cap** limita quantos check-ins os personagens podem enviar por dia neste chat.
+Em **Configurações do chat → Mensagens autônomas**, **Limite de contatos do chat** limita quantos check-ins os personagens podem enviar por dia neste chat.
 
 - **Default chat ceiling (talkativeness-based)** tira o limite da loquacidade de cada personagem (tabela abaixo).
 - **Numeric value** mostra um campo numérico. Digite qualquer número inteiro igual ou maior que 1. Números altos podem significar muitas requisições ao modelo e muitas notificações.
@@ -37,13 +42,11 @@ Um personagem também pode ter o seu próprio **Daily safety limit** (definido n
 | 20 a 39 | 3 |
 | abaixo de 20 | 2 |
 
-<a id="turn-on-schedules"></a>
-
 ## Ative as agendas
 
 Antes de começar: ative **Autonomous Messages**.
 
-1. Em **Chat Settings → Autonomous Messaging**, ative **Schedules**. (No assistente de novo chat, a mesma opção se chama **Generate Schedules**.) As agendas que já existem aparecem na hora.
+1. Em **Configurações do chat → Mensagens autônomas**, ative **Schedules**. (Na página de configuração do chat novo, em **Mais opções**, a mesma opção se chama **Gerar agendas**.) As agendas que já existem aparecem na hora.
 2. Escolha o seu fuso horário no campo abaixo dela.
 3. Clique em **Generate** para criar agendas para os personagens que não têm nenhuma. O botão passa a mostrar **Regenerate** quando já existem agendas.
 4. Espere terminar. Uma lista **Edit schedules** aparece então, com uma linha por personagem. Uma linha diz quantos dias estão preenchidos (por exemplo **3 days scheduled**) ou **Create schedule**. A lista só aparece quando já existem agendas.
@@ -55,7 +58,7 @@ A renovação semanal automática fica desativada, a menos que você ative **Ren
 
 O Marinara tenta uma renovação uma vez por chat a cada vez que a página do aplicativo carrega. Se ela falhar, ele não tenta de novo até você recarregar a página. Clique em **Generate** para tentar de novo.
 
-**Schedule generation preferences**, na mesma área **Schedules** de **Chat Settings**, guarda uma orientação em texto livre sobre como as agendas são escritas. Ela vale para todo chat de Conversation na próxima vez que as agendas forem geradas. Exemplo:
+**Schedule generation preferences**, na mesma área **Schedules** de **Configurações do chat**, guarda uma orientação em texto livre sobre como as agendas são escritas. Ela vale para todo chat de Conversation na próxima vez que as agendas forem geradas. Exemplo:
 
 ```text
 Make everyone go to sleep before midnight. I work 9-5 on weekdays.
@@ -100,22 +103,24 @@ Abra **Schedule AI** para fazer o modelo reescrever a agenda. Escolha uma **Week
 
 Se não funcionou: o seu rascunho é mantido. Uma chamada que falhou não é repetida, então clique no botão de novo. Clique em **Stop** ou feche o editor para cancelar uma requisição em andamento. Se o editor mostrar **Edit generated schedule JSON**, o modelo devolveu um texto que não pôde ser lido. Corrija o texto ali e clique em **Apply to draft**.
 
-### Blocos diários
+### Atividades diárias
 
-Cada dia, de segunda a domingo, tem a sua própria linha. Um dia vazio mostra **No blocks scheduled for this day**. Cada bloco tem um status, um intervalo de tempo como `09:00-11:30` e uma atividade curta como `at work`.
+Cada dia, de segunda a domingo, tem a sua própria linha. Um dia vazio mostra **Nenhuma atividade planejada para este dia.** Cada atividade tem um status, um intervalo de tempo como `09:00-11:30` e uma atividade curta como `at work`.
 
-1. Clique em **Add block** embaixo de um dia.
+1. Escolha o dia (no celular, toque no botão dele acima da visualização do dia) e clique em **Adicionar atividade** no topo das atividades daquele dia. A página de agendas abre no dia de hoje, então as atividades de hoje já ficam prontas para editar sem precisar escolher um dia antes. A nova atividade é adicionada ao fim da lista do dia e fica destacada. Ela começa como `09:00-10:00`, **Online**, `free`. No celular, **Adicionar atividade** também fica ao lado do nome do dia acima da visualização, e você pode tocar em uma hora vazia na visualização do dia: uma atividade `free` de uma hora, começando naquele horário, é adicionada da mesma forma. A linha com **Salvar a agenda** fica no topo da tela enquanto você rola.
 2. Escolha um status: **Online**, **Away**, **Busy** ou **Offline**.
 3. Digite o intervalo de tempo e a atividade.
 4. Clique em **Save schedule**. **Cancel** fecha o editor sem salvar.
 
-Use o ícone de lixeira para remover um bloco. Para refazer um dia, digite uma dica em **Guide Monday** (ou no dia que você quer) e clique em **Regenerate Monday**.
+Use o ícone de lixeira para remover uma atividade. Para refazer um dia, digite uma dica em **Guide Monday** (ou no dia que você quer) e clique em **Regenerate Monday**.
 
-Durante um bloco **Offline**, o personagem nunca envia mensagem primeiro. Durante um bloco **Busy**, ele espera três vezes mais que o normal.
+Durante uma atividade **Offline**, o personagem nunca envia mensagem primeiro. Durante uma atividade **Busy**, ele espera três vezes mais que o normal.
+
+Quando nenhuma atividade cobre o horário atual, o personagem fica **Online** com a atividade `free`, e o **Gerenciador de agendas** mostra **Livre**.
 
 ### Mova uma agenda entre personagens
 
-Clique em **Export schedule** para baixar o rascunho como um arquivo JSON (blocos semanais, resumo, loquacidade, momentos de check-in e tempos). No editor de outro personagem, clique em **Import schedule** para carregá-lo. O Marinara confere o arquivo e move a agenda para a semana atual. Nada é salvo até você clicar em **Save schedule**.
+Clique em **Export schedule** para baixar o rascunho como um arquivo JSON (atividades semanais, resumo, loquacidade, momentos de check-in e tempos). No editor de outro personagem, clique em **Import schedule** para carregá-lo. O Marinara confere o arquivo e move a agenda para a semana atual. Nada é salvo até você clicar em **Save schedule**.
 
 ## Defina um status com /status
 
@@ -140,7 +145,7 @@ Um status que você define fica até você limpá-lo, e um personagem não pode 
 
 ## Deixe os personagens mudarem o próprio status
 
-Com **Schedule Updates** ativado em **Chat Settings → Agents → Commands**, um personagem pode definir o próprio status temporário e a própria atividade. Por exemplo, se você pede que ele se concentre por uma hora, ele pode mudar para **Busy** com a atividade "Studying".
+Com **Schedule Updates** ativado em **Configurações do chat → Agentes → Comandos**, um personagem pode definir o próprio status temporário e a própria atividade. Por exemplo, se você pede que ele se concentre por uma hora, ele pode mudar para **Busy** com a atividade "Studying".
 
 - A mudança dura o tempo que o personagem disser, ou uma hora se ele não disser. O máximo é sete dias.
 - Quando o tempo acaba, o personagem volta à agenda dele, ou a **Online** se ele não tem agenda.

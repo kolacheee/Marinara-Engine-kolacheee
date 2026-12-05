@@ -2,6 +2,8 @@
 
 **Music DJ** odtwarza muzykę w tle dopasowaną do twojej sceny. Z tego przewodnika dowiesz się, jak podłączyć Spotify, YouTube albo własne pliki dźwiękowe, jak korzystać z odtwarzacza muzyki i jak używać muzyki w trybach Game Mode i Conversation.
 
+Music DJ odtwarza istniejące utwory. Aby Marinara komponowała nową muzykę i efekty dźwiękowe, zobacz [Generowanie muzyki i efektów dźwiękowych](#generate-music-and-sound-effects).
+
 ## Czym jest Music DJ
 
 **Music DJ** to opcjonalny agent do pobrania. Agent to pomocnik, który działa w tle czatu. Po każdej odpowiedzi Music DJ może odczytać nastrój sceny i odtworzyć pasującą muzykę.
@@ -95,13 +97,11 @@ W edytorze **Music DJ** znajdź **Custom Music Library** (własna biblioteka muz
 
 Odtwarzanie z folderu spoza Game Assets wymaga lokalnego dostępu na serwerze. Zapisanie ręcznie wpisanej ścieżki folderu wymaga takiego samego dostępu jak okno wyboru folderu. Z innego urządzenia bez logowania lub sekretu administratora obie te rzeczy mogą być zablokowane. Zobacz [Dostęp zdalny: logowanie i lista dozwolonych adresów IP](../REMOTE_ACCESS.md).
 
-<a id="use-a-different-folder-for-a-chat-or-character"></a>
-
 ### Osobny folder dla czatu lub postaci
 
 Czat albo postać może mieć własny folder muzyki, więc każda historia ma własną ścieżkę dźwiękową. Folder postaci obowiązuje w każdym czacie, w którym ta postać jest jedyną postacią.
 
-1. Otwórz czat i jego **Chat Settings** (ustawienia czatu).
+1. Otwórz czat i jego **Ustawienia czatu**.
 2. W ustawieniach **Music DJ**, przy wybranym odtwarzaczu **Custom**, otwórz **Apply to** (zastosowanie do) i wybierz, gdzie zapisać folder.
 3. Kliknij **Choose Folder** (wybór folderu) albo wklej ścieżkę w pole **Music folder on this device** (folder muzyki na tym urządzeniu).
 
@@ -120,7 +120,7 @@ Gdy czat odtwarza muzykę z Game Assets (nie ma własnego folderu na tym urządz
 - **Use default** (użycie domyślnego folderu) usuwa folder tego czatu. Czat odtwarza wtedy muzykę z folderu postaci albo z domyślnego.
 - **Unlink from** (odłączenie od) razem z imieniem postaci usuwa folder postaci ze wszystkich czatów.
 
-Ten sam wybór **Apply to** pojawia się przy dodawaniu agenta Music DJ do czatu. Eksporty czatów, profile ustawień i pliki **Export Profile** (eksport profilu) pomijają własny folder czatu. Eksporty agentów pomijają folder domyślny i foldery postaci. Każda ścieżka wskazuje pliki na tym serwerze, więc na innym serwerze nic nie znaczy.
+Ten sam wybór **Apply to** pojawia się przy dodawaniu agenta Music DJ do czatu. Eksporty czatów, konfiguracje czatu i pliki **Export Profile** (eksport profilu) pomijają własny folder czatu. Eksporty agentów pomijają folder domyślny i foldery postaci. Każda ścieżka wskazuje pliki na tym serwerze, więc na innym serwerze nic nie znaczy.
 
 ## Korzystanie z odtwarzacza muzyki
 
@@ -145,15 +145,11 @@ Potrzebuje dwóch rzeczy.
 
 Po udanym ułożeniu playlisty pojawia się komunikat "DJ Mari playlist is ready" z przyciskiem **Open playlist** (otwarcie playlisty).
 
-<a id="music-dj-in-game-mode"></a>
-
 ## Music DJ w trybie Game Mode
 
 Tryb Game Mode ma własną muzykę w tle z Game Assets. Żeby zamiast niej korzystać z agenta Music DJ, włącz przełącznik **Music DJ** w konfiguracji gry ("Use the Music DJ for this game instead of local music assets"). Domyślnie jest wyłączony. Dostajesz wtedy te same opcje **Spotify**, **YouTube** i **Custom** oraz te same pola co w trybie Roleplay.
 
 Przy Spotify serwer po każdej scenie buduje z wybranego źródła krótką listę prawdziwych utworów kandydujących, a AI wybiera jeden z nich. Dzięki temu AI nie wymyśla utworu. Tryb Game Mode odtwarza jeden zapętlony utwór naraz. Żeby dostać nowy wybór dla bieżącej sceny, otwórz **Game controls** (sterowanie grą) i wybierz **Retry Music DJ** (ponowny wybór muzyki). Zobacz [Kontrolki gry](../game/getting-started.md#the-games-controls).
-
-<a id="the-conversation-music-command"></a>
 
 ## Komenda Music w trybie Conversation
 
@@ -163,6 +159,10 @@ W trybie Conversation nie da się dodać agenta Music DJ. Zamiast tego postacie 
 2. Włącz **Music** ("Let characters play songs through the active Music Player").
 
 Postać może wtedy podać nazwę utworu dla Spotify albo opisać utwór dla YouTube, a Marinara odtworzy go przez aktywne źródło. Działa to nawet wtedy, gdy agent Music DJ nie jest nigdzie włączony. Wystarczy podłączone Spotify albo zapisany klucz YouTube. Jeśli Spotify nie jest podłączone albo nie ma uprawnień do odtwarzania, komenda z utworem Spotify nic nie robi i nie pokazuje błędu.
+
+## Generowanie muzyki i efektów dźwiękowych
+
+Marinara potrafi też komponować nową muzykę instrumentalną i efekty dźwiękowe bez agenta Music DJ. Tryb Game Mode i Gacha Forge tworzą jedno i drugie, a **Sygnały dźwiękowe** w trybie Roleplay tworzą efekty dźwiękowe. Wymaga to konta **Muzyka i efekty dźwiękowe** w usłudze ElevenLabs, SunoAPI albo na własnym zgodnym serwerze. Aby je dodać, otwórz **Połączenia → Dodaj konto** i kliknij **Muzyka**. Zobacz [Dodawanie konta muzyki i efektów dźwiękowych](../connections/connecting-to-a-provider.md#adding-a-music--sound-effects-account) i [Generowane efekty dźwiękowe i muzyka](../game/game-assets.md#generated-sound-effects-and-music).
 
 ## Rozwiązywanie problemów
 

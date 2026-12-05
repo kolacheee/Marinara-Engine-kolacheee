@@ -2,6 +2,8 @@
 
 **Music DJ** 会播放与场景相配的背景音乐。本指南介绍怎么连接 Spotify、YouTube 或你自己的音频文件，怎么使用音乐播放器，以及怎么在 Game Mode(游戏模式) 和 Conversation(对话模式) 里使用音乐。
 
+Music DJ 播放的是已有歌曲。要让 Marinara 创作新的音乐和音效，见[生成音乐和音效](#generate-music-and-sound-effects)。
+
 ## Music DJ 是什么
 
 **Music DJ** 是一个可选的可下载智能体。智能体是在聊天后台运行的帮手。每条回复之后，它可以读出场景的情绪，播放相配的音乐。
@@ -95,13 +97,11 @@ Custom 模式播放运行 Marinara 的那台机器上的音频文件，支持 `.
 
 播放 Game Assets 之外的文件夹需要服务器本机权限。保存手动输入的文件夹路径，也需要和文件夹选择窗口相同的权限。从另一台设备访问、又没有登录或管理密钥时，这两者都可能会被拦下。见[远程访问：登录与 IP 允许列表](../REMOTE_ACCESS.md)。
 
-<a id="use-a-different-folder-for-a-chat-or-character"></a>
-
 ### 为聊天或角色使用不同的文件夹
 
 聊天或角色可以有自己的音乐文件夹，这样每个故事都能播放各自的配乐。角色的文件夹会在所有只有这一个角色的聊天里播放。
 
-1. 打开聊天，再打开它的 **Chat Settings**(聊天设置)。
+1. 打开聊天，再打开它的 **聊天设置**。
 2. 在 **Music DJ** 设置里选中 **Custom** 播放器，打开 **Apply to**(应用到)，选择文件夹保存在哪一级。
 3. 点击 **Choose Folder**，或者把路径粘贴到 **Music folder on this device**。
 
@@ -120,7 +120,7 @@ Music DJ 使用它找到的第一个文件夹：先是这个聊天的文件夹�
 - **Use default**(使用默认) 会移除这个聊天的文件夹。之后聊天会播放角色的文件夹，没有的话就播放默认文件夹。
 - **Unlink from**(取消关联) 加角色名，会从所有聊天里移除这个角色的文件夹。
 
-把 Music DJ 添加到聊天时，也会出现同样的 **Apply to** 选项。聊天自己的文件夹不会写进聊天导出、设置方案和 **Export Profile**(导出档案) 文件。智能体导出则不包含默认文件夹和角色的文件夹。每个路径指向的都是这台服务器上的文件，换到另一台服务器上就没有意义了。
+把 Music DJ 添加到聊天时，也会出现同样的 **Apply to** 选项。聊天自己的文件夹不会写进聊天导出、聊天方案和 **Export Profile**(导出档案) 文件。智能体导出则不包含默认文件夹和角色的文件夹。每个路径指向的都是这台服务器上的文件，换到另一台服务器上就没有意义了。
 
 ## 使用音乐播放器
 
@@ -145,15 +145,11 @@ Spotify 迷你播放器上的 **DJ** 按钮（“DJ Mari composes a playlist for
 
 成功后会看到“DJ Mari playlist is ready”，旁边有 **Open playlist** 按钮。
 
-<a id="music-dj-in-game-mode"></a>
-
 ## Music DJ 在 Game Mode 中的用法
 
 Game Mode 有自己来自 Game Assets 的背景音乐。想改用 Music DJ，就在 Game 设置里打开 **Music DJ** 开关（“Use the Music DJ for this game instead of local music assets”）。它默认关闭。之后会有和 Roleplay 里一样的 **Spotify**、**YouTube**、**Custom** 选项和设置项。
 
 用 Spotify 时，每个场景之后，服务器会从你选的来源整理出一小批真实存在的候选曲目，再由 AI 从中挑一首。这样它就不会编出不存在的歌。Game Mode 每次只循环播放一首。要为当前场景重新挑一首，打开 **Game controls**(游戏控制)，选择 **Retry Music DJ**。见[游戏控件](../game/getting-started.md#the-games-controls)。
-
-<a id="the-conversation-music-command"></a>
 
 ## Conversation 的 Music 命令
 
@@ -163,6 +159,10 @@ Game Mode 有自己来自 Game Assets 的背景音乐。想改用 Music DJ，就
 2. 打开 **Music**，它的说明是“Let characters play songs through the active Music Player”。
 
 之后角色就可以点名一首 Spotify 歌曲，或者为 YouTube 描述一段曲子，Marinara 会用当前来源播放。即使 Music DJ 在任何地方都没启用，这也能用，只需要连上 Spotify 或保存好 YouTube 密钥。如果 Spotify 没连上或没有播放权限，Spotify 点歌命令不会有任何反应，也不会报错。
+
+## 生成音乐和音效
+
+Marinara 也能创作新的纯音乐和音效，不需要 Music DJ。Game Mode 和 Gacha Forge 两种都能生成，Roleplay 的 **音效提示** 则生成音效。这需要 ElevenLabs、SunoAPI 或自建兼容服务器的 **音乐与音效** 账号。要添加账号，打开 **连接 → 添加账号**，点击 **音乐**。见[添加音乐与音效账号](../connections/connecting-to-a-provider.md#adding-a-music--sound-effects-account)和[生成的音效与音乐](../game/game-assets.md#generated-sound-effects-and-music)。
 
 ## 故障排查
 

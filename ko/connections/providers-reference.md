@@ -2,7 +2,7 @@
 
 이 페이지는 Marinara Engine이 연결할 수 있는 주요 서비스의 참고 자료입니다. 서비스마다 API 키를 받는 곳, 기본 주소, 특이점을 정리했습니다. 계정을 단계별로 추가하려면 먼저 [AI 제공자에 연결하기](connecting-to-a-provider.md)를 읽으세요.
 
-서비스는 **Add connection**(연결 추가)을 누른 뒤 만드는 결과물에 맞는 탭에서 고릅니다. 탭은 **Text**(텍스트), **Image**(이미지), **Video**(동영상), **Voice**(음성), **Decision**(판단)입니다. 검색 상자에 입력하면 모든 탭을 검색합니다. 목록에는 아래에 적힌 이름이 표시됩니다. 주소는 Marinara가 요청을 보내는 웹 주소입니다. 계정 편집기에서는 **Address**(주소), 모델 편집기에서는 **Base URL**(기본 URL)이라고 부릅니다. 알려진 서비스라면 Marinara가 주소를 채워 줍니다. 프록시나 직접 실행하는 서버를 쓸 때만 바꾸세요.
+서비스는 **New connection**(새 연결)을 누른 뒤 만드는 결과물에 맞는 탭에서 고릅니다. 탭은 **Text**(텍스트), **Image**(이미지), **Video**(동영상), **Voice**(음성), **Decision**(판단)입니다. 검색 상자에 입력하면 모든 탭을 검색합니다. 목록에는 아래에 적힌 이름이 표시됩니다. 주소는 Marinara가 요청을 보내는 웹 주소이며 계정에 속합니다. 계정 카드의 **Key, address, balance**(키, 주소, 잔액)를 클릭하면 **Edit account**(계정 편집)가 열리고, 여기서는 **Address**(주소)라고 부릅니다. 알려진 서비스라면 Marinara가 주소를 채워 줍니다. 프록시나 직접 실행하는 서버를 쓸 때만 바꾸세요. 모델은 계정의 주소를 사용합니다. 제공자마다 경로가 다른 프록시라면 모델 편집기에서 **+ Own address**(+ 개별 주소)를 클릭해 모델 하나에 같은 서버의 다른 경로를 지정할 수 있습니다.
 
 모델은 자주 바뀌므로 이 페이지에는 목록을 싣지 않았습니다. 연결하면 선택 창에 모델 목록을 불러옵니다. 다시 불러오려면 선택 창에서 **Refresh model list**(모델 목록 새로고침)를 클릭하세요.
 
@@ -35,8 +35,7 @@
 - OpenAI: `https://api.openai.com/v1`
 - Anthropic: `https://api.anthropic.com/v1`
 - Google Gemini: `https://generativelanguage.googleapis.com/v1beta`
-- Google Vertex AI:
-  `https://us-central1-aiplatform.googleapis.com/v1/projects/YOUR_PROJECT_ID/locations/us-central1`
+- Google Vertex AI: `https://us-central1-aiplatform.googleapis.com/v1/projects/YOUR_PROJECT_ID/locations/us-central1`
 - Mistral: `https://api.mistral.ai/v1`
 - Cohere: `https://api.cohere.ai/compatibility/v1`
 - OpenRouter: `https://openrouter.ai/api/v1`
@@ -45,7 +44,6 @@
 - Arli AI: `https://api.arliai.com/v1`
 - Z.AI: `https://api.z.ai/api/paas/v4`
 - DeepSeek: `https://api.deepseek.com/v1`
-
 - AI Horde: `https://oai.aihorde.net/v1`
 - BeaverNet: `https://net.beaverai.org/v1`
 - OpenAI-compatible과 구독형 서비스: 없음. 주소를 직접 입력하거나, 주소가 필요하지 않습니다.
@@ -152,7 +150,6 @@ GLM 5.4는 GLM Coding Plan 전용입니다. **주소**를 `https://api.z.ai/api/
 
 DeepSeek에 연결할 때는 **OpenAI**에 DeepSeek의 주소를 지정하지 말고 전용 타일을 사용하세요. OpenAI 서비스는 OpenAI 모델을 전제로 하므로, DeepSeek 모델에서는 생성 설정 항목을 숨기고 지정한 설정을 거의 보내지 않습니다.
 
-<a id="ai-horde"></a>
 ### AI Horde
 
 **AI Horde**는 자원자가 자신의 컴퓨터에서 모델을 돌리는 무료 네트워크입니다. 타일은 해당 주소의 **OpenAI-compatible** 계정을 설정합니다.
@@ -161,16 +158,17 @@ DeepSeek에 연결할 때는 **OpenAI**에 DeepSeek의 주소를 지정하지 �
 
 목록은 현재 실행 중인 모델이라 자주 바뀝니다. 대기에 따라 수초~수분 걸립니다. 시간 초과면 다른 모델이나 서버 제한 연장을 시도하세요([시간 제한](#timeouts) 참고).
 
-<a id="beavernet"></a>
 ### BeaverNet
 
 **BeaverNet**은 여유 그래픽 카드로 모델을 돌려 모두 쓰는 무료 커뮤니티 네트워크입니다. 타일이 해당 주소의 **OpenAI-compatible** 계정을 만듭니다. `net.beaverai.org/account`에서 무료 키를 만드세요.
 
 ### OpenAI-compatible
 
-**OpenAI-compatible**은 Ollama, LM Studio, KoboldCpp처럼 OpenAI 요청 형식을 받는 서버나 프록시를 연결합니다. **Add connection** 목록에서는 **OpenAI-compatible address**(OpenAI 호환 주소)로 표시됩니다. 로컬 서버는 대부분 키를 비워 두어도 됩니다. 주소는 직접 입력합니다. [로컬 모델 또는 자체 호스팅 모델 연결하기](local-self-hosted.md)를 참고하세요. Marinara가 직접 실행하는 소형 모델은 [내장 모델 설정](local-model.md)을 참고하세요.
+**OpenAI-compatible**은 Ollama, LM Studio, KoboldCpp처럼 OpenAI 요청 형식을 받는 서버나 프록시를 연결합니다. **New connection** 목록에서는 **OpenAI-compatible address**(OpenAI 호환 주소)로 표시됩니다. 로컬 서버는 대부분 키를 비워 두어도 됩니다. 서버의 `/v1` 주소나 `/chat/completions`로 끝나는 전체 채팅 주소를 직접 입력하세요. 채팅 완성만 지원하며, 서버가 자체 채팅 템플릿을 적용합니다. [로컬 모델 또는 자체 호스팅 모델 연결하기](local-self-hosted.md)를 참고하세요. Marinara가 직접 실행하는 소형 모델은 [Sidecar 설정](local-model.md)을 참고하세요.
 
 ## 이미지와 동영상
+
+현재 NovelAI는 이미지 서비스로만 제공되며 채팅 타일은 없습니다.
 
 **Images & video** 아래의 타일은 저마다 주소가 다르고, 키가 필요한지도 타일마다 다릅니다. 타일은 Stability AI, Together AI, NovelAI, Venice.ai, Atlas Cloud, fal.ai, SpicyAPI, Pollinations, Stable Horde, Seedance 2.0과 로컬 서버인 ComfyUI, SD Web UI (AUTOMATIC1111 / Forge), SwarmUI, RunPod Serverless (ComfyUI), Draw Things, Block Entropy입니다. Draw Things, ComfyUI, SwarmUI, SD Web UI, RunPod에는 **Self-hosted**(자체 호스팅) 태그가 붙어 있습니다.
 
@@ -189,25 +187,25 @@ OpenAI, OpenRouter, xAI, NanoGPT, Arli AI, Z.AI, Google의 이미지 및 동영�
 | 소스 | 설명 |
 | --- | --- |
 | ElevenLabs | 캐릭터 목소리와 내레이션을 제공합니다. |
-| OpenAI-compatible | OpenAI, 또는 OpenAI의 음성 형식을 그대로 따르는 서버입니다. |
+| OpenAI-compatible | OpenAI, 또는 OpenAI의 음성 형식을 그대로 따르는 서버입니다. 주소는 `/audio/speech`로 끝나는 전체 음성 URL이어도 됩니다. |
 | PocketTTS | 내 컴퓨터에서 직접 실행하는 무료 음성 서버입니다. |
 | xAI Voice | xAI의 음성 서비스입니다. |
 
+**Add**(추가)의 **Voice** 유형 칩에는 **ElevenLabs**, **PocketTTS**, **Own speech server**(자체 음성 서버), 컴퓨터에서 실행할 수 있는 경우 **Built-in model (TTS)**, 그리고 같은 키로 음성도 쓸 수 있는 채팅 서비스인 OpenAI, xAI, NanoGPT가 표시됩니다. **Own speech server**는 Kokoro나 AllTalk처럼 직접 실행하는 OpenAI 호환 음성 서버로, **Server address**(서버 주소)와 선택 사항인 키를 입력합니다. [자체 음성 서버](../media/tts-setup.md#your-own-speech-server)를 참고하세요.
+
 소스마다 기본 주소와 모델이 채워집니다. **Default voice**(기본 음성)는 캐릭터별 음성처럼 더 구체적인 설정이 없을 때 쓰는 음성입니다. **Request timeout (seconds)**(요청 제한 시간, 초)는 Marinara가 음성 대사 한 줄을 기다리는 시간입니다. 음성 서버가 느리다면 값을 올리세요.
 
-Marinara가 기본으로 쓸 음성 계정을 고르려면 **Defaults**(기본값) 상자에서 **Voice (Text to Speech)**(음성, TTS) 행을 클릭하세요. 그 계정으로 메시지를 소리 내어 읽으려면 **Text to Speech**(TTS) 카드에서 그 계정을 **Source**(연결 소스)로 고르세요. [Text to Speech(TTS) 설정](../media/tts-setup.md)과 [오디오 연결 사용하기](../media/tts-setup.md#use-a-voice-model-from-an-account)를 참고하세요.
-
-<a id="music--sound-effects"></a>
+Marinara가 기본으로 쓸 음성 계정을 고르려면 Connections 페이지의 Main model 아래에서 **Jobs ›**(작업 ›)를 클릭한 다음 **Voice (Text to Speech)**(음성, TTS)를 클릭하세요. 그 계정으로 메시지를 소리 내어 읽으려면 **Text to Speech**(TTS) 카드에서 그 계정을 **Source**(연결 소스)로 고르세요. [Text to Speech(TTS) 설정](../media/tts-setup.md)과 [오디오 연결 사용하기](../media/tts-setup.md#use-a-voice-model-from-an-account)를 참고하세요.
 
 ## Music & Sound Effects
 
-이 계정 유형은 음성과 별개로 연주곡과 효과음을 만듭니다. **Add connection** 목록에는 이 유형의 항목이 없습니다. 이런 계정은 업그레이드(아래 참고)나 가져오기로 생깁니다. 계정은 **Edit model**(모델 편집)에서 편집하며, 여기서 서비스를 고르고 **Music generation**(음악 생성), **Sound-effect generation**(효과음 생성) 또는 둘 다 켭니다. Game 설정에서는 **Music & Sound Effects account**(음악 및 효과음 연결)에서 계정을 고르며, 기본 선택은 **Use the default Music & Sound Effects account**(기본 음악 및 효과음 연결 사용)입니다.
+이 계정 유형은 음성과 별개로 연주곡과 효과음을 만듭니다. 추가하려면 **Library → Connections → New connection**(라이브러리 → 연결 → 새 연결)에서 **Music**(음악)을 클릭한 다음 **ElevenLabs**, **SunoAPI**, **Own music server**(자체 음악 서버) 중 하나를 클릭하세요. [Music & Sound Effects 계정 추가하기](connecting-to-a-provider.md#adding-a-music--sound-effects-account)를 참고하세요. 업그레이드(아래 참고)나 가져오기로도 생길 수 있습니다. 계정은 **Edit model**(모델 편집)에서 편집하며, 여기서 서비스를 고르고 **Music generation**(음악 생성), **Sound-effect generation**(효과음 생성) 또는 둘 다 켭니다. Game 설정에서는 **Music & Sound Effects account**(음악 및 효과음 연결)에서 계정을 고르며, 기본 선택은 **Use the default Music & Sound Effects account**(기본 음악 및 효과음 연결 사용)입니다.
 
 서비스는 다음과 같습니다.
 
 - **ElevenLabs**: 기본 주소는 `https://api.elevenlabs.io`입니다. ElevenLabs 키가 필요합니다. 음악과 효과음의 모델 입력란이 따로 있습니다.
 - **SunoAPI**: 기본 주소는 `https://apibox.erweima.ai`입니다. [sunoapi.org](https://sunoapi.org/)의 키가 필요하며, 음악을 켜면 공개 HTTPS **SunoAPI music callback URL**(SunoAPI 음악 콜백 URL)도 필요합니다. Suno 구독 로그인이 아닌 SunoAPI 자체 서비스입니다.
-- **Custom compatible server**(사용자 지정 호환 서버): 내 서버의 주소입니다. 명시적인 음악 또는 효과음 엔드포인트 경로와 지원하는 요청 형식이 필요합니다. [호환 오디오 규약](../media/tts-setup.md#game-music-and-sound-effects-on-a-compatible-audio-server)을 참고하세요.
+- **Custom compatible server**(사용자 지정 호환 서버)(**Add account**(계정 추가)에서는 **Own music server**): 내 서버의 주소입니다. 명시적인 음악 또는 효과음 엔드포인트 경로와 지원하는 요청 형식이 필요합니다. [호환 오디오 규약](../media/tts-setup.md#game-music-and-sound-effects-on-a-compatible-audio-server)을 참고하세요.
 
 참고 사항:
 
@@ -219,15 +217,13 @@ Marinara가 기본으로 쓸 음성 계정을 고르려면 **Defaults**(기본�
 
 Game마다 오디오 생성을 켜거나, Roleplay의 명령 설정에서 **Sound effects**(효과음)를 켜서 `[sound: description]`을 사용하세요. Gacha Forge에는 별도의 오디오 생성 설정이 있습니다. 생성을 꺼도 기본 제공 Game 오디오는 계속 사용할 수 있습니다.
 
-<a id="embeddings"></a>
-
 ## 임베딩
 
 임베딩은 텍스트를 숫자 목록으로 바꿔 Marinara가 관련 텍스트를 찾을 수 있게 합니다. 로어북 시맨틱 검색과 Memory Recall(기억 회상)이 임베딩을 사용합니다. 채팅 서비스는 대부분 모델의 **Edit model** 창에서 **More**(더보기) → **Semantic search (embeddings)**(시맨틱 검색) 아래에서 임베딩 모델과 선택 사항인 **Embedding endpoint URL**(임베딩 엔드포인트 URL)을 설정할 수 있습니다.
 
 **Anthropic**, **Claude (Subscription)**, **OpenAI (ChatGPT)**, **Grok CLI (Subscription)**은 임베딩을 만들 수 없습니다. 이런 서비스에서는 **Embedding provider**(임베딩 연결) 드롭다운으로 다른 계정을 빌려 쓰세요. OpenAI 호환 계정, **Google Gemini**, **Built-in model**(내장 모델) 등을 쓸 수 있습니다.
 
-자체 임베딩 설정이 없는 모든 계정에 임베딩 소스 하나를 쓰려면 **Defaults** 상자에서 **Embeddings**(임베딩) 행을 클릭하세요. **Marinara's own search**(없음, 내장 로컬 모델)는 내장 임베딩 모델을 계속 사용합니다. 계정에 직접 설정한 임베딩 모델이나 **Embedding provider**가 여전히 우선합니다. 이 값을 바꾼 뒤에는 로어북과 기억을 다시 벡터화하세요. [로어북 시맨틱 검색](../lorebooks/semantic-search.md)을 참고하세요.
+자체 임베딩 설정이 없는 모든 계정에 임베딩 소스 하나를 쓰려면 Connections 페이지의 Main model 아래에서 **Jobs ›**를 클릭한 다음 **Embeddings**(임베딩)를 클릭하세요. **Marinara's own search**(없음, 내장 로컬 모델)는 내장 임베딩 모델을 계속 사용합니다. 계정에 직접 설정한 임베딩 모델이나 **Embedding provider**가 여전히 우선합니다. 이 값을 바꾼 뒤에는 로어북과 기억을 다시 벡터화하세요. [로어북 시맨틱 검색](../lorebooks/semantic-search.md)을 참고하세요.
 
 ## 타임아웃
 

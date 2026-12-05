@@ -16,7 +16,7 @@
 8. **Prompt Template**(프롬프트 템플릿)에 에이전트 지시를 작성하세요.
 9. 편집기 위쪽에서 **Save**(저장)를 클릭하거나 <kbd>Ctrl</kbd>+<kbd>S</kbd>를 누르세요.
 
-이제 에이전트가 **Agents** 페이지의 **Your agents**(내 에이전트) 아래에 나타납니다. 사용하려면 채팅을 열고 **Chat Settings**(채팅 설정)로 이동해 **Enable Agents**(에이전트 활성화)를 켠 다음 **Custom Agents**(커스텀 에이전트)에서 에이전트를 추가하세요.
+이제 에이전트가 **Agents** 페이지의 **Your agents**(내 에이전트) 아래에 나타납니다. 사용하려면 채팅을 열고 **Chat settings**(채팅 설정)로 이동해 **Enable agents**(에이전트 활성화)를 켠 다음 **Custom Agents**(커스텀 에이전트)에서 에이전트를 추가하세요.
 
 ## Pipeline Phase
 
@@ -88,9 +88,9 @@ Post-Processing 에이전트에는 **Turn Data Access**(턴 데이터 접근) �
 
 ### 이미지 에이전트의 채팅별 제어
 
-**Image generation** 능력이 있는 에이전트에는 **Chat Settings → Agents → Custom Agents**에 제어 항목 2개가 더 생깁니다.
+**Image generation** 능력이 있는 에이전트에는 **Chat settings → Agents → Custom Agents**에 제어 항목 2개가 더 생깁니다.
 
-- **Image model**(이미지 연결): 이 채팅에서만 이 에이전트의 이미지 연결을 재정의합니다. 에이전트 자체 설정을 유지하려면 **Agent default**(에이전트 기본값)로 두세요. 채팅의 **Image Style**(이미지 스타일)도 사용자 지정 에이전트 이미지에 적용됩니다.
+- **Image model**(이미지 연결): 이 채팅에서만 이 에이전트의 이미지 연결을 재정의합니다. 에이전트 자체 설정을 유지하려면 **Agent default**(에이전트 기본값)로 두세요. 채팅의 **Image style**(이미지 스타일)도 사용자 지정 에이전트 이미지에 적용됩니다.
 - **Camera button**: 활성화 키워드를 기다리지 않고 지금 바로 이미지를 만듭니다. 에이전트 템플릿이 프롬프트를 작성하지 않으면 이미지 대신 오류 토스트가 표시됩니다.
 
 ## Activation Keywords
@@ -109,7 +109,7 @@ Post-Processing 에이전트에는 **Turn Data Access**(턴 데이터 접근) �
 에이전트는 도구를 호출할 수 있습니다. 도구는 AI가 무언가를 가져오거나 바꾸기 위해 실행한 뒤 그 결과를 다시 읽는 함수입니다. 이 방식을 function calling이라고도 합니다.
 
 1. 에이전트 편집기에서 **Tools / Function Calling**(도구 / 기능 호출)을 열고 원하는 도구를 하나씩 켜세요. 목록에는 기본 제공 도구와 직접 만든 도구가 있습니다. 도구를 만드는 방법은 [사용자 지정 도구](../extending/custom-tools.md)를 참고하세요.
-2. **Chat Settings**에서 **Function Calling**(기능 호출)을 열고 **Enable Tool Use**(도구 사용 활성화)를 켜세요. 이 설정을 켜지 않으면 에이전트 도구는 꺼진 상태로 남습니다.
+2. **Chat settings**에서 **Function Calling**(기능 호출)을 열고 **Let the model use tools**(모델의 도구 사용 허용)를 켜세요. 이 설정을 켜지 않으면 에이전트 도구는 꺼진 상태로 남습니다.
 
 가져온 에이전트는 도구 접근 권한을 받지 않습니다. 가져온 에이전트를 검토한 뒤 사용할 도구를 직접 선택하세요.
 
@@ -130,7 +130,7 @@ Post-Processing 에이전트에는 **Turn Data Access**(턴 데이터 접근) �
 - **Model override**(연결 재정의): 이 에이전트에 다른 모델을 씁니다. 예를 들어 더 저렴한 모델을 쓸 수 있습니다. 비워 두면 채팅의 모델을 씁니다. 에이전트는 해당 연결에 저장된 생성 파라미터를 전송합니다. [에이전트용 파라미터](../prompts/generation-parameters.md#parameters-for-agents)를 참고하세요.
 - **Agent Budget**(에이전트 예산): **Context Size**(컨텍스트 크기)는 에이전트가 읽는 최근 메시지 개수입니다(기본값 5). **Max Output Tokens**(최대 출력 토큰)는 출력에 확보하는 여유입니다(기본값 4096, 128에서 32768까지).
 - **Add as Prompt Section**(프롬프트 섹션으로 추가): 에이전트의 최신 출력을 프롬프트 프리셋에 배치할 수 있는 섹션으로 제공합니다.
-- **Context Sources**(컨텍스트 소스): 에이전트가 지시사항 외에 읽는 내용입니다. **Characters**(캐릭터)와 **Persona**(페르소나)에는 각각 **Off**, **Full card**, **Public Face**의 세 가지 선택지가 있습니다. **Public Face**는 이름과 카드의 **Public Face** 필드만 보냅니다. 필드가 비어 있으면 이름만 보냅니다. 작성 방법은 [Card 탭](../characters/creating-and-editing-characters.md#card-tab)을 참고하세요. 여러 에이전트가 요청 하나를 공유하면 각 소스에는 그중 가장 넓은 범위의 선택이 적용됩니다. **Full card**, **Public Face**, **Off** 순입니다.
+- **Context Sources**(컨텍스트 소스): 에이전트가 지시사항 외에 읽는 내용입니다. **Characters**(캐릭터)와 **Persona**(페르소나)에는 각각 **Off**, **Full card**, **Public summary**(공개 요약)의 세 가지 선택지가 있습니다. **Public summary**는 이름과 카드의 **Public summary** 필드만 보냅니다. 필드가 비어 있으면 이름만 보냅니다. 작성 방법은 [Card 탭](../characters/creating-and-editing-characters.md#card)을 참고하세요. 여러 에이전트가 요청 하나를 공유하면 각 소스에는 그중 가장 넓은 범위의 선택이 적용됩니다. **Full card**, **Public summary**, **Off** 순입니다.
 
 `{{user}}`, `{{char}}` 같은 매크로는 **Prompt Template**에서 동작합니다. [매크로](../prompts/macros.md)를 참고하세요.
 
@@ -151,7 +151,7 @@ Post-Processing 에이전트에는 **Turn Data Access**(턴 데이터 접근) �
    ```
 
 5. **Save**를 클릭하세요.
-6. Roleplay 채팅을 열고 **Chat Settings**에서 **Enable Agents**를 켠 다음 **Custom Agents**에서 에이전트를 추가하세요.
+6. Roleplay 채팅을 열고 **Chat settings**에서 **Enable agents**를 켠 다음 **Custom Agents**에서 에이전트를 추가하세요.
 
 답변이 끝날 때마다 에이전트가 다음과 같은 JSON을 반환합니다.
 
@@ -179,7 +179,7 @@ Marinara는 `editedText`를 답변에 갈아 끼웁니다. `changes`에 담긴 �
 
 ## 활성화 질문
 
-활성화 질문은 최근 장면에 에이전트가 필요한지 묻습니다. 키워드가 놓치는 다른 표현도 잡아냅니다. 활성화 질문에는 **Decision model**(결정 모델)이 필요합니다. 예/아니요 질문에 답하는 작은 모델입니다. Connections 페이지의 **Defaults**(기본값) 상자에서 고르세요. [Decision 모델](../connections/decision-models.md)을 참고하세요. **Decision model**이 기본값인 **None**(없음)으로 설정되어 있으면 질문 필드는 비활성 상태로 남고, 질문이 있는 에이전트도 질문이 없는 것처럼 실행됩니다.
+활성화 질문은 최근 장면에 에이전트가 필요한지 묻습니다. 키워드가 놓치는 다른 표현도 잡아냅니다. 활성화 질문에는 **Decision model**(결정 모델)이 필요합니다. 예/아니요 질문에 답하는 작은 모델입니다. **Jobs**(작업) 페이지(Connections 페이지의 **Jobs ›**(작업 ›))에서 **Decision**(판단) 작업에 사용할 모델을 고르세요. [Decision 모델](../connections/decision-models.md)을 참고하세요. **Decision model**이 기본값인 **None**(없음)으로 설정되어 있으면 질문 필드는 비활성 상태로 남고, 질문이 있는 에이전트도 질문이 없는 것처럼 실행됩니다.
 
 1. 사용자 지정 에이전트를 여세요.
 2. 최대 500자의 **Question**(질문)을 입력하세요. 여기에서도 `{{user}}`와 `{{char}}` 매크로를 쓸 수 있습니다.

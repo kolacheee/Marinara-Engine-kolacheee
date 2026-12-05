@@ -4,20 +4,22 @@ Marinara Engine ist eine App zum Chatten und Rollenspielen mit KI-Charakteren. S
 
 ## Deinen ersten Chat starten
 
-Bevor du anfängst: Du brauchst einen API-Key (einen geheimen Code, ähnlich einem Passwort) von einem KI-Dienst oder das weiter unten beschriebene **Built-in model** (eingebautes Modell).
+Bevor du anfängst: Du brauchst einen KI-Dienst, der die Antworten schreibt. Die meisten Dienste geben dir einen API-Key (einen geheimen Code, ähnlich einem Passwort), den du in Marinara einfügst.
+
+> **Ist das kostenlos?** Marinara ist kostenlos. Der KI-Dienst ist es meist nicht: Die meisten rechnen nach Nutzung ab. Für einen kostenlosen Einstieg wähl **AI Horde** (ohne Anmeldung, aber Antworten können in einer Warteschlange warten) oder ein kostenloses Modell bei **OpenRouter** (kostenloses Konto, begrenzte Anfragen pro Tag). Siehe [Verbindung zu einem KI-Anbieter herstellen](../connections/connecting-to-a-provider.md).
 
 1. Installiere Marinara Engine und öffne die App im Browser. Deine Plattform wählst du unter [Marinara Engine installieren](../INSTALLATION.md).
-2. Füge eine Verbindung hinzu: einen API-Key für einen KI-Dienst oder das **Integrierte Modell**. Siehe [Verbindung zu einem KI-Anbieter herstellen](../connections/connecting-to-a-provider.md).
+2. Füge eine Verbindung hinzu: einen API-Key für einen KI-Dienst. Siehe [Verbindung zu einem KI-Anbieter herstellen](../connections/connecting-to-a-provider.md).
 3. Wähl die Modelle, die die Verbindung nutzen soll. Wie das geht, zeigt dieselbe Anleitung.
 4. Erstelle oder importiere einen Charakter. Öffne **Library → Characters** (Bibliothek → Charaktere), indem du oben rechts auf **Library** klickst, und klick dann auf **New character** (neuer Charakter). Oder klick auf **Import** (Importieren), um eine Karte aus einer Datei hereinzuholen. Siehe [Charaktere anlegen und bearbeiten](../characters/creating-and-editing-characters.md).
-5. Klick auf der Startseite auf **Conversation**, **Roleplay** oder **Game**. Oder öffne deine Chats: Klick oben rechts auf **Bibliothek**, wähle oben in der Seitenleiste **Chats**, dann den Tab **Convo**, **Roleplay** oder **Game** und klick auf **Neu**.
-6. Die Einrichtungsseite öffnet sich im neuen Tab. Wähl einen Charakter und die Option unter **Inhalt**, dann klick auf **Roleplay starten** (oder **Chat beginnen** für Conversation, **Welt erstellen** für Game).
+5. Klick auf der Startseite auf **Conversation**, **Roleplay** oder **Game**. Oder öffne deine Chats: Klick oben rechts auf **Bibliothek**, wähle oben in der Seitenleiste **Chats**, dann den Tab **Conversation**, **Roleplay** oder **Game** und klick auf **Neu**.
+6. Die Einrichtungsseite öffnet sich im neuen Tab. Wähl einen Charakter und die Option unter **Inhalt**, dann klick auf **Roleplay starten** (oder **Chat beginnen** für Conversation, **Start** für Game).
 
 Was du siehst: Der neue Chat öffnet sich, und du kannst deine erste Nachricht schreiben.
 
 Hast du noch keine Verbindung, öffnet Marinara zuerst das Fenster zum Hinzufügen einer Verbindung.
 
-Eine Online-KI bringt Marinara nicht mit. Die meisten verbinden sich mit einem Online-Dienst. Du kannst auch das **Built-in model** herunterladen, ein kleines Modell, das ohne API-Key auf deinem Computer läuft. Es eignet sich für leichte Hilfsaufgaben, nicht für deinen Haupt-Chat. Siehe [Eingebautes Modell einrichten](../connections/local-model.md).
+Eine Online-KI bringt Marinara nicht mit. Die meisten verbinden sich mit einem Online-Dienst. Du kannst auch **Sidecar** herunterladen, das eingebaute Modell, das ohne API-Key auf dem Computer läuft, auf dem Marinara läuft. Es eignet sich für leichte Hilfsaufgaben wie Tracker, nicht für deine Chats. Siehe [Sidecar einrichten](../connections/local-model.md).
 
 Beim ersten Öffnen von Marinara startet eine kurze geführte Tour. Siehe [Das Tutorial beim ersten Start](tutorial.md). Hängst du bei einem Schritt fest? Frag Professor Mari, die eingebaute Assistentin: [Professor Mari, deine Assistentin in der App](professor-mari.md).
 
@@ -25,16 +27,18 @@ Beim ersten Öffnen von Marinara startet eine kurze geführte Tour. Siehe [Das T
 
 Marinara hat zwei feste Bereiche, die bei jedem Theme an ihrem Platz bleiben:
 
-- **Die obere Leiste.** Links stehen **Startseite** und je ein Tab für jeden geöffneten Chat, Charakter und jede geöffnete Seite. Rechts findest oder öffnest du über die Suchschaltfläche (oder <kbd>Ctrl</kbd>+<kbd>K</kbd>, auf dem Mac <kbd>⌘</kbd>+<kbd>K</kbd>) alles: einen Chat, einen Charakter, eine Einstellung, eine Anleitung oder eine Frage an Professor Mari. Daneben stehen bei geöffnetem Chat die **Chat-Einstellungen**, **Dokumentation** für diese Anleitungen und **Bibliothek**, die die Seitenleiste ein- oder ausblendet.
-- **Die Seitenleiste** rechts hat oben einen Umschalter **Chats | Bibliothek**. **Chats** listet deine Chats unter den Tabs **Convo**, **Roleplay** und **Game** auf (siehe [Deine Chat-Liste verwalten](../chats/managing-chats.md)). **Bibliothek** listet **Charaktere**, **Personas**, **Lorebooks**, **Voreinstellungen**, **Regex-Skripte**, **Verbindungen**, **Agenten** und **Eigene Tools**, danach **Einstellungen** und **Erweiterungen**. Wähl einen Eintrag, um seine Seite in der Mitte zu öffnen.
+- **Die obere Leiste.** Links stehen **Startseite** und je ein Tab für jeden geöffneten Chat, Charakter und jede geöffnete Seite. Rechts findest oder öffnest du über die Suchschaltfläche (oder <kbd>Ctrl</kbd>+<kbd>K</kbd>, auf dem Mac <kbd>⌘</kbd>+<kbd>K</kbd>) alles: einen Chat, einen Charakter, eine Einstellung, eine Anleitung oder eine Frage an Professor Mari. Daneben stehen bei geöffnetem Chat die **Chat-Einstellungen**, **Dokumentation** für diese Anleitungen und **Bibliothek**, die die Bibliotheksansicht der Seitenleiste öffnet (drück sie erneut, um die Seitenleiste auszublenden).
+- **Die Seitenleiste** rechts hat oben einen Umschalter **Chats | Bibliothek**. **Chats** listet deine Chats unter den Tabs **Conversation**, **Roleplay** und **Game** auf (siehe [Deine Chat-Liste verwalten](../chats/managing-chats.md)). **Bibliothek** listet **Charaktere**, **Personas**, **Lorebooks**, **Voreinstellungen**, **Chat-Setups**, **Regex-Skripte**, **Verbindungen**, **Agenten**, **Eigene Tools** und **Assets**, danach **Einstellungen** und **Erweiterungen**. Wähl einen Eintrag, um seine Seite in der Mitte zu öffnen.
 
 Am Computer kannst du auch zwei Seiten nebeneinander anzeigen. Siehe [Geteilte Ansicht](tabs-and-drafts.md#split-view-two-pages-at-once).
 
-Auf dem Handy oder Tablet steht **Startseite** oben links und **Bibliothek** (die Stapel-Schaltfläche) oben rechts. Bibliothek schiebt die Seitenleiste über die Seite, mit demselben Umschalter **Chats | Bibliothek**; in ihrer Bibliotheksansicht stehen unten **Einstellungen**, **Dokumentation** und **Alle Tabs**. Tipp zum Suchen auf den Titel in der oberen Leiste. Über die Schaltfläche mit der Zahl siehst du deine offenen Tabs. Siehe [Tabs, geteilte Ansicht und ungespeicherte Änderungen](tabs-and-drafts.md) und [Touch-Gesten](../chats/messages.md#touch-gestures).
+Auf dem Handy oder Tablet steht **Startseite** oben links und **Bibliothek** (die Stapel-Schaltfläche) oben rechts. Bibliothek schiebt die Seitenleiste mit geöffneter Bibliotheksansicht über die Seite, mit demselben Umschalter **Chats | Bibliothek** oben; in ihrer Bibliotheksansicht stehen unten **Einstellungen**, **Dokumentation** und **Alle Tabs**. Tipp zum Suchen auf den Titel in der oberen Leiste. Über die Schaltfläche mit der Zahl siehst du deine offenen Tabs. Siehe [Tabs, geteilte Ansicht und ungespeicherte Änderungen](tabs-and-drafts.md) und [Touch-Gesten](../chats/messages.md#touch-gestures).
 
 ## Der Home-Bildschirm im Überblick
 
-Home erscheint, solange kein Chat geöffnet ist. Oben siehst du eine Begrüßung, die Versionsnummer sowie **Conversation**, **Roleplay** und **Game**; jede dieser Schaltflächen startet einen neuen Chat im jeweiligen Modus. Solange noch kein Modell eingerichtet ist, öffnet **Connect a model to start chatting** die Connections-Seite. **Professor** öffnet Professor Mari in einem eigenen Tab. Auch eine installierte App (etwa Story Writer) fügt hier eine Schaltfläche hinzu, und mit **Widgets** ordnest du die Karten darunter an.
+Home erscheint, solange kein Chat geöffnet ist. Oben siehst du eine Begrüßung, die Versionsnummer sowie **Conversation**, **Roleplay** und **Game**; jede dieser Schaltflächen startet einen neuen Chat im jeweiligen Modus. Solange noch kein Modell eingerichtet ist, öffnet **Verbinde ein Modell, um loszuchatten** die Seite Verbindungen. **Professor** öffnet Professor Mari in einem eigenen Tab. Auch eine installierte App (etwa Story Writer) fügt hier eine Schaltfläche hinzu, und mit **Widgets** wählst du, welche Karten darunter erscheinen.
+
+**Panel zum Fortsetzen (sehr breite Bildschirme).** Ab etwa 2.560 Pixeln Breite (gemessen an der Seite selbst, sodass jede Seite einer geteilten Ansicht einzeln zählt) stehen die Widgets links in drei Spalten und rechts das Panel **Fortsetzen**: die letzten Nachrichten deines zuletzt genutzten Conversation- oder Roleplay-Chats, ein Antwortfeld, das in diesen Chat sendet (klick auf **Senden** oder drück <kbd>Ctrl</kbd>+<kbd>Enter</kbd>), **Chat öffnen**, **Daneben öffnen** (öffnet den Chat auf der anderen Seite einer [geteilten Ansicht](tabs-and-drafts.md#split-view-two-pages-at-once)) und **Warten auch auf dich**, deine anderen kürzlich genutzten Chats. **Panel ausblenden** blendet es aus; **Panel anzeigen** neben **Widgets** holt es zurück. Unterhalb dieser Breite bleibt Home unverändert.
 
 Im klassischen Layout (unter **Settings → Appearance → Theme → New layout** schaltest du das neue Layout aus) sieht Home stattdessen wie ein Webbrowser aus: mit Tabs, einer Suchleiste und Lesezeichen für **Discord**, **Support**, **Credits**, **Documentation**, **Tutorial**, **FAQ**, **Achievements** und **Widgets**.
 
@@ -50,38 +54,42 @@ Den Modus wählst du, wenn du einen Chat startest.
 
 Widgets sind kleine Karten, die du ein- und ausblenden und verschieben kannst.
 
-1. Klick auf Home auf **Widgets**. Das Fenster **Home Widgets** (Home-Widgets) öffnet sich. Es listet die Widgets unter **Built-in** (eingebaut), **Agents** (Agenten) und **Personal** (persönlich) auf.
-2. Klick auf die Augen-Schaltfläche neben einem Widget, um es ein- oder auszublenden. Ein wieder eingeblendetes Widget kommt an den ersten freien Platz auf Home.
-3. Um ein Widget zu verschieben, zieh den Griff in seiner oberen rechten Ecke. Am Computer erscheint der Griff, wenn du auf das Widget zeigst.
+1. Klick auf Home auf **Widgets**. **Einstellungen → Allgemein → Startseite** öffnet sich. Dort sind die Widgets unter **Eingebaut**, **Agenten** und **Persönlich** aufgeführt.
+2. Schalte den Schalter eines Widgets ein oder aus, um es ein- oder auszublenden. Ein wieder eingeblendetes Widget kommt an den ersten freien Platz auf Home.
+3. Um ein Widget zu verschieben, zieh auf Home den Griff in seiner oberen rechten Ecke. Am Computer erscheint der Griff, wenn du auf das Widget zeigst.
 
-Deine Anordnung wird in diesem Browser gespeichert. Persönliche Widgets haben außerdem Schaltflächen zum Bearbeiten und Löschen. Im klassischen Layout hat **Browser chrome** (Browser-Rahmen) unten im Fenster einen einzigen Schalter: **Show URL bar** (URL-Leiste anzeigen) blendet am Computer die Suchleiste von Home ein oder aus.
+Deine Anordnung wird in diesem Browser gespeichert. Persönliche Widgets haben außerdem Schaltflächen zum Bearbeiten und Löschen. Im klassischen Layout hat **Browser-Leiste** unten im Widgets-Fenster einen einzigen Schalter: **Adressleiste anzeigen** blendet am Computer die Suchleiste von Home ein oder aus.
 
 Professor Mari baut dir ein persönliches Widget, wenn du sie darum bittest. Auch installierte Agenten können Widgets hinzufügen.
 
 ## Referenz: eingebaute Widgets
 
+Die Namen entsprechen denen unter **Einstellungen → Allgemein → Startseite**. In Klammern steht der Name der Karte auf Home, falls er davon abweicht.
+
 | Widget | Was es tut | Anfangs sichtbar |
 | --- | --- | --- |
-| **Professor Mari** | **Ask Professor Mari** (Professor Mari fragen) öffnet ihren Chat. | Ja |
-| **Recent chats** (Letzte Chats) | Deine neuesten Chats. Klick auf einen, um ihn wieder zu öffnen. Ohne Chats: **Your chats will show here**. | Ja |
-| **Zum Ausprobieren** | Die nächsten drei kleinen Aufgaben, jeweils zu einer Funktion. Wenn du alle ausprobiert oder die Tipps ausgeschaltet hast, stehen hier stattdessen **Dokumentation**, **Tutorial wiederholen** und **FAQ lesen**. Siehe [Zum Ausprobieren](#things-to-try). | Ja |
-| **What's New** (Neuigkeiten) | **See what's new** (Neuigkeiten ansehen) und **Read release notes** (Release Notes lesen). | Ja |
-| **Community** | Links zu **Discord**, **Support** und **Credits**. | Ja |
-| **Character Library** (Charakterbibliothek) | Jeden Tag eine neue Auswahl deiner Charaktere. | Nein |
-| **Discovery desk** (Entdeckungstisch) | Agenten, die du noch nicht installiert hast. **Browse agents** (Agenten durchsuchen) öffnet den Katalog. | Nein |
-| **Character of the Day** (Charakter des Tages) | Ein Charakter aus deiner Bibliothek, mit **Start a chat** (Chat starten) und **View character** (Charakter ansehen). | Nein |
-| **Clock & calendar** (Uhr und Kalender) | Das heutige Datum und die Uhrzeit. | Nein |
-| **Achievements** | Deine neuesten und deine fast erreichten Errungenschaften. Die Achievements-Einstellung muss eingeschaltet sein. | Nein |
+| **Deine Begleiterin** (Professor Mari) | **Professor Mari fragen** öffnet ihren Chat. | Ja |
+| **Weiterchatten** (Letzte Chats) | Deine neuesten Chats. Klick auf einen, um ihn wieder zu öffnen. Ohne Chats: **Hier erscheinen deine Chats**. | Ja |
+| **Notizen aus der Praxis** (Zum Ausprobieren) | Die nächsten drei kleinen Aufgaben, jeweils zu einer Funktion. Wenn du alle ausprobiert oder die Tipps ausgeschaltet hast, stehen hier stattdessen **Dokumentation**, **Tutorial wiederholen** und **FAQ lesen**. Siehe [Zum Ausprobieren](#things-to-try). | Ja |
+| **Aus der Küche** (Neuigkeiten) | **Neuigkeiten ansehen** und **Versionshinweise lesen**. | Ja |
+| **Community** (Rund um den Tisch) | Links zu **Discord**, **Hilfe** und **Mitwirkende**. | Ja |
+| **Charakterbibliothek** | Jeden Tag eine neue Auswahl deiner Charaktere. | Nein |
+| **Entdeckerecke** | Agenten, die du noch nicht installiert hast. **Agenten durchstöbern** öffnet den Katalog. | Nein |
+| **Tägliche Begegnung** (Charakter des Tages) | Ein Charakter aus deiner Bibliothek, mit **Chat starten** und **Charakter ansehen**. | Nein |
+| **Uhr & Kalender** (Gerade jetzt) | Das heutige Datum und die Uhrzeit. | Nein |
+| **Dein Regal** (Erfolge) | Deine neuesten und deine fast erreichten Errungenschaften. Die Einstellung für Erfolge muss eingeschaltet sein. | Nein |
 
 ## Zum Ausprobieren
 
 Das Widget **Zum Ausprobieren** schlägt dir die nächsten drei Funktionen zum Ausprobieren vor. Jede Aufgabe baut auf der vorherigen auf: Aus einem Galeriebild wird ein Sticker, den du anschließend in einem Chat verschickst.
 
-- Klick auf eine Aufgabe, um die passende Stelle in der App zu öffnen. Gibt es keine solche Stelle, öffnet sich die Anleitung.
+Am Anfang steht die Tour **Grundlagen: Hier geht’s los** mit den ersten Schritten für neue Nutzer: einen KI-Anbieter verbinden, einen Charakter finden (online suchen oder eine Kartendatei importieren), eine Persona erstellen, einen Conversation- und einen Roleplay-Chat starten, zu einer anderen Antwort wischen, eine Nachricht bearbeiten und Dinge über die Suche finden. Wenn du von SillyTavern kommst, erscheint **Du kommst von SillyTavern? Importiere deine Daten** von Anfang an; die Aufgabe ist optional, du kannst sie also überspringen, wenn sie nicht auf dich zutrifft. Sobald du einen eigenen Charakter erstellt hast, wird **Einen Charakter finden** nicht mehr vorgeschlagen, und sobald du chattest, auch der SillyTavern-Import nicht mehr. Beide bleiben unter **Alle ansehen** verfügbar. Wenn du ein Game startest, öffnet sich die Tour **Game Mode**. Home-Widgets hinzufügen und ein Layout der Chat-Einstellungen speichern findest du unter **Dein Arbeitsbereich**.
+
+- Klick auf eine Aufgabe, um die passende Stelle in der App zu öffnen. Eine Suchaufgabe öffnet die Suche, eine Startaufgabe beginnt die Einrichtung des jeweiligen Chats. Gibt es keine passende Stelle, öffnet sich die Anleitung; auf einem Handy oder Tablet öffnen die Aufgaben zum Wischen und Bearbeiten die Touch-Gesten.
 - Klick auf das Häkchen, um die Aufgabe als erledigt zu markieren, oder auf das Kreuz, um sie zu überspringen. Eine übersprungene Aufgabe erscheint nicht wieder.
-- Die meisten Aufgaben haken sich selbst ab, sobald Marinara erkennt, dass du sie erledigt hast, etwa durch einen Chat im jeweiligen Modus oder ein Sticker-Label. Die anderen hakst du selbst ab.
-- **Alle ansehen** listet alle Aufgaben nach Tour auf, jeweils mit **Zeig es mir**. Die Aufgaben einer Tour erscheinen, sobald die Aufgaben erledigt sind, auf denen sie aufbauen. Touren unter **Nur in diesem Layout** behandeln Funktionen des neuen Layouts.
-- Wenn du eine Tour abschließt, schaltest du ihre Errungenschaft in der Kategorie **Entdecker** frei.
+- Die meisten Aufgaben haken sich selbst ab, sobald Marinara erkennt, dass du sie erledigt hast, etwa durch einen Chat im jeweiligen Modus einen Swipe oder eine Bearbeitung oder ein Sticker-Label. Die anderen hakst du selbst ab.
+- **Alle ansehen** listet alle Aufgaben nach Tour auf, jeweils mit **Zeig es mir**. Bis die Grundlagen-Tour abgeschlossen ist, zählt die Schaltfläche nur deren Aufgaben, zum Beispiel **Alle anzeigen (3/10 für den Einstieg)**. Die Aufgaben einer Tour erscheinen, sobald die Aufgaben erledigt sind, auf denen sie aufbauen. Touren unter **Nur in diesem Layout** behandeln Funktionen des neuen Layouts.
+- Wenn du eine Tour abschließt, schaltest du ihre Errungenschaft in der Kategorie **Entdecker** frei. Optionale Aufgaben sind dafür nicht nötig.
 
 Das Widget richtet sich nach **Funktionstipps** unter **Einstellungen > Allgemein > Bestätigungen & Hilfe**. Bei ausgeschalteten Tipps zeigt es die Links zu den Anleitungen. Der Fortschritt wird in diesem Browser gespeichert.
 
@@ -89,7 +97,7 @@ Das Widget richtet sich nach **Funktionstipps** unter **Einstellungen > Allgemei
 
 Unter **Alle ansehen** gibt es zwei weitere Tabs:
 
-- **KI-Grundlagen**: eine kurze Tour für alle, die neu beim Chatten mit KI sind. Sie erklärt, was ein Modell ist, welche Arten Marinara nutzt und was Tokens und Kontext bedeuten. Wenn du möchtest, hilft sie dir auch, ein Modell einzurichten (diesen Schritt kannst du überspringen). Zum Schluss lernst du Professor Mari kennen. Nach der Willkommenstour wird sie dir einmal in einem kleinen Fenster angeboten. Siehe [KI-Grundlagen](ai-basics.md).
+- **KI-Grundlagen**: eine kurze Tour für alle, die neu beim Chatten mit KI sind. Sie erklärt, was ein Modell ist, welche Arten Marinara nutzt und was Tokens und Kontext bedeuten. Wenn du möchtest, hilft sie dir auch, ein Modell einzurichten (diesen Schritt kannst du überspringen). Zum Schluss lernst du Professor Mari kennen. Sie wird auf der letzten Karte der Willkommenstour angeboten. Überspringst du das Tutorial, fragt später einmal ein kleines Fenster nach, sobald du dein erstes Hauptmodell eingerichtet hast. Siehe [KI-Grundlagen](ai-basics.md).
 - **Vertiefungen**: Einstellungen, bei denen die Wahl nicht auf der Hand liegt, und Funktionen, die nur wenige entdecken, etwa CSS in den **Notizen des Erstellers** einer Karte. Die Gruppen, die du am häufigsten nutzt, stehen zuerst.
 
 Jede Station öffnet ihre Anleitung an der passenden Stelle und hebt diese hervor. Darunter erklärt eine Karte den Inhalt in einfachen Worten. Klick auf **Verstanden**, um die Station abzuhaken; in **KI-Grundlagen** öffnet sich damit die nächste Station. Sobald du den **Core**-Pfad abgeschlossen hast, schlägt die letzte Zeile des Widgets eine Vertiefung vor. Schließt du **KI-Grundlagen** oder eine Gruppe von Vertiefungen ab, schaltest du eine Errungenschaft der Kategorie **Explorer** frei. Hast du alle Vertiefungen abgeschlossen, kommt eine weitere hinzu. Auch das Angebotsfenster richtet sich nach **Feature tips**.

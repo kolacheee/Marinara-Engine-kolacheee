@@ -14,7 +14,7 @@ Game Mode pokazuje na ekranie gry panel mapy. Panel podaje nazwę bieżącej map
 Marinara sama dobiera widok do rodzaju miejsca, które pokazuje mapa. Widoków nie przełącza się ręcznie.
 
 - Widok **grid** (siatka) służy do otwartych przestrzeni, takich jak region albo miasto. Pokazuje kwadraty pokolorowane według terenu: trawa, las, woda, góry, pustynia, śnieg, miasteczko, droga i jaskinia.
-- Widok **node** (węzły) służy do zamkniętych przestrzeni, takich jak lochy i wnętrza. Pokazuje lokalizacje jako kółka połączone liniami. Nieodkryta lokalizacja ma znak zapytania. Linia przerywana to ścieżka jeszcze nieprzebyta, a linia ciągła to ścieżka już przebyta.
+- Widok **node** (węzły) służy do zamkniętych przestrzeni, takich jak lochy i wnętrza. Pokazuje lokalizacje jako kółka połączone liniami, z nazwą każdego odkrytego miejsca pod jego kółkiem. Nieodkryta lokalizacja ma znak zapytania. Przy otwieraniu cała mapa dopasowuje się do swojego pola. Linia przerywana to ścieżka jeszcze nieprzebyta, a linia ciągła to ścieżka już przebyta.
 
 ## Poruszanie drużyną
 
@@ -32,7 +32,7 @@ Jeśli to nie zadziałało, sprawdź, czy kwadrat sąsiaduje z drużyną i jest 
 
 ### Przybliżanie, przełączanie i generowanie map
 
-- **Przybliżanie.** Użyj przycisków **Zoom in** (plus) i **Zoom out** (minus) w prawym górnym rogu. Powiększenie mieści się w zakresie od 75% do 180%, ze skokiem co 25%.
+- **Przybliżanie.** Użyj przycisków **Zoom in** (plus) i **Zoom out** (minus) w prawym górnym rogu. Powiększenie mieści się w zakresie od 50% do 180%, ze skokiem co 25%.
 - **Przełączanie map.** Gdy gra ma więcej niż jedną mapę albo region, lista rozwijana u góry panelu pozwala obejrzeć inną. Mapa, na której jesteś, ma dopisek **(Current)**.
 - **Generowanie mapy.** Kliknij przycisk z różdżką **Generate another map** (wygenerowanie kolejnej mapy) w lewym górnym rogu, żeby zastąpić bieżącą mapę nową. Gra bez mapy pokazuje napis **No map yet** i przycisk **Generate**, który robi to samo.
 

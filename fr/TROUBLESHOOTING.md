@@ -8,14 +8,12 @@ Trouve ton symptôme, puis applique la solution. La plupart des problèmes dispa
 2. Regarde la console du serveur (la fenêtre de terminal qui fait tourner Marinara) et cherche les lignes d'erreur en rouge. Elles désignent en général le vrai problème. Si le serveur tourne ailleurs (un NAS, un VPS, Docker), ouvre **Paramètres → Avancé → Ouvrir la console** pour lire les mêmes lignes dans l'application.
 3. Pour demander de l'aide, active d'abord le **Debug mode** (mode débogage). Voir [Obtenir de l'aide](#get-more-help).
 
-<a id="my-character-does-not-reply"></a>
-
 ## Mon personnage ne répond pas
 
 Vérifie ces points dans l'ordre.
 
 1. Cherche une notification (un court message en bas de l'écran). Elle nomme en général le problème. Voir [Erreurs de connexion et de génération](#connection-and-generation-errors).
-2. Vérifie que le chat a un compte et un modèle : ouvre **Chat Settings** (réglages du chat) et regarde la connexion. S'il n'y en a aucune, ajoute un compte dans **Connections** (Connexions). Voir [Se connecter à un fournisseur d'IA](connections/connecting-to-a-provider.md).
+2. Vérifie que le chat a un compte et un modèle : ouvre **Réglages du chat** et regarde la connexion. S'il n'y en a aucune, ajoute un compte dans **Connexions**. Voir [Se connecter à un fournisseur d'IA](connections/connecting-to-a-provider.md).
 3. Vérifie que la clé API est correcte et que le compte a du crédit. Une clé erronée ou un solde vide est une cause fréquente.
 4. Vérifie le nom du modèle et, pour un serveur local comme Ollama ou LM Studio, que le serveur tourne.
 5. Renvoie ton message, ou choisis un autre modèle.
@@ -75,8 +73,6 @@ La boucle locale, les adresses de réseau privé, Tailscale et le pont Docker so
 CSRF_TRUSTED_ORIGINS=http://203.0.113.10:7831,https://chat.example.com
 ```
 
-<a id="connection-and-generation-errors"></a>
-
 ## Erreurs de connexion et de génération
 
 Les erreurs de génération s'affichent sous forme de notification en bas de l'écran. La notification donne la raison et reste affichée assez longtemps pour être copiée.
@@ -84,9 +80,9 @@ Les erreurs de génération s'affichent sous forme de notification en bas de l'�
 | Message ou symptôme | Solution |
 | --- | --- |
 | **No API connection configured for this chat** | Le chat n'a aucun compte. Ajoutes-en un dans **Connections**, puis choisis-le pour le chat. Voir [Se connecter à un fournisseur d'IA](connections/connecting-to-a-provider.md). |
-| Le modèle n'accepte pas un paramètre | Ouvre **Chat Settings → Advanced Parameters** (réglages du chat → paramètres avancés) et désactive l'interrupteur à côté du paramètre que nomme la notification. |
+| Le modèle n'accepte pas un paramètre | Ouvre **Réglages du chat → Paramètres avancés** et désactive l'interrupteur à côté du paramètre que nomme la notification. |
 | Le modèle indique qu'un paramètre est obligatoire | Active l'interrupteur de ce paramètre. |
-| **This model's chat template needs user and assistant messages to take turns** | Certains modèles locaux, comme les modèles basés sur Mistral servis par llama.cpp, ont besoin de messages qui alternent. Marinara fusionne les messages consécutifs et réessaie une fois. Si le problème persiste, règle **Post-Processing Messages** (post-traitement des messages) sur **Single User Message** (un seul message utilisateur) dans **Chat Settings → Advanced Parameters**, ou sers le modèle avec un gabarit de chat (chat template) moins strict. |
+| **This model's chat template needs user and assistant messages to take turns** | Certains modèles locaux, comme les modèles basés sur Mistral servis par llama.cpp, ont besoin de messages qui alternent. Marinara fusionne les messages consécutifs et réessaie une fois. Si le problème persiste, règle **Post-traitement des messages** sur **Message utilisateur unique** dans **Réglages du chat → Paramètres avancés**, ou sers le modèle avec un gabarit de chat (chat template) moins strict. |
 | **The AI returned an empty response. Try sending your message again.** | Renvoie ton message. Si ça se répète, essaie un autre modèle ou un autre compte. |
 | **The model declined this request** | Le modèle a refusé d'écrire cette réponse. En Game Mode, voir [Le modèle refuse un tour](game/getting-started.md#the-model-declines-a-turn). Ailleurs, réessaie, puis essaie un autre modèle, preset ou fiche de personnage. |
 | **A generation is already in progress for this chat** | Une réponse est encore en cours de streaming, c'est-à-dire d'affichage au fil de l'écriture. Attends, ou clique sur **Stop** (arrêter), puis réessaie. |
@@ -101,8 +97,6 @@ Les problèmes juste après une mise à jour, d'abord en termes simples :
 - Des chats ou des presets semblent manquer : voir [Des données semblent manquer après une mise à jour](#data-seems-missing-after-an-update). Tes données sont presque toujours encore sur le disque.
 - Les chats paraissent vides après un retour à une ancienne version : voir [Les chats n'affichent aucun message après un retour à une ancienne version](#chats-show-no-messages-after-switching-to-an-older-version).
 
-<a id="blank-stale-or-old-looking-screen"></a>
-
 ### Écran blanc, figé ou d'apparence ancienne
 
 Le serveur tourne, mais le navigateur affiche une page blanche, ou l'application paraît ancienne après une mise à jour. Le navigateur conserve une copie en cache de l'application web.
@@ -111,8 +105,6 @@ Le serveur tourne, mais le navigateur affiche une page blanche, ou l'application
 2. Si ça ne suffit pas, ouvre **Settings → Advanced → Updates** (Paramètres → Avancé → Mises à jour) et clique sur **Refresh App** (rafraîchir l'application).
 
 Le bouton **Refresh App** vide le service worker du navigateur (un script d'arrière-plan qui met l'application en cache) et son cache, puis recharge la page. Il ne modifie pas tes données et ne met pas le serveur à jour. Pour mettre l'application elle-même à jour, voir [Mettre à jour Marinara Engine](UPGRADING.md).
-
-<a id="blank-page-or-javascript-served-as-html-after-an-update"></a>
 
 ### Page blanche ou JavaScript renvoyé en HTML après une mise à jour
 
@@ -124,13 +116,9 @@ Une erreur comme "Failed to load module script" avec un type `text/html` signifi
 
 Si ça échoue encore, signale l'URL complète du fichier en échec, le statut HTTP, le Content-Type et la première ligne de la réponse, avec la sortie du lanceur.
 
-<a id="data-seems-missing-after-an-update"></a>
-
 ### Des données semblent manquer après une mise à jour
 
 Ne supprime aucun dossier de données. Marinara conserve les données actives dans un dossier `storage`, à l'intérieur de son dossier de données. Cherche `storage` dans `packages/server/data/` et dans `data/`. Le serveur affiche au démarrage les dossiers qu'il a retenus.
-
-<a id="chats-show-no-messages-after-switching-to-an-older-version"></a>
 
 ### Les chats n'affichent aucun message après un retour à une ancienne version
 
@@ -202,8 +190,6 @@ SHARP_IGNORE_GLOBAL_LIBVIPS=1 pnpm --config.trustPolicy=off --config.confirmModu
 
 Tes chats et tes réglages restent intacts. Si Sharp ne peut toujours pas se charger, Marinara continue de fonctionner avec le traitement des images désactivé. Les miniatures existantes s'affichent toujours, les nouvelles utilisent l'image en taille réelle, et la génération de sprites comme la suppression d'arrière-plan intégrée sont indisponibles. Ne remplace pas Sharp par une autre version. Conserve toute la sortie d'erreur pour un rapport.
 
-<a id="browser-opens-before-startup-finishes"></a>
-
 ### Le navigateur s'ouvre avant la fin du démarrage
 
 Mets à jour et redémarre avec le lanceur. Celui-ci n'ouvre le navigateur qu'une fois que le serveur signale qu'il est prêt. Si le démarrage échoue, aucun onglet ne s'ouvre : conserve donc l'erreur du terminal. Pour ouvrir l'application toi-même, définis `AUTO_OPEN_BROWSER=false`.
@@ -246,9 +232,9 @@ C'est presque toujours le signe d'une installation inachevée. Relance le lanceu
 pnpm --config.trustPolicy=off --config.confirmModulesPurge=false install --frozen-lockfile
 ```
 
-## Problèmes du modèle intégré
+## Problèmes de Sidecar
 
-Le **Built-in model** (modèle intégré) tourne sur ton ordinateur, sans clé API. Certains messages d'erreur l'appellent le sidecar. Pour la configuration, voir [Configuration du modèle intégré](connections/local-model.md).
+**Sidecar** est le modèle intégré. Il tourne sur l'ordinateur qui fait tourner Marinara, sans clé API. Pour le configurer, voir [Configuration de Sidecar](connections/local-model.md).
 
 - **Sidecar runtime install is disabled.** Sur ton propre ordinateur, définis `SIDECAR_RUNTIME_INSTALL_ENABLED=true` dans `.env`. Depuis un autre appareil, enregistre d'abord ton secret d'administration dans **Settings → Advanced → Security**.
 - **Le téléchargement ou la configuration du modèle échoue depuis un autre appareil** (une adresse réseau ou Docker). Le secret d'administration peut lui aussi être nécessaire. Sur ton propre ordinateur, il ne l'est pas.
@@ -260,20 +246,18 @@ Le **Built-in model** (modèle intégré) tourne sur ton ordinateur, sans clé A
 
 **Memory Recall** recherche les messages antérieurs qui ne tiennent plus dans le prompt et y remet les plus pertinents. Tant que tout le chat tient dans la fenêtre de contexte, il n'ajoute rien. Voir [Ce que Memory Recall ajoute](agents/memory.md#what-memory-recall-adds).
 
-1. Ouvre **Chat Settings → Memory Recall** et vérifie que **Enable Memory Recall** (activer Memory Recall) est activé.
+1. Ouvre **Réglages du chat → Memory Recall** et vérifie que **Activer Memory Recall** est activé.
 2. Ouvre **Access memories for this chat** (accéder aux souvenirs de ce chat). Dans **Memories for This Chat** (souvenirs de ce chat), regarde le statut de chaque fragment.
 3. Le statut **Waiting for vector** signifie que le souvenir est encore en cours de traitement. Attends, puis reprends le chat.
-4. Le statut **Embedding unavailable** signifie qu'aucune source d'embedding (une représentation numérique du texte) ne fonctionne. Configure un compte d'embedding, ou laisse le modèle intégré se charger. Pour utiliser une même source pour chaque chat, choisis-la pour la tâche **Embeddings** dans l'encadré **Tâches** de **Connexions**.
+4. **Embedding indisponible** signifie qu'aucune source d'embedding ne fonctionne. Configure un compte d'embedding, ou laisse le modèle d'embedding intégré se charger. Pour utiliser une seule source dans tous les chats, choisis-la pour la tâche **Embeddings** sur la page **Tâches** de **Connexions** (**Tâches ›** sous **Modèle principal**).
 
 Un souvenir a besoin d'au moins 5 nouveaux messages pour être créé. Le rappel n'affiche que les souvenirs qui correspondent étroitement à ton nouveau message : il peut donc ne rien renvoyer même quand des souvenirs existent.
 
-<a id="advanced-memory-says-scenes-need-attention"></a>
-
 ### Advanced Memory signale des scènes à vérifier
 
-Un point fixe sur le bouton **Chat Settings**, ou une notification indiquant qu'Advanced Memory a trouvé des problèmes, signifie que certains souvenirs de scène sont flous, obsolètes ou manquants.
+Un point fixe sur le bouton **Réglages du chat**, ou une notification indiquant qu'Advanced Memory a trouvé des problèmes, signifie que certains souvenirs de scène sont flous, obsolètes ou manquants.
 
-1. Ouvre **Chat Settings → Memory Recall**, ou clique sur **Fix** (corriger) dans la notification.
+1. Ouvre **Réglages du chat → Memory Recall**, ou clique sur **Corriger** dans la notification.
 2. Clique sur **Fix**. Le bouton répare toutes les scènes qu'il peut avec le Helper model (le modèle auxiliaire) et ne touche jamais aux résumés que tu as modifiés.
 3. Sélectionne chaque numéro de scène sous **need your review** (à vérifier), vérifie son texte et ses personnages dans **Access memories for this chat**, puis clique sur **Save correction** (enregistrer la correction).
 
@@ -283,8 +267,8 @@ Si **Fix** s'arrête sur une erreur, vérifie le compte du Helper model, puis cl
 
 Les résumés ont besoin d'un compte texte fonctionnel.
 
-- Roleplay : ouvre **Chat Settings → Chat Summary**, vérifie qu'un compte est défini, et utilise **Backfill Summary** (rattraper le résumé) pour rattraper le retard d'un chat ancien.
-- Conversation : ouvre **Automatic Summarization** (résumé automatique) et utilise **Backfill** (rattraper) pour retenter les jours en échec.
+- Roleplay : ouvre **Réglages du chat → Chat Summary**, vérifie qu'un compte est défini, et utilise **Résumer les anciens messages** pour rattraper le retard d'un chat ancien.
+- Conversation : ouvre **Résumé automatique** et utilise **Rattrapage** pour retenter les jours en échec.
 - Si ton chat exige une approbation d'écriture pour les agents, un résumé rédigé par l'IA attend ta relecture.
 - Un résumé qui échoue à répétition, par exemple à cause d'une clé API invalide, est retenté plus tard. Corrige le compte, puis utilise **Backfill**.
 
@@ -325,18 +309,20 @@ Redémarre ensuite Marinara et clique sur **Reapply Cleanup** (réappliquer le n
 
 Les storyboards transforment une narration terminée en images-clés, avec des clips en option. Voir le [Guide de l'agent Storyboard](game/storyboard.md) et [Game Mode : premiers pas](game/getting-started.md).
 
-- Installe **Storyboard** depuis **Library → Agents**, puis active **Enable Agents** (activer les agents) et **Enable Storyboards** (activer les storyboards) pour le chat.
+- Installe **Storyboard** depuis **Bibliothèque → Agents**, puis active **Activer les agents** et **Activer les storyboards** pour le chat.
 - Les images-clés ont besoin d'un compte d'images. Les clips ont aussi besoin d'un compte vidéo.
-- Game, en automatique : ouvre **Chat Settings → Agents → Storyboards** et vérifie que **Automatic Storyboard Illustrations** (illustrations automatiques de storyboard) est activé. Active **Automatic Storyboard Animations** (animations automatiques de storyboard) pour les clips.
-- Vidéo de scène manuelle : ouvre **Chat Settings → Gallery** (réglages du chat → galerie), génère ou téléverse une image, puis utilise **Video** (vidéo) ou **Animate** (animer). Regarde l'onglet **Videos**.
-- Roleplay : ajoute l'agent **Storyboard** au chat. Choisis **Still images** (images fixes) ou **Animations**, règle **Messages per episode** (messages par épisode) et choisis le compte d'images. Avec **Manual only** (manuel uniquement), la génération part de **Create storyboard** (créer un storyboard) dans la section **Gallery** de **Chat Settings**.
-- Si un prompt personnalisé fonctionne mieux avec tous les personnages réunis, désactive **Use NovelAI Character Prompts** (utiliser les prompts de personnage NovelAI).
+- Game, en automatique : ouvre **Réglages du chat → Agents → Storyboards** et vérifie que **Illustrations automatiques du storyboard** est activé. Active **Animations automatiques du storyboard** pour les clips.
+- Vidéo de scène manuelle : ouvre **Réglages du chat → Galerie**, génère ou téléverse une image, puis utilise **Vidéo** ou **Animate** (animer). Regarde l'onglet **Vidéos**.
+- Roleplay : ajoute l'agent **Storyboard** au chat. Choisis **Images fixes** ou **Animations**, règle **Messages par épisode** et choisis le compte d'images. Avec **Manuel uniquement**, la génération part de **Créer un storyboard** dans la section **Galerie** de **Réglages du chat**.
+- Si un prompt personnalisé fonctionne mieux avec tous les personnages réunis, désactive **Utiliser les prompts de personnage NovelAI**.
 - Les services lents peuvent dépasser le délai d'attente. Augmente `IMAGE_GEN_TIMEOUT_MS` ou `VIDEO_GEN_TIMEOUT_MS` dans `.env`, puis redémarre Marinara.
-- `Outbound response exceeded 31457280 bytes` : par défaut, une réponse d'image de plus de 30 Mio échoue. Les fichiers ComfyUI qui intègrent le workflow et les images de référence peuvent atteindre cette taille. Augmente `IMAGE_GEN_MAX_RESPONSE_BYTES` dans `.env` et redémarre, ou désactive les métadonnées dans ComfyUI.
+- Si tu vois `Outbound response exceeded 31457280 bytes`, la réponse du service d'images a dépassé la limite par défaut de 30 Mio pour les réponses que Marinara lit en mémoire. ComfyUI peut atteindre cette limite quand il intègre le workflow ou les images de référence dans le fichier. Désactive les métadonnées dans ComfyUI, ou augmente `IMAGE_GEN_MAX_RESPONSE_BYTES` dans `.env` et redémarre Marinara. Voir [Délais d'attente et limites des réponses d'image](CONFIGURATION.md#timeouts) pour les limites distinctes des images 4K reçues en streaming depuis l'API native de Gemini.
 
 ### La génération du monde en Game Mode affiche une erreur JSON
 
 Si le modèle renvoie du JSON invalide (du texte structuré), Marinara ouvre la fenêtre **Repair JSON** (réparer le JSON) au lieu de jeter le tour.
+
+Pour la configuration du monde et la fin d'une session, la fenêtre propose d'abord **Réessayer**, qui sollicite de nouveau le modèle. Certains modèles répondent en texte brut au lieu de renvoyer les données du jeu ; si cela persiste, choisis un autre modèle pour le Game Master. Pour corriger toi-même la réponse, clique sur **Corriger la réponse à la main** :
 
 1. Corrige les accolades, les virgules ou les champs dans l'éditeur. La bannière affiche **JSON is valid.** dès que le texte est analysable.
 2. Clique sur **Format** (mettre en forme) pour remettre la présentation au propre.
@@ -380,7 +366,6 @@ Après un plantage ou le déplacement d'un volume Docker, le démarrage peut sig
 
 Marinara libère de lui-même un bail d'écriture laissé par un processus planté sous Linux, sous Android, dans les conteneurs et sous Windows quand le dossier de données se trouve sur un disque local. L'étape manuelle est le repli pour le stockage réseau ou partagé, les lecteurs amovibles et (sous Windows) un ordinateur renommé après le plantage.
 
-<a id="cannot-access-a-network-or-external-folder"></a>
 ### Impossible d’accéder à un dossier réseau ou externe
 
 Marinara garde les données uniquement dans son dossier de données, et l’import d’un dossier SillyTavern ne lit que les dossiers autorisés par le serveur. Pour un partage réseau ou un autre disque :
@@ -402,7 +387,7 @@ Marinara lit les fiches `.charx`, les packages `.marinara`, les packages d'agent
 
 ### Les emplois du temps de Conversation ou Noodle utilisent le mauvais fuseau horaire, ou affichent `Etc/Unknown`
 
-Pour les emplois du temps de Conversation, choisis **Schedule timezone** (fuseau horaire des emplois du temps) dans les Chat Settings d'un chat Conversation ou dans l'éditeur d'emploi du temps d'un personnage. L'option **Use device** (utiliser l'appareil) le réinitialise.
+Pour les emplois du temps de Conversation, choisis **Fuseau horaire des emplois du temps** dans les réglages du chat Conversation ou dans l'éditeur d'emploi du temps d'un personnage. L'option **Utiliser le fuseau horaire de l'appareil** le réinitialise.
 
 Pour Noodle ou d'autres tâches du serveur, supprime toute ligne `TZ=` vide du `.env` et redémarre Marinara pour qu'il utilise le fuseau horaire de l'hôte. Pour en définir un, utilise un nom IANA comme `TZ=Europe/Warsaw`.
 
@@ -420,8 +405,6 @@ L'application Android est une petite enveloppe autour de Termux, une application
 L'application crée son identifiant privé pour localhost et se connecte automatiquement. Tu n'as jamais de secret à coller. N'ajoute ni `null`, ni `http://null`, ni le secret de l'APK à `CSRF_TRUSTED_ORIGINS`.
 
 Vérifie aussi que l'application et Termux utilisent le même port. Par défaut, c'est `7860`. Si tu as compilé l'application avec un autre port, définis la même valeur de `PORT` dans le `.env` de Termux.
-
-<a id="android-localhost-opens-the-login-page-or-returns-401503"></a>
 
 ### Android localhost ouvre la page de connexion ou renvoie 401/503
 
@@ -495,8 +478,6 @@ pnpm store prune
 
 Si l'image lite redémarre dès qu'elle envoie une requête à l'IA sur un Raspberry Pi 4 ou un appareil ARM similaire, regarde le code de sortie. Un code 132 ou un SIGILL (le processeur a rencontré une instruction qu'il ne sait pas exécuter) pointe vers un problème connu, en amont, dans la build de Node de l'image lite sur certaines puces ARM. Utilise l'image classique sur cet appareil.
 
-<a id="a-server-extension-says-no-supported-sandbox-is-available"></a>
-
 ### Une Server Extension signale qu'aucun bac à sable pris en charge n'est disponible
 
 Les Server Extensions et les commandes shell brutes de Professor Mari ne fonctionnent qu'avec Seatbelt de macOS ou Bubblewrap de Linux. Sur un hôte Linux natif, installe `bwrap` et redémarre Marinara. L'image Docker officielle inclut Bubblewrap, mais le conteneur par défaut ne peut pas créer ses espaces de noms imbriqués : Marinara garde donc ces fonctions désactivées.
@@ -541,8 +522,6 @@ Un package réexporté avec une liste de capacités vide est traité comme une e
 
 Après avoir désactivé une extension à accès complet à la page, recharge Marinara s'il reste un élément de barre d'outils, une surcouche ou un écouteur. Le nettoyage se fait au mieux, car le code de la page peut produire des effets de bord que Marinara ne suit pas.
 
-<a id="multiplayer-connection-or-turn-problems"></a>
-
 ## Problèmes de connexion ou de tours multijoueurs
 
 | Symptôme | Solution |
@@ -560,8 +539,6 @@ Pour signaler une erreur de connexion, indique le mode, la plateforme, l'erreur 
 ## L'installation en PWA sur Chrome pour Android échoue derrière une connexion
 
 Utilise une adresse HTTPS, connecte-toi et recharge après la mise à jour de Marinara. L'application demande son manifeste avec les identifiants, donc la connexion peut rester activée. Si l'installation reste indisponible, vérifie que ton proxy renvoie `/manifest.json` au format JSON, et non une page de connexion ou une erreur.
-
-<a id="get-more-help"></a>
 
 ## Obtenir de l'aide
 
@@ -582,7 +559,7 @@ Contacte ensuite la communauté :
 - [Accès à distance](REMOTE_ACCESS.md)
 - [Mettre à jour Marinara Engine](UPGRADING.md)
 - [Se connecter à un fournisseur d'IA](connections/connecting-to-a-provider.md)
-- [Configuration du modèle intégré](connections/local-model.md)
+- [Configuration de Sidecar](connections/local-model.md)
 - [Game Mode : premiers pas](game/getting-started.md)
 - [Vue d'ensemble des paramètres](settings/settings-overview.md)
 

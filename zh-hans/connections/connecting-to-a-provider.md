@@ -1,31 +1,41 @@
 # 连接 AI 服务商
 
-要聊天，Marinara Engine 需要一个 AI 模型。你可以为某个 AI 服务添加账号，粘贴它的 API 密钥，再选一个模型。API 密钥是服务给的一串秘密代码，Marinara 靠它使用你在那个服务上的账号。要像保管密码一样保管它。也可以用[内置模型](local-model.md)，这是一个跑在你电脑上的小模型，不需要密钥。
+要聊天，Marinara Engine 需要一个 AI 模型。你可以为某个 AI 服务添加账号，粘贴它的 API 密钥，再选一个模型。API 密钥是服务给的一串秘密代码，Marinara 靠它使用你在那个服务上的账号。要像保管密码一样保管它。Marinara 还提供 **Sidecar**，这个内置模型在运行 Marinara 的电脑上运行。它不需要密钥，但用途是辅助工作，不是聊天。见 [Sidecar 设置](local-model.md)。
+
+> **免费吗？** Marinara 免费，但 AI 服务通常收费：大多数服务按用量收费，或要求先充值，密钥才能用。想免费开始：
+>
+> - **AI Horde** 不需要注册。Marinara 会替你填好匿名密钥。模型由志愿者运行，所以回复可能需要排队。注册免费的 AI Horde 账号可以少等一些。
+> - **OpenRouter** 有免费模型（列表里带有 **免费模型** 标签）。你需要一个免费账号和密钥，OpenRouter 会限制免费模型每分钟和每天接受的请求数。见 [OpenRouter 的限制](https://openrouter.ai/docs/api-reference/limits)。
+> - **Sidecar** 不花钱，但模型太小，做不好聊天或角色扮演。它适合追踪器、场景效果这类辅助工作。
 
 ## 添加账号
 
 开始之前，先从想用的服务那里拿到一个 API 密钥。选好服务后，填密钥的那一步会提供 **Where do I find my key?**(我的密钥在哪里找？) 链接。常见服务打开的是下面这些页面。
 
-- OpenRouter(有免费模型)：`openrouter.ai/keys`
-- NanoGPT：`nano-gpt.com/api`
-- OpenAI：`platform.openai.com/api-keys`
-- Anthropic：`console.anthropic.com/settings/keys`
-- Google Gemini：`aistudio.google.com/apikey`
+- AI Horde(免费，无需账号即可使用)：[aihorde.net/register](https://aihorde.net/register)
+- OpenRouter(有免费模型)：[openrouter.ai/keys](https://openrouter.ai/keys)
+- LinkAPI：[linkapi.ai](https://linkapi.ai/)
+- NanoGPT：[nano-gpt.com/api](https://nano-gpt.com/api)
+- OpenAI：[platform.openai.com/api-keys](https://platform.openai.com/api-keys)
+- Anthropic：[console.anthropic.com/settings/keys](https://console.anthropic.com/settings/keys)
+- Google Gemini：[aistudio.google.com/apikey](https://aistudio.google.com/apikey)
 
-大多数服务要求先注册，有些还要求先充值，密钥才能用。其他服务见[支持的 AI 服务商](providers-reference.md)。想在自己的电脑上用模型、不要密钥，见[内置模型设置](local-model.md)。
+大多数服务要求先注册，有些还要求先充值，密钥才能用。其他服务见[支持的 AI 服务商](providers-reference.md)。想在自己的电脑上用模型，见[连接本地或自托管模型](local-self-hosted.md)。
 
-1. 打开 **Library → Connections**(资料库 → 连接)。（点击右上角的 **Library**，再点击 **Connections**。也可以按 <kbd>Ctrl</kbd>+<kbd>K</kbd>，输入 `connections`。）
-2. 点击 **Add connection**(添加连接)（手机上是 **New**(新建)）。服务列表会打开，分为 **Text**(文本)、**Image**(图像)、**Video**(视频)、**Voice**(声音) 和 **Decision**(判定)。普通的聊天模型在 **Text** 里找。
-3. 点击你想用的服务。未列出的服务可以在 **Search services**(搜索服务) 里输入文字查找。
-4. 把密钥粘贴到 **API key**(API 密钥) 中。点击眼睛按钮，确认密钥粘贴完整。
-5. 点击 **Connect**(连接)。Marinara 会测试这个密钥。测试通过时，会显示 **Connected** 和找到的模型数量。
-6. 在 **Found in … — use it for:** 下，每行是一项工作，例如 **Main** 或 **Images**。勾选要使用 Marinara 找到的模型的工作。如果服务没有模型列表，就在那一行输入模型 ID。点击 **Done**，或点击 **Skip**(跳过)，保留账号但不分配工作。
-7. 接下来怎样，取决于你是否已经有 Main 模型。Main 是写聊天回复的那项工作。
-   - **还没有 Main 模型，或者你是从新聊天里打开 Add 的：** 窗口会列出这个服务的模型。**Recommended**(推荐) 模型排在最上面。点击一个模型即可添加，也可以在 **Search or enter model ID…**(搜索或输入模型 ID…) 里输入名称。不知道选哪个，就选一个 **Recommended** 的，之后随时可以改。让 **Make … my Main model**(把……设为我的主模型) 保持勾选，只有在你还没有 Main 模型时才会显示这一项。如果你是从新聊天里打开 Add、并且已经有 Main 模型，就会改为显示 **Set … as Main**(把……设为主模型) 按钮。然后点击 **Done**(完成)；如果是从新聊天进来的，就点 **Start chatting**(开始聊天)。
-   - **从工作选择器打开 Add：** 窗口会关闭，Marinara 会返回那项工作，新模型已出现在它的列表里。
-   - **已经有 Main 模型：** 窗口会关闭，并弹出一条消息，说明账号已添加以及它的模型数量。想添加更多模型，点击账号上的 **⋯**，选择 **Add model**(添加模型)。
+1. 打开 **资料库 → 连接**。（点击右上角的 **资料库**，再点击 **连接**。也可以按 <kbd>Ctrl</kbd>+<kbd>K</kbd>，输入 `connections`。手机或平板上，点按顶栏的标题即可搜索。）
+2. 点击 **新建连接**（手机上是 **新建**）。服务列表会打开：先是 **推荐**，接着是 **订阅**、**自行托管** 和 **服务 A–Z**。顶部的选项卡（**文本**、**图片**、**视频**、**语音**、**决策** 和 **音乐**）用于缩小列表范围。聊天服务在 **文本** 里。
+3. 点击想用的服务，或者在 **搜索服务商** 里输入文字。还没有聊天账号时，**文本** 选项卡只列出 **推荐** 服务。点击 **显示所有服务** 查看其余服务。
+4. 把密钥粘贴到 **API 密钥** 中。点击眼睛按钮，确认密钥粘贴完整。**AI Horde** 的匿名密钥已经填好。
+5. 点击 **连接**。Marinara 会测试密钥，并读取这个服务的模型。
+6. 卡片会显示 **… 已连接**。在 **在 … 中找到，可用于：** 下，每行是一项工作，例如 **主模型** 或 **图片**。主模型负责写聊天回复。勾选要使用 Marinara 找到的模型的工作。如果服务没有模型列表，就在那一行输入模型 ID。
+7. 点击 **完成**。消息会说明账号现在负责哪些工作，并提供 **撤销**。也可以点击 **暂时跳过**，保留账号但不分配工作。
 
-Connections 页面里会出现你的账号。第 5 步显示 **Connected**，就已经说明密钥可用。如果新模型就是你的 Main 模型，开一个聊天发条消息：收到回复就说明一切正常。如果你原本就有 Main 模型，新聊天仍然用原来那个。要用新账号，先给它添加一个模型（**⋯** → **Add model**），再把这个模型选给某个聊天或某项工作（见[为每项工作选择模型](#choosing-the-model-for-each-job)）。
+完成后，Connections 页面会显示账号卡片，顶部的 **主模型** 会显示负责写回复的模型。开一个聊天，发条消息：收到回复就说明一切正常。
+
+另外两个地方也能打开同一个窗口，但最后的步骤不同：
+
+- **从新聊天打开时**，点击 **连接** 后，窗口会列出这个服务的模型。**推荐** 模型排在最上面。点击一个，或在 **搜索或输入模型 ID…** 里输入名称，再点击 **开始聊天**。这个聊天会使用该模型。**将 … 设为我的 Main 模型**（或 **将 … 设为 Main**）还会把它设为主模型。
+- **从某项工作的模型列表打开时**，窗口会返回那项工作，新模型已出现在列表里。
 
 如果没有成功：
 
@@ -38,11 +48,23 @@ Connections 页面里会出现你的账号。第 5 步显示 **Connected**，就
 在填密钥的那一步点击 **More options**(更多选项)，即可看到下面这些字段。用不上就留空。
 
 - **Name (optional)**(名称，可选)：Connections 页面里显示的名称。留空就用服务的名字。同一个服务的第二个账号，名字后面会带上密钥的最后 4 个字符，比如 `OpenAI · …a1b2`。
-- **Address**(地址)：Marinara 发送请求的地址。留空时，Marinara 用服务自己的地址。只有使用代理、网关或你自己运行的服务器时才需要填写。在你电脑上登录的服务不显示这一项。
+- **Address**(地址)：Marinara 发送请求的地址。留空时，Marinara 用服务自己的地址。只有使用代理、网关或你自己运行的服务器时才需要填写。在你电脑上登录的服务不显示这一项。对于使用 OpenAI 聊天格式的服务，也可以填写以 `/chat/completions` 结尾的完整地址。Marinara 会在每个请求中使用它前面的部分。
 - **Requests per minute**(每分钟请求数)：让 Marinara 放慢在这个账号上的请求速度。留空表示不限。允许的值是 1 到 600。
 - **Parallel jobs**(并行任务数)：同时运行多少个请求。留空表示不限，但位于你自己的电脑或家庭网络上的 Custom 账号（或标为自托管的账号）除外，这类账号留空时表示同时运行两个请求。允许的值是 1 到 16。在 **Edit account**(编辑账号) 里，同一项设置叫 **Parallel requests**(并行请求数)。请求等待空位时，会按任务顺序排队：先是回复前运行的智能体，然后是回复，再是与回复同时或在回复后运行的智能体，最后是其他所有任务。设为 2 或更大时，始终会为回复留出一个空位。
 
 有些服务用你电脑上的登录代替密钥。它们带有 **Sign in**(登录) 标签，没有密钥输入框。见 [Claude、ChatGPT 和 Grok 订阅连接](subscription-clis.md)。服务器在你自己的电脑上时，见[连接本地或自托管模型](local-self-hosted.md)。测试失败后会出现 **Continue anyway**(仍然继续)，它会在测试没通过的情况下保存账号。
+
+### 添加音乐与音效账号
+
+**音乐与音效** 账号为 Game Mode(游戏模式)、Roleplay(角色扮演) 的 **音效提示** 和 Gacha Forge 等智能体生成音乐与音效。它与朗读消息的语音账号分开设置。
+
+1. 在 **资料库 → 连接** 中点击 **新建连接**，再打开 **音乐** 选项卡。列表会显示 **ElevenLabs**、**SunoAPI** 和 **自己的音乐服务器**。
+2. 点击使用的服务。
+3. 粘贴 API 密钥。如果是 **自己的音乐服务器**，先填 **服务器地址**，密钥可不填。
+4. 点击 **连接**。Marinara 会保存账号，不测试密钥。音效默认开启。**ElevenLabs** 和 **自己的音乐服务器** 的音乐也默认开启。SunoAPI 的音乐保持关闭，直到下一步添加回调 URL。使用 **ElevenLabs** 时，窗口会关闭，账号即可使用。
+5. 使用 **SunoAPI** 或 **自己的音乐服务器** 时，会打开账号的模型编辑器。SunoAPI 要填写 **SunoAPI 音乐回调 URL** 并开启 **音乐生成**。自己的服务器要选择 **生成 API 格式**，并填写端点路径。然后保存。
+
+第一个音乐与音效账号会成为默认账号，供游戏设置中的 **使用默认音乐与音效连接** 使用。要检查密钥，用 **编辑模型** 打开账号的模型，再点击 **生成测试音乐**。每段测试音乐都可能产生服务费用。各服务的详情见[音乐与音效](providers-reference.md#music--sound-effects)。
 
 ### 没有账号时开始聊天
 
@@ -50,38 +72,46 @@ Connections 页面里会出现你的账号。第 5 步显示 **Connected**，就
 
 ## Connections 页面
 
-账号在 **Connections** 页面（**Library → Connections**）里管理。从上到下依次是：
+账号在 **连接** 页面（**资料库 → 连接**）里管理。标题会显示账号和模型的数量。从上到下依次是：
 
-- **Import**(导入)（加载账号文件）和 **Add connection**。
-- **All kinds**(所有类型)，可把列表缩小到 **Chat**(聊天)、**Images**(图像)、**Video** 或 **Voice** 账号；搜索框（**Search accounts and models**(搜索账号和模型)）和排序菜单。
-- **Defaults**(默认值) 框，说明每项工作由哪个模型负责。见[为每项工作选择模型](#choosing-the-model-for-each-job)。
-- 账号表格，包含 **Models**(模型)、**Status**(状态) 和 **Balance**(余额) 列。**On this device**(在此设备上) 下列出[内置模型](local-model.md)。点击账号，会在下面显示它保存的模型。
+- **导入**（加载账号文件）、导出按钮和 **新建连接**（手机上是 **新建**）。
+- **主模型**：负责写回复的模型。点击即可换一个。下方会说明哪些工作使用主模型、哪些有自己的模型，并带有 **任务 ›**。**任务 ›** 会打开 **任务** 页面（见[为每项工作选择模型](#choosing-the-model-for-each-job)）。如果有工作需要模型，这一行会显示多少项 **需要处理**。
+- 每个账号一张卡片。卡片列出你加了星标的模型，以及各自负责的工作（例如 **主模型** 或 **智能体**）。卡片底部的 **浏览全部 … 个模型** 会打开账号的完整列表。**密钥、地址、余额 ›**（缺少密钥时为 **修正密钥**）会打开账号页面。只有出现问题时，卡片才会显示 **需要密钥** 或 **关闭**。
+- **本设备上**：[Sidecar](local-model.md) 以及 Marinara 能在自己所在电脑上运行的其他组件，例如语音模型。尚未设置的组件收在 **本设备上另有 … 个** 里。
 
-每个账号都有一个 **⋯** 按钮，里面有 **Edit account**、**Replace key**(更换密钥) 和 **Add model**。**Edit account** 里还有 **Test account**(测试账号)、**Use this account**(使用此账号)（关闭账号但不删除）以及[可选字段](#optional-account-fields)。要用文件夹给账号分组，见[整理连接](organizing-connections.md)。
+列表变大后，会出现更多工具。大约有八个模型或三个账号时，会显示 **搜索账号和模型**。账号不止一种类型时，会显示 **所有类型**（**聊天**、**图片**、**视频** 或 **语音**）。创建文件夹后，会显示 **按账号** / **按文件夹**。
+
+每个账号都有一个 **⋯** 按钮，里面有 **Edit account**、**Replace key**(更换密钥) 和 **Add model**。**Edit account** 里还有 **Test account**(测试账号)、**Use this account**(使用此账号)（关闭账号但不删除）以及[可选字段](#optional-account-fields)。要用文件夹给模型分组，见[整理连接](organizing-connections.md)。
 
 **account**(账号) 是为某个服务保存的一个密钥、一次登录或一个地址。同一个服务用了两个密钥，就是两个账号。**model**(模型) 是从某个账号里保存下来的一个 AI 模型。每个保存的模型都有自己的设置。
 
 ## 为每项工作选择模型
 
-工作就是模型替你做的某件事。**Defaults** 框列出了这些工作：
+工作就是模型替你做的某件事。要查看全部工作，点击 Connections 页面 **主模型** 下的 **任务 ›**。**任务** 页面会列出每项工作及其作用：
 
-| 分组 | 工作 |
+| 工作 | 作用 |
 | --- | --- |
-| **Chat** | **Main**(主模型) 在聊天里写回复。**Agents**(智能体) 运行辅助智能体。**Impersonate**(代写) 以你的身份写。 |
-| **Omnibar**(搜索栏) | **Professor Mari** 和 **Quick answers**(快速回答)。 |
-| **Pictures & sound**(画面与声音) | **Images**(图像)、**Video**(视频)、**Voice (Text to Speech)**(语音合成)，以及可用时的 **Dictation (Speech to Text)**(语音识别)。 |
-| **Behind the scenes**(幕后) | **Decision**(判定)、**Embeddings**(嵌入) 和 **Image reading**(读图)。 |
+| **主模型** | 在聊天里写回复 |
+| **智能体** | 运行智能体的后台工作 |
+| **代写** | 在你要求时以你的身份写消息 |
+| **Professor Mari** | 在 Professor Mari 聊天里回答你 |
+| **快速回答** | 回答搜索中的简短问题 |
+| **图片**、**视频**、**语音** | 绘制图片、生成视频片段、朗读回复 |
+| **听写（语音转文字）** | 把说话内容转成文字 |
+| **决策** | 为智能体和 Illustrator 做简单的是非检查 |
+| **嵌入** | 按意思查找旧消息和世界书内容 |
+| **读取图片** | 描述你发送的图片 |
 
-每项工作都会显示负责它的模型；没有模型时，则显示这项工作会怎么处理，比如 **Follows Main**(跟随主模型) 或 **Off**(关闭)。需要模型的工作会显示 **Not set**(未设置)，框里还会统计有多少项需要处理。点击 **Defaults** 可以折叠这个框。
+页面把它们分为 **主模型**、**专用模型**（有自己模型的工作）、**跟随其他任务**（大多数工作使用主模型）和 **关闭或未设置**。只有需要使用主模型以外的模型时，才需要为某项工作单独指定模型。
 
-要更改某项工作的模型，点击它。除了三行以外，都会打开这项工作的 **Model for**(用于……的模型) 窗口。**Decision** 和 **Embeddings** 会打开它们自己的控件（见 [Decision 模型](decision-models.md)和[支持的 AI 服务商](providers-reference.md#embeddings)）。**Dictation (Speech to Text)** 会打开语音设置。
+要更改某项工作的模型，在 **任务** 页面点击它，就会打开该工作的 **用于……的模型** 窗口。**决策** 和 **嵌入** 另见 [Decision 模型](decision-models.md)和[支持的 AI 服务商](providers-reference.md#embeddings)。**听写（语音转文字）** 会打开语音设置。
 
 在 **Model for** 窗口里：
 
 1. 看一下列表。
 2. 点击一个模型。列表会把它显示在 **Now**(当前) 下面，接着是你的 **Starred**(星标) 模型，再往下是按账号分组的已保存模型。账号下面的 **All models**(全部模型) 会打开它的完整列表。在 **Search all models or paste a model ID**(搜索全部模型或粘贴模型 ID) 里输入文字，可以一次搜索所有账号。模型不必事先保存。
 
-窗口顶部的 **If it fails**(失败时) 用来选第二个模型，第一个模型失败时由它来回答。底部的 **Add account** 会打开添加窗口。
+窗口顶部的 **If it fails**(失败时) 用来选第二个模型，第一个模型失败时由它来回答。底部的 **Add account** 会打开 **添加账号** 窗口。
 
 ### 功能需要模型时
 
@@ -95,10 +125,10 @@ Connections 页面里会出现你的账号。第 5 步显示 **Connected**，就
 
 新聊天使用你的 **Main** 模型。要给某一个聊天换个模型，点击聊天输入框里的模型按钮（链接图标，上面标着当前模型），或者用 **Chat Settings → Connection**(聊天设置 → 连接) 里的 **Model**(模型) 字段。两者都会打开 **Model for this chat**(此聊天的模型)：
 
-- **Now** 显示这个聊天正在用的模型。**This chat only**(仅此聊天) 表示这个聊天有自己单独的选择。**follows Main**(跟随主模型) 表示它用的是 Main。
+- **Now** 显示这个聊天正在用的模型。**This chat only**(仅此聊天) 表示这个聊天有自己单独的选择。**与主模型相同** 表示它用的是 Main。
 - **Recent**(最近) 和 **Starred** 按账号列出你的模型。
 - **Search models or paste an ID…**(搜索模型或粘贴 ID…) 会搜索所有账号。**Browse**(浏览) 打开某一个账号的完整列表。
-- **Follow Main**(跟随主模型) 清除这个聊天自己的选择。**Shuffle**(随机轮换) 每次都换一个不同的模型。
+- **与主模型相同** 清除这个聊天自己的选择。**Shuffle**(随机轮换) 每次都换一个不同的模型。
 
 选中的模型只改变这个聊天。选完之后的提示消息里有 **Make it my Main model**(设为我的主模型) 和 **Undo**(撤销)。在 Game Mode(游戏模式) 里，这个字段的标签是 **Game Master model**(游戏主持人模型)。
 
@@ -106,7 +136,7 @@ Connections 页面里会出现你的账号。第 5 步显示 **Connected**，就
 
 测试或消息发送失败时，先检查这几项：
 
-- 密钥填错了或者已经过期。点击账号上的 **⋯**，选择 **Replace key**(更换密钥)，重新粘贴密钥。没有密钥的账号会显示 **Needs key**。
+- 密钥填错了或者已经过期。点击账号上的 **⋯**，选择 **Replace key**(更换密钥)，重新粘贴密钥。没有密钥的账号会显示 **需要密钥**。
 - 账号处于关闭状态。它会显示 **Off**。点击 **⋯**，选择 **Edit account**，再开启 **Use this account**。
 - 用了别的服务的密钥。每个服务都要用自己的密钥。
 - **Address** 被拦截。留空就会用服务自己的地址。

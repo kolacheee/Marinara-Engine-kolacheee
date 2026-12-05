@@ -2,6 +2,16 @@
 
 Utilise Marinara Engine sur un iPhone ou un iPad. Apple ne permet pas au serveur Marinara de tourner sur ces appareils : tu ouvres donc dans Safari un serveur qui tourne sur un autre appareil. Tu peux ensuite l'enregistrer sur ton écran d'accueil sous forme de PWA. Une PWA (Progressive Web App) est un site web qui s'ouvre dans sa propre fenêtre, comme une application.
 
+## Quelqu'un t'a envoyé l'adresse
+
+Si Marinara tourne déjà sur un autre appareil et que quelqu'un t'a donné son adresse et des identifiants, il te suffit de Safari :
+
+1. Ouvre l'adresse dans **Safari** et connecte-toi.
+2. Touche **Partager** (dans certaines dispositions de Safari, touche d'abord **⋯**, puis **Partager**).
+3. Touche **Sur l'écran d'accueil**, puis **Ajouter**.
+
+C'est tout. Le reste de ce guide sert à configurer toi-même le serveur. Voir aussi [Ce que conserve l'application de l'écran d'accueil](#what-the-home-screen-app-keeps).
+
 ## Le parcours rapide
 
 1. Installe et démarre Marinara sur un ordinateur, un serveur domestique ou un téléphone Android (voir la liste ci-dessous). Laisse-le tourner.
@@ -46,19 +56,21 @@ Si ça n'a pas marché : vérifie que le serveur tourne toujours et que les deux
 ## Ajouter à l'écran d'accueil
 
 1. Ouvre ton serveur Marinara dans **Safari**.
-2. Touche le bouton de partage, l'icône carrée avec une flèche vers le haut.
+2. Touche le bouton de partage, l'icône carrée avec une flèche vers le haut. Dans certaines dispositions de Safari, comme la barre d'onglets compacte, touche d'abord **⋯**, puis **Partager**.
 3. Fais défiler la feuille de partage et touche **Add to Home Screen** (ajouter à l'écran d'accueil).
 4. Change le nom si tu le souhaites, puis touche **Add** (ajouter).
 
 Une icône Marinara apparaît sur ton écran d'accueil. Touche-la pour ouvrir Marinara dans sa propre fenêtre, sans la barre d'adresse de Safari.
+
+### Ce que conserve l'application de l'écran d'accueil
+
+L'application de l'écran d'accueil conserve son propre stockage de navigateur, séparé de Safari. Tes chats, personnages et la plupart de tes réglages sont sur le serveur, donc tu les retrouves tous. Ce que Marinara enregistre par navigateur repart de zéro dans l'application : la progression dans **À essayer**, la disposition des widgets de l'accueil et les conseils des modes de chat que tu as déjà vus.
 
 ## Utiliser le HTTPS si l'application se comporte mal
 
 Une PWA fonctionne mieux en HTTPS, une connexion sécurisée dont l'adresse commence par `https://`. Une simple adresse `http://` fonctionne dans Safari. Certaines versions d'iOS et d'iPadOS limitent une application de l'écran d'accueil sur une simple adresse `http://`. Si cela arrive, sers Marinara en HTTPS, ou garde-le en signet Safari.
 
 Tailscale seul ne fait pas passer une adresse en HTTPS. Utilise une configuration Tailscale qui sert le HTTPS, ou demande au propriétaire du serveur de placer Marinara derrière du HTTPS. Voir [Accès à distance](../REMOTE_ACCESS.md#serving-over-https).
-
-<a id="clearing-and-reinstalling-the-pwa"></a>
 
 ## Effacer et réinstaller la PWA
 

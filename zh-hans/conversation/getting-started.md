@@ -6,32 +6,36 @@ Conversation(对话模式) 是即时通讯风格的聊天模式：一个或多�
 
 **开始之前：** 在 **Connections**(连接) 中添加一个账号（参见[连接 AI 服务商](../connections/connecting-to-a-provider.md)），并至少有一个角色。用户角色是代表你自己的角色卡，可选（参见[用户角色](../characters/personas.md)）。
 
-1. 打开聊天列表（右上角的 **Library**(资料库)，再点侧边栏顶部的 **Chats**(聊天)），打开 **Convo**(对话) 选项卡，点击 **New**(新建)。随即打开一个有四页的设置向导。
-2. 在第一页 **Name & Connection**(名称与连接) 中，为聊天命名，并选择负责生成回复的账号。
-3. 在第二页 **Prompt Preset**(提示词预设) 中，选择 Conversation 提示词所用的预设，也可以保持默认。
-4. 在第三页 **Persona & Characters**(用户角色与角色) 中，选择你的用户角色，以及一个或多个角色。
-5. 在最后一页 **Automation**(自动化) 中，选择角色可以自主行动的程度（见下表）。
-6. 点击 **Start Chatting**(开始聊天)。
+1. 点击首页的 **Conversation**(对话)。也可以打开聊天列表（右上角的 **Library**(资料库)，再点侧边栏顶部的 **Chats**(聊天)），选择 **Conversation** 选项卡，点击 **New**(新建)。
+2. **New Conversation**(新建对话) 页面会在独立选项卡中打开。点击顶部标题即可为聊天命名（可选）。
+3. 在 **Who**(登场角色) 下，通过 **Messaging**(聊天对象) 选择一个或多个角色，通过 **Your persona**(你的人设) 选择你的用户角色。**Add a random character**(添加随机角色) 会掷骰子，从尚未加入聊天的角色中随机选一个加入。带有问题的角色卡可能会在 **Your persona** 下提供 **Create your persona**(创建你的人设)，并在点击 **Start chatting**(开始聊天) 时提问。参见[玩家设置](../characters/interactive-onboarding.md)。
+4. 在 **How they talk**(说话方式) 下，检查 **Model**(模型) 和 **Prompt**(提示词，即提示词预设)。默认值适用于大多数聊天。
+5. 可选：点击 **More options**(更多选项)，查看 **Messages and commands**(消息与命令)、**Custom prompt**(自定义提示词) 和 **Parameters**(参数)（见下表）。
+6. 点击底部的 **Start chatting**。
 
 一个角色是私聊。两个或更多角色就是群聊，不需要额外的模式。轮流发言的规则参见[群聊](../chats/group-chats.md)。
 
-如果没有成功：**Start Chatting** 需要一个账号和至少一个角色。你可以关闭向导，稍后在 **Chat Settings**(聊天设置) 中完成所有设置。
+如果没有成功：底栏会说明还缺什么，显示 **Pick a model to start**(选择模型即可开始) 或 **Add someone to message to start**(添加聊天对象即可开始)。页面里的所有内容之后都能在 **Chat settings**(聊天设置) 中修改。**Save as default**(保存为默认) 会将这页设置保存为新建 Conversation 聊天的初始设置。
+
+Conversation 聊天不会以角色的开场白（**First message**(首条消息)）开始。由你先发消息，按 <kbd>Enter</kbd> 发送。
 
 ## 选择自动化选项
+
+这些选项位于 **More options → Messages and commands**(更多选项 → 消息与命令) 下。
 
 | 选项 | 默认 | 作用 |
 | --- | --- | --- |
 | **Autonomous Messages**(自主消息) | 开启 | 当你一段时间没有动静时，角色会先给你发消息。 |
-| **Generate Schedules**(生成日程) | 关闭 | 为每个角色生成每周作息。仅在 **Autonomous Messages** 开启时显示。 |
+| **Generate Schedules**(生成日程) | 关闭 | 为每个角色生成每周作息，用于决定是否有空和回复延迟。 |
 | **Commands**(命令) | 关闭 | 角色自主行动的总开关。 |
 
-打开 **Generate Schedules**，然后在出现的字段中选择你的时区。在 **Chat Settings** 中，同一个开关叫 **Schedules**(日程)。日程以及自主消息的每日上限见[角色日程与自主消息](schedules.md)。
+打开 **Generate Schedules**，然后在出现的字段中选择你的时区。在 **Chat settings** 中，同一个开关叫 **Schedules**(日程)。日程以及自主消息的每日上限见[角色日程与自主消息](schedules.md)。
 
-之后可以在 **Chat Settings → Autonomous Messaging**(自主消息设置) 中修改这些选项。如果角色发消息太频繁，请在那里关闭 **Autonomous Messages**，或把你的在线状态设为 **Do Not Disturb**(勿扰)。
+之后可以在 **Chat settings → Autonomous Messaging**(自主消息设置) 中修改这些选项。如果角色发消息太频繁，请在那里关闭 **Autonomous Messages**，或把你的在线状态设为 **Do Not Disturb**(勿扰)。
 
 ## 选择角色可以使用的命令
 
-命令是角色自己决定执行的动作。你不需要输入它们。设置完成后，打开 **Chat Settings → Agents → Commands**。总开关 **Commands** 管控所有命令组：它关闭时，任何命令组都不会生效。
+命令是角色自己决定执行的动作。你不需要输入它们。设置完成后，打开 **Chat settings → Agents → Commands**。总开关 **Commands** 管控所有命令组：它关闭时，任何命令组都不会生效。
 
 每个命令组都有自己的开关。除 **Videos**(视频) 需要你自己打开外，其他开关默认都是开启的。属于可选智能体的命令组，只有你在 **Library → Agents** 中安装该智能体后才会显示。
 
@@ -72,7 +76,7 @@ Conversation(对话模式) 是即时通讯风格的聊天模式：一个或多�
 
 如果你保持 **Active** 状态且 10 分钟没有操作，Marinara 会把状态设为 **Idle**，你回来后再改回 **Active**。如果你自己选了一个状态，这项自动切换会停止，直到你重新选择 **Active**。**Idle** 不会阻止角色的主动消息。
 
-胶囊标记旁边是状态框。框为空时显示 “What's up?”。在那里输入你当前在做什么（最多 120 个字符），角色就能知道。最近的内容会显示在 **Recent status**(最近状态) 下，方便你重复使用。
+胶囊标记旁边是状态框。框为空时显示“向角色展示的状态”。在那里输入你当前在做什么（最多 120 个字符），角色就能知道。最近的内容会显示在 **Recent status**(最近状态) 下，方便你重复使用。点击某条近期内容旁的 **×** 会将它从列表中移除；当前状态不变。
 
 ## 回应与通知
 

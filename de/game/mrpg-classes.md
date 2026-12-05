@@ -112,7 +112,7 @@ Die Waffe entscheidet, welche Werte ein Angriff nutzt: Ein Stab, Zauberstab oder
 
 **Gezähmte Gefährten.** Ein Tracker kann im Kampf ein geschwächtes wildes Tier zähmen. Es wird zu einem seiner Gefährten, die im Tab **Status** angezeigt werden, höchstens acht. Der aktive Gefährte erhöht den Wert, in dem er am stärksten ist, solange eine Tracker- oder Huntsmaster-Klasse aktiv ist; bei höherstufigen und Elite-Tieren fällt der Bonus größer aus. Ist der Stall voll, lass einen frei, um den Neuzugang zu behalten. Gefährten wechselst du außerhalb eines Kampfes.
 
-**Permadeath.** Ist **Permadeath** (dauerhafter Tod) eingeschaltet – eine bei der Einrichtung im Schritt **World** (Welt) des Assistenten standardmäßig ausgeschaltete Option –, ist ein Partymitglied für immer verloren, wenn es in einem Kampf fällt und nicht vor dessen Ende gerettet wird. Ist es ausgeschaltet, stehen Gefallene nach dem Kampf wieder auf.
+**Permadeath.** Ist **Permadeath** (dauerhafter Tod) eingeschaltet – eine bei der Einrichtung unter **Welt** auf der Einrichtungsseite standardmäßig ausgeschaltete Option –, ist ein Partymitglied für immer verloren, wenn es in einem Kampf fällt und nicht vor dessen Ende gerettet wird. Ist es ausgeschaltet, stehen Gefallene nach dem Kampf wieder auf.
 
 ## Fertigkeitsproben
 

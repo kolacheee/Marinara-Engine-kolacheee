@@ -4,13 +4,18 @@
 
 日程是可选的。关闭日程后，角色仍会根据健谈度（角色主动开启对话的频率）和你的在线状态来主动联系你。
 
+“一段时间”具体有多长：
+
+- **有日程时：** 使用角色日程中设定的等待时间；如果没有另行指定，就是 2 小时（角色忙碌时等待三倍时长）。
+- **没有日程时：** 很健谈的角色大约等 30 分钟，安静的角色最多等 6 小时（健谈度为 50 时大约等 3 小时）。你的在线状态为 **Idle**(离开) 时，等待时间会缩短为 10 分钟到 3 小时。
+
 如果你只想设置日程，请直接跳到[开启日程](#turn-on-schedules)。
 
 ## 开启自主消息
 
 **开始之前：** 打开一个 Conversation 聊天。新聊天默认开启此功能（参见[Conversation 模式：入门](getting-started.md)）。
 
-1. 在聊天中打开 **Chat Settings**(聊天设置)。
+1. 在聊天中打开 **Chat settings**(聊天设置)。
 2. 找到 **Autonomous Messaging**(自主消息设置) 部分。
 3. 开启 **Autonomous Messages**。
 
@@ -18,7 +23,7 @@
 
 ### 设置问候次数上限
 
-在 **Chat Settings → Autonomous Messaging** 中，**Chat Check-In Cap**(问候次数上限) 限制角色每天在这个聊天中可以发送的问候次数。
+在 **Chat settings → Autonomous Messaging** 中，**Chat check-in cap**(聊天主动问候上限) 限制角色每天在这个聊天中可以发送的问候次数。
 
 - **Default chat ceiling (talkativeness-based)** 会使用每个角色健谈度决定的上限（见下表）。
 - **Numeric value** 会显示数字输入框，可以输入任意 1 或更大的整数。数字越大，模型请求和通知可能越多。
@@ -41,7 +46,7 @@
 
 **开始之前：** 开启 **Autonomous Messages**。
 
-1. 在 **Chat Settings → Autonomous Messaging** 中开启 **Schedules**(日程)。（在新建聊天向导中，同一选项叫 **Generate Schedules**(生成日程)。）已有的日程会立即显示。
+1. 在 **Chat settings → Autonomous Messaging** 中开启 **Schedules**(日程)。（在新聊天设置页面的 **More options**(更多选项) 下，同一选项叫 **Generate Schedules**(生成日程)。）已有的日程会立即显示。
 2. 在其下方的字段中选择你的时区。
 3. 点击 **Generate**(生成)，为尚无日程的角色生成日程。日程存在后，按钮会显示 **Regenerate**(重新生成)。
 4. 等待生成完成。随后会出现 **Edit schedules**(编辑日程) 列表，每个角色占一行。每行显示已安排的天数（例如 **3 days scheduled**），或显示 **Create schedule**(创建日程)。只有存在日程后，列表才会显示。
@@ -53,7 +58,7 @@
 
 每次加载应用页面时，Marinara 会对每个聊天尝试一次更新。如果失败，在你重新加载页面之前不会再次尝试。点击 **Generate** 即可重试。
 
-**Schedule generation preferences**(日程生成偏好) 位于 **Chat Settings** 中同一个 **Schedules** 区域，它保存着关于如何编写日程的自由文本指导。下次生成日程时，它会应用于每个 Conversation 聊天。示例：
+**Schedule generation preferences**(日程生成偏好) 位于 **Chat settings** 中同一个 **Schedules** 区域，它保存着关于如何编写日程的自由文本指导。下次生成日程时，它会应用于每个 Conversation 聊天。示例：
 
 ```text
 Make everyone go to sleep before midnight. I work 9-5 on weekdays.
@@ -98,22 +103,24 @@ Make everyone go to sleep before midnight. I work 9-5 on weekdays.
 
 如果没有成功：草稿会保留。失败的调用不会自动重试，因此请再次点击按钮。点击 **Stop**(停止) 或关闭编辑器，即可取消正在运行的请求。如果编辑器显示 **Edit generated schedule JSON**，表示模型返回了它无法读取的文本。请在那里修正文本，然后点击 **Apply to draft**(应用到草稿)。
 
-### 每日时段
+### 每日活动
 
-从周一到周日，每一天各占一行。没有安排的那天会显示 **No blocks scheduled for this day**。每个时段包含一个状态、一个时间范围（例如 `09:00-11:30`）和一段简短的活动（例如 `at work`）。
+从周一到周日，每一天各占一行。没有安排的那天会显示 **No activities planned for this day**(当天没有安排活动。)。每项活动包含一个状态、一个时间范围（例如 `09:00-11:30`）和一段简短的活动（例如 `at work`）。
 
-1. 点击某一天下方的 **Add block**(添加时段)。
+1. 选择日期（手机上点按日视图上方的日期按钮），再点击当天活动顶部的 **Add activity**(添加活动)。日程页面默认打开今天，可以直接编辑今天的活动，无需先选日期。新活动会添加到当天列表末尾并高亮显示。初始值是 `09:00-10:00`、**Online**(在线)、`free`。手机上，日视图上方的日期名称旁也有 **Add activity**；还可以点按日视图中的空闲小时，以同样方式添加一项从该时刻开始、持续一小时的 `free` 活动。滚动时，**Save schedule** 所在行会固定在屏幕顶部。
 2. 选择状态：**Online**、**Away**、**Busy** 或 **Offline**。
 3. 输入时间范围和活动。
 4. 点击 **Save schedule**。**Cancel**(取消) 会关闭编辑器，但不保存。
 
-使用垃圾桶图标可以删除一个时段。要重新起草某一天，请在 **Guide Monday**(或你想要的那一天)中输入提示，然后点击 **Regenerate Monday**。
+使用垃圾桶图标可以删除一项活动。要重新起草某一天，请在 **Guide Monday**(或你想要的那一天)中输入提示，然后点击 **Regenerate Monday**。
 
-在 **Offline** 时段内，角色绝不会先发消息。在 **Busy** 时段内，它等待的时间是平常的三倍。
+在 **Offline** 活动期间，角色绝不会先发消息。在 **Busy** 活动期间，它等待的时间是平常的三倍。
+
+当前时间没有活动安排时，角色的状态为 **Online**，活动为 `free`，**Character Schedule Manager** 会显示 **Free**(空闲)。
 
 ### 在角色之间移动日程
 
-点击 **Export schedule**(导出日程)，把草稿下载为 JSON 文件（包括每周时段、摘要、健谈度、问候时机和时间设置）。在另一个角色的编辑器中，点击 **Import schedule**(导入日程) 加载该文件。Marinara 会检查文件，并把日程移到当前这一周。点击 **Save schedule** 之前，不会保存任何内容。
+点击 **Export schedule**(导出日程)，把草稿下载为 JSON 文件（包括每周活动、摘要、健谈度、问候时机和时间设置）。在另一个角色的编辑器中，点击 **Import schedule**(导入日程) 加载该文件。Marinara 会检查文件，并把日程移到当前这一周。点击 **Save schedule** 之前，不会保存任何内容。
 
 ## 用 /status 设置状态
 
@@ -138,7 +145,7 @@ Make everyone go to sleep before midnight. I work 9-5 on weekdays.
 
 ## 让角色更改自己的状态
 
-在 **Chat Settings → Agents → Commands** 中开启 **Schedule Updates**(更新日程) 后，角色可以设置它自己的临时状态和活动。例如，如果你请它专心一小时，它可以切换到 **Busy**，并把活动设为 “Studying”。
+在 **Chat settings → Agents → Commands** 中开启 **Schedule Updates**(更新日程) 后，角色可以设置它自己的临时状态和活动。例如，如果你请它专心一小时，它可以切换到 **Busy**，并把活动设为 “Studying”。
 
 - 这项改动持续的时间由角色指定；如果角色没有指定，则为一小时。最长为七天。
 - 时间到后，角色会回到自己的日程；如果没有日程，则回到 **Online**。

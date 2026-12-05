@@ -34,12 +34,18 @@ Sua imagem mostra o quarto de dia, mas a história começa ali à noite e na chu
 
 A conexão de imagens do Illustrator repinta a imagem a partir da original, inclusive imagens de galeria, e o chat mostra a nova versão. Ela é salva na biblioteca de fundos para ser reutilizada sem gerar de novo. Se já existir, aparece imediatamente. A conexão precisa ser capaz de partir de uma imagem.
 
+### Usar uma imagem sua como versão
+
+Sem conexão de imagens, ou você já tem a imagem noturna? Escolha **Clima** e **Hora do dia** como acima, depois clique em **Enviar uma versão** e escolha o arquivo. Marinara salva a imagem com o nome da versão ao lado da original, exibe a imagem e a história passa a usá-la sempre que esse clima ou horário aparece, exatamente como uma versão pintada. Enviar outra imagem para o mesmo clima e horário substitui a anterior.
+
+**Criar versão** fica esmaecido quando nenhuma conexão de imagens pode repintar imagens; **Enviar uma versão** fica esmaecido até você escolher um clima ou uma hora do dia.
+
 ## Deixar o agente Background escolher
 
 O agente **Background** roda depois de cada resposta. Ele lê a cena e escolhe, entre todos os seus planos de fundo, a imagem mais adequada. Ele só escolhe imagens que você já tem; para criar novas, use o Illustrator.
 
-1. Abra o chat de Roleplay e abra **Configurações do chat** pelo botão de controles deslizantes.
-2. Abra **Agents** e ative a opção **Enable Agents**.
+1. Abra o chat de Roleplay e abra **Configurações do chat** (no canto superior direito).
+2. Abra **Agents** e ative a opção **Ativar agentes**.
 3. Adicione o agente **Background**.
 
 O fundo agora muda sozinho conforme a história passa de um lugar para outro. O agente lê texto, não imagens, então escolhe pela identificação de cada uma:
@@ -58,7 +64,7 @@ Se não funcionou: com apenas um ou dois fundos, o agente continua escolhendo es
 
 Use isto quando um local deve ter sempre a mesma aparência: o quarto de John sempre mostra `john-bedroom`, e o seu próprio quarto sempre mostra `my-bedroom`. Quando a história chega a um local fixado, a imagem dele aparece, independentemente do que o agente Background escolheria.
 
-1. Abra **Configurações do chat** pelo botão de controles deslizantes no chat e abra **Plano de fundo**.
+1. Abra **Configurações do chat** (no canto superior direito) e abra **Plano de fundo**.
 2. Em **Pinned places** (locais fixados), clique em **Add place** (adicionar local).
 3. Clique na imagem vazia e escolha o plano de fundo. Digite o local do jeito que a história o escreve, como `John's bedroom`.
 4. Opcional: abaixo dele, adicione outros nomes que a história pode usar, separados por vírgulas, como `John's room, the master bedroom`.

@@ -14,9 +14,9 @@ Ein Preset bewirkt nichts, bis ein Chat es nutzt. In einem **Roleplay**-Chat geh
 2. Such im Panel **Presets** eine Preset-Zeile. Am Computer zeigst du auf die Zeile, damit ihre Schaltflächen erscheinen.
 3. Klick auf die Häkchen-Schaltfläche **Assign to chat** (dem Chat zuweisen). Ein Häkchen zeigt, dass das Preset in Gebrauch ist. Ein erneuter Klick hebt die Zuweisung auf.
 
-Über **Chat Settings** (Chat-Einstellungen):
+Über **Chat-Einstellungen**:
 
-1. Öffne den Chat und dann **Chat Settings**.
+1. Öffne den Chat und dann **Chat-Einstellungen**.
 2. Such **Prompt Preset** und wähl im Dropdown-Menü ein Preset.
 
 Hat das Preset Variablen, öffnet sich das Fenster **Configure Preset Variables** (Preset-Variablen konfigurieren). Siehe [Preset-Variablen](preset-variables.md). Wechselst du das Preset, gehen frühere Variablen-Auswahlen verloren.
@@ -49,7 +49,7 @@ Regex-Skripte haben ihre eigene Seite unter [Library → Regex scripts](../exten
 
 ## Im klassischen Layout: das Presets-Panel
 
-Das Panel hat vier Tabs: **Prompts**, **Regex-Skripte**, **Tools** und **Profiles**. Jeder Tab hat oben dieselbe Schaltflächenreihe und ein Suchfeld. Im Tab **Prompts** legst du mit **Preset erstellen** ein Preset an, lädst mit **Preset importieren** eine `.json`-Datei oder exportierst oder löschst mit **Presets auswählen** mehrere auf einmal; **Select all presets** hakt jedes Preset ab, das die Suche anzeigt. Der Tab **Regex-Skripte** enthält deine Regex-Skripte; siehe [Regex-Skripte](../extending/regex-scripts.md#manage-your-scripts). Der Tab **Tools** enthält deine eigenen Tools; siehe [Eigene Tools](../extending/custom-tools.md). Der Tab **Profiles** enthält deine Chat-Einstellungsprofile; siehe [Einstellungsprofile](../chats/settings-profiles.md#the-profiles-tab).
+Das Panel hat vier Tabs: **Prompts**, **Regex-Skripte**, **Tools** und **Chat-Setups**. Jeder Tab hat oben dieselbe Schaltflächenreihe und ein Suchfeld. Im Tab **Prompts** legst du mit **Preset erstellen** ein Preset an, lädst mit **Preset importieren** eine `.json`-Datei oder exportierst oder löschst mit **Presets auswählen** mehrere auf einmal; **Alle Presets auswählen** hakt jedes Preset ab, das die Suche anzeigt. Der Tab **Regex-Skripte** enthält deine Regex-Skripte; siehe [Regex-Skripte](../extending/regex-scripts.md#manage-your-scripts). Der Tab **Tools** enthält deine eigenen Tools; siehe [Eigene Tools](../extending/custom-tools.md). Der Tab **Chat-Setups** enthält deine Chat-Setups; siehe [Chat-Setups](../chats/settings-profiles.md#the-chat-setups-tab).
 
 - **Search presets** (Presets durchsuchen) filtert die Liste.
 - Das Sortiermenü bietet **Manual order** (manuelle Reihenfolge), **A-Z**, **Z-A**, **Newest**, **Oldest**, **Meiste Tokens** und **Wenigste Tokens**. Die Größe zählt den eigenen Text der aktivierten Abschnitte, also die Anweisungen, die ein Preset immer sendet. Marker-Abschnitte wie Charakter, Lorebook und Chatverlauf werden pro Chat gefüllt und nicht mitgezählt. Jede Zeile zeigt die Schätzung. Bei **Manual order** ziehst du eine Zeile oder drückst auf einer fokussierten Zeile <kbd>Alt</kbd>+<kbd>Up</kbd> oder <kbd>Alt</kbd>+<kbd>Down</kbd>. Auf einem Touchscreen hältst du eine Zeile gedrückt, um sie aufzunehmen.
@@ -93,7 +93,7 @@ Ein Preset kann Erzählstil, Gewaltstufe und inhaltliche Grenzen in Game Mode ü
 3. Optional: Schreib **Inhaltliche Grenzen**, eine pro Zeile.
 4. Klick auf **Speichern**.
 
-Wenn du das Preset im Einrichtungsassistenten oder unter **Chat-Einstellungen → Prompt-Preset** für ein Spiel auswählst, übernimmt das Spiel dessen Erzählstil und Gewalt. Die Grenzen des Presets kommen zu den vorhandenen Grenzen des Spiels hinzu, sodass keine eigenen Grenzen des Spiels entfernt werden. Spätere Änderungen am Preset ändern keine Spiele, die es bereits ausgewählt haben. Beim Duplizieren, Exportieren oder Importieren des Presets bleibt die Einstellung erhalten.
+Wenn du das Preset auf der Einrichtungsseite oder unter **Chat-Einstellungen → Prompt-Preset** für ein Spiel auswählst, übernimmt das Spiel dessen Erzählstil und Gewalt. Die Grenzen des Presets kommen zu den vorhandenen Grenzen des Spiels hinzu, sodass keine eigenen Grenzen des Spiels entfernt werden. Spätere Änderungen am Preset ändern keine Spiele, die es bereits ausgewählt haben. Beim Duplizieren, Exportieren oder Importieren des Presets bleibt die Einstellung erhalten.
 
 #### Game-Story-Einstellungen
 
@@ -104,9 +104,22 @@ Ein Preset kann Erzählstil, Gewaltstufe und inhaltliche Grenzen in Game Mode ü
 3. Optional: Schreib **Inhaltliche Grenzen**, eine pro Zeile.
 4. Klick auf **Speichern**.
 
-Wenn du das Preset im Einrichtungsassistenten oder unter **Chat-Einstellungen → Prompt-Preset** für ein Spiel auswählst, übernimmt das Spiel dessen Erzählstil und Gewalt. Die Grenzen des Presets kommen zu den vorhandenen Grenzen des Spiels hinzu, sodass keine eigenen Grenzen des Spiels entfernt werden. Spätere Änderungen am Preset ändern keine Spiele, die es bereits ausgewählt haben. Beim Duplizieren, Exportieren oder Importieren des Presets bleibt die Einstellung erhalten.
+Wenn du das Preset auf der Einrichtungsseite oder unter **Chat-Einstellungen → Prompt-Preset** für ein Spiel auswählst, übernimmt das Spiel dessen Erzählstil und Gewalt. Die Grenzen des Presets kommen zu den vorhandenen Grenzen des Spiels hinzu, sodass keine eigenen Grenzen des Spiels entfernt werden. Spätere Änderungen am Preset ändern keine Spiele, die es bereits ausgewählt haben. Beim Duplizieren, Exportieren oder Importieren des Presets bleibt die Einstellung erhalten.
 
-Das integrierte **Marinara's Universal Preset** liefert Prompt-Text, aber keine Generierungsparameter. Seine älteren gespeicherten Einstellungen für Sampling, Reasoning, Formatierung und Tokens werden ignoriert; stattdessen gelten deine Kontoeinstellungen, Chat-Überschreibungen und die Standardwerte der App. Erstelle eine bearbeitbare Kopie, um es anzupassen.
+## Marinara's Universal Preset bearbeiten
+
+**Marinara's Universal Preset** ist das integrierte Preset, im Panel **Presets** mit **Integriert** markiert. Öffne und bearbeite es wie jedes andere Preset. Deine Änderungen bleiben bei einem Marinara-Update erhalten.
+
+Um deine Änderungen rückgängig zu machen, stelle die integrierte Version wieder her:
+
+1. Öffne das Preset. Sobald es von der integrierten Version abweicht, erscheint oben in der Leiste ein kreisförmiger Pfeil (Kurzinfo **Standardwerte wiederherstellen**).
+2. Klick darauf und dann zur Bestätigung auf **Standardwerte wiederherstellen**. Deine gespeicherten und ungespeicherten Änderungen am Preset werden ersetzt.
+
+Auch das Löschen des Presets im Panel **Presets** stellt seine Standardwerte wieder her, statt es zu entfernen. Chats, die es verwenden, behalten es dadurch.
+
+Bringt ein Update eine neue Version des Presets mit, übernimmt Marinara sie nur, wenn du das Preset nicht bearbeitet hast. Andernfalls bleiben deine Änderungen erhalten, und **Standardwerte wiederherstellen** übernimmt die neue Version.
+
+Das Preset liefert Prompt-Text, aber keine Generierungsparameter; sein Tab **Parameter** enthält daher keine Einstellungen. Seine älteren gespeicherten Einstellungen für Sampling, Reasoning, Formatierung und Tokens werden ignoriert; stattdessen gelten deine Kontoeinstellungen, Chat-Überschreibungen und die Standardwerte der App.
 
 ## Abschnitte und Marker
 
@@ -172,7 +185,7 @@ Bei **XML** wird eine Gruppe zu einem übergeordneten Tag. Bei **Markdown** wird
 Jeder Abschnitt hat in seinem Editor die Einstellung **Position**.
 
 - **Ordered (in sequence)** setzt den Abschnitt dorthin, wo er in der Liste steht. Das ist der Normalfall.
-- **Depth (from end of chat)** setzt ihn eine feste Anzahl Nachrichten vor das Ende des Chats; die Anzahl legt das Zahlenfeld **Depth** fest. Die Tiefe 0 setzt ihn hinter die letzte Nachricht. Nimm das für Hinweise, die das Modell nahe an den neuesten Nachrichten sehen soll.
+- **Tiefe (ab dem Ende des Chats)** setzt ihn eine feste Anzahl Nachrichten vor das Ende des Chats; die Anzahl legt das Zahlenfeld **Tiefe** fest. Die Tiefe 0 setzt ihn hinter die letzte Nachricht. Nimm das für Hinweise, die das Modell nahe an den neuesten Nachrichten sehen soll. Steht **Nachbearbeitung der Nachrichten** auf **Anwenden** (Standard), wird ein so oder hinter **Chatverlauf** platzierter System-Abschnitt innerhalb der Nachricht gesendet, hinter der er landet – ob von dir oder der KI.
 
 ## Wrap-Formate
 
@@ -190,7 +203,7 @@ Soll ein einzelner **Prompt Block** ohne sein Tag oder seine Überschrift gesend
 
 ## Conversation- und Game-Chats
 
-Diese Chats bauen den Prompt nicht aus Sections, sondern nutzen einen einzelnen Modus-Prompt. In **Chat Settings** hat der Bereich **Prompt Preset** ein Dropdown-Menü **Prompt source** (Prompt-Quelle) mit deinen Presets. Es steht anfangs auf **Default conversation prompt** oder **Default game prompt** oder zeigt **No presets available**, wenn du keine hast. Im Panel **Presets** zeigt die Schaltfläche zum Zuweisen „Prompt presets are not available in conversation mode.“
+Diese Chats bauen den Prompt nicht aus Sections, sondern nutzen einen einzelnen Modus-Prompt. In **Chat-Einstellungen** hat der Bereich **Prompt-Preset** ein Dropdown-Menü **Prompt-Quelle** mit deinen Presets. Es steht anfangs auf **Standard-Prompt für Conversation** oder **Standard-Prompt für Game** oder zeigt **Keine Presets verfügbar**, wenn du keine hast. Im Panel **Presets** zeigt die Schaltfläche zum Zuweisen „Prompt presets are not available in conversation mode.“
 
 Unter dem Dropdown-Menü zeigt ein Abzeichen, woher der Prompt stammt.
 
@@ -211,7 +224,6 @@ Mit Prompt-Caching kann ein Dienst den Anfang eines Prompts wiederverwenden, den
 
 Um ihre Position selbst festzulegen, füge dem Preset einen **Memory Recall**-Marker hinzu. Zieh ihn unter **Chatverlauf** oder stell seine **Position** auf **Tiefe (ab dem Ende des Chats)**, um ihn innerhalb des Verlaufs einzufügen. Liest das Modell die Erinnerungen vor der Geschichte, orientieren sich die Antworten stärker daran. Deshalb bleiben sie standardmäßig vor dem Verlauf.
 
-<a id="split-the-history-with-recent-history"></a>
 ## Verlauf mit Recent History aufteilen
 
 **Neuester Verlauf** sendet die neuesten Nachrichten an seiner Position, **Chatverlauf** die älteren. Abschnitte dazwischen landen zwischen alten und neuen Nachrichten. Nutze das für wechselnde Details wie Schauplatz oder Anwesende. Unveränderliche Details bleiben über **Chatverlauf**.
@@ -247,6 +259,6 @@ Aussagen in deaktivierten Abschnitten und Gruppen werden nie gefragt und zählen
 - [Preset-Variablen](preset-variables.md)
 - [Prompt-Makros](macros.md)
 - [Generierungsparameter](generation-parameters.md)
-- [Einstellungsprofile](../chats/settings-profiles.md)
+- [Chat-Setups](../chats/settings-profiles.md)
 - [Chat Settings im Überblick](../chats/chat-settings.md)
 - [Peek Prompt: Sieh nach, was die KI bekommen hat](../chats/peek-prompt.md)

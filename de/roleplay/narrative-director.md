@@ -4,8 +4,8 @@ Der Narrative Director ist ein Agent (ein Helfer, der neben den Antworten mitlä
 
 ## Den Narrative Director zu einem Chat hinzufügen
 
-1. Öffne **Chat Settings** (Chat-Einstellungen) über die Schieberegler-Schaltfläche im Chat und geh zu **Agents**.
-2. Schalte **Enable Agents** (Agenten aktivieren) ein und füg dann den Agenten **Narrative Director** hinzu.
+1. Öffne **Chat-Einstellungen** (oben rechts) und geh zu **Agenten**.
+2. Schalte **Agenten aktivieren** ein und füg dann den Agenten **Narrative Director** hinzu.
 
 Über deinem Nachrichtenfeld erscheint jetzt die Schaltfläche **Push Story**, und unter **Agents** erscheint die Karte **Narrative Director**. Der Agent tut nichts, bis du **Push Story** nutzt oder **Secret Plot** einschaltest.
 
@@ -20,7 +20,7 @@ Der Narrative Director ist ein Agent (ein Helfer, der neben den Antworten mitlä
 3. Schick deine nächste Nachricht ab oder lass eine neue Antwort generieren. Die KI schreibt diese eine Antwort mit dem Schubs.
 4. Nach der Antwort schaltet sich **Push Story** von selbst ab.
 
-Den Modus wählst du jedes Mal in diesem Menü. Es gibt keinen Standardmodus und keine Einstellung für den Modus in **Chat Settings**.
+Den Modus wählst du jedes Mal in diesem Menü. Es gibt keinen Standardmodus und keine Einstellung für den Modus in **Chat-Einstellungen**.
 
 Um vor dem Absenden abzubrechen, klick erneut auf die scharf geschaltete Schaltfläche. Du siehst „Push Story disarmed.“
 
@@ -30,7 +30,7 @@ Wenn es nicht funktioniert hat: Während eine Antwort generiert wird, reagiert *
 
 **Secret Plot** ist ein verborgener Handlungsbogen über lange Strecken. Die KI führt insgeheim einen Plan, wohin die Geschichte läuft. Der Plan wandert in den Prompt, bleibt für dich aber verborgen, solange du ihn nicht aufdeckst. Standardmäßig ist die Funktion aus. Anders als **Push Story** wirkt sie über viele Antworten hinweg und aktualisiert ihren Plan nach einem Zeitplan.
 
-1. Öffne **Chat Settings → Agents** und such die Karte **Narrative Director**.
+1. Öffne **Chat-Einstellungen → Agenten** und such die Karte **Narrative Director**.
 2. Schalte den Schalter **Secret Plot** ein. Seine Beschriftung lautet „Maintain a hidden long-term arc for this roleplay.“
 3. Stell bei Bedarf **Run Interval** (Aktualisierungsintervall) ein. Der Wert gibt an, wie viele Nachrichten (deine und die der KI) zwischen zwei Aktualisierungen des Handlungsbogens liegen. Der Standard ist 8. Erlaubt ist jede ganze Zahl von 1 bis 100. Je kleiner die Zahl, desto häufiger wird der Plan aktualisiert.
 

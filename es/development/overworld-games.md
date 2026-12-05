@@ -15,7 +15,7 @@ El modo permanece bloqueado salvo que el servidor configure esta opción. No la 
 Una partida nueva se juega en uno de dos modos de juego, que se elige en el primer paso y se mantiene en todas sus sesiones:
 
 - **Overworld** es un mundo creado para tu ambientación, que se recorre en un mapa del overworld, con pueblos, lugares que explorar y mazmorras. Necesita un kit de ambientación y un mundo. Hasta que elijas un kit, se usa el de tu primer género (High fantasy si el género no tiene uno), y se genera un mundo al azar para él.
-- **VN** es Game Mode como siempre ha sido, contado como una novela visual: escena por escena, con el mapa de la escena y las batallas, y sin kit de ambientación, mundo, overworld, pueblos ni mapas de mazmorras.
+- **Novela visual** (VN) es Game Mode como siempre ha sido, contado como una novela visual: escena por escena, con el mapa de la escena y las batallas, y sin kit de ambientación, mundo, overworld, pueblos ni mapas de mazmorras.
 
 Overworld está bloqueado salvo que quien administra el servidor defina `MARINARA_OVERWORLD_GAMES`. Mientras está bloqueado, su tarjeta aparece atenuada con la nota "Las partidas Overworld, con un kit de ambientación y un mundo generado, todavía no están listas. Las partidas nuevas empiezan como partidas VN." Entonces todas las partidas nuevas son VN, y las opciones de kit de ambientación y de mundo no aparecen. Una partida creada antes de que existiera esta opción sigue jugándose como antes: con un mundo es una partida Overworld; sin él, una partida VN.
 

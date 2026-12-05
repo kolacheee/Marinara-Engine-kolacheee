@@ -4,15 +4,16 @@ Persona to karta postaci, która reprezentuje cię w czacie: twoje imię, twój 
 
 ## Tworzenie persony
 
-1. Kliknij **Personas** (persony) na górnym pasku nawigacji. Jeśli go nie widzisz, najpierw otwórz **More** (więcej).
-2. Kliknij **New** (nowa). Otwiera się okno **Create Persona** (tworzenie persony).
-3. Wpisz nazwę w polu **Name** (nazwa). To jedyne wymagane pole.
-4. Kliknij **Create** (utwórz).
+1. Otwórz **Biblioteka**, a potem **Persony**.
+2. Kliknij **Nowa persona** u góry. Otwiera się okno **Utwórz personę**. (Kafelek **Nowa persona** w siatce oferuje też szablon.)
+3. Opcjonalnie kliknij okrągły obraz, żeby wybrać awatar, tak jak przy tworzeniu postaci.
+4. Wpisz nazwę w polu **Nazwa \***. To jedyne wymagane pole.
+5. Kliknij **Utwórz personę**.
 
 Persona powstaje z pustym opisem i otwiera się w edytorze **Persona Editor** (edytor persony).
 
-5. Otwórz zakładkę **Card** i napisz **Description** (opis): swoje imię, wygląd i sposób zachowania.
-6. Kliknij **Save** (zapis) w nagłówku.
+5. W sekcji **Karta** napisz **Opis**: swoje imię, wygląd i sposób zachowania.
+6. Kliknij **Zapisz** u góry.
 
 Potem wybierz ją w czacie, w którym chcesz jej używać. Zobacz [Wybór persony w czacie](choosing-your-persona.md).
 
@@ -24,7 +25,7 @@ Makro `{{user}}` to symbol zastępczy. Marinara zamienia je na nazwę persony pr
 
 ## Strona Persony
 
-Otwórz **Biblioteka → Persony**. Działa jak [strona postaci](library-organization.md#the-characters-page): karty z portretami, **Importuj**, **Nowa persona** (pusta lub z szablonu), pole wyszukiwania z przyciskiem **Tagi** obok, **Ostatnio edytowane**, menu sortowania (**Od A do Z**, **Od Z do A**, **Najnowsze**, **Najstarsze**, **Moja kolejność**) i trzy rozmiary kart. Kliknij kartę, żeby otworzyć personę w edytorze person.
+Otwórz **Biblioteka → Persony**. Działa jak [strona postaci](library-organization.md#the-characters-page): karty z portretami, **Importuj**, **Nowa persona** (pusta lub z szablonu), pole wyszukiwania, menu sortowania (**Od A do Z**, **Od Z do A**, **Ostatnie**, **Najnowsze**, **Najstarsze**, **Najwięcej tokenów**, **Najmniej tokenów**, **Moja kolejność**) i rozmiary kart. W odróżnieniu od strony Postacie nie ma przycisku **Tagi**. Kliknij kartę, żeby otworzyć personę w edytorze person.
 
 Działają tu te same narzędzia co na stronie postaci: **⋯** na karcie (**Duplikuj**, **Przenieś do folderu**, **Eksportuj**, **Zaznacz**, **Usuń**), przeciąganie kart do **Moja kolejność**, **Nowy folder** i **Zaznacz**, które pozwala eksportować wiele person naraz jako `marinara-personas.zip` lub je usuwać. Zobacz [Działania na karcie](library-organization.md#a-cards-actions).
 
@@ -48,31 +49,32 @@ W kolejności **Manual order** przeciągnij wiersz albo naciśnij <kbd>Alt</kbd>
 
 ## Edytor Persona Editor
 
-Otwarcie persony zastępuje obszar czatu pełnoekranowym edytorem **Persona Editor**. W nagłówku znajdziesz:
+Edytor persony otwiera się jako strona we własnej zakładce. Ścieżka u góry pokazuje **Biblioteka › Persony ›** i nazwę persony; kliknij **Persony**, żeby wrócić do listy. U góry strony znajdziesz:
 
-- Strzałkę **Back** (powrót).
-- Kafelek awatara. Kliknij go, żeby wgrać obraz. Przy skonfigurowanym połączeniu do generowania obrazów przycisk z różdżką może też go wygenerować.
-- Pole nazwy i pole komentarza, na krótką etykietę w rodzaju `Modern AU version`.
-- **Save**, nieaktywny, dopóki czegoś nie zmienisz.
-- Menu **…** (**Więcej działań**) z opcjami **Zapytaj Professor Mari**, **Eksportuj personę**, **Dodaj personę jako postać**, **Duplikuj personę** i **Usuń personę**.
+- **Zapisz**. Gdy nie ma nic do zapisania, widnieje **Zapisano**, a po zmianie pojawia się **Niezapisane zmiany** z przyciskiem **Zapisz**. <kbd>Ctrl</kbd>+<kbd>S</kbd> (<kbd>Cmd</kbd>+<kbd>S</kbd> na komputerze Mac) też zapisuje.
+- Menu **⋯** (**Więcej działań**) z opcjami **Zapytaj Professor Mari**, **Eksportuj personę**, **Przenieś do postaci**, **Dodaj personę jako postać**, **Duplikuj personę** i **Usuń personę**.
 
-Opuszczenie edytora najpierw zapisuje zmiany. Jeśli zapis się nie powiedzie, edytor pozostaje otwarty z twoją wersją roboczą.
+Po lewej są awatar (**Dodaj obraz** i **Prześlij**; przy skonfigurowanym połączeniu do generowania obrazów przycisk z różdżką może też go wygenerować), pole tytułu lub komentarza na krótką etykietę w rodzaju `Modern AU version`, tagi, **Zapytaj Professor Mari** i **Pomóż mi to wypełnić**.
 
-Zakładki po kolei to **Metadane**, **Karta**, **Rozmowa**, **Lorebook**, **Obrazy**, **Kolory** i **Statystyki**. Każda zakładka przeskakuje do swojej sekcji jednego długiego formularza.
+Nic nie zapisuje się samo. Jeśli opuszczasz edytor z niezapisanymi zmianami, Marinara najpierw pyta: **Zapisz**, **Nie zapisuj** albo **Edytuj dalej**.
+
+**W tej personie** pokazuje części persony: **Karta** (z polem **Opis**), **Lorebook** i **Szczegóły**. Kliknij część, żeby do niej przejść. Pozostałe części mają **+**: **Obrazy**, **Kolory**, **Profil Conversation**, **Statystyki Roleplay** i **Game Mode**. Kliknij część, żeby dodać ją do strony.
+
+W bardzo szerokim oknie edytor persony ma obok pól taki sam panel **Inspektor** jak edytor postaci (zobacz [Inspektor w bardzo szerokim oknie](creating-and-editing-characters.md#the-inspector-on-a-very-wide-window)). Jego **Podgląd** pokazuje pola **Opis**, **Osobowość**, **Wygląd** i **Historia postaci** persony, z `{{user}}` jako jej nazwą, oraz **Czaty z tą personą**.
 
 Edytor persony działa jak edytor postaci opisany w przewodniku [Tworzenie i edycja postaci](creating-and-editing-characters.md). Poniższe uwagi opisują różnice.
 
-| Zakładka | Uwagi dotyczące person |
+| Część | Uwagi dotyczące person |
 | --- | --- |
-| **Metadata** | Dane tożsamości i informacje biblioteczne. Zobacz listę pod tą tabelą. |
-| **Card** | Zobacz niżej [Zakładka Card](#card-tab). |
-| **Convo** | Pola używane wyłącznie w trybie Conversation. Zobacz [Profile w trybie Conversation Mode](../conversation/profiles.md). |
+| **Szczegóły** | Dane tożsamości i informacje biblioteczne. Zobacz listę pod tą tabelą. |
+| **Karta** | Zobacz niżej [Karta](#card). |
+| **Profil Conversation** | Pola używane wyłącznie w trybie Conversation. Zobacz [Profile w trybie Conversation Mode](../conversation/profiles.md). |
 | **Lorebook** | Przypisz wpisy lorebooka, które włączają się, gdy ta persona jest w czacie. Zobacz [Lorebooki – przegląd](../lorebooks/overview.md). |
 | **Obrazy** | **Arkusz postaci**, **Sprite'y** (grafiki postaci do trybów Game i Roleplay, z opcjami **Wyrazy twarzy**, **Cała postać**, **Klipy** i **Prześlij folder**) oraz **Galeria** (obrazy i filmy referencyjne, z opcjami **Prześlij obrazy persony** i **Prześlij wideo persony**). Zobacz [Sprite'y postaci](sprites.md) i [Galerie postaci i person](galleries.md). |
 | **Colors** | Kolory nazwy, dialogu i pola wiadomości. Zobacz [Kolory postaci i Statystyki Roleplay](colors-and-stats.md). |
-| **Stats** | Paski stanu i atrybuty RPG. Zobacz niżej [Zakładka Stats](#stats-tab). |
+| **Statystyki Roleplay** i **Game Mode** | Paski stanu, atrybuty RPG i bloki Game Mode. Zobacz niżej [Statystyki Roleplay i Game Mode](#roleplay-stats-and-game-mode). |
 
-Zakładka **Metadata** pokazuje:
+**Szczegóły** (sekcja ma tytuł **Metadane**) pokazuje:
 
 - **Persona ID** z przyciskiem **Copy** (kopiowanie).
 - Kadrowanie awatara.
@@ -84,9 +86,9 @@ Zakładka **Metadata** pokazuje:
 - **Tags**.
 - **Creator Notes** (notatki autora), nigdy niewysyłane do AI.
 
-### Zakładka Card
+### Karta
 
-Zakładka **Card** zawiera pola, które opisują cię dla AI. Każde ma szacunek liczby tokenów na żywo (token to mały kawałek tekstu).
+**Karta** zawiera pola, które opisują cię dla AI. **Opis** jest zawsze widoczny; pozostałe pola zaczynają jako przyciski **+** pod nim. Każde pole pokazuje szacowaną liczbę tokenów.
 
 | Pole | Co wpisać | Wysyłane do AI |
 | --- | --- | --- |
@@ -96,31 +98,32 @@ Zakładka **Card** zawiera pola, które opisują cię dla AI. Każde ma szacunek
 | **Backstory** (historia postaci) | Historia, pochodzenie, relacje. | Tak |
 | **Appearance** (wygląd) | Wygląd, ubiór, szczegóły wizualne. | Tak |
 | **Scenario** (scenariusz) | Twoja domyślna sytuacja w roleplayach. | Tak |
-| **Public Face** (publiczny wizerunek) | Karta bez prywatnych informacji. | Tylko przez `{{personaPublicFace}}` albo źródło **Persona** agenta ustawione na **Public Face** |
-| **Example Dialogue** (przykładowy dialog) | Przykładowe wymiany zdań. Rozdzielaj je znacznikiem `<START>`. Używaj `{{user}}` dla swojej persony, a `{{char}}` dla drugiej postaci. | Tak |
+| **Publiczne podsumowanie** | Karta bez prywatnych informacji. | Tylko przez `{{personaPublicFace}}` albo źródło **Persona** agenta ustawione na **Publiczne podsumowanie** |
+| **Przykładowy dialog** | Przykładowe wymiany zdań. Rozdzielaj je znacznikiem `<START>`. Używaj `{{user}}` dla swojej persony, a `{{char}}` dla drugiej postaci. | Tak |
 
-Zakładka **Tagi obrazów** w sekcji **Wygląd** oraz **Wizerunek publiczny** działają tak jak u postaci. Zobacz [Zakładka Card](creating-and-editing-characters.md#card-tab). Pola tekstowe obsługują makra.
+Zakładka **Tagi obrazów** w sekcji **Wygląd**, z jej polem **Tagi negatywne**, oraz **Publiczne podsumowanie** działają tak jak u postaci. Zobacz [Karta](creating-and-editing-characters.md#card). Pola tekstowe obsługują makra.
 
 Te funkcje działają tak samo jak u postaci, tylko ich przedmiotem jest persona:
 
 - Przycisk z różdżką nad każdym polem pisze je za ciebie. Zobacz [Generowanie pola karty różdżką](creating-and-editing-characters.md#write-a-card-field-with-the-wand).
-- **Add Alternative Field** (dodaj alternatywne pole) pod każdym polem daje wybranym czatom inną wersję tego pola. Lista **Active in** (aktywne w) pokazuje tylko czaty, które używają tej persony, a przypisania są wstrzymywane, gdy czat wybierze inną personę. Każdy wariant można nazwać, a między wariantami przełączać się w **Chat Settings → Card Field Alternatives** (ustawienia czatu → alternatywne pola karty). Zobacz [Alternatywne pola w wybranych czatach](creating-and-editing-characters.md#use-an-alternative-field-in-selected-chats).
-- **Version history** (historia wersji) jest w zakładce **Metadata**. Przed pierwszą edycją wyświetla `Previous persona states will appear here after the next edit.` **Reset** usuwa wszystkie migawki i ustawia wersję na 1.0. Zobacz [Historia wersji](creating-and-editing-characters.md#version-history).
+- **Garderoba** w sekcji **Wygląd** zawiera stroje i przemiany, które można wybrać w czacie w **Ustawienia czatu → Garderoba**. Zobacz [Ubieranie postaci za pomocą garderoby](creating-and-editing-characters.md#dress-a-character-with-the-wardrobe).
+- **Dodaj alternatywne pole** pod każdym polem daje wybranym czatom inną wersję tego pola. Lista **Active in** (aktywne w) pokazuje tylko czaty, które używają tej persony, a przypisania są wstrzymywane, gdy czat wybierze inną personę. Każdy wariant można nazwać, a między wariantami przełączać się w **Ustawienia czatu → Warianty pól karty**. Zobacz [Alternatywne pola w wybranych czatach](creating-and-editing-characters.md#use-an-alternative-field-in-selected-chats).
+- **Historia wersji** jest w sekcji **Szczegóły**. Przed pierwszą edycją wyświetla `Previous persona states will appear here after the next edit.` **Reset** usuwa wszystkie migawki i ustawia wersję na 1.0. Zobacz [Historia wersji](creating-and-editing-characters.md#version-history).
 
-### Zakładka Stats
+### Statystyki Roleplay i Game Mode
 
-Zakładka **Stats** ma dwa osobne bloki. Oba zasilają pasek HUD, czyli panel statystyk widoczny na ekranie w trakcie czatu.
+Sekcja **Statystyki Roleplay** ma dwa osobne bloki. Oba zasilają pasek HUD, czyli panel statystyk widoczny na ekranie w trakcie czatu.
 
 - **Enable Persona Stats** (włączenie statystyk persony) włącza paski stanu, czyli wskaźniki potrzeb takich jak głód i nastrój. Świeżo włączony blok ma na starcie paski Satiety, Energy, Hygiene i Mood, każdy z wartością 100 na 100. Agent **Persona Stats** dostosowuje je w miarę rozwoju historii.
 - **Enable Roleplay Stats** (Włącz Statystyki Roleplay) włącza pule (Pools), czyli paski takie jak HP i MP, oraz atrybuty (Attributes), czyli liczby takie jak siła. Oba wyjaśnia przewodnik [Kolory postaci i Statystyki Roleplay](colors-and-stats.md). Świeżo włączony blok ma na starcie HP i MP z wartością 100 na 100 oraz STR, DEX, CON, INT, WIS i CHA z wartością 10. Te wartości są wysyłane razem z personą na potrzeby walki i trybu Game Mode oraz opcjonalnych rzutów. Agenci ich nie aktualizują.
 
-Blok **Game Mode Icon** (ikona trybu Game Mode) ustawia obraz twojego tokenu podczas walki w trybie Game Mode. Zobacz [Ikona trybu Game Mode](colors-and-stats.md#game-mode-icon). Gdy jest zainstalowany zestaw zasad Game Mode (zbiór reguł do gier w stylu stołowych RPG), blok **Ruleset sheets** (arkusze zestawów zasad) przechowuje twoją konfigurację początkową dla tego zestawu. Zobacz [Arkusze zestawów zasad](colors-and-stats.md#ruleset-sheets). Ustawione tu wartości są domyślnymi wartościami startowymi dla nowych czatów.
+W sekcji **Game Mode** blok **Ikona trybu Game Mode** ustawia obraz twojego tokenu podczas walki w trybie Game Mode. Zobacz [Ikona trybu Game Mode](colors-and-stats.md#game-mode-icon). Gdy jest zainstalowany zestaw zasad Game Mode (zbiór reguł do gier w stylu stołowych RPG), blok **Ruleset sheets** (arkusze zestawów zasad) przechowuje twoją konfigurację początkową dla tego zestawu. Zobacz [Arkusze zestawów zasad](colors-and-stats.md#ruleset-sheets). Ustawione tu wartości są domyślnymi wartościami startowymi dla nowych czatów.
 
 ## Import i eksport person
 
-Aby zaimportować personę, kliknij **Import** w panelu **Personas**. Okno **Import Persona** przyjmuje pliki `.marinara` i `.json`, także kilka naraz. Plik z aplikacji Marinara Engine odtwarza pełne szczegóły, sprite'y i strukturę galerii. Zwykły plik JSON z innego narzędzia jest mapowany pole po polu na nową personę. Nazwa jest wymagana. Przy każdym pliku widać oznaczenie powodzenia albo niepowodzenia.
+Aby zaimportować personę, kliknij **Importuj** na stronie **Persony**. Okno **Import Persona** przyjmuje pliki `.marinara` i `.json`, także kilka naraz. Plik z aplikacji Marinara Engine odtwarza pełne szczegóły, sprite'y i strukturę galerii. Zwykły plik JSON z innego narzędzia jest mapowany pole po polu na nową personę. Nazwa jest wymagana. Przy każdym pliku widać oznaczenie powodzenia albo niepowodzenia.
 
-Aby wyeksportować personę, kliknij **…**, a potem **Eksportuj personę** w edytorze albo użyj **Eksportuj** w trybie zaznaczania. Okno **Export Persona** oferuje dwa formaty:
+Aby wyeksportować personę, kliknij **⋯**, a potem **Eksportuj personę** w edytorze albo użyj **Eksportuj** w trybie zaznaczania. Okno **Export Persona** oferuje dwa formaty:
 
 | Format | Co dostajesz |
 | --- | --- |
@@ -131,13 +134,27 @@ Eksport zbiorczy pobiera jeden plik zip z osobnym plikiem dla każdej persony.
 
 ## Duplikowanie i usuwanie persony
 
-Aby utworzyć kopię, kliknij **Duplikuj** w wierszu albo **Duplikuj personę** w menu **…** edytora. Kopia nosi nazwę "{oryginalna nazwa} (Copy)" i zachowuje wszystkie pola karty, kolory, statystyki i pola zakładki Convo. Żaden czat nie zmienia swojej persony.
+Aby utworzyć kopię, kliknij **Duplikuj** w wierszu albo **Duplikuj personę** w menu **⋯** edytora. Kopia nosi nazwę "{oryginalna nazwa} (Copy)" i zachowuje wszystkie pola karty, kolory, statystyki i pola zakładki Convo. Żaden czat nie zmienia swojej persony.
 
 Aby usunąć personę, kliknij **Delete** w wierszu albo **Delete persona** w menu **…** edytora, a potem potwierdź. Tego nie da się cofnąć. Aby usunąć wiele person, kliknij **Select**, zaznacz persony i użyj **Delete** na pasku zaznaczenia. Jeśli usunięcie się nie powiedzie, te persony pozostają zaznaczone, więc da się spróbować ponownie.
 
+## Przenoszenie karty między Postaciami a Personami
+
+**Przenieś do postaci** w menu **…** edytora persony i **Przenieś do person** w menu edytora postaci umieszcza tę samą kartę w drugiej bibliotece. Nic nie jest kopiowane: karta zachowuje czaty, galerię, wersje, lorebooki i głos, a edytor pozostaje na niej otwarty.
+
+- Niezapisane zmiany są najpierw zapisywane. Jeśli zapis się nie powiedzie, karta zostaje na swoim miejscu.
+- Foldery należą do jednej biblioteki, więc karta opuszcza swoje foldery.
+- Komunikat przez kilka sekund oferuje **Cofnij**. Przenosi kartę z powrotem do folderów, które opuściła.
+- Professor Mari pozostaje postacią.
+- W czacie, w którym wcielasz się w tę kartę, nadal się w nią wcielasz, teraz jako kartę z nowej biblioteki. Jej lorebooki, strój
+  i historia wiadomości w tym czacie zostają z nią.
+- Gra zachowuje gracza po przeniesieniu. Nowy gracz w trybie Game nadal musi pochodzić z twoich person.
+
+Aby zachować kartę i zamiast tego utworzyć niezależną kopię w drugiej bibliotece, użyj **Dodaj personę jako postać** albo **Importuj postać jako personę**.
+
 ## Dodanie persony jako postaci
 
-**Dodaj personę jako postać** w menu **…** w nagłówku edytora tworzy nową kartę wśród twoich postaci. Kopiuje nazwę, opis, osobowość, scenariusz, historię, wygląd, tagi, autora, wersję i awatar. Persona pozostaje bez zmian. Edycję nowej karty opisuje przewodnik [Tworzenie i edycja postaci](creating-and-editing-characters.md).
+**Dodaj personę jako postać** w menu **⋯** edytora tworzy nową kartę wśród twoich postaci. Kopiuje nazwę, opis, osobowość, scenariusz, historię, wygląd, tagi, autora, wersję i awatar. Persona pozostaje bez zmian. Edycję nowej karty opisuje przewodnik [Tworzenie i edycja postaci](creating-and-editing-characters.md).
 
 ## Powiązane przewodniki
 

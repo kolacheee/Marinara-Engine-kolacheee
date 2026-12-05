@@ -322,6 +322,8 @@ Obecne typy okien modalnych obejmują (lista jest poglądowa, nie wyczerpująca)
 | `about-me-viewer`          | `AboutMeViewerModal`          | Podgląd About Me z trybu Conversation      |
 | `scene-prompt-preferences` | `ScenePromptPreferencesModal` | Ustawienia preferencji promptu sceny       |
 
+Kiedy w ogóle używać okna modalnego: ustawienia i edytory są osadzone w widoku, nigdy w oknie modalnym. Nieliczne dozwolone okna do jednorazowych czynności wymienia `DESIGN.md` w sekcji Okna (okna modalne i popovery).
+
 Wzorzec okna modalnego: każde okno przyjmuje `{ open, onClose }`, opakowuje treść w komponent bazowy `Modal`, korzysta z mutacji przy wywołaniach API i pokazuje stan ładowania na podstawie `mutation.isPending`.
 
 ### System paneli (`components/panels/`)

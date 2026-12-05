@@ -124,7 +124,7 @@ Defina os escopos claro e escuro separadamente com `[data-theme="light"]` e `[da
 
 ### Tokens de tema (v1)
 
-Cada um usa o visual do aplicativo por padrão. O modo Claro tem valores próprios que permitem boa leitura.
+Cada um usa o visual do aplicativo por padrão. O modo Claro tem valores próprios que permitem boa leitura. Os estilos visuais SillyTavern e Stage usam cores mais suaves para os modos de chat e o Início (os mesmos matizes, com cerca de metade da intensidade), para combinar com esses estilos; os valores do próprio tema continuam tendo prioridade.
 
 | Token | Uso |
 | --- | --- |
@@ -133,12 +133,15 @@ Cada um usa o visual do aplicativo por padrão. O modo Claro tem valores própri
 | `--mari-font-chat` | Texto das mensagens nos chats de Roleplay e Conversation |
 | `--mari-mode-conversation`, `--mari-mode-roleplay`, `--mari-mode-game` | Etiquetas do Início, chats recentes, inicializador de novo chat, rótulos acima dos títulos dos widgets do Início |
 | `--mari-home-pink`, `--mari-home-violet` | Os outros destaques dos widgets do Início |
+| `--mari-achievement-bronze`, `-silver`, `-gold` | Emblemas de conquistas do Início por nível |
+| `--mari-achievement-collection`, `-community`, `-creation`, `-explorer`, `-milestone` | Emblemas de conquistas do Início por categoria, quando não têm nível |
+| `--mari-home-star-4` | A quarta cor das estrelas do plano de fundo do Início (as outras seguem os modos de chat e a cor de destaque) |
 | `--mari-status-online`, `--mari-status-idle`, `--mari-status-dnd`, `--mari-status-offline` | Pontos e rótulos de presença |
 | `--mari-gauge-ok`, `--mari-gauge-warn`, `--mari-gauge-danger` | Medidores de Game e barras de HP. A cor do próprio widget ainda tem prioridade no estado normal; perigo sempre usa o token |
 | `--mari-game-combat`, `--mari-game-combat-text` | O botão Combate de Game |
 | `--mari-stage-empty-bg` | O cenário de Game antes de carregar uma imagem de cena (qualquer `background`, inclusive gradientes) |
 | `--mari-scrim` | O fundo escurecido atrás de Ctrl+K |
-| `--mari-user-avatar-placeholder` | Seu avatar quando você não tem imagem (um gradiente) |
+| `--mari-user-avatar-placeholder` | Mantido para temas antigos; uma persona sem imagem agora mostra a própria cor (a cor do nome ou, se não houver, o matiz do card). Para substituí-la, use `--mari-user-avatar-image` |
 | `--mari-art-saturation-1`, `--mari-art-lightness-1`, `--mari-art-saturation-2`, `--mari-art-lightness-2` | O gradiente dos cartões sem imagem. Cada cartão mantém o próprio matiz; defina estes valores (em porcentagens) para suavizar os gradientes |
 | `--mari-app-backdrop` | Uma imagem ou gradiente atrás de todo o aplicativo, desenhado uma vez (veja abaixo) |
 | `--mari-accent-fx-animation` | A animação de Pulsação do destaque ou Modo RGB enquanto um deles está ativado; caso contrário, `none` |
@@ -259,7 +262,7 @@ Defina `--mari-app-backdrop` em `:root` para desenhar arte atrás do aplicativo:
 }
 ```
 
-Ela é desenhada uma vez, em uma camada fixa própria abaixo de todo o aplicativo (`[data-mari-part="app-backdrop"]`, para que as decorações do Início e o esquema claro nunca a ocultem), e também aparece atrás dos chats: as superfícies de Roleplay, Conversation e Game ficam transparentes e o fundo padrão do chat sai de cena. Um plano de fundo que o usuário escolheu para um chat continua aparecendo por cima. Os painéis mantêm `--card` e `--sidebar`, então deixe-os translúcidos se quiser que a arte apareça atrás deles, e use `--mari-page-veil` para tingir páginas inteiras. Para dar às páginas um painel próprio, estilize `[data-mari-part="page"]` (veja Pontos de personalização): ele contém cada página da Biblioteca, editor, Configurações e Documentação, então Lorebooks recebe o mesmo painel que Personagens. Sobre um plano de fundo, cada página inteira também fica sobre uma camada quase opaca do seu `--background` (`--mari-page-floor`, 94% por padrão), para que listas longas e editores continuem legíveis. Defina `--mari-page-floor` com outra cor, ou como `transparent` para mostrar mais da arte. Um tema que estiliza `[data-mari-part="page"]` com `!important` troca essa camada pelo próprio painel.
+Ela é desenhada uma vez, em uma camada fixa própria abaixo de todo o aplicativo (`[data-mari-part="app-backdrop"]`, para que as decorações do Início e o esquema claro nunca a ocultem), e também aparece atrás dos chats: as superfícies de Roleplay, Conversation e Game ficam transparentes e o fundo padrão do chat sai de cena. Um plano de fundo que o usuário escolheu para um chat continua aparecendo por cima. Os painéis mantêm `--card` e `--sidebar`, então deixe-os translúcidos se quiser que a arte apareça atrás deles, e use `--mari-page-veil` para tingir páginas inteiras. Para dar às páginas um painel próprio, estilize `[data-mari-part="page"]` (veja Pontos de personalização): ele contém cada página da Biblioteca, editor, Configurações e Documentação, então Lorebooks recebe o mesmo painel que Personagens. Sobre um plano de fundo, cada página inteira também fica sobre uma camada quase opaca do seu `--background` (`--mari-page-floor`, 94% por padrão), para que listas longas e editores continuem legíveis. Defina `--mari-page-floor` com outra cor, ou como `transparent` para mostrar mais da arte. Um tema que estiliza esse ponto de personalização com `!important` troca essa camada pelo próprio painel.
 
 | Token | Padrão |
 | --- | --- |

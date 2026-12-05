@@ -1,18 +1,18 @@
-# Como configurar o Built-in model
+# Como configurar o Sidecar
 
-O **Built-in model** (modelo embutido) é um modelo de IA pequeno que Marinara baixa e executa no seu próprio computador. Ele não precisa de chave de API nem de conta online, e nada sai do seu computador.
+O **Sidecar** é o modelo embutido: um modelo de IA pequeno que Marinara baixa e executa no computador em que Marinara roda. Ele não precisa de chave de API nem de conta online, e nada sai desse computador. Quando você abre o Marinara pelo celular, o Sidecar continua rodando no computador, não no celular.
 
 Como é pequeno, ele serve para tarefas auxiliares em segundo plano: os agentes tracker (ajudantes que acompanham os detalhes da história), os efeitos de cena do Game Mode, os embeddings de lorebook e as verificações de decisão. Ele é fraco demais para um bom roleplay ou para as edições da Professor Mari. Para isso, use uma conta mais forte. Veja [Conectando a um provedor de IA](connecting-to-a-provider.md).
 
-Se o card **Built-in model** não aparece, a sua instalação é "Lite", uma versão enxuta que vem sem o runtime local.
+Se o **Sidecar** não aparece em **Neste dispositivo**, a sua instalação é "Lite", uma versão enxuta que vem sem o runtime local.
 
-## Como baixar o Built-in model
+## Como baixar o Sidecar
 
 Antes de começar, confira se há espaço livre em disco e memória (RAM) suficientes para o modelo. Os tamanhos estão na tabela abaixo.
 
 1. Abra **Biblioteca → Conexões**.
-2. Encontre **Modelo embutido** em **Neste dispositivo**. Ele mostra **Não baixado**.
-3. Clique na linha ou em **Configurar**. Abre uma janela com o título **Modelo embutido**.
+2. Clique em **Nova conexão** e depois em **Sidecar** (marcado como **Neste dispositivo**). Abre uma janela com o título **Sidecar**.
+3. Leia **O que ele pode fazer?** se estiver em dúvida. O Sidecar é bom para tarefas em segundo plano e pequeno demais para roleplay ou para a Professor Mari.
 4. Em **Which model?** (qual modelo?), escolha um modelo. **Gemma 4 E2B — Q8 (Best Quality)** vem marcado como **Recommended** (recomendado). Se o seu computador tem pouca memória, escolha **Q4_K_M**. Ele precisa de cerca de 3,4 GB de RAM em vez de 5,4 GB.
 5. Clique no botão **Download**, embaixo. Ele mostra o tamanho do modelo, por exemplo **Download 5.0 GB**.
 6. Espere. A janela mostra três etapas: **Install runtime**, **Download model** e **Start and test** (instalar o runtime, baixar o modelo, iniciar e testar). Um runtime é o programa que executa o modelo. Marinara instala o runtime primeiro quando ele não existe.
@@ -27,7 +27,10 @@ Se não funcionou:
 - **Local runtime failed to start.** Veja [Solução de problemas](#troubleshooting).
 - **Download failed.** A janela mostra o erro. Confira a sua conexão com a internet e o espaço livre em disco, depois clique de novo no botão de download.
 
-Você também chega a essa janela pela página Conexões: **Modelo embutido** aparece em **Neste dispositivo**.
+Você também pode começar pela página Conexões. Em **Neste dispositivo**, o **Sidecar** mostra **Não baixado**:
+
+- Clique em **Baixar** na linha para baixar diretamente o modelo Q4, que é menor.
+- Ou clique na linha. A página dele mostra **Modelo**, com os botões **Q8** e **Q4**, e **Usado por**. Escolha um e clique em **Baixar agora**.
 
 ### Presets prontos
 
@@ -45,7 +48,7 @@ No Apple Silicon, aparecem dois presets MLX no lugar desses:
 | 8-bit MLX (Best Quality) | 5,5 GB | 7,0 GB |
 | 4-bit MLX (Smaller, Faster) | 3,4 GB | 4,5 GB |
 
-Marinara mantém um Built-in model no disco por vez. Escolher outro modelo substitui o primeiro. Para trocar depois, abra o card e clique em **Change model** (trocar de modelo) na janela **Built-in model**. Na página do card, os botões ao lado de **Model** (modelo) trocam entre os presets e pedem que você confirme o tamanho do download antes.
+Marinara mantém um modelo Sidecar no disco por vez. Escolher outro modelo substitui o primeiro. Para trocar depois, abra o card e clique em **Alterar modelo** na janela **Sidecar**. Na página do card, os botões ao lado de **Modelo** trocam entre os presets e pedem que você confirme o tamanho do download antes.
 
 ### Como usar um modelo seu
 
@@ -58,40 +61,39 @@ Em **Your own model** (o seu próprio modelo) você pode usar um modelo GGUF do 
 
 No Apple Silicon, **Find files** aparece como **Validate repo** (validar o repositório), e o repositório precisa ser nativo de MLX. Um arquivo GGUF no servidor continua funcionando ali e usa o llama.cpp em vez do MLX.
 
-## Como usar o Built-in model nas tarefas auxiliares
+## Como usar o Sidecar nas tarefas auxiliares
 
-Depois do download, abra o card **Built-in model**. A página dele mostra o estado, o uso de memória e **Used by** (usado por), e tem estes controles:
+Depois do download, clique em **Sidecar** em **Neste dispositivo**. A página dele mostra o estado, o uso de memória e **Usado por**, e tem estes controles:
 
 | Controle | O que faz |
 | --- | --- |
 | **Use for tracker agents (roleplay)** | Mantém o modelo rodando para os agentes tracker. Vem desativado por padrão. |
 | **Use for game scene analysis** | Mantém o modelo rodando para os efeitos de cena do Game Mode, como planos de fundo, música e clima. Vem ativado por padrão. |
 | **Use the built-in model for all tracker agents** | Aponta todos os agentes tracker nativos para este modelo. Não ativa os agentes. |
-| **Alterar em Padrões** | Abre a caixa **Padrões**, onde você pode dar outras tarefas ao modelo. |
 
-Se os dois botões liga/desliga estiverem desativados, o modelo não inicia sozinho. Ele inicia quando você ativa um deles, ou quando um chat ou uma tarefa o usa. Veja [Memory Recall e resumos do chat](../agents/memory.md) para saber como ativar os agentes.
+Se os dois botões liga/desliga estiverem desativados, o modelo não inicia sozinho. Ele inicia quando você ativa um deles, ou quando um chat ou uma tarefa o usa. Para dar outras tarefas a ele, abra **Tarefas ›** na página Conexões (veja [Como escolher o modelo de cada tarefa](connecting-to-a-provider.md#choosing-the-model-for-each-job)). Veja [Memory Recall e resumos do chat](../agents/memory.md) para saber como ativar os agentes.
 
-Na configuração do Game Mode, o **Scene effects model** (modelo de efeitos de cena) pode usar o Built-in model. Veja [Game Mode: primeiros passos](../game/getting-started.md).
+Na configuração do Game Mode, o **Conexão dos efeitos de cena** pode usar o Sidecar. Veja [Game Mode: primeiros passos](../game/getting-started.md).
 
 ### Embeddings de lorebook
 
-Os embeddings são números que permitem a um lorebook buscar pelo significado. Para usar o Built-in model neles, escolha **Built-in model (on this device)** (modelo embutido: neste dispositivo) como modelo de vetorização do lorebook. Ative antes **Use for tracker agents (roleplay)** ou **Use for game scene analysis**, ou a requisição falha. Esse caminho precisa do runtime GGUF, então não funciona no MLX do Apple Silicon. Veja [Busca semântica para lorebooks](../lorebooks/semantic-search.md).
+Os embeddings são números que permitem a um lorebook buscar pelo significado. Para usar o Sidecar neles, escolha-o como modelo de vetorização do lorebook. Ative antes **Usar para agentes tracker (Roleplay)** ou **Usar para análise de cenas de Game**, ou a requisição falha. Esse caminho precisa do runtime GGUF, então não funciona no MLX do Apple Silicon. Veja [Busca semântica para lorebooks](../lorebooks/semantic-search.md).
 
 ### Modelo de decisão
 
-Você também pode escolher o Built-in model como o seu Decision model (modelo de decisão). Veja [Modelos de decisão](decision-models.md).
+Você também pode escolher o Sidecar como o seu modelo de decisão. Veja [Modelos de decisão](decision-models.md).
 
 ### Modelo de chat
 
-Para conversar com o Built-in model:
+Para conversar com o Sidecar:
 
 1. Abra um chat e clique no botão de modelo na caixa de mensagem (o ícone de link).
-2. Em **Model for this chat** (modelo para este chat), escolha **Built-in model (on this device)**. Ele fica no fim da lista e aparece depois que o modelo é baixado.
+2. Em **Modelo deste chat**, escolha **Sidecar (no dispositivo)**. Ele fica no fim da lista e aparece depois que o modelo é baixado.
 3. Envie uma mensagem. Um aviso diz que o modelo é pequeno, então as respostas podem sair lentas, curtas ou de baixa qualidade.
 
 ## Configurações do runtime
 
-Para abri-las, clique em **Runtime settings** (configurações do runtime) na página do card, ou clique em **Settings** (Configurações) na janela **Built-in model**. Elas ficam em quatro grupos. Os menus suspensos e os botões liga/desliga são salvos na hora. Os campos numéricos são salvos quando você clica em **Apply settings** (aplicar as configurações). **Physical batch size** e **Custom GPU layers** têm cada um o próprio botão **Apply** (aplicar).
+Para abri-las, clique em **Configurações do ambiente de execução** na página do card, ou clique em **Configurações** na janela **Sidecar**. Elas ficam em quatro grupos. Os menus suspensos e os botões liga/desliga são salvos na hora. Os campos numéricos são salvos quando você clica em **Aplicar as configurações**. **Tamanho físico do lote** e **Camadas de GPU personalizadas** têm cada um o próprio botão **Aplicar**.
 
 **Speed** (velocidade)
 
@@ -147,7 +149,7 @@ Marinara baixa apenas as versões de llama.cpp, MLX e uv aprovadas para a sua ve
 
 O **Local speech model** (modelo de fala local) transforma a sua voz em texto no seu próprio computador, para as chamadas de Conversation. É um modelo Whisper, um modelo de fala para texto. Ele precisa do pacote de agente **Calls**, que você instala em **Biblioteca → Agentes**.
 
-1. Abra o painel **Connections** e clique no item **Speech to text** (fala para texto) em **On this device** (neste dispositivo).
+1. Abra **Biblioteca → Conexões**. Em **Neste dispositivo**, clique em **Ditado**. Se não aparecer, clique primeiro em **Mais … neste dispositivo**. A página tem o título **Modelo de fala local**.
 2. Em **Local speech model**, escolha um modelo no menu suspenso.
 3. Clique em **Download Whisper** (baixar o Whisper).
 4. Espere aparecer **Ready**. Reinicie o Marinara por completo antes de usar o Calls.

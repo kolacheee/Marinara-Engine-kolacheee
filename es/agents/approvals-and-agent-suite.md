@@ -4,16 +4,16 @@ Los agentes pueden escribir en tu chat: entradas de lorebook (libro de trasfondo
 
 ## Revisar las escrituras de los agentes antes de que se guarden
 
-De forma predeterminada, algunas escrituras de los agentes se guardan solas. **Review Agent Outputs** (Revisar salidas de los agentes) hace que cada una espere tu aprobación.
+De forma predeterminada, algunas escrituras de los agentes se guardan solas. **Revisar salidas de los agentes** hace que cada una espere tu aprobación.
 
-1. Abre el chat y haz clic en **Chat Settings** (Ajustes del chat).
+1. Abre el chat y haz clic en **Ajustes del chat**.
 2. Desplázate hasta la sección **Agents**.
 3. En un chat de Roleplay, abre **Trackers Control** (Control de trackers). En una partida de Game, omite este paso.
-4. Activa **Review Agent Outputs**.
+4. Activa **Revisar salidas de los agentes**.
 
 Cuando está activado, las actualizaciones de lorebook, las actualizaciones de resumen y otras salidas revisables de agentes escritores te esperan. Cuando está desactivado, las actualizaciones de lorebook y de resumen pueden guardarse automáticamente.
 
-Las ediciones de tarjetas de personaje siempre piden tu aprobación primero, incluso cuando **Review Agent Outputs** está desactivado. No puedes desactivar esa comprobación.
+Las ediciones de tarjetas de personaje siempre piden tu aprobación primero, incluso cuando **Revisar salidas de los agentes** está desactivado. No puedes desactivar esa comprobación.
 
 ### Revisar una actualización de lorebook o de resumen
 
@@ -43,7 +43,7 @@ Si la tarjeta cambió después de que el agente escribiera su propuesta, la edic
 
 El **Agent Suite** muestra todo lo que los agentes de este chat han guardado: datos de tracker (agente de seguimiento), como la escena actual, los personajes presentes y las estadísticas de la persona, además de la salida guardada de los agentes personalizados. Úsalo para corregir un nombre erróneo, arreglar una estadística o limpiar texto desordenado.
 
-1. Abre **Chat Settings** y desplázate hasta **Agents**.
+1. Abre **Ajustes del chat** y desplázate hasta **Agents**.
 2. Haz clic en **Agent Suite**.
 3. Elige un agente de la lista de la izquierda.
 

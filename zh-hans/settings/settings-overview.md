@@ -6,22 +6,27 @@
 
 打开 **Library → Settings**(资料库 → 设置)：点击右上角的 **Library**(资料库)，再点击资料库列表下方的 **Settings**。也可以按 <kbd>Ctrl</kbd>+<kbd>K</kbd>（Mac 上为 <kbd>⌘</kbd>+<kbd>K</kbd>），输入 `streaming` 或 `font` 之类的设置名称，直接跳到该设置。手机上，设置位于右上角堆叠图标按钮打开的资料库里。
 
-页面顶部的 **Search all settings**(搜索所有设置) 可以按名称查找设置。输入 `delete`、`streaming` 或 `quotes` 之类的词，Marinara 就会跳到对应的部分。它同时匹配你的界面语言和英语中的名称。
+页面顶部的 **Search all settings**(搜索所有设置) 可以按名称查找设置。输入 `delete`、`streaming` 或 `quotes` 之类的词，Marinara 就会跳到对应的部分。输入的每个词都必须匹配，顺序不限。它同时匹配你的界面语言和英语中的名称。没有匹配项时会提示。搜索 `temperature`、`max tokens` 或 `stop` 之类的词时，结果下方会说明它们在哪里设置：可以在**聊天设置 → 高级参数**中为每个聊天设置，也可以按连接设置。
 
-设置有九个选项卡。选项卡下方的一排按钮可以跳到当前选项卡的各个部分。在这些指南中，**Settings → Chatting → Message Box**(设置 → 聊天中 → 消息输入框) 这样的路径指的是：**Chatting**(聊天中) 选项卡中的 **Message Box**(消息输入框) 部分。
+设置有十个选项卡。没有键盘的平板上有九个：没有**快捷键**选项卡，**触控手势**放在**常规**末尾。选项卡下方的一排按钮可以跳到当前选项卡的各个部分。电脑上各部分分成两列，先从上到下读左列，再读右列。同一部分不会跨列。在超宽屏幕上（页面本身宽约 2560 像素及以上，分屏时每一侧单独计算），各列会保持便于阅读的宽度；从约 3440 像素起会增加第三列。
+
+**实时预览（超宽屏幕）。**在**外观**、**聊天中**、**Conversation** 和 **Roleplay** 中，各列旁边会显示**实时预览**面板：用当前设置显示对应模式的最近一次聊天，修改后立刻就能看到效果。在面板顶部选择 **Roleplay** 或 **Conversation**。还没有聊天时，会显示一段简短示例。预览中的内容不能发送或编辑。**隐藏面板**会在你使用的所有设备上收起它；搜索框旁的**显示面板**可以恢复显示。宽度不足或页面分屏时，没有这个面板，设置页面保持原来的样子。在这些指南中，**Settings → Chatting → Message Box**(设置 → 聊天中 → 消息输入框) 这样的路径指的是：**Chatting**(聊天中) 选项卡中的 **Message Box**(消息输入框) 部分。
 
 ### 我想要…
 
 | 我想要… | 前往 |
 | --- | --- |
 | 更改语言 | **Settings → General → Language**(设置 → 常规 → 语言) |
+| 选择主页上显示哪些小组件 | **设置 → 常规 → 主页** |
 | 放大文字 | **Settings → Appearance → Fonts & Text Size**(设置 → 外观 → 字体与文字大小) |
 | 更改主题或配色 | **Settings → Appearance → Theme**(设置 → 外观 → 主题)，或在 **Settings → Appearance → CSS Themes**(设置 → 外观 → CSS 主题) 中选择现成的外观 |
 | 设置通知提示音 | **Settings → General → Notifications** |
 | 关闭删除确认 | **Settings → General → Confirmations & Help**(设置 → 常规 → 确认提示与帮助) |
 | 重看导览 | **Settings → General → Confirmations & Help → Walkthroughs**(设置 → 常规 → 确认提示与帮助 → 操作指引) |
 | 添加快捷回复 | **Settings → Chatting → Message Box** |
-| 关闭触屏滑动 | **Settings → Chatting → Editing & Swipes**(设置 → 聊天中 → 编辑与备选回复) |
+| 选择每条消息上的按钮 | **设置 → 聊天中 → 消息按钮** |
+| 查看所有键盘快捷键 | **设置 → 快捷键 → 键盘快捷键** |
+| 关闭触屏滑动 | **设置 → 快捷键 → 触控手势** |
 | 从 SillyTavern 导入 | **Settings → Data → SillyTavern Import**(设置 → 数据 → SillyTavern 导入) |
 | 创建备份 | **Settings → Data → Backup & Restore**(设置 → 数据 → 备份与恢复) |
 | 删除我的数据 | **Settings → Data → Delete Data**(设置 → 数据 → 删除数据) |
@@ -34,8 +39,9 @@
 
 | 选项卡 | 包含的部分 |
 | --- | --- |
-| **General** | **Language**(语言)、**Confirmations & Help**(确认提示与帮助)、**Extras**(附加功能)、**Professor Mari**、**Notifications**(通知) |
-| **Chatting** | **Responses**(回复)、**Message Box**、**Editing & Swipes**(编辑与备选回复)、**Thinking**(思考)、**Text Formatting**(文本格式)、**Message Info**(消息信息) |
+| **General** | **Language**(语言)、**主页**、**Confirmations & Help**(确认提示与帮助)、**Extras**(附加功能)、**Professor Mari**、**Notifications**(通知) |
+| **Chatting** | **Responses**(回复)、**Message Box**、**Editing & Swipes**(编辑与备选回复)、**Thinking**(思考)、**Text Formatting**(文本格式)、**Message Info**(消息信息)、**消息按钮** |
+| **快捷键** | **键盘快捷键**、**触控手势**。见[键盘快捷键与触控手势](../home/shortcuts-and-gestures.md)。 |
 | **Appearance**(外观) | **Theme**(主题)、**Fonts & Text Size**(字体与文字大小)、**Accessibility**(无障碍)、**Text Colors**(文字颜色)、**Layout**(布局)、**Effects**(效果)、**Backgrounds**(背景)、**Chat Buttons & Windows**(聊天按钮与窗口)、**CSS Themes**(CSS 主题)。参见[外观设置](../appearance/appearance-settings.md)。 |
 | **Conversation**(对话模式) | **Conversation Layout**(对话布局)、**Conversation Background**(对话背景) |
 | **Roleplay**(角色扮演) | **Tracker Panel**(追踪器面板)、**Roleplay Messages**(角色扮演消息)、**Avatars**(头像)、**Visual Novel**(视觉小说) |
@@ -64,9 +70,10 @@
 | 部分 | 控制内容 |
 | --- | --- |
 | **Language** | 界面语言和这些指南的语言。参见[语言](#language)。 |
-| **Confirmations & Help** | **Confirm before deleting**(删除前确认)、**Hide chat Help button**(隐藏聊天帮助按钮) 和 **Walkthroughs**(操作指引)。 |
+| **主页** | 在**内置**、**智能体**和**个人**下，每个主页小组件各有一个开关。主页上的**小组件**会打开这一部分。见[主页小组件](../home/welcome.md#home-widgets)。 |
+| **Confirmations & Help** | **Confirm before deleting**(删除前确认)、**Hide chat Help button**(隐藏聊天帮助按钮)、**功能提示**（带有**重新显示提示**）和 **Walkthroughs**(操作指引)。 |
 | **Extras** | **Achievements**(成就)、**Disable seasonal Marinara themes**(禁用 Marinara 季节主题) 和 **Music Player**(音乐播放器)。 |
-| **Professor Mari** | 只有一行 **Search and Professor Mari settings**(Search 与 Professor Mari 设置)。点击 **Open**(打开)，即可进入 Search、快速回答和 Professor Mari 的设置页面。参见[Professor Mari](../home/professor-mari.md)。 |
+| **Professor Mari** | 搜索、快速回答、Search 和 Professor Mari 窗口的大小，以及她的权限和外观。参见[Professor Mari](../home/professor-mari.md)。 |
 | **通知** | 提示位置、通知声音、浏览器和 Android 通知，以及 ntfy 推送。参见[通知](#notifications)。 |
 
 ### 语言
@@ -102,7 +109,7 @@ Marinara 为通知播放内置提示音。想使用你自己的声音：
 
 这个声音会在连接到此服务器的每台设备上播放。你可以预览、替换或删除它。如果无法读取该文件，Marinara 会播放内置提示音。该文件属于备份和档案导出的一部分。
 
-**Background Notifications**(后台通知) 负责角色自行发送的对话消息。**Generation Completion Notifications**(生成完成通知) 负责你在 Conversation、Roleplay 和 Game Mode 中自行发起的回复。两者都在 Marinara 已打开但不在焦点时生效。它们从不显示消息内容。 **Notification position**(通知位置) 决定错误消息和其他通知显示在顶部还是底部。
+**Background Notifications**(后台通知) 负责角色自行发送的对话消息。**Generation Completion Notifications**(生成完成通知) 负责你在 Conversation、Roleplay 和 Game Mode 中自行发起的回复。两者都在 Marinara 已打开但不在焦点时生效。它们从不显示消息内容。 **Notification position**(通知位置) 决定错误消息和其他通知在电脑、平板和手机上的显示位置。**顶部**（默认）会将通知显示在顶部中央，位于顶栏及其下方的页面标题、工具栏或聊天按钮之下，不会挡住这些控件。**底部**会将通知显示在电脑或横向平板的右下角；如果这个角落位于聊天上方，通知会显示在消息框上方。在手机或竖向平板上，通知沿底边显示。
 
 <a id="get-notifications-on-your-phone-while-marinara-is-closed"></a>
 #### Marinara 关闭时也接收手机通知
@@ -138,13 +145,24 @@ Marinara 为通知播放内置提示音。想使用你自己的声音：
 | **Quick replies** | Message Box | 在发送按钮旁边添加草稿操作。参见[引导生成与 Impersonate](../chats/guided-and-impersonate.md)。 |
 | **Speech-to-text microphone** | Message Box | 在聊天输入框中显示麦克风按钮。 |
 | **Show characters in Persona pickers** | Message Box | 在用户角色选择器中列出你的角色，方便你扮演其中一个。 |
-| **Up Arrow edits last message** | Editing & Swipes | 输入框为空时按 Up Arrow，即可编辑上一条消息。 |
+| **上方向键编辑最后一条消息** | Editing & Swipes | 输入框为空时按 Up Arrow，即可编辑最新一条消息（Ctrl+Up：自己最新的一条消息）。 |
 | **Double-click edits messages** | Editing & Swipes | 双击 Roleplay 消息即可编辑它。 |
-| **Intuitive swipe navigation** | Editing & Swipes | 使用方向键或触屏滑动，在备选回复（同一条消息上保留的多个回答）之间切换。 |
+| **左右方向键切换候选回复** | Editing & Swipes | 使用方向键或触屏滑动，在备选回复（同一条消息上保留的多个回答）之间切换。 |
 | **Reroll past the newest swipe** | Editing & Swipes | 滑过最新的备选回复时，生成一条新回复。 |
-| **Swipe gestures on touch screens**(触屏滑动手势) | Editing & Swipes | 新布局在手机和平板上的滑动手势。参见[触屏手势](../chats/messages.md#touch-gestures)。默认开启。 |
 | **Guide swipes/regens with chat input** | Editing & Swipes | 重新生成时，把你的草稿用作方向指引。 |
-| **Always show swipe menu in Conversation**(在对话模式中始终显示备选回复菜单) / **in Roleplay**(在角色扮演中始终显示备选回复菜单) | Editing & Swipes | 始终显示备选回复箭头，而不是仅在鼠标悬停时显示。 |
+| **在对话中从第一条回复起显示备选回复箭头** / **在角色扮演中从第一条回复起显示备选回复箭头** | Editing & Swipes | 从第一条回复起显示备选回复箭头和计数。关闭时，只有重新生成后才会显示。 |
+| **触屏重新生成前询问** | Editing & Swipes | 在手机或平板上，下次重新生成或新增备选回复时，会询问一次“生成新回复？”。选择**生成**就会再次关闭这项设置。 |
+
+**触屏滑动手势**位于**设置 → 快捷键 → 触控手势**。见[快捷键选项卡](#the-shortcuts-tab)。
+
+### 消息按钮
+
+**设置 → 聊天中 → 消息按钮**决定每条消息上显示哪些按钮，其余按钮放在 **⋯** 菜单里。在手机和平板上，长按消息会显示全部按钮。
+
+- **始终显示按钮**：使用鼠标时，每条消息始终显示按钮，而不是只在指针悬停时显示。
+- **Roleplay** / **Conversation** 选择要设置的模式。每种模式分别保存自己的按钮设置。
+- **显示全部**和**仅 ⋯**可以一次设置所有按钮。**默认值**恢复初始配置。
+- 示例消息会显示效果。下方的按钮分为两组：**消息顶部**（免费，不会向 AI 发送任何内容，例如**编辑**、**复制**和**从此处创建分支**）和**消息下方**（会请求 AI、语音或翻译服务，因此可能产生费用，例如**重新生成**和**翻译**）。
 
 **Responses** 部分包含 **Type out replies as they arrive (streaming)**(收到回复时逐字显示（流式输出）)、**Streaming speed**(流式速度)、**Trim incomplete sentences from the response**(裁掉回复中不完整的句子)、**在续写文本前添加新行**（默认开启）和 **Messages per page**(每页消息数)。参见[发送消息与流式输出](../chats/sending-and-streaming.md)。**Thinking** 包含 **Show Thinking In Messages**(在消息中显示思考过程) 和 **Don't Collapse Thinking**(不折叠思考过程)。消息操作请参见[消息操作](../chats/messages.md)。
 
@@ -177,7 +195,7 @@ Marinara 为通知播放内置提示音。想使用你自己的声音：
 
 | 开关 | 作用 |
 | --- | --- |
-| **Show message timestamps** | 在每条消息上显示日期和时间。 |
+| **显示消息时间戳** | Roleplay 消息始终显示时间，非当天的消息也会显示日期。开启后，每条消息都显示日期。把指针停在时间上可以查看完整日期。 |
 | **Show model name on messages** | 显示每条回复由哪个模型生成。 |
 | **Show token usage on messages** | 在每条消息上显示提示词和回复的 Token 数。 |
 | **Show context usage** | 在连接切换器和 Game 聊天设置中，显示上次测量的请求占满了多少上下文窗口。 |
@@ -185,6 +203,13 @@ Marinara 为通知播放内置提示音。想使用你自己的声音：
 | **Show "older messages not sent" note** | 当较早的消息放不进提示词时，在最新回复下方显示一条提示。被截断或为空的回复仍会显示它自己的提示。 |
 
 **Include reasoning in exports**(导出时包含推理内容) 和 **Include private notes in exports**(在导出中包含私人备注) 位于 **Settings → Data → Chat Exports**(设置 → 数据 → 聊天导出)。参见[导出与导入聊天](../chats/export-import.md)。
+
+## 快捷键选项卡
+
+- **键盘快捷键**列出 Marinara 响应的所有按键，按生效位置分组，并提供**阅读指南**。未在输入文字时按 <kbd>?</kbd> 即可打开。
+- **触控手势**列出手机和平板上的滑动和拖拉手势，也包含**触屏滑动手势**（默认开启）。每个手势都有执行相同操作的按钮。
+
+见[键盘快捷键与触控手势](../home/shortcuts-and-gestures.md)和[触屏手势](../chats/messages.md#touch-gestures)。
 
 ## 高级选项卡
 
@@ -206,7 +231,7 @@ Marinara 把大部分设置保存在服务器上，因此它们会跟着你在�
 
 1. 你在 **Settings** 中更改一项设置。
 2. 大约一秒后，Marinara 把它保存到服务器。
-3. 打开同一服务器的另一个浏览器会加载这些设置。
+3. 打开同一服务器的另一个浏览器会加载这些设置。已经打开的浏览器会在你从其他应用或浏览器标签页切回来时加载这些设置。
 
 最新的改动优先。如果你在改动后不久就在第二台设备上打开 Marinara，那边较旧的副本可能会覆盖你的改动。切换设备前，请稍等片刻。
 

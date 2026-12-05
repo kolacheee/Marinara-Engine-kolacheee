@@ -6,14 +6,14 @@ Les valeurs viennent des agents trackers. Un agent est une aide qui tourne en pa
 
 ## Activer le HUD
 
-1. Ouvre **Chat Settings** (réglages du chat) avec le bouton de curseurs dans le chat.
-2. Va dans **Agents** et active **Enable Agents** (activer les agents).
+1. Ouvre **Réglages du chat** (en haut à droite).
+2. Va dans **Agents** et active **Activer les agents**.
 3. Ajoute les agents depuis les listes sous l'interrupteur. Pour un HUD de base, ajoute d'abord **World State**. Ajoute **Persona Stats**, **Character Tracker** ou **Quest Tracker** pour en avoir plus.
 4. Envoie un message.
 
 Après la réponse, le tracker apparaît. Sur téléphone, tu vois le bouton **World State**. Sur ordinateur, tu vois le **Tracker Panel** ou la fenêtre **Trackers** (voir plus bas). Le tableau des widgets indique quel agent alimente quel widget.
 
-Si ça n'a pas marché : sans agent tracker activé, le HUD n'affiche aucun widget. Vérifie que l'interrupteur **Enable Agents** est activé.
+Si ça n'a pas marché : sans agent tracker activé, le HUD n'affiche aucun widget. Vérifie que l'interrupteur **Activer les agents** est activé.
 
 ## Où le HUD apparaît
 
@@ -21,7 +21,7 @@ Sur téléphone, les trackers sont les boutons déplaçables **World State** et 
 
 Sur ordinateur, les mêmes trackers apparaissent à l'un de ces deux endroits :
 
-- Le **Tracker Panel** : un panneau latéral à côté de tes messages. Il est activé par défaut. Le bouton en forme de dé dans la barre de titre de **Chat Settings** l'active et le désactive.
+- Le **Panneau des trackers** : un panneau latéral à côté de tes messages. Il est activé par défaut. Le bouton en forme de dé dans la barre de titre de **Réglages du chat** l'active et le désactive.
 - La fenêtre **Trackers** : une fenêtre déplaçable qui contient les trackers quand le Tracker Panel est désactivé.
 
 Tu n'utilises que l'un des deux à la fois. Voir [Le panneau Tracker Panel](#the-tracker-panel) et [La fenêtre Trackers](#the-trackers-window).
@@ -61,8 +61,6 @@ Tous les champs sont modifiables : tu peux donc corriger une valeur sur laquelle
 
 Pour corriger beaucoup de valeurs d'un coup, utilise le [State Editor](#the-state-editor).
 
-<a id="lock-mode"></a>
-
 ## Le mode verrouillage
 
 Les agents trackers écrasent les valeurs du HUD après chaque tour. Le mode verrouillage te permet de figer une valeur. Quand un champ est verrouillé, l'exécution automatique suivante n'y touche pas. Utilise-le quand une valeur dérive sans cesse.
@@ -79,15 +77,13 @@ Quand une personne que le tracker gardait comme personnage secondaire reçoit sa
 
 Pour mettre à jour un tracker tout de suite au lieu d'attendre le message suivant, clique sur le bouton en forme de flèche circulaire à l'intérieur. Il relance seulement ce tracker sur le dernier tour. L'infobulle nomme le tracker, par exemple **Re-run world state tracker only**.
 
-Pour qu'un tracker ne s'exécute que quand tu le demandes, ouvre **Chat Settings → Agents → Trackers Control** (réglages du chat → Agents → contrôle des trackers) et active le tracker sous **Individual tracker schedule** (planification individuelle des trackers). Un tracker manuel ne s'exécute pas après chaque réponse. Un chat où l'ancien interrupteur **Manual Trackers** (trackers manuels) était activé affiche à cet endroit tous les trackers activés.
+Pour qu'un tracker ne s'exécute que quand tu le demandes, ouvre **Réglages du chat → Agents → Contrôle des trackers** et active le tracker sous **Planification individuelle des trackers**. Un tracker manuel ne s'exécute pas après chaque réponse. Un chat où l'ancien interrupteur **Manual Trackers** (trackers manuels) était activé affiche à cet endroit tous les trackers activés.
 
 Tant qu'au moins un tracker est manuel, un bouton d'actualisation apparaît : dans la rangée du HUD sur téléphone, et à côté du titre de la fenêtre Trackers sur ordinateur. Clique dessus pour lancer les trackers manuels sur le tour actuel.
 
 **Agent activity** est l'endroit où relancer tous les trackers, réessayer les agents en échec et utiliser **Clear Trackers** (effacer les trackers). Voir [Agent activity](getting-started.md#agent-activity).
 
 > **Avertissement :** **Clear Trackers** efface tout l'état du monde suivi pour le chat, et c'est irréversible.
-
-<a id="the-trackers-window"></a>
 
 ## La fenêtre Trackers
 
@@ -99,19 +95,17 @@ Déplace la fenêtre par sa barre de titre et redimensionne-la par ses bords. Se
 - **Lock** (verrouiller) : l'empêche d'être déplacée ou redimensionnée, et fixe son bouton en place. Le bouton ouvre toujours la fenêtre.
 - **Close** (fermer) : la réduit au bouton déplaçable **Trackers**.
 
-**Reset View** (réinitialiser la vue) dans Chat Settings efface l'agencement enregistré et choisit la fenêtre ou le bouton de départ selon la place disponible.
+**Réinitialiser la vue** dans Réglages du chat efface l'agencement enregistré et choisit la fenêtre ou le bouton de départ selon la place disponible.
 
 Chaque tracker a une section repliable. Clique sur son en-tête pour la réduire à un petit aperçu, puis à nouveau pour l'ouvrir. Marinara mémorise celles que tu as repliées.
 
 Pour donner à un tracker sa propre fenêtre, clique sur le bouton de détachement à côté de sa flèche, ou fais glisser son titre hors de la fenêtre Trackers. La nouvelle fenêtre n'est pas épinglée au départ. Épingle-la pour la garder ouverte. **X** la réduit à un petit bouton portant l'icône du tracker. **World State**, lui, se réduit plutôt en bannière, avec le même lieu, la même date, la même heure et la même météo que sur téléphone : tu peux donc la faire glisser où tu veux, par exemple en haut au centre du chat. Pour la ranger, clique sur **Put back in Trackers** (la flèche courbe à gauche de **X**) ou fais-la glisser sur la fenêtre Trackers. Chaque chat mémorise quels trackers sont détachés et où.
 
-<a id="the-tracker-panel"></a>
-
 ## Le panneau Tracker Panel
 
 Le **Tracker Panel** est un panneau latéral plus grand, avec les mêmes données. Il affiche aussi les portraits et les pensées des personnages.
 
-1. Ouvre **Chat Settings**.
+1. Ouvre **Réglages du chat**.
 2. Clique sur le bouton **Tracker Panel** (le dé) dans sa barre de titre, à côté de l'épingle et du verrou. Il reste mis en évidence tant que le panneau est activé.
 3. Clique à nouveau dessus pour masquer le panneau. Sur ordinateur, les trackers s'affichent alors dans la fenêtre Trackers.
 
@@ -149,8 +143,6 @@ Ouvre **Settings → Roleplay** (Paramètres → Roleplay) et trouve la section 
 | **Always show Docked thoughts** (toujours afficher les pensées Docked) | Avec **Docked**, garde visible la pensée de chaque personnage mis en avant, au lieu de la cacher derrière un bouton. |
 | **Stat display mode** (mode d'affichage des caractéristiques) | Affiche les caractéristiques sous forme de barres ou de jauges circulaires. |
 | **Temperature unit** (unité de température) | **°C** (par défaut) ou **°F**. Cela ne change que l'affichage, pas la valeur enregistrée. |
-
-<a id="the-state-editor"></a>
 
 ## Le State Editor
 

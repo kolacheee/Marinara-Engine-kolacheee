@@ -4,11 +4,11 @@ Un outil personnalisé (aussi appelé fonction) permet à l'IA d'exécuter une p
 
 L'appel de fonctions, c'est quand l'IA demande à l'application d'exécuter une action, puis utilise le résultat dans sa réponse. Marinara fournit déjà des outils intégrés, comme les jets de dés, la recherche dans les lorebooks et la mise à jour de l'état du jeu. Tes outils personnalisés fonctionnent à côté d'eux. Un outil personnalisé n'est pas rattaché à une fiche de personnage. Tu l'actives pour un chat, ou tu le rattaches à un agent (une aide qui tourne en parallèle de ton chat).
 
-> **Remarque :** les outils exigent une connexion qui les prend en charge. Les connexions par abonnement Claude et Grok ignorent les définitions d'outils : **Chat Settings** (réglages du chat) affiche donc un avis et désactive les contrôles des outils pour elles. Les commandes textuelles et les balises de dés fonctionnent toujours.
+> **Remarque :** les outils exigent une connexion qui les prend en charge. Les connexions par abonnement Claude et Grok ignorent les définitions d'outils : **Réglages du chat** affiche donc un avis et désactive les contrôles des outils pour elles. Les commandes textuelles et les balises de dés fonctionnent toujours.
 
 ## Créer un outil
 
-Avant de commencer : tes outils se trouvent sur la page **Custom tools** (outils personnalisés). Ouvre **Library → Custom tools** (Bibliothèque → Outils personnalisés). Elle affiche tes outils à gauche et permet de modifier l'outil sélectionné à droite. Tu peux aussi créer un outil depuis un chat avec **Chat Settings → Function Calling → Add Functions → New Custom Function** (réglages du chat → appel de fonctions → ajouter des fonctions → nouvelle fonction personnalisée). Dans la disposition classique, les outils se trouvent dans la section **Functions** (fonctions, icône de clé à molette) du panneau **Presets**. Si tu ouvres Marinara depuis un autre appareil, enregistre d'abord le secret d'administration dans **Settings → Advanced → Security** (Paramètres → Avancé → Sécurité). Il doit correspondre au `ADMIN_SECRET` du serveur ; consulte la [Référence de configuration du serveur](../CONFIGURATION.md).
+Avant de commencer : tes outils se trouvent sur la page **Outils personnalisés**. Ouvre **Bibliothèque → Outils personnalisés**. Elle affiche tes outils à gauche et permet de modifier l'outil sélectionné à droite. Tu peux aussi créer un outil depuis un chat avec **Réglages du chat → Appel de fonctions → Ajouter des fonctions → Nouvelle fonction personnalisée**. Dans la disposition classique, les outils se trouvent dans la section **Functions** (fonctions, icône de clé à molette) du panneau **Presets**. Si tu ouvres Marinara depuis un autre appareil, enregistre d'abord le secret d'administration dans **Settings → Advanced → Security** (Paramètres → Avancé → Sécurité). Il doit correspondre au `ADMIN_SECRET` du serveur ; consulte la [Référence de configuration du serveur](../CONFIGURATION.md).
 
 Pour un premier essai, choisis **Static Result** (résultat fixe) : il n'a besoin de rien d'autre.
 
@@ -144,26 +144,26 @@ Un outil peut ainsi personnaliser son résultat sans que l'IA ait à transmettre
 
 Créer un outil ne suffit pas à ce que l'IA s'en serve. Tu dois aussi activer l'usage des outils pour le chat.
 
-1. Ouvre un chat, puis **Chat Settings**.
+1. Ouvre un chat, puis **Réglages du chat**.
 2. Ouvre la section **Function Calling** (appel de fonctions, icône de clé à molette).
-3. Active **Enable Tool Use** (autoriser l'usage des outils). Sa description indique **Allow AI to call functions (dice rolls, game state, etc.)**. Il est désactivé par défaut dans un nouveau chat.
+3. Active **Autoriser le modèle à utiliser des outils**. Sa description indique **Autoriser l'IA à appeler des fonctions (lancers de dés, état du jeu, etc.)**. Il est désactivé par défaut dans un nouveau chat.
 4. Vérifie que ça marche : pose à l'IA une question à laquelle ton outil répond, comme "What are your store hours?" pour l'exemple `store_hours`. La réponse devrait utiliser le texte de l'outil.
 
-Quand **Enable Tool Use** est activé et qu'aucun outil n'est ajouté en dessous, le chat peut utiliser tous les outils activés globalement qu'il prend en charge : les outils intégrés, plus chaque outil personnalisé dont l'interrupteur est activé dans **Library → Custom tools**. Les chats Game exigent aussi **Let the GM search lore** (laisser le GM rechercher dans le lore) pour `search_lorebook`.
+Quand **Autoriser le modèle à utiliser des outils** est activé et qu'aucun outil n'est ajouté en dessous, le chat peut utiliser tous les outils activés globalement qu'il prend en charge : les outils intégrés, plus chaque outil personnalisé dont l'interrupteur est activé dans **Bibliothèque → Outils personnalisés**. Les chats Game exigent aussi **Laisser le GM rechercher dans le lore** pour `search_lorebook`.
 
-> **Note :** Certains outils intégrés restent désactivés tant que tu ne les coches pas, même avec **Activer l'utilisation d'outils** activé. C'est le cas de `web_fetch`, car il laisse l'IA choisir l'adresse web à lire. Les outils Spotify fonctionnent de la même façon.
+> **Note :** Certains outils intégrés restent désactivés tant que tu ne les coches pas, même avec **Autoriser le modèle à utiliser des outils** activé. C'est le cas de `web_fetch`, car il laisse l'IA choisir l'adresse web à lire. Les outils Spotify fonctionnent de la même façon.
 
 Pour limiter un chat à une sélection :
 
-1. Clique sur **Add Functions** (ajouter des fonctions). Un sélecteur s'ouvre, avec un champ de recherche qui ne compare que les noms d'outils.
+1. Clique sur **Ajouter des fonctions**. Un sélecteur s'ouvre, avec un champ de recherche qui ne compare que les noms d'outils.
 2. Coche les outils voulus. La liste mélange outils intégrés et outils personnalisés.
-3. Clique sur **Add Selected** (ajouter la sélection).
+3. Clique sur **Ajouter la sélection**.
 
-Dès que tu ajoutes des outils, seuls ces outils fonctionnent dans ce chat. **New Custom Function** (nouvelle fonction personnalisée), dans le sélecteur, mène directement à l'éditeur d'outil.
+Dès que tu ajoutes des outils, seuls ces outils fonctionnent dans ce chat. **Nouvelle fonction personnalisée**, dans le sélecteur, mène directement à l'éditeur d'outil.
 
 Les chats Game peuvent utiliser une connexion séparée pour planifier les outils. Consulte [Planification facultative des outils et recherches dans le lore](../game/getting-started.md#optional-tool-planning-and-lore-searches) pour connaître son coût et son fonctionnement.
 
-Si ça n'a pas marché : vérifie que **Enable Tool Use** est activé, que l'outil figure dans la liste du chat si tu as ajouté des outils précis, et que l'interrupteur de l'outil est activé dans **Library → Custom tools**. Une **Description** plus claire et des descriptions de paramètres plus claires aident l'IA à décider quand l'appeler.
+Si ça n'a pas marché : vérifie que **Autoriser le modèle à utiliser des outils** est activé, que l'outil figure dans la liste du chat si tu as ajouté des outils précis, et que l'interrupteur de l'outil est activé dans **Bibliothèque → Outils personnalisés**. Une **Description** plus claire et des descriptions de paramètres plus claires aident l'IA à décider quand l'appeler.
 
 ## Rattacher des outils à un agent
 
@@ -173,7 +173,7 @@ Tu peux aussi confier un outil à un agent plutôt qu'à un chat.
 2. Ouvre son groupe **Tools / Function Calling** (outils / appel de fonctions).
 3. Active les outils que cet agent peut utiliser.
 
-Tu dois quand même activer **Enable Tool Use** dans la section **Function Calling** du chat. Le pied de page de l'éditeur d'agent te le rappelle. Pour les agents en général, consulte [Créer des agents personnalisés](../agents/custom-agents.md).
+Tu dois quand même activer **Autoriser le modèle à utiliser des outils** dans la section **Appel de fonctions** du chat. Le pied de page de l'éditeur d'agent te le rappelle. Pour les agents en général, consulte [Créer des agents personnalisés](../agents/custom-agents.md).
 
 ## Exporter et importer des outils
 

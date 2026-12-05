@@ -24,7 +24,7 @@
 
 埋め込みのリクエストを別のアカウントのキーとアドレスで送るには、**Embedding provider**(埋め込み用のプロバイダー)でそのアカウントを選びます。デフォルトは**Same as this provider**(このプロバイダーと同じ)です。選んだアカウントに独自の埋め込みモデルがあれば、Marinaraはそれを使います。なければ、ここに入力したモデル名を使います。
 
-方法2: 内蔵モデル。APIキーなしで手元のコンピューターで動き、選択欄には**Built-in model**(内蔵モデル)という名前で表示されます。ダウンロードした後に表示され、Liteビルドでは表示されません。[内蔵モデルのセットアップ](../connections/local-model.md)を参照してください。
+方法2: 内蔵モデル。APIキーなしで手元のコンピューターで動き、選択欄には**Built-in model**(内蔵モデル)という名前で表示されます。ダウンロードした後に表示され、Liteビルドでは表示されません。[Sidecarのセットアップ](../connections/local-model.md)を参照してください。
 
 埋め込みの設定がないすべてのアカウントで1つのソースをデフォルトにするには、**Connections**を開き、**Embeddings**(埋め込み)の役割でそれを選びます。アカウント自身の設定は引き続き優先されます。デフォルトの項目である**Marinara's own search**(Marinara独自の検索)では、内蔵モデルが代替として使われ続けます。
 
@@ -32,7 +32,7 @@
 
 新しいロアブックでは、セマンティック検索はオフです。
 
-1. ロアブックを開き、**Overview**(概要)タブのままにします。
+1. ロアブックを開き、**ブック設定**(クラシックレイアウトでは**概要**タブ)をクリックします。
 2. **Vectors**(ベクトル)をオンにします。オンにすると、エントリーが意味でも見つかるようになります。オフのときもキーワードは働き、ロアブックはベクトル化されません。
 
 **Vectors**がオフの間、パネルには「Semantic search is disabled by the lorebook-level Vectors toggle.」と表示されます。
@@ -47,7 +47,7 @@
 
 ## Semantic search (embeddings)パネル
 
-**Vectors**をオンにすると、**Overview**タブにこのパネルが表示されます。設定は次のとおりです。
+**ベクトル**をオンにすると、**ブック設定**(クラシックレイアウトでは**概要**タブ)に、次の設定を含むパネルが表示されます。
 
 | 設定 | 内容 | デフォルト | 範囲 |
 | --- | --- | --- | --- |
@@ -82,5 +82,5 @@
 
 - [ロアブックの概要](overview.md)
 - [AIプロバイダーへの接続](../connections/connecting-to-a-provider.md)
-- [内蔵モデルのセットアップ](../connections/local-model.md)
+- [Sidecarのセットアップ](../connections/local-model.md)
 - [知識ソース: Knowledge RetrievalとKnowledge Routerエージェント](../agents/knowledge-sources.md)

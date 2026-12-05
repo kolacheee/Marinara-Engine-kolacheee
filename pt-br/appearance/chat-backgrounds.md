@@ -28,10 +28,13 @@ A biblioteca mistura as imagens que você enviou ou que o Illustrator pintou com
 
 | Etiqueta | Significado |
 | --- | --- |
-| **My upload** | Uma imagem que você enviou. Você pode renomear, marcar com tags e excluir. |
-| **Game asset** | Arte embutida. É somente leitura: não dá para renomear, marcar com tags nem excluir. |
+| **Meu envio** | Uma imagem que você enviou ou que o Illustrator pintou. Você pode renomear, marcar com tags e excluir. |
+| **Integrado** | Uma das imagens que Marinara coloca na biblioteca na primeira inicialização (Black, ancient_library, city_night e as outras). Você pode renomear, marcar com tags e excluir, como as suas próprias. |
+| **Recurso do jogo** | Arte dos pacotes de recursos do jogo. É somente leitura: não dá para renomear, marcar com tags nem excluir. |
 
-Os botões **All sources**, **My uploads** e **Game assets**, de **Filter by source** (filtrar por origem), mostram quantas imagens cada um reúne.
+As opções de **Filtrar por origem**, **Todas as origens**, **Meus envios**, **Imagens integradas** e **Recursos do jogo**, mostram quantas imagens cada uma reúne.
+
+No seletor do chat, tocar ou clicar em uma imagem a usa neste chat; não há um botão separado para isso.
 
 <a id="import-a-background"></a>
 

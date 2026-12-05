@@ -21,15 +21,15 @@ Aplikacja nagrywa mikrofon lub kamerę w twojej przeglądarce. Zależnie od tryb
 Zanim zaczniesz: potrzebujesz czatu Conversation z co najmniej jedną postacią i konta dla modelu, który pisze odpowiedzi (zobacz [Łączenie z dostawcą AI](../connections/connecting-to-a-provider.md)).
 
 1. Opcjonalnie: skonfiguruj Text to Speech (zobacz [Konfiguracja Text to Speech](#set-up-text-to-speech)). Bez tego każda postać dołącza tylko jako tekst.
-2. Otwórz czat, a potem **Chat Settings → Agents → Calls** (ustawienia czatu, agenci, rozmowy).
+2. Otwórz czat, a potem **Ustawienia czatu → Agents → Calls** (ustawienia czatu, agenci, rozmowy).
 3. Włącz **Audio/Video Calls**. Obok nazwy rozmowy pojawia się przycisk rozmowy.
 4. Włącz **Call Audio Pipeline**. Bez tego nie można rozpocząć żadnej rozmowy, nawet jeśli tylko piszesz lub tylko słuchasz. Włącza też mikrofon.
 5. Wybierz **Audio input mode** (tryb wejścia audio; niżej).
 6. Kliknij **Start call** (rozpocznij rozmowę).
 
-Jeśli to nie zadziałało: gdy widzisz komunikat "Conversation call audio is not enabled in Chat Settings", przełącznik **Call Audio Pipeline** jest wyłączony. To ustawienie globalne, więc włączenie go w jednym czacie włącza je dla wszystkich rozmów Conversation.
+Jeśli to nie zadziałało: gdy widzisz komunikat "Conversation call audio is not enabled in Ustawienia czatu", przełącznik **Call Audio Pipeline** jest wyłączony. To ustawienie globalne, więc włączenie go w jednym czacie włącza je dla wszystkich rozmów Conversation.
 
-W nowym czacie najpierw dokończ kreator konfiguracji, a potem otwórz **Chat Settings** tego czatu. Ustawienia Calls pokazują się tylko wtedy, gdy pakiet Calls jest zainstalowany.
+W nowym czacie najpierw dokończ stronę konfiguracji, a potem otwórz **Ustawienia czatu** tego czatu. Ustawienia Calls pokazują się tylko wtedy, gdy pakiet Calls jest zainstalowany.
 
 Dwa przełączniki wyglądają podobnie, ale robią co innego:
 
@@ -42,7 +42,7 @@ Główny przełącznik **Commands** w tej samej sekcji musi być włączony, aby
 
 Text to Speech decyduje, które postacie mogą mówić i jakim głosem. Pełny opis znajdziesz w [Konfiguracja syntezy mowy (TTS)](../media/tts-setup.md). W skrócie:
 
-1. Otwórz **Połączenia** i kliknij wiersz **Głos** w sekcji **Domyślne**.
+1. Otwórz **Połączenia** i kliknij wiersz **Głos** na stronie **Zadania**.
 2. Wybierz model głosu lub usługę głosową. Wybranie jednego z nich włącza syntezę mowy. Konto tego modelu dostarcza klucz i adres.
 3. Kliknij zębatkę wiersza **Głos**, aby otworzyć **Voice settings** (ustawienia głosu).
 4. W sekcji **Who speaks** (kto mówi) wybierz **Shared voice** (wspólny głos) albo przypisz postaciom i personom własne głosy w sekcji **Character and persona voices** (głosy postaci i person). Osobne głosy postaci ułatwiają śledzenie rozmów grupowych.
@@ -96,7 +96,7 @@ Soundboard ma cztery wbudowane dźwięki, których nie można usunąć: **Soft C
 
 ## Obecność wideo postaci
 
-Ta część jest opcjonalna i zaawansowana. **Character video presence** zastępuje kafelek z nieruchomym awatarem zapętlonym klipem postaci wykonanym przez AI. Domyślnie jest wyłączona. Przełącznik leży w **Chat Settings → Agents → Calls**.
+Ta część jest opcjonalna i zaawansowana. **Character video presence** zastępuje kafelek z nieruchomym awatarem zapętlonym klipem postaci wykonanym przez AI. Domyślnie jest wyłączona. Przełącznik leży w **Ustawienia czatu → Agents → Calls**.
 
 Zanim zaczniesz: dodaj konto Video Generation w **Connections** i oznacz jedno jako **Default for Videos** albo wybieraj je za każdym razem.
 
@@ -141,7 +141,7 @@ Jeśli to nie zadziałało: w wersji Lite aplikacji Marinara Engine zobaczysz ko
 
 Jeśli Local Whisper słabo radzi sobie z twoim językiem lub akcentem, wyślij głos do innego serwera zamiany mowy na tekst. Działa każdy serwer, który przyjmuje format OpenAI do zamiany mowy na tekst (adres `/audio/transcriptions`), niezależnie od tego, czy uruchamiasz go sam, czy korzystasz z usługi takiej jak OpenAI lub Groq.
 
-1. Otwórz **Połączenia** i kliknij zębatkę wiersza **Dyktowanie (rozpoznawanie mowy)** w sekcji **Domyślne**. Znajdziesz tam ustawienia serwera **Zamiana mowy na tekst**. Są ukryte, dopóki pakiet Calls nie jest zainstalowany.
+1. Otwórz **Połączenia** i kliknij zębatkę wiersza **Dyktowanie (rozpoznawanie mowy)** na stronie **Zadania**. Znajdziesz tam ustawienia serwera **Zamiana mowy na tekst**. Są ukryte, dopóki pakiet Calls nie jest zainstalowany.
 2. Wpisz **Server URL**, na przykład `http://localhost:8000/v1`.
 3. Wpisz **API key**, jeśli serwer go wymaga. Jest zapisywany w postaci zaszyfrowanej i pokazywany zamaskowany.
 4. Wpisz nazwę **Model** używaną przez twój serwer. Zostaw puste, aby wysyłać `whisper-1`.
@@ -175,7 +175,7 @@ Ustawienie globalne zmienione w jednym czacie zmienia się dla każdej rozmowy C
 
 ## Komendy w rozmowie
 
-Postacie używają w rozmowie tych samych ukrytych komend co w zwykłych wiadomościach. Każda wymaga swojego przełącznika w **Chat Settings → Agents → Commands** i włączonego głównego przełącznika **Commands**. Zobacz [Wybierz, których komend może używać postać](getting-started.md#choose-which-commands-a-character-can-use). Działają po cichu i nigdy nie są wypowiadane.
+Postacie używają w rozmowie tych samych ukrytych komend co w zwykłych wiadomościach. Każda wymaga swojego przełącznika w **Ustawienia czatu → Agents → Commands** i włączonego głównego przełącznika **Commands**. Zobacz [Wybierz, których komend może używać postać](getting-started.md#choose-which-commands-a-character-can-use). Działają po cichu i nigdy nie są wypowiadane.
 
 W rozmowie działają dwie dodatkowe: **Soundboard** (postać odtwarza dźwięk z soundboardu) oraz wyjście lub zakończenie (postać opuszcza rozmowę albo kończy ją dla wszystkich). **Notes** i **Influence** pojawiają się tylko wtedy, gdy czat ma połączony czat (zobacz [Łączenie czatu Conversation z czatem Roleplay lub Game](../chats/connected-chats.md)). Selfie wymaga **Selfie model** (zobacz [Selfie](selfies.md)). Niektóre komendy dodają do czatu rozmowy mały wpis, na przykład "sent a selfie" z obrazem.
 
@@ -198,6 +198,6 @@ Gdy rozmowa się kończy, w czacie Conversation pojawia się karta. Jej tytuł t
 ## Powiązane przewodniki
 
 - [Konfiguracja syntezy mowy (TTS)](../media/tts-setup.md)
-- [Konfiguracja modelu Local Model](../connections/local-model.md)
+- [Konfiguracja Sidecar](../connections/local-model.md)
 - [Sprite'y postaci (wyrazy twarzy i całe sylwetki)](../characters/sprites.md)
 - [Tryb Conversation: pierwsze kroki](getting-started.md)

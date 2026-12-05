@@ -17,7 +17,7 @@ Sem o Intiface Central aberto e com o servidor iniciado, Marinara não consegue 
 ## Adicione o agente Haptic Feedback
 
 1. Abra um chat de Conversation, Roleplay ou Game.
-2. Abra **Chat Settings** (configurações do chat) e vá até **Agents**.
+2. Abra **Configurações do chat** e vá até **Agents**.
 3. Adicione o agente **Haptic Feedback**. Um cartão **Haptic Feedback** aparece na lista **Agents**.
 4. Ative o botão liga/desliga **Haptic Feedback** no topo do cartão.
 
@@ -50,7 +50,7 @@ ws://127.0.0.1:12345
 
 `127.0.0.1` significa este mesmo computador. Se você deixar o campo em branco, Marinara usa o padrão do servidor, que você pode mudar com a variável de ambiente `INTIFACE_URL` no `.env`. Veja a [Referência de configuração do servidor](../CONFIGURATION.md). Marinara salva o endereço com o chat e o memoriza neste navegador, então os outros chats que você abre aqui começam com ele.
 
-O endereço fica nesta instalação do Marinara. As exportações de chat, os perfis de configurações exportados e os arquivos do **Export Profile** (exportar perfil) o deixam de fora, e importar qualquer um deles nunca o define. Digite-o de novo depois de levar um chat para outra instalação.
+O endereço fica nesta instalação do Marinara. As exportações de chat, as configurações de chat exportadas e os arquivos do **Export Profile** (exportar perfil) o deixam de fora, e importar qualquer um deles nunca o define. Digite-o de novo depois de levar um chat para outra instalação.
 
 Se você roda Marinara no Docker, ou o abre no navegador de outro dispositivo, `127.0.0.1` não chega até o Intiface Central. Informe o endereço do computador que roda o Intiface Central, trocando os números pelo endereço real desse computador:
 
@@ -71,8 +71,6 @@ O cartão mostra o controle **Touch sensitivity** (sensibilidade ao toque) em to
 ## Contato incidental
 
 O botão liga/desliga **Incidental contact** (contato incidental), que diz "Tiny taps for accidental brushes and bumps.", vem desativado por padrão. Desativado, a IA ignora pequenos toques acidentais e só envia estímulos para contatos deliberados ou firmes. Ative-o para receber também toques leves em roçadas e esbarrões.
-
-<a id="use-it-from-another-device"></a>
 
 ## Usar de outro dispositivo
 

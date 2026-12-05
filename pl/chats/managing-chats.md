@@ -4,11 +4,11 @@ Twoje czaty znajdują się na pasku bocznym po prawej stronie, w sekcji **Czaty*
 
 ## Lista czatów i zakładki trybów
 
-U góry są przyciski **Importuj**, **Nowy folder**, **Zaznacz czaty** i **Nowy**. Na telefonie wszystkie oprócz **Nowy** znajdują się w menu **⋯** obok niego. Pod nimi są trzy zakładki trybów, każda z liczbą swoich czatów (na telefonie pierwsza nosi nazwę **Conversation**). Każda zakładka pokazuje tylko czaty z danego trybu.
+U góry są przyciski **Importuj**, **Nowy folder**, **Zaznacz czaty** i **Nowy**. Na telefonie wszystkie oprócz **Nowy** znajdują się w menu **⋯** obok niego. Pod nimi są trzy zakładki trybów, każda z liczbą swoich czatów. Każda zakładka pokazuje tylko czaty z danego trybu. Gdy żaden czat nie jest otwarty, lista zaczyna od trybu ostatniego czatu; otwarty czat pokazuje zakładkę swojego trybu. W bardzo wąskim pasku bocznym zakładki najpierw ukrywają ikony i liczby, a dopiero potem skracają **Conversation** do **Convo**.
 
 | Zakładka | Tryb |
 | --- | --- |
-| **Convo** | Conversation: czat w stylu komunikatora. |
+| **Conversation** | Conversation: czat w stylu komunikatora. |
 | **Roleplay** | Roleplay: scena z postaciami i śledzeniem stanu świata. |
 | **Game** | Game: gra RPG dla jednego gracza prowadzona przez AI. |
 
@@ -23,7 +23,7 @@ Zanim zaczniesz: dodaj co najmniej jedno konto w **Connections** (Połączenia).
 1. Kliknij zakładkę wybranego trybu.
 2. Kliknij **Nowy** u góry listy. Podpowiedź to **Nowa rozmowa**, **Nowe odgrywanie roli** albo **Nowa gra**, zgodnie z zakładką. Możesz też rozpocząć czat, wybierając **Conversation**, **Roleplay** albo **Game** na ekranie głównym.
 
-Marinara tworzy czat i go otwiera. Obok otwierają się panel **Chat Settings** (ustawienia czatu) i kreator konfiguracji. Dopóki nie ukończysz konfiguracji, czat nie pojawia się na liście. Jeśli opuścisz konfigurację i wybierzesz zachowanie czatu, pojawi się on jako **Konfiguracja nieukończona**, żeby można było do niego wrócić. Czat startuje z nazwą **New Conversation**, **New Roleplay** albo **New Game**. Jeśli dla trybu Conversation lub Roleplay zapisano domyślny profil ustawień oznaczony gwiazdką, Marinara stosuje go do nowego czatu. Zobacz [Profile ustawień](settings-profiles.md).
+Marinara tworzy czat i otwiera jego stronę konfiguracji w nowej karcie: jedną stronę z głównymi wyborami i przyciskiem **Więcej opcji** dla pozostałych. Zobacz [Tryb Conversation: pierwsze kroki](../conversation/getting-started.md), [Tryb Roleplay: pierwsze kroki](../roleplay/getting-started.md) i [Tryb Game Mode: pierwsze kroki](../game/getting-started.md). Dopóki nie ukończysz konfiguracji, czat nie pojawia się na liście. Jeśli opuścisz konfigurację i wybierzesz zachowanie czatu, pojawi się on jako **Konfiguracja nieukończona**, żeby można było do niego wrócić. Czat startuje z nazwą **Nowa rozmowa**, **Nowe odgrywanie roli** albo **Nowa gra**. Po wybraniu postaci przyjmuje ich imiona, na przykład **Luna** lub **Luna, Sam**, niezależnie od tego, czy zaczynasz z ekranu głównego, listy czatów czy strony postaci. Jeśli inny czat ma już tę nazwę, nowy dostaje numer: **Luna (2)**, **Luna (3)**. Tryb nie jest częścią nazwy, bo każda lista pokazuje go obok nazwy. Jeśli dla trybu Conversation lub Roleplay zapisano domyślną konfigurację czatu oznaczoną gwiazdką, Marinara stosuje ją do nowego czatu. Zobacz [Konfiguracje czatu](settings-profiles.md).
 
 Jeśli to nie zadziałało: gdy nie ma zapisanego konta, zamiast czatu otwiera się okno **Add account** (dodanie konta). Wybierz usługę, kliknij **Connect** (połącz), a potem wybierz model. Pełny opis krok po kroku znajdziesz w przewodniku [Łączenie z dostawcą AI](../connections/connecting-to-a-provider.md).
 
@@ -43,18 +43,18 @@ Jeśli to nie zadziałało: na dole ekranu pojawia się krótki komunikat **Impo
 
 Nazwa czatu jest tylko dla ciebie. Nie trafia do modelu.
 
-1. Otwórz czat, a potem panel **Chat Settings**.
-2. W sekcji **Chat Name** (nazwa czatu) kliknij bieżącą nazwę.
+1. Otwórz czat, a potem panel **Ustawienia czatu**.
+2. W sekcji **Nazwa czatu** kliknij bieżącą nazwę.
 3. Wpisz nową nazwę, a potem naciśnij <kbd>Enter</kbd> albo kliknij znak zaznaczenia.
 
-Jak otworzyć ten panel, opisuje [Panel **Chat Settings** – przegląd](chat-settings.md).
+Jak otworzyć ten panel, opisuje [Panel **Ustawienia czatu** – przegląd](chat-settings.md).
 
 ## Usuwanie czatu
 
 1. Kliknij wiersz czatu prawym przyciskiem myszy i wybierz **Usuń**. Na ekranie dotykowym przesuń wiersz w lewo albo naciśnij i przytrzymaj go, a potem dotknij **Usuń**.
 2. W oknie **Delete Chat** (usunięcie czatu) kliknij **Delete** (usuń).
 
-Usunięcie jest nieodwracalne. Zatrzymuje też odpowiedź, która wciąż się pisze w tym czacie. Żeby usunąć wiele czatów naraz, zobacz [Zaznaczanie wielu czatów](#selecting-multiple-chats).
+Czat od razu znika z listy, a na kilka sekund pojawia się komunikat **Usunięto** z przyciskiem **Cofnij**. **Cofnij** przywraca czat do poprzedniego stanu (i otwiera go ponownie, jeśli był otwarty). Po zamknięciu komunikatu usunięcie jest nieodwracalne. Zatrzymuje też odpowiedź, która wciąż się pisze w tym czacie. Żeby usunąć wiele czatów naraz, zobacz [Zaznaczanie wielu czatów](#selecting-multiple-chats); usunięcie kilku czatów ma jeden przycisk **Cofnij** dla wszystkich.
 
 Jeśli czat ma kilka gałęzi, okno podaje ich liczbę i daje dwie możliwości:
 
@@ -70,23 +70,23 @@ O tych oknach decyduje ustawienie całej aplikacji **Confirm before deleting** (
 Foldery grupują czaty w obrębie jednej zakładki trybu.
 
 1. Otwórz zakładkę, która ma co najmniej jeden czat.
-2. Kliknij **Nowy folder** (przycisk folderu u góry listy). Folder dostaje nazwę **bez nazwy** (a kolejne **bez nazwy 2**, **bez nazwy 3**).
+2. Kliknij **Nowy folder** (przycisk folderu u góry listy). Nowy folder otwiera się z polem nazwy wypełnionym tekstem **bez nazwy** (a kolejne **bez nazwy 2**, **bez nazwy 3**). Wpisz nazwę i naciśnij <kbd>Enter</kbd>.
 
 | Cel | Co zrobić |
 | --- | --- |
-| Zmiana nazwy folderu | Kliknij go dwukrotnie albo dotknij dwukrotnie, albo ustaw na nim fokus i naciśnij <kbd>F2</kbd>. Pusta nazwa jest ignorowana. |
+| Zmiana nazwy folderu | Kliknij przycisk ołówka w wierszu folderu, kliknij go dwukrotnie albo dotknij dwukrotnie, albo ustaw na nim fokus i naciśnij <kbd>F2</kbd>. Pusta nazwa jest ignorowana. |
 | Usunięcie folderu | Kliknij przycisk kosza w wierszu folderu. Gdy folder zawiera czaty, pojawia się okno **Delete Folder** (usunięcie folderu). Czaty przechodzą na poziom główny i nie są usuwane. |
 | Zmiana kolejności folderów | Przeciągnij folder w górę lub w dół. Menu sortowania przełącza się na **Custom** (własna). |
-| Przeniesienie czatu do folderu | Przeciągnij wiersz czatu na folder. Na ekranie dotykowym najpierw naciśnij i przytrzymaj czat przez mniej więcej pół sekundy. |
-| Wyjęcie czatu z folderu | Przeciągnij go na pusty obszar pod folderami. |
+| Przeniesienie czatu do folderu | Kliknij wiersz czatu prawym przyciskiem myszy i wybierz **Przenieś do folderu**, a potem folder. Możesz też przeciągnąć wiersz na folder. Na ekranie dotykowym przytrzymaj czat, dotknij **Przenieś do folderu** i wybierz folder. |
+| Wyjęcie czatu z folderu | **Przenieś do folderu → Bez folderu** albo przeciągnij go na pusty obszar pod folderami. |
 
-Gdy zaznaczonych jest kilka czatów, przeciągnięcie jednego przenosi całe zaznaczenie. Czaty spoza folderów są wypisane pod folderami.
+Gdy zaznaczonych jest kilka czatów, przeciągnięcie jednego przenosi całe zaznaczenie. Czaty spoza folderów są wypisane pod folderami. Otwarty folder bez czatów pokazuje **Pusto. Przeciągnij tu czaty.**, żeby czaty wymienione po nim nie wyglądały na jego zawartość.
 
 ## Wyszukiwanie, sortowanie i filtrowanie
 
 ### Wyszukiwanie czatu po nazwie
 
-Każda zakładka ma pole wyszukiwania. Jego tekst zastępczy to **Search conversations**, **Search roleplays** albo **Search games**. Wpisz słowo. Wyszukiwanie dopasowuje nazwy czatów, tagi i imiona postaci, ale nie treść wiadomości.
+Każda zakładka ma pole wyszukiwania. Jego tekst zastępczy to **Search conversations**, **Search roleplays** albo **Search games**. Wpisz słowo. Wyszukiwanie dopasowuje nazwy czatów, tagi i imiona postaci, ale nie treść wiadomości. Gdy nic nie pasuje, lista proponuje **Szukaj "…" we wszystkich czatach**, co wyszukuje wpisane słowa w wiadomościach wszystkich czatów.
 
 ### Filtrowanie według tagu
 
@@ -116,8 +116,10 @@ Lista początkowo pokazuje 40 czatów i dodaje kolejne 40, gdy przewiniesz ją p
 Żeby aplikacja działała szybko, lista czatów nie odświeża się przez cały czas:
 
 - Odświeża się od razu, gdy utworzysz, zmienisz lub usuniesz czat na tym urządzeniu.
-- Zmiany z innego urządzenia (na przykład czat rozpoczęty na telefonie) pojawiają się po powrocie do aplikacji z innej aplikacji lub karty przeglądarki: lista odświeża się wtedy raz.
-- Serwer nie może sam wysłać zmian do twojego urządzenia. Jeśli masz otwartą aplikację na dwóch urządzeniach obok siebie, przełącz się z niej do innej aplikacji i wróć, żeby zobaczyć zmiany z drugiego urządzenia.
+- Zmiany z innego urządzenia (na przykład czat rozpoczęty na telefonie) pojawiają się po powrocie do aplikacji z innej aplikacji lub karty przeglądarki: lista odświeża się wtedy raz, podobnie jak otwarty czat (jego wiadomości i ustawienia, takie jak tło) oraz twoje ustawienia i motyw.
+- Przełączenie na kartę czatu ponownie sprawdza jego ustawienia, więc pokazuje się tło zmienione gdzie indziej.
+- Czat otwarty na ekranie co 15 sekund i po każdym powrocie do niego sprawdza, czy inne urządzenie dodało turę, swipe lub edycję jego najnowszej wiadomości. Jeśli tak, nowe tury pojawiają się same, a lista czatów też się odświeża. Sprawdzanie czeka, gdy to urządzenie pisze odpowiedź lub zapisuje zmianę.
+- Serwer nie może sam wysłać innych zmian do twojego urządzenia. Jeśli masz otwartą aplikację na dwóch urządzeniach obok siebie, przełącz się z niej do innej aplikacji i wróć, żeby zobaczyć zmiany ustawień, starszych wiadomości lub innych czatów z drugiego urządzenia.
 
 ## Zaznaczanie wielu czatów
 
@@ -125,8 +127,8 @@ Lista początkowo pokazuje 40 czatów i dodaje kolejne 40, gdy przewiniesz ją p
 2. Kliknij każdy czat, który chcesz zaznaczyć. Zamiast się otwierać, wiersze pokazują pole wyboru.
 3. Użyj paska na dole, który pokazuje liczbę zaznaczonych czatów.
 
-**Export** (eksport) pobiera zaznaczone czaty jako jeden plik `.zip` z plikami `.jsonl`. **Delete** prosi o potwierdzenie w oknie **Delete Chats** (usunięcie czatów), a potem je usuwa. Kliknij ponownie przycisk ze znakiem zaznaczenia, żeby wyjść z trybu zaznaczania. Przełączenie zakładki też czyści zaznaczenie.
+**Eksportuj** pobiera zaznaczone czaty jako jeden plik `.zip` z plikami `.jsonl`. **Usuń** prosi o potwierdzenie w oknie **Usuń czaty**, a potem je usuwa i na kilka sekund pokazuje komunikat **Usunięto czaty: N** z przyciskiem **Cofnij**. **Cofnij** przywraca je wszystkie; po zamknięciu komunikatu usunięcie jest nieodwracalne. Kliknij ponownie przycisk ze znakiem zaznaczenia, żeby wyjść z trybu zaznaczania. Przełączenie zakładki też czyści zaznaczenie.
 
 ## Ostatnie czaty na ekranie startowym
 
-Ekran startowy ma widget **Recent chats** (ostatnie czaty) z twoimi najnowszymi czatami. Każdy czat pokazuje swoją nazwę, plakietkę trybu i ostatnią wiadomość. Kliknij czat, żeby go otworzyć. Gdy nie ma czatów, widget pokazuje napis **Your chats will show here**. Zobacz [Widgety ekranu głównego](../home/welcome.md#home-widgets).
+Ekran startowy ma widget **Recent chats** (ostatnie czaty) z twoimi najnowszymi czatami. Każdy czat pokazuje swoją nazwę, plakietkę trybu, czas ostatniej gry i początek ostatniej wiadomości. Kliknij czat, żeby go otworzyć. Gdy nie ma czatów, widget pokazuje napis **Your chats will show here**. Zobacz [Widgety ekranu głównego](../home/welcome.md#home-widgets).

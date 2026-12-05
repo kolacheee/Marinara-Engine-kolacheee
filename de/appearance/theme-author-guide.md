@@ -134,7 +134,7 @@ Grenze Hell und Dunkel getrennt mit `[data-theme="light"]` und `[data-theme="dar
 
 ### Theme-Tokens (v1)
 
-Jedes Token verwendet standardmäßig die Darstellung der App. Der helle Modus hat eigene, gut lesbare Werte.
+Jedes Token verwendet standardmäßig die Darstellung der App. Der helle Modus hat eigene, gut lesbare Werte. Die visuellen Stile SillyTavern und Stage verwenden dezentere Farben für Chat-Modi und Home (dieselben Farbtöne mit etwa halb so viel Farbe), damit sie zu diesen Stilen passen; eigene Werte eines Themes haben weiterhin Vorrang.
 
 | Token | Verwendung |
 | -------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
@@ -143,12 +143,15 @@ Jedes Token verwendet standardmäßig die Darstellung der App. Der helle Modus h
 | `--mari-font-chat`                                                                                       | Nachrichtentext in Roleplay- und Conversation-Chats |
 | `--mari-mode-conversation`, `--mari-mode-roleplay`, `--mari-mode-game`                                   | Home-Chips, letzte Chats, der Launcher für neue Chats, kleine Labels über Home-Widget-Titeln |
 | `--mari-home-pink`, `--mari-home-violet`                                                                 | Die übrigen Akzente der Home-Widgets |
+| `--mari-achievement-bronze`, `-silver`, `-gold` | Home-Erfolgsabzeichen nach Rang |
+| `--mari-achievement-collection`, `-community`, `-creation`, `-explorer`, `-milestone` | Home-Erfolgsabzeichen nach Kategorie, wenn sie keinen Rang haben |
+| `--mari-home-star-4` | Die vierte Farbe der Sterne im Home-Hintergrund (die anderen richten sich nach den Chat-Modi und dem Akzent) |
 | `--mari-status-online`, `--mari-status-idle`, `--mari-status-dnd`, `--mari-status-offline`               | Anwesenheitspunkte und -beschriftungen |
 | `--mari-gauge-ok`, `--mari-gauge-warn`, `--mari-gauge-danger`                                            | Game-Anzeigen und HP-Balken. Im normalen Zustand hat die eigene Widget-Farbe weiterhin Vorrang; bei Gefahr gilt immer das Token |
 | `--mari-game-combat`, `--mari-game-combat-text`                                                          | Die Kampf-Schaltfläche im Game-Chat |
 | `--mari-stage-empty-bg`                                                                                  | Die Game-Bühne, bevor ein Szenenbild geladen ist (beliebiger `background`, auch Verläufe) |
 | `--mari-scrim`                                                                                           | Der abgedunkelte Hintergrund hinter Strg+K |
-| `--mari-user-avatar-placeholder`                                                                         | Dein Avatar, wenn du kein Bild hast (ein Verlauf) |
+| `--mari-user-avatar-placeholder`                                                                         | Für ältere Themes beibehalten; eine Persona ohne Bild zeigt jetzt ihre eigene Farbe (ihre Namensfarbe, sonst den Farbton ihrer Karte). Zum Ersetzen nutze `--mari-user-avatar-image` |
 | `--mari-art-saturation-1`, `--mari-art-lightness-1`, `--mari-art-saturation-2`, `--mari-art-lightness-2` | Der Verlauf auf Karten ohne Bild. Jede Karte behält ihren eigenen Farbton; mit diesen Werten (als Prozentangaben) werden die Verläufe dezenter |
 | `--mari-app-backdrop`                                                                                    | Ein Bild oder Verlauf hinter der gesamten App, einmal gezeichnet (siehe unten) |
 | `--mari-accent-fx-animation`                                                                             | Die Animation von Akzentpuls oder RGB-Modus, solange einer davon eingeschaltet ist, sonst `none` |
@@ -287,7 +290,7 @@ vom Nutzer gewählter Chat-Hintergrund bleibt darüber sichtbar. Panels behalten
 `--sidebar`. Mach diese also halbtransparent, wenn die Grafik dahinter sichtbar sein soll, und nutze
 `--mari-page-veil`, um ganze Seiten zu tönen. Um Seiten ein eigenes Panel zu geben, gestalte
 `[data-mari-part="page"]` (siehe Hooks): Darin liegen jede Bibliotheksseite, Editoren, Einstellungen und Dokumentation,
-sodass Lorebooks dasselbe Panel erhalten wie Charaktere. Über einem Hintergrundbild steht jede ganze Seite außerdem auf einer fast deckenden Fläche aus deinem `--background` (`--mari-page-floor`, standardmäßig 94 %), damit lange Listen und Editoren lesbar bleiben. Setz `--mari-page-floor` auf eine andere Farbe oder auf `transparent`, damit mehr vom Bild durchscheint. Ein Theme, das `[data-mari-part="page"]` mit `!important` gestaltet, ersetzt die Fläche durch sein eigenes Panel.
+sodass Lorebooks dasselbe Panel erhalten wie Charaktere. Über einem Hintergrundbild steht jede ganze Seite außerdem auf einer fast deckenden Fläche aus deinem `--background` (`--mari-page-floor`, standardmäßig 94 %), damit lange Listen und Editoren lesbar bleiben. Setz `--mari-page-floor` auf eine andere Farbe oder auf `transparent`, damit mehr vom Bild durchscheint. Ein Theme, das diesen Hook mit `!important` gestaltet, ersetzt die Fläche durch sein eigenes Panel.
 
 | Token | Standard |
 | -------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

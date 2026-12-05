@@ -22,7 +22,7 @@
 2. काफ़ी VRAM (आपके ग्राफ़िक्स कार्ड की मेमोरी) वाला GPU। पहले टेस्ट के लिए 8 GB वाला कार्ड 480p और एक कीफ़्रेम पर काम कर सकता है।
 3. एडिट करने लायक `ltx-director-simple` वर्कफ़्लो, या उसके बराबर का कोई LTX 2.3 image-to-video ग्राफ़ जो ComfyUI में पूरा चलता हो, और उसका `ltx-director-simple-api` नाम वाला API फ़ॉर्मैट एक्सपोर्ट।
 4. पहली फ़्रेम की इलस्ट्रेशन के लिए Marinara में एक इमेज अकाउंट।
-5. **Storyboard** एजेंट, जो **Library → Agents** (Library → एजेंट) से डाउनलोड किया गया हो और **Chat Settings → Agents** (चैट सेटिंग्स → एजेंट) में उस गेम के लिए चालू हो। देखें [Storyboard एजेंट गाइड](storyboard.md)।
+5. **Storyboard** एजेंट, जो **Library → Agents** (Library → एजेंट) से डाउनलोड किया गया हो और **Chat settings → Agents** (चैट सेटिंग्स → एजेंट) में उस गेम के लिए चालू हो। देखें [Storyboard एजेंट गाइड](storyboard.md)।
 
 एडिट करने लायक वर्कफ़्लो और उसका API एक्सपोर्ट अलग-अलग फ़ाइलें हैं। ComfyUI में `ltx-director-simple` खोलें, ComfyUI Manager जिन कस्टम नोड को गुम बताए उन सबको इंस्टॉल करें, और ग्राफ़ को वहीं टेस्ट करें। Marinara में `ltx-director-simple-api` इंपोर्ट करें। नोड या मॉडल में हर बदलाव के बाद ग्राफ़ को दोबारा API फ़ॉर्मैट में एक्सपोर्ट करें और Marinara अकाउंट पर रखी JSON बदल दें। सामान्य विज़ुअल-एडिटर वाला वर्कफ़्लो Marinara में पेस्ट न करें।
 
@@ -95,7 +95,7 @@ Marinara `%length_s%`, `%global_prompt%`, `%local_prompts%` और `%segment_len
 
 ## Game Mode चैट सेट करें
 
-Game Mode चैट खोलें, फिर **Chat Settings → Agents** खोलें। सबसे पहले **Enable Agents** और **Enable Storyboards** चालू करें। विज़ार्ड का Storyboard Optimized प्रेज़ेंटेशन एजेंट को चालू नहीं करता।
+Game Mode चैट खोलें, फिर **चैट सेटिंग्स → एजेंट** खोलें। सबसे पहले **एजेंट चालू करें** और **स्टोरीबोर्ड चालू करें** चालू करें। सेटअप पेज का Storyboard Optimized प्रेज़ेंटेशन एजेंट को चालू नहीं करता।
 
 ### Illustrator
 
@@ -103,8 +103,8 @@ Game Mode चैट खोलें, फिर **Chat Settings → Agents** ख�
 | --- | --- |
 | **Game Illustrator** | On |
 | **Image model** | **Krea 2** |
-| **Image Style** | **Z-Image Turbo Narrative** |
-| **Use Campaign Art Style** | Off |
+| **Image style** | **Z-Image Turbo Narrative** |
+| **Use campaign art style** | Off |
 | **Attach Card Appearance** | Off |
 | **Send Avatar References** | इस टेस्ट किए गए वर्कफ़्लो के लिए Off |
 
@@ -127,22 +127,22 @@ Animation Planner को टर्न के कैरेक्टर की श
 
 | सेटिंग | सुझाई गई शुरुआती वैल्यू |
 | --- | --- |
-| **Automatic Storyboard Illustrations** | On |
-| **Automatic Storyboard Animations** | On |
-| **Use NovelAI Character Prompts** | Off |
-| **Keyframes per Turn** | आम तौर पर 3। 8 GB VRAM वाले पहले टेस्ट में 1 से शुरू करें। |
-| **Animation Clip Duration** | 5 सेकंड |
+| **Automatic storyboard illustrations** | On |
+| **Automatic storyboard animations** | On |
+| **Use NovelAI character prompts** | Off |
+| **Keyframes per turn** | आम तौर पर 3। 8 GB VRAM वाले पहले टेस्ट में 1 से शुरू करें। |
+| **Animation clip duration** | 5 सेकंड |
 | **Viewer Display** | टेस्ट के दौरान Floating |
 | **Illustration Planner** | **Still Keyframes** (बिना वीडियो वाले टर्न के लिए फ़ॉलबैक) |
 | **Animation Planner** | **LTX Simple Image-to-Video** |
-| **Use Storyboard Template** | On |
+| **Use storyboard template** | On |
 | **Storyboard Illustration Prompt** | **Storyboard First Frame** |
 | **Storyboard Video Prompt** | **Narration Passthrough** |
 
 - **LTX Simple Image-to-Video** सुझाया गया प्लानर है। यह एनिमेशन के लिए तैयार एक पहली फ़्रेम और 4 से 8 वाक्यों का एक सीधा मोशन प्रॉम्प्ट प्लान करता है, जिसमें एक मुख्य हरकत, कैमरे का एक व्यवहार, उसके आसपास सीमित हलचल और मौके के मुताबिक ऑडियो या छोटा डायलॉग होता है।
 - **LTX Director Storyboard** एक एडवांस विकल्प है, जिसमें अवधि का ध्यान रखने वाली ज़्यादा बारीक डायरेक्शन और निरंतरता के नियम होते हैं। सादा रास्ता ठीक से चलने लगे तब इसे आज़माएँ, या तब जब किसी लंबी क्लिप को ज़्यादा जुड़े हुए चरण चाहिए हों। दोनों एक ही `%prompt%` कॉन्ट्रैक्ट इस्तेमाल करते हैं।
 - एनिमेशन चालू होने पर **LTX Simple Image-to-Video** दोनों आउटपुट लिखता है: Krea के लिए `imagePrompt` और LTX के लिए `narrationBeat`। **Still Keyframes** सिर्फ़ बिना वीडियो वाले टर्न के लिए इस्तेमाल होता है।
-- **Storyboard First Frame** प्लानर का पूरा नैचुरल-लैंग्वेज पहली-फ़्रेम सीन Krea तक भेजता है, बिना कीफ़्रेम के शीर्षक, प्रॉम्प्ट लेबल, शक्ल-सूरत के दोहराए गए नोट या कैंपेन की आर्ट डायरेक्शन के। **Use Storyboard Template** चालू रखें, तभी यह लागू होता है।
+- **Storyboard First Frame** प्लानर का पूरा नैचुरल-लैंग्वेज पहली-फ़्रेम सीन Krea तक भेजता है, बिना कीफ़्रेम के शीर्षक, प्रॉम्प्ट लेबल, शक्ल-सूरत के दोहराए गए नोट या कैंपेन की आर्ट डायरेक्शन के। **Use storyboard template** चालू रखें, तभी यह लागू होता है।
 - **Narration Passthrough** प्लानर के तैयार `narrationBeat` को वीडियो प्रॉम्प्ट कॉन्ट्रैक्ट से गुज़ार देता है, और सीन का दूसरा सारांश नहीं जोड़ता।
 
 हर कीफ़्रेम एक Krea इमेज जॉब और एक लोकल LTX वीडियो जॉब बनाता है, इसलिए तीन कीफ़्रेम से तीन इमेज रेंडर और तीन वीडियो रेंडर शुरू होते हैं।
@@ -151,13 +151,13 @@ Animation Planner को टर्न के कैरेक्टर की श
 
 ऐसा पूरा हो चुका GM टर्न लें जिसमें एक साफ़ दिखने वाली हरकत हो, जैसे दरवाज़ा खोलना, किसी आवाज़ की तरफ़ देखना या एक छोटी लाइन बोलना।
 
-1. सबसे तेज़ कम-VRAM जाँच के लिए **Keyframes per Turn** को 1 करें और **Animation Clip Duration** 5 सेकंड ही रहने दें।
+1. सबसे तेज़ कम-VRAM जाँच के लिए **Keyframes per turn** को 1 करें और **Animation clip duration** 5 सेकंड ही रहने दें।
 2. GM टर्न पूरा हो जाने के बाद दोनों ऑटोमैटिक Storyboard सेटिंग्स चालू करें।
-3. **Chat Settings → Gallery** (चैट सेटिंग्स → गैलरी) खोलें और **Create storyboard** चुनें। इससे अगले टर्न का इंतज़ार किए बिना इलस्ट्रेशन और एनिमेशन का पूरा रास्ता शुरू हो जाता है।
+3. **Chat settings → Gallery** (चैट सेटिंग्स → गैलरी) खोलें और **Create storyboard** चुनें। इससे अगले टर्न का इंतज़ार किए बिना इलस्ट्रेशन और एनिमेशन का पूरा रास्ता शुरू हो जाता है।
 4. अगर प्रॉम्प्ट रिव्यू चालू है, तो भेजने से पहले पहली फ़्रेम का प्रॉम्प्ट जाँच लें।
 5. जाँच लें कि पहली फ़्रेम ऐसी शुरुआती मुद्रा दिखाती है जो शारीरिक रूप से काम की हो।
 6. पहले पहली फ़्रेम के रेंडर का, फिर ComfyUI की क्लिप का इंतज़ार करें।
-7. हाथ से चलाया गया रास्ता काम करने लगे, तो **Keyframes per Turn** को वापस 3 कर दें और दोनों ऑटोमैटिक सेटिंग्स चालू रहने दें।
+7. हाथ से चलाया गया रास्ता काम करने लगे, तो **Keyframes per turn** को वापस 3 कर दें और दोनों ऑटोमैटिक सेटिंग्स चालू रहने दें।
 
 सेटअप के दौरान **Floating** व्यूअर इस्तेमाल करें, ताकि हर इमेज और क्लिप को जाँच सकें। बाद में अगर Storyboard मीडिया को Game के सीन में देखना हो, तो **Background** पर चले जाएँ।
 
@@ -185,8 +185,6 @@ Animation Planner को टर्न के कैरेक्टर की श
 She pushes the door open and walks outside as the camera follows closely behind her. A light breeze moves her hair while her pace remains steady. She glances toward the empty street and says, "Stay close." Footsteps and distant traffic continue as the camera settles behind her.
 ```
 
-<a id="troubleshooting"></a>
-
 ## समस्या-समाधान
 
 ### ComfyUI HTTP 400 या "Prompt outputs failed validation" लौटाता है
@@ -195,7 +193,7 @@ API वर्कफ़्लो इंस्टॉल ग्राफ़ से 
 
 ### इमेज बनती हैं पर वीडियो नहीं
 
-**Automatic Storyboard Animations** और Game Mode का **Video model** जाँचें। एनिमेशन के लिए पहली फ़्रेम की इलस्ट्रेशन और चुना हुआ वीडियो अकाउंट, दोनों ज़रूरी हैं।
+**Automatic storyboard animations** और Game Mode का **Video model** जाँचें। एनिमेशन के लिए पहली फ़्रेम की इलस्ट्रेशन और चुना हुआ वीडियो अकाउंट, दोनों ज़रूरी हैं।
 
 ### LTX को शुरुआती इमेज नहीं मिलती
 

@@ -1,18 +1,18 @@
-# 内置模型设置
+# Sidecar 设置
 
-**Built-in model**(内置模型) 是一个由 Marinara 下载、在你自己的电脑上运行的小型 AI 模型。它不需要 API 密钥，也不需要在线账号，任何数据都不会离开你的电脑。
+**Sidecar** 是内置模型：一个由 Marinara 下载、在运行 Marinara 的那台电脑上运行的小型 AI 模型。它不需要 API 密钥，也不需要在线账号，任何数据都不会离开那台电脑。从手机打开 Marinara 时，Sidecar 仍在电脑上运行，不是在手机上。
 
 它很小，所以适合后台辅助工作：追踪器智能体（负责记录故事细节的辅助功能）、Game Mode(游戏模式) 场景效果、世界书嵌入和判定检查。它太弱，做不好角色扮演，也做不好 Professor Mari 的编辑。这些工作请改用更强的账号。见[连接 AI 服务商](connecting-to-a-provider.md)。
 
-如果看不到 **Built-in model** 卡片，说明你装的是“Lite”版，这是去掉了本地运行时的精简构建。
+如果 **本设备上** 里没有 **Sidecar**，说明你装的是“Lite”版，这是去掉了本地运行时的精简构建。
 
-## 下载内置模型
+## 下载 Sidecar
 
 开始之前，确认有足够的空闲磁盘空间和内存（RAM）来放这个模型。具体大小见下表。
 
 1. 打开 **Library → Connections**(资料库 → 连接)。
-2. 在 **On this device**(在此设备上) 下找到 **Built-in model**。它显示 **Not downloaded**。
-3. 点击这一行，或点击 **Set up**(配置)。一个标题为 **Built-in model** 的窗口会打开。
+2. 点击 **新建连接**，再点击 **Sidecar**（带有 **本设备上** 标签）。一个标题为 **Sidecar** 的窗口会打开。
+3. 拿不准的话，先读一下 **它能做什么？**。Sidecar 适合后台任务，但太小，做不好角色扮演或 Professor Mari 的工作。
 4. 在 **Which model?**(用哪个模型？) 下面选一个模型。**Gemma 4 E2B — Q8 (Best Quality)** 带有 **Recommended**(推荐) 标记。电脑内存不多的话，选 **Q4_K_M**。它大约需要 3.4 GB 内存，而不是 5.4 GB。
 5. 点击底部的 **Download** 按钮。按钮上会显示模型大小，例如 **Download 5.0 GB**。
 6. 等待完成。窗口会显示三个步骤：**Install runtime**(安装运行时)、**Download model**(下载模型) 和 **Start and test**(启动并测试)。运行时是负责运行模型的那个程序。缺少运行时时，Marinara 会先安装它。
@@ -27,7 +27,10 @@
 - **Local runtime failed to start.** 见[故障排查](#troubleshooting)。
 - **Download failed.** 窗口会显示错误。检查网络连接和空闲磁盘空间，然后再点一次下载按钮。
 
-也可以从 Connections 页面打开这个窗口：**Built-in model** 列在 **On this device** 下。
+也可以从 Connections 页面开始。**本设备上** 下的 **Sidecar** 会显示 **未下载**：
+
+- 点击这一行上的 **下载**，即可直接下载较小的 Q4 模型。
+- 或者点击这一行。它的页面会显示 **模型**、**Q8** 和 **Q4** 按钮，以及 **使用位置**。选一个模型，再点击 **立即下载**。
 
 ### 精选预设
 
@@ -45,7 +48,7 @@ Apple Silicon 上改为显示两个 MLX 预设：
 | 8-bit MLX (Best Quality) | 5.5 GB | 7.0 GB |
 | 4-bit MLX (Smaller, Faster) | 3.4 GB | 4.5 GB |
 
-磁盘上同一时间只保留一个内置模型。选另一个模型会替换掉原来那个。以后想换，打开卡片，在 **Built-in model** 窗口里点击 **Change model**(更换模型)。在卡片的页面上，**Model**(模型) 旁边的按钮可以在预设之间切换，切换前会先请你确认下载大小。
+Marinara 在磁盘上同一时间只保留一个 Sidecar 模型。选另一个模型会替换掉原来那个。以后想换，打开卡片，在 **Sidecar** 窗口里点击 **Change model**(更换模型)。在卡片的页面上，**Model**(模型) 旁边的按钮可以在预设之间切换，切换前会先请你确认下载大小。
 
 ### 使用自己的模型
 
@@ -58,40 +61,39 @@ Apple Silicon 上改为显示两个 MLX 预设：
 
 在 Apple Silicon 上，**Find files** 显示为 **Validate repo**(验证仓库)，而且仓库必须是原生 MLX 格式。服务器上的 GGUF 文件在那里照样能用，走的是 llama.cpp 而不是 MLX。
 
-## 把内置模型用于辅助工作
+## 把 Sidecar 用于辅助工作
 
-下载完成后，打开 **Built-in model** 卡片。它的页面会显示状态、内存占用和 **Used by**(使用者)，还有这些控件：
+下载完成后，点击 **本设备上** 下的 **Sidecar**。它的页面会显示状态、内存占用和 **使用位置**，还有这些控件：
 
 | 控件 | 作用 |
 | --- | --- |
 | **Use for tracker agents (roleplay)**(用于追踪器智能体，角色扮演) | 让模型为追踪器智能体保持运行。默认关闭。 |
 | **Use for game scene analysis**(用于游戏场景分析) | 让它为 Game Mode 的场景效果保持运行，比如背景、音乐和天气。默认开启。 |
 | **Use the built-in model for all tracker agents**(所有追踪器智能体都使用内置模型) | 把所有内置追踪器智能体都指向这个模型。它不会把智能体开启。 |
-| **Change in Defaults**(在默认值中更改) | 打开 **Defaults**(默认值) 框，可在里面为它分配其他工作。 |
 
-两个开关都关时，模型不会自己启动。开启其中一个，或者有聊天或工作用到它时，它才会启动。启用智能体的方法见[记忆功能与聊天摘要](../agents/memory.md)。
+两个开关都关时，模型不会自己启动。开启其中一个，或者有聊天或工作用到它时，它才会启动。要为它分配其他工作，打开 Connections 页面上的 **任务 ›**（见[为每项工作选择模型](connecting-to-a-provider.md#choosing-the-model-for-each-job)）。启用智能体的方法见[记忆功能与聊天摘要](../agents/memory.md)。
 
-在 Game Mode 的设置里，**Scene effects model**(场景效果模型) 可以使用内置模型。见 [Game Mode：入门](../game/getting-started.md)。
+在 Game Mode 的设置里，**Scene effects model**(场景效果模型) 可以使用 Sidecar。见 [Game Mode：入门](../game/getting-started.md)。
 
 ### 世界书嵌入
 
-嵌入是一组数字，让世界书能按意思搜索。要用内置模型生成嵌入，把世界书的向量化模型选为 **Built-in model (on this device)**(内置模型，在此设备上)。先开启 **Use for tracker agents (roleplay)** 或 **Use for game scene analysis**，否则请求会失败。这条路径需要 GGUF 运行时，所以在 Apple Silicon 的 MLX 上不可用。见[世界书的语义搜索](../lorebooks/semantic-search.md)。
+嵌入是一组数字，让世界书能按意思搜索。要用 Sidecar 生成嵌入，把它选为世界书的向量化模型。先开启 **Use for tracker agents (roleplay)** 或 **Use for game scene analysis**，否则请求会失败。这条路径需要 GGUF 运行时，所以在 Apple Silicon 的 MLX 上不可用。见[世界书的语义搜索](../lorebooks/semantic-search.md)。
 
 ### Decision 模型
 
-也可以把内置模型选为你的 Decision 模型。见 [Decision 模型](decision-models.md)。
+也可以把 Sidecar 选为你的 Decision 模型。见 [Decision 模型](decision-models.md)。
 
 ### 聊天模型
 
-要用内置模型聊天：
+要用 Sidecar 聊天：
 
 1. 打开一个聊天，点击聊天输入框里的模型按钮（链接图标）。
-2. 在 **Model for this chat**(此聊天的模型) 里选 **Built-in model (on this device)**。它在列表最下面，模型下载完成后才会出现。
+2. 在 **Model for this chat**(此聊天的模型) 里选 **Sidecar（设备端）**。它在列表最下面，模型下载完成后才会出现。
 3. 发一条消息。会弹出一条警告，说明这个模型很小，回复可能又慢又短、质量偏低。
 
 ## 运行时设置
 
-要打开它们，在卡片页面上点击 **Runtime settings**(运行时设置)，或者在 **Built-in model** 窗口里点击 **Settings**(设置)。设置分成四组。下拉菜单和开关改动后立即保存。数字字段要点击 **Apply settings**(应用设置) 才会保存。**Physical batch size**(物理批大小) 和 **Custom GPU layers**(自定义 GPU 层数) 各有自己的 **Apply**(应用) 按钮。
+要打开它们，在卡片页面上点击 **Runtime settings**(运行时设置)，或者在 **Sidecar** 窗口里点击 **Settings**(设置)。设置分成四组。下拉菜单和开关改动后立即保存。数字字段要点击 **Apply settings**(应用设置) 才会保存。**Physical batch size**(物理批大小) 和 **Custom GPU layers**(自定义 GPU 层数) 各有自己的 **Apply**(应用) 按钮。
 
 **Speed**(速度)
 
@@ -145,7 +147,7 @@ Marinara 只下载为你当前版本批准的 llama.cpp、MLX 和 uv 版本，�
 
 **Local speech model**(本地语音模型) 在你自己的电脑上把你的语音转成文字，供 Conversation(对话模式) 通话使用。它是一个 Whisper 模型，属于语音识别模型。它需要 **Calls**(通话) 智能体包，在 **Library → Agents**(资料库 → 智能体) 里安装。
 
-1. 打开 **Connections** 面板，点击 **On this device**(在你的电脑上) 下面的 **Speech to text**(语音识别) 项。
+1. 打开 **Library → Connections**。在 **本设备上** 下点击 **听写**。如果看不到，先点击 **本设备上另有 … 个**。它的页面标题为 **本地语音模型**。
 2. 在 **Local speech model** 下面，从下拉菜单里选一个模型。
 3. 点击 **Download Whisper**(下载 Whisper)。
 4. 等它显示 **Ready**。使用 Calls 之前，完全重启一次 Marinara。

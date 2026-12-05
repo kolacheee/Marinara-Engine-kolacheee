@@ -24,6 +24,7 @@ Sur Android, Marinara tourne dans **Termux**, une application Android gratuite q
 
 ## Ce qu'il te faut
 
+- Un service d'IA pour rédiger les réponses, à ajouter après l'installation. Marinara est gratuit, mais la plupart des services d'IA facturent ce que tu utilises. AI Horde et les modèles gratuits d'OpenRouter permettent de commencer gratuitement. Voir [Se connecter à un fournisseur d'IA](connections/connecting-to-a-provider.md).
 - Pour installer depuis les sources : **Node.js** 24, 25 ou 26, et **Git**. Node.js exécute l'application. Git télécharge le code et le met à jour. Les guides par plateforme donnent les liens de téléchargement des deux.
 - Pour Docker ou Podman : pas besoin de Node.js. La configuration Compose recommandée utilise Git une seule fois, pour télécharger les fichiers du projet.
 

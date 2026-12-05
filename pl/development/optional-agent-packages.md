@@ -1070,12 +1070,14 @@ To pełny ekran wewnątrz aplikacji: karty, pasek adresu i zakładki Home są uk
 
 Pakiet, który pisze tekst przez `api.runtime.languageModels`, może oznaczyć, gdzie kończy się ta część jego promptu, która przy każdym wywołaniu jest taka sama: ustaw `cacheBreakpoint: true` w wiadomości przekazywanej do `chatComplete`. Prompt aż do tej wiadomości włącznie trafia do pamięci podręcznej, więc późniejsze wywołania, które zaczynają się od tego samego tekstu, płacą za niego mniej. Na początku umieść instrukcje, karty postaci i dotychczasowy przebieg opowieści, utrzymuj je bajt w bajt takie same między wywołaniami, a to, co się zmienia, umieść po oznaczonej wiadomości.
 
-- Anthropic: silnik ustawia granicę pamięci podręcznej na każdej oznaczonej wiadomości, także na wiadomościach systemowych, nawet gdy zapisywanie promptu w pamięci podręcznej jest w połączeniu wyłączone, i nie dodaje żadnej własnej. Prompt pozostaje w pamięci podręcznej 5 minut albo 1 godzinę, gdy połączenie żąda dłuższego czasu przechowywania w pamięci podręcznej. Zapis do pamięci podręcznej kosztuje jednorazowo więcej niż cena tokenów wejściowych, a odczyt kosztuje ułamek tej ceny; dokładne stawki zależą od modelu, więc zajrzyj do cennika modeli Anthropic. Usługa Anthropic przyjmuje najwyżej cztery granice: przy większej liczbie oznaczonych wiadomości liczą się cztery ostatnie. Oznaczona wiadomość bez tekstu oznacza zamiast siebie wiadomość poprzednią. Prefiks krótszy niż minimum modelu nie trafia do pamięci podręcznej i kosztuje tyle co zwykle.
-- Usługi OpenAI, Gemini, xAI i DeepSeek samodzielnie zapisują identyczne prefiksy w pamięci podręcznej: znacznik niczego nie zmienia.
-- Usługa OpenRouter i własne endpointy zgodne z OpenAI nie obsługują jeszcze znacznika: wywołanie jest wysyłane tak, jakby go nie było, więc prompt modelu Claude używanego tą drogą nie trafia do pamięci podręcznej.
-- Claude (Subscription): Agent SDK samodzielnie zapisuje prompt w pamięci podręcznej, a znacznik nie jest wysyłany; obowiązuje czas przechowywania w pamięci podręcznej ustawiony w połączeniu.
+Wywołanie respektuje opcję **Włącz zapis promptu w pamięci podręcznej** swojego połączenia, tak jak każde inne wywołanie przez to połączenie (1.840). Gdy jest wyłączona, silnik nie żąda zapisu w pamięci podręcznej i ignoruje znacznik, choć dostawcy zapisujący samodzielnie, w tym Claude (Subscription), nadal to robią. Gdy jest włączona:
 
-`usage` podaje `cachedPromptTokens` (odczytane z pamięci podręcznej) i `cacheWritePromptTokens` (zapisane do niej), gdy dostawca je zgłasza. `promptTokens` jest nadal liczone tak, jak liczy je dostawca. W usługach Anthropic i Claude (Subscription) obejmuje tylko dane wejściowe, których ani nie odczytano z pamięci podręcznej, ani do niej nie zapisano, więc cały prompt to `promptTokens + cachedPromptTokens + cacheWritePromptTokens`, a gdy pakiet oznaczy prefiks, `promptTokens` spada do samej końcówki spoza pamięci podręcznej. Trasy zgodne z OpenAI (łącznie z usługą OpenRouter) i Gemini już wliczają tokeny z pamięci podręcznej do `promptTokens`, więc ponowne ich dodanie policzy je dwa razy. Wywołanie bez oznaczonej wiadomości pozostaje bez zmian.
+- Anthropic: silnik ustawia granicę pamięci podręcznej na każdej oznaczonej wiadomości, także na wiadomościach systemowych, i nie dodaje żadnej własnej. Wywołanie bez oznaczonej wiadomości jest zapisywane tam, gdzie wskazuje połączenie: na ostatniej wiadomości systemowej i wiadomości na głębokości **Głębokość pamięci podręcznej**. Prompt pozostaje w pamięci podręcznej 5 minut albo 1 godzinę (zobacz 1.815). Zapis do pamięci podręcznej kosztuje jednorazowo więcej niż cena tokenów wejściowych, a odczyt kosztuje ułamek tej ceny; dokładne stawki zależą od modelu, więc zajrzyj do cennika modeli Anthropic. Usługa Anthropic przyjmuje najwyżej cztery granice: przy większej liczbie oznaczonych wiadomości liczą się cztery ostatnie. Oznaczona wiadomość bez tekstu oznacza zamiast siebie wiadomość poprzednią. Prefiks krótszy niż minimum modelu nie trafia do pamięci podręcznej i kosztuje tyle co zwykle.
+- Usługi OpenAI, Gemini, xAI i DeepSeek samodzielnie zapisują identyczne prefiksy w pamięci podręcznej: znacznik niczego nie zmienia.
+- Usługa OpenRouter nie przyjmuje znacznika: wywołanie jest zapisywane w pamięci podręcznej tam, gdzie wskazuje połączenie. Własne endpointy zgodne z OpenAI ignorują znacznik.
+- Claude (Subscription): Agent SDK samodzielnie zapisuje prompt w pamięci podręcznej, a znacznik nie jest wysyłany.
+
+`usage` podaje `cachedPromptTokens` (odczytane z pamięci podręcznej) i `cacheWritePromptTokens` (zapisane do niej), gdy dostawca je zgłasza. `promptTokens` jest nadal liczone tak, jak liczy je dostawca. W usługach Anthropic i Claude (Subscription) obejmuje tylko dane wejściowe, których ani nie odczytano z pamięci podręcznej, ani do niej nie zapisano, więc cały prompt to `promptTokens + cachedPromptTokens + cacheWritePromptTokens`, a gdy wywołanie zostanie zapisane w pamięci podręcznej, `promptTokens` spada do samej końcówki spoza pamięci podręcznej. Trasy zgodne z OpenAI (łącznie z usługą OpenRouter) i Gemini już wliczają tokeny z pamięci podręcznej do `promptTokens`, więc ponowne ich dodanie policzy je dwa razy.
 
 Starsze wersje silnika ignorują to pole, więc pakiet może je zawsze ustawiać. Zadeklaruj wersję 1.814, gdy pakiet polega na zapisywaniu w pamięci podręcznej albo na danych o użyciu pamięci podręcznej.
 
@@ -1090,11 +1092,137 @@ const result = await model.chatComplete([
 const cacheRead = result.usage?.cachedPromptTokens ?? 0;
 ```
 
-### Capability API 1.815: wybór, jak długo oznaczony prompt pozostaje w pamięci podręcznej
+### Capability API 1.815: wybór, jak długo prompt pakietu pozostaje w pamięci podręcznej
 
-`chatComplete` przyjmuje `cacheTtl: "5m" | "1h"`: jak długo prompt aż do wiadomości wywołania oznaczonych `cacheBreakpoint` (1.814) pozostaje w pamięci podręcznej usługi Anthropic. Bez tej opcji obowiązuje, tak jak dotąd, czas przechowywania w pamięci podręcznej ustawiony w połączeniu. Poproś o `"1h"`, gdy ten sam prefiks wraca w odstępach dłuższych niż pięć minut, na przykład kontekst opowieści, którego każda scena używa ponownie, gdy gracz czyta. Zapis do pamięci podręcznej na godzinę kosztuje więcej niż zapis na 5 minut, więc opłaca się tylko wtedy, gdy prefiks zostanie ponownie odczytany w ciągu tej godziny. Wywołanie bez oznaczonej wiadomości ignoruje tę opcję. Ignorują ją też dostawcy, którzy samodzielnie zapisują prompt w pamięci podręcznej (OpenAI, Gemini, xAI, DeepSeek), oraz Claude (Subscription), gdzie obowiązuje czas przechowywania w pamięci podręcznej ustawiony w połączeniu.
+`chatComplete` przyjmuje `cacheTtl: "5m" | "1h"`: jak długo prompt wywołania pozostaje w pamięci podręcznej usługi Anthropic i modelu Claude przez OpenRouter. Gdy opcja **Rozszerzony zapis tokenów w pamięci podręcznej (1 godzina)** połączenia jest włączona, pamięć podręczna utrzymuje się przez godzinę niezależnie od żądania wywołania (1.840). Gdy jest wyłączona, `"1h"` żąda godziny, a `"5m"` lub pominięcie opcji daje 5 minut. Poproś o `"1h"`, gdy ten sam prefiks wraca w odstępach dłuższych niż pięć minut, na przykład kontekst opowieści, którego każda scena używa ponownie, gdy gracz czyta. Zapis do pamięci podręcznej na godzinę kosztuje więcej niż zapis na 5 minut, więc opłaca się tylko wtedy, gdy prefiks zostanie ponownie odczytany w ciągu tej godziny.
+
+W połączeniu z wyłączoną opcją **Włącz zapis promptu w pamięci podręcznej** ta opcja niczego nie zmienia, bo nic nie trafia do pamięci podręcznej. Dostawcy, którzy zapisują samodzielnie (OpenAI, Gemini, xAI, DeepSeek), ignorują ją. Claude (Subscription) zapisuje niezależnie od tego ustawienia: `"1h"` lub godzinna pamięć podręczna połączenia żąda od Agent SDK godziny, `"5m"` żąda 5 minut, a bez `cacheTtl` obowiązuje domyślne ustawienie konta Claude, tak jak w jego czatach.
 
 Starsze wersje silnika ignorują tę opcję, więc pakiet może ją zawsze przekazywać. Zadeklaruj wersję 1.815, gdy pakiet na niej polega.
+
+### Capability API 1.845: formy i domyślny strój, słowa kluczowe form
+
+- Aktywna forma, której tekst zastępuje wygląd, zdejmuje domyślny strój karty. `wardrobe.active(ownerId, { chatId })`
+  zwraca wtedy `outfit: null` bez `outfitIsDefault`, chyba że czat wybrał strój do noszenia na formie. Forma
+  bez tekstu pozostawia domyślny strój. Wybranie domyślnego stroju, gdy i tak byłby noszony, zgłasza
+  `outfitIsDefault: true`.
+- Formy przyjmują też tagi będące słowami kluczowymi: `wardrobe.list` podaje ich `triggerTags`, a `wardrobe.setTags` je zachowuje.
+  Starsze wersje silnika pomijają słowa kluczowe form.
+
+### Capability API 1.844: gracz czatu
+
+Graczem czatu może być karta z Person lub karta odgrywana z Postaci, a karta może przenosić się między tymi dwiema
+bibliotekami bez opuszczania swoich czatów. `getChat` i `listChats` podają teraz dla każdego czatu `player`: `id` karty i
+`library`, w której obecnie się znajduje, albo `null`, gdy czat nie ma gracza lub jego karta już nie istnieje.
+
+`personaId` pozostaje zapisanym polem Person. Jest puste, gdy użytkownik odgrywa kartę z Postaci, i nadal
+zawiera identyfikator persony po przeniesieniu jej karty do Postaci, więc odczytuj `player`, żeby wiedzieć, kogo odgrywa użytkownik. Starsze wersje silnika
+pomijają `player`; użyj wtedy `personaId`.
+
+```ts
+const chat = await api.runtime.persistence.getChat(chatId);
+const playerId = chat?.player !== undefined ? (chat.player?.id ?? null) : (chat?.personaId ?? null);
+```
+
+### Capability API 1.843: tagi będące słowami kluczowymi
+
+Tagi stroju mogą działać jako słowa kluczowe (od 1.845 także tagi formy). Gdy jedna z dwóch ostatnich wiadomości wymienia słowo kluczowe (całe słowo, bez rozróżniania wielkości liter), `<current_wardrobe>` przypomina narratorowi, że właściciel ma ten strój lub formę, najwyżej trzy na osobę i turę. Same tagi nigdy nie są wysyłane do modelu.
+
+- `wardrobe.list(ownerId)` podaje dla każdego elementu `triggerTags`: tagi będące słowami kluczowymi, podzbiór `tags`, pusty, gdy ich nie ma (i dla form przed 1.845). Starsze wersje silnika pomijają to pole.
+- `wardrobe.setTags(ownerId, itemId, tags, { triggerTags })` ustawia, które tagi są słowami kluczowymi. Wpisy nieobecne w `tags` są pomijane. Formy przyjmują je od 1.845. Bez `triggerTags` zapisane słowa kluczowe pozostają, dopóki istnieje ich tag, więc usunięcie tagu usuwa jego słowo kluczowe. Wywołanie nadal zwraca tagi w zapisanej postaci; słowa kluczowe odczytuj przez `list`. Starsze wersje silnika ignorują opcje.
+
+```ts
+const { wardrobe } = context.api.runtime;
+// Make "party" bring up the club outfit when the chat mentions it.
+await wardrobe?.setTags(villagerId, "club", ["party", "night"], { triggerTags: ["party"] });
+```
+
+### Capability API 1.842: domyślny strój
+
+Karta może oznaczyć jeden strój jako domyślny: noszony w czacie, gdy nie wybrano stroju. Działa jak wybrany strój w prompcie, obrazach i sprite'ach, ale nie dodaje przypomnienia po historii.
+
+- `wardrobe.list(ownerId)` oznacza ten element przez `default: true`. Pozostałe elementy i starsze wersje silnika pomijają to pole.
+- `wardrobe.active(ownerId, { chatId })` zwraca domyślny strój jako `outfit`, gdy czat nie wybrał żadnego, z `outfitIsDefault: true`. Gdy czat zdjął strój, także domyślny, `outfit` ma wartość `null`, a `outfitOff: true`.
+- `wardrobe.setActive(ownerId, { chatId, outfitId: null })` czyści wybór, co ponownie zakłada domyślny strój. `setActive(ownerId, { chatId, outfitOff: true })` zdejmuje strój, także domyślny. Przekazanie zarówno `outfitOff`, jak i `outfitId` zgłasza wyjątek. Starsze wersje silnika ignorują `outfitOff`, więc najpierw sprawdź `capabilityApi`, gdy ma to znaczenie.
+
+```ts
+const { wardrobe } = context.api.runtime;
+const now = await wardrobe?.active(villagerId, { chatId });
+// Swimming: take everything off, even the usual clothes, until the scene puts something on.
+if (now?.outfit) await wardrobe?.setActive(villagerId, { chatId, outfitOff: true });
+```
+
+### Capability API 1.841: tagi garderoby
+
+Elementy garderoby mogą mieć tagi, takie jak `date`, `formal` czy `sportswear`. Użytkownicy dodają je w edytorze karty, żeby oznaczać stroje. Tagi nigdy nie są wysyłane do modelu, więc pakiet może wybierać lub sortować stroje według tagów bez wywoływania modelu.
+
+- Elementy z `wardrobe.list(ownerId)` mają `tags`: tablicę ciągów znaków, pustą, gdy element nie ma tagów. Starsze wersje silnika pomijają to pole.
+- `wardrobe.setTags(ownerId, itemId, tags)` zastępuje tagi jednego elementu, pozostawiając resztę karty bez zmian. Zwraca tagi w zapisanej postaci: z obciętymi białymi znakami na końcach, najwyżej 40 znaków każdy i 20 na element, z usuniętymi duplikatami bez rozróżniania wielkości liter (pozostaje pierwsza pisownia). `[]` je czyści. Wywołanie czeka na swoją kolej wraz z zapisami tej karty z edytora i nie tworzy wersji karty. Wymaga `character-write` i zgłasza wyjątek dla nieznanego właściciela lub elementu. Starsze wersje silnika go nie udostępniają, więc sprawdź jego obecność.
+
+Tak jak każdy zapis pakietu do karty, zmianę tagów można nadpisać, gdy użytkownik zapisze kopię roboczą tej karty w edytorze otwartym przed zmianą; edytor wysyła całą garderobę. Do tagów używaj `setTags`, a nie `resources.updateCharacterExtensions`: to drugie wywołanie zastępuje całą wartość `wardrobe`, więc każdy element, którego pakiet nie odeśle, zostanie utracony.
+
+Na przykład agent aplikacji ubiera dwoje mieszkańców na randkę w jeden z ich strojów `date`, a pakiet zarządzający jednorazowo dodaje tagi do garderoby bez tagów:
+
+```ts
+const { wardrobe } = context.api.runtime;
+const items = (await wardrobe?.list(villagerId)) ?? [];
+// Tags keep the spelling the user typed, so compare without case.
+const dateOutfits = items.filter(
+  (item) => item.kind === "outfit" && item.tags?.some((tag) => tag.toLowerCase() === "date"),
+);
+const outfit = dateOutfits[Math.floor(Math.random() * dateOutfits.length)];
+if (outfit) save.villagers[villagerId].outfitId = outfit.id;
+
+// A manager with character-write: one model run suggests tags, then each item is written alone.
+for (const [itemId, tags] of Object.entries(suggestedTags)) {
+  await wardrobe?.setTags?.(villagerId, itemId, tags);
+}
+```
+
+### Capability API 1.840: wywołania pakietów respektują pamięć podręczną promptu połączenia
+
+Wywołanie `chatComplete` przez `api.runtime.languageModels` respektuje opcje połączenia **Włącz zapis promptu w pamięci podręcznej**, **Głębokość pamięci podręcznej** i **Rozszerzony zapis tokenów w pamięci podręcznej (1 godzina)**, tak jak każde inne wywołanie przez to połączenie. Sekcje 1.814 i 1.815 opisują wpływ każdego ustawienia na wywołanie pakietu.
+
+Przed 1.840 usługa Anthropic zapisywała oznaczone wywołanie nawet przy wyłączonej pamięci podręcznej połączenia, ale nigdy nie zapisywała nieoznaczonego, OpenRouter nie otrzymywał `cache_control` przy wywołaniu pakietu, Claude (Subscription) przyjmował godzinną pamięć podręczną połączenia tylko dla oznaczonych wywołań i nigdy nie przyjmował `"5m"`, a `cacheTtl` miało pierwszeństwo przed godzinną pamięcią podręczną połączenia. Pakiet nie wymaga zmian. Zadeklaruj 1.840 tylko wtedy, gdy polega na tym zachowaniu.
+
+### Capability API 1.839: garderoba
+
+`api.runtime.wardrobe` odczytuje garderobę zapisaną w karcie postaci lub persony. Brak `wardrobe` oznacza starszą wersję silnika. Agent aplikacji może zachowywać wybór ubrań we własnym zapisie bez zmiany wyborów czatu.
+
+- `list(ownerId)` zwraca elementy `{ id, name, kind, description, spriteFolder, pictures }`. `kind` to `"outfit"` lub `"form"`, `description` to tekst elementu, a `spriteFolder` to nazwa powiązanego folderu lub null, gdy go odłączono lub usunięto. Obrazy mają `index` i opcjonalne `label` z zapisanego podpisu, nigdy ścieżkę w magazynie. Nieznani właściciele zwracają pustą listę.
+- `readPicture(ownerId, itemId, index)` zwraca `{ base64, mimeType }` lub null, gdy obraz już nie istnieje. Te odczyty nie wymagają uprawnień.
+- `active(ownerId, { chatId })` odczytuje `{ outfit, form }` czatu z uprawnieniem `chat-read`. Brakujące czaty i nieaktualne identyfikatory elementów zwracają pola o wartości null.
+- `setActive(ownerId, { chatId, outfitId?, formId? })` zmienia wybory czatu z uprawnieniem `chat-write`. Pominięte pola pozostają bez zmian; null czyści pole. Każdy identyfikator musi wskazywać istniejący element odpowiedniego rodzaju. Narrator, Illustrator i sprite'y stosują nowy wybór od następnej odpowiedzi. Otwarty czat pokazuje go po ponownym wczytaniu czatu, co robi po każdej odpowiedzi, więc zmiana dokonana w trakcie tury (przez agenta śledzącego) pojawia się wraz z tą odpowiedzią; zmiana dokonana, gdy czat jest bezczynny, pojawia się przy następnej.
+
+`sprites.resolve` przyjmuje też `wardrobeItem`, identyfikator elementu. Jego istniejący folder ma pierwszeństwo przed `outfit`; nieznany element lub usunięty folder pozostawia zwykłe dopasowywanie stroju. Obowiązuje ta sama reguła folderu co w czacie: stroje pozwalają na zastępniki brakujących min, a forma pozostaje w swoim folderze dla rodziny sprite'ów, którą ten folder zawiera. Trasa klienta `/api/sprites/:ownerId/match` przyjmuje ten sam parametr.
+
+Na przykład agent aplikacji ubiera mieszkańca w "Strój przeciwdeszczowy" we własnym zapisie i pokazuje jego sprite z radosną miną w tym stroju. Jeśli żaden zapisany sprite nie pasuje, odczytuje obrazy garderoby jako obrazy referencyjne do generowania:
+
+```ts
+const { wardrobe, sprites } = context.api.runtime;
+const item = (await wardrobe?.list(villagerId))?.find((entry) => entry.name === "Rain gear");
+if (item) {
+  save.villagers[villagerId].outfitId = item.id;
+  const picture = await sprites?.resolve(villagerId, {
+    kind: "expression", expression: "happy", wardrobeItem: item.id,
+  });
+  if (picture?.source === "selected" || picture?.source === "library") return picture.sprite.url;
+  const references = (await Promise.all(item.pictures.map(({ index }) =>
+    wardrobe!.readPicture(villagerId, item.id, index),
+  ))).filter((image) => image !== null).map((image) => image.base64);
+  // Pass `referenceImages: references` when generating the missing happy picture.
+}
+```
+
+### Capability API 1.838: rekordy person zawierają kartę
+
+`runtime.resources.listPersonas()` i `createPersona()` zwracają personę tak, jak `listCharacters()` zwraca postać:
+
+- `data` to zapisana karta persony (obiekt CharacterData). Imię, opis, osobowość, scenariusz, przykładowy dialog i tagi znajdują się na jej najwyższym poziomie; historia postaci, wygląd, About Me, kolory, wygląd na obrazach i paski stanu (`personaStats`) znajdują się w `data.extensions`.
+- `comment`, `avatarPath`, `isActive` (zapisany tekst `"true"` / `"false"`), `createdAt` i `updatedAt` znajdują się w rekordzie.
+- `data.avatarPath` powtarza `avatarPath` rekordu, więc pakiet, który nadal odczytuje płaski wiersz, zachowuje rzeczywistą ścieżkę portretu. To kopia dla zgodności, a nie część karty: odczytuj `avatarPath` z rekordu.
+
+Przed 1.838 `data` było płaskim wierszem persony (`data.appearance`, `data.tags` jako tekst JSON). Odczytuj obie postacie danych, dając pierwszeństwo polom rekordu i `data.extensions.<key>`, żeby jedna wersja pakietu działała na starszych i nowszych wersjach silnika. Zapisy (`createPersona`, `updatePersona`) przyjmują te same pola co wcześniej.
 
 ### Capability API 1.835: przygotowywanie nagrań głosu z wyprzedzeniem
 
@@ -1584,7 +1712,11 @@ serwerom pakietów korzystać z kilku bibliotek silnika zamiast dołączać ich 
 - `runtime.persistence.patchChatMetadata(chatId, patch, { touchUpdatedAt })` to kolejkowana aktualizacja metadanych
   silnika: jedna kolejka na czat, wspólna z zapisami silnika, ochroną współdzielonego pokoju i numerami porządkowymi zapisów.
   Klucze z aktualizacji zastępują te klucze, a pozostałe pozostają bez zmian. `patch` może być funkcją bieżących metadanych.
-  Wewnątrz `withChatLock` dla tego samego czatu wykonuje się w ramach tej blokady. Tak jak `updateChatMetadata`,
+  Wewnątrz `withChatLock` dla tego samego czatu wykonuje się w ramach tej blokady: aktualizacje wykonywane w niej działają kolejno, każda odczytuje wynik
+  poprzedniej, a blokada kończy się, gdy wszystkie się zakończą. Aktualizacja, na którą czeka funkcja trwającej aktualizacji (na
+  przykład `await wardrobe.setActive(...)`), trafia przed zapis tej funkcji, więc zwracaj tylko zmienione
+  klucze. Aktualizacja uruchomiona w niej bez `await` nie ma ustalonej kolejności względem tego zapisu: poczekaj na jej zakończenie.
+  Tak jak `updateChatMetadata`,
   odrzuca nowe odwołanie do obrazu z Global Gallery, który już nie istnieje.
 - `runtime.persistence.appendMessages(chatId, messages)` dodaje wiadomości, każdą z pierwszym swipe'em, w jednej
   partii i je zwraca. `createChatNote` i `createChatInfluence` dodają notatkę lub jednorazowy wpływ z rozmowy do

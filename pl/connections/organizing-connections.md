@@ -4,13 +4,13 @@ Ten przewodnik opisuje, jak utrzymać porządek wśród kont i modeli na stronie
 
 ## Lista kont
 
-Pod sekcją **Domyślne** strona wymienia twoje konta w tabeli z kolumnami **Modele**, **Status** i **Saldo**. Sekcja **Na tym urządzeniu** zawiera [model wbudowany](local-model.md). Kliknij konto, żeby pokazać pod nim zapisane modele, i kliknij ponownie, żeby je zwinąć. Wiersz modelu pokazuje jego nazwę i plakietki, takie jak zadanie, które model wykonuje (**Main**, **Agenci**, **Obrazy**), **Własne ustawienia**, jego cenę albo **Plan** przy modelach wliczonych w subskrypcję. Konto lokalne albo na własnym serwerze może też pokazywać pozycję **Domyślny** z opisem "Dowolny model załadowany na serwerze", bez gwiazdki. Zobacz [Używanie dowolnego modelu załadowanego na serwerze](local-self-hosted.md#use-whatever-model-the-server-has-loaded).
+Pod sekcją **Model Main** strona pokazuje po jednej karcie na konto. Karta wymienia modele oznaczone gwiazdką, a u dołu ma opcje **Przeglądaj wszystkie modele (…)** i **Klucz, adres, saldo ›**. Sekcja **Na tym urządzeniu** zawiera [Sidecar](local-model.md), model wbudowany, oraz pozostałe składniki, które Marinara uruchamia na swoim komputerze. Wiersz modelu pokazuje jego nazwę i plakietki, takie jak zadanie, które model wykonuje (**Main**, **Agenci**, **Obrazy**), **dostrojony** przy modelu z własnymi ustawieniami, jego cenę albo **Plan** przy modelach wliczonych w subskrypcję. Konto lokalne albo na własnym serwerze może też pokazywać pozycję **Domyślny** z opisem "Dowolny model załadowany na serwerze", bez gwiazdki. Zobacz [Używanie dowolnego modelu załadowanego na serwerze](local-self-hosted.md#use-whatever-model-the-server-has-loaded).
 
-Nad tabelą:
+Nad kartami pojawiają się kolejne narzędzia, gdy lista się rozrasta:
 
-- **Wszystkie rodzaje** ogranicza listę do kont typu **Czat**, **Obrazy**, **Wideo** albo **Głos**.
-- Pole **Szukaj kont i modeli** filtruje listę w trakcie pisania.
-- Menu sortowania zawiera **Sortuj: Nazwa**, **Sortuj: Najwięcej modeli** i **Sortuj: Ostatnio zmienione**.
+- Pole **Szukaj kont i modeli** filtruje listę w trakcie pisania. Pojawia się, gdy masz około ośmiu modeli lub trzech kont.
+- **Wszystkie rodzaje** ogranicza listę do kont typu **Czat**, **Obrazy**, **Wideo** albo **Głos**. Pojawia się, gdy masz więcej niż jeden rodzaj konta.
+- **Według konta** / **Według folderu** pojawia się po utworzeniu folderu (zobacz [Foldery](#folders)).
 
 Niektóre konta sięgają do modeli kilku twórców, na przykład NanoGPT albo serwer proxy. Ich modele są zgrupowane pod nagłówkami takimi jak **via NanoGPT**.
 
@@ -32,15 +32,15 @@ Każde konto pokazuje ikonę swojej usługi. Ikony są dostarczane razem z aplik
 
 ## Modele oznaczone gwiazdką
 
-Gwiazdka oznacza modele, które chcesz szybko znajdować. Modele oznaczone gwiazdką są wymienione w grupie **Starred** (oznaczone gwiazdką) blisko góry każdego selektora modeli: w oknach **Model for** (model dla) w sekcji **Domyślne**, w oknie **Model for this chat** (model dla tego czatu) oraz w polach modelu w **Chat Settings** (ustawienia czatu) i w edytorze agenta.
+Gwiazdka oznacza modele, które chcesz szybko znajdować. Modele oznaczone gwiazdką są wymienione w grupie **Starred** (oznaczone gwiazdką) blisko góry każdego selektora modeli: w oknach **Model for** (model dla) na stronie **Zadania**, w oknie **Model for this chat** (model dla tego czatu) oraz w polach modelu w **Ustawienia czatu** i w edytorze agenta.
 
 Aby oznaczyć model gwiazdką, kliknij jego gwiazdkę w wierszu modelu albo na liście **Dodaj model** konta. Przydzielenie modelowi zadania też go zapisuje.
 
-Aby usunąć gwiazdkę, kliknij ją ponownie. Marinara usuwa model i przez kilka sekund pokazuje **Undo** (cofnięcie). Model zostaje, bez gwiazdki, gdy używa go czat, ma zadanie w sekcji **Domyślne**, ma własne ustawienia albo jest ostatnim modelem swojego konta. Komunikat podaje powód.
+Aby usunąć gwiazdkę, kliknij ją ponownie. Marinara usuwa model i przez kilka sekund pokazuje **Undo** (cofnięcie). Model zostaje, bez gwiazdki, gdy używa go czat, ma zadanie na stronie **Zadania**, ma własne ustawienia albo jest ostatnim modelem swojego konta. Komunikat podaje powód.
 
 ## Edycja i usuwanie modelu
 
-Kliknij wiersz modelu, żeby otworzyć okno **Edytuj model** ze wszystkimi jego ustawieniami. **Export model** (eksport modelu) zapisuje go do pliku (zobacz [Eksport i import](#export-and-import)). Aby przydzielić modelowi zadanie, kliknij to zadanie w sekcji **Domyślne** i wybierz tam model.
+Kliknij wiersz modelu, żeby otworzyć okno **Edytuj model** ze wszystkimi jego ustawieniami. **Export model** (eksport modelu) zapisuje go do pliku (zobacz [Eksport i import](#export-and-import)). Aby przydzielić modelowi zadanie, kliknij to zadanie na stronie **Zadania** (**Zadania ›** pod **Model Main**) i wybierz tam model.
 
 Na komputerze możesz przeciągnąć wiersz modelu na czat, żeby użyć tego modelu w czacie.
 
@@ -51,7 +51,7 @@ Kliknij **⋯** na końcu wiersza modelu albo kliknij wiersz prawym przyciskiem 
 | Działanie | Co robi |
 | --- | --- |
 | **Edytuj model** | Otwiera ustawienia modelu. |
-| **Ustaw jako domyślny dla…** | Przydziela modelowi zadanie, tak samo jak wybranie go w sekcji **Domyślne**. Znacznik zaznaczenia pokazuje zadania, które model już ma. |
+| **Ustaw jako domyślny dla…** | Przydziela modelowi zadanie, tak samo jak wybranie go na stronie **Zadania**. Znacznik zaznaczenia pokazuje zadania, które model już ma. |
 | **Przenieś na konto…** | Przenosi model do innego konta. Model używa wtedy klucza tamtego konta. Razem z nim przechodzą jego nazwa, obrazek, zadania i czaty, a opcje usługi wracają do ustawień domyślnych. |
 | **Przenieś do folderu** | Umieszcza model w folderze (zobacz [Foldery](#folders)). |
 | **Duplikuj** | Tworzy pełną kopię z tymi samymi ustawieniami i ją otwiera. |
@@ -74,13 +74,25 @@ W widoku **Według folderu** każdy folder wymienia swoje modele z nazwami ich k
 Funkcja Shuffle pozwala czatowi wybierać inny model przy każdej odpowiedzi. Przydaje się, gdy żądania mają się rozkładać na kilka usług albo modeli.
 
 1. Kliknij **⋯** na każdym modelu, który ma trafić do puli, i wybierz **Add to Shuffle**.
-2. W czacie otwórz okno **Model for this chat** z pola wiadomości albo **Chat Settings → Connection → Model** (ustawienia czatu, połączenie, model) i wybierz **Shuffle** (losowanie).
+2. W czacie otwórz okno **Model for this chat** z pola wiadomości albo **Ustawienia czatu → Connection → Model** (ustawienia czatu, połączenie, model) i wybierz **Shuffle** (losowanie).
 
 Każda odpowiedź losuje wtedy model z twojej puli Shuffle.
 
-Jeśli model wylosowany dla odpowiedzi zawiedzie, a **Main** ma model **If it fails** (jeśli zawiedzie), odpowiedź pisze ten model. Powiadomienie podaje model, który zawiódł, i krótki powód, na przykład "key rejected", "rate limited" albo "not found". Odpowiedź zachowuje małą etykietę **Fallback** (połączenie zapasowe). Dotknij jej albo wskaż ją kursorem, żeby znów zobaczyć tę samą informację.
+### Częstsze wybieranie niektórych modeli
 
-Wybór w oknie **Model for this chat** zmienia tylko ten czat. Aby zmienić model dla nowych czatów, ustaw **Main** w sekcji **Domyślne**.
+Każdy model w puli ma taką samą szansę, dopóki nie nadasz modelom wag. Użyj wag, gdy jeden model ma pisać większość odpowiedzi, a pozostałe mają je urozmaicać.
+
+1. Otwórz **Ustawienia → Zaawansowane → Funkcje** i włącz **Shuffle z wagami**.
+2. W czacie otwórz **Model dla tego czatu** i wybierz **Shuffle**.
+3. Wpisz wagę w polu obok każdego modelu w puli, a potem naciśnij <kbd>Enter</kbd> albo kliknij poza polem.
+
+Szansa modelu to jego waga podzielona przez sumę wszystkich wag. Przy wagach 1, 4 i 2 trzy modele piszą średnio odpowiednio 1, 4 i 2 z każdych 7 odpowiedzi. Procent obok każdego pola pokazuje ten udział. Model czekający na sprawdzenie lub taki, którego konto jest wyłączone albo wymaga klucza, pokazuje **Pominięto** zamiast procentu, ponieważ Shuffle go nie wybiera. Wskaż **Pominięto** kursorem, żeby zobaczyć powód.
+
+Nowy model zaczyna z wagą 1. Waga może być dowolną liczbą od 0,001 do 1000. Liczba spoza tego zakresu zmienia się na najbliższą dozwoloną, więc 0 staje się 0,001. Udział poniżej 0,1% jest pokazywany jako `<0.1%`. Aby usunąć model z puli, odznacz go. Po wyłączeniu **Shuffle z wagami** wagi zostają zachowane, ale nie są używane, a każdy model znów ma taką samą szansę.
+
+Jeśli model wylosowany dla odpowiedzi zawiedzie, a **Main** ma model **If it fails** (jeśli zawiedzie), odpowiedź pisze ten model. Powiadomienie podaje model, który zawiódł, i krótki powód, na przykład "key rejected", "rate limited" albo "not found", wraz z kodem błędu, jeśli usługa go przesłała. Odpowiedź zachowuje małą etykietę **Fallback** (połączenie zapasowe). Dotknij jej albo wskaż ją kursorem, żeby znów zobaczyć tę samą informację.
+
+Wybór w oknie **Model for this chat** zmienia tylko ten czat. Aby zmienić model dla nowych czatów, kliknij **Model Main** u góry strony Połączenia.
 
 ## W klasycznym układzie
 

@@ -1,31 +1,41 @@
 # Se connecter à un fournisseur d'IA
 
-Pour discuter, Marinara Engine a besoin d'un modèle d'IA. Tu peux ajouter un compte pour un service d'IA, coller sa clé API et choisir un modèle. Une clé API est un code secret fourni par le service, qui permet à Marinara d'utiliser ton compte chez lui. Traite-la comme un mot de passe. Tu peux aussi utiliser le [Built-in model](local-model.md) (modèle intégré), un petit modèle qui tourne sur ton ordinateur sans clé.
+Pour discuter, Marinara Engine a besoin d'un modèle d'IA. Tu peux ajouter un compte pour un service d'IA, coller sa clé API et choisir un modèle. Une clé API est un code secret fourni par le service, qui permet à Marinara d'utiliser ton compte chez lui. Traite-la comme un mot de passe. Marinara propose aussi **Sidecar**, le modèle intégré qui tourne sur l'ordinateur où Marinara s'exécute. Il n'a pas besoin de clé, mais il est conçu pour les tâches d'assistance, pas pour tes chats. Voir [Configuration de Sidecar](local-model.md).
+
+> **Est-ce gratuit ?** Marinara est gratuit. Le service d'IA ne l'est généralement pas : la plupart des services facturent ton utilisation ou demandent d'ajouter du crédit avant qu'une clé fonctionne. Pour commencer gratuitement :
+>
+> - **AI Horde** ne demande aucune inscription. Marinara remplit sa clé anonyme pour toi. Des bénévoles font tourner les modèles, donc les réponses peuvent attendre dans une file. Un compte AI Horde gratuit réduit l'attente.
+> - **OpenRouter** propose des modèles gratuits (avec l'étiquette **Modèles gratuits** dans la liste). Il te faut un compte gratuit et une clé, et OpenRouter limite le nombre de requêtes acceptées par les modèles gratuits par minute et par jour. Voir [Les limites d'OpenRouter](https://openrouter.ai/docs/api-reference/limits).
+> - **Sidecar** ne coûte rien, mais il est trop petit pour de bons chats ou du roleplay. Il sert aux tâches d'assistance, comme les trackers et les effets de scène.
 
 ## Ajouter un compte
 
 Avant de commencer, procure-toi une clé API auprès d'un service que tu veux utiliser. Après avoir choisi un service, l'étape de la clé propose un lien **Where do I find my key?** (où trouver ma clé ?). Voici les pages qu'il ouvre pour les services courants.
 
-- OpenRouter (propose des modèles gratuits) : `openrouter.ai/keys`
-- NanoGPT : `nano-gpt.com/api`
-- OpenAI : `platform.openai.com/api-keys`
-- Anthropic : `console.anthropic.com/settings/keys`
-- Google Gemini : `aistudio.google.com/apikey`
+- AI Horde (gratuit, fonctionne sans compte) : [aihorde.net/register](https://aihorde.net/register)
+- OpenRouter (propose des modèles gratuits) : [openrouter.ai/keys](https://openrouter.ai/keys)
+- LinkAPI : [linkapi.ai](https://linkapi.ai/)
+- NanoGPT : [nano-gpt.com/api](https://nano-gpt.com/api)
+- OpenAI : [platform.openai.com/api-keys](https://platform.openai.com/api-keys)
+- Anthropic : [console.anthropic.com/settings/keys](https://console.anthropic.com/settings/keys)
+- Google Gemini : [aistudio.google.com/apikey](https://aistudio.google.com/apikey)
 
-La plupart des services te demandent de créer un compte, et certains d'ajouter du crédit, avant qu'une clé fonctionne. Pour les autres services, voir [Fournisseurs d'IA pris en charge](providers-reference.md). Pour utiliser un modèle sur ton propre ordinateur sans clé, voir [Configuration du modèle intégré](local-model.md).
+La plupart des services te demandent de créer un compte, et certains d'ajouter du crédit, avant qu'une clé fonctionne. Pour les autres services, voir [Fournisseurs d'IA pris en charge](providers-reference.md). Pour utiliser un modèle sur ton propre ordinateur, voir [Connecter un modèle local ou auto-hébergé](local-self-hosted.md).
 
-1. Ouvre **Library → Connections** (Bibliothèque → Connexions). (Clique sur **Library** en haut à droite, puis sur **Connections**. Ou appuie sur <kbd>Ctrl</kbd>+<kbd>K</kbd> et tape `connections`.)
-2. Clique sur **Ajouter une connexion** (sur un téléphone, **Nouveau**). Une liste de services s'ouvre, classée dans **Texte**, **Image**, **Vidéo**, **Voix** et **Décision**. Pour un modèle de chat normal, reste dans **Texte**.
-3. Clique sur le service voulu. Tape dans **Search services** (rechercher des services) pour en trouver un qui n'est pas dans la liste.
-4. Colle ta clé dans **API key** (clé API). Clique sur le bouton en forme d'œil pour vérifier que tu l'as collée en entier.
-5. Clique sur **Connect** (connecter). Marinara teste la clé. Quand elle fonctionne, tu vois **Connected** avec le nombre de modèles trouvés.
-6. Sous **Trouvé dans … – utiliser pour :**, chaque ligne correspond à une tâche, comme **Principal** ou **Images**. Coche les tâches qui doivent utiliser le modèle trouvé par Marinara. Si le service n'a pas de liste de modèles, saisis l'ID du modèle dans la ligne. Clique sur **Terminé**, ou sur **Passer** pour garder le compte sans lui attribuer de tâche.
-7. La suite varie selon que tu as déjà un modèle Main (principal) ou non. Main, c'est la tâche qui consiste à écrire les réponses de tes chats.
-   - **Pas encore de modèle Main, ou tu as ouvert Add depuis un nouveau chat :** la fenêtre affiche les modèles du service. Les modèles **Recommended** (recommandés) sont en haut. Clique sur un modèle pour l'ajouter, ou tape un nom dans **Search or enter model ID…** (rechercher ou saisir un ID de modèle). Si tu ne sais pas lequel choisir, prends-en un **Recommended**. Tu pourras le changer plus tard. Laisse **Make … my Main model** (faire de … mon modèle Main) coché. Cette case ne s'affiche que si tu n'as aucun modèle Main. Si tu as ouvert Add depuis un nouveau chat et que tu as déjà un modèle Main, un bouton **Set … as Main** (définir … comme Main) s'affiche à la place. Clique ensuite sur **Done** (terminé), ou sur **Start chatting** (commencer à discuter) depuis un nouveau chat.
-   - **Tu as ouvert l'ajout depuis un sélecteur de tâche :** la fenêtre se ferme et Marinara te ramène à cette tâche, avec le nouveau modèle dans sa liste.
-   - **Tu as déjà un modèle Main :** la fenêtre se ferme et un message indique que le compte a été ajouté, avec son nombre de modèles. Pour ajouter d'autres modèles, clique sur **⋯** sur le compte et choisis **Add model** (ajouter un modèle).
+1. Ouvre **Bibliothèque → Connexions**. (Clique sur **Bibliothèque** en haut à droite, puis sur **Connexions**. Ou appuie sur <kbd>Ctrl</kbd>+<kbd>K</kbd> et tape `connections`. Sur un téléphone ou une tablette, touche le titre dans la barre du haut pour chercher.)
+2. Clique sur **Nouvelle connexion** (sur un téléphone, **Nouveau**). Une liste de services s'ouvre : **Recommandé** d'abord, puis **Abonnements**, **Auto-hébergé** et **Services A–Z**. Les onglets en haut (**Texte**, **Image**, **Vidéo**, **Voix**, **Décision** et **Musique**) filtrent la liste. **Texte** regroupe les services de chat.
+3. Clique sur le service voulu ou tape dans **Rechercher des services**. Tant que tu n'as pas de compte de chat, l'onglet **Texte** ne liste que les services **Recommandé**. Clique sur **Afficher tous les services** pour voir les autres.
+4. Colle ta clé dans **Clé API**. Clique sur le bouton en forme d'œil pour vérifier que tu l'as collée en entier. Pour **AI Horde**, la clé anonyme est déjà remplie.
+5. Clique sur **Connecter**. Marinara teste la clé et lit la liste des modèles du service.
+6. Une carte indique **… est connecté**. Sous **Trouvé dans … – à utiliser pour :**, chaque ligne correspond à une tâche, comme **Principal** ou **Images**. Principal, c'est la tâche qui consiste à écrire les réponses de tes chats. Coche les tâches qui doivent utiliser le modèle trouvé par Marinara. Si le service n'a pas de liste de modèles, saisis l'ID du modèle dans la ligne.
+7. Clique sur **Terminé**. Un message indique les tâches que le compte assure désormais, avec **Annuler**. Ou clique sur **Passer pour l'instant** pour garder le compte sans lui attribuer de tâche.
 
-La page Connections affiche ton compte. **Connected**, à l'étape 5, veut déjà dire que la clé fonctionne. Si le nouveau modèle est ton modèle Main, démarre un chat et envoie un message : une réponse veut dire que tout fonctionne. Si tu avais déjà un modèle Main, les nouveaux chats l'utilisent toujours. Pour utiliser le nouveau compte, ajoute-lui un modèle (**⋯** → **Add model**), puis choisis ce modèle pour un chat ou une tâche (voir [Choisir le modèle de chaque tâche](#choosing-the-model-for-each-job)).
+Ce que tu vois : la page Connexions affiche la carte du compte, et **Modèle principal**, en haut, affiche le modèle qui écrit tes réponses. Démarre un chat et envoie un message : une réponse veut dire que tout fonctionne.
+
+Deux autres endroits ouvrent la même fenêtre, avec une fin différente :
+
+- **Depuis un nouveau chat**, la fenêtre affiche les modèles du service après **Connecter**. Les modèles **Recommandé** sont en haut. Clique sur l'un d'eux ou tape un nom dans **Rechercher ou saisir un ID de modèle…**, puis clique sur **Commencer à discuter**. Le chat utilise ce modèle. **Faire de … mon Main** (ou **Définir … comme Main**) en fait aussi ton modèle Main.
+- **Depuis la liste des modèles d'une tâche**, la fenêtre te ramène à cette tâche, avec le nouveau modèle dans sa liste.
 
 Si ça n'a pas marché :
 
@@ -38,11 +48,23 @@ Si ça n'a pas marché :
 Clique sur **More options** (plus d'options) à l'étape de la clé pour afficher ces champs. Laisse-les vides, sauf si tu en as besoin.
 
 - **Name (optional)** (nom, facultatif) : le nom affiché sur la page Connections. Vide, c'est le nom du service. Un deuxième compte pour le même service reçoit les 4 derniers caractères de sa clé, par exemple `OpenAI · …a1b2`.
-- **Address** (adresse) : l'endroit où Marinara envoie les requêtes. Quand ce champ est vide, Marinara utilise l'adresse propre au service. Ne le remplis que pour un proxy, une passerelle ou un serveur que tu fais tourner toi-même. Les services qui passent par une identification sur ton ordinateur ne l'affichent pas.
+- **Adresse** : l'endroit où Marinara envoie les requêtes. Quand ce champ est vide, Marinara utilise l'adresse propre au service. Ne le remplis que pour un proxy, une passerelle ou un serveur que tu fais tourner toi-même. Les services qui passent par une identification sur ton ordinateur ne l'affichent pas. Pour un service qui utilise le format de chat d'OpenAI, une adresse complète se terminant par `/chat/completions` fonctionne aussi. Marinara utilise la partie qui précède pour chaque requête.
 - **Requests per minute** (requêtes par minute) : ralentit Marinara sur ce compte. Vide veut dire sans limite. Les valeurs autorisées vont de 1 à 600.
 - **Parallel jobs** (tâches en parallèle) : le nombre de requêtes exécutées en même temps. Vide veut dire sans limite, sauf pour un compte Custom sur ton propre ordinateur ou ton réseau domestique (ou un compte marqué comme auto-hébergé), où un champ vide signifie deux requêtes à la fois. Les valeurs autorisées vont de 1 à 16. Dans **Edit account** (modifier le compte), ce même réglage s'appelle **Parallel requests** (requêtes en parallèle). Quand des requêtes attendent une place, elles passent dans l'ordre des tâches : les agents qui s'exécutent avant la réponse, puis la réponse, puis les agents qui s'exécutent en parallèle ou après elle, puis tout le reste. Avec deux requêtes simultanées ou plus, la réponse trouve toujours une place libre.
 
 Certains services utilisent une identification sur ton ordinateur au lieu d'une clé. Ils affichent l'étiquette **Sign in** (se connecter) et n'ont pas de champ de clé. Voir [Connexions par abonnement Claude, ChatGPT et Grok](subscription-clis.md). Pour un serveur sur ton propre ordinateur, voir [Connecter un modèle local ou auto-hébergé](local-self-hosted.md). Après un test raté, **Continue anyway** (continuer quand même) apparaît. Ce bouton enregistre le compte sans test réussi.
+
+### Ajouter un compte Musique et effets sonores
+
+Un compte **Musique et effets sonores** compose de la musique et des effets sonores pour Game Mode, les **Indices sonores** de Roleplay et des agents comme Gacha Forge. Il est distinct des comptes de synthèse vocale qui lisent les messages à voix haute.
+
+1. Dans **Bibliothèque → Connexions**, clique sur **Nouvelle connexion**, puis sur l'onglet **Musique**. La liste affiche **ElevenLabs**, **SunoAPI** et **Serveur de musique personnel**.
+2. Clique sur ton service.
+3. Colle sa clé API. Pour **Serveur de musique personnel**, saisis d'abord l'**Adresse du serveur**. Sa clé est facultative.
+4. Clique sur **Connecter**. Marinara enregistre le compte sans tester la clé. Les effets sonores sont activés. La musique est activée pour **ElevenLabs** et **Serveur de musique personnel**. La musique de SunoAPI reste désactivée tant que tu n'as pas ajouté son URL de rappel à l'étape suivante. Avec **ElevenLabs**, la fenêtre se ferme et le compte est prêt.
+5. Avec **SunoAPI** ou **Serveur de musique personnel**, l'éditeur de modèle du compte s'ouvre. Pour SunoAPI, saisis l'**URL de rappel pour la musique SunoAPI** et active **Génération de musique**. Pour ton propre serveur, choisis le **Format de l'API de génération** et saisis les chemins des points d'accès. Puis enregistre.
+
+Ton premier compte Musique et effets sonores devient le compte par défaut, utilisé par **Utiliser la connexion Musique et effets sonores par défaut** dans la configuration de Game Mode. Pour vérifier la clé, ouvre le modèle du compte avec **Modifier le modèle** et clique sur **Générer une musique de test**. Chaque morceau de test peut être payant auprès de ton service. Pour les détails de chaque service, voir [Musique et effets sonores](providers-reference.md#music--sound-effects).
 
 ### Démarrer un chat sans compte
 
@@ -50,42 +72,50 @@ Si tu démarres un chat avant d'avoir un modèle, Marinara ouvre d'abord la fen�
 
 ## La page Connections
 
-Les comptes se gèrent sur la page **Connections** (**Library → Connections**). De haut en bas, elle affiche :
+Les comptes se gèrent sur la page **Connexions** (**Bibliothèque → Connexions**). Le titre indique combien de comptes et de modèles tu as. De haut en bas, elle affiche :
 
-- **Import** (importer, charge un fichier de compte) et **Add connection**.
-- **All kinds** (tous les types), qui limite la liste aux comptes **Chat**, **Images**, **Video** (vidéo) ou **Voice**, une zone de recherche (**Search accounts and models** (rechercher des modèles et des comptes)) et le menu de tri.
-- **Defaults** (tâches), l'encadré qui indique quel modèle s'occupe de chaque tâche. Voir [Choisir le modèle de chaque tâche](#choosing-the-model-for-each-job).
-- Le tableau des comptes, avec les colonnes **Models** (modèles), **Status** (statut) et **Balance** (solde). **On this device** (sur cet appareil) liste le [modèle intégré](local-model.md). Clique sur un compte pour afficher ses modèles enregistrés en dessous.
+- **Importer** (charger un fichier de compte), le bouton d'export et **Nouvelle connexion** (sur un téléphone, **Nouveau**).
+- **Modèle principal** : le modèle qui écrit tes réponses. Clique dessus pour en choisir un autre. En dessous, une phrase indique les tâches qui utilisent Principal et celles qui ont leur propre modèle, avec **Tâches ›**. **Tâches ›** ouvre la page **Tâches** (voir [Choisir le modèle de chaque tâche](#choosing-the-model-for-each-job)). Si une tâche a besoin d'un modèle, la ligne indique combien **nécessitent ton attention**.
+- Une carte par compte. Elle liste les modèles que tu as ajoutés aux favoris, avec les tâches de chacun (comme **Principal** ou **Agents**). **Parcourir les … modèles**, en bas de la carte, ouvre la liste complète du compte. **Clé, adresse, solde ›** (ou **Corriger la clé** quand elle manque) ouvre la page du compte. Une carte n'affiche **Clé requise** ou **Désactivé** que si quelque chose ne va pas.
+- **Sur cet appareil** : [Sidecar](local-model.md) et les autres composants que Marinara peut exécuter sur son propre ordinateur, comme un modèle vocal. Ceux que tu n'as pas configurés se trouvent derrière **… de plus sur cet appareil**.
 
-Chaque compte dispose d'un bouton **⋯** avec **Edit account** (modifier le compte), **Replace key** (remplacer la clé) et **Add model**. **Edit account** contient aussi **Test account** (tester le compte), **Use this account** (utiliser ce compte ; désactive-le pour arrêter de l'utiliser sans le supprimer) et les [champs facultatifs](#optional-account-fields). Pour regrouper les comptes dans des dossiers, voir [Organiser les connexions](organizing-connections.md).
+D'autres outils apparaissent à mesure que ta liste grandit. **Rechercher des comptes et des modèles** apparaît dès que tu as environ huit modèles ou trois comptes. **Tous les types** (**Chat**, **Images**, **Vidéo** ou **Voix**) apparaît dès que tu as plusieurs types de comptes. **Par compte** / **Par dossier** apparaît dès que tu crées un dossier.
+
+Chaque compte dispose d'un bouton **⋯** avec **Modifier le compte**, **Remplacer la clé** et **Ajouter un modèle**. **Modifier le compte** contient aussi **Tester le compte**, **Utiliser ce compte** (désactive-le pour arrêter de l'utiliser sans le supprimer) et les [champs facultatifs](#optional-account-fields). Pour regrouper les modèles dans des dossiers, voir [Organiser les connexions](organizing-connections.md).
 
 Un **compte**, c'est une clé, une identification ou une adresse enregistrée pour un service. Si tu utilises deux clés pour le même service, tu as deux comptes. Un **modèle** est un modèle d'IA que tu as enregistré depuis un compte. Chaque modèle enregistré garde ses propres réglages.
 
 ## Choisir le modèle de chaque tâche
 
-Une tâche, c'est quelque chose qu'un modèle fait pour toi. L'encadré **Defaults** les liste :
+Une tâche, c'est quelque chose qu'un modèle fait pour toi. Pour les voir toutes, clique sur **Tâches ›** sous **Modèle principal** sur la page Connexions. La page **Tâches** liste toutes les tâches avec leur fonction :
 
-| Groupe | Tâches |
+| Tâche | Fonction |
 | --- | --- |
-| **Chat** | **Main** écrit les réponses dans tes chats. **Agents** fait tourner les agents d'assistance. **Impersonate** écrit à ta place. |
-| **Omnibar** | **Professor Mari** et **Quick answers** (réponses rapides). |
-| **Pictures & sound** (images et son) | **Images**, **Video** (vidéo), **Voix** et **Dictée** quand elle est disponible. |
-| **Behind the scenes** (en coulisses) | **Decision** (décision), **Embeddings** et **Image reading** (lecture d'images). |
+| **Principal** | Écrit les réponses dans tes chats |
+| **Agents** | Exécute les tâches des agents en arrière-plan |
+| **Incarner** | Écrit un message à ta place quand tu le demandes |
+| **Professor Mari** | Te répond dans le chat de Professor Mari |
+| **Réponses rapides** | Répond aux questions courtes dans la recherche |
+| **Images**, **Vidéo**, **Voix** | Dessine des images, crée des clips vidéo, lit les réponses à voix haute |
+| **Dictée** | Transforme tes paroles en texte |
+| **Décision** | Petites vérifications oui/non pour les agents et Illustrator |
+| **Embeddings** | Retrouve les anciens messages et le lore par leur sens |
+| **Lecture d'images** | Décrit les images que tu envoies |
 
-Chacune affiche le modèle qui s'occupe de cette tâche, ou ce que fait la tâche sans modèle, par exemple **Follows Main** (suit Main) ou **Off** (désactivé). Une tâche qui a besoin d'un modèle affiche **Not set** (non défini), et l'encadré compte celles qui demandent ton attention. Clique sur **Defaults** pour replier l'encadré.
+La page les classe dans **Modèle principal**, **Modèle propre** (les tâches qui ont leur propre modèle), **Suit une autre tâche** (la plupart utilisent Principal) et **Désactivé ou non configuré**. Une tâche n'a besoin de son propre modèle que si elle doit utiliser autre chose que Principal.
 
-Pour changer le modèle d'une tâche, clique dessus. La fenêtre **Model for** (modèle pour) de cette tâche s'ouvre, sauf pour trois lignes. **Decision** et **Embeddings** ouvrent leurs propres contrôles (voir [Modèles de décision](decision-models.md) et [Fournisseurs d'IA pris en charge](providers-reference.md#embeddings)). **Dictation (Speech to Text)** ouvre la configuration de la reconnaissance vocale.
+Pour changer le modèle d'une tâche, clique dessus sur la page **Tâches**. La fenêtre **Modèle pour** cette tâche s'ouvre. Pour **Décision** et **Embeddings**, voir aussi [Modèles de décision](decision-models.md) et [Fournisseurs d'IA pris en charge](providers-reference.md#embeddings). **Dictée** ouvre la configuration de la reconnaissance vocale.
 
 Dans **Model for** :
 
 1. Regarde la liste.
 2. Clique sur un modèle. La liste l'affiche sous **Now** (actuel), puis tes modèles **Starred** (favoris), puis tes modèles enregistrés, classés par compte. **All models** (tous les modèles), sous un compte, ouvre sa liste complète. Tape dans **Search all models or paste a model ID** (rechercher dans tous les modèles ou coller un ID de modèle) pour chercher dans tous les comptes à la fois. Inutile d'enregistrer un modèle d'abord.
 
-**If it fails** (en cas d'échec), en haut de la fenêtre, choisit un second modèle qui répond quand le premier échoue. **Add account**, en bas, ouvre la fenêtre d'ajout.
+**En cas d'échec**, en haut de la fenêtre, choisit un second modèle qui répond quand le premier échoue. **Ajouter un compte**, en bas, ouvre la fenêtre **Ajouter un compte**.
 
 ### Quand une fonction a besoin d'un modèle
 
-Une fonction qui ne peut pas marcher sans un certain type de modèle affiche une étiquette **Needs an image model** (ou son équivalent pour la vidéo, l'audio, la décision ou le chat). Tu la vois sur la carte de l'agent sur la page **Agents**, dans **Chat Settings** (réglages du chat), dans l'éditeur d'agent et dans les fenêtres d'images et de vidéo. Clique sur **Set up** (configurer) à côté, puis choisis un modèle ou clique sur **Add account**. L'étiquette disparaît dès que la tâche a un modèle.
+Une fonction qui ne peut pas marcher sans un certain type de modèle affiche une étiquette **Nécessite un modèle d'image** (ou son équivalent pour la vidéo, l'audio, la décision ou le chat). Tu la vois sur la carte de l'agent sur la page **Agents**, dans **Réglages du chat**, dans l'éditeur d'agent et dans les fenêtres d'images et de vidéo. Clique sur **Configurer** à côté, puis choisis un modèle ou clique sur **Ajouter un compte**. L'étiquette disparaît dès que la tâche a un modèle.
 
 ## Tester un compte
 
@@ -93,12 +123,12 @@ Une fonction qui ne peut pas marcher sans un certain type de modèle affiche une
 
 ## Choisir un modèle pour un seul chat
 
-Un nouveau chat utilise ton modèle **Main**. Pour donner un autre modèle à un chat, clique sur le bouton du modèle dans la zone de saisie du chat (l'icône de lien, qui porte le nom du modèle actuel), ou utilise le champ **Model** (modèle) dans **Chat Settings → Connection** (réglages du chat → connexion). Les deux ouvrent **Model for this chat** (modèle pour ce chat) :
+Un nouveau chat utilise ton modèle **Principal**. Pour donner un autre modèle à un chat, clique sur le bouton du modèle dans la zone de saisie du chat (l'icône de lien, qui porte le nom du modèle actuel), ou utilise le champ **Modèle** dans **Réglages du chat → Connexion**. Les deux ouvrent **Modèle pour ce chat** :
 
-- **Now** indique le modèle qu'utilise le chat. **This chat only** (ce chat uniquement) veut dire que le chat a son propre choix. **follows Main** (suit Main) veut dire qu'il utilise Main.
+- **Actuel** indique le modèle qu'utilise le chat. **Ce chat uniquement** veut dire que le chat a son propre choix. **comme Main** veut dire qu'il utilise Main.
 - **Recent** (récents) et **Starred** listent tes modèles par compte.
 - **Search models or paste an ID…** (rechercher des modèles ou coller un ID) cherche dans tous les comptes. **Browse** (parcourir) ouvre la liste complète d'un compte.
-- **Follow Main** (suivre Main) efface le choix propre au chat. **Shuffle** (mélange) choisit un modèle différent à chaque fois.
+- **Comme Main** efface le choix propre au chat. **Shuffle** choisit un modèle différent à chaque fois.
 
 Un choix ne change que ce chat. Le message qui suit un choix propose **Make it my Main model** (en faire mon modèle Main) et **Undo** (annuler). En Game Mode, le champ s'intitule **Game Master model** (modèle du maître du jeu).
 
@@ -106,7 +136,7 @@ Un choix ne change que ce chat. Le message qui suit un choix propose **Make it m
 
 Si un test ou un message échoue, commence par vérifier ces points :
 
-- Une clé erronée ou expirée. Clique sur **⋯** sur le compte, choisis **Replace key** (remplacer la clé) et colle à nouveau la clé. Un compte sans clé affiche **Needs key**.
+- Une clé erronée ou expirée. Clique sur **⋯** sur le compte, choisis **Remplacer la clé** et colle à nouveau la clé. Un compte sans clé affiche **Clé requise**.
 - Un compte désactivé. Il affiche **Off**. Clique sur **⋯**, choisis **Edit account** et active **Use this account**.
 - Une clé venant d'un autre service. Chaque service exige sa propre clé.
 - Une **Address** bloquée. Vide, elle utilise l'adresse propre au service.

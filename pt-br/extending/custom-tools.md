@@ -4,7 +4,7 @@ Uma ferramenta personalizada (também chamada de função) permite que a IA exec
 
 A chamada de funções significa que a IA pede ao aplicativo que execute uma ação e depois usa o resultado na resposta. Marinara já vem com ferramentas integradas, como rolagens de dados, busca em lorebook e atualizações do estado do jogo. As suas ferramentas personalizadas funcionam ao lado delas. Uma ferramenta personalizada não fica presa a um card de personagem. Você a ativa em um chat ou a anexa a um agente (um ajudante que roda junto com o seu chat).
 
-> **Observação:** as ferramentas precisam de uma conexão que tenha suporte a elas. As conexões de assinatura do Claude e do Grok ignoram definições de ferramentas, então **Chat Settings** (configurações do chat) mostra um aviso e desativa os controles de ferramentas para elas. Os comandos de texto e as tags de dados continuam funcionando.
+> **Observação:** as ferramentas precisam de uma conexão que tenha suporte a elas. As conexões de assinatura do Claude e do Grok ignoram definições de ferramentas, então **Configurações do chat** mostra um aviso e desativa os controles de ferramentas para elas. Os comandos de texto e as tags de dados continuam funcionando.
 
 ## Criar uma ferramenta
 
@@ -148,26 +148,26 @@ Assim, uma ferramenta personaliza o resultado sem que a IA precise passar todos 
 
 Criar uma ferramenta não faz a IA usá-la. Você também precisa ativar o uso de ferramentas no chat.
 
-1. Abra um chat e depois abra **Chat Settings**.
+1. Abra um chat e depois abra **Configurações do chat**.
 2. Abra a seção **Function Calling** (chamada de funções), que tem o ícone de chave inglesa.
-3. Ative **Enable Tool Use** (permitir o uso de ferramentas). A descrição dela diz **Allow AI to call functions (dice rolls, game state, etc.)**. Em um chat novo, ela vem desativada.
+3. Ative **Permitir que o modelo use ferramentas**. A descrição dela diz **Allow AI to call functions (dice rolls, game state, etc.)**. Em um chat novo, ela vem desativada.
 4. Confira se funciona: pergunte à IA algo que a sua ferramenta responde, como "What are your store hours?" no exemplo de `store_hours`. A resposta deve usar o texto da ferramenta.
 
-Com **Enable Tool Use** ativado e nada adicionado abaixo dele, o chat pode usar todas as ferramentas ativadas globalmente que sejam compatíveis com ele: as ferramentas integradas e cada ferramenta personalizada cujo botão liga/desliga está ativado em **Biblioteca → Ferramentas personalizadas**. Os chats de Game também precisam de **Let the GM search lore** (permitir que o GM busque lore) para `search_lorebook`.
+Com **Permitir que o modelo use ferramentas** ativado e nada adicionado abaixo dele, o chat pode usar todas as ferramentas ativadas globalmente que sejam compatíveis com ele: as ferramentas integradas e cada ferramenta personalizada cujo botão liga/desliga está ativado em **Biblioteca → Ferramentas personalizadas**. Os chats de Game também precisam de **Let the GM search lore** (permitir que o GM busque lore) para `search_lorebook`.
 
-> **Observação:** Algumas ferramentas integradas ficam desativadas até você marcá-las, mesmo com **Enable Tool Use** ativado. `web_fetch` é uma delas, porque permite que a IA escolha qual endereço web ler. As ferramentas do Spotify funcionam da mesma forma.
+> **Observação:** Algumas ferramentas integradas ficam desativadas até você marcá-las, mesmo com **Permitir que o modelo use ferramentas** ativado. `web_fetch` é uma delas, porque permite que a IA escolha qual endereço web ler. As ferramentas do Spotify funcionam da mesma forma.
 
 Para limitar um chat a um conjunto escolhido:
 
-1. Clique em **Add Functions** (adicionar funções). Abre-se um seletor com um campo de busca que procura só pelo nome das ferramentas.
+1. Clique em **Adicionar funções**. Abre-se um seletor com um campo de busca que procura só pelo nome das ferramentas.
 2. Marque as ferramentas que quiser. A lista mistura ferramentas integradas e personalizadas.
-3. Clique em **Add Selected** (adicionar selecionadas).
+3. Clique em **Adicionar selecionadas**.
 
-Depois que você adiciona qualquer ferramenta, só essas ferramentas funcionam naquele chat. **New Custom Function** (nova função personalizada), no seletor, leva direto ao editor de ferramentas.
+Depois que você adiciona qualquer ferramenta, só essas ferramentas funcionam naquele chat. **Nova função personalizada**, no seletor, leva direto ao editor de ferramentas.
 
 Os chats de Game podem usar uma conexão separada para o planejamento de ferramentas. Veja [Planejamento opcional de ferramentas e buscas de lore](../game/getting-started.md#optional-tool-planning-and-lore-searches) para saber o custo e o funcionamento.
 
-Se não funcionou: confirme que **Enable Tool Use** está ativado, que a ferramenta está na lista do chat, se você adicionou ferramentas específicas, e que o botão liga/desliga da ferramenta em **Biblioteca → Ferramentas personalizadas** está ativado. Uma **Description** mais clara e descrições de parâmetros mais claras ajudam a IA a decidir quando chamá-la.
+Se não funcionou: confirme que **Permitir que o modelo use ferramentas** está ativado, que a ferramenta está na lista do chat, se você adicionou ferramentas específicas, e que o botão liga/desliga da ferramenta em **Biblioteca → Ferramentas personalizadas** está ativado. Uma **Description** mais clara e descrições de parâmetros mais claras ajudam a IA a decidir quando chamá-la.
 
 ## Anexar ferramentas a um agente
 
@@ -177,7 +177,7 @@ Você também pode dar uma ferramenta a um agente, em vez de a um chat.
 2. Abra o grupo **Tools / Function Calling** dele.
 3. Ative as ferramentas que esse agente pode usar.
 
-Você ainda precisa ativar **Enable Tool Use** na seção **Function Calling** do chat. O rodapé do editor de agentes lembra você disso. Para agentes em geral, veja [Como criar agentes personalizados](../agents/custom-agents.md).
+Você ainda precisa ativar **Permitir que o modelo use ferramentas** na seção **Function Calling** do chat. O rodapé do editor de agentes lembra você disso. Para agentes em geral, veja [Como criar agentes personalizados](../agents/custom-agents.md).
 
 ## Exportar e importar ferramentas
 

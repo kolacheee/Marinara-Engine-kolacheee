@@ -16,7 +16,7 @@ Bevor du loslegst: Lies [Agenten: KI-Helfer für deine Chats](agents-overview.md
 8. Schreib die Anweisungen des Agenten unter **Prompt Template** (Prompt-Vorlage).
 9. Klick oben im Editor auf **Save** (Speichern) oder drück <kbd>Ctrl</kbd>+<kbd>S</kbd>.
 
-Der Agent erscheint jetzt unter **Your agents** (Deine Agenten) auf der Seite **Agents**. Zum Einsetzen öffnest du einen Chat, gehst zu **Chat Settings** (Chat-Einstellungen), schaltest **Enable Agents** (Agenten aktivieren) ein und fügst den Agenten aus **Custom Agents** hinzu.
+Der Agent erscheint jetzt unter **Your agents** (Deine Agenten) auf der Seite **Agents**. Zum Einsetzen öffnest du einen Chat, gehst zu **Chat-Einstellungen**, schaltest **Agenten aktivieren** ein und fügst den Agenten aus **Custom Agents** hinzu.
 
 ## Pipeline Phase
 
@@ -88,9 +88,9 @@ Weitere Typen, jeweils mit eigener Fähigkeit:
 
 ### Steuerelemente für Bildagenten in einem Chat
 
-Ein Agent mit der Fähigkeit **Image generation** erhält unter **Chat Settings → Agents → Custom Agents** zwei zusätzliche Steuerelemente.
+Ein Agent mit der Fähigkeit **Image generation** erhält unter **Chat-Einstellungen → Agents → Custom Agents** zwei zusätzliche Steuerelemente.
 
-- **Image model** (Bildmodell): überschreibt nur für diesen Agenten in diesem Chat die Bildverbindung. Belass es auf **Agent default** (Agent-Standard), um die eigene Einstellung des Agenten zu behalten. Der **Image Style** des Chats gilt auch für Bilder eigener Agenten.
+- **Image model** (Bildmodell): überschreibt nur für diesen Agenten in diesem Chat die Bildverbindung. Belass es auf **Agent default** (Agent-Standard), um die eigene Einstellung des Agenten zu behalten. Der **Bildstil** des Chats gilt auch für Bilder eigener Agenten.
 - **Camera button**: erzeugt sofort ein Bild, ohne auf Aktivierungs-Schlüsselwörter zu warten. Lehnt die Vorlage des Agenten es ab, einen Prompt zu schreiben, erhältst du statt eines Bildes eine Fehlermeldung.
 
 ## Activation Keywords
@@ -109,7 +109,7 @@ Herunterladbare Agenten haben denselben Abschnitt. Siehe [Aktivierungs-Schlüsse
 Ein Agent kann Tools aufrufen: Funktionen, die die KI ausführt, um etwas abzurufen oder zu ändern, und deren Ergebnis sie anschließend zurückliest. Das nennt sich auch Function Calling.
 
 1. Öffne im Agent-Editor **Tools / Function Calling** und schalte jedes Tool ein, das du willst. Die Liste enthält mitgelieferte Tools und deine eigenen. Wie du eines baust, steht unter [Eigene Tools](../extending/custom-tools.md).
-2. Öffne in den **Chat Settings** den Bereich **Function Calling** und schalte **Enable Tool Use** (Tool-Nutzung aktivieren) ein. Ohne diese Einstellung bleiben die Tools des Agenten aus.
+2. Öffne in den **Chat-Einstellungen** den Bereich **Function Calling** und schalte **Modell darf Tools nutzen** ein. Ohne diese Einstellung bleiben die Tools des Agenten aus.
 
 Importierte Agenten bekommen nie Tool-Zugriff. Sieh dir einen importierten Agenten an und wähle seine Tools dann selbst aus.
 
@@ -130,7 +130,7 @@ Fügt jemand den Agenten einem Chat hinzu, listet ein Dropdown-Menü **Prompt Mo
 - **Model override** (Modell überschreiben): Nutze für diesen Agenten ein anderes Modell, zum Beispiel ein günstigeres. Bleibt das Feld leer, nutzt er das Modell des Chats. Der Agent sendet die auf dieser Verbindung gespeicherten Generierungsparameter. Siehe [Parameter für Agenten](../prompts/generation-parameters.md#parameters-for-agents).
 - **Agent Budget** (Agent-Budget): **Context Size** gibt an, wie viele der letzten Nachrichten der Agent liest (Standard 5). **Max Output Tokens** ist der für die Ausgabe reservierte Platz (Standard 4.096, von 128 bis 32.768).
 - **Add as Prompt Section** (Als Prompt-Abschnitt hinzufügen): stellt die jüngste Ausgabe des Agenten als Abschnitt bereit, den du in ein Prompt-Preset einfügen kannst.
-- **Kontextquellen**: was der Agent neben seinen Anweisungen liest. **Charaktere** und **Persona** bieten jeweils drei Möglichkeiten: **Aus**, **Full card** oder **Public Face**. **Public Face** sendet nur den Namen und das Feld **Public Face** der Karte. Ist dieses Feld leer, wird nur der Name gesendet. Wie du es ausfüllst, steht unter [Tab „Card“](../characters/creating-and-editing-characters.md#card-tab). Teilen sich mehrere Agenten eine Anfrage, wird für jede Quelle die umfangreichste ihrer Einstellungen genutzt: zuerst **Full card**, dann **Public Face**, dann **Aus**.
+- **Kontextquellen**: was der Agent neben seinen Anweisungen liest. **Charaktere** und **Persona** bieten jeweils drei Möglichkeiten: **Aus**, **Vollständige Karte** oder **Öffentliche Zusammenfassung**. **Öffentliche Zusammenfassung** sendet nur den Namen und das Feld **Öffentliche Zusammenfassung** der Karte. Ist dieses Feld leer, wird nur der Name gesendet. Wie du es ausfüllst, steht unter [Tab „Card“](../characters/creating-and-editing-characters.md#card). Teilen sich mehrere Agenten eine Anfrage, wird für jede Quelle die umfangreichste ihrer Einstellungen genutzt: zuerst **Vollständige Karte**, dann **Öffentliche Zusammenfassung**, dann **Aus**.
 
 Makros wie `{{user}}` und `{{char}}` funktionieren in der **Prompt Template**. Siehe [Makros](../prompts/macros.md).
 
@@ -151,7 +151,7 @@ Dieser Agent schreibt jede Antwort in britisches Englisch um.
    ```
 
 5. Klick auf **Save**.
-6. Öffne einen Roleplay-Chat, schalte in den **Chat Settings** **Enable Agents** ein und füge den Agenten aus **Custom Agents** hinzu.
+6. Öffne einen Roleplay-Chat, schalte in den **Chat-Einstellungen** **Agenten aktivieren** ein und füge den Agenten aus **Custom Agents** hinzu.
 
 Nach jeder Antwort liefert der Agent JSON wie dieses:
 
@@ -175,11 +175,9 @@ Diese Sperre betrifft nur Agenten aus Dateien, Ordnern oder eigenen Repositories
 
 Zur Sicherheit ignoriert Marinara mitgelieferte Funktionen, entfernt Tool-Auswahlen, bereinigt temporäres CSS und prüft die freigegebenen Fähigkeiten, bevor ein importierter Agent Nachrichten, Tracker, Lorebooks, Hintergründe, Sprites, Medien, haptische Geräte, About-Me-Daten, Prompts oder Bilder ändern darf. Importiere vertrauenswürdige Funktionen getrennt, sieh sie durch und häng sie dem Agenten selbst an. Schaltest du **Allow custom Agent imports** wieder aus, laufen importierte Agenten nicht mehr.
 
-<a id="activation-questions"></a>
-
 ## Aktivierungsfragen
 
-Eine Aktivierungsfrage prüft, ob die jüngste Szene deinen Agenten braucht. Sie erkennt Umschreibungen, die Schlüsselwörter übersehen. Dafür braucht sie ein **Decision model** (Entscheidungsmodell), ein kleines Modell, das Ja-Nein-Fragen beantwortet. Wähle es im Kasten **Defaults** (Standardwerte) auf der Connections-Seite aus. Siehe [Decision-Modelle](../connections/decision-models.md). Steht **Decision model** auf **None**, dem Standard, bleiben die Fragefelder deaktiviert, und ein Agent mit einer Frage läuft so, als hätte er keine.
+Eine Aktivierungsfrage prüft, ob die jüngste Szene deinen Agenten braucht. Sie erkennt Umschreibungen, die Schlüsselwörter übersehen. Dafür braucht sie ein **Decision model** (Entscheidungsmodell), ein kleines Modell, das Ja-Nein-Fragen beantwortet. Wähle es für die Aufgabe **Entscheidung** auf der Seite **Aufgaben** aus (**Aufgaben ›** auf der Seite **Verbindungen**). Siehe [Decision-Modelle](../connections/decision-models.md). Steht **Decision model** auf **None**, dem Standard, bleiben die Fragefelder deaktiviert, und ein Agent mit einer Frage läuft so, als hätte er keine.
 
 1. Öffne den eigenen Agenten.
 2. Gib eine **Question** (Frage) mit bis zu 500 Zeichen ein. Die Makros `{{user}}` und `{{char}}` funktionieren darin.

@@ -16,8 +16,6 @@ Termos usados adiante:
 
 As imagens oficiais ficam em `ghcr.io/pasta-devs/marinara-engine`.
 
-<a id="start-marinara"></a>
-
 ## Iniciar Marinara
 
 O projeto traz um arquivo `docker-compose.yml` pronto para uso. O Compose é a parte do Docker que lê esse arquivo e inicia o contêiner. Esta é a forma recomendada.
@@ -71,8 +69,6 @@ Troque `PROJECT_marinara-data` pelo nome que o primeiro comando mostrou.
 Marinara também cria um arquivo de configurações vazio em `/app/data/.env`, dentro do volume, na primeira inicialização. Adicione as configurações do servidor nesse arquivo. Elas sobrevivem a reinícios e a atualizações de imagem. Veja a [Referência de configuração do servidor](../CONFIGURATION.md).
 
 A cada inicialização, o contêiner corrige o dono da pasta de dados para que o aplicativo consiga escrever nela. Ele começa como root, corrige o dono e depois troca para um usuário sem privilégios de root. Isso funciona para o volume e para uma pasta que você monta a partir do seu computador.
-
-<a id="open-marinara-from-another-device"></a>
 
 ## Abrir Marinara em outro dispositivo
 
@@ -157,7 +153,7 @@ A imagem lite é um download menor, construído sobre o Wolfi, uma base Linux m�
 
 | Fora da lite | O que você perde |
 | --- | --- |
-| Built-in model (modelo embutido) | Não é possível rodar um modelo de IA no seu próprio hardware. |
+| Sidecar (o modelo embutido) | Marinara não pode executar seu próprio modelo pequeno de IA para tarefas auxiliares. |
 | Modelo local de embedding | Sem embeddings de texto no dispositivo. |
 | Memory Recall (busca semântica) | Depende do modelo local de embedding. |
 | Entrada de voz com o Local Whisper | Sem conversão de fala em texto nas chamadas de Conversation. |
@@ -215,8 +211,6 @@ Para construir a imagem lite, use o arquivo de build da lite:
 ```bash
 docker build -f Dockerfile.lite -t marinara-engine:lite .
 ```
-
-<a id="troubleshooting"></a>
 
 ## Solução de problemas
 

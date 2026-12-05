@@ -34,12 +34,18 @@ Obraz pokazuje sypialnię za dnia, ale opowieść zaczyna się tam nocą w deszc
 
 Połączenie obrazów agenta Illustrator przemalowuje obraz z oryginału, także obraz z galerii, a czat pokazuje nową wersję. Trafia ona do biblioteki teł, aby później użyć jej bez ponownego tworzenia. Jeśli już istnieje, pojawia się od razu. Połączenie obrazów musi obsługiwać rozpoczynanie od obrazu.
 
+### Użycie własnego obrazu jako wersji
+
+Nie masz połączenia do generowania obrazów albo masz już nocne ujęcie? Wybierz **Pogoda** i **Pora dnia** jak wyżej, a potem kliknij **Prześlij wersję** i wybierz plik. Marinara zapisuje go pod nazwą wersji obok oryginału, wyświetla go, a historia przełącza się na niego za każdym razem, gdy pojawi się ta pogoda lub pora dnia, dokładnie tak jak w przypadku namalowanej wersji. Ponowne przesłanie dla tej samej pogody i pory zastępuje poprzednią wersję.
+
+**Utwórz wersję** pozostaje wyszarzone, gdy żadne połączenie do generowania obrazów nie potrafi przemalowywać obrazów; **Prześlij wersję** pozostaje wyszarzone, dopóki nie wybierzesz pogody lub pory dnia.
+
 ## Pozwól agentowi Background wybierać tło
 
 Agent **Background** uruchamia się po każdej odpowiedzi. Czyta scenę i spośród wszystkich twoich teł wybiera obraz, który pasuje najlepiej. Wybiera tylko obrazy, które już masz; do tworzenia nowych użyj agenta Illustrator.
 
-1. Otwórz czat w trybie Roleplay i otwórz **Ustawienia czatu** przyciskiem z suwakami.
-2. Otwórz sekcję **Agents** i włącz przełącznik **Enable Agents**.
+1. Otwórz czat w trybie Roleplay i otwórz **Ustawienia czatu** (w prawym górnym rogu).
+2. Otwórz sekcję **Agents** i włącz przełącznik **Włącz agentów**.
 3. Dodaj agenta **Background**.
 
 Tło zmienia się teraz samo wraz ze zmianą miejsca opowieści. Agent czyta tekst, a nie obrazy, więc wybiera na podstawie ich opisów:
@@ -58,7 +64,7 @@ Jeśli nie działa: przy jednym lub dwóch tłach agent ciągle wybiera te same.
 
 Użyj tej opcji, gdy miejsce powinno zawsze wyglądać tak samo: sypialnia Johna zawsze pokazuje `john-bedroom`, a twoja sypialnia zawsze pokazuje `my-bedroom`. Gdy opowieść przenosi się do przypiętego miejsca, pojawia się jego obraz, niezależnie od tego, co wybrałby agent Background.
 
-1. Otwórz **Ustawienia czatu** przyciskiem z suwakami w czacie i otwórz sekcję **Tło**.
+1. Otwórz **Ustawienia czatu** (w prawym górnym rogu) i otwórz sekcję **Tło**.
 2. W sekcji **Pinned places** (przypięte miejsca) kliknij **Add place** (dodanie miejsca).
 3. Kliknij puste pole obrazu i wybierz tło. Wpisz miejsce tak, jak jest zapisywane w opowieści, na przykład `John's bedroom`.
 4. Opcjonalnie: poniżej dodaj inne nazwy, których może używać opowieść, oddzielając je przecinkami, na przykład `John's room, the master bedroom`.

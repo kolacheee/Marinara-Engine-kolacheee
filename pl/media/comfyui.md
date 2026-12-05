@@ -14,15 +14,13 @@ Lokalny model językowy i model do obrazów mogą nie zmieścić się w pamięci
 
 ## Tworzenie połączenia w aplikacji Marinara Engine
 
-1. Otwórz **Biblioteka → Połączenia** i kliknij **Dodaj połączenie**. Na zakładce **Obraz** wybierz **ComfyUI** dla serwera lokalnego albo **RunPod Serverless (ComfyUI)** dla punktu końcowego RunPod.
+1. Otwórz **Biblioteka → Połączenia** i kliknij **Nowe połączenie**. Na zakładce **Obraz** wybierz **ComfyUI** dla serwera lokalnego albo **RunPod Serverless (ComfyUI)** dla punktu końcowego RunPod.
 2. Przy lokalnym ComfyUI wpisz jego adres (`http://127.0.0.1:8188`). Klucz API nie jest potrzebny, chyba że wymaga go proxy przed ComfyUI (zobacz [Korzystanie z proxy wymagającego uwierzytelniania](#use-an-authenticated-proxy)). Jeśli pole **ComfyUI workflow (optional)** (workflow ComfyUI, opcjonalny) jest puste, Marinara używa wbudowanego prostego workflow typu tekst-na-obraz.
 3. Przy RunPod wpisz klucz API oraz **RunPod endpoint ID** (identyfikator punktu końcowego RunPod). Własny workflow jest tu obowiązkowy.
 4. Ustaw panel **Local image defaults** (domyślne ustawienia obrazów lokalnych) w modelu obrazów. Te wartości zastępują odpowiadające im symbole zastępcze w workflow.
 5. Wklej workflow, zapisz i kliknij **Test image** (test obrazu).
 
 Jeśli się nie udało, zobacz [Rozwiązywanie problemów](#troubleshooting).
-
-<a id="use-an-authenticated-proxy"></a>
 
 ## Korzystanie z proxy wymagającego uwierzytelniania
 
@@ -46,8 +44,6 @@ ComfyUI nie ma własnego logowania. Gdy proxy przed nim wymaga tokenu albo dodat
 7. Otwórz wyeksportowany plik `.json` w edytorze tekstu.
 
 Workflow w formacie API różni się od zwykłego workflow z edytora wizualnego. Klucze najwyższego poziomu to identyfikatory węzłów, a każdy węzeł zawiera zwykle `class_type` oraz `inputs`. Eksportuj wersję API; nie wklejaj zwykłego pliku workflow z układem graficznym edytora.
-
-<a id="comfyui-video-workflows"></a>
 
 ## Workflow wideo w ComfyUI
 
@@ -168,8 +164,6 @@ Dla każdej postaci, która potrzebuje konkretnego checkpointu, zestawu modeli L
 
 Efekty bywają dzięki temu spójniejsze niż przy jednym uniwersalnym workflow, ale każdy model i tak przechowuje własną kopię kodu JSON. Po zmianie workflow danej postaci w ComfyUI powtórz dla tego połączenia kroki: eksport, edycję, skopiowanie i wklejenie.
 
-<a id="troubleshooting"></a>
-
 ## Rozwiązywanie problemów
 
 | Problem                                          | Co sprawdzić                                                                                                                                                                                                                  |
@@ -183,7 +177,7 @@ Efekty bywają dzięki temu spójniejsze niż przy jednym uniwersalnym workflow,
 | Węzeł obrazu referencyjnego zgłasza błąd         | Przy zwykłym lokalnym węźle **LoadImage** użyj symbolu `%reference_image_name...%`. Surowego base64 używaj tylko z węzłem stworzonym pod ten format i sprawdź, czy funkcja aplikacji Marinara Engine faktycznie przekazała obraz referencyjny. |
 | Zdalny adres ComfyUI w sieci lokalnej jest blokowany | Przy połączeniach do generowania obrazów włącz `IMAGE_LOCAL_URLS_ENABLED`. Ustaw nasłuchiwanie ComfyUI na interfejsie sieciowym i sprawdź zaporę na komputerze docelowym. Nie wystawiaj serwera ComfyUI bez uwierzytelniania do publicznego internetu. |
 | ComfyUI zwraca błąd 401 lub 403                  | Proxy przed ComfyUI odrzuciło żądanie. Wpisz dane uwierzytelniające tego proxy w polu **API key**, a ewentualne dodatkowe nagłówki HTTP w polu **Custom Request Headers**. Potem jeszcze raz uruchom **Test image**. Zobacz [Korzystanie z proxy wymagającego uwierzytelniania](#use-an-authenticated-proxy). |
-| Błąd: `Outbound response exceeded N bytes`      | Odpowiedź przekroczyła ustawiony limit, domyślnie 30 MiB. Mogą to spowodować osadzone w metadanych workflow lub obrazy referencyjne. Wyłącz metadane w ComfyUI albo zwiększ `IMAGE_GEN_MAX_RESPONSE_BYTES` w pliku `.env` aplikacji Marinara Engine i uruchom ją ponownie. |
+| Błąd: `Outbound response exceeded N bytes`      | Odpowiedź przekroczyła limit danych w pamięci (domyślnie 30 MiB). Mogą to spowodować osadzone w metadanych workflow lub obrazy referencyjne. Wyłącz metadane w ComfyUI albo zwiększ `IMAGE_GEN_MAX_RESPONSE_BYTES` w pliku `.env` aplikacji Marinara Engine i uruchom ją ponownie. |
 | Długie generowanie obrazu przekracza limit czasu | Zwiększ `COMFYUI_GEN_TIMEOUT` w pliku `.env` aplikacji Marinara Engine. Wartość podaje się w sekundach, domyślnie `2400`.                                                                                                     |
 | Długie generowanie wideo przekracza limit czasu  | Zwiększ `VIDEO_GEN_TIMEOUT_MS` w pliku `.env` aplikacji Marinara Engine. Wartość podaje się w milisekundach, domyślnie `1800000` (30 minut).                                                                                  |
 | Generowaniu brakuje pamięci karty graficznej     | Zmniejsz wymiary obrazu lub rozmiar modelu, zwolnij pamięć po lokalnym modelu językowym, użyj zdalnego modelu językowego albo przenieś ComfyUI na inne urządzenie.                                                            |

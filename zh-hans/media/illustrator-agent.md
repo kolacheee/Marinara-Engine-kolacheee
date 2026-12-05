@@ -16,8 +16,8 @@ Illustrator 负责写提示词，但画图的是另一个图像模型。你需�
 
 有两种方式给它指定图像模型。
 
-1. 在 **Connections**(连接) 面板的 **Defaults**(默认) 下设置 **Images**(图像) 这项工作。
-2. 或者在 Illustrator 的 **Open Setup**(打开设置) 界面里给它单独指定一个图像模型。
+1. 在 **任务** 页面设置 **图片** 任务（打开 **资料库 → 连接**，再点击 **主模型** 下的 **任务 ›**）。
+2. 或者在 Illustrator 的 **打开设置** 界面里给它单独指定一个图像模型。
 
 找不到任何图像模型时，出图会失败，应用会让你选一个。
 
@@ -26,17 +26,15 @@ Illustrator 负责写提示词，但画图的是另一个图像模型。你需�
 开始之前：从 **Library → Agents**(资料库 → 智能体) 安装 **Illustrator**。见[智能体概览](../agents/agents-overview.md)。
 
 1. 打开想配图的 Roleplay 聊天。
-2. 打开 **Chat Settings**(聊天设置)，找到 **Agents**(智能体)。
-3. 开启 **Enable Agents**(启用智能体)。
+2. 打开 **聊天设置**，找到 **Agents**(智能体)。
+3. 开启 **启用智能体**。
 4. 在 **Misc Agents**(其他智能体) 分组里找到 **Illustrator**，点加号按钮添加。
 
 这时会出现一张 **Illustrator** 卡片，上面是它自己的选项。智能体会额外消耗 Token，也可能让每轮多出几次模型调用。Token 估算只包含智能体指令。
 
-<a id="game-mode-the-game-illustrator-toggle"></a>
-
 ### Game Mode：Game Illustrator 开关
 
-Game Mode 没有 **Prompt Mode**(提示词模式) 和 **Prompt Model**(提示词模型) 选项。打开游戏的 **Chat Settings**，开启 **Game Illustrator**(游戏插图生成)（“Auto-generate scene illustrations, NPC portraits, and location backgrounds during gameplay”）。
+Game Mode 没有 **Prompt Mode**(提示词模式) 和 **Prompt Model**(提示词模型) 选项。打开游戏的 **聊天设置**，开启 **Game Illustrator**(游戏插图生成)（“Auto-generate scene illustrations, NPC portraits, and location backgrounds during gameplay”）。
 
 ## 选择画风
 
@@ -74,6 +72,8 @@ Game Mode 没有 **Prompt Mode**(提示词模式) 和 **Prompt Model**(提示词
 
 开启后，正在使用 **Image tags**(图片标签) 的角色卡或用户角色会发送这些标签，而不是 **Appearance** 的文字描述。文字描述是给旁白看的、图像模型却读不好时，就可以使用标签。把完整描述留在 **Appearance** 的 **Prose**(文字描述) 标签页，在 **Image tags** 标签页填写更短的标签式版本，并勾选 **Use for image prompts**(用于图片提示词)。标签未勾选或为空时，图像提示词使用文字描述。旁白始终看到文字描述。聊天里生效的 Appearance 替代版本会使用自己的标签或文字描述。
 
+角色卡或用户角色的 **负面标签** 也会以同样方式发送给提示词撰写模型。除非标签与场景直接冲突，否则模型会把它们复制到 NovelAI 中该角色自己的负面提示词里；画面里只有这一个角色时，则复制到整张图片的负面提示词里。在其他图像模型上，画面有多个角色时不会加入这些标签，因为整张图片的负面提示词会影响所有角色。Marinara 不会再追加这些标签，所以即使 **提示词语法** 设为 **关闭**，也不会重复发送（见[风格方案](style-profiles.md#prompt-grammar-modes)）。
+
 **Send Avatar References**(发送头像参考图) 会把角色和用户角色的头像或立绘作为参考图发给图像服务，让模型照着画出同一张脸或同一身衣服。不是每个服务都接受参考图。在 Roleplay 聊天里，它和 **Attach Card Appearance** 一样是一个列表。包含视频时，**First frame**(首帧) 为 **Prompt only** 的短片会从角色的头像或立绘开始，这个选项也会显示为 **Prompt only (avatar from Send Avatar References)**。
 
 为图片开启 **Send Avatar References** 后，**Reference pictures go to**(参考图发送给) 决定谁会收到参考图：
@@ -83,23 +83,23 @@ Game Mode 没有 **Prompt Mode**(提示词模式) 和 **Prompt Model**(提示词
 - **Prompt writer**(提示词撰写模型)：只发给 Illustrator 写提示词的模型，由它查看图片，再把看到的内容写进图像提示词。
 - **Both**(两者)：图像模型和写提示词的模型都会收到。
 
-遇到 NovelAI V5 这类会丢弃参考图的图像模型，可以通过写提示词的模型来利用参考图。这需要写提示词的模型能读取图片。如果它拒绝图片，请求会去掉图片后重发，并且在服务器重启前都不再向它发送图片。连接标记为不支持读图的撰写模型也不会收到图片。每次运行时，向撰写模型发送图片都会消耗 Token。最多发送四张图：优先采用 `[illustrate: characters="…"]` 点名的角色卡，否则采用聊天中的活跃角色和用户角色。**What to carry over from the pictures**(从图片中保留哪些内容) 指定撰写模型要复制什么，例如只复制外貌、不复制画风。Roleplay 聊天可以在 **Send Avatar References** 下单独设置 **Reference pictures go to**。
+遇到 NovelAI V5 这类会丢弃参考图的图像模型，可以通过写提示词的模型来利用参考图。这需要写提示词的模型能读取图片。如果它拒绝图片，请求会去掉图片后重发，并且在服务器重启前都不再向它发送图片。连接标记为不支持读图的撰写模型也不会收到图片。每次运行时，向撰写模型发送图片都会消耗 Token。最多发送四张图：优先采用 `[illustrate: characters="…"]` 点名的角色卡，否则采用聊天中的活跃角色和用户角色，然后是他们当前穿着的[衣橱](../characters/creating-and-editing-characters.md#dress-a-character-with-the-wardrobe)物品图片，最后是已激活的世界书条目图片。**What to carry over from the pictures**(从图片中保留哪些内容) 指定撰写模型要复制什么，例如只复制外貌、不复制画风。Roleplay 聊天可以在 **Send Avatar References** 下单独设置 **Reference pictures go to**。
 
-在 Roleplay 聊天中，世界书条目对当前回复生效时，其 **参考图** 中的图片也会发送给图像模型。可以用来指定需要匹配的服装、道具或房间，不必开启任何设置。只有接受参考图的图像服务会收到它们。Stability AI、Arli AI、SD Web UI 和 Draw Things 不会收到，因为它们会把条目图片当作生成起点。开启 **发送头像参考图** 时，选择 **提示词编写模型** 也不会发送这些图片。它们排在 [World Maps](../agents/hierarchical-maps.md) 的 **地点参考图** 和头像之后，总共最多六张。**位置** 设为 **出口** 的条目只有在其 Outlet 被使用时才发送图片，图库的 **绘制插图** 按钮始终不会发送这类条目的图片。
+在 Roleplay 聊天中，世界书条目对当前回复生效时，其 **参考图** 中的图片也会发送给图像模型。可以用来指定需要匹配的服装、道具或房间，不必开启任何设置。只有接受参考图的图像服务会收到它们。Stability AI、Arli AI、SD Web UI 和 Draw Things 不会收到，因为它们会把条目图片当作生成起点。开启 **发送头像参考图** 时，它们和头像一样遵循 **参考图发送给** 的选择：选择 **提示词编写模型** 会改为将它们发给撰写模型，排在出场角色的图片之后。它们排在 [World Maps](../agents/hierarchical-maps.md) 的 **地点参考图** 和头像之后，总共最多六张。**位置** 设为 **出口** 的条目只有在其 Outlet 被使用时才发送图片，图库的 **绘制插图** 按钮始终不会发送这类条目的图片。
 
 ## 控制出图频率
 
-Illustrator 卡片上有一个 **Open Setup** 按钮，点开就是完整的设置界面。你可以在那里设置默认的运行间隔，并给它单独指定图像模型。
+Illustrator 卡片上有一个 **打开设置** 按钮，点开就是完整的设置界面。你可以在那里设置默认的运行间隔，并给它单独指定图像模型。
 
-每个 Roleplay 聊天在 **Chat Settings** 的卡片上都有自己的 **Image Run Interval**(图像运行间隔)（“Messages between automatic images in this chat. 0 means only when you ask.”）。没有单独设置的聊天会使用设置界面里的值，默认是 **5**。卡片会显示 **Using agent default** 或 **Chat override**。按 **Use agent default**(改用智能体默认值) 就能回到默认值。把 Illustrator 加进聊天时，添加窗口里也有同一个字段，只保存到那个聊天。
+每个 Roleplay 聊天在 **聊天设置** 的卡片上都有自己的 **Image Run Interval**(图像运行间隔)（“Messages between automatic images in this chat. 0 means only when you ask.”）。没有单独设置的聊天会使用设置界面里的值，默认是 **5**。卡片会显示 **Using agent default** 或 **Chat override**。按 **Use agent default**(改用智能体默认值) 就能回到默认值。把 Illustrator 加进聊天时，添加窗口里也有同一个字段，只保存到那个聊天。
 
 把 **Image Run Interval** 设为 **0** 就是仅手动模式。它会停止自动运行，包括自动场景背景，但智能体仍可用于 Gallery 操作。设为正数即可恢复。
 
-要立刻出一张图，打开 **Chat Settings**，展开 **Gallery**，点击 **Illustrate**(生成插图)。Illustrator 会立即运行一次，按钮上会显示 **Generating...**。
+要立刻出一张图，打开 **聊天设置**，展开 **Gallery**，点击 **Illustrate**(生成插图)。Illustrator 会立即运行一次，按钮上会显示 **Generating...**。
 
 ## 制作短片
 
-在 Roleplay 聊天里，**Chat Settings → Agents → Illustrator**(聊天设置 → 智能体 → Illustrator) 中有一个 **Illustrator makes**(Illustrator 生成内容) 设置。
+在 Roleplay 聊天里，**聊天设置 → 智能体 → 插画师** 中有一个 **Illustrator makes**(Illustrator 生成内容) 设置。
 
 - **Pictures**(图片)（默认）：只生成图片。
 - **Pictures and clips**(图片和短片)：当动作是重点时，例如打斗、追逐或物体破碎，Illustrator 还可以把一张新图片做成一段短片。这也包括负责讲故事的模型用 `[illustrate]` 请求的图片。它会按照视频模型的 **Video prompting instructions**(视频提示词指令) 自己编写动作。图片先显示，短片好了之后会加入同一条消息。
@@ -110,7 +110,7 @@ Illustrator 卡片上有一个 **Open Setup** 按钮，点开就是完整的设�
 让 Illustrator 生成短片后，会出现 **Video Run Interval**(视频运行间隔)。它表示一段短片之后，必须经过多少条用户消息和 AI 回复才能生成下一段，并且与 **Image Run Interval** 分开。
 
 - 选 **Clips only** 时，每次运行都是短片，**Video Run Interval** 决定 Illustrator 多久运行一次，**Image Run Interval** 则隐藏。
-- 没有设置值的聊天会使用 **Open Setup** 界面里的 **Video Run Interval**，或者 5。
+- 没有设置值的聊天会使用 **打开设置** 界面里的 **Video Run Interval**，或者 5。
 - **0**：不自行生成短片，`[illustrate]` 请求的图片也不例外，只会得到图片。
 - 一条回复最多生成 **Videos per reply**(每条回复的视频数) 段短片（**Settings → Media → Video Generation**(设置 → 媒体 → 视频生成)）。
 - 你仍然可以从 Gallery 把图片做成动画。选 **Clips only** 时，消息上的 **Illustrate** 按钮会生成短片。
@@ -128,10 +128,10 @@ Illustrator 卡片上有一个 **Open Setup** 按钮，点开就是完整的设�
 
 ## 背景和天气
 
-Illustrator 也会绘制背景。在 **Chat Settings → Agents**(聊天设置 → 智能体) 里的 Illustrator 卡片上：
+Illustrator 也会绘制背景。在 **聊天设置 → 智能体** 里的 Illustrator 卡片上：
 
-- **Generate Scene Backgrounds**(生成场景背景) 会在故事进入新地点时绘制背景，除非你已经有了该地点的图片。
-- **Weather Versions of Backgrounds**(背景的天气版本) 会按故事里的天气重绘当前背景，动态雨雪只出现在房间的窗户上。
+- **生成场景背景** 会在故事进入新地点时绘制背景，除非你已经有了该地点的图片。
+- **背景的天气变体** 会按故事里的天气重绘当前背景，动态雨雪只出现在房间的窗户上。
 - **背景时段版本** 会在故事时段变化时，把当前背景重绘为黎明、白天、日落或夜晚。
 - **决策模型检查** 让 Decision 模型在每条回复后检查新地点、新天气或新时段，使背景不必等到运行间隔到了才更新。
 
@@ -152,13 +152,13 @@ Illustrator 也会绘制背景。在 **Chat Settings → Agents**(聊天设置 �
 
 ## NovelAI 上的多角色场景
 
-当 Illustrator 的图像模型是 NovelAI 的 V4、V4.5 或 V5 模型时，写提示词的模型会为每个可见角色加一段角色描述。每段描述包含该角色的外观、表情、姿势，以及在画面中的大致位置。Marinara 会把这些描述与场景的角色列表核对，丢掉无法匹配的，再把其余描述作为 NovelAI 原生角色提示词，和主提示词一起发送。这样可以避免不同角色的发型、服装和其他特征混在一起。通过 **Illustrate** 生成的图片，以及角色用 `[illustrate]` 命令生成的图片，也会得到同样的描述。
+当 Illustrator 的图像模型是 NovelAI 的 V4、V4.5 或 V5 模型时，写提示词的模型会为每个可见角色加一段角色描述，即使画面中只有一个角色也一样。每段描述包含该角色的外观、服装、表情和姿势。只有场景布局明确时，描述才会指定角色在画面中的大致位置；否则由 NovelAI 自行安排。Marinara 会把这些描述与场景的角色列表核对，丢掉无法匹配的，再把其余描述作为 NovelAI 原生角色提示词，和主提示词一起发送。这样可以避免不同角色的发型、服装和其他特征混在一起。通过 **Illustrate** 生成的图片，以及角色用 `[illustrate]` 命令生成的图片，也会得到同样的描述。
 
 V5 最多接受 22 个角色，V4 和 V4.5 最多接受 6 个。可见角色更多时，保留最重要的角色，其余的变成没有名字的背景人物。
 
 固定特征来自 **Appearance** 字段。如果它已经是 Danbooru 标签，就原样复制；如果是普通文字，写提示词的模型会把它转成标签。服装来自角色追踪器运行时记录的当前穿着，同样转成标签。
 
-开启 **Attach Card Appearance** 后，写提示词的模型还会收到聊天里每张角色卡和每个用户角色的完整 Appearance 文本，所以较长的角色卡或多人角色卡不会被截断。以 `[NAME] tags | [NAME] tags` 格式描述多个角色的多人卡会按角色分别列出。模型会把固定特征复制到对应的描述里，把卡片里的服装标签当作可被追踪器或场景覆盖的默认值，并忽略不在场景里的角色。描述返回后，Marinara 不再追加任何内容。没有描述时，也就是只有一个角色的情况，会像以前一样把常规外观描述行加进主提示词。
+开启 **Attach Card Appearance** 后，写提示词的模型还会收到聊天里每张角色卡和每个用户角色的完整 Appearance 文本，所以较长的角色卡或多人角色卡不会被截断。以 `[NAME] tags | [NAME] tags` 格式描述多个角色的多人卡会按角色分别列出。模型会把固定特征复制到对应的描述里，把卡片里的服装标签当作可被追踪器或场景覆盖的默认值，并忽略不在场景里的角色。描述返回后，Marinara 只会为撰写模型漏写角色描述的可见角色，在主提示词里补上外观描述行。撰写模型完全没有提供角色描述时，Marinara 只会为模型列为可见的角色添加这一行，并跳过标签已在主提示词中的角色。
 
 不需要任何设置。只有直接连 NovelAI 自有服务器时才会生成角色描述，代理或其他服务不受影响。开启 **Expose media prompts before sending**(发送前显示媒体提示词) 后，检查窗口会在主提示词下方列出这些描述，只读。主提示词照常编辑。
 

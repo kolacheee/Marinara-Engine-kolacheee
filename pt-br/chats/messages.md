@@ -2,7 +2,9 @@
 
 Toda mensagem, sua ou da IA, tem uma barra de ferramentas. Use-a para editar, excluir, regenerar ou ocultar uma mensagem, ou para criar uma ramificação a partir dela.
 
-No computador, aponte o mouse para uma mensagem para ver a barra de ferramentas. No celular ou tablet, pressione e segure uma mensagem: as mesmas ações abrem em um painel.
+No computador, passe o ponteiro sobre uma mensagem para a barra de ferramentas aparecer. Em Roleplay, ela mostra **Editar**, **Copiar**, **Ramificar a partir daqui** e **⋯** (**Mais ações**), com **Gerar novamente** e as setas de swipe abaixo da resposta. Em Conversation, ela mostra reações rápidas, **Responder** e **⋯**, e **Editar** fica dentro de **⋯**. Na resposta mais recente, **Gerar novamente** e as setas de swipe ficam visíveis sem passar o ponteiro sobre ela. No celular ou tablet, mantenha uma mensagem pressionada: as mesmas ações abrem em um painel. A resposta mais recente também mostra **Gerar novamente**, as setas de swipe e **⋯** abaixo dela, e **⋯** abre esse painel com um toque (útil com VoiceOver ou TalkBack, em que um toque duplo equivale a um toque).
+
+Enquanto você lê a mensagem mais recente, o chat permanece nela quando a janela muda de tamanho, um tablet gira ou uma resposta cresce depois de uma edição. Role para cima e uma seta redonda **Ir para a mensagem mais recente** aparece acima da caixa de mensagem; ela leva você de volta para baixo.
 
 ## A barra de ferramentas da mensagem
 
@@ -37,14 +39,17 @@ Saiba mais: [Peek Prompt](peek-prompt.md), [Ramificações de chat](branches.md)
 
 ## Editar uma mensagem
 
-1. Clique em **Edit** na mensagem. O texto vira uma caixa editável.
+1. Abra a mensagem para edição:
+   - Em Roleplay, clique em **Editar** (o lápis) na mensagem.
+   - Em Conversation, clique em **⋯** (**Mais ações**) na mensagem, depois em **Editar**.
+   - No celular ou tablet, mantenha a mensagem pressionada e toque em **Editar**.
 2. Altere o texto.
-3. Clique em **Save** (salvar) ou pressione <kbd>Ctrl</kbd>+<kbd>Enter</kbd> (<kbd>Cmd</kbd>+<kbd>Enter</kbd> no Mac).
-4. Para sair sem salvar, clique em **Cancel** (cancelar) ou pressione <kbd>Esc</kbd>.
+3. Clique em **Salvar** (**salvar** em Conversation) ou pressione <kbd>Ctrl</kbd>+<kbd>Enter</kbd> (<kbd>Cmd</kbd>+<kbd>Enter</kbd> no Mac). <kbd>Enter</kbd> sozinho inicia uma nova linha. No computador, os botões mostram as teclas: **Esc cancelar** e **Ctrl+Enter salvar**.
+4. Para parar sem salvar, clique em **Cancelar** (**cancelar** em Conversation) ou pressione <kbd>Esc</kbd>.
 
 Duas configurações em **Configurações → Conversando → Edição e swipes** abrem a edição mais rápido. As duas vêm ativadas por padrão.
 
-- **Up Arrow edits last message** (seta para cima edita a última mensagem): pressione <kbd>Up</kbd> com a caixa de entrada vazia.
+- **Seta para cima edita a última mensagem**: pressione <kbd>Up</kbd> com a caixa de entrada vazia para editar a mensagem mais recente, sua ou da IA. <kbd>Ctrl</kbd>+<kbd>Up</kbd> edita a sua própria mensagem mais recente. O cursor começa no fim do texto, e salvar ou cancelar devolve o foco à caixa de entrada.
 - **Double-click edits messages** (clique duplo edita as mensagens): dê um clique duplo ou um toque duplo em uma mensagem de Roleplay.
 
 ## Excluir uma mensagem
@@ -64,6 +69,8 @@ Na barra de seleção, clique nas mensagens para adicioná-las. **Select all mes
 
 Mensagens do sistema, como uma linha "joined the chat", são excluídas com um clique, sem caixa de diálogo.
 
+As mensagens excluídas vão para a Lixeira do chat. Para recuperar uma delas, clique em **Desfazer** no aviso ou use **Restaurar** na aba **Lixeira** da busca de mensagens do chat em até 30 dias.
+
 ## Swipes: respostas alternativas
 
 Um swipe é uma versão de uma resposta da IA. Uma mensagem pode guardar vários, então você compara as respostas e fica com a que preferir. Um controle de swipe aparece assim que a mensagem tem dois ou mais. Ele mostra o swipe ativo e o total, por exemplo "2/4".
@@ -81,12 +88,12 @@ No novo layout no celular ou tablet, swipes e toques longos substituem os botõe
 - **Deslize a resposta mais recente** para a esquerda ou para a direita para trocar entre os swipes dela. Deslizar para a esquerda além do último mostra a pergunta "Gerar uma nova resposta?" antes de gerar uma, porque uma nova resposta custa uma requisição.
 - **Deslize o título** na barra superior para a esquerda ou para a direita para trocar entre as abas abertas. A tela inicial conta como a aba anterior à primeira. Isso funciona no layout de celular, que um tablet usa na vertical; na horizontal, o tablet mostra a barra de abas.
 - **Deslize um chat** na lista de chats para a esquerda para mostrar **Fixar**, **Renomear**, **Tags** e **Excluir**.
-- **Pressione e segure uma mensagem** para ver as ações dela: Regenerar, Editar, Copiar, Ramificar e as demais. Segurar uma mensagem não seleciona o texto dela. Para copiar parte de uma mensagem, abra **Editar** e selecione as palavras ali.
+- **Pressione e segure uma mensagem** para ver as ações dela: Regenerar, Editar, Copiar, Ramificar e as demais. Segurar uma mensagem não seleciona o texto dela. Para copiar parte de uma mensagem, abra **Editar** e selecione as palavras ali. Na resposta mais recente, **⋯** abaixo dela abre as mesmas ações com um toque.
 - **Pressione e segure um chat** na lista de chats para ver as mesmas ações.
 
-Desative os swipes com **Gestos de swipe em telas sensíveis ao toque** em Configurações > Conversando > Edição e swipes. O toque longo continua funcionando em qualquer caso.
+Desative os swipes com **Gestos de swipe em telas sensíveis ao toque** em **Configurações › Atalhos › Gestos de toque**. Manter pressionado continua funcionando de qualquer forma. Veja [Atalhos e gestos](../home/shortcuts-and-gestures.md#turning-swipes-off).
 
-Na primeira vez que Marinara abre em um celular, tablet ou computador, um tutorial curto mostra onde as coisas ficam naquele tipo de dispositivo, incluindo esses gestos nas telas sensíveis ao toque. Cada modo de chat também mostra dicas na primeira vez que abre ali. Repita qualquer um deles em Configurações > Geral > Tutoriais.
+Na primeira vez que Marinara abre em um celular, tablet ou computador, um breve tour mostra onde ficam as coisas naquele tipo de dispositivo, incluindo esses gestos em telas sensíveis ao toque. Depois da primeira resposta de um chat, uma pequena dica pode aparecer; cada chat mostra no máximo uma por visita. A ajuda de cada modo de chat abre pelo botão **?** no chat. Repita qualquer um dos tours em **Configurações › Geral › Confirmações e ajuda › Tutoriais**.
 
 ## Regenerar, continuar e tentar de novo
 
@@ -94,7 +101,7 @@ Estas três ações parecem iguais, mas fazem coisas diferentes.
 
 | Ação | Resultado |
 | --- | --- |
-| **Regenerate** | Um novo swipe. O original é mantido. Em tela sensível ao toque, o aplicativo primeiro pergunta "Regenerate this message as a new swipe?". Com uma orientação preparada, o botão passa a dizer **Regenerate (guided)**. |
+| **Gerar novamente** | Um novo swipe. O original é mantido. Em uma tela sensível ao toque, o aplicativo pergunta "Gerar uma nova resposta?" apenas na primeira vez; no computador, nunca pergunta. Depois que você escolhe **Gerar**, ele não pergunta de novo (reative a pergunta com **Perguntar antes de Regenerar em telas sensíveis ao toque** em **Configurações › Conversando › Edição e swipes**). Com a orientação preparada, o botão mostra **Gerar novamente (guiado)**. |
 | **Continuar escrevendo** (ou `/continue`) | Mais texto na mesma mensagem, sem um novo swipe. |
 | **Send** (enviar) com a caixa vazia | Uma resposta nova. |
 
@@ -127,6 +134,10 @@ Se você ocultar uma mensagem de um personagem, ele ainda recebe um sussurro que
 Para ocultar um intervalo de mensagens, use `/hide` e `/unhide`. Veja [Referência de comandos de barra](slash-commands.md). A numeração das mensagens começa em 1, na primeira mensagem.
 
 Quando a opção **Decide who sees new messages** (decidir quem vê as novas mensagens) do Advanced Memory está ativada, as novas mensagens de um chat em grupo em que os personagens respondem um de cada vez ficam ocultas automaticamente dos personagens ausentes. A sua própria escolha sempre prevalece. Veja [Decidir quem vê as novas mensagens](../agents/memory.md#deciding-who-sees-new-messages).
+
+## Abra o card de um personagem a partir de uma mensagem
+
+Clique ou toque na imagem de um personagem ao lado da mensagem dele para vê-la em tamanho completo. O botão **Abrir o card de personagem de {name}** (o ícone de pessoa) do visualizador o fecha e abre o card daquele personagem, para você poder editá-lo sem passar pelas Configurações do chat. Em uma resposta de grupo com imagens que se alternam, ele abre o personagem que aparecia quando você tocou.
 
 <a id="message-display-toggles"></a>
 

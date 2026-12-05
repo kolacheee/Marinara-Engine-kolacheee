@@ -14,7 +14,7 @@ Le Game Mode affiche un panneau de carte sur l'écran de jeu. Il indique le nom 
 Marinara choisit la vue selon le type de lieu que la carte représente. Tu ne changes pas de vue à la main.
 
 - La vue **en grille** convient aux zones ouvertes comme une région ou une ville. Elle affiche des cases colorées selon le terrain : herbe, forêt, eau, montagne, désert, neige, ville, route et grotte.
-- La vue **en nœuds** convient aux zones fermées comme les donjons et les intérieurs. Elle affiche les lieux sous forme de cercles reliés par des lignes. Un lieu non découvert affiche un point d'interrogation. Une ligne en pointillés est un chemin que tu n'as pas encore parcouru, et une ligne pleine un chemin que tu as déjà emprunté.
+- La vue **en nœuds** convient aux zones fermées comme les donjons et les intérieurs. Elle affiche les lieux sous forme de cercles reliés par des lignes, avec le nom de chaque lieu découvert sous son cercle. Un lieu non découvert affiche un point d'interrogation. Toute la carte tient dans son cadre à l'ouverture. Une ligne en pointillés est un chemin que tu n'as pas encore parcouru, et une ligne pleine un chemin que tu as déjà emprunté.
 
 ## Déplacer ton équipe
 
@@ -32,7 +32,7 @@ Si ça n'a pas marché, vérifie que la case est adjacente à ton équipe et dé
 
 ### Zoomer, changer de carte et générer des cartes
 
-- **Zoomer.** Utilise **Zoom in** (plus) et **Zoom out** (moins) dans le coin supérieur droit. Le zoom va de 75 % à 180 %, par paliers de 25 %.
+- **Zoomer.** Utilise **Zoom in** (plus) et **Zoom out** (moins) dans le coin supérieur droit. Le zoom va de 50 % à 180 %, par paliers de 25 %.
 - **Changer de carte.** Quand une partie compte plus d'une carte ou région, un menu déroulant en haut du panneau te permet d'en consulter une autre. La carte où tu te trouves porte la mention **(Current)**.
 - **Générer une carte.** Clique sur le bouton en forme de baguette **Generate another map** (générer une autre carte), dans le coin supérieur gauche, pour remplacer la carte en cours par une nouvelle. Une partie sans carte affiche **No map yet** et un bouton **Generate** (générer) qui fait la même chose.
 

@@ -2,8 +2,6 @@
 
 Ein Regelsatz erklärt Game Mode, wie ein Tischrollenspiel funktioniert: welche Würfel eine Probe wirft, was auf dem Charakterbogen steht, welche Ressourcen verbraucht werden, was eine Rast wiederherstellt und bei manchen Regelsätzen auch, wie ein ganzer Kampf abläuft. In dieser Anleitung erfährst du, wie du einen Regelsatz bekommst, ihn für ein Spiel auswählst und was sich im Spiel ändert. Ein Spiel ohne Regelsatz läuft mit Marinaras eigenen Regeln, die in den anderen Anleitungen zu Game Mode beschrieben sind.
 
-<a id="get-a-ruleset"></a>
-
 ## Einen Regelsatz bekommen
 
 So installierst du einen offiziellen Regelsatz wie 5e (SRD 5.1):
@@ -25,9 +23,9 @@ Die eigenen Texte eines Regelsatzes, etwa Fertigkeitsnamen, Zauber und Texte fü
 
 ## Einen Regelsatz für ein Spiel auswählen
 
-**Rules** (Regeln) erscheint im Schritt **World** des Einrichtungsassistenten nur, wenn mindestens ein Regelsatz installiert ist, und nur bei einem neuen Spiel. Es ist unabhängig von **Combat Preference**: **Rules** legt fest, wie Proben und Bögen funktionieren, und **Combat Preference**, wie Kämpfe dargestellt werden.
+**Regeln** erscheint unter **Welt** auf der Einrichtungsseite nur, wenn mindestens ein Regelsatz installiert ist, und nur bei einem neuen Spiel. Es ist unabhängig von **Kampf**: **Regeln** legt fest, wie Proben und Bögen funktionieren, und **Kampf**, wie Kämpfe dargestellt werden.
 
-1. Öffne im Einrichtungsassistenten den Schritt **World**.
+1. Such auf der Einrichtungsseite **Neues Spiel** nach **Welt**.
 2. Behalte unter **Rules** die Option **Marinara's own rules** (die eingebauten d20-Proben und der Bogen mit sechs Attributen) oder wähl einen Regelsatz wie **5e (SRD 5.1)**.
 3. Lies die Zusammenfassung. Sie nennt, was der Regelsatz abdeckt, und enthält eine Zeile zu Kämpfen (siehe [Was in Kämpfen passiert](#what-happens-in-battles)).
 4. Optional: Schalte **layers** (Ebenen) ein (siehe unten).
@@ -43,17 +41,15 @@ Der Regelsatz wird beim Anlegen des Spiels festgelegt. Du kannst ihn später wed
 - ändern, was Händler verkaufen und welche Schätze als Beute anfallen,
 - dem GM zusätzliche Anweisungen geben, auch für die Welt, die er baut.
 
-Manche Ebenen schließen sich gegenseitig aus, und der Assistent deaktiviert die, die du nicht haben kannst. Sobald das Spiel beginnt, stehen die Ebenen fest. Ein Bogen, der bereits etwas nutzt, das eine Ebene wegnimmt, behält es.
+Manche Ebenen schließen sich gegenseitig aus, und die Einrichtungsseite deaktiviert die, die du nicht haben kannst. Sobald das Spiel beginnt, stehen die Ebenen fest. Ein Bogen, der bereits etwas nutzt, das eine Ebene wegnimmt, behält es.
 
 Einen Bogen legst du unter **Stats** im Charakter- oder Persona-Editor an (siehe [Regelsatzbögen](../characters/colors-and-stats.md#ruleset-sheets)). Das Spiel kopiert jeden Bogen, wenn es die Welt generiert, und nichts, was du im Spiel änderst, geht an den Charakter oder die Persona zurück. Ein Mitglied ohne Bogen bekommt einen leeren, auf dem jeder Wert dem Standard des Regelsatzes entspricht. Die Weltgenerierung erfindet nie Werte.
 
-Eine geteilte Setup-Datei merkt sich ihren Regelsatz. Importierst du eine und hast diesen Regelsatz nicht oder nur in einer älteren Version, sagt dir der Assistent, welcher Regelsatz es war, und das Spiel nutzt Marinaras eigene Regeln, sofern du ihn nicht installierst und auswählst.
-
-<a id="what-happens-in-battles"></a>
+Eine geteilte Setup-Datei merkt sich ihren Regelsatz. Importierst du eine und hast diesen Regelsatz nicht oder nur in einer älteren Version, sagt dir die Einrichtungsseite, welcher Regelsatz es war, und das Spiel nutzt Marinaras eigene Regeln, sofern du ihn nicht installierst und auswählst.
 
 ## Was in Kämpfen passiert
 
-Was ein Regelsatz im Kampf tut, hängt davon ab, wie er geschrieben wurde. Die Zeile unter dem Regelsatz im Assistenten sagt dir, welche Zeile der Tabelle zutrifft.
+Was ein Regelsatz im Kampf tut, hängt davon ab, wie er geschrieben wurde. Die Zeile unter dem Regelsatz sagt dir, welche Zeile der Tabelle zutrifft.
 
 | Der Regelsatz | Kämpfe |
 | --- | --- |
@@ -69,8 +65,6 @@ Stellt ein Regelsatz seinen Bogen bereit, nutzt Marinaras Kampfsystem den Bogen 
 - Endet der Kampf, wird verlorene oder zurückgewonnene Gesundheit auf dieselbe Weise zurückübertragen, und ausgegebene Zauberplätze und Ressourcen werden so zurückgeschrieben, wie sie sind.
 
 Der Rest bleibt unverändert. Die Würfelrechnung ist weiterhin die von Marinara (siehe [So rechnet der Kampf](combat.md#how-combat-math-works)), und Angriffswürfe, Rettungswürfe und Konzentration aus dem Tischrollenspiel werden nicht angewendet. Ein Kampf, den du verlässt, indem du die Nachricht löschst, in der er begann, schreibt nichts zurück.
-
-<a id="checks-on-a-ruleset"></a>
 
 ## Proben mit einem Regelsatz
 
@@ -127,8 +121,6 @@ Marinara wirft weiterhin die Würfel, und die Würfelkarte folgt dem Regelsatz:
 - **Würfel mit eigenen Seiten.** Seiten können etwas anderes wert sein als ihre Zahl, etwa Minus, leer und Plus, oder Symbole tragen, etwa Erfolg, Vorteil und ihre Gegenteile.
 - **Ergebnisse in Bereichen.** Eine Probe kann in einem Bereich landen, etwa einem kritischen Erfolg oder einem Erfolg mit Preis, statt einfach zu gelingen oder zu scheitern. Die Karte nennt den Bereich, und der GM erzählt ihn.
 - **Einige Proben anders gewürfelt.** Ein Regelsatz kann die meisten Proben auf eine Art würfeln und einige nennen, die anders gewürfelt werden.
-
-<a id="the-ruleset-sheet"></a>
 
 ## Der Regelsatzbogen
 

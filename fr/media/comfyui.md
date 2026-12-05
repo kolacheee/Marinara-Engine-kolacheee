@@ -14,15 +14,13 @@ Un modèle de langage local et un modèle d'image ne tiennent pas forcément en 
 
 ## Créer la connexion Marinara
 
-1. Ouvre **Bibliothèque → Connexions** et clique sur **Ajouter une connexion**. Dans l'onglet **Image**, choisis **ComfyUI** pour un serveur local ou **RunPod Serverless (ComfyUI)** pour un point d'accès RunPod.
+1. Ouvre **Bibliothèque → Connexions** et clique sur **Nouvelle connexion**. Dans l'onglet **Image**, choisis **ComfyUI** pour un serveur local ou **RunPod Serverless (ComfyUI)** pour un point d'accès RunPod.
 2. Pour ComfyUI en local, saisis son adresse (`http://127.0.0.1:8188`). Aucune clé API n'est nécessaire, sauf si un proxy placé devant ComfyUI en demande une (voir [Utiliser un proxy authentifié](#use-an-authenticated-proxy)). Si le champ **Workflow ComfyUI (facultatif)** est vide, Marinara utilise un workflow texte-vers-image de base intégré.
 3. Pour RunPod, saisis ta clé API et le **RunPod endpoint ID** (identifiant du point d'accès RunPod). Un workflow personnalisé est obligatoire.
 4. Règle **Local image defaults** (valeurs par défaut des images locales) sur le modèle d'images. Ces valeurs remplacent les placeholders correspondants dans ton workflow.
 5. Colle le workflow, enregistre, puis clique sur **Test image** (tester une image).
 
 Si ça n'a pas marché, voir [Dépannage](#troubleshooting).
-
-<a id="use-an-authenticated-proxy"></a>
 
 ## Utiliser un proxy avec authentification
 
@@ -46,8 +44,6 @@ ComfyUI lui-même n'a pas de système d'identification. Quand un proxy placé de
 7. Ouvre le fichier `.json` exporté dans un éditeur de texte.
 
 Un workflow au format API n'a rien à voir avec le workflow normal de l'éditeur visuel. Ses clés de premier niveau sont des identifiants de nodes, et chaque node contient normalement `class_type` et `inputs`. Exporte bien la version API : ne colle pas le fichier de workflow classique, qui contient la mise en page visuelle de l'éditeur.
-
-<a id="comfyui-video-workflows"></a>
 
 ## Workflows vidéo ComfyUI
 
@@ -168,8 +164,6 @@ Rien n'empêche de créer un workflow exporté et une connexion d'image Marinara
 
 Le résultat peut être plus cohérent qu'avec un workflow générique unique, mais chaque modèle conserve sa propre copie du JSON. Après avoir modifié le workflow d'un personnage dans ComfyUI, refais pour cette connexion les étapes d'export, de modification, de copie et de collage.
 
-<a id="troubleshooting"></a>
-
 ## Dépannage
 
 | Problème | À vérifier |
@@ -183,7 +177,7 @@ Le résultat peut être plus cohérent qu'avec un workflow générique unique, m
 | Un node d'image de référence échoue | Pour un node **LoadImage** local normal, utilise un placeholder `%reference_image_name...%`. Ne recours au base64 brut qu'avec un node prévu pour, et vérifie que la fonctionnalité Marinara a bien fourni une référence. |
 | Une URL ComfyUI distante ou en réseau local est bloquée | Pour les connexions d'image, active `IMAGE_LOCAL_URLS_ENABLED`. Fais écouter ComfyUI sur l'interface réseau et vérifie le pare-feu de la machine hôte. N'expose pas un serveur ComfyUI sans authentification sur l'internet public. |
 | ComfyUI renvoie une erreur 401 ou 403 | Le proxy placé devant ComfyUI a refusé la requête. Saisis ses identifiants dans **API key** et les éventuels en-têtes supplémentaires dans **Custom Request Headers**, puis relance **Test image**. Voir [Utiliser un proxy avec authentification](#use-an-authenticated-proxy). |
-| Erreur : `Outbound response exceeded N bytes` | La réponse a dépassé la limite configurée, de 30 Mio par défaut. Les métadonnées de workflow ou d'images de référence intégrées au fichier peuvent en être la cause. Désactive les métadonnées dans ComfyUI, ou augmente `IMAGE_GEN_MAX_RESPONSE_BYTES` dans le fichier `.env` de Marinara et redémarre Marinara. |
+| Erreur : `Outbound response exceeded N bytes` | La réponse a dépassé la limite en mémoire, de 30 Mio par défaut. Les métadonnées de workflow ou d'images de référence intégrées au fichier peuvent en être la cause. Désactive les métadonnées dans ComfyUI, ou augmente `IMAGE_GEN_MAX_RESPONSE_BYTES` dans le fichier `.env` de Marinara et redémarre Marinara. |
 | Une longue génération d'images dépasse le délai | Augmente `COMFYUI_GEN_TIMEOUT` dans le fichier `.env` de Marinara. La valeur s'exprime en secondes et vaut `2400` par défaut. |
 | Une longue génération de vidéos dépasse le délai | Augmente `VIDEO_GEN_TIMEOUT_MS` dans le fichier `.env` de Marinara. La valeur s'exprime en millisecondes et vaut `1800000` (30 minutes) par défaut. |
 | La génération épuise la mémoire du GPU | Réduis les dimensions de l'image ou la taille du modèle, décharge le modèle de langage local, prends un modèle de langage distant, ou déplace ComfyUI sur un autre appareil. |

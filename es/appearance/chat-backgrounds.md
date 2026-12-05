@@ -10,7 +10,7 @@ Un fondo de chat se muestra en todos los modos de chat. En los chats de Conversa
 
 Abre **Settings → Appearance** (Configuración → Apariencia) y busca la sección **Backgrounds** (Fondos). Tiene el selector **Chat Background** (Fondo del chat), el control deslizante **Background Blur** y los controles **Conversation background image opacity** y **Chat List Backgrounds** (Fondos en la lista de chats).
 
-El selector muestra una vista previa del fondo actual, o **Default background** (Fondo predeterminado) cuando no hay ninguno elegido. Debajo, hasta tres fondos **Recent** (Recientes) están a un toque. **Browse library** (Explorar la biblioteca) abre la ventana **Background Library** (Biblioteca de fondos). En un chat, **Chat Settings → Background** (Ajustes del chat → Fondo) abre la misma biblioteca para ese chat.
+El selector muestra una vista previa del fondo actual, o **Default background** (Fondo predeterminado) cuando no hay ninguno elegido. Debajo, hasta tres fondos **Recent** (Recientes) están a un toque. **Browse library** (Explorar la biblioteca) abre la ventana **Background Library** (Biblioteca de fondos). En un chat, **Ajustes del chat → Fondo** abre la misma biblioteca para ese chat.
 
 ## Elegir un fondo para un chat
 
@@ -28,12 +28,13 @@ La biblioteca combina las imágenes que subiste o que pintó Illustrator con el 
 
 | Etiqueta | Significado |
 | --- | --- |
-| **My upload** (Mi subida) | Una imagen que subiste. Puedes renombrarla, etiquetarla y eliminarla. |
-| **Game asset** (Recurso del juego) | Arte integrado. Es de solo lectura: no se puede renombrar, etiquetar ni eliminar. |
+| **Mi subida** | Una imagen que subiste o que pintó Illustrator. Puedes renombrarla, etiquetarla y eliminarla. |
+| **Integrado** | Una de las imágenes que Marinara pone en tu biblioteca al iniciarse por primera vez (Black, ancient_library, city_night y las demás). Puedes renombrarla, etiquetarla y eliminarla como las tuyas. |
+| **Recurso del juego** | Arte de los paquetes de recursos del juego. Es de solo lectura: no se puede renombrar, etiquetar ni eliminar. |
 
-Los botones de **Filter by source** (Filtrar por fuente) —**All sources** (Todas las fuentes), **My uploads** (Mis subidas) y **Game assets** (Recursos del juego)— muestran cuántas imágenes contiene cada uno.
+Las opciones de **Filtrar por fuente**, **Todas las fuentes**, **Mis subidas**, **Imágenes integradas** y **Recursos del juego**, muestran cuántas imágenes contiene cada una.
 
-<a id="import-a-background"></a>
+En el selector del chat, tocar una imagen o hacer clic en ella la aplica a este chat; no hay un botón aparte para hacerlo.
 
 ### Importar un fondo
 
@@ -86,8 +87,6 @@ Para quitar una etiqueta, haz clic en ella mientras editas las etiquetas.
 Las etiquetas están en minúsculas y pueden contener letras, números, espacios, guiones y guiones bajos, hasta 40 caracteres cada una.
 
 Etiqueta las imágenes con los lugares que muestran, como `guest bedroom` o `harbor tavern`. El agente **Background** (Fondo) lee las etiquetas al elegir, e Illustrator reutiliza una imagen cuya etiqueta de dos o más palabras nombre el lugar de la historia en vez de pintar una nueva (las etiquetas de una sola palabra no cuentan para esto). Consulta [Reutilizar imágenes que ya tienes](../media/scene-backgrounds.md#reusing-pictures-you-already-have).
-
-<a id="download-a-background"></a>
 
 ### Descargar un fondo
 

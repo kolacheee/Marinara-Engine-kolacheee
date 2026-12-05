@@ -24,6 +24,7 @@ Marinara 运行在你自己的设备上。在下面选择对应设备的指南�
 
 ## 需要准备什么
 
+- 安装后需要添加一个 AI 服务来生成回复。Marinara 免费，但多数 AI 服务按用量收费。可以从免费的 AI Horde 或 OpenRouter 免费模型开始。见[连接 AI 服务商](connections/connecting-to-a-provider.md)。
 - 从源码运行：需要 **Node.js** 24、25 或 26，以及 **Git**。Node.js 负责运行应用，Git 负责下载和更新代码。各平台指南里都给出了这两者的下载链接。
 - 用 Docker 或 Podman：不需要 Node.js。推荐的 Compose 方案会用一次 Git 来下载项目文件。
 

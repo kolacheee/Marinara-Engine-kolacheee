@@ -4,16 +4,16 @@ Os agentes podem escrever no seu chat: entradas de lorebook, resumos e edições
 
 ## Revise as escritas dos agentes antes de salvar
 
-Por padrão, algumas escritas dos agentes são salvas sozinhas. **Review Agent Outputs** (revisar as saídas dos agentes) faz cada uma delas esperar a sua aprovação.
+Por padrão, algumas escritas dos agentes são salvas sozinhas. **Revisar as saídas dos agentes** faz cada uma delas esperar a sua aprovação.
 
-1. Abra o chat e clique em **Chat Settings** (configurações do chat).
+1. Abra o chat e clique em **Configurações do chat**.
 2. Desça até a seção **Agents**.
 3. Em um chat de Roleplay, abra **Trackers Control** (controle dos trackers). No Game Mode, pule esta etapa.
-4. Ative **Review Agent Outputs**.
+4. Ative **Revisar as saídas dos agentes**.
 
 Com a opção ativada, as atualizações de lorebook, as atualizações de resumo e as demais saídas revisáveis dos agentes de escrita esperam por você. Com ela desativada, as atualizações de lorebook e de resumo podem ser salvas automaticamente.
 
-As edições no card de personagem sempre pedem a sua aprovação antes, mesmo com **Review Agent Outputs** desativado. Essa verificação não pode ser desligada.
+As edições no card de personagem sempre pedem a sua aprovação antes, mesmo com **Revisar as saídas dos agentes** desativado. Essa verificação não pode ser desligada.
 
 ### Revise uma atualização de lorebook ou de resumo
 
@@ -43,7 +43,7 @@ Se o card mudou depois que o agente escreveu a proposta, a edição fica marcada
 
 O **Agent Suite** mostra tudo o que os agentes deste chat salvaram: os dados dos trackers, como a cena atual, os personagens presentes e os atributos da persona, além da saída salva dos agentes personalizados. Use-o para corrigir um nome errado, ajustar um atributo ou organizar um texto bagunçado.
 
-1. Abra **Chat Settings** e desça até **Agents**.
+1. Abra **Configurações do chat** e desça até **Agents**.
 2. Clique em **Agent Suite**.
 3. Escolha um agente na lista à esquerda.
 

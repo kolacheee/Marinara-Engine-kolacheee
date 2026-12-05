@@ -4,13 +4,13 @@ Ce guide explique comment garder tes comptes et tes modèles bien rangés sur la
 
 ## La liste des comptes
 
-Sous l'encadré **Defaults** (valeurs par défaut), la page liste tes comptes dans un tableau avec les colonnes **Models** (modèles), **Status** (statut) et **Balance** (solde). **On this device** (sur cet appareil) contient le [modèle intégré](local-model.md). Clique sur un compte pour afficher ses modèles enregistrés en dessous, puis de nouveau pour les replier. Une ligne de modèle affiche son nom et des badges, comme la tâche dont il s'occupe (**Main**, **Agents**, **Images**), **Custom settings** (réglages personnalisés), son prix, ou **Plan** (forfait) pour les modèles inclus dans un abonnement. Un compte local ou auto-hébergé peut aussi afficher **Par défaut**, qui porte la mention "Quel que soit le modèle chargé sur le serveur" et n'a pas d'étoile. Voir [Utiliser le modèle chargé sur le serveur](local-self-hosted.md#use-whatever-model-the-server-has-loaded).
+Sous **Modèle principal**, la page affiche une carte par compte. Une carte liste les modèles que tu as étoilés, avec **Parcourir les … modèles** et **Clé, adresse, solde ›** en bas. **Sur cet appareil** contient [Sidecar](local-model.md), le modèle intégré, et les autres composants que Marinara fait tourner sur son propre ordinateur. Une ligne de modèle affiche son nom et des badges, comme la tâche dont il s'occupe (**Principal**, **Agents**, **Images**), **ajusté** pour un modèle avec ses propres réglages, son prix, ou **Forfait** pour les modèles inclus dans un abonnement. Un compte local ou auto-hébergé peut aussi afficher **Par défaut**, qui porte la mention "Quel que soit le modèle chargé sur le serveur" et n'a pas d'étoile. Voir [Utiliser le modèle chargé sur le serveur](local-self-hosted.md#use-whatever-model-the-server-has-loaded).
 
-Au-dessus du tableau :
+Au-dessus des cartes, d'autres outils apparaissent à mesure que ta liste s'allonge :
 
-- **All kinds** (tous les types) limite la liste aux comptes **Chat**, **Images**, **Video** (vidéo) ou **Voice** (voix).
-- **Search accounts and models** (rechercher des comptes et des modèles) filtre la liste au fil de la saisie.
-- Le menu de tri propose **Sort: Name** (trier par nom), **Sort: Most models** (trier par nombre de modèles) et **Sort: Recently changed** (trier par modification récente).
+- **Rechercher des comptes et des modèles** filtre la liste au fil de la saisie. Ce champ apparaît à partir d'environ huit modèles ou trois comptes.
+- **Tous les types** limite la liste aux comptes **Chat**, **Images**, **Vidéo** ou **Voix**. Ce filtre apparaît dès que tu as plus d'un type.
+- **Par compte** / **Par dossier** apparaît dès que tu crées un dossier (voir [Dossiers](#folders)).
 
 Certains comptes donnent accès aux modèles de plusieurs créateurs, comme NanoGPT ou un proxy. Leurs modèles sont regroupés sous des intitulés comme **via NanoGPT**.
 
@@ -32,15 +32,15 @@ Chaque compte affiche l'icône de son service. Les icônes sont livrées avec Ma
 
 ## Modèles favoris
 
-Une étoile marque les modèles que tu veux retrouver vite. Les modèles étoilés sont listés sous **Starred** (favoris), près du haut de chaque sélecteur de modèle : les fenêtres **Model for** (modèle pour) de l'encadré **Defaults**, **Model for this chat** (modèle pour ce chat), et les champs de modèle dans **Chat Settings** (réglages du chat) et dans l'éditeur d'agent.
+Une étoile marque les modèles que tu veux retrouver vite. Les modèles étoilés sont listés sous **Favoris**, près du haut de chaque sélecteur de modèle : les fenêtres **Modèle pour** de la page **Tâches**, **Modèle pour ce chat**, et les champs de modèle dans **Réglages du chat** et dans l'éditeur d'agent.
 
 Pour étoiler un modèle, clique sur l'étoile de sa ligne ou dans la liste **Add model** du compte. Confier une tâche à un modèle l'enregistre aussi.
 
-Pour retirer l'étoile d'un modèle, clique de nouveau dessus. Marinara retire le modèle et affiche **Undo** (annuler) pendant quelques secondes. Le modèle reste, sans son étoile, quand un chat l'utilise, qu'il a une tâche dans **Defaults**, qu'il a ses propres réglages ou qu'il est le dernier modèle de son compte. Le message en indique la raison.
+Pour retirer l'étoile d'un modèle, clique de nouveau dessus. Marinara retire le modèle et affiche **Annuler** pendant quelques secondes. Le modèle reste, sans son étoile, quand un chat l'utilise, qu'il a une tâche sur la page **Tâches**, qu'il a ses propres réglages ou qu'il est le dernier modèle de son compte. Le message en indique la raison.
 
 ## Modifier et retirer un modèle
 
-Clique sur la ligne d'un modèle pour ouvrir **Edit model** (modifier le modèle), avec tous ses réglages. **Export model** (exporter le modèle) l'enregistre dans un fichier (voir [Exporter et importer](#export-and-import)). Pour confier une tâche à un modèle, clique sur cette tâche dans l'encadré **Defaults** et choisis-le à cet endroit.
+Clique sur la ligne d'un modèle pour ouvrir **Modifier le modèle**, avec tous ses réglages. **Exporter la connexion** l'enregistre dans un fichier (voir [Exporter et importer](#export-and-import)). Pour confier une tâche à un modèle, clique sur cette tâche sur la page **Tâches** (**Tâches ›** sous **Modèle principal**) et choisis-le à cet endroit.
 
 Sur un ordinateur, tu peux faire glisser une ligne de modèle sur un chat pour utiliser ce modèle dans le chat.
 
@@ -51,7 +51,7 @@ Clique sur **⋯** à la fin de la ligne d'un modèle, ou fais un clic droit sur
 | Action | Ce qu'elle fait |
 | --- | --- |
 | **Edit model** | Ouvre les réglages du modèle. |
-| **Make default for…** (définir par défaut pour…) | Confie une tâche au modèle, comme si tu le choisissais dans **Defaults**. Une coche indique les tâches qu'il a déjà. |
+| **Définir par défaut pour…** | Confie une tâche au modèle, comme si tu le choisissais sur la page **Tâches**. Une coche indique les tâches qu'il a déjà. |
 | **Move to account…** (déplacer vers un compte…) | Déplace le modèle vers un autre compte. Il utilise alors la clé de ce compte. Son nom, son image, ses tâches et ses chats le suivent, et les options propres au service sont réinitialisées. |
 | **Move to folder** (déplacer vers un dossier) | Range le modèle dans un dossier (voir [Dossiers](#folders)). |
 | **Duplicate** | Fait une copie complète avec les mêmes réglages et l'ouvre. |
@@ -74,13 +74,25 @@ Dans **By folder**, chaque dossier liste ses modèles avec le nom de leur compte
 Shuffle permet à un chat de choisir un modèle différent chaque fois qu'il écrit une réponse. Sers-t'en pour répartir les requêtes entre plusieurs services ou modèles.
 
 1. Clique sur **⋯** sur chaque modèle que tu veux inclure dans Shuffle et choisis **Add to Shuffle**.
-2. Dans un chat, ouvre **Model for this chat** depuis la zone de saisie du chat, ou **Chat Settings → Connection → Model** (réglages du chat → connexion → modèle), et choisis **Shuffle**.
+2. Dans un chat, ouvre **Modèle pour ce chat** depuis la zone de saisie du chat, ou **Réglages du chat → Connexion → Modèle**, et choisis **Shuffle**.
 
 Chaque réponse pioche alors un modèle au hasard parmi ceux que tu as ajoutés à Shuffle.
 
-Si le modèle choisi pour une réponse échoue et que **Main** a un modèle **If it fails** (en cas d'échec), c'est ce modèle qui écrit la réponse. Un avis nomme le modèle qui a échoué et une courte raison, comme "key rejected", "rate limited" ou "not found". La réponse garde une petite étiquette **Fallback** (secours). Touche-la, ou pointe dessus, pour revoir la même ligne.
+### Choisir certains modèles plus souvent
 
-Un choix dans **Model for this chat** ne change que ce chat. Pour changer le modèle des nouveaux chats, définis **Main** dans l'encadré **Defaults**.
+Tous les modèles de la réserve ont la même chance, sauf si tu leur attribues des poids. Utilise des poids quand un modèle doit écrire la plupart des réponses et que les autres doivent apporter de la variété.
+
+1. Ouvre **Paramètres → Avancé → Fonctionnalités** et active **Shuffle pondéré**.
+2. Dans un chat, ouvre **Modèle pour ce chat** et choisis **Shuffle**.
+3. Saisis un poids dans le champ à côté de chaque modèle de la réserve, puis appuie sur <kbd>Enter</kbd> ou clique en dehors du champ.
+
+La probabilité de sélection d'un modèle est son poids divisé par la somme de tous les poids. Avec les poids 1, 4 et 2, les trois modèles écrivent en moyenne 1, 4 et 2 réponses sur 7. Le pourcentage à côté de chaque champ indique cette part. Un modèle en attente de vérification, ou dont le compte est désactivé ou a besoin d'une clé, affiche **Ignoré** au lieu d'un pourcentage, car Shuffle ne le choisit pas. Pointe sur **Ignoré** pour savoir pourquoi.
+
+Un nouveau modèle commence à 1. Un poids peut être n'importe quel nombre de 0,001 à 1 000. Un nombre en dehors de cette plage est ramené à la limite la plus proche : 0 devient donc 0,001. Une part inférieure à 0,1 % s'affiche sous la forme `<0.1%`. Pour retirer un modèle de la réserve, décoche-le. Quand tu désactives **Shuffle pondéré**, les poids sont conservés mais ne sont pas utilisés, et chaque modèle a de nouveau la même chance.
+
+Si le modèle choisi pour une réponse échoue et que **Principal** a un modèle **En cas d'échec**, c'est ce modèle qui écrit la réponse. Un avis nomme le modèle qui a échoué et une courte raison, comme "clé refusée", "limite de requêtes atteinte" ou "introuvable", avec le code d'erreur si le service en a envoyé un. La réponse garde une petite étiquette **Secours**. Touche-la, ou pointe dessus, pour revoir la même ligne.
+
+Un choix dans **Modèle pour ce chat** ne change que ce chat. Pour changer le modèle des nouveaux chats, clique sur **Modèle principal** en haut de la page Connexions.
 
 ## Dans la disposition classique
 

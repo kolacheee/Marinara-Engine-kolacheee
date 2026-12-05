@@ -2,16 +2,16 @@
 
 キャラクターとペルソナにはそれぞれ、Conversationモード用の小さなチャットアプリ風のプロフィールがあります。表示名、「自分について」の短い紹介文(About Me)、振る舞いの指示です。これらの欄は、RoleplayやGame Modeでは使われません。
 
-これは設定プロファイル(保存したチャットオプションのセット)ではありません。[設定プロファイル](../chats/settings-profiles.md)を参照してください。このモードが初めてなら、先に[Conversationモード: はじめに](getting-started.md)を読んでください。ペルソナとは、自分を表すキャラクターカードです。
+これはチャットセットアップ(保存したチャットオプションのセット)ではありません。[チャットセットアップ](../chats/settings-profiles.md)を参照してください。このモードが初めてなら、先に[Conversationモード: はじめに](getting-started.md)を読んでください。ペルソナとは、自分を表すキャラクターカードです。
 
 ## これらの欄がある場所
 
-これらの欄は、**Convo**というタブにあります。
+これらの欄は、エディターの**Convo profile**(会話プロファイル)にあります。
 
 1. キャラクターは**Character Editor**で、ペルソナは**Persona Editor**で開きます。開くには、**Library**(ライブラリー) > **Characters**(キャラクター)または**Library** > **Personas**(ペルソナ)を開き、カードをクリックします([キャラクターの作成と編集](../characters/creating-and-editing-characters.md)と[ペルソナの作成と編集](../characters/personas.md)を参照)。
-2. **Convo**タブをクリックします。
+2. **On this card**(このカード上、ペルソナでは**On this persona**(このペルソナ上))の下にある**Convo profile**をクリックします。
 
-このタブには、**Convo Display Name**、**About Me**、**Convo Behavior**があります。キャラクターにはさらに、**Weekly schedule**があります(**Edit schedule**または**Create schedule**があります。[スケジュール](schedules.md)を参照)。キャラクターの自撮り写真への指示は、**画像**タブの**自撮りの指示**に移動しました([自撮り写真](selfies.md)を参照)。
+ここには、**Convo Display Name**、**About Me**、**Convo Behavior**があります。キャラクターにはさらに、**Weekly schedule**があります(**Edit schedule**または**Create schedule**があります。[スケジュール](schedules.md)を参照)。キャラクターの自撮り写真への指示は、**画像**の**自撮りの指示**に移動しました([自撮り写真](selfies.md)を参照)。
 
 ## 表示名を設定する
 
@@ -28,6 +28,8 @@
 - 自分で入力します。ツールバーの絵文字ボタンで、絵文字を挿入できます。**Revert**は、今回の編集の前のテキストに戻します。
 - 保存済みのキャラクターでは、杖のボタン(**Generate About Me from this card**)をクリックします。
 - ホーム画面で**Professor Mari**に頼みます。例: `Write Luna's About Me as a cryptic one-line bio.` 彼女は保存済みのプロフィールを読み、その人物の口調で紹介文を書いて保存します。変更は、通常の確認の流れで、そのまま残すか元に戻すかを選べます。
+
+[プレイヤー設定](../characters/interactive-onboarding.md#character-questions)があるカードでは、**About Me**(自己紹介)と**Convo Behavior**(Convoでの振る舞い)にキャラクターへの質問の`{{name}}`を使えます。各チャットでは、プレイヤーが入力した回答が使われます。
 
 うまくいかなかった場合: 保存していないカードでは、杖のボタンが表示されません。先にカードを保存してください。
 
@@ -58,7 +60,7 @@
 
 ## キャラクターが自分のAbout Meを変えられるようにする
 
-これは上級者向けのオプションです。`update_about_me`というツールを使うと、キャラクターがチャットの中で、自分の紹介文を編集できます。デフォルトではオフです。使うには、**Chat Settings → Function Calling**を開き、**Enable Tool Use**をオンにしてから、`update_about_me`ツールを追加します。
+これは上級者向けのオプションです。`update_about_me`というツールを使うと、キャラクターがチャットの中で、自分の紹介文を編集できます。デフォルトではオフです。使うには、**Chat settings → Function Calling**を開き、**Let the model use tools**(モデルにツールの使用を許可)をオンにしてから、`update_about_me`ツールを追加します。
 
 キャラクターは、2つの選択肢のどちらかを選びます。
 

@@ -30,7 +30,7 @@ Stell jede Farbe über das Farbfeld ein oder tippe einen Wert ein:
 linear-gradient(90deg, #f59e0b, #ef4444)
 ```
 
-**Other names** (weitere Namen) – Spitznamen, vollständige Namen oder Titel wie `Clark Kent, Kal-El, Mr. Kent` – stehen im Tab **Metadata** unter **Name**. In Roleplay-Chats erhalten sie in Nachrichten wie der Hauptname die Namensfarbe. Schalte das pro Chat ein: mit **Color Character Names in Text** unter **Chat Settings → Characters** (Chat-Einstellungen → Charaktere) und mit **Color Persona Name in Text** unter **Chat Settings → Persona** (Chat-Einstellungen → Persona).
+**Other names** (weitere Namen) – Spitznamen, vollständige Namen oder Titel wie `Clark Kent, Kal-El, Mr. Kent` – stehen im Tab **Metadata** unter **Name**. In Roleplay-Chats erhalten sie in Nachrichten wie der Hauptname die Namensfarbe. Schalte das pro Chat ein: mit **Charakternamen im Text einfärben** unter **Chat-Einstellungen → Charaktere** und mit **Persona-Namen im Text einfärben** unter **Chat-Einstellungen → Persona**.
 
 Die Transparenz änderst du unter **Settings → Roleplay → Roleplay Messages → Roleplay Messages Background Opacity** (Einstellungen → Roleplay → Roleplay-Nachrichten → Hintergrunddeckkraft der Roleplay-Nachrichten).
 
@@ -40,11 +40,10 @@ Ist **Apply preset colors** (Preset-Farben anwenden) an, bestimmt die Hintergrun
 
 Hintergrund-Hooks benutzerdefinierter Themes und Card CSS können die app-eigene Gestaltung der Sprechblasen weiterhin überschreiben.
 
-<a id="where-your-colors-show"></a>
-
 ### Wo die Farben auftauchen
 
 - Die Namensfarbe färbt den angezeigten Namen in den Chat-Nachrichten. Bei einem Charakter färbt sie zusätzlich den Namen in der Chatliste. Bei einer Persona färbt sie zusätzlich den Namen in den Persona-Auswahllisten.
+- Eine Persona ohne Bild zeigt überall ihren Anfangsbuchstaben auf derselben Farbe: ihrer Namensfarbe, falls sie eine hat, sonst auf einer für diese Persona festgelegten Farbe, die sich nie ändert. Ihre Chat-Nachrichten, ihre Zeile unter **Chat-Einstellungen → Persona**, die Persona-Schaltfläche neben dem Nachrichtenfeld, die Vorschau unter **Farben** und ihre Karte unter **Bibliothek → Personas** verwenden alle dieselbe Farbe. Leg mit **Anzeigefarbe des Namens** selbst eine fest.
 - Die Dialogfarbe färbt Text innerhalb von Dialog-Anführungszeichen, bei geraden Anführungszeichen ebenso wie bei anderen Anführungsstilen. Unter **Settings** kannst du diesen Text zusätzlich fett darstellen. Conversation-Chats verwenden sie nicht.
 - Die Farbe der Nachrichtenbox bestimmt in Roleplay-Chats den Hintergrund der Sprechblasen dieses Charakters oder dieser Persona. Conversation- und Game-Chats verwenden sie nicht.
 
@@ -74,8 +73,6 @@ Der Tab **Stats** einer Persona hat zwei getrennte Blöcke mit jeweils eigenem S
 - **Persona Status Bars** (Statusleisten der Persona), eingeschaltet über **Enable Persona Stats** (Persona-Werte aktivieren), führen körperliche und seelische Bedürfnisse mit. Die Startleisten sind Satiety, Energy, Hygiene und Mood, jeweils bei 100 von 100. Unter **Status Bars** hat jede Leiste einen Namen, einen aktuellen Wert, ein Maximum und eine Farbe. Klick auf **Add**, um eine anzulegen, und auf das X, um eine zu entfernen.
 - **Enable Roleplay Stats** (Roleplay-Werte aktivieren) funktioniert wie bei einer Charakterkarte. Die Persona bekommt **Pools** (Start: HP und MP mit 100 von 100) und **Attributes** (Start: STR, DEX, CON, INT, WIS und CHA mit 10).
 
-<a id="mrpg-picks-on-a-card"></a>
-
 ### MRPG-Auswahl auf einer Karte
 
 Beide **Stats**-Tabs haben einen Abschnitt **Game Mode** mit einem Block **MRPG** für Spiele mit MRPG-Klassen (also jedes neue Spiel). Die MRPG-Werte jedes Charakters werden in jedem Spiel neu ausgewürfelt. Deshalb stehen auf der Karte keine Zahlen, sondern nur drei Festlegungen. Ein Assistent fragt sie Schritt für Schritt ab:
@@ -91,8 +88,6 @@ Die Auswahl der starken und schwachen Werte beeinflusst das verborgene Wachstum 
 
 Die **Roleplay-Werte** unter dem Block sind die oben beschriebenen Ressourcen und Attribute. Roleplay-Chats und Legacy-Spiele verwenden sie. Ein MRPG-Spiel verwendet stattdessen den MRPG-Block und erstellt nie einen Bogen aus den Roleplay-Werten.
 
-<a id="game-mode-icon"></a>
-
 ### Symbol für Game Mode
 
 Beide **Stats**-Tabs haben einen Block **Game Mode Icon** (Symbol für Game Mode). Er legt das Bild auf dem runden Token dieses Charakters oder dieser Persona fest, das bei einem Kampf in Game Mode auf dem Spielfeld erscheint. Ein kleines Token neben den Optionen zeigt, was das Spielfeld darstellen wird.
@@ -102,8 +97,6 @@ Beide **Stats**-Tabs haben einen Block **Game Mode Icon** (Symbol für Game Mode
 - **Initials** (Initialen) zeigt immer die Initialen, auch wenn ein Avatar vorhanden ist.
 
 Dasselbe Bild erscheint für diesen Charakter auch in den anderen Kampfstilen. Löschst du das ausgewählte Bild aus der Galerie, weist der Block darauf hin. Wähle ein anderes oder wechsle zurück zu **Avatar**.
-
-<a id="ruleset-sheets"></a>
 
 ### Regelsatzbögen
 
@@ -125,8 +118,6 @@ Manche Regelsätze bringen fertige Zauber, Angriffe und Merkmale mit. Listen, di
 Ein Bogen für einen Regelsatz, den du nicht installiert hast, bleibt erhalten. Er erscheint als eine Zeile mit der Schaltfläche **Remove** (Entfernen), wird nie an die KI geschickt, lässt sich wieder bearbeiten, sobald du den Regelsatz installierst, und reist beim Export mit der Karte mit. Ein Bogen für einen installierten Regelsatz, den diese Version nicht lesen kann, etwa einer, den eine neuere Version gespeichert hat, bleibt ebenfalls unverändert erhalten. Sein Eintrag bietet nur **Remove this sheet** (diesen Bogen entfernen) an, damit ein neuer Bogen ihn nie versehentlich überschreibt. Jeder Bogen darf höchstens 64 KB groß sein.
 
 Regelsatzbögen sind unabhängig von **Enable Roleplay Stats**. Ein Spiel mit den eigenen Regeln von Marinara ignoriert sie. Ein Spiel mit Regelsatz nutzt für seine Proben den Bogen statt der Attribute oben.
-
-<a id="how-agents-update-your-stats"></a>
 
 ## Wie Agenten die Werte aktualisieren
 

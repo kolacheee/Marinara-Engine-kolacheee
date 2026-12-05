@@ -8,7 +8,7 @@ Marinara 组装要发给 AI 的文字时，会把每个 `{{tag}}` 换成它当�
 
 可以在以下这些地方写宏：
 
-- **Character Editor**(角色编辑器) 里的角色字段：Description、Personality、Backstory、Appearance、Scenario、Public Face(公开形象)、Example Dialogue、System Prompt、Post-History Instructions，以及 **Depth Prompt**。
+- **Character Editor**(角色编辑器) 里的角色字段：Description、Personality、Backstory、Appearance、Scenario、公开摘要、Example Dialogue、System Prompt、Post-History Instructions，以及 **Depth Prompt**。
 - **Persona Editor**(用户角色编辑器) 里的用户角色字段（和角色卡上同名的那几个字段）。
 - 世界书条目的 Description 和 Content 输入框。
 - **Preset Editor**(预设编辑器) 里的提示词预设小节。
@@ -30,18 +30,18 @@ Marinara 组装要发给 AI 的文字时，会把每个 `{{tag}}` 换成它当�
 | `{{user}}` / `{{userName}}` | 你当前的显示名称（或者用户角色名）。没有设置用户角色时默认是 `User`。 |
 | `{{userNamePhonetic}}` | 用户角色的 Phonetic 名称；留空时等同 `{{user}}`。 |
 | `{{char}}` / `{{charName}}` | 当前角色的名字。默认是 `Character`。 |
-| `{{21-character-card-ID}}` | 其他角色的姓名。将占位文字替换为该卡准确的 21 字符 ID，即可把卡片加入上下文。 |
+| `{{21-character-card-ID}}` | 其他角色的姓名。将占位文字替换为该卡准确的 21 字符 ID，即可把卡片加入上下文。见[用 ID 引用另一张角色卡](#reference-another-card-by-its-id)。 |
 | `{{persona-21-character-card-ID}}` | 引用另一个用户角色名字的占位写法。把 `persona-` 后面的内容换成那张卡精确的 21 位 ID，即可带入卡片上下文。 |
 | `{{charNamePhonetic}}` | 角色的 Phonetic 名称；留空时等同 `{{char}}`。 |
 | `{{characters}}` | 聊天里的所有角色，包括禁用的角色，用逗号连接。这个宏只添加名称，不会把禁用角色的角色卡加入提示词。 |
 | `{{group}}` | 群聊里除当前回复者之外的所有启用角色。用户角色不算在这份角色名单里。 |
-| `{{persona}}` | 用户角色的 Description、Personality、Backstory、Appearance 和 Scenario，用换行连接。不包含 Public Face。 |
+| `{{persona}}` | 用户角色的 Description、Personality、Backstory、Appearance 和 Scenario，用换行连接。不包含公开摘要。 |
 | `{{personaDescription}}` | 用户角色的 Description 字段。 |
 | `{{personaPersonality}}` | 用户角色的 Personality 字段。 |
 | `{{personaBackstory}}` | 用户角色的 Backstory 字段。 |
 | `{{personaAppearance}}` | 用户角色的 Appearance 字段。 |
 | `{{personaScenario}}` | 用户角色的 Scenario 字段。 |
-| `{{personaPublicFace}}` | 用户角色的 Public Face 字段：其他人可能知道的关于你的信息。 |
+| `{{personaPublicFace}}` | 用户角色的公开摘要字段：其他人可能知道的关于你的信息。 |
 
 下面这组宏读取的是当前角色的角色卡：
 
@@ -52,7 +52,7 @@ Marinara 组装要发给 AI 的文字时，会把每个 `{{tag}}` 换成它当�
 | `{{backstory}}` | Backstory |
 | `{{appearance}}` | Appearance |
 | `{{scenario}}` | Scenario |
-| `{{publicFace}}` | Public Face |
+| `{{publicFace}}` | 公开摘要 |
 | `{{example}}` | Example Dialogue |
 | `{{charSysInfo}}` | System Prompt |
 | `{{charPostHistory}}` | Post-History Instructions |
@@ -63,9 +63,37 @@ Marinara 组装要发给 AI 的文字时，会把每个 `{{tag}}` 换成它当�
 
 Phonetic 名称字段有两个作用。一是决定语音合成怎么念这个名字，二是给 `{{charNamePhonetic}}` 和 `{{userNamePhonetic}}` 提供内容。**Character Editor** 和 **Persona Editor** 里都有这个字段。
 
-要引用不在当前聊天里的角色，复制卡片 ID，直接放进双大括号，例如 `{{V1StGXR8_Z5jdHi6B-myT}}`。不要包含字面的 `<` 或 `>` 字符。Marinara 将宏替换为角色姓名。在使用提示词预设的 Roleplay 聊天里，还会把卡片的 Description、Personality、Appearance、Backstory、Scenario 和 Example Dialogue 加入系统提示词；在其他聊天里，宏只会变成姓名。它适用于聊天消息和提示词字段；在使用预设的 Roleplay 聊天里，也适用于已激活的世界书条目。卡片的初始开场白会排除。关联的已启用世界书仍遵守通常的关键词、constant、筛选、概率和 Token 预算规则。如果角色已经在聊天里，宏照样替换为角色姓名，卡片则不会重复加入。
+### 用 ID 引用另一张角色卡
 
-想引用当前未启用的用户角色，请在复制的 ID 前加上 `persona-`，例如 `{{persona-P1StGXR8_Z5jdHi6B-myT}}`。Marinara 会把宏换成用户角色名，并把其 Description、Personality、Appearance、Backstory 和 Scenario 字段加入 ID Macro Cards。所附世界书仍按通常的激活规则运行。
+要引用另一个角色，复制卡片 ID，直接放进双大括号，例如 `{{V1StGXR8_Z5jdHi6B-myT}}`。不要包含字面的 `<` 或 `>` 字符。Marinara 将宏替换为角色姓名。在使用提示词预设的 Roleplay 聊天里，还会把引用的角色卡加入系统提示词；预设有 **ID 宏卡片** 标记时，就放在该位置。在其他聊天里，宏只会变成姓名。它适用于聊天消息、提示词字段和 **作者注释**；在使用预设的 Roleplay 聊天里，也适用于已激活的世界书条目。
+
+在 ID 后加一个点和一个单词，就能选择宏返回的内容：
+
+| 宏 | 替换结果 | 加入的角色卡内容 |
+| --- | --- | --- |
+| `{{V1StGXR8_Z5jdHi6B-myT}}` | 姓名 | 描述、性格、背景故事、外貌、情景和示例对话 |
+| `{{V1StGXR8_Z5jdHi6B-myT.name}}` | 姓名 | 无 |
+| `{{V1StGXR8_Z5jdHi6B-myT.appearance}}` | 该字段的文本 | 无 |
+| `{{V1StGXR8_Z5jdHi6B-myT.all}}` | 姓名 | 上述所有字段，加上系统提示词、历史记录后指令、深度提示词、关于我、对话行为、创作者、版本、标签、RPG 属性和追踪器默认值 |
+
+字段单词有 `description`、`personality`、`backstory`、`appearance`、`scenario`、`publicFace` 和 `example`（或 `example_dialogue`），不区分大小写。字段里的宏会按该角色卡解析，因此字段中的 `{{char}}` 会变成被引用角色的姓名。如果单词不被 Marinara 识别，例如 `{{V1StGXR8_Z5jdHi6B-myT.secrets}}`，宏就按输入原样保留。
+
+被引用角色卡的初始开场白不会加入。与该卡关联的已启用世界书会一并加入，仍遵守通常的关键词、常量、筛选、概率和 Token 预算规则。一条提示词最多加入八张被引用的角色卡，超出的 ID 仍会替换为姓名。
+
+如果角色已经在聊天里，宏照样替换为角色姓名。在单角色聊天和 Merged 群聊中，提示词里已经有该角色卡，因此不会再加一份。在 Individual 群聊中，每个角色的回合只包含自己的角色卡。引用某个成员时，该成员的角色卡会加入能读到此引用的其他成员的回合，其自身的回合不会再加一份。代写回复中的成员 ID 只会变成姓名。
+
+在 Individual 群聊中，只有能读到引用的回合才会加入对应角色卡。群聊成员、聊天外的角色和用户角色都遵循同样的规则：
+
+| 引用所在位置 | 会加入角色卡的回合 |
+| --- | --- |
+| 预设小节、**作者注释**，或适用于所有角色的世界书条目 | 每个回合 |
+| 某个成员自己的角色卡 | 该成员的回合 |
+| 仅适用于特定角色或角色标签的世界书条目 | 这些角色的回合 |
+| 聊天消息 | 能看到该消息的角色的回合 |
+
+角色看不到对其隐藏的消息，也看不到其知情范围起点之前的消息。每个回合无论读到多少处引用，同一张角色卡都只加入一份。
+
+想引用当前未启用的用户角色，请在复制的 ID 前加上 `persona-`，例如 `{{persona-P1StGXR8_Z5jdHi6B-myT}}`。Marinara 会把宏换成用户角色名，并把其描述、性格、背景故事、外貌和情景加入同一个 ID Macro Cards 上下文。用户角色 ID 后也可以使用相同的单词：`.name` 和字段单词不会加入角色卡，`.all` 则还会加入示例对话、创作者、版本和关于我。用户角色字段中的 `{{user}}` 会变成该用户角色的姓名。关联的已启用世界书仍按通常的激活规则运行。
 
 ## Conversation 模式相关的宏
 
@@ -78,7 +106,7 @@ Phonetic 名称字段有两个作用。一是决定语音合成怎么念这个�
 | `{{persona_about}}` | 用户角色当前的 About Me。 |
 | `{{convo_behavior}}` | 角色的 **Convo Behavior**(对话行为) 文本，仅当它的插入位置设置为放在这个宏处时才生效。 |
 
-这些字段在 **Character Editor** 和 **Persona Editor** 的 **Convo** 选项卡里编辑。完整的配置方法见 [Conversation Mode 个人资料](../conversation/profiles.md)。
+这些字段在 **Character Editor** 和 **Persona Editor** 的 **对话资料** 区域里编辑。完整的配置方法见 [Conversation Mode 个人资料](../conversation/profiles.md)。
 
 ## Conversation 的位置控制宏
 
@@ -107,7 +135,7 @@ Conversation 模式会自动往提示词里插入好几个内容块。这些宏�
 | `{{chatId}}` | 当前聊天的 ID。 |
 | `{{lastGenerationType}}` | 说明这次回复因何而生成的标签。 |
 | `{{idle_duration}}` | 距离上次聊天活动过去了多久，形如 `8 minutes` 或 `1 hour 5 minutes`。 |
-| `{{gameStoryboardKeyframeCount}}` | Game Mode(游戏模式) 当前的 **Keyframes per Turn**(每回合关键帧数) 目标值，范围 1 到 6，默认是 `3`。 |
+| `{{gameStoryboardKeyframeCount}}` | Game Mode(游戏模式) 当前的 **每回合关键帧数** 目标值，范围 1 到 6，默认是 `3`。 |
 | `{{agent::TYPE}}` | 指定类型的智能体保存下来的输出。 |
 
 `{{reasoning}}` 给出的是发给模型的等级，即叠加了预设、账号和聊天设置之后的结果。**Maximum** 会显示为该模型接受的最高等级，所以可能读作 `max`、`xhigh` 或 `high`。因为 `off` 会被当作假值，所以 `{{#if reasoning}}` 只在模型思考时才保留其中的块。如果你的预设或聊天里已经有一个名为 `reasoning` 的变量，这个名字归那个变量所有。
@@ -137,8 +165,6 @@ Outlet 宏可以用在 Conversation、Roleplay 或 Game Mode 的提示词小节�
 未知 ID 展开为 `0`。计数包含所有条目，无论是否启用或位于文件夹中。
 
 可在提示词小节、角色卡字段、世界书条目内容或其他解析宏的位置使用。
-
-<a id="lorebook-include-macro"></a>
 
 ## 世界书引入宏
 
@@ -188,6 +214,8 @@ Outlet 宏可以用在 Conversation、Roleplay 或 Game Mode 的提示词小节�
 | `{{random:X:Y}}` | X 到 Y 之间的随机整数，两端都包含。 |
 | `{{random::A::B::C}}` | 随机挑一个选项，然后只解析被选中那个选项里的宏。 |
 | `{{random::A@2::B@0.5}}` | 带权重的随机选择，权重规则见下文。 |
+| `{{random:A,B,C}}` | SillyTavern 写法：从逗号分隔的选项中随机选一个。选项内部的逗号用 `\,` 表示。 |
+| `{{pick::A::B}}` 或 `{{pick:A,B}}` | 类似随机选择，但整个聊天始终保留同一个选择。 |
 | `{{roll:XdY}}` | 掷骰的总点数。比如 `{{roll:2d6}}` 掷两个六面骰并求和。`{{roll:d20}}` 掷一颗骰子，`{{roll:1d8+3}}` 则在掷骰结果上加 3。 |
 
 下面这段随机选择可以直接复制：
@@ -238,7 +266,7 @@ Outlet 宏可以用在 Conversation、Roleplay 或 Game Mode 的提示词小节�
 
 ### 聊天变量
 
-创建变量不一定要使用 `{{setvar}}`。在 **Chat Settings**(聊天设置) 面板的 **Chat Variables**(聊天变量) 部分，你可以直接输入名字和值，再把这个名字用在任何支持宏的地方，包括你自己的消息。添加 `char1`，把值设为 `Mary`，再输入 `{{char1}} walks in.`，AI 读到的就是“Mary walks in.”
+创建变量不一定要使用 `{{setvar}}`。在 **聊天设置** 面板的 **Chat Variables**(聊天变量) 部分，你可以直接输入名字和值，再把这个名字用在任何支持宏的地方，包括你自己的消息。添加 `char1`，把值设为 `Mary`，再输入 `{{char1}} walks in.`，AI 读到的就是“Mary walks in.”
 
 聊天变量的规则：
 

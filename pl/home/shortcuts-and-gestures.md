@@ -1,22 +1,22 @@
 # Skróty klawiaturowe i gesty dotykowe
 
-Marinara obsługuje klawisze na komputerze i gesty na telefonie lub tablecie. Tutaj są wszystkie; te same listy znajdziesz w **Ustawienia › Skróty**. <kbd>?</kbd> otwiera tę stronę wszędzie poza pisaniem w polu.
+Marinara obsługuje klawisze na komputerze i gesty na telefonie lub tablecie. Tutaj są wszystkie; te same listy znajdziesz w **Ustawienia › Skróty**. <kbd>?</kbd> otwiera tę stronę wszędzie poza pisaniem w polu. Na tablecie zakładka Skróty pojawia się po podłączeniu klawiatury (lub gładzika albo myszy); do tego czasu gesty dotykowe są na końcu sekcji **Ustawienia › Ogólne**.
 
-Na Macu <kbd>Ctrl</kbd> oznacza <kbd>⌘</kbd>, a <kbd>Alt</kbd> oznacza <kbd>⌥</kbd> (Option), chyba że podano inaczej.
+Na Macu <kbd>Ctrl</kbd> oznacza <kbd>⌘</kbd>, a <kbd>Alt</kbd> oznacza <kbd>⌥</kbd> (Option), chyba że podano inaczej. Wyszukiwarkę Search (<kbd>⌘</kbd>+<kbd>K</kbd>) i czat z Professor Mari (<kbd>⌘</kbd>+<kbd>J</kbd>) otworzysz też klawiszem <kbd>Ctrl</kbd> na Macu lub iPadzie, gdy nie piszesz w polu.
 
 <a id="going-back-and-forward"></a>
 ## Wstecz i dalej
 
 Marinara pamięta strony jak przeglądarka: czaty, postacie, lorebooki, presety, sekcje Library, Docs, Professor Mari i Home. Możesz wracać i iść dalej.
 
-- **Komputer:** kliknij **←** i **→** obok logo u góry po lewej, naciśnij <kbd>Alt</kbd>+<kbd>←</kbd> i <kbd>Alt</kbd>+<kbd>→</kbd> (Mac: <kbd>⌘</kbd>+<kbd>[</kbd> i <kbd>⌘</kbd>+<kbd>]</kbd>) lub boczne przyciski myszy.
+- **Komputer:** kliknij **←** i **→** obok logo u góry po lewej, naciśnij <kbd>Alt</kbd>+<kbd>←</kbd> i <kbd>Alt</kbd>+<kbd>→</kbd> (Mac: <kbd>⌘</kbd>+<kbd>[</kbd> i <kbd>⌘</kbd>+<kbd>]</kbd>), użyj przycisków wstecz i dalej w przeglądarce albo bocznych przycisków myszy. Najpierw zamyka się okno lub okno dialogowe na wierzchu.
 - **Telefon i tablet:** przesuń od lewej krawędzi lub użyj Wstecz przeglądarki/Androida. Każdy krok zamyka wierzch: menu, panel, ustawienia czatu, edytor, stronę Library, potem Home.
 
 Warto wiedzieć:
 
 - Nowa strona po powrocie usuwa historię do przodu, jak przeglądarka.
 - Strony zamkniętych kart są pomijane.
-- Bez wcześniejszej strony strzałka szarzeje, a klawisz i mysz wykonują zwykłą akcję przeglądarki.
+- Bez wcześniejszej strony strzałka szarzeje, a klawisz, przycisk myszy i przycisk wstecz przeglądarki wykonują jej zwykłą akcję (opuszczenie aplikacji Marinara Engine).
 - Niezapisane zmiany czekają w karcie jak przy jej zmianie (zobacz [Karty, podział widoku i niezapisane zmiany](tabs-and-drafts.md)).
 
 <a id="keyboard-shortcuts"></a>
@@ -25,7 +25,9 @@ Warto wiedzieć:
 <a id="moving-around"></a>
 ### Nawigacja
 
-Na komputerze lub poziomym tablecie z klawiaturą.
+Działają na komputerze oraz na tablecie z podłączoną klawiaturą, trzymanym w dowolnej orientacji. Skróty kart działają też podczas pisania w polu wiadomości lub innym polu, z wyjątkiem Maca, gdzie <kbd>⌥</kbd> wpisuje symbole w polu. Na telefonie lub tablecie trzymanym pionowo <kbd>Alt</kbd>+<kbd>←</kbd> zamyka element na wierzchu, tak jak gest od lewej krawędzi.
+
+Gdy czat lub Professor Mari otwiera się z klawiatury (przez wyszukiwarkę Search, skróty kart lub Wstecz), pole wiadomości jest gotowe do pisania. Na każdej innej otwieranej stronie fokus klawiatury trafia na jej tytuł, więc <kbd>Tab</kbd> pozwala przechodzić dalej od góry strony.
 
 | Skrót | Działanie |
 | ----------------------------------------------------------------------------------- | ------------------------------------- |
@@ -36,7 +38,7 @@ Na komputerze lub poziomym tablecie z klawiaturą.
 | <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>1</kbd> do <kbd>8</kbd>                        | Karta o numerze od lewej |
 | <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>9</kbd>                                        | Ostatnia karta |
 | <kbd>Alt</kbd>+<kbd>W</kbd>                                                         | Zamknij widoczną kartę |
-| <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>T</kbd>                                       | Otwórz ostatnio zamkniętą |
+| <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>T</kbd>                                       | Otwórz ostatnio zamkniętą kartę w jej wcześniejszym miejscu |
 
 Karty używają <kbd>Alt</kbd>+<kbd>Shift</kbd>, bo przeglądarki rezerwują <kbd>Ctrl</kbd>+<kbd>Tab</kbd>, <kbd>Ctrl</kbd>+<kbd>W</kbd> i <kbd>Ctrl</kbd>+<kbd>1</kbd> do <kbd>9</kbd>. Chrome i Firefox na Linuxie także <kbd>Alt</kbd>+<kbd>1</kbd> do <kbd>9</kbd>. <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>T</kbd> dociera do Marinara tylko w Firefoksie lub zainstalowanej aplikacji; gdzie indziej użyj **Otwórz ponownie zamkniętą kartę** w menu karty.
 
@@ -47,7 +49,7 @@ Karty używają <kbd>Alt</kbd>+<kbd>Shift</kbd>, bo przeglądarki rezerwują <kb
 | ------------------------------------------ | ------------------------------------------------------------------------------ |
 | <kbd>Ctrl</kbd>+<kbd>K</kbd>               | Otwórz/zamknij Search |
 | <kbd>Ctrl</kbd>+<kbd>J</kbd>               | Otwórz Professor Mari (Windows/Linux, poza pisaniem) |
-| <kbd>↑</kbd> <kbd>↓</kbd> <kbd>Enter</kbd> | Wybieraj i otwieraj wyniki Search |
+| <kbd>↑</kbd> <kbd>↓</kbd> <kbd>Enter</kbd> | Wybieraj i otwieraj wyniki Search (przełącznik nigdy nie jest wybierany za ciebie) |
 | <kbd>Tab</kbd>                             | Przyjmij podpowiedź Search |
 | <kbd>Alt</kbd>+<kbd>M</kbd>                | Otwórz wybór modelu w polu |
 | <kbd>?</kbd>                               | Otwórz **Ustawienia › Skróty** (poza pisaniem) |
@@ -61,7 +63,8 @@ Karty używają <kbd>Alt</kbd>+<kbd>Shift</kbd>, bo przeglądarki rezerwują <kb
 | <kbd>Enter</kbd>                                                   | Wyślij (Send on Enter włączone dla trybu) |
 | <kbd>Shift</kbd>+<kbd>Enter</kbd>                                  | Nowa linia, gdy Enter wysyła |
 | <kbd>Ctrl</kbd>+<kbd>Enter</kbd>                                   | Wyślij przy wyłączonym Send on Enter |
-| <kbd>↑</kbd>                                                       | Edytuj swoją ostatnią wiadomość z pustego pola (wymaga **Strzałka w górę edytuje ostatnią wiadomość**) |
+| <kbd>↑</kbd>                                                       | Edytuj ostatnią wiadomość, swoją lub AI, z pustego pola (wymaga **Strzałka w górę edytuje ostatnią wiadomość**) |
+| <kbd>Ctrl</kbd>+<kbd>↑</kbd> | Edytuj swoją ostatnią wiadomość z pustego pola (wymaga **Strzałka w górę edytuje ostatnią wiadomość**; także na Macu <kbd>Ctrl</kbd>) |
 | <kbd>↑</kbd> <kbd>↓</kbd>, then <kbd>Tab</kbd> lub <kbd>Enter</kbd> | Wybierz i przyjmij /komendę, @wzmiankę lub :emoji: |
 
 <a id="messages"></a>
@@ -69,7 +72,10 @@ Karty używają <kbd>Alt</kbd>+<kbd>Shift</kbd>, bo przeglądarki rezerwują <kb
 
 | Skrót | Działanie |
 | -------------------------------- | ----------------------------------------------------------------------------------- |
-| <kbd>←</kbd> <kbd>→</kbd>        | Poprzednia/następna odpowiedź najnowszej wiadomości (wymaga **Intuicyjna nawigacja wariantów**) |
+| <kbd>↑</kbd> <kbd>↓</kbd> | Przejdź do poprzedniej lub następnej wiadomości, gdy fokus jest na wiadomości lub jednym z jej przycisków |
+| <kbd>Home</kbd> <kbd>End</kbd> | Przejdź do pierwszej lub ostatniej wiadomości, gdy fokus jest na wiadomości |
+| <kbd>Alt</kbd>+<kbd>R</kbd> | Wygeneruj ostatnią odpowiedź ponownie (poza trybem Game Mode; na Macu poza pisaniem w polu) |
+| <kbd>←</kbd> <kbd>→</kbd>        | Poprzednia/następna odpowiedź najnowszej wiadomości (wymaga **Strzałki lewo/prawo przełączają swipe'y**) |
 | <kbd>Ctrl</kbd>+<kbd>Enter</kbd> | Zapisz edycję wiadomości |
 | <kbd>Esc</kbd>                   | Anuluj edycję wiadomości |
 | <kbd>Enter</kbd>                 | Pierwszy wynik wyszukiwania wiadomości |
@@ -98,7 +104,7 @@ Karty używają <kbd>Alt</kbd>+<kbd>Shift</kbd>, bo przeglądarki rezerwują <kb
 
 | Gest | Działanie |
 | ----------------------------------------- | --------------------------------------------------------------- |
-| Przesuń od lewej krawędzi | Cofnij krok |
+| Przesuń od lewej krawędzi | Zamknij element na wierzchu, a potem wróć na ekran główny |
 | Przesuń tytuł paska w bok | Następna/poprzednia karta |
 | Pociągnij górny pasek w dół | Otwórz Search lub Professor Mari, ciągnąc w jej stronę |
 | Pociągnij Chats w dół od początku | Odśwież listę z czatami innych urządzeń |
@@ -126,4 +132,4 @@ Gesty nie są konieczne:
 <a id="turning-swipes-off"></a>
 ### Wyłączanie gestów
 
-**Ustawienia › Skróty › Gesty dotykowe** zawiera **Gesty przesuwania na ekranach dotykowych**. Wyłączenie blokuje gesty tytułu, odpowiedzi i wierszy; poziome ciągnięcie tylko przewija. Powrót od krawędzi, ciągnięcie w dół i przytrzymanie nadal działają.
+**Ustawienia › Skróty › Gesty dotykowe** (na tablecie bez klawiatury **Ustawienia › Ogólne › Gesty dotykowe**) zawiera **Gesty przesuwania na ekranach dotykowych**. Wyłączenie blokuje gesty tytułu, odpowiedzi i wierszy; poziome ciągnięcie tylko przewija. Powrót od krawędzi, ciągnięcie w dół i przytrzymanie nadal działają.

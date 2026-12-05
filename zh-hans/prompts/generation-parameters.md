@@ -1,6 +1,6 @@
 # 生成参数
 
-生成参数是控制模型怎么写每条回复的设置，比如 **Temperature**(温度) 和 **Max Output Tokens**(最大输出 Token 数)。预设和账号提供默认值，**Chat Settings**(聊天设置) 里的 **Advanced Parameters**(高级参数) 一节可以为单个聊天覆盖这些值。默认值在日常聊天和角色扮演里都够用，所以只有想解决某个具体问题时才去改。
+生成参数是控制模型怎么写每条回复的设置，比如 **Temperature**(温度) 和 **Max Output Tokens**(最大输出 Token 数)。预设和账号提供默认值，**聊天设置** 里的 **Advanced Parameters**(高级参数) 一节可以为单个聊天覆盖这些值。默认值在日常聊天和角色扮演里都够用，所以只有想解决某个具体问题时才去改。
 
 ## 在哪里找到它们
 
@@ -8,19 +8,19 @@
 | --- | --- |
 | 预设的起始值 | **Presets**(预设)，打开一个预设，**Parameters**(参数) 选项卡 |
 | 账号上保存的值 | **Connections**(连接)，打开该账号，**Chat defaults**(聊天默认值) 一节 |
-| 单个聊天的覆盖值 | **Chat Settings**，**Advanced Parameters** 一节 |
+| 单个聊天的覆盖值 | **聊天设置**，**Advanced Parameters** 一节 |
 
 预设不设置上下文或输出 Token 上限。上下文窗口在 **Connections** 里设置，输出上限在 **Connections** 或 **Advanced Parameters** 里设置。旧版预设文件仍可加载，但其中保存的 Token 上限会被忽略。内置的 **Marinara's Universal Preset**(Marinara 通用预设) 不提供任何生成参数。
 
 为单个聊天覆盖参数：
 
 1. 打开聊天。
-2. 打开 **Chat Settings**。
+2. 打开 **聊天设置**。
 3. 找到 **Advanced Parameters**，点击展开。
 4. 找到要改的参数，比如 **Temperature**，输入新值。
-5. 看看参数名旁边的小开关。如果它是关闭的，就把它打开。开关关闭的参数不会发送，你的修改也就不起作用。**Temperature** 的开关初始是关闭的（见 [Send 开关](#the-send-switch)）。
+5. 看看参数名旁边的小开关。如果它是关闭的，就把它打开。开关关闭的参数不会发送，你的修改也就不起作用（见 [Send 开关](#the-send-switch)）。
 
-章节标题旁的 **?** 会说明：修改只对当前聊天生效，每个参数下方的 **Effective** 行显示最终采用的值（见 [默认值如何叠加和覆盖](#how-defaults-layer-and-override)），Top A 等额外参数则在 **Settings**、**Advanced**、**Parameters** 中依次打开后添加。聊天模型不使用的设置会隐藏（见 [有些模型会忽略部分参数](#some-models-ignore-some-parameters)）。**Advanced Parameters** 在 Conversation(对话模式)、Roleplay(角色扮演) 和 Game(游戏模式) 聊天里都有。
+章节标题旁的 **?** 会说明：修改只对当前聊天生效，每个参数下方的 **Effective** 行显示最终采用的值（见 [默认值如何叠加和覆盖](#how-defaults-layer-and-override)），Top A 等额外数值参数则在 **设置**、**高级**、**自定义请求参数** 中依次打开后添加（见[自定义请求参数](#custom-request-parameters)）。聊天模型不使用的设置会隐藏（见 [有些模型会忽略部分参数](#some-models-ignore-some-parameters)）。**Advanced Parameters** 在 Conversation(对话模式)、Roleplay(角色扮演) 和 Game(游戏模式) 聊天里都有。
 
 ## 每个参数的大白话解释
 
@@ -29,9 +29,10 @@
 | 参数 | 作用 | 范围 |
 | --- | --- | --- |
 | **Temperature** | 随机性。数值越低，回复越集中、越好预测；越高越有创意。1 附近是常见的折中值。 | 0 到 2 |
-| **Max Output Tokens** | 模型一轮最多能写多长的回复。Token 是文本的小片段。回复被截断时就调大。 | 没有固定上限 |
+| **Max Output Tokens** | 请求模型一轮最多写多长的回复。Token 是文本的小片段。回复被截断时就调大。模型页面的模型区域中，**最大输出 Token 数（上限）** 会限制这个值。 | 没有固定上限 |
 | **Top P** | 模型只从累计概率达到这个值的那批最可能的词里挑选。设为 1 表示考虑所有词。 | 0 到 1 |
 | **Top K** | 限制模型每一步只在概率最高的若干个词里选。设为 0 就是关闭。很多服务会忽略它。 | 0 到 500 |
+| **Min P** | 排除概率低于“最高概率乘以此值”的词。设为 0 就是关闭。只发送给内置模型，以及 llama.cpp 或 KoboldCpp 等自定义端点。 | 0 到 1 |
 | **Frequency** | 一个词已经出现得越多，惩罚越重。正值能减少用词重复。 | -2 到 2 |
 | **Presence** | 只要一个词出现过就施加惩罚。正值会推着模型转向新话题。 | -2 到 2 |
 
@@ -57,9 +58,7 @@ NanoGPT 上的 MiniMax M3.1 Flash 始终会推理，可选 **Low** 到 **Max**�
 | 回复被截断 | 调大 **Max Output Tokens**。 |
 | 角色反复用同一套措辞 | 把 **Frequency** 或 **Presence** 稍微调高，调到 0.3 到 0.6 之间。 |
 
-想知道某条消息发送了哪些参数，用 **Peek Prompt**(查看提示词)。它会显示组装好的提示词，还有模型、temperature、最大 Token 数、推理强度等信息。
-
-<a id="the-send-switch"></a>
+想知道某条消息发送了哪些参数，用 **Peek Prompt**(查看提示词)。对于聊天补全服务（OpenAI 兼容服务器、OpenAI、OpenRouter 等）的回复，顶部会按请求键列出请求携带的每项设置，**复制请求 JSON** 会复制实际发出的完整请求体。其他服务则显示模型、temperature、最大 Token 数、推理强度等信息。
 
 ## Send 开关
 
@@ -70,22 +69,25 @@ NanoGPT 上的 MiniMax M3.1 Flash 始终会推理，可选 **Low** 到 **Max**�
 
 服务说两项设置不能同时使用时（关闭其中一个），或者报错说某个参数不被接受（关闭它）或必须提供（开启它）时，就用这个开关。
 
-在聊天的 **Advanced Parameters** 里，默认只发送 **Max Output Tokens** 和 **Reasoning Effort**。
+开关尚未改动时，聊天会沿用账号和预设的开关设置。在聊天自己的 **高级参数** 中设定的数值（Temperature、Max Output Tokens、Top P、Top K、Min P、Frequency、Presence），即使模型自身对应的开关关闭也会发送；聊天切换到另一个模型后仍会发送。要停止发送，在聊天中关闭该参数的开关。账号没有保存默认值时，会发送模型接受的每项设置：**温度**、**Top P**、**最大输出 token 数** 和 **推理强度**，以及非 0 的 **Top K**、**Min P**、**频率惩罚** 和 **存在惩罚**。对尚未保存默认值的模型开启 **为此连接使用自定义默认值** 时，所有 Send 开关初始都关闭，所以在打开某项参数的开关之前，不会改变发送的内容。
+
+**Effective** 行（“In use: 0.95 · from preset”）反映实际发送的值，并说明它来自预设、账号（连接）、当前聊天还是内置默认值。所有设备上都会显示这一行，包括手机和平板的聊天设置页面。例如，自建服务器的自定义端点只会为少数模型系列接收 Reasoning Effort 级别，因此其他模型会显示 **不发送**（**关闭** 仍会发送，见[连接本地或自托管模型](../connections/local-self-hosted.md#thinking-models)）。
 
 ## 默认值
 
-下面是编辑器显示的值，不一定就是发送的值。没有预设时，生成从 4096 个输出 Token 开始，再应用账号和聊天的覆盖值。进行中的场景可以使用 8192。**Effective**(有效值) 一行显示最终解析出的值。
+下面是编辑器显示的值，不一定就是发送的值。没有预设时，生成从 4096 个输出 Token 开始，再应用账号和聊天的覆盖值。进行中的场景可以使用 8192。**Effective**(有效值) 一行显示最终解析出的值。下表的“是否发送”针对未保存默认值的账号（见 [Send 开关](#the-send-switch)）。
 
-| 参数 | 起始值 | 默认发送 |
+| 参数 | 起始值 | 是否发送 |
 | --- | --- | --- |
-| Temperature | 1 | 否 |
+| Temperature | 1 | 是 |
 | Max Output Tokens | Conversation 中为 4096，Roleplay 中为 8192；Game 不覆盖 | 是 |
-| Top P | 1 | 否 |
-| Top K | 0(关闭) | 否 |
-| Frequency | 0 | 否 |
-| Presence | 0 | 否 |
-| Reasoning Effort | Maximum | 是 |
-| Verbosity | High | 否 |
+| Top P | 1 | 是 |
+| Top K | 0(关闭) | 仅在非 0 时 |
+| Min P | 0(关闭) | 仅在非 0 时，且只发送给内置模型和自定义端点 |
+| Frequency | 0 | 仅在非 0 时 |
+| Presence | 0 | 仅在非 0 时 |
+| Reasoning Effort | Maximum，显示为模型支持的最高级别（通常是 **高**） | 模型支持时 |
+| Verbosity | High | 模型支持时 |
 
 Send 开关关闭时，输入框里照样显示这个值。打开开关之前，它不会被发送。
 
@@ -110,17 +112,26 @@ Send 开关关闭时，输入框里照样显示这个值。打开开关之前，
 - 按聊天设置的 Custom Parameters 只加到那个聊天里，并且会覆盖账号上同名的键。
 - 键写错可能让服务拒绝请求。要用小写的 `true`、`false` 和 `null`。除非某个服务的指南让你加某个键，否则留空。
 
+## 自定义请求参数
+
+**设置 → 高级 → 自定义请求参数** 可以添加 Marinara 没有专门字段的数值设置，例如 Top A 或种子。每项都有 **名称**、**请求键**（服务要求的准确键名，例如 `top_a`）、**最小值** 和 **最大值**，还可以填写提示文字。添加后，它会出现在每个聊天的 **高级参数** 和各模型的 **聊天默认值** 中，Send 开关初始关闭。Marinara 已自行发送的键，例如 `temperature` 或 `stop`，不能添加。
+
+自定义端点，以及电脑或网络上的服务器，还会显示 **自建服务器采样器**：重复惩罚及其范围、DRY、XTC、Typical P、Mirostat 和平滑系数，全部默认关闭，需要手动开启。请求键见[哪些采样器会发送给哪些服务器](../connections/local-self-hosted.md#which-samplers-reach-which-server)。
+
+## 停止序列
+
+模型一旦写出 **高级参数** 中的某个 **停止序列**，就会结束回复。每行写一项，用 `\n` 表示换行：`\nUser:` 会在以“User:”开头的新行之前停止。聊天或账号尚未设置自己的停止序列时，会使用预设的停止序列。智能体不使用它们。
+
 ## Service Tier
 
 **Service Tier**(服务档位) 只在聊天所用的账号是 OpenRouter 或 NanoGPT 时才出现。它决定服务怎样路由你的请求。**Default**(默认) 不发送任何档位。**Flex** 可能更便宜、更慢。**Priority** 可能更快、更贵。
 
 ## 上下文消息数限制
 
-**限制上下文消息数**(限制上下文消息数)（也标作 **上下文消息上限**(上下文消息上限)）只发送最近 N 条消息，而不是整段聊天。它默认关闭。开启后，计数从 50 起步，可以设为 1 到 9999。数字越小，费用越低、速度越快，AI 记住的内容也越少。 开启时还会把 **分批移除旧消息** 设为 10 并开启，除非已设置步长；因为每次回复删一条消息会使提示词缓存无法复用历史。
+**限制上下文消息数**（也标作 **上下文消息上限**）只发送最近 N 条消息，而不是整段聊天。它默认关闭。开启后，计数从 50 起步，可以设为 1 到 9999。数字越小，费用越低、速度越快，AI 记住的内容也越少。开启时还会把 **分批移除旧消息** 设为 10 并开启，除非已设置步长；因为每次回复删一条消息会使提示词缓存无法复用历史。
 
-在开启了 **Advanced Memory Recall**(高级记忆功能) 的 Roleplay 聊天里，这个限制不起作用。Advanced Memory Recall 用 **Maximum allowed context before compression (tokens)**(压缩前允许的最大上下文 Token 数) 决定发送多少历史。想少发一些，就到 **Chat Settings → Memory Recall**(聊天设置 → 记忆功能) 里调低那项设置。参见 [Advanced Memory Recall](../agents/memory.md#advanced-memory-recall-roleplay-and-game-mode)。
+在开启了 **Advanced Memory Recall**(高级记忆功能) 的 Roleplay 聊天里，这个限制不起作用。Advanced Memory Recall 用 **Maximum allowed context before compression (tokens)**(压缩前允许的最大上下文 Token 数) 决定发送多少历史。想少发一些，就到 **聊天设置 → 记忆召回** 里调低那项设置。参见 [Advanced Memory Recall](../agents/memory.md#advanced-memory-recall-roleplay-and-game-mode)。
 
-<a id="drop-old-messages-in-steps"></a>
 ## 分批移除旧消息
 
 **分批移除旧消息** 默认关闭。开启后，旧消息按指定数量整批移出提示词，而不是每次回复移除一条。初始 10，范围 2–100。
@@ -138,9 +149,9 @@ Send 开关关闭时，输入框里照样显示这个值。打开开关之前，
 
 自动摘要会隐藏已摘要消息时，**限制上下文消息数** 至少应为摘要后保留消息数，加上摘要 **每** 的两倍（只数你的消息，总数约为两倍），再加步长。10、5、10 对应 30。更低的上限会在摘要之间删消息，每次再重写缓存。低于该数时，Advanced Parameters 会显示所需数量。
 
-## Exclude Past Reasoning
+## 排除历史推理
 
-**Exclude Past Reasoning**(排除历史推理) 默认开启。它会把此前几轮保存下来的推理挡在新提示词之外。除非有明确理由要把旧推理重新喂给模型，否则保持开启。
+**排除历史推理** 默认开启。它会把此前几轮保存下来的推理挡在新提示词之外。除非有明确理由要把旧推理重新喂给模型，否则保持开启。
 
 关闭它后会显示 **Past reasoning blocks**(历史推理块数)。默认值是 1，保留最近一个可用的推理块。设为 0 则包含所有可用的推理块。这不会删除已保存的思考内容，而且只有当前账号支持的推理才能再次发送。
 
@@ -150,7 +161,7 @@ Send 开关关闭时，输入框里照样显示这个值。打开开关之前，
 
 1. 在 **Advanced Parameters** 里开启 **Image captioning**。
 2. 在 **Captioning model**(描述用模型) 下拉菜单里选一个模型。
-3. 可选：编辑 **Captioning Prompt**(图片描述提示词)，也就是随每张图片一起发送的指令。点重置按钮或清空输入框，就会恢复为整个引擎的 Image reading 提示词。这段提示词只保存在当前聊天里，**Save as Connection Default**(保存为连接默认值) 也不会复制它。
+3. 可选：编辑 **Captioning Prompt**(图片描述提示词)，也就是随每张图片一起发送的指令。点重置按钮或清空输入框，就会恢复为整个引擎的 Image reading 提示词。这段提示词只保存在当前聊天里，**保存为连接默认值** 也不会复制它。
 
 即使开关已关闭，只要在 **Library › Connections**(资料库 › 连接) 中设置了 **Image reading**(读取图片) 模型，也会显示这个输入框：当聊天自身的模型无法看图时，该模型会为聊天里的图片生成描述。
 
@@ -167,11 +178,11 @@ Send 开关关闭时，输入框里照样显示这个值。打开开关之前，
 
 如果没有成功：图像描述失败时（比如描述用的账号坏了、被删除了或者什么都没返回），回复会中止，并报 **Image captioning failed** 错误。Marinara 不会改为发送图片本身。修复或更换描述用模型，或者关闭 **Image captioning**。
 
-## Save as Connection Default
+## 保存为连接默认值
 
-在 **Advanced Parameters** 底部，**Save as Connection Default** 会把你当前的值写到账号上。之后使用这个账号的新聊天都从这些值开始。它只对已保存的普通账号显示，随机连接池和内置模型下会隐藏。
+在 **Advanced Parameters** 底部，**保存为连接默认值** 会把你当前的值写到账号上。之后使用这个账号的新聊天都从这些值开始。它只对已保存的普通账号显示，随机连接池和内置模型下会隐藏。
 
-**Reset to Defaults**(恢复默认值) 会清掉这个聊天的所有改动，让聊天回到继承的设置。继承的 Send 开关跟随所选账号。你自己改过的 Send 开关会一直作为聊天覆盖设置保留，直到你重置为止。
+**恢复默认值** 会清掉这个聊天的所有改动，让聊天回到继承的设置。继承的 Send 开关跟随所选账号。你自己改过的 Send 开关会一直作为聊天覆盖设置保留，直到你重置为止。
 
 ## 默认值如何分层覆盖
 
@@ -181,11 +192,9 @@ Marinara 按下面的顺序确定每个参数。后面的项会覆盖前面的�
 2. 账号的 **Chat defaults**。
 3. 当前聊天的 **Advanced Parameters**。
 4. 模式规则。进行中的场景聊天会把输出设为 8192、推理设为 **Maximum**、详细度设为 **High**。Game 使用账号和聊天保存的参数，不强制设置采样、推理或最小输出长度。
-5. 输出上限。Game 会应用模型已知的输出上限，账号的 **Max output tokens override**(最大输出 Token 数覆盖) 在所有模式下限制请求。可用上下文还可能进一步缩减预算。
+5. 输出上限。Game 会应用模型已知的输出上限，账号的 **最大输出 Token 数（上限）** 在所有模式下限制请求。可用上下文还可能进一步缩减预算。
 
 参数旁边的 **Effective** 一行显示最终胜出的值，以及它来自哪一层，例如 **Effective: 16384 · this chat**；账号上限生效时则显示 **Effective: 4096 · output token cap**。关闭的 Send 开关会显示 **not sent**。服务仍然可能强制要求某些参数，或者调整不支持的值。Custom Parameters 和上下文适配也可能改变最终请求。重置聊天参数只会移除这个聊天的覆盖值（第 3 项）。之后如果账号设置了 **Chat defaults**，值就来自它，否则来自预设。模式规则和输出上限（第 4 和第 5 项）之后仍然适用。
-
-<a id="parameters-for-agents"></a>
 
 ## 智能体参数
 
@@ -193,10 +202,10 @@ Marinara 按下面的顺序确定每个参数。后面的项会覆盖前面的�
 
 在 Roleplay 中，聊天的 **Reasoning Effort** 及其 Send 开关也适用于 Illustrator 的 **Prompt Model**(提示词模型)。设置后，自动插图、旁白命令和手动插图都会使用这项聊天设置。备用模型如果保存了自己的推理强度，就使用自己的值。
 
-- **发送给智能体的设置**：Temperature、Top P、Top K、Frequency、Presence、Reasoning Effort、Verbosity、Service Tier、Custom Parameters、自定义请求头，以及依次打开 **Settings**(设置)、**Advanced**(高级)、**Parameters** 后添加的额外参数（例如 Top A 或种子）。Send 开关关闭的参数不会发送。
+- **发送给智能体的设置**：Temperature、Top P、Top K、Frequency、Presence、Reasoning Effort、Verbosity、Service Tier、Custom Parameters、自定义请求头，以及依次打开 **设置**、**高级**、**自定义请求参数** 后添加的额外参数（例如 Top A 或种子）。Send 开关关闭的参数不会发送。
 - **不发送给智能体的设置**：Max Output Tokens、停止序列、预填、Thinking Tags 和其他提示词格式设置。每个智能体保留自己的 **Max Output Tokens**。
 - **Temperature**：智能体使用账号的温度，没有保存值时使用 0.7。Beholder 始终使用 0，Illustrator 的提示词编写器使用自己的值。生成聊天回复期间，使用聊天账号的智能体会沿用聊天最终确定的温度和 Send 开关。重试时使用账号保存的值。
-- **Reasoning Effort**：你选的级别或 **Off**，会应用到该账号上所有模型支持它的智能体。**Use custom defaults for this model**(为此模型使用自定义默认值) 在大多数账号上让 Reasoning Effort 从 **Maximum** 起步（Codex 上是 **Default**），所以智能体会以最高级别思考，速度更慢，费用也更高。想让它们少思考一些，就选一个较低的级别，或者关闭它的 Send 开关。没有保存级别时，以 JSON 作答的智能体会请求关闭思考，其他智能体则保留模型的默认行为。Gemini 4 Argon 和 Carbon 无法关闭思考，所以在 Google AI Studio 和 Vertex 上，它们的智能体会改为发送 **Medium**，而 Gemini 4 Hydrogen 和 Neon 的智能体会发送 **High**。
+- **Reasoning Effort**：开启 Send 开关后，你选的级别或 **关闭** 会应用到该账号上所有模型支持它的智能体。**为此连接使用自定义默认值** 会让这个开关初始关闭。级别越高，智能体越慢、费用也越高；想让它们少思考一些，就选一个较低的级别，或者让开关保持关闭。没有保存级别时，以 JSON 作答的智能体会请求关闭思考，其他智能体则保留模型的默认行为。Gemini 4 Argon 和 Carbon 无法关闭思考，所以在 Google AI Studio 和 Vertex 上，它们的智能体会改为发送 **中**，而 Gemini 4 Hydrogen 和 Neon 的智能体会发送 **高**。
 - **思考余量**：账号保存了 Reasoning Effort，或者模型是 Gemini 4 Argon、Carbon、Hydrogen 或 Neon 时，Marinara 会在智能体的 **Max Output Tokens** 之上增加思考余量，但不超出账号的输出上限、模型的限制和剩余的上下文。自定义端点即使不发送这个级别，也会获得这部分余量。
 
 已安装的智能体资源包遵循同样的账号值。账号保存并发送的值会替代资源包请求的值，没设置的项则保留资源包自己的设置。账号上关闭了开关的 **Reasoning Effort** 或 **Max Output Tokens** 不会发送，即使资源包请求也一样。Temperature 和 Verbosity 初始是关闭的，所以会保留资源包自己的值。
@@ -214,8 +223,7 @@ Marinara 按下面的顺序确定每个参数。后面的项会覆盖前面的�
 - 有自己模型的聊天会使用该模型，包括从账号的模型列表中仅为此聊天选择的模型。
 - 没有自己模型的聊天会使用你的主模型作答，因此显示主模型的设置，Advanced Parameters 也会说明这一点（“此聊天没有自己的模型，因此使用你的主模型…”）。
 - 设为 **随机** 的聊天会显示所有设置，因为每条回复都可能来自不同的模型。各模型会忽略自己不使用的设置。
-
-如果用的是每次都可能换模型作答的自动路由模型，参数表现可能一轮一轮地变。固定用一个模型，行为才稳定。
+  如果用的是每次都可能换模型作答的自动路由模型，参数表现可能一轮一轮地变。固定用一个模型，行为才稳定。
 
 ## 相关指南
 

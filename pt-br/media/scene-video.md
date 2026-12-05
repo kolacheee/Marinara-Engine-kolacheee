@@ -10,7 +10,7 @@ Os vídeos de cena usam um tipo de conta à parte, **Video Generation** (geraç�
 
 ## Configure um serviço de vídeo
 
-1. Abra **Biblioteca → Conexões** e clique em **Adicionar conexão**. A lista de serviços abre.
+1. Abra **Biblioteca → Conexões** e clique em **Nova conexão** (no celular, **Novo**). A lista de serviços se abre.
 2. Abra a aba **Vídeo** e escolha um serviço. Os serviços estão listados abaixo.
 3. Cole a chave de API de um serviço em nuvem. O ComfyUI local não precisa de chave. O SwarmUI só precisa de um Swarm Auth Token se o seu servidor exigir uma conta.
 4. Clique em **Connect** (conectar) e depois escolha um modelo ou mantenha o padrão. O NanoGPT não tem padrão, então escolha um na lista dele. No ComfyUI, deixe o modelo sem definir, a menos que o fluxo de trabalho use `%model%`. No SwarmUI, o modelo é opcional.
@@ -37,7 +37,7 @@ No **SwarmUI**, Marinara preenche `http://127.0.0.1:7801`. Cole um fluxo de trab
 
 ### Defina como modelo de vídeo padrão
 
-Para usar um modelo de vídeo quando o chat não tem um próprio, ajuste a tarefa **Video** em **Padrões**, no topo do painel **Connections**. Em Chat Settings, ela aparece como **Default video provider** (provedor de vídeo padrão). Sem um modelo no chat e sem um padrão, as ações de vídeo avisam para você escolher um.
+Para usar um modelo de vídeo quando um chat não tem um próprio, defina a tarefa **Vídeo** na página **Tarefas** (**Tarefas ›** abaixo de **Modelo principal** na página **Conexões**). As Configurações do chat o mostram como **Conexão de vídeo padrão**. Sem um modelo no chat e sem um padrão, as ações de vídeo avisam que você precisa escolher um.
 
 ### Video prompting instructions
 
@@ -71,7 +71,7 @@ Se o seu servidor Marinara já tiver um endereço público, você pode definir u
 
 ## Gere um vídeo pela galeria
 
-Os chats de Roleplay e de Game Mode podem criar vídeos de cena pela galeria. Abra **Chat Settings** (configurações do chat) e expanda **Gallery** (galeria). A galeria tem uma aba **Images** e uma aba **Videos**, cada uma com um contador.
+Os chats de Roleplay e de Game Mode podem criar vídeos de cena pela galeria. Abra **Configurações do chat** e expanda **Gallery** (galeria). A galeria tem uma aba **Images** e uma aba **Videos**, cada uma com um contador.
 
 ### No Roleplay
 
@@ -146,7 +146,7 @@ As escolhas são salvas por modelo. **Reset model options** (redefinir as opçõ
 
 ## Gere um vídeo em Game Assets
 
-O Game Mode tem um segundo lugar para criar um vídeo de cena, o **Game Assets**. Clique no botão de pasta dele, perto do canto superior direito do chat. Ele abre como uma janela no computador e como um painel de largura total no celular. Se você o moveu para Chat Settings, abra a seção **Game Assets** ali.
+O Game Mode tem um segundo lugar para criar um vídeo de cena, o **Game Assets**. Clique no botão de pasta dele, perto do canto superior direito do chat. Ele abre como uma janela no computador e como um painel de largura total no celular. Se você o moveu para Configurações do chat, abra a seção **Game Assets** ali.
 
 1. Abra **Game Assets**.
 2. Clique em **Generate video** ("Generate a scene video from the latest illustration").
@@ -156,12 +156,12 @@ O Game Mode tem um segundo lugar para criar um vídeo de cena, o **Game Assets**
 
 ## Escolha um modelo de vídeo para um chat
 
-Cada chat escolhe o próprio modelo de vídeo em **Chat Settings → Agents → Scene Videos** (configurações do chat → agentes → vídeos de cena).
+Cada chat escolhe o próprio modelo de vídeo em **Configurações do chat → Agents → Scene Videos** (configurações do chat → agentes → vídeos de cena).
 
 - O **Roleplay** mostra um cartão **Scene Videos** ("Generate manual MP4 scene videos from gallery images"). Ele tem um controle só, a lista de modelos de vídeo.
 - O **Game Mode** mostra um cartão **Scene Videos** ("Generate MP4 scene videos from game illustrations") com mais controles. A lista de modelos de vídeo escolhe o modelo. **Game Video Prompt** é o modelo de prompt que decide como a imagem se anima. O padrão embutido é **Cinematic Scene Video**. **Edit Video Prompt Presets** (editar os presets de prompt de vídeo) adiciona e edita as suas próprias cópias para este chat.
 
-**Game Video Prompt** controla os vídeos manuais da galeria e do Game Assets no Game Mode. As animações da galeria no Roleplay usam o **Roleplay Gallery Animation Director**. O agente Storyboard tem o próprio **Storyboard Video Prompt** padrão. Cada chat pode substituí-lo em **Chat Settings → Agents → Storyboards**. Redefinir volta ao padrão do agente Storyboard.
+**Game Video Prompt** controla os vídeos manuais da galeria e do Game Assets no Game Mode. As animações da galeria no Roleplay usam o **Roleplay Gallery Animation Director**. O agente Storyboard tem o próprio **Storyboard Video Prompt** padrão. Cada chat pode substituí-lo em **Configurações do chat → Agents → Storyboards**. Redefinir volta ao padrão do agente Storyboard.
 
 Ao criar um chat de Game Mode, o assistente de configuração tem um seletor de modelo de vídeo na etapa **Features** (recursos), depois que você ativa a geração visual.
 
@@ -182,7 +182,7 @@ O agente Storyboard, que você baixa à parte, monta imagens de quadro-chave em 
 
 ### "Choose a Video Generation connection"
 
-O seu chat não tem modelo de vídeo. Abra **Chat Settings → Agents → Scene Videos** e escolha um. Se a lista estiver vazia, adicione um em **Connections**.
+O seu chat não tem modelo de vídeo. Abra **Configurações do chat → Agents → Scene Videos** e escolha um. Se a lista estiver vazia, adicione um em **Connections**.
 
 ### "Add or generate a gallery image before generating a scene video"
 

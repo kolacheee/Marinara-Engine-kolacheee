@@ -19,8 +19,6 @@ Les sprites s'affichent à l'écran en mode Roleplay et en Game Mode, pas dans l
 
 Les sections ci-dessous traitent de **Facial Expressions** et de **Full-body**. **Clips** relève de la fonctionnalité d'appel. Voir [Appels audio et vidéo en Conversation](../conversation/calls.md).
 
-<a id="upload-your-own-sprites"></a>
-
 ## Téléverser tes propres sprites
 
 Tu peux téléverser des images PNG, JPEG, GIF, WebP, AVIF et SVG. Les fichiers PNG transparents donnent le meilleur résultat, car la zone vide autour du personnage reste transparente. Une image de remplacement invalide est refusée, et le sprite enregistré reste en place.
@@ -32,7 +30,7 @@ Tu peux téléverser des images PNG, JPEG, GIF, WebP, AVIF et SVG. Les fichiers 
 3. Clique sur **Upload images** (téléverser des images), ouvre ton dossier et sélectionne ses images. Tu peux en sélectionner plusieurs à la fois.
 4. Dans la boîte de dialogue **Import images** (importer des images), clique sur **Import** (importer). **Cancel** (annuler) n'ajoute rien.
 
-Chaque nom de fichier devient le nom du sprite (son libellé). Ouvre un sprite pour le renommer plus tard. Les nouveaux sprites apparaissent dans la grille, hors de tout dossier. Les sous-dossiers ne sont pas parcourus. Utilise **New folder** (nouveau dossier) pour organiser les sprites importés.
+Chaque nom de fichier devient le nom du sprite (son libellé). Le nom du personnage placé au début est retiré : `wren-happy.png` ou `Wren_happy.png` pour Wren devient donc `happy`, selon une convention fréquente dans les packs de sprites. **Importer des images** liste chaque fichier avec le nom qu'il recevra, pour que tu puisses annuler avant d'importer un mauvais nom. Ouvre un sprite pour le renommer plus tard. Les nouveaux sprites apparaissent dans la grille, hors de tout dossier. Les sous-dossiers ne sont pas parcourus. Utilise **Nouveau dossier** pour organiser les sprites importés.
 
 Dans l'éditeur de persona, utilise le champ de nom **Add Sprite** (ajouter un sprite) et le bouton **Upload** (téléverser) pour un seul sprite.
 
@@ -44,7 +42,7 @@ Le téléversement d'un dossier entier est disponible dans l'éditeur de persona
 2. Dans l'encadré **Add Sprite**, clique sur **Upload Folder** (téléverser un dossier).
 3. Choisis le dossier qui contient tes images.
 
-Chaque nom de fichier, extension mise à part, devient le nom du sprite. Une ligne de progression indique "Uploading X/Y sprites". Les sous-dossiers deviennent des dossiers de sprites facultatifs. Un `catalog.json` issu d'un export restaure aussi les dossiers et les libellés modifiés. Une entrée de dossier défectueuse est signalée, et les images utilisables sont tout de même importées.
+Chaque nom de fichier, sans son extension ni le nom du persona placé au début, devient le nom du sprite. Une ligne de progression indique "Uploading X/Y sprites". Les sous-dossiers deviennent des dossiers de sprites facultatifs. Un `catalog.json` issu d'un export restaure aussi les dossiers et les libellés modifiés. Une entrée de dossier défectueuse est signalée, et les images utilisables sont tout de même importées.
 
 Si ça n'a pas marché : un import échoué ou partiel signale l'échec au lieu d'annoncer une réussite avec zéro image. Vérifie les types de fichier ci-dessus.
 
@@ -58,11 +56,9 @@ Si ça n'a pas marché : un import échoué ou partiel signale l'échec au lieu 
 
 L'agent Expression Engine voit à la fois l'expression (`happy`) et le nom complet (`happy_pajamas`). Si aucun sprite ne porte tous les mots, c'est le dernier mot qui est retiré en premier : en l'absence de `happy_pajamas_wounded`, Marinara se rabat sur `happy_pajamas`, puis sur n'importe quel sprite happy.
 
-<a id="how-sprites-show-up-in-your-chat"></a>
-
 ## Comment les sprites s'affichent dans le chat
 
-Tu choisis quand et comment les sprites apparaissent dans les réglages du chat, pas dans l'éditeur de personnage.
+Tu choisis quand et comment les sprites apparaissent dans les réglages du chat. La page **Sprites** de l'éditeur de personnage propose un raccourci : dès qu'un personnage a des sprites, son encadré **Afficher dans les chats** liste ses chats Roleplay récents. Un chat qui affiche déjà les sprites indique **Affichés**. **Afficher dans ce chat** ouvre ce chat avec sa configuration **Ajouter Expression Engine**, où chaque personnage du chat qui possède des sprites est déjà coché comme propriétaire de sprites. Rien ne change avant que tu appuies sur Ajouter à cet endroit. Si Expression Engine n'est pas encore installé, l'encadré propose plutôt **Obtenir Expression Engine**.
 
 ### Mode Roleplay
 
@@ -74,7 +70,9 @@ Pour que les sprites apparaissent, toutes ces conditions doivent être réunies 
 - Au moins un personnage, ou le persona, est désigné comme porteur de sprites.
 - Au moins une source de sprites est activée.
 
-Ouvre **Chat Settings → Agents** (réglages du chat → Agents) et repère la carte **Expression Engine** :
+Chercher un réglage de sprites, comme Avatars d'expression, dans Réglages du chat d'un chat sans Expression Engine le signale et propose **Ajouter Expression Engine** (ou **Obtenir Expression Engine** s'il n'est pas installé).
+
+Ouvre **Réglages du chat → Agents** et repère la carte **Expression Engine** :
 
 - **Sprite Source** (source des sprites) vaut **Expressions**, **Full-body** ou les deux. Les deux sont activées par défaut, et au moins une doit le rester.
 - **Expression Avatars** (avatars d'expression) remplace le petit avatar du message par le sprite d'expression correspondant. Cette option est désactivée par défaut et ne fonctionne qu'en Roleplay.
@@ -84,14 +82,18 @@ Ouvre **Chat Settings → Agents** (réglages du chat → Agents) et repère la 
 
 En Game Mode, un sprite en pied s'affiche automatiquement pour le personnage qui parle ou qui combat. Tu n'as pas besoin de l'Expression Engine, seulement de sprites en pied pour ce personnage. Voir [Game Mode : premiers pas](../game/getting-started.md).
 
+### Où se placent les sprites
+
+Dans un chat Roleplay (hors Visual Novel), les sprites occupent leur propre colonne de leur côté du chat, entre la barre supérieure et la zone de saisie. Les messages laissent cette colonne libre : un sprite ne passe donc jamais devant ou derrière leur texte. Sur ordinateur, la colonne est large ; sur tablette ou téléphone, elle est plus étroite et les sprites sont plus petits. Quand les personnages sont placés de côtés différents, chaque côté a sa colonne. Dans Visual Novel, les sprites occupent toute la scène comme avant.
+
 ### Déplacer et redimensionner les sprites
 
 Dès qu'un porteur de sprites est activé, la carte **Expression Engine** affiche **Sprite Layout** (disposition des sprites).
 
-1. Clique sur **Arrange** (disposer), puis fais glisser chaque sprite à l'endroit voulu.
+1. Clique sur **Disposer**, puis fais glisser chaque sprite à l'endroit voulu. Hors Visual Novel, un sprite se déplace à l'intérieur de sa colonne.
 2. Clique sur **Done** (terminé).
 
-**Reset** (réinitialiser) efface tes positions et rétablit la disposition automatique. **Default Side** (côté par défaut) vaut **Left** ou **Right**, et démarre sur Left. Le changer retourne ta disposition actuelle. **Apply to** (appliquer à) permet de régler la disposition pour tous les personnages ou pour un seul.
+**Réinitialiser** efface tes positions et rétablit la disposition automatique. **Côté par défaut** vaut **Gauche** ou **Droite**, et démarre sur Gauche. Le changer retourne ta disposition actuelle. **Appliquer à** permet de régler la disposition pour tous les personnages ou pour un seul.
 
 Quatre curseurs règlent la taille et la transparence. **Expression Size** et **Full-body Size** vont de 5 % à 200 %. **Expression Opacity** et **Full-body Opacity** vont de 0 % à 100 %. Les tailles et les opacités démarrent à 100 %.
 

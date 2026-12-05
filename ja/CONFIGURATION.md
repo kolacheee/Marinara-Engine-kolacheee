@@ -140,13 +140,15 @@ Marinaraはデータをそのままの形のJSONファイルとして保存す�
 | `GAME_DYNAMIC_IMAGE_PROMPT_TIMEOUT_MS` | `45000`(45秒) | Gameのシーンを画像プロンプトに変換するモデル呼び出しの、合計時間の上限。範囲は`10000`-`3600000`です。 |
 | `EMBEDDING_TIMEOUT_MS` | `300000`(5分) | 埋め込みのリクエスト1件に許される時間。 |
 | `IMAGE_GEN_TIMEOUT_MS` | `1800000`(30分) | 画像生成のリクエスト1件に許される時間。 |
-| `IMAGE_GEN_MAX_RESPONSE_BYTES` | `31457280`(30 MiB) | 受け入れる画像レスポンスの最大サイズ。ローカルのComfyUIが大きなメタデータを埋め込む場合は、値を大きくしてください。 |
+| `IMAGE_GEN_MAX_RESPONSE_BYTES` | `31457280`(30 MiB) | Marinaraがメモリーに読み込む画像サービスのレスポンスの最大サイズです。メタデータを埋め込んだローカルComfyUIの出力では、上限を上げる必要がある場合があります。 |
 | `VIDEO_GEN_TIMEOUT_MS` | `1800000`(30分) | ComfyUIの動画ワークフローを含む、シーン動画のリクエスト1件に許される時間。 |
 | `VIDEO_GEN_MAX_RESPONSE_BYTES` | `167772160`(160 MiB) | 受け入れるシーン動画のダウンロードの最大サイズ。 |
 | `COMFYUI_GEN_TIMEOUT` | `2400`(40分、単位は秒) | キューに入った後のComfyUIの画像ワークフロー1件に許される時間。 |
 | `SPRITE_GENERATION_TIMEOUT_MS` | `IMAGE_GEN_TIMEOUT_MS` | AIによるスプライト生成の処理1件に許される時間。 |
 | `CUSTOM_TOOL_TIMEOUT_MS` | `60000`(1分) | カスタムツールの呼び出し1回に許される時間。 |
 | `MAX_TOOL_ROUNDS` | `100` | モデルが回答しなければならなくなるまでの、ツール呼び出しの最大ラウンド数。Gameの1ターンは最大4回、エージェントは16回、ロアブックのバックフィルは64回までで、この値のほうが小さい場合はこの値が上限になります。 |
+
+ネイティブGemini APIの4K画像をギャラリーに保存するときは、Marinaraは受信しながら画像をディスクに書き込みます。この処理には、レスポンスあたり128 MiB、画像ファイルあたり80 MiB、画像あたり20メガピクセルという固定の上限があります。
 
 ## 特権API(ADMIN_SECRET)
 
@@ -181,7 +183,7 @@ ADMIN_SECRET=replace-this-with-a-long-random-secret
 | --- | --- | --- |
 | `PROVIDER_LOCAL_URLS_ENABLED` | `false` | AIサービスのURLが、プライベートアドレスやLANのアドレスに接続できるようにします。Androidではデフォルトでオンです。 |
 | `IMAGE_LOCAL_URLS_ENABLED` | `false` | 画像サービスのURLが、プライベートアドレスやLANのアドレスに接続できるようにします。プライベートアドレスの結果URLは、引き続きサービスのオリジンと完全に一致する必要があります。 |
-| `TTS_LOCAL_URLS_ENABLED` | `false` | 音声合成のURLが、プライベートアドレスやLANのアドレスに接続できるようにします。 |
+| `TTS_LOCAL_URLS_ENABLED` | `false` | 音声合成のURLが、プライベートアドレスやLANのアドレスに接続できるようにします。PocketTTSとOpenAI互換の音声アドレスは、この設定なしで使えます。 |
 | `STT_LOCAL_URLS_ENABLED` | `false` | 音声認識(Speech to text)サーバーのURLが、プライベートアドレスやLANのアドレスに接続できるようにします。同じコンピューター上のサーバーは、この設定がなくても使えます。 |
 | `DEEPLX_LOCAL_URLS_ENABLED` | `false` | DeepLXの翻訳URLが、プライベートアドレスやLANのアドレスに接続できるようにします。 |
 | `WEBHOOK_LOCAL_URLS_ENABLED` | `false` | カスタムツールのWebhookが、プライベートアドレスやLANのアドレスに接続できるようにします。 |
@@ -367,7 +369,7 @@ ADMIN_SECRET=replace-this-with-a-long-random-secret
 | `SHUTDOWN_WINDOWS_CONSOLE_SIGNALS` | `false` | Windowsのみ。<kbd>Ctrl</kbd>+<kbd>Break</kbd>やコンソールを閉じる操作でも、サーバーを正常に停止し、保留中の保存を書き込みます。コンソールを閉じる場合は、Windowsが許す約5秒に収まるよう、短い期限を使います。 |
 | `SHUTDOWN_FORCE_EXIT_ON_REPEAT` | `false` | 最初の<kbd>Ctrl</kbd>+<kbd>C</kbd>または<kbd>Ctrl</kbd>+<kbd>Break</kbd>から1.5秒より後にもう一度押すと、サーバーをすぐに終了します。書き込まれていない保存が失われる場合があります。この設定がない場合、繰り返しは無視され、8秒の終了期限が適用されます。 |
 | `SHUTDOWN_EARLY_FLUSH` | `false` | 停止シグナルを受け取ると、接続を閉じている途中でも保留中の保存を書き始めます。Advanced Settingsの再起動では使いません。 |
-| `SHUTDOWN_RUNTIME_STOP_BUDGET_MS` | `0` | 停止シグナルを受け取ったとき、ストレージを閉じる前にバックグラウンドのランタイム(パッケージ、拡張機能、内蔵モデル)を待つ時間。`0`にするとすべてを待ちます。最大は`2500`で、8秒の期限内にストレージを閉じます。Advanced Settingsの再起動は、引き続きすべてを待ちます。 |
+| `SHUTDOWN_RUNTIME_STOP_BUDGET_MS` | `0` | 停止シグナルを受け取ったとき、ストレージを閉じる前にバックグラウンドのランタイム(パッケージ、拡張機能、Sidecar)を待つ時間。`0`にするとすべてを待ちます。最大は`2500`で、8秒の期限内にストレージを閉じます。Advanced Settingsの再起動は、引き続きすべてを待ちます。 |
 
 ### 連携とその他
 
@@ -381,9 +383,9 @@ ADMIN_SECRET=replace-this-with-a-long-random-secret
 | `MARI_WIKI_CONTENT_MAX_BYTES` | `50000` | Professor Mariが切り詰める前に読み込むwikiページの内容の最大サイズ。 |
 | `MARI_WIKI_REQUEST_TIMEOUT_MS` | `30000` | Professor Mariによるwikiのリクエスト1件に許される時間。 |
 | `MARI_WIKI_CACHE_TTL_MS` | `300000` | Professor Mariがwikiの読み込み結果をキャッシュする時間。 |
-| `SIDECAR_RUNTIME_INSTALL_ENABLED` | `false`(Windowsのランチャーは`true`に設定します) | ループバックからの場合に、管理者用のヘッダーなしで**Built-in model**(内蔵モデル)のランタイムをインストールできるようにします。 |
+| `SIDECAR_RUNTIME_INSTALL_ENABLED` | `false`(Windowsのランチャーは`true`に設定します) | ループバックで管理者ヘッダーなしに、**Sidecar**(組み込みモデル)のランタイムをインストールできるようにします。 |
 
-**Built-in model**については[内蔵モデルのセットアップ](connections/local-model.md)を参照してください。
+組み込みモデルの**Sidecar**については、[Sidecarのセットアップ](connections/local-model.md)を参照してください。
 
 ### 外向きのHTTPプロキシ
 

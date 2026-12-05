@@ -167,6 +167,8 @@ She smiles Hello there.
 
 ### 按聊天生效的 Scoped Regex Scripts 设置
 
+删除角色时，只限定给该角色的脚本也会删除。限定给多个角色的脚本会保留，并继续限定给其他角色。
+
 角色限定脚本不会自动在每个聊天里运行。由一项按聊天的设置来控制它们。打开 **Chat Settings**(聊天设置)。只有当聊天中至少有一个角色带限定脚本时，**Scoped Regex Scripts**(限定正则脚本) 区块才会出现。
 
 | 模式 | 效果 |
@@ -175,11 +177,11 @@ She smiles Hello there.
 | **Exclusive**(独占) | 每条限定脚本只改变它所属角色的消息。 |
 | **Chat**(全聊天) | 每条限定脚本改变聊天中的每一条消息。 |
 
-**Use preset default**(使用预设默认值) 沿用提示词预设的 **Scoped regex default**(限定正则默认模式)。选择一个模式，就会在这个聊天里覆盖它。要让新聊天一开始就使用某个模式，用以下任一方法：
+**Use preset default**(使用预设默认值) 沿用提示词预设的 **Scoped regex default**(限定正则默认模式)。选择一个模式，就会在这个聊天里覆盖它。如果角色从 SillyTavern 导入，且脚本保留为该角色专用（见下文），当预设默认为 **禁用** 时，与该角色的聊天初始会使用 **独占**。要让新聊天一开始就使用某个模式，用以下任一方法：
 
 - 把它设为预设的默认值。
-- 把它保存进你的[默认设置方案](../chats/settings-profiles.md#choosing-the-default-profile)。
-- 选好它，然后点击 **Reset View**(重置视图) 旁边的收藏布局星标（见[为新聊天选择布局](../chats/chat-settings.md#choosing-a-layout-for-new-chats)）。
+- 把它保存进你的[默认聊天方案](../chats/settings-profiles.md#choosing-the-default-chat-setup)。
+- 选好它，然后点击 **重置视图** 旁边的收藏布局星标（见[为新聊天选择布局](../chats/chat-settings.md#choosing-a-layout-for-new-chats)）。
 
 模式下方，面板会列出每个角色的限定脚本，每条都有一个开关。这个开关属于脚本本身，所以会在所有聊天里改变这条脚本。模式控制的是显示侧的脚本。提示词脚本始终跟随正在生成回复的那个角色。
 
@@ -187,12 +189,16 @@ She smiles Hello there.
 
 ### 从 SillyTavern 导入
 
-Marinara 能读取打包在 SillyTavern 角色卡里的正则脚本。导入角色卡时，**Imported regex scripts**(已导入的正则脚本) 区块会提供两个选择：
+Marinara 能读取打包在 SillyTavern 角色卡里的正则脚本。导入角色卡时，**正则表达式脚本** 选项提供两个选择：
 
-- **Character only**(仅该角色)（默认）：脚本保持限定给该角色。
-- **Global**：脚本会放到 **Library → Regex scripts**(资料库 → 正则脚本)（经典布局里是 **Presets → Regexes**），可以跨聊天运行。
+- **此角色**（文件夹导入中是 **各角色**，默认选项）：脚本保持限定给该角色。与该角色的聊天初始会将 **限定范围的正则脚本** 设为 **独占**，这样脚本只改动该角色的消息，与 SillyTavern 的角色脚本一样。
+- **全局**：脚本会放到 **资料库 → 正则脚本**（经典布局里是 **预设 → 正则**），在每个聊天中运行。
 
-单个角色的导入对话框和批量的 **Import from SillyTavern Folder**(从 SillyTavern 文件夹导入) 流程都会出现这个选择。模式为空或未通过安全检查的脚本会被跳过。要导入纯 JSON 格式的脚本文件，使用 **Regexes** 中的 **Import regexes from JSON**。见[从 SillyTavern 导入](../data/importing-from-sillytavern.md)。
+单个角色的导入窗口和 **从 SillyTavern 文件夹导入** 流程都会出现这个选择。模式为空或未通过安全检查的脚本会被跳过，只作用于斜杠命令、World Info 或推理的脚本也一样。导入报告会统计它们的数量。文件夹导入还会带入 `settings.json` 中 SillyTavern 的全局脚本。
+
+要导入从 SillyTavern 导出的正则 `.json` 文件，打开 **资料库 → 正则脚本**，点击顶部的 **导入**。角色的 **高级** 选项卡中，**正则脚本** 卡片里的 **从 JSON 导入正则脚本** 会为该角色导入脚本。见[从 SillyTavern 导入](../data/importing-from-sillytavern.md)。
+
+每个安装还自带一个全局脚本 **Clean HTML (Outgoing Prompt)**。它会移除发送给 AI 的内容中的 HTML，但不改动显示的消息。如果角色卡的 HTML 必须传给 AI，就关闭它。
 
 **Export regexes to JSON**(导出正则为 JSON) 将所有全局脚本保存到一个文件。选择脚本后使用 **Export**，可只保存所选脚本。正则 JSON 导出会保留各脚本的设置。要同时保留文件夹归属和暂停设置，使用 **Export Profile**(导出档案)，并选择 **Marinara Native**(Marinara 原生格式)。见[导出档案](../data/backup-and-restore.md#export-a-profile)。从正则 JSON 导入的脚本出现在顶层，导入后再移入文件夹。
 

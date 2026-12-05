@@ -60,8 +60,6 @@ Heruntergeladene Starter-Themes sind schreibgeschützt und bleiben deshalb immer
 
 Du kannst die Theme-Dateien auch ohne die App herunterladen: Sie liegen im Ordner `themes` der Theme-Galerie auf GitHub ([Branch kolacheee-themes](https://github.com/kolacheee/Marinara-Engine-kolacheee/tree/kolacheee-themes/themes)). Lade dort eine `.json`-Datei herunter und nutze **Import File**.
 
-<a id="activating-a-theme"></a>
-
 ## Ein Theme aktivieren
 
 1. Klick unter **Installed Themes** auf den Namen eines Themes. Das Theme wird in diesem Browser-Tab eingeschaltet.
@@ -93,8 +91,6 @@ Marinara schützt außerdem die obere Leiste, die Seitenleisten, <kbd>Ctrl</kbd>
 Hast du bereits ein Theme mit demselben Namen, bietet die Vorschau an, es zu aktualisieren oder **Keep both** (beide behalten) zu wählen. Kehrst du von einem Theme zurück, das du ausprobierst, stellt Marinara auch alle Einstellungen wieder her, die das Theme geändert hat.
 
 Ein Theme kann nicht installiert werden, wenn es Text schreibt, der nach Passwörtern oder Schlüsseln fragt oder sich als Marinara ausgibt. Gib niemals einen Schlüssel oder ein Passwort ein, weil ein Theme danach fragt.
-
-<a id="themes-with-html"></a>
 
 ### Themes mit HTML
 
@@ -131,7 +127,7 @@ Deine eigenen Themes haben drei Schaltflächen in ihrer Zeile:
 
 Ein Chat kann ein eigenes Theme haben:
 
-1. Öffne den Chat und dann **Chat Settings** (Chat-Einstellungen).
+1. Öffne den Chat und dann **Chat-Einstellungen**.
 2. Wähl unter **Theme** (Theme) ein Theme aus. **Follow the app** (der App folgen) verwendet das App-Theme, und **Default look (no custom theme)** (Standardaussehen (kein eigenes Theme)) schaltet Themes für diesen Chat aus.
 3. Hak in einem Chat mit einem Charakter **Use it for every chat with this character** (für jeden Chat mit diesem Charakter verwenden) an, um es zum Theme dieses Charakters zu machen.
 
@@ -140,8 +136,6 @@ Die Einstellungen und die Bibliothek verwenden immer das App-Theme.
 ## Wer Themes ändern kann
 
 Auf dem Rechner, auf dem Marinara läuft, ist kein Secret nötig. Von einem anderen Gerät aus, etwa einem Handy, brauchst du zum Erstellen, Importieren, Klonen, Bearbeiten und Entfernen von Themes das Admin-Secret. Gib es unter **Settings → Advanced → Security** (Einstellungen → Erweitert → Sicherheit) ein. Um ein bereits installiertes Theme auszuwählen, ist kein Secret nötig. Siehe [Das Admin-Secret](../REMOTE_ACCESS.md#the-admin-secret-and-privileged-actions).
-
-<a id="ready-made-chat-window-styles"></a>
 
 ## Fertige Stile für Chat-Fenster
 
@@ -185,8 +179,6 @@ Ein eigenes Theme kann die Stile weiterhin überschreiben. Die Variablen für Fe
 
 Der Rest dieser Anleitung ist Referenzmaterial für alle, die Theme-CSS von Hand schreiben. Beginne mit der [Anleitung für Theme-Autoren](theme-author-guide.md), die alle stabilen Tokens, Part-Hooks und Sicherheitsregeln auflistet.
 
-<a id="themes-and-card-css"></a>
-
 ## Themes und Card CSS
 
 Marinara kennt zwei Wege, eigenes CSS einzubringen, und beide können gleichzeitig aktiv sein.
@@ -221,13 +213,11 @@ Im Theme-Editor gibt es eine ausklappbare **CSS Variable Reference** (CSS-Variab
 
 Ein Theme kann jede CSS-Variable setzen, die Marinara verwendet, nicht nur diese. Manche Effekte haben eigene Variablen. Zum Beispiel fordert `--marinara-theme-accent-pulse: enabled` die pulsierende Akzent-Animation an.
 
-<a id="styling-chat-windows-and-drawers"></a>
-
 ## Chat-Fenster und aufklappbare Abschnitte gestalten
 
-Am Computer öffnet sich **Chat Settings** als verschiebbares Fenster. Seine aufklappbaren Abschnitte heißen **drawers**. Ein Abschnitt lässt sich in ein eigenes Fenster herauslösen und anschließend zu einer kleinen verschiebbaren Schaltfläche minimieren, einer **bubble**.
+Am Computer öffnet sich **Chat-Einstellungen** als verschiebbares Fenster. Seine aufklappbaren Abschnitte heißen **drawers**. Ein Abschnitt lässt sich in ein eigenes Fenster herauslösen und anschließend zu einer kleinen verschiebbaren Schaltfläche minimieren, einer **bubble**.
 
-Auch andere Chat-Tools nutzen diese Fenster und Schaltflächen: Game controls, Session, Volume, Game Assets, verknüpfte Chats und Paket-Bedienelemente. Am Telefon öffnen sich die meisten Fenster als Panels über die ganze Breite; Echo Chamber bleibt ein kompaktes Fenster, das du verschieben und dessen Größe du ändern kannst. Aus Chat Settings herausgelöste Tools erscheinen im verschiebbaren Drei-Punkte-Menü **Chat tools** (Chat-Tools); Tracker-Schaltflächen bleiben separat.
+Auch andere Chat-Tools nutzen diese Fenster und Schaltflächen: Game controls, Session, Volume, Game Assets, verknüpfte Chats und Paket-Bedienelemente. Am Telefon öffnen sich die meisten Fenster als Panels über die ganze Breite; Echo Chamber bleibt ein kompaktes Fenster, das du verschieben und dessen Größe du ändern kannst. Aus Chat-Einstellungen herausgelöste Tools erscheinen im verschiebbaren Drei-Punkte-Menü **Chat tools** (Chat-Tools); Tracker-Schaltflächen bleiben separat.
 
 Mit den folgenden Klassen, Datenattributen und Variablen gestaltet ein Theme diese Teile gemeinsam. Deine Theme-Regeln überschreiben die Standardwerte ohne `!important`.
 
@@ -262,7 +252,7 @@ Mit den folgenden Klassen, Datenattributen und Variablen gestaltet ein Theme die
 - `data-presentation` ist bei einem Computerfenster `"window"` und bei einem Telefon-Panel `"sheet"`.
 - `data-pinned` und `data-locked` sind `"true"`, solange das Fenster angeheftet oder gesperrt ist.
 - `data-window-control` benennt jede Schaltfläche der Titelleiste: `"pin"`, `"lock"`, `"close"` oder `"put-back"`. Eine aktivierte Anheft- oder Sperrschaltfläche hat außerdem `aria-pressed="true"`.
-- `data-chat-settings-control` kennzeichnet die zusätzlichen Schaltflächen in der Titelleiste von Chat Settings: `"reset-view"`, `"favorite-layout"` und `"tracker-panel"`. Der Favoritenstern hat `aria-pressed="true"` und ein ausgefülltes Symbol, wenn die aktuelle Anordnung zum gespeicherten Favoriten passt.
+- `data-chat-settings-control` kennzeichnet die zusätzlichen Schaltflächen in der Titelleiste von Chat-Einstellungen: `"reset-view"`, `"favorite-layout"` und `"tracker-panel"`. Der Favoritenstern hat `aria-pressed="true"` und ein ausgefülltes Symbol, wenn die aktuelle Anordnung zum gespeicherten Favoriten passt.
 - `data-edge` ist an den jeweiligen Größenänderungsgriffen `"n"`, `"s"`, `"e"`, `"w"`, `"ne"`, `"nw"`, `"se"` oder `"sw"`.
 - Die Schaltfläche eines offenen Abschnitts innerhalb von `.mari-drawer__header` hat `aria-expanded="true"`.
 - `data-drawer-control="pop-out"` kennzeichnet die Schaltfläche zum Herauslösen eines Abschnitts.
@@ -273,7 +263,7 @@ Mit den folgenden Klassen, Datenattributen und Variablen gestaltet ein Theme die
 - Eine Fensterschaltfläche trägt das `data-window` ihres Fensters und `data-minimized="true"`, etwa `.mari-window-bubble[data-window="control:volume"]`. Steuerungsfenster heißen `control:game`, `control:session`, `control:volume`, `control:assets`, `control:connected-chat`, `control:package:<package>` und `control:beholder:<package>`. Während du die Schaltfläche ziehst, ist ihr `data-dragging` gleich `"true"`. Eine Fensterschaltfläche, die statt ihres Symbols eine aktuelle Übersicht zeigt, etwa ein minimierter World-State-Tracker, hat `data-banner="true"` und wird so breit wie die Übersicht.
 - Eine gesperrte Fensterschaltfläche hat `data-locked="true"`, auch die Chat-Settings-Schaltfläche. Sie öffnet weiterhin das Fenster, lässt sich aber erst nach dem Entsperren bewegen. Mit `.mari-window-bubble[data-locked="true"]` kannst du diese Schaltflächen anders gestalten.
 - Am Telefon haben Fenster und ihre etwas größeren Schaltflächen `data-presentation="sheet"`. Die Schaltfläche des Tracker Panel ist `.mari-window-bubble[data-tracker-panel-toggle="bubble"]`.
-- Auch die Chat-Settings-Schaltfläche ist eine bubble: `.mari-window-bubble[data-chat-settings-button]`. Solange Chat Settings offen ist, hat sie `data-open="true"`.
+- Auch die Chat-Settings-Schaltfläche ist eine bubble: `.mari-window-bubble[data-chat-settings-button]`. Solange Chat-Einstellungen offen ist, hat sie `data-open="true"`.
 - Ein herausgelöster Abschnitt verkleinert sich zu einer Schaltfläche mit `data-drawer-host` (dem Ursprungsfenster). Die **Put back**-Schaltfläche seines Fensters ist `[data-window-control="put-back"]`.
 
 ### Variablen
@@ -318,8 +308,6 @@ Setze eine Variable in `:root`, um alle Fenster zu ändern, oder an einem Selekt
 }
 ```
 
-<a id="styling-messages-input-boxes-and-chat-controls"></a>
-
 ## Nachrichten, Eingabefelder und Chat-Bedienelemente gestalten
 
 Mit den drei **Apply preset**-Schaltern kann auch ein eigenes Theme das Widget-Design im restlichen Chat nutzen. Ein Theme kann jeden Teil mit den folgenden Variablen überschreiben. Bitte Professor Mari um ein passendes Chat-Theme, wenn du das CSS nicht selbst schreiben möchtest.
@@ -362,7 +350,6 @@ Nicht gesetzte Variablen folgen den Widget-Einstellungen und dem Preset. Damit d
 
 Am Telefon klappt das Drei-Punkte-Menü zu runden Schaltflächen auf. Sein Auslöser ist `[data-chat-tools-menu-button]`, die geöffnete Spalte ist `[data-chat-tools-menu]`, und bei jedem Listeneintrag enthält `data-chat-tools-menu-item` die Fenster-ID. Tool-Schaltflächen nutzen `.mari-window-bubble.mari-chat-tools-button` und `data-chat-tools-menu-tool` mit derselben ID. Die Spalte hat keinen Fensterrahmen. Ihre Schaltflächen folgen den Widget-Farben und der Schaltflächengröße unabhängig von den drei Schaltern für den restlichen Chat und behalten dabei ihre runde Form.
 
-<a id="styling-character-sheets"></a>
 ## Charakter-Sheets gestalten
 
 Das Charakter-Sheet eines Regelwerks sieht in Roleplay und Game gleich aus. Mit diesen Klassen und Datenattributen kann ein Theme es gestalten.

@@ -322,6 +322,8 @@ Os tipos de janela atuais incluem (a lista é ilustrativa, não completa):
 | `about-me-viewer`          | `AboutMeViewerModal`          | Visualização de um About Me do Conversation Mode          |
 | `scene-prompt-preferences` | `ScenePromptPreferencesModal` | Preferências de prompt de cena          |
 
+Quando usar uma janela modal: configurações e editores ficam na própria página, nunca em uma janela modal. As poucas janelas permitidas para ações pontuais estão listadas em `DESIGN.md` § Janelas (modais e popovers).
+
 Padrão das janelas: todas aceitam `{ open, onClose }`, envolvem o conteúdo no componente base `Modal`, usam mutações para as chamadas de API e mostram o estado de carregamento a partir de `mutation.isPending`.
 
 ### Sistema de painéis (`components/panels/`)

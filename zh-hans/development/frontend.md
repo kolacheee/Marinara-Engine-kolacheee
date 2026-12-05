@@ -322,6 +322,8 @@ AI 游戏主持人（GM）界面。它不在 chat 文件夹里，而是位于 `c
 | `about-me-viewer` | `AboutMeViewerModal` | 查看 Conversation 模式的 About Me |
 | `scene-prompt-preferences` | `ScenePromptPreferencesModal` | 场景提示词偏好设置 |
 
+什么时候才该使用模态窗口：设置和编辑器都放在页面内，绝不放进模态窗口。允许使用的少数一次性窗口列在 `DESIGN.md` 的“窗口（模态窗口和弹出层）”一节中。
+
 窗口的通用写法：所有窗口都接收 `{ open, onClose }`，把内容包在 `Modal` 基础组件里，用 mutation 调 API，并根据 `mutation.isPending` 显示加载状态。
 
 ### 面板系统（`components/panels/`）

@@ -140,13 +140,15 @@ Die Werte sind in Millisekunden angegeben, sofern der Name nichts anderes sagt. 
 | `GAME_DYNAMIC_IMAGE_PROMPT_TIMEOUT_MS` | `45000` (45 Sekunden) | Obergrenze für die Gesamtdauer des Modellaufrufs, der eine Game-Szene in einen Bild-Prompt übersetzt. Bereich `10000`–`3600000`. |
 | `EMBEDDING_TIMEOUT_MS` | `300000` (5 Minuten) | Zeit für eine Embedding-Anfrage. |
 | `IMAGE_GEN_TIMEOUT_MS` | `1800000` (30 Minuten) | Zeit für eine Anfrage zur Bildgenerierung. |
-| `IMAGE_GEN_MAX_RESPONSE_BYTES` | `31457280` (30 MiB) | Größte Bildantwort, die angenommen wird. Erhöhe den Wert, wenn ein lokales ComfyUI große Metadaten einbettet. |
+| `IMAGE_GEN_MAX_RESPONSE_BYTES` | `31457280` (30 MiB) | Maximale Größe einer Antwort eines Bilddienstes, die Marinara in den Arbeitsspeicher liest. Lokale ComfyUI-Ausgaben mit eingebetteten Metadaten können einen höheren Grenzwert benötigen. |
 | `VIDEO_GEN_TIMEOUT_MS` | `1800000` (30 Minuten) | Zeit für eine Anfrage zur Szenen-Videogenerierung, inklusive ComfyUI-Video-Workflows. |
 | `VIDEO_GEN_MAX_RESPONSE_BYTES` | `167772160` (160 MiB) | Größter Szenen-Video-Download, der angenommen wird. |
 | `COMFYUI_GEN_TIMEOUT` | `2400` (40 Minuten, in Sekunden) | Zeit für einen ComfyUI-Bild-Workflow, nachdem er in der Warteschlange steht. |
 | `SPRITE_GENERATION_TIMEOUT_MS` | `IMAGE_GEN_TIMEOUT_MS` | Zeit für einen KI-Auftrag zur Sprite-Generierung. |
 | `CUSTOM_TOOL_TIMEOUT_MS` | `60000` (1 Minute) | Zeit für einen Aufruf eines eigenen Tools. |
 | `MAX_TOOL_ROUNDS` | `100` | Höchstzahl der Tool-Aufrufrunden, bevor das Modell antworten muss. Ein Game-Zug bekommt höchstens 4, ein Agent 16 und ein Lorebook-Backfill 64, oder diesen Wert, wenn er niedriger ist. |
+
+Wenn du ein 4K-Bild von der nativen Gemini-API in der Galerie speicherst, schreibt Marinara das Bild schon während des Empfangs auf die Festplatte. Dabei gelten feste Grenzen von 128 MiB pro Antwort, 80 MiB pro Bilddatei und 20 Megapixeln pro Bild.
 
 ## Privilegierte APIs (ADMIN_SECRET)
 
@@ -181,7 +183,7 @@ Standardmäßig verweigern ausgehende Anfragen an KI-Dienste, Bilddienste und We
 | --- | --- | --- |
 | `PROVIDER_LOCAL_URLS_ENABLED` | `false` | URLs von KI-Diensten dürfen private oder LAN-Adressen erreichen. Unter Android standardmäßig an. |
 | `IMAGE_LOCAL_URLS_ENABLED` | `false` | URLs von Bilddiensten dürfen private oder LAN-Adressen erreichen. Private Ergebnis-URLs müssen weiterhin exakt dem Ursprung des Dienstes entsprechen. |
-| `TTS_LOCAL_URLS_ENABLED` | `false` | Text-to-Speech-URLs dürfen private oder LAN-Adressen erreichen. |
+| `TTS_LOCAL_URLS_ENABLED` | `false` | Text-to-Speech-URLs dürfen private oder LAN-Adressen erreichen. PocketTTS und OpenAI-kompatible Sprachadressen funktionieren auch ohne diese Einstellung. |
 | `STT_LOCAL_URLS_ENABLED` | `false` | Die Server-URL für Speech to Text darf private oder LAN-Adressen erreichen. Ein Server auf demselben Rechner funktioniert auch ohne diese Einstellung. |
 | `DEEPLX_LOCAL_URLS_ENABLED` | `false` | DeepLX-Übersetzungs-URLs dürfen private oder LAN-Adressen erreichen. |
 | `WEBHOOK_LOCAL_URLS_ENABLED` | `false` | Webhooks eigener Tools dürfen private oder LAN-Adressen erreichen. |
@@ -316,7 +318,7 @@ Die Tabellen weiter oben decken Zugriffskontrolle, Speicherung, Logging, Zeitlim
 | `CORS_ORIGINS` | `http://localhost:5173,http://127.0.0.1:5173` | Browser-Ursprünge, die Cross-Origin-Anfragen stellen dürfen. |
 | `AUTO_CREATE_DEFAULT_CONNECTION` | `true` | Altes Flag. Aktuelle Builds enthalten keinen Starter-Key, es entsteht also nichts. Füge in der App dein eigenes Konto hinzu. |
 
-**Schedule timezone** nutzt standardmäßig die Zeitzone deines Geräts. Du kannst sie bei der Einrichtung von Conversation, in den Conversation Chat Settings oder im Zeitplan-Editor des Charakters ändern. Sie ist eine einzige globale Einstellung für alle Conversation-Chats und wird mit anderen Clients am selben Server abgeglichen.
+**Schedule timezone** nutzt standardmäßig die Zeitzone deines Geräts. Du kannst sie bei der Einrichtung von Conversation, in den Chat-Einstellungen von Conversation oder im Zeitplan-Editor des Charakters ändern. Sie ist eine einzige globale Einstellung für alle Conversation-Chats und wird mit anderen Clients am selben Server abgeglichen.
 
 ### Medien- und Sprite-Werkzeuge
 
@@ -367,7 +369,7 @@ Alle sind standardmäßig aus und behalten so das bisherige Verhalten bei. `STOR
 | `SHUTDOWN_WINDOWS_CONSOLE_SIGNALS` | `false` | Nur Windows. Auch <kbd>Ctrl</kbd>+<kbd>Break</kbd> und das Schließen der Konsole beenden den Server sauber und schreiben ausstehende Speicherungen. Beim Schließen der Konsole gelten kürzere Fristen, damit alles in die ungefähr 5 s passt, die Windows erlaubt. |
 | `SHUTDOWN_FORCE_EXIT_ON_REPEAT` | `false` | Drückst du <kbd>Ctrl</kbd>+<kbd>C</kbd> oder <kbd>Ctrl</kbd>+<kbd>Break</kbd> mehr als 1,5 s nach dem ersten Mal erneut, beendet sich der Server sofort. Noch nicht geschriebene Speicherungen können verloren gehen. Ohne diese Option werden Wiederholungen ignoriert, und die Beendigungsfrist von 8 s gilt. |
 | `SHUTDOWN_EARLY_FLUSH` | `false` | Beginnt beim Eintreffen eines Stoppsignals mit dem Schreiben ausstehender Speicherungen, während Verbindungen noch schließen. Der Neustart über Advanced Settings nutzt das nicht. |
-| `SHUTDOWN_RUNTIME_STOP_BUDGET_MS` | `0` | Wie lange ein Stoppsignal auf Hintergrund-Runtimes (Pakete, Erweiterungen, eingebautes Modell) wartet, bevor es den Datenspeicher schließt. `0` wartet auf alle. Höchstens `2500`, damit der Datenspeicher innerhalb der Frist von 8 s schließt. Der Neustart über Advanced Settings wartet weiterhin auf alle. |
+| `SHUTDOWN_RUNTIME_STOP_BUDGET_MS` | `0` | Wie lange ein Stoppsignal auf Hintergrund-Runtimes (Pakete, Erweiterungen, Sidecar) wartet, bevor es den Datenspeicher schließt. `0` wartet auf alle. Höchstens `2500`, damit der Datenspeicher innerhalb der Frist von 8 s schließt. Der Neustart über Advanced Settings wartet weiterhin auf alle. |
 
 ### Integrationen und Extras
 
@@ -381,9 +383,9 @@ Alle sind standardmäßig aus und behalten so das bisherige Verhalten bei. `STOR
 | `MARI_WIKI_CONTENT_MAX_BYTES` | `50000` | Größter Wiki-Seiteninhalt, den Professor Mari liest, bevor gekürzt wird. |
 | `MARI_WIKI_REQUEST_TIMEOUT_MS` | `30000` | Zeit für eine Wiki-Anfrage von Professor Mari. |
 | `MARI_WIKI_CACHE_TTL_MS` | `300000` | Wie lange Professor Mari einen Wiki-Abruf zwischenspeichert. |
-| `SIDECAR_RUNTIME_INSTALL_ENABLED` | `false` (der Windows-Launcher setzt `true`) | Erlaubt die Installation der Laufzeit für das **Built-in model** (eingebautes Modell) über Loopback ohne Admin-Header. |
+| `SIDECAR_RUNTIME_INSTALL_ENABLED` | `false` (der Windows-Launcher setzt `true`) | Erlaubt die Installation der Laufzeit von **Sidecar** (dem eingebauten Modell) über Loopback ohne Admin-Header. |
 
-Zum **Built-in model** siehe [Eingebautes Modell einrichten](connections/local-model.md).
+Zu **Sidecar**, dem eingebauten Modell, siehe [Sidecar einrichten](connections/local-model.md).
 
 ### Ausgehender HTTP-Proxy
 

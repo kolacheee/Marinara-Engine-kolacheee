@@ -1,34 +1,34 @@
 # Card Browser: 캐릭터 찾아서 가져오기
 
-**Card Browser**(카드 브라우저)는 공개 사이트에서 캐릭터 카드를 찾아 Marinara 안에서 바로 라이브러리로 가져옵니다. 그래서 파일을 직접 다운로드하고 업로드할 필요가 없습니다. 예전 버전에서는 **Bot Browser** 또는 **Browser**라고 불렀습니다.
+**Card Browser**(카드 브라우저)는 라이브러리의 **Browse online**(온라인에서 찾아보기) 페이지로, 공개 사이트에서 캐릭터 카드를 찾아 Marinara 안에서 바로 라이브러리로 가져옵니다. 그래서 파일을 직접 다운로드하고 업로드할 필요가 없습니다. 예전 버전에서는 **Bot Browser** 또는 **Browser**라고 불렀습니다.
 
 캐릭터 카드는 캐릭터 한 명의 이름, 성격, 인사말을 비롯한 정보를 담은 파일입니다. 기본 설정에서는 둘러보고 가져오는 데 계정도 API 키도 필요하지 않습니다.
 
 ## Card Browser 열기
 
-1. 상단 바에서 **Characters**(캐릭터) 또는 **Personas**(페르소나)를 클릭하세요. 보이지 않으면 먼저 **More**(더보기)를 여세요.
-2. 위쪽의 **Download**(다운로드) 버튼을 클릭하세요. 툴팁에는 **Download character cards**(캐릭터 카드 다운로드)라고 표시됩니다.
+1. **Library**(라이브러리)를 연 다음 **Characters**(캐릭터)를 여세요.
+2. 위쪽의 **Browse online**(지구본)을 클릭하세요.
 
-Card Browser는 콘텐츠 영역 전체를 채우며, 제목은 **Browse character cards online**(온라인에서 캐릭터 카드 살펴보기)입니다. 나가려면 왼쪽 위의 뒤로 화살표를 클릭하세요.
+Card Browser는 **Browse online**이라는 제목의 페이지로 열리며, 제목 옆에는 **Browsing ChubAI**(ChubAI 탐색 중)처럼 소스가 표시됩니다. 위쪽 경로는 **Library › Characters › Browse online**(라이브러리 › 캐릭터 › 온라인에서 찾아보기)이며, **Characters**를 클릭하면 돌아갑니다.
 
-**Lorebooks**(로어북) 패널의 **Download** 버튼은 같은 브라우저에서 다운로드할 수 있는 로어북을 엽니다. [Chub에서 로어북 다운로드하기](../lorebooks/import-export.md#download-a-lorebook-from-chub)를 참고하세요.
+**Lorebooks**(로어북) 페이지의 **Browse online**은 같은 브라우저에서 다운로드할 수 있는 로어북을 엽니다. [Chub에서 로어북 다운로드하기](../lorebooks/import-export.md#download-a-lorebook-from-chub)를 참고하세요.
 
 닫았다가 다시 열어도 마지막 검색어, 필터, 선택한 캐릭터가 그대로 남아 있습니다. 앱을 새로 고치면 초기화됩니다.
 
 ## 소스 고르기
 
-헤더의 소스 버튼을 클릭하세요. 메뉴에는 **ChubAI**, **JannyAI**, **CharacterTavern**, **Pygmalion**, **Wyvern**, **DataCat**, **PlotLight**, **PlotLight Personas**가 이 순서로 들어 있습니다. 처음에는 **ChubAI**가 선택되어 있습니다. 소스를 바꾸면 검색어, 태그, 필터가 지워집니다. 성인 콘텐츠 설정과 로그인은 소스마다 따로 유지됩니다.
+오른쪽 위의 소스 버튼을 클릭하세요(**ChubAI**처럼 현재 소스가 표시됩니다). 메뉴에는 **ChubAI**, **JannyAI (JanitorAI cards)**(JannyAI, JanitorAI 카드), **CharacterTavern**, **Pygmalion**, **Wyvern**, **DataCat**, **PlotLight**, **PlotLight Personas**가 이 순서로 들어 있습니다. 처음에는 **ChubAI**가 선택되어 있습니다. 소스를 바꾸면 검색어, 태그, 필터가 지워집니다. 성인 콘텐츠 설정과 로그인은 소스마다 따로 유지됩니다.
 
 | 소스 | 성인 콘텐츠(NSFW) |
 | --- | --- |
-| **ChubAI** | **NSFW** 체크박스가 작동합니다. 기본값은 꺼짐입니다. |
-| **JannyAI** | **NSFW** 체크박스가 작동합니다. 기본값은 꺼짐입니다. |
+| **ChubAI** | **NSFW** 스위치가 작동합니다. 기본값은 꺼짐입니다. |
+| **JannyAI** | **NSFW** 스위치가 작동합니다. 기본값은 꺼짐입니다. |
 | **Pygmalion** | [로그인](#log-in-to-pygmalion)하기 전까지 비활성화되어 있습니다. 로그인하면 Pygmalion 계정 설정을 따릅니다. |
 | **Wyvern** | 항상 비활성화되어 있습니다. 대신 **🔞 Popular NSFW** 정렬을 고르세요. |
-| **DataCat** | 모든 카드에 성인 태그가 붙어 있어 체크박스가 켜진 상태로 고정됩니다. |
+| **DataCat** | 모든 카드에 성인 태그가 붙어 있어 스위치가 켜진 상태로 고정됩니다. |
 | **PlotLight**와 **PlotLight Personas** | 항상 비활성화되어 있습니다. PlotLight가 자체 규칙을 적용합니다. 성인 태그가 붙은 결과에는 **NSFW** 배지가 붙습니다. |
 
-어디서 시작할지 모르겠다면 첫 번째 소스인 **ChubAI**를 쓰세요. 소스마다 기본 정렬 순서가 다르며, 정렬 드롭다운에서 바꿀 수 있습니다.
+**JannyAI**는 JanitorAI의 캐릭터를 보여 주므로 JanitorAI 카드는 여기서 찾을 수 있습니다. 어디서 시작할지 모르겠다면 첫 번째 소스인 **ChubAI**를 쓰세요. 소스마다 기본 정렬 순서가 다르며, 정렬 드롭다운에서 바꿀 수 있습니다.
 
 성인 카드는 썸네일에 작고 빨간 **NSFW** 배지가 붙습니다. 메뉴에는 **ChubAI**로 적혀 있지만, 카드의 외부 링크는 사이트 자체의 이름을 따서 **View on Chub**으로 표시됩니다.
 
@@ -58,9 +58,13 @@ PlotLight는 앱이 요청을 보낼 수 있는 빈도를 제한합니다. 너�
 
 ## 검색, 정렬, 페이지
 
-**Search characters**(캐릭터 검색...)에 입력하세요. <kbd>Enter</kbd>를 누를 필요는 없습니다. 입력을 멈추고 잠깐 지나면 Marinara가 검색하고, 입력란을 비우거나 필터를 바꿔도 다시 검색합니다. 소스마다 정렬 드롭다운이 따로 있습니다. 검색을 다시 실행하려면 **Refresh**(새로고침) 버튼(원형 화살표)을 클릭하세요.
+검색란에 입력하세요. <kbd>Enter</kbd>를 누를 필요는 없습니다. 입력을 멈추고 잠깐 지나면 Marinara가 검색하고, 입력란을 비우거나 필터를 바꿔도 다시 검색합니다. 소스마다 정렬 드롭다운이 따로 있습니다. 검색을 다시 실행하려면 **Refresh**(새로고침) 버튼(원형 화살표)을 클릭하세요.
 
 결과 아래에는 **Previous**(이전)와 **Next**(다음)가 있고, **Page 2** 같은 페이지 표시가 함께 나옵니다. 소스가 전체 개수를 알려 주지 못하면 현재 페이지만 표시됩니다. **PlotLight**는 전체 개수를 알려 주지 않으므로 헤더에 **Browsing PlotLight**가 표시됩니다. PlotLight 페이지에는 카드가 적거나 하나도 없어도 뒤에 페이지가 더 있을 수 있습니다. **Next**가 켜진 채로 남으므로 계속 넘겨 볼 수 있습니다.
+
+### 링크로 카드 열기
+
+**ChubAI**나 **JannyAI**에서 검색란(**Search, or paste a Chub or JannyAI link**(검색 또는 Chub나 JannyAI 링크 붙여넣기))에 `chub.ai/characters/…` 또는 `jannyai.com/characters/…`처럼 캐릭터 페이지 링크를 붙여 넣으세요. 카드의 상세 화면이 열리며, **Import**(가져오기)로 추가할 수 있습니다. **Import character**(캐릭터 가져오기) 창의 **Link**(링크) 입력란도 같은 기능을 합니다. 캐릭터 페이지가 아닌 링크를 넣으면 그 사실을 알려 줍니다.
 
 ## 태그로 필터링하기
 

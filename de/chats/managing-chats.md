@@ -4,11 +4,11 @@ Deine Chats liegen rechts in der Seitenleiste unter **Chats**. Klick oben rechts
 
 ## Chatliste und Modus-Tabs
 
-Oben findest du **Importieren**, **Neuer Ordner**, **Chats auswählen** und **Neu**. Auf einem Handy liegen alle außer **Neu** im Menü **⋯** daneben. Unter den Schaltflächen sitzen drei Modus-Tabs, die jeweils die Zahl ihrer Chats anzeigen (auf einem Handy heißt der erste **Conversation**). Jeder Tab listet nur die Chats seines Modus.
+Oben stehen **Importieren**, **Neuer Ordner**, **Chats auswählen** und **Neu**. Auf dem Telefon liegen alle außer **Neu** im Menü **⋯** daneben. Darunter sind drei Modus-Tabs, jeweils mit der Anzahl ihrer Chats. Jeder Tab listet nur Chats dieses Modus auf. Ist kein Chat geöffnet, beginnt die Liste beim Modus deines zuletzt genutzten Chats; ein geöffneter Chat zeigt den Tab seines eigenen Modus. In einer sehr schmalen Seitenleiste verschwinden zuerst die Symbole und Anzahlen der Tabs, erst danach wird **Conversation** zu **Convo** verkürzt.
 
 | Tab | Modus |
 | --- | --- |
-| **Convo** | Conversation: ein Chat im Messenger-Stil. |
+| **Conversation** | Conversation: ein Chat im Messenger-Stil. |
 | **Roleplay** | Roleplay: eine Szene mit Charakteren und Weltverfolgung. |
 | **Game** | Game: ein Einzelspieler-Rollenspiel, das die KI leitet. |
 
@@ -23,7 +23,7 @@ Bevor du anfängst: Füge unter **Connections** (Verbindungen) mindestens ein Ko
 1. Klick auf den Tab des gewünschten Modus.
 2. Klick oben in der Liste auf **Neu**. Der Tooltip lautet passend zum Tab **New Conversation**, **New Roleplay** oder **New Game**. Du kannst auch über **Conversation**, **Roleplay** oder **Game** auf Home einen Chat starten.
 
-Marinara legt den Chat an und öffnet ihn. Daneben öffnen sich **Chat Settings** (Chat-Einstellungen) und ein Einrichtungsassistent. Bis du die Einrichtung abgeschlossen hast, bleibt der Chat aus der Liste ausgeblendet. Verlässt du die Einrichtung und entscheidest dich, sie zu behalten, erscheint er als **Einrichtung nicht abgeschlossen**, damit du später weitermachen kannst. Der Chat heißt anfangs **New Conversation**, **New Roleplay** oder **New Game**. Hast du für Conversation oder Roleplay ein mit Stern markiertes Standard-Einstellungsprofil gespeichert, wendet Marinara es auf den neuen Chat an. Siehe [Einstellungsprofile](settings-profiles.md).
+Marinara erstellt den Chat und öffnet seine Einrichtungsseite in einem neuen Tab: eine Seite mit den wichtigsten Auswahlmöglichkeiten und **Weitere Optionen** für den Rest. Siehe [Conversation: Erste Schritte](../conversation/getting-started.md), [Roleplay: Erste Schritte](../roleplay/getting-started.md) und [Game Mode: Erste Schritte](../game/getting-started.md). Bis du die Einrichtung abschließt, bleibt der Chat aus der Liste ausgeblendet. Verlässt du die Einrichtung und behältst den Chat, erscheint er als **Einrichtung nicht abgeschlossen**, damit du später weitermachen kannst. Der Chat beginnt mit dem Namen **Neue Conversation**, **Neues Roleplay** oder **Neues Spiel**. Sobald du seine Charaktere wählst, übernimmt er ihre Namen, etwa **Luna** oder **Luna, Sam** – egal, ob du ihn auf der Startseite, in der Chatliste oder auf der Seite eines Charakters begonnen hast. Gibt es schon einen Chat mit diesem Namen, wird der neue nummeriert: **Luna (2)**, **Luna (3)**. Der Modus gehört nicht zum Namen, weil jede Liste ihn neben dem Namen anzeigt. Hast du für Conversation oder Roleplay ein Standard-Chat-Setup mit einem Stern markiert und gespeichert, wendet Marinara es auf den neuen Chat an. Siehe [Chat-Setups](settings-profiles.md).
 
 Wenn es nicht funktioniert hat: Ist noch kein Konto gespeichert, öffnet sich statt eines Chats das Fenster **Add account** (Konto hinzufügen). Wähl einen Dienst, klick auf **Connect** (Verbinden) und wähl dann ein Modell. Die vollständigen Schritte stehen in [Verbindung zu einem KI-Anbieter herstellen](../connections/connecting-to-a-provider.md).
 
@@ -43,20 +43,18 @@ Wenn es nicht funktioniert hat: Eine kleine Meldung unten am Bildschirm lautet *
 
 Den Chatnamen siehst nur du. Er wird nicht an das Modell gesendet.
 
-1. Öffne den Chat und dann **Chat Settings**.
-2. Klick unter **Chat Name** (Chatname) auf den aktuellen Namen.
+1. Öffne den Chat und dann **Chat-Einstellungen**.
+2. Klick unter **Chatname** auf den aktuellen Namen.
 3. Tipp den neuen Namen ein und drück <kbd>Enter</kbd> oder klick auf das Häkchen.
 
-Wie du das Panel öffnest, steht in [Chat Settings](chat-settings.md).
-
-<a id="delete-a-chat"></a>
+Wie du das Panel öffnest, steht in [Chat-Einstellungen](chat-settings.md).
 
 ## Einen Chat löschen
 
 1. Klick mit der rechten Maustaste auf die Chatzeile und wähl **Löschen**. Auf einem Touchscreen wischst du die Zeile nach links oder hältst sie gedrückt und tippst auf **Löschen**.
 2. Klick im Dialogfenster **Delete Chat** auf **Delete** (Löschen).
 
-Löschen ist endgültig. Es stoppt außerdem eine Antwort, die für diesen Chat noch geschrieben wird. Wie du mehrere auf einmal löschst, steht unter [Mehrere Chats auswählen](#selecting-multiple-chats).
+Der Chat verschwindet sofort aus der Liste, und für ein paar Sekunden erscheint die Meldung **Gelöscht** mit **Rückgängig**. **Rückgängig** stellt den Chat so wieder her, wie er war (und öffnet ihn wieder, falls er geöffnet war). Sobald die Meldung verschwindet, ist die Löschung endgültig. Sie stoppt auch eine Antwort, die für diesen Chat noch geschrieben wird. Um viele auf einmal zu löschen, siehe [Mehrere Chats auswählen](#selecting-multiple-chats); beim Löschen mehrerer Chats gilt **Rückgängig** für alle zusammen.
 
 Hat der Chat mehrere Verzweigungen, nennt das Dialogfenster ihre Zahl und bietet zwei Möglichkeiten:
 
@@ -72,23 +70,23 @@ Die appweite Einstellung **Confirm before deleting** (Vor dem Löschen nachfrage
 Ordner gruppieren Chats innerhalb eines Modus-Tabs.
 
 1. Öffne einen Tab mit mindestens einem Chat.
-2. Klick auf **Neuer Ordner** (die Ordner-Schaltfläche oben in der Liste). Der Ordner heißt **unnamed** (danach **unnamed 2**, **unnamed 3**).
+2. Klick auf **Neuer Ordner** (die Ordnerschaltfläche oben in der Liste). Der neue Ordner öffnet sich mit seinem Namensfeld, in dem **unbenannt** steht (danach **unbenannt 2**, **unbenannt 3**). Tipp einen Namen ein und drück <kbd>Enter</kbd>.
 
 | Vorhaben | So geht's |
 | --- | --- |
-| Einen Ordner umbenennen | Doppelklick oder Doppeltipp darauf, oder fokussiere ihn und drück <kbd>F2</kbd>. Ein leerer Name wird ignoriert. |
+| Einen Ordner umbenennen | Klick auf die Stiftschaltfläche in der Ordnerzeile, doppelklick oder doppeltippe auf den Ordner oder fokussiere ihn und drück <kbd>F2</kbd>. Ein leerer Name wird ignoriert. |
 | Einen Ordner löschen | Klick in der Ordnerzeile auf die Papierkorb-Schaltfläche. Enthält der Ordner Chats, erscheint ein Dialogfenster **Delete Folder**. Die Chats wandern auf die oberste Ebene und werden nicht gelöscht. |
 | Ordner umsortieren | Zieh einen Ordner nach oben oder unten. Das Sortiermenü springt auf **Custom** (Benutzerdefiniert). |
-| Einen Chat in einen Ordner legen | Zieh die Chatzeile auf den Ordner. Auf einem Touchscreen hältst du den Chat zuerst etwa eine halbe Sekunde gedrückt. |
-| Einen Chat aus einem Ordner nehmen | Zieh ihn auf die freie Fläche unterhalb der Ordner. |
+| Einen Chat in einen Ordner verschieben | Klick mit der rechten Maustaste auf die Chatzeile, wähl **In Ordner verschieben** und dann den Ordner. Oder zieh die Zeile auf den Ordner. Halte auf einem Touchscreen den Chat gedrückt, tippe auf **In Ordner verschieben** und wähl den Ordner. |
+| Einen Chat aus einem Ordner nehmen | **In Ordner verschieben → Kein Ordner**, oder zieh ihn auf die leere Fläche unter den Ordnern. |
 
-Sind mehrere Chats ausgewählt, verschiebt das Ziehen eines davon die ganze Auswahl. Chats außerhalb von Ordnern stehen unterhalb der Ordner.
+Sind mehrere Chats ausgewählt, verschiebt das Ziehen eines davon die ganze Auswahl. Chats außerhalb von Ordnern stehen unterhalb der Ordner. Ein geöffneter Ordner ohne Chats zeigt **Leer. Zieh Chats hierher.** an, damit die danach aufgelisteten Chats nicht für seinen Inhalt gehalten werden.
 
 ## Suchen, sortieren und filtern
 
 ### Einen Chat nach Namen finden
 
-Jeder Tab hat ein Suchfeld. Sein Platzhalter lautet **Search conversations**, **Search roleplays** oder **Search games**. Tipp ein Wort ein. Gesucht wird in Chatnamen, Tags und Charakternamen, nicht im Nachrichtentext.
+Jeder Tab hat ein Suchfeld. Sein Platzhalter lautet **Search conversations**, **Search roleplays** oder **Search games**. Tipp ein Wort ein. Gesucht wird in Chatnamen, Tags und Charakternamen, nicht im Nachrichtentext. Gibt es keine Treffer, bietet die Liste **Alle Chats nach „…“ durchsuchen** an. Damit suchst du deine Wörter in den Nachrichten aller Chats.
 
 ### Nach Tags filtern
 
@@ -118,10 +116,10 @@ Die Liste zeigt zunächst 40 Chats und lädt die nächsten 40 nach, sobald du be
 Damit die App schnell bleibt, lädt sich die Chatliste nicht ständig neu:
 
 - Sie wird sofort aktualisiert, wenn du auf diesem Gerät einen Chat anlegst, änderst oder löschst.
-- Änderungen von einem anderen Gerät (etwa ein Chat, den du auf deinem Handy gestartet hast) erscheinen, wenn du aus einer anderen App oder einem anderen Browser-Tab zur App zurückkehrst: Die Liste wird in diesem Moment einmal aktualisiert.
-- Der Server kann Änderungen nicht von sich aus an dein Gerät senden. Wenn du zwei Geräte nebeneinander geöffnet hast, wechsle kurz aus der App und wieder zurück, um die Änderungen des anderen Geräts zu sehen.
-
-<a id="selecting-multiple-chats"></a>
+- Änderungen von einem anderen Gerät (etwa ein Chat, den du auf dem Telefon begonnen hast) erscheinen, wenn du aus einer anderen App oder einem anderen Browser-Tab zur App zurückkehrst: Die Liste wird dann einmal aktualisiert, ebenso der geöffnete Chat (seine Nachrichten und Einstellungen, etwa sein Hintergrund) sowie deine Einstellungen und dein Theme.
+- Beim Wechsel zum Tab eines Chats werden dessen Einstellungen erneut geprüft, damit etwa ein anderswo geänderter Hintergrund erscheint.
+- Ein auf dem Bildschirm geöffneter Chat prüft alle 15 Sekunden und bei jeder Rückkehr, ob ein anderes Gerät einen Zug oder Swipe hinzugefügt oder seine neueste Nachricht bearbeitet hat. Falls ja, erscheinen die neuen Züge automatisch, und auch die Chatliste wird aktualisiert. Während dieses Gerät eine Antwort schreibt oder eine Änderung speichert, wartet die Prüfung.
+- Andere Änderungen kann der Server nicht an dein Gerät schicken. Sind zwei Geräte nebeneinander geöffnet, wechsle aus der App und wieder zurück, um die Änderungen des anderen an Einstellungen, älteren Nachrichten oder anderen Chats zu sehen.
 
 ## Mehrere Chats auswählen
 
@@ -129,8 +127,8 @@ Damit die App schnell bleibt, lädt sich die Chatliste nicht ständig neu:
 2. Klick jeden gewünschten Chat an. Statt sich zu öffnen, zeigen die Zeilen nun ein Kontrollkästchen.
 3. Nutze die Leiste unten, die anzeigt, wie viele Chats ausgewählt sind.
 
-**Export** (Exportieren) lädt die ausgewählten Chats als eine `.zip`-Datei mit `.jsonl`-Dateien herunter. **Delete** fordert dich in einem Dialogfenster **Delete Chats** zur Bestätigung auf und entfernt sie dann. Klick erneut auf die Häkchen-Schaltfläche, um den Auswahlmodus zu verlassen. Auch ein Tab-Wechsel hebt die Auswahl auf.
+**Exportieren** lädt die ausgewählten Chats als eine `.zip`-Datei mit `.jsonl`-Dateien herunter. **Löschen** bittet im Dialog **Chats löschen** um Bestätigung und entfernt sie dann. Für ein paar Sekunden erscheint die Meldung **N Chats gelöscht** mit **Rückgängig**. **Rückgängig** stellt alle wieder her; sobald die Meldung verschwindet, ist die Löschung endgültig. Klick erneut auf die Häkchenschaltfläche, um den Auswahlmodus zu verlassen. Auch ein Tabwechsel hebt die Auswahl auf.
 
 ## Recent chats auf dem Home-Bildschirm
 
-Der Home-Bildschirm hat ein Widget **Recent chats** (Letzte Chats) mit deinen neuesten Chats. Jeder zeigt seinen Namen, ein Modus-Abzeichen und seine letzte Nachricht. Klick auf einen Chat, um ihn zu öffnen. Ohne Chats steht dort **Your chats will show here**. Siehe [Home-Widgets](../home/welcome.md#home-widgets).
+Die Startseite hat ein Widget **Letzte Chats** mit deinen neuesten Chats. Jeder zeigt seinen Namen, ein Modus-Abzeichen, wann er zuletzt gespielt wurde und den Anfang seiner letzten Nachricht. Klick auf einen Chat, um ihn zu öffnen. Gibt es keine Chats, steht dort **Hier erscheinen deine Chats**. Siehe [Widgets auf der Startseite](../home/welcome.md#home-widgets).

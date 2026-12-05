@@ -127,7 +127,7 @@ Tus propios temas tienen tres botones en su fila:
 
 Un chat puede tener su propio tema:
 
-1. Abre el chat y luego **Chat Settings** (Ajustes del chat).
+1. Abre el chat y luego **Ajustes del chat**.
 2. En **Theme** (Tema), elige un tema. **Follow the app** (Seguir la app) usa el tema de tu app, y **Default look (no custom theme)** (Aspecto predeterminado [sin tema personalizado]) desactiva los temas para ese chat.
 3. En un chat con un solo personaje, marca **Use it for every chat with this character** (Usarlo en todos los chats con este personaje) para convertirlo en el tema de ese personaje.
 
@@ -215,9 +215,9 @@ Un tema puede definir cualquier variable de CSS que use Marinara, no solo estas.
 
 ## Dar estilo a ventanas y secciones del chat
 
-En una computadora, **Chat Settings** se abre como ventana móvil. Sus secciones plegables se llaman **drawers**. Una sección puede salir a su propia ventana y luego minimizarse a un botón pequeño que puedes mover, llamado **bubble**.
+En una computadora, **Ajustes del chat** se abre como ventana móvil. Sus secciones plegables se llaman **drawers**. Una sección puede salir a su propia ventana y luego minimizarse a un botón pequeño que puedes mover, llamado **bubble**.
 
-Otras herramientas del chat también usan estas ventanas y botones, como Game controls, Session, Volume, Game Assets, los chats conectados y los controles de paquetes. En un teléfono, la mayoría de las ventanas se abren como paneles de ancho completo; Echo Chamber sigue siendo una ventana compacta que puedes mover y redimensionar. Las herramientas que sacas de Chat Settings aparecen en el menú móvil de tres puntos **Chat tools** (Herramientas del chat); los botones de los trackers siguen separados.
+Otras herramientas del chat también usan estas ventanas y botones, como Game controls, Session, Volume, Game Assets, los chats conectados y los controles de paquetes. En un teléfono, la mayoría de las ventanas se abren como paneles de ancho completo; Echo Chamber sigue siendo una ventana compacta que puedes mover y redimensionar. Las herramientas que sacas de Ajustes del chat aparecen en el menú móvil de tres puntos **Chat tools** (Herramientas del chat); los botones de los trackers siguen separados.
 
 Las clases, los atributos de datos y las variables siguientes permiten dar estilo a estas partes juntas. Las reglas del tema reemplazan los valores predeterminados sin `!important`.
 
@@ -229,7 +229,7 @@ Las clases, los atributos de datos y las variables siguientes permiten dar estil
 | Barra de título | `.mari-window__header` |
 | Título y su icono | `.mari-window__title-row` |
 | Título | `.mari-window__title` |
-| Botones de la barra de título (Reset View, estrella de diseño favorito, Tracker Panel, fijar, bloquear, cerrar, Put back) | `.mari-window__controls` (cada botón es `.mari-window__control`) |
+| Botones de la barra de título (Restablecer vista, estrella de diseño favorito, Tracker Panel, fijar, bloquear, cerrar, Put back) | `.mari-window__controls` (cada botón es `.mari-window__control`) |
 | Contenido de la ventana | `.mari-window__body` |
 | Bordes y esquinas para redimensionar | `.mari-window__resize-handle` |
 | Marca de esquina visible al tener el puntero o el foco en una ventana | `.mari-window__resize-grip` |
@@ -243,7 +243,7 @@ Las clases, los atributos de datos y las variables siguientes permiten dar estil
 | Botón de una ventana minimizada (burbuja) | `.mari-window-bubble` |
 | Resumen en vivo que muestra una burbuja en lugar de su icono (el banner de World State) | `.mari-window-bubble__banner` |
 | Línea que aparece al alinear una burbuja con otra al arrastrarla | `.mari-window-snap-guide` |
-| Punto que aparece mientras trabajan los agentes (botón Chat Settings, ventana Trackers) | `.mari-agents-running-dot` |
+| Punto que aparece mientras trabajan los agentes (botón Ajustes del chat, ventana Trackers) | `.mari-agents-running-dot` |
 
 ### Atributos de datos
 
@@ -252,7 +252,7 @@ Las clases, los atributos de datos y las variables siguientes permiten dar estil
 - `data-presentation` es `"window"` en una ventana de computadora o `"sheet"` en un panel de teléfono.
 - `data-pinned` y `data-locked` valen `"true"` mientras la ventana está fijada o bloqueada.
 - `data-window-control` identifica cada botón de la barra de título: `"pin"`, `"lock"`, `"close"` o `"put-back"`. Un botón de fijar o bloquear pulsado también tiene `aria-pressed="true"`.
-- `data-chat-settings-control` identifica los botones adicionales de la barra de título de Chat Settings: `"reset-view"`, `"favorite-layout"` y `"tracker-panel"`. La estrella favorita tiene `aria-pressed="true"` y un icono relleno cuando el diseño actual coincide con el favorito guardado.
+- `data-chat-settings-control` identifica los botones adicionales de la barra de título de Ajustes del chat: `"reset-view"`, `"favorite-layout"` y `"tracker-panel"`. La estrella favorita tiene `aria-pressed="true"` y un icono relleno cuando el diseño actual coincide con el favorito guardado.
 - `data-edge` vale `"n"`, `"s"`, `"e"`, `"w"`, `"ne"`, `"nw"`, `"se"` o `"sw"` en cada tirador de redimensionado.
 - El botón de una sección abierta dentro de `.mari-drawer__header` tiene `aria-expanded="true"`.
 - `data-drawer-control="pop-out"` marca el botón para sacar una sección.
@@ -261,9 +261,9 @@ Las clases, los atributos de datos y las variables siguientes permiten dar estil
 - `data-detached` vale `"true"` cuando una sección se muestra en su propia ventana, tanto en esa ventana como en la sección interior. Esa ventana se identifica con `data-window="drawer:<window>:<drawer>"`, por ejemplo `data-window="drawer:chat-settings:chat-name"`, y `data-drawer-host` indica la ventana de origen.
 - `data-dragging` vale `"true"` en una sección mientras se arrastra su título, y `data-drop-target` vale `"true"` en una ventana cuando se sostiene sobre ella una sección separada lista para volver.
 - Una burbuja tiene el `data-window` de su ventana y `data-minimized="true"`, por ejemplo `.mari-window-bubble[data-window="control:volume"]`. Las ventanas de controles se llaman `control:game`, `control:session`, `control:volume`, `control:assets`, `control:connected-chat`, `control:package:<package>` y `control:beholder:<package>`. `data-dragging` vale `"true"` en una burbuja mientras se arrastra. Una burbuja que muestra un resumen en vivo en lugar de su icono, como un tracker World State minimizado, tiene `data-banner="true"` y se ensancha hasta el ancho del resumen.
-- Una burbuja bloqueada tiene `data-locked="true"`, incluido el botón Chat Settings. Sigue abriendo su ventana, pero no se puede mover hasta desbloquearla. Usa `.mari-window-bubble[data-locked="true"]` para dar a estos botones un aspecto distinto.
+- Una burbuja bloqueada tiene `data-locked="true"`, incluido el botón Ajustes del chat. Sigue abriendo su ventana, pero no se puede mover hasta desbloquearla. Usa `.mari-window-bubble[data-locked="true"]` para dar a estos botones un aspecto distinto.
 - En un teléfono, las ventanas tienen `data-presentation="sheet"`, al igual que sus burbujas, que son algo mayores. La burbuja de Tracker Panel es `.mari-window-bubble[data-tracker-panel-toggle="bubble"]`.
-- El botón Chat Settings también es una burbuja: `.mari-window-bubble[data-chat-settings-button]`, con `data-open="true"` mientras Chat Settings está abierto.
+- El botón Ajustes del chat también es una burbuja: `.mari-window-bubble[data-chat-settings-button]`, con `data-open="true"` mientras Ajustes del chat está abierto.
 - Una sección separada se reduce a una burbuja con `data-drawer-host` (su ventana de origen), y el botón **Put back** de su ventana es `[data-window-control="put-back"]`.
 
 ### Variables
@@ -350,7 +350,6 @@ Las variables sin definir siguen los ajustes y el preset de los widgets. El inte
 
 En los teléfonos, el menú de tres puntos se despliega en botones redondos. Su activador es `[data-chat-tools-menu-button]`, la columna abierta es `[data-chat-tools-menu]` y cada elemento de la lista tiene `data-chat-tools-menu-item` con el ID de su ventana. Los botones de herramientas usan `.mari-window-bubble.mari-chat-tools-button` y `data-chat-tools-menu-tool` con ese mismo ID. La columna no tiene marco de ventana; sus botones siguen los colores de los widgets y el tamaño de los botones, independientemente de los tres interruptores para el resto del chat, y conservan su forma redonda.
 
-<a id="styling-character-sheets"></a>
 ## Dar estilo a las hojas de personaje
 
 La hoja de un conjunto de reglas se ve igual en Roleplay y Game. Estas clases y atributos permiten darle estilo desde un tema.

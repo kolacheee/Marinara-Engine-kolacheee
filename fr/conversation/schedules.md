@@ -4,13 +4,18 @@ Les messages autonomes sont des messages qu'un personnage t'envoie en premier, a
 
 Les emplois du temps sont facultatifs. Quand ils sont désactivés, les personnages te contactent quand même selon leur sociabilité (la fréquence à laquelle un personnage lance une conversation) et ta présence.
 
+Voici combien de temps dure "un moment" :
+
+- **Avec un emploi du temps :** le délai propre au personnage dans son emploi du temps, soit 2 heures sauf indication contraire (trois fois plus quand le personnage est occupé).
+- **Sans emploi du temps :** d'environ 30 minutes pour un personnage très bavard à 6 heures pour un personnage discret (une sociabilité de 50 donne environ 3 heures d'attente). Quand ta présence est **Inactif**, l'attente est plus courte : de 10 minutes à 3 heures.
+
 Aller à : [Activer les emplois du temps](#turn-on-schedules) si tu veux seulement un emploi du temps.
 
 ## Activer les messages autonomes
 
 **Avant de commencer :** ouvre un chat Conversation. Les nouveaux chats démarrent avec cette option activée (voir [Mode Conversation : premiers pas](getting-started.md)).
 
-1. Ouvre **Chat Settings** (réglages du chat) dans le chat.
+1. Ouvre **Réglages du chat** dans le chat.
 2. Trouve la section **Autonomous Messaging** (messages autonomes).
 3. Active **Autonomous Messages**.
 
@@ -18,7 +23,7 @@ Si ça n'a pas marché : les personnages restent silencieux tant que ta présenc
 
 ### Définir la limite de check-ins
 
-Dans **Chat Settings → Autonomous Messaging**, **Chat Check-In Cap** limite le nombre de check-ins que les personnages peuvent envoyer par jour dans ce chat.
+Dans **Réglages du chat → Messages autonomes**, **Plafond de prises de contact du chat** limite le nombre de prises de contact que les personnages peuvent envoyer par jour dans ce chat.
 
 - **Default chat ceiling (talkativeness-based)** prend la limite de la sociabilité de chaque personnage (tableau ci-dessous).
 - **Numeric value** affiche un champ numérique. Saisis un nombre entier de 1 ou plus. Les nombres élevés peuvent signifier beaucoup de requêtes au modèle et de notifications.
@@ -41,7 +46,7 @@ Un personnage peut aussi avoir sa propre **Daily safety limit** (définie dans s
 
 **Avant de commencer :** active **Autonomous Messages**.
 
-1. Dans **Chat Settings → Autonomous Messaging**, active **Schedules**. (Dans l'assistant de nouveau chat, la même option s'appelle **Generate Schedules**.) Les emplois du temps qui existent déjà apparaissent tout de suite.
+1. Dans **Réglages du chat → Messages autonomes**, active **Emplois du temps**. (Sur la page de configuration d'un nouveau chat, sous **Plus d'options**, la même option s'appelle **Générer les emplois du temps**.) Les emplois du temps existants apparaissent tout de suite.
 2. Choisis ton fuseau horaire dans le champ en dessous.
 3. Clique sur **Generate** pour créer des emplois du temps pour les personnages qui n'en ont pas. Le bouton affiche **Regenerate** une fois que des emplois du temps existent.
 4. Attends la fin. Une liste **Edit schedules** apparaît alors, avec une ligne par personnage. Une ligne indique combien de jours sont remplis (par exemple **3 days scheduled**) ou **Create schedule**. La liste s'affiche seulement une fois que des emplois du temps existent.
@@ -53,7 +58,7 @@ Le renouvellement hebdomadaire automatique est désactivé, sauf si tu actives *
 
 Marinara tente un renouvellement une fois pour chaque personnage à chaque chargement de la page de l'application. S'il échoue, il ne réessaie pas avant que tu recharges la page. Clique sur **Generate** pour réessayer.
 
-**Schedule generation preferences**, dans la même zone **Schedules** de **Chat Settings**, contient des consignes en texte libre sur la façon d'écrire les emplois du temps. Elles s'appliquent à chaque chat Conversation la prochaine fois que des emplois du temps sont générés. Exemple :
+**Schedule generation preferences**, dans la même zone **Schedules** de **Réglages du chat**, contient des consignes en texte libre sur la façon d'écrire les emplois du temps. Elles s'appliquent à chaque chat Conversation la prochaine fois que des emplois du temps sont générés. Exemple :
 
 ```text
 Make everyone go to sleep before midnight. I work 9-5 on weekdays.
@@ -98,22 +103,24 @@ Ouvre **Schedule AI** pour que le modèle réécrive l'emploi du temps. Choisis 
 
 Si ça n'a pas marché : ton brouillon est conservé. Un appel échoué n'est pas relancé, donc clique à nouveau sur le bouton. Clique sur **Stop** ou ferme l'éditeur pour annuler une requête en cours. Si l'éditeur affiche **Edit generated schedule JSON**, le modèle a renvoyé un texte illisible. Corrige le texte là et clique sur **Apply to draft**.
 
-### Blocs quotidiens
+### Activités quotidiennes
 
-Chaque jour, du lundi au dimanche, a sa propre ligne. Un jour vide affiche **No blocks scheduled for this day**. Chaque bloc a un statut, une plage horaire comme `09:00-11:30` et une courte activité comme `at work`.
+Chaque jour, du lundi au dimanche, a sa propre ligne. Un jour vide affiche **Aucune activité prévue pour ce jour.** Chaque activité a un statut, une plage horaire comme `09:00-11:30` et une courte activité comme `at work`.
 
-1. Clique sur **Add block** sous un jour.
+1. Choisis le jour (sur téléphone, touche sa pastille au-dessus de la vue du jour), puis clique sur **Ajouter une activité** en haut des activités de ce jour. La page des emplois du temps s'ouvre sur aujourd'hui : ses activités sont donc prêtes à être modifiées sans devoir choisir un jour. La nouvelle activité est ajoutée en fin de liste pour ce jour et mise en évidence. Elle commence avec `09:00-10:00`, **En ligne**, `free`. Sur téléphone, **Ajouter une activité** se trouve aussi à côté du nom du jour au-dessus de la vue du jour, et tu peux toucher une heure vide dans cette vue : une activité `free` d'une heure commençant à cette heure est ajoutée de la même façon. La ligne avec **Enregistrer l'emploi du temps** reste en haut de l'écran pendant que tu fais défiler.
 2. Choisis un statut : **Online**, **Away**, **Busy** ou **Offline**.
 3. Saisis la plage horaire et l'activité.
 4. Clique sur **Save schedule**. **Cancel** ferme l'éditeur sans enregistrer.
 
-Utilise l'icône de corbeille pour supprimer un bloc. Pour réécrire un seul jour, saisis une indication dans **Guide Monday** (ou le jour voulu) et clique sur **Regenerate Monday**.
+Utilise l'icône de corbeille pour supprimer une activité. Pour réécrire un seul jour, saisis une indication dans **Consigne pour lundi** (ou le jour voulu) et clique sur **Régénérer lundi**.
 
-Pendant un bloc **Offline**, le personnage n'écrit jamais en premier. Pendant un bloc **Busy**, il attend trois fois plus longtemps que d'habitude.
+Pendant une activité **Hors ligne**, le personnage n'écrit jamais en premier. Pendant une activité **Occupé**, il attend trois fois plus longtemps que d'habitude.
+
+Quand aucune activité ne couvre l'heure actuelle, le personnage est **En ligne** avec l'activité `free`, et le **Gestionnaire des emplois du temps des personnages** affiche **Libre**.
 
 ### Déplacer un emploi du temps entre des personnages
 
-Clique sur **Export schedule** pour télécharger le brouillon comme fichier JSON (blocs hebdomadaires, résumé, sociabilité, moments de check-in et délais). Dans l'éditeur d'un autre personnage, clique sur **Import schedule** pour le charger. Marinara vérifie le fichier et déplace l'emploi du temps vers la semaine en cours. Rien n'est enregistré avant que tu cliques sur **Save schedule**.
+Clique sur **Exporter l'emploi du temps** pour télécharger le brouillon comme fichier JSON (activités hebdomadaires, résumé, sociabilité, moments de check-in et délais). Dans l'éditeur d'un autre personnage, clique sur **Importer un emploi du temps** pour le charger. Marinara vérifie le fichier et déplace l'emploi du temps vers la semaine en cours. Rien n'est enregistré avant que tu cliques sur **Enregistrer l'emploi du temps**.
 
 ## Définir un statut avec /status
 
@@ -138,7 +145,7 @@ Un statut que tu définis reste jusqu'à ce que tu l'effaces, et un personnage n
 
 ## Laisser les personnages changer leur propre statut
 
-Avec **Schedule Updates** activé dans **Chat Settings → Agents → Commands**, un personnage peut définir son propre statut et sa propre activité temporaires. Par exemple, si tu lui demandes de se concentrer pendant une heure, il peut passer à **Busy** avec l'activité "Studying".
+Avec **Schedule Updates** activé dans **Réglages du chat → Agents → Commandes**, un personnage peut définir son propre statut et sa propre activité temporaires. Par exemple, si tu lui demandes de se concentrer pendant une heure, il peut passer à **Busy** avec l'activité "Studying".
 
 - Le changement dure aussi longtemps que le personnage le dit, ou une heure s'il ne le dit pas. Le maximum est de sept jours.
 - Quand le temps est écoulé, le personnage revient à son emploi du temps, ou à **Online** s'il n'en a pas.

@@ -21,15 +21,15 @@ O Marinara grava o seu microfone ou a sua câmera no seu navegador. Dependendo d
 Antes de começar: você precisa de um chat de Conversation com pelo menos um personagem e de uma conta para o modelo que escreve as respostas (veja [Conectando a um provedor de IA](../connections/connecting-to-a-provider.md)).
 
 1. Opcional: configure o Text to Speech (veja [Configure o Text to Speech](#set-up-text-to-speech)). Sem ele, todo personagem entra só em texto.
-2. Abra o chat e depois abra **Chat Settings → Agents → Calls**.
+2. Abra o chat e depois abra **Configurações do chat → Agentes → Calls**.
 3. Ative **Audio/Video Calls**. Um botão de chamada aparece ao lado do nome da conversa.
 4. Ative **Call Audio Pipeline**. Nenhuma chamada pode começar sem ele, mesmo que você só digite ou só ouça. Ele também habilita o microfone.
 5. Escolha um **Audio input mode** (abaixo).
 6. Clique em **Start call**.
 
-Se não funcionou: quando você vê "Conversation call audio is not enabled in Chat Settings", **Call Audio Pipeline** está desativado. Ele é uma configuração global, então ativá-lo em um chat o ativa para todas as chamadas de Conversation.
+Se não funcionou: quando você vê "Conversation call audio is not enabled in Chat settings", **Call Audio Pipeline** está desativado. Ele é uma configuração global, então ativá-lo em um chat o ativa para todas as chamadas de Conversation.
 
-Em um chat novo, termine primeiro o assistente de configuração e depois abra o **Chat Settings** desse chat. As configurações de Calls só aparecem quando o Calls está instalado.
+Em um chat novo, termine primeiro a página de configuração e depois abra as **Configurações do chat** desse chat. As configurações de Calls só aparecem quando o Calls está instalado.
 
 Duas chaves parecem iguais, mas fazem coisas diferentes:
 
@@ -38,13 +38,11 @@ Duas chaves parecem iguais, mas fazem coisas diferentes:
 
 A chave geral **Commands** na mesma seção precisa estar ativada para os comandos durante a chamada. A chamada em si pode começar com ela desativada.
 
-<a id="set-up-text-to-speech"></a>
-
 ### Configure o Text to Speech
 
 O Text to Speech decide quais personagens podem falar e com qual voz. Leia [Configuração do Text to Speech (TTS)](../media/tts-setup.md) para o passo a passo completo. Em resumo:
 
-1. Abra **Conexões** e clique na linha **Voz** da caixa **Padrões**.
+1. Abra **Conexões** e clique na linha **Voz** da página **Tarefas**.
 2. Escolha um modelo ou serviço de voz. Escolher um deles ativa a conversão de texto em voz. A conta desse modelo fornece a chave e o endereço.
 3. Clique na engrenagem da linha **Voz** para abrir **Configurações de voz**.
 4. Em **Quem fala**, escolha uma **Voz compartilhada** ou dê vozes próprias a personagens e personas em **Vozes de personagens e personas**. Vozes por personagem deixam as chamadas em grupo mais fáceis de acompanhar.
@@ -98,7 +96,7 @@ O soundboard tem quatro sons embutidos que você não pode excluir: **Soft Chime
 
 ## Character Video Presence
 
-Esta parte é opcional e avançada. **Character video presence** troca um bloco de avatar parado por um clipe em loop do personagem, feito por IA. Ela vem desativada. A chave fica em **Chat Settings → Agents → Calls**.
+Esta parte é opcional e avançada. **Character video presence** troca um bloco de avatar parado por um clipe em loop do personagem, feito por IA. Ela vem desativada. A chave fica em **Configurações do chat → Agentes → Calls**.
 
 Antes de começar: adicione uma conta de Video Generation em **Connections** e marque uma como **Default for Videos**, ou escolha uma a cada vez.
 
@@ -121,8 +119,6 @@ Desativar **Character video presence** também desativa as duas. Os clipes aqui 
 
 Necessária só para o modo **Mic recording + Local Whisper**, ou se você quer o seu próprio servidor de speech-to-text.
 
-<a id="download-local-whisper"></a>
-
 ### Baixe o Local Whisper
 
 O Local Whisper transforma a sua fala em texto no computador que executa o Marinara, então o áudio do seu microfone não sai dele para a transcrição. O texto ainda é enviado ao seu modelo como parte da chamada. É o caminho de microfone mais confiável para navegadores com suporte fraco a fala, como o Firefox.
@@ -141,13 +137,11 @@ Um ícone de lixeira, **Delete Local Whisper**, remove o modelo. Desinstalar o C
 
 Se não funcionou: em uma versão Lite do Marinara, você vê "Local Whisper is disabled in Lite mode. Use a full Marinara install to download and run the local speech model." Se você vê uma mensagem sobre o "native ONNX runtime", falta o mecanismo de fala para a sua plataforma. Reinstale as dependências com a mesma versão do Node com que você executa o Marinara e depois reinicie.
 
-<a id="use-your-own-speech-to-text-server"></a>
-
 ### Use o seu próprio servidor de speech-to-text
 
 Se o Local Whisper tem dificuldade com o seu idioma ou sotaque, envie a sua voz a outro servidor de speech-to-text. Qualquer servidor que aceite o formato de speech-to-text da OpenAI (o endereço `/audio/transcriptions`) funciona, seja um que você mesmo executa ou um serviço como OpenAI ou Groq.
 
-1. Abra **Conexões** e clique na engrenagem da linha **Ditado** da caixa **Padrões**. As configurações do servidor de **Conversão de fala em texto** ficam ali. Elas ficam escondidas enquanto o Calls não está instalado.
+1. Abra **Conexões** e clique na engrenagem da linha **Ditado** da página **Tarefas**. As configurações do servidor de **Conversão de fala em texto** ficam ali. Elas ficam escondidas enquanto o Calls não está instalado.
 2. Digite a **Server URL**, por exemplo `http://localhost:8000/v1`.
 3. Digite uma **API key** se o servidor precisar de uma. Ela é salva criptografada e mostrada mascarada.
 4. Digite o nome do **Model** que o seu servidor usa. Deixe vazio para enviar `whisper-1`.
@@ -181,7 +175,7 @@ Uma configuração global mudada em um chat muda para toda chamada de Conversati
 
 ## Commands em uma chamada
 
-Os personagens usam em uma chamada os mesmos comandos ocultos que usam em mensagens normais. Cada um precisa da sua chave em **Chat Settings → Agents → Commands** e da chave geral **Commands** ativada. Veja [Escolha quais Commands um personagem pode usar](getting-started.md#choose-which-commands-a-character-can-use). Eles rodam em silêncio e nunca são falados.
+Os personagens usam em uma chamada os mesmos comandos ocultos que usam em mensagens normais. Cada um precisa da sua chave em **Configurações do chat → Agentes → Comandos** e da chave geral **Commands** ativada. Veja [Escolha quais Commands um personagem pode usar](getting-started.md#choose-which-commands-a-character-can-use). Eles rodam em silêncio e nunca são falados.
 
 Dois extras funcionam em uma chamada: **Soundboard** (um personagem toca um som do soundboard) e sair ou encerrar (um personagem sai da chamada, ou a encerra para todos). **Notes** e **Influence** aparecem só quando o chat tem um chat conectado (veja [Chats conectados](../chats/connected-chats.md)). Uma selfie precisa de um **Selfie model** (veja [Selfies](selfies.md)). Alguns comandos adicionam uma pequena entrada ao chat da chamada, como "sent a selfie" com a imagem.
 
@@ -204,6 +198,6 @@ Quando uma chamada termina, um cartão aparece na Conversation. O título dele �
 ## Guias relacionados
 
 - [Configuração do Text to Speech (TTS)](../media/tts-setup.md)
-- [Configuração do modelo embutido](../connections/local-model.md)
+- [Como configurar o Sidecar](../connections/local-model.md)
 - [Sprites de personagem (expressões e corpo inteiro)](../characters/sprites.md)
 - [Conversation Mode: primeiros passos](getting-started.md)

@@ -21,15 +21,15 @@ Marinara graba tu micrófono o tu cámara en tu navegador. Según el modo de ent
 Antes de empezar: necesitas un chat de Conversation con al menos un personaje, y una cuenta para el modelo que escribe las respuestas (consulta [Conectarse a un proveedor de IA](../connections/connecting-to-a-provider.md)).
 
 1. Opcional: configura Text to Speech (consulta [Configurar Text to Speech](#set-up-text-to-speech)). Sin él, cada personaje se une solo con texto.
-2. Abre el chat y luego abre **Chat Settings → Agents → Calls**.
+2. Abre el chat y luego abre **Chat settings → Agents → Calls**.
 3. Activa **Audio/Video Calls**. Aparece un botón de llamada junto al nombre de la conversación.
 4. Activa **Call Audio Pipeline**. Ninguna llamada puede empezar sin él, aunque solo escribas o solo escuches. También habilita el micrófono.
 5. Elige un **Audio input mode** (abajo).
 6. Haz clic en **Start call**.
 
-Si no funcionó: cuando veas "Conversation call audio is not enabled in Chat Settings", **Call Audio Pipeline** está desactivado. Es un ajuste global, así que activarlo en un chat lo activa para todas las llamadas de Conversation.
+Si no funcionó: cuando veas "Conversation call audio is not enabled in Chat settings", **Call Audio Pipeline** está desactivado. Es un ajuste global, así que activarlo en un chat lo activa para todas las llamadas de Conversation.
 
-Para un chat nuevo, termina primero el asistente de configuración y luego abre los **Chat Settings** de ese chat. Los ajustes de Calls solo se muestran cuando Calls está instalado.
+Para un chat nuevo, termina primero la página de configuración y luego abre los **Chat settings** de ese chat. Los ajustes de Calls solo se muestran cuando Calls está instalado.
 
 Dos interruptores se parecen pero hacen cosas distintas:
 
@@ -44,7 +44,7 @@ El interruptor general **Commands** de la misma sección debe estar activado par
 
 Text to Speech decide qué personajes pueden hablar y con qué voz. Lee [Configuración de Text to Speech (TTS)](../media/tts-setup.md) para ver el recorrido completo. En resumen:
 
-1. Abre **Connections** (Conexiones) y haz clic en la fila **Voice** (Voz) del cuadro **Defaults** (Valores predeterminados).
+1. Abre **Connections** (Conexiones) y haz clic en la fila **Voice** (Voz) de la página **Tareas**.
 2. Elige un modelo de voz o un servicio de voz. Al elegir uno, se activa Text to Speech. La cuenta de ese modelo proporciona la clave y la dirección.
 3. Haz clic en el engranaje de la fila **Voice** para abrir **Voice settings** (Ajustes de voz).
 4. En **Who speaks** (Quién habla), elige una **Shared voice** (Voz compartida), o asigna voces propias a los personajes y personas en **Character and persona voices** (Voces de personajes y personas). Las voces por personaje hacen que las llamadas grupales sean más fáciles de seguir.
@@ -98,7 +98,7 @@ El soundboard tiene cuatro sonidos integrados que no puedes borrar: **Soft Chime
 
 ## Character Video Presence
 
-Esta parte es opcional y avanzada. **Character video presence** reemplaza el mosaico de un avatar fijo por un clip en bucle hecho con IA del personaje. Está desactivado de forma predeterminada. El interruptor está en **Chat Settings → Agents → Calls**.
+Esta parte es opcional y avanzada. **Character video presence** reemplaza el mosaico de un avatar fijo por un clip en bucle hecho con IA del personaje. Está desactivado de forma predeterminada. El interruptor está en **Chat settings → Agents → Calls**.
 
 Antes de empezar: añade una cuenta de Video Generation en **Connections**, y marca una como **Default for Videos** o elige una cada vez.
 
@@ -147,7 +147,7 @@ Si no funcionó: en una compilación Lite de Marinara ves "Local Whisper is disa
 
 Si Local Whisper tiene problemas con tu idioma o tu acento, envía tu voz a otro servidor de speech-to-text. Sirve cualquier servidor que acepte el formato de speech-to-text de OpenAI (la dirección `/audio/transcriptions`), ya sea uno que ejecutes tú o un servicio como OpenAI o Groq.
 
-1. Abre **Connections** y haz clic en el engranaje de la fila **Dictation** (Dictado) del cuadro **Defaults**. Los ajustes del servidor **Speech to text** (Voz a texto) están allí. Están ocultos mientras Calls no está instalado.
+1. Abre **Connections** y haz clic en el engranaje de la fila **Dictation** (Dictado) de la página **Tareas**. Los ajustes del servidor **Speech to text** (Voz a texto) están allí. Están ocultos mientras Calls no está instalado.
 2. Escribe la **Server URL**, por ejemplo `http://localhost:8000/v1`.
 3. Escribe una **API key** si el servidor la necesita. Se guarda cifrada y se muestra enmascarada.
 4. Escribe el nombre del **Model** que usa tu servidor. Déjalo vacío para enviar `whisper-1`.
@@ -181,7 +181,7 @@ Un ajuste global cambiado en un chat cambia para todas las llamadas de Conversat
 
 ## Comandos en una llamada
 
-Los personajes usan en una llamada los mismos comandos ocultos que en los mensajes normales. Cada uno necesita su interruptor en **Chat Settings → Agents → Commands** y el interruptor general **Commands** activado. Consulta [Elegir qué Commands puede usar un personaje](getting-started.md#choose-which-commands-a-character-can-use). Se ejecutan en silencio y nunca se hablan.
+Los personajes usan en una llamada los mismos comandos ocultos que en los mensajes normales. Cada uno necesita su interruptor en **Chat settings → Agents → Commands** y el interruptor general **Commands** activado. Consulta [Elegir qué Commands puede usar un personaje](getting-started.md#choose-which-commands-a-character-can-use). Se ejecutan en silencio y nunca se hablan.
 
 Dos extras funcionan en una llamada: **Soundboard** (un personaje reproduce un sonido del soundboard) y salir o terminar (un personaje sale de la llamada, o la termina para todos). **Notes** e **Influence** aparecen solo cuando el chat tiene un chat conectado (consulta [Chats conectados](../chats/connected-chats.md)). Una selfie necesita un **Selfie model** (consulta [Selfies](selfies.md)). Algunos comandos añaden una pequeña entrada al chat de la llamada, como "sent a selfie" con la imagen.
 
@@ -204,6 +204,6 @@ Cuando termina una llamada, aparece una tarjeta en la Conversation. Su título e
 ## Guías relacionadas
 
 - [Configuración de Text to Speech (TTS)](../media/tts-setup.md)
-- [Configuración del modelo integrado](../connections/local-model.md)
+- [Configuración de Sidecar](../connections/local-model.md)
 - [Sprites de personajes (expresiones y cuerpo completo)](../characters/sprites.md)
 - [Conversation Mode: primeros pasos](getting-started.md)

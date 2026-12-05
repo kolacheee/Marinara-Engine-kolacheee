@@ -4,16 +4,16 @@ Les agents peuvent écrire dans ton chat : entrées de lorebook, résumés et mo
 
 ## Relire les écritures des agents avant leur enregistrement
 
-Par défaut, certaines écritures d'agents s'enregistrent toutes seules. Avec l'interrupteur **Review Agent Outputs** (relire les sorties des agents), chacune attend ton approbation.
+Par défaut, certaines écritures d'agents s'enregistrent toutes seules. Avec l'interrupteur **Examiner les sorties des agents**, chacune attend ton approbation.
 
-1. Ouvre le chat et clique sur **Chat Settings** (réglages du chat).
+1. Ouvre le chat et clique sur **Réglages du chat**.
 2. Descends jusqu'à la section **Agents**.
 3. Dans un chat Roleplay, ouvre **Trackers Control** (contrôle des trackers). Dans une partie, ignore cette étape.
-4. Active **Review Agent Outputs**.
+4. Active **Examiner les sorties des agents**.
 
 Quand il est activé, les mises à jour de lorebook, les mises à jour de résumé et les autres sorties d'agents rédacteurs soumises à relecture t'attendent. Quand il est désactivé, les mises à jour de lorebook et de résumé peuvent s'enregistrer automatiquement.
 
-Les modifications de fiche de personnage demandent toujours ton accord d'abord, même quand **Review Agent Outputs** est désactivé. Impossible de désactiver cette vérification.
+Les modifications de fiche de personnage demandent toujours ton accord d'abord, même quand **Examiner les sorties des agents** est désactivé. Impossible de désactiver cette vérification.
 
 ### Relire une mise à jour de lorebook ou de résumé
 
@@ -43,7 +43,7 @@ Si la fiche a changé après que l'agent a rédigé sa proposition, la modificat
 
 L'éditeur **Agent Suite** affiche tout ce que les agents de ce chat ont stocké : les données de tracker, comme la scène en cours, les personnages présents et les caractéristiques du persona, ainsi que les sorties enregistrées des agents personnalisés. Sers-t'en pour corriger un nom erroné, rectifier une caractéristique ou nettoyer un texte bancal.
 
-1. Ouvre **Chat Settings** et descends jusqu'à **Agents**.
+1. Ouvre **Réglages du chat** et descends jusqu'à **Agents**.
 2. Clique sur **Agent Suite**.
 3. Choisis un agent dans la liste de gauche.
 

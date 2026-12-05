@@ -16,7 +16,19 @@ Otwórz **Biblioteka → Postacie**. Strona pokazuje postacie jako karty z portr
 - Trzy przyciski rozmiaru ustawiają małe, średnie lub duże karty.
 - **Nowy folder** (ikona folderu) i **Zaznacz** (ikona zaznaczenia) znajdują się obok tytułu strony.
 
-Kliknij kartę, żeby otworzyć postać. Jej przycisk **Czat** rozpoczyna czat z tą postacią. Jeśli masz wiele postaci, kliknij **Wczytaj więcej** u dołu.
+W szerokim oknie strona Postacie, podobnie jak Strona główna i pozostałe listy biblioteki (Persony, Lorebooki, Presety, Połączenia, Agenci, Zasoby i inne), mieści się w wyśrodkowanej kolumnie o szerokości zbliżonej do Strony głównej. Postać, lorebook lub preset otwarty do edycji nadal zajmuje całą szerokość.
+
+Kliknij kartę, żeby otworzyć postać. Jej przycisk **Czat** rozpoczyna czat z tą postacią. Jeśli masz wiele postaci, kliknij **Wczytaj więcej** u dołu. Na klawiaturze strzałki przenoszą fokus między nazwami kart (<kbd>Home</kbd> i <kbd>End</kbd> przechodzą do pierwszej i ostatniej), a <kbd>Enter</kbd> otwiera kartę.
+
+### Bardzo szerokie okna: panel boczny
+
+Gdy sama strona jest bardzo szeroka (około 2560 pikseli i więcej przy otwartym pasku bocznym, na przykład na monitorze ultraszerokim), strony Postacie, Persony, Lorebooki i Presety pokazują **panel boczny** obok listy, a lista i panel wspólnie wypełniają stronę. Węższe okna, w tym o szerokości 1920 i 1440 pikseli, pozostają bez zmian.
+
+- **Kliknij** kartę lub wiersz, żeby pokazać je w panelu. **Kliknij dwukrotnie** albo naciśnij <kbd>Enter</kbd> na już wyświetlanym elemencie, żeby otworzyć go jako pełną stronę. Strzałki przechodzą do następnej karty lub wiersza i pokazują je w panelu.
+- Dla postaci panel pokazuje obraz, opis, pierwszą wiadomość, twoje czaty z nią, jej lorebooki i budżet tokenów każdego pola, z przyciskami **Czat**, **Edytuj** i **Otwórz obok**. Persona pokazuje podobne informacje oraz czaty, w których się w nią wcielasz.
+- Dla lorebooka panel pokazuje wpisy w tabeli (słowa kluczowe, tokeny, warunki aktywacji); kliknij wpis, żeby go przeczytać. Dla presetu pokazuje jego szczegóły i czaty, które go używają. Oba mają przyciski **Otwórz edytor** i **Otwórz obok**.
+- **Otwórz obok** otwiera element po drugiej stronie podzielonego widoku, a lista zostaje po pierwszej. W podzielonym widoku każda strona jest węższa, więc panel się tam chowa.
+- **Ukryj panel** w wierszu tytułu panelu ukrywa go na stronach tego typu (Postacie, Lorebooki itd.), na każdym urządzeniu; kliknięcia znów otwierają wtedy elementy od razu. **Pokaż panel** obok tytułu strony go przywraca.
 
 ### Działania na karcie
 
@@ -24,6 +36,8 @@ Najedź kursorem na kartę i kliknij **⋯** w jej lewym górnym rogu albo klikn
 
 - **Duplikuj** tworzy kopię postaci.
 - **Przenieś do folderu** umieszcza postać w folderze albo wyjmuje ją z niego po wybraniu **Bez folderu**.
+- **Tagi** pozwala edytować tagi tej postaci: każdy tag w bibliotece jest zaznaczony, jeśli postać go ma, a wybranie tagu dodaje go lub usuwa. **Nowy tag…** pyta o nazwę i dodaje tag. Aby filtrować stronę po tagu, użyj przycisku **Tagi** obok pola wyszukiwania.
+- **Dodaj do ulubionych** (lub **Usuń z ulubionych**) oznacza postać bez jej otwierania.
 - **Eksportuj** pobiera postać w natywnym formacie aplikacji Marinara.
 - **Zaznacz** rozpoczyna zaznaczanie od tej karty.
 - **Usuń** usuwa postać po potwierdzeniu.
@@ -34,17 +48,19 @@ Przeciągnij kartę i upuść ją przed inną kartą albo za nią. Menu sortowan
 
 ### Foldery
 
-1. Kliknij **Nowy folder** obok tytułu strony. Nad kartami pojawia się folder o nazwie **bez nazwy**.
-2. Aby zmienić jego nazwę, kliknij **⋯** na folderze i wybierz **Zmień nazwę**.
+1. Kliknij **Nowy folder** obok tytułu strony. Małe okno pyta o nazwę folderu (**Anuluj** nie tworzy folderu). Folder pojawia się nad kartami.
+2. Aby później zmienić jego nazwę, kliknij **⋯** na folderze i wybierz **Zmień nazwę**.
 3. Przeciągnij kartę na folder albo użyj **Przenieś do folderu** w menu karty.
 
-Kliknij nazwę folderu, żeby go zwinąć lub rozwinąć. Liczba obok nazwy to liczba postaci w środku. **Usuń folder** w menu **⋯** folderu usuwa tylko folder: jego postacie wracają na stronę poza folderem.
+Otwarty pusty folder informuje, że jest pusty i jak go wypełnić. Kliknij nazwę folderu, żeby go zwinąć lub rozwinąć. Liczba obok nazwy to liczba postaci w środku. **Usuń folder** w menu **⋯** folderu usuwa tylko folder: jego postacie wracają na stronę poza folderem.
 
 ### Eksportowanie lub usuwanie wielu postaci
 
 1. Kliknij **Zaznacz** obok tytułu strony. Na każdej karcie pojawia się pole wyboru.
-2. Kliknij wybrane karty. Pasek u dołu pokazuje liczbę zaznaczonych kart i przycisk **Zaznacz wszystko**.
-3. Wybierz **Przenieś do folderu**, **Eksportuj** albo **Usuń** na pasku.
+2. Kliknij wybrane karty. Pasek u dołu pokazuje liczbę zaznaczonych kart i przycisk **Zaznacz wszystko**. <kbd>Shift</kbd>+kliknięcie zaznacza wszystkie karty od ostatnio klikniętej do bieżącej, a <kbd>Ctrl</kbd>+<kbd>A</kbd> (<kbd>⌘</kbd>+<kbd>A</kbd> na komputerze Mac) zaznacza wszystkie widoczne karty.
+3. Wybierz **Przenieś do folderu**, **Tagi**, **Eksportuj** albo **Usuń** na pasku.
+
+**Tagi** na pasku pokazuje wszystkie tagi w bibliotece: wybranie tagu dodaje go do każdej zaznaczonej postaci albo usuwa, jeśli wszystkie już go mają. **Nowy tag…** u góry dodaje wpisany tag do wszystkich tych postaci. Nazwa różniąca się od istniejącego tagu tylko wielkością liter korzysta z istniejącego tagu.
 
 **Eksportuj** pobiera jeden plik zip o nazwie `marinara-characters.zip`. **Usuń** najpierw prosi o potwierdzenie. Kliknij **X** na pasku albo naciśnij <kbd>Esc</kbd>, żeby zakończyć zaznaczanie.
 
@@ -66,7 +82,7 @@ Każdy wiersz pokazuje awatar, nazwę, opcjonalną linię z tytułem, autora i w
 
 ## Wyszukiwanie
 
-Wpisz tekst w pole wyszukiwania na górze. Tekst zastępczy to **Search characters or tag:name** (**Szukaj postaci/tagów** w klasycznym układzie). Zwykły tekst jest porównywany z nazwą postaci, tytułem, opisem i tagami, bez rozróżniania wielkości liter. Po wpisaniu `knight` zobaczysz każdą postać, która ma "knight" w którymkolwiek z tych miejsc.
+Wpisz tekst w pole wyszukiwania na górze. Tekst zastępczy to **Search characters or tag:name** (**Szukaj postaci/tagów** w klasycznym układzie). Zwykły tekst jest porównywany z nazwą postaci, innymi nazwami, tytułem, opisem, podsumowaniem, notatkami autora i tagami, bez rozróżniania wielkości liter. Po wpisaniu `knight` zobaczysz każdą postać, która ma "knight" w którymkolwiek z tych miejsc. `tag:` z fragmentem tagu przeszukuje tylko tagi. Okna wyboru postaci (na przykład przy dodawaniu postaci do czatu) wyszukują w ten sam sposób.
 
 | Zapytanie | Co znajduje |
 | --- | --- |
@@ -121,7 +137,7 @@ Każdy folder jest też zapisanym składem postaci do czatów grupowych. Podczas
 
 ### Ulubione
 
-Otwórz postać i kliknij jej gwiazdkę **Favorite** (ulubione), żeby włączyć lub wyłączyć oznaczenie. Na stronie postaci przycisk **Ulubione** pokazuje tylko ulubione postacie. W klasycznym panelu ulubione mają małą plakietkę z gwiazdką, a trzy przyciski pod polem wyszukiwania filtrują listę:
+Otwórz postać i kliknij jej gwiazdkę **Ulubione** (albo **⋯ › Dodaj do ulubionych**), żeby ją włączyć lub wyłączyć. Zapisuje się od razu, tak jak gwiazdka na karcie w bibliotece, i nie zmienia wersji karty. Na stronie Postacie ulubiona postać ma małą gwiazdkę po nazwie, zarówno na kartach, jak i na liście, a filtr **Ulubione** pokazuje tylko ulubione postacie. W klasycznym panelu ulubione mają małą plakietkę z gwiazdką, a trzy przyciski pod polem wyszukiwania filtrują listę:
 
 - **All** pokazuje wszystkie postacie.
 - **Favs** pokazuje tylko ulubione.
@@ -131,12 +147,14 @@ Możesz też wybrać **Favorites** na liście rozwijanej sortowania, żeby przen
 
 ### Tagi
 
-Tagi to etykiety takie jak `fantasy` albo `slow burn`. Dodaje się je w edytorze postaci. Zobacz [Tworzenie i edycja postaci](creating-and-editing-characters.md#metadata-tab). Import dodaje **Zaimportowane** i tag źródła karty, na przykład **ST** albo **CharX**. Zobacz [Opcje importu](import-export.md#import-options).
+Tagi to etykiety takie jak `fantasy` albo `slow burn`. Dodaje się je w edytorze postaci. Zobacz [Tworzenie i edycja postaci](creating-and-editing-characters.md#details). Import dodaje **Zaimportowane** i tag źródła karty, na przykład **ST** albo **CharX**. Zobacz [Opcje importu](import-export.md#import-options).
 
 Aby filtrować według tagu na stronie postaci:
 
 1. Kliknij **Tagi** obok pola wyszukiwania. Otwiera się lista wszystkich tagów z liczbą postaci, które mają dany tag.
 2. Wpisz tekst w polu **Szukaj tagów**, żeby znaleźć tag, a potem kliknij wybrane tagi. Przy kilku zaznaczonych widać tylko postacie, które mają je **wszystkie**. **Bez tagów** pokazuje postacie bez tagów.
+
+Gdy wyszukiwanie niczego nie znajduje przy wybranych tagach lub filtrze **Ulubione**, strona pokazuje włączone filtry i przycisk **Wyczyść filtry**, który je wyłącza.
 3. Przycisk **Tagi** pokazuje liczbę wybranych tagów. Kliknij **Wyczyść** na liście, żeby usunąć wybór.
 
 Strony **Persony** i **Księgi wiedzy** mają taki sam przycisk **Tagi**, podobnie jak **Presety**. Wpisywanie `tag:name` w polu wyszukiwania nadal działa na każdej z nich.

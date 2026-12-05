@@ -1055,12 +1055,14 @@ export async function activate({ api }) {
 
 借助 `api.runtime.languageModels` 写作的包，可以标出提示词中每次调用都相同的那部分在哪里结束：在传给 `chatComplete` 的某条消息上设置 `cacheBreakpoint: true`。到这条消息为止（包括这条消息）的提示词会被缓存，之后以相同文本开头的调用，在这部分上的花费就会更少。把指令、人物卡和到目前为止的故事放在前面，让它们在每次调用之间逐字节保持相同，再把会变化的内容放在标记的消息之后。
 
-- Anthropic：Engine 会在每条标记的消息上放置一个缓存断点，包括系统消息；即使连接的提示词缓存已关闭也是如此，而且 Engine 不会自行添加断点。缓存保留 5 分钟；连接要求较长的缓存时间时，保留 1 小时。缓存写入的价格高于输入价格，但只需支付一次；读取的价格只是输入价格的一小部分。具体费率取决于模型，见 Anthropic 的模型定价。Anthropic 最多接受四个断点：标记的消息更多时，以最后四条为准。没有文本的标记消息会改为标记它前面的那条消息。短于模型最低长度的前缀不会被缓存，照常计费。
-- OpenAI、Gemini、xAI 和 DeepSeek 会自行缓存相同的前缀：标记不会带来任何变化。
-- OpenRouter 和自定义 OpenAI 兼容端点暂不支持这个标记：调用会像没有标记时一样发出，因此通过这些途径使用的 Claude 模型不会被缓存。
-- Claude (Subscription)：Agent SDK 会自行缓存，不会发送标记；以连接的缓存时间为准。
+与连接上的其他调用一样，这次调用会遵循连接的 **启用提示词缓存** 设置（1.840）。关闭时，Engine 不会请求缓存，并忽略标记；不过会自行缓存的服务商仍会缓存，包括 Claude (Subscription)。开启时：
 
-服务商报告这两项时，`usage` 会给出 `cachedPromptTokens`(从缓存读取) 和 `cacheWritePromptTokens`(写入缓存)。`promptTokens` 仍按服务商的方式计数。在 Anthropic 和 Claude (Subscription) 上，它只包括既没有从缓存读取、也没有写入缓存的输入，因此整个提示词是 `promptTokens + cachedPromptTokens + cacheWritePromptTokens`；包标记了前缀之后，`promptTokens` 就会降为未缓存的尾部。OpenAI 兼容路由（包括 OpenRouter）和 Gemini 已经把缓存的 Token 计入 `promptTokens`，再加一遍就会重复计算。没有标记消息的调用保持不变。
+- Anthropic：Engine 会在每条标记的消息上放置一个缓存断点，包括系统消息，而且不会自行添加断点。没有标记消息的调用按连接的缓存位置缓存：最后一条系统消息和 **缓存深度** 指定的消息。缓存保留 5 分钟或 1 小时（见 1.815）。缓存写入的价格高于输入价格，但只需支付一次；读取的价格只是输入价格的一小部分。具体费率取决于模型，见 Anthropic 的模型定价。Anthropic 最多接受四个断点：标记的消息更多时，以最后四条为准。没有文本的标记消息会改为标记它前面的那条消息。短于模型最低长度的前缀不会被缓存，照常计费。
+- OpenAI、Gemini、xAI 和 DeepSeek 会自行缓存相同的前缀：标记不会带来任何变化。
+- OpenRouter 不接受这个标记：调用按连接的缓存位置缓存。自定义 OpenAI 兼容端点会忽略它。
+- Claude (Subscription)：Agent SDK 会自行缓存，不会发送标记。
+
+服务商报告这两项时，`usage` 会给出 `cachedPromptTokens`(从缓存读取) 和 `cacheWritePromptTokens`(写入缓存)。`promptTokens` 仍按服务商的方式计数。在 Anthropic 和 Claude (Subscription) 上，它只包括既没有从缓存读取、也没有写入缓存的输入，因此整个提示词是 `promptTokens + cachedPromptTokens + cacheWritePromptTokens`；调用被缓存之后，`promptTokens` 就会降为未缓存的尾部。OpenAI 兼容路由（包括 OpenRouter）和 Gemini 已经把缓存的 Token 计入 `promptTokens`，再加一遍就会重复计算。
 
 旧版 Engine 会忽略这个字段，因此包始终可以设置它。包依赖这项缓存或缓存用量时，请声明 1.814。
 
@@ -1077,11 +1079,137 @@ const cacheRead = result.usage?.cachedPromptTokens ?? 0;
 
 <a id="capability-api-1815-choose-how-long-a-marked-prompt-stays-cached"></a>
 
-### Capability API 1.815：选择标记的提示词缓存多久
+### Capability API 1.815：选择包提示词缓存多久
 
-`chatComplete` 接受 `cacheTtl: "5m" | "1h"`：它决定在 Anthropic 上，到这次调用的 `cacheBreakpoint` 消息（1.814）为止的提示词会缓存多久。省略时，和以前一样使用连接自己的缓存时间。同一个前缀相隔五分钟以上才再次出现时，就选用 `"1h"`，例如玩家阅读期间、每个场景都会复用的故事上下文。1 小时缓存的写入费用高于 5 分钟缓存，所以只有在这一小时内再次读取该前缀时才划算。没有标记消息的调用会忽略此选项；自行缓存的服务商（OpenAI、Gemini、xAI、DeepSeek）和 Claude (Subscription) 也会忽略它，后者使用连接的缓存时间。
+`chatComplete` 接受 `cacheTtl: "5m" | "1h"`：它决定这次调用的提示词在 Anthropic 和通过 OpenRouter 使用的 Claude 上缓存多久。连接开启 **延长 token 缓存（1 小时）** 时，无论调用请求多久，缓存都保留一小时（1.840）。关闭时，`"1h"` 请求缓存一小时，`"5m"` 或省略该选项则缓存 5 分钟。同一个前缀相隔五分钟以上才再次出现时，就选用 `"1h"`，例如玩家阅读期间、每个场景都会复用的故事上下文。1 小时缓存的写入费用高于 5 分钟缓存，所以只有在这一小时内再次读取该前缀时才划算。
+
+连接关闭 **启用提示词缓存** 时，不会缓存任何内容，因此该选项不改变行为。自行缓存的服务商（OpenAI、Gemini、xAI、DeepSeek）会忽略它。Claude (Subscription) 无论开关如何都会缓存：`"1h"` 或连接的 1 小时缓存设置会向 Agent SDK 请求一小时，`"5m"` 请求 5 分钟；没有 `cacheTtl` 时，使用 Claude 为该账号设定的默认值，与它的聊天一样。
 
 旧版 Engine 会忽略此选项，因此包始终可以传入它。包依赖此选项时，请声明 1.815。
+
+### Capability API 1.845：形态与默认服装、形态关键词
+
+- 当前使用的形态如果用自己的描述替换外貌，就会脱下卡片的默认服装。此时 `wardrobe.active(ownerId, { chatId })`
+  返回 `outfit: null`，不带 `outfitIsDefault`，除非聊天选了一套穿在该形态外面的服装。
+  没有描述的形态会保留默认服装。如果选中的就是本来就会穿着的默认服装，
+  则返回 `outfitIsDefault: true`。
+- 形态也接受关键词标签：`wardrobe.list` 会为形态提供 `triggerTags`，`wardrobe.setTags` 会保存它们。
+  旧版 Engine 会丢弃形态上的关键词。
+
+### Capability API 1.844：聊天中的玩家
+
+聊天中的玩家可以是用户角色库中的卡片，也可以是从角色库中选择扮演的卡片，卡片可以在两个资料库之间移动，
+而不离开已有聊天。`getChat` 和 `listChats` 现在为每个聊天提供 `player`：卡片的 `id` 和当前所在的
+`library`；聊天没有玩家或卡片已不存在时，值为 `null`。
+
+`personaId` 仍是存储用户角色的字段。用户扮演角色库中的卡片时，它为空；用户角色卡移到角色库后，
+它仍保留该卡片的 ID，所以要读取 `player` 才能知道用户扮演谁。旧版 Engine
+不提供 `player`；这时回退到 `personaId`。
+
+```ts
+const chat = await api.runtime.persistence.getChat(chatId);
+const playerId = chat?.player !== undefined ? (chat.player?.id ?? null) : (chat?.personaId ?? null);
+```
+
+### Capability API 1.843：关键词标签
+
+服装的标签可以用作关键词（从 1.845 起，形态也可以）。最后两条消息中有一条提到某个关键词时（匹配完整单词，忽略大小写），`<current_wardrobe>` 会提醒旁白，该角色拥有这套服装或形态，每人每回合最多三项。标签本身不会发送给模型。
+
+- `wardrobe.list(ownerId)` 为每一项提供 `triggerTags`：作为关键词的标签，是 `tags` 的子集，没有关键词时为空（1.845 之前的形态也为空）。旧版 Engine 不提供这个字段。
+- `wardrobe.setTags(ownerId, itemId, tags, { triggerTags })` 设置哪些标签是关键词。不在 `tags` 中的项会被丢弃。从 1.845 起，形态也接受关键词。不传 `triggerTags` 时，只要对应标签仍在，已保存的关键词就会保留，因此移除标签也会移除它的关键词。调用仍返回实际保存的标签；要读取关键词，用 `list`。旧版 Engine 会忽略这些选项。
+
+```ts
+const { wardrobe } = context.api.runtime;
+// Make "party" bring up the club outfit when the chat mentions it.
+await wardrobe?.setTags(villagerId, "club", ["party", "night"], { triggerTags: ["party"] });
+```
+
+### Capability API 1.842：默认服装
+
+卡片可以把一套服装标为默认：聊天没有选服装时就穿这套。它在提示词、图像和立绘中的作用与手动选中的服装一样，但不会在历史记录后添加提醒。
+
+- `wardrobe.list(ownerId)` 用 `default: true` 标记这一项。其他项和旧版 Engine 不提供这个字段。
+- 聊天未选择服装时，`wardrobe.active(ownerId, { chatId })` 会将默认服装作为 `outfit` 返回，并带上 `outfitIsDefault: true`。聊天脱下服装（包括默认服装）时，`outfit` 为 `null`，并带上 `outfitOff: true`。
+- `wardrobe.setActive(ownerId, { chatId, outfitId: null })` 清除选择，这会重新穿上默认服装。`setActive(ownerId, { chatId, outfitOff: true })` 会脱下服装，包括默认服装。同时传入 `outfitOff` 和 `outfitId` 会抛出错误。旧版 Engine 会忽略 `outfitOff`，所以依赖此行为时，先检查 `capabilityApi`。
+
+```ts
+const { wardrobe } = context.api.runtime;
+const now = await wardrobe?.active(villagerId, { chatId });
+// Swimming: take everything off, even the usual clothes, until the scene puts something on.
+if (now?.outfit) await wardrobe?.setActive(villagerId, { chatId, outfitOff: true });
+```
+
+### Capability API 1.841：衣橱标签
+
+衣橱条目可以带标签，例如 `date`、`formal` 或 `sportswear`。用户在卡片编辑器中添加标签来标记服装，标签不会发送给模型，因此包可以按标签挑选或排序服装，无需调用模型。
+
+- `wardrobe.list(ownerId)` 的各项带有 `tags`：一个字符串数组，没有标签时为空。旧版 Engine 不提供这个字段。
+- `wardrobe.setTags(ownerId, itemId, tags)` 替换一个条目的标签，不改动卡片的其他内容。它返回实际保存的标签：去掉首尾空白，每个标签最多 40 个字符，每项最多 20 个标签，忽略大小写去重（保留第一次出现的写法）。`[]` 会清空标签。它与编辑器对该卡片的保存操作排队执行，不生成卡片版本。需要 `character-write` 权限，所有者或条目不存在时会抛出错误。旧版 Engine 不提供它，所以要先检查。
+
+与包对卡片的其他写入一样，如果用户保存的是改动前已打开的编辑器草稿，标签改动可能被覆盖；编辑器会发送整个衣橱。修改标签应使用 `setTags`，不要用 `resources.updateCharacterExtensions`：后者替换整个 `wardrobe` 值，因此包没有传回的条目都会丢失。
+
+例如，应用智能体给两个村民各挑一套带 `date` 标签的服装去约会，管理器包则为还没有标签的衣橱统一添加一次标签：
+
+```ts
+const { wardrobe } = context.api.runtime;
+const items = (await wardrobe?.list(villagerId)) ?? [];
+// Tags keep the spelling the user typed, so compare without case.
+const dateOutfits = items.filter(
+  (item) => item.kind === "outfit" && item.tags?.some((tag) => tag.toLowerCase() === "date"),
+);
+const outfit = dateOutfits[Math.floor(Math.random() * dateOutfits.length)];
+if (outfit) save.villagers[villagerId].outfitId = outfit.id;
+
+// A manager with character-write: one model run suggests tags, then each item is written alone.
+for (const [itemId, tags] of Object.entries(suggestedTags)) {
+  await wardrobe?.setTags?.(villagerId, itemId, tags);
+}
+```
+
+### Capability API 1.840：包调用遵循连接的提示词缓存设置
+
+通过 `api.runtime.languageModels` 发起的 `chatComplete` 调用，与连接上的其他调用一样，遵循连接的 **启用提示词缓存**、**缓存深度** 和 **延长 token 缓存（1 小时）** 设置。1.814 和 1.815 节说明了各项设置如何影响包调用。
+
+1.840 之前，即使连接关闭缓存，Anthropic 仍会缓存带标记的调用，但从不缓存没有标记的调用；OpenRouter 的包调用不会收到 `cache_control`；Claude (Subscription) 仅在带标记的调用中采用连接的 1 小时缓存设置，从不采用 `"5m"`；`cacheTtl` 的优先级高于连接的 1 小时缓存设置。包不需要修改，只有依赖这些行为时才需要声明 1.840。
+
+### Capability API 1.839：衣橱
+
+`api.runtime.wardrobe` 读取角色或用户角色编写好的衣橱。缺少 `wardrobe` 表示 Engine 版本较旧。应用智能体可以在自己的存档中保存服装选择，不改变聊天中的选择。
+
+- `list(ownerId)` 返回 `{ id, name, kind, description, spriteFolder, pictures }` 条目。`kind` 为 `"outfit"` 或 `"form"`，`description` 是条目的描述，`spriteFolder` 是关联文件夹的名称，未关联或已删除时为 null。图片带有 `index` 和来自已保存说明文字的可选 `label`，不会带存储路径。所有者不存在时返回空列表。
+- `readPicture(ownerId, itemId, index)` 返回 `{ base64, mimeType }`，图片已不存在时返回 null。这些读取不需要权限。
+- `active(ownerId, { chatId })` 读取聊天的 `{ outfit, form }`，需要 `chat-read` 权限。聊天不存在或条目 ID 已失效时，对应槽位返回 null。
+- `setActive(ownerId, { chatId, outfitId?, formId? })` 改变聊天中的选择，需要 `chat-write` 权限。省略的槽位保持原样，null 清空槽位。每个 ID 必须对应一个现有且类型匹配的条目。旁白、Illustrator 和立绘从下一条回复开始采用新选择。已打开的聊天在重新载入聊天后显示变化，每条回复后都会重新载入，所以在回合期间进行的改动（例如追踪器智能体所做的改动）会随该条回复出现；聊天空闲时进行的改动会在下一条回复出现。
+
+`sprites.resolve` 也接受 `wardrobeItem`，值为条目 ID。它当前关联的文件夹优先于 `outfit`；条目不存在或文件夹已删除时，仍使用通常的服装匹配。文件夹规则与聊天相同：服装允许用替代立绘补足缺失的表情，而形态对于文件夹中已有的立绘类别，只在该文件夹中查找。客户端的 `/api/sprites/:ownerId/match` 路由接受同一个参数。
+
+例如，应用智能体在自己的存档中给村民穿上“Rain gear”，并显示这套服装的开心立绘。如果没有匹配的已保存立绘，就读取衣橱图片，作为图像生成的参考：
+
+```ts
+const { wardrobe, sprites } = context.api.runtime;
+const item = (await wardrobe?.list(villagerId))?.find((entry) => entry.name === "Rain gear");
+if (item) {
+  save.villagers[villagerId].outfitId = item.id;
+  const picture = await sprites?.resolve(villagerId, {
+    kind: "expression", expression: "happy", wardrobeItem: item.id,
+  });
+  if (picture?.source === "selected" || picture?.source === "library") return picture.sprite.url;
+  const references = (await Promise.all(item.pictures.map(({ index }) =>
+    wardrobe!.readPicture(villagerId, item.id, index),
+  ))).filter((image) => image !== null).map((image) => image.base64);
+  // Pass `referenceImages: references` when generating the missing happy picture.
+}
+```
+
+### Capability API 1.838：用户角色记录包含卡片
+
+`runtime.resources.listPersonas()` 和 `createPersona()` 返回用户角色的结构与 `listCharacters()` 返回角色的结构相同：
+
+- `data` 是用户角色编写好的卡片（一个 CharacterData 对象）。名称、描述、性格、情境、示例对话和标签位于顶层；背景故事、外貌、About Me、颜色、图像外貌和状态条（`personaStats`）位于 `data.extensions`。
+- `comment`、`avatarPath`、`isActive`（存储为文本 `"true"` / `"false"`）、`createdAt` 和 `updatedAt` 位于记录上。
+- `data.avatarPath` 复制记录的 `avatarPath`，因此仍读取扁平行的包也能获得真实头像路径。这是兼容用的副本，不属于卡片：应从记录读取 `avatarPath`。
+
+1.838 之前，`data` 是扁平的用户角色行（`data.appearance`、以 JSON 文本保存的 `data.tags`）。读取时兼容两种结构，优先使用记录字段和 `data.extensions.<key>`，这样同一个包版本就能在新旧 Engine 上运行。写入（`createPersona`、`updatePersona`）接受的字段与之前相同。
 
 <a id="capability-api-1835-prepare-voice-clips-ahead"></a>
 
@@ -1513,7 +1641,7 @@ Engine 用 `view="widget"` 挂载包的客户端元素。除常见的 `packageId
 - `runtime.services.get(key)` 返回某个包通过 `api.registerService` 注册的服务；服务不存在或共享房间正在生成时，返回 `null`。它读取 Engine 自己的注册表，因此每个包都能看到同一个服务。`agent-runtime:` 和 `mari-actions:` 键始终返回 `null`；这些键只有 Engine 自己读取。以 `hostOnly` 注册的服务（Capability API 1.388）也会对所有包返回 null，包括注册它的包。
 - `runtime.commands.parse(content)`、`strip(content)` 和 `instructions()` 使用 Engine 的语法和所有包注册的标签读取 Conversation 命令。
 - `runtime.logger.isLevelEnabled(level)` 表示 Engine 的日志器当前是否会记录该级别。
-- `runtime.persistence.patchChatMetadata(chatId, patch, { touchUpdatedAt })` 使用 Engine 的队列修补元数据，每个聊天只有一个队列，与 Engine 自己的写入方共享，并保留共享房间保护和写入序号。补丁中的键会替换对应的键，其他键全部保留。`patch` 也可以是接收当前元数据的函数。在同一聊天的 `withChatLock` 内调用时，会在该锁内执行。与 `updateChatMetadata` 一样，它会拒绝新增对 Global Gallery 中已不存在图片的引用。
+- `runtime.persistence.patchChatMetadata(chatId, patch, { touchUpdatedAt })` 使用 Engine 的队列修补元数据，每个聊天只有一个队列，与 Engine 自己的写入方共享，并保留共享房间保护和写入序号。补丁中的键会替换对应的键，其他键全部保留。`patch` 也可以是接收当前元数据的函数。在同一聊天的 `withChatLock` 内调用时，会在该锁内执行：在其中提交的补丁依次执行，每个都读取前一个的结果，所有补丁完成后锁才结束。如果正在运行的补丁函数等待另一个补丁（例如 `await wardrobe.setActive(...)`），后者会先于该函数自身的写入落地，所以只返回改动过的键。在其中发起补丁而不使用 `await`，则它与该次写入的顺序不确定：要等待它。与 `updateChatMetadata` 一样，它会拒绝新增对 Global Gallery 中已不存在图片的引用。
 - `runtime.persistence.appendMessages(chatId, messages)` 批量添加消息，每条都带上第一条备选回复，并返回这些消息。`createChatNote` 和 `createChatInfluence` 会从 Conversation 向其连接的 Roleplay 添加笔记或一次性影响。这四个持久化成员需要 `chat-write`。
 - `runtime.persistence.updateCharacterStatus(chatId, characterId, { status, activity, duration })` 会按 Engine 在
   Conversation 回复后采用的方式应用 `[schedule_update]`：在角色卡上设置临时状态，让这个角色在所有聊天里

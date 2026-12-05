@@ -140,13 +140,15 @@ Marinara 把数据保存为普通的 JSON 文件，所以备份可以直接复�
 | `GAME_DYNAMIC_IMAGE_PROMPT_TIMEOUT_MS` | `45000`(45 秒) | 把 Game 场景转换成图像提示词的那次模型调用的总时长上限。范围 `10000`-`3600000`。 |
 | `EMBEDDING_TIMEOUT_MS` | `300000`(5 分钟) | 单次嵌入请求允许的时间。 |
 | `IMAGE_GEN_TIMEOUT_MS` | `1800000`(30 分钟) | 单次图像生成请求允许的时间。 |
-| `IMAGE_GEN_MAX_RESPONSE_BYTES` | `31457280`(30 MiB) | 可接受的最大图像响应。本地 ComfyUI 嵌入大量元数据时调高它。 |
+| `IMAGE_GEN_MAX_RESPONSE_BYTES` | `31457280`(30 MiB) | Marinara 读入内存的图像服务响应大小上限。本地 ComfyUI 输出若嵌有元数据，可能需要调高上限。 |
 | `VIDEO_GEN_TIMEOUT_MS` | `1800000`(30 分钟) | 单次场景视频请求允许的时间，包括 ComfyUI 视频工作流。 |
 | `VIDEO_GEN_MAX_RESPONSE_BYTES` | `167772160`(160 MiB) | 可接受的最大场景视频下载。 |
 | `COMFYUI_GEN_TIMEOUT` | `2400`(40 分钟，单位为秒) | 单个 ComfyUI 图像工作流排队之后允许的时间。 |
 | `SPRITE_GENERATION_TIMEOUT_MS` | `IMAGE_GEN_TIMEOUT_MS` | 单个 AI 立绘任务允许的时间。 |
 | `CUSTOM_TOOL_TIMEOUT_MS` | `60000`(1 分钟) | 单次自定义工具调用允许的时间。 |
 | `MAX_TOOL_ROUNDS` | `100` | 模型必须作答之前最多允许的工具调用轮数。Game 的一个回合最多 4 轮，智能体最多 16 轮，世界书回填最多 64 轮；此值更低时以此值为准。 |
+
+将原生 Gemini API 生成的 4K 图像保存到图库时，Marinara 会边接收边写入磁盘。这里使用固定上限：每个响应 128 MiB、每个图像文件 80 MiB、每张图像 2000 万像素。
 
 ## 高权限 API(ADMIN_SECRET)
 
@@ -181,7 +183,7 @@ ADMIN_SECRET=replace-this-with-a-long-random-secret
 | --- | --- | --- |
 | `PROVIDER_LOCAL_URLS_ENABLED` | `false` | 允许 AI 服务的 URL 访问私有或局域网地址。Android 上默认开启。 |
 | `IMAGE_LOCAL_URLS_ENABLED` | `false` | 允许图像服务的 URL 访问私有或局域网地址。私有的结果 URL 仍然必须与该服务的源完全一致。 |
-| `TTS_LOCAL_URLS_ENABLED` | `false` | 允许语音合成 URL 访问私有或局域网地址。 |
+| `TTS_LOCAL_URLS_ENABLED` | `false` | 允许语音合成 URL 访问私有或局域网地址。PocketTTS 和兼容 OpenAI 的语音地址无需开启此项即可使用。 |
 | `STT_LOCAL_URLS_ENABLED` | `false` | 允许 Speech to text(语音识别) 服务器 URL 访问私有或局域网地址。同一台机器上的服务器不开这个开关也能用。 |
 | `DEEPLX_LOCAL_URLS_ENABLED` | `false` | 允许 DeepLX 翻译 URL 访问私有或局域网地址。 |
 | `WEBHOOK_LOCAL_URLS_ENABLED` | `false` | 允许自定义工具的 webhook 访问私有或局域网地址。 |
@@ -316,7 +318,7 @@ Fork 可以让 `MARINARA_NOTICES_URL` 指向自己的文件。
 | `CORS_ORIGINS` | `http://localhost:5173,http://127.0.0.1:5173` | 允许发起跨源请求的浏览器源。 |
 | `AUTO_CREATE_DEFAULT_CONNECTION` | `true` | 遗留开关。当前版本不再内置任何入门密钥，所以它什么也不会创建。请在应用里自行添加账号。 |
 
-**Schedule timezone** 默认使用你设备的时区。你可以在 Conversation 的设置流程中、Conversation 的 Chat Settings(聊天设置) 里，或者角色日程编辑器里修改它。它是一项全局设置，所有 Conversation 聊天共用，并会同步到同一服务器上的其他客户端。
+**Schedule timezone** 默认使用你设备的时区。你可以在 Conversation 的设置流程中、Conversation 的 Chat settings(聊天设置) 里，或者角色日程编辑器里修改它。它是一项全局设置，所有 Conversation 聊天共用，并会同步到同一服务器上的其他客户端。
 
 ### 媒体与立绘工具
 
@@ -367,7 +369,7 @@ Fork 可以让 `MARINARA_NOTICES_URL` 指向自己的文件。
 | `SHUTDOWN_WINDOWS_CONSOLE_SIGNALS` | `false` | 仅限 Windows。<kbd>Ctrl</kbd>+<kbd>Break</kbd> 和关闭控制台也会正常停止服务器，并写入待保存的内容。关闭控制台时期限更短，以适应 Windows 允许的约 5 秒。 |
 | `SHUTDOWN_FORCE_EXIT_ON_REPEAT` | `false` | 第一次按下后超过 1.5 秒再按 <kbd>Ctrl</kbd>+<kbd>C</kbd> 或 <kbd>Ctrl</kbd>+<kbd>Break</kbd>，会立即终止服务器。尚未写入的保存可能丢失。不开启时，重复按键会被忽略，适用 8 秒的关闭期限。 |
 | `SHUTDOWN_EARLY_FLUSH` | `false` | 收到停止信号时就开始写入待保存的内容，此时连接可能仍在关闭。Advanced Settings 里的重启不使用它。 |
-| `SHUTDOWN_RUNTIME_STOP_BUDGET_MS` | `0` | 停止信号在关闭存储之前等待后台运行时（包、扩展、内置模型）的时长。`0` 会等待全部结束。最大 `2500`，确保存储在 8 秒期限内关闭。Advanced Settings 里的重启仍会等待全部结束。 |
+| `SHUTDOWN_RUNTIME_STOP_BUDGET_MS` | `0` | 停止信号在关闭存储之前等待后台运行时（包、扩展、Sidecar）的时长。`0` 会等待全部结束。最大 `2500`，确保存储在 8 秒期限内关闭。Advanced Settings 里的重启仍会等待全部结束。 |
 
 ### 集成与其他
 
@@ -381,9 +383,9 @@ Fork 可以让 `MARINARA_NOTICES_URL` 指向自己的文件。
 | `MARI_WIKI_CONTENT_MAX_BYTES` | `50000` | Professor Mari 读取 wiki 页面内容时截断前的大小上限。 |
 | `MARI_WIKI_REQUEST_TIMEOUT_MS` | `30000` | Professor Mari 单次 wiki 请求允许的时间。 |
 | `MARI_WIKI_CACHE_TTL_MS` | `300000` | Professor Mari 缓存一次 wiki 读取的时长。 |
-| `SIDECAR_RUNTIME_INSTALL_ENABLED` | `false`(Windows 启动脚本会设为 `true`) | 允许 **Built-in model**(内置模型) 运行时在环回访问下不带管理员请求头安装。 |
+| `SIDECAR_RUNTIME_INSTALL_ENABLED` | `false`(Windows 启动脚本会设为 `true`) | 允许 **Sidecar**(内置模型) 运行时在环回访问下不带管理员请求头安装。 |
 
-**Built-in model** 的用法见[内置模型设置](connections/local-model.md)。
+内置模型 **Sidecar** 的用法见 [Sidecar 设置](connections/local-model.md)。
 
 ### 出站 HTTP 代理
 

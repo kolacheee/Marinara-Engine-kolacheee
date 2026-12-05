@@ -9,11 +9,11 @@ Professor Mari는 홈 화면에 있는 내장 어시스턴트입니다. 앱을 �
 1. 홈 화면으로 이동하세요. 홈 화면은 채팅을 하나도 열지 않았을 때 보입니다.
 2. **Professor Mari** 위젯에서 **Ask Professor Mari**(Professor Mari에게 묻기)를 클릭하거나 홈 위쪽의 **Professor**(교수님)를 클릭하세요.
 
-Professor Mari가 별도 탭에서 열립니다. 어느 화면에서든 부를 수도 있습니다. <kbd>Ctrl</kbd>+<kbd>K</kbd>를 누르고 질문을 입력한 다음 **Ask Prof. Mari**를 고르세요. 팝업 창으로 열려면 <kbd>Ctrl</kbd>+<kbd>J</kbd>(Mac에서는 <kbd>⌘</kbd>+<kbd>J</kbd>)를 누르세요. 휴대폰에서는 상단 바의 제목을 탭하세요. 창 머리글에는 대기 중일 때 **Ready to help**(도움말 준비됨), 작업 중일 때 **Working on it...**(처리 중...)이라고 표시됩니다.
+Professor Mari가 별도 탭에서 열립니다. 어느 화면에서든 부를 수도 있습니다. <kbd>Ctrl</kbd>+<kbd>K</kbd>를 누르고 질문을 입력한 다음 **Ask Professor Mari: "…"**(Mari 교수님에게 묻기: "…")를 고르세요(입력한 내용이 그 행에 다시 표시됩니다). 팝업 창으로 열려면 <kbd>Ctrl</kbd>+<kbd>J</kbd>(Mac에서는 <kbd>⌘</kbd>+<kbd>J</kbd>)를 누르세요. 휴대폰에서는 상단 바의 제목을 탭하세요. 창 머리글에는 대기 중일 때 **Ready to help**(도움말 준비됨), 작업 중일 때 **Working on it...**(처리 중...)이라고 표시됩니다.
 
 평소 쓰는 말로 메시지를 입력하고 <kbd>Enter</kbd>를 누르세요. <kbd>Shift</kbd>+<kbd>Enter</kbd>는 줄바꿈을 넣습니다. Professor Mari 설정에서 **Enter sends to Professor Mari**(Enter로 Professor Mari에게 전송)를 끄면 <kbd>Enter</kbd>는 줄바꿈을 넣고 <kbd>Ctrl</kbd>+<kbd>Enter</kbd>나 Send 버튼으로 보냅니다. 토글은 기기별로 저장되므로 휴대폰에서는 끄고 컴퓨터에서는 켜 둘 수 있습니다. 첫 메시지를 보내면 **Hello World** 업적이 열립니다.
 
-Professor Mari의 설정은 모두 **Settings → General → Professor Mari → Open**(설정 → 일반 → Professor Mari → 열기)이나 Search(검색)의 톱니바퀴에 있습니다. 컴퓨터에서는 **Professor Mari window**(Professor Mari 창) 아래의 **Height**(높이)와 **Width**(너비) 슬라이더로 창 크기를 바꿀 수 있습니다. 휴대폰에서는 창이 화면을 가득 채웁니다.
+Professor Mari의 설정은 모두 **Settings → General → Professor Mari**(설정 → 일반 → Professor Mari)이나 Search(검색)의 톱니바퀴에 있습니다. 컴퓨터에서는 **Professor Mari window**(Professor Mari 창) 아래의 **Height**(높이)와 **Width**(너비) 슬라이더로 창 크기를 바꿀 수 있습니다. 휴대폰에서는 창이 화면을 가득 채웁니다.
 
 ## Mari와 캐릭터 만들기
 
@@ -35,7 +35,7 @@ Professor Mari는 항목을 편집하기 전에 먼저 읽고, 요청이 모호�
 
 - 설정, 모드, 개념 설명하기.
 - 캐릭터, 페르소나, 로어북 만들기와 편집하기. 캐릭터 카드는 AI에게 이름과 성격, 말투를 부여합니다. 페르소나는 나를 나타내는 캐릭터 카드입니다. 로어북은 키워드가 나올 때 AI가 읽는 세계 설정 모음입니다.
-- 캐릭터의 [대화형 온보딩](../characters/interactive-onboarding.md) 작성하기, 설치된 Game Mode 규칙 집합의 [규칙 집합 시트](../characters/colors-and-stats.md#ruleset-sheets) 채우기. 값이 규칙 집합에 맞지 않으면 이유와 함께 변경이 거부됩니다.
+- 캐릭터의 [플레이어 설정](../characters/interactive-onboarding.md) 작성하기, 설치된 Game Mode 규칙 집합의 [규칙 집합 시트](../characters/colors-and-stats.md#ruleset-sheets) 채우기. 값이 규칙 집합에 맞지 않으면 이유와 함께 변경이 거부됩니다.
 - 테마, 에이전트, 프롬프트 프리셋, Personal Extension(개인 확장) 초안 만들기와 편집하기. 초안은 코드를 직접 읽고 **Library → Extensions**(라이브러리 → 확장)에서 승인하기 전까지 꺼져 있습니다.
 - 프리셋 전체를 갈아 끼우지 않고 프리셋의 한 섹션만 그 자리에서 편집하기.
 - 다운로드 가능한 에이전트를 비교하고 목적에 맞는 것을 알려 줍니다. Workspace 모드에서는 에이전트 개요를 읽고, 제공되는 주제별 가이드를 요청할 수 있습니다. 아바타 설정처럼 구체적인 작업을 물어보세요. 설치는 **라이브러리 → 에이전트**로 안내합니다. [다운로드 가능한 에이전트 레퍼런스](../agents/built-in-agents.md)를 참고하세요.
@@ -53,8 +53,8 @@ Professor Mari는 항목을 편집하기 전에 먼저 읽고, 요청이 모호�
 다음 위치에서는 편집할 수 있는 초안과 작은 **Context**(컨텍스트) 칩(메시지 상자 위의 라벨)을 붙여 Professor Mari를 엽니다. 이 칩은 보내기 전에 뺄 수 있습니다.
 
 - **Character**(캐릭터), **Persona**(페르소나), **Lorebook**(로어북), **Preset**(프리셋) 편집기.
-- **FAQ** 답변: **Ask Prof. Mari about this**(이 내용에 대해 Professor Mari에게 묻기).
-- Search: 결과를 고른 다음 **Ask Prof. Mari**.
+- **FAQ** 답변: **Ask Professor Mari about this**(이 내용을 Mari 교수님에게 묻기).
+- Search: 결과를 고른 다음 **Ask Professor Mari**(Mari 교수님에게 묻기)를 고르세요(또는 <kbd>Ctrl</kbd>+<kbd>Enter</kbd>).
 - **Try again**(다시 시도) 같은 오류 상태: **Ask Professor Mari**.
 
 편집기를 열었다는 이유만으로 항목 전체를 받지는 않습니다.
@@ -66,8 +66,8 @@ Professor Mari는 항목을 편집하기 전에 먼저 읽고, 요청이 모호�
 시작하기 전에: 텍스트 생성용 계정을 추가하세요. [AI 제공자에 연결하기](../connections/connecting-to-a-provider.md)를 참고하세요.
 
 1. 클립 아이콘 옆의 연결 버튼을 클릭하세요. 버튼에는 Professor Mari가 쓰는 계정 이름이 표시되고, 고른 계정이 없으면 **Select connection**(연결 선택)이 표시됩니다.
-2. **Connections** 목록에서 텍스트 생성 계정을 고르세요. **Built-in model**(내장 모델)을 다운로드했다면 여기에도 표시됩니다.
-3. 목록에서 모델을 클릭하면 그 모델을 씁니다. 모델은 계정에 저장되므로 그 계정을 쓰는 다른 채팅도 함께 바뀝니다. **Built-in model**에는 모델 목록이 없습니다.
+2. **Connections** 목록에서 텍스트 생성 계정을 고르세요. 내장 모델 **Sidecar**를 다운로드했다면 여기에도 표시되지만, Professor Mari가 잘 활용하기에는 너무 작은 모델입니다.
+3. 목록에서 모델을 클릭하면 그 모델을 씁니다. 모델은 계정에 저장되므로 그 계정을 쓰는 다른 채팅도 함께 바뀝니다. **Sidecar**에는 모델 목록이 없습니다.
 
 휴대폰에서는 계정을 탭하면 그 계정을 쓰고, 행 끝의 화살표를 탭하면 모델을 먼저 볼 수 있습니다. 아직 계정이 없으면 목록에 **Add a connection**(연결 추가)이 표시됩니다.
 
@@ -90,7 +90,7 @@ Professor Mari는 무언가를 바꾸면 곧바로 저장하고 답변 아래에
 
 ### 확인을 기다리는 변경
 
-보류된 변경은 저장되지 않고 기다립니다. 보류된 변경에는 **Apply**(적용)와 **Don't apply**(적용 안 함)가 표시됩니다. 삭제에는 **Delete**(삭제)와 **Put back**(되돌려 놓기)이 표시됩니다. Manual 모드에서는 변경이 보류되며, 민감한 파일과 의존성 변경도 보류됩니다([파일과 라이브러리의 보류된 변경](#held-changes-for-files-and-libraries) 참고). Search에는 Professor Mari의 변경이 나열되지 않습니다. 적용하거나 되돌리려면 Professor Mari를 여세요.
+보류된 변경은 저장되지 않고 기다립니다. 보류된 변경에는 **Apply**(적용)와 **Don't apply**(적용 안 함)가 표시됩니다. 삭제에는 **Delete**(삭제)와 **Put back**(되돌려 놓기)이 표시됩니다. **Always ask first**(항상 먼저 묻기) 모드에서는 변경이 보류되며, 민감한 파일과 의존성 변경도 보류됩니다([파일과 라이브러리의 보류된 변경](#held-changes-for-files-and-libraries) 참고). Search에는 Professor Mari의 변경이 나열되지 않습니다. 적용하거나 되돌리려면 Professor Mari를 여세요.
 
 Professor Mari가 캐릭터, 페르소나, 로어북, 프리셋을 만들거나 갱신하면 결과에 **Open**이 표시될 수 있으며, 이를 누르면 그 항목이 열립니다. 갱신된 결과에는 검토가 대기 중일 때 **Review**(검토)도 표시될 수 있습니다.
 
@@ -185,6 +185,8 @@ Professor Mari의 채팅은 평소의 채팅 목록과 따로 보관됩니다.
 Professor Mari와의 긴 채팅은 최신 메시지부터 열립니다. 위로 스크롤하고 **Show older**(이전 보기)를 클릭하면 이전 메시지를 불러옵니다. 보고 있던 위치는 그대로 유지됩니다.
 
 새로 시작하려면 **New chat**을 클릭하거나 `/new`를 입력하세요. 현재 채팅을 먼저 저장하고 **Professor Mari's previous chat was saved.**라고 표시합니다.
+
+캐릭터나 페르소나 편집기의 **Help me fill this**(채우는 것 도와주기)와 **Ask Professor Mari**는 해당 카드 전용 Professor Mari 채팅을 엽니다. 처음에는 새 채팅으로 시작하며, 같은 카드에 대해 다시 물으면 같은 채팅이 열립니다. 다른 카드에 관한 요청이 이 카드의 채팅으로 이어지는 일은 없습니다.
 
 ## 검색의 빠른 답변
 

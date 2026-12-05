@@ -40,7 +40,7 @@ Pour en choisir un, voir [Démarrer avec Marinara Engine](home/welcome.md#choose
 
 ## Comment changer le fuseau horaire utilisé par les emplois du temps Conversation ?
 
-Ouvre un chat Conversation, puis choisis **Schedule timezone** (fuseau horaire des emplois du temps) dans Chat Settings (réglages du chat). **Use device** (utiliser l'appareil) le remet sur le fuseau horaire de ton appareil. C'est un seul réglage global pour tous les chats Conversation, et il se synchronise avec les autres appareils connectés au même serveur. Voir [Mode Conversation : premiers pas](conversation/getting-started.md).
+Ouvre un chat Conversation, puis choisis **Schedule timezone** (fuseau horaire des emplois du temps) dans Chat Settings (réglages du chat). **Utiliser le fuseau horaire de l'appareil**, à la fin de la note explicative, le remet sur le fuseau horaire de ton appareil. C'est un seul réglage global pour tous les chats Conversation, et il se synchronise avec les autres appareils connectés au même serveur. Voir [Mode Conversation : premiers pas](conversation/getting-started.md).
 
 <a id="does-each-conversation-chat-have-its-own-schedule"></a>
 
@@ -52,9 +52,9 @@ Pour obtenir des réponses immédiates dans un seul chat, désactive **Conversat
 
 ## Ai-je besoin d'une clé API pour utiliser Marinara ?
 
-Oui, pour les services d'IA en ligne. Une **clé API** est un code secret fourni par un service d'IA, qui permet à Marinara d'utiliser ton compte chez lui. Il te faut au moins un compte avant de pouvoir démarrer un chat. Ouvre **Connections** (Connexions), clique sur **Add** (ajouter), choisis un service, colle ta clé et clique sur **Connect** (connecter). Voir [Se connecter à un fournisseur d'IA](connections/connecting-to-a-provider.md).
+Oui, pour les services d'IA en ligne. Une **clé API** est un code secret fourni par un service d'IA, qui permet à Marinara d'utiliser ton compte chez lui. Il te faut au moins un compte avant de pouvoir démarrer un chat. Ouvre **Bibliothèque → Connexions**, clique sur **Nouvelle connexion** (sur téléphone, **Nouveau**), choisis un service, colle ta clé et clique sur **Connecter**. Voir [Se connecter à un fournisseur d'IA](connections/connecting-to-a-provider.md).
 
-Certaines options n'ont pas besoin de clé. Les options par abonnement (Claude, ChatGPT et Grok) se connectent via un outil en ligne de commande. Le **Built-in model** (modèle intégré) tourne sur ton ordinateur. Voir [Configuration du modèle intégré](connections/local-model.md).
+Certaines options n'ont pas besoin de clé. **AI Horde** fonctionne sans compte : Marinara renseigne sa clé anonyme. Les options par abonnement (Claude, ChatGPT et Grok) se connectent via un outil en ligne de commande. **Sidecar**, le modèle intégré, tourne sur l'ordinateur qui fait tourner Marinara, mais il est conçu pour des tâches auxiliaires, pas pour tes chats. Voir [Configuration de Sidecar](connections/local-model.md).
 
 ## Quels fournisseurs d'IA sont pris en charge ?
 
@@ -62,7 +62,13 @@ Marinara prend en charge OpenAI, Anthropic, Google Gemini, OpenRouter et bien d'
 
 ## Faut-il payer pour utiliser Marinara ?
 
-Marinara est gratuit. Tu paies ce que facture ton service d’IA. Certaines options sont gratuites à essayer : les images **Pollinations** ne demandent pas de clé, celles de **Stable Horde** sont gratuites, **AI Horde** et **BeaverNet** proposent des modèles de chat gratuits (voir [AI Horde](connections/providers-reference.md#ai-horde)), et le **Sur l'appareil** tourne sur ton ordinateur. Les options par abonnement utilisent un forfait payant que tu as peut-être déjà.
+Marinara est gratuit. Le service d'IA ne l'est généralement pas : tu paies ce qu'il facture, et beaucoup de services demandent d'ajouter du crédit avant qu'une clé fonctionne. Pour commencer gratuitement :
+
+- **AI Horde** propose des modèles de chat gratuits et ne demande aucune inscription. Des bénévoles font tourner les modèles : les réponses peuvent donc attendre dans une file. **BeaverNet** est un autre réseau gratuit de bénévoles. Voir [AI Horde](connections/providers-reference.md#ai-horde).
+- **OpenRouter** propose des modèles gratuits. Il te faut un compte gratuit, et les modèles gratuits limitent le nombre de requêtes par minute et par jour.
+- Pour les images, **Pollinations** ne demande pas de clé et **Stable Horde** est gratuit.
+
+**Sidecar**, le modèle intégré, ne coûte rien, mais il sert aux tâches auxiliaires comme les trackers, pas à tes chats. Les options par abonnement utilisent un forfait payant que tu as peut-être déjà. Voir [Se connecter à un fournisseur d'IA](connections/connecting-to-a-provider.md).
 
 ## Mes clés API sont-elles en sécurité ?
 
@@ -77,7 +83,7 @@ Une fiche de personnage est le profil enregistré d'un personnage IA : son nom, 
 Un lorebook est un recueil de faits sur ton univers. Chaque entrée rejoint le prompt (le texte que Marinara envoie à l'IA) uniquement quand ses mots déclencheurs apparaissent dans le chat. Tu peux :
 
 1. Remplir **Linked Characters** (personnages liés) ou **Linked Personas** (personas liés) dans l'éditeur de lorebook. Il fonctionne alors dans tout chat avec eux.
-2. Ouvrir **Chat Settings → Lorebooks → Add Lorebook** (réglages du chat → Lorebooks → ajouter un lorebook) pour le rattacher à un seul chat.
+2. Ouvrir **Réglages du chat → Lorebooks → Ajouter un lorebook** pour le rattacher à un seul chat.
 3. Réserver des entrées précises à certains personnages.
 
 Voir [Lorebooks](lorebooks/overview.md).
@@ -134,14 +140,14 @@ Oui. Ajoute un compte de génération d'images, par exemple **Pollinations** (au
 
 Clique sur **Docs** (documentation) dans la barre supérieure. Sur téléphone, les Docs se trouvent en bas de la page Library (le bouton en forme de pile en haut à droite). Dans la disposition classique, clique sur **Documentation** dans les marque-pages de Home. Dans la FAQ de l'accueil, tu peux aussi cliquer sur **Open Documentation** (ouvrir la documentation).
 
-- **Search all guides** (rechercher dans tous les guides), en haut à droite de la page Docs, cherche dans tous les guides et affiche la ligne correspondante de chacun. Dans le guide que tu ouvres, chaque résultat est surligné : appuie sur <kbd>Enter</kbd> ou sur les flèches pour passer de l'un à l'autre.
+- **Rechercher dans tous les guides**, en haut de la page Docs, cherche dans tous les guides et affiche la ligne correspondante de chacun. Dans le guide que tu ouvres, chaque résultat est surligné : appuie sur <kbd>Enter</kbd> ou sur les flèches pour passer de l'un à l'autre.
 - **On this page** (sur cette page) liste les sections du guide ouvert. Clique sur l'une d'elles pour y aller.
 - **All guides** (tous les guides) liste tous les guides par thème. **Previous** (précédent) et **Next** (suivant), à la fin d'un guide, mènent aux guides voisins.
 - Pour lire les guides dans une autre langue, choisis-la dans **Settings → General → Language → Documentation Language** (Paramètres → Général → Langue → Langue de la documentation).
 
 ## Puis-je revenir à l'ancienne disposition ?
 
-Oui. Désactive **New layout (UI overhaul preview)** (nouvelle disposition, aperçu de la refonte de l'interface) dans **Settings → Appearance → Theme** (Paramètres → Apparence → Thème). Le réglage est enregistré par navigateur, donc chaque appareil peut garder la disposition qui lui convient. Tes discussions, personnages et réglages restent les mêmes dans les deux cas.
+Oui. Désactive **Nouvelle disposition** dans **Settings → Appearance → Theme** (Paramètres → Apparence → Thème). Le réglage est enregistré par navigateur, donc chaque appareil peut garder la disposition qui lui convient. Tes discussions, personnages et réglages restent les mêmes dans les deux cas.
 
 ## Pourquoi ma liste de discussions n'affiche-t-elle pas une discussion commencée sur un autre appareil ?
 

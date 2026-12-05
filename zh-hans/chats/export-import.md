@@ -2,8 +2,6 @@
 
 把聊天保存成文件，分享成可读的故事，或者把来自 Marinara 或 SillyTavern(另一款角色扮演聊天应用) 的聊天文件重新加载进来。可以导出单个聊天、聊天的一部分，也可以一次导出多个聊天。
 
-<a id="file-formats-you-will-see"></a>
-
 ## 会遇到的文件格式
 
 | 格式 | 说明 | 能重新导入吗？ |
@@ -15,17 +13,17 @@
 
 **Markdown** 和 **Story** 文件不包含系统消息，也不包含对你隐藏的消息。聊天导入只接受 `.jsonl` 文件，所以以后还想导入这个聊天的话，请导出成 **JSONL**。
 
-**JSONL** 文件不会带上聊天里保存的几个地址：Discord 镜像的 webhook、DeepLX 地址、DeepL 密钥和 Intiface 地址。导入时也绝不会把它们带进来。如果你用到了这些，请在导入后的聊天的 **Chat Settings**(聊天设置) 里重新填写。
+**JSONL** 文件不会带上聊天里保存的几个地址：Discord 镜像的 webhook、DeepLX 地址、DeepL 密钥和 Intiface 地址。导入时也绝不会把它们带进来。如果你用到了这些，请在导入后的聊天的 **Chat settings**(聊天设置) 里重新填写。
+
+整段聊天的 **JSONL** 文件还会保留聊天的记忆：所有聊天的 Memory Recall 记忆，以及 Roleplay 聊天的 Advanced Memory 场景摘要、回想和设置。无论导入到当前安装还是另一个安装，这些内容都会保留。角色先按 id 匹配，再按名字匹配。文件不包含搜索向量，因此导入后会由嵌入来源在后台重新生成。Advanced Memory 从第一条回复开始就能回忆场景，Memory Recall 则要等向量生成后才能回忆记忆。导出指定范围时不包含记忆。
 
 ## 导出单个聊天
 
 1. 打开这个聊天。
-2. 打开 **Chat Settings**，展开 **Chat Name** 下方的 **Chat Branches**(聊天分支)。即使聊天只有一个分支，导出按钮也在这个区域里。
+2. 打开 **Chat settings**，展开 **聊天名称** 下方的 **Chat Branches**(聊天分支)。即使聊天只有一个分支，导出按钮也在这个区域里。
 3. 点击 **JSONL**、**Text**、**Markdown** 或 **Story**。
 
 浏览器随即下载文件。文件里是你正在查看的分支及其消息。
-
-<a id="export-part-of-a-chat"></a>
 
 ## 导出聊天的一部分
 
@@ -40,7 +38,7 @@ Marinara 会导出从你选的第一条到最后一条之间的所有消息。�
 
 ## 一次导出多个聊天
 
-1. 在 **Chats**(聊天) 侧边栏点击要用的模式选项卡：**Convo**(对话)、**Roleplay**(角色扮演) 或 **Game**(游戏)。每个选项卡只导出自己名下的聊天。
+1. 在 **Chats**(聊天) 侧边栏点击要用的模式选项卡：**Conversation**(对话模式)、**Roleplay**(角色扮演) 或 **Game**(游戏)。每个选项卡只导出自己名下的聊天。
 2. 点击侧边栏顶部的 **Select chats**(选择聊天)（对勾图标）。
 3. 逐个点击要导出的聊天。底部会出现一个条，显示已选数量，比如“3 selected”。
 4. 点击这个条上的 **Export**(导出)。
@@ -58,14 +56,14 @@ Marinara 会导出从你选的第一条到最后一条之间的所有消息。�
 
 屏幕上会出现“Imported N messages”，Marinara 随即打开新聊天。想深入了解 SillyTavern 文件，见[从 SillyTavern 导入](../data/importing-from-sillytavern.md)。
 
-如果没有成功：屏幕底部会出现一条小提示，写着 **Import failed** 和原因。检查文件名是否以 `.jsonl` 结尾。
+如果没有成功：屏幕底部会出现一条小提示，写着 **Import failed** 和原因。检查文件名是否以 `.jsonl` 结尾。 如果文件不是聊天（比如角色卡或预设），会显示 `That file isn't a chat.` 并拒绝导入，不会导入任何内容。
 
 ## 把聊天导入成新分支
 
 这种方式把 `.jsonl` 文件加载进已有的聊天，成为一条新分支。见[聊天分支](branches.md)。
 
 1. 打开要添加分支的那个聊天。
-2. 打开 **Chat Settings**，展开 **Chat Branches**，点击 **Import**。
+2. 打开 **Chat settings**，展开 **Chat Branches**，点击 **Import**。
 3. 选择你的 `.jsonl` 文件。
 
 屏幕上会出现“Imported N messages as a new branch”。新分支沿用当前聊天的角色、用户角色、连接和提示词预设。

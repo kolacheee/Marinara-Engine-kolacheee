@@ -4,17 +4,17 @@ Synteza mowy (TTS) czyta na głos wiadomości czatu i narrację gry. Z tego prze
 
 ## Szybki start
 
-1. Otwórz sekcję syntezy mowy (kroki niżej) i włącz **Use text to speech** (używanie syntezy mowy).
-2. Wybierz **Source** (źródło) i wklej klucz w pole **API key** (klucz API).
+1. Otwórz **Biblioteka → Połączenia** i kliknij **Nowe połączenie** (na telefonie **Nowe**).
+2. Kliknij zakładkę **Głos**, wybierz usługę i wklej klucz w pole **Klucz API**. Kliknij **Połącz**.
 3. Kliknij **Preview** (Odsłuchaj), żeby usłyszeć próbkę.
-4. Kliknij zębatkę wiersza **Głos** w sekcji **Domyślne**, a potem **Odsłuchaj**, żeby usłyszeć próbkę. W czacie kliknij **Mów** pod wiadomością.
+4. Kliknij **Zadania ›** pod **Model Main**, kliknij **Głos**, potem **Ustawienia głosu** u dołu okna i **Odsłuchaj**, żeby usłyszeć próbkę. W czacie kliknij **Czytaj na głos** pod wiadomością.
 
 ## Włączanie syntezy mowy
 
 Prawie wszystkie ustawienia TTS mieszczą się w jednej sekcji. Samo włączenie TTS niczego jeszcze nie odczyta. Odsłania tylko przycisk **Speak** przy każdej wiadomości oraz opcje **Auto-play** (automatyczne odtwarzanie). O tym, co i kiedy zostanie przeczytane, nadal decydujesz ty.
 
-1. Otwórz **Biblioteka → Połączenia**. W sekcji **Domyślne** kliknij **Głos**. Otwiera się okno **Model dla: Głos**.
-2. Wybierz model głosu z jednego ze swoich kont albo silnik głosu na tym urządzeniu, na przykład **Local PocketTTS**. Wiersz **Głos** pokazuje twój wybór.
+1. Otwórz **Biblioteka → Połączenia** i kliknij **Zadania ›** pod **Model Main**. Na stronie **Zadania** kliknij **Głos**. Otwiera się okno **Model dla: Głos**.
+2. Wybierz model głosu z jednego ze swoich kont albo silnik głosu na tym urządzeniu, na przykład **Lokalny PocketTTS**. Zadanie **Głos** pokazuje twój wybór.
 3. Nie masz jeszcze konta głosu? Kliknij **Dodaj konto** u dołu okna albo **Nowe połączenie** na stronie Połączenia i otwórz zakładkę **Głos**.
 4. Aby wyłączyć syntezę mowy, kliknij ponownie **Głos** i wybierz **Turn voice off** (wyłącz głos). Dopóki jest wyłączona, nic nie jest czytane na głos.
 
@@ -33,8 +33,8 @@ Marinara trzyma osobny zapisany profil dla każdego źródła: jego klucz, adres
 
 Jeśli masz już dodane konto **Audio** (zobacz [Obsługiwani dostawcy AI](../connections/providers-reference.md#audio)), nie musisz ponownie wpisywać jego danych. Pojawia się na liście **Source** w grupie **Audio providers** (dostawcy audio), z typem źródła w nawiasie.
 
-1. Kliknij wiersz **Głos** w sekcji **Domyślne** i wybierz model.
-2. Wybierz jego głosy i pozostałe ustawienia opisane niżej.
+1. Kliknij **Głos** na stronie **Zadania** i wybierz model.
+2. Kliknij **Ustawienia głosu** u dołu okna. Wybierz głosy i pozostałe ustawienia.
 
 Marinara używa wtedy adresu, klucza, modelu i wartości **Request timeout (seconds)** (limit czasu żądania w sekundach) tego konta, więc sekcja ukrywa te pola. Klucz zostaje w koncie: nigdy nie jest kopiowany do sekcji ani wysyłany do przeglądarki. Zmiany w koncie, na przykład nowy klucz, działają od razu.
 
@@ -46,7 +46,7 @@ Jeśli wybrane konto zostanie usunięte albo nie da się go użyć, sekcja pokaz
 
 Pomiń ten krok, jeśli wybrano konto Audio. Te dane pochodzą z konta.
 
-1. Sprawdź pole **Base URL** (adres bazowy). Każde źródło wpisuje tu wartość domyślną (tabela niżej). Zmieniaj ją tylko przy korzystaniu z serwera proxy albo z serwera uruchamianego samodzielnie.
+1. Sprawdź pole **Adres**. Każda usługa wpisuje tu wartość domyślną (tabela niżej). Zmieniaj ją tylko przy korzystaniu z serwera proxy albo z serwera uruchamianego samodzielnie. Dla **Zgodne z OpenAI** adres może wskazywać `/v1` serwera albo pełny URL mowy zakończony na `/audio/speech`.
 2. Wklej klucz w pole **API key**. Żeby zachować dotychczasowy klucz, zostaw zamaskowane kropki. Żeby go usunąć, wyczyść pole.
 3. Sprawdź pole **Model**. Każde źródło wpisuje tu model domyślny. Można wpisać inny model obsługiwany przez usługę.
 
@@ -63,9 +63,23 @@ W przypadku źródła **ElevenLabs** lista **Model** wczytuje modele mowy dostę
 
 PocketTTS nie jest wbudowany w aplikację Marinara Engine. Zainstaluj osobno [oficjalny serwer PocketTTS](https://github.com/kyutai-labs/pocket-tts) i uruchom go poleceniem `uvx pocket-tts serve`. Marinara nie pobiera go ani nim nie zarządza. Oficjalny serwer używa `http://localhost:8000`. Zostaw tę wartość **Base URL**, chyba że zmienisz host lub port. Marinara wykrywa oficjalne wieloczęściowe API `/tts`. Własne adresy [adaptera PocketTTS zgodnego z OpenAI](https://github.com/teddybear082/pocket-tts-openai_streaming_server) nadal działają.
 
+### Własny serwer mowy
+
+Wybierz **Własny serwer mowy**, jeśli uruchamiasz serwer mowy przyjmujący format mowy OpenAI, taki jak Kokoro lub AllTalk. Marinara go nie instaluje ani nie uruchamia.
+
+1. Kliknij **Połączenia** na górnym pasku, a potem **Dodaj**.
+2. Kliknij **Głos** wśród przycisków typów, a potem **Własny serwer mowy**. Ma tag **Samodzielnie hostowane**.
+3. Wpisz adres w polu **Adres serwera**. Może to być adres `/v1` serwera, taki jak `http://localhost:8880/v1`, albo pełny URL mowy zakończony na `/audio/speech`.
+4. Jeśli serwer wymaga klucza, wklej go w pole **Klucz API (opcjonalnie)**. Kliknij **Połącz**.
+5. Pod **Znaleziono u dostawcy … – użyj do:** zaznacz **Głos**, a potem kliknij **Gotowe**.
+
+Adres zakończony na `/audio/speech` jest używany do mowy dokładnie tak, jak go wpiszesz. Do ścieżki każdego innego adresu dopisywane jest `/audio/speech`. Parametry zapytania, takie jak `?api-version=2`, pozostają w każdym żądaniu. Lista głosów i lista modeli pochodzą z tego samego serwera.
+
+Jeśli to nie zadziałało: błąd "TTS provider unreachable" oznacza, że Marinara nie mogła połączyć się z serwerem. Sprawdź, czy serwer działa i czy **Adres serwera** zawiera właściwy host i port.
+
 ### Limit czasu żądania
 
-Marinara czeka na każdą wypowiadaną kwestię do 60 sekund. Serwer głosu działający na twoim komputerze, zwłaszcza na laptopie, może potrzebować więcej czasu na długą kwestię. Zwiększ **Limit czasu żądania (sekundy)** w sekcji **Więcej** w **Ustawienia głosu** (zębatka wiersza **Głos** w sekcji **Domyślne**). Zakres wynosi od 10 do 3 600 sekund.
+Marinara czeka na każdą wypowiadaną kwestię do 60 sekund. Serwer głosu działający na twoim komputerze, zwłaszcza na laptopie, może potrzebować więcej czasu na długą kwestię. Zwiększ **Limit czasu żądania (sekundy)** w sekcji **Więcej** w **Ustawienia głosu** (otwórz **Głos** na stronie **Zadania**, a potem **Ustawienia głosu**). Zakres wynosi od 10 do 3 600 sekund.
 
 Konto Audio ma własne pole **Request timeout (seconds)** pod polem **Default voice** (domyślny głos) w swoim edytorze. Czaty, które mówią przez konto Audio, także wybrane jako **Source**, używają tego limitu. Limit z sekcji dotyczy mowy z jej własnych ustawień, w tym przycisku **Preview**. Jeśli kwestia trwa zbyt długo, komunikat błędu podaje, ile sekund Marinara czekała i które ustawienie trzeba zwiększyć.
 
@@ -96,9 +110,14 @@ Postać bez własnego głosu korzysta z głosu karty o pasującej nazwie, na prz
 Narracja to tekst, którego nie wypowiada żadna konkretna postać, na przykład opis sceny albo kwestie mistrza gry.
 
 1. W ramce **Narrator voice** (głos narratora) włącz **Use separate narrator voice** (osobny głos narratora).
-2. Wybierz głos.
+2. Zostaw **Źródło głosu narratora** na **Takie samo jak dla głosów postaci** albo wybierz inny model głosu do narracji.
+3. Wybierz głos.
 
-Aplikacja używa go, gdy mówiącym w danej kwestii jest Narrator, GM, Game Master albo System, w wiadomościach trybu Roleplay i trybu Conversation, a także w narracji trybu Game Mode bez wskazanego mówcy. Przy źródle ElevenLabs wybierz tu głos narratora. Jeśli zostawisz to pole puste, narracja korzysta z głosu zastępczego tylko wtedy, gdy ustawiony jest głos globalny.
+Aplikacja używa go, gdy mówiącym w danej kwestii jest Narrator, GM, Game Master albo System, w wiadomościach trybu Roleplay i trybu Conversation, w narracji oddzielonej od dialogów przez **Rozpoznawanie mówiących w trybie Roleplay**, a także w narracji trybu Game Mode bez wskazanego mówcy. Przy źródle ElevenLabs wybierz tu głos narratora. Jeśli zostawisz to pole puste, narracja korzysta z głosu zastępczego tylko wtedy, gdy ustawiony jest głos globalny.
+
+**Źródło głosu narratora** zawiera modele głosu z twoich kont Audio i usługi głosowe, które selektor **Głos** oznacza jako **To urządzenie**, takie jak **Lokalny PocketTTS** oraz, po pobraniu wbudowanego modelu głosu, **Wbudowany model (TTS)**. Narracja korzysta wtedy z tego źródła i głosu wybranego pod nim, a postacie i persony zachowują główny model głosu. Na przykład wbudowany model może czytać narrację za darmo, a ElevenLabs – dialogi. Jeśli zostawisz pole głosu puste, narracja używa domyślnego głosu tego źródła. ElevenLabs nie ma własnego głosu domyślnego, więc wybierz tu głos albo ustaw **Domyślny głos** w jego modelu. Bez niego narracja wraca do modelu głosów postaci.
+
+Jeśli to konto zostanie usunięte albo źródło przestanie być dostępne, na przykład po usunięciu wbudowanego modelu, narracja wraca do modelu głosów postaci i głosu narratora. **Ustawienia głosu** informują o tym pod **Źródło głosu narratora**, dopóki nie wybierzesz innego źródła.
 
 ### Losowe głosy postaci NPC (tylko w trybie Game Mode)
 
@@ -138,6 +157,16 @@ Automatyczne odtwarzanie uruchamia się raz, przy najnowszej odpowiedzi, w chwil
 
 W trybie Roleplay przygotowanie głosu zaczyna się zaraz po zapisaniu głównej odpowiedzi. Jeśli włączony agent przepisuje odpowiedź, na przykład Prose Guardian, Marinara czeka na ostateczny tekst.
 
+### Efekty dźwiękowe w trybie Roleplay
+
+Gdy automatyczne odtwarzanie albo **Czytaj na głos** czyta odpowiedź w trybie Roleplay, każdy dźwięk z funkcji **Sygnały dźwiękowe** odtwarza się tam, gdzie postać go wpisała, między dwiema wypowiadanymi kwestiami. Kwestia z dźwiękiem pośrodku jest czytana w dwóch częściach, z dźwiękiem między nimi. Następna kwestia nie czeka na zakończenie dźwięku.
+
+- Jeśli dźwięk jest jeszcze tworzony, odczyt czeka na niego do 20 sekund. Jeśli tworzenie się nie uda, odczyt trwa dalej bez dźwięku.
+- Przy włączonym **Czytaj tylko dialogi** dźwięk z nieodczytywanej narracji odtwarza się przed następną wypowiadaną kwestią.
+- Starsze odpowiedzi nie zapisywały położenia dźwięków, więc **Czytaj na głos** czyta je bez dźwięków.
+
+Gdy nic nie czyta odpowiedzi, każdy dźwięk odtwarza się, gdy tylko jest gotowy.
+
 ### Filtry tekstu i wskazówki dotyczące emocji
 
 Te filtry działają przy ręcznym i automatycznym odtwarzaniu, także dla narracji Game i rozpoznawania mówców w trybie Roleplay. Bloki kodu są domyślnie pomijane. Pozostałe dwa filtry są początkowo wyłączone.
@@ -153,6 +182,7 @@ Włącz **Roleplay speaker extractor** (rozpoznawanie mówców w trybie Roleplay
 Kiedy TTS jest włączony, na pasku narzędzi pod każdą wiadomością postaci lub narratora pojawia się przycisk **Speak** (ikona mikrofonu).
 
 - Kliknij **Speak**, żeby odczytać wiadomość. W czasie pobierania dźwięku przycisk pokazuje stan wczytywania.
+- Przy włączonym **Rozpoznawanie mówiących w trybie Roleplay** przycisk **Czytaj na głos** przy odpowiedzi w trybie Roleplay najpierw pyta moduł rozpoznawania, kto wypowiada każdą kwestię, chyba że zrobiło to już automatyczne odtwarzanie. To jedno dodatkowe żądanie, a stan wczytywania obejmuje czas oczekiwania.
 - Kliknij go ponownie w trakcie odtwarzania, żeby przerwać. Podpowiedź brzmi wtedy **Stop speaking**.
 - Wiadomość bez tekstu do odczytania, na przykład sam obrazek, pokazuje **No dialogue to speak** i pozostaje nieaktywna.
 
@@ -176,12 +206,12 @@ Jeśli głos przekręca nazwę postaci albo persony, uzupełnij pole **Phonetic 
 
 ## Rozwiązywanie problemów
 
-- **Nic nie jest odczytywane**: sprawdź, czy wiersz **Głos** w sekcji **Domyślne** nie jest ustawiony na **Wyłączone**. Potem sprawdź właściwy przełącznik **Auto-play** albo użyj przycisku **Speak** przy wiadomości.
+- **Nic nie jest odczytywane**: sprawdź, czy zadanie **Głos** na stronie **Zadania** nie jest ustawione na **Wyłączone**. Potem sprawdź właściwy przełącznik **Auto-play** albo użyj przycisku **Speak** przy wiadomości.
 - **Sekcja pokazuje Missing Audio provider**: konto wybrane jako **Source** zostało usunięte albo nie da się go użyć. Wybierz inne źródło. Zobacz [Korzystanie z połączenia Audio](#use-a-voice-model-from-an-account).
 - **Brak głosów na liście**: zapisz sekcję z włączonym TTS i poprawnym kluczem, a potem kliknij **Refresh voices from provider**. Oficjalny serwer PocketTTS korzysta z wbudowanej listy aplikacji Marinara Engine. W przypadku zgodnego adaptera PocketTTS sprawdź, czy `<Base URL>/v1/voices` odpowiada.
 - **ElevenLabs nie mówi**: wybierz prawdziwy głos, a nie tekst zastępczy "Select an ElevenLabs voice". Sprawdź, czy w polu **Model** jest model mowy, a nie model projektowania głosu z `ttv` w identyfikatorze.
 - **Kwestia urywa się z komunikatem "No audio after 60 s"**: serwer głosu potrzebuje więcej czasu. Zwiększ **Request timeout (seconds)** w miejscu wskazanym w komunikacie. Zobacz [Limit czasu żądania](#request-timeout).
-- **Własny serwer pod adresem lokalnym jest blokowany**: włącz `TTS_LOCAL_URLS_ENABLED` w pliku `.env`. Dzięki temu Marinara sięgnie po adres lokalny lub prywatny w przypadku serwerów zgodnych z OpenAI albo serwerów w stylu ElevenLabs. Źródło PocketTTS tego nie potrzebuje. Zobacz [Konfiguracja serwera](../CONFIGURATION.md).
+- **Własny serwer pod adresem lokalnym jest blokowany**: włącz `TTS_LOCAL_URLS_ENABLED` w pliku `.env`. Dzięki temu Marinara sięgnie po adres lokalny lub prywatny w przypadku serwerów w stylu ElevenLabs. PocketTTS i serwery zgodne z OpenAI, takie jak **Własny serwer mowy**, tego nie potrzebują. Zobacz [Konfiguracja serwera](../CONFIGURATION.md).
 - **Szybki test**: kliknij **Preview** w sekcji, żeby odtworzyć krótką próbkę z bieżącymi ustawieniami.
 
 ## Odniesienie: muzyka, efekty dźwiękowe i Gacha Forge
@@ -190,13 +220,13 @@ Te sekcje dotyczą zaawansowanych konfiguracji.
 
 ### Muzyka i efekty dźwiękowe Game na zgodnym serwerze audio
 
-1. W panelu **Connections** otwórz konto **Music & Sound Effects** (muzyka i efekty dźwiękowe) przez **Edit model** (edycja modelu) i wybierz **Custom compatible server** (własny zgodny serwer). Lista **Dodaj połączenie** nie zawiera pozycji dla tego typu konta. Takie konto powstaje przy aktualizacji albo przez import (zobacz [opis kont](../connections/providers-reference.md#music--sound-effects)).
-2. Wpisz adres, klucz i model serwera muzyki lub efektów dźwiękowych.
+1. W **Biblioteka → Połączenia → Nowe połączenie** kliknij **Muzyka**, a potem **Własny serwer muzyki**. Wpisz **Adres serwera** i klucz, a potem kliknij **Połącz**. Otwiera się edytor modelu konta. Aby zamiast tego zmienić istniejące konto **Muzyka i efekty dźwiękowe**, otwórz je przez **Edytuj model** i wybierz **Własny zgodny serwer**.
+2. Sprawdź adres i klucz, a następnie wpisz model serwera muzyki lub efektów dźwiękowych.
 3. Ustaw **Generation API format** (format API generowania) i wpisz ścieżki endpointów udostępnianych przez serwer. Pusta ścieżka oznacza, że dana funkcja jest niedostępna.
 4. Włącz **Music generation** (generowanie muzyki), **Sound-effect generation** (generowanie efektów dźwiękowych) albo oba przełączniki.
 5. Wybierz to konto podczas konfiguracji gry albo w jej ustawieniach audio. W sekcji TTS pozostaw osobno wybrane konto do mowy.
 
-Ścieżki endpointów są dopisywane do Base URL konta. Dla `http://localhost:8002/v1` użyj `chat/completions`, aby otrzymać `/v1/chat/completions`. Lokalne endpointy HTTP wymagają `TTS_LOCAL_URLS_ENABLED=true` w `.env`, tak jak inne lokalne żądania do zgodnych serwerów audio.
+Ścieżki endpointów są dopisywane do Base URL konta. Dla `http://localhost:8002/v1` użyj `chat/completions`, aby otrzymać `/v1/chat/completions`. Lokalne endpointy HTTP wymagają `TTS_LOCAL_URLS_ENABLED=true` w `.env`.
 
 Obsługiwane są dwa formaty API:
 

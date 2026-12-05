@@ -11,7 +11,7 @@ Bevor du anfängst: Dein Chat braucht ein Modell. Siehe [Verbindung zu einem KI-
 
 Deine Nachricht erscheint, dann erscheint die Antwort während des Schreibens im Tempo, das unter **Streaming-Geschwindigkeit** eingestellt ist. Pro Chat kann immer nur eine Antwort gleichzeitig entstehen. Während eine Antwort streamt, wird **Send** zur Stopp-Schaltfläche.
 
-Wenn es nicht funktioniert hat: Ist für den Chat kein Modell eingestellt, schlägt die Antwort sofort fehl, mit dem Hinweis, dass keine Verbindung eingerichtet ist. Wähl eine in den [Chat Settings](chat-settings.md).
+Wenn es nicht funktioniert hat: Ist für den Chat kein Modell eingestellt, schlägt die Antwort sofort fehl, mit dem Hinweis, dass keine Verbindung eingerichtet ist. Wähl eine in den [Chat-Einstellungen](chat-settings.md).
 
 ### Send on Enter
 
@@ -27,13 +27,13 @@ Bei Roleplay ist die Einstellung standardmäßig aus, weil Roleplay-Nachrichten 
 
 ## Bilder und Dateien anhängen
 
-1. Tipp in der Eingabeleiste auf die Büroklammer.
+1. Tippe auf die Büroklammer in der Eingabeleiste. Auf dem Telefon werden die Büroklammer und die Schaltfläche **Modell und Persona** beim Tippen zu einer Pfeilschaltfläche zusammengefasst, damit mehr Platz für deinen Text bleibt. Tippe auf den Pfeil, um sie wieder einzublenden.
 2. Wähl eine Datei. Sie erscheint als kleiner Chip über dem Eingabefeld.
 3. Sende wie gewohnt.
 
 Marinara akzeptiert Bilder, PDF-Dateien und reine Textdateien (`.txt`, `.md`, `.markdown`, `.json`, `.jsonl`, `.csv`, `.log`, `.xml`, `.yaml`, `.yml`). Jede Datei darf höchstens 20 MB groß sein. Eine größere Datei oder einen nicht unterstützten Typ lehnt Marinara mit einem Hinweis ab.
 
-Ein Bild sieht ein Modell nur, wenn es Bilder verarbeiten kann (Vision). Bei einem reinen Textmodell schalte **Image captioning** (Bildbeschreibung) unter **Chat Settings → Advanced Parameters** ein. Standardmäßig ist es aus. Marinara beschreibt dann jedes Bild mit einem Modell deiner Wahl in Textform und schickt diese Beschreibung statt des Bildes.
+Ein Bild sieht ein Modell nur, wenn es Bilder verarbeiten kann (Vision). Bei einem reinen Textmodell schalte **Image captioning** (Bildbeschreibung) unter **Chat-Einstellungen → Advanced Parameters** ein. Standardmäßig ist es aus. Marinara beschreibt dann jedes Bild mit einem Modell deiner Wahl in Textform und schickt diese Beschreibung statt des Bildes.
 
 ## Ein Galerie-Bild in einer Nachricht anzeigen
 
@@ -89,11 +89,15 @@ In Roleplay startet ein leeres **Send** auch dann eine komplett neue Antwort, we
 
 ## Wenn ein Fehler bei der Generierung erscheint
 
-Bei einer fehlgeschlagenen Antwort erscheint unten am Bildschirm für etwa 15 Sekunden ein Toast (eine kurze Einblendung). Du kannst seinen Text kopieren. Manche Fehler formuliert Marinara in einen nächsten Schritt um:
+Schlägt eine Antwort fehl, erscheint unten am Bildschirm für ein paar Sekunden ein Toast (eine kurze Pop-up-Nachricht), und deine Nachricht bekommt die Zeile **Fehlgeschlagen · Wiederholen**. Klick auf **Fehlgeschlagen**, um den Grund noch einmal zu sehen, oder auf **Wiederholen**, um die Antwort erneut anzufordern. Du kannst den Text des Toasts kopieren.
+
+Liegt das Problem bei der Verbindung des Chats (ihr Server ist nicht erreichbar, hat den Key abgewiesen oder das Konto hat kein Guthaben mehr), erklärt der Toast das in einem Satz. Seine Schaltfläche **Verbindung öffnen** öffnet die Seite dieser Verbindung.
+
+Einige andere Fehler formuliert Marinara als nächsten Schritt:
 
 | Ursache | Was der Toast dir sagt |
 | --- | --- |
-| Das Modell lehnt einen Parameter ab, den es nicht unterstützt | Öffne **Chat Settings → Advanced Parameters** und schalte **Send** für diesen Parameter aus. |
+| Das Modell lehnt einen Parameter ab, den es nicht unterstützt | Öffne **Chat-Einstellungen → Advanced Parameters** und schalte **Send** für diesen Parameter aus. |
 | Das Modell verlangt einen Parameter, der aus ist | Schalte **Send** an derselben Stelle wieder ein. |
 | Die Antwort kam leer zurück | Sende deine Nachricht noch einmal. |
 | Es entsteht bereits eine Antwort | Warte oder stopp sie mit der Stopp-Schaltfläche. |

@@ -132,7 +132,7 @@ Dans une partie utilisant un ensemble de règles, comme 5e (SRD 5.1), les tests 
 
 ### Comment un tour avec des dés est raconté
 
-Quand le GM demande un test dans le texte, Marinara résout les dés et dispose de trois façons de terminer l'issue. Les trois se trouvent dans **Chat Settings → Function Calling** (réglages du chat → appels de fonctions).
+Quand le GM demande un test dans le texte, Marinara résout les dés et dispose de trois façons de terminer l'issue. Les trois se trouvent dans **Réglages du chat → Function Calling** (réglages du chat → appels de fonctions).
 
 | Réglage | Par défaut | Ce qui se passe |
 | --- | --- | --- |
@@ -160,7 +160,7 @@ Un test écrit sous aucune de ces formes revient au dernier comportement : rien 
 
 - **Narrate dice outcomes immediately** n'est pas utilisé tant que cette option est activée. Il reste visible mais désactivé, et sa valeur enregistrée est conservée pour le moment où tu désactiveras cette option.
 - Les tours existants ne changent pas. L'interrupteur ne concerne que les tours générés après son activation.
-- Un tour peut encore coûter plus d'une requête dans deux cas : **Enable Tool Use** (autoriser l'usage des outils) est activé et l'outil de dés figure dans ta liste d'outils (un appel d'outil coûte un aller-retour complet supplémentaire), ou un **Game tool provider** (fournisseur des outils du jeu) autre que **Same as narrator** (comme le narrateur) est défini (il fait toujours une requête de planification).
+- Un tour peut encore coûter plus d'une requête dans deux cas : **Autoriser le modèle à utiliser des outils** (autoriser l'usage des outils) est activé et l'outil de dés figure dans ta liste d'outils (un appel d'outil coûte un aller-retour complet supplémentaire), ou un **Game tool provider** (fournisseur des outils du jeu) autre que **Same as narrator** (comme le narrateur) est défini (il fait toujours une requête de planification).
 - Quand quelque chose ne peut pas être lancé, un court avis remplace le nombre, jamais une valeur inventée. **Logs** indique ce qui a été omis.
 - Pendant l'écriture du tour, les espaces réservés et les blocs de branches sont retenus hors du texte en streaming (l'affichage au fil de l'écriture) : tu ne vois donc jamais un nombre changer.
 

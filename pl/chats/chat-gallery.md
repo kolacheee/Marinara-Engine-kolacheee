@@ -44,7 +44,6 @@ Możesz ponownie wygenerować obraz bez ponownego generowania odpowiedzi, do kt�
 
 Nowy obraz staje się wybraną wersją wiadomości. Starsze wyniki pozostają w jednym kafelku Gallery z licznikiem wersji. Każda wersja zachowuje prompt, negatywny prompt i zapisane dane generowania. Wysyłane są obecne awatary, potem obrazy wpisów lorebooka użyte pierwotnie. Stability AI, Arli AI, SD Web UI i Draw Things nie dostają obrazów wpisów. Brak dawnych promptów negatywnych lub postaci sygnalizuje edytor.
 
-<a id="image-versions"></a>
 ### Wersje obrazu
 
 Otwórz stos, aby wybrać wersję. W Gallery strzałki lewo/prawo, klawisze i poziome gesty zmieniają kafelki. Otwarcie z wiadomości pozostaje w tym stosie. Kontrolki góra/dół, klawisze i pionowe gesty na obrazie zmieniają wersje. Najpierw oddal obraz. Przewijanie promptu nie zmienia wersji.

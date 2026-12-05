@@ -6,14 +6,14 @@ HUD(heads-up display)는 Roleplay(롤플레이) 채팅에서 이야기의 실시
 
 ## HUD 켜기
 
-1. 채팅 안의 슬라이더 버튼으로 **Chat Settings**(채팅 설정)를 여세요.
-2. **Agents**(에이전트)로 이동해 **Enable Agents**(에이전트 활성화)를 켜세요.
+1. 오른쪽 위의 **Chat settings**(채팅 설정)를 여세요.
+2. **Agents**(에이전트)로 이동해 **Enable agents**(에이전트 활성화)를 켜세요.
 3. 스위치 아래 목록에서 에이전트를 추가하세요. 기본 HUD라면 먼저 **World State**를 추가하세요. 더 많이 보려면 **Persona Stats**, **Character Tracker**, **Quest Tracker**를 추가하세요.
 4. 메시지를 보내세요.
 
 답변이 끝나면 트래커가 나타납니다. 휴대폰에서는 **World State** 버튼이 보입니다. 컴퓨터에서는 **Tracker Panel**(트래커 패널)이나 **Trackers**(트래커) 창이 보입니다(아래 참고). 어떤 에이전트가 어떤 위젯을 채우는지는 위젯 표에 정리되어 있습니다.
 
-작동하지 않는 경우: 켜진 트래커 에이전트가 없으면 HUD에 위젯이 나타나지 않습니다. **Enable Agents**가 켜져 있는지 확인하세요.
+작동하지 않는 경우: 켜진 트래커 에이전트가 없으면 HUD에 위젯이 나타나지 않습니다. **Enable agents**가 켜져 있는지 확인하세요.
 
 ## HUD가 나타나는 곳
 
@@ -21,7 +21,7 @@ HUD(heads-up display)는 Roleplay(롤플레이) 채팅에서 이야기의 실시
 
 컴퓨터에서는 같은 트래커가 두 곳 중 한 곳에 나타납니다.
 
-- **Tracker Panel**: 메시지 옆의 측면 패널입니다. 기본적으로 켜져 있습니다. **Chat Settings** 제목 표시줄의 주사위 버튼으로 켜고 끕니다.
+- **Tracker Panel**: 메시지 옆의 측면 패널입니다. 기본적으로 켜져 있습니다. **Chat settings** 제목 표시줄의 주사위 버튼으로 켜고 끕니다.
 - **Trackers** 창: Tracker Panel이 꺼져 있을 때 트래커를 담는 이동 가능한 창입니다.
 
 한 번에 둘 중 하나만 사용합니다. [Tracker Panel](#the-tracker-panel)과 [Trackers 창](#the-trackers-window)을 참고하세요.
@@ -79,7 +79,7 @@ HUD(heads-up display)는 Roleplay(롤플레이) 채팅에서 이야기의 실시
 
 다음 메시지를 기다리지 않고 트래커를 바로 갱신하려면 트래커 안의 원형 화살표 버튼을 클릭하세요. 가장 최근 턴에 대해 그 트래커만 다시 실행합니다. 툴팁에는 **Re-run world state tracker only**(월드 트래커만 재실행)처럼 트래커 이름이 들어갑니다.
 
-요청할 때만 트래커가 실행되게 하려면 **Chat Settings → Agents → Trackers Control**(채팅 설정 → 에이전트 → 트래커 제어)을 열고 **Individual tracker schedule**(개별 트래커 스케줄)에서 그 트래커를 켜세요. 수동 트래커는 답변마다 실행되지 않습니다. 예전 **Manual Trackers** 스위치를 켜 두었던 채팅에서는 그곳의 트래커가 모두 켜진 상태로 표시됩니다.
+요청할 때만 트래커가 실행되게 하려면 **Chat settings → Agents → Trackers Control**(채팅 설정 → 에이전트 → 트래커 제어)을 열고 **Individual tracker schedule**(개별 트래커 스케줄)에서 그 트래커를 켜세요. 수동 트래커는 답변마다 실행되지 않습니다. 예전 **Manual Trackers** 스위치를 켜 두었던 채팅에서는 그곳의 트래커가 모두 켜진 상태로 표시됩니다.
 
 수동 트래커가 하나라도 있으면 새로고침 버튼이 나타납니다. 휴대폰에서는 HUD 줄에, 컴퓨터에서는 Trackers 창 제목 옆에 있습니다. 이 버튼을 클릭하면 현재 턴에 대해 수동 트래커를 실행합니다.
 
@@ -99,7 +99,7 @@ HUD(heads-up display)는 Roleplay(롤플레이) 채팅에서 이야기의 실시
 - **Lock**(잠금): 창 이동과 크기 변경을 막고 버튼 위치도 고정합니다. 버튼으로 창을 여는 것은 그대로 됩니다.
 - **Close**(닫기): 창을 이동 가능한 **Trackers** 버튼으로 줄입니다.
 
-Chat Settings의 **Reset View**(보기 초기화)는 저장된 배치를 지우고 공간에 맞춰 처음 표시할 창이나 버튼을 고릅니다.
+Chat settings의 **Reset view**(보기 초기화)는 저장된 배치를 지우고 공간에 맞춰 처음 표시할 창이나 버튼을 고릅니다.
 
 트래커마다 접을 수 있는 섹션이 있습니다. 헤더를 클릭하면 작은 미리보기로 접히고, 다시 클릭하면 열립니다. Marinara는 어떤 섹션을 접었는지 기억합니다.
 
@@ -111,7 +111,7 @@ Chat Settings의 **Reset View**(보기 초기화)는 저장된 배치를 지우�
 
 **Tracker Panel**은 같은 데이터를 보여 주는 더 큰 측면 패널입니다. 캐릭터 초상화와 속마음도 보여 줍니다.
 
-1. **Chat Settings**를 여세요.
+1. **Chat settings**를 여세요.
 2. 제목 표시줄에서 고정과 잠금 옆에 있는 **Tracker Panel** 버튼(주사위)을 클릭하세요. 패널이 켜져 있는 동안 버튼이 강조됩니다.
 3. 다시 클릭하면 패널이 숨겨집니다. 그러면 컴퓨터에서는 트래커가 Trackers 창에 표시됩니다.
 

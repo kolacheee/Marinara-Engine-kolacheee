@@ -12,7 +12,7 @@ La app siempre se encarga del dibujo. Tu tema no dibuja nada. Establece unos cua
 
 ### En interiores, el clima se queda afuera
 
-Cuando la historia transcurre en un interior, como una posada, un dormitorio o una habitación de World Maps, la app no muestra lluvia por toda la pantalla. Solo mantiene el color del clima y el destello de los relámpagos, y la habitación sigue seca. La app deduce si estás "dentro" a partir de la ubicación de World State ("Tideglass Inn, Brinewatch") o del tipo de lugar de World Maps. Cuando no puede determinarlo, dibuja el clima como siempre. Con **Weather Versions of Backgrounds** (Versiones de fondos según el clima) activado (consulta [Versiones de fondos según el clima](../media/scene-backgrounds.md#weather-versions-of-backgrounds)), la propia imagen de fondo muestra la lluvia en las ventanas, y el clima en movimiento vuelve, dibujado solo sobre el vidrio de las ventanas. El aspecto del clima de tu tema también se aplica allí.
+Cuando la historia transcurre en un interior, como una posada, un dormitorio o una habitación de World Maps, la app no muestra lluvia por toda la pantalla. Solo mantiene el color del clima y el destello de los relámpagos, y la habitación sigue seca. La app deduce si estás "dentro" a partir de la ubicación de World State ("Tideglass Inn, Brinewatch") o del tipo de lugar de World Maps. Cuando no puede determinarlo, dibuja el clima como siempre. Con **Versiones de fondos según el clima** activado (consulta [Versiones de fondos según el clima](../media/scene-backgrounds.md#weather-versions-of-backgrounds)), la propia imagen de fondo muestra la lluvia en las ventanas, y el clima en movimiento vuelve, dibujado solo sobre el vidrio de las ventanas. El aspecto del clima de tu tema también se aplica allí.
 
 ### El clima sin tema
 
@@ -23,7 +23,7 @@ Esta es una noche lluviosa sin tema: trazos finos y pálidos sobre un velo azul 
 No tienes que esperar a que llueva en la historia. Puedes establecer el clima por tu cuenta.
 
 1. Abre **Library → Settings → Appearance** (Biblioteca → Configuración → Apariencia), comprueba que **Dynamic weather effects** (Efectos de clima dinámicos: lluvia, nieve, niebla, etc.) esté activado (en **Effects**, Efectos) y que **Reduce Ambient Animations & Effects** (Reducir animaciones y efectos ambientales) esté desactivado.
-2. Abre un chat de Roleplay, abre **Chat Settings → Agents** (Ajustes del chat → Agentes) y activa **World State**.
+2. Abre un chat de Roleplay, abre **Ajustes del chat → Agentes** y activa **World State**.
 3. Abre el tracker **World State**. En una computadora, está en el Tracker Panel. En un teléfono, toca el botón **World State**.
 4. Haz clic en el valor **Weather** (Clima) y escribe una palabra de clima, como `heavy rain`. Haz clic en **Time** (Hora) y escribe `night`.
 5. El clima empieza de inmediato. Ahora el chat tiene su propia pestaña en la barra superior.
@@ -285,6 +285,7 @@ Tu tema cambia el aspecto del clima, nunca si las personas lo ven:
 - **Reduced paint effects** (Efectos de pintura reducidos) elimina el tinte y los brillos y dibuja menos partículas.
 - **Theme art strength** (Intensidad del arte del tema) desvanece el clima como el fondo, y **High contrast** (Alto contraste) lo mantiene tenue.
 - El clima se pausa mientras un panel, un editor o Mari cubre el chat, para ahorrar batería.
+- En un dispositivo lento, el clima reduce sus efectos en lugar de ralentizar la app: primero menos partículas, luego un lienzo más pequeño y lento y, por último, una imagen fija. Los teléfonos y las tabletas empiezan con un nivel menos. El dispositivo recuerda esto durante un día. Nunca desactiva el clima; eso sigue dependiendo de tu interruptor, y tus colores e imágenes se siguen aplicando en todos los niveles.
 
 ## Si no funcionó
 

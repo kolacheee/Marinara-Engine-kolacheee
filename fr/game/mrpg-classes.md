@@ -112,7 +112,7 @@ L'arme détermine les caractéristiques d'une attaque : un bâton, une baguette 
 
 **Compagnons apprivoisés.** Un Tracker peut apprivoiser une bête sauvage affaiblie pendant un combat. Elle rejoint ses compagnons, affichés dans l'onglet **Status**, jusqu'à un maximum de huit. Le compagnon actif renforce la caractéristique dans laquelle il excelle tant qu'une classe Tracker ou Huntsmaster est active, davantage pour les bêtes de haut niveau et d'élite. Quand l'étable est pleine, libère un compagnon pour garder le nouveau venu. Tu peux changer de compagnon hors combat.
 
-**Mort permanente.** Quand tu actives **Permadeath** (mort permanente), une option désactivée par défaut à l'étape **World** (monde) de l'assistant, un membre de l'équipe qui tombe au combat et n'est pas sauvé avant la fin disparaît définitivement. Quand cette option est désactivée, les personnages à terre se relèvent après le combat.
+**Mort permanente.** Quand tu actives **Permadeath** (mort permanente), une option désactivée par défaut sous **Monde** sur la page de configuration, un membre de l'équipe qui tombe au combat et n'est pas sauvé avant la fin disparaît définitivement. Quand cette option est désactivée, les personnages à terre se relèvent après le combat.
 
 ## Jets de compétence
 

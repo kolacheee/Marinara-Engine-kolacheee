@@ -6,10 +6,10 @@ Une fiche de personnage est un fichier unique qui contient un personnage : son n
 
 Avant de commencer : il te faut un fichier de fiche de personnage sur ton appareil. Pour trouver plutôt des fiches en ligne, voir [Card Browser](bot-browser.md).
 
-1. Clique sur **Characters** (personnages) dans la barre de navigation du haut. Si tu ne le vois pas, ouvre d'abord **More** (plus).
-2. Clique sur **Import** (importer) dans la barre d'outils (l'icône avec une flèche de téléchargement). La fenêtre **Import Character** (importer un personnage) s'ouvre.
+1. Ouvre **Bibliothèque**, puis **Personnages**.
+2. Clique sur **Importer** en haut. La fenêtre **Importer un personnage** s'ouvre.
 3. Règle les options d'import décrites plus bas. Elles s'appliquent à tous les fichiers de ce lot.
-4. Dépose tes fichiers sur la fenêtre, ou touche-la ou clique dessus pour ouvrir le sélecteur de fichiers de ton appareil. Tu peux choisir plusieurs fichiers, et leurs types peuvent être mélangés.
+4. Dépose tes fichiers sur la fenêtre, ou clique sur **Parcourir…** pour ouvrir le sélecteur de fichiers de ton appareil. Tu peux choisir plusieurs fichiers et mélanger les types. Pour importer depuis une page Chub ou JannyAI, colle plutôt son lien dans **Lien** et clique sur **Ouvrir** : la fiche s'ouvre dans [Parcourir en ligne](bot-browser.md#open-a-card-from-a-link), où **Importer** la télécharge.
 5. Attends la liste des résultats. Chaque fichier affiche une coche verte, ou une marque rouge avec une erreur. Le texte est `Imported "Name"`, `Imported "Name" with its embedded lorebook` ou `Imported "Name" without creating the embedded lorebook`.
 6. Retrouve le nouveau personnage dans **Characters**.
 
@@ -26,20 +26,24 @@ Un export Marinara conserve le plus de détails. Les autres types viennent de Si
 
 Si ça n'a pas marché : lis le message rouge à côté du fichier. Les autres fichiers du lot sont tout de même importés.
 
-<a id="import-options"></a>
-
 ### Options d'import
 
 | Option | Choix |
 | --- | --- |
-| **Imported card tags** (tags des fiches importées) | **All tags** (par défaut) : garde tous les tags. |
-| | **No tags** : ignore-les. |
+| **Tags de la fiche** | **Tous** (par défaut) : conserver tous les tags. |
+| | **Aucun** : les ignorer. |
 | | **Existing only** : garde les tags déjà présents dans ta bibliothèque. |
-| **Imported regex scripts** (scripts regex importés) | **Character only** (par défaut) : les règles s'exécutent pour ce personnage. |
+| **Scripts regex** | **Ce personnage** (par défaut) : les règles s'appliquent à ce personnage. |
 | | **Global** : les règles vont dans **Bibliothèque → Scripts regex** (**Presets → Regex** dans la disposition classique) et peuvent s'exécuter dans plusieurs chats. |
-| **Split description into fields** (répartir la description en champs) | Désactivée par défaut. Coche-la pour sortir de **Description** les passages de personnalité, d'apparence et autres annoncés par un intitulé, et placer chacun dans son propre champ. |
+| **Lorebooks** | **Demander** (par défaut) : demander quand une fiche contient un lorebook intégré. Voir ci-dessous. |
+| | **Tous** : importer aussi le lorebook de chaque fiche dans tes Lorebooks. |
+| | **Masqués** : importer le lorebook de chaque fiche sans l'afficher dans ta liste de Lorebooks. Il fonctionne toujours pour son personnage. |
+| | **Aucun** : garder les lorebooks uniquement dans les fiches. |
+| **Description** | **Répartir la description dans les champs**, désactivé par défaut. Coche cette option pour sortir de **Description** les passages annoncés par un intitulé, comme la personnalité ou l'apparence, et les placer dans leurs propres champs. |
 | **Import tags** (importer les tags) | **Tag imported** (activé par défaut) : ajoute le tag **Imported**. |
 | | **Tag source** (activé par défaut) : ajoute l'origine du fichier : **ST** pour une fiche SillyTavern, **CharX** pour un fichier `.charx`, **Marinara** pour un export Marinara. |
+
+Une fiche exportée par Marinara (tout fichier **Compatible** ou **Marinara Native**) ne reçoit aucun des deux tags quand tu la réimportes, puisque c'est ta propre fiche qui revient. L'indication sous les cases le précise. Les fiches du [navigateur de fiches](bot-browser.md) reçoivent toujours le tag de leur site.
 
 Les éléments importés conservent leur propre nom et leur propre description. Pour retrouver tout ce que tu as importé, choisis **Imported** dans le filtre **Tags** à côté de la recherche. Toutes les fenêtres d'import de la bibliothèque (Characters, Personas, Lorebooks, Presets) et celle d'import de chat ont les deux mêmes cases **Import tags**. Le [Bot Browser](bot-browser.md) utilise le nom du site comme origine, par exemple **Chub**.
 
@@ -49,10 +53,13 @@ Les scripts regex sont de petites règles de remplacement de texte. Garde **Char
 
 ### Fiches avec un lorebook intégré
 
-Un lorebook est un recueil de faits de contexte que l'IA consulte pendant un chat. Si une fiche en contient un, l'import s'interrompt et affiche **Embedded lorebook found**. Chaque fichier y est listé avec son nombre d'entrées. Choisis une option pour tout le lot :
+Un lorebook est un ensemble de faits de contexte que l'IA consulte pendant un chat. Si une fiche en contient un et que **Lorebooks** est réglé sur **Demander**, l'import s'interrompt et affiche **Lorebook intégré trouvé**. Chaque fichier est listé avec son nombre d'entrées. Choisis une option pour tout le lot :
 
-- **Import Lorebook** (importer le lorebook) crée aussi un lorebook Marinara autonome, lié au personnage.
-- **No Import** (ne pas importer) garde le lorebook uniquement à l'intérieur de la fiche.
+- **Importer le lorebook** crée aussi un lorebook Marinara indépendant, lié au personnage.
+- **Importer en masquant** le crée aussi, sans l'afficher dans ta liste de Lorebooks. Il fonctionne toujours pour son personnage. Choisis cette option si le lorebook ne concerne que ce personnage et que tu ne veux pas le voir parmi tes propres lorebooks.
+- **Ne pas importer** garde le lorebook uniquement dans la fiche.
+
+Pendant que l'import attend une réponse ici ou dans **Déjà dans ta bibliothèque**, les fichiers que tu déposes ou choisis ne sont pas perdus : la fenêtre indique combien attendent et ils sont importés dès ta réponse. Le récapitulatif compte ensuite tous les fichiers, avec les fiches ignorées (ou annulées) indiquées comme **Ignoré**, séparément des fiches importées.
 
 ### Importer un dossier SillyTavern complet
 
@@ -67,9 +74,9 @@ Quand l'auteur d'une fiche publie une nouvelle version, tu peux mettre à jour t
 1. Importe le nouveau fichier de fiche comme d'habitude (étapes ci-dessus).
 2. S'il ressemble à un personnage que tu as déjà, l'import s'interrompt sur **Déjà dans ta bibliothèque**. Marinara reconnaît une fiche téléchargée depuis la même page du Card Browser, ou portant le même nom et le même créateur. La raison s'affiche sous chaque choix.
 3. Pour chaque fiche, choisis une option :
-   - **Mettre à jour "Nom"** : mettre à jour ce personnage sur place (par défaut).
+   - **Mettre à jour "Name"** : mettre à jour ce personnage sur place. C'est l'option par défaut uniquement pour une fiche provenant de la même page du navigateur de fiches.
    - **Mettre à jour un autre personnage…** : choisir n'importe quel personnage dans une liste. Utilise cette option pour une fiche arrivée par un autre chemin, par exemple d'un site web à SillyTavern puis à Marinara, et dont le nom ou le créateur ne correspond donc plus.
-   - **Ajouter comme nouveau personnage** : garder les deux.
+   - **Ajouter comme nouveau personnage** : garder les deux. C'est l'option par défaut quand seuls le nom et le créateur correspondent, par exemple pour une fiche que tu as exportée toi-même : rien n'est donc écrasé sans ton choix.
    - **Passer cette fiche** : l'ignorer.
 4. Choisis si tu veux **Utiliser l'image de la nouvelle fiche**, et ce qu'il faut faire des **Notes du créateur** (voir ci-dessous).
 5. Clique sur **Continuer**. Si la fiche contient un lorebook intégré, l'étape suivante te demande quoi en faire comme d'habitude. Le lorebook lié au personnage mis à jour reçoit les nouvelles entrées, sans être copié une deuxième fois.
@@ -78,7 +85,7 @@ Quand l'auteur d'une fiche publie une nouvelle version, tu peux mettre à jour t
 ### Depuis l'éditeur de personnage
 
 1. Ouvre le personnage et enregistre d'abord les modifications éventuelles.
-2. Clique sur **⋯** à côté de **Enregistrer** et choisis **Mettre à jour depuis un fichier de fiche…**.
+2. Clique sur **⋯** en haut et choisis **Mettre à jour depuis un fichier de fiche…**.
 3. Choisis la fiche plus récente (.png, .json ou .charx), vérifie les choix et clique sur **Mettre à jour**.
 
 Pour un personnage téléchargé depuis le [Card Browser](bot-browser.md), le même menu propose **Rechercher une mise à jour**. Il ouvre la page de cette fiche dans le Card Browser, où tu peux comparer et importer la nouvelle version.
@@ -97,12 +104,12 @@ Les fiches importées avant cette fonctionnalité ne conservent pas leurs notes 
 
 ### Annuler une mise à jour
 
-Ouvre le personnage, trouve **Historique des versions** dans l'onglet **Métadonnées** et restaure la version d'avant la mise à jour. Voir [Historique des versions](creating-and-editing-characters.md#version-history).
+Ouvre le personnage, trouve **Historique des versions** sous **Détails** et restaure la version d'avant la mise à jour. Voir [Historique des versions](creating-and-editing-characters.md#version-history).
 
 ## Exporter un personnage
 
 1. Ouvre le personnage dans l'éditeur.
-2. Clique sur **…** dans l'en-tête, puis sur **Exporter le personnage**. La fenêtre **Export Character** s'ouvre.
+2. Clique sur **⋯** en haut, puis sur **Exporter le personnage**. La fenêtre **Exporter le personnage** s'ouvre.
 3. Choisis un format. Marinara télécharge le fichier.
 
 | Format | Ce que tu obtiens | Idéal pour |
@@ -111,9 +118,20 @@ Ouvre le personnage, trouve **Historique des versions** dans l'onglet **Métadon
 | **Compatible JSON** | Un fichier de fiche simple que les autres applications savent lire. Il abandonne les éléments propres à Marinara, comme les sprites et les images de la galerie. | Les autres applications qui lisent les fiches JSON. |
 | **Compatible PNG Card** | Une image de fiche avec les données intégrées à l'image. Elle emporte tes sprites, mais pas les images de la galerie. | Les applications et les sites qui attendent une fiche PNG, comme SillyTavern, Chub et Risu. |
 
+**Compatible PNG Card** utilise l'avatar tel que tu l'as recadré dans l'éditeur : le cadrage reste donc le même dans les autres applications. Sans recadrage, l'image entière est utilisée.
+
+Chaque format est créé à partir de la fiche enregistrée. Si l'éditeur contient des modifications non enregistrées, comme un recadrage que tu viens de définir, la fenêtre **Exporter le personnage** le signale et propose **Enregistrer les modifications** ; enregistre avant de choisir un format pour les inclure.
+
+Les deux formats **Compatible** omettent ce qui ne concerne que ta bibliothèque : la manière dont la fiche a été importée, sa provenance et l'interrupteur d'historique des versions. Le court **Résumé** de Marinara est placé dans l'extension Marinara de la fiche et revient quand tu importes le fichier dans Marinara.
+
+Si le personnage a un lorebook lié depuis **Lorebooks** qui n'est pas intégré à la fiche, le fichier ne le contiendra pas. La fenêtre **Exporter le personnage** le signale avant que tu choisisses un format :
+
+- Un lorebook de **personnage** peut accompagner la fiche : utilise d'abord **Intégrer à la fiche** dans la section **Lorebook** du personnage.
+- Un lorebook de **monde** (ou tout lorebook qui n'est pas un lorebook de personnage) est toujours lié, jamais intégré : aucun format ne le contient donc. La fenêtre propose pour chacun un bouton **Exporter**, qui le télécharge dans son propre fichier Compatible JSON à envoyer avec la fiche.
+
 Les deux formats **Compatible** ajoutent les champs **Backstory** (histoire du personnage) et **Appearance** (apparence) non vides à la **Description** standard, pour que les autres applications conservent ces informations. Ta fiche enregistrée ne change pas.
 
-L'[accueil interactif](interactive-onboarding.md) d'une fiche est conservé par **Marinara Native** et **Compatible PNG Card** : la fiche pose donc toujours ses questions quand quelqu'un l'importe dans Marinara. **Compatible JSON** le laisse de côté.
+La [Préparation du joueur](interactive-onboarding.md) d'une fiche est conservée par **Marinara Native** et **Compatible PNG Card** : la fiche pose donc toujours ses questions quand quelqu'un l'importe dans Marinara. **Compatible JSON** l'omet.
 
 ## Exporter plusieurs personnages d'un coup
 

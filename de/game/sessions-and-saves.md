@@ -23,7 +23,7 @@ In **Session** (Sitzung) beendest du Sitzungen, startest neue und liest deinen V
 3. **Session** öffnet sich am Computer als Fenster und am Handy als Panel über die ganze Breite. Die erste Zeile zeigt die aktuelle Sitzungsnummer und den Status.
 4. Es gibt zwei Tabs: **Session History** (Sitzungsverlauf) und **Journal**. Bleib für die Sitzungssteuerung auf **Session History**.
 
-Hast du dieses Fenster mit **Put back in Chat Settings** (zurück in die Chat-Einstellungen) verschoben, öffne stattdessen den Abschnitt **Session** in Chat Settings.
+Hast du dieses Fenster mit **Zurück in die Chat-Einstellungen verschieben** verschoben, öffne stattdessen den Abschnitt **Session** in Chat-Einstellungen.
 
 ## Eine Sitzung beenden
 
@@ -129,7 +129,7 @@ Wenn der GM etwas falsch macht, etwa beim Ruf eines NPC oder bei einer Quest, di
 
 Wenn es nicht funktioniert hat, nennt der Editor den Grund und behält deinen Entwurf, damit du ihn korrigieren kannst. Hat das Spiel dieselben Daten geändert, während du bearbeitet hast, wird das Speichern abgelehnt, damit es die Änderung des Spiels nicht rückgängig macht. **Reload** (neu laden) zeigt die Fassung des Spiels und verwirft deine Entwürfe.
 
-Diese Abschnitte kannst du ändern: **Party Cards**, **Party Sheet**, **NPCs**, **Journal**, **Player Notes**, **Inventory**, **Story**, **Session Summaries**, **World Edits** (Weltbearbeitungen), **Story Script** und **HUD Widgets**. Ein Abschnitt erscheint nur, wenn das Spiel diese Daten hat, ein Spiel ohne Welt hat also keine **World Edits**. Abschnitte wie **World**, **Maps & Position**, **Time, Weather & Morale**, **Combat** und **Settings** sind als **Read-only** markiert: Du kannst sie lesen und durchsuchen, aber das Spiel pflegt sie selbst. Einstellungen für Prompts, Bilder, Musik und Würfel änderst du in **Chat Settings** (Chat-Einstellungen).
+Diese Abschnitte kannst du ändern: **Party Cards**, **Party Sheet**, **NPCs**, **Journal**, **Player Notes**, **Inventory**, **Story**, **Session Summaries**, **World Edits** (Weltbearbeitungen), **Story Script** und **HUD Widgets**. Ein Abschnitt erscheint nur, wenn das Spiel diese Daten hat, ein Spiel ohne Welt hat also keine **World Edits**. Abschnitte wie **World**, **Maps & Position**, **Time, Weather & Morale**, **Combat** und **Settings** sind als **Read-only** markiert: Du kannst sie lesen und durchsuchen, aber das Spiel pflegt sie selbst. Einstellungen für Prompts, Bilder, Musik und Würfel änderst du in **Chat-Einstellungen**.
 
 Diese Regeln setzen die Prüfungen durch:
 

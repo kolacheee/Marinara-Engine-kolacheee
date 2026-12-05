@@ -4,32 +4,30 @@ Una entrada es un dato de un lorebook (libro de trasfondo), más las reglas que 
 
 Antes de empezar: crea un lorebook y ábrelo. Consulta [Visión general de los lorebooks](overview.md).
 
-## La pestaña Entries
+## La lista de entradas
 
-Abre un lorebook desde el panel **Lorebooks**. El editor tiene dos pestañas, **Overview** (Visión general) y **Entries** (Entradas). Haz clic en **Entries** para ver la lista. La insignia de la pestaña muestra cuántas entradas tienes.
+Abre un lorebook desde **Biblioteca → Lorebooks**. El lorebook se abre como una página: las entradas aparecen a la izquierda bajo **Entradas**, y la entrada que eliges se abre a la derecha (en un teléfono o una tableta en vertical, como una página independiente). No hay pestañas.
 
-La barra de herramientas tiene estos controles.
+Encima de la lista:
 
 - **Search entries…** (Buscar entradas…) filtra por nombre, palabras clave o contenido.
-- El menú de orden ofrece **Order**, **Entries**, **Name A→Z**, **Name Z→A**, **Tokens ↓**, **Keys ↓**, **Fired ↓**, **Newest** y **Oldest**. Las opciones ↓ ordenan de mayor a menor.
+- **Orden del prompt** abre el menú de ordenación: **Orden del prompt**, **Entradas**, **Nombre A→Z**, **Nombre Z→A**, **Tokens ↓**, **Claves ↓**, **Activaciones ↓**, **Más recientes** y **Más antiguos**. Las opciones ↓ ordenan de mayor a menor.
 - **Select** (Seleccionar) activa la selección múltiple, para que puedas copiar, mover o eliminar varias entradas.
-- **Add Folder** (Agregar carpeta) crea una carpeta (consulta [Carpetas de entradas](#entry-folders)).
-- **Add Entry** (Agregar entrada) agrega una entrada en blanco en la parte superior.
+- **Nueva carpeta** crea una carpeta (consulta [Carpetas de entradas](#entry-folders)).
+- **Nueva entrada** agrega una entrada vacía y la abre.
 
-Una línea debajo de la barra de herramientas muestra el número de entradas, el número de carpetas y el total estimado de tokens (fragmentos de texto) de todo el contenido de las entradas.
+La parte superior de la página muestra el número de entradas y el total estimado de tokens del contenido de todas las entradas.
 
 ## Agregar y editar una entrada
 
-1. Haz clic en **Add Entry**. Aparece una fila nueva.
-2. Escribe un nombre en la fila. Cada entrada necesita uno. El nombre es para ti y para la búsqueda, no para la IA.
-3. Haz clic en la fila, o en su flecha. Se abre un panel debajo de la fila con todos los campos.
-4. Escribe una palabra clave en **Primary Keys** (Palabras clave principales) y pulsa <kbd>Enter</kbd>. Después escribe el texto para la IA en **Content** (Contenido). Consulta [Contenido y palabras clave](#content-and-keys).
+1. Haz clic en **Nueva entrada**. Se abre una entrada nueva llamada **Entrada nueva** en el editor de entradas.
+2. Escribe un nombre en **Nombre**. Todas las entradas necesitan uno. El nombre es para ti y para la búsqueda, no para la IA.
+3. Escribe una clave en **Palabras clave principales** y pulsa <kbd>Enter</kbd>. Luego escribe el texto para la IA en **Contenido**. Consulta [Contenido y claves](#content-and-keys).
+4. Haz clic en **Guardar** en la parte superior. Hasta que lo hagas, arriba dice **Cambios sin guardar**. Si sales con cambios sin guardar, Marinara pregunta primero: **Guardar**, **No guardar** o **Seguir editando**.
 
-Los cambios se guardan solos. El panel muestra **Autosaving…** (Guardando automáticamente…), luego **Saving…** (Guardando…) y luego **Saved automatically** (Guardado automáticamente). Si un guardado falla, tu texto se queda y Marinara lo reintenta en tu siguiente edición.
+Para copiar una entrada, haz clic en **Duplicar la entrada** en la parte inferior del editor de entradas. Para eliminarla, haz clic en **Eliminar** allí y confirma.
 
-Para copiar una entrada, haz clic en **Duplicate entry** (Duplicar entrada) en su fila. Para quitarla, haz clic en **Delete entry** (Eliminar entrada) y confirma. En una computadora, estos botones aparecen cuando pasas el cursor sobre la fila.
-
-<a id="content-and-keys"></a>
+En el diseño clásico, las entradas son filas en la pestaña **Entradas**. Haz clic en **Nueva entrada**, escribe un nombre en la fila y luego haz clic en ella para abrir sus campos. Esos cambios se guardan solos: la fila muestra **Guardando automáticamente…**, después **Guardando…** y luego **Guardado automáticamente**. Si falla el guardado, tu texto se conserva y Marinara vuelve a intentarlo en tu siguiente edición.
 
 ### Contenido y palabras clave
 
@@ -109,7 +107,7 @@ Las entradas que comparten un nombre se unen según su **Order**, separadas por 
 
 ## Probabilidad y tiempos
 
-**Probability** (Probabilidad) es la probabilidad de que una entrada se dispare cuando sus palabras clave coinciden. El valor predeterminado es 100%. Pon 25% para una probabilidad de uno entre cuatro cada vez.
+**Probability** (Probabilidad) es la probabilidad de que una entrada se dispare cuando sus palabras clave coinciden. El valor predeterminado es 100%. Pon 25% para una probabilidad de uno entre cuatro cada vez. Cuando una entrada coincidió en la última respuesta pero falló su tirada, **Contexto activo** en **Ajustes del chat** la muestra bajo "no superaron sus tiradas de probabilidad en la última respuesta", con su probabilidad y las claves que coincidieron. **Prueba de palabras clave** y el escáner no hacen tiradas, así que la muestran como activada.
 
 Los campos de **Timing** (Tiempos) controlan el comportamiento a lo largo de varios mensajes. Los cuatro empiezan sin configurar, lo que significa desactivados.
 
@@ -120,9 +118,7 @@ Los campos de **Timing** (Tiempos) controlan el comportamiento a lo largo de var
 | **Delay** (Retraso) | No puede dispararse hasta que el chat lleve esta cantidad de mensajes. | Un giro con 20 permanece oculto al principio. |
 | **Ephemeral** (Efímero) | Se desactiva a sí misma después de esta cantidad de activaciones. 0 significa sin límite. | Una nota de introducción con 1 se dispara una vez. |
 
-**Sticky**, **Cooldown** y **Delay** cuentan mensajes. **Ephemeral** cuenta activaciones.
-
-<a id="decision-activation"></a>
+**Sticky**, **Cooldown** y **Delay** cuentan mensajes. **Ephemeral** cuenta activaciones. Regenerar una respuesta (un swipe nuevo) no cuenta para ninguno de ellos. Al regenerar la última respuesta, su swipe nuevo parte de los tiempos anteriores a esa respuesta, siempre que la respuesta haya registrado sus tiempos, y el chat conserva los tiempos del swipe que estás viendo. Cualquier otra repetición de la tirada conserva los tiempos actuales del chat: una respuesta anterior o una que no los haya registrado (una guardada antes de que se registraran estos datos, o una respuesta posterior a la primera en un turno que guardó varias, como las de quienes responden después en un chat grupal). Eliminar una respuesta revierte sus tiempos.
 
 ## Activación por Decision
 
@@ -218,7 +214,7 @@ Con **Recursive** (Recursivo) activado, Marinara vuelve a escanear el contenido 
 
 ## La herramienta Keyword test
 
-El panel **Keyword test** (Prueba de palabras clave), en la parte superior de la pestaña **Entries**, comprueba tus palabras clave sin un chat.
+El panel **Prueba de palabras clave** comprueba tus claves sin un chat. Ábrelo con **Prueba de palabras clave** encima de la lista de entradas (en el diseño clásico, en la parte superior de la pestaña **Entradas**).
 
 1. Expande **Keyword test**.
 2. Pega un párrafo de muestra o unos cuantos mensajes en el cuadro.
@@ -226,8 +222,6 @@ El panel **Keyword test** (Prueba de palabras clave), en la parte superior de la
 Las entradas que coincidirían reciben un acento verde y un chip **Would activate** (Se activaría). Las entradas **Constant** reciben un chip **Always active** (Siempre activa). Una línea de conteo muestra cuántas entradas habilitadas se activarían. El interruptor **Include other lorebooks** (Incluir otros lorebooks) también comprueba las entradas habilitadas de tus otros lorebooks.
 
 La prueba ignora los tiempos, la probabilidad, los filtros de personaje y de persona, y la coincidencia por significado, así que un chat real todavía puede diferir.
-
-<a id="entry-folders"></a>
 
 ## Carpetas de entradas
 
@@ -249,7 +243,7 @@ Las carpetas solo se muestran como grupos cuando ordenas por **Order** sin búsq
 | Una entrada nunca se dispara. | Dale palabras clave o hazla **Constant**. Comprueba que el lorebook esté habilitado y activo en el chat. |
 | Una palabra clave funcionaba y dejó de funcionar. | Marinara solo escanea los últimos mensajes (**Scan Depth**, Profundidad de escaneo; 2 de forma predeterminada). Sube **Scan Depth**, agrega **Sticky** o haz la entrada **Constant**. |
 | Una entrada se dispara en las escenas equivocadas. | Usa **Whole Words**, palabras clave secundarias **Selective** o un filtro de personaje. |
-| El trasfondo importante se pierde. | Dale un **Order** más bajo o sube el **Token Budget**. **Active Context** (Contexto activo) en **Chat Settings** (Ajustes del chat) muestra qué se omitió y por qué. Consulta [Presupuestos de tokens y recursión de los lorebooks](token-budgets.md). |
+| El trasfondo importante se pierde. | Dale un **Order** más bajo o sube el **Token Budget**. **Active Context** (Contexto activo) en **Chat settings** (Ajustes del chat) muestra qué se omitió y por qué. Consulta [Presupuestos de tokens y recursión de los lorebooks](token-budgets.md). |
 | La IA ignora una entrada. | Revisa **Active Context** para confirmar que se activó. Un dato lejos del último mensaje tiene menos peso que uno colocado cerca del último mensaje con **@ Depth**. |
 
 ## Guías relacionadas

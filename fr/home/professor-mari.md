@@ -9,11 +9,11 @@ Professor Mari est l'assistante intégrée de l'écran d'accueil. Elle explique 
 1. Va sur l'écran d'accueil. Il s'affiche quand aucun chat n'est ouvert.
 2. Clique sur **Ask Professor Mari** (demander à Professor Mari) dans le widget **Professor Mari**, ou clique sur **Professor** en haut de l'accueil.
 
-Elle s'ouvre dans son propre onglet. Tu peux aussi la joindre depuis n'importe quel écran : appuie sur <kbd>Ctrl</kbd>+<kbd>K</kbd>, saisis ta question et choisis **Ask Prof. Mari** (demander à Prof. Mari), appuie sur <kbd>Ctrl</kbd>+<kbd>J</kbd> (<kbd>⌘</kbd>+<kbd>J</kbd> sur un Mac) pour ouvrir sa fenêtre contextuelle, ou touche le titre dans la barre supérieure sur un téléphone. Son en-tête affiche **Ready to help** quand elle est disponible et **Working on it...** pendant qu'elle travaille.
+Elle s'ouvre dans son propre onglet. Tu peux aussi la joindre depuis n'importe quel écran : appuie sur <kbd>Ctrl</kbd>+<kbd>K</kbd>, saisis ta question et choisis **Demander à Professor Mari : "…"** (la ligne reprend ce que tu as saisi), appuie sur <kbd>Ctrl</kbd>+<kbd>J</kbd> (<kbd>⌘</kbd>+<kbd>J</kbd> sur un Mac) pour ouvrir sa fenêtre contextuelle, ou touche le titre dans la barre supérieure sur un téléphone. Son en-tête affiche **Ready to help** quand elle est disponible et **Working on it...** pendant qu'elle travaille.
 
 Écris ton message en langage courant et appuie sur <kbd>Enter</kbd>. <kbd>Shift</kbd>+<kbd>Enter</kbd> ajoute une nouvelle ligne. Si tu désactives **Enter sends to Professor Mari** (Enter envoie à Professor Mari) dans ses réglages, <kbd>Enter</kbd> ajoute une nouvelle ligne et <kbd>Ctrl</kbd>+<kbd>Enter</kbd> ou le bouton Envoyer envoie. L'interrupteur est enregistré par appareil : tu peux donc le désactiver sur ton téléphone et le garder activé sur ton ordinateur. Ton premier message débloque le succès **Hello World**.
 
-Tous ses réglages se trouvent dans **Settings → General → Professor Mari → Open** (Paramètres → Général → Professor Mari → ouvrir), ou derrière l'engrenage de Search. Sur ordinateur, les curseurs **Height** (hauteur) et **Width** (largeur) sous **Professor Mari window** (fenêtre de Professor Mari) changent la taille de sa fenêtre. Sur téléphone, sa fenêtre occupe tout l'écran.
+Tous ses réglages se trouvent dans **Paramètres → Général → Professor Mari**, ou derrière l'engrenage de Search. Sur ordinateur, les curseurs **Height** (hauteur) et **Width** (largeur) sous **Professor Mari window** (fenêtre de Professor Mari) changent la taille de sa fenêtre. Sur téléphone, sa fenêtre occupe tout l'écran.
 
 ## Créer un personnage avec Mari
 
@@ -35,7 +35,7 @@ Elle lit un élément avant de le modifier, et elle pose des questions quand ta 
 
 - Expliquer un réglage, un mode ou un concept.
 - Créer ou modifier un personnage, un persona ou un lorebook. Une fiche de personnage donne à l'IA un nom, une personnalité et une voix. Un persona est la fiche de personnage qui te représente. Un lorebook est un recueil de faits sur ton univers, que l'IA lit quand leurs mots-clés apparaissent.
-- Écrire l'[accueil interactif](../characters/interactive-onboarding.md) d'un personnage, et remplir une [fiche d'ensemble de règles](../characters/colors-and-stats.md#ruleset-sheets) pour un ensemble de règles de Game Mode installé. Sa modification est refusée, avec la raison, quand une valeur ne respecte pas l'ensemble de règles.
+- Écrire la [Préparation du joueur](../characters/interactive-onboarding.md) d'un personnage, et remplir une [fiche d'ensemble de règles](../characters/colors-and-stats.md#ruleset-sheets) pour un ensemble de règles de Game Mode installé. Sa modification est refusée, avec la raison, quand une valeur ne respecte pas l'ensemble de règles.
 - Créer ou modifier un thème, un agent, un preset de prompt ou un brouillon de Personal Extension. Un brouillon reste désactivé tant que tu n'as pas lu son code et ne l'as pas approuvé dans **Library → Extensions** (Bibliothèque → Extensions).
 - Modifier une seule section d'un preset sur place, au lieu de remplacer le preset entier.
 - Comparer les agents à télécharger et te dire lesquels correspondent à ton objectif. En mode Workspace, elle peut lire la présentation d’un agent et demander ses guides thématiques s’ils sont disponibles. Pose une question sur une tâche précise, comme configurer un avatar. Pour les installer, elle t’oriente vers **Bibliothèque → Agents**. Voir la [Référence des agents téléchargeables](../agents/built-in-agents.md).
@@ -53,8 +53,8 @@ Quand ta demande laisse de vrais choix ouverts, elle peut poser ses questions su
 Ces endroits l'ouvrent avec un brouillon modifiable et une petite pastille **Context** (contexte) – une étiquette au-dessus du champ de message – que tu peux retirer avant d'envoyer :
 
 - Les éditeurs **Character** (personnage), **Persona**, **Lorebook** et **Preset**.
-- Les réponses de la **FAQ** : **Ask Prof. Mari about this** (demander à Prof. Mari à ce sujet).
-- Search : choisis un résultat, puis **Ask Prof. Mari**.
+- Les réponses de la **FAQ** : **Interroger Professor Mari à ce sujet**.
+- Search : choisis un résultat, puis **Demander à Professor Mari** (ou <kbd>Ctrl</kbd>+<kbd>Enter</kbd>).
 - Les états d'erreur comme **Try again** (réessayer) : **Ask Professor Mari**.
 
 Elle ne reçoit pas un élément entier simplement parce que tu as ouvert son éditeur.
@@ -66,8 +66,8 @@ Elle ne reçoit pas un élément entier simplement parce que tu as ouvert son é
 Avant de commencer : ajoute un compte de génération de texte. Voir [Se connecter à un fournisseur d'IA](../connections/connecting-to-a-provider.md).
 
 1. Clique sur le bouton de connexion à côté du trombone. Il affiche le nom de son compte, ou **Select connection** (choisir une connexion) quand aucun n'est choisi.
-2. Choisis un compte de génération de texte dans la liste **Connections**. Si tu as téléchargé le **Built-in model** (modèle intégré), il s'affiche ici aussi.
-3. Clique sur un modèle de la liste pour l'utiliser. Le modèle est enregistré dans le compte : tes autres chats qui utilisent ce compte changent donc aussi de modèle. Le **Built-in model** n'a pas de liste de modèles.
+2. Choisis un compte de génération de texte dans la liste **Connexions**. Si tu as téléchargé **Sidecar**, le modèle intégré, il s'affiche ici aussi, mais il est trop petit pour bien répondre à ses besoins.
+3. Clique sur un modèle de la liste pour l'utiliser. Le modèle est enregistré dans le compte : tes autres chats qui utilisent ce compte changent donc aussi de modèle. **Sidecar** n'a pas de liste de modèles.
 
 Sur téléphone, touche un compte pour l'utiliser, ou touche la flèche au bout de sa ligne pour voir d'abord ses modèles. Tant que tu n'as aucun compte, la liste affiche **Add a connection** (ajouter une connexion).
 
@@ -90,7 +90,7 @@ Un encart appartient au chat dans lequel elle a effectué la modification. Suppr
 
 ### Les modifications qui t'attendent
 
-Une modification retenue attend au lieu d'être enregistrée. Elle affiche **Apply** (appliquer) et **Don't apply** (ne pas appliquer). Une suppression affiche **Delete** (supprimer) et **Put back** (remettre en place). Les modifications sont retenues en mode Manual, ainsi que pour les fichiers sensibles et les dépendances (voir [Modifications retenues pour les fichiers et les bibliothèques](#held-changes-for-files-and-libraries)). Search ne liste pas ses modifications : ouvre Professor Mari pour les appliquer ou les annuler.
+Une modification retenue attend au lieu d'être enregistrée. Elle affiche **Apply** (appliquer) et **Don't apply** (ne pas appliquer). Une suppression affiche **Delete** (supprimer) et **Put back** (remettre en place). Les modifications sont retenues en mode **Toujours demander d'abord**, ainsi que pour les fichiers sensibles et les dépendances (voir [Modifications retenues pour les fichiers et les bibliothèques](#held-changes-for-files-and-libraries)). Search ne liste pas ses modifications : ouvre Professor Mari pour les appliquer ou les annuler.
 
 Quand elle crée ou met à jour un personnage, un persona, un lorebook ou un preset, le résultat peut afficher **Open**, qui ouvre cet élément. Un résultat mis à jour peut aussi afficher **Review** (examiner) tant qu'une révision est en attente.
 
@@ -185,6 +185,8 @@ Ses chats sont à part de ta liste de chats habituelle.
 Un long chat avec elle s'ouvre sur ses derniers messages. Fais défiler vers le haut et clique sur **Afficher les plus anciens** pour retrouver les messages précédents ; ta position dans le chat est conservée.
 
 Clique sur **New chat** ou saisis `/new` pour repartir de zéro. Le chat en cours est d'abord enregistré, et le message **Professor Mari's previous chat was saved.** s'affiche.
+
+**Aide-moi à remplir ceci** et **Demander à Professor Mari** dans l'éditeur de personnage ou de persona ouvrent le chat de cette fiche avec elle. La première fois, c'est un nouveau chat ; la fois suivante où tu poses une question sur la même fiche, tu retrouves le même chat. Une demande sur une autre fiche ne se poursuit jamais dans celui-ci.
 
 ## Réponses rapides dans Search
 

@@ -204,7 +204,7 @@ MarinaraはGitHubを確認して、新しいバージョンがあるかを調べ
 - **同じコンピューター上のリバースプロキシやトンネル。** nginx、Caddy、Cloudflare Tunnel、Tailscale Serve、ngrokがMarinaraに中継した訪問者は、リモートとして扱われるようになりました。ログインがない場合、訪問者にはセットアップページが表示され、バックアップなどの保護された操作には管理者用シークレットが必要です。[同じコンピューター上のリバースプロキシとトンネル](REMOTE_ACCESS.md#reverse-proxies-and-tunnels-on-the-same-computer)を参照してください。
 - **Tailscaleのログインバイパス。** このコンピューターのTailscaleアドレスへの直接接続は、引き続きログインを省略します。`100.64.0.0/10`からのそれ以外の接続はログインを省略しなくなり、Tailscale ServeやFunnel経由の訪問者にはログインが必要です。[TailscaleとDockerのバイパス](REMOTE_ACCESS.md#tailscale-and-docker-bypass)を参照してください。
 - **パスワードや許可リストを設定したDocker。** ログイン(アプリのログインまたはBasic Auth)を設定している場合、ホストのコンピューター上のブラウザーでもログインを求められるようになりました。`TRUSTED_AUTH_PROXY`でも、接続してくるのがそのプロキシ自身でないかぎり、同じことが起こります。`IP_ALLOWLIST`だけを設定している場合は、コンテナーのゲートウェイをリストに加えないかぎりホストのブラウザーも拒否されるため、ログインを使ってください。[TailscaleとDockerのバイパス](REMOTE_ACCESS.md#tailscale-and-docker-bypass)を参照してください。
-- **別のインストールに移したチャットとプロファイル。** チャットのログ、設定プロファイル、完全なプロファイルを別のインストールに移しても、**Discord Mirror**、**DeepLX URL**、**DeepL API Key**、**Intiface URL**は引き継がれなくなりました。移した先で入力し直してください。自分のプロファイルと、同じインストールに復元した完全なプロファイルでは、これらは保持されます。
+- **別のインストールに移したチャットとプロファイル。** チャットのログ、チャットセットアップ、完全なプロファイルを別のインストールに移しても、**Discordミラー**、**DeepLX URL**、**DeepLのAPIキー**、**Intiface URL**は引き継がれなくなりました。移した先で入力し直してください。自分のチャットセットアップと、同じインストールに復元した完全なプロファイルでは、これらは保持されます。
 - **アップデート後にログインできなくなりましたか?** [アップデート後にログインできなくなった場合](REMOTE_ACCESS.md#locked-out-after-updating)を参照してください。
 
 </details>

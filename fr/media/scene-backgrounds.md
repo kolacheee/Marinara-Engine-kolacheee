@@ -7,7 +7,7 @@ Pour les images que tu téléverses et choisis à la main, voir [Bibliothèque d
 ## Avant de commencer
 
 - Installe **Illustrator** depuis **Bibliothèque → Agents**. Voir [Agent Illustrator](illustrator-agent.md).
-- Attribue-lui un modèle d'image : définis la tâche **Images** dans l'encadré **Tâches** de la page Connexions, ou choisis-en un sur l'écran **Ouvrir la configuration** d'Illustrator. Voir [Fournisseurs de génération d'images et configuration](image-providers.md).
+- Attribue-lui un modèle d'image : définis la tâche **Images** sur la page **Tâches** (**Tâches ›** sur la page Connexions), ou choisis-en un sur l'écran **Ouvrir la configuration** d'Illustrator. Voir [Fournisseurs de génération d'images et configuration](image-providers.md).
 
 Les arrière-plans peints fonctionnent dans les chats Roleplay et Game Mode, pas en mode Conversation. En mode Conversation, l'application indique "Scene background generation is available in Roleplay and Game modes."
 
@@ -51,7 +51,7 @@ Pour qu'un lieu conserve son image, donne au fichier le nom du lieu (`kitchen.pn
 Avec ce réglage activé, l'arrière-plan suit la météo de l'histoire. Quand il commence à pleuvoir à l'auberge, Illustrator repeint son arrière-plan avec de la pluie aux fenêtres. À l'intérieur, la pluie animée tombe uniquement derrière les vitres, jamais à travers la pièce.
 
 1. Ouvre **Réglages du chat → Agents → Illustrator**.
-2. Active **Weather Versions of Backgrounds** (versions météo des arrière-plans).
+2. Active **Variantes météo des arrière-plans**.
 
 Il faut un modèle d'image capable de partir d'une image. La plupart le peuvent, notamment OpenAI, Gemini, NovelAI et ComfyUI avec une entrée d'image. Avec un modèle qui ne le peut pas, l'image reste telle quelle.
 
@@ -73,7 +73,7 @@ La première fois qu'une image d'intérieur reçoit une version météo, Illustr
 
 ### Refaire une image météo ou ses fenêtres
 
-Quand le chat affiche une version météo, **Réglages du chat → Agents → Illustrator** présente une ligne sous **Weather Versions of Backgrounds** qui porte le nom de la météo, par exemple **This rain picture** (cette image de pluie) :
+Quand le chat affiche une version météo, **Réglages du chat → Agents → Illustrator** présente une ligne sous **Variantes météo des arrière-plans** qui porte le nom de la météo, par exemple **This rain picture** (cette image de pluie) :
 
 - **Remake picture** (refaire l'image) repeint cette version météo à partir de l'image de base.
 - **Remake windows** (refaire les fenêtres) demande de nouveau le masque des fenêtres au modèle d'image. Utilise ce bouton quand la pluie tombe sur les coussins ou manque une fenêtre.
@@ -86,7 +86,7 @@ Si ça n'a pas marché : vérifie que World State affiche une **Météo** pour l
 Avec cette option, l’arrière-plan suit l’horloge de l’histoire. Quand la nuit tombe à l’auberge, Illustrator la repeint de nuit : ciel sombre dehors, lampes et bougies allumées. Le lieu, l’agencement et la caméra restent les mêmes ; seule la lumière change.
 
 1. Ouvre **Réglages du chat → Agents → Illustrator**.
-2. Active **Versions horaires des fonds**.
+2. Active **Versions des arrière-plans selon l'heure de la journée**.
 
 Comme les versions météo, cela nécessite un modèle capable de partir d’une image.
 
@@ -108,7 +108,7 @@ Dans la bibliothèque, les versions sont sous leur image simple : sa carte indiq
 
 Illustrator n'examine normalement la scène qu'à son intervalle d'exécution : un nouveau lieu peut donc attendre quelques réponses avant de recevoir son arrière-plan. Un [modèle de décision](../connections/decision-models.md), un petit modèle qui répond par oui ou non, peut plutôt vérifier chaque réponse.
 
-Avant de commencer : choisis un modèle de décision dans **Valeurs par défaut** sur la page Connections, puis active **Générer les arrière-plans de scène**, **Variantes météo des arrière-plans**, **Versions horaires des fonds** ou toute combinaison.
+Avant de commencer : choisis un modèle pour la tâche **Décision** sur la page **Tâches** (**Tâches ›** sur la page Connexions), puis active **Générer les arrière-plans de scène**, **Variantes météo des arrière-plans**, **Versions des arrière-plans selon l'heure de la journée** ou toute combinaison.
 
 1. Ouvre **Réglages du chat → Agents → Illustrator**.
 2. Sous **Vérifications du modèle de décision**, choisis une vérification comme **La scène s'est déplacée vers un nouveau lieu**, **La météo a changé** ou **Le moment de la journée a changé**, ou toutes celles activées, comme **Nouveau lieu, changements de météo et de moment de la journée**. Seules les vérifications correspondant à des options actives sont listées. Par défaut : **Désactivé**.

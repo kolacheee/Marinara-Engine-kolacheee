@@ -34,12 +34,18 @@ Ton image montre la chambre de jour, mais l’histoire y commence la nuit sous l
 
 La connexion d’images d’Illustrator repeint l’image à partir de l’original, y compris pour une image de galerie, et le chat affiche la nouvelle version. Elle est enregistrée dans la bibliothèque d’arrière-plans pour être réutilisée sans nouvelle génération. Si elle existe déjà, elle s’affiche immédiatement. La connexion d’images doit pouvoir partir d’une image.
 
+### Utiliser ta propre image comme version
+
+Pas de connexion d'images, ou tu as déjà l'image de nuit ? Choisis la **Météo** et le **Moment de la journée** comme ci-dessus, puis clique sur **Téléverser une version** et choisis le fichier. Marinara l'enregistre sous le nom de la version à côté de l'original, l'affiche, et l'histoire passe à cette image chaque fois que ce temps ou ce moment de la journée revient, exactement comme pour une version peinte. Un nouveau téléversement pour le même temps et le même moment remplace la version précédente.
+
+**Créer une version** reste grisé quand aucune connexion d'images ne peut repeindre les images ; **Téléverser une version** reste grisé tant que tu n'as pas choisi de météo ou de moment de la journée.
+
 ## Laisser l'agent Background choisir
 
 L'agent **Background** s'exécute après chaque réponse. Il lit la scène et choisit, parmi tous tes arrière-plans, l'image qui convient le mieux. Il ne choisit que des images que tu possèdes ; pour en créer de nouvelles, utilise Illustrator.
 
-1. Ouvre ton chat Roleplay et ouvre **Réglages du chat** avec le bouton de curseurs.
-2. Ouvre **Agents** et active **Enable Agents** (activer les agents).
+1. Ouvre ton chat Roleplay et ouvre **Réglages du chat** (en haut à droite).
+2. Ouvre **Agents** et active **Activer les agents**.
 3. Ajoute l'agent **Background**.
 
 L’arrière-plan change désormais seul au fil des lieux de l’histoire. L’agent lit du texte, pas des images : il choisit donc selon leur désignation :
@@ -50,7 +56,7 @@ L’arrière-plan change désormais seul au fil des lieux de l’histoire. L’a
 
 Une image de bibliothèque dont le nom n’est qu’une suite aléatoire de lettres et de chiffres (comme `70c60b32-6b8c-….jpg`) et qui n’a aucun tag est exclue : rien n’indique le lieu qu’elle montre. Ajoute un tag de lieu ou un nom clair pour la rendre sélectionnable. Si rien dans la liste ne montre le lieu de la scène, l’agent garde l’image actuelle plutôt que de deviner.
 
-**Réglages du chat → Arrière-plan** explique le choix de l’image actuelle sous son aperçu. La ligne disparaît si tu choisis toi-même une image.
+**Réglages du chat → Arrière-plan** explique le choix de l'image actuelle sous son aperçu. La ligne disparaît si tu choisis toi-même une image.
 
 Si cela ne fonctionne pas : avec seulement un ou deux arrière-plans, l’agent choisit toujours ceux-là. Ajoutes-en à ta bibliothèque. S’il est lent, vérifie sa connexion : lorsqu’elle ne traite qu’une requête à la fois, il attend les autres agents, comme Lorebook Keeper.
 
@@ -58,7 +64,7 @@ Si cela ne fonctionne pas : avec seulement un ou deux arrière-plans, l’agent 
 
 Utilise cette fonction quand un lieu doit toujours avoir la même apparence : la chambre de John affiche toujours `john-bedroom`, et ta propre chambre affiche toujours `my-bedroom`. Quand l'histoire arrive dans un lieu épinglé, son image s'affiche, quel que soit le choix qu'aurait fait l'agent Background.
 
-1. Ouvre **Réglages du chat** avec le bouton de curseurs dans le chat, puis ouvre **Arrière-plan**.
+1. Ouvre **Réglages du chat** (en haut à droite), puis ouvre **Arrière-plan**.
 2. Sous **Pinned places** (lieux épinglés), clique sur **Add place** (ajouter un lieu).
 3. Clique sur l'image vide et choisis l'arrière-plan. Saisis le lieu tel que l'histoire l'écrit, par exemple `John's bedroom`.
 4. Facultatif : en dessous, ajoute d'autres noms que l'histoire pourrait utiliser, séparés par des virgules, par exemple `John's room, the master bedroom`.
@@ -79,7 +85,7 @@ Les images épinglées ont besoin de savoir où se déroule l'histoire : elles u
 ### Ce que change une image épinglée
 
 - L'image s'affiche une fois, à l'arrivée. Si tu choisis un autre arrière-plan à la main pendant que tu es sur place, ton choix reste jusqu'à ce que l'histoire passe à un autre lieu.
-- Dans un lieu épinglé, l’agent Background ne peut pas changer l’image et Illustrator n’en peint pas de nouvelle. Avec **Variantes météo des arrière-plans** ou **Versions horaires des fonds** activé, l’image épinglée reçoit quand même sa version pluie, neige, brouillard ou nuit.
+- Dans un lieu épinglé, l'agent Background ne peut pas changer l'image et Illustrator n'en peint pas de nouvelle. Avec **Variantes météo des arrière-plans** ou **Versions des arrière-plans selon l'heure de la journée** activé, l'image épinglée reçoit quand même sa version pluie, neige, brouillard ou nuit.
 
 Si ça n'a pas marché : vérifie que **Story is at**, sous la liste, affiche le lieu et que l'un des noms associés à l'image épinglée y figure mot pour mot.
 
@@ -92,7 +98,7 @@ Une image de la **Galerie** d'un personnage ou d'un persona peut être marquée 
 
 Le bouton de tag de l'image affiche alors **Background:** et ses lieux. Clique dessus pour choisir **Edit places** (modifier les lieux) ou **Remove background tag** (retirer le tag d'arrière-plan).
 
-Dans un chat avec ce personnage, **Réglages du chat → Arrière-plan** liste ces images sous **From character and persona galleries** (depuis les galeries des personnages et des personas). Clique sur l'une d'elles pour l'utiliser. Celles qui nomment des lieux fonctionnent aussi comme des lieux épinglés et figurent sous **Pinned places**, avec la mention "In John's gallery, follows them into every chat". Une image épinglée dans le chat lui-même l'emporte sur une image de galerie associée au même lieu.
+Dans un chat avec ce personnage, **Réglages du chat → Arrière-plan** liste ces images sous **Depuis les galeries des personnages et des personas**. Clique sur l'une d'elles pour l'utiliser. Celles qui nomment des lieux fonctionnent aussi comme des lieux épinglés et figurent sous **Lieux épinglés**, avec la mention "In John's gallery, follows them into every chat". Une image épinglée dans le chat lui-même l'emporte sur une image de galerie associée au même lieu.
 
 ### Déplacer une image de chat dans la galerie d'un personnage
 

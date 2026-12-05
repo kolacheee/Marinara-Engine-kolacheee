@@ -8,7 +8,7 @@ MarinaraはAIに送るテキストを組み立てるときに、`{{tag}}`を1つ
 
 マクロは次の場所で入力できます。
 
-- **Character Editor**(キャラクターエディター)のキャラクターの各欄: Description、Personality、Backstory、Appearance、Scenario、Public Face、Example Dialogue、System Prompt、Post-History Instructions、そして**Depth Prompt**。
+- **Character Editor**(キャラクターエディター)のキャラクターの各欄: Description、Personality、Backstory、Appearance、Scenario、公開用の要約、Example Dialogue、System Prompt、Post-History Instructions、そして**Depth Prompt**。
 - **Persona Editor**(ペルソナエディター)のペルソナの各欄(カードの同じ欄)。
 - ロアブックのエントリーのDescription欄とContent欄。
 - **Preset Editor**(プリセットエディター)のプロンプトプリセットのセクション。
@@ -30,18 +30,18 @@ MarinaraはAIに送るテキストを組み立てるときに、`{{tag}}`を1つ
 | `{{user}}` / `{{userName}}` | 現在の表示名(またはペルソナ名)。ペルソナが未設定のときは`User`になります。 |
 | `{{userNamePhonetic}}` | ペルソナのPhonetic name。空のときは`{{user}}`と同じです。 |
 | `{{char}}` / `{{charName}}` | 現在のキャラクターの名前。デフォルトは`Character`です。 |
-| `{{21-character-card-ID}}` | 別のキャラクターの名前。プレースホルダーのテキストを、そのカードの正確な21文字のIDに置き換えると、カードをコンテキストに取り込みます。 |
+| `{{21-character-card-ID}}` | 別のキャラクターの名前。プレースホルダーのテキストを、そのカードの正確な21文字のIDに置き換えると、カードをコンテキストに取り込みます。[IDで別のカードを参照する](#reference-another-card-by-its-id)を参照してください。 |
 | `{{persona-21-character-card-ID}}` | 別のペルソナの名前。`persona-`の後のプレースホルダーのテキストを、そのカードの正確な21文字のIDに置き換えると、カードをコンテキストに取り込みます。 |
 | `{{charNamePhonetic}}` | キャラクターのPhonetic name。空のときは`{{char}}`と同じです。 |
 | `{{characters}}` | 無効にしたキャラクターも含め、チャット内のすべてのキャラクターをカンマ区切りで並べます。このマクロが追加するのは名前だけで、無効なキャラクターのカードをプロンプトに追加することはありません。 |
 | `{{group}}` | グループチャットで有効なキャラクターのうち、今返事をしているキャラクターを除いた全員。ペルソナはこの一覧に入りません。 |
-| `{{persona}}` | ペルソナのDescription、Personality、Backstory、Appearance、Scenarioを改行でつないだもの。Public Faceは含みません。 |
+| `{{persona}}` | ペルソナのDescription、Personality、Backstory、Appearance、Scenarioを改行でつないだもの。公開用の要約は含みません。 |
 | `{{personaDescription}}` | ペルソナのDescription欄。 |
 | `{{personaPersonality}}` | ペルソナのPersonality欄。 |
 | `{{personaBackstory}}` | ペルソナのBackstory欄。 |
 | `{{personaAppearance}}` | ペルソナのAppearance欄。 |
 | `{{personaScenario}}` | ペルソナのScenario欄。 |
-| `{{personaPublicFace}}` | ペルソナのPublic Face欄。ほかの登場人物がペルソナについて知り得る情報。 |
+| `{{personaPublicFace}}` | ペルソナの公開用の要約欄。ほかの登場人物がペルソナについて知り得る情報。 |
 
 次のマクロは、現在のキャラクターのカードから内容を読み取ります。
 
@@ -52,7 +52,7 @@ MarinaraはAIに送るテキストを組み立てるときに、`{{tag}}`を1つ
 | `{{backstory}}` | Backstory |
 | `{{appearance}}` | Appearance |
 | `{{scenario}}` | Scenario |
-| `{{publicFace}}` | Public Face |
+| `{{publicFace}}` | 公開用の要約 |
 | `{{example}}` | Example Dialogue |
 | `{{charSysInfo}}` | System Prompt |
 | `{{charPostHistory}}` | Post-History Instructions |
@@ -63,9 +63,37 @@ MarinaraはAIに送るテキストを組み立てるときに、`{{tag}}`を1つ
 
 Phonetic name欄には2つの役割があります。1つは音声合成での名前の読み方を決めることです。もう1つは`{{charNamePhonetic}}`と`{{userNamePhonetic}}`に値を渡すことです。この欄は**Character Editor**と**Persona Editor**の両方にあります。
 
-現在のチャットにいないキャラクターを参照するには、カードのIDをコピーし、`{{V1StGXR8_Z5jdHi6B-myT}}`のように二重の波括弧内へ直接入れます。`<`や`>`の文字を含めないでください。Marinaraはマクロをキャラクター名に置き換えます。プロンプトプリセットを使うRoleplayチャットでは、さらに参照カードのDescription、Personality、Appearance、Backstory、Scenario、Example Dialogueをシステムプロンプトへ追加します。それ以外のチャットでは、マクロは名前に置き換わるだけです。チャットメッセージとプロンプト欄で使えるほか、プリセットを使うRoleplayチャットでは起動したロアブックエントリーでも使えます。参照カードの最初の挨拶メッセージは除外します。そのカードに紐づく有効なロアブックには、通常のキーワード、constant、フィルター、確率、トークン予算の規則が適用されます。キャラクターがすでにチャットにいる場合も、マクロはそのキャラクターの名前に置き換わりますが、カードが二重に追加されることはありません。
+### IDで別のカードを参照する
 
-アクティブなペルソナ以外のペルソナを参照するには、コピーしたIDの先頭に`persona-`を付けます。例: `{{persona-P1StGXR8_Z5jdHi6B-myT}}`。Marinaraはマクロをペルソナ名に置き換え、そのカードのDescription、Personality、Appearance、Backstory、Scenarioを同じID Macro Cardsのコンテキストに追加します。そのペルソナに紐づく有効なロアブックには、通常の起動ルールが適用されます。
+別のキャラクターを参照するには、そのカードのIDをコピーして、`{{V1StGXR8_Z5jdHi6B-myT}}`のように二重の波括弧の中へ直接入れます。`<`や`>`の文字は入れないでください。Marinaraはマクロをキャラクターの名前に置き換えます。プロンプトプリセットを使うRoleplayチャットでは、参照したカードもシステムプロンプトに追加し、プリセットに**IDマクロのカード**マーカーがあればその位置に入れます。ほかのチャットでは、マクロは名前に変わるだけです。チャットメッセージ、プロンプトの欄、**作者の注記**で使え、プリセットを使うRoleplayチャットでは、有効になったロアブックエントリーでも使えます。
+
+IDの後ろにドットと単語を付けると、マクロが返す内容を選べます。
+
+| マクロ | 置き換わる内容 | 追加されるカードの内容 |
+| --- | --- | --- |
+| `{{V1StGXR8_Z5jdHi6B-myT}}` | 名前 | 説明、性格、経歴、外見、シナリオ、会話例 |
+| `{{V1StGXR8_Z5jdHi6B-myT.name}}` | 名前 | なし |
+| `{{V1StGXR8_Z5jdHi6B-myT.appearance}}` | その1つの欄のテキスト | なし |
+| `{{V1StGXR8_Z5jdHi6B-myT.all}}` | 名前 | 上記すべての欄に加え、システムプロンプト、履歴後の指示、深さ指定プロンプト、自己紹介、Convoでの振る舞い、作者、バージョン、タグ、RPG属性、トラッカーのデフォルト |
+
+欄を指定する単語は`description`、`personality`、`backstory`、`appearance`、`scenario`、`publicFace`、`example`(または`example_dialogue`)です。大文字と小文字は区別しません。欄の中のマクロはそのカードとして展開されるため、欄の中の`{{char}}`は参照先のキャラクター名に変わります。`{{V1StGXR8_Z5jdHi6B-myT.secrets}}`のようにMarinaraが認識しない単語は、入力したまま残ります。
+
+参照したカードの最初の挨拶は追加されません。そのカードに紐付く有効なロアブックはカードと一緒に追加され、通常のキーワード、常時有効、フィルター、確率、トークン予算のルールに従います。1つのプロンプトに追加できる参照先のキャラクターカードは最大8枚で、それを超えたIDも名前には置き換わります。
+
+キャラクターがすでにチャットにいる場合も、マクロは名前に変わります。キャラクターが1人のチャットとMergedのグループでは、カードがすでにプロンプトに含まれるため、二重には追加しません。Individualのグループでは、各キャラクターのターンに自身のカードだけが含まれます。メンバーへの参照は、それを読むほかのメンバーのターンに参照先のカードを追加し、本人のターンでは二重に追加しません。なりきりの返信内のメンバーIDは、名前に変わるだけです。
+
+Individualのグループでは、参照を読むターンだけにカードを追加します。メンバー、チャット外のキャラクター、ペルソナのいずれも同じです。
+
+| 参照がある場所 | カードが追加されるターン |
+| --- | --- |
+| プリセットのセクション、**作者の注記**、またはすべてのキャラクターに適用されるロアブックエントリー | すべてのターン |
+| メンバー自身のキャラクターカード | そのメンバーのターン |
+| 特定のキャラクターやキャラクタータグに限定されたロアブックエントリー | 対象のキャラクターのターン |
+| チャットメッセージ | そのメッセージが見えるキャラクターのターン |
+
+キャラクターには、自身から非表示にされたメッセージや、知識範囲の開始前のメッセージは見えません。何か所の参照を読んでも、各ターンに含まれるカードは1枚につき1つです。
+
+有効なペルソナ以外を参照するには、コピーしたIDの前に`persona-`を付け、`{{persona-P1StGXR8_Z5jdHi6B-myT}}`のように書きます。Marinaraはマクロをペルソナの名前に置き換え、そのカードの説明、性格、経歴、外見、シナリオを同じIDマクロのカードのコンテキストに追加します。ペルソナIDの後ろにも同じ単語を使えます。`.name`や欄を指定する単語ではカードを追加せず、`.all`では会話例、作者、バージョン、自己紹介も追加します。ペルソナの欄の中では、`{{user}}`はそのペルソナの名前に変わります。そのペルソナに紐付く有効なロアブックは、通常の有効化ルールに従います。
 
 ## Conversation Modeのマクロ
 
@@ -78,7 +106,7 @@ Phonetic name欄には2つの役割があります。1つは音声合成での�
 | `{{persona_about}}` | ペルソナの現在のAbout Me。 |
 | `{{convo_behavior}}` | キャラクターの**Convo Behavior**のテキスト。ただし挿入位置の設定がこのマクロの場所になっているときだけです。 |
 
-これらの欄は、**Character Editor**と**Persona Editor**の**Convo**タブで編集します。設定の全体像は[Conversationモードのプロフィール(表示名、About Me、振る舞い)](../conversation/profiles.md)を参照してください。
+これらの欄は、**Character Editor**と**Persona Editor**の**会話プロファイル**の部分で編集します。設定の全体像は[Conversationモードのプロフィール(表示名、About Me、振る舞い)](../conversation/profiles.md)を参照してください。
 
 ## Conversationの配置マクロ
 
@@ -107,7 +135,7 @@ Conversation Modeは、いくつかのブロックを自動でプロンプトに
 | `{{chatId}}` | 現在のチャットのID。 |
 | `{{lastGenerationType}}` | この返信を生成している理由を表すラベル。 |
 | `{{idle_duration}}` | 最後にチャットが動いてからの経過時間。`8 minutes`や`1 hour 5 minutes`のようなテキストです。 |
-| `{{gameStoryboardKeyframeCount}}` | Game Modeの現在の**Keyframes per Turn**(1ターンあたりのキーフレーム数)の目標値。1から6までで、デフォルトは`3`です。 |
+| `{{gameStoryboardKeyframeCount}}` | Game Modeの現在の**ターンごとのキーフレーム数**の目標値。1から6までで、デフォルトは`3`です。 |
 | `{{agent::TYPE}}` | 指定した種類のエージェントの保存済み出力。 |
 
 `{{reasoning}}`は、プリセット、アカウント、チャットの設定を重ねたあとに、モデルに送られるレベルを表します。**Maximum**は、そのモデルが受け付ける最も高いレベルとして表示されるため、`max`、`xhigh`、`high`のいずれかになりえます。`off`は偽として扱われるので、`{{#if reasoning}}`はモデルが考えている間だけブロックを残します。プリセットやチャットに`reasoning`という名前の独自の変数がすでにある場合は、その変数が名前を優先します。
@@ -137,8 +165,6 @@ Outletマクロは、Conversation、Roleplay、Game Modeのプロンプトのセ
 不明なIDは`0`になります。有効、無効、フォルダー内を問わず、すべてのエントリーを数えます。
 
 プロンプトセクション、キャラクターカードの欄、ロアブックエントリー本文など、マクロを展開するどこでも使えます。
-
-<a id="lorebook-include-macro"></a>
 
 ## ロアブックのインクルードマクロ
 
@@ -188,6 +214,8 @@ Outletマクロは、Conversation、Roleplay、Game Modeのプロンプトのセ
 | `{{random:X:Y}}` | XからYまでのランダムな整数。両端を含みます。 |
 | `{{random::A::B::C}}` | 選択肢を1つランダムに選び、選ばれたものの中だけマクロを展開します。 |
 | `{{random::A@2::B@0.5}}` | 重み付きのランダム選択。重みの規則は下記のとおりです。 |
+| `{{random:A,B,C}}` | SillyTavern形式です。カンマで区切った選択肢から1つ選びます。選択肢の中のカンマは`\,`と書きます。 |
+| `{{pick::A::B}}`または`{{pick:A,B}}` | ランダムな選択と似ていますが、チャット全体で同じ選択を保ちます。 |
 | `{{roll:XdY}}` | ダイスロールの合計。たとえば`{{roll:2d6}}`は6面ダイスを2個振って合計します。`{{roll:d20}}`はダイスを1個振り、`{{roll:1d8+3}}`はロールに3を足します。 |
 
 そのままコピーして使える簡単な例です。
@@ -238,7 +266,7 @@ Outletマクロは、Conversation、Roleplay、Game Modeのプロンプトのセ
 
 ### チャット変数
 
-変数を作るために`{{setvar}}`を使う必要はありません。**Chat Settings**(チャット設定)パネルの**Chat Variables**(チャット変数)セクションで名前と値を直接入力すると、自分のメッセージなど、マクロが使える場所でその名前を利用できます。`char1`に`Mary`を設定し、`{{char1}} walks in.`と書くと、AIは「Mary walks in.」と読みます。
+変数を作るために`{{setvar}}`を使う必要はありません。**チャット設定**パネルの**Chat Variables**(チャット変数)セクションで名前と値を直接入力すると、自分のメッセージなど、マクロが使える場所でその名前を利用できます。`char1`に`Mary`を設定し、`{{char1}} walks in.`と書くと、AIは「Mary walks in.」と読みます。
 
 チャット変数のルールは次のとおりです。
 

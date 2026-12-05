@@ -4,17 +4,17 @@
 
 ## 빠른 시작
 
-1. 상단 바에서 **Connections**(연결)를 클릭한 다음 **Add**(추가)를 클릭하세요.
-2. 유형 칩에서 **Voice**(음성)를 클릭하고 서비스를 고른 다음 **API key**(API 키)에 키를 붙여넣으세요. **Connect**(연결)를 클릭하세요.
+1. **Library → Connections**(라이브러리 → 연결)를 열고 **New connection**(새 연결)을 클릭하세요(휴대폰에서는 **New**).
+2. **Voice**(음성) 탭을 클릭하고 서비스를 고른 다음 **API key**(API 키)에 키를 붙여넣으세요. **Connect**(연결)를 클릭하세요.
 3. **Found in … — use it for:** 아래에서 **Voice**에 체크한 다음 **Done**(완료)을 클릭하세요. Voice 모델을 고르는 것이 켜기 스위치입니다.
-4. **Defaults**(기본값) 상자의 **Voice** 행에서 톱니바퀴를 클릭한 다음 **Preview**(미리 듣기)를 클릭해 예시 음성을 들어 보세요. 채팅에서는 메시지 아래의 **Speak**(말하기)를 클릭하세요.
+4. **Main model**(메인 모델) 아래에서 **Jobs ›**(작업 ›)를 클릭하고 **Voice**를 클릭한 다음, 창 맨 아래의 **Voice settings**를 클릭하고 **Preview**(미리 듣기)를 클릭해 예시 음성을 들어 보세요. 채팅에서는 메시지 아래의 **Speak**(말하기)를 클릭하세요.
 
 ## 음성 합성 켜기
 
 **Voice** 작업의 모델을 고르면 음성 합성이 켜집니다. 켜기만 해서는 아무것도 말하지 않습니다. 각 메시지의 **Speak** 버튼과 **Auto-play**(자동 재생) 항목이 나타납니다. 무엇을 언제 읽을지는 여전히 직접 고릅니다.
 
-1. **Library → Connections**(라이브러리 → 연결)를 여세요. **Defaults** 상자에서 **Voice**를 클릭하세요. **Model for Voice** 창이 열립니다.
-2. 계정에 있는 음성 모델이나 **Local PocketTTS** 같은 이 기기의 음성 엔진을 고르세요. **Voice** 행에 선택한 항목이 표시됩니다.
+1. **Library → Connections**를 열고 **Main model** 아래의 **Jobs ›**를 클릭하세요. **Jobs**(작업) 페이지에서 **Voice**를 클릭하세요. **Model for Voice**(음성용 모델) 창이 열립니다.
+2. 계정에 있는 음성 모델이나 **Local PocketTTS** 같은 이 기기의 음성 엔진을 고르세요. **Voice** 작업에 선택한 항목이 표시됩니다.
 3. 아직 음성 계정이 없다면 창 아래의 **Add account**(계정 추가)를 클릭하거나 Connections 페이지의 **New connection**(새 연결)을 클릭하고 **Voice** 탭을 여세요.
 4. 음성 합성을 끄려면 **Voice**를 다시 클릭하고 **Turn voice off**를 고르세요. 꺼져 있는 동안에는 아무것도 소리 내어 읽지 않습니다.
 
@@ -33,8 +33,8 @@ Marinara는 음성 서비스마다 키, 주소, 모델, 목소리, 파라미터�
 
 **Audio**(오디오) 계정을 이미 추가했다면([지원하는 AI 제공자](../connections/providers-reference.md#audio) 참고) 그 정보를 다시 입력할 필요가 없습니다. 그 계정의 음성 모델이 **Voice** 선택 창에 표시됩니다.
 
-1. **Defaults** 상자의 **Voice** 행을 클릭하고 모델을 고르세요.
-2. 행의 톱니바퀴를 클릭하세요. 목소리와 나머지 설정을 고르세요.
+1. **Jobs** 페이지에서 **Voice**를 클릭하고 모델을 고르세요.
+2. 창 맨 아래의 **Voice settings**를 클릭하세요. 목소리와 나머지 설정을 고르세요.
 
 그러면 Marinara는 그 계정의 주소, 키, 모델, **Request timeout (seconds)**(요청 제한 시간, 초)를 사용하므로 음성 설정에서는 이 입력란들이 숨겨집니다. 키는 계정 안에 머물며, 음성 설정으로 복사되거나 브라우저로 보내지지 않습니다. 새 키처럼 계정에서 바꾼 내용은 바로 반영됩니다.
 
@@ -46,7 +46,7 @@ Marinara는 음성 서비스마다 키, 주소, 모델, 목소리, 파라미터�
 
 **Add account** 창에서는 키나 주소만 입력합니다. 나중에 바꾸려면 **Connections**에서 계정의 **⋯** 버튼을 클릭한 다음 **Edit account**(계정 편집)를 클릭하세요. Audio 계정을 골랐다면 이 단계는 건너뛰세요. 계정이 이 값들을 제공합니다.
 
-1. **Address**(주소)를 확인하세요. 서비스마다 기본값이 채워집니다(아래 표). 프록시나 직접 운영하는 서버를 쓸 때만 바꾸세요.
+1. **Address**(주소)를 확인하세요. 서비스마다 기본값이 채워집니다(아래 표). 프록시나 직접 운영하는 서버를 쓸 때만 바꾸세요. **OpenAI-compatible** 주소는 서버의 `/v1` 주소나 `/audio/speech`로 끝나는 전체 음성 URL을 쓸 수 있습니다.
 2. **API key**에 키를 붙여넣으세요. 기존 키를 유지하려면 가림 표시된 점을 그대로 두세요. 키를 지우려면 입력란을 비우세요.
 3. 모델을 고르거나 서비스가 지원하는 다른 모델 ID를 입력하세요.
 
@@ -63,9 +63,23 @@ Marinara는 음성 서비스마다 키, 주소, 모델, 목소리, 파라미터�
 
 PocketTTS는 Marinara에 내장되어 있지 않습니다. [공식 PocketTTS 서버](https://github.com/kyutai-labs/pocket-tts)를 따로 설치하고 `uvx pocket-tts serve`로 시작하세요. Marinara가 대신 다운로드하거나 관리하지 않습니다. 공식 서버는 `http://localhost:8000`을 사용합니다. 호스트나 포트를 바꾸지 않았다면 **Address**를 그대로 두세요. Marinara는 공식 multipart `/tts` API를 감지합니다. [OpenAI 호환 PocketTTS 래퍼](https://github.com/teddybear082/pocket-tts-openai_streaming_server)용 사용자 지정 URL도 계속 작동합니다.
 
+### 자체 음성 서버
+
+Kokoro나 AllTalk처럼 OpenAI 음성 형식을 받는 서버를 직접 운영한다면 **Own speech server**(자체 음성 서버)를 쓰세요. Marinara가 서버를 설치하거나 시작하지는 않습니다.
+
+1. 상단 바에서 **Connections**(연결)를 클릭한 다음 **Add**(추가)를 클릭하세요.
+2. 유형 칩에서 **Voice**를 클릭한 다음 **Own speech server**를 클릭하세요. **Self-hosted**(자체 호스팅) 태그가 붙어 있습니다.
+3. **Server address**(서버 주소)에 주소를 입력하세요. `http://localhost:8880/v1` 같은 서버의 `/v1` 주소나 `/audio/speech`로 끝나는 전체 음성 URL을 쓸 수 있습니다.
+4. 서버에 키가 필요하면 **API key (optional)**(API 키, 선택 사항)에 붙여넣으세요. **Connect**를 클릭하세요.
+5. **Found in … — use it for:** 아래에서 **Voice**를 체크한 다음 **Done**을 클릭하세요.
+
+`/audio/speech`로 끝나는 주소는 입력한 그대로 음성에 사용합니다. 다른 주소에는 경로에 `/audio/speech`를 붙입니다. `?api-version=2` 같은 쿼리 문자열은 모든 요청에서 유지됩니다. 목소리 목록과 모델 목록은 같은 서버에서 가져옵니다.
+
+작동하지 않는다면: "TTS provider unreachable" 오류는 Marinara가 서버에 연결하지 못했다는 뜻입니다. 서버가 실행 중인지, **Server address**의 호스트와 포트가 맞는지 확인하세요.
+
 ### 요청 타임아웃
 
-Marinara는 읽을 대사 한 줄마다 최대 60초를 기다립니다. 내 컴퓨터, 특히 노트북에서 돌아가는 음성 서버는 긴 대사에 시간이 더 걸릴 수 있습니다. **Voice settings**의 **More**(더보기) 아래에서 **Request timeout (seconds)** 값을 늘리세요(**Defaults** 상자의 **Voice** 행에 있는 톱니바퀴). 범위는 10초에서 3,600초입니다.
+Marinara는 대사 한 줄마다 최대 60초를 기다립니다. 내 컴퓨터, 특히 노트북에서 돌아가는 음성 서버는 긴 대사에 시간이 더 필요할 수 있습니다. **Voice settings**의 **More**(더 보기) 아래에서 **Request timeout (seconds)**(요청 제한 시간(초))를 늘리세요(**Jobs** 페이지에서 **Voice**를 연 다음 **Voice settings**를 여세요). 범위는 10초에서 3,600초입니다.
 
 Audio 계정에는 모델의 **Edit model**(모델 편집) 창과 **Voice settings**의 **Default voice**(기본 음성) 아래에 자체 **Request timeout (seconds)**가 있습니다. **Voice** 작업에 고른 계정을 포함해, Audio 계정을 통해 말하는 채팅은 그 한도를 사용합니다. **Voice settings**의 한도는 **Preview**를 포함해 해당 설정으로 만드는 음성에 적용됩니다. 대사 한 줄이 너무 오래 걸리면 오류 메시지에 Marinara가 몇 초를 기다렸는지와 어떤 설정을 늘려야 하는지가 나옵니다.
 
@@ -96,9 +110,14 @@ Audio 계정에는 모델의 **Edit model**(모델 편집) 창과 **Voice settin
 서술은 어느 한 캐릭터가 말하는 것이 아닌 글입니다. 장면 묘사나 게임 마스터의 대사가 여기에 해당합니다.
 
 1. **Narrator voice**(나레이터 음성)에서 **Use separate narrator voice**(별도 나레이터 음성 사용)를 켜세요.
-2. 목소리를 고르세요.
+2. **Narrator source**(내레이터 소스)를 **Same as character voices**(캐릭터 음성과 동일)로 두거나 서술용으로 다른 음성 모델을 고르세요.
+3. 목소리를 고르세요.
 
-이 목소리는 Roleplay(롤플레이)와 Conversation(대화) 메시지에서 어떤 줄의 화자가 Narrator, GM, Game Master, System일 때, 그리고 화자 이름이 없는 Game Mode(게임 모드) 서술에 쓰입니다. ElevenLabs를 쓴다면 여기서 서술용 목소리를 고르세요. 비워 두면 전체 공용 목소리가 설정되어 있을 때만 서술이 그 목소리로 대체됩니다.
+이 목소리는 Roleplay(롤플레이)와 Conversation(대화) 메시지에서 어떤 줄의 화자가 Narrator, GM, Game Master, System일 때, **Roleplay speaker extractor**(롤플레이 화자 추출기)가 대사와 분리한 서술에, 그리고 화자 이름이 없는 Game Mode(게임 모드) 서술에 쓰입니다. ElevenLabs를 쓴다면 여기서 서술용 목소리를 고르세요. 비워 두면 전체 공용 목소리가 설정되어 있을 때만 서술이 그 목소리로 대체됩니다.
+
+**Narrator source**에는 Audio 계정의 음성 모델과 **Voice** 선택기가 **This device**(이 기기)로 표시하는 음성 서비스가 나열됩니다. **Local PocketTTS**, 내장 음성 모델을 다운로드한 뒤의 **Built-in model (TTS)** 등이 여기에 해당합니다. 서술은 해당 소스와 그 아래에서 고른 목소리로 읽고, 캐릭터와 페르소나는 메인 음성 모델을 유지합니다. 예를 들어 내장 모델이 서술을 무료로 읽고 ElevenLabs가 대사를 읽게 할 수 있습니다. 목소리를 비워 두면 서술은 해당 소스의 기본 목소리를 사용합니다. ElevenLabs에는 자체 기본 목소리가 없으므로 여기서 목소리를 고르거나 해당 모델의 **Default voice**를 설정하세요. 목소리가 없으면 서술은 캐릭터 음성 모델로 돌아갑니다.
+
+계정이 삭제되거나 내장 모델 제거 등으로 해당 소스를 더 이상 쓸 수 없으면 서술은 캐릭터 음성 모델과 내레이터 목소리로 돌아갑니다. 다른 소스를 고를 때까지 **Voice settings**의 **Narrator source** 아래에 이 사실이 표시됩니다.
 
 ### 랜덤 NPC 목소리(Game Mode 전용)
 
@@ -138,6 +157,16 @@ Audio 계정에는 모델의 **Edit model**(모델 편집) 창과 **Voice settin
 
 Roleplay에서는 주 답변이 저장되는 즉시 음성 준비를 시작합니다. Prose Guardian처럼 켜 둔 에이전트가 답변을 다시 쓰면 Marinara는 최종 텍스트를 기다립니다.
 
+### Roleplay 효과음
+
+Auto-play나 **Speak**가 Roleplay 답변을 읽을 때 **Sound Cues**(사운드 큐)의 각 효과음은 캐릭터가 적은 위치에서 두 대사 사이에 재생됩니다. 한 줄 중간에 효과음이 있으면 그 줄을 두 부분으로 나눠 읽고 그 사이에 효과음을 재생합니다. 다음 줄은 효과음이 끝날 때까지 기다리지 않습니다.
+
+- 효과음을 아직 만드는 중이면 읽기를 최대 20초 동안 기다립니다. 실패하면 효과음 없이 계속 읽습니다.
+- **Only read dialogues**가 켜져 있으면 읽지 않는 서술 속 효과음은 다음 대사를 읽기 전에 재생됩니다.
+- 이전 답변에는 효과음 위치가 저장되지 않았으므로 **Speak**는 효과음 없이 읽습니다.
+
+답변을 읽고 있지 않으면 각 효과음은 준비되는 즉시 재생됩니다.
+
 ### 텍스트 필터와 감정 지시
 
 이 필터는 Game 서술과 Roleplay 화자 추출을 포함해 수동 재생과 자동 재생에 모두 적용됩니다. 코드 블록은 기본적으로 건너뜁니다. 나머지 두 필터는 꺼진 상태로 시작합니다.
@@ -153,6 +182,7 @@ Roleplay에서는 주 답변이 저장되는 즉시 음성 준비를 시작합�
 **Voice** 작업에 모델을 지정하면 각 캐릭터 메시지와 서술 메시지 아래 도구 모음에 **Speak** 버튼(마이크 아이콘)이 나타납니다.
 
 - **Speak**를 클릭하면 메시지를 읽습니다. 음성을 받아 오는 동안 버튼이 로딩 상태로 표시됩니다.
+- **Roleplay speaker extractor**가 켜져 있으면 Roleplay 답변의 **Speak**는 Auto-play가 이미 확인한 경우를 제외하고 먼저 추출기에 각 줄의 화자를 묻습니다. 요청이 하나 더 발생하며, 기다리는 동안 로딩 상태가 표시됩니다.
 - 재생 중에 다시 클릭하면 멈춥니다. 툴팁에는 **Stop speaking**(말하기 중지)이라고 표시됩니다.
 - 이미지만 있는 메시지처럼 읽을 글이 없는 메시지에는 **No dialogue to speak**(말할 대사 없음)가 표시되고, 버튼은 비활성화된 채로 남습니다.
 
@@ -176,12 +206,12 @@ Marinara는 같은 줄을 두 번 생성하지 않도록 생성한 오디오를 
 
 ## 문제 해결
 
-- **아무것도 읽지 않을 때**: **Defaults** 상자의 **Voice** 행이 **Off**(꺼짐)가 아닌지 확인하세요. 그다음 해당하는 **Auto-play** 토글을 확인하거나 메시지의 **Speak**를 쓰세요.
+- **아무것도 읽지 않을 때**: **Jobs** 페이지의 **Voice** 작업이 **Off**(꺼짐)가 아닌지 확인하세요. 그다음 해당하는 **Auto-play** 토글을 확인하거나 메시지의 **Speak**를 쓰세요.
 - **Voice 행에 The voice account is missing이 표시될 때**: 음성 모델의 계정이 삭제되었거나 쓸 수 없습니다. 다른 음성 모델을 고르세요. [계정의 Voice 모델 사용하기](#use-a-voice-model-from-an-account)를 참고하세요.
 - **목록에 목소리가 없을 때**: **Voice** 행에 모델과 유효한 키가 있는지 확인한 다음 **Refresh voices from provider**를 클릭하세요. 공식 PocketTTS 서버는 Marinara의 내장 목록을 사용합니다. 호환 PocketTTS 래퍼라면 `<Base URL>/v1/voices`가 응답하는지 확인하세요.
 - **ElevenLabs가 말하지 않을 때**: "Select an ElevenLabs voice" 플레이스홀더가 아니라 실제 목소리를 고르세요. 모델이 ID에 `ttv`가 들어간 목소리 디자인 모델이 아니라 음성 합성 모델인지 확인하세요.
 - **대사가 "No audio after 60 s"로 멈출 때**: 음성 서버에 시간이 더 필요합니다. 메시지가 알려 주는 곳에서 **Request timeout (seconds)**를 늘리세요. [요청 타임아웃](#request-timeout)을 참고하세요.
-- **로컬 주소의 자체 호스팅 서버가 차단될 때**: `.env`에서 `TTS_LOCAL_URLS_ENABLED`를 켜세요. 이 설정을 켜면 Marinara가 OpenAI-compatible 방식이나 ElevenLabs 방식 서버의 로컬 주소나 사설 주소에 접근할 수 있습니다. PocketTTS에는 필요 없습니다. [서버 설정 참고 문서](../CONFIGURATION.md)를 참고하세요.
+- **로컬 주소의 자체 호스팅 서버가 차단될 때**: `.env`에서 `TTS_LOCAL_URLS_ENABLED`를 켜세요. 이 설정을 켜면 Marinara가 ElevenLabs 방식 서버의 로컬 주소나 사설 주소에 접근할 수 있습니다. PocketTTS와 **Own speech server** 같은 OpenAI-compatible 서버에는 필요 없습니다. [서버 설정 참고 문서](../CONFIGURATION.md)를 참고하세요.
 - **빠르게 시험하기**: **Voice settings**의 **Preview**를 클릭해 현재 설정으로 짧은 예시를 들어 보세요.
 
 ## 참고: 음악, 효과음, Gacha Forge
@@ -190,13 +220,13 @@ Marinara는 같은 줄을 두 번 생성하지 않도록 생성한 오디오를 
 
 ### 호환 오디오 서버로 Game 음악과 효과음 생성하기
 
-1. **Connections**에서 **Music & Sound Effects**(음악 및 효과음) 계정을 **Edit model**(모델 편집)로 열고 **Custom compatible server**(사용자 지정 호환 서버)를 고르세요. **Add connection**(연결 추가) 목록에는 이 계정 유형의 항목이 없습니다. 이런 계정은 업그레이드나 가져오기로 생깁니다([계정 안내](../connections/providers-reference.md#music--sound-effects) 참고).
-2. 음악이나 효과음 서버의 주소, 키, 모델을 입력하세요.
+1. **Library → Connections → New connection**(라이브러리 → 연결 → 새 연결)에서 **Music**을 클릭한 다음 **Own music server**(자체 음악 서버)를 클릭하세요. **Server address**와 키를 입력한 다음 **Connect**를 클릭하세요. 계정의 모델 편집기가 열립니다. 기존 **Music & Sound Effects**(음악 및 효과음) 계정을 바꾸려면 **Edit model**로 열고 **Custom compatible server**(사용자 지정 호환 서버)를 고르세요.
+2. 주소와 키를 확인하고 음악이나 효과음 서버의 모델을 입력하세요.
 3. **Generation API format**(생성 API 형식)을 설정하고 서버가 제공하는 엔드포인트 경로를 입력하세요. 경로를 비워 두면 해당 기능은 사용할 수 없습니다.
 4. **Music generation**(음악 생성), **Sound-effect generation**(효과음 생성), 또는 둘 다 켜세요.
 5. Game 설정 과정이나 게임의 오디오 설정에서 이 계정을 선택하세요. 음성 계정은 **Voice** 작업의 음성 설정에서 따로 선택해 두세요.
 
-엔드포인트 경로는 계정의 Base URL 뒤에 붙습니다. `http://localhost:8002/v1`이라면 `chat/completions`를 써야 `/v1/chat/completions`에 닿습니다. 로컬 HTTP 엔드포인트는 다른 로컬 호환 오디오 요청과 마찬가지로 `.env`에 `TTS_LOCAL_URLS_ENABLED=true`가 필요합니다.
+엔드포인트 경로는 계정의 Base URL 뒤에 붙습니다. `http://localhost:8002/v1`이라면 `chat/completions`를 써야 `/v1/chat/completions`에 닿습니다. 로컬 HTTP 엔드포인트는 `.env`에 `TTS_LOCAL_URLS_ENABLED=true`가 필요합니다.
 
 지원하는 API 형식은 두 가지입니다.
 

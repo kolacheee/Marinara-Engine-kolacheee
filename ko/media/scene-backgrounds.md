@@ -7,13 +7,13 @@
 ## 시작하기 전에
 
 - **Library → Agents**(라이브러리 → 에이전트)에서 **Illustrator**를 설치하세요. [Illustrator 에이전트](illustrator-agent.md)를 참고하세요.
-- 이미지 모델을 지정하세요. Connections 페이지의 **Defaults**(기본값) 상자에서 **Images**(이미지) 작업을 설정하거나, Illustrator의 **Open Setup**(설정 열기) 화면에서 모델을 고르세요. [이미지 생성 제공자와 설정](image-providers.md)을 참고하세요.
+- 이미지 모델을 지정하세요. **Jobs**(작업) 페이지(Connections 페이지의 **Jobs ›**(작업 ›))에서 **Images**(이미지) 작업을 설정하거나 Illustrator의 **Open setup**(설정 열기) 화면에서 고르세요. [이미지 생성 제공자와 설정](image-providers.md)을 참고하세요.
 
 생성한 배경은 Roleplay(롤플레이)와 Game Mode(게임 모드) 채팅에서 쓸 수 있으며 Conversation(대화)에서는 쓸 수 없습니다. Conversation에서는 "Scene background generation is available in Roleplay and Game modes."라는 메시지가 표시됩니다.
 
 ## 지금 배경 그리기
 
-1. 채팅의 슬라이더 버튼으로 **Chat Settings**(채팅 설정)를 열고 **Gallery**(갤러리)를 펼치세요.
+1. 채팅의 슬라이더 버튼으로 **Chat settings**(채팅 설정)를 열고 **Gallery**(갤러리)를 펼치세요.
 2. **Background**(배경)를 클릭하세요. 작업 중에는 **Generating...**이 표시됩니다.
 3. 작업이 끝나면 새 그림이 배경 라이브러리에 추가되고 채팅 뒤에 표시됩니다. "Background generated." 메시지로 완료를 알려 줍니다.
 
@@ -27,8 +27,8 @@ Marinara는 장면을 바탕으로 프롬프트를 만듭니다. 게임에서는
 
 이 기능을 켜면 이야기가 배경 없는 장소에 도착할 때 Illustrator가 배경을 그려 라이브러리에 저장하고 표시합니다.
 
-1. 채팅에 **Illustrator**를 추가하세요. **Chat Settings → Agents**(채팅 설정 → 에이전트)에서 **Enable Agents**(에이전트 활성화)를 켠 다음 **Misc Agents**(기타 에이전트)에서 **Illustrator**를 추가하세요.
-2. **Illustrator** 카드에서 **Generate Scene Backgrounds**(장면 배경 생성)를 켜세요.
+1. 채팅에 **Illustrator**를 추가하세요. **Chat settings → Agents**(채팅 설정 → 에이전트)에서 **Enable agents**(에이전트 활성화)를 켠 다음 **Misc Agents**(기타 에이전트)에서 **Illustrator**를 추가하세요.
+2. **Illustrator** 카드에서 **Generate scene backgrounds**(장면 배경 생성)를 켜세요.
 
 Illustrator는 **Image Run Interval**(이미지 실행 간격)에 따라 장면을 확인합니다(바꾸지 않으면 메시지 5개마다). 답변마다 확인하게 하려면 [Decision 모델 확인](#check-every-reply-with-a-decision-model)을 쓰세요. Game Mode에서는 **Game Illustrator** 스위치가 배경에도 적용됩니다.
 
@@ -50,8 +50,8 @@ Illustrator는 새 장소를 그리기 전에 이미 가진 그림을 다음 순
 
 이 기능을 켜면 배경이 이야기의 날씨를 따릅니다. 여관에 비가 내리기 시작하면 Illustrator가 여관 배경을 창문에 비가 내리는 모습으로 다시 그립니다. 실내에서는 움직이는 비가 유리창 뒤에만 내리며 방 안에는 내리지 않습니다.
 
-1. **Chat Settings → Agents → Illustrator**를 여세요.
-2. **Weather Versions of Backgrounds**를 켜세요.
+1. **Chat settings → Agents → Illustrator**를 여세요.
+2. **Weather versions of backgrounds**(배경의 날씨별 버전)를 켜세요.
 
 그림을 입력받아 시작할 수 있는 이미지 모델이 필요합니다. OpenAI, Gemini, NovelAI, 이미지 입력이 있는 ComfyUI를 비롯해 대부분의 모델이 지원합니다. 지원하지 않는 모델이면 그림은 그대로 유지됩니다.
 
@@ -73,7 +73,7 @@ Illustrator는 새 장소를 그리기 전에 이미 가진 그림을 다음 순
 
 ### 날씨 그림이나 창문 다시 만들기
 
-채팅에 날씨 버전이 표시되는 동안 **Chat Settings → Agents → Illustrator**의 **Weather Versions of Backgrounds** 아래에는 **This rain picture**처럼 날씨 이름이 붙은 행이 나타납니다.
+채팅에 날씨 버전이 표시되는 동안 **Chat settings → Agents → Illustrator**의 **Weather versions of backgrounds** 아래에는 **This rain picture**처럼 날씨 이름이 붙은 행이 나타납니다.
 
 - **Remake picture**는 기본 그림에서 이 날씨 버전을 다시 그립니다.
 - **Remake windows**는 이미지 모델에 창문 마스크를 다시 요청합니다. 비가 쿠션 위에 내리거나 창문에 내리지 않을 때 쓰세요.
@@ -85,8 +85,8 @@ Illustrator는 새 장소를 그리기 전에 이미 가진 그림을 다음 순
 
 켜면 배경이 이야기 속 시계를 따릅니다. 여관에 밤이 찾아오면 Illustrator가 밤의 여관을 다시 그립니다. 밖은 어두운 하늘이고 안에는 등불과 촛불이 켜집니다. 장소, 배치, 카메라는 그대로이며 조명만 바뀝니다.
 
-1. **채팅 설정 → 에이전트 → Illustrator**를 여세요.
-2. **배경의 시간대별 버전**를 켜세요.
+1. **Chat settings → Agents → Illustrator**를 여세요.
+2. **Time of day versions of backgrounds**(배경 시간대 버전)를 켜세요.
 
 날씨 버전처럼 기존 그림에서 시작할 수 있는 이미지 모델이 필요합니다.
 
@@ -108,9 +108,9 @@ Illustrator는 새 장소를 그리기 전에 이미 가진 그림을 다음 순
 
 Illustrator는 보통 실행 간격에 따라 장면을 확인하므로 새 장소의 배경이 나올 때까지 답변 몇 개를 기다릴 수 있습니다. 예 또는 아니요로 답하는 작은 모델인 [Decision 모델](../connections/decision-models.md)로 답변마다 확인할 수 있습니다.
 
-시작하기 전에: Connections 페이지의 **기본값**에서 판단 모델을 선택하고 **장면 배경 생성**, **배경의 날씨별 버전**, **배경의 시간대별 버전** 중 원하는 조합을 켜세요.
+시작하기 전에 **Jobs** 페이지(Connections 페이지의 **Jobs ›**)에서 **Decision** 작업의 모델을 고르고, **Generate scene backgrounds**, **Weather versions of backgrounds**, **Time of day versions of backgrounds** 중 필요한 옵션을 하나 이상 켜세요.
 
-1. **Chat Settings → Agents → Illustrator**를 여세요.
+1. **Chat settings → Agents → Illustrator**를 여세요.
 2. **결정 모델 확인**에서 **장면이 새 장소로 이동함**, **날씨가 바뀜**, **시간대가 바뀜** 같은 확인을 하나 고르거나, **새 장소, 날씨 및 시간대 변경**처럼 켜진 확인을 모두 선택하세요. 켜진 설정에 해당하는 확인만 표시됩니다. 기본값은 **비활성화됨**입니다.
 
 답변마다 다음을 수행합니다.

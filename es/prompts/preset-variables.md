@@ -49,11 +49,11 @@ Los otros botones:
 
 ## Cambiar tus respuestas después
 
-En **Chat Settings** (Ajustes del chat), la sección **Prompt Preset** muestra un botón de lápiz, **Edit preset variables** (Editar las variables del preset), cuando el preset seleccionado tiene variables. Haz clic en él para reabrir la ventana con tus elecciones actuales.
+En **Ajustes del chat**, la sección **Prompt Preset** muestra un botón de lápiz, **Edit preset variables** (Editar las variables del preset), cuando el preset seleccionado tiene variables. Haz clic en él para reabrir la ventana con tus elecciones actuales.
 
 ## Nombres que no son variables
 
-Marinara resuelve primero los macros integrados, como `{{user}}` y `{{char}}`. Después compara cualquier otro `{{NAME}}` (letras, números y guiones bajos) con tus variables de preset. Si ninguna coincide, prueba con las variables del propio chat, de la sección **Chat Variables** (Variables del chat) de **Chat Settings**. Una variable de preset tiene prioridad cuando ambas comparten un nombre. Si ninguna tiene ese nombre, el texto queda exactamente como lo escribiste, sin ningún error. Consulta [Macros de prompt](macros.md).
+Marinara resuelve primero los macros integrados, como `{{user}}` y `{{char}}`. Después compara cualquier otro `{{NAME}}` (letras, números y guiones bajos) con tus variables de preset. Si ninguna coincide, prueba con las variables del propio chat, de la sección **Chat Variables** (Variables del chat) de **Ajustes del chat**. Una variable de preset tiene prioridad cuando ambas comparten un nombre. Si ninguna tiene ese nombre, el texto queda exactamente como lo escribiste, sin ningún error. Consulta [Macros de prompt](macros.md).
 
 ## Bloques de decisión en opciones
 

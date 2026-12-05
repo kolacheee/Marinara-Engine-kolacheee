@@ -127,7 +127,7 @@ Kopia zabezpieczająca zajmuje tyle samo miejsca co pełna kopia zapasowa. Żeby
 2. Otwórz każde używane konto, wpisz klucz API i zapisz. Zobacz [Łączenie z dostawcą AI](../connections/connecting-to-a-provider.md).
 3. Wpisz ponownie adres webhooka w każdym własnym narzędziu, które go używa.
 
-Niektóre ustawienia czatu z adresami lub kluczami (Discord, DeepL, Intiface) też są puste po imporcie. Wpisz je ponownie w **Chat Settings** (ustawienia czatu) każdego czatu.
+Niektóre ustawienia czatu z adresami lub kluczami (Discord, DeepL, Intiface) też są puste po imporcie. Wpisz je ponownie w **Ustawienia czatu** każdego czatu.
 
 Import nigdy nie usuwa kluczy już zapisanych w tej samej instalacji.
 

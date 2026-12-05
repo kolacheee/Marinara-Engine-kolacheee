@@ -2,7 +2,7 @@
 
 Ta strona to materiał źródłowy o głównych usługach, z którymi Marinara Engine potrafi się połączyć: skąd wziąć klucz API, jaki jest domyślny adres i jakie są haczyki. Żeby dodać konto krok po kroku, przeczytaj najpierw przewodnik [Łączenie z dostawcą AI](connecting-to-a-provider.md).
 
-Usługę wybiera się po kliknięciu **Dodaj połączenie**, w zakładce odpowiadającej temu, co tworzy: **Tekst**, **Obraz**, **Wideo**, **Głos** albo **Decyzje**. Wpisywanie w polu wyszukiwania przeszukuje wszystkie zakładki. Lista używa nazwy podanej niżej. Adres to adres internetowy, pod który Marinara wysyła żądania. W edytorze konta nazywa się **Address** (adres), a w edytorze modelu **Base URL** (adres bazowy). Dla znanych usług Marinara wypełnia go sama. Zmieniaj go tylko przy serwerze proxy albo serwerze, który uruchamiasz.
+Usługę wybiera się po kliknięciu **Nowe połączenie**, w zakładce odpowiadającej temu, co tworzy: **Tekst**, **Obraz**, **Wideo**, **Głos** albo **Decyzje**. Wpisywanie w polu wyszukiwania przeszukuje wszystkie zakładki. Lista używa nazwy podanej niżej. Adres to adres internetowy, pod który Marinara wysyła żądania. Należy do konta: kliknij **Klucz, adres, saldo** na karcie konta, żeby otworzyć **Edytuj konto**, gdzie pole nazywa się **Adres**. Dla znanych usług Marinara wypełnia go sama. Zmieniaj go tylko przy serwerze proxy albo serwerze, który uruchamiasz. Model używa adresu swojego konta; przy proxy z osobną ścieżką dla każdego dostawcy kliknij **+ Własny adres** w edytorze modelu, żeby nadać jednemu modelowi inną ścieżkę na tym samym serwerze.
 
 Modele często się zmieniają, więc ta strona ich nie wymienia. Po połączeniu lista modeli wczytuje się w selektorze. Kliknij **Refresh model list** (odświeżenie listy modeli) w selektorze, żeby wczytać ją ponownie.
 
@@ -44,7 +44,6 @@ Domyślne adresy, które Marinara wpisuje za ciebie:
 - Arli AI: `https://api.arliai.com/v1`
 - Z.AI: `https://api.z.ai/api/paas/v4`
 - DeepSeek: `https://api.deepseek.com/v1`
-
 - AI Horde: `https://oai.aihorde.net/v1`
 - BeaverNet: `https://net.beaverai.org/v1`
 - OpenAI-compatible i usługi subskrypcyjne: brak. Adres wpisujesz samodzielnie albo nie jest potrzebny.
@@ -151,7 +150,6 @@ Część parametrów nie ma zastosowania, więc panel je pomija: ustawienia **Ve
 
 Połącz się z usługą DeepSeek przez jej własny kafelek, a nie przez skierowanie **OpenAI** na adres usługi DeepSeek. Usługa OpenAI oczekuje modeli OpenAI, więc przy modelu DeepSeek ukrywa opcje generowania i nie wysyła prawie żadnego z twoich ustawień.
 
-<a id="ai-horde"></a>
 ### AI Horde
 
 **AI Horde** to darmowa sieć modeli uruchamianych przez ochotników na ich komputerach. Kafelek tworzy konto **OpenAI-compatible** z adresem AI Horde.
@@ -160,16 +158,17 @@ Połącz się z usługą DeepSeek przez jej własny kafelek, a nie przez skierow
 
 Lista aktualnie działających modeli często się zmienia. Odpowiedź trwa sekundy lub minuty zależnie od kolejki. Przy przekroczeniu czasu spróbuj innego modelu lub zwiększ limity serwera (zobacz [Limity czasu](#timeouts)).
 
-<a id="beavernet"></a>
 ### BeaverNet
 
 **BeaverNet** to darmowa sieć społecznościowa: osoby z wolnymi kartami graficznymi uruchamiają modele dla innych. Kafelek tworzy konto **OpenAI-compatible** z jej adresem. Utwórz darmowy klucz na `net.beaverai.org/account`.
 
 ### OpenAI-compatible
 
-**OpenAI-compatible** łączy serwer lub serwer proxy, który przyjmuje format żądań OpenAI, taki jak Ollama, LM Studio czy KoboldCpp. Na liście **Dodaj połączenie** ta opcja nazywa się **OpenAI-compatible address** (adres zgodny z OpenAI). Przy większości serwerów lokalnych klucz może zostać pusty. Adres wpisujesz samodzielnie. Zobacz [Podłączanie modelu lokalnego lub samodzielnie hostowanego](local-self-hosted.md). Mały model, który Marinara uruchamia samodzielnie, opisuje przewodnik [Konfiguracja modelu wbudowanego](local-model.md).
+**OpenAI-compatible** łączy serwer lub serwer proxy, który przyjmuje format żądań OpenAI, taki jak Ollama, LM Studio czy KoboldCpp. Na liście **Nowe połączenie** ta opcja nazywa się **OpenAI-compatible address** (adres zgodny z OpenAI). Przy większości serwerów lokalnych klucz może zostać pusty. Adres wpisujesz samodzielnie: adres serwera z `/v1` albo jego pełny adres czatu kończący się na `/chat/completions`. Obsługiwane są tylko uzupełnienia czatu; serwer stosuje własny szablon czatu. Zobacz [Podłączanie modelu lokalnego lub samodzielnie hostowanego](local-self-hosted.md). Mały model, który Marinara uruchamia samodzielnie, opisuje przewodnik [Konfiguracja Sidecar](local-model.md).
 
 ## Obrazy i wideo
+
+NovelAI na razie służy tylko do obrazów: nie ma kafelka czatu.
 
 W sekcji **Images & video** każdy kafelek ma własny adres i własną zasadę co do tego, czy potrzebny jest klucz. Kafelki to Stability AI, Together AI, NovelAI, Venice.ai, Atlas Cloud, fal.ai, SpicyAPI, Pollinations, Stable Horde, Seedance 2.0 oraz serwery lokalne: ComfyUI, SD Web UI (AUTOMATIC1111 / Forge), SwarmUI, RunPod Serverless (ComfyUI), Draw Things i Block Entropy. Draw Things, ComfyUI, SwarmUI, SD Web UI i RunPod mają oznaczenie **Self-hosted** (samodzielnie hostowane).
 
@@ -188,23 +187,25 @@ W sekcji **Voice** usługa audio odpowiada za głosy postaci i narrację. Wybier
 | Źródło | Co to jest |
 | --- | --- |
 | ElevenLabs | Głosy postaci i narracja. |
-| OpenAI-compatible | OpenAI albo dowolny serwer naśladujący format mowy OpenAI. |
+| OpenAI-compatible | OpenAI albo dowolny serwer naśladujący format mowy OpenAI. Jego adres może być pełnym adresem URL mowy kończącym się na `/audio/speech`. |
 | PocketTTS | Darmowy serwer głosowy uruchamiany na własnym komputerze. |
 | xAI Voice | Usługa głosowa xAI. |
 
+Kafelek typu **Głos** w oknie **Dodaj** wymienia **ElevenLabs**, **PocketTTS**, **Własny serwer mowy**, **Model wbudowany (TTS)**, jeśli twój komputer może go uruchomić, oraz usługi czatu, których klucz pozwala też korzystać z mowy: OpenAI, xAI i NanoGPT. **Własny serwer mowy** to uruchamiany przez ciebie serwer mowy zgodny z OpenAI, na przykład Kokoro lub AllTalk, z polem **Adres serwera** i opcjonalnym kluczem. Zobacz [Własny serwer mowy](../media/tts-setup.md#your-own-speech-server).
+
 Każde źródło wpisuje domyślny adres i model. **Default voice** (domyślny głos) to głos używany wtedy, gdy nie ustawiono nic bardziej szczegółowego, na przykład głosu dla konkretnej postaci. **Request timeout (seconds)** (limit czasu żądania w sekundach) to czas, przez jaki Marinara czeka na jedną wypowiadaną kwestię. Przy wolnym serwerze głosu zwiększ tę wartość.
 
-Żeby wybrać konto mowy, którego Marinara używa domyślnie, kliknij wiersz **Voice (Text to Speech)** (głos, synteza mowy) w sekcji **Domyślne**. Żeby czytać nim wiadomości na głos, wybierz je jako **Source** (źródło) w sekcji **Text to Speech** (synteza mowy). Zobacz [Konfiguracja syntezy mowy (TTS)](../media/tts-setup.md) i [Korzystanie z połączenia Audio](../media/tts-setup.md#use-a-voice-model-from-an-account).
+Żeby wybrać konto mowy, którego Marinara używa domyślnie, kliknij **Zadania ›** pod modelem Main na stronie Połączenia, a potem **Głos (synteza mowy)**. Żeby czytać nim wiadomości na głos, wybierz je jako **Source** (źródło) w sekcji **Text to Speech** (synteza mowy). Zobacz [Konfiguracja syntezy mowy (TTS)](../media/tts-setup.md) i [Korzystanie z połączenia Audio](../media/tts-setup.md#use-a-voice-model-from-an-account).
 
 ## Muzyka i efekty dźwiękowe
 
-Ten typ konta generuje instrumentalną muzykę i efekty dźwiękowe, niezależnie od mowy. Lista **Dodaj połączenie** nie ma dla niego pozycji. Takie konta powstają przy aktualizacji (zobacz niżej) albo przez import. Edytujesz je przez **Edit model** (edycja modelu), gdzie wybierasz usługę i włączasz **Music generation** (generowanie muzyki), **Sound-effect generation** (generowanie efektów dźwiękowych) albo oba przełączniki. Konfiguracja gry w trybie Game Mode prosi o takie konto w polu **Music & Sound Effects account** (konto muzyki i efektów dźwiękowych), a jego domyślny wybór to **Use the default Music & Sound Effects account** (użycie domyślnego konta muzyki i efektów dźwiękowych).
+Ten typ konta generuje instrumentalną muzykę i efekty dźwiękowe, niezależnie od mowy. Aby dodać takie konto, kliknij **Muzyka** w **Biblioteka → Połączenia → Nowe połączenie**, a potem **ElevenLabs**, **SunoAPI** albo **Własny serwer muzyki**. Zobacz [Dodawanie konta muzyki i efektów dźwiękowych](connecting-to-a-provider.md#adding-a-music--sound-effects-account). Takie konto może też powstać przy aktualizacji (zobacz niżej) albo przez import. Edytujesz je przez **Edit model** (edycja modelu), gdzie wybierasz usługę i włączasz **Music generation** (generowanie muzyki), **Sound-effect generation** (generowanie efektów dźwiękowych) albo oba przełączniki. Konfiguracja gry w trybie Game Mode prosi o takie konto w polu **Music & Sound Effects account** (konto muzyki i efektów dźwiękowych), a jego domyślny wybór to **Use the default Music & Sound Effects account** (użycie domyślnego konta muzyki i efektów dźwiękowych).
 
 Usługi:
 
 - **ElevenLabs**: domyślny adres `https://api.elevenlabs.io`. Wymaga klucza ElevenLabs. Muzyka i efekty dźwiękowe mają osobne pola modeli.
 - **SunoAPI**: domyślny adres `https://apibox.erweima.ai`. Wymaga klucza z serwisu [sunoapi.org](https://sunoapi.org/), a przy włączonej muzyce także publicznego adresu HTTPS w polu **SunoAPI music callback URL** (adres zwrotny muzyki SunoAPI). To własna usługa SunoAPI, a nie logowanie do subskrypcji Suno.
-- **Custom compatible server** (własny zgodny serwer): adres twojego serwera. Wymaga jawnej ścieżki endpointu muzyki lub efektów dźwiękowych i obsługiwanego formatu żądania. Zobacz [kontrakty zgodnych serwerów audio](../media/tts-setup.md#game-music-and-sound-effects-on-a-compatible-audio-server).
+- **Custom compatible server** (**Własny serwer muzyki** w **Dodaj konto**): adres twojego serwera. Wymaga jawnej ścieżki endpointu muzyki lub efektów dźwiękowych i obsługiwanego formatu żądania. Zobacz [kontrakty zgodnych serwerów audio](../media/tts-setup.md#game-music-and-sound-effects-on-a-compatible-audio-server).
 
 Uwagi:
 
@@ -222,7 +223,7 @@ Embeddingi zamieniają tekst na listy liczb, dzięki czemu Marinara może znajdo
 
 **Anthropic**, **Claude (Subscription)**, **OpenAI (ChatGPT)** i **Grok CLI (Subscription)** nie potrafią tworzyć embeddingów. W ich przypadku użyj listy rozwijanej **Embedding provider** (dostawca embeddingów), żeby pożyczyć inne konto, na przykład zgodne z OpenAI, **Google Gemini** albo **Built-in model** (model wbudowany).
 
-Żeby używać jednego źródła embeddingów dla każdego konta bez własnych ustawień embeddingów, kliknij wiersz **Embeddings** (embeddingi) w sekcji **Domyślne**. **Marinara's own search** (własne wyszukiwanie aplikacji Marinara) zachowuje wbudowany model embeddingów. Własny model embeddingów konta albo jego **Embedding provider** nadal ma pierwszeństwo. Po zmianie ponownie zwektoryzuj lorebooki i wspomnienia. Zobacz [Wyszukiwanie semantyczne w lorebookach](../lorebooks/semantic-search.md).
+Żeby używać jednego źródła embeddingów dla każdego konta bez własnych ustawień embeddingów, kliknij **Zadania ›** pod modelem Main na stronie Połączenia, a potem **Embeddingi**. **Marinara's own search** (własne wyszukiwanie aplikacji Marinara) zachowuje wbudowany model embeddingów. Własny model embeddingów konta albo jego **Embedding provider** nadal ma pierwszeństwo. Po zmianie ponownie zwektoryzuj lorebooki i wspomnienia. Zobacz [Wyszukiwanie semantyczne w lorebookach](../lorebooks/semantic-search.md).
 
 ## Limity czasu
 

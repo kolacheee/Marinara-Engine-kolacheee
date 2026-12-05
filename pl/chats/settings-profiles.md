@@ -1,29 +1,29 @@
-# Profile ustawień
+# Konfiguracje czatu
 
-Profil ustawień to nazwany zestaw ustawień czatu wielokrotnego użytku: połączenia, presetu promptu, agentów, narzędzi, tłumaczenia, przywoływania pamięci, parametrów zaawansowanych i innych. Zastosuj go w innym czacie, zamiast ustawiać te opcje od nowa.
+Konfiguracja czatu to nazwany zestaw ustawień czatu wielokrotnego użytku: połączenia, presetu promptu, agentów, narzędzi, tłumaczenia, przywoływania pamięci, parametrów zaawansowanych i innych. Zastosuj ją w innym czacie, zamiast ustawiać te opcje od nowa.
 
-Profile znajdują się na górze panelu **Chat Settings** (ustawienia czatu). Działają w trybach Conversation i Roleplay. Czaty Game nie pokazują kontrolek profilu.
+Konfiguracje czatu znajdują się na górze panelu **Ustawienia czatu**. Działają w trybach Conversation i Roleplay. Czaty Game nie pokazują kontrolek konfiguracji czatu.
 
-Czym innym jest **preset promptu**. Decyduje on o strukturze promptu systemowego (tekstu, który Marinara wysyła do AI) i o wartościach generowania, a edytuje się go na stronie **Biblioteka → Presety**. Zobacz [Edytor presetów i menedżer promptów](../prompts/presets.md). Profil ustawień to szerszy zestaw, który może zawierać preset promptu jako jeden z elementów.
+Czym innym jest **preset promptu**. Decyduje on o strukturze promptu systemowego (tekstu, który Marinara wysyła do AI) i o wartościach generowania, a edytuje się go na stronie **Biblioteka → Presety**. Zobacz [Edytor presetów i menedżer promptów](../prompts/presets.md). Konfiguracja czatu to szerszy zestaw, który może zawierać preset promptu jako jeden z elementów.
 
-## Zastosowanie profilu
+## Zastosowanie konfiguracji czatu
 
-1. Otwórz czat, który chcesz zmienić, a potem otwórz **Chat Settings**. Zobacz [Panel **Chat Settings** – przegląd](chat-settings.md).
-2. Rozwiń listę **Profile** (profil) z etykietą **Apply a settings profile to this chat** (zastosowanie profilu ustawień do tego czatu).
-3. Wybierz profil po nazwie.
+1. Otwórz czat, który chcesz zmienić, a potem otwórz **Ustawienia czatu**. Zobacz [Ustawienia czatu](chat-settings.md).
+2. Rozwiń listę **Konfiguracja czatu** z etykietą **Zastosuj konfigurację czatu do tego czatu**.
+3. Wybierz konfigurację czatu po nazwie.
 
-Czat zmienia się od razu. Jeśli profil włącza albo wyłącza **Hide summarised messages** (ukrywanie podsumowanych wiadomości), podsumowane wiadomości czatu w tej samej chwili zostają ukryte przed modelem albo znów stają się dla niego widoczne.
+Czat zmienia się od razu. Jeśli konfiguracja czatu włącza albo wyłącza **Hide summarised messages** (ukrywanie podsumowanych wiadomości), podsumowane wiadomości czatu w tej samej chwili zostają ukryte przed modelem albo znów stają się dla niego widoczne.
 
-Jeśli to nie zadziałało: gdy wartości czatu nie odpowiadają żadnemu zapisanemu profilowi, lista pokazuje **Custom settings profile** (własny profil ustawień). Jeśli zastosowany profil został usunięty, lista pokazuje **Missing profile - choose a profile** (brak profilu, wybierz profil). Wybierz inny profil.
+Jeśli to nie zadziałało: gdy wartości czatu nie odpowiadają żadnej zapisanej konfiguracji czatu, lista pokazuje **Niestandardowa konfiguracja czatu**. Jeśli zastosowana konfiguracja czatu została usunięta, lista pokazuje **Brak konfiguracji czatu - wybierz konfigurację czatu**. Wybierz inną konfigurację czatu.
 
-## Tworzenie lub edycja profilu
+## Tworzenie lub edycja konfiguracji czatu
 
-1. Obok listy rozwijanej dotknij **New** (nowy) z podpowiedzią "New profile from this chat's settings". Otworzy się kreator profili z ustawieniami tego czatu w polach. Aby zmienić zapisany profil, wybierz go i kliknij **Edit** (edycja). Profilu Default nie można edytować.
-2. Wpisz **Profile name** (nazwa profilu).
+1. Obok listy rozwijanej dotknij **Nowy** z podpowiedzią "Nowa konfiguracja czatu z ustawień tego czatu". Otworzy się kreator konfiguracji czatu z ustawieniami tego czatu w polach. Aby zmienić zapisaną konfigurację czatu, wybierz ją i kliknij **Edytuj**. Domyślnej konfiguracji czatu nie można edytować.
+2. Wpisz nazwę w polu **Nazwa konfiguracji czatu**.
 3. Wypełnij pola (zobacz listę niżej).
 4. Dotknij **Save and choose chats…** (zapisanie i wybór czatów).
-5. Aby używać profilu w nowych czatach, zaznacz **Make this the default** (ustaw jako domyślny). Lista zaczyna się od pozycji **New conversation chats** (nowe czaty Conversation) albo **New roleplay chats** (nowe czaty Roleplay).
-6. Zaznacz istniejące czaty, które mają dostać profil teraz.
+5. Aby używać konfiguracji czatu w nowych czatach, zaznacz **Ustaw jako domyślny**. Lista zaczyna się od pozycji **Nowe czaty Conversation** albo **Nowe czaty Roleplay**.
+6. Zaznacz istniejące czaty, które mają dostać konfigurację czatu teraz.
 7. Dotknij **Apply to N chats** (zastosowanie do N czatów) albo **Save** (zapis), jeśli nic nie zaznaczono.
 
 Kreator grupuje pola w sekcjach **Chat** (czat), **Story** (fabuła), **Pictures** (obrazy) i **Behind the scenes** (za kulisami). Pola to:
@@ -38,84 +38,84 @@ Jak wypełniać pola:
 - Kliknij pole, żeby otworzyć okno wyboru z wyszukiwarką i folderami biblioteki, podobne do okien wyboru presetów i lorebooków. W polu na jeden element wybierz **Brak**, aby je wyczyścić.
 - W polach **Agenci** i **Lorebooki** można wybrać kilka elementów: zaznacz je w oknie albo użyj **Dodaj wszystkie** przy folderze. Każdy wybrany element pojawia się pod polem z przyciskiem usuwania, a **Wyczyść wybór** opróżnia pole. **Narzędzia** to lista pól wyboru: zaznacz narzędzie, żeby je włączyć.
 - Na komputerze możesz otworzyć pasek boczny biblioteki, nie zamykając edytora, i przeciągnąć element do jego pola.
-- Pola **Parameters**, **Memory & summary** i **Translation** pokazują tylko, czy profil je zawiera. Zmień je w Chat Settings, a potem zapisz w profilu.
+- Pola **Parametry**, **Pamięć i podsumowanie** i **Tłumaczenie** pokazują tylko, czy konfiguracja czatu je zawiera. Zmień je w ustawieniach czatu, a potem zapisz w konfiguracji czatu.
 
-W kreatorze nowego czatu krok **Użyj profilu** ma przycisk **Nowy** obok pola profilu i **Edytuj** obok zapisanego profilu. Po zapisaniu kreator wybiera ten profil.
+Na stronie konfiguracji **Nowe odgrywanie roli** przycisk **Użyj konfiguracji czatu** na dole otwiera stronę wyboru konfiguracji czatu z przyciskiem **Nowy** obok pola konfiguracji czatu i **Edytuj** obok zapisanej konfiguracji czatu. Po zapisaniu zostaje wybrana ta konfiguracja czatu. **Zastosuj i rozpocznij** stosuje ją i rozpoczyna roleplay, a **Wstecz** wraca do strony konfiguracji.
 
-## Zakładka Profile
+## Zakładka Konfiguracje czatu
 
-Żeby zarządzać profilami poza czatem, otwórz panel **Presety** i wybierz zakładkę **Profile**. Zawiera wszystkie profile trybów Conversation i Roleplay, z profilem **Domyślny** każdego trybu na początku. Przyciski nad listą (**Wszystkie**, **Conversation**, **Roleplay**) filtrują ją według trybu, a **Szukaj profili** filtruje ją według nazwy. Gwiazdka oznacza profil domyślny dla nowych czatów w danym trybie.
+Żeby zarządzać konfiguracjami czatu poza czatem, otwórz panel **Presety** i wybierz zakładkę **Konfiguracje czatu**. Zawiera wszystkie konfiguracje czatu trybów Conversation i Roleplay, z pozycją **Domyślna konfiguracja czatu** każdego trybu na początku. Przyciski nad listą (**Wszystkie**, **Conversation**, **Roleplay**) filtrują ją według trybu, a **Szukaj konfiguracji czatu** filtruje ją według nazwy. Gwiazdka oznacza konfigurację domyślną dla nowych czatów w danym trybie.
 
-- Kliknij profil, żeby otworzyć go w edytorze profilu na środku ekranu. **Wstecz** zapisuje zmiany, a **Anuluj** je odrzuca. Profili **Domyślny** nie można edytować, więc się nie otwierają.
-- **Utwórz profil ustawień** otwiera pusty profil. Wybierz jego tryb przyciskami **Conversation** i **Roleplay**; zapisany profil zachowuje swój tryb.
+- Kliknij konfigurację czatu, żeby otworzyć ją w edytorze konfiguracji czatu na środku ekranu. **Wstecz** zapisuje zmiany, a **Anuluj** je odrzuca. Domyślnych konfiguracji czatu nie można edytować, więc się nie otwierają.
+- **Utwórz konfigurację czatu** otwiera pustą konfigurację czatu. Wybierz jej tryb przyciskami **Conversation** i **Roleplay**; zapisana konfiguracja czatu zachowuje swój tryb.
 - Najedź na wiersz, żeby oznaczyć go gwiazdką jako domyślny, zduplikować, wyeksportować lub usunąć. Na telefonie te przyciski są zawsze widoczne przy prawej krawędzi wiersza.
-- **Zaznacz profile** pozwala wyeksportować lub usunąć kilka naraz. **Zaznacz wszystkie profile** pomija profile Domyślny, których nie można usunąć. Każdy profil eksportuje się do osobnego pliku.
-- **Importuj profil ustawień (.json)** wczytuje plik `.marinara-settings-profile.json`.
+- **Zaznacz konfiguracje czatu** pozwala wyeksportować lub usunąć kilka naraz. **Zaznacz wszystkie konfiguracje czatu** pomija domyślne konfiguracje czatu, których nie można usunąć. Każda konfiguracja czatu eksportuje się do osobnego pliku.
+- **Importuj konfigurację czatu (.json)** wczytuje plik `.marinara-settings-profile.json`.
 
 **Edytuj** w ustawieniach czatu nadal otwiera kreator w oknie nad czatem.
 
-## Zapisywanie ustawień czatu w profilu
+## Zapisywanie ustawień czatu w konfiguracji czatu
 
-Aby zaktualizować profil na podstawie czatu, zastosuj go, zmień czat, a potem użyj rzędu ikon pod listą rozwijaną.
+Aby zaktualizować konfigurację czatu na podstawie czatu, zastosuj ją, zmień czat, a potem użyj rzędu ikon pod listą rozwijaną.
 
 | Przycisk | Etykieta | Efekt |
 | --- | --- | --- |
-| Save | **Save current chat settings into this profile** | Zastępuje wartości zapisane w profilu. |
-| Rename | **Rename profile** | Zmienia nazwę. |
-| Import | **Import settings profile (.json)** | Wczytuje plik profilu. |
-| Export | **Export settings profile (.json)** | Pobiera profil. |
-| Delete | **Delete profile** | Trwale usuwa profil. |
+| Zapisz | **Zapisz bieżące ustawienia czatu w tej konfiguracji czatu** | Zastępuje wartości zapisane w konfiguracji czatu. |
+| Zmień nazwę | **Zmień nazwę konfiguracji czatu** | Zmienia nazwę. |
+| Importuj | **Importuj konfigurację czatu (.json)** | Wczytuje plik konfiguracji czatu. |
+| Eksportuj | **Eksportuj konfigurację czatu (.json)** | Pobiera konfigurację czatu. |
+| Usuń | **Usuń konfigurację czatu** | Trwale usuwa konfigurację czatu. |
 
-### Aktualizowanie innych czatów korzystających z profilu
+### Aktualizowanie innych czatów korzystających z konfiguracji czatu
 
-Każdy czat ma własną kopię ustawień profilu, więc samo zapisanie profilu nie zmienia innych czatów. Gdy korzystają z niego inne czaty w tym samym trybie, okno **Other chats use this profile** (inne czaty używają tego profilu) pyta, co zrobić:
+Każdy czat ma własną kopię ustawień konfiguracji czatu, więc samo zapisanie konfiguracji czatu nie zmienia innych czatów. Gdy korzystają z niej inne czaty w tym samym trybie, okno **Inne czaty używają tej konfiguracji czatu** pyta, co zrobić:
 
-- **Save to this profile only** (zapisanie tylko w tym profilu) zapisuje profil i zostawia pozostałe czaty bez zmian.
-- **Save and update N other chats** (zapisanie i aktualizacja N innych czatów) kopiuje też do tych czatów ustawienia Chat Settings zapisane w profilu. Zastępuje ich własne zmiany tych ustawień, a ustawienie, które w czacie, z którego zapisujesz, ma wartość domyślną, wraca w nich do wartości domyślnej.
+- **Zapisz tylko w tej konfiguracji czatu** zapisuje konfigurację czatu i zostawia pozostałe czaty bez zmian.
+- **Zapisz i zaktualizuj inne czaty (N)** kopiuje też do tych czatów ustawienia czatu zapisane w konfiguracji czatu. Zastępuje ich własne zmiany tych ustawień, a ustawienie, które w czacie, z którego zapisujesz, ma wartość domyślną, wraca w nich do wartości domyślnej.
 
-Gdy z profilu nie korzysta żaden inny czat, **Save** działa bez pytania. Pokoje gry wieloosobowej nigdy nie są aktualizowane w ten sposób.
+Gdy z konfiguracji czatu nie korzysta żaden inny czat, **Zapisz** działa bez pytania. Pokoje gry wieloosobowej nigdy nie są aktualizowane w ten sposób.
 
-## Wybór profilu domyślnego
+## Wybór domyślnej konfiguracji czatu
 
-Gwiazdka obok listy rozwijanej oznacza profil używany automatycznie w nowych czatach w danym trybie. Domyślny może być tylko jeden profil na tryb. Jej etykiety to **Mark this profile as default for new chats in this mode**, **This profile is the default for new chats in this mode** i **Select a profile to mark it as default**. W kreatorze możesz też zaznaczyć **Make this the default**.
+Gwiazdka obok listy rozwijanej oznacza konfigurację czatu używaną automatycznie w nowych czatach w danym trybie. Domyślna może być tylko jedna konfiguracja czatu na tryb. Jej etykiety to **Ustaw tę konfigurację czatu jako domyślną dla nowych czatów w tym trybie**, **Ta konfiguracja czatu jest domyślna dla nowych czatów w tym trybie** i **Wybierz konfigurację czatu, aby ustawić ją jako domyślną**. W kreatorze możesz też zaznaczyć **Ustaw jako domyślny**.
 
-## Import i eksport profilu
+## Import i eksport konfiguracji czatu
 
-**Export settings profile (.json)** pobiera plik `.marinara-settings-profile.json`, który można zachować jako kopię zapasową albo udostępnić. **Import settings profile (.json)** tworzy nowy profil ze zgodnego pliku i nigdy nie nadpisuje istniejącego. Starsze eksporty nadal da się importować. Nieudany import pokazuje komunikat **Import failed**.
+**Eksportuj konfigurację czatu (.json)** pobiera plik `.marinara-settings-profile.json`, który można zachować jako kopię zapasową albo udostępnić. **Importuj konfigurację czatu (.json)** tworzy nową konfigurację czatu ze zgodnego pliku i nigdy nie nadpisuje istniejącej. Starsze eksporty nadal da się importować. Nieudany import pokazuje komunikat **Import nie powiódł się**.
 
-Profile przechowują ustawienia, a nie tajne dane dostawców. Wyeksportowany albo zaimportowany profil pomija też webhook kopii czatu w serwisie Discord, adres DeepLX, klucz DeepL i adres Intiface. Profile zapisane w tej instalacji je zachowują. Wyeksportowane pliki nie zawierają persony, lorebooków ani wyborów zmiennych presetu, ponieważ istnieją one tylko w tej instalacji.
+Konfiguracje czatu przechowują ustawienia, a nie tajne dane dostawców. Wyeksportowana albo zaimportowana konfiguracja czatu pomija też webhook kopii czatu w serwisie Discord, adres DeepLX, klucz DeepL i adres Intiface. Konfiguracje czatu zapisane w tej instalacji je zachowują. Wyeksportowane pliki nie zawierają persony, lorebooków ani wyborów zmiennych presetu, ponieważ istnieją one tylko w tej instalacji.
 
-## Profil Default
+## Domyślna konfiguracja czatu
 
-Tryby Conversation i Roleplay mają własny wbudowany profil **Default** (domyślny). Jego zastosowanie przywraca ustawienia sterowane przez profil do wartości domyślnych aplikacji Marinara Engine dla danego trybu. Nie da się go przemianować, nadpisać ani usunąć. Wyłączone kontrolki pokazują komunikaty **Cannot save into the Default profile**, **Cannot rename the Default profile** i **Cannot delete the Default profile**.
+Tryby Conversation i Roleplay mają własną wbudowaną konfigurację **Domyślna konfiguracja czatu**. Jej zastosowanie przywraca sterowane przez nią ustawienia do wartości domyślnych aplikacji Marinara Engine dla danego trybu. Nie da się jej przemianować, nadpisać ani usunąć. Wyłączone kontrolki pokazują komunikaty **Nie można zapisać zmian w domyślnej konfiguracji czatu**, **Nie można zmienić nazwy domyślnej konfiguracji czatu** i **Nie można usunąć domyślnej konfiguracji czatu**.
 
 ## Ulubione układy okien
 
-Gwiazdka obok **Reset View** (przywrócenie widoku) na pasku tytułu Chat Settings zapisuje ulubiony układ okien dla nowych czatów. Gwiazdka obok listy **Profile** wybiera natomiast profil domyślny. Kolejne kroki opisuje sekcja [Wybieranie układu dla nowych czatów](chat-settings.md#choosing-a-layout-for-new-chats).
+Gwiazdka obok **Resetuj widok** na pasku tytułu ustawień czatu zapisuje ulubiony układ okien dla nowych czatów. Gwiazdka obok listy **Konfiguracja czatu** wybiera natomiast domyślną konfigurację czatu. Kolejne kroki opisuje sekcja [Wybieranie układu dla nowych czatów](chat-settings.md#choosing-a-layout-for-new-chats).
 
-Gdy nowy czat korzysta z domyślnego profilu z zapisanym układem, ten układ ma pierwszeństwo przed ulubionym układem. Profil bez zapisanego układu zachowuje rozmieszczenie czatu, także to pochodzące z ulubionego układu. Profil nadal stosuje własne ustawienie wskazówek dotyczących układu (starsze profile bez tego ustawienia pokazują wskazówki) i własny tryb Scoped Regex Scripts, a jeśli go nie ma, ustawienie domyślne presetu promptu.
+Gdy nowy czat korzysta z domyślnej konfiguracji czatu z zapisanym układem, ten układ ma pierwszeństwo przed ulubionym układem. Konfiguracja czatu bez zapisanego układu zachowuje rozmieszczenie czatu, także to pochodzące z ulubionego układu. Konfiguracja czatu nadal stosuje własne ustawienie wskazówek dotyczących układu (starsze konfiguracje czatu bez tego ustawienia pokazują wskazówki) i własny tryb Scoped Regex Scripts, a jeśli go nie ma, ustawienie domyślne presetu promptu.
 
-## Co zawiera profil
+## Co zawiera konfiguracja czatu
 
-Profil zapisuje sposób, w jaki czat rozmawia z modelem:
+Konfiguracja czatu zapisuje sposób, w jaki czat rozmawia z modelem:
 
 - Połączenie.
-- Preset promptu (w trybie Conversation nazywany źródłem promptu), wraz z wybranymi wartościami jego [zmiennych presetu](../prompts/preset-variables.md). Zastosowanie profilu przekazuje te wybory do czatu. Profil zapisany, zanim przechowywał te wartości, zachowuje własne wybory czatu.
+- Preset promptu (w trybie Conversation nazywany źródłem promptu), wraz z wybranymi wartościami jego [zmiennych presetu](../prompts/preset-variables.md). Zastosowanie konfiguracji czatu przekazuje te wybory do czatu. Konfiguracja czatu zapisana, zanim przechowywała te wartości, zachowuje własne wybory czatu.
 - Agenci i narzędzia.
 - Tłumaczenie, Memory Recall i Advanced Parameters.
-- Układ okien i przycisków: położenia, rozmiary, przypięcia, blokady, to, które narzędzia są wewnątrz Chat Settings, a które wydzielone, otwarte okna narzędzi oraz położenia przycisków na komputerach i telefonach. Profile bez zapisanego układu, takie jak **Default**, zostawiają układ czatu bez zmian.
-- To, czy wskazówki dotyczące układu są ukryte. Zastosowanie profilu **Default** albo starszego profilu bez tej opcji ponownie pokazuje wskazówki.
+- Układ okien i przycisków: położenia, rozmiary, przypięcia, blokady, to, które narzędzia są wewnątrz ustawień czatu, a które wydzielone, otwarte okna narzędzi oraz położenia przycisków na komputerach i telefonach. Konfiguracje czatu bez zapisanego układu, takie jak **Domyślna konfiguracja czatu**, zostawiają układ czatu bez zmian.
+- To, czy wskazówki dotyczące układu są ukryte. Zastosowanie pozycji **Domyślna konfiguracja czatu** albo starszej konfiguracji czatu bez tej opcji ponownie pokazuje wskazówki.
 - Inne opcje czatu wielokrotnego użytku.
 
-Profil może też przechowywać **wybory początkowe**: personę, lorebooki do włączenia i tło.
+Konfiguracja czatu może też przechowywać **wybory początkowe**: personę, lorebooki do włączenia i tło.
 
-- Zastosowanie profilu kopiuje te wybory do czatu. Jeśli któryś z nich jest w profilu pusty, czat zachowuje własny.
-- Pozostałe ustawienia profilu nadal zastępują ustawienia czatu.
+- Zastosowanie konfiguracji czatu kopiuje te wybory do czatu. Jeśli któryś z nich jest w konfiguracji czatu pusty, czat zachowuje własny.
+- Pozostałe ustawienia konfiguracji czatu nadal zastępują ustawienia czatu.
 - Wybory nie pozostają powiązane. Późniejsza zmiana w czacie zostaje tylko w tym czacie.
-- **Zapisz bieżące ustawienia czatu w tym profilu** zastępuje lorebooki profilu tymi dodanymi do czatu przyciskiem **Dodaj lorebook** lub przez zastosowanie profilu. Lorebook utworzony dla czatu przez agenta Lorebook Keeper nie jest zapisywany. Jeśli nie dodano żadnych lorebooków, profil nie ma ich po zapisie. Profil zachowuje własną personę i tło. Profil bez tła przejmuje tło czatu, gdy zapisujesz do niego ustawienia.
+- **Zapisz bieżące ustawienia czatu w tej konfiguracji czatu** zastępuje lorebooki konfiguracji czatu tymi dodanymi do czatu przyciskiem **Dodaj lorebook** lub przez zastosowanie konfiguracji czatu. Lorebook utworzony dla czatu przez agenta Lorebook Keeper nie jest zapisywany. Jeśli nie dodano żadnych lorebooków, konfiguracja czatu nie ma ich po zapisie. Konfiguracja czatu zachowuje własną personę i tło. Konfiguracja czatu bez tła przejmuje tło czatu, gdy zapisujesz do niej ustawienia.
 - Aktualizacja innych czatów nigdy nie zmienia ich persony, lorebooków ani tła.
 
-Profil nie zastępuje treści należących do czatu: postaci, sprite'ów, podsumowania, tagów, promptu sceny ani **Notatek autora**. Nie zawiera też historii rozmowy ani bieżącego stanu, takiego jak zmienne makr, postacie wyłączone przez ciebie czy pokój gry wieloosobowej. Profil zapisany we wcześniejszej wersji może nadal zawierać **Notatki autora**, ale zastosowanie go zachowuje własne notatki czatu.
+Konfiguracja czatu nie zastępuje treści należących do czatu: postaci, sprite'ów, podsumowania, tagów, promptu sceny ani **Notatek autora**. Nie zawiera też historii rozmowy ani bieżącego stanu, takiego jak zmienne makr, postacie wyłączone przez ciebie czy pokój gry wieloosobowej. Konfiguracja czatu zapisana we wcześniejszej wersji może nadal zawierać **Notatki autora**, ale zastosowanie jej zachowuje własne notatki czatu.
 
 ### Co kopiuje Save and update
 
@@ -128,7 +128,7 @@ Profil nie zastępuje treści należących do czatu: postaci, sprite'ów, podsum
 - Ustawienia pamięci i podsumowań.
 - Tłumaczenie.
 - Układ okien.
-- Wybrane wartości zmiennych presetu, tylko w czatach używających tego samego presetu promptu co profil.
+- Wybrane wartości zmiennych presetu, tylko w czatach używających tego samego presetu promptu co konfiguracja czatu.
 
 Wszystko inne zostaje tak, jak jest w danym czacie:
 
@@ -139,4 +139,4 @@ Wszystko inne zostaje tak, jak jest w danym czacie:
 - To, których komend Roleplay może używać tylko narrator czatu.
 - To, czy Noodle może korzystać z wiadomości czatu.
 
-Advanced Parameters i opisywanie obrazów (włączenie lub wyłączenie oraz wybór połączenia, które opisuje obrazy) zmieniają się tylko w czatach korzystających z połączenia profilu, bo ustawia się je dla tego połączenia. Harmonogramy postaci zmieniają się tylko wtedy, gdy w czacie, z którego zapisujesz, zostały włączone lub wyłączone. Agenci Knowledge Retrieval, Knowledge Router, Lorebook Keeper i Expression Engine pozostają włączeni lub wyłączeni, razem ze swoimi szablonami promptu, tak jak w danym czacie. Każdy czat sam wybiera dla nich źródła, lorebook czy sprite'y.
+Advanced Parameters i opisywanie obrazów (włączenie lub wyłączenie oraz wybór połączenia, które opisuje obrazy) zmieniają się tylko w czatach korzystających z połączenia konfiguracji czatu, bo ustawia się je dla tego połączenia. Harmonogramy postaci zmieniają się tylko wtedy, gdy w czacie, z którego zapisujesz, zostały włączone lub wyłączone. Agenci Knowledge Retrieval, Knowledge Router, Lorebook Keeper i Expression Engine pozostają włączeni lub wyłączeni, razem ze swoimi szablonami promptu, tak jak w danym czacie. Każdy czat sam wybiera dla nich źródła, lorebook czy sprite'y.

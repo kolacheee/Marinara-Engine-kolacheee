@@ -14,7 +14,7 @@ Game Mode muestra un panel de mapa en la pantalla de juego. Lista el nombre del 
 Marinara elige la vista según el tipo de lugar que muestra el mapa. No cambias de vista a mano.
 
 - La vista **grid** (cuadrícula) es para áreas abiertas como una región o una ciudad. Muestra cuadros de colores según el terreno: pasto, bosque, agua, montaña, desierto, nieve, pueblo, camino y cueva.
-- La vista **node** (nodos) es para áreas cerradas como mazmorras e interiores. Muestra las ubicaciones como círculos unidos por líneas. Una ubicación sin descubrir muestra un signo de interrogación. Una línea discontinua es un camino que no has recorrido, y una línea continua es uno que ya has usado.
+- La vista **node** (nodos) es para áreas cerradas como mazmorras e interiores. Muestra las ubicaciones como círculos unidos por líneas, con el nombre de cada lugar descubierto debajo de su círculo. Una ubicación sin descubrir muestra un signo de interrogación. Todo el mapa cabe en su recuadro al abrirlo. Una línea discontinua es un camino que no has recorrido, y una línea continua es uno que ya has usado.
 
 ## Mover a tu grupo
 
@@ -32,7 +32,7 @@ Si no funcionó, comprueba que el cuadro esté junto a tu grupo y descubierto, o
 
 ### Hacer zoom, cambiar y generar mapas
 
-- **Zoom.** Usa **Zoom in** (Acercar, el botón de más) y **Zoom out** (Alejar, el botón de menos) en la esquina superior derecha. El zoom va del 75% al 180%, en pasos de 25%.
+- **Zoom.** Usa **Zoom in** (Acercar, el botón de más) y **Zoom out** (Alejar, el botón de menos) en la esquina superior derecha. El zoom va del 50% al 180%, en pasos de 25%.
 - **Cambiar de mapa.** Cuando un juego tiene más de un mapa o región, un menú desplegable en la parte superior del panel te permite ver otro. El mapa en el que estás se marca como **(Current)** (Actual).
 - **Generar un mapa.** Haz clic en el botón de varita **Generate another map** (Generar otro mapa) de la esquina superior izquierda para reemplazar el mapa actual por uno nuevo. Un juego sin mapa muestra **No map yet** (Aún no hay mapa) y un botón **Generate** (Generar) que hace lo mismo.
 

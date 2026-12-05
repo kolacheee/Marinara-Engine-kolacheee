@@ -7,13 +7,13 @@ Para las imágenes que subes y eliges a mano, consulta [Biblioteca de fondos](..
 ## Antes de empezar
 
 - Instala **Illustrator** desde **Library → Agents** (Biblioteca → Agentes). Consulta [Agente Illustrator](illustrator-agent.md).
-- Asígnale un modelo de imagen: configura la tarea **Images** (Imágenes) en el cuadro **Defaults** (Tareas) de la página Connections, o elige uno en la pantalla **Open Setup** (Abrir la configuración) de Illustrator. Consulta [Proveedores de generación de imágenes y configuración](image-providers.md).
+- Asígnale un modelo de imagen: configura la tarea **Imágenes** en la página **Tareas** (**Tareas ›** en la página Conexiones), o elige uno en la pantalla **Abrir la configuración** de Illustrator. Consulta [Proveedores de generación de imágenes y configuración](image-providers.md).
 
 Los fondos dibujados funcionan en los chats de Roleplay y Game, no en Conversation. En Conversation, la app dice "Scene background generation is available in Roleplay and Game modes."
 
 ## Dibujar un fondo ahora
 
-1. Abre **Chat Settings** (Ajustes del chat) con el botón de controles deslizantes del chat y despliega **Gallery** (Galería).
+1. Abre **Ajustes del chat** con el botón de controles deslizantes del chat y despliega **Gallery** (Galería).
 2. Haz clic en **Background** (Fondo). Muestra **Generating...** (Generando...) mientras trabaja.
 3. Cuando termina, la imagen nueva se agrega a tu biblioteca de fondos y se muestra detrás del chat. "Background generated." lo confirma.
 
@@ -27,8 +27,8 @@ Si no funcionó: "Choose an image generation connection for the Illustrator agen
 
 Con esta opción activada, Illustrator dibuja un fondo cuando la historia llega a un lugar que no tiene ninguno, lo guarda en tu biblioteca y lo muestra.
 
-1. Agrega **Illustrator** al chat: en **Chat Settings → Agents** (Ajustes del chat → Agentes), activa **Enable Agents** (Activar agentes) y luego agrega **Illustrator** desde **Misc Agents** (Agentes varios).
-2. En la tarjeta **Illustrator**, activa **Generate Scene Backgrounds** (Generar fondos de escena).
+1. Agrega **Illustrator** al chat: en **Ajustes del chat → Agentes**, activa **Activar agentes** y luego agrega **Illustrator** desde **Misc Agents** (Agentes varios).
+2. En la tarjeta **Illustrator**, activa **Generar fondos de escena**.
 
 Illustrator revisa la escena según su **Image Run Interval** (Intervalo de generación de imágenes), cada 5 mensajes salvo que lo cambies. Para que revise cada respuesta, usa las [comprobaciones con un modelo de decisión](#check-every-reply-with-a-decision-model). En Game Mode, el interruptor **Game Illustrator** también abarca los fondos.
 
@@ -50,8 +50,8 @@ Para asegurarte de que un lugar conserve su imagen, ponle al archivo el nombre d
 
 Con esta opción activada, el fondo sigue el clima de la historia. Cuando empieza a llover en la posada, Illustrator vuelve a dibujar su fondo con lluvia en las ventanas. En interiores, la lluvia animada cae solo detrás de los vidrios de las ventanas, nunca por toda la habitación.
 
-1. Abre **Chat Settings → Agents → Illustrator** (Ajustes del chat → Agentes → Illustrator).
-2. Activa **Weather Versions of Backgrounds** (Versiones de fondos según el clima).
+1. Abre **Ajustes del chat → Agentes → Illustrator**.
+2. Activa **Versiones de fondos según el clima**.
 
 Necesita un modelo de imagen que pueda partir de una imagen. La mayoría puede, incluidos OpenAI, Gemini, NovelAI y ComfyUI con una entrada de imagen. Con uno que no pueda, la imagen se queda como está.
 
@@ -73,7 +73,7 @@ La primera vez que una imagen de interior recibe una versión según el clima, I
 
 ### Volver a crear una imagen del clima o sus ventanas
 
-Mientras el chat muestra una versión según el clima, **Chat Settings → Agents → Illustrator** tiene una fila debajo de **Weather Versions of Backgrounds** con el nombre del clima, como **This rain picture** (Esta imagen de lluvia):
+Mientras el chat muestra una versión según el clima, **Ajustes del chat → Agentes → Illustrator** tiene una fila debajo de **Versiones de fondos según el clima** con el nombre del clima, como **This rain picture** (Esta imagen de lluvia):
 
 - **Remake picture** (Volver a crear la imagen) dibuja de nuevo esta versión según el clima a partir de la imagen normal.
 - **Remake windows** (Volver a crear las ventanas) vuelve a pedirle al modelo de imagen la máscara de las ventanas. Úsalo cuando la lluvia caiga sobre los cojines o no aparezca en una ventana.
@@ -108,9 +108,9 @@ En la biblioteca de fondos, las versiones están bajo su imagen simple: la tarje
 
 Illustrator normalmente solo revisa la escena según su intervalo de ejecución, así que un lugar nuevo puede esperar varias respuestas hasta recibir su fondo. Un [modelo de decisión](../connections/decision-models.md), un modelo pequeño que responde sí o no, puede comprobar cada respuesta en su lugar.
 
-Antes de empezar: elige un modelo de decisión en **Valores predeterminados** de la página Connections y activa **Generar fondos de escena**, **Versiones de fondos según el clima**, **Versiones de fondos por hora del día** o cualquier combinación.
+Antes de empezar: elige un modelo para la tarea **Decisión** en la página **Tareas** (**Tareas ›** en la página Conexiones) y activa **Generar fondos de escena**, **Versiones de fondos según el clima**, **Versiones de fondos por hora del día** o cualquier combinación.
 
-1. Abre **Chat Settings → Agents → Illustrator**.
+1. Abre **Ajustes del chat → Agentes → Illustrator**.
 2. En **Comprobaciones del modelo de decisión**, elige una comprobación, como **La escena pasó a un lugar nuevo**, **Cambió el clima** o **Cambió la hora del día**, o todas las activadas, como **Nuevo lugar, cambios de clima y hora**. Solo aparecen comprobaciones de ajustes activados. De forma predeterminada está en **Desactivado**.
 
 Después de cada respuesta:

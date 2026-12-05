@@ -2,6 +2,16 @@
 
 Korzystaj z aplikacji Marinara Engine na urządzeniu iPhone lub iPad. Apple nie pozwala uruchomić serwera Marinara na tych urządzeniach, więc w przeglądarce Safari otwierasz serwer działający na innym urządzeniu. Potem możesz zapisać go na ekranie głównym jako PWA. PWA (Progressive Web App) to strona internetowa, która otwiera się we własnym oknie, jak aplikacja.
 
+## Ktoś przesłał ci adres
+
+Jeśli Marinara działa już na innym urządzeniu i ktoś podał ci jej adres oraz dane logowania, potrzebujesz tylko przeglądarki Safari:
+
+1. Otwórz adres w przeglądarce **Safari** i zaloguj się.
+2. Dotknij **Udostępnij** (w niektórych układach przeglądarki Safari najpierw dotknij **⋯**, a potem **Udostępnij**).
+3. Dotknij **Do ekranu początkowego**, a potem **Dodaj**.
+
+Gotowe. Reszta tego przewodnika opisuje samodzielną konfigurację serwera. Zobacz też [Co zachowuje aplikacja z ekranu głównego](#what-the-home-screen-app-keeps).
+
 ## Szybka ścieżka
 
 1. Zainstaluj i uruchom aplikację Marinara na komputerze, serwerze domowym albo telefonie z systemem Android (zobacz listę niżej). Nie wyłączaj jej.
@@ -46,19 +56,21 @@ Jeśli to nie zadziałało: sprawdź, czy serwer nadal działa i czy oba urządz
 ## Dodawanie do ekranu głównego
 
 1. Otwórz serwer Marinara w przeglądarce **Safari**.
-2. Dotknij przycisku udostępniania, czyli kwadratowej ikony ze strzałką skierowaną w górę.
+2. Dotknij przycisku udostępniania, czyli kwadratowej ikony ze strzałką skierowaną w górę. W niektórych układach przeglądarki Safari, na przykład przy kompaktowym pasku kart, najpierw dotknij **⋯**, a potem **Udostępnij**.
 3. Przewiń panel udostępniania w dół i dotknij opcji **Add to Home Screen** (dodanie do ekranu głównego).
 4. Jeśli chcesz, zmień nazwę, a potem dotknij przycisku **Add** (dodaj).
 
 Na ekranie głównym pojawi się ikona aplikacji Marinara. Dotknij jej, aby otworzyć aplikację Marinara we własnym oknie, bez paska adresu przeglądarki Safari.
+
+### Co zachowuje aplikacja z ekranu głównego
+
+Aplikacja z ekranu głównego ma własne dane przeglądarki, niezależne od Safari. Czaty, postacie i większość ustawień są na serwerze, więc wszystkie pozostają dostępne. To, co Marinara zapisuje osobno dla każdej przeglądarki, zaczyna się w aplikacji od nowa: postępy w **Do wypróbowania**, układ widgetów ekranu głównego i obejrzane wskazówki trybów czatu.
 
 ## Użyj HTTPS, gdy aplikacja działa nieprawidłowo
 
 PWA działa najlepiej przez HTTPS, czyli bezpieczne połączenie, którego adres zaczyna się od `https://`. Zwykły adres `http://` działa w przeglądarce Safari. Niektóre wersje systemów iOS i iPadOS ograniczają jednak aplikację z ekranu głównego pod zwykłym adresem `http://`. Jeśli tak się dzieje, udostępnij aplikację Marinara przez HTTPS albo zostaw ją jako zakładkę w przeglądarce Safari.
 
 Samo narzędzie Tailscale nie zamienia adresu na HTTPS. Użyj konfiguracji Tailscale, która udostępnia HTTPS, albo poproś właściciela serwera o ustawienie aplikacji Marinara za HTTPS. Zobacz [Dostęp zdalny](../REMOTE_ACCESS.md#serving-over-https).
-
-<a id="clearing-and-reinstalling-the-pwa"></a>
 
 ## Czyszczenie i ponowna instalacja aplikacji PWA
 

@@ -127,7 +127,7 @@ Mari 只会修改你自己的主题。入门主题是只读的，先点击 **Clo
 
 聊天可以使用自己的主题：
 
-1. 打开聊天，再打开 **Chat Settings**(聊天设置)。
+1. 打开聊天，再打开 **Chat settings**(聊天设置)。
 2. 在 **Theme**(主题) 中选择主题。**Follow the app**(跟随应用) 使用应用主题，**Default look (no custom theme)**(默认外观（无自定义主题）) 则为这个聊天关闭主题。
 3. 在只有一个角色的聊天中，勾选 **Use it for every chat with this character**(用于此角色的所有聊天)，即可把它设为该角色的主题。
 
@@ -215,9 +215,9 @@ Marinara 用到的任何 CSS 变量，主题都可以设置，不限于这些。
 
 ## 设置聊天窗口和抽屉的样式
 
-电脑上的 **Chat Settings**(聊天设置) 是可移动窗口，其中的可折叠区域叫 **drawers**(抽屉)。抽屉可以弹出为独立窗口，再最小化为可移动的小按钮，叫作 **bubble**(气泡)。
+电脑上的 **Chat settings**(聊天设置) 是可移动窗口，其中的可折叠区域叫 **drawers**(抽屉)。抽屉可以弹出为独立窗口，再最小化为可移动的小按钮，叫作 **bubble**(气泡)。
 
-其他聊天工具也使用这些窗口和按钮，包括 Game controls、Session、Volume、Game Assets、连接的聊天和资源包控件。手机上，大多数窗口会显示为全宽面板；Echo Chamber 保持为可以移动和调整大小的小窗口。从 Chat Settings 移出的工具会汇总到可移动的三点 **Chat tools**(聊天工具) 菜单中，追踪器按钮仍单独显示。
+其他聊天工具也使用这些窗口和按钮，包括 Game controls、Session、Volume、Game Assets、连接的聊天和资源包控件。手机上，大多数窗口会显示为全宽面板；Echo Chamber 保持为可以移动和调整大小的小窗口。从 Chat settings 移出的工具会汇总到可移动的三点 **Chat tools**(聊天工具) 菜单中，追踪器按钮仍单独显示。
 
 下面的类名、数据属性和变量可以统一设置这些部分的外观。主题规则无需 `!important` 就能覆盖默认样式。
 
@@ -229,7 +229,7 @@ Marinara 用到的任何 CSS 变量，主题都可以设置，不限于这些。
 | 标题栏 | `.mari-window__header` |
 | 标题及其图标 | `.mari-window__title-row` |
 | 标题 | `.mari-window__title` |
-| 标题栏按钮（Reset View、收藏布局星标、Tracker Panel、固定、锁定、关闭、Put back） | `.mari-window__controls`(每个按钮是 `.mari-window__control`) |
+| 标题栏按钮（Reset view、收藏布局星标、Tracker Panel、固定、锁定、关闭、Put back） | `.mari-window__controls`(每个按钮是 `.mari-window__control`) |
 | 窗口内容 | `.mari-window__body` |
 | 调整大小的边缘和角落 | `.mari-window__resize-handle` |
 | 鼠标或焦点位于窗口内时显示的角标 | `.mari-window__resize-grip` |
@@ -243,7 +243,7 @@ Marinara 用到的任何 CSS 变量，主题都可以设置，不限于这些。
 | 最小化窗口的按钮（气泡） | `.mari-window-bubble` |
 | 气泡代替图标显示的实时摘要（World State 的横幅） | `.mari-window-bubble__banner` |
 | 拖动气泡与另一个气泡对齐时出现的线 | `.mari-window-snap-guide` |
-| 智能体运行时的小圆点（Chat Settings 按钮、Trackers 窗口） | `.mari-agents-running-dot` |
+| 智能体运行时的小圆点（Chat settings 按钮、Trackers 窗口） | `.mari-agents-running-dot` |
 
 ### 数据属性
 
@@ -252,7 +252,7 @@ Marinara 用到的任何 CSS 变量，主题都可以设置，不限于这些。
 - `data-presentation` 在电脑窗口上是 `"window"`，在手机面板上是 `"sheet"`。
 - 窗口固定或锁定时，`data-pinned` 和 `data-locked` 为 `"true"`。
 - `data-window-control` 标识每个标题栏按钮：`"pin"`、`"lock"`、`"close"` 或 `"put-back"`。处于按下状态的固定或锁定按钮还带有 `aria-pressed="true"`。
-- `data-chat-settings-control` 标识 Chat Settings 的额外标题栏按钮：`"reset-view"`、`"favorite-layout"` 和 `"tracker-panel"`。当前布局与收藏一致时，星标带有 `aria-pressed="true"`，图标会填满。
+- `data-chat-settings-control` 标识 Chat settings 的额外标题栏按钮：`"reset-view"`、`"favorite-layout"` 和 `"tracker-panel"`。当前布局与收藏一致时，星标带有 `aria-pressed="true"`，图标会填满。
 - 每个调整手柄的 `data-edge` 为 `"n"`、`"s"`、`"e"`、`"w"`、`"ne"`、`"nw"`、`"se"` 或 `"sw"`。
 - 已展开抽屉在 `.mari-drawer__header` 内的开关按钮带有 `aria-expanded="true"`。
 - `data-drawer-control="pop-out"` 标记抽屉的弹出按钮。
@@ -261,9 +261,9 @@ Marinara 用到的任何 CSS 变量，主题都可以设置，不限于这些。
 - 抽屉在独立窗口中显示时，窗口和内部抽屉的 `data-detached` 都为 `"true"`。弹出窗口用 `data-window="drawer:<window>:<drawer>"` 命名，比如 `data-window="drawer:chat-settings:chat-name"`，`data-drawer-host` 则标识它原来的窗口。
 - 拖动抽屉标题时，抽屉的 `data-dragging` 为 `"true"`；把弹出抽屉悬停在可放回的窗口上时，那个窗口的 `data-drop-target` 为 `"true"`。
 - 气泡带有其窗口的 `data-window` 和 `data-minimized="true"`，比如 `.mari-window-bubble[data-window="control:volume"]`。控制窗口名称为 `control:game`、`control:session`、`control:volume`、`control:assets`、`control:connected-chat`、`control:package:<package>` 和 `control:beholder:<package>`。拖动气泡时，它的 `data-dragging` 为 `"true"`。显示实时摘要而不是图标的气泡（比如最小化的 World State 追踪器）带有 `data-banner="true"`，并会随摘要内容变宽。
-- 锁定的气泡带有 `data-locked="true"`，Chat Settings 按钮也一样。它仍能打开窗口，但在窗口解锁前不能移动。用 `.mari-window-bubble[data-locked="true"]` 可以为这类按钮设置不同外观。
+- 锁定的气泡带有 `data-locked="true"`，Chat settings 按钮也一样。它仍能打开窗口，但在窗口解锁前不能移动。用 `.mari-window-bubble[data-locked="true"]` 可以为这类按钮设置不同外观。
 - 手机上的窗口及其稍大的气泡都带有 `data-presentation="sheet"`。Tracker Panel 的气泡是 `.mari-window-bubble[data-tracker-panel-toggle="bubble"]`。
-- Chat Settings 按钮也是气泡：`.mari-window-bubble[data-chat-settings-button]`，Chat Settings 打开时带有 `data-open="true"`。
+- Chat settings 按钮也是气泡：`.mari-window-bubble[data-chat-settings-button]`，Chat settings 打开时带有 `data-open="true"`。
 - 弹出区域缩成气泡后带有 `data-drawer-host`(原来的窗口)，其窗口上的 **Put back** 按钮是 `[data-window-control="put-back"]`。
 
 ### 变量
@@ -350,7 +350,6 @@ Marinara 用到的任何 CSS 变量，主题都可以设置，不限于这些。
 
 手机上，三点菜单会展开成圆形按钮。开关按钮为 `[data-chat-tools-menu-button]`，展开的按钮列为 `[data-chat-tools-menu]`，每个列表项的 `data-chat-tools-menu-item` 都设为对应窗口的 ID。工具按钮使用 `.mari-window-bubble.mari-chat-tools-button`，`data-chat-tools-menu-tool` 也设为同一个 ID。按钮列没有窗口边框；按钮保持圆形，并沿用组件颜色和按钮大小，不受聊天其他区域的三个开关影响。
 
-<a id="styling-character-sheets"></a>
 ## 设置人物卡样式
 
 规则集人物卡在 Roleplay 和 Game 中外观相同。主题可用这些类和数据属性设置样式。

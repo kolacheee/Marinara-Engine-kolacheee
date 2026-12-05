@@ -14,7 +14,7 @@ Game Mode mostra um painel de mapa na tela do jogo. Ele traz o nome do mapa atua
 Marinara escolhe a visualização de acordo com o tipo de lugar que o mapa mostra. Você não troca de visualização manualmente.
 
 - A visualização **grid** (grade) serve para áreas abertas, como uma região ou uma cidade. Ela mostra quadrados coloridos conforme o terreno: grama, floresta, água, montanha, deserto, neve, vila, estrada e caverna.
-- A visualização **node** (nós) serve para áreas fechadas, como masmorras e interiores. Ela mostra os lugares como círculos ligados por linhas. Um lugar não descoberto aparece com um ponto de interrogação. Uma linha tracejada é um caminho por onde você ainda não passou, e uma linha contínua é um caminho que você já percorreu.
+- A visualização **node** (nós) serve para áreas fechadas, como masmorras e interiores. Ela mostra os lugares como círculos ligados por linhas, com o nome de cada lugar descoberto abaixo do seu círculo. Um lugar não descoberto aparece com um ponto de interrogação. O mapa inteiro cabe na caixa dele quando abre. Uma linha tracejada é um caminho por onde você ainda não passou, e uma linha contínua é um caminho que você já percorreu.
 
 ## Como mover a equipe
 
@@ -32,7 +32,7 @@ Se não funcionou, confira se o quadrado está ao lado da equipe e já foi desco
 
 ### Zoom, troca e geração de mapas
 
-- **Zoom.** Use **Zoom in** (o sinal de mais) e **Zoom out** (o sinal de menos) no canto superior direito. O zoom vai de 75% a 180%, em intervalos de 25%.
+- **Zoom.** Use **Zoom in** (o sinal de mais) e **Zoom out** (o sinal de menos) no canto superior direito. O zoom vai de 50% a 180%, em intervalos de 25%.
 - **Trocar de mapa.** Quando um jogo tem mais de um mapa ou região, um menu suspenso no topo do painel permite ver outro. O mapa em que você está fica marcado com **(Current)**.
 - **Gerar um mapa.** Clique no botão de varinha **Generate another map** (gerar outro mapa), no canto superior esquerdo, para substituir o mapa atual por um novo. Um jogo sem mapa mostra **No map yet** e um botão **Generate** (gerar), que faz a mesma coisa.
 

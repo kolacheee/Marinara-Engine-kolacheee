@@ -14,8 +14,6 @@ Game Mode(游戏模式) 把一场冒险切分成带编号的会话，相当于�
 
 想回到更早的某一刻，见[游戏怎么保存](#how-your-game-saves)。
 
-<a id="opening-session"></a>
-
 ## 打开 Session
 
 **Session**(会话) 用来结束会话、开始新会话，以及查看历史记录。
@@ -25,9 +23,7 @@ Game Mode(游戏模式) 把一场冒险切分成带编号的会话，相当于�
 3. **Session** 在电脑上是窗口，在手机上是全宽面板。第一行显示当前会话的编号和状态。
 4. 它有两个选项卡：**Session History**(会话历史) 和 **Journal**(日志)。会话控制都在 **Session History** 里。
 
-如果用 **Put back in Chat Settings** 把这个窗口放回过聊天设置，就改为打开 Chat Settings 里的 **Session** 区域。
-
-<a id="end-a-session"></a>
+如果用 **Put back in Chat settings** 把这个窗口放回过聊天设置，就改为打开 Chat settings 里的 **Session** 区域。
 
 ## 结束会话
 
@@ -119,8 +115,6 @@ GM 会根据上一份摘要，以及你结束会话时写下的备注，接着�
 
 要修改这些笔记，点击 **Edit Spoilers**(编辑剧透)，改好文字后点击 **Save Spoilers**(保存剧透)。有些字段是 JSON，一种结构化文本格式。只有看得懂这种格式时才去改，因为格式有误的 JSON 保存不了。
 
-<a id="editing-game-data-by-hand"></a>
-
 ## 手动编辑游戏数据
 
 当 GM 搞错了什么，例如某个 NPC 的好感度，或者一个一直没结束的任务，你可以自己修正保存的数据。
@@ -135,7 +129,7 @@ GM 会根据上一份摘要，以及你结束会话时写下的备注，接着�
 
 如果没有成功，编辑器会说明原因，并保留你的草稿，方便你修正。如果你编辑期间游戏改动了同一份数据，保存会被拒绝，以免撤销游戏的改动。**Reload**(重新加载) 会显示游戏的版本，并丢弃你的草稿。
 
-可以修改的分区有 **Party Cards**(队伍卡片)、**Party Sheet**(队伍人物卡)、**NPCs**、**Journal**、**Player Notes**(玩家笔记)、**Inventory**(物品栏)、**Story**(故事)、**Session Summaries**(会话摘要)、**World Edits**(世界编辑)、**Story Script**(故事脚本) 和 **HUD Widgets**(HUD 小组件)。只有游戏里有对应数据时才会显示这个分区，所以没有世界的游戏没有 **World Edits**。**World**(世界)、**Maps & Position**(地图与位置)、**Time, Weather & Morale**(时间、天气与士气)、**Combat**(战斗) 和 **Settings**(设置) 等分区标为 **Read-only**(只读)：你可以阅读和搜索它们，但它们由游戏自己维护。提示词、图像、音乐和骰子偏好在 **Chat Settings**(聊天设置) 里修改。
+可以修改的分区有 **Party Cards**(队伍卡片)、**Party Sheet**(队伍人物卡)、**NPCs**、**Journal**、**Player Notes**(玩家笔记)、**Inventory**(物品栏)、**Story**(故事)、**Session Summaries**(会话摘要)、**World Edits**(世界编辑)、**Story Script**(故事脚本) 和 **HUD Widgets**(HUD 小组件)。只有游戏里有对应数据时才会显示这个分区，所以没有世界的游戏没有 **World Edits**。**World**(世界)、**Maps & Position**(地图与位置)、**Time, Weather & Morale**(时间、天气与士气)、**Combat**(战斗) 和 **Settings**(设置) 等分区标为 **Read-only**(只读)：你可以阅读和搜索它们，但它们由游戏自己维护。提示词、图像、音乐和骰子偏好在 **Chat settings**(聊天设置) 里修改。
 
 检查会执行这些规则：
 
@@ -146,8 +140,6 @@ GM 会根据上一份摘要，以及你结束会话时写下的备注，接着�
 - **World Edits** 保存你对世界做的手动编辑，例如改名的地点或添加的人物。世界本身永远不会被改动。
 
 这个窗口的用法与 Roleplay 的 State Editor 相同。见 [State Editor](../roleplay/hud-and-trackers.md#the-state-editor)。
-
-<a id="how-your-game-saves"></a>
 
 ## 游戏怎么保存
 

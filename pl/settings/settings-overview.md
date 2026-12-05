@@ -6,22 +6,27 @@ Sprawdź, w której części panelu **Settings** (ustawienia) leży dana opcja, 
 
 Otwórz **Biblioteka → Ustawienia**: kliknij **Biblioteka** w prawym górnym rogu, a potem **Ustawienia** pod listą biblioteki. Możesz też nacisnąć <kbd>Ctrl</kbd>+<kbd>K</kbd> (<kbd>⌘</kbd>+<kbd>K</kbd> na komputerze Mac) i wpisać nazwę ustawienia, na przykład `streaming` lub `font`, aby od razu do niego przejść. Na telefonie ustawienia są w bibliotece pod przyciskiem z ikoną stosu w prawym górnym rogu.
 
-Pole **Szukaj we wszystkich ustawieniach** na górze strony znajduje ustawienie po nazwie. Wpisz słowo, na przykład `delete`, `streaming` lub `quotes`, a aplikacja przeskoczy do pasującej sekcji. Dopasowuje nazwy w języku interfejsu i po angielsku.
+Pole **Szukaj we wszystkich ustawieniach** na górze strony znajduje ustawienie po nazwie. Wpisz słowo, na przykład `delete`, `streaming` lub `quotes`, a aplikacja przeskoczy do pasującej sekcji. Każde wpisane słowo musi pasować, w dowolnej kolejności. Dopasowuje nazwy w języku interfejsu i po angielsku. Gdy nic nie pasuje, informuje o tym. Dla słów takich jak `temperature`, `max tokens` lub `stop` pod wynikami podaje, gdzie je znaleźć: ustawia się je osobno dla czatu w **Ustawienia czatu → Parametry zaawansowane** i osobno dla połączenia.
 
-Ustawienia mają dziewięć zakładek. Pod nimi jest rząd przycisków, które przenoszą do poszczególnych sekcji otwartej zakładki. W tych przewodnikach ścieżka taka jak **Ustawienia → Czatowanie → Pole wiadomości** oznacza zakładkę **Czatowanie** i sekcję **Pole wiadomości**.
+Ustawienia mają dziesięć zakładek. Na tablecie bez klawiatury jest ich dziewięć: nie ma zakładki **Skróty**, a **Gesty dotykowe** znajdują się na końcu **Ogólne**. Pod zakładkami jest rząd przycisków, które przenoszą do poszczególnych sekcji otwartej zakładki. Na komputerze sekcje są w dwóch kolumnach, czytanych od góry do dołu najpierw po lewej, a potem po prawej. Sekcja nigdy nie jest dzielona między kolumny. Na bardzo szerokim ekranie (od około 2560 pikseli, mierzonych na samej stronie, więc każda strona widoku podzielonego liczy się osobno) kolumny zachowują czytelną szerokość, a od około 3440 pikseli dołącza trzecia kolumna.
+
+**Podgląd na żywo (bardzo szerokie ekrany).** W zakładkach **Wygląd**, **Czatowanie**, **Conversation** i **Roleplay** obok kolumn znajduje się panel **Podgląd na żywo**: ostatni czat danego rodzaju, wyświetlany z bieżącymi ustawieniami, więc zmianę widać od razu. U góry wybierz **Roleplay** lub **Conversation**. Jeśli nie ma jeszcze czatu, zobaczysz krótki przykład. W podglądzie nie można niczego wysyłać ani edytować. **Ukryj panel** chowa go na wszystkich używanych urządzeniach; **Pokaż panel** obok pola wyszukiwania przywraca go. Poniżej tej szerokości lub przy podzielonej stronie panelu nie ma, a Ustawienia wyglądają tak jak dotąd. W tych przewodnikach ścieżka taka jak **Ustawienia → Czatowanie → Pole wiadomości** oznacza zakładkę **Czatowanie** i sekcję **Pole wiadomości**.
 
 ### Chcę coś zrobić
 
 | Co chcesz zrobić | Gdzie to znaleźć |
 | --- | --- |
 | Zmienić język | **Ustawienia → Ogólne → Język** |
+| Wybrać widgety widoczne na ekranie głównym | **Ustawienia → Ogólne → Strona główna** |
 | Powiększyć tekst | **Ustawienia → Wygląd → Czcionki i rozmiar tekstu** |
 | Zmienić motyw lub kolory | **Ustawienia → Wygląd → Motyw** albo gotowy wygląd w **Ustawienia → Wygląd → Motywy CSS** |
 | Ustawić dźwięk powiadomień | **Settings → General → Notifications** |
 | Wyłączyć potwierdzenie usuwania | **Ustawienia → Ogólne → Potwierdzenia i pomoc** |
 | Powtórzyć samouczek | **Ustawienia → Ogólne → Potwierdzenia i pomoc → Przewodniki** |
 | Dodać szybkie odpowiedzi | **Ustawienia → Czatowanie → Pole wiadomości** |
-| Wyłączyć swipe'y dotykowe | **Ustawienia → Czatowanie → Edycja i swipe'y** |
+| Wybrać przyciski przy każdej wiadomości | **Ustawienia → Czatowanie → Przyciski wiadomości** |
+| Zobaczyć wszystkie skróty klawiszowe | **Ustawienia → Skróty → Skróty klawiszowe** |
+| Wyłączyć swipe'y dotykowe | **Ustawienia → Skróty → Gesty dotykowe** |
 | Zaimportować dane z SillyTavern | **Ustawienia → Dane → Import z SillyTavern** |
 | Zrobić kopię zapasową | **Ustawienia → Dane → Kopie zapasowe i przywracanie** |
 | Usunąć moje dane | **Ustawienia → Dane → Usuń dane** |
@@ -34,8 +39,9 @@ Ustawienia mają dziewięć zakładek. Pod nimi jest rząd przycisków, które p
 
 | Zakładka | Sekcje |
 | --- | --- |
-| **Ogólne** | **Język**, **Potwierdzenia i pomoc**, **Dodatki**, **Professor Mari**, **Powiadomienia** |
-| **Czatowanie** | **Odpowiedzi**, **Pole wiadomości**, **Edycja i swipe'y**, **Myślenie**, **Formatowanie tekstu**, **Informacje o wiadomości** |
+| **Ogólne** | **Język**, **Strona główna**, **Potwierdzenia i pomoc**, **Dodatki**, **Professor Mari**, **Powiadomienia** |
+| **Czatowanie** | **Odpowiedzi**, **Pole wiadomości**, **Edycja i swipe'y**, **Myślenie**, **Formatowanie tekstu**, **Informacje o wiadomości**, **Przyciski wiadomości** |
+| **Skróty** | **Skróty klawiszowe**, **Gesty dotykowe**. Zobacz [Skróty klawiszowe i gesty dotykowe](../home/shortcuts-and-gestures.md). |
 | **Wygląd** | **Motyw**, **Czcionki i rozmiar tekstu**, **Accessibility**, **Kolory tekstu**, **Układ**, **Efekty**, **Tła**, **Przyciski i okna czatu**, **Motywy CSS**. Zobacz [Ustawienia wyglądu](../appearance/appearance-settings.md). |
 | **Conversation** | **Układ Conversation**, **Tło Conversation** |
 | **Roleplay** | **Panel trackerów**, **Wiadomości Roleplay**, **Awatary**, **Visual Novel** |
@@ -64,9 +70,10 @@ Po wyłączeniu opcji **Nowy układ** w **Ustawienia → Wygląd → Motyw** ust
 | Sekcja | Co kontroluje |
 | --- | --- |
 | **Język** | Język interfejsu i język tych przewodników. Zobacz [Język](#language). |
-| **Potwierdzenia i pomoc** | **Potwierdzaj przed usunięciem**, **Ukryj przycisk Pomoc czatu** i **Przewodniki**. |
+| **Strona główna** | Po jednym przełączniku na każdy widget ekranu głównego, w grupach **Wbudowane**, **Agenci** i **Osobiste**. **Widgety** na ekranie głównym otwiera tę sekcję. Zobacz [Widgety ekranu głównego](../home/welcome.md#home-widgets). |
+| **Potwierdzenia i pomoc** | **Potwierdzaj przed usunięciem**, **Ukryj przycisk Pomoc czatu**, **Wskazówki o funkcjach** (z **Pokaż wskazówki ponownie**) i **Przewodniki**. |
 | **Dodatki** | **Osiągnięcia**, **Wyłącz sezonowe motywy Marinara** i **Odtwarzacz muzyki**. |
-| **Professor Mari** | Jeden wiersz: **Ustawienia wyszukiwania i Professor Mari**. Kliknij **Otwórz**, aby przejść do wyszukiwania, szybkich odpowiedzi i asystentki Professor Mari. Zobacz [Professor Mari, twoja asystentka w aplikacji](../home/professor-mari.md). |
+| **Professor Mari** | Wyszukiwanie, szybkie odpowiedzi, rozmiar okien wyszukiwania i asystentki Professor Mari, jej uprawnienia i wygląd. Zobacz [Professor Mari](../home/professor-mari.md). |
 | **Powiadomienia** | Miejsce powiadomień, dźwięki, powiadomienia przeglądarki i Androida oraz push przez ntfy. Zobacz [Powiadomienia](#notifications). |
 
 ### Język
@@ -102,9 +109,8 @@ Aplikacja odtwarza wbudowany sygnał powiadomień. Aby użyć własnego dźwięk
 
 Dźwięk odtwarza się na każdym urządzeniu połączonym z tym serwerem. Da się go odsłuchać, podmienić albo usunąć. Jeśli nie da się odczytać pliku, aplikacja odtwarza wbudowany sygnał. Plik wchodzi w skład kopii zapasowych i eksportów profilu.
 
-**Background Notifications** (powiadomienia w tle) obejmują wiadomości w trybie Conversation, które postacie wysyłają same. **Generation Completion Notifications** (powiadomienia o zakończeniu generowania) obejmują odpowiedzi, które uruchamiasz samodzielnie w trybach Conversation, Roleplay i Game Mode. Oba działają, gdy aplikacja jest otwarta, ale nieaktywna. Nigdy nie pokazują treści wiadomości. Ustawienie **Położenie powiadomień** określa, czy komunikaty błędów i inne powiadomienia pojawiają się u góry, czy u dołu.
+**Powiadomienia w tle** obejmują wiadomości w trybie Conversation, które postacie wysyłają same. **Powiadomienia o ukończeniu generowania** obejmują odpowiedzi, które uruchamiasz samodzielnie w trybach Conversation, Roleplay i Game Mode. Oba działają, gdy aplikacja jest otwarta, ale nieaktywna. Nigdy nie pokazują treści wiadomości. Ustawienie **Położenie powiadomień** określa, gdzie pojawiają się komunikaty błędów i inne powiadomienia, zarówno na komputerach, jak i tabletach oraz telefonach. **Na górze** (domyślnie) pokazuje je u góry na środku, tuż pod górnym paskiem oraz nagłówkiem strony, paskiem narzędzi lub przyciskami czatu poniżej niego, aby nie zasłaniać tych kontrolek. **Na dole** pokazuje je w prawym dolnym rogu na komputerze lub tablecie trzymanym poziomo, nad polem wiadomości, gdy róg wypada nad czatem, oraz wzdłuż dolnej krawędzi na telefonie lub tablecie trzymanym pionowo.
 
-<a id="get-notifications-on-your-phone-while-marinara-is-closed"></a>
 #### Powiadomienia po zamknięciu Marinara
 
 **Powiadomienia push (ntfy)** docierają mimo zamkniętych kart i aplikacji Android. Serwer wysyła je przez darmowe ntfy z aplikacją na Androida i iPhone’a.
@@ -138,13 +144,24 @@ Błąd testu ma wyjaśnienie. Najczęściej serwer Marinara nie może połączy�
 | **Quick replies** (szybkie odpowiedzi) | Pole wiadomości | Dodaje działania z gotowym szkicem obok przycisku wysyłania. Zobacz [Sterowane generowanie i Impersonate](../chats/guided-and-impersonate.md). |
 | **Speech-to-text microphone** (mikrofon mowy na tekst) | Pole wiadomości | Pokazuje przycisk mikrofonu w polach wpisywania czatu. |
 | **Show characters in Persona pickers** (pokaż postacie w wyborze persony) | Pole wiadomości | Wypisuje twoje postacie w oknach wyboru persony, aby można było grać jedną z nich. |
-| **Up Arrow edits last message** (strzałka w górę edytuje ostatnią wiadomość) | Edycja i swipe'y | Naciśnij strzałkę w górę w pustym polu wpisywania, aby edytować swoją ostatnią wiadomość. |
+| **Strzałka w górę edytuje ostatnią wiadomość** | Edycja i swipe'y | Naciśnij strzałkę w górę w pustym polu wiadomości, aby edytować ostatnią wiadomość (Ctrl+strzałka w górę: twoją ostatnią wiadomość). |
 | **Double-click edits messages** (dwuklik edytuje wiadomości) | Edycja i swipe'y | Kliknij dwukrotnie wiadomość w trybie Roleplay, aby ją edytować. |
-| **Intuitive swipe navigation** (intuicyjna nawigacja swipe'ami) | Edycja i swipe'y | Przełącza między swipe'ami (kilkoma odpowiedziami zachowanymi w jednej wiadomości) klawiszami strzałek albo przesunięciem palcem. |
+| **Strzałki lewo/prawo przełączają swipe'y** | Edycja i swipe'y | Przechodzi między swipe'ami (kilkoma odpowiedziami zachowanymi przy jednej wiadomości) za pomocą klawiszy strzałek lub gestu dotykowego. |
 | **Reroll past the newest swipe** (generuj ponownie za najnowszym swipe'em) | Edycja i swipe'y | Tworzy nową odpowiedź, gdy przesuniesz poza najnowszy swipe. |
-| **Gesty przesuwania na ekranach dotykowych** | Edycja i swipe'y | Swipe'y nowego układu na telefonach i tabletach. Zobacz [Gesty dotykowe](../chats/messages.md#touch-gestures). Domyślnie włączone. |
 | **Guide swipes/regens with chat input** (steruj swipe'ami i ponownym generowaniem polem czatu) | Edycja i swipe'y | Używa twojego szkicu jako wskazówki przy ponownym generowaniu. |
-| **Zawsze pokazuj menu swipe'ów w trybie Conversation** / **w trybie Roleplay** | Edycja i swipe'y | Strzałki swipe'ów są zawsze widoczne, a nie tylko po najechaniu kursorem. |
+| **Pokazuj strzałki swipe'ów od pierwszej odpowiedzi (Conversation)** / **(Roleplay)** | Edycja i swipe'y | Pokazuje strzałki swipe'ów i licznik od pierwszej odpowiedzi. Po wyłączeniu pojawiają się dopiero po ponownym wygenerowaniu odpowiedzi. |
+| **Pytaj przed regenerowaniem na ekranach dotykowych** | Edycja i swipe'y | Na telefonie lub tablecie następne ponowne generowanie lub nowy swipe jednorazowo pyta "Wygenerować nową odpowiedź?". Wybranie **Generuj** ponownie wyłącza tę opcję. |
+
+**Gesty przesuwania na ekranach dotykowych** są w **Ustawienia → Skróty → Gesty dotykowe**. Zobacz [Zakładka Skróty](#the-shortcuts-tab).
+
+### Przyciski wiadomości
+
+**Ustawienia → Czatowanie → Przyciski wiadomości** określa, które przyciski są przy każdej wiadomości. Pozostałe czekają w menu **⋯**. Na telefonach i tabletach przytrzymanie wiadomości pokazuje je wszystkie.
+
+- **Zawsze pokazuj przyciski**: przy obsłudze myszą każda wiadomość pokazuje swoje przyciski cały czas, nie tylko gdy jest nad nią wskaźnik.
+- **Roleplay** / **Conversation** wybiera konfigurowany tryb. Każdy tryb zachowuje własny zestaw przycisków.
+- **Pokaż wszystkie** i **Tylko ⋯** ustawiają wszystkie przyciski naraz. **Domyślne** przywraca początkowy zestaw.
+- Przykładowa wiadomość pokazuje efekt. Pod nią przyciski są pogrupowane: **U góry wiadomości** (bezpłatne, nic nie jest wysyłane do AI, na przykład **Edytuj**, **Kopiuj** i **Utwórz gałąź stąd**) i **Pod wiadomością** (wysyłają żądania do AI albo usługi głosowej lub tłumaczeniowej, więc mogą kosztować, na przykład **Wygeneruj ponownie** i **Przetłumacz**).
 
 Sekcja **Odpowiedzi** zawiera **Wyświetlaj odpowiedzi w miarę ich napływania (strumieniowanie)**, **Szybkość strumieniowania**, **Przycinaj niedokończone zakończenia modelu**, **Dodawaj nowy wiersz przed tekstem Pisz dalej** (domyślnie włączone) i **Wiadomości na stronę**. Zobacz [Wysyłanie wiadomości i streaming](../chats/sending-and-streaming.md). Sekcja **Myślenie** zawiera **Pokazuj myślenie w wiadomościach** i **Nie zwijaj myślenia**. O działaniach na wiadomościach przeczytasz w [Działania na wiadomości: edycja, usuwanie, swipe'y, ponowne generowanie](../chats/messages.md).
 
@@ -177,7 +194,7 @@ Te przełączniki leżą w **Ustawienia → Czatowanie → Informacje o wiadomo�
 
 | Przełącznik | Co robi |
 | --- | --- |
-| **Show message timestamps** (pokaż znaczniki czasu wiadomości) | Pokazuje datę i godzinę przy każdej wiadomości. |
+| **Pokazuj czas wysłania wiadomości** | Wiadomości w trybie Roleplay zawsze pokazują godzinę, a jeśli są z innego dnia, także datę. Po włączeniu każda wiadomość pokazuje też datę. Przytrzymaj wskaźnik na godzinie, aby zobaczyć pełną datę. |
 | **Show model name on messages** (pokaż nazwę modelu przy wiadomościach) | Pokazuje, który model napisał każdą odpowiedź. |
 | **Show token usage on messages** (pokaż użycie tokenów przy wiadomościach) | Pokazuje liczbę tokenów promptu i odpowiedzi dla każdej wiadomości. |
 | **Show context usage** (pokaż użycie kontekstu) | Pokazuje, jak bardzo zapełnione było okno kontekstu przy ostatnim zmierzonym żądaniu, w przełącznikach połączeń i ustawieniach czatu Game. |
@@ -185,6 +202,13 @@ Te przełączniki leżą w **Ustawienia → Czatowanie → Informacje o wiadomo�
 | **Show "older messages not sent" note** (pokaż notatkę o niewysłanych starszych wiadomościach) | Pokazuje notatkę pod najnowszą odpowiedzią, gdy starsze wiadomości nie zmieściły się w prompcie. Odpowiedź urwana lub pusta nadal pokazuje własną notatkę. |
 
 Opcje **Dołączaj rozumowanie do eksportu** i **Dołączaj prywatne notatki do eksportu** są w **Ustawienia → Dane → Eksport czatów**. Zobacz [Eksport i import czatów](../chats/export-import.md).
+
+## Zakładka Skróty
+
+- **Skróty klawiszowe** zawiera wszystkie klawisze, na które reaguje aplikacja Marinara, pogrupowane według miejsca działania, z opcją **Przeczytaj poradnik**. Naciśnij <kbd>?</kbd>, gdy nie piszesz, aby otworzyć tę sekcję.
+- **Gesty dotykowe** zawiera przesunięcia i pociągnięcia na telefonach i tabletach oraz opcję **Gesty przesuwania na ekranach dotykowych** (domyślnie włączoną). Każdy gest ma też przycisk, który robi to samo.
+
+Zobacz [Skróty klawiszowe i gesty dotykowe](../home/shortcuts-and-gestures.md) i [Gesty dotykowe](../chats/messages.md#touch-gestures).
 
 ## Zakładka Advanced
 
@@ -206,7 +230,7 @@ Aplikacja zapisuje większość ustawień na serwerze, więc podążają za tob�
 
 1. Zmieniasz ustawienie w **Settings**.
 2. Mniej więcej sekundę później aplikacja zapisuje je na serwerze.
-3. Inna przeglądarka, która otwiera ten sam serwer, wczytuje te ustawienia.
+3. Inna przeglądarka, która otworzy ten sam serwer, wczyta te ustawienia. Już otwarta przeglądarka pobierze je po powrocie do niej z innej aplikacji lub karty przeglądarki.
 
 Wygrywa najnowsza zmiana. Jeśli wkrótce po zmianie otworzysz aplikację na drugim urządzeniu, jego starsza kopia może zastąpić twoją zmianę. Poczekaj chwilę, zanim przełączysz urządzenie.
 

@@ -1,6 +1,6 @@
 # World Maps : installation, création et déplacements
 
-> **Compatibilité actuelle :** ce guide correspond à World Maps **1.3.1**, qui prend en charge Marinara Engine **2.3.5 à 3.x** dans les chats Roleplay et Game. Engine **2.4.1** ajoute le nettoyage du flux des déplacements et une actualisation immédiate de Lorebooks après les imports portables. Engine 2.3.5 à 2.4.0 fonctionne toujours, mais demande une actualisation manuelle de Lorebooks après un import.
+> **Compatibilité actuelle :** ce guide correspond à World Maps **1.8.1**, qui prend en charge Marinara Engine **2.5.2 à 3.x** dans les chats Roleplay et Game.
 
 World Maps donne à ton histoire une carte de lieux qui peuvent s'emboîter les uns dans les autres, par exemple une côte, une ville, un quartier et une auberge. Marinara sait toujours où se trouve l'équipe, et l'IA s'en sert pour rester cohérente. Pour l'essayer : installe **World Maps** depuis **Library → Agents** (Bibliothèque → Agents), redémarre, puis suis le [Démarrage rapide](#quick-start).
 
@@ -21,10 +21,11 @@ Les cartes peuvent être indépendantes dans chaque chat, ou reliées à un mêm
 
 ## Ce que propose la fonctionnalité
 
-World Maps 1.3.1 t'apporte :
+World Maps t'apporte :
 
 - des régions, agglomérations, lieux, bâtiments, étages et pièces imbriqués, avec des fils d'Ariane et un lieu d'histoire actuel qui fait autorité ;
-- des vues en liste, en carte positionnée et en couches ordonnées, les déplacements parent/enfant, les liens directs et les itinéraires sur plusieurs tours ;
+- des vues en liste, en carte positionnée ou en couches ordonnées, des déplacements parent/enfant et des liens directs ;
+- des voyages vers tout lieu relié, une étape par tour ou l'itinéraire entier en un seul tour ;
 - des déplacements et des découvertes validés, établis par ton dernier message ;
 - des modèles valables pour tout le compte et des mondes partagés que tu peux relier à plusieurs chats Roleplay et Game, ainsi que des brouillons par chat, avec revue ;
 - des brouillons et extensions de carte assistés par l'IA, des descriptions publiques, une mémoire privée pour le modèle et du lore attaché au lieu exact ;
@@ -36,7 +37,7 @@ Les destinations disponibles font partie du contexte du modèle. Quand les choix
 
 ## Choisir la bonne relation de carte
 
-La bibliothèque contient deux ressources réutilisables appartenant au compte, tandis que chaque chat garde son propre lieu et son propre historique à l'exécution. Le nom lisible d'une ressource n'est pas son identité : World Maps 1.3.1 ajoute **(copy)** ou un numéro quand une ressource tout juste enregistrée porterait sinon le même nom.
+La bibliothèque contient deux ressources réutilisables appartenant au compte, tandis que chaque chat garde son propre lieu et son propre historique à l'exécution. Le nom lisible d'une ressource n'est pas son identité : World Maps ajoute **(copy)** ou un numéro quand une ressource tout juste enregistrée porterait sinon le même nom.
 
 | Ressource ou état                     | Appartient à                          | À choisir quand                                                                                     | Ce que les modifications ultérieures touchent                     |
 | ------------------------------------- | ------------------------------------- | --------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
@@ -48,21 +49,19 @@ La bibliothèque contient deux ressources réutilisables appartenant au compte, 
 
 Copier n'est pas relier. Les commandes **Use template** (utiliser un modèle), **Add to chat** (ajouter au chat) et **Independent copy** (copie indépendante) créent des cartes distinctes. **Use shared world** (utiliser un monde partagé) pendant la configuration de Game et **Link to chat** (relier au chat) dans la bibliothèque rattachent le chat au monde partagé canonique.
 
-<a id="quick-start"></a>
-
 ## Démarrage rapide
 
 1. Ouvre **Library → Agents**, trouve **World Maps** sous **Available** (disponibles) et clique sur **Get** (obtenir). Redémarre Marinara quand l'application te le demande, car le package contient du code serveur.
 2. Ouvre un chat Roleplay ou Game.
-3. Ouvre **Agents → World Maps** (ou le globe World Maps si ta version de Marinara Engine en a un) et active-le pour le chat. Tu peux aussi l'activer dans **Chat Settings → Agents** (réglages du chat → agents).
+3. Ouvre **Agents → World Maps** (ou le globe World Maps si ta version de Marinara Engine en a un) et active-le pour le chat. Tu peux aussi l'activer dans **Réglages du chat → Agents** (réglages du chat → agents).
 4. Crée la carte avec **Use template**, **Create with AI** (créer avec l'IA) ou **Build manually** (construire à la main). Les chats existants peuvent aussi importer un fichier de carte.
 5. Vérifie la hiérarchie de travail, choisis un lieu de départ, active **Enabled** (activé) et clique sur **Save** (enregistrer).
-6. Ouvre la **Story map** (carte de l'histoire) pendant le chat. Sélectionne une destination accessible et envoie ton tour suivant, ou indique le déplacement de l'équipe dans ton message pour que Maps puisse valider et appliquer l'arrivée.
+6. Ouvre la **Story map** (carte de l'histoire) pendant le chat. Sélectionne un lieu, choisis **Step by step** (étape par étape) ou **Travel now** (voyager maintenant), puis envoie ton prochain message. Tu peux aussi indiquer le déplacement de l'équipe dans ton message pour que Maps puisse valider et appliquer l'arrivée.
 7. Facultatif : attribue des illustrations de la galerie aux lieux, ou utilise **Location artwork** (illustrations de lieu) pour vérifier et générer les images manquantes.
 
 Appliquer un modèle, un brouillon d'IA ou un fichier importé ne change que la copie de travail de l'éditeur. Cela n'a aucun effet sur les réponses tant que la hiérarchie n'est pas activée et enregistrée.
 
-Si ça n'a pas marché, voir [World Maps n'apparaît pas dans Chat Settings](#world-maps-is-missing-from-chat-settings).
+Si ça n'a pas marché, voir [World Maps n'apparaît pas dans Réglages du chat](#world-maps-is-missing-from-chat-settings).
 
 ## Installer et activer le package
 
@@ -70,8 +69,8 @@ La page World Maps affiche la version installée et son état de disponibilité,
 
 ### Roleplay
 
-1. Ouvre le chat Roleplay et clique sur **Chat Settings**.
-2. Active **Enable Agents** (activer les agents).
+1. Ouvre le chat Roleplay et clique sur **Réglages du chat**.
+2. Active **Activer les agents**.
 3. Sous **Tracker Agents** (agents de suivi), active **World Maps**.
 4. Ouvre **Edit world map** (modifier la carte du monde) ou la **World map library** (bibliothèque de cartes du monde). Sur les versions de Marinara Engine compatibles, le globe de la barre supérieure sur ordinateur ouvre la même bibliothèque. Sur mobile, sers-toi du globe dans le panneau latéral Chats.
 
@@ -92,7 +91,7 @@ Après avoir choisi **Use template**, le sélecteur affiche d'abord **Shared wor
 
 Les lieux de la ressource sélectionnée deviennent le monde de départ hiérarchique. Aucune carte de Game classique de repli ne vient prendre sa place.
 
-Tu peux aussi ajouter World Maps plus tard à une partie Game existante depuis **Chat Settings → Agents**.
+Tu peux aussi ajouter World Maps plus tard à une partie Game existante depuis **Réglages du chat → Agents**.
 
 ## Créer et réutiliser des modèles de carte
 
@@ -129,7 +128,7 @@ Ces actions répondent à des questions différentes :
 - Pour remplacer la carte d'un chat indépendant, ouvre son éditeur et choisis **Replace / start over** (remplacer ou repartir de zéro). Tu peux d'abord enregistrer un modèle ou exporter une sauvegarde, puis choisir **Create with AI**, **Use template or shared world** (utiliser un modèle ou un monde partagé), **Import map file** (importer un fichier de carte) ou **Start blank** (partir d'une carte vierge).
 - Pour donner à un chat une carte sans rapport, utilise le même parcours de remplacement. Retirer puis remettre l'agent ne réinitialise pas la carte.
 
-Un remplacement reste une copie de travail tant que tu n'as pas cliqué sur **Save**. Enregistrer un remplacement annule la destination ou l'itinéraire en attente. Dès que l'historique des messages renvoie à des identifiants de lieu, Maps peut refuser un remplacement sans rapport pour préserver les fils d'Ariane historiques. Dans ce cas, garde une copie indépendante et étends ou archive la carte existante.
+Un remplacement reste une copie de travail tant que tu n'as pas cliqué sur **Save**. Enregistrer un remplacement annule tout voyage en attente. Dès que l'historique des messages renvoie à des identifiants de lieu, Maps peut refuser un remplacement sans rapport pour préserver les fils d'Ariane historiques. Dans ce cas, garde une copie indépendante et étends ou archive la carte existante.
 
 ## Comprendre l'éditeur de carte
 
@@ -149,7 +148,7 @@ Chaque lieu peut avoir :
 - un type Region, Settlement, Place, Building, Floor ou Room ;
 - un nom et une icône ;
 - une description publique et une mémoire privée pour le modèle ;
-- un court résumé de ce dont le modèle doit avoir conscience ;
+- un résumé de ce dont le modèle doit avoir conscience, enregistré avec la carte mais non envoyé au modèle (voir [Quels textes de lieu le modèle lit](#which-location-text-the-model-reads)) ;
 - des liens vers des entrées de lorebook attachées au lieu exact ;
 - des liens directs à sens unique ou à double sens vers d'autres lieux ;
 - une présentation des enfants en List, Map ou Layers ;
@@ -209,39 +208,49 @@ Chaque génération faite avec une carte enregistrée et activée reçoit un uni
 - l'identifiant exact du lieu actuel et sa description publique ;
 - la mémoire privée pour le modèle du lieu actuel exact, si elle existe ;
 - les destinations accessibles en un seul déplacement ;
-- un index limité des lieux connus actifs et de leurs identifiants exacts.
+- un index limité des lieux connus actifs et de leurs identifiants exacts ;
+- lors d'un tour qui utilise un voyage en attente, l'itinéraire suivi par l'équipe et les étapes restantes.
 
 L'index des lieux connus permet à la réponse de reconnaître une arrivée ailleurs dans le monde enregistré. Les destinations proches peuvent aussi nourrir la prose ordinaire ou les choix CYOA.
 
 Les noms des parents servent de repères, mais les descriptions, la mémoire privée, les illustrations et le lore attachés aux parents ne sont pas hérités. Si le lieu actuel est `Tower → Floor 7 → Alchemy Lab`, les détails du laboratoire sont actifs, tandis que la tour et l'étage n'apportent que leur nom au fil d'Ariane.
 
-La **mémoire privée pour le modèle** est une note enregistrée, réservée à l'IA, et non une mémoire qui se met à jour toute seule. Sers-t'en pour les secrets, l'ambiance, les dangers permanents, les règles locales ou les faits qui ne doivent être actifs qu'à cet endroit précis. Place ce qui doit absolument parvenir au modèle dans la description publique ou dans la mémoire privée pour le modèle, plutôt que de compter sur le seul résumé de ce dont le modèle doit avoir conscience.
+### Quels textes de lieu le modèle lit
+
+Outre son nom, chaque lieu possède trois champs de description dans le panneau **Details** de l'éditeur. Seuls deux d'entre eux parviennent au modèle pendant une histoire.
+
+| Champ | Envoyé avec les tours de Roleplay et de Game | Également utilisé par |
+| ------------------------ | --------------------------------- | ----------------------------------------------------------------------- |
+| **Public description** (description publique) | Oui, pour le lieu actuel | La carte de l'histoire, les extensions par l'IA et le prompt automatique d'illustration |
+| **Private model memory** (mémoire privée pour le modèle) | Oui, pour le lieu actuel | Les extensions de ce lieu par l'IA. Seul le modèle la voit. |
+| **Awareness summary** (résumé de ce dont le modèle doit avoir conscience) | Non | Rien en dehors de l'éditeur. Les brouillons de l'IA peuvent le remplir et les exports le conservent. |
+
+Si **Public description** est vide, le modèle est informé qu'aucune description n'est définie. Il ne reçoit pas le résumé de ce dont il doit avoir conscience à la place. Mets tout ce que le modèle doit savoir dans **Public description** ou **Private model memory**.
+
+La **mémoire privée pour le modèle** est une note enregistrée, réservée à l'IA, et non une mémoire qui se met à jour toute seule. Sers-t'en pour les secrets, l'ambiance, les dangers permanents, les règles locales ou les faits qui ne doivent être actifs qu'à cet endroit précis.
 
 ## Se déplacer pendant une histoire
 
-Maps prend en charge les voyages mis en attente, les itinéraires planifiés et les arrivées validées menées par l'utilisateur. Le déplacement est enregistré avec le tour : le lieu suit donc l'historique de messages sélectionné et le swipe. Redémarrer Marinara n'est pas censé réinitialiser le lieu actuel ; passer à une autre branche de messages ou à un autre swipe restaure l'instantané spatial enregistré avec cet historique sélectionné.
+Maps déplace l'équipe de deux façons : le voyage que tu choisis sur la carte et l'arrivée que ton message décrit. Le déplacement est enregistré avec le tour : le lieu suit donc l'historique de messages sélectionné et le swipe. Redémarrer Marinara n'est pas censé réinitialiser le lieu actuel ; passer à une autre branche de messages ou à un autre swipe restaure l'instantané spatial enregistré avec cet historique sélectionné.
 
-### Mettre une destination explicite en attente
+### Choisir une destination et une façon de voyager
 
-Sélectionner une destination met un déplacement en attente ; le déplacement n'est pas immédiat. Il est validé par le message suivant que tu envoies, ce qui garde le lieu et le tour synchronisés.
+Sélectionne un lieu dans la **Story map** ou dans la barre **Story location** (lieu de l'histoire), puis choisis comment l'équipe s'y rend :
 
-Les destinations accessibles en un déplacement sont :
+| Bouton | Ce qui se passe quand tu envoies ton prochain message |
+| ---------------- | -------------------------------------------------------------------------------------------------------------- |
+| **Step by step** | L'équipe avance d'une étape sur l'itinéraire le plus court. Chaque message suivant la fait avancer d'une étape supplémentaire jusqu'à son arrivée. |
+| **Travel now** | L'équipe suit l'itinéraire entier et arrive à destination pendant ce tour. |
 
-- le parent du lieu actuel ;
-- les enfants actifs du lieu actuel ;
-- les lieux reliés par un lien direct disponible.
+Rien ne bouge tant que tu n'envoies pas de message, ce qui garde le lieu et le tour synchronisés. La réponse reçoit l'itinéraire suivi par l'équipe et, pour un voyage étape par étape, les étapes restantes.
 
-Un seul pas hiérarchique peut être validé par tour. Utilise la croix sur la destination en attente pour l'annuler. Si la révision de la carte ou le lieu actuel change avant l'envoi, le déplacement en attente passe en **Needs review** (à vérifier).
+Un itinéraire peut passer par les parents, les enfants et les liens directs disponibles. Quand la destination est à plus d'un déplacement, la carte de l'histoire liste ses étapes sous **Shortest route** (itinéraire le plus court). Quand aucun itinéraire ne relie les deux lieux, elle affiche **No available route from here**.
 
-La génération guidée, la régénération et la continuation ne créent pas de nouveau tour utilisateur : elles ne consomment donc ni destination en attente ni étape d'itinéraire. **Impersonate** crée bien un message utilisateur. Un tour réussi avec **Impersonate** valide donc une seule fois son déplacement en attente ; un échec du fournisseur ne valide rien, et un déplacement périmé repasse en vérification au lieu de changer le lieu.
+Pendant qu'un voyage est en attente, la barre **Story location** affiche la destination et le mode de voyage, ainsi que **Next stop** (prochaine étape) pour un voyage étape par étape. Clique sur la croix à côté pour l'annuler. Choisir une autre destination demande d'abord s'il faut **Replace move** (remplacer le déplacement). Si la carte ou le lieu actuel change avant l'envoi, le voyage en attente affiche **Needs review**, et Maps ne devine pas de nouveau chemin.
 
-### Planifier un itinéraire sur plusieurs tours
+La génération guidée, la régénération et la continuation ne créent pas de nouveau tour utilisateur : elles n'utilisent donc pas le voyage en attente. **Incarner** crée bien un message utilisateur. Un tour d'incarnation réussi déplace donc l'équipe une seule fois ; un échec du fournisseur ne déplace rien, et un déplacement périmé repasse en vérification au lieu de changer le lieu.
 
-Sélectionne un lieu actif éloigné sur la carte du monde. Si le graphe des relations parent/enfant et des liens disponibles contient un chemin, Maps affiche l'itinéraire le plus court et propose **Plan route** (planifier l'itinéraire).
-
-Un itinéraire met son premier pas en attente. Chaque tour que tu envoies ensuite valide un pas et met le suivant en attente, jusqu'à la cible ; il n'existe pas de bouton d'avance séparé. Tu peux annuler l'itinéraire à tout moment. Si la carte ou le lieu actuel change de façon inattendue, l'itinéraire passe en **Needs review** au lieu de deviner un nouveau chemin.
-
-Par exemple, aller de Floor 1 à Floor 25, son lieu frère, demande normalement un tour pour sortir vers la tour et un autre pour entrer dans Floor 25. Un lien direct peut réduire ce trajet à un seul pas.
+Par exemple, aller de Floor 1 à Floor 25, son lieu frère, avec **Step by step** demande deux tours : un pour sortir vers la tour et un pour entrer dans Floor 25. **Travel now** fait le même trajet en un seul tour. Un lien direct entre les deux étages en fait une seule étape.
 
 ### Suivre les déplacements menés par l'utilisateur et découvrir de nouveaux lieux
 
@@ -252,31 +261,36 @@ Le dernier message de l'utilisateur fait autorité pour les changements automati
 - La réponse visible peut en raconter la conséquence, mais la narration de l'IA seule n'autorise jamais un déplacement ni un nouveau lieu.
 - Les intentions futures, les voyages ratés ou inachevés, les simples mentions, les déplacements de PNJ seuls, les lieux imaginaires, les campements temporaires, les couloirs, les véhicules et les autres détails passagers ne créent ni ne déplacent aucun lieu.
 
-Le modèle doit encore interpréter la formulation de l'utilisateur et produire une directive Maps cachée, que l'application valide. Les modèles de langage ne réagissent pas tous pareil à une prose ambiguë. Utilise **Set destination** (définir la destination) pour un déplacement certain au tour suivant, ou **Set current story location** (définir le lieu d'histoire actuel) pour corriger un état déjà enregistré.
+Le modèle doit encore interpréter la formulation de l'utilisateur et produire une directive Maps cachée, que l'application valide. Les modèles de langage ne réagissent pas tous pareil à une prose ambiguë. Utilise **Travel now** pour un déplacement qui ne dépend pas du modèle, ou **Set current story location** (définir le lieu d'histoire actuel) pour corriger un état déjà enregistré.
 
-Avec Marinara Engine **2.4.1** ou ultérieur, les directives complètes de déplacement et de découverte de Maps sont retirées du texte en cours de streaming et des messages enregistrés. La prose ordinaire entre crochets et ses espaces restent inchangées. Si une directive Maps brute apparaît dans un message, mets à jour Marinara Engine et World Maps, redémarre quand l'application te le demande, puis régénère ou supprime le message concerné pour qu'il ne soit pas rejoué dans le contexte suivant.
+Les directives complètes de déplacement et de découverte de Maps sont retirées du texte en cours de streaming et des messages enregistrés. La prose ordinaire entre crochets et ses espaces restent inchangées. Si une directive Maps brute apparaît dans un message, mets à jour Marinara Engine et World Maps, redémarre quand l'application te le demande, puis régénère ou supprime le message concerné pour qu'il ne soit pas rejoué dans le contexte suivant.
 
-Une arrivée validée menée par l'utilisateur peut contourner la règle du pas unique : Maps enregistre au besoin un lien direct disponible depuis le lieu actuel. Si une destination était déjà en attente, ce déplacement est d'abord enregistré avec le message de l'utilisateur, puis l'arrivée menée par l'utilisateur devient le lieu final sur la réponse de l'assistant ; la destination à usage unique est effacée. Sur un itinéraire planifié, une arrivée au pas prévu fait avancer l'itinéraire normalement. Une arrivée ailleurs, y compris un saut vers un pas plus lointain, place l'itinéraire en **Needs review** : Maps ne réécrit pas le plan en silence. Annule ou replanifie cet itinéraire depuis le lieu actuel qui en résulte.
+Une arrivée menée par l'utilisateur n'a pas besoin d'être à un seul déplacement. Quand ton message emmène l'équipe dans un lieu connu plus éloigné, par exemple en bateau jusqu'à la ville voisine, la carte suit l'itinéraire le plus court pour y arriver pendant ce tour. Un lieu connu qu'aucun itinéraire n'atteint ne déplace pas l'équipe ; ajoute d'abord un lien direct vers lui dans l'éditeur.
+
+Quand tu envoies un message avec un voyage en attente, c'est ce voyage qui déplace l'équipe, et Maps ignore tout autre déplacement pendant ce tour, y compris celui que ton message décrit. Pour laisser ton message décider de la destination de l'équipe, annule le voyage en attente avant l'envoi. Si le lieu change ensuite d'une autre façon alors qu'un voyage étape par étape est toujours en attente, ce voyage affiche **Needs review**. Annule-le ou choisis à nouveau la destination depuis le nouveau lieu.
 
 ### Lieu de départ ou lieu d'histoire actuel
 
 Le **lieu de départ** est le lieu par défaut au début d'une nouvelle histoire. Le **lieu d'histoire actuel** est l'endroit où se trouve ce chat précis en ce moment. Changer le lieu de départ ne répare pas la position actuelle d'un chat existant.
 
-Pour corriger un état enregistré, sélectionne un lieu actif dans le panneau **Details** de l'éditeur et choisis **Set current story location**. C'est une correction administrative, pas un voyage narré. Elle prend effet quand tu cliques sur **Save**, annule la destination ou l'itinéraire en attente, et ne réécrit pas les messages précédents.
+Pour corriger un état enregistré, sélectionne un lieu actif dans le panneau **Details** de l'éditeur et choisis **Set current story location**. C'est une correction administrative, pas un voyage narré. Elle prend effet quand tu cliques sur **Save**, annule tout voyage en attente, et ne réécrit pas les messages précédents.
 
 ### Voyager en Roleplay
 
-Le contrôle **Story location** (lieu de l'histoire) apparaît au-dessus de la zone de saisie du message.
+La barre **Story location** apparaît au-dessus de la zone de saisie du message et indique où se déroule l'histoire en ce moment.
 
-1. Ouvre la carte de l'histoire pour examiner la hiérarchie et le fil d'Ariane du moment.
-2. Sélectionne un lieu pour lire sa description.
-3. Utilise **Explore inside** (explorer à l'intérieur), **Browse up** (remonter) ou le fil d'Ariane pour parcourir la carte sans te déplacer.
-4. Clique sur **Set destination** pour un lieu accessible, ou sur **Plan route** pour une cible éloignée mais atteignable.
-5. Envoie le message suivant pour valider le pas en attente.
+1. Clique sur le bouton de carte à droite de la barre pour ouvrir la **Story map**, ou clique sur la barre elle-même pour lister uniquement les lieux accessibles en un déplacement sous **Leave** (sortir), **Enter** (entrer) et **Nearby** (à proximité).
+2. Sélectionne un lieu pour lire sa description. Dans la carte de l'histoire, utilise **Explore inside** (explorer l'intérieur), la flèche de retour ou le fil d'Ariane pour regarder autour sans te déplacer.
+3. Clique sur **Step by step** ou **Travel now**.
+4. Envoie ton prochain message. L'équipe se déplace comme décrit dans [Choisir une destination et une façon de voyager](#choose-a-destination-and-how-to-travel).
+
+Sur un téléphone, la barre prend la forme d'un bouton de carte. Touche-le pour ouvrir la carte de l'histoire, puis touche l'épingle en haut de la carte pour voir la liste des lieux proches.
+
+La barre garde ton lieu actuel visible dans une carte profonde et commence par "…" quand les lieux au-dessus ne tiennent pas. Clique sur la barre et choisis ce qu'elle affiche sous **Show in bar** (afficher dans la barre) : **As much as fits** (tout ce qui tient), **Current place only** (lieu actuel uniquement), **Current and two above** (lieu actuel et deux niveaux au-dessus) ou **Full path** (chemin complet). Ce choix est conservé sur cet appareil, et le chemin complet s'affiche toujours sous **Full path** dans le même panneau.
 
 ### Voyager en Game
 
-Game Mode ajoute une **Hierarchical world map** (carte hiérarchique du monde). La mention **You are here** (tu es ici) signale le lieu d'histoire actuel. Parcourir, recentrer et examiner ne déplacent pas l'équipe. Mets une destination ou un itinéraire en attente, puis envoie le tour de Game suivant.
+Game Mode ajoute une **Hierarchical world map** (carte hiérarchique du monde). La mention **You are here** (tu es ici) signale le lieu d'histoire actuel. Parcourir, recentrer et examiner ne déplacent pas l'équipe. Sélectionne un lieu, choisis **Step by step** ou **Travel now**, puis envoie le tour de Game suivant avec **Parler à l'équipe** et **Parler au GM** désactivés.
 
 Quand le dernier message de l'utilisateur établit l'arrivée de l'équipe, la réponse générée par Game peut émettre la commande cachée qui met à jour le lieu hiérarchique. Les détails du lieu actuel ancrent alors le GM (le maître du jeu), l'équipe, les illustrations de la scène et la référence de Storyboard éligible.
 
@@ -352,7 +366,7 @@ Ouvre **Settings → Media → Prompt Overrides** (Paramètres → Médias → R
 | `${locationPath}`                                   | Fil d'Ariane complet, de la racine au lieu                 |
 | `${genre}` / `${genreLine}`                         | Genre de Game brut ou ponctué ; vide hors de Game          |
 | `${campaignArtStyle}` / `${campaignArtStyleLine}`   | Style de campagne, seulement si **Use campaign art style** (utiliser le style d'art de campagne) est activé |
-| `${imageInstructions}` / `${imageInstructionsLine}` | Instructions d'image brutes ou mises en forme, enregistrées dans Chat Settings |
+| `${imageInstructions}` / `${imageInstructionsLine}` | Instructions d'image brutes ou mises en forme, enregistrées dans Réglages du chat |
 
 Le modèle intégré reprend le prompt de lieu exact, plus le genre, le style de campagne et les instructions d'image enregistrées, quand ils existent. Il n'inclut volontairement ni la description du parent ni le chemin complet par défaut, ce qui évite d'imposer un point de repère parent, une tour par exemple, à toutes les images d'enfant ou d'étage.
 
@@ -418,7 +432,7 @@ Choisis la stratégie d'import globale après avoir examiné le résultat attend
 - **Import separate copies** (importer des copies séparées) ne réutilise aucune entrée. Cette option crée des lorebooks indépendants, étiquetés avec leur provenance, comme `Original Lorebook - Map Name (World Map)`, en ajoutant **(copy)** ou **(copy N)** pour éviter un conflit de nom dans la bibliothèque.
 - **Reuse matches & import the rest** (réutiliser les correspondances et importer le reste) conserve les correspondances exactes et uniques, applique tes choix pour les lignes ambiguës et ne crée de nouveaux lorebooks que pour les entrées qui restent à importer.
 
-Après l'import, Maps liste précisément les lorebooks réutilisés et créés. Les copies créées restent dans la bibliothèque Lorebooks même si la carte est supprimée plus tard. Avec Engine **2.4.1** ou ultérieur, la vue principale Lorebooks s'actualise immédiatement. Avec Engine **2.3.5 à 2.4.0**, actualise Marinara une fois après avoir restauré le lore portable.
+Après l'import, Maps liste précisément les lorebooks réutilisés et créés. Les copies créées restent dans la bibliothèque Lorebooks même si la carte est supprimée plus tard. La vue principale Lorebooks s'actualise immédiatement.
 
 Les illustrations incluses sont aussi restaurées, et leurs liens d'image sont remappés. Les illustrations appartenant au chat reviennent dans la galerie du chat de destination. Les illustrations partagées sont réutilisées depuis la galerie globale quand la même image y existe déjà, ou y sont ajoutées une seule fois quand un modèle ou une référence partagée en a besoin.
 
@@ -434,17 +448,15 @@ L'archivage préserve les anciennes références. Avant d'archiver un lieu :
 - choisis un autre lieu de départ actif si nécessaire ;
 - choisis un remplaçant actif s'il s'agit du lieu actuel à l'exécution.
 
-Les lieux archivés se restaurent depuis le panneau Details. World Maps 1.3.1 propose aussi **Delete permanently** (supprimer définitivement) pour un lieu archivé ou une branche entièrement archivée, quand le retrait ne pose pas de risque. L'éditeur désactive cette action quand le lieu est le lieu de départ ou le lieu d'histoire actuel enregistré, qu'il apparaît dans l'historique des messages, qu'il porte une liaison avec la carte de Game, qu'il fait partie d'une destination ou d'un itinéraire en attente, ou qu'il appartient à un chat encore relié à un monde partagé. Les éditeurs de monde partagé et de modèle ne proposent pas la suppression définitive des lieux. Résous d'abord la dépendance signalée, détache le chat relié quand c'est pertinent, ou laisse le lieu archivé.
+Les lieux archivés se restaurent depuis le panneau Details. World Maps propose aussi **Delete permanently** (supprimer définitivement) pour un lieu archivé ou une branche entièrement archivée, quand le retrait ne pose pas de risque. L'éditeur désactive cette action quand le lieu est le lieu de départ ou le lieu d'histoire actuel enregistré, qu'il apparaît dans l'historique des messages, qu'il porte une liaison avec la carte de Game, qu'il est la destination d'un voyage en attente, ou qu'il appartient à un chat encore relié à un monde partagé. Les éditeurs de monde partagé et de modèle ne proposent pas la suppression définitive des lieux. Résous d'abord la dépendance signalée, détache le chat relié quand c'est pertinent, ou laisse le lieu archivé.
 
 La suppression définitive retire le lieu du brouillon de travail et nettoie ses références de hiérarchie et de liens directs quand tu cliques sur **Save**. Fermer sans enregistrer annule quand même la suppression. Les lieux supprimés n'apparaissent plus dans les exports ; les lieux archivés qui restent protégés continuent d'être exportés, pour que leurs identifiants stables puissent soutenir l'historique et les données liées. Ne modifie pas le JSON exporté pour contourner ces protections.
 
 ## Dépannage
 
-<a id="world-maps-is-missing-from-chat-settings"></a>
+### World Maps n'apparaît pas dans Réglages du chat
 
-### World Maps n'apparaît pas dans Chat Settings
-
-Installe le package et redémarre Marinara. Le chat doit être un chat Roleplay ou Game. Active **Enable Agents**, puis active **World Maps** sous **Tracker Agents**.
+Installe le package et redémarre Marinara. Le chat doit être un chat Roleplay ou Game. Active **Activer les agents**, puis active **World Maps** sous **Tracker Agents**.
 
 ### Add to chat ou Link to chat n'apparaît pas dans la bibliothèque de mondes
 
@@ -471,32 +483,32 @@ Crée au moins un lieu actif et définis un lieu de départ actif. Corrige tous 
 
 ### Le lieu actuel n'a pas suivi un message
 
-Le déplacement automatique exige que ton dernier message établisse directement l'arrivée de l'équipe, et que le modèle produise une directive Maps cachée valide. La narration de l'IA seule, une intention, une discussion, un voyage raté, un déplacement de PNJ seul et les lieux temporaires ne déplacent pas le marqueur. Essaie une formule directe, par exemple "Nous allons à la cuisine." Utilise **Set destination** pour un déplacement certain au tour suivant.
+Le déplacement automatique exige que ton dernier message établisse directement l'arrivée de l'équipe, et que le modèle produise une directive Maps cachée valide. La narration de l'IA seule, une intention, une discussion, un voyage raté, un déplacement de PNJ seul et les lieux temporaires ne déplacent pas le marqueur. Un lieu connu ne déplace le marqueur que si un itinéraire sur la carte l'atteint. Essaie une formule directe, par exemple "Nous allons à la cuisine." Pour te déplacer sans dépendre du modèle, sélectionne le lieu dans la **Story map**, clique sur **Travel now** et envoie ton message.
 
 ### Le lieu actuel a changé après la réouverture du chat
 
 Vérifie quelle branche de messages et quel swipe sont sélectionnés. Le lieu suit l'instantané enregistré avec cet historique. Si l'historique est le bon mais que le marqueur est faux, ouvre l'éditeur, sélectionne le lieu actif correct, choisis **Set current story location** et clique sur **Save**.
 
-### Une destination ou un itinéraire affiche Needs review
+### Un voyage en attente affiche Needs review
 
-La révision de la carte ou le lieu actuel a changé après la mise en attente du déplacement. Ouvre la carte de l'histoire, vérifie le chemin et sélectionne à nouveau la destination ou l'itinéraire. Annule une destination encore affichée avant de la sélectionner de nouveau.
+La carte ou le lieu actuel a changé après la mise en attente du voyage. Clique sur la croix pour l'annuler, ouvre la carte de l'histoire, vérifie l'itinéraire et choisis à nouveau **Step by step** ou **Travel now**.
 
-### Un itinéraire planifié n'avance pas
+### Le voyage étape par étape n'avance pas
 
-Chaque tour que tu envoies valide le pas affiché et met le suivant en attente. Si un tour ne fait pas avancer l'itinéraire, annule-le et replanifie-le depuis le lieu actuel. Si le lieu enregistré est faux, utilise **Set current story location** puis **Save**, ce qui efface l'itinéraire périmé.
+Chaque message que tu envoies fait avancer l'équipe d'une étape, et la barre **Story location** affiche alors **Next stop**. La régénération, la continuation et la génération guidée n'envoient pas de nouveau message et ne déplacent donc pas l'équipe. En Game, un message envoyé avec **Parler à l'équipe** ou **Parler au GM** activé n'utilise pas le voyage en attente. Désactive ce réglage et envoie à nouveau. Si un message envoyé ne fait pas avancer l'équipe, annule le voyage et choisis à nouveau la destination depuis le lieu actuel. Si le lieu enregistré est faux, utilise **Set current story location** puis **Save**, ce qui efface le voyage en attente.
 
 ### Ce chat doit utiliser une carte complètement différente
 
 Ouvre l'éditeur et choisis **Replace / start over**. Enregistre d'abord un modèle ou fais un export si nécessaire. Si le chat est relié et doit garder sa hiérarchie, commence par **Detach and keep copy**. Retirer puis remettre World Maps n'efface pas sa carte.
 
-### Un lieu éloigné ne peut pas être sélectionné
+### Un lieu affiche No available route from here
 
-Utilise **Plan route** s'il existe un chemin actif de type parent, enfant ou lien. Sinon, ajoute un lien direct ou voyage de lieu accessible en lieu accessible, un tour à la fois. Parcourir la carte ne déplace jamais l'histoire.
+Aucun chemin de parents actifs, d'enfants actifs et de liens directs disponibles ne relie le lieu actuel à cet endroit. Ajoute un lien direct dans l'éditeur ou restaure un lieu archivé sur le trajet. Parcourir la carte ne déplace jamais l'histoire.
 
 ### Les prompts d'illustration automatiques contiennent des éléments indésirables
 
 - Le genre de Game apparaît toujours : ouvre **Settings → Media → Prompt Overrides → Maps location artwork**, retire `${genreLine}` et enregistre.
-- Le style de campagne apparaît alors qu'il devrait être désactivé : vérifie **Chat Settings → Illustrator → Use campaign art style**. Quand cet interrupteur est désactivé, `${campaignArtStyle}` et `${campaignArtStyleLine}` sont vides.
+- Le style de campagne apparaît alors qu'il devrait être désactivé : vérifie **Réglages du chat → Illustrator → Use campaign art style**. Quand cet interrupteur est désactivé, `${campaignArtStyle}` et `${campaignArtStyleLine}` sont vides.
 - Un point de repère parent apparaît sur toutes les images d'enfant : évite `${parentLocationDescription}` et `${locationPath}` dans le modèle, sauf s'ils sont nécessaires.
 - Le prompt négatif contient du texte inattendu : modifie le champ négatif avant de confirmer, puis vérifie le réglage d'image négatif global. Le modèle de Maps ne construit que le prompt positif.
 
@@ -506,11 +518,11 @@ Vérifie que l'image de la galerie existe toujours et que **Use for Roleplay ill
 
 ### Le modèle ignore la carte
 
-Vérifie que World Maps est actif pour le chat, que la hiérarchie est sur **Enabled**, que tes modifications sont enregistrées et qu'un lieu actuel apparaît dans le contrôle Story location. L'aperçu résolu de **Turn prompt insert** aide au diagnostic.
+Vérifie que World Maps est actif pour le chat, que la hiérarchie est sur **Enabled**, que tes modifications sont enregistrées et qu'un lieu actuel apparaît dans la barre **Story location**. L'aperçu résolu de **Turn prompt insert** aide au diagnostic.
 
 ### Le lore rattaché ne s'active pas
 
-Vérifie que l'entrée est rattachée au lieu actuel exact, et que l'entrée et le lorebook sont activés et non exclus du chat. Le lore rattaché à un parent n'est pas hérité. Pour une carte importée, consulte le récapitulatif de l'import. **Map only** ne contient aucun contenu de lorebook : importe donc un fichier exporté avec **Map + linked entries** ou **Map + complete lorebooks**, puis choisis la correspondance exacte, la destination ambiguë ou la copie séparée. Avec Engine 2.3.5 à 2.4.0, actualise Marinara une fois après avoir restauré le lore.
+Vérifie que l'entrée est rattachée au lieu actuel exact, et que l'entrée et le lorebook sont activés et non exclus du chat. Le lore rattaché à un parent n'est pas hérité. Pour une carte importée, consulte le récapitulatif de l'import. **Map only** ne contient aucun contenu de lorebook : importe donc un fichier exporté avec **Map + linked entries** ou **Map + complete lorebooks**, puis choisis la correspondance exacte, la destination ambiguë ou la copie séparée.
 
 ## Guides associés
 

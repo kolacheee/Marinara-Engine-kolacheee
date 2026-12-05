@@ -167,7 +167,9 @@ SillyTavern에서 가져온 스크립트는 **Matched text**를 사용합니다.
 
 ### 채팅별 Scoped Regex Scripts 설정
 
-캐릭터 범위 스크립트는 모든 채팅에서 저절로 실행되지 않습니다. 채팅별 설정으로 제어합니다. **Chat Settings**(채팅 설정)를 여세요. **Scoped Regex Scripts**(범위 지정 정규식 스크립트) 섹션은 그 채팅의 캐릭터 중 하나라도 범위 스크립트를 가지고 있을 때만 나타납니다.
+캐릭터를 삭제하면 그 캐릭터에만 묶인 스크립트도 삭제됩니다. 여러 캐릭터에 묶인 스크립트는 나머지 캐릭터에 묶인 채로 남습니다.
+
+캐릭터 범위 스크립트는 모든 채팅에서 저절로 실행되지 않습니다. 채팅별 설정으로 제어합니다. **Chat settings**(채팅 설정)를 여세요. **Scoped Regex Scripts**(범위 지정 정규식 스크립트) 섹션은 그 채팅의 캐릭터 중 하나라도 범위 스크립트를 가지고 있을 때만 나타납니다.
 
 | 방식 | 동작 |
 | --- | --- |
@@ -175,11 +177,11 @@ SillyTavern에서 가져온 스크립트는 **Matched text**를 사용합니다.
 | **Exclusive**(단독) | 각 범위 스크립트가 자신이 속한 캐릭터의 메시지만 바꿉니다. |
 | **Chat**(채팅) | 모든 범위 스크립트가 채팅의 모든 메시지를 바꿉니다. |
 
-**Use preset default**(프리셋 기본값 사용)는 프롬프트 프리셋의 **Scoped regex default**(범위 정규식 기본값)를 따릅니다. 방식을 고르면 이 채팅에서는 고른 방식이 우선합니다. 새 채팅을 특정 방식으로 시작하려면 다음 중 하나를 쓰세요.
+**Use preset default**(프리셋 기본값 사용)는 프롬프트 프리셋의 **Scoped regex default**(범위 정규식 기본값)를 따릅니다. 방식을 고르면 이 채팅에서는 고른 방식이 우선합니다. SillyTavern에서 스크립트를 캐릭터에 묶어 가져온 경우(아래 참고), 그 캐릭터가 있는 채팅은 프리셋 기본값이 **Disabled**일 때 **Exclusive**로 시작합니다. 새 채팅을 특정 방식으로 시작하려면 다음 중 하나를 쓰세요.
 
 - 그 방식을 프리셋 기본값으로 지정하세요.
-- [기본 설정 프로필](../chats/settings-profiles.md#choosing-the-default-profile)에 저장하세요.
-- 방식을 고른 다음 **Reset View**(보기 초기화) 옆의 즐겨찾는 배치 별을 클릭하세요([새 채팅의 배치 고르기](../chats/chat-settings.md#choosing-a-layout-for-new-chats) 참고).
+- [기본 채팅 구성](../chats/settings-profiles.md#choosing-the-default-chat-setup)에 저장하세요.
+- 방식을 고른 다음 **Reset view**(보기 초기화) 옆의 즐겨찾는 배치 별을 클릭하세요([새 채팅의 배치 고르기](../chats/chat-settings.md#choosing-a-layout-for-new-chats) 참고).
 
 방식 아래에는 캐릭터별 범위 스크립트가 각각의 스위치와 함께 나열됩니다. 이 스위치는 스크립트 자체의 설정이므로, 바꾸면 모든 채팅에서 그 스크립트가 바뀝니다. 방식이 제어하는 것은 화면 표시 쪽 스크립트입니다. 프롬프트 쪽 스크립트는 항상 답변을 생성하는 캐릭터를 따릅니다.
 
@@ -187,12 +189,16 @@ SillyTavern에서 가져온 스크립트는 **Matched text**를 사용합니다.
 
 ### SillyTavern에서 가져오기
 
-Marinara는 SillyTavern 캐릭터 카드에 함께 들어 있는 정규식 스크립트를 읽습니다. 카드를 가져오면 **Imported regex scripts**(가져온 정규식 스크립트) 섹션에 선택지 두 개가 나옵니다.
+Marinara는 SillyTavern 캐릭터 카드에 함께 들어 있는 정규식 스크립트를 읽습니다. 카드를 가져오면 **Regex scripts**(정규식 스크립트) 옵션에 선택지 두 개가 나옵니다.
 
-- **Character only**(기본값): 스크립트가 그 캐릭터에게만 묶인 채로 남습니다.
-- **Global**: 스크립트가 **Library → Regex scripts**(라이브러리 → 정규식 스크립트)(클래식 레이아웃에서는 **Presets → Regexes**)로 들어가며 여러 채팅에서 실행할 수 있습니다.
+- **This character**(이 캐릭터)(폴더 가져오기에서는 **Each character**(각 캐릭터), 기본값): 스크립트가 그 캐릭터에게만 묶인 채로 남습니다. 그 캐릭터가 있는 채팅은 **Scoped Regex Scripts**가 **Exclusive**로 설정된 상태로 시작하므로, SillyTavern의 캐릭터 스크립트처럼 그 캐릭터의 메시지를 바꿉니다.
+- **Global**(전역): 스크립트가 **Library → Regex scripts**(라이브러리 → 정규식 스크립트)(클래식 레이아웃에서는 **Presets → Regexes**)로 들어가며 모든 채팅에서 실행됩니다.
 
-이 선택지는 캐릭터 하나를 가져오는 대화 상자와, 여러 개를 한꺼번에 가져오는 **Import from SillyTavern Folder**(SillyTavern 폴더에서 가져오기) 과정에 나타납니다. 패턴이 비어 있거나 안전성 검사를 통과하지 못한 스크립트는 건너뜁니다. 스크립트만 담긴 일반 JSON 파일을 가져오려면 **Regexes**에서 **Import regexes from JSON**을 쓰세요. [SillyTavern에서 가져오기](../data/importing-from-sillytavern.md)를 참고하세요.
+이 선택지는 캐릭터 하나를 가져오는 창과 **Import from SillyTavern Folder**(SillyTavern 폴더에서 가져오기) 과정에 나타납니다. 패턴이 비어 있거나 안전성 검사를 통과하지 못한 스크립트는 건너뛰며, 슬래시 명령, World Info, 추론에만 실행되는 스크립트도 건너뜁니다. 가져오기 결과에 그 개수가 표시됩니다. 폴더 가져오기는 `settings.json`에 있는 SillyTavern의 전역 스크립트도 가져옵니다.
+
+SillyTavern에서 내보낸 정규식 `.json` 파일을 가져오려면 **Library → Regex scripts**를 열고 위쪽의 **Import**(가져오기)를 클릭하세요. 캐릭터의 **Advanced** 탭에서는 **Regex Scripts** 카드의 **Import regexes from JSON**(JSON에서 정규식 가져오기)으로 그 캐릭터의 스크립트를 가져올 수 있습니다. [SillyTavern에서 가져오기](../data/importing-from-sillytavern.md)를 참고하세요.
+
+모든 설치에는 **Clean HTML (Outgoing Prompt)**라는 전역 스크립트도 있습니다. AI에 보내는 내용에서 HTML을 제거하며 화면에 표시되는 메시지는 그대로 둡니다. 카드의 HTML을 AI에 보내야 한다면 이 스크립트를 끄세요.
 
 **Export regexes to JSON**(정규식을 JSON으로 내보내기)은 모든 전역 스크립트를 파일 하나로 저장합니다. 스크립트를 선택한 상태에서 **Export**를 쓰면 선택한 스크립트만 저장합니다. 정규식 JSON 내보내기는 개별 스크립트 설정을 유지합니다. 폴더 소속과 일시 중지 설정도 유지하려면 **Export Profile**(프로필 내보내기)에서 **Marinara Native**를 사용하세요. [프로필 내보내기](../data/backup-and-restore.md#export-a-profile)를 참고하세요. 정규식 JSON에서 가져온 스크립트는 최상위에 나타납니다. 가져온 다음 폴더로 옮기세요.
 

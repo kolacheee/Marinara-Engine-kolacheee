@@ -6,37 +6,41 @@ Tryb Conversation to tryb czatu w stylu komunikatora: jedna postać lub kilka, p
 
 Zanim zaczniesz: dodaj konto w panelu **Connections** (połączenia; zobacz [Łączenie z dostawcą AI](../connections/connecting-to-a-provider.md)) i miej co najmniej jedną postać. Persona, czyli karta postaci, która reprezentuje ciebie, jest opcjonalna (zobacz [Persony użytkownika: tworzenie i edycja](../characters/personas.md)).
 
-1. Otwórz listę czatów (**Biblioteka** w prawym górnym rogu, potem **Czaty** u góry paska bocznego), otwórz zakładkę **Convo** i kliknij **Nowy**. Otwiera się kreator konfiguracji z czterema stronami.
-2. Na pierwszej stronie, **Name & Connection** (nazwa i połączenie), nazwij czat i wybierz konto, które pisze odpowiedzi.
-3. Na drugiej stronie, **Prompt Preset** (preset promptu), wybierz preset promptu trybu Conversation albo zostaw domyślny.
-4. Na trzeciej stronie, **Persona & Characters** (persona i postacie), wybierz swoją personę i jedną postać lub więcej.
-5. Na ostatniej stronie, **Automation** (automatyzacja), wybierz, ile postacie robią same (zobacz tabelę niżej).
-6. Kliknij **Start Chatting** (zacznij czatować).
+1. Kliknij **Conversation** na ekranie głównym. Możesz też otworzyć czaty (**Biblioteka** w prawym górnym rogu, a potem **Czaty** u góry paska bocznego), wybrać zakładkę **Conversation** i kliknąć **Nowy**.
+2. Strona **Nowa rozmowa** otwiera się w osobnej zakładce. Kliknij tytuł u góry, żeby nadać czatowi nazwę (opcjonalnie).
+3. W sekcji **Kto** wybierz co najmniej jedną postać w **Rozmówcy**, a swoją personę w **Twoja persona**. **Dodaj losową postać** dodaje postać wybraną rzutem kością spośród tych, których jeszcze nie ma w czacie. Karta z pytaniami do ciebie może oferować **Utwórz swoją personę** w sekcji **Twoja persona** i zadaje pytania po kliknięciu **Rozpocznij rozmowę**. Zobacz [Konfiguracja gracza](../characters/interactive-onboarding.md).
+4. W sekcji **Sposób mówienia** sprawdź **Model** i **Prompt** (preset promptu). Ustawienia domyślne sprawdzają się w większości czatów.
+5. Opcjonalnie: kliknij **Więcej opcji**, żeby zobaczyć **Wiadomości i komendy**, **Własny prompt** i **Parametry** (zobacz tabelę niżej).
+6. Kliknij **Rozpocznij rozmowę** u dołu.
 
 Jedna postać tworzy czat prywatny. Dwie lub więcej tworzą czat grupowy, bez żadnego dodatkowego trybu. Zasady kolejności wypowiedzi opisuje [Czaty grupowe w trybach Conversation i Roleplay](../chats/group-chats.md).
 
-Jeśli to nie zadziałało: przycisk **Start Chatting** wymaga konta i co najmniej jednej postaci. Możesz zamknąć kreator i ustawić wszystko później w **Chat Settings** (ustawienia czatu).
+Jeśli to nie zadziałało: dolny pasek mówi, czego brakuje: **Wybierz model, aby rozpocząć** albo **Dodaj rozmówcę, aby rozpocząć**. Wszystko na tej stronie możesz później zmienić w **Ustawienia czatu**. **Zapisz jako domyślne** zachowuje ustawienia strony jako punkt wyjścia dla nowych rozmów.
+
+Czat Conversation nie zaczyna się od powitania postaci (jej pola **Pierwsza wiadomość**). To ty piszesz najpierw, a <kbd>Enter</kbd> wysyła wiadomość.
 
 ## Wybierz opcje automatyzacji
 
+Znajdziesz je w **Więcej opcji → Wiadomości i komendy**.
+
 | Opcja | Domyślnie | Co robi |
-| --- | --- | --- |
+| ----------------------- | ------- | --------------------------------------------------------------------------------- |
 | **Autonomous Messages** (wiadomości autonomiczne) | Włączona | Postacie piszą do ciebie pierwsze, gdy przez jakiś czas milczysz. |
-| **Generate Schedules** (generuj harmonogramy) | Wyłączona | Tworzy tygodniowy plan dnia dla każdej postaci. Widoczna tylko wtedy, gdy włączono **Autonomous Messages**. |
+| **Generate Schedules** (generuj harmonogramy) | Wyłączona | Tworzy tygodniowy plan dnia dla każdej postaci, określający dostępność i opóźnienia odpowiedzi. |
 | **Commands** (komendy) | Wyłączona | Główny przełącznik działań, które postać podejmuje sama. |
 
-Włącz **Generate Schedules**, a potem wybierz swoją strefę czasową w polu, które się pojawi. W **Chat Settings** ten sam przełącznik nazywa się **Schedules**. Harmonogramy i limity odezwań opisuje [Harmonogramy postaci i wiadomości autonomiczne](schedules.md).
+Włącz **Generate Schedules**, a potem wybierz swoją strefę czasową w polu, które się pojawi. W **Ustawienia czatu** ten sam przełącznik nazywa się **Schedules**. Harmonogramy i limity odezwań opisuje [Harmonogramy postaci i wiadomości autonomiczne](schedules.md).
 
-Zmienisz je później w **Chat Settings → Autonomous Messaging**. Jeśli postacie piszą zbyt często, wyłącz tam **Autonomous Messages** albo ustaw swoją obecność na **Do Not Disturb**.
+Zmienisz je później w **Ustawienia czatu → Autonomous Messaging**. Jeśli postacie piszą zbyt często, wyłącz tam **Autonomous Messages** albo ustaw swoją obecność na **Do Not Disturb**.
 
 ## Wybierz, których komend może używać postać
 
-Komendy to działania, które postać podejmuje sama. Nie wpisujesz ich. Po konfiguracji otwórz **Chat Settings → Agents → Commands**. Główny przełącznik **Commands** steruje wszystkimi rodzinami: gdy jest wyłączony, żadna rodzina nie działa.
+Komendy to działania, które postać podejmuje sama. Nie wpisujesz ich. Po konfiguracji otwórz **Ustawienia czatu → Agents → Commands**. Główny przełącznik **Commands** steruje wszystkimi rodzinami: gdy jest wyłączony, żadna rodzina nie działa.
 
 Każda rodzina ma własny przełącznik. Wszystkie są na początku włączone z wyjątkiem **Videos**, który musisz włączyć samodzielnie. Rodziny należące do opcjonalnego agenta pokazują się dopiero po zainstalowaniu tego agenta w **Biblioteka → Agenci**.
 
 | Rodzina | Co może zrobić postać | Wymaga agenta |
-| --- | --- | --- |
+| --------------------------------- | ------------------------------------------- | -------------------------------------- |
 | **Schedule Updates** | Zmienić swój aktualny status. | Nie |
 | **Cross-Post** | Wysłać wiadomość do innego czatu. | Nie |
 | **Memories** | Tworzyć wspomnienia dla innych postaci. | Nie |
@@ -64,7 +68,7 @@ Informacje o **Influence** i **Notes** znajdziesz w [Łączenie czatu Conversati
 Twoja obecność to kolorowa plakietka na dole listy czatów. Jest taka sama w każdym czacie. Kliknij ją, aby wybrać status:
 
 | Status | Znaczenie |
-| --- | --- |
+| ------------------ | ---------------------------------- |
 | **Active** (aktywny) | Jesteś online. |
 | **Idle** (bezczynny) | Jesteś nieobecny. |
 | **Do Not Disturb** (nie przeszkadzać) | Zatrzymuje wiadomości autonomiczne. |
@@ -72,7 +76,7 @@ Twoja obecność to kolorowa plakietka na dole listy czatów. Jest taka sama w k
 
 Jeśli pozostajesz **Active** i przez 10 minut nic nie robisz, aplikacja ustawia **Idle**, a po twoim powrocie znów ustawia **Active**. Jeśli sam wybierzesz status, ta automatyczna zmiana zatrzymuje się, dopóki nie wybierzesz **Active** ponownie. Status **Idle** nie zatrzymuje odezwań postaci.
 
-Obok plakietki jest pole statusu, które gdy jest puste, pokazuje "What's up?". Wpisz tam swoją bieżącą aktywność (do 120 znaków), aby postacie o niej wiedziały. Ostatnie wpisy pojawiają się w sekcji **Recent status** (ostatni status), więc możesz użyć ich ponownie.
+Obok plakietki jest pole statusu, które gdy jest puste, pokazuje "Status dla postaci". Wpisz tam swoją bieżącą aktywność (do 120 znaków), aby postacie o niej wiedziały. Ostatnie wpisy pojawiają się w sekcji **Recent status** (ostatni status), więc możesz użyć ich ponownie. **×** obok ostatniego wpisu usuwa go z listy; bieżący status zostaje.
 
 ## Reaguj i otrzymuj powiadomienia
 
@@ -97,7 +101,7 @@ Czat w trybie Conversation nie używa pola **First Message** karty postaci ani j
 ## Rozwiązywanie problemów
 
 | Objaw | Rozwiązanie |
-| --- | --- |
+| ------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
 | Postacie piszą zbyt często | Wyłącz **Autonomous Messages**, ustaw **Do Not Disturb** albo oznacz więcej godzin jako nieobecność w [harmonogramach](schedules.md). |
 | Jedna postać odpowiada na wszystko w grupie | Ustaw, kto się odzywa, w [czatach grupowych](../chats/group-chats.md). |
 | Postać zapomina wcześniejszy czat | Użyj modelu z większym oknem kontekstu (ile tekstu model czyta naraz) albo dodaj kluczowe fakty do wpisu lorebooka. |

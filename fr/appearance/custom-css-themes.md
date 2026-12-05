@@ -127,7 +127,7 @@ Tes propres thèmes ont trois boutons sur leur ligne :
 
 Un chat peut avoir son propre thème :
 
-1. Ouvre le chat, puis **Chat Settings** (réglages du chat).
+1. Ouvre le chat, puis **Réglages du chat**.
 2. Dans **Theme** (thème), choisis un thème. **Follow the app** (suivre l'application) utilise le thème de ton application, tandis que **Default look (no custom theme)** (apparence par défaut, aucun thème personnalisé) désactive les thèmes pour ce chat.
 3. Dans un chat avec un seul personnage, coche **Use it for every chat with this character** (l'utiliser pour tous les chats avec ce personnage) afin d'en faire le thème de ce personnage.
 
@@ -215,9 +215,9 @@ Un thème peut définir n'importe quelle variable CSS utilisée par Marinara, pa
 
 ## Habiller les fenêtres et tiroirs du chat
 
-Sur ordinateur, **Chat Settings** (réglages du chat) s'ouvre dans une fenêtre déplaçable. Ses sections repliables sont appelées **drawers** (tiroirs). Un tiroir peut se détacher dans sa propre fenêtre, puis se réduire à un petit bouton déplaçable, appelé **bubble** (bulle).
+Sur ordinateur, **Réglages du chat** s'ouvre dans une fenêtre déplaçable. Ses sections repliables sont appelées **drawers** (tiroirs). Un tiroir peut se détacher dans sa propre fenêtre, puis se réduire à un petit bouton déplaçable, appelé **bubble** (bulle).
 
-D'autres outils du chat utilisent aussi ces fenêtres et boutons, notamment Game controls, Session, Volume, Game Assets, les chats connectés et les contrôles de packages. Sur téléphone, la plupart des fenêtres s'ouvrent en panneaux sur toute la largeur ; Echo Chamber reste une fenêtre compacte que tu peux déplacer et redimensionner. Les outils sortis de Chat Settings figurent dans le menu déplaçable à trois points **Chat tools** (outils du chat) ; les boutons des trackers restent séparés.
+D'autres outils du chat utilisent aussi ces fenêtres et boutons, notamment Game controls, Session, Volume, Game Assets, les chats connectés et les contrôles de packages. Sur téléphone, la plupart des fenêtres s'ouvrent en panneaux sur toute la largeur ; Echo Chamber reste une fenêtre compacte que tu peux déplacer et redimensionner. Les outils sortis de Réglages du chat figurent dans le menu déplaçable à trois points **Chat tools** (outils du chat) ; les boutons des trackers restent séparés.
 
 Les classes, attributs de données et variables ci-dessous permettent à un thème d'habiller ces éléments ensemble. Les règles de ton thème remplacent les valeurs par défaut sans `!important`.
 
@@ -229,7 +229,7 @@ Les classes, attributs de données et variables ci-dessous permettent à un thè
 | Barre de titre | `.mari-window__header` |
 | Titre et son icône | `.mari-window__title-row` |
 | Titre | `.mari-window__title` |
-| Boutons de la barre de titre (Reset View, étoile de disposition favorite, Tracker Panel, épingler, verrouiller, fermer, Put back) | `.mari-window__controls` (chaque bouton est `.mari-window__control`) |
+| Boutons de la barre de titre (Réinitialiser la vue, étoile de disposition favorite, Tracker Panel, épingler, verrouiller, fermer, Put back) | `.mari-window__controls` (chaque bouton est `.mari-window__control`) |
 | Contenu de la fenêtre | `.mari-window__body` |
 | Bords et coins de redimensionnement | `.mari-window__resize-handle` |
 | Repère de coin visible quand le pointeur ou le focus est dans une fenêtre | `.mari-window__resize-grip` |
@@ -243,7 +243,7 @@ Les classes, attributs de données et variables ci-dessous permettent à un thè
 | Bouton d'une fenêtre réduite (bulle) | `.mari-window-bubble` |
 | Résumé en direct qu'une bulle affiche à la place de son icône (bannière de World State) | `.mari-window-bubble__banner` |
 | Ligne visible quand une bulle déplacée s'aligne sur une autre | `.mari-window-snap-guide` |
-| Point visible pendant le travail des agents (bouton Chat Settings, fenêtre Trackers) | `.mari-agents-running-dot` |
+| Point visible pendant le travail des agents (bouton Réglages du chat, fenêtre Trackers) | `.mari-agents-running-dot` |
 
 ### Attributs de données
 
@@ -252,7 +252,7 @@ Les classes, attributs de données et variables ci-dessous permettent à un thè
 - `data-presentation` vaut `"window"` sur une fenêtre d'ordinateur ou `"sheet"` sur un panneau de téléphone.
 - `data-pinned` et `data-locked` valent `"true"` quand la fenêtre est épinglée ou verrouillée.
 - `data-window-control` identifie chaque bouton de la barre de titre : `"pin"`, `"lock"`, `"close"` ou `"put-back"`. Un bouton d'épinglage ou de verrouillage enfoncé possède aussi `aria-pressed="true"`.
-- `data-chat-settings-control` identifie les boutons supplémentaires de la barre de titre de Chat Settings : `"reset-view"`, `"favorite-layout"` et `"tracker-panel"`. L'étoile favorite possède `aria-pressed="true"` et une icône remplie quand la disposition actuelle correspond à la favorite enregistrée.
+- `data-chat-settings-control` identifie les boutons supplémentaires de la barre de titre de Réglages du chat : `"reset-view"`, `"favorite-layout"` et `"tracker-panel"`. L'étoile favorite possède `aria-pressed="true"` et une icône remplie quand la disposition actuelle correspond à la favorite enregistrée.
 - `data-edge` vaut `"n"`, `"s"`, `"e"`, `"w"`, `"ne"`, `"nw"`, `"se"` ou `"sw"` sur chaque poignée de redimensionnement.
 - Le bouton de bascule d'un tiroir ouvert, dans `.mari-drawer__header`, possède `aria-expanded="true"`.
 - `data-drawer-control="pop-out"` marque le bouton de détachement d'un tiroir.
@@ -261,9 +261,9 @@ Les classes, attributs de données et variables ci-dessous permettent à un thè
 - `data-detached` vaut `"true"` quand un tiroir apparaît dans sa propre fenêtre, sur cette fenêtre et sur le tiroir qu'elle contient. La fenêtre d'un tiroir détaché est identifiée par `data-window="drawer:<window>:<drawer>"`, par exemple `data-window="drawer:chat-settings:chat-name"`, et `data-drawer-host` indique sa fenêtre d'origine.
 - `data-dragging` vaut `"true"` sur un tiroir pendant le déplacement de son titre, et `data-drop-target` vaut `"true"` sur une fenêtre quand un tiroir détaché est maintenu au-dessus, prêt à y revenir.
 - Une bulle possède le `data-window` de sa fenêtre et `data-minimized="true"`, par exemple `.mari-window-bubble[data-window="control:volume"]`. Les fenêtres de contrôles sont nommées `control:game`, `control:session`, `control:volume`, `control:assets`, `control:connected-chat`, `control:package:<package>` et `control:beholder:<package>`. `data-dragging` vaut `"true"` sur une bulle pendant son déplacement. Une bulle qui affiche un résumé en direct à la place de son icône, comme un tracker World State réduit, possède `data-banner="true"` et s'élargit à la taille du résumé.
-- Une bulle verrouillée possède `data-locked="true"`, y compris le bouton Chat Settings. Elle ouvre toujours sa fenêtre, mais ne peut pas être déplacée tant que la fenêtre n'est pas déverrouillée. Utilise `.mari-window-bubble[data-locked="true"]` pour donner un aspect distinct à ces boutons.
+- Une bulle verrouillée possède `data-locked="true"`, y compris le bouton Réglages du chat. Elle ouvre toujours sa fenêtre, mais ne peut pas être déplacée tant que la fenêtre n'est pas déverrouillée. Utilise `.mari-window-bubble[data-locked="true"]` pour donner un aspect distinct à ces boutons.
 - Sur téléphone, les fenêtres possèdent `data-presentation="sheet"`, comme leurs bulles, qui sont un peu plus grandes. La bulle de Tracker Panel est `.mari-window-bubble[data-tracker-panel-toggle="bubble"]`.
-- Le bouton Chat Settings est aussi une bulle : `.mari-window-bubble[data-chat-settings-button]`, avec `data-open="true"` quand Chat Settings est ouvert.
+- Le bouton Réglages du chat est aussi une bulle : `.mari-window-bubble[data-chat-settings-button]`, avec `data-open="true"` quand Réglages du chat est ouvert.
 - Une section détachée se réduit à une bulle avec `data-drawer-host` (sa fenêtre d'origine), et le bouton **Put back** (remettre en place) de sa fenêtre est `[data-window-control="put-back"]`.
 
 ### Variables
@@ -350,7 +350,6 @@ Les variables non définies suivent les réglages et le preset des widgets. L'in
 
 Sur téléphone, le menu à trois points se déploie en boutons ronds. Son déclencheur est `[data-chat-tools-menu-button]`, la pile ouverte est `[data-chat-tools-menu]`, et chaque élément de liste porte `data-chat-tools-menu-item` avec l'ID de sa fenêtre. Les boutons d'outils utilisent `.mari-window-bubble.mari-chat-tools-button` et `data-chat-tools-menu-tool` avec ce même ID. La pile n'a pas de cadre de fenêtre ; ses boutons suivent les couleurs des widgets et la taille des boutons, indépendamment des trois interrupteurs pour le reste du chat, tout en gardant leur forme ronde.
 
-<a id="styling-character-sheets"></a>
 ## Styliser les fiches de personnage
 
 La fiche d’un système de règles a le même aspect dans Roleplay et Game. Ces classes et attributs permettent à un thème de la styliser.

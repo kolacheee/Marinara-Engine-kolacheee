@@ -34,6 +34,14 @@ storage/
 
 새로 샤딩된 테이블이 있는 빌드를 처음 시작하면 기존 단일 파일은 자동으로 마이그레이션됩니다. 행을 소유자별로 묶어 샤드에 쓴 뒤 단일 파일**과 그 `.bak`**을 `.pre-shard`로 이름을 바꿉니다. 이 파일들은 마이그레이션 전 자동 백업이며 Engine은 절대 삭제하지 않습니다. `.migrating` 센티널은 크래시 복구의 기준을 분명히 합니다. 센티널이 해제될 때까지 단일 파일이 기준 데이터입니다. 이전 빌드가 나중에 샤드 옆에 단일 파일을 다시 만들면 샤드가 우선하고 충돌 파일은 타임스탬프가 붙은 `.post-downgrade-` 접미사로 격리되며 합쳐지지 않습니다. 고아 하위 행은 버리지 않고 `orphaned-rows` 샤드에 둡니다. 더 새로운 저장 형식으로 작성된 매니페스트는 로드를 거부합니다.
 
+### 카드 라이브러리(형식 12)
+
+캐릭터와 페르소나는 `characters`, `character_card_versions`, `character_images`, `character_groups` 테이블을 함께 씁니다. `library` 열(`"character"` 또는 `"persona"`)은 카드나 그룹이 어느 라이브러리에 속하는지 나타냅니다. 목록, 검색, 이름 조회는 이 열로 필터링하지만 ID로 읽을 때는 필터링하지 않으므로, 카드는 어느 라이브러리에 있든 계속 찾을 수 있습니다. 페르소나 API(`/api/characters/personas/...`)는 페르소나 라이브러리를 보여 주는 뷰입니다. 페르소나 카드에만 응답하고, 저장된 버전은 평면 페르소나 스냅샷으로, 그룹은 `personaIds`를 사용해 나열하며, `isActive: "false"`를 보고합니다(활성 페르소나는 설정에 저장됩니다).
+
+카드 목록 라우트(`GET /api/characters`, `/catalog`, `/catalog/tags`, `/groups/list`)는 `?library=character|persona`를 받으며 기본값은 `character`입니다. `POST /api/characters/:id/move`는 같은 ID를 유지하면서 카드를 다른 라이브러리로 옮기므로 버전, 갤러리, 채팅의 연결이 유지됩니다. 라이브러리마다 폴더 두 개를 유지하며 카드와 함께 이동합니다. `avatar-models/<library>/<id>`와 `gallery/<library>-videos/<id>`입니다(`services/storage/card-library-folders.ts`). 이동할 때는 `library`를 쓰기 전에 폴더 이름을 바꾸며, 시작할 때마다 잘못된 라이브러리에 놓인 폴더를 카드의 라이브러리 아래로 되돌립니다(`reconcileCardLibraryFolders`). 저장된 페르소나 버전을 복원하면 카드 전체가 복원됩니다. 단, 형식 11에서 마이그레이션된 모든 버전처럼 그 버전이 평면 필드로 재구성한 카드와 정확히 같으면 현재 카드의 카드 전용 필드를 유지합니다.
+
+형식 11 이하에서는 페르소나를 `personas`, `persona_card_versions`, `persona_images`, `persona_groups`에 보관했습니다. 이 테이블들은 일반적인 파일별 복구로 읽을 수 있도록 `RETIRED_FILE_BACKED_TABLES`로 등록된 상태를 유지하며, 시작할 때 `mergeLegacyPersonaTables()`가 ID를 바꾸지 않고 한 번 합칩니다(`db/persona-library-migration.ts`). 캐릭터가 이미 사용하는 ID가 있으면 아무것도 쓰기 전에 저장소 차단 페이지로 시작을 막습니다. 그렇지 않으면 매니페스트를 12로 올리고, 행을 캐릭터 테이블에 플러시하며, `storage/persona-library-merge.done`에 병합된 키를 기록하고, 기존 디렉터리를 각각 `tables/<name>.pre-v12`로 보관합니다. 프로필 백업은 이전 설치에서도 가져올 수 있도록 여전히 페르소나를 형식 11 형태로 네 개의 페르소나 테이블에 담으며, 가져올 때 다시 매핑합니다(`services/backup/profile-card-tables.ts`).
+
 ## 실행 중 동작 방식
 
 `packages/server/src/db/file-backed-store.ts`가 시작 시점에 테이블 스냅샷을 메모리로 읽어 들입니다. 서버는 `db/file-query.ts`가 제공하는 파일 네이티브 연산으로 그 행들을 읽고 바꿉니다. `db/schema/`에 정의된 내용에 필요한 테이블 및 열 메타데이터는 `db/file-schema.ts`가 이름 충돌 없이 만들어 줍니다.
@@ -70,7 +78,7 @@ storage/
 2. `db/schema/index.ts`에서 내보내세요.
 3. 자연 키가 있으면 `uniqueBy` 테이블 옵션으로 선언하세요.
 4. 테이블 이름을 `FILE_BACKED_TABLES`에 등록하세요. 기본 키 대신 소유자 아래에 묶어야 한다면 안정적인 상위 열을 `SHARD_KEY_COLUMNS`에 추가하세요.
-5. 필요하다면 `file-backed-store.ts`에 연쇄 삭제나 널 설정 관계를 정의하세요.
+5. 필요하다면 `file-backed-store.ts`에 연쇄 삭제나 널 설정 관계를 정의하세요. 메시지의 스와이프별로 행을 보관하는 테이블(`swipeIndex` 열이 있는 테이블)은 `services/storage/swipe-state.ts`의 `SWIPE_KEYED_TABLES`에 넣으세요. 그러면 스와이프를 삭제할 때 해당 행이 삭제되고 뒤따르는 행의 번호가 다시 매겨집니다. 또는 사유와 함께 `SWIPE_INDEX_EXEMPT_TABLES`에 넣으세요. 둘 중 하나에 등록할 때까지 스와이프 상태 회귀 테스트가 실패합니다. 해당 스와이프가 표시되는 동안 다른 행을 바꾸는 상태는 `chats.storage.ts`의 표시된 스와이프 핸들러 목록에 넣으세요. 이 핸들러들은 메시지 트랜잭션 안에서 실행됩니다. 두 가지 효과는 채팅의 메타데이터 큐를 사용하므로 커밋 후에 기록합니다. 핸들러가 모은 채팅 변수와 로어북 타이밍 변경(메시지 큐가 해제되면 재실행)과, `setActiveSwipe` 및 `removeSwipe`가 직접 전환하는 Game Mode 인벤토리입니다.
 6. 텍스트 필드에 구조화된 JSON이 들어간다면 `services/mari-db/mari-db.service.ts`에 JSON 열 메타데이터를 추가하세요.
 7. 프로필 백업과 복원이 제대로 동작하는지 확인하세요.
 8. `pnpm check`와 관련 저장소 회귀 테스트를 실행하세요.

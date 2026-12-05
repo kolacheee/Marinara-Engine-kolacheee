@@ -14,7 +14,7 @@ Antes de começar: abra um chat de Conversation que já tenha algumas mensagens.
 2. Pressione <kbd>Enter</kbd>. A janela **Scene Prompt Setup** (preparação do prompt da cena) abre.
 3. Se você vir **Scene persona** (persona da cena), escolha quem interpreta você. **Use the Conversation persona** (usar a persona da Conversation) mantém a persona da Conversation.
 4. Se você vir **Scene characters** (personagens da cena), deixe **Let the scene planner choose characters** (deixar o planejador da cena escolher os personagens) ativado para que Marinara escolha. Ou desative a opção e escolha pelo menos um personagem.
-5. Escolha um **Prompt preset** (preset de prompt). Deixe em **None** (nenhum) para usar o preset do seu [perfil de configurações](../chats/settings-profiles.md#choosing-the-default-profile) padrão de Roleplay. Marinara lembra a sua escolha para a próxima cena.
+5. Escolha um **Prompt preset** (preset de prompt). Deixe em **None** (nenhum) para usar o preset da sua [configuração de chat](../chats/settings-profiles.md#choosing-the-default-chat-setup) padrão de Roleplay. Marinara lembra a sua escolha para a próxima cena.
 6. Em **POV**, escolha **First Person**, **Second Person** ou **Third Person**.
 7. Em **Tense** (tempo verbal), escolha **Past**, **Present** ou **Future**.
 8. Opcional: escreva observações em **Extra instructions** (instruções extras) para direcionar a cena.
@@ -28,10 +28,10 @@ Um personagem também pode pedir para começar uma cena. Um convite **Set up sce
 
 Como a cena abre:
 
-- Ela parte do seu perfil de configurações padrão de Roleplay, como qualquer novo chat de Roleplay. Um [perfil de configurações](../chats/settings-profiles.md) é um conjunto salvo de configurações do chat.
+- Ela parte da sua configuração de chat padrão de Roleplay, como qualquer novo chat de Roleplay. Uma [configuração de chat](../chats/settings-profiles.md) é um conjunto salvo de configurações do chat.
 - Quando o plano da cena traz esses textos, uma nota curta sobre como jogar a cena é publicada primeiro, como mensagem do narrador, e depois a descrição da cena, como uma segunda mensagem do narrador. Um plano sem a nota a pula.
 - Com um personagem, a abertura é escrita na voz dele, com as falas entre aspas duplas, a menos que as suas instruções de escrita definam outro estilo.
-- Em uma cena em grupo, a abertura segue o modo de grupo do perfil. **Merged (Narrator)** é o padrão: uma única resposta dá voz a todos os personagens. No modo **Individual**, o personagem que abre a cena a escreve. Veja [Chats em grupo](../chats/group-chats.md#choose-who-speaks).
+- Em uma cena em grupo, a abertura segue o modo de grupo da configuração de chat. **Merged (Narrator)** é o padrão: uma única resposta dá voz a todos os personagens. No modo **Individual**, o personagem que abre a cena a escreve. Veja [Chats em grupo](../chats/group-chats.md#choose-who-speaks).
 
 ## Usar a barra da cena
 

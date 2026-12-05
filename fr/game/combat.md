@@ -1,6 +1,6 @@
 # Game Mode : le combat
 
-En Game Mode, le combat prend deux formes : les batailles **Turn-Based** (combat par menus) et les batailles **Tactical** (combat sur grille). Tu choisis entre les deux avec **Combat Preference** (préférence de combat), à l'étape **World** (monde) de l'assistant de configuration. Pour changer plus tard, ouvre **Chat Settings** (réglages du chat), déplie **Combat Style** (style de combat) et choisis un **Battle system** (système de combat). Un ensemble de règles qui gère ses propres combats peut limiter les choix. Le Game Master (GM, le maître du jeu : l'IA qui mène la partie) met en place la rencontre et raconte le résultat. Marinara résout les actions de combat avec des calculs de dés fixes : l'IA ne décide donc jamais qui touche.
+En Game Mode, le combat prend deux formes : les batailles **Turn-Based** (combat par menus) et les batailles **Tactical** (combat sur grille). Tu choisis entre les deux avec **Combat** sous **Monde** sur la page de configuration **Nouvelle partie**. Pour changer plus tard, ouvre **Réglages du chat**, déplie **Combat Style** (style de combat) et choisis un **Battle system** (système de combat). Un ensemble de règles qui gère ses propres combats peut limiter les choix. Le Game Master (GM, le maître du jeu : l'IA qui mène la partie) met en place la rencontre et raconte le résultat. Marinara résout les actions de combat avec des calculs de dés fixes : l'IA ne décide donc jamais qui touche.
 
 ## Le début d'une rencontre
 
@@ -37,7 +37,7 @@ Dans un combat Turn-Based, **Journal de combat** raconte chaque coup en une cour
 
 La ligne simple apparaît d’abord, puis la narration la remplace un instant plus tard. Marinara demande le round entier en une seule requête, pas une par coup. Les lignes proviennent de la première source disponible :
 
-1. Le modèle intégré, qui tourne gratuitement sur ton ordinateur. Voir [Configurer le modèle intégré](../connections/local-model.md).
+1. Sidecar, le modèle intégré qui tourne gratuitement sur l'ordinateur où Marinara fonctionne. Voir [Configurer Sidecar](../connections/local-model.md).
 2. Le **Connexion des effets de scène** du jeu.
 3. Des lignes écrites gratuitement par Marinara.
 
@@ -118,7 +118,7 @@ Pour changer d'avis, appuie sur **Resume** (reprendre). L'interruption en attent
 
 Le GM peut déclencher un Quick-Time Event (QTE) pour les moments rapides, comme une esquive ou une poursuite. La surcouche affiche une barre de compte à rebours qui rétrécit, le message **React quickly!** et un bouton numéroté par choix. Clique sur l'action voulue avant la fin du chrono pour gagner un bonus. Plus tu réagis vite, plus le bonus est important. Si le temps s'écoule, tu prends un malus à la place. Un QTE n'utilise aucun dé.
 
-Pour désactiver les QTE (jeu avec un lecteur d'écran ou sans limite de temps), désactive **Quick Time Events** à l'étape **Features** (fonctionnalités) de l'assistant.
+Pour désactiver les QTE (jeu avec un lecteur d'écran ou sans limite de temps), désactive **Événements de réflexes** sur la page de configuration, sous **Plus d'options → Fonctionnalités**.
 
 ## Le combat sur téléphone
 
@@ -143,7 +143,7 @@ Chaque round est réglé par des calculs de dés fixes, pas par l'IA. Le combat 
 
 ### L'ajustement selon la difficulté
 
-Dans une partie Legacy, les dégâts sont ensuite ajustés selon la **Difficulty** que tu définis dans l'assistant de configuration. Les modificateurs de météo et d'effets de statut s'appliquent après lui. Le multiplicateur ne s'applique qu'aux attaques des ennemis : une partie plus difficile fait frapper les ennemis plus fort, tandis que les dégâts de ton équipe restent les mêmes.
+Dans une partie Legacy, les dégâts sont ensuite ajustés selon la **Difficulty** que tu définis sur la page de configuration. Les modificateurs de météo et d'effets de statut s'appliquent après lui. Le multiplicateur ne s'applique qu'aux attaques des ennemis : une partie plus difficile fait frapper les ennemis plus fort, tandis que les dégâts de ton équipe restent les mêmes.
 
 | Difficulté | Multiplicateur des dégâts ennemis |
 | --- | --- |
@@ -208,7 +208,7 @@ Une bataille Tactical se joue tour par tour de l'une de ces deux façons :
 - **One at a time, by initiative** : chaque unité reçoit une place dans un ordre tiré aux dés, et seule l'unité dont c'est le tour peut agir. Le plateau affiche l'ordre.
 - **Your whole party, then the enemies** : chaque unité de l'équipe peut agir, puis la phase ennemie se joue. Les parties VN utilisent ce mode.
 
-Pour le changer, ouvre **Chat Settings**, déplie **Combat Style** et choisis un **Turn order**. Ce réglage apparaît tant que le **Battle system** est sur Tactical, sauf si l'ensemble de règles de la partie gère ses propres combats. Le changement s'applique à partir de la bataille suivante. Une bataille en cours garde son ordre.
+Pour le changer, ouvre **Réglages du chat**, déplie **Combat Style** et choisis un **Turn order**. Ce réglage apparaît tant que le **Battle system** est sur Tactical, sauf si l'ensemble de règles de la partie gère ses propres combats. Le changement s'applique à partir de la bataille suivante. Une bataille en cours garde son ordre.
 
 ### Ligne de vue, couvert et hauteur
 

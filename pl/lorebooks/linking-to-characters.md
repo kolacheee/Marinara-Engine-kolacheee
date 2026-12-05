@@ -24,7 +24,7 @@ Zakładkę **Lorebook** ma zarówno edytor postaci, jak i edytor persony.
 
 ## Podpięcie istniejącego lorebooka
 
-Zanim zaczniesz: lista wyboru pokazuje tylko lorebooki, których pole **Category** ma wartość **Character**, także przy edycji persony. Jeśli jakiegoś lorebooka brakuje, otwórz go, ustaw **Category** na **Character** na zakładce **Overview** i spróbuj ponownie.
+Zanim zaczniesz: lista wyboru pokazuje tylko lorebooki, których pole **Kategoria** ma wartość **Postać**, także przy edycji persony. Jeśli jakiegoś lorebooka brakuje, otwórz go, ustaw **Kategoria** na **Postać** w **Ustawienia lorebooka** (zakładka **Przegląd** w klasycznym układzie), zapisz i spróbuj ponownie.
 
 1. W zakładce **Lorebook** kliknij **Assign Lorebook**.
 2. Wpisz fragment nazwy w polu wyszukiwania.
@@ -59,24 +59,25 @@ W wierszu pojawia się plakietka **Embedded**, a wpisy eksportują się od teraz
 
 Karta mieści jeden osadzony lorebook. Jeśli już go ma, przycisk **Embed into card** jest nieaktywny, a jego podpowiedź mówi, żeby najpierw usunąć obecny osadzony lorebook.
 
-Po edycji podpiętego lorebooka kliknij **Refresh** w jego wierszu, żeby zapisać osadzoną kopię od nowa z aktualnych wpisów.
+Zmiany zapisane w podpiętym lorebooku same trafiają do kopii w karcie. Przycisk **Zaktualizuj kartę z biblioteki** w jego wierszu ponownie kopiuje bieżące wpisy do karty, na przykład po zmianie wprowadzonej poza edytorem.
 
 ### Zarządzanie osadzonym lorebookiem
 
 Kiedy karta ma osadzony lorebook, pod listą podpiętych pojawiają się te kontrolki, razem z listą jego wpisów tylko do odczytu.
 
-- **Import Embedded Lorebook** (import osadzonego lorebooka) zamienia wpisy z karty w zwykły lorebook w bibliotece, podpięty z powrotem do postaci. Gdy podpięta kopia już istnieje, przycisk nosi nazwę **Reimport Embedded Lorebook**.
-- **Edit Embedded Lorebook** otwiera ten podpięty lorebook. Zmiany trafiają z powrotem do kopii w karcie.
+- **Importuj osadzony lorebook** zamienia wpisy z karty w zwykły lorebook w bibliotece, podpięty z powrotem do postaci. Gdy podpięta kopia już istnieje, przycisk nosi nazwę **Nadpisz kopię w bibliotece wersją z karty**: zastępuje wpisy lorebooka w bibliotece wpisami z karty.
+- **Edytuj lorebook** otwiera ten podpięty lorebook. Zmiany trafiają z powrotem do kopii w karcie.
+- Wiersz pod przyciskami wyjaśnia, w którą stronę każdy z nich kopiuje.
 - **Remove from card** usuwa osadzoną kopię. Osobno podpięty lorebook zostaje nietknięty.
 
 Wiele kart zaimportowanych z innych narzędzi przychodzi z osadzonym lorebookiem. Kliknij **Import Embedded Lorebook**, żeby dostać wersję do edycji.
 
-## Sekcja **Lorebooks** w panelu **Chat Settings**
+## Sekcja Księgi wiedzy w Ustawieniach czatu
 
 Każdy czat ma własne kontrolki lorebooków.
 
 1. Otwórz czat.
-2. Otwórz **Chat Settings** (ustawienia czatu).
+2. Otwórz **Ustawienia czatu**.
 3. Znajdź sekcję **Lorebooks**. Plakietka pokazuje, ile lorebooków jest aktywnych.
 
 Każdy aktywny lorebook ma plakietkę, która mówi, dlaczego jest włączony.
@@ -90,14 +91,14 @@ Każdy aktywny lorebook ma plakietkę, która mówi, dlaczego jest włączony.
 
 Zestaw aktywnych lorebooków da się zmienić tylko dla tego czatu.
 
-- **Add Lorebook** (dodanie lorebooka) dodaje lorebook do tego czatu. Taki lorebook ma plakietkę **Chat**.
+- **Dodaj lorebook** dodaje lorebook do tego czatu. Taki lorebook ma plakietkę **Czat**.
 - Ikona kosza (**Remove from chat**) usuwa dodany lorebook.
 - Ikona przekreślonego oka (**Disable in this chat**) ukrywa tutaj automatycznie włączany lorebook bez usuwania podpięcia. Lorebook ma wtedy przekreśloną nazwę i plakietkę **Disabled**.
 - Ikona oka (**Enable in this chat**) włącza go z powrotem.
 
-### Lorebook Token Budget
+### Budżet tokenów lorebooków
 
-**Lorebook Token Budget** ogranicza, ile tokenów tekstu z lorebooków może dodać ten czat. Domyślna wartość to 8192, a 0 oznacza brak limitu. Działa dodatkowo obok własnego **Token Budget** każdego lorebooka. Zobacz [Limity tokenów i rekurencja w lorebookach](token-budgets.md).
+**Budżet tokenów lorebooków** ogranicza, ile tokenów tekstu z lorebooków może dodać ten czat. Domyślna wartość to 8192, a 0 oznacza brak limitu. Działa dodatkowo obok własnego **Token Budget** każdego lorebooka. Zobacz [Limity tokenów i rekurencja w lorebookach](token-budgets.md).
 
 ## Powiązane przewodniki
 

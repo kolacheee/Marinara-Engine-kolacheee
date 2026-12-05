@@ -6,9 +6,9 @@ Starcie bojowe dodaje do sceny w trybie Roleplay ekran walki turowej z paskami z
 
 Agent to pomocnik, który działa obok odpowiedzi. Agent **Combat** dodaje funkcję walki. Domyślnie jest wyłączony, więc włączasz go osobno w każdym czacie.
 
-1. Otwórz czat. Otwórz **Chat Settings** (ustawienia czatu) przyciskiem z suwakami w czacie.
+1. Otwórz czat. Otwórz **Ustawienia czatu** (w prawym górnym rogu).
 2. Przejdź do sekcji **Agents**.
-3. Włącz przełącznik **Enable Agents**, jeśli jest wyłączony.
+3. Włącz przełącznik **Włącz agentów**, jeśli jest wyłączony.
 4. Dodaj agenta **Combat** z list pod przełącznikiem.
 
 Nad polem wiadomości pojawia się teraz przycisk **Encounter** (skrzyżowane miecze). Jego podpowiedź brzmi **Start Combat Encounter**.

@@ -4,11 +4,11 @@ Una herramienta personalizada (también llamada función) permite que la IA ejec
 
 La llamada a funciones significa que la IA le pide a la app que ejecute una acción y luego usa el resultado en su respuesta. Marinara ya trae herramientas integradas, como las tiradas de dados, la búsqueda en el lorebook (libro de trasfondo) y las actualizaciones del estado del juego. Tus herramientas personalizadas funcionan junto a ellas. Una herramienta personalizada no se adjunta a una tarjeta de personaje. La activas para un chat, o la adjuntas a un agente (un ayudante que se ejecuta junto a tu chat).
 
-> **Nota:** Las herramientas necesitan una conexión compatible con ellas. Las conexiones de suscripción de Claude y Grok ignoran las definiciones de herramientas, por lo que **Chat Settings** (Ajustes del chat) muestra un aviso y desactiva los controles de herramientas para ellas. Los comandos de texto y las etiquetas de dados siguen funcionando.
+> **Nota:** Las herramientas necesitan una conexión compatible con ellas. Las conexiones de suscripción de Claude y Grok ignoran las definiciones de herramientas, por lo que **Ajustes del chat** muestra un aviso y desactiva los controles de herramientas para ellas. Los comandos de texto y las etiquetas de dados siguen funcionando.
 
 ## Crear una herramienta
 
-Antes de empezar: tus herramientas están en la página **Custom tools** (Herramientas personalizadas). Abre **Library → Custom tools** (Biblioteca → Herramientas personalizadas). La página enumera tus herramientas a la izquierda y permite editar la seleccionada a la derecha. También puedes iniciar una herramienta desde un chat con **Chat Settings → Function Calling → Add Functions → New Custom Function** (Ajustes del chat → Llamada a funciones → Añadir funciones → Nueva función personalizada). En el diseño clásico, las herramientas están en la sección **Functions** (icono de llave inglesa) del panel **Presets**. Si abres Marinara desde otro dispositivo, guarda primero el secreto de administrador en **Settings → Advanced → Security** (Configuración → Avanzado → Seguridad). Debe coincidir con el `ADMIN_SECRET` del servidor; consulta la [Referencia de configuración del servidor](../CONFIGURATION.md).
+Antes de empezar: tus herramientas están en la página **Custom tools** (Herramientas personalizadas). Abre **Library → Custom tools** (Biblioteca → Herramientas personalizadas). La página enumera tus herramientas a la izquierda y permite editar la seleccionada a la derecha. También puedes iniciar una herramienta desde un chat con **Ajustes del chat → Llamada a funciones → Añadir funciones → Nueva función personalizada**. En el diseño clásico, las herramientas están en la sección **Functions** (icono de llave inglesa) del panel **Presets**. Si abres Marinara desde otro dispositivo, guarda primero el secreto de administrador en **Settings → Advanced → Security** (Configuración → Avanzado → Seguridad). Debe coincidir con el `ADMIN_SECRET` del servidor; consulta la [Referencia de configuración del servidor](../CONFIGURATION.md).
 
 Para una primera prueba, elige **Static Result**: no necesita nada más.
 
@@ -144,26 +144,26 @@ Esto permite que una herramienta personalice su resultado sin que la IA tenga qu
 
 Crear una herramienta no hace que la IA la use. También tienes que activar el uso de herramientas en el chat.
 
-1. Abre un chat y luego abre **Chat Settings**.
+1. Abre un chat y luego abre **Ajustes del chat**.
 2. Abre la sección **Function Calling** (icono de llave inglesa).
-3. Activa **Enable Tool Use**. Su descripción dice **Allow AI to call functions (dice rolls, game state, etc.)**. Está desactivado de forma predeterminada en un chat nuevo.
+3. Activa **Permitir que el modelo use herramientas**. Su descripción dice **Allow AI to call functions (dice rolls, game state, etc.)**. Está desactivado de forma predeterminada en un chat nuevo.
 4. Comprueba que funciona: pregúntale a la IA algo que responda tu herramienta, como "What are your store hours?" para el ejemplo `store_hours`. La respuesta debería usar el texto de la herramienta.
 
-Con **Enable Tool Use** activado y nada añadido debajo, el chat puede usar todas las herramientas habilitadas globalmente que admita: las herramientas integradas más cada herramienta personalizada cuyo interruptor esté activado en **Library → Custom tools**. Los chats de Game también necesitan **Let the GM search lore** (Permitir que el GM busque trasfondo) para `search_lorebook`.
+Con **Permitir que el modelo use herramientas** activado y nada añadido debajo, el chat puede usar todas las herramientas habilitadas globalmente que admita: las herramientas integradas más cada herramienta personalizada cuyo interruptor esté activado en **Library → Custom tools**. Los chats de Game también necesitan **Let the GM search lore** (Permitir que el GM busque trasfondo) para `search_lorebook`.
 
-> **Nota:** Algunas herramientas integradas siguen desactivadas hasta que las marcas, incluso con **Enable Tool Use** activado. Una de ellas es `web_fetch`, porque permite que la IA elija qué dirección web leer. Las herramientas de Spotify funcionan igual.
+> **Nota:** Algunas herramientas integradas siguen desactivadas hasta que las marcas, incluso con **Permitir que el modelo use herramientas** activado. Una de ellas es `web_fetch`, porque permite que la IA elija qué dirección web leer. Las herramientas de Spotify funcionan igual.
 
 Para limitar un chat a un conjunto elegido:
 
-1. Haz clic en **Add Functions**. Se abre un selector con un cuadro de búsqueda que solo coincide con los nombres de las herramientas.
+1. Haz clic en **Añadir funciones**. Se abre un selector con un cuadro de búsqueda que solo coincide con los nombres de las herramientas.
 2. Marca las herramientas que quieras. La lista mezcla herramientas integradas y personalizadas.
-3. Haz clic en **Add Selected**.
+3. Haz clic en **Añadir seleccionadas**.
 
-Una vez que añades herramientas, solo esas herramientas funcionan en ese chat. **New Custom Function** en el selector lleva al editor de herramientas.
+Una vez que añades herramientas, solo esas herramientas funcionan en ese chat. **Nueva función personalizada** en el selector lleva al editor de herramientas.
 
 Los chats de Game pueden usar una conexión independiente para planificar herramientas. Consulta [Planificación opcional de herramientas y búsquedas de trasfondo](../game/getting-started.md#optional-tool-planning-and-lore-searches) para conocer su coste y funcionamiento.
 
-Si no funcionó: confirma que **Enable Tool Use** está activado, que la herramienta está en la lista del chat si añadiste herramientas específicas y que el interruptor de la herramienta en **Library → Custom tools** está activado. Una **Description** más clara y descripciones de parámetros más claras ayudan a la IA a decidir cuándo llamarla.
+Si no funcionó: confirma que **Permitir que el modelo use herramientas** está activado, que la herramienta está en la lista del chat si añadiste herramientas específicas y que el interruptor de la herramienta en **Library → Custom tools** está activado. Una **Description** más clara y descripciones de parámetros más claras ayudan a la IA a decidir cuándo llamarla.
 
 ## Adjuntar herramientas a un agente
 
@@ -173,7 +173,7 @@ También puedes darle una herramienta a un agente en lugar de a un chat.
 2. Abre su grupo **Tools / Function Calling**.
 3. Activa las herramientas que puede usar ese agente.
 
-Sigues teniendo que activar **Enable Tool Use** en la sección **Function Calling** del chat. El pie del editor del agente te lo recuerda. Para los agentes en general, consulta [Crear agentes personalizados](../agents/custom-agents.md).
+Sigues teniendo que activar **Permitir que el modelo use herramientas** en la sección **Function Calling** del chat. El pie del editor del agente te lo recuerda. Para los agentes en general, consulta [Crear agentes personalizados](../agents/custom-agents.md).
 
 ## Exportar e importar herramientas
 

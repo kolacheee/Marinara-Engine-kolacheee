@@ -25,9 +25,9 @@ El texto propio de un conjunto de reglas, como los nombres de las habilidades, l
 
 ## Elegir un conjunto de reglas para una partida
 
-**Rules** aparece en el paso **World** (Mundo) del asistente solo cuando hay al menos un conjunto de reglas instalado, y solo para una partida nueva. Es independiente de **Combat Preference** (Preferencia de combate): **Rules** define cómo funcionan las pruebas y las fichas, y **Combat Preference** define cómo se muestran las batallas.
+**Rules** aparece en **Mundo** de la página de configuración solo cuando hay al menos un conjunto de reglas instalado, y solo para una partida nueva. Es independiente de **Combate**: **Rules** define cómo funcionan las pruebas y las fichas, y **Combate** define cómo se muestran las batallas.
 
-1. En el asistente de configuración, abre el paso **World**.
+1. En la página de configuración **Nueva partida**, busca **Mundo**.
 2. En **Rules**, conserva **Marinara's own rules** (Las reglas propias de Marinara: las pruebas d20 integradas y la ficha de seis atributos), o elige un conjunto de reglas como **5e (SRD 5.1)**.
 3. Lee el resumen. Enumera lo que cubre el conjunto de reglas y una línea sobre las batallas (consulta [Qué ocurre en las batallas](#what-happens-in-battles)).
 4. Opcional: activa las **layers** (capas; consulta más abajo).
@@ -43,17 +43,17 @@ Las **Layers** son variantes con nombre de un conjunto de reglas, como Low magic
 - cambiar lo que venden las tiendas y los tesoros que se sueltan,
 - darle al GM instrucciones adicionales, también para el mundo que construye.
 
-Algunas capas se excluyen entre sí, y el asistente desactiva la que no puedes tener. Las capas quedan fijadas cuando empieza la partida. Una ficha que ya usa algo que una capa retira lo conserva.
+Algunas capas se excluyen entre sí, y la página de configuración desactiva la que no puedes tener. Las capas quedan fijadas cuando empieza la partida. Una ficha que ya usa algo que una capa retira lo conserva.
 
 Una ficha se añade en **Stats** (Estadísticas), en el editor de personajes o de personas (consulta [Fichas de conjuntos de reglas](../characters/colors-and-stats.md#ruleset-sheets)). La partida copia cada ficha cuando genera el mundo, y nada de lo que cambias en la partida vuelve al personaje o a la persona. Un miembro sin ficha recibe una vacía con todos los valores en el predeterminado del conjunto de reglas. La generación del mundo nunca inventa puntuaciones.
 
-Un archivo de configuración compartido recuerda su conjunto de reglas. Si importas uno y no tienes ese conjunto de reglas, o tienes una versión más antigua, el asistente te dice qué conjunto de reglas era y la partida usa las reglas propias de Marinara, salvo que lo instales y lo elijas.
+Un archivo de configuración compartido recuerda su conjunto de reglas. Si importas uno y no tienes ese conjunto de reglas, o tienes una versión más antigua, la página de configuración te dice qué conjunto de reglas era y la partida usa las reglas propias de Marinara, salvo que lo instales y lo elijas.
 
 <a id="what-happens-in-battles"></a>
 
 ## Qué ocurre en las batallas
 
-Lo que hace un conjunto de reglas en una pelea depende de cómo se haya escrito. La línea del asistente debajo del conjunto de reglas indica qué fila se aplica.
+Lo que hace un conjunto de reglas en una pelea depende de cómo se haya escrito. La línea debajo del conjunto de reglas indica qué fila se aplica.
 
 | El conjunto de reglas | Batallas |
 | --- | --- |

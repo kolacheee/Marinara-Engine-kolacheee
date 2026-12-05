@@ -4,8 +4,8 @@ Le Narrative Director est un agent (une aide qui tourne en parallèle des répon
 
 ## Ajouter le Narrative Director à un chat
 
-1. Ouvre **Chat Settings** (réglages du chat) avec le bouton de curseurs dans le chat, et va dans **Agents**.
-2. Active **Enable Agents** (activer les agents), puis ajoute l'agent **Narrative Director**.
+1. Ouvre **Réglages du chat** (en haut à droite), et va dans **Agents**.
+2. Active **Activer les agents**, puis ajoute l'agent **Narrative Director**.
 
 Un bouton **Push Story** apparaît alors au-dessus de ta zone de saisie, et une carte **Narrative Director** apparaît dans **Agents**. L'agent ne fait rien tant que tu n'utilises pas **Push Story** ou que tu n'actives pas **Secret Plot**.
 
@@ -20,7 +20,7 @@ Un bouton **Push Story** apparaît alors au-dessus de ta zone de saisie, et une 
 3. Envoie ton message suivant, ou génère une nouvelle réponse. L'IA écrit cette réponse unique en appliquant la poussée narrative.
 4. Après la réponse, **Push Story** se désactive tout seul.
 
-Tu choisis le mode dans ce menu à chaque fois. Il n'y a ni mode par défaut, ni réglage de mode dans **Chat Settings**.
+Tu choisis le mode dans ce menu à chaque fois. Il n'y a ni mode par défaut, ni réglage de mode dans **Réglages du chat**.
 
 Pour annuler avant d'envoyer, clique de nouveau sur le bouton armé. Tu vois "Push Story disarmed."
 
@@ -30,7 +30,7 @@ Si ça n'a pas marché : **Push Story** ne réagit pas pendant qu'une réponse e
 
 **Secret Plot** est un arc caché à long terme. L'IA garde un plan secret sur la direction que prend l'histoire. Ce plan est ajouté au prompt, le texte que Marinara envoie à l'IA, mais il te reste caché tant que tu ne le dévoiles pas. Il est désactivé par défaut. Contrairement à **Push Story**, il agit sur de nombreuses réponses et met à jour son plan à intervalle régulier.
 
-1. Ouvre **Chat Settings → Agents** et trouve la carte **Narrative Director**.
+1. Ouvre **Réglages du chat → Agents** et trouve la carte **Narrative Director**.
 2. Active l'interrupteur **Secret Plot**. Son libellé indique "Maintain a hidden long-term arc for this roleplay."
 3. Règle le champ **Run Interval** (intervalle d'exécution) si tu le souhaites. C'est le nombre de messages (les tiens et ceux de l'IA) qui s'écoulent entre deux mises à jour de l'arc. La valeur par défaut est 8. Tu peux utiliser n'importe quel nombre entier de 1 à 100. Plus le nombre est bas, plus le plan se met à jour souvent.
 

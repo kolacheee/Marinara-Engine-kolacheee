@@ -10,7 +10,7 @@
 | --- | --- | --- |
 | **Memory Recall** | 从提示词里已放不下的较早消息中，搜索与你刚说的话相关的部分，并加回提示词。 | 所有模式 |
 | **Chat Summary**(聊天摘要) | 用简短的回顾取代旧消息。 | Roleplay(角色扮演) |
-| **Automatic Summarization**(自动摘要) | 每天做一份摘要，再按周汇总。始终开启。 | Conversation(对话模式) |
+| **Automatic summarization**(自动摘要) | 每天做一份摘要，再按周汇总。始终开启。 | Conversation(对话模式) |
 | **Advanced Memory Recall**(高级记忆功能) | 统一管理当前历史、场景摘要和召回的片段。可选。 | Roleplay 和 Game Mode(游戏模式) |
 
 Memory Recall 和摘要各管各的，可以同时运行。Game Mode 有 Memory Recall，也可以选择开启 Advanced Memory Recall，见[在 Game Mode 中](#in-game-mode)。它没有自己的摘要功能。
@@ -21,13 +21,13 @@ Memory Recall 依靠嵌入。嵌入就是把一条消息的含义变成一串数
 
 ### 开启 Memory Recall
 
-1. 打开一个聊天，点击 **Chat Settings**(聊天设置)。
+1. 打开一个聊天，点击 **Chat settings**(聊天设置)。
 2. 找到 **Memory Recall** 一节。
 3. 开启 **Enable Memory Recall**。
 
 这个设置按聊天分别保存。在 Conversation 聊天里，以及已经有活动场景的 Roleplay 或 Game 聊天里，它默认开启；其他聊天默认关闭。关闭它会停止回忆，但不会删除已存的记忆。
 
-如果没有成功：Memory Recall 需要一个嵌入来源（见下一节）。如果你什么都没设，Marinara 会使用它的内置模型，所以多数人可以跳过那一节。另外确认 **Memory Recall** 一节确实出现了。有些容器构建版本叫 Marinara Lite，它们把这个功能完全关闭了。
+如果没有成功：Memory Recall 需要一个嵌入来源（见下一节）。如果你什么都没设，Marinara 会使用它的内置嵌入模型，所以多数人可以跳过那一节。另外确认 **Memory Recall** 一节确实出现了。有些容器构建版本叫 Marinara Lite，它们把这个功能完全关闭了。
 
 ### 设置嵌入来源（可选）
 
@@ -43,15 +43,15 @@ Memory Recall 需要一个生成指纹的模型。如果你什么都不设，Mar
 
 有些服务不提供嵌入。这时 Marinara 会请你另选一个专门的嵌入账号，比如 OpenAI 兼容账号、Google 或内置模型。
 
-想在所有地方都用同一个来源，就在 **Connections**(连接) 的 **Defaults**(默认值) 区域里，为 **Embeddings**(嵌入) 工作选它。没有自己的嵌入模型的账号会使用它。账号自己的设置仍然优先。
+想在所有地方都用同一个来源，就在 **Connections**(连接) 的 **Jobs**(任务) 页面里，为 **Embeddings**(嵌入) 任务选它（**Main model**(主模型) 下的 **Jobs ›**(任务 ›)）。没有自己的嵌入模型的账号会使用它。账号自己的设置仍然优先。
 
-既没有嵌入账号、也没有 **Embeddings** 默认值时，Marinara 会退回内置嵌入模型。它只下载一次，在你的电脑上运行，不需要 API 密钥。见[内置模型设置](../connections/local-model.md)。
+既没有嵌入账号、也没有 **Embeddings** 默认值时，Marinara 会退回内置嵌入模型。它只下载一次，在你的电脑上运行，不需要 API 密钥。见[Sidecar 设置](../connections/local-model.md)。
 
 同一处设置也驱动世界书的语义搜索，所以设置一次就两边都能用。
 
 ### 查看和管理已存的记忆
 
-1. 打开 **Chat Settings → Memory Recall**。
+1. 打开 **Chat settings → Memory Recall**。
 2. 点击 **Access memories for this chat**。**Memories for This Chat** 窗口会打开。开启 Advanced Memory 时，查看器会留在 Roleplay 抽屉里。
 
 窗口里显示已存记忆块的数量和大致的 Token(模型切分文本的最小单位) 数。每张记忆块卡片显示它的日期范围、消息条数、创建时间和状态。
@@ -96,7 +96,7 @@ Memory Recall 只会找回提示词里已放不下的消息。整个聊天都能
 
 Chat Summary 把较早的消息压缩成简短的回顾，也就是摘要条目。每个条目既可以让 AI 写，也可以自己写，还能单独开关。它只用于 Roleplay 聊天。
 
-打开 **Chat Settings**，展开 **Lorebooks**(世界书) 下方的 **Chat Summary**。在电脑上可以把它弹出为独立窗口，见[聊天设置总览](../chats/chat-settings.md#popping-a-section-out-into-its-own-window)。
+打开 **Chat settings**，展开 **Lorebooks**(世界书) 下方的 **Chat Summary**。在电脑上可以把它弹出为独立窗口，见[聊天设置总览](../chats/chat-settings.md#popping-a-section-out-into-its-own-window)。
 
 ### 新建摘要条目
 
@@ -107,7 +107,7 @@ Chat Summary 把较早的消息压缩成简短的回顾，也就是摘要条目�
 
 要一次更改多个条目，就勾选它们（在电脑上，按住 Shift 点击可以选中一段范围），然后用 **Enable selected**(启用所选) 或 **Disable selected**(禁用所选)。
 
-如果开启了 **Review Agent Outputs**(审核智能体输出)，AI 写的摘要要等你批准。见[智能体审批与 Agent Suite](approvals-and-agent-suite.md)。
+如果开启了 **Review agent outputs**(审核智能体输出)，AI 写的摘要要等你批准。见[智能体审批与 Agent Suite](approvals-and-agent-suite.md)。
 
 ### Automatic Summaries
 
@@ -115,7 +115,7 @@ Chat Summary 把较早的消息压缩成简短的回顾，也就是摘要条目�
 
 1. 开启 **Enabled**。
 2. 用 **Every** 设置两次摘要之间间隔多少条用户消息。默认 5，范围 1 到 200。
-3. 可选：点击 **Backfill Summary**，给从来没做过摘要的旧聊天补上摘要。运行时会显示进度条。想提前停下就点 **Stop**。
+3. 可选：点击 **Summarize older messages**(为较早的消息生成摘要)，给从来没做过摘要的旧聊天补上摘要。运行时会显示进度条。想提前停下就点 **Stop**。
 
 **自动合并旧摘要** 默认关闭。开启后设置 **数量超过**（初始 10，范围 2–100）。新自动摘要使章节外已启用摘要超过该数量时，除最新一条外都会按 **合并提示词** 合为一个**章节**，保留原条目覆盖的消息和顺序，并在列表显示 **章节** 标签。后续合并不会改动已有章节，避免早期事件反复概括而丢失细节。只有章节数量本身也超过同一阈值时，才合并最新章节以外的所有章节，因此要很长的聊天才会发生。操作在新摘要保存后立即运行，此时摘要区块本来就在改变，不会额外打断提示词缓存。合并失败时，条目保持原样。
 
@@ -131,34 +131,32 @@ Chat Summary 把较早的消息压缩成简短的回顾，也就是摘要条目�
 - **Recent message tail**：即使开启了隐藏，也保留这么多条最新消息可见。默认 10。从 0 起的任何整数都可以。设成 0 会隐藏整批被摘要的消息。数值越大，提示词越长，费用也越高。
 - **Collapse hidden messages**：改变被隐藏的消息在聊天记录里的样子。
 
-最新消息尾部会限制已被摘要的消息。已被摘要、且比尾部更早的消息会立刻从提示词中去掉，哪怕下一次摘要还没有把它隐藏。还没有任何摘要覆盖的较早消息仍会发送，因为去掉它就会丢失这部分内容。出现这类消息时，Chat Summary 会在 **Recent message tail** 下显示有多少条。点击 **Backfill Summary**，为它们生成摘要。
+最新消息尾部会限制已被摘要的消息。已被摘要、且比尾部更早的消息会立刻从提示词中去掉，哪怕下一次摘要还没有把它隐藏。还没有任何摘要覆盖的较早消息仍会发送，因为去掉它就会丢失这部分内容。出现这类消息时，Chat Summary 会在 **Recent message tail** 下显示有多少条。点击 **Summarize older messages**，为它们生成摘要。
 
 ### 合并回复的群聊
 
 在合并回复的群聊里，一条回复替所有角色发言。条目中为特定角色撰写的部分，例如 `{{#if char == "Kaito"}}…{{/if}}`，会为它适用的每个角色保留，并标明哪些角色知道，例如“known only to Kaito”。只有 Advanced Memory 的 **Narrator**(旁白) 才能看到的部分仍会排除在外。在角色逐个回复的群聊和单角色聊天里，每个角色照常读取这些条目，旁白则读取每个部分。
 
-## Automatic Summarization (Conversation)
+## Automatic summarization (Conversation)
 
 Conversation 聊天会给每个自然日做一份摘要，再把已经结束的整周合并成一份周摘要。之后提示词里只有各周的周摘要、本周的日摘要和今天的消息。这个功能自动运行，无法关闭。
 
 ### 编辑摘要
 
-1. 打开一个 Conversation 聊天，点击 **Chat Settings**。
-2. 找到 **Automatic Summarization**。
-3. 点击 **Edit Summaries**。
+1. 打开一个 Conversation 聊天，点击 **Chat settings**。
+2. 找到 **Automatic summarization**。
+3. 点击 **Edit summaries**。
 
 窗口里先列出各周，再列出还没并入某一周的日期。展开一个条目，就能编辑它的 **Summary** 文本和 **Key Details** 各行。
 
 ### 设置一天何时结束
 
-- **Day Rollover Hour**：对摘要来说新的一天从几点开始。默认 4 AM，可以选 12 AM 到 11 AM 之间的任意整点。在这个时刻之前的消息算作前一天。挑一个你不在聊天的时间。如果已经有摘要之后再改它，Marinara 会提醒你较早的摘要用的是之前的时刻。
-- **Recent Message Tail**：今天最新的多少条消息在被摘要后仍逐字保留。默认 10。数值越大，提示词越长，费用也越高。
+- **Day rollover hour**：对摘要来说新的一天从几点开始。默认 4 AM，可以选 12 AM 到 11 AM 之间的任意整点。在这个时刻之前的消息算作前一天。挑一个你不在聊天的时间。如果已经有摘要之后再改它，Marinara 会提醒你较早的摘要用的是之前的时刻。
+- **Recent message tail**：今天最新的多少条消息在被摘要后仍逐字保留。默认 10。数值越大，提示词越长，费用也越高。
 
 ### 补上缺失的日期
 
 有时某一天会缺少摘要，比如导入一个旧聊天之后。窗口里的 **Missing Summaries** 面板有一个 **Backfill** 按钮，一次最多重试最近 14 天。换掉摘要模型不会重写已有的日条目或周条目。
-
-<a id="advanced-memory-recall-roleplay-and-game-mode"></a>
 
 ## Advanced Memory Recall(Roleplay 和 Game Mode)
 
@@ -166,13 +164,13 @@ Advanced Memory Recall 是一个可选模式，会一起管理当前历史窗口
 
 ### 开启它
 
-1. 打开 **Chat Settings → Memory Recall**。
+1. 打开 **Chat settings → Memory Recall**。
 2. 开启 **Advanced Memory Recall**。也可以在 Roleplay 设置向导的 Agents 下方开启 **Automatic context and memory handling**(自动管理上下文和记忆)。
 3. 把 **Maximum allowed context before compression (tokens)**(压缩前允许的最大上下文) 设在模型的上下文窗口以内。
 4. 在这个上限以内设置 **Summary and recall budget (tokens)**(摘要与召回预算)。
 5. 可选：选择一个 **Helper model**(辅助模型)。
 
-已经有历史的聊天，先点击 **Prepare existing history**(准备现有历史)（见下文）。桌面端和移动端都可以在向导和 **Chat Settings** 抽屉里查看设置与进度。档案查看器仍位于抽屉内。
+已经有历史的聊天，先点击 **Prepare existing history**(准备现有历史)（见下文）。桌面端和移动端都可以在向导和 **Chat settings** 抽屉里查看设置与进度。档案查看器仍位于抽屉内。
 
 ### 设置
 
@@ -202,13 +200,11 @@ Advanced Memory Recall 是一个可选模式，会一起管理当前历史窗口
 
 如果恢复的历史改变了某个有手动修正的场景，就停用那条记忆以保留其文本供参考，或者删除它，然后重新准备。**Fix**(修复) 会跳过这个场景并把它列出来，而不会因此中止。
 
-从已准备好的聊天创建的分支，例如用 **Branch from here**(从这里分支) 创建的分支，会保留它的 Advanced Memory。在某个场景中间创建的分支会重新打开这个场景：原来的摘要会被丢弃，场景结束时再写一份新的。作为新分支导入的聊天照常准备。
-
-<a id="fixing-memory-problems"></a>
+从已准备好的聊天创建的分支，例如用 **Branch from here**(从这里分支) 创建的分支，会保留它的 Advanced Memory。在某个场景中间创建的分支会重新打开这个场景：原来的摘要会被丢弃，场景结束时再写一份新的。从 Marinara 整个聊天的 **JSONL** 文件导入的 Roleplay 聊天也会保留 Advanced Memory。其他导入的聊天照常准备。见[导出和导入聊天](../chats/export-import.md)。
 
 ### 修复记忆问题
 
-聊天记忆出了问题时，**Chat Settings** 按钮上会出现一个强调色的常亮圆点，同时弹出通知，说明有多少个场景存在问题。每组问题只通知一次；圆点会一直保留，直到这些问题解决。在 **Chat Settings → Memory Recall** 中，问题会列在设置上方。**Access memories for this chat** 中也会显示同样的圆点。
+聊天记忆出了问题时，**Chat settings** 按钮上会出现一个强调色的常亮圆点，同时弹出通知，说明有多少个场景存在问题。每组问题只通知一次；圆点会一直保留，直到这些问题解决。在 **Chat settings → Memory Recall** 中，问题会列在设置上方。**Access memories for this chat** 中也会显示同样的圆点。
 
 在通知或列表中点击 **Fix**，即可一次修复所有被标记的场景。它使用 **Helper model**。**Pause processing**(暂停处理) 会让它停下，**Resume processing**(继续处理) 会接着处理。Fix 会：
 
@@ -219,18 +215,16 @@ Advanced Memory Recall 是一个可选模式，会一起管理当前历史窗口
 
 Fix 绝不会重写你手动编辑过的摘要。它会把这类摘要列在 **need your review**(需要你检查) 下，然后继续。它无法替你更改设置，例如角色的知识范围或可用的 Decision 连接。
 
-Fix 完成后，会显示“Advanced Memory fixed N scenes”，以及需要检查的场景编号。选择一个编号，即可在 **Access memories for this chat** 中打开该场景。如果当时 Chat Settings 已关闭，一条带 **Show**(显示) 的通知会带你过去。Fix 无法判断的场景，下次 Fix 时不会再询问，所以请自己保存它的角色访问权限。
+Fix 完成后，会显示“Advanced Memory fixed N scenes”，以及需要检查的场景编号。选择一个编号，即可在 **Access memories for this chat** 中打开该场景。如果当时 Chat settings 已关闭，一条带 **Show**(显示) 的通知会带你过去。Fix 无法判断的场景，下次 Fix 时不会再询问，所以请自己保存它的角色访问权限。
 
 ### 重新扫描场景
 
-如果漏掉了场景变化，比如某个场景一直没有结束，就使用 **Chat Settings → Memory Recall** 中的 **Re-scan scenes**(重新扫描场景)。
+如果漏掉了场景变化，比如某个场景一直没有结束，就使用 **Chat settings → Memory Recall** 中的 **Re-scan scenes**(重新扫描场景)。
 
 1. 输入要检查的起始和结束消息编号。初始范围是当前正在进行的场景。
 2. 点击 **Re-scan**(重新扫描)。
 
 Advanced Memory 会在这些消息里重新查找场景变化，并为发生变化的场景生成摘要。开启 **Use Decision model** 时使用 Decision 模型，否则使用辅助模型。范围之外的场景保留原有的边界和摘要。如果某个你编辑过的摘要会因此改变，重新扫描会停下来并指出是哪个场景。
-
-<a id="optional-decision-model"></a>
 
 ### 可选的 Decision 模型
 
@@ -244,8 +238,6 @@ Decision 模型是一种回答是非题的小模型。它默认关闭，按 Role
 这个模型在准备历史和检查进行中的场景时识别场景边界。新回复之前，它分两轮挑选记忆。详情见[决策回忆的工作方式](#how-decision-recall-works)。
 
 托管账号会收到最近的对话文本，以及候选名单中待评分的场景回顾或消息，一次回复可能产生多次收费请求。回忆功能在发送候选内容前，会先按角色访问权限筛选。
-
-<a id="deciding-who-sees-new-messages"></a>
 
 ### 决定谁能看到新消息
 
@@ -266,14 +258,12 @@ Decision 模型是一种回答是非题的小模型。它默认关闭，按 Role
 - 每部分都有自己的受众。**Decide who sees new messages**、**Hide from AI** 和耳语都分别作用于每一部分。
 - 作者仍能看到每一部分。如果作者不该看到某一部分，就自己对其隐藏。
 - 分隔行留在其后那一部分的顶部。代码块或 HTML 块（例如 `<details>`）里的分隔行不算数。
-- 回复的思考内容显示在第一部分上。即使关闭了 **Exclude Past Reasoning**(排除历史推理)，它也不会被发回给模型。
+- 回复的思考内容显示在第一部分上。即使关闭了 **Exclude past reasoning**(排除历史推理)，它也不会被发回给模型。
 - 消息信息、追踪器和智能体结果归入最后一部分。
 - Prose Guardian 等重写类智能体会分别重写每一部分。开启 **Hold Message Until Rewrite**(改写完成前不显示消息) 时，每一部分都会等待自己的重写。如果某一部分重写失败，这一部分保持原样。
 - 语音自动朗读会按顺序读出每一部分。
 - 为某一部分生成备选回复或重新生成它，只会得到这一条消息的新版本。对于较早的部分，新版本保留第一个分隔行之前的文本。
 - Continue(继续) 和 Impersonate(代写) 从不拆分。
-
-<a id="character-recollections"></a>
 
 ### 角色回想
 
@@ -301,11 +291,9 @@ Decision 模型是一种回答是非题的小模型。它默认关闭，按 Role
 - 在 **Access memories for this chat** 中打开一个场景，即可阅读和编辑每段回想。编辑过的回想会标记为 **Manually edited**(已手动编辑)，且绝不会被替换。**Delete** 会把它永久移出提示词，但你可以自己写一段新的。
 - 关闭此设置会保留已保存的回想，但不再放进提示词。导出、导入和分支都包含回想。
 
-<a id="in-game-mode"></a>
-
 ### 在 Game Mode 中
 
-Game Mode 聊天同样在 **Chat Settings → Memory Recall** 中开启 Advanced Memory Recall。不开启时，Game 会话每回合都会发送完整历史，直到上下文上限，因此长会话每回合消耗的输入 Token 会多得多。开启后，提示词会保持在 **Maximum allowed context before compression** 以内。当前场景以原文消息发送，较早的场景则以回顾加上召回选中的片段发送。
+Game Mode 聊天同样在 **Chat settings → Memory Recall** 中开启 Advanced Memory Recall。不开启时，Game 会话每回合都会发送完整历史，直到上下文上限，因此长会话每回合消耗的输入 Token 会多得多。开启后，提示词会保持在 **Maximum allowed context before compression** 以内。当前场景以原文消息发送，较早的场景则以回顾加上召回选中的片段发送。
 
 - **游戏主持人（GM）读取所有记忆。** 没有 Narrator 选择、知识范围、自动消息可见性，也没有角色回想。
 - **位置。** 回顾和召回的场景放在历史之后、GM 回合指令之前。前面的指令和历史在各回合之间保持不变，所以支持提示词缓存的连接可以复用它们。场景结束时，会有一次请求无法命中缓存。
@@ -319,14 +307,14 @@ Game Mode 聊天同样在 **Chat Settings → Memory Recall** 中开启 Advanced
 
 | 问题 | 解决办法 |
 | --- | --- |
-| Memory Recall 什么都回忆不出来 | 确认嵌入来源已经配好。如果记忆块显示 **Embedding unavailable**，就设置一个 **Semantic search (embeddings)** 模型，或者使用内置模型。见[内置模型设置](../connections/local-model.md)。 |
+| Memory Recall 什么都回忆不出来 | 确认嵌入来源已经配好。如果记忆块显示 **Embedding unavailable**，就设置一个 **Semantic search (embeddings)** 模型，或者使用内置模型。见[Sidecar 设置](../connections/local-model.md)。 |
 | 记忆块显示 **Waiting for vector** | 稍等一会儿。指纹是在回复之后生成的。 |
 | 好像没有相关内容 | 回忆只会补进密切相关的记忆。什么都不加是正常的。 |
 | 聊天较短时 Memory Recall 不添加任何内容 | 这是正常的。记忆功能只会添加上下文窗口里已放不下的消息。见 [Memory Recall 会添加什么](#what-memory-recall-adds)。 |
 | 换了嵌入模型后回忆变差了 | 在 **Memories for This Chat** 中使用重建图标。 |
 | 摘要生成不出来 | 聊天需要一个可用的文本账号。Chat Summary 使用 **Summary Provider**。一个都不可用时，生成会被跳过。 |
-| AI 摘要一直不出现 | **Review Agent Outputs** 可能在等你批准。 |
-| 某条摘要卡住了 | 失败的摘要会在延迟后重试。运行 **Backfill Summary**(Roleplay) 或 **Backfill**(Conversation)。 |
+| AI 摘要一直不出现 | **Review agent outputs** 可能在等你批准。 |
+| 某条摘要卡住了 | 失败的摘要会在延迟后重试。运行 **Summarize older messages**(Roleplay) 或 **Backfill**(Conversation)。 |
 | 某个场景被标记为 **Check who was there** | 点击 **Fix**，或在 **Access memories for this chat** 中打开它，然后使用 **Edit character access**(编辑角色访问权限)。 |
 
 其他问题见 [Marinara Engine 故障排查](../TROUBLESHOOTING.md)。
@@ -339,7 +327,7 @@ Game Mode 聊天同样在 **Chat Settings → Memory Recall** 中开启 Advanced
 
 - 场景检测在 Roleplay 主回复保存后运行。新消息累计到间隔规定的数量后，检查模型会收到上次检查以来的每一条消息（最多为间隔的两倍）、上次检查停在的那条消息、场景指令和输出格式。它返回每个场景结束的准确消息；如果场景仍在继续，就不返回结束点。用户角色和角色的消息都计数。
 - 关闭决策模式时，到期的检查会在可见性和上下文预算允许时，共用一次符合条件的生成后追踪器调用；否则辅助模型会单独调用。不明确的转场会让场景保持开放。
-- 只有检测到结束点，才会在后台准备该场景的摘要和消息索引。**Chat Settings → Agent activity**(聊天设置 → 智能体活动) 会以 **Advanced Recall** 显示进度，即使普通智能体已关闭也一样。
+- 只有检测到结束点，才会在后台准备该场景的摘要和消息索引。**Chat settings → Agent activity**(聊天设置 → 智能体活动) 会以 **Advanced Recall** 显示进度，即使普通智能体已关闭也一样。
 - 每个场景摘要请求包含摘要指令、该场景符合条件的消息、适用的范围修正和 JSON 输出格式。一个请求放不下的场景会分批处理并保存，然后合并。场景回顾使用 **Summaries** 中选定的提示词，默认提示词也一样。每个回顾请求还会要求写成历史回顾，不包含当前局势一节。
 - 首次历史检测可以使用主模型或辅助模型。摘要始终使用辅助模型。
 - 每份摘要还会记录参与者。参与者名字与角色卡不同时，例如用“Kaito”指 **Kaito Nakamura**，只要它恰好对应一个角色、且不是你的用户角色的名字，就仍然算数。共用的名字、“Kaito's sister”这样的描述，以及带“(mentioned)”之类备注的名字，都不会给出访问权限。如果辅助模型没有说明谁参与了场景，该场景会分配给所有角色；在群聊里，它会被标记为 **Check who was there**。只列出你一人的场景仍仅限旁白访问。参与者检查功能出现之前保存的场景，在 **Fix** 或 **Prepare existing history** 检查之前仍仅限旁白访问。每条结束场景的回复也会顺带检查至多三个这类场景。
@@ -382,8 +370,6 @@ Game Mode 聊天同样在 **Chat Settings → Memory Recall** 中开启 Advanced
 - 场景日期由所有已分配的参与者共享。原文摘录绝不包含对角色隐藏的消息或耳语。含有仅写给部分角色的内容的摘要，仍会附上摘录，摘录只引用该角色看到过的消息。要让某条消息不进入某个角色的记忆，就对该角色隐藏这条消息。
 - 在合并回复的群聊里，召回内容包括至少一个角色记得的事。并非每个角色都知道的场景或私密部分会被标明，例如“known only to Kaito”。摘录只引用每个记得该场景的角色都看到过的消息。没有任何角色记得的记忆，例如仅限旁白的场景，仍会排除在外。在角色逐个回复的群聊里，每个角色只召回自己的记忆。
 
-<a id="how-decision-recall-works"></a>
-
 ### 决策回忆的工作方式
 
 - 普通回忆先筛选出最多 24 个场景回顾；如果 **Maximum recalled scenes** 更高，就以它为上限。候选名单结合了文本匹配和嵌入。嵌入会把每个场景与正在回复的角色上次发言以来你的消息（最多六条）逐一比较。角色第一次回复时，使用你的最新一条消息。在几乎所有场景都有嵌入之前，候选名单改用普通回忆的排序。排名前三的每个场景，其后紧接的那个场景也会得到一个名额。
@@ -415,7 +401,7 @@ Advanced 模式开启期间会接管检索，因此 Standard Recall 不会再插
 
 ## 相关指南
 
-- [内置模型设置](../connections/local-model.md)
+- [Sidecar 设置](../connections/local-model.md)
 - [连接 AI 服务商](../connections/connecting-to-a-provider.md)
 - [Conversation 模式：入门](../conversation/getting-started.md)
 - [Roleplay 模式：入门](../roleplay/getting-started.md)

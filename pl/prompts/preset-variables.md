@@ -49,11 +49,11 @@ Pozostałe przyciski:
 
 ## Późniejsza zmiana odpowiedzi
 
-W panelu **Chat Settings** (ustawienia czatu) sekcja **Prompt Preset** pokazuje przycisk z ołówkiem, **Edit preset variables** (edycja zmiennych presetu), gdy wybrany preset ma zmienne. Kliknij go, żeby ponownie otworzyć okno z aktualnymi wyborami.
+W panelu **Ustawienia czatu** sekcja **Prompt Preset** pokazuje przycisk z ołówkiem, **Edit preset variables** (edycja zmiennych presetu), gdy wybrany preset ma zmienne. Kliknij go, żeby ponownie otworzyć okno z aktualnymi wyborami.
 
 ## Nazwy, które nie są zmiennymi
 
-Marinara najpierw rozwiązuje wbudowane makra, takie jak `{{user}}` i `{{char}}`. Potem porównuje każdy inny zapis `{{NAME}}` (litery, cyfry i podkreślenia) ze zmiennymi presetu. Jeśli żadna nie pasuje, sprawdza zmienne samego czatu z sekcji **Chat Variables** (zmienne czatu) panelu **Chat Settings**. Zmienna presetu ma pierwszeństwo, gdy obie używają tej samej nazwy. Jeśli nazwy nie ma w żadnej z nich, tekst zostaje dokładnie taki, jak został wpisany, bez błędu. Zobacz [Makra promptów](macros.md).
+Marinara najpierw rozwiązuje wbudowane makra, takie jak `{{user}}` i `{{char}}`. Potem porównuje każdy inny zapis `{{NAME}}` (litery, cyfry i podkreślenia) ze zmiennymi presetu. Jeśli żadna nie pasuje, sprawdza zmienne samego czatu z sekcji **Chat Variables** (zmienne czatu) panelu **Ustawienia czatu**. Zmienna presetu ma pierwszeństwo, gdy obie używają tej samej nazwy. Jeśli nazwy nie ma w żadnej z nich, tekst zostaje dokładnie taki, jak został wpisany, bez błędu. Zobacz [Makra promptów](macros.md).
 
 ## Bloki decyzyjne w opcjach
 

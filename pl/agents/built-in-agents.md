@@ -10,11 +10,11 @@ Każda pozycja pokazuje te same szybkie informacje.
 
 - **Faza** lub **Integracja**: kiedy uruchamia się agent działający w potoku generowania. Faza **Pre-Generation** (przed generowaniem) działa przed odpowiedzią i może dodać tekst do promptu, czyli do tekstu, który Marinara wysyła do AI. Faza **Parallel** (równolegle) działa w tym samym czasie co odpowiedź i nie widzi gotowego tekstu. Faza **Post-Processing** (po wygenerowaniu) działa po odpowiedzi i może ją odczytać. Część agentów potrafi ją też przepisać. Pakiety funkcji, takie jak World Maps, Calls i gry w trybie Conversation, zamiast tego wpinają się w swój ekran czatu. Aplikacje otwierają się we własnej zakładce **Home** (ekran główny).
 - **Gdzie działa**: tryby czatu, które przyjmują danego agenta. Większość agentów działa w trybie Roleplay.
-- **Najważniejsze ustawienia**: ustawienia, które najprawdopodobniej zmienisz, na karcie agenta w panelu **Chat Settings** (ustawienia czatu).
+- **Najważniejsze ustawienia**: ustawienia, które najprawdopodobniej zmienisz, na karcie agenta w panelu **Ustawienia czatu**.
 
 Odstęp uruchamiania sprawia, że agent działa raz na kilka wiadomości użytkownika i asystenta, a nie po każdej wiadomości. Można go ustawić maksymalnie na 100.
 
-W trybie Roleplay odstęp uruchamiania agenta Illustrator ustawia się osobno dla każdego czatu, na karcie tego agenta w panelu **Chat Settings**. Wartość z jego konfiguracji jest domyślna dla czatów, które nie mają własnej. Agent Illustrator przyjmuje też wartość **0**: wtedy nigdy nie uruchamia się automatycznie i pozostaje dostępny w działaniach galerii.
+W trybie Roleplay odstęp uruchamiania agenta Illustrator ustawia się osobno dla każdego czatu, na karcie tego agenta w panelu **Ustawienia czatu**. Wartość z jego konfiguracji jest domyślna dla czatów, które nie mają własnej. Agent Illustrator przyjmuje też wartość **0**: wtedy nigdy nie uruchamia się automatycznie i pozostaje dostępny w działaniach galerii.
 
 ### Słowa kluczowe aktywacji i pytania
 
@@ -44,7 +44,7 @@ Prywatna aplikacja społecznościowa dla twoich postaci. Zamieniaj postacie i pe
 
 - **Integracja**: aplikacja we własnej zakładce **Slurp** w **Home**.
 - **Gdzie działa**: Home.
-- **Najważniejsze ustawienia**: zainstaluj ją, uruchom aplikację ponownie, gdy pojawi się prośba, a potem otwórz **Home → Slurp**. Żeby postacie z czatu pamiętały ostatnie wpisy i wiadomości z zakładki Slurp, włącz **Include Slurp activity** (uwzględnianie aktywności w Slurp) w **Chat Settings** tego czatu, w sekcji **Connected Chats** (połączone czaty). W ustawieniach Slurp przenoszenie treści do czatów musi być też włączone dla tego trybu czatu. **Slurp Settings → Autopurge** (ustawienia Slurp, automatyczne czyszczenie) usuwa stare multimedia Slurp, żeby oszczędzać miejsce. Domyślnie jest wyłączone.
+- **Najważniejsze ustawienia**: zainstaluj ją, uruchom aplikację ponownie, gdy pojawi się prośba, a potem otwórz **Home → Slurp**. Żeby postacie z czatu pamiętały ostatnie wpisy i wiadomości z zakładki Slurp, włącz **Include Slurp activity** (uwzględnianie aktywności w Slurp) w **Ustawienia czatu** tego czatu, w sekcji **Connected Chats** (połączone czaty). W ustawieniach Slurp przenoszenie treści do czatów musi być też włączone dla tego trybu czatu. **Slurp Settings → Autopurge** (ustawienia Slurp, automatyczne czyszczenie) usuwa stare multimedia Slurp, żeby oszczędzać miejsce. Domyślnie jest wyłączone.
 - **Starsze nazwy**: starsze katalogi pokazują ją jako **Slurp Remastered**, obok wycofanego pakietu **Slurp Legacy**, który nie dostaje już aktualizacji.
 - **Pełny przewodnik**: [Przewodnik pakietu Slurp](https://github.com/Pasta-Devs/Marinara-Agents/blob/main/packages/slurp2/README.md).
 
@@ -126,7 +126,6 @@ Obserwuje, jak postać zmienia się w trakcie gry, i proponuje zmiany w jej karc
 - **Faza**: Post-Processing.
 - **Gdzie działa**: Roleplay.
 - **Najważniejsze ustawienia**: domyślnie działa raz na 8 wiadomości użytkownika i asystenta. Zobacz [Zatwierdzanie zapisów agentów i Agent Suite](approvals-and-agent-suite.md).
-
 - **Uruchamiaj z podsumowaniami** (Roleplay, karta Card Evolution Auditor czatu): przy automatycznych podsumowaniach działa na tej samej odpowiedzi, nie według licznika. Zatwierdzone przed następną wiadomością zmiany obowiązują na turze podsumowania; późniejsze czekają do kolejnego, a karta liczy oczekujące. Karta i prompt zmieniają się razem, przerywając pamięć raz zamiast dwa. Bez podsumowań działa własny licznik i natychmiastowe zatwierdzenia.
 
 ### Narrative Director
@@ -199,15 +198,15 @@ Kiedy postać wraca po opuszczeniu sceny, tracker używa jej ostatnich zapisanyc
 
 - **Faza**: Post-Processing.
 - **Gdzie działa**: Roleplay.
-- **Najważniejsze ustawienia**: **Add as Prompt Section** (domyślnie włączone) oraz opcjonalne ustawienie **Auto-Generate NPC Avatars** z własną listą wyboru połączenia do obrazów. Przełącznik **Include the outfit in portraits** (uwzględnianie stroju na portretach) jest domyślnie włączony. Wyłącz go, żeby portrety powstawały na podstawie samego wyglądu.
+- **Najważniejsze ustawienia**: **Add as Prompt Section** (domyślnie włączone) oraz opcjonalne ustawienie **Auto-Generate NPC Avatars** z własną listą wyboru połączenia do obrazów. Przełącznik **Include the outfit in portraits** (uwzględnianie stroju na portretach) jest domyślnie włączony. Wyłącz go, żeby portrety powstawały na podstawie samego wyglądu. Opcja **Zmieniaj stroje i formy na podstawie fabuły** (domyślnie wyłączona, w sekcji **Garderoba**) pozwala trackerowi przełączyć postać w czacie na pasujący strój lub formę z garderoby na jej karcie, gdy fabuła zmienia jej ubranie lub ją przemienia, a także je zdjąć, tak żeby sprite'y odzwierciedlały te zmiany (zobacz [Ubieranie postaci przy użyciu garderoby](../characters/creating-and-editing-characters.md#dress-a-character-with-the-wardrobe)). Pole **Instrukcja garderoby** jest dodawane po prompcie trackera i można je edytować. Własny agent, który zwraca wyniki Character Tracker i może edytować trackery, ma to samo ustawienie.
 
 ### Beholder
 
-Śledzi strój każdej postaci według części ciała, trzymane przedmioty, rany, brakujące części ciała, miejsca wyraźnie oznaczone jako odsłonięte oraz gatunki inne niż człowiek. Najnowsza zweryfikowana migawka pojawia się w szufladzie agenta Beholder w panelu **Chat Settings** czatu Roleplay. Trafia do następnego wywołania śledzącego agenta Beholder i do kolejnej głównej odpowiedzi.
+Śledzi strój każdej postaci według części ciała, trzymane przedmioty, rany, brakujące części ciała, miejsca wyraźnie oznaczone jako odsłonięte oraz gatunki inne niż człowiek. Najnowsza zweryfikowana migawka pojawia się w szufladzie agenta Beholder w panelu **Ustawienia czatu** czatu Roleplay. Trafia do następnego wywołania śledzącego agenta Beholder i do kolejnej głównej odpowiedzi.
 
 - **Faza**: Post-Processing.
 - **Gdzie działa**: tylko Roleplay.
-- **Najważniejsze ustawienia**: dodaj go w **Chat Settings → Agents → Tracker Agents** (ustawienia czatu, agenci, agenci śledzący), a potem otwórz **Configure Beholder** (konfiguracja agenta Beholder), aby wybrać połączenie, model, prompt, kontekst i limity wyniku. Opcja **Add as Prompt Section** jest domyślnie włączona.
+- **Najważniejsze ustawienia**: dodaj go w **Ustawienia czatu → Agents → Tracker Agents** (ustawienia czatu, agenci, agenci śledzący), a potem otwórz **Configure Beholder** (konfiguracja agenta Beholder), aby wybrać połączenie, model, prompt, kontekst i limity wyniku. Opcja **Add as Prompt Section** jest domyślnie włączona.
 - **Szablon promptu**: wybierz szablon pasujący do modelu za połączeniem agenta Beholder. Marinara nie potrafi wykryć modelu, więc wybór jest ręczny. Zły wybór nie powoduje awarii, ale daje gorsze wyniki.
   - **SOTA model — one prompt** (model SOTA – jeden prompt, domyślnie): jedno wywołanie obejmuje wszystkie śledzone pola. Użyj silnego modelu ogólnego.
   - **Beholder local model — five passes** (lokalny model Beholder – pięć przebiegów): pięć wąskich wywołań, po jednym na obszar śledzenia, dla specjalnie wytrenowanego ekstraktora [Beholder](https://huggingface.co/GetBeholder/Beholder-GGUF) uruchomionego na twoim komputerze (na przykład `Beholder-Q8_0.gguf` przez koboldcpp lub llama.cpp). Ten model odpowiada na jeden obszar naraz, więc szablon jednego promptu zwraca częściowy stan. Działa offline i bez opłat.
@@ -244,7 +243,7 @@ Zarządza ekwipunkiem aktywnej persony, miejscami na wyposażenie, liczbą przed
 - **Faza**: Post-Processing, z kontekstem ekwipunku przekazywanym do kolejnych odpowiedzi.
 - **Gdzie działa**: Roleplay. Śledzi aktywną personę, a nie członków drużyny ani postaci NPC.
 - **Dostępność**: wymaga aplikacji Marinara Engine w wersji **2.4.6+**.
-- **Konfiguracja**: zainstaluj go i uruchom aplikację ponownie, gdy pojawi się prośba. W każdym czacie Roleplay włącz agentów w **Chat Settings → Agents**, dodaj Quartermaster w grupie **Tracker Agents** i wybierz połączenie z modelem. Otwórz pływający panel przyciskiem nad panelem Tracker Panel.
+- **Konfiguracja**: zainstaluj go i uruchom aplikację ponownie, gdy pojawi się prośba. W każdym czacie Roleplay włącz agentów w **Ustawienia czatu → Agents**, dodaj Quartermaster w grupie **Tracker Agents** i wybierz połączenie z modelem. Otwórz pływający panel przyciskiem nad panelem Tracker Panel.
 - **Najważniejsze opcje**: zakładanie i przechowywanie przedmiotów, zapisywanie strojów, przywracanie ekwipunku lub cofanie ostatnich zmian trackera oraz eksport i import konfiguracji czatu. Generowanie obrazów korzysta z własnego połączenia obrazowego. Zanim włączysz makro wyglądu albo zastępowanie awatara, przeczytaj [przewodnik pakietu Quartermaster](https://github.com/Pasta-Devs/Marinara-Agents/blob/main/packages/quartermaster/README.md).
 
 ### Relationship Tracker
@@ -254,7 +253,7 @@ Utrzymuje edytowalną sieć relacji między kartami postaci w grupowym czacie Ro
 - **Faza**: Post-Processing, z kontekstem relacji przekazywanym do kolejnych odpowiedzi.
 - **Gdzie działa**: grupowe czaty Roleplay.
 - **Dostępność**: wymaga aplikacji Marinara Engine w wersji **2.4.4+** (poniżej 4.0.0).
-- **Konfiguracja**: zainstaluj go i uruchom aplikację ponownie, gdy pojawi się prośba. W każdym czacie Roleplay włącz agentów w **Chat Settings → Agents**, dodaj go w grupie **Tracker Agents** i wybierz połączenie z modelem. Sieć pojawi się w panelu Tracker Panel. Wybierz tam raz **All relationships** (wszystkie relacje) albo **Scene-only relationships** (tylko relacje w scenie), aby zainicjować czat.
+- **Konfiguracja**: zainstaluj go i uruchom aplikację ponownie, gdy pojawi się prośba. W każdym czacie Roleplay włącz agentów w **Ustawienia czatu → Agents**, dodaj go w grupie **Tracker Agents** i wybierz połączenie z modelem. Sieć pojawi się w panelu Tracker Panel. Wybierz tam raz **All relationships** (wszystkie relacje) albo **Scene-only relationships** (tylko relacje w scenie), aby zainicjować czat.
 - **Najważniejsze opcje**: **All relationships** lub **Scene-only relationships** dla kontekstu promptu, **Update from History** (aktualizuj z historii) do skanowania ostatnich wiadomości, ręczna edycja i blokowanie oraz **Resume automatic updates** (wznów automatyczne aktualizacje). **Context Size** (rozmiar kontekstu; domyślnie 5 wiadomości), **Presence lookback** (zakres sprawdzania obecności; domyślnie 15) i liczba wiadomości skanowanych z historii to osobne ustawienia. Zobacz [przewodnik pakietu Relationship Tracker](https://github.com/Pasta-Devs/Marinara-Agents/blob/main/packages/relationship-tracker/README.md).
 
 ### Memory Nag
@@ -275,7 +274,7 @@ Dodaje do fabuły zagnieżdżone miejsca i powiązania przestrzenne. Tworzysz re
 
 - **Integracja**: pakiet funkcji z interfejsem mapy i kontekstem czatu zamiast agenta przypisanego do fazy generowania.
 - **Gdzie działa**: Roleplay i Game.
-- **Najważniejsze ustawienia**: włącz go dla czatu Roleplay w **Chat Settings → Agents** albo wybierz go przy tworzeniu gry i zarządzaj nim w ustawieniach tej gry. Instalacja i usunięcie wymagają ponownego uruchomienia.
+- **Najważniejsze ustawienia**: włącz go dla czatu Roleplay w **Ustawienia czatu → Agents** albo wybierz go przy tworzeniu gry i zarządzaj nim w ustawieniach tej gry. Instalacja i usunięcie wymagają ponownego uruchomienia.
 - **Pełny przewodnik**: [World Maps: konfiguracja, tworzenie map i podróże](hierarchical-maps.md).
 
 ## Agenci różni
@@ -299,7 +298,6 @@ Wyciąga trwałe wspomnienia z podsumowań czatu, zapisów o postaciach i lorebo
 - **Najważniejsze ustawienia**: limit tokenów przywołania (128-16 384), maksymalna liczba przywołanych fragmentów (1-100), próg oceny, kontekst ostatnich wiadomości (1-20), styl przywołania, wagi wyszukiwania, dołączanie rozstrzygniętych wspomnień, wstęp do przywołania, ustawienia wyciągania danych, limity źródeł, szablony promptów, wyciąganie słów kluczowych przez AI oraz wyciąganie danych w trybie Game.
 - **Dane**: do eksportu lub zastąpienia skarbca, wersji roboczych i ustawień służą przyciski kopii zapasowej w sekcji Memory Settings. **Delete all data** (usunięcie wszystkich danych) trwale usuwa wspomnienia, wersje robocze, aktywność i indeksy, ale zachowuje ustawienia. Odinstalowanie zachowuje skarbiec na wypadek ponownej instalacji. Instalacja, aktualizacja i usunięcie wymagają ponownego uruchomienia.
 - **Zgodność**: silnik od wersji `2.3.5` do wersji sprzed `4.0.0`. Uprawnienia: `agent-runtime`, `chat-read`, `chat-write`, `routes`, `storage`, `ui`.
-
 - **Pomijaj zapisane wiadomości w historii czatu** (Roleplay, karta Long-Term Memory): zapisane wiadomości opuszczają historię poza najnowszymi (domyślnie 10). Pozostają w czacie i skarbcu. Pakiet musi zgłaszać zakres zapisu; starsze wersje pozostawiają opcję bez efektu.
 
 ### Illustrator
@@ -308,7 +306,7 @@ Tworzy obrazy i filmy. Pisze prompty wizualne do ważnych momentów i wysyła je
 
 - **Faza**: Post-Processing.
 - **Gdzie działa**: Roleplay.
-- **Najważniejsze ustawienia**: domyślnie agent Illustrator działa raz na 5 wiadomości użytkownika i asystenta. Zmień to polem **Image Run Interval** (odstęp między obrazami) na jego karcie w każdym czacie Roleplay. Automatyczne klipy korzystają z **Video Run Interval** (odstęp między klipami), gdy **Illustrator makes** ma wartość **Pictures and clips** lub **Clips only**. Ustaw **Video Run Interval** na **0**, aby wyłączyć automatyczne klipy. Wśród ustawień są **Prompt Model**, **Image Style**, **Attach Card Appearance** i **Send Avatar References**. Pełną konfigurację opisuje przewodnik [Agent Illustrator](../media/illustrator-agent.md).
+- **Najważniejsze ustawienia**: domyślnie agent Illustrator działa raz na 5 wiadomości użytkownika i asystenta. Zmień to polem **Image Run Interval** (odstęp między obrazami) na jego karcie w każdym czacie Roleplay. Automatyczne klipy korzystają z **Video Run Interval** (odstęp między klipami), gdy **Illustrator makes** ma wartość **Pictures and clips** lub **Clips only**. Ustaw **Video Run Interval** na **0**, aby wyłączyć automatyczne klipy. Wśród ustawień są **Prompt Model**, **Styl obrazów**, **Attach Card Appearance** i **Send Avatar References**. Pełną konfigurację opisuje przewodnik [Agent Illustrator](../media/illustrator-agent.md).
 
 ### Lorebook Keeper
 
@@ -317,7 +315,6 @@ Tworzy i aktualizuje wpisy w lorebookach na podstawie ważnych faktów z czatu, 
 - **Faza**: Post-Processing.
 - **Gdzie działa**: Roleplay. W trybie Game Mode tę samą pracę wykonuje wariant uruchamiany na koniec sesji, **Game Session Keeper**.
 - **Najważniejsze ustawienia**: domyślnie działa raz na 8 wiadomości użytkownika i asystenta. **Target Lorebook** decyduje, gdzie trafiają wpisy, i ma opcję automatycznego wyboru. Zaawansowane prompty mogą zwrócić nazwę lorebooka z prawem zapisu albo alias, taki jak `world`, `npc`, `scene` czy `player`. Brakujące cele aliasów są tworzone i wiązane z czatem. Bez celu zostaje dotychczasowe działanie z jednym lorebookiem.
-
 - **Pomijaj zapisane wiadomości w historii czatu** (karta Lorebook Keeper): wiadomości do ostatniego sukcesu opuszczają historię poza najnowszymi (10). Zostają w czacie, fakty trafiają przez lorebook. **Usuwaj stare wiadomości partiami** usuwa całymi krokami.
 - **Uruchamiaj z podsumowaniami**: przy automatycznych podsumowaniach Keeper działa na tej samej odpowiedzi zamiast licznika. Nowe wpisy i pominięte wiadomości zmieniają prompt na turze podsumowania, przerywając pamięć raz zamiast dwa. Bez podsumowań używa licznika.
 
@@ -397,9 +394,9 @@ Pokazuje postacie i persony jako animowane modele 3D, które mrugają, mówią i
 
 Dodaje rozmowy audio i wideo na żywo z postaciami w trybie Conversation: rozmowy rozpoczynane przez ciebie, rozmowy przychodzące, transkrypcje samych rozmów, syntezę mowy, wejście z mikrofonu oraz klipy wideo z postaciami.
 
-- **Integracja**: pakiet funkcji trybu Conversation z kontrolkami na pasku narzędzi, na czacie i w panelu **Chat Settings**.
+- **Integracja**: pakiet funkcji trybu Conversation z kontrolkami na pasku narzędzi, na czacie i w panelu **Ustawienia czatu**.
 - **Gdzie działa**: Conversation.
-- **Najważniejsze ustawienia**: otwórz **Chat Settings → Agents → Calls**, aby włączyć rozmowy i wybrać zachowanie mowy, mikrofonu, dzwonka i wideo. Zobacz [Rozmowy audio i wideo w trybie Conversation](../conversation/calls.md). Instalacja i usunięcie wymagają ponownego uruchomienia.
+- **Najważniejsze ustawienia**: otwórz **Ustawienia czatu → Agents → Calls**, aby włączyć rozmowy i wybrać zachowanie mowy, mikrofonu, dzwonka i wideo. Zobacz [Rozmowy audio i wideo w trybie Conversation](../conversation/calls.md). Instalacja i usunięcie wymagają ponownego uruchomienia.
 
 ### UNO
 

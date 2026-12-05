@@ -10,7 +10,7 @@ Zacznij od **Memory Recall** (wyszukiwanie w dawnych wiadomościach). Działa be
 | --- | --- | --- |
 | **Przywoływanie pamięci** | Przeszukuje starsze wiadomości, które nie mieszczą się już w prompcie, pod kątem fragmentów związanych z twoją ostatnią wiadomością i dodaje te fragmenty. | We wszystkich trybach |
 | **Chat Summary** (podsumowanie czatu) | Zastępuje stare wiadomości krótkimi streszczeniami. | Roleplay |
-| **Automatic Summarization** (automatyczne podsumowywanie) | Podsumowuje każdy dzień, a potem każdy tydzień. Zawsze włączone. | Conversation |
+| **Automatyczne podsumowywanie** | Podsumowuje każdy dzień, a potem każdy tydzień. Zawsze włączone. | Conversation |
 | **Advanced Memory Recall** (zaawansowane przywoływanie pamięci) | Wspólnie zarządza bieżącą historią, podsumowaniami scen i przywołanymi fragmentami. Opcjonalne. | Roleplay i Game Mode |
 
 Memory Recall i podsumowania robią co innego i mogą działać jednocześnie. Tryb Game Mode ma Memory Recall oraz opcjonalnie Advanced Memory Recall (zobacz [W trybie Game Mode](#in-game-mode)). Nie ma własnej funkcji podsumowań.
@@ -21,13 +21,13 @@ Memory Recall korzysta z embeddingów. Embedding to liczbowy odcisk palca znacze
 
 ### Włączanie Memory Recall
 
-1. Otwórz czat i kliknij **Chat Settings** (ustawienia czatu).
+1. Otwórz czat i kliknij **Ustawienia czatu**.
 2. Znajdź sekcję **Memory Recall**.
 3. Włącz **Enable Memory Recall** (włączenie Memory Recall).
 
 Ustawienie działa osobno dla każdego czatu. Jest domyślnie włączone w czatach Conversation oraz w czatach Roleplay i Game, które mają aktywną scenę. W pozostałych czatach jest domyślnie wyłączone. Wyłączenie zatrzymuje przywoływanie, ale nie usuwa zapisanych wspomnień.
 
-Jeśli to nie zadziałało: Memory Recall potrzebuje źródła embeddingów (następna sekcja). Jeśli żadnego nie ustawisz, Marinara używa swojego wbudowanego modelu, więc większość osób może pominąć tę sekcję. Sprawdź, czy sekcja **Memory Recall** w ogóle się pojawia. Niektóre kontenerowe wersje aplikacji Marinara Engine, znane jako Marinara Lite, całkowicie ją wyłączają.
+Jeśli to nie zadziałało: Memory Recall potrzebuje źródła embeddingów (następna sekcja). Jeśli żadnego nie ustawisz, Marinara używa swojego wbudowanego modelu embeddingów, więc większość osób może pominąć tę sekcję. Sprawdź, czy sekcja **Memory Recall** w ogóle się pojawia. Niektóre kontenerowe wersje aplikacji Marinara Engine, znane jako Marinara Lite, całkowicie ją wyłączają.
 
 ### Ustawianie źródła embeddingów (opcjonalnie)
 
@@ -43,15 +43,15 @@ Zanim zaczniesz: potrzebujesz konta, które oferuje embeddingi. Zobacz [Łączen
 
 Część usług nie oferuje embeddingów. Marinara prosi wtedy o wybranie osobnego konta do embeddingów, na przykład konta zgodnego z OpenAI, konta Google albo wbudowanego modelu.
 
-Żeby używać jednego źródła wszędzie, wybierz je dla zadania **Embeddingi** w sekcji **Domyślne** w **Połączenia**. Korzystają z niego konta, które nie mają własnego modelu embeddingów. Własne ustawienie konta nadal ma pierwszeństwo.
+Żeby używać jednego źródła wszędzie, wybierz je dla zadania **Embeddingi** na stronie **Zadania** w **Połączenia** (**Zadania ›** pod **Model Main**). Korzystają z niego konta, które nie mają własnego modelu embeddingów. Własne ustawienie konta nadal ma pierwszeństwo.
 
-Gdy nie ma konta do embeddingów ani domyślnego ustawienia **Embeddings**, Marinara przechodzi na wbudowany model embeddingów. Pobiera go jeden raz i uruchamia na twoim komputerze, bez klucza API. Zobacz [Konfiguracja modelu wbudowanego](../connections/local-model.md).
+Gdy nie ma konta do embeddingów ani domyślnego ustawienia **Embeddings**, Marinara przechodzi na wbudowany model embeddingów. Pobiera go jeden raz i uruchamia na twoim komputerze, bez klucza API. Zobacz [Konfiguracja Sidecar](../connections/local-model.md).
 
 To samo ustawienie napędza wyszukiwanie semantyczne w lorebookach, więc konfigurujesz je raz dla obu funkcji.
 
 ### Przeglądanie zapisanych wspomnień i zarządzanie nimi
 
-1. Otwórz **Chat Settings → Memory Recall**.
+1. Otwórz **Ustawienia czatu → Memory Recall**.
 2. Kliknij **Access memories for this chat** (dostęp do wspomnień tego czatu). Otworzy się okno **Memories for This Chat** (wspomnienia tego czatu). Przy włączonym Advanced Memory przeglądarka pozostaje w panelu bocznym Roleplay.
 
 Okno pokazuje liczbę zapisanych fragmentów i przybliżoną liczbę tokenów. Każda karta fragmentu pokazuje zakres dat, liczbę wiadomości, czas utworzenia i status.
@@ -96,7 +96,7 @@ Podgląd na żywo w [Podglądzie promptu](../chats/peek-prompt.md) nie uruchamia
 
 Chat Summary ściska starsze wiadomości w krótkie streszczenia, nazywane wpisami podsumowania. Każdy wpis może napisać AI albo ty, a każdy da się włączyć i wyłączyć. Funkcja jest przeznaczona wyłącznie dla czatów Roleplay.
 
-Otwórz **Chat Settings** i rozwiń sekcję **Chat Summary** pod **Lorebooks**. Na komputerze możesz wydzielić ją do osobnego okna. Zobacz [Panel **Chat Settings** – przegląd](../chats/chat-settings.md#popping-a-section-out-into-its-own-window).
+Otwórz **Ustawienia czatu** i rozwiń sekcję **Chat Summary** pod **Lorebooks**. Na komputerze możesz wydzielić ją do osobnego okna. Zobacz [Panel **Ustawienia czatu** – przegląd](../chats/chat-settings.md#popping-a-section-out-into-its-own-window).
 
 ### Tworzenie wpisu podsumowania
 
@@ -107,7 +107,7 @@ Każdy wpis pokazuje tytuł, zakres źródłowy lub liczbę wiadomości oraz sza
 
 Żeby zmienić kilka wpisów, zaznacz je (na komputerze kliknij z wciśniętym klawiszem Shift, żeby zaznaczyć zakres), a potem użyj **Enable selected** (włącz zaznaczone) lub **Disable selected** (wyłącz zaznaczone).
 
-Jeśli włączone jest **Review Agent Outputs** (przeglądanie wyników agentów), podsumowania AI czekają na twoje zatwierdzenie. Zobacz [Zatwierdzanie zapisów agentów i Agent Suite](approvals-and-agent-suite.md).
+Jeśli włączone jest **Przeglądaj wyniki agentów**, podsumowania AI czekają na twoje zatwierdzenie. Zobacz [Zatwierdzanie zapisów agentów i Agent Suite](approvals-and-agent-suite.md).
 
 ### Automatic Summaries
 
@@ -115,7 +115,7 @@ Panel **Automatic Summaries** (automatyczne podsumowania) dba o aktualność pod
 
 1. Włącz **Enabled** (włączone).
 2. W polu **Every** (co) ustaw, ile wiadomości użytkownika mija między podsumowaniami. Domyślnie jest to 5, a zakres wynosi od 1 do 200.
-3. Opcjonalnie: kliknij **Backfill Summary** (uzupełnienie podsumowania), żeby podsumować starszy czat, który nigdy nie miał podsumowań. Pojawi się pasek postępu. Kliknij **Stop** (zatrzymaj), żeby przerwać wcześniej.
+3. Opcjonalnie: kliknij **Podsumuj starsze wiadomości**, żeby podsumować starszy czat, który nigdy nie miał podsumowań. Pojawi się pasek postępu. Kliknij **Stop** (zatrzymaj), żeby przerwać wcześniej.
 
 **Automatycznie łącz starsze podsumowania** jest domyślnie wyłączone. Włącz i ustaw **Gdy jest więcej niż** (początkowo 10, zakres 2–100). Gdy nowe automatyczne podsumowanie przekroczy tę liczbę aktywnych podsumowań poza rozdziałami, wszystkie poza najnowszym stają się jednym **Rozdział** przy użyciu **Prompt łączenia**. Rozdział zachowuje zakres i kolejność wiadomości oraz etykietę **Rozdział** na liście. Późniejsze łączenie nie zmienia rozdziałów, więc wczesne zdarzenia nie tracą szczegółów przez wielokrotne streszczanie. Dopiero przekroczenie tej samej liczby rozdziałów łączy wszystkie poza najnowszym, co wymaga długiego czatu. Dzieje się to zaraz po zapisie podsumowania, gdy jego blok i tak się zmienia, bez dodatkowego przerywania pamięci podręcznej promptu. Przy błędzie wpisy pozostają bez zmian.
 
@@ -131,28 +131,28 @@ Panel **Automatic Summaries** (automatyczne podsumowania) dba o aktualność pod
 - **Recent message tail** (końcówka najnowszych wiadomości): określa, ile najnowszych wiadomości pozostaje widocznych nawet przy włączonym ukrywaniu. Domyślnie jest to 10. Działa każda liczba całkowita od 0 w górę. Wartość 0 ukrywa całą podsumowaną porcję. Wyższe wartości zwiększają rozmiar i koszt promptów.
 - **Collapse hidden messages** (zwijanie ukrytych wiadomości): zmienia wygląd ukrytych wiadomości w zapisie czatu.
 
-Końcówka ogranicza podsumowane wiadomości. Podsumowana wiadomość starsza niż końcówka od razu przestaje trafiać do promptu, jeszcze zanim ukryje ją następne podsumowanie. Starsza wiadomość, której nie obejmuje jeszcze żadne podsumowanie, nadal jest wysyłana, bo jej pominięcie oznaczałoby jej utratę. Gdy są takie wiadomości, Chat Summary pokazuje ich liczbę pod **Recent message tail**. Kliknij **Backfill Summary**, żeby je podsumować.
+Końcówka ogranicza podsumowane wiadomości. Podsumowana wiadomość starsza niż końcówka od razu przestaje trafiać do promptu, jeszcze zanim ukryje ją następne podsumowanie. Starsza wiadomość, której nie obejmuje jeszcze żadne podsumowanie, nadal jest wysyłana, bo jej pominięcie oznaczałoby jej utratę. Gdy są takie wiadomości, Chat Summary pokazuje ich liczbę pod **Recent message tail**. Kliknij **Podsumuj starsze wiadomości**, żeby je podsumować.
 
 ### Scalone czaty grupowe
 
 W scalonym czacie grupowym jedna odpowiedź przemawia w imieniu wszystkich postaci. Część wpisu napisana dla określonych postaci, na przykład `{{#if char == "Kaito"}}…{{/if}}`, jest zachowywana dla każdej postaci, której dotyczy, i oznaczana informacją, kto ją zna, na przykład "known only to Kaito". Części, które dostaje tylko **Narrator** (narrator) z Advanced Memory, pozostają pominięte. W czatach grupowych, w których postacie odpowiadają po kolei, oraz w czatach z jedną postacią każda postać czyta wpisy tak jak dotychczas, a Narrator czyta każdą część.
 
-## Automatic Summarization (Conversation)
+## Automatyczne podsumowywanie (Conversation)
 
 Czaty Conversation podsumowują każdy dzień kalendarzowy, a zakończone tygodnie łączą w podsumowanie tygodnia. Prompt zawiera potem tylko podsumowania tygodni, podsumowania dni z bieżącego tygodnia i dzisiejsze wiadomości. Działa to samodzielnie i nie da się tego wyłączyć.
 
 ### Edycja podsumowań
 
-1. Otwórz czat Conversation i kliknij **Chat Settings**.
-2. Znajdź sekcję **Automatic Summarization**.
-3. Kliknij **Edit Summaries** (edycja podsumowań).
+1. Otwórz czat Conversation i kliknij **Ustawienia czatu**.
+2. Znajdź sekcję **Automatyczne podsumowywanie**.
+3. Kliknij **Edytuj podsumowania**.
 
 Okno pokazuje najpierw tygodnie, a potem dni, których jeszcze nie zwinięto w tydzień. Rozwiń wpis, żeby edytować jego tekst w polu **Summary** (podsumowanie) i wiersze **Key Details** (kluczowe szczegóły).
 
 ### Ustawianie, kiedy kończy się dzień
 
-- **Day Rollover Hour** (godzina zmiany dnia): godzina, o której na potrzeby podsumowań zaczyna się nowy dzień. Domyślnie jest to 4 AM. Możesz wybrać dowolną godzinę od 12 AM do 11 AM. Wiadomości sprzed tej godziny liczą się do dnia poprzedniego. Wybierz porę, o której nie piszesz. Jeśli zmienisz to ustawienie, gdy podsumowania już istnieją, Marinara ostrzega, że starsze podsumowania powstały przy poprzedniej godzinie.
-- **Recent Message Tail** (końcówka najnowszych wiadomości): ile dzisiejszych najnowszych wiadomości zostaje w dosłownym brzmieniu po podsumowaniu. Domyślnie jest to 10. Wyższe wartości zwiększają rozmiar i koszt promptów.
+- **Godzina zmiany dnia**: godzina, o której na potrzeby podsumowań zaczyna się nowy dzień. Domyślnie jest to 4 AM. Możesz wybrać dowolną godzinę od 12 AM do 11 AM. Wiadomości sprzed tej godziny liczą się do dnia poprzedniego. Wybierz porę, o której nie piszesz. Jeśli zmienisz to ustawienie, gdy podsumowania już istnieją, Marinara ostrzega, że starsze podsumowania powstały przy poprzedniej godzinie.
+- **Końcówka ostatnich wiadomości**: ile dzisiejszych najnowszych wiadomości zostaje w dosłownym brzmieniu po podsumowaniu. Domyślnie jest to 10. Wyższe wartości zwiększają rozmiar i koszt promptów.
 
 ### Uzupełnianie brakujących dni
 
@@ -164,13 +164,13 @@ Advanced Memory Recall to opcjonalny tryb, który wspólnie zarządza oknem bie�
 
 ### Włączanie
 
-1. Otwórz **Chat Settings → Memory Recall**.
+1. Otwórz **Ustawienia czatu → Memory Recall**.
 2. Włącz **Advanced Memory Recall**. Możesz też włączyć **Automatic context and memory handling** (automatyczna obsługa kontekstu i pamięci) pod sekcją Agents w kreatorze konfiguracji Roleplay.
 3. Ustaw **Maximum allowed context before compression (tokens)** (maksymalny kontekst przed kompresją) w granicach okna kontekstu twojego modelu.
 4. Ustaw **Summary and recall budget (tokens)** (budżet podsumowań i przywoływania) w ramach tego limitu.
 5. Opcjonalnie: wybierz **Helper model** (model pomocniczy).
 
-W czacie, który ma już historię, najpierw kliknij **Prepare existing history** (przygotuj dotychczasową historię), opisane niżej. Ustawienia i postęp są widoczne zarówno w kreatorze, jak i w panelu bocznym **Chat Settings**, na komputerze i telefonie. Przeglądarka archiwum pozostaje w panelu bocznym.
+W czacie, który ma już historię, najpierw kliknij **Prepare existing history** (przygotuj dotychczasową historię), opisane niżej. Ustawienia i postęp są widoczne zarówno w kreatorze, jak i w panelu bocznym **Ustawienia czatu**, na komputerze i telefonie. Przeglądarka archiwum pozostaje w panelu bocznym.
 
 ### Ustawienia
 
@@ -200,11 +200,11 @@ Nieudane wywołanie modelu zachowuje wcześniejszą poprawną pamięć i pokazuj
 
 Jeśli odzyskana historia zmieni scenę objętą ręczną poprawką, wyłącz tę pamięć, żeby zachować jej tekst do wglądu, albo ją usuń, a potem ponownie przygotuj historię. **Fix** (napraw) pomija taką scenę i pokazuje ją na liście, zamiast się zatrzymać.
 
-Gałąź utworzona z przygotowanego czatu, na przykład przyciskiem **Branch from here** (utworzenie gałęzi stąd), zachowuje jego Advanced Memory. Gałąź utworzona w środku sceny ponownie otwiera tę scenę: jej stare podsumowanie zostaje odrzucone, a nowe powstaje, gdy scena się zamknie. Czat zaimportowany jako nowa gałąź jest przygotowywany jak zwykle.
+Gałąź utworzona z przygotowanego czatu, na przykład przyciskiem **Branch from here** (utworzenie gałęzi stąd), zachowuje jego Advanced Memory. Gałąź utworzona w środku sceny ponownie otwiera tę scenę: jej stare podsumowanie zostaje odrzucone, a nowe powstaje, gdy scena się zamknie. Czat w trybie Roleplay zaimportowany z pliku **JSONL** aplikacji Marinara zawierającego cały czat również zachowuje Advanced Memory. Inne zaimportowane czaty są przygotowywane jak zwykle. Zobacz [Eksportowanie i importowanie czatów](../chats/export-import.md).
 
 ### Naprawianie problemów z pamięcią
 
-Gdy coś w pamięci czatu jest zepsute, na przycisku **Chat Settings** pojawia się stale świecąca kropka w twoim kolorze akcentu, a powiadomienie podaje, ile scen ma problemy. Każdy zestaw problemów jest zgłaszany raz, a kropka pozostaje, dopóki nie zostaną rozwiązane. W **Chat Settings → Memory Recall** problemy są wymienione nad ustawieniami. **Access memories for this chat** pokazuje tę samą kropkę.
+Gdy coś w pamięci czatu jest zepsute, na przycisku **Ustawienia czatu** pojawia się stale świecąca kropka w twoim kolorze akcentu, a powiadomienie podaje, ile scen ma problemy. Każdy zestaw problemów jest zgłaszany raz, a kropka pozostaje, dopóki nie zostaną rozwiązane. W **Ustawienia czatu → Memory Recall** problemy są wymienione nad ustawieniami. **Access memories for this chat** pokazuje tę samą kropkę.
 
 Naciśnij **Fix** w powiadomieniu albo na liście, żeby naprawić wszystkie oznaczone sceny za jednym razem. Naprawa używa **Helper model**. **Pause processing** (wstrzymaj przetwarzanie) ją zatrzymuje, a **Resume processing** (wznów przetwarzanie) kontynuuje. Fix:
 
@@ -215,11 +215,11 @@ Naciśnij **Fix** w powiadomieniu albo na liście, żeby naprawić wszystkie ozn
 
 Fix nigdy nie przepisuje podsumowania edytowanego przez ciebie ręcznie. Wymienia takie podsumowania pod **need your review** (do twojego sprawdzenia) i zajmuje się resztą. Nie może zmienić ustawień za ciebie, takich jak zakres wiedzy postaci czy działające połączenie decyzyjne.
 
-Gdy Fix skończy pracę, pokazuje "Advanced Memory fixed N scenes" oraz numery scen, które wymagają sprawdzenia. Wybierz numer, żeby otworzyć tę scenę w **Access memories for this chat**. Jeśli panel Chat Settings był zamknięty, powiadomienie z przyciskiem **Show** (pokaż) przeniesie cię tam. Przy kolejnym uruchomieniu Fix nie pyta ponownie o scenę, której nie udało się rozstrzygnąć, więc zapisz jej dostęp postaci samodzielnie.
+Gdy Fix skończy pracę, pokazuje "Advanced Memory fixed N scenes" oraz numery scen, które wymagają sprawdzenia. Wybierz numer, żeby otworzyć tę scenę w **Access memories for this chat**. Jeśli panel Ustawienia czatu był zamknięty, powiadomienie z przyciskiem **Show** (pokaż) przeniesie cię tam. Przy kolejnym uruchomieniu Fix nie pyta ponownie o scenę, której nie udało się rozstrzygnąć, więc zapisz jej dostęp postaci samodzielnie.
 
 ### Ponowne skanowanie scen
 
-Jeśli zmiany scen zostały przeoczone, na przykład gdy scena nigdy się nie skończyła, użyj **Re-scan scenes** (ponowne skanowanie scen) w **Chat Settings → Memory Recall**.
+Jeśli zmiany scen zostały przeoczone, na przykład gdy scena nigdy się nie skończyła, użyj **Re-scan scenes** (ponowne skanowanie scen) w **Ustawienia czatu → Memory Recall**.
 
 1. Wpisz numer pierwszej i ostatniej wiadomości do sprawdzenia. Na początku zakres obejmuje trwającą scenę.
 2. Naciśnij **Re-scan** (uruchomienie skanowania).
@@ -258,7 +258,7 @@ Przy włączonym Advanced Memory nowa odpowiedź postaci może zmienić scenę a
 - Każda część ma własny krąg odbiorców. **Decide who sees new messages**, **Hide from AI** i szepty działają na każdą część.
 - Postać, która napisała odpowiedź, nadal widzi każdą część. Jeśli nie powinna, samodzielnie ukryj przed nią daną część.
 - Linia podziału zostaje na początku części, która po niej następuje. Podział wewnątrz bloku kodu albo bloku HTML, takiego jak `<details>`, się nie liczy.
-- Myślenie odpowiedzi jest widoczne przy pierwszej części. Nie trafia z powrotem do modelu, nawet przy wyłączonym **Exclude Past Reasoning** (pomijanie wcześniejszego rozumowania).
+- Myślenie odpowiedzi jest widoczne przy pierwszej części. Nie trafia z powrotem do modelu, nawet przy wyłączonym **Pomijaj wcześniejsze rozumowanie**.
 - Informacje o wiadomości, trackery i wyniki agentów trafiają do ostatniej części.
 - Agenci przepisujący, tacy jak Prose Guardian, przepisują każdą część osobno. Przy włączonym **Hold Message Until Rewrite** (wstrzymanie wiadomości do czasu przepisania) każda część czeka na własne przepisanie. Jeśli jedno przepisanie się nie powiedzie, ta część zostaje w pierwotnym brzmieniu.
 - Automatyczne odtwarzanie mowy czyta wszystkie części po kolei.
@@ -293,7 +293,7 @@ Edycja i wyłączanie:
 
 ### W trybie Game Mode
 
-Czaty w trybie Game Mode włączają Advanced Memory Recall tak samo, w **Chat Settings → Memory Recall**. Bez tej funkcji sesja Game wysyła w każdej turze całą swoją historię, aż do limitu kontekstu, więc długa sesja kosztuje znacznie więcej tokenów wejściowych na turę. Po włączeniu prompt mieści się w limicie **Maximum allowed context before compression**. Bieżąca scena trafia do niego jako bieżące wiadomości, a wcześniejsze sceny jako podsumowania oraz momenty wybrane przez przywoływanie.
+Czaty w trybie Game Mode włączają Advanced Memory Recall tak samo, w **Ustawienia czatu → Memory Recall**. Bez tej funkcji sesja Game wysyła w każdej turze całą swoją historię, aż do limitu kontekstu, więc długa sesja kosztuje znacznie więcej tokenów wejściowych na turę. Po włączeniu prompt mieści się w limicie **Maximum allowed context before compression**. Bieżąca scena trafia do niego jako bieżące wiadomości, a wcześniejsze sceny jako podsumowania oraz momenty wybrane przez przywoływanie.
 
 - **Game Master czyta wszystkie wspomnienia.** Nie ma wyboru narratora, zakresów wiedzy, automatycznej widoczności wiadomości ani osobistych wspomnień postaci.
 - **Rozmieszczenie.** Podsumowania i przywołane sceny trafiają za historię, tuż przed instrukcjami tury dla postaci GM. Instrukcje i historia przed nimi pozostają takie same między turami, więc połączenie z pamięcią podręczną promptów może je wykorzystać ponownie. Gdy scena się kończy, jedno żądanie nie trafia w pamięć podręczną.
@@ -307,14 +307,14 @@ Czaty w trybie Game Mode włączają Advanced Memory Recall tak samo, w **Chat S
 
 | Problem | Rozwiązanie |
 | --- | --- |
-| Memory Recall nic nie przywołuje | Sprawdź, czy skonfigurowane jest źródło embeddingów. Jeśli fragmenty mają status **Embedding unavailable**, ustaw model w sekcji **Semantic search (embeddings)** albo użyj wbudowanego modelu. Zobacz [Konfiguracja modelu wbudowanego](../connections/local-model.md). |
+| Memory Recall nic nie przywołuje | Sprawdź, czy skonfigurowane jest źródło embeddingów. Jeśli fragmenty mają status **Embedding unavailable**, ustaw model w sekcji **Semantic search (embeddings)** albo użyj wbudowanego modelu. Zobacz [Konfiguracja Sidecar](../connections/local-model.md). |
 | Fragmenty mają status **Waiting for vector** | Daj im czas. Odciski palca powstają po odpowiedziach. |
 | Nic nie wydaje się powiązane | Przywoływanie dodaje tylko blisko powiązane wspomnienia. To normalne, że nic nie dodaje. |
 | Memory Recall nic nie dodaje, gdy czat jest krótki | To oczekiwane zachowanie. Przywoływanie dodaje tylko wiadomości, które nie mieszczą się już w oknie kontekstu. Zobacz [Co dodaje Memory Recall](#what-memory-recall-adds). |
 | Przywoływanie pogorszyło się po zmianie modelu embeddingów | Użyj ikony przebudowy w oknie **Memories for This Chat**. |
 | Podsumowania nie powstają | Czat potrzebuje działającego konta tekstowego. Chat Summary używa **Summary Provider**. Jeśli żadne nie działa, generowanie zostaje pominięte. |
-| Podsumowania AI nigdy się nie pojawiają | **Review Agent Outputs** może czekać na twoje zatwierdzenie. |
-| Podsumowanie utknęło | Nieudane podsumowania są ponawiane po chwili. Uruchom **Backfill Summary** (Roleplay) albo **Backfill** (Conversation). |
+| Podsumowania AI nigdy się nie pojawiają | **Przeglądaj wyniki agentów** może czekać na twoje zatwierdzenie. |
+| Podsumowanie utknęło | Nieudane podsumowania są ponawiane po chwili. Uruchom **Podsumuj starsze wiadomości** (Roleplay) albo **Backfill** (Conversation). |
 | Scena jest oznaczona **Check who was there** | Naciśnij **Fix** albo otwórz ją w **Access memories for this chat** i użyj **Edit character access** (edytuj dostęp postaci). |
 
 W przypadku innych problemów zobacz [Rozwiązywanie problemów w aplikacji Marinara Engine](../TROUBLESHOOTING.md).
@@ -327,7 +327,7 @@ Szczegóły, których większość czytelników nie potrzebuje. Powyższe ustawi
 
 - Wykrywanie scen następuje po zapisaniu głównej odpowiedzi Roleplay. Gdy nadejdzie tyle nowych wiadomości, ile wynosi odstęp, model sprawdzający dostaje wszystkie wiadomości od ostatniego sprawdzenia (najwyżej dwukrotność odstępu), wiadomość, na której zakończyło się ostatnie sprawdzenie, instrukcje dotyczące scen i format wyniku. Wskazuje dokładną wiadomość kończącą każdą scenę albo nie wskazuje żadnej, gdy scena trwa. Liczą się zarówno wiadomości persony, jak i postaci.
 - Przy wyłączonym trybie decyzyjnym należne sprawdzenie współdzieli kwalifikujące się wywołanie trackera po generowaniu, gdy pozwalają na to widoczność i budżet kontekstu. W przeciwnym razie model pomocniczy wykonuje własne wywołanie. Niepewne przejścia pozostawiają scenę otwartą.
-- Tylko wykryte zakończenie uruchamia w tle przygotowanie podsumowania i indeksu wiadomości tej sceny. **Chat Settings → Agent activity** (ustawienia czatu, aktywność agentów) pokazuje postęp jako **Advanced Recall**, nawet gdy zwykli agenci są wyłączeni.
+- Tylko wykryte zakończenie uruchamia w tle przygotowanie podsumowania i indeksu wiadomości tej sceny. **Ustawienia czatu → Agent activity** (ustawienia czatu, aktywność agentów) pokazuje postęp jako **Advanced Recall**, nawet gdy zwykli agenci są wyłączeni.
 - Każde żądanie podsumowania sceny zawiera instrukcje podsumowania, uprawnione wiadomości sceny, pasujące poprawki zakresów i format wyniku JSON. Sceny zbyt duże na jedno żądanie są przetwarzane w zapisywanych partiach, a następnie łączone. Podsumowania korzystają z promptu wybranego w **Podsumowania**, także z domyślnego. Każde żądanie podsumowania prosi też o historyczne streszczenie bez sekcji bieżącej sytuacji.
 - Początkowe wykrywanie w historii może używać modelu głównego lub pomocniczego. Podsumowania zawsze używają pomocniczego.
 - Każde podsumowanie zapisuje też, kto uczestniczył w scenie. Imię uczestnika różniące się od karty, na przykład "Kaito" zamiast **Kaito Nakamura**, liczy się, gdy pasuje do dokładnie jednej postaci i nie jest imieniem twojej persony. Imiona wspólne, opisy w rodzaju "Kaito's sister" i imiona z dopiskami w rodzaju "(mentioned)" nie dają dostępu. Gdy model pomocniczy nie poda, kto uczestniczył, scena trafia do wszystkich postaci, a w czacie grupowym zostaje oznaczona **Check who was there**. Scena, w której występujesz tylko ty, pozostaje dostępna tylko narratorowi. Sceny zapisane przed wprowadzeniem sprawdzania uczestników pozostają dostępne tylko narratorowi, dopóki nie sprawdzi ich **Fix** lub **Prepare existing history**. Każda odpowiedź kończąca scenę sprawdza też najwyżej trzy.
@@ -401,7 +401,7 @@ Włączony tryb zaawansowany przejmuje przywoływanie, więc Standard Recall nie
 
 ## Powiązane przewodniki
 
-- [Konfiguracja modelu wbudowanego](../connections/local-model.md)
+- [Konfiguracja Sidecar](../connections/local-model.md)
 - [Łączenie z dostawcą AI](../connections/connecting-to-a-provider.md)
 - [Tryb Conversation: pierwsze kroki](../conversation/getting-started.md)
 - [Tryb Roleplay: pierwsze kroki](../roleplay/getting-started.md)

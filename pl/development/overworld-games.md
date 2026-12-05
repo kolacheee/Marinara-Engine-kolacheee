@@ -15,7 +15,7 @@ Tryb pozostaje zablokowany, dopóki serwer nie ustawi tej flagi. Nie opisuj jej 
 Nowa gra toczy się w jednym z dwóch trybów gry, wybieranym w pierwszym kroku i zachowywanym we wszystkich jej sesjach:
 
 - **Overworld** to świat stworzony dla twojego realiów, przemierzany na mapie świata, z miastami, miejscami do zbadania i lochami. Wymaga zestawu realiów i świata. Dopóki nie wybierzesz zestawu, używany jest zestaw dla pierwszego wybranego gatunku (High fantasy, jeśli gatunek nie ma własnego), a świat jest dla niego losowany.
-- **VN** to Game Mode w dotychczasowej postaci, opowiadany jak powieść wizualna: scena po scenie, z mapą sceny i walkami, bez zestawu realiów, świata, mapy świata, miast i map lochów.
+- **Powieść wizualna** (VN) to Game Mode w dotychczasowej postaci, opowiadany jak powieść wizualna: scena po scenie, z mapą sceny i walkami, bez zestawu realiów, świata, mapy świata, miast i map lochów.
 
 Overworld jest zablokowany, dopóki właściciel serwera nie ustawi `MARINARA_OVERWORLD_GAMES`. Gdy jest zablokowany, jego karta jest wyszarzona z informacją "Gry Overworld, z zestawem realiów i wygenerowanym światem, nie są jeszcze gotowe. Nowe gry zaczynają się jako gry VN." Każda nowa gra jest wtedy grą VN, a wybory zestawu realiów i świata się nie pojawiają. Gra utworzona, zanim pojawił się ten wybór, działa tak jak dotąd: ze światem jest grą Overworld, bez świata – grą VN.
 

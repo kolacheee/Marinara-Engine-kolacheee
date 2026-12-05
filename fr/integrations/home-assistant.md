@@ -6,7 +6,7 @@ Cette intégration permet à tes personnages IA de piloter de vrais appareils de
 
 L'intégration est un petit logiciel qui s'installe dans Home Assistant et le relie à ton serveur Marinara. À la première configuration, elle crée pour toi les éléments suivants. Tu n'as jamais à copier d'adresse d'outil ni à configurer d'outil à la main.
 
-- Des outils de maison connectée parmi tes outils personnalisés (la liste **Functions** (fonctions) dans **Chat Settings → Function Calling** (réglages du chat → appel de fonctions) d'un chat). Voir [Outils personnalisés](../extending/custom-tools.md).
+- Des outils de maison connectée parmi tes outils personnalisés (la liste **Fonctions** dans **Réglages du chat → Appel de fonctions** d'un chat). Voir [Outils personnalisés](../extending/custom-tools.md).
 - Un agent nommé **Home Assistant**, une aide IA qui tourne en parallèle de ton chat. Voir [Agents : des aides IA pour tes chats](../agents/agents-overview.md).
 - Des entités Home Assistant (appareils, capteurs et commandes), pour que tu puisses surveiller et piloter Marinara depuis Home Assistant.
 
@@ -59,7 +59,7 @@ Quand la configuration aboutit, l'intégration enregistre un webhook privé dans
 
 Créer l'agent ne l'attache pas à tous les chats. Ajoute-le à chaque chat où tu veux piloter la maison connectée.
 
-1. Ouvre le chat et clique sur **Chat Settings** (réglages du chat).
+1. Ouvre le chat et clique sur **Réglages du chat**.
 2. Ouvre la section **Agents**.
 3. Ajoute l'agent **Home Assistant**.
 
@@ -146,8 +146,6 @@ Ce service lance une réponse de l'IA sans message visible.
 - `chat_id` : le chat à utiliser. Laissé vide, c'est le Primary Chat qui est utilisé.
 - `user_message` : un message facultatif à joindre au tour de réponse.
 
-<a id="troubleshooting"></a>
-
 ## Dépannage
 
 ### Le formulaire de configuration annonce qu'il n'arrive pas à se connecter
@@ -160,11 +158,11 @@ L'appel du webhook est probablement bloqué. Ajoute `WEBHOOK_LOCAL_URLS_ENABLED=
 
 ### Les outils n'apparaissent pas dans Functions
 
-Appuie sur **Marinara Sync HA Tools**, ou redémarre Home Assistant, puis regarde **Chat Settings → Function Calling → Add Functions** (réglages du chat → appel de fonctions → ajouter des fonctions) dans un chat.
+Appuie sur **Marinara Sync HA Tools**, ou redémarre Home Assistant, puis regarde **Réglages du chat → Appel de fonctions → Ajouter des fonctions** dans un chat.
 
 ### L'agent Home Assistant n'est pas dans mon chat
 
-Vérifie que l'agent existe dans Marinara, sous Agents. S'il manque, appuie sur **Marinara Sync HA Tools** pour le reconstruire. Ajoute-le ensuite dans **Chat Settings → Agents**.
+Vérifie que l'agent existe dans Marinara, sous Agents. S'il manque, appuie sur **Marinara Sync HA Tools** pour le reconstruire. Ajoute-le ensuite dans **Réglages du chat → Agents**.
 
 ### Retrouver l'adresse du webhook à la main
 

@@ -49,11 +49,11 @@ Os outros botões:
 
 ## Como mudar as respostas depois
 
-Em **Chat Settings** (configurações do chat), a seção **Prompt Preset** mostra um botão de lápis, **Edit preset variables** (editar as variáveis do preset), quando o preset selecionado tem variáveis. Clique nele para reabrir a janela com as suas escolhas atuais.
+Em **Configurações do chat**, a seção **Prompt Preset** mostra um botão de lápis, **Edit preset variables** (editar as variáveis do preset), quando o preset selecionado tem variáveis. Clique nele para reabrir a janela com as suas escolhas atuais.
 
 ## Nomes que não são variáveis
 
-Marinara resolve primeiro as macros nativas, como `{{user}}` e `{{char}}`. Depois compara qualquer outro `{{NAME}}` (letras, números e sublinhados) com as suas variáveis de preset. Se nenhuma corresponder, tenta as variáveis do próprio chat, da seção **Chat Variables** (variáveis do chat) de **Chat Settings**. A variável de preset tem prioridade quando as duas têm o mesmo nome. Se nenhuma tiver o nome, o texto fica exatamente como foi digitado, sem erro. Veja [Macros de prompt](macros.md).
+Marinara resolve primeiro as macros nativas, como `{{user}}` e `{{char}}`. Depois compara qualquer outro `{{NAME}}` (letras, números e sublinhados) com as suas variáveis de preset. Se nenhuma corresponder, tenta as variáveis do próprio chat, da seção **Chat Variables** (variáveis do chat) de **Configurações do chat**. A variável de preset tem prioridade quando as duas têm o mesmo nome. Se nenhuma tiver o nome, o texto fica exatamente como foi digitado, sem erro. Veja [Macros de prompt](macros.md).
 
 ## Blocos de decisão nas opções
 

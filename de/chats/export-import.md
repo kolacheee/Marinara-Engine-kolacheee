@@ -2,8 +2,6 @@
 
 Speichere einen Chat als Datei, gib ihn als lesbare Geschichte weiter oder lade eine Chat-Datei aus Marinara oder SillyTavern (eine andere Roleplay-Chat-App) wieder ein. Exportieren kannst du einen einzelnen Chat, einen Teil eines Chats oder viele Chats auf einmal.
 
-<a id="file-formats-you-will-see"></a>
-
 ## Diese Dateiformate begegnen dir
 
 | Format | Was es ist | Wieder importierbar? |
@@ -15,17 +13,17 @@ Speichere einen Chat als Datei, gib ihn als lesbare Geschichte weiter oder lade 
 
 **Markdown**- und **Story**-Dateien lassen Systemnachrichten und vor dir verborgene Nachrichten weg. Der Chat-Import akzeptiert nur `.jsonl`. Exportiere also als **JSONL**, wenn du den Chat später wieder importieren willst.
 
-Eine **JSONL**-Datei lässt ein paar Adressen weg, die mit dem Chat gespeichert sind: den Webhook des Discord-Mirrors, die DeepLX-Adresse, den DeepL-Key und die Intiface-Adresse. Auch ein Import bringt sie nie mit. Trag sie in den **Chat Settings** (Chat-Einstellungen) des importierten Chats neu ein, wenn du sie nutzt.
+Eine **JSONL**-Datei lässt ein paar Adressen weg, die mit dem Chat gespeichert sind: den Webhook des Discord-Mirrors, die DeepLX-Adresse, den DeepL-Key und die Intiface-Adresse. Auch ein Import bringt sie nie mit. Trag sie in den **Chat-Einstellungen** des importierten Chats neu ein, wenn du sie nutzt.
+
+Eine **JSONL**-Datei des gesamten Chats bewahrt auch dessen Gedächtnis: die Erinnerungen von Memory Recall in jedem Chat sowie in einem Roleplay-Chat die Szenenzusammenfassungen, Erinnerungen und Einstellungen von Advanced Memory. Ein importierter Chat behält sie in dieser oder einer anderen Installation. Seine Charaktere werden zuerst anhand der ID, dann anhand des Namens zugeordnet. Die Datei enthält keine Suchvektoren, deshalb baut deine Embedding-Quelle sie nach dem Import im Hintergrund neu auf. Advanced Memory ruft seine Szenen ab der ersten Antwort ab; Erinnerungen von Memory Recall werden abgerufen, sobald ihre Vektoren erstellt sind. Ein Bereichsexport lässt das Gedächtnis weg.
 
 ## Einen einzelnen Chat exportieren
 
 1. Öffne den Chat.
-2. Öffne **Chat Settings** und klapp **Chat Branches** (Chat-Verzweigungen) unter **Chat Name** auf. Die Export-Schaltflächen liegen in diesem Abschnitt, auch wenn der Chat nur eine Verzweigung hat.
+2. Öffne **Chat-Einstellungen** und klapp **Chat Branches** (Chat-Verzweigungen) unter **Chatname** auf. Die Export-Schaltflächen liegen in diesem Abschnitt, auch wenn der Chat nur eine Verzweigung hat.
 3. Tipp auf **JSONL**, **Text**, **Markdown** oder **Story**.
 
 Der Browser lädt die Datei herunter. Sie enthält die Verzweigung, die du gerade ansiehst, samt ihrer Nachrichten.
-
-<a id="export-part-of-a-chat"></a>
 
 ## Einen Teil eines Chats exportieren
 
@@ -40,7 +38,7 @@ Marinara exportiert alle Nachrichten von der ersten bis zur letzten, die du ausg
 
 ## Mehrere Chats auf einmal exportieren
 
-1. Klick in der Seitenleiste **Chats** auf den Tab des gewünschten Modus: **Convo**, **Roleplay** oder **Game**. Jeder Tab exportiert nur seine eigenen Chats.
+1. Klick in der Seitenleiste **Chats** auf den Tab des gewünschten Modus: **Conversation**, **Roleplay** oder **Game**. Jeder Tab exportiert nur seine eigenen Chats.
 2. Klick oben in der Seitenleiste auf **Select chats** (Chats auswählen, das Häkchen).
 3. Klick jeden gewünschten Chat an. Eine Leiste unten zeigt die Anzahl, etwa „3 selected“.
 4. Klick in der Leiste auf **Export**.
@@ -58,14 +56,14 @@ So entsteht ein neuer Chat aus einer `.jsonl`-Datei, die Marinara gespeichert od
 
 Es erscheint „Imported N messages“, und Marinara öffnet den neuen Chat. Ausführlicher zu SillyTavern-Dateien: [Aus SillyTavern importieren](../data/importing-from-sillytavern.md).
 
-Wenn es nicht funktioniert hat: Eine kleine Meldung am unteren Bildschirmrand lautet **Import failed** und nennt den Grund. Prüf, ob die Datei auf `.jsonl` endet.
+Wenn es nicht funktioniert hat: Eine kleine Meldung am unteren Bildschirmrand lautet **Import failed** und nennt den Grund. Prüf, ob die Datei auf `.jsonl` endet. Eine Datei, die kein Chat ist (etwa eine Charakterkarte oder ein Preset), wird mit `That file isn't a chat.` abgewiesen, und nichts wird importiert.
 
 ## Einen Chat als neue Verzweigung importieren
 
 So lädst du eine `.jsonl`-Datei als neue Verzweigung in einen Chat, den du schon hast. Siehe [Chat-Verzweigungen](branches.md).
 
 1. Öffne den Chat, der die Verzweigung bekommen soll.
-2. Öffne **Chat Settings**, klapp **Chat Branches** auf und klick auf **Import**.
+2. Öffne **Chat-Einstellungen**, klapp **Chat Branches** auf und klick auf **Import**.
 3. Wähl deine `.jsonl`-Datei aus.
 
 Es erscheint „Imported N messages as a new branch“. Die Verzweigung übernimmt Charaktere, Persona, Verbindung und Prompt-Preset des geöffneten Chats.

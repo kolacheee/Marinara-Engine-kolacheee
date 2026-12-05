@@ -1,6 +1,6 @@
 # Parâmetros de geração
 
-Os parâmetros de geração são as configurações que controlam como o modelo escreve cada resposta, como **Temperature** (temperatura) e **Max Output Tokens** (máximo de tokens na resposta). Os presets e as contas fornecem os valores padrão, e a seção **Advanced Parameters** (parâmetros avançados) de **Chat Settings** (configurações do chat) os substitui em um chat. Os valores padrão funcionam bem para chat comum e para roleplay, então só mude essas configurações para resolver um problema específico.
+Os parâmetros de geração são as configurações que controlam como o modelo escreve cada resposta, como **Temperature** (temperatura) e **Max Output Tokens** (máximo de tokens na resposta). Os presets e as contas fornecem os valores padrão, e a seção **Advanced Parameters** (parâmetros avançados) de **Configurações do chat** os substitui em um chat. Os valores padrão funcionam bem para chat comum e para roleplay, então só mude essas configurações para resolver um problema específico.
 
 ## Onde encontrar
 
@@ -8,19 +8,19 @@ Os parâmetros de geração são as configurações que controlam como o modelo 
 | --- | --- |
 | Valores iniciais de um preset | **Presets**, abra um preset, aba **Parameters** (parâmetros) |
 | Valores salvos em uma conta | **Connections** (Conexões), abra a conta, seção **Chat defaults** (padrões de chat) |
-| Substituições para um chat | **Chat Settings**, seção **Advanced Parameters** |
+| Substituições para um chat | **Configurações do chat**, seção **Advanced Parameters** |
 
 Os presets não definem limites de tokens de contexto nem de saída. Defina a janela de contexto em **Connections** e os limites de saída em **Connections** ou em **Advanced Parameters**. Arquivos de preset antigos continuam carregando, mas os limites de tokens salvos neles são ignorados. O **Marinara's Universal Preset** integrado não fornece nenhum parâmetro de geração.
 
 Para substituir os parâmetros em um chat:
 
 1. Abra o chat.
-2. Abra **Chat Settings**.
+2. Abra **Configurações do chat**.
 3. Encontre **Advanced Parameters** e clique para expandir.
 4. Encontre o parâmetro, por exemplo **Temperature**, e digite um novo valor.
-5. Confira o pequeno botão liga/desliga ao lado do nome dele. Se estiver desligado, ligue-o. Um parâmetro com o botão desligado não é enviado, então a sua mudança não faz nada. **Temperature** começa com o botão desligado (veja [O botão de envio](#the-send-switch)).
+5. Confira o pequeno botão liga/desliga ao lado do nome. Se estiver desativado, ative-o. Um parâmetro com o botão desativado não é enviado, então a sua mudança não tem efeito (veja [O botão de envio](#the-send-switch)).
 
-O **?** ao lado do título da seção explica: as mudanças valem só para este chat, a linha **Effective** abaixo de cada parâmetro mostra o valor que prevalece (veja [Como os valores padrão se sobrepõem e são substituídos](#how-defaults-layer-and-override)), e parâmetros extras, como Top A, são adicionados em **Settings**, depois **Advanced**, depois **Parameters**. As configurações que o modelo do chat não usa ficam ocultas (veja [Alguns modelos ignoram alguns parâmetros](#some-models-ignore-some-parameters)). **Advanced Parameters** está disponível nos chats de Conversation, Roleplay e Game.
+O **?** ao lado do título da seção explica: as mudanças valem só para este chat, a linha **Effective** abaixo de cada parâmetro mostra o valor que prevalece (veja [Como os padrões se combinam e são substituídos](#how-defaults-layer-and-override)), e parâmetros numéricos extras como Top A são adicionados em **Configurações**, depois **Avançado**, depois **Parâmetros de requisição personalizados** (veja [Parâmetros de requisição personalizados](#custom-request-parameters)). Configurações que o modelo do chat não usa ficam ocultas (veja [Alguns modelos ignoram alguns parâmetros](#some-models-ignore-some-parameters)). **Parâmetros avançados** está disponível em chats de Conversation, Roleplay e Game.
 
 ## Cada parâmetro em linguagem simples
 
@@ -29,9 +29,10 @@ Cada parâmetro numérico tem uma caixa de valor e um botão de envio (veja abai
 | Parâmetro | O que faz | Faixa |
 | --- | --- | --- |
 | **Temperature** | Aleatoriedade. Mais baixo é mais focado e previsível. Mais alto é mais criativo. Perto de 1 é um meio-termo comum. | 0 a 2 |
-| **Max Output Tokens** | A resposta mais longa que o modelo pode escrever em um turno. Tokens são pedacinhos de texto. Aumente se as respostas forem cortadas. | Sem limite máximo fixo |
+| **Máximo de tokens de saída** | O maior tamanho de resposta a pedir ao modelo em um turno. Tokens são pequenos pedaços de texto. Aumente se as respostas forem cortadas. O próprio **Máximo de tokens de saída (teto)** do modelo, na seção Modelo da página dele, limita esse valor. | Sem limite superior fixo |
 | **Top P** | O modelo escolhe só entre as palavras mais prováveis cuja chance somada alcança esse valor. 1 considera tudo. | 0 a 1 |
 | **Top K** | Limita o modelo às poucas palavras mais prováveis em cada etapa. 0 desliga esse limite. Muitos serviços ignoram essa configuração. | 0 a 500 |
+| **Min P** | Deixa de fora palavras com probabilidade menor que esta fração da probabilidade da palavra mais provável. 0 desativa. Enviado só ao modelo embutido e a endpoints personalizados, como llama.cpp ou KoboldCpp. | 0 a 1 |
 | **Frequency** | Penaliza mais as palavras quanto mais vezes elas já apareceram. Valores positivos reduzem palavras repetidas. | -2 a 2 |
 | **Presence** | Penaliza as palavras que já apareceram, não importa quantas vezes. Valores positivos empurram para assuntos novos. | -2 a 2 |
 
@@ -57,7 +58,7 @@ Mude uma configuração de cada vez, para saber o que ajudou. São regras práti
 | Respostas cortadas | Aumente **Max Output Tokens**. |
 | Um personagem repete sempre as mesmas construções | Aumente um pouco **Frequency** ou **Presence**, para um valor entre 0,3 e 0,6. |
 
-Para ver quais parâmetros foram enviados em uma mensagem, use **Peek Prompt**. Ele mostra o prompt montado, além do modelo, da temperatura, do máximo de tokens, do esforço de raciocínio e de outras informações.
+Para ver quais parâmetros foram enviados para uma mensagem, use **Peek Prompt**. Para uma resposta de um serviço de chat completions (servidores compatíveis com OpenAI, OpenAI, OpenRouter e similares), o cabeçalho lista cada configuração enviada com a respectiva chave de requisição, e **Copiar o JSON da requisição** copia o corpo inteiro da requisição como foi enviado. Para outros serviços, mostra modelo, temperatura, máximo de tokens, esforço de raciocínio e mais.
 
 <a id="the-send-switch"></a>
 
@@ -70,22 +71,25 @@ Todo parâmetro numérico, além de **Reasoning Effort** e **Verbosity**, tem um
 
 Use o botão quando um serviço disser que duas configurações não podem ser usadas juntas (desligue uma delas), ou quando um erro disser que um parâmetro não é aceito (desligue-o) ou é obrigatório (ligue-o).
 
-Na seção **Advanced Parameters** de um chat, só **Max Output Tokens** e **Reasoning Effort** são enviados por padrão.
+Até que um botão liga/desliga seja alterado, o chat segue os botões da conta e do preset. Um número que você define nos **Parâmetros avançados** do próprio chat (Temperatura, Máximo de tokens de saída, Top P, Top K, Min P, Frequência, Presença) é enviado mesmo quando o botão correspondente do modelo está desativado, e continua sendo enviado quando você troca o modelo do chat. Para parar de enviá-lo, desative o botão no chat. Uma conta sem padrões salvos envia todas as configurações que o modelo aceita: **Temperatura**, **Top P**, **Máximo de tokens de saída** e **Esforço de raciocínio**, além de **Top K**, **Min P**, **Frequência** e **Presença** quando não são 0. Ativar **Usar padrões personalizados nesta conexão** em um modelo sem padrões salvos inicia todos os botões de envio desativados, então ativar essa opção não muda nada do que é enviado até você ativar uma configuração.
+
+A linha **Em uso** ("Em uso: 0.95 · do preset") acompanha o que realmente é enviado e informa de onde vem o valor: do preset, da conta (conexão), deste chat ou do padrão embutido. Ela aparece em todos os dispositivos, inclusive nas páginas de Configurações do chat em celulares e tablets. Por exemplo, um endpoint personalizado no seu próprio servidor só recebe um nível de Esforço de raciocínio para algumas famílias de modelos, então, para os demais, a linha mostra **não enviado** (**Desativado** ainda é enviado; veja [Conectar um modelo local ou em servidor próprio](../connections/local-self-hosted.md#thinking-models)).
 
 ## Valores padrão
 
-Estes são os valores que o editor mostra, nem sempre o que é enviado. Sem um preset, a geração começa com 4096 tokens de saída antes das substituições da conta e do chat. Uma cena ativa pode usar 8192. A linha **Effective** (valor efetivo) mostra o valor resolvido.
+Estes são os valores que o editor mostra, nem sempre o que é enviado. Sem um preset, a geração começa com 4096 tokens de saída antes das substituições da conta e do chat. Uma cena ativa pode usar 8192. A linha **Effective** (valor efetivo) mostra o valor resolvido. "Enviado" abaixo se refere a uma conta sem padrões salvos (veja [O botão de envio](#the-send-switch)).
 
-| Parâmetro | Valor inicial | Enviado por padrão |
+| Parâmetro | Valor inicial | Enviado |
 | --- | --- | --- |
-| Temperature | 1 | Não |
+| Temperatura | 1 | Sim |
 | Max Output Tokens | 4096 em Conversation, 8192 em Roleplay; sem substituição por Game | Sim |
-| Top P | 1 | Não |
-| Top K | 0 (desligado) | Não |
-| Frequency | 0 | Não |
-| Presence | 0 | Não |
-| Reasoning Effort | Maximum | Sim |
-| Verbosity | High | Não |
+| Top P | 1 | Sim |
+| Top K | 0 (desativado) | Só quando não é 0 |
+| Min P | 0 (desativado) | Só quando não é 0, e só para o modelo embutido e endpoints personalizados |
+| Frequência | 0 | Só quando não é 0 |
+| Presença | 0 | Só quando não é 0 |
+| Esforço de raciocínio | Máximo, mostrado como o nível mais alto que o modelo aceita (geralmente **Alto**) | Quando o modelo aceita |
+| Verbosidade | Alta | Quando o modelo aceita |
 
 Um valor continua aparecendo na caixa quando o botão de envio dele está desligado. Ele só é enviado depois que você liga o botão.
 
@@ -110,15 +114,25 @@ Um valor continua aparecendo na caixa quando o botão de envio dele está deslig
 - Os Custom Parameters por chat são acrescentados àquele chat e substituem as chaves iguais da conta.
 - Uma chave errada pode fazer o serviço rejeitar a requisição. Use `true`, `false` e `null` em minúsculas. Deixe vazio, a não ser que o guia de um serviço peça para acrescentar uma chave.
 
+## Parâmetros de requisição personalizados
+
+**Configurações → Avançado → Parâmetros de requisição personalizados** adiciona configurações numéricas para as quais Marinara não tem um campo, como Top A ou uma seed. Cada uma tem **Nome**, **Chave da requisição** (a chave exata que o serviço espera, como `top_a`), **Valor mínimo** e **Valor máximo**, além de uma dica opcional. Depois de adicionada, ela aparece nos **Parâmetros avançados** de todos os chats e nos **Padrões do chat** de cada modelo, com um botão de envio que começa desativado. Chaves que o próprio Marinara já envia, como `temperature` ou `stop`, não podem ser adicionadas.
+
+Um endpoint personalizado e um servidor no seu computador ou na sua rede também mostram **Samplers para seu próprio servidor**: penalidade e intervalo de repetição, DRY, XTC, Typical P, Mirostat e fator de suavização, cada um desativado até você ativá-lo. Veja [Quais samplers chegam a cada servidor](../connections/local-self-hosted.md#which-samplers-reach-which-server) para conferir as chaves de requisição.
+
+## Sequências de parada
+
+**Sequências de parada** em **Parâmetros avançados** encerra a resposta assim que o modelo escreve uma delas. Escreva uma por linha e `\n` para uma quebra de linha: `\nUser:` interrompe antes de uma nova linha que começa com "User:". As sequências de parada de um preset valem até um chat ou uma conta definir as próprias. Os agentes não as usam.
+
 ## Service Tier
 
 **Service Tier** (nível de serviço) só aparece quando a conta do chat usa OpenRouter ou NanoGPT. Ele escolhe como o serviço encaminha a sua requisição. **Default** (padrão) não envia nível nenhum. **Flex** pode sair mais barato e mais lento. **Priority** pode ser mais rápido e custar mais.
 
 ## Limite de mensagens de contexto
 
-**Limitar as mensagens de contexto** (limitar mensagens de contexto; também aparece como **Limite de mensagens de contexto**) envia só as últimas N mensagens em vez do chat inteiro. Vem desligado por padrão. Ao ligar, a contagem começa em 50, e você pode definir de 1 a 9999. Um número menor reduz o custo e acelera as coisas, e a IA lembra menos. Ativar também liga **Descartar mensagens antigas em blocos** em 10, salvo se já definiu um passo: remover uma mensagem por resposta impede reutilizar o histórico no cache.
+**Limitar as mensagens de contexto** envia só as últimas N mensagens em vez do chat inteiro. Vem desligado por padrão. Ao ligar, a contagem começa em 50, e você pode definir de 1 a 9999. Um número menor reduz o custo e acelera as coisas, e a IA lembra menos. Ativar também liga **Descartar mensagens antigas em blocos** em 10, salvo se já definiu um passo: remover uma mensagem por resposta impede reutilizar o histórico no cache.
 
-Em um chat de Roleplay com **Advanced Memory Recall** (recuperação avançada de memória) ativado, esse limite não é usado. Advanced Memory Recall define quanto histórico é enviado com **Maximum allowed context before compression (tokens)** (contexto máximo permitido antes da compressão, em tokens). Para enviar menos, diminua essa configuração em **Chat Settings → Memory Recall**. Veja [Advanced Memory Recall](../agents/memory.md#advanced-memory-recall-roleplay-and-game-mode).
+Em um chat de Roleplay com **Advanced Memory Recall** (recuperação avançada de memória) ativado, esse limite não é usado. Advanced Memory Recall define quanto histórico é enviado com **Maximum allowed context before compression (tokens)** (contexto máximo permitido antes da compressão, em tokens). Para enviar menos, diminua essa configuração em **Configurações do chat → Memory Recall**. Veja [Advanced Memory Recall](../agents/memory.md#advanced-memory-recall-roleplay-and-game-mode).
 
 <a id="drop-old-messages-in-steps"></a>
 ## Remover mensagens antigas em passos
@@ -138,9 +152,9 @@ Custo: logo após o passo, a IA vê até essa quantidade a menos de mensagens an
 
 Se resumos automáticos ocultam mensagens resumidas, mantenha **Limitar as mensagens de contexto** pelo menos em mensagens preservadas após resumo + duas vezes **A cada** (suas mensagens, cerca do dobro no total) + passo. Com 10, 5, 10 dá 30. Abaixo disso, remove entre resumos e reescreve o cache a cada corte. Advanced Parameters mostra o número se o limite estiver abaixo.
 
-## Exclude Past Reasoning
+## Excluir o raciocínio anterior
 
-**Exclude Past Reasoning** (excluir o raciocínio anterior) vem ligado por padrão. Ele mantém o raciocínio salvo de turnos anteriores fora dos novos prompts. Deixe ligado, a não ser que você tenha um motivo claro para devolver o raciocínio antigo ao modelo.
+**Excluir o raciocínio anterior** vem ligado por padrão. Ele mantém o raciocínio salvo de turnos anteriores fora dos novos prompts. Deixe ligado, a não ser que você tenha um motivo claro para devolver o raciocínio antigo ao modelo.
 
 Desligar essa opção mostra **Past reasoning blocks** (blocos de raciocínio anteriores). O padrão é 1, que mantém o bloco de raciocínio disponível mais recente. Um valor de 0 inclui todos os blocos disponíveis. Isso não exclui os pensamentos armazenados, e só o raciocínio que a conta atual aceita pode ser reenviado.
 
@@ -150,7 +164,7 @@ Desligar essa opção mostra **Past reasoning blocks** (blocos de raciocínio an
 
 1. Em **Advanced Parameters**, ligue **Image captioning**.
 2. Escolha um modelo no menu suspenso **Captioning model** (modelo de descrição).
-3. Se quiser, edite o **Captioning Prompt** (prompt de descrição), as instruções enviadas com cada imagem. O botão de redefinir, ou esvaziar a caixa, restaura o prompt de Leitura de imagens usado em todo o motor. O prompt fica salvo só neste chat, e **Save as Connection Default** não o copia.
+3. Se quiser, edite o **Captioning Prompt** (prompt de descrição), as instruções enviadas com cada imagem. O botão de redefinir, ou esvaziar a caixa, restaura o prompt de Leitura de imagens usado em todo o motor. O prompt fica salvo só neste chat, e **Salvar como padrão da conexão** não o copia.
 
 A caixa também aparece quando o botão liga/desliga está desativado, mas há um modelo de **Leitura de imagens** definido em **Biblioteca › Conexões**: esse modelo descreve as imagens deste chat sempre que o modelo do próprio chat não consegue vê-las.
 
@@ -167,11 +181,11 @@ Em **Biblioteca › Conexões**, abra **Leitura de imagens** em **Padrões** e e
 
 Se não funcionou: quando a descrição falha, porque a conta usada nas descrições está com defeito, foi excluída ou não devolve nada, a resposta é interrompida com o erro **Image captioning failed** (falha na descrição da imagem). Marinara não envia a imagem no lugar. Corrija ou troque o modelo de descrição, ou desligue **Image captioning**.
 
-## Save as Connection Default
+## Salvar como padrão da conexão
 
-No fim de **Advanced Parameters**, **Save as Connection Default** (salvar como padrão da conexão) grava os seus valores atuais na conta. Os chats novos que usam aquela conta passam a partir deles. O botão só aparece para uma conta normal e salva. Ele fica escondido para o conjunto aleatório e para o modelo embutido.
+No fim de **Advanced Parameters**, **Salvar como padrão da conexão** grava os seus valores atuais na conta. Os chats novos que usam aquela conta passam a partir deles. O botão só aparece para uma conta normal e salva. Ele fica escondido para o conjunto aleatório e para o modelo embutido.
 
-**Reset to Defaults** (restaurar os padrões) desfaz toda mudança feita neste chat e devolve o chat às configurações herdadas. Os botões de envio herdados seguem a conta selecionada. Um botão de envio que você mesmo mudou continua como substituição do chat até você redefini-lo.
+**Redefinir para os padrões** desfaz toda mudança feita neste chat e devolve o chat às configurações herdadas. Os botões de envio herdados seguem a conta selecionada. Um botão de envio que você mesmo mudou continua como substituição do chat até você redefini-lo.
 
 ## Como os padrões se sobrepõem e se substituem
 
@@ -181,7 +195,7 @@ Marinara resolve cada parâmetro por esta lista. Os itens posteriores substituem
 2. Os **Chat defaults** da conta.
 3. Os **Advanced Parameters** deste chat.
 4. Regras do modo. Um chat de cena ativo define a saída como 8192, o raciocínio como **Maximum** e a verbosidade como **High**. Game usa os parâmetros salvos da conta e do chat sem impor amostragem, raciocínio nem tamanho mínimo de saída.
-5. Limites de saída. Game aplica o limite de saída conhecido do modelo, e **Max output tokens override** (substituição do máximo de tokens de saída) da conta limita as requisições em todos os modos. O contexto disponível pode reduzir ainda mais o orçamento.
+5. Limites de saída. O Game aplica o limite de saída conhecido do modelo, e **Máximo de tokens de saída (teto)** da conta limita as requisições em todos os modos. O contexto disponível pode reduzir ainda mais o orçamento.
 
 A linha **Effective** ao lado de um parâmetro mostra o valor que prevalece e de qual camada ele veio, por exemplo **Effective: 16384 · this chat**, ou **Effective: 4096 · output token cap** quando um limite da conta se aplica. Um botão de envio desligado mostra **not sent**. Os serviços ainda podem exigir parâmetros ou ajustar valores não aceitos. Custom Parameters e o ajuste ao contexto podem mudar a requisição final. Redefinir os parâmetros do chat remove só a substituição deste chat (item 3). O valor passa então a vir dos **Chat defaults** da conta, se estiverem definidos, ou do preset. As regras do modo e os limites de saída (itens 4 e 5) continuam valendo depois disso.
 
@@ -193,10 +207,10 @@ As chamadas dos agentes usam os **Chat defaults** salvos na conta em que eles ro
 
 Em Roleplay, o **Reasoning Effort** de um chat e o botão de envio dele também valem para o **Prompt Model** (modelo de prompt) do Illustrator. Ilustrações automáticas, comandos do narrador e ilustrações manuais usam essa configuração do chat quando você a define. O modelo de reserva usa o próprio esforço salvo quando tem um.
 
-- **Enviados aos agentes:** Temperature, Top P, Top K, Frequency, Presence, Reasoning Effort, Verbosity, Service Tier, Custom Parameters, cabeçalhos personalizados e os parâmetros extras que você acrescenta em **Settings** (Configurações), depois **Advanced** (avançado), depois **Parameters** (como Top A ou uma seed). Um parâmetro com o botão de envio desligado não é enviado.
+- **Enviados aos agentes:** Temperature, Top P, Top K, Frequency, Presence, Reasoning Effort, Verbosity, Service Tier, Custom Parameters, cabeçalhos personalizados e os parâmetros extras que você acrescenta em **Settings** (Configurações), depois **Advanced** (avançado), depois **Parâmetros de requisição personalizados** (como Top A ou uma seed). Um parâmetro com o botão de envio desligado não é enviado.
 - **Não enviados aos agentes:** Max Output Tokens, sequências de parada, prefills, Thinking Tags e outras configurações de formato do prompt. Cada agente mantém o próprio **Max Output Tokens**.
 - **Temperature:** um agente usa a temperatura da conta, ou 0,7 quando nenhuma está salva. Beholder sempre usa 0, e o escritor de prompts do Illustrator usa o próprio valor. Durante uma resposta do chat, os agentes na conta do chat recebem a temperatura e os botões de envio que o chat resolveu. As novas tentativas usam os valores salvos da conta.
-- **Reasoning Effort:** um nível que você escolhe, ou **Off**, vale para todo agente daquela conta cujo modelo aceita a configuração. **Use custom defaults for this model** (usar padrões personalizados para este modelo) faz Reasoning Effort começar em **Maximum** na maioria das contas (**Default** no Codex), então os agentes pensam no nível mais alto, o que é mais lento e custa mais. Escolha um nível menor, ou desligue o botão de envio, para que eles pensem menos. Sem um nível salvo, os agentes que respondem em JSON pedem que o raciocínio seja desligado, e os outros mantêm o padrão do modelo. Gemini 4 Argon e Carbon não conseguem desligar o raciocínio, então no Google AI Studio e no Vertex os agentes deles enviam **Medium** no lugar, e os do Gemini 4 Hydrogen e Neon enviam **Alto**.
+- **Reasoning Effort:** um nível que você escolhe, ou **Desativado**, vale para todos os agentes nessa conta cujo modelo o aceita, depois que o botão de envio correspondente é ativado. **Usar padrões personalizados nesta conexão** inicia esse botão desativado. Um nível alto deixa os agentes mais lentos e caros, então escolha um nível menor ou deixe o botão desativado para que pensem menos. Sem um nível salvo, agentes que respondem em JSON pedem o raciocínio desativado, e os demais mantêm o padrão do modelo. Gemini 4 Argon e Carbon não podem desativar o raciocínio, então, no Google AI Studio e no Vertex, os agentes deles enviam **Médio**, e os de Gemini 4 Hydrogen e Neon enviam **Alto**.
 - **Espaço para pensar:** quando a conta salva um Reasoning Effort, ou o modelo é Gemini 4 Argon, Carbon, Hydrogen ou Neon, Marinara acrescenta espaço para raciocínio além do **Max Output Tokens** do agente, dentro do limite de saída da conta, do limite do modelo e do contexto livre. Um endpoint personalizado recebe esse espaço mesmo quando não envia o nível.
 
 Os pacotes de agentes instalados seguem os mesmos valores da conta. Um valor que a conta salva e envia substitui o que o pacote pede, e o que fica sem definição mantém a configuração do próprio pacote. **Reasoning Effort** ou **Max Output Tokens** desligados na conta não são enviados, mesmo que o pacote peça. Temperature e Verbosity começam desligados, então o valor do próprio pacote se mantém.
@@ -214,7 +228,7 @@ A lista depende do modelo que vai responder no chat:
 - Um chat com modelo próprio usa esse modelo, inclusive um escolhido na lista de modelos da conta só para esse chat.
 - Um chat sem modelo próprio responde com o seu modelo Main, então mostra as configurações do Main, e Advanced Parameters avisa isso ("Este chat não tem um modelo próprio, então usa o seu modelo Main…").
 - Um chat configurado como **Shuffle** mostra todas as configurações, porque cada resposta pode vir de um modelo diferente. Cada modelo ignora as configurações que não usa.
- Com um modelo de roteamento automático, que muda qual modelo responde a cada vez, os parâmetros podem se comportar de forma diferente de um turno para outro. Fixe um modelo para manter o comportamento estável.
+  Com um modelo de roteamento automático, que muda qual modelo responde a cada vez, os parâmetros podem se comportar de forma diferente de um turno para outro. Fixe um modelo para manter o comportamento estável.
 
 ## Guias relacionados
 

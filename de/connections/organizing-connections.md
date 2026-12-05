@@ -4,13 +4,13 @@ In dieser Anleitung erfährst du, wie du Konten und Modelle auf der Seite **Conn
 
 ## Die Kontoliste
 
-Unter dem Bereich **Defaults** (Standardwerte) listet die Seite deine Konten in einer Tabelle mit den Spalten **Models** (Modelle), **Status** und **Balance** (Guthaben). Unter **On this device** (auf diesem Gerät) findest du das [eingebaute Modell](local-model.md). Klick auf ein Konto, um seine gespeicherten Modelle darunter anzuzeigen, und erneut, um sie einzuklappen. Eine Modellzeile zeigt den Namen des Modells und Badges, etwa die Aufgabe, die es übernimmt (**Main**, **Agents**, **Images**), **Custom settings**, seinen Preis oder **Plan** für Modelle, die in einem Abo enthalten sind. Ein lokales oder selbst gehostetes Konto kann auch **Default** auflisten. Dabei steht „Whatever model the server has loaded“, und es hat keinen Stern. Siehe [Das jeweils geladene Servermodell nutzen](local-self-hosted.md#use-whatever-model-the-server-has-loaded).
+Unter **Hauptmodell** zeigt die Seite eine Karte pro Konto. Jede Karte listet die Modelle auf, die du mit einem Stern markiert hast; darunter stehen **Alle … Modelle durchsuchen** und **Schlüssel, Adresse, Guthaben ›**. Unter **Auf diesem Gerät** findest du [Sidecar](local-model.md), das eingebaute Modell, und die anderen Komponenten, die Marinara auf seinem eigenen Rechner ausführt. Eine Modellzeile zeigt den Namen des Modells und Badges, etwa die Aufgabe, die es übernimmt (**Main**, **Agenten**, **Bilder**), **angepasst** für ein Modell mit eigenen Einstellungen, seinen Preis oder **Abo** für Modelle, die in einem Abo enthalten sind. Ein lokales oder selbst gehostetes Konto kann auch **Standard** auflisten. Dabei steht „Das Modell, das der Server gerade geladen hat“, und es hat keinen Stern. Siehe [Das jeweils geladene Servermodell nutzen](local-self-hosted.md#use-whatever-model-the-server-has-loaded).
 
-Oberhalb der Tabelle:
+Oberhalb der Karten erscheinen weitere Werkzeuge, sobald deine Liste wächst:
 
-- **All kinds** (Alle Arten) grenzt die Liste auf Konten für **Chat**, **Images** (Bilder), **Video** oder **Voice** (Stimme) ein.
-- **Search accounts and models** (Konten und Modelle suchen) filtert die Liste beim Tippen.
-- Das Sortiermenü bietet **Sort: Name** (Sortierung: Name), **Sort: Most models** (Sortierung: Meiste Modelle) und **Sort: Recently changed** (Sortierung: Kürzlich geändert).
+- **Konten und Modelle suchen** filtert die Liste beim Tippen. Das Feld erscheint ab etwa acht Modellen oder drei Konten.
+- **Alle Arten** grenzt die Liste auf Konten für **Chat**, **Bilder**, **Video** oder **Stimme** ein. Die Auswahl erscheint, sobald du mehr als eine Art hast.
+- **Nach Konto** / **Nach Ordner** erscheint, sobald du einen Ordner anlegst (siehe [Ordner](#folders)).
 
 Manche Konten erreichen Modelle mehrerer Hersteller, etwa NanoGPT oder ein Proxy. Ihre Modelle sind unter Überschriften wie **via NanoGPT** gruppiert.
 
@@ -32,15 +32,15 @@ Jedes Konto zeigt das Symbol seines Dienstes. Die Symbole werden mit Marinara au
 
 ## Mit Stern markierte Modelle
 
-Ein Stern markiert die Modelle, die du schnell finden willst. Mit Stern markierte Modelle stehen unter **Starred** (mit Stern markiert) weit oben in jeder Modellauswahl: in den Fenstern **Model for** (Modell für) des Bereichs **Defaults**, in **Model for this chat** (Modell für diesen Chat) und in den Modellfeldern der **Chat Settings** (Chat-Einstellungen) und des Agenten-Editors.
+Ein Stern markiert die Modelle, die du schnell finden willst. Mit Stern markierte Modelle stehen unter **Mit Stern markiert** weit oben in jeder Modellauswahl: in den Fenstern **Modell für** der Seite **Aufgaben**, in **Modell für diesen Chat** und in den Modellfeldern der **Chat-Einstellungen** und des Agenten-Editors.
 
 Um ein Modell mit einem Stern zu markieren, klick auf den Stern in seiner Zeile oder in der Liste **Add model** (Modell hinzufügen) des Kontos. Auch wenn du einem Modell eine Aufgabe gibst, wird es gespeichert.
 
-Um den Stern zu entfernen, klick erneut darauf. Marinara entfernt das Modell und zeigt einige Sekunden lang **Undo** (rückgängig). Ohne Stern bleibt das Modell erhalten, wenn ein Chat es nutzt, es im Bereich **Defaults** eine Aufgabe hat, eigene Einstellungen besitzt oder das letzte Modell seines Kontos ist. Die Meldung nennt den Grund.
+Um den Stern zu entfernen, klick erneut darauf. Marinara entfernt das Modell und zeigt einige Sekunden lang **Rückgängig**. Ohne Stern bleibt das Modell erhalten, wenn ein Chat es nutzt, es auf der Seite **Aufgaben** eine Aufgabe hat, eigene Einstellungen besitzt oder das letzte Modell seines Kontos ist. Die Meldung nennt den Grund.
 
 ## Ein Modell bearbeiten und entfernen
 
-Klick auf eine Modellzeile, um **Edit model** (Modell bearbeiten) mit allen Einstellungen zu öffnen. **Export model** (Modell exportieren) speichert es in einer Datei (siehe [Exportieren und importieren](#export-and-import)). Um einem Modell eine Aufgabe zu geben, klick im Bereich **Defaults** auf diese Aufgabe und wähl das Modell dort aus.
+Klick auf eine Modellzeile, um **Modell bearbeiten** mit allen Einstellungen zu öffnen. **Verbindung exportieren** speichert es in einer Datei (siehe [Exportieren und importieren](#export-and-import)). Um einem Modell eine Aufgabe zu geben, klick auf der Seite **Aufgaben** (**Aufgaben ›** unter **Hauptmodell**) auf diese Aufgabe und wähl das Modell dort aus.
 
 Am Computer kannst du eine Modellzeile auf einen Chat ziehen, um das Modell in diesem Chat zu verwenden.
 
@@ -51,15 +51,13 @@ Klick am Ende einer Modellzeile auf **⋯**, oder klick mit der rechten Maustast
 | Aktion | Funktion |
 | --- | --- |
 | **Edit model** | Öffnet die Einstellungen des Modells. |
-| **Make default for…** | Gibt dem Modell eine Aufgabe, genau wie die Auswahl unter **Defaults**. Ein Häkchen zeigt seine bestehenden Aufgaben. |
+| **Als Standard festlegen für …** | Gibt dem Modell eine Aufgabe, genau wie die Auswahl auf der Seite **Aufgaben**. Ein Häkchen zeigt seine bestehenden Aufgaben. |
 | **Move to account…** | Verschiebt das Modell in ein anderes Konto. Danach nutzt es den Key dieses Kontos. Sein Name, sein Bild, seine Aufgaben und seine Chats ziehen mit, und die Dienstoptionen werden zurückgesetzt. |
 | **Move to folder** | Legt das Modell in einen Ordner (siehe [Ordner](#folders)). |
 | **Duplicate** | Legt eine vollständige Kopie mit denselben Einstellungen an und öffnet sie. |
 | **Add to Shuffle** / **Remove from Shuffle** | Siehe [Shuffle](#shuffle). Ein Modell im Pool trägt in seiner Zeile die Markierung **Shuffle**. |
 | **Export** | Speichert das Modell in einer Datei. |
 | **Remove** | Löscht das Modell nach einer Bestätigung. Die Bestätigung listet auf, was es nutzt. |
-
-<a id="folders"></a>
 
 ## Ordner
 
@@ -76,13 +74,25 @@ Unter **By folder** listet jeder Ordner seine Modelle mit dem Namen ihres Kontos
 Mit Shuffle wählt ein Chat jedes Mal ein anderes Modell, wenn er eine Antwort schreibt. Nutze es, um Anfragen über mehrere Dienste oder Modelle zu verteilen.
 
 1. Klick an jedem Modell, das in den Pool soll, auf **⋯** und wähl **Add to Shuffle** (zu Shuffle hinzufügen).
-2. Öffne in einem Chat **Model for this chat** im Eingabebereich des Chats oder **Chat Settings → Connection → Model** (Chat-Einstellungen → Verbindung → Modell) und wähl **Shuffle** (Zufallsauswahl).
+2. Öffne in einem Chat **Modell für diesen Chat** im Eingabebereich des Chats oder **Chat-Einstellungen → Verbindung → Modell** und wähl **Shuffle**.
 
 Jede Antwort greift dann auf ein zufälliges Modell aus deinem Shuffle-Pool zurück.
 
-Scheitert das Modell, das für eine Antwort gezogen wurde, und hat **Main** ein Modell unter **If it fails** (falls es fehlschlägt), schreibt stattdessen dieses Modell die Antwort. Ein Hinweis nennt das gescheiterte Modell und einen kurzen Grund wie „key rejected“, „rate limited“ oder „not found“. Die Antwort behält eine kleine Markierung **Fallback**. Tipp darauf oder zeig darauf, um dieselbe Zeile erneut zu sehen.
+### Manche Modelle häufiger auswählen
 
-Eine Auswahl in **Model for this chat** ändert nur diesen Chat. Um das Modell für neue Chats zu ändern, leg **Main** im Bereich **Defaults** fest.
+Jedes Modell im Pool hat dieselbe Chance, solange du den Modellen keine Gewichtungen gibst. Nutze Gewichtungen, wenn ein Modell die meisten Antworten schreiben soll und die anderen für Abwechslung sorgen sollen.
+
+1. Öffne **Einstellungen → Erweitert → Funktionen** und schalte **Gewichtetes Shuffle** ein.
+2. Öffne in einem Chat **Modell für diesen Chat** und wähl **Shuffle**.
+3. Gib in das Feld neben jedem Modell im Pool eine Gewichtung ein. Drück dann <kbd>Enter</kbd> oder klick außerhalb des Felds.
+
+Die Chance eines Modells ergibt sich aus seiner Gewichtung geteilt durch die Summe aller Gewichtungen. Bei den Gewichtungen 1, 4 und 2 schreiben die drei Modelle im Durchschnitt 1, 4 und 2 von jeweils 7 Antworten. Die Prozentangabe neben jedem Feld zeigt diesen Anteil. Ein Modell, das auf Prüfung wartet oder dessen Konto ausgeschaltet ist oder einen Schlüssel braucht, zeigt statt einer Prozentangabe **Übersprungen**, weil Shuffle es nicht auswählt. Zeig auf **Übersprungen**, um den Grund zu sehen.
+
+Ein neues Modell beginnt mit 1. Eine Gewichtung kann eine beliebige Zahl von 0,001 bis 1.000 sein. Eine Zahl außerhalb dieses Bereichs wird auf die nächste Grenze gesetzt; aus 0 wird also 0,001. Ein Anteil unter 0,1 % wird als `<0.1%` angezeigt. Um ein Modell aus dem Pool zu nehmen, entferne sein Häkchen. Schaltest du **Gewichtetes Shuffle** aus, bleiben die Gewichtungen gespeichert, werden aber nicht verwendet. Jedes Modell hat dann wieder dieselbe Chance.
+
+Scheitert das Modell, das für eine Antwort gezogen wurde, und hat **Main** ein Modell unter **Falls es fehlschlägt**, schreibt stattdessen dieses Modell die Antwort. Ein Hinweis nennt das gescheiterte Modell und einen kurzen Grund wie „Schlüssel abgelehnt“, „Anfragelimit erreicht“ oder „nicht gefunden“, dazu den Fehlercode, falls der Dienst einen gesendet hat. Die Antwort behält eine kleine Markierung **Fallback**. Tipp darauf oder zeig darauf, um dieselbe Zeile erneut zu sehen.
+
+Eine Auswahl in **Modell für diesen Chat** ändert nur diesen Chat. Um das Modell für neue Chats zu ändern, klick oben auf der Verbindungen-Seite auf **Hauptmodell**.
 
 ## Im klassischen Layout
 
@@ -91,8 +101,6 @@ Das klassische Connections-Panel hat einige zusätzliche Funktionen. Wechsle mit
 - **⋯** an einem Modell enthält außerdem **Change picture** (Bild ändern).
 - **⋯** an einem Konto enthält außerdem **Test**, **Select models** (mehrere Modelle verschieben oder löschen), **Duplicate** sowie **Turn off** / **Turn on**.
 - **More actions** (Weitere Aktionen, drei Punkte) oben im Panel enthält **Fold all accounts**, **Open all accounts**, **Show only Off or Needs key** und **Show cost badges**.
-
-<a id="export-and-import"></a>
 
 ## Exportieren und importieren
 

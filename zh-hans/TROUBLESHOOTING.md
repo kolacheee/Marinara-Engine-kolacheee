@@ -15,7 +15,7 @@
 按顺序检查下面几项。
 
 1. 留意弹出提示（屏幕底部出现的一条简短消息）。它通常会点明问题。见[连接和生成报错](#connection-and-generation-errors)。
-2. 确认聊天有账号和模型：打开 **Chat Settings**(聊天设置)，查看连接。如果没有，就在 **Connections**(连接) 里添加一个账号。见[连接 AI 服务商](connections/connecting-to-a-provider.md)。
+2. 确认聊天有账号和模型：打开 **Chat settings**(聊天设置)，查看连接。如果没有，就在 **Connections**(连接) 里添加一个账号。见[连接 AI 服务商](connections/connecting-to-a-provider.md)。
 3. 确认 API 密钥正确，账号里也还有额度。密钥填错或余额用完是常见原因。
 4. 检查模型名称；如果用的是 Ollama 或 LM Studio 这类本地服务器，确认服务器正在运行。
 5. 重新发送消息，或者换一个模型。
@@ -84,9 +84,9 @@ CSRF_TRUSTED_ORIGINS=http://203.0.113.10:7831,https://chat.example.com
 | 消息或症状 | 解决办法 |
 | --- | --- |
 | **No API connection configured for this chat** | 这个聊天没有账号。在 **Connections** 里添加一个，然后给聊天选上。见[连接 AI 服务商](connections/connecting-to-a-provider.md)。 |
-| 模型不接受某个参数 | 打开 **Chat Settings → Advanced Parameters**(聊天设置 → 高级参数)，关掉提示里点名的那个参数旁边的开关。 |
+| 模型不接受某个参数 | 打开 **Chat settings → Advanced Parameters**(聊天设置 → 高级参数)，关掉提示里点名的那个参数旁边的开关。 |
 | 模型说某个参数是必需的 | 把那个参数的开关打开。 |
-| **This model's chat template needs user and assistant messages to take turns** | 有些本地模型，比如在 llama.cpp 上运行的 Mistral 系模型，需要消息轮流交替。Marinara 会合并连续的消息并重试一次。如果问题依旧，在 **Chat Settings → Advanced Parameters** 里把 **Post-Processing Messages**(消息后处理) 设为 **Single User Message**(单条用户消息)，或者改用没那么严格的聊天模板来运行模型。 |
+| **This model's chat template needs user and assistant messages to take turns** | 有些本地模型，比如在 llama.cpp 上运行的 Mistral 系模型，需要消息轮流交替。Marinara 会合并连续的消息并重试一次。如果问题依旧，在 **Chat settings → Advanced Parameters** 里把 **Post-Processing Messages**(消息后处理) 设为 **Single User Message**(单条用户消息)，或者改用没那么严格的聊天模板来运行模型。 |
 | **The AI returned an empty response. Try sending your message again.** | 重新发送。如果反复出现，换一个模型或账号试试。 |
 | **The model declined this request** | 模型拒绝撰写这条回复。在 Game Mode 中，见[模型拒绝生成回合](game/getting-started.md#the-model-declines-a-turn)。其他模式下先重试，再尝试换一个模型、预设或角色卡。 |
 | **A generation is already in progress for this chat** | 还有一条回复正在流式输出。等它结束，或者点击 **Stop**(停止)，然后再试。 |
@@ -246,9 +246,9 @@ rm -rf node_modules .pnpm .pnpm-store
 pnpm --config.trustPolicy=off --config.confirmModulesPurge=false install --frozen-lockfile
 ```
 
-## 内置模型相关问题
+## Sidecar 相关问题
 
-**Built-in model**(内置模型) 在你的电脑上运行，不需要 API 密钥。有些报错信息把它称作 sidecar。设置方法见[内置模型设置](connections/local-model.md)。
+**Sidecar** 是内置模型，在运行 Marinara 的电脑上运行，不需要 API 密钥。设置方法见 [Sidecar 设置](connections/local-model.md)。
 
 - **Sidecar runtime install is disabled.** 在你自己的电脑上，在 `.env` 里设置 `SIDECAR_RUNTIME_INSTALL_ENABLED=true`。从其他设备操作时，先把管理员密钥保存到 **Settings → Advanced → Security**。
 - **从其他设备下载模型或完成设置失败**（网络地址或 Docker）。这可能同样需要管理员密钥。在你自己的电脑上则不需要。
@@ -260,10 +260,10 @@ pnpm --config.trustPolicy=off --config.confirmModulesPurge=false install --froze
 
 **Memory Recall** 会搜索提示词里已放不下的较早消息，把最相关的内容加回来。整个聊天都能装进上下文窗口时，它不会添加任何内容。见 [Memory Recall 会添加什么](agents/memory.md#what-memory-recall-adds)。
 
-1. 打开 **Chat Settings → Memory Recall**(聊天设置 → 记忆功能)，确认 **Enable Memory Recall** 已开启。
+1. 打开 **Chat settings → Memory Recall**(聊天设置 → 记忆功能)，确认 **Enable Memory Recall** 已开启。
 2. 打开 **Access memories for this chat**。在 **Memories for This Chat** 里查看每个记忆块的状态。
 3. **Waiting for vector** 表示这条记忆还在处理。等一会儿，再继续聊。
-4. **Embedding unavailable** 表示没有可用的嵌入来源。设置一个嵌入账号，或者等内置模型加载完成。想让所有聊天都用同一个来源，就在 **Connections** 的 **Defaults**(默认值) 区域里，从 **Embeddings**(嵌入) 中选择它。
+4. **Embedding unavailable** 表示没有可用的嵌入来源。设置一个嵌入账号，或者等内置嵌入模型加载完成。想让所有聊天都用同一个来源，就在 **Connections** 的**任务**页面（**主模型**下的**任务 ›**）里，为 **Embeddings**(嵌入) 任务选择它。
 
 至少要有 5 条新消息，才会生成一条记忆。召回只给出和你的新消息高度相关的记忆，所以即使存在记忆，也可能什么都不返回。
 
@@ -271,9 +271,9 @@ pnpm --config.trustPolicy=off --config.confirmModulesPurge=false install --froze
 
 ### Advanced Memory 提示有场景需要处理
 
-**Chat Settings** 按钮上出现一个常亮的小圆点，或者弹出通知说 Advanced Memory 发现了问题，就表示有些场景记忆不清楚、已经过时或者缺失。
+**Chat settings** 按钮上出现一个常亮的小圆点，或者弹出通知说 Advanced Memory 发现了问题，就表示有些场景记忆不清楚、已经过时或者缺失。
 
-1. 打开 **Chat Settings → Memory Recall**，或者点击通知里的 **Fix**(修复)。
+1. 打开 **Chat settings → Memory Recall**，或者点击通知里的 **Fix**(修复)。
 2. 点击 **Fix**。它会用 Helper model(辅助模型) 修复所有能修的场景，而且绝不会改动你编辑过的摘要。
 3. 选中 **need your review**(需要你检查) 下面的每个场景编号，在 **Access memories for this chat** 里核对它的文本和角色，然后点击 **Save correction**(保存修正)。
 
@@ -283,8 +283,8 @@ pnpm --config.trustPolicy=off --config.confirmModulesPurge=false install --froze
 
 摘要需要一个能正常工作的文本账号。
 
-- Roleplay(角色扮演)：打开 **Chat Settings → Chat Summary**(聊天设置 → 聊天摘要)，确认已经设好账号，然后用 **Backfill Summary** 给较早的聊天补齐摘要。
-- Conversation(对话模式)：打开 **Automatic Summarization**(自动摘要)，用 **Backfill** 重试失败的日期。
+- Roleplay(角色扮演)：打开 **Chat settings → Chat Summary**(聊天设置 → 聊天摘要)，确认已经设好账号，然后用 **为较早的消息生成摘要** 给较早的聊天补齐摘要。
+- Conversation(对话模式)：打开 **Automatic summarization**(自动摘要)，用 **Backfill** 重试失败的日期。
 - 如果这个聊天要求智能体写入前先审批，AI 生成的摘要会等你审阅。
 - 一直失败的摘要（例如 API 密钥有误）会稍后重试。修好账号，然后用 **Backfill**。
 
@@ -325,18 +325,20 @@ pnpm backgroundremover:install
 
 分镜会把完成的叙述变成关键帧图像和可选的短片。见 [Storyboard 智能体指南](game/storyboard.md)和 [Game Mode：入门](game/getting-started.md)。
 
-- 从 **Library → Agents** 安装 **Storyboard**(分镜)，然后为这个聊天开启 **Enable Agents**(启用智能体) 和 **Enable Storyboards**(启用分镜)。
+- 从 **Library → Agents** 安装 **Storyboard**(分镜)，然后为这个聊天开启 **Enable agents**(启用智能体) 和 **Enable storyboards**(启用分镜)。
 - 关键帧需要图像账号。短片还需要视频账号。
-- Game Mode(游戏模式) 自动分镜：打开 **Chat Settings → Agents → Storyboards**(聊天设置 → 智能体 → 分镜)，确认 **Automatic Storyboard Illustrations**(自动分镜插图) 已开启。要短片的话，开启 **Automatic Storyboard Animations**(自动分镜动画)。
-- 手动场景视频：打开 **Chat Settings → Gallery**(聊天设置 → 图库)，生成或上传一张图像，然后使用 **Video**(视频) 或 **Animate**。去 **Videos**(视频) 选项卡查看。
-- Roleplay：把 **Storyboard** 智能体加进聊天。选择 **Still images** 或 **Animations**，设置 **Messages per episode**，再选好图像账号。**Manual only** 需要从 **Chat Settings** 的 **Gallery** 区域里点击 **Create storyboard**(创建分镜) 来运行。
-- 如果自定义提示词在所有角色合并处理时效果更好，关掉 **Use NovelAI Character Prompts**。
+- Game Mode(游戏模式) 自动分镜：打开 **Chat settings → Agents → Storyboards**(聊天设置 → 智能体 → 分镜)，确认 **Automatic storyboard illustrations**(自动分镜插图) 已开启。要短片的话，开启 **Automatic storyboard animations**(自动分镜动画)。
+- 手动场景视频：打开 **Chat settings → Gallery**(聊天设置 → 图库)，生成或上传一张图像，然后使用 **Video**(视频) 或 **Animate**。去 **Videos**(视频) 选项卡查看。
+- Roleplay：把 **Storyboard** 智能体加进聊天。选择 **Still images** 或 **Animations**，设置 **Messages per episode**，再选好图像账号。**Manual only** 需要从 **Chat settings** 的 **Gallery** 区域里点击 **Create storyboard**(创建分镜) 来运行。
+- 如果自定义提示词在所有角色合并处理时效果更好，关掉 **Use NovelAI character prompts**。
 - 服务太慢可能会超时。在 `.env` 里调大 `IMAGE_GEN_TIMEOUT_MS` 或 `VIDEO_GEN_TIMEOUT_MS`，然后重启 Marinara。
-- `Outbound response exceeded 31457280 bytes`：默认情况下，超过 30 MiB 的图像响应会失败。把工作流和参考图嵌进去的 ComfyUI 文件可能达到这个大小。在 `.env` 里调大 `IMAGE_GEN_MAX_RESPONSE_BYTES` 并重启，或者在 ComfyUI 里关闭元数据。
+- 如果看到 `Outbound response exceeded 31457280 bytes`，说明图像服务的响应超过了 Marinara 将响应读入内存时默认的 30 MiB 上限。ComfyUI 把工作流或参考图嵌入文件时，可能达到这个上限。在 ComfyUI 里关闭元数据，或者在 `.env` 里调大 `IMAGE_GEN_MAX_RESPONSE_BYTES` 并重启 Marinara。原生 Gemini API 以流式方式传输的 4K 图片另有上限，见[超时与图像响应限制](CONFIGURATION.md#timeouts)。
 
 ### Game Mode 世界生成报 JSON 错误
 
 如果模型返回了损坏的 JSON(结构化文本)，Marinara 会打开 **Repair JSON**(修复 JSON) 窗口，而不是丢弃这个回合。
+
+在设置世界或结束会话时，窗口会先提供**再试一次**，让模型重新回答。有些模型会返回纯文本，而不是游戏数据；如果反复出现这种情况，给 Game Master 换一个模型。想自己修复回复，点击**手动修复回复**：
 
 1. 在编辑器里修好括号、逗号或字段。文本能解析时，横幅会显示 **JSON is valid.**
 2. 点击 **Format**(格式化) 整理排版。
@@ -402,7 +404,7 @@ Marinara 把 `.charx` 角色卡、`.marinara` 包、智能体包和自定义智�
 
 ### Conversation 日程或 Noodle 用错了时区，或者显示 `Etc/Unknown`
 
-Conversation 日程要在 Conversation 的 Chat Settings 或角色的日程编辑器里选择 **Schedule timezone**(日程时区)。**Use device**(使用设备时区) 可以把它重置。
+Conversation 日程要在 Conversation 的 Chat settings 或角色的日程编辑器里选择 **Schedule timezone**(日程时区)。**使用设备时区** 可以把它重置。
 
 如果是 Noodle 或其他服务器任务，把 `.env` 里空的 `TZ=` 行删掉，然后重启 Marinara，让它使用主机时区。要指定时区，就用一个 IANA 名称，例如 `TZ=Europe/Warsaw`。
 
@@ -582,7 +584,7 @@ Windows、Android 和其他不受支持的宿主环境会拒绝执行服务器�
 - [远程访问](REMOTE_ACCESS.md)
 - [升级 Marinara Engine](UPGRADING.md)
 - [连接 AI 服务商](connections/connecting-to-a-provider.md)
-- [内置模型设置](connections/local-model.md)
+- [Sidecar 设置](connections/local-model.md)
 - [Game Mode：入门](game/getting-started.md)
 - [设置总览](settings/settings-overview.md)
 

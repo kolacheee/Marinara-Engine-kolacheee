@@ -13,7 +13,7 @@
 次の項目を順に確認してください。
 
 1. トースト(画面下部に出る短いメッセージ)が出ていないか確認します。たいていは、そこに問題が示されています。[接続と生成のエラー](#connection-and-generation-errors)を参照してください。
-2. チャットにアカウントとモデルが設定されているか確認します。**Chat Settings**(チャット設定)を開いて、接続を見てください。設定されていない場合は、**Connections**(接続)でアカウントを追加します。[AIプロバイダーへの接続](connections/connecting-to-a-provider.md)を参照してください。
+2. チャットにアカウントとモデルが設定されているか確認します。**チャット設定**を開いて、接続を見てください。設定されていない場合は、**Connections**(接続)でアカウントを追加します。[AIプロバイダーへの接続](connections/connecting-to-a-provider.md)を参照してください。
 3. APIキーが正しいか、アカウントにクレジットが残っているかを確認します。キーの誤りや残高切れは、よくある原因です。
 4. モデル名を確認します。OllamaやLM Studioなどのローカルサーバーを使っている場合は、そのサーバーが動いているかも確認します。
 5. メッセージをもう一度送るか、別のモデルを選びます。
@@ -80,9 +80,9 @@ CSRF_TRUSTED_ORIGINS=http://203.0.113.10:7831,https://chat.example.com
 | メッセージまたは症状 | 対処法 |
 | --- | --- |
 | **No API connection configured for this chat** | チャットにアカウントがありません。**Connections**(接続)でアカウントを追加してから、そのチャットで選んでください。[AIプロバイダーへの接続](connections/connecting-to-a-provider.md)を参照してください。 |
-| モデルがパラメーターを受け付けない | **Chat Settings → Advanced Parameters**(チャット設定 → 詳細パラメーター)を開き、トーストに示されたパラメーターの横にあるスイッチをオフにします。 |
+| モデルがパラメーターを受け付けない | **チャット設定 → 詳細パラメーター**を開き、トーストに示されたパラメーターの横にあるスイッチをオフにします。 |
 | モデルがパラメーターを必須だと言う | そのパラメーターのスイッチをオンにします。 |
-| **This model's chat template needs user and assistant messages to take turns** | llama.cppで動かすMistral系のモデルなど、一部のローカルモデルでは、メッセージが交互に並んでいる必要があります。Marinaraは連続したメッセージをまとめて、1回だけ再試行します。それでも続く場合は、**Chat Settings → Advanced Parameters**で**Post-Processing Messages**(メッセージの後処理)を**Single User Message**(1つのユーザーメッセージ)に設定するか、制約の緩いチャットテンプレートでモデルを動かしてください。 |
+| **This model's chat template needs user and assistant messages to take turns** | llama.cppで動かすMistral系のモデルなど、一部のローカルモデルでは、メッセージが交互に並んでいる必要があります。Marinaraは連続したメッセージをまとめて、1回だけ再試行します。それでも続く場合は、**チャット設定 → 詳細パラメーター**で**Post-Processing Messages**(メッセージの後処理)を**Single User Message**(1つのユーザーメッセージ)に設定するか、制約の緩いチャットテンプレートでモデルを動かしてください。 |
 | **The AI returned an empty response. Try sending your message again.** | もう一度送ってください。繰り返し起きる場合は、別のモデルかアカウントを試します。 |
 | **The model declined this request** | モデルがこの返信の作成を拒否しました。Game Modeでは、[モデルがターンを拒否する](game/getting-started.md#the-model-declines-a-turn)を参照してください。それ以外では、再試行してから、別のモデル、プリセット、キャラクターカードを試してください。 |
 | **A generation is already in progress for this chat** | 返信がまだストリーミング中です。待つか、**Stop**(停止)をクリックしてから、もう一度試します。 |
@@ -232,9 +232,9 @@ rm -rf node_modules .pnpm .pnpm-store
 pnpm --config.trustPolicy=off --config.confirmModulesPurge=false install --frozen-lockfile
 ```
 
-## 内蔵モデルの問題
+## Sidecarの問題
 
-**Built-in model**(内蔵モデル)は、APIキーなしで自分のコンピューター上で動きます。エラーメッセージによっては、sidecarと呼ばれます。セットアップについては、[内蔵モデルのセットアップ](connections/local-model.md)を参照してください。
+**Sidecar**は内蔵モデルです。APIキーなしで、Marinaraを実行しているコンピューター上で動きます。セットアップについては、[Sidecarのセットアップ](connections/local-model.md)を参照してください。
 
 - **Sidecar runtime install is disabled**と表示される。自分のコンピューターでは、`.env`に`SIDECAR_RUNTIME_INSTALL_ENABLED=true`を設定します。別のデバイスからは、先に管理者用のシークレットを**Settings → Advanced → Security**(設定 → 詳細設定 → セキュリティ)に保存してください。
 - **別のデバイスからモデルのダウンロードやセットアップに失敗する**(ネットワークアドレスやDocker)。この場合も、管理者用のシークレットが必要なことがあります。自分のコンピューターでは不要です。
@@ -246,18 +246,18 @@ pnpm --config.trustPolicy=off --config.confirmModulesPurge=false install --froze
 
 **Memory Recall**は、プロンプトに収まらなくなった過去のメッセージを検索し、最も関連するものを戻します。チャット全体がコンテキストウィンドウに収まる間は、何も追加しません。[Memory Recallが追加する内容](agents/memory.md#what-memory-recall-adds)を参照してください。
 
-1. **Chat Settings → Memory Recall**(チャット設定 → 記憶の呼び出し)を開き、**Enable Memory Recall**がオンになっているか確かめます。
+1. **チャット設定 → Memory Recall**を開き、**Enable Memory Recall**がオンになっているか確かめます。
 2. **Access memories for this chat**を開きます。**Memories for This Chat**で、各チャンクの状態を確認します。
 3. **Waiting for vector**は、その記憶がまだ処理中であることを示します。少し待ってから、もう一度チャットしてください。
-4. **Embedding unavailable**は、動作する埋め込みソースがないことを意味します。埋め込み用のアカウントを設定するか、内蔵モデルの読み込みを待ってください。すべてのチャットで同じソースを使うには、**Connections**(接続)の**Defaults**(デフォルト)ボックスにある**Embeddings**(埋め込み)の役割で選びます。
+4. **埋め込みを利用できません**は、動作する埋め込みソースがないことを意味します。埋め込み用のアカウントを設定するか、内蔵の埋め込みモデルの読み込みを待ってください。すべてのチャットで同じソースを使うには、**接続**の**用途**ページ(**メインモデル**の下にある**用途 ›**)で、**埋め込み**の役割に選びます。
 
 記憶が作られるには、新しいメッセージが5件以上必要です。呼び出しでは新しいメッセージと強く一致する記憶だけが表示されるため、記憶があっても何も返らないことがあります。
 
 ### Advanced Memoryでシーンに対応が必要と表示される
 
-**Chat Settings**(チャット設定)ボタンに点滅しない点が表示されている場合や、Advanced Memoryが問題を見つけたという通知が出た場合は、一部のシーンの記憶が不明確か、古くなっているか、欠けています。
+**チャット設定**ボタンに点滅しない点が表示されている場合や、Advanced Memoryが問題を見つけたという通知が出た場合は、一部のシーンの記憶が不明確か、古くなっているか、欠けています。
 
-1. **Chat Settings → Memory Recall**(チャット設定 → 記憶の呼び出し)を開くか、通知の**Fix**(修復)をクリックします。
+1. **チャット設定 → Memory Recall**を開くか、通知の**Fix**(修復)をクリックします。
 2. **Fix**をクリックします。補助モデルを使って、直せるシーンをすべて修復します。自分で編集した要約が変更されることはありません。
 3. **need your review**の下にある各シーン番号を選び、**Access memories for this chat**で本文とキャラクターを確認してから、**Save correction**(修正を保存)をクリックします。
 
@@ -267,8 +267,8 @@ pnpm --config.trustPolicy=off --config.confirmModulesPurge=false install --froze
 
 要約には、動作するテキスト用のアカウントが必要です。
 
-- Roleplay: **Chat Settings → Chat Summary**(チャット設定 → チャットの要約)を開いてアカウントが設定されているか確かめ、古いチャットに追いつかせるには**Backfill Summary**を使います。
-- Conversation: **Automatic Summarization**(自動要約)を開き、失敗した日を**Backfill**で再試行します。
+- Roleplay: **チャット設定 → チャットの要約**を開いてアカウントが設定されているか確かめ、古いチャットに追いつかせるには**古いメッセージを要約**を使います。
+- Conversation: **自動要約**を開き、失敗した日を**Backfill**で再試行します。
 - チャットでエージェントの書き込み承認を必須にしている場合、AIによる要約はレビュー待ちになります。
 - 失敗が続く要約(たとえばAPIキーの誤りによるもの)は、あとで再試行されます。アカウントを直してから、**Backfill**を使ってください。
 
@@ -309,18 +309,20 @@ pnpm backgroundremover:install
 
 絵コンテは、書き終わった語りをキーフレーム画像と、任意の短い動画に変換します。[Storyboardエージェントガイド](game/storyboard.md)と[Game Mode: はじめに](game/getting-started.md)を参照してください。
 
-- **Library → Agents**から**Storyboard**をインストールし、そのチャットで**Enable Agents**(エージェントを有効にする)と**Enable Storyboards**(絵コンテを有効にする)をオンにします。
+- **Library → Agents**から**Storyboard**をインストールし、そのチャットで**エージェントを有効にする**と**ストーリーボードを有効にする**をオンにします。
 - キーフレームには、画像用のアカウントが必要です。動画には、さらに動画用のアカウントも必要です。
-- Game(自動): **Chat Settings → Agents → Storyboards**(チャット設定 → エージェント → 絵コンテ)を開き、**Automatic Storyboard Illustrations**がオンになっているか確かめます。短い動画も作るには、**Automatic Storyboard Animations**をオンにします。
-- 手動のシーン動画: **Chat Settings → Gallery**(チャット設定 → ギャラリー)を開き、画像を生成またはアップロードしてから、**Video**か**Animate**を使います。**Videos**タブを確認してください。
-- Roleplay: **Storyboard**エージェントをチャットに追加します。**Still images**か**Animations**を選び、**Messages per episode**を設定して、画像用のアカウントを選びます。**Manual only**の場合は、**Chat Settings**の**Gallery**セクションにある**Create storyboard**から実行します。
-- すべてのキャラクターをまとめたカスタムのプロンプトのほうがうまくいく場合は、**Use NovelAI Character Prompts**をオフにします。
+- Game(自動): **チャット設定 → エージェント → ストーリーボード**を開き、**ストーリーボードのイラストを自動作成**がオンになっているか確かめます。短い動画も作るには、**ストーリーボードのアニメーションを自動作成**をオンにします。
+- 手動のシーン動画: **チャット設定 → ギャラリー**を開き、画像を生成またはアップロードしてから、**Video**か**Animate**を使います。**Videos**タブを確認してください。
+- Roleplay: **Storyboard**エージェントをチャットに追加します。**Still images**か**Animations**を選び、**Messages per episode**を設定して、画像用のアカウントを選びます。**Manual only**の場合は、**チャット設定**の**Gallery**セクションにある**Create storyboard**から実行します。
+- すべてのキャラクターをまとめたカスタムのプロンプトのほうがうまくいく場合は、**NovelAIのキャラクタープロンプトを使う**をオフにします。
 - 応答の遅いサービスでは、タイムアウトすることがあります。`.env`の`IMAGE_GEN_TIMEOUT_MS`または`VIDEO_GEN_TIMEOUT_MS`を大きくしてから、Marinaraを再起動してください。
-- `Outbound response exceeded 31457280 bytes`: デフォルトでは、30 MiBを超える画像の応答は失敗します。ワークフローと参照画像を埋め込んだComfyUIのファイルは、この大きさに達することがあります。`.env`の`IMAGE_GEN_MAX_RESPONSE_BYTES`を大きくして再起動するか、ComfyUIでメタデータをオフにしてください。
+- `Outbound response exceeded 31457280 bytes`と表示された場合は、画像サービスの応答が、Marinaraがメモリーに読み込む応答のデフォルトの上限である30 MiBを超えています。ComfyUIでワークフローや参照画像をファイルに埋め込むと、この上限に達することがあります。ComfyUIでメタデータをオフにするか、`.env`の`IMAGE_GEN_MAX_RESPONSE_BYTES`を大きくしてMarinaraを再起動してください。ネイティブのGemini APIからストリーミングする4K画像には別の上限があります。[タイムアウトと画像応答の上限](CONFIGURATION.md#timeouts)を参照してください。
 
 ### Game Modeの世界生成でJSONのエラーが出る
 
 モデルが壊れたJSON(構造化されたテキスト)を返した場合、Marinaraはターンを捨てずに**Repair JSON**(JSONの修復)ウィンドウを開きます。
+
+世界のセットアップやセッションの終了時には、まず**もう一度試す**が表示され、モデルにもう一度問い合わせます。ゲームデータではなく通常のテキストを返すモデルもあります。繰り返す場合は、Game Masterに別のモデルを選んでください。自分で返信を修正するには、**返信を手動で修正**をクリックします。
 
 1. エディターで括弧、カンマ、項目を直します。テキストを正しく解析できるようになると、バナーに**JSON is valid.**と表示されます。
 2. **Format**(整形)をクリックすると、レイアウトが整います。
@@ -364,7 +366,6 @@ Marinaraは`start.bat`、`start-local.bat`、`start.sh`、`start-termux.sh`、�
 
 データフォルダーがローカルのドライブにある場合、Linux、Android、コンテナー、Windowsでは、クラッシュしたプロセスが残したリースをMarinaraが自動で解除します。手動の手順は、ネットワークストレージや共有ストレージ、取り外し可能なドライブ、そして(Windowsで)クラッシュ後にコンピューターの名前を変えた場合のためのフォールバックです。
 
-<a id="cannot-access-a-network-or-external-folder"></a>
 ### ネットワークまたは外部フォルダーにアクセスできない
 
 Marinaraはデータをデータフォルダー内だけに保存し、SillyTavernのフォルダーインポートではサーバーが許可したフォルダーだけを読みます。ネットワーク共有や別のドライブは次の方法で使えます。
@@ -386,7 +387,7 @@ Marinaraは、`.charx`カード、`.marinara`パッケージ、エージェン�
 
 ### ConversationのスケジュールやNoodleが間違ったタイムゾーンを使う、または`Etc/Unknown`と表示される
 
-Conversationのスケジュールについては、ConversationのChat Settingsか、キャラクターのスケジュールエディターで**Schedule timezone**(スケジュールのタイムゾーン)を選びます。**Use device**(デバイスに合わせる)で元に戻せます。
+Conversationのスケジュールについては、Conversationのチャット設定か、キャラクターのスケジュールエディターで**スケジュールのタイムゾーン**を選びます。**端末のタイムゾーンを使う**で元に戻せます。
 
 Noodleやそのほかのサーバーのジョブについては、`.env`から空の`TZ=`の行を削除し、Marinaraを再起動してホストのタイムゾーンを使わせてください。タイムゾーンを指定するには、`TZ=Europe/Warsaw`のようなIANA名を使います。
 
@@ -558,7 +559,7 @@ HTTPSのアドレスを使ってサインインし、Marinaraをアップデー�
 - [リモートアクセス](REMOTE_ACCESS.md)
 - [Marinara Engineのアップデート](UPGRADING.md)
 - [AIプロバイダーへの接続](connections/connecting-to-a-provider.md)
-- [内蔵モデルのセットアップ](connections/local-model.md)
+- [Sidecarのセットアップ](connections/local-model.md)
 - [Game Mode: はじめに](game/getting-started.md)
 - [設定の概要](settings/settings-overview.md)
 

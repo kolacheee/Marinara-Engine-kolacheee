@@ -23,7 +23,7 @@ W **Session** (sesja) kończy się sesje, zaczyna nowe i czyta historię.
 3. **Session** otwiera się w oknie na komputerze albo w panelu na całą szerokość ekranu na telefonie. Pierwszy wiersz pokazuje numer bieżącej sesji i jej status.
 4. Do wyboru są dwie zakładki: **Session History** (historia sesji) i **Journal** (dziennik). Do sterowania sesjami zostań w zakładce **Session History**.
 
-Jeśli okno zostało przeniesione przyciskiem **Put back in Chat Settings**, otwórz zamiast niego sekcję **Session** w Chat Settings.
+Jeśli okno zostało przeniesione przyciskiem **Przenieś z powrotem do ustawień czatu**, otwórz zamiast niego sekcję **Session** w panelu Ustawienia czatu.
 
 ## Kończenie sesji
 
@@ -129,7 +129,7 @@ Gdy GM coś pomyli, na przykład reputację postaci NPC albo zadanie, które wci
 
 Jeśli to nie zadziałało, edytor podaje powód i zachowuje twoją kopię roboczą, żeby można było ją poprawić. Jeśli gra zmieniła te same dane w trakcie twojej edycji, zapis zostaje odrzucony, żeby nie cofnąć zmiany wprowadzonej przez grę. **Reload** (ponowne wczytanie) pokazuje wersję gry i odrzuca twoje kopie robocze.
 
-Zmienić możesz takie sekcje: **Party Cards** (karty drużyny), **Party Sheet** (arkusz drużyny), **NPCs** (postacie NPC), **Journal**, **Player Notes** (notatki gracza), **Inventory** (ekwipunek), **Story** (opowieść), **Session Summaries** (podsumowania sesji), **World Edits** (ręczne zmiany świata), **Story Script** (skrypt fabuły) i **HUD Widgets** (widgety paska HUD). Sekcja pojawia się tylko wtedy, gdy gra ma takie dane, więc w grze bez świata nie ma sekcji **World Edits**. Sekcje takie jak **World** (świat), **Maps & Position** (mapy i pozycja), **Time, Weather & Morale** (czas, pogoda i morale), **Combat** (walka) i **Settings** (ustawienia) mają oznaczenie **Read-only** (tylko do odczytu): możesz je czytać i przeszukiwać, ale gra prowadzi je sama. Preferencje promptów, obrazów, muzyki i kości zmienia się w panelu **Chat Settings** (ustawienia czatu).
+Zmienić możesz takie sekcje: **Party Cards** (karty drużyny), **Party Sheet** (arkusz drużyny), **NPCs** (postacie NPC), **Journal**, **Player Notes** (notatki gracza), **Inventory** (ekwipunek), **Story** (opowieść), **Session Summaries** (podsumowania sesji), **World Edits** (ręczne zmiany świata), **Story Script** (skrypt fabuły) i **HUD Widgets** (widgety paska HUD). Sekcja pojawia się tylko wtedy, gdy gra ma takie dane, więc w grze bez świata nie ma sekcji **World Edits**. Sekcje takie jak **World** (świat), **Maps & Position** (mapy i pozycja), **Time, Weather & Morale** (czas, pogoda i morale), **Combat** (walka) i **Settings** (ustawienia) mają oznaczenie **Read-only** (tylko do odczytu): możesz je czytać i przeszukiwać, ale gra prowadzi je sama. Preferencje promptów, obrazów, muzyki i kości zmienia się w panelu **Ustawienia czatu**.
 
 Zasady, których pilnuje sprawdzanie:
 

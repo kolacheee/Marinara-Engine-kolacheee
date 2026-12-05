@@ -9,7 +9,7 @@ Roleplay 聊天可以按桌面规则集游玩，和 Game Mode 用的是同一类
 开始之前：先安装一个规则集。见[获取规则集](../game/rulesets.md#get-a-ruleset)。
 
 1. 打开 Roleplay 聊天。
-2. 打开 **Chat Settings**(聊天设置)，找到 **Ruleset**(规则集) 分区。
+2. 打开 **Chat settings**(聊天设置)，找到 **Ruleset**(规则集) 分区。
 3. 从列表里选一个规则集。列表显示你已安装的规则集。
 4. Marinara 给聊天里的每个成员一张人物卡，并说明加了几张。每个成员都列在规则集下面。
 
@@ -66,7 +66,7 @@ Roleplay 聊天可以按桌面规则集游玩，和 Game Mode 用的是同一类
 
 开始之前：开启 **Allow custom Agent imports**，因为构建器保存规则集的方式与导入相同。见[获取规则集](../game/rulesets.md#get-a-ruleset)。
 
-1. 在 **Chat Settings → Ruleset**(聊天设置 → 规则集) 里点击 **New ruleset…**(新建规则集…)。
+1. 在 **Chat settings → Ruleset**(聊天设置 → 规则集) 里点击 **New ruleset…**(新建规则集…)。
 2. 填写 **Name**(名称)。
 3. 在 **Dice**(骰子) 下选择检定的掷骰方式（见下表）。选择后会填入初始属性、资源池和轨道，可以自行修改。
 4. 修改 **Difficulties**(难度)、**Stats**(属性)、**Skills**(技能) 和表单里的其他内容。大多数分区的标题下都有一行说明。
@@ -89,7 +89,7 @@ Marinara 会保存规则集。如果聊天还没有规则集，也会启用新�
 ### 修改自己制作的规则集
 
 1. 为一个聊天启用该规则集。
-2. 在 **Chat Settings → Ruleset** 里点击 **Edit ruleset**(编辑规则集)。
+2. 在 **Chat settings → Ruleset** 里点击 **Edit ruleset**(编辑规则集)。
 3. 修改后点击 **Save new version**(保存新版本)。
 
 聊天会转到新版本，并保留全部人物卡。重命名属性、技能、资源池或列表列时，会保留每个角色在其中的内容。使用同一规则集的其他聊天，会在你点击该聊天里的 **Add missing sheets** 时转到新版本。

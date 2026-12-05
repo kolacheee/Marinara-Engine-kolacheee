@@ -6,22 +6,27 @@
 
 **Library → Settings**を開きます。右上の**Library**をクリックし、Libraryの一覧の下にある**Settings**をクリックしてください。<kbd>Ctrl</kbd>+<kbd>K</kbd>(Macでは<kbd>⌘</kbd>+<kbd>K</kbd>)を押して、`streaming`や`font`などの設定名を入力し、その設定へ直接移動することもできます。スマートフォンでは、右上のスタックボタンの奥にあるLibrary内にSettingsがあります。
 
-ページ上部の**Search all settings**では、名前から設定を探せます。`delete`、`streaming`、`quotes`のような語句を入力すると、Marinaraが該当するセクションまで移動します。画面の言語での名前でも英語の名前でも一致します。
+ページ上部の**すべての設定を検索**では、名前から設定を探せます。`delete`、`streaming`、`quotes`のような語句を入力すると、Marinaraが該当するセクションまで移動します。入力したすべての単語が一致する必要がありますが、順序は問いません。画面の言語での名前でも英語の名前でも一致します。一致するものがなければ、その旨が表示されます。`temperature`、`max tokens`、`stop`のような語句では、検索結果の下に設定場所が表示されます。これらはチャットごとの**チャット設定 → 詳細パラメーター**と、接続ごとに設定します。
 
-Settingsには9つのタブがあります。タブの下にあるボタンの列から、開いているタブの各セクションへ移動できます。このガイドで**Settings → Chatting → Message Box**のように書かれている場合は、**Chatting**タブの**Message Box**セクションという意味です。
+設定には10個のタブがあります。キーボードのないタブレットでは9個です。**ショートカット**タブがなく、**タッチジェスチャー**は**全般**の最後にあります。タブの下にあるボタンの列から、開いているタブの各セクションへ移動できます。コンピューターでは、セクションは2列に並び、左列を上から下へ、次に右列を読みます。1つのセクションが列をまたぐことはありません。非常に幅の広い画面(ページ自体の幅で約2560ピクセル以上。分割表示では左右を別々に測ります)では、列は読みやすい幅に保たれ、約3440ピクセルから3列になります。
+
+**ライブプレビュー(非常に幅の広い画面)。** **外観**、**チャットの動作**、**Conversation**、**Roleplay**では、列の横に**ライブプレビュー**パネルが表示されます。該当する種類の最後のチャットを現在の設定で描画するため、変更がすぐに見えます。上部で**Roleplay**か**Conversation**を選んでください。まだチャットがなければ、短いサンプルが表示されます。プレビューでは送信も編集もできません。**パネルを隠す**で、使っているすべてのデバイスからパネルを隠せます。検索ボックスの横にある**パネルを表示**で再表示できます。この幅より狭い場合やページを分割している場合、パネルは表示されず、設定画面は従来どおりの表示になります。このガイドで**設定 → チャットの動作 → メッセージ入力欄**のように書かれている場合は、**チャットの動作**タブの**メッセージ入力欄**セクションという意味です。
 
 ### やりたいこと
 
 | やりたいこと | 移動先 |
 | --- | --- |
 | 言語を変える | **Settings → General → Language** |
+| ホームに表示するウィジェットを選ぶ | **設定 → 全般 → ホーム** |
 | 文字を大きくする | **Settings → Appearance → Fonts & Text Size** |
 | テーマや色を変える | **Settings → Appearance → Theme**、または**Settings → Appearance → CSS Themes**にある既製の外観 |
 | 通知音を設定する | **Settings → General → Notifications** |
 | 削除の確認を止める | **Settings → General → Confirmations & Help** |
 | ツアーをもう一度見る | **Settings → General → Confirmations & Help → Walkthroughs** |
 | クイック返信を追加する | **Settings → Chatting → Message Box** |
-| 画面を触ってスワイプする操作をオフにする | **Settings → Chatting → Editing & Swipes** |
+| 各メッセージのボタンを選ぶ | **設定 → チャットの動作 → メッセージのボタン** |
+| すべてのキーボードショートカットを見る | **設定 → ショートカット → キーボードショートカット** |
+| 画面を触ってスワイプする操作をオフにする | **設定 → ショートカット → タッチジェスチャー** |
 | SillyTavernからインポートする | **Settings → Data → SillyTavern Import** |
 | バックアップを取る | **Settings → Data → Backup & Restore** |
 | データを削除する | **Settings → Data → Delete Data** |
@@ -34,8 +39,9 @@ Settingsには9つのタブがあります。タブの下にあるボタンの�
 
 | タブ | セクション |
 | --- | --- |
-| **General** | **Language**、**Confirmations & Help**、**Extras**、**Professor Mari**、**Notifications** |
-| **Chatting** | **Responses**、**Message Box**、**Editing & Swipes**、**Thinking**、**Text Formatting**、**Message Info** |
+| **全般** | **言語**、**ホーム**、**確認とヘルプ**、**追加機能**、**Professor Mari**、**通知** |
+| **チャットの動作** | **返信**、**メッセージ入力欄**、**編集とスワイプ**、**思考**、**テキストの書式**、**メッセージ情報**、**メッセージのボタン** |
+| **ショートカット** | **キーボードショートカット**、**タッチジェスチャー**。[キーボードショートカットとタッチジェスチャー](../home/shortcuts-and-gestures.md)を参照してください。 |
 | **Appearance** | **Theme**、**Fonts & Text Size**、**Accessibility**、**Text Colors**、**Layout**、**Effects**、**Backgrounds**、**Chat Buttons & Windows**、**CSS Themes**。[外観の設定](../appearance/appearance-settings.md)を参照してください。 |
 | **Conversation** | **Conversation Layout**、**Conversation Background** |
 | **Roleplay** | **Tracker Panel**、**Roleplay Messages**、**Avatars**、**Visual Novel** |
@@ -64,9 +70,10 @@ Personal ExtensionsとExternal ExtensionsはSettingsにはありません。専�
 | セクション | 制御する内容 |
 | --- | --- |
 | **Language** | 画面の表示言語と、このガイドの言語。[Language](#language)を参照してください。 |
-| **Confirmations & Help** | **Confirm before deleting**、**Hide chat Help button**、**Walkthroughs**。 |
+| **ホーム** | **内蔵**、**エージェント**、**個人用**の各分類に、ホームのウィジェットごとのスイッチがあります。ホームの**ウィジェット**からこのセクションを開けます。[ホームのウィジェット](../home/welcome.md#home-widgets)を参照してください。 |
+| **確認とヘルプ** | **削除する前に確認**、**チャットのヘルプボタンを非表示**、**機能のヒント**(**ヒントをもう一度表示**付き)、**ウォークスルー**。 |
 | **Extras** | **Achievements**、**Disable seasonal Marinara themes**、**Music Player**。 |
-| **Professor Mari** | **Search and Professor Mari settings**という1つの行があります。Search、クイック回答、Professor Mariの設定を開くには、**Open**をクリックします。[Professor Mari](../home/professor-mari.md)を参照してください。 |
+| **Professor Mari** | 検索、クイック回答、検索とProfessor Mariのウィンドウの大きさ、Professor Mariの権限と外見を設定します。[Professor Mari](../home/professor-mari.md)を参照してください。 |
 | **通知** | 通知位置、音、ブラウザー・Android通知、ntfy経由のプッシュ。[通知](#notifications)を参照。 |
 
 ### Language
@@ -102,9 +109,8 @@ Marinaraは、通知に標準の音を鳴らします。自分の音を使うに
 
 この音は、このサーバーに接続しているすべてのデバイスで鳴ります。試聴、差し替え、削除ができます。ファイルを読み込めない場合、Marinaraは標準の音を鳴らします。このファイルは、バックアップとプロファイルのエクスポートに含まれます。
 
-**Background Notifications**は、キャラクターが自分から送るConversationのメッセージが対象です。**Generation Completion Notifications**は、Conversation、Roleplay、Game Modeで自分から始めた返信が対象です。どちらも、Marinaraを開いていてもフォーカスが外れているときに動作します。メッセージの中身は表示しません。**Notification position**では、エラーメッセージなどの通知を上と下のどちらに表示するかを選びます。
+**バックグラウンド通知**は、キャラクターが自分から送るConversationのメッセージが対象です。**生成完了の通知**は、Conversation、Roleplay、Game Modeで自分から始めた返信が対象です。どちらも、Marinaraを開いていてもフォーカスが外れているときに動作します。メッセージの中身は表示しません。**通知の位置**では、コンピューター、タブレット、スマートフォンのいずれでも、エラーメッセージなどの通知の表示位置を選べます。**上**(デフォルト)では、トップバーと、その下にあるページのヘッダー、ツールバー、チャットのボタンのすぐ下に、上部中央揃えで表示するため、それらの操作を隠しません。**下**では、コンピューターや横向きのタブレットでは右下隅に表示し、その位置がチャットに重なる場合はメッセージボックスの上に表示します。スマートフォンや縦向きのタブレットでは、下端に沿って表示します。
 
-<a id="get-notifications-on-your-phone-while-marinara-is-closed"></a>
 #### Marinaraを閉じてもスマートフォンへ通知する
 
 **プッシュ通知 (ntfy)**は全タブとAndroidアプリを閉じても届きます。サーバーがAndroid・iPhoneアプリのある無料サービスntfy経由で送信します。
@@ -138,13 +144,24 @@ Marinaraは、通知に標準の音を鳴らします。自分の音を使うに
 | **Quick replies** | Message Box | 送信ボタンの横に、下書きを作る操作を追加します。[ガイド付き生成とImpersonate](../chats/guided-and-impersonate.md)を参照してください。 |
 | **Speech-to-text microphone** | Message Box | チャットの入力欄にマイクのボタンを表示します。 |
 | **Show characters in Persona pickers** | Message Box | ペルソナの選択画面に自分のキャラクターも並べるので、キャラクターになりきってプレイできます。 |
-| **Up Arrow edits last message** | Editing & Swipes | 入力欄が空の状態でUp Arrowを押すと、直前のメッセージを編集できます。 |
+| **上矢印キーで最後のメッセージを編集** | 編集とスワイプ | 空の入力欄で上矢印キーを押すと、最新のメッセージを編集できます(Ctrl+Upでは自分の最新のメッセージ)。 |
 | **Double-click edits messages** | Editing & Swipes | Roleplayのメッセージをダブルクリックすると編集できます。 |
-| **Intuitive swipe navigation** | Editing & Swipes | 矢印キーや画面のスワイプで、スワイプ(1つのメッセージに残した複数の回答)を切り替えます。 |
+| **左右の矢印キーでスワイプを切り替え** | 編集とスワイプ | 矢印キーやタッチ操作のスワイプで、スワイプ(1つのメッセージに保存した複数の回答)を切り替えます。 |
 | **Reroll past the newest swipe** | Editing & Swipes | いちばん新しいスワイプの先へ進んだときに、新しい返信を生成します。 |
-| **Swipe gestures on touch screens** | Editing & Swipes | スマートフォンやタブレットで使う、新しいレイアウトのスワイプ操作です。[タッチ操作](../chats/messages.md#touch-gestures)を参照してください。デフォルトでオンです。 |
 | **Guide swipes/regens with chat input** | Editing & Swipes | 再生成のときに、入力欄の下書きを指示として使います。 |
-| **Always show swipe menu in Conversation** / **in Roleplay** | Editing & Swipes | マウスカーソルを重ねたときだけでなく、スワイプの矢印を常に表示します。 |
+| **会話で最初の返信からスワイプの矢印を表示** / **ロールプレイで最初の返信からスワイプの矢印を表示** | 編集とスワイプ | 最初の返信からスワイプの矢印とカウンターを表示します。オフの場合は、再生成した後にだけ表示します。 |
+| **タッチ画面で再生成する前に確認** | 編集とスワイプ | スマートフォンやタブレットでは、次に再生成するか新しいスワイプを作るときに、1回だけ「新しい返信を生成しますか?」と確認します。**生成**を選ぶと、この設定は再びオフになります。 |
+
+**タッチ画面のスワイプ操作**は、**設定 → ショートカット → タッチジェスチャー**にあります。[ショートカットタブ](#the-shortcuts-tab)を参照してください。
+
+### メッセージのボタン
+
+**設定 → チャットの動作 → メッセージのボタン**では、各メッセージに表示するボタンを選びます。残りは**⋯**メニューに入ります。スマートフォンやタブレットでは、メッセージを長押しするとすべて表示できます。
+
+- **ボタンを常に表示**: マウスを使う場合、ポインターを重ねたときだけでなく、すべてのメッセージに常にボタンを表示します。
+- **Roleplay** / **Conversation**で、設定するモードを選びます。各モードでボタンの設定は別々に保存されます。
+- **すべて表示**と**⋯のみ**では、すべてのボタンを一度に設定できます。**デフォルト**で初期設定に戻ります。
+- プレビューメッセージで結果を確認できます。その下では、ボタンが**メッセージの上**(**編集**、**コピー**、**ここから分岐**など。無料で、AIには何も送りません)と**メッセージの下**(**再生成**、**翻訳**など。AIや音声・翻訳サービスに問い合わせるため、料金がかかることがあります)に分類されています。
 
 **Responses**セクションには、**Type out replies as they arrive (streaming)**、**Streaming speed**、**Trim incomplete sentences from the response**、**「続きを書く」のテキストの前に改行を入れる**(デフォルトでオン)、**Messages per page**があります。[メッセージの送信とストリーミング](../chats/sending-and-streaming.md)を参照してください。**Thinking**には、**Show Thinking In Messages**と**Don't Collapse Thinking**があります。メッセージの操作については、[メッセージの操作](../chats/messages.md)を参照してください。
 
@@ -177,7 +194,7 @@ Marinaraは、通知に標準の音を鳴らします。自分の音を使うに
 
 | スイッチ | 働き |
 | --- | --- |
-| **Show message timestamps** | メッセージごとに日付と時刻を表示します。 |
+| **メッセージのタイムスタンプを表示** | Roleplayのメッセージには常に時刻が表示され、別の日のメッセージには日付も表示されます。オンにすると、すべてのメッセージに日付も表示されます。時刻にポインターを重ねると、詳しい日付を確認できます。 |
 | **Show model name on messages** | 返信を書いたモデルの名前を表示します。 |
 | **Show token usage on messages** | メッセージごとに、プロンプトと返信のトークン数を表示します。 |
 | **Show context usage** | 最後に計測したリクエストで、コンテキストウィンドウがどれだけ埋まっていたかを、接続の切り替えメニューとGameのチャット設定に表示します。 |
@@ -186,7 +203,12 @@ Marinaraは、通知に標準の音を鳴らします。自分の音を使うに
 
 **Include reasoning in exports**と**Include private notes in exports**は**Settings → Data → Chat Exports**にあります。[チャットのエクスポートとインポート](../chats/export-import.md)を参照してください。
 
-<a id="the-advanced-tab"></a>
+## ショートカットタブ
+
+- **キーボードショートカット**には、Marinaraで使えるすべてのキーが、使える場所ごとに分類され、**ガイドを読む**とともに表示されます。入力中でないときに<kbd>?</kbd>を押すと開けます。
+- **タッチジェスチャー**には、スマートフォンやタブレットでのスワイプや引っ張る操作の一覧と、**タッチ画面のスワイプ操作**(デフォルトでオン)があります。各ジェスチャーには、同じ動作をするボタンもあります。
+
+[キーボードショートカットとタッチジェスチャー](../home/shortcuts-and-gestures.md)と[タッチジェスチャー](../chats/messages.md#touch-gestures)を参照してください。
 
 ## Advancedタブ
 
@@ -208,7 +230,7 @@ Marinaraはほとんどの設定をサーバーに保存します。そのため
 
 1. **Settings**で設定を変更します。
 2. 約1秒後に、Marinaraがその設定をサーバーに保存します。
-3. 同じサーバーを開いた別のブラウザーが、その設定を読み込みます。
+3. 同じサーバーを別のブラウザーで開くと、その設定が読み込まれます。すでに開いているブラウザーでは、別のアプリやブラウザーのタブから戻ったときに反映されます。
 
 いちばん新しい変更が優先されます。変更の直後に2台目のデバイスでMarinaraを開くと、そちらの古いコピーが、変更内容を上書きすることがあります。デバイスを切り替える前に、少し待ってください。
 

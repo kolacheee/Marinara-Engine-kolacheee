@@ -39,7 +39,7 @@ Ou ouvre-le depuis une partie :
 1. Ouvre un chat en Game Mode.
 2. Clique ou appuie sur le bouton **Game Assets** (l'icône de dossier), près du coin supérieur droit du chat. Tu peux le faire glisser ailleurs, sur ordinateur comme sur téléphone.
 
-Le bouton n'apparaît que dans les chats en Game Mode. Il ouvre **Game Assets**, avec le panneau **Asset Browser** à l'intérieur : une fenêtre déplaçable sur ordinateur, ou un panneau sur toute la largeur sur téléphone. Si tu l'as déplacé avec **Put back in Chat Settings** (remettre dans les réglages du chat), ouvre plutôt la section **Game Assets** dans Chat Settings.
+Le bouton n'apparaît que dans les chats en Game Mode. Il ouvre **Game Assets**, avec le panneau **Asset Browser** à l'intérieur : une fenêtre déplaçable sur ordinateur, ou un panneau sur toute la largeur sur téléphone. Si tu l'as déplacé avec **Remettre dans les réglages du chat**, ouvre plutôt la section **Game Assets** dans Réglages du chat.
 
 La barre d'outils affiche un fil d'Ariane qui commence à **Game Assets**, un interrupteur entre **Grid view** (vue en grille) et **List view** (vue en liste), **Upload** (téléverser), **New** (nouveau), **Rescan** (réanalyser), **Open in system folder** (ouvrir dans le dossier système) et un champ **Search in folder** (chercher dans le dossier). Sur les écrans larges, une arborescence de dossiers à gauche t'aide à passer d'une catégorie à l'autre.
 
@@ -137,13 +137,30 @@ Un chat en Game Mode peut se limiter à une partie de tes dossiers de ressources
 
 Une barre indique "All folders included" ou le nombre de dossiers exclus. **Reset to all** (tout réinclure) inclut de nouveau tous les dossiers. Le choix n'est enregistré que pour ce chat. Il modifie les dossiers dans lesquels Game Mode peut puiser, et ne supprime ni ne masque aucun fichier.
 
+## Rechercher les ressources par le sens
+
+Game Mode et les **Indices sonores** de Roleplay choisissent une ressource d'après les mots des noms de ses dossiers et de son fichier : une demande de "feu crépitant" ne trouve donc pas un fichier nommé `hearth.ogg`. **Rechercher les ressources par le sens** compare aussi les significations. Ce réglage utilise des embeddings : des nombres qu'un modèle produit à partir du texte, pour que des textes parlant de la même chose obtiennent des nombres proches. Il fonctionne pour la musique, les sons d'ambiance, les effets sonores et les arrière-plans.
+
+**Avant de commencer :** choisis un modèle pour la tâche **Embeddings** dans **Connexions**, ou garde **Aucun (modèle local intégré)**. Voir [Embeddings](../connections/providers-reference.md#embeddings).
+
+1. Ouvre **Paramètres** et va dans l'onglet **Importations**.
+2. Dans **Ressources du jeu**, active **Rechercher les ressources par le sens**.
+
+Le réglage est désactivé au départ. Quand tu l'actives, Marinara vectorise chaque fichier de musique, d'ambiance, d'effet sonore et d'arrière-plan : il produit une fois les nombres pour chaque fichier. Une grande bibliothèque prend du temps, et tant que ce n'est pas terminé, une scène peut utiliser la recherche par mots. Ensuite, seuls les fichiers nouveaux ou modifiés sont vectorisés, par exemple après un téléversement ou **Analyser à nouveau**. Si tu changes le modèle **Embeddings**, Marinara vectorise à nouveau la bibliothèque.
+
+Marinara compare une demande avec la catégorie de chaque ressource, les noms de ses dossiers, son nom de fichier, les notes de ses dossiers et, pour un son généré, sa description. Le sens d'un fichier doit être assez proche pour qu'il soit choisi. Si aucun ne convient, la recherche par mots décide, comme lorsque le réglage est désactivé.
+
+Si cela ne fonctionne pas : teste ton modèle d'embeddings avec **Tester l'embedding** dans son compte. **Aucun (modèle local intégré)** ne fonctionne ni sur les builds Lite ni sur Android : choisis donc un modèle d'embeddings sur ces plateformes, sinon la recherche utilise uniquement les mots.
+
 <a id="generated-sound-effects-and-music"></a>
 
 ## Effets sonores et musique générés
 
 Game Mode peut générer des effets sonores et de la musique avec un compte **Music & Sound Effects** (musique et effets sonores). Choisis ElevenLabs, SunoAPI ou un serveur compatible personnalisé. Chaque nouveau son ou nouvelle piste utilise ce compte de service. L'audio fourni reste disponible sans génération.
 
-**Avant de commencer :** tu as besoin d'un compte **Music & Sound Effects**. La liste **Add connection** (ajouter une connexion) n'a pas d'entrée pour lui. Ces comptes proviennent d'une mise à jour ou d'un import (**Import** (importer) sur la page **Connections** (connexions)). Consulte la [configuration des fournisseurs et ses limites](../connections/providers-reference.md#music--sound-effects).
+**Avant de commencer :** tu as besoin d'un compte **Musique et effets sonores**. Dans **Bibliothèque → Connexions → Nouvelle connexion**, clique sur **Musique**, puis sur ton service. Voir [Ajouter un compte Musique et effets sonores](../connections/connecting-to-a-provider.md#adding-a-music--sound-effects-account). Sans compte de ce type, l'encart **Audio du jeu** de l'assistant de configuration propose un bouton **Ajouter un compte** qui ouvre la même fenêtre.
+
+Pour changer de compte plus tard :
 
 1. Dans **Connections**, ouvre le modèle du compte avec **Edit model** (modifier le modèle).
 2. Choisis le service, saisis sa clé et sélectionne les modèles de musique et d'effets sonores. La musique SunoAPI nécessite aussi une URL de rappel HTTPS publique. Un serveur personnalisé a besoin des chemins de ses points d'accès.
@@ -152,7 +169,7 @@ Game Mode peut générer des effets sonores et de la musique avec un compte **Mu
 
 Active ensuite la génération quand tu crées une partie :
 
-1. À l'étape **Features** de l'assistant de configuration, repère la carte **Game Audio** (audio du jeu).
+1. Sur la page de configuration **Nouvelle partie**, clique sur **Plus d'options** et repère **Audio du jeu** sous **Fonctionnalités**.
 2. Sous le choix du compte, choisis ton compte ou garde **Use the default Music & Sound Effects account** (utiliser le compte de musique et d'effets sonores par défaut).
 3. Laisse **Sound effects** (effets sonores) et **Music** activés, ou désactive celui dont tu ne veux pas.
 
@@ -163,7 +180,7 @@ Pendant la partie :
 - **Sound effects.** Après les tours du GM (le maître du jeu), Marinara demande au service de courts sons adaptés à la scène.
 - **Music.** Marinara compose une piste instrumentale d'environ deux minutes pour chaque lieu que visite l'équipe et pour chaque type de combat, comme un combat de boss. Chaque piste n'est créée qu'une fois, puis réutilisée. La piste d'un nouveau lieu démarre à un changement de scène ultérieur, pour que la musique ne coupe pas en pleine scène. La piste d'un combat arrive en fondu dès qu'elle est prête.
 
-Les sons et pistes générés sont enregistrés avec tes ressources de jeu : le même son n'est donc pas créé deux fois. Si **Music DJ** joue de la musique pour la partie, Game Mode ne génère pas de musique.
+Les sons et pistes générés sont enregistrés avec tes ressources de jeu : le même son n'est donc pas créé deux fois. Un son généré conserve aussi la description qui a servi à le créer. Game Mode et les **Indices sonores** de Roleplay peuvent alors le choisir pour une demande ultérieure formulée autrement. Si **Music DJ** joue de la musique pour la partie, Game Mode ne génère pas de musique.
 
 ## Dossier de musique personnalisé pour Music DJ
 

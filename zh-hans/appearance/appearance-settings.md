@@ -30,7 +30,7 @@
 
 | 设置 | 作用 |
 | --- | --- |
-| **Visual Style**(视觉风格) | **Default (Marinara)**(默认（Marinara）) 是带辉光效果的复古 Y2K 风格。**SillyTavern** 是干净极简的风格。它只改变外观，和从 SillyTavern 导入没有任何关系。**Stage** 使用新布局的梅紫色、黄铜色和深红色。 |
+| **Visual Style**(视觉风格) | **Default (Marinara)**(默认（Marinara）) 是带辉光效果的复古 Y2K 风格。**SillyTavern** 是干净极简的风格。它只改变外观，和从 SillyTavern 导入没有任何关系。**Stage** 使用新布局的梅紫色、黄铜色和深红色。视觉风格会改变强调色、界面底色和效果；聊天模式的颜色（青色的 Conversation、橙色的 Roleplay、粉色的 Game）在所有风格里都保持一致，沿用这些颜色的 Home 组件和徽章也一样。 |
 | **New layout (UI overhaul preview)**(新布局（界面改版预览）) | 默认开启。关闭后回到经典布局。这些指南优先介绍新布局。 |
 | **Look on this device**(本设备外观) | **Same as my other devices**(与其他设备相同)（默认）会在所有设备间共享视觉风格、颜色、字体和自定义主题。**Only this device**(仅此设备) 让这台设备使用独立的外观，例如手机用浅色，电脑用深色。 |
 | **Color Scheme**(配色方案) | 可选 **Dark**(深色)（默认）、**Light**(浅色)、**Follow system**(跟随系统) 或 **Follow time of day**(跟随时段)，最后一项会根据这台设备的时钟，在指定时间切换。 |
@@ -53,12 +53,14 @@
 | **Medium**(中等) | 16 px |
 | **Default** | 17 px |
 | **Large**(大) | 19 px |
-| **Huge**(特大) | 22 px |
+| **Larger**(更大) | 22 px |
 | **Extra large**(超大) | 26 px |
 | **Extra extra large**(超超大) | 30 px |
 | **Maximum**(最大) | 34 px |
 
-- **Chat Font Size**(聊天字号) 是一个滑块，控制聊天消息正文的大小，范围从 12 px 到 72 px，默认 16 px。
+在手机上使用较大的显示大小时，界面会为大字腾出空间。顶栏按钮不再继续放大，聊天标题只显示模式符号，不显示缩写（**CO**、**RP** 或 **GM**）。Home 的 **Conversation**、**Roleplay** 和 **Game** 按钮会分成更多行显示，不会截短名称。**Continue chatting**(继续聊天) 用符号表示各聊天的模式，让聊天名称最多可以显示两行。
+
+- **Chat Font Size**(聊天字号) 是一个滑块，控制聊天消息正文的大小，范围从 12 px 到 72 px，默认 16 px。显示的字号对应默认显示大小；调大或调小 **Display Size** 会让聊天文字随应用其他部分一起缩放。
 
 ## 无障碍
 
@@ -77,7 +79,7 @@
 - **Chat Text Color**(聊天文字颜色) 是消息正文的主色。默认值在 Dark 下是 `#d4d4d4`，在 Light 下是 `#1a1025`。
 - **Default Dialogue Color**(默认对话颜色) 决定引号内对白的颜色，前提是角色或用户角色没有自己的 Dialogue Highlight Color(对话高亮颜色)。卡片上的颜色优先。开启 **Chat Buttons & Windows** 里的 **Apply preset colors**(应用预设颜色) 时，对白使用该样式的文字颜色。
 - **Chat Chrome Text Color**(聊天界面文字颜色) 决定聊天周围各控件的文字：追踪器小组件、文件夹标签、设置项说明，以及通过聊天按钮打开的窗口。它的默认值与 **Chat Text Color** 相同。
-- **Text Outline / Stroke**(文字描边) 会加一圈描边，背景再花也能看清文字。可以设置颜色和 **Width**(宽度)，范围 0 到 5 px。默认 0.5 px，设为 0 就是关闭描边。
+- **Text Outline / Stroke**(文字描边) 会加一圈描边，背景再花也能看清文字。可以设置颜色和 **Width**(宽度)，范围 0 到 5 px。默认 0.5 px，设为 0 就是关闭描边。在 **Light** 模式里，默认的黑色描边不会绘制（它会让深色文字显得加粗）；想使用描边，可以为浅色模式选择一种描边颜色。
 
 ## 布局
 
@@ -88,7 +90,6 @@
 
 - **Dynamic weather effects (rain, snow, fog, etc.)**(动态天气效果（雨、雪、雾等）) 默认开启。它会根据故事里的天气和时段显示天气效果，需要为这个聊天开启 **World State**(世界状态) 智能体。见[智能体：聊天里的 AI 帮手](../agents/agents-overview.md)。
 - **Reduce Ambient Animations & Effects**(减少环境动画和特效) 会停止装饰性动画、粒子、轮换预览和文字逐渐显现的效果。
-
 - **以文本显示掷骰**（默认关闭）把每次掷骰显示为一行简短文字，包含骰子、各次结果和总数，替代骰子动画。掷骰仍会进行，模型和游戏也照常收到结果。适用于所有聊天模式，包括技能检定中的骰子。
 - **Reduced paint effects**(降低绘制特效) 会简化开销大的半透明面板和阴影，让性能较弱的设备也能保持流畅。
 
@@ -149,7 +150,7 @@ Professor Mari 可以帮你制作自定义聊天样式，在聊天里告诉她�
 | --- | --- | --- |
 | 头像样式 | **None**(无)、**Small Circles**(小圆形)、**Small Rectangles**(小矩形)、**Glued Side Panel**(贴合侧面板) 或 **Faded Side Panel**(渐隐侧面板)，最后一种是逐渐淡入消息的宽幅肖像。 | **Small Circles** |
 | **Scrollable Avatars**(可滚动头像) | 滚动阅读长消息时，让头像一直留在视野内。 | 关闭 |
-| **Narrator's Cycling Avatars**(旁白头像轮换)、**Narrator's Avatar Borders**(旁白头像边框) | 设置旁白头像的外观。 | |
+| **Narrator's Cycling Avatars**(旁白头像轮换)、**Narrator's Avatar Borders**(旁白头像边框) | 设置一位旁白替整个群聊发言时的头像外观：开启轮换时，成员图片轮流显示；关闭时，则并排显示。在手机或竖屏平板上，旁白名字旁会改为显示一张小小的 **N** 图片。 | |
 | **Message avatar scale**(消息头像缩放) | 75% 到 250%。 | 100% |
 | **Default sprite scale**(默认立绘缩放) | 50% 到 175%。聊天自己设置的立绘尺寸依然优先。 | 100% |
 

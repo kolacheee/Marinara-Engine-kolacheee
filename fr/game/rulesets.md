@@ -25,9 +25,9 @@ Le texte propre à un ensemble de règles, comme les noms de compétences, les s
 
 ## Choisir un ensemble de règles pour une partie
 
-**Rules** apparaît à l'étape **World** (monde) de l'assistant de configuration seulement si au moins un ensemble de règles est installé, et seulement pour une nouvelle partie. Ce choix est distinct de **Combat Preference** (préférence de combat) : **Rules** règle le fonctionnement des tests et des fiches, et **Combat Preference** règle la présentation des combats.
+**Rules** apparaît sous **Monde** sur la page de configuration seulement si au moins un ensemble de règles est installé, et seulement pour une nouvelle partie. Ce choix est distinct de **Combat** : **Rules** règle le fonctionnement des tests et des fiches, et **Combat** règle la présentation des combats.
 
-1. Dans l'assistant de configuration, ouvre l'étape **World**.
+1. Sur la page de configuration **Nouvelle partie**, repère **Monde**.
 2. Sous **Rules**, garde **Marinara's own rules** (les règles propres à Marinara, c'est-à-dire les tests d20 intégrés et la fiche à six attributs), ou choisis un ensemble de règles comme **5e (SRD 5.1)**.
 3. Lis le résumé. Il liste ce que couvre l'ensemble de règles et donne une ligne sur les combats (voir [Ce qui se passe dans les combats](#what-happens-in-battles)).
 4. Facultatif : active des **layers** (couches, voir plus bas).
@@ -43,17 +43,17 @@ Les **layers** sont des variantes nommées d'un ensemble de règles, comme Low m
 - changer ce que vendent les boutiques et les trésors obtenus,
 - donner des instructions supplémentaires au GM, y compris pour le monde qu'il construit.
 
-Certaines couches s'excluent mutuellement, et l'assistant désactive celle que tu ne peux pas prendre. Les couches sont fixées une fois la partie commencée. Une fiche qui utilise déjà quelque chose qu'une couche retire le conserve.
+Certaines couches s'excluent mutuellement, et la page de configuration désactive celle que tu ne peux pas prendre. Les couches sont fixées une fois la partie commencée. Une fiche qui utilise déjà quelque chose qu'une couche retire le conserve.
 
 Une fiche s'ajoute sous **Stats** (caractéristiques) dans l'éditeur de personnage ou de persona (voir [Fiches d'ensembles de règles](../characters/colors-and-stats.md#ruleset-sheets)). La partie copie chaque fiche quand elle génère le monde, et rien de ce que tu changes en jeu ne revient au personnage ou au persona. Un membre sans fiche en reçoit une vierge, où chaque valeur est celle par défaut de l'ensemble de règles. La génération du monde n'invente jamais de scores.
 
-Un fichier de configuration partagé mémorise son ensemble de règles. Si tu en importes un sans avoir cet ensemble de règles, ou avec une version plus ancienne, l'assistant t'indique de quel ensemble il s'agissait, et la partie utilise les règles propres à Marinara, sauf si tu l'installes et le choisis.
+Un fichier de configuration partagé mémorise son ensemble de règles. Si tu en importes un sans avoir cet ensemble de règles, ou avec une version plus ancienne, la page de configuration t'indique de quel ensemble il s'agissait, et la partie utilise les règles propres à Marinara, sauf si tu l'installes et le choisis.
 
 <a id="what-happens-in-battles"></a>
 
 ## Ce qui se passe dans les combats
 
-Ce que fait un ensemble de règles dans un combat dépend de la façon dont il a été écrit. Dans l'assistant, la ligne sous l'ensemble de règles indique quelle ligne du tableau s'applique.
+Ce que fait un ensemble de règles dans un combat dépend de la façon dont il a été écrit. La ligne sous l'ensemble de règles indique quelle ligne du tableau s'applique.
 
 | L'ensemble de règles | Les combats |
 | --- | --- |

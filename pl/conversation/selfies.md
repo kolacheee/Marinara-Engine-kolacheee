@@ -8,7 +8,7 @@ Selfie pochodzą z opcjonalnego pakietu **Illustrator** i korzystają z generowa
 
 Zanim zaczniesz: zainstaluj pakiet **Illustrator** z **Biblioteka → Agenci** i dodaj konto obrazów, czyli konto usługi, która tworzy obrazy (zobacz [Dostawcy generowania obrazów i konfiguracja](../media/image-providers.md)).
 
-1. Otwórz czat Conversation, a potem otwórz **Chat Settings** (ustawienia czatu).
+1. Otwórz czat Conversation, a potem otwórz **Ustawienia czatu**.
 2. Znajdź sekcję **Agents** i otwórz **Illustrator Settings**.
 3. Włącz **Generated Selfies** (generowane selfie). Poniżej pojawią się ustawienia selfie.
 4. W polu **Selfie model** (model selfie) wybierz swoje konto obrazów.
@@ -35,13 +35,13 @@ Opcje **Resolution**: 512x512, 512x768, 768x768, 768x1024, 896x1152 i 1024x1024.
 
 **Send Avatar References** i **Attach Card Appearance** mają po cztery opcje: **Off**, **Images only**, **Videos only** i **Images and videos**.
 
-Jeśli karta lub persona używa opcji **Tagi obrazów** (zakładka **Tagi obrazów** w sekcji **Wygląd** w edytorze, z zaznaczonym **Używaj do promptów obrazów**), Marinara wysyła je zamiast prozy z pola **Wygląd**. Wariant wyglądu aktywny w czacie używa własnych tagów lub prozy. Skorzystaj z tego, gdy pole **Wygląd** jest napisane na potrzeby fabuły, a nie obrazów.
+Jeśli karta lub persona używa opcji **Tagi obrazów** (zakładka **Tagi obrazów** w sekcji **Wygląd** w edytorze, z zaznaczonym **Używaj do promptów obrazów**), Marinara wysyła je zamiast prozy z pola **Wygląd**. Wariant wyglądu aktywny w czacie używa własnych tagów lub prozy. Skorzystaj z tego, gdy pole **Wygląd** jest napisane na potrzeby fabuły, a nie obrazów. Gdy **Dołączaj wygląd z karty** jest włączone, a na selfie jest jedna postać, jej **Tagi negatywne** trafiają do promptu negatywnego. Selfie grupowe je pomija.
 
 Selfie wysłane przez postać w odpowiedzi zawiera też **Obrazy referencyjne** z wpisów lorebooka aktywnych dla tej odpowiedzi, jeśli usługa obrazów obsługuje takie obrazy. Nie trzeba włączać żadnej opcji. Stability AI, Arli AI, SD Web UI i Draw Things ich nie dostają, ponieważ zaczęłyby tworzyć selfie od obrazu wpisu. Przycisk **Selfie** w Gallery także ich nie wysyła.
 
 ## Poproś o selfie ręcznie
 
-1. Otwórz **Chat Settings** i rozwiń sekcję **Gallery**.
+1. Otwórz **Ustawienia czatu** i rozwiń sekcję **Gallery**.
 2. Kliknij **Selfie**. Gdy postaci jest więcej niż jedna, wybierz z listy obok przycisku, kto ma zrobić selfie.
 3. Jeśli **Expose media prompts before sending** jest włączone (**Ustawienia → Media → Domyślne ustawienia generowania**), przejrzyj lub edytuj prompt i kliknij **Generate**. Anulowanie nie wysyła żadnego żądania.
 4. Poczekaj, aż przycisk pokaże **Generating...**.
@@ -73,7 +73,7 @@ Jeśli nie da się dodać klipu do czatu, jest on nadal zapisany na karcie **Vid
 
 ### Ustawienia wideo
 
-Otwórz **Chat Settings → Agents → Illustrator Settings**, **Video messages**.
+Otwórz **Ustawienia czatu → Agents → Illustrator Settings**, **Video messages**.
 
 - **Generated Videos**: pozwala postaciom wysyłać wiadomości wideo samodzielnie. W nowych czatach jest domyślnie wyłączone, bo każdy klip to żądanie wideo. Wymaga też **Videos** na liście **Commands**.
 - **Video Run Interval**: pokazuje się po włączeniu **Generated Videos**. Określa, ile wiadomości musi minąć między klipami. **0** wyłącza tę przerwę.

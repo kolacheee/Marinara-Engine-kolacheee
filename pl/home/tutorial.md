@@ -15,12 +15,13 @@ Sekcja **Przewodniki** ma jeszcze dwa przyciski. **Odtwórz ponownie przewodnik 
 
 Na każdej karcie jest przycisk pomijania. Na pierwszej karcie nosi nazwę **Skip Tutorial** (pomiń samouczek). Na kolejnych kartach nosi nazwę **Skip** (pomiń). Kliknij go, żeby od razu zakończyć samouczek.
 
-- Przyciski **Pomiń**, **Pomiń samouczek** i przycisk na ostatniej karcie oznaczają samouczek jako ukończony, więc nie uruchomi się on już sam. Każdy z nich może też odblokować osiągnięcie **Pilna nauka**.
+- Przyciski **Pomiń**, **Pomiń samouczek** i przycisk na ostatniej karcie oznaczają samouczek jako ukończony, więc nie uruchomi się on już sam. Tylko przycisk na ostatniej karcie, **Zaczynamy**, odblokowuje osiągnięcie **Pilna nauka**.
+- Ostatnia karta proponuje też oprowadzenie **Podstawy AI** dla osób zaczynających czatowanie z AI: kliknij **Naucz mnie podstaw AI**, żeby je rozpocząć, albo **Zaczynamy**, żeby zostawić je na później. Jeśli pominiesz samouczek, małe okno zapyta o to raz później, po skonfigurowaniu pierwszego modelu Main. W obu przypadkach oprowadzenie pozostaje dostępne w **Do wypróbowania → Zobacz wszystkie → Podstawy AI** na ekranie głównym. Zobacz [Podstawy AI](ai-basics.md).
 - Na ostatniej karcie jest lista wyboru języka przewodników w aplikacji. Zapisuje go tylko przycisk na ostatniej karcie; **Pomiń** zostawia go bez zmian. Później możesz go zmienić w **Ustawienia → Ogólne → Język → Język dokumentacji**.
 
 ## Jak działa samouczek
 
-Samouczek zaczyna się na ekranie głównym i pokazuje jedną kartę naraz. Każda karta ma tytuł, krótkie wyjaśnienie i kropki postępu. Obwódka podświetla część ekranu, o której mówi karta, a niektóre kroki otwierają ją za ciebie: krok Biblioteka otwiera widok **Biblioteka** na pasku bocznym (na komputerze także stronę Postacie), krok Czaty przełącza go na **Czaty**, a krok Połączenia otwiera stronę Połączenia.
+Samouczek zaczyna się na ekranie głównym i pokazuje jedną kartę naraz. Każda karta ma tytuł, krótkie wyjaśnienie i kropki postępu. Obwódka podświetla część ekranu, o której mówi karta, a niektóre kroki otwierają ją za ciebie: krok Biblioteka otwiera widok **Biblioteka** na pasku bocznym i stronę Postacie, krok Czaty przełącza pasek boczny na **Czaty**, a kroki Połączenia i Ustawienia otwierają te strony. Jeśli przeglądarka działa na pełnym ekranie, górny pasek pozostaje widoczny podczas samouczka.
 
 Kliknij **Dalej**, żeby przejść do następnej karty. Na telefonie lub tablecie karty i podświetlenia działają tak samo i pokazują, gdzie co jest na ekranie dotykowym.
 
@@ -29,20 +30,21 @@ Kliknij **Dalej**, żeby przejść do następnej karty. Na telefonie lub tableci
 | # | Tytuł karty | Co obejmuje |
 | --- | --- | --- |
 | 1 | **Witaj w Marinara Engine!** | Professor Mari proponuje oprowadzenie po aplikacji. |
-| 2 | **Biblioteka** | Pasek boczny po prawej i jego widok **Biblioteka**: Postacie, Persony, Księgi wiedzy, Presety i Skrypty regex. Przycisk **Biblioteka** na górnym pasku otwiera go i ukrywa. |
+| 2 | **Biblioteka** | Otwiera stronę Postacie. Pasek boczny po prawej i jego widok **Biblioteka**, zaczynając od trzech najważniejszych na początek sekcji: Postacie, Persony i Połączenia. Przycisk **Biblioteka** na górnym pasku otwiera pasek boczny w widoku Biblioteki, a ponowne naciśnięcie go ukrywa. |
 | 3 | **Twoje czaty** | Widok **Czaty** na tym samym pasku bocznym oraz **Ustawienia czatu** wewnątrz czatu. |
-| 4 | **Trzy sposoby prowadzenia czatu** | Zakładki **Convo**, **Roleplay** i **Game** oraz przeznaczenie każdego trybu. |
+| 4 | **Trzy sposoby prowadzenia czatu** | Zakładki **Conversation**, **Roleplay** i **Game** oraz przeznaczenie każdego trybu. |
 | 5 | **Połączenia: zacznij tutaj** | Otwiera stronę Połączenia. Dodaj połączenie, zanim zaczniesz czat. |
-| 6 | **Agenci** | Otwiera stronę Agenci, na której instalujesz opcjonalne funkcje. |
-| 7 | **Ustawienia (i import z SillyTavern)** | Otwiera **Ustawienia** na zakładce **Dane**, gdzie znajduje się import z aplikacji SillyTavern. |
-| 8 | **Zakładki i wyszukiwanie** | Zakładki na górnym pasku i przycisk wyszukiwania (<kbd>Ctrl</kbd>+<kbd>K</kbd>). |
-| 9 | **Docs – i wszystko gotowe!** | Przycisk **Docs** i lista wyboru języka przewodników. |
+| 6 | **Ustawienia (i import z SillyTavern)** | Otwiera **Ustawienia** na zakładce **Ogólne** i informuje, że import z aplikacji SillyTavern jest w **Dane → Import z SillyTavern**. |
+| 7 | **Zakładki i wyszukiwanie** | Zakładki na górnym pasku i przycisk wyszukiwania (<kbd>Ctrl</kbd>+<kbd>K</kbd>). |
+| 8 | **Docs – i wszystko gotowe!** | Przycisk **Dokumentacja**, lista wyboru języka przewodników i **Naucz mnie podstaw AI**. |
 
-Na telefonie lub tablecie samouczek dodaje kartę **Przydatne gesty** (łącznie dziesięć kroków). Biblioteka jest tam pod przyciskiem stosu w prawym górnym rogu, Czaty u góry tej samej strony, wyszukiwanie pod tytułem, a Docs w Bibliotece.
+Na telefonie lub tablecie samouczek dodaje kartę **Przydatne gesty** (łącznie dziewięć kroków). Na koniec wskazuje, gdzie wyłączyć gesty przesuwania: **Ustawienia → Skróty → Gesty dotykowe** (na telefonie lub tablecie bez klawiatury sekcja **Gesty dotykowe** jest na końcu **Ustawienia → Ogólne**).
+
+Telefon i tablet w pionie używają układu telefonu: Biblioteka jest pod przyciskiem stosu w prawym górnym rogu, Czaty u góry tej samej strony, wyszukiwanie pod tytułem (albo <kbd>⌘</kbd>/<kbd>Ctrl</kbd>+<kbd>K</kbd> na klawiaturze), a Dokumentacja w Bibliotece. Tablet w poziomie używa układu komputera, z przyciskiem **Dokumentacja** i wyszukiwaniem na górnym pasku. Samouczek pokazuje układ odpowiadający obecnej orientacji urządzenia.
 
 ## Oprowadzenie dla każdego urządzenia
 
-Każdy rodzaj urządzenia (komputer, tablet, telefon) ma krótkie oprowadzenie przy pierwszym otwarciu na nim aplikacji Marinara, nawet jeśli pełny samouczek został już ukończony gdzie indziej. Pokazuje ono, gdzie na tym urządzeniu są czaty, Biblioteka i wyszukiwanie, a na ekranie dotykowym także kartę **Przydatne gesty**. Każdy tryb czatu również pokazuje własne wskazówki przy pierwszym otwarciu na tym urządzeniu. Powtórz je z **Ustawienia → Ogólne → Potwierdzenia i pomoc → Przewodniki**.
+Każdy rodzaj urządzenia (komputer, tablet, telefon) ma krótkie oprowadzenie przy pierwszym otwarciu na nim aplikacji Marinara, nawet jeśli pełny samouczek został już ukończony gdzie indziej. Pokazuje ono, gdzie na tym urządzeniu są czaty, Biblioteka i wyszukiwanie, a na ekranie dotykowym także kartę **Przydatne gesty**. Każda karta ma przycisk **Pomiń**. Oprowadzenie czeka, gdy otwarty jest panel, strona lub okno. Jeśli dotkniesz miejsca poza pierwszą kartą, żeby zrobić coś innego, znika i pojawia się przy następnym otwarciu aplikacji Marinara na tym urządzeniu. Po pierwszej odpowiedzi w czacie może pojawić się jedna krótka wskazówka (na komputerze pokazuje, gdzie są **Ustawienia czatu**; na telefonie lub tablecie informuje, że przytrzymanie wiadomości daje więcej opcji). Czat pokazuje najwyżej jedną wskazówkę podczas wizyty, nigdy przy otwartym menu lub oknie, a pozostałe czekają na inny czat. Pomoc każdego trybu czatu otwiera się przyciskiem **?** w czacie; nie otwiera się już sama. Powtórz wskazówki z **Ustawienia → Ogólne → Potwierdzenia i pomoc → Przewodniki**.
 
 ## Powiązane przewodniki
 

@@ -1,6 +1,6 @@
 # Chaves de recursos
 
-Alguns comportamentos do servidor são opcionais. Todas as chaves começam desligadas, então um servidor onde ninguém as ativa funciona exatamente como antes. Elas ficam em lugares diferentes nas **Configurações**:
+Alguns comportamentos do servidor são opcionais. Todas as chaves começam desligadas, exceto **Recuperar mensagens de chat excluídas**, que começa ligada para que uma mensagem excluída possa ser recuperada com **Desfazer**. Elas ficam em lugares diferentes nas **Configurações**:
 
 - **Seleções estáveis de lorebook**, **Estatísticas de ativação de lorebook** e **Vetores ativados para novos lorebooks**: **Configurações → Avançado → Lorebooks**.
 - **Repetir chamadas de provedor que falharam**: **Configurações → Avançado → Tempos limite e novas tentativas**.
@@ -19,8 +19,9 @@ As alterações valem imediatamente, sem reiniciar o servidor nem recarregar a p
 | **Stable lorebook picks** (seleções estáveis de lorebook) | `stableLorebookGroupPicks` | Desligada | `LOREBOOK_STABLE_GROUP_WINNERS` |
 | **Retry failed provider calls** (repetir chamadas de provedor que falharam) | `providerRetry` | Desligada | `PROVIDER_RETRY_TRANSIENT_ERRORS` |
 | **Lorebook activation stats** (estatísticas de ativação de lorebook) | `usageAndActivationStats` | Desligada | nenhuma |
-| **Recover deleted chat messages** (recuperar mensagens de chat excluídas) | `messageTrash` | Desligada | nenhuma |
+| **Recuperar mensagens de chat excluídas** | `messageTrash` | Ligada | nenhuma |
 | **Vetores ativados para novos lorebooks** | `newLorebookVectors` | Desligado | `LOREBOOK_NEW_BOOK_VECTORS` |
+| **Shuffle com pesos** | `weightedShuffle` | Desligada | nenhuma |
 
 Pesquisar o nome de uma chave nas configurações leva até ela.
 
@@ -28,7 +29,7 @@ Pesquisar o nome de uma chave nas configurações leva até ela.
 
 ## Onde as configurações ficam
 
-As chaves são salvas juntas na configuração de aplicativo `features`, um objeto JSON de booleanos. Só valores diferentes do padrão são armazenados. Uma chave ausente, um objeto vazio ou um valor ilegível significam o padrão: tudo desligado.
+As chaves são salvas juntas na configuração de aplicativo `features`, um objeto JSON de booleanos. Só valores diferentes do padrão são armazenados. Uma chave ausente, um objeto vazio ou um valor ilegível significam o padrão: tudo desligado, exceto **Recuperar mensagens de chat excluídas**.
 
 O servidor mantém uma cópia em memória para que verificar chaves não acrescente leituras em caminhos frequentes, como chamadas a provedores e varreduras de lorebook. Salvar em Settings, ou qualquer escrita na linha `features`, atualiza a cópia imediatamente.
 
@@ -74,7 +75,7 @@ Desligada: nada é registrado, e o editor de lorebooks esconde as estatísticas 
 
 Identificador: `messageTrash`. Sem variável de ambiente.
 
-Ligada: as mensagens de chat excluídas vão para a aba **Trash** (lixeira) da busca do chat. Use **Restore** (restaurar) ali em até 30 dias; depois disso, elas são removidas de vez. As mensagens de Game e as exclusões por rollback continuam permanentes.
+Ligada (o padrão): as mensagens de chat excluídas vão para a aba **Lixeira** da busca do chat, e o aviso **Mensagem movida para a lixeira** oferece **Desfazer**. Use **Restaurar** na aba Lixeira em até 30 dias; depois disso, elas são removidas de vez. As mensagens de Game e as exclusões por rollback continuam permanentes.
 
 Desligada: as mensagens excluídas são removidas na hora.
 
@@ -88,13 +89,21 @@ Desligado: um novo lorebook começa com **Vetores** desativados. As palavras-cha
 
 A opção decide apenas o valor inicial dos lorebooks criados sem um: **Criar lorebook** (que mostra o botão liga/desliga para você poder alterá-lo para aquele lorebook), importações cujo arquivo não tem configuração própria e lorebooks feitos pelo Game Mode ou pelo Lorebook Keeper. Os lorebooks existentes mantêm a própria configuração. Os lorebooks que a Professor Mari cria já começam com **Vetores** ativados.
 
+### Shuffle com pesos
+
+Identificador: `weightedShuffle`. Sem variável de ambiente.
+
+Ligada: cada modelo no grupo de Shuffle tem um peso, e um modelo com peso maior é escolhido com mais frequência. Os campos de peso aparecem ao lado dos modelos na lista de Shuffle do seletor de modelos de um chat. Veja [Escolha alguns modelos com mais frequência](../connections/organizing-connections.md#pick-some-models-more-often).
+
+Desligada: todos os modelos do grupo têm a mesma chance, como antes. Os pesos salvos são mantidos.
+
 <a id="precedence"></a>
 
 ## Precedência
 
 1. **Variável de ambiente.** Quando definida, prevalece sobre a chave salva, tanto para ligar quanto desligar. Settings mostra a chave bloqueada com o nome da variável. Um valor vazio conta como não definido.
 2. **Chave salva.** O valor salvo em Configurações > Avançado > Lorebooks.
-3. **Padrão.** Desligada.
+3. **Padrão.** Desligada, exceto **Recuperar mensagens de chat excluídas**, que fica ligada.
 
 | Variável | Controla | Valores |
 | --- | --- | --- |

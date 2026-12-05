@@ -129,7 +129,7 @@ Mari는 직접 만든 테마만 수정합니다. 시작용 테마는 읽기 전�
 
 채팅에 별도의 테마를 지정할 수 있습니다.
 
-1. 채팅을 열고 **Chat Settings**를 여세요.
+1. 채팅을 열고 **Chat settings**를 여세요.
 2. **Theme**(테마)에서 테마를 고르세요. **Follow the app**(앱 따르기)은 앱 테마를 사용하고, **Default look (no custom theme)**(기본 모양, 사용자 지정 테마 없음)은 해당 채팅에서 테마를 끕니다.
 3. 캐릭터가 한 명인 채팅에서는 **Use it for every chat with this character**(이 캐릭터의 모든 채팅에 사용)를 체크하면 해당 캐릭터의 테마가 됩니다.
 
@@ -221,9 +221,9 @@ Marinara에는 사용자 지정 CSS를 넣는 방법이 두 가지 있으며, �
 
 ## 채팅 창과 드로어 꾸미기
 
-컴퓨터에서 **Chat Settings**(채팅 설정)는 이동 가능한 창으로 열립니다. 펼치고 접는 섹션을 **드로어**라고 합니다. 드로어를 별도 창으로 꺼낸 뒤 작은 이동 버튼으로 최소화할 수 있습니다. 이 버튼을 **버블**이라고 합니다.
+컴퓨터에서 **Chat settings**(채팅 설정)는 이동 가능한 창으로 열립니다. 펼치고 접는 섹션을 **드로어**라고 합니다. 드로어를 별도 창으로 꺼낸 뒤 작은 이동 버튼으로 최소화할 수 있습니다. 이 버튼을 **버블**이라고 합니다.
 
-Game controls, Session, Volume, Game Assets, 연결된 채팅과 패키지 컨트롤 등 다른 채팅 도구도 이 창과 버튼을 사용합니다. 휴대폰에서는 대부분의 창이 화면 너비의 패널로 열립니다. Echo Chamber는 이동과 크기 조절이 가능한 작은 창으로 유지됩니다. Chat Settings에서 꺼낸 도구는 이동 가능한 점 세 개짜리 **Chat tools**(채팅 도구) 메뉴에 모이며, 트래커 버튼은 별도로 유지됩니다.
+Game controls, Session, Volume, Game Assets, 연결된 채팅과 패키지 컨트롤 등 다른 채팅 도구도 이 창과 버튼을 사용합니다. 휴대폰에서는 대부분의 창이 화면 너비의 패널로 열립니다. Echo Chamber는 이동과 크기 조절이 가능한 작은 창으로 유지됩니다. Chat settings에서 꺼낸 도구는 이동 가능한 점 세 개짜리 **Chat tools**(채팅 도구) 메뉴에 모이며, 트래커 버튼은 별도로 유지됩니다.
 
 아래의 클래스, 데이터 속성, 변수로 이 요소를 함께 꾸밀 수 있습니다. 테마의 규칙은 `!important` 없이 기본값을 덮어씁니다.
 
@@ -235,7 +235,7 @@ Game controls, Session, Volume, Game Assets, 연결된 채팅과 패키지 컨�
 | 제목 표시줄 | `.mari-window__header` |
 | 제목과 아이콘 | `.mari-window__title-row` |
 | 제목 | `.mari-window__title` |
-| 제목 표시줄 버튼(Reset View, 즐겨찾는 배치의 별, Tracker Panel, 고정, 잠금, 닫기, 되돌려 놓기) | `.mari-window__controls`(각 버튼은 `.mari-window__control`) |
+| 제목 표시줄 버튼(Reset view, 즐겨찾는 배치의 별, Tracker Panel, 고정, 잠금, 닫기, 되돌려 놓기) | `.mari-window__controls`(각 버튼은 `.mari-window__control`) |
 | 창 내용 | `.mari-window__body` |
 | 크기 조절 가장자리와 모서리 | `.mari-window__resize-handle` |
 | 포인터나 포커스가 창 안에 있을 때 보이는 모서리 표시 | `.mari-window__resize-grip` |
@@ -249,7 +249,7 @@ Game controls, Session, Volume, Game Assets, 연결된 채팅과 패키지 컨�
 | 최소화한 창의 버튼(버블) | `.mari-window-bubble` |
 | 아이콘 대신 버블에 표시되는 실시간 요약(World State의 배너) | `.mari-window-bubble__banner` |
 | 끌고 있는 버블이 다른 버블과 나란히 맞춰질 때 보이는 선 | `.mari-window-snap-guide` |
-| 에이전트 실행 중에 보이는 점(Chat Settings 버튼, Trackers 창) | `.mari-agents-running-dot` |
+| 에이전트 실행 중에 보이는 점(Chat settings 버튼, Trackers 창) | `.mari-agents-running-dot` |
 
 ### 데이터 속성
 
@@ -258,7 +258,7 @@ Game controls, Session, Volume, Game Assets, 연결된 채팅과 패키지 컨�
 - `data-presentation`은 컴퓨터 창에서 `"window"`, 휴대폰 패널에서 `"sheet"`입니다.
 - 창이 고정되거나 잠겨 있으면 `data-pinned`와 `data-locked`는 `"true"`입니다.
 - `data-window-control`은 제목 표시줄 버튼의 이름으로 `"pin"`, `"lock"`, `"close"`, `"put-back"`을 사용합니다. 눌린 고정이나 잠금 버튼에는 `aria-pressed="true"`도 있습니다.
-- `data-chat-settings-control`은 Chat Settings의 추가 제목 표시줄 버튼을 구분합니다. `"reset-view"`, `"favorite-layout"`, `"tracker-panel"`입니다. 현재 배치가 저장한 즐겨찾기와 같으면 별 아이콘이 채워지고 `aria-pressed="true"`가 됩니다.
+- `data-chat-settings-control`은 Chat settings의 추가 제목 표시줄 버튼을 구분합니다. `"reset-view"`, `"favorite-layout"`, `"tracker-panel"`입니다. 현재 배치가 저장한 즐겨찾기와 같으면 별 아이콘이 채워지고 `aria-pressed="true"`가 됩니다.
 - 각 크기 조절 손잡이의 `data-edge`는 `"n"`, `"s"`, `"e"`, `"w"`, `"ne"`, `"nw"`, `"se"`, `"sw"`입니다.
 - 열린 드로어의 `.mari-drawer__header` 안에 있는 토글 버튼에는 `aria-expanded="true"`가 있습니다.
 - `data-drawer-control="pop-out"`은 드로어의 별도 창 버튼을 표시합니다.
@@ -267,9 +267,9 @@ Game controls, Session, Volume, Game Assets, 연결된 채팅과 패키지 컨�
 - 드로어가 별도 창에 표시되면 창과 그 안의 드로어에 모두 `data-detached`가 `"true"`로 설정됩니다. 꺼낸 드로어의 창 이름은 `data-window="drawer:<window>:<drawer>"`이며, 예를 들면 `data-window="drawer:chat-settings:chat-name"`입니다. `data-drawer-host`는 원래 들어 있던 창의 이름입니다.
 - 드로어 제목을 끌고 있는 동안 드로어의 `data-dragging`은 `"true"`입니다. 꺼낸 드로어를 되돌릴 창 위에 올려 두면 그 창의 `data-drop-target`이 `"true"`가 됩니다.
 - 버블에는 해당 창의 `data-window`와 `data-minimized="true"`가 있습니다. 예를 들면 `.mari-window-bubble[data-window="control:volume"]`입니다. 컨트롤 창의 이름은 `control:game`, `control:session`, `control:volume`, `control:assets`, `control:connected-chat`, `control:package:<package>`, `control:beholder:<package>`입니다. 버블을 끌고 있는 동안 `data-dragging`은 `"true"`입니다. 최소화한 World State 트래커처럼 아이콘 대신 실시간 요약을 보여 주는 버블에는 `data-banner="true"`가 있으며, 요약 너비만큼 넓어집니다.
-- 잠긴 버블에는 `data-locked="true"`가 있으며 Chat Settings 버튼도 마찬가지입니다. 창을 열 수는 있지만, 창의 잠금을 풀기 전까지 옮길 수 없습니다. `.mari-window-bubble[data-locked="true"]`로 이 버튼의 모양을 구분할 수 있습니다.
+- 잠긴 버블에는 `data-locked="true"`가 있으며 Chat settings 버튼도 마찬가지입니다. 창을 열 수는 있지만, 창의 잠금을 풀기 전까지 옮길 수 없습니다. `.mari-window-bubble[data-locked="true"]`로 이 버튼의 모양을 구분할 수 있습니다.
 - 휴대폰에서는 창과 조금 더 큰 버블에 모두 `data-presentation="sheet"`가 있습니다. Tracker Panel의 버블은 `.mari-window-bubble[data-tracker-panel-toggle="bubble"]`입니다.
-- Chat Settings 버튼도 버블입니다. `.mari-window-bubble[data-chat-settings-button]`이며 Chat Settings가 열려 있으면 `data-open="true"`가 있습니다.
+- Chat settings 버튼도 버블입니다. `.mari-window-bubble[data-chat-settings-button]`이며 Chat settings가 열려 있으면 `data-open="true"`가 있습니다.
 - 밖으로 꺼낸 섹션은 원래 창을 가리키는 `data-drawer-host`가 있는 버블로 최소화됩니다. 그 창의 **Put back**(되돌려 놓기) 버튼은 `[data-window-control="put-back"]`입니다.
 
 ### 변수

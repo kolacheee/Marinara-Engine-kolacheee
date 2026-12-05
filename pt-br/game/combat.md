@@ -1,6 +1,6 @@
 # Game Mode: combate
 
-O combate no Game Mode tem dois tipos: batalhas **Turn-Based** (por turnos), com menus, e batalhas **Tactical** (táticas), em grade. Você escolhe entre eles em **Combat Preference** (preferência de combate), na etapa **World** (mundo) do assistente de configuração. Para mudar depois, abra **Chat Settings** (configurações do chat) e expanda **Combat Style** (estilo de combate). Ali, escolha um **Battle system** (sistema de batalha). Um conjunto de regras que conduz as próprias lutas pode limitar as opções. O Game Master (GM, a IA que conduz o jogo) monta o encontro e narra o resultado. Marinara resolve as ações de batalha com uma matemática de dados fixa, então a IA nunca decide quem acerta.
+O combate no Game Mode tem dois tipos: batalhas **Turn-Based** (por turnos), com menus, e batalhas **Tactical** (táticas), em grade. Você escolhe entre eles em **Combate**, dentro de **Mundo**, na página de configuração **Novo jogo**. Para mudar depois, abra **Configurações do chat** e expanda **Combat Style** (estilo de combate). Ali, escolha um **Battle system** (sistema de batalha). Um conjunto de regras que conduz as próprias lutas pode limitar as opções. O Game Master (GM, a IA que conduz o jogo) monta o encontro e narra o resultado. Marinara resolve as ações de batalha com uma matemática de dados fixa, então a IA nunca decide quem acerta.
 
 ## Começar um encontro
 
@@ -37,7 +37,7 @@ Em uma batalha Turn-Based, **Registro de combate** descreve cada golpe em uma fr
 
 A linha simples aparece primeiro e é substituída pela descrição logo depois. Marinara pede a rodada inteira em uma solicitação, não uma por golpe. As frases vêm da primeira fonte disponível:
 
-1. O modelo integrado, que roda de graça no seu computador. Veja [Configuração do modelo integrado](../connections/local-model.md).
+1. Sidecar, o modelo integrado que roda de graça no computador em que Marinara está rodando. Veja [Configuração do Sidecar](../connections/local-model.md).
 2. O **Conexão dos efeitos de cena** do jogo.
 3. Frases escritas pela própria Marinara sem custo.
 
@@ -67,13 +67,9 @@ Se o tabuleiro mostrar **Resolving…**, espere um momento. **Restart** (reinici
 
 Quem age e quando depende de **Turn order** (ordem dos turnos). Veja [Ordem dos turnos](#turn-order). Os tabuleiros feitos à mão e as regras de terreno estão em [Batalhas táticas e terreno](#tactical-battles-and-terrain).
 
-<a id="battles-in-an-mrpg-game"></a>
-
 ## Batalhas numa partida MRPG
 
 Numa partida com classes MRPG, cada integrante da equipe luta com a classe ativa: os status e as habilidades dela e o equipamento na ficha do personagem (veja [Classes MRPG](mrpg-classes.md)). Os oponentes lutam por categoria: capanga, padrão, elite ou chefe. Um painel ao lado da luta mostra quem age em seguida, a classe, o nível, a fileira e os recursos de cada combatente e, no fim, o que a equipe ganhou.
-
-<a id="turns-skills-and-resources"></a>
 
 ### Turnos, habilidades e recursos
 
@@ -82,8 +78,6 @@ Numa partida com classes MRPG, cada integrante da equipe luta com a classe ativa
 - **Defender.** Aumenta a Defesa pela metade até o próximo turno do combatente e recupera mais Stamina.
 - **Munição e elementos.** Um Marksman carrega um tipo de munição, e um Channeler canaliza um elemento, pelo painel ao lado da luta. Trocar qualquer um dos dois é grátis. Se você não mexer nisso, a IA escolhe a melhor opção para o alvo.
 
-<a id="hitting-and-damage"></a>
-
 ### Acertos e dano
 
 - **Chance de acertar** aumenta com a Habilidade e a Sorte do atacante e diminui com a Velocidade e a Sorte do alvo. Nunca cai abaixo de 25%.
@@ -91,21 +85,15 @@ Numa partida com classes MRPG, cada integrante da equipe luta com a classe ativa
 - **Dano.** Um ataque com arma causa a Força mais o poder do ataque, menos a Defesa do alvo. Uma magia ou um golpe com cajado, varinha ou foco usa Magia contra Resistência. O poder aumenta um pouco com o nível, como aconteceria com equipamento melhor.
 - **Tipos de dano.** Todo acerto tem um tipo: corte, perfuração ou impacto para armas; um elemento (fogo, gelo, raio, vento, madeira, terra, água ou metal); ou luz ou escuridão. Um inimigo pode ser fraco contra um tipo (recebe metade a mais), resistente a ele (recebe metade), imune a ele ou capaz de absorvê-lo. Uma fraqueza ou resistência aparece no inimigo depois que um acerto a revela, e a equipe se lembra dela para todos os inimigos daquele tipo. As fraquezas elementais dos inimigos seguem o ciclo das cinco fases, no qual cada elemento supera o seguinte: madeira separa terra, terra represa água, água apaga fogo, fogo derrete metal e metal corta madeira.
 
-<a id="rows"></a>
-
 ### Fileiras
 
 Uma batalha Turn-Based tem uma fileira da frente e uma de trás em cada lado. Um golpe corpo a corpo contra a fileira de trás causa metade do dano, nos dois sentidos, enquanto ataques à distância e magias causam dano integral em qualquer fileira. Quando ninguém ocupa a fileira da frente de um lado, a fileira de trás passa a ser a da frente. Cada classe tem uma fileira padrão, e você pode mudar a de um personagem na aba **Status** da ficha dele. As batalhas Tactical não têm fileiras: as posições no tabuleiro decidem quem alcança quem.
-
-<a id="taunts-yielding-and-taming"></a>
 
 ### Provocações, rendição e doma
 
 - **Provoke.** A habilidade Provoke de um Sentinel faz todos os inimigos atacarem o Sentinel por 2 turnos. Num tabuleiro, um inimigo que não consegue alcançá-lo se aproxima o máximo possível e se prepara no lugar de atacar.
 - **Rendição.** Um inimigo inteligente que está perdendo pode se render ou fugir. Quando restam apenas inimigos que se renderam, a luta oferece **Spare them** (poupá-los) ou **Finish them** (dar cabo deles). De qualquer forma, a equipe recebe o loot e a experiência deles. Um inimigo que carrega um tesouro e foge escapa com o prêmio.
 - **Doma.** Um Tracker pode domar uma fera selvagem com menos de 30% de HP. Ela sai da luta e se torna uma companheira, mantida mesmo que a equipe perca a luta depois.
-
-<a id="after-the-fight"></a>
 
 ### Depois da luta
 
@@ -130,13 +118,11 @@ Para mudar de ideia, pressione **Resume** (retomar). Isso descarta a interrupç�
 
 O GM pode acionar um Quick-Time Event (QTE) em momentos rápidos, como desviar de um golpe ou perseguir alguém. O overlay mostra uma barra de contagem regressiva que encolhe, o aviso **React quickly!** (reaja rápido!) e um botão numerado para cada opção. Clique na ação que você quer antes de o tempo acabar para ganhar um bônus. Quanto mais rápida a reação, maior o bônus. Se o tempo acabar, você leva uma penalidade. Um QTE não usa dados.
 
-Para jogar com leitor de tela ou sem limite de tempo, desligue os QTEs: desative **Quick Time Events** na etapa **Features** (recursos) do assistente.
+Para jogar com leitor de tela ou sem limite de tempo, desligue os QTEs: desative **Eventos de reação rápida** na página de configuração, em **Mais opções → Recursos**.
 
 ## Combate no celular
 
 No celular, os botões de ação ficam fixos na parte de baixo da tela. Os painéis que não cabem vão para uma gaveta que sobe de baixo, com quatro abas: **Party** (os integrantes e a vida deles), **Boss Mechanics** (as regras especiais da luta), **Dialogue** (as falas de batalha dos combatentes) e **Combat Log** (o registro rodada a rodada). Toque em uma aba para abrir a gaveta dela. Toque fora da gaveta ou no botão de fechar dela para fechá-la.
-
-<a id="how-combat-math-works"></a>
 
 ## Como funciona a matemática do combate
 
@@ -155,11 +141,9 @@ Cada rodada é decidida por uma matemática de dados fixa, e não pela IA. Assim
 
 **Dano.** No acerto, o dano-base vem do atributo de Ataque do atacante e cresce com o nível. Somam-se dados d6 extras, e combatentes de nível mais alto rolam mais deles. Um acerto crítico multiplica o total por 1,5. Em seguida, a Defesa do defensor bloqueia desse dano até 40 por cento do próprio valor.
 
-<a id="difficulty-scaling"></a>
-
 ### Ajuste pela dificuldade
 
-Numa partida Legacy, o dano é então ajustado pela **Difficulty** que você definiu no assistente de configuração. Os modificadores de clima e de efeitos de status entram depois disso. O multiplicador vale só para os ataques dos inimigos, então uma partida mais difícil faz os inimigos baterem mais forte, enquanto o dano da sua equipe continua o mesmo.
+Numa partida Legacy, o dano é então ajustado pela **Difficulty** que você definiu na página de configuração. Os modificadores de clima e de efeitos de status entram depois disso. O multiplicador vale só para os ataques dos inimigos, então uma partida mais difícil faz os inimigos baterem mais forte, enquanto o dano da sua equipe continua o mesmo.
 
 | Dificuldade | Multiplicador do dano inimigo |
 | --- | --- |
@@ -194,8 +178,6 @@ O que cai depende do seu cenário. Em uma partida cujo conjunto de regras tem ta
 
 ## Referência: batalhas táticas
 
-<a id="tactical-battles-and-terrain"></a>
-
 ### Batalhas táticas e terreno
 
 Não há configurações de campo de batalha para preencher ao criar uma partida. Cada luta recebe um tabuleiro próprio, gerado a partir de uma nova semente e da descrição breve do GM para a cena. O GM fornece o ambiente, a formação e uma descrição breve do terreno, que pode pedir áreas de terreno e barreiras perto do centro ou de uma borda. Marinara cria as casas exatas e as posições iniciais. O campo de batalha aceito fica salvo, então recarregar a página restaura esse tabuleiro.
@@ -219,8 +201,6 @@ Unidades com uma capacidade estabelecida de voo ou teletransporte se movem de ou
 
 Os dois modos especiais usam a capacidade de movimento atual e a distância em linha reta (não diagonal) entre casas. Eles mantêm os bônus de defesa e esquiva do terreno de destino e ignoram a altura. A altitude de uma unidade voadora, tetos, custos específicos de magias e exigências de visão específicas de magias não são representados. A invocação ainda não faz parte do combate próprio do Marinara.
 
-<a id="turn-order"></a>
-
 ### Ordem dos turnos
 
 Uma batalha Tactical organiza os turnos de uma de duas formas:
@@ -228,9 +208,7 @@ Uma batalha Tactical organiza os turnos de uma de duas formas:
 - **One at a time, by initiative** (um por vez, por iniciativa): cada unidade recebe um lugar em uma ordem rolada, e só a unidade da vez pode agir. O tabuleiro mostra a ordem.
 - **Your whole party, then the enemies** (toda a sua equipe, depois os inimigos): cada unidade da equipe pode agir, e depois acontece a fase inimiga. As partidas VN usam esta forma.
 
-Para mudar, abra **Chat Settings**, expanda **Combat Style** e escolha uma **Turn order**. A opção aparece enquanto o **Battle system** é Tactical, a menos que o conjunto de regras da partida conduza as próprias lutas. A mudança vale a partir da próxima batalha. Uma batalha em andamento mantém a ordem dela.
-
-<a id="sight-cover-and-height"></a>
+Para mudar, abra **Configurações do chat**, expanda **Combat Style** e escolha uma **Turn order**. A opção aparece enquanto o **Battle system** é Tactical, a menos que o conjunto de regras da partida conduza as próprias lutas. A mudança vale a partir da próxima batalha. Uma batalha em andamento mantém a ordem dela.
 
 ### Visão, cobertura e altura
 

@@ -4,32 +4,30 @@ Une entrée, c'est un fait dans un lorebook (un recueil de faits sur ton univers
 
 Avant de commencer : crée un lorebook et ouvre-le. Voir [Vue d'ensemble des lorebooks](overview.md).
 
-## L'onglet Entries
+## La liste des entrées
 
-Ouvre un lorebook depuis le panneau **Lorebooks**. L'éditeur a deux onglets, **Overview** (vue d'ensemble) et **Entries** (entrées). Clique sur **Entries** pour afficher la liste. Le badge de l'onglet indique combien d'entrées tu as.
+Ouvre un lorebook depuis **Bibliothèque → Lorebooks**. Le lorebook s'ouvre sous forme de page : les entrées sont listées à gauche sous **Entrées**, et celle que tu choisis s'ouvre à droite (sur téléphone ou tablette à la verticale, sur sa propre page). Il n'y a pas d'onglets.
 
-La barre d'outils propose ces contrôles.
+Au-dessus de la liste :
 
 - **Search entries…** filtre par nom, par clés ou par contenu.
-- Le menu de tri propose **Order**, **Entries**, **Name A→Z**, **Name Z→A**, **Tokens ↓**, **Keys ↓**, **Fired ↓**, **Newest** et **Oldest**. Les options ↓ trient du plus grand au plus petit.
+- **Ordre du prompt** ouvre le menu de tri : **Ordre du prompt**, **Entrées**, **Nom A→Z**, **Nom Z→A**, **Tokens ↓**, **Clés ↓**, **Déclenchements ↓**, **Plus récents** et **Plus anciens**. Les options ↓ trient du plus grand au plus petit.
 - **Select** (sélectionner) active la sélection multiple, pour copier, déplacer ou supprimer plusieurs entrées.
-- **Add Folder** (ajouter un dossier) crée un dossier (voir [Les dossiers d'entrées](#entry-folders)).
-- **Add Entry** (ajouter une entrée) ajoute une entrée vide en haut de la liste.
+- **Nouveau dossier** crée un dossier (voir [Les dossiers d'entrées](#entry-folders)).
+- **Nouvelle entrée** ajoute une entrée vide et l'ouvre.
 
-Sous la barre d'outils, une ligne affiche le nombre d'entrées, le nombre de dossiers et le total estimé, en tokens (de petits morceaux de texte), du contenu de toutes les entrées.
+Le haut de la page affiche le nombre d'entrées et le total estimé, en tokens, du contenu de toutes les entrées.
 
 ## Ajouter et modifier une entrée
 
-1. Clique sur **Add Entry**. Une nouvelle ligne apparaît.
-2. Saisis un nom dans la ligne. Chaque entrée doit en avoir un. Le nom te sert à toi et à la recherche, pas à l'IA.
-3. Clique sur la ligne, ou sur sa flèche. Un panneau s'ouvre sous la ligne avec tous les champs.
-4. Saisis une clé dans **Primary Keys** (clés principales) et appuie sur <kbd>Enter</kbd>. Écris ensuite le texte destiné à l'IA dans **Content** (contenu). Voir [Contenu et clés](#content-and-keys).
+1. Clique sur **Nouvelle entrée**. Une nouvelle entrée nommée **Nouvelle entrée** s'ouvre dans l'éditeur d'entrée.
+2. Saisis un nom dans **Nom**. Chaque entrée doit en avoir un. Le nom te sert à toi et à la recherche, pas à l'IA.
+3. Saisis une clé dans **Clés principales** et appuie sur <kbd>Enter</kbd>. Écris ensuite le texte destiné à l'IA dans **Contenu**. Voir [Contenu et clés](#content-and-keys).
+4. Clique sur **Enregistrer** en haut. Tant que tu ne le fais pas, le haut affiche **Modifications non enregistrées**. Si tu pars sans enregistrer, Marinara te demande d'abord de choisir : **Enregistrer**, **Ne pas enregistrer** ou **Continuer à modifier**.
 
-Les modifications s'enregistrent d'elles-mêmes. Le tiroir affiche **Autosaving…**, puis **Saving…**, puis **Saved automatically**. Si un enregistrement échoue, ton texte reste en place et Marinara réessaie à ta modification suivante.
+Pour copier une entrée, clique sur **Dupliquer l'entrée** en bas de l'éditeur d'entrée. Pour la supprimer, clique sur **Supprimer** au même endroit et confirme.
 
-Pour copier une entrée, clique sur **Duplicate entry** (dupliquer l'entrée) sur sa ligne. Pour la supprimer, clique sur **Delete entry** (supprimer l'entrée) et confirme. Sur un ordinateur, ces boutons apparaissent quand tu passes le pointeur sur la ligne.
-
-<a id="content-and-keys"></a>
+Dans la disposition classique, les entrées sont des lignes dans l'onglet **Entrées**. Clique sur **Ajouter une entrée**, saisis un nom dans la ligne, puis clique dessus pour ouvrir ses champs. Ces modifications s'enregistrent d'elles-mêmes : la ligne affiche **Enregistrement automatique…**, puis **Enregistrement…**, puis **Enregistré automatiquement**. Si un enregistrement échoue, ton texte reste en place et Marinara réessaie à ta modification suivante.
 
 ### Contenu et clés
 
@@ -109,7 +107,7 @@ Les entrées qui partagent un même nom sont réunies dans l'ordre défini par *
 
 ## Probabilité et déclenchement
 
-**Probability** (probabilité) est la chance qu'une entrée parte quand ses clés correspondent. La valeur par défaut est 100 %. Règle-la sur 25 % pour une chance sur quatre à chaque fois.
+**Probabilité** est la chance qu'une entrée se déclenche quand ses clés correspondent. La valeur par défaut est 100 %. Règle-la sur 25 % pour une chance sur quatre à chaque fois. Quand une entrée correspondait lors de la dernière réponse mais a perdu son tirage, **Contexte actif** dans **Réglages du chat** la liste sous "ont perdu leur tirage au sort à la dernière réponse", avec sa probabilité et les clés correspondantes. Le **Test de mots-clés** et l'analyseur ne font pas de tirage, donc ils la montrent comme déclenchée.
 
 Les champs **Timing** (déclenchement) règlent le comportement sur plusieurs messages. Au départ, les quatre ne sont pas définis, c'est-à-dire désactivés.
 
@@ -120,9 +118,7 @@ Les champs **Timing** (déclenchement) règlent le comportement sur plusieurs me
 | **Delay** | Elle ne peut pas partir avant ce nombre de messages dans le chat. | Un rebondissement réglé sur 20 reste caché au début. |
 | **Ephemeral** | Elle se désactive d'elle-même après ce nombre d'activations. 0 signifie illimité. | Une note d'introduction réglée sur 1 part une seule fois. |
 
-**Sticky**, **Cooldown** et **Delay** comptent des messages. **Ephemeral** compte des activations.
-
-<a id="decision-activation"></a>
+**Persistant**, **Temps de recharge** et **Délai** comptent des messages. **Éphémère** compte des activations. Régénérer une réponse (un nouveau swipe) ne compte pour aucun d'eux. Régénérer la dernière réponse fait partir son nouveau swipe de l'état des compteurs avant cette réponse, à condition que cet état ait été enregistré avec elle, et le chat conserve l'état du swipe que tu consultes. Toute autre régénération conserve l'état actuel des compteurs du chat : une réponse antérieure ou une réponse sans état enregistré (une réponse enregistrée avant la mise en place de cet enregistrement, ou une réponse après la première d'un tour qui en a enregistré plusieurs, comme les réponses suivantes d'un chat de groupe). Supprimer une réponse revient à l'état des compteurs qui la précédait.
 
 ## Activation par Decision
 
@@ -218,7 +214,7 @@ Quand **Recursive** (récursif) est activé, Marinara réanalyse le contenu dév
 
 ## L'outil Keyword test
 
-Le panneau **Keyword test** (test de mots-clés), en haut de l'onglet **Entries**, vérifie tes clés sans chat.
+Le panneau **Test de mots-clés** vérifie tes clés sans chat. Ouvre-le avec **Test de mots-clés** au-dessus de la liste des entrées (dans la disposition classique, en haut de l'onglet **Entrées**).
 
 1. Déplie **Keyword test**.
 2. Colle un paragraphe d'exemple ou quelques messages dans le champ.
@@ -226,8 +222,6 @@ Le panneau **Keyword test** (test de mots-clés), en haut de l'onglet **Entries*
 Les entrées qui correspondraient reçoivent un liseré vert et une pastille **Would activate**. Les entrées **Constant** reçoivent une pastille **Always active**. Une ligne de décompte indique combien d'entrées activées se déclencheraient. L'interrupteur **Include other lorebooks** (inclure les autres lorebooks) vérifie aussi les entrées activées de tes autres lorebooks.
 
 Le test ignore le déclenchement, la probabilité, les filtres de personnage et de persona, et la correspondance par le sens : un vrai chat peut donc encore différer.
-
-<a id="entry-folders"></a>
 
 ## Les dossiers d'entrées
 
@@ -249,7 +243,7 @@ Les dossiers ne s'affichent comme des groupes que si tu tries par **Order** sans
 | Une entrée ne part jamais. | Donne-lui des clés ou passe-la en **Constant**. Vérifie que le lorebook est activé et actif dans le chat. |
 | Une clé fonctionnait, puis a cessé. | Marinara n'analyse que les derniers messages (**Scan Depth**, profondeur d'analyse, 2 par défaut). Augmente **Scan Depth**, ajoute du **Sticky**, ou passe l'entrée en **Constant**. |
 | Une entrée part dans les mauvaises scènes. | Utilise **Whole Words**, des clés secondaires **Selective**, ou un filtre de personnage. |
-| Du lore important est écarté. | Donne-lui un **Order** plus bas ou augmente le **Token Budget**. **Active Context** (contexte actif), dans **Chat Settings** (réglages du chat), montre ce qui a été écarté, et pourquoi. Voir [Budgets de tokens et récursivité des lorebooks](token-budgets.md). |
+| Du lore important est écarté. | Donne-lui un **Ordre** plus bas ou augmente le **Budget de tokens**. **Contexte actif**, dans **Réglages du chat**, montre ce qui a été écarté, et pourquoi. Voir [Budgets de tokens et récursivité des lorebooks](token-budgets.md). |
 | L'IA ignore une entrée. | Vérifie dans **Active Context** qu'elle s'est bien activée. Un fait loin du dernier message pèse moins qu'un fait placé près du dernier message avec **@ Depth**. |
 
 ## Guides associés

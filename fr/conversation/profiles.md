@@ -2,16 +2,16 @@
 
 Chaque personnage et chaque persona a un petit profil de style application de chat pour le mode Conversation : un nom d'affichage, une bio "à propos de moi" et une instruction de comportement. Ces champs ne servent jamais en mode Roleplay ni en Game Mode.
 
-Ce n'est pas un profil de réglages (un ensemble enregistré d'options de chat, voir [Profils de réglages](../chats/settings-profiles.md)). Tu découvres le mode ? Lis d'abord [Mode Conversation : premiers pas](getting-started.md). Une persona est la fiche de personnage qui te représente.
+Ce n'est pas une configuration de chat (un ensemble enregistré d'options de chat, voir [Configurations de chat](../chats/settings-profiles.md)). Tu découvres le mode ? Lis d'abord [Mode Conversation : premiers pas](getting-started.md). Un persona est la fiche de personnage qui te représente.
 
 ## Où se trouvent ces champs
 
-Les champs sont dans un onglet nommé **Convo**.
+Les champs se trouvent dans la partie **Profil Conversation** de l'éditeur.
 
 1. Ouvre le personnage dans le **Character Editor** (éditeur de personnage), ou la persona dans le **Persona Editor** (éditeur de persona). Pour y aller, ouvre **Library** > **Characters** (Bibliothèque > Personnages) ou **Library** > **Personas** (Bibliothèque > Personas), puis clique sur la fiche (voir [Créer et modifier des personnages](../characters/creating-and-editing-characters.md) et [Personas utilisateur](../characters/personas.md)).
-2. Clique sur l'onglet **Convo**.
+2. Sous **Sur cette fiche** (**Sur ce persona** pour un persona), clique sur **Profil Conversation**.
 
-L'onglet contient **Convo Display Name**, **About Me** et **Convo Behavior**. Sur un personnage, il a aussi **Weekly schedule** (avec **Edit schedule** ou **Create schedule**, voir [emplois du temps](schedules.md)). Les directives pour les selfies de ce personnage se trouvent maintenant dans l'onglet **Images**, sous **Selfie instructions** (instructions pour les selfies) (voir [Selfies](selfies.md)).
+Elle contient **Nom affiché en Conversation**, **À propos de moi** et **Comportement en Conversation**. Sur un personnage, elle a aussi **Emploi du temps hebdomadaire** (avec **Modifier l'emploi du temps** ou **Créer un emploi du temps**, voir [emplois du temps](schedules.md)). Les directives pour les selfies de ce personnage se trouvent maintenant dans **Images**, sous **Instructions pour les selfies** (voir [Selfies](selfies.md)).
 
 ## Définir un nom d'affichage
 
@@ -28,6 +28,8 @@ Pour le remplir :
 - Écris-le toi-même. Le bouton emoji de la barre d'outils insère un emoji. **Revert** (rétablir) restaure le texte d'avant ta modification en cours.
 - Sur un personnage enregistré, clique sur le bouton baguette (**Generate About Me from this card**, générer le About Me à partir de cette fiche).
 - Demande à **Professor Mari** sur l'écran Home, par exemple `Write Luna's About Me as a cryptic one-line bio.` Elle lit le profil enregistré, écrit la bio avec la voix de cette personne et l'enregistre. Tu peux garder ou restaurer sa modification dans le flux de relecture habituel.
+
+Sur une fiche avec une [Préparation du joueur](../characters/interactive-onboarding.md#character-questions), **À propos de moi** et **Comportement en Conversation** peuvent utiliser le `{{name}}` d'une question du personnage, pour que chaque chat lise la réponse de son joueur.
 
 Si ça n'a pas marché : le bouton baguette manque sur une fiche pas encore enregistrée. Enregistre d'abord la fiche.
 
@@ -58,7 +60,7 @@ Le **About Me** de la fiche est la valeur par défaut partout. Tu peux définir 
 
 ## Laisser un personnage changer son propre About Me
 
-C'est une option avancée. Un outil nommé `update_about_me` permet à un personnage de modifier sa propre bio pendant un chat. Il est désactivé par défaut. Pour l'utiliser, ouvre **Chat Settings → Function Calling**, active **Enable Tool Use**, puis active l'outil `update_about_me`.
+C'est une option avancée. Un outil nommé `update_about_me` permet à un personnage de modifier sa propre bio pendant un chat. Il est désactivé par défaut. Pour l'utiliser, ouvre **Réglages du chat → Appel de fonctions**, active **Autoriser le modèle à utiliser des outils**, puis ajoute l'outil `update_about_me`.
 
 Le personnage choisit entre deux options. Tu l'approuves d'abord.
 

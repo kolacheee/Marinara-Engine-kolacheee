@@ -1,6 +1,6 @@
 # World Maps: konfiguracja, tworzenie map i podróże
 
-> **Aktualna zgodność:** Ten przewodnik opisuje pakiet World Maps **1.3.1**, który działa z aplikacją Marinara Engine **2.3.5–3.x** na czatach Roleplay i Game. Engine **2.4.1** dodaje oczyszczanie strumienia z dyrektyw ruchu oraz natychmiastowe odświeżenie Lorebooks po przenośnym imporcie. Engine 2.3.5–2.4.0 nadal działa, ale po imporcie wymaga ręcznego odświeżenia Lorebooks.
+> **Aktualna zgodność:** Ten przewodnik opisuje pakiet World Maps **1.8.1**, który działa z aplikacją Marinara Engine **2.5.2-3.x** na czatach Roleplay i Game.
 
 World Maps daje fabule mapę miejsc, które mogą leżeć jedno w drugim, na przykład wybrzeże, miasto, dzielnicę i karczmę. Marinara zawsze wie, gdzie jest drużyna, a AI korzysta z tego, żeby zachować spójność. Żeby wypróbować pakiet: zainstaluj **World Maps** w **Biblioteka → Agenci**, uruchom aplikację ponownie, a potem wykonaj kroki z sekcji [Szybki start](#quick-start).
 
@@ -30,10 +30,11 @@ historię podróży, migawki i powiązania z mapami Game.
 
 ## Przegląd możliwości
 
-World Maps 1.3.1 daje:
+World Maps daje:
 
 - zagnieżdżone regiony, osady, miejsca, budynki, piętra i pomieszczenia, ze ścieżkami nawigacji i jedną wiążącą lokalizacją bieżącą fabuły;
-- widok listy, mapy z pozycjami i uporządkowanych warstw, podróż w górę i w dół hierarchii, bezpośrednie przejścia i trasy na wiele tur;
+- widok listy, mapy z pozycjami i uporządkowanych warstw, podróż w górę i w dół hierarchii, bezpośrednie przejścia;
+- podróż do dowolnego połączonego miejsca, po jednym przystanku na turę albo całą trasą w jednej turze;
 - zweryfikowany ruch i odkrycia ustalane przez twoją ostatnią wiadomość;
 - szablony i wspólne światy zapisane na koncie, które da się podpiąć do czatów Roleplay i Game, ze sprawdzanymi szkicami osobnymi dla każdego czatu;
 - szkice i rozbudowy map tworzone przez AI, jawne opisy, prywatną pamięć modelu oraz wiedzę o świecie przypisaną do dokładnego miejsca;
@@ -47,7 +48,7 @@ Dostępne cele podróży trafiają do kontekstu modelu. Przy włączonych wybora
 
 Biblioteka zawiera dwa zasoby wielokrotnego użytku zapisane na koncie, a każdy
 czat trzyma własną lokalizację bieżącą i własną historię. Nazwa zasobu nie jest
-jego tożsamością: World Maps 1.3.1 dopisuje **(copy)** albo numer, gdy nowo
+jego tożsamością: World Maps dopisuje **(copy)** albo numer, gdy nowo
 zapisany zasób miałby taką samą nazwę jak istniejący.
 
 | Zasób albo stan                | Właściciel                            | Kiedy wybrać                                                                         | Na co wpływają późniejsze zmiany                            |
@@ -69,15 +70,15 @@ wiążącego wspólnego świata.
 
 1. Otwórz **Biblioteka → Agenci**, znajdź **World Maps** w sekcji **Dostępne** i kliknij **Pobierz**. Uruchom aplikację Marinara Engine ponownie, gdy pojawi się prośba, bo pakiet zawiera kod serwera.
 2. Otwórz czat Roleplay lub Game.
-3. Otwórz **Agents → World Maps** (albo globus World Maps, jeśli twoja wersja Engine go ma) i włącz pakiet dla czatu. Da się go też włączyć w sekcji **Chat Settings → Agents** (ustawienia czatu, agenci).
+3. Otwórz **Agents → World Maps** (albo globus World Maps, jeśli twoja wersja Engine go ma) i włącz pakiet dla czatu. Da się go też włączyć w sekcji **Ustawienia czatu → Agents** (ustawienia czatu, agenci).
 4. Utwórz mapę przyciskiem **Use template**, **Create with AI** albo **Build manually**. Do istniejącego czatu można też zaimportować plik mapy.
 5. Sprawdź roboczą hierarchię, wybierz lokalizację startową, włącz przełącznik **Enabled** (włączone) i kliknij przycisk **Save** (zapisanie).
-6. W trakcie czatu otwórz panel **Story map**. Wybierz osiągalny cel podróży i wyślij kolejną turę albo opisz ruch drużyny we własnej wiadomości, żeby pakiet mógł zweryfikować i zapisać dotarcie na miejsce.
+6. W trakcie czatu otwórz panel **Story map**. Wybierz miejsce, kliknij **Step by step** (krok po kroku) albo **Travel now** (podróż teraz) i wyślij kolejną wiadomość. Możesz też opisać ruch drużyny we własnej wiadomości, żeby pakiet mógł zweryfikować i zapisać dotarcie na miejsce.
 7. Opcjonalnie: przypisz lokalizacjom grafiki z galerii albo skorzystaj z sekcji **Location artwork**, żeby przejrzeć i wygenerować brakujące obrazy.
 
 Zastosowanie szablonu, szkicu AI lub zaimportowanego pliku zmienia wyłącznie kopię roboczą w edytorze. Na odpowiedzi wpływa dopiero hierarchia włączona i zapisana.
 
-Jeśli to nie zadziałało, zobacz sekcję [Brakuje pakietu World Maps w panelu Chat Settings](#world-maps-is-missing-from-chat-settings).
+Jeśli to nie zadziałało, zobacz sekcję [Brakuje pakietu World Maps w panelu Ustawienia czatu](#world-maps-is-missing-from-chat-settings).
 
 ## Instalacja i włączenie pakietu
 
@@ -85,8 +86,8 @@ Strona World Maps pokazuje zainstalowaną wersję i gotowość pakietu, bibliote
 
 ### Roleplay
 
-1. Otwórz czat Roleplay i kliknij **Chat Settings**.
-2. Włącz przełącznik **Enable Agents** (włączenie agentów).
+1. Otwórz czat Roleplay i kliknij **Ustawienia czatu**.
+2. Włącz przełącznik **Włącz agentów**.
 3. W sekcji **Tracker Agents** włącz pakiet **World Maps**.
 4. Otwórz edytor **Edit world map** albo bibliotekę **World map library**. W obsługiwanych wersjach Engine tę samą bibliotekę otwiera ikona globusa na górnym pasku na komputerze. Na telefonie użyj globusa w panelu bocznym Chats.
 
@@ -182,7 +183,7 @@ Każde z tych działań odpowiada na inne pytanie:
   wymiany. Usunięcie i ponowne dodanie agenta nie resetuje mapy.
 
 Wymiana pozostaje kopią roboczą do momentu kliknięcia przycisku **Save**. Zapis
-wymiany kasuje zakolejkowany cel podróży albo trasę. Kiedy historia wiadomości
+wymiany kasuje każdą zakolejkowaną podróż. Kiedy historia wiadomości
 odwołuje się już do identyfikatorów lokalizacji, World Maps może odrzucić
 niepowiązaną wymianę, żeby zachować dotychczasowe ścieżki nawigacji. W takim
 wypadku zostań przy niezależnej kopii i rozbuduj albo zarchiwizuj istniejącą
@@ -214,7 +215,7 @@ Każda lokalizacja może mieć:
 - typ Region, Settlement, Place, Building, Floor lub Room;
 - nazwę i ikonę;
 - jawny opis oraz prywatną pamięć modelu;
-- krótkie podsumowanie tego, co widać na miejscu;
+- podsumowanie tego, co widać na miejscu, zapisywane z mapą, ale niewysyłane do modelu (zobacz [Które opisy lokalizacji czyta model](#which-location-text-the-model-reads));
 - powiązania z wpisami lorebooków przypisane do dokładnego miejsca;
 - jedno- lub dwukierunkowe bezpośrednie przejścia do innych lokalizacji;
 - sposób prezentacji lokalizacji podrzędnych: List, Map albo Layers;
@@ -298,7 +299,8 @@ blok kontekstu przestrzennego, a w nim:
 - dokładny identyfikator bieżącej lokalizacji i jej jawny opis;
 - prywatną pamięć modelu dokładnej bieżącej lokalizacji, jeśli została uzupełniona;
 - cele podróży osiągalne w jednym ruchu;
-- ograniczony spis aktywnych znanych lokalizacji wraz z ich dokładnymi identyfikatorami.
+- ograniczony spis aktywnych znanych lokalizacji wraz z ich dokładnymi identyfikatorami;
+- w turze z zakolejkowaną podróżą: trasę przebytą przez drużynę i pozostałe przystanki.
 
 Spis znanych lokalizacji pozwala odpowiedzi rozpoznać dotarcie w inne miejsce
 zapisanego świata. Pobliskie cele podróży mogą też zasilić zwykłą narrację albo
@@ -309,54 +311,48 @@ modelu, grafiki i powiązana z nimi wiedza o świecie nie są dziedziczone. Jeś
 bieżąca lokalizacja to `Tower → Floor 7 → Alchemy Lab`, aktywne są szczegóły
 laboratorium, a wieża i piętro wnoszą do ścieżki nawigacji tylko swoje nazwy.
 
+### Które opisy lokalizacji czyta model
+
+Poza nazwą każda lokalizacja ma trzy pola opisu w panelu **Details** edytora. Podczas fabuły do modelu trafiają tylko dwa z nich.
+
+| Pole | Wysyłane z turami Roleplay i Game | Inne zastosowania |
+| --- | --- | --- |
+| **Public description** | Tak, dla bieżącej lokalizacji | Mapa fabuły, rozbudowa przez AI i automatyczny prompt do grafiki |
+| **Private model memory** | Tak, dla bieżącej lokalizacji | Rozbudowa tej lokalizacji przez AI. Widzi je tylko model. |
+| **Awareness summary** | Nie | Żadne poza edytorem. Szkice AI mogą je wypełniać, a eksport je zachowuje. |
+
+Jeśli pole **Public description** jest puste, model dostaje informację o braku opisu. Nie otrzymuje w zamian podsumowania tego, co widać na miejscu. Wszystko, co model musi wiedzieć, wpisz w **Public description** lub **Private model memory**.
+
 **Private model memory** to zapisana notatka wyłącznie dla AI, a nie pamięć, która
 sama się uzupełnia. Użyj jej do sekretów, nastroju, stałych zagrożeń, lokalnych
-zasad albo faktów, które mają działać tylko w tym dokładnym miejscu. Informacje,
-które muszą dotrzeć do modelu, wpisuj w jawnym opisie albo w prywatnej pamięci
-modelu, a nie licz na samo krótkie podsumowanie.
+zasad albo faktów, które mają działać tylko w tym dokładnym miejscu.
 
 ## Poruszanie się w trakcie fabuły
 
-World Maps obsługuje zakolejkowaną podróż, zaplanowane trasy i zweryfikowane
-dotarcie prowadzone przez użytkownika. Ruch zapisuje się razem z turą, więc
+World Maps przenosi drużynę na dwa sposoby: przez podróż wybraną na mapie i dotarcie opisane w twojej wiadomości. Ruch zapisuje się razem z turą, więc
 lokalizacja podąża za wybraną historią wiadomości i wybranym swipe'em. Ponowne
 uruchomienie aplikacji Marinara Engine nie resetuje celowo lokalizacji bieżącej,
 a przełączenie na inną gałąź wiadomości albo inny swipe przywraca migawkę
 przestrzenną zapisaną razem z tą historią.
 
-### Kolejkowanie wskazanego celu
+### Wybór celu i sposobu podróży
 
-Wybranie celu ustawia ruch w kolejce, ale nie przenosi postaci od razu. Ruch
-zostaje zatwierdzony razem z kolejną wysłaną wiadomością, dzięki czemu
-lokalizacja i tura pozostają zgodne.
+Wybierz miejsce w panelu **Story map** lub na pasku **Story location**, a potem wybierz, jak drużyna tam dotrze:
 
-Cele osiągalne w jednym ruchu to:
+| Przycisk | Co się stanie po wysłaniu kolejnej wiadomości |
+| --- | --- |
+| **Step by step** | Drużyna przesuwa się o jeden przystanek najkrótszą trasą. Każda kolejna wiadomość przesuwa ją o następny przystanek aż do celu. |
+| **Travel now** | Drużyna pokonuje całą trasę i dociera do celu w tej turze. |
 
-- lokalizacja nadrzędna wobec bieżącej;
-- aktywne lokalizacje podrzędne bieżącego miejsca;
-- lokalizacje połączone dostępnym bezpośrednim przejściem.
+Nic się nie przesuwa, dopóki nie wyślesz wiadomości, dzięki czemu lokalizacja i tura pozostają zgodne. Model piszący odpowiedź dostaje informację o przebytej trasie, a przy podróży krok po kroku także o pozostałych przystankach.
 
-Z jedną turą można zatwierdzić tylko jeden krok w hierarchii. Oczekujący cel
-anulujesz ikoną X. Jeśli przed wysłaniem zmieni się wersja mapy albo bieżąca
-lokalizacja, oczekujący ruch dostaje status **Needs review**.
+Trasa może prowadzić przez lokalizacje nadrzędne, podrzędne i dostępne bezpośrednie przejścia. Gdy cel jest dalej niż o jeden ruch, mapa fabuły wymienia przystanki w sekcji **Shortest route** (najkrótsza trasa). Jeśli żadne przejście nie łączy miejsc, pokazuje **No available route from here** (brak dostępnej trasy stąd).
 
-Generowanie prowadzone, ponowne generowanie i kontynuacja nie tworzą nowej tury użytkownika, więc nie zużywają zakolejkowanego celu ani kroku trasy. **Impersonate** tworzy wiadomość użytkownika. Udana tura z Impersonate zatwierdza więc zakolejkowany ruch raz; błąd dostawcy nie zatwierdza niczego, a nieaktualny ruch wraca do przeglądu zamiast zmieniać lokalizację.
+Gdy podróż jest zakolejkowana, pasek **Story location** pokazuje cel i sposób podróży, a przy podróży krok po kroku także **Next stop** (następny przystanek). Kliknij X obok, żeby anulować podróż. Wybranie innego celu najpierw pyta o **Replace move** (zastąpienie ruchu). Jeśli mapa albo bieżąca lokalizacja zmieni się przed wysłaniem wiadomości, zakolejkowana podróż otrzyma status **Needs review**, a World Maps nie będzie zgadywać nowej drogi.
 
-### Planowanie trasy na wiele tur
+Generowanie prowadzone, ponowne generowanie i kontynuacja nie tworzą nowej tury użytkownika, więc nie korzystają z zakolejkowanej podróży. **Podszyj się** tworzy wiadomość użytkownika. Udana tura z tą funkcją przenosi więc drużynę raz; błąd dostawcy nie przenosi jej wcale, a nieaktualny ruch wraca do przeglądu zamiast zmieniać lokalizację.
 
-Wybierz odległą aktywną lokalizację na mapie świata. Jeśli w grafie zależności
-nadrzędna-podrzędna oraz dostępnych przejść istnieje droga, World Maps
-pokazuje najkrótszą trasę i proponuje przycisk **Plan route**.
-
-Trasa kolejkuje swój pierwszy krok. Każda kolejna wysłana tura użytkownika
-zatwierdza jeden krok i kolejkuje następny, aż do osiągnięcia celu; nie ma
-osobnego przycisku przejścia dalej. Trasę da się anulować w każdej chwili. Jeśli
-mapa albo bieżąca lokalizacja zmieni się nieoczekiwanie, trasa dostaje status
-**Needs review** zamiast zgadywać nową drogę.
-
-Na przykład podróż z piętra Floor 1 do równorzędnego piętra Floor 25 zajmuje
-zwykle jedną turę na wyjście do wieży i drugą na wejście na Floor 25.
-Bezpośrednie przejście skraca taką drogę do jednego kroku.
+Na przykład przejście z piętra Floor 1 na równorzędne piętro Floor 25 z opcją **Step by step** zajmuje dwie tury: jedną na wyjście do wieży i drugą na wejście na Floor 25. **Travel now** pokonuje tę samą trasę w jednej turze. Bezpośrednie przejście między piętrami skraca ją do jednego przystanku.
 
 ### Podróż prowadzona przez użytkownika i odkrywanie nowych miejsc
 
@@ -377,22 +373,13 @@ O automatycznych zmianach mapy decyduje ostatnia wiadomość użytkownika:
 
 Model nadal musi zinterpretować sformułowanie użytkownika i wysłać ukrytą
 dyrektywę pakietu, którą aplikacja weryfikuje. Różne modele językowe radzą sobie
-z niejednoznaczną prozą różnie. Kiedy kolejna tura ma przenieść fabułę na pewno,
-użyj przycisku **Set destination**, a do poprawienia już zapisanego stanu –
-opcji **Set current story location**.
+z niejednoznaczną prozą różnie. Użyj **Travel now**, żeby przenieść drużynę niezależnie od modelu, albo **Set current story location**, żeby poprawić już zapisany stan.
 
-W aplikacji Marinara Engine **2.4.1** lub nowszej kompletne dyrektywy ruchu i odkryć Maps są usuwane ze strumieniowanego tekstu i zapisanych wiadomości. Zwykły tekst w nawiasach i jego odstępy pozostają bez zmian. Jeśli w wiadomości pojawi się surowa dyrektywa Maps, zaktualizuj aplikację Marinara Engine i pakiet World Maps, uruchom ponownie, gdy pojawi się prośba, i wygeneruj ponownie albo usuń wadliwą wiadomość, żeby nie trafiała do późniejszego kontekstu.
+Kompletne dyrektywy ruchu i odkryć Maps są usuwane ze strumieniowanego tekstu i zapisanych wiadomości. Zwykły tekst w nawiasach i jego odstępy pozostają bez zmian. Jeśli w wiadomości pojawi się surowa dyrektywa Maps, zaktualizuj aplikację Marinara Engine i pakiet World Maps, uruchom ponownie, gdy pojawi się prośba, i wygeneruj ponownie albo usuń wadliwą wiadomość, żeby nie trafiała do późniejszego kontekstu.
 
-Zweryfikowane dotarcie prowadzone przez użytkownika może pominąć wymóg
-osiągalności w jednym kroku: World Maps zapisuje wtedy w razie potrzeby dostępne
-bezpośrednie przejście z lokalizacji bieżącej. Jeśli cel był już zakolejkowany,
-ten ruch zapisuje się najpierw razem z wiadomością użytkownika, a dotarcie
-prowadzone przez użytkownika staje się końcową lokalizacją wygenerowanej
-odpowiedzi; jednorazowa kolejka zostaje wyczyszczona. Na zaplanowanej trasie
-dotarcie do następnego zaplanowanego kroku przesuwa trasę normalnie. Dotarcie
-gdzie indziej, w tym przeskok do dalszego kroku trasy, ustawia trasie status
-**Needs review**, żeby pakiet nie przepisał planu po cichu. Anuluj taką trasę
-albo zaplanuj ją ponownie z lokalizacji, w której fabuła się znalazła.
+Dotarcie opisane przez użytkownika nie musi być oddalone o jeden ruch. Gdy twoja wiadomość zabiera drużynę do znanego miejsca dalej, na przykład łodzią do następnego miasta, mapa pokonuje najkrótszą trasę do niego w tej turze. Znane miejsce, do którego nie prowadzi żadna trasa, nie przenosi drużyny; najpierw dodaj w edytorze bezpośrednie przejście do niego.
+
+Gdy wyślesz wiadomość z zakolejkowaną podróżą, drużyna przemieszcza się zgodnie z nią, a World Maps ignoruje każdy inny ruch w tej turze, także opisany w twojej wiadomości. Żeby to wiadomość decydowała o kierunku podróży, anuluj zakolejkowaną podróż przed wysłaniem. Jeśli lokalizacja zmieni się potem w inny sposób, gdy podróż krok po kroku wciąż jest zakolejkowana, otrzyma ona status **Needs review**. Anuluj ją albo wybierz cel ponownie z nowej lokalizacji.
 
 ### Lokalizacja startowa a bieżąca lokalizacja fabuły
 
@@ -403,26 +390,27 @@ lokalizacji startowej nie naprawia bieżącej pozycji w istniejącym czacie.
 Żeby poprawić zapisany stan, zaznacz aktywną lokalizację w panelu **Details**
 edytora i wybierz **Set current story location**. To poprawka administracyjna,
 a nie podróż opisana w narracji. Zaczyna działać po kliknięciu przycisku
-**Save**, kasuje zakolejkowany cel podróży albo trasę i nie zmienia
+**Save**, kasuje każdą zakolejkowaną podróż i nie zmienia
 wcześniejszych wiadomości.
 
 ### Podróż w trybie Roleplay
 
-Nad polem wiadomości pojawia się kontrolka **Story location**.
+Pasek **Story location** pojawia się nad polem wiadomości i pokazuje bieżące miejsce fabuły.
 
-1. Otwórz mapę fabuły, żeby obejrzeć hierarchię i aktualną ścieżkę nawigacji.
-2. Zaznacz lokalizację, żeby przeczytać jej opis.
-3. Przeglądaj mapę bez przenoszenia fabuły przyciskami **Explore inside**
-   i **Browse up** albo ścieżką nawigacji.
-4. Kliknij przycisk **Set destination** przy osiągalnym miejscu albo **Plan route**
-   przy osiągalnym odległym celu.
-5. Wyślij kolejną wiadomość, żeby zatwierdzić zakolejkowany krok.
+1. Kliknij przycisk mapy na prawym końcu paska, żeby otworzyć **Story map**, albo kliknij sam pasek, żeby wyświetlić tylko miejsca oddalone o jeden ruch w sekcjach **Leave** (wyjście), **Enter** (wejście) i **Nearby** (w pobliżu).
+2. Wybierz miejsce, żeby przeczytać jego opis. Na mapie fabuły użyj **Explore inside**, strzałki wstecz albo ścieżki nawigacji, żeby się rozejrzeć bez przemieszczania drużyny.
+3. Kliknij **Step by step** albo **Travel now**.
+4. Wyślij kolejną wiadomość. Drużyna przemieści się zgodnie z opisem w sekcji [Wybór celu i sposobu podróży](#choose-a-destination-and-how-to-travel).
+
+Na telefonie pasek jest przyciskiem mapy. Stuknij go, żeby otworzyć mapę fabuły, a potem stuknij pinezkę na górze mapy, żeby wyświetlić listę pobliskich miejsc.
+
+Na mapie z wieloma poziomami pasek zachowuje bieżące miejsce na widoku i zaczyna się od "…", gdy miejsca nadrzędne się nie mieszczą. Kliknij pasek i wybierz, co pokazuje, w sekcji **Show in bar** (pokaż na pasku): **As much as fits** (tyle, ile się zmieści), **Current place only** (tylko bieżące miejsce), **Current and two above** (bieżące i dwa poziomy wyżej) lub **Full path** (pełna ścieżka). Wybór jest zapisywany na tym urządzeniu, a pełna ścieżka jest zawsze widoczna w sekcji **Full path** tego samego panelu.
 
 ### Podróż w trybie Game
 
 Game Mode dodaje **Hierarchical world map**. Napis **You are here** oznacza
 bieżącą lokalizację fabuły. Przeglądanie, centrowanie i oglądanie szczegółów nie
-przenoszą drużyny. Zakolejkuj cel albo trasę, a potem wyślij kolejną turę gry.
+przenoszą drużyny. Wybierz miejsce, kliknij **Step by step** albo **Travel now**, a potem wyślij kolejną turę gry z wyłączonymi opcjami **Mów do drużyny** i **Mów do mistrza gry**.
 
 Kiedy ostatnia wiadomość użytkownika ustala dotarcie drużyny na miejsce,
 wygenerowana odpowiedź w trybie Game może wysłać ukrytą komendę zmieniającą
@@ -535,7 +523,7 @@ Zmienne mają składnię `${variableName}` i można je wstawiać z poziomu edyto
 | `${locationPath}`                                   | Pełna ścieżka nawigacji od korzenia do lokalizacji                          |
 | `${genre}` / `${genreLine}`                         | Gatunek gry, surowy albo z interpunkcją; poza trybem Game pusty             |
 | `${campaignArtStyle}` / `${campaignArtStyleLine}`   | Styl kampanii, tylko przy włączonej opcji **Use campaign art style**        |
-| `${imageInstructions}` / `${imageInstructionsLine}` | Instrukcje obrazu zapisane w panelu Chat Settings, surowe albo sformatowane |
+| `${imageInstructions}` / `${imageInstructionsLine}` | Instrukcje obrazu zapisane w panelu Ustawienia czatu, surowe albo sformatowane |
 
 Wbudowany szablon korzysta z promptu dokładnej lokalizacji oraz opcjonalnie
 z gatunku, stylu kampanii i zapisanych instrukcji obrazu. Domyślnie celowo nie
@@ -636,7 +624,7 @@ Po sprawdzeniu oczekiwanego wyniku wybierz ogólną strategię importu:
 - **Import separate copies** nie używa ponownie żadnych wpisów. Tworzy niezależne lorebooki z oznaczeniem pochodzenia, na przykład `Original Lorebook - Map Name (World Map)`, i dodaje **(copy)** lub **(copy N)**, żeby uniknąć kolizji nazw w bibliotece.
 - **Reuse matches & import the rest** zachowuje dokładne i jednoznaczne dopasowania, stosuje twoje wybory dla niejednoznacznych wierszy i tworzy nowe lorebooki tylko dla wpisów, które nadal trzeba zaimportować.
 
-Po imporcie Maps wymienia konkretne lorebooki, które wykorzystał ponownie, i te, które utworzył. Utworzone kopie pozostają w bibliotece Lorebooks, nawet jeśli mapa zostanie później usunięta. W Engine **2.4.1** lub nowszym główny widok Lorebooks odświeża się od razu. W Engine **2.3.5–2.4.0** odśwież aplikację Marinara Engine raz po przywróceniu przenośnej wiedzy.
+Po imporcie Maps wymienia konkretne lorebooki, które wykorzystał ponownie, i te, które utworzył. Utworzone kopie pozostają w bibliotece Lorebooks, nawet jeśli mapa zostanie później usunięta. Główny widok Lorebooks odświeża się od razu.
 
 Dołączone grafiki również zostają odtworzone, a ich łącza do obrazów są przypisywane od nowa. Grafiki należące do czatu wracają do galerii czatu docelowego. Wspólne grafiki są używane ponownie z Global Gallery, gdy ten sam obraz już tam istnieje, albo dodawane tam raz, gdy potrzebuje ich szablon lub wspólne odwołanie.
 
@@ -655,12 +643,12 @@ Archiwizowanie chroni stare odwołania. Zanim zarchiwizujesz lokalizację:
 - w razie potrzeby wybierz inną aktywną lokalizację startową;
 - wybierz aktywne zastępstwo, jeśli jest to bieżąca lokalizacja fabuły.
 
-Zarchiwizowane lokalizacje da się przywrócić z panelu Details. World Maps 1.3.1
+Zarchiwizowane lokalizacje da się przywrócić z panelu Details. World Maps
 udostępnia też opcję **Delete permanently** dla zarchiwizowanej lokalizacji albo
 w pełni zarchiwizowanej gałęzi, o ile jej usunięcie jest bezpieczne. Edytor
 wyłącza to działanie, gdy lokalizacja jest zapisaną lokalizacją startową albo
 bieżącą lokalizacją fabuły, występuje w historii wiadomości, ma powiązanie
-z mapą Game, bierze udział w zakolejkowanym celu podróży lub w trasie albo należy
+z mapą Game, jest celem zakolejkowanej podróży albo należy
 do czatu wciąż podpiętego do wspólnego świata. Edytor wspólnego świata i edytor
 szablonu w ogóle nie pozwalają trwale usuwać lokalizacji. Najpierw rozwiąż
 wskazaną zależność, w razie potrzeby odłącz podpięty czat albo zostaw lokalizację
@@ -677,9 +665,9 @@ dane. Nie edytuj wyeksportowanego pliku JSON, żeby obejść te zabezpieczenia.
 
 <a id="world-maps-is-missing-from-chat-settings"></a>
 
-### Brakuje pakietu World Maps w panelu Chat Settings
+### Brakuje pakietu World Maps w panelu Ustawienia czatu
 
-Zainstaluj pakiet i uruchom aplikację Marinara Engine ponownie. Czat musi być typu Roleplay albo Game. Włącz przełącznik **Enable Agents**, a potem pakiet **World Maps** w sekcji **Tracker Agents**.
+Zainstaluj pakiet i uruchom aplikację Marinara Engine ponownie. Czat musi być typu Roleplay albo Game. Włącz przełącznik **Włącz agentów**, a potem pakiet **World Maps** w sekcji **Tracker Agents**.
 
 ### Brakuje przycisku Add to chat albo Link to chat w bibliotece światów
 
@@ -706,32 +694,32 @@ Utwórz co najmniej jedną aktywną lokalizację i ustaw aktywną lokalizację s
 
 ### Bieżąca lokalizacja nie zmieniła się po wiadomości
 
-Automatyczny ruch wymaga, żeby twoja ostatnia wiadomość wprost ustaliła dotarcie drużyny na miejsce, a model wysłał poprawną ukrytą dyrektywę Maps. Sama narracja AI, zamiar, dyskusja, nieudana podróż, ruch samych postaci NPC i miejsca tymczasowe nie przesuwają znacznika. Spróbuj wprost, na przykład "Idziemy do kuchni." Kiedy kolejna tura ma przenieść fabułę na pewno, użyj przycisku **Set destination**.
+Automatyczny ruch wymaga, żeby twoja ostatnia wiadomość bezpośrednio ustalała dotarcie drużyny na miejsce, a model wygenerował prawidłową ukrytą dyrektywę Maps. Sama narracja AI, zamiar, dyskusja, nieudana podróż, ruch samych postaci NPC i tymczasowe miejsca nie przesuwają znacznika. Znane miejsce przesuwa znacznik tylko wtedy, gdy prowadzi do niego trasa na mapie. Spróbuj bezpośredniego zdania, na przykład "Idziemy do kuchni". Żeby przemieścić drużynę bez polegania na modelu, wybierz miejsce w **Story map**, kliknij **Travel now** i wyślij wiadomość.
 
 ### Bieżąca lokalizacja zmieniła się po ponownym otwarciu czatu
 
 Sprawdź, która gałąź wiadomości i który swipe są wybrane. Lokalizacja podąża za migawką zapisaną razem z tą historią. Jeśli historia jest właściwa, a znacznik nie, otwórz edytor, zaznacz właściwą aktywną lokalizację, wybierz **Set current story location** i kliknij przycisk **Save**.
 
-### Cel albo trasa ma status Needs review
+### Zakolejkowana podróż ma status Needs review
 
-Po zakolejkowaniu ruchu zmieniła się wersja mapy albo bieżąca lokalizacja. Otwórz mapę fabuły, sprawdź ścieżkę i wybierz cel albo trasę jeszcze raz. Cel, który nadal jest widoczny, anuluj przed ponownym wyborem.
+Mapa albo bieżąca lokalizacja zmieniła się po zakolejkowaniu podróży. Kliknij X, żeby ją anulować, otwórz mapę fabuły, sprawdź trasę i ponownie wybierz **Step by step** albo **Travel now**.
 
-### Zaplanowana trasa nie przesuwa się dalej
+### Podróż krok po kroku nie posuwa się naprzód
 
-Każda tura użytkownika zatwierdza pokazany krok i kolejkuje następny. Jeśli tura nie przesuwa trasy, anuluj ją i zaplanuj ponownie z bieżącej lokalizacji. Jeśli zapisana lokalizacja jest błędna, użyj opcji **Set current story location** i przycisku **Save**, co kasuje nieaktualną trasę.
+Każda wysłana wiadomość przesuwa drużynę o jeden przystanek, a pasek **Story location** pokazuje potem **Next stop**. Ponowne generowanie, kontynuacja i generowanie prowadzone nie wysyłają nowej wiadomości, więc nie przemieszczają drużyny. W trybie Game wiadomość wysłana z włączoną opcją **Mów do drużyny** lub **Mów do mistrza gry** nie korzysta z zakolejkowanej podróży. Wyłącz ją i wyślij wiadomość ponownie. Jeśli wysłana wiadomość nie przesuwa drużyny, anuluj podróż i wybierz cel ponownie z bieżącej lokalizacji. Jeśli zapisana lokalizacja jest błędna, użyj **Set current story location** i **Zapisz**, co wyczyści zakolejkowaną podróż.
 
 ### Ten czat ma korzystać z zupełnie innej mapy
 
 Otwórz edytor i wybierz **Replace / start over**. W razie potrzeby najpierw zapisz szablon albo eksport. Jeśli czat jest podpięty i ma zachować swoją hierarchię, najpierw użyj opcji **Detach and keep copy**. Usunięcie i ponowne dodanie pakietu World Maps nie kasuje jego mapy.
 
-### Nie da się wybrać odległej lokalizacji
+### Miejsce pokazuje No available route from here
 
-Skorzystaj z przycisku **Plan route**, jeśli istnieje aktywna droga przez lokalizacje nadrzędne, podrzędne albo przejścia. W przeciwnym razie dodaj bezpośrednie przejście albo podróżuj przez osiągalne miejsca, po jednej turze naraz. Przeglądanie nigdy nie przenosi fabuły.
+Żadna ścieżka przez aktywne lokalizacje nadrzędne, podrzędne i dostępne bezpośrednie przejścia nie łączy bieżącej lokalizacji z tym miejscem. Dodaj bezpośrednie przejście w edytorze albo przywróć zarchiwizowane miejsce na trasie. Przeglądanie nigdy nie przemieszcza fabuły.
 
 ### Automatyczne prompty grafik zawierają niechciane treści
 
 - Zawsze pojawia się gatunek gry: otwórz **Ustawienia → Multimedia → Nadpisania promptów → Maps location artwork**, usuń `${genreLine}` i zapisz.
-- Styl kampanii pojawia się, choć ma być wyłączony: sprawdź opcję **Chat Settings → Illustrator → Use campaign art style**. Przy wyłączonej opcji `${campaignArtStyle}` i `${campaignArtStyleLine}` są puste.
+- Styl kampanii pojawia się, choć ma być wyłączony: sprawdź opcję **Ustawienia czatu → Illustrator → Use campaign art style**. Przy wyłączonej opcji `${campaignArtStyle}` i `${campaignArtStyleLine}` są puste.
 - Punkt orientacyjny lokalizacji nadrzędnej pojawia się na każdym obrazie podrzędnym: unikaj `${parentLocationDescription}` i `${locationPath}` w szablonie, o ile nie są potrzebne.
 - Prompt negatywny zawiera nieoczekiwany tekst: popraw pole negatywne przed potwierdzeniem, a potem sprawdź globalne negatywne ustawienie obrazu. Szablon Maps buduje tylko prompt pozytywny.
 
@@ -741,11 +729,11 @@ Sprawdź, czy obraz nadal istnieje w galerii i czy dla dokładnej bieżącej lok
 
 ### Model ignoruje mapę
 
-Sprawdź, czy pakiet World Maps jest aktywny w czacie, czy hierarchia ma włączony przełącznik **Enabled**, czy twoje zmiany są zapisane i czy bieżąca lokalizacja widnieje w kontrolce Story location. W diagnozie pomaga rozwinięty podgląd **Turn prompt insert**.
+Sprawdź, czy pakiet World Maps jest aktywny w czacie, czy hierarchia ma włączony przełącznik **Enabled**, czy twoje zmiany są zapisane i czy bieżąca lokalizacja widnieje na pasku **Story location**. W diagnozie pomaga rozwinięty podgląd **Turn prompt insert**.
 
 ### Powiązana wiedza o świecie nie aktywuje się
 
-Sprawdź, czy wpis jest dołączony do dokładnej bieżącej lokalizacji oraz czy wpis i lorebook są włączone i nie są wykluczone z czatu. Wiedza powiązana z lokalizacją nadrzędną nie jest dziedziczona. W przypadku zaimportowanej mapy sprawdź podsumowanie importu. **Map only** nie zawiera treści lorebooków, więc zaimportuj plik wyeksportowany z opcją **Map + linked entries** albo **Map + complete lorebooks**, a potem wybierz dokładne dopasowanie, niejednoznaczny cel albo osobną kopię. W Engine 2.3.5–2.4.0 odśwież aplikację Marinara Engine raz po przywróceniu wiedzy o świecie.
+Sprawdź, czy wpis jest dołączony do dokładnej bieżącej lokalizacji oraz czy wpis i lorebook są włączone i nie są wykluczone z czatu. Wiedza powiązana z lokalizacją nadrzędną nie jest dziedziczona. W przypadku zaimportowanej mapy sprawdź podsumowanie importu. **Map only** nie zawiera treści lorebooków, więc zaimportuj plik wyeksportowany z opcją **Map + linked entries** albo **Map + complete lorebooks**, a potem wybierz dokładne dopasowanie, niejednoznaczny cel albo osobną kopię.
 
 ## Powiązane przewodniki
 

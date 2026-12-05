@@ -13,7 +13,7 @@ Such dir dein Symptom heraus und folge dann der Lösung. Die meisten Probleme ve
 Prüf diese Punkte der Reihe nach.
 
 1. Achte auf eine Toast-Meldung (eine kurze Nachricht am unteren Bildschirmrand). Sie nennt meist das Problem. Siehe [Fehler bei Verbindung und Generierung](#connection-and-generation-errors).
-2. Prüf, ob der Chat ein Konto und ein Modell hat: Öffne **Chat Settings** (Chat-Einstellungen) und sieh dir die Verbindung an. Ist keine eingetragen, füg unter **Connections** (Verbindungen) ein Konto hinzu. Siehe [Verbindung zu einem KI-Anbieter herstellen](connections/connecting-to-a-provider.md).
+2. Prüf, ob der Chat ein Konto und ein Modell hat: Öffne **Chat-Einstellungen** und sieh dir die Verbindung an. Ist keine eingetragen, füg unter **Connections** (Verbindungen) ein Konto hinzu. Siehe [Verbindung zu einem KI-Anbieter herstellen](connections/connecting-to-a-provider.md).
 3. Prüf, ob der API-Key stimmt und das Konto Guthaben hat. Ein falscher Key oder ein leeres Guthaben ist eine häufige Ursache.
 4. Prüf den Modellnamen und, bei einem lokalen Server wie Ollama oder LM Studio, ob der Server läuft.
 5. Schick deine Nachricht noch einmal ab oder wähl ein anderes Modell.
@@ -80,9 +80,9 @@ Fehler bei der Generierung erscheinen als Toast-Meldung am unteren Bildschirmran
 | Meldung oder Symptom | Lösung |
 | --- | --- |
 | **No API connection configured for this chat** | Der Chat hat kein Konto. Füg unter **Connections** eines hinzu und wähl es dann für den Chat aus. Siehe [Verbindung zu einem KI-Anbieter herstellen](connections/connecting-to-a-provider.md). |
-| Das Modell akzeptiert einen Parameter nicht | Öffne **Chat Settings → Advanced Parameters** und schalte den Schalter neben dem Parameter aus, den die Toast-Meldung nennt. |
+| Das Modell akzeptiert einen Parameter nicht | Öffne **Chat-Einstellungen → Erweiterte Parameter** und schalte den Schalter neben dem Parameter aus, den die Toast-Meldung nennt. |
 | Das Modell verlangt einen Parameter | Schalte den Schalter dieses Parameters ein. |
-| **This model's chat template needs user and assistant messages to take turns** | Manche lokalen Modelle, etwa Mistral-basierte Modelle unter llama.cpp, brauchen abwechselnde Nachrichten. Marinara führt aufeinanderfolgende Nachrichten zusammen und versucht es einmal erneut. Bleibt der Fehler, stell **Post-Processing Messages** (Nachbearbeitung der Nachrichten) unter **Chat Settings → Advanced Parameters** auf **Single User Message** (eine einzige Nutzernachricht) oder betreib das Modell mit einer weniger strengen Chat-Vorlage. |
+| **This model's chat template needs user and assistant messages to take turns** | Manche lokalen Modelle, etwa Mistral-basierte Modelle unter llama.cpp, brauchen abwechselnde Nachrichten. Marinara führt aufeinanderfolgende Nachrichten zusammen und versucht es einmal erneut. Bleibt der Fehler, stell **Post-Processing Messages** (Nachbearbeitung der Nachrichten) unter **Chat-Einstellungen → Erweiterte Parameter** auf **Single User Message** (eine einzige Nutzernachricht) oder betreib das Modell mit einer weniger strengen Chat-Vorlage. |
 | **The AI returned an empty response. Try sending your message again.** | Schick die Nachricht noch einmal ab. Passiert das wieder, probier ein anderes Modell oder Konto. |
 | **The model declined this request** | Das Modell hat sich geweigert, diese Antwort zu schreiben. Siehe in Game Mode [Das Modell lehnt einen Zug ab](game/getting-started.md#the-model-declines-a-turn). Versuch es andernorts erneut und probier dann ein anderes Modell, Preset oder eine andere Charakterkarte. |
 | **A generation is already in progress for this chat** | Eine Antwort wird noch gestreamt. Warte oder klick auf **Stop** und versuch es dann erneut. |
@@ -232,9 +232,9 @@ Fast immer steckt eine halbfertige Installation dahinter. Führ den Launcher ern
 pnpm --config.trustPolicy=off --config.confirmModulesPurge=false install --frozen-lockfile
 ```
 
-## Probleme mit dem eingebauten Modell
+## Probleme mit Sidecar
 
-Das **Built-in model** (eingebautes Modell) läuft ohne API-Key auf deinem Computer. Manche Fehlermeldungen nennen es Sidecar. Die Einrichtung beschreibt [Eingebautes Modell einrichten](connections/local-model.md).
+**Sidecar** ist das eingebaute Modell. Es läuft ohne API-Key auf dem Computer, auf dem Marinara läuft. Die Einrichtung beschreibt [Sidecar einrichten](connections/local-model.md).
 
 - **Sidecar runtime install is disabled.** Auf deinem eigenen Computer setzt du `SIDECAR_RUNTIME_INSTALL_ENABLED=true` in der `.env`. Von einem anderen Gerät aus speicherst du zuerst dein Admin-Secret unter **Settings → Advanced → Security**.
 - **Modell-Download oder Einrichtung scheitert von einem anderen Gerät aus** (über eine Netzwerkadresse oder Docker). Dafür kann ebenfalls das Admin-Secret nötig sein. Auf deinem eigenen Computer nicht.
@@ -246,18 +246,18 @@ Das **Built-in model** (eingebautes Modell) läuft ohne API-Key auf deinem Compu
 
 **Memory Recall** durchsucht frühere Nachrichten, die nicht mehr in den Prompt passen, und fügt die relevantesten wieder hinzu. Solange der ganze Chat ins Kontextfenster passt, fügt es nichts hinzu. Siehe [Was Memory Recall hinzufügt](agents/memory.md#what-memory-recall-adds).
 
-1. Öffne **Chat Settings → Memory Recall** und prüf, ob **Enable Memory Recall** eingeschaltet ist.
+1. Öffne **Chat-Einstellungen → Memory Recall** und prüf, ob **Enable Memory Recall** eingeschaltet ist.
 2. Öffne **Access memories for this chat**. Sieh dir unter **Memories for This Chat** den Status jedes Abschnitts an.
 3. **Waiting for vector** bedeutet, dass die Erinnerung noch verarbeitet wird. Warte und schreib dann weiter.
-4. **Embedding unavailable** bedeutet, dass keine Embedding-Quelle funktioniert. Richte ein Embedding-Konto ein oder lass das eingebaute Modell laden. Soll eine Quelle für jeden Chat gelten, wähl sie für die Aufgabe **Embeddings** im Kasten **Standardwerte** unter **Verbindungen** aus.
+4. **Embedding nicht verfügbar** bedeutet, dass keine Embedding-Quelle funktioniert. Richte ein Embedding-Konto ein oder lass das eingebaute Embedding-Modell laden. Soll eine Quelle für jeden Chat gelten, wähl sie für die Aufgabe **Embeddings** auf der Seite **Aufgaben** unter **Verbindungen** aus (**Aufgaben ›** unter **Hauptmodell**).
 
 Eine Erinnerung entsteht erst nach mindestens 5 neuen Nachrichten. Recall zeigt nur Erinnerungen, die eng zu deiner neuen Nachricht passen, und kann deshalb nichts liefern, obwohl Erinnerungen vorhanden sind.
 
 ### Advanced Memory meldet Szenen mit Handlungsbedarf
 
-Ein ruhig leuchtender Punkt auf der Schaltfläche **Chat Settings** oder ein Hinweis, dass Advanced Memory Probleme gefunden hat, bedeutet: Manche Szenenerinnerungen sind unklar, veraltet oder fehlen.
+Ein ruhig leuchtender Punkt auf der Schaltfläche **Chat-Einstellungen** oder ein Hinweis, dass Advanced Memory Probleme gefunden hat, bedeutet: Manche Szenenerinnerungen sind unklar, veraltet oder fehlen.
 
-1. Öffne **Chat Settings → Memory Recall** oder klick im Hinweis auf **Fix** (Beheben).
+1. Öffne **Chat-Einstellungen → Memory Recall** oder klick im Hinweis auf **Fix** (Beheben).
 2. Klick auf **Fix**. Fix repariert mit dem Hilfsmodell jede Szene, die sich reparieren lässt, und ändert nie Zusammenfassungen, die du bearbeitet hast.
 3. Wähl jede Szenennummer unter **need your review** aus, prüf ihren Text und ihre Charaktere in **Access memories for this chat** und klick auf **Save correction** (Korrektur speichern).
 
@@ -267,8 +267,8 @@ Bricht **Fix** mit einem Fehler ab, prüf das Konto des Hilfsmodells und klick d
 
 Zusammenfassungen brauchen ein funktionierendes Konto für Text.
 
-- Roleplay: Öffne **Chat Settings → Chat Summary**, prüf, ob ein Konto eingetragen ist, und hol mit **Backfill Summary** einen älteren Chat nach.
-- Conversation: Öffne **Automatic Summarization** und wiederhol mit **Backfill** die fehlgeschlagenen Tage.
+- Roleplay: Öffne **Chat-Einstellungen → Chat-Zusammenfassung**, prüf, ob ein Konto eingetragen ist, und hol mit **Ältere Nachrichten zusammenfassen** einen älteren Chat nach.
+- Conversation: Öffne **Automatische Zusammenfassung** und wiederhol mit **Backfill** die fehlgeschlagenen Tage.
 - Verlangt dein Chat eine Freigabe für Schreibzugriffe von Agenten, wartet eine KI-Zusammenfassung auf deine Prüfung.
 - Eine Zusammenfassung, die immer wieder scheitert, etwa wegen eines falschen API-Keys, wird später erneut versucht. Reparier das Konto und nutz dann **Backfill**.
 
@@ -309,18 +309,20 @@ Starte Marinara danach neu und klick im Fenster für die Sprite-Generierung auf 
 
 Storyboards machen aus fertiger Erzählung Keyframe-Bilder und optional Clips. Siehe die [Anleitung zum Storyboard-Agenten](game/storyboard.md) und [Game Mode: Erste Schritte](game/getting-started.md).
 
-- Installier **Storyboard** über **Library → Agents** und schalte dann **Enable Agents** (Agenten aktivieren) und **Enable Storyboards** (Storyboards aktivieren) für den Chat ein.
+- Installier **Storyboard** über **Library → Agents** und schalte dann **Agenten aktivieren** und **Storyboards aktivieren** für den Chat ein.
 - Keyframes brauchen ein Bildkonto. Clips brauchen zusätzlich ein Videokonto.
-- Game, automatisch: Öffne **Chat Settings → Agents → Storyboards** und prüf, ob **Automatic Storyboard Illustrations** eingeschaltet ist. Für Clips schaltest du **Automatic Storyboard Animations** ein.
-- Manuelles Szenenvideo: Öffne **Chat Settings → Gallery**, generier ein Bild oder lade eines hoch und nutz dann **Video** oder **Animate**. Sieh im Tab **Videos** nach.
-- Roleplay: Füg den Agenten **Storyboard** zum Chat hinzu. Wähl **Still images** oder **Animations**, leg **Messages per episode** fest und wähl das Bildkonto. **Manual only** startet über **Create storyboard** im Bereich **Gallery** der **Chat Settings**.
-- Funktioniert ein eigener Prompt besser, wenn alle Charaktere zusammengefasst sind, schalte **Use NovelAI Character Prompts** aus.
+- Game, automatisch: Öffne **Chat-Einstellungen → Agenten → Storyboards** und prüf, ob **Automatische Storyboard-Illustrationen** eingeschaltet ist. Für Clips schaltest du **Automatische Storyboard-Animationen** ein.
+- Manuelles Szenenvideo: Öffne **Chat-Einstellungen → Galerie**, generier ein Bild oder lade eines hoch und nutz dann **Video** oder **Animate**. Sieh im Tab **Videos** nach.
+- Roleplay: Füg den Agenten **Storyboard** zum Chat hinzu. Wähl **Still images** oder **Animations**, leg **Messages per episode** fest und wähl das Bildkonto. **Manual only** startet über **Create storyboard** im Bereich **Gallery** der **Chat-Einstellungen**.
+- Funktioniert ein eigener Prompt besser, wenn alle Charaktere zusammengefasst sind, schalte **NovelAI-Charakter-Prompts verwenden** aus.
 - Langsame Dienste können in ein Zeitlimit laufen. Erhöh `IMAGE_GEN_TIMEOUT_MS` oder `VIDEO_GEN_TIMEOUT_MS` in der `.env` und starte Marinara dann neu.
-- `Outbound response exceeded 31457280 bytes`: Eine Bildantwort über 30 MiB scheitert standardmäßig. ComfyUI-Dateien, die den Workflow und die Referenzbilder einbetten, können diese Größe erreichen. Erhöh `IMAGE_GEN_MAX_RESPONSE_BYTES` in der `.env` und starte neu, oder schalte die Metadaten in ComfyUI aus.
+- Wenn du `Outbound response exceeded 31457280 bytes` siehst, hat die Antwort des Bilddienstes das Standardlimit von 30 MiB für Antworten überschritten, die Marinara in den Arbeitsspeicher lädt. ComfyUI kann dieses Limit erreichen, wenn es den Workflow oder Referenzbilder in die Datei einbettet. Schalte die Metadaten in ComfyUI aus oder erhöh `IMAGE_GEN_MAX_RESPONSE_BYTES` in der `.env` und starte Marinara neu. Die gesonderten Limits für 4K-Bilder, die von der nativen Gemini-API gestreamt werden, stehen unter [Zeitlimits und Größenlimits für Bildantworten](CONFIGURATION.md#timeouts).
 
 ### Die Weltgenerierung im Game Mode zeigt einen JSON-Fehler
 
 Liefert das Modell fehlerhaftes JSON (strukturierten Text), öffnet Marinara das Fenster **Repair JSON** (JSON reparieren), statt den Zug zu verwerfen.
+
+Bei der Welteinrichtung und beim Beenden einer Sitzung bietet das Fenster zuerst **Erneut versuchen** an. Damit wird das Modell erneut gefragt. Manche Modelle antworten mit normalem Text statt mit Spieldaten. Passiert das immer wieder, wähle ein anderes Modell für den Game Master. Um die Antwort selbst zu korrigieren, klick auf **Antwort von Hand korrigieren**:
 
 1. Korrigier Klammern, Kommas oder Felder im Editor. Sobald sich der Text einlesen lässt, zeigt das Banner **JSON is valid.**
 2. Klick auf **Format** (formatieren), um die Darstellung aufzuräumen.
@@ -386,7 +388,7 @@ Marinara liest `.charx`-Karten, `.marinara`-Pakete, Agent-Pakete und eigene Agen
 
 ### Conversation-Zeitpläne oder Noodle nutzen die falsche Zeitzone oder zeigen `Etc/Unknown`
 
-Für Conversation-Zeitpläne wählst du **Schedule timezone** in den Chat Settings eines Conversation-Chats oder im Zeitplan-Editor eines Charakters. **Use device** setzt sie zurück.
+Für Conversation-Zeitpläne wählst du **Zeitzone des Zeitplans** in den Chat-Einstellungen eines Conversation-Chats oder im Zeitplan-Editor eines Charakters. **Zeitzone des Geräts verwenden** setzt sie zurück.
 
 Für Noodle oder andere Server-Aufgaben entfernst du eine leere Zeile `TZ=` aus der `.env` und startest Marinara neu, damit es die Zeitzone des Hosts verwendet. Willst du eine festlegen, nutz einen IANA-Namen wie `TZ=Europe/Warsaw`.
 
@@ -558,7 +560,7 @@ Dann frag die Community:
 - [Fernzugriff](REMOTE_ACCESS.md)
 - [Marinara Engine aktualisieren](UPGRADING.md)
 - [Verbindung zu einem KI-Anbieter herstellen](connections/connecting-to-a-provider.md)
-- [Eingebautes Modell einrichten](connections/local-model.md)
+- [Sidecar einrichten](connections/local-model.md)
 - [Game Mode: Erste Schritte](game/getting-started.md)
 - [Überblick über die Einstellungen](settings/settings-overview.md)
 

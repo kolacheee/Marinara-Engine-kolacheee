@@ -32,7 +32,7 @@ Puedes subir imágenes PNG, JPEG, GIF, WebP, AVIF y SVG. Los archivos PNG transp
 3. Haz clic en **Upload images** (subir imágenes), entra en tu carpeta y selecciona sus imágenes. Puedes seleccionar varias a la vez.
 4. En el cuadro de diálogo **Import images** (importar imágenes), haz clic en **Import** (importar). **Cancel** (cancelar) no añade nada.
 
-El nombre de cada archivo se convierte en el nombre del sprite (su etiqueta). Abre un sprite para cambiarle el nombre más tarde. Los sprites nuevos aparecen en la cuadrícula, fuera de cualquier carpeta. Las subcarpetas no se escanean. Usa **New folder** (nueva carpeta) para organizar los sprites importados.
+El nombre de cada archivo se convierte en el nombre del sprite (su etiqueta). Se omite el nombre del personaje si aparece al principio, así que `wren-happy.png` o `Wren_happy.png` para Wren se convierte en `happy`, como suelen nombrarse los paquetes de sprites. **Importar imágenes** enumera cada archivo con el nombre que recibirá, para que puedas cancelar antes de que se añada un nombre incorrecto. Abre un sprite para cambiarle el nombre más tarde. Los sprites nuevos aparecen en la cuadrícula, fuera de cualquier carpeta. Las subcarpetas no se escanean. Usa **New folder** (nueva carpeta) para organizar los sprites importados.
 
 En el editor de personas, usa el campo de nombre y el botón **Upload** (subir) de **Add Sprite** (añadir sprite) para un solo sprite.
 
@@ -44,7 +44,7 @@ La subida de una carpeta entera está disponible en el editor de personas. Para 
 2. En el cuadro **Add Sprite**, haz clic en **Upload Folder** (subir carpeta).
 3. Elige la carpeta que contiene tus imágenes.
 
-El nombre de cada archivo sin su sufijo se convierte en el nombre del sprite. Una línea de progreso indica "Uploading X/Y sprites". Las subcarpetas se convierten en carpetas de sprites opcionales. Un `catalog.json` de una exportación también restaura las carpetas y las etiquetas editadas. Una entrada de carpeta no válida se informa mientras las imágenes utilizables se importan igualmente.
+El nombre de cada archivo sin su sufijo, y sin el nombre de la persona al principio, se convierte en el nombre del sprite. Una línea de progreso indica "Uploading X/Y sprites". Las subcarpetas se convierten en carpetas de sprites opcionales. Un `catalog.json` de una exportación también restaura las carpetas y las etiquetas editadas. Una entrada de carpeta no válida se informa mientras las imágenes utilizables se importan igualmente.
 
 Si no funcionó: una importación fallida o parcial informa del fallo en lugar de mostrar un éxito con cero imágenes. Revisa los tipos de archivo de arriba.
 
@@ -62,7 +62,7 @@ El Expression Engine ve tanto la expresión (`happy`) como el nombre completo (`
 
 ## Cómo aparecen los sprites en tu chat
 
-Eliges cuándo y cómo aparecen los sprites en los ajustes del chat, no en el editor de personaje.
+Eliges cuándo y cómo aparecen los sprites en los ajustes del chat. La página **Sprites** del editor de personajes tiene un acceso directo: una vez que un personaje tiene sprites, su cuadro **Mostrar en chats** enumera los chats de Roleplay recientes de ese personaje. Un chat que ya muestra los sprites indica **Se muestra**. **Mostrar en este chat** abre ese chat con su configuración de **Agregar Expression Engine**, donde todos los personajes del chat que tienen sprites ya están marcados como propietarios de sprites. Nada cambia hasta que pulses Agregar ahí. Si Expression Engine aún no está instalado, el cuadro ofrece **Obtener Expression Engine** en su lugar.
 
 ### Roleplay Mode
 
@@ -74,7 +74,9 @@ Para que los sprites aparezcan, todo lo siguiente debe cumplirse:
 - Al menos un personaje, o la persona, está elegido como propietario de sprites.
 - Al menos una fuente de sprites está activada.
 
-Abre **Chat Settings → Agents** (ajustes del chat → agentes) y busca la tarjeta **Expression Engine**:
+Buscar un ajuste de sprites, como Avatares de expresión, en Ajustes del chat de un chat sin el Engine indica que falta y ofrece **Agregar Expression Engine** (u **Obtener Expression Engine** cuando no está instalado).
+
+Abre **Ajustes del chat → Agentes** y busca la tarjeta **Expression Engine**:
 
 - **Sprite Source** (fuente de los sprites) es **Expressions**, **Full-body** o ambas. Ambas están activadas de forma predeterminada, y al menos una debe permanecer activada.
 - **Expression Avatars** (avatares de expresión) reemplaza el pequeño avatar del mensaje con el sprite de expresión que coincide. Está desactivado de forma predeterminada y solo funciona en Roleplay.
@@ -84,14 +86,18 @@ Abre **Chat Settings → Agents** (ajustes del chat → agentes) y busca la tarj
 
 En Game Mode, un sprite de cuerpo completo se muestra automáticamente para quien esté hablando o luchando. No necesitas el Expression Engine, solo sprites de cuerpo completo para ese personaje. Consulta [Game Mode: primeros pasos](../game/getting-started.md).
 
+### Dónde se colocan los sprites
+
+En un chat de Roleplay (fuera de Visual Novel), los sprites se colocan en una columna propia en su lado del chat, entre la barra superior y el cuadro donde escribes. Los mensajes dejan esa columna libre, así que un sprite nunca se dibuja encima ni detrás del texto de los mensajes. En una computadora, la columna es ancha; en una tableta o un teléfono, es más estrecha y los sprites son más pequeños. Cuando los personajes están configurados en lados distintos, cada lado tiene su columna. En Visual Novel, los sprites se colocan en toda la escena como antes.
+
 ### Mover y redimensionar sprites
 
 Una vez que hay un propietario de sprites activado, la tarjeta **Expression Engine** muestra **Sprite Layout** (disposición de sprites).
 
-1. Haz clic en **Arrange** (organizar) y luego arrastra cada sprite adonde quieras.
+1. Haz clic en **Organizar** y luego arrastra cada sprite adonde quieras. Fuera de Visual Novel, un sprite se mueve dentro de su columna.
 2. Haz clic en **Done** (listo).
 
-**Reset** (restablecer) borra tus posiciones y vuelve a la disposición automática. **Default Side** (lado predeterminado) es **Left** (izquierda) o **Right** (derecha) y empieza en Left. Cambiarlo invierte tu disposición actual. **Apply to** (aplicar a) te permite definir la disposición para todos los personajes o para uno.
+**Reset** (restablecer) borra tus posiciones y vuelve a la disposición automática. **Lado predeterminado** es **Left** (izquierda) o **Right** (derecha) y empieza en Left. Cambiarlo invierte tu disposición actual. **Apply to** (aplicar a) te permite definir la disposición para todos los personajes o para uno.
 
 Cuatro controles deslizantes ajustan el tamaño y el nivel de transparencia. **Expression Size** (tamaño de expresión) y **Full-body Size** (tamaño de cuerpo completo) van del 5% al 200%. **Expression Opacity** (opacidad de expresión) y **Full-body Opacity** (opacidad de cuerpo completo) van del 0% al 100%. Los tamaños y las opacidades empiezan en 100%.
 

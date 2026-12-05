@@ -110,7 +110,7 @@ Ein Spiel vorzeitig zu beenden löscht seinen Stand und vermerkt keinen Sieger.
 
 ## Charaktere selbst Spiele starten lassen
 
-Öffne **Chat Settings → Agents → Commands**, oder den Schritt **Automation**, wenn du den Chat erstellst. Der Hauptschalter **Commands** steuert alle Aktionen, die Charaktere selbst auslösen, auch Tischspiele, Selfies und Anrufe. Ist er aus, beginnen Charaktere von sich aus nichts.
+Öffne **Chat-Einstellungen → Agenten → Befehle** oder nutze bei der Chat-Erstellung den Schritt **Automatisierung**. Der Hauptschalter **Befehle** steuert alle Aktionen, die Charaktere selbst ausführen, einschließlich Tischspielen, Selfies und Anrufen. Ist er aus, starten Charaktere nichts von sich aus.
 
 Jedes installierte Spiel hat einen eigenen Schalter, der an ist, solange du ihn nicht ausschaltest: **UNO**, **Chess**, **Poker**, **8-Ball Pool**, **Tic-Tac-Toe** und **Rock-Paper-Scissors**. Andere Spielpakete wie Blackjack oder Wordle bekommen einen Schalter mit dem Namen des Spiels. Siehe [Wählen, welche Commands ein Charakter nutzen darf](getting-started.md#choose-which-commands-a-character-can-use).
 

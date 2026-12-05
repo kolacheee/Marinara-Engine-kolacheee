@@ -6,10 +6,10 @@ Eine Charakterkarte ist eine Datei mit genau einem Charakter darin: Name, Beschr
 
 Bevor du anfängst: Du brauchst eine Charakterkarten-Datei auf deinem Gerät. Willst du stattdessen online nach Karten suchen, siehe [Card Browser](bot-browser.md).
 
-1. Klick in der oberen Navigationsleiste auf **Characters** (Charaktere). Siehst du den Eintrag nicht, öffne zuerst **More** (Mehr).
-2. Klick in der Werkzeugleiste auf **Import** (Importieren) – das Symbol mit dem Download-Pfeil. Das Fenster **Import Character** (Charakter importieren) öffnet sich.
+1. Öffne **Bibliothek**, dann **Charaktere**.
+2. Klick oben auf **Importieren**. Das Fenster **Charakter importieren** öffnet sich.
 3. Stell die Importoptionen unten ein. Sie gelten für jede Datei dieses Durchgangs.
-4. Leg deine Dateien auf dem Fenster ab oder tipp bzw. klick darauf, um die Dateiauswahl deines Geräts zu öffnen. Du kannst mehrere Dateien auswählen, auch gemischte Typen.
+4. Leg deine Dateien auf dem Fenster ab oder klick auf **Durchsuchen…**, um die Dateiauswahl deines Geräts zu öffnen. Du kannst mehrere Dateien auswählen, auch gemischte Typen. Um stattdessen von einer Chub- oder JannyAI-Seite zu importieren, füge ihren Link unter **Link** ein und klick auf **Öffnen**: Die Karte öffnet sich unter [Online suchen](bot-browser.md#open-a-card-from-a-link), wo **Importieren** sie herunterlädt.
 5. Warte die Ergebnisliste ab. Jede Datei zeigt einen grünen Haken oder eine rote Markierung mit einer Fehlermeldung. Der Text lautet `Imported "Name"`, `Imported "Name" with its embedded lorebook` oder `Imported "Name" without creating the embedded lorebook`.
 6. Du findest den neuen Charakter unter **Characters**.
 
@@ -30,14 +30,20 @@ Wenn es nicht funktioniert hat: Lies die rote Meldung neben der Datei. Die übri
 
 | Option | Möglichkeiten |
 | --- | --- |
-| **Imported card tags** (Tags der importierten Karte) | **All tags** (Standard): jedes Tag behalten. |
-| | **No tags**: die Tags überspringen. |
+| **Karten-Tags** | **Alle** (Standard): jedes Tag behalten. |
+| | **Keine**: die Tags überspringen. |
 | | **Existing only**: nur Tags behalten, die es in deiner Bibliothek schon gibt. |
-| **Imported regex scripts** (importierte Regex-Skripte) | **Character only** (Standard): Die Regeln laufen für diesen Charakter. |
+| **Regex-Skripte** | **Dieser Charakter** (Standard): Die Regeln laufen für diesen Charakter. |
 | | **Global**: Die Regeln landen unter **Bibliothek → Regex-Skripte** (im klassischen Layout **Voreinstellungen → Regex-Skripte**) und können chatübergreifend laufen. |
-| **Split description into fields** (Beschreibung in Felder aufteilen) | Standardmäßig aus. Hake es an, um gekennzeichneten Text zu Persönlichkeit, Aussehen und Ähnlichem aus **Description** (Beschreibung) in eigene Felder zu verschieben. |
+| **Lorebooks** | **Nachfragen** (Standard): nachfragen, wenn eine Karte ein eingebautes Lorebook hat. Siehe unten. |
+| | **Alle**: das Lorebook jeder Karte auch in deine Lorebooks importieren. |
+| | **Ausgeblendet**: das Lorebook jeder Karte importieren, aber nicht in deiner Lorebook-Liste anzeigen. Es funktioniert weiterhin für seinen Charakter. |
+| | **Keine**: Lorebooks nur innerhalb der Karten behalten. |
+| **Beschreibung** | **Beschreibung auf Felder aufteilen**, standardmäßig aus. Hake es an, um gekennzeichneten Text zu Persönlichkeit, Aussehen und Ähnlichem aus **Beschreibung** in eigene Felder zu verschieben. |
 | **Import tags** (Tags importieren) | **Tag imported** (standardmäßig an): fügt das Tag **Imported** hinzu. |
 | | **Tag source** (standardmäßig an): fügt ein Tag für die Herkunft der Datei hinzu: **ST** bei einer SillyTavern-Karte, **CharX** bei einer `.charx` und **Marinara** bei einem Marinara-Export. |
+
+Eine Karte, die Marinara selbst exportiert hat (jede Datei im Format **Compatible** oder **Marinara Native**), bekommt beim erneuten Import keines der beiden Tags, da deine eigene Karte zurückkehrt. Der Hinweis unter den Kästchen erklärt das. Karten aus dem [Bot Browser](bot-browser.md) erhalten weiterhin das Tag ihrer Website.
 
 Importierte Objekte behalten ihren eigenen Namen und ihre eigene Beschreibung. Um alles zu finden, was du importiert hast, wähl im Filter **Tags** neben der Suche **Imported**. Jedes Importfenster der Bibliothek (Characters, Personas, Lorebooks, Presets) und der Chat-Import haben dieselben beiden Kästchen unter **Import tags**. Der [Bot Browser](bot-browser.md) verwendet den Namen der Website als Quelle, zum Beispiel **Chub**.
 
@@ -47,10 +53,13 @@ Regex-Skripte sind kleine Regeln, die Text ersetzen. Bleib bei **Character only*
 
 ### Karten mit eingebautem Lorebook
 
-Ein Lorebook ist eine Sammlung von Hintergrundwissen, das die KI während eines Chats nachschlägt. Hat eine Karte ein eingebautes Lorebook, hält der Import an und zeigt **Embedded lorebook found** (eingebettetes Lorebook gefunden). Dort steht jede Datei mit der Anzahl ihrer Einträge. Wähle eine Option für den gesamten Durchgang:
+Ein Lorebook ist eine Sammlung von Hintergrundwissen, das die KI während eines Chats nachschlägt. Hat eine Karte ein eingebautes Lorebook und steht **Lorebooks** auf **Nachfragen**, hält der Import an und zeigt **Eingebettetes Lorebook gefunden**. Dort steht jede Datei mit der Anzahl ihrer Einträge. Wähle eine Option für den gesamten Durchgang:
 
-- **Import Lorebook** legt zusätzlich ein eigenständiges Marinara-Lorebook an, das mit dem Charakter verknüpft ist.
-- **No Import** belässt das Lorebook nur innerhalb der Karte.
+- **Lorebook importieren** legt zusätzlich ein eigenständiges Marinara-Lorebook an, das mit dem Charakter verknüpft ist.
+- **Ausgeblendet importieren** legt es ebenfalls an, zeigt es aber nicht in deiner Lorebook-Liste. Es funktioniert weiterhin für seinen Charakter. Wähle das, wenn das Lorebook nur für diesen einen Charakter wichtig ist und nicht zwischen deinen eigenen Lorebooks stehen soll.
+- **Kein Import** belässt das Lorebook nur innerhalb der Karte.
+
+Solange der Import hier oder bei **Bereits in deiner Bibliothek** auf eine Antwort wartet, gehen Dateien, die du ablegst oder auswählst, nicht verloren: Das Fenster zeigt, wie viele warten, und importiert sie direkt nach deiner Antwort. Die Zusammenfassung zählt dann alle Dateien. Karten, die du übersprungen hast (oder deren Import du abgebrochen hast), stehen getrennt von den importierten als **Übersprungen** darin.
 
 ### Einen kompletten SillyTavern-Ordner importieren
 
@@ -65,9 +74,9 @@ Wenn der Autor einer Karte eine neuere Version veröffentlicht, kannst du deine 
 1. Importiere die neuere Kartendatei wie gewohnt (Schritte oben).
 2. Passt sie zu einem vorhandenen Charakter, hält der Import bei **Bereits in deiner Bibliothek** an. Marinara erkennt Karten, die von derselben Seite im Card Browser heruntergeladen wurden oder denselben Namen und Ersteller haben. Unter jeder Auswahl steht der Grund.
 3. Wähl für jede Karte eine Möglichkeit:
-   - **„Name“ aktualisieren**: diesen Charakter direkt aktualisieren (Standard).
+   - **„Name“ aktualisieren**: diesen Charakter direkt aktualisieren. Das ist nur bei einer Karte von derselben Card-Browser-Seite der Standard.
    - **Anderen Charakter aktualisieren…**: einen beliebigen Charakter aus einer Liste wählen. Nutze das für eine Karte, die auf einem anderen Weg kam, etwa von einer Website über SillyTavern nach Marinara, sodass Name oder Ersteller nicht mehr übereinstimmen.
-   - **Als neuen Charakter hinzufügen**: beide behalten.
+   - **Als neuen Charakter hinzufügen**: beide behalten. Das ist der Standard, wenn nur Name und Ersteller übereinstimmen, etwa bei einer selbst exportierten Karte. So wird nichts ohne deine Entscheidung überschrieben.
    - **Diese Karte überspringen**: die Karte auslassen.
 4. Wähle, ob du **Bild der neuen Karte verwenden** möchtest und was mit den **Notizen des Erstellers** geschieht (siehe unten).
 5. Klick auf **Weiter**. Hat die Karte ein eingebautes Lorebook, fragt der nächste Schritt wie gewohnt danach. Das verknüpfte Lorebook eines aktualisierten Charakters bekommt die neuen Einträge, statt ein zweites Mal kopiert zu werden.
@@ -76,7 +85,7 @@ Wenn der Autor einer Karte eine neuere Version veröffentlicht, kannst du deine 
 ### Über den Charakter-Editor
 
 1. Öffne den Charakter und speichere zuerst alle Änderungen.
-2. Klick neben **Speichern** auf **⋯** und wähle **Aus Kartendatei aktualisieren…**.
+2. Klick oben auf **⋯** und wähle **Aus Kartendatei aktualisieren…**.
 3. Wähl die neuere Karte (.png, .json oder .charx), prüfe die Auswahl und klick auf **Aktualisieren**.
 
 Bei einem Charakter aus dem [Card Browser](bot-browser.md) bietet dasselbe Menü **Nach Update suchen**. Es öffnet die Seite dieser Karte im Card Browser, wo du die neuere Version vergleichen und importieren kannst.
@@ -95,12 +104,12 @@ Bei Karten, die vor dieser Funktion importiert wurden, sind die ursprünglichen 
 
 ### Ein Update rückgängig machen
 
-Öffne den Charakter, such im Tab **Metadaten** den **Versionsverlauf** und stelle die Version vor dem Update wieder her. Siehe [Versionsverlauf](creating-and-editing-characters.md#version-history).
+Öffne den Charakter, such unter **Details** den **Versionsverlauf** und stelle die Version vor dem Update wieder her. Siehe [Versionsverlauf](creating-and-editing-characters.md#version-history).
 
 ## Einen Charakter exportieren
 
 1. Öffne den Charakter im Editor.
-2. Klick in der Kopfzeile auf **…** und dann auf **Charakter exportieren**. Das Fenster **Charakter exportieren** öffnet sich.
+2. Klick oben auf **⋯** und dann auf **Charakter exportieren**. Das Fenster **Charakter exportieren** öffnet sich.
 3. Wähl ein Format. Marinara lädt die Datei herunter.
 
 | Format | Was du bekommst | Am besten für |
@@ -109,9 +118,20 @@ Bei Karten, die vor dieser Funktion importiert wurden, sind die ursprünglichen 
 | **Compatible JSON** | Eine einfache Kartendatei, die andere Apps lesen können. Marinara-eigene Extras wie Sprites und Galeriebilder fehlen darin. | Andere Apps, die JSON-Karten lesen. |
 | **Compatible PNG Card** | Ein Kartenbild mit den Daten im Bild. Es enthält deine Sprites, aber keine Galeriebilder. | Apps und Seiten, die eine PNG-Karte erwarten, etwa SillyTavern, Chub und Risu. |
 
+**Compatible PNG Card** verwendet den Avatar so, wie du ihn im Editor zugeschnitten hast. Der Bildausschnitt ist dadurch in anderen Apps derselbe. Ohne Zuschnitt wird das ganze Bild verwendet.
+
+Jedes Format wird aus der gespeicherten Karte erstellt. Bei ungespeicherten Änderungen im Editor, etwa einem gerade festgelegten Bildausschnitt, weist das Fenster **Charakter exportieren** darauf hin und bietet **Änderungen speichern** an. Speichere vor der Formatwahl, damit die Änderungen enthalten sind.
+
+Beide **Compatible**-Formate lassen weg, was nur für deine eigene Bibliothek wichtig ist: wie und woher die Karte importiert wurde und den Schalter für den Versionsverlauf. Marinaras kurze **Zusammenfassung** wandert in die Marinara-Erweiterung der Karte und kehrt zurück, wenn du die Datei in Marinara importierst.
+
+Hat der Charakter ein verknüpftes Lorebook aus **Lorebooks**, das nicht in die Karte eingebettet ist, enthält die Datei es nicht. Das Fenster **Charakter exportieren** weist vor der Formatwahl darauf hin:
+
+- Ein **Charakter**-Lorebook kann innerhalb der Karte mitreisen: Nutze zuerst **In die Karte einbetten** im Abschnitt **Lorebook** des Charakters.
+- Ein **Welt**-Lorebook (oder jedes andere Lorebook, das kein Charakter-Lorebook ist) wird immer nur verknüpft, nie eingebettet. Daher enthält es keines der Formate. Das Fenster bietet für jedes eine Schaltfläche **Exportieren**, die es als eigene Datei im Format Compatible JSON herunterlädt, damit du es zusammen mit der Karte verschicken kannst.
+
 Beide **Compatible**-Formate hängen nicht leere Felder **Backstory** (Vorgeschichte) und **Appearance** (Aussehen) an die normale **Description** an, damit andere Apps diese Angaben behalten. Deine gespeicherte Karte ändert sich nicht.
 
-Das [interaktive Onboarding](interactive-onboarding.md) einer Karte bleibt bei **Marinara Native** und **Compatible PNG Card** erhalten. So stellt die Karte ihre Fragen weiterhin, wenn jemand sie in Marinara importiert. **Compatible JSON** lässt es weg.
+Die [Spielervorbereitung](interactive-onboarding.md) einer Karte bleibt bei **Marinara Native** und **Compatible PNG Card** erhalten. So stellt die Karte ihre Fragen weiterhin, wenn jemand sie in Marinara importiert. **Compatible JSON** lässt sie weg.
 
 ## Viele Charaktere auf einmal exportieren
 

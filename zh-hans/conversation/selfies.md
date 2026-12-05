@@ -8,7 +8,7 @@
 
 **开始之前：** 从 **Library → Agents**(资料库 → 智能体) 安装 **Illustrator**，并添加一个图像账号，即用于生成图片的服务的账号（参见[图像生成服务商与设置](../media/image-providers.md)）。
 
-1. 打开一个 Conversation 聊天，然后打开 **Chat Settings**(聊天设置)。
+1. 打开一个 Conversation 聊天，然后打开 **Chat settings**(聊天设置)。
 2. 找到 **Agents**(智能体) 部分，然后打开 **Illustrator Settings**(Illustrator 设置)。
 3. 开启 **Generated Selfies**(生成自拍)。自拍设置会出现在它下方。
 4. 在 **Selfie model**(自拍模型) 中选择你的图像账号。
@@ -25,8 +25,8 @@
 
 - **Selfie model**：负责绘制图片的图像账号。默认值为 **None (selfies disabled)**。
 - **Prompt Model**：撰写图片描述的文本模型。默认值为 **Agent default**。
-- **Image Style**：一组保存好的画风词，例如 “anime”。默认值为高级设置中风格方案的默认风格。参见[图像风格方案](../media/style-profiles.md)。
-- **Images Per Generation**：每次生成时，为每张插图或自拍制作多少个变体。
+- **Image style**：一组保存好的画风词，例如 “anime”。默认值为高级设置中风格方案的默认风格。参见[图像风格方案](../media/style-profiles.md)。
+- **Images per generation**：每次生成时，为每张插图或自拍制作多少个变体。
 - **Resolution**：图片尺寸。只有设置了 **Selfie model** 之后才会显示。默认值为 896x1152。
 - **Send Avatar References**：把角色的头像或立绘作为参考图发送。默认关闭。只有图像服务接受参考图时才有效。
 - **Attach Card Appearance**：把每个被点名角色卡片上的 **Appearance**(外观) 文字加入提示词。默认关闭。
@@ -35,13 +35,13 @@
 
 **Send Avatar References** 和 **Attach Card Appearance** 都提供 **Off**(关闭)、**Images only**(仅图片)、**Videos only**(仅视频) 和 **Images and videos**(图片和视频) 选项。
 
-如果角色卡或用户角色正在使用 **Image tags**(图片标签)（编辑器里 **Appearance** 的 **Image tags** 标签页，勾选 **Use for image prompts**(用于图片提示词)），Marinara 会发送这些标签，而不是 **Appearance** 的文字描述。聊天里生效的 Appearance 替代版本会使用自己的标签或文字描述。如果 **Appearance** 是为故事写的，不适合生成图片，就可以用它。
+如果角色卡或用户角色正在使用 **Image tags**(图片标签)（编辑器里 **Appearance** 的 **Image tags** 标签页，勾选 **Use for image prompts**(用于图片提示词)），Marinara 会发送这些标签，而不是 **Appearance** 的文字描述。聊天里生效的 Appearance 替代版本会使用自己的标签或文字描述。如果 **Appearance** 是为故事写的，不适合生成图片，就可以用它。开启 **Attach Card Appearance**(附加卡片外观) 且自拍中只有一个角色时，该角色的 **Negative tags**(负面标签) 会加入负面提示词。群体自拍则不会加入。
 
 角色在回复中发送的自拍还会携带该次回复中已激活世界书条目的**参考图**，前提是图像服务接受参考图。不需要开启任何设置。Stability AI、Arli AI、SD Web UI 和 Draw Things 不会收到这些图，因为它们会以条目图片为起点生成自拍。Gallery 的 **自拍** 按钮也不会发送这些图。
 
 ## 手动请求自拍
 
-1. 打开 **Chat Settings**，并展开 **Gallery**(图库) 部分。
+1. 打开 **Chat settings**，并展开 **Gallery**(图库) 部分。
 2. 点击 **Selfie**(自拍)。如果有多个角色，请在按钮旁边的列表中选择由谁拍摄。
 3. 如果开启了 **Expose media prompts before sending**（**Settings → Media → Generation Defaults**(设置 → 媒体 → 生成默认设置)），请检查或编辑提示词，然后点击 **Generate**(生成)。取消则不会发送请求。
 4. 等待，直到按钮显示 **Generating...**。
@@ -73,7 +73,7 @@
 
 ### 视频设置
 
-打开 **Chat Settings → Agents → Illustrator Settings**，找到 **Video messages**(视频消息)。
+打开 **Chat settings → Agents → Illustrator Settings**，找到 **Video messages**(视频消息)。
 
 - **Generated Videos**：让角色自行发送视频消息。新聊天默认关闭，因为每段短片都是一次视频请求。它也会以 **Videos** 的名称显示在 **Commands** 列表中。
 - **Video Run Interval**：在 **Generated Videos** 开启后显示。两段短片之间必须经过的消息数。设为 **0** 会停止它们。

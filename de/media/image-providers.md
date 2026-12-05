@@ -6,13 +6,13 @@ Die Bildgenerierung liefert Szenenillustrationen, Selfies, Szenenhintergründe s
 
 Ein API-Key ist ein geheimer Code, den dir ein Dienst gibt, damit Marinara dein Konto dort nutzen kann. Die Webadresse jedes Dienstes trägt Marinara selbst ein, du musst also nur selten eine eintippen.
 
-1. Öffne **Library → Connections** (Bibliothek → Verbindungen) und klick auf **Add connection** (Verbindung hinzufügen). Die Liste der Dienste öffnet sich.
+1. Öffne **Bibliothek → Verbindungen** und klick auf **Neue Verbindung** (auf dem Handy **Neu**). Die Liste der Dienste öffnet sich.
 2. Öffne den Tab **Bild** und such den Dienst heraus. Mit **Search services** (Dienste suchen) findest du einen schneller.
 3. Füge deinen Key in das Feld **API key** ein. Kostenlose und lokale Dienste brauchen keinen. Für einen Server, den du selbst betreibst, füllst du das Adressfeld aus.
 4. Klick auf **Connect** (Verbinden). Marinara testet das Konto.
 5. Hake unter **Found in … — use it for:** **Bilder** an. Hat der Dienst keine Modellliste, tipp die Modell-ID in die Zeile ein. Klick auf **Fertig**.
 6. Öffne das Bildmodell und klick auf **Test image** (Bild testen). Marinara erzeugt ein kleines Testbild.
-7. Wenn du in Schritt 5 **Bilder** anhakst, wird damit auch die Aufgabe **Bilder** im Kasten **Aufgaben** oben im Panel **Verbindungen** festgelegt. Um sie später zu ändern, klick auf die Zeile **Bilder**.
+7. Wenn du in Schritt 5 **Bilder** anhakst, wird damit auch die Aufgabe **Bilder** festgelegt. Um sie später zu ändern, klick auf der Seite **Verbindungen** unter **Hauptmodell** auf **Aufgaben ›**, dann auf **Bilder**.
 
 Um einem Konto ein weiteres Bildmodell hinzuzufügen, klick in seiner Zeile auf **⋯** und wähle **Modell hinzufügen**. Das vollständige Fenster beschreibt [Verbindung zu einem KI-Anbieter herstellen](../connections/connecting-to-a-provider.md).
 
@@ -23,7 +23,7 @@ Wenn es nicht funktioniert hat: **Test image** schlägt fehl, wenn Key oder Adre
 Ist ein Bildmodell als Aufgabe **Images** gesetzt, kannst du in einem Chat ein Bild anfordern.
 
 1. Füge den Agenten Illustrator einem Roleplay-Chat hinzu. Siehe [Illustrator-Agent](illustrator-agent.md).
-2. Öffne **Chat Settings** (Chat-Einstellungen), klapp **Gallery** (Galerie) auf und klick auf **Illustrate** (Illustrieren).
+2. Öffne **Chat-Einstellungen**, klapp **Galerie** auf und klick auf **Illustrieren**.
 3. Warte, bis **Generating...** fertig ist. Das Bild erscheint in der Gallery.
 
 In einem Roleplay-Chat kannst du auch den Befehl `/illustrate` nutzen. Siehe [Slash-Befehle](../chats/slash-commands.md).
@@ -72,6 +72,8 @@ Hinweise zu den einfachen Diensten:
 - **SD Web UI** und **Draw Things**: Starte die Software mit eingeschalteter Programmierschnittstelle. Marinara behandelt Draw Things wie einen AUTOMATIC1111-Server (die App läuft unter macOS oder iOS).
 - **Block Entropy**: Marinara hat dafür keine eigene Behandlung und schickt deshalb OpenAI-kompatible Anfragen. Ob das zusammenpasst, ist nicht bestätigt. Teste den Dienst mit **Test image**, bevor du dich darauf verlässt.
 
+Bei Konten für **OpenAI (DALL-E)**, **xAI / Grok Imagine**, **Together AI** und **OpenAI-kompatibel** gibst du die Adresse aus der Dokumentation des Dienstes ein. Marinara hängt `/images/generations` an, beim Senden von Referenzbildern stattdessen `/images/edits`, und behält einen Abfragezusatz wie `?api-version=…` bei. Eine Adresse ohne Pfad wie `https://example.com` erhält `/v1/images/generations`. Eine Adresse, die bereits auf `/images/generations` oder `/images/edits` endet, wird unverändert verwendet; nur der letzte Teil wechselt bei Bedarf zwischen den beiden. Es gibt zwei Ausnahmen: Eine NanoGPT-Adresse wie `https://nano-gpt.com/api/v1` führt zu `/v1/images/generations` von NanoGPT, und ein Gemini-Bildmodell auf einem **OpenAI-kompatibel**-Konto nutzt stattdessen `/chat/completions` unter der Adresse.
+
 ## Dienste mit besonderer Einrichtung
 
 ### GPT Image 2.6
@@ -113,7 +115,7 @@ Der Dienst führt gehostete Stable-Diffusion-Modelle aus. Ein Modell ist Pflicht
 
 ### NovelAI
 
-NovelAI konzentriert sich auf Anime-Bilder. Für V4, V4.5 und V5 sendet Marinara native Charakter-Prompts mit Positionen für Mehrcharakter-Storyboards, Illustrator-Szenen und Professor Maris Bilder. Präzise Referenzbilder funktionieren mit V4.5 und V5.
+NovelAI konzentriert sich auf Anime-Bilder. Für V4, V4.5 und V5 sendet Marinara native Charakter-Prompts für Storyboards, Illustrator-Szenen und Professor Maris Bilder: einen pro sichtbarem Charakter, auch bei nur einem. Ein Prompt enthält nur dann eine Position, wenn die Szene eine klare räumliche Anordnung hat; sonst platziert NovelAI die Charaktere selbst. Präzise Referenzbilder funktionieren mit V4.5 und V5.
 
 ### Venice.ai
 
@@ -155,7 +157,6 @@ Das Feld **ComfyUI workflow (optional)** kann leer bleiben. Lass es leer, um die
 
 Liefert ein Dienst statt der Bilddaten eine URL, lädt Marinara öffentliche CDN-URLs über die üblichen Prüfungen für ausgehende Anfragen herunter. Eine private oder Loopback-URL als Ergebnis akzeptiert Marinara nur, wenn Schema, Hostname und Port exakt zum eingerichteten Bilddienst passen. Weiterleitungen von dieser Adresse dürfen nicht zu einem anderen lokalen Dienst springen. Legt ein lokaler Proxy die Ergebnisse unter einer anderen privaten Adresse ab, richte ihn so ein, dass er diese Dateien über dieselbe Adresse wie seine Bild-API ausliefert.
 
-<a id="edit-an-existing-picture"></a>
 ## Vorhandenes Bild bearbeiten
 
 Öffne ein Galeriebild und wähle **Bild neu generieren**, für Avatare **Avatar bearbeiten** im Charakter- oder Persona-Editor. Wähle ein Bildmodell, dann **Bild bearbeiten**. Die Funktionen hängen vom Dienst ab:
@@ -185,8 +186,6 @@ Setze diese Textmarker an die Stellen im Workflow, an denen Marinara einen Wert 
 Am wichtigsten ist `%prompt%`. Fehlt er, warnt dich der Editor. Bei ComfyUI nutzt ein leeres Feld einen eingebauten Standard-Workflow. Bei SwarmUI gelten dann die eigenen Einstellungen von SwarmUI. RunPod hat keinen Standard, deshalb ist der Workflow dort Pflicht. Alle drei nehmen bis zu 4 rohe base64-Referenzbilder an. Die Platzhalter für den Dateinamen-Upload funktionieren nur beim lokalen ComfyUI.
 
 Die vollständigen Exportschritte, Beispiele, die Regeln für Anführungszeichen, Referenzbilder, charakterspezifische Workflows, den Netzwerkzugriff und die Fehlerbehebung findest du unter [ComfyUI-Workflow einrichten](comfyui.md).
-
-<a id="local-image-defaults-per-connection"></a>
 
 ## Local Image Defaults pro Verbindung
 
@@ -249,7 +248,13 @@ Ein Referenzbild ist ein vorhandenes Bild, das du zusammen mit dem Prompt schick
 | Venice.ai, Z.AI | Bei Text-to-Image nicht unterstützt |
 | Together AI, Pollinations, Stable Horde, fal.ai | Nicht unterstützt |
 
-NovelAI Precise Reference unterstützt V4.5 und V5, etwa `nai-diffusion-4-5-full` oder `nai-diffusion-5-full`. Ältere Modelle zeichnen ohne Referenzen mit Serverwarnung. V5 hat keine Stiltreue und ignoriert **Stiltreue (nur V4.5)**. Jede Referenz kostet NovelAIs eigenen Preis: 5 Anlas pro Bild.
+Präzise Referenzen von NovelAI funktionieren mit V4.5- und V5-Modellen wie `nai-diffusion-4-5-full` oder `nai-diffusion-5-full`. Bei einem älteren Modell rendert Marinara ohne Referenzen und protokolliert eine Warnung auf dem Server. V5 hat keine Stiltreue und ignoriert deshalb **Stiltreue (nur V4.5)**. Jede Referenz kostet bei jedem Bild den von NovelAI festgelegten Preis von 5 Anlas pro Referenzbild.
+
+Um diese Kosten zu begrenzen, setze **Referenzbilder pro Bild** in den NovelAI-Einstellungen der Verbindung. Ein leeres Feld bedeutet keine Grenze. Die Stilreferenz zählt mit. Hat ein Chat-Bild (Illustrator, Selfies, erneut generierte Bilder) mehr Referenzen als erlaubt, lässt Marinara zuerst Lorebook-Bilder weg, dann den Maps-Ort, dann Outfit-Bilder; die eigenen Bilder der Charaktere bleiben am längsten erhalten. Andere Funktionen, die an diese Verbindung senden, etwa Game Mode und Agentenpakete, behalten ihre ersten Bilder. Bei einer Grenze von 0 werden gar keine Referenzen gesendet.
+
+Bei V5 teilen Chat-Bilder (Illustrator, Selfies, erneut generierte Bilder) NovelAI mit, wozu jede Referenz dient. Ein Avatar, Character Sheet oder Verwandlungsbild zeigt, wer der Charakter ist. Es wird deshalb mit ausgeschaltetem **Prefer same outfit** gesendet, und die Kleidung aus dem Prompt hat Vorrang. Beim Bild eines getragenen Outfits ist die Option eingeschaltet, damit das Outfit erhalten bleibt. Ein in der Garderobe als **Nur das Outfit** markiertes Bild geht als Outfit-Referenz an NovelAI, die die Kleidung übernimmt, nicht das Gesicht. Das funktioniert am besten, wenn der Prompt die Kleidung nennt, auch nur mit ein oder zwei Wörtern: Ohne Kleidung im Prompt übernimmt NovelAI weiterhin das Outfit aus den Referenzen. Orts- und Lorebook-Bilder werden wie bisher gesendet.
+
+**Charakterreferenzen ohne ihren Zeichenstil** sendet diese Bilder als Character-Referenz an NovelAI statt als Character & Style. So vermitteln die Bilder, wer der Charakter ist und was er trägt, während die Stil-Tags deines Prompts den Look festlegen. Die Option ist standardmäßig aus und gilt nur für V5.
 
 ## Anfragen zur Mediengenerierung in die Warteschlange stellen
 

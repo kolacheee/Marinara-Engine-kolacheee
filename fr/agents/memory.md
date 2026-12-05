@@ -10,7 +10,7 @@ Commence par **Memory Recall**. Il fonctionne sans configuration supplémentaire
 | --- | --- | --- |
 | **Memory Recall** | Recherche, dans les anciens messages qui ne tiennent plus dans le prompt, les passages liés à ce que tu viens de dire et les ajoute. | Tous les modes |
 | **Chat Summary** | Remplace les anciens messages par de courts récapitulatifs. | Roleplay |
-| **Automatic Summarization** | Résume chaque journée, puis chaque semaine. Toujours actif. | Conversation |
+| **Résumé automatique** | Résume chaque journée, puis chaque semaine. Toujours actif. | Conversation |
 | **Advanced Memory Recall** | Gère ensemble l'historique actuel, les résumés de scènes et les extraits rappelés. Facultatif. | Roleplay et Game Mode |
 
 Memory Recall et les résumés font des choses différentes et peuvent fonctionner ensemble. Les chats Game Mode ont Memory Recall et, en option, Advanced Memory Recall (voir [En Game Mode](#in-game-mode)). Ils n'ont pas de fonction de résumé propre.
@@ -21,13 +21,13 @@ Memory Recall utilise des embeddings. Un embedding est une empreinte numérique 
 
 ### Activer Memory Recall
 
-1. Ouvre un chat et clique sur **Chat Settings** (réglages du chat).
+1. Ouvre un chat et clique sur **Réglages du chat**.
 2. Repère la section **Memory Recall**.
 3. Active **Enable Memory Recall** (activer Memory Recall).
 
 Ce réglage est propre à chaque chat. Il est activé au départ dans les chats Conversation, ainsi que dans les chats Roleplay ou Game qui ont une scène active. Il est désactivé au départ dans les autres chats. Le désactiver arrête le rappel, mais ne supprime pas les souvenirs stockés.
 
-Si ça n'a pas marché : Memory Recall a besoin d'une source d'embeddings (section suivante). Si tu n'en définis aucune, Marinara utilise son modèle intégré : la plupart des gens peuvent donc sauter cette section. Vérifie que la section **Memory Recall** apparaît bien. Certaines builds pour conteneurs, appelées Marinara Lite, la désactivent complètement.
+Si ça n'a pas marché : Memory Recall a besoin d'une source d'embeddings (section suivante). Si tu n'en définis aucune, Marinara utilise son modèle d'embedding intégré : la plupart des gens peuvent donc sauter cette section. Vérifie que la section **Memory Recall** apparaît bien. Certaines builds pour conteneurs, appelées Marinara Lite, la désactivent complètement.
 
 ### Définir la source d'embeddings (facultatif)
 
@@ -43,15 +43,15 @@ Avant de commencer : il te faut un compte qui propose des embeddings. Voir [Se c
 
 Certains services ne proposent pas d'embeddings. Marinara te demande alors de choisir un compte d'embeddings dédié, par exemple un compte compatible OpenAI, Google ou le modèle intégré.
 
-Pour utiliser une même source partout, choisis-la pour la tâche **Embeddings** dans l'encadré **Tâches** de **Connexions**. Les comptes qui n'ont pas de modèle d'embeddings propre l'utilisent. Le réglage propre à un compte garde la priorité.
+Pour utiliser une même source partout, choisis-la pour la tâche **Embeddings** sur la page **Tâches** de **Connexions** (**Tâches ›** sous **Modèle principal**). Les comptes qui n'ont pas de modèle d'embeddings propre l'utilisent. Le réglage propre à un compte garde la priorité.
 
-Sans compte d'embeddings ni valeur par défaut **Embeddings**, Marinara se rabat sur un modèle d'embeddings intégré. Il le télécharge une seule fois et le fait tourner sur ton ordinateur, sans clé API (un code secret, un peu comme un mot de passe). Voir [Configuration du modèle intégré](../connections/local-model.md).
+Sans compte d'embeddings ni valeur par défaut **Embeddings**, Marinara se rabat sur un modèle d'embeddings intégré. Il le télécharge une seule fois et le fait tourner sur ton ordinateur, sans clé API (un code secret, un peu comme un mot de passe). Voir [Configuration de Sidecar](../connections/local-model.md).
 
 Ce même réglage alimente aussi la recherche sémantique des lorebooks : tu le configures donc une seule fois pour les deux.
 
 ### Voir et gérer les souvenirs stockés
 
-1. Ouvre **Chat Settings → Memory Recall**.
+1. Ouvre **Réglages du chat → Memory Recall**.
 2. Clique sur **Access memories for this chat** (accéder aux souvenirs de ce chat). La fenêtre **Memories for This Chat** s'ouvre. Avec Advanced Memory activé, la consultation reste dans le panneau latéral Roleplay.
 
 La fenêtre affiche le nombre de blocs stockés et une estimation approximative en tokens (un token est un petit morceau de texte). Chaque carte de bloc indique sa période, son nombre de messages, sa date de création et un statut.
@@ -96,7 +96,7 @@ L'aperçu en direct de [Voir le prompt](../chats/peek-prompt.md) n'exécute pas 
 
 Chat Summary compresse les anciens messages en courts récapitulatifs appelés entrées de résumé. Chaque entrée peut être écrite par l'IA ou par toi, et chacune peut être activée ou désactivée. Cette fonction est réservée aux chats Roleplay.
 
-Ouvre **Chat Settings** et déplie **Chat Summary**, sous **Lorebooks**. Sur un ordinateur, tu peux l'ouvrir dans sa propre fenêtre. Voir [Vue d'ensemble des Chat Settings](../chats/chat-settings.md#popping-a-section-out-into-its-own-window).
+Ouvre **Réglages du chat** et déplie **Chat Summary**, sous **Lorebooks**. Sur un ordinateur, tu peux l'ouvrir dans sa propre fenêtre. Voir [Vue d'ensemble des Chat Settings](../chats/chat-settings.md#popping-a-section-out-into-its-own-window).
 
 ### Créer une entrée de résumé
 
@@ -107,7 +107,7 @@ Chaque entrée affiche un titre, sa plage source ou son nombre de messages, et u
 
 Pour modifier plusieurs entrées, coche-les (sur un ordinateur, clique en maintenant Shift pour sélectionner une plage), puis utilise **Enable selected** (activer la sélection) ou **Disable selected** (désactiver la sélection).
 
-Si **Review Agent Outputs** (relire les sorties des agents) est activé, les résumés de l'IA attendent ton approbation. Voir [Approbations d'agents et Agent Suite](approvals-and-agent-suite.md).
+Si **Examiner les sorties des agents** est activé, les résumés de l'IA attendent ton approbation. Voir [Approbations d'agents et Agent Suite](approvals-and-agent-suite.md).
 
 ### Automatic Summaries
 
@@ -115,7 +115,7 @@ Le panneau **Automatic Summaries** (résumés automatiques) maintient les résum
 
 1. Active **Enabled** (activé).
 2. Règle **Every** (tous les) sur le nombre de messages de l'utilisateur entre deux résumés. La valeur par défaut est 5. La plage va de 1 à 200.
-3. Facultatif : clique sur **Backfill Summary** (rattraper le résumé) pour résumer un ancien chat qui n'a jamais eu de résumés. Une barre de progression s'affiche. Clique sur **Stop** (arrêter) pour l'interrompre avant la fin.
+3. Facultatif : clique sur **Résumer les anciens messages** pour résumer un ancien chat qui n'a jamais eu de résumés. Une barre de progression s'affiche. Clique sur **Stop** (arrêter) pour l'interrompre avant la fin.
 
 **Combiner automatiquement les anciens résumés** est désactivé par défaut. Active-le et règle **Quand il y en a plus de** (10 au départ, de 2 à 100). Lorsqu’un nouveau résumé automatique dépasse ce nombre de résumés actifs hors chapitres, tous sauf le dernier deviennent un **Chapitre** avec ton **Prompt de fusion**. Le chapitre conserve les messages couverts dans l’ordre et porte l’étiquette **Chapitre**. Les regroupements suivants le laissent intact, évitant de résumer sans cesse les premiers événements et de perdre leurs détails. Ce n’est que lorsque les chapitres dépassent eux-mêmes ce nombre que tous sauf le dernier sont regroupés, ce qui demande un long chat. Cela suit immédiatement l’enregistrement du résumé, quand le bloc change déjà, sans casser davantage le cache du prompt. En cas d’échec, les entrées restent intactes.
 
@@ -131,34 +131,32 @@ Le panneau **Automatic Summaries** (résumés automatiques) maintient les résum
 - **Recent message tail** (derniers messages conservés) : garde ce nombre de messages parmi les plus récents visibles, même quand le masquage est actif. La valeur par défaut est 10. Tout nombre entier à partir de 0 fonctionne. Avec 0, tout le lot résumé est masqué. Plus la valeur est élevée, plus les prompts sont longs et coûteux.
 - **Collapse hidden messages** (replier les messages masqués) : change l'apparence des messages masqués dans la transcription.
 
-Le nombre de derniers messages conservés limite les messages résumés. Un message résumé plus ancien que ces derniers messages est exclu du prompt tout de suite, avant même que le prochain résumé ne le masque. Un message plus ancien qui n'est encore couvert par aucun résumé est toujours envoyé, car l'exclure reviendrait à le perdre. Quand il y a de tels messages, Chat Summary en affiche le nombre sous **Recent message tail**. Clique sur **Backfill Summary** pour les résumer.
+Le nombre de derniers messages conservés limite les messages résumés. Un message résumé plus ancien que ces derniers messages est exclu du prompt tout de suite, avant même que le prochain résumé ne le masque. Un message plus ancien qui n'est encore couvert par aucun résumé est toujours envoyé, car l'exclure reviendrait à le perdre. Quand il y a de tels messages, Chat Summary en affiche le nombre sous **Recent message tail**. Clique sur **Résumer les anciens messages** pour les résumer.
 
 ### Chats de groupe fusionnés
 
 Dans un chat de groupe fusionné, une seule réponse parle pour tous les personnages. Une partie d'une entrée rédigée pour certains personnages, comme `{{#if char == "Kaito"}}…{{/if}}`, est conservée pour chaque personnage qu'elle concerne et indique qui la connaît, par exemple "known only to Kaito". Les parties que seul le **Narrator** (narrateur) d'Advanced Memory reçoit restent exclues. Dans les chats de groupe où les personnages répondent l'un après l'autre et dans les chats à un seul personnage, chaque personnage lit les entrées comme avant, et le Narrator lit toutes les parties.
 
-## Automatic Summarization (Conversation)
+## Résumé automatique (Conversation)
 
 Les chats Conversation résument chaque journée du calendrier, puis regroupent les semaines terminées en un résumé de semaine. Le prompt ne contient ensuite que les résumés de semaine, les résumés de jour de la semaine en cours et les messages du jour. Ce traitement tourne tout seul et ne peut pas être désactivé.
 
 ### Modifier les résumés
 
-1. Ouvre un chat Conversation et clique sur **Chat Settings**.
-2. Repère **Automatic Summarization**.
-3. Clique sur **Edit Summaries** (modifier les résumés).
+1. Ouvre un chat Conversation et clique sur **Réglages du chat**.
+2. Repère **Résumé automatique**.
+3. Clique sur **Modifier les résumés**.
 
 La fenêtre liste d'abord les semaines, puis les jours pas encore rattachés à une semaine. Déplie une entrée pour modifier son texte **Summary** (résumé) et ses lignes **Key Details** (détails clés).
 
 ### Définir la fin d'une journée
 
-- **Day Rollover Hour** (heure de changement de jour) : l'heure à laquelle une nouvelle journée commence pour les résumés. La valeur par défaut est 4 AM. Tu peux choisir n'importe quelle heure de 12 AM (minuit) à 11 AM. Les messages envoyés avant cette heure comptent pour la journée précédente. Choisis un moment où tu ne discutes pas. Si tu la changes alors que des résumés existent déjà, Marinara t'avertit que les anciens résumés ont utilisé l'heure précédente.
-- **Recent Message Tail** (derniers messages conservés) : le nombre de messages les plus récents du jour qui restent mot pour mot après avoir été résumés. La valeur par défaut est 10. Plus la valeur est élevée, plus les prompts sont longs et coûteux.
+- **Heure de changement de jour** : l'heure à laquelle une nouvelle journée commence pour les résumés. La valeur par défaut est 4 AM. Tu peux choisir n'importe quelle heure de 12 AM (minuit) à 11 AM. Les messages envoyés avant cette heure comptent pour la journée précédente. Choisis un moment où tu ne discutes pas. Si tu la changes alors que des résumés existent déjà, Marinara t'avertit que les anciens résumés ont utilisé l'heure précédente.
+- **Fin des messages récents** : le nombre de messages les plus récents du jour qui restent mot pour mot après avoir été résumés. La valeur par défaut est 10. Plus la valeur est élevée, plus les prompts sont longs et coûteux.
 
 ### Compléter les jours manquants
 
 Il arrive qu'une journée n'ait pas de résumé, par exemple après l'import d'un ancien chat. Dans la fenêtre, le panneau **Missing Summaries** (résumés manquants) contient un bouton **Backfill** (rattraper). Il réessaie jusqu'à 14 journées récentes à la fois. Changer de modèle de résumé ne réécrit pas les entrées de jour ou de semaine existantes.
-
-<a id="advanced-memory-recall-roleplay-and-game-mode"></a>
 
 ## Advanced Memory Recall (Roleplay et Game Mode)
 
@@ -166,13 +164,13 @@ Advanced Memory Recall est un mode facultatif qui gère ensemble la fenêtre d'h
 
 ### L'activer
 
-1. Ouvre **Chat Settings → Memory Recall**.
+1. Ouvre **Réglages du chat → Memory Recall**.
 2. Active **Advanced Memory Recall**. Tu peux aussi activer **Automatic context and memory handling** (gestion automatique du contexte et de la mémoire), sous Agents, dans l'assistant de configuration Roleplay.
 3. Règle **Maximum allowed context before compression (tokens)** (contexte maximal autorisé avant compression, en tokens) dans les limites de la fenêtre de contexte de ton modèle.
 4. Règle **Summary and recall budget (tokens)** (budget des résumés et du rappel, en tokens) dans les limites de ce plafond.
 5. Facultatif : choisis un **Helper model** (modèle auxiliaire).
 
-Pour un chat qui a déjà un historique, clique d'abord sur **Prepare existing history** (préparer l'historique existant), décrit plus bas. Les réglages et la progression s'affichent à la fois dans l'assistant et dans le panneau latéral **Chat Settings**, sur ordinateur comme sur mobile. La consultation des archives reste dans le panneau latéral.
+Pour un chat qui a déjà un historique, clique d'abord sur **Prepare existing history** (préparer l'historique existant), décrit plus bas. Les réglages et la progression s'affichent à la fois dans l'assistant et dans le panneau latéral **Réglages du chat**, sur ordinateur comme sur mobile. La consultation des archives reste dans le panneau latéral.
 
 ### Réglages
 
@@ -202,13 +200,11 @@ Un appel au modèle qui échoue conserve la mémoire valide précédente et affi
 
 Si l'historique récupéré change une scène couverte par une correction manuelle, désactive ce souvenir pour garder son texte comme référence, ou supprime-le, puis prépare de nouveau l'historique. **Fix** (corriger) ignore cette scène et la liste au lieu de s'arrêter.
 
-Une branche créée à partir d'un chat préparé, par exemple avec **Branch from here** (créer une branche ici), garde son Advanced Memory. Une branche créée à l'intérieur d'une scène rouvre cette scène : son ancien résumé est supprimé et un nouveau est écrit à sa fermeture. Un chat importé comme nouvelle branche est préparé comme d'habitude.
-
-<a id="fixing-memory-problems"></a>
+Une branche créée à partir d'un chat préparé, par exemple avec **Branch from here** (créer une branche ici), garde son Advanced Memory. Une branche créée à l'intérieur d'une scène rouvre cette scène : son ancien résumé est supprimé et un nouveau est écrit à sa fermeture. Un chat Roleplay importé depuis un fichier Marinara **JSONL** contenant un chat entier garde lui aussi son Advanced Memory. Les autres chats importés sont préparés comme d'habitude. Voir [Exporter et importer des chats](../chats/export-import.md).
 
 ### Corriger les problèmes de mémoire
 
-Quand quelque chose est cassé dans la mémoire d'un chat, un point fixe de ta couleur d'accentuation apparaît sur le bouton **Chat Settings**, et une notification indique combien de scènes posent problème. Chaque série de problèmes n'est annoncée qu'une fois, et le point reste affiché jusqu'à ce qu'ils soient réglés. Dans **Chat Settings → Memory Recall**, les problèmes sont listés au-dessus des réglages. **Access memories for this chat** affiche le même point.
+Quand quelque chose est cassé dans la mémoire d'un chat, un point fixe de ta couleur d'accentuation apparaît sur le bouton **Réglages du chat**, et une notification indique combien de scènes posent problème. Chaque série de problèmes n'est annoncée qu'une fois, et le point reste affiché jusqu'à ce qu'ils soient réglés. Dans **Réglages du chat → Memory Recall**, les problèmes sont listés au-dessus des réglages. **Access memories for this chat** affiche le même point.
 
 Appuie sur **Fix**, dans la notification ou dans la liste, pour réparer toutes les scènes signalées en une seule passe. La réparation utilise le **Helper model**. **Pause processing** (suspendre le traitement) l'interrompt et **Resume processing** (reprendre le traitement) la poursuit. Fix :
 
@@ -219,18 +215,16 @@ Appuie sur **Fix**, dans la notification ou dans la liste, pour réparer toutes 
 
 Fix ne réécrit jamais un résumé que tu as modifié à la main. Il le liste sous **need your review** (à vérifier) et continue. Il ne peut pas changer des réglages à ta place, comme la plage de connaissance d'un personnage ou le choix d'une connexion de décision qui fonctionne.
 
-Quand Fix a terminé, il affiche "Advanced Memory fixed N scenes" et les numéros des scènes à vérifier. Sélectionne un numéro pour ouvrir cette scène dans **Access memories for this chat**. Si Chat Settings était fermé, une notification avec **Show** (afficher) t'y amène. Le Fix suivant ne redemande rien sur une scène que Fix n'a pas pu trancher : enregistre donc toi-même l'accès de ses personnages.
+Quand Fix a terminé, il affiche "Advanced Memory fixed N scenes" et les numéros des scènes à vérifier. Sélectionne un numéro pour ouvrir cette scène dans **Access memories for this chat**. Si Réglages du chat était fermé, une notification avec **Show** (afficher) t'y amène. Le Fix suivant ne redemande rien sur une scène que Fix n'a pas pu trancher : enregistre donc toi-même l'accès de ses personnages.
 
 ### Réanalyser les scènes
 
-Si des changements de scène ont été manqués, par exemple quand une scène ne s'est jamais terminée, utilise **Re-scan scenes** (réanalyser les scènes) dans **Chat Settings → Memory Recall**.
+Si des changements de scène ont été manqués, par exemple quand une scène ne s'est jamais terminée, utilise **Re-scan scenes** (réanalyser les scènes) dans **Réglages du chat → Memory Recall**.
 
 1. Saisis le numéro du premier et du dernier message à vérifier. Au départ, la plage couvre la scène en cours.
 2. Appuie sur **Re-scan** (réanalyser).
 
 Advanced Memory retrouve les changements de scène dans ces messages et résume les scènes qui ont changé. Il utilise le modèle de décision quand **Use Decision model** est activé, et le modèle auxiliaire sinon. Les scènes hors de la plage gardent leurs limites et leurs résumés. Si un résumé que tu as modifié devait changer, la réanalyse s'arrête et nomme cette scène.
-
-<a id="optional-decision-model"></a>
 
 ### Modèle de décision facultatif
 
@@ -244,8 +238,6 @@ Ce choix est distinct du réglage global de décision par défaut.
 Le modèle identifie les limites de scène pendant la préparation de l'historique et la vérification des scènes en cours. Avant une nouvelle réponse, il choisit les souvenirs en deux passes. Voir [Fonctionnement du rappel par décision](#how-decision-recall-works) pour les détails.
 
 Les comptes de services hébergés reçoivent le texte récent de la conversation et les récapitulatifs ou messages présélectionnés à évaluer, et peuvent facturer plusieurs requêtes pour une réponse. Le rappel filtre les accès des personnages avant d'envoyer les candidats.
-
-<a id="deciding-who-sees-new-messages"></a>
 
 ### Décider qui voit les nouveaux messages
 
@@ -266,14 +258,12 @@ Avec Advanced Memory activé, une nouvelle réponse de personnage peut changer d
 - Chaque partie a son propre public. **Decide who sees new messages**, **Hide from AI** et les murmures s'appliquent à chaque partie.
 - L'auteur voit toujours toutes les parties. Masque-lui toi-même une partie s'il ne doit pas la voir.
 - La ligne de séparation reste en haut de la partie qui la suit. Une séparation à l'intérieur d'un bloc de code ou d'un bloc HTML comme `<details>` ne compte pas.
-- La réflexion de la réponse s'affiche sur la première partie. Elle n'est pas renvoyée au modèle, même avec **Exclude Past Reasoning** (exclure le raisonnement passé) désactivé.
+- La réflexion de la réponse s'affiche sur la première partie. Elle n'est pas renvoyée au modèle, même avec **Exclure le raisonnement passé** désactivé.
 - Les informations du message, les trackers et les résultats des agents vont avec la dernière partie.
 - Les agents de réécriture comme Prose Guardian réécrivent chaque partie séparément. Avec **Hold Message Until Rewrite** (retenir le message jusqu'à la réécriture) activé, chaque partie attend sa propre réécriture. Si une réécriture échoue, cette partie reste telle qu'elle a été écrite.
 - La lecture automatique à voix haute lit toutes les parties dans l'ordre.
 - Faire un swipe sur une partie (demander une réponse alternative) ou la régénérer crée une nouvelle version de ce seul message. Pour une partie antérieure, la nouvelle version garde le texte situé avant la première séparation.
 - Continue et Impersonate ne découpent jamais la réponse.
-
-<a id="character-recollections"></a>
 
 ### Souvenirs personnels des personnages
 
@@ -301,11 +291,9 @@ Modifier et désactiver :
 - Dans **Access memories for this chat**, ouvre une scène pour lire et modifier chaque souvenir personnel. Un souvenir modifié est marqué **Manually edited** et n'est jamais remplacé. **Delete** le retire définitivement des prompts, mais tu peux en saisir un nouveau.
 - Désactiver ce réglage conserve les souvenirs personnels enregistrés, mais les laisse hors des prompts. L'export, l'import et les branches les incluent.
 
-<a id="in-game-mode"></a>
-
 ### En Game Mode
 
-Les chats Game Mode activent Advanced Memory Recall dans **Chat Settings → Memory Recall**, de la même façon. Sans cette option, une session Game envoie tout son historique à chaque tour jusqu'à la limite de contexte : une longue session coûte donc bien plus de tokens d'entrée par tour. Avec elle, le prompt reste sous **Maximum allowed context before compression**. La scène en cours est envoyée sous forme de messages actuels, et les scènes précédentes sous forme de récapitulatifs accompagnés des moments que le rappel choisit.
+Les chats Game Mode activent Advanced Memory Recall dans **Réglages du chat → Memory Recall**, de la même façon. Sans cette option, une session Game envoie tout son historique à chaque tour jusqu'à la limite de contexte : une longue session coûte donc bien plus de tokens d'entrée par tour. Avec elle, le prompt reste sous **Maximum allowed context before compression**. La scène en cours est envoyée sous forme de messages actuels, et les scènes précédentes sous forme de récapitulatifs accompagnés des moments que le rappel choisit.
 
 - **Le Game Master (GM, le maître du jeu) lit tous les souvenirs.** Il n'y a ni choix de Narrator, ni plages de connaissance, ni visibilité automatique des messages, ni souvenirs personnels des personnages.
 - **Emplacement.** Les récapitulatifs et les scènes rappelées se placent après l'historique, juste avant les instructions du tour du GM. Les instructions et l'historique placés avant restent identiques d'un tour à l'autre : une connexion avec mise en cache des prompts peut donc les réutiliser. Quand une scène se termine, une requête ne profite pas du cache.
@@ -319,14 +307,14 @@ Les chats Game Mode activent Advanced Memory Recall dans **Chat Settings → Mem
 
 | Problème | Solution |
 | --- | --- |
-| Memory Recall ne rappelle rien | Vérifie qu'une source d'embeddings est configurée. Si des blocs affichent **Embedding unavailable**, définis un modèle dans **Semantic search (embeddings)** ou utilise le modèle intégré. Voir [Configuration du modèle intégré](../connections/local-model.md). |
+| Memory Recall ne rappelle rien | Vérifie qu'une source d'embeddings est configurée. Si des blocs affichent **Embedding unavailable**, définis un modèle dans **Semantic search (embeddings)** ou utilise le modèle intégré. Voir [Configuration de Sidecar](../connections/local-model.md). |
 | Des blocs affichent **Waiting for vector** | Laisse-leur le temps. Les empreintes se construisent après les réponses. |
 | Rien ne semble lié | Le rappel n'ajoute que les souvenirs étroitement liés. Ne rien ajouter est normal. |
 | Memory Recall n'ajoute rien tant que le chat est court | C'est normal. Le rappel n'ajoute que les messages qui ne tiennent plus dans la fenêtre de contexte. Voir [Ce que Memory Recall ajoute](#what-memory-recall-adds). |
 | Le rappel s'est dégradé après un changement de modèle d'embeddings | Utilise l'icône de reconstruction dans **Memories for This Chat**. |
 | Les résumés ne se génèrent pas | Le chat a besoin d'un compte texte qui fonctionne. Chat Summary utilise **Summary Provider**. Si aucun ne fonctionne, la génération est ignorée. |
-| Les résumés de l'IA n'apparaissent jamais | **Review Agent Outputs** attend peut-être ton approbation. |
-| Un résumé est bloqué | Les résumés qui échouent sont réessayés après un délai. Lance **Backfill Summary** (Roleplay) ou **Backfill** (Conversation). |
+| Les résumés de l'IA n'apparaissent jamais | **Examiner les sorties des agents** attend peut-être ton approbation. |
+| Un résumé est bloqué | Les résumés qui échouent sont réessayés après un délai. Lance **Résumer les anciens messages** (Roleplay) ou **Backfill** (Conversation). |
 | Une scène est marquée **Check who was there** | Appuie sur **Fix**, ou ouvre-la dans **Access memories for this chat** et utilise **Edit character access** (modifier l'accès des personnages). |
 
 Pour les autres problèmes, voir [Résoudre les problèmes de Marinara Engine](../TROUBLESHOOTING.md).
@@ -339,7 +327,7 @@ Des détails dont la plupart des lecteurs n'ont pas besoin. Les réglages ci-des
 
 - La détection des scènes intervient après l'enregistrement de la réponse principale Roleplay. Dès que l'intervalle de nouveaux messages est atteint, le vérificateur reçoit tous les messages depuis la dernière vérification (jusqu'au double de l'intervalle), le message sur lequel la dernière vérification s'est arrêtée, les instructions de scène et le format de sortie. Il indique le message exact qui termine chaque scène, ou aucun quand la scène continue. Les messages de persona et de personnage comptent tous.
 - Quand le mode de décision est désactivé, une vérification due partage un appel admissible de tracker après génération si la visibilité et le budget de contexte le permettent. Sinon, l'auxiliaire fait son propre appel. Les changements incertains laissent la scène ouverte.
-- Seule une fin détectée déclenche la préparation en arrière-plan du résumé et de l'index des messages de cette scène. **Chat Settings → Agent activity** (réglages du chat → activité des agents) affiche la progression sous le nom **Advanced Recall**, même quand les agents ordinaires sont désactivés.
+- Seule une fin détectée déclenche la préparation en arrière-plan du résumé et de l'index des messages de cette scène. **Réglages du chat → Agent activity** (réglages du chat → activité des agents) affiche la progression sous le nom **Advanced Recall**, même quand les agents ordinaires sont désactivés.
 - Chaque demande de résumé de scène contient les instructions de résumé, les messages admissibles de la scène, les corrections par plage applicables et le format de sortie JSON. Les scènes trop longues pour une seule demande sont traitées par lots enregistrés, puis combinées. Les récapitulatifs utilisent le prompt choisi dans **Résumés**, y compris celui par défaut. Chaque demande de récapitulatif demande aussi un récapitulatif historique, sans section sur la situation actuelle.
 - La détection initiale dans l'historique peut utiliser le modèle principal ou l'auxiliaire. Les résumés utilisent toujours l'auxiliaire.
 - Chaque résumé enregistre aussi qui y a participé. Un nom de participant différent de celui de la fiche, comme "Kaito" pour **Kaito Nakamura**, compte quand il correspond à un seul personnage et n'est pas le nom de ton persona. Les noms partagés, les descriptions comme "Kaito's sister" et les noms accompagnés d'une note comme "(mentioned)" ne donnent aucun accès. Quand l'auxiliaire ne dit pas qui a participé, la scène est attribuée à tous les personnages et, dans un chat de groupe, elle est marquée **Check who was there**. Une scène qui ne liste que toi reste réservée au narrateur. Les scènes enregistrées avant l'existence des vérifications de participants restent réservées au narrateur jusqu'à ce que **Fix** ou **Prepare existing history** les vérifie. Chaque réponse qui termine une scène en vérifie aussi jusqu'à trois.
@@ -382,8 +370,6 @@ Pour exclure une scène du rappel, désactive son enregistrement de mémoire. Le
 - Les dates d'une scène sont communes à tous les participants assignés. Les extraits bruts ne contiennent jamais de messages masqués au personnage ni de murmures. Un résumé dont certaines parties ne sont destinées qu'à certains personnages reçoit quand même un extrait, qui ne cite que ce que ce personnage a vu. Pour garder un message hors de la mémoire d'un personnage, masque-le à ce personnage.
 - Dans un chat de groupe fusionné, le rappel inclut ce dont au moins un personnage se souvient. Une scène ou une partie privée que tous les personnages ne connaissent pas est marquée, par exemple "known only to Kaito". Un extrait ne cite que les messages que tous les personnages qui se souviennent de la scène ont vus. Ce dont aucun personnage ne se souvient, comme les scènes réservées au narrateur, reste exclu. Dans les chats de groupe où les personnages répondent l'un après l'autre, chaque personnage ne rappelle que ses propres souvenirs.
 
-<a id="how-decision-recall-works"></a>
-
 ### Fonctionnement du rappel par décision
 
 - Le rappel habituel présélectionne d'abord jusqu'à 24 récapitulatifs de scène, ou jusqu'à **Maximum recalled scenes** si cette valeur est plus élevée. La présélection combine la recherche textuelle et les embeddings. Les embeddings comparent chaque scène à au plus six de tes messages envoyés depuis la dernière prise de parole du personnage qui répond. Une première réponse utilise ton dernier message. Tant que les embeddings ne couvrent pas presque toutes les scènes, la présélection utilise le classement du rappel habituel. La scène qui suit chacune des trois meilleures obtient aussi une place.
@@ -415,7 +401,7 @@ Tant qu'il est activé, le mode avancé gère la récupération des souvenirs : 
 
 ## Guides associés
 
-- [Configuration du modèle intégré](../connections/local-model.md)
+- [Configuration de Sidecar](../connections/local-model.md)
 - [Se connecter à un fournisseur d'IA](../connections/connecting-to-a-provider.md)
 - [Mode Conversation : premiers pas](../conversation/getting-started.md)
 - [Mode Roleplay : premiers pas](../roleplay/getting-started.md)

@@ -6,37 +6,61 @@ Choisis Roleplay pour une scène d'histoire. Choisis [Conversation](../conversat
 
 ## Lancer un roleplay
 
-Avant de commencer : ajoute un compte dans le panneau **Connections** (Connexions). Voir [Se connecter à un fournisseur d'IA](../connections/connecting-to-a-provider.md).
+Avant de commencer : ajoute un compte dans **Connexions**. Voir [Se connecter à un fournisseur d'IA](../connections/connecting-to-a-provider.md).
 
-1. Ouvre tes chats (**Bibliothèque** en haut à droite, puis **Chats** en haut de la barre latérale) et clique sur l'onglet **Roleplay**.
-2. Clique sur **Nouveau** en haut de la liste des chats.
+1. Clique sur **Roleplay** sur l'écran d'accueil. Ou ouvre tes chats (**Bibliothèque** en haut à droite, puis **Chats** en haut de la barre latérale), choisis l'onglet **Roleplay** et clique sur **Nouveau**.
+2. La page **Nouveau roleplay** s'ouvre dans son propre onglet. Clique sur le titre en haut pour nommer le roleplay (facultatif).
+3. Sous **Qui**, choisis tes **Personnages** et **Ton persona**. **Ajouter un personnage aléatoire** ajoute un personnage tiré au dé parmi ceux qui ne sont pas encore dans le roleplay.
+4. Sous **Façon de raconter**, vérifie le **Modèle** et le **Preset**. Le preset par défaut convient à la plupart des chats.
+5. Réponds aux choix d'histoire du preset sous **Preset**. La première fois, **Classification du contenu** n'a pas de valeur par défaut : tu dois donc choisir **NSFW** ou **SFW** avant de commencer. Ensuite, un nouveau roleplay sur cet appareil reprend la classification choisie la dernière fois avec ce preset ; tu peux toujours la modifier.
+6. Clique sur **Démarrer le Roleplay** en bas.
 
-Le chat s'ouvre avec **Chat Settings** (réglages du chat) et un assistant de configuration en cinq étapes. Seul le compte est obligatoire. Tu peux tout changer plus tard.
+La barre du bas indique ce qui manque encore : **Choisis un modèle pour commencer**, ou **1 choix à faire pour l'histoire** (clique dessus pour aller au choix). Tu pourras tout modifier plus tard dans **Réglages du chat**.
 
-1. **Name & Connection** (nom et connexion). Nomme le roleplay (facultatif) et choisis la connexion qui répond.
-2. **Pick a Preset** (choisir un preset). Un preset règle la structure du prompt et les valeurs de génération. Celui par défaut convient à la plupart des chats.
-3. **Persona & Characters** (persona et personnages). Choisis ton persona et les personnages de la scène. À cette étape, un bouton nommé **Create your persona** (créer ton persona) peut te construire un persona à partir de quelques questions. Voir [Accueil interactif](../characters/interactive-onboarding.md).
-4. **Attach Lorebooks** (attacher des lorebooks). Un lorebook est un recueil de faits sur ton univers, que l'IA lit quand leurs mots-clés apparaissent. Facultatif.
-5. **Enable Agents** (activer des agents). Choisis les agents qui tournent dans ce chat. Tu peux changer cela plus tard dans **Chat Settings → Agents**.
+### Les choix d'histoire
 
-Quand tu as terminé, tu vois le chat avec une zone de saisie. Tape ton premier message et envoie-le.
+Ils viennent du preset. Avec le preset par défaut, **Marinara's Universal Preset**, les voici :
+
+| Choix | Ce qu'il règle |
+| --- | --- |
+| **L'IA incarne** | Le rôle de l'IA dans l'histoire. Voir ci-dessous. |
+| **Classification du contenu** | **NSFW** : contenu explicite, réservé aux adultes. **SFW** : la romance est permise, les scènes de sexe passent au noir et la violence n'est pas sanglante. Obligatoire. |
+| **Narration** | **Troisième personne**, **Deuxième personne** ou **Première personne**. |
+| **Point de vue** | **Le tien** : seulement ce que tu vois et sais. **Character's** : seulement ce que le personnage sait. **Omniscient** : les pensées de n'importe quel personnage. |
+| **Temps** | **Past**, **Present** ou **Future**. |
+| **Longueur des réponses** | De **One Sentence** à **Chapitre**. **Flexible** laisse l'IA choisir. |
+| **Langue des réponses** | La langue dans laquelle l'IA écrit. |
+
+**L'IA incarne** propose trois choix :
+
+Un nouveau roleplay commence avec **Roleplayer**, ou **Game Master** dès que tu ajoutes un deuxième personnage, sauf si tu as enregistré un autre rôle comme valeur par défaut du preset.
+
+- **Game Master** : gère le monde et tous les autres personnages. Adapté aux aventures avec beaucoup de personnes et de lieux.
+- **Roleplayer** : joue le personnage, comme un coauteur. Adapté à une scène en tête-à-tête avec un personnage.
+- **Writer** : écrit l'histoire en tant qu'auteur, comme un romancier. Adapté si tu préfères de la prose à un échange de répliques.
+
+Coche **Mémoriser ces choix pour ce preset** pour commencer avec les mêmes réponses la prochaine fois. **Enregistrer par défaut** conserve toute la page comme point de départ des nouveaux roleplays. **Utiliser une configuration de chat** ouvre une page où tu choisis une configuration de chat enregistrée et cliques sur **Appliquer et démarrer** (voir [Configurations de chat](../chats/settings-profiles.md)).
+
+**Arrière-plan** définit l'image d'arrière-plan du chat. Clique sur **Plus d'options** pour le reste : **Lorebooks** (recueils de faits sur l'univers que l'IA lit quand leurs mots-clés apparaissent), **Agents**, **Paramètres** et **Style d'affichage** (**Classique** ou **Roman visuel**). Les agents ne s'affichent ici qu'après leur téléchargement depuis **Bibliothèque → Agents**.
+
+Quand le roleplay démarre, le bouton d'aide **?** du chat ouvre une courte aide superposée qui numérote les parties du chat ; clique n'importe où pour la fermer. Saisis ton premier message dans la zone de saisie et appuie sur <kbd>Ctrl</kbd>+<kbd>Enter</kbd> (<kbd>Cmd</kbd>+<kbd>Enter</kbd> sur Mac) ou sur le bouton d'envoi. En Roleplay, <kbd>Enter</kbd> commence une nouvelle ligne.
 
 ## Le plateau : arrière-plan, sprites et HUD
 
 - **Arrière-plan** : une image pleine scène derrière tes messages, qui change en fondu. L'agent **Background** peut en choisir un à chaque tour, ou tu peux en fixer un par chat. Voir [Des arrière-plans qui suivent l'histoire](backgrounds.md).
 - **Sprites** : les images des personnages sur le plateau. Chaque personnage dont les sprites sont activés peut apparaître. Un personnage a besoin d'une bibliothèque de sprites sur sa fiche, sinon son emplacement reste vide. Voir [Sprites de personnage](../characters/sprites.md).
-- **HUD** : tes trackers (date, heure, météo, lieu, personnes présentes, inventaire, quêtes, caractéristiques). Active-les dans **Chat Settings → Agents**. Voir [HUD et trackers en Roleplay](hud-and-trackers.md).
+- **HUD** : tes trackers (date, heure, météo, lieu, personnes présentes, inventaire, quêtes, caractéristiques). Active-les dans **Réglages du chat → Agents**. Voir [HUD et trackers en Roleplay](hud-and-trackers.md).
 
 ### Réglages d'affichage des sprites
 
-Ouvre **Chat Settings** (le bouton de curseurs dans le chat), va dans **Agents** et trouve la carte **Expression Engine**. C'est l'agent qui choisit les expressions des sprites. Ces contrôles apparaissent dès qu'au moins un personnage a des sprites activés.
+Ouvre **Réglages du chat** (en haut à droite), va dans **Agents** et trouve la carte **Expression Engine**. C'est l'agent qui choisit les expressions des sprites. Ces contrôles apparaissent dès qu'au moins un personnage a des sprites activés.
 
 | Contrôle | Ce qu'il fait |
 | --- | --- |
 | **Sprite Source** (source des sprites) | Choisis **Expressions**, **Full-body** (corps entier) ou les deux. L'un des deux doit rester actif. |
 | **Expression Size**, **Full-body Size** | Règlent la taille de chaque type de sprite. |
 | **Expression Opacity**, **Full-body Opacity** | Règlent la transparence de chaque type. |
-| **Default Side** (côté par défaut) | **Left** (gauche) ou **Right** (droite) : le côté où démarrent les nouveaux sprites. |
+| **Côté par défaut** | **Gauche** ou **Droite** : le côté où démarrent les nouveaux sprites. |
 | **Expression Avatars** | Quand l'option est activée, les avatars des messages utilisent le sprite d'expression actuel du personnage. |
 
 Les quatre curseurs de taille et d'opacité sont enregistrés dans ce navigateur seulement. Ils ne se synchronisent pas avec les autres appareils.
@@ -53,23 +77,21 @@ Si ça n'a pas marché : les sprites ont besoin d'une bibliothèque de sprites t
 
 ## Les outils du chat
 
-Les outils du chat (recherche, branches, résumé, contexte actif, Agent activity, Author's Notes, Gallery) sont des sections de **Chat Settings**. Ouvre-le avec le bouton de curseurs dans le chat. Voir [Vue d'ensemble des Chat Settings](../chats/chat-settings.md) pour le rôle de chacune, et [Détacher une section dans sa propre fenêtre](../chats/chat-settings.md#popping-a-section-out-into-its-own-window).
+Les outils du chat (recherche, branches, résumé, contexte actif, Activité des agents, Notes de l'auteur, Galerie) sont des sections de **Réglages du chat**. Ouvre-le avec le bouton **Réglages du chat** en haut à droite (sur téléphone, l'icône de curseurs). Voir [Réglages du chat](../chats/chat-settings.md) pour le rôle de chacune, et [Détacher une section dans sa propre fenêtre](../chats/chat-settings.md#popping-a-section-out-into-its-own-window).
 
 ### Author's Notes
 
 **Author's Notes** (notes de l'auteur) est une note que l'IA lit à chaque réponse. Utilise-la pour un rappel permanent, comme une règle de ton ou un fait caché.
 
-1. Ouvre **Chat Settings** et déplie **Author's Notes**, sous **Agents**.
+1. Ouvre **Réglages du chat** et ouvre **Notes de l'auteur**. Sur téléphone ou sur une tablette tenue à la verticale, cette section se trouve sous **Écriture** dans **Tous les réglages**. Sur ordinateur, elle vient après **Galerie**.
 2. Tape ta note, par exemple : "Garde un ton sombre et plein de suspense."
 3. Laisse le champ **Injection Depth** (profondeur d'insertion) tel quel si tu hésites. Il règle la place de la note dans le chat : 0 la place après le message le plus récent, et 4 la place quatre messages avant la fin.
 
 Pour une note plus longue, fais glisser le coin inférieur du champ sur ordinateur. Author's Notes fonctionne de la même façon en Game Mode et en mode Conversation.
 
-<a id="agent-activity"></a>
-
 ## Agent activity
 
-**Agent activity** (activité des agents) montre ce que les agents du chat ont fait. Cette section apparaît dès que le chat utilise des agents ou Advanced Memory. Tu la trouves comme section à part, juste sous **Agents** dans **Chat Settings**, en bas du Tracker Panel et, sur ordinateur, en bas de la fenêtre Trackers.
+**Activité des agents** montre ce que les agents du chat ont fait. Cette section apparaît dès que le chat utilise des agents ou Advanced Memory. Tu la trouves comme section à part, juste sous **Agents** dans **Réglages du chat**, en bas du Tracker Panel et, sur ordinateur, en bas de la fenêtre Trackers.
 
 - Onglet **Activity** (activité) : les sorties que les agents ont enregistrées, appelées bulles de pensée. Écarte-en une, ou utilise **Clear all** (tout effacer). Les sorties des agents personnalisés apparaissent ici aussi.
 - Pendant que les agents travaillent, son icône se change en roue de chargement. Si un agent échoue, un point apparaît sur l'icône jusqu'à ce que tu l'ouvres.
@@ -95,7 +117,7 @@ Ce sont des fonctions facultatives. Les commandes sont des actions qu'un personn
 
 ### Activer une commande
 
-1. Ouvre **Chat Settings → Agents** et déplie **Commands** (commandes).
+1. Ouvre **Réglages du chat → Agents** et déplie **Commandes**.
 2. Active l'interrupteur **Commands** en haut. Toutes les commandes qu'il contient sont désactivées au départ.
 3. Active les commandes que tu veux. Une commande grisée indique ce qui lui manque encore.
 
@@ -103,7 +125,7 @@ Ce sont des fonctions facultatives. Les commandes sont des actions qu'un personn
 - **Combat** : ajoute l'agent Combat à ce chat.
 - **Soundtrack** (bande-son) : ajoute l'agent Music DJ et active les agents.
 - **Personal Notes** (notes personnelles), **Reminders** (rappels), **Whisper** (murmure) : utilise un chat solo, ou un chat de groupe avec la génération **Individual** (individuel).
-- **Sound Cues** (signaux sonores) : choisis une connexion Music & Sound Effects (musique et effets sonores) avec les effets sonores activés.
+- **Indices sonores** : rien de plus pour lire des sons de Game Assets. Pour générer de nouveaux sons, choisis une connexion Musique et effets sonores avec les effets sonores activés.
 - **Documents**, **HTML Artifacts** (artefacts HTML), **Rolls** (jets), **Direct Messages** (messages privés), **Interruptions** : rien de plus.
 
 **Rolls**, **Combat**, **Documents** et **Whisper** demandent aussi qui peut les utiliser : **All** (tous) les personnages, ou seulement le **Narrator** (narrateur). Le narrateur est le personnage que tu choisis sous **Narrator character** (personnage narrateur). Il peut utiliser les commandes réservées au narrateur et lire les notes, rappels et murmures de tout le monde.
@@ -120,7 +142,18 @@ Active **Render in-line** (afficher dans le texte) pour afficher chaque image à
 
 Tu peux aussi créer une illustration toi-même avec `/illustrate`. En Roleplay, cette commande a besoin de l'agent Illustrator.
 
-<a id="artifacts-on-demand"></a>
+### Indices sonores
+
+Active **Indices sonores** pour laisser un personnage jouer un son court avec `[sound: description="..."]`. Marinara cherche d'abord un effet sonore adapté dans [Game Assets](../game/game-assets.md) : les sons de départ, tes téléversements et les sons générés auparavant. Il le trouve comme en Game Mode, grâce aux mots dans les noms des dossiers et des fichiers, et par le sens quand [Rechercher les ressources par le sens](../game/game-assets.md#match-assets-by-meaning) est activé.
+
+**Source des sons** définit ce qui se passe quand rien ne correspond :
+
+| Option | Quand aucun effet sonore ne correspond |
+| --- | --- |
+| **Bibliothèque, puis génération** (par défaut) | Marinara génère un nouveau son avec la **Connexion des effets sonores** et l'enregistre dans Game Assets, où les prochaines demandes de son pourront le retrouver. |
+| **Bibliothèque uniquement** | Aucun son n'est joué. Marinara ne génère rien, donc tu n'as pas besoin de connexion. |
+
+Si ça n'a pas marché : avec **Bibliothèque uniquement**, téléverse un son dont le nom de fichier décrit le contenu, ou active **Rechercher les ressources par le sens**.
 
 ### Artefacts à la demande
 
@@ -130,11 +163,9 @@ L'artefact apparaît là où le narrateur a placé la commande, une fois la rép
 
 Le narrateur ne voit pas le HTML de l'artefact. Aux tours suivants, il en voit une courte version en texte brut : le texte lisible de l'artefact et une ligne sur son apparence. Ouvre le marqueur "used html command" sous le message pour lire ou modifier ce texte, ou pour supprimer l'artefact, ce qui le retire aussi de la mémoire du narrateur. Si une exécution échoue, le marqueur en indique la raison.
 
-<a id="whispers-and-secrets"></a>
-
 ### Murmures et secrets
 
-Active **Whisper** pour des apartés privés, des secrets et des visions dans une réponse. La commande est `[whisper: character="name" text="the secret"]`. Nomme exactement un personnage du chat, ou ton persona. Seuls ce personnage et le narrateur reçoivent le texte dans leurs prompts. Un nom inconnu ou ambigu est ignoré, pour que le secret ne fuite pas.
+Active **Murmure** pour les apartés privés, les secrets et les visions dans une réponse. La commande est `[whisper: character="name" text="the secret"]`. Nomme exactement un personnage du chat, ou ton persona. Seuls ce personnage, le narrateur et l'expéditeur reçoivent le texte dans leurs prompts. L'expéditeur est le personnage qui a murmuré, ou ton persona quand tu utilises Impersonate. Un nom inconnu ou ambigu est ignoré, pour que le secret ne fuite pas.
 
 - **Reveal a secret** (révéler un secret) affiche un murmure sur ton écran. Cela change seulement ce que tu vois, pas ce que savent les personnages. Les murmures adressés à ton persona sont visibles tout de suite.
 - **Edit whisper** (modifier le murmure) te permet de changer le texte, puis de choisir **Save** (enregistrer). Pour retirer un murmure, efface son texte et choisis **Save**. **Cancel** (annuler) le laisse tel quel.
@@ -149,8 +180,6 @@ Les agents peuvent aussi lire les murmures :
 - Dans un salon multijoueur hébergé, les agents et l'ordre de réponse **Smart** ne reçoivent aucun murmure.
 - Relationship Tracker et Memory Nag lisent eux-mêmes le chat et ne voient pas encore les murmures.
 
-<a id="your-private-notes"></a>
-
 ### Tes notes privées
 
 Active **Personal Notes**, puis écris `[notes: content="your private note"]` dans ton propre message. Seul le narrateur reçoit ces notes, pas les autres personnages ni les agents partagés. Utilise les détails de commande du message pour en modifier ou en supprimer une. Si un personnage est désactivé ou retiré du groupe, le narrateur cesse de recevoir les notes de ce personnage. Réactiver le personnage les rétablit.
@@ -162,8 +191,6 @@ Tu peux aussi garder une note sur un seul message :
 3. Pour la partager avec le modèle, active **Show the note to the narrator character** (montrer la note au personnage narrateur) et choisis un personnage. Seul ce personnage reçoit la note, à côté de ce message. Le partage nécessite un chat solo ou la génération de groupe **Individual**.
 
 **Remove note** (supprimer la note) met aussi fin à son partage.
-
-<a id="video-clips"></a>
 
 ### Clips vidéo
 
@@ -179,7 +206,7 @@ Pour récupérer l'original, ouvre les informations de commande de la réponse e
 
 ## Echo Chamber
 
-**Echo Chamber** est un agent facultatif qui ajoute un public en direct réagissant à ta scène, comme un chat de streaming qui publie une nouvelle réaction à intervalle régulier. Active-le dans **Chat Settings → Agents**, sur la carte **Echo Chamber**.
+**Echo Chamber** est un agent facultatif qui ajoute un public en direct réagissant à ta scène, comme un chat de streaming qui publie une nouvelle réaction à intervalle régulier. Active-le dans **Réglages du chat → Agents**, sur la carte **Echo Chamber**.
 
 - Sur ordinateur, fais glisser sa barre de titre pour le déplacer, et un bord pour le redimensionner. Épingle-le pour le garder ouvert. **X** le réduit à un bouton déplaçable.
 - Sur téléphone, il démarre dans une fenêtre compacte au-dessus des messages. Fais glisser sa barre de titre pour le déplacer, ou un bord ou un coin pour le redimensionner. L'épingle le garde ouvert quand tu appuies ailleurs, et le verrou empêche les déplacements accidentels.

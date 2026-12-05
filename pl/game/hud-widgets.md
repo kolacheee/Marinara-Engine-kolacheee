@@ -2,7 +2,7 @@
 
 Widgety HUD to małe panele przy lewej i prawej krawędzi ekranu gry. Śledzą na przykład pasek zdrowia, licznik złota albo poziom zaufania sojusznika. Skrót HUD oznacza heads-up display, czyli pasek informacji. Każda gra ma własne widgety, niezależne od trackerów paska HUD w trybie Roleplay (zobacz [Pasek HUD i trackery w trybie Roleplay](../roleplay/hud-and-trackers.md)).
 
-Gra może mieć łącznie maksymalnie 4 widgety, rozdzielone między lewą i prawą stronę tak, jak chcesz. Widgety działają tylko wtedy, gdy w danej grze włączona jest opcja **Custom HUD Widgets** (własne widgety HUD). W kreatorze konfiguracji jest ona domyślnie włączona. Game Master (GM, mistrz gry) projektuje wtedy początkowy zestaw widgetów w trakcie budowania świata.
+Gra może mieć łącznie maksymalnie 4 widgety, rozdzielone między lewą i prawą stronę tak, jak chcesz. Widgety działają tylko wtedy, gdy w danej grze włączona jest opcja **Custom HUD Widgets** (własne widgety HUD). Na stronie konfiguracji (w sekcji **Więcej opcji → Funkcje**) jest ona domyślnie włączona. Game Master (GM, mistrz gry) projektuje wtedy początkowy zestaw widgetów w trakcie budowania świata.
 
 ## Typy widgetów
 
@@ -56,23 +56,23 @@ Na telefonie widgety wyświetlają się jako małe kafelki zamiast pełnych pane
 
 Zamiast zdawać się na GM, możesz zaprojektować widgety samodzielnie. Ręczny edytor otwiera się w jednym z dwóch miejsc:
 
-- W kreatorze konfiguracji: włącz **Custom HUD Widgets**, a potem **Build Widget Setup**. Edytor pojawia się poniżej.
-- W istniejącej grze: otwórz **Chat Settings** (ustawienia czatu), a potem sekcję **Widgets**.
+- Na stronie konfiguracji, w sekcji **Więcej opcji → Funkcje**: włącz **Własne widgety HUD**, a potem **Zbuduj konfigurację widgetów**. Edytor pojawia się poniżej.
+- W istniejącej grze: otwórz **Ustawienia czatu**, a potem sekcję **Widgets**.
 
 1. Wybierz typ widgetu z listy rozwijanej i naciśnij **Add** (dodanie).
 2. Ustaw **Icon** (krótki symbol lub emoji), **Label**, **Type**, **Side** (**Left HUD** albo **Right HUD**) i **Accent** (kolor).
 3. Wypełnij pola danego typu: pasek korzysta z pól **Value** i **Max**, licznik z pola **Count**, siatka ekwipunku z pól **Slots** i **Contents**, a zegar z pól **Seconds** i **Running**.
-4. W panelu **Chat Settings** naciśnij **Save Widgets** (zapisanie widgetów), żeby zastosować zmiany. **Reset** cofa niezapisane poprawki.
+4. W panelu **Ustawienia czatu** naciśnij **Zapisz widgety**, żeby zastosować zmiany. **Reset** cofa niezapisane poprawki.
 
 Edytor pokazuje, ile z 4 dozwolonych widgetów już wykorzystano.
 
 ## Udostępnianie widgetów przez import i eksport
 
-Układ widgetów da się zapisać do pliku i wczytać w innej grze. Te przyciski znajdziesz zarówno w kreatorze konfiguracji, jak i w sekcji **Widgets** panelu **Chat Settings**.
+Układ widgetów da się zapisać do pliku i wczytać w innej grze. Te przyciski znajdziesz zarówno na stronie konfiguracji, jak i w sekcji **Widgets** panelu **Ustawienia czatu**.
 
 1. Naciśnij **Export Widgets** (eksport widgetów), żeby pobrać widgety jako plik JSON (format danych zapisywany zwykłym tekstem).
 2. W innej grze naciśnij **Import Widgets** (import widgetów) i wskaż ten plik.
-3. W panelu **Chat Settings** naciśnij **Save Widgets**, żeby wczytane widgety zaczęły obowiązywać.
+3. W panelu **Ustawienia czatu** naciśnij **Zapisz widgety**, żeby wczytane widgety zaczęły obowiązywać.
 
 ## Powiązane przewodniki
 

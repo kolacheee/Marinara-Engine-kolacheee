@@ -4,7 +4,7 @@ Decision 모델은 "최신 메시지에서 장면이 새 장소로 이동하나�
 
 답은 Marinara의 동작을 제어하며 채팅에 게시되는 일은 없습니다. 질문의 종류와 예시는 [Decision 모델이 답할 수 있는 질문](#what-a-decision-model-can-answer)을 참고하세요.
 
-권장 사항: 잘 모르겠다면 **None**(없음)으로 두세요. 판정을 쓰고 싶다면 이미 있을 수도 있는 내장 모델이나, 이미 실행 중인 서버의 채팅 모델을 사용하세요. 둘 다 추가 비용이 들지 않습니다.
+권장 사항: 잘 모르겠다면 **None**(없음)으로 두세요. 판정을 쓰고 싶다면 이미 다운로드한 Sidecar(내장 모델)나, 이미 실행 중인 서버의 채팅 모델을 사용하세요. 둘 다 추가 비용이 들지 않습니다.
 
 ## Decision 모델이 답할 수 있는 질문
 
@@ -63,8 +63,8 @@ Kaelen speaks normally.
 
 시작하기 전에 [선택 기준](#which-one-to-pick)을 참고하세요.
 
-1. **Library → Connections**(라이브러리 → 연결)를 여세요. 위쪽에 **Defaults**(기본값) 상자가 있습니다.
-2. **Decision**(판단)을 클릭하세요. 목록이 열립니다.
+1. **Library → Connections**(라이브러리 → 연결)를 열고 **Main model**(메인 모델) 아래의 **Jobs ›**(작업 ›)를 클릭하세요.
+2. **Decision**(판단)을 클릭하세요. **Model for Decision**(판단용 모델)이 열립니다.
 3. 모델을 고르세요. 목록에는 3개 그룹이 있습니다.
    - **None (decisions off)**(없음, 판단 끔)가 기본값입니다. 아무것도 묻지 않으며, 에이전트 편집기의 활성화 질문 필드는 비활성 상태로 남습니다.
    - **Built-in model**(내장 모델) 그룹에는 Marinara가 내 컴퓨터에서 실행하는 모델이 있습니다. **Built-in model**, **Built-in model (utility)**(내장 모델, 보조), **Built-in model (decisions)**(결정 사이드카, 실험적)입니다. 정보가 컴퓨터 밖으로 나가지 않습니다.
@@ -79,11 +79,9 @@ Kaelen speaks normally.
 
 지금 답할 수 없는 항목도 목록에 회색으로 남으며 이유가 함께 표시됩니다. **None**을 고르면 활성화 질문이나 판정문을 삭제하지 않고 판정을 끕니다.
 
-<a id="which-one-to-pick"></a>
-
 ### 선택 기준
 
-- **내장 모델에서 이미 실행 중인 모델.** 추가 비용이 없습니다. 내장 모델을 쓰는 대부분의 사용자에게 가장 좋습니다.
+- **Sidecar에서 이미 실행 중인 모델.** 추가 비용이 없습니다. Sidecar를 쓰는 대부분의 사용자에게 가장 좋습니다.
 - **내 서버의 채팅 모델**(Ollama, LM Studio, llama.cpp 또는 다른 OpenAI 호환 서버). 추가 비용이 없습니다. 모델이 Marinara 밖에서 실행될 때 적합하며, 모델을 두 번 로드하지 않아도 됩니다.
 - **호스팅된 Decision 모델**(TypeSafe, OpenRouter, NanoGPT, Google Gemini). 요청마다 과금되며 한 턴에 여러 번 요청할 수 있습니다. NanoGPT 구독에는 일부 Decision 모델이 포함되며, OpenRouter에는 무료 모델도 있습니다. 휴대전화나 로컬 모델을 실행하지 않는 컴퓨터에 적합합니다.
 - **Built-in decision model**(결정 사이드카). Marinara가 다운로드해 채팅 모델 옆에서 실행하는 판정 전용 모델로, 별도의 디스크 공간과 메모리를 사용합니다. 대부분 거의 모든 컴퓨터에서 실행되며, 일부는 프로세서만으로 실행됩니다. 그림과 클립을 볼 수 있는 유일한 선택지입니다. [Marinara로 판정 모델 설치하기](#let-marinara-install-a-decision-model)를 참고하세요.
@@ -96,11 +94,11 @@ Android(Termux)에서는 **Built-in decision model**로 JevK5와 Liquid d1만 �
 
 프리셋, 카드, 에이전트는 "Decision 모델"을 기준으로 작성하고 "Jev 필수"로 만들지 마세요. 그림을 요청하는 판정문도 텍스트만 읽는 모델에서 작동하며, 텍스트만 전달됩니다. 어떤 모델에서든 같은 문장 구문을 쓰지만 모델마다 답이 다를 수 있습니다. 사용자 지정 에이전트와 Agent Organizer를 통한 설치를 포함해 판정을 사용하는 콘텐츠를 가져오면 Marinara가 이 가이드로 연결되는 알림을 표시합니다. 전체 프로필 ZIP을 복원할 때는 이 알림이 표시되지 않습니다.
 
-## 내장 모델 사용하기
+## Sidecar 사용하기
 
-내장 모델을 다운로드해 두었다면 계정도 비용도 없이 판정에 사용할 수 있습니다. [내장 모델 설정](local-model.md)을 참고하세요.
+Sidecar를 다운로드해 두었다면 계정도 비용도 없이 판정에 사용할 수 있습니다. 판정 목록에서는 **Built-in model**이라는 이름으로 표시됩니다. [Sidecar 설정](local-model.md)을 참고하세요.
 
-1. Connections 페이지의 **Defaults** 상자에서 **Decision**을 클릭하세요.
+1. **Jobs**(작업) 페이지(Connections 페이지의 **Jobs ›**)에서 **Decision**을 클릭하세요.
 2. **Built-in model**을 고르세요. **Built-in model (utility)**가 있다면 그쪽을 골라도 됩니다.
 3. **Decision settings** 톱니바퀴를 클릭한 다음 **Test**를 클릭하세요.
 
@@ -118,37 +116,33 @@ Marinara는 모델에 예/아니요 질문 하나를 보내 토큰 하나를 쓰
 
 일반 채팅 모델의 예/아니요 확률도 임계값에 쓸 수 있지만, 판정 전용 모델처럼 보정되도록 훈련되지는 않았습니다. 로그 확률을 반환하지 않는 런타임은 단순히 1 또는 0으로 답합니다. 자신의 채팅으로 임계값을 조정하세요.
 
-<a id="on-a-server-you-already-run"></a>
-
 ### 이미 실행 중인 서버에서 사용하기
 
 채팅 모델이 Ollama, LM Studio, llama.cpp 또는 다른 OpenAI 호환 서버에서 실행 중이라면, Marinara가 두 번째 사본을 로드하지 않고도 그 모델이 판정에 답할 수 있습니다.
 
-1. **Library → Connections**를 열고 **Add connection**(연결 추가)을 클릭한 다음 **Decision** 탭을 열고 **Own decision server**를 고르세요. 채팅 모델이 쓰는 주소와 키를 그대로 입력하세요. (클래식 레이아웃에서는 모델의 **⋯**에 있는 **Use this model for decisions**(이 모델을 결정에 사용)가 이 값을 채워 줍니다.)
+1. **Library → Connections**를 열고 **New connection**(새 연결)을 클릭한 다음 **Decision** 탭을 열고 **Own decision server**를 고르세요. 채팅 모델이 쓰는 주소와 키를 그대로 입력하세요. (클래식 레이아웃에서는 모델의 **⋯**에 있는 **Use this model for decisions**(이 모델을 결정에 사용)가 이 값을 채워 줍니다.)
 2. 모델을 고른 다음 **Test decision**(판단 테스트)을 클릭하세요. 테스트에 성공하면 서버가 로그 확률을 반환했는지, 모델이 먼저 생각해야 했는지 알려 줍니다. **Done**(완료)을 클릭하세요.
-3. **Defaults** 상자에서 **Decision**을 클릭하고 새 모델을 고르세요.
+3. **Jobs** 페이지에서 **Decision**을 클릭하고 새 모델을 고르세요.
 
 직접 만들 수도 있습니다. 소스가 **OpenAI-compatible chat model (Ollama, LM Studio, llama.cpp)**(OpenAI 호환 채팅 모델, Ollama, LM Studio, llama.cpp)인 Decision 계정을 쓰고, 채팅 계정과 같은 주소(예: Ollama라면 `http://localhost:11434/v1`)와 서버가 쓰는 모델 이름을 입력하세요.
 
-질문 방식은 내장 모델과 같습니다. 판정문마다 예/아니요 한 단어를 요청합니다. Marinara는 서버가 동시에 처리하는 요청 수를 알 수 없으므로 판정문을 하나씩 보냅니다. 계정의 **Thinking**은 항상 **Auto**입니다. 다른 컴퓨터에 있는 서버에는 `PROVIDER_LOCAL_URLS_ENABLED`가 필요합니다. [로컬 모델 또는 자체 호스팅 모델 연결하기](local-self-hosted.md)를 참고하세요.
-
-<a id="set-up-a-decision-connection"></a>
+질문 방식은 Sidecar와 같습니다. 판정문마다 예/아니요 한 단어를 요청합니다. Marinara는 서버가 동시에 처리하는 요청 수를 알 수 없으므로 판정문을 하나씩 보냅니다. 계정의 **Thinking**은 항상 **Auto**입니다. 다른 컴퓨터에 있는 서버에는 `PROVIDER_LOCAL_URLS_ENABLED`가 필요합니다. [로컬 모델 또는 자체 호스팅 모델 연결하기](local-self-hosted.md)를 참고하세요.
 
 ## Decision 연결 설정하기
 
 호스팅된 Decision 계정은 선택한 최근 메시지와 판정문을 서비스로 보내며 비용이 발생할 수 있습니다. Smart 응답 순서는 [캐릭터 명단](#what-the-model-sees)도 보냅니다.
 
-1. **Library → Connections**를 열고 **Add connection**을 클릭하세요.
+1. **Library → Connections**를 열고 **New connection**을 클릭하세요.
 2. **Decision** 탭에서 **TypeSafe**나 **Own decision server**를 클릭하세요. NanoGPT는 [NanoGPT를 통해 사용하기](#through-nanogpt)를 참고하세요. OpenRouter나 Google Gemini는 [OpenRouter나 Google Gemini를 통해 사용하기](#through-openrouter-or-google-gemini)를 참고하세요.
 3. **API key**(API 키)를 입력하세요. **Own decision server**라면 **Server address**(서버 주소)를 입력하세요. **Connect**(연결)를 클릭하세요. 창이 닫히고 Connections 페이지에 새 계정이 표시됩니다.
-4. **Defaults** 상자에서 **Decision**을 클릭하고 새 모델을 고르세요.
+4. **Jobs** 페이지에서 **Decision**을 클릭하고 새 모델을 고르세요.
 5. 테스트하려면 Connections 페이지에서 모델을 클릭해 **Edit model**을 연 다음 **Provider tests**(연결 테스트) 카드의 **Test provider**를 클릭하세요. **Own decision server** 모델에는 그곳에 **Test provider** 버튼이 없습니다. 대신 계정의 **⋯**을 클릭하고 **Edit account**(계정 편집)를 고른 다음 **Test account**(계정 테스트)를 클릭하세요.
 
 **Test provider**가 성공하면 확률, 답하는 데 걸린 시간, 계정의 시간 제한이 표시됩니다. **Test account**는 작동 여부와 걸린 시간만 알려 줍니다. 테스트는 최소 10초를 기다리며, 시간 제한이 그보다 길면 제한보다 5초 더 기다립니다. 답이 제한보다 오래 걸렸다면 결과에 그렇게 표시됩니다. 채팅에서는 그 답이 답 없음으로 처리됩니다.
 
 실패했다면 [문제 해결](#troubleshooting)을 참고하세요.
 
-Decision 모델에는 다음 필드가 있습니다. 패널에서 모델을 클릭해 **Edit model**을 열거나, **Defaults** 상자의 **Decision** 행에서 톱니바퀴를 클릭해 현재 Decision 모델의 **Decision settings**를 여세요.
+Decision 모델에는 다음 필드가 있습니다. 패널에서 모델을 클릭해 **Edit model**을 열거나, 현재 Decision 모델의 **Decision settings** 톱니바퀴를 클릭하세요.
 
 | 필드 | 하는 일 |
 | --- | --- |
@@ -164,7 +158,7 @@ TypeSafe는 `https://api.typesafe.ai`로 요청을 보냅니다. **Base URL**(�
 
 NanoGPT는 Jev Latest 같은 자체 Decision 모델을 나열하며, NanoGPT 키로 Decisions API에서 답합니다. 일부는 NanoGPT 구독에 포함되고, 나머지는 잔액에서 요금이 차감됩니다.
 
-1. 평소처럼 NanoGPT를 연결하세요. **Add**(추가)의 **Decision** 유형 칩에도 나옵니다.
+1. 평소처럼 NanoGPT를 연결하세요. **New connection**의 **Decision** 탭에도 나옵니다.
 2. **Found in NanoGPT — use it for:**(NanoGPT에서 찾았습니다. 사용할 용도:) 아래에서 **Decision**을 체크하세요. Marinara는 구독에 포함된 Decision 모델을 고르며 Jev Latest를 우선합니다.
 3. 다른 모델을 고르려면 NanoGPT 계정의 **⋯**를 클릭하고 **Add model**(모델 추가), **Decision** 탭을 차례로 클릭하세요. Decision 모델만 나열됩니다. 구독에 포함된 모델에는 **Plan**(요금제) 표시가 붙습니다. 모델 하나를 고르고 **Test decision**을 클릭하세요.
 
@@ -184,13 +178,11 @@ OpenRouter 계정에서는 로그 확률을 반환하는 채팅 모델이 **Chat
 
 이 버전 전에 추가한 계정에는 처음에 **Decision models**가 없을 수 있습니다. 저장된 모델 목록이 Decision 모델이 나오기 전 것이기 때문입니다. 선택 창의 새로고침 버튼을 클릭하거나 기다리세요. Marinara는 저장된 모델 목록을 하루에 한 번 새로 고칩니다.
 
-**Add**에서 만든 독립 **OpenRouter** Decision 계정도 계속 작동합니다. 자체 키로 같은 API에 요청합니다.
+**New connection**에서 만든 독립 **OpenRouter** Decision 계정도 계속 작동합니다. 자체 키로 같은 API에 요청합니다.
 
 일부 호스팅 서비스는 가끔 1.5초보다 느리게 답하며, 그러면 판정이 무작위로 고장 난 것처럼 보입니다. 여러 번 테스트하고 가장 느린 답보다 제한을 높게 설정하세요. 프리셋의 판정이나 답글 전에 실행되는 에이전트의 활성화 질문처럼 답글 전에 묻는 판정문은 각각 최대 그 시간만큼 답글을 지연시킬 수 있습니다.
 
 판정에 키를 쓰는 계정을 삭제하면 경고가 표시됩니다. 그러면 Decision 계정을 다시 연결해야 하며, 그 전까지 판정은 답을 내지 않습니다. 가져온 연결 파일에는 API 키나 빌린 계정 링크가 들어 있지 않으므로 직접 복원하세요.
-
-<a id="where-marinara-uses-it"></a>
 
 ## Marinara에서 사용하는 곳
 
@@ -212,15 +204,13 @@ OpenRouter 계정에서는 로그 확률을 반환하는 채팅 모델이 **Chat
 
 | 기능 | 위치 | 하는 일 |
 | --- | --- | --- |
-| **Picture check**(이미지 확인) | **Chat Settings → Agents → Illustrator**(채팅 설정 → 에이전트 → Illustrator) | Illustrator의 새 그림, 날씨 버전, 셀카마다 요청한 내용이 그려졌는지 확인합니다. 셀카는 캐릭터의 아바타와도 비교합니다. **Make another if it doesn't match**(일치하지 않으면 다시 생성)는 맞지 않으면 한 번 더 그립니다. **Always make two, keep the better**(항상 2개를 만들고 더 나은 이미지 유지)는 두 장을 그려 더 잘 맞는 그림을 남깁니다. 그림을 추가할 때마다 이미지 생성 비용이 한 번 더 듭니다. |
+| **Picture check**(이미지 확인) | **Chat settings → Agents → Illustrator**(채팅 설정 → 에이전트 → Illustrator) | Illustrator의 새 그림, 날씨 버전, 셀카마다 요청한 내용이 그려졌는지 확인합니다. 셀카는 캐릭터의 아바타와도 비교합니다. **Make another if it doesn't match**(일치하지 않으면 다시 생성)는 맞지 않으면 한 번 더 그립니다. **Always make two, keep the better**(항상 2개를 만들고 더 나은 이미지 유지)는 두 장을 그려 더 잘 맞는 그림을 남깁니다. 그림을 추가할 때마다 이미지 생성 비용이 한 번 더 듭니다. |
 | **Also check**(추가 확인 사항) | **Picture check** 아래 | `Kaelen has short red hair`처럼 직접 정한 검사 조건을 한 줄에 하나씩 최대 6개까지 넣습니다. 그림에 나오면 안 되는 내용은 `not: The picture has writing or a watermark`처럼 줄 앞에 `not:`을 붙이세요. |
 | **Skip a picture the newest one already shows**(최신 이미지에 이미 나온 내용은 생성 건너뛰기) | Illustrator 카드 | 그리기 전에 채팅의 최신 그림과 곧 그릴 내용을 비교해 같은 장면을 다시 그리게 되면 건너뜁니다. 직접 요청한 그림은 항상 만듭니다. |
 | **Reuse a library background that looks like the place**(장소와 비슷한 라이브러리 배경 재사용) | Illustrator 카드 | 라이브러리에 새 장소의 이름과 같은 배경이 없으면, 같은 단어가 들어간 그림을 최대 4장까지 살펴보고 맞는 그림을 보여 주며 새로 그리지 않습니다. [이미 가진 그림 재사용하기](../media/scene-backgrounds.md#reusing-pictures-you-already-have)를 참고하세요. |
 | **Flag faces that don't match their expression**(지정한 표정과 다른 얼굴 표시) | **Generate Sprites**(스프라이트 생성) 창, 표정에만 적용 | 그려진 얼굴을 하나씩 살펴보고 해당 표정이 드러나지 않을 수 있는 얼굴에 표시를 붙이므로, 선택을 해제하거나 다시 그릴 수 있습니다. [AI로 스프라이트 생성하기](../characters/sprites.md#generate-sprites-with-ai)를 참고하세요. |
 
 모델이 꺼져 있거나, 느리거나, 실패해 실행할 수 없는 검사는 통과로 처리합니다. 그림은 만들어진 그대로 유지됩니다.
-
-<a id="what-the-model-sees"></a>
 
 ## 모델에 전달되는 정보
 
@@ -241,8 +231,6 @@ OpenRouter 계정에서는 로그 확률을 반환하는 채팅 모델이 **Chat
 
 **Advanced Memory**는 채팅별 전용 Decision 모델을 쓰며 최근 5개 규칙을 따르지 않습니다. 장면 검사는 관련 기록 범위를 읽습니다. 회상은 최근 대화 텍스트와 후보로 추린 보관 요약을 최대 24개까지 보냅니다. **Maximum recalled scenes**(최대 회상 장면 수)가 더 크면 더 많이 보냅니다. 그다음 캐릭터 접근 권한을 확인한 뒤 모델이 고른 장면의 원본 메시지를 보냅니다. 호스팅 서비스는 이 텍스트를 받으며, 때로는 여러 묶음으로 나누어 받습니다. 회상 단계마다 보통 모델 속도에 맞춰 10~25초가 주어집니다. 두 단계가 답글 하나당 40초를 함께 쓰므로 한 단계에 10초보다 짧은 시간이 주어질 수 있습니다. 시간 안에 답을 받지 못한 기억은 일반 회상으로 대체됩니다. [선택 사항인 Decision 모델](../agents/memory.md#optional-decision-model)을 참고하세요.
 
-<a id="thresholds"></a>
-
 ## 임계값
 
 확률은 모델 간에 비교할 수 없습니다. 같은 예가 한 모델에서는 0.99, 다른 모델에서는 0.2가 될 수 있습니다. 기본 예/아니요 임계값은 모델에 따라 다릅니다.
@@ -254,8 +242,6 @@ OpenRouter 계정에서는 로그 확률을 반환하는 채팅 모델이 **Chat
 에이전트의 **Run when probability is at least**(실행할 최소 확률)가 이 값을 재정의합니다. 저장된 값이 다르면 편집기가 모델 권장값으로 되돌리기를 제안합니다. 모델을 바꿀 때마다 확인하세요. 프롬프트 판정문과 로어북 Decision 필드는 모델의 기본값을 사용하며, 에이전트의 임계값은 이들의 값을 바꾸지 않습니다.
 
 Custom System One 계정 뒤에서 직접 호스팅하는 Open-Jev도 0.5를 사용합니다. Marinara가 임의의 사용자 지정 엔드포인트를 보정할 수 없기 때문입니다. 0.5 미만의 긍정 결과를 아니요로 읽는 등 내장 Open-Jev와 결과가 다를 수 있습니다.
-
-<a id="time-limits"></a>
 
 ## 시간 제한
 
@@ -285,8 +271,6 @@ Custom System One 계정 뒤에서 직접 호스팅하는 Open-Jev도 0.5를 사
 - 동의, 콘텐츠 경고, 안전 지침을 판정 조건에 걸지 마세요.
 - 활성화 질문으로만 실행되는 에이전트에는 **Bypass the question after this many messages**(지정 메시지 수 후 질문 건너뛰기)를 설정해, 계속 아니요로 답하는 모델 때문에 에이전트가 영원히 실행되지 않는 일을 막으세요.
 
-<a id="troubleshooting"></a>
-
 ## 문제 해결
 
 - **테스트 실패.** 메시지에 이유가 나옵니다. 키 거부, 서비스의 요청 제한, 내장 모델 미실행, Decision 모델 미설치, 예/아니요로 답하지 않음, 시간 초과 중 하나입니다.
@@ -303,8 +287,6 @@ Custom System One 계정 뒤에서 직접 호스팅하는 Open-Jev도 0.5를 사
 
 생성 중 판정 점수와 출력을 보려면 Debug Mode를 켜거나 로그 레벨을 debug로 설정하세요. [로그 레벨](../CONFIGURATION.md#logging-levels)을 참고하세요. 답글을 생성하지 않고 직접 쓴 판정문을 테스트하려면 **Peek Prompt → Decision diagnostics → Test decisions**(프롬프트 미리보기 → 결정 진단 → 결정 테스트)를 여세요. 명시적 테스트는 선택한 모델을 호출하므로 호스팅 서비스에서는 비용이 발생할 수 있습니다. [Decision 문 테스트](../chats/peek-prompt.md#testing-decision-statements)를 참고하세요.
 
-<a id="let-marinara-install-a-decision-model"></a>
-
 ## Marinara로 판정 모델 설치하기
 
 **Built-in decision model**은 Marinara가 다운로드해 내 컴퓨터에서 채팅 모델 옆에 실행하는 판정 전용 모델입니다. 정보가 컴퓨터 밖으로 나가지 않습니다. 메모리 사용량은 채팅 모델의 사용량에 더해집니다. 이미 로컬 모델을 실행하고 있다면 먼저 그 모델의 판정을 시험해 보세요.
@@ -313,7 +295,7 @@ Custom System One 계정 뒤에서 직접 호스팅하는 Open-Jev도 0.5를 사
 
 | 모델 | 다운로드 | 읽는 입력 | 언어 | 실행 환경 |
 | --- | --- | --- | --- | --- |
-| **JevK5 4B** | 약 2.7 GB | 텍스트 | 영어 | 거의 모든 컴퓨터: NVIDIA, AMD, Intel, Apple 그래픽을 쓰거나 프로세서만으로 실행합니다. 내장 모델과 같은 런타임을 사용합니다. |
+| **JevK5 4B** | 약 2.7 GB | 텍스트 | 영어 | 거의 모든 컴퓨터: NVIDIA, AMD, Intel, Apple 그래픽을 쓰거나 프로세서만으로 실행합니다. Sidecar와 같은 런타임을 사용합니다. |
 | **JevK5 2B** | 약 2 GB | 텍스트 | 영어 | 4B와 같습니다. 프로세서나 소형 그래픽 카드에서 더 빠르지만 정확도는 조금 낮습니다. |
 | **Liquid d1 3B** | 약 2.3 GB | 텍스트, 그림 | 일본어, 중국어, 한국어, 독일어, 스페인어, 러시아어 등 16개 | 거의 모든 컴퓨터. 영어가 아닌 채팅에 적합합니다. 개인과 연 매출 1천만 달러 미만 기업은 무료입니다. |
 | **Valen-Decision 1.5 4B** | 약 5.8 GB | 텍스트, 그림 | 8개 확인됨 | 64비트 Intel 또는 AMD 프로세서를 쓰는 Linux에서 프로세서만으로 실행합니다. |
@@ -329,10 +311,10 @@ Marinara는 다운로드 전에 시스템, 프로세서 기능, 그래픽 카드
 
 ### 모델 설치하기
 
-1. **Library → Connections**를 여세요. **On this device**(이 기기) 아래에서 **Built-in model (decisions)**를 클릭하세요. **New connection → Built-in model**(새 연결 → 내장 모델)에서도 열 수 있습니다.
+1. **Library → Connections**를 여세요. **On this device**(이 기기) 아래에서 **Decisions**(판단)를 클릭하세요. 보이지 않으면 먼저 **… more on this device**(이 기기에 …개 더 있음)를 클릭하세요.
 2. **Model**(모델) 목록에서 모델을 고르세요. 아래에는 설명, **Answers**와 **Reads**([모델 페이지에 표시되는 정보](#what-a-model-page-lists) 참고), 언어와 라이선스가 표시됩니다.
 3. 모델 이름과 크기가 적힌 **Download**(다운로드)를 클릭하세요. 크기, 하드웨어 평가 결과, 라이선스를 확인하세요. 그 전에는 아무것도 다운로드되지 않습니다.
-4. **Use for Decision**(판단에 사용)을 클릭하거나, **Defaults** 상자의 **Decision** 행에서 **Built-in model (decisions)**를 고르세요.
+4. **Use for Decision**(판단에 사용)을 클릭하거나, **Jobs** 페이지의 **Decision**에서 **Built-in model (decisions)**를 고르세요.
 
 모델을 한 번 실행하면 페이지의 **On this computer**에도 내 컴퓨터에서 걸린 시간이 표시됩니다. 채팅 몇 턴, 그림 한 장, 그리고 클립을 읽는 모델은 클립 하나에 걸린 시간입니다. 내 컴퓨터에서 측정한 시간이므로, 판정문이 그림을 요청할 때 얼마나 느려지는지 알 수 있습니다.
 
@@ -348,8 +330,6 @@ Marinara는 다운로드 전에 시스템, 프로세서 기능, 그래픽 카드
 - **Reinstall**(다시 설치)은 설치된 모델의 파일이나 런타임이 없거나 오래되어 모델을 시작할 수 없을 때 나타납니다. 주로 업데이트 뒤에 이런 상황이 생깁니다. 모델에는 **Needs reinstall**(다시 설치 필요)이 표시됩니다. 다시 설치할 때 이미 다운로드되어 손상되지 않은 파일은 그대로 두므로, 보통 런타임만 다시 다운로드합니다.
 
 모델이 시작한 뒤 첫 답은 느리므로 Marinara는 로드하는 동안 준비 질문을 하나 보냅니다. 이 질문이 실패해도 모델은 시작되며, 첫 실제 질문에서 지연이 생깁니다. 모델이 시작 직후 멈추면 페이지에 프로세서의 필수 기능 누락 등 그 이유가 표시됩니다.
-
-<a id="run-strands-decider-yourself"></a>
 
 ### Strands decider 직접 실행하기
 
@@ -374,5 +354,5 @@ Marinara는 다운로드 전에 시스템, 프로세서 기능, 그래픽 카드
 - [사용자 지정 에이전트 만들기](../agents/custom-agents.md)
 - [조건부 프롬프트](../prompts/conditional-prompts.md)
 - [그룹 채팅](../chats/group-chats.md)
-- [내장 모델 설정](local-model.md)
+- [Sidecar 설정](local-model.md)
 - [AI 제공자에 연결하기](connecting-to-a-provider.md)

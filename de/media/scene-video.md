@@ -10,7 +10,7 @@ Szenenvideos laufen über eine eigene Kontoart, **Video Generation** (Videogener
 
 ## Einen Videodienst einrichten
 
-1. Öffne **Library → Connections** (Bibliothek → Verbindungen) und klick auf **Add connection** (Verbindung hinzufügen). Die Liste der Dienste öffnet sich.
+1. Öffne **Bibliothek → Verbindungen** und klick auf **Neue Verbindung** (auf dem Handy **Neu**). Die Liste der Dienste öffnet sich.
 2. Öffne den Tab **Video** und wähle einen Dienst. Die Dienste stehen unten.
 3. Füge bei einem Cloud-Dienst den API-Key ein. Ein lokales ComfyUI braucht keinen. SwarmUI braucht ein Swarm Auth Token nur, wenn dein Server ein Konto verlangt.
 4. Klick auf **Connect** (Verbinden) und wähle dann ein Modell oder behalte den Standard. NanoGPT hat keinen Standard, wähl also eines aus seiner Liste. Bei ComfyUI lässt du das Modell leer, außer der Workflow verwendet `%model%`. Bei SwarmUI ist das Modell optional.
@@ -37,7 +37,7 @@ Für **SwarmUI** trägt Marinara `http://127.0.0.1:7801` ein. Füge einen Video-
 
 ### Als Standard-Videomodell festlegen
 
-Soll ein Videomodell gelten, wenn ein Chat kein eigenes hat, setze die Aufgabe **Video** im Kasten **Aufgaben** oben im Panel **Verbindungen**. In den Chat-Einstellungen erscheint sie als **Default video provider**. Fehlen ein Chat-Modell und ein Standard, warnen die Video-Aktionen und bitten dich, eines zu wählen.
+Soll ein Videomodell gelten, wenn ein Chat kein eigenes hat, setze die Aufgabe **Video** auf der Seite **Aufgaben** (**Aufgaben ›** unter **Hauptmodell** auf der Seite **Verbindungen**). In den Chat-Einstellungen erscheint sie als **Standard-Videoanbieter**. Fehlen ein Chat-Modell und ein Standard, warnen die Video-Aktionen und bitten dich, eines zu wählen.
 
 ### Anweisungen für Video-Prompts
 
@@ -71,7 +71,7 @@ Hat dein Marinara-Server bereits eine öffentliche Adresse, kannst du stattdesse
 
 ## Ein Video aus der Galerie erstellen
 
-Roleplay- und Game-Chats können Szenenvideos aus der Galerie erstellen. Öffne **Chat Settings** (Chat-Einstellungen) und klapp **Gallery** (Galerie) auf. Die Galerie hat einen Tab **Images** (Bilder) und einen Tab **Videos**, jeweils mit Anzahl.
+Roleplay- und Game-Chats können Szenenvideos aus der Galerie erstellen. Öffne **Chat-Einstellungen** und klapp **Galerie** auf. Die Galerie hat einen Tab **Bilder** und einen Tab **Videos**, jeweils mit Anzahl.
 
 ### In Roleplay
 
@@ -156,12 +156,12 @@ Im Game Mode gibt es eine zweite Stelle für Szenenvideos: **Game Assets**. Klic
 
 ## Ein Videomodell für einen Chat wählen
 
-Jeder Chat wählt sein eigenes Videomodell unter **Chat Settings → Agents → Scene Videos**.
+Jeder Chat wählt sein eigenes Videomodell unter **Chat-Einstellungen → Agenten → Szenenvideos**.
 
 - **Roleplay** zeigt eine Karte **Scene Videos** („Generate manual MP4 scene videos from gallery images“). Sie hat ein einziges Bedienelement, die Liste der Videomodelle.
 - **Game Mode** zeigt eine Karte **Scene Videos** („Generate MP4 scene videos from game illustrations“) mit mehr Bedienelementen. Die Liste der Videomodelle wählt das Modell. **Game Video Prompt** ist die Vorlage, die bestimmt, wie sich das Bild bewegt. Der eingebaute Standard ist **Cinematic Scene Video**. **Edit Video Prompt Presets** (Video-Prompt-Presets bearbeiten) legt eigene Kopien für diesen Chat an und bearbeitet sie.
 
-**Game Video Prompt** steuert die manuellen Videos aus Galerie und Game Assets im Game Mode. Galerie-Animationen in Roleplay nutzen stattdessen **Roleplay Gallery Animation Director**. Der Storyboard-Agent hat einen eigenen Standard für den **Storyboard Video Prompt**. Jeder Chat kann ihn unter **Chat Settings → Agents → Storyboards** überschreiben. Beim Zurücksetzen gilt wieder der Standard des Storyboard-Agenten.
+**Game-Video-Prompt** steuert die manuellen Videos aus Galerie und Game Assets im Game Mode. Galerie-Animationen in Roleplay nutzen stattdessen **Regie für Roleplay-Galerieanimationen**. Der Storyboard-Agent hat einen eigenen Standard für den **Storyboard-Video-Prompt**. Jeder Chat kann ihn unter **Chat-Einstellungen → Agenten → Storyboards** überschreiben. Beim Zurücksetzen gilt wieder der Standard des Storyboard-Agenten.
 
 Beim Anlegen eines Game-Chats bietet der Einrichtungsassistent im Schritt **Features** eine Auswahl für das Videomodell, sobald du die visuelle Generierung einschaltest.
 
@@ -182,7 +182,7 @@ Der herunterladbare Storyboard-Agent erzeugt in Roleplay und Game Mode geordnete
 
 ### „Choose a Video Generation connection“
 
-Dein Chat hat kein Videomodell. Öffne **Chat Settings → Agents → Scene Videos** und wähle eines. Ist die Liste leer, füge unter **Connections** eines hinzu.
+Dein Chat hat kein Videomodell. Öffne **Chat-Einstellungen → Agenten → Szenenvideos** und wähle eines. Ist die Liste leer, füge unter **Verbindungen** eines hinzu.
 
 ### „Add or generate a gallery image before generating a scene video“
 

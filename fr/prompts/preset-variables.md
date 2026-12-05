@@ -49,11 +49,11 @@ Le bouton **Confirm Choices** reste désactivé tant qu'une variable à choix un
 
 ## Modifier tes réponses plus tard
 
-Dans **Chat Settings** (réglages du chat), la section **Prompt Preset** affiche un bouton crayon, **Edit preset variables** (modifier les variables de preset), quand le preset sélectionné a des variables. Clique dessus pour rouvrir la fenêtre avec tes choix actuels.
+Dans **Réglages du chat**, la section **Preset de prompt** affiche un bouton crayon, **Edit preset variables** (modifier les variables de preset), quand le preset sélectionné a des variables. Clique dessus pour rouvrir la fenêtre avec tes choix actuels.
 
 ## Les noms qui ne sont pas des variables
 
-Marinara résout d'abord les macros intégrées, comme `{{user}}` et `{{char}}`. Ensuite, il compare tout autre `{{NAME}}` (lettres, chiffres et tirets bas) à tes variables de preset. Si aucune ne correspond, il essaie les variables propres au chat, dans la section **Chat Variables** (variables du chat) de **Chat Settings**. La variable de preset l'emporte quand les deux portent le même nom. Si aucune ne porte ce nom, le texte reste exactement tel que tu l'as saisi, sans erreur. Voir [Macros de prompt](macros.md).
+Marinara résout d'abord les macros intégrées, comme `{{user}}` et `{{char}}`. Ensuite, il compare tout autre `{{NAME}}` (lettres, chiffres et tirets bas) à tes variables de preset. Si aucune ne correspond, il essaie les variables propres au chat, dans la section **Variables du chat** (variables du chat) de **Réglages du chat**. La variable de preset l'emporte quand les deux portent le même nom. Si aucune ne porte ce nom, le texte reste exactement tel que tu l'as saisi, sans erreur. Voir [Macros de prompt](macros.md).
 
 ## Blocs de décision dans les options
 

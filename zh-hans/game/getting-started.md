@@ -13,42 +13,49 @@ Game Mode 是三种聊天模式之一（Conversation(对话模式)、Roleplay(�
 其余全是可选项，默认关闭，以后再加也行：
 
 - **图像。** **Illustrator**(插画师) 智能体会绘制 NPC 肖像、地点背景和场景图像。从 **Library → Agents**(资料库 → 智能体) 下载它。它需要一个图像账号。没有它也能照常玩，故事、状态追踪和战斗都在，只是视觉区域是空的。
-- **内置模型提供的场景效果。** Marinara 可以在你自己的电脑上跑一个小模型，免费挑选背景和音乐。下载之后，它就成为默认的 **Scene effects model**(场景效果模型)。在那之前，默认是 **Skip - use inline tags from GM**(跳过，使用 GM 的行内标签)。见[内置模型设置](../connections/local-model.md)。
+- **Sidecar 提供的场景效果。** Sidecar 是内置模型，在运行 Marinara 的电脑上免费挑选背景和音乐。下载之后，它就成为默认的 **场景效果连接**。在那之前，默认是 **跳过，使用 GM 的行内标签**。见 [Sidecar 设置](../connections/local-model.md)。
 - **分镜。** 下载 Storyboard 智能体，然后为这局游戏开启它。见 [Storyboard 智能体指南](storyboard.md)。
 - **视频。** 只有场景视频或动态分镜才需要视频账号。
 - **音乐。** **Music DJ** 智能体会播放来自 Spotify 或本地音乐文件夹的音乐。
 
 ## 开始一局游戏
 
-1. 在 **Chats**(聊天) 侧边栏打开 **Game**(游戏) 选项卡，点击 **New**(新建)（**New Game**(新游戏)）。也可以在主屏幕上点击 **Game**。设置向导随即打开。见[管理聊天](../chats/managing-chats.md)。
-2. 在第一步选择运行 GM 的 **Model**(模型)。选一个之前添加过的账号。列表为空的话，先添加一个。世界生成建议选一个能力强的付费模型（见[怎么选模型](#choosing-a-model)）。
-3. 每一步都点击 **Next**(下一步)。其他字段都有默认值，所以可以一路点过去。
-4. 在最后一步点击 **Create world**(创建世界)。Marinara 构建世界时，按钮会显示 **Generating World…**。这是发给模型的一次大请求，所以要等它完成。
-5. 世界准备好后，游戏界面会显示 **Start Game**(开始游戏)。点击它，GM 就会写出第一条消息。
+1. 在主屏幕上点击 **游戏**。也可以打开聊天列表（右上角的 **资料库**，再点侧边栏顶部的 **聊天**），选择 **游戏** 选项卡并点击 **新建**。**新建游戏** 页会在独立标签页中打开。见[管理聊天](../chats/managing-chats.md)。
+2. 在 **参与者** 下确认 **你的人设**（和新建 Conversation 或 Roleplay 一样，默认使用上次的用户角色），选择 **队伍成员**，填写 **你的目标**。
+3. 在同一区域末尾确认运行 GM 的 **游戏主持人模型**。选一个之前添加过的账号。列表为空的话，先添加一个。世界生成建议选一个能力强的付费模型（见[怎么选模型](#choosing-a-model)）。
+4. 其余设置都在 **更多选项** 下，且都有默认值，可以保持原样。点击顶部标题，为冒险命名。
+5. 点击底部的 **开始**（经典布局中是 **创建世界**）。Marinara 构建世界时，按钮会显示 **正在生成世界…**。这是发给模型的一次大请求，所以要等它完成。
+6. 世界准备好后，游戏界面会显示 **Start Game**(开始游戏)。点击它，GM 就会写出第一条消息。
 
 如果开着自定义 HUD 小组件（默认开启），**Start Game** 下方会有一个 **Review Starting Widgets**(检查初始小组件) 按钮。可以跳过它，也可以先用它修改初始小组件。见 [Game Mode：HUD 小组件](hud-widgets.md)。
 
-> **提示：** 第一次玩 Game Mode 的话，**Game Master Mode**(游戏主持人模式) 就留在 **Standalone GM**。Marinara 会替你造一个毒舌的旁白。
+如果还没点击 **开始** 就关掉页面，这个游戏会以 **设置未完成** 的状态留在聊天列表里。打开它就能继续设置。
+
+> **提示：** 第一次玩 Game Mode 的话，**游戏主持人** 就留在 **独立 GM**。Marinara 会替你造一个毒舌的旁白。
 
 如果没有成功，见[世界生成报 JSON 错误或 422 错误](#world-generation-fails-with-a-json-or-422-error)。
 
-### 设置向导
+### 设置页
 
-| 步骤 | 设置内容 |
+页面一开始只显示简短的 **参与者** 区域。其他设置都折叠在同一页的 **更多选项** 下。如果其中有字段必须修正才能开始，更多选项会自动展开。
+
+| 区域 | 设置内容 |
 | --- | --- |
-| **Connection**(连接) | **Game Name**(游戏名称)、运行 GM 的 **Model**，以及可选的 **Scene effects model**。**Game Mode**(游戏玩法) 卡片目前只显示 **VN**。 |
-| **World**(世界) | 类型、背景、基调、难度、内容分级、故事风格、暴力程度、内容边界和语言。**Combat Preference**(战斗偏好) 为 **Turn-Based**(回合制) 或 **Tactical**(网格战斗)。所有新游戏都采用 **MRPG**(Marinara RPG) 职业（见 [MRPG 职业](mrpg-classes.md)）。安装了规则集时，会出现 **Rules**(规则) 选项（见[选择规则](#choose-rules)）。 |
-| **Party**(队伍) | 你的用户角色（你扮演的角色）、**Game Master Mode**、队伍成员和 **GM intro message**(GM 开场消息)（见 [GM 开场消息](#the-gm-intro-message)）。每位成员的 MRPG 起始树来自其卡片的 **Game Mode** 区块（见[选择角色的树](mrpg-classes.md#choose-a-characters-trees)）。 |
-| **Goals**(目标) | 你想从这场冒险里得到什么。 |
-| **Lorebooks**(世界书) | GM 会当作正典的世界书。世界书就是一组世界背景设定。见[世界书](../lorebooks/overview.md)。 |
-| **Features**(功能) | **Enable Agents**(启用智能体)，然后是每个已下载智能体的卡片（**Illustrator**、**Music DJ**、**Lorebook Keeper**），以及 **Custom HUD Widgets**(自定义 HUD 小组件)、**Quick Time Events**(快速反应事件) 和 **Start Muted**(开局静音)。 |
-| **GM** | 呈现方式和 **GM Prompt**(GM 提示词)。 |
+| **参与者** | **你的人设**（你扮演的角色）、**队伍成员**、冒险中 **你的目标**，以及 **游戏主持人模型**。每位成员的 MRPG 起始树来自其卡片的 **Game Mode** 区块（见[选择角色的树](mrpg-classes.md#choose-a-characters-trees)）。 |
+| **更多选项：游戏** | 可选的 **场景效果连接**、**自定义参数** 和 **游戏模式**（目前只有 **视觉小说**，显示为文字，不能选择）。**游戏体验** 通过下载的游戏体验来运行游戏。 |
+| **更多选项：世界** | **题材**、**设置**、**基调**、**难度**、**战斗**（**回合制** 或 **战术**）、首领和同伴选项、**内容分级**、**故事风格**、**暴力程度**、**内容边界** 和 **语言**。所有新游戏都采用 **MRPG**(Marinara RPG) 职业（见 [MRPG 职业](mrpg-classes.md)）。安装了规则集时，会出现 **规则** 选项（见[选择规则](#choose-rules)）。 |
+| **更多选项：游戏主持人** | **游戏主持人**（**独立 GM** 或一张角色卡）、**GM 开场消息**（见 [GM 开场消息](#the-gm-intro-message)），以及可选的 **偏好**。 |
+| **更多选项：其余部分** | GM 会当作正典的 **世界书**（世界书就是一组世界背景设定，见[世界书](../lorebooks/overview.md)）。**功能**：**快速反应事件**、**启用智能体** 及各个已下载智能体的卡片（**插画师**、**Music DJ**、**世界书管理员**）、**游戏音频**、**自定义 HUD 小组件**、**启动时静音** 和 **调整本游戏使用的游戏资源**。**GM 指令**：**游戏呈现** 和 **GM 提示词**。 |
 
-背景和目标下方给出的点子，每次打开向导都会变化。在 Tactical 游戏中，GM 会为每场战斗写一段简述，Marinara 据此生成棋盘。见[战斗](combat.md#tactical-battles-and-terrain)。
+如果还没下载智能体，**功能** 会显示 **还没有下载智能体。**，代替 **启用智能体**，旁边有按钮可以打开 **Agent Organizer**，在那里下载智能体。
 
-**World** 步骤里还有针对首领的战斗选项。**GM directs bosses**(GM 控制首领) 默认开启。它让 GM 用你的 GM 连接来决定首领的回合，这可能要花一点时间。普通敌人自己做决定，除非 **GM directs bosses** 开启、且游戏的规则集把对手交给 Game Master 操控（见 [Game Master 文本](../extending/ruleset-sheets.md#game-master-text)）。**GM directs bosses** 开启时，**Game Master also plays named and brilliant opponents**(Game Master 也扮演有名有姓、才智超群的对手)（默认开启）让 GM 也扮演有名字的角色和非常聪明的敌人。另有两个选项始终显示：**Companions fight on their own**(同伴自主战斗)（默认开启；关掉它就由你自己操控整个队伍）和 **Let cruel opponents strike the fallen**(允许残忍的对手攻击倒下的角色)（默认关闭）。新游戏还提供 **Permadeath**(永久死亡)（默认关闭）：队伍成员若在战斗中倒下，且战斗结束前没有获救，就会永远离队。见[战斗](combat.md)。
+底部的 **导入设置** 可以载入保存的设置文件。**下载设置**（**开始** 旁的下载图标）可以把这份设置保存为文件。
 
-下载了 **Hierarchical Maps** 智能体（现在叫 World Maps，见 [World Maps](../agents/hierarchical-maps.md)）并开启 **Enable Agents** 后，**Features** 步骤还可以起草一份 **Hierarchical world map**(分层世界地图)、使用已保存的地图模板，或者关联一个共享世界。
+**设置** 和 **你的目标** 旁边的 **灵感** 按钮会提供建议，每次打开页面都会变化。在 Tactical 游戏中，GM 会为每场战斗写一段简述，Marinara 据此生成棋盘。见[战斗](combat.md#tactical-battles-and-terrain)。
+
+**World** 区域里还有针对首领的战斗选项。**GM directs bosses**(GM 控制首领) 默认开启。它让 GM 用你的 GM 连接来决定首领的回合，这可能要花一点时间。普通敌人自己做决定，除非 **GM directs bosses** 开启、且游戏的规则集把对手交给 Game Master 操控（见 [Game Master 文本](../extending/ruleset-sheets.md#game-master-text)）。**GM directs bosses** 开启时，**Game Master also plays named and brilliant opponents**(Game Master 也扮演有名有姓、才智超群的对手)（默认开启）让 GM 也扮演有名字的角色和非常聪明的敌人。另有两个选项始终显示：**Companions fight on their own**(同伴自主战斗)（默认开启；关掉它就由你自己操控整个队伍）和 **Let cruel opponents strike the fallen**(允许残忍的对手攻击倒下的角色)（默认关闭）。新游戏还提供 **Permadeath**(永久死亡)（默认关闭）：队伍成员若在战斗中倒下，且战斗结束前没有获救，就会永远离队。见[战斗](combat.md)。
+
+下载了 **Hierarchical Maps** 智能体（现在叫 World Maps，见 [World Maps](../agents/hierarchical-maps.md)）并开启 **启用智能体** 后，**Features**还可以起草一份 **Hierarchical world map**(分层世界地图)、使用已保存的地图模板，或者关联一个共享世界。
 
 ### 值得先了解的默认值
 
@@ -57,28 +64,28 @@ Game Mode 是三种聊天模式之一（Conversation(对话模式)、Roleplay(�
 | Genre | Fantasy | 可多选，也能自己加。 |
 | Tone | Heroic | 可多选。 |
 | Difficulty | Normal | **Casual**、**Normal**、**Hard** 或 **Brutal**。设置越高，战斗越难：MRPG 游戏会出现更多、更强的敌人（见 [MRPG 游戏中的战斗](combat.md#battles-in-an-mrpg-game)），Legacy 游戏中的敌人则会打得更重（见[难度缩放](combat.md#difficulty-scaling)）。 |
-| 内容分级（性内容） | SFW | **SFW** 或 **NSFW**。它只决定性内容。NSFW 允许露骨场景，不会强制出现。 |
+| 内容分级（仅限性内容） | SFW | **SFW** 或 **NSFW**。它只决定性内容。NSFW 允许露骨场景，不会强制出现。 |
 | 故事风格 | 标准 | **Gentle**(温和) 让 GM 带来压力较低的体验。见[故事风格、暴力程度与内容边界](#story-style-violence-and-content-boundaries)。 |
 | 暴力程度 | 严重（SFW）或血腥（NSFW） | **Mild**(轻度)、**Serious**(严重) 或 **Graphic**(血腥)。与内容分级独立设置。 |
 | 内容边界 | 无 | GM 会从故事中排除的主题。 |
 | Language | English | 游戏内所有文字都用这个语言书写。 |
-| Game Master Mode | Standalone GM | **Character GM** 用你的某张角色卡当 GM。 |
+| 游戏主持人 | Standalone GM | **Character GM** 用你的某张角色卡当 GM。 |
 | Scene effects model | Built-in model | 下载之后才是。在那之前，默认是 **Skip - use inline tags from GM**。 |
-| Enable Agents | Off | 开启后才能看到智能体卡片。 |
+| 启用智能体 | Off | 下载智能体后才显示。开启后才能看到智能体卡片。 |
 | Illustrator | Off | 需要 Illustrator 智能体和一个图像账号。 |
 | Music DJ | Off | 需要 Spotify 或本地音乐文件夹。 |
 | Custom HUD Widgets | On | 模型会为新世界设计状态小组件。 |
 | Quick Time Events | On | 使用屏幕阅读器或不想限时游玩时关闭。 |
 | Start Muted | Off | 开局时所有音频静音。 |
-| Game Presentation | Standard | 见下文。 |
+| Game presentation | Standard | 见下文。 |
 
 ### 故事风格、暴力程度与内容边界
 
-**World** 步骤有四项设置，决定故事可以包含什么，以及带来多大冲击。它们集中在 **Content Rating (sexual content)**(内容分级（性内容）) 下。游戏开始后，除内容分级之外都能修改。见[游戏中修改这些设置](#change-them-during-a-game)。
+**世界** 区域有四项设置，决定故事可以包含什么，以及带来多大冲击。它们集中在 **内容分级** 下。游戏开始后，除内容分级之外都能修改。见[游戏中修改这些设置](#change-them-during-a-game)。
 
 | 设置项 | 决定的内容 |
 | --- | --- |
-| **Content Rating (sexual content)** | **SFW**：保留浪漫和亲昵，性爱场景淡出略过。**NSFW**：允许明确描写性爱场景。它不决定其他内容。 |
+| **内容分级** | **SFW**：适合普通受众的故事。恋爱和亲昵限于牵手、拥抱和亲吻，性爱场景淡出带过。**NSFW**：可以明确描写性爱场景。它不决定其他内容。 |
 | **Story style**(故事风格) | **Standard**(标准)：失误和坏运气会带来切实后果。**Gentle**：有真正的挑战，但挫折不会升级为惩罚或创伤。 |
 | **Violence**(暴力程度) | **Mild**、**Serious** 或 **Graphic**：决定如何描写暴力。SFW 初始为 **Serious**，NSFW 初始为 **Graphic**，这也是两个分级一直以来的含义。 |
 | **Content boundaries**(内容边界) | 绝不想在故事中出现的主题，每行一个，例如 `harm to animals`。 |
@@ -105,17 +112,17 @@ Game Mode 是三种聊天模式之一（Conversation(对话模式)、Roleplay(�
 
 #### 游戏中修改这些设置
 
-打开 **Chat Settings → Prompt Preset**(聊天设置 → 提示词预设)。在游戏中，这个分区还包含 **Story style**、**Violence**、**Content boundaries** 和 **Rating guidelines**(分级准则)。改动从下一回合起生效。内容分级本身在游戏创建后就固定了。
+打开 **Chat settings → Prompt Preset**(聊天设置 → 提示词预设)。在游戏中，这个分区还包含 **Story style**、**Violence**、**Content boundaries** 和 **Rating guidelines**(分级准则)。改动从下一回合起生效。内容分级本身在游戏创建后就固定了。
 
 提示词预设也能携带故事风格、暴力程度和边界，方便在每局游戏中复用。见[游戏故事设置](../prompts/presets.md#game-story-settings)。
 
 ### 选择规则
 
-**Rules** 只在新游戏中、且至少安装了一个规则集时出现。默认选项是 **Marinara's own rules**(Marinara 自身规则)：内置的 d20 检定和六属性人物卡。规则集（例如 **5e (SRD 5.1)**）会用桌面系统自身的检定和人物卡替换它们，也可能按自身规则进行战斗。向导会显示每个规则集涵盖的内容。游戏创建后，这个选择就固定了。见[使用规则集游玩](rulesets.md)。
+**Rules** 只在新游戏中、且至少安装了一个规则集时出现。默认选项是 **Marinara's own rules**(Marinara 自身规则)：内置的 d20 检定和六属性人物卡。规则集（例如 **5e (SRD 5.1)**）会用桌面系统自身的检定和人物卡替换它们，也可能按自身规则进行战斗。设置页会显示每个规则集涵盖的内容。游戏创建后，这个选择就固定了。见[使用规则集游玩](rulesets.md)。
 
 ### GM 开场消息
 
-**Party** 步骤中的 **GM intro message** 决定游戏如何开场：
+**GM 开场消息**（在 **队伍** 下）决定游戏如何开场：
 
 - **None**(无)（默认）：GM 按自己的判断开场。
 - **Defined**(固定)：把第一条消息原样输入。游戏会以这段文字开场，重新生成也会得到相同的文字。
@@ -125,7 +132,7 @@ Game Mode 是三种聊天模式之一（Conversation(对话模式)、Roleplay(�
 
 ### Storyboard Optimized 呈现方式
 
-在 **GM** 步骤中，**Game Presentation**(游戏呈现方式) 可以是 **Standard**(标准) 或 **Storyboard Optimized**(分镜优化)。**Storyboard Optimized** 使用 Storyboard Game Prompt，把 GM 的回合塑造成可拍摄的视觉段落。它不会下载或开启 Storyboard 智能体，不会打开图像或视频生成，也不会改动你的账号。游戏创建后，到 **Chat Settings → Agents → Storyboards**(聊天设置 → 智能体 → 分镜) 里设置这些。
+在 **更多选项 → GM 指令** 下，**游戏呈现** 可以是 **Standard**(标准) 或 **Storyboard Optimized**(分镜优化)。**Storyboard Optimized** 使用 Storyboard Game Prompt，把 GM 的回合塑造成可拍摄的视觉段落。它不会下载或开启 Storyboard 智能体，不会打开图像或视频生成，也不会改动你的账号。游戏创建后，到 **Chat settings → Agents → Storyboards**(聊天设置 → 智能体 → 分镜) 里设置这些。
 
 **GM Prompt** 编辑器会预览所选呈现方式的提示词。不改动这段文字，内置预设就保持选中。一旦编辑，你的文字就会覆盖预设。
 
@@ -145,13 +152,19 @@ Game Mode 是三种聊天模式之一（Conversation(对话模式)、Roleplay(�
 
 当前生效的模式会在菜单里显示 **On**。再点一次同一个菜单项就能关掉它。
 
+## 叙述下方的工具
+
+叙述框下方有 **记录**（GM 叙述过的全部内容）、**物品栏**（显示携带的物品数量）、**战斗**（与当前在场的角色开战），以及一个收起叙述框、让你看清场景的按钮。在平板或电脑上，它们是一排带文字的按钮。
+
+在手机上，它们合并为一个 **操作** 按钮。点击后，屏幕底部会弹出面板，列出 **记录**、**物品栏**、**战斗**、**地图**、**队伍**、**掷骰子** 和 **收起叙述**，每项都有一句用途说明。**地图** 和 **队伍** 会打开游戏面板中相应的选项卡，**掷骰子** 打开的骰子选择器与消息输入框里的骰子按钮相同（轮到你输入时即可使用）。GM 展示便条或书籍时，不提供 **物品栏** 和 **战斗**。点击面板外部、点击 **关闭** 或使用返回手势即可关闭。
+
 ## 游戏控件
 
-在电脑上，控件从聊天右上角附近的按钮打开。在手机上，它们在可移动的 **Chat tools**(聊天工具) 三点菜单里。
+在电脑上，控件从聊天右上角附近的按钮打开。在手机上，它们在可移动的 **Chat tools**(聊天工具) 三点菜单里。平板会跟随摆放方向：横向时使用电脑布局和按钮，竖向时使用手机布局和 **Chat tools** 菜单。
 
 | 控件 | 内容 |
 | --- | --- |
-| **Game controls**(游戏控制)（游戏手柄） | **Retry turn**、**Retry scene analysis**、Music DJ 负责播放音乐时的 **Retry Music DJ**，以及 **Retry assets image generation**。分镜作为背景时，还有重播、播放/暂停和静音。**Edit game data**(编辑游戏数据) 可以手动修正保存的数据（见[手动编辑游戏数据](sessions-and-saves.md#editing-game-data-by-hand)）。**Checkpoints**(检查点) 可以回到更早的某个时刻（见[游戏如何保存](sessions-and-saves.md#how-your-game-saves)）。 |
+| **Game controls**(游戏控制)（游戏手柄） | **Retry turn**、**Retry scene analysis**、Music DJ 负责播放音乐时的 **Retry Music DJ**，以及 **重试资源图片生成**。分镜作为背景时，还有重播、播放/暂停和静音。**Edit game data**(编辑游戏数据) 可以手动修正保存的数据（见[手动编辑游戏数据](sessions-and-saves.md#editing-game-data-by-hand)）。**Checkpoints**(检查点) 可以回到更早的某个时刻（见[游戏如何保存](sessions-and-saves.md#how-your-game-saves)）。 |
 | **Session**(会话)（羽毛） | 会话历史、日志和会话控制。见 [Game Mode：会话与存档](sessions-and-saves.md)。 |
 | **Volume**(音量)（扬声器） | **Master**、**Music**、**Sound Effects**、**TTS** 和 **Ambient** 的音量。 |
 | **Game Assets**(游戏素材)（文件夹） | 场景媒体和 Asset Browser。见[游戏素材](game-assets.md)。 |
@@ -159,7 +172,7 @@ Game Mode 是三种聊天模式之一（Conversation(对话模式)、Roleplay(�
 
 选择一个工具，电脑上会在可移动窗口中打开它，手机上则打开全宽面板。在电脑上，拖动工具的按钮即可移动它。在手机上，可以移动三点菜单，或者解锁后重新排列里面的工具。见[控制窗口及其按钮](../chats/chat-settings.md#control-windows-and-their-buttons)。
 
-也可以把某个控件留在 **Chat Settings** 里。打开控件的窗口，选择 **Put back in Chat Settings**(放回聊天设置)。它会作为可展开区域出现在那里，用它的弹出按钮可以再变回窗口。每局游戏都会保存你的选择。**Reset View**(重置视图) 会恢复初始布局。
+也可以把某个控件留在 **Chat settings** 里。打开控件的窗口，选择 **Put back in Chat settings**(放回聊天设置)。它会作为可展开区域出现在那里，用它的弹出按钮可以再变回窗口。每局游戏都会保存你的选择。**Reset view**(重置视图) 会恢复初始布局。
 
 **Character Profiles**(角色资料) 在电脑和手机上都留在 Chat tools 之外。把它的头像按钮拖到你想要的位置，然后打开它，选择一位队伍成员，查看或编辑其人物卡。在手机上，**Map**(地图) 也有自己的可移动按钮。两者都跟随你的聊天小组件样式，为这局游戏保存位置，并且可以在打开的窗口里锁定。
 
@@ -178,30 +191,30 @@ Game Mode 是三种聊天模式之一（Conversation(对话模式)、Roleplay(�
 
 Game Mode 会发起三种 AI 请求：
 
-1. **世界生成。** 点击 **Start Game** 时只跑一次。这是一次大请求，返回世界总览、初始地图、NPC、队伍人物卡和小组件。
+1. **世界生成。** 点击 **开始** 时只跑一次。这是一次大请求，返回世界总览、初始地图、NPC、队伍人物卡和小组件。
 2. **游戏回合。** 每条消息都会带上当前状态重新组一份提示词。GM 负责叙述并更新世界。战斗回合的数值由引擎而不是模型计算，所以结果保持公平。
 3. **会话摘要。** 结束一个会话时，GM 会写一份回顾和连贯性备注。开始下一个会话时，它会写一小段承接消息。更早的会话会被压缩成摘要，这样长战役也能装进模型。
 
 ## 可选的工具规划与世界设定搜索
 
-游戏中打开 **Chat Settings → Function Calling**(聊天设置 → 函数调用)。
+游戏中打开 **Chat settings → Function Calling**(聊天设置 → 函数调用)。
 
-- **Let the GM search lore**(允许 GM 搜索世界设定) 让 GM 按含义查找世界书里的信息。请先为这些世界书开启向量化，并将其条目向量化。搜索会遵循已启用的世界书、文件夹和当前聊天的条目开关。它们使用你的嵌入账号，也可能增加一次模型请求。即使开启了 **Enable Tool Use**(启用工具调用)，Game 聊天也需要这个开关才能查询世界书。它关闭时，工具选择器中的 `search_lorebook` 不可用。
+- **Let the GM search lore**(允许 GM 搜索世界设定) 让 GM 按含义查找世界书里的信息。请先为这些世界书开启向量化，并将其条目向量化。搜索会遵循已启用的世界书、文件夹和当前聊天的条目开关。它们使用你的嵌入账号，也可能增加一次模型请求。即使开启了 **允许模型使用工具**，Game 聊天也需要这个开关才能查询世界书。它关闭时，工具选择器中的 `search_lorebook` 不可用。
 - **Game tool provider**(游戏工具服务商) 默认为 **Same as narrator**(与旁白相同)，保留通常的工具循环（每回合最多四轮工具调用）。选择另一个账号后，会在叙述前单独执行一次规划请求。由该模型选择工具，旁白以文本形式收到工具的结果。这会让该账号每回合多一次请求。更便宜的模型可以降低费用，但可能选择不同的工具。一次规划无法连着发起第二次查询。
 - **Finish rolled turns in one request**(用一次请求完成掷骰回合) 默认开启，可以在掷骰的回合省下一次请求。见 [Game Mode：骰子与技能检定](dice-and-skill-checks.md#finishing-a-rolled-turn-in-one-request)。
 
 Claude 和 Grok 订阅账号不支持原生工具调用。相关控件会说明这一点，并保持禁用，除非选中了受支持的 **Game tool provider**。文本命令和骰子标签仍可使用。如果独立账号不存在或其请求失败，该回合会报告失败，而不是跳过工具工作继续叙述。
 
-如果本地模型共享的 GPU 显存有限，打开 **Chat Settings → Agents** 并开启 **Run Game tasks one at a time**(逐个执行 Game 任务)。这样在该 Game 聊天内，旁白、智能体和场景媒体会互相等待。此选项默认关闭，也不会针对其他聊天或应用预留 GPU。
+如果本地模型共享的 GPU 显存有限，打开 **Chat settings → Agents** 并开启 **Run Game tasks one at a time**(逐个执行 Game 任务)。这样在该 Game 聊天内，旁白、智能体和场景媒体会互相等待。此选项默认关闭，也不会针对其他聊天或应用预留 GPU。
 
 ## 开启智能体
 
-智能体是可选的 AI 帮手，和 GM 并行运行。它们会额外发起请求，所以会增加费用。要使用它们，游戏中打开 **Chat Settings → Agents** 并开启 **Enable Agents**。Game Mode 里有两个比较有用：
+智能体是可选的 AI 帮手，和 GM 并行运行。它们会额外发起请求，所以会增加费用。要使用它们，游戏中打开 **Chat settings → Agents** 并开启 **Enable agents**。Game Mode 里有两个比较有用：
 
 - **Game Session Keeper** 帮忙维持各个会话之间的连贯性。
 - **Music DJ** 负责挑选背景音乐。
 
-**Review Agent Outputs**(审核智能体输出) 让你检查智能体产出了什么。见[智能体：聊天里的 AI 帮手](../agents/agents-overview.md)。
+**Review agent outputs**(审核智能体输出) 让你检查智能体产出了什么。见[智能体：聊天里的 AI 帮手](../agents/agents-overview.md)。
 
 ## 故障排查
 
@@ -213,18 +226,18 @@ Claude 和 Grok 订阅账号不支持原生工具调用。相关控件会说明�
 2. 再试一次。有些失败只是偶发。
 3. 把过长的背景设定或偏好内容缩短。输入太长，留给 JSON 的余地就少了。
 
-如果某次调用差一点就成功了，Marinara 会提供一个 **Repair JSON**(修复 JSON) 窗口，里面是带行号的编辑器和模型的原始输出。状态行会告诉你 JSON 是否合法，或者显示解析错误。点击 **Format**(格式化) 可以把合法的 JSON 整理整齐，然后点击 **Apply Repaired JSON**(应用修复后的 JSON)，直接用你改好的版本，不必为重试付费。会话摘要和其他结构化调用也会出现 **Repair JSON**。更多解决办法见 [Marinara Engine 故障排查](../TROUBLESHOOTING.md)。
+如果一次调用几乎成功，Marinara 会提供 **Repair JSON** 窗口。设置世界和结束会话时，窗口会先提供 **重试**；点击 **手动修复回复** 才会在带行号的编辑器中打开模型的原始输出。状态栏会说明 JSON 是否有效，或者显示解析错误。设置世界时，还会在应用前列出游戏仍缺少的字段（比如 `storyArc` 或 `worldOverview`）。点击 **格式化** 整理能解析的 JSON，再点击 **应用修复后的 JSON** 使用修正结果，不必付费重试。**Repair JSON** 也会出现在会话摘要和其他结构化调用中。更多修复办法见 [Marinara Engine 故障排查](../TROUBLESHOOTING.md)。
 
 ### 明明选了黑暗基调，GM 却讲得很欢快
 
-检查游戏的 **Story style** 是否为 **Standard**：**Gentle** 本来就会减轻挫折（见 [Gentle 故事风格](#the-gentle-story-style)）。有些模型总是保持乐观。在向导的偏好栏里写一条明确的指令，比如“叙述保持阴郁，失败不要美化”。或者换一个默认口吻贴合这个基调的模型。
+检查游戏的 **Story style** 是否为 **Standard**：**Gentle** 本来就会减轻挫折（见 [Gentle 故事风格](#the-gentle-story-style)）。有些模型总是保持乐观。在设置页的 **偏好** 字段里写一条明确的指令，比如“叙述保持阴郁，失败不要美化”。或者换一个默认口吻贴合这个基调的模型。
 
 ### 模型拒绝一个回合
 
 模型拒绝撰写回合时，会弹出 **The model declined this request**。有些模型会因游戏分级准则、预设或角色卡中的某些措辞而拒绝。依次尝试：
 
 1. 重试这个回合。有些拒绝只发生一次。
-2. 如果编辑过分级准则，打开 **Chat Settings → Prompt Preset**，将 **Rating guidelines** 重置为内置文本。
+2. 如果编辑过分级准则，打开 **Chat settings → Prompt Preset**，将 **Rating guidelines** 重置为内置文本。
 3. 为这局游戏换一个模型。
 
 ## 各个专题在哪

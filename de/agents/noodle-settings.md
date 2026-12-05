@@ -162,8 +162,6 @@ Du kannst beides einzeln oder zusammen nutzen.
 - **Noodle-Aktivität taucht in Chats nicht auf**: Schalte den passenden Modus unter **Carryover to chats** ein und erhöhe **Carry hours**, falls die Aktivität zu alt ist.
 - **Posts haben keine Bilder**: Schalte **Image generation** ein, wähl ein funktionierendes Bildmodell und prüf **Images/refresh**.
 
-<a id="settings-and-defaults"></a>
-
 ## Einstellungen und Standardwerte
 
 | Einstellung | Standard | Bereich oder Optionen |

@@ -30,7 +30,7 @@ W klasycznym układzie te sekcje znajdują się w zakładce **Wygląd** pod czte
 
 | Ustawienie | Do czego służy |
 | --- | --- |
-| **Styl wizualny** | **Default (Marinara)** to retrowy wygląd w stylu Y2K z efektami poświaty. **SillyTavern** to czysty, minimalistyczny wygląd. To ustawienie zmienia wyłącznie wygląd i nie ma nic wspólnego z importem z aplikacji SillyTavern. **Stage** używa śliwkowych, mosiężnych i karmazynowych barw nowego układu. |
+| **Styl wizualny** | **Default (Marinara)** to retrowy wygląd w stylu Y2K z efektami poświaty. **SillyTavern** to czysty, minimalistyczny wygląd. To ustawienie zmienia wyłącznie wygląd i nie ma nic wspólnego z importem z aplikacji SillyTavern. **Stage** używa śliwkowych, mosiężnych i karmazynowych barw nowego układu. Styl zmienia akcent, powierzchnie i efekty; kolory trybów czatu (cyjan dla Conversation, pomarańcz dla Roleplay, róż dla Game) pozostają takie same w każdym stylu, podobnie jak korzystające z nich widgety i plakietki strony głównej. |
 | **Nowy układ (podgląd przebudowy interfejsu)** | Domyślnie włączony. Wyłącz go, żeby wrócić do klasycznego układu. Te przewodniki opisują najpierw nowy układ. |
 | **Wygląd na tym urządzeniu** | **Tak samo jak na innych urządzeniach** (domyślnie) współdzieli styl wizualny, kolory, czcionkę i własny motyw ze wszystkimi urządzeniami. **Tylko to urządzenie** nadaje temu urządzeniu osobny wygląd, na przykład jasny na telefonie, a ciemny na komputerze. |
 | **Schemat kolorów** | **Ciemny** (domyślnie), **Jasny**, **Zgodnie z systemem** lub **Zgodnie z porą dnia** – ta ostatnia opcja przełącza schemat według zegara tego urządzenia o wybranych godzinach. |
@@ -53,12 +53,14 @@ W klasycznym układzie te sekcje znajdują się w zakładce **Wygląd** pod czte
 | **Medium** | 16 px |
 | **Default** | 17 px |
 | **Large** | 19 px |
-| **Huge** | 22 px |
+| **Większy** | 22 px |
 | **Extra large** | 26 px |
 | **Extra extra large** | 30 px |
 | **Maximum** | 34 px |
 
-- **Chat Font Size** (rozmiar czcionki czatu) to suwak rozmiaru tekstu wiadomości w czacie, od 12 px do 72 px. Domyślnie jest to 16 px.
+Na telefonie przy większych rozmiarach ekrany robią miejsce na większy tekst. Przyciski górnego paska przestają rosnąć, a tytuł czatu pokazuje symbol trybu bez jego skrótu (**CO**, **RP** lub **GM**). Przyciski **Conversation**, **Roleplay** i **Game** na stronie głównej przechodzą do kolejnych wierszy zamiast ucinać nazwy. Sekcja **Kontynuuj czat** pokazuje tryb każdego czatu jako symbol, zostawiając na nazwę czatu do dwóch wierszy.
+
+- **Chat Font Size** (rozmiar czcionki czatu) to suwak rozmiaru tekstu wiadomości w czacie, od 12 px do 72 px. Domyślnie jest to 16 px. Pokazany rozmiar odpowiada domyślnemu rozmiarowi wyświetlania; większy lub mniejszy **Rozmiar wyświetlania** skaluje tekst czatu wraz z resztą aplikacji.
 
 ## Ułatwienia dostępu
 
@@ -77,7 +79,7 @@ W klasycznym układzie te sekcje znajdują się w zakładce **Wygląd** pod czte
 - **Chat Text Color** (kolor tekstu czatu) to główny kolor tekstu wiadomości. Domyślnie jest to `#d4d4d4` w trybie Dark i `#1a1025` w trybie Light.
 - **Domyślny kolor dialogu** koloruje wypowiedzi w cudzysłowie, gdy postać lub persona nie ma własnego koloru wyróżnienia dialogu. Kolory z karty mają pierwszeństwo. Gdy przełącznik **Zastosuj kolory presetu** jest włączony w sekcji **Przyciski i okna czatu**, wypowiedzi przyjmują kolor tekstu z tego stylu.
 - **Kolor tekstu obramowania czatu** ustawia tekst kontrolek wokół czatu: widgetów trackerów, etykiet folderów, opisów ustawień i okien otwieranych przyciskami czatu. Ma te same wartości domyślne co **Kolor tekstu czatu**.
-- **Text Outline / Stroke** (obrys tekstu) dodaje obwódkę, dzięki której tekst pozostaje czytelny na niespokojnym tle. Ustaw kolor i szerokość **Width** od 0 do 5 px. Domyślnie jest to 0,5 px, a 0 wyłącza obrys.
+- **Text Outline / Stroke** (obrys tekstu) dodaje obwódkę, dzięki której tekst pozostaje czytelny na niespokojnym tle. Ustaw kolor i szerokość **Width** od 0 do 5 px. Domyślnie jest to 0,5 px, a 0 wyłącza obrys. W schemacie **Jasny** domyślny czarny obrys nie jest rysowany (sprawiał, że ciemny tekst wyglądał na pogrubiony); wybierz kolor obrysu dla jasnego schematu, żeby go używać.
 
 ## Układ
 
@@ -88,7 +90,6 @@ W klasycznym układzie te sekcje znajdują się w zakładce **Wygląd** pod czte
 
 - **Dynamiczne efekty pogody (deszcz, śnieg, mgła itd.)** są domyślnie włączone. Pokazują pogodę zgodnie z pogodą i porą dnia w historii oraz wymagają włączonego agenta **World State** dla czatu. Zobacz [Agenci: pomocnicy AI w czatach](../agents/agents-overview.md).
 - **Ogranicz animacje i efekty otoczenia** zatrzymuje ozdobne animacje, cząsteczki, obracające się podglądy i stopniowe odsłanianie tekstu.
-
 - **Pokazuj rzuty kośćmi jako tekst** (domyślnie wyłączone) pokazuje każdy rzut jako krótki wiersz z kośćmi, wynikami i sumą zamiast animowanych kości. Rzuty nadal się odbywają, a model i gra otrzymują wyniki. Dotyczy to wszystkich trybów czatu, także kości w testach umiejętności.
 - **Ograniczone efekty renderowania** spłaszcza kosztowne półprzezroczyste panele i cienie, żeby słabsze urządzenia działały płynnie.
 
@@ -149,7 +150,7 @@ Przełączniki menu swipe'ów znajdują się w sekcji **Ustawienia → Czatowani
 | --- | --- | --- |
 | Styl awatara | **Brak**, **Małe koła**, **Małe prostokąty**, **Panel boczny** lub **Zanikający panel boczny**, czyli szeroki portret, który wtapia się w wiadomość. | **Małe koła** |
 | **Scrollable Avatars** | Utrzymuje awatary na widoku podczas przewijania długiej wiadomości. | Wyłączone |
-| **Przełączane awatary narratora**, **Obramowania awatarów Narratora** | Wygląd awatara narratora. | |
+| **Przełączane awatary narratora**, **Obramowania awatarów Narratora** | Wygląd awatara narratora, gdy jeden narrator mówi za grupę: obrazy uczestników zmieniają się kolejno (przełączanie włączone) albo stoją obok siebie (przełączanie wyłączone). Na telefonie lub tablecie w pionie przy imieniu narratora pojawia się zamiast tego mały obraz z literą **N**. | |
 | **Skala awatarów wiadomości** | Od 75% do 250%. | 100% |
 | **Domyślna skala sprite'ów** | Od 50% do 175%. Rozmiar sprite'ów ustawiony dla czatu nadal ma pierwszeństwo. | 100% |
 

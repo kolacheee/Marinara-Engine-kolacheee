@@ -7,7 +7,7 @@ Tłumaczenie ustawia się osobno dla każdego czatu. Każdy czat ma własną us�
 ## Gdzie znaleźć ustawienia tłumaczenia
 
 1. Otwórz czat w dowolnym trybie (Conversation, Roleplay lub Game).
-2. Otwórz **Chat Settings** (ustawienia czatu).
+2. Otwórz **Ustawienia czatu**.
 3. Znajdź sekcję **Translation** (tłumaczenie).
 
 Wszystkie opisane niżej ustawienia znajdują się w tej sekcji.
@@ -29,10 +29,10 @@ Usługa Google Translate działa bez żadnej konfiguracji. Inną opcję wybierz 
 
 Języki ustawiają dwa pola. Oba mają domyślnie wartość `en` (angielski).
 
-- **Model Language** (język modelu) to język, który model AI rozumie i w którym odpowiada. Kiedy piszesz we własnym języku, twoja wiadomość jest tłumaczona na ten język, zanim przeczyta ją AI. Korzystają z niego **Translate My Messages** i **Translate draft**.
-- **My Language** (mój język) to język, w którym czytasz. Na ten język są tłumaczone odpowiedzi AI. Korzystają z niego **Auto-Translate Responses** i przycisk **Translate** przy pojedynczej wiadomości.
+- **Język modelu** to język, który model AI rozumie i w którym odpowiada. Kiedy piszesz we własnym języku, twoja wiadomość jest tłumaczona na ten język, zanim przeczyta ją AI. Korzystają z niego **Tłumacz moje wiadomości** i **Przetłumacz szkic**.
+- **Mój język** to język, w którym czytasz. Na ten język są tłumaczone odpowiedzi AI. Korzystają z niego **Automatyczne tłumaczenie odpowiedzi** i przycisk **Przetłumacz** przy pojedynczej wiadomości.
 
-Na przykład jeśli piszesz po hiszpańsku, a AI najlepiej radzi sobie po angielsku, ustaw **Model Language** na `en`, a **My Language** na `es`.
+Na przykład jeśli piszesz po hiszpańsku, a AI najlepiej radzi sobie po angielsku, ustaw **Język modelu** na `en`, a **Mój język** na `es`.
 
 Dla Google Translate, DeepL API i DeepLX wpisz krótki kod, na przykład `en`, `ja`, `es`, `de`, `fr`, `zh` albo `ko`. Dla AI (via connection) wpisz nazwę języka, na przykład `English`, `Japanese` albo `Spanish`.
 
@@ -63,7 +63,7 @@ Serwer DeepLX pod publicznym adresem internetowym nie potrzebuje tego ustawienia
 Wybierz **AI (via connection)**, żeby tłumaczył jeden z twoich modeli AI. Pojawiają się trzy pola.
 
 - **Connection** (połączenie): konto AI, które tłumaczy. To pole jest wymagane. Jeśli zostanie puste, tłumaczenie kończy się błędem "Connection ID is required for AI translation". Zobacz [Łączenie z dostawcą AI](../connections/connecting-to-a-provider.md).
-- **Outgoing Message Prompt** (prompt dla wiadomości wychodzących) i **Incoming Response Prompt** (prompt dla odpowiedzi przychodzących): instrukcje, które AI dostaje, gdy tłumaczy twoje wiadomości i własne odpowiedzi. Oba zaczynają od wbudowanego promptu domyślnego, który da się zmienić na potrzeby tego czatu. `{{targetLanguage}}` zamienia się w wartość pola **Model Language** albo **My Language**. Po zmianie promptu przycisk **Restore** (przywrócenie) cofa go do wartości domyślnej. Domyślny prompt brzmi:
+- **Prompt wiadomości wychodzących** i **Prompt odpowiedzi przychodzących**: instrukcje, które AI dostaje, gdy tłumaczy twoje wiadomości i własne odpowiedzi. Oba zaczynają od wbudowanego promptu domyślnego, który da się zmienić na potrzeby tego czatu. `{{targetLanguage}}` zamienia się w wartość pola **Język modelu** albo **Mój język**. Po zmianie promptu przycisk **Przywróć** cofa go do wartości domyślnej. Domyślny prompt brzmi:
 
 ```text
 You are a translator. Translate the given text accurately into {{targetLanguage}},
@@ -75,20 +75,18 @@ Output ONLY the translated text, nothing else -- no explanations, no extra comme
 
 Pod ustawieniami dostawcy są cztery przełączniki. Wszystkie są domyślnie wyłączone.
 
-- **Auto-Translate Responses**: tłumaczy każdą odpowiedź AI zaraz po jej wygenerowaniu. W trybie Game Mode Marinara najpierw usuwa z narracji znaczniki przeznaczone wyłącznie dla mistrza gry.
-- **Translate My Messages**: tłumaczy twoją wiadomość na język z pola **Model Language** tuż przed wysłaniem jej do AI i zastępuje wpisany tekst. Kiedy tłumaczenie się nie uda, Marinara wysyła oryginalny tekst i pokazuje błąd.
-- **Show Draft Translate Button**: dodaje przycisk **Translate draft** obok przycisku **Send** (wysłanie), żeby można było przejrzeć i poprawić tłumaczenie przed wysłaniem. To ręczna alternatywa dla **Translate My Messages**.
-- **Show Only Translation** (pokazywanie tylko tłumaczenia): pokazuje tłumaczenie przetłumaczonej wiadomości w miejscu oryginału, zamiast obu tekstów razem.
+- **Automatyczne tłumaczenie odpowiedzi**: tłumaczy każdą odpowiedź AI zaraz po jej wygenerowaniu. W trybie Game Mode Marinara najpierw usuwa z narracji znaczniki przeznaczone wyłącznie dla mistrza gry.
+- **Tłumacz moje wiadomości**: tłumaczy twoją wiadomość na język z pola **Język modelu** tuż przed wysłaniem jej do AI i zastępuje wpisany tekst. Kiedy tłumaczenie się nie uda, Marinara wysyła oryginalny tekst i pokazuje błąd.
+- **Pokazuj przycisk tłumaczenia szkicu**: dodaje przycisk **Przetłumacz szkic** obok przycisku **Wyślij**, żeby można było przejrzeć i poprawić tłumaczenie przed wysłaniem. To ręczna alternatywa dla **Tłumacz moje wiadomości**.
+- **Pokazuj tylko tłumaczenie**: pokazuje tłumaczenie przetłumaczonej wiadomości w miejscu oryginału, zamiast obu tekstów razem.
 
 W trybie Conversation zawsze możesz przetłumaczyć niewysłany szkic: kliknij przycisk buźki przy polu wiadomości, a następnie **Tools → Translate draft** (narzędzia, przetłumacz szkic), na komputerze lub telefonie. Nie musisz włączać żadnego z tych przełączników. Akcja używa ustawień tłumaczenia wiadomości wychodzących tego czatu i zastępuje szkic do sprawdzenia. Niczego nie wysyła. Nieudane tłumaczenie pozostawia szkic bez zmian.
 
-<a id="translator-defaults-for-new-chats"></a>
-
 ## Domyślne ustawienia tłumaczenia dla nowych czatów
 
-Przycisk **Save translator defaults** (zapisanie domyślnych ustawień tłumaczenia) pod przełącznikami zapisuje ustawienia tłumaczenia tego czatu dla nowych czatów w każdym trybie. Ustawienia z kreatora i z profilu ustawień mają pierwszeństwo. Istniejące czaty zachowują własne ustawienia. Przycisk **Forget saved defaults** (usunięcie zapisanych ustawień domyślnych) je czyści. [Noodle](../agents/noodle-settings.md#translation) korzysta z tych samych ustawień domyślnych.
+Przycisk **Zapisz domyślne ustawienia tłumacza** pod przełącznikami zapisuje ustawienia tłumaczenia tego czatu dla nowych czatów w każdym trybie. Ustawienia z kreatora i z konfiguracji czatu mają pierwszeństwo. Istniejące czaty zachowują własne ustawienia. Przycisk **Zapomnij zapisane ustawienia domyślne** je czyści. [Noodle](../agents/noodle-settings.md#translation) korzysta z tych samych ustawień domyślnych.
 
-Klucz API DeepL i adres DeepLX zostają w tej instalacji aplikacji Marinara Engine. Eksporty czatów, wyeksportowane profile ustawień i pliki z **Export Profile** (Eksportuj profil) je pomijają, a import żadnego z nich nigdy ich nie ustawia. Po przeniesieniu czatu do innej instalacji wpisz je ponownie.
+Klucz API DeepL i adres DeepLX zostają w tej instalacji aplikacji Marinara Engine. Eksporty czatów, wyeksportowane konfiguracje czatu i pliki z **Eksportuj profil** je pomijają, a import żadnego z nich nigdy ich nie ustawia. Po przeniesieniu czatu do innej instalacji wpisz je ponownie.
 
 ## Tłumaczenie pojedynczej wiadomości
 
@@ -96,10 +94,10 @@ Każda wiadomość, twoja i ta od AI, ma na pasku akcji przycisk **Translate** (
 
 1. Najedź kursorem na wiadomość albo dotknij jej na telefonie, żeby pokazał się jej pasek akcji.
 2. Kliknij **Translate**.
-3. Tłumaczenie pojawia się pod wiadomością albo, przy włączonym **Show Only Translation**, w jej miejscu.
+3. Tłumaczenie pojawia się pod wiadomością albo, przy włączonym **Pokazuj tylko tłumaczenie**, w jej miejscu.
 4. Kliknij przycisk ponownie, żeby ukryć tłumaczenie. Jego etykieta brzmi wtedy **Hide translation**.
 
-Tłumaczenie zapisuje się razem z wiadomością i przetrwa odświeżenie strony oraz przejście do innego czatu. Korzysta z tego samego dostawcy i języka z pola **My Language** co sekcja opisana wyżej.
+Tłumaczenie zapisuje się razem z wiadomością i przetrwa odświeżenie strony oraz przejście do innego czatu. Korzysta z tego samego dostawcy i języka z pola **Mój język** co sekcja opisana wyżej.
 
 ## Ograniczenia dostawców
 

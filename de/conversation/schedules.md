@@ -4,13 +4,18 @@ Autonome Nachrichten sind Nachrichten, die ein Charakter dir zuerst schickt, nac
 
 Zeitpläne sind optional. Ohne Zeitpläne melden sich Charaktere trotzdem, je nach ihrer Gesprächigkeit (wie oft ein Charakter ein Gespräch beginnt) und deinem Status.
 
+Wie lange „eine Weile“ dauert:
+
+- **Mit Zeitplan:** die im Zeitplan des Charakters festgelegte Wartezeit, sonst 2 Stunden (dreimal so lange, während der Charakter beschäftigt ist).
+- **Ohne Zeitplan:** von etwa 30 Minuten bei einem sehr gesprächigen Charakter bis zu 6 Stunden bei einem ruhigen (bei Gesprächigkeit 50 etwa 3 Stunden). Steht dein Anwesenheitsstatus auf **Abwesend**, ist die Wartezeit kürzer: 10 Minuten bis 3 Stunden.
+
 Springe zu: [Zeitpläne aktivieren](#turn-on-schedules), wenn du nur einen Zeitplan willst.
 
 ## Autonome Nachrichten aktivieren
 
 Bevor du anfängst: Öffne einen Conversation-Chat. Neue Chats starten mit dieser Option an (siehe [Conversation Mode: Erste Schritte](getting-started.md)).
 
-1. Öffne die **Chat Settings** im Chat.
+1. Öffne im Chat die **Chat-Einstellungen**.
 2. Suche den Bereich **Autonomous Messaging**.
 3. Schalte **Autonomous Messages** an.
 
@@ -18,7 +23,7 @@ Wenn es nicht funktioniert hat: Charaktere bleiben still, solange dein Status **
 
 ### Das Check-in-Limit festlegen
 
-Unter **Chat Settings → Autonomous Messaging** begrenzt **Chat Check-In Cap**, wie viele Check-ins Charaktere in diesem Chat pro Tag senden dürfen.
+Unter **Chat-Einstellungen → Autonome Nachrichten** begrenzt **Obergrenze für Kontaktaufnahmen im Chat**, wie oft die Charaktere in diesem Chat pro Tag von sich aus schreiben dürfen.
 
 - **Default chat ceiling (talkativeness-based)** übernimmt das Limit aus der Gesprächigkeit jedes Charakters (Tabelle unten).
 - **Numeric value** zeigt ein Zahlenfeld. Gib eine beliebige ganze Zahl ab 1 ein. Hohe Zahlen können viele Modellanfragen und Benachrichtigungen bedeuten.
@@ -37,13 +42,11 @@ Ein Charakter kann auch ein eigenes **Daily safety limit** haben (in seinem Zeit
 | 20 bis 39 | 3 |
 | unter 20 | 2 |
 
-<a id="turn-on-schedules"></a>
-
 ## Zeitpläne aktivieren
 
 Bevor du anfängst: Schalte **Autonomous Messages** an.
 
-1. Schalte unter **Chat Settings → Autonomous Messaging** **Schedules** an. (Im Einrichtungsassistenten für neue Chats heißt dieselbe Option **Generate Schedules**.) Bereits vorhandene Zeitpläne erscheinen sofort.
+1. Schalte unter **Chat-Einstellungen → Autonome Nachrichten** die **Zeitpläne** ein. (Auf der Einrichtungsseite eines neuen Chats heißt dieselbe Option unter **Weitere Optionen** **Zeitpläne generieren**.) Bereits vorhandene Zeitpläne erscheinen sofort.
 2. Wähle im Feld darunter deine Zeitzone.
 3. Klicke auf **Generate**, um Zeitpläne für Charaktere ohne Zeitplan zu erstellen. Die Schaltfläche heißt **Regenerate**, sobald Zeitpläne vorliegen.
 4. Warte, bis es fertig ist. Dann erscheint die Liste **Edit schedules** mit einer Zeile pro Charakter. Eine Zeile nennt, wie viele Tage gefüllt sind (zum Beispiel **3 days scheduled**), oder **Create schedule**. Die Liste erscheint nur, sobald Zeitpläne vorliegen.
@@ -55,7 +58,7 @@ Die automatische wöchentliche Erneuerung ist aus, solange du nicht **Renew week
 
 Marinara versucht bei jedem Laden der App einmal pro Chat eine Erneuerung. Schlägt sie fehl, versucht es Marinara erst nach einem Neuladen der Seite wieder. Klicke auf **Generate**, um es erneut zu versuchen.
 
-**Schedule generation preferences** im selben Bereich **Schedules** der **Chat Settings** enthalten Freitext-Vorgaben dafür, wie Zeitpläne geschrieben werden. Sie gelten für jeden Conversation-Chat, wenn das nächste Mal Zeitpläne erstellt werden. Beispiel:
+**Vorgaben für die Zeitplan-Generierung** im selben Bereich **Zeitpläne** der **Chat-Einstellungen** enthält frei formulierte Anweisungen dafür, wie Zeitpläne geschrieben werden. Sie gelten für jeden Conversation-Chat, wenn das nächste Mal Zeitpläne generiert werden. Beispiel:
 
 ```text
 Make everyone go to sleep before midnight. I work 9-5 on weekdays.
@@ -100,22 +103,24 @@ Oben zeigt **Routine profile** eine Zusammenfassung der Woche in einfacher Sprac
 
 Wenn es nicht funktioniert hat: Dein Entwurf bleibt erhalten. Ein fehlgeschlagener Aufruf wird nicht wiederholt, also klicke erneut auf die Schaltfläche. Klicke auf **Stop** oder schließe den Editor, um eine laufende Anfrage abzubrechen. Wenn der Editor unter **Edit generated schedule JSON** Text zeigt, den das Modell zurückgab und den er nicht lesen konnte, korrigiere den Text und klicke auf **Apply to draft**.
 
-### Tagesblöcke
+### Tägliche Aktivitäten
 
-Jeder Tag von Montag bis Sonntag hat eine eigene Zeile. Ein leerer Tag zeigt **No blocks scheduled for this day**. Jeder Block hat einen Status, eine Zeitspanne wie `09:00-11:30` und eine kurze Tätigkeit wie `at work`.
+Jeder Tag von Montag bis Sonntag hat eine eigene Zeile. Ein leerer Tag zeigt **Für diesen Tag sind keine Aktivitäten geplant.** Jede Aktivität hat einen Status, einen Zeitraum wie `09:00-11:30` und eine kurze Tätigkeitsbeschreibung wie `at work`.
 
-1. Klicke unter einem Tag auf **Add block**.
+1. Wähle den Tag (auf dem Handy über seine Schaltfläche oberhalb der Tagesansicht) und klick dann über den Aktivitäten dieses Tages auf **Aktivität hinzufügen**. Die Zeitplanseite öffnet sich beim heutigen Tag, damit du seine Aktivitäten direkt bearbeiten kannst. Die neue Aktivität wird am Ende der Tagesliste angefügt und hervorgehoben. Sie beginnt mit `09:00-10:00`, **Online**, `free`. Auf dem Handy steht **Aktivität hinzufügen** außerdem neben dem Tagesnamen über der Tagesansicht. Du kannst auch auf eine freie Stunde in der Tagesansicht tippen: Auf dieselbe Weise wird eine einstündige Aktivität `free` ab dieser Stunde hinzugefügt. Die Zeile mit **Zeitplan speichern** bleibt beim Scrollen oben am Bildschirm.
 2. Wähle einen Status: **Online**, **Away**, **Busy** oder **Offline**.
 3. Tippe die Zeitspanne und die Tätigkeit ein.
 4. Klicke auf **Save schedule**. **Cancel** schließt den Editor ohne Speichern.
 
-Nutze das Papierkorbsymbol, um einen Block zu entfernen. Um einen Tag neu zu entwerfen, tippe einen Hinweis in **Guide Monday** (oder den Tag deiner Wahl) und klicke auf **Regenerate Monday**.
+Mit dem Papierkorbsymbol entfernst du eine Aktivität. Um einen einzelnen Tag neu zu entwerfen, gib unter **Guide Monday** (oder dem gewünschten Tag) einen Hinweis ein und klick auf **Regenerate Monday**.
 
-Während eines **Offline**-Blocks schreibt der Charakter nie zuerst. Während eines **Busy**-Blocks wartet er dreimal so lange wie sonst.
+Während einer **Offline**-Aktivität schreibt der Charakter nie von sich aus. Während einer **Beschäftigt**-Aktivität wartet er dreimal so lange wie üblich.
+
+Deckt keine Aktivität die aktuelle Uhrzeit ab, ist der Charakter **Online** mit der Tätigkeit `free`, und der **Zeitplan-Manager für Charaktere** zeigt **Frei**.
 
 ### Einen Zeitplan zwischen Charakteren verschieben
 
-Klicke auf **Export schedule**, um den Entwurf als JSON-Datei herunterzuladen (Blöcke der Woche, Zusammenfassung, Gesprächigkeit, Check-in-Momente und Timing). Klicke im Editor eines anderen Charakters auf **Import schedule**, um sie zu laden. Marinara prüft die Datei und verschiebt den Zeitplan auf die aktuelle Woche. Nichts wird gespeichert, bis du auf **Save schedule** klickst.
+Klick auf **Zeitplan exportieren**, um den Entwurf als JSON-Datei herunterzuladen (wöchentliche Aktivitäten, Zusammenfassung, Gesprächigkeit, Momente für Kontaktaufnahmen und Timing). Klick im Editor eines anderen Charakters auf **Zeitplan importieren**, um ihn zu laden. Marinara prüft die Datei und verschiebt den Zeitplan auf die aktuelle Woche. Gespeichert wird erst, wenn du auf **Zeitplan speichern** klickst.
 
 ## Einen Status mit /status setzen
 
@@ -138,11 +143,9 @@ Die volle Form steht unten. `idle` bedeutet **Away** und `dnd` bedeutet **Busy**
 
 Ein Status, den du setzt, bleibt, bis du ihn löschst, und ein Charakter kann ihn nicht ersetzen.
 
-<a id="characters-can-change-their-own-status"></a>
-
 ## Charaktere ihren eigenen Status ändern lassen
 
-Ist **Schedule Updates** unter **Chat Settings → Agents → Commands** an, kann ein Charakter selbst einen vorübergehenden Status und eine Tätigkeit setzen. Bittest du ihn zum Beispiel, sich eine Stunde lang zu konzentrieren, kann er auf **Busy** mit der Tätigkeit „Studying“ wechseln.
+Ist **Schedule Updates** unter **Chat-Einstellungen → Agenten → Befehle** eingeschaltet, kann ein Charakter seinen Status und seine Tätigkeit vorübergehend selbst festlegen. Bittest du ihn zum Beispiel, sich eine Stunde zu konzentrieren, kann er auf **Beschäftigt** mit der Tätigkeit „Lernen“ wechseln.
 
 - Die Änderung gilt so lange, wie der Charakter sagt, oder eine Stunde, wenn er nichts sagt. Das Maximum sind sieben Tage.
 - Ist die Zeit um, kehrt der Charakter zu seinem Zeitplan zurück, oder zu **Online**, wenn er keinen hat.

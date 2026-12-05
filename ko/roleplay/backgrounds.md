@@ -22,7 +22,7 @@ Roleplay(롤플레이) 채팅은 메시지 뒤에 장면 전체를 채우는 그
 1. 채팅을 여세요. 그다음 **Settings → Appearance → Backgrounds**(설정 → 모양 → 배경)를 여세요.
 2. **Chat Background** 아래에서 **Browse library**(라이브러리 찾아보기)를 클릭하고 그림을 고르세요.
 
-그 채팅만 바뀝니다. 기본값으로 되돌리려면 **Chat Background** 옆의 **Remove**(제거)를 클릭하세요. 채팅 안의 **Chat Settings → Background**(채팅 설정 → 배경)에서도 고를 수 있습니다. 아직 그림이 없다면 [배경 가져오기](../appearance/chat-backgrounds.md#import-a-background)를 참고하세요.
+그 채팅만 바뀝니다. 기본값으로 되돌리려면 **Chat Background** 옆의 **Remove**(제거)를 클릭하세요. 채팅 안의 **Chat settings → Background**(채팅 설정 → 배경)에서도 고를 수 있습니다. 아직 그림이 없다면 [배경 가져오기](../appearance/chat-backgrounds.md#import-a-background)를 참고하세요.
 
 ## 날씨나 시간대 버전을 직접 만들기
 
@@ -34,12 +34,18 @@ Roleplay(롤플레이) 채팅은 메시지 뒤에 장면 전체를 채우는 그
 
 Illustrator의 이미지 연결이 원본을 바탕으로 다시 그리며, 갤러리 그림도 가능합니다. 채팅에는 새 버전이 표시됩니다. 배경 라이브러리에 저장되므로 나중에 다시 만들지 않고 사용할 수 있습니다. 이미 있는 버전이면 즉시 표시합니다. 이미지 연결은 기존 그림에서 시작할 수 있어야 합니다.
 
+### 내 그림을 버전으로 쓰기
+
+이미지 연결이 없거나 이미 밤 풍경 그림이 있나요? 위에서처럼 **Weather**(날씨)와 **Time of day**를 고른 다음 **Upload a version**(버전 업로드)을 클릭하고 파일을 선택하세요. Marinara는 원본 옆에 해당 버전의 이름으로 저장하고 화면에 표시합니다. 다시 그린 버전과 똑같이, 이야기에서 그 날씨나 시간대가 되면 해당 그림으로 바뀝니다. 같은 날씨와 시간대에 다시 업로드하면 기존 버전을 교체합니다.
+
+그림을 다시 그릴 수 있는 이미지 연결이 없으면 **Make version**(버전 만들기)은 흐리게 표시됩니다. **Upload a version**은 날씨나 시간대를 고를 때까지 흐리게 표시됩니다.
+
 ## Background 에이전트에게 배경 맡기기
 
 **Background** 에이전트는 답변이 끝날 때마다 실행됩니다. 장면을 읽고 모든 배경 중에서 가장 잘 어울리는 그림을 고릅니다. 보유한 그림만 고르므로, 새 그림을 만들려면 Illustrator를 사용하세요.
 
-1. Roleplay 채팅을 열고 슬라이더 버튼으로 **Chat Settings**(채팅 설정)를 여세요.
-2. **Agents**(에이전트)를 열고 **Enable Agents**(에이전트 활성화)를 켜세요.
+1. Roleplay 채팅을 열고 오른쪽 위의 **Chat settings**(채팅 설정)를 여세요.
+2. **Agents**(에이전트)를 열고 **Enable agents**(에이전트 활성화)를 켜세요.
 3. **Background** 에이전트를 추가하세요.
 
 이제 이야기의 장소가 바뀌면 배경도 자동으로 바뀝니다. 에이전트는 그림이 아닌 텍스트를 읽으므로 다음 정보로 선택합니다.
@@ -58,7 +64,7 @@ Illustrator의 이미지 연결이 원본을 바탕으로 다시 그리며, 갤�
 
 한 장소가 항상 같은 모습이어야 할 때 사용하세요. John의 침실에는 항상 `john-bedroom`이, 내 침실에는 항상 `my-bedroom`이 표시되게 할 수 있습니다. 이야기가 고정한 장소에 도착하면 Background 에이전트가 무엇을 골랐든 그 장소의 그림이 표시됩니다.
 
-1. 채팅 안의 슬라이더 버튼으로 **Chat Settings**를 열고 **Background**를 여세요.
+1. 오른쪽 위의 **Chat settings**를 열고 **Background**를 여세요.
 2. **Pinned places** 아래에서 **Add place**를 클릭하세요.
 3. 빈 그림을 클릭하고 배경을 고르세요. `John's bedroom`처럼 이야기에서 쓰는 그대로 장소를 입력하세요.
 4. 선택 사항: 그 아래에 `John's room, the master bedroom`처럼 이야기에서 쓸 수 있는 다른 이름을 쉼표로 구분해 추가하세요.
@@ -92,13 +98,13 @@ Illustrator의 이미지 연결이 원본을 바탕으로 다시 그리며, 갤�
 
 그러면 그림의 태그 버튼에 **Background:**와 장소가 표시됩니다. 클릭하면 **Edit places**로 장소를 수정하거나 **Remove background tag**로 배경 태그를 제거할 수 있습니다.
 
-그 캐릭터가 있는 채팅에서는 **Chat Settings → Background**의 **From character and persona galleries** 아래에 이 그림들이 나열됩니다. 하나를 클릭하면 사용할 수 있습니다. 장소 이름을 지정한 그림은 고정한 장소처럼 작동하며, **Pinned places** 아래에 "In John's gallery, follows them into every chat"이라는 문구와 함께 나열됩니다. 채팅 자체에서 고정한 배경은 같은 장소의 갤러리 그림보다 우선합니다.
+그 캐릭터가 있는 채팅에서는 **Chat settings → Background**의 **From character and persona galleries** 아래에 이 그림들이 나열됩니다. 하나를 클릭하면 사용할 수 있습니다. 장소 이름을 지정한 그림은 고정한 장소처럼 작동하며, **Pinned places** 아래에 "In John's gallery, follows them into every chat"이라는 문구와 함께 나열됩니다. 채팅 자체에서 고정한 배경은 같은 장소의 갤러리 그림보다 우선합니다.
 
 ### 채팅 그림을 캐릭터 갤러리로 옮기기
 
 Illustrator가 한 채팅에서 그린 배경을 캐릭터의 그림으로 영구히 남길 수 있습니다.
 
-1. 채팅에서 **Chat Settings → Gallery**(채팅 설정 → 갤러리)를 여세요.
+1. 채팅에서 **Chat settings → Gallery**(채팅 설정 → 갤러리)를 여세요.
 2. 그림의 사람 버튼(**Add to a character's or persona's gallery**)을 클릭하고 누구의 그림인지 고르세요.
 
 배경 지정과 장소도 함께 옮겨집니다. 그림을 복사하는 것이 아니며, 채팅을 삭제해도 그 캐릭터나 페르소나의 갤러리에 남습니다. 캐릭터를 **Marinara Native**로 내보내면 이 지정 정보가 유지됩니다.

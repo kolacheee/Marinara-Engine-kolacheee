@@ -6,7 +6,7 @@ Esta integração permite que os seus personagens de IA controlem dispositivos r
 
 A integração é um pequeno programa que se instala dentro do Home Assistant e o liga ao seu servidor Marinara. Na primeira configuração, ela cria o seguinte para você. Você nunca copia endereços de ferramentas nem configura ferramentas na mão.
 
-- Ferramentas de casa inteligente entre as suas ferramentas personalizadas (a lista **Functions** em **Chat Settings → Function Calling** (Configurações do chat → Chamada de funções) de um chat). Veja [Ferramentas personalizadas](../extending/custom-tools.md).
+- Ferramentas de casa inteligente entre as suas ferramentas personalizadas (a lista **Functions** em **Configurações do chat → Chamada de funções** de um chat). Veja [Ferramentas personalizadas](../extending/custom-tools.md).
 - Um agente chamado **Home Assistant**, um ajudante de IA que roda junto com o seu chat. Veja [Agentes: ajudantes de IA para os seus chats](../agents/agents-overview.md).
 - Entidades do Home Assistant (dispositivos, sensores e controles), para que você acompanhe e controle Marinara pelo Home Assistant.
 
@@ -59,7 +59,7 @@ Quando dá certo, a integração registra um webhook privado no Home Assistant, 
 
 Criar o agente não o vincula a todos os chats. Adicione-o a cada chat onde você quer o controle da casa inteligente.
 
-1. Abra o chat e clique em **Chat Settings** (configurações do chat).
+1. Abra o chat e clique em **Configurações do chat**.
 2. Abra a seção **Agents**.
 3. Adicione o agente **Home Assistant**.
 
@@ -146,8 +146,6 @@ Isto inicia uma resposta da IA sem uma mensagem visível.
 - `chat_id`: qual chat. Em branco, usa o Primary Chat.
 - `user_message`: uma mensagem opcional para incluir no turno da resposta.
 
-<a id="troubleshooting"></a>
-
 ## Solução de problemas
 
 ### O formulário de configuração diz que não consegue conectar
@@ -160,11 +158,11 @@ A chamada do webhook provavelmente está bloqueada. Acrescente `WEBHOOK_LOCAL_UR
 
 ### As ferramentas não aparecem em Functions
 
-Pressione **Marinara Sync HA Tools** ou reinicie o Home Assistant e depois confira **Chat Settings → Function Calling → Add Functions** (Configurações do chat → Chamada de funções → Adicionar funções) em um chat.
+Pressione **Marinara Sync HA Tools** ou reinicie o Home Assistant e depois confira **Configurações do chat → Chamada de funções → Adicionar funções** em um chat.
 
 ### O agente Home Assistant não está no meu chat
 
-Confirme se o agente existe no Marinara, em Agents. Se não existir, pressione **Marinara Sync HA Tools** para remontá-lo. Depois adicione-o em **Chat Settings → Agents**.
+Confirme se o agente existe no Marinara, em Agents. Se não existir, pressione **Marinara Sync HA Tools** para remontá-lo. Depois adicione-o em **Configurações do chat → Agentes**.
 
 ### Encontrar o endereço do webhook na mão
 

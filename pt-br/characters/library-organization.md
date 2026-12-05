@@ -16,7 +16,19 @@ Abra **Biblioteca → Personagens**. A página mostra os personagens como cartõ
 - Os três botões de tamanho deixam os cartões pequenos, médios ou grandes.
 - **Nova pasta** (o ícone de pasta) e **Selecionar** (o ícone de marca de seleção) ficam ao lado do título da página.
 
-Clique em um cartão para abrir o personagem. O botão **Chat** dele inicia um chat com esse personagem. Se houver muitos personagens, clique em **Carregar mais** no rodapé.
+Em uma janela larga, a página Personagens, assim como a Tela inicial e as outras listas da Biblioteca (Personas, Lorebooks, Presets, Conexões, Agentes, Recursos e as demais), fica em uma coluna centralizada com largura próxima à da Tela inicial. Um personagem, lorebook ou preset que você abre para editar continua usando toda a largura.
+
+Clique em um cartão para abrir o personagem. O botão **Chat** dele inicia um chat com esse personagem. Com muitos personagens, clique em **Carregar mais** na parte de baixo. No teclado, as teclas de seta movem o foco entre os nomes dos cartões (<kbd>Home</kbd> e <kbd>End</kbd> vão para o primeiro e o último), e <kbd>Enter</kbd> abre o card.
+
+### Janelas muito largas: o painel lateral
+
+Quando a própria página é muito larga (cerca de 2560 pixels ou mais com a barra lateral aberta, como em um monitor ultrawide), Personagens, Personas, Lorebooks e Presets mostram um **painel lateral** ao lado da lista, e a lista e o painel preenchem a página juntos. Janelas mais estreitas, incluindo as de 1920 e 1440 pixels, não mudam.
+
+- **Clique** em um cartão ou linha para mostrar o item no painel. **Clique duas vezes** nele, ou pressione <kbd>Enter</kbd> no que já está sendo mostrado, para abri-lo como página inteira. As teclas de seta vão para o próximo cartão ou linha e mostram o item no painel.
+- Para um personagem, o painel mostra a imagem, a descrição, a primeira mensagem, seus chats com ele, os lorebooks dele e o orçamento de tokens por campo, com **Chat**, **Editar** e **Abrir ao lado**. Uma persona mostra o mesmo tipo de informação e os chats em que você a interpreta.
+- Para um lorebook, ele mostra as entradas em uma tabela (palavras-chave, tokens e quando cada uma é ativada); clique em uma entrada para lê-la. Para um preset, ele mostra os detalhes e os chats que o usam. Os dois têm **Abrir editor** e **Abrir ao lado**.
+- **Abrir ao lado** abre o item no segundo lado da visualização dividida, e a lista fica no primeiro. Na visualização dividida, cada lado é mais estreito, então o painel deixa de aparecer ali.
+- **Ocultar painel**, na linha do título do painel, o esconde nesse tipo de página (Personagens, Lorebooks…), em todos os dispositivos; os cliques voltam a abrir os itens diretamente. **Mostrar painel**, ao lado do título da página, o traz de volta.
 
 ### Ações de um cartão
 
@@ -24,6 +36,8 @@ Passe o mouse sobre um cartão e clique em **⋯** no canto superior esquerdo, o
 
 - **Duplicar** faz uma cópia do personagem.
 - **Mover para uma pasta** coloca o personagem em uma pasta ou o tira dela com **Sem pasta**.
+- **Tags** edita as tags deste personagem: cada tag da biblioteca fica marcada quando o personagem a tem, e escolher uma a adiciona ou remove. **Nova tag…** pede um nome e a adiciona. Para filtrar a página por uma tag, use o botão **Tags** ao lado da caixa de busca.
+- **Adicionar aos favoritos** (ou **Remover dos favoritos**) marca o personagem sem abri-lo.
 - **Exportar** baixa o personagem no formato nativo do Marinara.
 - **Selecionar** inicia a seleção, com esse cartão já selecionado.
 - **Excluir** remove o personagem depois que você confirma.
@@ -34,17 +48,19 @@ Arraste um cartão e solte antes ou depois de outro cartão. O menu de ordenaç�
 
 ### Pastas
 
-1. Clique em **Nova pasta** ao lado do título da página. Uma pasta chamada **sem nome** aparece acima dos cartões.
-2. Para renomeá-la, clique em **⋯** na pasta e escolha **Renomear**.
+1. Clique em **Nova pasta** ao lado do título da página. Uma pequena janela pede o nome da pasta (**Cancelar** não cria nenhuma pasta). A pasta aparece acima dos cartões.
+2. Para renomeá-la depois, clique em **⋯** na pasta e escolha **Renomear**.
 3. Arraste um cartão para cima da pasta ou use **Mover para uma pasta** no menu do cartão.
 
-Clique no nome de uma pasta para recolher ou expandir. O número ao lado do nome indica quantos personagens ela tem. **Excluir pasta** no menu **⋯** da pasta remove só a pasta: os personagens voltam para a página, fora dela.
+Uma pasta aberta sem nada dentro informa que está vazia e como preenchê-la. Clique no nome de uma pasta para recolhê-la ou expandi-la. O número ao lado do nome é a quantidade de personagens que ela contém. **Excluir pasta**, no menu **⋯** da pasta, remove apenas a pasta: os personagens dela voltam para a página.
 
 ### Exportar ou excluir vários personagens
 
 1. Clique em **Selecionar** ao lado do título da página. Uma caixa de seleção aparece em cada cartão.
-2. Clique nos cartões que você quer. Uma barra no rodapé mostra quantos estão selecionados, com a opção **Selecionar tudo**.
-3. Escolha **Mover para uma pasta**, **Exportar** ou **Excluir** na barra.
+2. Clique nos cartões que você quer. Uma barra na parte de baixo mostra quantos estão selecionados, com **Selecionar tudo**. <kbd>Shift</kbd>+clique seleciona todos os cartões desde o último em que você clicou até este, e <kbd>Ctrl</kbd>+<kbd>A</kbd> (<kbd>⌘</kbd>+<kbd>A</kbd> no Mac) seleciona todos os cartões mostrados.
+3. Escolha **Mover para pasta**, **Tags**, **Exportar** ou **Excluir** na barra.
+
+**Tags** na barra lista todas as tags da biblioteca: escolher uma a adiciona a todos os personagens selecionados, ou a remove quando todos já a têm. **Nova tag…**, no topo, adiciona a todos eles uma tag que você digitar. Um nome que corresponde a uma tag existente, mas com maiúsculas e minúsculas diferentes, usa a tag existente.
 
 **Exportar** baixa um único zip chamado `marinara-characters.zip`. **Excluir** pede confirmação antes. Clique em **X** na barra ou pressione <kbd>Esc</kbd> para encerrar a seleção.
 
@@ -64,11 +80,9 @@ A biblioteca completa preserva o card selecionado, a ordenação e a posição d
 
 Cada linha mostra o avatar, o nome, uma linha de título opcional, o criador e a versão, até 3 tags e uma estimativa aproximada de tokens. Um pequeno selo de estrela marca um favorito. Passe o mouse sobre uma linha para ver **Duplicate** (duplicar) e **Delete** (excluir). Se você tiver muitos personagens, clique em **Load more** (carregar mais), no rodapé, para carregar a próxima página.
 
-<a id="search"></a>
-
 ## Busca
 
-Digite na caixa de busca no topo. O texto de exemplo é **Buscar personagens ou tag:name** (**Buscar personagens/tags** no layout clássico). O texto simples corresponde ao nome, título, descrição e tags de um personagem, sem diferenciar maiúsculas de minúsculas. Digitar `knight` mostra todos os personagens com "knight" em qualquer um desses campos.
+Digite na caixa de busca no topo. O texto de exemplo é **Buscar personagens ou tag:name** (**Buscar personagens/tags** no layout clássico). O texto comum busca no nome, nos outros nomes, no título, na descrição, no resumo, nas Notas do criador e nas tags de um personagem, sem diferenciar maiúsculas de minúsculas. Digitar `knight` mostra todos os personagens com "knight" em qualquer um desses campos. `tag:` seguido de parte de uma tag busca apenas nas tags. Os seletores de personagem (ao adicionar um personagem a um chat, por exemplo) buscam da mesma forma.
 
 | Busca | O que encontra |
 | --- | --- |
@@ -123,7 +137,7 @@ Cada pasta também é uma equipe salva para chats em grupo. Quando você monta u
 
 ### Favoritos
 
-Abra um personagem e clique na estrela **Favorito** para ativar ou desativar. Na página Personagens, o chip **Favoritos** mostra só os favoritos. No painel clássico, os favoritos mostram um pequeno selo de estrela, e três botões abaixo da caixa de busca filtram a lista:
+Abra um personagem e clique na estrela **Favorito** dele (ou em **⋯ › Adicionar aos favoritos**) para ativá-la ou desativá-la. A mudança é salva imediatamente, como a estrela em um cartão da Biblioteca, e não altera a versão do card. Na página Personagens, um favorito mostra uma pequena estrela depois do nome, nos cartões e na lista, e o filtro **Favoritos** mostra apenas os favoritos. No painel clássico, os favoritos mostram um pequeno selo de estrela, e três botões abaixo da caixa de busca filtram a lista:
 
 - **All** mostra todos os personagens.
 - **Favs** mostra só os favoritos.
@@ -133,12 +147,14 @@ Você também pode escolher **Favorites** no menu suspenso de ordenação para l
 
 ### Tags
 
-As tags são etiquetas como `fantasy` ou `slow burn`. Você as adiciona no editor de personagem. Veja [Criando e editando personagens](creating-and-editing-characters.md#metadata-tab). As importações adicionam **Imported** e uma tag de origem do card, como **ST** ou **CharX**. Veja [Opções de importação](import-export.md#import-options).
+Tags são rótulos como `fantasy` ou `slow burn`. Você as adiciona no editor de personagem. Veja [Criando e editando personagens](creating-and-editing-characters.md#details). As importações adicionam **Importado** e uma tag da origem do card, como **ST** ou **CharX**. Veja [Opções de importação](import-export.md#import-options).
 
 Para filtrar por tag na página Personagens:
 
 1. Clique em **Tags** ao lado da caixa de busca. Abre uma lista de todas as tags, com o número de personagens que têm cada uma.
 2. Digite em **Buscar tags** para encontrar uma e clique nas tags que você quer. Com várias selecionadas, só aparecem os personagens que têm **todas** elas. **Sem tags** mostra os personagens sem tags.
+
+Quando uma busca não encontra nada enquanto há tags ou **Favoritos** selecionados, a página informa quais filtros estão ativos, com **Limpar filtros** para removê-los.
 3. O botão **Tags** mostra quantas você selecionou. Clique em **Limpar** na lista para removê-las.
 
 As páginas **Personas** e **Lorebooks** têm o mesmo botão **Tags**, e **Presets** também tem um. Digitar `tag:name` na caixa de busca continua funcionando em todas elas.
@@ -150,8 +166,6 @@ No painel clássico, quando os seus personagens têm tags, aparece um botão **T
 - **Clear** (limpar) aparece assim que um filtro de tag está ativo. Clique nele para limpar os filtros de tag.
 
 Para esconder uma tag em vez disso, use `-tag:` na caixa de busca, como mostrado em [Busca](#search).
-
-<a id="export-or-delete-many-characters"></a>
 
 ## Exportar ou excluir vários personagens (layout clássico)
 

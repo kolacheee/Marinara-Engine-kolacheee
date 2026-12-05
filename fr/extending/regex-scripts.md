@@ -165,7 +165,9 @@ Ouvrir l'éditeur complet depuis cet encadré fait quitter le Character Editor (
 
 ### Le réglage Scoped Regex Scripts, chat par chat
 
-Les scripts limités à un personnage ne s'exécutent pas d'eux-mêmes dans tous les chats. Un réglage propre à chaque chat les commande. Ouvre **Chat Settings** (réglages du chat). La section **Scoped Regex Scripts** (scripts regex à portée limitée) n'apparaît que si au moins un personnage de ce chat possède des scripts limités.
+Supprimer un personnage supprime aussi les scripts limités à lui seul. Un script limité à plusieurs personnages reste, avec les autres personnages comme portée.
+
+Les scripts limités à un personnage ne s'exécutent pas d'eux-mêmes dans tous les chats. Un réglage propre à chaque chat les commande. Ouvre **Réglages du chat**. La section **Scripts regex ciblés** n'apparaît que si au moins un personnage de ce chat possède des scripts limités.
 
 | Mode | Ce qui se passe |
 | --- | --- |
@@ -173,11 +175,11 @@ Les scripts limités à un personnage ne s'exécutent pas d'eux-mêmes dans tous
 | **Exclusive** | Chaque script limité ne modifie que les messages de son propre personnage. |
 | **Chat** | Chaque script limité modifie tous les messages du chat. |
 
-**Use preset default** (utiliser la valeur par défaut du preset) suit le réglage **Scoped regex default** (mode par défaut des regex à portée limitée) du preset de prompt. Choisir un mode prend le pas sur ce réglage pour ce chat. Pour démarrer les nouveaux chats avec un mode, utilise l'une de ces méthodes :
+**Utiliser la valeur par défaut du preset** suit le réglage **Mode par défaut des regex à portée limitée** du preset de prompt. Choisir un mode prend le pas sur ce réglage pour ce chat. Un chat avec un personnage importé de SillyTavern dont les scripts sont restés limités à lui (voir ci-dessous) commence sur **Exclusif** quand la valeur par défaut du preset est **Désactivé**. Pour démarrer les nouveaux chats avec un mode, utilise l'une de ces méthodes :
 
 - Définis-le comme valeur par défaut du preset.
-- Enregistre-le dans ton [profil de réglages par défaut](../chats/settings-profiles.md#choosing-the-default-profile).
-- Choisis-le, puis clique sur l'étoile de disposition favorite près de **Reset View** (réinitialiser la vue). Voir [Choisir une disposition pour les nouveaux chats](../chats/chat-settings.md#choosing-a-layout-for-new-chats).
+- Enregistre-le dans ton [configuration de chat par défaut](../chats/settings-profiles.md#choosing-the-default-chat-setup).
+- Choisis-le, puis clique sur l'étoile de disposition favorite près de **Réinitialiser la vue**. Voir [Choisir une disposition pour les nouveaux chats](../chats/chat-settings.md#choosing-a-layout-for-new-chats).
 
 Sous les modes, le panneau liste les scripts limités de chaque personnage, avec un interrupteur pour chacun. Cet interrupteur appartient au script lui-même : il le modifie donc dans tous les chats. Le mode commande les scripts côté affichage. Les scripts côté prompt suivent toujours le personnage qui génère la réponse.
 
@@ -185,12 +187,16 @@ Sous les modes, le panneau liste les scripts limités de chaque personnage, avec
 
 ### Importer depuis SillyTavern
 
-Marinara lit les scripts regex intégrés à une fiche de personnage SillyTavern. Quand tu importes une fiche, une section **Imported regex scripts** (scripts regex importés) propose deux choix :
+Marinara lit les scripts regex intégrés à une fiche de personnage SillyTavern. Quand tu importes une fiche, l'option **Scripts regex** propose deux choix :
 
-- **Character only** (par défaut) : les scripts restent limités à ce personnage.
-- **Global** : les scripts vont dans **Bibliothèque → Scripts regex** (**Presets → Regex** dans la disposition classique) et peuvent s'exécuter dans plusieurs chats.
+- **Ce personnage** (**Chaque personnage** dans l'import de dossier, le choix par défaut) : les scripts restent limités à ce personnage. Les chats avec ce personnage commencent avec **Scripts regex ciblés** sur **Exclusif**, pour que les scripts modifient les messages de ce personnage, comme les scripts de personnage de SillyTavern.
+- **Global** : les scripts vont dans **Bibliothèque → Scripts regex** (**Presets → Regex** dans la disposition classique) et s'exécutent dans tous les chats.
 
-Ce choix apparaît dans la fenêtre d'import d'un personnage seul et dans l'import groupé **Import from SillyTavern Folder** (importer depuis un dossier SillyTavern). Les scripts dont le motif est vide, ou dont le motif échoue au contrôle de sécurité, sont ignorés. Pour importer un simple fichier JSON de scripts, utilise **Import regexes from JSON** dans **Regexes**. Voir [Importer depuis SillyTavern](../data/importing-from-sillytavern.md).
+Ce choix apparaît dans la fenêtre d'import d'un personnage seul et dans le parcours **Importer depuis un dossier SillyTavern**. Les scripts dont le motif est vide ou échoue au contrôle de sécurité sont ignorés, tout comme les scripts qui s'exécutent uniquement sur les commandes slash, World Info ou le raisonnement. Le bilan d'import les compte. Un import de dossier apporte aussi les scripts globaux de SillyTavern depuis `settings.json`.
+
+Pour importer un fichier regex `.json` exporté depuis SillyTavern, ouvre **Bibliothèque → Scripts regex** et clique sur **Importer** en haut. Dans l'onglet **Avancé** d'un personnage, **Importer des regex depuis un fichier JSON** dans l'encadré **Scripts regex** importe des scripts pour ce personnage. Voir [Importer depuis SillyTavern](../data/importing-from-sillytavern.md).
+
+Chaque installation contient aussi un script global, **Clean HTML (Outgoing Prompt)**. Il retire le HTML de ce qui est envoyé à l'IA et laisse les messages affichés intacts. Désactive-le si le HTML d'une fiche doit parvenir à l'IA.
 
 **Exporter les regex vers un fichier JSON** enregistre tous les scripts globaux dans un seul fichier. Utilise **Exporter** pendant la sélection de scripts pour n'enregistrer que ceux-ci. Un export JSON de regex conserve les réglages individuels des scripts. Utilise **Exporter le profil** avec **Marinara natif** pour conserver aussi l'appartenance aux dossiers et les réglages de pause. Voir [Exporter un profil](../data/backup-and-restore.md#export-a-profile). Les scripts importés depuis un JSON de regex apparaissent au niveau supérieur. Déplace-les dans un dossier après l'import.
 

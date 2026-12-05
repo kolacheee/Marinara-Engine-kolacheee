@@ -13,15 +13,15 @@
 开始之前：先安装智能体。打开 **Library → Agents**，在 **Available**(可用) 下找到智能体，再点击 **Get**(获取)。见[安装和更新智能体](#install-and-update-agents)。
 
 1. 打开聊天。
-2. 打开 **Chat Settings**(聊天设置)，找到 **Agents** 部分。
-3. 开启 **Enable Agents**(启用智能体)。这是总开关，关闭时这个聊天不会运行任何智能体。
+2. 打开 **Chat settings**(聊天设置)，找到 **Agents** 部分。
+3. 开启 **Enable agents**(启用智能体)。这是总开关，关闭时这个聊天不会运行任何智能体。
 4. 点击 **Add Agent**(添加智能体)，打开该智能体所属的分组（比如 **Writer Agents**(写作智能体) 或 **Misc Agents**(其他智能体)），然后选中它。
 
 添加过的智能体会列为已激活，每个后面带一个小的移除按钮。智能体随时都可以添加或移除。
 
 > **注意：** 每个聊天模式只显示能在该模式下工作的智能体。在 Conversation(对话模式) 里，已安装的游戏会出现在游戏选择器里，**Calls**(通话) 会加上工具栏控件。在 Game Mode(游戏模式) 里，创建游戏时选择智能体，或者之后再添加。
 
-如果某个智能体没有运行，检查 **Enable Agents** 是否开着、这个智能体在当前聊天里是否已激活，以及它的模式和你的聊天是否相符。
+如果某个智能体没有运行，检查 **Enable agents** 是否开着、这个智能体在当前聊天里是否已激活，以及它的模式和你的聊天是否相符。
 
 ### Agents 部分里的更多控制项
 
@@ -30,17 +30,17 @@
 - **Agent Menus**(智能体菜单)（仅限 Roleplay）：点击某个智能体的名字，就能跳到它的设置。
 - **Trackers Control**(追踪器控制)（仅限 Roleplay）：一张默认收起的卡片，里面是下面这些追踪器选项。
 - **Agent Suite**：打开一个查看器，可以读取和编辑智能体为这个聊天存下的内容。
-- **Review Agent Outputs**(审核智能体输出)：让世界书、摘要和角色卡的改动先等你批准。在 Roleplay 里，它位于 **Trackers Control** 中。见[智能体审批与 Agent Suite](approvals-and-agent-suite.md)。
+- **Review agent outputs**(审核智能体输出)：让世界书、摘要和角色卡的改动先等你批准。在 Roleplay 里，它位于 **Trackers Control** 中。见[智能体审批与 Agent Suite](approvals-and-agent-suite.md)。
 
 **Trackers Control** 里的选项：
 
 - **Attach chat summaries**(附加聊天摘要)：默认关闭。把已保存的聊天摘要加进智能体请求，重试时也一样。这不会从主回复中删除摘要，也不会停止生成摘要。能访问完整主提示词的智能体仍可在那里读到摘要。
-- **Attach Lorebooks to Trackers**(为追踪器附加世界书)：追踪器智能体也会收到主回复用到的世界书条目。聊天里有了追踪器智能体之后才会显示。
+- **Attach lorebooks to trackers**(为追踪器附加世界书)：追踪器智能体也会收到主回复用到的世界书条目。聊天里有了追踪器智能体之后才会显示。
 - **Individual tracker schedule**(单独的追踪器运行计划)：让某个追踪器不再每次回复之后都运行，改由你从 HUD(Roleplay 里屏幕上的状态浮层) 手动运行。
 
 ### 为单个智能体设置参考世界书
 
-1. 在 **Chat Settings** 中打开 **Agents**，再打开这个智能体的设置。
+1. 在 **Chat settings** 中打开 **Agents**，再打开这个智能体的设置。
 2. 开启 **Attach lorebook for the specific agent**(为此智能体附加世界书)。它默认关闭。
 3. 在 **Reference lorebook**(参考世界书) 里选择一本世界书。
 
@@ -56,14 +56,24 @@
 | **Parallel**(并行) | 和回复同时。它改不了回复。 | 实时观众反应 |
 | **Post-Processing**(后处理) | 在回复之后。它能读到回复，重写类智能体还能修改回复。 | 大多数追踪器、文风清理、图像 |
 
-<a id="tell-whether-an-agent-ran"></a>
-
 ## 怎么判断智能体运行过
 
 - 追踪器智能体会写入 HUD 和追踪器面板。时间、地点、心情或数值有变化，就说明有追踪器运行过。
-- **Chat Settings** 里的 **Agent activity**(智能体活动) 会列出智能体留下的简短记录。智能体工作时它的图标会旋转，有智能体失败时图标上会出现一个圆点。见[智能体活动](../roleplay/getting-started.md#agent-activity)。
+- **Chat settings** 里的 **Agent activity**(智能体活动) 会列出智能体留下的简短记录。智能体工作时它的图标会旋转，有智能体失败时图标上会出现一个圆点。见[智能体活动](../roleplay/getting-started.md#agent-activity)。
 - **Prose Guardian** 和 **Continuity Checker** 会改动回复文本。回复变得更干净或错误得到纠正，就说明它们运行过。
 - 想看完整的追踪记录，在 **Settings → Advanced → Troubleshooting**(设置 → 高级 → 故障排查) 里开启 **Debug mode**(调试模式)。它会把每个智能体的提示词和响应记到服务器控制台，智能体的调试条目也会出现在浏览器控制台里。缓存的提示词注入显示在 **Agent activity** 的 **Injections**(注入) 选项卡里。
+
+## 查看每个智能体使用的模型
+
+**Agents** 面板中的每个智能体都会显示运行时使用的模型，不用打开编辑器就能逐一查看。打开聊天后，**In this chat**(在此聊天中) 分组会显示该聊天里的智能体。
+
+- 模型前的标签说明模型的来源。**Override**(覆盖) 指智能体自己的 **Model override**(模型覆盖)。**Inherited**(继承) 指 **Connections**(连接) 中负责 **Agents** 任务的模型，或者聊天的模型。**Chat override**(聊天覆盖) 指在当前聊天的设置中为此智能体选择的模型。
+- **If it fails**(失败时) 显示智能体的模型失败时接替它的模型，未设置则显示 **none**(无)。这里显示的是设置，可能和上次实际回答的模型不同。
+- **Max output**(最大输出) 是智能体一次回答最多能写的 Token 数（Token 是模型切分文本的小单位）。如果模型允许的上限更低，这一行会在设置值旁显示更低的上限。**Context**(上下文) 是智能体读取的近期聊天消息数。
+- **Model: N/A**(模型：不适用) 表示模型由智能体自己的工作流或包选择，比如 **Gacha Forge**；也可能表示它不调用模型，比如 **3D Avatars**。
+- **Skipped**(已跳过) 警告表示必须先修好模型设置，智能体才会运行。
+
+智能体的模型失败、由 **If it fails** 中的模型接替时，通知会列出相关智能体、失败的模型及其错误码，以及接替的模型。**Fix**(修复) 打开 **Connections**。**Agent settings**(智能体设置) 打开该智能体。多个智能体共享请求时，则由 **Agents panel**(智能体面板) 打开列表。
 
 ## 留意开销
 
@@ -72,8 +82,6 @@
 智能体列表上方有一处读数，估算每一轮额外多出的 Token(模型切分文本的最小单位) 和调用次数。点读数旁边的帮助图标可以看详细说明。负担很重时，读数会变成琥珀色并带上警告图标。实际开销比这更高，因为每次调用都会带上聊天历史和角色详情。
 
 看到警告的话，可以移除用不上的智能体，或者把一部分挪到更便宜的连接或本地连接上。连接上保存的 **Reasoning Effort**(推理强度) 也会应用到使用这个连接的智能体。见[智能体参数](../prompts/generation-parameters.md#parameters-for-agents)。
-
-<a id="install-and-update-agents"></a>
 
 ## 安装和更新智能体
 
@@ -91,7 +99,6 @@
 
 卸载一个包会删掉它的代码和设置，但会保留你的聊天消息和历史记录。删除自定义智能体则是彻底删除。
 
-<a id="read-an-agents-guides"></a>
 ### 阅读智能体指南
 
 在 **Agent Organizer** 打开智能体页面，点击 **了解此智能体的工作方式**。概述会在文档窗口中打开。从列表选择主题可继续阅读。手机上用返回箭头回到主题列表。关闭窗口即可回到智能体页面。

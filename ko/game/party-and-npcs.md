@@ -135,9 +135,9 @@ NPC 행에서는 초상화를 업로드하거나 교체하고, 이미지 생성�
 
 ## 게임 마스터 모드
 
-게임을 누가 진행할지는 설정 마법사의 **Party**(파티) 단계에 있는 **Game Master Mode**(GM 모드)에서 고릅니다. 모드는 게임을 만들 때 정해집니다.
+게임을 누가 진행할지는 설정 페이지의 **Party**(파티) 아래에 있는 **Game Master**(게임 마스터) 필드에서 고릅니다. 모드는 게임을 만들 때 정해집니다.
 
-- **Standalone GM**(독립형 GM): 기본값입니다. Marinara가 GM을 만들어 줍니다. 마법사에서는 "A snarky narrator running the show"라고 설명합니다. 캐릭터 카드가 없어도 됩니다.
+- **Standalone GM**(독립형 GM): 기본값입니다. Marinara가 GM을 만들어 줍니다. 설정 페이지에서는 "A snarky narrator running the show"라고 설명합니다. 캐릭터 카드가 없어도 됩니다.
 - **Character GM**(캐릭터 GM): 직접 만든 캐릭터 카드 중 하나가 GM이 됩니다. 모델은 게임을 진행하면서 그 캐릭터를 연기합니다. 특정한 화자의 목소리를 원할 때 고르세요.
 
 첫 게임이라면 **Standalone GM**을 쓰세요.

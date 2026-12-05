@@ -39,7 +39,7 @@ Asset Browser 里的 **Backgrounds** 和 **Sprites** 文件夹一开始是空的
 1. 打开一个 Game Mode 聊天。
 2. 点击或轻点聊天右上角附近的 **Game Assets** 按钮（文件夹图标）。在电脑或手机上都可以把它拖到别处。
 
-这个按钮只在 Game Mode 聊天里出现。它会打开内含 **Asset Browser** 的 **Game Assets**：在电脑上是可移动窗口，在手机上是全宽面板。如果你用 **Put back in Chat Settings**(放回聊天设置) 把它移走了，就改为打开 Chat Settings(聊天设置) 里的 **Game Assets** 区域。
+这个按钮只在 Game Mode 聊天里出现。它会打开内含 **Asset Browser** 的 **Game Assets**：在电脑上是可移动窗口，在手机上是全宽面板。如果你用 **Put back in Chat settings**(放回聊天设置) 把它移走了，就改为打开 Chat settings(聊天设置) 里的 **Game Assets** 区域。
 
 工具栏上有一条从 **Game Assets** 开始的路径导航、**Grid view**(网格视图) 和 **List view**(列表视图) 切换开关、**Upload**(上传)、**New**(新建)、**Rescan**(重新扫描)、**Open in system folder**(在系统文件夹中打开)，以及 **Search in folder**(在文件夹中搜索) 输入框。屏幕较宽时，左侧的文件夹树可以帮你在各分类之间快速跳转。
 
@@ -75,8 +75,6 @@ Marinara 会按[文件类型和大小](#file-types-and-sizes)里的规则检查�
 | **Sprites** | `generic-fantasy` |
 | **Backgrounds** | `custom` |
 
-<a id="file-types-and-sizes"></a>
-
 ### 文件类型和大小
 
 | 分类 | 允许的文件类型 |
@@ -86,8 +84,6 @@ Marinara 会按[文件类型和大小](#file-types-and-sizes)里的规则检查�
 | Backgrounds | PNG、JPG、JPEG、GIF、WebP、AVIF |
 
 音频和图像文件每个最大 50 MB。文本文件最大 10 MB。
-
-<a id="the-music-folder-rule"></a>
 
 ### 音乐文件夹规则
 
@@ -137,13 +133,28 @@ Game Mode 聊天可以只使用你的一部分素材文件夹，比如不让欢�
 
 会有一条状态栏显示“All folders included”或排除了多少个文件夹。**Reset to all**(重置为全部) 会重新纳入全部文件夹。这项选择只保存在那一个聊天里。它改变的是 Game Mode 可以从哪些文件夹里挑选，不会删除或隐藏任何文件。
 
-<a id="generated-sound-effects-and-music"></a>
+## 按含义匹配资源
+
+Game Mode 和 Roleplay 的 **音效提示** 根据文件夹名和文件名中的词语挑选资源，因此请求“噼啪作响的火焰”时，会漏掉名为 `hearth.ogg` 的文件。**按含义匹配资源** 还会比较含义。它使用嵌入：模型把文字转换成数字，描述同一事物的文字会得到相近的数字。音乐、环境音、音效和背景都支持这种匹配。
+
+**开始之前：** 在 **连接** 的 **嵌入** 任务中选择模型，或者保留 **无（内置本地模型）**。见[嵌入](../connections/providers-reference.md#embeddings)。
+
+1. 打开 **设置**，进入 **导入** 选项卡。
+2. 在 **游戏素材** 中开启 **按含义匹配资源**。
+
+这个设置默认关闭。开启后，Marinara 会向量化每个音乐、环境音、音效和背景文件，也就是为每个文件生成一次这些数字。资源库较大时需要等待一段时间，完成前场景仍可能按词语匹配。之后只会向量化新增或改动过的文件，比如上传或 **重新扫描** 之后。如果更换 **嵌入** 模型，Marinara 会重新向量化整个资源库。
+
+Marinara 会把请求与每个资源的类别、文件夹名、文件名、文件夹备注进行比较；如果是生成的声音，还会比较它的描述。文件的含义足够接近才会被选中。如果没有符合要求的文件，就和关闭这个设置时一样，按词语匹配。
+
+如果没有成功：在账号中用 **测试嵌入** 测试嵌入模型。**无（内置本地模型）** 所用的 Marinara 自带搜索不能在 Lite 构建或 Android 上运行，因此在这些平台上需要选择嵌入模型，否则只会按词语匹配。
 
 ## 生成音效与音乐
 
 Game Mode 可以通过 **Music & Sound Effects**(音乐与音效) 账号生成音效和音乐。可以选择 ElevenLabs、SunoAPI 或自定义兼容服务器。每段新音效或新曲目都会用到那个服务的账号。自带音频无需生成，始终可用。
 
-**开始之前：** 你需要一个 **Music & Sound Effects** 账号。**Add connection**(添加连接) 列表里没有它。这类账号来自升级或导入（**Connections**(连接) 页面上的 **Import**(导入)）。见[服务商设置和限制](../connections/providers-reference.md#music--sound-effects)。
+**开始之前：** 需要一个 **音乐与音效** 账号。在 **资料库 → 连接 → 新建连接** 中点击 **音乐**，再选择服务。见[添加音乐与音效账号](../connections/connecting-to-a-provider.md#adding-a-music--sound-effects-account)。如果还没有这类账号，设置向导的 **游戏音频** 卡片上会有 **添加账号** 按钮，也能打开同一个窗口。
+
+之后要更换账号：
 
 1. 在 **Connections** 里，用 **Edit model**(编辑模型) 打开这个账号的模型。
 2. 选择服务，填写密钥，再选择音乐和音效模型。SunoAPI 音乐还需要一个公开的 HTTPS 回调 URL。自定义服务器需要填写端点路径。
@@ -152,7 +163,7 @@ Game Mode 可以通过 **Music & Sound Effects**(音乐与音效) 账号生成�
 
 然后在创建游戏时开启它：
 
-1. 在设置向导的 **Features** 这一步，找到 **Game Audio**(游戏音频) 卡片。
+1. 在 **新建游戏** 设置页点击 **更多选项**，在 **功能** 下找到 **游戏音频**。
 2. 在账号选项下选择你的账号，或者保留 **Use the default Music & Sound Effects account**(使用默认的音乐与音效账号)。
 3. 让 **Sound effects**(音效) 和 **Music**(音乐) 保持开启，或者关掉不想要的那一项。
 
@@ -163,7 +174,7 @@ Game Mode 可以通过 **Music & Sound Effects**(音乐与音效) 账号生成�
 - **Sound effects**：GM 回合结束后，Marinara 会向服务请求贴合场景的简短音效。
 - **Music**：队伍每到一个地方、每遇到一种战斗（比如首领战），Marinara 都会创作一首约两分钟长的纯器乐曲目。每首曲目只生成一次，之后重复使用。新地点的曲目要等到之后的场景切换时才开始播放，所以音乐不会在场景中途突然切入。战斗曲目一准备好就会淡入。
 
-生成的音效和曲目会和你的游戏素材保存在一起，所以同一段音效不会生成两次。如果 **Music DJ** 正在为这个游戏播放音乐，Game Mode 就不会生成音乐。
+生成的音效和曲目会和你的游戏素材保存在一起，所以同一段音效不会生成两次。生成的声音还会保留生成时使用的描述。Game Mode 和 Roleplay 的 **音效提示** 就能在之后遇到措辞不同的请求时选用它。如果 **Music DJ** 正在为这个游戏播放音乐，Game Mode 就不会生成音乐。
 
 ## Music DJ 的自定义音乐文件夹
 

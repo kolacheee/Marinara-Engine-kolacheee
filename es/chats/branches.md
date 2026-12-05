@@ -9,7 +9,7 @@ Todas las ramas de un chat se agrupan. En la lista de chats, el chat conserva un
 1. Toca el mensaje (en una computadora, pasa el cursor sobre él) para mostrar la barra de acciones del mensaje.
 2. Haz clic en **Branch from here** (Ramificar desde aquí), el pequeño icono de ramificación.
 
-Marinara copia el chat hasta ese mensaje inclusive en una rama nueva llamada **New Branch** (Rama nueva). Puedes renombrarla más tarde.
+Marinara copia el chat hasta ese mensaje, incluido, en una rama nueva. Hasta que la renombres, se muestra con el nombre del chat y un número de rama, como **Wren · rama 3**. El número se queda con esa rama: eliminar otra rama no cambia la numeración de las restantes, y una rama nueva nunca reutiliza el número de una rama eliminada.
 
 La rama:
 
@@ -25,7 +25,7 @@ Si no funcionó: **Branch from here** no aparece en un chat de escena. Los chats
 
 ## La sección Chat Branches
 
-Abre **Chat Settings** (Ajustes del chat) y despliega **Chat Branches**, debajo de **Chat Name** (Nombre del chat). Su encabezado muestra el número de ramas. En una computadora puedes sacarla a una ventana propia. Consulta [Descripción general de Chat Settings](chat-settings.md#popping-a-section-out-into-its-own-window).
+Abre **Ajustes del chat** y despliega **Chat Branches**, debajo de **Nombre del chat**. Su encabezado muestra el número de ramas. En una computadora puedes sacarla a una ventana propia. Consulta [Ajustes del chat](chat-settings.md#popping-a-section-out-into-its-own-window).
 
 La sección lista todas las ramas del chat y muestra primero la que estás viendo. Cada fila muestra el nombre para mostrar y la hora de la última actualización. Haz clic en una fila para cambiar a esa rama.
 

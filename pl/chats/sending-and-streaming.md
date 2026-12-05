@@ -11,7 +11,7 @@ Zanim zaczniesz: czat potrzebuje modelu. Zobacz [Łączenie z dostawcą AI](../c
 
 Pojawia się twoja wiadomość, a potem odpowiedź pojawia się w trakcie pisania, w tempie ustawionym w opcji **Szybkość strumieniowania**. W jednym czacie naraz generuje się tylko jedna odpowiedź. Podczas streamingu odpowiedzi przycisk **Send** zmienia się w przycisk zatrzymania.
 
-Jeśli to nie zadziałało: gdy czat nie ma ustawionego modelu, odpowiedź od razu kończy się błędem z informacją, że nie skonfigurowano żadnego połączenia. Wybierz je w panelu **Chat Settings** (ustawienia czatu) – zobacz [Panel **Chat Settings** – przegląd](chat-settings.md).
+Jeśli to nie zadziałało: gdy czat nie ma ustawionego modelu, odpowiedź od razu kończy się błędem z informacją, że nie skonfigurowano żadnego połączenia. Wybierz je w panelu **Ustawienia czatu** – zobacz [Panel **Ustawienia czatu** – przegląd](chat-settings.md).
 
 ### Ustawienie Send on Enter
 
@@ -27,13 +27,13 @@ W trybie Roleplay opcja jest domyślnie wyłączona, bo wiadomości w tym trybie
 
 ## Załączanie obrazów i plików
 
-1. Dotknij ikony spinacza na pasku wpisywania.
+1. Dotknij ikony spinacza na pasku wpisywania. Na telefonie podczas pisania spinacz i przycisk **Model i persona** składają się w jeden przycisk ze strzałką, żeby zostawić miejsce na tekst; dotknij strzałki, aby je przywrócić.
 2. Wybierz plik. Pojawi się jako mały kafelek nad polem wpisywania.
 3. Wyślij wiadomość jak zwykle.
 
 Marinara przyjmuje obrazy, pliki PDF i zwykłe pliki tekstowe (`.txt`, `.md`, `.markdown`, `.json`, `.jsonl`, `.csv`, `.log`, `.xml`, `.yaml`, `.yml`). Każdy plik może mieć najwyżej 20 MB. Większy plik albo nieobsługiwany typ pliku Marinara odrzuca z krótką informacją.
 
-Model zobaczy obraz tylko wtedy, gdy obsługuje analizę obrazu. Dla modelu, który pracuje wyłącznie na tekście, włącz **Image captioning** (opisywanie obrazów) w **Chat Settings → Advanced Parameters** (ustawienia czatu, parametry zaawansowane). Domyślnie ta opcja jest wyłączona. Marinara opisuje wtedy słowami każdy obraz, korzystając z wybranego modelu, i wysyła ten opis zamiast obrazu.
+Model zobaczy obraz tylko wtedy, gdy obsługuje analizę obrazu. Dla modelu, który pracuje wyłącznie na tekście, włącz **Image captioning** (opisywanie obrazów) w **Ustawienia czatu → Parametry zaawansowane**. Domyślnie ta opcja jest wyłączona. Marinara opisuje wtedy słowami każdy obraz, korzystając z wybranego modelu, i wysyła ten opis zamiast obrazu.
 
 ## Wyświetlanie obrazu z galerii w wiadomości
 
@@ -89,11 +89,15 @@ W trybie Roleplay **Send** przy pustym polu uruchamia zupełnie nową odpowiedź
 
 ## Kiedy pojawia się błąd generowania
 
-Nieudana odpowiedź wyświetla na dole ekranu powiadomienie (krótki wyskakujący komunikat) na około 15 sekund. Jego treść można skopiować. Niektóre błędy Marinara zamienia na wskazówkę, co zrobić dalej:
+Nieudana odpowiedź wyświetla na kilka sekund toast (krótki wyskakujący komunikat) u dołu ekranu, a przy twojej wiadomości pojawia się wiersz **Niepowodzenie · Ponów**. Kliknij **Niepowodzenie**, żeby ponownie zobaczyć przyczynę, albo **Ponów**, żeby jeszcze raz poprosić o odpowiedź. Tekst toastu można skopiować.
+
+Gdy problem dotyczy połączenia czatu (serwer jest nieosiągalny, odrzucił klucz lub na koncie zabrakło środków), toast opisuje go jednym zdaniem i zawiera przycisk **Otwórz połączenie**, który otwiera stronę tego połączenia.
+
+Marinara zamienia część innych błędów we wskazówkę, co zrobić dalej:
 
 | Przyczyna | Co mówi powiadomienie |
 | --- | --- |
-| Model odrzuca parametr, którego nie obsługuje | Otwórz **Chat Settings → Advanced Parameters** i wyłącz **Send** dla tego parametru. |
+| Model odrzuca parametr, którego nie obsługuje | Otwórz **Ustawienia czatu → Parametry zaawansowane** i wyłącz **Send** dla tego parametru. |
 | Model wymaga parametru, który jest wyłączony | Włącz z powrotem **Send** w tym samym miejscu. |
 | Odpowiedź wróciła pusta | Wyślij wiadomość jeszcze raz. |
 | Odpowiedź już się generuje | Zaczekaj albo zatrzymaj ją przyciskiem zatrzymania. |

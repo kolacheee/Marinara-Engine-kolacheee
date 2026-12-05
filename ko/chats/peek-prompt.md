@@ -18,7 +18,7 @@ Peek Prompt는 Marinara Engine이 답변을 받으려고 모델에 보낸 텍스
 입력란에서 열기(AI 답변이 아직 없어도 쓸 수 있습니다):
 
 1. 메시지 입력란에 다음 텍스트를 그대로 입력하세요: `{{prompt}}`
-2. <kbd>Enter</kbd>를 누르거나 **Send**(전송)를 클릭하세요.
+2. **Send**(전송)를 클릭하거나 <kbd>Ctrl</kbd>+<kbd>Enter</kbd>(Mac에서는 <kbd>Cmd</kbd>+<kbd>Enter</kbd>)를 누르세요. Roleplay에서 **Send on Enter**(엔터 키로 전송)가 켜져 있지 않으면 <kbd>Enter</kbd>만 누를 때 줄이 바뀝니다.
 
 Marinara는 메시지를 보내는 대신 입력란을 비우고 창을 엽니다. `{{prompt_preview}}`와 `{{preview_prompt}}`도 똑같이 동작합니다.
 
@@ -34,11 +34,11 @@ Marinara는 메시지를 보내는 대신 입력란을 비우고 창을 엽니�
 | **Prompt Preview** | 일반적인 미리보기입니다. |
 | **Decision test preview**(결정 테스트 미리보기) | Decision 테스트의 답으로 만든 프롬프트입니다. 채팅 모델에는 보내지 않았습니다. |
 
-그 아래 정보 패널에는 서비스와 모델, 예상 토큰 수, 답변이 끝난 뒤의 실제 프롬프트 토큰 수가 표시될 수 있습니다. 토큰은 모델이 단어 대신 세는 작은 텍스트 조각입니다. 패널에는 **Temperature**(온도), **Max Output Tokens**(최대 출력 토큰), **Thinking**, **Reasoning**(추론), **Verbosity**(상세도), **Service Tier**(서비스 티어), **Assistant Prefill**(어시스턴트 프리필)처럼 이번에 쓰인 값의 태그와, **Top P**, **Top K**, **Min P** 같은 샘플링 값도 표시됩니다. **Service Tier**와 **Assistant Prefill** 같은 태그와 샘플링 값은 고급 모델 설정입니다. 처음에는 신경 쓰지 않아도 됩니다. 첫 번째 모델이 실패해 대체 모델이 답변을 썼다면, 패널에 실패한 모델과 "key rejected"나 "rate limited" 같은 짧은 이유가 표시됩니다.
+그 아래 정보 패널에는 계정과 모델(직접 운영하는 서버는 KoboldCpp처럼 **Connections**(연결) 페이지의 이름으로 표시됩니다), 예상 토큰 수, 답변이 끝난 뒤의 실제 프롬프트 토큰 수가 표시될 수 있습니다. 답변의 경우 사용한 토큰 수와 종료 이유도 표시됩니다. 예를 들어 **Cut off at the output limit (Max output tokens)**(출력 한도에서 잘림, 최대 출력 토큰), **Finished: end of reply or a stop string**(완료: 답변 끝 또는 중지 문자열), **Stopped at a stop string**(중지 문자열에서 중지됨) 등이 있습니다. 대부분의 로컬 서버는 중지 문자열을 정상 종료로 보고합니다. 토큰은 모델이 단어 대신 세는 작은 텍스트 조각입니다. 패널에는 **Temperature**(온도), **Max Output Tokens**(최대 출력 토큰), **Thinking**, **Reasoning**(추론), **Verbosity**(상세도), **Service Tier**(서비스 티어), **Assistant Prefill**(어시스턴트 프리필)처럼 이번에 쓰인 값의 태그와, **Top P**, **Top K**, **Min P** 같은 샘플링 값도 표시됩니다. **Service Tier**와 **Assistant Prefill** 같은 태그와 샘플링 값은 고급 모델 설정입니다. 처음에는 신경 쓰지 않아도 됩니다. 첫 번째 모델이 실패해 대체 모델이 답변을 썼다면, 패널에 실패한 모델과 "key rejected"나 "rate limited" 같은 짧은 이유가 표시됩니다.
 
 나머지 부분은 접었다 펼 수 있는 섹션으로 나뉜 프롬프트이며, 섹션마다 대략적인 토큰 추정치가 따로 붙습니다. 채팅 메시지는 **Chat History**(채팅 히스토리) 아래에 모여 있습니다. 저장된 요청을 그대로 보는 경우 서비스가 여러 채팅 턴을 블록 하나로 합쳤을 수 있으므로, 각 블록을 펼쳐 텍스트를 모두 확인하세요. 섹션 헤더를 클릭하면 열리고 닫힙니다.
 
-일부 텍스트는 채팅의 특정 깊이에 추가됩니다. **Author's Note**(작가노트)와 **@Depth**로 설정한 World Info 항목이 이에 해당합니다. **Post-processing messages**(메시지 후처리)가 기본값인 **Apply**(적용)로 설정되어 있으면 모델은 이 텍스트를 가까운 사용자 메시지 안에서 받으므로, **You**(나) 메시지에 표시됩니다. Peek는 그 위치에 **Author's Note · sent inside your message**(작가노트 · 내 메시지 안에 포함하여 전송) 또는 **World Info @depth 4 · sent inside your message**(월드 정보 @depth 4 · 내 메시지 안에 포함하여 전송) 같은 별도 제목을 붙입니다. **Don't apply**(적용 안 함)로 설정하면 대신 별도의 **System**(시스템) 메시지로 전송됩니다.
+일부 텍스트는 채팅의 특정 깊이에 추가됩니다. **Author's Note**(작가노트), **@Depth**로 설정한 World Info 항목, 캐릭터의 **Depth Prompt**(깊이 주입 프롬프트)가 이에 해당합니다. **Post-processing messages**(메시지 후처리)가 기본값인 **Apply**(적용)로 설정되어 있으면 모델은 이 텍스트가 삽입되는 위치 바로 앞의 메시지 안에서 받습니다. 내 메시지든 AI의 메시지든 해당되므로 그 **You**(나) 또는 AI 메시지에 표시됩니다. Peek는 그 위치에 **Author's Note · sent inside this message**(작가노트 · 이 메시지 안에 포함하여 전송) 또는 **World Info @depth 4 · sent inside this message**(월드 정보 @depth 4 · 이 메시지 안에 포함하여 전송) 같은 별도 제목을 붙입니다. **Post-History Instructions**(대화 이후 지시사항)도 같은 방식으로 마지막 메시지에 합쳐집니다. 텍스트를 넣을 메시지가 없는 위치(도구 호출 뒤나, 캐싱을 위해 그대로 유지해야 하는 분할된 기록의 이전 부분 바로 뒤)에서는 별도의 내 메시지로 전송됩니다. **Don't apply**(적용 안 함)로 설정하면 대신 별도의 **System**(시스템) 메시지로 전송됩니다.
 
 **Exact Text Model Request**는 그 답변을 위해 보낸 요청 그대로입니다. 자동 요약이나 메시지 숨기기처럼 답변 뒤에 실행된 작업보다 먼저 저장되었으므로, 다음 답변에는 들어가지 않을 메시지가 포함되어 있을 수 있습니다. 지금 상태의 채팅으로 프롬프트를 보내지 않고 만들려면 **Show current context**(현재 컨텍스트 표시)를 클릭하세요. 돌아가려면 **Show sent request**(전송된 요청 표시)를 클릭하세요.
 
@@ -75,8 +75,6 @@ Marinara가 답변이 좋지 않은 원인으로 보이는 것을 찾으면, 창
 그런 다음 원인을 바로잡으세요. 캐릭터 카드를 고치거나, 로어북 항목을 손보거나, 생성 설정을 바꾸면 됩니다. [생성 파라미터](../prompts/generation-parameters.md)를 참고하세요.
 
 방향을 잡아 준 답변의 지침을 보려면 메시지의 **Stored guidance**(저장된 지침)를 쓰세요. [지침 기반 생성과 Impersonate](guided-and-impersonate.md#read-stored-guidance)를 참고하세요.
-
-<a id="testing-decision-statements"></a>
 
 ## Decision 문 테스트
 

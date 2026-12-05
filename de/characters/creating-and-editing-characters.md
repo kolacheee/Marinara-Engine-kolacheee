@@ -4,85 +4,109 @@ Eine Charakterkarte ist die Datei, die einen KI-Charakter definiert: wer er ist,
 
 ## Einen Charakter anlegen
 
-1. Klick in der oberen Navigationsleiste auf **Characters** (Charaktere). Siehst du den Eintrag nicht, öffne zuerst **More** (Mehr).
-2. Klick auf **New** (Neu, das Plus-Symbol). Das Fenster **Create Character** (Charakter erstellen) öffnet sich.
+1. Öffne **Bibliothek**, dann **Charaktere**.
+2. Klick oben auf **Neuer Charakter**. Das Fenster **Charakter erstellen** öffnet sich. (Die Kachel **Neuer Charakter** im Raster bietet auch eine Vorlage an.)
 3. Gib in **Name \*** einen Namen ein. Ein Name ist Pflicht.
-4. Klick auf den runden Avatar-Kreis, um ein Bild hinzuzufügen. Dieser Schritt ist optional.
-5. Klick auf **Create** (Anlegen).
+4. Klick auf das runde Bild, um einen Avatar hinzuzufügen. Dieser Schritt ist optional.
+5. Klick auf **Charakter erstellen**.
 
 Die Karte wird mit leeren Feldern gespeichert, und der Character Editor öffnet sich.
 
-6. Öffne den Tab **Card** und schreib die **Description**: wer der Charakter ist. Füg unter **Dialogue & Greetings** eine **First Message** hinzu – damit beginnt ein Roleplay-Chat.
-7. Klick in der Kopfzeile auf **Save** (Speichern).
+6. Schreib unter **Karte** die **Beschreibung**: wer der Charakter ist. Füg unter **Dialog & Begrüßungen** eine **Erste Nachricht** hinzu, mit der ein Roleplay-Chat beginnt.
+7. Klick oben auf **Speichern**.
 
-Wenn du bereits eine Kartendatei hast, klick stattdessen auf **Import** (Importieren). Siehe [Charakterkarten importieren und exportieren](import-export.md).
+Wenn du schon eine Kartendatei hast, klick stattdessen auf **Importieren**. Siehe [Charakterkarten importieren und exportieren](import-export.md). Um Charaktere anderer Leute zu finden, klick auf **Online suchen**. Siehe [Card Browser](bot-browser.md).
 
 ### Einen Chat mit deinem Charakter starten
 
-Wähl den Charakter aus, wenn du einen Chat startest. Siehe [Roleplay Mode: Erste Schritte](../roleplay/getting-started.md) oder [Conversation Mode: Erste Schritte](../conversation/getting-started.md).
+Klick oben im Editor auf **Chat**. Gibt es noch keine Chats, wirst du nach dem Chat-Modus gefragt: **Conversation**, **Roleplay** oder **Game**. Sobald der Charakter Chats hat, listet **Chat** die letzten auf und bietet darunter einen neuen Chat an.
+
+Steht oben **Ungespeicherte Änderungen**, speichert **Chat** zuerst die Karte, damit der Chat deine Änderungen verwendet. Schlägt das Speichern fehl, bleibst du mit der Fehlermeldung auf der Karte, und es öffnet sich kein Chat.
+
+Du kannst den Charakter auch beim Starten eines Chats auswählen. Siehe [Roleplay-Modus: Erste Schritte](../roleplay/getting-started.md) oder [Conversation-Modus: Erste Schritte](../conversation/getting-started.md).
 
 ## Der Character Editor im Überblick
 
-Der Character Editor ersetzt den Chatbereich durch einen seitenfüllenden Arbeitsbereich. Auf einem breiten Bildschirm stehen die Tabs als Schaltflächenreihe in der Kopfzeile. Bei manchen mittleren Breiten zeigen die Schaltflächen nur ihre Symbole; zeig darauf, um den Namen zu sehen. Auf einem schmalen Bildschirm werden sie in einem Menü unter dem Namen zusammengefasst. Die Tabs lauten der Reihe nach **Metadaten**, **Karte**, **Einführung**, **Gespräch**, **Lorebook**, **Bilder**, **Farben**, **Stimme**, **Statistik** und **Erweitert**. Jeder Tab springt zu seinem Abschnitt in einem langen Formular, du kannst also auch einfach scrollen.
+Der Character Editor öffnet sich als Seite in einem eigenen Tab. Der Pfad oben zeigt **Bibliothek › Charaktere ›** und den Namen des Charakters. Klick auf **Charaktere**, um zu deiner Bibliothek zurückzukehren.
 
-Die Kopfzeile enthält die Elemente, die du am häufigsten brauchst:
+Oben auf der Seite stehen die Elemente, die du am häufigsten brauchst:
 
-- Den Pfeil **Back** (Zurück), die Avatar-Kachel, ein Namensfeld und ein Feld für Titel oder Kommentar, gedacht für eine kurze Kennzeichnung wie `Modern AU version`. Eine Zeile darunter zeigt Ersteller und Version.
-- **Save**. Die Schaltfläche ist inaktiv, bis du etwas änderst. Während sie arbeitet, zeigt sie **Uploading…** (ein Avatar wird hochgeladen), **Embedding…** (ein Lorebook wird der Karte hinzugefügt) oder **Saving…**.
-- Den Stern **Favorite** (Favorit).
-- Das Menü **…** (**Weitere Aktionen**) mit:
+- **Chat**. Siehe [Einen Chat mit deinem Charakter starten](#start-a-chat-with-your-character).
+- **Speichern**. Wenn nichts zu speichern ist, steht dort **Gespeichert**. Nach einer Änderung erscheint **Ungespeicherte Änderungen** mit einer Schaltfläche **Speichern**. Während des Speicherns steht dort **Wird hochgeladen…** (ein Avatar wird hochgeladen), **Embedding läuft…** (ein Lorebook wird der Karte hinzugefügt) oder **Wird gespeichert…**. Auch <kbd>Ctrl</kbd>+<kbd>S</kbd> (<kbd>Cmd</kbd>+<kbd>S</kbd> auf dem Mac) speichert.
+- Das Menü **⋯** (**Weitere Aktionen**) mit:
+  - **Zu Favoriten hinzufügen** (oder **Aus Favoriten entfernen**). Das funktioniert wie der Stern auf einer Karte in der Bibliothek: Die Änderung wird sofort gespeichert, zählt nicht als ungespeicherte Änderung und ändert die Kartenversion nicht.
   - **Professor Mari fragen**, das Professor Mari zu dieser Karte befragt.
   - **Charakter exportieren**. Siehe [Charakterkarten importieren und exportieren](import-export.md).
+  - **Aus Kartendatei aktualisieren…**. Siehe [Einen vorhandenen Charakter aktualisieren](import-export.md#update-a-character-you-already-have).
+  - **Zu Personas verschieben** ordnet dieselbe Karte deinen Personas zu. Siehe [Eine Karte zwischen Charakteren und Personas verschieben](personas.md#move-a-card-between-characters-and-personas).
   - **Charakter als Persona importieren**, das diese Karte in eine neue Persona kopiert. Siehe [Personas](personas.md).
-  - **Charakter duplizieren**.
+  - **Charakter duplizieren** erstellt eine Kopie samt Sprites des Charakters und öffnet sie.
   - **Charakter löschen**.
 
-Beim Verlassen des Editors werden deine Änderungen zuerst gespeichert. Schlägt das Speichern fehl, bleibt der Editor mit deinem Entwurf geöffnet, damit du es erneut versuchen kannst.
+Links stehen der Avatar (**Bild hinzufügen** und **Hochladen**), ein Feld für Titel oder Kommentar mit einer kurzen Kennzeichnung wie `Modern AU version`, eine Zeile mit Ersteller und Version, Tags, **Professor Mari fragen** und **Hilf mir, das auszufüllen**.
 
-Tabs mit eigener Anleitung:
+Darunter listet **Auf dieser Karte** die Teile der Karte auf: **Karte** (mit **Beschreibung** und **Dialog & Begrüßungen**), **Lorebook** und **Details**. Klick auf einen Eintrag, um dorthin zu springen. Die Teile, die bei vielen Karten leer bleiben, haben ein **+**: **Spielervorbereitung**, **Bilder**, **Farben**, **Stimme**, **Conversation-Profil**, **Roleplay-Werte**, **Game Mode** und **Erweitert**. Klick auf einen, um ihn zur Seite hinzuzufügen.
 
-| Tab | Anleitung |
+Während du unter **+ tag** ein Tag eingibst, erscheinen darunter passende Tags, die deine Bibliothek bereits verwendet. Klick auf eines (oder drück <kbd>↓</kbd> und <kbd>Enter</kbd>), um es in seiner vorhandenen Schreibweise hinzuzufügen. Unterscheidet sich dein eingegebenes Tag nur in der Groß- und Kleinschreibung von einem vorhandenen, übernimmt es dessen Schreibweise.
+
+Auf einem Handy, Tablet oder in einem schmalen Fenster ist das Bild klein und steht neben Kommentar, Erstellerzeile und Tags. Darunter stehen **Zuschneiden** und **Ersetzen**. Die Teile der Karte bilden eine seitlich scrollbare Schaltflächenreihe, die **+**-Teile eine zweite. So steht das erste Feld weit oben auf dem Bildschirm.
+
+### Der Inspektor in einem sehr breiten Fenster
+
+In einem sehr breiten Fenster (ab etwa 2.560 Pixeln, bei geöffneter rechter Seitenleiste) behalten die Kartenfelder eine angenehm lesbare Breite. Daneben steht ein **Inspektor** mit vier Tabs:
+
+- **Vorschau** zeigt, wie sich die Karte liest: die erste Nachricht als Chat-Nachricht, wobei `{{char}}` und `{{user}}` für deine aktive Persona ausgefüllt werden (mit den Pfeilen wechselst du durch die alternativen Begrüßungen), dann **Beschreibung**, **Persönlichkeit**, **Szenario** und **Aussehen**. **Chats mit diesem Charakter** listet deine letzten Chats mit ihm auf. **Daneben öffnen** öffnet einen davon in der [geteilten Ansicht](../home/tabs-and-drafts.md#split-view-two-pages-at-once) neben dem Editor.
+- **Tokens** listet für jedes Prompt-Feld die geschätzte Token-Anzahl auf – dieselbe Schätzung wie unter dem jeweiligen Feld – sowie eine Gesamtsumme. Ein Chat beginnt mit einer Begrüßung, daher zählt für die Summe nur die längste.
+- **Versionen** zeigt den Versionsverlauf der Karte, dieselbe Liste wie unter **Details**.
+- **Lorebooks** listet die mit der Karte verknüpften Lorebooks mit **Öffnen** und **Daneben öffnen** sowie die Anzahl der Einträge im eingebetteten Lorebook auf. **Lorebooks verwalten** springt zum Abschnitt **Lorebook** der Karte.
+
+Der Inspektor zeigt deine Eingaben, ob gespeichert oder nicht. **Panel ausblenden** schließt ihn, und die Felder nutzen wieder die ganze Breite; **Panel anzeigen** holt ihn zurück. Marinara merkt sich die Auswahl für den Charakter- und den Persona-Editor. In kleineren Fenstern und auf beiden Seiten einer geteilten Ansicht gibt es keinen Inspektor; dort sieht der Editor aus wie bisher.
+
+Nichts wird von selbst gespeichert. Verlässt du den Editor mit ungespeicherten Änderungen, fragt Marinara zuerst: **Speichern**, **Nicht speichern** oder **Weiter bearbeiten**. Wird die Seite vor dem Speichern neu geladen, bietet der Editor deine ungespeicherten Änderungen mit **Wiederherstellen** oder **Verwerfen** wieder an.
+
+Teile mit eigener Anleitung:
+
+| Teil | Anleitung |
 | --- | --- |
-| **Onboarding** | [Interaktives Onboarding](interactive-onboarding.md) |
-| **Convo** | [Conversation-Mode-Profile](../conversation/profiles.md) |
+| **Spielervorbereitung** | [Spielervorbereitung](interactive-onboarding.md) |
+| **Conversation-Profil** | [Conversation-Mode-Profile](../conversation/profiles.md) |
 | **Lorebook** | [Lorebooks mit Charakteren und Personas verknüpfen](../lorebooks/linking-to-characters.md) |
-| **Bilder** | [Charakter-Sprites](sprites.md) und [Galerien für Charaktere und Personas](galleries.md). Siehe unten [Tab „Bilder“](#images-tab). |
-| **Colors** und **Stats** | [Charakterfarben und Roleplay-Werte](colors-and-stats.md) |
+| **Bilder** | [Charakter-Sprites](sprites.md) und [Galerien für Charaktere und Personas](galleries.md). Siehe unten [Bilder](#images). |
+| **Farben** und **Roleplay-Werte** | [Charakterfarben und Roleplay-Werte](colors-and-stats.md) |
 
-Die Abschnitte unten behandeln **Metadaten**, **Karte**, **Bilder**, **Stimme** und **Erweitert**, dazu Avatare und den Versionsverlauf.
+Die Abschnitte unten behandeln **Details**, **Karte**, **Bilder**, **Stimme** und **Erweitert**, dazu Avatare und den Versionsverlauf.
 
+## Bilder
 
-## Tab „Bilder“
-
-Der Tab **Bilder** bündelt alles rund um das Aussehen eines Charakters auf Bildern. Über die Schaltflächen oben springst du zum jeweiligen Bereich:
+**Bilder** bündelt alles rund um das Aussehen eines Charakters auf Bildern. Über die Schaltflächen oben springst du zum jeweiligen Bereich:
 
 - **Charakterbogen**: ein Referenzbild des Charakters. Klick auf **Verwalten**, um eines zu erstellen, hochzuladen oder auszuwählen, und aktiviere **Als Referenzbild verwenden**, damit es bei der Bildgenerierung dem Avatar vorgezogen wird. Siehe [Charakterbogen](sprites.md#character-sheet).
 - **Selfie instructions**: optionale Vorgaben für die Conversation-Selfies dieses Charakters, etwa zum Kamerastil oder zu Gesichtsausdrücken. Auch Noodle und Slurp können sie verwenden, wenn du das in ihren Einstellungen einschaltest. Siehe [Selfies](../conversation/selfies.md).
 - **Sprites**: Gesichtsausdrücke, Ganzkörper-Sprites und Anruf-Clips. Siehe [Charakter-Sprites](sprites.md).
 - **Galerie**: Bilder und Videos, die beim Charakter gespeichert sind. Siehe [Galerien für Charaktere und Personas](galleries.md).
 
-Der Tab **Bilder** einer Persona hat dieselben Bereiche, außer **Selfie instructions**.
+**Bilder** einer Persona hat dieselben Bereiche, außer **Selfie-Anweisungen**.
 
-## Tab „Metadata“
+## Details
 
-Der Tab **Metadata** enthält Angaben zu Identität und Organisation. Sie helfen dir, eine Karte zu sortieren, zu teilen und nachzuverfolgen. Die meisten gehen nicht an die KI.
+**Details** (der Abschnitt trägt den Titel **Metadaten**) enthält Angaben zu Identität und Organisation. Sie helfen dir, eine Karte zu sortieren, zu teilen und nachzuverfolgen. Die meisten gehen nicht an die KI.
 
 - **Character ID**. Schreibgeschützt. Sie erscheint, sobald die Karte gespeichert ist. Mit **Copy** kopierst du sie.
 - **Name**. Der angezeigte Name. In Prompts steht er als `{{char}}`, ein Platzhalter, den Marinara durch den Namen des Charakters ersetzt.
 - **Other names** (Weitere Namen). Spitznamen, vollständige Namen oder Titel, unter denen der Charakter auch bekannt ist, etwa `Clark Kent, Kal-El, Mr. Kent`. Trenn mehrere Namen mit Kommas und drück <kbd>Enter</kbd> oder klick auf **Add**. In Roleplay-Chats können sie in der Namensfarbe erscheinen, und der Character Tracker verknüpft einen Charakter, den er unter einem dieser Namen verfolgt, mit der Karte. Siehe [Charakterfarben](colors-and-stats.md#the-three-colors).
 - **Creator**. Wer die Karte erstellt hat – für die Namensnennung, wenn du sie teilst.
-- **Version**. Eine Versionsnummer, die du selbst festlegst, etwa `1.0`. Der Schalter **Automatic versioning** (automatische Versionierung) daneben behält frühere Versionen und erhöht diese Nummer, wenn sich die Karte ändert. Der Versionsverlauf speichert nur Momentaufnahmen, solange dieser Schalter an ist.
+- **Version**. Die Versionsnummer der Karte, etwa `1.0`, die auch in exportierten Karten steht (Chub zeigt sie an). Eine neue Karte beginnt bei `1.0`. Du kannst jederzeit selbst eine Nummer eingeben. Ist **Automatische Versionierung** an, steigt die Nummer um einen Schritt (1.0 → 1.1), sobald du im Editor auf **Speichern** klickst und sich der Inhalt der Karte geändert hat. Änderst du nur die Favoritenmarkierung, Tags, das Avatarbild oder dessen Zuschnitt, wird das im Versionsverlauf gespeichert, erhöht aber nicht die Nummer. Nichts anderes ändert sie: weder das Anlegen der Karte oder das Festlegen ihres ersten Bildes noch Änderungen aus dem Karteneditor eines Chats, Agenten, Professor Mari, Importe oder Exporte. Der Versionsverlauf behält frühere Versionen nur, solange dieser Schalter an ist.
 - **Talkativeness**. Ein Schieberegler von 0 bis 100 Prozent. Er legt fest, wie oft dieser Charakter in Gruppenchats spricht. Der Standard sind 50 Prozent.
 - **Tags**. Gib Tags (Schlagwörter) in das Feld zum Hinzufügen ein und drück <kbd>Enter</kbd> oder klick auf **Add**. Mehrere Tags trennst du mit Kommas. Das Feld schlägt Tags vor, die deine Bibliothek bereits nutzt, die meistgenutzten zuerst. Ein einzelnes Tag entfernst du über sein X, alle zusammen über **Remove All**.
 - **Creator Notes**. Private Notizen, die nie an die KI gehen.
 
-**Split description into fields** (Beschreibung in Felder aufteilen) ist eine Schaltfläche unter **Version**. Sie verschiebt gekennzeichneten Text (Persönlichkeit, Aussehen, Vorgeschichte, Szenario, Regeln, Beispieldialog) aus **Description** in eigene Felder. Zuerst siehst du eine kurze Zusammenfassung. Übernimmst du sie, wird die Karte als neue Version gespeichert. Die Schaltfläche ist inaktiv, solange **Description** leer ist.
+**Beschreibung auf Felder aufteilen** ist eine Schaltfläche unter **Version**. Sie verschiebt gekennzeichneten Text (Persönlichkeit, Aussehen, Vorgeschichte, Szenario, Regeln, Beispieldialog) aus **Beschreibung** in eigene Felder. Zuerst siehst du eine kurze Zusammenfassung. Übernimmst du sie, wird die Karte gespeichert, und die unaufgeteilte Karte bleibt im Versionsverlauf erhalten. Die Schaltfläche ist inaktiv, solange **Beschreibung** leer ist.
 
-Das Panel **Version history** (Versionsverlauf) liegt ebenfalls auf diesem Tab. Siehe [Versionsverlauf](#version-history).
+Das Panel **Versionsverlauf** liegt ebenfalls hier. Siehe [Versionsverlauf](#version-history).
 
-## Tab „Card“
+## Karte
 
-Der Tab **Card** ist der zentrale Schreibbereich. Über die Sprunglinks oben erreichst du jeden Abschnitt, und jedes Feld hat einen laufend aktualisierten Zeichenzähler.
+**Karte** ist der zentrale Schreibbereich. **Beschreibung** und **Dialog & Begrüßungen** werden immer angezeigt. Die anderen Felder erscheinen zunächst als **+**-Schaltflächen darunter (**Zusammenfassung**, **Persönlichkeit**, **Hintergrundgeschichte**, **Aussehen**, **Szenario**, **Öffentliche Zusammenfassung** und **Beispieldialog**). Klick auf eine, um das Feld hinzuzufügen. Jedes Feld zeigt eine geschätzte Token-Anzahl.
 
 | Feld | Was du schreibst | Geht an die KI |
 | --- | --- | --- |
@@ -92,17 +116,26 @@ Der Tab **Card** ist der zentrale Schreibbereich. Über die Sprunglinks oben err
 | **Backstory** | Vorgeschichte, Herkunft, wichtige Beziehungen. | Ja |
 | **Appearance** | Aussehen, Kleidung, optische Details. Dient außerdem als Grundlage für einen KI-Avatar-Prompt. | Ja |
 | **Scenario** | Der Standardrahmen für neue Chats mit diesem Charakter. | Ja |
-| **Public Face** | Die Karte ohne ihre privaten Teile. | Nur dort, wo ein Makro oder eine Einstellung sie anfordert |
+| **Öffentliche Zusammenfassung** | Die Karte ohne ihre privaten Teile. | Nur dort, wo ein Makro oder eine Einstellung sie anfordert |
 
-**Public Face** enthält das, was die anderen Charaktere über den Charakter sehen oder wissen könnten: Aussehen, Auftreten, Rolle, Ruf und Beziehungen, die kein Geheimnis sind. Lass Geheimnisse, innere Gedanken, private Vorgeschichte und Anweisungen zum Spielen des Charakters weg. Das Feld wird nie als Teil der Karte dieses Charakters gesendet. Ein Prompt liest es nur dort, wo du das Makro `{{publicFace}}` platzierst, oder `{{personaPublicFace}}` für deine Persona. Siehe [Prompt-Makros](../prompts/macros.md#identity-character-and-persona-macros). In einem Roleplay-Gruppenchat im Modus Individual sendet **Others' Public Faces** es bei den Zügen der anderen Charaktere mit. Siehe [Weitere Einstellungen für Individual](../chats/group-chats.md#more-individual-settings). Ein Agent, dessen Quelle **Charaktere** oder **Persona** auf **Public Face** steht, liest es anstelle der Karte. Siehe [Weitere Einstellungen](../agents/custom-agents.md#other-settings). Ist **Send Public Faces** eingeschaltet, liest Impersonate in Roleplay es anstelle der Karte. Siehe [Die Impersonate-Einstellungen](../chats/guided-and-impersonate.md#the-impersonate-settings).
+**Öffentliche Zusammenfassung** enthält das, was die anderen Charaktere über den Charakter sehen oder wissen könnten: Aussehen, Auftreten, Rolle, Ruf und Beziehungen, die kein Geheimnis sind. Lass Geheimnisse, innere Gedanken, private Vorgeschichte und Anweisungen zum Spielen des Charakters weg. Das Feld wird nie als Teil der Karte dieses Charakters gesendet. Ein Prompt liest es nur dort, wo du das Makro `{{publicFace}}` platzierst, oder `{{personaPublicFace}}` für deine Persona. Siehe [Prompt-Makros](../prompts/macros.md#identity-character-and-persona-macros). In einem Roleplay-Gruppenchat im Modus Individual sendet **Öffentliche Zusammenfassungen der anderen** es bei den Zügen der anderen Charaktere mit. Siehe [Weitere Einstellungen für Individual](../chats/group-chats.md#more-individual-settings). Ein Agent, dessen Quelle **Charaktere** oder **Persona** auf **Öffentliche Zusammenfassung** steht, liest es anstelle der Karte. Siehe [Weitere Einstellungen](../agents/custom-agents.md#other-settings). Ist **Öffentliche Zusammenfassungen senden** eingeschaltet, liest Impersonate in Roleplay es anstelle der Karte. Siehe [Die Impersonate-Einstellungen](../chats/guided-and-impersonate.md#the-impersonate-settings).
 
-**Aussehen** hat zwei Tabs: **Prosa** und **Bild-Tags**. **Prosa** ist der eigentliche Aussehenstext. **Bild-Tags** enthält kurze Tags für Bild-Prompts, etwa ein LoRA-Triggerwort (ein Schlüsselwort, das einen eigenen Bildstil aktiviert). Wenn du Tags eingibst, wird **Für Bild-Prompts verwenden** angehakt. Ein Punkt auf dem Tab zeigt, dass sie verwendet werden. Solange die Option angehakt ist und die Tags ausgefüllt sind, verwenden Bild-Prompts diese Tags genau wie geschrieben; die Prosa bleibt als Hintergrund erhalten. Entferne das Häkchen, um die Tags zu behalten, ohne sie zu verwenden: Bild-Prompts greifen dann auf **Prosa** zurück. Auch ein KI-Avatar-Prompt wird aus den Tags vorbelegt. Der Erzähler sieht immer den Text aus **Prosa**. Der Tab **Bilder** verlinkt mit **Zu „Aussehen“** hierher. Der Tab hat einen eigenen Zauberstab. Siehe [Bild-Tags mit dem Zauberstab](#image-tags-from-the-wand).
+**Aussehen** hat zwei Tabs: **Prosa** und **Bild-Tags**. **Prosa** ist der eigentliche Aussehenstext. **Bild-Tags** enthält kurze Tags für Bild-Prompts, etwa ein LoRA-Triggerwort (ein Schlüsselwort, das einen eigenen Bildstil aktiviert). Wenn du Tags eingibst, wird **Für Bild-Prompts verwenden** angehakt. Ein Punkt auf dem Tab zeigt, dass sie verwendet werden. Solange die Option angehakt ist und die Tags ausgefüllt sind, verwenden Bild-Prompts diese Tags genau wie geschrieben; die Prosa bleibt als Hintergrund erhalten. Entferne das Häkchen, um die Tags zu behalten, ohne sie zu verwenden: Bild-Prompts greifen dann auf **Prosa** zurück. Auch ein KI-Avatar-Prompt wird aus den Tags vorbelegt. Der Erzähler sieht immer den Text aus **Prosa**. **Bilder** verlinkt mit **Zu „Aussehen“** hierher. Der Tab hat einen eigenen Zauberstab. Siehe [Bild-Tags mit dem Zauberstab](#image-tags-from-the-wand).
 
-Der Abschnitt **Dialogue & Greetings** legt fest, wie ein Chat beginnt und wie der Charakter klingt:
+Unter den Tags steht **Negative Tags** für Merkmale, mit denen der Charakter nie gezeichnet werden soll, etwa `bangs` für einen Charakter, dessen langes Haar immer wieder mit Pony dargestellt wird. Auch sie nutzen **Für Bild-Prompts verwenden**: Wenn du sie eingibst, wird die Option ebenfalls angehakt. Bleiben die Tags darüber leer, verwenden Bild-Prompts weiterhin **Prosa**, ergänzt um die negativen Tags. Wohin diese gelangen, hängt vom Bild ab:
 
-- **First Message**. Die Eröffnungsnachricht eines neuen Roleplay-Chats. Conversation- und Game-Chats beginnen ohne Begrüßung.
-- **Alternate Greetings**. Zusätzliche Eröffnungsnachrichten. Beim Start eines Roleplay-Chats kannst du auswählen, welche davon zum Einsatz kommt. Mit den Steuerelementen nach oben und unten sortierst du sie um, mit dem X entfernst du eine.
-- **Example Dialogue**. Beispielwechsel, die die Stimme des Charakters vermitteln. Trenn die Wechsel mit `<START>` und verwende `{{user}}` und `{{char}}` als Platzhalter.
+- **NovelAI mit seinen Prompts pro Charakter**: in den eigenen Negativ-Prompt dieses Charakters, damit die anderen Charaktere ihren Pony behalten.
+- **Nur dieser Charakter im Bild** (eine Illustration, ein Selfie, ein Avatar, ein Tracker-Porträt): in den Negativ-Prompt des Bildes.
+- **Mehrere Charaktere bei einem anderen Bildmodell**: nicht in den gemeinsamen Negativ-Prompt, der alle betreffen würde. Der Illustrator hält diese Merkmale trotzdem aus dem Bild heraus.
+
+Beim Illustrator richten sie sich nach **Aussehen aus der Karte anhängen**. Siehe [Illustrator](../media/illustrator-agent.md).
+
+Der Abschnitt **Dialog & Begrüßungen** legt fest, wie ein Chat beginnt und wie der Charakter klingt:
+
+- **Erste Nachricht**. Die Eröffnungsnachricht eines neuen Roleplay-Chats. Conversation- und Game-Chats beginnen ohne Begrüßung.
+- **Alternative Begrüßungen**. Zusätzliche Eröffnungsnachrichten. In einem neuen Roleplay-Chat werden sie zu anderen Versionen (Swipes) der ersten Nachricht, sodass du zur gewünschten wechseln kannst. Mit den Steuerelementen nach oben und unten sortierst du sie um, mit dem X entfernst du eine. Die erste Nachricht ist Begrüßung #1, die erste Alternative also Begrüßung #2. Eine leere alternative Begrüßung wird beim Speichern entfernt.
+- **Gruppenbegrüßungen**. Werden nur angezeigt, wenn eine Karte sie enthält (V3-Karten können das). Der Autor der Karte hat sie für Gruppenchats geschrieben. Du kannst sie bearbeiten oder entfernen. Sie bleiben auf der Karte und in ihren Exporten erhalten, aber neue Chats in Marinara beginnen mit der ersten Nachricht oder einer alternativen Begrüßung.
+- **Beispieldialog**. Beispielwechsel, die die Stimme des Charakters vermitteln. Trenn die Wechsel mit `<START>` und verwende `{{user}}` und `{{char}}` als Platzhalter.
 
 ```text
 <START>
@@ -114,20 +147,19 @@ Begrüßungen und Beispielnachrichten können Bilder aus der Galerie des Charakt
 
 ### Ein Kartenfeld mit dem Zauberstab schreiben
 
-Über **Zusammenfassung**, **Beschreibung**, **Persönlichkeit**, **Hintergrundgeschichte**, **Aussehen** (beide Tabs), **Szenario**, **Public Face**, **Beispieldialog**, **Erste Nachricht** und jedem **Alternate Greeting** sitzt eine Zauberstab-Schaltfläche, die nur ein Symbol zeigt. Ihr Tooltip nennt das Feld, das sie schreibt.
+Über **Zusammenfassung**, **Beschreibung**, **Persönlichkeit**, **Hintergrundgeschichte**, **Aussehen** (beide Tabs), **Szenario**, **Öffentliche Zusammenfassung**, **Beispieldialog**, **Erste Nachricht** und jedem **Alternate Greeting** sitzt eine Zauberstab-Schaltfläche, die nur ein Symbol zeigt. Ihr Tooltip nennt das Feld, das sie schreibt.
 
 Bevor du anfängst: Richte eine funktionierende Textverbindung ein. Siehe [Verbindung zu einem KI-Anbieter herstellen](../connections/connecting-to-a-provider.md).
 
 1. Schreib Ideen, die erhalten bleiben sollen, in das Feld, etwa `smart, scientist, handsome`, oder lass es leer.
 2. Füll andere Kartenfelder aus, die die KI als Referenz nutzen soll. Du musst vorher nicht speichern.
-3. Klick auf den Zauberstab des Felds. Marinara fordert 100–300 Wörter für dieses Feld an und nimmt deinen Text als Ausgangsdetails. Example Dialogue fordert Beispielwechsel an. **Erste Nachricht** und jedes **Alternate Greeting** fordern eine Eröffnungsnachricht an, die deine Antwort offenlässt. Für **Public Face** gibt es keine Wortvorgabe: Der Zauberstab formuliert den Rest der Karte ohne die privaten Teile neu. Die Länge richtet sich deshalb nach deiner Karte. Im Tab **Bild-Tags** unter **Aussehen** verwandelt der Zauberstab das Aussehen der Karte stattdessen in eine Zeile Bild-Tags. Siehe [Bild-Tags mit dem Zauberstab](#image-tags-from-the-wand).
+3. Klick auf den Zauberstab des Felds. Marinara fordert 100–300 Wörter für dieses Feld an (40–150 für **Persönlichkeit**, die eine knappe Zusammenfassung ist) und nimmt deinen Text als Ausgangsdetails. Der Tooltip des Zauberstabs zeigt den Umfang an. Beispieldialog fordert Beispielwechsel an. **Erste Nachricht** und jede **Alternative Begrüßung** fordern eine Eröffnungsnachricht an, die deine Antwort offenlässt. Für **Öffentliche Zusammenfassung** gibt es keine Wortvorgabe: Der Zauberstab formuliert den Rest der Karte ohne die privaten Teile neu. Die Länge richtet sich deshalb nach deiner Karte. Im Tab **Bild-Tags** unter **Aussehen** verwandelt der Zauberstab das Aussehen der Karte stattdessen in eine Zeile Bild-Tags. Siehe [Bild-Tags mit dem Zauberstab](#image-tags-from-the-wand).
 4. Bearbeite das Ergebnis und klick dann auf **Save**.
 
 Der Zauberstab verwendet deine Standard-Textverbindung für Agenten oder, falls es keine gibt, deine Standard-Textverbindung. Eine eingerichtete Ausweichverbindung für Agenten gilt weiterhin.
 
 Der Zauberstab ersetzt nur das gewählte Feld in deinem ungespeicherten Entwurf. Schlägt die Generierung fehl, bleibt dein Text erhalten. Bearbeitest du das Feld während des Wartens oder wechselst zu einer anderen Karte, überschreibt ein verspätetes Ergebnis deine Arbeit nicht. Für den Zauberstab brauchst du Professor Mari nicht.
 
-<a id="image-tags-from-the-wand"></a>
 #### Bild-Tags mit dem Zauberstab
 
 Der Zauberstab im Tab **Bild-Tags** unter **Aussehen** schreibt Tags aus der Aussehensbeschreibung der Karte, vor allem **Aussehen** selbst. Er aktiviert **Für Bild-Prompts verwenden**.
@@ -145,10 +177,10 @@ Ein Avatar ist das Bild, das im Chat und in deiner Bibliothek für den Charakter
 
 ### Ein Bild hochladen
 
-1. Klick auf die Avatar-Kachel in der Kopfzeile des Editors.
+1. Klick auf **Hochladen** auf der Bildkachel oben links im Editor.
 2. Wähl eine Bilddatei aus. Das neue Bild erscheint sofort.
 
-Sobald ein Charakter einen Avatar hat, erscheint auf dem Tab **Metadata** ein Zuschneidewerkzeug für den Avatar. Damit verschiebst oder zoomst du das Bild innerhalb seines Kreises oder entfernst den Avatar.
+Sobald ein Charakter einen Avatar hat, erscheint unter **Details** ein Werkzeug zum Zuschneiden. Damit kannst du das Bild innerhalb seines Kreises verschieben oder vergrößern oder den Avatar entfernen.
 
 ### Einen Avatar per KI generieren
 
@@ -163,9 +195,9 @@ Bevor du anfängst: Füg eine Verbindung zur Bildgenerierung hinzu. Die Schaltfl
 
 Die Bildgröße stammt aus der Bildgröße **Portraits** in den Einstellungen zur Bildgenerierung. Standardmäßig sind das 1024 mal 1024. Ist **Expose media prompts before sending** an, erscheint vor jeder Anfrage ein Prüfschritt für den Prompt.
 
-## Tab „Voice“
+## Stimme
 
-Der Tab **Voice** (Stimme) legt fest, wie der Charakter klingt, wenn Text to Speech (Sprachausgabe) ihn vorliest.
+**Stimme** legt fest, wie der Charakter klingt, wenn Text to Speech ihn vorliest.
 
 - **Voice**. Die Stimme für diesen Charakter. Eine Änderung wird sofort gespeichert, ohne **Save**. Es ist dieselbe Einstellung wie die Zeile dieses Charakters in den Einstellungen der Aufgabe **Stimme** unter **Verbindungen**. Lass das Feld leer, um die Standardstimme zu verwenden. Hat eine Karte mit passendem Namen eine Stimme – etwa das Original einer AU-Kopie –, nennt das leere Feld diese Stimme, denn diese Karte verwendet sie ebenfalls.
 - **Preview** (Vorschau). Spielt eine kurze Zeile mit dieser Stimme ab. Die Zeile nennt den Namen des Charakters oder, falls einer eingetragen ist, den **Phonetic name**.
@@ -173,34 +205,34 @@ Der Tab **Voice** (Stimme) legt fest, wie der Charakter klingt, wenn Text to Spe
 
 Ist Text to Speech aus oder teilen sich alle Charaktere eine Stimme, ersetzt ein kurzer Hinweis das Feld **Voice**. Bei einer gemeinsamen Stimme bietet der Hinweis **Use a voice per character** (eigene Stimme pro Charakter verwenden) an. **Open Text to Speech settings** (Text-to-Speech-Einstellungen öffnen) öffnet die Einstellungen der Aufgabe **Stimme** unter **Verbindungen**. Siehe [Text to Speech (TTS) einrichten](../media/tts-setup.md).
 
-## Tab „Advanced“
+## Erweitert
 
-Der Tab **Advanced** enthält Prompt-Steuerungen. Für einen normalen Charakter lässt du sie leer. Sie gelten in den Modi Conversation, Roleplay und Game. Ein Conversation- oder Game-Preset ändert den umgebenden Prompt, schaltet die Post-History Instructions oder den Depth Prompt des Charakters aber nicht ab.
+**Erweitert** enthält Prompt-Einstellungen. Lass sie bei einem normalen Charakter leer. Sie gelten in Conversation, Roleplay und Game Mode. Ein Conversation- oder Game-Preset ändert den umgebenden Prompt, schaltet aber die Anweisungen nach dem Verlauf oder den Tiefen-Prompt des Charakters nicht aus.
 
-- **System Prompt**. Charakterspezifische Anweisungen, die über den Charakterblock des aktiven Presets, den Conversation-Charakterkontext oder die Game-Charakterkarte hinzukommen. Den Haupt-System-Prompt des Chats ersetzt er nicht.
+- **System-Prompt**. Charakterspezifische Anweisungen, die über den Charakterblock des aktiven Presets, den Conversation-Charakterkontext oder die Game-Charakterkarte hinzugefügt werden. Er ersetzt den Haupt-System-Prompt des Chats nicht, außer wie in SillyTavern: In einem Roleplay-Chat mit einem Charakter ersetzt ein System-Prompt mit `{{original}}` den **Main Prompt** des Presets. Dabei steht `{{original}}` für dessen Text.
 - **Post-History Instructions**. Text, der nach dem Chatverlauf steht, direkt bevor die KI schreibt, etwa „Stay in character“.
-- **Depth Prompt**. Text, der in den Chatverlauf eingefügt wird. **Depth** gibt an, wie viele Nachrichten weit zurück: 0 liegt direkt hinter der neuesten Nachricht. Der Standard ist 4. **Role** ist **System**, **User** oder **Assistant**. Der Standard ist System.
+- **Tiefen-Prompt**. Text, der in den Chatverlauf eingefügt wird. **Tiefe** gibt an, wie viele Nachrichten zurück: 0 ist direkt nach der neuesten Nachricht. Der Standard ist 4. **Rolle** ist **System**, **Nutzer** oder **Assistent**, standardmäßig System. Steht **Nachbearbeitung der Nachrichten** auf **Anwenden** (Standard), wird ein System-Tiefen-Prompt innerhalb der Nachricht gesendet, nach der er landet – deiner oder der KI-Nachricht. Siehe [Blick in den Prompt](../chats/peek-prompt.md).
 
 Der Abschnitt **Regex Scripts** enthält Suchen-und-Ersetzen-Skripte für genau diesen einen Charakter. Siehe [Regex-Skripte](../extending/regex-scripts.md).
 
 ## Ein alternatives Feld in ausgewählten Chats verwenden
 
-Ein alternatives Feld gibt demselben Charakter in ausgewählten Chats eine andere Beschreibung, ein anderes Aussehen, eine andere Vorgeschichte oder ein anderes Detail, während alle übrigen Chats beim Original bleiben. Unter jedem der acht Kartenfelder steht **Add Alternative Field** (alternatives Feld hinzufügen).
+Ein alternatives Feld gibt demselben Charakter in ausgewählten Chats eine andere Beschreibung, ein anderes Aussehen, eine andere Vorgeschichte oder ein anderes Detail. Alle anderen Chats behalten das Original. Unter jedem der acht Kartenfelder steht **Alternatives Feld hinzufügen**.
 
-1. Klick unter dem Feld, das du abwandeln willst, auf **Add Alternative Field**. Marinara kopiert den Text des Felds in eine neue Alternative.
+1. Klick unter dem Feld, das du variieren möchtest, auf **Alternatives Feld hinzufügen**. Marinara kopiert den Text des Felds in eine neue Alternative.
 2. Optional: Klick auf ihren Titel, etwa **Backstory alternative 1** (Hintergrundgeschichte – Alternative 1), und gib einen Namen wie `Young` ein. Namen dürfen bis zu 60 Zeichen lang sein. Lässt du den Namen leer, bleibt der nummerierte Titel.
 3. Bearbeite die Alternative. Sie hat einen eigenen Zauberstab, der den Text der Alternative als Ausgangsdetails nimmt und das Originalfeld nicht ändert.
 4. Öffne **Active in 0 chats** (in 0 Chats aktiv) und kreuz die Chats an, die sie verwenden sollen. Aufgelistet werden nur Chats, in denen dieser Charakter vorkommt.
 5. Klick auf **Save**.
 
-Du kannst auch direkt im Chat wählen. Öffne **Chat Settings** (Chat-Einstellungen) und klapp **Card Field Alternatives** (Alternativen für Kartenfelder) auf. Dort stehen die Persona des Chats und jeder Charakter im Chat, der Alternativen hat, mit einem Menü pro Feld. Wähl **Original** oder eine Alternative über ihren Namen. Die Karte wird sofort gespeichert, und die Auswahl gilt ab der nächsten Antwort. Gibt es im Chat keine Alternativen, ist der Abschnitt ausgeblendet.
+Du kannst auch direkt im Chat wählen. Öffne **Chat-Einstellungen** und klapp **Card Field Alternatives** (Alternativen für Kartenfelder) auf. Dort stehen die Persona des Chats und jeder Charakter im Chat, der Alternativen hat, mit einem Menü pro Feld. Wähl **Original** oder eine Alternative über ihren Namen. Die Karte wird sofort gespeichert, und die Auswahl gilt ab der nächsten Antwort. Gibt es im Chat keine Alternativen, ist der Abschnitt ausgeblendet.
 
 Regeln:
 
-- Ein Chat kann pro Feld nur eine Alternative verwenden. Kreuzt du einen Chat in einer anderen Alternative an oder wählst du in Chat Settings eine andere, wandert er dorthin.
+- Ein Chat kann pro Feld nur eine Alternative verwenden. Kreuzt du einen Chat in einer anderen Alternative an oder wählst du in den Chat-Einstellungen eine andere, wandert er dorthin.
 - Ohne angekreuzte Chats bleibt die Alternative für später inaktiv.
 - Eine leere Alternative leert das Feld in ihren Chats.
-- Eine Alternative für **Aussehen** hat eigene Tabs für **Prosa** und **Bild-Tags**. In ihren Chats ersetzen ihre Tags die der Karte. Sind ihre Tags leer oder nicht angehakt, verwenden Bild-Prompts die Prosa der Alternative, nie die Tags der Karte. Eine neue Alternative kopiert auch die Tags der Karte. Ihr Tab **Bild-Tags** hat einen eigenen Zauberstab, der Prosa und Tags der Alternative liest.
+- Eine Alternative für **Aussehen** hat eigene Tabs für **Prosa** und **Bild-Tags** mit einem eigenen Feld **Negative Tags**. In ihren Chats ersetzen ihre Tags und negativen Tags die der Karte. Sind ihre Tags leer oder nicht angehakt, verwenden Bild-Prompts die Prosa der Alternative, nie die Tags der Karte. Eine neue Alternative kopiert auch die Tags der Karte. Ihr Tab **Bild-Tags** hat einen eigenen Zauberstab, der Prosa und Tags der Alternative liest.
 - Chatspezifische Überschreibungen für Szenario und Bildaussehen haben weiterhin Vorrang.
 - Alternativen für **Summary** bleiben Metadaten und gehen nicht an die KI.
 - Verlässt der Charakter einen Chat, pausiert die Zuordnung und wird wieder aktiv, wenn du den Charakter erneut hinzufügst.
@@ -208,13 +240,63 @@ Regeln:
 
 Zum Entfernen einer Alternative klick auf ihren Papierkorb, bestätige mit **Delete** (Löschen) und klick dann auf **Save**. Ihre Chats verwenden danach wieder das Originalfeld. Das Originalfeld wird mit einer Alternative nie gelöscht.
 
+## Einen Charakter mit der Garderobe einkleiden
+
+Die **Garderobe** steht direkt unter **Aussehen** im Tab **Karte**. Sie enthält Erscheinungsbilder, die ein Chat verwenden kann, ohne das gesamte Aussehen zu kopieren:
+
+- Ein **Outfit** ergänzt das Aussehen. In Chats, die es verwenden, liest die KI das Aussehen, gefolgt von `Outfit (name): …`.
+- Eine **Verwandlung** ersetzt das Aussehen, etwa durch eine Werwolfgestalt, eine verstärkte Form oder eine Verkleidung. Die KI liest `Form (name): …` statt des Aussehens, und das Standardoutfit wird ebenfalls abgelegt. Ein im Chat gewähltes Outfit lässt sich weiterhin darüber tragen.
+
+Auch ein Eintrag ohne Prosa zählt. Die KI liest stattdessen seine Beschreibung oder, falls diese fehlt, seine angehakten Bild-Tags, etwa `Outfit (Pyjamas): striped flannel pyjamas`. Hat er nichts davon, liest sie `Current outfit: name`. Eine Verwandlung ohne Prosa ersetzt das Aussehen nicht: Aussehen und Standardoutfit der Karte bleiben erhalten, gefolgt von der Zeile zur Verwandlung. Ein Erscheinungsbild, das nur aus einem Namen und einem Sprite-Ordner besteht, geht also nicht verloren.
+
+Es ändert sich nichts, bis ein Chat einen Eintrag auswählt. Das normale Spiel bleibt also gleich. Die einzige Ausnahme ist ein **Standardoutfit**, siehe unten.
+
+1. Klick auf **Outfit hinzufügen** oder **Verwandlung hinzufügen**.
+2. Optional: Klick auf den Titel, etwa **Outfit 1**, und gib einen Namen wie `Pyjamas` ein. Namen dürfen bis zu 60 Zeichen lang sein.
+3. Optional: Gib eine einzeilige **Beschreibung** ein, etwa `white terry bathrobe`, mit bis zu 120 Zeichen. Sie erscheint unter dem Menü des Eintrags unter **Chat-Einstellungen › Garderobe**, und der Character Tracker liest sie, um den Eintrag auszuwählen. Die Geschichte sieht sie im kurzen Hinweis `<current_wardrobe>`, solange der Eintrag getragen wird oder ein Schlüsselwort-Tag ihn aufruft (siehe **Schlüsselwort-Tags** unten).
+4. Schreib im Tab **Prosa**, wie es aussieht. Du kannst jederzeit zwischen **Outfit** und **Verwandlung** wechseln.
+5. Optional: Öffne **Bild-Tags** und füge wie beim Aussehen Tags und **Negative Tags** für Bild-Prompts hinzu.
+6. Optional: Wähle unter **Sprites** einen Sprite-Ordner, etwa einen Ordner `Pyjamas`. Ordner erstellst du im Tab **Bilder** unter **Sprites**.
+7. Optional: Öffne **Referenzbilder** und klick auf **Bild hinzufügen**, um bis zu vier Bilder des Erscheinungsbilds mit je einer Bildunterschrift hinzuzufügen.
+8. Optional: Gib unter **Tags** Bezeichnungen wie `date, sportswear` ein und drück Enter oder klick auf **Hinzufügen**. Die Liste unter dem Feld schlägt Tags aus den anderen Einträgen der Karte vor. Klick auf ein Tag, um es als **Schlüsselwort** zu verwenden: Es leuchtet und zeigt einen Schlüssel. Siehe **Schlüsselwort-Tags** unten.
+9. Optional, nur bei Outfits: Klick auf den Stern neben der Löschen-Schaltfläche, um es zum **Standardoutfit** der Karte zu machen. Nur ein Outfit kann der Standard sein; setzt du den Stern bei einem anderen, wechselt der Standard dorthin.
+10. Klick auf **Speichern**.
+
+**Das Standardoutfit** trägt der Charakter in einem Chat ohne gewähltes Outfit, etwa seine übliche Kleidung. Es funktioniert wie ein gewähltes Outfit: Die KI liest es nach dem Aussehen, und seine Bild-Tags, sein Sprite-Ordner und seine Referenzbilder gelten. Es bleibt jedoch im Hintergrund: Ein gewähltes Outfit wird der KI nach dem Chatverlauf nochmals genannt, damit der Erzähler es nicht vergisst. Beim Standard geschieht das nicht, sodass sich die Kleidung in der Geschichte frei ändern kann. Ein anderes Outfit im Chat ersetzt es; mit **Standard (Name)** holst du es zurück. **Keines** legt das Outfit vollständig ab, auch den Standard, sodass der Chat das Aussehen der Karte wie geschrieben liest. Eine aktive Verwandlung mit Prosa legt den Standard ebenfalls ab, da sie ihr eigenes Aussehen mitbringt, mit oder ohne Kleidung. Um den Standard darüber zu tragen, wähle das Outfit über seinen Namen.
+
+**Schlüsselwort-Tags** bringen Outfits und Verwandlungen ins Spiel, die der Charakter besitzt, aber gerade nicht trägt, wenn die Geschichte in ihre Richtung geht. Nennt eine der letzten beiden Nachrichten ein Schlüsselwort (als ganzes Wort, unabhängig von Groß- und Kleinschreibung), listet der Hinweis `<current_wardrobe>` diesen Eintrag mit seiner Beschreibung auf, etwa `Saved outfits Miyu owns that fit the scene, to use only if the story calls for a change` oder `Forms Miyu can take that fit the scene, to use only if the story calls for one`. Pro Charakter und Zug werden höchstens drei Einträge aufgelistet. Passen mehr, etwa mehrere Outfits mit `casual`, wechseln sie sich ab. Bereits getragene Einträge werden nie aufgelistet, und die Tags selbst gelangen nie an die KI.
+
+Um auszuwählen, was ein Charakter im Chat trägt, öffne **Chat-Einstellungen** und klapp **Garderobe** auf. Jeder Charakter und die Persona mit Garderobeneinträgen erhält ein Menü **Outfit** sowie ein Menü **Gestalt**, wenn die Karte eine Verwandlung enthält. Wähle **Keines**, um das Outfit abzulegen, oder **Original**, um die Verwandlung aufzuheben. Hat die Karte ein Standardoutfit, enthält das Menü auch **Standard (Name)**. Das trägt ein Chat, bis du etwas anderes wählst. Ist eine Verwandlung mit Prosa gewählt, beginnt das Menü stattdessen bei **Keines** und listet das Standardoutfit unter seinem Namen, damit du es über der Verwandlung tragen kannst. Jedes Menü hebt nur seine eigene Auswahl auf. Sobald beide geleert sind, gilt die Karte wieder wie geschrieben. Die Auswahl wird im Chat gespeichert, nicht auf der Karte, und gilt ab der nächsten Antwort.
+
+Der Character Tracker kann Outfit und Gestalt für dich wechseln. Schalte in seinen **Garderobe**-Einstellungen **Outfits und Gestalten anhand der Geschichte wechseln** ein. Wenn sich ein Charakter in einer Antwort umzieht oder verwandelt, wählt der Tracker das passende Outfit oder die passende Gestalt aus dessen Garderobe. Eine kurze Meldung zeigt, was sich geändert hat. Er kann auch ein Outfit ablegen, wenn keines die Kleidung beschreibt (etwa einen Bademantel nach dem Duschen): Der Charakter trägt dann, was der Tracker in sein Feld **Outfit** schreibt, ohne zusätzliches Standardoutfit. Nennt er das Standardoutfit, wird es wieder im Hintergrund angelegt; bei einer Verwandlung mit Prosa wird es ausdrücklich ausgewählt und darüber getragen. Endet eine Verwandlung, kehrt die ursprüngliche Gestalt zurück. Der Tracker ändert nie die Persona. Ein Name ohne passenden Eintrag lässt die Auswahl unverändert. Sperre das Feld **Outfit** eines Charakters im Tracker, um sein Outfit beizubehalten, oder **Aussehen**, um seine Gestalt beizubehalten. Der Erzähler sieht das neue Outfit ab der nächsten Antwort. Ein Swipe oder eine neu generierte Antwort macht die Änderung nicht rückgängig. Wähle das Outfit in **Garderobe** erneut, wenn du es zurückhaben möchtest.
+
+So verwenden Bild-Prompts die Garderobe:
+
+- Nutzt die Karte **Bild-Tags**, folgen die angehakten Tags eines Outfits darauf. Ohne angehakte Tags wird stattdessen seine Prosa ergänzt. Die Einträge unter **Negative Tags** werden denen der Karte hinzugefügt.
+- Die angehakten Tags und negativen Tags einer Verwandlung ersetzen die der Karte. Ohne sie verwenden Bild-Prompts die Prosa der Verwandlung, nie die Tags der Karte. Eine Verwandlung ohne Prosa und ohne angehakte Tags behält die Tags der Karte bei.
+- Was die Szene beschreibt, einschließlich der Outfit-Zeile des Character Trackers, hat weiterhin Vorrang vor der Garderobe.
+
+So verwenden Sprites die Garderobe: Sobald ein Chat einen Eintrag mit Sprite-Ordner trägt, zeigt er die Sprites dieses Ordners sowie die des gleichnamigen Ganzkörperordners. Auch die **Expression Engine** wählt daraus. Bei einem Outfit wird ein fehlender Gesichtsausdruck aus deinen Sprites ohne Ordner genommen, sonst aus einem anderen Ordner. Eine Verwandlung zeigt nur die Sprites ihres eigenen Ordners. Nur wenn er keine Gesichter oder keine Ganzkörper-Sprites enthält, werden diese aus den übrigen genommen. Werden Verwandlung und Outfit zugleich getragen, hat der Ordner der Verwandlung Vorrang. Ein gelöschter Ordner gilt als nicht vorhanden. Ein aus Sprites gebauter 2D-Avatar folgt demselben Ordner, und eine gespeicherte PNGTuber-Konfiguration zeigt die jeweilige Gesichtsversion aus dem Ordner, falls vorhanden.
+
+So verwendet der Erzähler die Garderobe: In einem Chat, in dem etwas getragen wird, endet der Prompt nach dem Chatverlauf mit einem kurzen Hinweis `<current_wardrobe>`. Für die Charaktere und die Persona nennt er jede getragene Verwandlung und jedes Outfit in einer kurzen Zeile: die Beschreibung oder sonst den Anfang der Prosa (etwa `Raven has taken the "Possessed" form: white hair, red glowing eyes, horns, dark aura.`). Er erklärt, dass eine Gestalt das Aussehen des Charakters ändert und ein Outfit die darin beschriebene Kleidung ersetzt. Das vollständige Erscheinungsbild bleibt im Aussehen. Danach folgen Einträge, die durch **Schlüsselwort-Tags** aufgerufen wurden. Chats, die nichts tragen und zu keinem Schlüsselwort passen, erhalten den Hinweis nicht.
+
+Solange ein Eintrag nicht getragen wird, bleibt sein Ordner bei der einfachen Auswahl der Expression Engine außen vor: Ein einfaches `neutral` zeigt dein `neutral` ohne Ordner, nicht das `neutral_white` des Outfits. Die Engine sieht diese Sprites weiterhin und kann eines über seinen vollständigen Namen auswählen. Auch ein Gesichtsausdruck, den nur dieser Ordner enthält, wird weiterhin verwendet. Ordner, die mit keinem Eintrag verknüpft sind, funktionieren wie bisher. Unter **Bilder › Sprites** zeigt ein verknüpfter Ordner eine Kennzeichnung wie **Outfit · White Raven**. Klick darauf, um diesen Eintrag in der Garderobe zu öffnen. Zurück im Eintrag öffnet **White Raven unter Sprites anzeigen** unter der Ordnerauswahl den Ordner.
+
+So werden Referenzbilder verwendet: Ist **Avatar-Referenzen senden** an, senden der Illustrator, Selfies und Clips (außer Clips, die mit dem Avatar beginnen) die Bilder eines getragenen Outfits nach dem Avatar oder Charakterbogen. Bei einer getragenen Verwandlung senden sie deren erstes Bild stattdessen. Für den Illustrator richten sie sich nach **Referenzbilder senden an**, damit auch sein Prompt-Schreiber sie sehen kann (siehe [Illustrator](../media/illustrator-agent.md)). Selfies senden sie wie den Avatar immer an das Bildmodell. Das eigene Bild jedes Charakters kommt zuerst; Outfit-Bilder füllen die übrigen Plätze. Ein Bilddienst, der das Bild aus seiner ersten Referenz aufbaut, etwa Stability AI, erhält nur das erste Bild einer Verwandlung. Ein Clip, dessen erstes Bild der Avatar ist, sendet keine Garderobenbilder: Er beginnt mit dem Avatar oder, wenn keiner vorhanden ist, mit einem Sprite. Beim erneuten Generieren eines Bildes werden dieselben Bilder wieder gesendet, soweit die dafür verwendete Verbindung sie annimmt. Eine Verbindung, die mit ihrer ersten Referenz beginnt, erhält nur die Verwandlungsbilder. Exportierte Karten enthalten die Bilder. Hake bei NovelAI V5 unter einem Outfit-Bild **Nur das Outfit** an, wenn darauf jemand anderes die Kleidung trägt: NovelAI übernimmt dann die Kleidung, nicht das Gesicht dieser Person (siehe [Bildanbieter](../media/image-providers.md)).
+
+So werden Tags verwendet: Sie kennzeichnen Einträge für dich und für Agenten (ohne die Reihenfolge zu ändern) und werden nie an die KI oder an Bild-Prompts gesendet. Ein eingeklappter Eintrag zeigt seine Tags unter dem Namen. Ein Eintrag kann bis zu 20 Tags mit je bis zu 40 Zeichen haben. Ein Tag, das sich nur in der Groß- und Kleinschreibung von einem vorhandenen unterscheidet, wird verworfen. Agentenpakete können Einträge mit ihren Tags auflisten und einen anhand eines Tags auswählen, etwa ein Outfit mit dem Tag `date`. Sie können auch die Tags eines Eintrags ändern, ohne den Rest der Karte anzufassen. **Professor Mari** kann sie ebenfalls lesen und schreiben.
+
+Presets können das Outfit mit `{{outfit}}` und `{{personaOutfit}}` separat platzieren. Die Makros sind leer, wenn nichts getragen wird. Das Aussehen enthält das Outfit bereits, daher brauchen die meisten Presets keines von beiden.
+
+Um einen Eintrag zu entfernen, klick auf seinen Papierkorb, bestätige mit **Löschen** und klick dann auf **Speichern**. Chats, die ihn ausgewählt hatten, tragen ihn nicht mehr. Ihre andere Auswahl bleibt erhalten.
+
 ## Versionsverlauf
 
-Solange **Automatic versioning** an ist, kann jedes Speichern eine Momentaufnahme zu **Version history** auf dem Tab **Metadata** hinzufügen. Bis dahin steht dort `Previous card states will appear here after the next edit.` Ein Zähler zeigt, wie viele Momentaufnahmen gespeichert sind. Beim Aktualisieren des Charakters aus einer neueren Karte wird immer zuerst eine Momentaufnahme gespeichert, auch wenn der Schalter aus ist. Siehe [Einen vorhandenen Charakter aktualisieren](import-export.md#update-a-character-you-already-have).
+Solange **Automatic versioning** an ist, kann jedes Speichern eine Momentaufnahme zu **Version history** unter **Details** hinzufügen. Bis dahin steht dort `Previous card states will appear here after the next edit.` Ein Zähler zeigt, wie viele Momentaufnahmen gespeichert sind. Beim Aktualisieren des Charakters aus einer neueren Karte wird immer zuerst eine Momentaufnahme gespeichert, auch wenn der Schalter aus ist. Siehe [Einen vorhandenen Charakter aktualisieren](import-export.md#update-a-character-you-already-have).
 
 So vergleichst du eine gespeicherte Version mit deiner aktuellen Karte:
 
-1. Öffne den Tab **Metadata**.
+1. Öffne **Details**.
 2. Klick unter **Version history** auf eine gespeicherte Version. Ein Vergleichsfenster stellt die Kartenfelder nebeneinander und markiert jedes geänderte Feld.
 
 So kehrst du zu einer älteren Version zurück:
@@ -234,7 +316,7 @@ Weitere Steuerelemente im Panel:
 
 In einem Roleplay-Chat kann ein optionaler Agent anhand der Szene kleine Änderungen an Kartenfeldern vorschlagen. Dann öffnet sich das Fenster **Review Character Card Updates** (Kartenänderungen prüfen), und du entscheidest, was du behältst. Für jede vorgeschlagene Änderung gilt:
 
-- **Approve** übernimmt sie, erhöht die Versionsnummer und fügt einen Eintrag im Versionsverlauf hinzu.
+- **Freigeben** übernimmt sie und fügt einen Eintrag im Versionsverlauf hinzu. Die Versionsnummer bleibt unverändert.
 - **Regenerate** lässt den Agenten einen neuen Versuch machen.
 - **Reject** verwirft sie.
 

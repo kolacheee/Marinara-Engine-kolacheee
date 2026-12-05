@@ -1,6 +1,6 @@
 # La galería del chat
 
-La sección **Gallery** (Galería) contiene las imágenes y los videos de un chat: ilustraciones, selfies, fondos pintados, fotogramas de storyboard y cualquier archivo que subas. Es una sección de **Chat Settings** (Ajustes del chat). En una computadora puedes abrirla en su propia ventana (consulta [Descripción general de los ajustes del chat](chat-settings.md#popping-a-section-out-into-its-own-window)).
+La sección **Gallery** (Galería) contiene las imágenes y los videos de un chat: ilustraciones, selfies, fondos pintados, fotogramas de storyboard y cualquier archivo que subas. Es una sección de **Ajustes del chat**. En una computadora puedes abrirla en su propia ventana (consulta [Descripción general de los ajustes del chat](chat-settings.md#popping-a-section-out-into-its-own-window)).
 
 La Gallery de un chat pertenece a ese chat. Las imágenes que quieras conservar para un personaje, sin importar en qué chat esté, van en la Gallery del propio personaje. Consulta [Galerías de personajes y personas](../characters/galleries.md).
 

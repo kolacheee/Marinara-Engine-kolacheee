@@ -1080,12 +1080,14 @@ Das ist Vollbild innerhalb der App: Tabs, Adressleiste und Lesezeichen von Home 
 
 Ein Paket, das mit `api.runtime.languageModels` schreibt, kann markieren, wo der Teil seines Prompts endet, der bei jedem Aufruf gleich ist: Setz `cacheBreakpoint: true` an einer Nachricht, die an `chatComplete` übergeben wird. Der Prompt bis einschließlich dieser Nachricht wird zwischengespeichert, sodass spätere Aufrufe, die mit demselben Text beginnen, weniger dafür bezahlen. Stell die Anweisungen, Charakterbögen und die bisherige Geschichte an den Anfang, halte sie von Aufruf zu Aufruf Byte für Byte gleich und setz alles, was sich ändert, hinter die markierte Nachricht.
 
-- Anthropic: Die Engine setzt an jede markierte Nachricht einen Cache-Breakpoint, Systemnachrichten eingeschlossen, auch wenn das Prompt-Caching der Verbindung aus ist, und fügt selbst keinen hinzu. Der Cache hält 5 Minuten; fordert die Verbindung die längere Cache-Zeit an, hält er 1 Stunde. Das Schreiben in den Cache kostet einmalig mehr als der Eingabepreis, das Lesen nur einen Bruchteil davon; die genauen Preise hängen vom Modell ab, siehe dazu die Modellpreise von Anthropic. Anthropic nimmt höchstens vier Breakpoints an: Bei mehr markierten Nachrichten zählen die letzten vier. Eine markierte Nachricht ohne Text markiert stattdessen die Nachricht davor. Ein Präfix, das kürzer ist als das Minimum des Modells, wird nicht zwischengespeichert und kostet wie üblich.
-- OpenAI, Gemini, xAI und DeepSeek speichern identische Präfixe von selbst zwischen: Die Markierung ändert nichts.
-- OpenRouter und eigene OpenAI-kompatible Endpunkte nehmen die Markierung noch nicht an: Der Aufruf wird so gesendet, als gäbe es sie nicht. Ein Claude-Modell, das du auf diesem Weg erreichst, wird also nicht zwischengespeichert.
-- Claude (Subscription): Das Agent SDK speichert von selbst zwischen, und die Markierung wird nicht gesendet; es gilt die Cache-Zeit der Verbindung.
+Der Aufruf folgt wie jeder andere Aufruf über diese Verbindung deren Einstellung **Prompt-Caching aktivieren** (1.840). Ist sie aus, fordert die Engine kein Caching an und ignoriert die Markierung. Anbieter, die von selbst zwischenspeichern, einschließlich Claude (Subscription), tun dies trotzdem. Ist sie an:
 
-`usage` meldet `cachedPromptTokens` (aus dem Cache gelesen) und `cacheWritePromptTokens` (in den Cache geschrieben), wenn der Anbieter diese Werte meldet. `promptTokens` wird weiterhin so gezählt, wie der Anbieter zählt. Bei Anthropic und Claude (Subscription) ist das nur die Eingabe, die weder aus dem Cache gelesen noch in ihn geschrieben wurde. Der ganze Prompt ist dort also `promptTokens + cachedPromptTokens + cacheWritePromptTokens`, und `promptTokens` sinkt auf den nicht zwischengespeicherten Rest am Ende, sobald ein Paket ein Präfix markiert. OpenAI-kompatible Routen (OpenRouter eingeschlossen) und Gemini zählen die zwischengespeicherten Tokens bereits in `promptTokens` mit; addierst du sie noch einmal, zählst du sie doppelt. Ein Aufruf ohne markierte Nachricht bleibt unverändert.
+- Anthropic: Die Engine setzt an jede markierte Nachricht einen Cache-Breakpoint, Systemnachrichten eingeschlossen, und fügt selbst keinen hinzu. Ein Aufruf ohne markierte Nachricht wird dort zwischengespeichert, wo die Verbindung es vorsieht: an der letzten Systemnachricht und an der Nachricht bei **Cache-Tiefe**. Der Cache hält 5 Minuten oder 1 Stunde (siehe 1.815). Das Schreiben in den Cache kostet einmalig mehr als der Eingabepreis, das Lesen nur einen Bruchteil davon; die genauen Preise hängen vom Modell ab, siehe dazu die Modellpreise von Anthropic. Anthropic nimmt höchstens vier Breakpoints an: Bei mehr markierten Nachrichten zählen die letzten vier. Eine markierte Nachricht ohne Text markiert stattdessen die Nachricht davor. Ein Präfix, das kürzer ist als das Minimum des Modells, wird nicht zwischengespeichert und kostet wie üblich.
+- OpenAI, Gemini, xAI und DeepSeek speichern identische Präfixe von selbst zwischen: Die Markierung ändert nichts.
+- OpenRouter nimmt die Markierung nicht an: Der Aufruf wird dort zwischengespeichert, wo die Verbindung es vorsieht. Eigene OpenAI-kompatible Endpunkte ignorieren sie.
+- Claude (Subscription): Das Agent SDK speichert von selbst zwischen, und die Markierung wird nicht gesendet.
+
+`usage` meldet `cachedPromptTokens` (aus dem Cache gelesen) und `cacheWritePromptTokens` (in den Cache geschrieben), wenn der Anbieter diese Werte meldet. `promptTokens` wird weiterhin so gezählt, wie der Anbieter zählt. Bei Anthropic und Claude (Subscription) ist das nur die Eingabe, die weder aus dem Cache gelesen noch in ihn geschrieben wurde. Der ganze Prompt ist dort also `promptTokens + cachedPromptTokens + cacheWritePromptTokens`, und `promptTokens` sinkt auf den nicht zwischengespeicherten Rest am Ende, sobald ein Aufruf zwischengespeichert wird. OpenAI-kompatible Routen (OpenRouter eingeschlossen) und Gemini zählen die zwischengespeicherten Tokens bereits in `promptTokens` mit; addierst du sie noch einmal, zählst du sie doppelt.
 
 Ältere Engines ignorieren das Feld, ein Paket kann es also immer setzen. Deklariere 1.814, wenn das Paket auf das Caching oder auf die Cache-Nutzung angewiesen ist.
 
@@ -1100,11 +1102,137 @@ const result = await model.chatComplete([
 const cacheRead = result.usage?.cachedPromptTokens ?? 0;
 ```
 
-### Capability API 1.815: festlegen, wie lange ein markierter Prompt zwischengespeichert bleibt
+### Capability API 1.815: festlegen, wie lange ein Paket-Prompt zwischengespeichert bleibt
 
-`chatComplete` nimmt `cacheTtl: "5m" | "1h"` an: wie lange der Prompt bis zu den `cacheBreakpoint`-Nachrichten des Aufrufs (1.814) bei Anthropic zwischengespeichert bleibt. Fehlt die Option, gilt wie bisher die eigene Cache-Zeit der Verbindung. Fordere `"1h"` an, wenn dasselbe Präfix in Abständen von mehr als fünf Minuten wiederkommt, etwa der Kontext einer Geschichte, den jede Szene wiederverwendet, während der Spieler liest. Das Schreiben in den 1-Stunden-Cache kostet mehr als in den 5-Minuten-Cache; es lohnt sich also nur, wenn das Präfix innerhalb dieser Stunde erneut gelesen wird. Ein Aufruf ohne markierte Nachricht ignoriert die Option, ebenso Anbieter, die von selbst zwischenspeichern (OpenAI, Gemini, xAI, DeepSeek), und Claude (Subscription), wo die Cache-Zeit der Verbindung gilt.
+`chatComplete` nimmt `cacheTtl: "5m" | "1h"` an: wie lange der Prompt des Aufrufs bei Anthropic und bei Claude über OpenRouter zwischengespeichert bleibt. Ist **Erweitertes Token-Caching (1 Stunde)** für die Verbindung eingeschaltet, hält der Cache unabhängig von der Anforderung des Aufrufs eine Stunde (1.840). Ist es aus, fordert `"1h"` eine Stunde an; `"5m"` oder das Weglassen der Option ergibt 5 Minuten. Fordere `"1h"` an, wenn dasselbe Präfix in Abständen von mehr als fünf Minuten wiederkommt, etwa der Kontext einer Geschichte, den jede Szene wiederverwendet, während der Spieler liest. Das Schreiben in den 1-Stunden-Cache kostet mehr als in den 5-Minuten-Cache; es lohnt sich also nur, wenn das Präfix innerhalb dieser Stunde erneut gelesen wird.
+
+Ist **Prompt-Caching aktivieren** an einer Verbindung ausgeschaltet, ändert die Option nichts, da nichts zwischengespeichert wird. Anbieter, die von selbst zwischenspeichern (OpenAI, Gemini, xAI, DeepSeek), ignorieren sie. Claude (Subscription) speichert in beiden Fällen zwischen: `"1h"` oder der 1-Stunden-Cache der Verbindung fordert beim Agent SDK eine Stunde an, `"5m"` fordert 5 Minuten an, und ohne `cacheTtl` gilt wie in seinen Chats Claudes Kontostandard.
 
 Ältere Engines ignorieren die Option, ein Paket kann sie also immer übergeben. Deklariere 1.815, wenn das Paket darauf angewiesen ist.
+
+### Capability API 1.845: Gestalten und das Standardoutfit, Gestalt-Schlüsselwörter
+
+- Eine getragene Gestalt, deren Text das Aussehen ersetzt, legt das Standardoutfit der Karte ab. `wardrobe.active(ownerId, { chatId })`
+  liefert dann `outfit: null` ohne `outfitIsDefault`, sofern im Chat kein Outfit ausgewählt wurde, das über der Gestalt getragen wird. Eine
+  Gestalt ohne Text lässt das Standardoutfit an. Die Auswahl des Standardoutfits, wenn es ohnehin getragen würde, meldet
+  `outfitIsDefault: true`.
+- Auch Gestalten nehmen Schlüsselwort-Tags an: `wardrobe.list` liefert ihre `triggerTags`, und `wardrobe.setTags` behält sie.
+  Ältere Engines verwerfen Schlüsselwörter bei Gestalten.
+
+### Capability API 1.844: der Spieler des Chats
+
+Der Spieler eines Chats kann eine Karte aus Personas oder eine aus Charaktere gespielte Karte sein. Eine Karte kann zwischen den beiden
+Bibliotheken wechseln, ohne ihre Chats zu verlassen. `getChat` und `listChats` geben jedem Chat jetzt `player`: die `id` der Karte und die
+`library`, in der sie jetzt liegt, oder `null`, wenn der Chat keinen Spieler hat oder dessen Karte nicht mehr existiert.
+
+`personaId` bleibt das gespeicherte Personas-Feld. Es ist leer, wenn der Benutzer eine Karte aus Charaktere spielt, und enthält weiterhin
+die ID einer Persona, nachdem diese Karte zu Charaktere verschoben wurde. Lies deshalb `player`, um zu wissen, wen der Benutzer spielt. Ältere Engines
+lassen `player` weg; greif dort auf `personaId` zurück.
+
+```ts
+const chat = await api.runtime.persistence.getChat(chatId);
+const playerId = chat?.player !== undefined ? (chat.player?.id ?? null) : (chat?.personaId ?? null);
+```
+
+### Capability API 1.843: Schlüsselwort-Tags
+
+Die Tags eines Outfits können als Schlüsselwörter dienen (seit 1.845 auch die einer Gestalt). Nennt eine der letzten beiden Nachrichten ein Schlüsselwort (ganzes Wort, ohne Beachtung der Groß- und Kleinschreibung), erinnert `<current_wardrobe>` den Erzähler daran, dass der Besitzer dieses Outfit oder diese Gestalt hat, höchstens drei pro Person und Zug. Die Tags selbst werden nie an das Modell gesendet.
+
+- `wardrobe.list(ownerId)` gibt jedem Eintrag `triggerTags`: die Tags, die Schlüsselwörter sind, als Teilmenge von `tags`; leer, wenn keine vorhanden sind (und bei Gestalten vor 1.845). Ältere Engines lassen das Feld weg.
+- `wardrobe.setTags(ownerId, itemId, tags, { triggerTags })` legt fest, welche Tags Schlüsselwörter sind. Einträge, die nicht in `tags` stehen, werden verworfen. Gestalten nehmen sie seit 1.845 an. Ohne `triggerTags` bleiben gespeicherte Schlüsselwörter erhalten, solange ihr Tag noch existiert. Das Entfernen eines Tags entfernt also sein Schlüsselwort. Der Aufruf liefert weiterhin die gespeicherten Tags zurück; lies die Schlüsselwörter mit `list`. Ältere Engines ignorieren die Optionen.
+
+```ts
+const { wardrobe } = context.api.runtime;
+// Make "party" bring up the club outfit when the chat mentions it.
+await wardrobe?.setTags(villagerId, "club", ["party", "night"], { triggerTags: ["party"] });
+```
+
+### Capability API 1.842: das Standardoutfit
+
+Eine Karte kann ein Outfit als Standard markieren: Es wird im Chat getragen, solange dort kein Outfit ausgewählt ist. Im Prompt und für Bilder und Sprites wirkt es wie ein ausgewähltes Outfit, fügt aber keine Erinnerung nach dem Verlauf hinzu.
+
+- `wardrobe.list(ownerId)` markiert diesen Eintrag mit `default: true`. Andere Einträge und ältere Engines lassen das Feld weg.
+- `wardrobe.active(ownerId, { chatId })` liefert das Standardoutfit als `outfit` mit `outfitIsDefault: true`, wenn im Chat keines ausgewählt wurde. Wurde das Outfit im Chat abgelegt, einschließlich des Standardoutfits, ist `outfit` gleich `null` und `outfitOff: true`.
+- `wardrobe.setActive(ownerId, { chatId, outfitId: null })` löscht die Auswahl, wodurch das Standardoutfit wieder angelegt wird. `setActive(ownerId, { chatId, outfitOff: true })` legt das Outfit einschließlich des Standardoutfits ab. Werden sowohl `outfitOff` als auch eine `outfitId` übergeben, wird ein Fehler ausgelöst. Ältere Engines ignorieren `outfitOff`; prüfe deshalb vorher `capabilityApi`, wenn es darauf ankommt.
+
+```ts
+const { wardrobe } = context.api.runtime;
+const now = await wardrobe?.active(villagerId, { chatId });
+// Swimming: take everything off, even the usual clothes, until the scene puts something on.
+if (now?.outfit) await wardrobe?.setActive(villagerId, { chatId, outfitOff: true });
+```
+
+### Capability API 1.841: Garderoben-Tags
+
+Garderobeneinträge können Tags wie `date`, `formal` oder `sportswear` tragen. Benutzer fügen sie im Karteneditor hinzu, um Outfits zu kennzeichnen. Sie werden nie an ein Modell gesendet, sodass ein Paket Outfits ohne Modellaufruf nach Tags auswählen oder sortieren kann.
+
+- Die Einträge von `wardrobe.list(ownerId)` haben `tags`: ein Array aus Strings, das leer ist, wenn der Eintrag keine Tags hat. Ältere Engines lassen das Feld weg.
+- `wardrobe.setTags(ownerId, itemId, tags)` ersetzt die Tags eines Eintrags und lässt den Rest der Karte unverändert. Der Aufruf liefert die gespeicherten Tags zurück: ohne Leerzeichen an den Rändern, höchstens 40 Zeichen pro Tag und 20 Tags pro Eintrag, ohne Duplikate bei Nichtbeachtung der Groß- und Kleinschreibung (die erste Schreibweise bleibt). `[]` löscht sie. Der Aufruf reiht sich mit den Speichervorgängen des Editors für diese Karte ein und legt keine Kartenversion an. Er braucht `character-write` und löst bei unbekanntem Besitzer oder Eintrag einen Fehler aus. Ältere Engines bieten ihn nicht an, prüfe deshalb seine Verfügbarkeit.
+
+Wie jeder Schreibzugriff eines Pakets auf eine Karte kann eine Tag-Änderung überschrieben werden, wenn der Benutzer einen zuvor geöffneten Editorentwurf dieser Karte speichert; der Editor sendet die gesamte Garderobe. Nutze für Tags `setTags` statt `resources.updateCharacterExtensions`: Letzteres ersetzt den ganzen Wert von `wardrobe`, sodass jeder Eintrag verloren geht, den das Paket nicht zurückgesendet hat.
+
+Zum Beispiel kleidet ein App-Agent zwei Dorfbewohner für ein Date in eines ihrer `date`-Outfits, und ein Manager-Paket versieht eine Garderobe ohne Tags einmalig mit Tags:
+
+```ts
+const { wardrobe } = context.api.runtime;
+const items = (await wardrobe?.list(villagerId)) ?? [];
+// Tags keep the spelling the user typed, so compare without case.
+const dateOutfits = items.filter(
+  (item) => item.kind === "outfit" && item.tags?.some((tag) => tag.toLowerCase() === "date"),
+);
+const outfit = dateOutfits[Math.floor(Math.random() * dateOutfits.length)];
+if (outfit) save.villagers[villagerId].outfitId = outfit.id;
+
+// A manager with character-write: one model run suggests tags, then each item is written alone.
+for (const [itemId, tags] of Object.entries(suggestedTags)) {
+  await wardrobe?.setTags?.(villagerId, itemId, tags);
+}
+```
+
+### Capability API 1.840: Paketaufrufe folgen dem Prompt-Caching der Verbindung
+
+Ein `chatComplete`-Aufruf über `api.runtime.languageModels` folgt wie jeder andere Aufruf über diese Verbindung deren Einstellungen **Prompt-Caching aktivieren**, **Cache-Tiefe** und **Erweitertes Token-Caching (1 Stunde)**. Die Abschnitte 1.814 und 1.815 erklären, wie sich jede Einstellung auf einen Paketaufruf auswirkt.
+
+Vor 1.840 speicherte Anthropic einen markierten Aufruf auch bei ausgeschaltetem Caching der Verbindung zwischen, aber nie einen unmarkierten. OpenRouter erhielt bei einem Paketaufruf kein `cache_control`. Claude (Subscription) übernahm den 1-Stunden-Cache der Verbindung nur bei markierten Aufrufen und nie `"5m"`, und `cacheTtl` hatte Vorrang vor dem 1-Stunden-Cache der Verbindung. Ein Paket braucht keine Änderung. Deklariere 1.840 nur, wenn es auf dieses Verhalten angewiesen ist.
+
+### Capability API 1.839: Garderobe
+
+`api.runtime.wardrobe` liest die angelegte Garderobe eines Charakters oder einer Persona. Fehlt `wardrobe`, handelt es sich um eine ältere Engine. Ein App-Agent kann seine Kleiderauswahl im eigenen Spielstand halten, ohne die Auswahl eines Chats zu ändern.
+
+- `list(ownerId)` liefert Einträge mit `{ id, name, kind, description, spriteFolder, pictures }`. `kind` ist `"outfit"` oder `"form"`, `description` ist der Text des Eintrags, und `spriteFolder` ist der Name des verknüpften Ordners oder null, wenn er nicht verknüpft oder gelöscht ist. Bilder tragen einen `index` und ein optionales `label` aus der gespeicherten Bildbeschreibung, nie einen Speicherpfad. Bei unbekannten Besitzern wird eine leere Liste zurückgegeben.
+- `readPicture(ownerId, itemId, index)` liefert `{ base64, mimeType }` oder null, wenn das Bild nicht mehr vorhanden ist. Diese Lesezugriffe brauchen keine Berechtigung.
+- `active(ownerId, { chatId })` liest `{ outfit, form }` des Chats mit `chat-read`. Fehlende Chats und veraltete Eintrags-IDs ergeben null in den jeweiligen Feldern.
+- `setActive(ownerId, { chatId, outfitId?, formId? })` ändert die Auswahl des Chats mit `chat-write`. Ausgelassene Felder bleiben unverändert; null leert ein Feld. Jede ID muss einen vorhandenen Eintrag der passenden Art benennen. Erzähler, Illustrator und Sprites folgen ab der nächsten Antwort der neuen Auswahl. Ein geöffneter Chat zeigt sie, sobald er den Chat neu lädt, was nach jeder Antwort geschieht. Eine Änderung während eines Zugs (durch einen Tracker-Agenten) erscheint also mit dieser Antwort; eine Änderung bei ruhendem Chat mit der nächsten.
+
+`sprites.resolve` nimmt auch `wardrobeItem` an, die ID des Eintrags. Sein aktueller Ordner hat Vorrang vor `outfit`; bei unbekanntem Eintrag oder gelöschtem Ordner bleibt die übliche Outfit-Zuordnung bestehen. Es gilt dieselbe Ordnerregel wie im Chat: Outfits erlauben Ersatz für fehlende Ausdrücke, während eine Gestalt für eine im Ordner vorhandene Sprite-Familie innerhalb ihres Ordners bleibt. Die Client-Route `/api/sprites/:ownerId/match` nimmt denselben Parameter an.
+
+Zum Beispiel kleidet ein App-Agent einen Dorfbewohner in seinem eigenen Spielstand in „Rain gear“ und zeigt das fröhliche Sprite dieses Outfits. Passt kein gespeichertes Sprite, liest er die Garderobenbilder als Referenzen für die Bildgenerierung:
+
+```ts
+const { wardrobe, sprites } = context.api.runtime;
+const item = (await wardrobe?.list(villagerId))?.find((entry) => entry.name === "Rain gear");
+if (item) {
+  save.villagers[villagerId].outfitId = item.id;
+  const picture = await sprites?.resolve(villagerId, {
+    kind: "expression", expression: "happy", wardrobeItem: item.id,
+  });
+  if (picture?.source === "selected" || picture?.source === "library") return picture.sprite.url;
+  const references = (await Promise.all(item.pictures.map(({ index }) =>
+    wardrobe!.readPicture(villagerId, item.id, index),
+  ))).filter((image) => image !== null).map((image) => image.base64);
+  // Pass `referenceImages: references` when generating the missing happy picture.
+}
+```
+
+### Capability API 1.838: Persona-Datensätze enthalten die Karte
+
+`runtime.resources.listPersonas()` und `createPersona()` liefern eine Persona so zurück, wie `listCharacters()` einen Charakter zurückgibt:
+
+- `data` ist die angelegte Karte der Persona (ein CharacterData-Objekt). Name, Beschreibung, Persönlichkeit, Szenario, Beispieldialog und Tags stehen auf der obersten Ebene; Hintergrundgeschichte, Aussehen, About Me, Farben, Bildaussehen und die Statusbalken (`personaStats`) stehen in `data.extensions`.
+- `comment`, `avatarPath`, `isActive` (der gespeicherte Text `"true"` / `"false"`), `createdAt` und `updatedAt` stehen im Datensatz.
+- `data.avatarPath` wiederholt `avatarPath` des Datensatzes, damit ein Paket, das noch die flache Zeile liest, den tatsächlichen Porträtpfad behält. Es ist eine Kopie für die Kompatibilität, kein Teil der Karte: Lies `avatarPath` aus dem Datensatz.
+
+Vor 1.838 war `data` die flache Persona-Zeile (`data.appearance`, `data.tags` als JSON-Text). Lies beide Formen, bevorzuge dabei die Felder des Datensatzes und `data.extensions.<key>`, damit eine Paketversion auf älteren und neueren Engines funktioniert. Die Schreibzugriffe (`createPersona`, `updatePersona`) nehmen dieselben Felder wie zuvor an.
 
 ### Capability API 1.835: Sprachclips im Voraus vorbereiten
 
@@ -1600,7 +1728,11 @@ Paketserver einige Bibliotheken aus der Engine verwenden, statt sie selbst zu b�
 - `runtime.persistence.patchChatMetadata(chatId, patch, { touchUpdatedAt })` ist die Metadatenänderung der Engine über ihre Warteschlange:
   eine Warteschlange pro Chat, gemeinsam mit den eigenen Schreibvorgängen der Engine, der Schutzprüfung für gemeinsame Räume und den Reihenfolgenummern der Schreibvorgänge. Schlüssel im
   Patch ersetzen diese Schlüssel; alle anderen bleiben erhalten. `patch` darf eine Funktion der aktuellen Metadaten sein. Innerhalb von
-  `withChatLock` für denselben Chat läuft die Änderung unter dieser Sperre. Wie `updateChatMetadata` lehnt sie einen neuen Verweis auf
+  `withChatLock` für denselben Chat läuft die Änderung unter dieser Sperre: Dort vorgenommene Patches werden nacheinander ausgeführt, jeder liest das Ergebnis des
+  vorherigen, und die Sperre endet, sobald alle abgeschlossen sind. Ein Patch, auf den die Funktion eines laufenden Patches wartet (zum
+  Beispiel `await wardrobe.setActive(...)`), wird vor dem Schreibvorgang dieser Funktion übernommen. Gib deshalb nur die Schlüssel zurück, die du
+  geändert hast. Ein dort ohne `await` gestarteter Patch hat keine feste Reihenfolge gegenüber diesem Schreibvorgang: Warte auf ihn.
+  Wie `updateChatMetadata` lehnt die Methode einen neuen Verweis auf
   ein nicht mehr vorhandenes Bild aus Global Gallery ab.
 - `runtime.persistence.appendMessages(chatId, messages)` fügt Nachrichten mit jeweils ihrem ersten Swipe in einem Schritt hinzu und
   liefert sie zurück. `createChatNote` und `createChatInfluence` fügen aus einer Conversation eine Notiz oder einen einmaligen Einfluss

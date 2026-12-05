@@ -4,32 +4,30 @@ Ein Eintrag ist eine einzelne Tatsache in einem Lorebook, zusammen mit den Regel
 
 Bevor du anfängst: Leg ein Lorebook an und öffne es. Siehe [Lorebooks – Überblick](overview.md).
 
-## Der Entries-Tab
+## Die Eintragsliste
 
-Öffne ein Lorebook im Panel **Lorebooks**. Der Editor hat zwei Tabs, **Overview** (Übersicht) und **Entries** (Einträge). Klick auf **Entries**, um die Liste zu sehen. Das Badge am Tab zeigt, wie viele Einträge du hast.
+Öffne ein Lorebook über **Bibliothek → Lorebooks**. Das Lorebook öffnet sich als Seite: Links stehen die Einträge unter **Einträge**, und der gewählte Eintrag öffnet sich rechts (auf einem Handy oder Tablet im Hochformat als eigene Seite). Es gibt keine Tabs.
 
-Die Werkzeugleiste bietet diese Bedienelemente:
+Über der Liste:
 
 - **Search entries…** (Einträge durchsuchen) filtert nach Name, Schlüsselwörtern oder Inhalt.
-- Das Sortiermenü bietet **Order**, **Entries**, **Name A→Z**, **Name Z→A**, **Tokens ↓**, **Keys ↓**, **Fired ↓**, **Newest** und **Oldest**. Die ↓-Optionen sortieren vom höchsten zum niedrigsten Wert.
+- **Prompt-Reihenfolge** öffnet das Sortiermenü: **Prompt-Reihenfolge**, **Einträge**, **Name A→Z**, **Name Z→A**, **Tokens ↓**, **Schlüssel ↓**, **Ausgelöst ↓**, **Neueste** und **Älteste**. Die ↓-Optionen sortieren vom höchsten zum niedrigsten Wert.
 - **Select** (Auswählen) schaltet die Mehrfachauswahl ein, damit du mehrere Einträge kopieren, verschieben oder löschen kannst.
-- **Add Folder** (Ordner hinzufügen) legt einen Ordner an (siehe [Eintrags-Ordner](#entry-folders)).
-- **Add Entry** (Eintrag hinzufügen) legt ganz oben einen leeren Eintrag an.
+- **Neuer Ordner** legt einen Ordner an (siehe [Eintrags-Ordner](#entry-folders)).
+- **Neuer Eintrag** fügt einen leeren Eintrag hinzu und öffnet ihn.
 
-Eine Zeile unter der Werkzeugleiste zeigt die Anzahl der Einträge, die Anzahl der Ordner und die geschätzte Token-Summe aller Eintragsinhalte.
+Oben auf der Seite stehen die Anzahl der Einträge und die geschätzte Token-Summe aller Eintragsinhalte.
 
 ## Einträge anlegen und bearbeiten
 
-1. Klick auf **Add Entry**. Eine neue Zeile erscheint.
-2. Trag in der Zeile einen Namen ein. Jeder Eintrag braucht einen. Der Name ist für dich und für die Suche da, nicht für die KI.
-3. Klick auf die Zeile oder auf ihren Pfeil. Unter der Zeile öffnet sich ein Panel mit allen Feldern.
-4. Tipp ein Schlüsselwort in **Primary Keys** (Hauptschlüsselwörter) ein und drück <kbd>Enter</kbd>. Schreib dann den Text für die KI in **Content** (Inhalt). Siehe [Inhalt und Schlüsselwörter](#content-and-keys).
+1. Klick auf **Neuer Eintrag**. Ein neuer Eintrag namens **Neuer Eintrag** öffnet sich im Eintragseditor.
+2. Trag unter **Name** einen Namen ein. Jeder Eintrag braucht einen. Der Name ist für dich und für die Suche da, nicht für die KI.
+3. Tipp ein Schlüsselwort in **Primäre Schlüssel** ein und drück <kbd>Enter</kbd>. Schreib dann den Text für die KI in **Inhalt**. Siehe [Inhalt und Schlüsselwörter](#content-and-keys).
+4. Klick oben auf **Speichern**. Bis dahin steht oben **Ungespeicherte Änderungen**. Verlässt du die Seite mit ungespeicherten Änderungen, fragt Marinara zuerst nach: **Speichern**, **Nicht speichern** oder **Weiter bearbeiten**.
 
-Änderungen speichern sich von selbst. Das aufgeklappte Panel zeigt **Autosaving…**, dann **Saving…** und dann **Saved automatically**. Schlägt das Speichern fehl, bleibt dein Text erhalten, und Marinara versucht es bei deiner nächsten Änderung erneut.
+Zum Kopieren klickst du unten im Eintragseditor auf **Eintrag duplizieren**. Zum Entfernen klickst du dort auf **Löschen** und bestätigst.
 
-Zum Kopieren klickst du in der Zeile eines Eintrags auf **Duplicate entry** (Eintrag duplizieren). Zum Entfernen klickst du auf **Delete entry** (Eintrag löschen) und bestätigst. Am Computer erscheinen diese Schaltflächen, wenn du auf die Zeile zeigst.
-
-<a id="content-and-keys"></a>
+Im klassischen Layout stehen Einträge als Zeilen im Tab **Einträge**. Klick auf **Neuer Eintrag**, gib in der Zeile einen Namen ein und klick dann auf die Zeile, um ihre Felder zu öffnen. Diese Änderungen speichern sich von selbst: Die Zeile zeigt **Wird automatisch gespeichert…**, dann **Wird gespeichert…** und dann **Automatisch gespeichert**. Schlägt das Speichern fehl, bleibt dein Text erhalten, und Marinara versucht es bei deiner nächsten Änderung erneut.
 
 ### Inhalt und Schlüsselwörter
 
@@ -109,7 +107,7 @@ Einträge mit demselben Namen hängt Marinara in der Reihenfolge von **Order** a
 
 ## Wahrscheinlichkeit und Timing
 
-**Probability** (Wahrscheinlichkeit) ist die Chance, dass ein Eintrag auslöst, wenn seine Schlüsselwörter treffen. Der Standard ist 100 %. Mit 25 % liegt die Chance jedes Mal bei eins zu vier.
+**Wahrscheinlichkeit** ist die Chance, dass ein Eintrag auslöst, wenn seine Schlüsselwörter passen. Der Standard ist 100 %. Mit 25 % liegt die Chance bei jedem Mal bei eins zu vier. Hat ein Eintrag bei der letzten Antwort gepasst, aber seinen Zufallswurf verloren, listet ihn **Aktiver Kontext** in den **Chat-Einstellungen** unter „haben bei der letzten Antwort ihren Zufallswurf nicht bestanden“ auf, zusammen mit seiner Chance und den passenden Schlüsselwörtern. Der **Schlüsselworttest** und der Scanner würfeln nicht und zeigen ihn daher als auslösend an.
 
 Die **Timing**-Felder steuern das Verhalten über mehrere Nachrichten hinweg. Alle vier sind anfangs nicht gesetzt, also aus.
 
@@ -120,9 +118,7 @@ Die **Timing**-Felder steuern das Verhalten über mehrere Nachrichten hinweg. Al
 | **Delay** | Er kann erst auslösen, wenn der Chat so viele Nachrichten erreicht hat. | Eine Wendung bei 20 bleibt anfangs verborgen. |
 | **Ephemeral** | Nach so vielen Aktivierungen schaltet er sich selbst ab. 0 bedeutet unbegrenzt. | Ein Intro-Hinweis bei 1 löst einmal aus. |
 
-**Sticky**, **Cooldown** und **Delay** zählen Nachrichten. **Ephemeral** zählt Aktivierungen.
-
-<a id="decision-activation"></a>
+**Sticky**, **Cooldown** und **Delay** zählen Nachrichten. **Ephemeral** zählt Aktivierungen. Das erneute Generieren einer Antwort (ein neuer Swipe) zählt bei keinem davon mit. Wenn du die neueste Antwort erneut generierst, beginnt ihr neuer Swipe mit dem Timing vor dieser Antwort, sofern die Antwort ihr Timing aufgezeichnet hat. Der Chat behält das Timing des Swipes, den du gerade ansiehst. Bei jeder anderen Neugenerierung bleibt das aktuelle Timing des Chats erhalten: bei einer früheren Antwort oder einer Antwort ohne aufgezeichnetes Timing (einer Antwort von vor Einführung dieser Aufzeichnung oder einer späteren Antwort in einem Zug, der mehrere gespeichert hat, etwa den später antwortenden Charakteren eines Gruppenchats). Löschst du eine Antwort, wird ihr Timing zurückgenommen.
 
 ## Aktivierung mit Decisions
 
@@ -218,7 +214,7 @@ Ist **Recursive** an, durchsucht Marinara den ausgewerteten Inhalt aktivierter E
 
 ## Das Werkzeug Keyword test
 
-Das Panel **Keyword test** (Schlüsselwort-Test) oben im Tab **Entries** prüft deine Schlüsselwörter ohne Chat.
+Das Panel **Schlüsselworttest** prüft deine Schlüsselwörter ohne einen Chat. Öffne es über **Schlüsselworttest** oberhalb der Eintragsliste (im klassischen Layout oben im Tab **Einträge**).
 
 1. Klapp **Keyword test** auf.
 2. Füg einen Beispielabsatz oder ein paar Nachrichten in das Feld ein.
@@ -226,8 +222,6 @@ Das Panel **Keyword test** (Schlüsselwort-Test) oben im Tab **Entries** prüft 
 Einträge, die treffen würden, bekommen einen grünen Akzent und den Chip **Would activate**. **Constant**-Einträge bekommen den Chip **Always active**. Eine Zählzeile zeigt, wie viele eingeschaltete Einträge aktiv würden. Der Schalter **Include other lorebooks** (andere Lorebooks einbeziehen) prüft zusätzlich die eingeschalteten Einträge in deinen anderen Lorebooks.
 
 Der Test ignoriert Timing, Wahrscheinlichkeit, Charakter- und Persona-Filter sowie den Abgleich nach Bedeutung; ein echter Chat kann also trotzdem abweichen.
-
-<a id="entry-folders"></a>
 
 ## Eintrags-Ordner
 
@@ -249,7 +243,7 @@ Als Gruppen erscheinen Ordner nur, wenn du nach **Order** sortierst und keine Su
 | Ein Eintrag löst nie aus. | Gib ihm Schlüsselwörter oder stell ihn auf **Constant**. Prüf, ob das Lorebook eingeschaltet und im Chat aktiv ist. |
 | Ein Schlüsselwort hat funktioniert und dann nicht mehr. | Marinara durchsucht nur die letzten paar Nachrichten (**Scan Depth**, Standard 2). Erhöh **Scan Depth**, ergänze **Sticky** oder stell den Eintrag auf **Constant**. |
 | Ein Eintrag löst in den falschen Szenen aus. | Nutz **Whole Words**, Secondary Keys mit **Selective** oder einen Charakterfilter. |
-| Wichtiges Weltwissen fällt weg. | Gib ihm einen niedrigeren **Order**-Wert oder erhöh das **Token Budget**. **Active Context** in **Chat Settings** (Chat-Einstellungen) zeigt, was übersprungen wurde und warum. Siehe [Token-Budgets und Rekursion bei Lorebooks](token-budgets.md). |
+| Wichtiges Weltwissen fällt weg. | Gib ihm einen niedrigeren **Order**-Wert oder erhöh das **Token-Budget**. **Aktiver Kontext** in **Chat-Einstellungen** zeigt, was übersprungen wurde und warum. Siehe [Token-Budgets und Rekursion bei Lorebooks](token-budgets.md). |
 | Die KI ignoriert einen Eintrag. | Prüf in **Active Context**, ob er aktiviert wurde. Eine Tatsache weit weg von der neuesten Nachricht wirkt schwächer als eine, die mit **@ Depth** nahe an der neuesten Nachricht steht. |
 
 ## Verwandte Anleitungen

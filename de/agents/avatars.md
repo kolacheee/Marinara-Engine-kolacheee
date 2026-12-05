@@ -10,11 +10,9 @@ Beide Agenten stehen bei jeder Installation unter **Library → Agents** (Biblio
 
 1. Öffne **Library → Agents** und installiere **2D Avatars**, **3D Avatars** oder beide. Keiner der beiden braucht einen Neustart.
 2. Richte jeden Avatar auf der Seite des Agenten ein (siehe [Einen Avatar einrichten](#set-up-an-avatar)).
-3. Öffne in einem Roleplay- oder Game-Chat **Chat Settings → Agents → Misc Agents** (Chat-Einstellungen → Agenten → sonstige Agenten) und füge den Agenten hinzu.
+3. Öffne in einem Roleplay- oder Game-Chat **Chat-Einstellungen → Agents → Misc Agents** (Chat-Einstellungen → Agenten → sonstige Agenten) und füge den Agenten hinzu.
 
 Ein Avatar erscheint in einem Roleplay-, Visual-Novel- oder Game-Chat, wenn die Agenten eingeschaltet sind und der passende Agent hinzugefügt ist. Er funktioniert mit und ohne Expression Engine. Der Avatar blendet das Ganzkörper-Sprite nicht aus. Schalte es also selbst aus, wenn der Avatar es ersetzt. Avatare stehen dort, wo das Ganzkörper-Sprite stehen würde, und haben dieselbe Größe.
-
-<a id="set-up-an-avatar"></a>
 
 ## Einen Avatar einrichten
 
@@ -32,7 +30,7 @@ Ein Avatar erscheint in einem Roleplay-, Visual-Novel- oder Game-Chat, wenn die 
 
 ### Größe und Position der Avatare in einem Chat ändern
 
-1. Öffne **Chat Settings → Agents** und dann **Avatars**.
+1. Öffne **Chat-Einstellungen → Agents** und dann **Avatars**.
 2. Wähle in der Liste einen Avatar und nutze seinen Größenregler.
 3. Wähle **Arrange** (Anordnen), um Avatare zu verschieben. Zieh sie mit der Maus oder dem Finger, oder fokussiere einen und nutze die Pfeiltasten (halt <kbd>Shift</kbd> gedrückt, um ihn weiter zu verschieben).
 4. Wähle **Done** (Fertig). Die Avatare bleiben dort, wo du sie hingestellt hast, und Klicks gehen wieder an den Chat. **Reset** (Zurücksetzen) stellt jeden Avatar an seinen Platz zurück.
@@ -48,8 +46,6 @@ Importierte Dateien werden geprüft, bevor sie gespeichert werden. Das einzige G
 ### Gruppenchats
 
 Gruppenchats zeigen jedes Mitglied mit einem gespeicherten, eingeschalteten Avatar, dessen Agent an ist, ohne festes Limit. Im Modus **Individual** spricht und reagiert der antwortende Charakter. Im Modus **Merged (Narrator)** steuern Sprecher-Tags und namentlich zugeordnete Dialoge den passenden Charakter. Sind Stimmen an, folgt die Lippensynchronisation dem Charakter, dessen Stimme gerade spielt.
-
-<a id="2d-avatars-pngtuber-sprites-and-mesh-avatars"></a>
 
 ## 2D-Avatare: PNGTuber-Sprites und Mesh-Avatare
 
@@ -94,8 +90,6 @@ Jede Datei wird beim Import geprüft. Eine beschädigte Datei, eine Datei, die z
 
 Mesh-Avatare brauchen WebGL2, das aktuelle Browser mitbringen. Fehlt es oder stoppt der Browser die Grafik, um Arbeitsspeicher zu sparen, zeigt der Avatar stattdessen deine PNGTuber-Einrichtung oder deine Sprites.
 
-<a id="3d-avatars-vrm-models"></a>
-
 ## 3D-Avatare: VRM-Modelle
 
 **3D Avatars** zeigt VRM-Modelle, das Format, das VRoid Studio, das VRM Add-on for Blender und UniVRM für Unity exportieren. Dateien mit VRM 1.0 und VRM 0.x funktionieren beide. Hast du noch kein Modell, [erstelle eines in VRoid Studio](#get-a-3d-model), einer kostenlosen App.
@@ -118,8 +112,6 @@ Hat es nicht funktioniert, nennt der Import den Grund. Die üblichen Ursachen:
 
 Große Modelle laden langsamer, besonders auf Handys.
 
-<a id="mmd-avatars-pmx-models-and-vmd-motions"></a>
-
 ## MMD-Avatare: PMX-Modelle und VMD-Animationen
 
 1. Wähle auf der Seite **3D Avatars** unter **Avatar type** die Option **MMD PMX model**.
@@ -133,8 +125,6 @@ Unterstützt werden PMX-2.0- und kompatible PMX-2.1-Modelle mit PNG-, JPEG-, BMP
 
 MMD-Avatare brauchen WebGL2 und verwenden dieselben Steuerelemente für Pause, Bildrate und Bildausschnitt wie die anderen Avatare. Modelle werden nur aus deiner Engine geladen. Halte dich an die Lizenzen und Bedingungen der Urheber. Beim Import oder Abspielen eines solchen Avatars wird nichts an einen KI-Dienst gesendet.
 
-<a id="glb-and-fbx-avatars-rigged-models"></a>
-
 ## GLB- und FBX-Avatare: geriggte Modelle
 
 1. Wähle auf der Seite **3D Avatars** unter **Avatar type** die Option **GLB or FBX model**.
@@ -145,8 +135,6 @@ Einem einfachen Modell fehlen die VRM-Daten, die seine Knochen benennen. Der Imp
 Die Gesichter stammen aus den Blend Shapes des Modells (Shape Keys oder Morph Targets). Unter **Faces and mouth shapes** werden gängige Namen zugeordnet: Mundformen aus VRoid, VRChat und Oculus (`aa`, `A`, `viseme_aa`, `Fcl_MTH_A`), ein offener Kiefer (`mouthOpen`, `jawOpen`), Gefühle (`happy`, `Joy`, `mouthSmile`) und das Blinzeln (`blink` oder ein linkes und rechtes Paar wie `eyeBlinkLeft` und `eyeBlinkRight` aus ARKit). Prüf die Vorschau und korrigiere falsche Vermutungen. Ein Modell ohne Blend Shapes bewegt trotzdem seinen Körper und nickt beim Sprechen.
 
 Unterstützt werden binäres glTF (`.glb`), in das alles eingebettet ist, sowie FBX 2014 (7.4) oder neuer, binär oder ASCII. Exportiere FBX-Dateien mit eingeschaltetem **Embed Media** (oder **Embed Textures**), sonst erscheint das Modell ohne seine Bilder. Draco-, meshopt- und KTX2-Komprimierung laden nicht, und eine separate `.gltf` mit eigenen Dateien lässt sich nicht verwenden. Ein als `.glb` gespeichertes VRM gehört unter **VRM model**. Die eigenen Animationen des Modells, Physik und Posenbearbeitung werden nicht unterstützt. Halte dich an die Bedingungen des Urhebers. Beim Import oder Abspielen eines solchen Avatars wird nichts an einen KI-Dienst gesendet.
-
-<a id="get-a-3d-model"></a>
 
 ## Ein 3D-Modell besorgen
 
@@ -193,8 +181,6 @@ Ein PNGTuber-Avatar mit Gesichtern für [weitere Gefühle](#pngtuber-sprites) ka
 
 **Gruppenchats.** In einem Individual-Gruppenchat spricht das Mitglied, das gerade antwortet, auch wenn du bei der Nachricht eines Mitglieds swipst. In einem Merged-Gruppenchat steuert ein Sprecher-Tag Dialog und Gesicht dieses Charakters, auch in einem Absatz, der jemand anderen nennt. Namentlich zugeordnete Dialoge folgen ebenfalls ihrem Sprecher. Prosa ohne Sprecher-Tag gehört dem ersten Charakter, den sie nennt, oder dem des Absatzes davor. Solange ein Absatz, der niemanden nennt, noch erscheint, wartet sein Dialog, bis ein Name oder das Ende des Absatzes zeigt, wer spricht. Bei ausgeschaltetem Streaming bewegt in einem Individual-Gruppenchat vorerst nur die Antwort des letzten Mitglieds einen Avatar.
 
-<a id="lip-sync-with-text-to-speech"></a>
-
 ## Lippensynchronisation mit Sprachausgabe
 
 Liest die Sprachausgabe eine Roleplay-Antwort vor, bewegt der Avatar des sprechenden Charakters seinen Mund mit der Stimme. Bei lauten Lauten öffnet sich der Mund weiter, in Pausen schließt er sich, bei Lauten wie „u“ rundet er sich, und bei Lauten wie „s“ zeigt er die Zähne. Um die Lippensynchronisation einzuschalten, richte die Sprachausgabe ein, wie in [Text to Speech (TTS) einrichten](../media/tts-setup.md) beschrieben. Dann funktioniert sie mit **Auto-play** (automatische Wiedergabe) und mit der Schaltfläche **Speak** (Vorlesen) an einer Nachricht, auch im Visual-Novel-Layout.
@@ -217,13 +203,9 @@ Einzelheiten:
 
 Die Lippensynchronisation ändert nichts daran, wie die Stimme abgespielt wird. Marinara liest eine separate Kopie jedes Clips, um den Mund zu takten. Die Wiedergabe funktioniert also wie bisher, auch in Safari und auf iPhone und iPad. Beginnt der erste Clip, bevor das Timing bereit ist, bewegt sein Text den Mund, bis das Timing der Stimme übernimmt. Kann dein Browser einen Clip nicht lesen, läuft die Stimme trotzdem, und nur der Mund folgt ihr nicht mehr.
 
-<a id="making-an-avatar-from-a-sprite"></a>
-
 ## Einen Avatar aus einem Sprite erstellen
 
 Wähle auf der Seite **2D Avatars** einen Charakter oder eine Persona und nutze dann **Make an avatar from a sprite** (Avatar aus einem Sprite erstellen). Das funktioniert mit den Sprites, die der Charakter oder die Persona bereits hat. Dein Avatar bleibt unverändert, bis du ein Ergebnis speicherst. Du kannst es also so oft versuchen, wie du willst.
-
-<a id="faces-from-the-avatar"></a>
 
 ### Gesichter aus dem Avatar
 
@@ -237,8 +219,6 @@ Wähle auf der Seite **2D Avatars** einen Charakter oder eine Persona und nutze 
 Unter **Gesichter aus dem Avatar erstellen** zählt etwa `Faces saved: 24 of 29. Missing: Love, Relief, Confusion, Fear, Realization.` deine gespeicherten Sprites und stimmt auch beim späteren Zurückkehren. Ein Gesicht zählt bei passendem Sprite-Namen in irgendeinem Ordner, etwa `happy`, `Happy` oder `happy_2`. Ein anderer Name wie `joy` lässt happy weiterhin fehlen. Nach einem vorzeitigen Abbruch öffnet **Fehlende Gesichter erstellen** den Ersteller mit nur den fehlenden Gesichtern. **Fehlende Gesichter** wählt nie bereits gespeicherte.
 
 Ist der Avatar bereits gespeichert, wird jedes neue Gesicht zum Gesicht des Gefühls, für das es gezeichnet wurde, auch wenn du es umbenannt hast. Andere Sprites bleiben erhalten. Ein neu erstelltes Gesicht beginnt ohne Bilder zum Blinzeln und Sprechen, weil die alten nicht dazu passen würden. Erstelle neue unter [Bilder zum Blinzeln und Sprechen](#blink-and-talk-pictures). Ein Import aus PNGTuber Plus behält seine eigenen Gesichter.
-
-<a id="blink-and-talk-pictures"></a>
 
 ### Bilder zum Blinzeln und Sprechen
 
@@ -303,8 +283,6 @@ Ein Charakter oder eine Persona kann die eigenen Ausdrucks-Sprites ganz ohne Zei
 1. Erstelle den Charakter in VRoid Studio. Seine Gesichter, Mundformen und das Blinzeln sind Standard-VRM-Ausdrücke und werden deshalb automatisch gefunden.
 2. Exportiere ihn als VRM (1.0 oder 0.0). Trag die Angaben und Bedingungen des Modells ein, wenn danach gefragt wird.
 3. Öffne **3D Avatars** unter **Agents**, wähle den Charakter oder die Persona und dann **Import VRM**.
-
-<a id="blender-with-the-vrm-add-on-for-blender"></a>
 
 ### Blender mit dem VRM Add-on for Blender
 

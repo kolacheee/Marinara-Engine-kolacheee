@@ -22,7 +22,7 @@ Roleplay(角色扮演) 聊天会在消息后面铺一整张场景图。背景可
 1. 打开这个聊天，再打开 **Settings → Appearance → Backgrounds**(设置 → 外观 → 背景)。
 2. 在 **Chat Background** 下面，点击 **Browse library**(浏览背景库)，选一张图片。
 
-它只改变这一个聊天。想换回默认背景，点击 **Chat Background** 旁边的 **Remove**(移除)。也可以在聊天里的 **Chat Settings → Background**(聊天设置 → 背景) 中挑选。还没有图片？见[导入背景](../appearance/chat-backgrounds.md#import-a-background)。
+它只改变这一个聊天。想换回默认背景，点击 **Chat Background** 旁边的 **Remove**(移除)。也可以在聊天里的 **Chat settings → Background**(聊天设置 → 背景) 中挑选。还没有图片？见[导入背景](../appearance/chat-backgrounds.md#import-a-background)。
 
 ## 自己制作天气或时段版本
 
@@ -34,12 +34,18 @@ Roleplay(角色扮演) 聊天会在消息后面铺一整张场景图。背景可
 
 Illustrator 的图像连接会以原图为基础重绘，图库图片也支持，聊天随后显示新版本。它会保存到背景库，之后可以直接复用，不必再次生成。若该版本已经存在，就立即显示。图像连接必须支持以图片为起点。
 
+### 用自己的图片作为变体
+
+没有图像连接，或者已经有夜景图？按上面的方法选择**天气**和**时段**，然后点击**上传版本**并选择文件。Marinara 会以变体名称将它保存在原图旁边，并显示出来。之后故事里每逢这种天气或时段，就会切换到它，和重绘的变体一样。再次为相同天气和时段上传，会替换原来的变体。
+
+没有能重绘图片的图像连接时，**生成版本**会保持灰色；未选择天气或时段时，**上传版本**会保持灰色。
+
 ## 让 Background 智能体挑选背景
 
 **Background** 智能体会在每次回复之后运行。它读取场景，从你所有的背景里挑出最贴合的一张。它只挑已有的图片；想绘制新图，用 Illustrator。
 
-1. 打开 Roleplay 聊天，用滑块按钮打开 **Chat Settings**(聊天设置)。
-2. 打开 **Agents**(智能体)，开启 **Enable Agents**(启用智能体)。
+1. 打开 Roleplay 聊天，再打开右上角的 **Chat settings**(聊天设置)。
+2. 打开 **Agents**(智能体)，开启 **Enable agents**(启用智能体)。
 3. 添加 **Background** 智能体。
 
 之后，背景会随故事地点自动切换。智能体读取的是文字，而非图片，因此会根据以下信息选择：
@@ -58,7 +64,7 @@ Illustrator 的图像连接会以原图为基础重绘，图库图片也支持�
 
 想让一个地点始终保持同样的样子，就用这个功能：John 的卧室始终显示 `john-bedroom`，你自己的卧室始终显示 `my-bedroom`。故事来到固定了背景的地点时，就会显示对应图片，不管 Background 智能体原本会选哪张。
 
-1. 用聊天里的滑块按钮打开 **Chat Settings**，再打开 **Background**。
+1. 打开右上角的 **Chat settings**，再打开 **Background**。
 2. 在 **Pinned places**(固定背景的地点) 下点击 **Add place**(添加地点)。
 3. 点击空白图片，选择背景。按故事里的写法输入地点，例如 `John's bedroom`。
 4. 可选：在下面添加故事可能用到的其他名称，用逗号分隔，例如 `John's room, the master bedroom`。
@@ -92,13 +98,13 @@ Illustrator 的图像连接会以原图为基础重绘，图库图片也支持�
 
 之后，图片的标签按钮会显示 **Background:**(背景：) 和对应地点。点击它可以 **Edit places**(编辑地点) 或 **Remove background tag**(移除背景标签)。
 
-在有这个角色的聊天里，**Chat Settings → Background** 会在 **From character and persona galleries**(来自角色和用户角色图库) 下列出这些图片。点击一张即可使用。标有地点的图片也会像固定背景一样生效，列在 **Pinned places** 下，并标注“In John's gallery, follows them into every chat”。同一地点既有聊天里设置的固定背景，又有图库图片时，聊天里的固定背景优先。
+在有这个角色的聊天里，**Chat settings → Background** 会在 **From character and persona galleries**(来自角色和用户角色图库) 下列出这些图片。点击一张即可使用。标有地点的图片也会像固定背景一样生效，列在 **Pinned places** 下，并标注“In John's gallery, follows them into every chat”。同一地点既有聊天里设置的固定背景，又有图库图片时，聊天里的固定背景优先。
 
 ### 把聊天图片移入角色图库
 
 Illustrator 在某个聊天里绘制的背景，可以永久归到角色名下：
 
-1. 在聊天里打开 **Chat Settings → Gallery**(聊天设置 → 图库)。
+1. 在聊天里打开 **Chat settings → Gallery**(聊天设置 → 图库)。
 2. 点击图片上的人形按钮（**Add to a character's or persona's gallery**(添加到角色或用户角色的图库)），选择它属于谁。
 
 背景标签和地点会一起保留。图片不会复制一份，删除聊天后也会留在角色的图库里。以 **Marinara Native** 格式导出角色时，这些标签也会保留。

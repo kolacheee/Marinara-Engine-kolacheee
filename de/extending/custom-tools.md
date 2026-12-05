@@ -4,11 +4,11 @@ Ein eigenes Tool (auch Function genannt) lässt die KI mitten im Chat eine klein
 
 Function Calling bedeutet, dass die KI die App bittet, eine Aktion auszuführen, und das Ergebnis dann in ihrer Antwort verwendet. Marinara bringt bereits eingebaute Tools mit, etwa Würfelwürfe, die Lorebook-Suche und Änderungen am Spielzustand. Deine eigenen Tools arbeiten daneben. Ein eigenes Tool hängt nicht an einer Charakterkarte. Du schaltest es für einen Chat ein oder hängst es an einen Agenten (einen Helfer, der neben deinem Chat mitläuft).
 
-> **Hinweis:** Tools brauchen eine Verbindung, die sie unterstützt. Abonnement-Verbindungen von Claude und Grok ignorieren Tool-Definitionen, deshalb zeigt **Chat Settings** (Chat-Einstellungen) bei ihnen einen Hinweis und deaktiviert die Tool-Bedienelemente. Textbefehle und Würfel-Tags funktionieren weiterhin.
+> **Hinweis:** Tools brauchen eine Verbindung, die sie unterstützt. Abonnement-Verbindungen von Claude und Grok ignorieren Tool-Definitionen, deshalb zeigt **Chat-Einstellungen** bei ihnen einen Hinweis und deaktiviert die Tool-Bedienelemente. Textbefehle und Würfel-Tags funktionieren weiterhin.
 
 ## Ein Tool erstellen
 
-Bevor du anfängst: Deine Tools liegen auf der Seite **Custom tools** (eigene Tools). Öffne **Library → Custom tools** (Bibliothek → eigene Tools). Links werden deine Tools aufgelistet, rechts bearbeitest du das ausgewählte. Du kannst ein Tool auch aus einem Chat heraus über **Chat Settings → Function Calling → Add Functions → New Custom Function** (Chat-Einstellungen → Funktionsaufrufe → Funktionen hinzufügen → neue eigene Funktion) anlegen. Im klassischen Layout liegen Tools im Panel **Presets**, im Bereich **Functions** (Funktionen) mit dem Schraubenschlüssel-Symbol. Öffnest du Marinara von einem anderen Gerät aus, speichere zuerst das Admin-Secret unter **Settings → Advanced → Security** (Einstellungen → Erweitert → Sicherheit). Es muss mit `ADMIN_SECRET` auf dem Server übereinstimmen; siehe [Referenz zur Server-Konfiguration](../CONFIGURATION.md).
+Bevor du anfängst: Deine Tools liegen auf der Seite **Custom tools** (eigene Tools). Öffne **Library → Custom tools** (Bibliothek → eigene Tools). Links werden deine Tools aufgelistet, rechts bearbeitest du das ausgewählte. Du kannst ein Tool auch aus einem Chat heraus über **Chat-Einstellungen → Funktionsaufrufe → Funktionen hinzufügen → Neue eigene Funktion** anlegen. Im klassischen Layout liegen Tools im Panel **Presets**, im Bereich **Functions** (Funktionen) mit dem Schraubenschlüssel-Symbol. Öffnest du Marinara von einem anderen Gerät aus, speichere zuerst das Admin-Secret unter **Settings → Advanced → Security** (Einstellungen → Erweitert → Sicherheit). Es muss mit `ADMIN_SECRET` auf dem Server übereinstimmen; siehe [Referenz zur Server-Konfiguration](../CONFIGURATION.md).
 
 Für einen ersten Versuch wähle **Static Result**: Dieser Typ braucht sonst nichts.
 
@@ -144,26 +144,26 @@ So kann ein Tool sein Ergebnis anpassen, ohne dass die KI all diese Daten überg
 
 Ein Tool zu erstellen bringt die KI noch nicht dazu, es zu nutzen. Du schaltest die Tool-Nutzung außerdem für den Chat ein.
 
-1. Öffne einen Chat und dann **Chat Settings**.
+1. Öffne einen Chat und dann **Chat-Einstellungen**.
 2. Öffne den Bereich **Function Calling** (Funktionsaufrufe) mit dem Schraubenschlüssel-Symbol.
-3. Schalte **Enable Tool Use** (Tool-Nutzung aktivieren) ein. Die Beschreibung dazu lautet **Allow AI to call functions (dice rolls, game state, etc.)**. In einem neuen Chat ist die Option aus.
+3. Schalte **Modell darf Tools nutzen** ein. Die Beschreibung dazu lautet **Allow AI to call functions (dice rolls, game state, etc.)**. In einem neuen Chat ist die Option aus.
 4. Prüfe, ob es funktioniert: Frag die KI etwas, das dein Tool beantwortet, beim Beispiel `store_hours` etwa „Wie sind eure Öffnungszeiten?“. Die Antwort sollte den Text des Tools verwenden.
 
-Ist **Enable Tool Use** eingeschaltet und darunter nichts hinzugefügt, kann der Chat jedes global aktivierte Tool verwenden, das er unterstützt: die eingebauten Tools und jedes eigene Tool, dessen Schalter unter **Library → Custom tools** eingeschaltet ist. Game-Chats brauchen für `search_lorebook` zusätzlich **Let the GM search lore** (GM im Weltwissen suchen lassen).
+Ist **Modell darf Tools nutzen** eingeschaltet und darunter nichts hinzugefügt, kann der Chat jedes global aktivierte Tool verwenden, das er unterstützt: die eingebauten Tools und jedes eigene Tool, dessen Schalter unter **Library → Custom tools** eingeschaltet ist. Game-Chats brauchen für `search_lorebook` zusätzlich **Let the GM search lore** (GM im Weltwissen suchen lassen).
 
-> **Hinweis:** Einige eingebaute Tools bleiben aus, bis du sie anhakst, auch wenn **Tool-Nutzung aktivieren** eingeschaltet ist. Dazu gehört `web_fetch`, weil die KI damit selbst wählen kann, welche Webadresse sie liest. Bei den Spotify-Tools ist es genauso.
+> **Hinweis:** Einige eingebaute Tools bleiben aus, bis du sie anhakst, auch wenn **Modell darf Tools nutzen** eingeschaltet ist. Dazu gehört `web_fetch`, weil die KI damit selbst wählen kann, welche Webadresse sie liest. Bei den Spotify-Tools ist es genauso.
 
 So begrenzt du einen Chat auf eine Auswahl:
 
-1. Klick auf **Add Functions** (Funktionen hinzufügen). Eine Auswahl öffnet sich, mit einem Suchfeld, das nur Tool-Namen durchsucht.
+1. Klick auf **Funktionen hinzufügen**. Eine Auswahl öffnet sich, mit einem Suchfeld, das nur Tool-Namen durchsucht.
 2. Hake die gewünschten Tools an. Die Liste mischt eingebaute und eigene Tools.
-3. Klick auf **Add Selected** (ausgewählte hinzufügen).
+3. Klick auf **Auswahl hinzufügen**.
 
-Sobald du Tools hinzugefügt hast, funktionieren in diesem Chat nur noch diese. **New Custom Function** (neue eigene Funktion) in der Auswahl springt in den Tool-Editor.
+Sobald du Tools hinzugefügt hast, funktionieren in diesem Chat nur noch diese. **Neue eigene Funktion** in der Auswahl springt in den Tool-Editor.
 
 Game-Chats können eine separate Verbindung für die Tool-Planung verwenden. Kosten und Verhalten erklärt [Optionale Tool-Planung und Lorebook-Suche](../game/getting-started.md#optional-tool-planning-and-lore-searches).
 
-Wenn es nicht funktioniert hat: Prüfe, ob **Enable Tool Use** eingeschaltet ist, ob das Tool in der Liste des Chats steht, falls du bestimmte Tools hinzugefügt hast, und ob der Schalter des Tools unter **Library → Custom tools** eingeschaltet ist. Eine klarere **Description** und klarere Parameterbeschreibungen helfen der KI zu entscheiden, wann sie das Tool aufruft.
+Wenn es nicht funktioniert hat: Prüfe, ob **Modell darf Tools nutzen** eingeschaltet ist, ob das Tool in der Liste des Chats steht, falls du bestimmte Tools hinzugefügt hast, und ob der Schalter des Tools unter **Library → Custom tools** eingeschaltet ist. Eine klarere **Description** und klarere Parameterbeschreibungen helfen der KI zu entscheiden, wann sie das Tool aufruft.
 
 ## Tools an einen Agenten hängen
 
@@ -173,7 +173,7 @@ Du kannst ein Tool auch einem Agenten statt einem Chat geben.
 2. Öffne seine Gruppe **Tools / Function Calling**.
 3. Schalte die Tools ein, die dieser Agent nutzen darf.
 
-**Enable Tool Use** im Bereich **Function Calling** des Chats musst du trotzdem einschalten. Die Fußzeile des Agenten-Editors erinnert dich daran. Mehr zu Agenten allgemein findest du unter [Eigene Agenten erstellen](../agents/custom-agents.md).
+**Modell darf Tools nutzen** im Bereich **Function Calling** des Chats musst du trotzdem einschalten. Die Fußzeile des Agenten-Editors erinnert dich daran. Mehr zu Agenten allgemein findest du unter [Eigene Agenten erstellen](../agents/custom-agents.md).
 
 ## Tools exportieren und importieren
 

@@ -127,7 +127,7 @@ Marinara 可以在运行它的电脑上按计划自动创建完整备份。
 2. 打开你使用的每个账号，填写其 API 密钥并保存。参见 [连接 AI 服务商](../connections/connecting-to-a-provider.md)。
 3. 在每个使用 webhook 链接的自定义工具上重新填写该链接。
 
-一些带有地址或密钥的聊天设置（Discord、DeepL、Intiface）也会变回空白。请在每个聊天的 **Chat Settings**(聊天设置) 里重新填写。
+一些带有地址或密钥的聊天设置（Discord、DeepL、Intiface）也会变回空白。请在每个聊天的 **Chat settings**(聊天设置) 里重新填写。
 
 导入不会清空同一安装实例中你已经设好的密钥。
 

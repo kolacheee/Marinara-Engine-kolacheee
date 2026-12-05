@@ -1,6 +1,6 @@
 # 功能开关
 
-部分服务器行为是可选的。所有开关初始都关闭，因此没有人开启这些开关的服务器会保持原有行为。它们位于 **Settings**(设置) 的不同位置：
+部分服务器行为是可选的。除了 **恢复已删除的聊天消息** 默认开启、让删除的消息可以通过 **撤销** 找回以外，所有开关初始都关闭。它们位于 **Settings**(设置) 的不同位置：
 
 - **Stable lorebook picks**(稳定的世界书抽选)、**Lorebook activation stats**(世界书激活统计) 和 **Vectors on for new lorebooks**(新世界书默认开启向量)：**Settings → Advanced → Lorebooks**(设置 → 高级 → 世界书)。
 - **Retry failed provider calls**(重试失败的服务商调用)：**Settings → Advanced → Timeouts & Retries**(设置 → 高级 → 超时与重试)。
@@ -17,14 +17,15 @@
 | **Stable lorebook picks**(固定世界书选择) | `stableLorebookGroupPicks` | 关闭 | `LOREBOOK_STABLE_GROUP_WINNERS` |
 | **Retry failed provider calls**(重试失败的服务商调用) | `providerRetry` | 关闭 | `PROVIDER_RETRY_TRANSIENT_ERRORS` |
 | **Lorebook activation stats**(世界书激活统计) | `usageAndActivationStats` | 关闭 | 无 |
-| **Recover deleted chat messages**(恢复已删除的聊天消息) | `messageTrash` | 关闭 | 无 |
+| **Recover deleted chat messages**(恢复已删除的聊天消息) | `messageTrash` | 开启 | 无 |
 | **Vectors on for new lorebooks** | `newLorebookVectors` | 关闭 | `LOREBOOK_NEW_BOOK_VECTORS` |
+| **加权 Shuffle** | `weightedShuffle` | 关闭 | 无 |
 
 在设置中搜索开关名称即可找到它。
 
 ## 设置存储位置
 
-所有开关一起保存在应用设置 `features` 中，内容是布尔值组成的 JSON 对象。只保存不同于默认值的项。缺失键、空对象或无法读取的值都表示默认状态：全部关闭。
+所有开关一起保存在应用设置 `features` 中，内容是布尔值组成的 JSON 对象。只保存不同于默认值的项。缺失键、空对象或无法读取的值都表示默认状态：除了 **恢复已删除的聊天消息** 以外，全部关闭。
 
 服务器在内存中保留副本，因此服务商调用、世界书扫描等高频路径无需额外读取。通过 Settings 保存或以其他方式写入 `features` 行，都会立即刷新副本。
 
@@ -60,7 +61,7 @@ API 是 `GET` 和 `PUT /api/app-settings/features`。`PUT` 替换整个对象，
 
 设置键：`messageTrash`。没有环境变量。
 
-开启：删除的聊天消息会进入聊天搜索里的 **Trash**(回收站) 选项卡。30 天内可以在那里用 **Restore**(恢复) 找回；超过 30 天就会被永久删除。Game 消息和回滚造成的删除仍然是永久的。
+开启（默认）：删除的聊天消息会进入聊天搜索里的 **Trash**(回收站) 选项卡，**已移至回收站** 提示中会提供 **撤销**。30 天内可以在回收站选项卡里用 **Restore**(恢复) 找回；超过 30 天就会被永久删除。Game 消息和回滚造成的删除仍然是永久的。
 
 关闭：删除的消息会立即移除。
 
@@ -74,11 +75,19 @@ API 是 `GET` 和 `PUT /api/app-settings/features`。`PUT` 替换整个对象，
 
 它只决定创建时没有指定该设置的世界书的初始值：通过 **Create lorebook**(创建世界书) 创建的世界书（这里会显示开关，可以为这本书单独修改）、导入文件没有自带设置的世界书，以及 Game Mode 或 Lorebook Keeper 创建的世界书。已有世界书保留各自的设置。Professor Mari 创建的世界书本来就默认开启 **Vectors**。
 
+### 加权 Shuffle
+
+设置键：`weightedShuffle`。没有对应的环境变量。
+
+开启：Shuffle 池中的每个模型都有权重，权重越高，被选中的频率就越高。权重输入框显示在聊天模型选择器的 Shuffle 列表中，位于各模型旁。见[让某些模型更常被选中](../connections/organizing-connections.md#pick-some-models-more-often)。
+
+关闭：池中每个模型被选中的概率相同，和以前一样。已保存的权重会保留。
+
 ## 优先级
 
 1. **环境变量。**只要设置了开关对应变量，无论开启还是关闭都优先于已保存开关。Settings 显示锁定状态及变量名。空值视为未设置。
 2. **已保存开关。**Settings > Advanced > Lorebooks 中保存的值。
-3. **默认值。**关闭。
+3. **默认值。**关闭，只有 **恢复已删除的聊天消息** 默认开启。
 
 | 变量 | 控制项 | 值 |
 | --- | --- | --- |

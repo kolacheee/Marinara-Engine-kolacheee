@@ -12,7 +12,7 @@ C'est toujours l'application qui se charge du dessin. Ton thème ne dessine rien
 
 ### À l'intérieur, la météo reste dehors
 
-Quand l'histoire se déroule à l'intérieur, par exemple dans une auberge, une chambre ou une pièce de World Maps, l'application ne fait pas pleuvoir sur tout l'écran. Elle ne garde que la couleur de la météo et le flash des éclairs, et la pièce reste au sec. L'application détermine si la scène est à l'intérieur à partir du lieu de World State ("Tideglass Inn, Brinewatch") ou du type de lieu de World Maps. Quand elle ne peut pas le déterminer, la météo s'affiche comme d'habitude. Avec **Weather Versions of Backgrounds** (versions météo des arrière-plans) activé (voir [Versions météo des arrière-plans](../media/scene-backgrounds.md#weather-versions-of-backgrounds)), l'image d'arrière-plan montre elle-même la pluie sur les fenêtres, et la météo animée revient, dessinée uniquement sur les vitres. Le style météo de ton thème s'y applique aussi.
+Quand l'histoire se déroule à l'intérieur, par exemple dans une auberge, une chambre ou une pièce de World Maps, l'application ne fait pas pleuvoir sur tout l'écran. Elle ne garde que la couleur de la météo et le flash des éclairs, et la pièce reste au sec. L'application détermine si la scène est à l'intérieur à partir du lieu de World State ("Tideglass Inn, Brinewatch") ou du type de lieu de World Maps. Quand elle ne peut pas le déterminer, la météo s'affiche comme d'habitude. Avec **Variantes météo des arrière-plans** activé (voir [Versions météo des arrière-plans](../media/scene-backgrounds.md#weather-versions-of-backgrounds)), l'image d'arrière-plan montre elle-même la pluie sur les fenêtres, et la météo animée revient, dessinée uniquement sur les vitres. Le style météo de ton thème s'y applique aussi.
 
 ### La météo sans thème
 
@@ -23,7 +23,7 @@ Voici une nuit pluvieuse sans thème : de fines traînées pâles sur un voile b
 Tu n'as pas besoin d'attendre qu'il pleuve dans l'histoire. Tu peux régler toi-même la météo.
 
 1. Ouvre **Library → Settings → Appearance** (Bibliothèque → Paramètres → Apparence), puis vérifie que **Dynamic weather effects** (effets météo dynamiques) est activé (sous **Effects** (effets)) et que **Reduce Ambient Animations & Effects** (réduire les animations et effets d'ambiance) est désactivé.
-2. Ouvre un chat Roleplay, puis **Chat Settings → Agents** (Paramètres du chat → Agents) et active **World State**.
+2. Ouvre un chat Roleplay, puis **Réglages du chat → Agents** (Paramètres du chat → Agents) et active **World State**.
 3. Ouvre le tracker **World State**. Sur ordinateur, il se trouve dans le Tracker Panel. Sur téléphone, touche le bouton **World State**.
 4. Clique sur la valeur **Weather** (météo) et saisis un mot décrivant la météo, comme `heavy rain`. Clique sur **Time** (heure) et saisis `night`.
 5. La météo démarre aussitôt. Le chat possède maintenant son propre onglet dans la barre supérieure.
@@ -285,6 +285,7 @@ Ton thème modifie l'apparence de la météo, jamais son affichage :
 - **Reduced paint effects** (effets visuels réduits) supprime le voile et les lueurs, et dessine moins de particules.
 - **Theme art strength** (intensité des illustrations du thème) estompe ta météo comme ton arrière-plan, tandis que **High contrast** (contraste élevé) la garde discrète.
 - La météo se met en pause lorsqu'un panneau, un éditeur ou Mari recouvre le chat, afin d'économiser la batterie.
+- Sur un appareil lent, la météo réduit progressivement ses effets au lieu de ralentir l'application : d'abord moins de particules, puis un canevas plus petit et plus lent, puis une image fixe. Les téléphones et les tablettes commencent un cran en dessous. L'appareil garde ce réglage en mémoire pendant une journée. Il ne désactive jamais la météo ; cela reste ton choix, et tes couleurs et tes images s'appliquent à chaque niveau.
 
 ## Si cela n'a pas fonctionné
 

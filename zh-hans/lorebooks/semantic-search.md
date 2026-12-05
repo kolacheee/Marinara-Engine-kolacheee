@@ -24,7 +24,7 @@
 
 想通过另一个账号的密钥和地址发送嵌入请求，就在 **Embedding provider**(嵌入服务商) 下选择那个账号。默认是 **Same as this provider**(与此服务商相同)。如果所选账号有自己的嵌入模型，Marinara 就用它；否则使用这里填写的模型名称。
 
-方案二：使用内置模型。它在你的电脑上运行，不需要 API 密钥，在选择器里叫 **Built-in model**(内置模型)。下载之后它才会出现，在 Lite 版本里则会隐藏。见[内置模型设置](../connections/local-model.md)。
+方案二：使用内置模型。它在你的电脑上运行，不需要 API 密钥，在选择器里叫 **Built-in model**(内置模型)。下载之后它才会出现，在 Lite 版本里则会隐藏。见[Sidecar 设置](../connections/local-model.md)。
 
 想把某个来源设为所有没有自己设置的账号的默认来源，就打开 **Connections**，在 **Embeddings**(嵌入) 这项工作里选它。账号自己的设置仍然优先。默认选项 **Marinara's own search**(Marinara 自带的搜索) 会保留内置模型作为后备。
 
@@ -32,7 +32,7 @@
 
 新建的世界书默认关闭语义搜索。
 
-1. 打开这本世界书，停在 **Overview**(总览) 选项卡。
+1. 打开世界书，点击**世界书设置**（经典布局中的 **Overview**(总览) 选项卡）。
 2. 打开 **Vectors**。开启时，条目也能按含义被找到。关闭时，关键词照常工作，这本世界书也不会被向量化。
 
 **Vectors** 关闭时，面板会显示“Semantic search is disabled by the lorebook-level Vectors toggle.”
@@ -47,7 +47,7 @@
 
 ## Semantic search (embeddings) 面板
 
-打开 **Vectors** 之后，**Overview** 选项卡上会出现这个面板，包含以下设置。
+开启 **Vectors** 后，面板会出现在**世界书设置**（经典布局中的 **Overview** 选项卡）里，包含以下设置。
 
 | 设置 | 作用 | 默认 | 取值范围 |
 | --- | --- | --- | --- |
@@ -82,5 +82,5 @@
 
 - [世界书总览](overview.md)
 - [连接 AI 服务商](../connections/connecting-to-a-provider.md)
-- [内置模型设置](../connections/local-model.md)
+- [Sidecar 设置](../connections/local-model.md)
 - [知识源：Knowledge Retrieval 与 Knowledge Router 智能体](../agents/knowledge-sources.md)

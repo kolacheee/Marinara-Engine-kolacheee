@@ -14,9 +14,9 @@ Z panelu **Presets** (presety):
 2. W panelu **Presets** znajdź wiersz presetu. Na komputerze najedź kursorem na wiersz, żeby pokazać jego przyciski.
 3. Kliknij przycisk **Assign to chat** (przypisanie do czatu) z ptaszkiem. Ptaszek pokazuje, że preset jest w użyciu. Kliknij przycisk ponownie, żeby cofnąć przypisanie.
 
-Z **Chat Settings** (ustawienia czatu):
+Z **Ustawienia czatu**:
 
-1. Otwórz czat, a potem **Chat Settings**.
+1. Otwórz czat, a potem **Ustawienia czatu**.
 2. Znajdź **Prompt Preset** (preset promptu) i wybierz preset z listy rozwijanej.
 
 Jeśli preset ma zmienne, otwiera się okno **Configure Preset Variables** (konfiguracja zmiennych presetu). Zobacz [Zmienne presetu](preset-variables.md). Przełączenie na inny preset kasuje wcześniejsze wybory zmiennych.
@@ -49,7 +49,7 @@ Skrypty regex mają własną stronę, [Biblioteka → Skrypty regex](../extendin
 
 ## W układzie klasycznym: panel Presets
 
-Panel ma cztery zakładki: **Prompty**, **Regexy**, **Narzędzia** i **Profile**. Każda ma u góry ten sam rząd przycisków i pole wyszukiwania. W zakładce **Prompty** użyj **Utwórz preset**, żeby utworzyć preset, **Importuj preset**, żeby wczytać plik `.json`, albo **Zaznacz presety**, żeby wyeksportować lub usunąć kilka naraz; **Zaznacz wszystkie presety** zaznacza każdy preset widoczny w wynikach wyszukiwania. Zakładka **Regexy** zawiera skrypty regex; zobacz [Skrypty regex](../extending/regex-scripts.md#manage-your-scripts). Zakładka **Narzędzia** zawiera własne narzędzia; zobacz [Własne narzędzia](../extending/custom-tools.md). Zakładka **Profile** zawiera profile ustawień czatu; zobacz [Profile ustawień](../chats/settings-profiles.md#the-profiles-tab).
+Panel ma cztery zakładki: **Prompty**, **Regexy**, **Narzędzia** i **Konfiguracje czatu**. Każda ma u góry ten sam rząd przycisków i pole wyszukiwania. W zakładce **Prompty** użyj **Utwórz preset**, żeby utworzyć preset, **Importuj preset**, żeby wczytać plik `.json`, albo **Zaznacz presety**, żeby wyeksportować lub usunąć kilka naraz; **Zaznacz wszystkie presety** zaznacza każdy preset widoczny w wynikach wyszukiwania. Zakładka **Regexy** zawiera skrypty regex; zobacz [Skrypty regex](../extending/regex-scripts.md#manage-your-scripts). Zakładka **Narzędzia** zawiera własne narzędzia; zobacz [Własne narzędzia](../extending/custom-tools.md). Zakładka **Konfiguracje czatu** zawiera konfiguracje czatu; zobacz [Konfiguracje czatu](../chats/settings-profiles.md#the-chat-setups-tab).
 
 - Pole **Search presets** (wyszukiwanie presetów) filtruje listę.
 - Menu sortowania oferuje opcje **Manual order** (kolejność ręczna), **A-Z**, **Z-A**, **Newest**, **Oldest**, **Najwięcej tokenów** i **Najmniej tokenów**. Rozmiar obejmuje własny tekst włączonych sekcji, czyli instrukcje, które preset zawsze wysyła. Sekcje znacznikowe, takie jak postać, lorebook i historia czatu, są wypełniane osobno dla każdego czatu i nie są wliczane. Każdy wiersz pokazuje szacowaną liczbę tokenów. Przy **Manual order** przeciągnij wiersz albo naciśnij <kbd>Alt</kbd>+<kbd>Up</kbd> lub <kbd>Alt</kbd>+<kbd>Down</kbd> na zaznaczonym wierszu. Na ekranie dotykowym naciśnij i przytrzymaj wiersz, żeby go podnieść.
@@ -93,7 +93,7 @@ Preset może przenosić styl historii, poziom przemocy i granice treści do tryb
 3. Opcjonalnie: wpisz **Granice treści**, po jednej w wierszu.
 4. Kliknij **Zapisz**.
 
-Gdy wybierzesz preset dla gry w kreatorze konfiguracji albo w **Ustawienia czatu → Preset promptu**, gra przejmuje styl historii i przemoc presetu. Granice presetu są dodawane do granic, które gra już ma, więc żadne własne granice gry nie znikają. Późniejsze zmiany presetu nie zmieniają gier, które już go wybrały. Ustawienie jest zachowywane przy duplikowaniu, eksporcie i imporcie presetu.
+Gdy wybierzesz preset dla gry na stronie konfiguracji albo w **Ustawienia czatu → Preset promptu**, gra przejmuje styl historii i przemoc presetu. Granice presetu są dodawane do granic, które gra już ma, więc żadne własne granice gry nie znikają. Późniejsze zmiany presetu nie zmieniają gier, które już go wybrały. Ustawienie jest zachowywane przy duplikowaniu, eksporcie i imporcie presetu.
 
 #### Ustawienia historii gry
 
@@ -104,9 +104,22 @@ Preset może przenosić styl historii, poziom przemocy i granice treści do tryb
 3. Opcjonalnie: wpisz **Granice treści**, po jednej w wierszu.
 4. Kliknij **Zapisz**.
 
-Gdy wybierzesz preset dla gry w kreatorze konfiguracji albo w **Ustawienia czatu → Preset promptu**, gra przejmuje styl historii i przemoc presetu. Granice presetu są dodawane do granic, które gra już ma, więc żadne własne granice gry nie znikają. Późniejsze zmiany presetu nie zmieniają gier, które już go wybrały. Ustawienie jest zachowywane przy duplikowaniu, eksporcie i imporcie presetu.
+Gdy wybierzesz preset dla gry na stronie konfiguracji albo w **Ustawienia czatu → Preset promptu**, gra przejmuje styl historii i przemoc presetu. Granice presetu są dodawane do granic, które gra już ma, więc żadne własne granice gry nie znikają. Późniejsze zmiany presetu nie zmieniają gier, które już go wybrały. Ustawienie jest zachowywane przy duplikowaniu, eksporcie i imporcie presetu.
 
-Wbudowany **Marinara's Universal Preset** dostarcza tekst promptu, ale żadnych parametrów generowania. Jego starsze zapisane ustawienia próbkowania, rozumowania, formatowania i tokenów są ignorowane, a zamiast nich obowiązują ustawienia twojego konta, nadpisania czatu i wartości domyślne aplikacji. Aby go dostosować, utwórz edytowalną kopię.
+## Edycja Marinara's Universal Preset
+
+**Marinara's Universal Preset** to wbudowany preset, oznaczony jako **Wbudowany** w panelu **Presety**. Otwórz go i edytuj tak jak każdy inny preset. Twoje zmiany pozostają po aktualizacji aplikacji Marinara Engine.
+
+Aby cofnąć zmiany, przywróć wersję wbudowaną:
+
+1. Otwórz preset. Gdy różni się od wersji wbudowanej, na górnym pasku pojawia się ikona okrągłej strzałki (podpowiedź **Przywróć domyślne**).
+2. Kliknij ją, a potem **Przywróć domyślne**, aby potwierdzić. Zapisane i niezapisane zmiany presetu zostają zastąpione.
+
+Usunięcie presetu z panelu **Presety** również przywraca jego wartości domyślne zamiast go usuwać, więc czaty, które go używają, zachowują go.
+
+Gdy aktualizacja przynosi nową wersję presetu, Marinara stosuje ją tylko wtedy, gdy preset nie był edytowany. W przeciwnym razie twoje zmiany pozostają, a **Przywróć domyślne** wczytuje nową wersję.
+
+Preset dostarcza tekst promptu, ale żadnych parametrów generowania, więc jego zakładka **Parametry** nie ma ustawień. Jego starsze zapisane ustawienia próbkowania, rozumowania, formatowania i tokenów są ignorowane, a zamiast nich obowiązują ustawienia twojego konta, nadpisania czatu i wartości domyślne aplikacji.
 
 ## Sekcje i znaczniki
 
@@ -172,7 +185,7 @@ Przy formacie **XML** grupa staje się jednym tagiem nadrzędnym. Przy **Markdow
 Każda sekcja ma w swoim edytorze ustawienie **Position** (pozycja).
 
 - **Ordered (in sequence)** (po kolei) umieszcza sekcję tam, gdzie stoi na liście. To zwykły wybór.
-- **Depth (from end of chat)** (głębokość od końca czatu) umieszcza ją określoną liczbę wiadomości przed końcem czatu, według liczby **Depth**. Głębokość 0 oznacza miejsce za ostatnią wiadomością. Używaj tego do przypomnień, które model ma widzieć blisko najnowszych wiadomości.
+- **Depth (from end of chat)** (głębokość od końca czatu) umieszcza ją określoną liczbę wiadomości przed końcem czatu, według liczby **Depth**. Głębokość 0 oznacza miejsce za ostatnią wiadomością. Używaj tego do przypomnień, które model ma widzieć blisko najnowszych wiadomości. Gdy **Przetwarzanie końcowe wiadomości** ma wartość **Zastosuj** (domyślną), sekcja System umieszczona w ten sposób albo za sekcją **Historia czatu** jest wysyłana wewnątrz wiadomości, za którą się znalazła, niezależnie od tego, czy jest to twoja wiadomość, czy wiadomość AI.
 
 ## Formaty opakowania
 
@@ -190,7 +203,7 @@ Aby wysłać jeden **Prompt Block** bez jego tagu lub nagłówka, rozwiń go i w
 
 ## Czaty Conversation i Game
 
-Te czaty nie budują promptu z sekcji. Korzystają z jednego promptu trybu. W **Chat Settings** sekcja **Prompt Preset** ma listę rozwijaną **Prompt source** (źródło promptu) z twoimi presetami. Na początku stoi na **Default conversation prompt** albo **Default game prompt**, a gdy nie masz żadnych presetów, pokazuje **No presets available**. W panelu **Presets** przycisk przypisania pokazuje "Prompt presets are not available in conversation mode."
+Te czaty nie budują promptu z sekcji. Korzystają z jednego promptu trybu. W **Ustawienia czatu** sekcja **Prompt Preset** ma listę rozwijaną **Prompt source** (źródło promptu) z twoimi presetami. Na początku stoi na **Default conversation prompt** albo **Default game prompt**, a gdy nie masz żadnych presetów, pokazuje **No presets available**. W panelu **Presets** przycisk przypisania pokazuje "Prompt presets are not available in conversation mode."
 
 Pod listą rozwijaną plakietka pokazuje, skąd pochodzi prompt.
 
@@ -211,7 +224,6 @@ Pamięć podręczna promptów pozwala usłudze ponownie wykorzystać początek p
 
 Żeby samodzielnie wybrać ich miejsce, dodaj do presetu znacznik **Przywoływanie pamięci**. Przeciągnij go pod **Historia czatu** albo ustaw jego pole **Pozycja** na **Głębokość (od końca czatu)**, żeby umieścić go wewnątrz historii. Wspomnienia czytane przed opowieścią sprawiają, że odpowiedzi trzymają się ich bliżej, więc domyślnie pozostają przed historią.
 
-<a id="split-the-history-with-recent-history"></a>
 ## Dzielenie historii przez Recent History
 
 **Ostatnia historia** wysyła najnowsze wiadomości w swoim miejscu, **Historia czatu** starsze. Sekcje pomiędzy trafiają między starsze a nowsze. Używaj do zmiennych informacji, np. miejsca i obecnych postaci. Stałe trzymaj nad **Historia czatu**.
@@ -247,6 +259,6 @@ Stwierdzenia w wyłączonych sekcjach i grupach nigdy nie są zadawane i nie lic
 - [Zmienne presetu](preset-variables.md)
 - [Makra promptów](macros.md)
 - [Parametry generowania](generation-parameters.md)
-- [Profile ustawień](../chats/settings-profiles.md)
+- [Konfiguracje czatu](../chats/settings-profiles.md)
 - [Panel **Chat Settings** – przegląd](../chats/chat-settings.md)
 - [Peek Prompt: zobacz, co dostał model AI](../chats/peek-prompt.md)

@@ -124,7 +124,7 @@ mari-protected, mari-theme-important, theme, base, components, utilities, mari-a
 
 ### テーマのトークン(v1)
 
-どのトークンもデフォルトはアプリ自身の外観です。ライトモードには、読みやすさを保つための専用の値があります。
+どのトークンもデフォルトはアプリ自身の外観です。ライトモードには、読みやすさを保つための専用の値があります。SillyTavernとStageのビジュアルスタイルでは、それぞれの見た目になじむよう、チャットモードとHomeの色を柔らかくしています(色相はそのままで、色の強さを約半分にしています)。テーマ自身の値があれば、そちらが優先されます。
 
 | トークン | 用途 |
 | --- | --- |
@@ -133,12 +133,15 @@ mari-protected, mari-theme-important, theme, base, components, utilities, mari-a
 | `--mari-font-chat` | RoleplayとConversationのチャットのメッセージ本文 |
 | `--mari-mode-conversation`, `--mari-mode-roleplay`, `--mari-mode-game` | Homeのチップ、最近のチャット、新規チャットのランチャー、Homeウィジェットの見出し上の小ラベル |
 | `--mari-home-pink`, `--mari-home-violet` | Homeウィジェットのその他のアクセント |
+| `--mari-achievement-bronze`, `-silver`, `-gold` | ランク別のHome実績バッジ |
+| `--mari-achievement-collection`, `-community`, `-creation`, `-explorer`, `-milestone` | ランクがない場合の、カテゴリー別のHome実績バッジ |
+| `--mari-home-star-4` | Homeの背景の星の4番目の色(ほかの色はチャットモードとアクセントに従います) |
 | `--mari-status-online`, `--mari-status-idle`, `--mari-status-dnd`, `--mari-status-offline` | 在席状態の点とラベル |
 | `--mari-gauge-ok`, `--mari-gauge-warn`, `--mari-gauge-danger` | GameのゲージとHPバー。通常の状態ではウィジェット自身の色が優先されますが、危険な状態では常にトークンを使います |
 | `--mari-game-combat`, `--mari-game-combat-text` | GameのCombatボタン |
 | `--mari-stage-empty-bg` | シーン画像を読み込む前のGameのステージ(グラデーションを含む任意の`background`) |
 | `--mari-scrim` | Ctrl+Kの背後の暗い背景 |
-| `--mari-user-avatar-placeholder` | 画像がないときの自分のアバター(グラデーション) |
+| `--mari-user-avatar-placeholder` | 古いテーマ向けに保持されています。画像がないペルソナは、自身の色(名前の色、なければカードの色相)で表示されます。置き換えるには`--mari-user-avatar-image`を使ってください |
 | `--mari-art-saturation-1`, `--mari-art-lightness-1`, `--mari-art-saturation-2`, `--mari-art-lightness-2` | 画像がないカードのグラデーション。各カードの色相は維持されます。これらをパーセントで設定すると、グラデーションを落ち着かせられます |
 | `--mari-app-backdrop` | アプリ全体の背後に1回描画する画像またはグラデーション(後述) |
 | `--mari-accent-fx-animation` | アクセントパルスまたはRGBモードがオンのときのアニメーション。それ以外は`none` |

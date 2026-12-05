@@ -12,7 +12,7 @@
 
 ### 실내에서는 바깥에만 표시되는 날씨
 
-이야기의 장소가 여관, 침실, World Maps의 방 같은 실내이면 앱은 화면 전체에 비를 내리지 않습니다. 날씨의 색조와 번개 섬광만 남겨 두어 방 안은 젖지 않습니다. 앱은 World State의 위치("Tideglass Inn, Brinewatch")나 World Maps의 장소 유형으로 실내 여부를 판단합니다. 판단할 수 없으면 평소대로 날씨를 그립니다. **Weather Versions of Backgrounds**를 켜면([날씨별 배경](../media/scene-backgrounds.md#weather-versions-of-backgrounds) 참고) 배경 그림 자체에 창문에 내리는 비가 표시되고, 움직이는 날씨 효과도 다시 나타나 창유리 위에만 그려집니다. 테마의 날씨 모양도 여기에 적용됩니다.
+이야기의 장소가 여관, 침실, World Maps의 방 같은 실내이면 앱은 화면 전체에 비를 내리지 않습니다. 날씨의 색조와 번개 섬광만 남겨 두어 방 안은 젖지 않습니다. 앱은 World State의 위치("Tideglass Inn, Brinewatch")나 World Maps의 장소 유형으로 실내 여부를 판단합니다. 판단할 수 없으면 평소대로 날씨를 그립니다. **Weather versions of backgrounds**를 켜면([날씨별 배경](../media/scene-backgrounds.md#weather-versions-of-backgrounds) 참고) 배경 그림 자체에 창문에 내리는 비가 표시되고, 움직이는 날씨 효과도 다시 나타나 창유리 위에만 그려집니다. 테마의 날씨 모양도 여기에 적용됩니다.
 
 ### 테마가 없을 때의 날씨
 
@@ -23,7 +23,7 @@
 이야기에서 비가 올 때까지 기다릴 필요는 없습니다. 직접 날씨를 설정할 수 있습니다.
 
 1. **Library → Settings → Appearance**(라이브러리 → 설정 → 모양)를 열고 **Effects**(효과) 아래의 **Dynamic weather effects**(동적 날씨 효과)가 켜져 있고 **Reduce Ambient Animations & Effects**(앰비언트 애니메이션 및 효과 줄이기)가 꺼져 있는지 확인하세요.
-2. Roleplay 채팅을 연 다음 **Chat Settings → Agents**(채팅 설정 → 에이전트)를 열고 **World State**를 켜세요.
+2. Roleplay 채팅을 연 다음 **Chat settings → Agents**(채팅 설정 → 에이전트)를 열고 **World State**를 켜세요.
 3. **World State** 트래커를 여세요. 컴퓨터에서는 Tracker Panel에 있습니다. 휴대폰에서는 **World State** 버튼을 누르세요.
 4. **Weather**(날씨) 값을 클릭하고 `heavy rain` 같은 날씨 단어를 입력하세요. **Time**(시간)을 클릭하고 `night`를 입력하세요.
 5. 날씨가 즉시 표시됩니다. 이제 상단 바에 이 채팅의 탭이 생깁니다.
@@ -285,6 +285,7 @@ Lantern Path는 비가 오면 햇살이 비치는 숲을 회색의 흐린 숲으
 - **Reduced paint effects**(렌더링 효과 간소화)는 색조와 빛나는 효과를 없애고 입자를 더 적게 그립니다.
 - **Theme art strength**(테마 아트 강도)는 배경처럼 날씨도 옅게 만들고, **High contrast**(고대비)는 날씨를 옅게 유지합니다.
 - 패널, 편집기나 Mari가 채팅을 가리는 동안에는 배터리를 아끼기 위해 날씨가 일시 중지됩니다.
+- 느린 기기에서는 앱이 느려지지 않도록 날씨 효과를 단계적으로 줄입니다. 먼저 입자 수를 줄이고, 다음에는 캔버스를 더 작게 하고 느리게 갱신하며, 마지막에는 정지 그림으로 바꿉니다. 휴대폰과 태블릿은 한 단계 낮춰 시작합니다. 기기는 이 상태를 하루 동안 기억합니다. 날씨를 끄지는 않습니다. 켜고 끄는 것은 직접 정하며, 어느 단계에서나 지정한 색상과 그림은 계속 적용됩니다.
 
 ## 작동하지 않을 때
 

@@ -4,7 +4,7 @@ Własne narzędzie (nazywane też funkcją) pozwala AI wykonać drobną akcję w
 
 Wywoływanie funkcji oznacza, że AI prosi aplikację o wykonanie akcji, a potem wykorzystuje wynik w odpowiedzi. Aplikacja Marinara Engine ma już wbudowane narzędzia, takie jak rzuty kością, wyszukiwanie w lorebookach i aktualizacje stanu gry. Twoje własne narzędzia działają obok nich. Własne narzędzie nie jest przypięte do karty postaci. Włączasz je dla czatu albo przypinasz do agenta (pomocnika, który działa obok czatu).
 
-> **Uwaga:** Narzędzia wymagają połączenia, które je obsługuje. Połączenia subskrypcyjne Claude i Grok ignorują definicje narzędzi, dlatego panel **Chat Settings** (ustawienia czatu) pokazuje dla nich informację i wyłącza kontrolki narzędzi. Polecenia tekstowe i znaczniki kości nadal działają.
+> **Uwaga:** Narzędzia wymagają połączenia, które je obsługuje. Połączenia subskrypcyjne Claude i Grok ignorują definicje narzędzi, dlatego panel **Ustawienia czatu** pokazuje dla nich informację i wyłącza kontrolki narzędzi. Polecenia tekstowe i znaczniki kości nadal działają.
 
 ## Tworzenie narzędzia
 
@@ -144,26 +144,26 @@ Dzięki temu narzędzie może dopasować wynik, a AI nie musi przesyłać wszyst
 
 Samo utworzenie narzędzia nie sprawia, że AI z niego korzysta. Trzeba jeszcze włączyć korzystanie z narzędzi w czacie.
 
-1. Otwórz czat, a potem **Chat Settings**.
+1. Otwórz czat, a potem **Ustawienia czatu**.
 2. Otwórz sekcję **Function Calling** (wywoływanie funkcji, ikona klucza).
-3. Włącz **Enable Tool Use** (zezwolenie na korzystanie z narzędzi). Jego opis brzmi **Allow AI to call functions (dice rolls, game state, etc.)**. W nowym czacie jest domyślnie wyłączony.
+3. Włącz **Pozwól modelowi używać narzędzi**. Jego opis brzmi **Allow AI to call functions (dice rolls, game state, etc.)**. W nowym czacie jest domyślnie wyłączony.
 4. Sprawdź, czy działa: zadaj AI pytanie, na które odpowiada twoje narzędzie, np. "Jakie są godziny otwarcia sklepu?" w przypadku przykładu `store_hours`. Odpowiedź powinna wykorzystać tekst narzędzia.
 
-Gdy **Enable Tool Use** jest włączone, a poniżej nic nie dodano, czat może korzystać ze wszystkich globalnie włączonych narzędzi, które obsługuje: z narzędzi wbudowanych oraz z każdego własnego narzędzia, którego przełącznik w **Biblioteka → Własne narzędzia** jest włączony. Czaty Game wymagają też **Let the GM search lore** (pozwól postaci GM przeszukiwać lorebooki) dla `search_lorebook`.
+Gdy **Pozwól modelowi używać narzędzi** jest włączone, a poniżej nic nie dodano, czat może korzystać ze wszystkich globalnie włączonych narzędzi, które obsługuje: z narzędzi wbudowanych oraz z każdego własnego narzędzia, którego przełącznik w **Biblioteka → Własne narzędzia** jest włączony. Czaty Game wymagają też **Let the GM search lore** (pozwól postaci GM przeszukiwać lorebooki) dla `search_lorebook`.
 
-> **Uwaga:** Kilka wbudowanych narzędzi pozostaje wyłączonych, dopóki ich nie zaznaczysz, nawet przy włączonej opcji **Enable Tool Use**. Jednym z nich jest `web_fetch`, bo pozwala AI wybierać adres strony do odczytania. Narzędzia Spotify działają tak samo.
+> **Uwaga:** Kilka wbudowanych narzędzi pozostaje wyłączonych, dopóki ich nie zaznaczysz, nawet przy włączonej opcji **Pozwól modelowi używać narzędzi**. Jednym z nich jest `web_fetch`, bo pozwala AI wybierać adres strony do odczytania. Narzędzia Spotify działają tak samo.
 
 Aby ograniczyć czat do wybranego zestawu:
 
-1. Kliknij **Add Functions** (dodanie funkcji). Otwiera się okno wyboru z polem wyszukiwania, które dopasowuje tylko nazwy narzędzi.
+1. Kliknij **Dodaj funkcje**. Otwiera się okno wyboru z polem wyszukiwania, które dopasowuje tylko nazwy narzędzi.
 2. Zaznacz narzędzia, które chcesz. Lista łączy narzędzia wbudowane i własne.
-3. Kliknij **Add Selected** (dodanie zaznaczonych).
+3. Kliknij **Dodaj wybrane**.
 
-Po dodaniu choćby jednego narzędzia w tym czacie działają tylko dodane narzędzia. Przycisk **New Custom Function** (nowa własna funkcja) w oknie wyboru przenosi do edytora narzędzia.
+Po dodaniu choćby jednego narzędzia w tym czacie działają tylko dodane narzędzia. Przycisk **Nowa własna funkcja** w oknie wyboru przenosi do edytora narzędzia.
 
 Czaty Game mogą używać osobnego połączenia do planowania narzędzi. Jego koszt i działanie opisuje sekcja [Opcjonalne planowanie narzędzi i wyszukiwanie w lorebookach](../game/getting-started.md#optional-tool-planning-and-lore-searches).
 
-Jeśli to nie zadziałało: upewnij się, że **Enable Tool Use** jest włączone, że narzędzie jest na liście czatu (jeśli dodano konkretne narzędzia) i że przełącznik narzędzia w **Biblioteka → Własne narzędzia** jest włączony. Jaśniejszy opis w polu **Description** i jaśniejsze opisy parametrów pomagają AI zdecydować, kiedy je wywołać.
+Jeśli to nie zadziałało: upewnij się, że **Pozwól modelowi używać narzędzi** jest włączone, że narzędzie jest na liście czatu (jeśli dodano konkretne narzędzia) i że przełącznik narzędzia w **Biblioteka → Własne narzędzia** jest włączony. Jaśniejszy opis w polu **Description** i jaśniejsze opisy parametrów pomagają AI zdecydować, kiedy je wywołać.
 
 ## Przypinanie narzędzi do agenta
 
@@ -173,7 +173,7 @@ Narzędzie można też dać agentowi zamiast czatowi.
 2. Otwórz jego grupę **Tools / Function Calling** (narzędzia i wywoływanie funkcji).
 3. Włącz narzędzia, z których ten agent może korzystać.
 
-Nadal trzeba włączyć **Enable Tool Use** w sekcji **Function Calling** czatu. Przypomina o tym stopka edytora agenta. Agentów ogólnie opisuje przewodnik [Tworzenie własnych agentów](../agents/custom-agents.md).
+Nadal trzeba włączyć **Pozwól modelowi używać narzędzi** w sekcji **Function Calling** czatu. Przypomina o tym stopka edytora agenta. Agentów ogólnie opisuje przewodnik [Tworzenie własnych agentów](../agents/custom-agents.md).
 
 ## Eksport i import narzędzi
 

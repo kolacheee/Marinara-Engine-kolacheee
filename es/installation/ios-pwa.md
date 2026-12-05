@@ -2,6 +2,16 @@
 
 Usa Marinara Engine en un iPhone o iPad. Apple no deja que el servidor de Marinara corra en estos dispositivos, así que abres en Safari un servidor que corre en otro dispositivo. Después puedes guardarlo en tu pantalla de inicio como una PWA. Una PWA (Progressive Web App, aplicación web progresiva) es un sitio web que se abre en su propia ventana, como una app.
 
+## Alguien te envió la dirección
+
+Si Marinara ya se ejecuta en otro dispositivo y alguien te dio su dirección y datos para iniciar sesión, solo necesitas Safari:
+
+1. Abre la dirección en **Safari** e inicia sesión.
+2. Toca **Compartir** (en algunos diseños de Safari, toca primero **⋯** y luego **Compartir**).
+3. Toca **Añadir a pantalla de inicio** y luego **Añadir**.
+
+Eso es todo. El resto de esta guía explica cómo configurar tú el servidor. Consulta también [Qué conserva la app de la pantalla de inicio](#what-the-home-screen-app-keeps).
+
 ## Ruta rápida
 
 1. Instala e inicia Marinara en una computadora, un servidor doméstico o un teléfono Android (consulta la lista de abajo). Déjalo corriendo.
@@ -46,11 +56,15 @@ Si no funcionó: verifica que el servidor siga corriendo y que ambos dispositivo
 ## Agregar a la pantalla de inicio
 
 1. Abre tu servidor de Marinara en **Safari**.
-2. Toca el botón Compartir, el icono cuadrado con una flecha que apunta hacia arriba.
+2. Toca el botón Compartir, el icono cuadrado con una flecha que apunta hacia arriba. En algunos diseños de Safari, como la barra de pestañas compacta, toca primero **⋯** y luego **Compartir**.
 3. Desplázate hacia abajo en la hoja para compartir y toca **Add to Home Screen** (Agregar a pantalla de inicio).
 4. Cambia el nombre si quieres y luego toca **Add** (Agregar).
 
 Aparece un icono de Marinara en tu pantalla de inicio. Tócalo para abrir Marinara en su propia ventana, sin la barra de direcciones de Safari.
+
+### Qué conserva la app de la pantalla de inicio
+
+La app de la pantalla de inicio conserva su propio almacenamiento del navegador, separado del de Safari. Tus chats, personajes y la mayoría de los ajustes están en el servidor, así que los tendrás todos. Lo que Marinara guarda por navegador empieza de cero en la app: el progreso de **Cosas para probar**, la disposición de los widgets de inicio y los consejos de los modos de chat que ya viste.
 
 ## Usa HTTPS si la app falla
 

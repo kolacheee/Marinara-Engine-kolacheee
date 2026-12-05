@@ -1,29 +1,29 @@
-# Perfis de configurações
+# Configurações de chat
 
-Um perfil de configurações é um pacote com nome de configurações de chat reutilizáveis: a conexão, o preset de prompt, os agentes, as ferramentas, a tradução, a Memory Recall, os parâmetros avançados e mais. Aplique o perfil em outro chat em vez de configurar essas opções de novo.
+Uma configuração de chat é um pacote com nome de configurações de chat reutilizáveis: a conexão, o preset de prompt, os agentes, as ferramentas, a tradução, a Memory Recall, os parâmetros avançados e mais. Aplique-a em outro chat em vez de configurar essas opções de novo.
 
-Os perfis ficam no topo de **Chat Settings** (configurações do chat). Eles funcionam em Conversation e em Roleplay. Os chats de Game não mostram os controles de perfil.
+As configurações de chat ficam no topo de **Configurações do chat**. Elas funcionam em Conversation e em Roleplay. Os chats de Game não mostram os controles de configuração de chat.
 
-O **preset de prompt** é outra coisa. Ele controla a estrutura do prompt de sistema e os valores de geração, e você o edita na página **Biblioteca → Presets**. Veja [Editor de presets e gerenciador de prompts](../prompts/presets.md). O perfil de configurações é o pacote mais amplo, e pode incluir um preset de prompt como um dos itens.
+O **preset de prompt** é outra coisa. Ele controla a estrutura do prompt de sistema e os valores de geração, e você o edita na página **Biblioteca → Presets**. Veja [Editor de presets e gerenciador de prompts](../prompts/presets.md). A configuração de chat é o pacote mais amplo, e pode incluir um preset de prompt como um dos itens.
 
-## Aplique um perfil
+## Aplique uma configuração de chat
 
-1. Abra o chat que você quer alterar e depois abra **Chat Settings**. Veja [Chat Settings](chat-settings.md).
-2. Abra o menu suspenso **Profile** (perfil), identificado como **Apply a settings profile to this chat**.
-3. Escolha um perfil pelo nome.
+1. Abra o chat que você quer alterar e depois abra **Configurações do chat**. Veja [Configurações do chat](chat-settings.md).
+2. Abra o menu suspenso **Configuração de chat**, identificado como **Aplicar uma configuração de chat a este chat**.
+3. Escolha uma configuração de chat pelo nome.
 
-O chat muda na hora. Se o perfil liga ou desliga **Hide summarised messages** (ocultar as mensagens resumidas), as mensagens resumidas do chat ficam ocultas para o modelo, ou voltam a aparecer para ele, no mesmo momento.
+O chat muda na hora. Se a configuração de chat liga ou desliga **Ocultar mensagens resumidas**, as mensagens resumidas do chat ficam ocultas para o modelo, ou voltam a aparecer para ele, no mesmo momento.
 
-Se não funcionou: quando os valores do chat não correspondem a nenhum perfil salvo, o menu suspenso mostra **Custom settings profile**. Se o perfil aplicado foi excluído, ele mostra **Missing profile - choose a profile**. Escolha outro perfil.
+Se não funcionou: quando os valores do chat não correspondem a nenhuma configuração de chat salva, o menu suspenso mostra **Configuração de chat personalizada**. Se a configuração de chat aplicada foi excluída, ele mostra **Configuração de chat ausente – escolha uma configuração de chat**. Escolha outra configuração de chat.
 
-## Crie ou edite um perfil
+## Crie ou edite uma configuração de chat
 
-1. Ao lado do menu suspenso, toque em **New** (novo), cuja dica diz "New profile from this chat's settings". O criador de perfis abre com as configurações deste chat nos espaços. Para alterar um perfil salvo, selecione-o e clique em **Edit** (editar). O perfil Default não pode ser editado.
-2. Digite um **Profile name** (nome do perfil).
+1. Ao lado do menu suspenso, toque em **Novo** ("Nova configuração de chat a partir das configurações deste chat"). O criador de configurações de chat abre com as configurações deste chat nos espaços. Para alterar uma configuração de chat salva, selecione-a e clique em **Editar**. A configuração de chat Padrão não pode ser editada.
+2. Digite um **Nome da configuração de chat**.
 3. Preencha os espaços (veja a lista abaixo).
 4. Toque em **Save and choose chats…** (salvar e escolher os chats).
-5. Para usar o perfil nos chats novos, marque **Make this the default** (tornar este o padrão). A lista começa com **New conversation chats** ou **New roleplay chats**.
-6. Marque os chats existentes que devem receber o perfil agora.
+5. Para usar a configuração de chat nos chats novos, marque **Tornar este o padrão**. A lista começa com **Novos chats de Conversation** ou **Novos chats de Roleplay**.
+6. Marque os chats existentes que devem receber a configuração de chat agora.
 7. Toque em **Apply to N chats** (aplicar a N chats) ou em **Save** (salvar) se nenhum estiver marcado.
 
 O criador agrupa os espaços em **Chat**, **Story**, **Pictures** e **Behind the scenes** (chat, história, imagens e nos bastidores). Os espaços são:
@@ -38,88 +38,88 @@ Como preencher os espaços:
 - Toque no campo de um espaço para abrir uma janela de seleção com busca e as pastas da biblioteca, como nos seletores de presets e lorebooks. Em um espaço de item único, escolha **Nenhum** para limpá-lo.
 - **Agentes** e **Lorebooks** aceitam várias escolhas: marque os itens na janela ou use **Adicionar todos** em uma pasta. Cada escolha aparece abaixo do campo com um botão de remoção, e **Limpar a seleção** esvazia o espaço. **Ferramentas** é uma lista de caixas de seleção: marque cada ferramenta para ativá-la.
 - No computador, você pode abrir uma barra lateral de biblioteca com o editor ainda aberto e arrastar um item até o campo correspondente.
-- **Parameters**, **Memory & summary** e **Translation** só mostram se o perfil inclui essas configurações. Altere-as em Chat Settings e depois salve no perfil.
+- **Parâmetros**, **Memória e resumo** e **Tradução** só mostram se a configuração de chat inclui essas configurações. Altere-as em Configurações do chat e depois salve na configuração de chat.
 
-No assistente de configuração de novo chat, a etapa **Usar um perfil** tem **Novo** ao lado do campo de perfil e **Editar** ao lado de um perfil salvo. Depois que você salva, o assistente seleciona esse perfil.
+Na página de configuração de **Novo roleplay**, **Usar uma configuração de chat** na parte inferior abre uma página para escolher uma configuração de chat, com **Novo** ao lado do campo de configuração de chat e **Editar** ao lado de uma configuração de chat salva. Depois que você salva, a página seleciona essa configuração de chat. **Aplicar e iniciar** a aplica e inicia o roleplay, e **Voltar** retorna à página de configuração.
 
-## A aba Perfis
+## A aba Configurações de chat
 
-Para gerenciar perfis fora de um chat, abra o painel **Presets** e escolha a aba **Perfis**. Ela lista todos os perfis de Conversation e Roleplay, com o **Padrão** de cada modo primeiro. Os botões acima da lista (**Todos**, **Conversation**, **Roleplay**) filtram por modo, e **Buscar perfis** filtra pelo nome. Uma estrela marca o perfil padrão de cada modo para novos chats.
+Para gerenciar configurações de chat fora de um chat, abra o painel **Presets** e escolha a aba **Configurações de chat**. Ela lista todas as configurações de chat de Conversation e Roleplay, com a **Padrão** de cada modo primeiro. Os botões acima da lista (**Todos**, **Conversation**, **Roleplay**) filtram por modo, e **Buscar configurações de chat** filtra pelo nome. Uma estrela marca a configuração de chat padrão de cada modo para novos chats.
 
-- Clique em um perfil para abri-lo no editor de perfis no meio da tela. **Voltar** salva as mudanças; **Cancelar** descarta as mudanças. Os perfis **Padrão** não podem ser editados, por isso não abrem.
-- **Criar perfil de configurações** abre um perfil vazio. Escolha o modo com os botões **Conversation** e **Roleplay**; um perfil salvo mantém o modo.
+- Clique em uma configuração de chat para abri-la no editor de configurações de chat no meio da tela. **Voltar** salva as mudanças; **Cancelar** descarta as mudanças. As configurações de chat **Padrão** não podem ser editadas, por isso não abrem.
+- **Criar configuração de chat** abre uma configuração de chat vazia. Escolha o modo com os botões **Conversation** e **Roleplay**; uma configuração de chat salva mantém o modo.
 - Passe o mouse sobre uma linha para marcá-la com a estrela como padrão, duplicá-la, exportá-la ou excluí-la. No celular, esses botões aparecem sempre na borda direita da linha.
-- **Selecionar perfis** exporta ou exclui vários de uma vez. **Selecionar todos os perfis** ignora os perfis Padrão, que não podem ser excluídos. Cada perfil é exportado em um arquivo próprio.
-- **Importar perfil de configurações (.json)** carrega um arquivo `.marinara-settings-profile.json`.
+- **Selecionar configurações de chat** exporta ou exclui várias de uma vez. **Selecionar todas as configurações de chat** ignora as configurações de chat Padrão, que não podem ser excluídas. Cada configuração de chat é exportada em um arquivo próprio.
+- **Importar configuração de chat (.json)** carrega um arquivo `.marinara-settings-profile.json`.
 
 **Editar** nas Configurações do chat continua abrindo o criador em uma janela sobre o chat.
 
-## Salve as configurações do chat em um perfil
+## Salve as configurações do chat em uma configuração de chat
 
-Para atualizar um perfil a partir de um chat, aplique-o, mude o chat e depois use a linha de ícones abaixo do menu suspenso.
+Para atualizar uma configuração de chat a partir de um chat, aplique-a, mude o chat e depois use a linha de ícones abaixo do menu suspenso.
 
 | Botão | Rótulo | Resultado |
 |---|---|---|
-| Save | **Save current chat settings into this profile** | Substitui os valores salvos no perfil. |
-| Rename | **Rename profile** | Muda o nome. |
-| Import | **Import settings profile (.json)** | Carrega um arquivo de perfil. |
-| Export | **Export settings profile (.json)** | Baixa o perfil. |
-| Delete | **Delete profile** | Exclui o perfil de vez. |
+| Salvar | **Salvar as configurações atuais do chat nesta configuração de chat** | Substitui os valores salvos na configuração de chat. |
+| Renomear | **Renomear configuração de chat** | Muda o nome. |
+| Importar | **Importar configuração de chat (.json)** | Carrega um arquivo de configuração de chat. |
+| Exportar | **Exportar configuração de chat (.json)** | Baixa a configuração de chat. |
+| Excluir | **Excluir configuração de chat** | Exclui a configuração de chat de vez. |
 
-### Atualize outros chats que usam o perfil
+### Atualize outros chats que usam a configuração de chat
 
-Cada chat guarda a própria cópia das configurações de um perfil, então salvar um perfil não muda os outros chats por si só. Quando outros chats do mesmo modo usam o perfil, a janela **Other chats use this profile** (outros chats usam este perfil) pergunta:
+Cada chat guarda a própria cópia das configurações de uma configuração de chat, então salvar uma configuração de chat não muda os outros chats por si só. Quando outros chats do mesmo modo usam a configuração de chat, a janela **Outros chats usam esta configuração de chat** pergunta:
 
-- **Save to this profile only** (salvar só neste perfil) salva o perfil e deixa os outros chats como estão.
-- **Save and update N other chats** (salvar e atualizar N outros chats) também copia para esses chats as configurações de Chat Settings do perfil. Isso substitui as mudanças próprias deles nessas configurações, e uma configuração que você deixou no padrão no chat de onde salva também volta ao padrão neles.
+- **Salvar só nesta configuração de chat** salva a configuração de chat e deixa os outros chats como estão.
+- **Salvar e atualizar N outros chats** também copia para esses chats as Configurações do chat da configuração de chat. Isso substitui as mudanças próprias deles nessas configurações, e uma configuração que você deixou no padrão no chat de onde salva também volta ao padrão neles.
 
-Quando nenhum outro chat usa o perfil, **Save** funciona sem perguntar. As salas multijogador nunca são atualizadas dessa forma.
+Quando nenhum outro chat usa a configuração de chat, **Salvar** funciona sem perguntar. As salas multijogador nunca são atualizadas dessa forma.
 
 <a id="choosing-the-default-profile"></a>
 
-## Como escolher o perfil padrão
+## Como escolher a configuração de chat padrão
 
-A estrela ao lado do menu suspenso marca o perfil usado automaticamente nos chats novos daquele modo. Só um perfil por modo pode ser o padrão. Os rótulos são **Mark this profile as default for new chats in this mode**, **This profile is the default for new chats in this mode** e **Select a profile to mark it as default**. Você também pode marcar **Make this the default** no criador.
+A estrela ao lado do menu suspenso marca a configuração de chat usada automaticamente nos chats novos daquele modo. Só uma configuração de chat por modo pode ser o padrão. Os rótulos são **Marcar esta configuração de chat como padrão para novos chats neste modo**, **Esta configuração de chat é o padrão para novos chats neste modo** e **Selecione uma configuração de chat para marcá-la como padrão**. Você também pode marcar **Tornar este o padrão** no criador.
 
-## Importe e exporte um perfil
+## Importe e exporte uma configuração de chat
 
-**Export settings profile (.json)** baixa um arquivo `.marinara-settings-profile.json` que você pode guardar como backup ou compartilhar. **Import settings profile (.json)** cria um perfil novo a partir de um arquivo compatível e nunca sobrescreve um perfil existente. As exportações antigas ainda podem ser importadas. Uma importação que falha mostra **Import failed**.
+**Exportar configuração de chat (.json)** baixa um arquivo `.marinara-settings-profile.json` que você pode guardar como backup ou compartilhar. **Importar configuração de chat (.json)** cria uma configuração de chat nova a partir de um arquivo compatível e nunca sobrescreve uma configuração de chat existente. As exportações antigas ainda podem ser importadas. Uma importação que falha mostra **A importação falhou**.
 
-Os perfis guardam configurações, não os segredos do provedor. Um perfil exportado ou importado também deixa de fora o webhook do espelhamento no Discord, o endereço do DeepLX, a chave do DeepL e o endereço do Intiface. Os perfis que você salva nesta instalação mantêm esses dados. Os arquivos exportados deixam de fora a persona, os lorebooks e as escolhas de variáveis do preset, porque pertencem a esta instalação.
+As configurações de chat guardam configurações, não os segredos do provedor. Uma configuração de chat exportada ou importada também deixa de fora o webhook do espelhamento no Discord, o endereço do DeepLX, a chave do DeepL e o endereço do Intiface. As configurações de chat que você salva nesta instalação mantêm esses dados. Os arquivos exportados deixam de fora a persona, os lorebooks e as escolhas de variáveis do preset, porque pertencem a esta instalação.
 
-## O perfil Default
+## A configuração de chat Padrão
 
-Conversation e Roleplay têm, cada um, um perfil **Default** embutido. Aplicá-lo devolve as configurações controladas pelo perfil aos padrões do Marinara para aquele modo. Ele não pode ser renomeado, sobrescrito nem excluído. Os controles desativados dizem **Cannot save into the Default profile**, **Cannot rename the Default profile** e **Cannot delete the Default profile**.
+Conversation e Roleplay têm, cada um, uma configuração de chat **Padrão** embutida. Aplicá-la devolve as configurações controladas por ela aos padrões do Marinara para aquele modo. Ela não pode ser renomeada, sobrescrita nem excluída. Os controles desativados dizem **Não é possível salvar na configuração de chat Padrão**, **Não é possível renomear a configuração de chat Padrão** e **Não é possível excluir a configuração de chat Padrão**.
 
 <a id="favorite-window-layouts"></a>
 
 ## Layouts de janelas favoritos
 
-A estrela ao lado de **Reset View** na barra de título de Chat Settings salva um layout de janelas favorito para novos chats. Já a estrela ao lado do menu suspenso **Profile** escolhe o perfil padrão. Veja os passos em [Escolher um layout para novos chats](chat-settings.md#choosing-a-layout-for-new-chats).
+A estrela ao lado de **Redefinir visualização** na barra de título de Configurações do chat salva um layout de janelas favorito para novos chats. Já a estrela ao lado do menu suspenso **Configuração de chat** escolhe a configuração de chat padrão. Veja os passos em [Escolher um layout para novos chats](chat-settings.md#choosing-a-layout-for-new-chats).
 
-Quando um novo chat usa um perfil padrão que tem um layout salvo, esse layout tem prioridade sobre o layout favorito. Um perfil sem layout salvo mantém a disposição do chat, inclusive a que vem de um favorito. Um perfil ainda aplica a própria configuração de dicas de layout (perfis antigos sem essa configuração mostram as dicas) e o próprio modo de Scoped Regex Scripts, ou o padrão do preset de prompt quando não tem um.
+Quando um novo chat usa uma configuração de chat padrão que tem um layout salvo, esse layout tem prioridade sobre o layout favorito. Uma configuração de chat sem layout salvo mantém a disposição do chat, inclusive a que vem de um favorito. Uma configuração de chat ainda aplica a própria configuração de dicas de layout (configurações de chat antigas sem essa configuração mostram as dicas) e o próprio modo de Scoped Regex Scripts, ou o padrão do preset de prompt quando não tem um.
 
-## O que o perfil inclui
+## O que a configuração de chat inclui
 
-O perfil salva a forma como o chat conversa com o modelo:
+A configuração de chat salva a forma como o chat conversa com o modelo:
 
 - A conexão.
-- O preset de prompt (chamado de fonte do prompt em Conversation), com as escolhas que você fez para as [variáveis do preset](../prompts/preset-variables.md). Aplicar o perfil dá essas escolhas ao chat. Um perfil salvo antes de incluí-las mantém as escolhas do próprio chat.
+- O preset de prompt (chamado de fonte do prompt em Conversation), com as escolhas que você fez para as [variáveis do preset](../prompts/preset-variables.md). Aplicar a configuração de chat dá essas escolhas ao chat. Uma configuração de chat salva antes de incluí-las mantém as escolhas do próprio chat.
 - Os agentes e as ferramentas.
 - A tradução, a Memory Recall e os Advanced Parameters.
-- O layout de janelas e botões: posições, tamanhos, fixações, travas, quais ferramentas estão dentro de Chat Settings ou destacadas, janelas de controles abertas e posições dos botões no computador e no celular. Perfis sem layout salvo, como **Default**, deixam o layout do chat como está.
-- Se as dicas de layout estão ocultas. Aplicar **Default**, ou um perfil antigo sem essa escolha, mostra as dicas de novo.
+- O layout de janelas e botões: posições, tamanhos, fixações, travas, quais ferramentas estão dentro de Configurações do chat ou destacadas, janelas de controles abertas e posições dos botões no computador e no celular. Configurações de chat sem layout salvo, como **Padrão**, deixam o layout do chat como está.
+- Se as dicas de layout estão ocultas. Aplicar **Padrão**, ou uma configuração de chat antiga sem essa escolha, mostra as dicas de novo.
 - Outras opções reutilizáveis do chat.
 
-Um perfil também pode guardar **escolhas iniciais**: uma persona, lorebooks para ativar e um plano de fundo.
+Uma configuração de chat também pode guardar **escolhas iniciais**: uma persona, lorebooks para ativar e um plano de fundo.
 
-- Aplicar o perfil copia as escolhas para o chat. Se o perfil deixar uma delas vazia, o chat mantém a sua.
-- As outras configurações do perfil ainda substituem as do chat.
+- Aplicar a configuração de chat copia as escolhas para o chat. Se a configuração de chat deixar uma delas vazia, o chat mantém a sua.
+- As outras configurações da configuração de chat ainda substituem as do chat.
 - As escolhas não ficam vinculadas. Uma mudança posterior no chat fica naquele chat.
-- **Save current chat settings into this profile** substitui os lorebooks do perfil pelos adicionados ao chat com **Adicionar um lorebook** ou ao aplicar um perfil. Um lorebook que o Lorebook Keeper criou para o chat não é salvo. Se nenhum lorebook foi adicionado, o perfil fica sem lorebooks depois de salvar. O perfil mantém a própria persona e o plano de fundo. Um perfil sem plano de fundo recebe o plano de fundo do chat quando você salva nele.
+- **Salvar as configurações atuais do chat nesta configuração de chat** substitui os lorebooks da configuração de chat pelos adicionados ao chat com **Adicionar um lorebook** ou ao aplicar uma configuração de chat. Um lorebook que o Lorebook Keeper criou para o chat não é salvo. Se nenhum lorebook foi adicionado, a configuração de chat fica sem lorebooks depois de salvar. A configuração de chat mantém a própria persona e o plano de fundo. Uma configuração de chat sem plano de fundo recebe o plano de fundo do chat quando você salva nela.
 - Atualizar outros chats nunca muda a persona, os lorebooks nem o plano de fundo deles.
 
-O perfil não substitui o conteúdo que pertence ao chat: personagens, sprites, resumo, tags, prompt da cena e **Author's Notes**. Ele também não guarda o histórico da conversa nem estado em andamento, como as variáveis de macro, os personagens que você desativou ou uma sala multijogador. Um perfil salvo em uma versão anterior ainda pode incluir **Author's Notes**, mas aplicá-lo mantém as notas do próprio chat.
+A configuração de chat não substitui o conteúdo que pertence ao chat: personagens, sprites, resumo, tags, prompt da cena e **Author's Notes**. Ela também não guarda o histórico da conversa nem estado em andamento, como as variáveis de macro, os personagens que você desativou ou uma sala multijogador. Uma configuração de chat salva em uma versão anterior ainda pode incluir **Author's Notes**, mas aplicá-la mantém as notas do próprio chat.
 
 ### O que Save and update copia
 
@@ -132,7 +132,7 @@ O perfil não substitui o conteúdo que pertence ao chat: personagens, sprites, 
 - As configurações de memória e de resumo.
 - A tradução.
 - O layout das janelas.
-- As escolhas de variáveis do preset, só nos chats que usam o mesmo preset de prompt do perfil.
+- As escolhas de variáveis do preset, só nos chats que usam o mesmo preset de prompt da configuração de chat.
 
 Todo o resto continua como cada chat tem:
 
@@ -143,4 +143,4 @@ Todo o resto continua como cada chat tem:
 - Quais comandos de Roleplay só o narrador do chat pode usar.
 - Se o Noodle pode usar as mensagens do chat.
 
-Advanced Parameters e a descrição de imagens (ligada ou desligada, e qual conexão descreve as imagens) só mudam nos chats que usam a conexão do perfil, porque são definidos para essa conexão. As agendas de personagem só mudam se foram ligadas ou desligadas no chat de onde você salva. Knowledge Retrieval, Knowledge Router, Lorebook Keeper e Expression Engine continuam ligados ou desligados, com os seus modelos de prompt, como cada chat os tem. Cada chat escolhe por conta própria as fontes, o lorebook ou os sprites deles.
+Advanced Parameters e a descrição de imagens (ligada ou desligada, e qual conexão descreve as imagens) só mudam nos chats que usam a conexão da configuração de chat, porque são definidos para essa conexão. As agendas de personagem só mudam se foram ligadas ou desligadas no chat de onde você salva. Knowledge Retrieval, Knowledge Router, Lorebook Keeper e Expression Engine continuam ligados ou desligados, com os seus modelos de prompt, como cada chat os tem. Cada chat escolhe por conta própria as fontes, o lorebook ou os sprites deles.

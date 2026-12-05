@@ -4,105 +4,138 @@ Una tarjeta de personaje es el archivo que define un personaje de IA: quién es,
 
 ## Crear un personaje
 
-1. Haz clic en **Characters** (Personajes) en la barra de navegación superior. Si no lo ves, abre primero **More** (Más).
-2. Haz clic en **New** (Nuevo, el icono del signo más). Se abre la ventana **Create Character** (Crear personaje).
+1. Abre **Biblioteca** y luego **Personajes**.
+2. Haz clic en **Nuevo personaje** en la parte superior. Se abre la ventana **Crear personaje**. (La tarjeta **Nuevo personaje** de la cuadrícula también ofrece una plantilla.)
 3. Escribe un nombre en **Name \*** (Nombre). El nombre es obligatorio.
-4. Haz clic en el círculo redondo del avatar para añadir una imagen. Este paso es opcional.
-5. Haz clic en **Create** (Crear).
+4. Haz clic en la imagen redonda para añadir un avatar. Este paso es opcional.
+5. Haz clic en **Crear personaje**.
 
 La tarjeta se guarda con los campos vacíos y se abre el Character Editor.
 
-6. Abre la pestaña **Card** y escribe la **Description**: quién es el personaje. Añade un **First Message** en **Dialogue & Greetings** (Diálogo y saludos iniciales), que es como empieza un chat de Roleplay.
-7. Haz clic en **Save** (Guardar) en el encabezado.
+6. En **Tarjeta**, escribe la **Descripción**: quién es el personaje. Añade un **Primer mensaje** en **Diálogo y saludos iniciales**, que es como empieza un chat de Roleplay.
+7. Haz clic en **Guardar** en la parte superior.
 
-Si ya tienes un archivo de tarjeta, haz clic en **Import** (Importar) en su lugar. Consulta [Importar y exportar tarjetas de personaje](import-export.md).
+Si ya tienes un archivo de tarjeta, haz clic en **Importar** en su lugar. Consulta [Importar y exportar tarjetas de personaje](import-export.md). Para encontrar personajes que hicieron otras personas, haz clic en **Explorar en línea**. Consulta [Explorador de tarjetas](bot-browser.md).
 
 ### Empezar un chat con tu personaje
 
-Elige el personaje cuando empieces un chat. Consulta [Modo Roleplay: primeros pasos](../roleplay/getting-started.md) o [Conversation Mode: primeros pasos](../conversation/getting-started.md).
+Haz clic en **Chat** en la parte superior del editor. Si aún no hay chats, te pregunta qué modo de chat quieres iniciar: **Conversation**, **Roleplay** o **Game**. Una vez que el personaje tiene chats, **Chat** muestra los recientes, con un chat nuevo debajo.
+
+Si la parte superior dice **Cambios sin guardar**, **Chat** guarda primero la tarjeta para que el chat use tus cambios. Si el guardado falla, permaneces en la tarjeta con el error y no se abre ningún chat.
+
+También puedes elegir el personaje cuando empieces un chat. Consulta [Modo Roleplay: primeros pasos](../roleplay/getting-started.md) o [Conversation Mode: primeros pasos](../conversation/getting-started.md).
 
 ## El Character Editor de un vistazo
 
-El Character Editor reemplaza el área del chat por un espacio de trabajo a página completa. En una pantalla ancha, las pestañas forman una fila de botones en el encabezado. En algunos anchos intermedios, los botones solo muestran sus iconos; pasa el cursor por uno para ver su nombre. En una pantalla estrecha, se agrupan en un menú debajo del nombre. Las pestañas, en orden, son **Metadata**, **Card**, **Onboarding**, **Convo**, **Lorebook**, **Images** (Imágenes), **Colors**, **Voice**, **Stats** y **Advanced**. Cada pestaña salta a su sección de un único formulario largo, así que también puedes desplazarte por él.
+El Character Editor se abre como una página en su propia pestaña. La ruta de la parte superior dice **Biblioteca › Personajes ›** y el nombre del personaje; haz clic en **Personajes** para volver a tu biblioteca.
 
-El encabezado contiene las partes que más usas:
+La parte superior de la página contiene las partes que más usas:
 
-- La flecha **Back** (Atrás), la casilla del avatar, un campo de nombre y un campo de título o comentario para una etiqueta corta como `Modern AU version`. Una línea debajo muestra el creador y la versión.
-- **Save**. Está desactivado hasta que cambias algo. Mientras trabaja, muestra **Uploading…** (se está subiendo un avatar), **Embedding…** (se está añadiendo un lorebook a la tarjeta) o **Saving…**.
-- La estrella **Favorite** (Favorito).
-- El menú **…** (**More actions**, Más acciones), que contiene:
+- **Chat**. Consulta [Empezar un chat con tu personaje](#start-a-chat-with-your-character).
+- **Guardar**. Muestra **Guardado** cuando no hay nada que guardar, y **Cambios sin guardar** con un botón **Guardar** después de que cambias algo. Mientras trabaja, muestra **Subiendo…** (se está subiendo un avatar), **Generando embeddings…** (se está añadiendo un lorebook a la tarjeta) o **Guardando…**. <kbd>Ctrl</kbd>+<kbd>S</kbd> (<kbd>Cmd</kbd>+<kbd>S</kbd> en una Mac) también guarda.
+- El menú **⋯** (**Más acciones**), que contiene:
+  - **Añadir a favoritos** (o **Quitar de favoritos**). Funciona como la estrella de una tarjeta de la Biblioteca: se guarda de inmediato, no cuenta como un cambio sin guardar y no cambia la versión de la tarjeta.
   - **Ask Professor Mari** (Pregúntale a Professor Mari), para preguntarle a Professor Mari sobre esta tarjeta.
   - **Export character** (Exportar personaje). Consulta [Importar y exportar tarjetas de personaje](import-export.md).
+  - **Actualizar desde un archivo de tarjeta…**. Consulta [Actualizar un personaje que ya tienes](import-export.md#update-a-character-you-already-have).
+  - **Mover a Personas**, que guarda esta misma tarjeta entre tus personas. Consulta [Mover una tarjeta entre Personajes y Personas](personas.md#move-a-card-between-characters-and-personas).
   - **Import character as persona** (Importar personaje como persona), que copia esta tarjeta en una nueva persona de usuario. Consulta [Personas](personas.md).
-  - **Duplicate character** (Duplicar personaje).
+  - **Duplicar personaje**, que crea una copia con los sprites del personaje y la abre.
   - **Delete character** (Eliminar personaje).
 
-Al salir del editor, primero se guardan tus cambios. Si el guardado falla, el editor permanece abierto con tu borrador para que puedas volver a intentarlo.
+A la izquierda están el avatar (**Agregar una imagen** y **Subir**), un campo de título o comentario para una etiqueta corta como `Modern AU version`, una línea con el creador y la versión, las etiquetas, **Pregúntale a Professor Mari** y **Ayúdame a rellenar esto**.
 
-Pestañas que tienen su propia guía:
+Debajo, **En esta tarjeta** enumera las partes de la tarjeta: **Tarjeta** (con **Descripción** y **Diálogo y saludos iniciales**), **Lorebook** y **Detalles**. Haz clic en una para saltar a ella. Las partes que muchas tarjetas dejan vacías tienen un **+**: **Configuración del jugador**, **Imágenes**, **Colores**, **Voz**, **Perfil de Conversation**, **Estadísticas de Roleplay**, **Game Mode** y **Avanzado**. Haz clic en una para añadirla a la página.
 
-| Pestaña | Guía |
-| --- | --- |
-| **Onboarding** | [Onboarding interactivo](interactive-onboarding.md) |
-| **Convo** | [Perfiles de Conversation Mode](../conversation/profiles.md) |
+Mientras escribes una etiqueta en **+ etiqueta**, debajo aparecen las etiquetas coincidentes que tu biblioteca ya usa: haz clic en una (o pulsa <kbd>↓</kbd> y <kbd>Enter</kbd>) para añadirla con esa misma escritura. Una etiqueta escrita con mayúsculas o minúsculas distintas de una existente adopta la escritura de la existente.
+
+En un teléfono, una tableta o una ventana estrecha, la imagen es pequeña y está junto al comentario, la línea del creador y las etiquetas, con **Recortar** y **Reemplazar** debajo. Las partes de la tarjeta forman una fila de botones por la que puedes desplazarte horizontalmente, y las partes **+** forman otra, de modo que el primer campo queda cerca de la parte superior de la pantalla.
+
+### El Inspector en una ventana muy ancha
+
+En una ventana muy ancha (a partir de unos 2560 píxeles, con la barra lateral derecha abierta), los campos de la tarjeta mantienen un ancho cómodo para leer y aparece un **Inspector** a su lado. Tiene cuatro pestañas:
+
+- **Vista previa** muestra cómo se lee la tarjeta: el primer mensaje como mensaje de chat, con `{{char}}` y `{{user}}` sustituidos para tu persona activa (las flechas recorren los saludos alternativos), seguido de **Descripción**, **Personalidad**, **Escenario** y **Apariencia**. **Chats con este personaje** enumera tus últimos chats con él; **Abrir al lado** abre uno en [vista dividida](../home/tabs-and-drafts.md#split-view-two-pages-at-once) junto al editor.
+- **Tokens** enumera cada campo de prompt con sus tokens estimados, la misma estimación que aparece debajo de cada campo, y un total. Un chat empieza con un saludo, así que el total cuenta solo el más largo.
+- **Versiones** es el historial de versiones de la tarjeta, la misma lista que aparece en **Detalles**.
+- **Lorebooks** enumera los lorebooks vinculados a la tarjeta, con **Abrir** y **Abrir al lado**, y cuántas entradas tiene el lorebook incrustado. **Gestionar lorebooks** salta a la parte **Lorebook** de la tarjeta.
+
+El Inspector muestra lo que has escrito, esté guardado o no. **Ocultar panel** lo cierra y los campos vuelven a ocupar todo el ancho; **Mostrar panel** lo vuelve a abrir. Marinara recuerda la elección tanto para el editor de personajes como para el de personas. En ventanas más pequeñas y en cada lado de una vista dividida, no hay Inspector y el editor se ve como siempre.
+
+Nada se guarda por sí solo. Si sales del editor con cambios sin guardar, Marinara pregunta primero: **Guardar**, **No guardar** o **Seguir editando**. Si la página se recarga antes de que guardes, el editor te ofrece recuperar los cambios sin guardar con **Restaurar** o **Descartar**.
+
+Partes que tienen su propia guía:
+
+| Parte                              | Guía                                                                                                             |
+| --------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| **Configuración del jugador**                  | [Configuración del jugador](interactive-onboarding.md)                                                                         |
+| **Perfil de Conversation**          | [Perfiles de Conversation Mode](../conversation/profiles.md)                                                         |
 | **Lorebook** | [Vincular lorebooks a personajes](../lorebooks/linking-to-characters.md) |
-| **Images** | [Sprites de personaje](sprites.md) y [Galerías de personajes y personas](galleries.md). Consulta [Pestaña Images](#images-tab) más abajo. |
-| **Colors** y **Stats** | [Colores del personaje y Estadísticas de Roleplay](colors-and-stats.md) |
+| **Imágenes**                        | [Sprites de personaje](sprites.md) y [Galerías de personajes y personas](galleries.md). Consulta [Imágenes](#images) más abajo. |
+| **Colores** y **Estadísticas de Roleplay** | [Colores del personaje y Estadísticas de Roleplay](colors-and-stats.md)                                                        |
 
-Las secciones de abajo cubren **Metadata**, **Card**, **Images**, **Voice** y **Advanced**, además de los avatares y el historial de versiones.
+Las secciones de abajo cubren **Detalles**, **Tarjeta**, **Imágenes**, **Voz** y **Avanzado**, además de los avatares y el historial de versiones.
 
+## Imágenes
 
-## Pestaña Images
+**Imágenes** reúne los ajustes del aspecto del personaje en las imágenes. Los botones de la parte superior saltan a cada sección:
 
-La pestaña **Images** reúne los ajustes del aspecto del personaje en las imágenes. Los botones de la parte superior saltan a cada sección:
-
-- **Character Sheet** (Hoja de personaje): una imagen de referencia del personaje. Haz clic en **Manage** (Administrar) para crear, subir o elegir una, y activa **Use as reference image** (Usar como imagen de referencia) para darle prioridad sobre el avatar al generar imágenes. Consulta [Hoja de personaje](sprites.md#character-sheet).
+- **Hoja de personaje**: una imagen de referencia del personaje. Haz clic en **Gestionar** para crear, subir o elegir una, y activa **Usar como imagen de referencia** para darle prioridad sobre el avatar al generar imágenes. Consulta [Hoja de personaje](sprites.md#character-sheet).
 - **Selfie instructions** (Instrucciones para selfies): indicaciones opcionales para las selfies de Conversation de este personaje, como el estilo de cámara o las expresiones. Noodle y Slurp también pueden usarlas si lo activas en sus ajustes. Consulta [Selfies](../conversation/selfies.md).
 - **Sprites**: expresiones, sprites de cuerpo completo y clips para llamadas. Consulta [Sprites de personaje](sprites.md).
 - **Gallery** (Galería): imágenes y videos guardados con el personaje. Consulta [Galerías de personajes y personas](galleries.md).
 
-La pestaña **Images** de una persona tiene las mismas secciones, excepto **Selfie instructions**.
+**Imágenes** de una persona tiene las mismas secciones, excepto **Instrucciones para selfies**.
 
-## Pestaña Metadata
+## Detalles
 
-La pestaña **Metadata** contiene los detalles de identidad y organización. Te ayudan a ordenar, compartir y hacer seguimiento de una tarjeta. La mayoría no se envían a la IA.
+**Detalles** (su sección se titula **Metadatos**) contiene los detalles de identidad y organización. Te ayudan a ordenar, compartir y hacer seguimiento de una tarjeta. La mayoría no se envían a la IA.
 
 - **Character ID**. Solo lectura. Aparece después de guardar la tarjeta. Haz clic en **Copy** (Copiar) para copiarlo.
 - **Name**. El nombre mostrado. Es `{{char}}` en los prompts (las instrucciones enviadas a la IA), un marcador de posición que Marinara reemplaza por el nombre del personaje.
 - **Other names** (Otros nombres). Apodos, nombres completos o títulos por los que también se conoce al personaje, como `Clark Kent, Kal-El, Mr. Kent`. Escribe varios separados por comas y pulsa <kbd>Enter</kbd> o haz clic en **Add** (Añadir). Los chats de Roleplay pueden mostrarlos con el color del nombre, y Character Tracker vincula a la tarjeta un personaje al que sigue bajo uno de estos nombres. Consulta [Colores del personaje](colors-and-stats.md#the-three-colors).
 - **Creator**. Quién creó la tarjeta, para dar crédito cuando la compartes.
-- **Version**. Un número de versión que tú defines, como `1.0`. El interruptor **Automatic versioning** (Control de versiones automático) que está al lado conserva las versiones anteriores y sube este número cuando la tarjeta cambia. El historial de versiones solo guarda instantáneas mientras este interruptor está activado.
+- **Versión**. El número de versión de la tarjeta, como `1.0`, que se incluye en las tarjetas exportadas (Chub lo muestra). Una tarjeta nueva empieza en `1.0`. Puedes escribir un número en cualquier momento. Con el interruptor **Control de versiones automático** activado, el número sube un paso (1.0 → 1.1) cada vez que haces clic en **Guardar** en el editor y ha cambiado el contenido de la tarjeta. Un cambio solo en su marca de favorito, etiquetas, imagen del avatar o recorte del avatar se conserva en el historial de versiones, pero no sube el número. Nada más lo cambia: ni crear la tarjeta o poner su primera imagen, ni los cambios guardados desde el editor de tarjetas de un chat, ni los agentes, Professor Mari, las importaciones o las exportaciones. El historial de versiones conserva las versiones anteriores solo mientras este interruptor está activado.
 - **Talkativeness**. Un control deslizante del 0 al 100 por ciento. Define con qué frecuencia habla este personaje en los chats grupales. El valor predeterminado es 50 por ciento.
 - **Tags**. Escribe etiquetas en el campo de añadir etiqueta y pulsa <kbd>Enter</kbd> o haz clic en **Add** (Añadir). Separa varias etiquetas con comas. El campo sugiere etiquetas que tu biblioteca ya usa, primero las más usadas. Quita una etiqueta con su X, o quítalas todas con **Remove All** (Quitar todas).
 - **Creator Notes**. Notas privadas que nunca se envían a la IA.
 
-**Split description into fields** (Dividir la descripción en campos) es un botón debajo de **Version**. Mueve el texto etiquetado (personalidad, apariencia, historia, escenario, reglas, diálogo de ejemplo) de **Description** a sus propios campos. Primero ves un resumen breve, y al aplicarlo la tarjeta se guarda como una nueva versión. El botón está desactivado mientras **Description** está vacío.
+**Dividir la descripción en campos** es un botón debajo de **Versión**. Mueve el texto etiquetado (personalidad, apariencia, historia, escenario, reglas, diálogo de ejemplo) de **Descripción** a sus propios campos. Primero ves un resumen breve, y al aplicarlo la tarjeta se guarda, con la tarjeta sin dividir conservada en el historial de versiones. El botón está desactivado mientras **Descripción** está vacío.
 
-El panel **Version history** (Historial de versiones) también está en esta pestaña. Consulta [Historial de versiones](#version-history).
+El panel **Historial de versiones** también está aquí. Consulta [Historial de versiones](#version-history).
 
-## Pestaña Card
+## Tarjeta
 
-La pestaña **Card** es el espacio principal de escritura. Los enlaces de la parte superior saltan a cualquier sección, y cada campo tiene un contador de caracteres en tiempo real.
+**Tarjeta** es el espacio principal de escritura. **Descripción** y **Diálogo y saludos iniciales** se muestran siempre. Los demás campos empiezan como botones **+** debajo (**Resumen**, **Personalidad**, **Trasfondo**, **Apariencia**, **Escenario**, **Resumen público** y **Diálogo de ejemplo**); haz clic en uno para añadir el campo. Cada campo muestra una estimación del número de tokens.
 
 | Campo | Qué escribir | Se envía a la IA |
-| --- | --- | --- |
+| ------------------ | ---------------------------------------------------------------- | ----------------------------------------- |
 | **Summary** | Una descripción general breve para tu biblioteca y la vista previa de la tarjeta. | No |
 | **Description** | La identidad y el rol generales del personaje. | En cada prompt |
 | **Personality** | Temperamento, hábitos de habla, patrones de comportamiento. | Sí |
 | **Backstory** | Historia, origen, relaciones importantes. | Sí |
 | **Appearance** | Aspecto, ropa, detalles visuales. También sirve de base para un prompt de avatar de IA. | Sí |
 | **Scenario** | El entorno predeterminado para los nuevos chats con este personaje. | Sí |
-| **Public Face** (Faceta pública) | La tarjeta sin sus partes privadas. | Solo donde lo pide una macro o un ajuste |
+| **Resumen público** | La tarjeta sin sus partes privadas.                                | Solo donde lo pide una macro o un ajuste |
 
-**Public Face** es lo que el resto del elenco podría ver o saber del personaje: apariencia, maneras, papel, reputación y relaciones que no sean secretas. Deja fuera los secretos, los pensamientos íntimos, la historia privada y las instrucciones sobre cómo interpretar al personaje. Nunca se envía como parte de la tarjeta de este personaje. Un prompt lo lee solo donde colocas la macro `{{publicFace}}`, o `{{personaPublicFace}}` para tu persona. Consulta [Macros de prompt](../prompts/macros.md#identity-character-and-persona-macros). En un chat grupal de Roleplay en modo Individual, **Others' Public Faces** (Facetas públicas de los demás) lo envía a los turnos de los otros personajes. Consulta [Más ajustes de Individual](../chats/group-chats.md#more-individual-settings). Un agente cuya fuente **Characters** (Personajes) o **Persona** esté en **Public Face** lo lee en lugar de la tarjeta. Consulta [Otros ajustes](../agents/custom-agents.md#other-settings). Con **Send Public Faces** (Enviar facetas públicas) activado, Impersonate en Roleplay lo lee en lugar de la tarjeta. Consulta [Los ajustes de Impersonate](../chats/guided-and-impersonate.md#the-impersonate-settings).
+**Resumen público** es lo que el resto del elenco podría ver o saber del personaje: apariencia, maneras, papel, reputación y relaciones que no sean secretas. Deja fuera los secretos, los pensamientos íntimos, la historia privada y las instrucciones sobre cómo interpretar al personaje. Nunca se envía como parte de la tarjeta de este personaje. Un prompt lo lee solo donde colocas la macro `{{publicFace}}`, o `{{personaPublicFace}}` para tu persona. Consulta [Macros de prompt](../prompts/macros.md#identity-character-and-persona-macros). En un chat grupal de Roleplay en modo Individual, **Resúmenes públicos de los demás** lo envía a los turnos de los otros personajes. Consulta [Más ajustes de Individual](../chats/group-chats.md#more-individual-settings). Un agente cuya fuente **Personajes** o **Persona** esté en **Resumen público** lo lee en lugar de la tarjeta. Consulta [Otros ajustes](../agents/custom-agents.md#other-settings). Con **Enviar resúmenes públicos** activado, Impersonate en Roleplay lo lee en lugar de la tarjeta. Consulta [Los ajustes de Impersonate](../chats/guided-and-impersonate.md#the-impersonate-settings).
 
-**Apariencia** tiene dos pestañas, **Prosa** (Prosa) e **Etiquetas de imagen** (Etiquetas de imagen). **Prosa** es el texto de apariencia en sí. **Etiquetas de imagen** contiene etiquetas breves para los prompts de imagen, como una palabra de activación de LoRA (una palabra clave que activa un estilo de imagen personalizado). Al escribir etiquetas se marca **Usar para los prompts de imagen** (Usar para los prompts de imagen), y un punto en la pestaña indica que están en uso. Mientras esté marcado y haya etiquetas, los prompts de imagen usan esas etiquetas tal como están escritas, con la prosa como contexto. Desmárcalo para conservar las etiquetas sin usarlas: los prompts de imagen vuelven a usar **Prosa**. El prompt de avatar con IA también parte de las etiquetas. El narrador siempre ve el texto de **Prosa**. La pestaña **Imágenes** enlaza aquí con **Ir a Apariencia** (Ir a Apariencia). La pestaña tiene su propia varita. Consulta [Etiquetas de imagen con la varita](#image-tags-from-the-wand).
+**Apariencia** tiene dos pestañas, **Prosa** (Prosa) e **Etiquetas de imagen** (Etiquetas de imagen). **Prosa** es el texto de apariencia en sí. **Etiquetas de imagen** contiene etiquetas breves para los prompts de imagen, como una palabra de activación de LoRA (una palabra clave que activa un estilo de imagen personalizado). Al escribir etiquetas se marca **Usar para los prompts de imagen** (Usar para los prompts de imagen), y un punto en la pestaña indica que están en uso. Mientras esté marcado y haya etiquetas, los prompts de imagen usan esas etiquetas tal como están escritas, con la prosa como contexto. Desmárcalo para conservar las etiquetas sin usarlas: los prompts de imagen vuelven a usar **Prosa**. El prompt de avatar con IA también parte de las etiquetas. El narrador siempre ve el texto de **Prosa**. **Imágenes** enlaza aquí con **Ir a Apariencia** (Ir a Apariencia). La pestaña tiene su propia varita. Consulta [Etiquetas de imagen con la varita](#image-tags-from-the-wand).
 
-La sección **Dialogue & Greetings** define cómo se abre un chat y cómo suena el personaje:
+Debajo de las etiquetas, **Etiquetas negativas** enumera lo que nunca debe aparecer al dibujar al personaje, como `bangs` para un personaje de cabello largo al que siempre le añaden flequillo. Comparten **Usar para los prompts de imagen**: escribirlas también lo marca. Si las etiquetas de arriba están vacías, los prompts de imagen siguen usando **Prosa**, más las etiquetas negativas. Su destino depende de la imagen:
 
-- **First Message**. El mensaje de apertura de un nuevo chat de Roleplay. Los chats de Conversation y de Game no empiezan con un saludo.
-- **Alternate Greetings**. Mensajes de apertura adicionales. Cuando empiezas un chat de Roleplay puedes elegir cuál usar. Usa los controles de subir y bajar para reordenarlos y la X para quitar uno.
-- **Example Dialogue**. Intercambios de muestra que enseñan la voz del personaje. Usa `<START>` para separar intercambios y `{{user}}` y `{{char}}` como marcadores de posición.
+- **NovelAI con sus prompts por personaje**: al prompt negativo de este personaje, para que los demás conserven su flequillo.
+- **Solo este personaje en la imagen** (una ilustración, una selfie, un avatar, un retrato del tracker): al prompt negativo de la imagen.
+- **Varios personajes en otro modelo de imágenes**: se omiten del prompt negativo compartido, que afectaría a todos. Illustrator sigue excluyendo esos rasgos de la imagen.
+
+Para Illustrator, siguen **Adjuntar la apariencia de la tarjeta**. Consulta [Illustrator](../media/illustrator-agent.md).
+
+La sección **Diálogo y saludos iniciales** define cómo se abre un chat y cómo suena el personaje:
+
+- **Primer mensaje**. El mensaje de apertura de un nuevo chat de Roleplay. Los chats de Conversation y de Game no empiezan con un saludo.
+- **Saludos alternativos**. Mensajes de apertura adicionales. En un chat nuevo de Roleplay se convierten en otras versiones (swipes) del primer mensaje, para que puedas cambiar a la que quieras. Usa los controles de subir y bajar para reordenarlos y la X para quitar uno. El primer mensaje es el saludo #1, así que el primer alternativo es el saludo #2. Un saludo alternativo vacío se descarta al guardar.
+- **Saludos solo para grupos**. Solo se muestran cuando una tarjeta los tiene (las tarjetas V3 pueden tenerlos). Quien creó la tarjeta los escribió para chats grupales. Puedes editarlos o quitarlos, y se conservan en la tarjeta y sus exportaciones, pero los chats nuevos de Marinara empiezan con el primer mensaje o un saludo alternativo.
+- **Diálogo de ejemplo**. Intercambios de muestra que enseñan la voz del personaje. Usa `<START>` para separar intercambios y `{{user}}` y `{{char}}` como marcadores de posición.
 
 ```text
 <START>
@@ -114,20 +147,19 @@ Los saludos y los mensajes de ejemplo pueden mostrar imágenes de la Gallery del
 
 ### Escribir un campo de la tarjeta con la varita
 
-**Resumen**, **Descripción**, **Personalidad**, **Trasfondo**, **Apariencia** (ambas pestañas), **Escenario**, **Faceta pública**, **Diálogo de ejemplo**, **Primer mensaje** y cada **Alternate Greeting** tienen encima del campo un botón de varita que solo muestra el icono. Su descripción emergente indica el campo que escribe.
+**Resumen**, **Descripción**, **Personalidad**, **Trasfondo**, **Apariencia** (ambas pestañas), **Escenario**, **Resumen público**, **Diálogo de ejemplo**, **Primer mensaje** y cada **Saludo alternativo** tienen encima del campo un botón de varita que solo muestra el icono. Su descripción emergente indica el campo que escribe.
 
 Antes de empezar: configura una conexión de texto que funcione. Consulta [Conectarse a un proveedor de IA](../connections/connecting-to-a-provider.md).
 
 1. Escribe en el campo las ideas que quieras conservar, como `smart, scientist, handsome`, o déjalo vacío.
 2. Completa los demás campos de la tarjeta que quieras que la IA use como referencia. No necesitas guardar primero.
-3. Haz clic en la varita del campo. Marinara pide entre 100 y 300 palabras para ese campo, usando tu texto como detalles de partida. Example Dialogue pide intercambios de ejemplo. **Primer mensaje** y cada **Alternate Greeting** piden un mensaje de apertura que deja tu respuesta en tus manos. **Faceta pública** no tiene un rango de palabras: su varita reescribe el resto de la tarjeta sin las partes privadas, así que la longitud depende de tu tarjeta. En **Etiquetas de imagen** de **Apariencia**, la varita convierte la apariencia en una línea de etiquetas. Consulta [Etiquetas de imagen con la varita](#image-tags-from-the-wand).
+3. Haz clic en la varita del campo. Marinara pide entre 100 y 300 palabras para ese campo (entre 40 y 150 para **Personalidad**, que es un resumen conciso), usando tu texto como detalles de partida. La descripción emergente de la varita muestra el rango. Diálogo de ejemplo pide intercambios de ejemplo. **Primer mensaje** y cada **Saludo alternativo** piden un mensaje de apertura que deja tu respuesta en tus manos. **Resumen público** no tiene un rango de palabras: su varita reescribe el resto de la tarjeta sin las partes privadas, así que la longitud depende de tu tarjeta. En **Etiquetas de imagen** de **Apariencia**, la varita convierte la apariencia en una línea de etiquetas. Consulta [Etiquetas de imagen con la varita](#image-tags-from-the-wand).
 4. Edita el resultado y luego haz clic en **Save**.
 
 La varita usa tu conexión de texto predeterminada para agentes o, si no hay ninguna, tu conexión de texto predeterminada. Una conexión de respaldo de agentes configurada sigue aplicándose.
 
 La varita solo reemplaza el campo elegido en tu borrador sin guardar. Si la generación falla, tu texto se queda. Si editas ese campo mientras esperas, o cambias a otra tarjeta, un resultado tardío no sobrescribe tu trabajo. No necesitas Professor Mari para usar la varita.
 
-<a id="image-tags-from-the-wand"></a>
 #### Etiquetas de imagen con la varita
 
 La varita de **Etiquetas de imagen** en **Apariencia** escribe etiquetas a partir de la apariencia de la tarjeta, sobre todo **Apariencia**. Activa **Usar para los prompts de imagen**.
@@ -145,10 +177,10 @@ Un avatar es la imagen que se muestra para el personaje en el chat y en tu bibli
 
 ### Subir una imagen
 
-1. Haz clic en la casilla del avatar en el encabezado del editor.
+1. Haz clic en **Subir** en la casilla de la imagen de la parte superior izquierda del editor.
 2. Elige un archivo de imagen. La nueva imagen aparece de inmediato.
 
-Una vez que un personaje tiene un avatar, aparece una herramienta de recorte de avatar en la pestaña **Metadata**. Úsala para mover o ampliar la imagen dentro de su círculo, o para quitar el avatar.
+Una vez que un personaje tiene un avatar, aparece una herramienta de recorte de avatar en **Detalles**. Úsala para mover o ampliar la imagen dentro de su círculo, o para quitar el avatar.
 
 ### Generar un avatar con IA
 
@@ -163,9 +195,9 @@ Antes de empezar: añade una conexión de generación de imágenes. El botón de
 
 El tamaño de la imagen viene del tamaño de imagen **Portraits** en los ajustes de generación de imágenes. De forma predeterminada es 1024 por 1024. Si **Expose media prompts before sending** (Mostrar los prompts de medios antes de enviarlos) está activado, aparece un paso de revisión del prompt antes de cada solicitud.
 
-## Pestaña Voice
+## Voz
 
-La pestaña **Voice** define cómo suena el personaje cuando Text to Speech (texto a voz) lo lee en voz alta.
+**Voz** define cómo suena el personaje cuando Text to Speech (texto a voz) lo lee en voz alta.
 
 - **Voice**. La voz de este personaje. Un cambio se guarda de inmediato, sin **Save**. Es el mismo ajuste que la fila de este personaje en los ajustes de la tarea **Voice** de **Connections** (Conexiones). Deja el campo vacío para usar la voz predeterminada. Si una tarjeta con un nombre coincidente tiene una voz, como el original de una copia AU, el campo vacío muestra el nombre de esa voz, porque esta tarjeta también la usa.
 - **Preview** (Probar). Reproduce una frase corta con esa voz. La frase dice el nombre del personaje, o el **Phonetic name** cuando hay uno definido.
@@ -173,34 +205,34 @@ La pestaña **Voice** define cómo suena el personaje cuando Text to Speech (tex
 
 Si Text to Speech está desactivado, o todos los personajes comparten una sola voz, una nota breve reemplaza el campo **Voice**. Con una sola voz compartida, la nota ofrece **Use a voice per character** (Usar una voz por personaje). **Open Text to Speech settings** (Abrir los ajustes de Text to Speech) abre los ajustes de la tarea **Voice** de **Connections**. Consulta [Configuración de Text to Speech (TTS)](../media/tts-setup.md).
 
-## Pestaña Advanced
+## Avanzado
 
-La pestaña **Advanced** contiene controles de prompt. Déjalos vacíos para un personaje normal. Se aplican en los modos Conversation, Roleplay y Game. Un preset (ajuste guardado) de Conversation o Game cambia el prompt que los rodea, pero no desactiva las Post-History Instructions ni el Depth Prompt del personaje.
+**Avanzado** contiene controles de prompt. Déjalos vacíos para un personaje normal. Se aplican en los modos Conversation, Roleplay y Game. Un preset (ajuste guardado) de Conversation o Game cambia el prompt que los rodea, pero no desactiva las Post-History Instructions ni el Depth Prompt del personaje.
 
-- **System Prompt**. Instrucciones específicas del personaje que se añaden a través del bloque de personaje del preset activo, el contexto de personaje de Conversation o la tarjeta de personaje de Game. No reemplaza el prompt de sistema principal del chat.
+- **Prompt del sistema**. Instrucciones específicas del personaje que se añaden a través del bloque de personaje del preset activo, el contexto de personaje de Conversation o la tarjeta de personaje de Game. No reemplaza el prompt de sistema principal del chat, salvo como en SillyTavern: en un chat de Roleplay con un personaje, un Prompt del sistema que contiene `{{original}}` reemplaza el **Main Prompt** del preset, y `{{original}}` representa el texto del Prompt principal.
 - **Post-History Instructions**. Texto colocado después del historial del chat, justo antes de que la IA escriba, como "Stay in character".
-- **Depth Prompt**. Texto inyectado en el historial del chat. **Depth** es cuántos mensajes hacia atrás: 0 es justo después del último mensaje. El valor predeterminado es 4. **Role** es **System**, **User** o **Assistant**. El valor predeterminado es System.
+- **Prompt de profundidad**. Texto inyectado en el historial del chat. **Profundidad** es cuántos mensajes hacia atrás: 0 es justo después del último mensaje. El valor predeterminado es 4. **Rol** es **Sistema**, **Usuario** o **Asistente**. El valor predeterminado es Sistema. Con **Posprocesamiento de mensajes** en **Aplicar** (el valor predeterminado), un prompt de profundidad de Sistema se envía dentro del mensaje tras el que se ubica, tuyo o de la IA; consulta [Ver el prompt](../chats/peek-prompt.md).
 
 La sección **Regex Scripts** contiene scripts de buscar y reemplazar para este único personaje. Consulta [Scripts de regex](../extending/regex-scripts.md).
 
 ## Usar un campo alternativo en chats seleccionados
 
-Un campo alternativo da al mismo personaje otra descripción, apariencia, historia u otro detalle en los chats que elijas, mientras todos los demás conservan el original. Cada uno de los ocho campos de la tarjeta tiene **Add Alternative Field** (Añadir campo alternativo) debajo.
+Un campo alternativo da al mismo personaje otra descripción, apariencia, historia u otro detalle en los chats que elijas, mientras todos los demás conservan el original. Cada uno de los ocho campos de la tarjeta tiene **Añadir campo alternativo** debajo.
 
-1. Haz clic en **Add Alternative Field** debajo del campo que quieras variar. Marinara copia el texto del campo en una nueva alternativa.
+1. Haz clic en **Añadir campo alternativo** debajo del campo que quieras variar. Marinara copia el texto del campo en una nueva alternativa.
 2. Opcional: haz clic en su título, como **Backstory alternative 1** (Alternativa 1 de Trasfondo), y escribe un nombre como `Young`. Los nombres admiten hasta 60 caracteres. Deja el nombre vacío para conservar el título numerado.
 3. Edita la alternativa. Tiene su propia varita, que usa el texto de la alternativa como detalles de partida y no cambia el campo original.
 4. Abre **Active in 0 chats** (Activo en 0 chats) y marca los chats que deben usarla. Solo aparecen los chats que incluyen a este personaje.
 5. Haz clic en **Save**.
 
-También puedes elegir desde dentro de un chat. Abre **Chat Settings** (Ajustes del chat) y despliega **Card Field Alternatives** (Alternativas de campos de la tarjeta). Muestra la persona del chat y cada personaje del chat que tenga alternativas, con un menú por campo. Elige **Original** o una alternativa por su nombre. La tarjeta se guarda de inmediato, y la elección se aplica desde la siguiente respuesta. La sección está oculta cuando nada en el chat tiene alternativas.
+También puedes elegir desde dentro de un chat. Abre **Ajustes del chat** y despliega **Alternativas de campos de la tarjeta**. Muestra la persona del chat y cada personaje del chat que tenga alternativas, con un menú por campo. Elige **Original** o una alternativa por su nombre. La tarjeta se guarda de inmediato, y la elección se aplica desde la siguiente respuesta. La sección está oculta cuando nada en el chat tiene alternativas.
 
 Reglas:
 
-- Un chat solo puede usar una alternativa por campo. Marcar un chat en otra alternativa, o elegir otra en Chat Settings, lo traslada allí.
+- Un chat solo puede usar una alternativa por campo. Marcar un chat en otra alternativa, o elegir otra en Ajustes del chat, lo traslada allí.
 - Sin chats marcados, la alternativa queda inactiva para más adelante.
 - Una alternativa vacía borra ese campo en sus chats.
-- Una alternativa de **Apariencia** tiene sus propias pestañas **Prosa** e **Etiquetas de imagen**. En sus chats, sus etiquetas reemplazan las de la tarjeta. Con las etiquetas vacías o desmarcadas, los prompts de imagen usan la prosa de la alternativa, nunca las etiquetas de la tarjeta. Una alternativa nueva también copia las etiquetas de la tarjeta. Su pestaña **Etiquetas de imagen** tiene una varita que lee la prosa y las etiquetas de la alternativa.
+- Una alternativa de **Apariencia** tiene sus propias pestañas **Prosa** e **Etiquetas de imagen**, con sus propias **Etiquetas negativas**. En sus chats, sus etiquetas y etiquetas negativas reemplazan las de la tarjeta. Con las etiquetas vacías o desmarcadas, los prompts de imagen usan la prosa de la alternativa, nunca las etiquetas de la tarjeta. Una alternativa nueva también copia las etiquetas de la tarjeta. Su pestaña **Etiquetas de imagen** tiene una varita que lee la prosa y las etiquetas de la alternativa.
 - Las sustituciones de escenario y de apariencia para imágenes específicas del chat siguen teniendo prioridad.
 - Las alternativas de **Summary** siguen siendo metadatos y no se envían a la IA.
 - Si el personaje sale de un chat, su asignación se pausa y se reanuda cuando vuelves a añadir al personaje.
@@ -208,13 +240,63 @@ Reglas:
 
 Para quitar una alternativa, haz clic en su botón de papelera, confirma con **Delete** (Eliminar) y luego haz clic en **Save**. Sus chats vuelven al campo original. Eliminar una alternativa nunca elimina el campo original.
 
+## Vestir a un personaje con el vestuario
+
+El **Vestuario** está justo debajo de **Apariencia**, en la pestaña **Tarjeta**. Guarda aspectos que un chat puede usar sin copiar toda la Apariencia:
+
+- Un **atuendo** se añade a Apariencia. En los chats que lo usan, la IA lee Apariencia seguida de `Outfit (name): …`.
+- Una **transformación** reemplaza Apariencia, como una forma de hombre lobo, un aumento de poder o un disfraz. La IA lee `Form (name): …` en lugar de Apariencia, y también se quita el atuendo predeterminado. Aun así, se puede llevar encima un atuendo elegido en el chat.
+
+Un elemento sin prosa también cuenta. La IA lee su descripción en su lugar o, si no tiene, sus etiquetas de imagen marcadas, como `Outfit (Pyjamas): striped flannel pyjamas`, o `Current outfit: name` si no tiene nada de eso. Una transformación sin prosa no reemplaza Apariencia: se conservan la Apariencia de la tarjeta y el atuendo predeterminado, con la línea de la transformación después. Un aspecto que solo tiene un nombre y una carpeta de sprites no se pierde.
+
+Nada cambia hasta que un chat elige uno, así que el juego normal sigue igual. La única excepción es un **atuendo predeterminado**, que se explica más abajo.
+
+1. Haz clic en **Añadir atuendo** o **Añadir transformación**.
+2. Opcional: haz clic en su título, como **Atuendo 1**, y escribe un nombre como `Pyjamas`. Los nombres admiten hasta 60 caracteres.
+3. Opcional: escribe una **Descripción** de una línea, como `white terry bathrobe`, de hasta 120 caracteres. Se muestra debajo del menú del elemento en **Ajustes del chat › Vestuario**, y Character Tracker la lee para elegir el elemento. La historia la ve en el breve recordatorio `<current_wardrobe>` mientras se lleva puesto el elemento, o cuando una etiqueta de palabra clave lo menciona (consulta **Etiquetas de palabras clave** más abajo).
+4. Escribe su aspecto en la pestaña **Prosa**. Puedes cambiar entre **Atuendo** y **Transformación** en cualquier momento.
+5. Opcional: abre **Etiquetas de imagen** y añade etiquetas y **Etiquetas negativas** para los prompts de imagen, como en Apariencia.
+6. Opcional: elige una carpeta de sprites en **Sprites**, como una carpeta `Pyjamas`. Crea carpetas en la pestaña **Imágenes**, en **Sprites**.
+7. Opcional: abre **Imágenes de referencia** y haz clic en **Añadir imagen** para añadir hasta cuatro imágenes del aspecto, cada una con una leyenda.
+8. Opcional: en **Etiquetas**, escribe etiquetas como `date, sportswear` y pulsa Enter o haz clic en **Añadir**. La lista debajo del campo sugiere etiquetas de otros elementos de la tarjeta. Haz clic en una etiqueta para convertirla en **palabra clave**: se ilumina y muestra una llave. Consulta **Etiquetas de palabras clave** más abajo.
+9. Opcional, solo para atuendos: haz clic en la estrella junto al botón de eliminar para convertirlo en el **atuendo predeterminado** de la tarjeta. Solo un atuendo puede ser el predeterminado; marcar otro con la estrella lo cambia.
+10. Haz clic en **Guardar**.
+
+**El atuendo predeterminado** es lo que lleva el personaje en un chat que no elige ningún atuendo, como su ropa habitual. Funciona como un atuendo elegido: la IA lo lee después de Apariencia, y se aplican sus etiquetas de imagen, carpeta de sprites e imágenes de referencia. Sin embargo, no recibe un recordatorio: un atuendo elegido también se repite a la IA después del historial del chat para que el narrador no lo pierda de vista, pero el predeterminado no, de modo que la historia puede cambiar la ropa libremente. Elegir otro atuendo en un chat lo reemplaza; volver a elegir **Predeterminado (nombre)** lo recupera. **Ninguno** quita el atuendo por completo, incluido el predeterminado, así que el chat lee la Apariencia de la tarjeta tal como está escrita. Una transformación con prosa también quita el predeterminado mientras se usa, ya que aporta su propio aspecto, con ropa o sin ella. Para llevar el predeterminado encima, elige el atuendo por su nombre.
+
+Las **Etiquetas de palabras clave** hacen que se mencionen atuendos y transformaciones que el personaje tiene pero no lleva puestos cuando la historia se orienta hacia ellos. Cuando uno de los dos últimos mensajes menciona una palabra clave (como palabra completa, sin distinguir mayúsculas y minúsculas), la nota `<current_wardrobe>` enumera ese elemento con su descripción, como `Saved outfits Miyu owns that fit the scene, to use only if the story calls for a change` o `Forms Miyu can take that fit the scene, to use only if the story calls for one`. Enumera como máximo tres elementos por personaje en cada turno; si coinciden más, como varios atuendos `casual`, se van alternando. Los elementos que ya lleva puestos nunca se enumeran, y las etiquetas en sí nunca llegan a la IA.
+
+Para elegir lo que lleva un personaje en un chat, abre **Ajustes del chat** y despliega **Vestuario**. Cada personaje y la persona que tengan elementos de vestuario reciben un menú **Atuendo**, y un menú **Forma** cuando la tarjeta tiene una transformación. Elige **Ninguno** para quitar el atuendo, u **Original** para quitar la transformación. Cuando la tarjeta tiene un atuendo predeterminado, el menú también incluye **Predeterminado (nombre)**, que es lo que se lleva en un chat hasta que eliges otra cosa. Mientras hay elegida una transformación con prosa, el menú empieza en **Ninguno** y muestra el atuendo predeterminado por su nombre, para que puedas llevarlo encima de la transformación. Cada menú borra solo su propia elección, de modo que la tarjeta vuelve a usarse tal como está escrita cuando se borran ambas. La elección se guarda en el chat, no en la tarjeta, y se aplica desde la siguiente respuesta.
+
+Character Tracker puede cambiar el atuendo y la forma por ti. Activa **Cambiar atuendos y formas según la historia** en sus ajustes de **Vestuario**. Cuando una respuesta hace que un personaje se cambie de ropa o se transforme, el tracker elige el atuendo o la forma coincidente del vestuario de ese personaje, y una nota breve te indica qué cambió. También puede quitar un atuendo para usar ropa que ninguno describe (una bata después de una ducha): el personaje lleva entonces lo que el tracker escribe en su campo **Atuendo**, sin el atuendo predeterminado encima. Nombrar el atuendo predeterminado lo vuelve a poner sin recordatorio o, sobre una transformación con prosa, lo pone como una elección. Terminar una transformación devuelve la forma original. Nunca cambia la persona. Un nombre que no coincide con ningún elemento mantiene la elección actual. Bloquea el campo **Atuendo** de un personaje en el tracker para conservar su atuendo, o su campo **Apariencia** para conservar su forma. El narrador ve el nuevo atuendo desde la siguiente respuesta. Un swipe o una respuesta regenerada no deshace el cambio; elige de nuevo el atuendo en **Vestuario** si quieres recuperarlo.
+
+Cómo lo usan los prompts de imagen:
+
+- Cuando la tarjeta usa **Etiquetas de imagen**, las etiquetas marcadas de un atuendo van después. Si no tiene etiquetas marcadas, se añade su prosa en su lugar. Sus **Etiquetas negativas** se añaden a las de la tarjeta.
+- Las etiquetas marcadas y las etiquetas negativas de una transformación reemplazan las de la tarjeta. Sin ellas, los prompts de imagen usan la prosa de la transformación, nunca las etiquetas de la tarjeta. Una transformación sin prosa ni etiquetas marcadas conserva las etiquetas de la tarjeta.
+- Lo que describe la escena, incluida la línea de atuendo de Character Tracker, sigue teniendo prioridad sobre el vestuario.
+
+Cómo lo usan los sprites: mientras un chat usa un elemento con una carpeta de sprites, el chat muestra los sprites de esa carpeta y los de la carpeta de cuerpo completo con el mismo nombre desde que se pone el elemento. **Expression Engine** también elige entre ellos. Para un atuendo, una expresión que falta en la carpeta se toma de tus sprites sin carpeta o, si no, de otra carpeta. Una transformación muestra solo los sprites de su propia carpeta; solo cuando no tiene caras o sprites de cuerpo completo se toman del resto. Si se usan a la vez una transformación y un atuendo, la carpeta de la transformación tiene prioridad. Una carpeta eliminada cuenta como si no hubiera ninguna. Un avatar 2D creado a partir de sprites sigue la misma carpeta, y una configuración guardada de PNGTuber muestra la versión de cada cara de esa carpeta cuando existe.
+
+Cómo lo usa el narrador: en un chat donde se lleva algo puesto, el prompt termina con una breve nota `<current_wardrobe>` después del historial del chat. Presenta cada transformación y atuendo en uso en una línea corta, con su descripción o, si no tiene, el principio de su prosa (como `Raven has taken the "Possessed" form: white hair, red glowing eyes, horns, dark aura.`), para los personajes y la persona, e indica que una forma cambia la apariencia del personaje y un atuendo reemplaza la ropa que se describe en ella. El aspecto completo sigue en Apariencia. Después van los elementos mencionados por las **Etiquetas de palabras clave**. Los chats que no usan nada y no coinciden con ninguna palabra clave no la reciben.
+
+Mientras no se lleva puesto un elemento, su carpeta queda fuera de las selecciones simples de Expression Engine: un `neutral` simple muestra tu `neutral` sin carpeta, no el `neutral_white` del atuendo. El motor sigue viendo esos sprites y puede elegir uno por su nombre completo, y una expresión que solo existe en esa carpeta sigue usándose. Las carpetas que no están vinculadas a ningún elemento funcionan como antes. En **Imágenes › Sprites**, una carpeta vinculada muestra una insignia como **Atuendo · White Raven**; haz clic en ella para abrir ese elemento en el Vestuario. De vuelta en el elemento, **Mostrar White Raven en Sprites**, debajo del selector de carpetas, abre la carpeta.
+
+Cómo lo usan las imágenes de referencia: con **Enviar referencias de avatar** activado, Illustrator, las selfies y los clips (excepto un clip que empieza desde el avatar) envían las imágenes del atuendo que se lleva puesto después del avatar o la Hoja de personaje, y la primera imagen de una transformación en uso en lugar de ellos. Para Illustrator, siguen **Enviar imágenes de referencia a**, de modo que su escritor de prompts también puede verlas (consulta [Illustrator](../media/illustrator-agent.md)); las selfies siempre las envían al modelo de imágenes, como el avatar. La imagen propia de cada personaje va primero; las imágenes de atuendos ocupan los espacios restantes. Un servicio de imágenes que inicia la imagen a partir de su primera referencia, como Stability AI, recibe solo la primera imagen de una transformación. Un clip cuyo primer fotograma es el avatar no envía imágenes de vestuario: empieza desde el avatar, o desde un sprite si no hay avatar. Regenerar una imagen vuelve a enviar las mismas imágenes, hasta donde las acepte la conexión con la que regeneras: una que empieza desde su primera referencia recibe solo las imágenes de transformación. Las tarjetas exportadas incluyen las imágenes. En NovelAI V5, marca **Solo el atuendo** debajo de una imagen de atuendo cuando otra persona lleva la ropa en ella: NovelAI toma entonces la ropa, no la cara de esa persona (consulta [Proveedores de imágenes](../media/image-providers.md)).
+
+Cómo se usan las etiquetas: identifican elementos para ti y para los agentes (no cambian el orden), y nunca se envían a la IA ni a los prompts de imagen. Un elemento contraído muestra sus etiquetas debajo del nombre. Un elemento admite hasta 20 etiquetas de hasta 40 caracteres; una etiqueta que solo difiere de una existente en mayúsculas o minúsculas se descarta. Los paquetes de agentes pueden enumerar elementos con sus etiquetas y elegir uno por etiqueta, como un atuendo etiquetado `date`, y pueden cambiar las etiquetas de un elemento sin tocar el resto de la tarjeta. **Professor Mari** también puede leerlas y escribirlas.
+
+Los presets pueden colocar el atuendo por separado con `{{outfit}}` y `{{personaOutfit}}`. Están vacías cuando no se lleva nada puesto. Apariencia ya incluye el atuendo, así que la mayoría de los presets no necesita ninguna.
+
+Para quitar un elemento, haz clic en su botón de papelera, confirma con **Eliminar** y luego haz clic en **Guardar**. Los chats que lo eligieron dejan de usarlo; su otra elección se conserva.
+
 ## Historial de versiones
 
-Mientras **Automatic versioning** está activado, cada guardado puede añadir una instantánea a **Version history** en la pestaña **Metadata**. Hasta entonces, el panel dice `Previous card states will appear here after the next edit.` Un contador muestra cuántas instantáneas hay guardadas. Actualizar el personaje desde una tarjeta más reciente siempre guarda primero una instantánea, incluso con el interruptor desactivado. Consulta [Actualizar un personaje que ya tienes](import-export.md#update-a-character-you-already-have).
+Mientras **Control de versiones automático** está activado, cada guardado puede añadir una instantánea a **Historial de versiones** en **Detalles**. Hasta entonces, el panel dice `Previous card states will appear here after the next edit.` Un contador muestra cuántas instantáneas hay guardadas. Actualizar el personaje desde una tarjeta más reciente siempre guarda primero una instantánea, incluso con el interruptor desactivado. Consulta [Actualizar un personaje que ya tienes](import-export.md#update-a-character-you-already-have).
 
 Para comparar una versión guardada con tu tarjeta actual:
 
-1. Abre la pestaña **Metadata**.
+1. Abre **Detalles**.
 2. En **Version history**, haz clic en una versión guardada. Una ventana de comparación enumera los campos de la tarjeta uno al lado del otro y marca cada uno que cambió.
 
 Para volver a una versión anterior:
@@ -234,7 +316,7 @@ Otros controles del panel:
 
 En un chat de Roleplay, un agente opcional puede sugerir pequeñas ediciones a los campos de la tarjeta según la escena. Se abre una ventana **Review Character Card Updates** (Revisar actualizaciones de la tarjeta de personaje) para que decidas qué conservar. Para cada edición propuesta:
 
-- **Approve** (Aprobar) la aplica, sube el número de versión y añade una entrada al historial de versiones.
+- **Aprobar** la aplica y añade una entrada al historial de versiones. El número de versión se mantiene.
 - **Regenerate** pide al agente que lo intente de nuevo.
 - **Reject** (Rechazar) la desestima.
 

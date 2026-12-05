@@ -4,13 +4,18 @@
 
 스케줄은 선택 사항입니다. 스케줄을 꺼 두어도 캐릭터는 수다스러움(캐릭터가 얼마나 자주 대화를 시작하는지)과 내 상태에 따라 먼저 연락합니다.
 
+"한동안" 기다리는 시간은 다음과 같습니다.
+
+- **스케줄이 있는 경우:** 캐릭터의 스케줄에 지정한 대기 시간을 따릅니다. 따로 지정하지 않으면 2시간입니다(캐릭터가 다른 용무 중이면 3배 오래 기다립니다).
+- **스케줄이 없는 경우:** 아주 수다스러운 캐릭터는 약 30분, 조용한 캐릭터는 최대 6시간을 기다립니다(수다스러움이 50이면 약 3시간). 내 상태가 **Idle**(자리 비움)이면 대기 시간이 10분~3시간으로 짧아집니다.
+
 바로 가기: 스케줄만 쓰고 싶다면 [스케줄 켜기](#turn-on-schedules)로 가세요.
 
 ## 자율 메시지 켜기
 
 **시작하기 전에:** Conversation 채팅을 여세요. 새 채팅은 이 기능이 켜진 채로 시작합니다([Conversation Mode: 시작하기](getting-started.md) 참고).
 
-1. 채팅에서 **Chat Settings**(채팅 설정)를 여세요.
+1. 채팅에서 **Chat settings**(채팅 설정)를 여세요.
 2. **Autonomous Messaging**(자율 메시지) 섹션을 찾으세요.
 3. **Autonomous Messages**를 켜세요.
 
@@ -18,7 +23,7 @@
 
 ### 체크인 한도 정하기
 
-**Chat Settings** → **Autonomous Messaging**에서 **Chat Check-In Cap**(채팅 체크인 제한)은 이 채팅에서 캐릭터가 하루에 보낼 수 있는 체크인 횟수를 제한합니다.
+**Chat settings** → **Autonomous Messaging**에서 **Chat check-in cap**(채팅 체크인 제한)은 이 채팅에서 캐릭터가 하루에 보낼 수 있는 체크인 횟수를 제한합니다.
 
 - **Default chat ceiling (talkativeness-based)**(기본 채팅 상한(수다스러움 기준))는 캐릭터별 수다스러움에서 한도를 가져옵니다(아래 표 참고).
 - **Numeric value**(숫자 값)를 고르면 숫자 입력란이 나타납니다. 1 이상의 정수를 입력하세요. 숫자가 높으면 모델 요청과 알림이 많아질 수 있습니다.
@@ -37,13 +42,11 @@
 | 20에서 39 | 3 |
 | 20 미만 | 2 |
 
-<a id="turn-on-schedules"></a>
-
 ## 스케줄 켜기
 
 **시작하기 전에:** **Autonomous Messages**를 켜세요.
 
-1. **Chat Settings** → **Autonomous Messaging**에서 **Schedules**(스케줄)를 켜세요. (새 채팅 마법사에서는 같은 옵션 이름이 **Generate Schedules**(스케줄 생성)입니다.) 이미 있는 스케줄은 바로 나타납니다.
+1. **Chat settings** → **Autonomous Messaging**에서 **Schedules**(스케줄)를 켜세요. (새 채팅의 설정 페이지에서는 **More options**(옵션 더 보기) 아래의 같은 옵션 이름이 **Generate Schedules**(스케줄 생성)입니다.) 이미 있는 스케줄은 바로 나타납니다.
 2. 그 아래 입력란에서 시간대를 고르세요.
 3. **Generate**를 클릭해 스케줄이 없는 캐릭터의 스케줄을 만드세요. 스케줄이 생기면 버튼 이름이 **Regenerate**로 바뀝니다.
 4. 끝날 때까지 기다리세요. 그러면 캐릭터당 한 줄씩 있는 **Edit schedules**(스케줄 편집) 목록이 나타납니다. 줄에는 며칠 치가 채워졌는지(예: **3 days scheduled**) 또는 **Create schedule**(스케줄 만들기)이 표시됩니다. 이 목록은 스케줄이 생긴 뒤에만 나타납니다.
@@ -55,7 +58,7 @@
 
 Marinara는 앱 페이지를 불러올 때마다 채팅마다 한 번씩 갱신을 시도합니다. 실패하면 페이지를 새로 고칠 때까지 다시 시도하지 않습니다. **Generate**를 클릭하면 다시 시도합니다.
 
-**Chat Settings**의 같은 **Schedules** 영역에 있는 **Schedule generation preferences**(스케줄 생성 설정)에는 스케줄을 쓰는 방식에 대한 자유 형식 지침을 적습니다. 다음에 스케줄을 생성할 때 모든 Conversation 채팅에 적용됩니다. 예시는 다음과 같습니다.
+**Chat settings**의 같은 **Schedules** 영역에 있는 **Schedule generation preferences**(스케줄 생성 설정)에는 스케줄을 쓰는 방식에 대한 자유 형식 지침을 적습니다. 다음에 스케줄을 생성할 때 모든 Conversation 채팅에 적용됩니다. 예시는 다음과 같습니다.
 
 ```text
 Make everyone go to sleep before midnight. I work 9-5 on weekdays.
@@ -100,22 +103,24 @@ Make everyone go to sleep before midnight. I work 9-5 on weekdays.
 
 작동하지 않는 경우: 초안은 유지됩니다. 실패한 호출은 다시 시도하지 않으므로 버튼을 다시 클릭하세요. 실행 중인 요청을 취소하려면 **Stop**을 클릭하거나 편집기를 닫으세요. 편집기에 **Edit generated schedule JSON**(생성된 일정 JSON 편집)이 나타나면 모델이 읽을 수 없는 텍스트를 돌려준 것입니다. 그곳에서 텍스트를 고친 다음 **Apply to draft**(초안에 적용)를 클릭하세요.
 
-### 하루 단위 블록
+### 하루 단위 활동
 
-월요일부터 일요일까지 각 요일에 자기 줄이 있습니다. 빈 요일에는 **No blocks scheduled for this day**가 표시됩니다. 블록마다 상태, `09:00-11:30` 같은 시간 범위, `at work` 같은 짧은 활동이 있습니다.
+월요일부터 일요일까지 각 요일에 자기 줄이 있습니다. 빈 요일에는 **No activities planned for this day**(이 날짜에 예정된 활동이 없습니다.)가 표시됩니다. 활동마다 상태, `09:00-11:30` 같은 시간 범위, `at work` 같은 짧은 활동이 있습니다.
 
-1. 요일 아래에서 **Add block**(블록 추가)을 클릭하세요.
+1. 요일을 고른 다음(휴대폰에서는 날짜 보기 위의 칩을 탭하세요) 그날의 활동 위쪽에 있는 **Add activity**(활동 추가)를 클릭하세요. 스케줄 페이지는 오늘 날짜로 열리므로 요일을 먼저 고르지 않고도 오늘의 활동을 편집할 수 있습니다. 새 활동은 그날 목록의 끝에 추가되고 강조 표시됩니다. 시작값은 `09:00-10:00`, **Online**, `free`입니다. 휴대폰에서는 **Add activity**가 날짜 보기 위의 요일 이름 옆에도 있으며, 날짜 보기에서 빈 시간을 탭할 수도 있습니다. 그러면 그 시간에 시작하는 1시간짜리 `free` 활동이 같은 방식으로 추가됩니다. 스크롤하는 동안 **Save schedule**이 있는 행은 화면 위쪽에 고정됩니다.
 2. 상태를 고르세요. **Online**(온라인), **Away**(자리 비움), **Busy**(다른 용무 중), **Offline**(오프라인) 중 하나입니다.
 3. 시간 범위와 활동을 입력하세요.
 4. **Save schedule**을 클릭하세요. **Cancel**(취소)은 저장하지 않고 편집기를 닫습니다.
 
-블록을 지우려면 휴지통 아이콘을 사용하세요. 하루만 다시 쓰려면 **Guide Monday**(또는 원하는 요일)에 힌트를 입력하고 **Regenerate Monday**를 클릭하세요.
+활동을 지우려면 휴지통 아이콘을 사용하세요. 하루만 다시 쓰려면 **Guide Monday**(또는 원하는 요일)에 힌트를 입력하고 **Regenerate Monday**를 클릭하세요.
 
-**Offline** 블록 동안 캐릭터는 먼저 메시지를 보내지 않습니다. **Busy** 블록 동안에는 평소보다 3배 오래 기다립니다.
+**Offline** 활동 동안 캐릭터는 먼저 메시지를 보내지 않습니다. **Busy** 활동 동안에는 평소보다 3배 오래 기다립니다.
+
+현재 시간에 해당하는 활동이 없으면 캐릭터는 **Online** 상태에 활동은 `free`가 되며, **Character Schedule Manager**(캐릭터 일정 관리자)에는 **Free**(자유 시간)가 표시됩니다.
 
 ### 캐릭터 사이에 스케줄 옮기기
 
-**Export schedule**(스케줄 내보내기)을 클릭하면 초안을 JSON 파일(주간 블록, 요약, 수다스러움, 체크인 시점과 타이밍)로 다운로드합니다. 다른 캐릭터의 편집기에서 **Import schedule**(스케줄 가져오기)을 클릭하면 불러옵니다. Marinara는 파일을 검사하고 스케줄을 이번 주로 옮깁니다. **Save schedule**을 클릭하기 전까지는 아무것도 저장되지 않습니다.
+**Export schedule**(스케줄 내보내기)을 클릭하면 초안을 JSON 파일(주간 활동, 요약, 수다스러움, 체크인 시점과 타이밍)로 다운로드합니다. 다른 캐릭터의 편집기에서 **Import schedule**(스케줄 가져오기)을 클릭하면 불러옵니다. Marinara는 파일을 검사하고 스케줄을 이번 주로 옮깁니다. **Save schedule**을 클릭하기 전까지는 아무것도 저장되지 않습니다.
 
 ## /status로 상태 정하기
 
@@ -140,7 +145,7 @@ Make everyone go to sleep before midnight. I work 9-5 on weekdays.
 
 ## 캐릭터가 스스로 상태 바꾸게 하기
 
-**Chat Settings** → **Agents**(에이전트) → **Commands**(명령어)에서 **Schedule Updates**를 켜 두면 캐릭터가 스스로 임시 상태와 활동을 정할 수 있습니다. 예를 들어 한 시간 동안 집중하라고 부탁하면 활동을 "Studying"으로 하고 **Busy**로 바꿀 수 있습니다.
+**Chat settings** → **Agents**(에이전트) → **Commands**(명령어)에서 **Schedule Updates**를 켜 두면 캐릭터가 스스로 임시 상태와 활동을 정할 수 있습니다. 예를 들어 한 시간 동안 집중하라고 부탁하면 활동을 "Studying"으로 하고 **Busy**로 바꿀 수 있습니다.
 
 - 변경은 캐릭터가 말한 시간만큼, 말하지 않으면 한 시간 동안 유지됩니다. 가장 길게는 7일입니다.
 - 시간이 끝나면 캐릭터는 스케줄로 돌아가고, 스케줄이 없으면 **Online**으로 돌아갑니다.

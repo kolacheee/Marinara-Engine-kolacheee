@@ -39,7 +39,7 @@ O ábrelo desde un juego:
 1. Abre un chat de Game Mode.
 2. Haz clic o toca el botón **Game Assets** (el icono de carpeta) cerca de la esquina superior derecha del chat. Puedes arrastrarlo a otro lugar en una computadora o un teléfono.
 
-El botón solo aparece en los chats de Game Mode. Abre **Game Assets** con el **Asset Browser** dentro, como una ventana móvil en una computadora o un panel de ancho completo en un teléfono. Si usaste **Put back in Chat Settings** para moverlo, abre en su lugar la sección **Game Assets** de Chat Settings.
+El botón solo aparece en los chats de Game Mode. Abre **Game Assets** con el **Asset Browser** dentro, como una ventana móvil en una computadora o un panel de ancho completo en un teléfono. Si usaste **Devolver a Ajustes del chat** para moverlo, abre en su lugar la sección **Game Assets** de Ajustes del chat.
 
 La barra de herramientas muestra una ruta de navegación que empieza en **Game Assets**, un interruptor **Grid view** (Vista de cuadrícula) y **List view** (Vista de lista), **Upload** (Subir), **New** (Nuevo), **Rescan** (Volver a escanear), **Open in system folder** (Abrir en la carpeta del sistema) y un cuadro **Search in folder** (Buscar en la carpeta). Un árbol de carpetas a la izquierda te ayuda a saltar entre categorías en pantallas más anchas.
 
@@ -137,6 +137,21 @@ Un chat de Game Mode puede usar solo algunas de tus carpetas de recursos, por ej
 
 Una barra muestra "All folders included" (Todas las carpetas incluidas) o cuántas están excluidas. **Reset to all** (Restablecer todo) vuelve a incluir todo. La elección se guarda solo para ese chat. Cambia de qué carpetas puede elegir Game Mode, y no elimina ni oculta ningún archivo.
 
+## Buscar recursos por significado
+
+Game Mode y **Sound Cues** del modo Roleplay eligen un recurso por las palabras de sus nombres de carpeta y archivo, así que una solicitud de "fuego crepitante" no encuentra un archivo llamado `hearth.ogg`. **Buscar recursos por significado** también compara los significados. Usa embeddings: números que un modelo genera a partir del texto, de modo que los textos sobre lo mismo obtienen números cercanos. Funciona con música, sonido ambiental, efectos de sonido y fondos.
+
+**Antes de empezar:** elige un modelo para la tarea **Embeddings** en **Conexiones**, o conserva **La búsqueda de Marinara**. Consulta [Embeddings](../connections/providers-reference.md#embeddings).
+
+1. Abre **Configuración** y ve a la pestaña **Importaciones**.
+2. En **Recursos del juego**, activa **Buscar recursos por significado**.
+
+El ajuste empieza desactivado. Al activarlo, Marinara vectoriza todos los archivos de música, sonido ambiental, efectos de sonido y fondos: genera los números de cada archivo una sola vez. Una biblioteca grande tarda un rato y, hasta que termine, una escena puede usar la coincidencia por palabras. Después, solo se vectorizan los archivos nuevos o modificados, por ejemplo tras una subida o al usar **Volver a analizar**. Si cambias el modelo de **Embeddings**, Marinara vuelve a vectorizar la biblioteca.
+
+Marinara compara una solicitud con la categoría, los nombres de carpeta, el nombre de archivo y las notas de carpeta de cada recurso y, si es un sonido generado, con su descripción. El significado de un archivo debe ser lo bastante cercano para que se elija. Si ninguno lo es, decide la coincidencia por palabras, igual que con el ajuste desactivado.
+
+Si no funcionó: prueba tu modelo de embeddings con **Probar embedding** en su cuenta. **La búsqueda de Marinara** no se ejecuta en las versiones Lite ni en Android; allí, elige un modelo de embeddings o la búsqueda solo usará palabras.
+
 <a id="a-settings-own-art-and-music"></a>
 
 <a id="generated-sound-effects-and-music"></a>
@@ -145,7 +160,9 @@ Una barra muestra "All folders included" (Todas las carpetas incluidas) o cuánt
 
 Game Mode puede generar efectos de sonido y música mediante una cuenta **Music & Sound Effects** (Música y efectos de sonido). Elige ElevenLabs, SunoAPI o un servidor compatible personalizado. Cada sonido o pista nueva usa la cuenta de ese servicio. El audio incluido sigue disponible sin generación.
 
-**Antes de empezar:** necesitas una cuenta **Music & Sound Effects**. La lista **Add connection** (Añadir conexión) no tiene ninguna entrada para ella. Estas cuentas provienen de una actualización o de una importación, con **Import** (Importar) en la página **Connections** (Conexiones). Consulta la [configuración de proveedores y los límites](../connections/providers-reference.md#music--sound-effects).
+**Antes de empezar:** necesitas una cuenta **Music & Sound Effects**. En **Biblioteca → Conexiones → Nueva conexión**, haz clic en **Música** y luego en tu servicio. Consulta [Añadir una cuenta de música y efectos de sonido](../connections/connecting-to-a-provider.md#adding-a-music--sound-effects-account). Sin una cuenta de este tipo, la tarjeta **Audio del juego** del asistente de configuración tiene un botón **Añadir cuenta** que abre la misma ventana.
+
+Para cambiar la cuenta más tarde:
 
 1. En **Connections**, abre el modelo de la cuenta con **Edit model** (Editar modelo).
 2. Elige el servicio, introduce su clave y selecciona los modelos de música y de efectos de sonido. La música de SunoAPI también necesita una URL de callback HTTPS pública. Un servidor personalizado necesita sus rutas de endpoint.
@@ -154,7 +171,7 @@ Game Mode puede generar efectos de sonido y música mediante una cuenta **Music 
 
 Luego actívalo al crear un juego:
 
-1. En el paso **Features** del asistente de configuración, busca la tarjeta **Game Audio** (Audio del juego).
+1. En la página de configuración **Nueva partida**, haz clic en **Más opciones** y busca **Audio del juego** en **Funciones**.
 2. En la elección de cuenta, elige tu cuenta o deja **Use the default Music & Sound Effects account** (Usar la cuenta predeterminada de música y efectos de sonido).
 3. Deja **Sound effects** (Efectos de sonido) y **Music** (Música) activados, o desactiva el que no quieras.
 
@@ -165,7 +182,7 @@ Durante el juego:
 - **Sound effects.** Después de los turnos del GM, Marinara pide al servicio sonidos cortos que encajen con la escena.
 - **Music.** Marinara compone una pista instrumental, de unos dos minutos, para cada lugar que visita el grupo y para cada tipo de combate, como un combate contra un jefe. Cada pista se crea una sola vez y luego se reutiliza. La pista de un lugar nuevo empieza en un cambio de escena posterior, para que la música no entre a mitad de una escena. La pista de un combate entra con un fundido en cuanto está lista.
 
-Los sonidos y las pistas generados se guardan con tus recursos del juego, así que el mismo sonido no se crea dos veces. Si **Music DJ** reproduce música para el juego, Game Mode no genera música.
+Los sonidos y las pistas generados se guardan con tus recursos del juego, así que el mismo sonido no se crea dos veces. Un sonido generado también conserva la descripción a partir de la que se creó. Game Mode y **Sound Cues** del modo Roleplay pueden elegirlo después para una solicitud expresada de otra forma. Si **Music DJ** reproduce música para el juego, Game Mode no genera música.
 
 ## Carpeta de música personalizada para Music DJ
 

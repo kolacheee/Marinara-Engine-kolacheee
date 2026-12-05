@@ -6,37 +6,61 @@ Wybierz tryb Roleplay do sceny z opowieści. Do zwykłego pisania wiadomości wy
 
 ## Rozpocznij roleplay
 
-Zanim zaczniesz: dodaj konto w panelu **Connections** (Połączenia). Zobacz [Łączenie z dostawcą AI](../connections/connecting-to-a-provider.md).
+Zanim zaczniesz: dodaj konto w **Połączenia**. Zobacz [Łączenie z dostawcą AI](../connections/connecting-to-a-provider.md).
 
-1. Otwórz czaty (**Biblioteka** w prawym górnym rogu, a potem **Czaty** u góry paska bocznego) i kliknij zakładkę **Roleplay**.
-2. Kliknij **Nowy** u góry listy czatów.
+1. Kliknij **Roleplay** na ekranie głównym. Możesz też otworzyć czaty (**Biblioteka** w prawym górnym rogu, a potem **Czaty** u góry paska bocznego), wybrać zakładkę **Roleplay** i kliknąć **Nowy**.
+2. Strona **Nowy roleplay** otwiera się we własnej karcie. Kliknij tytuł u góry, aby nadać nazwę historii (opcjonalnie).
+3. W sekcji **Kto** wybierz **Postacie** i **Twoja persona**. **Dodaj losową postać** dodaje postać wybraną rzutem kością spośród tych, których jeszcze nie ma w tej historii.
+4. W sekcji **Sposób narracji** sprawdź **Model** i **Preset**. Domyślny preset sprawdza się w większości czatów.
+5. Odpowiedz na pytania presetu dotyczące historii poniżej pola **Preset**. Za pierwszym razem **Klasyfikacja treści** nie ma wartości domyślnej, więc przed rozpoczęciem musisz wybrać **NSFW** lub **SFW**. Potem nowa historia na tym urządzeniu zaczyna się z klasyfikacją wybraną ostatnio dla tego presetu; nadal możesz ją zmienić.
+6. Kliknij **Rozpocznij roleplay** u dołu.
 
-Czat otwiera się z panelem **Chat Settings** (ustawienia czatu) i pięciokrokowym kreatorem konfiguracji. Wymagane jest tylko konto. Wszystko da się zmienić później.
+Dolny pasek mówi, czego jeszcze brakuje: **Wybierz model, aby rozpocząć** albo **Pozostał 1 wybór dotyczący historii** (kliknij, aby do niego przejść). Wszystko na tej stronie możesz później zmienić w **Ustawienia czatu**.
 
-1. **Name & Connection** (nazwa i połączenie). Nadaj roleplayowi nazwę (opcjonalnie) i wybierz, które połączenie ma odpowiadać.
-2. **Pick a Preset** (wybór presetu). Preset ustala strukturę promptu i wartości generowania. Domyślny sprawdza się w większości czatów.
-3. **Persona & Characters** (persona i postacie). Wybierz swoją personę i postacie w scenie. W tym kroku przycisk **Create your persona** (utworzenie własnej persony) może zbudować dla ciebie personę na podstawie kilku pytań. Zobacz [Interaktywny onboarding](../characters/interactive-onboarding.md).
-4. **Attach Lorebooks** (dołączenie lorebooków). Lorebook to zbiór faktów o świecie, które AI czyta, gdy pojawiają się ich słowa kluczowe. Ten krok jest opcjonalny.
-5. **Enable Agents** (włączenie agentów). Wybierz agentów, którzy działają w tym czacie. Później zmienisz to w **Chat Settings → Agents** (ustawienia czatu, agenci).
+### Wybory dotyczące historii
 
-Po zakończeniu widzisz czat z polem wiadomości. Wpisz pierwszą wiadomość i ją wyślij.
+Pochodzą z presetu. W domyślnym presecie **Marinara's Universal Preset** są to:
+
+| Wybór | Co ustawia |
+| --- | --- |
+| **Rola AI** | Kim AI jest w historii. Zobacz niżej. |
+| **Klasyfikacja treści** | **NSFW**: treści bez cenzury, tylko dla dorosłych. **SFW**: romans jest dozwolony, seks pozostaje poza kadrem, a przemoc nie ma drastycznych opisów. Wymagany wybór. |
+| **Narracja** | **Trzecia osoba**, **Druga osoba** lub **Pierwsza osoba**. |
+| **Perspektywa** | **Twoja**: tylko to, co widzisz i wiesz. **Character's**: tylko to, co wie postać. **Wszechwiedzący**: myśli dowolnej postaci. |
+| **Czas** | **Past** (przeszły), **Present** (teraźniejszy) lub **Future** (przyszły). |
+| **Długość odpowiedzi** | Od **One Sentence** (jedno zdanie) do **Rozdział**. **Flexible** (elastyczna) pozwala wybrać AI. |
+| **Język odpowiedzi** | Język, w którym pisze AI. |
+
+**Rola AI** ma trzy opcje:
+
+Nowa historia zaczyna się z opcją **Roleplayer**, a po dodaniu drugiej postaci z opcją **Mistrz gry**, chyba że inna rola jest zapisana jako domyślna dla presetu.
+
+- **Mistrz gry**: prowadzi świat i wszystkie pozostałe postacie. Sprawdza się w przygodach z wieloma osobami i miejscami.
+- **Roleplayer**: odgrywa postać, współtworząc historię. Sprawdza się w scenach sam na sam z jedną postacią.
+- **Writer**: pisze historię jako jej autor, jak powieściopisarz. Sprawdza się, gdy zależy ci bardziej na prozie niż na wymianie wiadomości.
+
+Zaznacz **Zapamiętaj te wybory dla tego presetu**, aby następnym razem zacząć z tymi samymi odpowiedziami. **Zapisz jako domyślne** zachowuje całą stronę jako punkt wyjścia dla nowych historii. **Użyj konfiguracji czatu** otwiera stronę, na której wybierasz zapisaną konfigurację czatu i klikasz **Zastosuj i rozpocznij** (zobacz [Konfiguracje czatu](../chats/settings-profiles.md)).
+
+**Tło** ustawia obraz tła czatu. Kliknij **Więcej opcji**, aby zobaczyć resztę: **Lorebooki** (zbiory faktów o świecie, które AI czyta, gdy pojawią się ich słowa kluczowe), **Agenci**, **Parametry** i **Styl wyświetlania** (**Klasyczny** lub **Visual Novel**). Agenci pojawiają się tutaj dopiero po pobraniu ich z **Biblioteka → Agenci**.
+
+Po rozpoczęciu historii przycisk pomocy **?** w czacie otwiera krótką nakładkę pomocy z ponumerowanymi częściami czatu; kliknij w dowolnym miejscu, aby ją zamknąć. Wpisz pierwszą wiadomość w polu wiadomości i naciśnij <kbd>Ctrl</kbd>+<kbd>Enter</kbd> (<kbd>Cmd</kbd>+<kbd>Enter</kbd> na komputerze Mac) lub przycisk wysyłania. W trybie Roleplay <kbd>Enter</kbd> zaczyna nowy wiersz.
 
 ## Obszar sceny: tło, sprite'y i HUD
 
 - **Tło**: obraz obejmujący całą scenę za wiadomościami, który przy zmianie płynnie się przenika. Agent **Background** (tło) może wybierać je co turę, albo możesz ustawić stałe tło dla czatu. Zobacz [Tła podążające za opowieścią](backgrounds.md).
 - **Sprite'y**: obrazki postaci na obszarze sceny. Pojawić się może każda postać z włączonymi sprite'ami. Postać potrzebuje biblioteki sprite'ów na swojej karcie, inaczej jej miejsce zostaje puste. Zobacz [Sprite'y postaci](../characters/sprites.md).
-- **HUD**: twoje trackery (data, godzina, pogoda, lokalizacja, obecne postacie, ekwipunek, zadania, statystyki). Włączasz je w **Chat Settings → Agents**. Zobacz [Pasek HUD i trackery w trybie Roleplay](hud-and-trackers.md).
+- **HUD**: twoje trackery (data, godzina, pogoda, lokalizacja, obecne postacie, ekwipunek, zadania, statystyki). Włączasz je w **Ustawienia czatu → Agents**. Zobacz [Pasek HUD i trackery w trybie Roleplay](hud-and-trackers.md).
 
 ### Sterowanie wyświetlaniem sprite'ów
 
-Otwórz **Chat Settings** (przycisk z suwakami w czacie), przejdź do **Agents** i znajdź kartę **Expression Engine**. To agent, który dobiera wyrazy twarzy sprite'ów. Te kontrolki pojawiają się, gdy co najmniej jedna postać ma włączone sprite'y.
+Otwórz **Ustawienia czatu** (w prawym górnym rogu), przejdź do **Agents** i znajdź kartę **Expression Engine**. To agent, który dobiera wyrazy twarzy sprite'ów. Te kontrolki pojawiają się, gdy co najmniej jedna postać ma włączone sprite'y.
 
 | Kontrolka | Co robi |
 | --- | --- |
 | **Sprite Source** (źródło sprite'ów) | Wybierz **Expressions** (wyrazy twarzy), **Full-body** (całe sylwetki) albo oba. Jedno z nich musi pozostać włączone. |
 | **Expression Size** (rozmiar wyrazów twarzy), **Full-body Size** (rozmiar całych sylwetek) | Ustawiają, jak duży jest każdy rodzaj sprite'ów. |
 | **Expression Opacity** (krycie wyrazów twarzy), **Full-body Opacity** (krycie całych sylwetek) | Ustawiają, na ile przezroczysty jest każdy rodzaj. |
-| **Default Side** (domyślna strona) | **Left** (lewa) lub **Right** (prawa): strona, po której pojawiają się nowe sprite'y. |
+| **Domyślna strona** (domyślna strona) | **Left** (lewa) lub **Right** (prawa): strona, po której pojawiają się nowe sprite'y. |
 | **Expression Avatars** (awatary z wyrazami twarzy) | Gdy jest włączone, awatary przy wiadomościach pokazują aktualny sprite z wyrazem twarzy postaci. |
 
 Cztery suwaki rozmiaru i krycia zapisują się tylko w tej przeglądarce. Nie synchronizują się z innymi urządzeniami.
@@ -53,25 +77,21 @@ Jeśli to nie zadziałało: sprite'y wymagają wgranej biblioteki sprite'ów na 
 
 ## Narzędzia czatu
 
-Narzędzia czatu (wyszukiwanie, gałęzie, podsumowanie, aktywny kontekst, Agent activity, Author's Notes, Gallery) to sekcje panelu **Chat Settings**. Otwórz go przyciskiem z suwakami w czacie. Co robi każda z nich, opisuje przewodnik [Panel **Chat Settings** – przegląd](../chats/chat-settings.md). Zobacz też [Wydzielanie sekcji do osobnego okna](../chats/chat-settings.md#popping-a-section-out-into-its-own-window).
-
-<a id="authors-notes"></a>
+Narzędzia czatu (wyszukiwanie, gałęzie, podsumowanie, aktywny kontekst, aktywność agentów, notatki autora, galeria) to sekcje panelu **Ustawienia czatu**. Otwórz go przyciskiem **Ustawienia czatu** w prawym górnym rogu (na telefonie ikoną suwaków). Co robi każda z nich, opisuje przewodnik [Ustawienia czatu](../chats/chat-settings.md). Zobacz też [Wydzielanie sekcji do osobnego okna](../chats/chat-settings.md#popping-a-section-out-into-its-own-window).
 
 ### Author's Notes
 
 **Author's Notes** (notatki autora) to notatka, którą AI czyta przy każdej odpowiedzi. Służy do stałych przypomnień, takich jak zasada tonu albo ukryty fakt.
 
-1. Otwórz **Chat Settings** i rozwiń **Author's Notes** pod **Agents**.
+1. Otwórz **Ustawienia czatu** i **Notatki autora**. Na telefonie lub tablecie trzymanym pionowo znajdziesz je w sekcji **Pisanie** w **Wszystkie ustawienia**. Na komputerze są za sekcją **Galeria**.
 2. Wpisz notatkę, na przykład: "Utrzymuj mroczny, pełen napięcia ton."
 3. Jeśli nie masz pewności, zostaw **Injection Depth** (głębokość wstawienia) bez zmian. To ustawienie decyduje, w którym miejscu czatu trafia notatka: 0 oznacza miejsce po najnowszej wiadomości, a 4 – cztery wiadomości przed końcem.
 
 Przy dłuższej notatce przeciągnij na komputerze dolny róg pola. Author's Notes działa tak samo w trybie Game Mode i w trybie Conversation Mode.
 
-<a id="agent-activity"></a>
-
 ## Agent activity
 
-**Agent activity** (aktywność agentów) pokazuje, co zrobili agenci czatu. Pojawia się, gdy czat korzysta z agentów albo z Advanced Memory. Znajdziesz ją jako osobną sekcję tuż pod **Agents** w **Chat Settings**, na dole Tracker Panel, a na komputerze także na dole okna Trackers.
+**Agent activity** (aktywność agentów) pokazuje, co zrobili agenci czatu. Pojawia się, gdy czat korzysta z agentów albo z Advanced Memory. Znajdziesz ją jako osobną sekcję tuż pod **Agents** w **Ustawienia czatu**, na dole Tracker Panel, a na komputerze także na dole okna Trackers.
 
 - Zakładka **Activity** (aktywność): wyniki zapisane przez agentów, zwane dymkami myśli. Możesz odrzucić pojedynczy wynik albo użyć **Clear all** (wyczyszczenie wszystkich). Pojawiają się tu też wyniki własnych agentów.
 - Gdy agenci pracują, ikona sekcji zmienia się w kręcący się kołowrotek. Jeśli agent zawiedzie, na ikonie pojawia się kropka, która zostaje, dopóki nie otworzysz sekcji.
@@ -97,7 +117,7 @@ To opcjonalne funkcje. Komendy to działania, które postać może podjąć sama
 
 ### Włącz komendę
 
-1. Otwórz **Chat Settings → Agents** i rozwiń **Commands** (komendy).
+1. Otwórz **Ustawienia czatu → Agents** i rozwiń **Commands** (komendy).
 2. Włącz przełącznik **Commands** na górze. Każda komenda w środku jest na początku wyłączona.
 3. Włącz wybrane komendy. Wyszarzona komenda pokazuje, czego jeszcze potrzebuje.
 
@@ -105,7 +125,7 @@ To opcjonalne funkcje. Komendy to działania, które postać może podjąć sama
 - **Combat** (walka): dodaj do tego czatu agenta Combat.
 - **Soundtrack** (ścieżka dźwiękowa): dodaj agenta Music DJ i włącz agentów.
 - **Personal Notes** (osobiste notatki), **Reminders** (przypomnienia), **Whisper** (szept): użyj czatu z jedną postacią albo czatu grupowego z generowaniem **Individual** (osobno).
-- **Sound Cues** (sygnały dźwiękowe): wybierz połączenie Music & Sound Effects z włączonymi efektami dźwiękowymi.
+- **Sygnały dźwiękowe**: odtwarzanie dźwięków z Zasobów gry nie wymaga niczego więcej. Aby generować nowe dźwięki, wybierz połączenie muzyki i efektów dźwiękowych z włączonymi efektami dźwiękowymi.
 - **Documents** (dokumenty), **HTML Artifacts** (artefakty HTML), **Rolls** (rzuty), **Direct Messages** (wiadomości prywatne), **Interruptions** (przerywanie): nic więcej.
 
 **Rolls**, **Combat**, **Documents** i **Whisper** pytają też, kto może z nich korzystać: **All** (wszystkie) postacie albo tylko **Narrator** (narrator). Narrator to postać wybrana w polu **Narrator character** (postać narratora). Może używać komend przeznaczonych tylko dla narratora i czytać notatki, przypomnienia i szepty wszystkich.
@@ -122,7 +142,18 @@ Włącz **Render in-line** (wyświetlanie w treści), aby każdy obraz pojawiał
 
 Ilustrację możesz też utworzyć samodzielnie komendą `/illustrate`. W trybie Roleplay wymaga ona agenta Illustrator.
 
-<a id="artifacts-on-demand"></a>
+### Sygnały dźwiękowe
+
+Włącz **Sygnały dźwiękowe**, aby postać mogła odtworzyć krótki dźwięk za pomocą `[sound: description="..."]`. Marinara najpierw szuka pasującego efektu dźwiękowego w [Zasobach gry](../game/game-assets.md): wśród dźwięków startowych, przesłanych przez ciebie i wcześniej wygenerowanych. Znajduje go tak jak tryb Game Mode: na podstawie słów w nazwach folderów i plików oraz znaczenia, gdy włączone jest [Dopasuj zasoby według znaczenia](../game/game-assets.md#match-assets-by-meaning).
+
+**Źródło dźwięku** określa, co się dzieje, gdy nic nie pasuje:
+
+| Opcja | Gdy żaden efekt dźwiękowy nie pasuje |
+| --- | --- |
+| **Biblioteka, potem generowanie** (domyślnie) | Marinara generuje nowy dźwięk przez **Połączenie efektów dźwiękowych** i zapisuje go w Zasobach gry, gdzie mogą go znaleźć kolejne sygnały. |
+| **Tylko biblioteka** | Nie odtwarza się żaden dźwięk. Marinara niczego nie generuje, więc nie potrzebujesz połączenia. |
+
+Jeśli to nie zadziałało: przy opcji **Tylko biblioteka** prześlij dźwięk z nazwą pliku, która go opisuje, albo włącz **Dopasuj zasoby według znaczenia**.
 
 ### Artefakty na żądanie
 
@@ -132,11 +163,9 @@ Artefakt pojawia się w miejscu, w którym narrator umieścił komendę, gdy odp
 
 Narrator nie widzi kodu HTML artefaktu. W kolejnych turach widzi jego krótką wersję w postaci zwykłego tekstu: czytelny tekst artefaktu i jedną linijkę o tym, jak wygląda. Otwórz znacznik "used html command" pod wiadomością, żeby przeczytać lub edytować ten tekst albo usunąć artefakt, co usuwa go też z pamięci narratora. Jeśli przebieg się nie uda, znacznik podaje przyczynę.
 
-<a id="whispers-and-secrets"></a>
-
 ### Szepty i sekrety
 
-Włącz **Whisper**, aby w odpowiedzi mogły pojawiać się prywatne uwagi, sekrety i wizje. Komenda to `[whisper: character="name" text="the secret"]`. Wskaż dokładnie jedną postać czatu albo swoją personę. Tekst w promptach dostają tylko ta postać i narrator. Nieznane lub niejednoznaczne imię jest ignorowane, więc sekret nie wycieka.
+Włącz **Whisper**, aby w odpowiedzi mogły pojawiać się prywatne uwagi, sekrety i wizje. Komenda to `[whisper: character="name" text="the secret"]`. Wskaż dokładnie jedną postać czatu albo swoją personę. Tekst w promptach dostają tylko ta postać, narrator i nadawca. Nadawca to postać, która szepnęła, albo twoja persona, gdy używasz Impersonate. Nieznane lub niejednoznaczne imię jest ignorowane, więc sekret nie wycieka.
 
 - **Reveal a secret** (ujawnij sekret) pokazuje szept na twoim ekranie. Zmienia tylko to, co widzisz, a nie to, co wiedzą postacie. Szepty do twojej persony widać od razu.
 - **Edit whisper** (edytuj szept) pozwala zmienić tekst, a potem wybrać **Save** (zapisz). Aby usunąć szept, wyczyść jego tekst i wybierz **Save**. **Cancel** (anuluj) pozostawia go bez zmian.
@@ -151,8 +180,6 @@ Szepty mogą czytać też agenci:
 - W hostowanym pokoju gry wieloosobowej agenci i kolejność odpowiedzi **Smart** nie dostają szeptów.
 - Agenci Relationship Tracker i Memory Nag czytają czat samodzielnie i na razie nie widzą szeptów.
 
-<a id="your-private-notes"></a>
-
 ### Twoje prywatne notatki
 
 Włącz **Personal Notes**, a potem wpisz `[notes: content="your private note"]` we własnej wiadomości. Te notatki dostaje tylko narrator, a nie inne postacie ani wspólni agenci. Notatkę edytujesz albo usuwasz w szczegółach komend wiadomości. Jeśli postać zostanie wyłączona albo usunięta z grupy, narrator przestaje dostawać jej notatki. Ponowne włączenie postaci je przywraca.
@@ -164,8 +191,6 @@ Notatkę możesz też zapisać przy pojedynczej wiadomości:
 3. Aby udostępnić ją modelowi, włącz **Show the note to the narrator character** (pokaż notatkę postaci narratora) i wybierz postać. Notatkę dostaje tylko ta postać, obok tej wiadomości. Udostępnianie wymaga czatu z jedną postacią albo grupowego generowania **Individual**.
 
 **Remove note** (usuń notatkę) również kończy jej udostępnianie.
-
-<a id="video-clips"></a>
 
 ### Klipy wideo
 
@@ -181,7 +206,7 @@ Aby odzyskać oryginał, otwórz informacje o komendach odpowiedzi i wybierz **R
 
 ## Echo Chamber
 
-**Echo Chamber** to opcjonalny agent, który dodaje do sceny publiczność reagującą na żywo, jak czat na streamingu, w którym co jakiś czas pojawia się nowa reakcja. Włącz go w **Chat Settings → Agents**, na karcie **Echo Chamber**.
+**Echo Chamber** to opcjonalny agent, który dodaje do sceny publiczność reagującą na żywo, jak czat na streamingu, w którym co jakiś czas pojawia się nowa reakcja. Włącz go w **Ustawienia czatu → Agents**, na karcie **Echo Chamber**.
 
 - Na komputerze przeciągnij pasek tytułu, żeby przesunąć okno, a krawędź, żeby zmienić jego rozmiar. Przypnij je, żeby pozostało otwarte. **X** zwija je do przycisku, który możesz przesuwać.
 - Na telefonie zaczyna jako niewielkie okno nad wiadomościami. Przeciągnij pasek tytułu, aby je przesunąć, albo krawędź lub narożnik, aby zmienić rozmiar. Przypięcie utrzymuje je otwarte po dotknięciu innego miejsca, a blokada zapobiega przypadkowemu przesunięciu.

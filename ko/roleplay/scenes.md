@@ -14,7 +14,7 @@
 2. <kbd>Enter</kbd>를 누르세요. **Scene Prompt Setup**(장면 프롬프트 설정)이 열립니다.
 3. **Scene persona**(장면 페르소나)가 보이면 나를 연기할 페르소나를 고르세요. **Use the Conversation persona**(대화 페르소나 사용)는 Conversation의 페르소나를 그대로 씁니다.
 4. **Scene characters**(장면 캐릭터)가 보이면 **Let the scene planner choose characters**(장면 플래너가 캐릭터를 선택하도록 허용)를 켜 둔 채로 두어 Marinara가 고르게 하세요. 또는 끄고 캐릭터를 한 명 이상 고르세요.
-5. **Prompt preset**(프롬프트 프리셋)을 고르세요. 기본 Roleplay [설정 프로필](../chats/settings-profiles.md#choosing-the-default-profile)의 프리셋을 쓰려면 **None**(없음)으로 두세요. Marinara는 다음 장면을 위해 이 선택을 기억합니다.
+5. **Prompt preset**(프롬프트 프리셋)을 고르세요. 기본 Roleplay [채팅 구성](../chats/settings-profiles.md#choosing-the-default-chat-setup)의 프리셋을 쓰려면 **None**(없음)으로 두세요. Marinara는 다음 장면을 위해 이 선택을 기억합니다.
 6. **POV**(시점)에서 **First Person**(1인칭), **Second Person**(2인칭), **Third Person**(3인칭) 중 하나를 고르세요.
 7. **Tense**(시제)에서 **Past**, **Present**, **Future** 중 하나를 고르세요.
 8. 선택 사항: 장면을 이끌 메모를 **Extra instructions**(추가 지침)에 입력하세요.
@@ -28,10 +28,10 @@
 
 장면은 다음과 같이 시작됩니다.
 
-- 다른 새 Roleplay 채팅과 마찬가지로 기본 Roleplay 설정 프로필에서 시작합니다. [설정 프로필](../chats/settings-profiles.md)은 저장해 둔 채팅 설정 묶음입니다.
+- 다른 새 Roleplay 채팅과 마찬가지로 기본 Roleplay 채팅 구성에서 시작합니다. [채팅 구성](../chats/settings-profiles.md)은 저장해 둔 채팅 설정 묶음입니다.
 - 장면 계획에 들어 있으면, 장면을 어떻게 진행할지 알려 주는 짧은 메모가 먼저 내레이터 메시지로 게시되고, 이어서 장면 설명이 두 번째 내레이터 메시지로 게시됩니다. 메모가 없는 계획은 이 단계를 건너뜁니다.
 - 캐릭터가 한 명이면 여는 메시지는 그 캐릭터의 말투로 작성됩니다. 작성 지침에서 다른 스타일을 정하지 않았다면 소리 내어 말하는 내용은 큰따옴표로 감쌉니다.
-- 그룹 장면의 여는 메시지는 프로필의 그룹 모드를 따릅니다. 기본값은 **Merged (Narrator)**(병합, 나레이터)로, 답변 하나가 모든 캐릭터의 목소리를 냅니다. **Individual**(개별) 모드에서는 장면을 여는 캐릭터가 여는 메시지를 씁니다. [그룹 채팅](../chats/group-chats.md#choose-who-speaks)을 참고하세요.
+- 그룹 장면의 여는 메시지는 채팅 구성의 그룹 모드를 따릅니다. 기본값은 **Merged (Narrator)**(병합, 나레이터)로, 답변 하나가 모든 캐릭터의 목소리를 냅니다. **Individual**(개별) 모드에서는 장면을 여는 캐릭터가 여는 메시지를 씁니다. [그룹 채팅](../chats/group-chats.md#choose-who-speaks)을 참고하세요.
 
 ## 장면 바 사용하기
 

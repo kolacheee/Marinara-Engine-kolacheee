@@ -8,8 +8,6 @@ Kilka pojęć, które wracają w całym przewodniku:
 - Loopback: komputer, na którym rzeczywiście działa serwer. Jego adres to `127.0.0.1` albo `localhost`.
 - Dostęp zdalny: otwarcie aplikacji Marinara na dowolnym urządzeniu, które NIE jest komputerem z serwerem.
 
-<a id="connect-from-anywhere-with-tailscale"></a>
-
 ## Łączenie z dowolnego miejsca przez sieć Tailscale
 
 [Tailscale](https://tailscale.com) to prywatna sieć dla twoich własnych urządzeń. Użyj jej, żeby otworzyć aplikację Marinara na telefonie albo laptopie, w domu lub poza domem, bez otwierania portów na routerze i bez udostępniania aplikacji Marinara w publicznym internecie. Marinara ufa urządzeniom, które łączą się bezpośrednio przez sieć Tailscale, więc nie musisz ustawiać logowania.
@@ -37,8 +35,6 @@ Ze zdalnego urządzenia kopie zapasowe, importy, aktualizacje i inne ryzykowne d
 Wszystko inne, na przykład telefon w tej samej sieci Wi-Fi albo klient z publicznego internetu, jest zablokowane do czasu ustawienia logowania. Zablokowane urządzenie, które otworzy aplikację Marinara w przeglądarce, widzi ciemną stronę konfiguracyjną. Jej tytuł brzmi **This Marinara Engine install needs a login before remote devices can connect.** Strona ma formularz na jednorazowy kod konfiguracji z logu serwera, więc możesz ustawić logowanie z tego urządzenia.
 
 Bez żadnej zmiany i bez ustawienia hasła Marinara nadal wpuszcza tylko te trzy zaufane źródła. To bezpieczne ustawienie domyślne.
-
-<a id="where-the-env-file-lives"></a>
 
 ## Gdzie znajduje się plik .env
 
@@ -78,8 +74,6 @@ Czytaj po kolei i zatrzymaj się przy pierwszym pasującym punkcie.
 
 Logowanie to najbardziej elastyczny wybór. Działa z każdego adresu IP, nie wymaga konfiguracji na każdym urządzeniu, a każda przeglądarka pozostaje zalogowana.
 
-<a id="option-1-login-recommended"></a>
-
 ## Opcja 1: Logowanie (zalecana)
 
 Logowanie to nazwa użytkownika i hasło, których wymaga każde urządzenie zdalne. Możesz je ustawić na trzy sposoby:
@@ -111,7 +105,7 @@ Aby zalogować inne urządzenie bez wpisywania hasła, użyj kodu parowania. Na 
 
 Jeśli zapomnisz hasła, uruchom `node scripts/reset-login.mjs` w folderze aplikacji Marinara na komputerze, na którym ona działa. W kontenerze Docker uruchom `docker exec <container> node scripts/reset-login.mjs`. To usuwa logowanie ustawione w aplikacji i wylogowuje każdą przeglądarkę. Jeśli serwer nasłuchuje poza loopbackiem, wypisuje wtedy nowy kod konfiguracji. Tylko jeśli to polecenie nie zadziała, usuń zamiast tego `.remote-login.json` i `.remote-sessions.json` z folderu danych. Przy domyślnym `/app/data` uruchom `docker exec <container> rm -f /app/data/.remote-login.json /app/data/.remote-sessions.json`; jeśli zmieniono `DATA_DIR`, użyj tego folderu. Logowania w `.env`, które zmieniasz w `.env`, to nie dotyczy.
 
-**Serwer bez interfejsu i bez przeglądarki?** Natywna instalacja na serwerze bez interfejsu nasłuchuje tylko na loopbacku i nie wypisuje kodu konfiguracji. Na własnym komputerze uruchom `ssh -L 7860:127.0.0.1:7860 user@server`. Potem otwórz tam `http://localhost:7860` i użyj **Settings**.
+**Serwer bez interfejsu graficznego i przeglądarki?** To zależy od sposobu uruchomienia aplikacji Marinara (zobacz wyżej **Domyślny adres nasłuchiwania zależnie od sposobu uruchomienia aplikacji Marinara**). Uruchomiona przez `start.sh` (lub inny program uruchamiający, który ustawia `HOST=0.0.0.0`) nasłuchuje na wszystkich interfejsach i wypisuje kod konfiguracji w logu: otwórz `http://<server-address>:7860` na innym urządzeniu i wpisz ten kod. Uruchomiona przez `pnpm start` nasłuchuje tylko na pętli zwrotnej i nie wypisuje kodu konfiguracji. Wtedy na swoim komputerze uruchom `ssh -L 7860:127.0.0.1:7860 user@server`, otwórz tam `http://localhost:7860` i użyj **Ustawienia**.
 
 Po 10 różnych błędnych hasłach lub kodach w ciągu 15 minut Marinara odrzuca logowania z tego adresu z kodem **429 Too Many Requests**, dopóki te 15 minut nie minie. Poprawne hasło wpisane wcześniej zeruje licznik. Goście przekazywani przez odwrotne proxy albo tunel na komputerze z serwerem mają jeden wspólny licznik, a zalogowanie się jednego z nich go nie zeruje. Licznik zeruje też restart serwera. Przeglądarka, która logowała się już wcześniej, nadal wchodzi po podaniu poprawnego hasła, więc cudze błędne hasła nie zablokują ci dostępu z urządzenia, z którego już korzystasz. Strona logowania podaje, ile minut trzeba czekać. Jeśli zapomnisz hasła, strona logowania ma podpowiedź **Forgot the password?**.
 
@@ -160,15 +154,11 @@ IP_ALLOWLIST_ENABLED=false
 
 Kilka flag znosi blokadę dla zaufanej sieci prywatnej. Służą do specjalnych konfiguracji. Lepszym wyborem jest logowanie. Flagi i ich ryzyko opisuje [Kontrola dostępu](CONFIGURATION.md#access-control).
 
-<a id="tailscale-and-docker-bypass"></a>
-
 ## Pominięcie dla sieci Tailscale i kontenerów Docker
 
 Domyślnie Marinara ufa urządzeniu, które łączy się bezpośrednio przez twoją sieć Tailscale. Ufa też własnemu hostowi kontenera Docker. Logowanie, lista dozwolonych adresów IP albo `TRUSTED_AUTH_PROXY` wyłącza automatyczne zaufanie do hosta kontenera Docker, więc każde urządzenie potrzebuje wtedy swojego logowania albo miejsca na liście. Flagi, które to zmieniają, opisuje [Kontrola dostępu](CONFIGURATION.md#access-control).
 
 W środowiskach Docker Desktop, OrbStack i rootless Docker każde urządzenie korzystające z opublikowanego portu widać pod adresem bramy Docker. Jeśli opublikujesz port na wszystkich interfejsach (`-p 7860:7860`) i nie ustawisz logowania, wejdzie każdy w twojej sieci. Zostaw port na `127.0.0.1` albo najpierw ustaw logowanie. Dziennik serwera ostrzega o tym przy starcie.
-
-<a id="reverse-proxies-and-tunnels-on-the-same-computer"></a>
 
 ## Odwrotne proxy i tunele na tym samym komputerze
 
@@ -189,8 +179,6 @@ proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
 Narzędzia przekazujące surowe połączenia, takie jak `socat` albo `ssh -R`, nie dodają żadnych nagłówków, więc ich ruch wygląda na lokalny. Nie publikuj nimi aplikacji Marinara Engine.
 
 Jeśli twoje proxy już wymusza logowanie każdego gościa, zanim cokolwiek przekaże, zobacz [Proxy logowania (forward auth)](#login-proxies-forward-auth).
-
-<a id="login-proxies-forward-auth"></a>
 
 ## Proxy logowania (forward auth)
 
@@ -242,8 +230,6 @@ marinara.example.com {
 
 Dla Traefika i nginx postępuj według przewodnika forward-auth swojego proxy. Marinara nie potrzebuje niczego więcej poza adresem proxy.
 
-<a id="serving-over-https"></a>
-
 ## Udostępnianie przez HTTPS
 
 HTTPS szyfruje połączenie za pomocą TLS. TLS to szyfrowanie, które zamienia zwykły adres `http` w bezpieczny adres `https`. Zawsze używaj HTTPS przy instalacji dostępnej spoza w pełni zaufanej sieci prywatnej, zwłaszcza razem z Basic Auth.
@@ -260,8 +246,6 @@ SSL_KEY=/path/to/key.pem
 2. Odwrotne proxy. Postaw aplikację Marinara za nginx, Caddy, Traefik albo Cloudflare Tunnel. Proxy obsługuje część HTTPS i przekazuje ruch do aplikacji Marinara zwykłym HTTP na tym samym komputerze. Najpierw przeczytaj sekcję [Odwrotne proxy i tunele na tym samym komputerze](#reverse-proxies-and-tunnels-on-the-same-computer).
 
 Zanim ustawisz `SSL_CERT` i `SSL_KEY`, potrzebujesz certyfikatu i klucza. Do użytku lokalnego wygenerujesz je narzędziem `mkcert`, a dla publicznej domeny narzędziem `certbot`. Jeśli plików brakuje albo nie da się ich odczytać, serwer zatrzymuje się przy starcie i podaje dokładne ścieżki, których szukał.
-
-<a id="the-admin-secret-and-privileged-actions"></a>
 
 ## Sekret administratora i działania uprzywilejowane
 
@@ -306,8 +290,6 @@ ADMIN_SECRET=some-long-random-string
 
 Kiedy działanie uprzywilejowane nie uda się na zdalnym urządzeniu, Marinara pokazuje komunikat o błędzie z dwoma rozwiązaniami. Pierwsze: otworzyć aplikację przez localhost. Drugie: skonfigurować sekret administratora w sposób opisany wyżej.
 
-<a id="why-is-my-save-blocked-csrf"></a>
-
 ## Dlaczego zapis jest blokowany (CSRF)
 
 CSRF to skrót od cross-site request forgery, czyli fałszowania żądań między witrynami. To zabezpieczenie nie pozwala innej otwartej stronie po cichu zmieniać czegokolwiek w aplikacji Marinara bez twojej zgody. Działa automatycznie i nie ma ustawienia, które trzeba włączyć.
@@ -335,7 +317,7 @@ Loopback, zwykłe adresy w sieci LAN, Tailscale (`100.64.0.0/10`) i mostek Docke
 
 ## Uwaga o blokowanych lokalnych dostawcach
 
-Załóżmy, że łączysz aplikację Marinara z lokalnym dostawcą AI, na przykład takim, który działa na tym samym komputerze. Żądanie może zostać odrzucone z komunikatem o "private, loopback, metadata, or reserved IP range". To inne zabezpieczenie, nazywane ochroną SSRF. SSRF to skrót od server-side request forgery, czyli fałszowania żądań po stronie serwera. Blokuje ono wywołania serwera pod adresy prywatne, dopóki nie zostaną dopuszczone. Komunikat błędu podaje dokładną zmienną z pliku `.env`, na przykład `PROVIDER_LOCAL_URLS_ENABLED`. Pełną listę znajdziesz w dokumencie [Konfiguracja serwera](CONFIGURATION.md).
+Załóżmy, że łączysz aplikację Marinara z lokalnym dostawcą AI, na przykład takim, który działa na tym samym komputerze. Żądanie może zostać odrzucone z komunikatem o "private, loopback, metadata, or reserved IP range". To inne zabezpieczenie, nazywane ochroną SSRF. SSRF to skrót od server-side request forgery, czyli fałszowania żądań po stronie serwera. Blokuje ono wywołania serwera pod adresy prywatne, dopóki nie zostaną dopuszczone. Adresy komputera, na którym działa aplikacja Marinara (`localhost`, `127.0.0.1`), i nazwy `.local` są zawsze dozwolone; inne adresy w sieci lokalnej są odrzucane, dopóki nie ustawisz `PROVIDER_LOCAL_URLS_ENABLED=true` (usługi obrazów: `IMAGE_LOCAL_URLS_ENABLED`). Komunikat błędu i sprawdzanie adresu w edytorze połączenia podają nazwę zmiennej. Zobacz [Łączenie z modelem lokalnym lub na własnym serwerze](connections/local-self-hosted.md#reach-a-server-on-another-computer) i [Konfiguracja serwera](CONFIGURATION.md), gdzie jest pełna lista.
 
 ## Dostęp z telefonu lub tabletu
 
@@ -348,8 +330,6 @@ Załóżmy, że łączysz aplikację Marinara z lokalnym dostawcą AI, na przyk�
 5. Zaloguj się swoją nazwą użytkownika i hasłem.
 
 Jeśli strona w ogóle się nie wczytuje, serwer prawdopodobnie jest nieosiągalny. Sprawdź `HOST=0.0.0.0` i wartość `PORT`. Błąd 403 oznacza co innego: urządzenie dociera do serwera, ale nie ma jeszcze wstępu. Wróć do wybranej wyżej opcji i sprawdź ją jeszcze raz.
-
-<a id="locked-out-after-updating"></a>
 
 ## Zablokowany dostęp po aktualizacji
 

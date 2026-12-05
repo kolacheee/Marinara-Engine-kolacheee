@@ -322,6 +322,8 @@ Aktuell gibt es unter anderem diese Fenstertypen (die Liste ist beispielhaft, ni
 | `about-me-viewer`          | `AboutMeViewerModal`          | Ein About Me aus dem Conversation Mode ansehen |
 | `scene-prompt-preferences` | `ScenePromptPreferencesModal` | Einstellungen für Szenen-Prompts           |
 
+Wann überhaupt ein modales Fenster sinnvoll ist: Einstellungen und Editoren stehen direkt auf der Seite, nie in einem modalen Fenster. Die wenigen erlaubten Fenster für einmalige Aktionen stehen in `DESIGN.md` unter § Windows (modals and popovers).
+
 Muster für Fenster: Alle nehmen `{ open, onClose }` entgegen, betten ihren Inhalt in die Basiskomponente `Modal` ein, nutzen Mutations für API-Aufrufe und zeigen den Ladezustand aus `mutation.isPending`.
 
 ### Panel-System (`components/panels/`)

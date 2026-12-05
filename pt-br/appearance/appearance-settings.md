@@ -30,7 +30,7 @@ No layout clássico, essas seções ficam na aba **Aparência**, atrás de quatr
 
 | Configuração | O que faz |
 | --- | --- |
-| **Estilo visual** | **Padrão (Marinara)** é um visual retrô Y2K, com efeitos de brilho. **SillyTavern** é um visual limpo e minimalista. Ele só muda o visual e não tem relação com a importação a partir do SillyTavern. **Stage** usa as cores ameixa, latão e carmesim do novo layout. |
+| **Estilo visual** | **Padrão (Marinara)** é um visual retrô Y2K, com efeitos de brilho. **SillyTavern** é um visual limpo e minimalista. Ele só muda o visual e não tem relação com a importação a partir do SillyTavern. **Stage** usa as cores ameixa, latão e carmesim do novo layout. Um estilo muda a cor de destaque, as superfícies e os efeitos; as cores dos modos de chat (ciano no Conversation, laranja no Roleplay, rosa no Game) continuam iguais em todos os estilos, assim como os widgets e emblemas da Home que as seguem. |
 | **Novo layout (prévia da reformulação da interface)** | Ativado por padrão. Desative para voltar ao layout clássico. Estes guias descrevem primeiro o novo layout. |
 | **Aparência neste dispositivo** | **Igual aos meus outros dispositivos** (o padrão) compartilha o estilo visual, as cores, a fonte e o tema personalizado com todos os dispositivos. **Apenas neste dispositivo** dá a este dispositivo um visual próprio, por exemplo, claro no celular e escuro no computador. |
 | **Esquema de cores** | **Escuro** (o padrão), **Claro**, **Seguir o sistema** ou **Seguir a hora do dia**, que alterna pelo relógio deste dispositivo nos horários que você escolher. |
@@ -53,12 +53,14 @@ A **Cor de destaque** aceita uma cor sólida ou um gradiente, uma transição su
 | **Medium** | 16 px |
 | **Default** | 17 px |
 | **Large** | 19 px |
-| **Huge** | 22 px |
+| **Maior** | 22 px |
 | **Extra large** | 26 px |
 | **Extra extra large** | 30 px |
 | **Maximum** | 34 px |
 
-- **Chat Font Size** (tamanho da fonte do chat) é um controle deslizante para o texto das mensagens do chat, de 12 px a 72 px. O padrão é 16 px.
+No celular, com os tamanhos maiores, as telas abrem espaço para o texto maior. Os botões da barra superior param de crescer, e o título do chat mostra o símbolo do modo sem a sigla (**CO**, **RP** ou **GM**). Os botões **Conversation**, **Roleplay** e **Game** da Home passam a ocupar mais linhas em vez de cortar os nomes. **Continue conversando** mostra o modo de cada chat pelo símbolo, deixando espaço para o nome do chat em até duas linhas.
+
+- **Chat Font Size** (tamanho da fonte do chat) é um controle deslizante para o texto das mensagens do chat, de 12 px a 72 px. O padrão é 16 px. O tamanho mostrado é o do tamanho de exibição Padrão; um **Tamanho de exibição** maior ou menor redimensiona o texto do chat junto com o restante do aplicativo.
 
 ## Acessibilidade
 
@@ -77,7 +79,7 @@ A **Cor de destaque** aceita uma cor sólida ou um gradiente, uma transição su
 - **Chat Text Color** (cor do texto do chat) é a cor principal do texto das mensagens. O padrão é `#d4d4d4` no Dark e `#1a1025` no Light.
 - **Cor padrão do diálogo** colore as falas entre aspas quando um personagem ou uma persona não tem uma Cor de destaque do diálogo própria. As cores do card têm prioridade. Com **Aplicar as cores do preset** ativado em **Botões e janelas do chat**, as falas usam a cor de texto desse estilo.
 - **Cor do texto da interface do chat** define o texto dos controles ao redor do chat: widgets de tracker, nomes das pastas, descrições das configurações e janelas abertas pelos botões do chat. Tem os mesmos padrões da **Cor do texto do chat**.
-- **Text Outline / Stroke** (contorno do texto) acrescenta um contorno para o texto continuar legível sobre planos de fundo carregados. Defina a cor e a espessura em **Width**, de 0 a 5 px. O padrão é 0.5 px, e 0 desativa o contorno.
+- **Text Outline / Stroke** (contorno do texto) acrescenta um contorno para o texto continuar legível sobre planos de fundo carregados. Defina a cor e a espessura em **Width**, de 0 a 5 px. O padrão é 0.5 px, e 0 desativa o contorno. No modo **Claro**, o contorno preto padrão não é desenhado (ele deixava o texto escuro com aparência de negrito); escolha uma cor de contorno para o modo Claro para usar um.
 
 ## Layout
 
@@ -88,7 +90,6 @@ A **Cor de destaque** aceita uma cor sólida ou um gradiente, uma transição su
 
 - **Efeitos de clima dinâmicos (chuva, neve, neblina etc.)** vem ativado por padrão. Mostra o clima de acordo com o clima e a hora do dia na história, e precisa do agente **World State** ativado no chat. Veja [Agentes: ajudantes de IA para os seus chats](../agents/agents-overview.md).
 - **Reduzir animações e efeitos de ambiente** interrompe animações decorativas, partículas, prévias giratórias e a revelação gradual do texto.
-
 - **Mostrar rolagens como texto** (desativado por padrão) mostra cada rolagem como uma linha curta com os dados, os resultados e o total, em vez de dados animados. As rolagens continuam acontecendo, e o modelo e o jogo recebem os resultados. Vale em todos os modos de chat, inclusive nos dados de testes de perícia.
 - **Efeitos de pintura reduzidos** simplifica painéis transparentes e sombras pesados para manter a fluidez em dispositivos mais lentos.
 
@@ -149,7 +150,7 @@ Os botões liga/desliga do menu de swipe ficam em **Configurações → Conversa
 | --- | --- | --- |
 | Estilo do avatar | **Nenhum**, **Círculos pequenos**, **Retângulos pequenos**, **Painel lateral colado** ou **Painel lateral esmaecido**, um retrato largo que se esmaece até se mesclar à mensagem. | **Círculos pequenos** |
 | **Scrollable Avatars** | Mantém os avatares à vista enquanto você rola uma mensagem longa. | Desativado |
-| **Avatares alternados do narrador**, **Bordas dos avatares do narrador** | A aparência do avatar do narrador. | |
+| **Avatares alternados do narrador**, **Bordas dos avatares do narrador** | A aparência do avatar do narrador quando um narrador fala por um grupo: as imagens dos membros se alternam (alternância ativada) ou ficam lado a lado (alternância desativada). No celular ou em um tablet na vertical, o nome do narrador vem com uma pequena imagem **N**. | |
 | **Escala do avatar das mensagens** | De 75% a 250%. | 100% |
 | **Escala padrão dos sprites** | De 50% a 175%. O tamanho de sprite definido no próprio chat continua prevalecendo. | 100% |
 

@@ -10,7 +10,7 @@ Wideo sceny korzysta z osobnego rodzaju konta, **Video Generation** (generowanie
 
 ## Konfiguracja usługi wideo
 
-1. Otwórz **Biblioteka → Połączenia** i kliknij **Dodaj połączenie**. Otwiera się lista usług.
+1. Otwórz **Biblioteka → Połączenia** i kliknij **Nowe połączenie** (na telefonie **Nowe**). Otwiera się lista usług.
 2. Otwórz zakładkę **Wideo** i wybierz usługę. Usługi są wymienione niżej.
 3. Wklej klucz API dla usługi w chmurze. Lokalne ComfyUI go nie potrzebuje. SwarmUI potrzebuje Swarm Auth Token (token uwierzytelniający SwarmUI) tylko wtedy, gdy twój serwer wymaga konta.
 4. Kliknij **Connect** (połącz), a potem wybierz model albo zostaw domyślny. NanoGPT nie ma modelu domyślnego, więc wybierz model z jego listy. Przy ComfyUI zostaw model nieustawiony, chyba że workflow używa `%model%`. Przy SwarmUI model jest opcjonalny.
@@ -37,7 +37,7 @@ Przy **SwarmUI** Marinara wpisuje adres `http://127.0.0.1:7801`. Wklej workflow 
 
 ### Ustawienie domyślnego modelu wideo
 
-Żeby używać modelu wideo, gdy czat nie ma własnego, ustaw zadanie **Video** w sekcji **Domyślne** u góry panelu **Connections**. W **Chat Settings** (ustawienia czatu) widnieje ono jako **Default video provider** (domyślny dostawca wideo). Gdy nie ma ani modelu w czacie, ani domyślnego, akcje wideo pokazują ostrzeżenie z prośbą o wybór.
+Żeby używać modelu wideo, gdy czat nie ma własnego, ustaw zadanie **Wideo** na stronie **Zadania** (**Zadania ›** pod **Model Main** na stronie **Połączenia**). W **Ustawienia czatu** widnieje ono jako **Default video provider** (domyślny dostawca wideo). Gdy nie ma ani modelu w czacie, ani domyślnego, akcje wideo pokazują ostrzeżenie z prośbą o wybór.
 
 ### Instrukcje do promptów wideo
 
@@ -71,7 +71,7 @@ Jeśli serwer Marinara Engine ma już publiczny adres, zamiast tego możesz usta
 
 ## Tworzenie wideo w galerii
 
-Czaty w trybie Roleplay i Game Mode mogą tworzyć wideo sceny z poziomu galerii. Otwórz **Chat Settings** i rozwiń sekcję **Gallery** (galeria). Galeria ma zakładkę **Images** (obrazy) i zakładkę **Videos** (filmy), każdą z licznikiem.
+Czaty w trybie Roleplay i Game Mode mogą tworzyć wideo sceny z poziomu galerii. Otwórz **Ustawienia czatu** i rozwiń sekcję **Gallery** (galeria). Galeria ma zakładkę **Images** (obrazy) i zakładkę **Videos** (filmy), każdą z licznikiem.
 
 ### W trybie Roleplay
 
@@ -146,7 +146,7 @@ Wybory są zapisywane osobno dla każdego modelu. **Reset model options** (zrese
 
 ## Tworzenie wideo w Game Assets
 
-Tryb Game Mode ma drugie miejsce do tworzenia wideo sceny: **Game Assets**. Kliknij jego przycisk z folderem blisko prawego górnego rogu czatu. Na komputerze otwiera się w oknie, a na telefonie jako panel na całą szerokość ekranu. Jeśli przeniesiono go do Chat Settings, otwórz tam sekcję **Game Assets**.
+Tryb Game Mode ma drugie miejsce do tworzenia wideo sceny: **Game Assets**. Kliknij jego przycisk z folderem blisko prawego górnego rogu czatu. Na komputerze otwiera się w oknie, a na telefonie jako panel na całą szerokość ekranu. Jeśli przeniesiono go do panelu Ustawienia czatu, otwórz tam sekcję **Game Assets**.
 
 1. Otwórz **Game Assets**.
 2. Kliknij **Generate video** ("Generate a scene video from the latest illustration").
@@ -156,12 +156,12 @@ Przycisk **Generate video** pozostaje nieaktywny, dopóki gra nie ma zarówno mo
 
 ## Wybór modelu wideo dla czatu
 
-Każdy czat wybiera własny model wideo w **Chat Settings → Agents → Scene Videos** (ustawienia czatu, agenci, wideo scen).
+Każdy czat wybiera własny model wideo w **Ustawienia czatu → Agents → Scene Videos** (ustawienia czatu, agenci, wideo scen).
 
 - Tryb **Roleplay** pokazuje kafelek **Scene Videos** ("Generate manual MP4 scene videos from gallery images"). Ma on jedną kontrolkę, listę modeli wideo.
 - Tryb **Game Mode** pokazuje kafelek **Scene Videos** ("Generate MP4 scene videos from game illustrations") z większą liczbą kontrolek. Lista modeli wideo wybiera model. **Game Video Prompt** to szablon decydujący o tym, jak animuje się obraz. Wbudowany szablon domyślny to **Cinematic Scene Video**. **Edit Video Prompt Presets** dodaje i edytuje twoje własne kopie dla tego czatu.
 
-Szablon **Game Video Prompt** steruje ręcznymi filmami z galerii i z **Game Assets** w trybie Game Mode. Animacje z galerii w trybie Roleplay korzystają zamiast tego z ustawienia **Roleplay Gallery Animation Director**. Agent Storyboard ma własny domyślny szablon **Storyboard Video Prompt**. Każdy czat może go nadpisać w **Chat Settings → Agents → Storyboards**. Zresetowanie przywraca wartość domyślną agenta Storyboard.
+Szablon **Game Video Prompt** steruje ręcznymi filmami z galerii i z **Game Assets** w trybie Game Mode. Animacje z galerii w trybie Roleplay korzystają zamiast tego z ustawienia **Roleplay Gallery Animation Director**. Agent Storyboard ma własny domyślny szablon **Storyboard Video Prompt**. Każdy czat może go nadpisać w **Ustawienia czatu → Agents → Storyboards**. Zresetowanie przywraca wartość domyślną agenta Storyboard.
 
 Przy tworzeniu czatu w trybie Game Mode kreator konfiguracji ma wybór modelu wideo w kroku **Features**, po włączeniu generowania wizualnego.
 
@@ -182,7 +182,7 @@ Agent Storyboard do pobrania buduje uporządkowane obrazy klatek kluczowych i kl
 
 ### "Choose a Video Generation connection"
 
-Czat nie ma modelu wideo. Otwórz **Chat Settings → Agents → Scene Videos** i wybierz model. Jeśli lista jest pusta, dodaj go w panelu **Connections**.
+Czat nie ma modelu wideo. Otwórz **Ustawienia czatu → Agents → Scene Videos** i wybierz model. Jeśli lista jest pusta, dodaj go w panelu **Connections**.
 
 ### "Add or generate a gallery image before generating a scene video"
 

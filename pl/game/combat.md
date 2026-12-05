@@ -1,6 +1,6 @@
 # Game Mode: walka
 
-Walka w trybie Game Mode występuje w dwóch odmianach: **Turn-Based** (walka z menu) i **Tactical** (walka na siatce). Wybierasz między nimi w polu **Combat Preference** (preferowany rodzaj walki) w kroku **World** (świat) kreatora konfiguracji. Aby zmienić wybór później, otwórz **Chat Settings** (ustawienia czatu), rozwiń sekcję **Combat Style** (styl walki) i wybierz **Battle system** (system walki). Zestaw zasad, który prowadzi własne walki, może ograniczyć dostępne opcje. Game Master (GM, czyli AI prowadzące grę) przygotowuje starcie i opisuje wynik. Marinara rozstrzyga akcje bojowe stałą matematyką rzutów kośćmi, więc AI nigdy nie decyduje, kto trafia.
+Walka w trybie Game Mode występuje w dwóch odmianach: **Turn-Based** (walka z menu) i **Tactical** (walka na siatce). Wybierasz między nimi w polu **Walka** w sekcji **Świat** na stronie konfiguracji **Nowa gra**. Aby zmienić wybór później, otwórz **Ustawienia czatu**, rozwiń sekcję **Combat Style** (styl walki) i wybierz **Battle system** (system walki). Zestaw zasad, który prowadzi własne walki, może ograniczyć dostępne opcje. Game Master (GM, czyli AI prowadzące grę) przygotowuje starcie i opisuje wynik. Marinara rozstrzyga akcje bojowe stałą matematyką rzutów kośćmi, więc AI nigdy nie decyduje, kto trafia.
 
 ## Początek starcia
 
@@ -37,7 +37,7 @@ W walce Turn-Based **Dziennik walki** opisuje każdy cios krótkim zdaniem, na p
 
 Najpierw pojawia się prosty wpis, który po chwili zastępuje opis. Marinara prosi o całą rundę w jednym żądaniu, a nie o każdy cios osobno. Wpisy pochodzą z pierwszego dostępnego źródła:
 
-1. Wbudowanego modelu, który działa bezpłatnie na twoim komputerze. Zobacz [Konfiguracja wbudowanego modelu](../connections/local-model.md).
+1. Modelu Sidecar, czyli wbudowanego modelu działającego bezpłatnie na komputerze, na którym działa Marinara. Zobacz [Konfiguracja Sidecar](../connections/local-model.md).
 2. **Połączenie efektów scen** gry.
 3. Tekstów tworzonych bezpłatnie przez Marinara.
 
@@ -118,7 +118,7 @@ Jeśli zmienisz zdanie, naciśnij **Resume** (wznowienie). Oczekujące przerwani
 
 GM może wywołać Quick-Time Event (QTE) przy szybkich momentach akcji, takich jak unik czy pościg. Nakładka pokazuje kurczący się pasek odliczania, komunikat **React quickly!** (reaguj szybko) i po jednym ponumerowanym przycisku na każdą opcję. Kliknij wybraną akcję, zanim skończy się czas, żeby zdobyć premię. Im szybciej zareagujesz, tym większa premia. Jeśli czas się skończy, zamiast premii dostajesz karę. QTE nie korzysta z kości.
 
-Aby wyłączyć QTE, na przykład do gry z czytnikiem ekranu albo bez limitów czasu, wyłącz **Quick Time Events** w kroku **Features** (funkcje) kreatora.
+Aby wyłączyć QTE, na przykład do gry z czytnikiem ekranu albo bez limitów czasu, wyłącz **Szybkie zdarzenia** na stronie konfiguracji w sekcji **Więcej opcji → Funkcje**.
 
 ## Walka na telefonie
 
@@ -143,7 +143,7 @@ O każdej rundzie decyduje stała matematyka rzutów kośćmi, a nie AI. Dzięki
 
 ### Skalowanie trudności
 
-W grze Legacy obrażenia są następnie skalowane według poziomu **Difficulty** (trudność) ustawionego w kreatorze konfiguracji. Po nim działają modyfikatory pogody i efektów statusu. Mnożnik dotyczy tylko ataków wrogów, więc w trudniejszej grze wrogowie biją mocniej, a obrażenia twojej drużyny pozostają takie same.
+W grze Legacy obrażenia są następnie skalowane według poziomu **Difficulty** (trudność) ustawionego na stronie konfiguracji. Po nim działają modyfikatory pogody i efektów statusu. Mnożnik dotyczy tylko ataków wrogów, więc w trudniejszej grze wrogowie biją mocniej, a obrażenia twojej drużyny pozostają takie same.
 
 | Trudność | Mnożnik obrażeń wrogów |
 | --- | --- |
@@ -208,7 +208,7 @@ Bitwa Tactical rozgrywa tury na jeden z dwóch sposobów:
 - **One at a time, by initiative** (po kolei, według inicjatywy): każda jednostka dostaje miejsce w wylosowanej kolejności i działać może tylko ta jednostka, której jest tura. Plansza pokazuje kolejność.
 - **Your whole party, then the enemies** (najpierw cała drużyna, potem wrogowie): każda jednostka drużyny może działać, a potem rozgrywa się faza wroga. Tak działają gry VN.
 
-Aby to zmienić, otwórz **Chat Settings**, rozwiń sekcję **Combat Style** i wybierz **Turn order**. To ustawienie pojawia się, gdy **Battle system** to Tactical, chyba że zestaw zasad gry prowadzi własne walki. Zmiana obowiązuje od następnej bitwy. Trwająca bitwa zachowuje swoją kolejność.
+Aby to zmienić, otwórz **Ustawienia czatu**, rozwiń sekcję **Combat Style** i wybierz **Turn order**. To ustawienie pojawia się, gdy **Battle system** to Tactical, chyba że zestaw zasad gry prowadzi własne walki. Zmiana obowiązuje od następnej bitwy. Trwająca bitwa zachowuje swoją kolejność.
 
 ### Widzenie, osłona i wysokość
 

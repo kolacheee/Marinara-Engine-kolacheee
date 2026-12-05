@@ -10,11 +10,11 @@ Chaque entrée donne les mêmes repères rapides.
 
 - **Phase** ou **Intégration** : le moment où s'exécute un agent de pipeline. **Pre-Generation** (avant la génération) s'exécute avant la réponse et peut ajouter du texte au prompt, c'est-à-dire au texte que Marinara envoie à l'IA. **Parallel** (en parallèle) s'exécute en même temps que la réponse et ne voit pas le texte terminé. **Post-Processing** (après la génération) s'exécute après la réponse et peut la lire. Certains peuvent la réécrire. Les packages de fonctionnalité comme World Maps, Calls et les jeux de Conversation s'intègrent plutôt à leur écran de chat. Les Apps s'ouvrent dans leur propre onglet **Home** (accueil).
 - **Où ça marche** : les modes de chat qui acceptent l'agent. La plupart des agents fonctionnent en Roleplay.
-- **Réglages clés** : les réglages que tu risques le plus de modifier, dans la carte de l'agent, dans **Chat Settings** (réglages du chat).
+- **Réglages clés** : les réglages que tu risques le plus de modifier, dans la carte de l'agent, dans **Réglages du chat**.
 
 Avec un intervalle d'exécution, un agent s'exécute une fois tous les quelques messages, les tiens et ceux de l'IA, au lieu de s'exécuter après chaque message. Tu peux le régler jusqu'à 100.
 
-En Roleplay, l'intervalle d'exécution d'Illustrator se règle chat par chat, dans sa carte de **Chat Settings**. La valeur de sa configuration sert de valeur par défaut aux chats qui n'ont pas la leur. Illustrator accepte aussi **0** : il ne s'exécute alors jamais automatiquement et reste disponible pour les actions de Gallery.
+En Roleplay, l'intervalle d'exécution d'Illustrator se règle chat par chat, dans sa carte de **Réglages du chat**. La valeur de sa configuration sert de valeur par défaut aux chats qui n'ont pas la leur. Illustrator accepte aussi **0** : il ne s'exécute alors jamais automatiquement et reste disponible pour les actions de Gallery.
 
 ### Mots-clés et questions d'activation
 
@@ -42,7 +42,7 @@ Une application sociale privée pour tes personnages. Transforme tes personnages
 
 - **Intégration** : App dans son propre onglet **Slurp**, dans **Home**.
 - **Où ça marche** : Home.
-- **Réglages clés** : installe-la, redémarre lorsque cela t'est demandé, puis ouvre **Home → Slurp**. Pour que les personnages d'un chat se souviennent des posts et messages Slurp récents, active **Include Slurp activity** (inclure l'activité Slurp) dans les **Chat Settings** de ce chat, sous **Connected Chats** (chats connectés). La reprise vers les chats doit aussi être activée pour ce mode de chat dans les réglages de Slurp. **Slurp Settings → Autopurge** (réglages de Slurp → purge automatique) supprime les anciens médias Slurp pour libérer de la place. Ce réglage est désactivé par défaut.
+- **Réglages clés** : installe-la, redémarre lorsque cela t'est demandé, puis ouvre **Home → Slurp**. Pour que les personnages d'un chat se souviennent des posts et messages Slurp récents, active **Include Slurp activity** (inclure l'activité Slurp) dans les **Réglages du chat** de ce chat, sous **Connected Chats** (chats connectés). La reprise vers les chats doit aussi être activée pour ce mode de chat dans les réglages de Slurp. **Slurp Settings → Autopurge** (réglages de Slurp → purge automatique) supprime les anciens médias Slurp pour libérer de la place. Ce réglage est désactivé par défaut.
 - **Anciens noms** : les anciens catalogues l'affichent sous le nom **Slurp Remastered**, à côté du package retiré **Slurp Legacy**, qui ne reçoit plus de mises à jour.
 - **Guide complet** : [guide du package Slurp](https://github.com/Pasta-Devs/Marinara-Agents/blob/main/packages/slurp2/README.md).
 
@@ -75,7 +75,6 @@ Un livre que tu écris avec le modèle. Prépare l'histoire, les personnages et 
 - **Réglages clés** : installe-le, redémarre lorsque cela t'est demandé, puis ouvre **Home → Story Writer** et choisis une connexion de texte dans sa barre latérale. Les histoires sont enregistrées sur ton serveur Marinara. Tu peux en commencer de nouvelles, reprendre les anciennes et les télécharger en Markdown ou en texte brut.
 - **Guide complet** : [guide du package Story Writer](https://github.com/Pasta-Devs/Marinara-Agents/blob/staging/packages/story-writer/README.md).
 
-<a id="otome-hearth"></a>
 ### Otome Hearth
 
 Jeu otome solo créé avec tes personnages. Les partenaires se souviennent des choix, écrivent, sortent en rendez-vous et débloquent histoires et tenues avec le Starlight gagné en jouant, sans argent réel ni jauge d’endurance temporisée.
@@ -86,7 +85,6 @@ Jeu otome solo créé avec tes personnages. Les partenaires se souviennent des c
 - **Réglages clés**: Installe, redémarre si demandé, puis ouvre **Accueil → Otome Hearth**. Configure les bibles des personnages, limites **Lines & Veils** et suivi optionnel **Remind Me** dans l’app.
 - **Guide complet**: [Otome Hearth](https://github.com/Pasta-Devs/Marinara-Agents/blob/main/packages/otome-forge/README.md).
 
-<a id="saucelings"></a>
 ### Saucelings
 
 Animal virtuel dans **Accueil → Saucelings** et ses widgets. Choisis un personnage gardien qui nourrit, joue et câline selon son horaire, et complète ce qu’il manque.
@@ -124,7 +122,6 @@ Observe l'évolution d'un personnage au fil du jeu et propose des modifications 
 - **Phase** : Post-Processing.
 - **Où ça marche** : Roleplay.
 - **Réglages clés** : par défaut, il s'exécute une fois tous les 8 messages, les tiens et ceux de l'IA. Voir [Approbations d'agents et Agent Suite](approvals-and-agent-suite.md).
-
 - **Exécuter avec les résumés** (Roleplay, carte Card Evolution Auditor du chat) : avec les résumés automatiques, il suit leur réponse plutôt que son compteur. Si tu approuves avant ton prochain message, la fiche change sur le tour du résumé ; après, les modifications attendent le suivant et la carte les compte. Fiche et prompt changent ensemble, cassant le cache une fois au lieu de deux. Sans résumés automatiques, compteur propre et application immédiate.
 
 ### Narrative Director
@@ -197,15 +194,15 @@ Quand un personnage revient après avoir quitté la scène, le tracker reprend s
 
 - **Phase** : Post-Processing.
 - **Où ça marche** : Roleplay.
-- **Réglages clés** : **Add as Prompt Section** (activé par défaut) et le réglage facultatif **Auto-Generate NPC Avatars** (générer automatiquement les avatars des PNJ), avec son propre sélecteur de connexion d'images. **Include the outfit in portraits** (inclure la tenue dans les portraits) est activé par défaut. Désactive-le pour dessiner les portraits à partir de l'apparence seule.
+- **Réglages clés** : **Add as Prompt Section** (activé par défaut) et le réglage facultatif **Auto-Generate NPC Avatars** (générer automatiquement les avatars des PNJ), avec son propre sélecteur de connexion d'images. **Include the outfit in portraits** (inclure la tenue dans les portraits) est activé par défaut. Désactive-le pour dessiner les portraits à partir de l'apparence seule. **Changer les tenues et les formes selon l'histoire** (désactivé par défaut, sous **Garde-robe**) permet au tracker de choisir pour un personnage du chat la tenue ou la forme correspondante dans la garde-robe de sa fiche quand l'histoire change ses vêtements ou le transforme, ou de la retirer, pour que ses sprites suivent (voir [Habiller un personnage avec la garde-robe](../characters/creating-and-editing-characters.md#dress-a-character-with-the-wardrobe)). Sa **Consigne de garde-robe** est ajoutée après le prompt du tracker et peut être modifiée. Un agent personnalisé qui renvoie des résultats de Character Tracker et peut modifier les trackers dispose du même réglage.
 
 ### Beholder
 
-Suit les vêtements de chaque personnage par zone du corps, ainsi que les objets tenus, les blessures, les parties du corps manquantes, les zones explicitement nues et les espèces non humaines. Son dernier instantané validé apparaît dans le tiroir de Beholder, dans les **Chat Settings** de Roleplay. Il est transmis au prochain appel de suivi de Beholder et à la prochaine réponse principale.
+Suit les vêtements de chaque personnage par zone du corps, ainsi que les objets tenus, les blessures, les parties du corps manquantes, les zones explicitement nues et les espèces non humaines. Son dernier instantané validé apparaît dans le tiroir de Beholder, dans les **Réglages du chat** de Roleplay. Il est transmis au prochain appel de suivi de Beholder et à la prochaine réponse principale.
 
 - **Phase** : Post-Processing.
 - **Où ça marche** : Roleplay uniquement.
-- **Réglages clés** : ajoute-le sous **Chat Settings → Agents → Tracker Agents** (réglages du chat → Agents → agents de suivi), puis ouvre **Configure Beholder** (configurer Beholder) pour choisir sa connexion, son modèle, son prompt, son contexte et ses limites de sortie. **Add as Prompt Section** est activé par défaut.
+- **Réglages clés** : ajoute-le sous **Réglages du chat → Agents → Tracker Agents** (réglages du chat → Agents → agents de suivi), puis ouvre **Configure Beholder** (configurer Beholder) pour choisir sa connexion, son modèle, son prompt, son contexte et ses limites de sortie. **Add as Prompt Section** est activé par défaut.
 - **Modèle de prompt** : choisis le modèle de prompt qui correspond au modèle derrière la connexion de Beholder. Marinara ne peut pas détecter le modèle : ce choix reste donc manuel. Un mauvais choix n'est pas fatal, mais donne de moins bons résultats.
   - **SOTA model — one prompt** (modèle SOTA – un prompt, par défaut) : un seul appel qui couvre tous les champs suivis. Utilise un modèle général puissant.
   - **Beholder local model — five passes** (modèle local Beholder – cinq passes) : cinq appels ciblés, un par catégorie suivie, pour l'extracteur [Beholder](https://huggingface.co/GetBeholder/Beholder-GGUF), entraîné spécialement pour cette tâche et exécuté sur ton ordinateur (par exemple `Beholder-Q8_0.gguf` derrière koboldcpp ou llama.cpp). Ce modèle répond à une catégorie à la fois : avec le modèle de prompt unique, il renvoie donc un état partiel. Il fonctionne hors ligne et sans frais.
@@ -242,7 +239,7 @@ Gère l'inventaire du persona actif, ses emplacements d'équipement, les quantit
 - **Phase** : Post-Processing, avec le contexte de l'inventaire transmis aux réponses suivantes.
 - **Où ça marche** : Roleplay. Il suit le persona actif, pas les membres de l'équipe ni les PNJ.
 - **Disponibilité** : nécessite Engine **2.4.6+**.
-- **Installation** : installe-le et redémarre lorsque cela t'est demandé. Dans chaque chat Roleplay, active les agents dans **Chat Settings → Agents**, ajoute Quartermaster sous **Tracker Agents** et choisis sa connexion au modèle. Ouvre le panneau flottant avec le bouton de lancement situé au-dessus du Tracker Panel.
+- **Installation** : installe-le et redémarre lorsque cela t'est demandé. Dans chaque chat Roleplay, active les agents dans **Réglages du chat → Agents**, ajoute Quartermaster sous **Tracker Agents** et choisis sa connexion au modèle. Ouvre le panneau flottant avec le bouton de lancement situé au-dessus du Tracker Panel.
 - **Contrôles clés** : équiper et ranger des objets, enregistrer des tenues, restaurer l'inventaire ou annuler les derniers changements du tracker, et exporter ou importer la configuration d'un chat. La génération d'images utilise sa propre connexion d'images. Consulte le [guide du package Quartermaster](https://github.com/Pasta-Devs/Marinara-Agents/blob/main/packages/quartermaster/README.md) avant d'activer la macro d'apparence ou le remplacement de l'avatar.
 
 ### Relationship Tracker
@@ -252,7 +249,7 @@ Tient à jour un réseau de relations modifiable pour les fiches de personnage d
 - **Phase** : Post-Processing, avec le contexte des relations transmis aux réponses suivantes.
 - **Où ça marche** : chats Roleplay de groupe.
 - **Disponibilité** : nécessite Engine **2.4.4+** (avant 4.0.0).
-- **Installation** : installe-le et redémarre lorsque cela t'est demandé. Dans chaque chat Roleplay, active les agents dans **Chat Settings → Agents**, ajoute-le sous **Tracker Agents** et choisis sa connexion au modèle. Le réseau apparaît dans le Tracker Panel. Sélectionne-y une fois **All relationships** (toutes les relations) ou **Scene-only relationships** (relations de la scène uniquement) pour démarrer le chat.
+- **Installation** : installe-le et redémarre lorsque cela t'est demandé. Dans chaque chat Roleplay, active les agents dans **Réglages du chat → Agents**, ajoute-le sous **Tracker Agents** et choisis sa connexion au modèle. Le réseau apparaît dans le Tracker Panel. Sélectionne-y une fois **All relationships** (toutes les relations) ou **Scene-only relationships** (relations de la scène uniquement) pour démarrer le chat.
 - **Contrôles clés** : **All relationships** ou **Scene-only relationships** pour le contexte du prompt, **Update from History** (actualiser depuis l'historique) pour analyser les messages récents, la modification et le verrouillage manuels, et **Resume automatic updates** (reprendre les mises à jour automatiques). **Context Size** (taille du contexte, 5 messages par défaut), **Presence lookback** (historique de présence, 15 par défaut) et le nombre de messages analysés dans l'historique sont des réglages distincts. Consulte le [guide du package Relationship Tracker](https://github.com/Pasta-Devs/Marinara-Agents/blob/main/packages/relationship-tracker/README.md).
 
 ### Memory Nag
@@ -273,7 +270,7 @@ Ajoute à une histoire des lieux imbriqués et des liens spatiaux. Tu crées des
 
 - **Intégration** : package de fonctionnalité, avec une interface de carte et du contexte de chat, au lieu d'un agent lié à une phase de génération.
 - **Où ça marche** : Roleplay et Game.
-- **Réglages clés** : active-le pour un chat Roleplay dans **Chat Settings → Agents**, ou choisis-le à la création d'une partie et gère-le dans les réglages de cette partie. L'installer ou le retirer demande un redémarrage.
+- **Réglages clés** : active-le pour un chat Roleplay dans **Réglages du chat → Agents**, ou choisis-le à la création d'une partie et gère-le dans les réglages de cette partie. L'installer ou le retirer demande un redémarrage.
 - **Guide complet** : [World Maps : installation, création et déplacements](hierarchical-maps.md).
 
 ## Misc Agents
@@ -297,7 +294,6 @@ Extrait des souvenirs durables des résumés de chat, des fiches de personnage e
 - **Réglages clés** : budget de tokens du rappel (128-16 384), nombre maximal de fragments rappelés (1-100), seuil de score, contexte des messages récents (1-20), style de rappel, pondérations de recherche, inclusion des souvenirs résolus, préambule de rappel, réglages d'extraction, limites de sources, modèles de prompt, extraction de mots-clés par l'IA et extraction en Game Mode.
 - **Données** : les contrôles de sauvegarde de Memory Settings servent à exporter ou remplacer le coffre, les brouillons et les réglages. **Delete all data** (supprimer toutes les données) efface définitivement les souvenirs, les brouillons, l'activité et les index, mais conserve les réglages. La désinstallation conserve le coffre pour une réinstallation ultérieure. L'installer, le mettre à jour ou le retirer demande un redémarrage.
 - **Compatibilité** : Engine `2.3.5` jusqu'à `4.0.0` exclu. Permissions : `agent-runtime`, `chat-read`, `chat-write`, `routes`, `storage`, `ui`.
-
 - **Exclure les messages stockés de l'historique du chat** (Roleplay, carte Long-Term Memory) : les messages stockés quittent l’historique sauf les derniers (10 par défaut). Ils restent dans chat et coffre. Le paquet doit signaler jusqu’où il a stocké ; les anciennes versions rendent le bouton sans effet.
 
 ### Illustrator
@@ -306,7 +302,7 @@ Crée des images et des vidéos. Il rédige des prompts visuels pour les moments
 
 - **Phase** : Post-Processing.
 - **Où ça marche** : Roleplay.
-- **Réglages clés** : par défaut, Illustrator s'exécute une fois tous les 5 messages, les tiens et ceux de l'IA. Pour changer cela, règle **Image Run Interval** (intervalle des images) sur sa carte dans chaque chat Roleplay. Les clips automatiques utilisent **Video Run Interval** (intervalle des vidéos) lorsque **Illustrator makes** (ce que crée Illustrator) vaut **Pictures and clips** ou **Clips only**. Mets **Video Run Interval** à **0** pour désactiver les clips automatiques. Les réglages comprennent **Prompt Model** (modèle de rédaction du prompt), **Image Style** (style d'image), **Attach Card Appearance** (joindre l'apparence de la fiche) et **Send Avatar References** (envoyer les avatars en référence). Pour la configuration complète, voir [Agent Illustrator](../media/illustrator-agent.md).
+- **Réglages clés** : par défaut, Illustrator s'exécute une fois tous les 5 messages, les tiens et ceux de l'IA. Pour changer cela, règle **Image Run Interval** (intervalle des images) sur sa carte dans chaque chat Roleplay. Les clips automatiques utilisent **Video Run Interval** (intervalle des vidéos) lorsque **Illustrator makes** (ce que crée Illustrator) vaut **Pictures and clips** ou **Clips only**. Mets **Video Run Interval** à **0** pour désactiver les clips automatiques. Les réglages comprennent **Prompt Model** (modèle de rédaction du prompt), **Style d'image**, **Attach Card Appearance** (joindre l'apparence de la fiche) et **Send Avatar References** (envoyer les avatars en référence). Pour la configuration complète, voir [Agent Illustrator](../media/illustrator-agent.md).
 
 ### Lorebook Keeper
 
@@ -315,7 +311,6 @@ Crée et met à jour des entrées de lorebook à partir des faits importants de 
 - **Phase** : Post-Processing.
 - **Où ça marche** : Roleplay. En Game Mode, une variante de fin de session, **Game Session Keeper**, fait le même travail.
 - **Réglages clés** : par défaut, il s'exécute une fois tous les 8 messages, les tiens et ceux de l'IA. **Target Lorebook** (lorebook cible) détermine la destination des entrées, avec une option de sélection automatique. Les prompts avancés peuvent renvoyer le nom d'un lorebook accessible en écriture ou un alias comme `world`, `npc`, `scene` ou `player`. Les destinations d'alias manquantes sont créées et associées au chat. Sans destination, le comportement avec un seul lorebook est conservé.
-
 - **Exclure les messages stockés de l'historique du chat** (carte Lorebook Keeper) : messages jusqu’au dernier succès retirés de l’historique, sauf les derniers (10). Ils restent dans le chat ; leurs faits passent au prompt par le lorebook. **Retirer les anciens messages par lots** les retire par lots.
 - **Exécuter avec les résumés** : avec résumés automatiques, Keeper suit leur réponse, pas son compteur. Entrées et messages retirés changent le prompt au même tour, cassant le cache une fois au lieu de deux. Sans résumés, il utilise son compteur.
 
@@ -395,9 +390,9 @@ Affiche les personnages et les personas sous forme de modèles 3D animés qui cl
 
 Ajoute des appels audio et vidéo en direct avec les personnages de Conversation : appels que tu lances, appels entrants, transcriptions propres à l'appel, synthèse vocale, entrée micro et clips vidéo de personnage.
 
-- **Intégration** : package de fonctionnalité pour Conversation, avec des contrôles dans la barre d'outils, dans le chat et dans Chat Settings.
+- **Intégration** : package de fonctionnalité pour Conversation, avec des contrôles dans la barre d'outils, dans le chat et dans Réglages du chat.
 - **Où ça marche** : Conversation.
-- **Réglages clés** : ouvre **Chat Settings → Agents → Calls** pour activer les appels et régler la voix, le micro, la sonnerie et la vidéo. Voir [Appels audio et vidéo en Conversation](../conversation/calls.md). L'installer ou le retirer demande un redémarrage.
+- **Réglages clés** : ouvre **Réglages du chat → Agents → Calls** pour activer les appels et régler la voix, le micro, la sonnerie et la vidéo. Voir [Appels audio et vidéo en Conversation](../conversation/calls.md). L'installer ou le retirer demande un redémarrage.
 
 ### UNO
 
@@ -447,7 +442,6 @@ Ajoute un match en tête-à-tête où les deux choix restent cachés jusqu'à la
 - **Où ça marche** : Conversation.
 - **Réglages clés** : lance-le depuis le sélecteur de jeux ou avec `/rps`, puis choisis l'adversaire et un match au meilleur des trois, cinq ou sept manches. L'installer ou le retirer demande un redémarrage.
 
-<a id="blackjack"></a>
 ### Blackjack
 
 Table contre la banque pour les personnages Conversation.
@@ -456,7 +450,6 @@ Table contre la banque pour les personnages Conversation.
 - **Où** : Conversation.
 - **Réglages clés** : lance avec `/blackjack` ou un prompt de personnage. Active **Blackjack** dans **Réglages du chat → Agents → Commandes** pour les lancements autonomes. Installation avec redémarrage, retrait sans.
 
-<a id="wordle"></a>
 ### Wordle
 
 Course de mots Wordle quotidienne avec les personnages Conversation.

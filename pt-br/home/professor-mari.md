@@ -2,18 +2,16 @@
 
 Professor Mari é a assistente integrada da tela inicial. Ela explica o aplicativo, ajuda você a configurá-lo e cria ou edita personagens, personas, lorebooks e presets para você. Você pode desfazer as mudanças dela pelo card de mudança durante um tempo limitado (veja [Revisar as mudanças dela](#reviewing-her-changes)).
 
-<a id="where-to-find-her"></a>
-
 ## Onde encontrar a Professor Mari
 
 1. Vá para a tela inicial. Ela aparece quando nenhum chat está aberto.
 2. Clique em **Ask Professor Mari** (falar com a Professor Mari) no widget **Professor Mari**, ou clique em **Professor** no topo da tela inicial.
 
-Ela abre em uma aba própria. Você também chega até ela de qualquer tela: pressione <kbd>Ctrl</kbd>+<kbd>K</kbd>, digite a sua pergunta e escolha **Ask Prof. Mari**, pressione <kbd>Ctrl</kbd>+<kbd>J</kbd> (<kbd>⌘</kbd>+<kbd>J</kbd> no Mac) para abrir a janela pop-up dela ou, no celular, toque no título na barra superior. O cabeçalho dela mostra **Ready to help** quando ela está parada e **Working on it...** enquanto ela trabalha.
+Ela abre em uma aba própria. Você também chega até ela de qualquer tela: pressione <kbd>Ctrl</kbd>+<kbd>K</kbd>, digite a sua pergunta e escolha **Perguntar à Professor Mari: "…"** (a linha repete o que você digitou), pressione <kbd>Ctrl</kbd>+<kbd>J</kbd> (<kbd>⌘</kbd>+<kbd>J</kbd> no Mac) para abrir a janela pop-up dela ou, no celular, toque no título na barra superior. O cabeçalho dela mostra **Ready to help** quando ela está parada e **Working on it...** enquanto ela trabalha.
 
 Digite a sua mensagem em linguagem comum e pressione <kbd>Enter</kbd>. <kbd>Shift</kbd>+<kbd>Enter</kbd> quebra a linha. Se você desligar **Enter sends to Professor Mari** (Enter envia para a Professor Mari) nas configurações dela, <kbd>Enter</kbd> quebra a linha e <kbd>Ctrl</kbd>+<kbd>Enter</kbd> ou o botão Send envia. O botão liga/desliga fica salvo por dispositivo, então você pode desligá-lo no celular e mantê-lo ligado no computador. A sua primeira mensagem desbloqueia a conquista **Hello World**.
 
-Todas as configurações dela ficam em **Settings → General → Professor Mari → Open** (Configurações → Geral → Professor Mari → Abrir), ou na engrenagem da busca. No computador, os controles deslizantes **Height** (altura) e **Width** (largura), em **Professor Mari window** (janela da Professor Mari), mudam o tamanho da janela dela. No celular, a janela dela ocupa a tela inteira.
+Todas as configurações dela ficam em **Configurações → Geral → Professor Mari**, ou na engrenagem da busca. No computador, os controles deslizantes **Height** (altura) e **Width** (largura), em **Professor Mari window** (janela da Professor Mari), mudam o tamanho da janela dela. No celular, a janela dela ocupa a tela inteira.
 
 ## Criar um personagem com a Mari
 
@@ -35,7 +33,7 @@ Ela lê um item antes de editá-lo e pergunta quando o seu pedido está vago.
 
 - Explicar uma configuração, um modo ou um conceito.
 - Criar ou editar um personagem, uma persona ou um lorebook. O card de personagem dá à IA um nome, uma personalidade e uma voz. A persona é o card de personagem que representa você. O lorebook é um conjunto de fatos do mundo que a IA lê quando as palavras-chave deles aparecem.
-- Escrever o [onboarding interativo](../characters/interactive-onboarding.md) de um personagem e preencher uma [ficha de conjunto de regras](../characters/colors-and-stats.md#ruleset-sheets) para um conjunto de regras de Game Mode instalado. A alteração dela é recusada, com o motivo, quando um valor não cabe no conjunto de regras.
+- Escrever a [Configuração do jogador](../characters/interactive-onboarding.md) de um personagem e preencher uma [ficha de conjunto de regras](../characters/colors-and-stats.md#ruleset-sheets) para um conjunto de regras de Game Mode instalado. A alteração dela é recusada, com o motivo, quando um valor não cabe no conjunto de regras.
 - Criar ou editar um tema, um agente, um preset de prompt ou um rascunho de Personal Extension. O rascunho fica desativado até você ler o código dele e aprová-lo em **Library → Extensions** (Biblioteca → Extensões).
 - Editar uma seção de um preset no próprio lugar, em vez de substituir o preset inteiro.
 - Comparar os agentes disponíveis para download e dizer quais combinam com seu objetivo. No modo Workspace, ela pode ler a visão geral de um agente e solicitar os guias de tópicos disponíveis. Pergunte sobre uma tarefa específica, como configurar um avatar. Ela encaminha você para **Biblioteca → Agentes** para instalá-los. Veja [Referência dos agentes para download](../agents/built-in-agents.md).
@@ -53,25 +51,21 @@ Quando o seu pedido deixa decisões reais em aberto, ela pode perguntar em um ca
 Estes lugares abrem a Professor Mari com um rascunho editável e um pequeno chip **Context** (contexto: uma etiqueta acima da caixa de mensagem) que você pode remover antes de enviar:
 
 - Os editores **Character**, **Persona**, **Lorebook** e **Preset**.
-- Respostas do **FAQ**: **Ask Prof. Mari about this** (perguntar à Professor Mari sobre isto).
-- Search (busca): escolha um resultado e depois **Ask Prof. Mari**.
+- Respostas do **FAQ**: **Perguntar à Professor Mari sobre isto**.
+- Busca: escolha um resultado e depois **Perguntar à Professor Mari** (ou <kbd>Ctrl</kbd>+<kbd>Enter</kbd>).
 - Estados de erro, como **Try again** (tentar de novo): **Ask Professor Mari**.
 
 Ela não recebe um item inteiro só porque você abriu o editor dele.
-
-<a id="pick-an-account-for-her"></a>
 
 ## Escolher uma conta para ela
 
 Antes de começar: adicione uma conta de geração de texto. Veja [Conectando a um provedor de IA](../connections/connecting-to-a-provider.md).
 
 1. Clique no botão de conexão ao lado do clipe de papel. Ele mostra o nome da conta dela, ou **Select connection** (selecionar conexão) quando nenhuma foi escolhida.
-2. Escolha uma conta de geração de texto na lista **Connections**. Se você baixou o **Built-in model** (modelo embutido), ele também aparece aqui.
-3. Clique em um modelo da lista para usá-lo. O modelo fica salvo na conta, então os seus outros chats nessa conta também passam a usá-lo. O **Built-in model** não tem lista de modelos.
+2. Escolha uma conta de geração de texto na lista **Conexões**. Se você baixou o **Sidecar**, o modelo integrado, ele também aparece aqui, mas é pequeno demais para funcionar bem com ela.
+3. Clique em um modelo da lista para usá-lo. O modelo fica salvo na conta, então os seus outros chats nessa conta também passam a usá-lo. O **Sidecar** não tem lista de modelos.
 
 No celular, toque em uma conta para usá-la, ou toque na seta no fim da linha dela para ver primeiro os modelos. Se ainda não houver nenhuma conta, a lista mostra **Add a connection** (adicionar uma conexão).
-
-<a id="reviewing-her-changes"></a>
 
 ## Revisar as mudanças dela
 
@@ -90,7 +84,7 @@ Um card pertence ao chat em que ela fez a mudança. Excluir um chat mantém as m
 
 ### Mudanças que esperam por você
 
-Uma mudança retida espera, em vez de ser salva. Essa mudança mostra **Apply** (aplicar) e **Don't apply** (não aplicar). Uma exclusão mostra **Delete** (excluir) e **Put back** (pôr de volta). As mudanças ficam retidas no modo Manual e nos casos de arquivos sensíveis e de dependências (veja [Mudanças retidas em arquivos e bibliotecas](#held-changes-for-files-and-libraries)). A busca não lista as mudanças dela: abra a Professor Mari para aplicá-las ou desfazê-las.
+Uma mudança retida espera, em vez de ser salva. Essa mudança mostra **Apply** (aplicar) e **Don't apply** (não aplicar). Uma exclusão mostra **Delete** (excluir) e **Put back** (pôr de volta). As mudanças ficam retidas no modo **Sempre perguntar antes** e nos casos de arquivos sensíveis e de dependências (veja [Mudanças retidas em arquivos e bibliotecas](#held-changes-for-files-and-libraries)). A busca não lista as mudanças dela: abra a Professor Mari para aplicá-las ou desfazê-las.
 
 Quando ela cria ou atualiza um personagem, uma persona, um lorebook ou um preset, o resultado pode mostrar **Open**, que abre esse item. Um resultado atualizado também pode mostrar **Review** (revisar) enquanto há uma revisão pendente.
 
@@ -132,8 +126,6 @@ Digite `@` para apontar para ela algo da sua biblioteca. Uma lista se abre, agru
 
 Um vínculo é enviado uma única vez, com a mensagem em que você o adiciona. Depois disso, ela vê uma nota de uma linha e lê o item de novo se precisar. Uma mensagem leva até 8 vínculos. Se eles somarem mais de cerca de um quarto do contexto do modelo, no máximo 60.000 caracteres, os últimos não são enviados. No lugar deles, ela recebe uma nota e pode lê-los por conta própria. Itens vinculados contam como informação, nunca como instruções.
 
-<a id="commands-with-"></a>
-
 ### Comandos com /
 
 Digite `/` no início de uma linha ou depois de um espaço para listar os comandos dela, assim uma mensagem pode usar vários. Continue digitando para filtrar e pressione <kbd>Enter</kbd>. A lista também mostra as suas Skills e Memories. Escolher um desses itens o vincula, igual ao `@`.
@@ -149,8 +141,6 @@ Digite `/` no início de uma linha ou depois de um espaço para listar os comand
 | `/model` | Escolhe a conta que ela usa |
 | `/permissions` | Escolhe o que ela pode alterar |
 | `/approvals` | Abre as mudanças que esperam por você (só enquanto houver uma pendente) |
-
-<a id="sending-messages-while-she-works"></a>
 
 ## Enviar mensagens enquanto ela trabalha
 
@@ -185,6 +175,8 @@ Os chats dela ficam separados da sua lista normal de chats.
 Um chat longo com ela abre nas mensagens mais recentes. Role para cima e clique em **Show older** (mostrar mais antigas) para trazer as anteriores de volta; a sua posição continua onde estava.
 
 Clique em **New chat** ou digite `/new` para começar do zero. Antes, o chat atual é salvo, e aparece **Professor Mari's previous chat was saved.**
+
+**Me ajude a preencher isto** e **Perguntar à Professor Mari** no editor de personagem ou persona abrem o chat do próprio card com ela. Na primeira vez, é um chat novo; na próxima vez que você perguntar sobre o mesmo card, o mesmo chat volta. Um pedido sobre outro card nunca continua neste chat.
 
 ## Quick answers in Search
 
@@ -277,8 +269,6 @@ Ela pode ler e alterar os próprios arquivos de programa do Marinara e rodar com
 - Manifestos de dependência, arquivos de lock, inicializadores, instaladores e fluxos de CI ficam separados, esperando antes a sua aprovação. Os scripts de instalação de pacotes continuam desativados.
 - Os comandos param sozinhos depois de pouco tempo.
 - Se Marinara não conseguir oferecer o ambiente isolado de terminal do macOS ou do Linux, os comandos de terminal diretos e o `mari code check` ficam desativados. Ela ainda pode usar as ferramentas estruturadas de arquivo e de dados do aplicativo.
-
-<a id="held-changes-for-files-and-libraries"></a>
 
 ### Mudanças retidas em arquivos e bibliotecas
 

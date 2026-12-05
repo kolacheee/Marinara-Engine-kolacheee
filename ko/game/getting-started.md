@@ -13,42 +13,49 @@ Game Mode(게임 모드)는 Marinara Engine을 AI 게임 마스터가 진행하�
 나머지는 모두 선택 사항이고 기본값은 꺼짐입니다. 나중에 추가해도 됩니다.
 
 - **이미지.** **Illustrator** 에이전트가 NPC 초상화, 장소 배경, 장면 그림을 그립니다. **Library → Agents**(라이브러리 → 에이전트)에서 다운로드하세요. 이미지 계정이 필요합니다. 없어도 이야기, 상태 추적, 전투는 그대로 쓸 수 있지만 그림 영역은 비어 있습니다.
-- **내장 모델의 장면 효과.** Marinara는 내 컴퓨터에서 작은 모델을 직접 돌려 추가 비용 없이 배경과 음악을 고를 수 있습니다. 이 모델을 다운로드하면 기본 **Scene effects model**(장면 효과 연결)이 됩니다. 그 전까지 기본값은 **Skip - use inline tags from GM**(건너뛰기 - GM의 인라인 태그 사용)입니다. [내장 모델 설정](../connections/local-model.md)을 참고하세요.
+- **Sidecar의 장면 효과.** 내장 모델 Sidecar는 Marinara가 실행되는 컴퓨터에서 추가 비용 없이 배경과 음악을 고릅니다. 이 모델을 다운로드하면 기본 **Scene effects model**(장면 효과 연결)이 됩니다. 그 전까지 기본값은 **Skip - use inline tags from GM**(건너뛰기 - GM의 인라인 태그 사용)입니다. [Sidecar 설정](../connections/local-model.md)을 참고하세요.
 - **스토리보드.** Storyboard 에이전트를 다운로드한 다음 게임에서 켜세요. [스토리보드 에이전트 가이드](storyboard.md)를 참고하세요.
 - **동영상.** 동영상 계정은 장면 동영상이나 움직이는 스토리보드를 쓸 때만 필요합니다.
 - **음악.** **Music DJ** 에이전트가 Spotify나 로컬 음악 폴더의 음악을 재생합니다.
 
 ## 게임 시작하기
 
-1. **Chats**(채팅) 사이드바에서 **Game**(게임) 탭을 열고 **New**(**New Game**(새 게임))를 클릭하세요. 또는 홈 화면에서 **Game**을 클릭하세요. 설정 마법사가 열립니다. [채팅 목록 관리](../chats/managing-chats.md)를 참고하세요.
-2. 첫 단계에서 GM을 구동할 **Model**(모델)을 고르세요. 전에 추가한 계정을 선택하세요. 목록이 비어 있으면 먼저 계정을 추가하세요. 월드 생성에는 성능 좋은 유료 모델을 고르세요([모델 고르기](#choosing-a-model) 참고).
-3. 단계마다 **Next**(다음)를 클릭하세요. 나머지 입력란에는 모두 기본값이 있으므로 그대로 넘어가도 됩니다.
-4. 마지막 단계에서 **Create world**(세계 생성)를 클릭하세요. Marinara가 세계를 만드는 동안 버튼에 **Generating World…**(월드 생성 중…)가 표시됩니다. 모델에 보내는 큰 요청 하나이므로 끝날 때까지 기다리세요.
-5. 세계가 준비되면 게임 화면에 **Start Game**(게임 시작)이 표시됩니다. 이 버튼을 클릭하세요. 그러면 GM이 첫 메시지를 씁니다.
+1. 홈 화면에서 **Game**(게임)을 클릭하세요. 또는 오른쪽 위의 **Library**(라이브러리), 사이드바 위쪽의 **Chats**(채팅) 순서로 채팅을 열고 **Game** 탭을 고른 다음 **New**(새로 만들기)를 클릭하세요. **New Game**(새 게임) 페이지가 별도 탭에서 열립니다. [채팅 목록 관리](../chats/managing-chats.md)를 참고하세요.
+2. **Who's playing**(참여 캐릭터) 아래에서 **Your persona**(내 페르소나)를 확인하고(새 Conversation이나 Roleplay처럼 마지막으로 쓴 페르소나로 시작합니다), **Party members**(파티원)를 고른 다음 **Your goals**(내 목표)를 입력하세요.
+3. 같은 영역의 마지막에 있는 **Game Master model**(게임 마스터 모델), 즉 GM을 구동할 모델을 확인하세요. 전에 추가한 계정을 선택하세요. 목록이 비어 있으면 먼저 계정을 추가하세요. 월드 생성에는 성능 좋은 유료 모델을 고르세요([모델 고르기](#choosing-a-model) 참고).
+4. 나머지는 모두 **More options**(옵션 더 보기) 아래에 있으며 기본값이 있으므로 그대로 두어도 됩니다. 위쪽 제목을 클릭해 모험에 이름을 붙이세요.
+5. 아래쪽의 **Start**(시작)를 클릭하세요(클래식 레이아웃에서는 **Create world**(세계 생성)). Marinara가 세계를 만드는 동안 버튼에 **Generating World…**(세계 생성 중…)가 표시됩니다. 모델에 보내는 큰 요청 하나이므로 끝날 때까지 기다리세요.
+6. 세계가 준비되면 게임 화면에 **Start Game**(게임 시작)이 표시됩니다. 이 버튼을 클릭하세요. 그러면 GM이 첫 메시지를 씁니다.
 
 사용자 지정 HUD 위젯이 켜져 있으면(기본값) **Start Game** 아래에 **Review Starting Widgets**(시작 위젯 검토) 버튼이 있습니다. 건너뛰어도 되고, 이 버튼으로 시작 위젯을 먼저 바꿔도 됩니다. [Game Mode: HUD 위젯](hud-widgets.md)을 참고하세요.
 
-> **팁:** Game Mode가 처음이라면 **Game Master Mode**(GM 모드)를 **Standalone GM**(독립형 GM)에 그대로 두세요. Marinara가 능청스러운 서술자를 만들어 줍니다.
+**Start**를 클릭하기 전에 페이지를 닫으면 채팅 목록에 게임이 **Setup not finished**(설정이 완료되지 않음) 상태로 남습니다. 열어서 설정을 마치세요.
+
+> **팁:** Game Mode가 처음이라면 **Game Master**(게임 마스터)를 **Standalone GM**(독립형 GM)에 그대로 두세요. Marinara가 능청스러운 서술자를 만들어 줍니다.
 
 작동하지 않는 경우 [월드 생성이 JSON 오류나 422 오류로 실패합니다](#world-generation-fails-with-a-json-or-422-error)를 참고하세요.
 
-### 설정 마법사
+### 설정 페이지
 
-| 단계 | 설정하는 항목 |
+페이지는 짧은 **Who's playing** 영역 하나로 시작합니다. 나머지는 모두 같은 페이지의 **More options** 아래에 접혀 있습니다. 시작하기 전에 수정해야 할 입력란이 그 안에 있으면 More options가 자동으로 펼쳐집니다.
+
+| 영역 | 설정하는 항목 |
 |---|---|
-| **Connection** | **Game Name**(게임 이름), GM을 구동할 **Model**, 선택 사항인 **Scene effects model**입니다. **Game Mode** 카드에는 지금은 **VN**만 표시됩니다. |
-| **World** | 장르, 배경, 분위기, 난이도, 콘텐츠 등급, 이야기 스타일, 폭력, 콘텐츠 제한, 언어입니다. **Combat Preference**(전투 방식 설정)는 **Turn-Based** 또는 **Tactical**(전술)입니다. 새 게임은 모두 **MRPG**(Marinara RPG) 클래스로 플레이합니다([MRPG 클래스](mrpg-classes.md) 참고). 규칙 집합이 설치되어 있으면 **Rules**(규칙) 선택지가 나타납니다([규칙 선택](#choose-rules) 참고). |
-| **Party** | 내 페르소나(직접 연기할 캐릭터), **Game Master Mode**, 파티원, **GM intro message**(GM 도입 메시지)입니다([GM 도입 메시지](#the-gm-intro-message) 참고). 파티원마다 시작할 MRPG 트리는 카드의 **Game Mode** 섹션에서 가져옵니다([캐릭터의 트리 고르기](mrpg-classes.md#choose-a-characters-trees) 참고). |
-| **Goals** | 이 모험에서 바라는 것입니다. |
-| **Lorebooks** | GM이 정해진 사실로 다루는 로어북입니다. 로어북은 세계의 배경 사실을 모아 둔 것입니다. [로어북](../lorebooks/overview.md)을 참고하세요. |
-| **Features** | **Enable Agents**(에이전트 활성화)와 다운로드한 에이전트(**Illustrator**, **Music DJ**, **Lorebook Keeper**)마다 하나씩 표시되는 카드, 그리고 **Custom HUD Widgets**(커스텀 HUD 위젯), **Quick Time Events**(퀵 타임 이벤트), **Start Muted**(음소거 시작)입니다. |
-| **GM** | 연출 방식과 **GM Prompt**(GM 프롬프트)입니다. |
+| **Who's playing** | **Your persona**(직접 연기할 캐릭터), **Party members**, 모험에서 바라는 **Your goals**, **Game Master model**입니다. 파티원마다 시작할 MRPG 트리는 카드의 **Game Mode** 섹션에서 가져옵니다([캐릭터의 트리 고르기](mrpg-classes.md#choose-a-characters-trees) 참고). |
+| **More options: Game**(옵션 더 보기: 게임) | 선택 사항인 **Scene effects model**, **Custom parameters**(사용자 지정 매개변수), **Game Mode**입니다. 지금은 **Visual novel**(비주얼 노벨)만 있으며 선택지가 아닌 일반 텍스트로 표시됩니다. **Experiences**(경험)는 다운로드한 경험으로 게임을 플레이합니다. |
+| **More options: World**(옵션 더 보기: 세계) | **Genre**(장르), **Setting**(설정), **Tone**(분위기), **Difficulty**(난이도), **Combat**(전투)(**Turn-Based** 또는 **Tactical**(전술)), 보스와 동료 옵션, **Content rating**(콘텐츠 등급), **Story style**(이야기 스타일), **Violence**(폭력), **Content boundaries**(콘텐츠 제한), **Language**(언어)입니다. 새 게임은 모두 **MRPG**(Marinara RPG) 클래스로 플레이합니다([MRPG 클래스](mrpg-classes.md) 참고). 규칙 집합이 설치되어 있으면 **Rules**(규칙) 선택지가 나타납니다([규칙 선택](#choose-rules) 참고). |
+| **More options: Game Master**(옵션 더 보기: 게임 마스터) | **Game Master**(**Standalone GM** 또는 캐릭터 카드), **GM intro message**(GM 도입 메시지)([GM 도입 메시지](#the-gm-intro-message) 참고), 선택 사항인 **Preferences**(취향)입니다. |
+| **More options: 나머지** | GM이 정해진 사실로 다루는 **Lorebooks**(로어북)입니다(로어북은 세계의 배경 사실을 모아 둔 것입니다. [로어북](../lorebooks/overview.md) 참고). **Features**(기능): **Quick Time Events**(퀵 타임 이벤트), 다운로드한 에이전트(**Illustrator**, **Music DJ**, **Lorebook Keeper**)마다 하나씩 표시되는 카드가 있는 **Enable agents**(에이전트 활성화), **Game Audio**(게임 오디오), **Custom HUD Widgets**(커스텀 HUD 위젯), **Start Muted**(음소거 시작), **Adjust Game Assets for this Game**(이 게임의 게임 에셋 조정)입니다. **GM instructions**(GM 지시사항): **Game presentation**(게임 연출)과 **GM Prompt**(GM 프롬프트)입니다. |
 
-배경과 목표 아래에 제시되는 아이디어는 마법사를 열 때마다 바뀝니다. Tactical 게임에서는 GM이 전투마다 짧은 개요를 쓰고 Marinara가 이를 바탕으로 보드를 만듭니다. [전투](combat.md#tactical-battles-and-terrain)를 참고하세요.
+다운로드한 에이전트가 없으면 **Features**에 **Enable agents** 대신 **No agents downloaded yet.**(아직 다운로드한 에이전트가 없습니다.)가 표시됩니다. 에이전트를 다운로드할 수 있는 **Agent Organizer**(에이전트 오거나이저)를 여는 버튼도 있습니다.
 
-**World** 단계에는 보스 전투 옵션도 있습니다. **GM directs bosses**(GM이 보스를 지휘함)는 기본으로 켜져 있습니다. 이 옵션을 켜면 GM이 GM 연결을 사용해 보스의 턴을 결정하므로 잠시 시간이 걸릴 수 있습니다. 일반 적은 스스로 결정합니다. 다만 **GM directs bosses**가 켜져 있고 게임의 규칙 집합이 상대 진영을 Game Master에게 맡기면 그렇지 않습니다([Game Master 텍스트](../extending/ruleset-sheets.md#game-master-text) 참고). **GM directs bosses**가 켜져 있는 동안에는 **Game Master also plays named and brilliant opponents**(게임 마스터가 이름이 있거나 지능이 뛰어난 상대도 조작)로 GM이 이름 있는 캐릭터와 아주 영리한 적도 연기하게 할 수 있으며, 이 옵션은 기본으로 켜져 있습니다. 다음 두 옵션은 항상 표시됩니다. **Companions fight on their own**(동료 자율 전투)은 기본으로 켜져 있으며, 파티 전체를 직접 조종하려면 끄세요. **Let cruel opponents strike the fallen**(잔혹한 상대가 쓰러진 캐릭터를 공격하도록 허용)은 기본으로 꺼져 있습니다. 새 게임에는 **Permadeath**(영구 사망, 기본 꺼짐)도 있습니다. 전투에서 쓰러진 파티원을 전투가 끝나기 전에 구하지 못하면 영원히 잃습니다. [전투](combat.md)를 참고하세요.
+아래쪽의 **Import setup**(설정 가져오기)은 저장된 설정 파일을 불러옵니다. **Download setup**(설정 다운로드)(**Start** 옆의 다운로드 아이콘)은 이 설정을 파일로 저장합니다.
 
-**Hierarchical Maps** 에이전트(지금 이름은 World Maps, [World Maps](../agents/hierarchical-maps.md) 참고)를 다운로드하고 **Enable Agents**를 켜면, **Features** 단계에서 **Hierarchical world map**(계층형 세계 지도) 초안을 만들거나, 저장된 지도 템플릿을 쓰거나, 공유 세계를 연결할 수도 있습니다.
+**Setting**과 **Your goals** 옆의 **Ideas**(아이디어) 버튼은 페이지를 열 때마다 다른 제안을 보여 줍니다. Tactical 게임에서는 GM이 전투마다 짧은 개요를 쓰고 Marinara가 이를 바탕으로 보드를 만듭니다. [전투](combat.md#tactical-battles-and-terrain)를 참고하세요.
+
+**World** 영역에는 보스 전투 옵션도 있습니다. **GM directs bosses**(GM이 보스를 지휘함)는 기본으로 켜져 있습니다. 이 옵션을 켜면 GM이 GM 연결을 사용해 보스의 턴을 결정하므로 잠시 시간이 걸릴 수 있습니다. 일반 적은 스스로 결정합니다. 다만 **GM directs bosses**가 켜져 있고 게임의 규칙 집합이 상대 진영을 Game Master에게 맡기면 그렇지 않습니다([Game Master 텍스트](../extending/ruleset-sheets.md#game-master-text) 참고). **GM directs bosses**가 켜져 있는 동안에는 **Game Master also plays named and brilliant opponents**(게임 마스터가 이름이 있거나 지능이 뛰어난 상대도 조작)로 GM이 이름 있는 캐릭터와 아주 영리한 적도 연기하게 할 수 있으며, 이 옵션은 기본으로 켜져 있습니다. 다음 두 옵션은 항상 표시됩니다. **Companions fight on their own**(동료 자율 전투)은 기본으로 켜져 있으며, 파티 전체를 직접 조종하려면 끄세요. **Let cruel opponents strike the fallen**(잔혹한 상대가 쓰러진 캐릭터를 공격하도록 허용)은 기본으로 꺼져 있습니다. 새 게임에는 **Permadeath**(영구 사망, 기본 꺼짐)도 있습니다. 전투에서 쓰러진 파티원을 전투가 끝나기 전에 구하지 못하면 영원히 잃습니다. [전투](combat.md)를 참고하세요.
+
+**Hierarchical Maps** 에이전트(지금 이름은 World Maps, [World Maps](../agents/hierarchical-maps.md) 참고)를 다운로드하고 **Enable agents**를 켜면, **Features**에서 **Hierarchical world map**(계층형 세계 지도) 초안을 만들거나, 저장된 지도 템플릿을 쓰거나, 공유 세계를 연결할 수도 있습니다.
 
 ### 알아 두면 좋은 기본값
 
@@ -57,28 +64,28 @@ Game Mode(게임 모드)는 Marinara Engine을 AI 게임 마스터가 진행하�
 | Genre | Fantasy | 여러 개 고를 수 있으며 직접 입력한 항목도 추가할 수 있습니다. |
 | Tone | Heroic | 여러 개 고를 수 있습니다. |
 | Difficulty | Normal | **Casual**, **Normal**, **Hard**, **Brutal** 중에서 고릅니다. 높을수록 전투가 어려워집니다. MRPG 게임에서는 적의 수가 늘고 더 강한 적이 나옵니다([MRPG 게임의 전투](combat.md#battles-in-an-mrpg-game) 참고). Legacy 게임에서는 적의 공격이 더 세게 들어갑니다([난이도 보정](combat.md#difficulty-scaling) 참고). |
-| 콘텐츠 등급(성적 콘텐츠) | SFW | **SFW** 또는 **NSFW**입니다. 성적 콘텐츠만 결정합니다. NSFW는 노골적인 장면을 허용할 뿐 강제하지 않습니다. |
+| 콘텐츠 등급(성적 콘텐츠만) | SFW | **SFW** 또는 **NSFW**입니다. 성적 콘텐츠만 결정합니다. NSFW는 노골적인 장면을 허용할 뿐 강제하지 않습니다. |
 | 이야기 스타일 | 표준 | **Gentle**(온화함)은 부담이 적은 GM입니다. [이야기 스타일, 폭력, 콘텐츠 제한](#story-style-violence-and-content-boundaries)을 참고하세요. |
 | 폭력 | 심각함(SFW) 또는 노골적(NSFW) | **Mild**(경미함), **Serious**(심각함), **Graphic**(노골적) 중 하나입니다. 콘텐츠 등급과 별도로 설정합니다. |
 | 콘텐츠 제한 | 없음 | GM이 이야기에서 제외할 주제입니다. |
 | Language | English | 게임 속 모든 글이 이 언어로 작성됩니다. |
-| Game Master Mode | Standalone GM | **Character GM**(캐릭터 GM)은 내 캐릭터 카드 하나를 GM으로 씁니다. |
+| Game Master | Standalone GM | **Character GM**(캐릭터 GM)은 내 캐릭터 카드 하나를 GM으로 씁니다. |
 | Scene effects model | Built-in model | 내장 모델을 다운로드한 뒤에만 해당합니다. 그 전까지 기본값은 **Skip - use inline tags from GM**입니다. |
-| Enable Agents | Off | 켜면 에이전트 카드가 보입니다. |
+| Enable agents | Off | 에이전트를 다운로드하면 표시됩니다. 켜면 에이전트 카드가 보입니다. |
 | Illustrator | Off | Illustrator 에이전트와 이미지 계정이 필요합니다. |
 | Music DJ | Off | Spotify나 로컬 음악 폴더가 필요합니다. |
 | Custom HUD Widgets | On | 모델이 새 세계에 맞는 상태 위젯을 디자인합니다. |
 | Quick Time Events | On | 스크린 리더로 플레이하거나 시간 제한 없이 플레이하려면 끄세요. |
 | Start Muted | Off | 모든 소리를 끈 상태로 게임을 시작합니다. |
-| Game Presentation | Standard | 아래를 참고하세요. |
+| Game presentation | Standard | 아래를 참고하세요. |
 
 ### 이야기 스타일, 폭력, 콘텐츠 제한
 
-**World** 단계에는 이야기에 무엇이 포함될 수 있고 얼마나 강하게 다룰지 정하는 설정 네 가지가 있습니다. **Content Rating (sexual content)**(콘텐츠 등급, 성적 콘텐츠) 아래에 함께 있습니다. 게임을 시작한 뒤에도 콘텐츠 등급을 제외한 나머지는 모두 바꿀 수 있습니다. [게임 중에 바꾸기](#change-them-during-a-game)를 참고하세요.
+**World** 영역에는 이야기에 무엇이 포함될 수 있고 얼마나 강하게 다룰지 정하는 설정 네 가지가 있습니다. **Content rating** 아래에 함께 있습니다. 게임을 시작한 뒤에도 콘텐츠 등급을 제외한 나머지는 모두 바꿀 수 있습니다. [게임 중에 바꾸기](#change-them-during-a-game)를 참고하세요.
 
 | 설정 | 정하는 내용 |
 | --- | --- |
-| **Content Rating (sexual content)** | **SFW**: 로맨스와 애정 표현을 유지하고 성행위 장면은 직접 묘사하지 않습니다. **NSFW**: 성행위 장면을 노골적으로 묘사할 수 있습니다. 다른 것은 정하지 않습니다. |
+| **Content rating** | **SFW**: 일반 독자를 위한 이야기입니다. 로맨스와 애정 표현은 손잡기, 포옹, 입맞춤 수준에 머물며 성행위 장면은 직접 묘사하지 않습니다. **NSFW**: 성행위 장면을 노골적으로 묘사할 수 있습니다. 다른 것은 정하지 않습니다. |
 | **Story style**(이야기 스타일) | **Standard**(표준): 실수와 불운이 실질적인 결과로 이어집니다. **Gentle**: 실제 도전은 있지만 좌절이 처벌이나 트라우마로 심해지지 않습니다. |
 | **Violence**(폭력) | **Mild**, **Serious**, **Graphic**: 폭력을 묘사하는 방식입니다. SFW는 **Serious**, NSFW는 **Graphic**으로 시작하며, 이는 각 등급이 원래 뜻하던 수준입니다. |
 | **Content boundaries**(콘텐츠 제한) | `harm to animals`처럼 이야기에서 절대 보고 싶지 않은 주제를 한 줄에 하나씩 적습니다. |
@@ -105,7 +112,7 @@ GM이 실수할 때마다 벌을 주지 않고 이야기와 캐릭터를 즐기�
 
 #### 게임 중에 바꾸기
 
-**Chat Settings → Prompt Preset**(채팅 설정 → 프롬프트 프리셋)을 여세요. 게임에서는 이 섹션에 **Story style**, **Violence**, **Content boundaries**, **Rating guidelines**(등급 지침)도 있습니다. 변경 사항은 다음 턴부터 적용됩니다. 콘텐츠 등급 자체는 게임을 만들면 고정됩니다.
+**Chat settings → Prompt Preset**(채팅 설정 → 프롬프트 프리셋)을 여세요. 게임에서는 이 섹션에 **Story style**, **Violence**, **Content boundaries**, **Rating guidelines**(등급 지침)도 있습니다. 변경 사항은 다음 턴부터 적용됩니다. 콘텐츠 등급 자체는 게임을 만들면 고정됩니다.
 
 프롬프트 프리셋에도 이야기 스타일, 폭력 수준, 콘텐츠 제한을 담아 모든 게임에서 재사용할 수 있습니다. [게임 이야기 설정](../prompts/presets.md#game-story-settings)을 참고하세요.
 
@@ -113,13 +120,13 @@ GM이 실수할 때마다 벌을 주지 않고 이야기와 캐릭터를 즐기�
 
 ### 규칙 선택
 
-**Rules**는 새 게임에서, 그리고 규칙 집합이 하나 이상 설치되어 있을 때만 나타납니다. 기본값은 **Marinara's own rules**(Marinara 자체 룰)로, 내장 d20 판정과 여섯 능력치 시트를 씁니다. **5e (SRD 5.1)** 같은 규칙 집합은 이를 테이블톱 시스템 자체의 판정과 캐릭터 시트로 바꾸며, 전투도 자체 규칙으로 진행할 수 있습니다. 마법사에는 각 규칙 집합이 다루는 범위가 표시됩니다. 게임을 만든 뒤에는 이 선택을 바꿀 수 없습니다. [규칙 집합으로 플레이하기](rulesets.md)를 참고하세요.
+**Rules**는 새 게임에서, 그리고 규칙 집합이 하나 이상 설치되어 있을 때만 나타납니다. 기본값은 **Marinara's own rules**(Marinara 자체 룰)로, 내장 d20 판정과 여섯 능력치 시트를 씁니다. **5e (SRD 5.1)** 같은 규칙 집합은 이를 테이블톱 시스템 자체의 판정과 캐릭터 시트로 바꾸며, 전투도 자체 규칙으로 진행할 수 있습니다. 설정 페이지에는 각 규칙 집합이 다루는 범위가 표시됩니다. 게임을 만든 뒤에는 이 선택을 바꿀 수 없습니다. [규칙 집합으로 플레이하기](rulesets.md)를 참고하세요.
 
 <a id="the-gm-intro-message"></a>
 
 ### GM 도입 메시지
 
-**Party** 단계의 **GM intro message**는 게임이 어떻게 시작될지 정합니다.
+**Party** 아래의 **GM intro message**는 게임이 어떻게 시작될지 정합니다.
 
 - **None**(없음, 기본값): GM이 알아서 게임을 시작합니다.
 - **Defined**(고정): 첫 메시지를 보여 줄 그대로 입력하세요. 게임은 이 텍스트로 시작하며, 재생성해도 같은 텍스트가 나옵니다.
@@ -129,7 +136,7 @@ GM이 실수할 때마다 벌을 주지 않고 이야기와 캐릭터를 즐기�
 
 ### 스토리보드 최적화
 
-**GM** 단계에서 **Game Presentation**(게임 연출)은 **Standard**(표준) 또는 **Storyboard Optimized**(스토리보드 최적화) 중에서 고를 수 있습니다. **Storyboard Optimized**는 Storyboard Game Prompt를 사용해 GM 턴을 영상으로 찍을 수 있는 시각적 장면 단위로 다듬습니다. Storyboard 에이전트를 다운로드하거나 켜지 않고, 이미지 생성이나 동영상 생성을 켜지 않으며, 계정도 바꾸지 않습니다. 게임을 만든 뒤에 **Chat Settings → Agents → Storyboards**(채팅 설정 → 에이전트 → 스토리보드)에서 따로 설정하세요.
+**More options → GM instructions**(옵션 더 보기 → GM 지시사항) 아래에서 **Game presentation**은 **Standard**(표준) 또는 **Storyboard Optimized**(스토리보드 최적화) 중에서 고를 수 있습니다. **Storyboard Optimized**는 Storyboard Game Prompt를 사용해 GM 턴을 영상으로 찍을 수 있는 시각적 장면 단위로 다듬습니다. Storyboard 에이전트를 다운로드하거나 켜지 않고, 이미지 생성이나 동영상 생성을 켜지 않으며, 계정도 바꾸지 않습니다. 게임을 만든 뒤에 **Chat settings → Agents → Storyboards**(채팅 설정 → 에이전트 → 스토리보드)에서 따로 설정하세요.
 
 **GM Prompt** 편집기는 선택한 연출의 프롬프트를 미리 보여 줍니다. 텍스트를 그대로 두면 내장 프리셋이 계속 선택된 상태로 남습니다. 텍스트를 편집하면 내 텍스트가 프리셋을 덮어씁니다.
 
@@ -151,13 +158,19 @@ GM이 실수할 때마다 벌을 주지 않고 이야기와 캐릭터를 즐기�
 
 <a id="the-games-controls"></a>
 
+## 서술 아래의 도구
+
+서술 상자 아래에는 **Logs**(로그)(GM이 서술한 모든 내용), **Inventory**(인벤토리)(소지한 아이템 수 표시), **Combat**(현재 장소에 있는 상대와 전투 시작), 장면을 볼 수 있도록 서술 상자를 접는 버튼이 있습니다. 태블릿이나 컴퓨터에서는 이름이 붙은 버튼이 한 줄로 표시됩니다.
+
+휴대폰에서는 **Actions**(행동) 버튼 하나로 표시됩니다. 누르면 화면 아래에서 패널이 열리며, **Logs**, **Inventory**, **Combat**, **Map**(지도), **Party**(파티), **Roll dice**(주사위 굴리기), **Collapse narration**(나레이션 접기)가 각각 한 줄 설명과 함께 나열됩니다. **Map**과 **Party**는 해당 탭의 게임 패널을 열고, **Roll dice**는 메시지 입력란의 주사위 버튼과 같은 주사위 선택기를 엽니다(메시지를 쓸 차례가 되면 사용할 수 있습니다). GM이 보여 주는 메모나 책에서는 **Inventory**와 **Combat**이 제공되지 않습니다. 패널 밖을 탭하거나 **Close**(닫기)를 탭하거나 뒤로 스와이프하면 닫힙니다.
+
 ## 게임 컨트롤
 
-컴퓨터에서는 채팅 오른쪽 위 근처의 버튼으로 컨트롤을 엽니다. 휴대폰에서는 이동할 수 있는 점 세 개짜리 **Chat tools**(채팅 도구) 메뉴에서 찾으세요.
+컴퓨터에서는 채팅 오른쪽 위 근처의 버튼으로 컨트롤을 엽니다. 휴대폰에서는 이동할 수 있는 점 세 개짜리 **Chat tools**(채팅 도구) 메뉴에서 찾으세요. 태블릿은 들고 있는 방향에 따라 바뀝니다. 가로로 들면 컴퓨터 레이아웃과 버튼을, 세로로 들면 휴대폰 레이아웃과 **Chat tools** 메뉴를 씁니다.
 
 | 컨트롤 | 들어 있는 것 |
 |---|---|
-| **Game controls**(게임 컨트롤, 게임 컨트롤러 아이콘) | **Retry turn**(턴 재시도), **Retry scene analysis**(장면 분석 재시도), Music DJ가 음악을 재생할 때의 **Retry Music DJ**(Music DJ 재시도), **Retry assets image generation**(에셋 이미지 생성 재시도)이 있습니다. 스토리보드 배경에는 다시 재생, 재생/일시정지, 음소거도 있습니다. **Edit game data**(게임 데이터 편집)는 저장된 데이터를 직접 고칩니다([게임 데이터 직접 고치기](sessions-and-saves.md#editing-game-data-by-hand) 참고). **Checkpoints**(체크포인트)는 이전 시점으로 돌아갑니다([게임이 저장되는 방식](sessions-and-saves.md#how-your-game-saves) 참고). |
+| **Game controls**(게임 컨트롤, 게임 컨트롤러 아이콘) | **Retry turn**(턴 재시도), **Retry scene analysis**(장면 분석 재시도), Music DJ가 음악을 재생할 때의 **Retry Music DJ**(Music DJ 재시도), **Retry asset images**(에셋 이미지 재시도)이 있습니다. 스토리보드 배경에는 다시 재생, 재생/일시정지, 음소거도 있습니다. **Edit game data**(게임 데이터 편집)는 저장된 데이터를 직접 고칩니다([게임 데이터 직접 고치기](sessions-and-saves.md#editing-game-data-by-hand) 참고). **Checkpoints**(체크포인트)는 이전 시점으로 돌아갑니다([게임이 저장되는 방식](sessions-and-saves.md#how-your-game-saves) 참고). |
 | **Session**(세션, 깃펜) | 세션 기록, 일지, 세션 조작입니다. [Game Mode: 세션과 저장 데이터](sessions-and-saves.md)를 참고하세요. |
 | **Volume**(음량, 스피커) | **Master**, **Music**, **Sound Effects**, **TTS**, **Ambient** 음량입니다. |
 | **Game Assets**(게임 에셋, 폴더) | 장면 미디어와 Asset Browser입니다. [게임 에셋](game-assets.md)을 참고하세요. |
@@ -165,7 +178,7 @@ GM이 실수할 때마다 벌을 주지 않고 이야기와 캐릭터를 즐기�
 
 도구를 고르면 컴퓨터에서는 이동할 수 있는 창으로, 휴대폰에서는 화면 너비의 패널로 열립니다. 컴퓨터에서는 도구 버튼을 끌어 옮기세요. 휴대폰에서는 점 세 개 메뉴를 옮기거나, 잠금을 풀어 메뉴 안의 도구 순서를 바꾸세요. [컨트롤 창과 버튼](../chats/chat-settings.md#control-windows-and-their-buttons)을 참고하세요.
 
-컨트롤을 **Chat Settings** 안에 둘 수도 있습니다. 컨트롤 창을 열고 **Put back in Chat Settings**(채팅 설정으로 되돌리기)를 선택하세요. 그러면 그곳에 펼칠 수 있는 섹션으로 표시되며, 섹션의 별도 창 버튼을 누르면 다시 창이 됩니다. 이 선택은 게임마다 저장됩니다. **Reset View**(보기 초기화)는 처음 배치로 되돌립니다.
+컨트롤을 **Chat settings** 안에 둘 수도 있습니다. 컨트롤 창을 열고 **Put back in Chat settings**(채팅 설정으로 되돌리기)를 선택하세요. 그러면 그곳에 펼칠 수 있는 섹션으로 표시되며, 섹션의 별도 창 버튼을 누르면 다시 창이 됩니다. 이 선택은 게임마다 저장됩니다. **Reset view**(보기 초기화)는 처음 배치로 되돌립니다.
 
 **Character Profiles**(캐릭터 프로필)는 컴퓨터와 휴대폰 모두에서 Chat tools 밖에 있습니다. 초상화 버튼을 원하는 곳으로 끌어 놓고, 열어서 파티원을 고른 다음 그 캐릭터의 시트를 보거나 편집하세요. 휴대폰에서는 **Map**(지도)에도 이동할 수 있는 버튼이 따로 있습니다. 둘 다 채팅 위젯 스타일을 따르고, 이 게임에서의 위치를 저장하며, 열린 창에서 잠글 수 있습니다.
 
@@ -186,7 +199,7 @@ Game Mode에서 가장 어려운 부분은 월드 생성입니다. 빠진 필드
 
 Game Mode는 3가지 AI 요청을 보냅니다.
 
-1. **월드 생성.** **Start Game**을 클릭할 때 한 번 실행됩니다. 월드 개요, 시작 지도, NPC, 파티 시트, 위젯을 돌려주는 큰 요청 하나입니다.
+1. **월드 생성.** **Start**을 클릭할 때 한 번 실행됩니다. 월드 개요, 시작 지도, NPC, 파티 시트, 위젯을 돌려주는 큰 요청 하나입니다.
 2. **게임 턴.** 메시지마다 현재 상태를 담은 프롬프트가 새로 만들어집니다. GM이 서술하고 세계를 갱신합니다. 전투 라운드 계산은 모델이 아니라 엔진이 하므로 결과가 공정하게 유지됩니다.
 3. **세션 요약.** 세션을 끝내면 GM이 요약과 연속성 메모를 씁니다. 다음 세션을 시작하면 이야기를 잇는 짧은 메시지를 씁니다. 지난 세션은 요약으로 압축되므로 캠페인이 길어져도 모델이 감당할 수 있습니다.
 
@@ -194,24 +207,24 @@ Game Mode는 3가지 AI 요청을 보냅니다.
 
 ## 선택적 도구 계획과 로어 검색
 
-플레이 중 **Chat Settings → Function Calling**(채팅 설정 → 함수 호출)을 여세요.
+플레이 중 **Chat settings → Function Calling**(채팅 설정 → 함수 호출)을 여세요.
 
-- **Let the GM search lore**(게임 마스터의 로어 검색 허용)를 켜면 GM이 로어북의 사실을 의미로 찾아볼 수 있습니다. 먼저 해당 로어북의 벡터화를 켜고 항목을 벡터화하세요. 검색은 활성화한 로어북과 폴더, 채팅별 항목 스위치를 따릅니다. 임베딩 계정을 사용하며 모델 요청이 하나 늘어날 수 있습니다. Game 채팅에서 로어북을 찾아보려면 **Enable Tool Use**(도구 사용 활성화)가 켜져 있어도 이 스위치가 필요합니다. 이 스위치가 꺼져 있으면 도구 선택 목록에서 `search_lorebook`을 쓸 수 없습니다.
+- **Let the GM search lore**(게임 마스터의 로어 검색 허용)를 켜면 GM이 로어북의 사실을 의미로 찾아볼 수 있습니다. 먼저 해당 로어북의 벡터화를 켜고 항목을 벡터화하세요. 검색은 활성화한 로어북과 폴더, 채팅별 항목 스위치를 따릅니다. 임베딩 계정을 사용하며 모델 요청이 하나 늘어날 수 있습니다. Game 채팅에서 로어북을 찾아보려면 **Let the model use tools**(모델의 도구 사용 허용)가 켜져 있어도 이 스위치가 필요합니다. 이 스위치가 꺼져 있으면 도구 선택 목록에서 `search_lorebook`을 쓸 수 없습니다.
 - **Game tool provider**(게임 도구 연결)의 기본값은 **Same as narrator**(서술자와 동일)이며, 일반 도구 반복 흐름을 유지합니다(한 턴에 최대 4차례). 다른 계정을 고르면 서술 전에 별도의 계획 요청을 한 번 실행합니다. 그 모델이 도구를 고르고, 서술자는 그 결과를 텍스트로 받습니다. 이렇게 하면 턴마다 그 계정에 요청이 하나 더 들어갑니다. 저렴한 모델로 비용을 줄일 수 있지만 다른 도구를 고를 수도 있습니다. 계획 단계 한 번으로는 두 번째 검색을 이어서 실행할 수 없습니다.
 - **Finish rolled turns in one request**(굴림이 포함된 턴을 한 번의 요청으로 완료)는 기본으로 켜져 있으며, 주사위를 굴리는 턴에서 요청을 하나 줄입니다. [Game Mode: 주사위와 스킬 판정](dice-and-skill-checks.md#finishing-a-rolled-turn-in-one-request)을 참고하세요.
 
 Claude와 Grok 구독 계정은 네이티브 도구 호출을 지원하지 않습니다. 관련 컨트롤에 이 내용이 설명되며, 지원되는 **Game tool provider**를 선택하지 않으면 비활성화된 채로 남습니다. 텍스트 명령과 주사위 태그는 계속 작동합니다. 별도 계정이 없거나 그 요청이 실패하면, 도구 작업 없이 서술하는 대신 해당 턴에서 실패를 알립니다.
 
-로컬 모델이 제한된 GPU 메모리를 공유한다면 **Chat Settings → Agents**(채팅 설정 → 에이전트)를 열고 **Run Game tasks one at a time**(게임 작업을 한 번에 하나씩 실행)을 켜세요. 그러면 해당 Game 채팅 안에서 서술, 에이전트, 장면 미디어가 서로를 기다립니다. 기본값은 꺼짐이며, 다른 채팅이나 애플리케이션에 대비해 GPU를 예약해 두지는 않습니다.
+로컬 모델이 제한된 GPU 메모리를 공유한다면 **Chat settings → Agents**(채팅 설정 → 에이전트)를 열고 **Run Game tasks one at a time**(게임 작업을 한 번에 하나씩 실행)을 켜세요. 그러면 해당 Game 채팅 안에서 서술, 에이전트, 장면 미디어가 서로를 기다립니다. 기본값은 꺼짐이며, 다른 채팅이나 애플리케이션에 대비해 GPU를 예약해 두지는 않습니다.
 
 ## 에이전트 켜기
 
-에이전트는 GM과 함께 실행되는 선택형 AI 도우미입니다. 요청을 추가로 보내므로 비용이 늘어납니다. 쓰려면 플레이 중 **Chat Settings → Agents**를 열고 **Enable Agents**를 켜세요. Game Mode에서 유용한 에이전트는 2가지입니다.
+에이전트는 GM과 함께 실행되는 선택형 AI 도우미입니다. 요청을 추가로 보내므로 비용이 늘어납니다. 쓰려면 플레이 중 **Chat settings → Agents**를 열고 **Enable agents**를 켜세요. Game Mode에서 유용한 에이전트는 2가지입니다.
 
 - **Game Session Keeper**는 세션이 이어져도 흐름이 끊기지 않도록 돕습니다.
 - **Music DJ**는 배경 음악을 고릅니다.
 
-**Review Agent Outputs**(에이전트 출력 검토)로 에이전트가 만든 결과를 확인할 수 있습니다. [에이전트: 채팅을 도와주는 AI](../agents/agents-overview.md)를 참고하세요.
+**Review agent outputs**(에이전트 출력 검토)로 에이전트가 만든 결과를 확인할 수 있습니다. [에이전트: 채팅을 도와주는 AI](../agents/agents-overview.md)를 참고하세요.
 
 ## 문제 해결
 
@@ -225,18 +238,18 @@ Claude와 Grok 구독 계정은 네이티브 도구 호출을 지원하지 않�
 2. 다시 시도하세요. 한 번만 일어나는 실패도 있습니다.
 3. 배경이나 선호 사항 입력란이 길면 줄이세요. 입력이 길면 JSON에 쓸 여유가 줄어듭니다.
 
-호출이 거의 성공했다면 Marinara가 **Repair JSON**(JSON 수정) 창을 띄웁니다. 이 창은 모델의 원본 출력을 줄 번호가 붙은 편집기에 보여 줍니다. 상태 줄에 JSON이 유효한지, 아니면 구문 분석 오류가 무엇인지 표시됩니다. **Format**(형식 정리)을 클릭해 유효한 JSON을 정리한 다음, **Apply Repaired JSON**(수정한 JSON 적용)을 클릭하면 다시 시도하는 비용 없이 고친 내용을 쓸 수 있습니다. **Repair JSON**은 세션 요약과 다른 구조화 호출에서도 나타납니다. 더 많은 해결 방법은 [Marinara Engine 문제 해결](../TROUBLESHOOTING.md)을 참고하세요.
+호출이 거의 성공했다면 Marinara가 **Repair JSON**(JSON 수정) 창을 띄웁니다. 월드 설정과 세션 종료에서는 먼저 **Try again**(다시 시도)을 제시하며, **Fix the reply by hand**(응답 직접 수정)는 모델의 원본 출력을 줄 번호가 붙은 편집기로 엽니다. 상태 줄에 JSON이 유효한지, 아니면 구문 분석 오류가 무엇인지 표시됩니다. 월드 설정에서는 적용하기 전에 게임에 아직 필요한 필드(`storyArc`나 `worldOverview` 등)도 나열합니다. **Format**(형식 정리)을 클릭해 읽을 수 있는 JSON을 정리한 다음, **Apply Repaired JSON**(수정한 JSON 적용)을 클릭하면 다시 시도하는 비용 없이 고친 내용을 쓸 수 있습니다. **Repair JSON**은 세션 요약과 다른 구조화 호출에서도 나타납니다. 더 많은 해결 방법은 [Marinara Engine 문제 해결](../TROUBLESHOOTING.md)을 참고하세요.
 
 ### 어두운 톤을 골랐는데 GM이 밝게 서술합니다
 
-게임의 **Story style**이 **Standard**인지 확인하세요. **Gentle**은 의도적으로 좌절을 가볍게 다룹니다([Gentle 이야기 스타일](#the-gentle-story-style) 참고). 계속 밝은 어조를 유지하는 모델이 있습니다. 마법사의 선호 사항 입력란에 "서술을 음울하게 유지하고 실패를 미화하지 마세요"처럼 분명한 지시를 넣으세요. 아니면 기본 어조가 원하는 톤에 맞는 모델로 바꾸세요.
+게임의 **Story style**이 **Standard**인지 확인하세요. **Gentle**은 의도적으로 좌절을 가볍게 다룹니다([Gentle 이야기 스타일](#the-gentle-story-style) 참고). 계속 밝은 어조를 유지하는 모델이 있습니다. 설정의 **Preferences** 입력란에 "서술을 음울하게 유지하고 실패를 미화하지 마세요"처럼 분명한 지시를 넣으세요. 아니면 기본 어조가 원하는 톤에 맞는 모델로 바꾸세요.
 
 ### 모델이 턴 작성을 거절할 때
 
 모델이 턴 작성을 거절하면 토스트에 **The model declined this request**가 표시됩니다. 일부 모델은 게임의 등급 지침, 프리셋, 캐릭터 카드의 특정 표현에 반응해 거절합니다. 다음 순서로 시도하세요.
 
 1. 해당 턴을 다시 시도하세요. 한 번만 거절하는 경우도 있습니다.
-2. 등급 지침을 편집했다면 **Chat Settings → Prompt Preset**을 열고 **Rating guidelines**를 내장 텍스트로 초기화하세요.
+2. 등급 지침을 편집했다면 **Chat settings → Prompt Preset**을 열고 **Rating guidelines**를 내장 텍스트로 초기화하세요.
 3. 이 게임에 다른 모델을 써 보세요.
 
 ## 각 주제가 있는 곳

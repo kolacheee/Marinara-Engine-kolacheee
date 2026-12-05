@@ -6,9 +6,9 @@ Eine Kampfbegegnung gibt einer Roleplay-Szene einen zugbasierten Kampfbildschirm
 
 Ein Agent ist ein Helfer, der neben den Antworten mitläuft. Der Agent **Combat** (Kampf) bringt die Kampffunktion mit. Standardmäßig ist er aus, du schaltest ihn also pro Chat ein.
 
-1. Öffne den Chat. Öffne **Chat Settings** (Chat-Einstellungen) über die Schieberegler-Schaltfläche im Chat.
+1. Öffne den Chat. Öffne **Chat-Einstellungen** (oben rechts).
 2. Wechsle zu **Agents** (Agenten).
-3. Schalte **Enable Agents** (Agenten aktivieren) ein, falls es aus ist.
+3. Schalte **Agenten aktivieren** ein, falls es aus ist.
 4. Füge den Agenten **Combat** aus den Listen unter dem Schalter hinzu.
 
 Über dem Nachrichtenfeld erscheint jetzt die Schaltfläche **Encounter** (Begegnung) mit den gekreuzten Schwertern. Ihr Tooltip lautet **Start Combat Encounter**.

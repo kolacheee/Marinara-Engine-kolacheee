@@ -8,8 +8,6 @@ Un petit lexique utilisé tout au long de ce guide :
 - Loopback : la machine qui exécute réellement le serveur. Son adresse est `127.0.0.1` ou `localhost`.
 - L'accès à distance : ouvrir Marinara depuis n'importe quel appareil AUTRE que la machine qui exécute le serveur.
 
-<a id="connect-from-anywhere-with-tailscale"></a>
-
 ## Se connecter de n'importe où avec Tailscale
 
 [Tailscale](https://tailscale.com) est un réseau privé pour tes propres appareils. Utilise-le pour ouvrir Marinara sur ton téléphone ou ton ordinateur portable, chez toi ou en déplacement, sans ouvrir de ports sur ton routeur ni mettre Marinara sur l'Internet public. Marinara fait confiance aux appareils qui se connectent directement via Tailscale : tu n'as donc pas besoin de définir de connexion.
@@ -37,8 +35,6 @@ Pour protéger tes données, une installation neuve de Marinara refuse les conne
 Tout le reste est bloqué tant que tu n'as pas défini de connexion : ton téléphone sur le même Wi-Fi, un client venant d'Internet, etc. Un appareil bloqué qui ouvre Marinara dans un navigateur tombe sur une page de configuration sombre. Son titre indique **This Marinara Engine install needs a login before remote devices can connect.** La page contient un formulaire pour le code de configuration à usage unique du log du serveur : tu peux ainsi définir la connexion depuis cet appareil.
 
 Si tu ne fais rien et ne définis jamais de mot de passe, Marinara reste verrouillé sur ces trois sources fiables. C'est le comportement par défaut, et il est sûr.
-
-<a id="where-the-env-file-lives"></a>
 
 ## Où se trouve le fichier .env
 
@@ -78,8 +74,6 @@ Lis les cas suivants dans l'ordre et arrête-toi au premier qui te correspond.
 
 Une connexion est le choix le plus souple. Elle fonctionne depuis n'importe quelle IP, ne demande aucune configuration sur chaque appareil, et chaque navigateur reste connecté.
 
-<a id="option-1-login-recommended"></a>
-
 ## Option 1 : Connexion (recommandée)
 
 Une connexion est un nom d'utilisateur et un mot de passe que chaque appareil distant doit fournir. Tu peux la définir de trois façons :
@@ -111,7 +105,7 @@ Pour connecter un autre appareil sans retaper le mot de passe, utilise un code d
 
 Si tu oublies le mot de passe, lance `node scripts/reset-login.mjs` dans le dossier de Marinara, sur l'ordinateur qui fait tourner Marinara. Dans Docker, lance `docker exec <container> node scripts/reset-login.mjs`. Cette commande supprime la connexion définie dans l'application et déconnecte chaque navigateur. Si le serveur écoute au-delà du loopback, elle affiche ensuite un nouveau code de configuration. Seulement si cette commande ne fonctionne pas, supprime plutôt `.remote-login.json` et `.remote-sessions.json` du dossier de données. Avec le `/app/data` par défaut, lance `docker exec <container> rm -f /app/data/.remote-login.json /app/data/.remote-sessions.json` ; si tu as changé `DATA_DIR`, utilise ce dossier. Une connexion dans `.env` se modifie dans `.env`.
 
-**Serveur sans interface et sans navigateur ?** Une installation native sur un serveur sans interface écoute uniquement sur le loopback et n'affiche aucun code de configuration. Sur ton propre ordinateur, lance `ssh -L 7860:127.0.0.1:7860 user@server`. Ouvre ensuite `http://localhost:7860` et utilise **Settings**.
+**Serveur sans interface et sans navigateur ?** Cela dépend de la façon dont tu démarres Marinara (voir **Adresse de liaison par défaut selon la façon dont tu lances Marinara** plus haut). Avec `start.sh` (ou un autre lanceur qui définit `HOST=0.0.0.0`), il écoute sur toutes les interfaces et affiche un code de configuration dans son log : ouvre `http://<server-address>:7860` depuis un autre appareil et saisis ce code. Avec `pnpm start`, il écoute uniquement sur le loopback et n'affiche aucun code de configuration. Dans ce cas, sur ton propre ordinateur, lance `ssh -L 7860:127.0.0.1:7860 user@server`, ouvre `http://localhost:7860` et utilise **Réglages**.
 
 Après 10 mots de passe ou codes erronés différents en 15 minutes, Marinara refuse les tentatives de connexion depuis cette adresse avec **429 Too Many Requests**, jusqu'à la fin de ces 15 minutes. Un mot de passe correct saisi avant remet le compteur à zéro. Les visiteurs transmis par un reverse proxy ou un tunnel sur l'hôte partagent un seul compteur, et la connexion de l'un d'eux ne le remet pas à zéro. Redémarrer le serveur le remet aussi à zéro. Un navigateur déjà connecté entre toujours avec le bon mot de passe : les mots de passe erronés d'autres personnes ne peuvent donc pas te bloquer l'accès depuis un appareil que tu utilises déjà. La page de connexion indique combien de minutes attendre. Si tu oublies le mot de passe, la page de connexion affiche un indice **Forgot the password?**.
 
@@ -160,15 +154,11 @@ IP_ALLOWLIST_ENABLED=false
 
 Quelques indicateurs suppriment le verrouillage pour un réseau privé de confiance. Ils sont réservés à des configurations particulières. Une connexion est le meilleur choix. Voir [Contrôle d'accès](CONFIGURATION.md#access-control) pour les indicateurs et leurs risques.
 
-<a id="tailscale-and-docker-bypass"></a>
-
 ## Contournement Tailscale et Docker
 
 Par défaut, Marinara fait confiance à un appareil qui se connecte directement à ton réseau Tailscale. Il fait aussi confiance à l'hôte propre d'un conteneur Docker. Une connexion, une liste d'autorisation d'IP ou `TRUSTED_AUTH_PROXY` arrête la confiance automatique envers Docker : chaque appareil a alors besoin de sa connexion ou de sa place dans la liste d'autorisation. Pour les indicateurs qui changent cela, voir [Contrôle d'accès](CONFIGURATION.md#access-control).
 
 Docker Desktop, OrbStack et Docker sans root (rootless) font apparaître chaque appareil qui utilise un port publié à l'adresse de la passerelle Docker. Si tu publies le port sur toutes les interfaces (`-p 7860:7860`) et que tu ne définis aucune connexion, n'importe qui sur ton réseau peut entrer. Garde le port sur `127.0.0.1` ou définis d'abord une connexion. Le journal du serveur avertit de ce risque au démarrage.
-
-<a id="reverse-proxies-and-tunnels-on-the-same-computer"></a>
 
 ## Reverse proxies et tunnels sur le même ordinateur
 
@@ -189,8 +179,6 @@ proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
 Les outils qui transmettent des connexions brutes, comme `socat` ou `ssh -R`, n'ajoutent aucun en-tête : leur trafic paraît donc local. Ne les utilise pas pour publier Marinara.
 
 Si ton proxy oblige déjà chaque visiteur à se connecter avant de transmettre quoi que ce soit, lis [Proxys de connexion (forward auth)](#login-proxies-forward-auth).
-
-<a id="login-proxies-forward-auth"></a>
 
 ## Proxys de connexion (forward auth)
 
@@ -242,8 +230,6 @@ marinara.example.com {
 
 Pour Traefik et nginx, suis le guide forward-auth de ton proxy. Marinara n'a besoin de rien de plus que l'adresse du proxy.
 
-<a id="serving-over-https"></a>
-
 ## Servir Marinara en HTTPS
 
 Le HTTPS chiffre la connexion grâce au TLS. Le TLS est le chiffrement qui transforme une adresse `http` ordinaire en adresse `https` sécurisée. Utilise toujours le HTTPS pour une installation joignable en dehors d'un réseau privé entièrement de confiance, surtout avec Basic Auth.
@@ -260,8 +246,6 @@ SSL_KEY=/path/to/key.pem
 2. Le reverse proxy. Place Marinara derrière nginx, Caddy, Traefik ou un Cloudflare Tunnel. Le proxy s'occupe de la partie HTTPS et transmet à Marinara en HTTP simple, sur la même machine. Lis d'abord [Reverse proxies et tunnels sur le même ordinateur](#reverse-proxies-and-tunnels-on-the-same-computer).
 
 Il te faut un certificat et une clé avant de définir les variables `SSL_CERT` et `SSL_KEY`. Un outil comme `mkcert` en crée un pour un usage local, `certbot` pour un domaine public. Si les fichiers manquent ou sont illisibles, le serveur s'arrête au démarrage et indique les chemins exacts qu'il a essayés.
-
-<a id="admin-access-and-privileged-actions"></a>
 
 ## Le secret d'administration et les actions privilégiées
 
@@ -306,8 +290,6 @@ ADMIN_SECRET=some-long-random-string
 
 Si une action privilégiée échoue sur un appareil distant, Marinara affiche un message d'erreur avec deux solutions. La première : ouvrir l'application via localhost. La seconde : configurer le secret d'administration comme décrit plus haut.
 
-<a id="why-is-my-save-blocked-csrf"></a>
-
 ## Pourquoi mon enregistrement est-il bloqué (CSRF)
 
 CSRF veut dire cross-site request forgery, la falsification de requête entre sites. Cette protection empêche un autre site ouvert dans ton navigateur de modifier discrètement des choses dans Marinara sans ta permission. Elle fonctionne toute seule. Aucun réglage ne sert à l'activer.
@@ -335,7 +317,7 @@ Les origines loopback, les adresses LAN classiques, Tailscale (`100.64.0.0/10`) 
 
 ## Une note sur les fournisseurs locaux bloqués
 
-Imagine que tu connectes Marinara à un fournisseur d'IA local, par exemple un fournisseur qui tourne sur ta propre machine. La requête peut être refusée avec un message parlant de "private, loopback, metadata, or reserved IP range". Il s'agit d'un autre contrôle de sécurité, la protection SSRF. SSRF veut dire server-side request forgery, la falsification de requête côté serveur. Elle empêche le serveur d'appeler des adresses privées, sauf si tu l'y autorises. L'erreur nomme la variable `.env` exacte à définir, par exemple `PROVIDER_LOCAL_URLS_ENABLED`. La [référence de configuration du serveur](CONFIGURATION.md) en donne la liste complète.
+Imagine que tu connectes Marinara à un fournisseur d'IA local, par exemple un fournisseur qui tourne sur ta propre machine. La requête peut être refusée avec un message parlant de "private, loopback, metadata, or reserved IP range". Il s'agit d'un autre contrôle de sécurité, la protection SSRF. SSRF veut dire server-side request forgery, la falsification de requête côté serveur. Elle empêche le serveur d'appeler des adresses privées, sauf si tu l'y autorises. Les adresses de l'ordinateur qui fait tourner Marinara (`localhost`, `127.0.0.1`) et les noms en `.local` sont toujours autorisés ; les autres adresses de ton réseau local sont refusées tant que tu n'as pas défini `PROVIDER_LOCAL_URLS_ENABLED=true` (pour les services d'images : `IMAGE_LOCAL_URLS_ENABLED`). L'erreur et la vérification d'adresse dans l'éditeur de connexion nomment la variable. Voir [Connecter un modèle local ou auto-hébergé](connections/local-self-hosted.md#reach-a-server-on-another-computer) et la [référence de configuration du serveur](CONFIGURATION.md) pour la liste complète.
 
 ## Accès depuis un téléphone ou une tablette
 
@@ -348,8 +330,6 @@ Pour ouvrir Marinara depuis un téléphone ou une tablette sur le même réseau 
 5. Connecte-toi avec ton nom d'utilisateur et ton mot de passe.
 
 Si la page ne se charge pas du tout, le serveur n'est sans doute pas joignable. Vérifie `HOST=0.0.0.0` et la valeur de la variable `PORT`. Si tu obtiens plutôt une erreur 403, ton appareil joint bien le serveur mais n'y est pas encore autorisé. Reprends l'option que tu as choisie plus haut.
-
-<a id="locked-out-after-updating"></a>
 
 ## Verrouillé après une mise à jour
 

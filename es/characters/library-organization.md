@@ -8,7 +8,7 @@ Abre **Library → Characters** (Biblioteca → Personajes). La página muestra 
 
 - **Browse online** (Explorar en línea) abre el [Card Browser](bot-browser.md) para buscar personajes en sitios públicos.
 - **Import** (Importar) trae un archivo de personaje. Consulta [Importar y exportar tarjetas de personaje](import-export.md).
-- **New character** (Nuevo personaje) abre la ventana **Create Character** (Crear personaje), en blanco o a partir de una plantilla. La tarjeta **New character** de la cuadrícula hace lo mismo.
+- **Nuevo personaje** abre la ventana **Crear personaje**, en blanco o a partir de una plantilla. La tarjeta **Nuevo personaje** de la cuadrícula hace lo mismo.
 - **Search characters or tag:name** (Buscar personajes o tag:nombre) filtra las tarjetas (consulta [Búsqueda](#search)).
 - **Tags** (Etiquetas), junto al cuadro de búsqueda, restringe las tarjetas a las etiquetas que elijas (consulta [Etiquetas](#tags)).
 - **Favourites** (Favoritos) y **Recently edited** (Editados recientemente) restringen las tarjetas. En un teléfono, están en una sola lista **Filter** (Filtrar).
@@ -16,7 +16,19 @@ Abre **Library → Characters** (Biblioteca → Personajes). La página muestra 
 - Los tres botones de tamaño hacen que las tarjetas sean pequeñas, medianas o grandes.
 - **New folder** (Nueva carpeta; el icono de carpeta) y **Select** (Seleccionar; el icono de marca de verificación) están junto al título de la página.
 
-Haz clic en una tarjeta para abrir el personaje. Su botón **Chat** (Chatear) inicia un chat con ese personaje. Si tienes muchos personajes, haz clic en **Load more** (Cargar más) al final.
+En una ventana ancha, la página Personajes, como Inicio y las demás listas de la Biblioteca (Personas, Lorebooks, Presets, Conexiones, Agentes, Recursos y el resto), queda en una columna centrada de un ancho similar al de Inicio. Un personaje, lorebook o preset que abras para editar sigue usando todo el ancho.
+
+Haz clic en una tarjeta para abrir el personaje. Su botón **Chat** inicia un chat con ese personaje. Si tienes muchos personajes, haz clic en **Cargar más** al final. Con el teclado, las teclas de flecha te mueven entre los nombres de las tarjetas (<kbd>Home</kbd> y <kbd>End</kbd> van al primero y al último), y <kbd>Enter</kbd> abre la tarjeta.
+
+### Ventanas muy anchas: el panel lateral
+
+Cuando la propia página es muy ancha (unos 2.560 píxeles o más con la barra lateral abierta, como en un monitor ultrapanorámico), Personajes, Personas, Lorebooks y Presets muestran un **panel lateral** junto a la lista, y ambos llenan la página. Las ventanas más estrechas, incluidas las de 1.920 y 1.440 píxeles, no cambian.
+
+- **Haz clic** en una tarjeta o fila para mostrarla en el panel. **Haz doble clic**, o pulsa <kbd>Enter</kbd> sobre la que ya se muestra, para abrirla como página completa. Las teclas de flecha pasan a la siguiente tarjeta o fila y la muestran en el panel.
+- Para un personaje, el panel muestra la imagen, la descripción, el primer mensaje, tus chats con él, sus lorebooks y el presupuesto de tokens por campo, con **Chat**, **Editar** y **Abrir al lado**. Una persona muestra el mismo tipo de datos y los chats donde la interpretas.
+- Para un lorebook, muestra sus entradas en una tabla (palabras clave, tokens, cuándo se activa cada una); haz clic en una entrada para leerla. Para un preset, muestra sus detalles y los chats que lo usan. Ambos tienen **Abrir editor** y **Abrir al lado**.
+- **Abrir al lado** abre el elemento en el segundo lado de la vista dividida, y la lista queda en el primero. En la vista dividida, cada lado es más estrecho, así que el panel deja de mostrarse ahí.
+- **Ocultar panel**, en la fila del título del panel, lo oculta en ese tipo de página (Personajes, Lorebooks…), en todos los dispositivos; los clics vuelven a abrir los elementos directamente. **Mostrar panel**, junto al título de la página, lo vuelve a mostrar.
 
 ### Acciones de una tarjeta
 
@@ -24,6 +36,8 @@ Pasa el cursor sobre una tarjeta y haz clic en **⋯** en la esquina superior iz
 
 - **Duplicate** (Duplicar) crea una copia del personaje.
 - **Move to folder** (Mover a una carpeta) mete el personaje en una carpeta, o lo saca con **No folder** (Sin carpeta).
+- **Etiquetas** edita las etiquetas de este personaje: cada etiqueta de tu biblioteca aparece marcada si el personaje la tiene, y elegir una la añade o la quita. **Nueva etiqueta…** pide un nombre y la añade. Para filtrar la página por una etiqueta, usa el botón **Etiquetas** junto al cuadro de búsqueda.
+- **Añadir a favoritos** (o **Quitar de favoritos**) marca el personaje sin abrirlo.
 - **Export** (Exportar) descarga el personaje en el formato nativo de Marinara.
 - **Select** inicia la selección con esta tarjeta ya elegida.
 - **Delete** (Eliminar) elimina el personaje después de que lo confirmes.
@@ -34,17 +48,19 @@ Arrastra una tarjeta y suéltala antes o después de otra. El menú de orden cam
 
 ### Carpetas
 
-1. Haz clic en **New folder** junto al título de la página. Aparece una carpeta llamada **unnamed** encima de las tarjetas.
-2. Para renombrarla, haz clic en **⋯** en la carpeta y elige **Rename** (Renombrar).
+1. Haz clic en **Nueva carpeta** junto al título de la página. Una ventana pequeña pide el nombre de la carpeta (**Cancelar** no crea ninguna). La carpeta aparece encima de las tarjetas.
+2. Para renombrarla después, haz clic en **⋯** en la carpeta y elige **Renombrar**.
 3. Arrastra una tarjeta sobre la carpeta o usa **Move to folder** en el menú de la tarjeta.
 
-Haz clic en el nombre de una carpeta para plegarla o desplegarla. El número junto al nombre indica cuántos personajes contiene. La opción **Delete folder** (Eliminar carpeta) del menú **⋯** de la carpeta elimina solo la carpeta: sus personajes vuelven a la página.
+Una carpeta abierta sin contenido indica que está vacía y cómo llenarla. Haz clic en el nombre de una carpeta para plegarla o desplegarla. El número junto al nombre indica cuántos personajes contiene. La opción **Delete folder** (Eliminar carpeta) del menú **⋯** de la carpeta elimina solo la carpeta: sus personajes vuelven a la página.
 
 ### Exportar o eliminar muchos personajes
 
 1. Haz clic en **Select** junto al título de la página. Aparece una casilla en cada tarjeta.
-2. Haz clic en las tarjetas que quieras. Una barra en la parte inferior muestra cuántas están seleccionadas, con **Select all** (Seleccionar todo).
-3. Elige **Move to folder**, **Export** o **Delete** en la barra.
+2. Haz clic en las tarjetas que quieras. Una barra en la parte inferior muestra cuántas están seleccionadas, con **Seleccionar todo**. <kbd>Shift</kbd>+clic selecciona todas las tarjetas desde la última en la que hiciste clic hasta esta, y <kbd>Ctrl</kbd>+<kbd>A</kbd> (<kbd>⌘</kbd>+<kbd>A</kbd> en una Mac) selecciona todas las tarjetas que se muestran.
+3. Elige **Mover a una carpeta**, **Etiquetas**, **Exportar** o **Eliminar** en la barra.
+
+**Etiquetas** en la barra enumera todas las etiquetas de tu biblioteca: elegir una la añade a todos los personajes seleccionados, o la quita si todos ya la tienen. **Nueva etiqueta…**, arriba, añade una etiqueta que escribas a todos ellos. Si el nombre coincide con una etiqueta existente salvo en mayúsculas y minúsculas, se usa la existente.
 
 **Export** descarga un único zip llamado `marinara-characters.zip`. **Delete** te pide que confirmes primero. Haz clic en **X** en la barra o pulsa <kbd>Esc</kbd> para detener la selección.
 
@@ -66,7 +82,7 @@ Cada fila muestra el avatar, el nombre, una línea de título opcional, el cread
 
 ## Búsqueda
 
-Escribe en el cuadro de búsqueda de la parte superior. El texto de marcador de posición dice **Search characters or tag:name** (Buscar personajes o tag:nombre); en el diseño clásico, dice **Search characters/tags** (Buscar personajes/etiquetas). El texto simple coincide con el nombre, el título, la descripción y las etiquetas de un personaje, sin distinguir mayúsculas de minúsculas. Si escribes `knight`, se muestran todos los personajes con "knight" en cualquiera de esos campos.
+Escribe en el cuadro de búsqueda de la parte superior. El texto de marcador de posición dice **Search characters or tag:name** (Buscar personajes o tag:nombre); en el diseño clásico, dice **Search characters/tags** (Buscar personajes/etiquetas). El texto simple coincide con el nombre, los otros nombres, el título, la descripción, el resumen, las notas del creador y las etiquetas de un personaje, sin distinguir mayúsculas de minúsculas. Si escribes `knight`, se muestran todos los personajes con "knight" en cualquiera de esos campos. `tag:` seguido de parte de una etiqueta busca solo en las etiquetas. Los selectores de personajes (al añadir un personaje a un chat, por ejemplo) buscan del mismo modo.
 
 | Búsqueda | Qué encuentra |
 | --- | --- |
@@ -121,7 +137,7 @@ Cada carpeta es también una lista guardada para los chats grupales. Cuando conf
 
 ### Favoritos
 
-Abre un personaje y haz clic en su estrella **Favorite** (Favorito) para activarla o desactivarla. En la página Characters, el chip **Favourites** muestra solo los favoritos. En el panel clásico, los favoritos muestran una pequeña insignia de estrella y tres botones debajo del cuadro de búsqueda filtran la lista:
+Abre un personaje y haz clic en su estrella **Favorito** (o en **⋯ › Añadir a favoritos**) para activarla o desactivarla. Se guarda al instante, como la estrella de una tarjeta de la Biblioteca, y no cambia la versión de la tarjeta. En la página Personajes, un favorito muestra una pequeña estrella después de su nombre, tanto en las tarjetas como en la lista, y el chip **Favoritos** muestra solo los favoritos. En el panel clásico, los favoritos muestran una pequeña insignia de estrella y tres botones debajo del cuadro de búsqueda filtran la lista:
 
 - **All** muestra todos los personajes.
 - **Favs** muestra solo los favoritos.
@@ -131,12 +147,14 @@ También puedes elegir **Favorites** en el menú desplegable de orden para poner
 
 ### Etiquetas
 
-Las etiquetas son marcas como `fantasy` o `slow burn`. Las añades en el editor de personajes. Consulta [Crear y editar personajes](creating-and-editing-characters.md#metadata-tab). Las importaciones añaden **Imported** (Importado) y una etiqueta que indica de dónde vino la tarjeta, como **ST** o **CharX**. Consulta [Opciones de importación](import-export.md#import-options).
+Las etiquetas son marcas como `fantasy` o `slow burn`. Las añades en el editor de personajes. Consulta [Crear y editar personajes](creating-and-editing-characters.md#details). Las importaciones añaden **Imported** (Importado) y una etiqueta que indica de dónde vino la tarjeta, como **ST** o **CharX**. Consulta [Opciones de importación](import-export.md#import-options).
 
 Para filtrar por etiqueta en la página Characters:
 
 1. Haz clic en **Tags** junto al cuadro de búsqueda. Se abre una lista de todas las etiquetas, con el número de personajes que tiene cada una.
 2. Escribe en **Search tags** (Buscar etiquetas) para encontrar una, y haz clic en las etiquetas que quieras. Si eliges varias, solo se muestran los personajes que tengan **todas**. **Untagged** (Sin etiquetas) muestra los personajes sin etiquetas.
+
+Cuando una búsqueda no encuentra nada mientras hay etiquetas o **Favoritos** seleccionados, la página indica qué filtros están activos, con **Borrar filtros** para quitarlos.
 3. El botón **Tags** muestra cuántas elegiste. Haz clic en **Clear** (Borrar) en la lista para quitarlas.
 
 Las páginas **Personas** y **Lorebooks** tienen el mismo botón **Tags**, y **Presets** también tiene uno. Escribir `tag:name` en el cuadro de búsqueda sigue funcionando en todas ellas.

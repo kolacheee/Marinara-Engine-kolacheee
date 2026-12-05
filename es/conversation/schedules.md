@@ -4,13 +4,18 @@ Los mensajes autónomos son mensajes que un personaje te envía primero, cuando 
 
 Los horarios son opcionales. Con los horarios desactivados, los personajes igualmente te contactan según su locuacidad (con qué frecuencia un personaje inicia una conversación) y tu presencia.
 
+Cuánto dura "un rato":
+
+- **Con un horario:** la espera definida en el horario del personaje, 2 horas salvo que el horario indique otra cosa (el triple mientras el personaje está ocupado).
+- **Sin un horario:** desde unos 30 minutos para un personaje muy hablador hasta 6 horas para uno callado (una locuacidad de 50 supone unas 3 horas de espera). Cuando tu presencia es **Ausente**, la espera es más corta: de 10 minutos a 3 horas.
+
 Ir a: [Activar los horarios](#turn-on-schedules) si solo quieres un horario.
 
 ## Activar los mensajes autónomos
 
 Antes de empezar: abre un chat de Conversation. Los chats nuevos empiezan con esto activado (consulta [Conversation Mode: primeros pasos](getting-started.md)).
 
-1. Abre **Chat Settings** (Ajustes del chat) en el chat.
+1. Abre **Chat settings** (Ajustes del chat) en el chat.
 2. Busca la sección **Autonomous Messaging**.
 3. Activa **Autonomous Messages**.
 
@@ -18,7 +23,7 @@ Si no funcionó: los personajes permanecen en silencio mientras tu presencia es 
 
 ### Definir el límite de mensajes de contacto
 
-En **Chat Settings → Autonomous Messaging**, **Chat Check-In Cap** limita cuántos mensajes de contacto pueden enviar los personajes por día en este chat.
+En **Chat settings → Autonomous Messaging**, **Chat check-in cap** limita cuántos mensajes de contacto pueden enviar los personajes por día en este chat.
 
 - **Default chat ceiling (talkativeness-based)** toma el límite de la locuacidad de cada personaje (tabla de abajo).
 - **Numeric value** muestra un campo numérico. Escribe cualquier número entero de 1 o más. Los números altos pueden significar muchas solicitudes al modelo y muchas notificaciones.
@@ -43,7 +48,7 @@ Un personaje también puede tener su propio **Daily safety limit** (se define en
 
 Antes de empezar: activa **Autonomous Messages**.
 
-1. En **Chat Settings → Autonomous Messaging**, activa **Schedules**. (En el asistente de chat nuevo, la misma opción se llama **Generate Schedules**.) Los horarios que ya existen aparecen de inmediato.
+1. En **Chat settings → Autonomous Messaging**, activa **Schedules**. (En la página de configuración del chat nuevo, en **Más opciones**, la misma opción se llama **Generate Schedules**.) Los horarios que ya existen aparecen de inmediato.
 2. Elige tu zona horaria en el campo de debajo.
 3. Haz clic en **Generate** para crear horarios para los personajes que no tienen ninguno. El botón dice **Regenerate** cuando ya existen horarios.
 4. Espera a que termine. Entonces aparece una lista **Edit schedules** con una fila por personaje. Una fila indica cuántos días están completos (por ejemplo **3 days scheduled**) o **Create schedule**. La lista solo se muestra cuando ya existen horarios.
@@ -55,7 +60,7 @@ La renovación semanal automática está desactivada a menos que actives **Renew
 
 Marinara intenta una renovación una vez por chat cada vez que carga la página de la app. Si falla, no lo intenta de nuevo hasta que recargues la página. Haz clic en **Generate** para intentarlo otra vez.
 
-**Schedule generation preferences**, en la misma área **Schedules** de **Chat Settings**, contiene una indicación de texto libre sobre cómo se escriben los horarios. Se aplica a todos los chats de Conversation la próxima vez que se generen horarios. Ejemplo:
+**Schedule generation preferences**, en la misma área **Schedules** de **Chat settings**, contiene una indicación de texto libre sobre cómo se escriben los horarios. Se aplica a todos los chats de Conversation la próxima vez que se generen horarios. Ejemplo:
 
 ```text
 Make everyone go to sleep before midnight. I work 9-5 on weekdays.
@@ -100,22 +105,24 @@ Abre **Schedule AI** para que el modelo reescriba el horario. Elige una **Week a
 
 Si no funcionó: tu borrador se conserva. Una llamada fallida no se reintenta, así que haz clic en el botón de nuevo. Haz clic en **Stop** o cierra el editor para cancelar una solicitud en curso. Si el editor muestra **Edit generated schedule JSON**, el modelo devolvió texto que no se pudo leer. Corrige el texto allí y haz clic en **Apply to draft**.
 
-### Bloques diarios
+### Actividades diarias
 
-Cada día, de lunes a domingo, tiene su propia fila. Un día vacío muestra **No blocks scheduled for this day**. Cada bloque tiene un estado, un intervalo de tiempo como `09:00-11:30` y una actividad corta como `at work`.
+Cada día, de lunes a domingo, tiene su propia fila. Un día vacío muestra **No hay actividades programadas para este día.** Cada actividad tiene un estado, un intervalo de tiempo como `09:00-11:30` y una actividad corta como `at work`.
 
-1. Haz clic en **Add block** debajo de un día.
+1. Elige el día (en un teléfono, toca su ficha encima de la vista del día) y haz clic en **Añadir actividad** en la parte superior de las actividades de ese día. La página de horarios se abre en el día de hoy, así que puedes editar sus actividades sin elegir antes un día. La actividad nueva se agrega al final de la lista del día y se resalta. Empieza con `09:00-10:00`, **En línea**, `free`. En un teléfono, **Añadir actividad** también aparece junto al nombre del día, encima de la vista del día, y puedes tocar una hora vacía en esa vista: se agrega de la misma forma una actividad `free` de una hora que empieza a esa hora. La fila con **Guardar horario** permanece en la parte superior de la pantalla mientras te desplazas.
 2. Elige un estado: **Online**, **Away**, **Busy** u **Offline**.
 3. Escribe el intervalo de tiempo y la actividad.
 4. Haz clic en **Save schedule**. **Cancel** cierra el editor sin guardar.
 
-Usa el icono de la papelera para quitar un bloque. Para rehacer un solo día, escribe una indicación en **Guide Monday** (o el día que quieras) y haz clic en **Regenerate Monday**.
+Usa el icono de la papelera para quitar una actividad. Para rehacer un solo día, escribe una indicación en **Guide Monday** (o el día que quieras) y haz clic en **Regenerate Monday**.
 
-Durante un bloque **Offline** el personaje nunca escribe primero. Durante un bloque **Busy** espera tres veces más de lo habitual.
+Durante una actividad **Offline** el personaje nunca escribe primero. Durante una actividad **Busy** espera tres veces más de lo habitual.
+
+Cuando ninguna actividad cubre la hora actual, el personaje está **En línea** con la actividad `free`, y el **Gestor de horarios de personajes** muestra **Libre**.
 
 ### Mover un horario entre personajes
 
-Haz clic en **Export schedule** para descargar el borrador como un archivo JSON (bloques semanales, resumen, locuacidad, momentos de contacto y tiempos). En el editor de otro personaje, haz clic en **Import schedule** para cargarlo. Marinara revisa el archivo y mueve el horario a la semana actual. No se guarda nada hasta que hagas clic en **Save schedule**.
+Haz clic en **Export schedule** para descargar el borrador como un archivo JSON (actividades semanales, resumen, locuacidad, momentos de contacto y tiempos). En el editor de otro personaje, haz clic en **Import schedule** para cargarlo. Marinara revisa el archivo y mueve el horario a la semana actual. No se guarda nada hasta que hagas clic en **Save schedule**.
 
 ## Definir un estado con /status
 
@@ -140,7 +147,7 @@ Un estado que defines se mantiene hasta que lo borres, y un personaje no puede r
 
 ## Dejar que los personajes cambien su propio estado
 
-Con **Schedule Updates** activado en **Chat Settings → Agents → Commands**, un personaje puede definir su propio estado y actividad temporales. Por ejemplo, si le pides que se concentre durante una hora, puede cambiar a **Busy** con la actividad "Studying".
+Con **Schedule Updates** activado en **Chat settings → Agents → Commands**, un personaje puede definir su propio estado y actividad temporales. Por ejemplo, si le pides que se concentre durante una hora, puede cambiar a **Busy** con la actividad "Studying".
 
 - El cambio dura lo que diga el personaje, o una hora si no dice nada. El máximo es siete días.
 - Cuando se acaba el tiempo, el personaje vuelve a su horario, o a **Online** si no tiene ninguno.

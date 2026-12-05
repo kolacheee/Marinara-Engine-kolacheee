@@ -322,6 +322,8 @@ AIゲームマスター(GM)の画面です。chatフォルダーの外、`compon
 | `about-me-viewer`          | `AboutMeViewerModal`          | ConversationモードのAbout Meを表示          |
 | `scene-prompt-preferences` | `ScenePromptPreferencesModal` | シーンプロンプトの設定                     |
 
+モーダルを使う場面: 設定やエディターはインラインで表示し、モーダルにはしません。使用を認められている少数の単発操作用ウィンドウは、`DESIGN.md`の「ウィンドウ(モーダルとポップオーバー)」に記載されています。
+
 ウィンドウの共通パターン: どのウィンドウも`{ open, onClose }`を受け取り、中身を`Modal`ベースコンポーネントで包み、API呼び出しにはミューテーションを使い、`mutation.isPending`から読み込み中の表示を出します。
 
 ### パネルシステム(`components/panels/`)

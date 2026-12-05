@@ -14,22 +14,22 @@ Dopasowanie po słowach kluczowych działa z każdym modelem i nie wymaga konfig
 
 ## Tworzenie lorebooka i dodawanie wpisu
 
-1. Otwórz **Biblioteka** > **Księgi wiedzy**. Biblioteka znajduje się po prawej.
-2. Kliknij **New** (nowy, znak plus). Otwiera się okno **Create Lorebook** (utworzenie lorebooka).
+1. Otwórz **Biblioteka**, a potem **Księgi wiedzy**. Na komputerze Biblioteka jest paskiem bocznym po prawej; na telefonie lub tablecie w pionie jest pełną stroną otwieraną przyciskiem **Biblioteka** w prawym górnym rogu.
+2. Kliknij **Nowy lorebook** u góry. Otwiera się okno **Utwórz lorebook**.
 3. Wpisz nazwę w polu **Name** (nazwa). To pole jest wymagane.
 4. Jeśli chcesz, dodaj opis w polu **Description** (opis).
 5. Wybierz kategorię w polu **Category** (kategoria). Domyślnie jest to **Other**. Jeśli zamierzasz podpiąć ten lorebook do postaci, wybierz **Character**, bo lista wyboru w postaci pokazuje tylko tę kategorię.
-6. Kliknij **Create Lorebook**. Nowy lorebook pojawia się na liście.
-7. Kliknij wiersz lorebooka. Otwiera się edytor na całą stronę.
-8. Kliknij zakładkę **Entries** (wpisy).
-9. Kliknij **Add Entry** (dodanie wpisu). Pojawia się nowy, pusty wiersz wpisu.
-10. Wpisz w wierszu nazwę, na przykład `Eldoria`, a potem kliknij wiersz, żeby go otworzyć.
-11. W polu **Primary Keys** (główne słowa kluczowe) wpisz `Eldoria` i naciśnij <kbd>Enter</kbd>.
-12. W polu **Content** (treść) napisz tekst dla AI.
+6. Kliknij **Utwórz lorebook**. Nowy lorebook pojawia się na liście.
+7. Kliknij wiersz lorebooka. Lorebook otwiera się jako strona z listą wpisów po lewej. Nie ma zakładek: **Ustawienia lorebooka** u góry zawierają ustawienia całego lorebooka.
+8. Kliknij **Nowy wpis** nad listą wpisów. Nowy wpis o nazwie **Nowy wpis** otwiera się w edytorze wpisu. Na komputerze zajmuje prawą stronę; na telefonie lub tablecie w pionie otwiera się na całą stronę.
+9. Wpisz nazwę w polu **Nazwa**, na przykład `Eldoria`.
+10. W polu **Klucze główne** wpisz `Eldoria` i naciśnij <kbd>Enter</kbd>.
+11. W polu **Treść** napisz tekst dla AI.
+12. Kliknij **Zapisz** u góry. Do tego czasu u góry widać **Niezapisane zmiany**, a po zapisie **Zapisano**.
 
-Wpis zapisuje się sam chwilę po zakończeniu pisania, a na ekranie widać napis **Saved automatically**. Od teraz wpis dołącza do promptu za każdym razem, gdy jego słowo kluczowe pasuje. Słowa kluczowe, pozycję i czas działania opisuje przewodnik [Wpisy lorebooka: słowa kluczowe, pozycja i czas działania](entries.md).
+Od teraz wpis dołącza do promptu za każdym razem, gdy jego słowo kluczowe pasuje. Słowa kluczowe, pozycję i czas działania opisuje przewodnik [Wpisy lorebooka: słowa kluczowe, pozycja i czas działania](entries.md).
 
-Jeśli to nie zadziałało: sprawdź, czy lorebook jest aktywny w czacie (zobacz niżej), czy jego przełącznik **Enabled** (włączony) jest włączony i czy słowo kluczowe pada w kilku ostatnich wiadomościach. Marinara przeszukuje tylko tyle wiadomości, ile wskazuje ustawienie **Scan Depth**.
+Jeśli to nie zadziałało: sprawdź, czy lorebook jest aktywny w czacie (zobacz niżej), czy jego przełącznik **Włączone** jest włączony i czy słowo kluczowe pada w kilku ostatnich wiadomościach. Marinara przeszukuje tylko tyle wiadomości, ile wskazuje ustawienie **Głębokość skanowania**.
 
 ## Włączanie lorebooka w czacie
 
@@ -37,31 +37,31 @@ Lorebook zasila AI tylko wtedy, gdy jest aktywny w otwartym czacie. Są trzy spo
 
 | Sposób | Gdzie go ustawić | Aktywny w |
 | --- | --- | --- |
-| Globalnie | Przełącznik **Global** (globalny) na zakładce **Overview** (przegląd) lorebooka | Każdym czacie |
-| Przez powiązanie | Zakładka **Overview** lorebooka albo edytor postaci lub persony | Czatach z tą postacią lub personą |
-| Dodany do jednego czatu | **Chat Settings → Lorebooks** (ustawienia czatu, lorebooki) | Tylko tym czacie |
+| Globalnie | Przełącznik **Powiązano z:** w **Ustawienia lorebooka**, ustawiony na **Globalnie, w każdym czacie** | Każdym czacie |
+| Przez powiązanie | **Powiązane postacie** i **Powiązane persony** w **Ustawienia lorebooka** albo edytor postaci lub persony | Czatach z tą postacią lub personą |
+| Dodany do jednego czatu | **Ustawienia czatu → Księgi wiedzy** | Tylko tym czacie |
 
-Lorebook nie może być jednocześnie globalny i powiązany. Włączenie przełącznika **Global** kasuje przy zapisie jego powiązania z postaciami i personami.
+Lorebook nie może być jednocześnie globalny i powiązany. Przy opcji **Tylko powiązane** pole **Zakres** pokazuje, gdzie jest aktywny. Zmiana na **Globalnie, w każdym czacie** kasuje przy zapisie jego powiązania z postaciami i personami.
 
 Aktywny lorebook nadal musi mieć włączony przełącznik **Enabled**. Powiązania opisuje przewodnik [Podpinanie lorebooków do postaci i person](linking-to-characters.md).
 
-## Ustawienia w zakładce Overview
+## Ustawienia lorebooka
 
-Otwórz lorebook i kliknij **Overview**, żeby ustawić zachowanie całego lorebooka.
+Otwórz lorebook i kliknij **Ustawienia lorebooka** u góry, żeby ustawić zachowanie całego lorebooka. Po zmianie kliknij **Zapisz**.
 
 | Ustawienie | Do czego służy | Domyślnie |
 | --- | --- | --- |
-| **Scan Depth** | Ile ostatnich wiadomości Marinara sprawdza pod kątem słów kluczowych. 0 przeszukuje cały czat. | 2 |
-| **Token Budget** | Największa liczba tokenów, jaką ten lorebook może dodać do jednej odpowiedzi. 0 oznacza brak limitu. | 2048 |
-| **Entry Limit** | Największa liczba wpisów, jaką ten lorebook może dodać do jednej odpowiedzi. Zakres od 1 do 1000. | 100 |
+| **Głębokość skanowania** | Ile ostatnich wiadomości Marinara sprawdza pod kątem słów kluczowych. 0 przeszukuje cały czat. | 2 |
+| **Budżet tokenów** | Największa liczba tokenów, jaką ten lorebook może dodać do jednej odpowiedzi. 0 oznacza brak limitu. | 2048 |
+| **Limit wpisów** | Największa liczba wpisów, jaką ten lorebook może dodać do jednej odpowiedzi. Zakres od 1 do 1000. | 100 |
 | **Max Depth** | Dodatkowe przebiegi rekurencji. Widoczne tylko przy włączonym przełączniku **Recursive**. Zakres od 1 do 10. | 3 |
 
 Tokeny to małe kawałki tekstu, które liczą modele; w języku angielskim token to mniej więcej trzy czwarte słowa. Działanie każdego limitu i znaczenie rekurencji opisuje przewodnik [Limity tokenów i rekurencja w lorebookach](token-budgets.md).
 
-Zakładka ma też takie przełączniki.
+Sekcja **Ustawienia lorebooka** ma też takie przełączniki.
 
 - **Enabled** włącza i wyłącza cały lorebook. Domyślnie jest włączony.
-- **Global** sprawia, że lorebook jest aktywny w każdym czacie.
+- **Powiązano z:** ustawione na **Globalnie, w każdym czacie** sprawia, że lorebook jest aktywny w każdym czacie.
 - **Recursive** pozwala, żeby tekst aktywowanego wpisu wyzwalał kolejne wpisy. Domyślnie jest wyłączony.
 - **Vectors** pozwala dopasowywać wpisy także po znaczeniu. Domyślnie jest wyłączony, a słowa kluczowe działają w obu przypadkach.
 
@@ -90,6 +90,8 @@ Otwórz **Biblioteka → Księgi wiedzy**. U góry są przyciski **Przeglądaj o
 
 Kliknij lorebook, żeby go otworzyć.
 
+W bardzo szerokim oknie (około 2560 pikseli lub więcej) kliknięcie lorebooka pokazuje go w panelu bocznym obok listy: wpisy w tabeli ze słowami kluczowymi, tokenami i informacją o tym, kiedy każdy się aktywuje, oraz tekst klikniętego wpisu. Kliknij lorebook dwukrotnie albo naciśnij <kbd>Enter</kbd> przy wyświetlonym lorebooku, żeby go otworzyć. Panel ma przyciski **Otwórz edytor**, **Otwórz obok** (widok podzielony) i **Ukryj panel**. Zobacz [panel boczny](../characters/library-organization.md#very-wide-windows-the-side-panel).
+
 ### Organizowanie lorebooków
 
 - **⋯** na końcu wiersza (albo kliknięcie wiersza prawym przyciskiem myszy) udostępnia opcje **Duplikuj**, **Przenieś do folderu**, **Eksportuj**, **Zaznacz** i **Usuń**. Na ekranie dotykowym naciśnij i przytrzymaj wiersz. **Duplikuj** kopiuje lorebook ze wszystkimi wpisami i otwiera kopię.
@@ -116,12 +118,15 @@ Pod przyciskami:
 
 Każdy wiersz ma przyciski **Copy** (kopiowanie, tworzy kopię lorebooka) i **Delete** (usunięcie). Pojawiają się po najechaniu kursorem na wiersz, a na urządzeniach mobilnych widać je zawsze. Wyłączony lorebook ma plakietkę **OFF**. Kliknij obrazek, żeby go wgrać albo podmienić.
 
-<a id="save-a-lorebook-set"></a>
+### Kategorie
+
+Kategoria to etykieta porządkująca bibliotekę. Nie zmienia tego, kiedy lorebook się aktywuje. Zakładki to **Wszystkie**, **Aktywny** (lorebooki związane z otwartym czatem), **Świat**, **Postać**, **NPC**, **Księga zaklęć** i **Inne**. Kategorię lorebooka zmienisz w **Ustawienia lorebooka**, gdzie **Inne** nazywa się **Bez kategorii**.
+
 ### Zapisywanie zestawu lorebooków
 
 Zestaw lorebooków to nazwana grupa używana razem, np. dla jednego świata. Wybierasz całą grupę zamiast pojedynczych lorebooków. Zestaw wskazuje je, nie kopiuje.
 
-1. W **Lorebooks** kliknij **Nowy zestaw**. Otworzy się pod **Zestawy lorebooków**.
+1. Na stronie **Księgi wiedzy** kliknij **Zestawy** (obok **Książki**), a potem **Nowy zestaw**. W klasycznym panelu **Księgi wiedzy** kliknij **Nowy zestaw**; nowy zestaw otworzy się pod **Zestawy lorebooków**.
 2. Wpisz nazwę w **Nazwa zestawu**.
 3. Kliknij **Wybierz lorebooki** i zaznacz lorebooki. Każda zmiana zapisuje się sama.
 
@@ -129,16 +134,12 @@ Aby edytować zestaw, kliknij go pod **Zestawy lorebooków**. **Usuń zestaw** u
 
 Wybierz zestaw w **Użyj zapisanego zestawu** nad **Wybierz lorebooki**. Po utworzeniu zestawu pole pojawia się tutaj:
 
-- Krok **Attach Lorebooks** nowego roleplay.
+- **Więcej opcji → Księgi wiedzy** na stronie konfiguracji nowego roleplayu.
 - Stałe lorebooki źródłowe agenta, np. Knowledge Router. Zobacz [Źródła wiedzy: agenci wyszukiwania i routingu](../agents/knowledge-sources.md#choose-the-sources).
 
 Zestaw zastępuje wybrane lorebooki. Potem możesz je dodawać i usuwać dla czatu lub agenta bez zmiany zapisanego zestawu.
 
-Aby włączać lub wyłączać wpisy tylko w jednym czacie, otwórz **Ustawienia czatu → Lorebooks** i kliknij ołówek (**Edytuj wpisy lorebooka**) przy lorebooku. Przełączniki wpisów zmieniają tylko ten czat; inne zmiany modyfikują sam lorebook.
-
-### Kategorie
-
-Kategoria to etykieta porządkująca bibliotekę. Nie zmienia tego, kiedy lorebook się aktywuje. Zakładki to **All**, **Active** (lorebooki związane z otwartym czatem), **World**, **Character**, **NPC**, **Spellbook** i **Other**. Kategorię lorebooka zmienisz na jego zakładce **Overview**, gdzie **Other** nazywa się **Uncategorized**.
+Aby włączać lub wyłączać wpisy tylko w jednym czacie, otwórz **Ustawienia czatu → Księgi wiedzy** i kliknij ołówek (**Edytuj wpisy lorebooka**) przy lorebooku. Przełączniki wpisów zmieniają tylko ten czat; inne zmiany modyfikują sam lorebook.
 
 ## Powiązane przewodniki
 

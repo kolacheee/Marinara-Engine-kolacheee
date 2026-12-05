@@ -9,7 +9,7 @@ Todas as ramificações de um chat ficam agrupadas. Na lista de chats, o chat ma
 1. Toque na mensagem (no computador, aponte o mouse para ela) para mostrar a barra de ações da mensagem.
 2. Clique em **Branch from here** (ramificar a partir daqui), o pequeno ícone de ramificação.
 
-Marinara copia o chat até aquela mensagem, incluindo ela, para uma nova ramificação chamada **New Branch**. Você pode renomeá-la depois.
+Marinara copia o chat até essa mensagem, inclusive, para uma nova ramificação. Até você renomeá-la, ela aparece com o nome do chat e um número de ramificação, como **Wren · ramificação 3**. O número acompanha essa ramificação: excluir outra ramificação não renumera as que restam, e uma nova ramificação nunca reutiliza o número de uma ramificação excluída.
 
 A ramificação:
 
@@ -25,7 +25,7 @@ Se não funcionou: **Branch from here** não aparece em um chat de cena. Os chat
 
 ## A seção Chat Branches
 
-Abra **Chat Settings** (configurações do chat) e expanda **Chat Branches**, abaixo de **Chat Name** (nome do chat). O cabeçalho da seção mostra o número de ramificações. No computador, você pode destacá-la em uma janela própria. Veja [Chat Settings](chat-settings.md#popping-a-section-out-into-its-own-window).
+Abra **Configurações do chat** e expanda **Ramificações do chat**, abaixo de **Nome do chat**. O cabeçalho da seção mostra o número de ramificações. No computador, você pode destacá-la em uma janela própria. Veja [Configurações do chat](chat-settings.md#popping-a-section-out-into-its-own-window).
 
 A seção lista todas as ramificações do chat, com a que você está vendo em primeiro lugar. Cada linha mostra o nome de exibição e a hora da última atualização. Clique em uma linha para trocar para aquela ramificação.
 
@@ -38,8 +38,6 @@ Botões acima da lista:
 | **Export a range** (exportar um intervalo) | Exporta uma parte do chat. Não aparece no Game. Veja [Exportar e importar chats](export-import.md#export-part-of-a-chat). |
 | **Import** (importar) | Adiciona um arquivo `.jsonl` como nova ramificação. Veja abaixo. |
 | **Stats** (estatísticas) | Abre as estatísticas do chat para a ramificação que você está vendo. |
-
-<a id="see-the-branch-graph"></a>
 
 ### Ver o gráfico de ramificações
 

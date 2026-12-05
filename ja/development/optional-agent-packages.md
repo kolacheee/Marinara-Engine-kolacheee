@@ -1079,12 +1079,14 @@ export async function activate({ api }) {
 
 `api.runtime.languageModels`で文章を生成するパッケージは、プロンプトのうち毎回の呼び出しで同じになる部分がどこで終わるかを示せます。`chatComplete`に渡すメッセージに`cacheBreakpoint: true`を設定してください。そのメッセージまで(そのメッセージを含む)のプロンプトがキャッシュされるため、同じテキストで始まる以降の呼び出しでは、その部分の料金が安くなります。指示、キャラクターシート、これまでの物語を先頭に置いて呼び出しごとにバイト単位で同一に保ち、変化する内容は印を付けたメッセージの後に置いてください。
 
-- Anthropic: 接続のプロンプトキャッシュがオフでも、Engineは印を付けた各メッセージ(システムメッセージを含む)にキャッシュのブレークポイントを置き、独自のブレークポイントは追加しません。キャッシュは5分間、接続がより長いキャッシュ時間を求めている場合は1時間保持されます。キャッシュの書き込みには一度だけ入力料金より高い料金がかかり、読み取りはその数分の一の料金です。正確な料金はモデルによって異なるため、Anthropicのモデル料金を参照してください。Anthropicが受け付けるブレークポイントは最大4つです。印を付けたメッセージがそれより多い場合は、最後の4つが有効になります。テキストのないメッセージに印を付けると、代わりにその前のメッセージに印が付きます。モデルの最小長より短いプレフィックスはキャッシュされず、通常どおりの料金がかかります。
-- OpenAI、Gemini、xAI、DeepSeekは同一のプレフィックスを独自にキャッシュするため、印を付けても何も変わりません。
-- OpenRouterとカスタムのOpenAI互換エンドポイントは、まだこの印に対応していません。呼び出しは印がない場合と同じように送られるため、その経路で使うClaudeモデルはキャッシュされません。
-- Claude (Subscription): Agent SDKが独自にキャッシュし、印は送られません。接続のキャッシュ時間が適用されます。
+この呼び出しは、同じ接続の他の呼び出しと同様に、接続の**Enable prompt caching**(プロンプトキャッシュを有効にする)に従います(1.840)。オフの場合、Engineはキャッシュを要求せず、印も無視します。ただし、Claude (Subscription)を含め、独自にキャッシュするプロバイダーは引き続きキャッシュします。オンの場合は次のとおりです。
 
-プロバイダーが報告する場合、`usage`は`cachedPromptTokens`(キャッシュから読み取った分)と`cacheWritePromptTokens`(キャッシュに書き込んだ分)を報告します。`promptTokens`は引き続きプロバイダーの方式で数えます。AnthropicとClaude (Subscription)では、これはキャッシュから読み取りも書き込みもされなかった入力だけです。そのためプロンプト全体は`promptTokens + cachedPromptTokens + cacheWritePromptTokens`となり、パッケージがプレフィックスに印を付けると、`promptTokens`はキャッシュされない末尾部分だけに減ります。OpenAI互換の経路(OpenRouterを含む)とGeminiは、キャッシュされたトークンをすでに`promptTokens`に含めているため、それらをさらに加えると二重に数えることになります。印を付けたメッセージのない呼び出しは変わりません。
+- Anthropic: Engineは印を付けた各メッセージ(システムメッセージを含む)にキャッシュのブレークポイントを置き、独自のブレークポイントは追加しません。印を付けたメッセージがない呼び出しは、接続のキャッシュ位置、つまり最後のシステムメッセージと**Cache depth**(キャッシュの深さ)のメッセージでキャッシュされます。キャッシュは5分間または1時間保持されます(1.815を参照)。キャッシュの書き込みには一度だけ入力料金より高い料金がかかり、読み取りはその数分の一の料金です。正確な料金はモデルによって異なるため、Anthropicのモデル料金を参照してください。Anthropicが受け付けるブレークポイントは最大4つです。印を付けたメッセージがそれより多い場合は、最後の4つが有効になります。テキストのないメッセージに印を付けると、代わりにその前のメッセージに印が付きます。モデルの最小長より短いプレフィックスはキャッシュされず、通常どおりの料金がかかります。
+- OpenAI、Gemini、xAI、DeepSeekは同一のプレフィックスを独自にキャッシュするため、印を付けても何も変わりません。
+- OpenRouterはこの印を受け付けず、接続のキャッシュ位置でキャッシュします。カスタムのOpenAI互換エンドポイントは印を無視します。
+- Claude (Subscription): Agent SDKが独自にキャッシュし、印は送られません。
+
+プロバイダーが報告する場合、`usage`は`cachedPromptTokens`(キャッシュから読み取った分)と`cacheWritePromptTokens`(キャッシュに書き込んだ分)を報告します。`promptTokens`は引き続きプロバイダーの方式で数えます。AnthropicとClaude (Subscription)では、これはキャッシュから読み取りも書き込みもされなかった入力だけです。そのためプロンプト全体は`promptTokens + cachedPromptTokens + cacheWritePromptTokens`となり、呼び出しがキャッシュされると、`promptTokens`はキャッシュされない末尾部分だけに減ります。OpenAI互換の経路(OpenRouterを含む)とGeminiは、キャッシュされたトークンをすでに`promptTokens`に含めているため、それらをさらに加えると二重に数えることになります。
 
 古いEngineはこのフィールドを無視するため、パッケージはいつでも設定できます。キャッシュやキャッシュの使用量に依存するパッケージは、1.814を宣言してください。
 
@@ -1101,11 +1103,137 @@ const cacheRead = result.usage?.cachedPromptTokens ?? 0;
 
 <a id="capability-api-1815-choose-how-long-a-marked-prompt-stays-cached"></a>
 
-### Capability API 1.815: 印を付けたプロンプトをキャッシュに残す時間を選ぶ
+### Capability API 1.815: パッケージのプロンプトをキャッシュに残す時間を選ぶ
 
-`chatComplete`は`cacheTtl: "5m" | "1h"`を受け取ります。これは、その呼び出しの`cacheBreakpoint`メッセージ(1.814)までのプロンプトが、Anthropicでキャッシュに残る時間です。省略すると、これまでどおり接続自身のキャッシュ時間が適用されます。同じプレフィックスが5分を超える間隔を空けて再び使われる場合、たとえばプレイヤーが読んでいる間に各シーンが再利用する物語のコンテキストでは、`"1h"`を指定してください。1時間のキャッシュの書き込みは5分のものより高いため、その1時間のうちにプレフィックスが再び読まれる場合にだけ元が取れます。印を付けたメッセージのない呼び出しは、このオプションを無視します。独自にキャッシュするプロバイダー(OpenAI、Gemini、xAI、DeepSeek)と、接続のキャッシュ時間が適用されるClaude (Subscription)も同様です。
+`chatComplete`は`cacheTtl: "5m" | "1h"`を受け取ります。これは、AnthropicとOpenRouter経由のClaudeで、その呼び出しのプロンプトがキャッシュに残る時間です。接続の**Extended token caching (1 hour)**(トークンキャッシュの延長(1時間))がオンの場合、呼び出しの指定にかかわらず、キャッシュは1時間保持されます(1.840)。オフの場合、`"1h"`は1時間を要求し、`"5m"`または省略では5分間になります。同じプレフィックスが5分を超える間隔を空けて再び使われる場合、たとえばプレイヤーが読んでいる間に各シーンが再利用する物語のコンテキストでは、`"1h"`を指定してください。1時間のキャッシュの書き込みは5分のものより高いため、その1時間のうちにプレフィックスが再び読まれる場合にだけ元が取れます。
+
+**Enable prompt caching**(プロンプトキャッシュを有効にする)がオフの接続では何もキャッシュされないため、このオプションは何も変えません。独自にキャッシュするプロバイダー(OpenAI、Gemini、xAI、DeepSeek)は、このオプションを無視します。Claude (Subscription)はどちらでもキャッシュします。`"1h"`または接続の1時間キャッシュはAgent SDKに1時間を要求し、`"5m"`は5分間を要求します。`cacheTtl`がなければ、チャットと同様に、そのアカウントのClaudeのデフォルトが適用されます。
 
 古いEngineはこのオプションを無視するため、パッケージはいつでも渡せます。このオプションに依存するパッケージは、1.815を宣言してください。
+
+### Capability API 1.845: Formとデフォルトの衣装、Formのキーワード
+
+- 着用中のFormの文章がAppearanceを置き換える場合、カードのデフォルトの衣装は外れます。`wardrobe.active(ownerId, { chatId })`は、
+  チャットでFormの上に着る衣装を選んでいない限り、`outfitIsDefault`なしで`outfit: null`を返します。
+  文章のないFormでは、デフォルトの衣装はそのままです。何も選ばなくてもデフォルトの衣装を着る状況でそれを選ぶと、
+  `outfitIsDefault: true`を返します。
+- Formにもキーワードタグを設定できます。`wardrobe.list`はFormの`triggerTags`を返し、`wardrobe.setTags`はそれを保持します。
+  古いEngineは、Formのキーワードを破棄します。
+
+### Capability API 1.844: チャットのプレイヤー
+
+チャットのプレイヤーには、Personasのカードも、Charactersからプレイヤーとして使うカードも指定でき、カードはチャットとの関連を保ったまま
+2つのライブラリー間を移動できます。`getChat`と`listChats`は、各チャットに`player`を返すようになりました。カードの`id`と、現在所属する
+`library`を持ち、プレイヤーがいないチャットやカードがすでに存在しない場合は`null`になります。
+
+`personaId`は、保存されたPersonas用のフィールドのままです。Charactersのカードをプレイヤーにすると空になり、ペルソナのカードをCharactersに移しても
+そのidを保持するため、ユーザーが誰を演じるかを知るには`player`を読み取ってください。古いEngineは`player`を返さないため、
+その場合は`personaId`を代わりに使ってください。
+
+```ts
+const chat = await api.runtime.persistence.getChat(chatId);
+const playerId = chat?.player !== undefined ? (chat.player?.id ?? null) : (chat?.personaId ?? null);
+```
+
+### Capability API 1.843: キーワードタグ
+
+衣装のタグはキーワードとして使えます(1.845からはFormも同様です)。直近2件のメッセージのどちらかにキーワードが出ると(単語全体が一致し、大文字と小文字は区別しません)、`<current_wardrobe>`が、その人物がその衣装やFormを持っていることを語り手に伝えます。1人につき1ターンに最大3件です。タグ自体はモデルには送られません。
+
+- `wardrobe.list(ownerId)`は、各項目に`triggerTags`を返します。キーワードとして使うタグで、`tags`の部分集合です。キーワードがなければ空です(1.845より前のFormでも空です)。古いEngineはこのフィールドを返しません。
+- `wardrobe.setTags(ownerId, itemId, tags, { triggerTags })`は、どのタグをキーワードにするかを設定します。`tags`にないものは破棄されます。Formは1.845から対応しています。`triggerTags`を省略すると、タグが残っている限り保存済みのキーワードも残るため、タグを削除するとキーワードも削除されます。呼び出しの結果は引き続き保存されたタグなので、キーワードは`list`で読み取ってください。古いEngineはオプションを無視します。
+
+```ts
+const { wardrobe } = context.api.runtime;
+// Make "party" bring up the club outfit when the chat mentions it.
+await wardrobe?.setTags(villagerId, "club", ["party", "night"], { triggerTags: ["party"] });
+```
+
+### Capability API 1.842: デフォルトの衣装
+
+カードでは1つの衣装をデフォルトに指定できます。チャットで衣装を選んでいない間に着る衣装です。プロンプト、画像、スプライトでは選択した衣装と同じように働きますが、履歴後のリマインダーは追加しません。
+
+- `wardrobe.list(ownerId)`は、その項目に`default: true`を付けます。他の項目や古いEngineでは、このフィールドを返しません。
+- `wardrobe.active(ownerId, { chatId })`は、チャットで衣装を選んでいない場合、デフォルトを`outfit`として`outfitIsDefault: true`付きで返します。チャットでデフォルトを含む衣装を脱いだ場合は、`outfit`が`null`になり、`outfitOff: true`になります。
+- `wardrobe.setActive(ownerId, { chatId, outfitId: null })`は選択を解除し、デフォルトの衣装に戻します。`setActive(ownerId, { chatId, outfitOff: true })`は、デフォルトを含む衣装を外します。`outfitOff`と`outfitId`を両方渡すとエラーになります。古いEngineは`outfitOff`を無視するため、この動作が必要な場合は先に`capabilityApi`を確認してください。
+
+```ts
+const { wardrobe } = context.api.runtime;
+const now = await wardrobe?.active(villagerId, { chatId });
+// Swimming: take everything off, even the usual clothes, until the scene puts something on.
+if (now?.outfit) await wardrobe?.setActive(villagerId, { chatId, outfitOff: true });
+```
+
+### Capability API 1.841: ワードローブのタグ
+
+ワードローブの項目には、`date`、`formal`、`sportswear`などのタグを付けられます。ユーザーはカードエディターで衣装を分類するタグを追加でき、タグはモデルには送られないため、パッケージはモデルを呼び出さずにタグで衣装を選んだり並べ替えたりできます。
+
+- `wardrobe.list(ownerId)`の項目には`tags`があります。文字列の配列で、タグがなければ空です。古いEngineはこのフィールドを返しません。
+- `wardrobe.setTags(ownerId, itemId, tags)`は、1つの項目のタグだけを置き換え、カードの他の部分は変更しません。結果として、保存されたタグを返します。前後の空白を除き、各タグは40文字まで、1項目につき20個までで、大文字と小文字を区別せずに重複を取り除きます(最初の表記を残します)。`[]`でクリアできます。エディターによるそのカードの保存と順番に処理され、カードのバージョンは作成しません。`character-write`が必要で、不明な所有者や項目ではエラーになります。古いEngineにはこのメソッドがないため、存在を確認してください。
+
+カードに対するパッケージの書き込みはどれも同じですが、タグを変更する前から開いていたカードの下書きをユーザーがエディターで保存すると、タグの変更が上書きされることがあります。エディターはワードローブ全体を送信するためです。タグには`resources.updateCharacterExtensions`ではなく`setTags`を使ってください。前者は`wardrobe`の値全体を置き換えるため、パッケージが送り返さなかった項目は失われます。
+
+たとえば、アプリエージェントが2人の村人をデートに向けて`date`の衣装のどれかに着替えさせ、管理用パッケージがタグのないワードローブに一度だけタグを付けます。
+
+```ts
+const { wardrobe } = context.api.runtime;
+const items = (await wardrobe?.list(villagerId)) ?? [];
+// Tags keep the spelling the user typed, so compare without case.
+const dateOutfits = items.filter(
+  (item) => item.kind === "outfit" && item.tags?.some((tag) => tag.toLowerCase() === "date"),
+);
+const outfit = dateOutfits[Math.floor(Math.random() * dateOutfits.length)];
+if (outfit) save.villagers[villagerId].outfitId = outfit.id;
+
+// A manager with character-write: one model run suggests tags, then each item is written alone.
+for (const [itemId, tags] of Object.entries(suggestedTags)) {
+  await wardrobe?.setTags?.(villagerId, itemId, tags);
+}
+```
+
+### Capability API 1.840: パッケージの呼び出しを接続のプロンプトキャッシュに従わせる
+
+`api.runtime.languageModels`を通じた`chatComplete`の呼び出しは、同じ接続の他の呼び出しと同様に、接続の**Enable prompt caching**(プロンプトキャッシュを有効にする)、**Cache depth**(キャッシュの深さ)、**Extended token caching (1 hour)**(トークンキャッシュの延長(1時間))に従います。それぞれの設定がパッケージの呼び出しにどう作用するかは、1.814と1.815で説明しています。
+
+1.840より前では、Anthropicは接続のキャッシュがオフでも印付きの呼び出しをキャッシュしましたが、印のない呼び出しはキャッシュしませんでした。OpenRouterにはパッケージの呼び出しで`cache_control`が送られず、Claude (Subscription)は印付きの呼び出しだけで接続の1時間キャッシュを使い、`"5m"`は受け付けませんでした。また、`cacheTtl`が接続の1時間キャッシュより優先されました。パッケージ側の変更は不要です。この動作に依存する場合だけ、1.840を宣言してください。
+
+### Capability API 1.839: ワードローブ
+
+`api.runtime.wardrobe`は、キャラクターやペルソナに作成されたワードローブを読み取ります。`wardrobe`がない場合は古いEngineです。アプリエージェントは、チャットの選択を変えずに、自分のセーブデータに衣装の選択を保持できます。
+
+- `list(ownerId)`は、`{ id, name, kind, description, spriteFolder, pictures }`の項目を返します。`kind`は`"outfit"`または`"form"`、`description`はその項目の文章、`spriteFolder`はリンクされたフォルダー名で、リンクがない場合や削除済みの場合はnullです。画像には`index`と、保存されたキャプションから取った任意の`label`が付き、ストレージのパスは含まれません。不明な所有者には空の一覧を返します。
+- `readPicture(ownerId, itemId, index)`は`{ base64, mimeType }`を返し、画像がなくなっている場合はnullを返します。これらの読み取りに権限は不要です。
+- `active(ownerId, { chatId })`は、`chat-read`権限でチャットの`{ outfit, form }`を読み取ります。チャットがない場合や項目のidが無効になっている場合は、該当する枠がnullになります。
+- `setActive(ownerId, { chatId, outfitId?, formId? })`は、`chat-write`権限でチャットの選択を変更します。省略した枠はそのままで、nullは枠をクリアします。各idは、対応する種類の既存の項目を指定する必要があります。語り手、Illustrator、スプライトは、次の返信から新しい選択に従います。開いているチャットでは、チャットを再読み込みすると反映されます。再読み込みは返信のたびに行われるため、ターン中の変更(トラッカーエージェントなど)はその返信とともに表示され、チャットが待機中の変更は次の返信で表示されます。
+
+`sprites.resolve`は、項目のidである`wardrobeItem`も受け取ります。その項目のフォルダーが存在すれば`outfit`より優先され、不明な項目や削除済みのフォルダーでは通常の衣装の照合が使われます。フォルダーのルールはチャットと同じです。Outfitsでは足りない表情を代用できますが、Formでは、フォルダーに含まれるスプライトの種類についてはそのフォルダー内だけを使います。クライアントの`/api/sprites/:ownerId/match`ルートも同じパラメーターを受け取ります。
+
+たとえば、アプリエージェントが自分のセーブデータで村人に「Rain gear」を着せ、その衣装のhappyスプライトを表示します。一致する保存済みスプライトがなければ、衣装の画像を読み取り、画像生成の参照画像に使います。
+
+```ts
+const { wardrobe, sprites } = context.api.runtime;
+const item = (await wardrobe?.list(villagerId))?.find((entry) => entry.name === "Rain gear");
+if (item) {
+  save.villagers[villagerId].outfitId = item.id;
+  const picture = await sprites?.resolve(villagerId, {
+    kind: "expression", expression: "happy", wardrobeItem: item.id,
+  });
+  if (picture?.source === "selected" || picture?.source === "library") return picture.sprite.url;
+  const references = (await Promise.all(item.pictures.map(({ index }) =>
+    wardrobe!.readPicture(villagerId, item.id, index),
+  ))).filter((image) => image !== null).map((image) => image.base64);
+  // Pass `referenceImages: references` when generating the missing happy picture.
+}
+```
+
+### Capability API 1.838: ペルソナのレコードにカードを含める
+
+`runtime.resources.listPersonas()`と`createPersona()`は、`listCharacters()`がキャラクターを返すのと同じ形式でペルソナを返します。
+
+- `data`は、作成されたペルソナのカード(CharacterDataオブジェクト)です。名前、説明、性格、シナリオ、会話例、タグは最上位にあり、経歴、外見、About Me、色、画像用の外見、ステータスバー(`personaStats`)は`data.extensions`にあります。
+- `comment`、`avatarPath`、`isActive`(保存されるテキストは`"true"` / `"false"`)、`createdAt`、`updatedAt`はレコードにあります。
+- `data.avatarPath`はレコードの`avatarPath`のコピーなので、フラットな行をまだ読み取るパッケージでも実際のポートレートのパスを取得できます。これは互換性のためのコピーで、カードの一部ではありません。`avatarPath`はレコードから読み取ってください。
+
+1.838より前では、`data`はフラットなペルソナの行でした(`data.appearance`、JSONテキストの`data.tags`)。1つのパッケージバージョンを新旧のEngineで使えるよう、レコードのフィールドと`data.extensions.<key>`を優先しつつ、両方の構造を読み取ってください。書き込み(`createPersona`、`updatePersona`)は、これまでと同じフィールドを受け取ります。
 
 ### Capability API 1.835: 音声クリップを事前に準備する
 
@@ -1561,7 +1689,7 @@ Engineが返した生成結果`{ tag, path }`は、
 - `runtime.services.get(key)`は、パッケージが`api.registerService`で登録したサービスを返します。サービスが存在しない場合や共有ルームでの生成中は`null`を返します。Engine自身のレジストリーを読むので、すべてのパッケージから同じサービスが見えます。`agent-runtime:`と`mari-actions:`のキーは常に`null`を返します。これらを読むのはEngineだけです。`hostOnly`(Capability API 1.388)で登録したサービスも、登録したパッケージを含むすべてのパッケージに`null`を返します。
 - `runtime.commands.parse(content)`、`strip(content)`、`instructions()`は、Engineの文法とすべてのパッケージが登録したタグを使ってConversationのコマンドを読み取ります。
 - `runtime.logger.isLevelEnabled(level)`は、Engineのロガーが現在そのレベルのログを書き込むかどうかを返します。
-- `runtime.persistence.patchChatMetadata(chatId, patch, { touchUpdatedAt })`は、Engineのキューを使うメタデータのパッチです。キューはチャットごとに1つで、Engine自身の書き込み処理と共有し、共有ルームのガードと書き込み順序番号を使います。パッチに含まれるキーはそのキーを置き換え、ほかのキーはすべて残ります。`patch`には、現在のメタデータを引数に取る関数も渡せます。同じチャットの`withChatLock`内では、そのロック内で実行します。`updateChatMetadata`と同様に、すでに存在しないGlobal Galleryの画像への新しい参照は拒否します。
+- `runtime.persistence.patchChatMetadata(chatId, patch, { touchUpdatedAt })`は、Engineのキューを使うメタデータのパッチです。キューはチャットごとに1つで、Engine自身の書き込み処理と共有し、共有ルームのガードと書き込み順序番号を使います。パッチに含まれるキーはそのキーを置き換え、ほかのキーはすべて残ります。`patch`には、現在のメタデータを引数に取る関数も渡せます。同じチャットの`withChatLock`内では、そのロック内で実行します。そこで行われるパッチは順番に適用され、それぞれが前のパッチの結果を読み取り、すべての完了後にロックが終わります。実行中のパッチの関数が完了を待つパッチ(たとえば`await wardrobe.setActive(...)`)は、その関数自身の書き込みより先に反映されるため、変更したキーだけを返してください。そこで`await`せずに開始したパッチは、その書き込みとの順序が定まらないため、必ず完了を待ってください。`updateChatMetadata`と同様に、すでに存在しないGlobal Galleryの画像への新しい参照は拒否します。
 - `runtime.persistence.appendMessages(chatId, messages)`は、各メッセージを最初のスワイプとともに一括で追加し、追加したメッセージを返します。`createChatNote`と`createChatInfluence`は、Conversationから接続先のRoleplayへ、ノートまたは1回限りの影響を追加します。この4つの永続化メンバーには`chat-write`が必要です。
 - `runtime.persistence.updateCharacterStatus(chatId, characterId, { status, activity, duration })`は、Conversationの返信後にEngineが行う処理と同じ方法で`[schedule_update]`を適用します。キャラクターカードに一時的なステータスを設定し、期限が切れるまで全チャットでそのキャラクターに表示します。`status`は`online`、`idle`、`dnd`、`offline`のいずれかで、`activity`は500文字までです。この2つのうち少なくとも一方が必要です。`duration`はコマンドと同じ形式で指定します(`2h`、`30m`)。省略した場合や読み取れない場合は60分間続き、最長でも1週間です。`{ status, activity, expiresAt }`を返し、何も変わらなければ`null`を返します。ユーザーが手動で設定したステータスを優先し、共有ルームではそのルームのルーチンを維持します。無効な更新、Conversationではないチャット、チャットに参加していないキャラクターへの更新は拒否され、`chat-write`が必要です。1.341対応を報告する初期のEngineより後にCapability API 1.341へ追加されたため、`typeof api.runtime.persistence.updateCharacterStatus === "function"`を確認し、存在しない場合はステータスの変更をスキップしてください。
 - `runtime.integrations.admission`はEngineの接続の受付制御なので、パッケージのバックグラウンド処理は、同じ接続でのユーザー自身の要求を待ちます。`withProvider(provider, connectionId, mode)`は、同じパッケージの統合機能で作ったプロバイダーを包みます。`run(connectionId, mode, operation)`は1回の試行を実行し、`tryBackground(connectionId)`は接続が使われていないときにバックグラウンド枠を取得します。`isFailure(error)`はEngineのビジー状態や拒否のエラーを識別します。枠を予約するだけなので、権限は必要ありません。

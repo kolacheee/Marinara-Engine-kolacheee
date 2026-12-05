@@ -10,7 +10,7 @@ Game Mode와 **Animate illustration**(삽화 애니메이션 만들기)은 항�
 
 ## 동영상 서비스 설정하기
 
-1. **Library → Connections**(라이브러리 → 연결)를 열고 **Add connection**(연결 추가)을 클릭하세요. 서비스 목록이 열립니다.
+1. **Library → Connections**(라이브러리 → 연결)를 열고 **New connection**(새 연결)을 클릭하세요(휴대폰에서는 **New**). 서비스 목록이 열립니다.
 2. **Video**(동영상) 탭을 열고 서비스를 고르세요. 서비스 목록은 아래에 있습니다.
 3. 클라우드 서비스라면 API 키를 붙여넣으세요. 로컬 ComfyUI에는 필요 없습니다. SwarmUI는 서버에 계정이 필요한 경우에만 Swarm Auth Token이 필요합니다.
 4. **Connect**(연결)를 클릭한 다음 모델을 고르거나 기본값을 그대로 두세요. NanoGPT에는 기본값이 없으므로 목록에서 하나를 고르세요. ComfyUI는 워크플로가 `%model%`을 쓰지 않는 한 모델을 비워 두세요. SwarmUI에서는 모델이 선택 사항입니다.
@@ -37,7 +37,7 @@ Game Mode와 **Animate illustration**(삽화 애니메이션 만들기)은 항�
 
 ### 기본 동영상 모델로 지정하기
 
-채팅에 자체 동영상 모델이 없을 때 쓸 모델을 정하려면 **Connections** 패널 맨 위의 **Defaults**(기본값) 아래에서 **Video** 작업을 설정하세요. Chat Settings(채팅 설정)에는 이 값이 **Default video provider**(기본 동영상 연결)로 표시됩니다. 채팅 모델도 기본값도 없으면 동영상 동작을 할 때 모델을 고르라는 경고가 표시됩니다.
+채팅에 자체 동영상 모델이 없을 때 쓸 모델을 지정하려면 **Jobs**(작업) 페이지(**Connections** 페이지의 **Main model**(메인 모델) 아래 **Jobs ›**(작업 ›))에서 **Video** 작업을 설정하세요. 채팅 설정에는 **Default video provider**(기본 동영상 연결)로 표시됩니다. 채팅 모델도 기본값도 없으면 동영상 작업 시 모델을 고르라는 경고가 나옵니다.
 
 ### 동영상 프롬프트 지시문
 
@@ -71,7 +71,7 @@ Marinara 서버에 이미 공개 주소가 있다면 대신 환경 변수를 설
 
 ## Gallery에서 동영상 만들기
 
-Roleplay와 Game Mode 채팅은 Gallery에서 장면 동영상을 만들 수 있습니다. **Chat Settings**를 열고 **Gallery**를 펼치세요. Gallery에는 **Images**(이미지) 탭과 **Videos**(동영상) 탭이 있고, 각각 개수가 표시됩니다.
+Roleplay와 Game Mode 채팅은 Gallery에서 장면 동영상을 만들 수 있습니다. **Chat settings**를 열고 **Gallery**를 펼치세요. Gallery에는 **Images**(이미지) 탭과 **Videos**(동영상) 탭이 있고, 각각 개수가 표시됩니다.
 
 ### Roleplay에서
 
@@ -146,7 +146,7 @@ Atlas Cloud 모델이 모두 같은 설정을 받는 것은 아닙니다. Marina
 
 ## Game Assets에서 동영상 만들기
 
-Game Mode에는 장면 동영상을 만드는 곳이 하나 더 있습니다. 바로 **Game Assets**(게임 에셋)입니다. 채팅 오른쪽 위 근처에 있는 폴더 버튼을 클릭하세요. 컴퓨터에서는 창으로, 휴대폰에서는 화면 너비의 패널로 열립니다. Chat Settings 안으로 옮겼다면 그곳의 **Game Assets** 섹션을 여세요.
+Game Mode에는 장면 동영상을 만드는 곳이 하나 더 있습니다. 바로 **Game Assets**(게임 에셋)입니다. 채팅 오른쪽 위 근처에 있는 폴더 버튼을 클릭하세요. 컴퓨터에서는 창으로, 휴대폰에서는 화면 너비의 패널로 열립니다. Chat settings 안으로 옮겼다면 그곳의 **Game Assets** 섹션을 여세요.
 
 1. **Game Assets**를 여세요.
 2. **Generate video**(영상 생성) 버튼("Generate a scene video from the latest illustration")을 클릭하세요.
@@ -156,12 +156,12 @@ Game Mode에는 장면 동영상을 만드는 곳이 하나 더 있습니다. �
 
 ## 채팅에 쓸 동영상 모델 고르기
 
-채팅마다 **Chat Settings → Agents → Scene Videos**(채팅 설정 → 에이전트 → 장면 비디오)에서 쓸 동영상 모델을 따로 고릅니다.
+채팅마다 **Chat settings → Agents → Scene Videos**(채팅 설정 → 에이전트 → 장면 비디오)에서 쓸 동영상 모델을 따로 고릅니다.
 
 - **Roleplay**에는 **Scene Videos** 카드("Generate manual MP4 scene videos from gallery images")가 표시됩니다. 컨트롤은 동영상 모델 목록 하나뿐입니다.
 - **Game Mode**에는 컨트롤이 더 많은 **Scene Videos** 카드("Generate MP4 scene videos from game illustrations")가 표시됩니다. 동영상 모델 목록에서 모델을 고릅니다. **Game Video Prompt**(게임 동영상 프롬프트)는 그림을 어떻게 움직이게 만들지 정하는 틀입니다. 내장 기본값은 **Cinematic Scene Video**입니다. **Edit Video Prompt Presets**(동영상 프롬프트 프리셋 편집)로 이 채팅에서 쓸 내 사본을 추가하고 편집합니다.
 
-**Game Video Prompt**는 Game Mode에서 Gallery와 Game Assets의 수동 동영상을 정합니다. Roleplay Gallery 애니메이션은 대신 **Roleplay Gallery Animation Director**를 씁니다. Storyboard 에이전트에는 자체 기본값인 **Storyboard Video Prompt**(스토리보드 동영상 프롬프트)가 있습니다. 채팅마다 **Chat Settings → Agents → Storyboards**(채팅 설정 → 에이전트 → 스토리보드)에서 이 값을 덮어쓸 수 있습니다. 초기화하면 Storyboard 에이전트의 기본값으로 돌아갑니다.
+**Game Video Prompt**는 Game Mode에서 Gallery와 Game Assets의 수동 동영상을 정합니다. Roleplay Gallery 애니메이션은 대신 **Roleplay Gallery Animation Director**를 씁니다. Storyboard 에이전트에는 자체 기본값인 **Storyboard Video Prompt**(스토리보드 동영상 프롬프트)가 있습니다. 채팅마다 **Chat settings → Agents → Storyboards**(채팅 설정 → 에이전트 → 스토리보드)에서 이 값을 덮어쓸 수 있습니다. 초기화하면 Storyboard 에이전트의 기본값으로 돌아갑니다.
 
 Game Mode 채팅을 만들 때는 설정 마법사의 **Features** 단계에서 시각 생성을 켜면 동영상 모델 선택기가 나타납니다.
 
@@ -182,7 +182,7 @@ Game Mode 채팅을 만들 때는 설정 마법사의 **Features** 단계에서 
 
 ### "Choose a Video Generation connection"
 
-채팅에 동영상 모델이 없습니다. **Chat Settings → Agents → Scene Videos**를 열고 모델을 고르세요. 목록이 비어 있으면 **Connections**에서 하나를 추가하세요.
+채팅에 동영상 모델이 없습니다. **Chat settings → Agents → Scene Videos**를 열고 모델을 고르세요. 목록이 비어 있으면 **Connections**에서 하나를 추가하세요.
 
 ### "Add or generate a gallery image before generating a scene video"
 

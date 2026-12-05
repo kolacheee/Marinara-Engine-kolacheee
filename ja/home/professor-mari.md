@@ -9,11 +9,11 @@ Professor Mariは、ホーム画面に組み込まれたアシスタントです
 1. ホーム画面に移動します。ホーム画面は、チャットを開いていないときに表示されます。
 2. **Professor Mari**ウィジェットの**Ask Professor Mari**(Professor Mariに質問)をクリックするか、ホーム上部の**Professor**(プロフェッサー)をクリックします。
 
-Professor Mariは専用のタブで開きます。どの画面からでも呼び出せます。<kbd>Ctrl</kbd>+<kbd>K</kbd>を押して質問を入力し、**Ask Prof. Mari**を選びます。<kbd>Ctrl</kbd>+<kbd>J</kbd>(Macでは<kbd>⌘</kbd>+<kbd>J</kbd>)でポップアップウィンドウを開くこともできます。スマートフォンでは上部バーのタイトルをタップします。ヘッダーには、待機中は**Ready to help**、作業中は**Working on it...**と表示されます。
+Professor Mariは専用のタブで開きます。どの画面からでも呼び出せます。<kbd>Ctrl</kbd>+<kbd>K</kbd>を押して質問を入力し、**Professor Mariに聞く: 「…」**を選びます(この行には入力した内容が表示されます)。<kbd>Ctrl</kbd>+<kbd>J</kbd>(Macでは<kbd>⌘</kbd>+<kbd>J</kbd>)でポップアップウィンドウを開くこともできます。スマートフォンでは上部バーのタイトルをタップします。ヘッダーには、待機中は**Ready to help**、作業中は**Working on it...**と表示されます。
 
 メッセージはふだんの言葉で入力し、<kbd>Enter</kbd>を押します。<kbd>Shift</kbd>+<kbd>Enter</kbd>で改行します。Professor Mariの設定で**Enter sends to Professor Mari**(EnterでProfessor Mariに送信)をオフにすると、<kbd>Enter</kbd>で改行し、<kbd>Ctrl</kbd>+<kbd>Enter</kbd>か送信ボタンで送信します。このトグルはデバイスごとに保存されるので、スマートフォンではオフにし、コンピューターではオンのままにできます。最初のメッセージを送ると、**Hello World**の実績が解除されます。
 
-Professor Mariの設定はすべて、**Settings → General → Professor Mari → Open**(設定 → 一般 → Professor Mari → 開く)にあります。Searchの歯車アイコンからも開けます。コンピューターでは、**Professor Mari window**(Professor Mariのウィンドウ)の下にある**Height**(高さ)と**Width**(幅)のスライダーで、ウィンドウの大きさを変えられます。スマートフォンでは、ウィンドウが画面いっぱいに広がります。
+Professor Mariの設定はすべて、**設定 → 一般 → Professor Mari**にあります。Searchの歯車アイコンからも開けます。コンピューターでは、**Professor Mari window**(Professor Mariのウィンドウ)の下にある**Height**(高さ)と**Width**(幅)のスライダーで、ウィンドウの大きさを変えられます。スマートフォンでは、ウィンドウが画面いっぱいに広がります。
 
 ## Mariと一緒にキャラクターを作る
 
@@ -35,7 +35,7 @@ Professor Mariは、編集する前に対象を読み込みます。依頼が曖
 
 - 設定、モード、概念の説明。
 - キャラクター、ペルソナ、ロアブックの作成と編集。キャラクターカードは、AIに名前、性格、話し方を与えます。ペルソナは、自分を表すキャラクターカードです。ロアブックは、キーワードが出てきたときにAIが読む、世界の設定の集まりです。
-- キャラクターの[対話式オンボーディング](../characters/interactive-onboarding.md)の作成と、インストール済みのGame Modeルールセットに対応した[ルールセットのシート](../characters/colors-and-stats.md#ruleset-sheets)への記入。値がルールセットに合わない場合は、理由とともに拒否されます。
+- キャラクターの[プレイヤー設定](../characters/interactive-onboarding.md)の作成と、インストール済みのGame Modeルールセットに対応した[ルールセットのシート](../characters/colors-and-stats.md#ruleset-sheets)への記入。値がルールセットに合わない場合は、理由とともに拒否されます。
 - テーマ、エージェント、プロンプトプリセット、Personal Extensionの下書きの作成と編集。下書きは、コードを読んで**Library → Extensions**(ライブラリー → 拡張機能)で承認するまでオフのままです。
 - プリセット全体を置き換えずに、プリセットの1つのセクションだけをその場で編集。
 - ダウンロードできるエージェントを比較し、目的に合うものを提案します。Workspaceモードでは、エージェントの概要を読み、用意されていればトピック別ガイドも取得できます。アバターの設定など、具体的な作業について質問してください。インストールするときは**ライブラリー → エージェント**へ案内します。[ダウンロードできるエージェント一覧](../agents/built-in-agents.md)を参照してください。
@@ -53,8 +53,8 @@ Professor Mariのチャットが空のときは、出だし用のチップとし
 次の場所からProfessor Mariを開くと、編集できる下書きと、小さな**Context**(コンテキスト)チップ(メッセージ欄の上のラベル)が添えられます。チップは送信する前に外せます。
 
 - **Character**、**Persona**、**Lorebook**、**Preset**の各エディター。
-- **FAQ**の回答: **Ask Prof. Mari about this**(これについてProf. Mariに質問)。
-- Search: 結果を選んでから**Ask Prof. Mari**。
+- **FAQ**の回答: **これについてProfessor Mariに聞く**。
+- Search: 結果を選んでから**Professor Mariに聞く**(または<kbd>Ctrl</kbd>+<kbd>Enter</kbd>)。
 - **Try again**(もう一度試す)などのエラー表示: **Ask Professor Mari**。
 
 エディターを開いただけで、項目の全体がProfessor Mariに渡ることはありません。
@@ -66,8 +66,8 @@ Professor Mariのチャットが空のときは、出だし用のチップとし
 始める前に: テキスト生成用のアカウントを追加してください。[AIプロバイダーへの接続](../connections/connecting-to-a-provider.md)を参照してください。
 
 1. クリップの隣にある接続のボタンをクリックします。ボタンには、Professor Mariが使うアカウントの名前が表示されます。何も選んでいないときは**Select connection**(接続を選択)と表示されます。
-2. **Connections**(接続)の一覧から、テキスト生成のアカウントを選びます。**Built-in model**(内蔵モデル)をダウンロードしてある場合は、ここにも表示されます。
-3. 一覧のモデルをクリックすると、そのモデルを使います。モデルはアカウントに保存されるので、そのアカウントを使うほかのチャットも切り替わります。**Built-in model**には、モデルの一覧はありません。
+2. **Connections**(接続)の一覧から、テキスト生成のアカウントを選びます。内蔵モデルの**Sidecar**をダウンロードしてある場合は、ここにも表示されますが、Professor Mariがうまく働くには小さすぎます。
+3. 一覧のモデルをクリックすると、そのモデルを使います。モデルはアカウントに保存されるので、そのアカウントを使うほかのチャットも切り替わります。**Sidecar**には、モデルの一覧はありません。
 
 スマートフォンでは、アカウントをタップするとそのアカウントを使います。先にモデルを見たい場合は、行の端にある矢印をタップしてください。アカウントがまだないときは、一覧に**Add a connection**(接続を追加)と表示されます。
 
@@ -90,7 +90,7 @@ Professor Mariは何かを変更すると、すぐに保存し、回答の下に
 
 ### 確認を待つ変更
 
-保留中の変更は、保存されずに待機します。**Apply**(適用)と**Don't apply**(適用しない)が表示されます。削除には**Delete**(削除)と**Put back**(戻す)が表示されます。変更が保留されるのは、Manualモードのときと、影響の大きいファイルや依存関係への変更です([ファイルとライブラリーの保留中の変更](#held-changes-for-files-and-libraries)を参照してください)。SearchにはProfessor Mariの変更は表示されません。適用や取り消しは、Professor Mariを開いて行ってください。
+保留中の変更は、保存されずに待機します。**Apply**(適用)と**Don't apply**(適用しない)が表示されます。削除には**Delete**(削除)と**Put back**(戻す)が表示されます。変更が保留されるのは、**常に先に確認**モードのときと、影響の大きいファイルや依存関係への変更です([ファイルとライブラリーの保留中の変更](#held-changes-for-files-and-libraries)を参照してください)。SearchにはProfessor Mariの変更は表示されません。適用や取り消しは、Professor Mariを開いて行ってください。
 
 Professor Mariがキャラクター、ペルソナ、ロアブック、プリセットを作成または更新すると、結果に**Open**(開く)が表示されることがあります。これを押すと、その項目が開きます。更新の結果には、確認待ちのあいだ**Review**(確認)も表示されることがあります。
 
@@ -185,6 +185,8 @@ Professor Mariのチャットは、ふだんのチャット一覧とは別にな
 Professor Mariとの長いチャットは、最新のメッセージから開きます。上にスクロールして**Show older**(古いものを表示)をクリックすると、前のメッセージが表示され、読んでいた位置はそのまま保たれます。
 
 新しく始めるには、**New chat**(新しいチャット)をクリックするか、`/new`と入力します。先に現在のチャットが保存され、**Professor Mari's previous chat was saved.**と表示されます。
+
+キャラクターやペルソナのエディターにある**これを埋めるのを手伝って**と**Professor Mariに聞く**は、そのカード専用のProfessor Mariとのチャットを開きます。初回は新しいチャットになり、次に同じカードについて質問すると、同じチャットが戻ってきます。別のカードについての依頼が、このチャットで続くことはありません。
 
 ## Quick answers in Search
 

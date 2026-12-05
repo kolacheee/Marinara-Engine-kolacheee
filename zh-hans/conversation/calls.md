@@ -21,15 +21,15 @@ Marinara 在你的浏览器中录制麦克风或摄像头。根据下文的输�
 **开始之前：** 你需要一个至少有一个角色的 Conversation 聊天，以及一个用于撰写回复的模型账号（参见[连接 AI 服务商](../connections/connecting-to-a-provider.md)）。
 
 1. 可选：设置语音合成（参见[设置语音合成](#set-up-text-to-speech)）。没有它，每个角色都只能以文字参与通话。
-2. 打开聊天，然后打开 **Chat Settings → Agents → Calls**。
+2. 打开聊天，然后打开 **Chat settings → Agents → Calls**。
 3. 开启 **Audio/Video Calls**。聊天名称旁边会出现一个通话按钮。
 4. 开启 **Call Audio Pipeline**。没有它，任何通话都无法开始，即使你只打字或只听也一样。它还会启用麦克风。
 5. 选择一个 **Audio input mode**(音频输入模式)（见下文）。
 6. 点击 **Start call**(开始通话)。
 
-如果没有成功：如果看到 “Conversation call audio is not enabled in Chat Settings”，说明 **Call Audio Pipeline** 已关闭。它是全局设置，因此在一个聊天中开启它，就会对所有 Conversation 通话生效。
+如果没有成功：如果看到 “Conversation call audio is not enabled in Chat settings”，说明 **Call Audio Pipeline** 已关闭。它是全局设置，因此在一个聊天中开启它，就会对所有 Conversation 通话生效。
 
-对于新聊天，请先完成设置向导，然后打开该聊天的 **Chat Settings**。只有安装了 Calls，通话设置才会显示。
+对于新聊天，请先完成设置页面，然后打开该聊天的 **Chat settings**。只有安装了 Calls，通话设置才会显示。
 
 有两个开关看起来相似，但作用不同：
 
@@ -42,7 +42,7 @@ Marinara 在你的浏览器中录制麦克风或摄像头。根据下文的输�
 
 语音合成决定哪些角色能开口说话，以及使用哪种声音。完整步骤请阅读 [Text to Speech (TTS) 设置](../media/tts-setup.md)。简要步骤如下：
 
-1. 打开 **Connections**(连接)，点击 **Defaults**(任务) 框里的 **Voice**(语音) 行。
+1. 打开 **Connections**(连接)，点击 **Jobs**(任务) 页面里的 **Voice**(语音) 行。
 2. 选择一个语音模型或语音服务。选中后会开启语音合成。模型所属的账号提供密钥和地址。
 3. 点击 **Voice** 行的齿轮，打开 **Voice settings**(语音设置)。
 4. 在 **Who speaks**(谁说话) 里选择 **Shared voice**(共用声音)，或在 **Character and persona voices**(角色和人设声音) 下为角色和用户角色分别配声。为每个角色单独配声，可以让群组通话更容易听清。
@@ -96,7 +96,7 @@ Marinara 在你的浏览器中录制麦克风或摄像头。根据下文的输�
 
 ## Character Video Presence
 
-这一部分是可选的高级功能。**Character video presence** 会用角色的循环 AI 生成片段，替换静态头像方块。它默认关闭。开关位于 **Chat Settings → Agents → Calls** 中。
+这一部分是可选的高级功能。**Character video presence** 会用角色的循环 AI 生成片段，替换静态头像方块。它默认关闭。开关位于 **Chat settings → Agents → Calls** 中。
 
 **开始之前：** 在 **Connections** 中添加一个视频生成账号，并将其设为 **Default for Videos**，或每次手动选择。
 
@@ -141,7 +141,7 @@ Local Whisper 会在运行 Marinara 的电脑上把你的语音转换为文字�
 
 如果 Local Whisper 对你的语言或口音识别不佳，可以改为把语音发送到另一个语音识别服务器。只要接受 OpenAI 语音识别格式（即 `/audio/transcriptions` 地址）的服务器都可以使用，无论是你自己架设的，还是 OpenAI、Groq 等服务。
 
-1. 打开 **Connections**，点击 **Defaults** 框里 **Dictation**(听写) 行的齿轮。**Speech to text**(语音转文字) 服务器设置就在这里。未安装 Calls 时，这些设置会隐藏。
+1. 打开 **Connections**，点击 **Jobs** 页面里 **Dictation**(听写) 行的齿轮。**Speech to text**(语音转文字) 服务器设置就在这里。未安装 Calls 时，这些设置会隐藏。
 2. 输入 **Server URL**（服务器地址），例如 `http://localhost:8000/v1`。
 3. 如果服务器需要，请输入 **API key**(API 密钥)。它会加密保存，并以掩码方式显示。
 4. 输入服务器使用的 **Model**(模型) 名称。留空则发送 `whisper-1`。
@@ -175,7 +175,7 @@ Local Whisper 会在运行 Marinara 的电脑上把你的语音转换为文字�
 
 ## 通话中的命令
 
-角色在通话中使用的隐藏命令，与普通消息中的相同。每个命令都需要在 **Chat Settings → Agents → Commands** 中开启其开关，并且总开关 **Commands** 也要开启。参见[选择角色可以使用的命令](getting-started.md#choose-which-commands-a-character-can-use)。这些命令会静默运行，绝不会被说出来。
+角色在通话中使用的隐藏命令，与普通消息中的相同。每个命令都需要在 **Chat settings → Agents → Commands** 中开启其开关，并且总开关 **Commands** 也要开启。参见[选择角色可以使用的命令](getting-started.md#choose-which-commands-a-character-can-use)。这些命令会静默运行，绝不会被说出来。
 
 通话中还有两个额外功能：**Soundboard**（音效板，角色播放一段音效），以及离开或结束（角色离开通话，或为所有人结束通话）。**Notes** 和 **Influence** 只有在聊天中有连接的聊天时才会出现（参见[把 Conversation 聊天连接到 Roleplay 或 Game](../chats/connected-chats.md)）。自拍需要 **Selfie model**（参见[自拍](selfies.md)）。有些命令会在通话聊天中添加一条小记录，例如附带图片的 “sent a selfie”。
 
@@ -198,6 +198,6 @@ Local Whisper 会在运行 Marinara 的电脑上把你的语音转换为文字�
 ## 相关指南
 
 - [Text to Speech (TTS) 设置](../media/tts-setup.md)
-- [本地模型设置](../connections/local-model.md)
+- [Sidecar 设置](../connections/local-model.md)
 - [角色立绘（表情和全身）](../characters/sprites.md)
 - [Conversation 模式：入门](getting-started.md)

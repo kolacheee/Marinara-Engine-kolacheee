@@ -134,7 +134,7 @@ Définis les modes clair et sombre séparément avec `[data-theme="light"]` et `
 
 ### Jetons de thème (v1)
 
-Chacun utilise par défaut l'apparence de l'application. Le mode clair a ses propres valeurs lisibles.
+Chacun utilise par défaut l'apparence de l'application. Le mode clair a ses propres valeurs lisibles. Les styles visuels SillyTavern et Stage utilisent des couleurs de modes de chat et d'accueil plus douces (les mêmes teintes, avec environ moitié moins de couleur) pour s'accorder à ces styles ; les valeurs propres à un thème gardent la priorité.
 
 | Jeton | Utilisation |
 | -------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
@@ -143,12 +143,15 @@ Chacun utilise par défaut l'apparence de l'application. Le mode clair a ses pro
 | `--mari-font-chat`                                                                                       | Le texte des messages dans les chats Roleplay et Conversation |
 | `--mari-mode-conversation`, `--mari-mode-roleplay`, `--mari-mode-game`                                   | Les pastilles de l'accueil, les chats récents, le lanceur de nouveau chat, les surtitres des widgets de l'accueil |
 | `--mari-home-pink`, `--mari-home-violet`                                                                 | Les autres accents des widgets de l'accueil |
+| `--mari-achievement-bronze`, `-silver`, `-gold` | Les badges de succès de l'accueil par rang |
+| `--mari-achievement-collection`, `-community`, `-creation`, `-explorer`, `-milestone` | Les badges de succès de l'accueil par catégorie, quand ils n'ont pas de rang |
+| `--mari-home-star-4` | La quatrième couleur des étoiles du décor de l'accueil (les autres suivent les modes de chat et l'accent) |
 | `--mari-status-online`, `--mari-status-idle`, `--mari-status-dnd`, `--mari-status-offline`               | Les points et les libellés de présence |
 | `--mari-gauge-ok`, `--mari-gauge-warn`, `--mari-gauge-danger`                                            | Les jauges du jeu et les barres de PV. La couleur propre au widget reste prioritaire dans son état normal ; le danger utilise toujours le jeton |
 | `--mari-game-combat`, `--mari-game-combat-text`                                                          | Le bouton Combat du jeu |
 | `--mari-stage-empty-bg`                                                                                  | Le plateau du jeu avant le chargement d'une image de scène (tout `background`, dégradés compris) |
 | `--mari-scrim`                                                                                           | Le fond assombri derrière Ctrl+K |
-| `--mari-user-avatar-placeholder`                                                                         | Ton avatar quand tu n'as pas d'image (un dégradé) |
+| `--mari-user-avatar-placeholder` | Conservé pour les anciens thèmes ; un persona sans image affiche maintenant sa propre couleur (celle de son nom, ou sinon la teinte de sa fiche). Pour la remplacer, utilise `--mari-user-avatar-image` |
 | `--mari-art-saturation-1`, `--mari-art-lightness-1`, `--mari-art-saturation-2`, `--mari-art-lightness-2` | Le dégradé des cartes sans image. Chaque carte conserve sa teinte ; règle ces valeurs (en pourcentages) pour atténuer les dégradés |
 | `--mari-app-backdrop`                                                                                    | Une image ou un dégradé derrière toute l'application, dessiné une seule fois (voir ci-dessous) |
 | `--mari-accent-fx-animation`                                                                             | L'animation de Pulsation de l'accent ou du Mode RGB quand l'un est activé, sinon `none` |
@@ -285,9 +288,12 @@ les décorations de l'accueil et la palette claire ne la masquent jamais), et ap
 Conversation et Game Mode deviennent transparentes et le fond de chat d'origine s'efface. Un
 fond choisi par l'utilisateur pour un chat reste affiché au-dessus. Les panneaux conservent `--card` et
 `--sidebar` : rends-les translucides si tu veux voir l'illustration derrière eux, et utilise
-`--mari-page-veil` pour teinter les pages entières. Pour donner aux pages leur propre panneau, personnalise
-`[data-mari-part="page"]` (voir Points d'ancrage) : il contient chaque page de la Bibliothèque, les éditeurs, les Réglages et la Documentation, donc
-Lorebooks reçoit le même panneau que Personnages. Au-dessus d'une image de fond, chaque page entière repose aussi sur une feuille presque opaque de ton `--background` (`--mari-page-floor`, 94 % par défaut), pour que les longues listes et les éditeurs restent lisibles. Donne à `--mari-page-floor` une autre couleur, ou `transparent` pour laisser passer davantage l'image. Un thème qui stylise `[data-mari-part="page"]` avec `!important` remplace cette feuille par son propre panneau.
+`--mari-page-veil` pour teinter les pages entières. Au-dessus d'une image de fond, chaque page entière repose aussi sur une feuille presque opaque
+teintée de ton `--background` (`--mari-page-floor`, 94 % par défaut), pour que les longues listes et les éditeurs restent
+lisibles ; donne à `--mari-page-floor` une autre couleur, ou `transparent` pour laisser passer davantage l'image. Pour
+donner aux pages leur propre panneau, personnalise `[data-mari-part="page"]` (voir Points d'ancrage) : il contient chaque page de la Bibliothèque,
+les éditeurs, les Réglages et la Documentation, donc Lorebooks reçoit le même panneau que Personnages. Un thème qui stylise
+ce point d'ancrage avec `!important` remplace cette feuille par son propre panneau.
 
 | Jeton | Valeur par défaut |
 | -------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

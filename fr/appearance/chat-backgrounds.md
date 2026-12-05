@@ -28,12 +28,13 @@ La bibliothèque mélange les images que tu as téléversées ou qu'Illustrator 
 
 | Étiquette | Signification |
 | --- | --- |
-| **My upload** | Une image que tu as téléversée. Tu peux la renommer, la taguer et la supprimer. |
-| **Game asset** | Un visuel intégré. Il est en lecture seule : ni renommage, ni tags, ni suppression. |
+| **Mon téléversement** | Une image que tu as téléversée ou qu'Illustrator a peinte. Tu peux la renommer, lui ajouter des tags et la supprimer. |
+| **Intégré** | L'une des images que Marinara ajoute à ta bibliothèque au premier démarrage (Black, ancient_library, city_night et les autres). Tu peux la renommer, lui ajouter des tags et la supprimer comme les tiennes. |
+| **Ressource de jeu** | Une illustration provenant des packs de ressources de jeu. Elle est en lecture seule : pas de renommage, de tags ni de suppression. |
 
-Les boutons **Filter by source** (filtrer par source), **All sources**, **My uploads** et **Game assets**, indiquent combien d'images chacun contient.
+Les choix de **Filtrer par source**, **Toutes les sources**, **Mes téléversements**, **Images intégrées** et **Ressources du jeu**, indiquent le nombre d'images de chaque source.
 
-<a id="import-a-background"></a>
+Dans le sélecteur du chat, toucher une image ou cliquer dessus l'utilise dans ce chat ; il n'y a pas de bouton séparé pour cela.
 
 ### Importer un arrière-plan
 
@@ -82,8 +83,6 @@ Seules les images **My upload** peuvent être taguées.
 3. Appuie sur <kbd>Enter</kbd> ou clique sur **Add**.
 
 Pour retirer un tag, clique dessus pendant la modification des tags.
-
-<a id="download-a-background"></a>
 
 Les tags sont en minuscules et peuvent contenir des lettres, des chiffres, des espaces, des traits d'union et des tirets bas, avec une limite de 40 caractères chacun.
 

@@ -135,9 +135,9 @@ Chaque ligne de PNJ permet aussi de téléverser ou de remplacer le portrait, de
 
 ## Les modes de Game Master
 
-Tu choisis qui mène la partie dans l'assistant de configuration, à l'étape **Party** (équipe), sous **Game Master Mode** (mode du Game Master). Le mode se règle au moment de créer la partie.
+Tu choisis qui mène la partie sur la page de configuration, sous **Équipe**, dans le champ **GM**. Le mode se règle au moment de créer la partie.
 
-- **Standalone GM** (par défaut) : Marinara construit un GM pour toi. L'assistant le décrit ainsi : "A snarky narrator running the show". Aucune fiche de personnage n'est nécessaire.
+- **Standalone GM** (par défaut) : Marinara construit un GM pour toi. La page de configuration le décrit ainsi : "A snarky narrator running the show". Aucune fiche de personnage n'est nécessaire.
 - **Character GM** : l'une de tes propres fiches de personnage sert de GM. Le modèle joue ce personnage tout en menant la partie. Choisis-le pour une voix de narrateur bien précise.
 
 Pour une première partie, prends **Standalone GM**.

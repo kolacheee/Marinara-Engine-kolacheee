@@ -30,7 +30,7 @@ Define cada uno con el campo de color, o escribe un valor:
 linear-gradient(90deg, #f59e0b, #ef4444)
 ```
 
-Los **Other names** (Otros nombres), apodos, nombres completos o títulos, como `Clark Kent, Kal-El, Mr. Kent`, están en la pestaña **Metadata** (Metadatos), en **Name** (Nombre). En los chats de Roleplay reciben el color del nombre en los mensajes, igual que el nombre principal. Actívalo por chat: **Color Character Names in Text** (Colorear los nombres de los personajes en el texto) en **Chat Settings → Characters** (Ajustes del chat → Personajes), y **Color Persona Name in Text** (Colorear el nombre de la persona en el texto) en **Chat Settings → Persona** (Ajustes del chat → Persona).
+Los **Otros nombres**, apodos, nombres completos o títulos, como `Clark Kent, Kal-El, Mr. Kent`, están en la pestaña **Metadatos**, en **Nombre**. En los chats de Roleplay reciben el color del nombre en los mensajes, igual que el nombre principal. Actívalo por chat: **Colorear los nombres de personajes en el texto** en **Ajustes del chat → Personajes**, y **Colorear el nombre de la persona en el texto** en **Ajustes del chat → Persona**.
 
 Para cambiar la transparencia, usa **Settings → Roleplay → Roleplay Messages → Roleplay Messages Background Opacity** (Configuración → Roleplay → Mensajes de Roleplay → Opacidad del fondo de los mensajes de Roleplay).
 
@@ -40,11 +40,10 @@ Con **Apply preset colors** (Aplicar colores del preset) activado, el color de f
 
 Los puntos de personalización del fondo de los temas personalizados y el CSS de la tarjeta pueden seguir anulando el estilo de las burbujas de la app.
 
-<a id="where-your-colors-show"></a>
-
 ### Dónde se muestran tus colores
 
 - El color del nombre da color al nombre visible en los mensajes del chat. Para un personaje, también da color al nombre en la lista de chats. Para una persona, también da color al nombre en los selectores de persona.
+- Una persona sin imagen muestra su inicial sobre el mismo color en todas partes: el color de su nombre si tiene uno; de lo contrario, un color elegido para esa persona que nunca cambia. Sus mensajes del chat, su fila en **Ajustes del chat → Persona**, el botón de persona junto al cuadro de mensaje, la vista previa de **Colores** y su tarjeta en **Biblioteca → Personas** usan el mismo. Configura **Color del nombre** para elegirlo tú.
 - El color del diálogo da color al texto dentro de las comillas de diálogo, tanto con comillas rectas como con otros estilos de comillas. También puedes poner este texto en negrita en **Settings** (Configuración). Los chats de Conversation no lo usan.
 - El color del cuadro del mensaje define el fondo de las burbujas de mensaje de ese personaje o persona en los chats de Roleplay. Los chats de Conversation y de Game no lo usan.
 
@@ -74,8 +73,6 @@ La pestaña **Stats** de una persona tiene dos bloques separados, cada uno con s
 - **Persona Status Bars** (Barras de estado de la persona), que se activan con **Enable Persona Stats** (Activar estadísticas de la persona), siguen necesidades físicas y mentales. Las barras iniciales son Satiety, Energy, Hygiene y Mood, cada una en 100 de 100. En **Status Bars**, cada barra tiene un nombre, un valor actual, un máximo y un color. Haz clic en **Add** para crear una y en la X para quitar una.
 - **Enable Roleplay Stats** (Activar Estadísticas de Roleplay) funciona como en una tarjeta de personaje. Le da a tu persona **Pools** (que empiezan con HP y MP en 100 de 100) y **Attributes** (que empiezan con STR, DEX, CON, INT, WIS y CHA en 10).
 
-<a id="mrpg-picks-on-a-card"></a>
-
 ### Elecciones MRPG en una tarjeta
 
 Ambas pestañas **Stats** tienen una sección **Game Mode** con un bloque **MRPG**, para partidas con clases MRPG (todas las partidas nuevas). Cada partida genera de nuevo las estadísticas MRPG de cada personaje, por lo que la tarjeta no contiene números, solo tres elecciones. Un asistente guiado las pide paso a paso:
@@ -91,8 +88,6 @@ Las elecciones fuertes y débiles inclinan el crecimiento oculto del personaje e
 
 Las **Roleplay Stats** (Estadísticas de Roleplay) debajo del bloque son las reservas y los atributos descritos arriba. Los chats de Roleplay y las partidas Legacy los usan. Una partida MRPG usa el bloque MRPG en su lugar y nunca crea una ficha a partir de ellos.
 
-<a id="game-mode-icon"></a>
-
 ### Icono de Game Mode
 
 Ambas pestañas **Stats** tienen un bloque **Game Mode Icon** (Icono de Game Mode). Define la imagen de la ficha redonda de este personaje o persona en el tablero durante un combate de Game Mode. Una ficha pequeña junto a las opciones muestra lo que dibujará el tablero.
@@ -102,8 +97,6 @@ Ambas pestañas **Stats** tienen un bloque **Game Mode Icon** (Icono de Game Mod
 - **Initials** (Iniciales) muestra siempre las iniciales, incluso con un avatar.
 
 La misma imagen se muestra para este personaje en los demás estilos de combate. Si borras la imagen elegida de la galería, el bloque lo indica. Elige otra o vuelve a **Avatar**.
-
-<a id="ruleset-sheets"></a>
 
 ### Fichas de conjuntos de reglas
 
@@ -125,8 +118,6 @@ Algunos conjuntos de reglas incluyen conjuros, ataques y rasgos ya preparados. L
 Una ficha de un conjunto de reglas que no tienes instalado se conserva. Se muestra como una sola línea con un botón **Remove** (Quitar), nunca se envía a la IA, vuelve a ser editable cuando instalas ese conjunto de reglas y viaja con la tarjeta cuando la exportas. Una ficha de un conjunto de reglas instalado que esta versión no puede leer, como una guardada por una versión más reciente, también se conserva tal cual. Su entrada solo ofrece **Remove this sheet** (Quitar esta ficha), así que una ficha nueva nunca puede sobrescribirla por accidente. Cada ficha tiene un límite de 64 KB.
 
 Las fichas de conjuntos de reglas son independientes de **Enable Roleplay Stats** (Activar Estadísticas de Roleplay). Una partida con las reglas propias de Marinara las ignora. Una partida con un conjunto de reglas usa la ficha en lugar de los Attributes de arriba para sus pruebas.
-
-<a id="how-agents-update-your-stats"></a>
 
 ## Cómo los agentes actualizan tus estadísticas
 

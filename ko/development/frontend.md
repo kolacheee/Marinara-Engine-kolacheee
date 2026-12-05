@@ -322,6 +322,8 @@ AI 게임 마스터(GM) 화면입니다. chat 폴더가 아니라 `components/ga
 | `about-me-viewer` | `AboutMeViewerModal` | Conversation 모드의 About Me 보기 |
 | `scene-prompt-preferences` | `ScenePromptPreferencesModal` | 장면 프롬프트 선호 설정 |
 
+모달을 쓸지 판단하는 기준: 설정과 편집기는 항상 인라인으로 표시하며 모달에 넣지 않습니다. 허용되는 소수의 일회성 창은 `DESIGN.md`의 Windows (modals and popovers) 절에 나열되어 있습니다.
+
 창의 공통 규칙은 이렇습니다. 모든 창은 `{ open, onClose }`를 받고, 내용을 `Modal` 기본 컴포넌트로 감싸고, API 호출에는 뮤테이션을 쓰고, `mutation.isPending`으로 로딩 상태를 표시합니다.
 
 ### 패널 시스템(`components/panels/`)

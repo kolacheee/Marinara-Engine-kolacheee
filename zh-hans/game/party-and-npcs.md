@@ -38,8 +38,6 @@
 
 新角色可能会显示“Character data will populate as the story progresses.”人物卡会随着游戏推进逐渐补全。
 
-<a id="edit-a-sheet-by-hand"></a>
-
 ### 手动编辑人物卡
 
 **Retry**(重试)、**Save Sheet**(保存人物卡) 和 **Cancel**(取消) 只有在你点击 **Edit card**(编辑人物卡) 之后才会出现。
@@ -53,8 +51,6 @@
 3. 点击 **Save Sheet**。点击 **Cancel** 则放弃修改。
 
 想让 AI 重新生成人物卡，就在编辑时点击 **Retry**。它会参考角色本身和当前的游戏历史，并向你的模型发送一次请求。它生成的是一份草稿：“new sheet draft is ready. Review it, then save to apply.”检查草稿，然后点击 **Save Sheet**。剧情让一个角色变化很大之后，适合用它。在窄屏上，这个按钮只显示一个图标。
-
-<a id="the-ruleset-sheet"></a>
 
 ### 规则集人物卡
 
@@ -135,9 +131,9 @@ GM 会随着故事推进添加、移除和转交物品，并说明由谁携带�
 
 ## 游戏主持人模式
 
-游戏由谁来主持，在设置向导的 **Party**(队伍) 这一步、**Game Master Mode**(游戏主持人模式) 下面选择。模式在创建游戏时设定。
+在设置页的 **队伍** 下，用 **游戏主持人** 字段选择谁来主持游戏。模式在创建游戏时确定。
 
-- **Standalone GM**：默认选项。Marinara 会替你搭一个 GM。向导里对它的描述是“A snarky narrator running the show”。不需要角色卡。
+- **Standalone GM**：默认选项。Marinara 会替你搭一个 GM。设置页里对它的描述是“A snarky narrator running the show”。不需要角色卡。
 - **Character GM**：用你自己的一张角色卡当 GM。模型会扮演这个角色，同时主持游戏。想要某种特定的叙述口吻时选它。
 
 如果这是你的第一局游戏，就用 **Standalone GM**。

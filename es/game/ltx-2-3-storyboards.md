@@ -2,7 +2,7 @@
 
 Esta guía conecta un flujo de trabajo local de imagen a video de LTX 2.3 en ComfyUI con los Storyboards (secuencias de viñetas) de Game Mode, para que cada fotograma del storyboard se convierta en un clip de video corto. Es una configuración avanzada para jugadores con una GPU local y ComfyUI. Algunos jugadores lo llaman Story Mode. En Marinara los controles se llaman **Game Mode** y **Storyboards**.
 
-La configuración se desarrolló con imágenes de primer fotograma de **Krea 2** y el Image Style **Z-Image Turbo Narrative**. Otras cuentas de imagen deberían funcionar si aceptan prompts (instrucciones enviadas a la IA) de escena descriptivos en lenguaje natural. El video de LTX se renderiza localmente en ComfyUI. Que la imagen del primer fotograma sea local o alojada depende de la cuenta de imagen que elijas.
+La configuración se desarrolló con imágenes de primer fotograma de **Krea 2** y el Estilo de imagen **Z-Image Turbo Narrative**. Otras cuentas de imagen deberían funcionar si aceptan prompts (instrucciones enviadas a la IA) de escena descriptivos en lenguaje natural. El video de LTX se renderiza localmente en ComfyUI. Que la imagen del primer fotograma sea local o alojada depende de la cuenta de imagen que elijas.
 
 La ruta completa tiene estos pasos:
 
@@ -22,7 +22,7 @@ Necesitas:
 2. Una GPU con suficiente VRAM (la memoria de tu tarjeta gráfica). Una tarjeta de 8 GB puede servir para una primera prueba a 480p con un keyframe (fotograma clave).
 3. El flujo de trabajo editable `ltx-director-simple`, o un grafo equivalente de imagen a video de LTX 2.3 que se complete en ComfyUI, y su exportación en formato API `ltx-director-simple-api`.
 4. Una cuenta de imagen en Marinara para las ilustraciones del primer fotograma.
-5. El agente **Storyboard**, descargado desde **Library → Agents** (Biblioteca → Agentes) y activado para la partida en **Chat Settings → Agents** (Ajustes del chat → Agentes). Consulta [Guía del agente Storyboard](storyboard.md).
+5. El agente **Storyboard**, descargado desde **Library → Agents** (Biblioteca → Agentes) y activado para la partida en **Ajustes del chat → Agentes**. Consulta [Guía del agente Storyboard](storyboard.md).
 
 El flujo de trabajo editable y su exportación API son archivos distintos. Abre `ltx-director-simple` en ComfyUI, instala cada nodo personalizado que ComfyUI Manager indique que falta y prueba el grafo ahí. Importa `ltx-director-simple-api` en Marinara. Después de cada cambio de nodo o de modelo, vuelve a exportar el grafo en formato API y reemplaza el JSON de la cuenta de Marinara. No pegues en Marinara el flujo de trabajo normal del editor visual.
 
@@ -95,7 +95,7 @@ Una prueba de conexión solo de texto no puede poner a prueba `%reference_image_
 
 ## Configura el chat de Game Mode
 
-Abre el chat de Game Mode y luego **Chat Settings → Agents**. Primero activa **Enable Agents** (Activar agentes) y **Enable Storyboards** (Activar storyboards). La presentación Storyboard Optimized del asistente de configuración no activa el agente.
+Abre el chat de Game Mode y luego **Ajustes del chat → Agentes**. Primero activa **Activar agentes** y **Activar storyboards**. La presentación Storyboard Optimized de la página de configuración no activa el agente.
 
 ### Illustrator
 
@@ -103,8 +103,8 @@ Abre el chat de Game Mode y luego **Chat Settings → Agents**. Primero activa *
 | --- | --- |
 | **Game Illustrator** | On |
 | **Image model** | **Krea 2** |
-| **Image Style** | **Z-Image Turbo Narrative** |
-| **Use Campaign Art Style** | Off |
+| **Estilo de imagen** | **Z-Image Turbo Narrative** |
+| **Usar el estilo artístico de la campaña** | Off |
 | **Attach Card Appearance** | Off |
 | **Send Avatar References** | Off para este flujo de trabajo probado |
 
@@ -127,22 +127,22 @@ El primer fotograma afecta mucho a la calidad de la animación. Debería mostrar
 
 | Ajuste | Valor de partida recomendado |
 | --- | --- |
-| **Automatic Storyboard Illustrations** | On |
-| **Automatic Storyboard Animations** | On |
-| **Use NovelAI Character Prompts** | Off |
-| **Keyframes per Turn** | 3 normalmente. Empieza con 1 para la primera prueba con 8 GB de VRAM. |
-| **Animation Clip Duration** | 5 segundos |
+| **Ilustraciones automáticas de storyboard** | On |
+| **Animaciones automáticas de storyboard** | On |
+| **Usar prompts de personaje de NovelAI** | Off |
+| **Fotogramas clave por turno** | 3 normalmente. Empieza con 1 para la primera prueba con 8 GB de VRAM. |
+| **Duración del clip de animación** | 5 segundos |
 | **Viewer Display** | Floating mientras haces pruebas |
 | **Illustration Planner** | **Still Keyframes** (la alternativa para los turnos sin video) |
 | **Animation Planner** | **LTX Simple Image-to-Video** |
-| **Use Storyboard Template** | On |
+| **Usar la plantilla del storyboard** | On |
 | **Storyboard Illustration Prompt** | **Storyboard First Frame** |
 | **Storyboard Video Prompt** | **Narration Passthrough** |
 
 - **LTX Simple Image-to-Video** es el planner recomendado. Planea un primer fotograma listo para animar y un prompt de movimiento directo de 4 a 8 frases, con una acción principal, un comportamiento de cámara, un movimiento contenido a su alrededor y audio relevante o un breve diálogo.
 - **LTX Director Storyboard** es una opción avanzada con una dirección más detallada que tiene en cuenta la duración y con reglas de continuidad. Pruébalo cuando la ruta simple sea estable, o cuando un clip más largo necesite más fases conectadas. Ambos usan el mismo contrato `%prompt%`.
 - Con las animaciones activadas, **LTX Simple Image-to-Video** escribe ambas salidas: un `imagePrompt` para Krea y un `narrationBeat` para LTX. **Still Keyframes** solo se usa para los turnos sin videos.
-- **Storyboard First Frame** envía a Krea la escena completa del primer fotograma que el planner escribió en lenguaje natural, sin título de fotograma clave, etiquetas de prompt, notas de apariencia repetidas ni dirección artística de la campaña. Mantén **Use Storyboard Template** en On para que se aplique.
+- **Storyboard First Frame** envía a Krea la escena completa del primer fotograma que el planner escribió en lenguaje natural, sin título de fotograma clave, etiquetas de prompt, notas de apariencia repetidas ni dirección artística de la campaña. Mantén **Usar la plantilla del storyboard** en On para que se aplique.
 - **Narration Passthrough** pasa el `narrationBeat` terminado del planner a través del contrato del prompt de video sin otro resumen de la escena.
 
 Cada fotograma clave crea una tarea de imagen de Krea y una tarea de video local de LTX, así que tres fotogramas clave lanzan tres renders de imagen y tres renders de video.
@@ -151,13 +151,13 @@ Cada fotograma clave crea una tarea de imagen de Krea y una tarea de video local
 
 Usa un turno de GM completado con una acción visual obvia, como abrir una puerta, mirar hacia un sonido o decir una línea corta.
 
-1. Para la comprobación más rápida con poca VRAM, ajusta **Keyframes per Turn** a 1 y deja **Animation Clip Duration** en 5 segundos.
+1. Para la comprobación más rápida con poca VRAM, ajusta **Fotogramas clave por turno** a 1 y deja **Duración del clip de animación** en 5 segundos.
 2. Activa ambos ajustes automáticos de Storyboard después de que el turno de GM esté completo.
-3. Abre **Chat Settings → Gallery** y selecciona **Create storyboard** (Crear storyboard). Esto inicia la ruta completa de ilustración y animación sin esperar a otro turno.
+3. Abre **Ajustes del chat → Galería** y selecciona **Create storyboard** (Crear storyboard). Esto inicia la ruta completa de ilustración y animación sin esperar a otro turno.
 4. Si la revisión de prompts está activada, revisa el prompt del primer fotograma antes de enviarlo.
 5. Comprueba que el primer fotograma es una pose de partida físicamente útil.
 6. Espera al render del primer fotograma y luego al clip de ComfyUI.
-7. Cuando la ruta manual funcione, vuelve a poner **Keyframes per Turn** en 3 y deja ambos ajustes automáticos activados.
+7. Cuando la ruta manual funcione, vuelve a poner **Fotogramas clave por turno** en 3 y deja ambos ajustes automáticos activados.
 
 Usa el visor **Floating** durante la configuración para poder inspeccionar cada imagen y cada clip. Cambia a **Background** más adelante si quieres el contenido multimedia del Storyboard en la escena de Game.
 
@@ -195,7 +195,7 @@ El flujo de trabajo API no coincide con el grafo instalado. Busca un nodo borrad
 
 ### Las imágenes se crean pero los videos no
 
-Revisa **Automatic Storyboard Animations** y el **Video model** de Game Mode. Las animaciones necesitan tanto la ilustración del primer fotograma como una cuenta de video seleccionada.
+Revisa **Animaciones automáticas de storyboard** y el **Video model** de Game Mode. Las animaciones necesitan tanto la ilustración del primer fotograma como una cuenta de video seleccionada.
 
 ### LTX no recibe imagen de partida
 

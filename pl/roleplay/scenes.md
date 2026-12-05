@@ -14,7 +14,7 @@ Zanim zaczniesz: otwórz czat Conversation, w którym jest już trochę wiadomo�
 2. Naciśnij <kbd>Enter</kbd>. Otwiera się okno **Scene Prompt Setup** (konfiguracja promptu sceny).
 3. Jeśli widzisz **Scene persona** (persona sceny), wybierz, w kogo się wcielasz. **Use the Conversation persona** (użycie persony z czatu Conversation) zachowuje personę z czatu Conversation.
 4. Jeśli widzisz **Scene characters** (postacie sceny), zostaw włączone **Let the scene planner choose characters** (wybór postaci przez planistę sceny), żeby Marinara wybrała je sama. Możesz też to wyłączyć i wybrać co najmniej jedną postać.
-5. Wybierz **Prompt preset** (preset promptu). Zostaw **None** (brak), żeby użyć presetu z twojego domyślnego [profilu ustawień](../chats/settings-profiles.md#choosing-the-default-profile) Roleplay. Marinara zapamiętuje ten wybór dla kolejnej sceny.
+5. Wybierz **Prompt preset** (preset promptu). Zostaw **None** (brak), żeby użyć presetu z twojej domyślnej [konfiguracji czatu](../chats/settings-profiles.md#choosing-the-default-chat-setup) Roleplay. Marinara zapamiętuje ten wybór dla kolejnej sceny.
 6. W sekcji **POV** wybierz sposób narracji: **First Person**, **Second Person** albo **Third Person**.
 7. W sekcji **Tense** wybierz **Past**, **Present** albo **Future**.
 8. Opcjonalnie: wpisz uwagi w polu **Extra instructions** (dodatkowe wskazówki), żeby pokierować sceną.
@@ -28,10 +28,10 @@ Postać też może zaproponować scenę. Obok jej odpowiedzi pojawia się zapros
 
 Jak zaczyna się scena:
 
-- Przejmuje ustawienia z twojego domyślnego profilu ustawień Roleplay, tak jak każdy nowy czat Roleplay. [Profil ustawień](../chats/settings-profiles.md) to zapisany zestaw ustawień czatu.
+- Przejmuje ustawienia z twojej domyślnej konfiguracji czatu Roleplay, tak jak każdy nowy czat Roleplay. [Konfiguracja czatu](../chats/settings-profiles.md) to zapisany zestaw ustawień czatu.
 - Gdy plan sceny je zawiera, krótka notatka o tym, jak poprowadzić scenę, pojawia się najpierw jako wiadomość narratora, a opis sceny – jako druga wiadomość narratora. Jeśli plan nie ma takiej notatki, ten krok jest pomijany.
 - Przy jednej postaci wiadomość otwierająca jest napisana jej głosem, a wypowiadane słowa są ujęte w podwójne cudzysłowy, chyba że twoje instrukcje pisania określają inny styl.
-- W scenie grupowej początek jest zgodny z trybem grupy w profilu. Domyślny jest tryb **Merged (Narrator)** (odpowiedź scalona z narracją): jedna odpowiedź mówi głosem każdej postaci. W trybie **Individual** (osobno) wiadomość otwierającą pisze postać rozpoczynająca scenę. Zobacz [Czaty grupowe](../chats/group-chats.md#choose-who-speaks).
+- W scenie grupowej początek jest zgodny z trybem grupy w konfiguracji czatu. Domyślny jest tryb **Merged (Narrator)** (odpowiedź scalona z narracją): jedna odpowiedź mówi głosem każdej postaci. W trybie **Individual** (osobno) wiadomość otwierającą pisze postać rozpoczynająca scenę. Zobacz [Czaty grupowe](../chats/group-chats.md#choose-who-speaks).
 
 ## Użyj paska sceny
 

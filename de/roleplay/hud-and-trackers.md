@@ -6,14 +6,14 @@ Die Werte stammen von Tracker-Agenten. Ein Agent ist ein Helfer, der neben den A
 
 ## Das HUD einschalten
 
-1. Öffne **Chat Settings** (Chat-Einstellungen) über die Schieberegler-Schaltfläche im Chat.
-2. Geh zu **Agents** und schalte **Enable Agents** (Agenten aktivieren) ein.
+1. Öffne **Chat-Einstellungen** (oben rechts).
+2. Geh zu **Agents** und schalte **Agenten aktivieren** ein.
 3. Füg die Agenten aus den Listen unter dem Schalter hinzu. Für ein einfaches HUD fügst du zuerst **World State** hinzu. Für mehr kommen **Persona Stats**, **Character Tracker** oder **Quest Tracker** dazu.
 4. Schick eine Nachricht ab.
 
 Nach der Antwort erscheint der Tracker. Am Telefon siehst du die Schaltfläche **World State**. Am Computer siehst du das **Tracker Panel** oder das Fenster **Trackers** (siehe unten). Welcher Agent welches Widget füllt, steht in der Widget-Tabelle.
 
-Wenn es nicht funktioniert hat: Ist kein Tracker-Agent eingeschaltet, zeigt das HUD keine Widgets. Prüf, ob **Enable Agents** an ist.
+Wenn es nicht funktioniert hat: Ist kein Tracker-Agent eingeschaltet, zeigt das HUD keine Widgets. Prüf, ob **Agenten aktivieren** an ist.
 
 ## Wo das HUD erscheint
 
@@ -21,7 +21,7 @@ Am Telefon sind die Tracker die verschiebbaren Schaltflächen **World State** un
 
 Am Computer erscheinen dieselben Tracker an einer von zwei Stellen:
 
-- Das **Tracker Panel**: ein Seitenpanel neben deinen Nachrichten. Es ist standardmäßig an. Die Würfel-Schaltfläche in der Titelleiste von **Chat Settings** schaltet es ein und aus.
+- Das **Tracker Panel**: ein Seitenpanel neben deinen Nachrichten. Es ist standardmäßig an. Die Würfel-Schaltfläche in der Titelleiste von **Chat-Einstellungen** schaltet es ein und aus.
 - Das Fenster **Trackers**: ein verschiebbares Fenster, das die Tracker aufnimmt, wenn das Tracker Panel aus ist.
 
 Du nutzt immer nur eines von beiden. Siehe [Das Tracker Panel](#the-tracker-panel) und [Das Trackers-Fenster](#the-trackers-window).
@@ -79,7 +79,7 @@ Wenn jemand, den der Tracker als Nebencharakter geführt hat, eine eigene Charak
 
 Um einen Tracker sofort zu aktualisieren, statt auf die nächste Nachricht zu warten, klick auf die Schaltfläche mit dem Pfeil im Kreis darin. Sie lässt nur diesen Tracker für den letzten Zug erneut laufen. Der Tooltip nennt den Tracker, zum Beispiel **Re-run world state tracker only**.
 
-Damit ein Tracker nur auf deine Anforderung läuft, öffne **Chat Settings → Agents → Trackers Control** (Chat-Einstellungen → Agenten → Tracker-Steuerung) und schalte den Tracker unter **Individual tracker schedule** (Zeitplan pro Tracker) ein. Ein manueller Tracker läuft nicht nach jeder Antwort. War in einem Chat der alte Schalter **Manual Trackers** an, sind dort alle Tracker eingeschaltet.
+Damit ein Tracker nur auf deine Anforderung läuft, öffne **Chat-Einstellungen → Agenten → Tracker-Steuerung** und schalte den Tracker unter **Individual tracker schedule** (Zeitplan pro Tracker) ein. Ein manueller Tracker läuft nicht nach jeder Antwort. War in einem Chat der alte Schalter **Manual Trackers** an, sind dort alle Tracker eingeschaltet.
 
 Solange mindestens ein Tracker manuell läuft, erscheint eine Schaltfläche zum Aktualisieren: am Telefon in der HUD-Zeile, am Computer neben dem Titel des Trackers-Fensters. Klick darauf, um die manuellen Tracker für den aktuellen Zug laufen zu lassen.
 
@@ -99,7 +99,7 @@ Verschieb das Fenster an seiner Titelleiste und ändere seine Größe an den Kan
 - **Lock** (sperren): verhindert Verschieben und Größenänderungen und hält auch seine Schaltfläche fest. Die Schaltfläche öffnet das Fenster weiterhin.
 - **Close** (schließen): verkleinert es zur verschiebbaren **Trackers**-Schaltfläche.
 
-**Reset View** (Ansicht zurücksetzen) in Chat Settings löscht die gespeicherte Anordnung und wählt je nach verfügbarem Platz das ursprüngliche Fenster oder die Schaltfläche.
+**Ansicht zurücksetzen** in den Chat-Einstellungen löscht die gespeicherte Anordnung und wählt je nach verfügbarem Platz das ursprüngliche Fenster oder die Schaltfläche.
 
 Jeder Tracker hat einen aufklappbaren Abschnitt. Klick auf seine Überschrift, um ihn zu einer kleinen Vorschau zuzuklappen, und erneut, um ihn zu öffnen. Marinara merkt sich, welche du zugeklappt hast.
 
@@ -111,7 +111,7 @@ Um einem Tracker ein eigenes Fenster zu geben, klick auf die Schaltfläche zum H
 
 Das **Tracker Panel** ist ein größeres Seitenpanel mit denselben Daten. Es zeigt außerdem Porträts und Gedanken der Charaktere.
 
-1. Öffne **Chat Settings**.
+1. Öffne **Chat-Einstellungen**.
 2. Klick in der Titelleiste auf die Schaltfläche **Tracker Panel** (den Würfel) neben Anheften und Sperren. Sie bleibt hervorgehoben, solange das Panel an ist.
 3. Klick erneut darauf, um das Panel auszublenden. Am Computer erscheinen die Tracker dann im Trackers-Fenster.
 

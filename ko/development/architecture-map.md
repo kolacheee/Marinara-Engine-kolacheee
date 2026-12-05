@@ -111,6 +111,12 @@ Fastify API, 파일 네이티브 저장소, 제공자 연동을 담당합니다.
 
 - 채팅과 메시지 영속화: `packages/server/src/routes/chats.routes.ts`, `packages/server/src/services/storage/chats.storage.ts`, 공통 채팅 타입과 스키마.
 - 캐릭터와 페르소나: 캐릭터 라우트, 저장소, 스키마, 그리고 클라이언트의 캐릭터 훅과 편집기.
+  - 채팅의 플레이어는 두 라이브러리 중 한 곳에 있는 카드 ID 하나입니다(#10015). `chatPlayerCardId(chat)`으로 읽으세요. 저장된 두 필드 중
+    하나만 읽으면 안 됩니다(Characters에서 플레이하는 카드는 `personaCharacterId`, 페르소나는 `personaId`).
+    다른 라이브러리로 옮긴 카드도 원래 분류된 필드에 ID를 유지하며, 카드를 어떻게 읽을지는 `library`가 나타냅니다.
+    서버는 `resolveChatUserIdentity`로 카드를 찾고, 클라이언트는 `findChatPlayerCard`로 카드 목록에서 찾으며,
+    로어북 연결은 `lorebookLinkedToCards`로 일치 여부를 확인합니다. 쓰기에서는 `playerCardId`를 보내며,
+    서버가 카드의 라이브러리에 따라 저장합니다. 패키지는 채팅 레코드의 `player`를 읽습니다(Capability API 1.844).
 - 연결과 제공자: 연결 라우트, 저장소, 공통 제공자 상수, `services/llm`.
 - 프롬프트 프리셋, 로어북, 정규식, 사용자 지정 도구: 공통 저작 기반과 프롬프트 주입 기반.
 - 생성 전송: `packages/client/src/hooks/use-generate.ts`, `packages/server/src/routes/generate.routes.ts`, 제공자 레지스트리.

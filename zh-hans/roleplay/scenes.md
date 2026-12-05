@@ -14,7 +14,7 @@
 2. 按 <kbd>Enter</kbd>。**Scene Prompt Setup**(场景提示词设置) 会打开。
 3. 如果看到 **Scene persona**(场景用户角色)，选择由谁来扮演你。**Use the Conversation persona**(使用 Conversation 聊天的用户角色) 会沿用这段 Conversation 的用户角色。
 4. 如果看到 **Scene characters**(场景角色)，保持 **Let the scene planner choose characters**(让场景规划器选择角色) 开启，就由 Marinara 来挑。也可以关掉它，自己选择至少一个角色。
-5. 选择一个 **Prompt preset**(提示词预设)。保留 **None**(无)，就使用默认 Roleplay [设置方案](../chats/settings-profiles.md#choosing-the-default-profile)的预设。Marinara 会记住你的选择，供下一个场景使用。
+5. 选择一个 **Prompt preset**(提示词预设)。保留 **None**(无)，就使用默认 Roleplay [聊天方案](../chats/settings-profiles.md#choosing-the-default-chat-setup)的预设。Marinara 会记住你的选择，供下一个场景使用。
 6. 在 **POV**(视角) 下选择 **First Person**、**Second Person** 或 **Third Person**。
 7. 在 **Tense**(时态) 下选择 **Past**、**Present** 或 **Future**。
 8. 可选：在 **Extra instructions**(额外说明) 里写点提示，引导场景走向。
@@ -28,10 +28,10 @@
 
 场景的开场方式：
 
-- 和任何新建的 Roleplay 聊天一样，它以你的默认 Roleplay 设置方案为基础。[设置方案](../chats/settings-profiles.md)是一组保存下来的聊天设置。
+- 和任何新建的 Roleplay 聊天一样，它以你的默认 Roleplay 聊天方案为基础。[聊天方案](../chats/settings-profiles.md)是一组保存下来的聊天设置。
 - 场景规划里有的话，会先发出一条旁白消息，简短说明这个场景怎么演，再以第二条旁白消息发出场景描述。规划里没有说明时，就跳过它。
 - 只有一个角色时，开场以这个角色的口吻写成，说出口的话放在双引号里，除非你的写作指令规定了别的风格。
-- 群组场景的开场遵循方案里的群聊模式。默认是 **Merged (Narrator)**(合并叙述)：一条回复演完所有角色。在 **Individual**(各自独立) 模式下，由负责开场的角色来写。见[群聊](../chats/group-chats.md#choose-who-speaks)。
+- 群组场景的开场遵循聊天方案里的群聊模式。默认是 **Merged (Narrator)**(合并叙述)：一条回复演完所有角色。在 **Individual**(各自独立) 模式下，由负责开场的角色来写。见[群聊](../chats/group-chats.md#choose-who-speaks)。
 
 ## 使用场景操作条
 

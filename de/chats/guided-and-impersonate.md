@@ -7,7 +7,7 @@ Zwei Wege, einen Chat zu lenken. Die geführte Generierung gibt der nächsten An
 Deine Vorgabe steht außerhalb der Rolle. Sie prägt die Antwort, erscheint aber nicht als Chat-Nachricht.
 
 1. Tipp `/guided` und deine Vorgabe ins Nachrichtenfeld.
-2. Drück <kbd>Enter</kbd> oder klick auf **Send**.
+2. Klick auf **Senden** oder drück <kbd>Ctrl</kbd>+<kbd>Enter</kbd> (<kbd>Cmd</kbd>+<kbd>Enter</kbd> auf einem Mac). In Roleplay beginnt <kbd>Enter</kbd> allein eine neue Zeile, sofern **Mit Enter senden** nicht eingeschaltet ist; siehe [Mit Enter senden](sending-and-streaming.md#send-on-enter).
 
 Das Modell schreibt seine nächste Antwort in Richtung deiner Vorgabe. Zum Beispiel:
 
@@ -33,8 +33,6 @@ Deine Vorgabe bleibt danach im Feld stehen, sodass du sie anpassen und noch einm
 
 Wenn es nicht funktioniert hat: Die Schaltfläche muss **Regenerate (guided)** heißen. Steht dort nur **Regenerate**, ist die Einstellung aus oder das Feld leer.
 
-<a id="read-stored-guidance"></a>
-
 ## Stored guidance nachlesen
 
 Marinara speichert die Vorgabe, die eine Antwort geprägt hat.
@@ -51,7 +49,7 @@ Impersonate lässt das Modell deine nächste Nachricht im Tonfall deiner Persona
 Bevor du anfängst: Impersonate funktioniert nur in Roleplay-Chats. In Conversation siehst du „Impersonate is not available in Conversation mode.“ Auch in Game steht es nicht zur Verfügung.
 
 1. Tipp `/impersonate` ins Nachrichtenfeld. Wenn du willst, häng eine Vorgabe an.
-2. Drück <kbd>Enter</kbd> oder klick auf **Send**.
+2. Klick auf **Senden** oder drück <kbd>Ctrl</kbd>+<kbd>Enter</kbd> (<kbd>Cmd</kbd>+<kbd>Enter</kbd> auf einem Mac). In Roleplay beginnt <kbd>Enter</kbd> allein eine neue Zeile, sofern **Mit Enter senden** nicht eingeschaltet ist; siehe [Mit Enter senden](sending-and-streaming.md#send-on-enter).
 
 Das Modell postet eine Nutzernachricht als deine Persona. Dieses Beispiel schreibt eine Nachricht, die nach dem Wetter fragt:
 
@@ -61,7 +59,7 @@ Das Modell postet eine Nutzernachricht als deine Persona. Dieses Beispiel schrei
 
 Der kurze Alias ist `/imp`. **Regenerate** funktioniert auch bei einer Nachricht, die Impersonate geschrieben hat, sodass du eine andere Fassung bekommst.
 
-Eine gepostete Nachricht zählt als dein Zug. Agenten und Tracker laufen deshalb wie bei einer selbst getippten Nachricht, sofern **Agenten überspringen** nicht an ist. Wählst du bei eingeschaltetem **CYOA als Anweisung verwenden** eine CYOA-Option, wird direkt danach auch die Antwort des Charakters angefordert. Um den Text vorher zu lesen und zu bearbeiten, lass Impersonate stattdessen einen Entwurf schreiben.
+Eine gepostete Nachricht zählt als dein Zug. Agenten und Tracker laufen deshalb wie bei einer selbst getippten Nachricht, sofern **Agenten für diese Antwort überspringen** nicht an ist. Wählst du bei eingeschaltetem **Handlungsoptionen als Anweisung verwenden** eine CYOA-Option, wird direkt danach auch die Antwort des Charakters angefordert. Um den Text vorher zu lesen und zu bearbeiten, lass Impersonate stattdessen einen Entwurf schreiben.
 
 ### Zuerst einen Entwurf schreiben
 
@@ -69,7 +67,7 @@ Ein Entwurf landet im Nachrichtenfeld statt im Chat. Er wird nicht gespeichert, 
 
 1. Öffne in einem Roleplay-Chat **Chat-Einstellungen** und such den Abschnitt **Verkörpern**.
 2. Setz **Ergebnis senden an** auf **Nachrichtenentwurf**. Der Standard ist **Senden**.
-3. Tipp `/impersonate` und bei Bedarf eine Vorgabe und drück <kbd>Enter</kbd>.
+3. Tipp `/impersonate` und bei Bedarf eine Vorgabe und klick dann auf **Senden** oder drück <kbd>Ctrl</kbd>+<kbd>Enter</kbd>.
 
 Der Entwurf erscheint nach und nach im Nachrichtenfeld. Darüber steht währenddessen **Deine nächste Nachricht wird geschrieben…**. Klick dort auf **Stoppen** oder auf die Stoppschaltfläche im Feld, um den bisherigen Text zu behalten. Bearbeite den fertigen Text und klick auf **Senden**. Bis du ihn sendest, bietet die Zeile darüber:
 
@@ -89,26 +87,26 @@ Für eine einmalige Auswahl, ohne die Einstellung zu ändern:
 
 Mit eingeschaltetem **Schnell-Antworten** bietet das Menü neben **Senden** ebenfalls beides: **Verkörpern** folgt der Einstellung, die zweite Aktion macht das jeweils andere. Ein Entwurf kann mit leerem Feld beginnen; dann entscheidet das Modell, was du sagst.
 
-Sind **CYOA als Anweisung verwenden** und **Ergebnis senden an** unter **Nachrichtenentwurf** gewählt, schreibt ein Klick auf eine CYOA-Option einen Entwurf mit dieser Option als Vorgabe. Die Optionen bleiben sichtbar, bis du sendest.
+Sind **Handlungsoptionen als Anweisung verwenden** und **Ergebnis senden an** unter **Nachrichtenentwurf** gewählt, schreibt ein Klick auf eine CYOA-Option einen Entwurf mit dieser Option als Vorgabe. Die Optionen bleiben sichtbar, bis du sendest.
 
 ### Die Impersonate-Einstellungen
 
-Diese Einstellungen gelten für jedes `/impersonate` in all deinen Chats, in jedem Fenster und auf jedem Gerät. Öffne in einem Roleplay-Chat **Chat-Einstellungen** und such den Abschnitt **Verkörpern**. Wie du das Panel öffnest, steht in [Chat Settings](chat-settings.md).
+Diese Einstellungen gelten für jedes `/impersonate` in all deinen Chats, in jedem Fenster und auf jedem Gerät. Öffne in einem Roleplay-Chat **Chat-Einstellungen** und such den Abschnitt **Verkörpern**. Wie du das Panel öffnest, steht in [Chat-Einstellungen](chat-settings.md).
 
 | Bedienelement | Funktion |
 | --- | --- |
 | **Ergebnis senden an** | **Senden** stellt die Nachricht sofort in den Chat. **Nachrichtenentwurf** schreibt sie zum Bearbeiten und eigenen Senden ins Nachrichtenfeld. Siehe [Zuerst einen Entwurf schreiben](#write-a-draft-first). Standard: **Senden**. |
-| **Prompt Template** (Prompt-Vorlage) | Eine optionale Anweisung, die bei jedem Impersonate mitgeschickt wird. Bleibt sie leer, gilt der Prompt des Chats oder der eingebaute Standard. Sie unterstützt `{{user}}`, `{{persona_description}}` und `{{impersonate_direction}}` – Platzhalter, die Marinara durch echten Text ersetzt. Wähl **Built-in default** (eingebauter Standard), um den Standard zu lesen, **Copy built-in default to edit** (eingebauten Standard zum Bearbeiten kopieren), um eine Kopie anzulegen, **Save as** (Speichern unter), um eine Vorlage unter einem Namen zu behalten, und **Delete template** (Vorlage löschen), um eine zu entfernen. |
+| **Prompt-Vorlage** | Eine optionale Anweisung, die bei jedem Impersonate mitgeschickt wird. Bleibt sie leer, gilt der Prompt des Chats oder der eingebaute Standard. Sie unterstützt `{{user}}`, `{{persona_description}}` und `{{impersonate_direction}}` – Platzhalter, die Marinara durch echten Text ersetzt. Wähl **Built-in default** (eingebauter Standard), um den Standard zu lesen, **Standard zum Bearbeiten kopieren**, um eine Kopie anzulegen, **Save as** (Speichern unter), um eine Vorlage unter einem Namen zu behalten, und **Delete template** (Vorlage löschen), um eine zu entfernen. |
 | **Preset** | Ein Prompt-Preset nur für Impersonate-Antworten. Standard: **Use chat default** (Chat-Standard verwenden). Siehe [Presets](../prompts/presets.md). |
 | **Connection** (Verbindung) | Das Modell für Impersonate-Antworten, etwa ein günstigeres oder schnelleres. Standard: **Use chat default**. Du kannst auch **Random** (Zufall) wählen. Siehe [Verbindung zu einem KI-Anbieter herstellen](../connections/connecting-to-a-provider.md). |
-| **Agenten überspringen** | Überspringt während Impersonate die Agenten (Tracker, Lorebook-Router und ähnliche Helfer). Das hält Impersonate schnell und verhindert Änderungen am Weltzustand. Standardmäßig aus. Ein Entwurf überspringt sie immer. Siehe [Agenten](../agents/agents-overview.md). |
-| **Send Public Faces** | In Roleplay-Chats erscheint ein Charakter mit **Public Face** im Impersonate-Prompt nur mit seinem Namen und Public Face, damit deine Antwort nur berücksichtigt, was du wissen könntest. Das ersetzt alles andere, was seine Karte sendet: Beschreibung, Persönlichkeit, Hintergrundgeschichte, Aussehen, Szenario, System-Prompt, Beispieldialog, RPG-Attribute, Anweisungen nach dem Verlauf und Tiefen-Prompt. Ein Charakter mit leerem Public Face behält seine vollständige Karte. Makros, die du in ein Impersonate-Preset oder eine Prompt-Vorlage setzt, etwa `{{description}}`, senden weiterhin das, was sie benennen. **Neu generieren** behält die Einstellung bei, mit der die Nachricht geschrieben wurde. Standardmäßig aus. Siehe [Tab „Card“](../characters/creating-and-editing-characters.md#card-tab). |
-| **Use CYOA as direction** (CYOA als Vorgabe verwenden) | Ein Klick auf eine CYOA-Option (choose your own adventure, „wähle dein eigenes Abenteuer“) dient als Impersonate-Vorgabe, statt sie zu posten. Standardmäßig aus. Ist **Add CYOA choices to the message box instead of sending them** (CYOA-Auswahlmöglichkeiten ins Nachrichtenfeld einfügen, statt sie abzuschicken) unter **Settings → Chatting → Message Box** an, fügt ein Klick nur den Text in dein Nachrichtenfeld ein, und diese Einstellung hat keine Wirkung. |
+| **Agenten für diese Antwort überspringen** | Überspringt während Impersonate die Agenten (Tracker, Lorebook-Router und ähnliche Helfer). Das hält Impersonate schnell und verhindert Änderungen am Weltzustand. Standardmäßig aus. Ein Entwurf überspringt sie immer. Siehe [Agenten](../agents/agents-overview.md). |
+| **Öffentliche Zusammenfassungen senden** | In Roleplay-Chats erscheint ein Charakter mit ausgefülltem Feld **Öffentliche Zusammenfassung** im Impersonate-Prompt nur mit seinem Namen und öffentlicher Zusammenfassung, damit deine Antwort nur berücksichtigt, was du wissen könntest. Das ersetzt alles andere, was seine Karte sendet: Beschreibung, Persönlichkeit, Hintergrundgeschichte, Aussehen, Szenario, System-Prompt, Beispieldialog, RPG-Attribute, Anweisungen nach dem Verlauf und Tiefen-Prompt. Ein Charakter mit leerer öffentlicher Zusammenfassung behält seine vollständige Karte. Makros, die du in ein Impersonate-Preset oder eine Prompt-Vorlage setzt, etwa `{{description}}`, senden weiterhin das, was sie benennen. **Neu generieren** behält die Einstellung bei, mit der die Nachricht geschrieben wurde. Standardmäßig aus. Siehe [Tab „Card“](../characters/creating-and-editing-characters.md#card). |
+| **Handlungsoptionen als Anweisung verwenden** | Ein Klick auf eine CYOA-Option (choose your own adventure, „wähle dein eigenes Abenteuer“) dient als Impersonate-Vorgabe, statt sie zu posten. Standardmäßig aus. Ist **Add CYOA choices to the message box instead of sending them** (CYOA-Auswahlmöglichkeiten ins Nachrichtenfeld einfügen, statt sie abzuschicken) unter **Settings → Chatting → Message Box** an, fügt ein Klick nur den Text in dein Nachrichtenfeld ein, und diese Einstellung hat keine Wirkung. |
 
 ### Einen Prompt für einen Chat festlegen
 
 1. Tipp `/impersonate_prompt` und deinen Prompt in Anführungszeichen.
-2. Drück <kbd>Enter</kbd>.
+2. Klick auf **Senden** oder drück <kbd>Ctrl</kbd>+<kbd>Enter</kbd>.
 
 ```text
 /impersonate_prompt "You will now play as my OC:"

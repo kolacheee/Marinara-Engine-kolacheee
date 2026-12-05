@@ -2,6 +2,8 @@
 
 O **Music DJ** (DJ de música) toca música de fundo que combina com a sua cena. Este guia mostra como conectar o Spotify, o YouTube ou os seus próprios arquivos de áudio, usar o player de música e usar música no Game Mode e no Conversation.
 
+O Music DJ toca músicas que já existem. Para fazer Marinara compor músicas e efeitos sonoros novos, veja [Gerar músicas e efeitos sonoros](#generate-music-and-sound-effects).
+
 ## O que é o Music DJ
 
 O **Music DJ** é um agente opcional para download. Um agente é um ajudante que roda em segundo plano em um chat. Depois de cada resposta, ele pode ler o clima da cena e tocar uma música que combine com ela.
@@ -101,7 +103,7 @@ Tocar a partir de uma pasta fora do Game Assets exige acesso local no servidor. 
 
 Um chat ou um personagem pode ter uma pasta de música própria, para que cada história toque a sua própria trilha sonora. A pasta de um personagem toca em todos os chats em que ele é o único personagem.
 
-1. Abra o chat e depois **Chat Settings** (configurações do chat).
+1. Abra o chat e depois **Configurações do chat**.
 2. Nas configurações do **Music DJ**, com o player **Custom** selecionado, abra **Apply to** (aplicar a) e escolha onde a pasta fica salva.
 3. Clique em **Choose Folder** (escolher pasta), ou cole o caminho em **Music folder on this device** (pasta de música neste dispositivo).
 
@@ -120,7 +122,7 @@ Enquanto um chat toca a partir do Game Assets (ele não tem uma pasta própria n
 - **Use default** (usar padrão) remove a pasta deste chat. O chat passa a tocar a pasta do personagem, ou a padrão.
 - **Unlink from** (desvincular de) seguido do nome do personagem remove a pasta do personagem de todos os chats.
 
-A mesma opção **Apply to** aparece quando você adiciona o Music DJ a um chat. A pasta própria de um chat fica fora das exportações de chat, dos perfis de configurações e dos arquivos do **Export Profile** (exportar perfil). As exportações de agentes deixam de fora a pasta padrão e as pastas de personagem. Cada caminho aponta para arquivos neste servidor, então não significa nada em outro.
+A mesma opção **Apply to** aparece quando você adiciona o Music DJ a um chat. A pasta própria de um chat fica fora das exportações de chat, das configurações de chat e dos arquivos do **Export Profile** (exportar perfil). As exportações de agentes deixam de fora a pasta padrão e as pastas de personagem. Cada caminho aponta para arquivos neste servidor, então não significa nada em outro.
 
 ## Use o player de música
 
@@ -163,6 +165,10 @@ No Conversation, não é possível adicionar o Music DJ como agente. Em vez diss
 2. Ative **Music** ("Let characters play songs through the active Music Player").
 
 A partir daí, um personagem pode citar uma música para o Spotify, ou descrever uma faixa para o YouTube, e Marinara a toca pela fonte ativa. Isso funciona mesmo com o Music DJ desativado em todos os lugares. Basta o Spotify estar conectado ou uma chave do YouTube estar salva. Se o Spotify não estiver conectado ou não tiver permissão de reprodução, um comando de música do Spotify não faz nada e não mostra erro.
+
+## Gerar músicas e efeitos sonoros
+
+Marinara também pode compor músicas instrumentais e efeitos sonoros novos, sem o Music DJ. O Game Mode e o Gacha Forge criam os dois, e o recurso **Deixas sonoras** do Roleplay cria efeitos sonoros. É necessária uma conta **Música e efeitos sonoros** da ElevenLabs, SunoAPI ou de um servidor compatível próprio. Para adicionar uma, abra **Conexões → Adicionar conta** e clique em **Música**. Veja [Adicionar uma conta de músicas e efeitos sonoros](../connections/connecting-to-a-provider.md#adding-a-music--sound-effects-account) e [Efeitos sonoros e músicas gerados](../game/game-assets.md#generated-sound-effects-and-music).
 
 ## Solução de problemas
 

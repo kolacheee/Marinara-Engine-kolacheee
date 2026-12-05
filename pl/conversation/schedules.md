@@ -4,13 +4,18 @@ Wiadomości autonomiczne to wiadomości, które postać wysyła do ciebie pierws
 
 Harmonogramy są opcjonalne. Przy wyłączonych harmonogramach postacie nadal odzywają się same zależnie od swojej gadatliwości (jak często postać zaczyna rozmowę) i twojej obecności.
 
+Ile trwa "chwila":
+
+- **Z harmonogramem:** czas oczekiwania postaci zapisany w jej harmonogramie; 2 godziny, jeśli harmonogram nie podaje inaczej (trzy razy dłużej, gdy postać jest zajęta).
+- **Bez harmonogramu:** od około 30 minut dla bardzo rozmownej postaci do 6 godzin dla małomównej (gadatliwość 50 oznacza około 3 godzin oczekiwania). Przy twoim statusie **Bezczynny** czas jest krótszy: od 10 minut do 3 godzin.
+
 Skocz do: [Włącz harmonogramy](#turn-on-schedules), jeśli potrzebujesz tylko harmonogramu.
 
 ## Włącz wiadomości autonomiczne
 
 Zanim zaczniesz: otwórz czat Conversation. Nowe czaty zaczynają z tą opcją włączoną (zobacz [Tryb Conversation: pierwsze kroki](getting-started.md)).
 
-1. Otwórz **Chat Settings** (ustawienia czatu) w czacie.
+1. Otwórz **Ustawienia czatu** w czacie.
 2. Znajdź sekcję **Autonomous Messaging** (wiadomości autonomiczne).
 3. Włącz **Autonomous Messages**.
 
@@ -18,7 +23,7 @@ Jeśli to nie zadziałało: postacie milczą, gdy twoja obecność to **Do Not D
 
 ### Ustaw limit odezwań
 
-W **Chat Settings → Autonomous Messaging** pole **Chat Check-In Cap** ogranicza, ile odezwań na dobę mogą wysłać postacie w tym czacie.
+W **Ustawienia czatu → Autonomous Messaging** pole **Chat Check-In Cap** ogranicza, ile odezwań na dobę mogą wysłać postacie w tym czacie.
 
 - **Default chat ceiling (talkativeness-based)** bierze limit z gadatliwości każdej postaci (tabela niżej).
 - **Numeric value** pokazuje pole liczby. Wpisz dowolną liczbę całkowitą równą 1 lub większą. Wysokie liczby mogą oznaczać wiele żądań do modelu i powiadomień.
@@ -41,7 +46,7 @@ Postać może też mieć własny **Daily safety limit** (ustawiany w jej harmono
 
 Zanim zaczniesz: włącz **Autonomous Messages**.
 
-1. W **Chat Settings → Autonomous Messaging** włącz **Schedules** (harmonogramy). (W kreatorze nowego czatu ta sama opcja nazywa się **Generate Schedules**.) Istniejące harmonogramy pojawiają się od razu.
+1. W **Ustawienia czatu → Autonomiczne wiadomości** włącz **Harmonogramy**. (Na stronie konfiguracji nowego czatu, w **Więcej opcji**, ta sama opcja nazywa się **Generuj harmonogramy**.) Istniejące harmonogramy pojawiają się od razu.
 2. Wybierz swoją strefę czasową w polu pod spodem.
 3. Kliknij **Generate** (generuj), aby utworzyć harmonogramy dla postaci, które ich nie mają. Gdy harmonogramy już istnieją, przycisk nazywa się **Regenerate**.
 4. Poczekaj na koniec. Pojawi się wtedy lista **Edit schedules** z jednym wierszem na postać. Wiersz podaje, ile dni jest wypełnionych (na przykład **3 days scheduled**), albo **Create schedule**. Lista pokazuje się dopiero wtedy, gdy harmonogramy istnieją.
@@ -53,7 +58,7 @@ Automatyczne tygodniowe odnawianie jest wyłączone, chyba że włączysz **Rene
 
 Aplikacja próbuje odnowić harmonogram raz dla każdego czatu przy każdym wczytaniu strony aplikacji. Jeśli się to nie uda, nie próbuje ponownie, dopóki nie wczytasz strony od nowa. Kliknij **Generate**, aby spróbować jeszcze raz.
 
-Pole **Schedule generation preferences** w tym samym obszarze **Schedules** w **Chat Settings** zawiera wskazówki w wolnym tekście o tym, jak pisać harmonogramy. Obowiązuje we wszystkich czatach Conversation przy następnym generowaniu harmonogramów. Przykład:
+Pole **Schedule generation preferences** w tym samym obszarze **Schedules** w **Ustawienia czatu** zawiera wskazówki w wolnym tekście o tym, jak pisać harmonogramy. Obowiązuje we wszystkich czatach Conversation przy następnym generowaniu harmonogramów. Przykład:
 
 ```text
 Make everyone go to sleep before midnight. I work 9-5 on weekdays.
@@ -98,22 +103,24 @@ Otwórz **Schedule AI**, aby model przepisał harmonogram. Wybierz jedną opcję
 
 Jeśli to nie zadziałało: twój szkic zostaje zachowany. Nieudane wywołanie nie jest ponawiane, więc kliknij przycisk jeszcze raz. Kliknij **Stop** albo zamknij edytor, aby przerwać trwające żądanie. Jeśli edytor pokazuje **Edit generated schedule JSON**, model zwrócił tekst, którego nie dało się odczytać. Popraw tam tekst i kliknij **Apply to draft**.
 
-### Bloki dzienne
+### Codzienne aktywności
 
-Każdy dzień od poniedziałku do niedzieli ma własny wiersz. Pusty dzień pokazuje **No blocks scheduled for this day**. Każdy blok ma status, zakres czasu, taki jak `09:00-11:30`, i krótką aktywność, taką jak `at work`.
+Każdy dzień od poniedziałku do niedzieli ma własny wiersz. Pusty dzień pokazuje **Brak aktywności zaplanowanych na ten dzień.**. Każda aktywność ma status, zakres czasu, taki jak `09:00-11:30`, i krótką aktywność, taką jak `at work`.
 
-1. Kliknij **Add block** pod danym dniem.
+1. Wybierz dzień (na telefonie dotknij jego kafelka nad widokiem dnia), a potem kliknij **Dodaj aktywność** nad aktywnościami tego dnia. Strona harmonogramów otwiera się na dzisiejszym dniu, więc jego aktywności można edytować bez wybierania dnia. Nowa aktywność jest dodawana na końcu listy dnia i wyróżniana. Zaczyna jako `09:00-10:00`, **Online**, `free`. Na telefonie **Dodaj aktywność** znajduje się też obok nazwy dnia nad widokiem dnia; możesz też dotknąć pustej godziny w widoku dnia: w ten sam sposób zostanie dodana godzinna aktywność `free`, zaczynająca się o tej godzinie. Wiersz z **Zapisz harmonogram** pozostaje u góry ekranu podczas przewijania.
 2. Wybierz status: **Online**, **Away**, **Busy** lub **Offline**.
 3. Wpisz zakres czasu i aktywność.
 4. Kliknij **Save schedule**. Przycisk **Cancel** zamyka edytor bez zapisu.
 
-Użyj ikony kosza, aby usunąć blok. Aby przepisać jeden dzień, wpisz wskazówkę w polu **Guide Monday** (albo innego dnia) i kliknij **Regenerate Monday**.
+Użyj ikony kosza, aby usunąć aktywność. Aby przepisać jeden dzień, wpisz wskazówkę w polu **Guide Monday** (albo innego dnia) i kliknij **Regenerate Monday**.
 
-Podczas bloku **Offline** postać nigdy nie pisze pierwsza. Podczas bloku **Busy** czeka trzy razy dłużej niż zwykle.
+Podczas aktywności **Offline** postać nigdy nie pisze pierwsza. Podczas aktywności **Busy** czeka trzy razy dłużej niż zwykle.
+
+Gdy żadna aktywność nie obejmuje bieżącej godziny, postać ma status **Online** z aktywnością `free`, a **Menedżer harmonogramów postaci** pokazuje **Wolne**.
 
 ### Przenieś harmonogram między postaciami
 
-Kliknij **Export schedule**, aby pobrać szkic jako plik JSON (bloki tygodniowe, podsumowanie, gadatliwość, momenty odezwań i czasy). W edytorze innej postaci kliknij **Import schedule**, aby go wczytać. Aplikacja sprawdza plik i przenosi harmonogram na bieżący tydzień. Nic nie zostaje zapisane, dopóki nie klikniesz **Save schedule**.
+Kliknij **Export schedule**, aby pobrać szkic jako plik JSON (aktywności tygodniowe, podsumowanie, gadatliwość, momenty odezwań i czasy). W edytorze innej postaci kliknij **Import schedule**, aby go wczytać. Aplikacja sprawdza plik i przenosi harmonogram na bieżący tydzień. Nic nie zostaje zapisane, dopóki nie klikniesz **Save schedule**.
 
 ## Ustaw status poleceniem /status
 
@@ -138,7 +145,7 @@ Ustawiony status trwa, dopóki go nie wyczyścisz, a postać nie może go zastą
 
 ## Pozwól postaciom zmieniać własny status
 
-Gdy **Schedule Updates** jest włączone w **Chat Settings → Agents → Commands**, postać może ustawić własny tymczasowy status i aktywność. Na przykład jeśli poprosisz ją o skupienie na godzinę, może przełączyć się na **Busy** z aktywnością "Studying".
+Gdy **Schedule Updates** jest włączone w **Ustawienia czatu → Agents → Commands**, postać może ustawić własny tymczasowy status i aktywność. Na przykład jeśli poprosisz ją o skupienie na godzinę, może przełączyć się na **Busy** z aktywnością "Studying".
 
 - Zmiana trwa tak długo, jak powie postać, albo godzinę, jeśli nie poda czasu. Najdłuższy czas to siedem dni.
 - Gdy czas minie, postać wraca do harmonogramu albo do **Online**, jeśli go nie ma.

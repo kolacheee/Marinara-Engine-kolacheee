@@ -8,7 +8,7 @@ Ouvre **Library → Characters** (Bibliothèque → Personnages). La page affich
 
 - **Browse online** (parcourir en ligne) ouvre le [Card Browser](bot-browser.md) pour trouver des personnages sur des sites publics.
 - **Import** (importer) récupère un fichier de personnage. Voir [Importer et exporter des fiches de personnage](import-export.md).
-- **New character** (nouveau personnage) ouvre la fenêtre **Create Character** (créer un personnage), vide ou à partir d'un modèle. La fiche **New character** de la grille fait la même chose.
+- **Nouveau personnage** ouvre la fenêtre **Créer un personnage**, vide ou à partir d'un modèle. La fiche **Nouveau personnage** de la grille fait la même chose.
 - **Search characters or tag:name** (rechercher des personnages ou tag:nom) filtre les fiches (voir [Recherche](#search)).
 - **Tags**, à côté du champ de recherche, limite les fiches aux tags que tu choisis (voir [Tags](#tags)).
 - **Favoris** et **Modifiés récemment** limitent les fiches affichées. Sur téléphone, ces filtres sont réunis dans une seule liste **Filtrer**.
@@ -16,7 +16,19 @@ Ouvre **Library → Characters** (Bibliothèque → Personnages). La page affich
 - Les trois boutons de taille affichent les fiches en petit, moyen ou grand.
 - **New folder** (nouveau dossier), l'icône de dossier, et **Select** (sélectionner), l'icône de coche, se trouvent à côté du titre de la page.
 
-Clique sur une fiche pour ouvrir le personnage. Son bouton **Chat** lance un chat avec ce personnage. Si tu as beaucoup de personnages, clique sur **Load more** (charger plus) en bas.
+Dans une fenêtre large, la page Personnages, comme l'Accueil et les autres listes de la Bibliothèque (Personas, Lorebooks, Presets, Connexions, Agents, Ressources et les autres), occupe une colonne centrée à peu près aussi large que celle de l'Accueil. Un personnage, un lorebook ou un preset ouvert dans l'éditeur utilise toujours toute la largeur.
+
+Clique sur une fiche pour ouvrir le personnage. Son bouton **Chat** lance un chat avec ce personnage. Si tu as beaucoup de personnages, clique sur **Charger plus** en bas. Au clavier, les flèches permettent de passer d'un nom de fiche à l'autre (<kbd>Home</kbd> et <kbd>End</kbd> vont au premier et au dernier), et <kbd>Enter</kbd> ouvre la fiche.
+
+### Fenêtres très larges : le panneau latéral
+
+Quand la page elle-même est très large (environ 2 560 pixels ou plus avec la barre latérale ouverte, par exemple sur un écran ultralarge), Personnages, Personas, Lorebooks et Presets affichent un **panneau latéral** à côté de la liste. La liste et le panneau remplissent ensemble la page. Les fenêtres plus étroites, notamment celles de 1 920 et 1 440 pixels, ne changent pas.
+
+- **Clique** sur une fiche ou une ligne pour l'afficher dans le panneau. **Double-clique** dessus, ou appuie sur <kbd>Enter</kbd> sur celle déjà affichée, pour l'ouvrir en pleine page. Les flèches passent à la fiche ou à la ligne suivante et l'affichent dans le panneau.
+- Pour un personnage, le panneau montre l'image, la description, le premier message, tes chats avec lui, ses lorebooks et le budget de tokens par champ, avec **Chat**, **Modifier** et **Ouvrir à côté**. Un persona présente le même type d'informations et les chats où tu l'incarnes.
+- Pour un lorebook, il affiche les entrées dans un tableau (mots-clés, tokens, conditions d'activation) ; clique sur une entrée pour la lire. Pour un preset, il affiche ses détails et les chats qui l'utilisent. Tous deux proposent **Ouvrir l'éditeur** et **Ouvrir à côté**.
+- **Ouvrir à côté** ouvre l'élément dans la seconde moitié de la vue scindée, et la liste reste dans la première. Chaque moitié étant plus étroite, le panneau s'efface dans cette vue.
+- **Masquer le panneau**, dans la ligne de titre du panneau, le masque pour ce type de page (Personnages, Lorebooks…), sur tous les appareils ; les clics ouvrent alors de nouveau les éléments directement. **Afficher le panneau**, à côté du titre de la page, le rétablit.
 
 ### Actions d'une fiche
 
@@ -24,6 +36,8 @@ Passe le pointeur sur une fiche et clique sur **⋯** dans son coin supérieur g
 
 - **Duplicate** (dupliquer) crée une copie du personnage.
 - **Move to folder** (déplacer vers un dossier) range le personnage dans un dossier, ou l'en retire avec **No folder** (aucun dossier).
+- **Tags** modifie les tags de ce personnage : chaque tag de ta bibliothèque est coché quand le personnage le porte, et en choisir un l'ajoute ou le retire. **Nouveau tag…** demande un nom et l'ajoute. Pour filtrer la page par tag, utilise le bouton **Tags** à côté du champ de recherche.
+- **Ajouter aux favoris** (ou **Retirer des favoris**) marque le personnage sans l'ouvrir.
 - **Export** (exporter) télécharge le personnage au format natif de Marinara.
 - **Select** lance la sélection en choisissant déjà cette fiche.
 - **Delete** (supprimer) retire le personnage après confirmation.
@@ -34,17 +48,19 @@ Fais glisser une fiche et dépose-la avant ou après une autre. Le menu de tri p
 
 ### Dossiers
 
-1. Clique sur **New folder** à côté du titre de la page. Un dossier nommé **unnamed** apparaît au-dessus des fiches.
-2. Pour le renommer, clique sur **⋯** sur le dossier et choisis **Rename** (renommer).
+1. Clique sur **Nouveau dossier** à côté du titre de la page. Une petite fenêtre demande le nom du dossier (**Annuler** ne crée aucun dossier). Le dossier apparaît au-dessus des fiches.
+2. Pour le renommer plus tard, clique sur **⋯** sur le dossier et choisis **Renommer**.
 3. Fais glisser une fiche sur le dossier, ou utilise **Move to folder** dans le menu de la fiche.
 
-Clique sur le nom d'un dossier pour le replier ou le déplier. Le nombre à côté du nom indique combien de personnages il contient. Dans le menu **⋯** du dossier, **Delete folder** (supprimer le dossier) retire uniquement le dossier : ses personnages reviennent sur la page.
+Un dossier ouvert sans contenu indique qu'il est vide et comment le remplir. Clique sur le nom d'un dossier pour le replier ou le déplier. Le nombre à côté du nom indique combien de personnages il contient. Dans le menu **⋯** du dossier, **Supprimer le dossier** retire uniquement le dossier : ses personnages reviennent sur la page.
 
 ### Exporter ou supprimer plusieurs personnages
 
 1. Clique sur **Select** à côté du titre de la page. Une case à cocher apparaît sur chaque fiche.
-2. Clique sur les fiches voulues. Une barre en bas indique combien sont sélectionnées et propose **Select all** (tout sélectionner).
-3. Choisis **Move to folder**, **Export** ou **Delete** dans la barre.
+2. Clique sur les fiches voulues. Une barre en bas indique combien sont sélectionnées et propose **Tout sélectionner**. <kbd>Shift</kbd>+clic sélectionne toutes les fiches entre la dernière sur laquelle tu as cliqué et celle-ci, et <kbd>Ctrl</kbd>+<kbd>A</kbd> (<kbd>⌘</kbd>+<kbd>A</kbd> sur Mac) sélectionne toutes les fiches affichées.
+3. Choisis **Déplacer vers un dossier**, **Tags**, **Exporter** ou **Supprimer** dans la barre.
+
+**Tags**, dans la barre, liste tous les tags de ta bibliothèque : en choisir un l'ajoute à tous les personnages sélectionnés, ou le retire s'ils l'ont déjà tous. **Nouveau tag…**, en haut, ajoute le tag que tu saisis à chacun d'eux. Un nom qui correspond à un tag existant avec une casse différente utilise ce tag existant.
 
 **Export** télécharge un seul zip nommé `marinara-characters.zip`. **Delete** te demande d'abord de confirmer. Clique sur **X** dans la barre ou appuie sur <kbd>Esc</kbd> pour arrêter la sélection.
 
@@ -56,7 +72,7 @@ Depuis le haut du panneau, tu peux :
 
 - Cliquer sur **Download** (télécharger) pour ouvrir le [Card Browser](bot-browser.md) et trouver des personnages sur des sites publics.
 - Cliquer sur **Open Library** (ouvrir la bibliothèque) pour ouvrir une grille plus grande, en pleine page, des mêmes personnages.
-- Cliquer sur **New** (nouveau), l'icône plus, pour ouvrir la fenêtre **Create Character** (créer un personnage).
+- Cliquer sur **New** (nouveau), l'icône plus, pour ouvrir la fenêtre **Créer un personnage**.
 - Cliquer sur **Import** (importer), l'icône de téléchargement, pour importer un fichier de personnage. Voir [Importer et exporter des fiches de personnage](import-export.md).
 - Cliquer sur **Select** (sélectionner), l'icône de coche, pour activer le mode sélection et agir en bloc.
 
@@ -64,11 +80,9 @@ La bibliothèque complète conserve la fiche sélectionnée, l'ordre de tri et l
 
 Chaque ligne affiche l'avatar, le nom, une ligne de titre facultative, le créateur et la version, jusqu'à 3 tags et une estimation approximative du nombre de tokens (un token est un petit morceau de texte). Une petite étoile signale un favori. Passe le pointeur sur une ligne pour voir **Duplicate** (dupliquer) et **Delete** (supprimer). Si tu as beaucoup de personnages, clique sur **Load more** (charger plus) en bas pour charger la page suivante.
 
-<a id="search"></a>
-
 ## Recherche
 
-Saisis du texte dans le champ de recherche en haut. Le texte indicatif affiche **Search characters or tag:name** (**Search characters/tags** dans la disposition classique). Le texte simple est comparé au nom, au titre, à la description et aux tags d'un personnage, sans tenir compte de la casse. Taper `knight` affiche tous les personnages dont l'un de ces champs contient "knight".
+Saisis du texte dans le champ de recherche en haut. Son texte indicatif est **Rechercher des personnages ou tag:nom** (**Rechercher des personnages/tags** dans la disposition classique). Le texte simple cherche dans le nom du personnage, ses autres noms, son titre, sa description, son résumé, ses notes du créateur et ses tags, sans tenir compte de la casse. Saisir `knight` affiche tous les personnages dont l'un de ces champs contient "knight". `tag:` suivi d'une partie d'un tag cherche uniquement dans les tags. Les sélecteurs de personnage (pour ajouter un personnage à un chat, par exemple) cherchent de la même façon.
 
 | Recherche | Ce qu'elle trouve |
 | --- | --- |
@@ -123,7 +137,7 @@ Chaque dossier est aussi une liste de participants enregistrée pour les chats d
 
 ### Favoris
 
-Ouvre un personnage et clique sur son étoile **Favorite** (favori) pour l'activer ou la désactiver. Sur la page Characters, la pastille **Favourites** n'affiche que les favoris. Dans le panneau classique, les favoris affichent une petite étoile, et trois boutons sous le champ de recherche filtrent la liste :
+Ouvre un personnage et clique sur son étoile **Favori** (ou sur **⋯ › Ajouter aux favoris**) pour l'activer ou la désactiver. Le choix est enregistré immédiatement, comme l'étoile d'une fiche de la Bibliothèque, sans modifier la version de la fiche. Sur la page Personnages, un favori affiche une petite étoile après son nom, sur les fiches et dans la liste, et le filtre **Favoris** n'affiche que les favoris. Dans le panneau classique, les favoris portent un petit badge étoilé, et trois boutons sous le champ de recherche filtrent la liste :
 
 - **All** (tous) affiche tous les personnages.
 - **Favs** (favoris) n'affiche que les favoris.
@@ -133,12 +147,14 @@ Tu peux aussi choisir **Favorites** dans le menu déroulant de tri pour placer l
 
 ### Tags
 
-Les tags sont des étiquettes comme `fantasy` ou `slow burn`. Tu les ajoutes dans l'éditeur de personnage. Voir [Créer et modifier des personnages](creating-and-editing-characters.md#metadata-tab). Les imports ajoutent **Importé** et un tag indiquant l'origine de la fiche, comme **ST** ou **CharX**. Voir [Options d'import](import-export.md#import-options).
+Les tags sont des étiquettes comme `fantasy` ou `slow burn`. Tu les ajoutes dans l'éditeur de personnage. Voir [Créer et modifier des personnages](creating-and-editing-characters.md#details). Les imports ajoutent **Importé** et un tag indiquant l'origine de la fiche, comme **ST** ou **CharX**. Voir [Options d'import](import-export.md#import-options).
 
 Pour filtrer par tag sur la page Personnages :
 
 1. Clique sur **Tags** à côté du champ de recherche. Une liste de tous les tags s'ouvre, avec le nombre de personnages qui portent chacun d'eux.
 2. Saisis du texte dans **Rechercher des tags** pour en trouver un, puis clique sur les tags souhaités. Si tu en sélectionnes plusieurs, seuls les personnages qui les portent **tous** s'affichent. **Sans tag** affiche les personnages qui n'ont aucun tag.
+
+Quand une recherche ne trouve rien alors que des tags ou **Favoris** sont sélectionnés, la page indique les filtres actifs et propose **Effacer les filtres** pour les retirer.
 3. Le bouton **Tags** indique combien tu en as sélectionné. Clique sur **Effacer** dans la liste pour les retirer.
 
 Les pages **Personas** et **Lorebooks** ont le même bouton **Tags**, et **Presets** en a un aussi. Saisir `tag:name` dans le champ de recherche fonctionne toujours sur chacune de ces pages.
@@ -150,8 +166,6 @@ Dans le panneau classique, dès que tes personnages ont des tags, un bouton **Ta
 - **Clear** (effacer) apparaît dès qu'un filtre de tag est actif. Clique dessus pour effacer les filtres de tag.
 
 Pour exclure un tag à la place, utilise `-tag:` dans le champ de recherche, comme le montre [Recherche](#search).
-
-<a id="export-or-delete-many-characters"></a>
 
 ## Exporter ou supprimer plusieurs personnages (disposition classique)
 

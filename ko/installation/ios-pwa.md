@@ -2,6 +2,16 @@
 
 이 가이드에서는 iPhone이나 iPad에서 Marinara Engine을 쓰는 방법을 설명합니다. Apple은 이 기기들에서 Marinara 서버를 실행하는 것을 허용하지 않으므로, 다른 기기에서 실행되는 서버를 Safari로 엽니다. 그런 다음 홈 화면에 PWA로 저장할 수 있습니다. PWA(Progressive Web App)는 앱처럼 자체 창에서 열리는 웹사이트입니다.
 
+## 주소를 전달받은 경우
+
+Marinara가 이미 다른 기기에서 실행 중이고 주소와 로그인 정보를 받았다면 Safari만 있으면 됩니다.
+
+1. **Safari**에서 주소를 열고 로그인하세요.
+2. **Share**(공유)를 탭하세요(일부 Safari 레이아웃에서는 먼저 **⋯**을 탭한 다음 **Share**를 탭하세요).
+3. **Add to Home Screen**(홈 화면에 추가)을 탭한 다음 **Add**(추가)를 탭하세요.
+
+이것으로 끝입니다. 이 가이드의 나머지는 서버를 직접 설정하는 경우를 위한 내용입니다. [홈 화면 앱에 보관되는 것](#what-the-home-screen-app-keeps)도 참고하세요.
+
 ## 빠른 시작
 
 1. 컴퓨터, 홈 서버, Android 휴대폰 중 하나에 Marinara를 설치하고 시작하세요(아래 목록 참고). 계속 실행해 두세요.
@@ -46,19 +56,21 @@ http://<host-ip>:7860
 ## 홈 화면에 추가하기
 
 1. **Safari**에서 Marinara 서버를 여세요.
-2. 공유 버튼을 누르세요. 위쪽 화살표가 그려진 사각형 아이콘입니다.
+2. 공유 버튼을 누르세요. 위쪽 화살표가 그려진 사각형 아이콘입니다. 간결한 탭 막대 같은 일부 Safari 레이아웃에서는 먼저 **⋯**을 탭한 다음 **Share**를 탭하세요.
 3. 공유 시트를 아래로 스크롤해 **Add to Home Screen**(홈 화면에 추가)을 누르세요.
 4. 이름을 바꾸고 싶으면 바꾼 뒤 **Add**(추가)를 누르세요.
 
 홈 화면에 Marinara 아이콘이 생깁니다. 이 아이콘을 누르면 Safari 주소 표시줄 없이 자체 창에서 Marinara가 열립니다.
+
+### 홈 화면 앱에 보관되는 것
+
+홈 화면 앱은 Safari와 별개의 브라우저 저장소를 사용합니다. 채팅, 캐릭터, 대부분의 설정은 서버에 있으므로 모두 그대로 있습니다. Marinara가 브라우저별로 저장하는 항목은 앱에서 새로 시작합니다. **Things to try**(시도해 볼 것) 진행 상황, 홈 위젯 배치, 이미 본 채팅 모드 도움말이 여기에 해당합니다.
 
 ## 앱이 이상하게 동작하면 HTTPS 쓰기
 
 PWA는 `https://`로 시작하는 안전한 연결인 HTTPS에서 가장 잘 동작합니다. 일반 `http://` 주소도 Safari에서는 동작합니다. 다만 일부 iOS와 iPadOS 버전은 일반 `http://` 주소의 홈 화면 앱을 제한합니다. 그럴 때는 Marinara를 HTTPS로 제공하거나, Safari 북마크로 두고 쓰세요.
 
 Tailscale만으로는 주소가 HTTPS가 되지 않습니다. HTTPS를 제공하는 Tailscale 구성을 쓰거나, 서버 운영자에게 Marinara를 HTTPS 뒤에 두어 달라고 요청하세요. [원격 접근](../REMOTE_ACCESS.md#serving-over-https)을 참고하세요.
-
-<a id="clearing-and-reinstalling-the-pwa"></a>
 
 ## PWA 지우고 다시 설치하기
 

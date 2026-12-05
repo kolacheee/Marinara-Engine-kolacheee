@@ -16,7 +16,7 @@ Antes de começar: leia [Agentes: ajudantes de IA para os seus chats](agents-ove
 8. Escreva as instruções do agente em **Prompt Template** (modelo de prompt).
 9. Clique em **Salvar** no topo do editor ou pressione <kbd>Ctrl</kbd>+<kbd>S</kbd>.
 
-O agente passa a aparecer em **Seus agentes** na página **Agentes**. Para usar o agente, abra um chat, vá em **Chat Settings** (configurações do chat), ative **Enable Agents** e adicione o agente pela seção **Custom Agents**.
+O agente passa a aparecer em **Seus agentes** na página **Agentes**. Para usar o agente, abra um chat, vá em **Configurações do chat**, ative **Ativar agentes** e adicione o agente pela seção **Custom Agents**.
 
 ## Pipeline Phase
 
@@ -88,9 +88,9 @@ Outros tipos, cada um com a própria habilidade:
 
 ### Controles por chat para agentes de imagem
 
-Um agente com a habilidade **Image generation** ganha dois controles extras em **Chat Settings → Agents → Custom Agents**.
+Um agente com a habilidade **Image generation** ganha dois controles extras em **Configurações do chat → Agents → Custom Agents**.
 
-- **Image model** (modelo de imagem): substitui a conexão de imagem deste agente apenas neste chat. Deixe em **Agent default** (padrão do agente) para manter a configuração do próprio agente. A opção **Image Style** do chat também vale para as imagens de agentes personalizados.
+- **Image model** (modelo de imagem): substitui a conexão de imagem deste agente apenas neste chat. Deixe em **Agent default** (padrão do agente) para manter a configuração do próprio agente. A opção **Estilo da imagem** do chat também vale para as imagens de agentes personalizados.
 - **Camera button** (botão da câmera): cria uma imagem na hora, sem esperar pelas palavras-chave de ativação. Se o modelo de prompt do agente se recusar a escrever um prompt, você recebe uma notificação de erro em vez de uma imagem.
 
 ## Activation Keywords
@@ -109,7 +109,7 @@ Os agentes disponíveis para download têm a mesma seção. Veja [Palavras-chave
 Um agente pode chamar ferramentas: funções que a IA executa para buscar ou alterar alguma coisa e cujo resultado ela lê em seguida. Isso também se chama function calling.
 
 1. No editor de agentes, abra **Tools / Function Calling** e ative cada ferramenta que você quiser. A lista traz as ferramentas nativas e as suas próprias. Para criar uma, veja [Ferramentas personalizadas](../extending/custom-tools.md).
-2. Em **Chat Settings**, abra **Function Calling** e ative **Enable Tool Use**. Sem isso, as ferramentas do agente continuam desligadas.
+2. Em **Configurações do chat**, abra **Function Calling** e ative **Permitir que o modelo use ferramentas**. Sem isso, as ferramentas do agente continuam desligadas.
 
 Agentes importados nunca recebem acesso a ferramentas. Revise um agente importado e depois selecione você mesmo as ferramentas dele.
 
@@ -130,7 +130,7 @@ Quando alguém adiciona o agente a um chat, um menu suspenso **Prompt Mode** lis
 - **Model override**: usa um modelo diferente para este agente, por exemplo um mais barato. Deixe vazio para usar o modelo do chat. O agente envia os parâmetros de geração salvos nessa conexão. Veja [Parâmetros para agentes](../prompts/generation-parameters.md#parameters-for-agents).
 - **Agent Budget**: **Context Size** é quantas mensagens recentes o agente lê (padrão 5). **Max Output Tokens** é o espaço de saída reservado (padrão 4096, de 128 a 32768).
 - **Add as Prompt Section**: expõe a última saída do agente como uma seção que você pode posicionar em um preset de prompt.
-- **Fontes de contexto**: o que o agente lê além das instruções. **Personagens** e **Persona** têm três opções cada: **Desativado**, **Full card** (card completo) ou **Public Face** (face pública). **Public Face** envia só o nome e o campo **Public Face** do card. Se esse campo estiver vazio, só o nome é enviado. Para escrever um, veja [A aba Card](../characters/creating-and-editing-characters.md#card-tab). Quando vários agentes compartilham uma requisição, cada fonte usa a opção mais abrangente entre eles: **Full card**, depois **Public Face**, depois **Desativado**.
+- **Fontes de contexto**: o que o agente lê além das instruções. **Personagens** e **Persona** têm três opções cada: **Desativado**, **Full card** (card completo) ou **Resumo público**. **Resumo público** envia só o nome e o campo **Resumo público** do card. Se esse campo estiver vazio, só o nome é enviado. Para escrever um, veja [A aba Card](../characters/creating-and-editing-characters.md#card). Quando vários agentes compartilham uma requisição, cada fonte usa a opção mais abrangente entre eles: **Full card**, depois **Resumo público**, depois **Desativado**.
 
 Macros como `{{user}}` e `{{char}}` funcionam no **Prompt Template**. Veja [Macros](../prompts/macros.md).
 
@@ -151,7 +151,7 @@ Este agente reescreve cada resposta em inglês britânico.
    ```
 
 5. Clique em **Save**.
-6. Abra um chat de Roleplay, ative **Enable Agents** em **Chat Settings** e adicione o agente pela seção **Custom Agents**.
+6. Abra um chat de Roleplay, ative **Ativar agentes** em **Configurações do chat** e adicione o agente pela seção **Custom Agents**.
 
 Depois de cada resposta, o agente devolve um JSON como este:
 
@@ -179,7 +179,7 @@ Por segurança, Marinara ignora funções embutidas no pacote, limpa as ferramen
 
 ## Perguntas de ativação
 
-Uma pergunta de ativação pergunta se a cena recente precisa do seu agente. Ela reconhece paráfrases que as palavras-chave deixam passar. Ela exige um **Decision model** (modelo de decisão), um modelo pequeno que responde a perguntas de sim ou não. Escolha um na caixa **Padrões** da página Conexões. Veja [Modelos de decisão](../connections/decision-models.md). Com **Decision model** em **None** (nenhum), o padrão, os campos de pergunta ficam desativados, e um agente com pergunta roda como se não tivesse nenhuma.
+Uma pergunta de ativação pergunta se a cena recente precisa do seu agente. Ela reconhece paráfrases que as palavras-chave deixam passar. Ela exige um **Decision model** (modelo de decisão), um modelo pequeno que responde a perguntas de sim ou não. Escolha um para a tarefa **Decisão** na página **Tarefas** (**Tarefas ›** na página Conexões). Veja [Modelos de decisão](../connections/decision-models.md). Com **Decision model** em **None** (nenhum), o padrão, os campos de pergunta ficam desativados, e um agente com pergunta roda como se não tivesse nenhuma.
 
 1. Abra o agente personalizado.
 2. Digite uma **Question** (pergunta) de até 500 caracteres. As macros `{{user}}` e `{{char}}` funcionam nela.

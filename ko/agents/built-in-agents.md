@@ -10,11 +10,11 @@
 
 - **단계** 또는 **연동 방식**: 파이프라인 에이전트가 언제 실행되는지입니다. **Pre-Generation**(생성 전)은 답변 전에 실행되며 프롬프트에 텍스트를 추가할 수 있습니다. **Parallel**(병렬)은 답변과 동시에 실행되므로 완성된 텍스트를 보지 못합니다. **Post-Processing**(후처리)은 답변 뒤에 실행되어 답변을 읽을 수 있습니다. 일부는 답변을 고쳐 쓰기도 합니다. World Maps, Calls, Conversation 게임 같은 기능 패키지는 실행 단계 대신 해당 채팅 화면에 바로 연결됩니다. Apps는 전용 **Home**(홈) 탭에서 열립니다.
 - **사용 가능한 곳**: 그 에이전트를 추가할 수 있는 채팅 모드입니다. 대부분의 에이전트는 Roleplay에서 동작합니다.
-- **주요 설정**: 가장 자주 바꾸게 되는 설정으로, **Chat Settings**(채팅 설정)의 에이전트 카드에 있습니다.
+- **주요 설정**: 가장 자주 바꾸게 되는 설정으로, **Chat settings**(채팅 설정)의 에이전트 카드에 있습니다.
 
 실행 간격을 두면 에이전트가 메시지마다 실행되지 않고 사용자와 어시스턴트 메시지 몇 개마다 한 번씩 실행됩니다. 최대 100까지 설정할 수 있습니다.
 
-Roleplay에서는 Illustrator의 실행 간격을 채팅마다 **Chat Settings**의 Illustrator 카드에서 설정합니다. 에이전트 설정에 지정한 값은 자체 값이 없는 채팅에 적용되는 기본값입니다. Illustrator는 **0**도 허용합니다. 0이면 자동으로 실행되지 않으며, Gallery 작업에서는 계속 쓸 수 있습니다.
+Roleplay에서는 Illustrator의 실행 간격을 채팅마다 **Chat settings**의 Illustrator 카드에서 설정합니다. 에이전트 설정에 지정한 값은 자체 값이 없는 채팅에 적용되는 기본값입니다. Illustrator는 **0**도 허용합니다. 0이면 자동으로 실행되지 않으며, Gallery 작업에서는 계속 쓸 수 있습니다.
 
 ### 활성화 키워드와 질문
 
@@ -42,7 +42,7 @@ Apps는 **Home**에 전용 탭이 있습니다. 채팅에 추가하지 않고 �
 
 - **연동 방식**: **Home**의 전용 **Slurp** 탭에서 열리는 앱입니다.
 - **사용 가능한 곳**: Home.
-- **주요 설정**: 설치하고 안내가 나오면 다시 시작한 다음 **Home → Slurp**을 여세요. 채팅의 캐릭터가 최근 Slurp 게시물과 메시지를 기억하게 하려면 그 채팅의 **Chat Settings**에서 **Connected Chats**(연결된 채팅) 아래에 있는 **Include Slurp activity**(Slurp 활동 포함)를 켜세요. Slurp 설정에서도 해당 채팅 모드의 이어받기가 켜져 있어야 합니다. **Slurp Settings → Autopurge**는 공간을 아끼기 위해 오래된 Slurp 미디어를 지웁니다. 기본값은 꺼짐입니다.
+- **주요 설정**: 설치하고 안내가 나오면 다시 시작한 다음 **Home → Slurp**을 여세요. 채팅의 캐릭터가 최근 Slurp 게시물과 메시지를 기억하게 하려면 그 채팅의 **Chat settings**에서 **Connected Chats**(연결된 채팅) 아래에 있는 **Include Slurp activity**(Slurp 활동 포함)를 켜세요. Slurp 설정에서도 해당 채팅 모드의 이어받기가 켜져 있어야 합니다. **Slurp Settings → Autopurge**는 공간을 아끼기 위해 오래된 Slurp 미디어를 지웁니다. 기본값은 꺼짐입니다.
 - **이전 이름**: 이전 카탈로그에서는 **Slurp Remastered**라는 이름으로, 지원이 끝나 더 이상 업데이트되지 않는 **Slurp Legacy** 옆에 표시됩니다.
 - **전체 가이드**: [Slurp 패키지 가이드](https://github.com/Pasta-Devs/Marinara-Agents/blob/main/packages/slurp2/README.md).
 
@@ -197,15 +197,15 @@ Tracker 에이전트는 장면, 캐릭터, 내 스탯을 계속 기록합니다.
 
 - **단계**: Post-Processing.
 - **사용 가능한 곳**: Roleplay.
-- **주요 설정**: **Add as Prompt Section**(기본 켜짐), 그리고 전용 이미지 연결 선택기가 있는 선택 사항인 **Auto-Generate NPC Avatars**(NPC 아바타 자동 생성) 설정. **Include the outfit in portraits**(초상화에 복장 포함)는 기본으로 켜져 있습니다. 외형만으로 초상화를 그리려면 끄세요.
+- **주요 설정**: **Add as Prompt Section**(기본 켜짐), 그리고 전용 이미지 연결 선택기가 있는 선택 사항인 **Auto-Generate NPC Avatars**(NPC 아바타 자동 생성) 설정. **Include the outfit in portraits**(초상화에 복장 포함)는 기본으로 켜져 있습니다. 외형만으로 초상화를 그리려면 끄세요. **Change outfits and forms from the story**(이야기에 따라 의상과 모습 변경)는 **Wardrobe**(옷장) 아래에 있으며 기본값은 꺼짐입니다. 이야기에서 채팅 캐릭터가 옷을 갈아입거나 변신하면 트래커가 카드의 옷장에서 일치하는 의상이나 모습으로 전환하거나 다시 해제해 스프라이트에도 반영되게 합니다([옷장으로 캐릭터 옷 입히기](../characters/creating-and-editing-characters.md#dress-a-character-with-the-wardrobe) 참고). **Wardrobe instruction**(옷장 지시사항)은 트래커 프롬프트 뒤에 추가되며 수정할 수 있습니다. Character Tracker 결과를 반환하고 트래커를 수정할 수 있는 사용자 지정 에이전트에도 같은 설정이 있습니다.
 
 ### Beholder
 
-각 캐릭터의 옷을 신체 부위별로 추적하고, 들고 있는 물건, 상처, 없어진 신체 부위, 명시적으로 드러난 부위, 인간이 아닌 종족도 기록합니다. 최근 검증된 스냅샷은 Roleplay **Chat Settings**의 Beholder 서랍에 표시됩니다. 이 스냅샷은 Beholder의 다음 추적 호출과 다음 메인 답변에 전달됩니다.
+각 캐릭터의 옷을 신체 부위별로 추적하고, 들고 있는 물건, 상처, 없어진 신체 부위, 명시적으로 드러난 부위, 인간이 아닌 종족도 기록합니다. 최근 검증된 스냅샷은 Roleplay **Chat settings**의 Beholder 서랍에 표시됩니다. 이 스냅샷은 Beholder의 다음 추적 호출과 다음 메인 답변에 전달됩니다.
 
 - **단계**: Post-Processing.
 - **사용 가능한 곳**: Roleplay 전용.
-- **주요 설정**: **Chat Settings → Agents → Tracker Agents**(채팅 설정 → 에이전트 → 추적 에이전트)에서 추가한 다음, **Configure Beholder**(Beholder 설정)를 열어 연결, 모델, 프롬프트, 컨텍스트, 출력 제한을 고르세요. **Add as Prompt Section**은 기본으로 켜져 있습니다.
+- **주요 설정**: **Chat settings → Agents → Tracker Agents**(채팅 설정 → 에이전트 → 추적 에이전트)에서 추가한 다음, **Configure Beholder**(Beholder 설정)를 열어 연결, 모델, 프롬프트, 컨텍스트, 출력 제한을 고르세요. **Add as Prompt Section**은 기본으로 켜져 있습니다.
 - **프롬프트 템플릿**: Beholder 연결 뒤에 있는 모델에 맞는 템플릿을 고르세요. Marinara는 모델을 감지할 수 없으므로 직접 골라야 합니다. 잘못 골라도 치명적이지는 않지만 결과가 나빠집니다.
   - **SOTA model — one prompt**(고성능 모델용 단일 프롬프트, 기본값): 추적하는 모든 필드를 한 번의 호출로 처리합니다. 강력한 범용 모델을 쓰세요.
   - **Beholder local model — five passes**(Beholder 로컬 모델용 5회 처리): 내 컴퓨터에서 실행하는, 목적에 맞게 훈련된 [Beholder](https://huggingface.co/GetBeholder/Beholder-GGUF) 추출기(예: koboldcpp나 llama.cpp 뒤의 `Beholder-Q8_0.gguf`)용으로, 추적 영역마다 하나씩 좁은 호출 5개를 사용합니다. 이 모델은 한 번에 한 영역씩 답하므로 단일 프롬프트 템플릿으로는 일부 상태만 반환합니다. 오프라인에서 무료로 실행됩니다.
@@ -242,7 +242,7 @@ Tracker 에이전트는 장면, 캐릭터, 내 스탯을 계속 기록합니다.
 - **단계**: Post-Processing이며, 이후 답변에 인벤토리 컨텍스트를 제공합니다.
 - **사용 가능한 곳**: Roleplay. 파티원이나 NPC가 아닌 활성 페르소나를 추적합니다.
 - **제공 범위**: Engine **2.4.6+**가 필요합니다.
-- **설정 방법**: 설치하고 안내가 나오면 다시 시작하세요. 각 Roleplay 채팅의 **Chat Settings → Agents**에서 에이전트를 켜고, **Tracker Agents**에 Quartermaster를 추가한 다음 모델 연결을 고르세요. Tracker Panel 위의 실행 버튼으로 플로팅 패널을 여세요.
+- **설정 방법**: 설치하고 안내가 나오면 다시 시작하세요. 각 Roleplay 채팅의 **Chat settings → Agents**에서 에이전트를 켜고, **Tracker Agents**에 Quartermaster를 추가한 다음 모델 연결을 고르세요. Tracker Panel 위의 실행 버튼으로 플로팅 패널을 여세요.
 - **주요 기능**: 아이템 장착과 보관, 의상 저장, 인벤토리 복원이나 최근 트래커 변경 되돌리기, 채팅 설정 내보내기와 가져오기. 이미지 생성은 전용 이미지 연결을 사용합니다. 외모 매크로나 아바타 교체를 켜기 전에 [Quartermaster 패키지 가이드](https://github.com/Pasta-Devs/Marinara-Agents/blob/main/packages/quartermaster/README.md)를 확인하세요.
 
 ### Relationship Tracker
@@ -252,7 +252,7 @@ Roleplay 그룹 채팅에 있는 캐릭터 카드 사이의 관계와, 각 캐�
 - **단계**: Post-Processing이며, 이후 답변에 관계 컨텍스트를 제공합니다.
 - **사용 가능한 곳**: Roleplay 그룹 채팅.
 - **제공 범위**: Engine **2.4.4+**(4.0.0 미만)가 필요합니다.
-- **설정 방법**: 설치하고 안내가 나오면 다시 시작하세요. 각 Roleplay 채팅의 **Chat Settings → Agents**에서 에이전트를 켜고, **Tracker Agents**에 추가한 다음 모델 연결을 고르세요. 관계망은 Tracker Panel에 표시됩니다. 그곳에서 **All relationships**(모든 관계) 또는 **Scene-only relationships**(현재 장면의 관계만)를 한 번 선택해 채팅을 시작하세요.
+- **설정 방법**: 설치하고 안내가 나오면 다시 시작하세요. 각 Roleplay 채팅의 **Chat settings → Agents**에서 에이전트를 켜고, **Tracker Agents**에 추가한 다음 모델 연결을 고르세요. 관계망은 Tracker Panel에 표시됩니다. 그곳에서 **All relationships**(모든 관계) 또는 **Scene-only relationships**(현재 장면의 관계만)를 한 번 선택해 채팅을 시작하세요.
 - **주요 기능**: 프롬프트 컨텍스트용 **All relationships** 또는 **Scene-only relationships**, 최근 메시지를 분석하는 **Update from History**(기록에서 업데이트), 수동 편집과 잠금, **Resume automatic updates**(자동 업데이트 재개). **Context Size**(컨텍스트 크기, 기본 5개 메시지), **Presence lookback**(등장 여부 확인 범위, 기본 15), 기록 분석의 메시지 수는 각각 별도 설정입니다. [Relationship Tracker 패키지 가이드](https://github.com/Pasta-Devs/Marinara-Agents/blob/main/packages/relationship-tracker/README.md)를 참고하세요.
 
 ### Memory Nag
@@ -273,7 +273,7 @@ Roleplay 채팅마다 짧고 편집 가능한 기억 보관함을 유지합니�
 
 - **연동 방식**: 생성 단계 에이전트 대신 지도 UI와 채팅 컨텍스트를 제공하는 기능 패키지입니다.
 - **사용 가능한 곳**: Roleplay, Game.
-- **주요 설정**: Roleplay 채팅에서는 **Chat Settings → Agents**에서 켜고, 게임에서는 만들 때 고른 뒤 그 게임의 설정에서 관리하세요. 설치하거나 제거하면 재시작해야 합니다.
+- **주요 설정**: Roleplay 채팅에서는 **Chat settings → Agents**에서 켜고, 게임에서는 만들 때 고른 뒤 그 게임의 설정에서 관리하세요. 설치하거나 제거하면 재시작해야 합니다.
 - **전체 가이드**: [World Maps: 설정, 제작, 이동](hierarchical-maps.md).
 
 ## Misc 에이전트
@@ -306,7 +306,7 @@ Misc 에이전트는 이미지, 음악, 관객 반응, 카드 업데이트 같�
 
 - **단계**: Post-Processing.
 - **사용 가능한 곳**: Roleplay.
-- **주요 설정**: Illustrator는 기본적으로 사용자와 어시스턴트 메시지 5개마다 한 번 실행됩니다. Roleplay 채팅마다 카드의 **Image Run Interval**(이미지 실행 간격)로 이 값을 바꿀 수 있습니다. **Illustrator makes**가 **Pictures and clips** 또는 **Clips only**이면 자동 클립은 **Video Run Interval**(동영상 실행 간격)을 사용합니다. 자동 클립을 끄려면 **Video Run Interval**을 **0**으로 설정하세요. 설정에는 **Prompt Model**, **Image Style**, **Attach Card Appearance**, **Send Avatar References**가 있습니다. 전체 설정 방법은 [Illustrator 에이전트](../media/illustrator-agent.md)에서 설명합니다.
+- **주요 설정**: Illustrator는 기본적으로 사용자와 어시스턴트 메시지 5개마다 한 번 실행됩니다. Roleplay 채팅마다 카드의 **Image Run Interval**(이미지 실행 간격)로 이 값을 바꿀 수 있습니다. **Illustrator makes**가 **Pictures and clips** 또는 **Clips only**이면 자동 클립은 **Video Run Interval**(동영상 실행 간격)을 사용합니다. 자동 클립을 끄려면 **Video Run Interval**을 **0**으로 설정하세요. 설정에는 **Prompt Model**, **Image style**, **Attach Card Appearance**, **Send Avatar References**가 있습니다. 전체 설정 방법은 [Illustrator 에이전트](../media/illustrator-agent.md)에서 설명합니다.
 
 ### Lorebook Keeper
 
@@ -395,9 +395,9 @@ Misc 에이전트는 이미지, 음악, 관객 반응, 카드 업데이트 같�
 
 Conversation 캐릭터와 실시간 음성 통화와 영상 통화를 할 수 있게 합니다. 직접 거는 통화, 걸려 오는 통화, 통화 전용 기록, 음성 합성, 마이크 입력, 캐릭터 동영상 클립을 지원합니다.
 
-- **연동 방식**: 툴바, 채팅, Chat Settings 조작 요소를 갖춘 Conversation 기능 패키지입니다.
+- **연동 방식**: 툴바, 채팅, Chat settings 조작 요소를 갖춘 Conversation 기능 패키지입니다.
 - **사용 가능한 곳**: Conversation.
-- **주요 설정**: **Chat Settings → Agents → Calls**를 열어 통화를 켜고 음성, 마이크, 벨소리, 영상 동작을 정하세요. [Conversation 음성 통화와 영상 통화](../conversation/calls.md)를 참고하세요. 설치하거나 제거하면 재시작해야 합니다.
+- **주요 설정**: **Chat settings → Agents → Calls**를 열어 통화를 켜고 음성, 마이크, 벨소리, 영상 동작을 정하세요. [Conversation 음성 통화와 영상 통화](../conversation/calls.md)를 참고하세요. 설치하거나 제거하면 재시작해야 합니다.
 
 ### UNO
 

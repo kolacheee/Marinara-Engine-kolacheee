@@ -7,7 +7,7 @@ Para as imagens que você envia e escolhe à mão, veja [Biblioteca de planos de
 ## Antes de começar
 
 - Instale o **Illustrator** em **Biblioteca → Agentes**. Veja [Agente Illustrator](illustrator-agent.md).
-- Dê a ele um modelo de imagem: defina a tarefa **Imagens** em **Padrões** na página Conexões, ou escolha um na tela **Abrir a configuração** do Illustrator. Veja [Provedores de geração de imagens e configuração](image-providers.md).
+- Dê a ele um modelo de imagem: defina a tarefa **Imagens** na página **Tarefas** (**Tarefas ›** na página Conexões), ou escolha um na tela **Abrir a configuração** do Illustrator. Veja [Provedores de geração de imagens e configuração](image-providers.md).
 
 Os planos de fundo pintados funcionam em chats de Roleplay e Game, mas não de Conversation. No Conversation, o aplicativo diz "Scene background generation is available in Roleplay and Game modes."
 
@@ -51,7 +51,7 @@ Para garantir que um lugar mantenha a imagem, dê ao arquivo o nome do lugar (`k
 Com essa opção ativada, o plano de fundo acompanha o clima da história. Quando começa a chover na estalagem, o Illustrator repinta o plano de fundo dela com chuva nas janelas. Em ambientes internos, a chuva em movimento cai apenas atrás dos vidros das janelas, nunca pelo cômodo.
 
 1. Abra **Configurações do chat → Agentes → Illustrator**.
-2. Ative **Weather Versions of Backgrounds**.
+2. Ative **Versões climáticas dos planos de fundo**.
 
 É preciso um modelo de imagem que possa partir de uma imagem. A maioria pode, incluindo OpenAI, Gemini, NovelAI e ComfyUI com uma entrada de imagem. Com um modelo que não pode, a imagem fica como está.
 
@@ -73,7 +73,7 @@ Na primeira vez que uma imagem de ambiente interno recebe uma versão de clima, 
 
 ### Refazer uma imagem de clima ou suas janelas
 
-Enquanto o chat mostra uma versão de clima, **Configurações do chat → Agentes → Illustrator** tem uma linha abaixo de **Weather Versions of Backgrounds** com o nome do clima, como **This rain picture**:
+Enquanto o chat mostra uma versão de clima, **Configurações do chat → Agentes → Illustrator** tem uma linha abaixo de **Versões climáticas dos planos de fundo** com o nome do clima, como **This rain picture**:
 
 - **Remake picture** pinta essa versão de clima de novo a partir da imagem comum.
 - **Remake windows** pede de novo ao modelo de imagem a máscara das janelas. Use quando a chuva cair nas almofadas ou deixar uma janela de fora.
@@ -108,7 +108,7 @@ Na biblioteca de fundos, as versões ficam sob sua imagem simples: o cartão mos
 
 O Illustrator normalmente só examina a cena no intervalo de execução dele, então um novo lugar pode esperar algumas respostas pelo plano de fundo. Um [modelo de decisão](../connections/decision-models.md), um modelo pequeno de sim ou não, pode verificar cada resposta.
 
-Antes de começar: escolha um modelo de decisão em **Padrões** na página Connections e ative **Gerar planos de fundo de cena**, **Versões climáticas dos planos de fundo**, **Versões de fundos por hora do dia** ou qualquer combinação.
+Antes de começar: escolha um modelo para a tarefa **Decisão** na página **Tarefas** (**Tarefas ›** na página Conexões) e ative **Gerar planos de fundo de cena**, **Versões climáticas dos planos de fundo**, **Versões de fundos por hora do dia**, ou qualquer combinação delas.
 
 1. Abra **Configurações do chat → Agentes → Illustrator**.
 2. Em **Verificações do modelo de decisão**, escolha uma verificação, como **A cena mudou para um novo lugar**, **O clima mudou** ou **A hora do dia mudou**, ou todas as ativadas, como **Novo local, mudanças de clima e horário**. Só aparecem verificações de configurações ativadas. O padrão é **Desativado**.

@@ -25,7 +25,7 @@ Garde cette URL privée. Quiconque la possède peut publier des messages dans le
 Le champ du webhook se trouve dans les réglages de chaque chat, dans **Connected Chats** (chats connectés). Il s'intitule **Discord Mirror** (miroir Discord), et son texte indicatif affiche `https://discord.com/api/webhooks/...`.
 
 1. Ouvre le chat à mettre en miroir.
-2. Ouvre **Chat Settings** (réglages du chat).
+2. Ouvre **Réglages du chat**.
 3. Repère la section **Connected Chats**.
 4. Colle l'URL de webhook dans le champ de saisie, vers le bas de cette section.
 
@@ -33,7 +33,7 @@ Le miroir est maintenant actif pour ce chat. Pour le désactiver, vide le champ.
 
 Si ça n'a pas marché : une URL qui n'est pas un webhook Discord valide affiche le texte rouge "Invalid webhook URL format" sous le champ. Corrige l'URL et le miroir s'enregistre. Marinara vérifie de nouveau l'URL côté serveur au moment de l'enregistrement.
 
-L'URL du webhook reste sur cette installation de Marinara. Les exports de chat, les profils de réglages exportés et les fichiers **Export Profile** (exporter le profil) la laissent de côté, et l'import de l'un d'eux n'active jamais de miroir. Pour recopier un chat que tu as déplacé vers une autre installation, colle de nouveau l'URL là-bas. Un profil de réglages enregistré sur cette installation règle toujours ton miroir quand tu l'appliques.
+L'URL du webhook reste sur cette installation de Marinara. Les exports de chat, les configurations de chat exportées et les fichiers **Exporter le profil** la laissent de côté, et l'import de l'un d'eux n'active jamais de miroir. Pour recopier un chat que tu as déplacé vers une autre installation, colle de nouveau l'URL là-bas. Une configuration de chat enregistrée sur cette installation règle toujours ton miroir quand tu l'appliques.
 
 ## Ce qui part vers Discord
 

@@ -1,31 +1,30 @@
 # Atalhos de teclado e gestos de toque
 
-Marinara responde ao teclado no computador e a gestos no celular ou tablet. Aqui estão todos, também em **Configurações › Atalhos**. Pressionar <kbd>?</kbd> em qualquer lugar, fora de um campo de texto, abre essa página.
+Marinara responde ao teclado no computador e a gestos de deslizar e puxar no celular ou tablet. Este guia lista todos eles. As mesmas listas ficam em **Configurações › Atalhos**, e pressionar <kbd>?</kbd> em qualquer lugar (fora de um campo de texto) abre essa página. No tablet, a aba Atalhos aparece quando um teclado (ou trackpad ou mouse) está conectado; até lá, os gestos de toque ficam no fim de **Configurações › Geral**.
 
-No Mac, <kbd>Ctrl</kbd> significa <kbd>⌘</kbd> e <kbd>Alt</kbd> significa <kbd>⌥</kbd> (Option), salvo indicação contrária.
+No Mac, <kbd>Ctrl</kbd> neste guia significa <kbd>⌘</kbd> e <kbd>Alt</kbd> significa <kbd>⌥</kbd> (Option), salvo indicação contrária. A busca (<kbd>⌘</kbd>+<kbd>K</kbd>) e o chat da Professor Mari (<kbd>⌘</kbd>+<kbd>J</kbd>) também abrem com <kbd>Ctrl</kbd> no Mac ou iPad quando você não está digitando em um campo.
 
-<a id="going-back-and-forward"></a>
 ## Voltar e avançar
 
 Marinara lembra páginas como navegador: chats, personagens, lorebooks, presets, seções da Library, Docs, Professor Mari e Home. Você pode voltar e avançar.
 
-- **Computador:** clique **←** e **→** ao lado do logo no alto à esquerda, pressione <kbd>Alt</kbd>+<kbd>←</kbd> e <kbd>Alt</kbd>+<kbd>→</kbd> (Mac: <kbd>⌘</kbd>+<kbd>[</kbd> e <kbd>⌘</kbd>+<kbd>]</kbd>), ou use os botões laterais do mouse.
+- **Computador:** clique nas setas **←** e **→** ao lado do logo no alto à esquerda, pressione <kbd>Alt</kbd>+<kbd>←</kbd> e <kbd>Alt</kbd>+<kbd>→</kbd> (<kbd>⌘</kbd>+<kbd>[</kbd> e <kbd>⌘</kbd>+<kbd>]</kbd> no Mac), use os botões de voltar e avançar do navegador ou os botões laterais do mouse. Uma janela ou caixa de diálogo sobreposta fecha primeiro.
 - **Celular e tablet:** deslize da borda esquerda ou use Voltar do navegador/Android. Cada passo fecha o topo: menu, painel, configurações do chat, editor, página da Library, depois Home.
 
 Saiba que:
 
 - Abrir nova página após voltar descarta as páginas à frente, como navegador.
 - Páginas de abas fechadas são puladas.
-- Sem página anterior, a seta fica cinza e tecla e mouse fazem o normal do navegador.
+- Quando não há para onde voltar, a seta fica cinza, e a tecla, o botão do mouse e o botão de voltar do navegador fazem o que o navegador faz normalmente (sair do Marinara).
 - Edições não salvas esperam na aba, como ao trocar (veja [Abas, visão dividida e mudanças não salvas](tabs-and-drafts.md)).
 
-<a id="keyboard-shortcuts"></a>
 ## Atalhos de teclado
 
-<a id="moving-around"></a>
 ### Navegação
 
-No computador ou tablet horizontal com teclado.
+Funcionam no computador e no tablet com teclado conectado, tanto na horizontal quanto na vertical. As teclas de abas também funcionam enquanto você digita na caixa de mensagem ou em outro campo, exceto no Mac, onde <kbd>⌥</kbd> digita símbolos em um campo. No celular ou tablet na vertical, <kbd>Alt</kbd>+<kbd>←</kbd> fecha o que estiver por cima, assim como deslizar a partir da borda esquerda.
+
+Quando um chat ou a Professor Mari abre pelo teclado (busca, teclas de abas, voltar), a caixa de mensagem fica pronta para digitar. Qualquer outra página que abre coloca o foco do teclado no título, para que <kbd>Tab</kbd> siga a partir do alto dessa página.
 
 | Atalho | O que faz |
 | ----------------------------------------------------------------------------------- | ------------------------------------- |
@@ -36,24 +35,22 @@ No computador ou tablet horizontal com teclado.
 | <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>1</kbd> a <kbd>8</kbd>                        | Ir à aba contada da esquerda |
 | <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>9</kbd>                                        | Última aba |
 | <kbd>Alt</kbd>+<kbd>W</kbd>                                                         | Fechar aba visível |
-| <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>T</kbd>                                       | Reabrir a última fechada |
+| <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>T</kbd>                                       | Reabrir a última aba fechada no mesmo lugar |
 
 Abas usam <kbd>Alt</kbd>+<kbd>Shift</kbd>, pois navegadores reservam <kbd>Ctrl</kbd>+<kbd>Tab</kbd>, <kbd>Ctrl</kbd>+<kbd>W</kbd> e <kbd>Ctrl</kbd>+<kbd>1</kbd> a <kbd>9</kbd>. Chrome e Firefox no Linux também reservam <kbd>Alt</kbd>+<kbd>1</kbd> a <kbd>9</kbd>. <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>T</kbd> só chega a Marinara no Firefox ou app instalada; em outros casos use **Reabrir aba fechada** no menu da aba.
 
-<a id="everywhere"></a>
 ### Em qualquer lugar
 
 | Atalho | O que faz |
 | ------------------------------------------ | ------------------------------------------------------------------------------ |
 | <kbd>Ctrl</kbd>+<kbd>K</kbd>               | Abrir/fechar Search |
 | <kbd>Ctrl</kbd>+<kbd>J</kbd>               | Abrir Professor Mari (Windows/Linux, fora de digitação) |
-| <kbd>↑</kbd> <kbd>↓</kbd> <kbd>Enter</kbd> | Percorrer e abrir resultados Search |
+| <kbd>↑</kbd> <kbd>↓</kbd> <kbd>Enter</kbd> | Percorrer e abrir resultados da busca (nenhum botão liga/desliga é selecionado automaticamente) |
 | <kbd>Tab</kbd>                             | Aceitar complemento sugerido |
 | <kbd>Alt</kbd>+<kbd>M</kbd>                | Abrir escolha de modelo na mensagem |
 | <kbd>?</kbd>                               | Abrir **Configurações › Atalhos** (fora de digitação) |
 | <kbd>Esc</kbd>                             | Fechar menu, popover ou diálogo |
 
-<a id="message-box"></a>
 ### Caixa de mensagem
 
 | Atalho | O que faz |
@@ -61,20 +58,22 @@ Abas usam <kbd>Alt</kbd>+<kbd>Shift</kbd>, pois navegadores reservam <kbd>Ctrl</
 | <kbd>Enter</kbd>                                                   | Enviar (Send on Enter ativo no modo) |
 | <kbd>Shift</kbd>+<kbd>Enter</kbd>                                  | Nova linha se Enter envia |
 | <kbd>Ctrl</kbd>+<kbd>Enter</kbd>                                   | Enviar se Send on Enter desligado |
-| <kbd>↑</kbd>                                                       | Editar última mensagem a partir de caixa vazia (requer **Seta para cima edita a última mensagem**) |
+| <kbd>↑</kbd> | Editar a última mensagem, sua ou da IA, a partir de uma caixa vazia (requer **Seta para cima edita a última mensagem**) |
+| <kbd>Ctrl</kbd>+<kbd>↑</kbd> | Editar sua própria última mensagem a partir de uma caixa vazia (requer **Seta para cima edita a última mensagem**; <kbd>Ctrl</kbd> também no Mac) |
 | <kbd>↑</kbd> <kbd>↓</kbd>, then <kbd>Tab</kbd> ou <kbd>Enter</kbd> | Percorrer e aceitar /comando, @menção ou :emoji: |
 
-<a id="messages"></a>
 ### Mensagens
 
 | Atalho | O que faz |
-| -------------------------------- | ----------------------------------------------------------------------------------- |
-| <kbd>←</kbd> <kbd>→</kbd>        | Resposta anterior/próxima da mensagem mais nova (requer **Navegação intuitiva de swipes**) |
+| -------------------------------- | --------------------------------------------------------------------------------------------- |
+| <kbd>↑</kbd> <kbd>↓</kbd> | Ir para a mensagem anterior ou seguinte, enquanto uma mensagem ou um de seus botões está em foco |
+| <kbd>Home</kbd> <kbd>End</kbd> | Ir para a primeira ou a última mensagem, enquanto uma mensagem está em foco |
+| <kbd>Alt</kbd>+<kbd>R</kbd> | Regenerar a última resposta (fora do Game Mode; no Mac, não enquanto você digita em um campo) |
+| <kbd>←</kbd> <kbd>→</kbd> | Resposta anterior ou seguinte da mensagem mais nova (requer **Setas para a esquerda/direita alternam entre swipes**) |
 | <kbd>Ctrl</kbd>+<kbd>Enter</kbd> | Salvar edição de mensagem |
-| <kbd>Esc</kbd>                   | Cancelar edição de mensagem |
-| <kbd>Enter</kbd>                 | Primeiro resultado de busca de mensagens |
+| <kbd>Esc</kbd> | Cancelar edição de mensagem |
+| <kbd>Enter</kbd> | Ir para o primeiro resultado da busca de mensagens |
 
-<a id="editors"></a>
 ### Editores
 
 | Atalho | O que faz |
@@ -85,7 +84,6 @@ Abas usam <kbd>Alt</kbd>+<kbd>Shift</kbd>, pois navegadores reservam <kbd>Ctrl</
 | <kbd>Ctrl</kbd>+<kbd>A</kbd> / <kbd>Esc</kbd>            | Selecionar tudo / limpar seleção em Game Assets |
 | <kbd>←</kbd> <kbd>→</kbd> <kbd>Home</kbd> <kbd>End</kbd> | Redimensionar lateral ou divisor com alça focada |
 
-<a id="game-mode"></a>
 ### Game Mode
 
 | Atalho | O que faz |
@@ -93,12 +91,11 @@ Abas usam <kbd>Alt</kbd>+<kbd>Shift</kbd>, pois navegadores reservam <kbd>Ctrl</
 | <kbd>↑</kbd> <kbd>↓</kbd> ou <kbd>W</kbd> <kbd>S</kbd> | Percorrer ações de combate |
 | <kbd>Enter</kbd> ou <kbd>Space</kbd>                   | Escolher ação destacada |
 
-<a id="touch-gestures"></a>
 ## Gestos de toque
 
 | Gesto | O que faz |
 | ----------------------------------------- | --------------------------------------------------------------- |
-| Deslizar da borda esquerda | Voltar um passo |
+| Deslizar da borda esquerda | Fechar o que estiver por cima e depois voltar para Início |
 | Deslizar título superior de lado | Aba seguinte/anterior |
 | Puxar barra superior para baixo | Abrir Search ou Professor Mari puxando na direção dela |
 | Puxar lista Chats desde o topo | Recarregar com chats de outros dispositivos |
@@ -106,12 +103,10 @@ Abas usam <kbd>Alt</kbd>+<kbd>Shift</kbd>, pois navegadores reservam <kbd>Ctrl</
 | Deslizar linha de chat à esquerda | Fixar, renomear, tags e excluir |
 | Segurar mensagem, linha ou aba | Abrir menu |
 
-<a id="the-edge-swipe-in-the-home-screen-app"></a>
 ### Deslize da borda na app de tela inicial
 
 No Safari, o gesto da esquerda pertence ao navegador; Marinara volta um nível sem sair. A app adicionada por **Share › Add to Home Screen** não tem gesto próprio: Marinara desenha uma seta redonda que segue o dedo e ganha cor após puxar o bastante. Solte para voltar ou retorne à borda para cancelar. Em idiomas da direita para a esquerda, começa na borda direita.
 
-<a id="every-gesture-has-a-button"></a>
 ### Todo gesto tem um botão
 
 Gestos nunca são obrigatórios:
@@ -123,7 +118,6 @@ Gestos nunca são obrigatórios:
 - **Respostas:** **Reply 1 of 3** na mais nova mostra outras versões.
 - **Ações do chat:** pressione e segure a linha.
 
-<a id="turning-swipes-off"></a>
 ### Desativar deslizes
 
-**Configurações › Atalhos › Gestos de toque** tem **Gestos de swipe em telas sensíveis ao toque**. Desligar interrompe gestos do título, respostas e linhas; arrastar de lado só rola. Voltar pela borda, puxar para baixo e segurar continuam.
+**Configurações › Atalhos › Gestos de toque** (no tablet sem teclado, **Configurações › Geral › Gestos de toque**) tem a opção **Gestos de swipe em telas sensíveis ao toque**. Desligar interrompe os gestos de swipe no título, nas respostas e nas linhas de chat, então arrastar para o lado só rola a tela. Voltar pela borda, puxar para baixo e manter pressionado continuam funcionando.

@@ -15,12 +15,13 @@ Você também pode abrir **See all** (ver tudo) no widget **Things to try** (coi
 
 Todo cartão tem um botão para pular. No primeiro cartão, ele aparece como **Skip Tutorial** (pular o tutorial). Nos cartões seguintes, aparece como **Skip** (pular). Clique nele para encerrar o tour na hora.
 
-- **Skip**, **Skip Tutorial** e o botão do último cartão marcam o tour como concluído, então ele não começa mais sozinho. Eles também podem liberar a conquista **Diligent Student**.
+- **Pular**, **Pular o tutorial** e o botão do último cartão marcam o tour como concluído, então ele não começa mais sozinho. Só o botão do último cartão, **Começar**, libera a conquista **Aluno dedicado**.
+- O último cartão também oferece o tour **Noções básicas de IA** para quem está começando a conversar com IA: clique em **Ensine o básico sobre IA** para iniciá-lo ou em **Começar** para deixá-lo para depois. Se você pular o tutorial, uma pequena janela pergunta uma vez mais tarde, depois que você configurar o primeiro modelo Principal. Em ambos os casos, o tour continua em **Coisas para experimentar → Ver tudo → Noções básicas de IA** na tela inicial. Veja [Noções básicas de IA](ai-basics.md).
 - O último cartão tem uma lista para o idioma dos guias dentro do aplicativo. Só o botão do último cartão salva esse idioma; **Skip** deixa esse idioma como estava. Você pode mudá-lo depois em **Settings → General → Language → Documentation Language** (Configurações → Geral → Idioma → Idioma da documentação).
 
 ## Como o tour funciona
 
-O tour começa na tela inicial e mostra um cartão por vez. Cada cartão traz um título, uma explicação curta e pontinhos de progresso. Um anel destaca a parte da tela de que o cartão está falando, e algumas etapas abrem essa parte para você: a etapa da Biblioteca abre a visualização **Biblioteca** da barra lateral (com a página de Personagens no computador), a etapa dos chats muda para **Chats**, e a etapa das conexões abre a página de Conexões.
+O tour começa na tela inicial e mostra um cartão por vez. Cada cartão traz um título, uma explicação curta e pontinhos de progresso. Um anel destaca a parte da tela de que o cartão está falando, e algumas etapas abrem essa parte para você: a etapa da Biblioteca abre a visualização **Biblioteca** da barra lateral e a página de Personagens, a etapa dos chats muda a barra lateral para **Chats**, e as etapas de Conexões e Configurações abrem essas páginas. Se o navegador estiver em tela cheia, a barra superior continua visível durante o tour.
 
 Clique em **Next** (avançar) para ir ao próximo cartão. No celular ou no tablet, os cartões e destaques funcionam da mesma forma e indicam onde as coisas ficam em uma tela sensível ao toque.
 
@@ -29,20 +30,21 @@ Clique em **Next** (avançar) para ir ao próximo cartão. No celular ou no tabl
 | # | Título do cartão | O que apresenta |
 | --- | --- | --- |
 | 1 | **Welcome to Marinara Engine!** (Boas-vindas ao Marinara Engine!) | A Professor Mari se oferece para mostrar o aplicativo a você. |
-| 2 | **The Library** (A Biblioteca) | A barra lateral à direita e a visualização **Library** dela: Personagens, Personas, Lorebooks, Presets e scripts Regex. O botão **Library** na barra superior abre e esconde essa barra lateral. |
+| 2 | **A Biblioteca** | Abre a página de Personagens. A barra lateral à direita e a visualização **Biblioteca**, começando pelas três seções que você precisa conhecer primeiro: Personagens, Personas e Conexões. O botão **Biblioteca** na barra superior abre a barra lateral na Biblioteca e a esconde quando você o pressiona de novo. |
 | 3 | **Your Chats** (Seus chats) | A visualização **Chats** da mesma barra lateral e **Chat settings** (Configurações do chat) dentro de um chat. |
-| 4 | **Three Ways to Chat** (Três maneiras de conversar) | As abas **Convo**, **Roleplay** e **Game** e para que serve cada modo. |
+| 4 | **Três maneiras de conversar** | As abas **Conversation**, **Roleplay** e **Game** e para que serve cada modo. |
 | 5 | **Connections: Set This Up First** (Conexões: configure isto primeiro) | Abre a página de Conexões. Adicione uma conexão antes de conversar. |
-| 6 | **Agents** (Agentes) | Abre a página de Agentes, onde você instala recursos opcionais. |
-| 7 | **Settings (and SillyTavern Imports)** (Configurações e importações do SillyTavern) | Abre **Configurações** na aba **Dados**, onde ficam as importações do SillyTavern. |
-| 8 | **Tabs and Search** (Abas e busca) | As abas na barra superior e o botão de busca (<kbd>Ctrl</kbd>+<kbd>K</kbd>). |
-| 9 | **The Docs, and You're Set!** (A Documentação, e tudo pronto!) | O botão **Docs** (Documentação) e a lista de idiomas dos guias. |
+| 6 | **Configurações (e importações do SillyTavern)** | Abre **Configurações** na aba **Geral** e informa que as importações do SillyTavern ficam em **Dados → Importação do SillyTavern**. |
+| 7 | **Abas e busca** | As abas na barra superior e o botão de busca (<kbd>Ctrl</kbd>+<kbd>K</kbd>). |
+| 8 | **A Documentação, e tudo pronto!** | O botão **Documentação**, a lista de idiomas dos guias e **Ensine o básico sobre IA**. |
 
-No celular ou no tablet, o tour acrescenta um cartão **Handy Gestures** (gestos úteis), com dez etapas ao todo. Neles, a Biblioteca fica atrás do botão de pilha no canto superior direito, os chats ficam no topo da mesma página, a busca fica atrás do título e a Documentação fica na Biblioteca.
+No celular ou no tablet, o tour acrescenta um cartão **Gestos úteis** (nove etapas ao todo). Ele termina indicando onde desativar os gestos de deslizar: **Configurações → Atalhos → Gestos de toque** (no celular ou tablet sem teclado, **Gestos de toque** fica no fim de **Configurações → Geral**).
+
+Um celular e um tablet na vertical usam o layout de celular: a Biblioteca fica atrás do botão de pilha no canto superior direito, os chats ficam no topo da mesma página, a busca fica atrás do título (ou em <kbd>⌘</kbd>/<kbd>Ctrl</kbd>+<kbd>K</kbd> com teclado) e a Documentação fica na Biblioteca. Um tablet na horizontal usa o layout de computador, com o botão **Documentação** e a busca na barra superior. O tour mostra o layout da posição em que você segura o dispositivo.
 
 ## Tutoriais para cada dispositivo
 
-Cada tipo de dispositivo (computador, tablet, celular) recebe um tutorial curto na primeira vez que Marinara abre nele, mesmo que você tenha concluído o tour completo em outro dispositivo. Ele mostra onde ficam os chats, a Biblioteca e a busca naquele dispositivo e, em uma tela sensível ao toque, o cartão **Handy Gestures**. Cada modo de chat também mostra as próprias dicas na primeira vez que você o abre naquele dispositivo. Repita os tutoriais em **Settings → General → Confirmations & Help → Walkthroughs** (Configurações → Geral → Confirmações e ajuda → Tutoriais).
+Cada tipo de dispositivo (computador, tablet, celular) recebe um tutorial curto na primeira vez que Marinara abre nele, mesmo que você tenha concluído o tour completo em outro dispositivo. Ele mostra onde ficam os chats, a Biblioteca e a busca naquele dispositivo e, em uma tela sensível ao toque, o cartão **Gestos úteis**. Todo cartão tem um botão **Pular**. O tutorial espera enquanto um painel, página ou janela está aberto. Se você tocar fora do primeiro cartão para fazer outra coisa, ele sai do caminho e aparece na próxima vez que você abrir Marinara naquele dispositivo. Depois da primeira resposta de um chat, pode aparecer uma pequena dica (no computador, onde fica **Configurações do chat**; no celular ou tablet, que você pode manter uma mensagem pressionada para ver mais opções). Um chat mostra no máximo uma dica por visita, nunca enquanto um menu ou janela está aberto, e as demais esperam outro chat. A ajuda de cada modo de chat abre pelo botão **?** no chat; ela não abre mais sozinha. Repita as dicas em **Configurações → Geral → Confirmações e ajuda → Tutoriais**.
 
 ## Guias relacionados
 

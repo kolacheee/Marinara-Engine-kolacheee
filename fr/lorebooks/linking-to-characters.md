@@ -24,7 +24,7 @@ L'éditeur de personnage comme l'éditeur de persona ont un onglet **Lorebook**.
 
 ## Assigner un lorebook existant
 
-Avant de commencer : le sélecteur n'affiche que les lorebooks dont le champ **Category** (catégorie) vaut **Character**, y compris pour les personas. S'il manque un lorebook, ouvre-le, règle **Category** sur **Character** dans l'onglet **Overview** (vue d'ensemble), puis réessaie.
+Avant de commencer : le sélecteur n'affiche que les lorebooks dont le champ **Catégorie** vaut **Personnage**, y compris pour les personas. S'il manque un lorebook, ouvre-le, règle **Catégorie** sur **Personnage** dans **Réglages du lorebook** (l'onglet **Vue d'ensemble** dans la disposition classique), enregistre, puis réessaie.
 
 1. Dans l'onglet **Lorebook**, clique sur **Assign Lorebook**.
 2. Tape une partie du nom dans le champ de recherche.
@@ -59,24 +59,25 @@ Un badge **Embedded** apparaît sur la ligne, et les entrées s'exportent désor
 
 Une fiche contient un seul lorebook intégré. Si elle en a déjà un, le bouton **Embed into card** est désactivé, et son infobulle indique de retirer d'abord le lorebook intégré actuel.
 
-Après avoir modifié le lorebook lié, clique sur **Refresh** (actualiser) sur sa ligne pour réécrire la copie intégrée à partir des entrées actuelles.
+Les modifications que tu enregistres dans le lorebook lié se répercutent toutes seules dans la copie de la fiche. **Mettre à jour la fiche depuis la bibliothèque**, sur sa ligne, recopie les entrées actuelles dans la fiche, par exemple après une modification faite en dehors de l'éditeur.
 
 ### Gérer un lorebook intégré
 
 Quand une fiche a un lorebook intégré, ces contrôles apparaissent sous la liste des lorebooks assignés, avec la liste de ses entrées en lecture seule.
 
-- **Import Embedded Lorebook** (importer le lorebook intégré) transforme les entrées de la fiche en un lorebook normal dans ta bibliothèque, relié au personnage. Dès qu'une copie liée existe, le bouton affiche **Reimport Embedded Lorebook**.
-- **Edit Embedded Lorebook** (modifier le lorebook intégré) ouvre ce lorebook lié. Tes modifications se répercutent dans la copie de la fiche.
+- **Importer le lorebook intégré** transforme les entrées de la fiche en un lorebook normal dans ta bibliothèque, relié au personnage. Dès qu'une copie liée existe, le bouton affiche **Écraser la copie de la bibliothèque avec celle de la fiche** : il remplace les entrées du lorebook de la bibliothèque par celles de la fiche.
+- **Modifier le lorebook** ouvre ce lorebook lié. Tes modifications se répercutent dans la copie de la fiche.
+- Une ligne sous les boutons indique dans quel sens chacun effectue la copie.
 - **Remove from card** (retirer de la fiche) supprime la copie intégrée. Un lorebook lié séparément n'est pas touché.
 
 Beaucoup de fiches importées depuis d'autres outils arrivent avec un lorebook intégré. Clique sur **Import Embedded Lorebook** pour en obtenir une version modifiable.
 
-## La section Lorebooks des Chat Settings
+## La section Lorebooks des Réglages du chat
 
 Chaque chat a ses propres contrôles de lorebooks.
 
 1. Ouvre un chat.
-2. Ouvre **Chat Settings** (réglages du chat).
+2. Ouvre **Réglages du chat**.
 3. Repère la section **Lorebooks**. Un badge indique combien de lorebooks sont actifs.
 
 Chaque lorebook actif porte un badge qui indique pourquoi il est activé.
@@ -90,14 +91,14 @@ Chaque lorebook actif porte un badge qui indique pourquoi il est activé.
 
 Tu peux changer ce qui est actif pour ce chat uniquement.
 
-- **Add Lorebook** (ajouter un lorebook) ajoute un lorebook à ce chat. Il porte le badge **Chat**.
+- **Ajouter un lorebook** ajoute un lorebook à ce chat. Il porte le badge **Chat**.
 - L'icône de corbeille (**Remove from chat**, retirer du chat) retire un lorebook que tu as ajouté.
 - L'icône d'œil barré (**Disable in this chat**, désactiver dans ce chat) masque ici un lorebook automatique sans supprimer son lien. Il affiche alors un nom barré et un badge **Disabled**.
 - L'icône d'œil (**Enable in this chat**, activer dans ce chat) le réactive.
 
-### Lorebook Token Budget
+### Budget de tokens du lorebook
 
-Le champ **Lorebook Token Budget** (budget de tokens des lorebooks) plafonne le nombre de tokens de texte de lorebook que ce chat peut ajouter. Un token est un petit morceau de texte. La valeur par défaut est 8192, et 0 signifie aucun plafond. Ce plafond s'applique en plus du réglage **Token Budget** propre à chaque lorebook. Voir [Budgets de tokens et récursivité des lorebooks](token-budgets.md).
+Le champ **Budget de tokens du lorebook** plafonne le nombre de tokens de texte de lorebook que ce chat peut ajouter. Un token est un petit morceau de texte. La valeur par défaut est 8192, et 0 signifie aucun plafond. Ce plafond s'applique en plus du réglage **Budget de tokens** propre à chaque lorebook. Voir [Budgets de tokens et récursivité des lorebooks](token-budgets.md).
 
 ## Guides associés
 

@@ -1,6 +1,6 @@
 # 기능 스위치
 
-일부 서버 동작은 선택 사항입니다. 모든 스위치는 처음에 꺼져 있으므로 아무도 켜지 않는 서버는 이전과 똑같이 동작합니다. 스위치는 **Settings**(설정)의 여러 위치에 있습니다.
+일부 서버 동작은 선택 사항입니다. **Recover deleted chat messages**(삭제된 채팅 메시지 복구)를 제외한 모든 스위치는 처음에 꺼져 있습니다. 이 스위치는 삭제한 메시지를 **Undo**(되돌리기)로 되살릴 수 있도록 처음부터 켜져 있습니다. 스위치는 **Settings**(설정)의 여러 위치에 있습니다.
 
 - **Stable lorebook picks**, **Lorebook activation stats**, **Vectors on for new lorebooks**(새 로어북의 벡터 켜기): **Settings → Advanced → Lorebooks**(설정 → 고급 → 로어북).
 - **Retry failed provider calls**: **Settings → Advanced → Timeouts & Retries**(설정 → 고급 → 타임아웃 및 재시도).
@@ -10,8 +10,6 @@
 
 변경은 즉시 적용됩니다. 서버 재시작이나 페이지 새로고침은 필요 없습니다.
 
-<a id="overview"></a>
-
 ## 개요
 
 | 스위치 | 설정 키 | 기본값 | 환경 변수 |
@@ -19,26 +17,21 @@
 | **Stable lorebook picks**(로어북 선택 고정) | `stableLorebookGroupPicks` | 꺼짐 | `LOREBOOK_STABLE_GROUP_WINNERS` |
 | **Retry failed provider calls**(실패한 제공자 호출 재시도) | `providerRetry` | 꺼짐 | `PROVIDER_RETRY_TRANSIENT_ERRORS` |
 | **Lorebook activation stats**(로어북 활성화 통계) | `usageAndActivationStats` | 꺼짐 | 없음 |
-| **Recover deleted chat messages**(삭제된 채팅 메시지 복구) | `messageTrash` | 꺼짐 | 없음 |
+| **Recover deleted chat messages**(삭제된 채팅 메시지 복구) | `messageTrash` | 켜짐 | 없음 |
 | **Vectors on for new lorebooks** | `newLorebookVectors` | 꺼짐 | `LOREBOOK_NEW_BOOK_VECTORS` |
+| **Weighted Shuffle**(가중치 셔플) | `weightedShuffle` | 꺼짐 | 없음 |
 
 설정에서 스위치 이름을 검색하면 해당 스위치로 이동합니다.
 
-<a id="where-the-settings-are-stored"></a>
-
 ## 설정 저장 위치
 
-모든 스위치는 앱 설정 `features`에 불리언 JSON 객체 하나로 함께 저장합니다. 기본값과 다른 값만 저장합니다. 누락된 키, 빈 객체, 읽을 수 없는 값은 모두 기본값, 즉 전체 꺼짐을 뜻합니다.
+모든 스위치는 앱 설정 `features`에 불리언 JSON 객체 하나로 함께 저장합니다. 기본값과 다른 값만 저장합니다. 누락된 키, 빈 객체, 읽을 수 없는 값은 모두 기본값, 즉 **Recover deleted chat messages**를 제외한 전체 꺼짐을 뜻합니다.
 
 서버는 메모리에 사본을 유지하므로 제공자 호출이나 로어북 스캔처럼 빈번한 경로에서 추가 읽기 비용이 없습니다. Settings에서 저장하거나 다른 방식으로 `features` 행에 쓰면 사본이 즉시 갱신됩니다.
 
 API는 `GET`과 `PUT /api/app-settings/features`입니다. `PUT`은 전체 객체를 대체하며 알 수 없는 키와 불리언이 아닌 값을 거부합니다.
 
-<a id="switches"></a>
-
 ## 스위치
-
-<a id="stable-lorebook-picks"></a>
 
 ### 로어북 선택 고정
 
@@ -48,8 +41,6 @@ API는 `GET`과 `PUT /api/app-settings/features`입니다. `PUT`은 전체 객�
 
 꺼짐: 생성할 때마다 승자를 다시 추첨합니다.
 
-<a id="retry-failed-provider-calls"></a>
-
 ### 실패한 제공자 호출 재시도
 
 설정 키: `providerRetry`. 환경 변수: `PROVIDER_RETRY_TRANSIENT_ERRORS`.
@@ -57,8 +48,6 @@ API는 `GET`과 `PUT /api/app-settings/features`입니다. `PUT`은 전체 객�
 켜짐: 거부되거나 도달 불가능한 연결, 또는 게이트웨이 502/503을 짧고 무작위로 변하는 대기 후 최대 두 번 재시도합니다. 텍스트가 도착하기 전만 해당됩니다. 504나 끊어진 연결은 재시도하지 않습니다. 연결에 폴백이 있으면 대신 즉시 폴백을 시도합니다.
 
 꺼짐: 이전처럼 속도 제한만 재시도합니다.
-
-<a id="lorebook-activation-stats"></a>
 
 ### 로어북 활성화 통계
 
@@ -68,13 +57,11 @@ API는 `GET`과 `PUT /api/app-settings/features`입니다. `PUT`은 전체 객�
 
 꺼짐: 아무것도 기록하지 않으며, 로어북 편집기는 활성화 통계를 숨깁니다.
 
-<a id="recover-deleted-chat-messages"></a>
-
 ### 삭제된 채팅 메시지 복구
 
 설정 키: `messageTrash`. 환경 변수는 없습니다.
 
-켜짐: 삭제한 채팅 메시지는 채팅 검색의 **Trash**(휴지통) 탭으로 갑니다. 30일 안에 그곳에서 **Restore**(복원)를 사용하세요. 그 뒤에는 완전히 삭제됩니다. Game 메시지와 롤백으로 인한 삭제는 여전히 영구적입니다.
+켜짐(기본값): 삭제한 채팅 메시지는 채팅 검색의 **Trash**(휴지통) 탭으로 가고, **Moved to trash**(메시지를 휴지통으로 이동함) 알림에 **Undo**가 표시됩니다. 30일 안에 Trash 탭에서 **Restore**(복원)를 사용하세요. 그 뒤에는 완전히 삭제됩니다. Game 메시지와 롤백으로 인한 삭제는 여전히 영구적입니다.
 
 꺼짐: 삭제한 메시지는 바로 제거됩니다.
 
@@ -88,13 +75,19 @@ API는 `GET`과 `PUT /api/app-settings/features`입니다. `PUT`은 전체 객�
 
 이 설정은 시작값이 없는 상태로 만드는 로어북에만 기본값을 정합니다. **Create lorebook**(로어북 만들기)(스위치가 표시되어 해당 로어북의 값을 바꿀 수 있음), 파일에 자체 설정이 없는 가져오기, Game Mode나 Lorebook Keeper가 만드는 로어북이 해당됩니다. 기존 로어북은 자체 설정을 유지합니다. Professor Mari가 만드는 로어북은 이미 **Vectors**가 켜진 상태로 시작합니다.
 
-<a id="precedence"></a>
+### 가중치 셔플
+
+설정 키: `weightedShuffle`. 환경 변수는 없습니다.
+
+켜짐: Shuffle 풀의 각 모델에 가중치가 있으며, 가중치가 높은 모델이 더 자주 선택됩니다. 가중치 입력란은 채팅 모델 선택기의 Shuffle 목록에서 모델 옆에 표시됩니다. [일부 모델을 더 자주 선택하기](../connections/organizing-connections.md#pick-some-models-more-often)를 참고하세요.
+
+꺼짐: 이전처럼 풀의 모든 모델이 같은 확률로 선택됩니다. 저장된 가중치는 유지됩니다.
 
 ## 우선순위
 
 1. **환경 변수.** 설정되어 있으면 켜짐과 꺼짐 모두 저장된 스위치보다 우선합니다. Settings는 변수 이름과 함께 잠긴 스위치로 표시합니다. 빈 값은 미설정으로 봅니다.
 2. **저장된 스위치.** Settings > Advanced > Lorebooks에 저장한 값입니다.
-3. **기본값.** 꺼짐입니다.
+3. **기본값.** 꺼짐입니다. 단, **Recover deleted chat messages**는 켜짐입니다.
 
 | 변수 | 제어 대상 | 값 |
 | --------------------------------- | ---------------------------- | -------------------------------------------------------------------- |
@@ -103,8 +96,6 @@ API는 `GET`과 `PUT /api/app-settings/features`입니다. `PUT`은 전체 객�
 | `LOREBOOK_NEW_BOOK_VECTORS` | 새 로어북의 벡터 켜기 | `true`, `1`, `yes`, `on`이면 켜집니다. 그 밖의 값이면 꺼집니다. |
 
 환경 변수는 확인할 때마다 읽으므로 `.env` 변경은 재시작 없이 적용됩니다.
-
-<a id="for-developers"></a>
 
 ## 개발자용
 

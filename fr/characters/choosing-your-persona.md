@@ -1,6 +1,6 @@
 # Choisir ton persona dans un chat
 
-Chaque chat a son propre persona, la fiche de personnage qui te représente. Tu peux le choisir dans Chat Settings (réglages du chat), à la création du chat, ou avec un sélecteur rapide près de la zone de saisie.
+Chaque chat a son propre persona, la fiche de personnage qui te représente. Tu peux le choisir dans Réglages du chat, à la création du chat, ou avec un sélecteur rapide près de la zone de saisie.
 
 Avant de commencer : crée un persona. Voir [Personas](personas.md).
 
@@ -8,39 +8,39 @@ Le choix ne s'applique qu'à ce chat : des chats différents peuvent donc utilis
 
 ## Changer rapidement dans un chat ouvert
 
-C'est la méthode la plus rapide. Sur ordinateur, le **Quick Persona Switcher** (sélecteur rapide de persona) est le petit bouton rond en forme d'avatar près de la zone de saisie. Son infobulle affiche le nom du persona, ou **Quick Persona Switcher** quand aucun n'est défini. Dans le menu ouvert, la ligne **None** indique **No persona selected**.
+C'est la méthode la plus rapide. Sur ordinateur, le bouton de persona est le petit bouton rond en forme d'avatar près de la zone de saisie. Son infobulle affiche le nom du persona, ou **Choisir un persona** quand aucun n'est défini (le bouton affiche alors une icône de personne). Dans le menu ouvert, la ligne **Aucun** indique **Aucun persona sélectionné**.
 
 1. Clique sur le bouton d'avatar. Un menu intitulé **Personas** s'ouvre.
 2. Clique sur un persona pour changer aussitôt, ou sur **None** pour n'en utiliser aucun.
 
-Les personas sont regroupés par dossier. Ceux qui n'ont pas de dossier apparaissent sous **Ungrouped** (sans groupe).
+Les personas sont regroupés par dossier. Ceux qui n'ont pas de dossier apparaissent sous **Sans groupe**. **Nouveau persona**, en fin de liste, permet d'en créer un sans quitter le chat : saisis un nom et sélectionne **Créer un persona**. Le nouveau persona devient celui de ce chat et tu restes dans le chat. Sélectionne **Modifier les détails** dans le message qui apparaît pour ouvrir sa page et la remplir.
 
-Sur téléphone, le changement de persona partage un menu avec le changement de connexion. Touche le chevron **Quick Switcher** (sélecteur rapide) près de la zone de saisie, puis ouvre l'onglet **Personas**. L'onglet **Connections** (connexions) se trouve dans le même menu.
+Sur téléphone, le changement de persona partage un menu avec le changement de modèle. Touche le bouton **Modèle et persona** près de la zone de saisie (il affiche l'initiale de ton persona, ou une icône de personne quand aucun n'est défini), puis ouvre l'onglet **Personas**. L'onglet **Modèles** se trouve dans le même menu.
 
 Changer de persona en cours de chat ne réécrit pas les messages précédents. Chaque message déjà envoyé garde le persona sous lequel il est parti.
 
-## Depuis Chat Settings
+## Depuis Réglages du chat
 
-1. Ouvre **Chat Settings** avec le bouton en haut à droite du chat, sauf si tu l'as déplacé.
+1. Ouvre **Réglages du chat** avec le bouton en haut à droite du chat, sauf si tu l'as déplacé.
 2. Repère la section **Persona**. Son texte d'aide commence par "Your persona defines who you are in this chat."
 3. Clique sur **Choose Persona** (choisir un persona). Le bouton devient **Change Persona** (changer de persona) une fois un persona défini. Avant cela, la section indique "No persona selected."
 4. Cherche dans le sélecteur (texte indicatif **Search personas**) puis clique sur un persona.
 
 Pour retirer le persona, clique sur le X à côté, ou choisis **None** dans le sélecteur.
 
-Si ça n'a pas marché : tu ne peux choisir que des personas que tu as déjà créés. Crées-en un d'abord, ou utilise **Create your persona** (créer ton persona) depuis le sélecteur (voir [Accueil interactif](interactive-onboarding.md)).
+Si ça n'a pas marché : tu ne peux choisir que des personas que tu as déjà créés. Crées-en un d'abord, ou utilise **Créer ton persona** depuis le sélecteur (voir [Préparation du joueur](interactive-onboarding.md)).
 
 En Game Mode, cette section est présentée comme ton équipe en jeu, mais elle garde l'étiquette **Persona**.
 
 ### Colorer ton nom dans les messages
 
-Dans un chat Roleplay, la section **Persona** contient **Color Persona Name in Text** (colorer le nom du persona dans le texte). Ce réglage colore le nom de ton persona, son nom d'affichage en Conversation et ses **Other names** (autres noms) avec la couleur du nom du persona dans les messages. Tant que tu ne le modifies pas, il suit **Color Character Names in Text** (colorer les noms des personnages dans le texte) dans la section **Characters** (personnages). Un personnage du chat qui porte le même nom garde sa propre couleur. Le persona doit avoir une couleur de nom, dans l'onglet **Colors**, pour que cela apparaisse.
+Dans un chat Roleplay, la section **Persona** contient **Colorer le nom du persona dans le texte**. Ce réglage colore le nom de ton persona, son nom d'affichage en Conversation et ses **Autres noms** avec la couleur du nom du persona dans les messages. Tant que tu ne le modifies pas, il suit **Colorer les noms des personnages dans le texte** dans la section **Personnages**. Un personnage du chat qui porte le même nom garde sa propre couleur. Le persona doit avoir une couleur de nom, dans l'onglet **Couleurs**, pour que cela apparaisse.
 
 ## À la création d'un chat
 
-L'assistant de configuration New Chat propose un champ **Your Persona** (ton persona). Il reprend le même sélecteur avec recherche et une option **None**. Dans l'assistant New Game Setup, le champ s'appelle **Player's Persona** (persona du joueur), et le chat conserve ce choix.
+La page de configuration d'un nouveau chat propose un champ **Ton persona**. Il reprend le même sélecteur avec recherche et une option **Aucun**. Sur la page **Nouvelle partie**, il se trouve sous **Équipe**, et le chat conserve ce choix.
 
-Dans un chat Roleplay, le sélecteur peut aussi proposer **Create your persona**, qui pose les questions de la fiche de personnage et crée un persona. Voir [Accueil interactif](interactive-onboarding.md).
+Dans un chat Roleplay ou Conversation, le sélecteur peut aussi proposer **Créer ton persona**, qui pose les questions de la fiche de personnage et crée un persona. Voir [Préparation du joueur](interactive-onboarding.md).
 
 ## Incarner un personnage
 
@@ -49,5 +49,5 @@ Pour utiliser une fiche de personnage comme identité, active **Show characters 
 ## Guides associés
 
 - [Personas](personas.md)
-- [Accueil interactif](interactive-onboarding.md)
+- [Préparation du joueur](interactive-onboarding.md)
 - [Vue d'ensemble des Chat Settings](../chats/chat-settings.md)

@@ -22,7 +22,7 @@ Cuando la historia llega a un lugar, Marinara decide en este orden: un fondo fij
 1. Abre el chat. Luego abre **Settings → Appearance → Backgrounds** (Configuración → Apariencia → Fondos).
 2. En **Chat Background**, haz clic en **Browse library** (Explorar la biblioteca) y elige una imagen.
 
-Solo cambia ese chat. Para volver al fondo predeterminado, haz clic en **Remove** (Quitar) junto a **Chat Background**. También puedes elegir uno desde **Chat Settings → Background** (Ajustes del chat → Fondo) en el chat. ¿Todavía no tienes imágenes? Consulta [Importar un fondo](../appearance/chat-backgrounds.md#import-a-background).
+Solo cambia ese chat. Para volver al fondo predeterminado, haz clic en **Remove** (Quitar) junto a **Chat Background**. También puedes elegir uno desde **Ajustes del chat → Fondo** en el chat. ¿Todavía no tienes imágenes? Consulta [Importar un fondo](../appearance/chat-backgrounds.md#import-a-background).
 
 ## Crear tú mismo una versión de clima u hora del día
 
@@ -34,12 +34,18 @@ Tu imagen muestra el dormitorio de día, pero la historia empieza allí de noche
 
 La conexión de imágenes de Illustrator repinta la imagen desde la original, también si es de galería, y el chat muestra la nueva versión. Se guarda en tu biblioteca de fondos para reutilizarla después sin volver a generarla. Si ya existe, se muestra de inmediato. La conexión de imágenes debe poder partir de una imagen.
 
+### Usar tu propia imagen como versión
+
+¿No tienes conexión de imágenes o ya tienes la imagen nocturna? Elige el **Clima** y la **Hora del día** como arriba, luego haz clic en **Subir una versión** y elige el archivo. Marinara lo guarda con el nombre de la versión junto al original, lo muestra y la historia cambia a él siempre que llega ese clima u hora, igual que con una versión pintada. Si vuelves a subir una imagen para el mismo clima y hora, reemplaza la que tenías.
+
+**Crear versión** permanece atenuado cuando ninguna conexión de imágenes puede repintar imágenes; **Subir una versión** permanece atenuado hasta que eliges un clima o una hora del día.
+
 ## Dejar que el agente Background elija
 
 El agente **Background** se ejecuta después de cada respuesta. Lee la escena y elige, de entre todos tus fondos, la imagen que mejor encaja. Solo elige imágenes que ya tienes; para crear nuevas, usa Illustrator.
 
-1. Abre tu chat de Roleplay y abre **Chat Settings** (Ajustes del chat) con el botón de controles deslizantes.
-2. Abre **Agents** (Agentes) y activa **Enable Agents**.
+1. Abre tu chat de Roleplay y abre **Ajustes del chat** (arriba a la derecha).
+2. Abre **Agents** (Agentes) y activa **Activar agentes**.
 3. Añade el agente **Background**.
 
 Ahora el fondo cambia solo a medida que la historia se mueve entre lugares. El agente lee texto, no imágenes, así que elige según cómo se llama cada una:
@@ -58,7 +64,7 @@ Si no funcionó: con solo uno o dos fondos, el agente sigue eligiendo esos. Aña
 
 Usa esto cuando un lugar deba verse siempre igual: la habitación de John siempre muestra `john-bedroom` y tu propia habitación siempre muestra `my-bedroom`. Cuando la historia llega a un lugar fijado, se muestra su imagen, sin importar lo que hubiera elegido el agente Background.
 
-1. Abre **Chat Settings** con el botón de controles deslizantes del chat y abre **Background**.
+1. Abre **Ajustes del chat** (arriba a la derecha) y abre **Fondo**.
 2. En **Pinned places** (Lugares fijados), haz clic en **Add place** (Añadir lugar).
 3. Haz clic en la imagen vacía y elige el fondo. Escribe el lugar tal como lo escribe la historia, por ejemplo `John's bedroom`.
 4. Opcional: debajo, añade otros nombres que la historia podría usar, separados por comas, como `John's room, the master bedroom`.
@@ -92,13 +98,13 @@ Una imagen de la **Gallery** (Galería) de un personaje o una persona se puede e
 
 El botón de etiqueta de la imagen pasa a mostrar **Background:** (Fondo:) y sus lugares. Haz clic en él para **Edit places** (Editar lugares) o **Remove background tag** (Quitar la etiqueta de fondo).
 
-En un chat con ese personaje, **Chat Settings → Background** enumera estas imágenes en **From character and persona galleries** (De las galerías de personajes y personas). Haz clic en una para usarla. Las que nombran lugares también funcionan como lugares fijados y aparecen en **Pinned places** con "In John's gallery, follows them into every chat" (En la galería de John, lo acompaña a todos los chats). Un fondo fijado en el propio chat tiene prioridad sobre una imagen de galería con el mismo lugar.
+En un chat con ese personaje, **Ajustes del chat → Fondo** enumera estas imágenes en **From character and persona galleries** (De las galerías de personajes y personas). Haz clic en una para usarla. Las que nombran lugares también funcionan como lugares fijados y aparecen en **Pinned places** con "In John's gallery, follows them into every chat" (En la galería de John, lo acompaña a todos los chats). Un fondo fijado en el propio chat tiene prioridad sobre una imagen de galería con el mismo lugar.
 
 ### Mover una imagen del chat a la galería de un personaje
 
 Un fondo que Illustrator creó en un chat puede pasar a pertenecer a un personaje de forma permanente:
 
-1. Abre **Chat Settings → Gallery** (Ajustes del chat → Galería) en el chat.
+1. Abre **Ajustes del chat → Galería** en el chat.
 2. En la imagen, haz clic en el botón de silueta (**Add to a character's or persona's gallery**, Añadir a la galería de un personaje o una persona) y elige a quién pertenece.
 
 Su etiqueta de fondo y sus lugares se conservan. La imagen no se copia y permanece en su galería cuando se elimina el chat. Exportar un personaje como **Marinara Native** conserva estas etiquetas.

@@ -13,12 +13,14 @@ Enregistre un chat dans un fichier, partage-le sous forme d'histoire lisible, ou
 
 Les fichiers **Markdown** et **Story** laissent de côté les messages système et les messages qui te sont masqués. L'import de chat accepte uniquement les fichiers `.jsonl` : exporte donc en **JSONL** si tu veux importer le chat plus tard.
 
-Un fichier **JSONL** laisse de côté quelques adresses enregistrées avec le chat : le webhook du miroir Discord, l'adresse DeepLX, la clé DeepL et l'adresse Intiface. L'import ne les ramène jamais non plus. Saisis-les de nouveau dans **Chat Settings** (réglages du chat) du chat importé si tu t'en sers.
+Un fichier **JSONL** laisse de côté quelques adresses enregistrées avec le chat : le webhook du miroir Discord, l'adresse DeepLX, la clé DeepL et l'adresse Intiface. L'import ne les ramène jamais non plus. Saisis-les de nouveau dans **Réglages du chat** du chat importé si tu t'en sers.
+
+Un fichier **JSONL** du chat entier conserve aussi sa mémoire : les souvenirs de Memory Recall de tout chat et, dans un chat Roleplay, ses résumés de scènes, ses souvenirs personnels et ses réglages d'Advanced Memory. Un chat importé les conserve sur cette installation ou sur une autre. Ses personnages sont associés d'abord par identifiant, puis par nom. Le fichier ne contient aucun vecteur de recherche : ta source d'embeddings les reconstruit donc en arrière-plan après l'import. Advanced Memory rappelle ses scènes dès la première réponse, et les souvenirs de Memory Recall sont rappelés une fois leurs vecteurs construits. Un export d'une plage de messages laisse la mémoire de côté.
 
 ## Exporter un seul chat
 
 1. Ouvre le chat.
-2. Ouvre **Chat Settings** et déplie **Chat Branches** (branches du chat), sous **Chat Name** (nom du chat). Les boutons d'export se trouvent dans cette section, même si le chat n'a qu'une seule branche.
+2. Ouvre **Réglages du chat** et déplie **Branches du chat**, sous **Nom du chat**. Les boutons d'export se trouvent dans cette section, même si le chat n'a qu'une seule branche.
 3. Touche **JSONL**, **Text**, **Markdown** ou **Story**.
 
 Ton navigateur télécharge le fichier. Il contient la branche que tu consultes, avec ses messages.
@@ -36,7 +38,7 @@ Marinara exporte tous les messages, du premier au dernier que tu as choisis. Cli
 
 ## Exporter plusieurs chats d'un coup
 
-1. Dans la barre latérale **Chats**, clique sur l'onglet du mode voulu : **Convo**, **Roleplay** ou **Game**. Chaque onglet n'exporte que ses propres chats.
+1. Dans la barre latérale **Chats**, clique sur l'onglet du mode voulu : **Conversation**, **Roleplay** ou **Game**. Chaque onglet n'exporte que ses propres chats.
 2. Clique sur **Select chats** (la coche) en haut de la barre latérale.
 3. Clique sur chaque chat voulu. Une barre en bas affiche le décompte, par exemple "3 selected".
 4. Clique sur **Export** (exporter) dans la barre.
@@ -54,14 +56,14 @@ Cette méthode crée un nouveau chat à partir d'un fichier `.jsonl` enregistré
 
 Le message "Imported N messages" s'affiche, et Marinara ouvre le nouveau chat. Pour aller plus loin avec les fichiers SillyTavern, voir [Importer depuis SillyTavern](../data/importing-from-sillytavern.md).
 
-Si ça n'a pas marché : un petit message en bas de l'écran affiche **Import failed** avec la raison. Vérifie que le nom du fichier se termine par `.jsonl`.
+Si ça n'a pas marché : un petit message en bas de l'écran affiche **Échec de l'importation** avec la raison. Vérifie que le nom du fichier se termine par `.jsonl`. Un fichier qui n'est pas un chat (une fiche de personnage ou un preset, par exemple) est refusé avec `That file isn't a chat.` et rien n'est importé.
 
 ## Importer un chat comme nouvelle branche
 
 Cette méthode charge un fichier `.jsonl` dans un chat que tu as déjà, sous forme de nouvelle branche. Voir [Branches de chat](branches.md).
 
 1. Ouvre le chat qui doit recevoir la branche.
-2. Ouvre **Chat Settings**, déplie **Chat Branches** et clique sur **Import**.
+2. Ouvre **Réglages du chat**, déplie **Branches du chat** et clique sur **Importer**.
 3. Choisis ton fichier `.jsonl`.
 
 Le message "Imported N messages as a new branch" s'affiche. La branche reprend les personnages, le persona, la connexion et le preset de prompt du chat ouvert.

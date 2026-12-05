@@ -38,8 +38,6 @@ Darunter schreibt der GM aus deinem Charakter und der aktuellen Geschichte die e
 
 Bei einem neuen Charakter steht womöglich „Character data will populate as the story progresses.“ Der Bogen füllt sich beim Spielen.
 
-<a id="edit-a-sheet-by-hand"></a>
-
 ### Einen Bogen von Hand bearbeiten
 
 **Retry** (wiederholen), **Save Sheet** (Bogen speichern) und **Cancel** (Abbrechen) erscheinen erst, wenn du auf **Edit card** (Karte bearbeiten) klickst.
@@ -53,8 +51,6 @@ Bei einem neuen Charakter steht womöglich „Character data will populate as th
 3. Klick auf **Save Sheet**. Mit **Cancel** verwirfst du deine Änderungen.
 
 Soll die KI den Bogen neu erstellen, klick beim Bearbeiten auf **Retry**. Dafür nutzt sie den Charakter und den bisherigen Spielverlauf und schickt eine Anfrage an dein Modell. Dabei entsteht ein Entwurf: „new sheet draft is ready. Review it, then save to apply.“ Prüf den Entwurf und klick dann auf **Save Sheet**. Das lohnt sich, wenn die Geschichte einen Charakter stark verändert hat. Auf einem schmalen Bildschirm zeigt die Schaltfläche nur ein Symbol.
-
-<a id="the-ruleset-sheet"></a>
 
 ### Der Regelsatzbogen
 
@@ -135,9 +131,9 @@ In jeder NPC-Zeile kannst du außerdem das Porträt hochladen oder ersetzen, ein
 
 ## Game-Master-Modi
 
-Wer das Spiel leitet, legst du im Einrichtungsassistenten fest, im Schritt **Party** unter **Game Master Mode** (Game-Master-Modus). Der Modus wird beim Anlegen des Spiels festgelegt.
+Wer das Spiel leitet, legst du auf der Einrichtungsseite unter **Gruppe** im Feld **Game Master** fest. Der Modus wird beim Anlegen des Spiels festgelegt.
 
-- **Standalone GM** (Standard): Marinara baut dir einen GM. Der Einrichtungsassistent beschreibt ihn als „A snarky narrator running the show“. Eine Charakterkarte brauchst du nicht.
+- **Standalone GM** (Standard): Marinara baut dir einen GM. Die Einrichtungsseite beschreibt ihn als „A snarky narrator running the show“. Eine Charakterkarte brauchst du nicht.
 - **Character GM**: Eine deiner eigenen Charakterkarten ist der GM. Das Modell spielt diesen Charakter und leitet dabei weiter das Spiel. Wähl das für eine bestimmte Erzählstimme.
 
 Ist das dein erstes Spiel, nimm **Standalone GM**.

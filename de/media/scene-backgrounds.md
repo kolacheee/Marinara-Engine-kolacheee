@@ -7,7 +7,7 @@ Für Bilder, die du selbst hochlädst und auswählst, siehe [Hintergrund-Bibliot
 ## Bevor du anfängst
 
 - Installiere **Illustrator** unter **Bibliothek → Agenten**. Siehe [Illustrator-Agent](illustrator-agent.md).
-- Weise ihm ein Bildmodell zu: Lege auf der Seite Verbindungen im Kasten **Aufgaben** die Aufgabe **Bilder** fest oder wähle ein Modell unter **Einrichtung öffnen** bei Illustrator. Siehe [Anbieter für Bildgenerierung und Einrichtung](image-providers.md).
+- Weise ihm ein Bildmodell zu: Lege auf der Seite **Aufgaben** (**Aufgaben ›** auf der Seite Verbindungen) die Aufgabe **Bilder** fest oder wähle ein Modell unter **Einrichtung öffnen** bei Illustrator. Siehe [Anbieter für Bildgenerierung und Einrichtung](image-providers.md).
 
 Gemalte Hintergründe funktionieren in Roleplay- und Game-Chats, nicht in Conversation. In Conversation meldet die App „Scene background generation is available in Roleplay and Game modes.“
 
@@ -51,7 +51,7 @@ Damit ein Ort sein Bild behält, benenn die Datei nach dem Ort (`kitchen.png` f�
 Ist diese Option eingeschaltet, folgt der Hintergrund dem Wetter der Geschichte. Fängt es am Gasthaus an zu regnen, malt Illustrator dessen Hintergrund mit Regen an den Fenstern neu. In Innenräumen fällt der animierte Regen nur hinter dem Fensterglas, nie quer durch den Raum.
 
 1. Öffne **Chat-Einstellungen → Agenten → Illustrator**.
-2. Schalte **Weather Versions of Backgrounds** ein.
+2. Schalte **Wettervarianten für Hintergründe** ein.
 
 Dafür brauchst du ein Bildmodell, das von einem Bild ausgehen kann. Die meisten können das, darunter OpenAI, Gemini, NovelAI und ComfyUI mit einer Bildeingabe. Kann dein Modell das nicht, bleibt das Bild unverändert.
 
@@ -73,7 +73,7 @@ Wenn ein Innenraumbild zum ersten Mal eine Wetterversion bekommt, fragt Illustra
 
 ### Ein Wetterbild oder seine Fenster neu erstellen
 
-Solange der Chat eine Wetterversion zeigt, steht unter **Chat-Einstellungen → Agenten → Illustrator** unter **Weather Versions of Backgrounds** eine nach dem Wetter benannte Zeile, etwa **This rain picture**:
+Solange der Chat eine Wetterversion zeigt, steht unter **Chat-Einstellungen → Agenten → Illustrator** unter **Wettervarianten für Hintergründe** eine nach dem Wetter benannte Zeile, etwa **This rain picture**:
 
 - **Remake picture** malt diese Wetterversion ausgehend vom normalen Bild neu.
 - **Remake windows** fragt das Bildmodell erneut nach der Fenstermaske. Nutze das, wenn Regen auf die Kissen fällt oder ein Fenster auslässt.
@@ -108,7 +108,7 @@ In der Hintergrundbibliothek liegen Varianten unter ihrem normalen Bild. Die Kar
 
 Illustrator prüft die Szene normalerweise nur in seinem Ausführungsintervall. Ein neuer Ort muss deshalb unter Umständen einige Antworten auf seinen Hintergrund warten. Ein [Decision-Modell](../connections/decision-models.md), ein kleines Ja-Nein-Modell, kann stattdessen jede Antwort prüfen.
 
-Bevor du anfängst: Wähle auf der Seite Verbindungen im Kasten **Standardwerte** ein Decision-Modell und schalte **Szenenhintergründe generieren**, **Wettervarianten für Hintergründe**, **Tageszeitversionen von Hintergründen** oder eine beliebige Kombination ein.
+Bevor du anfängst: Wähle auf der Seite **Aufgaben** (**Aufgaben ›** auf der Seite Verbindungen) ein Modell für die Aufgabe **Entscheidung** und schalte **Szenenhintergründe generieren**, **Wettervarianten für Hintergründe**, **Tageszeitversionen von Hintergründen** oder eine beliebige Kombination ein.
 
 1. Öffne **Chat-Einstellungen → Agenten → Illustrator**.
 2. Wähle unter **Prüfungen durch das Decision-Modell** eine Prüfung wie **Die Szene ist an einen neuen Ort gewechselt**, **Das Wetter hat sich geändert** oder **Tageszeit geändert**, oder alle eingeschalteten Prüfungen, etwa **Neuer Ort, Wetter- und Tageszeitänderungen**. Nur Prüfungen für eingeschaltete Einstellungen werden aufgeführt. Standardmäßig steht die Option auf **Aus**.

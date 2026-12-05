@@ -14,8 +14,6 @@ Não existe botão de salvar. O jogo se salva sozinho enquanto você joga.
 
 Para voltar a um momento anterior, veja [Como o jogo salva](#how-your-game-saves).
 
-<a id="opening-session"></a>
-
 ## Abrir Session
 
 Em **Session**, você encerra sessões, inicia novas e lê o histórico.
@@ -25,9 +23,7 @@ Em **Session**, você encerra sessões, inicia novas e lê o histórico.
 3. **Session** abre como janela no computador ou como painel de largura total no celular. A primeira linha mostra o número e o status da sessão atual.
 4. Ele tem duas abas: **Session History** (histórico de sessões) e **Journal** (diário). Fique em **Session History** para os controles de sessão.
 
-Se você usou **Put back in Chat Settings** para mover essa janela, abra a seção **Session** em Chat Settings.
-
-<a id="end-a-session"></a>
+Se você usou **Devolver para Configurações do chat** para mover essa janela, abra a seção **Session** em Configurações do chat.
 
 ## Encerrar uma sessão
 
@@ -119,8 +115,6 @@ A visualização pode mostrar **World Overview**, **Story Arc**, **Plot Twists**
 
 Para mudar essas anotações, clique em **Edit Spoilers**, edite o texto e clique em **Save Spoilers**. Alguns campos são JSON, um formato de texto estruturado. Só edite esses campos se você conhecer o formato, porque um JSON inválido não é salvo.
 
-<a id="editing-game-data-by-hand"></a>
-
 ## Editar os dados do jogo à mão
 
 Quando o GM erra alguma coisa, como a reputação de um NPC ou uma missão que continua aberta, você mesmo pode corrigir os dados salvos.
@@ -135,7 +129,7 @@ Quando o GM erra alguma coisa, como a reputação de um NPC ou uma missão que c
 
 Se não funcionou, o editor diz por quê e mantém o seu rascunho para você corrigi-lo. Se o jogo alterou os mesmos dados enquanto você editava, o salvamento é recusado para não desfazer a alteração do jogo. **Reload** (recarregar) mostra a versão do jogo e descarta os seus rascunhos.
 
-Você pode alterar estas seções: **Party Cards**, **Party Sheet**, **NPCs**, **Journal**, **Player Notes**, **Inventory**, **Story**, **Session Summaries**, **World Edits**, **Story Script** e **HUD Widgets**. Uma seção só aparece quando o jogo tem esses dados, então um jogo sem mundo não tem **World Edits** (edições do mundo). Seções como **World**, **Maps & Position**, **Time, Weather & Morale**, **Combat** e **Settings** são marcadas como **Read-only** (somente leitura): você pode lê-las e buscar nelas, mas o próprio jogo cuida delas. Preferências de prompt, imagem, música e dados são alteradas em **Chat Settings** (configurações do chat).
+Você pode alterar estas seções: **Party Cards**, **Party Sheet**, **NPCs**, **Journal**, **Player Notes**, **Inventory**, **Story**, **Session Summaries**, **World Edits**, **Story Script** e **HUD Widgets**. Uma seção só aparece quando o jogo tem esses dados, então um jogo sem mundo não tem **World Edits** (edições do mundo). Seções como **World**, **Maps & Position**, **Time, Weather & Morale**, **Combat** e **Settings** são marcadas como **Read-only** (somente leitura): você pode lê-las e buscar nelas, mas o próprio jogo cuida delas. Preferências de prompt, imagem, música e dados são alteradas em **Configurações do chat**.
 
 Regras que as verificações aplicam:
 
@@ -146,8 +140,6 @@ Regras que as verificações aplicam:
 - **World Edits** guarda as suas edições manuais sobre o mundo, como lugares renomeados ou pessoas adicionadas. O mundo em si nunca muda.
 
 A janela funciona como o State Editor do Roleplay. Veja [O State Editor](../roleplay/hud-and-trackers.md#the-state-editor).
-
-<a id="how-your-game-saves"></a>
 
 ## Como o jogo salva
 

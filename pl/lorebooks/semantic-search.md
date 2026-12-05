@@ -24,7 +24,7 @@ Opcja 1: konto z modelem embeddingów.
 
 Żeby wysyłać żądania embeddingów przez klucz i adres innego konta, wybierz to konto w polu **Embedding provider** (dostawca embeddingów). Domyślna wartość to **Same as this provider** (ten sam dostawca). Jeśli wybrane konto ma własny model embeddingów, Marinara go używa. W przeciwnym razie używa nazwy modelu wpisanej tutaj.
 
-Opcja 2: model wbudowany. Działa na twoim komputerze bez klucza API, a na liście wyboru nazywa się **Built-in model** (model wbudowany). Pojawia się po pobraniu i jest ukryty w wersjach Lite. Zobacz [Konfiguracja modelu wbudowanego](../connections/local-model.md).
+Opcja 2: model wbudowany. Działa na twoim komputerze bez klucza API, a na liście wyboru nazywa się **Built-in model** (model wbudowany). Pojawia się po pobraniu i jest ukryty w wersjach Lite. Zobacz [Konfiguracja Sidecar](../connections/local-model.md).
 
 Żeby jedno źródło stało się domyślne dla każdego konta, które nie ustawia własnego, otwórz **Connections** i wybierz je w zadaniu **Embeddings** (embeddingi). Własne ustawienie konta nadal ma pierwszeństwo. Domyślna pozycja, **Marinara's own search** (własne wyszukiwanie aplikacji Marinara), zachowuje wbudowane rozwiązanie zapasowe.
 
@@ -32,7 +32,7 @@ Opcja 2: model wbudowany. Działa na twoim komputerze bez klucza API, a na liśc
 
 W nowych lorebookach wyszukiwanie semantyczne jest wyłączone.
 
-1. Otwórz lorebook i zostań na zakładce **Overview** (Przegląd).
+1. Otwórz lorebook i kliknij **Ustawienia lorebooka** (zakładka **Przegląd** w klasycznym układzie).
 2. Włącz **Vectors**. Gdy przełącznik jest włączony, wpisy można znaleźć także po znaczeniu. Gdy jest wyłączony, słowa kluczowe działają dalej, a lorebook nie jest wektoryzowany.
 
 Kiedy **Vectors** jest wyłączony, panel pokazuje napis "Semantic search is disabled by the lorebook-level Vectors toggle."
@@ -47,7 +47,7 @@ Jeśli to nie zadziałało: gdy żadne konto nie ma modelu embeddingów, panel p
 
 ## Panel Semantic search (embeddings)
 
-Po włączeniu przełącznika **Vectors** panel pojawia się na zakładce **Overview** z takimi ustawieniami.
+Po włączeniu przełącznika **Wektory** panel pojawia się w **Ustawienia lorebooka** (zakładka **Przegląd** w klasycznym układzie) z takimi ustawieniami.
 
 | Ustawienie | Do czego służy | Domyślnie | Zakres |
 | --- | --- | --- | --- |
@@ -82,5 +82,5 @@ Gdy lorebook jest zwektoryzowany, agent **Knowledge Router** także korzysta z d
 
 - [Lorebooki – przegląd](overview.md)
 - [Łączenie z dostawcą AI](../connections/connecting-to-a-provider.md)
-- [Konfiguracja modelu wbudowanego](../connections/local-model.md)
+- [Konfiguracja Sidecar](../connections/local-model.md)
 - [Źródła wiedzy: agenci Knowledge Retrieval i Knowledge Router](../agents/knowledge-sources.md)

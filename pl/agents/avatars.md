@@ -10,7 +10,7 @@ Obaj agenci są dostępni w **Biblioteka → Agenci**, w sekcji **Dostępne** w 
 
 1. Otwórz **Biblioteka → Agenci** i zainstaluj **2D Avatars**, **3D Avatars** albo obu agentów. Żaden z nich nie wymaga restartu.
 2. Skonfiguruj każdy awatar na stronie agenta (zobacz [Konfigurowanie awatara](#set-up-an-avatar)).
-3. W czacie w trybie Roleplay albo Game otwórz **Chat Settings → Agents → Misc Agents** (ustawienia czatu, agenci, agenci różni) i dodaj agenta.
+3. W czacie w trybie Roleplay albo Game otwórz **Ustawienia czatu → Agents → Misc Agents** (ustawienia czatu, agenci, agenci różni) i dodaj agenta.
 
 Awatar pojawia się w czacie w trybie Roleplay, Visual Novel albo Game, gdy agenci są włączeni, a odpowiedni agent jest dodany. Działa z agentem Expression Engine i bez niego. Awatar nie ukrywa sprite'a całej sylwetki, więc jeśli awatar ma go zastąpić, wyłącz ten sprite samodzielnie. Awatary stoją tam, gdzie stałby sprite całej sylwetki, i mają ten sam rozmiar.
 
@@ -32,7 +32,7 @@ Otwórz panel **Agents**, otwórz **2D Avatars** albo **3D Avatars** i skorzysta
 
 ### Zmiana rozmiaru i przesuwanie awatarów w czacie
 
-1. Otwórz **Chat Settings → Agents** (ustawienia czatu, agenci) i otwórz **Avatars**.
+1. Otwórz **Ustawienia czatu → Agents** (ustawienia czatu, agenci) i otwórz **Avatars**.
 2. Wybierz awatar z listy i użyj jego suwaka rozmiaru.
 3. Wybierz **Arrange** (rozmieszczanie), żeby przesuwać awatary. Przeciągaj je myszą albo palcem albo ustaw fokus na jednym z nich i użyj klawiszy strzałek (przytrzymaj <kbd>Shift</kbd>, żeby przesunąć dalej).
 4. Wybierz **Done** (gotowe). Awatary zostają w wybranych przez ciebie miejscach, a kliknięcia znów trafiają do czatu. **Reset** przywraca wszystkie awatary na miejsce.

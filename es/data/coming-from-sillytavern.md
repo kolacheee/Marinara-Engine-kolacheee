@@ -4,25 +4,25 @@ La mayoría de lo que usabas en SillyTavern está en Marinara Engine (Marinara d
 
 También puedes escribir la palabra de SillyTavern en la búsqueda (**Ctrl+K**, o toca el título en un teléfono). "chat completion preset", "world info", "regex" y "author's note" llevan a la función de Marinara.
 
-Para traer tus personajes, chats, presets y World Info, consulta [Importar desde SillyTavern](importing-from-sillytavern.md). Los chats conservan las fechas de sus mensajes, la nota del autor y la persona, y los presets conservan sus ajustes de muestreo.
+Para traer tus personajes, chats, presets y World Info, consulta [Importar desde SillyTavern](importing-from-sillytavern.md). Los chats conservan las fechas de sus mensajes, la nota del autor, la persona, las variables del chat y el razonamiento, los presets conservan sus ajustes de muestreo, y los lorebooks siguen vinculados a los personajes y las personas a los que pertenecían.
 
 ## Lo mismo, con el nombre de Marinara
 
 | En SillyTavern | En Marinara | Dónde | |
 | --- | --- | --- | --- |
 | Presets de Chat Completion, AI Response Configuration (muestreadores) | [Presets](../prompts/presets.md) | Biblioteca → **Presets**. Temperatura, Top P/K, Min P y las penalizaciones son los **Parameters** (Parámetros) del preset | [Muéstrame](#show-presets) |
-| Prompt Manager | [Secciones del preset](../prompts/presets.md) | Biblioteca → **Presets**, abre un preset → **Sections** (Secciones) | [Muéstrame](#show-presets) |
-| Configuraciones de chat guardadas, valores predeterminados del chat | [Perfiles de ajustes](../chats/settings-profiles.md) | Biblioteca → **Settings profiles** (Perfiles de ajustes), o Nuevo Roleplay → **Use a Profile** (Usar un perfil) | [Muéstrame](#show-settingsProfiles) |
+| Prompt Manager | [Secciones del preset](../prompts/presets.md) | Biblioteca → **Presets**, abre un preset → **Orden del prompt** | [Muéstrame](#show-presets) |
+| Configuraciones de chat guardadas, valores predeterminados del chat | [Configuraciones de chat](../chats/settings-profiles.md) | Biblioteca → **Configuraciones de chat**, o Nuevo Roleplay → **Usar una configuración de chat** | [Muéstrame](#show-settingsProfiles) |
 | World Info, World Book | [Lorebooks](../lorebooks/overview.md) | Biblioteca → **Lorebooks** | [Muéstrame](#show-lorebooks) |
 | Nota del autor | [Notas del autor](../roleplay/getting-started.md) | Ajustes del chat (Roleplay) | [Muéstrame](#show-authorsNotes) |
 | Regex | [Scripts regex](../extending/regex-scripts.md) | Biblioteca → **Regex scripts** (Scripts regex) | [Muéstrame](#show-regexScripts) |
 | Chats grupales | [Chats grupales](../chats/group-chats.md) | Agrega dos o más personajes a un chat | [Muéstrame](#show-groupChats) |
-| Tarjetas de personaje, saludos alternativos | [Tarjetas de personaje](../characters/import-export.md) | Biblioteca → **Characters** (Personajes) → **Import** (Importar). Eliges un saludo alternativo al iniciar un chat de Roleplay | |
-| Respuestas rápidas, STscript | [Respuestas rápidas y comandos de barra](../chats/guided-and-impersonate.md) | Junto a **Send** (Enviar), o escribe `/` | [Muéstrame](#show-quickReplies) |
+| Tarjetas de personaje, saludos alternativos | [Tarjetas de personaje](../characters/import-export.md) | Biblioteca → **Characters** (Personajes) → **Import** (Importar). Los saludos alternativos se convierten en swipes del primer mensaje | |
+| Respuestas rápidas | [Respuestas rápidas y comandos de barra](../chats/guided-and-impersonate.md) | Configuración → **Chateando** → **Cuadro de mensaje** → **Respuestas rápidas** (desactivadas al principio), o escribe `/` | [Muéstrame](#show-quickReplies) |
 | Extensiones (Resumir, Generación de imágenes…) | [Agentes](../agents/agents-overview.md) | Biblioteca → **Agents** (Agentes), y luego se activan por chat | [Muéstrame](#show-agents) |
 | Resumir, Almacenamiento vectorial, Banco de datos | [Recuperación de recuerdos y resúmenes](../agents/memory.md) | Ajustes del chat → **Memory Recall** (Recuperación de recuerdos) | [Muéstrame](#show-memory) |
 | Conexiones de API, Perfiles de conexión | [Conexiones](../connections/connecting-to-a-provider.md) | Biblioteca → **Connections** (Conexiones) | [Muéstrame](#show-connections) |
-| Desglose del prompt | [Ver el prompt](../chats/peek-prompt.md) | La respuesta más reciente de la IA → **Peek prompt** (Ver el prompt) | [Muéstrame](#show-peekPrompt) |
+| Desglose del prompt | [Ver el prompt](../chats/peek-prompt.md) | La respuesta más reciente de la IA → **⋯** → **Peek prompt** (Ver el prompt) | [Muéstrame](#show-peekPrompt) |
 | Puntos de control, ramas | [Ramas](../chats/branches.md) | Un mensaje → **Branch from here** (Crear rama desde aquí) | [Muéstrame](#show-branches) |
 | Swipes, volver a generar | [Swipes](../chats/messages.md) | Las flechas bajo una respuesta, o desliza en una pantalla táctil | [Muéstrame](#show-swipes) |
 | Gestión de personas | [Personas](../characters/personas.md) | Biblioteca → **Personas** | [Muéstrame](#show-personas) |
@@ -32,20 +32,34 @@ Para traer tus personajes, chats, presets y World Info, consulta [Importar desde
 
 ## Cosas que funcionan de otra manera
 
+- **Presets.** Un preset se abre como una página. A la izquierda, **Resumen**, **Prompts de modo**, **Variables**, **Parámetros** y **Regex** contienen sus ajustes, y **Orden del prompt**, debajo, enumera sus secciones, como Prompt Manager de SillyTavern.
 - **Sin plantillas de instrucciones ni de contexto.** Marinara envía mensajes de chat y el servidor del modelo aplica la plantilla del propio modelo, así que no hay nada que elegir en **Advanced Formatting** (Formato avanzado) de SillyTavern. Las secciones de un preset reemplazan la cadena de historia.
 - **Muestreadores.** Los ajustes de un preset son los valores iniciales de los chats que lo usan. Los valores configurados en la conexión o en un chat tienen prioridad. La longitud máxima de respuesta y el tamaño del contexto pertenecen a la conexión. Top A y la penalización por repetición no tienen un ajuste aquí.
-- **Nota del autor.** Se introduce en el chat a su profundidad en cada respuesta. Con **Post-processing messages** (Posprocesamiento de mensajes) en **Apply** (Aplicar), el valor predeterminado, se envía dentro del mensaje del usuario cercano. Los ajustes de frecuencia, posición y rol de SillyTavern no tienen equivalente aquí. **Peek prompt** marca dónde se colocó.
+- **Nota del autor.** Se introduce en el chat a su profundidad en cada respuesta. Con **Post-processing messages** (Posprocesamiento de mensajes) en **Apply** (Aplicar), el valor predeterminado, se envía dentro del mensaje tras el que se coloca, ya sea tuyo o de la IA. **Peek prompt** marca dónde se colocó.
 - **Chats grupales.** En Roleplay, un narrador da voz a todos los personajes de forma predeterminada, lo que usa menos tokens. Para que cada personaje responda por turnos, como en SillyTavern, abre Ajustes del chat → **Group Chat** (Chat grupal) y cambia el modo. Los grupos importados desde SillyTavern ya usan el modo **Individual**.
-- **Teclas.** Enter agrega una línea nueva en un chat y **Ctrl+Enter** envía. Activa **Send on Enter** (Enviar con Enter) en Configuración → **Chatting** (Chateando) para enviar con Enter. Las flechas solo cambian entre swipes después de activar **Intuitive swipe navigation** (Navegación intuitiva entre swipes) en la misma pestaña.
-- **Respuestas rápidas.** Aquí son las acciones de un clic junto a **Send** (suplantar, respuestas guiadas). Los conjuntos de Quick Reply de SillyTavern no se importan.
-
+- **Teclas.** En Roleplay, Enter agrega una línea nueva y **Ctrl+Enter** envía. En Conversation y Game, Enter envía. Para cambiarlo por modo, usa **Enviar con Enter** en Configuración → **Chateando** → **Cuadro de mensaje**. Las flechas solo cambian entre swipes después de activar **Las flechas izquierda y derecha cambian entre swipes** en la misma pestaña.
+- **Respuestas rápidas.** Aquí son acciones de un clic junto a **Enviar**: **Solo publicar**, **Guiar la respuesta** y **Suplantar**. Están desactivadas al principio. Activa **Respuestas rápidas** en Configuración → **Chateando** → **Cuadro de mensaje**. En **Respuestas rápidas personalizadas**, **Añadir** crea tus propios botones que envían un mensaje fijo, un macro o un comando de barra. Los conjuntos de Quick Reply de SillyTavern no se importan.
+- **Ajustes de World Info.** SillyTavern guarda la profundidad de escaneo, la recursión y el presupuesto en sus ajustes globales de World Info. Aquí cada lorebook tiene los suyos. Una importación de carpeta copia los ajustes de SillyTavern en los lorebooks que trae. Un archivo individual de World Info recibe una profundidad de escaneo de 2 con el escaneo recursivo desactivado, salvo que sus entradas usen los interruptores de recursión; la importación indica cuáles.
+- **Regex del personaje.** Los scripts regex de una tarjeta siguen limitados a ese personaje. Los chats con ese personaje empiezan con **Scripts regex limitados** en **Exclusivo**, salvo que tu preset o diseño de chat guardado elija otro modo, de modo que los scripts cambian los mensajes de ese personaje, como en SillyTavern. Consulta [Scripts regex](../extending/regex-scripts.md#the-per-chat-scoped-regex-scripts-setting).
+- **Regex predeterminado.** Cada instalación tiene un script global, **Clean HTML (Outgoing Prompt)**, que quita el HTML de lo que se envía a la IA. Los mensajes siguen mostrando su HTML. Una tarjeta cuyo formato depende del HTML, algo común en Chub, envía el texto sin él. Desactiva el script en Biblioteca → **Scripts regex** si una tarjeta necesita que la IA vea el HTML.
 - **Tres modos de chat.** Marinara divide los chats en **Conversation** (mensajes de texto, como mensajes directos), **Roleplay** (escenas largas con narración) y **Game** (un director del juego dirige un mundo con reglas). Cada chat nuevo pregunta cuál quieres, y su configuración solo muestra lo que usa ese modo.
-- **Empezar un chat.** Un chat nuevo abre una configuración breve. Guarda una configuración que uses a menudo como perfil de ajustes, y el siguiente será un solo paso: **Use a Profile** y luego **Apply & Start** (Aplicar e iniciar). Marca un perfil con una estrella para convertirlo en el predeterminado de los chats nuevos de ese modo.
+- **Empezar un chat.** Un chat nuevo abre una configuración breve. Guarda una configuración que uses a menudo como configuración de chat, y el siguiente será un solo paso: **Usar una configuración de chat** y luego **Apply & Start** (Aplicar e iniciar). Marca una configuración de chat con una estrella para convertirla en la predeterminada de los chats nuevos de ese modo.
 - **La búsqueda lo encuentra todo.** **Ctrl+K** encuentra chats, personajes, ajustes y guías, ejecuta comandos y responde preguntas con ayuda de Professor Mari.
 - **Professor Mari.** El asistente integrado de Marinara responde preguntas sobre la app y puede crear personajes, lorebooks y agentes para ti. Ábrelo desde Inicio.
+
+## Funciones no disponibles o diferentes
+
+| En SillyTavern | En Marinara |
+| --- | --- |
+| STscript (tuberías, variables, cierres, `/run`) | Un conjunto fijo de [comandos de barra](../chats/slash-commands.md). No se encadenan ni ejecutan scripts. Para texto repetido, usa una respuesta rápida personalizada o un macro. |
+| Sesgo de logits | No disponible. |
+| CFG (guía sin clasificador) | No disponible. |
+| API de completado de texto, plantillas de instrucciones y de contexto | Solo completado de chat. Los servidores locales funcionan a través de su endpoint de chat, que aplica la plantilla del propio modelo. |
+| Frecuencia, posición y rol de la nota del autor | La nota se introduce en cada respuesta, en el chat a su profundidad. Las notas importadas conservan su profundidad, y la importación indica los chats cuya nota estaba configurada de otra forma. |
+| Macros | Los comunes funcionan igual, como `{{char}}`, `{{user}}`, `{{random:a,b,c}}`, `{{random::a::b}}`, `{{pick}}`, `{{roll}}`, `{{setvar}}` y `{{getvar}}`, y las variables del chat se incluyen en los chats importados. Los macros de funciones que Marinara no tiene, como STscript, no tienen equivalente. Consulta [Macros para prompts](../prompts/macros.md) para ver la lista completa. |
 
 ## Guías relacionadas
 
 - [Importar desde SillyTavern](importing-from-sillytavern.md)
-- [Perfiles de ajustes](../chats/settings-profiles.md)
+- [Configuraciones de chat](../chats/settings-profiles.md)
 - [Ajustes del chat](../chats/chat-settings.md)

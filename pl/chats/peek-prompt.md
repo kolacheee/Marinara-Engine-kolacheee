@@ -18,7 +18,7 @@ Ten przycisk pojawia się tylko przy ostatniej wiadomości AI. Starsze wiadomoś
 Z pola wpisywania – ten sposób działa też przed pierwszą odpowiedzią AI:
 
 1. Wpisz w polu wiadomości dokładnie ten tekst: `{{prompt}}`
-2. Naciśnij <kbd>Enter</kbd> albo kliknij **Send** (wysłanie).
+2. Kliknij **Wyślij** albo naciśnij <kbd>Ctrl</kbd>+<kbd>Enter</kbd> (<kbd>Cmd</kbd>+<kbd>Enter</kbd> na komputerze Mac). W trybie Roleplay sam <kbd>Enter</kbd> zaczyna nowy wiersz, chyba że opcja **Wysyłaj klawiszem Enter** jest włączona.
 
 Zamiast wysłać wiadomość, Marinara czyści pole i otwiera okno. `{{prompt_preview}}` i `{{preview_prompt}}` działają tak samo.
 
@@ -34,11 +34,11 @@ Plakietka obok tytułu mówi, którą wersję promptu czytasz.
 | **Prompt Preview** | Ogólny podgląd. |
 | **Decision test preview** | Prompt złożony z odpowiedzi z testu decyzji. Nie został wysłany do modelu czatu. |
 
-Pod nią panel informacji może pokazać usługę i model, szacowaną liczbę tokenów, a po zakończeniu odpowiedzi także rzeczywistą liczbę tokenów promptu. Token to mały kawałek tekstu – modele liczą tokeny zamiast słów. Panel pokazuje też kafelki z użytymi wartościami, takimi jak **Temperature**, **Max Output Tokens**, **Thinking**, **Reasoning**, **Verbosity**, **Service Tier** i **Assistant Prefill**, oraz wartości próbkowania, takie jak **Top P**, **Top K** i **Min P**. Kafelki takie jak **Service Tier** i **Assistant Prefill** oraz wartości próbkowania to zaawansowane ustawienia modelu. Na początek możesz je pominąć. Jeśli pierwszy model zawiódł i odpowiedź napisał twój model zapasowy, panel podaje nazwę modelu, który zawiódł, i krótki powód, na przykład "key rejected" albo "rate limited".
+Poniżej panel informacyjny może pokazywać konto i model (własny serwer pojawia się pod nazwą ze strony **Połączenia**, na przykład KoboldCpp), szacowaną liczbę tokenów oraz rzeczywistą liczbę tokenów promptu po zakończeniu odpowiedzi. Przy odpowiedzi pokazuje też, ile tokenów zużyła i dlaczego się zakończyła: **Ucięto po osiągnięciu limitu odpowiedzi (Maks. liczba tokenów odpowiedzi)**, **Zakończono: koniec odpowiedzi lub ciąg zatrzymujący**, **Zatrzymano na ciągu zatrzymującym** i podobne. Większość lokalnych serwerów zgłasza ciąg zatrzymujący jako zwykłe zakończenie. Token to mały kawałek tekstu – modele liczą tokeny zamiast słów. Panel pokazuje też kafelki z użytymi wartościami, takimi jak **Temperature**, **Max Output Tokens**, **Thinking**, **Reasoning**, **Verbosity**, **Service Tier** i **Assistant Prefill**, oraz wartości próbkowania, takie jak **Top P**, **Top K** i **Min P**. Kafelki takie jak **Service Tier** i **Assistant Prefill** oraz wartości próbkowania to zaawansowane ustawienia modelu. Na początek możesz je pominąć. Jeśli pierwszy model zawiódł i odpowiedź napisał twój model zapasowy, panel podaje nazwę modelu, który zawiódł, i krótki powód, na przykład "key rejected" albo "rate limited".
 
 Resztę okna zajmuje prompt podzielony na zwijane sekcje, każda z własnym zgrubnym oszacowaniem liczby tokenów. Wiadomości czatu są zgrupowane w sekcji **Chat History** (historia czatu). W zapisanym dosłownym zapytaniu usługa mogła połączyć kilka tur czatu w jeden blok, więc rozwiń każdy blok, żeby zobaczyć cały tekst. Kliknij nagłówek sekcji, aby ją otworzyć lub zamknąć.
 
-Część tekstu jest dodawana na określonej głębokości czatu: **Notatka autora** i wpisy World Info ustawione na **@Depth**. Gdy opcja **Przetwarzanie końcowe wiadomości** ma wartość **Zastosuj** (domyślnie), model dostaje ten tekst wewnątrz pobliskiej wiadomości użytkownika, więc widać go w wiadomości **Ty**. Podgląd oznacza go tam osobnym nagłówkiem, takim jak **Notatka autora · wysyłana wewnątrz twojej wiadomości** lub **World Info @depth 4 · wysyłane wewnątrz twojej wiadomości**. Przy ustawieniu **Nie stosuj** jest zamiast tego wysyłany jako osobna wiadomość **System**.
+Część tekstu jest dodawana na określonej głębokości czatu: **Notatka autora**, wpisy World Info ustawione na **@Głęb.** i **Prompt na głębokości** postaci. Gdy **Przetwarzanie końcowe wiadomości** ma wartość **Zastosuj** (domyślną), model dostaje ten tekst wewnątrz wiadomości, za którą on trafia, twojej lub AI, więc pojawia się on w tej wiadomości **Ty** lub AI. Podgląd oznacza go tam własnym nagłówkiem, na przykład **Notatka autora · wysyłana wewnątrz tej wiadomości** lub **World Info @depth 4 · wysyłane wewnątrz tej wiadomości**. **Instrukcje po historii** dołączają do ostatniej wiadomości w ten sam sposób. Gdy nie ma wiadomości, która może przyjąć tekst (po wywołaniu narzędzia lub zaraz za starszą częścią podzielonej historii, która musi pozostać bez zmian na potrzeby pamięci podręcznej), jest on wysyłany jako osobna wiadomość od ciebie. Przy ustawieniu **Nie stosuj** jest zamiast tego wysyłany jako osobna wiadomość **System**.
 
 **Exact Text Model Request** to zapytanie w takiej postaci, w jakiej wysłano je po tę odpowiedź. Zostało zapisane przed wszystkim, co uruchomiło się po odpowiedzi, na przykład przed automatycznym podsumowaniem albo ukryciem wiadomości, więc może zawierać wiadomości, których następna odpowiedź nie dostanie. Kliknij **Show current context** (pokazanie bieżącego kontekstu), żeby złożyć prompt z czatu w jego obecnym stanie, bez wysyłania go. Kliknij **Show sent request** (pokazanie wysłanego zapytania), żeby wrócić.
 
@@ -75,8 +75,6 @@ Otwórz okno **Assembled Prompt** i sprawdź:
 Potem usuń przyczynę: popraw kartę postaci, dostosuj wpis lorebooka albo zmień ustawienie generowania. Zobacz [Parametry generowania](../prompts/generation-parameters.md).
 
 Aby przeczytać wskazówkę, która pokierowała odpowiedzią, użyj przycisku **Stored guidance** (zapisana wskazówka) na wiadomości. Zobacz [Sterowane generowanie i Impersonate](guided-and-impersonate.md#read-stored-guidance).
-
-<a id="testing-decision-statements"></a>
 
 ## Testowanie stwierdzeń decyzyjnych
 

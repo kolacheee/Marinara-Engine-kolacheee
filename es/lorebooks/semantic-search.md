@@ -24,7 +24,7 @@ Opción 1: una cuenta con un modelo de embeddings.
 
 Para enviar las solicitudes de embeddings mediante la clave y la dirección de otra cuenta, elige esa cuenta en **Embedding provider** (Proveedor de embeddings). El valor predeterminado es **Same as this provider** (Igual que este proveedor). Si la cuenta elegida tiene su propio modelo de embeddings, Marinara lo usa. Si no, usa el nombre de modelo que escribiste aquí.
 
-Opción 2: el modelo integrado. Se ejecuta en tu computadora sin API key (clave de API) y en el selector se llama **Built-in model** (Modelo integrado). Aparece después de que lo descargues, y está oculto en las versiones Lite. Consulta [Configuración del modelo integrado](../connections/local-model.md).
+Opción 2: el modelo integrado. Se ejecuta en tu computadora sin API key (clave de API) y en el selector se llama **Built-in model** (Modelo integrado). Aparece después de que lo descargues, y está oculto en las versiones Lite. Consulta [Configuración de Sidecar](../connections/local-model.md).
 
 Para que una fuente sea la predeterminada de todas las cuentas que no definen ninguna, abre **Connections** y elígela en la tarea **Embeddings**. El ajuste propio de una cuenta sigue teniendo prioridad. La opción predeterminada, **Marinara's own search** (La búsqueda propia de Marinara), conserva el modelo integrado como respaldo.
 
@@ -32,7 +32,7 @@ Para que una fuente sea la predeterminada de todas las cuentas que no definen ni
 
 La búsqueda semántica está desactivada en los lorebooks nuevos.
 
-1. Abre el lorebook y quédate en la pestaña **Overview** (Resumen).
+1. Abre el lorebook y haz clic en **Ajustes del libro** (la pestaña **Overview** en el diseño clásico).
 2. Activa **Vectors**. Con él activado, las entradas también se pueden encontrar por significado. Con él desactivado, las palabras clave siguen funcionando y el lorebook no se vectoriza.
 
 Mientras **Vectors** está desactivado, el panel dice "Semantic search is disabled by the lorebook-level Vectors toggle." (La búsqueda semántica está desactivada por el interruptor Vectors a nivel del lorebook.)
@@ -47,7 +47,7 @@ Si no funcionó: si ninguna cuenta tiene un modelo de embeddings, el panel dice 
 
 ## El panel Semantic search (embeddings)
 
-Tras activar **Vectors**, el panel aparece en la pestaña **Overview** con estos ajustes.
+Después de activar **Vectors**, el panel aparece en **Ajustes del libro** (la pestaña **Overview** en el diseño clásico) con estos ajustes.
 
 | Ajuste | Qué hace | Predeterminado | Rango |
 | --- | --- | --- | --- |
@@ -82,5 +82,5 @@ Cuando un lorebook está vectorizado, el agente **Knowledge Router** (Enrutador 
 
 - [Resumen de lorebooks](overview.md)
 - [Conectar con un proveedor de IA](../connections/connecting-to-a-provider.md)
-- [Configuración del modelo integrado](../connections/local-model.md)
+- [Configuración de Sidecar](../connections/local-model.md)
 - [Fuentes de conocimiento: agentes de recuperación y enrutamiento](../agents/knowledge-sources.md)

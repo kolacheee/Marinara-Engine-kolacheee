@@ -14,8 +14,6 @@ Zakładka **Colors** ustawia trzy kolory: kolor imienia, kolor dialogu i kolor p
 
 **Extract Colors from Avatar** (pobranie kolorów z awatara) dobiera wszystkie trzy kolory na podstawie obrazka awatara. Zanim awatar zostanie dodany, przycisk jest nieaktywny i ma napis **Upload an avatar first**. Potem każdy kolor nadal da się zmienić ręcznie.
 
-<a id="the-three-colors"></a>
-
 ### Trzy kolory
 
 Każdy z nich ustaw w polu wyboru koloru albo wpisz wartość:
@@ -32,7 +30,7 @@ Każdy z nich ustaw w polu wyboru koloru albo wpisz wartość:
 linear-gradient(90deg, #f59e0b, #ef4444)
 ```
 
-**Other names** (inne nazwy), np. przezwiska, pełne imiona i nazwiska lub tytuły takie jak `Clark Kent, Kal-El, Mr. Kent`, znajdziesz w zakładce **Metadata** (metadane), pod polem **Name** (nazwa). W wiadomościach w czatach Roleplay mają ten sam kolor co główne imię. Włącz tę opcję osobno dla każdego czatu: **Color Character Names in Text** (kolorowanie imion postaci w tekście) w **Chat Settings → Characters** (ustawienia czatu, postacie) oraz **Color Persona Name in Text** (kolorowanie imienia persony w tekście) w **Chat Settings → Persona** (ustawienia czatu, persona).
+**Inne imiona** (przezwiska, pełne imiona i nazwiska lub tytuły, takie jak `Clark Kent, Kal-El, Mr. Kent`) są w zakładce **Metadane**, pod polem **Imię**. W czatach Roleplay przybierają w wiadomościach kolor imienia, tak jak główne imię. Włącz to osobno dla czatu: **Koloruj imiona postaci w tekście** w **Ustawienia czatu → Postacie** oraz **Koloruj imię persony w tekście** w **Ustawienia czatu → Persona**.
 
 Aby zmienić przezroczystość, użyj **Ustawienia → Roleplay → Wiadomości Roleplay → Nieprzezroczystość tła wiadomości w trybie Roleplay**.
 
@@ -42,11 +40,10 @@ Przy włączonym **Apply preset colors** (zastosowanie kolorów presetu) kolor t
 
 Punkty zaczepienia tła w niestandardowym motywie oraz CSS karty nadal mogą nadpisać styl dymków aplikacji.
 
-<a id="where-your-colors-show"></a>
-
 ### Gdzie widać ustawione kolory
 
 - Kolor imienia koloruje wyświetlaną nazwę w wiadomościach na czacie. U postaci koloruje też nazwę na liście czatów. U persony koloruje też nazwę w oknach wyboru persony.
+- Persona bez obrazka wszędzie pokazuje swój inicjał na tle jednego koloru: koloru imienia, jeśli go ma, albo stałego koloru wybranego dla tej persony. Jej wiadomości w czacie, wiersz w **Ustawienia czatu → Persona**, przycisk persony obok pola wiadomości, podgląd w sekcji **Kolory** i karta w **Biblioteka → Persony** używają tego samego koloru. Ustaw **Kolor wyświetlanego imienia**, żeby wybrać go samodzielnie.
 - Kolor dialogu koloruje tekst w cudzysłowach dialogowych, zarówno w prostych cudzysłowach, jak i w innych ich stylach. Ten tekst da się też pogrubić w sekcji **Settings** (Ustawienia). Czaty Conversation z niego nie korzystają.
 - Kolor pola wiadomości ustawia tło dymków wiadomości danej postaci albo persony w czatach Roleplay. Czaty Conversation i Game z niego nie korzystają.
 
@@ -76,8 +73,6 @@ Zakładka **Stats** persony ma dwa osobne bloki, każdy z własnym przełącznik
 - **Persona Status Bars** (paski stanu persony), włączane przełącznikiem **Enable Persona Stats** (włączenie statystyk persony), śledzą potrzeby fizyczne i psychiczne. Paski startowe to Satiety, Energy, Hygiene i Mood, każdy na poziomie 100 ze 100. W sekcji **Status Bars** każdy pasek ma nazwę, wartość bieżącą, wartość maksymalną i kolor. Kliknij **Add**, aby dodać pasek, a X, aby go usunąć.
 - **Enable Roleplay Stats** (Włącz Statystyki Roleplay) działa tak samo jak w karcie postaci. Daje personie sekcję **Pools** (na starcie HP i MP na poziomie 100 ze 100) oraz sekcję **Attributes** (na starcie STR, DEX, CON, INT, WIS i CHA o wartości 10).
 
-<a id="mrpg-picks-on-a-card"></a>
-
 ### Wybory MRPG na karcie
 
 Obie zakładki **Stats** mają sekcję **Game Mode** (tryb Game Mode) z blokiem **MRPG** dla gier korzystających z klas MRPG (czyli każdej nowej gry). Gra losuje statystyki MRPG każdej postaci od nowa, więc karta nie przechowuje liczb, a tylko trzy wybory. Kreator przeprowadza przez nie krok po kroku:
@@ -93,8 +88,6 @@ Wybór mocnych i słabej statystyki wpływa na ukryty rozwój postaci w każdej 
 
 Znajdująca się pod blokiem sekcja **Roleplay Stats** (Statystyki Roleplay) zawiera opisane wyżej pule i atrybuty. Korzystają z nich czaty Roleplay i gry Legacy. Gra MRPG używa zamiast nich bloku MRPG i nigdy nie tworzy na ich podstawie arkusza.
 
-<a id="game-mode-icon"></a>
-
 ### Ikona trybu Game Mode
 
 Obie zakładki **Stats** mają blok **Game Mode Icon** (ikona trybu Game Mode). Ustawia on obraz na okrągłym tokenie tej postaci lub persony na planszy podczas walki w trybie Game Mode. Mały token obok opcji pokazuje, co pojawi się na planszy.
@@ -104,8 +97,6 @@ Obie zakładki **Stats** mają blok **Game Mode Icon** (ikona trybu Game Mode). 
 - **Initials** (inicjały) zawsze pokazuje inicjały, nawet gdy jest awatar.
 
 Ten sam obraz pojawia się dla tej postaci w innych stylach walki. Jeśli usuniesz wybrany obraz z galerii, blok o tym poinformuje. Wybierz inny albo wróć do **Avatar**.
-
-<a id="ruleset-sheets"></a>
 
 ### Arkusze zestawów zasad
 
@@ -127,8 +118,6 @@ Niektóre zestawy zasad zawierają gotowe zaklęcia, ataki i zdolności. Listy, 
 Arkusz zestawu zasad, którego nie masz zainstalowanego, zostaje zachowany. Wyświetla się jako jedna linia z przyciskiem **Remove** (usuń), nigdy nie trafia do AI, znów da się go edytować po zainstalowaniu tego zestawu i przenosi się razem z kartą przy eksporcie. Arkusz zainstalowanego zestawu zasad, którego ta wersja aplikacji nie potrafi odczytać, na przykład zapisany przez nowszą wersję, również zostaje zachowany bez zmian. Jego wpis oferuje tylko **Remove this sheet** (usuń ten arkusz), więc nowy arkusz nigdy go przypadkiem nie nadpisze. Każdy arkusz może mieć najwyżej 64 KB.
 
 Arkusze zestawów zasad są niezależne od **Enable Roleplay Stats** (Włącz Statystyki Roleplay). Gra na własnych zasadach aplikacji Marinara Engine je pomija. Gra na zestawie zasad używa do testów arkusza zamiast opisanych wyżej atrybutów (Attributes).
-
-<a id="how-agents-update-your-stats"></a>
 
 ## Jak agenci aktualizują statystyki
 

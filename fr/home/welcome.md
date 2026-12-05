@@ -4,20 +4,22 @@ Marinara Engine est une application pour discuter et faire du roleplay avec des 
 
 ## Lancer ton premier chat
 
-Avant de commencer : il te faut une clé API (un code secret, un peu comme un mot de passe) d'un service d'IA, ou le **Built-in model** (modèle intégré) décrit plus bas.
+Avant de commencer : il te faut un service d'IA pour rédiger les réponses. La plupart des services te donnent une clé API (un code secret, un peu comme un mot de passe) à coller dans Marinara.
+
+> **Est-ce gratuit ?** Marinara est gratuit. Le service d'IA ne l'est généralement pas : la plupart facturent ce que tu utilises. Pour commencer gratuitement, choisis **AI Horde** (sans inscription, mais les réponses peuvent attendre dans une file) ou un modèle gratuit sur **OpenRouter** (compte gratuit, nombre de requêtes par jour limité). Voir [Se connecter à un fournisseur d'IA](../connections/connecting-to-a-provider.md).
 
 1. Installe Marinara Engine et ouvre l'application dans ton navigateur. Choisis ta plateforme dans [Installation de Marinara Engine](../INSTALLATION.md).
-2. Ajoute une connexion : une clé API pour un service d'IA, ou le **Modèle intégré**. Voir [Se connecter à un fournisseur d'IA](../connections/connecting-to-a-provider.md).
+2. Ajoute une connexion : une clé API pour un service d'IA. Voir [Se connecter à un fournisseur d'IA](../connections/connecting-to-a-provider.md).
 3. Choisis les modèles que la connexion doit utiliser. Le même guide explique comment.
 4. Crée ou importe un personnage. Ouvre **Library → Characters** (Bibliothèque → Personnages) en cliquant sur **Library** en haut à droite, puis clique sur **New character** (nouveau personnage), ou sur **Import** (importer) pour récupérer une fiche depuis un fichier. Voir [Créer et modifier des personnages](../characters/creating-and-editing-characters.md).
-5. Clique sur **Conversation**, **Roleplay** ou **Game** sur l'accueil. Tu peux aussi ouvrir tes chats : clique sur **Bibliothèque** en haut à droite, choisis **Chats** en haut de la barre latérale, puis l'onglet **Convo**, **Roleplay** ou **Game**, et clique sur **Nouveau**.
-6. La page de configuration s'ouvre dans le nouvel onglet. Choisis un personnage et l'option **Contenu**, puis clique sur **Démarrer le Roleplay** (ou **Commencer à discuter** pour une Conversation, **Créer le monde** pour un Game Mode).
+5. Clique sur **Conversation**, **Roleplay** ou **Game Mode** sur l'accueil. Tu peux aussi ouvrir tes chats : clique sur **Bibliothèque** en haut à droite, choisis **Chats** en haut de la barre latérale, puis l'onglet **Conversation**, **Roleplay** ou **Game Mode**, et clique sur **Nouveau**.
+6. La page de configuration s'ouvre dans le nouvel onglet. Choisis un personnage et l'option **Contenu**, puis clique sur **Démarrer le Roleplay** (ou **Commencer à discuter** pour une Conversation, **Démarrer** pour un Game Mode).
 
 Ce que tu vois : le nouveau chat s'ouvre, et tu peux écrire ton premier message.
 
 Si tu n'as encore aucune connexion, Marinara ouvre d'abord la fenêtre d'ajout de connexion.
 
-Marinara n'inclut pas d'IA en ligne. La plupart des gens se connectent à un service en ligne. Tu peux aussi télécharger le **Built-in model**, un petit modèle qui tourne sur ton ordinateur sans clé API. Il convient aux petites tâches d'assistance, pas à ton chat principal. Voir [Configuration du modèle intégré](../connections/local-model.md).
+Marinara n'inclut pas d'IA en ligne. La plupart des gens se connectent à un service en ligne. Tu peux aussi télécharger **Sidecar**, le modèle intégré qui tourne sur l'ordinateur où Marinara s'exécute, sans clé API. Il convient aux petites tâches d'assistance comme les trackers, pas à tes chats. Voir [Configuration de Sidecar](../connections/local-model.md).
 
 À la première ouverture de Marinara, une courte visite guidée démarre. Voir [Le tutoriel de première ouverture](tutorial.md). Tu bloques sur une étape ? Demande à Professor Mari, l'assistante intégrée : [Professor Mari, ton assistante intégrée](professor-mari.md).
 
@@ -25,16 +27,18 @@ Marinara n'inclut pas d'IA en ligne. La plupart des gens se connectent à un ser
 
 Marinara a deux emplacements fixes, qui restent à leur place quel que soit le thème utilisé :
 
-- **La barre supérieure.** À gauche, **Accueil** et un onglet pour chaque chat, personnage ou page que tu ouvres. À droite, le bouton de recherche (ou <kbd>Ctrl</kbd>+<kbd>K</kbd>, <kbd>⌘</kbd>+<kbd>K</kbd> sur un Mac) trouve ou ouvre n'importe quoi : un chat, un personnage, un réglage, un guide ou une question pour Professor Mari. À côté se trouvent **Réglages du chat** quand un chat est ouvert, **Documentation** pour ces guides, et **Bibliothèque**, qui affiche ou masque la barre latérale.
-- **La barre latérale** à droite, avec un sélecteur **Chats | Bibliothèque** en haut. **Chats** liste tes chats sous les onglets **Convo**, **Roleplay** et **Game** (voir [Gérer ta liste de chats](../chats/managing-chats.md)). **Bibliothèque** liste **Personnages**, **Personas**, **Lorebooks**, **Presets**, **Scripts regex**, **Connexions**, **Agents** et **Outils personnalisés**, puis **Paramètres** et **Extensions**. Choisis-en un pour ouvrir sa page au milieu.
+- **La barre supérieure.** À gauche, **Accueil** et un onglet pour chaque chat, personnage ou page que tu ouvres. À droite, le bouton de recherche (ou <kbd>Ctrl</kbd>+<kbd>K</kbd>, <kbd>⌘</kbd>+<kbd>K</kbd> sur un Mac) trouve ou ouvre n'importe quoi : un chat, un personnage, un réglage, un guide ou une question pour Professor Mari. À côté se trouvent **Réglages du chat** quand un chat est ouvert, **Documentation** pour ces guides, et **Bibliothèque**, qui ouvre la barre latérale sur sa vue Bibliothèque (appuie de nouveau dessus pour masquer la barre latérale).
+- **La barre latérale** à droite, avec un sélecteur **Chats | Bibliothèque** en haut. **Chats** liste tes chats sous les onglets **Conversation**, **Roleplay** et **Game Mode** (voir [Gérer ta liste de chats](../chats/managing-chats.md)). **Bibliothèque** liste **Personnages**, **Personas**, **Lorebooks**, **Presets**, **Configurations de chat**, **Scripts regex**, **Connexions**, **Agents**, **Outils personnalisés** et **Ressources**, puis **Paramètres** et **Extensions**. Choisis-en un pour ouvrir sa page au milieu.
 
 Sur un ordinateur, tu peux aussi afficher deux pages côte à côte. Voir [Vue partagée](tabs-and-drafts.md#split-view-two-pages-at-once).
 
-Sur un téléphone ou une tablette, **Accueil** se trouve en haut à gauche et **Bibliothèque** (le bouton en forme de pile) en haut à droite. Bibliothèque fait glisser la barre latérale par-dessus la page, avec le même sélecteur **Chats | Bibliothèque** ; sa vue Bibliothèque contient **Paramètres**, **Documentation** et **Tous les onglets** en bas. Touche le titre dans la barre supérieure pour effectuer une recherche, et le bouton numéroté pour voir tes onglets ouverts. Voir [Onglets, vue partagée et modifications non enregistrées](tabs-and-drafts.md) et [Gestes tactiles](../chats/messages.md#touch-gestures).
+Sur un téléphone ou une tablette, **Accueil** se trouve en haut à gauche et **Bibliothèque** (le bouton en forme de pile) en haut à droite. Bibliothèque fait glisser la barre latérale par-dessus la page sur sa vue Bibliothèque, avec le même sélecteur **Chats | Bibliothèque** en haut ; sa vue Bibliothèque contient **Paramètres**, **Documentation** et **Tous les onglets** en bas. Touche le titre dans la barre supérieure pour effectuer une recherche, et le bouton numéroté pour voir tes onglets ouverts. Voir [Onglets, vue partagée et modifications non enregistrées](tabs-and-drafts.md) et [Gestes tactiles](../chats/messages.md#touch-gestures).
 
 ## L'écran d'accueil en un coup d'œil
 
-L'accueil s'affiche quand aucun chat n'est ouvert. En haut se trouvent un message de bienvenue, le numéro de version et les boutons **Conversation**, **Roleplay** et **Game**, qui lancent chacun un nouveau chat dans ce mode. Si aucun modèle n'est encore configuré, **Connect a model to start chatting** (connecter un modèle pour commencer à discuter) ouvre la page Connections. **Professor** ouvre Professor Mari dans son propre onglet, une application installée (comme Story Writer) ajoute aussi un bouton ici, et **Widgets** organise les cartes en dessous.
+L'accueil s'affiche quand aucun chat n'est ouvert. En haut se trouvent un message de bienvenue, le numéro de version et les boutons **Conversation**, **Roleplay** et **Game Mode**, qui lancent chacun un nouveau chat dans ce mode. Si aucun modèle n'est encore configuré, **Connecte un modèle pour commencer à discuter** ouvre la page Connexions. **Professeure** ouvre Professor Mari dans son propre onglet, une application installée (comme Story Writer) ajoute aussi un bouton ici, et **Widgets** permet de choisir les cartes affichées en dessous.
+
+**Panneau Continuer (écrans très larges).** Sur un écran d'environ 2560 pixels ou plus (mesurés sur la page elle-même : chaque côté d'une vue fractionnée compte donc séparément), les widgets occupent trois colonnes à gauche et un panneau **Continuer** se trouve à droite : les derniers échanges de ton dernier chat Conversation ou Roleplay, un champ de réponse qui envoie dans ce chat (clique sur **Envoyer** ou appuie sur <kbd>Ctrl</kbd>+<kbd>Enter</kbd>), **Ouvrir le chat**, **Ouvrir à côté** (ouvre le chat de l'autre côté d'une [vue fractionnée](tabs-and-drafts.md#split-view-two-pages-at-once)) et **Attend aussi ta réponse**, tes autres chats récents. **Masquer le panneau** le masque ; **Afficher le panneau**, à côté de **Widgets**, le réaffiche. En dessous de cette largeur, l'accueil ne change pas.
 
 Dans la disposition classique (désactivée sous **Settings → Appearance → Theme → New layout** (Paramètres → Apparence → Thème → Nouvelle disposition)), l'accueil ressemble plutôt à un navigateur web, avec des onglets, une barre de recherche et des marque-pages pour **Discord**, **Support**, **Credits**, **Documentation**, **Tutorial**, **FAQ**, **Achievements** et **Widgets**.
 
@@ -50,38 +54,42 @@ Tu choisis un mode quand tu lances un chat.
 
 Les widgets sont de petites cartes que tu peux afficher, masquer et déplacer.
 
-1. Clique sur **Widgets** sur l'accueil. La fenêtre **Home Widgets** (widgets de l'accueil) s'ouvre. Elle liste les widgets sous **Built-in** (intégrés), **Agents** et **Personal** (personnels).
-2. Clique sur le bouton en forme d'œil à côté d'un widget pour l'afficher ou le masquer. Un widget que tu affiches de nouveau prend la première place libre de l'accueil.
-3. Pour déplacer un widget, fais glisser la poignée dans son coin supérieur droit. Sur ordinateur, la poignée apparaît quand tu pointes sur le widget.
+1. Clique sur **Widgets** sur l'accueil. **Paramètres → Général → Accueil** s'ouvre. Les widgets y sont classés sous **Intégrés**, **Agents** et **Personnels**.
+2. Active ou désactive l'interrupteur d'un widget pour l'afficher ou le masquer. Un widget que tu affiches de nouveau prend la première place libre de l'accueil.
+3. Pour déplacer un widget, fais glisser la poignée dans son coin supérieur droit sur l'accueil. Sur ordinateur, la poignée apparaît quand tu pointes sur le widget.
 
-Ta disposition est enregistrée dans ce navigateur. Les widgets personnels ont aussi des boutons pour les modifier ou les supprimer. Dans la disposition classique, **Browser chrome** (habillage du navigateur), en bas de la fenêtre, propose un seul interrupteur : **Show URL bar** (afficher la barre d'URL) affiche ou masque la barre de recherche de l'accueil sur un ordinateur.
+Ta disposition est enregistrée dans ce navigateur. Les widgets personnels ont aussi des boutons pour les modifier ou les supprimer. Dans la disposition classique, **Habillage du navigateur**, en bas de la fenêtre Widgets, a un interrupteur : **Afficher la barre d'URL** affiche ou masque la barre de recherche de l'accueil sur ordinateur.
 
 Professor Mari peut te créer un widget personnel si tu le lui demandes. Les agents installés peuvent aussi ajouter des widgets.
 
 ## Référence : les widgets intégrés
 
+Le nom est celui de **Paramètres → Général → Accueil**. Entre parenthèses figure celui de la carte sur l'accueil, quand il est différent.
+
 | Widget | Ce qu'il fait | Affiché au départ |
 | --- | --- | --- |
-| **Professor Mari** | **Ask Professor Mari** (demander à Professor Mari) ouvre son chat. | Oui |
-| **Recent chats** (chats récents) | Tes derniers chats. Clique sur l'un d'eux pour le rouvrir. Quand il est vide : **Your chats will show here**. | Oui |
-| **À essayer** | Les trois prochaines petites choses à essayer, une fonctionnalité à la fois. Quand tu les as toutes essayées ou que tu désactives les conseils, le widget affiche à la place **Documentation**, **Revoir le tutoriel** et **Lire la FAQ**. Voir [À essayer](#things-to-try). | Oui |
-| **What's New** (nouveautés) | **See what's new** (voir les nouveautés) et **Read release notes** (lire les notes de version). | Oui |
-| **Community** (communauté) | Des liens vers **Discord**, **Support** et **Credits**. | Oui |
-| **Character Library** (bibliothèque de personnages) | Une nouvelle sélection de tes personnages chaque jour. | Non |
-| **Discovery desk** (bureau des découvertes) | Les agents que tu n'as pas installés. **Browse agents** (parcourir les agents) ouvre le catalogue. | Non |
-| **Character of the Day** (personnage du jour) | Un personnage de ta bibliothèque, avec **Start a chat** (lancer un chat) et **View character** (voir le personnage). | Non |
-| **Clock & calendar** (horloge et calendrier) | La date et l'heure du jour. | Non |
-| **Achievements** | Tes derniers succès et ceux qui sont les plus proches. Le réglage Achievements doit être activé. | Non |
+| **Ton guide** (Professor Mari) | **Demander à Professor Mari** ouvre son chat. | Oui |
+| **Continuer à discuter** (Chats récents) | Tes derniers chats. Clique sur l'un d'eux pour le rouvrir. Quand il est vide : **Tes chats apparaîtront ici**. | Oui |
+| **Notes de terrain** (À essayer) | Les trois prochaines petites choses à essayer, une fonctionnalité à la fois. Quand tu les as toutes essayées ou que tu désactives les conseils, le widget affiche à la place **Documentation**, **Revoir le tutoriel** et **Lire la FAQ**. Voir [À essayer](#things-to-try). | Oui |
+| **Tout droit de la cuisine** (Nouveautés) | **Voir les nouveautés** et **Lire les notes de version**. | Oui |
+| **Communauté** (Autour de la table) | Des liens vers **Discord**, **Soutenir** et **Crédits**. | Oui |
+| **Bibliothèque de personnages** | Une nouvelle sélection de tes personnages chaque jour. | Non |
+| **Bureau des découvertes** | Les agents que tu n'as pas installés. **Parcourir les agents** ouvre le catalogue. | Non |
+| **Rencontre du jour** (Personnage du jour) | Un personnage de ta bibliothèque, avec **Lancer un chat** et **Voir le personnage**. | Non |
+| **Horloge et calendrier** (En ce moment) | La date et l'heure du jour. | Non |
+| **Ton étagère** (Succès) | Tes derniers succès et ceux qui sont les plus proches. Le réglage Succès doit être activé. | Non |
 
 ## À essayer
 
 Le widget **À essayer** te propose les trois prochaines fonctionnalités à essayer. Chaque tâche s'appuie sur la précédente : une image de galerie devient un sticker, puis tu envoies ce sticker dans un chat.
 
-- Clique sur une tâche pour ouvrir l'endroit correspondant dans l'application. S'il n'y en a pas, son guide s'ouvre.
+Il commence par le parcours **Les bases : commence ici**, les premières choses dont un nouvel utilisateur a besoin : connecter un fournisseur d'IA, trouver un personnage (en ligne ou en important un fichier de fiche), créer un persona, démarrer un chat Conversation et un chat Roleplay, passer à un autre swipe, modifier un message et trouver des éléments avec la recherche. Si tu viens de SillyTavern, **Tu viens de SillyTavern ? Importe tes données** apparaît dès le départ ; c'est facultatif, alors passe cette tâche si elle ne te concerne pas. Une fois que tu as créé ton propre personnage, **Trouver un personnage** n'est plus proposé, et une fois que tu discutes, l'import SillyTavern non plus ; les deux restent dans **Tout voir**. Démarrer un Game ouvre le parcours **Game Mode**, et l'ajout de widgets à l'accueil et l'enregistrement d'une disposition de Réglages du chat se trouvent dans **Ton espace de travail**.
+
+- Clique sur une tâche pour ouvrir l'endroit correspondant dans l'application. Une tâche de recherche ouvre la recherche, et une tâche de démarrage ouvre la configuration de ce chat. Si une tâche n'a pas d'endroit dédié, son guide s'ouvre ; sur téléphone ou tablette, les tâches de balayage et de modification ouvrent les gestes tactiles.
 - Clique sur la coche pour la marquer comme terminée, ou sur la croix pour la passer. Une tâche passée ne réapparaît jamais.
-- La plupart des tâches se cochent toutes seules quand Marinara voit que tu les as faites, par exemple un chat dans ce mode ou une étiquette de sticker. Coche les autres toi-même.
-- **Tout voir** liste toutes les tâches par parcours, avec **Me montrer**. Les tâches d'un parcours apparaissent quand celles dont elles dépendent sont terminées. Les parcours sous **Uniquement dans cette disposition** couvrent les fonctionnalités de la nouvelle disposition.
-- Terminer un parcours débloque son succès **Explorateur**.
+- La plupart des tâches se cochent toutes seules quand Marinara voit que tu les as faites, par exemple un chat dans ce mode un swipe ou une modification, ou une étiquette de sticker. Coche les autres toi-même.
+- **Tout voir** liste toutes les tâches par parcours, avec **Me montrer**. Tant que le parcours Les bases n'est pas terminé, son bouton ne compte que Les bases, par exemple **Tout voir (3/10 pour commencer)**. Les tâches d'un parcours apparaissent quand celles dont elles dépendent sont terminées. Les parcours sous **Uniquement dans cette disposition** couvrent les fonctionnalités de la nouvelle disposition.
+- Terminer un parcours débloque son succès **Explorateur**. Les tâches facultatives ne sont pas nécessaires pour cela.
 
 Le widget suit le réglage **Conseils sur les fonctionnalités** dans **Paramètres > Général > Confirmations et aide**. Quand les conseils sont désactivés, il affiche les liens vers les guides. La progression est enregistrée dans ce navigateur.
 
@@ -89,7 +97,7 @@ Le widget suit le réglage **Conseils sur les fonctionnalités** dans **Paramèt
 
 **Tout voir** propose deux onglets supplémentaires :
 
-- **Les bases de l'IA** : une courte visite pour ceux qui découvrent l'IA. Elle explique ce qu'est un modèle, les types utilisés par Marinara, les tokens et le contexte, et t'aide à configurer un modèle si tu le souhaites (tu peux passer cette étape). Elle se termine avec Professor Mari. Elle est proposée une seule fois, dans une petite fenêtre après le tutoriel d'accueil. Voir [Les bases de l'IA](ai-basics.md).
+- **Les bases de l'IA** : une courte visite pour ceux qui découvrent l'IA. Elle explique ce qu'est un modèle, les types utilisés par Marinara, les tokens et le contexte, et t'aide à configurer un modèle si tu le souhaites (tu peux passer cette étape). Elle se termine avec Professor Mari. Elle est proposée sur la dernière carte du tutoriel d'accueil. Si tu passes le tutoriel, une petite fenêtre te la propose une fois plus tard, après la configuration de ton premier modèle Principal. Voir [Les bases de l'IA](ai-basics.md).
 - **Pour aller plus loin** : des réglages dont le choix n'est pas évident et des fonctions peu connues, comme le CSS dans les Notes du créateur d'une fiche. Les groupes que tu utilises le plus sont présentés en premier.
 
 Chaque étape ouvre son guide au passage utile, mis en évidence, avec une carte en dessous qui l'explique simplement. Clique sur **Compris** pour la cocher ; dans Les bases de l'IA, cela ouvre l'étape suivante. Une fois le parcours Essentiel terminé, la dernière ligne du widget te propose un guide approfondi. Terminer Les bases de l'IA ou un groupe de guides approfondis débloque un succès **Explorateur** ; terminer tous les guides approfondis en débloque un de plus. La fenêtre qui propose la visite respecte elle aussi le réglage **Conseils sur les fonctionnalités**.

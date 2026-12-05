@@ -6,10 +6,10 @@ Una tarjeta de personaje es un archivo que contiene un personaje: nombre, descri
 
 Antes de empezar: ten un archivo de tarjeta de personaje en tu dispositivo. Si prefieres buscar tarjetas en internet, consulta [Card Browser](bot-browser.md).
 
-1. Haz clic en **Characters** (Personajes) en la barra de navegación superior. Si no lo ves, abre primero **More** (Más).
-2. Haz clic en **Import** (Importar) en la barra de herramientas (el icono con una flecha de descarga). Se abre la ventana **Import Character** (Importar personaje).
+1. Abre **Biblioteca** y luego **Personajes**.
+2. Haz clic en **Importar** en la parte superior. Se abre la ventana **Importar personaje**.
 3. Configura las opciones de importación de abajo. Se aplican a cada archivo de este lote.
-4. Suelta tus archivos en la ventana, o tócala o haz clic en ella para abrir el selector de archivos de tu dispositivo. Puedes elegir varios archivos, y pueden ser de tipos distintos.
+4. Suelta tus archivos sobre la ventana, o haz clic en **Examinar…** para abrir el selector de archivos de tu dispositivo. Puedes elegir varios archivos y mezclar los tipos. Para importar desde una página de Chub o JannyAI, pega su enlace en **Enlace** y haz clic en **Abrir**: la tarjeta se abre en [Explorar en línea](bot-browser.md#open-a-card-from-a-link), donde **Importar** la descarga.
 5. Espera la lista de resultados. Cada archivo muestra una marca verde, o una marca roja con un error. El texto es `Imported "Name"`, `Imported "Name" with its embedded lorebook` o `Imported "Name" without creating the embedded lorebook`.
 6. Busca el nuevo personaje en **Characters**.
 
@@ -30,14 +30,20 @@ Si no funcionó: lee el mensaje rojo junto al archivo. Los demás archivos del l
 
 | Opción | Valores |
 | --- | --- |
-| **Imported card tags** (Etiquetas de la tarjeta importada) | **All tags** (Todas las etiquetas, predeterminado): conserva todas las etiquetas. |
-| | **No tags** (Sin etiquetas): las omite. |
+| **Etiquetas de la tarjeta** | **Todas** (predeterminado): conserva todas las etiquetas. |
+| | **Ninguna**: las omite. |
 | | **Existing only** (Solo las existentes): conserva las etiquetas que ya están en tu biblioteca. |
-| **Imported regex scripts** (Scripts de regex importados) | **Character only** (Solo el personaje, predeterminado): las reglas se ejecutan para este personaje. |
+| **Scripts regex** | **Este personaje** (predeterminado): las reglas se ejecutan para este personaje. |
 | | **Global**: las reglas van a **Library → Regex scripts** (Biblioteca → Scripts regex), **Presets → Regexes** en el diseño clásico, y pueden ejecutarse en varios chats. |
-| **Split description into fields** (Dividir la descripción en campos) | Desactivado de forma predeterminada. Márcalo para sacar de **Description** (Descripción) el texto etiquetado de personalidad, apariencia y similares, y llevarlo a sus propios campos. |
+| **Lorebooks** | **Preguntar** (predeterminado): pregunta cuando una tarjeta tiene un lorebook integrado. Consulta más abajo. |
+| | **Todos**: importa también el lorebook de cada tarjeta a tus Lorebooks. |
+| | **Ocultos**: importa el lorebook de cada tarjeta, pero lo oculta de tu lista de Lorebooks. Sigue funcionando para su personaje. |
+| | **Ninguno**: conserva los lorebooks solo dentro de las tarjetas. |
+| **Descripción** | **Dividir la descripción en campos**, desactivado de forma predeterminada. Márcalo para mover el texto etiquetado de personalidad, apariencia y similares de **Descripción** a sus propios campos. |
 | **Import tags** (Importar etiquetas) | **Tag imported** (Etiquetar como importado; activado de forma predeterminada): añade la etiqueta **Imported** (Importado). |
 | | **Tag source** (Etiquetar el origen; activado de forma predeterminada): añade de dónde procede el archivo: **ST** para una tarjeta de SillyTavern, **CharX** para un `.charx` y **Marinara** para una exportación de Marinara. |
+
+Una tarjeta exportada por el propio Marinara (cualquier archivo **Compatible** o **Marinara Native**) no recibe ninguna de las dos etiquetas cuando vuelves a importarla, porque es tu propia tarjeta que regresa. La indicación debajo de las casillas lo aclara. Las tarjetas del [Explorador de bots](bot-browser.md) siguen recibiendo la etiqueta de su sitio.
 
 Los elementos importados conservan su propio nombre y descripción. Para encontrar todo lo que importaste, elige **Imported** en el filtro **Tags** (Etiquetas) junto a la búsqueda. Todas las ventanas de importación de la Library (Characters, Personas, Lorebooks y Presets) y la importación de chats tienen las mismas dos casillas **Import tags**. El [Card Browser](bot-browser.md) usa el nombre del sitio como origen, por ejemplo **Chub**.
 
@@ -47,10 +53,13 @@ Los scripts de regex son pequeñas reglas de reemplazo de texto. Mantén **Chara
 
 ### Tarjetas con un lorebook integrado
 
-Un lorebook (libro de trasfondo) es un conjunto de datos de fondo que la IA consulta durante un chat. Si una tarjeta tiene uno integrado, la importación se detiene y muestra **Embedded lorebook found** (Lorebook incrustado encontrado). Enumera cada archivo y cuántas entradas tiene. Elige una opción para todo el lote:
+Un lorebook es un conjunto de datos de trasfondo que la IA consulta durante un chat. Si una tarjeta tiene uno integrado y **Lorebooks** está en **Preguntar**, la importación se pausa y muestra **Lorebook integrado encontrado**. Enumera cada archivo y cuántas entradas tiene. Elige una opción para todo el lote:
 
-- **Import Lorebook** (Importar lorebook) también crea un lorebook independiente de Marinara vinculado al personaje.
-- **No Import** (No importar) conserva el lorebook solo dentro de la tarjeta.
+- **Importar lorebook** también crea un lorebook independiente de Marinara vinculado al personaje.
+- **Importar oculto** también lo crea, pero lo oculta de tu lista de Lorebooks. Sigue funcionando para su personaje. Elige esta opción cuando el lorebook solo sea relevante para este personaje y no quieras verlo entre tus propios lorebooks.
+- **No importar** conserva el lorebook solo dentro de la tarjeta.
+
+Mientras la importación espera una respuesta aquí o en **Ya está en tu biblioteca**, los archivos que sueltas o eliges no se pierden: la ventana indica cuántos están en espera y se importan en cuanto respondes. El resumen cuenta entonces todos los archivos, con las tarjetas que omitiste (o cancelaste) como **omitidos**, aparte de las importadas.
 
 ### Importar una carpeta completa de SillyTavern
 
@@ -65,9 +74,9 @@ Cuando quien creó una tarjeta publica una versión más reciente, puedes actual
 1. Importa el archivo de la tarjeta más reciente como siempre (pasos de arriba).
 2. Si parece un personaje que ya tienes, la importación se detiene en **Already in your library** (Ya está en tu biblioteca). Marinara encuentra coincidencias con una tarjeta descargada de la misma página del Card Browser, o con una que tenga el mismo nombre y creador. El motivo aparece debajo de cada opción.
 3. Para cada tarjeta, elige una opción:
-   - **Update "Name"** (Actualizar "Nombre"): actualiza ese personaje en su lugar (la opción predeterminada).
+   - **Actualizar "Nombre"**: actualiza ese personaje en su lugar. Esta es la opción predeterminada solo para una tarjeta de la misma página del Card Browser.
    - **Update another character…** (Actualizar otro personaje…): elige cualquier personaje de una lista. Úsalo para una tarjeta que llegó por otra vía, por ejemplo de un sitio web a SillyTavern y luego a Marinara, de modo que su nombre o creador ya no coincide.
-   - **Add as a new character** (Agregar como personaje nuevo): conserva ambos.
+   - **Agregar como personaje nuevo**: conserva ambos. Esta es la opción predeterminada cuando solo coinciden el nombre y el creador, por ejemplo una tarjeta que exportaste tú, para que nada se sobrescriba a menos que lo elijas.
    - **Skip this card** (Omitir esta tarjeta): la deja fuera.
 4. Elige si quieres **Use the new card's picture** (Usar la imagen de la nueva tarjeta) y qué ocurre con **Creator's Notes** (Notas del creador; consulta abajo).
 5. Haz clic en **Continue** (Continuar). Si la tarjeta tiene un lorebook integrado, el siguiente paso pregunta por él como siempre. El lorebook vinculado de un personaje actualizado se renueva con las entradas nuevas, en lugar de copiarse por segunda vez.
@@ -76,7 +85,7 @@ Cuando quien creó una tarjeta publica una versión más reciente, puedes actual
 ### Desde el editor de personajes
 
 1. Abre el personaje y guarda primero cualquier cambio.
-2. Haz clic en **⋯** junto a **Save** (Guardar) y elige **Update from card file…** (Actualizar desde un archivo de tarjeta…).
+2. Haz clic en **⋯** en la parte superior y elige **Actualizar desde un archivo de tarjeta…**.
 3. Elige la tarjeta más reciente (.png, .json o .charx), revisa las opciones y haz clic en **Update** (Actualizar).
 
 Para un personaje descargado del [Card Browser](bot-browser.md), el mismo menú tiene **Check for update** (Buscar actualización). Abre la página de esa tarjeta en el Card Browser, donde puedes comparar e importar la versión más reciente.
@@ -95,12 +104,12 @@ Las tarjetas importadas antes de esta función no recuerdan sus notas originales
 
 ### Deshacer una actualización
 
-Abre el personaje, busca **Version history** en la pestaña **Metadata** y restaura la versión anterior a la actualización. Consulta [Historial de versiones](creating-and-editing-characters.md#version-history).
+Abre el personaje, busca **Historial de versiones** en **Detalles** y restaura la versión anterior a la actualización. Consulta [Historial de versiones](creating-and-editing-characters.md#version-history).
 
 ## Exportar un personaje
 
 1. Abre el personaje en el editor.
-2. Haz clic en **…** en el encabezado y luego en **Export character** (Exportar personaje). Se abre la ventana **Export Character**.
+2. Haz clic en **⋯** en la parte superior y luego en **Exportar personaje**. Se abre la ventana **Exportar personaje**.
 3. Elige un formato. Marinara descarga el archivo.
 
 | Formato | Qué obtienes | Ideal para |
@@ -109,9 +118,20 @@ Abre el personaje, busca **Version history** en la pestaña **Metadata** y resta
 | **Compatible JSON** | Un archivo de tarjeta sencillo que otras apps pueden leer. Descarta los extras exclusivos de Marinara, como los sprites y las imágenes de la galería. | Otras apps que leen tarjetas JSON. |
 | **Compatible PNG Card** | Una imagen de tarjeta con los datos dentro de la imagen. Incluye tus sprites, pero no las imágenes de la galería. | Apps y sitios que esperan una tarjeta PNG, como SillyTavern, Chub y Risu. |
 
+**Compatible PNG Card** usa el avatar tal como lo recortaste en el editor, así que el encuadre es el mismo en otras apps. Si no hay recorte, se usa la imagen completa.
+
+Todos los formatos se crean a partir de la tarjeta guardada. Si el editor tiene cambios sin guardar, como un recorte que acabas de ajustar, la ventana **Exportar personaje** lo indica y ofrece **Guardar cambios**; guarda antes de elegir un formato para incluirlos.
+
+Ambos formatos **Compatible** omiten lo que solo importa en tu propia biblioteca: cómo y desde dónde se importó la tarjeta, y el interruptor del historial de versiones. El **Resumen** breve de Marinara pasa a la extensión de Marinara de la tarjeta y vuelve cuando importas el archivo a Marinara.
+
+Si el personaje tiene un lorebook vinculado desde **Lorebooks** que no está incrustado en la tarjeta, el archivo no lo incluirá. La ventana **Exportar personaje** lo indica antes de que elijas un formato:
+
+- Un lorebook de **personaje** puede viajar dentro de la tarjeta: usa primero **Incrustar en la tarjeta** en la sección **Lorebook** del personaje.
+- Un lorebook de **mundo** (o cualquier lorebook que no sea de personaje) solo se vincula, nunca se incrusta, así que ningún formato lo incluye. La ventana ofrece un botón **Exportar** para cada uno, que lo descarga como un archivo JSON compatible independiente para enviarlo junto con la tarjeta.
+
 Los dos formatos **Compatible** añaden los campos **Backstory** (Trasfondo) y **Appearance** (Apariencia) que no estén vacíos a la **Description** estándar, para que otras apps conserven esa información. Tu tarjeta guardada no cambia.
 
-El [onboarding interactivo](interactive-onboarding.md) de una tarjeta se conserva con **Marinara Native** y **Compatible PNG Card**, así que la tarjeta sigue haciendo sus preguntas cuando alguien la importa en Marinara. **Compatible JSON** lo omite.
+La [Configuración del jugador](interactive-onboarding.md) de una tarjeta se conserva en **Marinara Native** y **Compatible PNG Card**, así que la tarjeta sigue haciendo sus preguntas cuando alguien la importa a Marinara. **Compatible JSON** la omite.
 
 ## Exportar muchos personajes a la vez
 

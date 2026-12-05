@@ -14,9 +14,9 @@
 2. 在 **Presets** 面板里找到一行预设。在电脑上，鼠标指向这一行才会显示它的按钮。
 3. 点击对勾形状的 **Assign to chat**(指派给聊天) 按钮。对勾表示这个预设正在使用。再点一次就取消指派。
 
-从 **Chat Settings**(聊天设置)：
+从 **聊天设置**：
 
-1. 打开聊天，再打开 **Chat Settings**。
+1. 打开聊天，再打开 **聊天设置**。
 2. 找到 **Prompt Preset**(提示词预设)，从下拉菜单里选一个预设。
 
 如果预设带变量，会弹出 **Configure Preset Variables**(配置预设变量) 窗口。见[预设变量](preset-variables.md)。换成另一个预设，之前的变量选择会被清空。
@@ -49,7 +49,7 @@
 
 ## 经典布局中的 Presets 面板
 
-面板有四个选项卡：**Prompts**(提示词)、**Regexes**(正则)、**Tools**(工具) 和 **Profiles**(设置方案)。各选项卡顶部都有同样的一排按钮和搜索框。在 **Prompts** 选项卡中，用 **Create preset** 新建预设，用 **Import preset** 加载 `.json` 文件，或用 **Select presets** 一次导出或删除多个预设；**Select all presets**(选择全部预设) 会勾选搜索结果中的所有预设。**Regexes** 选项卡存放正则脚本，见[正则脚本](../extending/regex-scripts.md#manage-your-scripts)。**Tools** 选项卡存放自定义工具，见[自定义工具](../extending/custom-tools.md)。**Profiles** 选项卡存放聊天设置方案，见[设置方案](../chats/settings-profiles.md#the-profiles-tab)。
+面板有四个选项卡：**Prompts**(提示词)、**Regexes**(正则)、**Tools**(工具) 和 **聊天方案**。各选项卡顶部都有同样的一排按钮和搜索框。在 **Prompts** 选项卡中，用 **Create preset** 新建预设，用 **Import preset** 加载 `.json` 文件，或用 **Select presets** 一次导出或删除多个预设；**Select all presets**(选择全部预设) 会勾选搜索结果中的所有预设。**Regexes** 选项卡存放正则脚本，见[正则脚本](../extending/regex-scripts.md#manage-your-scripts)。**Tools** 选项卡存放自定义工具，见[自定义工具](../extending/custom-tools.md)。**聊天方案** 选项卡存放聊天方案，见[聊天方案](../chats/settings-profiles.md#the-chat-setups-tab)。
 
 - **Search presets**(搜索预设) 用来筛选列表。
 - 排序菜单的选项有 **Manual order**(手动排序)、**A-Z**、**Z-A**、**Newest**、**Oldest**、**Most tokens**(Token 最多) 和 **Fewest tokens**(Token 最少)。大小统计的是已启用小节自身的文本，也就是预设每次都会发送的指令。角色、世界书和聊天记录等标记小节按聊天填入，不计在内。每行都会显示估算值。选 **Manual order** 时，可以拖动一行，或者在获得焦点的行上按 <kbd>Alt</kbd>+<kbd>Up</kbd> 或 <kbd>Alt</kbd>+<kbd>Down</kbd>。在触屏上，长按一行就能把它拿起来。
@@ -93,7 +93,7 @@
 3. 可选：填写 **Content boundaries**(内容边界)，每行一项。
 4. 点击 **Save**。
 
-在设置向导或 **Chat Settings → Prompt Preset**(聊天设置 → 提示词预设) 里为游戏选择这个预设时，游戏会采用预设的故事风格和暴力程度。预设的边界会加入游戏已有的边界，所以游戏自身的边界不会被移除。之后编辑预设，不会改变已经选用它的游戏。复制、导出或导入预设时，这项设置都会保留。
+在设置向导或 **聊天设置 → 提示词预设** 里为游戏选择这个预设时，游戏会采用预设的故事风格和暴力程度。预设的边界会加入游戏已有的边界，所以游戏自身的边界不会被移除。之后编辑预设，不会改变已经选用它的游戏。复制、导出或导入预设时，这项设置都会保留。
 
 #### 游戏故事设置
 
@@ -104,9 +104,22 @@
 3. 可选：填写 **Content boundaries**(内容边界)，每行一项。
 4. 点击 **Save**。
 
-在设置向导或 **Chat Settings → Prompt Preset**(聊天设置 → 提示词预设) 里为游戏选择这个预设时，游戏会采用预设的故事风格和暴力程度。预设的边界会加入游戏已有的边界，所以游戏自身的边界不会被移除。之后编辑预设，不会改变已经选用它的游戏。复制、导出或导入预设时，这项设置都会保留。
+在设置向导或 **聊天设置 → 提示词预设** 里为游戏选择这个预设时，游戏会采用预设的故事风格和暴力程度。预设的边界会加入游戏已有的边界，所以游戏自身的边界不会被移除。之后编辑预设，不会改变已经选用它的游戏。复制、导出或导入预设时，这项设置都会保留。
 
-内置的 **Marinara's Universal Preset**(Marinara 通用预设) 只提供提示词文字，不提供生成参数。它旧版保存的采样、推理、格式和 Token 设置会被忽略，改用你的账号设置、聊天覆盖值和应用默认值。要自定义它，就创建一份可编辑的副本。
+## 编辑 Marinara's Universal Preset
+
+**Marinara's Universal Preset**(Marinara 通用预设) 是内置预设，在 **预设** 面板中标为 **内置**。像其他预设一样打开并编辑即可。更新 Marinara 时会保留你的修改。
+
+要撤销修改，恢复内置版本：
+
+1. 打开预设。一旦内容与内置版本不同，顶栏就会出现圆形箭头图标，提示文字是 **恢复默认设置**。
+2. 点击它，再点击 **恢复默认设置** 确认。这个预设中已保存和未保存的修改都会被替换。
+
+在 **预设** 面板中删除这个预设，也会恢复其默认值，而不会将它移除，因此正在使用它的聊天仍会保留它。
+
+更新带来预设新版本时，只有未编辑过这个预设，Marinara 才会应用新版本。编辑过则保留你的修改，点击 **恢复默认设置** 才会载入新版本。
+
+这个预设只提供提示词文字，不提供生成参数，因此 **参数** 选项卡没有设置。它旧版保存的采样、推理、格式和 Token 设置会被忽略，改用你的账号设置、聊天覆盖值和应用默认值。
 
 ## 小节与标记
 
@@ -172,7 +185,7 @@
 每个小节的编辑区里都有一项 **Position**(位置)。
 
 - **Ordered (in sequence)**(按顺序) 让小节待在列表里它所处的位置。一般都选这个。
-- **Depth (from end of chat)**(从聊天末尾算起的深度) 按 **Depth**(深度) 数值，把小节放在从聊天末尾往前数指定条消息的位置。深度为 0 表示放在最后一条消息之后。希望模型在最新消息附近看到的提醒，就用它。
+- **Depth (from end of chat)**(从聊天末尾算起的深度) 按 **Depth**(深度) 数值，把小节放在从聊天末尾往前数指定条消息的位置。深度为 0 表示放在最后一条消息之后。希望模型在最新消息附近看到的提醒，就用它。当 **后处理消息** 设为 **应用**（默认值）时，以这种方式放置或放在 **聊天历史** 之后的 System 小节，会并入它前面的消息一起发送，无论那条消息来自你还是 AI。
 
 ## 包装格式
 
@@ -190,7 +203,7 @@ XML 适合大多数模型。只有某个模型在没有标签时回答得更好�
 
 ## Conversation 和 Game 聊天
 
-这些聊天不从 Sections 组装提示词，而是用一条模式提示词。在 **Chat Settings** 里，**Prompt Preset** 一节有一个 **Prompt source**(提示词来源) 下拉菜单，列出你的预设。它初始显示 **Default conversation prompt**(默认对话提示词) 或 **Default game prompt**(默认游戏提示词)；一个预设都没有时，显示 **No presets available**。在 **Presets** 面板里，指派按钮会显示“Prompt presets are not available in conversation mode.”
+这些聊天不从 Sections 组装提示词，而是用一条模式提示词。在 **聊天设置** 里，**Prompt Preset** 一节有一个 **Prompt source**(提示词来源) 下拉菜单，列出你的预设。它初始显示 **Default conversation prompt**(默认对话提示词) 或 **Default game prompt**(默认游戏提示词)；一个预设都没有时，显示 **No presets available**。在 **Presets** 面板里，指派按钮会显示“Prompt presets are not available in conversation mode.”
 
 下拉菜单下方有一个标记，显示提示词来自哪里。
 
@@ -211,7 +224,6 @@ Game 聊天还有更多控件。**Story style**、**Violence**、**Content bound
 
 要自行安排位置，在预设里添加一个 **Memory Recall** 标记。把它拖到 **Chat History** 下方，或把它的 **Position** 设为 **Depth (from end of chat)**，放入聊天历史中。在故事之前读到记忆，回复会更贴合这些记忆，所以默认位置仍在历史之前。
 
-<a id="split-the-history-with-recent-history"></a>
 ## 用 Recent History 拆分历史
 
 **近期历史** 在自身位置发送最新消息，**聊天历史** 发送旧消息。两个标记之间的区段会放在新旧消息之间，适合地点或在场人物等变化信息。固定信息保留在 **聊天历史** 上方。
@@ -247,6 +259,6 @@ Game 聊天还有更多控件。**Story style**、**Violence**、**Content bound
 - [预设变量](preset-variables.md)
 - [提示词宏](macros.md)
 - [生成参数](generation-parameters.md)
-- [设置方案](../chats/settings-profiles.md)
+- [聊天方案](../chats/settings-profiles.md)
 - [聊天设置总览](../chats/chat-settings.md)
 - [Peek Prompt：查看 AI 收到的内容](../chats/peek-prompt.md)

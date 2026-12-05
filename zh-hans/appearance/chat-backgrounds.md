@@ -10,7 +10,7 @@
 
 打开 **Settings → Appearance**(设置 → 外观)，找到 **Backgrounds**(背景) 板块。这里有 **Chat Background**(聊天背景) 选择器、**Background Blur** 滑块，以及 **Conversation background image opacity** 和 **Chat List Backgrounds**(聊天列表背景) 两项控件。
 
-选择器会显示当前背景的预览，还没选背景时显示 **Default background**(默认背景)。它下方有最多三张 **Recent**(最近使用) 背景，点一下就能选。**Browse library**(浏览背景库) 会打开 **Background Library**(背景库) 窗口。在聊天里，**Chat Settings → Background**(聊天设置 → 背景) 会为这个聊天打开同一个背景库。
+选择器会显示当前背景的预览，还没选背景时显示 **Default background**(默认背景)。它下方有最多三张 **Recent**(最近使用) 背景，点一下就能选。**Browse library**(浏览背景库) 会打开 **Background Library**(背景库) 窗口。在聊天里，**Chat settings → Background**(聊天设置 → 背景) 会为这个聊天打开同一个背景库。
 
 ## 为聊天挑一张背景
 
@@ -28,12 +28,13 @@
 
 | 标签 | 含义 |
 | --- | --- |
-| **My upload**(我的上传) | 你上传的图片。可以改名、打标签和删除。 |
-| **Game asset**(游戏素材) | 内置的美术素材。它是只读的：不能改名、打标签或删除。 |
+| **My upload**(我的上传) | 你上传或由 Illustrator 绘制的图片。可以改名、打标签和删除。 |
+| **Built-in**(内置) | Marinara 首次启动时放进资料库的图片（Black、ancient_library、city_night 等）。和自己的图片一样，可以改名、打标签和删除。 |
+| **Game asset**(游戏素材) | 游戏素材包里的美术素材。它是只读的：不能改名、打标签或删除。 |
 
-**Filter by source**(按来源筛选) 按钮，也就是 **All sources**(所有来源)、**My uploads**(我的上传) 和 **Game assets**(游戏素材)，会显示各自包含多少张图片。
+**Filter by source**(按来源筛选) 的选项，也就是 **All sources**(所有来源)、**My uploads**(我的上传)、**Built-in pictures**(内置图片) 和 **Game assets**(游戏素材)，会显示各自包含多少张图片。
 
-<a id="import-a-background"></a>
+在聊天的选择器里，点击或轻触图片就会把它用于当前聊天，没有另外的应用按钮。
 
 ### 导入背景
 
@@ -86,8 +87,6 @@
 标签使用小写，可以包含字母、数字、空格、连字符和下划线，每个最多 40 个字符。
 
 按图片里的地点打标签，比如 `guest bedroom` 或 `harbor tavern`。**Background**(背景) 智能体挑选背景时会读取标签；如果某张图片的标签由两个或更多单词组成，且指的是故事里的地点，Illustrator 就会复用它，不再绘制新图（只有一个单词的标签不算）。见[复用已有图片](../media/scene-backgrounds.md#reusing-pictures-you-already-have)。
-
-<a id="download-a-background"></a>
 
 ### 下载背景
 

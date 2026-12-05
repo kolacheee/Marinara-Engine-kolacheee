@@ -16,7 +16,7 @@
 8. 在 **Prompt Template**(提示词模板) 下写它的指令。
 9. 点击编辑器顶部的 **Save**(保存)，或者按 <kbd>Ctrl</kbd>+<kbd>S</kbd>。
 
-智能体现在会出现在 **Agents** 页面的 **Your agents**(你的智能体) 下。要使用它，打开一个聊天，进入 **Chat Settings**(聊天设置)，开启 **Enable Agents**(启用智能体)，再从 **Custom Agents**(自定义智能体) 里添加这个智能体。
+智能体现在会出现在 **Agents** 页面的 **Your agents**(你的智能体) 下。要使用它，打开一个聊天，进入 **Chat settings**(聊天设置)，开启 **Enable agents**(启用智能体)，再从 **Custom Agents**(自定义智能体) 里添加这个智能体。
 
 ## Pipeline Phase
 
@@ -88,9 +88,9 @@ Post-Processing 智能体还会多出一个 **Turn Data Access**(回合数据访
 
 ### 图像智能体在聊天中的控制项
 
-拥有 **Image generation** 能力的智能体会在 **Chat Settings → Agents → Custom Agents**(聊天设置 → 智能体 → 自定义智能体) 里多出两个控制项。
+拥有 **Image generation** 能力的智能体会在 **Chat settings → Agents → Custom Agents**(聊天设置 → 智能体 → 自定义智能体) 里多出两个控制项。
 
-- **Image model**(图像模型)：只在这个聊天里为这个智能体覆盖图像连接。保持 **Agent default**(智能体默认值) 就会沿用智能体自己的设置。聊天的 **Image Style**(图像风格) 也会作用于自定义智能体生成的图像。
+- **Image model**(图像模型)：只在这个聊天里为这个智能体覆盖图像连接。保持 **Agent default**(智能体默认值) 就会沿用智能体自己的设置。聊天的 **Image style**(图像风格) 也会作用于自定义智能体生成的图像。
 - **Camera button**(相机按钮)：立即生成一张图像，不等激活关键词。如果智能体的模板决定不写提示词，你会看到一条错误通知，而不是图像。
 
 ## Activation Keywords
@@ -109,7 +109,7 @@ Post-Processing 智能体还会多出一个 **Turn Data Access**(回合数据访
 智能体可以调用工具：工具是 AI 能执行的函数，用来获取或改动某样东西，再把结果读回来。这也叫函数调用。
 
 1. 在智能体编辑器里打开 **Tools / Function Calling**(工具/函数调用)，逐个开启想用的工具。列表里既有内置工具，也有你自己的工具。要自己做一个，见[自定义工具](../extending/custom-tools.md)。
-2. 在 **Chat Settings** 里打开 **Function Calling**(函数调用)，开启 **Enable Tool Use**(启用工具调用)。少了这一项，智能体的工具一直不生效。
+2. 在 **Chat settings** 里打开 **Function Calling**(函数调用)，开启 **Let the model use tools**(允许模型使用工具)。少了这一项，智能体的工具一直不生效。
 
 导入的智能体永远不会获得工具权限。先检查导入的智能体，再自己为它选好工具。
 
@@ -130,7 +130,7 @@ Post-Processing 智能体还会多出一个 **Turn Data Access**(回合数据访
 - **Model override**(模型覆盖)：给这个智能体换一个模型，比如更便宜的模型。留空就沿用聊天的模型。智能体会发送该连接上保存的生成参数。见[智能体参数](../prompts/generation-parameters.md#parameters-for-agents)。
 - **Agent Budget**(智能体预算)：**Context Size**(上下文大小) 是智能体读取的最近消息条数（默认 5）。**Max Output Tokens**(最大输出 Token 数) 是预留的输出空间（默认 4096，范围 128 到 32768）。
 - **Add as Prompt Section**(作为提示词段落加入)：把智能体的最新输出作为一个段落暴露出来，可以放进提示词预设。
-- **Context Sources**(上下文来源)：智能体除指令之外还会读取哪些内容。**Characters**(角色) 和 **Persona**(人设) 各有三个选项：**Off**(关闭)、**Full card**(完整卡片) 或 **Public Face**(公开形象)。**Public Face** 只发送名字和卡片的 **Public Face** 字段。字段为空时，只发送名字。填写方法见 [Card 选项卡](../characters/creating-and-editing-characters.md#card-tab)。多个智能体共享一次请求时，每种来源都采用其中范围最广的选项，依次是 **Full card**、**Public Face**、**Off**。
+- **Context Sources**(上下文来源)：智能体除指令之外还会读取哪些内容。**Characters**(角色) 和 **Persona**(人设) 各有三个选项：**Off**(关闭)、**Full card**(完整卡片) 或 **Public summary**(公开简介)。**Public summary** 只发送名字和卡片的 **Public summary** 字段。字段为空时，只发送名字。填写方法见 [Card 选项卡](../characters/creating-and-editing-characters.md#card)。多个智能体共享一次请求时，每种来源都采用其中范围最广的选项，依次是 **Full card**、**Public summary**、**Off**。
 
 `{{user}}`、`{{char}}` 这类宏在 **Prompt Template** 里同样有效。见[宏](../prompts/macros.md)。
 
@@ -151,7 +151,7 @@ Post-Processing 智能体还会多出一个 **Turn Data Access**(回合数据访
    ```
 
 5. 点击 **Save**。
-6. 打开一个 Roleplay 聊天，在 **Chat Settings** 里开启 **Enable Agents**，再从 **Custom Agents** 添加这个智能体。
+6. 打开一个 Roleplay 聊天，在 **Chat settings** 里开启 **Enable agents**，再从 **Custom Agents** 添加这个智能体。
 
 每条回复之后，智能体会返回这样的 JSON：
 
@@ -175,11 +175,9 @@ Marinara 把 `editedText` 换进回复里。`changes` 里的说明会显示为�
 
 出于安全考虑，Marinara 会忽略附带的函数，清空工具选择，清理临时 CSS，并在导入的智能体改动消息、追踪器、世界书、背景、立绘、媒体、触觉设备、About Me 数据、提示词或图像之前，先核对已批准的能力。可信的函数要单独导入，检查之后再自己挂载到智能体上。把 **Allow custom Agent imports**关掉，导入的智能体就会停止运行。
 
-<a id="activation-questions"></a>
-
 ## 激活问题
 
-激活问题会询问最近的场景是否需要你的智能体。它能识别关键词漏掉的改述。它需要一个 **Decision model**(判定模型)，也就是回答是非问题的小模型。在 Connections(连接) 页面的 **Defaults**(默认值) 区域里选一个，见 [Decision 模型](../connections/decision-models.md)。**Decision model** 设为默认的 **None**(无) 时，问题字段保持禁用，带问题的智能体会像没有问题一样运行。
+激活问题会询问最近的场景是否需要你的智能体。它能识别关键词漏掉的改述。它需要一个 **Decision model**(判定模型)，也就是回答是非问题的小模型。在 **Jobs**(任务) 页面上为 **Decision**(判定) 任务选一个（Connections(连接) 页面上的 **Jobs ›**(任务 ›)），见 [Decision 模型](../connections/decision-models.md)。**Decision model** 设为默认的 **None**(无) 时，问题字段保持禁用，带问题的智能体会像没有问题一样运行。
 
 1. 打开这个自定义智能体。
 2. 输入最多 500 个字符的 **Question**(问题)。其中可以使用 `{{user}}` 和 `{{char}}` 宏。
@@ -198,8 +196,6 @@ Marinara 把 `editedText` 换进回复里。`changes` 里的说明会显示为�
 - 带有激活问题或判定陈述的导入智能体会显示一条通知，链接到 Decision 模型指南。没有 Decision 模型时，只要关键词和 **Trigger Cadence**(触发频率) 允许，智能体就会运行，提示词里的陈述按否处理。
 
 除 [Activation Keywords 与激活问题](built-in-agents.md#activation-keywords-and-questions)列出的例外之外，可下载智能体也以同样的方式使用激活问题。内置的 Illustrator 还有自己固定的检查来判断新地点和天气，见 [Decision 模型检查](../media/scene-backgrounds.md#check-every-reply-with-a-decision-model)。
-
-<a id="decision-statements-in-the-agents-prompt"></a>
 
 ## 智能体提示词中的判定陈述
 

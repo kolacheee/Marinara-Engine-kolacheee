@@ -30,7 +30,7 @@ Im klassischen Layout liegen diese Abschnitte im Tab **Appearance** hinter vier 
 
 | Einstellung | Was sie tut |
 | --- | --- |
-| **Visual Style** (visueller Stil) | **Default (Marinara)** ist ein Retro-Y2K-Look mit Leuchteffekten. **SillyTavern** ist ein aufgeräumter, minimalistischer Look. Die Wahl ändert nur das Aussehen und hat nichts mit dem Import aus SillyTavern zu tun. **Stage** nutzt die Pflaumen-, Messing- und Karmesintöne des neuen Layouts. |
+| **Visual Style** (visueller Stil) | **Default (Marinara)** ist ein Retro-Y2K-Look mit Leuchteffekten. **SillyTavern** ist ein aufgeräumter, minimalistischer Look. Die Wahl ändert nur das Aussehen und hat nichts mit dem Import aus SillyTavern zu tun. **Stage** nutzt die Pflaumen-, Messing- und Karmesintöne des neuen Layouts. Ein Stil ändert Akzent, Flächen und Effekte; die Farben der Chat-Modi (Cyan für Conversation, Orange für Roleplay, Pink für Game) bleiben in jedem Stil gleich, ebenso die Home-Widgets und Abzeichen, die sich danach richten. |
 | **New layout (UI overhaul preview)** (Neues Layout – Vorschau der UI-Überarbeitung) | Standardmäßig an. Schalte die Option aus, um zum klassischen Layout zurückzukehren. Diese Anleitungen beschreiben zuerst das neue Layout. |
 | **Look on this device** (Aussehen auf diesem Gerät) | **Same as my other devices** (wie auf meinen anderen Geräten, der Standard) teilt deinen visuellen Stil, deine Farben, deine Schriftart und dein eigenes Theme mit allen Geräten. **Only this device** (nur dieses Gerät) gibt diesem Gerät ein eigenes Aussehen, zum Beispiel Light auf dem Handy und Dark am Computer. |
 | **Color Scheme** (Farbschema) | **Dark** (der Standard), **Light**, **Follow system** (Systemeinstellung folgen) oder **Follow time of day** (Tageszeit folgen); die letzte Option wechselt nach der Uhr dieses Geräts zu den von dir gewählten Zeiten. |
@@ -53,12 +53,14 @@ Im klassischen Layout liegen diese Abschnitte im Tab **Appearance** hinter vier 
 | **Medium** | 16 px |
 | **Default** | 17 px |
 | **Large** | 19 px |
-| **Huge** | 22 px |
+| **Größer** | 22 px |
 | **Extra large** | 26 px |
 | **Extra extra large** | 30 px |
 | **Maximum** | 34 px |
 
-- **Chat Font Size** (Chat-Schriftgröße) ist ein Schieberegler für den Text der Chat-Nachrichten, von 12 px bis 72 px. Der Standard ist 16 px.
+Auf einem Handy schaffen die Ansichten bei größeren Anzeigegrößen Platz für den größeren Text. Die Schaltflächen der oberen Leiste wachsen nicht weiter, und der Chat-Titel zeigt das Symbol des Modus ohne dessen Kürzel (**CO**, **RP** oder **GM**). Die Home-Schaltflächen **Conversation**, **Roleplay** und **Game** verteilen sich auf mehr Zeilen, statt ihre Namen zu kürzen. **Weiterchatten** zeigt den Modus jedes Chats als Symbol an. Dadurch bleibt für den Chatnamen Platz auf bis zu zwei Zeilen.
+
+- **Chat Font Size** (Chat-Schriftgröße) ist ein Schieberegler für den Text der Chat-Nachrichten, von 12 px bis 72 px. Der Standard ist 16 px. Die angezeigte Größe gilt bei der Standard-Anzeigegröße; eine größere oder kleinere **Anzeigegröße** skaliert den Chat-Text mit dem Rest der App.
 
 ## Barrierefreiheit
 
@@ -77,7 +79,7 @@ Im klassischen Layout liegen diese Abschnitte im Tab **Appearance** hinter vier 
 - **Chat Text Color** (Chat-Textfarbe) ist die Hauptfarbe des Nachrichtentexts. Der Standard ist `#d4d4d4` in Dark und `#1a1025` in Light.
 - **Default Dialogue Color** färbt wörtliche Rede, wenn ein Charakter oder eine Persona keine eigene Dialogue Highlight Color hat. Die Farben der Karte haben Vorrang. Solange **Apply preset colors** (Preset-Farben anwenden) unter **Chat Buttons & Windows** an ist, nutzt wörtliche Rede die Textfarbe dieses Stils.
 - **Chat Chrome Text Color** legt den Text der Bedienelemente rund um den Chat fest: Tracker-Widgets, Ordnerbeschriftungen, Beschreibungen in den Einstellungen und Fenster, die über Chat-Schaltflächen geöffnet wurden. Es gelten dieselben Standardwerte wie bei **Chat Text Color**.
-- **Text Outline / Stroke** legt eine Kontur um den Text, damit er vor unruhigen Hintergründen lesbar bleibt. Stell die Farbe und eine **Width** (Breite) von 0 bis 5 px ein. Der Standard ist 0,5 px, und 0 schaltet die Kontur aus.
+- **Text Outline / Stroke** legt eine Kontur um den Text, damit er vor unruhigen Hintergründen lesbar bleibt. Stell die Farbe und eine **Width** (Breite) von 0 bis 5 px ein. Der Standard ist 0,5 px, und 0 schaltet die Kontur aus. In **Hell** wird die schwarze Standardkontur nicht gezeichnet (sie ließ dunklen Text fett wirken); wähl eine Konturfarbe für den hellen Modus, um dort eine Kontur zu nutzen.
 
 ## Layout
 
@@ -88,7 +90,6 @@ Im klassischen Layout liegen diese Abschnitte im Tab **Appearance** hinter vier 
 
 - **Dynamic weather effects (rain, snow, fog, etc.)** (dynamische Wettereffekte wie Regen, Schnee, Nebel usw.) ist standardmäßig an. Die Option zeigt Wetter passend zu Wetter und Tageszeit der Geschichte und benötigt für den Chat den aktivierten Agenten **World State**. Siehe [Agenten: KI-Helfer für deine Chats](../agents/agents-overview.md).
 - **Reduce Ambient Animations & Effects** (Umgebungsanimationen & -effekte reduzieren) stoppt dekorative Animationen, Partikel, rotierende Vorschauen und das schrittweise Einblenden von Text.
-
 - **Würfelwürfe als Text anzeigen** (standardmäßig aus) zeigt jeden Wurf als kurze Textzeile mit Würfeln, Ergebnissen und Summe statt als animierte Würfel. Gewürfelt wird weiterhin, und Modell und Spiel erhalten die Ergebnisse. Das gilt in allen Chat-Modi, auch für Würfel in Fertigkeitsproben.
 - **Reduced paint effects** (reduzierte Paint-Effekte) vereinfacht aufwendige durchsichtige Panels und Schatten, damit langsamere Geräte flüssig bleiben.
 
@@ -149,7 +150,7 @@ Die Schalter für das Swipe-Menü findest du unter **Settings → Chatting → E
 | --- | --- | --- |
 | Avatar-Stil | **None**, **Small Circles**, **Small Rectangles**, **Glued Side Panel** oder **Faded Side Panel**, ein breites Porträt, das in die Nachricht übergeht. | **Small Circles** |
 | **Scrollable Avatars** | Hält die Avatare sichtbar, während du durch eine lange Nachricht scrollst. | Aus |
-| **Narrator's Cycling Avatars**, **Narrator's Avatar Borders** | Bestimmen das Aussehen des Erzähler-Avatars. | |
+| **Narrator's Cycling Avatars**, **Narrator's Avatar Borders** | Bestimmen das Aussehen des Erzähler-Avatars, wenn ein Erzähler für eine Gruppe spricht: Die Bilder der Mitglieder wechseln sich ab (Wechsel an) oder stehen nebeneinander (Wechsel aus). Auf einem Handy oder einem Tablet im Hochformat steht stattdessen ein kleines **N**-Bild beim Namen des Erzählers. | |
 | **Message avatar scale** | 75 % bis 250 %. | 100 % |
 | **Default sprite scale** | 50 % bis 175 %. Eine eigene Sprite-Größe des Chats hat weiterhin Vorrang. | 100 % |
 

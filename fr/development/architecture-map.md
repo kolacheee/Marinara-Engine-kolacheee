@@ -111,6 +111,12 @@ Voici les fondations globales :
 
 - Persistance des chats et des messages : `packages/server/src/routes/chats.routes.ts`, `packages/server/src/services/storage/chats.storage.ts`, types et schémas de chat partagés.
 - Personnages et personas : routes, stockage et schémas de personnages, plus les hooks et éditeurs de personnages côté client.
+  - Le joueur d'un chat est l'identifiant d'une fiche de l'une ou l'autre bibliothèque (#10015). Lis-le avec `chatPlayerCardId(chat)`, jamais avec
+    un seul des deux champs enregistrés (`personaCharacterId` pour une fiche jouée depuis Personnages, `personaId` pour un persona) :
+    une fiche déplacée dans l'autre bibliothèque garde son identifiant dans le champ où elle était classée, et son `library` indique comment
+    la lire. Le serveur la résout avec `resolveChatUserIdentity`, les clients la trouvent dans leurs listes de fiches avec
+    `findChatPlayerCard`, et les liens de lorebook correspondent via `lorebookLinkedToCards`. Les écritures envoient `playerCardId`, que
+    le serveur classe selon la bibliothèque de la fiche. Les packages lisent `player` sur les enregistrements de chat (Capability API 1.844).
 - Connexions et fournisseurs : routes de connexion, stockage, constantes de fournisseurs partagées et `services/llm`.
 - Presets de prompt, lorebooks, regex, outils personnalisés : fondations partagées de création et d'insertion dans le prompt.
 - Transport de la génération : `packages/client/src/hooks/use-generate.ts`, `packages/server/src/routes/generate.routes.ts` et le registre des fournisseurs.

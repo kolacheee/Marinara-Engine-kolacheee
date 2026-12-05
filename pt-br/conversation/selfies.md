@@ -8,7 +8,7 @@ As selfies vêm do pacote opcional **Illustrator** e usam a geração de imagens
 
 Antes de começar: instale o **Illustrator** em **Biblioteca → Agentes** e adicione uma conta de imagens, que é uma conta de um serviço que cria imagens (veja [Provedores de geração de imagens e configuração](../media/image-providers.md)).
 
-1. Abra um chat de Conversation e depois abra **Chat Settings**.
+1. Abra um chat de Conversation e depois abra **Configurações do chat**.
 2. Encontre a seção **Agents** e abra **Illustrator Settings**.
 3. Ative **Generated Selfies**. As configurações de selfie aparecem abaixo dela.
 4. Em **Selfie model**, escolha a sua conta de imagens.
@@ -25,8 +25,8 @@ Todas elas ficam em **Illustrator Settings** e valem só para o chat atual.
 
 - **Selfie model**: a conta de imagens que desenha a imagem. O padrão é **None (selfies disabled)**.
 - **Prompt Model**: o modelo de texto que escreve a descrição da imagem. O padrão é **Agent default**.
-- **Image Style**: um conjunto salvo de palavras de estilo artístico, como "anime". O padrão é o estilo padrão de Style Profiles nas configurações avançadas. Veja [Perfis de estilo de imagem](../media/style-profiles.md).
-- **Images Per Generation**: quantas variantes fazer para cada ilustração ou selfie.
+- **Estilo de imagem**: um conjunto salvo de palavras de estilo artístico, como "anime". O padrão é o estilo padrão de Style Profiles nas configurações avançadas. Veja [Perfis de estilo de imagem](../media/style-profiles.md).
+- **Imagens por geração**: quantas variantes fazer para cada ilustração ou selfie.
 - **Resolution**: o tamanho da imagem. Aparece só depois que você define **Selfie model**. O padrão é 896x1152.
 - **Send Avatar References**: envia o avatar ou o sprite do personagem como imagem de referência. Desativada por padrão. Funciona só se o serviço de imagens aceita imagens de referência.
 - **Attach Card Appearance**: adiciona ao prompt o texto de **Appearance** do cartão de cada personagem citado. Desativada por padrão.
@@ -35,13 +35,13 @@ Opções de **Resolution**: 512x512, 512x768, 768x768, 768x1024, 896x1152 e 1024
 
 **Send Avatar References** e **Attach Card Appearance** oferecem cada uma **Off**, **Images only**, **Videos only** e **Images and videos**.
 
-Se o card ou a persona tem **Tags de imagem** em uso (a aba **Tags de imagem** de **Appearance** no editor, com **Usar nos prompts de imagem** marcado), Marinara envia essas tags no lugar da prosa de **Appearance**. Uma alternativa de Appearance ativa no chat usa as próprias tags ou prosa. Use quando **Appearance** é escrito para a história, não para imagens.
+Se o card ou a persona tem **Tags de imagem** em uso (a aba **Tags de imagem** de **Appearance** no editor, com **Usar nos prompts de imagem** marcado), Marinara envia essas tags no lugar da prosa de **Appearance**. Uma alternativa de Appearance ativa no chat usa as próprias tags ou prosa. Use quando **Appearance** é escrito para a história, não para imagens. Com **Anexar a aparência do card** ativado e um personagem na selfie, as **Tags a evitar** desse personagem entram no prompt negativo. Uma selfie em grupo não as inclui.
 
 Uma selfie enviada por um personagem em uma resposta também inclui as **Imagens de referência** das entradas de lorebook ativas para aquela resposta, se o serviço de imagens aceitar referências. Não é preciso ativar nenhuma configuração. Stability AI, Arli AI, SD Web UI e Draw Things não recebem essas imagens, pois começariam a selfie a partir da imagem da entrada. O botão **Selfie** da Gallery também não as envia.
 
 ## Peça uma selfie à mão
 
-1. Abra **Chat Settings** e expanda a seção **Gallery**.
+1. Abra **Configurações do chat** e expanda a seção **Gallery**.
 2. Clique em **Selfie**. Com mais de um personagem, escolha quem a tira na lista ao lado do botão.
 3. Se **Expose media prompts before sending** está ativada (**Configurações → Mídia → Padrões de geração**), revise ou edite o prompt e clique em **Generate**. Cancelar não envia nenhuma requisição.
 4. Espere enquanto o botão mostra **Generating...**.
@@ -63,8 +63,6 @@ Se não funcionou: quando você vê o texto literal `[selfie...]` em uma mensage
 
 A imagem nova substitui a antiga na mensagem. A antiga continua na Gallery. Cada tentativa é uma requisição de imagem. As imagens feitas antes de esta opção existir usam a conta de selfie do chat, e os prompts negativo e de personagem delas não foram salvos.
 
-<a id="video-messages"></a>
-
 ## Mensagens em vídeo
 
 Um personagem pode enviar um vídeo curto. Instale o Illustrator primeiro. As selfies podem ficar desativadas.
@@ -75,7 +73,7 @@ Se um clipe não puder ser adicionado ao chat, ele ainda fica salvo na aba **Vid
 
 ### Configurações de vídeo
 
-Abra **Chat Settings → Agents → Illustrator Settings**, **Video messages**.
+Abra **Configurações do chat → Agentes → Configurações do Illustrator**, **Video messages**.
 
 - **Generated Videos**: deixa os personagens enviarem mensagens em vídeo por conta própria. Desativada por padrão nos chats novos, porque cada clipe é uma requisição de vídeo. Ela também aparece como **Videos** na lista de **Commands**.
 - **Video Run Interval**: aparece quando **Generated Videos** está ativada. Quantas mensagens precisam passar entre os clipes. **0** os interrompe.

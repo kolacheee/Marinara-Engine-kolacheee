@@ -131,9 +131,9 @@ W każdym wierszu postaci NPC możesz też wgrać albo podmienić portret, wygen
 
 ## Tryby mistrza gry
 
-To, kto prowadzi grę, wybierasz w kreatorze konfiguracji, w kroku **Party** (drużyna), w sekcji **Game Master Mode** (tryb mistrza gry). Tryb ustawia się przy tworzeniu gry.
+To, kto prowadzi grę, wybierasz na stronie konfiguracji, w sekcji **Drużyna**, w polu **Mistrz gry**. Tryb ustawia się przy tworzeniu gry.
 
-- **Standalone GM** (domyślnie): Marinara buduje mistrza gry za ciebie. Kreator opisuje go słowami "A snarky narrator running the show". Karta postaci nie jest potrzebna.
+- **Standalone GM** (domyślnie): Marinara buduje mistrza gry za ciebie. Strona konfiguracji opisuje go słowami "A snarky narrator running the show". Karta postaci nie jest potrzebna.
 - **Character GM**: mistrzem gry jest jedna z twoich własnych kart postaci. Model wciela się w tę postać i jednocześnie prowadzi grę. Wybierz tę opcję, gdy chcesz mieć konkretny głos narratora.
 
 Przy pierwszej grze wybierz **Standalone GM**.

@@ -4,8 +4,8 @@ O Narrative Director é um agente (um ajudante que roda junto com as respostas) 
 
 ## Adicionar o Narrative Director a um chat
 
-1. Abra **Chat Settings** (configurações do chat) pelo botão de controles deslizantes no chat e vá até **Agents** (agentes).
-2. Ative **Enable Agents** (ativar agentes) e depois adicione o agente **Narrative Director**.
+1. Abra **Configurações do chat** (no canto superior direito) e vá até **Agents** (agentes).
+2. Ative **Ativar agentes** e depois adicione o agente **Narrative Director**.
 
 Agora um botão **Push Story** aparece acima da caixa de mensagem, e um cartão **Narrative Director** aparece em **Agents**. O agente não faz nada até você usar **Push Story** ou ativar **Secret Plot**.
 
@@ -20,7 +20,7 @@ Agora um botão **Push Story** aparece acima da caixa de mensagem, e um cartão 
 3. Envie a próxima mensagem ou gere uma nova resposta. A IA escreve essa resposta com o empurrão aplicado.
 4. Depois da resposta, **Push Story** se desliga sozinho.
 
-Você escolhe o modo nesse menu toda vez. Não existe modo padrão nem configuração de modo em **Chat Settings**.
+Você escolhe o modo nesse menu toda vez. Não existe modo padrão nem configuração de modo em **Configurações do chat**.
 
 Para cancelar antes de enviar, clique de novo no botão armado. Aparece a mensagem "Push Story disarmed."
 
@@ -30,7 +30,7 @@ Se não funcionou: **Push Story** não responde enquanto uma resposta está send
 
 **Secret Plot** é um arco de longo prazo escondido. A IA mantém um plano secreto sobre o rumo da história. O plano é acrescentado ao prompt, mas fica escondido de você, a não ser que você o revele. Vem desativado por padrão. Diferente do **Push Story**, ele funciona ao longo de várias respostas e atualiza o plano em intervalos definidos.
 
-1. Abra **Chat Settings → Agents** e encontre o cartão **Narrative Director**.
+1. Abra **Configurações do chat → Agents** e encontre o cartão **Narrative Director**.
 2. Ative o botão liga/desliga **Secret Plot**. O rótulo dele diz "Maintain a hidden long-term arc for this roleplay."
 3. Se quiser, defina **Run Interval** (intervalo de execução). É quantas mensagens (as suas e as da IA) passam entre uma atualização do arco e outra. O padrão é 8. Você pode usar qualquer número inteiro de 1 a 100. Um número menor atualiza o plano com mais frequência.
 

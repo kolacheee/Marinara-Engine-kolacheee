@@ -8,7 +8,7 @@
 
 始める前に: **Library → Agents**(ライブラリー → エージェント)から**Illustrator**をインストールし、画像アカウント(画像を作るサービスのアカウント)を追加してください([画像生成プロバイダーとセットアップ](../media/image-providers.md)を参照)。
 
-1. Conversationのチャットを開き、**Chat Settings**を開きます。
+1. Conversationのチャットを開き、**Chat settings**を開きます。
 2. **Agents**セクションを探し、**Illustrator Settings**を開きます。
 3. **Generated Selfies**をオンにします。自撮り写真の設定が、その下に表示されます。
 4. **Selfie model**で、画像アカウントを選びます。
@@ -25,8 +25,8 @@
 
 - **Selfie model**: 絵を描く画像アカウントです。デフォルトは**None (selfies disabled)**です。
 - **Prompt Model**: 画像の説明を書くテキストモデルです。デフォルトは**Agent default**です。
-- **Image Style**: 「anime」のような、絵のスタイルを表す言葉を保存したものです。デフォルトは、詳細設定のスタイルプロファイルにあるデフォルトのスタイルです。[画像スタイルプロファイル](../media/style-profiles.md)を参照してください。
-- **Images Per Generation**: イラストや自撮り写真1回で作るバリエーションの数です。
+- **Image style**: 「anime」のような、絵のスタイルを表す言葉を保存したものです。デフォルトは、詳細設定のスタイルプロファイルにあるデフォルトのスタイルです。[画像スタイルプロファイル](../media/style-profiles.md)を参照してください。
+- **Images per generation**: イラストや自撮り写真1回で作るバリエーションの数です。
 - **Resolution**: 画像のサイズです。**Selfie model**を設定した後にだけ表示されます。デフォルトは896x1152です。
 - **Send Avatar References**: キャラクターのアバターまたはスプライトを、参照画像として送ります。デフォルトはオフです。画像サービスが参照画像に対応している場合にだけ働きます。
 - **Attach Card Appearance**: 名前を挙げた各キャラクターのカードの**Appearance**テキストを、プロンプトに追加します。デフォルトはオフです。
@@ -35,13 +35,13 @@
 
 **Send Avatar References**と**Attach Card Appearance**には、それぞれ**Off**、**Images only**、**Videos only**、**Images and videos**の選択肢があります。
 
-カードやペルソナで**Image tags**(画像タグ)を使用中の場合(エディターの**Appearance**の**Image tags**タブで**Use for image prompts**(画像プロンプトに使用)にチェックが入っている場合)、Marinaraは**Appearance**の説明文の代わりにそのタグを送ります。チャットで有効なAppearanceの代替がある場合は、その代替のタグか説明文を使います。**Appearance**が画像向けではなく物語向けに書かれている場合に使ってください。
+カードやペルソナで**Image tags**(画像タグ)を使用中の場合(エディターの**Appearance**の**Image tags**タブで**Use for image prompts**(画像プロンプトに使用)にチェックが入っている場合)、Marinaraは**Appearance**の説明文の代わりにそのタグを送ります。チャットで有効なAppearanceの代替がある場合は、その代替のタグか説明文を使います。**Appearance**が画像向けではなく物語向けに書かれている場合に使ってください。**Attach Card Appearance**がオンで自撮り写真にキャラクターが1人だけ写る場合は、そのキャラクターの**Negative tags**(ネガティブタグ)がネガティブプロンプトに加わります。グループの自撮り写真では加わりません。
 
 キャラクターが返信で送るセルフィーには、画像サービスが参照画像に対応していれば、その返信で有効なロアブック項目の**参照画像**も添付されます。有効にする設定はありません。Stability AI、Arli AI、SD Web UI、Draw Thingsには渡しません。項目の画像を起点にセルフィーを生成してしまうためです。Galleryの**自撮り**ボタンからも送信しません。
 
 ## 手動で自撮り写真を頼む
 
-1. **Chat Settings**を開き、**Gallery**セクションを展開します。
+1. **Chat settings**を開き、**Gallery**セクションを展開します。
 2. **Selfie**をクリックします。キャラクターが複数いる場合は、ボタンの隣の一覧から、撮るキャラクターを選びます。
 3. **Expose media prompts before sending**がオンの場合(**Settings → Media → Generation Defaults**)は、プロンプトを確認または編集して、**Generate**をクリックします。取り消すと、リクエストは送られません。
 4. ボタンに**Generating...**と表示されているあいだ、待ちます。
@@ -63,8 +63,6 @@
 
 新しい画像が、メッセージの古い画像に置き換わります。古い画像はギャラリーに残ります。1回の試行は、画像リクエスト1回です。このオプションができる前に作った画像は、チャットの自撮り写真のプロンプトを保存していないため、ネガティブプロンプトとキャラクターのプロンプトも保存されていません。
 
-<a id="video-messages"></a>
-
 ## 動画メッセージ
 
 キャラクターは、短い動画クリップを送れます。先にIllustratorをインストールしてください。自撮り写真は、オフのままでもかまいません。
@@ -75,7 +73,7 @@
 
 ### 動画の設定
 
-**Chat Settings → Agents → Illustrator Settings**、**Video messages**を開きます。
+**Chat settings → Agents → Illustrator Settings**、**Video messages**を開きます。
 
 - **Generated Videos**: キャラクターが自分で動画メッセージを送れるようにします。各クリップは動画リクエスト1回なので、新しいチャットではデフォルトでオフです。**Commands**の一覧にも、**Videos**として表示されます。
 - **Video Run Interval**: **Generated Videos**をオンにすると表示されます。動画の間に何通のメッセージを挟むかを決めます。**0**で止まります。

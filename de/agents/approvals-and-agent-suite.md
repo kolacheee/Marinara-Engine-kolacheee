@@ -4,16 +4,16 @@ Agenten können in deinen Chat schreiben: Lorebook-Einträge, Zusammenfassungen 
 
 ## Agent-Schreibvorgänge vor dem Speichern prüfen
 
-Standardmäßig werden manche Schreibvorgänge von Agenten von selbst gespeichert. Mit **Review Agent Outputs** (Agent-Ausgaben prüfen) wartet jeder davon auf deine Freigabe.
+Standardmäßig werden manche Schreibvorgänge von Agenten von selbst gespeichert. Mit **Agentenausgaben prüfen** wartet jeder davon auf deine Freigabe.
 
-1. Öffne den Chat und klick auf **Chat Settings** (Chat-Einstellungen).
+1. Öffne den Chat und klick auf **Chat-Einstellungen**.
 2. Scroll zum Abschnitt **Agents**.
 3. Öffne in einem Roleplay-Chat **Trackers Control** (Tracker-Steuerung). In einem Game-Chat überspringst du diesen Schritt.
-4. Schalte **Review Agent Outputs** an.
+4. Schalte **Agentenausgaben prüfen** an.
 
 Ist der Schalter an, warten Lorebook-Updates, Zusammenfassungs-Updates und andere prüfbare Ausgaben schreibender Agenten auf dich. Ist er aus, können Lorebook- und Zusammenfassungs-Updates automatisch gespeichert werden.
 
-Änderungen an Charakterkarten fragen immer zuerst nach, selbst wenn **Review Agent Outputs** aus ist. Diese Abfrage lässt sich nicht abschalten.
+Änderungen an Charakterkarten fragen immer zuerst nach, selbst wenn **Agentenausgaben prüfen** aus ist. Diese Abfrage lässt sich nicht abschalten.
 
 ### Ein Lorebook- oder Zusammenfassungs-Update prüfen
 
@@ -43,7 +43,7 @@ Hat sich die Karte geändert, nachdem der Agent seinen Vorschlag geschrieben hat
 
 Die **Agent Suite** zeigt alles, was die Agenten in diesem Chat gespeichert haben: Tracker-Daten wie die aktuelle Szene, die anwesenden Charaktere und die Persona-Werte, dazu die gespeicherten Ausgaben eigener Agenten. Damit behebst du einen falschen Namen, korrigierst einen Wert oder räumst wirren Text auf.
 
-1. Öffne **Chat Settings** und scroll zu **Agents**.
+1. Öffne **Chat-Einstellungen** und scroll zu **Agents**.
 2. Klick auf **Agent Suite**.
 3. Wähl links einen Agenten aus der Liste.
 

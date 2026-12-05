@@ -16,8 +16,8 @@ Illustrator는 프롬프트를 쓰지만, 그림은 별도의 이미지 모델�
 
 이미지 모델을 지정하는 방법은 두 가지입니다.
 
-1. **Connections**(연결) 패널의 **Defaults**(기본값)에서 **Images**(이미지) 작업을 설정하세요.
-2. 또는 Illustrator의 **Open Setup**(설정 열기) 화면에서 Illustrator 전용 이미지 모델을 지정하세요.
+1. **Jobs**(작업) 페이지에서 **Images**(이미지) 작업을 설정하세요(**Library → Connections**(라이브러리 → 연결)를 연 다음 **Main model**(메인 모델) 아래의 **Jobs ›**(작업 ›)를 클릭하세요).
+2. 또는 Illustrator의 **Open setup**(설정 열기) 화면에서 Illustrator 전용 이미지 모델을 지정하세요.
 
 이미지 모델을 찾을 수 없으면 그림 생성이 실패하고 앱이 모델을 고르라고 요청합니다.
 
@@ -26,17 +26,15 @@ Illustrator는 프롬프트를 쓰지만, 그림은 별도의 이미지 모델�
 시작하기 전에 **Library → Agents**(라이브러리 → 에이전트)에서 **Illustrator**를 설치하세요. [에이전트: 채팅을 도와주는 AI](../agents/agents-overview.md)를 참고하세요.
 
 1. 그림을 넣을 Roleplay 채팅을 여세요.
-2. **Chat Settings**(채팅 설정)를 열고 **Agents**(에이전트)를 찾으세요.
-3. **Enable Agents**(에이전트 활성화)를 켜세요.
+2. **Chat settings**(채팅 설정)를 열고 **Agents**(에이전트)를 찾으세요.
+3. **Enable agents**(에이전트 활성화)를 켜세요.
 4. **Misc Agents**(기타 에이전트) 그룹에서 **Illustrator**를 찾아 더하기 버튼으로 추가하세요.
 
 자체 옵션이 있는 **Illustrator** 카드가 나타납니다. 에이전트는 토큰을 더 쓰며 턴마다 모델 호출을 늘릴 수 있습니다. 토큰 추정치에는 에이전트 지시문만 포함됩니다.
 
-<a id="game-mode-the-game-illustrator-toggle"></a>
-
 ### Game Mode: Game Illustrator 토글
 
-Game Mode에는 **Prompt Mode**(프롬프트 모드)나 **Prompt Model**(프롬프트 모델) 옵션이 없습니다. 게임의 **Chat Settings**를 열고 **Game Illustrator**(게임 Illustrator)를 켜세요("Auto-generate scene illustrations, NPC portraits, and location backgrounds during gameplay").
+Game Mode에는 **Prompt Mode**(프롬프트 모드)나 **Prompt Model**(프롬프트 모델) 옵션이 없습니다. 게임의 **Chat settings**를 열고 **Game Illustrator**(게임 Illustrator)를 켜세요("Auto-generate scene illustrations, NPC portraits, and location backgrounds during gameplay").
 
 ## 그림체 고르기
 
@@ -74,6 +72,8 @@ Game Mode에는 **Prompt Mode**(프롬프트 모드)나 **Prompt Model**(프롬�
 
 켜져 있을 때 **Image tags**(이미지 태그)를 사용 중인 카드나 페르소나는 **Appearance** 서술문 대신 그 태그를 보냅니다. 서술문이 내레이터용으로 쓰여 이미지 모델이 잘 이해하지 못할 때 사용하세요. 전체 설명은 **Appearance**의 **Prose**(서술문) 탭에 두고, 짧은 태그 형식의 내용은 **Image tags** 탭에 넣은 뒤 **Use for image prompts**(이미지 프롬프트에 사용)를 체크하세요. 태그의 체크가 해제되어 있거나 비어 있으면 이미지 프롬프트는 서술문을 사용합니다. 내레이터는 항상 서술문을 봅니다. 채팅에서 활성화된 Appearance 대체 필드는 자체 태그나 서술문을 사용합니다.
 
+카드나 페르소나의 **Negative tags**(네거티브 태그)도 같은 방식으로 프롬프트 작성기에 전달됩니다. 태그가 장면과 직접 충돌하지 않는 한, NovelAI에서는 해당 캐릭터 전용 네거티브 프롬프트에 복사하고 그림에 캐릭터가 혼자 있으면 그림의 네거티브 프롬프트에 복사합니다. 다른 이미지 모델에서 여러 캐릭터가 함께 나오면 모두에게 영향을 주므로 네거티브 프롬프트에 넣지 않습니다. Marinara는 여기에 아무것도 덧붙이지 않으므로 **Prompt grammar**(프롬프트 문법)를 **Off**로 설정해도 두 번 전송되지 않습니다([스타일 프로필](style-profiles.md#prompt-grammar-modes) 참고).
+
 **Send Avatar References**(아바타 참조 전송)는 캐릭터와 페르소나의 아바타나 스프라이트를 참조 이미지로 이미지 서비스에 보내, 모델이 얼굴이나 복장을 따라 그릴 수 있게 합니다. 참조 이미지를 받지 않는 서비스도 있습니다. Roleplay 채팅에서는 **Attach Card Appearance**와 같은 목록입니다. 동영상을 포함하면 **First frame**(첫 프레임)이 **Prompt only**인 클립은 캐릭터의 아바타나 스프라이트에서 시작하며, 선택지는 **Prompt only (avatar from Send Avatar References)**로 표시됩니다.
 
 이미지에 **Send Avatar References**를 켜면 **Reference pictures go to**에서 참조 이미지를 보낼 대상을 고릅니다.
@@ -83,23 +83,23 @@ Game Mode에는 **Prompt Mode**(프롬프트 모드)나 **Prompt Model**(프롬�
 - **Prompt writer**: Illustrator의 프롬프트 작성기에만 보냅니다. 작성기는 이미지를 보고 그 내용을 이미지 프롬프트에 설명합니다.
 - **Both**: 이미지 모델과 프롬프트 작성기에 보냅니다.
 
-NovelAI V5처럼 참조 이미지를 무시하는 이미지 모델에는 프롬프트 작성기를 거치는 방법을 쓸 수 있습니다. 이미지를 읽는 작성기 모델이 필요합니다. 작성기가 이미지를 거부하면 이미지 없이 요청을 다시 보내며, 서버를 다시 시작할 때까지 해당 작성기에는 이미지를 보내지 않습니다. 연결에 이미지를 읽지 않는다고 표시된 작성기에도 보내지 않습니다. 작성기에 이미지를 보내면 실행할 때마다 토큰이 듭니다. 이미지는 최대 4장까지 보냅니다. `[illustrate: characters="…"]`에 지정된 카드의 이미지를 보내고, 지정하지 않으면 채팅의 활성 캐릭터와 페르소나 이미지를 보냅니다. **What to carry over from the pictures**는 그림체를 빼고 외형만 가져오는 식으로 작성기가 복사할 내용을 정합니다. Roleplay 채팅에서는 **Send Avatar References** 아래에서 채팅 자체의 **Reference pictures go to**를 설정할 수 있습니다.
+NovelAI V5처럼 참조 이미지를 무시하는 이미지 모델에는 프롬프트 작성기를 거치는 방법을 쓸 수 있습니다. 이미지를 읽는 작성기 모델이 필요합니다. 작성기가 이미지를 거부하면 이미지 없이 요청을 다시 보내며, 서버를 다시 시작할 때까지 해당 작성기에는 이미지를 보내지 않습니다. 연결에 이미지를 읽지 않는다고 표시된 작성기에도 보내지 않습니다. 작성기에 이미지를 보내면 실행할 때마다 토큰이 듭니다. 이미지는 최대 4장까지 보냅니다. `[illustrate: characters="…"]`에 지정된 카드의 이미지를 보내고, 지정하지 않으면 채팅의 활성 캐릭터와 페르소나 이미지를 보낸 뒤, 착용 중인 [옷장](../characters/creating-and-editing-characters.md#dress-a-character-with-the-wardrobe) 항목의 이미지, 활성 로어북 항목의 이미지 순서로 보냅니다. **What to carry over from the pictures**는 그림체를 빼고 외형만 가져오는 식으로 작성기가 복사할 내용을 정합니다. Roleplay 채팅에서는 **Send Avatar References** 아래에서 채팅 자체의 **Reference pictures go to**를 설정할 수 있습니다.
 
-Roleplay 채팅에서는 답변에 활성화된 로어북 항목의 **참조 이미지** 그림도 이미지 모델로 전송됩니다. 그림에 맞춰야 하는 의상, 소품, 방에 사용하세요. 따로 켜는 설정은 없습니다. 참조 그림을 받는 이미지 서비스에만 전송됩니다. Stability AI, Arli AI, SD Web UI, Draw Things에는 보내지 않습니다. 이 서비스들은 항목의 그림에서 생성을 시작하기 때문입니다. **아바타 참조 전송**가 켜져 있을 때 **프롬프트 작성 모델**를 선택해도 전송하지 않습니다. [World Maps](../agents/hierarchical-maps.md)의 **장소 참조 이미지**와 아바타 다음에 추가되며 전체 그림은 최대 6개입니다. **위치**이 **아웃렛**인 항목은 그 Outlet이 사용될 때만 그림을 보내며, 갤러리의 **이미지 생성** 버튼에서는 보내지 않습니다.
+Roleplay 채팅에서는 답변에 활성화된 로어북 항목의 **참조 이미지** 그림도 이미지 모델로 전송됩니다. 그림에 맞춰야 하는 의상, 소품, 방에 사용하세요. 따로 켜는 설정은 없습니다. 참조 그림을 받는 이미지 서비스에만 전송됩니다. Stability AI, Arli AI, SD Web UI, Draw Things에는 보내지 않습니다. 이 서비스들은 항목의 그림에서 생성을 시작하기 때문입니다. **아바타 참조 전송**이 켜져 있으면 아바타처럼 **Reference pictures go to**를 따릅니다. **Prompt writer**를 선택하면 대신 등장인물의 이미지 다음에 작성기로 보냅니다. [World Maps](../agents/hierarchical-maps.md)의 **장소 참조 이미지**와 아바타 다음에 추가되며 전체 그림은 최대 6개입니다. **위치**이 **아웃렛**인 항목은 그 Outlet이 사용될 때만 그림을 보내며, 갤러리의 **이미지 생성** 버튼에서는 보내지 않습니다.
 
 ## 그리는 빈도 조절하기
 
-Illustrator 카드에는 전체 설정 화면을 여는 **Open Setup** 버튼이 있습니다. 여기에서 기본 실행 간격을 정하고 전용 이미지 모델을 지정합니다.
+Illustrator 카드에는 전체 설정 화면을 여는 **Open setup** 버튼이 있습니다. 여기에서 기본 실행 간격을 정하고 전용 이미지 모델을 지정합니다.
 
-Roleplay 채팅마다 **Chat Settings**의 카드에 자체 **Image Run Interval**(이미지 실행 간격)이 있습니다("Messages between automatic images in this chat. 0 means only when you ask."). 값을 정하지 않은 채팅은 설정 화면의 값을 쓰며, 기본값은 **5**입니다. 카드에는 **Using agent default**(에이전트 기본값 사용 중) 또는 **Chat override**(채팅 재정의)가 표시됩니다. 되돌리려면 **Use agent default**(에이전트 기본값 사용)를 누르세요. 채팅에 Illustrator를 추가할 때 추가 창에도 같은 필드가 나오며, 값은 그 채팅에만 저장됩니다.
+Roleplay 채팅마다 **Chat settings**의 카드에 자체 **Image Run Interval**(이미지 실행 간격)이 있습니다("Messages between automatic images in this chat. 0 means only when you ask."). 값을 정하지 않은 채팅은 설정 화면의 값을 쓰며, 기본값은 **5**입니다. 카드에는 **Using agent default**(에이전트 기본값 사용 중) 또는 **Chat override**(채팅 재정의)가 표시됩니다. 되돌리려면 **Use agent default**(에이전트 기본값 사용)를 누르세요. 채팅에 Illustrator를 추가할 때 추가 창에도 같은 필드가 나오며, 값은 그 채팅에만 저장됩니다.
 
 수동 전용 모드로 쓰려면 **Image Run Interval**을 **0**으로 설정하세요. 자동 장면 배경을 포함한 자동 실행이 멈추지만, 에이전트는 Gallery 작업에 계속 쓸 수 있습니다. 다시 시작하려면 양수를 설정하세요.
 
-지금 바로 그림을 만들려면 **Chat Settings**를 열고 **Gallery**를 펼친 다음 **Illustrate**(이미지 생성)를 클릭하세요. Illustrator가 즉시 한 번 실행되고, 버튼에 **Generating...**(생성 중...)이 표시됩니다.
+지금 바로 그림을 만들려면 **Chat settings**를 열고 **Gallery**를 펼친 다음 **Illustrate**(이미지 생성)를 클릭하세요. Illustrator가 즉시 한 번 실행되고, 버튼에 **Generating...**(생성 중...)이 표시됩니다.
 
 ## 클립 만들기
 
-Roleplay 채팅의 **Chat Settings → Agents → Illustrator**에는 **Illustrator makes**(Illustrator 생성물) 설정이 있습니다.
+Roleplay 채팅의 **Chat settings → Agents → Illustrator**에는 **Illustrator makes**(Illustrator 생성물) 설정이 있습니다.
 
 - **Pictures**(이미지): 기본값입니다. 그림만 만듭니다.
 - **Pictures and clips**(이미지 및 클립): 액션, 추격, 무언가 부서지는 장면처럼 동작이 중요할 때 Illustrator가 새 그림을 짧은 클립으로 바꿀 수도 있습니다. 이야기를 서술하는 모델이 `[illustrate]`로 요청한 그림도 포함됩니다. 동작은 동영상 모델의 **Video prompting instructions**(동영상 프롬프트 지시문)에 따라 직접 작성합니다. 그림이 먼저 나타나고, 클립은 준비되면 같은 메시지에 추가됩니다.
@@ -110,7 +110,7 @@ Roleplay 채팅의 **Chat Settings → Agents → Illustrator**에는 **Illustra
 **Video Run Interval**(동영상 실행 간격)은 Illustrator가 클립을 만들도록 설정하면 나타납니다. 클립이 나온 뒤 다음 클립까지 지나야 하는 사용자 메시지와 어시스턴트 메시지 수이며, **Image Run Interval**과는 별개입니다.
 
 - **Clips only**에서는 모든 실행이 클립이 되고, **Video Run Interval**이 Illustrator의 실행 빈도를 정하며, **Image Run Interval**은 숨겨집니다.
-- 값이 없는 채팅은 **Open Setup** 화면의 **Video Run Interval**을 쓰고, 거기에도 없으면 5를 씁니다.
+- 값이 없는 채팅은 **Open setup** 화면의 **Video Run Interval**을 쓰고, 거기에도 없으면 5를 씁니다.
 - **0**: 스스로 클립을 만들지 않습니다. `[illustrate]` 그림도 마찬가지이며, 이때는 그림이 대신 나옵니다.
 - 답변 하나가 받는 클립은 최대 **Videos per reply**(응답당 동영상 수)개입니다. 이 값은 **Settings → Media → Video Generation**(설정 → 미디어 → 동영상 생성)에 있습니다.
 - Gallery에서 그림을 애니메이션으로 만드는 기능은 계속 쓸 수 있습니다. **Clips only**에서는 메시지의 **Illustrate** 버튼이 클립을 만듭니다.
@@ -128,11 +128,11 @@ Roleplay 채팅의 **Chat Settings → Agents → Illustrator**에는 **Illustra
 
 ## 배경과 날씨
 
-Illustrator는 배경도 그립니다. **Chat Settings → Agents**(채팅 설정 → 에이전트)의 Illustrator 카드에서 설정하세요.
+Illustrator는 배경도 그립니다. **Chat settings → Agents**(채팅 설정 → 에이전트)의 Illustrator 카드에서 설정하세요.
 
-- **Generate Scene Backgrounds**(장면 배경 생성)는 이야기가 새로운 장소로 이동하면 배경을 그립니다. 그 장소의 그림이 이미 있으면 그리지 않습니다.
-- **Weather Versions of Backgrounds**는 현재 배경을 이야기 속 날씨에 맞춰 다시 그립니다. 움직이는 비나 눈은 방의 창문에만 표시합니다.
-- **배경의 시간대별 버전**는 이야기의 시간대가 바뀌면 배경을 새벽, 낮, 일몰, 밤으로 다시 그립니다.
+- **Generate scene backgrounds**(장면 배경 생성)는 이야기가 새로운 장소로 이동하면 배경을 그립니다. 그 장소의 그림이 이미 있으면 그리지 않습니다.
+- **Weather versions of backgrounds**(배경의 날씨별 버전)는 현재 배경을 이야기 속 날씨에 맞춰 다시 그립니다. 움직이는 비나 눈은 방의 창문에만 표시합니다.
+- **Time of day versions of backgrounds**(배경 시간대 버전)는 이야기의 시간대가 바뀌면 배경을 새벽, 낮, 일몰, 밤으로 다시 그립니다.
 - **결정 모델 확인**는 답변마다 판단 모델로 새 장소, 날씨, 시간대를 확인하여 배경이 실행 주기를 기다리지 않게 합니다.
 
 세 가지 모두 기본값은 꺼짐입니다. [Illustrator가 만드는 배경](scene-backgrounds.md)을 참고하세요.
@@ -152,13 +152,13 @@ Conversation 채팅에서는 셀카용 **Picture check**가 Illustrator 카드�
 
 ## NovelAI의 여러 캐릭터 장면
 
-Illustrator의 이미지 모델이 V4, V4.5 또는 V5 모델을 쓰는 NovelAI이면, 프롬프트 작성 모델이 보이는 캐릭터마다 캐릭터별 설명을 하나씩 추가합니다. 각 설명에는 그 캐릭터의 외모, 표정, 자세, 화면 안의 대략적인 위치가 담깁니다. Marinara는 설명을 장면의 캐릭터 목록과 대조해 일치하지 않는 설명은 버리고, 나머지를 메인 프롬프트와 함께 NovelAI 고유의 캐릭터 프롬프트로 보냅니다. 이렇게 하면 머리카락, 옷 등의 특징이 캐릭터끼리 섞이지 않습니다. **Illustrate**로 만든 이미지와 캐릭터의 `[illustrate]` 명령으로 만든 이미지에도 같은 설명이 붙습니다.
+Illustrator의 이미지 모델이 V4, V4.5 또는 V5 모델을 쓰는 NovelAI이면, 프롬프트 작성 모델이 보이는 캐릭터마다 캐릭터별 설명을 하나씩 추가하며, 한 명만 보일 때도 마찬가지입니다. 각 설명에는 그 캐릭터의 외모, 의상, 표정, 자세가 담깁니다. 장면의 배치가 명확할 때만 설명에 화면 안의 대략적인 위치를 넣고, 그렇지 않으면 NovelAI가 직접 캐릭터를 배치합니다. Marinara는 설명을 장면의 캐릭터 목록과 대조해 일치하지 않는 설명은 버리고, 나머지를 메인 프롬프트와 함께 NovelAI 고유의 캐릭터 프롬프트로 보냅니다. 이렇게 하면 머리카락, 옷 등의 특징이 캐릭터끼리 섞이지 않습니다. **Illustrate**로 만든 이미지와 캐릭터의 `[illustrate]` 명령으로 만든 이미지에도 같은 설명이 붙습니다.
 
 V5는 최대 22명, V4와 V4.5는 최대 6명을 받습니다. 보이는 캐릭터가 더 많으면 가장 중요한 캐릭터를 남기고 나머지는 이름 없는 배경 인물이 됩니다.
 
 고정된 특징은 **Appearance** 필드에서 가져옵니다. 이미 Danbooru 태그로 되어 있으면 그대로 복사하고, 일반 문장이면 작성 모델이 태그로 바꿉니다. 옷은 캐릭터 트래커가 실행될 때 트래커의 현재 의상에서 가져오며, 역시 태그로 바꿉니다.
 
-**Attach Card Appearance**를 켜면 작성 모델은 채팅에 있는 모든 카드와 페르소나의 Appearance 전문도 받으므로, 긴 카드나 여러 캐릭터를 담은 카드가 잘리지 않습니다. 여러 캐릭터를 `[NAME] tags | [NAME] tags` 형식으로 설명한 카드는 캐릭터별로 나뉘어 나열됩니다. 작성 모델은 고정된 특징을 해당 캐릭터의 설명에 복사하고, 카드의 의상 태그는 트래커나 장면이 덮어쓰는 기본값으로 취급하며, 장면에 없는 캐릭터는 무시합니다. 설명이 돌아오면 Marinara는 아무것도 더 덧붙이지 않습니다. 캐릭터가 한 명인 경우처럼 설명이 없으면 이전처럼 평소의 외형 줄을 메인 프롬프트에 추가합니다.
+**Attach Card Appearance**를 켜면 작성 모델은 채팅에 있는 모든 카드와 페르소나의 Appearance 전문도 받으므로, 긴 카드나 여러 캐릭터를 담은 카드가 잘리지 않습니다. 여러 캐릭터를 `[NAME] tags | [NAME] tags` 형식으로 설명한 카드는 캐릭터별로 나뉘어 나열됩니다. 작성 모델은 고정된 특징을 해당 캐릭터의 설명에 복사하고, 카드의 의상 태그는 트래커나 장면이 덮어쓰는 기본값으로 취급하며, 장면에 없는 캐릭터는 무시합니다. 설명이 돌아오면 Marinara는 보이는 캐릭터 중 작성 모델이 설명을 빠뜨린 캐릭터의 외형 줄만 메인 프롬프트에 추가합니다. 작성 모델이 설명을 전혀 쓰지 않으면 보인다고 나열한 캐릭터의 외형 줄만 추가하며, 태그가 이미 메인 프롬프트에 있는 캐릭터는 제외합니다.
 
 별도 설정은 필요 없습니다. 캐릭터별 설명은 NovelAI 자체 호스트를 쓸 때만 나타나므로 프록시나 다른 서비스는 영향을 받지 않습니다. **Expose media prompts before sending**(전송 전에 미디어 프롬프트 표시)을 켜면 검토 창이 메인 프롬프트 아래에 설명을 읽기 전용으로 나열합니다. 메인 프롬프트는 평소처럼 편집하세요.
 

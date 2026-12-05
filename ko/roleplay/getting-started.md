@@ -6,37 +6,61 @@ Roleplay(롤플레이)는 이야기를 위한 채팅 모드입니다. 메시지 
 
 ## 롤플레이 시작하기
 
-시작하기 전에: **Connections**(연결) 패널에서 계정을 추가하세요. [AI 제공자에 연결하기](../connections/connecting-to-a-provider.md)를 참고하세요.
+시작하기 전에: **Connections**(연결)에서 계정을 추가하세요. [AI 제공자에 연결하기](../connections/connecting-to-a-provider.md)를 참고하세요.
 
-1. 채팅 목록을 열고(오른쪽 위의 **Library**(라이브러리), 그다음 사이드바 위쪽의 **Chats**(채팅)) **Roleplay**(롤플레이) 탭을 클릭하세요.
-2. 채팅 목록 위쪽의 **New**를 클릭하세요.
+1. 홈 화면에서 **Roleplay**(롤플레이)를 클릭하세요. 또는 채팅 목록을 열고(오른쪽 위의 **Library**(라이브러리), 그다음 사이드바 위쪽의 **Chats**(채팅)) **Roleplay** 탭을 고른 뒤 **New**(새로 만들기)를 클릭하세요.
+2. **New Roleplay**(새 롤플레이) 페이지가 별도 탭으로 열립니다. 위쪽의 제목을 클릭해 롤플레이 이름을 정하세요(선택 사항).
+3. **Who**(등장인물) 아래에서 **Characters**(캐릭터)와 **Your persona**(내 페르소나)를 고르세요. **Add a random character**(무작위 캐릭터 추가)는 아직 롤플레이에 없는 캐릭터 중 주사위로 한 명을 골라 추가합니다.
+4. **How it's told**(이야기 서술 방식) 아래에서 **Model**(모델)과 **Preset**(프리셋)을 확인하세요. 대부분의 채팅에는 기본 프리셋으로 충분합니다.
+5. **Preset** 아래에서 프리셋의 이야기 선택지에 답하세요. 처음에는 **Content rating**(콘텐츠 등급)에 기본값이 없으므로 시작하기 전에 **NSFW** 또는 **SFW**를 골라야 합니다. 이후 이 기기에서 새 롤플레이를 시작하면 그 프리셋에서 마지막으로 고른 등급이 적용됩니다. 다른 등급으로 바꿀 수도 있습니다.
+6. 아래쪽의 **Start roleplay**(롤플레이 시작)를 클릭하세요.
 
-채팅이 열리면서 **Chat Settings**(채팅 설정)와 5단계 설정 마법사가 나타납니다. 필수 항목은 계정뿐입니다. 모든 항목은 나중에 바꿀 수 있습니다.
+아래쪽 바에는 아직 필요한 것이 표시됩니다. **Pick a model to start**(모델을 선택하면 시작할 수 있습니다) 또는 **1 story choice to make**(이야기 선택 1개 남음)를 클릭하면 해당 선택지로 이동합니다. 이 페이지의 모든 항목은 나중에도 **Chat settings**(채팅 설정)에서 편집할 수 있습니다.
 
-1. **Name & Connection**(이름과 연결). 롤플레이 이름을 정하고(선택 사항) 답변을 담당할 연결을 고르세요.
-2. **Pick a Preset**(프리셋 선택). 프리셋은 프롬프트 구조와 생성 값을 정합니다. 대부분의 채팅에는 기본값으로 충분합니다.
-3. **Persona & Characters**(페르소나와 캐릭터). 내 페르소나와 장면에 등장할 캐릭터를 고르세요. 이 단계의 **Create your persona**(내 페르소나 만들기) 버튼은 몇 가지 질문으로 페르소나를 만들어 줍니다. [대화형 온보딩](../characters/interactive-onboarding.md)을 참고하세요.
-4. **Attach Lorebooks**(로어북 연결). 로어북은 키워드가 나올 때 AI가 읽는 세계 설정 묶음입니다. 선택 사항입니다.
-5. **Enable Agents**(에이전트 활성화). 이 채팅에서 실행할 에이전트를 고르세요. 나중에 **Chat Settings → Agents**(채팅 설정 → 에이전트)에서 바꿀 수 있습니다.
+### 이야기 선택지
 
-마법사를 마치면 메시지 입력란이 있는 채팅이 보입니다. 첫 메시지를 입력해 보내세요.
+이 선택지는 프리셋에서 정합니다. 기본 프리셋인 **Marinara's Universal Preset**에서는 다음과 같습니다.
+
+| 선택지 | 정하는 내용 |
+| --- | --- |
+| **The AI plays**(AI의 역할) | 이야기에서 AI가 맡는 역할입니다. 아래 내용을 참고하세요. |
+| **Content rating** | **NSFW**: 노골적인 콘텐츠로 성인 전용입니다. **SFW**: 로맨스는 허용하지만 성적 장면은 생략하고 폭력을 잔혹하게 묘사하지 않습니다. 필수 항목입니다. |
+| **Narration**(서술) | **Third Person**(3인칭), **Second Person**(2인칭) 또는 **First Person**(1인칭)입니다. |
+| **Whose view**(시점) | **Yours**(내 시점): 내가 보고 아는 내용만 다룹니다. **Character's**: 캐릭터가 아는 내용만 다룹니다. **Omniscient**(전지적): 모든 캐릭터의 생각을 다룹니다. |
+| **Tense**(시제) | **Past**, **Present** 또는 **Future**입니다. |
+| **Reply length**(응답 길이) | **One Sentence**부터 **Chapter**까지입니다. **Flexible**은 AI가 정하게 합니다. |
+| **Reply language**(응답 언어) | AI가 글을 쓰는 언어입니다. |
+
+**The AI plays**에는 세 가지 선택지가 있습니다.
+
+프리셋의 기본값으로 다른 역할을 저장하지 않았다면 새 롤플레이는 **Roleplayer**로 시작하고, 두 번째 캐릭터를 추가하면 **Game Master**로 시작합니다.
+
+- **Game Master**: 세계와 다른 모든 캐릭터를 담당합니다. 등장인물과 장소가 많은 모험에 좋습니다.
+- **Roleplayer**: 공동 작가처럼 캐릭터를 연기합니다. 한 캐릭터와 일대일로 진행하는 장면에 좋습니다.
+- **Writer**: 소설가처럼 이야기의 작가로서 글을 씁니다. 대화를 주고받는 것보다 서술을 원할 때 좋습니다.
+
+다음에도 같은 답으로 시작하려면 **Remember these choices for this preset**(이 프리셋의 선택 사항 기억)을 체크하세요. **Save as default**(기본값으로 저장)는 페이지 전체를 새 롤플레이의 시작 설정으로 저장합니다. **Use a chat setup**(채팅 구성 사용)을 누르면 저장된 채팅 구성을 고르고 **Apply and start**(적용하고 시작)를 클릭할 수 있는 페이지가 열립니다([채팅 구성](../chats/settings-profiles.md) 참고).
+
+**Background**(배경)는 채팅의 배경 그림을 정합니다. 나머지 항목은 **More options**(옵션 더 보기)를 클릭하세요. **Lorebooks**(로어북)는 키워드가 나올 때 AI가 읽는 세계 설정 묶음이며, **Agents**(에이전트), **Parameters**(매개변수), **Display style**(표시 스타일)도 있습니다. 표시 스타일은 **Classic** 또는 **Visual Novel**입니다. 에이전트는 **Library → Agents**(라이브러리 → 에이전트)에서 다운로드한 뒤에만 여기에 나타납니다.
+
+롤플레이가 시작되면 채팅의 **?** 도움말 버튼으로 각 부분에 번호를 붙인 짧은 도움말 화면을 열 수 있습니다. 아무 곳이나 클릭하면 닫힙니다. 메시지 입력란에 첫 메시지를 입력하고 <kbd>Ctrl</kbd>+<kbd>Enter</kbd>(Mac에서는 <kbd>Cmd</kbd>+<kbd>Enter</kbd>) 또는 전송 버튼을 누르세요. Roleplay에서 <kbd>Enter</kbd>는 줄을 바꿉니다.
 
 ## 무대: 배경, 스프라이트, HUD
 
 - **Background**(배경): 메시지 뒤에 깔리는 장면 전체 이미지로, 바뀔 때 부드럽게 전환됩니다. **Background** 에이전트가 매 턴 하나를 고르게 하거나, 채팅마다 하나로 고정할 수 있습니다. [이야기를 따라 바뀌는 배경](backgrounds.md)을 참고하세요.
 - **Sprites**(스프라이트): 무대에 표시되는 캐릭터 그림입니다. 스프라이트가 켜진 캐릭터는 모두 나타날 수 있습니다. 캐릭터 카드에 스프라이트 라이브러리가 있어야 하며, 없으면 그 자리는 비어 있습니다. [캐릭터 스프라이트](../characters/sprites.md)를 참고하세요.
-- **HUD**: 트래커(날짜, 시간, 날씨, 위치, 등장 캐릭터, 인벤토리, 퀘스트, 능력치)입니다. **Chat Settings → Agents**에서 켜세요. [Roleplay HUD와 트래커](hud-and-trackers.md)를 참고하세요.
+- **HUD**: 트래커(날짜, 시간, 날씨, 위치, 등장 캐릭터, 인벤토리, 퀘스트, 능력치)입니다. **Chat settings → Agents**에서 켜세요. [Roleplay HUD와 트래커](hud-and-trackers.md)를 참고하세요.
 
 ### 스프라이트 표시 설정
 
-**Chat Settings**(채팅 안의 슬라이더 버튼)를 열고 **Agents**로 이동한 다음 **Expression Engine** 카드를 찾으세요. 스프라이트 표정을 고르는 에이전트입니다. 이 설정은 스프라이트가 켜진 캐릭터가 하나 이상 있을 때 나타납니다.
+오른쪽 위의 **Chat settings**를 열고 **Agents**로 이동한 다음 **Expression Engine** 카드를 찾으세요. 스프라이트 표정을 고르는 에이전트입니다. 이 설정은 스프라이트가 켜진 캐릭터가 하나 이상 있을 때 나타납니다.
 
 | 설정 | 하는 일 |
 | --- | --- |
 | **Sprite Source**(스프라이트 소스) | **Expressions**, **Full-body** 또는 둘 다 고르세요. 하나는 켜 두어야 합니다. |
 | **Expression Size**(표정 크기), **Full-body Size**(전신 크기) | 각 종류의 스프라이트 크기를 정합니다. |
 | **Expression Opacity**(표정 불투명도), **Full-body Opacity**(전신 불투명도) | 각 종류가 얼마나 비쳐 보일지 정합니다. |
-| **Default Side**(기본 위치) | **Left**(왼쪽) 또는 **Right**(오른쪽): 새 스프라이트가 처음 놓일 쪽입니다. |
+| **Default side**(기본 위치) | **Left**(왼쪽) 또는 **Right**(오른쪽): 새 스프라이트가 처음 놓일 쪽입니다. |
 | **Expression Avatars**(감정 아바타) | 켜면 메시지 아바타가 캐릭터의 현재 표정 스프라이트를 사용합니다. |
 
 크기와 불투명도 슬라이더 4개는 지금 쓰는 브라우저에만 저장됩니다. 다른 기기로 동기화되지 않습니다.
@@ -53,7 +77,7 @@ Roleplay(롤플레이)는 이야기를 위한 채팅 모드입니다. 메시지 
 
 ## 채팅 도구
 
-채팅 도구(검색, 분기, 요약, 활성 컨텍스트, Agent activity, Author's Notes, 갤러리)는 **Chat Settings**의 섹션입니다. 채팅 안의 슬라이더 버튼으로 여세요. 각 도구가 하는 일은 [채팅 설정](../chats/chat-settings.md)을, 섹션을 별도 창으로 꺼내는 방법은 [섹션을 별도 창으로 꺼내기](../chats/chat-settings.md#popping-a-section-out-into-its-own-window)를 참고하세요.
+채팅 도구(검색, 분기, 요약, 활성 컨텍스트, Agent activity, Author's Notes, 갤러리)는 **Chat settings**의 섹션입니다. 오른쪽 위의 **Chat settings** 버튼(휴대폰에서는 슬라이더 아이콘)으로 여세요. 각 도구가 하는 일은 [채팅 설정](../chats/chat-settings.md)을, 섹션을 별도 창으로 꺼내는 방법은 [섹션을 별도 창으로 꺼내기](../chats/chat-settings.md#popping-a-section-out-into-its-own-window)를 참고하세요.
 
 <a id="authors-notes"></a>
 
@@ -61,7 +85,7 @@ Roleplay(롤플레이)는 이야기를 위한 채팅 모드입니다. 메시지 
 
 **Author's Notes**(작가노트)는 AI가 답변할 때마다 읽는 노트입니다. 말투 규칙이나 숨겨 둔 사실처럼 계속 유지할 지침에 쓰세요.
 
-1. **Chat Settings**를 열고 **Agents** 아래의 **Author's Notes**를 펼치세요.
+1. **Chat settings**를 열고 **Author's Notes**를 여세요. 휴대폰이나 세로로 든 태블릿에서는 **All settings**(모든 설정)의 **Writing**(글쓰기) 아래에 있습니다. 컴퓨터에서는 **Gallery**(갤러리) 다음에 있습니다.
 2. 노트를 입력하세요. 예: "분위기는 어둡고 긴장감 있게 유지할 것."
 3. 잘 모르겠다면 **Injection Depth**(주입 깊이)는 그대로 두세요. 채팅에서 노트가 놓일 위치를 정하는 값입니다. 0은 가장 최근 메시지 뒤이고, 4는 끝에서 네 메시지 앞입니다.
 
@@ -71,7 +95,7 @@ Roleplay(롤플레이)는 이야기를 위한 채팅 모드입니다. 메시지 
 
 ## 에이전트 활동
 
-**Agent activity**(에이전트 활동)는 채팅의 에이전트가 한 일을 보여 줍니다. 채팅에서 에이전트나 Advanced Memory를 사용하면 나타납니다. **Chat Settings**의 **Agents** 바로 아래에 전용 섹션이 있고, Tracker Panel 아래쪽과 컴퓨터의 Trackers 창 아래쪽에도 있습니다.
+**Agent activity**(에이전트 활동)는 채팅의 에이전트가 한 일을 보여 줍니다. 채팅에서 에이전트나 Advanced Memory를 사용하면 나타납니다. **Chat settings**의 **Agents** 바로 아래에 전용 섹션이 있고, Tracker Panel 아래쪽과 컴퓨터의 Trackers 창 아래쪽에도 있습니다.
 
 - **Activity**(활동) 탭: 에이전트가 저장한 출력으로, 생각 풍선이라고 부릅니다. 하나씩 닫거나 **Clear all**(전체 지우기)을 사용하세요. 사용자 지정 에이전트의 출력도 여기에 나타납니다.
 - 에이전트가 작업하는 동안에는 아이콘이 스피너로 바뀝니다. 에이전트가 실패하면 열어 볼 때까지 아이콘에 점이 표시됩니다.
@@ -97,7 +121,7 @@ Roleplay(롤플레이)는 이야기를 위한 채팅 모드입니다. 메시지 
 
 ### 명령 켜기
 
-1. **Chat Settings → Agents**를 열고 **Commands**(명령어)를 펼치세요.
+1. **Chat settings → Agents**를 열고 **Commands**(명령어)를 펼치세요.
 2. 맨 위의 **Commands** 스위치를 켜세요. 안에 있는 명령은 모두 꺼진 상태로 시작합니다.
 3. 원하는 명령을 켜세요. 회색으로 표시된 명령에는 아직 필요한 것이 표시됩니다.
 
@@ -105,7 +129,7 @@ Roleplay(롤플레이)는 이야기를 위한 채팅 모드입니다. 메시지 
 - **Combat**(전투): 이 채팅에 Combat 에이전트를 추가하세요.
 - **Soundtrack**(사운드트랙): Music DJ 에이전트를 추가하고 에이전트를 켜세요.
 - **Personal Notes**(개인 메모), **Reminders**(미리 알림), **Whisper**(귓속말): 일대일 채팅이나 **Individual**(개별) 생성을 쓰는 그룹 채팅을 사용하세요.
-- **Sound Cues**(사운드 큐): 효과음이 켜진 Music & Sound Effects(음악 및 효과음) 연결을 고르세요.
+- **Sound Cues**(사운드 큐): Game Assets의 소리를 재생할 때는 따로 필요한 것이 없습니다. 새 소리를 생성하려면 효과음이 켜진 Music & Sound Effects(음악 및 효과음) 연결을 고르세요.
 - **Documents**(문서), **HTML Artifacts**(HTML 아티팩트), **Rolls**(주사위 굴리기), **Direct Messages**(DM), **Interruptions**(끼어들기): 따로 필요한 것이 없습니다.
 
 **Rolls**, **Combat**, **Documents**, **Whisper**는 누가 쓸 수 있는지도 묻습니다. **All**(모두) 캐릭터 또는 **Narrator**(내레이터)만 고를 수 있습니다. 내레이터는 **Narrator character**(내레이터 캐릭터)에서 고른 캐릭터입니다. 내레이터는 내레이터 전용 명령을 쓸 수 있고, 모두의 메모와 미리 알림, 귓속말을 읽을 수 있습니다.
@@ -122,6 +146,19 @@ Roleplay(롤플레이)는 이야기를 위한 채팅 모드입니다. 메시지 
 
 `/illustrate`로 직접 일러스트를 만들 수도 있습니다. Roleplay에서는 Illustrator 에이전트가 필요합니다.
 
+### 사운드 큐
+
+**Sound Cues**를 켜면 캐릭터가 `[sound: description="..."]`로 짧은 소리를 재생할 수 있습니다. Marinara는 먼저 [Game Assets](../game/game-assets.md)에서 일치하는 효과음을 찾습니다. 기본 제공 소리, 업로드한 소리, 이전에 생성한 소리가 대상입니다. Game Mode처럼 폴더와 파일 이름의 단어로 찾으며, [의미로 에셋 찾기](../game/game-assets.md#match-assets-by-meaning)가 켜져 있으면 의미로도 찾습니다.
+
+**Sound source**(사운드 소스)는 일치하는 소리가 없을 때 어떻게 할지 정합니다.
+
+| 옵션 | 일치하는 효과음이 없을 때 |
+| --- | --- |
+| **Library, then generate**(라이브러리에 없으면 생성)(기본값) | Marinara가 **Sound effects connection**(효과음 연결)으로 새 소리를 생성하고 Game Assets에 저장해 나중의 사운드 큐에서도 찾을 수 있게 합니다. |
+| **Library only**(라이브러리만) | 소리를 재생하지 않습니다. Marinara가 아무것도 생성하지 않으므로 연결이 필요하지 않습니다. |
+
+작동하지 않는 경우: **Library only**에서는 어떤 소리인지 파일 이름에 적힌 소리를 업로드하거나 **Match assets by meaning**(의미로 에셋 찾기)을 켜세요.
+
 <a id="artifacts-on-demand"></a>
 
 ### 요청형 아티팩트
@@ -136,7 +173,7 @@ Roleplay(롤플레이)는 이야기를 위한 채팅 모드입니다. 메시지 
 
 ### 귓속말과 비밀
 
-**Whisper**를 켜면 답변 안에 사적인 말, 비밀, 환영을 넣을 수 있습니다. 명령은 `[whisper: character="name" text="the secret"]`입니다. 채팅의 캐릭터나 내 페르소나 중 정확히 한 명을 지정하세요. 그 캐릭터와 내레이터만 프롬프트로 텍스트를 받습니다. 알 수 없거나 모호한 이름은 무시되므로 비밀이 새지 않습니다.
+**Whisper**를 켜면 답변 안에 사적인 말, 비밀, 환영을 넣을 수 있습니다. 명령은 `[whisper: character="name" text="the secret"]`입니다. 채팅의 캐릭터나 내 페르소나 중 정확히 한 명을 지정하세요. 그 캐릭터, 내레이터, 보낸 사람만 프롬프트로 텍스트를 받습니다. 보낸 사람은 귓속말을 한 캐릭터이며, Impersonate를 썼다면 내 페르소나입니다. 알 수 없거나 모호한 이름은 무시되므로 비밀이 새지 않습니다.
 
 - **Reveal a secret**(비밀 드러내기)은 귓속말을 화면에 보여 줍니다. 내가 보는 화면만 바뀌고 캐릭터가 아는 내용은 바뀌지 않습니다. 내 페르소나에게 보낸 귓속말은 바로 보입니다.
 - **Edit whisper**(귓속말 편집)로 텍스트를 고친 다음 **Save**(저장)를 누르세요. 귓속말을 삭제하려면 텍스트를 지우고 **Save**를 누르세요. **Cancel**(취소)을 누르면 그대로 남습니다.
@@ -181,7 +218,7 @@ Roleplay(롤플레이)는 이야기를 위한 채팅 모드입니다. 메시지 
 
 ## Echo Chamber
 
-**Echo Chamber**는 장면에 반응하는 실시간 관객을 더하는 선택형 에이전트입니다. 일정 시간마다 새 반응을 올리는 스트리밍 채팅과 비슷합니다. **Chat Settings → Agents**의 **Echo Chamber** 카드에서 켜세요.
+**Echo Chamber**는 장면에 반응하는 실시간 관객을 더하는 선택형 에이전트입니다. 일정 시간마다 새 반응을 올리는 스트리밍 채팅과 비슷합니다. **Chat settings → Agents**의 **Echo Chamber** 카드에서 켜세요.
 
 - 컴퓨터에서는 제목 표시줄을 끌어 옮기고 가장자리를 끌어 크기를 바꾸세요. 계속 열어 두려면 고정하세요. **X**를 누르면 이동 가능한 버튼으로 닫힙니다.
 - 휴대폰에서는 메시지 위의 작은 창으로 시작합니다. 제목 표시줄을 끌어 옮기거나, 가장자리나 모서리를 끌어 크기를 바꾸세요. 고정하면 다른 곳을 탭해도 열려 있고, 잠그면 실수로 움직이지 않습니다.

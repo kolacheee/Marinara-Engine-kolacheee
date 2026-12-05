@@ -7,7 +7,7 @@ Die Übersetzung wird pro Chat eingestellt. Jeder Chat behält seinen eigenen Di
 ## Wo die Übersetzungseinstellungen liegen
 
 1. Öffne einen Chat in einem beliebigen Modus (Conversation, Roleplay oder Game).
-2. Öffne **Chat Settings** (Chat-Einstellungen).
+2. Öffne **Chat-Einstellungen**.
 3. Such den Abschnitt **Translation** (Übersetzung).
 
 Alle unten beschriebenen Einstellungen liegen in diesem Abschnitt.
@@ -29,10 +29,10 @@ Google Translate funktioniert ohne Einrichtung. Wähl einen anderen Anbieter nur
 
 Zwei Felder legen die Sprachen fest. Beide stehen standardmäßig auf `en` (Englisch).
 
-- **Model Language** (Sprache des Modells) ist die Sprache, die das KI-Modell versteht und in der es antwortet. Schreibst du in deiner eigenen Sprache, wird deine Nachricht in diese Sprache übersetzt, bevor die KI sie liest. **Translate My Messages** (eigene Nachrichten übersetzen) und **Translate draft** (Entwurf übersetzen) nutzen sie.
-- **My Language** (meine Sprache) ist die Sprache, die du liest. KI-Antworten werden in diese Sprache übersetzt. **Auto-Translate Responses** (KI-Antworten automatisch übersetzen) und die Schaltfläche **Translate** (Übersetzen) an jeder Nachricht nutzen sie.
+- **Sprache des Modells** ist die Sprache, die das KI-Modell versteht und in der es antwortet. Schreibst du in deiner eigenen Sprache, wird deine Nachricht in diese Sprache übersetzt, bevor die KI sie liest. **Meine Nachrichten übersetzen** und **Entwurf übersetzen** nutzen sie.
+- **Meine Sprache** ist die Sprache, die du liest. KI-Antworten werden in diese Sprache übersetzt. **Antworten automatisch übersetzen** und die Schaltfläche **Übersetzen** an jeder Nachricht nutzen sie.
 
-Ein Beispiel: Schreibst du auf Spanisch und arbeitet die KI am besten auf Englisch, setz **Model Language** auf `en` und **My Language** auf `es`.
+Ein Beispiel: Schreibst du auf Spanisch und arbeitet die KI am besten auf Englisch, setz **Sprache des Modells** auf `en` und **Meine Sprache** auf `es`.
 
 Bei Google Translate, DeepL API und DeepLX trägst du ein kurzes Kürzel ein, etwa `en`, `ja`, `es`, `de`, `fr`, `zh` oder `ko`. Bei AI (via connection) trägst du den Namen einer Sprache ein, etwa `English`, `Japanese` oder `Spanish`.
 
@@ -63,7 +63,7 @@ Ein DeepLX-Server unter einer öffentlichen Internetadresse braucht diese Einste
 Wähl **AI (via connection)**, um eines deiner KI-Modelle zu nutzen. Dann erscheinen drei Felder.
 
 - **Connection** (Verbindung): welches KI-Konto übersetzt. Das Feld ist Pflicht. Bleibt es leer, schlägt die Übersetzung mit „Connection ID is required for AI translation“ fehl. Siehe [Verbindung zu einem KI-Anbieter herstellen](../connections/connecting-to-a-provider.md).
-- **Outgoing Message Prompt** (Prompt für ausgehende Nachrichten) und **Incoming Response Prompt** (Prompt für eingehende Antworten): die Anweisungen, die die KI bekommt, wenn sie deine Nachrichten und ihre eigenen Antworten übersetzt. Beide beginnen mit einem eingebauten Standard, den du für diesen Chat bearbeiten kannst. `{{targetLanguage}}` wird zu **Model Language** oder **My Language**. Hast du einen Prompt geändert, setzt **Restore** (Wiederherstellen) ihn zurück. Der Standard-Prompt lautet:
+- **Prompt für ausgehende Nachrichten** und **Prompt für eingehende Antworten**: die Anweisungen, die die KI bekommt, wenn sie deine Nachrichten und ihre eigenen Antworten übersetzt. Beide beginnen mit einem eingebauten Standard, den du für diesen Chat bearbeiten kannst. `{{targetLanguage}}` wird zu **Sprache des Modells** oder **Meine Sprache**. Hast du einen Prompt geändert, setzt **Wiederherstellen** ihn zurück. Der Standard-Prompt lautet:
 
 ```text
 You are a translator. Translate the given text accurately into {{targetLanguage}},
@@ -75,20 +75,18 @@ Output ONLY the translated text, nothing else -- no explanations, no extra comme
 
 Unter den Anbieter-Einstellungen sitzen vier Schalter. Alle sind anfangs aus.
 
-- **Auto-Translate Responses**: übersetzt jede KI-Antwort direkt nach der Generierung. Im Game Mode entfernt Marinara vorher die Tags aus der Erzählung, die nur für den Game Master bestimmt sind.
-- **Translate My Messages**: übersetzt deine Nachricht in die **Model Language**, kurz bevor sie an die KI geht, und ersetzt dabei deinen getippten Text. Scheitert die Übersetzung, schickt Marinara deinen Originaltext und zeigt einen Fehler.
-- **Show Draft Translate Button** (Schaltfläche zum Übersetzen des Entwurfs anzeigen): setzt neben **Send** (Senden) eine Schaltfläche **Translate draft**, damit du die Übersetzung vor dem Absenden prüfen und bearbeiten kannst. Das ist die manuelle Alternative zu **Translate My Messages**.
-- **Show Only Translation** (nur Übersetzung anzeigen): zeigt bei einer übersetzten Nachricht die Übersetzung anstelle des Originals statt beider zusammen.
+- **Antworten automatisch übersetzen**: übersetzt jede KI-Antwort direkt nach der Generierung. Im Game Mode entfernt Marinara vorher die Tags aus der Erzählung, die nur für den Game Master bestimmt sind.
+- **Meine Nachrichten übersetzen**: übersetzt deine Nachricht in die **Sprache des Modells**, kurz bevor sie an die KI geht, und ersetzt dabei deinen getippten Text. Scheitert die Übersetzung, schickt Marinara deinen Originaltext und zeigt einen Fehler.
+- **Schaltfläche zum Übersetzen des Entwurfs anzeigen**: setzt neben **Senden** eine Schaltfläche **Entwurf übersetzen**, damit du die Übersetzung vor dem Absenden prüfen und bearbeiten kannst. Das ist die manuelle Alternative zu **Meine Nachrichten übersetzen**.
+- **Nur Übersetzung anzeigen**: zeigt bei einer übersetzten Nachricht die Übersetzung anstelle des Originals statt beider zusammen.
 
 In Conversation kannst du einen noch nicht gesendeten Entwurf jederzeit übersetzen, über die Smiley-Schaltfläche im Eingabefeld und dann **Tools → Translate draft**, am Desktop wie auf dem Handy. Keiner der beiden Schalter muss dafür aktiv sein. Die Aktion nutzt die Eingabe-Übersetzungseinstellungen dieses Chats und ersetzt den Entwurf, damit du ihn prüfen kannst. Gesendet wird dabei nichts. Scheitert die Übersetzung, bleibt der Entwurf, wie er war.
 
-<a id="translator-defaults-for-new-chats"></a>
-
 ## Übersetzungs-Standardwerte für neue Chats
 
-**Save translator defaults** (Übersetzungs-Standardwerte speichern) unter den Schaltern speichert die Übersetzungseinstellungen dieses Chats für neue Chats in jedem Modus. Einstellungen aus dem Einrichtungsassistenten und aus einem Einstellungsprofil haben Vorrang. Bestehende Chats behalten ihre eigenen Einstellungen. **Forget saved defaults** (gespeicherte Standardwerte vergessen) löscht sie. [Noodle](../agents/noodle-settings.md#translation) nutzt dieselben Standardwerte.
+**Übersetzungs-Standardwerte speichern** unter den Schaltern speichert die Übersetzungseinstellungen dieses Chats für neue Chats in jedem Modus. Einstellungen aus dem Einrichtungsassistenten und aus einem Chat-Setup haben Vorrang. Bestehende Chats behalten ihre eigenen Einstellungen. **Gespeicherte Standardwerte vergessen** löscht sie. [Noodle](../agents/noodle-settings.md#translation) nutzt dieselben Standardwerte.
 
-Der DeepL-API-Key und die DeepLX-URL bleiben in dieser Marinara-Installation. Chat-Exporte, exportierte Einstellungsprofile und Dateien aus **Export Profile** (Profil exportieren) lassen sie weg, und der Import dieser Dateien setzt sie nie. Trag sie erneut ein, nachdem du einen Chat in eine andere Installation umgezogen hast.
+Der DeepL-API-Key und die DeepLX-URL bleiben in dieser Marinara-Installation. Chat-Exporte, exportierte Chat-Setups und Dateien aus **Profil exportieren** lassen sie weg, und der Import dieser Dateien setzt sie nie. Trag sie erneut ein, nachdem du einen Chat in eine andere Installation umgezogen hast.
 
 ## Eine einzelne Nachricht übersetzen
 
@@ -96,10 +94,10 @@ Jede Nachricht, ob von dir oder von der KI, hat in ihrer Aktionsleiste eine Scha
 
 1. Zeig mit dem Mauszeiger auf die Nachricht oder tipp sie auf dem Handy an, damit ihre Aktionsleiste erscheint.
 2. Klick auf **Translate**.
-3. Die Übersetzung erscheint unter der Nachricht oder, mit eingeschaltetem **Show Only Translation**, an ihrer Stelle.
+3. Die Übersetzung erscheint unter der Nachricht oder, mit eingeschaltetem **Nur Übersetzung anzeigen**, an ihrer Stelle.
 4. Klick erneut auf die Schaltfläche, um die Übersetzung auszublenden. Ihre Beschriftung lautet dann **Hide translation**.
 
-Die Übersetzung wird mit der Nachricht gespeichert und übersteht ein Neuladen der Seite und einen Chatwechsel. Sie nutzt denselben Anbieter und dieselbe **My Language** wie der Abschnitt oben.
+Die Übersetzung wird mit der Nachricht gespeichert und übersteht ein Neuladen der Seite und einen Chatwechsel. Sie nutzt denselben Anbieter und dieselbe **Meine Sprache** wie der Abschnitt oben.
 
 ## Grenzen der Anbieter
 

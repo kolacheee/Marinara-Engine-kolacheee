@@ -6,22 +6,27 @@ Encuentra qué parte de **Settings** (Configuración) contiene un control, confi
 
 Abre **Library → Settings** (Biblioteca → Configuración): haz clic en **Library** arriba a la derecha y luego en **Settings** bajo la lista de Library. También puedes pulsar <kbd>Ctrl</kbd>+<kbd>K</kbd> (<kbd>⌘</kbd>+<kbd>K</kbd> en una Mac) y escribir el nombre de un ajuste, como `streaming` o `font`, para ir directamente a él. En un teléfono, Settings está en Library, detrás del botón de pila de arriba a la derecha.
 
-**Search all settings** (Buscar en todos los ajustes), en la parte superior de la página, encuentra un ajuste por su nombre. Escribe una palabra como `delete`, `streaming` o `quotes` y Marinara te lleva a la sección correspondiente. Encuentra los nombres en el idioma de tu interfaz y en inglés.
+**Search all settings** (Buscar en todos los ajustes), en la parte superior de la página, encuentra un ajuste por su nombre. Escribe una palabra como `delete`, `streaming` o `quotes` y Marinara te lleva a la sección correspondiente. Todas las palabras que escribas deben coincidir, en cualquier orden. Encuentra los nombres en el idioma de tu interfaz y en inglés. Cuando no encuentra coincidencias, lo indica. Para palabras como `temperature`, `max tokens` o `stop`, indica debajo de los resultados dónde están esos ajustes: se definen por chat en **Ajustes del chat → Parámetros avanzados** y por conexión.
 
-Settings tiene nueve pestañas. Debajo de ellas, una fila de botones lleva a cada sección de la pestaña abierta. En estas guías, una ruta como **Settings → Chatting → Message Box** (Configuración → Chateando → Cuadro de mensaje) significa: la pestaña **Chatting** y la sección **Message Box**.
+Settings tiene diez pestañas. En una tableta sin teclado tiene nueve: no hay pestaña **Atajos**, y **Gestos táctiles** está al final de **General**. Debajo de ellas, una fila de botones lleva a cada sección de la pestaña abierta. En una computadora, las secciones están en dos columnas, que se leen de arriba abajo primero a la izquierda y luego a la derecha. Una sección nunca se divide entre las columnas. En una pantalla muy ancha (unos 2560 píxeles o más, medidos en la propia página, así que cada lado de una vista dividida cuenta por separado), las columnas mantienen un ancho legible, y se añade una tercera a partir de unos 3440 píxeles.
+
+**Vista previa en vivo (pantallas muy anchas).** En **Apariencia**, **Chateando**, **Conversation** y **Roleplay**, un panel **Vista previa en vivo** aparece junto a las columnas: tu último chat de ese tipo, mostrado con tus ajustes actuales, para que los cambios se vean al instante. Elige **Roleplay** o **Conversation** en la parte superior. Si aún no tienes un chat, muestra un ejemplo breve. No se puede enviar ni editar nada en la vista previa. **Ocultar panel** lo oculta en todos tus dispositivos; **Mostrar panel**, junto al cuadro de búsqueda, lo vuelve a mostrar. Por debajo de ese ancho, o cuando la página está dividida, no hay panel y Settings se ve como siempre. En estas guías, una ruta como **Settings → Chatting → Message Box** (Configuración → Chateando → Cuadro de mensaje) significa: la pestaña **Chatting** y la sección **Message Box**.
 
 ### Quiero…
 
 | Quiero… | Ve a |
 | --- | --- |
 | Cambiar el idioma | **Settings → General → Language** (Configuración → General → Idioma) |
+| Elegir qué widgets aparecen en Inicio | **Configuración → General → Inicio** |
 | Hacer el texto más grande | **Settings → Appearance → Fonts & Text Size** (Configuración → Apariencia → Fuentes y tamaño del texto) |
 | Cambiar el tema o los colores | **Settings → Appearance → Theme** (Configuración → Apariencia → Tema), o un aspecto ya preparado en **Settings → Appearance → CSS Themes** (Configuración → Apariencia → Temas CSS) |
 | Definir un sonido de notificación | **Settings → General → Notifications** (Configuración → General → Notificaciones) |
 | Dejar de pedir confirmación al borrar | **Settings → General → Confirmations & Help** (Configuración → General → Confirmaciones y ayuda) |
 | Repetir el recorrido | **Settings → General → Confirmations & Help → Walkthroughs** (Configuración → General → Confirmaciones y ayuda → Recorridos) |
 | Añadir respuestas rápidas | **Settings → Chatting → Message Box** |
-| Desactivar los swipes táctiles | **Settings → Chatting → Editing & Swipes** (Configuración → Chateando → Edición y swipes) |
+| Elegir los botones de cada mensaje | **Configuración → Chateando → Botones de mensajes** |
+| Ver todos los atajos de teclado | **Configuración → Atajos → Atajos de teclado** |
+| Desactivar los swipes táctiles | **Configuración → Atajos → Gestos táctiles** |
 | Importar desde SillyTavern | **Settings → Data → SillyTavern Import** (Configuración → Datos → Importación de SillyTavern) |
 | Hacer una copia de seguridad | **Settings → Data → Backup & Restore** (Configuración → Datos → Copias de seguridad y restauración) |
 | Borrar mis datos | **Settings → Data → Delete Data** (Configuración → Datos → Eliminar datos) |
@@ -34,8 +39,9 @@ Settings tiene nueve pestañas. Debajo de ellas, una fila de botones lleva a cad
 
 | Pestaña | Secciones |
 | --- | --- |
-| **General** | **Language**, **Confirmations & Help**, **Extras**, **Professor Mari**, **Notifications** |
-| **Chatting** | **Responses** (Respuestas), **Message Box**, **Editing & Swipes**, **Thinking** (Razonamiento), **Text Formatting** (Formato del texto), **Message Info** (Información del mensaje) |
+| **General** | **Language**, **Inicio**, **Confirmations & Help**, **Extras**, **Professor Mari**, **Notifications** |
+| **Chatting** | **Responses** (Respuestas), **Message Box**, **Editing & Swipes**, **Thinking** (Razonamiento), **Text Formatting** (Formato del texto), **Message Info** (Información del mensaje), **Botones de mensajes** |
+| **Atajos** | **Atajos de teclado**, **Gestos táctiles**. Consulta [Atajos de teclado y gestos táctiles](../home/shortcuts-and-gestures.md). |
 | **Appearance** | **Theme**, **Fonts & Text Size**, **Accessibility** (Accesibilidad), **Text Colors** (Colores del texto), **Layout** (Distribución), **Effects** (Efectos), **Backgrounds** (Fondos), **Chat Buttons & Windows** (Botones y ventanas del chat), **CSS Themes**. Mira [Configuración de apariencia](../appearance/appearance-settings.md). |
 | **Conversation** | **Conversation Layout** (Distribución de Conversation), **Conversation Background** (Fondo de Conversation) |
 | **Roleplay** | **Tracker Panel** (Panel de trackers), **Roleplay Messages** (Mensajes de Roleplay), **Avatars** (Avatares), **Visual Novel** |
@@ -64,9 +70,10 @@ Si desactivaste **New layout** (Nueva distribución: vista previa de la renovaci
 | Sección | Qué controla |
 | --- | --- |
 | **Language** | El idioma de la interfaz y el de estas guías. Mira [Idioma](#language). |
-| **Confirmations & Help** | **Confirm before deleting** (Confirmar antes de eliminar), **Hide chat Help button** (Ocultar el botón de ayuda del chat) y **Walkthroughs**. |
+| **Inicio** | Un interruptor por widget de Inicio, bajo **Integrados**, **Agentes** y **Personales**. **Widgets** en Inicio abre esta sección. Consulta [Widgets de Inicio](../home/welcome.md#home-widgets). |
+| **Confirmations & Help** | **Confirm before deleting** (Confirmar antes de eliminar), **Hide chat Help button** (Ocultar el botón de ayuda del chat), **Consejos de funciones** (con **Volver a mostrar consejos**) y **Walkthroughs**. |
 | **Extras** | **Achievements** (Logros), **Disable seasonal Marinara themes** (Desactivar temas de temporada de Marinara) y **Music Player**. |
-| **Professor Mari** | Una fila, **Search and Professor Mari settings** (Ajustes de Search y Professor Mari). Haz clic en **Open** (Abrir) para acceder a Search, las respuestas rápidas y Professor Mari. Mira [Professor Mari](../home/professor-mari.md). |
+| **Professor Mari** | Search, las respuestas rápidas, el tamaño de las ventanas de Search y Professor Mari, sus permisos y su apariencia. Mira [Professor Mari](../home/professor-mari.md). |
 | **Notificaciones** | Ubicación de avisos, sonidos, notificaciones de navegador y Android, y push mediante ntfy. Consulta [Notificaciones](#notifications). |
 
 ### Idioma
@@ -102,7 +109,7 @@ Marinara reproduce un tono integrado para las notificaciones. Para usar tu propi
 
 El sonido se reproduce en todos los dispositivos conectados a este servidor. Puedes escucharlo, reemplazarlo o quitarlo. Si no se puede leer el archivo, Marinara reproduce el tono integrado. El archivo forma parte de las copias de seguridad y de las exportaciones de perfil.
 
-Las **Background Notifications** (Notificaciones en segundo plano) cubren los mensajes de Conversation que los personajes envían por su cuenta. Las **Generation Completion Notifications** (Notificaciones de generación completada) cubren las respuestas que inicias tú mismo en Conversation, Roleplay y Game Mode. Ambas funcionan mientras Marinara está abierto pero sin el foco. Nunca muestran el contenido de los mensajes. **Notification position** (Posición de las notificaciones) elige si los mensajes de error y otros avisos aparecen arriba o abajo.
+Las **Background Notifications** (Notificaciones en segundo plano) cubren los mensajes de Conversation que los personajes envían por su cuenta. Las **Generation Completion Notifications** (Notificaciones de generación completada) cubren las respuestas que inicias tú mismo en Conversation, Roleplay y Game Mode. Ambas funcionan mientras Marinara está abierto pero sin el foco. Nunca muestran el contenido de los mensajes. **Notification position** (Posición de las notificaciones) elige dónde aparecen los mensajes de error y otros avisos, tanto en computadoras como en tabletas y teléfonos. **Arriba** (la opción predeterminada) los muestra arriba, en el centro, justo debajo de la barra superior y de cualquier encabezado de página, barra de herramientas o botones del chat que estén debajo, para que no tapen esos controles. **Abajo** los muestra en la esquina inferior derecha en una computadora o una tableta en posición horizontal, encima del cuadro de mensaje cuando la esquina está sobre un chat, y a lo largo del borde inferior en un teléfono o una tableta en posición vertical.
 
 <a id="get-notifications-on-your-phone-while-marinara-is-closed"></a>
 #### Recibir notificaciones con Marinara cerrado
@@ -138,13 +145,24 @@ Si falla el test, Marinara explica por qué. Suele ser una dirección **Servidor
 | **Quick replies** (Respuestas rápidas) | Message Box | Añade acciones de borrador junto al botón Send. Mira [Generación guiada e Impersonate](../chats/guided-and-impersonate.md). |
 | **Speech-to-text microphone** (Micrófono de voz a texto) | Message Box | Muestra un botón de micrófono en las entradas del chat. |
 | **Show characters in Persona pickers** (Mostrar personajes en los selectores de persona) | Message Box | Muestra tus personajes en los selectores de persona, para que puedas jugar como uno de ellos. |
-| **Up Arrow edits last message** | Editing & Swipes | Pulsa la flecha arriba en una entrada vacía para editar el último mensaje. |
+| **Up Arrow edits last message** | Editing & Swipes | Pulsa la flecha arriba en una entrada vacía para editar el último mensaje (Ctrl+Arriba: tu propio último mensaje). |
 | **Double-click edits messages** | Editing & Swipes | Haz doble clic en un mensaje de Roleplay para editarlo. |
-| **Intuitive swipe navigation** | Editing & Swipes | Te mueve entre swipes (varias respuestas guardadas en un mismo mensaje) con las teclas de flecha o con un swipe táctil. |
+| **Las flechas izquierda y derecha cambian entre swipes** | Editing & Swipes | Te mueve entre swipes (varias respuestas guardadas en un mismo mensaje) con las teclas de flecha o con un swipe táctil. |
 | **Reroll past the newest swipe** | Editing & Swipes | Crea una respuesta nueva cuando haces swipe más allá de la más reciente. |
-| **Swipe gestures on touch screens** (Gestos de swipe en pantallas táctiles) | Editing & Swipes | Los swipes de la distribución nueva en teléfonos y tabletas. Mira [Gestos táctiles](../chats/messages.md#touch-gestures). Activado de forma predeterminada. |
 | **Guide swipes/regens with chat input** (Guiar swipes/regeneraciones con la entrada del chat) | Editing & Swipes | Usa tu borrador como dirección cuando regeneras. |
-| **Always show swipe menu in Conversation** (Mostrar siempre el menú de swipes en Conversation) / **in Roleplay** (en Roleplay) | Editing & Swipes | Mantiene visibles las flechas de swipe en lugar de mostrarlas solo al pasar el cursor. |
+| **Mostrar flechas de swipes desde la primera respuesta (Conversation)** / **(Roleplay)** | Editing & Swipes | Muestra las flechas de swipe y el contador desde la primera respuesta. Si está desactivado, solo aparecen después de regenerar. |
+| **Preguntar antes de regenerar en pantallas táctiles** | Editing & Swipes | En un teléfono o tableta, la siguiente regeneración o swipe nuevo pregunta "¿Generar una nueva respuesta?" una vez. Elegir **Generar** vuelve a desactivar este ajuste. |
+
+**Gestos de swipe en pantallas táctiles** está en **Configuración → Atajos → Gestos táctiles**. Consulta [La pestaña Atajos](#the-shortcuts-tab).
+
+### Botones de mensajes
+
+**Configuración → Chateando → Botones de mensajes** elige qué botones aparecen en cada mensaje. El resto queda en el menú **⋯**. En teléfonos y tabletas, mantener pulsado un mensaje los muestra todos.
+
+- **Mostrar siempre los botones**: con un mouse, cada mensaje muestra sus botones todo el tiempo, no solo cuando el cursor está encima.
+- **Roleplay** / **Conversation** elige qué modo configuras. Cada modo conserva sus propios botones.
+- **Mostrar todos** y **Solo ⋯** configuran todos los botones a la vez. **Valores predeterminados** vuelve al conjunto inicial.
+- Un mensaje de vista previa muestra el resultado. Debajo, los botones se agrupan en **Parte superior del mensaje** (gratis, no se envía nada a la IA, como **Editar**, **Copiar** y **Crear rama desde aquí**) y **Debajo del mensaje** (estos consultan a la IA o a un servicio de voz o traducción, así que pueden costar dinero, como **Regenerar** y **Traducir**).
 
 La sección **Responses** tiene **Type out replies as they arrive (streaming)** (Mostrar las respuestas a medida que llegan [streaming]), **Streaming speed**, **Trim incomplete sentences from the response**, **Añadir una línea nueva antes del texto de Seguir escribiendo** (activado de forma predeterminada) y **Messages per page**. Mira [Enviar y transmitir mensajes](../chats/sending-and-streaming.md). **Thinking** tiene **Show Thinking In Messages** (Mostrar el razonamiento en los mensajes) y **Don't Collapse Thinking** (No contraer el razonamiento). Para las acciones de mensaje, mira [Acciones de mensaje](../chats/messages.md).
 
@@ -177,7 +195,7 @@ Estos interruptores están en **Settings → Chatting → Message Info**. Todos 
 
 | Interruptor | Qué hace |
 | --- | --- |
-| **Show message timestamps** | Muestra la fecha y la hora en cada mensaje. |
+| **Show message timestamps** | Los mensajes de Roleplay siempre muestran la hora, y la fecha cuando son de otro día. Si está activado, todos los mensajes muestran también la fecha. Mantén el cursor sobre una hora para ver la fecha completa. |
 | **Show model name on messages** | Muestra qué modelo escribió cada respuesta. |
 | **Show token usage on messages** | Muestra el conteo de tokens de prompt y de respuesta por mensaje. |
 | **Show context usage** | Muestra cuánto se llenó la ventana de contexto en la última solicitud medida, en los selectores de conexión y en los ajustes del chat de Game. |
@@ -185,6 +203,13 @@ Estos interruptores están en **Settings → Chatting → Message Info**. Todos 
 | **Show "older messages not sent" note** | Muestra una nota debajo de la respuesta más reciente cuando los mensajes antiguos no cupieron en el prompt. Una respuesta cortada o vacía sigue mostrando su propia nota. |
 
 **Include reasoning in exports** (Incluir el razonamiento en las exportaciones) y **Include private notes in exports** (Incluir las notas privadas en las exportaciones) están en **Settings → Data → Chat Exports**. Mira [Exportar e importar chats](../chats/export-import.md).
+
+## La pestaña Atajos
+
+- **Atajos de teclado** enumera todas las teclas a las que responde Marinara, agrupadas según dónde funcionan, con **Leer la guía**. Pulsa <kbd>?</kbd> cuando no estés escribiendo para abrirlo.
+- **Gestos táctiles** enumera los swipes y los gestos de arrastre en teléfonos y tabletas, y contiene **Gestos de swipe en pantallas táctiles** (activado de forma predeterminada). Cada gesto también tiene un botón que hace lo mismo.
+
+Consulta [Atajos de teclado y gestos táctiles](../home/shortcuts-and-gestures.md) y [Gestos táctiles](../chats/messages.md#touch-gestures).
 
 ## La pestaña Advanced
 
@@ -206,7 +231,7 @@ Marinara guarda la mayor parte de tu configuración en el servidor, así que te 
 
 1. Cambias un ajuste en **Settings**.
 2. Un segundo después, más o menos, Marinara lo guarda en el servidor.
-3. Cuando otro navegador abre el mismo servidor, carga esos ajustes.
+3. Cuando otro navegador abre el mismo servidor, carga esos ajustes. Uno que ya está abierto los recibe cuando vuelves a él desde otra app o pestaña del navegador.
 
 Gana el cambio más reciente. Si abres Marinara en un segundo dispositivo poco después de un cambio, su copia más antigua puede reemplazar tu cambio. Espera un momento antes de cambiar de dispositivo.
 

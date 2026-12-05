@@ -13,25 +13,35 @@ Trae tus datos de SillyTavern a Marinara Engine. Importa un archivo a la vez, o 
 | Fondos | Fondos del chat |
 | Personas | Personas (el perfil que te representa a ti) |
 | Scripts de regex | Scripts de regex: los propios de cada tarjeta, los propios de un preset y los globales de `settings.json` (importación de carpeta) |
+| Vínculos de lorebooks | El libro World Info de una tarjeta, el lorebook de una persona, los libros adicionales de un personaje y los libros activados para todos los chats (importación de carpeta) |
+| Variables del chat, razonamiento | Las variables del chat y el razonamiento de cada respuesta |
 
 ## Importaciones rápidas de un solo archivo
 
 1. Abre **Settings → Data → SillyTavern Import** (Configuración → Datos → Importación de SillyTavern).
 2. Haz clic en el botón de tu tipo de archivo.
-3. Elige el archivo. **Import Character** (Importar personaje), **Import Preset** (Importar preset) e **Import Lorebook** (Importar lorebook) abren la misma ventana que **Import** (Importar) en la Biblioteca, con las mismas opciones y el mismo informe de lo que se importó y lo que no.
+3. Elige el archivo. **Importar personaje (JSON/PNG)**, **Importar preset (JSON)** e **Importar lorebook (JSON)** abren la misma ventana que **Import** (Importar) en la Biblioteca, con las mismas opciones y el mismo informe de lo que se importó y lo que no.
 
 | Botón | Archivo |
 | --- | --- |
 | **Import Character (JSON/PNG)** | Una tarjeta de personaje `.json` o `.png`. |
-| **Import Chat (JSONL)** | Un registro de chat `.jsonl` (un registro JSON por línea, el formato en que SillyTavern guarda los chats). |
-| **Import Preset (JSON)** | Un preset `.json`. |
-| **Import Lorebook (JSON)** | Un archivo World Info `.json`. |
+| **Importar chat (JSONL)** | Un registro de chat `.jsonl` (un registro JSON por línea, el formato en que SillyTavern guarda los chats). |
+| **Importar preset (JSON)** | Un preset `.json`. |
+| **Importar lorebook (JSON)** | Un archivo World Info `.json`. |
 
 Encima de los botones, **Tag imported** (Etiquetar como importado) y **Tag source** (Etiquetar origen), ambos activados de forma predeterminada, añaden las etiquetas **Imported** y **ST** a lo que importes. Desmarca cualquiera de ellos para omitir esa etiqueta. La ventana que se abre empieza con la misma elección. Las importaciones conservan su nombre y descripción. Un script de regex es una regla de buscar y reemplazar para texto. Consulta [Importar y exportar tarjetas de personaje](../characters/import-export.md).
 
 Si una tarjeta de personaje tiene un lorebook incrustado, la ventana Import Character pregunta qué hacer con él: **Import lorebook** (Importar lorebook) lo conserva como un lorebook que puedes reutilizar, **Import hidden** (Importar oculto) lo mantiene vinculado al personaje pero fuera de la lista de lorebooks, y **Skip lorebook** (Omitir lorebook) importa solo el personaje.
 
-**Import Chat (JSONL)** crea un chat Roleplay, a menos que el archivo registre otro modo, y lo abre. Un mensaje breve indica qué se importó: la nota del autor, la persona y los mensajes que permanecen ocultos para la IA.
+Después de importar una tarjeta, su fila indica qué se incluyó: sus scripts de regex, su nota del personaje (conservada como **Prompt de profundidad**), las entradas de lorebook trasladadas al lugar más cercano y su lorebook World Info. Una tarjeta indica el nombre de su libro World Info, y este se vincula cuando hay aquí un lorebook con ese nombre. De lo contrario, la fila indica el nombre del libro. Impórtalo con **Importar lorebook (JSON)** y entonces se vinculará a la tarjeta.
+
+Un archivo World Info individual no tiene ajustes propios de profundidad de escaneo ni de recursión, ya que SillyTavern los guarda en sus ajustes globales. Recibe una profundidad de escaneo de 2 con el escaneo recursivo desactivado, salvo que sus entradas usen los interruptores de recursión (en ese caso se activa), y la importación indica cuál se aplica. Cámbialos en los ajustes del lorebook.
+
+**Importar chat (JSONL)** crea un chat Roleplay, a menos que el archivo registre otro modo, y lo abre. Un mensaje breve indica qué se importó: la nota del autor, la persona, las variables del chat y los mensajes que permanecen ocultos para la IA.
+
+### Importar scripts de regex desde un archivo JSON
+
+SillyTavern exporta los scripts de regex como archivos `.json`. Abre Biblioteca → **Scripts regex** y haz clic en **Importar** en la parte superior. Los scripts propios de una tarjeta se importan con ella, y los globales de `settings.json` se importan con una carpeta.
 
 ### Importar un chat a un modo que elijas
 
@@ -46,28 +56,34 @@ Antes de empezar: el asistente lee archivos en la computadora del servidor. Si S
 3. Elige tu carpeta de SillyTavern. Elige la carpeta principal, normalmente la que contiene una carpeta `data/` o `public/`. Usa una de estas formas:
    - Haz clic en **Browse** y elige la carpeta.
    - Si no hay selector de carpetas (un servidor remoto), se abre un explorador de carpetas dentro de la app. Solo muestra carpetas dentro de la carpeta personal del usuario que ejecuta el servidor. Haz clic en **Select This Folder**.
-   - Escribe la ruta en **SillyTavern Folder Path**, por ejemplo `/home/you/SillyTavern`. Una ruta escrita funciona si está dentro de la carpeta de inicio del usuario que ejecuta el servidor. Si el ajuste `IMPORT_ALLOWED_ROOTS` del servidor está configurado, debe estar dentro de una de esas carpetas en su lugar.
-4. Haz clic en **Scan Folder**. Marinara muestra cuántos elementos encontró en cada categoría.
-5. En **Choose exactly what to import**, marca los elementos que quieras. Cada categoría tiene botones **All** y **None** y un interruptor **Show** o **Hide** para los elementos individuales.
+   - Escribe la ruta en **Carpeta**, por ejemplo `/home/you/SillyTavern`. Una ruta escrita funciona si está dentro de la carpeta de inicio del usuario que ejecuta el servidor. Si el ajuste `IMPORT_ALLOWED_ROOTS` del servidor está configurado, debe estar dentro de una de esas carpetas en su lugar.
+4. Haz clic en **Analizar la carpeta**. Marinara muestra cuántos elementos encontró en cada categoría.
+5. En **Choose exactly what to import**, marca los elementos que quieras. Cada categoría tiene botones **All** y **None** y una flecha que muestra u oculta sus elementos individuales.
 6. Haz clic en **Import Selected**. Una barra de progreso muestra el elemento actual y un conteo por categoría.
-7. Cuando veas **Import complete!**, lee el conteo de cada categoría y haz clic en **Done**. Cada fila indica cuántos se importaron y cuántos se omitieron porque ya los tenías. Debajo de los recuentos, **Not brought over** (No importados) enumera lo que contiene la carpeta sin una función equivalente aquí, y una lista breve indica cuántos chats conservaron su nota del autor y persona, qué nombres de usuario de SillyTavern no tenían una persona aquí, cómo colocan los presets World Info y qué ajustes de los presets se dejaron fuera.
+7. Cuando veas **Import complete!**, lee el conteo de cada categoría y haz clic en **Done**. Cada fila indica cuántos se importaron y cuántos se omitieron porque ya los tenías. Debajo de los recuentos, **Not brought over** (No importados) enumera lo que contiene la carpeta sin una función equivalente aquí, y una lista breve indica cuántos chats conservaron su nota del autor, persona y variables del chat, qué nombres de usuario de SillyTavern no tenían una persona aquí, cómo colocan los presets World Info qué ajustes de los presets se dejaron fuera y qué lorebooks se vincularon o se hicieron globales. El lorebook propio de un chat (el chat lore de SillyTavern) se activa en ese chat cuando la carpeta contiene ese lorebook. Una importación de un solo chat lo activa cuando ya hay aquí un lorebook con ese nombre; de lo contrario, el resultado indica su nombre, y puedes agregarlo en **Ajustes del chat > Lorebooks** después de importarlo.
 
-**Skip what's already here** (Omitir lo que ya existe), activado de forma predeterminada, omite los personajes, chats y personas que ya tienes, ya sea de una importación anterior de carpeta o de archivos importados uno a uno. Una persona de SillyTavern con el mismo nombre que una de las tuyas no se copia: sus chats se vinculan a la tuya. Los chats importados uno a uno antes de este cambio no se reconocen y se importan una vez más.
+**Skip what's already here** (Omitir lo que ya existe), activado de forma predeterminada, omite los personajes, chats, personas, presets y lorebooks que ya tienes, ya sea de una importación anterior de carpeta o de archivos importados uno a uno. Un preset o lorebook cuenta como existente cuando uno con el mismo nombre tiene la fecha del archivo, así que un archivo que hayas cambiado en SillyTavern se importa de nuevo como una copia nueva. Una persona de SillyTavern con el mismo nombre que una de las tuyas no se copia: sus chats se vinculan a la tuya. Los chats importados uno a uno antes de este cambio no se reconocen y se importan una vez más.
 
 Casi todo empieza seleccionado. Marinara deja sin marcar los presets de fábrica de SillyTavern, como `deterministic`, `neutral` y los presets `universal-*`, y un aviso lo indica. Déjalos sin marcar a menos que quieras copias.
 
-Si el escaneo encuentra personajes, aparecen dos opciones más:
+Si el escaneo encuentra personajes, aparecen tres opciones más:
 
-**Imported character tags** (el valor predeterminado es **All tags**):
+**Etiquetas de la tarjeta** (el valor predeterminado es **Todas**):
 
-- **All tags** conserva las etiquetas de origen.
-- **No tags** las omite.
+- **Todas** conserva las etiquetas de origen.
+- **Ninguna** las omite.
 - **Existing only** conserva solo las etiquetas que ya tienes.
 
-**Imported regex scripts** (el valor predeterminado es **Character only**):
+**Scripts regex** (el valor predeterminado es **Cada personaje**):
 
-- **Character only** aplica los scripts a cada personaje.
-- **Global** los agrega a **Library → Regex scripts** (Biblioteca → Scripts regex), **Presets → Regexes** en el diseño clásico, donde puedes gestionar los scripts que se ejecutan en varios chats. Consulta [Scripts de regex](../extending/regex-scripts.md#manage-your-scripts).
+- **Cada personaje** mantiene los scripts de cada tarjeta limitados a ese personaje. Los chats con ese personaje empiezan con **Scripts regex limitados** en **Exclusivo**, para que los scripts cambien los mensajes de ese personaje, como en SillyTavern. Consulta [Scripts de regex](../extending/regex-scripts.md#the-per-chat-scoped-regex-scripts-setting).
+- **Global** los agrega a **Biblioteca → Scripts regex**, donde se ejecutan en todos los chats. Consulta [Scripts de regex](../extending/regex-scripts.md#manage-your-scripts).
+
+**Lorebooks** (el valor predeterminado es **Todos**), para los lorebooks dentro de tarjetas de personaje:
+
+- **Todos** importa el lorebook de cada tarjeta a la biblioteca de lorebooks.
+- **Ocultos** lo importa oculto en la biblioteca de lorebooks. Sigue funcionando para su personaje.
+- **Ninguno** conserva los lorebooks solo dentro de las tarjetas.
 
 Si no funcionó:
 
@@ -79,19 +95,35 @@ Si no funcionó:
 ## Qué pasa con tus datos
 
 - Los archivos de chat que pertenecen a un personaje se importan como ramas de un solo chat. Una rama es una copia de un chat que continúas por separado. Cada chat recibe el nombre de su archivo de SillyTavern, igual que en una importación individual. Un archivo que todavía se llama "New Chat" toma el nombre del personaje.
-- Los chats grupales se importan como chats Roleplay en modo **Individual**, para que cada personaje responda por turnos, en el orden de intervención de SillyTavern.
+- Los chats grupales se importan como chats Roleplay en modo **Individual**, para que cada personaje responda por turnos, en el orden de intervención de SillyTavern. Un archivo de chat grupal individual vincula cada respuesta al personaje del mismo nombre que ya está en tu Biblioteca, así que importa primero los personajes; las líneas de un hablante sin coincidencia se conservan sin personaje.
 - Los mensajes ocultos para la IA en SillyTavern permanecen ocultos.
 - Los elementos importados conservan la fecha del último cambio del archivo de origen, no la fecha de la importación. Cada mensaje del chat conserva la fecha con la que SillyTavern lo guardó.
 - La **Author's Note** (Nota del autor) de un chat se importa con su profundidad. Si SillyTavern usaba otra frecuencia, posición o rol, Marinara la agrega de todos modos a cada respuesta a esa profundidad, y la importación lo indica. Una nota que estaba desactivada en SillyTavern sigue desactivada.
+- Un archivo de chat recibe tu preset de prompt predeterminado, igual que un chat que inicias aquí, y una importación individual indica su nombre. Si no hay preset predeterminado, el chat no tiene ninguno y la importación lo indica. Elige otro en **Ajustes del chat > Preset de prompt**. Un chat importado como rama conserva el preset del chat abierto.
+- El **Prompt del sistema** de una tarjeta que contiene `{{original}}` reemplaza el **Prompt principal** del preset en chats Roleplay de un solo personaje, como en SillyTavern: `{{original}}` se convierte en el texto del prompt principal, así que se envía una sola vez, y la tarjeta omite su prompt del sistema. Se conserva un Main Prompt que tenía **Forbid Overrides** activado en SillyTavern, y también se conserva el prompt principal del preset en chats grupales. Un prompt del sistema de tarjeta sin `{{original}}` se envía dentro de la tarjeta, como antes.
 - Un chat se vincula a la persona que usaba SillyTavern: la persona fijada para él o, si no había una, la persona con el mismo nombre que el usuario del chat. Importa las personas en la misma operación o crea primero una con ese nombre. Cuando no hay coincidencia, el chat queda sin persona y la importación indica el nombre de la persona que falta.
 - Un preset conserva las dos ubicaciones de World Info de SillyTavern. **World Info (before)** (World Info (antes)) y **World Info (after)** (World Info (después)) se convierten en secciones independientes, para que las entradas configuradas después del personaje sigan yendo después. Un preset que desactiva una de ellas deja fuera esas entradas, igual que SillyTavern. Un preset con una sola ubicación de World Info recibe una sección **World Info** que envía ambas. Un preset importado antes de este cambio tiene una sección **World Info**. Para corregirlo, impórtalo de nuevo o, en su **Prompt order** (Orden del prompt), agrega **Lorebook Marker (Before)** (Marcador de lorebook (Antes)) y **Lorebook Marker (After)** (Marcador de lorebook (Después)) donde quieras y elimina la antigua sección **World Info**.
-- Las entradas de World Info colocadas alrededor de la nota del autor de SillyTavern se insertan a profundidad 4 como mensajes del sistema, donde está la nota del autor (las entradas posteriores a la nota van justo detrás de las anteriores). Las entradas colocadas alrededor de los mensajes de ejemplo van después de las definiciones del personaje. La importación indica cuántas se movieron.
-- Un preset trae sus ajustes de muestreo: temperatura, Top P, Top K, Min P, penalización de frecuencia y presencia, y esfuerzo de razonamiento. Son los valores iniciales de los chats que usan el preset; los valores propios de una conexión o chat siguen teniendo prioridad. La longitud máxima de respuesta y el tamaño del contexto permanecen en tu conexión. Top A y la penalización por repetición no tienen un ajuste aquí y se dejan fuera.
+- Las entradas de World Info colocadas alrededor de la nota del autor de SillyTavern se insertan a profundidad 4 como mensajes del sistema, donde está la nota del autor (las entradas posteriores a la nota van justo detrás de las anteriores: su orden aumenta en 1, y la importación lo indica). Las entradas colocadas alrededor de los mensajes de ejemplo van después de las definiciones del personaje. La importación indica cuántas se movieron.
+- Un preset trae sus ajustes de muestreo: temperatura, Top P, Top K, Min P, penalización de frecuencia y presencia, esfuerzo de razonamiento, el prellenado del asistente y **Combinar mensajes del sistema**. Son los valores iniciales de los chats que usan el preset; los valores propios de una conexión o chat siguen teniendo prioridad. La longitud máxima de respuesta y el tamaño del contexto permanecen en tu conexión, y la importación indica los valores del archivo para que puedas establecerlos allí. La penalización por repetición no se conserva en los presets: la importación indica su valor, y puedes establecerlo en **Parámetros avanzados**, en **Muestreadores para tu propio servidor**, en la conexión o el chat. Top A no tiene un ajuste aquí y se deja fuera.
+- SillyTavern rellena por sí mismo sus prompts marcadores (Chat History, Char Description, World Info y similares), así que algunos archivos solo los nombran en el orden del prompt. Esos también reciben sus secciones, y la importación los enumera. Las entradas del orden del prompt sin un prompt en el archivo se indican como omitidas. Un preset sin sección **Historial del chat** no envía ninguno de los mensajes del chat: la importación lo advierte, al igual que **Ajustes del chat > Preset de prompt** mientras un chat lo usa.
+- Los lorebooks se vinculan como los vinculaba SillyTavern. El libro World Info de una tarjeta se vincula al personaje, al igual que los libros adicionales que `settings.json` asigna a un personaje. El lorebook de una persona se vincula a la persona. Los libros que SillyTavern tenía activados para todos los chats se hacen globales. Se enumeran los libros nombrados que no están en la carpeta ni existen aquí, para que puedas importarlos y vincularlos en los ajustes del lorebook. Cuando el lorebook propio de una tarjeta tiene el mismo nombre que su libro World Info, solo se vincula la copia de la tarjeta.
+- Los lorebooks de la carpeta usan los ajustes de World Info de SillyTavern de `settings.json`: profundidad de escaneo, escaneo recursivo, límite de pasos de recursión (sin límite se convierte en 10, el máximo aquí) y tope del presupuesto de tokens. El presupuesto principal de SillyTavern es una proporción del contexto, que no tiene equivalente aquí, así que los libros conservan 2048 tokens salvo que se haya establecido un tope.
+- Las variables de un chat (`{{setvar}}` y `{{getvar}}`) se convierten en sus variables de chat, y el razonamiento de cada respuesta se convierte en su pensamiento.
+- Un punto de control se convierte en una rama del chat del que procede, a partir del último mensaje que comparten, cuando ambos se importan en la misma operación.
+- La nota del personaje de una tarjeta se convierte en su **Prompt de profundidad** (pestaña Avanzado), enviado con la misma profundidad y rol.
 - Los personajes, las personas, los lorebooks, los presets y los chats reciben las etiquetas **Imported** y **ST**, a menos que desmarques **Tag imported** o **Tag source** encima de **Import Selected**. Sus nombres y descripciones se conservan como estaban.
 
 ## Qué no se transfiere
 
-El asistente lee solo las categorías de la primera tabla. Otros datos de SillyTavern, como los ajustes globales de la app y los perfiles de conexión, no se importan. La lista **Not brought over** del resultado de la importación de carpeta cuenta lo que encontró sin una función equivalente aquí: conjuntos de Quick Reply, plantillas de instrucciones, plantillas de contexto y prompts del sistema. Los chats importados antes de esta corrección recibieron la hora de importación como fecha de sus mensajes. Para corregir uno, elimínalo e importa su archivo de nuevo (en una importación de carpeta, desmarca **Skip what's already here** (Omitir lo que ya está aquí)).
+El asistente lee solo las categorías de la primera tabla. Otros datos de SillyTavern, como los ajustes globales de la app y los perfiles de conexión, no se importan. La lista **Not brought over** del resultado de la importación de carpeta cuenta lo que encontró sin una función equivalente aquí: conjuntos de Quick Reply, plantillas de instrucciones, plantillas de contexto y prompts del sistema.
+
+También se dejan fuera:
+
+- Los scripts de regex que se ejecutan solo en comandos de barra, World Info o razonamiento, que los scripts de regex de aquí no cubren. La importación los cuenta.
+- La frecuencia, posición y rol de la nota del autor. La nota se incluye en cada respuesta a su profundidad.
+- STscript, logit bias y CFG, que no tienen equivalente aquí. Consulta [Si vienes de SillyTavern](coming-from-sillytavern.md#not-available-or-different).
+
+Los chats importados antes de que se leyeran las fechas de los mensajes recibieron la hora de importación como fecha de sus mensajes. Para corregir uno, elimínalo e importa su archivo de nuevo (en una importación de carpeta, desmarca **Skip what's already here** (Omitir lo que ya está aquí)).
 
 ## Guías relacionadas
 

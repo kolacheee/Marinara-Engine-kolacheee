@@ -124,7 +124,7 @@ Określaj zakres osobno dla jasnego i ciemnego schematu za pomocą `[data-theme=
 
 ### Tokeny motywu (v1)
 
-Każdy domyślnie używa wyglądu aplikacji. Jasny schemat ma własne czytelne wartości.
+Każdy domyślnie używa wyglądu aplikacji. Jasny schemat ma własne czytelne wartości. Style wizualne SillyTavern i Stage używają łagodniejszych kolorów trybów czatu i strony głównej (tych samych odcieni o mniej więcej połowę mniejszej intensywności), żeby pasowały do tych stylów; własne wartości motywu nadal mają pierwszeństwo.
 
 | Token | Zastosowanie |
 | --- | --- |
@@ -133,12 +133,15 @@ Każdy domyślnie używa wyglądu aplikacji. Jasny schemat ma własne czytelne w
 | `--mari-font-chat` | Tekst wiadomości w czatach w trybach Roleplay i Conversation |
 | `--mari-mode-conversation`, `--mari-mode-roleplay`, `--mari-mode-game` | Plakietki na stronie głównej, ostatnie czaty, panel rozpoczynania nowego czatu, nadtytuły widgetów strony głównej |
 | `--mari-home-pink`, `--mari-home-violet` | Pozostałe akcenty widgetów strony głównej |
+| `--mari-achievement-bronze`, `-silver`, `-gold` | Plakietki osiągnięć na stronie głównej według rangi |
+| `--mari-achievement-collection`, `-community`, `-creation`, `-explorer`, `-milestone` | Plakietki osiągnięć na stronie głównej według kategorii, gdy nie mają rangi |
+| `--mari-home-star-4` | Czwarty kolor gwiazd w tle strony głównej (pozostałe odpowiadają trybom czatu i akcentowi) |
 | `--mari-status-online`, `--mari-status-idle`, `--mari-status-dnd`, `--mari-status-offline` | Kropki i etykiety dostępności |
 | `--mari-gauge-ok`, `--mari-gauge-warn`, `--mari-gauge-danger` | Wskaźniki gry i paski HP. W normalnym stanie nadal wygrywa własny kolor widgetu; zagrożenie zawsze używa tokenu |
 | `--mari-game-combat`, `--mari-game-combat-text` | Przycisk Walka w grze |
 | `--mari-stage-empty-bg` | Scena gry przed wczytaniem jej obrazu (dowolne `background`, także gradienty) |
 | `--mari-scrim` | Przyciemnione tło za Ctrl+K |
-| `--mari-user-avatar-placeholder` | Twój awatar, gdy nie masz obrazu (gradient) |
+| `--mari-user-avatar-placeholder` | Zachowany dla starszych motywów; persona bez obrazu pokazuje teraz własny kolor (kolor imienia, a jeśli go nie ma – odcień karty). Żeby go zastąpić, użyj `--mari-user-avatar-image` |
 | `--mari-art-saturation-1`, `--mari-art-lightness-1`, `--mari-art-saturation-2`, `--mari-art-lightness-2` | Gradient na kartach bez obrazu. Każda karta zachowuje swój odcień; ustaw te wartości (w procentach), aby stonować gradienty |
 | `--mari-app-backdrop` | Obraz lub gradient za całą aplikacją, rysowany raz (zobacz niżej) |
 | `--mari-accent-fx-animation` | Animacja Pulsowanie akcentu lub Tryb RGB, gdy któraś jest włączona, w przeciwnym razie `none` |
@@ -259,7 +262,7 @@ Ustaw `--mari-app-backdrop` na `:root`, aby narysować grafikę za aplikacją:
 }
 ```
 
-Jest rysowana raz, na własnej nieruchomej warstwie pod całą aplikacją (`[data-mari-part="app-backdrop"]`, więc dekoracje strony głównej i jasny schemat nigdy jej nie ukrywają), i pojawia się też za czatami: powierzchnie trybów Roleplay, Conversation i Game Mode stają się przezroczyste, a domyślne tło czatu ustępuje miejsca. Tło wybrane przez użytkownika dla czatu nadal pojawia się na wierzchu. Panele zachowują `--card` i `--sidebar`, więc nadaj im półprzezroczystość, jeśli grafika ma być za nimi widoczna, a `--mari-page-veil` użyj do zabarwienia pełnych stron. Aby nadać stronom własny panel, ustaw styl `[data-mari-part="page"]` (zobacz Selektory): zawiera każdą stronę Biblioteki, edytor, Ustawienia i Dokumentację, więc Księgi wiedzy otrzymują taki sam panel jak Postacie. Nad tłem każda pełna strona stoi też na prawie nieprzezroczystej warstwie w kolorze twojego `--background` (`--mari-page-floor`, domyślnie 94%), aby długie listy i edytory były czytelne. Ustaw `--mari-page-floor` na inny kolor albo na `transparent`, aby pokazać więcej grafiki. Motyw, który stylizuje `[data-mari-part="page"]` z `!important`, zastępuje tę warstwę własnym panelem.
+Jest rysowana raz, na własnej nieruchomej warstwie pod całą aplikacją (`[data-mari-part="app-backdrop"]`, więc dekoracje strony głównej i jasny schemat nigdy jej nie ukrywają), i pojawia się też za czatami: powierzchnie trybów Roleplay, Conversation i Game Mode stają się przezroczyste, a domyślne tło czatu ustępuje miejsca. Tło wybrane przez użytkownika dla czatu nadal pojawia się na wierzchu. Panele zachowują `--card` i `--sidebar`, więc nadaj im półprzezroczystość, jeśli grafika ma być za nimi widoczna, a `--mari-page-veil` użyj do zabarwienia pełnych stron. Nad tłem każda pełna strona stoi też na prawie nieprzezroczystej warstwie w kolorze twojego `--background` (`--mari-page-floor`, domyślnie 94%), aby długie listy i edytory były czytelne. Ustaw `--mari-page-floor` na inny kolor albo na `transparent`, aby pokazać więcej grafiki. Aby nadać stronom własny panel, ustaw styl `[data-mari-part="page"]` (zobacz Selektory): zawiera każdą stronę Biblioteki, edytor, Ustawienia i Dokumentację, więc Księgi wiedzy otrzymują taki sam panel jak Postacie. Motyw, który stylizuje ten selektor z `!important`, zastępuje tę warstwę własnym panelem.
 
 | Token | Wartość domyślna |
 | --- | --- |

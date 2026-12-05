@@ -4,11 +4,11 @@ Tes chats se trouvent dans la barre latérale à droite, sous **Chats**. Clique 
 
 ## La liste des chats et les onglets de mode
 
-En haut se trouvent **Importer**, **Nouveau dossier**, **Sélectionner des chats** et **Nouveau**. Sur un téléphone, tous sauf **Nouveau** sont dans le menu **⋯** à côté. Sous ces boutons se trouvent trois onglets de mode, chacun indiquant combien de chats il contient (sur un téléphone, le premier affiche **Conversation**). Chaque onglet n'affiche que les chats de ce mode.
+En haut se trouvent **Importer**, **Nouveau dossier**, **Sélectionner des chats** et **Nouveau**. Sur téléphone, tous sauf **Nouveau** sont dans le menu **⋯** à côté. En dessous, trois onglets de mode indiquent chacun le nombre de chats qu'ils contiennent. Chaque onglet ne répertorie que les chats de ce mode. Si aucun chat n'est ouvert, la liste démarre sur le mode de ton chat le plus récent ; un chat ouvert affiche l'onglet de son propre mode. Dans une barre latérale très étroite, les onglets perdent d'abord leurs icônes et leurs compteurs, puis seulement abrègent **Conversation** en **Convo**.
 
 | Onglet | Mode |
 | --- | --- |
-| **Convo** | Conversation : un chat façon messagerie. |
+| **Conversation** | Conversation : un chat façon messagerie. |
 | **Roleplay** | Roleplay : une scène avec des personnages et un suivi de l'univers. |
 | **Game** | Game : un jeu de rôle solo mené par l'IA. |
 
@@ -23,7 +23,7 @@ Avant de commencer : ajoute au moins un compte dans **Connections** (Connexions)
 1. Clique sur l'onglet du mode voulu.
 2. Clique sur **Nouveau** en haut de la liste. Son infobulle est **New Conversation**, **New Roleplay** ou **New Game**, selon l'onglet. Tu peux aussi en lancer un depuis **Conversation**, **Roleplay** ou **Game** sur l'accueil.
 
-Marinara crée et ouvre le chat. **Chat Settings** (réglages du chat) et un assistant de configuration s'ouvrent à côté. Tant que tu n'as pas terminé la configuration, le chat reste absent de la liste. Si tu quittes la configuration et choisis de le garder, il apparaît sous le nom **Configuration inachevée**, pour que tu puisses y revenir. Le chat porte d'abord le nom **New Conversation**, **New Roleplay** ou **New Game**. Si tu as enregistré un profil de réglages par défaut marqué d'une étoile pour Conversation ou Roleplay, Marinara l'applique au nouveau chat. Voir [Profils de réglages](settings-profiles.md).
+Marinara crée le chat et ouvre sa page de configuration dans un nouvel onglet : une page avec les choix principaux et **Plus d'options** pour le reste. Voir [Mode Conversation : premiers pas](../conversation/getting-started.md), [Mode Roleplay : premiers pas](../roleplay/getting-started.md) et [Game Mode : premiers pas](../game/getting-started.md). Tant que tu n'as pas terminé la configuration, le chat reste hors de la liste. Si tu quittes la configuration en choisissant de le garder, il apparaît sous **Configuration inachevée**, pour que tu puisses y revenir. Le chat commence avec le nom **Nouvelle conversation**, **Nouveau roleplay** ou **Nouvelle partie**. Une fois ses personnages choisis, il prend leurs noms, par exemple **Luna** ou **Luna, Sam**, que tu l'aies démarré depuis l'accueil, la liste Chats ou la page d'un personnage. Si un autre chat porte déjà ce nom, le nouveau est numéroté : **Luna (2)**, **Luna (3)**. Le mode ne fait pas partie du nom, car chaque liste l'affiche à côté du nom. Si tu as enregistré une configuration de chat par défaut marquée d'une étoile pour Conversation ou Roleplay, Marinara l'applique au nouveau chat. Voir [Configurations de chat](settings-profiles.md).
 
 Si ça n'a pas marché : sans compte enregistré, la fenêtre **Add account** (ajouter un compte) s'ouvre à la place d'un chat. Choisis un service, clique sur **Connect** (connecter), puis choisis un modèle. La marche à suivre complète se trouve dans [Se connecter à un fournisseur d'IA](../connections/connecting-to-a-provider.md).
 
@@ -43,18 +43,18 @@ Si ça n'a pas marché : un petit message en bas de l'écran affiche **Import fa
 
 Le nom du chat n'est là que pour toi. Il n'est pas envoyé au modèle.
 
-1. Ouvre le chat, puis ouvre **Chat Settings**.
-2. Dans **Chat Name** (nom du chat), clique sur le nom actuel.
+1. Ouvre le chat, puis ouvre **Réglages du chat**.
+2. Dans **Nom du chat**, clique sur le nom actuel.
 3. Saisis le nouveau nom, puis appuie sur <kbd>Enter</kbd> ou clique sur la coche.
 
-Voir [Vue d'ensemble des Chat Settings](chat-settings.md) pour savoir comment ouvrir le panneau.
+Voir [Vue d'ensemble des Réglages du chat](chat-settings.md) pour savoir comment ouvrir le panneau.
 
 ## Supprimer un chat
 
 1. Fais un clic droit sur la ligne du chat et choisis **Supprimer**. Sur un écran tactile, balaie la ligne vers la gauche, ou appuie longuement dessus, puis touche **Supprimer**.
 2. Dans la boîte de dialogue **Delete Chat** (supprimer le chat), clique sur **Delete** (supprimer).
 
-La suppression est définitive. Elle interrompt aussi toute réponse encore en cours d'écriture pour ce chat. Pour en supprimer plusieurs à la fois, voir [Sélectionner plusieurs chats](#selecting-multiple-chats).
+Le chat disparaît aussitôt de la liste et un message **Supprimé** avec **Annuler** s'affiche pendant quelques secondes. **Annuler** remet le chat tel qu'il était (et le rouvre s'il était ouvert). Une fois le message fermé, la suppression est définitive. Elle arrête aussi toute réponse encore en cours d'écriture pour ce chat. Pour en supprimer plusieurs à la fois, voir [Sélectionner plusieurs chats](#selecting-multiple-chats) ; une suppression de plusieurs chats propose un seul bouton **Annuler** pour tous.
 
 Si le chat a plusieurs branches, la boîte de dialogue indique combien et propose deux choix :
 
@@ -70,23 +70,23 @@ Le réglage global de l'application **Confirm before deleting** (confirmer avant
 Les dossiers regroupent des chats à l'intérieur d'un onglet de mode.
 
 1. Ouvre un onglet qui contient au moins un chat.
-2. Clique sur **Nouveau dossier** (le bouton en forme de dossier en haut de la liste). Le dossier s'appelle **unnamed** (puis **unnamed 2**, **unnamed 3**).
+2. Clique sur **Nouveau dossier** (le bouton de dossier en haut de la liste). Le nouveau dossier s'ouvre avec son champ de nom, rempli avec **sans nom** (puis **sans nom 2**, **sans nom 3**). Tape un nom et appuie sur <kbd>Enter</kbd>.
 
 | Pour faire ceci | Fais cela |
 | --- | --- |
-| Renommer un dossier | Double-clique dessus ou touche-le deux fois, ou sélectionne-le et appuie sur <kbd>F2</kbd>. Un nom vide est ignoré. |
+| Renommer un dossier | Clique sur le bouton crayon de la ligne du dossier, double-clique ou touche-le deux fois, ou donne-lui le focus et appuie sur <kbd>F2</kbd>. Un nom vide est ignoré. |
 | Supprimer un dossier | Clique sur le bouton en forme de corbeille sur la ligne du dossier. Une boîte de dialogue **Delete Folder** apparaît quand le dossier contient des chats. Les chats remontent au niveau supérieur et ne sont pas supprimés. |
 | Réordonner les dossiers | Fais glisser un dossier vers le haut ou vers le bas. Le menu de tri passe sur **Custom** (personnalisé). |
-| Déplacer un chat dans un dossier | Fais glisser la ligne du chat sur le dossier. Sur un écran tactile, appuie d'abord sur le chat pendant une demi-seconde environ. |
-| Sortir un chat d'un dossier | Fais-le glisser sur la zone vide sous les dossiers. |
+| Déplacer un chat dans un dossier | Fais un clic droit sur la ligne du chat et choisis **Déplacer vers un dossier**, puis le dossier. Ou fais glisser la ligne sur le dossier. Sur écran tactile, fais un appui long sur le chat, touche **Déplacer vers un dossier** et choisis le dossier. |
+| Sortir un chat d'un dossier | **Déplacer vers un dossier → Aucun dossier**, ou fais-le glisser sur la zone vide sous les dossiers. |
 
-Quand plusieurs chats sont sélectionnés, en faire glisser un déplace toute la sélection. Les chats hors dossier sont listés sous les dossiers.
+Quand plusieurs chats sont sélectionnés, en faire glisser un déplace toute la sélection. Les chats hors dossier sont listés sous les dossiers. Un dossier ouvert sans chat affiche **Vide. Glisse des chats ici.**, pour ne pas confondre les chats affichés après lui avec son contenu.
 
 ## Rechercher, trier et filtrer
 
 ### Retrouver un chat par son nom
 
-Chaque onglet a un champ de recherche. Son texte indicatif est **Search conversations**, **Search roleplays** ou **Search games**. Saisis un mot. La recherche porte sur les noms des chats, leurs tags et les noms des personnages, pas sur le texte des messages.
+Chaque onglet a un champ de recherche. Son texte indicatif est **Rechercher des conversations**, **Rechercher des roleplays** ou **Rechercher des parties**. Saisis un mot. La recherche porte sur les noms des chats, leurs tags et les noms des personnages, pas sur le texte des messages. Si rien ne correspond, la liste propose **Rechercher "…" dans tous les chats**, pour chercher tes mots dans les messages de tous les chats.
 
 ### Filtrer par tag
 
@@ -116,8 +116,10 @@ La liste affiche d'abord 40 chats, puis ajoute les 40 suivants quand tu fais dé
 Pour que l'application reste rapide, la liste des chats ne se recharge pas en permanence :
 
 - Elle s'actualise immédiatement quand tu crées, modifies ou supprimes un chat sur cet appareil.
-- Les modifications faites depuis un autre appareil (un chat commencé sur ton téléphone, par exemple) apparaissent quand tu reviens dans l'application depuis une autre application ou un autre onglet du navigateur : la liste s'actualise une fois à ce moment-là.
-- Le serveur ne peut pas envoyer spontanément les modifications à ton appareil. Si deux appareils sont ouverts côte à côte, passe dans une autre application puis reviens pour voir les modifications de l'autre appareil.
+- Les changements faits depuis un autre appareil (un chat que tu as démarré sur ton téléphone, par exemple) apparaissent quand tu reviens dans l'application depuis une autre application ou un autre onglet du navigateur : la liste s'actualise une fois à ce moment-là, tout comme le chat ouvert (ses messages et ses réglages, comme son arrière-plan), tes réglages et ton thème.
+- Passer à l'onglet d'un chat vérifie de nouveau ses réglages, pour afficher un arrière-plan changé ailleurs.
+- Un chat visible à l'écran vérifie toutes les 15 secondes, et chaque fois que tu y reviens, si un autre appareil a ajouté un tour, un swipe ou une modification à son message le plus récent. Si c'est le cas, les nouveaux tours apparaissent automatiquement et la liste Chats s'actualise aussi. Cette vérification attend pendant que cet appareil écrit une réponse ou enregistre une modification.
+- Le serveur ne peut pas pousser les autres changements vers ton appareil. Si deux appareils sont ouverts côte à côte, quitte l'application puis reviens-y pour voir les changements de réglages, d'anciens messages ou d'autres chats faits sur l'autre appareil.
 
 ## Sélectionner plusieurs chats
 
@@ -125,8 +127,8 @@ Pour que l'application reste rapide, la liste des chats ne se recharge pas en pe
 2. Clique sur chaque chat voulu. Les lignes affichent une case à cocher au lieu d'ouvrir le chat.
 3. Utilise la barre en bas, qui indique combien de chats sont sélectionnés.
 
-**Export** (exporter) télécharge les chats sélectionnés dans un seul fichier `.zip` de fichiers `.jsonl`. **Delete** te demande de confirmer dans une boîte de dialogue **Delete Chats**, puis les supprime. Clique de nouveau sur le bouton en forme de coche pour quitter le mode sélection. Changer d'onglet efface aussi la sélection.
+**Exporter** télécharge les chats sélectionnés sous forme d'un fichier `.zip` contenant des fichiers `.jsonl`. **Supprimer** te demande de confirmer dans une boîte de dialogue **Supprimer les chats**, puis les retire, et un message **N chats supprimés** avec **Annuler** s'affiche pendant quelques secondes. **Annuler** les remet tous ; une fois le message fermé, la suppression est définitive. Clique de nouveau sur le bouton coche pour quitter le mode de sélection. Changer d'onglet efface aussi la sélection.
 
 ## Les chats récents sur l'écran d'accueil
 
-L'écran d'accueil comporte un widget **Recent chats** (chats récents) avec tes derniers chats. Chacun affiche son nom, un badge de mode et son dernier message. Clique sur un chat pour l'ouvrir. Sans aucun chat, le widget affiche **Your chats will show here**. Voir [Les widgets de l'accueil](../home/welcome.md#home-widgets).
+L'écran d'accueil comporte un widget **Chats récents** avec tes derniers chats. Chacun affiche son nom, un badge de mode, la date de sa dernière utilisation et le début de son dernier message. Clique sur un chat pour l'ouvrir. Sans chat, il affiche **Tes chats apparaîtront ici**. Voir [Widgets de l'accueil](../home/welcome.md#home-widgets).

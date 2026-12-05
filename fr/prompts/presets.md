@@ -14,9 +14,9 @@ Depuis le panneau **Presets** :
 2. Dans le panneau **Presets**, repère une ligne de preset. Sur un ordinateur, passe le pointeur sur la ligne pour afficher ses boutons.
 3. Clique sur le bouton en forme de coche **Assign to chat** (attribuer au chat). Une coche indique que le preset est utilisé. Clique de nouveau dessus pour annuler l'attribution.
 
-Depuis **Chat Settings** (réglages du chat) :
+Depuis **Réglages du chat** :
 
-1. Ouvre le chat, puis **Chat Settings**.
+1. Ouvre le chat, puis **Réglages du chat**.
 2. Repère **Prompt Preset** (preset de prompt) et choisis un preset dans le menu déroulant.
 
 Si le preset a des variables, la fenêtre **Configure Preset Variables** (configurer les variables de preset) s'ouvre. Voir [Variables de preset](preset-variables.md). Passer à un autre preset efface les choix de variables faits auparavant.
@@ -49,7 +49,7 @@ Les scripts regex ont leur propre page, [Bibliothèque → Scripts regex](../ext
 
 ## Dans la disposition classique : le panneau Presets
 
-Le panneau comporte quatre onglets : **Prompts**, **Regex**, **Outils** et **Profiles** (profils). Chaque onglet présente la même rangée de boutons en haut et un champ de recherche. Dans l'onglet **Prompts**, utilise **Créer un preset** pour en créer un, **Importer un preset** pour charger un fichier `.json`, ou **Sélectionner des presets** pour en exporter ou en supprimer plusieurs d'un coup ; **Select all presets** (sélectionner tous les presets) coche tous les presets affichés par la recherche. L'onglet **Regex** contient tes scripts regex ; voir [Scripts regex](../extending/regex-scripts.md#manage-your-scripts). L'onglet **Outils** contient tes outils personnalisés ; voir [Outils personnalisés](../extending/custom-tools.md). L'onglet **Profiles** contient tes profils de réglages du chat ; voir [Profils de réglages](../chats/settings-profiles.md#the-profiles-tab).
+Le panneau comporte quatre onglets : **Prompts**, **Regex**, **Outils** et **Configurations de chat**. Chaque onglet présente la même rangée de boutons en haut et un champ de recherche. Dans l'onglet **Prompts**, utilise **Créer un preset** pour en créer un, **Importer un preset** pour charger un fichier `.json`, ou **Sélectionner des presets** pour en exporter ou en supprimer plusieurs d'un coup ; **Sélectionner tous les presets** coche tous les presets affichés par la recherche. L'onglet **Regex** contient tes scripts regex ; voir [Scripts regex](../extending/regex-scripts.md#manage-your-scripts). L'onglet **Outils** contient tes outils personnalisés ; voir [Outils personnalisés](../extending/custom-tools.md). L'onglet **Configurations de chat** contient tes configurations de chat ; voir [Configurations de chat](../chats/settings-profiles.md#the-chat-setups-tab).
 
 - **Search presets** filtre la liste.
 - Le menu de tri propose **Ordre manuel**, **A-Z**, **Z-A**, **Plus récents**, **Plus anciens**, **Le plus de tokens** et **Le moins de tokens**. La taille compte le texte propre des sections activées, les instructions qu'un preset envoie toujours. Les sections de marqueur, comme le personnage, le lorebook et l'historique du chat, sont remplies pour chaque chat et ne sont pas comptées. Chaque ligne affiche l'estimation. Avec **Ordre manuel**, fais glisser une ligne, ou appuie sur <kbd>Alt</kbd>+<kbd>Up</kbd> ou <kbd>Alt</kbd>+<kbd>Down</kbd> sur une ligne sélectionnée. Sur un écran tactile, appuie longuement sur une ligne pour la saisir.
@@ -91,9 +91,9 @@ Un preset peut apporter un style d'histoire, un niveau de violence et des limite
 1. Dans l'onglet **Prompts**, sous **Réglages de l'histoire du jeu**, active **Appliquer les réglages de l'histoire aux jeux qui utilisent ce preset**.
 2. Choisis un **Style de l'histoire** et un niveau de **Violence**. **Suivre la classification** garde la violence de chaque partie à la valeur par défaut de sa classification.
 3. Facultatif : écris des **Limites de contenu**, une par ligne.
-4. Clique sur **Enregistrer**.
+4. Clique **Enregistrer**.
 
-Quand tu choisis le preset pour une partie, dans l'assistant de configuration ou dans **Réglages du chat → Preset de prompt**, la partie prend le style d'histoire et la violence du preset. Les limites du preset s'ajoutent à celles que la partie a déjà : aucune limite propre à la partie n'est donc retirée. Les modifications ultérieures du preset ne changent pas les parties qui l'ont déjà choisi. Le réglage est conservé quand tu dupliques, exportes ou importes le preset.
+Quand tu choisis le preset pour une partie, sur la page de configuration ou dans **Réglages du chat → Preset de prompt**, la partie prend le style d'histoire et la violence du preset. Les limites du preset s'ajoutent à celles que la partie a déjà : aucune limite propre à la partie n'est donc retirée. Les modifications ultérieures du preset ne changent pas les parties qui l'ont déjà choisi. Le réglage est conservé quand tu dupliques, exportes ou importes le preset.
 
 #### Réglages de l'histoire du jeu
 
@@ -102,11 +102,24 @@ Un preset peut apporter un style d'histoire, un niveau de violence et des limite
 1. Dans l'onglet **Prompts**, sous **Réglages de l'histoire du jeu**, active **Appliquer les réglages de l'histoire aux jeux qui utilisent ce preset**.
 2. Choisis un **Style de l'histoire** et un niveau de **Violence**. **Suivre la classification** garde la violence de chaque partie à la valeur par défaut de sa classification.
 3. Facultatif : écris des **Limites de contenu**, une par ligne.
-4. Clique sur **Enregistrer**.
+4. Clique **Enregistrer**.
 
-Quand tu choisis le preset pour une partie, dans l'assistant de configuration ou dans **Réglages du chat → Preset de prompt**, la partie prend le style d'histoire et la violence du preset. Les limites du preset s'ajoutent à celles que la partie a déjà : aucune limite propre à la partie n'est donc retirée. Les modifications ultérieures du preset ne changent pas les parties qui l'ont déjà choisi. Le réglage est conservé quand tu dupliques, exportes ou importes le preset.
+Quand tu choisis le preset pour une partie, sur la page de configuration ou dans **Réglages du chat → Preset de prompt**, la partie prend le style d'histoire et la violence du preset. Les limites du preset s'ajoutent à celles que la partie a déjà : aucune limite propre à la partie n'est donc retirée. Les modifications ultérieures du preset ne changent pas les parties qui l'ont déjà choisi. Le réglage est conservé quand tu dupliques, exportes ou importes le preset.
 
-Le **Marinara's Universal Preset** intégré fournit le texte du prompt, mais aucun paramètre de génération. Ses anciens réglages enregistrés d'échantillonnage, de raisonnement, de mise en forme et de tokens sont ignorés : ce sont les réglages de ton compte, les remplacements du chat et les valeurs par défaut de l'application qui s'appliquent. Crée une copie modifiable pour le personnaliser.
+## Modifier Marinara's Universal Preset
+
+**Marinara's Universal Preset** est le preset intégré, marqué **Intégré** dans le panneau **Presets**. Ouvre-le et modifie-le comme n'importe quel autre preset. Tes modifications restent quand tu mets Marinara à jour.
+
+Pour annuler tes modifications, remets la version intégrée :
+
+1. Ouvre le preset. Dès qu'il diffère de la version intégrée, une icône de flèche circulaire (infobulle **Rétablir les valeurs par défaut**) apparaît dans la barre du haut.
+2. Clique dessus, puis sur **Rétablir les valeurs par défaut** pour confirmer. Tes modifications du preset, enregistrées ou non, sont remplacées.
+
+Supprimer le preset depuis le panneau **Presets** rétablit aussi ses valeurs par défaut au lieu de le retirer : les chats qui l'utilisent le gardent donc.
+
+Quand une mise à jour apporte une nouvelle version du preset, Marinara l'applique seulement si tu n'as pas modifié le preset. Sinon, tes modifications restent, et **Rétablir les valeurs par défaut** récupère la nouvelle version.
+
+Le preset fournit le texte du prompt, mais aucun paramètre de génération : son onglet **Paramètres** ne contient donc aucun réglage. Ses anciens réglages enregistrés d'échantillonnage, de raisonnement, de mise en forme et de tokens sont ignorés : ce sont les réglages de ton compte, les remplacements du chat et les valeurs par défaut de l'application qui s'appliquent.
 
 ## Sections et marqueurs
 
@@ -172,7 +185,7 @@ Avec **XML**, un groupe devient une seule balise parente. Avec **Markdown**, il 
 Chaque section a un réglage **Position** dans son éditeur.
 
 - **Ordered (in sequence)** place la section là où elle se trouve dans la liste. C'est le choix habituel.
-- **Depth (from end of chat)** la place un certain nombre de messages avant la fin du chat, selon le nombre **Depth** (profondeur). Une profondeur de 0 la place après le dernier message. Sers-t'en pour les rappels que le modèle doit voir près des messages les plus récents.
+- **Profondeur (depuis la fin du chat)** la place un certain nombre de messages avant la fin du chat, selon le nombre **Profondeur** (profondeur). Une profondeur de 0 la place après le dernier message. Sers-t'en pour les rappels que le modèle doit voir près des messages les plus récents. Avec **Post-traitement des messages** sur **Appliquer** (valeur par défaut), une section System placée ainsi, ou après **Historique du chat**, est envoyée à l'intérieur du message qui la précède, que ce soit le tien ou celui de l'IA.
 
 ## Formats d'encapsulation
 
@@ -190,7 +203,7 @@ Pour envoyer un seul **Prompt Block** sans sa balise ni son titre, déplie-le et
 
 ## Les chats Conversation et Game
 
-Ces chats ne construisent pas de prompt à partir des Sections. Ils utilisent un seul prompt de mode. Dans **Chat Settings**, la section **Prompt Preset** a un menu déroulant **Prompt source** (source du prompt) qui liste tes presets. Il démarre sur **Default conversation prompt** ou **Default game prompt**, ou indique **No presets available** quand tu n'en as aucun. Dans le panneau **Presets**, le bouton d'attribution affiche "Prompt presets are not available in conversation mode."
+Ces chats ne construisent pas de prompt à partir des Sections. Ils utilisent un seul prompt de mode. Dans **Réglages du chat**, la section **Preset de prompt** a un menu déroulant **Source du prompt** (source du prompt) qui liste tes presets. Il démarre sur **Prompt de conversation par défaut** ou **Prompt de jeu par défaut**, ou indique **Aucun preset disponible** quand tu n'en as aucun. Dans le panneau **Presets**, le bouton d'attribution affiche "Prompt presets are not available in conversation mode."
 
 Sous le menu déroulant, un badge indique d'où vient le prompt.
 
@@ -211,7 +224,6 @@ La mise en cache du prompt permet à un service de réutiliser le début d'un pr
 
 Pour les placer toi-même, ajoute un marqueur **Memory Recall** au preset. Fais-le glisser sous **Historique du chat**, ou règle sa **Position** sur **Profondeur (depuis la fin du chat)** pour le placer dans l'historique. Les souvenirs lus avant l'histoire orientent davantage les réponses : le placement par défaut reste donc avant l'historique.
 
-<a id="split-the-history-with-recent-history"></a>
 ## Diviser l’historique avec Recent History
 
 **Historique récent** envoie les messages récents à sa place et **Historique du chat** les anciens. Les sections entre eux vont entre anciens et nouveaux messages. Utilise-le pour les détails changeants, comme le lieu ou les présents ; les détails fixes restent au-dessus de **Historique du chat**.
@@ -247,6 +259,6 @@ Les énoncés des sections et des groupes désactivés ne sont jamais interrogé
 - [Variables de preset](preset-variables.md)
 - [Macros de prompt](macros.md)
 - [Paramètres de génération](generation-parameters.md)
-- [Profils de réglages](../chats/settings-profiles.md)
+- [Configurations de chat](../chats/settings-profiles.md)
 - [Vue d'ensemble des Chat Settings](../chats/chat-settings.md)
 - [Peek Prompt : voir ce que l'IA a reçu](../chats/peek-prompt.md)

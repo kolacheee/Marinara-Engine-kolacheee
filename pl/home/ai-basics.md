@@ -1,6 +1,6 @@
 # Podstawy AI: modele, tokeny i kontekst
 
-Dopiero zaczynasz czatować z AI? Ta strona wyjaśnia kilka pojęć używanych w pozostałych przewodnikach. Nie potrzebujesz konta, żeby ją przeczytać. Oprowadzenie **Podstawy AI** na ekranie głównym przechodzi przez te zagadnienia krok po kroku.
+Dopiero zaczynasz czatować z AI? Ta strona wyjaśnia kilka pojęć używanych w pozostałych przewodnikach. Nie potrzebujesz konta, żeby ją przeczytać. Oprowadzenie **Podstawy AI** na ekranie głównym przechodzi przez te zagadnienia w 12 krótkich etapach, przez około 7 minut, i przy okazji pomaga skonfigurować model.
 
 ## Czym jest model AI
 
@@ -13,9 +13,12 @@ Nie wyszukuje informacji podczas pisania. Cała jego wiedza pochodzi z tego, co 
 Marinara to aplikacja, w której czatujesz. Sama nie zawiera dużego modelu. Wysyła twój czat do jednego z dwóch miejsc:
 
 - **Usługi w internecie**, takiej jak OpenRouter, NanoGPT, OpenAI lub Anthropic. Zakładasz tam konto i otrzymujesz klucz API (tajny kod, który pozwala aplikacji Marinara korzystać z twojego konta), a usługa uruchamia model. Większość usług nalicza opłaty według zużycia. Niektóre mają darmowe modele.
-- **Modelu na twoim komputerze**, takiego jak [Model wbudowany](../connections/local-model.md). Nie wymaga konta i nic nie kosztuje, ale jest mniejszy i wolniejszy od modeli dużych usług, a całą pracę wykonuje twój komputer.
+- **Samodzielnie uruchomionego serwera**, takiego jak Ollama, LM Studio, KoboldCpp albo llama.cpp, na twoim komputerze lub innym należącym do ciebie. Nie płacisz za wiadomości, ale dobry model do czatu potrzebuje mocnej karty graficznej. Zobacz [Podłączanie modelu lokalnego lub na własnym serwerze](../connections/local-self-hosted.md).
+- **Sidecar**, czyli wbudowanego modelu działającego na komputerze, na którym działa Marinara. Nie wymaga konta i nic nie kosztuje, ale jest mały: nadaje się do zadań pomocniczych, takich jak trackery i decyzje, a nie do głównego czatu. Zobacz [Sidecar](../connections/local-model.md).
 
-Żeby dodać którykolwiek z nich, zobacz [Łączenie z dostawcą AI](../connections/connecting-to-a-provider.md).
+Żeby czatować za darmo, użyj **AI Horde** (bez konta; modele uruchamiają wolontariusze, więc odpowiedź może trochę potrwać) albo darmowego modelu w usłudze **OpenRouter** (darmowe konto i klucz; wybierz model oznaczony jako darmowy). Płatne usługi są zwykle szybsze i lepiej piszą.
+
+Żeby dodać model, zobacz [Łączenie z dostawcą AI](../connections/connecting-to-a-provider.md).
 
 ## Tokeny
 
@@ -23,7 +26,7 @@ Modele czytają i piszą tokenami, czyli małymi kawałkami tekstu. Token to śr
 
 ## Okno kontekstu
 
-Model może przeczytać naraz tylko ograniczoną liczbę tokenów. Ten limit to jego okno kontekstu. Przed każdą odpowiedzią Marinara wysyła modelowi instrukcje, kartę postaci, twoją personę, wiedzę o świecie i taką część czatu, jaka się zmieści.
+Model może przeczytać naraz tylko ograniczoną liczbę tokenów. Ten limit to jego okno kontekstu. Przed każdą odpowiedzią Marinara wysyła modelowi instrukcje, kartę postaci, twoją personę, wiedzę o świecie i taką część czatu, jaka się zmieści. Odpowiedź musi się zmieścić w tym samym oknie, więc Marinara rezerwuje dla niej miejsce.
 
 W długim czacie najstarsze wiadomości przestają się mieścić, więc model o nich zapomina. Marinara może przywrócić ważne fragmenty za pomocą podsumowań i funkcji Przywoływanie pamięci. Zobacz [Przywoływanie pamięci i podsumowania czatu](../agents/memory.md).
 
@@ -43,7 +46,7 @@ Na początek możesz używać jednego modelu czatu do wszystkiego i dodawać kol
 
 ## Prompty i presety
 
-Prompt to cały tekst, który Marinara wysyła modelowi, żeby uzyskać jedną odpowiedź. Preset określa, co trafia do promptu i w jakiej kolejności. Opcja **Podejrzyj prompt** w czacie pokazuje dokładny wysłany prompt. Zobacz [Edytor presetów i menedżer promptów](../prompts/presets.md).
+Prompt to cały tekst, który Marinara wysyła modelowi, żeby uzyskać jedną odpowiedź. Preset określa, co trafia do promptu i w jakiej kolejności. Opcja **Podejrzyj prompt** w czacie pokazuje prompt budowany przez aplikację Marinara Engine oraz ostatnie wysłane żądanie. Zobacz [Edytor presetów i menedżer promptów](../prompts/presets.md).
 
 ## Powiązane przewodniki
 

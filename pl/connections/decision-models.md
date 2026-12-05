@@ -4,7 +4,7 @@ Model decyzyjny to mały model, który odpowiada aplikacji Marinara na krótkie 
 
 Jego odpowiedzi sterują działaniem aplikacji Marinara i nigdy nie trafiają na czat. Rodzaje pytań i przykłady znajdziesz w sekcji [Na co może odpowiedzieć model decyzyjny](#what-a-decision-model-can-answer).
 
-Nasza rada: jeśli nie masz pewności, zostaw ustawienie **None** (brak). Jeśli chcesz korzystać z decyzji, użyj modelu wbudowanego, który być może już masz, albo modelu czatu na serwerze, który już uruchamiasz. Żadna z tych opcji nie kosztuje nic dodatkowo.
+Nasza rada: jeśli nie masz pewności, zostaw ustawienie **None** (brak). Jeśli chcesz korzystać z decyzji, użyj Sidecar (modelu wbudowanego), jeśli jest już pobrany, albo modelu czatu na serwerze, który już uruchamiasz. Żadna z tych opcji nie kosztuje nic dodatkowo.
 
 ## Na co może odpowiedzieć model decyzyjny
 
@@ -63,8 +63,8 @@ Strona każdego wbudowanego modelu decyzyjnego pokazuje dwa wiersze:
 
 Zanim zaczniesz, przeczytaj sekcję [Co wybrać](#which-one-to-pick).
 
-1. Otwórz **Biblioteka → Połączenia**. Sekcja **Domyślne** znajduje się u góry.
-2. Kliknij **Decyzje**. Otworzy się lista.
+1. Otwórz **Biblioteka → Połączenia** i kliknij **Zadania ›** pod **Model Main**.
+2. Kliknij **Decyzje**. Otworzy się okno **Model dla: Decyzje**.
 3. Wybierz model. Lista ma trzy grupy:
    - **None (decisions off)** (brak, decyzje wyłączone) to ustawienie domyślne. Żadne pytania nie są wysyłane, a pola pytań aktywacyjnych w edytorze agenta pozostają wyłączone.
    - **Built-in model** (model wbudowany) wymienia modele, które Marinara uruchamia na twoim komputerze: **Built-in model**, **Built-in model (utility)** (model wbudowany, pomocniczy) i **Built-in model (decisions)** (model wbudowany, decyzje). Nic nie opuszcza twojego komputera.
@@ -81,7 +81,7 @@ Pozycje, które nie mogą teraz odpowiadać, pozostają na liście, wyszarzone, 
 
 ### Co wybrać
 
-- **Model, który już działa w ramach modelu wbudowanego.** Bez dodatkowych kosztów. Najlepszy wybór dla większości osób korzystających z modelu wbudowanego.
+- **Model, który już działa w ramach Sidecar.** Bez dodatkowych kosztów. Najlepszy wybór dla większości osób korzystających z Sidecar.
 - **Model czatu na własnym serwerze** (Ollama, LM Studio, llama.cpp lub inny serwer zgodny z OpenAI). Bez dodatkowych kosztów. Dobry wybór, gdy model działa poza aplikacją Marinara, bo nie jest ładowany dwa razy.
 - **Hostowany model decyzyjny** (TypeSafe, OpenRouter, NanoGPT lub Google Gemini). Płatny za każde żądanie, a jedna tura może wysłać ich kilka. Subskrypcja NanoGPT obejmuje część modeli decyzyjnych, a OpenRouter udostępnia też kilka darmowych. Dobry wybór dla telefonów i komputerów bez lokalnego modelu.
 - **Wbudowany model decyzyjny.** Wyspecjalizowany model decyzyjny, który Marinara pobiera i uruchamia obok twojego modelu czatu, z własnym miejscem na dysku i zużyciem pamięci. Większość działa na prawie każdym komputerze, część na samym procesorze. Jedyny wybór, który pozwala oglądać obrazy i klipy. Zobacz [Instalacja modelu decyzyjnego przez aplikację Marinara](#let-marinara-install-a-decision-model).
@@ -94,11 +94,11 @@ W systemie Android (Termux) jako **Built-in decision model** (wbudowany model de
 
 Presety, karty i agentów pisz z myślą o "modelu decyzyjnym", nigdy jako "wymaga Jev". Stwierdzenie żądające obrazów nadal działa z modelem odczytującym tylko tekst: otrzymuje on sam tekst. Z każdym modelem używają tej samej składni stwierdzeń, ale różne modele mogą dawać różne odpowiedzi. Przy imporcie treści korzystającej z decyzji, w tym niestandardowych agentów i instalacji z Agent Organizer, Marinara pokazuje informację z linkiem do tego przewodnika. Przywrócenie całego profilu z pliku ZIP jej nie pokazuje.
 
-## Używanie modelu wbudowanego
+## Używanie Sidecar
 
-Jeśli masz pobrany model wbudowany, możesz używać go do decyzji bez konta i bez kosztów. Zobacz [Konfiguracja modelu wbudowanego](local-model.md).
+Jeśli masz pobrany Sidecar, możesz używać go do decyzji bez konta i bez kosztów. Na liście modeli decyzyjnych jego pozycje mają nazwę **Model wbudowany**. Zobacz [Konfiguracja Sidecar](local-model.md).
 
-1. Kliknij **Decyzje** w sekcji **Domyślne** na stronie Połączenia.
+1. Kliknij **Decyzje** na stronie **Zadania** (**Zadania ›** na stronie Połączenia).
 2. Wybierz **Built-in model** (albo **Built-in model (utility)**, jeśli go masz).
 3. Kliknij zębatkę **Decision settings**, a potem **Test**.
 
@@ -120,29 +120,29 @@ Prawdopodobieństwa tak/nie ogólnego modelu czatu nadają się do porównania z
 
 Jeśli twój model czatu działa na serwerze Ollama, LM Studio, llama.cpp albo innym serwerze zgodnym z OpenAI, może odpowiadać na pytania decyzyjne bez ładowania drugiej kopii przez aplikację Marinara.
 
-1. Otwórz **Biblioteka → Połączenia**, kliknij **Dodaj połączenie**, otwórz zakładkę **Decyzja** i wybierz **Własny serwer decyzyjny**. Wpisz ten sam adres i klucz, których używa model czatu. (W klasycznym układzie menu **⋯** modelu ma opcję **Używaj tego modelu do decyzji**, która wypełnia te pola.)
+1. Otwórz **Biblioteka → Połączenia**, kliknij **Nowe połączenie**, otwórz zakładkę **Decyzja** i wybierz **Własny serwer decyzyjny**. Wpisz ten sam adres i klucz, których używa model czatu. (W klasycznym układzie menu **⋯** modelu ma opcję **Używaj tego modelu do decyzji**, która wypełnia te pola.)
 2. Wybierz model, a potem kliknij **Testuj decyzję**. Udany test podaje, czy serwer zwrócił logarytmy prawdopodobieństw i czy model musiał najpierw rozumować. Kliknij **Gotowe**.
-3. Kliknij **Decyzje** w sekcji **Domyślne** i wybierz nowy model.
+3. Kliknij **Decyzje** na stronie **Zadania** i wybierz nowy model.
 
 Możesz też utworzyć je samodzielnie. Użyj konta Decision ze źródłem **OpenAI-compatible chat model (Ollama, LM Studio, llama.cpp)** (model czatu zgodny z OpenAI), tym samym adresem co konto czatu (na przykład `http://localhost:11434/v1` dla serwera Ollama) i nazwą modelu, której używa serwer.
 
-Odpytywanie wygląda tak samo jak przy modelu wbudowanym: jedno słowo tak/nie na stwierdzenie. Stwierdzenia są wysyłane pojedynczo, bo Marinara nie może wiedzieć, ile żądań naraz obsługuje twój serwer. **Thinking** dla konta to zawsze **Auto** (automatycznie). Serwer na innym komputerze wymaga `PROVIDER_LOCAL_URLS_ENABLED`. Zobacz [Podłączanie modelu lokalnego lub samodzielnie hostowanego](local-self-hosted.md).
+Odpytywanie wygląda tak samo jak przy Sidecar: jedno słowo tak/nie na stwierdzenie. Stwierdzenia są wysyłane pojedynczo, bo Marinara nie może wiedzieć, ile żądań naraz obsługuje twój serwer. **Thinking** dla konta to zawsze **Auto** (automatycznie). Serwer na innym komputerze wymaga `PROVIDER_LOCAL_URLS_ENABLED`. Zobacz [Podłączanie modelu lokalnego lub samodzielnie hostowanego](local-self-hosted.md).
 
 ## Konfiguracja połączenia Decision
 
 Hostowane konto Decision wysyła wybrane ostatnie wiadomości i stwierdzenia do usługi i może generować koszty. Smart response order wysyła też [listę postaci](#what-the-model-sees).
 
-1. Otwórz **Biblioteka → Połączenia** i kliknij **Dodaj połączenie**.
+1. Otwórz **Biblioteka → Połączenia** i kliknij **Nowe połączenie**.
 2. Na zakładce **Decyzja** kliknij **TypeSafe** albo **Własny serwer decyzyjny**. W przypadku NanoGPT zobacz [Przez NanoGPT](#through-nanogpt). W przypadku OpenRouter lub Google Gemini zobacz [Przez OpenRouter lub Google Gemini](#through-openrouter-or-google-gemini).
 3. Wpisz **Klucz API**, a przy **Własny serwer decyzyjny** – **Adres serwera**. Kliknij **Połącz**. Okno się zamknie, a strona Połączenia pokaże nowe konto.
-4. Kliknij **Decyzje** w sekcji **Domyślne** i wybierz nowy model.
+4. Kliknij **Decyzje** na stronie **Zadania** i wybierz nowy model.
 5. Żeby go przetestować, kliknij model na stronie Połączenia, żeby otworzyć **Edytuj model**, a potem kliknij **Testuj dostawcę** w sekcji **Testy dostawcy**. Model **Własny serwer decyzyjny** nie ma tam przycisku **Testuj dostawcę**. Zamiast tego kliknij **⋯** konta, wybierz **Edytuj konto** i kliknij **Testuj konto**.
 
 Udany **Test provider** pokazuje prawdopodobieństwo, czas odpowiedzi i limit czasu konta. **Testuj konto** podaje tylko, czy się udało i ile to trwało. Test czeka co najmniej 10 sekund, a przy dłuższym limicie 5 sekund ponad niego. Jeśli odpowiedź przekroczyła limit, wynik to zaznacza: na czacie taka odpowiedź liczyłaby się jako brak odpowiedzi.
 
 Jeśli test się nie uda, zobacz [Rozwiązywanie problemów](#troubleshooting).
 
-Model decyzyjny ma te pola. Kliknij model w panelu, żeby otworzyć **Edytuj model**, albo kliknij zębatkę w wierszu **Decyzje** w sekcji **Domyślne**, żeby otworzyć **Ustawienia decyzji** bieżącego modelu decyzyjnego:
+Model decyzyjny ma te pola. Kliknij model w panelu, żeby otworzyć **Edytuj model**, albo kliknij zębatkę **Ustawienia decyzji** bieżącego modelu decyzyjnego:
 
 | Pole | Działanie |
 | --- | --- |
@@ -158,7 +158,7 @@ TypeSafe wysyła żądania do `https://api.typesafe.ai`. Jego pole **Base URL** 
 
 NanoGPT udostępnia własne modele decyzyjne, takie jak Jev Latest, i odpowiada przez swoje Decisions API z użyciem twojego klucza NanoGPT. Część obejmuje subskrypcja NanoGPT; pozostałe obciążają saldo.
 
-1. Połącz NanoGPT jak zwykle. W oknie **Dodaj** jest też na liście typu **Decyzje**.
+1. Połącz NanoGPT jak zwykle. W oknie **Nowe połączenie** jest też na liście w zakładce **Decyzje**.
 2. Pod **Znaleziono u dostawcy NanoGPT – użyj do:** zaznacz **Decyzje**. Marinara wybiera model decyzyjny objęty twoim planem, w pierwszej kolejności Jev Latest.
 3. Żeby wybrać inny, kliknij **⋯** na koncie NanoGPT, kliknij **Dodaj model**, a potem zakładkę **Decyzja**. Pokazuje tylko modele decyzyjne. Plakietka **Plan** oznacza modele w twojej subskrypcji. Wybierz jeden i kliknij **Testuj decyzję**.
 
@@ -178,7 +178,7 @@ Na koncie OpenRouter poniżej, pod **Modele czatu**, pojawiają się modele czat
 
 Konto dodane przed tą wersją może początkowo nie pokazywać **Modele decyzyjne**, bo jego zapisana lista modeli pochodzi sprzed ich wprowadzenia. Kliknij przycisk odświeżania w oknie wyboru albo poczekaj: Marinara odświeża zapisane listy modeli raz dziennie.
 
-Osobne konto decyzyjne **OpenRouter** utworzone w oknie **Dodaj** nadal działa. Odpytuje to samo API własnym kluczem.
+Osobne konto decyzyjne **OpenRouter** utworzone w oknie **Nowe połączenie** nadal działa. Odpytuje to samo API własnym kluczem.
 
 Niektóre usługi hostowane czasem odpowiadają wolniej niż w 1,5 sekundy, przez co decyzje wyglądają na losowo zepsute. Przetestuj kilka razy i ustaw limit powyżej najwolniejszej odpowiedzi. Stwierdzenia sprawdzane przed odpowiedzią, takie jak decyzje presetu albo pytanie aktywacyjne agenta działającego przed odpowiedzią, mogą wstrzymać odpowiedź każde nawet na cały ten czas.
 
@@ -295,7 +295,7 @@ Każdy model może odpowiedzieć błędnie, a poprawne odpowiedzi tak mogą wypa
 
 | Model | Pobieranie | Odczytuje | Języki | Działa na |
 | --- | --- | --- | --- | --- |
-| **JevK5 4B** | Około 2,7 GB | Tekst | Angielski | Prawie każdy komputer: grafika NVIDIA, AMD, Intel lub Apple albo sam procesor. Używa tego samego środowiska uruchomieniowego co model wbudowany. |
+| **JevK5 4B** | Około 2,7 GB | Tekst | Angielski | Prawie każdy komputer: grafika NVIDIA, AMD, Intel lub Apple albo sam procesor. Używa tego samego środowiska uruchomieniowego co Sidecar. |
 | **JevK5 2B** | Około 2 GB | Tekst | Angielski | Tak jak 4B. Szybszy na procesorze lub małej karcie graficznej, nieco mniej dokładny. |
 | **Liquid d1 3B** | Około 2,3 GB | Tekst, obrazy | 16, w tym japoński, chiński, koreański, niemiecki, hiszpański i rosyjski | Prawie każdy komputer. Dobry wybór do czatów w językach innych niż angielski. Bezpłatny dla osób prywatnych i firm o rocznych przychodach poniżej 10 milionów dolarów. |
 | **Valen-Decision 1.5 4B** | Około 5,8 GB | Tekst, obrazy | 8 sprawdzonych | System Linux z 64-bitowym procesorem Intel lub AMD, tylko na procesorze. |
@@ -311,10 +311,10 @@ Zanim cokolwiek zostanie pobrane, Marinara sprawdza, czy twój komputer może ur
 
 ### Instalacja modelu
 
-1. Otwórz **Biblioteka → Połączenia**. W sekcji **Na tym urządzeniu** kliknij **Model wbudowany (decyzje)**. Możesz też przejść przez **Nowe połączenie → Model wbudowany**.
+1. Otwórz **Biblioteka → Połączenia**. W sekcji **Na tym urządzeniu** kliknij **Decyzje**. Jeśli tej pozycji nie widać, najpierw kliknij **Jeszcze … na tym urządzeniu**.
 2. Wybierz model na liście **Model**. Pod nią znajdziesz jego opis, następnie **Odpowiedzi** i **Odczytuje** (zobacz [Co podaje strona modelu](#what-a-model-page-lists)), języki i licencje.
 3. Kliknij **Pobierz** z nazwą i rozmiarem modelu. Potwierdź rozmiar, ocenę sprzętu i licencje. Wcześniej nic nie jest pobierane.
-4. Kliknij **Używaj do Decyzji** albo wybierz **Model wbudowany (decyzje)** w wierszu **Decyzje** w sekcji **Domyślne**.
+4. Kliknij **Używaj do Decyzji** albo wybierz **Model wbudowany (decyzje)** dla zadania **Decyzje** na stronie **Zadania**.
 
 Po uruchomieniu modelu jego strona pokazuje też **Na tym komputerze** z czasem, jaki zajęło mu przetworzenie kilku tur czatu, obrazu i klipu, jeśli je odczytuje. Te czasy pochodzą z twojego komputera, więc mówią, o ile wolniejsze staje się stwierdzenie, gdy żąda obrazu.
 
@@ -354,5 +354,5 @@ Jego prawdopodobieństwa są skalibrowane, więc pasuje do niego domyślny próg
 - [Tworzenie własnych agentów](../agents/custom-agents.md)
 - [Prompty warunkowe](../prompts/conditional-prompts.md)
 - [Czaty grupowe](../chats/group-chats.md)
-- [Konfiguracja modelu wbudowanego](local-model.md)
+- [Konfiguracja Sidecar](local-model.md)
 - [Łączenie z dostawcą AI](connecting-to-a-provider.md)

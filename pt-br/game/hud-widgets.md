@@ -2,7 +2,7 @@
 
 Os widgets do HUD são pequenos painéis nas bordas esquerda e direita da tela do jogo. Eles acompanham coisas como uma barra de vida, um contador de ouro ou o nível de confiança de um aliado. HUD quer dizer heads-up display. Cada jogo tem os próprios widgets, separados dos trackers do HUD do Roleplay (veja [HUD e trackers do Roleplay](../roleplay/hud-and-trackers.md)).
 
-Um jogo pode ter no máximo 4 widgets no total, divididos entre os lados esquerdo e direito como você quiser. Os widgets só são usados quando **Custom HUD Widgets** (widgets personalizados do HUD) está ativado no jogo. Essa opção vem ativada por padrão no assistente de configuração. O Game Master (GM) então monta um conjunto inicial enquanto cria o seu mundo.
+Um jogo pode ter no máximo 4 widgets no total, divididos entre os lados esquerdo e direito como você quiser. Os widgets só são usados quando **Custom HUD Widgets** (widgets personalizados do HUD) está ativado no jogo. Essa opção vem ativada por padrão na página de configuração (em **Mais opções → Recursos**). O Game Master (GM) então monta um conjunto inicial enquanto cria o seu mundo.
 
 ## Tipos de widget
 
@@ -56,23 +56,23 @@ No celular, os widgets aparecem como pequenas pastilhas, e não como painéis in
 
 Você mesmo pode criar os widgets em vez de deixar o GM criá-los. Abra o editor manual em um destes lugares:
 
-- No assistente de configuração: ative **Custom HUD Widgets** e depois ative **Build Widget Setup** (montar a configuração de widgets). O editor aparece logo abaixo.
-- Em um jogo já existente: abra **Chat Settings** (configurações do chat) e depois a seção **Widgets**.
+- Na página de configuração, em **Mais opções → Recursos**: ative **Custom HUD Widgets** e depois ative **Build Widget Setup** (montar a configuração de widgets). O editor aparece logo abaixo.
+- Em um jogo já existente: abra **Configurações do chat** e depois a seção **Widgets**.
 
 1. Escolha um tipo de widget no menu suspenso e aperte **Add** (adicionar).
 2. Defina o **Icon** (um símbolo curto ou emoji), o **Label**, o **Type**, o **Side** (**Left HUD** ou **Right HUD**) e o **Accent** (a cor).
 3. Preencha os campos daquele tipo: uma barra usa **Value** e **Max**, um contador usa **Count**, uma grade de inventário usa **Slots** e **Contents**, e um cronômetro usa **Seconds** e **Running**.
-4. Em **Chat Settings**, aperte **Save Widgets** (salvar os widgets) para aplicar as mudanças. **Reset** desfaz as edições não salvas.
+4. Em **Configurações do chat**, aperte **Salvar os widgets** para aplicar as mudanças. **Reset** desfaz as edições não salvas.
 
 O editor mostra quantos dos 4 widgets permitidos você já usou.
 
 ## Compartilhar widgets com a importação e a exportação
 
-Você pode salvar um layout de widgets em um arquivo e carregá-lo em outro jogo. O assistente de configuração e a seção **Widgets** de **Chat Settings** têm esses botões.
+Você pode salvar um layout de widgets em um arquivo e carregá-lo em outro jogo. A página de configuração e a seção **Widgets** de **Configurações do chat** têm esses botões.
 
 1. Aperte **Export Widgets** (exportar os widgets) para baixar os seus widgets como um arquivo JSON (um formato de dados em texto simples).
 2. Em outro jogo, aperte **Import Widgets** (importar os widgets) e escolha esse arquivo.
-3. Em **Chat Settings**, aperte **Save Widgets** para que os widgets carregados sejam aplicados.
+3. Em **Configurações do chat**, aperte **Salvar os widgets** para que os widgets carregados sejam aplicados.
 
 ## Guias relacionados
 

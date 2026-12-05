@@ -2,8 +2,6 @@
 
 Zapisz czat do pliku, udostępnij go jako czytelną opowieść albo wczytaj z powrotem plik czatu z aplikacji Marinara Engine lub z aplikacji SillyTavern (innego programu do czatów roleplay). Wyeksportować można jeden czat, część czatu albo wiele czatów naraz.
 
-<a id="file-formats-you-will-see"></a>
-
 ## Formaty plików, które zobaczysz
 
 | Format | Co to jest | Da się go zaimportować z powrotem? |
@@ -15,17 +13,17 @@ Zapisz czat do pliku, udostępnij go jako czytelną opowieść albo wczytaj z po
 
 Pliki **Markdown** i **Story** pomijają wiadomości systemowe oraz wiadomości ukryte przed tobą. Import czatu przyjmuje wyłącznie pliki `.jsonl`, więc jeśli czat ma się dać później zaimportować, wyeksportuj go jako **JSONL**.
 
-Plik **JSONL** pomija kilka adresów zapisanych razem z czatem: webhook kopii czatu w serwisie Discord, adres DeepLX, klucz DeepL i adres Intiface. Import również nigdy ich nie przenosi. Jeśli z nich korzystasz, wpisz je ponownie w **Chat Settings** (ustawienia czatu) zaimportowanego czatu.
+Plik **JSONL** pomija kilka adresów zapisanych razem z czatem: webhook kopii czatu w serwisie Discord, adres DeepLX, klucz DeepL i adres Intiface. Import również nigdy ich nie przenosi. Jeśli z nich korzystasz, wpisz je ponownie w panelu **Ustawienia czatu** zaimportowanego czatu.
+
+Plik **JSONL** z całym czatem zachowuje też pamięć czatu: wspomnienia Memory Recall z dowolnego czatu, a w czacie Roleplay również podsumowania scen, wspomnienia i ustawienia Advanced Memory. Zaimportowany czat zachowuje je w tej lub innej instalacji. Postacie są dopasowywane najpierw po identyfikatorze, a potem po imieniu. Plik nie zawiera wektorów wyszukiwania, więc źródło embeddingów odbudowuje je w tle po imporcie. Advanced Memory przywołuje swoje sceny od pierwszej odpowiedzi, a wspomnienia Memory Recall są przywoływane po zbudowaniu ich wektorów. Eksport zakresu pomija pamięć.
 
 ## Eksport pojedynczego czatu
 
 1. Otwórz czat.
-2. Otwórz **Chat Settings** i rozwiń sekcję **Chat Branches** (gałęzie czatu) pod **Chat Name**. Przyciski eksportu są w tej sekcji nawet wtedy, gdy czat ma tylko jedną gałąź.
+2. Otwórz **Ustawienia czatu** i rozwiń sekcję **Chat Branches** (gałęzie czatu) pod polem **Nazwa czatu**. Przyciski eksportu są w tej sekcji nawet wtedy, gdy czat ma tylko jedną gałąź.
 3. Dotknij przycisku **JSONL**, **Text**, **Markdown** lub **Story**.
 
 Przeglądarka pobiera plik. Zawiera on gałąź, którą właśnie oglądasz, razem z jej wiadomościami.
-
-<a id="export-part-of-a-chat"></a>
 
 ## Eksport części czatu
 
@@ -40,7 +38,7 @@ Marinara eksportuje wszystkie wiadomości od pierwszej do ostatniej z wybranych.
 
 ## Eksport wielu czatów naraz
 
-1. Na pasku bocznym **Czaty** kliknij zakładkę wybranego trybu: **Convo**, **Roleplay** albo **Game**. Każda zakładka eksportuje tylko własne czaty.
+1. Na pasku bocznym **Czaty** kliknij zakładkę wybranego trybu: **Conversation**, **Roleplay** albo **Game**. Każda zakładka eksportuje tylko własne czaty.
 2. Kliknij **Zaznacz czaty** (znak zaznaczenia) u góry paska bocznego.
 3. Kliknij każdy czat, który chcesz uwzględnić. Na dole pasek pokazuje licznik, na przykład "3 selected".
 4. Kliknij **Export** (eksport) na tym pasku.
@@ -58,14 +56,14 @@ W ten sposób z pliku `.jsonl` zapisanego w aplikacji Marinara Engine lub wyeksp
 
 Pojawia się komunikat "Imported N messages", a Marinara otwiera nowy czat. Więcej o plikach z aplikacji SillyTavern znajdziesz w przewodniku [Importowanie z SillyTavern](../data/importing-from-sillytavern.md).
 
-Jeśli to nie zadziałało: na dole ekranu pojawia się mały komunikat **Import failed** (import nie powiódł się) z przyczyną. Sprawdź, czy nazwa pliku kończy się na `.jsonl`.
+Jeśli to nie zadziałało: na dole ekranu pojawia się mały komunikat **Import failed** (import nie powiódł się) z przyczyną. Sprawdź, czy nazwa pliku kończy się na `.jsonl`. Plik, który nie jest czatem (na przykład karta postaci lub preset), zostaje odrzucony z komunikatem `That file isn't a chat.` i nic nie jest importowane.
 
 ## Import czatu jako nowej gałęzi
 
 W ten sposób plik `.jsonl` trafia do istniejącego czatu jako nowa gałąź. Zobacz [Gałęzie czatu](branches.md).
 
 1. Otwórz czat, do którego ma trafić gałąź.
-2. Otwórz **Chat Settings**, rozwiń sekcję **Chat Branches** i kliknij **Import**.
+2. Otwórz **Ustawienia czatu**, rozwiń sekcję **Chat Branches** i kliknij **Import**.
 3. Wskaż plik `.jsonl`.
 
 Pojawia się komunikat "Imported N messages as a new branch". Gałąź przejmuje z otwartego czatu postacie, personę, połączenie i preset promptu.

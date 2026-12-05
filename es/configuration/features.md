@@ -1,6 +1,6 @@
 # Interruptores de funciones
 
-Algunos comportamientos del servidor son opcionales. Todos los interruptores empiezan desactivados, así que un servidor donde nadie los activa funciona igual que antes. Están en distintos lugares de **Settings** (Configuración):
+Algunos comportamientos del servidor son opcionales. Todos los interruptores empiezan desactivados excepto **Recuperar mensajes de chat eliminados**, que empieza activado para que puedas recuperar un mensaje eliminado con **Deshacer**. Están en distintos lugares de **Configuración**:
 
 - **Stable lorebook picks** (Selecciones estables del lorebook), **Lorebook activation stats** (Estadísticas de activación del lorebook) y **Vectors on for new lorebooks** (Vectores activado para los lorebooks nuevos): **Settings → Advanced → Lorebooks** (Configuración → Avanzado → Lorebooks).
 - **Retry failed provider calls** (Reintentar llamadas fallidas al proveedor): **Settings → Advanced → Timeouts & Retries** (Configuración → Avanzado → Tiempos de espera y reintentos).
@@ -19,8 +19,9 @@ Los cambios se aplican de inmediato. No hace falta reiniciar el servidor ni reca
 | **Stable lorebook picks** (selecciones estables del lorebook) | `stableLorebookGroupPicks` | Desactivado | `LOREBOOK_STABLE_GROUP_WINNERS` |
 | **Retry failed provider calls** (reintentar llamadas fallidas al proveedor) | `providerRetry` | Desactivado | `PROVIDER_RETRY_TRANSIENT_ERRORS` |
 | **Lorebook activation stats** (estadísticas de activación del lorebook) | `usageAndActivationStats` | Desactivado | ninguna |
-| **Recover deleted chat messages** (recuperar mensajes de chat eliminados) | `messageTrash` | Desactivado | ninguna |
+| **Recover deleted chat messages** (recuperar mensajes de chat eliminados) | `messageTrash` | Activado | ninguna |
 | **Vectors on for new lorebooks** | `newLorebookVectors` | Desactivado | `LOREBOOK_NEW_BOOK_VECTORS` |
+| **Shuffle ponderado** | `weightedShuffle` | Desactivado | ninguna |
 
 Buscar el nombre de un interruptor en los ajustes te lleva hasta él.
 
@@ -28,7 +29,7 @@ Buscar el nombre de un interruptor en los ajustes te lleva hasta él.
 
 ## Dónde se guardan los ajustes
 
-Todos los interruptores se guardan juntos en el ajuste de la app `features`, un objeto JSON de booleanos. Solo se guardan valores distintos del predeterminado. Una clave ausente, un objeto vacío o un valor ilegible significan el valor inicial: todos desactivados.
+Todos los interruptores se guardan juntos en el ajuste de la app `features`, un objeto JSON de booleanos. Solo se guardan valores distintos del predeterminado. Una clave ausente, un objeto vacío o un valor ilegible significan el valor inicial: todos desactivados excepto **Recuperar mensajes de chat eliminados**.
 
 El servidor mantiene una copia en memoria, así que comprobarlos no añade lecturas en rutas frecuentes como llamadas a proveedores y escaneos de lorebooks. Guardar desde Settings, o cualquier otra escritura en la fila `features`, actualiza esa copia inmediatamente.
 
@@ -74,7 +75,7 @@ Desactivado: no se registra nada, y el editor del lorebook oculta sus estadísti
 
 Clave: `messageTrash`. Sin variable de entorno.
 
-Activado: los mensajes de chat eliminados van a la pestaña **Trash** (Papelera) de la búsqueda del chat. Usa **Restore** (Restaurar) allí dentro de un plazo de 30 días; después se eliminan para siempre. Los mensajes de Game y las eliminaciones por reversión siguen siendo permanentes.
+Activado (el valor predeterminado): los mensajes de chat eliminados van a la pestaña **Papelera** de la búsqueda del chat, y el aviso **Mensaje movido a la papelera** ofrece **Deshacer**. Usa **Restaurar** en la pestaña Papelera dentro de un plazo de 30 días; después se eliminan para siempre. Los mensajes de Game y las eliminaciones por reversión siguen siendo permanentes.
 
 Desactivado: los mensajes eliminados se borran de inmediato.
 
@@ -88,13 +89,21 @@ Desactivado: un lorebook nuevo empieza con **Vectors** desactivado. Las palabras
 
 Solo decide el valor inicial de los lorebooks creados sin uno: **Create lorebook** (Crear lorebook), que muestra el interruptor para que puedas cambiarlo para ese libro, las importaciones cuyo archivo no tiene un ajuste propio y los libros creados por Game Mode o Lorebook Keeper. Los lorebooks existentes conservan su propio ajuste. Los lorebooks que crea Professor Mari ya empiezan con **Vectors** activado.
 
+### Shuffle ponderado
+
+Clave: `weightedShuffle`. Sin variable de entorno.
+
+Activado: cada modelo del grupo de Shuffle tiene un peso, y los modelos con más peso se eligen con mayor frecuencia. Los campos de peso aparecen junto a los modelos en la lista de Shuffle del selector de modelos de un chat. Consulta [Elegir algunos modelos con mayor frecuencia](../connections/organizing-connections.md#pick-some-models-more-often).
+
+Desactivado: todos los modelos del grupo tienen la misma probabilidad, como antes. Se conservan los pesos guardados.
+
 <a id="precedence"></a>
 
 ## Prioridad
 
 1. **Variable de entorno.** Cuando está definida, prevalece sobre el interruptor guardado tanto para activarlo como para desactivarlo. Settings muestra el interruptor bloqueado con el nombre de la variable. Un valor vacío cuenta como no definido.
 2. **Interruptor guardado.** El valor guardado en Settings > Advanced > Lorebooks.
-3. **Valor predeterminado.** Desactivado.
+3. **Valor predeterminado.** Desactivado, excepto **Recuperar mensajes de chat eliminados**, que está activado.
 
 | Variable | Controla | Valores |
 | --- | --- | --- |

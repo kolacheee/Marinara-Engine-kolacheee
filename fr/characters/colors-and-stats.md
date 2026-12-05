@@ -30,7 +30,7 @@ Règle chaque couleur avec le champ de couleur, ou saisis une valeur :
 linear-gradient(90deg, #f59e0b, #ef4444)
 ```
 
-L'onglet **Colors** d'un personnage contient aussi **Name Aliases** (alias du nom). Saisis d'autres noms ou surnoms, séparés par des virgules, par exemple `Clark Kent, Kal-El, Mr. Kent`. Ils prennent la couleur du nom du personnage quand ils apparaissent dans les messages du chat. Le nom principal est toujours inclus. Active cette option chat par chat dans **Chat Settings → Characters** (réglages du chat → personnages).
+Les **Autres noms** (surnoms, noms complets ou titres, par exemple `Clark Kent, Kal-El, Mr. Kent`) se trouvent dans l'onglet **Métadonnées**, sous **Nom**. Dans les chats Roleplay, ils prennent la couleur du nom dans les messages, comme le nom principal. Active cette option chat par chat : **Colorer les noms des personnages dans le texte** dans **Réglages du chat → Personnages**, et **Colorer le nom du persona dans le texte** dans **Réglages du chat → Persona**.
 
 Pour changer la transparence, utilise **Settings → Roleplay → Roleplay Messages → Roleplay Messages Background Opacity** (Paramètres → Roleplay → Messages Roleplay → Opacité de l'arrière-plan des messages Roleplay).
 
@@ -40,11 +40,10 @@ Avec **Apply preset colors** (appliquer les couleurs du preset) activé, une cou
 
 Les points d'accroche d'arrière-plan des thèmes personnalisés et le CSS de fiche peuvent toujours prendre le pas sur le style des bulles de l'application.
 
-<a id="where-your-colors-show"></a>
-
 ### Où tes couleurs apparaissent
 
 - La couleur du nom colore le nom affiché dans les messages du chat. Pour un personnage, elle colore aussi le nom dans la liste des chats. Pour un persona, elle colore aussi le nom dans les sélecteurs de persona.
+- Un persona sans image affiche partout son initiale sur une même couleur : celle de son nom s'il en a une, sinon une couleur choisie pour ce persona qui ne change jamais. Ses messages de chat, sa ligne dans **Réglages du chat → Persona**, le bouton de persona près de la zone de saisie, l'aperçu **Couleurs** et sa fiche dans **Bibliothèque → Personas** utilisent tous la même couleur. Définis une **Couleur d'affichage du nom** pour la choisir toi-même.
 - La couleur des dialogues colore le texte placé entre guillemets de dialogue, avec les guillemets droits comme avec les autres styles de guillemets. Tu peux aussi mettre ce texte en gras dans **Settings** (Paramètres). Les chats Conversation ne l'utilisent pas.
 - La couleur de la bulle définit l'arrière-plan des bulles de message de ce personnage ou de ce persona dans les chats Roleplay. Les chats Conversation et Game ne l'utilisent pas.
 
@@ -74,8 +73,6 @@ L'onglet **Stats** d'un persona contient deux blocs distincts, chacun avec son p
 - Les **Persona Status Bars** (barres d'état du persona), activées avec **Enable Persona Stats** (activer les caractéristiques du persona), suivent les besoins physiques et mentaux. Les barres de départ sont Satiety, Energy, Hygiene et Mood, chacune à 100 sur 100. Sous **Status Bars** (barres d'état), chaque barre a un nom, une valeur actuelle, un maximum et une couleur. Clique sur **Add** pour en créer une et sur le X pour en supprimer une.
 - **Enable Roleplay Stats** (Activer les Caractéristiques de Roleplay) fonctionne comme sur une fiche de personnage. Il donne à ton persona des **Pools** (au départ HP et MP à 100 sur 100) et des **Attributes** (au départ STR, DEX, CON, INT, WIS et CHA à 10).
 
-<a id="mrpg-picks-on-a-card"></a>
-
 ### Choix MRPG sur une fiche
 
 Les deux onglets **Stats** ont une section **Game Mode** avec un bloc **MRPG**, pour les parties utilisant les classes MRPG (toutes les nouvelles parties). Chaque partie tire à nouveau les caractéristiques MRPG de chaque personnage : la fiche ne contient donc aucun nombre, seulement trois choix. Un assistant les demande un par un :
@@ -89,8 +86,6 @@ Chaque choix est conservé dès que tu le fais, et **Back** (retour), **Next** (
 
 Les choix forts et faibles orientent la progression cachée du personnage dans chaque partie. Son arbre frère vient de son tempérament dans la partie, pas de la fiche. Voir [Game Mode : classes MRPG](../game/mrpg-classes.md#choose-a-characters-trees).
 
-<a id="game-mode-icon"></a>
-
 Les **Caractéristiques de Roleplay** sous le bloc sont les réserves et les attributs décrits plus haut. Les chats Roleplay et les parties Legacy les utilisent. Une partie MRPG utilise le bloc MRPG à la place et ne crée jamais de fiche à partir de ces caractéristiques.
 
 ### Icône de Game Mode
@@ -102,8 +97,6 @@ Les deux onglets **Stats** ont un bloc **Game Mode Icon** (icône de Game Mode).
 - **Initials** : affiche toujours les initiales, même avec un avatar.
 
 La même image s'affiche pour ce personnage dans les autres styles de combat. Si tu supprimes l'image choisie de la galerie, le bloc le signale. Choisis-en une autre ou reviens à **Avatar**.
-
-<a id="ruleset-sheets"></a>
 
 ### Fiches d'ensembles de règles
 
@@ -125,8 +118,6 @@ Certains ensembles de règles fournissent des sorts, des attaques et des capacit
 Une fiche pour un ensemble de règles que tu n'as pas installé est conservée. Elle s'affiche sur une seule ligne avec un bouton **Remove** (retirer), n'est jamais envoyée à l'IA, redevient modifiable quand tu installes cet ensemble de règles et accompagne la fiche de personnage quand tu l'exportes. Une fiche pour un ensemble de règles installé que cette version ne sait pas lire, par exemple une fiche enregistrée par une version plus récente, est elle aussi conservée telle quelle. Son entrée ne propose que **Remove this sheet** (retirer cette fiche) : une nouvelle fiche ne peut donc jamais l'écraser par accident. Chaque fiche est limitée à 64 Ko.
 
 Les fiches d'ensembles de règles sont indépendantes de **Enable Roleplay Stats** (Activer les Caractéristiques de Roleplay). Une partie sur les règles propres à Marinara les ignore. Une partie sur un ensemble de règles utilise la fiche à la place des Attributes ci-dessus pour ses tests.
-
-<a id="how-agents-update-your-stats"></a>
 
 ## Comment les agents mettent à jour tes caractéristiques
 

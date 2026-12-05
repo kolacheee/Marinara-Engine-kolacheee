@@ -6,14 +6,14 @@
 
 ## 开启 HUD
 
-1. 用聊天里的滑块按钮打开 **Chat Settings**(聊天设置)。
-2. 进入 **Agents**(智能体)，开启 **Enable Agents**(启用智能体)。
+1. 打开右上角的 **Chat settings**(聊天设置)。
+2. 进入 **Agents**(智能体)，开启 **Enable agents**(启用智能体)。
 3. 从开关下方的列表里添加智能体。想要一个基础的 HUD，先添加 **World State**。想要更多，再添加 **Persona Stats**、**Character Tracker** 或 **Quest Tracker**。
 4. 发送一条消息。
 
 回复之后，追踪器就会出现。手机上会看到 **World State** 按钮。电脑上会看到 **Tracker Panel**(追踪器面板) 或 **Trackers** 窗口（见下文）。小组件表格列出了每个小组件由哪个智能体提供。
 
-如果没有成功：一个追踪器智能体都没开的话，HUD 不会显示任何小组件。检查 **Enable Agents** 是否开启。
+如果没有成功：一个追踪器智能体都没开的话，HUD 不会显示任何小组件。检查 **Enable agents** 是否开启。
 
 ## HUD 出现在哪里
 
@@ -21,7 +21,7 @@
 
 电脑上，同样的追踪器会出现在下面两个位置之一：
 
-- **Tracker Panel**：消息旁边的侧边面板，默认开启。**Chat Settings** 标题栏里的骰子按钮用来开关它。
+- **Tracker Panel**：消息旁边的侧边面板，默认开启。**Chat settings** 标题栏里的骰子按钮用来开关它。
 - **Trackers** 窗口：一个可以移动的窗口，Tracker Panel 关闭时由它来放追踪器。
 
 两者同一时间只会用一个。见 [Tracker Panel](#the-tracker-panel) 和 [Trackers 窗口](#the-trackers-window)。
@@ -79,7 +79,7 @@
 
 想让追踪器现在就更新，而不是等下一条消息，点击它里面的圆形箭头按钮。它只针对最新的回合重跑这一个追踪器。提示文字会写明是哪个追踪器，比如 **Re-run world state tracker only**。
 
-想让某个追踪器只在你要求时运行，打开 **Chat Settings → Agents → Trackers Control**(聊天设置 → 智能体 → 追踪器控制)，在 **Individual tracker schedule**(单独的追踪器运行计划) 下开启这个追踪器。手动追踪器不会在每次回复之后运行。原先开着旧版 **Manual Trackers**(手动追踪器) 开关的聊天，会在那里显示所有追踪器都已开启。
+想让某个追踪器只在你要求时运行，打开 **Chat settings → Agents → Trackers Control**(聊天设置 → 智能体 → 追踪器控制)，在 **Individual tracker schedule**(单独的追踪器运行计划) 下开启这个追踪器。手动追踪器不会在每次回复之后运行。原先开着旧版 **Manual Trackers**(手动追踪器) 开关的聊天，会在那里显示所有追踪器都已开启。
 
 只要至少有一个手动追踪器，就会出现一个刷新按钮：手机上在 HUD 行里，电脑上在 Trackers 窗口标题旁。点它可以为当前回合运行这些手动追踪器。
 
@@ -99,7 +99,7 @@
 - **Lock**：阻止移动或调整大小，也把它的按钮固定在原位。按钮仍可打开窗口。
 - **Close**：把窗口缩成可以移动的 **Trackers** 按钮。
 
-Chat Settings 里的 **Reset View**(重置视图) 会清除保存的排列，再根据可用空间选择初始的窗口或按钮。
+Chat settings 里的 **Reset view**(重置视图) 会清除保存的排列，再根据可用空间选择初始的窗口或按钮。
 
 每个追踪器都有一个可折叠的区域。点击标题会收起，只留下一个小预览；再点一次就展开。Marinara 会记住你收起了哪些。
 
@@ -111,7 +111,7 @@ Chat Settings 里的 **Reset View**(重置视图) 会清除保存的排列，再
 
 **Tracker Panel** 是一块更大的侧边面板，显示的数据相同。它还会显示角色肖像和想法。
 
-1. 打开 **Chat Settings**。
+1. 打开 **Chat settings**。
 2. 点击标题栏里固定和锁定按钮旁的 **Tracker Panel** 按钮（骰子）。面板开启期间，按钮保持高亮。
 3. 再点一次即可隐藏面板。电脑上，追踪器随后显示在 Trackers 窗口里。
 

@@ -7,11 +7,11 @@ Professor Mari to wbudowana asystentka na ekranie głównym. Wyjaśnia działani
 1. Przejdź na ekran główny. Pojawia się on wtedy, gdy żaden czat nie jest otwarty.
 2. Kliknij **Zapytaj Professor Mari** w widgecie **Professor Mari** albo kliknij **Profesor** u góry ekranu głównego.
 
-Otworzy się w osobnej zakładce. Możesz do niej dotrzeć też z każdego ekranu: naciśnij <kbd>Ctrl</kbd>+<kbd>K</kbd>, wpisz pytanie i wybierz **Zapytaj Professor Mari**, naciśnij <kbd>Ctrl</kbd>+<kbd>J</kbd> (<kbd>⌘</kbd>+<kbd>J</kbd> na Macu), żeby otworzyć jej wyskakujące okno, albo na telefonie dotknij tytułu na górnym pasku. Jej nagłówek pokazuje **Gotowa do pomocy**, kiedy czeka, i **Pracuję nad tym...**, kiedy pracuje.
+Otworzy się w osobnej zakładce. Możesz do niej dotrzeć też z każdego ekranu: naciśnij <kbd>Ctrl</kbd>+<kbd>K</kbd>, wpisz pytanie i wybierz **Zapytaj Professor Mari: "…"** (wiersz powtarza wpisany tekst), naciśnij <kbd>Ctrl</kbd>+<kbd>J</kbd> (<kbd>⌘</kbd>+<kbd>J</kbd> na Macu), żeby otworzyć jej wyskakujące okno, albo na telefonie dotknij tytułu na górnym pasku. Jej nagłówek pokazuje **Gotowa do pomocy**, kiedy czeka, i **Pracuję nad tym...**, kiedy pracuje.
 
 Wpisz wiadomość zwykłym językiem i naciśnij <kbd>Enter</kbd>. <kbd>Shift</kbd>+<kbd>Enter</kbd> dodaje nową linię. Jeśli w jej ustawieniach wyłączysz **Enter sends to Professor Mari** (wysyłanie do Professor Mari klawiszem Enter), <kbd>Enter</kbd> doda nową linię, a wiadomość wyśle <kbd>Ctrl</kbd>+<kbd>Enter</kbd> albo przycisk Wyślij. Przełącznik jest zapisywany osobno na każdym urządzeniu, więc możesz go wyłączyć na telefonie i zostawić włączony na komputerze. Pierwsza wiadomość odblokowuje osiągnięcie **Hello World**.
 
-Wszystkie jej ustawienia są w **Ustawienia → Ogólne → Professor Mari → Otwórz** albo pod ikoną zębatki w wyszukiwarce Search. Na komputerze rozmiar jej okna zmieniają suwaki **Height** (wysokość) i **Width** (szerokość) w sekcji **Professor Mari window** (okno Professor Mari). Na telefonie jej okno wypełnia cały ekran.
+Wszystkie jej ustawienia są w **Ustawienia → Ogólne → Professor Mari** albo pod ikoną zębatki w wyszukiwarce Search. Na komputerze rozmiar jej okna zmieniają suwaki **Height** (wysokość) i **Width** (szerokość) w sekcji **Professor Mari window** (okno Professor Mari). Na telefonie jej okno wypełnia cały ekran.
 
 ## Tworzenie postaci z Mari
 
@@ -33,7 +33,7 @@ Zanim coś edytuje, najpierw to czyta, a gdy prośba jest niejasna, dopytuje.
 
 - Wyjaśnienie ustawienia, trybu albo pojęcia.
 - Utworzenie lub edycja postaci, persony albo lorebooka. Karta postaci nadaje AI imię, osobowość i sposób mówienia. Persona to karta postaci, która reprezentuje ciebie. Lorebook to zbiór faktów o świecie, które AI czyta, gdy w rozmowie padną ich słowa kluczowe.
-- Napisanie onboardingu postaci (zobacz [Interaktywny onboarding](../characters/interactive-onboarding.md)) i wypełnienie [arkusza zestawu zasad](../characters/colors-and-stats.md#ruleset-sheets) dla zainstalowanego zestawu zasad Game Mode. Gdy wartość nie pasuje do zestawu zasad, zmiana asystentki zostaje odrzucona z podaniem przyczyny.
+- Napisanie konfiguracji gracza dla postaci (zobacz [Konfiguracja gracza](../characters/interactive-onboarding.md)) i wypełnienie [arkusza zestawu zasad](../characters/colors-and-stats.md#ruleset-sheets) dla zainstalowanego zestawu zasad Game Mode. Gdy wartość nie pasuje do zestawu zasad, zmiana asystentki zostaje odrzucona z podaniem przyczyny.
 - Utworzenie lub edycja motywu, agenta, presetu promptu albo szkicu rozszerzenia Personal Extension. Szkic pozostaje wyłączony, dopóki nie przeczytasz jego kodu i nie zatwierdzisz go w **Biblioteka → Rozszerzenia**.
 - Edycja jednej sekcji presetu na miejscu, bez podmieniania całego presetu.
 - Porównanie agentów do pobrania i podpowiedź, które pasują do twojego celu. W trybie Workspace asystentka może przeczytać przegląd agenta i pobrać jego poradniki tematyczne, jeśli są dostępne. Zapytaj o konkretne zadanie, na przykład konfigurację awatara. Do instalacji kieruje cię do **Biblioteka → Agenci**. Zobacz [Agenci do pobrania: przegląd pakietów](../agents/built-in-agents.md).
@@ -51,8 +51,8 @@ Kiedy prośba zostawia otwarte prawdziwe decyzje, asystentka może zapytać na k
 Te miejsca otwierają asystentkę ze szkicem do edycji i małym kafelkiem **Context** (kontekst), czyli etykietą nad polem wiadomości, którą przed wysłaniem możesz usunąć:
 
 - Edytory **Character**, **Persona**, **Lorebook** i **Preset**.
-- Odpowiedzi w **FAQ**: **Ask Prof. Mari about this** (zapytaj o to Professor Mari).
-- Wyszukiwarka Search: wybierz wynik, a potem **Ask Prof. Mari**.
+- Odpowiedzi w **FAQ**: **Zapytaj o to Professor Mari**.
+- Wyszukiwarka Search: wybierz wynik, a potem **Zapytaj Professor Mari** (albo <kbd>Ctrl</kbd>+<kbd>Enter</kbd>).
 - Stany błędu, na przykład z przyciskiem **Try again** (ponowna próba): **Ask Professor Mari**.
 
 Asystentka nie dostaje całego elementu tylko dlatego, że masz otwarty jego edytor.
@@ -62,8 +62,8 @@ Asystentka nie dostaje całego elementu tylko dlatego, że masz otwarty jego edy
 Zanim zaczniesz: dodaj konto do generowania tekstu. Zobacz [Łączenie z dostawcą AI](../connections/connecting-to-a-provider.md).
 
 1. Kliknij przycisk połączenia obok spinacza. Pokazuje on nazwę jej konta albo **Select connection** (wybór połączenia), gdy żadne nie jest wybrane.
-2. Wybierz konto do generowania tekstu z listy **Connections**. Jeśli masz pobrany **Built-in model** (model wbudowany), pojawia się on tu również.
-3. Kliknij model na liście, żeby go użyć. Model zapisuje się w koncie, więc twoje inne czaty na tym koncie też się na niego przełączają. **Built-in model** nie ma listy modeli.
+2. Wybierz konto do generowania tekstu z listy **Connections**. Jeśli masz pobrany **Sidecar**, czyli model wbudowany, pojawia się on tu również, ale jest za mały, żeby dobrze sprawdzać się w jej zadaniach.
+3. Kliknij model na liście, żeby go użyć. Model zapisuje się w koncie, więc twoje inne czaty na tym koncie też się na niego przełączają. **Sidecar** nie ma listy modeli.
 
 Na telefonie dotknij konta, żeby go użyć, albo dotknij strzałki na końcu jego wiersza, żeby najpierw zobaczyć jego modele. Gdy nie ma jeszcze żadnych kont, lista pokazuje **Add a connection** (dodanie połączenia).
 
@@ -84,7 +84,7 @@ Karta należy do czatu, w którym asystentka wprowadziła zmianę. Usunięcie cz
 
 ### Zmiany, które czekają na ciebie
 
-Wstrzymana zmiana czeka, zamiast zostać zapisana. Pokazuje **Apply** (zastosowanie) i **Don't apply** (rezygnacja z zastosowania). Usunięcie pokazuje **Delete** (usunięcie) i **Put back** (przywrócenie). Zmiany są wstrzymywane w trybie Manual oraz przy plikach wrażliwych i zależnościach (zobacz [Wstrzymane zmiany plików i bibliotek](#held-changes-for-files-and-libraries)). Wyszukiwarka Search nie wyświetla jej zmian: otwórz asystentkę Professor Mari, żeby je zastosować albo cofnąć.
+Wstrzymana zmiana czeka, zamiast zostać zapisana. Pokazuje **Apply** (zastosowanie) i **Don't apply** (rezygnacja z zastosowania). Usunięcie pokazuje **Delete** (usunięcie) i **Put back** (przywrócenie). Zmiany są wstrzymywane w trybie **Zawsze najpierw pytaj** oraz przy plikach wrażliwych i zależnościach (zobacz [Wstrzymane zmiany plików i bibliotek](#held-changes-for-files-and-libraries)). Wyszukiwarka Search nie wyświetla jej zmian: otwórz asystentkę Professor Mari, żeby je zastosować albo cofnąć.
 
 Kiedy asystentka tworzy albo aktualizuje postać, personę, lorebook lub preset, wynik może pokazywać przycisk **Open**, który otwiera ten element. Zaktualizowany wynik może też pokazywać **Review** (przejrzyj), dopóki czeka przegląd.
 
@@ -175,6 +175,8 @@ Jej czaty są oddzielone od twojej zwykłej listy czatów.
 Długi czat z nią otwiera się na najnowszych wiadomościach. Przewiń w górę i kliknij **Pokaż starsze**, żeby wczytać wcześniejsze; twoje miejsce pozostaje bez zmian.
 
 Kliknij **New chat** albo wpisz `/new`, żeby zacząć od nowa. Bieżący czat zostaje najpierw zapisany, a aplikacja pokazuje **Professor Mari's previous chat was saved.**
+
+Przyciski **Pomóż mi to wypełnić** i **Zapytaj Professor Mari** w edytorze postaci lub persony otwierają osobny czat z asystentką dla tej karty. Za pierwszym razem jest to nowy czat; gdy ponownie zapytasz o tę samą kartę, wróci ten sam czat. Prośba dotycząca innej karty nigdy nie trafia do tego czatu.
 
 ## Funkcja Quick answers in Search
 

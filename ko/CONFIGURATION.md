@@ -4,8 +4,6 @@
 
 AI 계정, 캐릭터, 채팅 옵션은 앱 안에서 설정합니다. AI 계정을 추가하려면 [AI 제공자에 연결하기](connections/connecting-to-a-provider.md)를 참고하세요.
 
-<a id="edit-the-env-file"></a>
-
 ## .env 파일 편집하기
 
 Marinara는 처음 시작할 때 빈 `.env`를 만듭니다. 각 줄은 `KEY=value` 형식입니다. `#`으로 시작하는 줄은 주석입니다.
@@ -29,8 +27,6 @@ BASIC_AUTH_PASS=correct-horse-battery-staple
 
 서버는 어떤 방식으로 시작하든 `.env`를 읽습니다. 런처(`start.bat`, `start.sh`, `start-termux.sh`)는 여기에 더해 다른 기기가 접속할 수 있도록 `HOST=0.0.0.0`을 설정하고, 서버가 준비되면 브라우저를 엽니다. `AUTO_OPEN_BROWSER=false`로 설정하면 브라우저를 열지 않습니다. `pnpm start`만 실행하면 `HOST`를 설정하지 않는 한 서버는 이 컴퓨터에서 오는 연결만 받습니다.
 
-<a id="restart-or-hot-reload"></a>
-
 ## 재시작과 즉시 반영
 
 Marinara는 실행 중에 `.env`를 지켜봅니다. 대부분의 설정은 재시작 없이 거의 바로 적용됩니다. 변경할 때마다 로그에 `[env-watcher]` 줄이 남습니다. 감시를 시작할 수 없으면 서버는 30초마다 파일을 확인하고 로그에 그 사실을 남깁니다.
@@ -50,8 +46,6 @@ Marinara는 실행 중에 `.env`를 지켜봅니다. 대부분의 설정은 재�
 `AUTO_UPDATE_ENABLED`는 서버가 시작되기 전에 런처가 읽으므로, 바꾸면 다음 실행부터 적용되고 로그에 경고가 남지 않습니다.
 
 접근 제어 설정과 시크릿(`BASIC_AUTH_USER`, `BASIC_AUTH_PASS`, `IP_ALLOWLIST`, `ADMIN_SECRET`, `CSRF_TRUSTED_ORIGINS`)은 재시작이 필요 없습니다.
-
-<a id="access-control"></a>
 
 ## 접근 제어
 
@@ -110,8 +104,6 @@ Marinara는 데이터를 일반 JSON 파일로 보관하므로 백업을 복사�
 
 네트워크 공유에 데이터를 두려면 `DATA_DIR`을 공유 폴더로 설정하고 Marinara 시작 전에 연결하세요. [네트워크 또는 외부 폴더에 접근할 수 없음](TROUBLESHOOTING.md#cannot-access-a-network-or-external-folder)을 참고하세요.
 
-<a id="logging-levels"></a>
-
 ## 로그 레벨
 
 `LOG_LEVEL`은 서버가 얼마나 자세히 출력할지 정합니다. 선택한 레벨보다 아래 단계는 표시하지 않습니다.
@@ -148,13 +140,15 @@ Marinara는 데이터를 일반 JSON 파일로 보관하므로 백업을 복사�
 | `GAME_DYNAMIC_IMAGE_PROMPT_TIMEOUT_MS` | `45000`(45초) | Game 장면을 이미지 프롬프트로 바꾸는 모델 호출의 전체 시간 상한입니다. 범위는 `10000`-`3600000`입니다. |
 | `EMBEDDING_TIMEOUT_MS` | `300000`(5분) | 임베딩 요청 한 번에 허용하는 시간입니다. |
 | `IMAGE_GEN_TIMEOUT_MS` | `1800000`(30분) | 이미지 생성 요청 한 번에 허용하는 시간입니다. |
-| `IMAGE_GEN_MAX_RESPONSE_BYTES` | `31457280`(30 MiB) | 받아들이는 이미지 응답의 최대 크기입니다. 로컬 ComfyUI가 큰 메타데이터를 넣을 때 값을 올리세요. |
+| `IMAGE_GEN_MAX_RESPONSE_BYTES` | `31457280`(30 MiB) | Marinara가 메모리로 읽어 들이는 이미지 서비스 응답의 최대 크기입니다. 메타데이터가 포함된 로컬 ComfyUI 출력에는 더 높은 제한이 필요할 수 있습니다. |
 | `VIDEO_GEN_TIMEOUT_MS` | `1800000`(30분) | ComfyUI 동영상 워크플로를 포함해 장면 동영상 요청 한 번에 허용하는 시간입니다. |
 | `VIDEO_GEN_MAX_RESPONSE_BYTES` | `167772160`(160 MiB) | 받아들이는 장면 동영상 다운로드의 최대 크기입니다. |
 | `COMFYUI_GEN_TIMEOUT` | `2400`(40분, 단위는 초) | 대기열에 들어간 ComfyUI 이미지 워크플로 한 번에 허용하는 시간입니다. |
 | `SPRITE_GENERATION_TIMEOUT_MS` | `IMAGE_GEN_TIMEOUT_MS` 값을 따름 | AI 스프라이트 작업 한 번에 허용하는 시간입니다. |
 | `CUSTOM_TOOL_TIMEOUT_MS` | `60000`(1분) | 사용자 지정 도구 호출 한 번에 허용하는 시간입니다. |
 | `MAX_TOOL_ROUNDS` | `100` | 모델이 답해야 하기 전까지 허용하는 도구 호출 라운드의 최대 수입니다. Game 턴은 최대 4회, 에이전트는 16회, 로어북 백필은 64회까지이며, 이 값이 더 낮으면 이 값을 따릅니다. |
+
+네이티브 Gemini API의 4K 이미지를 갤러리에 저장할 때 Marinara는 이미지를 받으면서 디스크에 기록합니다. 이때 응답당 128 MiB, 이미지 파일당 80 MiB, 이미지당 2,000만 화소의 고정 제한이 적용됩니다.
 
 ## 관리자 권한 API(ADMIN_SECRET)
 
@@ -189,20 +183,16 @@ ADMIN_SECRET=replace-this-with-a-long-random-secret
 | --- | --- | --- |
 | `PROVIDER_LOCAL_URLS_ENABLED` | `false` | AI 서비스 URL이 사설 주소나 LAN 주소에 접근하도록 허용합니다. Android에서는 기본적으로 켜져 있습니다. |
 | `IMAGE_LOCAL_URLS_ENABLED` | `false` | 이미지 서비스 URL이 사설 주소나 LAN 주소에 접근하도록 허용합니다. 사설 주소의 결과 URL은 여전히 서비스의 출처와 정확히 일치해야 합니다. |
-| `TTS_LOCAL_URLS_ENABLED` | `false` | 음성 합성 URL이 사설 주소나 LAN 주소에 접근하도록 허용합니다. |
+| `TTS_LOCAL_URLS_ENABLED` | `false` | 음성 합성 URL이 사설 주소나 LAN 주소에 접근하도록 허용합니다. PocketTTS와 OpenAI 호환 음성 주소는 이 설정 없이도 작동합니다. |
 | `STT_LOCAL_URLS_ENABLED` | `false` | Speech to text(음성 인식) 서버 URL이 사설 주소나 LAN 주소에 접근하도록 허용합니다. 같은 컴퓨터에 있는 서버는 이 설정 없이도 동작합니다. |
 | `DEEPLX_LOCAL_URLS_ENABLED` | `false` | DeepLX 번역 URL이 사설 주소나 LAN 주소에 접근하도록 허용합니다. |
 | `WEBHOOK_LOCAL_URLS_ENABLED` | `false` | 사용자 지정 도구 웹훅이 사설 주소나 LAN 주소에 접근하도록 허용합니다. |
 
 로컬 모델이나 직접 운영하는 모델에 연결하려면 [로컬 모델 또는 자체 호스팅 모델 연결하기](connections/local-self-hosted.md)를 참고하세요.
 
-<a id="feature-switches"></a>
-
 ## 기능 스위치
 
 실패한 제공자 호출 재시도(**Settings → Advanced → Timeouts & Retries**)나 로어북 그룹 선택 고정(**Settings → Advanced → Lorebooks**(설정 → 고급 → 로어북)) 같은 선택적 서버 동작은 Settings의 스위치로 설정합니다. 모두 기본적으로 꺼져 있습니다. 몇몇은 변수가 있어서, 설정하면 스위치보다 우선합니다. [기능 스위치](configuration/features.md)를 참고하세요.
-
-<a id="marinara-notices"></a>
 
 ## Marinara 공지
 
@@ -221,8 +211,6 @@ ADMIN_SECRET=replace-this-with-a-long-random-secret
 포크는 `MARINARA_NOTICES_URL`이 자신의 파일을 가리키게 할 수 있습니다.
 
 공지 서버를 찾을 때, 그리고 [아웃바운드 프록시](#outbound-http-proxy)가 켜져 있으면 그 프록시를 찾을 때도 Marinara는 hosts 파일을 읽고 DNS 서버에 직접 조회합니다. `.local` 이름이나 도메인 없는 짧은 이름(`localhost` 제외)처럼 내 로컬 네트워크에서만 통하는 이름은 동작하지 않습니다. Termux에서는 `$PREFIX/etc/resolv.conf`에 적힌 DNS 서버를 씁니다. 이 파일을 수정하지 않았다면 Google의 `8.8.8.8`과 `8.8.4.4`입니다.
-
-<a id="optional-multiplayer"></a>
 
 ## 선택적 멀티플레이어
 
@@ -264,8 +252,6 @@ ADMIN_SECRET=replace-this-with-a-long-random-secret
 
 가져올 때마다 에이전트가 요청하는 기능을 먼저 보여 줍니다. 권한은 명시적으로 승인해야 합니다. 함께 들어 있는 함수와 도구 선택은 가져오지 않고, 생성된 CSS는 정제하며, 결과 동작은 승인된 기능과 대조해 검사합니다. 관문을 끄면 가져온 에이전트는 멈춥니다. Marinara에서 만든 에이전트와 공식 패키지는 영향을 받지 않습니다.
 
-<a id="custom-agent-repositories"></a>
-
 ### 사용자 지정 에이전트 저장소
 
 저장소는 프롬프트와 도구가 검증되지 않았기 때문에 기본적으로 꺼져 있습니다. `ENABLE_CUSTOM_AGENT_REPOS=true`를 설정하고 **Allow custom Agent imports**를 켠 다음, **Library → Agents → Custom Sources**(라이브러리 → 에이전트 → 사용자 지정 소스)를 열어 공개 GitHub 저장소를 미리 보세요. 소스를 추가할 때와 이후 변경을 적용할 때 모두 확인이 필요합니다. 동기화는 수동이며, Marinara는 백그라운드에서 저장소를 복제하거나 주기적으로 확인하지 않습니다. GitHub 저장소 루트 URL만 받습니다.
@@ -295,8 +281,6 @@ ADMIN_SECRET=replace-this-with-a-long-random-secret
 동기화하면 원격의 프롬프트, 설정, 도구 값이 미리보기에 표시된 저장소 관리 값을 대체합니다. 계정과 아트워크 선택은 로컬에 그대로 남습니다. 원본에서 에이전트가 사라지면 그 에이전트는 일반 로컬 에이전트로 남고 저장소 링크만 잃습니다. 소스를 제거할 때도 같으며, 그 소스의 규칙 집합은 설치된 채로 남습니다.
 
 사용자 지정 에이전트는 Context Sources(컨텍스트 소스)에서 **Previous output**(이전 출력)을 켜서 자신의 마지막 성공 출력을 읽을 수도 있습니다. **JSON context output**(JSON 컨텍스트 출력)을 쓰면 `{"text":"main prompt content","agent-context":"private continuation context"}`를 반환하세요. 기본 프롬프트에는 `text`만 들어갑니다. **Hide output as spoilers**(출력을 스포일러로 숨기기)는 저장된 출력을 접어 둡니다. 재생성할 때는 교체되는 턴을 제외하며, 삭제된 메시지나 비활성 스와이프는 컨텍스트를 제공할 수 없습니다.
-
-<a id="external-extensions"></a>
 
 ### 외부 확장(External Extensions)
 
@@ -334,7 +318,7 @@ ADMIN_SECRET=replace-this-with-a-long-random-secret
 | `CORS_ORIGINS` | `http://localhost:5173,http://127.0.0.1:5173` | 교차 출처 요청을 보낼 수 있는 브라우저 출처입니다. |
 | `AUTO_CREATE_DEFAULT_CONNECTION` | `true` | 예전 방식의 플래그입니다. 현재 빌드에는 기본 제공 키가 없어서 아무것도 만들지 않습니다. 앱에서 직접 계정을 추가하세요. |
 
-**Schedule timezone**의 기본값은 기기의 시간대입니다. Conversation을 설정할 때, Conversation의 Chat Settings(채팅 설정)에서, 또는 캐릭터 스케줄 편집기에서 바꿀 수 있습니다. 모든 Conversation 채팅이 함께 쓰는 하나의 전역 설정이며, 같은 서버의 다른 클라이언트에도 동기화됩니다.
+**Schedule timezone**의 기본값은 기기의 시간대입니다. Conversation을 설정할 때, Conversation의 Chat settings(채팅 설정)에서, 또는 캐릭터 스케줄 편집기에서 바꿀 수 있습니다. 모든 Conversation 채팅이 함께 쓰는 하나의 전역 설정이며, 같은 서버의 다른 클라이언트에도 동기화됩니다.
 
 ### 미디어와 스프라이트 도구
 
@@ -360,8 +344,6 @@ ADMIN_SECRET=replace-this-with-a-long-random-secret
 | `SEEDANCE_VIDEO_POLL_INTERVAL_MS` | `10000` | Seedance 작업을 확인하는 주기입니다. |
 | `VIDEO_REFERENCE_PUBLIC_BASE_URL` | 비어 있음 | 이 서버의 공개 HTTPS 주소입니다. 참조 이미지를 URL로 가져와야 하는 서비스에 씁니다. |
 
-<a id="lorebooks"></a>
-
 ### 로어북
 
 모두 기본적으로 꺼져 있습니다. `.env`를 바꾸면 `LOREBOOK_STABLE_GROUP_WINNERS`와 `LOREBOOK_COMPACT_STORED_SCANS`는 다음 생성부터, `LOREBOOK_NEW_BOOK_VECTORS`는 다음에 만드는 로어북부터 적용됩니다. `LOREBOOK_STABLE_GROUP_WINNERS`나 `LOREBOOK_NEW_BOOK_VECTORS`를 설정하면 **Settings → Advanced → Lorebooks**의 해당 스위치(**Stable lorebook picks**(안정적인 로어북 선택) 또는 **Vectors on for new lorebooks**(새 로어북의 벡터 켜기))보다 우선합니다. 설정하지 않으면 스위치가 결정합니다. [기능 스위치](configuration/features.md)를 참고하세요.
@@ -373,8 +355,6 @@ ADMIN_SECRET=replace-this-with-a-long-random-secret
 | `LOREBOOK_COMPACT_STORED_SCANS` | `false` | 활성화된 항목의 전체 텍스트를 최신 어시스턴트 또는 내레이터 메시지에만 저장합니다. 이전 메시지는 항목 ID, 키, 점수만 보관합니다. 큰 로어북을 쓰는 채팅의 크기가 훨씬 작아집니다. 새 메시지를 삭제하면 다시 최신이 된 메시지에 대해 Active Context와 에이전트 재시도가 항목의 현재 텍스트를 보여 줍니다. |
 
 `scripts/compact-lorebook-scans.mjs`는 예전 채팅에도 같은 규칙을 적용합니다. 먼저 서버를 중지하세요. `--apply`를 넘기지 않으면 시험 실행만 하며, 쓰기 전에 두 메시지 테이블을 모두 백업합니다.
-
-<a id="robustness"></a>
 
 ### 안정성
 
@@ -389,7 +369,7 @@ ADMIN_SECRET=replace-this-with-a-long-random-secret
 | `SHUTDOWN_WINDOWS_CONSOLE_SIGNALS` | `false` | Windows 전용입니다. <kbd>Ctrl</kbd>+<kbd>Break</kbd>와 콘솔 닫기로도 서버를 정상 종료하고 대기 중인 저장을 기록합니다. 콘솔을 닫을 때는 Windows가 허용하는 약 5초에 맞춰 더 짧은 기한을 씁니다. |
 | `SHUTDOWN_FORCE_EXIT_ON_REPEAT` | `false` | 처음 누른 지 1.5초가 지난 뒤 <kbd>Ctrl</kbd>+<kbd>C</kbd>나 <kbd>Ctrl</kbd>+<kbd>Break</kbd>를 다시 누르면 서버가 즉시 종료됩니다. 아직 기록하지 않은 저장을 잃을 수 있습니다. 이 설정이 없으면 반복 입력을 무시하고 8초 종료 제한을 적용합니다. |
 | `SHUTDOWN_EARLY_FLUSH` | `false` | 중지 신호가 오면 연결이 아직 닫히는 중에도 대기 중인 저장을 쓰기 시작합니다. Advanced Settings의 재시작에는 쓰지 않습니다. |
-| `SHUTDOWN_RUNTIME_STOP_BUDGET_MS` | `0` | 중지 신호가 저장소를 닫기 전에 백그라운드 런타임(패키지, 확장, 내장 모델)을 기다리는 시간입니다. `0`은 모두 기다립니다. 최대 `2500`이므로 저장소는 8초 제한 안에 닫힙니다. Advanced Settings의 재시작은 여전히 모두 기다립니다. |
+| `SHUTDOWN_RUNTIME_STOP_BUDGET_MS` | `0` | 중지 신호가 저장소를 닫기 전에 백그라운드 런타임(패키지, 확장, Sidecar)을 기다리는 시간입니다. `0`은 모두 기다립니다. 최대 `2500`이므로 저장소는 8초 제한 안에 닫힙니다. Advanced Settings의 재시작은 여전히 모두 기다립니다. |
 
 ### 연동과 기타
 
@@ -403,11 +383,9 @@ ADMIN_SECRET=replace-this-with-a-long-random-secret
 | `MARI_WIKI_CONTENT_MAX_BYTES` | `50000` | Professor Mari가 잘라 내기 전까지 읽는 위키 페이지 콘텐츠의 최대 크기입니다. |
 | `MARI_WIKI_REQUEST_TIMEOUT_MS` | `30000` | Professor Mari의 위키 요청 한 번에 허용하는 시간입니다. |
 | `MARI_WIKI_CACHE_TTL_MS` | `300000` | Professor Mari가 읽어 온 위키 내용을 캐시에 보관하는 시간입니다. |
-| `SIDECAR_RUNTIME_INSTALL_ENABLED` | `false`(Windows 런처는 `true`로 설정) | 루프백에서 관리자 헤더 없이 **Built-in model**(내장 모델) 런타임을 설치할 수 있게 합니다. |
+| `SIDECAR_RUNTIME_INSTALL_ENABLED` | `false`(Windows 런처는 `true`로 설정) | 루프백에서 관리자 헤더 없이 내장 모델인 **Sidecar**의 런타임을 설치할 수 있게 합니다. |
 
-**Built-in model**은 [내장 모델 설정](connections/local-model.md)을 참고하세요.
-
-<a id="outbound-http-proxy"></a>
+내장 모델인 **Sidecar**는 [Sidecar 설정](connections/local-model.md)을 참고하세요.
 
 ### 아웃바운드 HTTP 프록시
 

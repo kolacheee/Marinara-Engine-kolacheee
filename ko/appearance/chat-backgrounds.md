@@ -10,7 +10,7 @@
 
 **Settings → Appearance**(설정 → 모양)를 열고 **Backgrounds**(배경) 섹션을 찾으세요. 이 섹션에는 **Chat Background**(채팅 배경화면) 선택기, **Background Blur** 슬라이더, **Conversation background image opacity**와 **Chat List Backgrounds**(채팅 목록 배경) 컨트롤이 있습니다.
 
-선택기에는 현재 배경의 미리보기가 표시되고, 고른 배경이 없으면 **Default background**(기본 배경)가 표시됩니다. 그 아래에는 **Recent**(최근 항목) 배경이 최대 3개 있어 한 번만 탭하면 바로 고를 수 있습니다. **Browse library**(라이브러리 찾아보기)를 클릭하면 **Background Library**(배경 라이브러리) 창이 열립니다. 채팅에서 **Chat Settings → Background**(채팅 설정 → 배경)를 열면 해당 채팅에 쓸 같은 라이브러리가 열립니다.
+선택기에는 현재 배경의 미리보기가 표시되고, 고른 배경이 없으면 **Default background**(기본 배경)가 표시됩니다. 그 아래에는 **Recent**(최근 항목) 배경이 최대 3개 있어 한 번만 탭하면 바로 고를 수 있습니다. **Browse library**(라이브러리 찾아보기)를 클릭하면 **Background Library**(배경 라이브러리) 창이 열립니다. 채팅에서 **Chat settings → Background**(채팅 설정 → 배경)를 열면 해당 채팅에 쓸 같은 라이브러리가 열립니다.
 
 ## 채팅 배경 고르기
 
@@ -28,10 +28,13 @@
 
 | 라벨 | 의미 |
 | --- | --- |
-| **My upload**(내 업로드) | 직접 올린 이미지입니다. 이름 변경, 태그, 삭제가 가능합니다. |
-| **Game asset**(게임 에셋) | 기본 포함 그림입니다. 읽기 전용이라 이름 변경, 태그, 삭제를 할 수 없습니다. |
+| **My upload**(내 업로드) | 직접 올리거나 Illustrator가 그린 이미지입니다. 이름 변경, 태그, 삭제가 가능합니다. |
+| **Built-in**(내장) | Marinara를 처음 시작할 때 라이브러리에 넣어 주는 그림(Black, ancient_library, city_night 등)입니다. 직접 올린 그림처럼 이름 변경, 태그, 삭제가 가능합니다. |
+| **Game asset**(게임 에셋) | 게임 에셋 팩의 그림입니다. 읽기 전용이라 이름 변경, 태그, 삭제를 할 수 없습니다. |
 
-**Filter by source**(소스별 필터) 버튼인 **All sources**(모든 소스), **My uploads**(내 업로드), **Game assets**(게임 에셋)에는 각각 이미지가 몇 개 있는지 표시됩니다.
+**Filter by source**(소스별 필터)의 선택지인 **All sources**(모든 소스), **My uploads**(내 업로드), **Built-in pictures**(내장 그림), **Game assets**(게임 에셋)에는 각각 이미지가 몇 개 있는지 표시됩니다.
+
+채팅의 선택기에서 그림을 탭하거나 클릭하면 이 채팅에 바로 적용됩니다. 이를 위한 별도 버튼은 없습니다.
 
 <a id="import-a-background"></a>
 

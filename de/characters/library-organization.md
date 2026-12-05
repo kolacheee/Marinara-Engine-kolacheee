@@ -8,7 +8,7 @@ Die Seite **Characters** (Charaktere) in der Bibliothek rechts listet jeden Char
 
 - **Browse online** (online durchsuchen) öffnet den [Card Browser](bot-browser.md), in dem du Charaktere auf öffentlichen Seiten findest.
 - **Import** (Importieren) lädt eine Charakterdatei. Siehe [Charakterkarten importieren und exportieren](import-export.md).
-- **New character** (neuer Charakter) öffnet das Fenster **Create Character** (Charakter erstellen), leer oder mit einer Vorlage. Die Karte **New character** im Raster bewirkt dasselbe.
+- **New character** (neuer Charakter) öffnet das Fenster **Charakter erstellen**, leer oder mit einer Vorlage. Die Karte **New character** im Raster bewirkt dasselbe.
 - **Search characters or tag:name** (Charaktere oder tag:name durchsuchen) filtert die Karten (siehe [Suche](#search)).
 - **Tags** neben dem Suchfeld grenzt die Karten auf die gewählten Tags ein (siehe [Tags](#tags)).
 - **Favoriten** und **Kürzlich bearbeitet** grenzen die Karten ein. Auf einem Handy stehen sie gemeinsam in einer Liste **Filter**.
@@ -16,7 +16,19 @@ Die Seite **Characters** (Charaktere) in der Bibliothek rechts listet jeden Char
 - Mit den drei Größenschaltflächen stellst du die Karten klein, mittel oder groß dar.
 - **New folder** (Neuer Ordner, das Ordnersymbol) und **Select** (Auswählen, das Häkchen-Symbol) stehen neben dem Seitentitel.
 
-Klick auf eine Karte, um den Charakter zu öffnen. Mit ihrer Schaltfläche **Chat** (Chatten) startest du einen Chat mit diesem Charakter. Hast du viele Charaktere, klick unten auf **Load more** (Mehr laden).
+In einem breiten Fenster liegt die Characters-Seite wie die Startseite und die anderen Bibliothekslisten (Personas, Lorebooks, Presets, Verbindungen, Agenten, Assets und weitere) in einer zentrierten Spalte, ungefähr so breit wie die der Startseite. Ein Charakter, Lorebook oder Preset, den du zum Bearbeiten öffnest, nutzt weiterhin die volle Breite.
+
+Klick auf eine Karte, um den Charakter zu öffnen. Mit ihrer Schaltfläche **Chat** (Chatten) startest du einen Chat mit diesem Charakter. Hast du viele Charaktere, klick unten auf **Load more** (Mehr laden). Mit der Tastatur wechselst du über die Pfeiltasten zwischen den Kartennamen (<kbd>Home</kbd> und <kbd>End</kbd> führen zum ersten und letzten), und <kbd>Enter</kbd> öffnet die Karte.
+
+### Sehr breite Fenster: das Seitenpanel
+
+Wenn die Seite selbst sehr breit ist (ab etwa 2.560 Pixeln bei geöffneter Seitenleiste, etwa auf einem Ultrawide-Monitor), zeigen Characters, Personas, Lorebooks und Presets ein **Seitenpanel** neben der Liste. Liste und Panel füllen gemeinsam die Seite. Schmalere Fenster, auch solche mit 1.920 oder 1.440 Pixeln, ändern sich nicht.
+
+- **Klick** auf eine Karte oder Zeile, um sie im Panel anzuzeigen. Mit einem **Doppelklick** oder <kbd>Enter</kbd> auf dem bereits angezeigten Eintrag öffnest du ihn als ganze Seite. Die Pfeiltasten wechseln zur nächsten Karte oder Zeile und zeigen sie im Panel an.
+- Bei einem Charakter zeigt das Panel Bild, Beschreibung, erste Nachricht, deine Chats mit ihm, seine Lorebooks und das Token-Budget pro Feld sowie **Chat**, **Bearbeiten** und **Daneben öffnen**. Bei einer Persona siehst du ähnliche Angaben und die Chats, in denen du sie spielst.
+- Bei einem Lorebook zeigt es die Einträge als Tabelle (Schlüsselwörter, Tokens, Auslösebedingungen); klick auf einen Eintrag, um ihn zu lesen. Bei einem Preset zeigt es dessen Details und die Chats, die es verwenden. Beide bieten **Editor öffnen** und **Daneben öffnen**.
+- **Daneben öffnen** öffnet den Eintrag auf der zweiten Seite der geteilten Ansicht, während die Liste auf der ersten bleibt. In der geteilten Ansicht ist jede Seite schmaler, deshalb wird das Panel dort ausgeblendet.
+- **Panel ausblenden** in der Titelzeile des Panels blendet es auf Seiten dieser Art (Characters, Lorebooks …) auf allen Geräten aus; Klicks öffnen Einträge dann wieder direkt. **Panel anzeigen** neben dem Seitentitel holt es zurück.
 
 ### Aktionen einer Karte
 
@@ -24,6 +36,8 @@ Zeig auf eine Karte und klick oben links auf **⋯**, oder klick mit der rechten
 
 - **Duplicate** (Duplizieren) legt eine Kopie des Charakters an.
 - **Move to folder** (In Ordner verschieben) legt den Charakter in einen Ordner oder nimmt ihn mit **No folder** (kein Ordner) heraus.
+- **Tags** bearbeitet die Tags dieses Charakters: Jedes Tag in deiner Bibliothek ist angehakt, wenn der Charakter es hat. Wählst du eines aus, wird es hinzugefügt oder entfernt. **Neuer Tag…** fragt nach einem Namen und fügt das Tag hinzu. Um die Seite nach einem Tag zu filtern, nutze die Schaltfläche **Tags** neben dem Suchfeld.
+- **Zu Favoriten hinzufügen** (oder **Aus Favoriten entfernen**) markiert den Charakter, ohne ihn zu öffnen.
 - **Export** (Exportieren) lädt den Charakter im nativen Format von Marinara herunter.
 - **Select** beginnt die Auswahl, wobei diese Karte schon ausgewählt ist.
 - **Delete** (Löschen) entfernt den Charakter, nachdem du bestätigt hast.
@@ -34,17 +48,19 @@ Zieh eine Karte vor oder hinter eine andere. Das Sortiermenü wechselt zu **My o
 
 ### Ordner
 
-1. Klick neben dem Seitentitel auf **New folder**. Über den Karten erscheint ein Ordner namens **unnamed**.
-2. Um ihn umzubenennen, klick beim Ordner auf **⋯** und wähl **Rename** (Umbenennen).
+1. Klick neben dem Seitentitel auf **Neuer Ordner**. Ein kleines Fenster fragt nach dem Ordnernamen (**Abbrechen** erstellt keinen Ordner). Der Ordner erscheint über den Karten.
+2. Um ihn später umzubenennen, klick beim Ordner auf **⋯** und wähl **Rename** (Umbenennen).
 3. Zieh eine Karte auf den Ordner oder nutze **Move to folder** im Menü der Karte.
 
-Klick auf den Namen eines Ordners, um ihn ein- oder auszuklappen. Die Zahl neben dem Namen gibt an, wie viele Charaktere darin liegen. **Delete folder** (Ordner löschen) im **⋯**-Menü des Ordners entfernt nur den Ordner: Seine Charaktere wandern zurück auf die Seite.
+Ein geöffneter Ordner ohne Inhalt zeigt an, dass er leer ist und wie du ihn füllst. Klick auf den Namen eines Ordners, um ihn ein- oder auszuklappen. Die Zahl neben dem Namen gibt an, wie viele Charaktere darin liegen. **Delete folder** (Ordner löschen) im **⋯**-Menü des Ordners entfernt nur den Ordner: Seine Charaktere wandern zurück auf die Seite.
 
 ### Mehrere Charaktere exportieren oder löschen
 
 1. Klick neben dem Seitentitel auf **Select**. Auf jeder Karte erscheint ein Kontrollkästchen.
-2. Klick die gewünschten Karten an. Eine Leiste unten zeigt die Anzahl der ausgewählten Karten und enthält **Select all** (Alle auswählen).
-3. Wähl in der Leiste **Move to folder**, **Export** oder **Delete**.
+2. Klick die gewünschten Karten an. Eine Leiste unten zeigt die Anzahl der ausgewählten Karten und enthält **Alle auswählen**. <kbd>Shift</kbd>+Klick wählt jede Karte von der zuletzt angeklickten bis zu dieser aus, und <kbd>Ctrl</kbd>+<kbd>A</kbd> (<kbd>⌘</kbd>+<kbd>A</kbd> auf einem Mac) wählt alle angezeigten Karten aus.
+3. Wähl in der Leiste **In Ordner verschieben**, **Tags**, **Exportieren** oder **Löschen**.
+
+**Tags** in der Leiste listet jedes Tag deiner Bibliothek auf: Wählst du eines, wird es allen ausgewählten Charakteren hinzugefügt oder entfernt, wenn sie es bereits alle haben. **Neuer Tag…** oben fügt allen ein Tag hinzu, dessen Namen du eingibst. Entspricht der Name bis auf die Groß- und Kleinschreibung einem vorhandenen Tag, wird dieses verwendet.
 
 **Export** lädt eine ZIP-Datei namens `marinara-characters.zip` herunter. Vor **Delete** wirst du um Bestätigung gebeten. Klick in der Leiste auf **X** oder drück <kbd>Esc</kbd>, um die Auswahl zu beenden.
 
@@ -66,7 +82,7 @@ Jede Zeile zeigt den Avatar, den Namen, optional eine Titelzeile, Ersteller und 
 
 ## Suche
 
-Tippe in das Suchfeld oben. Der Platzhaltertext lautet **Search characters or tag:name** (**Search characters/tags** im klassischen Layout). Einfacher Text wird ohne Rücksicht auf Groß- und Kleinschreibung mit Name, Titel, Beschreibung und Tags eines Charakters abgeglichen. Tippst du `knight`, erscheint jeder Charakter, bei dem „knight“ in einem dieser Felder steht.
+Tippe in das Suchfeld oben. Der Platzhaltertext lautet **Search characters or tag:name** (**Search characters/tags** im klassischen Layout). Einfacher Text wird ohne Rücksicht auf Groß- und Kleinschreibung mit Name, weiteren Namen, Titel, Beschreibung, Zusammenfassung, Notizen des Erstellers und Tags eines Charakters abgeglichen. Tippst du `knight`, erscheint jeder Charakter, bei dem „knight“ in einem dieser Felder steht. `tag:` gefolgt von einem Teil eines Tags durchsucht nur die Tags. Die Charakterauswahl (etwa beim Hinzufügen eines Charakters zu einem Chat) sucht auf dieselbe Weise.
 
 | Suche | Was sie findet |
 | --- | --- |
@@ -121,7 +137,7 @@ Jeder Ordner ist zugleich eine gespeicherte Besetzungsliste für Gruppenchats. R
 
 ### Favoriten
 
-Öffne einen Charakter und klick auf seinen Stern **Favorite** (Favorit), um ihn ein- oder auszuschalten. Auf der Characters-Seite zeigt der Chip **Favourites** nur Favoriten. Im klassischen Panel tragen Favoriten ein kleines Stern-Abzeichen, und drei Schaltflächen unter dem Suchfeld filtern die Liste:
+Öffne einen Charakter und klick auf seinen Stern **Favorit** (oder **⋯ › Zu Favoriten hinzufügen**), um ihn ein- oder auszuschalten. Die Änderung wird sofort gespeichert, wie beim Stern auf einer Bibliothekskarte, und ändert die Kartenversion nicht. Auf der Characters-Seite erscheint bei Favoriten ein kleiner Stern hinter dem Namen, sowohl auf Karten als auch in der Liste, und der Chip **Favoriten** zeigt nur Favoriten. Im klassischen Panel tragen Favoriten ein kleines Stern-Abzeichen, und drei Schaltflächen unter dem Suchfeld filtern die Liste:
 
 - **All** zeigt alle Charaktere.
 - **Favs** zeigt nur Favoriten.
@@ -131,12 +147,14 @@ Du kannst auch im Sortier-Dropdown **Favorites** wählen, um Favoriten nach oben
 
 ### Tags
 
-Tags sind Schlagwörter wie `fantasy` oder `slow burn`. Du legst sie im Charakter-Editor an. Siehe [Charaktere anlegen und bearbeiten](creating-and-editing-characters.md#metadata-tab). Beim Import werden **Importiert** und ein Tag für die Herkunft der Karte hinzugefügt, etwa **ST** oder **CharX**. Siehe [Importoptionen](import-export.md#import-options).
+Tags sind Schlagwörter wie `fantasy` oder `slow burn`. Du legst sie im Charakter-Editor an. Siehe [Charaktere anlegen und bearbeiten](creating-and-editing-characters.md#details). Beim Import werden **Importiert** und ein Tag für die Herkunft der Karte hinzugefügt, etwa **ST** oder **CharX**. Siehe [Importoptionen](import-export.md#import-options).
 
 So filterst du auf der Characters-Seite nach Tags:
 
 1. Klick neben dem Suchfeld auf **Tags**. Eine Liste aller Tags öffnet sich und zeigt, wie viele Charaktere jedes davon haben.
 2. Gib unter **Tags durchsuchen** etwas ein, um ein Tag zu finden, und klick dann auf die gewünschten Tags. Wählst du mehrere, erscheinen nur Charaktere, die **alle** davon haben. **Ohne Tags** zeigt Charaktere ohne Tags.
+
+Wenn eine Suche nichts findet, während Tags oder **Favoriten** ausgewählt sind, zeigt die Seite die aktiven Filter an. Mit **Filter zurücksetzen** kannst du sie entfernen.
 3. Die Schaltfläche **Tags** zeigt, wie viele du gewählt hast. Klick in der Liste auf **Leeren**, um die Auswahl aufzuheben.
 
 Die Seiten **Personas** und **Lorebooks** haben dieselbe Schaltfläche **Tags**, ebenso **Presets**. Auf allen funktioniert weiterhin die Eingabe von `tag:name` im Suchfeld.

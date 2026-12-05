@@ -6,37 +6,61 @@ Nimm Roleplay für eine Szene aus einer Geschichte. Nimm [Conversation](../conve
 
 ## Eine Rollenspielrunde starten
 
-Bevor du anfängst: Leg im Panel **Connections** (Verbindungen) ein Konto an. Siehe [Verbindung zu einem KI-Anbieter herstellen](../connections/connecting-to-a-provider.md).
+Bevor du anfängst: Füg unter **Verbindungen** ein Konto hinzu. Siehe [Mit einem KI-Anbieter verbinden](../connections/connecting-to-a-provider.md).
 
-1. Öffne deine Chats (**Bibliothek** oben rechts, dann **Chats** oben in der Seitenleiste) und klick auf den Tab **Roleplay**.
-2. Klick oben in der Chatliste auf **Neu**.
+1. Klick auf der Startseite auf **Roleplay**. Oder öffne deine Chats (**Bibliothek** oben rechts, dann **Chats** oben in der Seitenleiste), wähle den Tab **Roleplay** und klick auf **Neu**.
+2. Die Seite **Neues Roleplay** öffnet sich in einem eigenen Tab. Klick oben auf den Titel, um dem Roleplay einen Namen zu geben (optional).
+3. Wähle unter **Wer** deine **Charaktere** und **Deine Persona**. **Zufälligen Charakter hinzufügen** fügt einen per Würfelwurf ausgewählten Charakter hinzu, der noch nicht im Roleplay ist.
+4. Prüfe unter **Erzählweise** das **Modell** und das **Preset**. Das Standard-Preset passt für die meisten Chats.
+5. Triff unter **Preset** die Entscheidungen zur Geschichte, die das Preset anbietet. Beim ersten Mal gibt es für **Inhaltseinstufung** keinen Standardwert. Du musst also **NSFW** oder **SFW** wählen, bevor du starten kannst. Danach beginnt ein neues Roleplay auf diesem Gerät mit der Einstufung, die du zuletzt für dieses Preset gewählt hast; du kannst sie weiterhin ändern.
+6. Klick unten auf **Roleplay starten**.
 
-Der Chat öffnet sich mit **Chat Settings** (Chat-Einstellungen) und einem Einrichtungsassistenten mit fünf Schritten. Nur das Konto ist Pflicht. Alles lässt sich später ändern.
+Die untere Leiste zeigt, was noch fehlt: **Wähle ein Modell, um zu starten** oder **Noch 1 Entscheidung zur Geschichte offen** (klick darauf, um zur Auswahl zu springen). Alles auf der Seite lässt sich später unter **Chat-Einstellungen** bearbeiten.
 
-1. **Name & Connection** (Name und Verbindung). Benenne die Rollenspielrunde (optional) und wähle die Verbindung, die antwortet.
-2. **Pick a Preset** (Preset wählen). Ein Preset legt den Aufbau des Prompts und die Werte für die Generierung fest. Für die meisten Chats passt das Standard-Preset.
-3. **Persona & Characters** (Persona und Charaktere). Wähle deine Persona und die Charaktere in der Szene. In diesem Schritt kann dir eine Schaltfläche namens **Create your persona** (deine Persona erstellen) anhand einiger Fragen eine Persona bauen. Siehe [Interaktives Onboarding](../characters/interactive-onboarding.md).
-4. **Attach Lorebooks** (Lorebooks anhängen). Ein Lorebook ist eine Sammlung von Weltwissen, die die KI liest, sobald die passenden Schlüsselwörter auftauchen. Optional.
-5. **Enable Agents** (Agenten aktivieren). Wähle, welche Agenten in diesem Chat laufen. Ändern kannst du das später unter **Chat Settings → Agents**.
+### Die Entscheidungen zur Geschichte
 
-Danach siehst du den Chat mit einem Nachrichtenfeld. Tipp deine erste Nachricht ein und schick sie ab.
+Sie kommen aus dem Preset. Beim Standard-Preset **Marinara's Universal Preset** sind es diese:
+
+| Auswahl | Was sie festlegt |
+| --- | --- |
+| **Die KI spielt** | Wer die KI in der Geschichte ist. Siehe unten. |
+| **Inhaltseinstufung** | **NSFW**: explizite Inhalte, nur für Erwachsene. **SFW**: Romantik ist in Ordnung, Sex wird ausgeblendet und Gewalt nicht blutig dargestellt. Erforderlich. |
+| **Erzählweise** | **Dritte Person**, **Du-Perspektive** oder **Ich-Perspektive**. |
+| **Perspektive** | **Deine**: nur, was du siehst und weißt. **Character's**: nur, was der Charakter weiß. **Allwissend**: die Gedanken aller Charaktere. |
+| **Zeitform** | **Past**, **Present** oder **Future**. |
+| **Antwortlänge** | Von **One Sentence** bis **Kapitel**. Mit **Flexible** entscheidet die KI. |
+| **Antwortsprache** | Die Sprache, in der die KI schreibt. |
+
+**Die KI spielt** bietet drei Möglichkeiten:
+
+Ein neues Roleplay beginnt mit **Roleplayer** oder, sobald du einen zweiten Charakter hinzufügst, mit **Game Master**, sofern du keine andere Rolle als Standard des Presets gespeichert hast.
+
+- **Game Master**: steuert die Welt und alle anderen Charaktere. Gut für Abenteuer mit vielen Personen und Orten.
+- **Roleplayer**: spielt den Charakter und schreibt gemeinsam mit dir. Gut für eine Szene zu zweit mit einem Charakter.
+- **Writer**: schreibt die Geschichte als Autor, wie ein Romanautor. Gut, wenn du mehr Prosa als ein Hin und Her möchtest.
+
+Hake **Auswahl für dieses Preset merken** an, um das nächste Mal mit denselben Antworten zu beginnen. **Als Standard speichern** speichert die ganze Seite als Ausgangspunkt für neue Roleplays. **Chat-Setup verwenden** öffnet eine Seite, auf der du ein gespeichertes Chat-Setup auswählst und auf **Übernehmen und starten** klickst (siehe [Chat-Setups](../chats/settings-profiles.md)).
+
+**Hintergrund** legt das Hintergrundbild des Chats fest. Klick für den Rest auf **Weitere Optionen**: **Lorebooks** (Sammlungen von Weltwissen, die die KI liest, wenn ihre Schlüsselwörter auftauchen), **Agenten**, **Parameter** und **Anzeigestil** (**Klassisch** oder **Visual Novel**). Agenten erscheinen hier erst, nachdem du sie unter **Bibliothek → Agenten** heruntergeladen hast.
+
+Sobald das Roleplay startet, öffnet die Hilfe-Schaltfläche **?** im Chat eine kurze Hilfeansicht, die die Teile des Chats nummeriert. Klick irgendwo, um sie zu schließen. Schreib deine erste Nachricht ins Nachrichtenfeld und drück <kbd>Ctrl</kbd>+<kbd>Enter</kbd> (<kbd>Cmd</kbd>+<kbd>Enter</kbd> auf einem Mac) oder die Senden-Schaltfläche. In Roleplay beginnt <kbd>Enter</kbd> eine neue Zeile.
 
 ## Die Bühne: Hintergrund, Sprites und HUD
 
 - **Hintergrund**: ein Bild über die ganze Szene hinter deinen Nachrichten, das bei einem Wechsel weich überblendet. Der Agent **Background** kann in jedem Zug eines auswählen, oder du legst pro Chat einen festen Hintergrund fest. Siehe [Hintergründe, die der Geschichte folgen](backgrounds.md).
 - **Sprites**: Charakterbilder auf der Bühne. Jeder Charakter mit aktivierten Sprites kann erscheinen. Ein Charakter braucht eine Sprite-Bibliothek auf seiner Karte, sonst bleibt sein Platz leer. Siehe [Charakter-Sprites](../characters/sprites.md).
-- **HUD**: deine Tracker (Datum, Uhrzeit, Wetter, Ort, wer anwesend ist, Inventar, Quests, Werte). Schalte sie unter **Chat Settings → Agents** ein. Siehe [Roleplay-HUD und Tracker](hud-and-trackers.md).
+- **HUD**: deine Tracker (Datum, Uhrzeit, Wetter, Ort, wer anwesend ist, Inventar, Quests, Werte). Schalte sie unter **Chat-Einstellungen → Agenten** ein. Siehe [Roleplay-HUD und Tracker](hud-and-trackers.md).
 
 ### Steuerung der Sprite-Darstellung
 
-Öffne **Chat Settings** (die Schieberegler-Schaltfläche im Chat), geh zu **Agents** und such die Karte **Expression Engine**. Das ist der Agent, der die Gesichtsausdrücke der Sprites auswählt. Diese Steuerelemente erscheinen, sobald mindestens ein Charakter Sprites aktiviert hat.
+Öffne **Chat-Einstellungen** (oben rechts), geh zu **Agenten** und such die Karte **Expression Engine**. Dieser Agent wählt die Sprite-Ausdrücke aus. Die Bedienelemente erscheinen, sobald mindestens ein Charakter Sprites aktiviert hat.
 
 | Steuerelement | Was es bewirkt |
 | --- | --- |
 | **Sprite Source** (Sprite-Quelle) | Wähle **Expressions**, **Full-body** oder beides. Eins muss aktiv bleiben. |
 | **Expression Size**, **Full-body Size** | Legt fest, wie groß jede Art von Sprite ist. |
 | **Expression Opacity**, **Full-body Opacity** | Legt fest, wie durchsichtig jede Art ist. |
-| **Default Side** (Standardseite) | **Left** oder **Right**: die Seite, auf der neue Sprites starten. |
+| **Standardseite** | **Left** oder **Right**: die Seite, auf der neue Sprites starten. |
 | **Expression Avatars** | Ist es an, zeigen die Avatare an den Nachrichten das aktuelle Gesichtsausdruck-Sprite des Charakters. |
 
 Die vier Regler für Größe und Durchsichtigkeit werden nur in diesem Browser gespeichert. Sie werden nicht mit anderen Geräten synchronisiert.
@@ -53,7 +77,7 @@ Wenn es nicht funktioniert hat: Sprites brauchen eine hochgeladene Sprite-Biblio
 
 ## Die Chat-Tools
 
-Die Tools des Chats (Suche, Verzweigungen, Zusammenfassung, aktiver Kontext, Agent activity, Author's Notes, Gallery) sind Abschnitte von **Chat Settings**. Öffne die Einstellungen über die Schieberegler-Schaltfläche im Chat. Was jedes Tool tut, steht unter [Chat Settings](../chats/chat-settings.md); siehe auch [Einen Abschnitt in einem eigenen Fenster öffnen](../chats/chat-settings.md#popping-a-section-out-into-its-own-window).
+Die Chat-Tools (Suche, Verzweigungen, Zusammenfassung, aktiver Kontext, Agentenaktivität, Autorennotizen, Galerie) sind Abschnitte der **Chat-Einstellungen**. Öffne sie mit der Schaltfläche **Chat-Einstellungen** oben rechts (auf dem Handy das Schieberegler-Symbol). Was die einzelnen Tools tun, steht unter [Chat-Einstellungen](../chats/chat-settings.md); siehe auch [Einen Abschnitt in ein eigenes Fenster auslagern](../chats/chat-settings.md#popping-a-section-out-into-its-own-window).
 
 <a id="authors-notes"></a>
 
@@ -61,7 +85,7 @@ Die Tools des Chats (Suche, Verzweigungen, Zusammenfassung, aktiver Kontext, Age
 
 **Author's Notes** (Autorennotizen) ist eine Notiz, die die KI bei jeder Antwort mitliest. Nutze sie für einen dauerhaften Hinweis, etwa eine Regel zum Tonfall oder eine verborgene Tatsache.
 
-1. Öffne **Chat Settings** und klapp unter **Agents** den Abschnitt **Author's Notes** auf.
+1. Öffne **Chat-Einstellungen** und dann **Autorennotizen**. Auf dem Handy oder einem hochkant gehaltenen Tablet findest du sie unter **Schreiben** in **Alle Einstellungen**. Am Computer stehen sie hinter **Galerie**.
 2. Schreib deine Notiz, zum Beispiel: „Halte den Ton düster und spannungsgeladen.“
 3. Lass **Injection Depth** (Einfügetiefe) unverändert, wenn du unsicher bist. Der Wert legt fest, wo die Notiz im Chat sitzt: 0 steht hinter der neuesten Nachricht, 4 liegt vier Nachrichten vor dem Ende.
 
@@ -71,7 +95,7 @@ Für eine längere Notiz ziehst du am Computer an der unteren Ecke des Felds. Au
 
 ## Agent activity
 
-**Agent activity** (Agentenaktivität) zeigt, was die Agenten des Chats getan haben. Der Abschnitt erscheint, sobald der Chat Agenten oder Advanced Memory nutzt. Du findest ihn als eigenen Abschnitt direkt unter **Agents** in **Chat Settings**, unten im Tracker Panel und am Computer unten im Trackers-Fenster.
+**Agent activity** (Agentenaktivität) zeigt, was die Agenten des Chats getan haben. Der Abschnitt erscheint, sobald der Chat Agenten oder Advanced Memory nutzt. Du findest ihn als eigenen Abschnitt direkt unter **Agents** in **Chat-Einstellungen**, unten im Tracker Panel und am Computer unten im Trackers-Fenster.
 
 - Tab **Activity** (Aktivität): die Ausgaben, die Agenten gespeichert haben, die sogenannten Gedankenblasen. Blende eine aus oder nutze **Clear all** (alle löschen). Auch die Ausgaben eigener Agenten erscheinen hier.
 - Während Agenten arbeiten, wird das Symbol des Abschnitts zu einem drehenden Ladesymbol. Scheitert ein Agent, erscheint ein Punkt auf dem Symbol, bis du den Abschnitt öffnest.
@@ -97,7 +121,7 @@ Diese Funktionen sind optional. Befehle sind Aktionen, die ein Charakter von sic
 
 ### Einen Befehl einschalten
 
-1. Öffne **Chat Settings → Agents** und klapp **Commands** (Befehle) auf.
+1. Öffne **Chat-Einstellungen → Agenten** und klapp **Commands** (Befehle) auf.
 2. Schalte oben den Schalter **Commands** ein. Jeder Befehl darin ist anfangs aus.
 3. Schalte die Befehle ein, die du willst. Ein ausgegrauter Befehl zeigt an, was ihm noch fehlt.
 
@@ -105,7 +129,7 @@ Diese Funktionen sind optional. Befehle sind Aktionen, die ein Charakter von sic
 - **Combat** (Kampf): Füg diesem Chat den Agenten Combat hinzu.
 - **Soundtrack**: Füg den Agenten Music DJ hinzu und schalte Agenten ein.
 - **Personal Notes** (persönliche Notizen), **Reminders** (Merkzettel), **Whisper** (Flüstern): Nutze einen Einzelchat oder einen Gruppenchat mit der Generierung **Individual** (einzeln).
-- **Sound Cues** (Sound-Cues): Wähl eine Verbindung für Music & Sound Effects, bei der Soundeffekte an sind.
+- **Sound-Cues**: Zum Abspielen von Sounds aus den Spielressourcen brauchst du nichts weiter. Um neue Sounds zu generieren, wähle eine Verbindung für Musik & Soundeffekte, bei der Soundeffekte an sind.
 - **Documents** (Dokumente), **HTML Artifacts** (HTML-Artefakte), **Rolls** (Würfe), **Direct Messages** (Direktnachrichten), **Interruptions** (Unterbrechungen): nichts weiter.
 
 Bei **Rolls**, **Combat**, **Documents** und **Whisper** legst du außerdem fest, wer sie nutzen darf: **All** (alle) Charaktere oder nur der **Narrator** (Erzähler). Der Erzähler ist der Charakter, den du unter **Narrator character** (Erzählercharakter) wählst. Er kann Befehle nutzen, die nur dem Erzähler vorbehalten sind, und die Notizen, Merkzettel und Flüsternachrichten aller lesen.
@@ -122,6 +146,19 @@ Schalte **Render in-line** (in der Nachricht anzeigen) ein, damit jedes Bild inn
 
 Du kannst eine Illustration auch selbst mit `/illustrate` erstellen. In Roleplay braucht das den Agenten Illustrator.
 
+### Sound-Cues
+
+Schalte **Sound-Cues** ein, damit ein Charakter mit `[sound: description="..."]` einen kurzen Sound abspielen kann. Marinara sucht zuerst in den [Spielressourcen](../game/game-assets.md) nach einem passenden Soundeffekt: in den mitgelieferten Sounds, deinen Uploads und früher generierten Sounds. Wie in Game Mode sucht es anhand der Wörter in Ordner- und Dateinamen und auch nach Bedeutung, wenn [Ressourcen nach Bedeutung finden](../game/game-assets.md#match-assets-by-meaning) an ist.
+
+**Soundquelle** legt fest, was passiert, wenn nichts passt:
+
+| Option | Wenn kein Soundeffekt passt |
+| --- | --- |
+| **Bibliothek, dann generieren** (Standard) | Marinara generiert mit der **Verbindung für Soundeffekte** einen neuen Sound und speichert ihn in den Spielressourcen, wo spätere Sound-Cues ihn finden können. |
+| **Nur Bibliothek** | Es wird kein Sound abgespielt. Marinara generiert nichts, du brauchst also keine Verbindung. |
+
+Wenn es nicht funktioniert hat: Lade bei **Nur Bibliothek** einen Sound hoch, dessen Dateiname beschreibt, was er ist, oder schalte **Ressourcen nach Bedeutung finden** ein.
+
 <a id="artifacts-on-demand"></a>
 
 ### Artefakte auf Abruf
@@ -136,7 +173,7 @@ Der Erzähler sieht das HTML des Artefakts nicht. In späteren Zügen sieht er e
 
 ### Flüstern und Geheimnisse
 
-Schalte **Whisper** für private Bemerkungen, Geheimnisse und Visionen innerhalb einer Antwort ein. Der Befehl lautet `[whisper: character="name" text="the secret"]`. Nenne genau einen Charakter im Chat oder deine Persona. Nur dieser Charakter und der Erzähler erhalten den Text in ihren Prompts. Ein unbekannter oder mehrdeutiger Name wird ignoriert, damit das Geheimnis nicht durchsickert.
+Schalte **Flüstern** für private Bemerkungen, Geheimnisse und Visionen innerhalb einer Antwort ein. Der Befehl lautet `[whisper: character="name" text="the secret"]`. Nenne genau einen Charakter im Chat oder deine Persona. Nur dieser Charakter, der Erzähler und der Absender erhalten den Text in ihren Prompts. Der Absender ist der Charakter, der geflüstert hat, oder deine Persona, wenn du Impersonate verwendest. Ein unbekannter oder mehrdeutiger Name wird ignoriert, damit das Geheimnis nicht durchsickert.
 
 - **Reveal a secret** (Geheimnis aufdecken) zeigt eine Flüsternachricht auf deinem Bildschirm. Das ändert nur, was du siehst, nicht, was Charaktere wissen. Flüsternachrichten an deine Persona sind sofort sichtbar.
 - Mit **Edit whisper** (Flüsternachricht bearbeiten) änderst du den Text; danach wählst du **Save** (Speichern). Um eine Flüsternachricht zu entfernen, leere ihren Text und wähle **Save**. **Cancel** (Abbrechen) lässt sie, wie sie war.
@@ -181,7 +218,7 @@ Um das Original zurückzuholen, öffne die Befehlsinformationen der Antwort und 
 
 ## Echo Chamber
 
-**Echo Chamber** ist ein optionaler Agent, der ein Live-Publikum hinzufügt, das auf deine Szene reagiert, wie ein Streaming-Chat, der in festen Zeitabständen eine neue Reaktion postet. Schalte ihn unter **Chat Settings → Agents** auf der Karte **Echo Chamber** ein.
+**Echo Chamber** ist ein optionaler Agent, der ein Live-Publikum hinzufügt, das auf deine Szene reagiert, wie ein Streaming-Chat, der in festen Zeitabständen eine neue Reaktion postet. Schalte ihn unter **Chat-Einstellungen → Agenten** auf der Karte **Echo Chamber** ein.
 
 - Am Computer verschiebst du das Fenster an seiner Titelleiste und änderst seine Größe an einem Rand. Hefte es an, damit es offen bleibt. **X** verkleinert es zu einer verschiebbaren Schaltfläche.
 - Am Telefon startet Echo Chamber als kompaktes Fenster über den Nachrichten. Zieh seine Titelleiste, um es zu verschieben, oder eine Kante oder Ecke, um seine Größe zu ändern. Anheften hält es offen, wenn du woanders tippst, und Sperren verhindert versehentliches Verschieben.

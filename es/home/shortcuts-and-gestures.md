@@ -1,22 +1,22 @@
 # Atajos de teclado y gestos táctiles
 
-Marinara responde al teclado en computadora y a gestos en teléfono o tableta. Aquí están todos; también en **Settings › Atajos**. Pulsar <kbd>?</kbd> en cualquier lugar, sin escribir en un campo, abre esa página.
+Marinara responde al teclado en computadora y a gestos en teléfono o tableta. Aquí están todos; también en **Settings › Atajos**. Pulsar <kbd>?</kbd> en cualquier lugar, sin escribir en un campo, abre esa página. En una tableta, la pestaña Atajos aparece cuando conectas un teclado (o un panel táctil o ratón); hasta entonces, los gestos táctiles están al final de **Configuración › General**.
 
-En Mac, <kbd>Ctrl</kbd> significa <kbd>⌘</kbd> y <kbd>Alt</kbd> significa <kbd>⌥</kbd> (Option), salvo indicación contraria.
+En Mac, <kbd>Ctrl</kbd> significa <kbd>⌘</kbd> y <kbd>Alt</kbd> significa <kbd>⌥</kbd> (Option), salvo indicación contraria. La búsqueda (<kbd>⌘</kbd>+<kbd>K</kbd>) y el chat de Professor Mari (<kbd>⌘</kbd>+<kbd>J</kbd>) también se abren con <kbd>Ctrl</kbd> en un Mac o un iPad mientras no estés escribiendo en un campo.
 
 <a id="going-back-and-forward"></a>
 ## Ir atrás y adelante
 
 Marinara recuerda páginas como un navegador: chats, personajes, lorebooks, presets, secciones de Library, Docs, Professor Mari y Home. Puedes retroceder y avanzar.
 
-- **Computadora:** haz clic en **←** y **→** junto al logo arriba a la izquierda, pulsa <kbd>Alt</kbd>+<kbd>←</kbd> y <kbd>Alt</kbd>+<kbd>→</kbd> (<kbd>⌘</kbd>+<kbd>[</kbd> y <kbd>⌘</kbd>+<kbd>]</kbd> en Mac), o usa los botones laterales del ratón.
+- **Computadora:** haz clic en **←** y **→** junto al logo arriba a la izquierda, pulsa <kbd>Alt</kbd>+<kbd>←</kbd> y <kbd>Alt</kbd>+<kbd>→</kbd> (<kbd>⌘</kbd>+<kbd>[</kbd> y <kbd>⌘</kbd>+<kbd>]</kbd> en Mac), usa los botones Atrás y Adelante del navegador o los botones laterales del ratón. Primero se cierra la ventana o el diálogo que esté encima.
 - **Teléfono y tableta:** desliza desde el borde izquierdo o usa Atrás del navegador o Android. Cada paso cierra lo superior: menú, panel, ajustes del chat, editor, página de Library y luego Home.
 
 Ten en cuenta:
 
 - Visitar otra página tras retroceder descarta las que había adelante, como un navegador.
 - Se omiten las páginas cuya pestaña cerraste.
-- Sin páginas anteriores, la flecha queda gris y tecla y ratón hacen lo habitual del navegador.
+- Sin páginas anteriores, la flecha queda gris y la tecla, el botón del ratón y el botón Atrás del navegador hacen lo habitual del navegador (salir de Marinara).
 - Las ediciones pendientes esperan en su pestaña, como al cambiar entre ellas (consulta [Pestañas, vista dividida y cambios sin guardar](tabs-and-drafts.md)).
 
 <a id="keyboard-shortcuts"></a>
@@ -25,7 +25,9 @@ Ten en cuenta:
 <a id="moving-around"></a>
 ### Navegación
 
-Funcionan en computadora o tableta horizontal con teclado.
+Funcionan en una computadora y en una tableta con teclado, tanto en horizontal como en vertical. Los atajos de pestañas también funcionan mientras escribes en el cuadro de mensaje o en otro campo, salvo en Mac, donde <kbd>⌥</kbd> escribe símbolos en los campos. En un teléfono o una tableta en vertical, <kbd>Alt</kbd>+<kbd>←</kbd> cierra lo que esté encima, igual que deslizar desde el borde izquierdo.
+
+Cuando abres un chat o Professor Mari con el teclado (búsqueda, atajos de pestañas, Atrás), el cuadro de mensaje queda listo para escribir. Cualquier otra página que abras pone el foco del teclado en su título, para que <kbd>Tab</kbd> avance desde la parte superior de esa página.
 
 | Atajo | Qué hace |
 | ----------------------------------------------------------------------------------- | ------------------------------------- |
@@ -36,7 +38,7 @@ Funcionan en computadora o tableta horizontal con teclado.
 | <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>1</kbd> a <kbd>8</kbd>                        | Ir a esa pestaña contando desde la izquierda |
 | <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>9</kbd>                                        | Ir a la última pestaña |
 | <kbd>Alt</kbd>+<kbd>W</kbd>                                                         | Cerrar la pestaña visible |
-| <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>T</kbd>                                       | Reabrir la última cerrada |
+| <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>T</kbd>                                       | Reabrir la última pestaña cerrada en su lugar |
 
 Usan <kbd>Alt</kbd>+<kbd>Shift</kbd> porque los navegadores reservan <kbd>Ctrl</kbd>+<kbd>Tab</kbd>, <kbd>Ctrl</kbd>+<kbd>W</kbd> y <kbd>Ctrl</kbd>+<kbd>1</kbd> a <kbd>9</kbd> para sus pestañas; Chrome y Firefox en Linux también reservan <kbd>Alt</kbd>+<kbd>1</kbd> a <kbd>9</kbd>. <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>T</kbd> solo llega a Marinara en Firefox o instalada como app; en otros casos usa **Volver a abrir la pestaña cerrada** en el menú contextual.
 
@@ -47,7 +49,7 @@ Usan <kbd>Alt</kbd>+<kbd>Shift</kbd> porque los navegadores reservan <kbd>Ctrl</
 | ------------------------------------------ | ------------------------------------------------------------------------------ |
 | <kbd>Ctrl</kbd>+<kbd>K</kbd>               | Abrir o cerrar Search |
 | <kbd>Ctrl</kbd>+<kbd>J</kbd>               | Abrir chat Professor Mari (Windows/Linux, sin escribir) |
-| <kbd>↑</kbd> <kbd>↓</kbd> <kbd>Enter</kbd> | Recorrer y abrir resultados de Search |
+| <kbd>↑</kbd> <kbd>↓</kbd> <kbd>Enter</kbd> | Recorrer y abrir resultados de Search (nunca se selecciona un interruptor por ti) |
 | <kbd>Tab</kbd>                             | Aceptar la sugerencia de Search |
 | <kbd>Alt</kbd>+<kbd>M</kbd>                | Abrir selector de modelo del mensaje |
 | <kbd>?</kbd>                               | Abrir **Settings › Atajos** (sin escribir) |
@@ -61,7 +63,8 @@ Usan <kbd>Alt</kbd>+<kbd>Shift</kbd> porque los navegadores reservan <kbd>Ctrl</
 | <kbd>Enter</kbd>                                                   | Enviar (si Send on Enter está activo para el modo) |
 | <kbd>Shift</kbd>+<kbd>Enter</kbd>                                  | Nueva línea si Enter envía |
 | <kbd>Ctrl</kbd>+<kbd>Enter</kbd>                                   | Enviar si Send on Enter está desactivado |
-| <kbd>↑</kbd>                                                       | Editar tu último mensaje desde un campo vacío (requiere **La flecha arriba edita el último mensaje**) |
+| <kbd>↑</kbd>                                                       | Editar el último mensaje, tuyo o de la IA, desde un campo vacío (requiere **La flecha arriba edita el último mensaje**) |
+| <kbd>Ctrl</kbd>+<kbd>↑</kbd>                                       | Editar tu último mensaje desde un campo vacío (requiere **La flecha arriba edita el último mensaje**; también <kbd>Ctrl</kbd> en Mac) |
 | <kbd>↑</kbd> <kbd>↓</kbd>, then <kbd>Tab</kbd> o <kbd>Enter</kbd> | Recorrer y aceptar sugerencias /comando, @mención o :emoji: |
 
 <a id="messages"></a>
@@ -69,7 +72,10 @@ Usan <kbd>Alt</kbd>+<kbd>Shift</kbd> porque los navegadores reservan <kbd>Ctrl</
 
 | Atajo | Qué hace |
 | -------------------------------- | ----------------------------------------------------------------------------------- |
-| <kbd>←</kbd> <kbd>→</kbd>        | Respuesta anterior/siguiente del último mensaje (requiere **Navegación intuitiva entre swipes**) |
+| <kbd>↑</kbd> <kbd>↓</kbd>        | Ir al mensaje anterior o siguiente mientras un mensaje o uno de sus botones tiene el foco |
+| <kbd>Home</kbd> <kbd>End</kbd>   | Ir al primer o al último mensaje mientras un mensaje tiene el foco |
+| <kbd>Alt</kbd>+<kbd>R</kbd>      | Regenerar la última respuesta (no en Game Mode; en Mac, no mientras escribes en un campo) |
+| <kbd>←</kbd> <kbd>→</kbd>        | Respuesta anterior/siguiente del último mensaje (requiere **Las flechas izquierda y derecha cambian entre swipes**) |
 | <kbd>Ctrl</kbd>+<kbd>Enter</kbd> | Guardar edición de mensaje |
 | <kbd>Esc</kbd>                   | Cancelar edición de mensaje |
 | <kbd>Enter</kbd>                 | Ir al primer resultado de búsqueda de mensajes |
@@ -98,7 +104,7 @@ Usan <kbd>Alt</kbd>+<kbd>Shift</kbd> porque los navegadores reservan <kbd>Ctrl</
 
 | Gesto | Qué hace |
 | ----------------------------------------- | --------------------------------------------------------------- |
-| Deslizar desde el borde izquierdo | Retroceder un paso |
+| Deslizar desde el borde izquierdo | Cerrar lo que está encima y luego volver a Inicio |
 | Deslizar lateralmente el título superior | Pestaña siguiente o anterior |
 | Tirar de la barra superior hacia abajo | Abrir Search, o Professor Mari al tirar hacia ella |
 | Tirar de la lista Chats desde arriba | Recargar lista con chats de otros dispositivos |
@@ -126,4 +132,4 @@ No necesitas gestos:
 <a id="turning-swipes-off"></a>
 ### Desactivar deslizamientos
 
-**Settings › Atajos › Gestos táctiles** tiene **Gestos de swipe en pantallas táctiles**. Desactivarlo detiene gestos del título, respuestas y filas; arrastrar lateralmente solo desplaza. El borde, tirar hacia abajo y mantener pulsado siguen funcionando.
+**Settings › Atajos › Gestos táctiles** (en una tableta sin teclado, **Configuración › General › Gestos táctiles**) tiene **Gestos de swipe en pantallas táctiles**. Desactivarlo detiene gestos del título, respuestas y filas; arrastrar lateralmente solo desplaza. El borde, tirar hacia abajo y mantener pulsado siguen funcionando.

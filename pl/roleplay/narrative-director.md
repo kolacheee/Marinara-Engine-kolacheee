@@ -4,8 +4,8 @@ Narrative Director to agent (pomocnik, który działa obok odpowiedzi) sterując
 
 ## Dodaj agenta Narrative Director do czatu
 
-1. Otwórz **Chat Settings** (ustawienia czatu) przyciskiem z suwakami w czacie i przejdź do **Agents** (agenci).
-2. Włącz **Enable Agents** (włączenie agentów), a potem dodaj agenta **Narrative Director**.
+1. Otwórz **Ustawienia czatu** (w prawym górnym rogu) i przejdź do **Agenci**.
+2. Włącz **Włącz agentów**, a potem dodaj agenta **Narrative Director**.
 
 Nad polem wiadomości pojawia się teraz przycisk **Push Story**, a w sekcji **Agents** – karta **Narrative Director**. Agent nic nie robi, dopóki nie użyjesz **Push Story** albo nie włączysz **Secret Plot**.
 
@@ -20,7 +20,7 @@ Nad polem wiadomości pojawia się teraz przycisk **Push Story**, a w sekcji **A
 3. Wyślij kolejną wiadomość albo wygeneruj nową odpowiedź. AI pisze tę jedną odpowiedź z uwzględnieniem popchnięcia fabuły.
 4. Po tej odpowiedzi **Push Story** wyłącza się sam.
 
-Tryb wybierasz z tego menu za każdym razem. Nie ma trybu domyślnego ani ustawienia trybu w **Chat Settings**.
+Tryb wybierasz z tego menu za każdym razem. Nie ma trybu domyślnego ani ustawienia trybu w **Ustawienia czatu**.
 
 Aby anulować przed wysłaniem, kliknij ponownie uzbrojony przycisk. Pojawia się komunikat "Push Story disarmed."
 
@@ -30,7 +30,7 @@ Jeśli to nie zadziałało: **Push Story** nie reaguje w trakcie generowania odp
 
 **Secret Plot** to ukryty, długofalowy wątek fabularny. AI prowadzi sekretny plan na dalszy ciąg historii. Plan trafia do promptu (tekstu, który Marinara wysyła do AI), ale pozostaje przed tobą ukryty, dopóki go nie odsłonisz. Domyślnie funkcja jest wyłączona. W przeciwieństwie do **Push Story** działa przez wiele odpowiedzi i aktualizuje swój plan w stałych odstępach.
 
-1. Otwórz **Chat Settings → Agents** i znajdź kartę **Narrative Director**.
+1. Otwórz **Ustawienia czatu → Agents** i znajdź kartę **Narrative Director**.
 2. Włącz przełącznik **Secret Plot**. Jego etykieta brzmi "Maintain a hidden long-term arc for this roleplay."
 3. Jeśli chcesz, ustaw **Run Interval** (odstęp między uruchomieniami). To liczba wiadomości (twoich i AI), które mijają między kolejnymi aktualizacjami wątku. Domyślna wartość to 8. Można wpisać dowolną liczbę całkowitą od 1 do 100. Im mniejsza liczba, tym częściej plan jest aktualizowany.
 

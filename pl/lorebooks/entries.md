@@ -4,32 +4,30 @@ Wpis to jeden fakt w lorebooku plus reguły, które decydują o tym, kiedy Marin
 
 Zanim zaczniesz: utwórz lorebook i go otwórz. Zobacz [Lorebooki – przegląd](overview.md).
 
-## Zakładka Entries
+## Lista wpisów
 
-Otwórz lorebook z panelu **Lorebooks**. Edytor ma dwie zakładki: **Overview** (przegląd) i **Entries** (wpisy). Kliknij **Entries**, żeby zobaczyć listę. Plakietka na zakładce pokazuje, ile masz wpisów.
+Otwórz lorebook z **Biblioteka → Księgi wiedzy**. Lorebook otwiera się jako strona: wpisy są po lewej pod **Wpisy**, a wybrany wpis otwiera się po prawej (na telefonie lub tablecie w pionie jako osobna strona). Nie ma zakładek.
 
-Pasek narzędzi zawiera te kontrolki.
+Nad listą:
 
 - Pole **Search entries…** filtruje wpisy po nazwie, słowach kluczowych lub treści.
-- Menu sortowania oferuje opcje **Order**, **Entries**, **Name A→Z**, **Name Z→A**, **Tokens ↓**, **Keys ↓**, **Fired ↓**, **Newest** i **Oldest**. Opcje ze strzałką ↓ sortują od najwyższej do najniższej wartości.
+- **Kolejność promptów** otwiera menu sortowania: **Kolejność promptów**, **Entries**, **Name A→Z**, **Name Z→A**, **Tokens ↓**, **Keys ↓**, **Fired ↓**, **Newest** i **Oldest**. Opcje ze strzałką ↓ sortują od najwyższej do najniższej wartości.
 - **Select** (zaznaczanie) włącza wielokrotny wybór, dzięki czemu można skopiować, przenieść lub usunąć kilka wpisów.
-- **Add Folder** (dodanie folderu) tworzy folder (zobacz [Foldery wpisów](#entry-folders)).
-- **Add Entry** (dodanie wpisu) dodaje pusty wpis na górze listy.
+- **Nowy folder** tworzy folder (zobacz [Foldery wpisów](#entry-folders)).
+- **Nowy wpis** dodaje pusty wpis i go otwiera.
 
-Linia pod paskiem narzędzi pokazuje liczbę wpisów, liczbę folderów i szacowaną łączną liczbę tokenów w treści wszystkich wpisów (token to mały kawałek tekstu).
+Góra strony pokazuje liczbę wpisów i szacowaną łączną liczbę tokenów w treści wszystkich wpisów (token to mały kawałek tekstu).
 
 ## Dodawanie i edycja wpisu
 
-1. Kliknij **Add Entry**. Pojawia się nowy wiersz.
-2. Wpisz nazwę w wierszu. Każdy wpis musi ją mieć. Nazwa jest dla ciebie i dla wyszukiwania, a nie dla AI.
-3. Kliknij wiersz albo jego strzałkę. Pod wierszem otwiera się panel ze wszystkimi polami.
-4. Wpisz słowo kluczowe w polu **Primary Keys** (główne słowa kluczowe) i naciśnij <kbd>Enter</kbd>. Potem napisz tekst dla AI w polu **Content** (treść). Zobacz [Treść i słowa kluczowe](#content-and-keys).
+1. Kliknij **Nowy wpis**. Nowy wpis o nazwie **Nowy wpis** otwiera się w edytorze wpisu.
+2. Wpisz nazwę w polu **Nazwa**. Każdy wpis musi ją mieć. Nazwa jest dla ciebie i dla wyszukiwania, a nie dla AI.
+3. Wpisz słowo kluczowe w polu **Klucze główne** i naciśnij <kbd>Enter</kbd>. Potem napisz tekst dla AI w polu **Treść**. Zobacz [Treść i słowa kluczowe](#content-and-keys).
+4. Kliknij **Zapisz** u góry. Do tego czasu u góry widać **Niezapisane zmiany**. Jeśli spróbujesz wyjść bez zapisywania, Marinara najpierw zapyta: **Zapisz**, **Nie zapisuj** albo **Edytuj dalej**.
 
-Zmiany zapisują się same. Panel pokazuje kolejno **Autosaving…**, **Saving…** i **Saved automatically**. Jeśli zapis się nie uda, twój tekst zostaje na miejscu, a Marinara ponawia próbę przy następnej zmianie.
+Aby skopiować wpis, kliknij **Duplikuj wpis** na dole edytora wpisu. Aby go usunąć, kliknij tam **Usuń** i potwierdź.
 
-Aby skopiować wpis, kliknij **Duplicate entry** (powielenie wpisu) w jego wierszu. Aby go usunąć, kliknij **Delete entry** (usunięcie wpisu) i potwierdź. Na komputerze te przyciski pojawiają się po najechaniu kursorem na wiersz.
-
-<a id="content-and-keys"></a>
+W klasycznym układzie wpisy są wierszami na zakładce **Wpisy**. Kliknij **Dodaj wpis**, wpisz nazwę w wierszu, a potem kliknij wiersz, żeby otworzyć jego pola. Te zmiany zapisują się same: wiersz pokazuje kolejno **Automatyczne zapisywanie…**, **Zapisywanie…** i **Zapisano automatycznie**. Jeśli zapis się nie uda, twój tekst zostaje na miejscu, a Marinara ponawia próbę przy następnej zmianie.
 
 ### Treść i słowa kluczowe
 
@@ -109,7 +107,7 @@ Wpisy o tej samej nazwie łączą się w kolejności **Order**, rozdzielone znak
 
 ## Prawdopodobieństwo i czas działania
 
-**Probability** (prawdopodobieństwo) to szansa, że wpis się uruchomi, gdy jego słowa kluczowe pasują. Domyślnie wynosi 100%. Ustaw 25%, żeby za każdym razem była jedna szansa na cztery.
+**Prawdopodobieństwo** to szansa, że wpis się uruchomi, gdy jego słowa kluczowe pasują. Domyślnie wynosi 100%. Ustaw 25%, żeby za każdym razem była jedna szansa na cztery. Gdy wpis pasował przy ostatniej odpowiedzi, ale przegrał losowanie, **Aktywny kontekst** w **Ustawienia czatu** pokazuje go pod napisem "nie przeszły losowania szansy przy ostatniej odpowiedzi", wraz z jego szansą i dopasowanymi słowami kluczowymi. **Test słów kluczowych** i skaner nie losują, więc pokazują go jako aktywowany.
 
 Pola **Timing** (czas działania) sterują zachowaniem wpisu na przestrzeni kilku wiadomości. Wszystkie cztery są początkowo nieustawione, czyli wyłączone.
 
@@ -120,9 +118,7 @@ Pola **Timing** (czas działania) sterują zachowaniem wpisu na przestrzeni kilk
 | **Delay** | Wpis nie może się uruchomić, dopóki czat nie dojdzie do tylu wiadomości. | Zwrot akcji z wartością 20 na początku pozostaje ukryty. |
 | **Ephemeral** | Wpis wyłącza się sam po tylu aktywacjach. 0 oznacza brak limitu. | Notatka wstępna z wartością 1 uruchamia się raz. |
 
-**Sticky**, **Cooldown** i **Delay** liczą wiadomości. **Ephemeral** liczy aktywacje.
-
-<a id="decision-activation"></a>
+**Przyklejony**, **Czas odnowienia** i **Opóźnienie** liczą wiadomości. **Ulotny** liczy aktywacje. Ponowne generowanie odpowiedzi (nowy swipe) nie zwiększa żadnego z tych liczników. Ponowne generowanie ostatniej odpowiedzi zaczyna jej nowy wariant od stanu liczników sprzed tej odpowiedzi, o ile odpowiedź zapisała ten stan, a czat zachowuje stan liczników oglądanego wariantu. Każde inne ponowne generowanie zachowuje bieżący stan liczników czatu: dotyczy to wcześniejszej odpowiedzi albo odpowiedzi, która go nie zapisała (zapisanej, zanim zaczęto rejestrować ten stan, lub odpowiedzi po pierwszej w turze, w której zapisano ich kilka, na przykład kolejnych odpowiedzi w czacie grupowym). Usunięcie odpowiedzi cofa jej stan liczników.
 
 ## Aktywacja przez decyzję
 
@@ -218,7 +214,7 @@ Przy włączonym przełączniku **Recursive** (rekurencyjne) Marinara ponownie s
 
 ## Narzędzie Keyword test
 
-Panel **Keyword test** (test słów kluczowych) na górze zakładki **Entries** sprawdza słowa kluczowe bez czatu.
+Panel **Test słów kluczowych** sprawdza słowa kluczowe bez czatu. Otwórz go przyciskiem **Test słów kluczowych** nad listą wpisów (w klasycznym układzie u góry zakładki **Wpisy**).
 
 1. Rozwiń **Keyword test**.
 2. Wklej do pola przykładowy akapit albo kilka wiadomości.
@@ -226,8 +222,6 @@ Panel **Keyword test** (test słów kluczowych) na górze zakładki **Entries** 
 Wpisy, które by pasowały, dostają zielone wyróżnienie i kafelek **Would activate** (aktywowałby się). Wpisy typu **Constant** dostają kafelek **Always active** (zawsze aktywny). Linia z licznikiem pokazuje, ile włączonych wpisów by się aktywowało. Przełącznik **Include other lorebooks** (uwzględnianie innych lorebooków) sprawdza też włączone wpisy w twoich pozostałych lorebookach.
 
 Test pomija czas działania, prawdopodobieństwo, filtry postaci i person oraz dopasowanie po znaczeniu, więc w prawdziwym czacie wynik może być inny.
-
-<a id="entry-folders"></a>
 
 ## Foldery wpisów
 
@@ -249,7 +243,7 @@ Foldery wyświetlają się jako grupy tylko przy sortowaniu **Order** i bez wysz
 | Wpis nigdy się nie uruchamia. | Daj mu słowa kluczowe albo ustaw typ **Constant**. Sprawdź, czy lorebook jest włączony i aktywny w czacie. |
 | Słowo kluczowe działało, a potem przestało. | Marinara skanuje tylko kilka ostatnich wiadomości – tyle, ile wskazuje **Scan Depth** (głębokość skanowania), domyślnie 2. Podnieś **Scan Depth**, dodaj **Sticky** albo ustaw typ **Constant**. |
 | Wpis uruchamia się w niewłaściwych scenach. | Użyj **Whole Words**, dodatkowych słów kluczowych typu **Selective** albo filtra postaci. |
-| Ważna wiedza wypada. | Ustaw jej niższe **Order** albo podnieś **Token Budget**. Sekcja **Active Context** (aktywny kontekst) w **Chat Settings** (ustawienia czatu) pokazuje, co zostało pominięte i dlaczego. Zobacz [Limity tokenów i rekurencja w lorebookach](token-budgets.md). |
+| Ważna wiedza wypada. | Ustaw jej niższe **Kolejność** albo podnieś **Budżet tokenów**. Sekcja **Aktywny kontekst** (aktywny kontekst) w **Ustawienia czatu** (ustawienia czatu) pokazuje, co zostało pominięte i dlaczego. Zobacz [Limity tokenów i rekurencja w lorebookach](token-budgets.md). |
 | AI ignoruje wpis. | Sprawdź w **Active Context**, czy wpis się aktywował. Fakt daleko od najnowszej wiadomości ciągnie słabiej niż fakt umieszczony blisko najnowszej wiadomości za pomocą **@ Depth**. |
 
 ## Powiązane przewodniki

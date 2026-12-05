@@ -15,12 +15,13 @@ También puedes abrir **See all** (Ver todo) en el widget **Things to try** (Cos
 
 Cada tarjeta tiene un botón para saltar. En la primera tarjeta dice **Skip Tutorial** (Saltar tutorial). En las tarjetas posteriores dice **Skip** (Saltar). Haz clic en él para terminar el recorrido de inmediato.
 
-- **Skip**, **Skip Tutorial** y el botón de la última tarjeta marcan el recorrido como completado, así que no vuelve a empezar por sí solo. También pueden desbloquear el logro **Diligent Student**.
+- **Skip**, **Skip Tutorial** y el botón de la última tarjeta marcan el recorrido como completado, así que no vuelve a empezar por sí solo. Solo el botón de la última tarjeta, **Empezar**, desbloquea el logro **Estudiante ejemplar**.
+- La última tarjeta también ofrece el recorrido **Conceptos básicos de IA** para quienes empiezan a chatear con IA: haz clic en **Enséñame lo básico de la IA** para iniciarlo, o en **Empezar** para dejarlo para después. Si saltas el tutorial, una ventana pequeña te lo pregunta una vez más adelante, después de configurar tu primer modelo principal. En cualquier caso, el recorrido sigue en **Cosas para probar → Ver todo → Conceptos básicos de IA** en Inicio. Consulta [Conceptos básicos de IA](ai-basics.md).
 - La última tarjeta tiene una lista para el idioma de las guías de la app. Solo el botón de la última tarjeta lo guarda; **Skip** lo deja como estaba. Puedes cambiarlo más tarde en **Settings → General → Language → Documentation Language** (Configuración → General → Idioma → Idioma de la documentación).
 
 ## Cómo funciona el recorrido
 
-El recorrido empieza en Home y muestra una tarjeta a la vez. Cada tarjeta tiene un título, una explicación corta y puntos de progreso. Un anillo resalta la parte de la pantalla de la que habla la tarjeta, y algunos pasos abren esa parte por ti: el paso Library abre la vista **Library** (Biblioteca) de la barra lateral (con la página Characters en una computadora), el paso Chats la cambia a **Chats**, y el paso Connections abre la página Connections.
+El recorrido empieza en Home y muestra una tarjeta a la vez. Cada tarjeta tiene un título, una explicación corta y puntos de progreso. Un anillo resalta la parte de la pantalla de la que habla la tarjeta, y algunos pasos abren esa parte por ti: el paso Library abre la vista **Library** (Biblioteca) de la barra lateral y la página Characters, el paso Chats cambia la barra lateral a **Chats**, y los pasos Connections y Settings abren esas páginas. Si tu navegador está en pantalla completa, la barra superior sigue visible durante el recorrido.
 
 Haz clic en **Next** (Siguiente) para pasar a la siguiente tarjeta. En un teléfono o una tableta, las tarjetas y los resaltados funcionan igual e indican dónde está cada cosa en una pantalla táctil.
 
@@ -29,20 +30,21 @@ Haz clic en **Next** (Siguiente) para pasar a la siguiente tarjeta. En un teléf
 | # | Título de la tarjeta | Qué cubre |
 | --- | --- | --- |
 | 1 | **Welcome to Marinara Engine!** (¡Bienvenido a Marinara Engine!) | Professor Mari se ofrece a mostrarte todo. |
-| 2 | **The Library** (La biblioteca) | La barra lateral de la derecha y su vista **Library**: Characters, Personas, Lorebooks, Presets y Regex scripts. El botón **Library** de la barra superior la abre y la oculta. |
+| 2 | **The Library** (La biblioteca) | Abre la página Personajes. La barra lateral de la derecha y su vista **Biblioteca**, empezando por las tres secciones que debes conocer primero: Personajes, Personas y Conexiones. El botón **Biblioteca** de la barra superior abre la barra lateral en su vista Biblioteca y la oculta cuando vuelves a pulsarlo. |
 | 3 | **Your Chats** (Tus chats) | La vista **Chats** de la misma barra lateral y **Chat settings** (Ajustes del chat) dentro de un chat. |
-| 4 | **Three Ways to Chat** (Tres maneras de chatear) | Las pestañas **Convo**, **Roleplay** y **Game**, y para qué sirve cada modo. |
+| 4 | **Three Ways to Chat** (Tres maneras de chatear) | Las pestañas **Conversation**, **Roleplay** y **Game**, y para qué sirve cada modo. |
 | 5 | **Connections: Set This Up First** (Conexiones: configura esto primero) | Abre la página Connections. Añade una conexión antes de chatear. |
-| 6 | **Agents** | Abre la página Agents, donde instalas funciones opcionales. |
-| 7 | **Settings (and SillyTavern Imports)** (Configuración e importaciones de SillyTavern) | Abre **Settings** en la pestaña **Data** (Datos), donde están las importaciones de SillyTavern. |
-| 8 | **Tabs and Search** (Pestañas y Search) | Las pestañas de la barra superior y el botón de búsqueda (<kbd>Ctrl</kbd>+<kbd>K</kbd>). |
-| 9 | **The Docs, and You're Set!** (La documentación, ¡y listo!) | El botón **Docs** (Documentación) y la lista de idiomas de las guías. |
+| 6 | **Ajustes (e importaciones de SillyTavern)** | Abre **Configuración** en la pestaña **General** e indica que las importaciones de SillyTavern están en **Datos → Importar de SillyTavern**. |
+| 7 | **Tabs and Search** (Pestañas y Search) | Las pestañas de la barra superior y el botón de búsqueda (<kbd>Ctrl</kbd>+<kbd>K</kbd>). |
+| 8 | **The Docs, and You're Set!** (La documentación, ¡y listo!) | El botón **Docs** (Documentación) la lista de idiomas de las guías y **Enséñame lo básico de la IA**. |
 
-En un teléfono o una tableta, el recorrido añade una tarjeta **Handy Gestures** (Gestos útiles; diez pasos en total). Allí la Library está detrás del botón de pila en la parte superior derecha, Chats está en la parte superior de la misma página, la búsqueda está detrás del título y Docs está en la Library.
+En un teléfono o una tableta, el recorrido añade una tarjeta **Gestos útiles** (nueve pasos en total). Termina indicando dónde desactivar los gestos de deslizamiento: **Configuración → Atajos → Gestos táctiles** (en un teléfono o una tableta sin teclado, **Gestos táctiles** está al final de **Configuración → General**).
+
+Un teléfono y una tableta en vertical usan el diseño de teléfono: Library está detrás del botón de pila en la parte superior derecha, Chats está en la parte superior de la misma página, la búsqueda está detrás del título (o <kbd>⌘</kbd>/<kbd>Ctrl</kbd>+<kbd>K</kbd> con un teclado) y Docs está en Library. Una tableta en horizontal usa el diseño de computadora, con el botón **Documentación** y la búsqueda en la barra superior. El recorrido muestra el diseño que estás usando.
 
 ## Recorridos para cada dispositivo
 
-Cada tipo de dispositivo (computadora, tableta o teléfono) recibe un recorrido breve la primera vez que Marinara se abre en él, aunque hayas terminado el recorrido completo en otro lugar. Muestra dónde están los chats, la Library y la búsqueda en ese dispositivo y, en una pantalla táctil, la tarjeta **Handy Gestures**. Cada modo de chat también muestra sus propios consejos la primera vez que lo abres en ese dispositivo. Repítelos desde **Settings → General → Confirmations & Help → Walkthroughs**.
+Cada tipo de dispositivo (computadora, tableta o teléfono) recibe un recorrido breve la primera vez que Marinara se abre en él, aunque hayas terminado el recorrido completo en otro lugar. Muestra dónde están los chats, la Library y la búsqueda en ese dispositivo y, en una pantalla táctil, la tarjeta **Handy Gestures**. Cada tarjeta tiene un botón **Saltar**. El recorrido espera mientras hay un panel, una página o una ventana abiertos. Si tocas fuera de la primera tarjeta para hacer otra cosa, se aparta y aparece la próxima vez que abras Marinara en ese dispositivo. Después de la primera respuesta de un chat, puede aparecer un consejo breve (en una computadora, dónde está **Ajustes del chat**; en un teléfono o una tableta, que puedes mantener presionado un mensaje para ver más opciones). Un chat muestra como máximo un consejo por visita, nunca mientras hay un menú o una ventana abiertos, y el resto espera a otro chat. La ayuda de cada modo de chat se abre desde el botón **?** del chat; ya no se abre sola. Repite los consejos desde **Configuración → General → Confirmaciones y ayuda → Recorridos**.
 
 ## Guías relacionadas
 

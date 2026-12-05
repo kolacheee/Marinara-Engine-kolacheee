@@ -111,7 +111,7 @@ openssl rand -base64 24
 
 如果忘了密码，在运行 Marinara 的电脑上，到 Marinara 文件夹里运行 `node scripts/reset-login.mjs`。在 Docker 里，运行 `docker exec <container> node scripts/reset-login.mjs`。它会删除应用里设置的登录，并让每个浏览器退出登录。如果服务器监听范围超出环回地址，它随后会打印一个新的设置码。只有这条命令用不了时，才改为从数据文件夹里删除 `.remote-login.json` 和 `.remote-sessions.json`。用默认的 `/app/data` 时，运行 `docker exec <container> rm -f /app/data/.remote-login.json /app/data/.remote-sessions.json`；如果你改过 `DATA_DIR`，就用那个文件夹。你在 `.env` 里设置的登录要在 `.env` 里修改。
 
-**没有浏览器的无头服务器？**无头服务器上的原生安装只在环回地址上监听，也不会打印设置码。在你自己的电脑上，运行 `ssh -L 7860:127.0.0.1:7860 user@server`。然后在那里打开 `http://localhost:7860` 并使用 **Settings**。
+**没有浏览器的无头服务器？**这取决于启动 Marinara 的方式（见上方的**不同启动方式下的默认绑定地址**）。用 `start.sh`（或其他设置了 `HOST=0.0.0.0` 的启动脚本）启动时，它会监听所有网络接口，并在日志里打印设置码：从另一台设备打开 `http://<server-address>:7860`，输入这个码。用 `pnpm start` 启动时，它只在环回地址上监听，也不会打印设置码。这时，在自己的电脑上运行 `ssh -L 7860:127.0.0.1:7860 user@server`，然后在那里打开 `http://localhost:7860` 并使用 **Settings**。
 
 如果 15 分钟内输错了 10 个不同的密码或设置码，Marinara 会以 **429 Too Many Requests** 拒绝来自该地址的登录，直到这 15 分钟过去。在此之前输对一次密码就会清零计数。主机上的反向代理或隧道转发过来的访客共用一个计数，其中一人登录成功也不会清零。重启服务器同样会清零。之前登录过的浏览器只要输对密码仍然能进，所以别人输错密码不会把你挡在自己常用的设备之外。登录页会告诉你还要等几分钟。如果忘了密码，登录页有 **Forgot the password?** 提示。
 
@@ -335,7 +335,7 @@ TRUSTED_HOSTS=chat.example.com
 
 ## 关于本地服务商被拦截
 
-假设把 Marinara 连到本地的 AI 服务商，比如跑在自己机器上的那种。请求可能被拒绝，提示里提到“private, loopback, metadata, or reserved IP range”。这是另一套安全检查，叫 SSRF 防护。SSRF 指服务器端请求伪造，作用是阻止服务器在未获许可的情况下访问私有地址。错误提示会写明该设置哪个 `.env` 变量，比如 `PROVIDER_LOCAL_URLS_ENABLED`。完整清单见[服务器配置参考](CONFIGURATION.md)。
+假设把 Marinara 连到本地的 AI 服务商，比如跑在自己机器上的那种。请求可能被拒绝，提示里提到“private, loopback, metadata, or reserved IP range”。这是另一套安全检查，叫 SSRF 防护。SSRF 指服务器端请求伪造，作用是阻止服务器在未获许可的情况下访问私有地址。运行 Marinara 的电脑上的地址（`localhost`、`127.0.0.1`）和 `.local` 名称始终允许访问；本地网络上的其他地址则会被拒绝，直到设置 `PROVIDER_LOCAL_URLS_ENABLED=true`（图像服务用 `IMAGE_LOCAL_URLS_ENABLED`）。错误提示和连接编辑器中的地址检查都会写明变量名。完整清单见[连接本地或自托管模型](connections/local-self-hosted.md#reach-a-server-on-another-computer)和[服务器配置参考](CONFIGURATION.md)。
 
 ## 从手机或平板访问
 

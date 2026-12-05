@@ -19,8 +19,6 @@ Os sprites aparecem na tela no Roleplay Mode e no Game Mode, não nos chats de C
 
 As seções abaixo explicam **Facial Expressions** e **Full-body**. **Clips** faz parte do recurso de chamadas. Veja [Chamadas de áudio e vídeo no Conversation](../conversation/calls.md).
 
-<a id="upload-your-own-sprites"></a>
-
 ## Faça upload dos seus próprios sprites
 
 Você pode fazer upload de imagens PNG, JPEG, GIF, WebP, AVIF e SVG. Arquivos PNG com transparência ficam melhores, porque a área vazia em volta do personagem continua transparente. Uma imagem de substituição inválida é recusada, e o sprite salvo continua.
@@ -32,7 +30,7 @@ Você pode fazer upload de imagens PNG, JPEG, GIF, WebP, AVIF e SVG. Arquivos PN
 3. Clique em **Upload images** (fazer upload de imagens), entre na sua pasta e selecione as imagens dela. Você pode selecionar várias juntas.
 4. Na janela **Import images** (importar imagens), clique em **Import** (importar). **Cancel** (cancelar) não adiciona nada.
 
-O nome de cada arquivo vira o nome do sprite (o rótulo dele). Abra um sprite para renomeá-lo depois. Os novos sprites aparecem na grade, fora de qualquer pasta. Subpastas não são analisadas. Use **New folder** (nova pasta) para organizar os sprites importados.
+Cada nome de arquivo vira o nome do sprite (o rótulo dele). O nome do personagem no início é removido, então `wren-happy.png` ou `Wren_happy.png` na Wren vira `happy`, como os pacotes de sprites costumam ser nomeados. **Importar imagens** lista cada arquivo com o nome que vai receber, para você poder cancelar antes de importar um nome errado. Abra um sprite para renomeá-lo depois. Os novos sprites aparecem na grade, fora de qualquer pasta. As subpastas não são examinadas. Use **Nova pasta** para organizar os sprites importados.
 
 No editor de persona, use o campo de nome e o botão **Upload** de **Add Sprite** (adicionar sprite) para um único sprite.
 
@@ -44,7 +42,7 @@ O upload de uma pasta inteira está disponível no editor de persona. Para perso
 2. Na caixa **Add Sprite**, clique em **Upload Folder** (enviar pasta).
 3. Escolha a pasta que contém as imagens.
 
-O nome de cada arquivo, sem a extensão, vira o nome do sprite. Uma linha de progresso mostra "Uploading X/Y sprites". Subpastas viram pastas de sprites opcionais. Um `catalog.json` de uma exportação também restaura as pastas e os rótulos editados. Uma entrada de pasta inválida é informada, e as imagens utilizáveis são importadas mesmo assim.
+Cada nome de arquivo, sem a extensão e sem o nome da persona no início, vira o nome do sprite. Uma linha de progresso mostra "Enviando X/Y sprites". As subpastas viram pastas opcionais de sprites. Um `catalog.json` de uma exportação também restaura pastas e rótulos editados. Uma entrada de pasta inválida é informada, mas as imagens utilizáveis continuam sendo importadas.
 
 Se não funcionou: uma importação com falha ou parcial informa a falha, em vez de mostrar sucesso com zero imagens. Confira os tipos de arquivo acima.
 
@@ -58,11 +56,9 @@ Se não funcionou: uma importação com falha ou parcial informa a falha, em vez
 
 O Expression Engine vê tanto a expressão (`happy`) quanto o nome completo (`happy_pajamas`). Se nenhum sprite corresponder a todas as palavras, a última palavra é descartada primeiro. Assim, se não houver `happy_pajamas_wounded`, é usado `happy_pajamas` e, depois, qualquer sprite happy.
 
-<a id="how-sprites-show-up-in-your-chat"></a>
-
 ## Como os sprites aparecem no chat
 
-Você escolhe quando e como os sprites aparecem nas configurações do chat, não no editor de personagem.
+Você escolhe quando e como os sprites aparecem nas configurações do chat. A página **Sprites** do editor de personagem tem um atalho: quando um personagem tem sprites, a caixa **Mostrar nos chats** lista os chats de Roleplay recentes dele. Um chat que já mostra os sprites indica **Exibindo**. **Mostrar neste chat** abre esse chat com a configuração **Adicionar Expression Engine**, na qual todos os personagens do chat que têm sprites já estão marcados como donos de sprites. Nada muda até você pressionar Adicionar ali. Se o Expression Engine ainda não estiver instalado, a caixa oferece **Obter Expression Engine**.
 
 ### Roleplay Mode
 
@@ -74,7 +70,9 @@ Para os sprites aparecerem, tudo isto precisa ser verdade:
 - Pelo menos um personagem, ou a persona, está escolhido como dono dos sprites.
 - Pelo menos uma origem de sprite está ativada.
 
-Abra **Chat Settings → Agents** (configurações do chat → agentes) e localize o cartão **Expression Engine**:
+Buscar uma configuração de sprites, como Avatares de expressão, nas Configurações do chat em um chat sem o Engine informa essa ausência e oferece **Adicionar Expression Engine** (ou **Baixar Expression Engine** quando ele não está instalado).
+
+Abra **Configurações do chat → Agentes** e localize o cartão **Expression Engine**:
 
 - **Sprite Source** (origem do sprite) é **Expressions**, **Full-body** ou as duas. As duas vêm ativadas por padrão, e pelo menos uma precisa continuar ativada.
 - **Expression Avatars** substitui o pequeno avatar da mensagem pelo sprite de expressão correspondente. Vem desativado por padrão e só funciona no Roleplay.
@@ -84,14 +82,18 @@ Abra **Chat Settings → Agents** (configurações do chat → agentes) e locali
 
 No Game Mode, um sprite de corpo inteiro aparece automaticamente para quem estiver falando ou lutando. Você não precisa do Expression Engine, só de sprites de corpo inteiro para aquele personagem. Veja [Game Mode: primeiros passos](../game/getting-started.md).
 
+### Onde os sprites ficam
+
+Em um chat de Roleplay (fora do Visual Novel), os sprites ficam em uma coluna própria no lado deles do chat, entre a barra superior e a caixa em que você digita. As mensagens deixam essa coluna livre, então um sprite nunca aparece sobre ou atrás do texto das mensagens. No computador, a coluna é larga; no tablet ou celular, ela é mais estreita e os sprites são menores. Quando os personagens estão configurados em lados diferentes, cada lado ganha uma coluna. No Visual Novel, os sprites ficam na cena inteira, como antes.
+
 ### Mova e redimensione os sprites
 
 Assim que um dono de sprites está ativado, o cartão **Expression Engine** mostra **Sprite Layout** (disposição dos sprites).
 
-1. Clique em **Arrange** e arraste cada sprite para onde quiser.
+1. Clique em **Organizar** e arraste cada sprite para onde quiser. Fora do Visual Novel, o sprite se move dentro da coluna dele.
 2. Clique em **Done**.
 
-**Reset** limpa as suas posições e volta à disposição automática. **Default Side** é **Left** ou **Right** e começa em Left. Mudar essa opção inverte a disposição atual. **Apply to** permite definir a disposição para todos os personagens ou para um só.
+**Redefinir** limpa as suas posições e volta à disposição automática. **Lado padrão** é **Esquerda** ou **Direita** e começa em Esquerda. Mudar essa opção inverte a disposição atual. **Aplicar a** permite definir a disposição para todos os personagens ou para um só.
 
 Quatro controles deslizantes definem o tamanho e o nível de transparência. **Expression Size** e **Full-body Size** vão de 5% a 200%. **Expression Opacity** e **Full-body Opacity** vão de 0% a 100%. Os tamanhos e as opacidades começam em 100%.
 

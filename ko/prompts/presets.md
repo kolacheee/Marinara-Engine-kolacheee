@@ -14,9 +14,9 @@
 2. **Presets** 패널에서 프리셋 행을 찾으세요. 컴퓨터에서는 행 위에 마우스를 올리면 버튼이 나타납니다.
 3. 체크 표시 모양의 **Assign to chat**(채팅에 할당) 버튼을 클릭하세요. 체크 표시는 프리셋이 사용 중이라는 뜻입니다. 다시 클릭하면 지정이 해제됩니다.
 
-**Chat Settings**(채팅 설정)에서 지정하기:
+**Chat settings**(채팅 설정)에서 지정하기:
 
-1. 채팅을 연 다음 **Chat Settings**를 여세요.
+1. 채팅을 연 다음 **Chat settings**를 여세요.
 2. **Prompt Preset**(프롬프트 프리셋)을 찾아 드롭다운에서 프리셋을 고르세요.
 
 프리셋에 변수가 있으면 **Configure Preset Variables**(프리셋 변수 구성) 창이 열립니다. [프리셋 변수](preset-variables.md)를 참고하세요. 프리셋을 바꾸면 앞서 고른 변수 값은 지워집니다.
@@ -49,7 +49,7 @@
 
 ## 클래식 레이아웃의 Presets 패널
 
-패널에는 **Prompts**, **Regexes**(정규식), **Tools**(도구), **Profiles**의 네 탭이 있습니다. 각 탭 맨 위에는 같은 버튼 줄과 검색창이 있습니다. **Prompts** 탭에서는 **Create preset**으로 만들고, **Import preset**으로 `.json` 파일을 불러오며, **Select presets**로 여러 프리셋을 한 번에 내보내거나 삭제하세요. **Select all presets**는 검색 결과에 표시된 모든 프리셋을 체크합니다. **Regexes** 탭에는 정규식 스크립트가 있습니다. [정규식 스크립트](../extending/regex-scripts.md#manage-your-scripts)를 참고하세요. **Tools** 탭에는 사용자 지정 도구가 있습니다. [사용자 지정 도구](../extending/custom-tools.md)를 참고하세요. **Profiles** 탭에는 채팅 설정 프로필이 있습니다. [설정 프로필](../chats/settings-profiles.md#the-profiles-tab)을 참고하세요.
+패널에는 **Prompts**, **Regexes**(정규식), **Tools**(도구), **Chat setups**(채팅 구성)의 네 탭이 있습니다. 각 탭 맨 위에는 같은 버튼 줄과 검색창이 있습니다. **Prompts** 탭에서는 **Create preset**으로 만들고, **Import preset**으로 `.json` 파일을 불러오며, **Select presets**로 여러 프리셋을 한 번에 내보내거나 삭제하세요. **Select all presets**는 검색 결과에 표시된 모든 프리셋을 체크합니다. **Regexes** 탭에는 정규식 스크립트가 있습니다. [정규식 스크립트](../extending/regex-scripts.md#manage-your-scripts)를 참고하세요. **Tools** 탭에는 사용자 지정 도구가 있습니다. [사용자 지정 도구](../extending/custom-tools.md)를 참고하세요. **Chat setups** 탭에는 채팅 구성이 있습니다. [채팅 구성](../chats/settings-profiles.md#the-chat-setups-tab)을 참고하세요.
 
 - **Search presets**는 목록을 걸러 냅니다.
 - 정렬 메뉴에서는 **Manual order**(수동 정렬), **A-Z**, **Z-A**, **Newest**, **Oldest**, **Most tokens**(토큰 많은 순), **Fewest tokens**(토큰 적은 순) 중에서 고릅니다. 크기는 활성화된 섹션 자체의 텍스트, 즉 프리셋이 항상 보내는 지시를 셉니다. 캐릭터, 로어북, 채팅 기록 같은 마커 섹션은 채팅마다 채워지므로 세지 않습니다. 각 행에 추정치가 표시됩니다. **Manual order**에서는 행을 끌거나, 포커스가 있는 행에서 <kbd>Alt</kbd>+<kbd>Up</kbd> 또는 <kbd>Alt</kbd>+<kbd>Down</kbd>을 누르세요. 터치스크린에서는 행을 길게 눌러 집어 드세요.
@@ -93,7 +93,7 @@
 3. 선택 사항: **Content boundaries**(콘텐츠 제한)를 한 줄에 하나씩 적으세요.
 4. **Save**를 클릭하세요.
 
-설정 마법사나 **Chat Settings → Prompt Preset**(채팅 설정 → 프롬프트 프리셋)에서 게임에 프리셋을 고르면 게임이 프리셋의 이야기 스타일과 폭력 수준을 적용합니다. 프리셋의 콘텐츠 제한은 게임에 이미 있는 제한에 추가되므로 게임 자체의 제한은 하나도 지워지지 않습니다. 나중에 프리셋을 편집해도 이미 그 프리셋을 고른 게임은 바뀌지 않습니다. 이 설정은 프리셋을 복제하거나 내보내거나 가져올 때 유지됩니다.
+설정 페이지나 **Chat settings → Prompt Preset**(채팅 설정 → 프롬프트 프리셋)에서 게임에 프리셋을 고르면 게임이 프리셋의 이야기 스타일과 폭력 수준을 적용합니다. 프리셋의 콘텐츠 제한은 게임에 이미 있는 제한에 추가되므로 게임 자체의 제한은 하나도 지워지지 않습니다. 나중에 프리셋을 편집해도 이미 그 프리셋을 고른 게임은 바뀌지 않습니다. 이 설정은 프리셋을 복제하거나 내보내거나 가져올 때 유지됩니다.
 
 #### 게임 이야기 설정
 
@@ -104,9 +104,22 @@
 3. 선택 사항: **Content boundaries**를 한 줄에 하나씩 적으세요.
 4. **Save**를 클릭하세요.
 
-설정 마법사나 **Chat Settings → Prompt Preset**에서 게임에 프리셋을 고르면 게임이 프리셋의 이야기 스타일과 폭력 수준을 적용합니다. 프리셋의 콘텐츠 제한은 게임에 이미 있는 제한에 추가되므로 게임 자체의 제한은 하나도 지워지지 않습니다. 나중에 프리셋을 편집해도 이미 그 프리셋을 고른 게임은 바뀌지 않습니다. 이 설정은 프리셋을 복제하거나 내보내거나 가져올 때 유지됩니다.
+설정 페이지나 **Chat settings → Prompt Preset**에서 게임에 프리셋을 고르면 게임이 프리셋의 이야기 스타일과 폭력 수준을 적용합니다. 프리셋의 콘텐츠 제한은 게임에 이미 있는 제한에 추가되므로 게임 자체의 제한은 하나도 지워지지 않습니다. 나중에 프리셋을 편집해도 이미 그 프리셋을 고른 게임은 바뀌지 않습니다. 이 설정은 프리셋을 복제하거나 내보내거나 가져올 때 유지됩니다.
 
-기본 제공 **Marinara's Universal Preset**(Marinara 범용 프리셋)은 프롬프트 텍스트는 제공하지만 생성 파라미터는 제공하지 않습니다. 예전에 저장된 샘플링, 추론, 서식, 토큰 설정은 무시되고, 대신 계정 설정, 채팅별 덮어쓰기, 앱 기본값이 적용됩니다. 사용자 지정하려면 수정 가능한 복사본을 만드세요.
+## Marinara's Universal Preset 편집하기
+
+**Marinara's Universal Preset**(Marinara 범용 프리셋)은 내장 프리셋이며, **Presets** 패널에서 **Built-in**(내장)으로 표시됩니다. 다른 프리셋처럼 열어서 편집하세요. Marinara를 업데이트해도 편집한 내용은 유지됩니다.
+
+편집한 내용을 되돌리려면 내장 버전을 복원하세요.
+
+1. 프리셋을 여세요. 내장 버전과 달라지면 상단 바에 원형 화살표 아이콘(툴팁 **Restore defaults**(기본값 복원))이 표시됩니다.
+2. 아이콘을 클릭한 다음 **Restore defaults**를 클릭해 확인하세요. 저장한 내용과 저장하지 않은 내용을 포함한 프리셋의 편집 내용이 교체됩니다.
+
+**Presets** 패널에서 프리셋을 삭제해도 제거하는 대신 기본값을 복원하므로, 사용 중인 채팅에서 계속 유지됩니다.
+
+업데이트에 새 프리셋 버전이 포함되어 있으면 Marinara는 프리셋을 편집하지 않은 경우에만 적용합니다. 편집했다면 편집한 내용이 유지되며, **Restore defaults**로 새 버전을 가져올 수 있습니다.
+
+이 프리셋은 프롬프트 텍스트는 제공하지만 생성 파라미터는 제공하지 않으므로 **Parameters** 탭에 설정이 없습니다. 예전에 저장된 샘플링, 추론, 서식, 토큰 설정은 무시되고, 대신 계정 설정, 채팅별 덮어쓰기, 앱 기본값이 적용됩니다.
 
 ## 섹션과 마커
 
@@ -172,7 +185,7 @@
 각 섹션의 편집기에는 **Position**(위치)이 있습니다.
 
 - **Ordered (in sequence)**(순서대로)는 섹션을 목록에 놓인 자리에 그대로 넣습니다. 보통은 이 방식을 씁니다.
-- **Depth (from end of chat)**(깊이, 채팅 끝 기준)은 **Depth**(깊이) 숫자를 써서, 채팅 끝에서 지정한 메시지 수만큼 위쪽에 섹션을 넣습니다. 깊이가 0이면 마지막 메시지 뒤에 들어갑니다. 모델이 최신 메시지 가까이에서 봐야 하는 당부에 쓰세요.
+- **Depth (from end of chat)**(깊이, 채팅 끝 기준)은 **Depth**(깊이) 숫자를 써서, 채팅 끝에서 지정한 메시지 수만큼 위쪽에 섹션을 넣습니다. 깊이가 0이면 마지막 메시지 뒤에 들어갑니다. 모델이 최신 메시지 가까이에서 봐야 하는 당부에 쓰세요. **Post-processing messages**(메시지 후처리)가 **Apply**(적용)(기본값)로 설정되어 있으면, 이 방식으로 배치하거나 **Chat History** 뒤에 배치한 System 섹션은 사용자 메시지든 AI 메시지든 해당 섹션 바로 앞의 메시지 안에 담아 전송합니다.
 
 ## 래핑 형식
 
@@ -190,7 +203,7 @@
 
 ## Conversation 채팅과 Game 채팅
 
-이 채팅들은 Sections로 프롬프트를 조립하지 않습니다. 모드 프롬프트 하나를 씁니다. **Chat Settings**의 **Prompt Preset** 섹션에는 저장된 프리셋이 나열된 **Prompt source**(프롬프트 소스) 드롭다운이 있습니다. 처음에는 **Default conversation prompt**(기본 대화(콘보) 프롬프트) 또는 **Default game prompt**(기본 게임 프롬프트)로 시작하며, 프리셋이 하나도 없으면 **No presets available**(사용 가능한 프리셋 없음)이라고 표시됩니다. **Presets** 패널에서는 지정 버튼에 "Prompt presets are not available in conversation mode."가 표시됩니다.
+이 채팅들은 Sections로 프롬프트를 조립하지 않습니다. 모드 프롬프트 하나를 씁니다. **Chat settings**의 **Prompt Preset** 섹션에는 저장된 프리셋이 나열된 **Prompt source**(프롬프트 소스) 드롭다운이 있습니다. 처음에는 **Default conversation prompt**(기본 대화(콘보) 프롬프트) 또는 **Default game prompt**(기본 게임 프롬프트)로 시작하며, 프리셋이 하나도 없으면 **No presets available**(사용 가능한 프리셋 없음)이라고 표시됩니다. **Presets** 패널에서는 지정 버튼에 "Prompt presets are not available in conversation mode."가 표시됩니다.
 
 드롭다운 아래의 배지는 프롬프트를 어디서 가져오는지 보여 줍니다.
 
@@ -211,7 +224,6 @@ Game 채팅에는 컨트롤이 더 있습니다. **Story style**, **Violence**, 
 
 위치를 직접 정하려면 프리셋에 **Memory Recall** 마커를 추가하세요. **Chat History** 아래로 끌어다 놓거나, **Position**을 **Depth (from end of chat)**로 설정해 기록 안에 배치하세요. 이야기보다 먼저 기억을 읽으면 답변이 그 기억을 더 잘 따르므로, 기본 위치는 기록 앞으로 유지됩니다.
 
-<a id="split-the-history-with-recent-history"></a>
 ## Recent History로 기록 나누기
 
 **최근 기록**는 최신 메시지를 자기 위치에, **채팅 히스토리**는 옛 메시지를 보냅니다. 사이의 섹션은 옛 기록과 새 기록 사이에 들어갑니다. 장소나 참석자처럼 바뀌는 정보에 쓰고 고정 정보는 **채팅 히스토리** 위에 두세요.
@@ -247,6 +259,6 @@ Game 채팅에는 컨트롤이 더 있습니다. **Story style**, **Violence**, 
 - [프리셋 변수](preset-variables.md)
 - [프롬프트 매크로](macros.md)
 - [생성 파라미터](generation-parameters.md)
-- [설정 프로필](../chats/settings-profiles.md)
+- [채팅 구성](../chats/settings-profiles.md)
 - [채팅 설정 개요](../chats/chat-settings.md)
 - [Peek Prompt: AI가 받은 내용 확인하기](../chats/peek-prompt.md)

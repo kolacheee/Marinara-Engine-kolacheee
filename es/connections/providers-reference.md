@@ -2,7 +2,7 @@
 
 Esta página es una referencia de los principales servicios a los que Marinara Engine puede conectarse: dónde conseguir la API key (clave de API) de cada uno, su dirección predeterminada y sus particularidades. Para añadir una cuenta paso a paso, lee primero [Conectarse a un proveedor de IA](connecting-to-a-provider.md).
 
-Eliges un servicio después de **Add connection** (Añadir conexión), en la pestaña de lo que produce: **Text** (Texto), **Image** (Imagen), **Video**, **Voice** (Voz) o **Decision** (Decisión). Al escribir en el cuadro de búsqueda, se busca en todas las pestañas. La lista usa el nombre que se muestra abajo. La dirección es la dirección web a la que Marinara envía las solicitudes. Se llama **Address** (Dirección) en el editor de la cuenta y **Base URL** (URL base) en el editor del modelo. Marinara la rellena para los servicios conocidos. Cámbiala solo para un proxy o un servidor que ejecutes tú.
+Eliges un servicio después de **Nueva conexión**, en la pestaña de lo que produce: **Text** (Texto), **Image** (Imagen), **Video**, **Voice** (Voz) o **Decision** (Decisión). Al escribir en el cuadro de búsqueda, se busca en todas las pestañas. La lista usa el nombre que se muestra abajo. La dirección es la dirección web a la que Marinara envía las solicitudes. Pertenece a la cuenta: haz clic en **Clave, dirección, saldo** en la tarjeta de la cuenta para abrir **Editar cuenta**, donde se llama **Dirección**. Marinara la rellena para los servicios conocidos. Cámbiala solo para un proxy o un servidor que ejecutes tú. Un modelo usa la dirección de su cuenta; para un proxy con una ruta por proveedor, haz clic en **+ Dirección propia** en el editor del modelo para asignarle otra ruta en el mismo servidor.
 
 Los modelos cambian a menudo, así que esta página no los enumera. Después de conectarte, la lista de modelos se carga en el selector. Haz clic en **Refresh model list** (Actualizar la lista de modelos) en el selector para volver a cargarla.
 
@@ -44,7 +44,6 @@ Direcciones predeterminadas, que Marinara rellena por ti:
 - Arli AI: `https://api.arliai.com/v1`
 - Z.AI: `https://api.z.ai/api/paas/v4`
 - DeepSeek: `https://api.deepseek.com/v1`
-
 - AI Horde: `https://oai.aihorde.net/v1`
 - BeaverNet: `https://net.beaverai.org/v1`
 - OpenAI-compatible y los servicios de suscripción: ninguna. Introduces una dirección, o no hace falta ninguna.
@@ -167,9 +166,11 @@ La lista muestra modelos activos y cambia con frecuencia. La cola puede tardar s
 
 ### OpenAI-compatible
 
-**OpenAI-compatible** (Compatible con OpenAI) conecta un servidor o proxy que acepta el formato de solicitud de OpenAI, como Ollama, LM Studio o KoboldCpp. En la lista **Add connection** aparece como **OpenAI-compatible address** (Dirección compatible con OpenAI). La clave puede quedar vacía en la mayoría de los servidores locales. Tú introduces la dirección. Consulta [Conectar un modelo local o autoalojado](local-self-hosted.md). Para el modelo pequeño que Marinara ejecuta por su cuenta, consulta [Configuración del modelo integrado](local-model.md).
+**OpenAI-compatible** (Compatible con OpenAI) conecta un servidor o proxy que acepta el formato de solicitud de OpenAI, como Ollama, LM Studio o KoboldCpp. En la lista **Nueva conexión** aparece como **OpenAI-compatible address** (Dirección compatible con OpenAI). La clave puede quedar vacía en la mayoría de los servidores locales. Tú introduces la dirección: la dirección `/v1` del servidor, o su dirección de chat completa terminada en `/chat/completions`. Solo acepta completado de chat; el servidor aplica su propia plantilla de chat. Consulta [Conectar un modelo local o autoalojado](local-self-hosted.md). Para el modelo pequeño que Marinara ejecuta por su cuenta, consulta [Configuración de Sidecar](local-model.md).
 
 ## Imágenes y video
+
+Por ahora NovelAI es solo un servicio de imágenes: no tiene ficha de chat.
 
 En **Images & video**, cada ficha tiene su propia dirección y su propia regla sobre si se necesita una clave. Las fichas son Stability AI, Together AI, NovelAI, Venice.ai, Atlas Cloud, fal.ai, SpicyAPI, Pollinations, Stable Horde, Seedance 2.0 y servidores locales: ComfyUI, SD Web UI (AUTOMATIC1111 / Forge), SwarmUI, RunPod Serverless (ComfyUI), Draw Things y Block Entropy. Draw Things, ComfyUI, SwarmUI, SD Web UI y RunPod llevan la etiqueta **Self-hosted** (Autoalojado).
 
@@ -188,23 +189,25 @@ En **Voice**, un servicio de audio pronuncia las voces de los personajes y la na
 | Fuente | Qué es |
 | --- | --- |
 | ElevenLabs | Voces de personajes y narración. |
-| OpenAI-compatible | OpenAI, o cualquier servidor que copie el formato de voz de OpenAI. |
+| OpenAI-compatible | OpenAI, o cualquier servidor que copie el formato de voz de OpenAI. Su dirección puede ser la URL de voz completa terminada en `/audio/speech`. |
 | PocketTTS | Un servidor de voz gratuito que ejecutas en tu propia computadora. |
 | xAI Voice | El servicio de voz de xAI. |
 
+La ficha de tipo **Voz** en **Añadir** enumera **ElevenLabs**, **PocketTTS**, **Servidor de voz propio**, **Texto a voz (en el dispositivo)** cuando tu computadora puede ejecutarlo, y los servicios de chat cuya clave también permite usar voz: OpenAI, xAI y NanoGPT. **Servidor de voz propio** es un servidor de voz compatible con OpenAI que ejecutas tú, como Kokoro o AllTalk, con una **Dirección del servidor** y una clave opcional. Consulta [Tu propio servidor de voz](../media/tts-setup.md#your-own-speech-server).
+
 Cada fuente rellena una dirección y un modelo predeterminados. **Default voice** (Voz predeterminada) es la voz que se usa cuando no hay nada más específico configurado, como una voz por personaje. **Request timeout (seconds)** (Tiempo de espera de la solicitud, en segundos) es cuánto espera Marinara por una línea hablada. Súbelo para un servidor de voz lento.
 
-Para elegir la cuenta de voz que Marinara usa de forma predeterminada, haz clic en **Voice (Text to Speech)** (Voz: texto a voz) en el cuadro **Defaults** (Valores predeterminados). Para leer mensajes en voz alta con una de ellas, elígela como **Source** (Fuente) en la tarjeta **Text to Speech** (Texto a voz). Consulta [Configuración de Text to Speech (TTS)](../media/tts-setup.md) y [Usar una conexión de Audio](../media/tts-setup.md#use-a-voice-model-from-an-account).
+Para elegir la cuenta de voz que Marinara usa de forma predeterminada, haz clic en **Tareas ›** debajo del modelo principal en la página Connections y luego en **Voz (texto a voz)**. Para leer mensajes en voz alta con una de ellas, elígela como **Source** (Fuente) en la tarjeta **Text to Speech** (Texto a voz). Consulta [Configuración de Text to Speech (TTS)](../media/tts-setup.md) y [Usar una conexión de Audio](../media/tts-setup.md#use-a-voice-model-from-an-account).
 
 ## Música y efectos de sonido
 
-Este tipo de cuenta genera música instrumental y efectos de sonido, por separado de la voz. La lista **Add connection** no tiene ninguna entrada para él. Estas cuentas provienen de una actualización (consulta abajo) o de una importación. Editas una con **Edit model** (Editar modelo), donde eliges su servicio y activas **Music generation** (Generación de música), **Sound-effect generation** (Generación de efectos de sonido) o ambas. La configuración de Game pide una en **Music & Sound Effects account** (Cuenta de música y efectos de sonido), y su opción predeterminada es **Use the default Music & Sound Effects account** (Usar la cuenta predeterminada de música y efectos de sonido).
+Este tipo de cuenta genera música instrumental y efectos de sonido, por separado de la voz. Para añadir una, haz clic en **Música** en **Biblioteca → Conexiones → Nueva conexión** y luego en **ElevenLabs**, **SunoAPI** o **Servidor de música propio**. Consulta [Añadir una cuenta de música y efectos de sonido](connecting-to-a-provider.md#adding-a-music--sound-effects-account). Una actualización (consulta abajo) o una importación también pueden crear una. Editas una con **Edit model** (Editar modelo), donde eliges su servicio y activas **Music generation** (Generación de música), **Sound-effect generation** (Generación de efectos de sonido) o ambas. La configuración de Game pide una en **Music & Sound Effects account** (Cuenta de música y efectos de sonido), y su opción predeterminada es **Use the default Music & Sound Effects account** (Usar la cuenta predeterminada de música y efectos de sonido).
 
 Los servicios:
 
 - **ElevenLabs**: dirección predeterminada `https://api.elevenlabs.io`. Necesita una clave de ElevenLabs. La música y los efectos de sonido tienen campos de modelo separados.
 - **SunoAPI**: dirección predeterminada `https://apibox.erweima.ai`. Necesita una clave de [sunoapi.org](https://sunoapi.org/) y una **SunoAPI music callback URL** (URL de callback de música de SunoAPI) HTTPS pública cuando la música está activada. Es el servicio propio de SunoAPI, no un inicio de sesión de una suscripción de Suno.
-- **Custom compatible server** (Servidor compatible personalizado): la dirección de tu servidor. Necesita una ruta explícita de endpoint de música o de efectos de sonido y un formato de solicitud compatible. Consulta los [contratos de audio compatibles](../media/tts-setup.md#game-music-and-sound-effects-on-a-compatible-audio-server).
+- **Custom compatible server** (Servidor compatible personalizado; **Servidor de música propio** en **Añadir cuenta**): la dirección de tu servidor. Necesita una ruta explícita de endpoint de música o de efectos de sonido y un formato de solicitud compatible. Consulta los [contratos de audio compatibles](../media/tts-setup.md#game-music-and-sound-effects-on-a-compatible-audio-server).
 
 Notas:
 
@@ -222,7 +225,7 @@ Los embeddings convierten el texto en listas de números para que Marinara pueda
 
 **Anthropic**, **Claude (Subscription)**, **OpenAI (ChatGPT)** y **Grok CLI (Subscription)** no pueden crear embeddings. Para esos, usa el menú desplegable **Embedding provider** (Proveedor de embeddings) para tomar prestada otra cuenta, como una compatible con OpenAI, **Google Gemini** o el **Built-in model** (Modelo integrado).
 
-Para usar una sola fuente de embeddings en todas las cuentas que no tienen ajustes de embeddings propios, haz clic en **Embeddings** en el cuadro **Defaults**. **Marinara's own search** (La búsqueda propia de Marinara) conserva el modelo de embeddings integrado. El modelo de embeddings propio de una cuenta o su **Embedding provider** siguen teniendo prioridad. Vuelve a vectorizar tus lorebooks y memorias después de cambiarlo. Consulta [Búsqueda semántica para lorebooks](../lorebooks/semantic-search.md).
+Para usar una sola fuente de embeddings en todas las cuentas que no tienen ajustes de embeddings propios, haz clic en **Tareas ›** debajo del modelo principal en la página Connections y luego en **Embeddings**. **Marinara's own search** (La búsqueda propia de Marinara) conserva el modelo de embeddings integrado. El modelo de embeddings propio de una cuenta o su **Embedding provider** siguen teniendo prioridad. Vuelve a vectorizar tus lorebooks y memorias después de cambiarlo. Consulta [Búsqueda semántica para lorebooks](../lorebooks/semantic-search.md).
 
 ## Tiempos de espera
 

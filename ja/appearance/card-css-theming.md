@@ -8,7 +8,7 @@
 
 - **CSS**は、色、フォント、枠線、余白を制御します。
 - **カードCSS**は、カードに埋め込むCSSです。そのカードのメッセージにテーマを適用します。
-- **Card Theming**(カードテーマ)は、カードCSSをオンにするチャットごとのコントロールです。**Chat Settings → Characters**(チャット設定 → キャラクター)にあります(Gameでは**Party**(パーティー))。
+- **Card Theming**(カードテーマ)は、カードCSSをオンにするチャットごとのコントロールです。**Chat settings → Characters**(チャット設定 → キャラクター)にあります(Gameでは**Party**(パーティー))。
 - **セレクター**は、CSSルールのうち、どの要素にスタイルを当てるかを選ぶ部分です。2つのセレクターの間の空白は「内側にある」ことを表すので、`.a .b`は`.a`の内側にある`.b`に一致します。
 - **レイアウト**は、メッセージの並べ方です。Conversationには、行形式の**Linear**と**Bubbles**があります。
 
@@ -40,12 +40,12 @@
 1. Character Editor(キャラクターエディター)でキャラクターを開き、**Creator Notes**を探します。ペルソナにも、Persona Editor(ペルソナエディター)に同じ欄があります。
 2. 出発点のブロックを**Creator Notes**に貼り付け、カードを保存します。
 3. そのキャラクターとのチャットを開きます。
-4. **Chat Settings**(チャット設定)を開き、**Characters**を開きます(Gameでは**Party**)。
+4. **Chat settings**(チャット設定)を開き、**Characters**を開きます(Gameでは**Party**)。
 5. **Card Theming**の下で**Exclusive**か**Chat**を選びます。初期状態は**Disabled**です。
 
 キャラクターのメッセージがすぐに変わります。
 
-うまくいかなかった場合: **Disabled**、**Exclusive**、**Chat**のボタンが現れるのは、チャットで有効なキャラクターの**Creator Notes**にCSSが入っているときだけです。ペルソナのCSSだけではボタンは現れません。そのため、ペルソナのテーマを効かせるにも、チャット内の1人のキャラクターが`<style>`ブロックを持っている必要があります。`<style>`ブロックが保存されているか確かめてください。Roleplayのチャットでは、**Color Character Names in Text**(本文中のキャラクター名に色を付ける)は**Characters**内の**Add Character**(キャラクターを追加)の下にあります。
+うまくいかなかった場合: **Disabled**、**Exclusive**、**Chat**のボタンが現れるのは、チャットで有効なキャラクターの**Creator Notes**にCSSが入っているときだけです。ペルソナのCSSだけではボタンは現れません。そのため、ペルソナのテーマを効かせるにも、チャット内の1人のキャラクターが`<style>`ブロックを持っている必要があります。`<style>`ブロックが保存されているか確かめてください。Roleplayのチャットでは、**Color character names in text**(本文中のキャラクター名に色を付ける)は**Characters**内の**Add character**(キャラクターを追加)の下にあります。
 
 どのレイアウトでも、名前がピンクに光り、本文が淡いピンクになります。バブルのルールは、紫のグラデーションとピンクの枠線を加えます。`.mari-message-bubble`は**Bubbles**レイアウトとroleplayにしか存在しないため、Conversationのデフォルトの**Linear**レイアウトでは、バブルのルールは何も起こしません。
 
@@ -61,7 +61,7 @@
 
 **Creator Notes**にCSSを持つキャラクターが有効なとき、Marinaraはすべての`<style>`ブロックを読み込み、危険な記述を取り除き([スタイルを当てられないもの](#what-you-cannot-style)を参照)、CSSがチャットにしか届かないようにスコープを付け、そのセレクターがアプリ自身のメッセージスタイルを上書きするように挿入します。
 
-適用のしかたは、チャットごとに**Chat Settings → Characters**(チャット設定 → キャラクター)で選びます(Gameでは**Party**)。
+適用のしかたは、チャットごとに**Chat settings → Characters**(チャット設定 → キャラクター)で選びます(Gameでは**Party**)。
 
 | モード | 動作 |
 | --- | --- |
@@ -271,7 +271,7 @@ Conversationモードでアバターをクリックすると、「about me」を
 
 ## 実例: Eldritch Grimoire
 
-この例は、すべてのモードで主なフックを一通り使っています。光る名前、テーマに合わせたセリフ体の本文、リングを付けたアバター、角にルーンを配したアニメーション付きのroleplayバブル、Conversationのバブル、不気味な入力中インジケーター、ゲーム画面です。**Creator Notes**に貼り付けてから、**Chat Settings → Characters**(チャット設定 → キャラクター)でCard Themingのモードを選びます(Gameでは**Party**)。ゲーム画面には**Chat**を設定します。色、`content`の文字、フォントを差し替えれば、自分だけのカードになります。
+この例は、すべてのモードで主なフックを一通り使っています。光る名前、テーマに合わせたセリフ体の本文、リングを付けたアバター、角にルーンを配したアニメーション付きのroleplayバブル、Conversationのバブル、不気味な入力中インジケーター、ゲーム画面です。**Creator Notes**に貼り付けてから、**Chat settings → Characters**(チャット設定 → キャラクター)でCard Themingのモードを選びます(Gameでは**Party**)。ゲーム画面には**Chat**を設定します。色、`content`の文字、フォントを差し替えれば、自分だけのカードになります。
 
 ```html
 <style>

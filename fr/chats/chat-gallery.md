@@ -44,7 +44,6 @@ Tu peux générer à nouveau une image sans régénérer la réponse à laquelle
 
 La nouvelle image devient la version sélectionnée du message. Les résultats précédents restent dans une seule vignette Gallery avec un compteur. Chaque version garde prompt, prompt négatif et autres détails enregistrés. Les références sont renvoyées depuis les avatars actuels, puis les images d’entrées de lorebook utilisées à l’origine. Stability AI, Arli AI, SD Web UI et Draw Things ne reçoivent pas ces dernières. Certaines anciennes images n’ont pas enregistré les prompts négatifs ou de personnages ; l’éditeur le signale.
 
-<a id="image-versions"></a>
 ### Versions d’image
 
 Ouvre une image empilée pour choisir une version. Dans une Gallery, les flèches gauche/droite, touches et balayages horizontaux changent de vignette. Depuis un message, tu restes dans sa pile. Les commandes haut/bas, touches et balayages verticaux sur l’image changent de version. Dézoome avant de naviguer. Faire défiler le prompt ne change pas de version.

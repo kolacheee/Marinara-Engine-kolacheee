@@ -14,7 +14,7 @@
 2. <kbd>Enter</kbd>を押します。**Scene Prompt Setup**(シーンプロンプトの設定)が開きます。
 3. **Scene persona**(シーンのペルソナ)が表示された場合は、自分を演じるペルソナを選びます。**Use the Conversation persona**(Conversationのペルソナを使う)を選ぶと、Conversationのペルソナのままになります。
 4. **Scene characters**(シーンのキャラクター)が表示された場合、Marinaraに選ばせるなら、**Let the scene planner choose characters**(シーンのプランナーにキャラクターを選ばせる)をオンのままにします。または、オフにしてキャラクターを1人以上選びます。
-5. **Prompt preset**(プロンプトプリセット)を選びます。デフォルトのRoleplayの[設定プロファイル](../chats/settings-profiles.md#choosing-the-default-profile)のプリセットを使う場合は、**None**(なし)のままにします。この選択は、次のシーンのためにMarinaraが記憶します。
+5. **プロンプトプリセット**(プロンプトプリセット)を選びます。デフォルトのRoleplayの[チャットセットアップ](../chats/settings-profiles.md#choosing-the-default-chat-setup)のプリセットを使う場合は、**なし**(なし)のままにします。この選択は、次のシーンのためにMarinaraが記憶します。
 6. **POV**(視点)で、**First Person**、**Second Person**、**Third Person**のいずれかを選びます。
 7. **Tense**(時制)で、**Past**、**Present**、**Future**のいずれかを選びます。
 8. 任意: **Extra instructions**(追加の指示)に補足を書いて、シーンの方向性を指定します。
@@ -28,10 +28,10 @@ Conversationに十分な履歴があれば、`/scene`だけでも使えます。
 
 シーンの始まり方は次のとおりです。
 
-- ほかの新しいRoleplayチャットと同じく、デフォルトのRoleplay設定プロファイルを基に始まります。[設定プロファイル](../chats/settings-profiles.md)とは、保存したチャット設定のセットです。
+- ほかの新しいRoleplayチャットと同じく、デフォルトのRoleplayチャットセットアップを基に始まります。[チャットセットアップ](../chats/settings-profiles.md)とは、保存したチャット設定のセットです。
 - シーンの計画にそれらがある場合、まずシーンの演じ方についての短いメモがナレーターのメッセージとして投稿され、次にシーンの説明が2つ目のナレーターのメッセージとして投稿されます。計画にどちらかがない場合、その投稿は省かれます。
 - キャラクターが1人の場合、冒頭はそのキャラクターの語り口で書かれ、声に出した言葉は二重引用符で囲まれます。ただし、文章の指示で別のスタイルを指定した場合は、それに従います。
-- グループシーンの冒頭は、プロファイルのグループモードに従います。デフォルトは**Merged (Narrator)**で、1つの返信が全キャラクターの分を語ります。**Individual**(個別)モードでは、シーンを始めるキャラクターが冒頭を書きます。[グループチャット](../chats/group-chats.md#choose-who-speaks)を参照してください。
+- グループシーンの冒頭は、チャットセットアップのグループモードに従います。デフォルトは**まとめる(ナレーター)**で、1つの返信が全キャラクターの分を語ります。**個別**(個別)モードでは、シーンを始めるキャラクターが冒頭を書きます。[グループチャット](../chats/group-chats.md#choose-who-speaks)を参照してください。
 
 ## シーンバーを使う
 

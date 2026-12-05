@@ -39,7 +39,7 @@ Oder öffne ihn aus einem Spiel:
 1. Öffne einen Game-Chat.
 2. Klick oder tipp auf die Schaltfläche **Game Assets** (das Ordnersymbol) nahe der oberen rechten Ecke des Chats. Am Computer oder Handy kannst du sie an eine andere Stelle ziehen.
 
-Die Schaltfläche erscheint nur in Game-Chats. Sie öffnet **Game Assets** mit dem **Asset Browser** darin, am Computer als verschiebbares Fenster, am Handy als Panel über die ganze Breite. Hast du es mit **Put back in Chat Settings** (zurück in die Chat-Einstellungen) verschoben, öffne stattdessen den Abschnitt **Game Assets** in Chat Settings.
+Die Schaltfläche erscheint nur in Game-Chats. Sie öffnet **Game Assets** mit dem **Asset Browser** darin, am Computer als verschiebbares Fenster, am Handy als Panel über die ganze Breite. Hast du es mit **Zurück in die Chat-Einstellungen verschieben** verschoben, öffne stattdessen den Abschnitt **Game Assets** in Chat-Einstellungen.
 
 Die Werkzeugleiste zeigt eine Brotkrumen-Navigation, die bei **Game Assets** beginnt, einen Umschalter zwischen **Grid view** (Kachelansicht) und **List view** (Listenansicht), **Upload** (Hochladen), **New** (Neu), **Rescan** (Neu einlesen), **Open in system folder** (Im Systemordner öffnen) und ein Suchfeld **Search in folder** (Im Ordner suchen). Auf breiteren Bildschirmen springst du über einen Ordnerbaum links zwischen den Kategorien.
 
@@ -75,8 +75,6 @@ Standardwerte für **Folder**:
 | **Sprites** | `generic-fantasy` |
 | **Backgrounds** | `custom` |
 
-<a id="file-types-and-sizes"></a>
-
 ### Dateitypen und Größen
 
 | Kategorie | Erlaubte Dateitypen |
@@ -86,8 +84,6 @@ Standardwerte für **Folder**:
 | Backgrounds | PNG, JPG, JPEG, GIF, WebP, AVIF |
 
 Audio- und Bilddateien dürfen jeweils bis zu 50 MB groß sein, Textdateien bis zu 10 MB.
-
-<a id="the-music-folder-rule"></a>
 
 ### Die Ordnerregel für Musik
 
@@ -137,13 +133,28 @@ Ein Game-Chat kann nur einen Teil deiner Asset-Ordner nutzen, etwa damit deine f
 
 Eine Leiste zeigt „All folders included“ oder wie viele Ordner ausgeschlossen sind. **Reset to all** (Alle wieder aufnehmen) nimmt wieder alles auf. Die Auswahl wird nur für diesen Chat gespeichert. Sie ändert, aus welchen Ordnern der Game Mode wählen darf, löscht oder versteckt aber keine Datei.
 
-<a id="generated-sound-effects-and-music"></a>
+## Ressourcen nach Bedeutung finden
+
+Game Mode und die **Sound-Cues** in Roleplay wählen Ressourcen anhand der Wörter in ihren Ordner- und Dateinamen aus. Eine Anfrage nach „knisterndem Feuer“ findet deshalb eine Datei namens `hearth.ogg` nicht. **Ressourcen nach Bedeutung finden** vergleicht auch die Bedeutung. Dafür nutzt es Embeddings: Zahlen, die ein Modell aus Text erzeugt, sodass Texte zum selben Thema ähnliche Zahlen erhalten. Das funktioniert für Musik, Umgebungsgeräusche, Soundeffekte und Hintergründe.
+
+**Bevor du anfängst:** Wähle unter **Verbindungen** ein Modell für die Aufgabe **Embeddings** oder bleib bei **Keine (eingebautes lokales Modell)**. Siehe [Embeddings](../connections/providers-reference.md#embeddings).
+
+1. Öffne **Einstellungen** und geh zum Tab **Importe**.
+2. Schalte unter **Spielressourcen** die Option **Ressourcen nach Bedeutung finden** ein.
+
+Die Einstellung ist anfangs aus. Wenn du sie einschaltest, vektorisiert Marinara alle Dateien für Musik, Umgebungsgeräusche, Soundeffekte und Hintergründe: Es erzeugt einmal die Zahlen für jede Datei. Bei einer großen Bibliothek dauert das eine Weile. Bis dahin kann eine Szene noch den Wortabgleich nutzen. Danach werden nur neue oder geänderte Dateien vektorisiert, etwa nach einem Upload oder **Neu scannen**. Wenn du das Modell für **Embeddings** änderst, vektorisiert Marinara die Bibliothek erneut.
+
+Marinara vergleicht eine Anfrage mit der Kategorie, den Ordnernamen, dem Dateinamen und den Ordnernotizen jeder Ressource sowie bei generierten Sounds mit ihrer Beschreibung. Eine Datei muss inhaltlich ähnlich genug sein, um ausgewählt zu werden. Trifft das auf keine zu, entscheidet der Wortabgleich, wie bei ausgeschalteter Einstellung.
+
+Wenn es nicht klappt: Teste dein Embedding-Modell mit **Embedding testen** in seinem Konto. **Keine (eingebautes lokales Modell)** läuft weder in Lite-Versionen noch auf Android. Wähle dort ein Embedding-Modell, sonst werden nur Wörter abgeglichen.
 
 ## Generierte Soundeffekte und Musik
 
 Der Game Mode kann Soundeffekte und Musik über ein Konto vom Typ **Music & Sound Effects** (Musik und Soundeffekte) generieren. Wähle ElevenLabs, SunoAPI oder einen eigenen kompatiblen Server. Jeder neue Sound oder Titel nutzt dieses Dienstkonto. Mitgeliefertes Audio bleibt ohne Generierung verfügbar.
 
-**Bevor du anfängst:** Du brauchst ein Konto vom Typ **Music & Sound Effects**. In der Liste **Add connection** (Verbindung hinzufügen) gibt es keinen Eintrag dafür. Solche Konten entstehen durch ein Upgrade oder einen Import, mit **Import** auf der Seite **Connections** (Verbindungen). Siehe [Anbietereinrichtung und Grenzen](../connections/providers-reference.md#music--sound-effects).
+**Bevor du anfängst:** Du brauchst ein Konto für **Musik & Soundeffekte**. Klick unter **Bibliothek → Verbindungen → Neue Verbindung** auf **Musik** und dann auf deinen Dienst. Siehe [Ein Konto für Musik & Soundeffekte hinzufügen](../connections/connecting-to-a-provider.md#adding-a-music--sound-effects-account). Ohne ein solches Konto hat die Karte **Spiel-Audio** im Einrichtungsassistenten eine Schaltfläche **Konto hinzufügen**, die dasselbe Fenster öffnet.
+
+So änderst du das Konto später:
 
 1. Öffne in **Connections** das Modell des Kontos mit **Edit model** (Modell bearbeiten).
 2. Wähle den Dienst, trag seinen Key ein und wähle die Modelle für Musik und Soundeffekte. SunoAPI-Musik braucht außerdem eine öffentliche HTTPS-Callback-URL. Ein eigener Server braucht seine Endpunktpfade.
@@ -152,7 +163,7 @@ Der Game Mode kann Soundeffekte und Musik über ein Konto vom Typ **Music & Soun
 
 Schalte die Funktion dann beim Anlegen eines Spiels ein:
 
-1. Such im Schritt **Features** des Einrichtungsassistenten die Karte **Game Audio**.
+1. Klick auf der Einrichtungsseite **Neues Spiel** auf **Weitere Optionen** und such unter **Funktionen** nach **Spiel-Audio**.
 2. Wähle in der Kontoauswahl dein Konto aus, oder behalte **Use the default Music & Sound Effects account** (Standardkonto für Musik und Soundeffekte verwenden).
 3. Lass **Sound effects** (Soundeffekte) und **Music** (Musik) eingeschaltet, oder schalte aus, was du nicht möchtest.
 
@@ -163,7 +174,7 @@ Während des Spiels:
 - **Sound effects.** Nach GM-Zügen fordert Marinara beim Dienst kurze Geräusche an, die zur Szene passen.
 - **Music.** Marinara komponiert für jeden Ort, den die Party besucht, und für jede Art von Kampf, etwa einen Bosskampf, einen Instrumentaltitel von etwa zwei Minuten. Jeder Titel wird einmal erzeugt und wiederverwendet. Der Titel eines neuen Ortes beginnt erst bei einem späteren Szenenwechsel, damit die Musik nicht mitten in eine Szene hineinplatzt. Der Titel eines Kampfes wird eingeblendet, sobald er fertig ist.
 
-Generierte Sounds und Titel werden bei deinen Game-Assets gespeichert, damit derselbe Sound nicht zweimal erzeugt wird. Spielt **Music DJ** die Musik für das Spiel, generiert der Game Mode keine Musik.
+Generierte Sounds und Titel werden bei deinen Game-Assets gespeichert, damit derselbe Sound nicht zweimal erzeugt wird. Ein generierter Sound behält außerdem die Beschreibung, aus der er erstellt wurde. Game Mode und die **Sound-Cues** in Roleplay können ihn damit später für eine anders formulierte Anfrage auswählen. Spielt **Music DJ** die Musik für das Spiel, generiert der Game Mode keine Musik.
 
 ## Eigener Musikordner für den Music DJ
 

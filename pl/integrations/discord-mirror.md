@@ -25,7 +25,7 @@ Zachowaj ten adres dla siebie. Każdy, kto go zna, może publikować wiadomości
 Pole webhooka znajduje się w ustawieniach każdego czatu, w sekcji **Connected Chats** (połączone czaty). Ma podpis **Discord Mirror** (kopiowanie wiadomości na Discord), a jego tekst zastępczy to `https://discord.com/api/webhooks/...`.
 
 1. Otwórz czat, którego wiadomości mają być kopiowane.
-2. Otwórz **Chat Settings** (ustawienia czatu).
+2. Otwórz **Ustawienia czatu**.
 3. Znajdź sekcję **Connected Chats**.
 4. Wklej adres webhooka w polu przy dolnej krawędzi tej sekcji.
 
@@ -33,7 +33,7 @@ Od tej chwili kopiowanie działa w tym czacie. Aby je wyłączyć, wyczyść pol
 
 Jeśli to nie zadziałało: gdy adres nie jest poprawnym adresem webhooka Discord, pod polem pojawia się czerwony napis "Invalid webhook URL format". Popraw adres, a ustawienie się zapisze. Marinara sprawdza adres jeszcze raz na serwerze podczas zapisu.
 
-Adres webhooka pozostaje w tej instalacji aplikacji Marinara Engine. Eksporty czatów, eksportowane profile ustawień i pliki **Export Profile** (eksport profilu) go pomijają, a import żadnego z nich nigdy nie włącza kopiowania. Żeby kopiować czat przeniesiony do innej instalacji, wklej tam adres jeszcze raz. Profil ustawień zapisany w tej instalacji nadal ustawia kopiowanie, gdy go zastosujesz.
+Adres webhooka pozostaje w tej instalacji aplikacji Marinara Engine. Eksporty czatów, eksportowane konfiguracje czatu i pliki **Eksportuj profil** go pomijają, a import żadnego z nich nigdy nie włącza kopiowania. Żeby kopiować czat przeniesiony do innej instalacji, wklej tam adres jeszcze raz. Konfiguracja czatu zapisana w tej instalacji nadal ustawia kopiowanie, gdy ją zastosujesz.
 
 ## Co trafia na Discord
 

@@ -4,32 +4,30 @@ Uma entrada é um fato de um lorebook, mais as regras que decidem quando Marinar
 
 Antes de começar: crie um lorebook e abra-o. Veja a [Visão geral dos lorebooks](overview.md).
 
-## A aba Entries
+## A lista de entradas
 
-Abra um lorebook pelo painel **Lorebooks**. O editor tem duas abas, **Overview** (visão geral) e **Entries** (entradas). Clique em **Entries** para ver a lista. O selo na aba mostra quantas entradas você tem.
+Abra um lorebook em **Biblioteca → Lorebooks**. O lorebook abre como uma página: as entradas ficam à esquerda, em **Entradas**, e a entrada escolhida abre à direita (no celular ou tablet na vertical, em uma página própria). Não há abas.
 
-A barra de ferramentas tem estes controles.
+Acima da lista:
 
 - **Search entries…** (buscar entradas) filtra por nome, chaves ou conteúdo.
-- O menu de ordenação oferece **Order**, **Entries**, **Name A→Z**, **Name Z→A**, **Tokens ↓**, **Keys ↓**, **Fired ↓**, **Newest** e **Oldest**. As opções com ↓ ordenam do maior para o menor.
+- **Ordem dos prompts** abre o menu de ordenação: **Ordem dos prompts**, **Entries**, **Name A→Z**, **Name Z→A**, **Tokens ↓**, **Keys ↓**, **Fired ↓**, **Newest** e **Oldest**. As opções com ↓ ordenam do maior para o menor.
 - **Select** (selecionar) liga a seleção múltipla, para você copiar, mover ou excluir várias entradas.
-- **Add Folder** (adicionar pasta) cria uma pasta (veja [Pastas de entradas](#entry-folders)).
-- **Add Entry** (adicionar entrada) acrescenta uma entrada em branco no topo.
+- **Nova pasta** cria uma pasta (veja [Pastas de entradas](#entry-folders)).
+- **Nova entrada** adiciona uma entrada em branco e a abre.
 
-Uma linha abaixo da barra de ferramentas mostra a quantidade de entradas, a quantidade de pastas e o total estimado de tokens de todo o conteúdo das entradas.
+O topo da página mostra o número de entradas e o total estimado de tokens do conteúdo de todas as entradas.
 
 ## Adicionar e editar uma entrada
 
-1. Clique em **Add Entry**. Uma nova linha aparece.
-2. Digite um nome na linha. Toda entrada precisa de um. O nome serve para você e para a busca, não para a IA.
-3. Clique na linha, ou na seta dela. Um painel abre abaixo da linha com todos os campos.
-4. Digite uma chave em **Primary Keys** (chaves primárias) e pressione <kbd>Enter</kbd>. Depois escreva o texto para a IA em **Content** (conteúdo). Veja [Conteúdo e chaves](#content-and-keys).
+1. Clique em **Nova entrada**. Uma entrada chamada **Nova entrada** abre no editor de entradas.
+2. Digite um nome em **Nome**. Toda entrada precisa de um. O nome serve para você e para a busca, não para a IA.
+3. Digite uma palavra-chave em **Palavras-chave primárias** e pressione <kbd>Enter</kbd>. Depois, escreva o texto para a IA em **Conteúdo**. Veja [Conteúdo e palavras-chave](#content-and-keys).
+4. Clique em **Salvar** no topo. Até você salvar, o topo mostra **Alterações não salvas**. Se sair com alterações não salvas, Marinara pergunta antes: **Salvar**, **Não salvar** ou **Continuar editando**.
 
-As edições são salvas sozinhas. A gaveta mostra **Autosaving…**, depois **Saving…** e depois **Saved automatically**. Se um salvamento falhar, o seu texto continua ali e Marinara tenta de novo na sua próxima edição.
+Para copiar uma entrada, clique em **Duplicar a entrada** na parte inferior do editor de entradas. Para removê-la, clique em **Excluir** ali e confirme.
 
-Para copiar uma entrada, clique em **Duplicate entry** (duplicar entrada) na linha dela. Para removê-la, clique em **Delete entry** (excluir entrada) e confirme. No computador, esses botões aparecem quando você aponta o mouse para a linha.
-
-<a id="content-and-keys"></a>
+No layout clássico, as entradas são linhas na aba **Entradas**. Clique em **Adicionar entrada**, digite um nome na linha e clique nela para abrir os campos. Essas alterações são salvas automaticamente: a linha mostra **Salvando automaticamente…**, depois **Salvando…** e, por fim, **Salvo automaticamente**. Se o salvamento falhar, seu texto permanece e Marinara tenta de novo na próxima edição.
 
 ### Conteúdo e chaves
 
@@ -109,7 +107,7 @@ As entradas que compartilham um nome são unidas na ordem de **Order**, separada
 
 ## Probabilidade e momento de acionar
 
-**Probability** (probabilidade) é a chance de uma entrada ser acionada quando as chaves dela correspondem. O padrão é 100%. Defina 25% para uma chance em quatro a cada vez.
+**Probability** (probabilidade) é a chance de uma entrada ser acionada quando as chaves dela correspondem. O padrão é 100%. Defina 25% para uma chance em quatro a cada vez. Quando uma entrada correspondeu na última resposta, mas perdeu no sorteio, **Contexto ativo** em **Configurações do chat** a lista em "não passaram no sorteio de chance na última resposta", com a chance e as chaves que corresponderam. O **Teste de palavras-chave** e a varredura não fazem sorteios, então mostram a entrada como acionada.
 
 Os campos de **Timing** (momento de acionar) controlam o comportamento ao longo de várias mensagens. Os quatro começam não definidos, ou seja, desligados.
 
@@ -120,9 +118,7 @@ Os campos de **Timing** (momento de acionar) controlam o comportamento ao longo 
 | **Delay** (atraso) | Ela não pode ser acionada até o chat chegar a esta quantidade de mensagens. | Uma reviravolta em 20 fica escondida no começo. |
 | **Ephemeral** (efêmera) | Ela se desliga depois desta quantidade de ativações. 0 significa sem limite. | Uma nota de introdução em 1 é acionada uma vez. |
 
-**Sticky**, **Cooldown** e **Delay** contam mensagens. **Ephemeral** conta ativações.
-
-<a id="decision-activation"></a>
+**Sticky**, **Cooldown** e **Delay** contam mensagens. **Ephemeral** conta ativações. Regenerar uma resposta (um novo swipe) não conta para nenhum deles. Ao regenerar a resposta mais recente, o novo swipe começa com os valores de tempo anteriores àquela resposta, desde que ela tenha registrado esses valores, e o chat mantém os valores do swipe que você está vendo. Qualquer outra regeneração mantém os valores de tempo atuais do chat: uma resposta anterior ou uma que não registrou esses valores (salva antes de eles começarem a ser registrados, ou uma resposta depois da primeira em um turno que salvou várias, como as respostas seguintes de um chat em grupo). Excluir uma resposta reverte os valores de tempo dela.
 
 ## Ativação por Decision
 
@@ -218,7 +214,7 @@ Com **Recursive** (varredura recursiva) ativado, Marinara varre de novo o conte�
 
 ## A ferramenta Keyword test
 
-O painel **Keyword test** (teste de palavras-chave), no topo da aba **Entries**, confere as suas chaves sem um chat.
+O painel **Teste de palavras-chave** verifica suas palavras-chave sem um chat. Abra-o com **Teste de palavras-chave** acima da lista de entradas (no layout clássico, no topo da aba **Entradas**).
 
 1. Expanda **Keyword test**.
 2. Cole na caixa um parágrafo de exemplo ou algumas mensagens.
@@ -226,8 +222,6 @@ O painel **Keyword test** (teste de palavras-chave), no topo da aba **Entries**,
 As entradas que corresponderiam ganham um destaque verde e uma etiqueta **Would activate** (seria ativada). As entradas **Constant** ganham a etiqueta **Always active** (sempre ativa). Uma linha de contagem mostra quantas entradas ligadas seriam ativadas. O botão liga/desliga **Include other lorebooks** (incluir outros lorebooks) também confere as entradas ligadas dos seus outros lorebooks.
 
 O teste ignora o momento de acionar, a probabilidade, os filtros de personagem e de persona e a correspondência pelo sentido, então um chat ao vivo ainda pode se comportar de outro jeito.
-
-<a id="entry-folders"></a>
 
 ## Pastas de entradas
 
@@ -249,7 +243,7 @@ As pastas só aparecem como grupos quando você ordena por **Order** sem busca. 
 | Uma entrada nunca é acionada. | Dê chaves a ela ou torne-a **Constant**. Confira se o lorebook está ativado e ativo no chat. |
 | Uma chave funcionava e parou. | Marinara varre só as últimas mensagens (**Scan Depth**, padrão 2). Aumente o **Scan Depth** (profundidade de varredura), acrescente **Sticky** ou torne a entrada **Constant**. |
 | Uma entrada é acionada nas cenas erradas. | Use **Whole Words**, chaves secundárias de **Selective** ou um filtro de personagem. |
-| A lore importante fica de fora. | Dê a ela um **Order** menor ou aumente o **Token Budget**. **Active Context** (contexto ativo), em **Chat Settings** (configurações do chat), mostra o que foi pulado e por quê. Veja [Orçamento de tokens e recursão em lorebooks](token-budgets.md). |
+| A lore importante fica de fora. | Dê a ela um **Order** menor ou aumente o **Token Budget**. **Active Context** (contexto ativo), em **Configurações do chat**, mostra o que foi pulado e por quê. Veja [Orçamento de tokens e recursão em lorebooks](token-budgets.md). |
 | A IA ignora uma entrada. | Confira **Active Context** para confirmar que ela foi ativada. Um fato longe da última mensagem pesa menos que um fato colocado perto da última mensagem com **@ Depth**. |
 
 ## Guias relacionados

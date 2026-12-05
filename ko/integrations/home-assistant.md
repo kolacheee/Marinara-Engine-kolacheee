@@ -6,7 +6,7 @@
 
 연동 기능은 Home Assistant 안에 설치되어 Home Assistant와 Marinara 서버를 이어 주는 작은 프로그램입니다. 처음 설정할 때 다음 항목을 자동으로 만듭니다. 도구 주소를 복사하거나 도구를 직접 설정할 일은 없습니다.
 
-- 사용자 지정 도구에 추가되는 스마트홈 도구(채팅의 **Chat Settings → Function Calling**(채팅 설정 → 기능 호출)에 있는 **Functions**(기능) 목록). [사용자 지정 도구](../extending/custom-tools.md)를 참고하세요.
+- 사용자 지정 도구에 추가되는 스마트홈 도구(채팅의 **Chat settings → Function Calling**(채팅 설정 → 기능 호출)에 있는 **Functions**(기능) 목록). [사용자 지정 도구](../extending/custom-tools.md)를 참고하세요.
 - **Home Assistant**라는 이름의 에이전트 하나. 에이전트는 채팅과 함께 실행되는 AI 도우미입니다. [에이전트: 채팅을 도와주는 AI](../agents/agents-overview.md)를 참고하세요.
 - Home Assistant에서 Marinara를 살펴보고 제어할 수 있게 해 주는 Home Assistant 엔티티(기기, 센서, 컨트롤).
 
@@ -59,7 +59,7 @@ WEBHOOK_LOCAL_URLS_ENABLED=true
 
 에이전트를 만들었다고 해서 모든 채팅에 붙지는 않습니다. 스마트홈을 제어하려는 채팅마다 추가하세요.
 
-1. 채팅을 열고 **Chat Settings**(채팅 설정)를 클릭하세요.
+1. 채팅을 열고 **Chat settings**(채팅 설정)를 클릭하세요.
 2. **Agents**(에이전트) 섹션을 여세요.
 3. **Home Assistant** 에이전트를 추가하세요.
 
@@ -146,8 +146,6 @@ automation:
 - `chat_id`: 대상 채팅입니다. 비워 두면 Primary Chat을 씁니다.
 - `user_message`: 답변 차례에 함께 넣을 메시지입니다. 선택 사항입니다.
 
-<a id="troubleshooting"></a>
-
 ## 문제 해결
 
 ### 설정 양식에서 연결할 수 없다고 나옵니다
@@ -160,11 +158,11 @@ Marinara가 실행 중인지, **Host**와 **Port**가 Marinara가 수신 중인 
 
 ### Functions에 도구가 나타나지 않습니다
 
-**Marinara Sync HA Tools**를 누르거나 Home Assistant를 다시 시작한 다음 채팅에서 **Chat Settings → Function Calling → Add Functions**(채팅 설정 → 기능 호출 → 함수 추가)를 확인하세요.
+**Marinara Sync HA Tools**를 누르거나 Home Assistant를 다시 시작한 다음 채팅에서 **Chat settings → Function Calling → Add functions**(채팅 설정 → 기능 호출 → 함수 추가)를 확인하세요.
 
 ### 채팅에 Home Assistant 에이전트가 없습니다
 
-Marinara의 Agents에 그 에이전트가 있는지 확인하세요. 없다면 **Marinara Sync HA Tools**를 눌러 다시 만드세요. 그런 다음 **Chat Settings → Agents**에서 에이전트를 추가하세요.
+Marinara의 Agents에 그 에이전트가 있는지 확인하세요. 없다면 **Marinara Sync HA Tools**를 눌러 다시 만드세요. 그런 다음 **Chat settings → Agents**에서 에이전트를 추가하세요.
 
 ### 웹훅 주소 직접 찾기
 

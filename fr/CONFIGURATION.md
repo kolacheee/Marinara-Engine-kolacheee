@@ -140,13 +140,15 @@ Les valeurs sont en millisecondes, sauf si le nom indique autre chose. Pour les 
 | `GAME_DYNAMIC_IMAGE_PROMPT_TIMEOUT_MS` | `45000` (45 s) | Durée totale maximale de l'appel au modèle qui transforme une scène de Game en prompt d'image. Plage : `10000`-`3600000`. |
 | `EMBEDDING_TIMEOUT_MS` | `300000` (5 min) | Temps accordé à une requête d'embedding. |
 | `IMAGE_GEN_TIMEOUT_MS` | `1800000` (30 min) | Temps accordé à une requête de génération d'image. |
-| `IMAGE_GEN_MAX_RESPONSE_BYTES` | `31457280` (30 Mio) | Taille maximale de réponse d'image acceptée. Augmente-la quand un ComfyUI local intègre de volumineuses métadonnées. |
+| `IMAGE_GEN_MAX_RESPONSE_BYTES` | `31457280` (30 Mio) | Taille maximale d'une réponse de service d'images que Marinara lit en mémoire. Les images produites par un ComfyUI local avec des métadonnées intégrées peuvent nécessiter une limite plus élevée. |
 | `VIDEO_GEN_TIMEOUT_MS` | `1800000` (30 min) | Temps accordé à une requête de vidéo de scène, y compris les workflows vidéo ComfyUI. |
 | `VIDEO_GEN_MAX_RESPONSE_BYTES` | `167772160` (160 Mio) | Taille maximale de téléchargement de vidéo de scène acceptée. |
 | `COMFYUI_GEN_TIMEOUT` | `2400` (40 min, en secondes) | Temps accordé à un workflow d'image ComfyUI une fois mis en file d'attente. |
 | `SPRITE_GENERATION_TIMEOUT_MS` | `IMAGE_GEN_TIMEOUT_MS` | Temps accordé à une tâche de sprite par l'IA. |
 | `CUSTOM_TOOL_TIMEOUT_MS` | `60000` (1 min) | Temps accordé à un appel d'outil personnalisé. |
 | `MAX_TOOL_ROUNDS` | `100` | Nombre maximal de tours d'appel d'outils avant que le modèle doive répondre. Un tour de Game en a au plus 4, un agent 16 et un rattrapage de lorebook 64, ou cette valeur si elle est plus basse. |
+
+Quand tu enregistres dans la galerie une image 4K issue de l'API native de Gemini, Marinara écrit l'image sur le disque au fur et à mesure de sa réception. Les limites sont fixes : 128 Mio par réponse, 80 Mio par fichier image et 20 mégapixels par image.
 
 ## API privilégiées (ADMIN_SECRET)
 
@@ -181,7 +183,7 @@ Par défaut, les requêtes sortantes vers les services d'IA, les services d'imag
 | --- | --- | --- |
 | `PROVIDER_LOCAL_URLS_ENABLED` | `false` | Les URL de services d'IA peuvent atteindre des adresses privées ou du réseau local. Activé par défaut sur Android. |
 | `IMAGE_LOCAL_URLS_ENABLED` | `false` | Les URL de services d'images peuvent atteindre des adresses privées ou du réseau local. Les URL de résultat privées doivent quand même correspondre exactement à l'origine du service. |
-| `TTS_LOCAL_URLS_ENABLED` | `false` | Les URL de synthèse vocale peuvent atteindre des adresses privées ou du réseau local. |
+| `TTS_LOCAL_URLS_ENABLED` | `false` | Les URL de synthèse vocale peuvent atteindre des adresses privées ou du réseau local. Les adresses vocales PocketTTS et compatibles OpenAI fonctionnent sans ce réglage. |
 | `STT_LOCAL_URLS_ENABLED` | `false` | L'URL du serveur Speech to text (reconnaissance vocale) peut atteindre des adresses privées ou du réseau local. Un serveur sur la même machine fonctionne sans. |
 | `DEEPLX_LOCAL_URLS_ENABLED` | `false` | Les URL de traduction DeepLX peuvent atteindre des adresses privées ou du réseau local. |
 | `WEBHOOK_LOCAL_URLS_ENABLED` | `false` | Les webhooks d'outils personnalisés peuvent atteindre des adresses privées ou du réseau local. |
@@ -316,7 +318,7 @@ Les tableaux ci-dessus couvrent le contrôle d'accès, le stockage, le log, les 
 | `CORS_ORIGINS` | `http://localhost:5173,http://127.0.0.1:5173` | Origines de navigateur autorisées à faire des requêtes multi-origines. |
 | `AUTO_CREATE_DEFAULT_CONNECTION` | `true` | Indicateur hérité. Les builds actuelles n'embarquent aucune clé de démarrage : il ne crée donc rien. Ajoute ton propre compte dans l'application. |
 
-Le réglage **Schedule timezone** utilise par défaut le fuseau horaire de ton appareil. Tu peux le changer pendant la configuration d'une Conversation, dans les Chat Settings (réglages du chat) d'une Conversation ou dans l'éditeur d'emploi du temps du personnage. C'est un réglage global unique, partagé par tous les chats Conversation et synchronisé avec les autres clients du même serveur.
+Le réglage **Fuseau horaire des emplois du temps** utilise par défaut le fuseau horaire de ton appareil. Tu peux le changer pendant la configuration d'une Conversation, dans les Réglages du chat d'une Conversation ou dans l'éditeur d'emploi du temps du personnage. C'est un réglage global unique, partagé par tous les chats Conversation et synchronisé avec les autres clients du même serveur.
 
 ### Outils de médias et de sprites
 
@@ -367,7 +369,7 @@ Tous sont désactivés par défaut, ce qui conserve l'ancien comportement. `STOR
 | `SHUTDOWN_WINDOWS_CONSOLE_SIGNALS` | `false` | Windows uniquement. <kbd>Ctrl</kbd>+<kbd>Break</kbd> et la fermeture de la console arrêtent aussi proprement le serveur et écrivent les enregistrements en attente. Une fermeture de console reçoit des délais plus courts pour tenir dans les quelque 5 s que Windows accorde. |
 | `SHUTDOWN_FORCE_EXIT_ON_REPEAT` | `false` | Un nouvel appui sur <kbd>Ctrl</kbd>+<kbd>C</kbd> ou <kbd>Ctrl</kbd>+<kbd>Break</kbd> plus de 1,5 s après le premier arrête immédiatement le serveur. Des enregistrements non écrits peuvent être perdus. Sans ce réglage, les répétitions sont ignorées et la limite d'arrêt de 8 s s'applique. |
 | `SHUTDOWN_EARLY_FLUSH` | `false` | Commence à écrire les enregistrements en attente dès qu'un signal d'arrêt arrive, pendant que les connexions se ferment encore. Le redémarrage depuis Advanced Settings ne l'utilise pas. |
-| `SHUTDOWN_RUNTIME_STOP_BUDGET_MS` | `0` | Durée pendant laquelle un signal d'arrêt attend les runtimes d'arrière-plan (packages, extensions, modèle intégré) avant de fermer le stockage. `0` les attend tous. `2500` au maximum, pour que le stockage se ferme dans la limite de 8 s. Le redémarrage depuis Advanced Settings attend toujours tous les runtimes. |
+| `SHUTDOWN_RUNTIME_STOP_BUDGET_MS` | `0` | Durée pendant laquelle un signal d'arrêt attend les runtimes d'arrière-plan (packages, extensions, Sidecar) avant de fermer le stockage. `0` les attend tous. `2500` au maximum, pour que le stockage se ferme dans la limite de 8 s. Le redémarrage depuis Advanced Settings attend toujours tous les runtimes. |
 
 ### Intégrations et extras
 
@@ -381,9 +383,9 @@ Tous sont désactivés par défaut, ce qui conserve l'ancien comportement. `STOR
 | `MARI_WIKI_CONTENT_MAX_BYTES` | `50000` | Taille maximale du contenu d'une page de wiki que Professor Mari lit avant de le rogner. |
 | `MARI_WIKI_REQUEST_TIMEOUT_MS` | `30000` | Temps accordé à une requête wiki de Professor Mari. |
 | `MARI_WIKI_CACHE_TTL_MS` | `300000` | Durée pendant laquelle Professor Mari garde en cache une lecture de wiki. |
-| `SIDECAR_RUNTIME_INSTALL_ENABLED` | `false` (le lanceur Windows le met à `true`) | Permet d'installer le runtime pour le **Built-in model** (modèle intégré) sans en-tête d'administration en loopback. |
+| `SIDECAR_RUNTIME_INSTALL_ENABLED` | `false` (le lanceur Windows le met à `true`) | Permet d'installer le runtime de **Sidecar** (le modèle intégré) sans en-tête d'administration en loopback. |
 
-Pour le **Built-in model**, consulte [Configuration du modèle intégré](connections/local-model.md).
+Pour **Sidecar**, le modèle intégré, consulte [Configuration de Sidecar](connections/local-model.md).
 
 ### Proxy HTTP sortant
 

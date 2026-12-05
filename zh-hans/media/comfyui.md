@@ -14,15 +14,13 @@ Marinara Engine 可以把图像和视频请求发给本地的 ComfyUI 服务器�
 
 ## 创建 Marinara 连接
 
-1. 打开 **Library → Connections**(资料库 → 连接)，点击 **Add connection**(添加连接)。在 **Image**(图像) 选项卡上，本地服务器选 **ComfyUI**，RunPod 端点选 **RunPod Serverless (ComfyUI)**。
+1. 打开 **Library → Connections**(资料库 → 连接)，点击 **新建连接**。在 **Image**(图像) 选项卡上，本地服务器选 **ComfyUI**，RunPod 端点选 **RunPod Serverless (ComfyUI)**。
 2. 本地 ComfyUI 填它的地址（`http://127.0.0.1:8188`），不需要 API 密钥，除非 ComfyUI 前面的代理要求提供密钥（见[使用需要认证的代理](#use-an-authenticated-proxy)）。**ComfyUI workflow (optional)**(ComfyUI 工作流，可选) 输入框留空时，Marinara 会使用内置的基础文生图工作流。
 3. RunPod 则填 API 密钥和 **RunPod endpoint ID**(RunPod 端点 ID)，必须提供自定义工作流。
 4. 在图像模型上设置 **Local image defaults**(本地图像默认值)。这些值会替换掉工作流里对应的占位符。
 5. 粘贴工作流，保存，然后点击 **Test image**(测试图像)。
 
 如果没有成功，见[故障排查](#troubleshooting)。
-
-<a id="use-an-authenticated-proxy"></a>
 
 ## 使用需要认证的代理
 
@@ -46,8 +44,6 @@ ComfyUI 本身没有登录功能。如果它前面的代理要求 Token 或额�
 7. 用文本编辑器打开导出的 `.json` 文件。
 
 API 格式的工作流和可视化编辑器里的普通工作流不是一回事。它的顶层键是节点 ID，每个节点通常包含 `class_type` 和 `inputs`。要导出的是 API 版本，不要粘贴那个带编辑器可视化布局的普通工作流文件。
-
-<a id="comfyui-video-workflows"></a>
 
 ## ComfyUI 视频工作流
 
@@ -168,8 +164,6 @@ RunPod 工作流支持原始 base64 占位符。文件名上传类的占位符�
 
 这样出来的效果可能比一个通用工作流更稳定，但每个模型保存的仍是它自己那份 JSON 副本。在 ComfyUI 里改过某个角色的工作流之后，导出、编辑、复制、粘贴这几步要对那个连接重做一遍。
 
-<a id="troubleshooting"></a>
-
 ## 故障排查
 
 | 问题 | 检查什么 |
@@ -183,7 +177,7 @@ RunPod 工作流支持原始 base64 占位符。文件名上传类的占位符�
 | 参考图节点报错 | 普通的本地 **LoadImage** 节点要用 `%reference_image_name...%` 这类占位符。原始 base64 只能配合专门为它设计的节点使用，另外确认 Marinara 那边的功能确实提供了参考图。 |
 | 远程或局域网的 ComfyUI 地址被拦截 | 图像连接要启用 `IMAGE_LOCAL_URLS_ENABLED`。让 ComfyUI 监听网络接口，并检查主机的防火墙。不要把没有认证的 ComfyUI 服务器暴露到公网上。 |
 | ComfyUI 返回 401 或 403 | ComfyUI 前面的代理拒绝了请求。把代理的凭据填进 **API key**，额外的请求头填进 **Custom Request Headers**，然后再运行一次 **Test image**。见[使用需要认证的代理](#use-an-authenticated-proxy)。 |
-| 报错 `Outbound response exceeded N bytes` | 响应超过了配置的上限，默认是 30 MiB。嵌入的工作流或参考图元数据可能导致这种情况。在 ComfyUI 里关闭元数据，或者调高 Marinara `.env` 里的 `IMAGE_GEN_MAX_RESPONSE_BYTES` 并重启 Marinara。 |
+| 报错 `Outbound response exceeded N bytes` | 响应超过了内存中的大小上限（默认 30 MiB）。嵌入的工作流或参考图元数据可能导致这种情况。在 ComfyUI 里关闭元数据，或者调高 Marinara `.env` 里的 `IMAGE_GEN_MAX_RESPONSE_BYTES` 并重启 Marinara。 |
 | 耗时较长的图像生成超时 | 调高 Marinara `.env` 里的 `COMFYUI_GEN_TIMEOUT`。这个值以秒为单位，默认是 `2400`。 |
 | 耗时较长的视频生成超时 | 调高 Marinara `.env` 里的 `VIDEO_GEN_TIMEOUT_MS`。这个值以毫秒为单位，默认是 `1800000`(30 分钟)。 |
 | 生成时显存不足 | 缩小图像尺寸或模型规模，卸载本地语言模型，改用远程语言模型，或者把 ComfyUI 挪到另一台设备上。 |

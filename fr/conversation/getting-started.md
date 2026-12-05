@@ -6,32 +6,36 @@ Le mode Conversation est le chat de style messagerie : un ou plusieurs personnag
 
 **Avant de commencer :** ajoute un compte dans **Connections** (connexions) (voir [Se connecter à un fournisseur d'IA](../connections/connecting-to-a-provider.md)) et aie au moins un personnage. Une persona, la fiche de personnage qui te représente, est facultative (voir [Personas utilisateur](../characters/personas.md)).
 
-1. Ouvre tes chats (**Bibliothèque** en haut à droite, puis **Chats** en haut de la barre latérale), ouvre l'onglet **Convo** et clique sur **Nouveau**. Un assistant de configuration en quatre pages s'ouvre.
-2. Sur la première page, **Name & Connection** (nom et connexion), nomme le chat et choisis le compte qui écrit les réponses.
-3. Sur la deuxième page, **Prompt Preset** (preset de prompt), choisis le preset pour le prompt Conversation, ou garde celui par défaut.
-4. Sur la troisième page, **Persona & Characters** (persona et personnages), choisis ta persona et un ou plusieurs personnages.
-5. Sur la dernière page, **Automation** (automatisation), choisis ce que les personnages font seuls (voir le tableau ci-dessous).
-6. Clique sur **Start Chatting** (commencer à discuter).
+1. Clique sur **Conversation** sur l'écran d'accueil. Ou ouvre tes chats (**Bibliothèque** en haut à droite, puis **Chats** en haut de la barre latérale), choisis l'onglet **Conversation** et clique sur **Nouveau**.
+2. La page **Nouvelle conversation** s'ouvre dans son propre onglet. Clique sur le titre en haut pour nommer le chat (facultatif).
+3. Sous **Qui**, choisis un ou plusieurs personnages dans **Messagerie**, et ton persona dans **Ton persona**. **Ajouter un personnage aléatoire** ajoute un personnage tiré au dé parmi ceux qui ne sont pas encore dans le chat. Une fiche avec des questions pour toi peut proposer **Créer ton persona** sous **Ton persona**, et pose ses questions quand tu cliques sur **Commencer à discuter**. Voir [Préparation du joueur](../characters/interactive-onboarding.md).
+4. Sous **Façon de parler**, vérifie le **Modèle** et le **Prompt** (le preset de prompt). Les valeurs par défaut conviennent à la plupart des chats.
+5. Facultatif : clique sur **Plus d'options** pour accéder à **Messages et commandes**, **Prompt personnalisé** et **Paramètres** (voir le tableau ci-dessous).
+6. Clique sur **Commencer à discuter** en bas.
 
 Un personnage crée un chat privé. Deux personnages ou plus créent un chat de groupe, sans rien de plus à configurer. Voir [Chats de groupe](../chats/group-chats.md) pour les tours de parole.
 
-Si ça n'a pas marché : **Start Chatting** a besoin d'un compte et d'au moins un personnage. Tu peux fermer l'assistant et tout régler plus tard dans **Chat Settings** (réglages du chat).
+Si ça n'a pas marché : la barre du bas indique ce qui manque, **Choisis un modèle pour commencer** ou **Ajoute un destinataire pour commencer**. Tout sur cette page reste modifiable plus tard dans **Réglages du chat**. **Enregistrer par défaut** conserve cette page comme point de départ des nouvelles conversations.
+
+Un chat Conversation ne commence pas par la salutation du personnage (son **Premier message**). Tu écris en premier, et <kbd>Enter</kbd> envoie.
 
 ## Choisir les options d'automatisation
+
+Ces options se trouvent sous **Plus d'options → Messages et commandes**.
 
 | Option | Par défaut | Ce qu'elle fait |
 | --- | --- | --- |
 | **Autonomous Messages** | Activé | Les personnages t'écrivent en premier quand tu es resté silencieux un moment. |
-| **Generate Schedules** | Désactivé | Crée une routine hebdomadaire pour chaque personnage. Affiché seulement quand **Autonomous Messages** est activé. |
+| **Générer les emplois du temps** | Désactivé | Crée une routine hebdomadaire pour chaque personnage, pour sa disponibilité et les réponses différées. |
 | **Commands** | Désactivé | Interrupteur principal des actions qu'un personnage fait de lui-même. |
 
-Active **Generate Schedules**, puis choisis ton fuseau horaire dans le champ qui apparaît. Dans **Chat Settings**, le même interrupteur s'appelle **Schedules**. Les emplois du temps et les limites de check-in sont dans [Emplois du temps des personnages et messages autonomes](schedules.md).
+Active **Generate Schedules**, puis choisis ton fuseau horaire dans le champ qui apparaît. Dans **Réglages du chat**, le même interrupteur s'appelle **Schedules**. Les emplois du temps et les limites de check-in sont dans [Emplois du temps des personnages et messages autonomes](schedules.md).
 
-Change-les plus tard dans **Chat Settings → Autonomous Messaging**. Si les personnages écrivent trop souvent, désactive **Autonomous Messages** là, ou règle ta présence sur **Do Not Disturb**.
+Change-les plus tard dans **Réglages du chat → Messages autonomes**. Si les personnages écrivent trop souvent, désactive **Autonomous Messages** là, ou règle ta présence sur **Do Not Disturb**.
 
 ## Choisir quelles Commands un personnage peut utiliser
 
-Les Commands sont des actions que le personnage décide de faire seul. Tu ne les tapes pas. Après la configuration, ouvre **Chat Settings → Agents → Commands**. L'interrupteur principal **Commands** contrôle toutes les familles : quand il est désactivé, aucune famille ne fonctionne.
+Les Commands sont des actions que le personnage décide de faire seul. Tu ne les tapes pas. Après la configuration, ouvre **Réglages du chat → Agents → Commandes**. L'interrupteur principal **Commandes** contrôle toutes les familles : quand il est désactivé, aucune famille ne fonctionne.
 
 Chaque famille a son propre interrupteur. Tous sont activés, sauf **Videos** que tu dois activer toi-même. Les familles qui dépendent d'un agent facultatif apparaissent seulement quand tu installes cet agent depuis **Library → Agents** (Bibliothèque → Agents).
 
@@ -72,7 +76,7 @@ Ta présence est une pastille colorée en bas de la liste des chats. Elle est la
 
 Si tu restes **Active** et ne fais rien pendant 10 minutes, Marinara passe à **Idle** et repasse à **Active** quand tu reviens. Si tu choisis toi-même un statut, ce changement automatique s'arrête jusqu'à ce que tu choisisses à nouveau **Active**. **Idle** n'arrête pas les check-ins.
 
-À côté de la pastille se trouve la zone de statut, qui affiche "What's up?" quand elle est vide. Tape ton activité actuelle (jusqu'à 120 caractères) pour que les personnages le sachent. Les entrées récentes apparaissent sous **Recent status** pour que tu les réutilises.
+À côté de la pastille, le champ de statut affiche "Statut pour les personnages" quand il est vide. Saisis ton activité actuelle (jusqu'à 120 caractères) pour que les personnages la connaissent. Les entrées récentes apparaissent sous **Statut récent** pour que tu puisses les réutiliser. Le **×** à côté d'une entrée récente la retire de la liste ; ton statut actuel reste en place.
 
 ## Réagir et être notifié
 

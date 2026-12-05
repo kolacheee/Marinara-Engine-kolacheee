@@ -134,7 +134,7 @@ Define los ámbitos claro y oscuro por separado con `[data-theme="light"]` y `[d
 
 ### Tokens de tema (v1)
 
-Cada uno usa el aspecto de la app de forma predeterminada. El modo claro tiene sus propios valores legibles.
+Cada uno usa el aspecto de la app de forma predeterminada. El modo claro tiene sus propios valores legibles. Los estilos visuales SillyTavern y Stage usan colores más suaves para los modos de chat e Inicio (los mismos tonos con aproximadamente la mitad de intensidad), para que encajen con esos estilos; los valores propios de un tema siguen teniendo prioridad.
 
 | Token                                                                                                    | Uso                                                                                                                    |
 | -------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
@@ -143,12 +143,15 @@ Cada uno usa el aspecto de la app de forma predeterminada. El modo claro tiene s
 | `--mari-font-chat`                                                                                       | Texto de los mensajes en chats de los modos Roleplay y Conversation                                                                             |
 | `--mari-mode-conversation`, `--mari-mode-roleplay`, `--mari-mode-game`                                   | Fichas de Inicio, chats recientes, el lanzador de chats nuevos, etiquetas sobre los títulos de widgets de Inicio                                                       |
 | `--mari-home-pink`, `--mari-home-violet`                                                                 | Los demás acentos de los widgets de Inicio                                                                                               |
+| `--mari-achievement-bronze`, `-silver`, `-gold`                                                          | Insignias de logros de Inicio por rango |
+| `--mari-achievement-collection`, `-community`, `-creation`, `-explorer`, `-milestone`                    | Insignias de logros de Inicio por categoría, cuando no tienen rango |
+| `--mari-home-star-4`                                                                                     | El cuarto color de las estrellas del fondo de Inicio (los demás siguen los modos de chat y el acento) |
 | `--mari-status-online`, `--mari-status-idle`, `--mari-status-dnd`, `--mari-status-offline`               | Puntos y etiquetas de presencia                                                                                                    |
 | `--mari-gauge-ok`, `--mari-gauge-warn`, `--mari-gauge-danger`                                            | Medidores del juego y barras de HP. El color propio de un widget sigue teniendo prioridad en su estado normal; el estado de peligro siempre usa el token                 |
 | `--mari-game-combat`, `--mari-game-combat-text`                                                          | El botón Combate del juego                                                                                                    |
 | `--mari-stage-empty-bg`                                                                                  | El escenario del juego antes de que cargue una imagen de escena (cualquier `background`, incluidos los degradados)                                            |
 | `--mari-scrim`                                                                                           | El fondo atenuado detrás de Ctrl+K                                                                                           |
-| `--mari-user-avatar-placeholder`                                                                         | Tu avatar cuando no tienes imagen (un degradado)                                                                           |
+| `--mari-user-avatar-placeholder`                                                                         | Se conserva para temas antiguos; una persona sin imagen ahora muestra su propio color (el color de su nombre o, si no tiene, el tono de su tarjeta). Para reemplazarlo, usa `--mari-user-avatar-image` |
 | `--mari-art-saturation-1`, `--mari-art-lightness-1`, `--mari-art-saturation-2`, `--mari-art-lightness-2` | El degradado de las tarjetas sin imagen. Cada tarjeta conserva su propio tono; configura estos valores (como porcentajes) para suavizar los degradados |
 | `--mari-app-backdrop`                                                                                    | Una imagen o un degradado detrás de toda la app, dibujado una sola vez (ver más abajo)                                                         |
 | `--mari-accent-fx-animation`                                                                             | La animación de Pulso del acento o Modo RGB mientras alguno está activado; en caso contrario, `none`                                                    |

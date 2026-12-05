@@ -4,7 +4,7 @@ Decision 模型是一种小模型，替 Marinara 回答关于聊天的简短问�
 
 它的答案控制 Marinara 的行为，从不会发到聊天里。问题类型和示例，见[判定模型能回答什么](#what-a-decision-model-can-answer)。
 
-我们的建议：拿不准就保持 **None**(无)。想用判定的话，就用你可能已经有的内置模型，或者你已在运行的服务器上的聊天模型。两者都不产生额外费用。
+我们的建议：拿不准就保持 **None**。想用判定的话，可以用已经下载的 Sidecar（内置模型），或自己已在运行的服务器上的聊天模型。两者都没有额外费用。
 
 ## 判定模型能回答什么
 
@@ -63,8 +63,8 @@ Kaelen speaks normally.
 
 开始之前，先看[如何选择](#which-one-to-pick)。
 
-1. 打开 **Library → Connections**(资料库 → 连接)。**Defaults**(默认值) 框位于顶部。
-2. 点击 **Decision**(判定)，会打开一个列表。
+1. 打开 **Library → Connections**(资料库 → 连接)，点击 **主模型** 下的 **任务 ›**。
+2. 点击 **决策**，会打开 **用于决策的模型**。
 3. 选一个模型。列表分三组：
    - **None (decisions off)**(无，关闭判定) 是默认选项。不会发出任何询问，智能体编辑器里的激活问题字段保持禁用。
    - **Built-in model**(内置模型) 列出 Marinara 在你电脑上运行的模型：**Built-in model**、**Built-in model (utility)**(内置模型，辅助) 和 **Built-in model (decisions)**(内置模型，判定)。所有内容都不会离开你的电脑。
@@ -81,7 +81,7 @@ Kaelen speaks normally.
 
 ### 如何选择
 
-- **内置模型里已经在运行的模型。** 没有额外费用。最适合大多数使用内置模型的人。
+- **Sidecar 里已经在运行的模型。** 没有额外费用。最适合大多数使用 Sidecar 的人。
 - **你自己服务器上的聊天模型**（Ollama、LM Studio、llama.cpp 或其他 OpenAI 兼容服务器）。没有额外费用。适合模型运行在 Marinara 之外的情况，这样就不会加载两份。
 - **托管的判定模型**（TypeSafe、OpenRouter、NanoGPT 或 Google Gemini）。按请求计费，一个回合可能发出多次请求。NanoGPT 订阅包含部分判定模型，OpenRouter 也列出了一些免费模型。适合手机，以及不运行本地模型的电脑。
 - **内置判定模型。** 由 Marinara 下载的专用判定模型，在聊天模型旁运行，单独占用磁盘空间和内存。大多数模型几乎能在任何电脑上运行，有些只使用处理器。这是唯一能查看图片和视频片段的选择。见[让 Marinara 安装判定模型](#let-marinara-install-a-decision-model)。
@@ -94,11 +94,11 @@ Jev 和 Open-Jev 是不同的模型。Jev 是 TypeSafe 的托管模型，可以�
 
 编写预设、角色卡和智能体时，应面向“一个判定模型”，不要写成“必须使用 Jev”。要求查看图片的陈述也能配合只读文本的模型使用：模型只会收到文本。所有模型使用相同的陈述语法，但可能给出不同答案。导入使用判定的内容时，包括自定义智能体和通过 Agent Organizer 安装的内容，Marinara 会显示一条链接到这里的通知。恢复整个档案 ZIP 时不会显示。
 
-## 使用内置模型
+## 使用 Sidecar
 
-如果已经下载了内置模型，就能用它来判定，不需要账号，也不花钱。见[内置模型设置](local-model.md)。
+如果已经下载了 Sidecar，就能用它来判定，不需要账号，也不花钱。在判定列表里，它的条目名为 **Built-in model**。见 [Sidecar 设置](local-model.md)。
 
-1. 在 Connections 页面的 **Defaults** 框里点击 **Decision**。
+1. 在 **任务** 页面（Connections 页面上的 **任务 ›**）点击 **决策**。
 2. 选择 **Built-in model**；如果有 **Built-in model (utility)**，也可以选它。
 3. 点击 **Decision settings** 齿轮，再点击 **Test**。
 
@@ -120,29 +120,29 @@ Marinara 向模型提一个是或否的问题，让它只写一个 Token，再�
 
 如果聊天模型运行在 Ollama、LM Studio、llama.cpp 或其他 OpenAI 兼容服务器上，它就能回答判定，Marinara 不必再加载第二份。
 
-1. 打开 **Library → Connections**，点击 **Add connection**(添加连接)，打开 **Decision** 选项卡，选择 **Own decision server**。填写与聊天模型相同的地址和密钥。（在经典布局里，模型的 **⋯** 菜单有 **Use this model for decisions**(将此模型用于判定)，会替你填好这些内容。）
+1. 打开 **Library → Connections**，点击 **新建连接**，打开 **Decision** 选项卡，选择 **Own decision server**。填写与聊天模型相同的地址和密钥。（在经典布局里，模型的 **⋯** 菜单有 **Use this model for decisions**(将此模型用于判定)，会替你填好这些内容。）
 2. 选择模型，然后点击 **Test decision**(测试判定)。测试通过时，会说明服务器是否返回了对数概率，以及模型是否必须先推理。点击 **Done**(完成)。
-3. 点击 **Defaults** 框里的 **Decision**，选择新模型。
+3. 在 **任务** 页面点击 **决策**，选择新模型。
 
 也可以自己创建一个。使用来源为 **OpenAI-compatible chat model (Ollama, LM Studio, llama.cpp)**(OpenAI 兼容聊天模型) 的 Decision 账号，填写与聊天账号相同的地址（例如 Ollama 的 `http://localhost:11434/v1`），以及服务器使用的模型名称。
 
-询问方式与内置模型相同：每条陈述要一个表示是或否的词。陈述逐条发送，因为 Marinara 无法知道你的服务器一次能处理多少请求。对账号来说，**Thinking** 始终是 **Auto**(自动)。另一台电脑上的服务器需要 `PROVIDER_LOCAL_URLS_ENABLED`。见[连接本地或自托管模型](local-self-hosted.md)。
+询问方式与 Sidecar 相同：每条陈述要一个表示是或否的词。陈述逐条发送，因为 Marinara 无法知道你的服务器一次能处理多少请求。对账号来说，**Thinking** 始终是 **Auto**(自动)。另一台电脑上的服务器需要 `PROVIDER_LOCAL_URLS_ENABLED`。见[连接本地或自托管模型](local-self-hosted.md)。
 
 ## 设置 Decision 连接
 
 托管的 Decision 账号会把选定的最近消息和陈述发给该服务，可能产生费用。Smart 回复顺序还会发送[角色名单](#what-the-model-sees)。
 
-1. 打开 **Library → Connections**，点击 **Add connection**。
+1. 打开 **Library → Connections**，点击 **新建连接**。
 2. 在 **Decision** 选项卡里点击 **TypeSafe** 或 **Own decision server**。如果用 NanoGPT，见[通过 NanoGPT](#through-nanogpt)。如果用 OpenRouter 或 Google Gemini，见[通过 OpenRouter 或 Google Gemini](#through-openrouter-or-google-gemini)。
 3. 填写 **API key**(API 密钥)；如果是 **Own decision server**，则填写 **Server address**(服务器地址)。点击 **Connect**(连接)。窗口关闭，Connections 页面里会出现新账号。
-4. 点击 **Defaults** 框里的 **Decision**，选择新模型。
+4. 在 **任务** 页面点击 **决策**，选择新模型。
 5. 要测试它，在 Connections 页面里点击该模型打开 **Edit model**，然后点击 **Provider tests**(服务商测试) 卡片里的 **Test provider**。**Own decision server** 模型在那里没有 **Test provider** 按钮。改为点击账号的 **⋯**，选择 **Edit account**(编辑账号)，再点击 **Test account**(测试账号)。
 
 **Test provider** 通过时，会显示概率、回答耗时和账号的时限。**Test account** 只说明是否成功以及耗时多久。测试至少等待 10 秒；时限更长时，等待时限再加 5 秒。如果回答耗时超过时限，结果会注明：在聊天中，这样的回答会算作没有答案。
 
 没有成功时，见[故障排查](#troubleshooting)。
 
-Decision 模型有这些字段。在面板里点击模型打开 **Edit model**，或点击 **Defaults** 框中 **Decision** 行上的齿轮，打开当前判定模型的 **Decision settings**：
+Decision 模型有这些字段。在面板里点击模型打开 **Edit model**，或点击当前判定模型的 **Decision settings** 齿轮：
 
 | 字段 | 作用 |
 | --- | --- |
@@ -158,7 +158,7 @@ TypeSafe 发送到 `https://api.typesafe.ai`。可以把它的 **Base URL**(基�
 
 NanoGPT 列出自己的判定模型，例如 Jev Latest，并通过它的 Decisions API 使用你的 NanoGPT 密钥回答。部分模型包含在 NanoGPT 订阅里，其余从余额扣费。
 
-1. 照常连接 NanoGPT。**Add**(添加) 里的 **Decision** 类型标签也列出了它。
+1. 照常连接 NanoGPT。**新建连接** 里的 **决策** 选项卡也列出了它。
 2. 在 **Found in NanoGPT — use it for:**(在 NanoGPT 中发现，可用于：) 下勾选 **Decision**。Marinara 会选择套餐包含的判定模型，优先选 Jev Latest。
 3. 要选其他模型，点击 NanoGPT 账号的 **⋯**，点击 **Add model**(添加模型)，再打开 **Decision** 选项卡。这里只列出判定模型。订阅包含的模型带有 **Plan**(套餐) 标签。选中一个，点击 **Test decision**。
 
@@ -178,7 +178,7 @@ OpenRouter 和 Google Gemini 账号也会列出自己的判定模型，Marinara 
 
 此版本之前添加的账号，起初可能没有 **Decision models**，因为保存的模型列表早于这些模型。点击选择器里的刷新按钮，或者等一等：Marinara 每天刷新一次已保存的模型列表。
 
-在 **Add** 里创建的独立 **OpenRouter** 判定账号仍然可用。它用自己的密钥请求同一个 API。
+在 **新建连接** 里创建的独立 **OpenRouter** 判定账号仍然可用。它用自己的密钥请求同一个 API。
 
 有些托管服务有时回答慢于 1.5 秒，让判定看起来像是随机失灵。多测试几次，把时限设在最慢那次回答的耗时以上。回复之前询问的陈述，例如预设里的判定，或者回复前运行的智能体的激活问题，每条都可能让回复最多多等这么久。
 
@@ -295,7 +295,7 @@ OpenRouter 和 Google Gemini 账号也会列出自己的判定模型，Marinara 
 
 | 模型 | 下载大小 | 可读取内容 | 语言 | 运行环境 |
 | --- | --- | --- | --- | --- |
-| **JevK5 4B** | 约 2.7 GB | 文本 | 英语 | 几乎任何电脑：NVIDIA、AMD、Intel 或 Apple 显卡，也可以只用处理器。使用与内置模型相同的运行时。 |
+| **JevK5 4B** | 约 2.7 GB | 文本 | 英语 | 几乎任何电脑：NVIDIA、AMD、Intel 或 Apple 显卡，也可以只用处理器。使用与 Sidecar 相同的运行时。 |
 | **JevK5 2B** | 约 2 GB | 文本 | 英语 | 与 4B 相同。在处理器或小显卡上更快，准确度略低。 |
 | **Liquid d1 3B** | 约 2.3 GB | 文本、图片 | 16 种，包括日语、中文、韩语、德语、西班牙语和俄语 | 几乎任何电脑。适合非英语聊天。个人和年收入低于 1000 万美元的公司可免费使用。 |
 | **Valen-Decision 1.5 4B** | 约 5.8 GB | 文本、图片 | 已验证 8 种 | 搭载 64 位 Intel 或 AMD 处理器的 Linux 电脑，仅在处理器上运行。 |
@@ -311,10 +311,10 @@ OpenRouter 和 Google Gemini 账号也会列出自己的判定模型，Marinara 
 
 ### 安装模型
 
-1. 打开 **Library → Connections**。在 **On this device**(在此设备上) 下点击 **Built-in model (decisions)**。也可以从 **New connection → Built-in model**(新建连接 → 内置模型) 打开。
+1. 打开 **Library → Connections**。在 **本设备上** 下点击 **判定**。如果看不到，先点击 **本设备上另有 … 个**。
 2. 在 **Model**(模型) 列表里选择模型。下方会先显示描述，接着是 **Answers** 和 **Reads**（见[模型页面列出哪些信息](#what-a-model-page-lists)）、语言和许可证。
 3. 点击带有模型名称和大小的 **Download**(下载)。确认大小、硬件判断和许可证。在此之前什么都不会下载。
-4. 点击 **Use for Decision**(用于判定)，或者在 **Defaults** 框的 **Decision** 行选择 **Built-in model (decisions)**。
+4. 点击 **用于判定**，或者在 **任务** 页面为 **决策** 选择 **Built-in model (decisions)**。
 
 模型运行过后，页面还会在 **On this computer** 下显示这台电脑上的耗时：读取几个回合的聊天、一张图片，以及一段视频（如果模型支持）。这些时间是在你的电脑上测出来的，可以据此判断陈述要求查看图片后会慢多少。
 
@@ -354,5 +354,5 @@ OpenRouter 和 Google Gemini 账号也会列出自己的判定模型，Marinara 
 - [创建自定义智能体](../agents/custom-agents.md)
 - [条件提示词](../prompts/conditional-prompts.md)
 - [群聊](../chats/group-chats.md)
-- [内置模型设置](local-model.md)
+- [Sidecar 设置](local-model.md)
 - [连接 AI 服务商](connecting-to-a-provider.md)

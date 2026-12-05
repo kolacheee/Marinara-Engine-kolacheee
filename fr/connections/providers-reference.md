@@ -2,7 +2,7 @@
 
 Cette page est une référence pour les principaux services auxquels Marinara Engine peut se connecter : où obtenir leur clé API, leur adresse par défaut et leurs particularités. Pour ajouter un compte pas à pas, lis d'abord [Se connecter à un fournisseur d'IA](connecting-to-a-provider.md).
 
-Tu choisis un service après **Add connection** (ajouter une connexion), dans l'onglet qui correspond à ce qu'il produit : **Texte**, **Image**, **Vidéo**, **Voix** ou **Décision**. Le champ de recherche parcourt tous les onglets. La liste porte le nom indiqué ci-dessous. L'adresse est l'adresse web à laquelle Marinara envoie les requêtes. Elle s'appelle **Address** (adresse) dans l'éditeur du compte et **Base URL** (URL de base) dans l'éditeur du modèle. Marinara la remplit pour les services connus. Ne la change que pour un proxy ou un serveur que tu fais tourner.
+Tu choisis un service après **Nouvelle connexion**, dans l'onglet qui correspond à ce qu'il produit : **Texte**, **Image**, **Vidéo**, **Voix** ou **Décision**. Le champ de recherche parcourt tous les onglets. La liste porte le nom indiqué ci-dessous. L'adresse est l'adresse web à laquelle Marinara envoie les requêtes. Elle appartient au compte : clique sur **Clé, adresse, solde** sur la carte du compte pour ouvrir **Modifier le compte**, où elle s'appelle **Adresse**. Marinara la remplit pour les services connus. Ne la change que pour un proxy ou un serveur que tu fais tourner. Un modèle utilise l'adresse de son compte ; pour un proxy avec un chemin par fournisseur, clique sur **+ Adresse propre** dans l'éditeur du modèle pour donner à un modèle un autre chemin sur le même serveur.
 
 Les modèles changent souvent, cette page ne les liste donc pas. Une fois le compte connecté, la liste des modèles se charge dans le sélecteur. Clique sur **Refresh model list** (actualiser la liste des modèles) dans le sélecteur pour la recharger.
 
@@ -44,7 +44,6 @@ Adresses par défaut, que Marinara remplit pour toi :
 - Arli AI : `https://api.arliai.com/v1`
 - Z.AI : `https://api.z.ai/api/paas/v4`
 - DeepSeek : `https://api.deepseek.com/v1`
-
 - AI Horde: `https://oai.aihorde.net/v1`
 - BeaverNet: `https://net.beaverai.org/v1`
 - OpenAI-compatible et les services par abonnement : aucune. Tu saisis une adresse, ou aucune n'est nécessaire.
@@ -151,7 +150,6 @@ Certains paramètres ne s'appliquent pas : le panneau les omet donc. **Verbosity
 
 Connecte DeepSeek avec sa propre tuile, plutôt que de diriger **OpenAI** vers l'adresse de DeepSeek. Le service OpenAI attend les modèles d'OpenAI : avec un modèle DeepSeek, il masque donc les commandes de génération et n'envoie presque aucun de tes réglages.
 
-<a id="ai-horde"></a>
 ### AI Horde
 
 **AI Horde** est un réseau gratuit où des bénévoles font tourner des modèles sur leurs ordinateurs. Sa tuile crée un compte **OpenAI-compatible** avec son adresse.
@@ -160,16 +158,17 @@ Connecte DeepSeek avec sa propre tuile, plutôt que de diriger **OpenAI** vers l
 
 La liste des modèles actifs change souvent. La file détermine l’attente, de quelques secondes à plusieurs minutes. En cas d’expiration, essaie un autre modèle ou augmente les limites du serveur (voir [Délais](#timeouts)).
 
-<a id="beavernet"></a>
 ### BeaverNet
 
 **BeaverNet** est un réseau communautaire gratuit : des personnes prêtent leurs cartes graphiques pour exécuter des modèles accessibles à tous. Sa tuile crée un compte **OpenAI-compatible** avec son adresse. Crée une clé gratuite sur `net.beaverai.org/account`.
 
 ### OpenAI-compatible
 
-Le service **OpenAI-compatible** connecte un serveur ou un proxy qui accepte le format de requête d'OpenAI, comme Ollama, LM Studio ou KoboldCpp. Dans la liste **Add connection**, il apparaît sous le nom **OpenAI-compatible address** (adresse compatible OpenAI). Sur la plupart des serveurs locaux, la clé peut rester vide. C'est toi qui saisis l'adresse. Consulte [Connecter un modèle local ou auto-hébergé](local-self-hosted.md). Pour le petit modèle que Marinara fait tourner lui-même, consulte [Configuration du modèle intégré](local-model.md).
+**Compatible avec OpenAI** connecte un serveur ou un proxy qui accepte le format de requête OpenAI, comme Ollama, LM Studio ou KoboldCpp. Dans la liste **Nouvelle connexion**, il apparaît sous **Adresse compatible avec OpenAI**. La clé peut rester vide pour la plupart des serveurs locaux. Tu saisis l'adresse : l'adresse `/v1` du serveur, ou son adresse de chat complète se terminant par `/chat/completions`. Seules les complétions de chat sont acceptées ; le serveur applique son propre modèle de mise en forme du chat. Voir [Connecter un modèle local ou auto-hébergé](local-self-hosted.md). Pour le petit modèle que Marinara fait tourner tout seul, voir [Configurer Sidecar](local-model.md).
 
 ## Images et vidéo
+
+NovelAI est uniquement un service d'images pour le moment : il n'a pas de tuile de chat.
 
 Sous **Images & video**, chaque tuile a sa propre adresse et sa propre règle sur la nécessité d'une clé. Les tuiles sont Stability AI, Together AI, NovelAI, Venice.ai, Atlas Cloud, fal.ai, SpicyAPI, Pollinations, Stable Horde, Seedance 2.0 et des serveurs locaux : ComfyUI, SD Web UI (AUTOMATIC1111 / Forge), SwarmUI, RunPod Serverless (ComfyUI), Draw Things et Block Entropy. Draw Things, ComfyUI, SwarmUI, SD Web UI et RunPod portent l'étiquette **Self-hosted** (auto-hébergé).
 
@@ -188,23 +187,25 @@ Sous **Voice**, un service audio fait parler les voix des personnages et la narr
 | Source | Ce que c'est |
 | --- | --- |
 | ElevenLabs | Voix des personnages et narration. |
-| OpenAI-compatible | OpenAI, ou tout serveur qui reproduit le format de synthèse vocale d'OpenAI. |
+| OpenAI-compatible | OpenAI, ou tout serveur qui reprend le format vocal d'OpenAI. Son adresse peut être l'URL vocale complète se terminant par `/audio/speech`. |
 | PocketTTS | Un serveur de voix gratuit que tu fais tourner sur ton propre ordinateur. |
 | xAI Voice | Le service de voix de xAI. |
 
+La pastille de type **Voix** dans **Ajouter** liste **ElevenLabs**, **PocketTTS**, **Serveur vocal personnel**, **Modèle intégré (TTS)** quand ton ordinateur peut le faire tourner, ainsi que les services de chat dont la clé donne aussi accès à la voix : OpenAI, xAI et NanoGPT. **Serveur vocal personnel** est un serveur vocal compatible avec OpenAI que tu fais tourner, comme Kokoro ou AllTalk, avec une **Adresse du serveur** et une clé facultative. Voir [Ton propre serveur vocal](../media/tts-setup.md#your-own-speech-server).
+
 Chaque source remplit une adresse et un modèle par défaut. Le réglage **Default voice** (voix par défaut) désigne la voix utilisée quand rien de plus précis, comme une voix propre à un personnage, n'est défini. Le réglage **Request timeout (seconds)** (délai d'attente de la requête, en secondes) fixe le temps pendant lequel Marinara attend une réplique parlée. Augmente-le pour un serveur vocal lent.
 
-Pour choisir le compte de synthèse vocale que Marinara utilise par défaut, clique sur **Voice (Text to Speech)** (voix, synthèse vocale) dans l'encadré **Defaults** (valeurs par défaut). Pour lire les messages à voix haute avec l'un d'eux, choisis-le comme **Source** dans la carte **Text to Speech** (synthèse vocale). Consulte [Configuration du Text to Speech (TTS)](../media/tts-setup.md) et [Utiliser une connexion Audio](../media/tts-setup.md#use-a-voice-model-from-an-account).
+Pour choisir le compte vocal que Marinara utilise par défaut, clique sur **Tâches ›** sous le modèle principal sur la page Connexions, puis sur **Voix (synthèse vocale)**. Pour lire les messages à voix haute avec un compte, choisis-le comme **Source** dans la carte **Synthèse vocale**. Voir [Configurer la synthèse vocale (TTS)](../media/tts-setup.md) et [Utiliser une connexion audio](../media/tts-setup.md#use-a-voice-model-from-an-account).
 
 ## Musique et effets sonores
 
-Ce type de compte génère de la musique instrumentale et des effets sonores, séparément de la parole. La liste **Add connection** n'a pas d'entrée pour lui. Ces comptes proviennent d'une mise à jour (voir plus bas) ou d'un import. Tu en modifies un avec **Edit model** (modifier le modèle), où tu choisis son service et actives **Music generation** (génération de musique), **Sound-effect generation** (génération d'effets sonores) ou les deux. La configuration de Game en demande un dans **Music & Sound Effects account** (compte de musique et d'effets sonores), dont le choix par défaut est **Use the default Music & Sound Effects account** (utiliser le compte de musique et d'effets sonores par défaut).
+Ce type de compte produit de la musique instrumentale et des effets sonores, séparément de la voix. Pour en ajouter un, clique sur **Musique** dans **Bibliothèque → Connexions → Nouvelle connexion**, puis sur **ElevenLabs**, **SunoAPI** ou **Serveur de musique personnel**. Voir [Ajouter un compte de musique et d'effets sonores](connecting-to-a-provider.md#adding-a-music--sound-effects-account). Une mise à jour (voir ci-dessous) ou une importation peut aussi en créer un. Tu le modifies avec **Modifier le modèle**, où tu choisis son service et actives **Génération de musique**, **Génération d'effets sonores**, ou les deux. La configuration de partie en demande un dans **Connexion Musique et effets sonores**, avec le choix par défaut **Utiliser la connexion Musique et effets sonores par défaut**.
 
 Les services :
 
 - **ElevenLabs** : adresse par défaut `https://api.elevenlabs.io`. Nécessite une clé ElevenLabs. La musique et les effets sonores ont des champs de modèle distincts.
 - **SunoAPI** : adresse par défaut `https://apibox.erweima.ai`. Nécessite une clé de [sunoapi.org](https://sunoapi.org/) et, quand la musique est activée, une **SunoAPI music callback URL** (URL de rappel pour la musique SunoAPI) publique en HTTPS. Il s'agit du service propre à SunoAPI, pas d'une identification avec un abonnement Suno.
-- **Custom compatible server** (serveur compatible personnalisé) : l'adresse de ton serveur. Nécessite un chemin de point d'accès explicite pour la musique ou les effets sonores, et un format de requête pris en charge. Consulte les [contrats audio compatibles](../media/tts-setup.md#game-music-and-sound-effects-on-a-compatible-audio-server).
+- **Serveur compatible personnalisé** (**Serveur de musique personnel** dans **Ajouter un compte**) : l'adresse de ton serveur. Nécessite un chemin de point de terminaison explicite pour la musique ou les effets sonores et un format de requête pris en charge. Voir [Contrats audio compatibles](../media/tts-setup.md#game-music-and-sound-effects-on-a-compatible-audio-server).
 
 À savoir :
 
@@ -222,7 +223,7 @@ Les embeddings transforment le texte en listes de nombres pour que Marinara puis
 
 **Anthropic**, **Claude (Subscription)**, **OpenAI (ChatGPT)** et **Grok CLI (Subscription)** ne savent pas produire d'embeddings. Pour ceux-là, utilise le menu déroulant **Embedding provider** (fournisseur d'embeddings) pour emprunter un autre compte, comme un compte compatible OpenAI, **Google Gemini** ou le **Built-in model** (modèle intégré).
 
-Pour utiliser une même source d'embeddings pour tous les comptes qui n'ont pas leurs propres réglages d'embedding, clique sur **Embeddings** dans l'encadré **Defaults**. L'option **Marinara's own search** (recherche propre à Marinara) garde le modèle d'embedding intégré. Le modèle d'embedding propre à un compte, ou son **Embedding provider**, reste prioritaire. Revectorise tes lorebooks et tes souvenirs après ce changement. Consulte [Recherche sémantique pour les lorebooks](../lorebooks/semantic-search.md).
+Pour utiliser une seule source d'embeddings pour tous les comptes sans réglages d'embeddings propres, clique sur **Tâches ›** sous le modèle principal sur la page Connexions, puis sur **Embeddings**. **Aucun (modèle local intégré)** garde le modèle d'embeddings intégré. Le modèle d'embeddings propre à un compte ou son **Connexion d'embedding** reste prioritaire. Vectorise à nouveau tes lorebooks et tes souvenirs après ce changement. Voir [Recherche sémantique pour les lorebooks](../lorebooks/semantic-search.md).
 
 ## Délais d'expiration
 

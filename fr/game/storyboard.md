@@ -4,7 +4,7 @@ L'agent téléchargeable **Storyboard** transforme un texte d'histoire terminé 
 
 Le package Storyboard fournit les prompts de planification, les valeurs par défaut et les commandes propres à chaque chat. Un prompt, c'est le texte que Marinara envoie à l'IA. Marinara se charge de la génération des médias, enregistre les résultats dans la galerie et les affiche dans le chat ou dans la visionneuse du jeu. Ce guide présente d'abord Game Mode. Le fonctionnement en Roleplay suit dans [Les storyboards en Roleplay](#roleplay-storyboards). Pour le reste du Roleplay, voir [Mode Roleplay : premiers pas](../roleplay/getting-started.md).
 
-- **Game Mode** utilise un seul tour de narration terminé du GM (le maître du jeu). Il a deux interrupteurs distincts, **Automatic Storyboard Illustrations** (illustrations automatiques du storyboard) et **Automatic Storyboard Animations** (animations automatiques du storyboard), et **Gallery → Create storyboard** (galerie → créer un storyboard) pour le dernier tour du GM. Le storyboard s'affiche dans une visionneuse flottante ou en arrière-plan du jeu, synchronisé avec la narration, et Game Mode utilise des planificateurs distincts pour les images fixes et pour l'animation.
+- **Game Mode** utilise un seul tour de narration terminé du GM (le maître du jeu). Il a deux interrupteurs distincts, **Illustrations automatiques du storyboard** et **Animations automatiques du storyboard**, et **Gallery → Create storyboard** (galerie → créer un storyboard) pour le dernier tour du GM. Le storyboard s'affiche dans une visionneuse flottante ou en arrière-plan du jeu, synchronisé avec la narration, et Game Mode utilise des planificateurs distincts pour les images fixes et pour l'animation.
 - **Roleplay** utilise les messages terminés depuis le dernier épisode réussi. Ses choix automatiques sont **Manual only** (manuel uniquement), **Still images** (images fixes) ou **Animations**, et **Gallery → Create storyboard** porte sur la dernière réponse terminée de l'assistant. Le storyboard s'affiche directement sous la réponse qui clôt l'épisode, et le Roleplay utilise un contrat d'épisode, un style visuel, un module d'animation facultatif et un contrat de sortie.
 
 Dans les deux modes, les images-clés sont enregistrées dans l'onglet **Images** de la galerie, et les clips dans son onglet **Videos** (vidéos).
@@ -13,12 +13,12 @@ Dans les deux modes, les images-clés sont enregistrées dans l'onglet **Images*
 
 1. Ouvre **Library → Agents** (Bibliothèque → Agents) et clique sur **Available** (disponibles).
 2. Trouve **Storyboard** et clique sur **Get** (obtenir).
-3. Ouvre un chat Game ou Roleplay, puis ouvre **Chat Settings → Agents** (réglages du chat → agents).
-4. Active **Enable Agents** (activer les agents), puis active **Enable Storyboards** (activer les storyboards) dans la carte Storyboard.
+3. Ouvre un chat Game ou Roleplay, puis ouvre **Réglages du chat → Agents** (réglages du chat → agents).
+4. Active **Activer les agents**, puis active **Activer les storyboards** dans la carte Storyboard.
 
 L'installation rend l'agent disponible, sans l'activer dans chaque chat. Aucun redémarrage de Marinara n'est nécessaire.
 
-Si ça n'a pas marché et que Storyboard n'apparaît pas dans Chat Settings, vérifie que le package est installé, que le chat est un chat Game ou Roleplay, et que la version du package fonctionne avec ta version de Marinara.
+Si ça n'a pas marché et que Storyboard n'apparaît pas dans Réglages du chat, vérifie que le package est installé, que le chat est un chat Game ou Roleplay, et que la version du package fonctionne avec ta version de Marinara.
 
 ## Les storyboards en Game Mode
 
@@ -29,11 +29,11 @@ En Game Mode, Storyboard prend comme source exactement un tour de narration term
 **Avant de commencer :** la partie a besoin d'un compte d'images (celui de la partie, ou celui de la configuration globale de Storyboard). Voir [Fournisseurs de génération d'images et configuration](../media/image-providers.md).
 
 1. Installe Storyboard et ouvre un chat en Game Mode.
-2. Ouvre **Chat Settings → Agents**, active **Enable Agents**, puis **Enable Storyboards**.
+2. Ouvre **Réglages du chat → Agents**, active **Activer les agents**, puis **Activer les storyboards**.
 3. Termine un tour de narration du GM.
-4. Ouvre **Chat Settings → Gallery** (réglages du chat → galerie) et choisis **Create storyboard**.
+4. Ouvre **Réglages du chat → Gallery** (réglages du chat → galerie) et choisis **Create storyboard**.
 
-Choisis **View storyboard** (voir le storyboard) dans la galerie pour rouvrir une visionneuse fermée. La génération manuelle suit le réglage d'animation en cours : quand **Automatic Storyboard Animations** est activé, un storyboard manuel demande aussi des clips.
+Choisis **View storyboard** (voir le storyboard) dans la galerie pour rouvrir une visionneuse fermée. La génération manuelle suit le réglage d'animation en cours : quand **Animations automatiques du storyboard** est activé, un storyboard manuel demande aussi des clips.
 
 Si ça n'a pas marché, voir [Dépannage](#troubleshooting).
 
@@ -41,8 +41,8 @@ Si ça n'a pas marché, voir [Dépannage](#troubleshooting).
 
 La carte Storyboard a deux interrupteurs :
 
-- **Automatic Storyboard Illustrations** crée des images-clés fixes après un tour terminé du GM.
-- **Automatic Storyboard Animations** crée aussi un clip pour chaque image-clé. Activer les animations active les illustrations, et désactiver les illustrations désactive les animations.
+- **Illustrations automatiques du storyboard** crée des images-clés fixes après un tour terminé du GM.
+- **Animations automatiques du storyboard** crée aussi un clip pour chaque image-clé. Activer les animations active les illustrations, et désactiver les illustrations désactive les animations.
 
 La génération automatique ne fonctionne que tant que l'agent est actif pour cette partie, et ne recrée pas de storyboard pour un tour qui en a déjà un. Utilise l'action manuelle de la galerie quand tu en veux un autre pour le dernier tour.
 
@@ -50,25 +50,25 @@ Si **Expose media prompts before sending** (afficher les prompts médias avant l
 
 ### Réglages de la partie
 
-Ouvre **Chat Settings → Agents → Storyboards**.
+Ouvre **Réglages du chat → Agents → Storyboards**.
 
 | Réglage | Valeur par défaut de l'agent | Ce que ça règle |
 | --- | --- | --- |
-| **Enable Storyboards** | Off, chat par chat | Active l'agent installé pour cette partie. |
-| **Automatic Storyboard Illustrations** | Repris du réglage Automatic generation | Images-clés fixes après chaque tour du GM. |
-| **Automatic Storyboard Animations** | Repris du réglage Automatic generation | Clips MP4 pour chaque image-clé. |
-| **Keyframes per Turn** | 3 (de 1 à 200) | Nombre d'images visé. Un tour court peut en produire moins. |
-| **Animation Clip Duration** | 5 secondes (de 1 à 15) | Durée demandée pour chaque clip. Un service peut la ramener dans ses propres limites. |
+| **Activer les storyboards** | Off, chat par chat | Active l'agent installé pour cette partie. |
+| **Illustrations automatiques du storyboard** | Repris du réglage Automatic generation | Images-clés fixes après chaque tour du GM. |
+| **Animations automatiques du storyboard** | Repris du réglage Automatic generation | Clips MP4 pour chaque image-clé. |
+| **Images clés par tour** | 3 (de 1 à 200) | Nombre d'images visé. Un tour court peut en produire moins. |
+| **Durée des clips d'animation** | 5 secondes (de 1 à 15) | Durée demandée pour chaque clip. Un service peut la ramener dans ses propres limites. |
 | **Viewer Display** | Floating | Visionneuse déplaçable, ou arrière-plan complet du jeu. |
 | **Illustration Planner** | Still Keyframes | Planifie des illustrations fixes abouties. |
 | **Animation Planner** | Comic Page Animation | Planifie des premières images prêtes pour l'animation et des indications de mouvement. |
-| **Use Storyboard Template** | On | Applique le formateur d'illustration final sélectionné. |
+| **Utiliser le modèle du storyboard** | On | Applique le formateur d'illustration final sélectionné. |
 | **Storyboard Illustration Prompt** | Game Scene Illustration | Met en forme l'image planifiée pour le service d'images. |
 | **Storyboard Video Prompt** | Cinematic Scene Video | Met en forme la première image et le plan de mouvement pour le service vidéo. |
 
-Le package fournit aussi des planificateurs NovelAI, BD, manga, anime et orientés LTX. Choisir un planificateur d'animation n'active pas la vidéo à lui seul. **Automatic Storyboard Animations** et un compte vidéo restent nécessaires.
+Le package fournit aussi des planificateurs NovelAI, BD, manga, anime et orientés LTX. Choisir un planificateur d'animation n'active pas la vidéo à lui seul. **Animations automatiques du storyboard** et un compte vidéo restent nécessaires.
 
-Chaque chat peut remplacer les valeurs par défaut de l'agent. Chat Settings affiche la mention **Using agent default** sur les valeurs héritées et propose une commande de réinitialisation dès que tu en remplaces une.
+Chaque chat peut remplacer les valeurs par défaut de l'agent. Réglages du chat affiche la mention **Using agent default** sur les valeurs héritées et propose une commande de réinitialisation dès que tu en remplaces une.
 
 ### Comment un storyboard est construit en Game Mode
 
@@ -90,11 +90,11 @@ Le planificateur choisit les moments de l'histoire et les met en ordre. Le promp
 - **Floating viewer** (visionneuse flottante) est un panneau déplaçable et redimensionnable posé au-dessus du jeu. Il suit la position de lecture dans la narration et affiche l'image correspondante. Une vidéo se lit quand elle est prête ; sinon, c'est l'image qui s'affiche. Fermer ce panneau le masque pour le tour en cours. Utilise **Gallery → View storyboard** pour le rouvrir.
 - **Game background** (arrière-plan du jeu) place l'image active derrière le reste de l'écran. Tant qu'il est activé, il remplace l'arrière-plan de scène généré, donc **Generate background** (générer un arrière-plan) n'est pas disponible. Les clips d'arrière-plan se lisent une fois et restent sur leur dernière image.
 
-Pour relire, lire/mettre en pause et couper le son, ouvre **Game controls** (contrôles du jeu, le bouton manette près du coin supérieur droit du chat). Il s'ouvre en fenêtre sur ordinateur et en panneau sur téléphone. Si tu l'as déplacé dans Chat Settings, ouvre la section **Game controls** à cet endroit.
+Pour relire, lire/mettre en pause et couper le son, ouvre **Game controls** (contrôles du jeu, le bouton manette près du coin supérieur droit du chat). Il s'ouvre en fenêtre sur ordinateur et en panneau sur téléphone. Si tu l'as déplacé dans Réglages du chat, ouvre la section **Game controls** à cet endroit.
 
 ### Storyboard Optimized n'est pas l'interrupteur de l'agent
 
-La présentation **Storyboard Optimized** de l'assistant de configuration modifie le prompt de narration du GM pour que les tours contiennent des repères visuels plus faciles à filmer. Elle n'installe pas Storyboard, ne l'active pas, n'active pas les médias automatiques et ne choisit aucun compte d'images ou vidéo. Tu peux utiliser l'agent avec **Standard** comme avec **Storyboard Optimized**. Installe et active l'agent séparément.
+La présentation **Storyboard Optimized** de la page de configuration modifie le prompt de narration du GM pour que les tours contiennent des repères visuels plus faciles à filmer. Elle n'installe pas Storyboard, ne l'active pas, n'active pas les médias automatiques et ne choisit aucun compte d'images ou vidéo. Tu peux utiliser l'agent avec **Standard** comme avec **Storyboard Optimized**. Installe et active l'agent séparément.
 
 ### Recettes pour Game Mode
 
@@ -102,22 +102,22 @@ Chaque recette associe une chaîne Storyboard aux autres réglages de la partie 
 
 #### Storyboards BD avec Google
 
-Chaîne : **Illustration Planner** Still Keyframes, **Animation Planner** Comic Page Animation, **Storyboard Illustration Prompt** Game Scene Illustration, **Storyboard Video Prompt** Comic Page Video, **Use Storyboard Template** On.
+Chaîne : **Illustration Planner** Still Keyframes, **Animation Planner** Comic Page Animation, **Storyboard Illustration Prompt** Game Scene Illustration, **Storyboard Video Prompt** Comic Page Video, **Utiliser le modèle du storyboard** On.
 
 Liste de vérification de la partie :
 
-- **Illustrator** : On (étape Features de l'assistant)
-- Compte d'images : Google/Nano Banana, **Image Style** : Default, et garde le style artistique généré à la configuration
-- **Automatic Storyboard Illustrations** : On
-- **Automatic Storyboard Animations** : Off
-- **Keyframes per Turn** : 3
+- **Illustrator** : On (page de configuration, **Plus d'options → Fonctionnalités**)
+- Compte d'images : Google/Nano Banana, **Style d'image** : Default, et garde le style artistique généré à la configuration
+- **Illustrations automatiques du storyboard** : On
+- **Animations automatiques du storyboard** : Off
+- **Images clés par tour** : 3
 - Compte vidéo : None
 
-Tu obtiens ainsi des storyboards fixes ordinaires. La chaîne d'animation Comic Page enregistrée ne s'applique que si tu choisis plus tard un compte vidéo et que tu actives **Automatic Storyboard Animations**.
+Tu obtiens ainsi des storyboards fixes ordinaires. La chaîne d'animation Comic Page enregistrée ne s'applique que si tu choisis plus tard un compte vidéo et que tu actives **Animations automatiques du storyboard**.
 
 #### Tags NovelAI directs
 
-Chaîne : **Illustration Planner** NovelAI Keyframes. Pour **Storyboard Illustration Prompt**, crée une option personnalisée dont le prompt contient uniquement le texte ci-dessous. Règle **Use Storyboard Template** sur On. Laisse Animation Planner et Video Prompt inchangés.
+Chaîne : **Illustration Planner** NovelAI Keyframes. Pour **Storyboard Illustration Prompt**, crée une option personnalisée dont le prompt contient uniquement le texte ci-dessous. Règle **Utiliser le modèle du storyboard** sur On. Laisse Animation Planner et Video Prompt inchangés.
 
 ```text
 ${scenePrompt}
@@ -125,11 +125,11 @@ ${scenePrompt}
 
 Liste de vérification de la partie :
 
-- **Image Style** : Danbooru, et retire le texte en prose du champ **Style text** du profil Danbooru
-- **Use Campaign Art Style** : Off
+- **Style d'image** : Danbooru, et retire le texte en prose du champ **Style text** du profil Danbooru
+- **Utiliser le style artistique de la campagne** : Off
 - **Attach Card Appearance** : Off
 - **Send Avatar References** : Off
-- **Use NovelAI Character Prompts** : Off
+- **Utiliser les prompts de personnage NovelAI** : Off
 - **Queue media generation requests** : On
 - Ajuste au besoin les tags positifs, négatifs et d'illustration
 
@@ -137,7 +137,7 @@ Le gabarit de transmission directe envoie les tags NovelAI compacts du planifica
 
 #### Krea 2 en local + LTX 2.3
 
-Chaîne : **Illustration Planner** Still Keyframes, en repli pour les images fixes seules, **Animation Planner** LTX Simple Image-to-Video, **Storyboard Illustration Prompt** Storyboard First Frame, **Storyboard Video Prompt** Narration Passthrough, **Use Storyboard Template** On.
+Chaîne : **Illustration Planner** Still Keyframes, en repli pour les images fixes seules, **Animation Planner** LTX Simple Image-to-Video, **Storyboard Illustration Prompt** Storyboard First Frame, **Storyboard Video Prompt** Narration Passthrough, **Utiliser le modèle du storyboard** On.
 
 Avec un GPU doté de 8 Go de VRAM, commence par une seule image-clé en 480p. Une fois que ça marche, passe progressivement à trois images-clés et à des tailles plus grandes. Pour le compte ComfyUI, les placeholders et le test complet, voir [Storyboards LTX 2.3 dans Game Mode](ltx-2-3-storyboards.md).
 
@@ -150,13 +150,13 @@ En Roleplay, les storyboards regroupent des échanges terminés en un épisode v
 ### Créer un storyboard en Roleplay
 
 1. Installe Storyboard et active-le pour le chat Roleplay.
-2. Dans **Chat Settings → Agents → Storyboards**, choisis une **Prompt connection** (connexion de prompt) et un **Image model** (modèle d'image), ou laisse-les sur **Use global default** (utiliser la valeur globale par défaut) si la configuration globale est complète.
+2. Dans **Réglages du chat → Agents → Storyboards**, choisis une **Prompt connection** (connexion de prompt) et un **Image model** (modèle d'image), ou laisse-les sur **Use global default** (utiliser la valeur globale par défaut) si la configuration globale est complète.
 3. Choisis un **Automatic mode** (mode automatique) :
    - **Manual only** : aucun épisode automatique. **Create storyboard** crée un épisode fixe à la demande.
    - **Still images** : crée automatiquement un épisode illustré.
    - **Animations** : crée automatiquement des images-clés et un clip pour chaque image. Un compte vidéo est nécessaire.
 4. Règle **Messages per episode** (messages par épisode) et **Keyframes per episode** (images-clés par épisode).
-5. Termine une nouvelle réponse de l'assistant, ou ouvre **Chat Settings → Gallery** et choisis **Create storyboard**.
+5. Termine une nouvelle réponse de l'assistant, ou ouvre **Réglages du chat → Gallery** et choisis **Create storyboard**.
 
 Sur un storyboard à plusieurs images-clés, utilise les flèches pour passer d'une image à l'autre. Une image animée affiche son clip dans le chat, et affiche son image à la place tant que le clip est en attente ou indisponible.
 
@@ -199,7 +199,7 @@ Ouvre **Library → Agents**, clique sur **Storyboard** et ouvre sa configuratio
 | **Default Roleplay episode interval** | 1 (de 1 à 100) | Nouveau contenu Roleplay nécessaire entre deux épisodes automatiques. |
 | **Joindre l'apparence de la fiche** | Activé | Ajoute l'apparence des personnages correspondants aux prompts d'image. Une fiche ou un persona qui utilise des **Tags d'image** les fournit à la place de la prose de **Apparence**. |
 | **Send Avatar References** | On | Envoie les avatars des personnages et des personas reconnus quand le service d'images accepte les références. |
-| **Use the final image template** | On | Met en forme une image planifiée avant son envoi au service d'images. Dans un chat Game, ce réglage s'appelle **Use Storyboard Template**. |
+| **Use the final image template** | On | Met en forme une image planifiée avant son envoi au service d'images. Dans un chat Game, ce réglage s'appelle **Utiliser le modèle du storyboard**. |
 | **Use NovelAI character prompts** | On | Prompts natifs par personnage, uniquement sur les comptes officiels NovelAI V4 et V4.5 pris en charge. Les autres services utilisent le chemin de prompt partagé. |
 
 En Game Mode, la bibliothèque a deux voies de planification, choisies selon que la partie produit des images fixes ou des clips : **Still planner** (planificateur d'images fixes, par défaut Still Keyframes) et **Animation planner** (planificateur d'animation, par défaut Comic Page Animation). Le texte des planificateurs se modifie dans la configuration globale de l'agent, et chaque chat Game choisit parmi les options dans ses propres réglages.
@@ -229,7 +229,7 @@ Chaque image-clé est une tâche d'image distincte. Les storyboards animés ajou
 
 ## Les parties créées avec l'ancien système de storyboard
 
-Les chats Game existants peuvent contenir des réglages de l'ancienne interface Storyboard intégrée. Quand le package est installé, Marinara les garde comme remplacements propres au chat : une ancienne partie peut donc se comporter autrement que les valeurs par défaut actuelles de l'agent. Ouvre **Chat Settings → Agents → Storyboards** et utilise la commande de réinitialisation de chaque champ pour qu'il suive à nouveau la valeur par défaut de l'agent. Ces réglages ne sont que des données de migration. La génération exige toujours que le package soit installé et activé pour la partie.
+Les chats Game existants peuvent contenir des réglages de l'ancienne interface Storyboard intégrée. Quand le package est installé, Marinara les garde comme remplacements propres au chat : une ancienne partie peut donc se comporter autrement que les valeurs par défaut actuelles de l'agent. Ouvre **Réglages du chat → Agents → Storyboards** et utilise la commande de réinitialisation de chaque champ pour qu'il suive à nouveau la valeur par défaut de l'agent. Ces réglages ne sont que des données de migration. La génération exige toujours que le package soit installé et activé pour la partie.
 
 <a id="troubleshooting"></a>
 
@@ -237,7 +237,7 @@ Les chats Game existants peuvent contenir des réglages de l'ancienne interface 
 
 ### Create storyboard est disponible, mais la génération échoue
 
-- Active **Enable Agents** et **Enable Storyboards** pour le chat.
+- Active **Activer les agents** et **Activer les storyboards** pour le chat.
 - Choisis un compte de génération d'images valide dans la carte Storyboard du Roleplay, dans les réglages de la partie ou dans la configuration globale de Storyboard.
 - Attends la fin de la réponse de l'assistant ou du GM, puis réessaie.
 
@@ -250,7 +250,7 @@ Les chats Game existants peuvent contenir des réglages de l'ancienne interface 
 
 ### Les images apparaissent, mais pas les vidéos
 
-- En Roleplay, choisis **Animations**. En Game Mode, active **Automatic Storyboard Animations**.
+- En Roleplay, choisis **Animations**. En Game Mode, active **Animations automatiques du storyboard**.
 - Choisis un compte Video Generation qui accepte une entrée image-vers-vidéo.
 - Regarde l'onglet **Videos** de la galerie. Un clip peut se terminer après son image-clé.
 - Si la planification est passée en repli après un échec du modèle, Marinara peut garder des images de repli et sauter les vidéos pour cette exécution.

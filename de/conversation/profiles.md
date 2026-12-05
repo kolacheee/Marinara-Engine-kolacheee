@@ -2,16 +2,16 @@
 
 Jeder Charakter und jede Persona hat ein kleines Chat-App-Profil für Conversation Mode: einen Anzeigenamen, eine Kurzbiografie („about me“) und eine Verhaltensanweisung. Diese Felder werden in Roleplay oder Game Mode nie verwendet.
 
-Das ist kein Einstellungsprofil (ein gespeicherter Satz von Chat-Optionen, siehe [Einstellungsprofile](../chats/settings-profiles.md)). Neu im Modus? Lies zuerst [Conversation Mode: Erste Schritte](getting-started.md). Eine Persona ist die Charakterkarte, die dich vertritt.
+Das ist kein Chat-Setup (ein gespeicherter Satz von Chat-Optionen, siehe [Chat-Setups](../chats/settings-profiles.md)). Neu in diesem Modus? Lies zuerst [Conversation-Modus: Erste Schritte](getting-started.md). Eine Persona ist die Charakterkarte, die für dich steht.
 
 ## Wo diese Felder liegen
 
-Die Felder liegen auf einem Tab namens **Convo**.
+Die Felder findest du im Bereich **Conversation-Profil** des Editors.
 
 1. Öffne den Charakter im **Character Editor** oder die Persona im **Persona Editor**. Öffne dafür **Library** (Bibliothek) > **Characters** (Charaktere) oder **Library** > **Personas** (Personas) und klicke dann auf die Karte (siehe [Charaktere anlegen und bearbeiten](../characters/creating-and-editing-characters.md) und [Nutzer-Personas](../characters/personas.md)).
-2. Klicke auf den Tab **Convo**.
+2. Klick unter **Auf dieser Karte** (bei einer Persona **Bei dieser Persona**) auf **Conversation-Profil**.
 
-Der Tab enthält **Anzeigename in Conversation**, **Über mich** und **Verhalten in Conversation**. Bei einem Charakter hat er außerdem **Wochenplan** (mit **Zeitplan bearbeiten** oder **Zeitplan erstellen**, siehe [Zeitpläne](schedules.md)). Die Vorgaben für die Selfies dieses Charakters sind in den Tab **Bilder** unter **Selfie instructions** umgezogen (siehe [Selfies](selfies.md)).
+Dort findest du **Anzeigename in Conversation**, **Über mich** und **Verhalten in Conversation**. Bei einem Charakter gibt es außerdem **Wochenplan** (mit **Zeitplan bearbeiten** oder **Zeitplan erstellen**, siehe [Zeitpläne](schedules.md)). Die Vorgaben für die Selfies dieses Charakters findest du jetzt unter **Bilder** als **Selfie-Anweisungen** (siehe [Selfies](selfies.md)).
 
 ## Einen Anzeigenamen festlegen
 
@@ -28,6 +28,8 @@ So füllst du sie aus:
 - Tippe sie selbst ein. Die Emoji-Schaltfläche in der Werkzeugleiste fügt ein Emoji ein. **Revert** stellt den Text von vor deiner aktuellen Bearbeitung wieder her.
 - Klicke bei einem gespeicherten Charakter auf den Zauberstab (**Generate About Me from this card**).
 - Bitte **Professor Mari** auf dem Home-Bildschirm darum, zum Beispiel `Write Luna's About Me as a cryptic one-line bio.` Sie liest das gespeicherte Profil, schreibt die Biografie in der Stimme dieser Person und speichert sie. Du kannst ihre Änderung im üblichen Prüfablauf behalten oder zurücknehmen.
+
+Auf einer Karte mit [Spielereinrichtung](../characters/interactive-onboarding.md#character-questions) können **Über mich** und **Verhalten in Conversation** den Platzhalter `{{name}}` einer Charakterfrage verwenden. So liest jeder Chat die eigene Antwort des Spielers.
 
 Wenn es nicht funktioniert hat: Fehlt der Zauberstab bei einer Karte, ist sie noch nicht gespeichert. Speichere zuerst die Karte.
 
@@ -58,7 +60,7 @@ Das **About Me** der Karte ist der Standard überall. Du kannst für einen Chat 
 
 ## Einen Charakter sein eigenes About Me ändern lassen
 
-Das ist eine fortgeschrittene Option. Ein Tool namens `update_about_me` lässt einen Charakter während eines Chats seine eigene Biografie bearbeiten. Es ist standardmäßig aus. Um es zu nutzen, öffne **Chat Settings → Function Calling**, schalte **Enable Tool Use** ein und füge dann das Tool `update_about_me` hinzu.
+Das ist eine Option für Fortgeschrittene. Mit dem Tool `update_about_me` kann ein Charakter während eines Chats seine eigene Bio bearbeiten. Standardmäßig ist es aus. Öffne dafür **Chat-Einstellungen → Funktionsaufrufe**, schalte **Modell darf Tools nutzen** ein und füge dann das Tool `update_about_me` hinzu.
 
 Der Charakter wählt eine von zwei Möglichkeiten:
 

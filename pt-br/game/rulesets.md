@@ -2,8 +2,6 @@
 
 Um conjunto de regras informa ao Game Mode como funciona um sistema de mesa: quais dados um teste rola, o que há na ficha, quais recursos são gastos, o que um descanso recupera e, em alguns conjuntos de regras, como uma luta inteira é travada. Use este guia para obter um conjunto de regras, escolhê-lo para uma partida e ver o que muda ao jogar. Uma partida sem conjunto de regras usa as regras do próprio Marinara, descritas nos outros guias de Game Mode.
 
-<a id="get-a-ruleset"></a>
-
 ## Obter um conjunto de regras
 
 Para instalar um conjunto de regras oficial, como 5e (SRD 5.1):
@@ -25,9 +23,9 @@ O texto do próprio conjunto de regras, como os nomes das perícias, as magias e
 
 ## Escolher um conjunto de regras para uma partida
 
-**Rules** aparece na etapa **World** (mundo) do assistente só quando há pelo menos um conjunto de regras instalado, e só para uma partida nova. Essa opção é separada de **Combat Preference** (preferência de combate): **Rules** define como funcionam os testes e as fichas, e **Combat Preference** define como as batalhas são mostradas.
+**Regras** aparece em **Mundo** na página de configuração só quando há pelo menos um conjunto de regras instalado, e só para uma partida nova. Essa opção é separada de **Combate**: **Regras** define como funcionam os testes e as fichas, e **Combate** define como as batalhas são mostradas.
 
-1. No assistente de configuração, abra a etapa **World**.
+1. Na página de configuração **Novo jogo**, encontre **Mundo**.
 2. Em **Rules**, mantenha **Marinara's own rules** (regras próprias do Marinara: os testes d20 integrados e a ficha de seis atributos) ou escolha um conjunto de regras como **5e (SRD 5.1)**.
 3. Leia o resumo. Ele lista o que o conjunto cobre e traz uma linha sobre as batalhas (veja [O que acontece nas batalhas](#what-happens-in-battles)).
 4. Opcional: ative as **layers** (camadas), descritas abaixo.
@@ -43,17 +41,15 @@ O conjunto de regras é definido quando a partida é criada. Não é possível t
 - mudar o que as lojas vendem e quais tesouros caem,
 - dar instruções extras ao GM, inclusive para o mundo que ele cria.
 
-Algumas camadas excluem umas às outras, e o assistente desativa a que você não pode ter. As camadas ficam fixas quando a partida começa. Uma ficha que já usa algo que uma camada retira continua com isso.
+Algumas camadas excluem umas às outras, e a página de configuração desativa a que você não pode ter. As camadas ficam fixas quando a partida começa. Uma ficha que já usa algo que uma camada retira continua com isso.
 
 Uma ficha é adicionada em **Stats** no editor de personagem ou de persona (veja [Fichas de conjuntos de regras](../characters/colors-and-stats.md#ruleset-sheets)). A partida copia cada ficha quando gera o mundo, e nada do que você muda na partida volta para o personagem ou a persona. Um integrante sem ficha recebe uma em branco, com todos os valores no padrão do conjunto. A geração do mundo nunca inventa valores.
 
-Um arquivo de configuração compartilhado lembra o conjunto de regras dele. Se você importar um e não tiver esse conjunto, ou tiver uma versão mais antiga, o assistente diz qual era o conjunto, e a partida usa as regras próprias do Marinara, a menos que você o instale e o escolha.
-
-<a id="what-happens-in-battles"></a>
+Um arquivo de configuração compartilhado lembra o conjunto de regras dele. Se você importar um e não tiver esse conjunto, ou tiver uma versão mais antiga, a página de configuração diz qual era o conjunto, e a partida usa as regras próprias do Marinara, a menos que você o instale e o escolha.
 
 ## O que acontece nas batalhas
 
-O que um conjunto de regras faz em uma luta depende de como ele foi escrito. A linha do assistente abaixo do conjunto diz qual destas opções se aplica.
+O que um conjunto de regras faz em uma luta depende de como ele foi escrito. A linha abaixo do conjunto diz qual destas opções se aplica.
 
 | O conjunto de regras | Batalhas |
 | --- | --- |
@@ -69,8 +65,6 @@ Quando um conjunto empresta a ficha, o combate do Marinara a usa assim:
 - Quando a luta termina, a vida perdida ou recuperada volta do mesmo jeito, e os espaços e recursos gastos são gravados como estão.
 
 O resto não muda. A matemática dos dados continua sendo a do Marinara (veja [Como funciona a matemática do combate](combat.md#how-combat-math-works)), e as rolagens de ataque, as salvaguardas e a concentração do sistema de mesa não são aplicadas. Uma luta que você abandona excluindo a mensagem em que ela começou não grava nada.
-
-<a id="checks-on-a-ruleset"></a>
 
 ## Testes com um conjunto de regras
 
@@ -127,8 +121,6 @@ Marinara continua rolando os dados, e o cartão de dados segue o conjunto:
 - **Dados com faces próprias.** As faces podem valer outra coisa além do número, como menos, branco e mais, ou trazer símbolos, como sucesso, vantagem e os opostos deles.
 - **Resultados em patamares.** Um teste pode cair em um patamar, como um sucesso crítico ou um sucesso com custo, em vez de um simples passou ou falhou. O cartão nomeia o patamar, e o GM o narra.
 - **Alguns testes rolados de outro jeito.** Um conjunto pode rolar a maioria dos testes de um jeito e nomear alguns que rolam de forma diferente.
-
-<a id="the-ruleset-sheet"></a>
 
 ## A ficha do conjunto
 

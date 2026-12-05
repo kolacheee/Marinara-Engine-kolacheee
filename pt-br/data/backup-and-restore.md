@@ -34,8 +34,6 @@ No Android, você não consegue acessar a pasta de dados do aplicativo. Por isso
 
 Se ele não funcionar: caso você veja "Backup preparation timed out after one hour.", tente de novo. Se outro dispositivo não conseguir baixar, confira o segredo de administrador (veja acima).
 
-<a id="automatic-backups"></a>
-
 ## Backups automáticos
 
 O Marinara pode fazer um backup completo em uma agenda, no computador que o executa.
@@ -121,8 +119,6 @@ Perfis de versões muito antigas só adicionam itens, então Marinara não salva
 
 A cópia de segurança ocupa o mesmo espaço que um backup completo. Para liberar esse espaço sem desfazer a importação, clique em **Delete Safety Copy** (excluir a cópia de segurança) em **Configurações → Dados → Backup e restauração** e confirme. Os seus dados ficam como estão, mas você não pode mais desfazer essa importação. Se uma importação foi interrompida, **Delete Safety Copy** pode aparecer sozinho; nesse caso, a cópia não pode ser usada para desfazer, mas você ainda pode excluí-la.
 
-<a id="enter-your-keys-again"></a>
-
 ## Informe as suas chaves de novo
 
 **Import Profile** nunca traz de volta chaves de API nem links de webhook, nem mesmo de um `.zip` de **Download Backup**. Uma chave de API é o código secreto que um serviço dá a você. O perfil e o perfil dentro de um backup têm esses valores em branco. Por isso, depois de importar em um computador novo, você precisa informá-los de novo:
@@ -131,7 +127,7 @@ A cópia de segurança ocupa o mesmo espaço que um backup completo. Para libera
 2. Abra cada conta que você usa, informe a chave de API e salve. Veja [Conectando a um provedor de IA](../connections/connecting-to-a-provider.md).
 3. Informe o link de webhook em cada ferramenta personalizada que usa um.
 
-Algumas configurações de chat com endereços ou chaves (Discord, DeepL, Intiface) também voltam em branco. Informe-as de novo em **Chat Settings**, em cada chat.
+Algumas configurações de chat com endereços ou chaves (Discord, DeepL, Intiface) também voltam em branco. Informe-as de novo em **Configurações do chat**, em cada chat.
 
 Importar nunca apaga chaves que você já tem na mesma instalação.
 
@@ -143,8 +139,6 @@ Importar nunca apaga chaves que você já tem na mesma instalação.
 4. Informe as suas chaves de API de novo, como descrito acima.
 
 O arquivo de chave de um backup só ajuda se você copiar a pasta de dados inteira à mão, como abaixo.
-
-<a id="restore-by-hand"></a>
 
 ## Restaurar à mão
 

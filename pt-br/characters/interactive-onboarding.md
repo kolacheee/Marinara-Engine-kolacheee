@@ -1,26 +1,26 @@
-# Onboarding interativo
+# Configuração do jogador
 
-Você só precisa deste guia se faz cards para outras pessoas jogarem. O onboarding interativo permite que um card de personagem faça perguntas ao jogador quando ele começa um chat de Roleplay e depois monte uma persona a partir das respostas. Os autores configuram o recurso no Character Editor (editor de personagem). Os jogadores respondem no assistente de configuração de novo chat.
+Você só precisa deste guia se faz cards para outras pessoas jogarem. A Configuração do jogador (antes chamada de Onboarding interativo) permite que um card de personagem faça perguntas ao jogador quando ele começa um chat de Roleplay ou Conversation e depois monte uma persona a partir das respostas. Os autores configuram o recurso no Character Editor (editor de personagem). Os jogadores respondem no assistente de configuração de novo chat.
 
 ## O que ele faz
 
-A persona é o card de personagem que representa você em um chat. Veja [Personas](personas.md). Normalmente, você mesmo escreve uma antes de jogar. Com o onboarding, o card traz um modelo de persona no lugar disso: os cinco campos de persona (**Description**, **Personality**, **Backstory**, **Appearance** e **Scenario**) com lacunas para o jogador, mais as perguntas que as preenchem.
+A persona é o card de personagem que representa você em um chat. Veja [Personas](personas.md). Normalmente, você mesmo escreve uma antes de jogar. Com a Configuração do jogador, o card traz um modelo de persona no lugar disso: os cinco campos de persona (**Descrição**, **Personalidade**, **História do personagem**, **Aparência** e **Cenário**) com lacunas para o jogador, mais as perguntas que as preenchem.
 
-Quando um jogador começa um chat de Roleplay com o card, ele pode escolher **Create your persona** (criar a sua persona), responder às perguntas e receber uma persona nova e comum. As respostas são escritas no texto uma única vez. O jogador pode editar, manter ou excluir a persona como qualquer outra. O card não muda.
+Quando um jogador começa um chat de Roleplay ou Conversation com o card, ele pode escolher **Criar a sua persona**, responder às perguntas e receber uma persona nova e comum. As respostas são escritas no texto uma única vez. O jogador pode editar, manter ou excluir a persona como qualquer outra. O card não muda.
 
-Um card também pode fazer perguntas do personagem, cujas respostas são salvas naquele chat em vez de em uma persona. Veja [Perguntas do personagem](#character-questions). O onboarding usa a sintaxe de macros que já existe e não roda nenhum script.
+Um card também pode fazer perguntas do personagem, cujas respostas são salvas naquele chat em vez de em uma persona. Veja [Perguntas do personagem](#character-questions). A Configuração do jogador usa a sintaxe de macros que já existe e não roda nenhum script.
 
 ## Configurar o recurso como autor
 
 1. Abra o personagem no Character Editor. Veja [Criando e editando personagens](creating-and-editing-characters.md).
-2. Abra a aba **Onboarding**, ao lado de **Card**.
-3. Ative o botão liga/desliga **Interactive onboarding** (onboarding interativo). Um guia curto, **How onboarding works** (como o onboarding funciona), aparece abaixo do botão.
+2. Abra a aba **Configuração do jogador**, ao lado de **Card**.
+3. Ative **Fazer estas perguntas aos jogadores**. Um guia curto, **Como a Configuração do jogador funciona**, aparece abaixo do botão liga/desliga.
 
-Desativar o botão esconde os campos de onboarding, mas mantém o que você escreveu.
+Desativar o botão esconde os campos da Configuração do jogador, mas mantém o que você escreveu.
 
 ### Deixar a Professor Mari escrever
 
-Peça à [Professor Mari](../home/professor-mari.md), por exemplo: "Escreva um onboarding divertido para a Queen Ayrene, com uma persona modelo." Ela escreve as perguntas e os campos da persona e ativa o onboarding. O aplicativo confere o trabalho dela antes de salvar. Um nome com erro de digitação, um `{{name}}` sem pergunta ou uma condição sem o `#` volta para ela corrigir. Para uma pergunta do personagem, ela também coloca o `{{name}}` correspondente em um dos campos do próprio card. As mudanças dela aparecem em um card de mudança que você pode revisar ou desfazer.
+Peça à [Professor Mari](../home/professor-mari.md), por exemplo: "Escreva uma Configuração do jogador divertida para a Queen Ayrene, com uma persona modelo." Ela escreve as perguntas e os campos da persona e ativa a Configuração do jogador. O aplicativo confere o trabalho dela antes de salvar. Um nome com erro de digitação, um `{{name}}` sem pergunta ou uma condição sem o `#` volta para ela corrigir. Para uma pergunta do personagem, ela também coloca o `{{name}}` correspondente em um dos campos do próprio card. As mudanças dela aparecem em um card de mudança que você pode revisar ou desfazer.
 
 ### Adicionar perguntas da persona
 
@@ -60,11 +60,9 @@ Uma pergunta que só aparece dentro de um `{{#if}}` só é feita quando a condi�
 
 A **Rendered preview** (prévia renderizada), no fim, mostra a persona montada a partir de respostas de exemplo e lista as perguntas feitas, na ordem.
 
-<a id="character-questions"></a>
-
 ### Perguntas do personagem
 
-A mesma aba tem uma segunda lista, **Character Questions** (perguntas do personagem). Elas funcionam como as perguntas da persona, mas as respostas são salvas no chat, não em uma persona. Coloque o nome em um dos campos do próprio card (**Description**, **Personality**, **Backstory**, **Appearance** ou **Scenario**), porque esses são os campos que o modelo lê.
+A mesma aba tem uma segunda lista, **Perguntas do personagem**. Elas funcionam como as perguntas da persona, mas as respostas são salvas no chat, não em uma persona. Coloque o nome em um dos campos do próprio card (**Descrição**, **Personalidade**, **História do personagem**, **Aparência** ou **Cenário**), porque esses são os campos que o modelo lê. Nos chats de Conversation, o modelo também lê **Sobre mim** e **Comportamento no Convo** do card na aba **Conversa**, então um nome ali também funciona, e a aba Conversa oferece as mesmas **Variáveis disponíveis**.
 
 ```text
 {{char}} treats {{relationshipToUser}} with open warmth.
@@ -82,7 +80,7 @@ Três coisas que você precisa saber:
 
 ## Responder às perguntas como jogador
 
-1. Comece um novo chat de Roleplay. Na etapa **Persona & Characters** (persona e personagens), os cards com onboarding mostram um pequeno ícone de pessoa com um sinal de mais na lista de personagens.
+1. Comece um novo chat de Roleplay ou Conversation. Na etapa **Persona & Characters**, os cards com Configuração do jogador mostram um pequeno ícone de pessoa com um sinal de mais na lista de personagens.
 2. Adicione o personagem. Para obter uma nova persona, selecione **Create your persona** no topo de **Your Persona** (a sua persona). Essa opção mostra o nome do card a que pertence. Qualquer outra escolha, incluindo **None** (nenhuma), pula a persona.
 3. Clique em **Next** (avançar). A janela de perguntas abre sempre que algum card do chat tiver perguntas do personagem, quer você esteja criando uma persona, quer não.
 4. Responda às perguntas. As perguntas do personagem vêm primeiro, uma seção por card, e depois **About you** quando uma persona está sendo criada. As perguntas de acompanhamento aparecem conforme as suas respostas as tornam relevantes.
@@ -91,18 +89,18 @@ Três coisas que você precisa saber:
 
 Se não funcionou: se a persona foi criada, mas não foi escolhida, escolha-a em **Your Persona**. Se as respostas não puderam ser salvas, o chat usa no lugar delas o texto padrão de cada card.
 
-As perguntas do onboarding são feitas no assistente de configuração de novo chat de Roleplay. O Quick Start, a configuração do Conversation e começar um chat direto de um card de personagem ainda não as fazem. Um chat iniciado assim preenche a primeira opção de cada pergunta, então `{{relationshipToUser}}` é resolvido em vez de mostrar a tag. Responder no assistente substitui esse valor padrão apenas para aquele chat.
+As perguntas são feitas nos assistentes de configuração de novo chat de Roleplay e Conversation. O Quick Start e começar um chat direto de um card de personagem ainda não as fazem. Um chat iniciado assim preenche a primeira opção de cada pergunta de escolha, então `{{relationshipToUser}}` é resolvido em vez de mostrar a tag; uma pergunta de texto livre continua como uma tag literal. Responder no assistente substitui esse valor padrão apenas para aquele chat.
 
-Você também pode responder depois da configuração, em **Chat Settings** (configurações do chat):
+Você também pode responder depois da configuração, em **Configurações do chat**:
 
-- O seletor **Persona** de um chat de Roleplay lista **Create your persona** para cada card do chat que oferece essa opção. Use quando tiver pulado o assistente ou quiser uma persona nova mais tarde. Veja [Escolhendo a persona de um chat](choosing-your-persona.md).
-- O marcador de onboarding ao lado de um personagem em **Characters** (personagens) reabre só as perguntas do personagem daquele card. Ele abre com as respostas que o chat já guarda, então salvar uma mudança mantém as outras como estavam. Salvar também restaura uma resposta que você excluiu de **Chat Variables** (variáveis do chat). As respostas dos outros cards não são alteradas, exceto um nome que dois cards compartilham, que é um único valor, então os dois cards leem a nova resposta.
+- O seletor **Persona** de um chat de Roleplay ou Conversation lista **Criar a sua persona** para cada card do chat que oferece essa opção. Use quando tiver pulado o assistente ou quiser uma persona nova mais tarde. Veja [Escolhendo a persona de um chat](choosing-your-persona.md).
+- O marcador de Configuração do jogador ao lado de um personagem em **Personagens** reabre só as perguntas do personagem daquele card. Ele abre com as respostas que o chat já guarda, então salvar uma mudança mantém as outras como estavam. Salvar também restaura uma resposta que você excluiu de **Variáveis do chat**. As respostas dos outros cards não são alteradas, exceto um nome que dois cards compartilham, que é um único valor, então os dois cards leem a nova resposta.
 
-Adicionar um card com perguntas do personagem a um chat de Roleplay em andamento, por **Chat Settings** ou soltando o card sobre o chat, faz as perguntas dele primeiro. Depois, o card oferece a saudação dele com as suas respostas preenchidas e destacadas.
+Adicionar um card com perguntas do personagem a um chat de Roleplay ou Conversation em andamento, por **Configurações do chat** ou soltando o card sobre o chat, faz as perguntas dele primeiro. Em um chat de Roleplay, o card então oferece a saudação dele com as suas respostas preenchidas e destacadas. Um chat de Conversation não tem saudação, então termina depois das perguntas.
 
-## Compartilhar cards com onboarding
+## Compartilhar cards com Configuração do jogador
 
-O onboarding fica guardado com o card. As exportações **Marinara Native** e **Compatible PNG Card** mantêm o recurso, então um jogador que importa o card também recebe as perguntas. **Compatible JSON** deixa o onboarding de fora. Um card importado com mais de 100 perguntas mantém as 100 primeiras. Veja [Importar e exportar cards de personagem](import-export.md).
+A Configuração do jogador fica guardada com o card. As exportações **Marinara Native** e **Compatible PNG Card** mantêm o recurso, então um jogador que importa o card também recebe as perguntas. **Compatible JSON** deixa o recurso de fora. Um card importado com mais de 100 perguntas mantém as 100 primeiras. Veja [Importar e exportar cards de personagem](import-export.md).
 
 ## Guias relacionados
 

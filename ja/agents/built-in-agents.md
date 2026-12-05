@@ -10,11 +10,11 @@
 
 - **フェーズ**または**統合方法**: パイプライン型のエージェントが動くタイミングです。**Pre-Generation**(生成前)は返信の前に動き、プロンプトに文章を追加できます。**Parallel**(並行)は返信と同時に動くため、完成した文章は見えません。**Post-Processing**(後処理)は返信の後に動き、その内容を読めます。返信を書き換えられるものもあります。World Maps、Calls、Conversation向けのゲームのような機能パッケージは、パイプラインではなく、それぞれのチャット画面に組み込まれます。アプリは専用の**Home**(ホーム)タブで開きます。
 - **使える場所**: そのエージェントを追加できるチャットモードです。ほとんどのエージェントはRoleplayで動きます。
-- **主な設定**: 変更する機会が多い設定です。**Chat Settings**(チャット設定)にあるそのエージェントのカードで変更します。
+- **主な設定**: 変更する機会が多い設定です。**Chat settings**(チャット設定)にあるそのエージェントのカードで変更します。
 
 実行間隔を設定すると、エージェントはメッセージのたびにではなく、ユーザーとアシスタントのメッセージ数回に1度だけ動きます。実行間隔は最大100まで設定できます。
 
-Roleplayでは、Illustratorの実行間隔をチャットごとに、**Chat Settings**にあるIllustratorのカードで設定します。Illustratorのセットアップで指定した値は、個別の値を持たないチャットでのデフォルトになります。Illustratorでは**0**も指定できます。この場合、自動では動かず、Galleryの操作では引き続き使えます。
+Roleplayでは、Illustratorの実行間隔をチャットごとに、**Chat settings**にあるIllustratorのカードで設定します。Illustratorのセットアップで指定した値は、個別の値を持たないチャットでのデフォルトになります。Illustratorでは**0**も指定できます。この場合、自動では動かず、Galleryの操作では引き続き使えます。
 
 ### Activation Keywordsと起動質問
 
@@ -44,7 +44,7 @@ Roleplayでは、Illustratorの実行間隔をチャットごとに、**Chat Set
 
 - **統合方法**: **Home**にある専用の**Slurp**タブで開くアプリです。
 - **使える場所**: Home。
-- **主な設定**: インストールし、案内が表示されたら再起動してから、**Home → Slurp**を開きます。チャットのキャラクターに最近のSlurpの投稿とメッセージを覚えさせるには、そのチャットの**Chat Settings**(チャット設定)で、**Connected Chats**(接続チャット)の下にある**Include Slurp activity**(Slurpの活動を含める)をオンにします。Slurpの設定で、そのチャットモードの引き継ぎもオンにしておく必要があります。**Slurp Settings → Autopurge**(Slurpの設定 → 自動削除)は、容量を節約するために古いSlurpのメディアを削除します。デフォルトではオフです。
+- **主な設定**: インストールし、案内が表示されたら再起動してから、**Home → Slurp**を開きます。チャットのキャラクターに最近のSlurpの投稿とメッセージを覚えさせるには、そのチャットの**Chat settings**(チャット設定)で、**Connected Chats**(接続チャット)の下にある**Include Slurp activity**(Slurpの活動を含める)をオンにします。Slurpの設定で、そのチャットモードの引き継ぎもオンにしておく必要があります。**Slurp Settings → Autopurge**(Slurpの設定 → 自動削除)は、容量を節約するために古いSlurpのメディアを削除します。デフォルトではオフです。
 - **以前の名前**: 古いカタログでは**Slurp Remastered**という名前で、提供を終了した**Slurp Legacy**と並んで表示されます。Slurp Legacyは今後アップデートされません。
 - **詳しいガイド**: [Slurpパッケージガイド](https://github.com/Pasta-Devs/Marinara-Agents/blob/main/packages/slurp2/README.md)。
 
@@ -199,15 +199,15 @@ Knowledge Retrievalより費用を抑えられる代替手段です。ロアブ�
 
 - **フェーズ**: Post-Processing。
 - **使える場所**: Roleplay。
-- **主な設定**: **Add as Prompt Section**(デフォルトでオン)と、任意の**Auto-Generate NPC Avatars**設定です。後者には専用の画像接続の選択欄があります。**Include the outfit in portraits**(ポートレートに服装を含める)はデフォルトでオンです。オフにすると、外見だけをもとにポートレートを描きます。
+- **主な設定**: **Add as Prompt Section**(デフォルトでオン)と、任意の**Auto-Generate NPC Avatars**設定です。後者には専用の画像接続の選択欄があります。**Include the outfit in portraits**(ポートレートに服装を含める)はデフォルトでオンです。オフにすると、外見だけをもとにポートレートを描きます。**物語に合わせて衣装や姿を変更**(**ワードローブ**内、デフォルトでオフ)をオンにすると、物語で着替えたり変身したりした際に、トラッカーがチャットのキャラクターをカードのワードローブにある対応する衣装や姿に切り替えたり、解除したりして、スプライトもそれに合わせられます([ワードローブでキャラクターに衣装を着せる](../characters/creating-and-editing-characters.md#dress-a-character-with-the-wardrobe)を参照)。**ワードローブへの指示**はトラッカーのプロンプトの後に追加され、編集できます。Character Trackerの結果を返し、トラッカーを編集できるカスタムエージェントにも同じ設定があります。
 
 ### Beholder
 
-キャラクターごとに、身体の部位別の服装、手に持った物、負傷、失われた身体部位、明示的に何も着けていない部位、人間以外の種族を記録します。検証済みの最新スナップショットは、Roleplayの**Chat Settings**(チャット設定)にあるBeholderのドロワーに表示されます。このスナップショットは、Beholderの次の追跡呼び出しと、次のメインの返信に渡されます。
+キャラクターごとに、身体の部位別の服装、手に持った物、負傷、失われた身体部位、明示的に何も着けていない部位、人間以外の種族を記録します。検証済みの最新スナップショットは、Roleplayの**Chat settings**(チャット設定)にあるBeholderのドロワーに表示されます。このスナップショットは、Beholderの次の追跡呼び出しと、次のメインの返信に渡されます。
 
 - **フェーズ**: Post-Processing。
 - **使える場所**: Roleplayのみ。
-- **主な設定**: **Chat Settings → Agents → Tracker Agents**(チャット設定 → エージェント → トラッカーエージェント)で追加し、**Configure Beholder**を開いて、接続、モデル、プロンプト、コンテキスト、出力上限を選びます。**Add as Prompt Section**はデフォルトでオンです。
+- **主な設定**: **Chat settings → Agents → Tracker Agents**(チャット設定 → エージェント → トラッカーエージェント)で追加し、**Configure Beholder**を開いて、接続、モデル、プロンプト、コンテキスト、出力上限を選びます。**Add as Prompt Section**はデフォルトでオンです。
 - **プロンプトテンプレート**: Beholderの接続先のモデルに合うテンプレートを選んでください。Marinaraはモデルを検出できないため、手動で選びます。選択を誤っても致命的ではありませんが、結果が悪くなります。
   - **SOTA model — one prompt**(高性能モデル用、1プロンプト、デフォルト): すべての追跡項目を1回の呼び出しで処理します。高性能な汎用モデルを使ってください。
   - **Beholder local model — five passes**(Beholderローカルモデル用、5回処理): 追跡レーンごとに1回ずつ、範囲を絞った呼び出しを5回行います。自分のコンピューターで動かす、目的別に訓練した[Beholder](https://huggingface.co/GetBeholder/Beholder-GGUF)抽出モデル向けです(例: koboldcppやllama.cppの背後で動かす`Beholder-Q8_0.gguf`)。このモデルは1レーンずつ回答するため、単一プロンプトのテンプレートでは状態の一部しか返しません。オフラインで動き、料金はかかりません。
@@ -244,7 +244,7 @@ Knowledge Retrievalより費用を抑えられる代替手段です。ロアブ�
 - **フェーズ**: Post-Processing。インベントリーのコンテキストは後続の返信に渡されます。
 - **使える場所**: Roleplay。追跡するのは有効なペルソナで、パーティーメンバーやNPCではありません。
 - **提供状況**: Engine **2.4.6+**が必要です。
-- **セットアップ**: インストールし、案内が表示されたら再起動します。各Roleplayチャットで、**Chat Settings → Agents**(チャット設定 → エージェント)でエージェントをオンにし、**Tracker Agents**(トラッカーエージェント)にQuartermasterを追加して、モデル接続を選びます。ドックは、Tracker Panelの上にある起動ボタンから開きます。
+- **セットアップ**: インストールし、案内が表示されたら再起動します。各Roleplayチャットで、**Chat settings → Agents**(チャット設定 → エージェント)でエージェントをオンにし、**Tracker Agents**(トラッカーエージェント)にQuartermasterを追加して、モデル接続を選びます。ドックは、Tracker Panelの上にある起動ボタンから開きます。
 - **主な操作**: アイテムの装備と保管、衣装の保存、インベントリーの復元や最近のトラッカー変更の取り消し、チャットの設定のエクスポートとインポートができます。画像生成には専用の画像接続を使います。外見マクロやアバターの置き換えをオンにする前に、[Quartermasterパッケージガイド](https://github.com/Pasta-Devs/Marinara-Agents/blob/main/packages/quartermaster/README.md)を確認してください。
 
 ### Relationship Tracker
@@ -254,7 +254,7 @@ Roleplayグループチャットのキャラクターカード間の関係と、
 - **フェーズ**: Post-Processing。関係のコンテキストは後続の返信に渡されます。
 - **使える場所**: Roleplayグループチャット。
 - **提供状況**: Engine **2.4.4+**(4.0.0未満)が必要です。
-- **セットアップ**: インストールし、案内が表示されたら再起動します。各Roleplayチャットで、**Chat Settings → Agents**(チャット設定 → エージェント)でエージェントをオンにし、**Tracker Agents**(トラッカーエージェント)に追加して、モデル接続を選びます。ネットワークはTracker Panelに表示されます。そこで**All relationships**(すべての関係)か**Scene-only relationships**(シーン内の関係のみ)を一度選ぶと、そのチャットで使い始められます。
+- **セットアップ**: インストールし、案内が表示されたら再起動します。各Roleplayチャットで、**Chat settings → Agents**(チャット設定 → エージェント)でエージェントをオンにし、**Tracker Agents**(トラッカーエージェント)に追加して、モデル接続を選びます。ネットワークはTracker Panelに表示されます。そこで**All relationships**(すべての関係)か**Scene-only relationships**(シーン内の関係のみ)を一度選ぶと、そのチャットで使い始められます。
 - **主な操作**: プロンプトのコンテキストに使う**All relationships**か**Scene-only relationships**、最近のメッセージを解析する**Update from History**(履歴から更新)、手動の編集とロック、**Resume automatic updates**(自動更新を再開)です。**Context Size**(コンテキストサイズ、デフォルト5メッセージ)、**Presence lookback**(登場確認の遡及件数、デフォルト15)、履歴解析のメッセージ数は別々の設定です。[Relationship Trackerパッケージガイド](https://github.com/Pasta-Devs/Marinara-Agents/blob/main/packages/relationship-tracker/README.md)を参照してください。
 
 ### Memory Nag
@@ -275,7 +275,7 @@ Roleplayチャットごとに、短く編集可能な記憶保管庫を持ちま
 
 - **統合方法**: 生成フェーズのエージェントではなく、マップのUIとチャットのコンテキストを持つ機能パッケージです。
 - **使える場所**: RoleplayとGame。
-- **主な設定**: Roleplayチャットでは**Chat Settings → Agents**(チャット設定 → エージェント)でオンにします。ゲームでは作成時に選び、そのゲームの設定で管理します。インストールと削除には再起動が必要です。
+- **主な設定**: Roleplayチャットでは**Chat settings → Agents**(チャット設定 → エージェント)でオンにします。ゲームでは作成時に選び、そのゲームの設定で管理します。インストールと削除には再起動が必要です。
 - **詳しいガイド**: [World Maps: 設定、作成、移動](hierarchical-maps.md)。
 
 ## その他のエージェント
@@ -308,7 +308,7 @@ Roleplayチャットごとに、短く編集可能な記憶保管庫を持ちま
 
 - **フェーズ**: Post-Processing。
 - **使える場所**: Roleplay。
-- **主な設定**: Illustratorはデフォルトでユーザーとアシスタントのメッセージ5回に1度動きます。Roleplayのチャットごとにカードの**Image Run Interval**(画像の実行間隔)で変更できます。**Illustrator makes**が**Pictures and clips**または**Clips only**の場合、自動クリップには**Video Run Interval**(動画の実行間隔)を使います。自動クリップをオフにするには**Video Run Interval**を**0**にしてください。設定には**Prompt Model**、**Image Style**、**Attach Card Appearance**、**Send Avatar References**があります。詳しい設定方法は[Illustratorエージェント](../media/illustrator-agent.md)を参照してください。
+- **主な設定**: Illustratorはデフォルトでユーザーとアシスタントのメッセージ5回に1度動きます。Roleplayのチャットごとにカードの**Image Run Interval**(画像の実行間隔)で変更できます。**Illustrator makes**が**Pictures and clips**または**Clips only**の場合、自動クリップには**Video Run Interval**(動画の実行間隔)を使います。自動クリップをオフにするには**Video Run Interval**を**0**にしてください。設定には**Prompt Model**、**Image style**、**Attach Card Appearance**、**Send Avatar References**があります。詳しい設定方法は[Illustratorエージェント](../media/illustrator-agent.md)を参照してください。
 
 ### Lorebook Keeper
 
@@ -397,9 +397,9 @@ Roleplayチャットごとに、短く編集可能な記憶保管庫を持ちま
 
 Conversationのキャラクターとのリアルタイムの音声通話とビデオ通話を追加します。自分からかける通話、着信、通話だけの文字起こし、音声合成、マイク入力、キャラクターの動画クリップに対応します。
 
-- **統合方法**: ツールバー、チャット、Chat Settingsに操作を追加する、Conversation向けの機能パッケージです。
+- **統合方法**: ツールバー、チャット、Chat settingsに操作を追加する、Conversation向けの機能パッケージです。
 - **使える場所**: Conversation。
-- **主な設定**: **Chat Settings → Agents → Calls**を開き、通話をオンにして、音声、マイク、着信音、動画の動作を選びます。[Conversationの音声通話とビデオ通話](../conversation/calls.md)を参照してください。インストールと削除には再起動が必要です。
+- **主な設定**: **Chat settings → Agents → Calls**を開き、通話をオンにして、音声、マイク、着信音、動画の動作を選びます。[Conversationの音声通話とビデオ通話](../conversation/calls.md)を参照してください。インストールと削除には再起動が必要です。
 
 ### UNO
 

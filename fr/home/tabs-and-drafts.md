@@ -6,14 +6,12 @@ Dans la nouvelle disposition, chaque chat, personnage, persona, lorebook, preset
 
 - **Ordinateur et tablette à l'horizontale :** les onglets se trouvent dans la barre du haut. Clique sur un onglet pour y revenir.
 - **Téléphone et tablette à la verticale :** touche le bouton avec un nombre en haut à droite. **Tous les onglets** affiche chaque onglet sous forme de carte. Touche une carte pour l'ouvrir, ou touche **Terminé** pour revenir.
-
-- Les **sections de Library**, comme Characters, Presets ou Settings, n’ont pas d’onglet propre, car elles sont à un clic. Pour en garder une dans la barre, glisse-la depuis la liste Library vers les onglets sur ordinateur. Elle reste jusqu’à sa fermeture.
+- Les **sections de la Bibliothèque**, comme Personnages, Presets ou Paramètres, n'ont pas d'onglet propre, car elles sont à un clic dans la Bibliothèque. Quand l'une d'elles est affichée, la barre du haut la montre dans un onglet d'aperçu avec son nom en italique, juste après **Accueil** ; il disparaît quand tu passes à un autre onglet. Pour le garder dans la barre du haut, double-clique sur cet onglet d'aperçu, ou fais glisser la section depuis la liste de la Bibliothèque vers les onglets sur ordinateur et dépose-la où tu veux. Il reste alors jusqu'à sa fermeture, comme tout autre onglet.
+- **Quand les onglets manquent de place** dans la barre du haut, le bouton **Réglages du chat** masque d'abord sa ligne de mode et de modèle, puis les onglets rétrécissent jusqu'à ne montrer que leur symbole et les premières lettres du nom. Les autres se trouvent dans le bouton **Plus d'onglets** (la flèche avec un nombre), à la fin des onglets. En ouvrir un l'affiche à la dernière place tant que tu le consultes, sans changer l'ordre de tes onglets.
 - **Balaye la barre du haut** vers la gauche ou la droite sur un téléphone pour passer à l'onglet suivant ou précédent.
-
-- Les **onglets de chat** commencent par le symbole dans la couleur du mode, puis **CO** pour Conversation, **RP** pour Roleplay ou **GM** pour Game, et le nom. Deux chats du même nom et mode sont numérotés, comme « Luna · 2 ».
+- Les **onglets de chat** commencent par le symbole dans la couleur du mode, puis **CO** pour Conversation, **RP** pour Roleplay ou **GM** pour Game, et le nom. Deux chats du même nom et mode sont numérotés, comme « Luna · 2 ». Quand la barre du haut est pleine, les onglets de chat masquent le code court et gardent le symbole pour laisser de la place à davantage d'onglets.
 - Les **autres onglets** montrent leur symbole (personnage, lorebook, persona, etc.) et nom. Un chat et un personnage homonymes gardent leur nom, distingués par le symbole. Les onglets de même type et nom sont numérotés.
 
-<a id="tabs-keep-your-place"></a>
 ## Les onglets gardent ta position
 
 Revenir à un onglet retrouve l’endroit quitté :
@@ -31,9 +29,9 @@ Fais un clic droit sur un onglet sur ordinateur, ou un appui long sur un écran 
 - **Move left** (déplacer vers la gauche) et **Move right** (déplacer vers la droite) déplacent l'onglet d'une place. Sur ordinateur, tu peux aussi le faire glisser.
 - **Ajouter à un nouveau groupe** place l'onglet dans un groupe. Sur ordinateur, tu peux aussi faire glisser un onglet sur un autre et l'y laisser un instant : quand l'autre onglet s'illumine, relâche-le et les deux forment un groupe (relâche-le sur un groupe pour l'y ajouter). Un relâchement rapide ne fait que déplacer l'onglet. Si tu maintiens Maj en relâchant, ils sont regroupés tout de suite. Quand tu consultes un onglet regroupé, les onglets de son groupe s'affichent sur une deuxième ligne sous la barre du haut. Clique sur le nom du groupe pour le renommer ou le fermer. Cette rangée occupe toute une ligne, comme les piles de Vivaldi. Elle commence par le nom et le nombre d’onglets ; clique pour renommer, dégrouper ou fermer. Sur téléphone ou tablette verticale, **Tous les onglets** rassemble chaque groupe sous son nom.
 - **Fermer l'onglet** ferme cet onglet, et **Fermer les autres onglets** ferme les autres.
-- **Rouvrir l'onglet fermé** rétablit le dernier onglet que tu as fermé.
+- **Rouvrir l'onglet fermé** rétablit le dernier onglet que tu as fermé, à la place qu'il occupait dans la barre et dans son groupe.
 
-Sur téléphone, ferme un onglet avec le **X** sur sa carte dans **Tous les onglets**.
+Sur téléphone ou tablette à la verticale, ferme un onglet avec le **X** sur sa carte dans **Tous les onglets**. Un message **Onglet fermé** avec **Annuler** s'affiche pendant quelques secondes : **Annuler** remet l'onglet à sa place.
 
 ## Vue fractionnée : deux pages à la fois
 
@@ -49,7 +47,7 @@ Chaque côté fonctionne indépendamment : une réponse peut s'afficher au fil d
 - **La barre du second côté** indique ce qu'il contient, affiche un bouton **Réglages du chat** pour un chat, puis **Inverser les côtés**, **Afficher uniquement cette page** et **Fermer la vue fractionnée**.
 - **Onglets :** les onglets de la barre du haut, la liste des Chats et la Bibliothèque ouvrent les éléments du côté principal. L'onglet affiché du second côté porte un repère ; clique dessus pour intervertir les deux côtés. Fermer l'un ou l'autre des onglets met fin à la vue fractionnée.
 - **Taille :** fais glisser le séparateur entre les deux côtés. Double-clique dessus pour leur donner la même taille. Quand le séparateur a le focus, les touches fléchées permettent aussi de le déplacer.
-- **Second côté étroit :** en dessous d'environ 900 pixels, il passe à la disposition pour tablette, et en dessous d'environ 560, à celle pour téléphone.
+- **Côtés étroits :** chaque côté choisit sa disposition selon sa propre largeur. En dessous d'environ 900 pixels, un côté passe à la disposition pour tablette, et en dessous d'environ 560, à celle pour téléphone. Cela vaut aussi pour le côté principal : la barre du haut, la liste des Chats et le panneau Bibliothèque restent à leur place et continuent d'y ouvrir les éléments, et le côté dispose d'une petite barre avec **Inverser les côtés** et **Fermer la vue fractionnée**. Un côté contenant des modifications non enregistrées ou une réponse en cours de rédaction garde sa disposition jusqu'à l'enregistrement ou la fin de la réponse.
 - **Paramètres** s'ouvre toujours du côté principal.
 
 La vue fractionnée nécessite de la place pour deux pages. Les téléphones ne l'utilisent jamais. Une tablette à l'horizontale l'utilise une fois ses panneaux latéraux fermés. Quand la fenêtre devient trop étroite, la seconde page est masquée, et la vue fractionnée revient dès qu'il y a de nouveau assez de place.

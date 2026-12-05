@@ -127,7 +127,7 @@ La copie de sécurité occupe autant d'espace qu'une sauvegarde complète. Pour 
 2. Ouvre chaque compte que tu utilises, saisis sa clé API et enregistre. Voir [Se connecter à un fournisseur d'IA](../connections/connecting-to-a-provider.md).
 3. Saisis à nouveau le lien de webhook sur chaque outil personnalisé qui en utilise un.
 
-Certains réglages de chat avec des adresses ou des clés (Discord, DeepL, Intiface) reviennent aussi vides. Saisis-les à nouveau dans les **Chat Settings** (réglages du chat) de chaque chat.
+Certains réglages de chat avec des adresses ou des clés (Discord, DeepL, Intiface) reviennent aussi vides. Saisis-les à nouveau dans les **Réglages du chat** de chaque chat.
 
 L'import ne vide jamais les clés que tu as déjà sur la même installation.
 

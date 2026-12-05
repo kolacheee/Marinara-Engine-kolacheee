@@ -165,7 +165,9 @@ Ein Skript kann zu bestimmten Charakteren gehören, statt überall zu laufen. Da
 
 ### Die Chat-Einstellung Scoped Regex Scripts
 
-Gebundene Skripte laufen nicht von selbst in jedem Chat. Eine Einstellung pro Chat steuert sie. Öffne **Chat Settings** (Chat-Einstellungen). Der Abschnitt **Scoped Regex Scripts** (gebundene Regex-Skripte) erscheint nur, wenn mindestens ein Charakter in diesem Chat gebundene Skripte hat.
+Wenn du einen Charakter löschst, werden auch die Skripte gelöscht, die nur an ihn gebunden sind. Ein Skript, das mehreren Charakteren zugeordnet ist, bleibt an die übrigen gebunden.
+
+Gebundene Skripte laufen nicht von selbst in jedem Chat. Eine Einstellung pro Chat steuert sie. Öffne **Chat-Einstellungen**. Der Abschnitt **Scoped Regex Scripts** (gebundene Regex-Skripte) erscheint nur, wenn mindestens ein Charakter in diesem Chat gebundene Skripte hat.
 
 | Modus | Was passiert |
 | --- | --- |
@@ -173,11 +175,11 @@ Gebundene Skripte laufen nicht von selbst in jedem Chat. Eine Einstellung pro Ch
 | **Exclusive** | Jedes gebundene Skript ändert nur Nachrichten seines eigenen Charakters. |
 | **Chat** | Jedes gebundene Skript ändert jede Nachricht im Chat. |
 
-**Use preset default** (Preset-Standard verwenden) folgt dem **Scoped regex default** (Standard für bereichsbezogene Regex-Skripte) des Prompt-Presets. Wählst du einen Modus, gilt stattdessen dieser für den Chat. Damit neue Chats mit einem Modus starten, hast du diese Möglichkeiten:
+**Use preset default** (Preset-Standard verwenden) folgt dem **Scoped regex default** (Standard für bereichsbezogene Regex-Skripte) des Prompt-Presets. Wählst du einen Modus, gilt stattdessen dieser für den Chat. Ein Chat mit einem aus SillyTavern importierten Charakter, dessen Skripte an ihn gebunden geblieben sind (siehe unten), startet mit **Exklusiv**, wenn der Preset-Standard **Deaktiviert** ist. Damit neue Chats mit einem Modus starten, hast du diese Möglichkeiten:
 
 - Leg ihn als Standard des Presets fest.
-- Speichere ihn in deinem [Standard-Einstellungsprofil](../chats/settings-profiles.md#choosing-the-default-profile).
-- Wähl ihn und klick dann auf den Stern für die Lieblingsanordnung neben **Reset View** (Ansicht zurücksetzen). Die Schritte stehen unter [Eine Anordnung für neue Chats wählen](../chats/chat-settings.md#choosing-a-layout-for-new-chats).
+- Speichere ihn in deinem [Standard-Chat-Setup](../chats/settings-profiles.md#choosing-the-default-chat-setup).
+- Wähl ihn und klick dann auf den Stern für die Lieblingsanordnung neben **Ansicht zurücksetzen**. Die Schritte stehen unter [Eine Anordnung für neue Chats wählen](../chats/chat-settings.md#choosing-a-layout-for-new-chats).
 
 Unter den Modi listet das Panel die gebundenen Skripte jedes Charakters, jedes mit einem eigenen Schalter. Dieser Schalter gehört zum Skript selbst und ändert es deshalb in jedem Chat. Der Modus steuert die Skripte auf der Anzeigeseite. Prompt-Skripte richten sich immer nach dem Charakter, der die Antwort generiert.
 
@@ -185,12 +187,16 @@ Unter den Modi listet das Panel die gebundenen Skripte jedes Charakters, jedes m
 
 ### Aus SillyTavern importieren
 
-Marinara liest Regex-Skripte, die in einer SillyTavern-Charakterkarte mitgeliefert werden. Beim Import einer Karte bietet der Abschnitt **Imported regex scripts** (importierte Regex-Skripte) zwei Möglichkeiten:
+Marinara liest Regex-Skripte, die in einer SillyTavern-Charakterkarte mitgeliefert werden. Beim Import einer Karte bietet die Option **Regex-Skripte** zwei Möglichkeiten:
 
-- **Character only** (Standard): Die Skripte bleiben an diesen Charakter gebunden.
-- **Global**: Die Skripte landen unter **Bibliothek → Regex-Skripte** (im klassischen Layout **Voreinstellungen → Regex-Skripte**) und können chatübergreifend laufen.
+- **Dieser Charakter** (beim Ordnerimport **Jeder Charakter**, die Standardeinstellung): Die Skripte bleiben an diesen Charakter gebunden. Chats mit diesem Charakter starten mit **Zugeordnete Regex-Skripte** auf **Exklusiv**, sodass die Skripte wie die Charakterskripte von SillyTavern die Nachrichten dieses Charakters ändern.
+- **Global**: Die Skripte landen unter **Bibliothek → Regex-Skripte** (im klassischen Layout **Voreinstellungen → Regex-Skripte**) und laufen in jedem Chat.
 
-Die Auswahl erscheint im Importdialog für einzelne Charaktere und im Sammelimport über **Import from SillyTavern Folder**. Skripte mit leerem Muster oder mit einem Muster, das die Sicherheitsprüfung nicht besteht, werden übersprungen. Eine einfache JSON-Datei mit Skripten importierst du über **Import regexes from JSON** in **Regexes**. Siehe [Aus SillyTavern importieren](../data/importing-from-sillytavern.md).
+Die Auswahl erscheint im Importfenster für einzelne Charaktere und im Ablauf **Aus SillyTavern-Ordner importieren**. Skripte mit leerem Muster oder mit einem Muster, das die Sicherheitsprüfung nicht besteht, werden übersprungen, ebenso Skripte, die nur für Slash-Befehle, World Info oder Reasoning laufen. Der Importbericht zählt sie auf. Ein Ordnerimport übernimmt auch die globalen Skripte von SillyTavern aus `settings.json`.
+
+Um eine aus SillyTavern exportierte Regex-Datei im Format `.json` zu importieren, öffne **Bibliothek → Regex-Skripte** und klick oben auf **Importieren**. Im Tab **Erweitert** eines Charakters importierst du über **Regex-Skripte aus JSON importieren** in der Karte **Regex-Skripte** Skripte für diesen Charakter. Siehe [Aus SillyTavern importieren](../data/importing-from-sillytavern.md).
+
+Jede Installation enthält außerdem ein globales Skript, **Clean HTML (Outgoing Prompt)**. Es entfernt HTML aus dem Text, der an die KI gesendet wird, und lässt die angezeigten Nachrichten unverändert. Schalte es aus, wenn das HTML einer Karte die KI erreichen muss.
 
 **Regex-Skripte als JSON exportieren** speichert alle globalen Skripte in einer Datei. Mit **Exportieren** während der Skriptauswahl speicherst du nur diese Skripte. Ein Regex-JSON-Export behält die einzelnen Skripteinstellungen. Nutze **Profil exportieren** mit **Marinara Native**, um auch Ordnerzugehörigkeit und Pauseneinstellungen zu behalten. Siehe [Ein Profil exportieren](../data/backup-and-restore.md#export-a-profile). Aus Regex-JSON importierte Skripte erscheinen auf der obersten Ebene. Verschiebe sie nach dem Import in einen Ordner.
 

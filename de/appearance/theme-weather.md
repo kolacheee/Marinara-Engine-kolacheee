@@ -12,7 +12,7 @@ Die App übernimmt das Zeichnen immer selbst. Dein Theme zeichnet nichts. Es set
 
 ### In Innenräumen bleibt das Wetter draußen
 
-Spielt die Geschichte drinnen, etwa in einem Gasthaus, einem Schlafzimmer oder einem Raum in World Maps, regnet es in der App nicht über den ganzen Bildschirm. Nur die Wetterfarbe und das Aufleuchten der Blitze bleiben, und der Raum bleibt trocken. Ob die Szene drinnen spielt, ermittelt die App aus dem Ort in World State („Tideglass Inn, Brinewatch“) oder dem Ortstyp in World Maps. Kann sie es nicht erkennen, wird das Wetter wie gewohnt gezeichnet. Ist **Weather Versions of Backgrounds** eingeschaltet (siehe [Wettervarianten von Hintergründen](../media/scene-backgrounds.md#weather-versions-of-backgrounds)), zeigt das Hintergrundbild selbst den Regen an den Fenstern, und das bewegte Wetter kehrt zurück – nur auf den Fensterscheiben. Der Wetter-Look deines Themes gilt auch dort.
+Spielt die Geschichte drinnen, etwa in einem Gasthaus, einem Schlafzimmer oder einem Raum in World Maps, regnet es in der App nicht über den ganzen Bildschirm. Nur die Wetterfarbe und das Aufleuchten der Blitze bleiben, und der Raum bleibt trocken. Ob die Szene drinnen spielt, ermittelt die App aus dem Ort in World State („Tideglass Inn, Brinewatch“) oder dem Ortstyp in World Maps. Kann sie es nicht erkennen, wird das Wetter wie gewohnt gezeichnet. Ist **Wettervarianten für Hintergründe** eingeschaltet (siehe [Wettervarianten von Hintergründen](../media/scene-backgrounds.md#weather-versions-of-backgrounds)), zeigt das Hintergrundbild selbst den Regen an den Fenstern, und das bewegte Wetter kehrt zurück – nur auf den Fensterscheiben. Der Wetter-Look deines Themes gilt auch dort.
 
 ### Das Wetter ohne Theme
 
@@ -23,7 +23,7 @@ So sieht eine regnerische Nacht ohne Theme aus: dünne, blasse Streifen über ei
 Du musst nicht warten, bis es in der Geschichte regnet. Du kannst das Wetter selbst festlegen.
 
 1. Öffne **Library → Settings → Appearance** (Bibliothek → Einstellungen → Erscheinungsbild) und prüfe, ob **Dynamic weather effects** (dynamische Wettereffekte) eingeschaltet ist (unter **Effects** (Effekte)) und **Reduce Ambient Animations & Effects** (Umgebungsanimationen & -effekte reduzieren) ausgeschaltet ist.
-2. Öffne einen Roleplay-Chat, dann **Chat Settings → Agents** (Chat-Einstellungen → Agenten) und schalte **World State** ein.
+2. Öffne einen Roleplay-Chat, dann **Chat-Einstellungen → Agents** (Chat-Einstellungen → Agenten) und schalte **World State** ein.
 3. Öffne den **World State**-Tracker. Am Computer findest du ihn im Tracker-Panel. Tipp auf einem Telefon auf die Schaltfläche **World State**.
 4. Klick auf den Wert **Weather** (Wetter) und gib ein Wetterwort wie `heavy rain` ein. Klick auf **Time** (Zeit) und gib `night` ein.
 5. Das Wetter setzt sofort ein. Der Chat hat nun einen eigenen Tab in der oberen Leiste.
@@ -285,6 +285,7 @@ Dein Theme ändert, wie das Wetter aussieht, nie, ob es jemand sieht:
 - **Reduced paint effects** (reduzierte Paint-Effekte) entfernt den Farbschleier und die Leuchteffekte und zeichnet weniger Partikel.
 - **Theme art strength** (Stärke der Theme-Kunst) lässt dein Wetter wie deinen Hintergrund verblassen, und **High contrast** (hoher Kontrast) hält es schwach.
 - Das Wetter pausiert, während ein Panel, ein Editor oder Mari den Chat verdeckt, um den Akku zu schonen.
+- Auf einem langsamen Gerät reduziert sich das Wetter schrittweise, statt die App zu verlangsamen: zuerst weniger Partikel, dann eine kleinere, langsamere Zeichenfläche, dann ein Standbild. Handys und Tablets starten eine Stufe niedriger. Das Gerät merkt sich das einen Tag lang. Das Wetter wird dadurch nie ausgeschaltet; darüber entscheidest weiterhin du mit dem Schalter. Deine Farben und Bilder gelten auf jeder Stufe.
 
 ## Wenn es nicht funktioniert hat
 

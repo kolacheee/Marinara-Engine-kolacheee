@@ -18,7 +18,7 @@ Die Aktion erscheint nur bei der letzten KI-Nachricht. Ältere Nachrichten zeige
 Über das Eingabefeld – das klappt auch, bevor es überhaupt eine KI-Antwort gibt:
 
 1. Tipp genau diesen Text ins Nachrichtenfeld: `{{prompt}}`
-2. Drück <kbd>Enter</kbd> oder klick auf **Send** (Senden).
+2. Klick auf **Senden** oder drück <kbd>Ctrl</kbd>+<kbd>Enter</kbd> (<kbd>Cmd</kbd>+<kbd>Enter</kbd> auf einem Mac). In Roleplay beginnt <kbd>Enter</kbd> allein eine neue Zeile, sofern **Mit Enter senden** nicht eingeschaltet ist.
 
 Marinara leert das Feld und öffnet das Fenster, statt eine Nachricht zu senden. `{{prompt_preview}}` und `{{preview_prompt}}` bewirken dasselbe.
 
@@ -34,11 +34,11 @@ Ein Badge neben dem Titel sagt dir, welche Version des Prompts du liest.
 | **Prompt Preview** | Eine allgemeine Vorschau. |
 | **Decision test preview** | Ein Prompt mit den Antworten aus einem Entscheidungstest. Er wurde nicht an das Chat-Modell gesendet. |
 
-Darunter kann ein Info-Panel den Dienst und das Modell zeigen, eine geschätzte Token-Zahl und, sobald eine Antwort fertig ist, die echte Token-Zahl des Prompts. Ein Token ist ein kleines Textstück; Modelle zählen in Tokens statt in Wörtern. Außerdem zeigt das Panel Tags für die verwendeten Werte, etwa **Temperature**, **Max Output Tokens**, **Thinking**, **Reasoning**, **Verbosity**, **Service Tier** und **Assistant Prefill**, sowie Sampling-Werte wie **Top P**, **Top K** und **Min P**. Tags wie **Service Tier** und **Assistant Prefill** und die Sampling-Werte sind fortgeschrittene Modelleinstellungen. Am Anfang kannst du sie ignorieren. Ist das erste Modell gescheitert und hat dein Fallback-Modell die Antwort geschrieben, nennt das Panel das gescheiterte Modell und einen kurzen Grund, etwa „key rejected“ oder „rate limited“.
+Darunter kann ein Info-Panel das Konto und das Modell zeigen (ein eigener Server erscheint mit seinem Namen auf der Seite **Verbindungen**, etwa KoboldCpp), eine geschätzte Token-Zahl und, sobald eine Antwort fertig ist, die echte Token-Zahl des Prompts. Bei einer Antwort zeigt es außerdem, wie viele Tokens sie verbraucht hat und warum sie endete: **Am Ausgabelimit abgeschnitten (Maximale Ausgabe-Tokens)**, **Abgeschlossen: Ende der Antwort oder Stopp-Zeichenfolge**, **An einer Stopp-Zeichenfolge gestoppt** und Ähnliches. Die meisten lokalen Server melden eine Stopp-Zeichenfolge als normalen Abschluss. Ein Token ist ein kleines Textstück; Modelle zählen in Tokens statt in Wörtern. Außerdem zeigt das Panel Tags für die verwendeten Werte, etwa **Temperature**, **Max Output Tokens**, **Thinking**, **Reasoning**, **Verbosity**, **Service Tier** und **Assistant Prefill**, sowie Sampling-Werte wie **Top P**, **Top K** und **Min P**. Tags wie **Service Tier** und **Assistant Prefill** und die Sampling-Werte sind fortgeschrittene Modelleinstellungen. Am Anfang kannst du sie ignorieren. Ist das erste Modell gescheitert und hat dein Fallback-Modell die Antwort geschrieben, nennt das Panel das gescheiterte Modell und einen kurzen Grund, etwa „key rejected“ oder „rate limited“.
 
 Der Rest ist der Prompt in ausklappbaren Abschnitten, jeder mit seiner eigenen groben Token-Schätzung. Chat-Nachrichten stehen gesammelt unter **Chat History**. Bei einer exakt gespeicherten Anfrage kann der Dienst mehrere Chat-Züge zu einem Block zusammengefasst haben; klapp also jeden Block auf, um den ganzen Text zu sehen. Ein Klick auf eine Abschnittsüberschrift öffnet oder schließt den Abschnitt.
 
-Mancher Text wird in einer bestimmten Tiefe im Chat eingefügt: die **Autorennotizen** und World-Info-Einträge mit der Einstellung **@Tiefe**. Steht **Nachbearbeitung der Nachrichten** auf **Anwenden** (Standard), erhält das Modell diesen Text innerhalb der benachbarten Nutzernachricht, daher erscheint er in einer **Du**-Nachricht. Die Prompt-Ansicht kennzeichnet ihn dort mit einer eigenen Überschrift, etwa **Autorennotiz · wird innerhalb deiner Nachricht gesendet** oder **World Info @depth 4 · wird innerhalb deiner Nachricht gesendet**. Bei **Nicht anwenden** wird er stattdessen als eigene **System**-Nachricht gesendet.
+Mancher Text wird in einer bestimmten Tiefe im Chat eingefügt: die **Autorennotizen**, World-Info-Einträge mit der Einstellung **@Tiefe** und der **Tiefen-Prompt** eines Charakters. Steht **Nachbearbeitung der Nachrichten** auf **Anwenden** (Standard), erhält das Modell diesen Text innerhalb der Nachricht, nach der er eingefügt wird – ob von dir oder der KI. Daher erscheint er in dieser **Du**- oder KI-Nachricht. Die Prompt-Ansicht kennzeichnet ihn dort mit einer eigenen Überschrift, etwa **Autorennotiz · wird innerhalb dieser Nachricht gesendet** oder **World Info @depth 4 · wird innerhalb dieser Nachricht gesendet**. **Anweisungen nach dem Verlauf** werden auf dieselbe Weise an die letzte Nachricht angefügt. Wo keine Nachricht den Text aufnehmen kann (nach einem Tool-Aufruf oder direkt nach dem älteren Teil eines aufgeteilten Verlaufs, der für das Caching unverändert bleiben muss), wird der Text als eigene Nachricht von dir gesendet. Bei **Nicht anwenden** wird er stattdessen als eigene **System**-Nachricht gesendet.
 
 Eine **Exact Text Model Request** ist die Anfrage, so wie sie für diese Antwort gesendet wurde. Sie wurde gespeichert, bevor irgendetwas lief, was nach der Antwort kam, etwa eine automatische Zusammenfassung oder das Ausblenden von Nachrichten. Deshalb kann sie Nachrichten enthalten, die die nächste Antwort nicht bekommt. Klick auf **Show current context** (aktuellen Kontext anzeigen), um den Prompt aus dem Chat in seinem jetzigen Stand zusammenzustellen, ohne ihn zu senden. Klick auf **Show sent request** (gesendete Anfrage anzeigen), um zurückzukehren.
 
@@ -75,8 +75,6 @@ Wo es hilft, springt ein Link zu der Einstellung, die du ändern solltest, etwa 
 Behebe dann die Ursache: Überarbeite eine Charakterkarte, pass einen Lorebook-Eintrag an oder ändere eine Generierungseinstellung. Siehe [Generierungsparameter](../prompts/generation-parameters.md).
 
 Die Vorgabe hinter einer gelenkten Antwort liest du über **Stored guidance** (gespeicherte Vorgabe) an der Nachricht. Siehe [Geführte Generierung und Impersonate](guided-and-impersonate.md#read-stored-guidance).
-
-<a id="testing-decision-statements"></a>
 
 ## Entscheidungsaussagen testen
 

@@ -25,7 +25,7 @@ Mantén esta URL privada. Cualquiera que la tenga puede publicar mensajes en tu 
 El cuadro del webhook está en los ajustes de cada chat, dentro de **Connected Chats** (Chats conectados). Tiene la etiqueta **Discord Mirror**, y su marcador de posición dice `https://discord.com/api/webhooks/...`.
 
 1. Abre el chat que quieres reflejar.
-2. Abre **Chat Settings** (Ajustes del chat).
+2. Abre **Chat settings** (Ajustes del chat).
 3. Encuentra la sección **Connected Chats**.
 4. Pega tu URL de webhook en el cuadro de texto que está cerca del final de esa sección.
 
@@ -33,7 +33,7 @@ El espejo ya está activo para ese chat. Para desactivarlo, vacía el cuadro.
 
 Si no funcionó: una URL que no es un webhook de Discord válido muestra el texto rojo "Invalid webhook URL format" (Formato de URL de webhook no válido) debajo del cuadro. Corrige la URL y el espejo se guarda. Marinara vuelve a comprobar la URL en el servidor cuando guardas.
 
-La URL del webhook se queda en esta instalación de Marinara. Las exportaciones de chats, los perfiles de ajustes exportados y los archivos de **Export Profile** (Exportar perfil) la dejan fuera, e importar cualquiera de ellos nunca activa un espejo. Para reflejar un chat que llevaste a otra instalación, vuelve a pegar allí la URL. Un perfil de ajustes que guardaste en esta instalación sigue configurando tu espejo cuando lo aplicas.
+La URL del webhook se queda en esta instalación de Marinara. Las exportaciones de chats, las configuraciones de chat exportadas y los archivos de **Export Profile** (Exportar perfil) la dejan fuera, e importar cualquiera de ellos nunca activa un espejo. Para reflejar un chat que llevaste a otra instalación, vuelve a pegar allí la URL. Una configuración de chat que guardaste en esta instalación sigue configurando tu espejo cuando la aplicas.
 
 ## Qué se envía
 

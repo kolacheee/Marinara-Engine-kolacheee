@@ -2,16 +2,16 @@
 
 每个角色和用户角色都有一份用于 Conversation(对话模式) 的小型聊天应用资料：显示名称、“关于我”简介和行为指令。这些字段在 Roleplay(角色扮演) 和 Game Mode(游戏模式) 中从不使用。
 
-这里的个人资料不是设置方案（即一组保存下来的聊天选项，参见[设置方案](../chats/settings-profiles.md)）。第一次使用这个模式？请先阅读[Conversation 模式：入门](getting-started.md)。用户角色是代表你自己的角色卡。
+这里的个人资料不是聊天方案（即一组保存下来的聊天选项，参见[聊天方案](../chats/settings-profiles.md)）。第一次使用这个模式？请先阅读[Conversation 模式：入门](getting-started.md)。用户角色是代表你自己的角色卡。
 
 ## 这些字段在哪里
 
-这些字段位于名为 **Convo**(对话) 的选项卡中。
+这些字段位于编辑器的 **Convo profile**(对话资料) 部分。
 
 1. 在 **Character Editor**(角色编辑器) 中打开角色，或在 **Persona Editor**(用户角色编辑器) 中打开用户角色。进入方式是打开 **Library**(资料库) > **Characters**(角色) 或 **Library** > **Personas**(人设)，再点击对应卡片（参见[创建和编辑角色](../characters/creating-and-editing-characters.md)和[用户角色](../characters/personas.md)）。
-2. 点击 **Convo** 选项卡。
+2. 在 **On this card**(此卡片上)（用户角色对应 **On this persona**(此用户角色上)）下点击 **Convo profile**。
 
-该选项卡包含 **Convo Display Name**(对话显示名称)、**About Me**(自我介绍) 和 **Convo Behavior**(对话行为)。角色还有 **Weekly schedule**(每周日程)（其中可以用 **Edit schedule**(编辑日程) 或 **Create schedule**(创建日程)，参见[日程](schedules.md)）。该角色的自拍指令已移到 **Images**(图片) 选项卡，名称为 **Selfie instructions**(自拍指令)（参见[自拍](selfies.md)）。
+这里包含 **Convo Display Name**(对话显示名称)、**About Me**(自我介绍) 和 **Convo Behavior**(对话行为)。角色还有 **Weekly schedule**(每周日程)（其中可以用 **Edit schedule**(编辑日程) 或 **Create schedule**(创建日程)，参见[日程](schedules.md)）。该角色的自拍指令已移到 **Images**(图片)，名称为 **Selfie instructions**(自拍指令)（参见[自拍](selfies.md)）。
 
 ## 设置显示名称
 
@@ -28,6 +28,8 @@
 - 自己输入。工具栏里的 emoji 按钮可以插入 emoji。**Revert**(恢复) 会把文字恢复到你本次编辑之前的状态。
 - 对已保存的角色，点击魔杖按钮（**Generate About Me from this card**(根据此卡生成自我介绍)）。
 - 在首页向 **Professor Mari** 提出请求，例如 `Write Luna's About Me as a cryptic one-line bio.`。她会读取已保存的资料，以该人物的口吻写出简介并保存。你可以按常规审核流程保留或恢复她的改动。
+
+对于带有[玩家设置](../characters/interactive-onboarding.md#character-questions)的卡片，**About Me** 和 **Convo Behavior** 可以使用角色问题的 `{{name}}`，这样每个聊天都会读取玩家自己的回答。
 
 如果没有成功：还没保存的卡片上没有魔杖按钮。请先保存卡片。
 
@@ -58,7 +60,7 @@
 
 ## 让角色更改自己的 About Me
 
-这是一个高级选项。名为 `update_about_me` 的工具可以让角色在聊天过程中编辑自己的简介。它默认关闭。要使用它，请打开 **Chat Settings → Function Calling**(聊天设置 → 函数调用)，开启 **Enable Tool Use**(启用工具调用)，然后添加 `update_about_me` 工具。
+这是一个高级选项。名为 `update_about_me` 的工具可以让角色在聊天过程中编辑自己的简介。它默认关闭。要使用它，请打开 **Chat settings → Function Calling**(聊天设置 → 函数调用)，开启 **Let the model use tools**(允许模型使用工具)，然后添加 `update_about_me` 工具。
 
 角色可以在两种范围中选一种：
 

@@ -6,13 +6,13 @@
 
 API 密钥是服务给你的一串秘密代码，Marinara 靠它使用你的账号。每个服务的网址都由 Marinara 自动填好，所以很少需要自己输入。
 
-1. 打开 **Library → Connections**(资料库 → 连接)，点击 **Add connection**(添加连接)。服务列表随即打开。
+1. 打开 **资料库 → 连接**，点击 **新建连接**（手机上是 **新建**）。服务列表随即打开。
 2. 打开 **Image**(图像) 选项卡，找到要用的服务。可以用 **Search services**(搜索服务) 查找。
 3. 把密钥粘贴到 **API key**(API 密钥) 输入框。免费服务和本地服务不需要密钥。如果是你自己运行的服务器，就填好地址字段。
 4. 点击 **Connect**(连接)。Marinara 会测试这个账号。
 5. 从列表里选一个图像模型，或者输入模型 ID。这就是你的图像模型，它会显示在 **Connections** 面板里这个账号的下方。
 6. 打开这个图像模型，点击 **Test image**(测试图像)。Marinara 会生成一张小尺寸的测试图。
-7. 在第 5 步勾选 **Images**，也会设置 **Connections** 面板顶部 **Defaults**(默认值) 框里的 **Images**(图像) 这项工作。之后要更改，点击 **Images** 那一行。
+7. 在第 5 步勾选 **图片**，也会设置 **图片** 任务。之后要更改，在 **连接** 页点击 **主模型** 下的 **任务 ›**，再点击 **图片**。
 
 要给某个账号再添加一个图像模型，打开它的 **⋯** 菜单，点击 **Add image model**(添加图像模型)。窗口的完整说明见[连接 AI 服务商](../connections/connecting-to-a-provider.md)。
 
@@ -23,7 +23,7 @@ API 密钥是服务给你的一串秘密代码，Marinara 靠它使用你的账�
 把某个图像模型设为 **Images** 这项工作之后，就可以在聊天里要图了。
 
 1. 把 Illustrator 智能体添加到一个 Roleplay(角色扮演) 聊天里。见 [Illustrator 智能体](illustrator-agent.md)。
-2. 打开 **Chat Settings**(聊天设置)，展开 **Gallery**(图库)，点击 **Illustrate**(生成插图)。
+2. 打开 **聊天设置**，展开 **Gallery**(图库)，点击 **Illustrate**(生成插图)。
 3. 等 **Generating...** 结束。图片会出现在 Gallery 里。
 
 在 Roleplay 聊天里，也可以用 `/illustrate` 命令。见[斜杠命令](../chats/slash-commands.md)。
@@ -72,6 +72,8 @@ API 密钥是服务给你的一串秘密代码，Marinara 靠它使用你的账�
 - **SD Web UI** 和 **Draw Things**：启动软件时要开启它的应用接口。Marinara 把 Draw Things 当作 AUTOMATIC1111 服务器来对待（这个应用运行在 macOS 或 iOS 上）。
 - **Block Entropy**：Marinara 没有为它专门写处理逻辑，所以按 OpenAI 兼容格式发送请求。实际兼容性尚未确认。正式使用前先用 **Test image** 测一下。
 
+对于 **OpenAI (DALL-E)**、**xAI / Grok Imagine**、**Together AI** 和 **OpenAI 兼容** 账号，填写服务文档给出的地址。Marinara 会在末尾加上 `/images/generations`，发送参考图时则加上 `/images/edits`，并保留 `?api-version=…` 之类的查询参数。不带路径的地址，例如 `https://example.com`，会加上 `/v1/images/generations`。已经以 `/images/generations` 或 `/images/edits` 结尾的地址会直接使用，只按需在这两种结尾之间切换。有两个例外：`https://nano-gpt.com/api/v1` 这样的 NanoGPT 地址会转到 NanoGPT 的 `/v1/images/generations`；**OpenAI 兼容** 账号上的 Gemini 图像模型则会改为访问该地址下的 `/chat/completions`。
+
 ## 需要特别设置的服务
 
 ### GPT Image 2.6
@@ -113,7 +115,7 @@ OpenAI 允许更多帧，但没有公布一个 GIF 最多可以有多少像素�
 
 ### NovelAI
 
-NovelAI 主打动漫风格。V4、V4.5、V5 会收到带位置的原生逐角色提示词，用于多角色分镜、Illustrator 场景和 Professor Mari 图片。精确参考支持 V4.5 和 V5。
+NovelAI 主打动漫风格。使用 V4、V4.5 和 V5 模型时，Marinara 会为分镜、Illustrator 场景和 Professor Mari 图片发送原生逐角色提示词，每个可见角色一条，即使只有一个角色也一样。只有场景布局明确时，提示词才会包含位置；否则由 NovelAI 自行安排角色位置。精确参考支持 V4.5 和 V5。
 
 ### Venice.ai
 
@@ -155,7 +157,6 @@ SwarmUI 可以把 ComfyUI 任务分配到自己的队列中处理。没有账号
 
 如果服务返回的不是图像数据而是一个 URL，Marinara 会按照常规的出站请求检查来下载公开 CDN 地址。指向私有地址或环回地址的结果 URL，只有在协议、主机名和端口与已配置的图像服务完全一致时才会被接受。从该源发出的跳转也不能转到另一个本地服务。如果某个本地代理把结果存放在另一个私有源上，请让它用与其图像 API 相同的源来提供这些文件。
 
-<a id="edit-an-existing-picture"></a>
 ## 编辑现有图片
 
 在图库打开图片选 **重新生成图片**；头像则在角色或用户角色编辑器选 **编辑头像**。选图像模型后点 **编辑图片**。功能取决于服务：
@@ -185,8 +186,6 @@ SwarmUI 可以把 ComfyUI 任务分配到自己的队列中处理。没有账号
 最关键的是 `%prompt%`，缺了它编辑器会给出警告。对 ComfyUI 来说，输入框留空就会使用内置的默认工作流。对 SwarmUI 来说，留空则使用 SwarmUI 自己的设置。RunPod 没有默认工作流，所以必须填。三者都最多接受 4 张原始 base64 参考图。文件名上传类的占位符只有本地 ComfyUI 能用。
 
 完整的导出步骤、示例、引号规则、参考图、为特定角色准备的工作流、网络访问以及故障排查，见 [ComfyUI 工作流设置](comfyui.md)。
-
-<a id="local-image-defaults-per-connection"></a>
 
 ## 每个连接的 Local Image Defaults
 
@@ -249,7 +248,13 @@ NovelAI 还有 **Background dataset for backgrounds**(为背景使用背景数�
 | Venice.ai、Z.AI | 文生图不支持 |
 | Together AI、Pollinations、Stable Horde、fal.ai | 不支持 |
 
-NovelAI 精确参考支持 V4.5 和 V5，例如 `nai-diffusion-4-5-full`、`nai-diffusion-5-full`。旧模型会省略参考并记录警告。V5 没有风格保真度，忽略 **风格保真度（仅 V4.5）**。每张参考图按 NovelAI 定价收取 5 Anlas。
+NovelAI 精确参考支持 V4.5 和 V5，例如 `nai-diffusion-4-5-full`、`nai-diffusion-5-full`。旧模型会省略参考并记录警告。V5 没有风格保真度，忽略 **风格保真度（仅 V4.5）**。每生成一张图片，每张参考图都按 NovelAI 定价收取 5 Anlas。
+
+要限制这项费用，在连接的 NovelAI 设置中填写 **每张生成图片的参考图数**。留空则不限，风格参考图也计入上限。聊天配图（Illustrator、自拍、重新生成）的参考图超出上限时，Marinara 会先舍弃世界书图片，再舍弃 Maps 地点图片，接着舍弃服装图片，最后才舍弃角色自身的图片。向该连接发送图片的其他功能，例如 Game Mode 和智能体资源包，会保留排在最前面的图片。上限设为 0 则完全不发送参考图。
+
+使用 V5 时，聊天配图（Illustrator、自拍、重新生成）会告诉 NovelAI 每张参考图的用途。头像、角色设定图或变身图片用于展示角色是谁，因此会关闭 **Prefer same outfit**(优先使用相同服装)，以提示词中的服装为准。当前穿着的服装图片则会开启这个选项，保留这套服装。衣橱中标为 **仅服装** 的图片会作为 NovelAI 的服装参考发送，只参考衣服，不参考脸部。提示词写出服装时效果最好，哪怕只写一两个词：如果提示词没有提到服装，NovelAI 仍会复制参考图中的服装。地点和世界书图片的发送方式不变。
+
+**仅参考角色，不参考画风** 会将这些图片作为 NovelAI 的角色参考发送，而不是角色与风格参考。这样，图片提供角色身份和穿着，提示词里的风格标签决定画风。此选项默认关闭，仅适用于 V5。
 
 ## 媒体生成请求排队
 

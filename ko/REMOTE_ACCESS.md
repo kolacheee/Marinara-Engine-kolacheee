@@ -111,7 +111,7 @@ openssl rand -base64 24
 
 비밀번호를 잊었다면 Marinara를 실행하는 컴퓨터의 Marinara 폴더에서 `node scripts/reset-login.mjs`를 실행하세요. Docker에서는 `docker exec <container> node scripts/reset-login.mjs`를 실행하세요. 앱에서 설정한 로그인을 제거하고 모든 브라우저를 로그아웃합니다. 서버가 루프백 밖에서 요청을 받는다면 새 설정 코드도 출력합니다. 그 명령이 동작하지 않을 때만 데이터 폴더에서 `.remote-login.json`과 `.remote-sessions.json`을 삭제하세요. 기본 `/app/data`에서는 `docker exec <container> rm -f /app/data/.remote-login.json /app/data/.remote-sessions.json`을 실행하세요. `DATA_DIR`을 바꿨다면 그 폴더를 쓰세요. `.env`의 로그인은 `.env`에서 바꾸세요.
 
-**브라우저가 없는 헤드리스 서버인가요?** 헤드리스 서버의 네이티브 설치는 루프백에서만 요청을 받으며 설정 코드를 출력하지 않습니다. 내 컴퓨터에서 `ssh -L 7860:127.0.0.1:7860 user@server`를 실행하세요. 그다음 `http://localhost:7860`을 열고 **Settings**를 쓰세요.
+**브라우저가 없는 헤드리스 서버인가요?** Marinara를 어떻게 시작했는지에 따라 다릅니다(위의 **Marinara 시작 방법별 기본 바인드 주소** 참고). `start.sh`(또는 `HOST=0.0.0.0`을 설정하는 다른 런처)로 시작하면 모든 인터페이스에서 요청을 받으며 로그에 설정 코드를 출력합니다. 다른 기기에서 `http://<server-address>:7860`을 열고 그 코드를 입력하세요. `pnpm start`로 시작하면 루프백에서만 요청을 받으며 설정 코드를 출력하지 않습니다. 이때는 내 컴퓨터에서 `ssh -L 7860:127.0.0.1:7860 user@server`를 실행하고, 거기서 `http://localhost:7860`을 연 다음 **Settings**를 쓰세요.
 
 15분 안에 서로 다른 잘못된 비밀번호나 코드를 10번 입력하면, Marinara는 15분이 지날 때까지 그 주소의 로그인을 **429 Too Many Requests**로 거부합니다. 그 전에 올바른 비밀번호를 입력하면 횟수가 초기화됩니다. 호스트의 리버스 프록시나 터널이 전달한 방문자는 횟수를 하나로 함께 세며, 그중 한 명이 로그인해도 횟수는 초기화되지 않습니다. 서버를 재시작해도 초기화됩니다. 전에 로그인한 적이 있는 브라우저는 올바른 비밀번호로 계속 들어올 수 있으므로, 다른 사람이 잘못된 비밀번호를 입력해도 이미 쓰고 있는 기기에서 잠기는 일은 없습니다. 로그인 페이지에 기다려야 하는 시간이 분 단위로 표시됩니다. 비밀번호를 잊었다면 로그인 페이지에 **Forgot the password?** 안내가 있습니다.
 
@@ -335,7 +335,7 @@ TRUSTED_HOSTS=chat.example.com
 
 ## 로컬 제공자가 차단될 때
 
-직접 쓰는 컴퓨터에서 돌아가는 로컬 AI 제공자에 Marinara를 연결한다고 해 보겠습니다. "private, loopback, metadata, or reserved IP range"를 언급하는 메시지와 함께 요청이 거부될 수 있습니다. 이것은 SSRF 보호라는 또 다른 안전 장치입니다. SSRF는 server-side request forgery, 즉 서버 측 요청 위조를 뜻합니다. 허용하기 전까지 서버가 사설 주소로 요청을 보내지 못하게 막습니다. 오류 메시지에는 `PROVIDER_LOCAL_URLS_ENABLED`처럼 설정해야 할 `.env` 변수 이름이 정확히 적혀 있습니다. 전체 목록은 [서버 설정 참고 문서](CONFIGURATION.md)를 참고하세요.
+직접 쓰는 컴퓨터에서 돌아가는 로컬 AI 제공자에 Marinara를 연결한다고 해 보겠습니다. "private, loopback, metadata, or reserved IP range"를 언급하는 메시지와 함께 요청이 거부될 수 있습니다. 이것은 SSRF 보호라는 또 다른 안전 장치입니다. SSRF는 server-side request forgery, 즉 서버 측 요청 위조를 뜻합니다. 허용하기 전까지 서버가 사설 주소로 요청을 보내지 못하게 막습니다. Marinara를 실행하는 컴퓨터의 주소(`localhost`, `127.0.0.1`)와 `.local` 이름은 항상 허용됩니다. 로컬 네트워크의 다른 주소는 `PROVIDER_LOCAL_URLS_ENABLED=true`를 설정하기 전까지 거부됩니다(이미지 서비스: `IMAGE_LOCAL_URLS_ENABLED`). 오류 메시지와 연결 편집기의 주소 확인에 변수 이름이 표시됩니다. [로컬 또는 자체 호스팅 모델 연결하기](connections/local-self-hosted.md#reach-a-server-on-another-computer)와 전체 목록이 있는 [서버 설정 참고 문서](CONFIGURATION.md)를 참고하세요.
 
 ## 휴대폰이나 태블릿에서 접근하기
 

@@ -9,7 +9,7 @@ Wszystkie gałęzie jednego czatu są zgrupowane. Na liście czatów czat zachow
 1. Dotknij wiadomości (na komputerze najedź na nią kursorem), żeby pokazać pasek akcji wiadomości.
 2. Kliknij **Branch from here** (utworzenie gałęzi stąd), małą ikonę rozgałęzienia.
 
-Marinara kopiuje czat do tej wiadomości włącznie i zapisuje go jako nową gałąź o nazwie **New Branch**. Nazwę możesz później zmienić.
+Marinara kopiuje czat do tej wiadomości włącznie i zapisuje go jako nową gałąź. Dopóki nie zmienisz jej nazwy, pokazuje nazwę czatu z numerem gałęzi, na przykład **Wren · gałąź 3**. Numer pozostaje przypisany do tej gałęzi: usunięcie innej gałęzi nie zmienia numerów pozostałych, a nowa gałąź nigdy nie używa ponownie numeru usuniętej gałęzi.
 
 Nowa gałąź:
 
@@ -25,7 +25,7 @@ Jeśli to nie zadziałało: w czacie sceny przycisk **Branch from here** się ni
 
 ## Sekcja Chat Branches
 
-Otwórz **Chat Settings** (ustawienia czatu) i rozwiń sekcję **Chat Branches** pod **Chat Name** (nazwa czatu). Jej nagłówek pokazuje liczbę gałęzi. Na komputerze możesz wydzielić ją do osobnego okna. Zobacz [Panel **Chat Settings** – przegląd](chat-settings.md#popping-a-section-out-into-its-own-window).
+Otwórz **Ustawienia czatu** i rozwiń sekcję **Chat Branches** pod **Nazwa czatu**. Jej nagłówek pokazuje liczbę gałęzi. Na komputerze możesz wydzielić ją do osobnego okna. Zobacz [Przegląd ustawień czatu](chat-settings.md#popping-a-section-out-into-its-own-window).
 
 Sekcja wypisuje wszystkie gałęzie czatu, a oglądana gałąź jest na pierwszym miejscu. Każdy wiersz pokazuje nazwę wyświetlaną i czas ostatniej aktualizacji. Kliknij wiersz, żeby przełączyć się na tę gałąź.
 

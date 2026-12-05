@@ -14,7 +14,7 @@ Antes de empezar: abre un chat de Conversation que ya tenga algunos mensajes. Co
 2. Pulsa <kbd>Enter</kbd>. Se abre **Scene Prompt Setup** (Preparación del prompt de escena).
 3. Si ves **Scene persona** (Persona de la escena), elige qué persona te representa. **Use the Conversation persona** (Usar la persona de Conversation) conserva la persona de la Conversation.
 4. Si ves **Scene characters** (Personajes de la escena), deja activado **Let the scene planner choose characters** (Dejar que el planificador de escenas elija los personajes) para que Marinara elija. O desactívalo y elige al menos un personaje.
-5. Elige un **Prompt preset** (Preset de prompt). Déjalo en **None** (Ninguno) para usar el preset de tu [perfil de ajustes](../chats/settings-profiles.md#choosing-the-default-profile) predeterminado de Roleplay. Marinara recuerda tu elección para la siguiente escena.
+5. Elige un **Prompt preset** (Preset de prompt). Déjalo en **None** (Ninguno) para usar el preset de tu [configuración de chat](../chats/settings-profiles.md#choosing-the-default-chat-setup) predeterminada de Roleplay. Marinara recuerda tu elección para la siguiente escena.
 6. En **POV**, elige **First Person**, **Second Person** o **Third Person**.
 7. En **Tense**, elige **Past**, **Present** o **Future**.
 8. Opcional: escribe notas en **Extra instructions** para dirigir la escena.
@@ -28,10 +28,10 @@ Un personaje también puede pedir iniciar una escena. Junto a su respuesta apare
 
 Cómo se abre la escena:
 
-- Parte de tu perfil de ajustes predeterminado de Roleplay, como cualquier chat nuevo de Roleplay. Un [perfil de ajustes](../chats/settings-profiles.md) es un conjunto guardado de ajustes del chat.
+- Parte de tu configuración de chat predeterminada de Roleplay, como cualquier chat nuevo de Roleplay. Una [configuración de chat](../chats/settings-profiles.md) es un conjunto guardado de ajustes del chat.
 - Cuando el plan de la escena los incluye, primero se publica una nota breve sobre cómo jugar la escena como mensaje del narrador, y luego la descripción de la escena como un segundo mensaje del narrador. Un plan sin nota se la salta.
 - Con un solo personaje, la apertura está escrita con la voz de ese personaje, con las palabras habladas entre comillas dobles salvo que tus instrucciones de escritura fijen otro estilo.
-- En una escena de grupo, la apertura sigue el modo de grupo del perfil. **Merged (Narrator)** (Fusionado: narrador) es el predeterminado: una sola respuesta da voz a todos los personajes. En el modo **Individual**, la escribe el personaje que abre la escena. Consulta [Chats grupales](../chats/group-chats.md#choose-who-speaks).
+- En una escena de grupo, la apertura sigue el modo de grupo de la configuración de chat. **Merged (Narrator)** (Fusionado: narrador) es el predeterminado: una sola respuesta da voz a todos los personajes. En el modo **Individual**, la escribe el personaje que abre la escena. Consulta [Chats grupales](../chats/group-chats.md#choose-who-speaks).
 
 ## Usar la barra de escena
 

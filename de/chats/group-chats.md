@@ -6,41 +6,41 @@ Eine eigene Schaltfläche „Gruppenchat“ gibt es nicht. Ein Chat wird zum Gru
 
 ## Einen Gruppenchat anlegen
 
-1. Klick im Panel **Chats** auf die Schaltfläche **+** für den gewünschten Modus: **New Conversation** (neue Conversation) oder **New Roleplay** (neues Roleplay).
-2. Ein Einrichtungsassistent öffnet sich. Tipp im Schritt **Persona & Characters** (Persona und Charaktere) in **Search characters...** (Charaktere suchen) und klick auf einen Charakter, um ihn hinzuzufügen.
-3. Füg einen zweiten Charakter auf dieselbe Weise hinzu.
-4. Schließ den Assistenten ab, um den Chat zu öffnen.
+1. Starte einen neuen Chat im gewünschten Modus: über **Conversation** oder **Roleplay** auf der Startseite oder über **Neu** in der Liste **Chats**.
+2. Die Einrichtungsseite öffnet sich. Öffne unter **Wer** das Charakterfeld (**Chatpartner** in Conversation, **Charaktere** in Roleplay), such einen Charakter und klick ihn an, um ihn hinzuzufügen.
+3. Füg einen zweiten Charakter auf dieselbe Weise hinzu und klick dann auf **Fertig**.
+4. Klick auf **Chat beginnen** oder **Roleplay starten**, um den Chat zu öffnen.
 
 Die Beschriftung über der Auswahl ändert sich. In Conversation steht dort **Group Chat** mit der Mitgliederzahl. In Roleplay steht dort **Characters** mit der Anzahl. Benennst du den Chat nicht um, benennt Marinara ihn nach den Charakteren, zum Beispiel „Alice, Bob, Carol“.
 
 Eine feste Obergrenze für Charaktere gibt es nicht. Mehr Charaktere bedeuten einen längeren Prompt und höhere Kosten pro Antwort. Nimm deshalb nur die Charaktere auf, die die Szene braucht.
 
-Um einen ganzen Ordner auf einmal hinzuzufügen, öffne im selben Schritt **Add from Folder** (aus Ordner hinzufügen), wähl einen Ordner und klick auf **Add** (Hinzufügen). Charaktere, die schon im Chat sind, werden übersprungen. Das Bedienelement erscheint nur, wenn du mindestens einen Ordner hast. Siehe [Die Charakter-Bibliothek organisieren](../characters/library-organization.md). Die Zeile **Random** (Zufall, beschriftet mit **Dice pick**) fügt einen zufälligen Charakter hinzu, der noch nicht im Chat ist.
+Um einen ganzen Ordner auf einmal hinzuzufügen, öffne im selben Schritt **Add from Folder** (aus Ordner hinzufügen), wähl einen Ordner und klick auf **Add** (Hinzufügen). Charaktere, die schon im Chat sind, werden übersprungen. Das Bedienelement erscheint nur, wenn du mindestens einen Ordner hast. Siehe [Die Charakter-Bibliothek organisieren](../characters/library-organization.md). Die Zeile **Zufälligen Charakter hinzufügen** fügt einen zufälligen Charakter hinzu, der noch nicht im Chat ist.
 
 ## Mitglieder verwalten
 
-Öffne **Chat Settings** (Chat-Einstellungen) und such den Abschnitt **Characters**. Im Game Mode gibt es ihn nicht. Jede Mitgliederzeile hat einen Avatar, einen Namen, einen Ziehpunkt, ein Augensymbol und ein Papierkorbsymbol.
+Öffne **Chat-Einstellungen** und such den Abschnitt **Characters**. Im Game Mode gibt es ihn nicht. Jede Mitgliederzeile hat einen Avatar, einen Namen, einen Ziehpunkt, ein Augensymbol und ein Papierkorbsymbol.
 
 | Vorhaben | So geht's |
 | --- | --- |
-| Einen Charakter hinzufügen | Klick auf **Add Character** (Charakter hinzufügen) und such ihn. |
-| Einen Ordner hinzufügen | Klick auf **Add Character** und dann in der Ordnerzeile auf **Add all** (alle hinzufügen). |
-| Mehrere auf einmal ändern | Klick auf **Add Character**. Die Mitglieder des Chats sind schon angehakt. Klick auf einen Namen, um ihn hinzuzufügen oder zu entfernen. |
-| Die vollständige Karte eines Mitglieds öffnen | Klick auf den Namen des Mitglieds (**Open character card**). **Chat Settings** schließt sich, und die Karte öffnet sich. |
+| Einen Charakter hinzufügen | Klick auf **Charakter hinzufügen** und such ihn. |
+| Einen Ordner hinzufügen | Klick auf **Charakter hinzufügen** und dann in der Ordnerzeile auf **Add all** (alle hinzufügen). |
+| Mehrere auf einmal ändern | Klick auf **Charakter hinzufügen**. Die Mitglieder des Chats sind schon angehakt. Klick auf einen Namen, um ihn hinzuzufügen oder zu entfernen. |
+| Die vollständige Karte eines Mitglieds öffnen | Klick auf den Namen des Mitglieds (**Open character card**). **Chat-Einstellungen** schließen sich, und die Karte öffnet sich. |
 | Einen Charakter entfernen | Klick auf das Papierkorbsymbol (**Remove from chat**). |
 | Umsortieren | Zieh den Ziehpunkt (**Drag to reorder**). Bei der Reihenfolge **Sequential** antworten die Charaktere in dieser Reihenfolge. |
 | Vorübergehend ausschalten | Klick auf das Auge (**Disable in chat**). Ein erneuter Klick schaltet ihn wieder ein (**Enable in chat**). |
 
 Ein deaktivierter Charakter bleibt in der Liste, wird aber bei jeder Antwort ausgelassen. Seine Karte wird nicht an das Modell gesendet, und er kann nicht als Sprecher gewählt werden. Deaktivierst du alle Charaktere, behandelt Marinara alle als aktiv, damit eine Antwort nie leer bleibt. Das wird pro Chat gespeichert und ändert an keiner anderen Stelle etwas. In einer Roleplay-Gruppe im Modus Merged kann [Automate active characters](#automate-active-characters-merged-only) (aktive Charaktere automatisieren) das für dich übernehmen.
 
-<a id="choose-who-speaks"></a>
-
 ## Festlegen, wer spricht
 
-Öffne **Chat Settings → Group Chat**. Der Abschnitt erscheint nur, wenn der Chat zwei oder mehr Charaktere hat. Beide Modi nutzen denselben Schalter **Mode** (Modus).
+Öffne **Chat-Einstellungen → Group Chat**. Der Abschnitt erscheint nur, wenn der Chat zwei oder mehr Charaktere hat. Beide Modi nutzen denselben Schalter **Mode** (Modus).
 
 - Eine Antwort spricht für alle Charaktere. In Roleplay heißt das **Merged (Narrator)**, in Conversation **Grouped**. Das ist der Standard. In Roleplay ist der Erzähler eine Erzählstimme, die die Szene beschreibt, und er ist Teil derselben Antwort.
 - **Individual** gibt jedem Charakter eine eigene Antwort.
+
+Ein Wechsel des Modus betrifft nur die danach geschriebenen Antworten. Eine als **Erzähler** geschriebene Antwort behält diese Beschriftung und ihre Avatare, und die Antwort eines einzelnen Charakters behält dessen Namen.
 
 In Conversation zeigt der Wechsel zu **Individual** eine Warnung: **Individual replies can use many tokens**. Jeder antwortende Charakter nutzt eine eigene Modellanfrage, und große Gruppen mit Autonomous Messaging verbrauchen schnell Tokens.
 
@@ -48,15 +48,13 @@ In Conversation zeigt der Wechsel zu **Individual** eine Warnung: **Individual r
 
 Diese Einstellung schaltet in einer großen Besetzung Charaktere für dich ein und aus. Siehe [Automate active characters](#automate-active-characters-merged-only) am Ende dieser Anleitung.
 
-### Color Dialogues (Roleplay, nur bei Merged)
+### Dialoge einfärben (Roleplay, nur bei Merged)
 
-**Color Dialogues** (Dialoge einfärben) ist standardmäßig aus. Ist die Option an, erscheinen die Zeilen jedes Charakters in dessen eigenen Farben aus dem Tab **Colors** (Farben) im Charakter-Editor. In einer Conversation-Gruppe werden die Zeilen automatisch nach Sprecher eingefärbt, und es gibt keinen Schalter.
+**Dialoge einfärben** ist standardmäßig aus. Ist die Option an, erscheinen die Zeilen jedes Charakters in dessen eigenen Farben aus dem Tab **Colors** (Farben) im Charakter-Editor. In einer Conversation-Gruppe werden die Zeilen automatisch nach Sprecher eingefärbt, und es gibt keinen Schalter.
 
-<a id="response-order-individual-only"></a>
+### Antwortreihenfolge (nur bei Individual)
 
-### Response Order (nur bei Individual)
-
-Steht **Mode** auf **Individual**, erscheint **Response Order** (Antwortreihenfolge). **Sequential** ist der Standard.
+Steht **Mode** auf **Individual**, erscheint **Antwortreihenfolge**. **Sequential** ist der Standard.
 
 | Reihenfolge | Was passiert |
 | --- | --- |
@@ -77,41 +75,43 @@ In Roleplay im Modus **Individual** mit der Reihenfolge **Smart** oder **Manual*
 
 ### Eine Antwort von Hand auslösen
 
-Mit der Auswahl **Trigger Response** wählst du einen Sprecher. Am Computer ist das eine Schaltfläche neben **Send** (Senden) mit der Beschriftung **Trigger character response**. Am Telefon steht sie unter **Trigger Response** im Werkzeugfach, das du über die Nachrichtenleiste öffnest. Um einen Sprecher im Text zu nennen, tipp `@` und den Namen des Charakters. Eine Vorschlagsliste erscheint.
+Mit der Auswahl **Antwort auslösen** wählst du einen Sprecher. Am Computer und am Telefon ist das eine Schaltfläche neben **Senden** mit der Beschriftung **Antwort eines Charakters auslösen**. Um einen Sprecher im Text zu nennen, tipp `@` und den Namen des Charakters. Eine Vorschlagsliste erscheint.
 
 ### Weitere Einstellungen für Individual
 
-- **Add Turn To Prompt** ist standardmäßig an. Der Schalter ergänzt eine kurze Anweisung, die nennt, welcher Charakter antworten soll.
-- **Name Prefix History** (nur Roleplay) ist standardmäßig aus. Der Schalter ändert, wie vergangene Nachrichten mit Sprechernamen versehen werden. Lass ihn aus, solange kein Charakter immer wieder durcheinanderbringt, wer was gesagt hat.
-- **Others' Public Faces** (nur Roleplay) ist standardmäßig aus. Jeder Charakter erhält nur seine eigene Charakterkarte und kennt die anderen deshalb nur aus dem Chat. Schalte dies ein, um bei jedem Charakterzug den Text aus **Public Face** der anderen aktiven Charaktere hinzuzufügen: das, was jeder in der Szene über sie wissen könnte, ohne ihre Geheimnisse. Charaktere mit leerem Public Face und inaktive Charaktere werden ausgelassen. Wie du das Feld ausfüllst, steht unter [Tab „Card“](../characters/creating-and-editing-characters.md#card-tab).
+- **Zug zum Prompt hinzufügen** ist standardmäßig an. Der Schalter ergänzt eine kurze Anweisung, die nennt, welcher Charakter antworten soll.
+- **Namenspräfix im Verlauf** (nur Roleplay) ist standardmäßig aus. Der Schalter ändert, wie vergangene Nachrichten mit Sprechernamen versehen werden. Lass ihn aus, solange kein Charakter immer wieder durcheinanderbringt, wer was gesagt hat.
+- **Öffentliche Zusammenfassungen der anderen** (nur Roleplay) ist standardmäßig aus. Jeder Charakter erhält nur seine eigene Charakterkarte und kennt die anderen deshalb nur aus dem Chat. Schalte dies ein, um bei jedem Charakterzug den Text aus **Öffentliche Zusammenfassung** der anderen aktiven Charaktere hinzuzufügen: das, was jeder in der Szene über sie wissen könnte, ohne ihre Geheimnisse. Charaktere mit leerer öffentlicher Zusammenfassung und inaktive Charaktere werden ausgelassen. Wie du das Feld ausfüllst, steht unter [Tab „Card“](../characters/creating-and-editing-characters.md#card).
+
+In Roleplay im Modus Individual sendet jeder Charakterzug nur die eigene Charakterkarte, einschließlich Beispieldialog, Tiefen-Prompt und Anweisungen nach dem Verlauf. Die für diesen Charakter geltenden Lorebook-Einträge, die Autorennotiz und die Preset-Abschnitte bleiben vollständig erhalten, auch wenn sie einen anderen Charakter beschreiben. Nutze sie also für das, was jeder Charakter wissen soll. Damit die Charaktere die Karte eines anderen Mitglieds erhalten, füge dessen Karten-ID-Makro in einen Preset-Abschnitt ein. Dafür braucht der Chat ein Prompt-Preset. Siehe [Eine andere Karte über ihre ID referenzieren](../prompts/macros.md#reference-another-card-by-its-id).
+
+In Conversation im Modus Individual lässt jeder Zug außerdem Text weg, der als Text eines anderen Charakters gekennzeichnet ist, etwa einen Lorebook-Eintrag in `<Bob>`-Tags, sowie Kopien des Kartentextes eines anderen Charakters.
 
 ### Scenario Override (Roleplay)
 
-**Scenario Override** (Szenario überschreiben) gibt der ganzen Gruppe ein gemeinsames Szenario. Text im Feld ersetzt im Prompt das eigene Szenario jedes Charakters. Ein leeres Feld lässt jedes Szenario, wie es ist. Einen Schalter gibt es nicht. Um in einem größeren Fenster zu bearbeiten, klick auf das Symbol zum Aufklappen (**Expand editor**, mit dem Titel **Group Scenario Override**). Dieser Text bleibt bei einem einzelnen Chat und wird nicht in Einstellungsprofile übernommen.
+**Scenario Override** (Szenario überschreiben) gibt der ganzen Gruppe ein gemeinsames Szenario. Text im Feld ersetzt im Prompt das eigene Szenario jedes Charakters. Ein leeres Feld lässt jedes Szenario, wie es ist. Einen Schalter gibt es nicht. Um in einem größeren Fenster zu bearbeiten, klick auf das Symbol zum Aufklappen (**Expand editor**, mit dem Titel **Group Scenario Override**). Dieser Text bleibt bei einem einzelnen Chat und wird nicht in Chat-Setups übernommen.
 
 ### Character Exchanges (Conversation)
 
-Schalte **Character Exchanges** (Charaktere untereinander) unter **Chat Settings → Autonomous Messaging** ein, damit Charaktere miteinander reden, während du weg bist. Die Option ist standardmäßig aus und erscheint nur in einem Gruppenchat. Sie läuft nur, solange Marinara in deinem Browser geöffnet ist, und teilt sich das tägliche Nachrichtenlimit der autonomen Nachrichten. Sie funktioniert mit und ohne Charakter-Zeitpläne. In einer Gruppe im Modus **Individual** verbrauchen Wortwechsel und Antworten auf eine `@mention` nie die letzte Meldung, die der Gruppe an einem Tag zusteht.
+Schalte **Character Exchanges** (Charaktere untereinander) unter **Chat-Einstellungen → Autonomous Messaging** ein, damit Charaktere miteinander reden, während du weg bist. Die Option ist standardmäßig aus und erscheint nur in einem Gruppenchat. Sie läuft nur, solange Marinara in deinem Browser geöffnet ist, und teilt sich das tägliche Nachrichtenlimit der autonomen Nachrichten. Sie funktioniert mit und ohne Charakter-Zeitpläne. In einer Gruppe im Modus **Individual** verbrauchen Wortwechsel und Antworten auf eine `@mention` nie die letzte Meldung, die der Gruppe an einem Tag zusteht.
 
 ## Einstellungen und Standardwerte
 
 | Einstellung | Wo | Standard |
 | --- | --- | --- |
 | **Mode** | Abschnitt Group Chat | **Merged (Narrator)** in Roleplay, **Grouped** in Conversation |
-| **Color Dialogues** | Roleplay, Merged | Aus |
+| **Dialoge einfärben** | Roleplay, Merged | Aus |
 | **Automate active characters** | Roleplay, Merged | Aus |
-| **Response Order** | Individual | Sequential |
-| **Add Turn To Prompt** | Individual | An |
-| **Name Prefix History** | Roleplay, Individual | Aus |
-| **Others' Public Faces** | Roleplay, Individual | Aus |
+| **Antwortreihenfolge** | Individual | Sequential |
+| **Zug zum Prompt hinzufügen** | Individual | An |
+| **Namenspräfix im Verlauf** | Roleplay, Individual | Aus |
+| **Öffentliche Zusammenfassungen der anderen** | Roleplay, Individual | Aus |
 | **Scenario Override** | Roleplay | Leer |
 | **Character Exchanges** | Conversation, Autonomous Messaging | Aus |
 
-Einstellungsprofile speichern diese Werte, außer **Scenario Override** und den Anheftungen der Automatik. Siehe [Einstellungsprofile](settings-profiles.md).
+Chat-Setups speichern diese Einstellungen, außer **Szenario überschreiben** und den Anheftungen der Automatik. Siehe [Chat-Setups](settings-profiles.md).
 
 ## Referenz
-
-<a id="automate-active-characters-merged-only"></a>
 
 ### Automate active characters (nur bei Merged)
 
@@ -131,4 +131,4 @@ Ein Hinweis unter der Einstellung sagt dir, wenn etwas fehlt: kein Decision-Mode
 - **Niemand aktiv wird ignoriert.** Ein Ergebnis, das alle ausschalten würde, wird nicht übernommen.
 - **Ein Character-Activity-Agent hat Vorrang.** Hat ein Chat einen eigenen Agenten mit dem Ergebnistyp **Character Activity**, bleibt dieser Agent zuständig.
 
-Der Character Tracker schreibt für jeden Charakter einen eigenen Namen. Marinara ordnet ihn einer Karte zu, zuerst über die ID der Karte, dann über den Namen und dann über die **Other names** (Weitere Namen) im Tab **Metadata** (Metadaten) der Karte. Eine Tracker-Liste, die keinen der Charaktere des Chats nennt, lässt die aktuelle Liste unverändert. Die Automatik läuft vor jeder Antwort, jedem Swipe und jedem Neugenerieren und überspringt **Continue** und Impersonation. Die Einstellung wird in Einstellungsprofilen gespeichert. Anheftungen bleiben bei dem einen Chat.
+Der Character Tracker schreibt für jeden Charakter einen eigenen Namen. Marinara ordnet ihn einer Karte zu, zuerst über die ID der Karte, dann über den Namen und dann über die **Other names** (Weitere Namen) im Tab **Metadata** (Metadaten) der Karte. Eine Tracker-Liste, die keinen der Charaktere des Chats nennt, lässt die aktuelle Liste unverändert. Die Automatik läuft vor jeder Antwort, jedem Swipe und jedem Neugenerieren und überspringt **Continue** und Impersonation. Die Einstellung wird in Chat-Setups gespeichert. Anheftungen bleiben bei dem einen Chat.

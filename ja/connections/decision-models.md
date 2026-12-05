@@ -4,7 +4,7 @@ Decisionモデルとは、「最新のメッセージでシーンが新しい場
 
 回答はMarinaraの動作を制御するもので、チャットに投稿されることはありません。質問の種類と例は、[判定モデルが答えられること](#what-a-decision-model-can-answer)を参照してください。
 
-迷ったら、**None**(なし)のままにしておくのがおすすめです。判定を使いたい場合は、すでに持っているかもしれない内蔵モデルか、すでに動かしているサーバー上のチャットモデルを使ってください。どちらも追加の費用はかかりません。
+迷ったら、**None**(なし)のままにしておくのがおすすめです。判定を使いたい場合は、すでにダウンロードしたSidecar(内蔵モデル)か、すでに動かしているサーバー上のチャットモデルを使ってください。どちらも追加の費用はかかりません。
 
 ## 判定モデルが答えられること
 
@@ -63,8 +63,8 @@ Kaelen speaks normally.
 
 始める前に、[選択の目安](#which-one-to-pick)を参照してください。
 
-1. **Library → Connections**(ライブラリー → 接続)を開きます。上部に**Defaults**(用途)ボックスがあります。
-2. **Decision**をクリックします。リストが開きます。
+1. **Library → Connections**(ライブラリー → 接続)を開き、**Main model**(メインモデル)の下にある**Jobs ›**(用途 ›)をクリックします。
+2. **Decision**をクリックします。**Model for Decision**(判断用のモデル)が開きます。
 3. モデルを選びます。リストは3つのグループに分かれています。
    - **None (decisions off)**(なし、判定オフ)がデフォルトです。何も問い合わせず、エージェントエディターの起動質問欄は無効のままです。
    - **Built-in model**(内蔵モデル)には、Marinaraが自分のコンピューター上で動かすモデルが並びます。**Built-in model**、**Built-in model (utility)**(補助用の内蔵モデル)、**Built-in model (decisions)**(判定用の内蔵モデル)です。情報はコンピューターの外に出ません。
@@ -81,7 +81,7 @@ Kaelen speaks normally.
 
 ### 選択の目安
 
-- **内蔵モデルですでに動かしているモデル。** 追加の費用はかかりません。内蔵モデルを使っているほとんどの人に最適です。
+- **Sidecarですでに動かしているモデル。** 追加の費用はかかりません。Sidecarを使っているほとんどの人に最適です。
 - **自分のサーバー上のチャットモデル**(Ollama、LM Studio、llama.cpp、またはほかのOpenAI互換サーバー)。追加の費用はかかりません。モデルをMarinaraの外で動かしている場合に向いており、同じモデルを二重に読み込まずに済みます。
 - **ホスト型の判定モデル**(TypeSafe、OpenRouter、NanoGPT、Google Gemini)。リクエストごとに課金され、1ターンで複数回のリクエストが発生することがあります。NanoGPTのサブスクリプションには一部の判定モデルが含まれ、OpenRouterには無料のものもあります。スマートフォンや、ローカルモデルを動かさないコンピューターに向いています。
 - **Built-in decision model**(内蔵の判定モデル)。判定専用に作られたモデルで、Marinaraがダウンロードし、チャットモデルと並行して動かします。別途ディスク容量とメモリーを使います。ほとんどは幅広いコンピューターで動作し、プロセッサーだけで動くものもあります。画像やクリップを確認できる唯一の選択肢です。[Marinaraによる判定モデルのインストール](#let-marinara-install-a-decision-model)を参照してください。
@@ -94,11 +94,11 @@ Android(Termux)では、**Built-in decision model**としてJevK5とLiquid d1だ
 
 プリセット、カード、エージェントは「Decisionモデル」を前提に書き、「Jev必須」とはしないでください。画像を要求する判定文は、テキストしか読み取れないモデルでも動作し、テキストだけが送られます。どのモデルでも同じ判定文の構文を使いますが、モデルによって回答が異なることがあります。判定を使うコンテンツをインポートすると、カスタムエージェントやAgent Organizerからのインストールも含め、Marinaraはこのガイドへのリンク付きの通知を表示します。プロファイル全体のZIPを復元した場合は表示されません。
 
-## 内蔵モデルを使う
+## Sidecarを使う
 
-内蔵モデルをダウンロード済みなら、アカウントも費用もなしで判定に使えます。[内蔵モデルのセットアップ](local-model.md)を参照してください。
+Sidecarをダウンロード済みなら、アカウントも費用もなしで判定に使えます。判定のリストでは、**Built-in model**(内蔵モデル)という名前で表示されます。[Sidecarのセットアップ](local-model.md)を参照してください。
 
-1. Connectionsページの**Defaults**(用途)ボックスにある**Decision**をクリックします。
+1. **Jobs**(用途)ページ(Connectionsページの**Jobs ›**から開きます)で**Decision**をクリックします。
 2. **Built-in model**(内蔵モデル)を選びます(補助用のモデルがある場合は**Built-in model (utility)**(補助用の内蔵モデル)でもかまいません)。
 3. **Decision settings**(判定の設定)の歯車をクリックし、**Test**(テスト)をクリックします。
 
@@ -120,29 +120,29 @@ Marinaraはモデルにはい・いいえの質問を1つ送り、1トークン�
 
 チャットモデルをOllama、LM Studio、llama.cpp、またはほかのOpenAI互換サーバーで動かしているなら、Marinaraが2つ目のコピーを読み込まなくても、そのモデルが判定に回答できます。
 
-1. **Library → Connections**(ライブラリー → 接続)を開き、**Add connection**(接続を追加)をクリックします。**Decision**(判断)タブを開いて**Own decision server**(独自の判断サーバー)を選びます。チャットモデルと同じアドレスとキーを入力してください。(クラシックレイアウトでは、モデルの**⋯**にある**Use this model for decisions**(このモデルを判断に使う)を使うと、これらが入力されます。)
+1. **Library → Connections**(ライブラリー → 接続)を開き、**New connection**(新しい接続)をクリックします。**Decision**(判断)タブを開いて**Own decision server**(独自の判断サーバー)を選びます。チャットモデルと同じアドレスとキーを入力してください。(クラシックレイアウトでは、モデルの**⋯**にある**Use this model for decisions**(このモデルを判断に使う)を使うと、これらが入力されます。)
 2. モデルを選び、**Test decision**(判定をテスト)をクリックします。テストに成功すると、サーバーが対数確率を返したかと、モデルが先に推論する必要があったかが表示されます。**Done**(完了)をクリックします。
-3. **Defaults**(用途)ボックスの**Decision**をクリックし、新しいモデルを選びます。
+3. **Jobs**(用途)ページの**Decision**をクリックし、新しいモデルを選びます。
 
 自分で作成することもできます。ソースを**OpenAI-compatible chat model (Ollama, LM Studio, llama.cpp)**(OpenAI互換チャットモデル)にしたDecisionアカウントを使い、チャット用のアカウントと同じアドレス(Ollamaなら例えば`http://localhost:11434/v1`)と、サーバーが使うモデル名を指定します。
 
-問い合わせ方は内蔵モデルと同じで、判定文ごとにはい・いいえの1語を求めます。サーバーが同時にいくつのリクエストを処理できるかMarinaraには分からないため、判定文は1つずつ送ります。アカウントの**Thinking**(推論)は常に**Auto**です。別のコンピューター上のサーバーには`PROVIDER_LOCAL_URLS_ENABLED`が必要です。[ローカルモデルやセルフホストモデルへの接続](local-self-hosted.md)を参照してください。
+問い合わせ方はSidecarと同じで、判定文ごとにはい・いいえの1語を求めます。サーバーが同時にいくつのリクエストを処理できるかMarinaraには分からないため、判定文は1つずつ送ります。アカウントの**Thinking**(推論)は常に**Auto**です。別のコンピューター上のサーバーには`PROVIDER_LOCAL_URLS_ENABLED`が必要です。[ローカルモデルやセルフホストモデルへの接続](local-self-hosted.md)を参照してください。
 
 ## Decisionアカウントの設定
 
 ホスト型のDecisionアカウントは、選択した最近のメッセージと判定文をサービスに送信し、料金が発生することがあります。Smart応答順では[キャラクター一覧](#what-the-model-sees)も送信します。
 
-1. **Library → Connections**(ライブラリー → 接続)を開き、**Add connection**(接続を追加)をクリックします。
+1. **Library → Connections**(ライブラリー → 接続)を開き、**New connection**(新しい接続)をクリックします。
 2. **Decision**(判断)タブで、**TypeSafe**または**Own decision server**(独自の判断サーバー)をクリックします。NanoGPTの場合は[NanoGPT経由](#through-nanogpt)を参照してください。OpenRouterまたはGoogle Geminiの場合は[OpenRouterまたはGoogle Gemini経由](#through-openrouter-or-google-gemini)を参照してください。
 3. **API key**(APIキー)を入力します。**Own decision server**の場合は**Server address**(サーバーのアドレス)を入力します。**Connect**(接続)をクリックします。ウィンドウが閉じ、Connectionsページに新しいアカウントが表示されます。
-4. **Defaults**(用途)ボックスの**Decision**をクリックし、新しいモデルを選びます。
+4. **Jobs**(用途)ページの**Decision**をクリックし、新しいモデルを選びます。
 5. テストするには、Connectionsページでモデルをクリックして**Edit model**(モデルの編集)を開き、**Provider tests**(プロバイダーのテスト)カードの**Test provider**(プロバイダーをテスト)をクリックします。**Own decision server**のモデルには、そこに**Test provider**ボタンがありません。代わりにアカウントの**⋯**をクリックし、**Edit account**(アカウントを編集)を選んで、**Test account**(アカウントをテスト)をクリックします。
 
 **Test provider**に成功すると、確率、回答にかかった時間、アカウントの制限時間が表示されます。**Test account**では、動作したかどうかと、かかった時間だけが表示されます。テストは少なくとも10秒待ちます。制限時間がそれより長い場合は、その制限時間の5秒後まで待ちます。回答が制限時間より長くかかった場合は、結果にその旨が表示されます。チャットでは、その回答は回答なしとして扱われます。
 
 うまくいかなかった場合は、[トラブルシューティング](#troubleshooting)を参照してください。
 
-Decisionモデルには、次の欄があります。パネルでモデルをクリックして**Edit model**(モデルの編集)を開くか、**Defaults**(用途)ボックスの**Decision**行にある歯車をクリックして、現在のDecisionモデルの**Decision settings**(判定の設定)を開きます。
+Decisionモデルには、次の欄があります。パネルでモデルをクリックして**Edit model**(モデルの編集)を開くか、現在のDecisionモデルの**Decision settings**(判定の設定)の歯車をクリックします。
 
 | 欄 | 内容 |
 | --- | --- |
@@ -158,7 +158,7 @@ TypeSafeは`https://api.typesafe.ai`に送信します。**Base URL**(ベースU
 
 NanoGPTにはJev Latestなどの独自の判定モデルがあり、NanoGPTのキーを使ってDecisions APIで回答します。一部はNanoGPTのサブスクリプションに含まれ、それ以外は残高から課金されます。
 
-1. 通常どおりNanoGPTを接続します。**Add**(追加)の**Decision**(判断)の種類のチップにも表示されます。
+1. 通常どおりNanoGPTを接続します。**New connection**(新しい接続)の**Decision**(判断)タブにも表示されます。
 2. **Found in NanoGPT — use it for:**(NanoGPTで利用可能 — 用途:)で**Decision**にチェックを入れます。Marinaraはプランに含まれる判定モデルを選び、Jev Latestを優先します。
 3. 別のモデルを選ぶには、NanoGPTアカウントの**⋯**、**Add model**(モデルを追加)、**Decision**タブの順にクリックします。判定モデルだけが並びます。サブスクリプションに含まれるものには**Plan**のピルが付きます。1つ選んで**Test decision**(判定をテスト)をクリックします。
 
@@ -178,7 +178,7 @@ OpenRouterアカウントでは、その下の**Chat models**(チャットモデ
 
 このバージョンより前に追加したアカウントでは、保存されたモデル一覧が判定モデルの登場前のものなので、最初は**Decision models**が表示されないことがあります。選択画面の更新ボタンをクリックするか、待ってください。Marinaraは保存されたモデル一覧を1日1回更新します。
 
-**Add**(追加)で作った単独の**OpenRouter**判定アカウントも引き続き使えます。自身のキーで同じAPIに問い合わせます。
+**New connection**(新しい接続)で作った単独の**OpenRouter**判定アカウントも引き続き使えます。自身のキーで同じAPIに問い合わせます。
 
 ホスト型サービスの中には、ときどき回答が1.5秒より遅くなるものがあり、判定が不規則に壊れているように見えます。数回テストし、最も遅い回答より長い制限時間に設定してください。プリセットの判定や、返信前に動くエージェントの起動質問など、返信前に問い合わせる判定文は、それぞれ最大でその時間だけ返信を遅らせることがあります。
 
@@ -204,7 +204,7 @@ OpenRouterアカウントでは、その下の**Chat models**(チャットモデ
 
 | 機能 | 場所 | 動作 |
 | --- | --- | --- |
-| **Picture check**(画像の確認) | **Chat Settings → Agents → Illustrator**(チャット設定 → エージェント → Illustrator) | Illustratorの新しい画像、天候別の画像、自撮り写真を1枚ずつ見て、依頼どおりに描かれているか確認します。自撮り写真はキャラクターのアバターとも比較します。**Make another if it doesn't match**(合っていなければもう1枚作る)は、合わない場合にもう1回描きます。**Always make two, keep the better**(常に2枚作り、よいほうを残す)は、2枚描いてより合うほうを残します。追加の画像1枚ごとに、画像生成の料金がもう1回分かかります。 |
+| **Picture check**(画像の確認) | **Chat settings → Agents → Illustrator**(チャット設定 → エージェント → Illustrator) | Illustratorの新しい画像、天候別の画像、自撮り写真を1枚ずつ見て、依頼どおりに描かれているか確認します。自撮り写真はキャラクターのアバターとも比較します。**Make another if it doesn't match**(合っていなければもう1枚作る)は、合わない場合にもう1回描きます。**Always make two, keep the better**(常に2枚作り、よいほうを残す)は、2枚描いてより合うほうを残します。追加の画像1枚ごとに、画像生成の料金がもう1回分かかります。 |
 | **Also check**(追加の確認) | **Picture check**の下 | `Kaelen has short red hair`のような独自の確認項目を、1行に1つ、最大6つまで指定します。画像に含めてはいけないものは、`not: The picture has writing or a watermark`のように、行頭に`not:`を付けてください。 |
 | **Skip a picture the newest one already shows**(最新の画像と同じ内容の画像を省く) | Illustratorカード | 描く前に、チャットの最新の画像とこれから描く内容を比較し、同じシーンになる場合は省きます。明示的に依頼した画像は、必ず作られます。 |
 | **Reuse a library background that looks like the place**(場所に合うライブラリーの背景を再利用) | Illustratorカード | ライブラリーに新しい場所と同じ名前の背景がない場合、共通の単語を持つ背景を最大4枚確認し、合うものを表示して新たには描きません。[手持ちの画像を再利用する](../media/scene-backgrounds.md#reusing-pictures-you-already-have)を参照してください。 |
@@ -295,7 +295,7 @@ Custom System Oneのアカウントの背後で自分で動かしているOpen-J
 
 | モデル | ダウンロード | 読み取れるもの | 言語 | 動作環境 |
 | --- | --- | --- | --- | --- |
-| **JevK5 4B** | 約2.7 GB | テキスト | 英語 | ほとんどのコンピューター。NVIDIA、AMD、Intel、Appleのグラフィックス、またはプロセッサーだけで動作します。内蔵モデルと同じランタイムを使います。 |
+| **JevK5 4B** | 約2.7 GB | テキスト | 英語 | ほとんどのコンピューター。NVIDIA、AMD、Intel、Appleのグラフィックス、またはプロセッサーだけで動作します。Sidecarと同じランタイムを使います。 |
 | **JevK5 2B** | 約2 GB | テキスト | 英語 | 4Bと同じです。プロセッサーや小型のグラフィックカードでは速く動きますが、精度は少し低くなります。 |
 | **Liquid d1 3B** | 約2.3 GB | テキスト、画像 | 日本語、中国語、韓国語、ドイツ語、スペイン語、ロシア語など16言語 | ほとんどのコンピューター。英語以外のチャットにおすすめです。個人と年間売上高1,000万ドル未満の企業は無料で使えます。 |
 | **Valen-Decision 1.5 4B** | 約5.8 GB | テキスト、画像 | 8言語で確認済み | 64ビットのIntelまたはAMDプロセッサーを搭載したLinux。プロセッサーだけで動作します。 |
@@ -311,10 +311,10 @@ Custom System Oneのアカウントの背後で自分で動かしているOpen-J
 
 ### インストール
 
-1. **Library → Connections**(ライブラリー → 接続)を開きます。**On this device**(このデバイス上)の下にある**Built-in model (decisions)**(判定用の内蔵モデル)をクリックします。**New connection → Built-in model**(新しい接続 → 内蔵モデル)からも開けます。
+1. **Library → Connections**(ライブラリー → 接続)を開きます。**On this device**(このデバイス上)の下にある**Decisions**(判断)をクリックします。見当たらない場合は、先に**… more on this device**(このデバイスでさらに…件)をクリックしてください。
 2. **Model**(モデル)のリストでモデルを選びます。その下に説明、**Answers**(回答の種類)と**Reads**(読み取れるもの)([モデルのページに表示される情報](#what-a-model-page-lists)を参照)、言語、ライセンスが表示されます。
 3. モデル名とサイズが表示された**Download**(ダウンロード)をクリックします。サイズ、ハードウェアの診断結果、ライセンスを確認してください。それまでは何もダウンロードされません。
-4. **Use for Decision**(判断に使う)をクリックするか、**Defaults**(用途)ボックスの**Decision**の行で**Built-in model (decisions)**を選びます。
+4. **Use for Decision**(判断に使う)をクリックするか、**Jobs**(用途)ページの**Decision**で**Built-in model (decisions)**を選びます。
 
 モデルを一度実行すると、そのページの**On this computer**(このコンピューターでの所要時間)に、チャット数ターン、画像1枚、対応モデルではクリップ1本にかかった時間も表示されます。自分のコンピューターでの測定時間なので、画像を要求すると判定文への回答がどれだけ遅くなるかがわかります。
 
@@ -354,5 +354,5 @@ Custom System Oneのアカウントの背後で自分で動かしているOpen-J
 - [カスタムエージェントの作成](../agents/custom-agents.md)
 - [条件付きプロンプト](../prompts/conditional-prompts.md)
 - [グループチャット](../chats/group-chats.md)
-- [内蔵モデルのセットアップ](local-model.md)
+- [Sidecarのセットアップ](local-model.md)
 - [AIプロバイダーへの接続](connecting-to-a-provider.md)

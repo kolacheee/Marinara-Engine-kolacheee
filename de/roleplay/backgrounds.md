@@ -34,12 +34,18 @@ Dein Bild zeigt das Schlafzimmer bei Tag, doch die Geschichte beginnt dort nacht
 
 Illustrators Bildverbindung malt das Bild ausgehend vom Original neu, auch bei einem Galeriebild, und der Chat zeigt die neue Variante. Sie wird in deiner Hintergrundbibliothek gespeichert, damit die Geschichte sie später ohne erneute Generierung verwenden kann. Gibt es die Variante schon, erscheint sie sofort. Die Bildverbindung muss von einem Bild ausgehen können.
 
+### Ein eigenes Bild als Version verwenden
+
+Keine Bildverbindung vorhanden, oder du hast das Nachtbild schon? Wähle wie oben **Wetter** und **Tageszeit**, klick dann auf **Version hochladen** und wähle die Datei. Marinara speichert sie unter dem Namen der Version neben dem Original und zeigt sie an. Die Geschichte wechselt immer dann zu ihr, wenn dieses Wetter oder diese Tageszeit eintritt, genau wie bei einer gemalten Version. Ein erneuter Upload für dasselbe Wetter und dieselbe Tageszeit ersetzt die bisherige Version.
+
+**Version erstellen** bleibt ausgegraut, wenn keine Bildverbindung Bilder neu malen kann; **Version hochladen** bleibt ausgegraut, bis du ein Wetter oder eine Tageszeit auswählst.
+
 ## Den Agenten Background wählen lassen
 
 Der Agent **Background** läuft nach jeder Antwort. Er liest die Szene und wählt aus all deinen Hintergründen das Bild, das am besten passt. Er wählt nur Bilder, die du schon hast; für neue Bilder nutzt du Illustrator.
 
-1. Öffne deinen Roleplay-Chat und öffne **Chat-Einstellungen** über die Schieberegler-Schaltfläche.
-2. Öffne **Agents** (Agenten) und schalte **Enable Agents** (Agenten aktivieren) ein.
+1. Öffne deinen Roleplay-Chat und dann **Chat-Einstellungen** (oben rechts).
+2. Öffne **Agents** (Agenten) und schalte **Agenten aktivieren** ein.
 3. Füge den Agenten **Background** hinzu.
 
 Der Hintergrund ändert sich jetzt von allein, wenn die Geschichte von Ort zu Ort zieht. Der Agent liest Text statt Bilder und wählt deshalb anhand der Bezeichnungen:
@@ -58,7 +64,7 @@ Wenn es nicht funktioniert hat: Hast du nur ein oder zwei Hintergründe, wählt 
 
 Nutze das, wenn ein Ort immer gleich aussehen soll: Johns Schlafzimmer zeigt immer `john-bedroom`, und dein eigenes Schlafzimmer zeigt immer `my-bedroom`. Wenn die Geschichte einen Ort mit festgelegtem Hintergrund erreicht, erscheint dessen Bild – unabhängig davon, was der Agent Background gewählt hätte.
 
-1. Öffne **Chat-Einstellungen** über die Schieberegler-Schaltfläche im Chat und öffne **Hintergrund**.
+1. Öffne **Chat-Einstellungen** (oben rechts) und dann **Hintergrund**.
 2. Klick unter **Pinned places** auf **Add place**.
 3. Klick auf das leere Bild und wähle den Hintergrund. Gib den Ort so ein, wie er in der Geschichte geschrieben wird, etwa `John's bedroom`.
 4. Optional: Füge darunter weitere Namen hinzu, die die Geschichte verwenden könnte, durch Kommas getrennt, etwa `John's room, the master bedroom`.

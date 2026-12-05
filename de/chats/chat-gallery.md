@@ -44,7 +44,6 @@ Du kannst ein generiertes Bild erneut erstellen, ohne die zugehörige Antwort ne
 
 Das neue Bild wird die gewählte Version in der Nachricht. Frühere Ergebnisse bleiben in einer Gallery-Kachel mit Versionsanzahl zusammen. Jede Version behält Prompt, negativen Prompt und weitere gespeicherte Generierungsdetails. Referenzbilder kommen erneut von den aktuellen Charakteravataren, gefolgt von den ursprünglich verwendeten Lorebook-Eintragsbildern. Stability AI, Arli AI, SD Web UI und Draw Things erhalten keine Eintragsbilder. Bei älteren Bildern fehlen manchmal negativer Prompt und Charakter-Prompts; der Editor weist darauf hin.
 
-<a id="image-versions"></a>
 ### Bildversionen
 
 Öffne ein gestapeltes Bild, um eine Version zu wählen. In einer Gallery wechseln Links-/Rechtspfeile, Pfeiltasten und horizontales Wischen zwischen Kacheln. Aus einer Chat-Nachricht geöffnet bleibst du im selben Stapel. Auf-/Ab-Steuerelemente, Pfeiltasten und vertikales Wischen auf dem Bild wechseln dessen Version. Zoome vorher heraus. Scrollen im Prompt wechselt keine Version.

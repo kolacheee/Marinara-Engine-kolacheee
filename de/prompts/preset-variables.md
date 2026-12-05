@@ -49,11 +49,11 @@ Die anderen Schaltflächen:
 
 ## Antworten nachträglich ändern
 
-In **Chat Settings** (Chat-Einstellungen) zeigt der Abschnitt **Prompt Preset** eine Stift-Schaltfläche, **Edit preset variables** (Preset-Variablen bearbeiten), wenn das gewählte Preset Variablen hat. Klick darauf, um das Fenster mit deiner aktuellen Auswahl erneut zu öffnen.
+In **Chat-Einstellungen** zeigt der Abschnitt **Prompt-Preset** eine Stift-Schaltfläche, **Preset-Variablen bearbeiten**, wenn das gewählte Preset Variablen hat. Klick darauf, um das Fenster mit deiner aktuellen Auswahl erneut zu öffnen.
 
 ## Namen, die keine Variablen sind
 
-Marinara löst zuerst eingebaute Makros wie `{{user}}` und `{{char}}` auf. Danach gleicht es jeden anderen Platzhalter `{{NAME}}` (Buchstaben, Ziffern und Unterstriche) mit deinen Preset-Variablen ab. Passt keine, probiert es die eigenen Variablen des Chats aus dem Abschnitt **Chat Variables** (Chat-Variablen) in **Chat Settings**. Haben beide denselben Namen, hat die Preset-Variable Vorrang. Kommt der Name in keiner der beiden vor, bleibt der Text genau so stehen, wie er eingegeben wurde, ohne Fehler. Siehe [Prompt-Makros](macros.md).
+Marinara löst zuerst eingebaute Makros wie `{{user}}` und `{{char}}` auf. Danach gleicht es jeden anderen Platzhalter `{{NAME}}` (Buchstaben, Ziffern und Unterstriche) mit deinen Preset-Variablen ab. Passt keine, probiert es die eigenen Variablen des Chats aus dem Abschnitt **Chat-Variablen** in **Chat-Einstellungen**. Haben beide denselben Namen, hat die Preset-Variable Vorrang. Kommt der Name in keiner der beiden vor, bleibt der Text genau so stehen, wie er eingegeben wurde, ohne Fehler. Siehe [Prompt-Makros](macros.md).
 
 ## Decision-Blöcke in Optionen
 

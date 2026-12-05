@@ -22,7 +22,7 @@ Potrzebne są:
 2. Karta graficzna z wystarczającą ilością pamięci VRAM (pamięci na karcie graficznej). Karta z 8 GB może wystarczyć do pierwszego testu w rozdzielczości 480p z jedną klatką kluczową.
 3. Edytowalny workflow `ltx-director-simple` albo równoważny graf LTX 2.3 obraz-do-wideo, który poprawnie kończy pracę w ComfyUI, oraz jego eksport w formacie API, `ltx-director-simple-api`.
 4. Konto do generowania obrazów w aplikacji Marinara Engine, które tworzy ilustracje pierwszej klatki.
-5. Agent **Storyboard**, pobrany z **Biblioteka → Agenci** i włączony w grze w **Chat Settings → Agents** (ustawienia czatu, agenci). Zobacz [Przewodnik po agencie Storyboard](storyboard.md).
+5. Agent **Storyboard**, pobrany z **Biblioteka → Agenci** i włączony w grze w **Ustawienia czatu → Agenci**. Zobacz [Przewodnik po agencie Storyboard](storyboard.md).
 
 Edytowalny workflow i jego eksport API to dwa różne pliki. Otwórz `ltx-director-simple` w ComfyUI, zainstaluj każdy węzeł niestandardowy, który ComfyUI Manager zgłasza jako brakujący, i przetestuj graf na miejscu. Do aplikacji Marinara Engine zaimportuj `ltx-director-simple-api`. Po każdej zmianie węzła lub modelu wyeksportuj graf ponownie w formacie API i podmień plik JSON zapisany na koncie w aplikacji Marinara Engine. Nie wklejaj do aplikacji Marinara Engine zwykłego workflow z edytora wizualnego.
 
@@ -95,7 +95,7 @@ Test połączenia oparty tylko na tekście nie sprawdzi symbolu `%reference_imag
 
 ## Konfiguracja czatu w trybie Game Mode
 
-Otwórz czat w trybie Game Mode, a potem **Chat Settings → Agents**. Najpierw włącz **Enable Agents** (włączenie agentów) i **Enable Storyboards** (włączenie storyboardów). Prezentacja Storyboard Optimized z kreatora nie włącza agenta.
+Otwórz czat w trybie Game Mode, a potem **Ustawienia czatu → Agenci**. Najpierw włącz **Włącz agentów** i **Włącz scenorysy**. Prezentacja Zoptymalizowany pod scenorys ze strony konfiguracji nie włącza agenta.
 
 ### Illustrator
 
@@ -103,8 +103,8 @@ Otwórz czat w trybie Game Mode, a potem **Chat Settings → Agents**. Najpierw 
 | --- | --- |
 | **Game Illustrator** | On |
 | **Image model** | **Krea 2** |
-| **Image Style** | **Z-Image Turbo Narrative** |
-| **Use Campaign Art Style** | Off |
+| **Styl obrazów** | **Z-Image Turbo Narrative** |
+| **Użyj stylu graficznego kampanii** | Off |
 | **Attach Card Appearance** | Off |
 | **Send Avatar References** | Off dla tego przetestowanego workflow |
 
@@ -127,22 +127,22 @@ Pierwsza klatka bardzo mocno wpływa na jakość animacji. Powinna pokazywać do
 
 | Ustawienie | Zalecana wartość początkowa |
 | --- | --- |
-| **Automatic Storyboard Illustrations** | On |
-| **Automatic Storyboard Animations** | On |
-| **Use NovelAI Character Prompts** | Off |
-| **Keyframes per Turn** | Zwykle 3. W pierwszym teście na karcie z 8 GB pamięci VRAM zacznij od 1. |
-| **Animation Clip Duration** | 5 sekund |
+| **Automatyczne ilustracje scenorysu** | On |
+| **Automatyczne animacje scenorysu** | On |
+| **Używaj promptów postaci NovelAI** | Off |
+| **Klatki kluczowe na turę** | Zwykle 3. W pierwszym teście na karcie z 8 GB pamięci VRAM zacznij od 1. |
+| **Długość klipu animacji** | 5 sekund |
 | **Viewer Display** | Floating na czas testów |
 | **Illustration Planner** | **Still Keyframes** (wariant zapasowy dla tur bez wideo) |
 | **Animation Planner** | **LTX Simple Image-to-Video** |
-| **Use Storyboard Template** | On |
+| **Użyj szablonu scenorysu** | On |
 | **Storyboard Illustration Prompt** | **Storyboard First Frame** |
 | **Storyboard Video Prompt** | **Narration Passthrough** |
 
 - **LTX Simple Image-to-Video** to zalecany planer. Planuje jedną pierwszą klatkę gotową do animacji i jeden bezpośredni prompt ruchu długości od 4 do 8 zdań, z jedną główną akcją, jednym zachowaniem kamery, powściągliwym ruchem wokół niej oraz pasującym dźwiękiem albo krótkim dialogiem.
 - **LTX Director Storyboard** to opcja zaawansowana z bardziej szczegółową reżyserią uwzględniającą czas trwania i z zasadami ciągłości. Wypróbuj ją, gdy prosta ścieżka działa już stabilnie albo gdy dłuższy klip potrzebuje więcej powiązanych faz. Oba planery korzystają z tej samej umowy opartej na `%prompt%`.
 - Przy włączonych animacjach **LTX Simple Image-to-Video** przygotowuje oba wyjścia: `imagePrompt` dla Krea i `narrationBeat` dla LTX. **Still Keyframes** służy tylko turom bez wideo.
-- **Storyboard First Frame** wysyła do Krea pełną scenę pierwszej klatki w języku naturalnym, przygotowaną przez planera, bez tytułu klatki kluczowej, etykiet promptu, powtórzonych opisów wyglądu ani wytycznych artystycznych kampanii. Zostaw **Use Storyboard Template** włączone, żeby to ustawienie zadziałało.
+- **Storyboard First Frame** wysyła do Krea pełną scenę pierwszej klatki w języku naturalnym, przygotowaną przez planera, bez tytułu klatki kluczowej, etykiet promptu, powtórzonych opisów wyglądu ani wytycznych artystycznych kampanii. Zostaw **Użyj szablonu scenorysu** włączone, żeby to ustawienie zadziałało.
 - **Narration Passthrough** przekazuje gotowy `narrationBeat` planera przez umowę promptu wideo, bez kolejnego streszczenia sceny.
 
 Każda klatka kluczowa uruchamia jedno zadanie obrazu w Krea i jedno lokalne zadanie wideo w LTX, więc trzy klatki kluczowe to trzy renderowania obrazów i trzy renderowania wideo.
@@ -151,13 +151,13 @@ Każda klatka kluczowa uruchamia jedno zadanie obrazu w Krea i jedno lokalne zad
 
 Weź zakończoną turę GM z jedną wyraźną akcją wizualną, na przykład otwarciem drzwi, spojrzeniem w stronę dźwięku albo jedną krótką wypowiedzią.
 
-1. Najszybciej sprawdzisz działanie przy małej pamięci VRAM, ustawiając **Keyframes per Turn** na 1 i zostawiając **Animation Clip Duration** na 5 sekundach.
+1. Najszybciej sprawdzisz działanie przy małej pamięci VRAM, ustawiając **Klatki kluczowe na turę** na 1 i zostawiając **Długość klipu animacji** na 5 sekundach.
 2. Oba automatyczne ustawienia storyboardu włącz po zakończeniu tury GM.
-3. Otwórz **Chat Settings → Gallery** (ustawienia czatu, galeria) i wybierz **Create storyboard** (utworzenie storyboardu). Uruchamia to pełną ścieżkę ilustracji i animacji bez czekania na kolejną turę.
+3. Otwórz **Ustawienia czatu → Galeria** i wybierz **Create storyboard** (utworzenie storyboardu). Uruchamia to pełną ścieżkę ilustracji i animacji bez czekania na kolejną turę.
 4. Jeśli przeglądanie promptów jest włączone, sprawdź prompt pierwszej klatki przed wysłaniem.
 5. Sprawdź, czy pierwsza klatka daje fizycznie sensowną pozycję wyjściową.
 6. Poczekaj na renderowanie pierwszej klatki, a potem na klip z ComfyUI.
-7. Gdy ręczna ścieżka działa, przywróć **Keyframes per Turn** na 3 i zostaw oba automatyczne ustawienia włączone.
+7. Gdy ręczna ścieżka działa, przywróć **Klatki kluczowe na turę** na 3 i zostaw oba automatyczne ustawienia włączone.
 
 Na czas konfiguracji korzystaj z podglądu **Floating** (pływający), żeby obejrzeć każdy obraz i klip. Później przełącz się na **Background** (tło), jeśli chcesz, żeby materiały storyboardu pojawiały się w scenie gry.
 
@@ -193,7 +193,7 @@ Workflow API nie odpowiada zainstalowanemu grafowi. Poszukaj usuniętego węzła
 
 ### Obrazy powstają, ale wideo nie
 
-Sprawdź **Automatic Storyboard Animations** oraz **Video model** w trybie Game Mode. Animacje wymagają zarówno ilustracji pierwszej klatki, jak i wybranego konta wideo.
+Sprawdź **Automatyczne animacje scenorysu** oraz **Video model** w trybie Game Mode. Animacje wymagają zarówno ilustracji pierwszej klatki, jak i wybranego konta wideo.
 
 ### LTX nie dostaje obrazu początkowego
 

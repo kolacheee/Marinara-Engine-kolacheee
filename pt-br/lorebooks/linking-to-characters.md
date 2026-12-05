@@ -24,7 +24,7 @@ O editor de personagem e o editor de persona têm, os dois, uma aba **Lorebook**
 
 ## Atribuir um lorebook existente
 
-Antes de começar: o seletor lista só os lorebooks cujo **Category** (categoria) é **Character**, inclusive para personas. Se faltar um lorebook, abra-o, defina **Category** como **Character** na aba **Overview** (visão geral) e tente de novo.
+Antes de começar: o seletor lista apenas lorebooks cuja **Categoria** é **Personagem**, inclusive para personas. Se um lorebook não aparecer, abra-o, defina **Categoria** como **Personagem** em **Configurações do lorebook** (a aba **Visão geral** no layout clássico), salve e tente de novo.
 
 1. Na aba **Lorebook**, clique em **Assign Lorebook**.
 2. Digite parte do nome na caixa de busca.
@@ -59,24 +59,25 @@ Um selo **Embedded** aparece na linha, e as entradas passam a ser exportadas com
 
 Um card comporta um lorebook embutido. Se ele já tiver um, **Embed into card** fica desativado, e a dica do botão pede que você remova primeiro o lorebook embutido atual.
 
-Depois de editar o lorebook vinculado, clique em **Refresh** (atualizar) na linha dele para regravar a cópia embutida com as entradas atuais.
+As alterações que você salva no lorebook vinculado chegam à cópia do card automaticamente. **Atualizar card a partir da biblioteca**, na linha dele, copia as entradas atuais para o card de novo, por exemplo, depois de uma alteração feita fora do editor.
 
 ### Gerenciar um lorebook embutido
 
 Quando um card tem um lorebook embutido, estes controles aparecem abaixo da lista de atribuídos, com uma lista somente leitura das entradas dele.
 
-- **Import Embedded Lorebook** (importar o lorebook embutido) transforma as entradas do card em um lorebook normal na sua biblioteca, vinculado de volta ao personagem. Quando já existe uma cópia vinculada, o botão mostra **Reimport Embedded Lorebook**.
-- **Edit Embedded Lorebook** (editar o lorebook embutido) abre esse lorebook vinculado. As suas edições são sincronizadas de volta com a cópia do card.
+- **Importar o lorebook embutido** transforma as entradas do card em um lorebook normal da biblioteca, vinculado ao personagem. Quando já existe uma cópia vinculada, o botão passa a mostrar **Sobrescrever a cópia da biblioteca com a do card**: ele substitui as entradas do lorebook da biblioteca pelas do card.
+- **Editar lorebook** abre esse lorebook vinculado. Suas alterações são sincronizadas com a cópia do card.
+- Uma linha abaixo dos botões informa em qual direção cada um copia.
 - **Remove from card** (remover do card) exclui a cópia embutida. Um lorebook vinculado à parte continua intacto.
 
 Muitos cards importados de outras ferramentas chegam com um lorebook embutido. Clique em **Import Embedded Lorebook** para ter uma versão editável.
 
-## A seção Lorebooks em Chat Settings
+## A seção Lorebooks em Configurações do chat
 
 Cada chat tem os próprios controles de lorebook.
 
 1. Abra um chat.
-2. Abra **Chat Settings** (configurações do chat).
+2. Abra **Configurações do chat**.
 3. Encontre a seção **Lorebooks**. Um selo mostra quantos lorebooks estão ativos.
 
 Cada lorebook ativo tem um selo que diz por que ele está ligado.
@@ -90,14 +91,14 @@ Cada lorebook ativo tem um selo que diz por que ele está ligado.
 
 Você pode mudar o que fica ativo só neste chat.
 
-- **Add Lorebook** (adicionar um lorebook) adiciona um lorebook a este chat. Ele mostra o selo **Chat**.
+- **Adicionar um lorebook** adiciona um lorebook a este chat. Ele mostra o selo **Chat**.
 - O ícone de lixeira (**Remove from chat**) remove um lorebook que você adicionou.
 - O ícone de olho cortado (**Disable in this chat**) esconde aqui um lorebook automático, sem desfazer o vínculo. Ele passa a mostrar o nome riscado e o selo **Disabled**.
 - O ícone de olho (**Enable in this chat**) o liga de novo.
 
-### Lorebook Token Budget
+### Orçamento de tokens do lorebook
 
-**Lorebook Token Budget** limita quantos tokens de texto de lorebook este chat pode acrescentar. O padrão é 8192, e 0 significa sem limite. Ele vale por cima do **Token Budget** próprio de cada lorebook. Veja [Orçamento de tokens e recursão em lorebooks](token-budgets.md).
+**Orçamento de tokens do lorebook** limita quantos tokens de texto de lorebook este chat pode acrescentar. O padrão é 8192, e 0 significa sem limite. Ele vale por cima do **Token Budget** próprio de cada lorebook. Veja [Orçamento de tokens e recursão em lorebooks](token-budgets.md).
 
 ## Guias relacionados
 

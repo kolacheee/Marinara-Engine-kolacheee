@@ -9,7 +9,7 @@
 1. 点一下消息（在电脑上把鼠标指向它），调出消息操作栏。
 2. 点击 **Branch from here**(从这里分支)，图标是一个小的分叉符号。
 
-Marinara 会把截至这条消息（含这条）的聊天复制成一个名为 **New Branch** 的新分支。之后可以改名。
+Marinara 会把从开头到这条消息（包含这条消息）的聊天复制到一个新分支里。在你改名之前，它显示为聊天名称加分支编号，例如 **Wren · 分支 3**。编号会一直跟着这个分支：删除其他分支不会让剩余分支重新编号，新分支也不会复用已删除分支的编号。
 
 新分支：
 
@@ -25,7 +25,7 @@ Marinara 会把截至这条消息（含这条）的聊天复制成一个名为 *
 
 ## Chat Branches 区域
 
-打开 **Chat Settings**(聊天设置)，展开 **Chat Name**(聊天名称) 下方的 **Chat Branches**。它的标题显示分支数量。在电脑上可以把它弹出为独立窗口。见[聊天设置](chat-settings.md#popping-a-section-out-into-its-own-window)。
+打开 **Chat settings**(聊天设置)，展开 **Chat name**(聊天名称) 下方的 **Chat Branches**。它的标题显示分支数量。在电脑上可以把它弹出为独立窗口。见[聊天设置](chat-settings.md#popping-a-section-out-into-its-own-window)。
 
 这个区域列出这个聊天的每个分支，你正在看的排在最前面。每行显示显示名称和最近更新时间。点击某一行就会切换到那个分支。
 

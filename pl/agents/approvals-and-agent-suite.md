@@ -4,16 +4,16 @@ Agenci mogą zapisywać dane w twoim czacie: wpisy lorebooków, podsumowania i z
 
 ## Sprawdzanie zapisów agentów przed zapisem
 
-Domyślnie część zapisów agentów zapisuje się sama. Przełącznik **Review Agent Outputs** (przeglądanie wyników agentów) sprawia, że każdy z nich czeka na twoją zgodę.
+Domyślnie część zapisów agentów zapisuje się sama. Przełącznik **Przeglądaj wyniki agentów** sprawia, że każdy z nich czeka na twoją zgodę.
 
-1. Otwórz czat i kliknij **Chat Settings** (ustawienia czatu).
+1. Otwórz czat i kliknij **Ustawienia czatu**.
 2. Przewiń do sekcji **Agents**.
 3. W czacie Roleplay otwórz **Trackers Control** (sterowanie trackerami). W trybie Game Mode pomiń ten krok.
-4. Włącz **Review Agent Outputs**.
+4. Włącz **Przeglądaj wyniki agentów**.
 
 Kiedy przełącznik jest włączony, aktualizacje lorebooków, aktualizacje podsumowań i inne wyniki agentów zapisujących dane, które podlegają sprawdzeniu, czekają na ciebie. Kiedy jest wyłączony, aktualizacje lorebooków i podsumowań mogą zapisywać się automatycznie.
 
-Zmiany w karcie postaci zawsze najpierw wymagają twojej zgody, nawet przy wyłączonym **Review Agent Outputs**. Tego zabezpieczenia nie da się wyłączyć.
+Zmiany w karcie postaci zawsze najpierw wymagają twojej zgody, nawet przy wyłączonym **Przeglądaj wyniki agentów**. Tego zabezpieczenia nie da się wyłączyć.
 
 ### Sprawdzanie aktualizacji lorebooka lub podsumowania
 
@@ -43,7 +43,7 @@ Jeśli karta zmieniła się po tym, jak agent przygotował propozycję, zmiana z
 
 **Agent Suite** pokazuje wszystko, co zapisali agenci w tym czacie: dane trackerów, takie jak bieżąca scena, obecne postacie i statystyki persony, oraz zapisane wyniki własnych agentów. Użyj go, żeby poprawić błędne imię, złą wartość statystyki albo pogmatwany tekst.
 
-1. Otwórz **Chat Settings** i przewiń do sekcji **Agents**.
+1. Otwórz **Ustawienia czatu** i przewiń do sekcji **Agents**.
 2. Kliknij **Agent Suite**.
 3. Wybierz agenta z listy po lewej.
 

@@ -19,8 +19,6 @@ Auf dem Bildschirm erscheinen Sprites im Roleplay Mode und im Game Mode, nicht i
 
 Die Abschnitte unten behandeln **Facial Expressions** und **Full-body**. **Clips** gehört zur Anruffunktion. Siehe [Audio- und Videoanrufe in Conversation](../conversation/calls.md).
 
-<a id="upload-your-own-sprites"></a>
-
 ## Eigene Sprites hochladen
 
 Du kannst PNG-, JPEG-, GIF-, WebP-, AVIF- und SVG-Bilder hochladen. Transparente PNG-Dateien sehen am besten aus, weil die leere Fläche rund um den Charakter durchsichtig bleibt. Ein ungültiges Ersatzbild wird abgelehnt, und das gespeicherte Sprite bleibt erhalten.
@@ -32,7 +30,7 @@ Du kannst PNG-, JPEG-, GIF-, WebP-, AVIF- und SVG-Bilder hochladen. Transparente
 3. Klick auf **Upload images** (Bilder hochladen), öffne deinen Ordner und wähl die Bilder darin aus. Du kannst mehrere auf einmal auswählen.
 4. Klick im Dialogfenster **Import images** (Bilder importieren) auf **Import** (Importieren). Mit **Cancel** (Abbrechen) wird nichts hinzugefügt.
 
-Jeder Dateiname wird zum Namen des Sprites (seiner Bezeichnung). Umbenennen kannst du ein Sprite später, indem du es öffnest. Die neuen Sprites erscheinen im Raster, außerhalb aller Ordner. Unterordner werden nicht durchsucht. Mit **New folder** (Neuer Ordner) sortierst du die importierten Sprites in Ordner.
+Jeder Dateiname wird zum Namen des Sprites (seiner Bezeichnung). Ein vorangestellter Charaktername wird weggelassen: `wren-happy.png` oder `Wren_happy.png` wird bei Wren zu `happy`, wie es bei Sprite-Paketen oft üblich ist. **Bilder importieren** listet jede Datei mit ihrem künftigen Namen auf, damit du abbrechen kannst, bevor ein falscher Name übernommen wird. Umbenennen kannst du ein Sprite später, indem du es öffnest. Die neuen Sprites erscheinen im Raster, außerhalb aller Ordner. Unterordner werden nicht durchsucht. Mit **New folder** (Neuer Ordner) sortierst du die importierten Sprites in Ordner.
 
 Im Persona-Editor nutzt du für ein einzelnes Sprite das Namensfeld unter **Add Sprite** (Sprite hinzufügen) und die Schaltfläche **Upload** (Hochladen).
 
@@ -44,7 +42,7 @@ Einen ganzen Ordner hochladen kannst du im Persona-Editor. Für Charaktere nutzt
 2. Klick im Bereich **Add Sprite** auf **Upload Folder** (Ordner hochladen).
 3. Wähl den Ordner mit deinen Bildern aus.
 
-Jeder Dateiname wird ohne Endung zum Sprite-Namen. Eine Fortschrittszeile meldet „Uploading X/Y sprites“. Unterordner werden zu optionalen Sprite-Ordnern. Eine `catalog.json` aus einem Export stellt außerdem Ordner und bearbeitete Namen wieder her. Ein fehlerhafter Ordnereintrag wird gemeldet, während verwendbare Bilder trotzdem importiert werden.
+Jeder Dateiname wird ohne Endung und ohne den vorangestellten Namen der Persona zum Sprite-Namen. Eine Fortschrittszeile meldet „Uploading X/Y sprites“. Unterordner werden zu optionalen Sprite-Ordnern. Eine `catalog.json` aus einem Export stellt außerdem Ordner und bearbeitete Namen wieder her. Ein fehlerhafter Ordnereintrag wird gemeldet, während verwendbare Bilder trotzdem importiert werden.
 
 Wenn es nicht funktioniert hat: Ein fehlgeschlagener oder unvollständiger Import meldet den Fehler, statt einen Erfolg mit null Bildern anzuzeigen. Prüf die Dateitypen oben.
 
@@ -58,11 +56,9 @@ Wenn es nicht funktioniert hat: Ein fehlgeschlagener oder unvollständiger Impor
 
 Die Expression Engine sieht sowohl den Gesichtsausdruck (`happy`) als auch den vollständigen Namen (`happy_pajamas`). Passt kein Sprite zu allen Wörtern, fällt zuerst das letzte Wort weg. Fehlt also ein Sprite `happy_pajamas_wounded`, wird `happy_pajamas` verwendet und danach irgendein Sprite für happy.
 
-<a id="how-sprites-show-up-in-your-chat"></a>
-
 ## Wie Sprites im Chat erscheinen
 
-Wann und wie Sprites erscheinen, legst du in den Einstellungen des Chats fest, nicht im Charakter-Editor.
+Wann und wie Sprites erscheinen, legst du in den Einstellungen des Chats fest. Die Seite **Sprites** im Charakter-Editor bietet eine Abkürzung: Sobald ein Charakter Sprites hat, listet der Bereich **In Chats anzeigen** seine letzten Roleplay-Chats auf. Bei einem Chat, der die Sprites bereits anzeigt, steht **Wird angezeigt**. **In diesem Chat anzeigen** öffnet diesen Chat mit der Einrichtung **Expression Engine hinzufügen**. Dort sind alle Charaktere im Chat, die Sprites haben, bereits als Sprite-Besitzer angehakt. Nichts ändert sich, bis du dort auf Hinzufügen klickst. Ist Expression Engine noch nicht installiert, bietet der Bereich stattdessen **Expression Engine holen** an.
 
 ### Roleplay Mode
 
@@ -74,7 +70,9 @@ Damit Sprites erscheinen, muss alles Folgende zutreffen:
 - Mindestens ein Charakter oder die Persona ist als Sprite-Besitzer ausgewählt.
 - Mindestens eine Sprite-Quelle ist eingeschaltet.
 
-Öffne **Chat Settings → Agents** (Chat-Einstellungen → Agenten) und such die Karte **Expression Engine**:
+Suchst du in den Chat-Einstellungen nach einer Sprite-Einstellung wie Expression Avatars und fehlt dem Chat die Engine, wird das angezeigt und **Expression Engine hinzufügen** angeboten (oder **Expression Engine herunterladen**, wenn sie nicht installiert ist).
+
+Öffne **Chat-Einstellungen → Agenten** und such die Karte **Expression Engine**:
 
 - **Sprite Source** (Sprite-Quelle) ist **Expressions**, **Full-body** oder beides. Standardmäßig sind beide an, und mindestens eine muss an bleiben.
 - **Expression Avatars** ersetzt den kleinen Avatar an der Nachricht durch das passende Gesichtsausdruck-Sprite. Standardmäßig aus und nur im Roleplay verfügbar.
@@ -84,14 +82,18 @@ Damit Sprites erscheinen, muss alles Folgende zutreffen:
 
 Im Game Mode erscheint automatisch ein Ganzkörper-Sprite für den Charakter, der gerade spricht oder kämpft. Die Expression Engine brauchst du dafür nicht, nur Ganzkörper-Sprites für diesen Charakter. Siehe [Game Mode: Erste Schritte](../game/getting-started.md).
 
+### Wo Sprites stehen
+
+In einem Roleplay-Chat (außerhalb von Visual Novel) stehen Sprites in einer eigenen Spalte auf ihrer Seite des Chats, zwischen der oberen Leiste und dem Eingabefeld. Die Nachrichten lassen diese Spalte frei, sodass ein Sprite nie über oder hinter Nachrichtentext gezeichnet wird. Am Computer ist die Spalte breit; auf einem Tablet oder Handy ist sie schmaler und die Sprites sind kleiner. Sind Charaktere unterschiedlichen Seiten zugewiesen, bekommt jede Seite eine Spalte. In Visual Novel stehen die Sprites wie bisher auf der gesamten Szene.
+
 ### Sprites verschieben und skalieren
 
 Sobald ein Sprite-Besitzer eingeschaltet ist, zeigt die Karte **Expression Engine** den Bereich **Sprite Layout** (Sprite-Anordnung).
 
-1. Klick auf **Arrange** (Anordnen) und zieh dann jedes Sprite an die gewünschte Stelle.
+1. Klick auf **Anordnen** und zieh dann jedes Sprite an die gewünschte Stelle. Außerhalb von Visual Novel bewegt sich ein Sprite innerhalb seiner Spalte.
 2. Klick auf **Done** (Fertig).
 
-**Reset** (Zurücksetzen) verwirft deine Positionen und kehrt zur automatischen Anordnung zurück. **Default Side** ist **Left** oder **Right** und steht anfangs auf Left. Ein Wechsel spiegelt deine aktuelle Anordnung. Mit **Apply to** legst du die Anordnung für alle Charaktere oder für einen einzelnen fest.
+**Reset** (Zurücksetzen) verwirft deine Positionen und kehrt zur automatischen Anordnung zurück. **Standardseite** ist **Left** oder **Right** und steht anfangs auf Left. Ein Wechsel spiegelt deine aktuelle Anordnung. Mit **Apply to** legst du die Anordnung für alle Charaktere oder für einen einzelnen fest.
 
 Vier Regler bestimmen Größe und Durchsichtigkeit. **Expression Size** und **Full-body Size** reichen von 5 % bis 200 %. **Expression Opacity** und **Full-body Opacity** reichen von 0 % bis 100 %. Größe und Deckkraft stehen anfangs auf 100 %.
 

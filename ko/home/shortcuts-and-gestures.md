@@ -1,31 +1,36 @@
 # 키보드 단축키와 터치 제스처
 
-Marinara는 컴퓨터에서 키보드, 휴대폰과 태블릿에서 스와이프·당기기를 지원합니다. 이 가이드와 **설정 › 단축키**에 모두 나옵니다. 입력 칸에서 쓰는 중이 아니라면 어디서든 <kbd>?</kbd>로 엽니다.
+Marinara는 컴퓨터에서 키보드, 휴대폰과 태블릿에서 스와이프·당기기를 지원합니다. 이 가이드와 **설정 › 단축키**에 모두 나옵니다. 입력 칸에서 쓰는 중이 아니라면 어디서든 <kbd>?</kbd>로 엽니다. 태블릿에서는 키보드(또는 트랙패드나 마우스)를 연결하면 단축키 탭이 표시됩니다. 그 전에는 **Settings › General**(설정 › 일반) 맨 아래에 터치 제스처가 있습니다.
 
-Mac에서는 별도 안내가 없으면 <kbd>Ctrl</kbd>는 <kbd>⌘</kbd>, <kbd>Alt</kbd>는 <kbd>⌥</kbd>(Option)입니다.
+Mac에서는 별도 안내가 없으면 <kbd>Ctrl</kbd>는 <kbd>⌘</kbd>, <kbd>Alt</kbd>는 <kbd>⌥</kbd>(Option)입니다. Mac이나 iPad에서도 입력 칸에서 쓰는 중이 아니면 <kbd>Ctrl</kbd>로 검색(<kbd>⌘</kbd>+<kbd>K</kbd>)과 Professor Mari 채팅(<kbd>⌘</kbd>+<kbd>J</kbd>)을 열 수 있습니다.
 
 <a id="going-back-and-forward"></a>
+
 ## 뒤로 가기와 앞으로 가기
 
 브라우저처럼 채팅, 캐릭터, 로어북, 프리셋, Library 섹션, Docs, Professor Mari, Home 방문을 기억해 뒤로 갔다 다시 앞으로 갈 수 있습니다.
 
-- **컴퓨터:** 왼쪽 위 로고 옆 **←**, **→**, <kbd>Alt</kbd>+<kbd>←</kbd>과 <kbd>Alt</kbd>+<kbd>→</kbd>(Mac은 <kbd>⌘</kbd>+<kbd>[</kbd>와 <kbd>⌘</kbd>+<kbd>]</kbd>), 또는 마우스 옆 버튼을 쓰세요.
+- **컴퓨터:** 왼쪽 위 로고 옆 **←**, **→**, <kbd>Alt</kbd>+<kbd>←</kbd>과 <kbd>Alt</kbd>+<kbd>→</kbd>(Mac은 <kbd>⌘</kbd>+<kbd>[</kbd>와 <kbd>⌘</kbd>+<kbd>]</kbd>), 브라우저의 뒤로·앞으로 버튼이나 마우스 옆 버튼을 쓰세요. 맨 위의 창이나 대화 상자가 먼저 닫힙니다.
 - **휴대폰·태블릿:** 왼쪽 가장자리에서 안으로 밀거나 브라우저·Android 뒤로를 쓰세요. 메뉴, 시트, 채팅 설정, 편집기, Library 페이지, Home 순으로 위에 있는 것을 닫습니다.
 
 알아둘 점:
 
 - 뒤로 간 뒤 새 페이지를 열면 브라우저처럼 앞으로 갈 기록을 버립니다.
 - 닫은 탭의 페이지는 건너뜁니다.
-- 돌아갈 곳이 없으면 화살표가 회색이고 키와 마우스는 브라우저 기본 동작을 합니다.
+- 돌아갈 곳이 없으면 화살표가 회색이고 키와 마우스 버튼, 브라우저의 뒤로 버튼은 브라우저 기본 동작을 합니다(Marinara를 나갑니다).
 - 미저장 편집은 탭 전환처럼 원래 탭에 남습니다([탭, 분할 보기, 미저장 변경](tabs-and-drafts.md) 참고).
 
 <a id="keyboard-shortcuts"></a>
+
 ## 키보드 단축키
 
 <a id="moving-around"></a>
+
 ### 이동
 
-컴퓨터나 키보드를 연결한 가로 태블릿에서 됩니다.
+컴퓨터나 키보드를 연결한 태블릿에서 가로·세로 방향에 관계없이 사용할 수 있습니다. 메시지 입력란이나 다른 입력란에서 쓰는 중에도 탭 단축키가 작동합니다. 다만 Mac에서는 입력란의 <kbd>⌥</kbd>가 기호를 입력하므로 예외입니다. 휴대폰이나 세로로 든 태블릿에서는 <kbd>Alt</kbd>+<kbd>←</kbd>가 왼쪽 가장자리에서 안으로 스와이프할 때처럼 맨 위에 있는 것을 닫습니다.
+
+키보드(검색, 탭 단축키, 뒤로)로 채팅이나 Professor Mari를 열면 바로 메시지 입력란에 입력할 수 있습니다. 다른 페이지가 열리면 제목에 키보드 초점이 놓이므로 <kbd>Tab</kbd>을 누르면 페이지 위쪽부터 이동합니다.
 
 | 단축키 | 동작 |
 | ----------------------------------------------------------------------------------- | ------------------------------------- |
@@ -36,24 +41,26 @@ Mac에서는 별도 안내가 없으면 <kbd>Ctrl</kbd>는 <kbd>⌘</kbd>, <kbd>
 | <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>1</kbd> ~ <kbd>8</kbd>                        | 왼쪽부터 센 탭으로 |
 | <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>9</kbd>                                        | 마지막 탭으로 |
 | <kbd>Alt</kbd>+<kbd>W</kbd>                                                         | 표시 탭 닫기 |
-| <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>T</kbd>                                       | 마지막 닫은 탭 다시 열기 |
+| <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>T</kbd>                                       | 마지막 닫은 탭을 원래 자리에서 다시 열기 |
 
 브라우저가 <kbd>Ctrl</kbd>+<kbd>Tab</kbd>, <kbd>Ctrl</kbd>+<kbd>W</kbd>, <kbd>Ctrl</kbd>+<kbd>1</kbd>~<kbd>9</kbd>을 쓰므로 탭은 <kbd>Alt</kbd>+<kbd>Shift</kbd>를 씁니다. Linux의 Chrome·Firefox는 <kbd>Alt</kbd>+<kbd>1</kbd>~<kbd>9</kbd>도 씁니다. <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>T</kbd>는 Firefox나 설치 앱에서만 Marinara로 오며, 그 외에는 탭 우클릭의 **닫은 탭 다시 열기**을 쓰세요.
 
 <a id="everywhere"></a>
+
 ### 어디서나
 
 | 단축키 | 동작 |
 | ------------------------------------------ | ------------------------------------------------------------------------------ |
 | <kbd>Ctrl</kbd>+<kbd>K</kbd>               | Search 열기·닫기 |
 | <kbd>Ctrl</kbd>+<kbd>J</kbd>               | Professor Mari 열기(Windows/Linux, 입력 중 제외) |
-| <kbd>↑</kbd> <kbd>↓</kbd> <kbd>Enter</kbd> | 검색 결과 이동·열기 |
+| <kbd>↑</kbd> <kbd>↓</kbd> <kbd>Enter</kbd> | 검색 결과 이동·열기(스위치가 자동으로 선택되지는 않습니다) |
 | <kbd>Tab</kbd>                             | 검색 자동 완성 수락 |
 | <kbd>Alt</kbd>+<kbd>M</kbd>                | 입력창 모델 선택 열기 |
 | <kbd>?</kbd>                               | **설정 › 단축키** 열기(입력 중 제외) |
 | <kbd>Esc</kbd>                             | 메뉴·팝오버·대화상자 닫기 |
 
 <a id="message-box"></a>
+
 ### 메시지 입력창
 
 | 단축키 | 동작 |
@@ -61,20 +68,26 @@ Mac에서는 별도 안내가 없으면 <kbd>Ctrl</kbd>는 <kbd>⌘</kbd>, <kbd>
 | <kbd>Enter</kbd>                                                   | 보내기(모드 Send on Enter 켜짐) |
 | <kbd>Shift</kbd>+<kbd>Enter</kbd>                                  | Enter 전송 시 줄바꿈 |
 | <kbd>Ctrl</kbd>+<kbd>Enter</kbd>                                   | Send on Enter 꺼짐일 때 보내기 |
-| <kbd>↑</kbd>                                                       | 빈 입력창에서 마지막 내 메시지 편집(**위쪽 화살표로 마지막 메시지 편집** 필요) |
+| <kbd>↑</kbd> | 빈 입력란에서 사용자 또는 AI의 마지막 메시지 편집(**Up Arrow edits last message**(위쪽 화살표로 마지막 메시지 편집) 필요) |
+| <kbd>Ctrl</kbd>+<kbd>↑</kbd> | 빈 입력란에서 내 마지막 메시지 편집(**Up Arrow edits last message** 필요, Mac에서도 <kbd>Ctrl</kbd>) |
 | <kbd>↑</kbd> <kbd>↓</kbd>, then <kbd>Tab</kbd> 또는 <kbd>Enter</kbd> | /명령, @멘션, :emoji: 제안 이동·수락 |
 
 <a id="messages"></a>
+
 ### 메시지
 
 | 단축키 | 동작 |
-| -------------------------------- | ----------------------------------------------------------------------------------- |
-| <kbd>←</kbd> <kbd>→</kbd>        | 최신 메시지의 이전·다음 답장(**직관적인 스와이프 탐색** 필요) |
+| -------------------------------- | --------------------------------------------------------------------------------------------- |
+| <kbd>↑</kbd> <kbd>↓</kbd> | 메시지나 그 버튼 중 하나에 초점이 있을 때 이전 또는 다음 메시지로 이동 |
+| <kbd>Home</kbd> <kbd>End</kbd> | 메시지에 초점이 있을 때 첫 메시지 또는 마지막 메시지로 이동 |
+| <kbd>Alt</kbd>+<kbd>R</kbd> | 마지막 답변 재생성(Game Mode 제외, Mac에서는 입력란에 입력 중일 때 제외) |
+| <kbd>←</kbd> <kbd>→</kbd> | 최신 메시지의 이전·다음 답장(**Left/Right Arrow move between swipes**(왼쪽/오른쪽 화살표로 스와이프 전환) 필요) |
 | <kbd>Ctrl</kbd>+<kbd>Enter</kbd> | 메시지 편집 저장 |
 | <kbd>Esc</kbd>                   | 메시지 편집 취소 |
 | <kbd>Enter</kbd>                 | 첫 메시지 검색 결과로 |
 
 <a id="editors"></a>
+
 ### 편집기
 
 | 단축키 | 동작 |
@@ -86,6 +99,7 @@ Mac에서는 별도 안내가 없으면 <kbd>Ctrl</kbd>는 <kbd>⌘</kbd>, <kbd>
 | <kbd>←</kbd> <kbd>→</kbd> <kbd>Home</kbd> <kbd>End</kbd> | 핸들 포커스에서 사이드바·분할선 크기 조정 |
 
 <a id="game-mode"></a>
+
 ### Game Mode
 
 | 단축키 | 동작 |
@@ -94,11 +108,12 @@ Mac에서는 별도 안내가 없으면 <kbd>Ctrl</kbd>는 <kbd>⌘</kbd>, <kbd>
 | <kbd>Enter</kbd> 또는 <kbd>Space</kbd>                   | 강조 행동 선택 |
 
 <a id="touch-gestures"></a>
+
 ## 터치 제스처
 
 | 제스처 | 동작 |
 | ----------------------------------------- | --------------------------------------------------------------- |
-| 왼쪽 가장자리에서 안으로 | 한 단계 뒤로 |
+| 왼쪽 가장자리에서 안으로 | 맨 위에 있는 것을 닫은 다음 홈으로 돌아가기 |
 | 상단 제목 좌우 스와이프 | 다음·이전 탭 |
 | 상단 바 아래로 당기기 | Search, Mari 쪽으로 당기면 Professor Mari |
 | Chats 목록 맨 위에서 아래로 당기기 | 다른 기기 채팅을 포함해 목록 갱신 |
@@ -107,11 +122,13 @@ Mac에서는 별도 안내가 없으면 <kbd>Ctrl</kbd>는 <kbd>⌘</kbd>, <kbd>
 | 메시지·채팅 행·탭 길게 누르기 | 메뉴 열기 |
 
 <a id="the-edge-swipe-in-the-home-screen-app"></a>
+
 ### 홈 화면 앱의 가장자리 스와이프
 
 Safari의 왼쪽 가장자리 스와이프는 브라우저 소유이며 Marinara는 앱을 떠나지 않고 한 단계 돌아갑니다. **Share › Add to Home Screen** 앱에는 자체 뒤로 스와이프가 없어 Marinara가 원형 화살표를 그립니다. 손가락을 따라가다 충분히 당기면 색이 바뀝니다. 놓으면 뒤로, 가장자리로 되밀면 취소합니다. 오른쪽에서 왼쪽 언어는 오른쪽 가장자리입니다.
 
 <a id="every-gesture-has-a-button"></a>
+
 ### 모든 제스처에 버튼이 있습니다
 
 제스처는 필수가 아닙니다.
@@ -124,6 +141,7 @@ Safari의 왼쪽 가장자리 스와이프는 브라우저 소유이며 Marinara
 - **채팅 작업:** 행을 길게 누르세요.
 
 <a id="turning-swipes-off"></a>
+
 ### 스와이프 끄기
 
-**설정 › 단축키 › 터치 동작**의 **터치 화면 스와이프 제스처**를 끄면 제목·답장·채팅 행 스와이프가 멈추고 가로 드래그는 스크롤만 합니다. 가장자리 뒤로, 아래 당기기, 길게 누르기는 유지합니다.
+**설정 › 단축키 › 터치 동작**(키보드가 없는 태블릿에서는 **Settings › General › Touch Gestures**(설정 › 일반 › 터치 동작))의 **터치 화면 스와이프 제스처**를 끄면 제목·답장·채팅 행 스와이프가 멈추고 가로 드래그는 스크롤만 합니다. 가장자리 뒤로, 아래 당기기, 길게 누르기는 유지합니다.

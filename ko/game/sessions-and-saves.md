@@ -25,7 +25,7 @@ Game Mode(게임 모드)는 TRPG 모임 하루하루처럼 모험을 번호가 �
 3. **Session**이 컴퓨터에서는 창으로, 휴대폰에서는 화면 너비의 패널로 열립니다. 첫 줄에는 현재 세션 번호와 상태가 표시됩니다.
 4. **Session History**(세션 기록)와 **Journal**(일지) 두 개의 탭이 있습니다. 세션 조작은 **Session History** 탭에서 합니다.
 
-**Put back in Chat Settings**(채팅 설정에 되돌려 놓기)로 이 창을 옮겼다면 대신 Chat Settings 안의 **Session** 섹션을 여세요.
+**Put back in Chat settings**(채팅 설정에 되돌려 놓기)로 이 창을 옮겼다면 대신 Chat settings 안의 **Session** 섹션을 여세요.
 
 <a id="end-a-session"></a>
 
@@ -135,7 +135,7 @@ GM이 NPC의 평판을 잘못 매기거나 퀘스트를 계속 열어 두는 등
 
 작동하지 않는 경우: 편집기가 이유를 알려 주고 초안을 그대로 두므로 고칠 수 있습니다. 편집하는 동안 게임이 같은 데이터를 바꿨다면 게임의 변경을 되돌리지 않도록 저장이 거부됩니다. **Reload**(다시 불러오기)는 게임 쪽 버전을 보여 주고 초안을 버립니다.
 
-바꿀 수 있는 섹션은 **Party Cards**(파티 카드), **Party Sheet**(파티 시트), **NPCs**, **Journal**, **Player Notes**(플레이어 노트), **Inventory**(인벤토리), **Story**(스토리), **Session Summaries**(세션 요약), **World Edits**(세계 편집), **Story Script**(스토리 스크립트), **HUD Widgets**(HUD 위젯)입니다. 섹션은 게임에 그 데이터가 있을 때만 표시되므로, 세계가 없는 게임에는 **World Edits**가 없습니다. **World**(세계), **Maps & Position**(지도 및 위치), **Time, Weather & Morale**(시간, 날씨 및 사기), **Combat**(전투), **Settings**(설정) 같은 섹션에는 **Read-only**(읽기 전용) 표시가 붙습니다. 읽고 검색할 수는 있지만 이 데이터는 게임이 직접 관리합니다. 프롬프트, 이미지, 음악, 주사위 선호 설정은 **Chat Settings**(채팅 설정)에서 바꿉니다.
+바꿀 수 있는 섹션은 **Party Cards**(파티 카드), **Party Sheet**(파티 시트), **NPCs**, **Journal**, **Player Notes**(플레이어 노트), **Inventory**(인벤토리), **Story**(스토리), **Session Summaries**(세션 요약), **World Edits**(세계 편집), **Story Script**(스토리 스크립트), **HUD Widgets**(HUD 위젯)입니다. 섹션은 게임에 그 데이터가 있을 때만 표시되므로, 세계가 없는 게임에는 **World Edits**가 없습니다. **World**(세계), **Maps & Position**(지도 및 위치), **Time, Weather & Morale**(시간, 날씨 및 사기), **Combat**(전투), **Settings**(설정) 같은 섹션에는 **Read-only**(읽기 전용) 표시가 붙습니다. 읽고 검색할 수는 있지만 이 데이터는 게임이 직접 관리합니다. 프롬프트, 이미지, 음악, 주사위 선호 설정은 **Chat settings**(채팅 설정)에서 바꿉니다.
 
 검사는 다음 규칙을 지킵니다.
 

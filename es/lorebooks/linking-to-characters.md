@@ -24,7 +24,7 @@ Tanto el editor de personajes como el editor de personas tienen una pestaña **L
 
 ## Asignar un lorebook existente
 
-Antes de empezar: el selector solo muestra los lorebooks cuya **Category** (Categoría) es **Character**, también para las personas. Si falta un lorebook, ábrelo, establece **Category** en **Character** en la pestaña **Overview** (Resumen) y vuelve a intentarlo.
+Antes de empezar: el selector solo muestra los lorebooks cuya **Category** (Categoría) es **Character**, también para las personas. Si falta un lorebook, ábrelo, establece **Category** en **Character** en **Ajustes del libro** (la pestaña **Overview** en el diseño clásico), guarda y vuelve a intentarlo.
 
 1. En la pestaña **Lorebook**, haz clic en **Assign Lorebook**.
 2. Escribe parte del nombre en el cuadro de búsqueda.
@@ -59,14 +59,15 @@ Aparece una insignia **Embedded** (Incrustado) en la fila, y ahora las entradas 
 
 Una tarjeta contiene un solo lorebook incrustado. Si ya tiene uno, **Embed into card** está desactivado, y su tooltip (texto de ayuda) indica que quites primero el lorebook incrustado actual.
 
-Después de editar el lorebook vinculado, haz clic en **Refresh** (Actualizar) en su fila para reescribir la copia incrustada a partir de las entradas actuales.
+Los cambios que guardas en el lorebook vinculado llegan solos a la copia de la tarjeta. **Actualizar tarjeta desde la biblioteca**, en su fila, vuelve a copiar las entradas actuales en la tarjeta, por ejemplo, después de un cambio hecho fuera del editor.
 
 ### Gestionar un lorebook incrustado
 
 Cuando una tarjeta tiene un lorebook incrustado, estos controles aparecen debajo de la lista de asignados, junto con una lista de solo lectura de sus entradas.
 
-- **Import Embedded Lorebook** (Importar lorebook incrustado) convierte las entradas de la tarjeta en un lorebook normal de tu biblioteca, vinculado de vuelta al personaje. Una vez que existe una copia vinculada, el botón dice **Reimport Embedded Lorebook** (Reimportar lorebook incrustado).
-- **Edit Embedded Lorebook** (Editar lorebook incrustado) abre ese lorebook vinculado. Tus ediciones se sincronizan de vuelta en la copia de la tarjeta.
+- **Import Embedded Lorebook** (Importar lorebook incrustado) convierte las entradas de la tarjeta en un lorebook normal de tu biblioteca, vinculado de vuelta al personaje. Una vez que existe una copia vinculada, el botón dice **Sobrescribir la copia de la biblioteca con la de la tarjeta**: reemplaza las entradas del lorebook de la biblioteca por las de la tarjeta.
+- **Editar lorebook** abre ese lorebook vinculado. Tus cambios se sincronizan con la copia de la tarjeta.
+- Una línea debajo de los botones indica en qué dirección copia cada uno.
 - **Remove from card** (Quitar de la tarjeta) elimina la copia incrustada. Un lorebook vinculado por separado queda intacto.
 
 Muchas tarjetas importadas de otras herramientas llegan con un lorebook incrustado. Haz clic en **Import Embedded Lorebook** para obtener una versión editable.
@@ -76,7 +77,7 @@ Muchas tarjetas importadas de otras herramientas llegan con un lorebook incrusta
 Cada chat tiene sus propios controles de lorebooks.
 
 1. Abre un chat.
-2. Abre **Chat Settings** (Ajustes del chat).
+2. Abre **Chat settings** (Ajustes del chat).
 3. Busca la sección **Lorebooks**. Una insignia muestra cuántos lorebooks están activos.
 
 Cada lorebook activo tiene una insignia que indica por qué está activado.
@@ -90,14 +91,14 @@ Cada lorebook activo tiene una insignia que indica por qué está activado.
 
 Puedes cambiar lo que está activo solo para este chat.
 
-- **Add Lorebook** (Añadir lorebook) añade un lorebook a este chat. Muestra la insignia **Chat**.
+- **Add lorebook** (Añadir lorebook) añade un lorebook a este chat. Muestra la insignia **Chat**.
 - El icono de la papelera (**Remove from chat**, Quitar del chat) quita un lorebook que añadiste.
 - El icono del ojo tachado (**Disable in this chat**, Desactivar en este chat) oculta aquí un lorebook automático sin desvincularlo. Después muestra un nombre tachado y una insignia **Disabled** (Desactivado).
 - El icono del ojo (**Enable in this chat**, Activar en este chat) lo vuelve a activar.
 
 ### Lorebook Token Budget
 
-**Lorebook Token Budget** (Presupuesto de tokens del lorebook) limita cuántos tokens (fragmentos de texto) de texto de lorebook puede añadir este chat. El predeterminado es 8192, y 0 significa sin límite. Se aplica además del **Token Budget** propio de cada lorebook. Consulta [Presupuestos de tokens y recursión de lorebooks](token-budgets.md).
+**Lorebook token budget** (Presupuesto de tokens del lorebook) limita cuántos tokens (fragmentos de texto) de texto de lorebook puede añadir este chat. El predeterminado es 8192, y 0 significa sin límite. Se aplica además del **Token Budget** propio de cada lorebook. Consulta [Presupuestos de tokens y recursión de lorebooks](token-budgets.md).
 
 ## Guías relacionadas
 

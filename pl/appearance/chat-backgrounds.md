@@ -28,10 +28,13 @@ Biblioteka łączy obrazy wgrane przez ciebie lub namalowane przez agenta Illust
 
 | Etykieta | Znaczenie |
 | --- | --- |
-| **My upload** (mój plik) | Obraz wgrany przez ciebie. Można zmienić jego nazwę, otagować go i usunąć. |
-| **Game asset** (zasób gry) | Grafika wbudowana. Jest tylko do odczytu: nie da się zmienić jej nazwy, otagować jej ani usunąć. |
+| **Moje przesłane** | Obraz wgrany przez ciebie lub namalowany przez agenta Illustrator. Można zmienić jego nazwę, otagować go i usunąć. |
+| **Wbudowane** | Jeden z obrazów, które Marinara dodaje do biblioteki przy pierwszym uruchomieniu (Black, ancient_library, city_night i pozostałe). Można zmieniać jego nazwę, tagować go i usuwać tak jak własne obrazy. |
+| **Zasób gry** | Grafika z pakietów zasobów gry. Jest tylko do odczytu: nie da się zmienić jej nazwy, otagować jej ani usunąć. |
 
-Przyciski **Filter by source** (filtrowanie według źródła), czyli **All sources** (wszystkie źródła), **My uploads** (moje pliki) i **Game assets** (zasoby gry), pokazują, ile obrazów zawiera każda grupa.
+Opcje **Filtruj według źródła**, czyli **Wszystkie źródła**, **Moje przesłane**, **Wbudowane obrazy** i **Zasoby gry**, pokazują, ile obrazów zawiera każda grupa.
+
+W selektorze czatu stuknięcie lub kliknięcie obrazu ustawia go dla tego czatu; nie ma do tego osobnego przycisku.
 
 ### Import tła
 

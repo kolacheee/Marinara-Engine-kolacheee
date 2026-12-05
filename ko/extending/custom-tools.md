@@ -4,11 +4,11 @@
 
 기능 호출은 AI가 앱에 동작 실행을 요청하고 그 결과를 답변에 활용하는 방식입니다. Marinara에는 주사위 굴림, 로어북 검색, 게임 상태 갱신 같은 기본 제공 도구가 이미 들어 있습니다. 사용자 지정 도구는 그 도구들과 나란히 동작합니다. 사용자 지정 도구는 캐릭터 카드에 붙지 않습니다. 채팅에서 켜거나, 에이전트(채팅과 함께 돌아가는 보조 기능)에 붙여서 씁니다.
 
-> **참고:** 도구를 쓰려면 도구를 지원하는 연결이 필요합니다. Claude와 Grok 구독 연결은 도구 정의를 무시하므로, **Chat Settings**(채팅 설정)에 안내가 표시되고 해당 연결의 도구 컨트롤이 비활성화됩니다. 텍스트 명령과 주사위 태그는 계속 작동합니다.
+> **참고:** 도구를 쓰려면 도구를 지원하는 연결이 필요합니다. Claude와 Grok 구독 연결은 도구 정의를 무시하므로, **Chat settings**(채팅 설정)에 안내가 표시되고 해당 연결의 도구 컨트롤이 비활성화됩니다. 텍스트 명령과 주사위 태그는 계속 작동합니다.
 
 ## 도구 만들기
 
-시작하기 전에 도구가 있는 **Custom tools**(사용자 지정 도구) 페이지를 여세요. **Library → Custom tools**(라이브러리 → 사용자 지정 도구)를 열면 왼쪽에 도구 목록이 표시되고 오른쪽에서 선택한 도구를 편집할 수 있습니다. 채팅의 **Chat Settings → Function Calling → Add Functions → New Custom Function**(채팅 설정 → 기능 호출 → 함수 추가 → 새 사용자 지정 함수)에서도 도구 만들기를 시작할 수 있습니다. 클래식 레이아웃에서는 **Presets**(프리셋) 패널의 **Functions**(기능) 섹션(렌치 아이콘)에 도구가 있습니다. 다른 기기에서 Marinara를 연다면 먼저 **Settings → Advanced → Security**(설정 → 고급 → 보안)에 관리자 시크릿을 저장하세요. 이 값은 서버의 `ADMIN_SECRET`과 일치해야 합니다. [서버 설정 참고 문서](../CONFIGURATION.md)를 참고하세요.
+시작하기 전에 도구가 있는 **Custom tools**(사용자 지정 도구) 페이지를 여세요. **Library → Custom tools**(라이브러리 → 사용자 지정 도구)를 열면 왼쪽에 도구 목록이 표시되고 오른쪽에서 선택한 도구를 편집할 수 있습니다. 채팅의 **Chat settings → Function Calling → Add functions → New custom function**(채팅 설정 → 기능 호출 → 함수 추가 → 새 사용자 지정 함수)에서도 도구 만들기를 시작할 수 있습니다. 클래식 레이아웃에서는 **Presets**(프리셋) 패널의 **Functions**(기능) 섹션(렌치 아이콘)에 도구가 있습니다. 다른 기기에서 Marinara를 연다면 먼저 **Settings → Advanced → Security**(설정 → 고급 → 보안)에 관리자 시크릿을 저장하세요. 이 값은 서버의 `ADMIN_SECRET`과 일치해야 합니다. [서버 설정 참고 문서](../CONFIGURATION.md)를 참고하세요.
 
 처음이라면 **Static Result**(고정 응답)를 고르세요. 다른 준비가 필요 없습니다.
 
@@ -148,26 +148,26 @@ AI가 `x`를 2로, `y`를 3으로 지정해 호출하면 도구는 합계 5를 �
 
 도구를 만들었다고 해서 AI가 바로 쓰지는 않습니다. 채팅에서 도구 사용도 켜야 합니다.
 
-1. 채팅을 열고 **Chat Settings**를 여세요.
+1. 채팅을 열고 **Chat settings**를 여세요.
 2. **Function Calling**(기능 호출) 섹션(렌치 아이콘)을 여세요.
-3. **Enable Tool Use**(도구 사용 활성화)를 켜세요. 설명에는 **Allow AI to call functions (dice rolls, game state, etc.)**라고 적혀 있습니다. 새 채팅에서는 기본적으로 꺼져 있습니다.
+3. **Let the model use tools**(모델의 도구 사용 허용)를 켜세요. 설명에는 **Allow AI to call functions (dice rolls, game state, etc.)**라고 적혀 있습니다. 새 채팅에서는 기본적으로 꺼져 있습니다.
 4. 작동하는지 확인하세요. `store_hours` 예제라면 "What are your store hours?"처럼 도구가 답할 수 있는 질문을 AI에게 하세요. 답변에 도구의 문구가 쓰여야 합니다.
 
-**Enable Tool Use**를 켜고 그 아래에 아무것도 추가하지 않으면, 채팅은 지원하는 전역 활성화 도구를 모두 사용할 수 있습니다. 기본 제공 도구와, **Library → Custom tools**에서 스위치를 켠 모든 사용자 지정 도구입니다. Game 채팅에서 `search_lorebook`을 쓰려면 **Let the GM search lore**(게임 마스터의 로어 검색 허용)도 필요합니다.
+**Let the model use tools**를 켜고 그 아래에 아무것도 추가하지 않으면, 채팅은 지원하는 전역 활성화 도구를 모두 사용할 수 있습니다. 기본 제공 도구와, **Library → Custom tools**에서 스위치를 켠 모든 사용자 지정 도구입니다. Game 채팅에서 `search_lorebook`을 쓰려면 **Let the GM search lore**(게임 마스터의 로어 검색 허용)도 필요합니다.
 
-> **참고:** 일부 기본 제공 도구는 **Enable Tool Use**가 켜져 있어도 직접 체크하기 전까지 꺼져 있습니다. AI가 읽을 웹 주소를 직접 고르게 하는 `web_fetch`가 그중 하나입니다. Spotify 도구도 같은 방식으로 작동합니다.
+> **참고:** 일부 기본 제공 도구는 **Let the model use tools**가 켜져 있어도 직접 체크하기 전까지 꺼져 있습니다. AI가 읽을 웹 주소를 직접 고르게 하는 `web_fetch`가 그중 하나입니다. Spotify 도구도 같은 방식으로 작동합니다.
 
 채팅에서 쓸 도구를 골라 제한하려면 다음과 같이 하세요.
 
-1. **Add Functions**(함수 추가)를 클릭하세요. 도구 이름만 검색하는 검색 상자가 있는 선택 창이 열립니다.
+1. **Add functions**(함수 추가)를 클릭하세요. 도구 이름만 검색하는 검색 상자가 있는 선택 창이 열립니다.
 2. 원하는 도구를 체크하세요. 목록에는 기본 제공 도구와 사용자 지정 도구가 섞여 있습니다.
-3. **Add Selected**(선택 항목 추가)를 클릭하세요.
+3. **Add selected**(선택 항목 추가)를 클릭하세요.
 
-도구를 하나라도 추가하면 그 채팅에서는 추가한 도구만 작동합니다. 선택 창의 **New Custom Function**(새 사용자 지정 함수)은 도구 편집기로 바로 이동합니다.
+도구를 하나라도 추가하면 그 채팅에서는 추가한 도구만 작동합니다. 선택 창의 **New custom function**(새 사용자 지정 함수)은 도구 편집기로 바로 이동합니다.
 
 Game 채팅은 도구 계획에 별도의 연결을 쓸 수 있습니다. 비용과 동작은 [선택적 도구 계획과 로어 검색](../game/getting-started.md#optional-tool-planning-and-lore-searches)을 참고하세요.
 
-작동하지 않는 경우: **Enable Tool Use**가 켜져 있는지, 특정 도구를 추가했다면 그 도구가 채팅 목록에 있는지, **Library → Custom tools**에서 도구의 스위치가 켜져 있는지 확인하세요. **Description**과 파라미터 설명을 더 분명하게 쓰면 AI가 언제 도구를 호출할지 판단하는 데 도움이 됩니다.
+작동하지 않는 경우: **Let the model use tools**가 켜져 있는지, 특정 도구를 추가했다면 그 도구가 채팅 목록에 있는지, **Library → Custom tools**에서 도구의 스위치가 켜져 있는지 확인하세요. **Description**과 파라미터 설명을 더 분명하게 쓰면 AI가 언제 도구를 호출할지 판단하는 데 도움이 됩니다.
 
 ## 에이전트에 도구 붙이기
 
@@ -177,7 +177,7 @@ Game 채팅은 도구 계획에 별도의 연결을 쓸 수 있습니다. 비용
 2. 에이전트의 **Tools / Function Calling**(도구 / 기능 호출) 그룹을 여세요.
 3. 그 에이전트가 쓸 수 있는 도구를 켜세요.
 
-그래도 채팅의 **Function Calling** 섹션에서 **Enable Tool Use**를 켜야 합니다. 에이전트 편집기 아래쪽에도 이 안내가 있습니다. 에이전트 전반은 [사용자 지정 에이전트 만들기](../agents/custom-agents.md)를 참고하세요.
+그래도 채팅의 **Function Calling** 섹션에서 **Let the model use tools**를 켜야 합니다. 에이전트 편집기 아래쪽에도 이 안내가 있습니다. 에이전트 전반은 [사용자 지정 에이전트 만들기](../agents/custom-agents.md)를 참고하세요.
 
 ## 도구 내보내기와 가져오기
 

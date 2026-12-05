@@ -18,7 +18,7 @@ L'action n'apparaît que sur le dernier message de l'IA. Les messages plus ancie
 Depuis la zone de saisie, ce qui fonctionne aussi avant toute réponse de l'IA :
 
 1. Saisis exactement ce texte dans la zone de message : `{{prompt}}`
-2. Appuie sur <kbd>Enter</kbd> ou clique sur **Send** (envoyer).
+2. Clique sur **Envoyer**, ou appuie sur <kbd>Ctrl</kbd>+<kbd>Enter</kbd> (<kbd>Cmd</kbd>+<kbd>Enter</kbd> sur un Mac). En Roleplay, <kbd>Enter</kbd> seul ajoute une nouvelle ligne, sauf si **Envoyer avec Entrée** est activé.
 
 Marinara vide la zone et ouvre la fenêtre au lieu d'envoyer un message. `{{prompt_preview}}` et `{{preview_prompt}}` font la même chose.
 
@@ -34,11 +34,11 @@ Un badge à côté du titre indique quelle version du prompt tu lis.
 | **Prompt Preview** | Un aperçu général. |
 | **Decision test preview** | Un prompt construit avec les réponses d'un test de décision. Il n'a pas été envoyé au modèle de chat. |
 
-En dessous, un panneau d'informations peut afficher le service et le modèle, une estimation du nombre de tokens, et le nombre réel de tokens du prompt une fois la réponse terminée. Un token est un petit morceau de texte que les modèles comptent à la place des mots. Le panneau montre aussi des pastilles pour les valeurs employées, comme **Temperature**, **Max Output Tokens**, **Thinking**, **Reasoning**, **Verbosity**, **Service Tier** et **Assistant Prefill**, et des valeurs d'échantillonnage comme **Top P**, **Top K** et **Min P**. Les pastilles comme **Service Tier** et **Assistant Prefill**, ainsi que les valeurs d'échantillonnage, sont des réglages avancés du modèle. Tu peux les ignorer au début. Si le premier modèle a échoué et que ton modèle de secours a écrit la réponse, le panneau nomme le modèle qui a échoué et donne une courte raison, comme "key rejected" ou "rate limited".
+En dessous, un panneau d'informations peut afficher le compte et le modèle (un serveur que tu héberges affiche le nom qu'il porte sur la page **Connexions**, par exemple KoboldCpp), une estimation du nombre de tokens, et le nombre réel de tokens du prompt une fois la réponse terminée. Pour une réponse, il affiche aussi le nombre de tokens utilisés et la raison de son arrêt : **Coupé à la limite de sortie (Nombre maximal de tokens en sortie)**, **Terminé : fin de réponse ou chaîne d'arrêt**, **Arrêté à une chaîne d'arrêt**, entre autres. La plupart des serveurs locaux signalent une chaîne d'arrêt comme une fin normale. Un token est un petit morceau de texte que les modèles comptent à la place des mots. Le panneau montre aussi des pastilles pour les valeurs employées, comme **Température**, **Tokens de sortie maximum**, **Réflexion**, **Raisonnement**, **Verbosité**, **Niveau de service** et **Pré-remplissage de l'assistant**, et des valeurs d'échantillonnage comme **Top P**, **Top K** et **Min P**. Les pastilles comme **Niveau de service** et **Pré-remplissage de l'assistant**, ainsi que les valeurs d'échantillonnage, sont des réglages avancés du modèle. Tu peux les ignorer au début. Si le premier modèle a échoué et que ton modèle de secours a écrit la réponse, le panneau nomme le modèle qui a échoué et donne une courte raison, comme "key rejected" ou "rate limited".
 
 Le reste, c'est le prompt découpé en sections repliables, chacune avec sa propre estimation approximative de tokens. Les messages du chat sont regroupés sous **Chat History** (historique du chat). Pour une requête exacte enregistrée, le service a pu fusionner plusieurs tours du chat en un seul bloc : déplie chaque bloc pour voir tout le texte. Clique sur l'en-tête d'une section pour l'ouvrir ou la fermer.
 
-Certains textes sont ajoutés à une profondeur donnée dans le chat : la **Note de l'auteur** et les entrées World Info réglées sur **@Profondeur**. Quand **Post-traitement des messages** est réglé sur **Appliquer** (par défaut), le modèle reçoit ce texte dans le message utilisateur voisin : il apparaît donc dans un message **Toi**. Peek le signale à cet endroit avec son propre titre, comme **Note de l'auteur · envoyée dans ton message** ou **World Info @depth 4 · envoyé dans ton message**. Avec **Ne pas appliquer**, il est envoyé dans son propre message **Système**.
+Certains textes sont ajoutés à une profondeur donnée dans le chat : la **Note de l'auteur**, les entrées World Info réglées sur **@Profondeur** et le **Prompt en profondeur** d'un personnage. Quand **Post-traitement des messages** est réglé sur **Appliquer** (par défaut), le modèle reçoit ce texte dans le message après lequel il est placé, le tien ou celui de l'IA : il apparaît donc dans ce message **Toi** ou de l'IA. Peek le signale à cet endroit avec son propre titre, comme **Note de l'auteur · envoyée dans ce message** ou **World Info @depth 4 · envoyé dans ce message**. Les **Consignes après l'historique** rejoignent le dernier message de la même façon. Si aucun message ne peut les accueillir (après un appel d'outil, ou juste après la partie ancienne d'un historique scindé, qui doit rester identique pour la mise en cache), le texte est envoyé dans son propre message venant de toi. Avec **Ne pas appliquer**, il est envoyé dans son propre message **Système**.
 
 Avec le badge **Exact Text Model Request**, tu lis la requête telle qu'elle a été envoyée pour cette réponse. Elle a été enregistrée avant tout ce qui s'est exécuté après la réponse, comme un résumé automatique ou le masquage de messages : elle peut donc contenir des messages que la prochaine réponse ne recevra pas. Clique sur **Show current context** (afficher le contexte actuel) pour construire le prompt à partir du chat tel qu'il est maintenant, sans l'envoyer. Clique sur **Show sent request** (afficher la requête envoyée) pour revenir en arrière.
 
@@ -75,8 +75,6 @@ Ouvre **Assembled Prompt** et vérifie :
 Corrige ensuite la cause : modifie une fiche de personnage, ajuste une entrée de lorebook ou change un paramètre de génération. Voir [Paramètres de génération](../prompts/generation-parameters.md).
 
 Pour lire la direction qui a orienté une réponse, utilise **Stored guidance** (consigne enregistrée) sur le message. Voir [Génération guidée et Impersonate](guided-and-impersonate.md#read-stored-guidance).
-
-<a id="testing-decision-statements"></a>
 
 ## Tester les énoncés de décision
 

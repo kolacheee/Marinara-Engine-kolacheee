@@ -40,7 +40,7 @@ Wie du einen auswählst, steht in [Erste Schritte mit Marinara Engine](home/welc
 
 ## Wie ändere ich die Zeitzone für Conversation-Zeitpläne?
 
-Öffne einen Conversation-Chat und wähl in den Chat-Einstellungen **Schedule timezone** (Zeitzone für Zeitpläne). **Use device** (Gerät verwenden) setzt sie auf die Zeitzone deines Geräts zurück. Es ist eine einzige globale Einstellung für alle Conversation-Chats, und sie synchronisiert sich auf andere Geräte am selben Server. Siehe [Conversation Mode: Erste Schritte](conversation/getting-started.md).
+Öffne einen Conversation-Chat und wähl in den Chat-Einstellungen **Schedule timezone** (Zeitzone für Zeitpläne). **Zeitzone des Geräts verwenden** am Ende des Hinweises setzt sie auf die Zeitzone deines Geräts zurück. Es ist eine einzige globale Einstellung für alle Conversation-Chats, und sie synchronisiert sich auf andere Geräte am selben Server. Siehe [Conversation Mode: Erste Schritte](conversation/getting-started.md).
 
 ## Hat jeder Conversation-Chat einen eigenen Zeitplan?
 
@@ -50,9 +50,9 @@ Für sofortige Antworten in einem einzelnen Chat schaltest du in dessen Chat-Ein
 
 ## Brauche ich einen API-Key für Marinara?
 
-Ja, für Online-KI-Dienste. Ein **API-Key** ist ein geheimer Code eines KI-Dienstes, mit dem Marinara dein Konto dort nutzen kann. Bevor du einen Chat starten kannst, brauchst du mindestens ein Konto. Öffne **Connections** (Verbindungen), klick auf **Add** (Hinzufügen), wähl einen Dienst, füg deinen Key ein und klick auf **Connect** (Verbinden). Siehe [Verbindung zu einem KI-Anbieter herstellen](connections/connecting-to-a-provider.md).
+Ja, für Online-KI-Dienste. Ein **API-Key** ist ein geheimer Code eines KI-Dienstes, mit dem Marinara dein Konto dort nutzen kann. Bevor du einen Chat starten kannst, brauchst du mindestens ein Konto. Öffne **Bibliothek → Verbindungen**, klick auf **Neue Verbindung** (auf dem Handy **Neu**), wähl einen Dienst, füg deinen Key ein und klick auf **Connect** (Verbinden). Siehe [Verbindung zu einem KI-Anbieter herstellen](connections/connecting-to-a-provider.md).
 
-Manche Optionen brauchen keinen Key. Die Abo-Optionen (Claude, ChatGPT und Grok) melden sich über ein Kommandozeilenwerkzeug an. Das **Built-in model** (eingebautes Modell) läuft auf deinem Computer. Siehe [Eingebautes Modell einrichten](connections/local-model.md).
+Manche Optionen brauchen keinen Key. **AI Horde** funktioniert ohne Konto: Marinara trägt den anonymen Key ein. Die Abo-Optionen (Claude, ChatGPT und Grok) melden sich über ein Kommandozeilenwerkzeug an. **Sidecar**, das eingebaute Modell, läuft auf dem Computer, auf dem Marinara läuft, ist aber für Hilfsaufgaben gedacht, nicht für deine Chats. Siehe [Sidecar einrichten](connections/local-model.md).
 
 ## Welche KI-Anbieter werden unterstützt?
 
@@ -60,7 +60,13 @@ Marinara unterstützt OpenAI, Anthropic, Google Gemini, OpenRouter und viele wei
 
 ## Kostet die Nutzung von Marinara etwas?
 
-Marinara ist kostenlos. Du zahlst nur, was dein KI-Dienst verlangt. Einige Optionen kannst du gratis ausprobieren: **Pollinations** braucht für Bilder keinen Schlüssel, **Stable Horde** bietet kostenlose Bilder, **AI Horde** und **BeaverNet** betreiben Chat-Modelle kostenlos (siehe [AI Horde](connections/providers-reference.md#ai-horde)), und **Auf dem Gerät** läuft auf deinem Computer. Die Abo-Optionen nutzen ein bezahltes Abo, das du vielleicht schon hast.
+Marinara ist kostenlos. Der KI-Dienst ist es meist nicht: Du zahlst, was er verlangt, und bei vielen Diensten musst du Guthaben aufladen, bevor ein Key funktioniert. So startest du kostenlos:
+
+- **AI Horde** betreibt Chat-Modelle kostenlos und ohne Anmeldung. Freiwillige betreiben die Modelle, daher können Antworten in einer Warteschlange warten. **BeaverNet** ist ein weiteres kostenloses Netzwerk von Freiwilligen. Siehe [AI Horde](connections/providers-reference.md#ai-horde).
+- **OpenRouter** bietet kostenlose Modelle. Du brauchst ein kostenloses Konto, und für kostenlose Modelle gelten Anfragelimits pro Minute und pro Tag.
+- Für Bilder braucht **Pollinations** keinen Key, und **Stable Horde** ist kostenlos.
+
+**Sidecar**, das eingebaute Modell, kostet nichts, ist aber für Hilfsaufgaben wie Tracker gedacht, nicht für deine Chats. Die Abo-Optionen nutzen ein bezahltes Abo, das du vielleicht schon hast. Siehe [Verbindung zu einem KI-Anbieter herstellen](connections/connecting-to-a-provider.md).
 
 ## Sind meine API-Keys sicher?
 
@@ -75,14 +81,14 @@ Eine Charakterkarte ist das gespeicherte Profil eines KI-Charakters: Name, Avata
 Ein Lorebook ist eine Sammlung von Weltwissen. Jeder Eintrag kommt nur dann in den Prompt, wenn seine Auslösewörter im Chat auftauchen. Du kannst:
 
 1. Im Lorebook-Editor **Linked Characters** (verknüpfte Charaktere) oder **Linked Personas** (verknüpfte Personas) ausfüllen. Dann wirkt es in jedem Chat mit ihnen.
-2. **Chat Settings → Lorebooks → Add Lorebook** (Chat-Einstellungen → Lorebooks → Lorebook hinzufügen) öffnen, um es an einen einzelnen Chat zu hängen.
+2. **Chat-Einstellungen → Lorebooks → Lorebook hinzufügen** öffnen, um es an einen einzelnen Chat zu hängen.
 3. Einzelne Einträge auf bestimmte Charaktere beschränken.
 
 Siehe [Lorebooks](lorebooks/overview.md).
 
 ## Was ist ein Agent?
 
-Ein Agent ist ein optionaler KI-Helfer, der während eines Chats eine eng umrissene Aufgabe übernimmt, etwa die Szene mitführen oder Karten ergänzen. Neue Installationen haben keine. Öffne **Library → Agents**, wähl einen aus und installiere ihn. Schalte ihn dann pro Chat in den **Chat Settings** ein. Siehe [Agenten](agents/agents-overview.md).
+Ein Agent ist ein optionaler KI-Helfer, der während eines Chats eine eng umrissene Aufgabe übernimmt, etwa die Szene mitführen oder Karten ergänzen. Neue Installationen haben keine. Öffne **Library → Agents**, wähl einen aus und installiere ihn. Schalte ihn dann pro Chat in den **Chat-Einstellungen** ein. Siehe [Agenten](agents/agents-overview.md).
 
 ## Wie richte ich Noodle ein?
 
@@ -94,7 +100,7 @@ Meist hat der Chat kein Konto oder Modell, der API-Key ist falsch, oder das Guth
 
 ## Warum erinnert sich mein Charakter nicht an frühere Nachrichten?
 
-Modelle können nur eine begrenzte Textmenge auf einmal lesen, deshalb fallen in langen Chats alte Nachrichten heraus. Zwei Funktionen helfen. **Memory Recall** holt passende ältere Nachrichten zurück, und Zusammenfassungen verdichten alte Nachrichten zu Rückblicken. Beides findest du in den **Chat Settings**. Für lange Roleplay-Chats nutze **Advanced Memory Recall** (erweiterter Erinnerungsabruf) unter **Chat Settings → Memory Recall**. Siehe [Gedächtnis und Zusammenfassungen](agents/memory.md).
+Modelle können nur eine begrenzte Textmenge auf einmal lesen, deshalb fallen in langen Chats alte Nachrichten heraus. Zwei Funktionen helfen. **Memory Recall** holt passende ältere Nachrichten zurück, und Zusammenfassungen verdichten alte Nachrichten zu Rückblicken. Beides findest du in den **Chat-Einstellungen**. Für lange Roleplay-Chats nutze **Advanced Memory Recall** (erweiterter Erinnerungsabruf) unter **Chat-Einstellungen → Memory Recall**. Siehe [Gedächtnis und Zusammenfassungen](agents/memory.md).
 
 ## Wie sichere ich meine Daten?
 
@@ -132,14 +138,14 @@ Ja. Leg ein Konto für Bildgenerierung an, etwa **Pollinations** (braucht keinen
 
 Klick in der oberen Leiste auf **Docs** (Doku). Auf dem Handy findest du die Dokumentation unten auf der Seite der Bibliothek, der Stapel-Schaltfläche oben rechts. Im klassischen Layout klickst du in den Lesezeichen von Home auf **Documentation** (Dokumentation). In der FAQ auf dem Home-Bildschirm kannst du auch auf **Open Documentation** (Dokumentation öffnen) klicken.
 
-- **Search all guides** (Alle Anleitungen durchsuchen) oben rechts auf der Doku-Seite durchsucht alle Anleitungen und zeigt jeweils die passende Zeile. In der geöffneten Anleitung wird jeder Treffer markiert: Mit <kbd>Enter</kbd> oder den Pfeilen springst du von Treffer zu Treffer.
+- **Search all guides** (Alle Anleitungen durchsuchen) oben auf der Doku-Seite durchsucht alle Anleitungen und zeigt jeweils die passende Zeile. In der geöffneten Anleitung wird jeder Treffer markiert: Mit <kbd>Enter</kbd> oder den Pfeilen springst du von Treffer zu Treffer.
 - **On this page** (Auf dieser Seite) listet die Abschnitte der geöffneten Anleitung. Ein Klick springt dorthin.
 - **All guides** (Alle Anleitungen) listet alle Anleitungen nach Thema. **Previous** (Zurück) und **Next** (Weiter) am Ende einer Anleitung führen zu den benachbarten Anleitungen.
 - Um die Anleitungen in einer anderen Sprache zu lesen, wähl sie unter **Settings → General → Language → Documentation Language** (Einstellungen → Allgemein → Sprache → Sprache der Dokumentation).
 
 ## Kann ich zum alten Layout zurück?
 
-Ja. Schalte **New layout (UI overhaul preview)** (Neues Layout, Vorschau der UI-Überarbeitung) unter **Settings → Appearance → Theme** (Einstellungen → Aussehen → Theme) aus. Die Einstellung gilt pro Browser, also kann jedes Gerät das Layout nutzen, das dort am besten passt. Deine Chats, Charaktere und Einstellungen bleiben in beiden Fällen gleich.
+Ja. Schalte **Neues Layout** unter **Settings → Appearance → Theme** (Einstellungen → Aussehen → Theme) aus. Die Einstellung gilt pro Browser, also kann jedes Gerät das Layout nutzen, das dort am besten passt. Deine Chats, Charaktere und Einstellungen bleiben in beiden Fällen gleich.
 
 ## Warum zeigt meine Chatliste einen Chat nicht, den ich auf einem anderen Gerät begonnen habe?
 

@@ -30,7 +30,7 @@ Dans la disposition classique, ces sections se trouvent dans l'onglet **Appearan
 
 | Réglage | Rôle |
 | --- | --- |
-| **Visual Style** (style visuel) | **Default (Marinara)** est un look rétro Y2K avec des effets de halo. **SillyTavern** est un rendu épuré et minimaliste. Ce choix ne change que l'apparence et n'a rien à voir avec l'import depuis SillyTavern. **Stage** reprend les tons prune, laiton et cramoisi de la nouvelle disposition. |
+| **Visual Style** (style visuel) | **Default (Marinara)** est un look rétro Y2K avec des effets de halo. **SillyTavern** est un rendu épuré et minimaliste. Ce choix ne change que l'apparence et n'a rien à voir avec l'import depuis SillyTavern. **Stage** reprend les tons prune, laiton et cramoisi de la nouvelle disposition. Un style modifie l'accent, les surfaces et les effets ; les couleurs des modes de chat (cyan pour Conversation, orange pour Roleplay, rose pour Game) restent les mêmes dans tous les styles, tout comme les widgets et les badges de l'accueil qui les reprennent. |
 | **New layout (UI overhaul preview)** (nouvelle disposition, aperçu de la refonte de l'interface) | Activé par défaut. Désactive-le pour revenir à la disposition classique. Ces guides décrivent d'abord la nouvelle disposition. |
 | **Look on this device** (apparence sur cet appareil) | **Same as my other devices** (comme sur mes autres appareils, valeur par défaut) partage ton style visuel, tes couleurs, ta police et ton thème personnalisé avec tous tes appareils. **Only this device** (uniquement cet appareil) donne à cet appareil sa propre apparence, par exemple un thème clair sur ton téléphone et sombre sur ton ordinateur. |
 | **Color Scheme** (jeu de couleurs) | **Dark** (valeur par défaut), **Light**, **Follow system** ou **Follow time of day**, qui change selon l'horloge de cet appareil aux heures que tu choisis. |
@@ -53,12 +53,14 @@ Dans la disposition classique, ces sections se trouvent dans l'onglet **Appearan
 | **Medium** | 16 px |
 | **Default** | 17 px |
 | **Large** | 19 px |
-| **Huge** | 22 px |
+| **Plus grand** | 22 px |
 | **Extra large** | 26 px |
 | **Extra extra large** | 30 px |
 | **Maximum** | 34 px |
 
-- **Chat Font Size** (taille du texte du chat) est un curseur qui règle la taille du texte des messages, de 12 px à 72 px. Par défaut : 16 px.
+Sur un téléphone, avec les grandes tailles, les écrans font de la place au texte agrandi. Les boutons de la barre supérieure cessent de grandir et le titre du chat affiche le symbole du mode sans son code court (**CO**, **RP** ou **GM**). Les boutons **Conversation**, **Roleplay** et **Game Mode** de l'accueil se répartissent sur plusieurs lignes au lieu de tronquer leur nom. **Continuer à discuter** affiche le mode de chaque chat par son symbole, ce qui laisse jusqu'à deux lignes pour le nom du chat.
+
+- **Chat Font Size** (taille du texte du chat) est un curseur qui règle la taille du texte des messages, de 12 px à 72 px. Par défaut : 16 px. La taille affichée correspond à la taille d'affichage Par défaut ; une **Taille d'affichage** plus grande ou plus petite redimensionne le texte du chat avec le reste de l'application.
 
 ## Accessibilité
 
@@ -77,7 +79,7 @@ Dans la disposition classique, ces sections se trouvent dans l'onglet **Appearan
 - **Chat Text Color** (couleur du texte du chat) est la couleur principale du texte des messages. Par défaut : `#d4d4d4` en Dark et `#1a1025` en Light.
 - **Default Dialogue Color** (couleur par défaut des dialogues) colore les dialogues entre guillemets quand un personnage ou un persona n'a pas sa propre Dialogue Highlight Color. Les couleurs des fiches ont la priorité. Tant que **Apply preset colors** (appliquer les couleurs du preset) est activé dans **Chat Buttons & Windows**, les dialogues prennent la couleur de texte de ce style.
 - **Chat Chrome Text Color** (couleur du texte de l'interface du chat) définit le texte des contrôles autour du chat : les widgets de tracker, les libellés de dossier, les descriptions de réglages et les fenêtres ouvertes depuis les boutons du chat. Mêmes valeurs par défaut que **Chat Text Color**.
-- **Text Outline / Stroke** ajoute un contour pour que le texte reste lisible sur les arrière-plans chargés. Règle la couleur et une largeur (**Width**) de 0 à 5 px. Par défaut : 0,5 px, et 0 supprime le contour.
+- **Text Outline / Stroke** ajoute un contour pour que le texte reste lisible sur les arrière-plans chargés. Règle la couleur et une largeur (**Width**) de 0 à 5 px. Par défaut : 0,5 px, et 0 supprime le contour. En mode **Clair**, le contour noir par défaut n'est pas dessiné (il donnait au texte sombre un aspect gras) ; choisis une couleur de contour pour ce mode pour en utiliser un.
 
 ## Disposition
 
@@ -88,7 +90,6 @@ Dans la disposition classique, ces sections se trouvent dans l'onglet **Appearan
 
 - **Dynamic weather effects (rain, snow, fog, etc.)** (effets météo dynamiques : pluie, neige, brouillard, etc.) est activé par défaut. Il affiche la météo selon celle de l'histoire et le moment de la journée, et nécessite que l'agent **World State** soit activé pour le chat. Voir [Agents : des aides IA pour tes chats](../agents/agents-overview.md).
 - **Reduce Ambient Animations & Effects** (réduire les animations et effets d'ambiance) arrête les animations décoratives, les particules, les aperçus qui tournent et l'apparition progressive du texte.
-
 - **Afficher les jets de dés en texte** (désactivé par défaut) affiche chaque jet sous forme de courte ligne avec les dés, leurs résultats et le total, au lieu de dés animés. Les jets ont toujours lieu et le modèle comme le jeu reçoivent leurs résultats. Cela vaut dans tous les modes de chat, y compris pour les dés des tests de compétence.
 - **Reduced paint effects** (effets de rendu réduits) aplatit les panneaux transparents et les ombres coûteux pour que les appareils plus lents restent fluides.
 
@@ -149,7 +150,7 @@ Les interrupteurs du menu des swipes se trouvent dans **Settings → Chatting �
 | --- | --- | --- |
 | Style d'avatar | **None**, **Small Circles**, **Small Rectangles**, **Glued Side Panel** ou **Faded Side Panel**, un portrait large qui se fond dans le message. | **Small Circles** |
 | **Scrollable Avatars** | Garde les avatars visibles pendant que tu fais défiler un long message. | Désactivé |
-| **Narrator's Cycling Avatars** (avatars changeants du narrateur), **Narrator's Avatar Borders** (bordures de l'avatar du narrateur) | Règlent l'apparence de l'avatar du narrateur. | |
+| **Narrator's Cycling Avatars** (avatars changeants du narrateur), **Narrator's Avatar Borders** (bordures de l'avatar du narrateur) | Règlent l'apparence de l'avatar du narrateur quand un seul narrateur parle pour un groupe : les images des membres défilent (alternance activée) ou s'affichent côte à côte (alternance désactivée). Sur un téléphone ou une tablette en orientation portrait, le nom du narrateur porte plutôt une petite image **N**. | |
 | **Message avatar scale** (échelle des avatars des messages) | De 75 % à 250 %. | 100 % |
 | **Default sprite scale** (échelle par défaut des sprites) | De 50 % à 175 %. La taille de sprite propre à un chat reste prioritaire. | 100 % |
 

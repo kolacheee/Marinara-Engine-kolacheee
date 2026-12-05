@@ -12,7 +12,7 @@ Rysowaniem zawsze zajmuje się sama aplikacja. Twój motyw niczego nie rysuje. U
 
 ### W pomieszczeniach pogoda zostaje na zewnątrz
 
-Gdy akcja historii toczy się wewnątrz, na przykład w gospodzie, sypialni lub pomieszczeniu na mapie świata, aplikacja nie rysuje deszczu na całym ekranie. Zachowuje tylko zabarwienie pogody i błysk pioruna, a pomieszczenie pozostaje suche. Aplikacja rozpoznaje wnętrze na podstawie lokalizacji w stanie świata ("Tideglass Inn, Brinewatch") lub typu miejsca na mapach świata. Jeśli nie potrafi tego ustalić, pogoda jest rysowana jak zwykle. Gdy opcja **Weather Versions of Backgrounds** jest włączona (zobacz [Wersje pogodowe teł](../media/scene-backgrounds.md#weather-versions-of-backgrounds)), sam obraz tła pokazuje deszcz na oknach, a animowana pogoda wraca, rysowana tylko na szybach. Wygląd pogody z twojego motywu obowiązuje również tam.
+Gdy akcja historii toczy się wewnątrz, na przykład w gospodzie, sypialni lub pomieszczeniu na mapie świata, aplikacja nie rysuje deszczu na całym ekranie. Zachowuje tylko zabarwienie pogody i błysk pioruna, a pomieszczenie pozostaje suche. Aplikacja rozpoznaje wnętrze na podstawie lokalizacji w stanie świata ("Tideglass Inn, Brinewatch") lub typu miejsca na mapach świata. Jeśli nie potrafi tego ustalić, pogoda jest rysowana jak zwykle. Gdy opcja **Warianty pogodowe teł** jest włączona (zobacz [Wersje pogodowe teł](../media/scene-backgrounds.md#weather-versions-of-backgrounds)), sam obraz tła pokazuje deszcz na oknach, a animowana pogoda wraca, rysowana tylko na szybach. Wygląd pogody z twojego motywu obowiązuje również tam.
 
 ### Pogoda bez motywu
 
@@ -285,6 +285,7 @@ Twój motyw zmienia wygląd pogody, ale nigdy nie decyduje o tym, czy użytkowni
 - Opcja **Ograniczone efekty renderowania** usuwa zabarwienie i poświaty oraz zmniejsza liczbę rysowanych cząsteczek.
 - **Intensywność grafiki motywu** osłabia pogodę tak samo jak tło, a **Wysoki kontrast** sprawia, że pozostaje ona blada.
 - Pogoda jest wstrzymywana, gdy panel, edytor lub Mari zasłania czat, żeby oszczędzać baterię.
+- Na wolnym urządzeniu pogoda stopniowo upraszcza efekty, zamiast spowalniać aplikację: najpierw zmniejsza liczbę cząsteczek, potem rozmiar płótna i częstotliwość jego odświeżania, a na końcu pokazuje nieruchomy obraz. Telefony i tablety zaczynają o jeden poziom niżej. Urządzenie zapamiętuje ten wybór na jeden dzień. Nigdy nie wyłącza pogody; o tym nadal decyduje twój przełącznik, a twoje kolory i obrazy obowiązują na każdym poziomie.
 
 ## Jeśli coś nie działa
 

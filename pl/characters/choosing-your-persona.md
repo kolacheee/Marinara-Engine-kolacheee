@@ -1,6 +1,6 @@
 # Wybór persony w czacie
 
-Każdy czat ma własną personę, czyli kartę postaci, która cię reprezentuje. Możesz ją wybrać w panelu Chat Settings, podczas tworzenia czatu albo szybkim przełącznikiem obok pola wiadomości.
+Każdy czat ma własną personę, czyli kartę postaci, która cię reprezentuje. Możesz ją wybrać w panelu Ustawienia czatu, podczas tworzenia czatu albo szybkim przełącznikiem obok pola wiadomości.
 
 Zanim zaczniesz: utwórz personę. Zobacz [Persony](personas.md).
 
@@ -8,41 +8,39 @@ Wybór dotyczy tylko tego czatu, więc różne czaty mogą używać różnych pe
 
 ## Szybkie przełączanie w otwartym czacie
 
-To najszybszy sposób. Na komputerze przełącznik **Quick Persona Switcher** (szybki przełącznik person) to mały okrągły przycisk z awatarem obok pola wiadomości. Jego podpowiedź pokazuje nazwę persony albo napis **Quick Persona Switcher**, gdy żadna persona nie jest ustawiona. W otwartym menu wiersz **None** ma napis **No persona selected** (nie wybrano persony).
+To najszybszy sposób. Na komputerze przycisk persony to mały okrągły przycisk z awatarem obok pola wiadomości. Jego podpowiedź pokazuje nazwę persony albo napis **Wybierz personę**, gdy żadna persona nie jest ustawiona (przycisk pokazuje wtedy ikonę osoby). W otwartym menu wiersz **Brak** ma napis **Nie wybrano persony**.
 
 1. Kliknij przycisk z awatarem. Otwiera się menu o nazwie **Personas** (persony).
 2. Kliknij personę, żeby przełączyć się od razu, albo kliknij **None**, żeby nie używać persony.
 
-Persony są pogrupowane według folderów. Te bez folderu pojawiają się w grupie **Ungrouped** (bez grupy).
+Persony są pogrupowane według folderów. Te bez folderu pojawiają się w grupie **Bez grupy**. Przycisk **Nowa persona** na końcu listy tworzy personę bez wychodzenia z czatu: wpisz nazwę i wybierz **Utwórz personę**. Nowa persona staje się personą tego czatu, a ty pozostajesz w czacie. W komunikacie, który się pojawi, wybierz **Edytuj szczegóły**, żeby otworzyć jej stronę i ją wypełnić.
 
-Na telefonie przełączanie person dzieli menu z przełączaniem połączeń. Dotknij strzałki **Quick Switcher** (szybki przełącznik) obok pola wiadomości, a potem otwórz zakładkę **Personas**. Zakładka **Connections** (Połączenia) jest w tym samym menu.
+Na telefonie przełączanie person dzieli menu z przełączaniem modeli. Dotknij przycisku **Model i persona** obok pola wiadomości (pokazuje inicjał persony albo ikonę osoby, gdy żadna persona nie jest ustawiona), a potem otwórz zakładkę **Persony**. Zakładka **Modele** jest w tym samym menu.
 
 Przełączenie persony w trakcie czatu nie zmienia wcześniejszych wiadomości. Każda już wysłana wiadomość zachowuje personę, z którą ją wysłano.
 
-## Z panelu Chat Settings
+## Z panelu Ustawienia czatu
 
-1. Otwórz **Chat Settings** (ustawienia czatu) przyciskiem w prawym górnym rogu czatu, chyba że przycisk przeniesiono w inne miejsce.
+1. Otwórz **Ustawienia czatu** przyciskiem w prawym górnym rogu czatu, chyba że przycisk przeniesiono w inne miejsce.
 2. Znajdź sekcję **Persona**. Jej tekst pomocy zaczyna się od "Your persona defines who you are in this chat."
 3. Kliknij **Choose Persona** (wybór persony). Gdy persona jest już ustawiona, przycisk ma napis **Change Persona** (zmiana persony). Wcześniej sekcja pokazuje napis "No persona selected."
 4. Wyszukaj personę w oknie wyboru (tekst zastępczy **Search personas**) i ją kliknij.
 
 Żeby wyczyścić wybór persony, kliknij X obok niej albo wybierz **None** w oknie wyboru.
 
-Jeśli to nie zadziałało: możesz wybrać tylko te persony, które już utworzono. Najpierw utwórz personę albo użyj opcji **Create your persona** (utworzenie własnej persony) w oknie wyboru (zobacz [Interaktywny onboarding](interactive-onboarding.md)).
+Jeśli to nie zadziałało: możesz wybrać tylko te persony, które już utworzono. Najpierw utwórz personę albo użyj opcji **Utwórz swoją personę** w oknie wyboru (zobacz [Konfiguracja gracza](interactive-onboarding.md)).
 
 W trybie Game Mode ta sekcja jest przedstawiona jako twoja drużyna w grze, ale nadal ma etykietę **Persona**.
 
-<a id="color-your-name-in-messages"></a>
-
 ### Kolor imienia w wiadomościach
 
-W czacie Roleplay sekcja **Persona** ma opcję **Color Persona Name in Text** (kolorowanie imienia persony w tekście). Nadaje ona imieniu persony, jej nazwie wyświetlanej w trybie Conversation oraz wpisom **Other names** (inne nazwy) w wiadomościach kolor imienia persony. Dopóki nie zmienisz tej opcji, dziedziczy ustawienie **Color Character Names in Text** (kolorowanie imion postaci w tekście) z sekcji **Characters** (postacie). Postać o tym samym imieniu zachowuje swój kolor. Żeby zobaczyć efekt, ustaw kolor imienia persony w zakładce **Colors** (kolory).
+W czacie Roleplay sekcja **Persona** ma opcję **Koloruj imię persony w tekście**. Nadaje ona imieniu persony, jej nazwie wyświetlanej w trybie Conversation oraz wpisom **Inne imiona** w wiadomościach kolor imienia persony. Dopóki nie zmienisz tej opcji, dziedziczy ustawienie **Koloruj imiona postaci w tekście** z sekcji **Postacie**. Postać o tym samym imieniu zachowuje swój kolor. Żeby zobaczyć efekt, ustaw kolor imienia persony w zakładce **Kolory**.
 
 ## Podczas tworzenia czatu
 
-Kreator konfiguracji New Chat ma pole **Your Persona** (twoja persona). Korzysta z tego samego okna wyboru z polem wyszukiwania i z opcji **None**. W kreatorze New Game Setup to pole nazywa się **Player's Persona** (persona gracza), a czat zachowuje ten wybór.
+Strona konfiguracji nowego czatu ma pole **Twoja persona**. Korzysta z tego samego okna wyboru z polem wyszukiwania i z opcji **Brak**. Na stronie **Nowa gra** to pole znajduje się w sekcji **Drużyna**, a czat zachowuje ten wybór.
 
-W czacie w trybie Roleplay okno wyboru może też oferować opcję **Create your persona**, która zadaje pytania z karty postaci i tworzy personę. Zobacz [Interaktywny onboarding](interactive-onboarding.md).
+W czacie w trybie Roleplay albo Conversation okno wyboru może też oferować opcję **Utwórz swoją personę**, która zadaje pytania z karty postaci i tworzy personę. Zobacz [Konfiguracja gracza](interactive-onboarding.md).
 
 ## Granie jako postać
 
@@ -51,5 +49,5 @@ W czacie w trybie Roleplay okno wyboru może też oferować opcję **Create your
 ## Powiązane przewodniki
 
 - [Persony](personas.md)
-- [Interaktywny onboarding](interactive-onboarding.md)
+- [Konfiguracja gracza](interactive-onboarding.md)
 - [Panel **Chat Settings** – przegląd](../chats/chat-settings.md)

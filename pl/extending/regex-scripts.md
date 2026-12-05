@@ -157,7 +157,9 @@ Otwarcie pełnego edytora z tej sekcji opuszcza edytor postaci (Character Editor
 
 ### Ustawienie **Scoped Regex Scripts** dla pojedynczego czatu
 
-Skrypty przypisane do postaci nie działają same z siebie w każdym czacie. Steruje nimi ustawienie osobne dla każdego czatu. Otwórz **Chat Settings** (ustawienia czatu). Sekcja **Scoped Regex Scripts** pojawia się tylko wtedy, gdy co najmniej jedna postać w tym czacie ma przypisane skrypty.
+Usunięcie postaci usuwa też skrypty przypisane tylko do niej. Skrypt przypisany do kilku postaci pozostaje, przypisany do pozostałych.
+
+Skrypty przypisane do postaci nie działają same z siebie w każdym czacie. Steruje nimi ustawienie osobne dla każdego czatu. Otwórz **Ustawienia czatu**. Sekcja **Scoped Regex Scripts** pojawia się tylko wtedy, gdy co najmniej jedna postać w tym czacie ma przypisane skrypty.
 
 | Tryb | Co się dzieje |
 | --- | --- |
@@ -165,11 +167,11 @@ Skrypty przypisane do postaci nie działają same z siebie w każdym czacie. Ste
 | **Exclusive** | Każdy przypisany skrypt zmienia tylko wiadomości swojej postaci. |
 | **Chat** | Każdy przypisany skrypt zmienia każdą wiadomość w czacie. |
 
-**Use preset default** (użyj ustawienia domyślnego presetu) stosuje ustawienie **Scoped regex default** (domyślny tryb skryptów regex przypisanych do postaci) z presetu promptu. Wybranie trybu zastępuje je w tym czacie. Żeby nowe czaty zaczynały z wybranym trybem, użyj jednego z tych sposobów:
+**Use preset default** (użyj ustawienia domyślnego presetu) stosuje ustawienie **Scoped regex default** (domyślny tryb skryptów regex przypisanych do postaci) z presetu promptu. Wybranie trybu zastępuje je w tym czacie. Czat z postacią zaimportowaną z aplikacji SillyTavern ze skryptami przypisanymi do niej (zobacz niżej) zaczyna z opcją **Wyłączne**, gdy domyślne ustawienie presetu to **Wyłączone**. Żeby nowe czaty zaczynały z wybranym trybem, użyj jednego z tych sposobów:
 
 - Ustaw go jako ustawienie domyślne presetu.
-- Zapisz go w swoim [domyślnym profilu ustawień](../chats/settings-profiles.md#choosing-the-default-profile).
-- Wybierz go, a potem kliknij gwiazdkę ulubionego układu obok **Reset View** (zobacz [Wybieranie układu dla nowych czatów](../chats/chat-settings.md#choosing-a-layout-for-new-chats)).
+- Zapisz go w swojej [domyślnej konfiguracji czatu](../chats/settings-profiles.md#choosing-the-default-chat-setup).
+- Wybierz go, a potem kliknij gwiazdkę ulubionego układu obok **Resetuj widok** (zobacz [Wybieranie układu dla nowych czatów](../chats/chat-settings.md#choosing-a-layout-for-new-chats)).
 
 Pod trybami panel wypisuje przypisane skrypty każdej postaci, każdy z własnym przełącznikiem. To przełącznik samego skryptu, więc zmienia skrypt we wszystkich czatach. Tryb steruje skryptami działającymi po stronie widoku. Skrypty promptu zawsze idą za postacią, która generuje odpowiedź.
 
@@ -177,12 +179,16 @@ Pod trybami panel wypisuje przypisane skrypty każdej postaci, każdy z własnym
 
 ### Import z aplikacji SillyTavern
 
-Marinara odczytuje skrypty regex dołączone do karty postaci z aplikacji SillyTavern. Przy imporcie karty sekcja **Imported regex scripts** (zaimportowane skrypty regex) oferuje dwie możliwości:
+Marinara odczytuje skrypty regex dołączone do karty postaci z aplikacji SillyTavern. Przy imporcie karty opcja **Skrypty regex** oferuje dwie możliwości:
 
-- **Character only** (tylko postać; domyślnie): skrypty pozostają przypisane do tej postaci.
-- **Globalny**: skrypty trafiają do sekcji **Biblioteka → Skrypty regex** (**Presety → Regexy** w klasycznym układzie) i mogą działać w różnych czatach.
+- **Ta postać** (**Każda postać** w imporcie folderu, domyślnie): skrypty pozostają przypisane do tej postaci. Czaty z tą postacią zaczynają z opcją **Skrypty regex z zakresem** ustawioną na **Wyłączne**, więc skrypty zmieniają wiadomości tej postaci, tak jak skrypty postaci w aplikacji SillyTavern.
+- **Globalny**: skrypty trafiają do sekcji **Biblioteka → Skrypty regex** (**Presety → Regexy** w klasycznym układzie) i działają w każdym czacie.
 
-Ten wybór pojawia się w oknie importu pojedynczej postaci i w zbiorczym imporcie **Import from SillyTavern Folder**. Skrypty z pustym wzorcem albo ze wzorcem, który nie przechodzi kontroli bezpieczeństwa, są pomijane. Żeby zaimportować zwykły plik JSON ze skryptami, użyj **Import regexes from JSON** w sekcji **Regexes**. Zobacz [Importowanie z SillyTavern](../data/importing-from-sillytavern.md).
+Ten wybór pojawia się w oknie importu pojedynczej postaci i podczas importu **Importuj z folderu SillyTavern**. Skrypty z pustym wzorcem albo ze wzorcem, który nie przechodzi kontroli bezpieczeństwa, są pomijane, podobnie jak skrypty działające tylko na komendach slash, World Info lub rozumowaniu. Raport importu podaje ich liczbę. Import folderu przenosi też globalne skrypty SillyTavern z pliku `settings.json`.
+
+Żeby zaimportować plik regex `.json` wyeksportowany z aplikacji SillyTavern, otwórz **Biblioteka → Skrypty regex** i kliknij **Importuj** na górze. Na karcie **Zaawansowane** postaci opcja **Importuj regexy z JSON** w sekcji **Skrypty regex** importuje skrypty dla tej postaci. Zobacz [Importowanie z SillyTavern](../data/importing-from-sillytavern.md).
+
+Każda instalacja ma też globalny skrypt **Clean HTML (Outgoing Prompt)**. Usuwa on HTML z tekstu wysyłanego do AI, pozostawiając wyświetlane wiadomości bez zmian. Wyłącz go, jeśli HTML karty musi dotrzeć do AI.
 
 **Eksportuj regexy do JSON** zapisuje wszystkie globalne skrypty do jednego pliku. Użyj **Eksportuj** podczas zaznaczania skryptów, żeby zapisać tylko te skrypty. Eksport regexów do JSON zachowuje ustawienia poszczególnych skryptów. Użyj **Eksportuj profil** z **Marinara Native**, żeby zachować też przypisanie do folderów i ustawienia wstrzymania. Zobacz [Eksport profilu](../data/backup-and-restore.md#export-a-profile). Skrypty zaimportowane z pliku JSON z regexami pojawiają się na najwyższym poziomie. Po imporcie przenieś je do folderu.
 

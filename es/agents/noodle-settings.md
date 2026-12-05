@@ -162,8 +162,6 @@ Usa cualquiera de los dos por separado, o los dos juntos.
 - **La actividad de Noodle no aparece en los chats**: activa el modo de **Carryover to chats** correspondiente y sube **Carry hours** si la actividad es demasiado antigua.
 - **Las publicaciones no tienen imágenes**: activa **Image generation**, elige un modelo de imagen que funcione y revisa **Images/refresh**.
 
-<a id="settings-and-defaults"></a>
-
 ## Ajustes y valores predeterminados
 
 | Ajuste | Predeterminado | Rango u opciones |

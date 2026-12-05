@@ -14,8 +14,6 @@ A aba **Colors** define três cores: a cor do nome, a cor do diálogo e a cor da
 
 **Extract Colors from Avatar** (extrair as cores do avatar) escolhe as três cores a partir da imagem do avatar. Enquanto não existe avatar, o botão fica desativado e mostra **Upload an avatar first**. Depois, você ainda pode mudar qualquer cor manualmente.
 
-<a id="the-three-colors"></a>
-
 ### As três cores
 
 Defina cada uma pelo campo de cor ou digite um valor:
@@ -32,7 +30,7 @@ Defina cada uma pelo campo de cor ou digite um valor:
 linear-gradient(90deg, #f59e0b, #ef4444)
 ```
 
-**Other names** (outros nomes), como apelidos, nomes completos ou títulos, por exemplo `Clark Kent, Kal-El, Mr. Kent`, fica na aba **Metadata** (metadados), abaixo de **Name** (nome). Nas mensagens dos chats de Roleplay, esses nomes recebem a mesma cor do nome principal. Ative o recurso por chat com **Color Character Names in Text** (colorir os nomes dos personagens no texto) em **Chat Settings → Characters** (configurações do chat → personagens) e **Color Persona Name in Text** (colorir o nome da persona no texto) em **Chat Settings → Persona** (configurações do chat → persona).
+**Outros nomes**, como apelidos, nomes completos ou títulos, por exemplo `Clark Kent, Kal-El, Mr. Kent`, fica na aba **Metadados**, abaixo de **Nome**. Nas mensagens dos chats de Roleplay, esses nomes recebem a mesma cor do nome principal. Ative o recurso por chat com **Colorir os nomes dos personagens no texto** em **Configurações do chat → Personagens** e **Colorir nome da persona no texto** em **Configurações do chat → Persona**.
 
 Para mudar a transparência, use **Configurações → Roleplay → Mensagens de Roleplay → Opacidade do fundo das mensagens do Roleplay**.
 
@@ -42,11 +40,10 @@ Com **Apply preset colors** (aplicar cores do preset) ativado, a cor de fundo es
 
 Os pontos de personalização do plano de fundo dos temas personalizados e o Card CSS ainda podem substituir o estilo dos balões do aplicativo.
 
-<a id="where-your-colors-show"></a>
-
 ### Onde as cores aparecem
 
 - A cor do nome colore o nome de exibição nas mensagens do chat. Para um personagem, também colore o nome na lista de chats. Para uma persona, também colore o nome nos seletores de persona.
+- Uma persona sem imagem mostra sua inicial sobre uma única cor em todos os lugares: a cor do nome, quando definida, ou uma cor escolhida para aquela persona que nunca muda. As mensagens dela no chat, sua linha em **Configurações do chat → Persona**, o botão de persona ao lado da caixa de mensagem, a prévia em **Cores** e seu card em **Biblioteca → Personas** usam a mesma cor. Defina uma **Cor de exibição do nome** para escolhê-la.
 - A cor do diálogo pinta o texto dentro das aspas de diálogo, com aspas retas e com os outros estilos de aspas. Você também pode deixar esse texto em negrito em **Settings**. Os chats de Conversation não usam essa cor.
 - A cor da caixa de mensagem define o fundo dos balões de mensagem daquele personagem ou daquela persona nos chats de Roleplay. Os chats de Conversation e de Game não usam essa cor.
 
@@ -76,8 +73,6 @@ A aba **Stats** de uma persona tem dois blocos separados, cada um com seu própr
 - **Persona Status Bars** (barras de status da persona), ativadas com **Enable Persona Stats**, acompanham necessidades físicas e mentais. As barras iniciais são Satiety, Energy, Hygiene e Mood, cada uma com 100 de 100. Em **Status Bars**, cada barra tem nome, valor atual, máximo e cor. Clique em **Add** para criar uma e no X para remover uma.
 - **Enable Roleplay Stats** (Ativar Status de Roleplay) funciona como em um card de personagem. Ele dá à sua persona **Pools** (começando com HP e MP em 100 de 100) e **Attributes** (começando com STR, DEX, CON, INT, WIS e CHA em 10).
 
-<a id="mrpg-picks-on-a-card"></a>
-
 ### Escolhas de MRPG em um card
 
 As duas abas **Stats** têm uma seção **Game Mode** com um bloco **MRPG**, para partidas com classes MRPG (toda partida nova). Cada partida rola de novo os status MRPG de cada personagem, então o card não guarda números, só três escolhas. Um assistente guiado pede cada uma delas em uma etapa:
@@ -93,8 +88,6 @@ As escolhas de pontos fortes e fracos influenciam o crescimento oculto do person
 
 Os **Status de Roleplay** abaixo do bloco são os pools e os atributos descritos acima. Os chats de Roleplay e as partidas Legacy usam esses valores. Uma partida MRPG usa o bloco MRPG e nunca cria uma ficha a partir deles.
 
-<a id="game-mode-icon"></a>
-
 ### Ícone de Game Mode
 
 As duas abas **Stats** têm um bloco **Game Mode Icon** (ícone de Game Mode). Ele define a imagem no token redondo deste personagem ou desta persona no tabuleiro durante um combate em Game Mode. Um pequeno token ao lado das opções mostra o que o tabuleiro vai desenhar.
@@ -104,8 +97,6 @@ As duas abas **Stats** têm um bloco **Game Mode Icon** (ícone de Game Mode). E
 - **Initials** (iniciais) sempre mostra as iniciais, mesmo com um avatar.
 
 A mesma imagem aparece para este personagem nos outros estilos de combate. Se você excluir a imagem escolhida da galeria, o bloco avisa. Escolha outra ou volte para **Avatar**.
-
-<a id="ruleset-sheets"></a>
 
 ### Fichas de conjuntos de regras
 
@@ -127,8 +118,6 @@ Alguns conjuntos trazem magias, ataques e características prontas. As listas qu
 Uma ficha de um conjunto que você não tem instalado é mantida. Ela aparece como uma linha com um botão **Remove** (remover), nunca é enviada à IA, volta a ser editável quando você instala esse conjunto e vai junto com o card quando você o exporta. Uma ficha de um conjunto instalado que esta versão não consegue ler, por exemplo uma salva por uma versão mais nova, também é mantida como está. A entrada dela só oferece **Remove this sheet** (remover esta ficha), para que uma ficha nova nunca a sobrescreva por acidente. Cada ficha tem um limite de 64 KB.
 
 As fichas de conjuntos de regras são independentes de **Enable Roleplay Stats**. Uma partida com as regras próprias do Marinara as ignora. Uma partida com um conjunto de regras usa a ficha no lugar dos Attributes acima para os testes.
-
-<a id="how-agents-update-your-stats"></a>
 
 ## Como os agentes atualizam os status
 

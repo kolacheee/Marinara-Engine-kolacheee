@@ -34,6 +34,14 @@ storage/
 
 新しくシャード化されたテーブルを持つビルドの初回起動時、既存の単一ファイルは自動移行されます。行を所有者別にまとめてシャードへ書き、その後、単一ファイル**とその`.bak`**を`.pre-shard`へ改名します。これらは移行前の自動バックアップで、Engineが削除することはありません。`.migrating`センチネルにより、クラッシュ後の復旧元が明確になります。センチネルが解除されるまでは単一ファイルが正本です。古いビルドが後からシャードの隣に単一ファイルを再作成した場合はシャードが優先され、競合ファイルはタイムスタンプ付きの`.post-downgrade-`接尾辞で隔離され、結合はされません。孤立した子行は捨てられず`orphaned-rows`シャードへ入ります。新しいストレージ形式で書かれたマニフェストは読み込みを拒否します。
 
+### カードのライブラリー(形式12)
+
+キャラクターとペルソナは、`characters`、`character_card_versions`、`character_images`、`character_groups`という共通のテーブル群を使います。`library`列(`"character"`または`"persona"`)は、カードやグループが属するライブラリーを示します。一覧、検索、名前による検索はこの列で絞り込みますが、idでの読み取りは絞り込まないため、カードをどちらに置いても解決できます。ペルソナAPI(`/api/characters/personas/...`)はペルソナのライブラリーを参照するビューです。ペルソナのカードだけに応答し、保存済みバージョンをフラットなペルソナのスナップショットとして、グループを`personaIds`付きで一覧表示し、`isActive: "false"`を返します(アクティブなペルソナは設定に保存されます)。
+
+カード一覧のルート(`GET /api/characters`、`/catalog`、`/catalog/tags`、`/groups/list`)は`?library=character|persona`を受け取り、デフォルトは`character`です。`POST /api/characters/:id/move`は、同じidのままカードをもう一方のライブラリーに移すため、バージョン、ギャラリー、チャットとの関連は保持されます。ライブラリーごとに2つのフォルダー、`avatar-models/<library>/<id>`と`gallery/<library>-videos/<id>`を保持し、カードとともに移動します(`services/storage/card-library-folders.ts`)。移動では`library`を書き込む前にフォルダー名を変更し、起動のたびに、誤ったライブラリーに置かれたフォルダーをカードのライブラリーに戻します(`reconcileCardLibraryFolders`)。保存済みのペルソナのバージョンを復元すると、カード全体が復元されます。ただし、そのバージョンがフラットなフィールドから再構築したカードと完全に一致する場合は例外です。形式11から移行したバージョンはすべてこれに当たり、現在のカードのカード専用フィールドを保持します。
+
+形式11以前では、ペルソナを`personas`、`persona_card_versions`、`persona_images`、`persona_groups`に保存していました。通常のファイル単位の復旧で読み込めるよう、これらのテーブルは`RETIRED_FILE_BACKED_TABLES`として登録したままにし、起動時に`mergeLegacyPersonaTables()`が一度だけ、idを変えずに統合します(`db/persona-library-migration.ts`)。キャラクターがすでに使っているidがある場合は、何も書き込まずにストレージのブロック画面で起動を止めます。そうでなければ、マニフェストを12に上げ、行をキャラクターのテーブルへ書き出し、`storage/persona-library-merge.done`に統合済みのキーを記録し、古い各ディレクトリーを`tables/<name>.pre-v12`として残します。古いインストールでもインポートできるよう、プロファイルのバックアップでは、ペルソナを引き続き4つのペルソナテーブルに形式11の構造で保存します。インポート時に元の共通テーブルへ対応付けます(`services/backup/profile-card-tables.ts`)。
+
 ## 実行時のモデル
 
 `packages/server/src/db/file-backed-store.ts`は、起動時にテーブルのスナップショットをメモリーへ読み込みます。サーバーはそれらの行を、`db/file-query.ts`が公開するファイルネイティブな操作を通じて読み書きします。`db/file-schema.ts`は、`db/schema/`にある定義に対して、衝突を避けたテーブルとカラムのメタデータを供給します。
@@ -70,7 +78,7 @@ storage/
 2. `db/schema/index.ts`からエクスポートします。
 3. 自然キーがある場合は、テーブルオプションの`uniqueBy`で宣言します。
 4. テーブル名を`FILE_BACKED_TABLES`に登録します。主キーではなく所有者の下にまとめる場合は、安定した親カラムを`SHARD_KEY_COLUMNS`に追加します。
-5. 必要に応じて、カスケードやset-nullの関係を`file-backed-store.ts`に定義します。
+5. 必要に応じて、カスケードやset-nullの関係を`file-backed-store.ts`に定義します。 メッセージのスワイプごとに行を持つテーブル(`swipeIndex`列があるもの)は、`services/storage/swipe-state.ts`の`SWIPE_KEYED_TABLES`に登録し、スワイプの削除時にその行を削除して後続の番号を振り直すようにします。または、理由を添えて`SWIPE_INDEX_EXEMPT_TABLES`に登録してください。どちらかに登録するまで、スワイプ状態の回帰テストは失敗します。スワイプの表示中に他の行を変更する状態は、`chats.storage.ts`の表示中スワイプ用ハンドラー一覧に登録します。これらのハンドラーはメッセージのトランザクション内で実行されます。チャットのメタデータキューを使う2つの処理は、コミット後に書き込まれます。ハンドラーが集めたチャット変数とロアブックのタイミングの変更(メッセージのキューが解放されてから適用)と、`setActiveSwipe`と`removeSwipe`が自ら切り替えるGame Modeのインベントリーです。
 6. テキストの項目に構造化されたJSONが入る場合は、`services/mari-db/mari-db.service.ts`にJSONカラムのメタデータを含めます。
 7. プロファイルのバックアップと復元の動作を確認します。
 8. `pnpm check`と、関係するストレージの回帰テストを実行します。

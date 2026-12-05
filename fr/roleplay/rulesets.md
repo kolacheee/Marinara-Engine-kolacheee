@@ -9,7 +9,7 @@ Tout ensemble de règles que tu as installé pour Game Mode fonctionne, comme 5e
 Avant de commencer : installe un ensemble de règles. Voir [Obtenir un ensemble de règles](../game/rulesets.md#get-a-ruleset).
 
 1. Ouvre le chat Roleplay.
-2. Ouvre **Chat Settings** (Réglages du chat) et cherche la section **Ruleset** (ensemble de règles).
+2. Ouvre **Réglages du chat** et cherche la section **Ensemble de règles**.
 3. Choisis un ensemble de règles dans la liste. Elle affiche les ensembles que tu as installés.
 4. Marinara donne une fiche à chaque membre du chat et indique combien elle en a ajouté. Chaque membre est listé sous l'ensemble de règles.
 

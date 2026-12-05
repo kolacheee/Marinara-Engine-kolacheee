@@ -21,15 +21,15 @@ Marinaraは、ブラウザーでマイクまたはカメラを録音します。
 始める前に: キャラクターが1人以上いるConversationのチャットと、返信を書くモデルのアカウントが必要です([AIプロバイダーへの接続](../connections/connecting-to-a-provider.md)を参照)。
 
 1. 任意: Text to Speechを設定します([Text to Speechの設定](#set-up-text-to-speech)を参照)。設定しないと、キャラクターは全員、文字だけで参加します。
-2. チャットを開き、**Chat Settings → Agents → Calls**を開きます。
+2. チャットを開き、**Chat settings → Agents → Calls**を開きます。
 3. **Audio/Video Calls**をオンにします。会話の名前の隣に、通話ボタンが表示されます。
 4. **Call Audio Pipeline**をオンにします。これをオフにすると、通話を始められません。文字を入力するだけ、聞くだけの場合でも同じです。マイクも有効になります。
 5. **Audio input mode**を選びます(下記を参照)。
 6. **Start call**をクリックします。
 
-うまくいかなかった場合: 「Conversation call audio is not enabled in Chat Settings」と表示されたら、**Call Audio Pipeline**がオフです。これはグローバルな設定なので、1つのチャットでオンにすると、すべてのConversationの通話でオンになります。
+うまくいかなかった場合: 「Conversation call audio is not enabled in Chat settings」と表示されたら、**Call Audio Pipeline**がオフです。これはグローバルな設定なので、1つのチャットでオンにすると、すべてのConversationの通話でオンになります。
 
-新しいチャットでは、先にセットアップウィザードを完了してから、そのチャットの**Chat Settings**を開いてください。Callsの設定は、Callsをインストールしたときだけ表示されます。
+新しいチャットでは、先にセットアップページを完了してから、そのチャットの**Chat settings**を開いてください。Callsの設定は、Callsをインストールしたときだけ表示されます。
 
 似たスイッチが2つありますが、役割は違います。
 
@@ -38,13 +38,11 @@ Marinaraは、ブラウザーでマイクまたはカメラを録音します。
 
 同じセクションにあるマスターの**Commands**スイッチも、通話中のコマンドのためにオンにする必要があります。通話そのものは、オフのままでも始められます。
 
-<a id="set-up-text-to-speech"></a>
-
 ### Text to Speechの設定
 
 Text to Speechは、どのキャラクターが、どの声で話せるかを決めます。全体の手順は[Text to Speech(TTS)のセットアップ](../media/tts-setup.md)を読んでください。要点は次のとおりです。
 
-1. **Connections**(接続)を開き、**Defaults**(用途)ボックスの**Voice**(音声)の行をクリックします。
+1. **Connections**(接続)を開き、**Jobs**(用途)ページの**Voice**(音声)の行をクリックします。
 2. 音声モデルまたは音声サービスを選びます。選ぶとText to Speechがオンになります。そのモデルのアカウントからキーとアドレスが使われます。
 3. **Voice**の行の歯車をクリックして、**Voice settings**(音声の設定)を開きます。
 4. **Who speaks**(話すキャラクター)で**Shared voice**(共通の声)を選ぶか、**Character and persona voices**(キャラクターとペルソナの声)でそれぞれに声を設定します。キャラクターごとに声を決めると、グループ通話が聞き分けやすくなります。
@@ -98,7 +96,7 @@ Text to Speechは、どのキャラクターが、どの声で話せるかを決
 
 ## Character Video Presence
 
-この部分は、任意で、上級者向けです。**Character video presence**は、静止したアバターのタイルを、キャラクターのAI生成のループ動画クリップに置き換えます。デフォルトではオフです。スイッチは、**Chat Settings → Agents → Calls**にあります。
+この部分は、任意で、上級者向けです。**Character video presence**は、静止したアバターのタイルを、キャラクターのAI生成のループ動画クリップに置き換えます。デフォルトではオフです。スイッチは、**Chat settings → Agents → Calls**にあります。
 
 始める前に: **Connections**でVideo Generationのアカウントを追加し、**Default for Videos**にするか、毎回選んでください。
 
@@ -121,8 +119,6 @@ Text to Speechは、どのキャラクターが、どの声で話せるかを決
 
 **Mic recording + Local Whisper**モードのとき、または自分の音声認識サーバーを使いたいときだけ必要です。
 
-<a id="download-local-whisper"></a>
-
 ### Local Whisperのダウンロード
 
 Local Whisperは、Marinaraを動かしているコンピューター上で、音声をテキストに変えます。そのため、マイクの音声は文字起こしのために外へ出ません。ただし、通話の一部として、テキストは引き続きモデルに送られます。音声認識の対応が弱いブラウザー(Firefoxなど)では、もっとも確実なマイクの経路です。
@@ -141,13 +137,11 @@ Local Whisperは、Marinaraを動かしているコンピューター上で、�
 
 うまくいかなかった場合: MarinaraのLiteビルドでは、「Local Whisper is disabled in Lite mode. Use a full Marinara install to download and run the local speech model.」と表示されます。「native ONNX runtime」についてのメッセージが表示された場合は、お使いのプラットフォーム用の音声エンジンが見つかりません。Marinaraを動かしているのと同じNodeのビルドで、依存関係を再インストールしてから、再起動してください。
 
-<a id="use-your-own-speech-to-text-server"></a>
-
 ### 自分の音声認識サーバーを使う
 
 Local Whisperが、自分の言語やアクセントで苦戦する場合は、代わりに別の音声認識サーバーに音声を送ります。OpenAIの音声認識の形式(`/audio/transcriptions`のアドレス)を受け付けるサーバーであれば、自分で動かしているものでも、OpenAIやGroqのようなサービスでも使えます。
 
-1. **Connections**を開き、**Defaults**(用途)ボックスの**Dictation**(音声入力)の行の歯車をクリックします。そこに**Speech to text**(音声認識)サーバーの設定があります。Callsがインストールされていないと、表示されません。
+1. **Connections**を開き、**Jobs**(用途)ページの**Dictation**(音声入力)の行の歯車をクリックします。そこに**Speech to text**(音声認識)サーバーの設定があります。Callsがインストールされていないと、表示されません。
 2. **Server URL**を入力します。例: `http://localhost:8000/v1`。
 3. サーバーが必要とする場合は、**API key**を入力します。暗号化されて保存され、伏せて表示されます。
 4. サーバーが使う**Model**名を入力します。空にすると、`whisper-1`を送ります。
@@ -181,7 +175,7 @@ Local Whisperが、自分の言語やアクセントで苦戦する場合は、�
 
 ## 通話中のコマンド
 
-キャラクターは、通常のメッセージと同じ、見えないコマンドを、通話中にも使います。そのスイッチは、**Chat Settings → Agents → Commands**にあり、マスターの**Commands**スイッチがオンです。[キャラクターが使えるCommandsの選択](getting-started.md#choose-which-commands-a-character-can-use)を参照してください。コマンドは静かに実行され、声に出して読み上げられることはありません。
+キャラクターは、通常のメッセージと同じ、見えないコマンドを、通話中にも使います。そのスイッチは、**Chat settings → Agents → Commands**にあり、マスターの**Commands**スイッチがオンです。[キャラクターが使えるCommandsの選択](getting-started.md#choose-which-commands-a-character-can-use)を参照してください。コマンドは静かに実行され、声に出して読み上げられることはありません。
 
 通話中には、追加のものが2つ働きます。**Soundboard**(キャラクターがサウンドボードの音を鳴らす)と、離脱または終了(キャラクターが通話から抜ける、または通話を終える)です。**Notes**と**Influence**は、チャットにつながっているチャットがあるときだけ表示されます([ConversationをRoleplayやGameにつなぐ](../chats/connected-chats.md)を参照)。自撮り写真には、**Selfie model**が必要です([自撮り写真](selfies.md)を参照)。コマンドによっては、画像付きの「sent a selfie」のような小さな項目が、通話チャットに追加されます。
 
@@ -204,6 +198,6 @@ Local Whisperが、自分の言語やアクセントで苦戦する場合は、�
 ## 関連ガイド
 
 - [Text to Speech(TTS)のセットアップ](../media/tts-setup.md)
-- [内蔵モデルのセットアップ](../connections/local-model.md)
+- [Sidecarのセットアップ](../connections/local-model.md)
 - [キャラクタースプライト(表情と全身)](../characters/sprites.md)
 - [Conversationモード: はじめに](getting-started.md)

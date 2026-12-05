@@ -2,7 +2,7 @@
 
 このページは、Marinara Engineが接続できる主なサービスのリファレンスです。サービスごとに、APIキーの入手先、デフォルトのアドレス、知っておきたいクセをまとめています。アカウントを順を追って追加する方法は、先に[AIプロバイダーへの接続](connecting-to-a-provider.md)を読んでください。
 
-サービスは、**Add connection**(接続を追加)の後、生成するものに応じた**Text**(テキスト)、**Image**(画像)、**Video**(動画)、**Voice**(音声)、**Decision**(判定)のタブで選びます。検索欄に入力すると、すべてのタブを検索します。一覧には、以下に挙げる名前が表示されます。アドレスとは、Marinaraがリクエストを送る宛先のWebアドレスです。アカウントエディターでは**Address**(アドレス)、モデルエディターでは**Base URL**(ベースURL)と呼ばれます。既知のサービスなら、Marinaraが自動で入力します。変更するのは、プロキシや自分で動かしているサーバーを使う場合だけにしてください。
+サービスは、**New connection**(新しい接続)の後、生成するものに応じた**Text**(テキスト)、**Image**(画像)、**Video**(動画)、**Voice**(音声)、**Decision**(判断)のタブで選びます。検索欄に入力すると、すべてのタブを検索します。一覧には、以下に挙げる名前が表示されます。アドレスとは、Marinaraがリクエストを送る宛先のWebアドレスです。アドレスはアカウントに属します。アカウントカードの**Key, address, balance**(キー、アドレス、残高)をクリックすると**Edit account**(アカウントの編集)が開き、**Address**(アドレス)として表示されます。既知のサービスなら、Marinaraが自動で入力します。変更するのは、プロキシや自分で動かしているサーバーを使う場合だけにしてください。モデルはアカウントのアドレスを使います。プロバイダーごとにパスがあるプロキシでは、モデルエディターの**+ Own address**(+ 個別のアドレス)をクリックすると、1つのモデルに同じサーバーの別のパスを設定できます。
 
 モデルは頻繁に入れ替わるため、このページには一覧を載せていません。接続すると、選択画面にモデルの一覧が読み込まれます。読み込み直すには、選択画面で**Refresh model list**(モデル一覧を更新)をクリックします。
 
@@ -35,8 +35,7 @@
 - OpenAI: `https://api.openai.com/v1`
 - Anthropic: `https://api.anthropic.com/v1`
 - Google Gemini: `https://generativelanguage.googleapis.com/v1beta`
-- Google Vertex AI:
-  `https://us-central1-aiplatform.googleapis.com/v1/projects/YOUR_PROJECT_ID/locations/us-central1`
+- Google Vertex AI: `https://us-central1-aiplatform.googleapis.com/v1/projects/YOUR_PROJECT_ID/locations/us-central1`
 - Mistral: `https://api.mistral.ai/v1`
 - Cohere: `https://api.cohere.ai/compatibility/v1`
 - OpenRouter: `https://openrouter.ai/api/v1`
@@ -45,7 +44,6 @@
 - Arli AI: `https://api.arliai.com/v1`
 - Z.AI: `https://api.z.ai/api/paas/v4`
 - DeepSeek: `https://api.deepseek.com/v1`
-
 - AI Horde: `https://oai.aihorde.net/v1`
 - BeaverNet: `https://net.beaverai.org/v1`
 - OpenAI-compatibleとサブスクリプションサービス: なし。アドレスを自分で入力するか、アドレスが不要です。
@@ -152,7 +150,6 @@ GLM 5.4はGLM Coding Plan専用です。**アドレス**を`https://api.z.ai/api
 
 DeepSeekには、**OpenAI**にDeepSeekのアドレスを指定するのではなく、DeepSeek専用のタイルで接続してください。OpenAIのサービスはOpenAIのモデルを前提としているため、DeepSeekのモデルでは生成の設定項目が非表示になり、設定のほとんどが送信されません。
 
-<a id="ai-horde"></a>
 ### AI Horde
 
 **AI Horde**はボランティアのコンピューターでモデルを動かす無料ネットワークです。タイルは専用アドレスで**OpenAI-compatible**アカウントを設定します。
@@ -161,16 +158,17 @@ DeepSeekには、**OpenAI**にDeepSeekのアドレスを指定するのではな
 
 一覧は現在稼働するモデルで、頻繁に変わります。待ち行列次第で数秒から数分かかります。タイムアウトしたら別モデルかサーバーの制限延長を試してください（[タイムアウト](#timeouts)参照）。
 
-<a id="beavernet"></a>
 ### BeaverNet
 
 **BeaverNet**は余ったGPUでモデルを動かし、皆で使う無料コミュニティーネットワークです。タイルは専用アドレスで**OpenAI-compatible**アカウントを設定します。`net.beaverai.org/account`で無料キーを作成してください。
 
 ### OpenAI-compatible
 
-**OpenAI-compatible**は、Ollama、LM Studio、KoboldCppなど、OpenAIのリクエスト形式を受け付けるサーバーやプロキシに接続します。**Add connection**の一覧では、**OpenAI-compatible address**(OpenAI互換のアドレス)として表示されます。ほとんどのローカルサーバーでは、キーは空のままでかまいません。アドレスは自分で入力します。[ローカルモデルやセルフホストモデルへの接続](local-self-hosted.md)を参照してください。Marinaraが自分で動かす小さなモデルについては、[内蔵モデルのセットアップ](local-model.md)を参照してください。
+**OpenAI-compatible**は、Ollama、LM Studio、KoboldCppなど、OpenAIのリクエスト形式を受け付けるサーバーやプロキシに接続します。**New connection**(新しい接続)の一覧では、**OpenAI-compatible address**(OpenAI互換のアドレス)として表示されます。ほとんどのローカルサーバーでは、キーは空のままでかまいません。アドレスは自分で入力します。サーバーの`/v1`アドレス、または`/chat/completions`で終わるチャット用の完全なアドレスです。チャット補完だけに対応し、サーバー側で独自のチャットテンプレートを適用します。[ローカルモデルやセルフホストモデルへの接続](local-self-hosted.md)を参照してください。Marinaraが自分で動かす小さなモデルについては、[Sidecarのセットアップ](local-model.md)を参照してください。
 
 ## 画像と動画
+
+NovelAIは現在、画像専用のサービスです。チャットのタイルはありません。
 
 **Images & video**(画像と動画)の下にある各タイルには、それぞれ独自のアドレスがあり、キーが必要かどうかもタイルごとに異なります。タイルは、Stability AI、Together AI、NovelAI、Venice.ai、Atlas Cloud、fal.ai、SpicyAPI、Pollinations、Stable Horde、Seedance 2.0と、ローカルサーバーのComfyUI、SD Web UI (AUTOMATIC1111 / Forge)、SwarmUI、RunPod Serverless (ComfyUI)、Draw Things、Block Entropyです。Draw Things、ComfyUI、SwarmUI、SD Web UI、RunPodには**Self-hosted**(セルフホスト)のタグが付きます。
 
@@ -189,25 +187,25 @@ OpenAI、OpenRouter、xAI、NanoGPT、Arli AI、Z.AI、Googleの画像と動画�
 | ソース | 内容 |
 | --- | --- |
 | ElevenLabs | キャラクターの声とナレーション。 |
-| OpenAI-compatible | OpenAI、またはOpenAIの音声形式に合わせた任意のサーバー。 |
+| OpenAI-compatible | OpenAI、またはOpenAIの音声形式に合わせた任意のサーバー。アドレスには、`/audio/speech`で終わる音声用の完全なURLも使えます。 |
 | PocketTTS | 自分のコンピューターで動かす無料の音声サーバー。 |
 | xAI Voice | xAIの音声サービス。 |
 
+**Add**(追加)の**Voice**(音声)の種類チップには、**ElevenLabs**、**PocketTTS**、**Own speech server**(独自の音声サーバー)、コンピューターで動かせる場合は**Built-in model (TTS)**(内蔵モデル(TTS))、同じキーで音声も利用できるチャットサービスのOpenAI、xAI、NanoGPTが並びます。**Own speech server**は、KokoroやAllTalkなど、自分で動かすOpenAI互換の音声サーバーです。**Server address**(サーバーアドレス)と、必要に応じてキーを設定します。[自分の音声サーバー](../media/tts-setup.md#your-own-speech-server)を参照してください。
+
 ソースごとに、デフォルトのアドレスとモデルが入力されます。**Default voice**(デフォルトの声)は、キャラクターごとの声など、より細かい指定がないときに使われる声です。**Request timeout (seconds)**(リクエストのタイムアウト、秒単位)は、Marinaraが読み上げる1行を待つ時間です。音声サーバーが遅い場合は値を大きくしてください。
 
-Marinaraがデフォルトで使う読み上げ用のアカウントを選ぶには、**Defaults**(用途)ボックスの**Voice (Text to Speech)**(音声合成)の行をクリックします。そのアカウントでメッセージを読み上げるには、**Text to Speech**(音声合成)カードの**Source**(音声の提供元)でそのアカウントを選びます。[Text to Speech (TTS)の設定](../media/tts-setup.md)と[音声の接続を使う](../media/tts-setup.md#use-a-voice-model-from-an-account)を参照してください。
-
-<a id="music--sound-effects"></a>
+Marinaraがデフォルトで使う読み上げ用のアカウントを選ぶには、ConnectionsページのMain modelの下にある**Jobs ›**(用途 ›)をクリックし、**Voice (Text to Speech)**(音声合成)をクリックします。そのアカウントでメッセージを読み上げるには、**Text to Speech**(音声合成)カードの**Source**(音声の提供元)でそのアカウントを選びます。[Text to Speech (TTS)の設定](../media/tts-setup.md)と[音声の接続を使う](../media/tts-setup.md#use-a-voice-model-from-an-account)を参照してください。
 
 ## Music & Sound Effects
 
-この種類のアカウントは、読み上げとは別に、インストゥルメンタルの音楽と効果音を作ります。**Add connection**の一覧には、このアカウント用の項目はありません。これらのアカウントは、アップグレード(下記を参照)かインポートによって作られます。編集は**Edit model**(モデルの編集)で行い、そこでサービスを選んで、**Music generation**(音楽生成)、**Sound-effect generation**(効果音生成)、またはその両方をオンにします。Gameのセットアップでは**Music & Sound Effects account**(音楽と効果音のアカウント)でアカウントを指定します。デフォルトの選択肢は**Use the default Music & Sound Effects account**(デフォルトの音楽と効果音のアカウントを使用)です。
+この種類のアカウントは、読み上げとは別に、インストゥルメンタルの音楽と効果音を作ります。追加するには、**Library → Connections → New connection**(ライブラリー → 接続 → 新しい接続)で**Music**(音楽)をクリックし、**ElevenLabs**、**SunoAPI**、**Own music server**(独自の音楽サーバー)のいずれかをクリックします。[音楽と効果音のアカウントの追加](connecting-to-a-provider.md#adding-a-music--sound-effects-account)を参照してください。アップグレード(下記を参照)やインポートでも作られます。編集は**Edit model**(モデルの編集)で行い、そこでサービスを選んで、**Music generation**(音楽生成)、**Sound-effect generation**(効果音生成)、またはその両方をオンにします。Gameのセットアップでは**Music & Sound Effects account**(音楽と効果音のアカウント)でアカウントを指定します。デフォルトの選択肢は**Use the default Music & Sound Effects account**(デフォルトの音楽と効果音のアカウントを使用)です。
 
 サービスは次のとおりです。
 
 - **ElevenLabs**: デフォルトのアドレスは`https://api.elevenlabs.io`です。ElevenLabsのキーが必要です。音楽と効果音には別々のモデル欄があります。
 - **SunoAPI**: デフォルトのアドレスは`https://apibox.erweima.ai`です。[sunoapi.org](https://sunoapi.org/)のキーが必要で、音楽をオンにする場合は公開HTTPSの**SunoAPI music callback URL**(SunoAPIの音楽コールバックURL)も必要です。これはSunoAPI独自のサービスで、Sunoのサブスクリプションへのサインインではありません。
-- **Custom compatible server**(カスタム互換サーバー): 自分のサーバーのアドレスです。音楽または効果音の明示的なエンドポイントパスと、対応するリクエスト形式が必要です。[互換オーディオの入出力仕様](../media/tts-setup.md#game-music-and-sound-effects-on-a-compatible-audio-server)を参照してください。
+- **Custom compatible server**(カスタム互換サーバー、**Add account**(アカウントを追加)では**Own music server**(独自の音楽サーバー)): 自分のサーバーのアドレスです。音楽または効果音の明示的なエンドポイントパスと、対応するリクエスト形式が必要です。[互換オーディオの入出力仕様](../media/tts-setup.md#game-music-and-sound-effects-on-a-compatible-audio-server)を参照してください。
 
 注意点:
 
@@ -219,15 +217,13 @@ Marinaraがデフォルトで使う読み上げ用のアカウントを選ぶに
 
 生成オーディオはGameごとにオンにします。または、Roleplayのコマンド設定で**Sound effects**(効果音)をオンにすると、`[sound: description]`を使えます。Gacha Forgeには独自のオーディオ生成設定があります。生成がオフでも、同梱のGameの音声は使えます。
 
-<a id="embeddings"></a>
-
 ## 埋め込み
 
 埋め込みは、テキストを数値の並びに変換し、Marinaraが関連するテキストを見つけられるようにする仕組みです。ロアブックのセマンティック検索とMemory Recallを支えています。ほとんどのチャットサービスでは、モデルの**Edit model**(モデルの編集)ウィンドウの**More**(その他) → **Semantic search (embeddings)**(埋め込みによるセマンティック検索)で、埋め込みモデルと、任意の**Embedding endpoint URL**(埋め込みエンドポイントのURL)を設定できます。
 
 **Anthropic**、**Claude (Subscription)**、**OpenAI (ChatGPT)**、**Grok CLI (Subscription)**は埋め込みを作れません。これらを使う場合は、**Embedding provider**(埋め込み用のプロバイダー)ドロップダウンで、OpenAI互換のアカウント、**Google Gemini**、**Built-in model**(内蔵モデル)など、ほかのアカウントを借ります。
 
-独自の埋め込み設定がないすべてのアカウントで1つの埋め込みの生成元を使うには、**Defaults**(用途)ボックスの**Embeddings**(埋め込み)の行をクリックします。**Marinara's own search**(Marinara独自の検索)を選ぶと、内蔵の埋め込みモデルを使い続けます。アカウント自身の埋め込みモデルや**Embedding provider**の設定は、引き続き優先されます。変更した後は、ロアブックと記憶をベクトル化し直してください。[ロアブックのセマンティック検索](../lorebooks/semantic-search.md)を参照してください。
+独自の埋め込み設定がないすべてのアカウントで1つの埋め込みの生成元を使うには、ConnectionsページのMain modelの下にある**Jobs ›**(用途 ›)をクリックし、**Embeddings**(埋め込み)をクリックします。**Marinara's own search**(Marinara独自の検索)を選ぶと、内蔵の埋め込みモデルを使い続けます。アカウント自身の埋め込みモデルや**Embedding provider**の設定は、引き続き優先されます。変更した後は、ロアブックと記憶をベクトル化し直してください。[ロアブックのセマンティック検索](../lorebooks/semantic-search.md)を参照してください。
 
 ## タイムアウト
 

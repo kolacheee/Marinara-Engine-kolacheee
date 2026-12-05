@@ -4,13 +4,13 @@ Neste guia você aprende a manter as contas e os modelos em ordem na página **C
 
 ## A lista de contas
 
-Abaixo da caixa **Padrões**, a página lista as suas contas em uma tabela com as colunas **Modelos**, **Status** e **Saldo**. **Neste dispositivo** contém o [modelo embutido](local-model.md). Clique em uma conta para mostrar os modelos salvos abaixo dela e clique de novo para recolhê-los. Uma linha de modelo mostra o nome e selos como a tarefa que ele faz (**Principal**, **Agentes**, **Imagens**), **Configurações personalizadas**, o preço ou **Plano**, para os modelos incluídos em uma assinatura. Uma conta local ou auto-hospedada também pode listar **Padrão**, com o texto "Whatever model the server has loaded" e sem estrela. Veja [Usar qualquer modelo que o servidor tenha carregado](local-self-hosted.md#use-whatever-model-the-server-has-loaded).
+Abaixo de **Modelo principal**, a página mostra um card por conta. Cada card lista os modelos que você marcou com estrela, com **Explorar todos os … modelos** e **Chave, endereço, saldo ›** na parte de baixo. **Neste dispositivo** contém o [Sidecar](local-model.md), o modelo embutido, e as outras partes que Marinara executa no próprio computador. Uma linha de modelo mostra o nome e selos como a tarefa que ele faz (**Principal**, **Agentes**, **Imagens**), **ajustado** para um modelo com configurações próprias, o preço ou **Plano**, para os modelos incluídos em uma assinatura. Uma conta local ou auto-hospedada também pode listar **Padrão**, com o texto "Whatever model the server has loaded" e sem estrela. Veja [Usar qualquer modelo que o servidor tenha carregado](local-self-hosted.md#use-whatever-model-the-server-has-loaded).
 
-Acima da tabela:
+Acima dos cards, mais ferramentas aparecem conforme a lista cresce:
 
-- **Todos os tipos** limita a lista a contas de **Chat**, **Imagens**, **Vídeo** ou **Voz**.
-- **Buscar contas e modelos** filtra a lista conforme você digita.
-- O menu de ordenação oferece **Ordenar: Nome**, **Ordenar: Mais modelos** e **Ordenar: Alterados recentemente**.
+- **Buscar contas e modelos** filtra a lista conforme você digita. Aparece quando você tem cerca de oito modelos ou três contas.
+- **Todos os tipos** limita a lista a contas de **Chat**, **Imagens**, **Vídeo** ou **Voz**. Aparece quando você tem mais de um tipo.
+- **Por conta** / **Por pasta** aparece quando você cria uma pasta (veja [Pastas](#folders)).
 
 Algumas contas alcançam modelos de vários criadores, como o NanoGPT ou um proxy. Os modelos delas ficam agrupados em títulos como **via NanoGPT**.
 
@@ -32,15 +32,15 @@ Cada conta mostra o ícone do serviço dela. Os ícones vêm com Marinara e nunc
 
 ## Modelos com estrela
 
-A estrela marca os modelos que você quer encontrar rápido. Os modelos com estrela aparecem em **Starred** (com estrela), perto do topo de todo seletor de modelos. Isso vale para as janelas **Model for** (modelo para) da caixa **Padrões**, para o **Model for this chat** e para os campos de modelo em **Chat Settings** (configurações do chat) e no editor de agente.
+A estrela marca os modelos que você quer encontrar rápido. Os modelos com estrela aparecem em **Com estrela**, perto do topo de todo seletor de modelos: as janelas **Modelo para** da página **Tarefas**, **Modelo deste chat** e os campos de modelo em **Configurações do chat** e no editor de agente.
 
 Para dar estrela a um modelo, clique na estrela da linha dele ou na lista **Adicionar modelo** da conta. Dar uma tarefa a um modelo também o salva.
 
-Para tirar a estrela de um modelo, clique na estrela de novo. Marinara remove o modelo e mostra **Undo** (desfazer) por alguns segundos. O modelo fica, sem a estrela, quando um chat o usa, quando ele tem uma tarefa em **Padrões**, quando tem configurações próprias ou quando é o último modelo da conta. A mensagem informa o motivo.
+Para tirar a estrela de um modelo, clique na estrela de novo. Marinara remove o modelo e mostra **Undo** (desfazer) por alguns segundos. O modelo fica, sem a estrela, quando um chat o usa, quando ele tem uma tarefa na página **Tarefas**, quando tem configurações próprias ou quando é o último modelo da conta. A mensagem informa o motivo.
 
 ## Editar e remover um modelo
 
-Clique na linha de um modelo para abrir **Editar modelo**, com todas as configurações dele. **Exportar modelo** salva o modelo em um arquivo (veja [Exportar e importar](#export-and-import)). Para dar uma tarefa a um modelo, clique nessa tarefa na caixa **Padrões** e escolha o modelo ali.
+Clique na linha de um modelo para abrir **Editar modelo**, com todas as configurações dele. **Exportar modelo** salva o modelo em um arquivo (veja [Exportar e importar](#export-and-import)). Para dar uma tarefa a um modelo, clique nessa tarefa na página **Tarefas** (**Tarefas ›** abaixo de **Modelo principal**) e escolha o modelo ali.
 
 No computador, você pode arrastar a linha de um modelo para cima de um chat para usar aquele modelo no chat.
 
@@ -51,15 +51,13 @@ Clique em **⋯** no fim da linha de um modelo ou clique com o botão direito na
 | Ação | O que faz |
 | --- | --- |
 | **Editar modelo** | Abre as configurações do modelo. |
-| **Tornar padrão para…** | Dá uma tarefa ao modelo, o mesmo que escolhê-lo em **Padrões**. Uma marca de seleção mostra as tarefas que ele já tem. |
+| **Tornar padrão para…** | Dá uma tarefa ao modelo, o mesmo que escolhê-lo na página **Tarefas**. Uma marca de seleção mostra as tarefas que ele já tem. |
 | **Mover para a conta…** | Move o modelo para outra conta. Ele passa a usar a chave daquela conta. O nome, a imagem, as tarefas e os chats dele vão junto, e as opções do serviço voltam ao padrão. |
 | **Mover para uma pasta** | Coloca o modelo em uma pasta (veja [Pastas](#folders)). |
 | **Duplicar** | Faz uma cópia completa, com as mesmas configurações, e a abre. |
 | **Adicionar ao Shuffle** / **Remover do Shuffle** | Veja [Shuffle](#shuffle). Um modelo no conjunto mostra a tag **Shuffle** na linha dele. |
 | **Exportar** | Salva o modelo em um arquivo. |
 | **Remove** (remover) | Exclui o modelo depois que você confirma. A confirmação lista o que usa o modelo. |
-
-<a id="folders"></a>
 
 ## Pastas
 
@@ -76,13 +74,25 @@ Em **Por pasta**, cada pasta lista os modelos com o nome da conta deles, e os mo
 O Shuffle faz o chat escolher um modelo diferente a cada resposta que escreve. Use-o para dividir as requisições entre vários serviços ou modelos.
 
 1. Clique em **⋯** em cada modelo que você quer no conjunto e escolha **Add to Shuffle**.
-2. Em um chat, abra **Model for this chat** pela caixa de mensagem, ou **Chat Settings → Connection → Model**, e escolha **Shuffle** (sortear).
+2. Em um chat, abra **Model for this chat** pela caixa de mensagem, ou **Configurações do chat → Conexão → Modelo**, e escolha **Shuffle** (sortear).
 
 A partir daí, cada resposta sorteia um modelo do seu conjunto do Shuffle.
 
-Se o modelo sorteado para uma resposta falhar e o **Main** (principal) tiver um modelo em **If it fails** (se falhar), esse modelo escreve a resposta no lugar dele. Um aviso mostra o modelo que falhou e um motivo curto, como "key rejected", "rate limited" ou "not found". A resposta fica com um pequeno rótulo **Fallback** (reserva). Toque nele, ou aponte para ele, para ver a mesma linha de novo.
+### Escolha alguns modelos com mais frequência
 
-Uma escolha em **Model for this chat** muda só aquele chat. Para mudar o modelo dos chats novos, defina o **Main** na caixa **Padrões**.
+Todos os modelos do conjunto têm a mesma chance, a menos que você atribua pesos a eles. Use pesos quando um modelo deve escrever a maioria das respostas e os outros devem trazer variedade.
+
+1. Abra **Configurações → Avançado → Funcionalidades** e ative **Shuffle com pesos**.
+2. Em um chat, abra **Modelo deste chat** e escolha **Shuffle**.
+3. Digite um peso na caixa ao lado de cada modelo do conjunto e pressione <kbd>Enter</kbd> ou clique fora da caixa.
+
+A chance de um modelo é o peso dele dividido pela soma de todos os pesos. Com pesos 1, 4 e 2, os três modelos escrevem, em média, 1, 4 e 2 de cada 7 respostas. A porcentagem ao lado de cada caixa mostra essa proporção. Um modelo que aguarda revisão, ou cuja conta está desativada ou precisa de uma chave, mostra **Ignorado** no lugar da porcentagem, porque o Shuffle não o escolhe. Aponte para **Ignorado** para ver o motivo.
+
+Um modelo novo começa com peso 1. O peso pode ser qualquer número de 0,001 a 1.000. Um número fora desse intervalo muda para o valor permitido mais próximo, então 0 vira 0,001. Uma proporção abaixo de 0,1% aparece como `<0.1%`. Para tirar um modelo do conjunto, desmarque-o. Quando você desativa **Shuffle com pesos**, os pesos são mantidos, mas não são usados, e todos os modelos voltam a ter a mesma chance.
+
+Se o modelo sorteado para uma resposta falhar e o **Main** (principal) tiver um modelo em **If it fails** (se falhar), esse modelo escreve a resposta no lugar dele. Um aviso mostra o modelo que falhou e um motivo curto, como "key rejected", "rate limited" ou "not found", com o código do erro quando o serviço enviar um. A resposta fica com um pequeno rótulo **Fallback** (reserva). Toque nele, ou aponte para ele, para ver a mesma linha de novo.
+
+Uma escolha em **Model for this chat** muda só aquele chat. Para mudar o modelo dos chats novos, clique em **Modelo principal** no topo da página Conexões.
 
 ## No layout clássico
 
@@ -91,8 +101,6 @@ O painel clássico de Conexões tem mais algumas ferramentas. Mude para ele com 
 - **⋯** em um modelo também tem **Alterar imagem**.
 - **⋯** em uma conta também tem **Testar**, **Selecionar modelos** (mover ou excluir vários de uma vez), **Duplicar** e **Desligar** / **Ligar**.
 - **Mais ações** (três pontos), no topo do painel, tem **Recolher todas as contas**, **Abrir todas as contas**, **Mostrar apenas Desativada ou Precisa de chave** e **Mostrar selos de custo**.
-
-<a id="export-and-import"></a>
 
 ## Exportar e importar
 

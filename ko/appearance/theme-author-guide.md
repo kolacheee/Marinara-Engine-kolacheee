@@ -134,7 +134,7 @@ mari-protected, mari-theme-important, theme, base, components, utilities, mari-a
 
 ### 테마 토큰(v1)
 
-각 토큰은 기본적으로 앱 자체 모양을 따릅니다. 라이트 모드에는 가독성을 유지하는 별도 값이 있습니다.
+각 토큰은 기본적으로 앱 자체 모양을 따릅니다. 라이트 모드에는 가독성을 유지하는 별도 값이 있습니다. SillyTavern과 Stage 비주얼 스타일은 해당 스타일과 어울리도록 채팅 모드와 Home에 더 부드러운 색상(같은 색조에 채도를 절반 정도로 낮춘 색상)을 씁니다. 테마 자체의 값이 계속 우선합니다.
 
 |토큰|용도|
 | -------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
@@ -143,12 +143,15 @@ mari-protected, mari-theme-important, theme, base, components, utilities, mari-a
 | `--mari-font-chat`                                                                                       | **Roleplay**(롤플레이)와 **Conversation**(대화) 채팅의 메시지 텍스트 |
 | `--mari-mode-conversation`, `--mari-mode-roleplay`, `--mari-mode-game`                                   | Home의 칩, 최근 채팅, 새 채팅 런처, Home 위젯의 제목 위 작은 라벨 |
 | `--mari-home-pink`, `--mari-home-violet`                                                                 | 그 외 Home 위젯의 강조 색상 |
+| `--mari-achievement-bronze`, `-silver`, `-gold` | 등급별 Home 업적 배지 |
+| `--mari-achievement-collection`, `-community`, `-creation`, `-explorer`, `-milestone` | 등급이 없는 경우 카테고리별 Home 업적 배지 |
+| `--mari-home-star-4` | Home 배경 별의 네 번째 색상(나머지는 채팅 모드와 강조 색상을 따름) |
 | `--mari-status-online`, `--mari-status-idle`, `--mari-status-dnd`, `--mari-status-offline`               | 접속 상태 점과 라벨 |
 | `--mari-gauge-ok`, `--mari-gauge-warn`, `--mari-gauge-danger`                                            | 게임 게이지와 HP 바. 정상 상태에서는 위젯 자체 색상이 여전히 우선하며, 위험 상태에서는 항상 토큰을 사용합니다 |
 | `--mari-game-combat`, `--mari-game-combat-text`                                                          | 게임의 Combat 버튼 |
 | `--mari-stage-empty-bg`                                                                                  | 장면 이미지가 로드되기 전 게임 무대(그라데이션을 포함한 모든 `background`) |
 | `--mari-scrim`                                                                                           | Ctrl+K 뒤의 어두운 배경 |
-| `--mari-user-avatar-placeholder`                                                                         | 그림이 없을 때의 내 아바타(그라데이션) |
+| `--mari-user-avatar-placeholder`                                                                         | 이전 테마를 위해 유지됩니다. 그림이 없는 페르소나는 이제 자체 색상(이름 색상, 없으면 카드의 색조)을 표시합니다. 바꾸려면 `--mari-user-avatar-image`를 쓰세요 |
 | `--mari-art-saturation-1`, `--mari-art-lightness-1`, `--mari-art-saturation-2`, `--mari-art-lightness-2` | 그림 없는 카드의 그라데이션. 각 카드의 색조는 유지됩니다. 이 값을 백분율로 설정해 그라데이션을 차분하게 만들 수 있습니다 |
 | `--mari-app-backdrop`                                                                                    | 앱 전체 뒤에 한 번 그리는 이미지 또는 그라데이션(아래 참고) |
 | `--mari-accent-fx-animation`                                                                             | Accent Pulse(강조 효과)나 RGB Mode(RGB 모드)가 켜져 있을 때의 애니메이션. 그 외에는 `none` |
@@ -594,7 +597,7 @@ Chat settings > Theme(채팅 설정 > 테마)에서 채팅 하나에 전용 테�
 Docs는 항상 앱 테마를 사용하며, `data-chat-id`와 `data-chat-tags`는 채팅 자체가 표시되는 동안에만 `<html>`에 있습니다.
 
 태그를 사용하면 하나의 테마 안에서 특정 이야기의 스타일을 다른 환경에서도 적용할 수 있습니다:
-`:root[data-chat-tags~="noir"] { --primary: #c9a227; }`. Chat settings > Chat Name(채팅 설정 > 채팅 제목)의 "+ Add tag"(태그
+`:root[data-chat-tags~="noir"] { --primary: #c9a227; }`. Chat settings > Chat name(채팅 설정 > 채팅 제목)의 "+ Add tag"(태그
 추가), 채팅 행의 태그 버튼 또는 터치 화면에서 길게 누르면 나오는 메뉴의 "Tags"(태그)로
 태그를 추가하세요. 속성에서는 태그가 소문자로 바뀌고 공백은 `-`로 바뀌므로 "Noir Mystery"는 `noir-mystery`와 일치합니다.
 

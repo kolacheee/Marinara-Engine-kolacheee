@@ -10,7 +10,7 @@ Os dois agentes estão em **Biblioteca → Agentes**, em **Disponíveis**, para 
 
 1. Abra **Biblioteca → Agentes** e instale **2D Avatars**, **3D Avatars** ou os dois. Nenhum deles exige reiniciar.
 2. Configure cada avatar na página do agente (veja [Configurar um avatar](#set-up-an-avatar)).
-3. Em um chat de Roleplay ou de Game, abra **Chat Settings → Agents → Misc Agents** (configurações do chat → agentes → agentes diversos) e adicione o agente.
+3. Em um chat de Roleplay ou de Game, abra **Configurações do chat → Agents → Misc Agents** (configurações do chat → agentes → agentes diversos) e adicione o agente.
 
 Um avatar aparece em um chat de Roleplay, Visual Novel ou Game quando os agentes estão ativados e o agente correspondente foi adicionado. Ele funciona com ou sem o Expression Engine. O avatar não esconde o sprite de corpo inteiro, então desligue esse sprite você mesmo se o avatar for substituí-lo. Os avatares ficam onde o sprite de corpo inteiro ficaria e têm o mesmo tamanho dele.
 
@@ -32,7 +32,7 @@ Abra **Agents**, abra **2D Avatars** ou **3D Avatars** e use a seção **Avatars
 
 ### Redimensionar e mover os avatares em um chat
 
-1. Abra **Chat Settings → Agents** e abra **Avatars**.
+1. Abra **Configurações do chat → Agents** e abra **Avatars**.
 2. Escolha um avatar na lista e use o controle deslizante de tamanho dele.
 3. Selecione **Arrange** (organizar) para mover os avatares. Arraste-os com o mouse ou com o dedo, ou foque um deles e use as setas do teclado (segure <kbd>Shift</kbd> para mover mais longe).
 4. Selecione **Done** (concluir). Os avatares ficam onde você os colocou, e os cliques voltam a ir para o chat. **Reset** (redefinir) põe todos os avatares de volta no lugar.

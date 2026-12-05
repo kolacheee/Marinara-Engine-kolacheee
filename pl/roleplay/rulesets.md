@@ -9,7 +9,7 @@ Działa każdy zestaw zasad zainstalowany dla Game Mode, na przykład 5e (SRD 5.
 Zanim zaczniesz: zainstaluj zestaw zasad. Zobacz [Uzyskanie zestawu zasad](../game/rulesets.md#get-a-ruleset).
 
 1. Otwórz czat Roleplay.
-2. Otwórz **Chat Settings** (ustawienia czatu) i znajdź sekcję **Ruleset** (zestaw zasad).
+2. Otwórz **Ustawienia czatu** i znajdź sekcję **Ruleset** (zestaw zasad).
 3. Wybierz zestaw zasad z listy. Pokazuje zainstalowane zestawy.
 4. Marinara daje każdemu członkowi czatu arkusz i mówi, ile ich dodała. Każdy członek jest wymieniony pod zestawem zasad.
 

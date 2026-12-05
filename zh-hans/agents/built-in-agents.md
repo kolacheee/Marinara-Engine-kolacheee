@@ -10,19 +10,17 @@
 
 - **阶段**或**集成方式**：流水线智能体在什么时候运行。**Pre-Generation**(生成前) 在回复之前运行，可以往提示词里加文字。**Parallel**(并行) 与回复同时运行，看不到最终成文。**Post-Processing**(生成后) 在回复之后运行，能读到回复内容。有些还能改写它。World Maps、Calls 和 Conversation(对话模式) 小游戏这类功能包则直接接入各自的聊天界面。应用类会在自己的 **Home**(主页) 标签页中打开。
 - **适用范围**：哪些聊天模式接受这个智能体。多数智能体用在 Roleplay(角色扮演) 里。
-- **主要设置**：最可能需要改动的设置，位于 **Chat Settings**(聊天设置) 里这个智能体的卡片上。
+- **主要设置**：最可能需要改动的设置，位于 **Chat settings**(聊天设置) 里这个智能体的卡片上。
 
 运行间隔让智能体每隔几条用户消息和 AI 回复才运行一次，而不是每条消息之后都运行。最大可以设为 100。
 
-在 Roleplay 里，Illustrator 的运行间隔按聊天分别设置，位置在 **Chat Settings** 里它的卡片上。它设置里的值就是默认值，供没有单独设置的聊天使用。Illustrator 也接受 **0**：这时它永远不会自动运行，但仍可用于 Gallery 操作。
+在 Roleplay 里，Illustrator 的运行间隔按聊天分别设置，位置在 **Chat settings** 里它的卡片上。它设置里的值就是默认值，供没有单独设置的聊天使用。Illustrator 也接受 **0**：这时它永远不会自动运行，但仍可用于 Gallery 操作。
 
 ### Activation Keywords 与激活问题
 
 大多数流程智能体都有与[自定义智能体](custom-agents.md#activation-keywords)相同的 **Activation Keywords**(激活关键词) 区域。填好后，智能体会在无事可做的回合跳过运行。例如，给 Prose Guardian 填入与 **Banned Words**(禁用词) 列表相同的词，并把 **Scan Depth**(扫描深度) 设为 1：这样只有新回复里出现这些词时，它才会运行。关键词不区分大小写，也会匹配单词中的一部分，所以 `voss` 也能匹配 `Vossberg`；这最多只会让智能体多运行一次。也可以用[激活问题](custom-agents.md#activation-questions)，让 Decision 模型回答一个是非问题，以此决定是否运行。
 
 这一区域留空时，智能体照常运行。追踪器跳过一个回合时，会保留上次的状态，直到再次运行。Storyboard、Illustrator、Knowledge Retrieval 和 Knowledge Router 有各自的激活规则，不显示这一区域。
-
-<a id="apps"></a>
 
 ## 应用类
 
@@ -44,7 +42,7 @@
 
 - **集成方式**：应用，位于 **Home** 中自己的 **Slurp** 标签页。
 - **适用范围**：Home。
-- **主要设置**：安装后在提示时重启，然后打开 **Home → Slurp**。想让某个聊天里的角色记住最近的 Slurp 帖子和私信，就在该聊天的 **Chat Settings** 中，到 **Connected Chats**(关联聊天) 下开启 **Include Slurp activity**(包含 Slurp 动态)。同时还要在 Slurp 的设置里为该聊天模式开启内容延续。**Slurp Settings → Autopurge** 会删除旧的 Slurp 媒体以节省空间。它默认关闭。
+- **主要设置**：安装后在提示时重启，然后打开 **Home → Slurp**。想让某个聊天里的角色记住最近的 Slurp 帖子和私信，就在该聊天的 **Chat settings** 中，到 **Connected Chats**(关联聊天) 下开启 **Include Slurp activity**(包含 Slurp 动态)。同时还要在 Slurp 的设置里为该聊天模式开启内容延续。**Slurp Settings → Autopurge** 会删除旧的 Slurp 媒体以节省空间。它默认关闭。
 - **旧名称**：旧版目录里它叫 **Slurp Remastered**，旁边是已停用的 **Slurp Legacy**，后者不再更新。
 - **完整指南**：[Slurp 包指南](https://github.com/Pasta-Devs/Marinara-Agents/blob/main/packages/slurp2/README.md)。
 
@@ -77,7 +75,6 @@
 - **主要设置**：安装后在提示时重启，然后打开 **Home → Story Writer**，在侧栏里选择一个文本连接。故事都保存在你的 Marinara 服务器上。可以开始新故事、回到旧故事，也可以把它们下载为 Markdown 或纯文本。
 - **完整指南**：[Story Writer 包指南](https://github.com/Pasta-Devs/Marinara-Agents/blob/staging/packages/story-writer/README.md)。
 
-<a id="otome-hearth"></a>
 ### Otome Hearth
 
 以你的角色组成的单人乙女游戏。恋爱对象会记住选择、发消息、约会；游玩赚取 Starlight，解锁支线和服装，没有真实付费或体力计时。
@@ -88,7 +85,6 @@
 - **主要设置**: 安装后按提示重启，打开 **Home → Otome Hearth**。在应用内配置角色设定集、**Lines & Veils** 内容界限，以及可选 **Remind Me** 追踪。
 - **完整指南**: [Otome Hearth](https://github.com/Pasta-Devs/Marinara-Agents/blob/main/packages/otome-forge/README.md).
 
-<a id="saucelings"></a>
 ### Saucelings
 
 位于 **Home → Saucelings** 和主页组件的虚拟宠物。选一个角色照顾，它按自己的日程喂食、玩耍、抱抱，由你补上遗漏。
@@ -126,7 +122,6 @@
 - **阶段**：Post-Processing。
 - **适用范围**：Roleplay。
 - **主要设置**：默认每 8 条用户消息和 AI 回复运行一次。见[智能体审批与 Agent Suite](approvals-and-agent-suite.md)。
-
 - **与摘要一起运行**（Roleplay 聊天的 Card Evolution Auditor 卡片）：开启自动摘要时随每次摘要同一回复运行，不用独立计数。下次发消息前批准，卡片在摘要回合更改；更晚批准则等下次摘要，卡片显示待处理数量。卡片和提示词一起变化，缓存只失效一次而非两次。关闭自动摘要则按自身计数运行，批准立即生效。
 
 ### Narrative Director
@@ -199,15 +194,15 @@ Knowledge Retrieval 的省钱替代方案。它读取世界书条目的简短描
 
 - **阶段**：Post-Processing。
 - **适用范围**：Roleplay。
-- **主要设置**：**Add as Prompt Section**(默认开启)，以及可选的 **Auto-Generate NPC Avatars**(自动生成 NPC 头像) 设置，它有自己的图像连接选择器。**Include the outfit in portraits**(在肖像中包含服装) 默认开启。关闭后，肖像只按外貌来画。
+- **主要设置**：**Add as Prompt Section**(默认开启)，以及可选的 **Auto-Generate NPC Avatars**(自动生成 NPC 头像) 设置，它有自己的图像连接选择器。**Include the outfit in portraits**(在肖像中包含服装) 默认开启。关闭后，肖像只按外貌来画。 **Change outfits and forms from the story**(根据剧情更换服装和形态) 位于 **Wardrobe**(衣橱) 下，默认关闭。开启后，故事里角色换衣或变身时，追踪器可以从角色卡的衣橱里为聊天角色切换到匹配的服装或形态，也可以移除它，让立绘随之变化（见[用衣橱给角色换装](../characters/creating-and-editing-characters.md#dress-a-character-with-the-wardrobe)）。它的 **Wardrobe instruction**(衣橱指令) 会加在追踪器提示词之后，可以编辑。返回 Character Tracker 结果且有权编辑追踪器的自定义智能体也有此设置。
 
 ### Beholder
 
-按身体部位追踪每个角色的服装，以及手持物品、伤口、缺失的身体部位、明确裸露的部位和非人类物种。最近一次通过验证的快照会显示在 Roleplay **Chat Settings** 里 Beholder 的抽屉中。它会传给 Beholder 的下一次追踪调用，以及下一条主回复。
+按身体部位追踪每个角色的服装，以及手持物品、伤口、缺失的身体部位、明确裸露的部位和非人类物种。最近一次通过验证的快照会显示在 Roleplay **Chat settings** 里 Beholder 的抽屉中。它会传给 Beholder 的下一次追踪调用，以及下一条主回复。
 
 - **阶段**：Post-Processing。
 - **适用范围**：仅 Roleplay。
-- **主要设置**：在 **Chat Settings → Agents → Tracker Agents**(聊天设置 → 智能体 → 追踪类智能体) 下添加它，然后打开 **Configure Beholder**，选择它的连接、模型、提示词、上下文和输出限制。**Add as Prompt Section** 默认开启。
+- **主要设置**：在 **Chat settings → Agents → Tracker Agents**(聊天设置 → 智能体 → 追踪类智能体) 下添加它，然后打开 **Configure Beholder**，选择它的连接、模型、提示词、上下文和输出限制。**Add as Prompt Section** 默认开启。
 - **提示词模板**：选择与 Beholder 连接背后的模型相匹配的模板。Marinara 无法检测是哪种模型，所以只能手动选择。选错不会造成致命问题，但效果会变差。
   - **SOTA model — one prompt**(高性能模型，单次提示词)（默认）：一次调用覆盖所有追踪字段。请使用强大的通用模型。
   - **Beholder local model — five passes**(Beholder 本地模型，五次处理)：五次范围较窄的调用，每个追踪类别一次，供在你的电脑上运行、专门训练过的 [Beholder](https://huggingface.co/GetBeholder/Beholder-GGUF) 提取模型使用（例如通过 koboldcpp 或 llama.cpp 运行的 `Beholder-Q8_0.gguf`）。该模型一次只回答一个类别，所以单提示词模板只会返回部分状态。它离线运行，不产生费用。
@@ -244,7 +239,7 @@ Knowledge Retrieval 的省钱替代方案。它读取世界书条目的简短描
 - **阶段**：Post-Processing，并为后续回复提供物品栏上下文。
 - **适用范围**：Roleplay。它追踪当前用户角色，不追踪队友或 NPC。
 - **可用性**：需要 Engine **2.4.6+**。
-- **设置步骤**：安装后在提示时重启。在每个 Roleplay 聊天里，先在 **Chat Settings → Agents**(聊天设置 → 智能体) 中开启智能体，再在 **Tracker Agents** 下添加 Quartermaster，并选择它的模型连接。用 Tracker Panel 上方的启动按钮打开浮动面板。
+- **设置步骤**：安装后在提示时重启。在每个 Roleplay 聊天里，先在 **Chat settings → Agents**(聊天设置 → 智能体) 中开启智能体，再在 **Tracker Agents** 下添加 Quartermaster，并选择它的模型连接。用 Tracker Panel 上方的启动按钮打开浮动面板。
 - **主要操作**：装备和存放物品、保存服装搭配、恢复物品栏或撤销最近的追踪器改动，以及导出或导入一个聊天的配置。图像生成使用它自己的图像连接。开启外观宏或头像替换之前，先看 [Quartermaster 包指南](https://github.com/Pasta-Devs/Marinara-Agents/blob/main/packages/quartermaster/README.md)。
 
 ### Relationship Tracker
@@ -254,7 +249,7 @@ Knowledge Retrieval 的省钱替代方案。它读取世界书条目的简短描
 - **阶段**：Post-Processing，并为后续回复提供关系上下文。
 - **适用范围**：Roleplay 群聊。
 - **可用性**：需要 Engine **2.4.4+**(低于 4.0.0)。
-- **设置步骤**：安装后在提示时重启。在每个 Roleplay 聊天里，先在 **Chat Settings → Agents** 中开启智能体，再在 **Tracker Agents** 下添加它，并选择它的模型连接。关系网显示在 Tracker Panel 里。在那里选择一次 **All relationships**(所有关系) 或 **Scene-only relationships**(仅场景内关系)，为这个聊天完成初始化。
+- **设置步骤**：安装后在提示时重启。在每个 Roleplay 聊天里，先在 **Chat settings → Agents** 中开启智能体，再在 **Tracker Agents** 下添加它，并选择它的模型连接。关系网显示在 Tracker Panel 里。在那里选择一次 **All relationships**(所有关系) 或 **Scene-only relationships**(仅场景内关系)，为这个聊天完成初始化。
 - **主要操作**：用 **All relationships** 或 **Scene-only relationships** 选择提示词上下文，用 **Update from History**(从历史更新) 扫描最近的消息，还可以手动编辑和锁定，以及使用 **Resume automatic updates**(恢复自动更新)。**Context Size**(上下文大小，默认 5 条消息)、**Presence lookback**(出场回溯范围，默认 15) 和历史扫描的消息数量是各自独立的设置。见 [Relationship Tracker 包指南](https://github.com/Pasta-Devs/Marinara-Agents/blob/main/packages/relationship-tracker/README.md)。
 
 ### Memory Nag
@@ -275,7 +270,7 @@ Knowledge Retrieval 的省钱替代方案。它读取世界书条目的简短描
 
 - **集成方式**：功能包，提供地图界面和聊天上下文，而不是生成阶段的智能体。
 - **适用范围**：Roleplay 和 Game。
-- **主要设置**：在 **Chat Settings → Agents** 里为 Roleplay 聊天开启它，或者在创建游戏时选上它，之后在那个游戏的设置里管理。安装或移除之后需要重启。
+- **主要设置**：在 **Chat settings → Agents** 里为 Roleplay 聊天开启它，或者在创建游戏时选上它，之后在那个游戏的设置里管理。安装或移除之后需要重启。
 - **完整指南**：[World Maps：搭建地图、编写内容与移动](hierarchical-maps.md)。
 
 ## 杂项类智能体
@@ -299,7 +294,6 @@ Knowledge Retrieval 的省钱替代方案。它读取世界书条目的简短描
 - **主要设置**：召回 Token 预算（128-16,384）、最大召回片段数（1-100）、分数阈值、近期消息上下文（1-20）、召回风格、搜索权重、是否纳入已解决的记忆、召回前言、提取设置、来源上限、提示词模板、AI 关键词提取，以及 Game Mode 提取。
 - **数据**：用 Memory Settings 里的备份功能导出或替换记忆库、草稿和设置。**Delete all data**(删除全部数据) 会永久清除记忆、草稿、活动记录和索引，但保留设置。卸载时记忆库会保留下来，供以后重装。安装、更新或移除之后需要重启。
 - **兼容性**：Engine `2.3.5` 起，`4.0.0` 之前。权限：`agent-runtime`、`chat-read`、`chat-write`、`routes`、`storage`、`ui`。
-
 - **从聊天历史中排除已存储消息**（Roleplay 的 Long-Term Memory 卡片）：存储后的消息移出历史，只留最新若干条（默认 10）。聊天和保管库仍保留。需要能报告存储进度的包版本；旧版开关无效。
 
 ### Illustrator
@@ -308,7 +302,7 @@ Knowledge Retrieval 的省钱替代方案。它读取世界书条目的简短描
 
 - **阶段**：Post-Processing。
 - **适用范围**：Roleplay。
-- **主要设置**：Illustrator 默认每 5 条用户消息和 AI 回复运行一次。要修改这个值，就在每个 Roleplay 聊天的卡片上设置 **Image Run Interval**(图像运行间隔)。**Illustrator makes** 设为 **Pictures and clips** 或 **Clips only** 时，自动短片使用 **Video Run Interval**(视频运行间隔)。把 **Video Run Interval** 设为 **0** 就会关闭自动短片。设置包括 **Prompt Model**、**Image Style**、**Attach Card Appearance** 和 **Send Avatar References**。完整设置步骤见 [Illustrator 智能体](../media/illustrator-agent.md)。
+- **主要设置**：Illustrator 默认每 5 条用户消息和 AI 回复运行一次。要修改这个值，就在每个 Roleplay 聊天的卡片上设置 **Image Run Interval**(图像运行间隔)。**Illustrator makes** 设为 **Pictures and clips** 或 **Clips only** 时，自动短片使用 **Video Run Interval**(视频运行间隔)。把 **Video Run Interval** 设为 **0** 就会关闭自动短片。设置包括 **Prompt Model**、**Image style**、**Attach Card Appearance** 和 **Send Avatar References**。完整设置步骤见 [Illustrator 智能体](../media/illustrator-agent.md)。
 
 ### Lorebook Keeper
 
@@ -317,7 +311,6 @@ Knowledge Retrieval 的省钱替代方案。它读取世界书条目的简短描
 - **阶段**：Post-Processing。
 - **适用范围**：Roleplay。在 Game Mode 里，名为 **Game Session Keeper** 的会话结束版本会做同样的事。
 - **主要设置**：默认每 8 条用户消息和 AI 回复运行一次。**Target Lorebook**(目标世界书) 决定条目写到哪里，并提供自动选择选项。高级提示词可以返回一个可写世界书的名称，或者 `world`、`npc`、`scene` 或 `player` 这类别名。别名对应的目标不存在时，会自动创建并关联到这个聊天。不指定目标时，仍保持单世界书的行为。
-
 - **从聊天历史中排除已存储消息**（Lorebook Keeper 卡片）：截至最后成功运行的消息移出历史，留最新若干条（默认 10）。消息留在聊天，事实通过世界书进入提示词。开启 **分批移除旧消息** 则整批移除。
 - **与摘要一起运行**：开启自动摘要后随摘要同一回复运行，不用独立计数。新条目与排除消息在摘要回合一起改变提示词，缓存只失效一次。关闭自动摘要则用自身计数。
 
@@ -397,9 +390,9 @@ Knowledge Retrieval 的省钱替代方案。它读取世界书条目的简短描
 
 加入与 Conversation 角色的实时语音和视频通话：你发起的通话、来电、仅限通话的记录、语音合成、麦克风输入和角色视频片段。
 
-- **集成方式**：Conversation 功能包，在工具栏、聊天界面和 Chat Settings 里提供设置项。
+- **集成方式**：Conversation 功能包，在工具栏、聊天界面和 Chat settings 里提供设置项。
 - **适用范围**：Conversation。
-- **主要设置**：打开 **Chat Settings → Agents → Calls**，开启通话，并设置语音、麦克风、铃声和视频行为。见 [Conversation 音频和视频通话](../conversation/calls.md)。安装或移除之后需要重启。
+- **主要设置**：打开 **Chat settings → Agents → Calls**，开启通话，并设置语音、麦克风、铃声和视频行为。见 [Conversation 音频和视频通话](../conversation/calls.md)。安装或移除之后需要重启。
 
 ### UNO
 
@@ -449,7 +442,6 @@ Knowledge Retrieval 的省钱替代方案。它读取世界书条目的简短描
 - **适用范围**：Conversation。
 - **主要设置**：从游戏选择器启动，或者用 `/rps`，然后选择对手，以及三局两胜、五局三胜还是七局四胜。安装或移除之后需要重启。
 
-<a id="blackjack"></a>
 ### Blackjack
 
 供 Conversation 角色与庄家对战的 Blackjack 牌桌。
@@ -458,7 +450,6 @@ Knowledge Retrieval 的省钱替代方案。它读取世界书条目的简短描
 - **适用位置**：Conversation。
 - **主要设置**：用 `/blackjack` 或角色提示开始。在 **聊天设置 → 智能体 → 命令** 开启 **Blackjack**，允许角色自主开局。安装需重启，移除不需要。
 
-<a id="wordle"></a>
 ### Wordle
 
 与 Conversation 角色进行每日 Wordle 单词竞赛。

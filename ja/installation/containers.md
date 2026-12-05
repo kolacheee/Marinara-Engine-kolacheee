@@ -16,8 +16,6 @@ Marinaraを動かすコンピューターに、次のどちらかをインスト
 
 公式のイメージは`ghcr.io/pasta-devs/marinara-engine`にあります。
 
-<a id="start-marinara"></a>
-
 ## Marinaraを起動する
 
 プロジェクトには、そのまま使える`docker-compose.yml`ファイルが入っています。Composeは、このファイルを読み込んでコンテナーを起動するDockerの機能です。この方法をおすすめします。
@@ -71,8 +69,6 @@ docker volume inspect PROJECT_marinara-data
 Marinaraは初回起動時に、ボリューム内の`/app/data/.env`に空の設定ファイルも作成します。サーバーの設定はここに追加してください。再起動やイメージのアップデートのあとも残ります。[サーバー設定リファレンス](../CONFIGURATION.md)を参照してください。
 
 コンテナーは起動のたびに、アプリが書き込めるようにデータフォルダーの所有権を直します。rootとして起動して所有権を直し、そのあとroot以外のユーザーに切り替えます。これはボリュームでも、自分のコンピューターからマウントしたフォルダーでも動作します。
-
-<a id="open-marinara-from-another-device"></a>
 
 ## 別のデバイスからMarinaraを開く
 
@@ -157,7 +153,7 @@ liteイメージは、コンテナー向けの最小構成のLinuxベースで�
 
 | liteで省かれるもの | 使えなくなること |
 | --- | --- |
-| 内蔵モデル | AIモデルを自分のハードウェアで動かせません。 |
+| Sidecar(内蔵モデル) | 補助作業用の小型AIモデルをMarinaraで実行できません。 |
 | ローカル埋め込みモデル | デバイス上でのテキスト埋め込みができません。 |
 | Memory Recall(セマンティック検索) | ローカル埋め込みモデルに依存しています。 |
 | ローカルのWhisper音声入力 | Conversationの通話で音声をテキストに変換できません。 |
@@ -215,8 +211,6 @@ liteイメージをビルドするには、lite用のビルドファイルを使
 ```bash
 docker build -f Dockerfile.lite -t marinara-engine:lite .
 ```
-
-<a id="troubleshooting"></a>
 
 ## トラブルシューティング
 

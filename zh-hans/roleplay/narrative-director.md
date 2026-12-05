@@ -4,8 +4,8 @@ Narrative Director 是一个智能体（跟着回复一起运行的帮手），�
 
 ## 把 Narrative Director 加进聊天
 
-1. 用聊天里的滑块按钮打开 **Chat Settings**(聊天设置)，进入 **Agents**(智能体)。
-2. 开启 **Enable Agents**(启用智能体)，然后添加 **Narrative Director** 智能体。
+1. 打开右上角的 **Chat settings**(聊天设置)，进入 **Agents**(智能体)。
+2. 开启 **Enable agents**(启用智能体)，然后添加 **Narrative Director** 智能体。
 
 这时消息框上方会出现 **Push Story** 按钮，**Agents** 里也会出现一张 **Narrative Director** 卡片。在你使用 **Push Story** 或开启 **Secret Plot** 之前，这个智能体什么都不做。
 
@@ -20,7 +20,7 @@ Narrative Director 是一个智能体（跟着回复一起运行的帮手），�
 3. 发送下一条消息，或者生成一条新回复。AI 会在这一条回复里应用剧情推进。
 4. 回复结束后，**Push Story** 会自动关闭。
 
-每次都要在这个菜单里选择模式。没有默认模式，**Chat Settings** 里也没有模式设置。
+每次都要在这个菜单里选择模式。没有默认模式，**Chat settings** 里也没有模式设置。
 
 发送之前想取消，再点一次已上膛的按钮。你会看到“Push Story disarmed.”
 
@@ -30,7 +30,7 @@ Narrative Director 是一个智能体（跟着回复一起运行的帮手），�
 
 **Secret Plot** 是一条隐藏的长线剧情。AI 会为故事的走向保留一份秘密计划。这份计划会加进提示词，但除非你主动揭晓，否则一直对你隐藏。它默认关闭。和 **Push Story** 不同，它会贯穿很多条回复，并按计划定期更新。
 
-1. 打开 **Chat Settings → Agents**(聊天设置 → 智能体)，找到 **Narrative Director** 卡片。
+1. 打开 **Chat settings → Agents**(聊天设置 → 智能体)，找到 **Narrative Director** 卡片。
 2. 打开 **Secret Plot** 开关。它的说明文字是“Maintain a hidden long-term arc for this roleplay.”
 3. 需要的话，设置 **Run Interval**(运行间隔)。它表示每隔多少条消息（你的和 AI 的都算）更新一次剧情线。默认是 8，可以填 1 到 100 之间的任意整数。数值越小，计划更新得越频繁。
 

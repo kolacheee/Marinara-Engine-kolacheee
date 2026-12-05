@@ -2,7 +2,9 @@
 
 Jede Nachricht, deine wie die der KI, hat eine Werkzeugleiste. Darüber bearbeitest du eine einzelne Nachricht, löschst sie, generierst sie neu, verbirgst sie oder legst ab ihr eine Verzweigung an.
 
-Am Computer erscheint die Werkzeugleiste, wenn du auf eine Nachricht zeigst. Auf einem Handy oder Tablet hältst du eine Nachricht gedrückt: Dieselben Aktionen öffnen sich in einem Bedienfeld.
+Am Computer erscheint die Werkzeugleiste, wenn du auf eine Nachricht zeigst. In Roleplay zeigt sie **Bearbeiten**, **Kopieren**, **Ab hier verzweigen** und **⋯** (**Weitere Aktionen**); **Neu generieren** und die Swipe-Pfeile stehen unter der Antwort. In Conversation zeigt sie schnelle Reaktionen, **Antworten** und **⋯**; **Bearbeiten** liegt im Menü **⋯**. Bei der neuesten Antwort bleiben **Neu generieren** und die Swipe-Pfeile sichtbar, ohne dass du darauf zeigst. Auf dem Telefon oder Tablet hältst du eine Nachricht gedrückt: Dieselben Aktionen öffnen sich in einem Menü. Unter der neuesten Antwort stehen außerdem **Neu generieren**, die Swipe-Pfeile und **⋯**. Ein Tippen auf **⋯** öffnet dieses Menü (praktisch mit VoiceOver oder TalkBack, wo ein Doppeltippen als Tippen zählt).
+
+Während du die neueste Nachricht liest, bleibt der Chat an dieser Stelle, auch wenn sich die Fenstergröße ändert, du ein Tablet drehst oder eine Antwort nach einer Bearbeitung länger wird. Scrollst du nach oben, erscheint über dem Nachrichtenfeld ein runder Pfeil **Zur neuesten Nachricht springen**, der dich wieder nach unten bringt.
 
 ## Die Nachrichten-Werkzeugleiste
 
@@ -37,14 +39,17 @@ Mehr dazu: [Peek Prompt](peek-prompt.md), [Chat-Verzweigungen](branches.md), [Sz
 
 ## Eine Nachricht bearbeiten
 
-1. Klick an der Nachricht auf **Edit**. Der Text wird zu einem bearbeitbaren Feld.
+1. Öffne die Nachricht zum Bearbeiten:
+   - Klick in Roleplay an der Nachricht auf **Bearbeiten** (den Stift).
+   - Klick in Conversation an der Nachricht auf **⋯** (**Weitere Aktionen**) und dann auf **Bearbeiten**.
+   - Halte auf dem Telefon oder Tablet die Nachricht gedrückt und tippe auf **Bearbeiten**.
 2. Ändere den Text.
-3. Klick auf **Save** (Speichern) oder drück <kbd>Strg</kbd>+<kbd>Enter</kbd> (auf dem Mac <kbd>Cmd</kbd>+<kbd>Enter</kbd>).
-4. Zum Abbrechen ohne Speichern klick auf **Cancel** (Abbrechen) oder drück <kbd>Esc</kbd>.
+3. Klick auf **Speichern** (**speichern** in Conversation) oder drück <kbd>Ctrl</kbd>+<kbd>Enter</kbd> (<kbd>Cmd</kbd>+<kbd>Enter</kbd> auf einem Mac). <kbd>Enter</kbd> allein beginnt eine neue Zeile. Am Computer zeigen die Schaltflächen die Tasten: **Esc abbrechen** und **Ctrl+Enter speichern**.
+4. Um ohne Speichern abzubrechen, klick auf **Abbrechen** (**abbrechen** in Conversation) oder drück <kbd>Esc</kbd>.
 
 Mit zwei Einstellungen unter **Settings → Chatting → Editing & Swipes** startest du eine Bearbeitung schneller. Beide sind standardmäßig an.
 
-- **Up Arrow edits last message** (Pfeil nach oben bearbeitet die letzte Nachricht): Drück <kbd>Pfeil nach oben</kbd>, solange das Eingabefeld leer ist.
+- **Pfeiltaste nach oben bearbeitet letzte Nachricht**: Drück bei leerem Eingabefeld <kbd>Up</kbd>, um die neueste Nachricht zu bearbeiten, ob von dir oder der KI. <kbd>Ctrl</kbd>+<kbd>Up</kbd> bearbeitet stattdessen deine eigene neueste Nachricht. Der Cursor steht am Textende. Nach dem Speichern oder Abbrechen bist du wieder im Eingabefeld.
 - **Double-click edits messages** (Doppelklick bearbeitet Nachrichten): Doppelklick oder Doppeltipp auf eine Roleplay-Nachricht.
 
 ## Eine Nachricht löschen
@@ -64,6 +69,8 @@ In der Auswahlleiste fügst du Nachrichten per Klick hinzu. **Select all message
 
 Systemnachrichten wie die Zeile „joined the chat“ löschst du mit einem Klick, ganz ohne Dialogfenster.
 
+Gelöschte Nachrichten landen im Papierkorb des Chats. Um eine zurückzuholen, klick im Hinweis auf **Rückgängig** oder nutze innerhalb von 30 Tagen **Wiederherstellen** im Tab **Papierkorb** der Nachrichtensuche des Chats.
+
 ## Swipes: alternative Antworten
 
 Ein Swipe ist eine Fassung einer KI-Antwort. Eine Nachricht kann mehrere davon enthalten, sodass du Antworten vergleichen und die behalten kannst, die dir gefällt. Sobald eine Nachricht zwei oder mehr hat, erscheint eine Swipe-Steuerung. Sie zeigt den aktiven Swipe und die Gesamtzahl, etwa „2/4“.
@@ -81,12 +88,12 @@ Im neuen Layout auf einem Handy oder Tablet ersetzen Swipes und langes Drücken 
 - **Wisch die neueste Antwort** nach links oder rechts, um zwischen ihren Swipes zu wechseln. Wischst du nach dem letzten weiter nach links, fragt die App „Generate a new reply?“, bevor sie eine neue Antwort erzeugt, denn diese kostet eine Anfrage.
 - **Wisch den Titel** in der oberen Leiste nach links oder rechts, um zwischen deinen offenen Tabs zu wechseln. Home zählt als Tab vor dem ersten. Das funktioniert im Handy-Layout, das ein Tablet im Hochformat verwendet; im Querformat zeigt ein Tablet stattdessen die Tab-Leiste.
 - **Wisch einen Chat** in der Chat-Liste nach links, um **Pin**, **Rename**, **Tags** und **Delete** anzuzeigen.
-- **Drück lange auf eine Nachricht**, um ihre Aktionen aufzurufen: Regenerate, Edit, Copy, Branch und die übrigen. Dabei wird kein Text markiert. Um einen Teil einer Nachricht zu kopieren, öffne **Edit** und markiere die Wörter dort.
+- **Drück lange auf eine Nachricht**, um ihre Aktionen aufzurufen: Regenerate, Edit, Copy, Branch und die übrigen. Dabei wird kein Text markiert. Um einen Teil einer Nachricht zu kopieren, öffne **Edit** und markiere die Wörter dort. Bei der neuesten Antwort öffnet **⋯** darunter dieselben Aktionen mit einem Tippen.
 - **Drück lange auf einen Chat** in der Chat-Liste, um dieselben Aktionen aufzurufen.
 
-Schalte die Swipes unter Settings > Chatting > Editing & Swipes mit **Swipe gestures on touch screens** (Swipe-Gesten auf Touchscreens) aus. Langes Drücken funktioniert in beiden Fällen weiter.
+Schalte die Wischgesten mit **Wischgesten auf Touchscreens** unter **Einstellungen › Kürzel › Touch-Gesten** aus. Langes Drücken funktioniert in beiden Fällen weiter. Siehe [Tastenkürzel und Gesten](../home/shortcuts-and-gestures.md#turning-swipes-off).
 
-Wenn Marinara zum ersten Mal auf einem Handy, Tablet oder Computer geöffnet wird, zeigt eine kurze Einführung, wo sich auf diesem Gerät alles befindet – auf Touchscreens auch diese Gesten. Jeder Chat-Modus zeigt außerdem seine Tipps, wenn er dort zum ersten Mal geöffnet wird. Unter Settings > General > Walkthroughs kannst du jede dieser Einführungen erneut abspielen.
+Beim ersten Öffnen von Marinara auf einem Telefon, Tablet oder Computer zeigt eine kurze Tour, wo du auf diesem Gerät was findest, einschließlich der Gesten auf Touchscreens. Nach der ersten Antwort eines Chats kann ein kleiner Tipp erscheinen; pro Besuch zeigt ein Chat höchstens einen. Die Hilfe des jeweiligen Chat-Modus öffnest du über die Schaltfläche **?** im Chat. Unter **Einstellungen › Allgemein › Bestätigungen & Hilfe › Einführungen** kannst du jede Tour erneut starten.
 
 ## Neu generieren, fortsetzen und erneut versuchen
 
@@ -94,7 +101,7 @@ Diese drei sehen ähnlich aus, tun aber Unterschiedliches.
 
 | Aktion | Ergebnis |
 | --- | --- |
-| **Regenerate** | Ein neuer Swipe. Das Original bleibt erhalten. Auf einem Touchscreen fragt die App zuerst „Regenerate this message as a new swipe?“. Ist eine Vorgabe aktiv, heißt die Schaltfläche **Regenerate (guided)**. |
+| **Neu generieren** | Ein neuer Swipe. Das Original bleibt erhalten. Auf einem Touchscreen fragt die App nur beim ersten Mal „Neue Antwort generieren?“; am Computer fragt sie nie. Nachdem du **Generieren** gewählt hast, fragt sie nicht erneut (mit **Vor Neugenerierung auf Touchscreens nachfragen** unter **Einstellungen › Chatten › Bearbeiten & Swipes** schaltest du die Rückfrage wieder ein). Ist eine Vorgabe aktiviert, heißt die Schaltfläche **Neu generieren (geführt)**. |
 | **Weiterschreiben** (oder `/continue`) | Mehr Text in derselben Nachricht, ohne neuen Swipe. |
 | Leeres **Send** (Senden) | Eine frische Antwort. |
 
@@ -128,7 +135,9 @@ Einen Bereich verbirgst du mit `/hide` und `/unhide`. Siehe [Slash-Befehle](slas
 
 Ist in Advanced Memory **Decide who sees new messages** (entscheiden, wer neue Nachrichten sieht) eingeschaltet, werden neue Nachrichten in einem Gruppenchat, in dem die Charaktere einzeln nacheinander antworten, automatisch vor abwesenden Charakteren verborgen. Deine eigene Auswahl hat immer Vorrang. Siehe [Entscheiden, wer neue Nachrichten sieht](../agents/memory.md#deciding-who-sees-new-messages).
 
-<a id="message-display-toggles"></a>
+## Die Karte eines Charakters über eine Nachricht öffnen
+
+Klick oder tippe auf das Bild eines Charakters neben seiner Nachricht, um es in voller Größe zu sehen. Die Schaltfläche **Charakterkarte von {name} öffnen** (das Personensymbol) schließt die Bildansicht und öffnet die Karte dieses Charakters. So kannst du ihn bearbeiten, ohne den Umweg über die Chat-Einstellungen zu nehmen. Bei einer Gruppenantwort mit wechselnden Bildern öffnet sie den Charakter, der beim Tippen angezeigt wurde.
 
 ## Anzeigeschalter für Nachrichten
 

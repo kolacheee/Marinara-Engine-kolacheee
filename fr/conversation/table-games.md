@@ -110,7 +110,7 @@ Terminer une partie plus tôt supprime son état et n'enregistre aucun gagnant.
 
 ## Laisser les personnages lancer des parties seuls
 
-Ouvre **Chat Settings → Agents → Commands**, ou utilise l'étape **Automation** quand tu crées le chat. L'interrupteur principal **Commands** contrôle toutes les actions lancées par les personnages, y compris les jeux de table, les selfies et les appels. Quand il est désactivé, les personnages ne lancent rien seuls.
+Ouvre **Réglages du chat → Agents → Commandes**, ou utilise l'étape **Automation** quand tu crées le chat. L'interrupteur principal **Commandes** contrôle toutes les actions lancées par les personnages, y compris les jeux de table, les selfies et les appels. Quand il est désactivé, les personnages ne lancent rien seuls.
 
 Chaque jeu installé a son propre interrupteur, activé sauf si tu le désactives : **UNO**, **Chess**, **Poker**, **8-Ball Pool**, **Tic-Tac-Toe** et **Rock-Paper-Scissors**. D'autres packages de jeux, comme Blackjack ou Wordle, ont un interrupteur portant le nom du jeu. Voir [Choisir quelles Commands un personnage peut utiliser](getting-started.md#choose-which-commands-a-character-can-use).
 

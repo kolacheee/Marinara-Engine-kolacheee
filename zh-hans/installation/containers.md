@@ -16,8 +16,6 @@
 
 Marinara 的官方镜像在 `ghcr.io/pasta-devs/marinara-engine`。
 
-<a id="start-marinara"></a>
-
 ## 启动 Marinara
 
 项目里自带一个开箱即用的 `docker-compose.yml` 文件。Compose 是 Docker 中负责读取这个文件并启动容器的部分。这是推荐的方式。
@@ -71,8 +69,6 @@ docker volume inspect PROJECT_marinara-data
 首次启动时，Marinara 还会在卷里的 `/app/data/.env` 创建一个空的设置文件。服务器设置就加在这里，重启容器和更新镜像都不会丢。见[服务器配置参考](../CONFIGURATION.md)。
 
 容器每次启动都会修正数据文件夹的属主，让应用可以写入。它先以 root 身份启动，修正属主，再切换成非 root 用户。卷和你从电脑上挂载进来的文件夹都适用。
-
-<a id="open-marinara-from-another-device"></a>
 
 ## 从另一台设备打开 Marinara
 
@@ -157,7 +153,7 @@ lite 镜像的下载体积更小，它基于 Wolfi 构建，那是一个为容�
 
 | lite 中已移除 | 失去什么 |
 | --- | --- |
-| 内置模型 | 无法在自己的硬件上运行 AI 模型。 |
+| Sidecar(内置模型) | Marinara 无法运行自带的小型 AI 模型来处理辅助任务。 |
 | 本地嵌入模型 | 没有本地的文本嵌入。 |
 | Memory Recall(记忆功能，即语义搜索) | 它依赖本地嵌入模型。 |
 | 本地 Whisper 语音输入 | Conversation 通话没有语音转文字。 |
@@ -215,8 +211,6 @@ docker run -d -p 127.0.0.1:7860:7860 -v marinara-data:/app/data marinara-engine
 ```bash
 docker build -f Dockerfile.lite -t marinara-engine:lite .
 ```
-
-<a id="troubleshooting"></a>
 
 ## 故障排查
 

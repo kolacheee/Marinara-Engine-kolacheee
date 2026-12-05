@@ -24,6 +24,7 @@ W systemie Android Marinara działa wewnątrz aplikacji **Termux**. To darmowa a
 
 ## Czego potrzebujesz
 
+- Usługi AI do pisania odpowiedzi, którą dodasz po instalacji. Marinara jest darmowa, ale większość usług AI pobiera opłaty za wykorzystanie. AI Horde i darmowe modele w OpenRouter pozwalają zacząć za darmo. Zobacz [Łączenie z dostawcą AI](connections/connecting-to-a-provider.md).
 - Do uruchomienia ze źródeł: **Node.js** w wersji 24, 25 lub 26 oraz **Git**. Node.js uruchamia aplikację. Git pobiera kod i go aktualizuje. Przewodniki dla poszczególnych platform zawierają linki do pobrania obu narzędzi.
 - Dla kontenera Docker lub Podman: Node.js nie jest potrzebny. Zalecana konfiguracja z Compose używa narzędzia Git tylko raz, do pobrania plików projektu.
 
