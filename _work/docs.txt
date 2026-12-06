@@ -1,0 +1,2 @@
+appearance/appearance-settings.md
+home/welcome.md
