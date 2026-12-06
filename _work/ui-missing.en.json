@@ -1,0 +1,5 @@
+{
+  "settings.controls.sidebarSide.help": "On a computer, docks the Chats and Library sidebar on the right or left of the window. The Library button in the top bar moves with it. Phones and tablets keep their layout.",
+  "settings.controls.sidebarSide.label": "Library side",
+  "settings.search.sidebarSide.description": "Dock the Chats and Library sidebar on the right or left of the window on a computer."
+}

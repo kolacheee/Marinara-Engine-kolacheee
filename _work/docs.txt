@@ -1,0 +1,3 @@
+appearance/appearance-settings.md
+home/tabs-and-drafts.md
+home/welcome.md
