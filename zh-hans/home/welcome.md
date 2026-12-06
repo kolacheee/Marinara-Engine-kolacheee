@@ -27,12 +27,12 @@ Marinara 不自带在线 AI。多数人会连到在线服务。你也可以下�
 
 Marinara 有两个固定区域，无论使用什么主题，它们的位置都不变：
 
-- **顶栏。**左侧是 **Home**(主页)，以及每个已打开的聊天、角色或页面的标签页。右侧的搜索按钮（或 <kbd>Ctrl</kbd>+<kbd>K</kbd>，Mac 上是 <kbd>⌘</kbd>+<kbd>K</kbd>）可以查找或打开各种内容：聊天、角色、设置、指南，或向 Professor Mari 提问。旁边是打开聊天时显示的 **Chat settings**(聊天设置)、用于查看这些指南的 **Docs**(文档)，以及打开侧边栏资料库视图的 **Library**（再按一次即可隐藏侧边栏）。
+- **顶栏。**左侧是点击后返回主页的 Marinara 标志（鼠标指向它时会亮起），以及每个已打开的聊天、角色或页面的标签页。右侧的搜索按钮（或 <kbd>Ctrl</kbd>+<kbd>K</kbd>，Mac 上是 <kbd>⌘</kbd>+<kbd>K</kbd>）可以查找或打开各种内容：聊天、角色、设置、指南，或向 Professor Mari 提问。旁边是打开聊天时显示的 **Chat settings**(聊天设置)、用于查看这些指南的 **Docs**(文档)，以及打开侧边栏资料库视图的 **Library**（再按一次即可隐藏侧边栏）。想把侧边栏停靠在左侧，可以使用[外观设置](../appearance/appearance-settings.md)里的**资料库位置**；**资料库**按钮随后会移到顶栏左边的标志旁。
 - 右侧的**侧边栏**，顶部有 **Chats | Library**(聊天 | 资料库) 切换按钮。**Chats** 在 **Conversation**、**Roleplay** 和 **Game** 选项卡下列出聊天（见[管理聊天列表](../chats/managing-chats.md)）。**Library** 列出 **Characters**(角色)、**Personas**(用户角色)、**Lorebooks**(世界书)、**Presets**(预设)、**聊天方案**、**Regex scripts**(正则脚本)、**Connections**(连接)、**Agents**(智能体)、**Custom tools**(自定义工具) 和**资源**，后面是 **Settings**(设置) 和 **Extensions**(扩展)。选择一项，就会在中间打开对应页面。
 
 在电脑上，还能并排显示两个页面。见[分屏视图](tabs-and-drafts.md#split-view-two-pages-at-once)。
 
-在手机或平板上，**Home** 在左上角，**Library**（堆叠按钮）在右上角。Library 会让侧边栏滑入并覆盖页面，显示资料库视图，顶部同样带有 **Chats | Library** 切换按钮；资料库视图底部有 **Settings**、**Docs** 和**所有标签页**。点击顶栏里的标题可以搜索，点击数字按钮可以查看已打开的标签页。见[标签页、分屏视图和未保存的改动](tabs-and-drafts.md)和[触屏手势](../chats/messages.md#touch-gestures)。
+在手机或平板上，左上角的标志可以返回主页，**Library**（堆叠按钮）在右上角。Library 会让侧边栏滑入并覆盖页面，显示资料库视图，顶部同样带有 **Chats | Library** 切换按钮；资料库视图底部有 **Settings**、**Docs** 和**所有标签页**。点击顶栏里的标题可以搜索，点击数字按钮可以查看已打开的标签页。见[标签页、分屏视图和未保存的改动](tabs-and-drafts.md)和[触屏手势](../chats/messages.md#touch-gestures)。
 
 ## 主页一览
 

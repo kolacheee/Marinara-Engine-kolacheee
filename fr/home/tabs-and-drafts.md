@@ -6,7 +6,7 @@ Dans la nouvelle disposition, chaque chat, personnage, persona, lorebook, preset
 
 - **Ordinateur et tablette à l'horizontale :** les onglets se trouvent dans la barre du haut. Clique sur un onglet pour y revenir.
 - **Téléphone et tablette à la verticale :** touche le bouton avec un nombre en haut à droite. **Tous les onglets** affiche chaque onglet sous forme de carte. Touche une carte pour l'ouvrir, ou touche **Terminé** pour revenir.
-- Les **sections de la Bibliothèque**, comme Personnages, Presets ou Paramètres, n'ont pas d'onglet propre, car elles sont à un clic dans la Bibliothèque. Quand l'une d'elles est affichée, la barre du haut la montre dans un onglet d'aperçu avec son nom en italique, juste après **Accueil** ; il disparaît quand tu passes à un autre onglet. Pour le garder dans la barre du haut, double-clique sur cet onglet d'aperçu, ou fais glisser la section depuis la liste de la Bibliothèque vers les onglets sur ordinateur et dépose-la où tu veux. Il reste alors jusqu'à sa fermeture, comme tout autre onglet.
+- Les **sections de la Bibliothèque**, comme Personnages, Presets ou Paramètres, n'ont pas d'onglet propre, car elles sont à un clic dans la Bibliothèque. Quand l'une d'elles est affichée, la barre du haut la montre dans un onglet d'aperçu avec son nom en italique, au début des onglets ; il disparaît quand tu passes à un autre onglet. Pour le garder dans la barre du haut, double-clique sur cet onglet d'aperçu, ou fais glisser la section depuis la liste de la Bibliothèque vers les onglets sur ordinateur et dépose-la où tu veux. Il reste alors jusqu'à sa fermeture, comme tout autre onglet.
 - **Le bouton Réglages du chat** affiche seulement son nom. Survole-le pour voir le mode et le modèle du chat ouvert.
 - **Quand les onglets manquent de place** dans la barre du haut, les onglets rétrécissent jusqu'à ne montrer que leur symbole et les premières lettres du nom. Les autres se trouvent dans le bouton **Plus d'onglets** (la flèche avec un nombre), à la fin des onglets. En ouvrir un l'affiche à la dernière place tant que tu le consultes, sans changer l'ordre de tes onglets.
 - **Balaye la barre du haut** vers la gauche ou la droite sur un téléphone pour passer à l'onglet suivant ou précédent.
@@ -38,7 +38,7 @@ Sur téléphone ou tablette à la verticale, ferme un onglet avec le **X** sur s
 
 Sur ordinateur, tu peux afficher deux pages côte à côte, par exemple un chat et le personnage que tu modifies.
 
-1. Fais glisser un onglet jusqu'au bord gauche ou droit de la page. Tu peux aussi faire glisser l'Accueil, une section de la Bibliothèque, un chat de la liste des Chats ou le bouton **Documentation**.
+1. Fais glisser un onglet jusqu'au bord gauche ou droit de la page. Tu peux aussi faire glisser le logo (pour accéder à l'Accueil), une section de la Bibliothèque, un chat de la liste des Chats ou le bouton **Documentation**.
 2. Relâche. La page se divise : ce que tu as fait glisser s'affiche de ce côté, et la page que tu consultais s'affiche à côté.
 
 Tu peux aussi faire un clic droit sur un onglet (un appui long sur un écran tactile) et choisir **Ouvrir en vue fractionnée**.

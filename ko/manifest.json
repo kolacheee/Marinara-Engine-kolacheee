@@ -1,6 +1,6 @@
 {
   "language": "ko",
-  "sourceCommit": "57b01f266fd3f0a70542970f30a93ab7f24e38c5",
+  "sourceCommit": "45a6728bd8e79d9b2088d4ba15c2425001a4cffc",
   "files": [
     {
       "path": "CONFIGURATION.md",
@@ -84,8 +84,8 @@
     },
     {
       "path": "appearance/appearance-settings.md",
-      "sha256": "290dab45d2b3f4a411139541b3eb1ac3a158d153f7b4d66e773c959958a06c5a",
-      "bytes": 21117
+      "sha256": "1d5d59f8594ddda0d398dc7644fa506279a486bad05c878cbc657c6561e840cf",
+      "bytes": 21556
     },
     {
       "path": "appearance/card-css-theming.md",
@@ -599,8 +599,8 @@
     },
     {
       "path": "home/tabs-and-drafts.md",
-      "sha256": "3f1d3c71cd31c6f3a0f8a3e50efc3c0aaef9402968a087fe85903f26c549220a",
-      "bytes": 10163
+      "sha256": "6a615de624dcbfb3e013ff4c98dade07d7fb5de6294473b7561a2143db5fb6a4",
+      "bytes": 10189
     },
     {
       "path": "home/tutorial.md",
@@ -609,8 +609,8 @@
     },
     {
       "path": "home/welcome.md",
-      "sha256": "1446c545fb72fbc382e86a10bf4781e743bf690617d4157be5d92f8b0f5bf566",
-      "bytes": 16793
+      "sha256": "a6640545d72ed85b655315f837aa8e389129a4ab3141a4c4535918c3f1910756",
+      "bytes": 17136
     },
     {
       "path": "installation/android-termux.md",

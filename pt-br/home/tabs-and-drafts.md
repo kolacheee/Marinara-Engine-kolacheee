@@ -6,7 +6,7 @@ No novo layout, cada chat, personagem, persona, lorebook, preset e aplicativo qu
 
 - **Computador e tablet na horizontal:** as abas ficam na barra superior. Clique em uma para voltar a ela.
 - **Celular e tablet na vertical:** toque no botão com um número no canto superior direito. **Todas as abas** mostra cada aba como um cartão. Toque em um cartão para abri-lo ou em **Concluir** para voltar.
-- **Seções da Biblioteca**, como Personagens, Presets ou Configurações, não ganham uma aba própria, pois estão a um clique na Biblioteca. Enquanto uma delas está na tela, a barra superior a mostra como uma aba de pré-visualização com o nome em itálico, logo depois de **Início**; ela desaparece quando você vai para outra aba. Para mantê-la na barra superior, clique duas vezes nessa aba de pré-visualização ou, no computador, arraste a seção da lista da Biblioteca para as abas e solte onde quiser. Ela fica ali até você fechá-la, como qualquer outra aba.
+- **Seções da Biblioteca**, como Personagens, Presets ou Configurações, não ganham uma aba própria, pois estão a um clique na Biblioteca. Enquanto uma delas está na tela, a barra superior a mostra como uma aba de pré-visualização com o nome em itálico, no início das abas; ela desaparece quando você vai para outra aba. Para mantê-la na barra superior, clique duas vezes nessa aba de pré-visualização ou, no computador, arraste a seção da lista da Biblioteca para as abas e solte onde quiser. Ela fica ali até você fechá-la, como qualquer outra aba.
 - **O botão Configurações do chat** mostra apenas o nome. Passe o mouse sobre ele para ver o modo e o modelo do chat aberto.
 - **Quando as abas não cabem** na barra superior, as abas ficam mais estreitas, até mostrarem só o símbolo e as primeiras letras do nome. As demais ficam no botão **Mais abas** (a seta com um número), no fim das abas. Abrir uma delas a mostra na última posição enquanto você estiver nela, sem mudar a ordem das abas.
 - **Deslize o dedo pela barra superior** para a esquerda ou para a direita no celular para ir à próxima aba ou à anterior.
@@ -38,7 +38,7 @@ No celular ou tablet na vertical, feche uma aba com o **X** no cartão dela em *
 
 No computador, você pode mostrar duas páginas lado a lado, como um chat e o personagem que está editando.
 
-1. Arraste uma aba até a borda esquerda ou direita da página. Você também pode arrastar Início, uma seção da Biblioteca, um chat da lista de Chats ou o botão **Documentação**.
+1. Arraste uma aba até a borda esquerda ou direita da página. Você também pode arrastar o logo (para Início), uma seção da Biblioteca (inclusive Configurações), um chat da lista de Chats ou o botão **Documentação**.
 2. Solte. A página se divide: o que você arrastou fica daquele lado, e a página em que você estava fica ao lado.
 
 Ou clique com o botão direito em uma aba (toque e mantenha o dedo pressionado em uma tela sensível ao toque) e escolha **Abrir em exibição dividida**.

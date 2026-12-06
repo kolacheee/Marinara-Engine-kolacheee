@@ -6,7 +6,7 @@ En el nuevo diseño, cada chat, personaje, persona (el perfil que te representa)
 
 - **Computadora y tableta en horizontal:** las pestañas están en la barra superior. Haz clic en una para volver a ella.
 - **Teléfono y tableta en vertical:** toca el botón con un número en la esquina superior derecha. **All tabs** (Todas las pestañas) muestra cada pestaña como una tarjeta. Toca una tarjeta para abrirla o toca **Done** (Listo) para volver.
-- Las **secciones de Library**, como Characters, Presets o Settings, no abren una pestaña propia porque están a un clic. Mientras una está en pantalla, la barra superior la muestra como una pestaña de vista previa con su nombre en cursiva, justo después de **Inicio**; desaparece cuando pasas a otra pestaña. Para conservarla en la barra superior, haz doble clic en esa pestaña de vista previa, o arrastra la sección desde la lista de Library hasta las pestañas en una computadora y suéltala donde quieras. Entonces se queda hasta que la cierres, como cualquier otra pestaña.
+- Las **secciones de Library**, como Characters, Presets o Settings, no abren una pestaña propia porque están a un clic. Mientras una está en pantalla, la barra superior la muestra como una pestaña de vista previa con su nombre en cursiva, al principio de las pestañas; desaparece cuando pasas a otra pestaña. Para conservarla en la barra superior, haz doble clic en esa pestaña de vista previa, o arrastra la sección desde la lista de Library hasta las pestañas en una computadora y suéltala donde quieras. Entonces se queda hasta que la cierres, como cualquier otra pestaña.
 - **El botón Ajustes del chat** solo muestra su nombre. Pon el puntero encima para ver el modo y el modelo del chat abierto.
 - **Cuando las pestañas no caben** en la barra superior, las pestañas se estrechan hasta mostrar solo su símbolo y las primeras letras del nombre. Las demás quedan en el botón **Más pestañas** (la flecha con un número) al final de las pestañas. Al abrir una de ellas, se muestra en el último lugar mientras estás en ella, sin cambiar el orden de tus pestañas.
 - **Desliza el dedo por la barra superior** hacia la izquierda o la derecha en un teléfono para ir a la pestaña siguiente o anterior.
@@ -38,7 +38,7 @@ En un teléfono o una tableta en vertical, cierra una pestaña con la **X** de s
 
 En una computadora, puedes mostrar dos páginas una al lado de la otra, como un chat y el personaje que estás editando.
 
-1. Arrastra una pestaña hasta el borde izquierdo o derecho de la página. También puedes arrastrar Home (Inicio), una sección de Library (Biblioteca), un chat de la lista de Chats o el botón **Docs** (Documentación).
+1. Arrastra una pestaña hasta el borde izquierdo o derecho de la página. También puedes arrastrar el logo (para ir a Inicio), una sección de Library (Biblioteca), un chat de la lista de Chats o el botón **Docs** (Documentación).
 2. Suéltala. La página se divide: lo que arrastraste queda en ese lado, y la página en la que estabas queda al lado.
 
 O haz clic derecho en una pestaña (mantenla presionada en una pantalla táctil) y elige **Open in split view** (Abrir en vista dividida).

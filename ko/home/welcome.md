@@ -27,12 +27,12 @@ Marinara를 처음 열면 짧은 안내 투어가 시작됩니다. [첫 실행 �
 
 Marinara에는 어떤 테마를 쓰든 위치가 바뀌지 않는 두 영역이 있습니다.
 
-- **상단 바.** 왼쪽에는 **Home**(홈)과 열어 둔 채팅, 캐릭터, 페이지마다 하나씩 생기는 탭이 있습니다. 오른쪽의 검색 버튼(또는 <kbd>Ctrl</kbd>+<kbd>K</kbd>, Mac에서는 <kbd>⌘</kbd>+<kbd>K</kbd>)으로 채팅, 캐릭터, 설정, 가이드를 찾거나 열고 Professor Mari에게 질문할 수 있습니다. 그 옆에는 채팅이 열려 있을 때 표시되는 **Chat settings**(채팅 설정), 이 가이드를 여는 **Docs**(문서), 사이드바의 Library 화면을 여는 **Library**가 있습니다(다시 누르면 사이드바를 숨깁니다).
+- **상단 바.** 왼쪽에는 Home(홈)으로 이동하는 Marinara 로고(포인터를 올리면 밝아집니다)와 열어 둔 채팅, 캐릭터, 페이지마다 하나씩 생기는 탭이 있습니다. 오른쪽의 검색 버튼(또는 <kbd>Ctrl</kbd>+<kbd>K</kbd>, Mac에서는 <kbd>⌘</kbd>+<kbd>K</kbd>)으로 채팅, 캐릭터, 설정, 가이드를 찾거나 열고 Professor Mari에게 질문할 수 있습니다. 그 옆에는 채팅이 열려 있을 때 표시되는 **Chat settings**(채팅 설정), 이 가이드를 여는 **Docs**(문서), 사이드바의 Library 화면을 여는 **Library**가 있습니다(다시 누르면 사이드바를 숨깁니다). 사이드바를 왼쪽에 고정하려면 [모양 설정](../appearance/appearance-settings.md)의 **Library side**(라이브러리 위치)를 참고하세요. 그러면 **Library**가 상단 바 왼쪽의 로고 옆으로 이동합니다.
 - 오른쪽의 **사이드바** 위쪽에는 **Chats | Library**(채팅 | 라이브러리) 전환 버튼이 있습니다. **Chats**는 **Conversation**, **Roleplay**, **Game** 탭에 채팅을 나열합니다([채팅 목록 관리하기](../chats/managing-chats.md) 참고). **Library**에는 **Characters**(캐릭터), **Personas**(페르소나), **Lorebooks**(로어북), **Presets**(프리셋), **Chat setups**(채팅 구성), **Regex scripts**(정규식 스크립트), **Connections**(연결), **Agents**, **Custom tools**(사용자 지정 도구), **Assets**(에셋), 그리고 **Settings**(설정)와 **Extensions**(확장)가 있습니다. 하나를 고르면 가운데에 해당 페이지가 열립니다.
 
 컴퓨터에서는 두 페이지를 나란히 표시할 수도 있습니다. [분할 보기](tabs-and-drafts.md#split-view-two-pages-at-once)를 참고하세요.
 
-휴대폰이나 태블릿에서는 **Home**이 왼쪽 위에, **Library**(겹친 모양 버튼)가 오른쪽 위에 있습니다. Library를 누르면 페이지 위로 사이드바의 Library 화면이 펼쳐지며, 위쪽에 같은 **Chats | Library** 전환 버튼이 있습니다. Library 화면 아래쪽에는 **Settings**, **Docs**, **All tabs**(모든 탭)가 있습니다. 검색하려면 상단 바의 제목을 탭하고, 열려 있는 탭을 보려면 숫자 버튼을 탭하세요. [탭, 분할 보기와 저장하지 않은 변경 사항](tabs-and-drafts.md)과 [터치 제스처](../chats/messages.md#touch-gestures)를 참고하세요.
+휴대폰이나 태블릿에서는 왼쪽 위의 로고를 누르면 Home으로 이동하며, **Library**(겹친 모양 버튼)는 오른쪽 위에 있습니다. Library를 누르면 페이지 위로 사이드바의 Library 화면이 펼쳐지며, 위쪽에 같은 **Chats | Library** 전환 버튼이 있습니다. Library 화면 아래쪽에는 **Settings**, **Docs**, **All tabs**(모든 탭)가 있습니다. 검색하려면 상단 바의 제목을 탭하고, 열려 있는 탭을 보려면 숫자 버튼을 탭하세요. [탭, 분할 보기와 저장하지 않은 변경 사항](tabs-and-drafts.md)과 [터치 제스처](../chats/messages.md#touch-gestures)를 참고하세요.
 
 ## 홈 화면 한눈에 보기
 

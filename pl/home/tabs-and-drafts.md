@@ -6,7 +6,7 @@ W nowym układzie każdy otwarty czat, postać, persona, lorebook, preset i apli
 
 - **Komputer i tablet w poziomie:** zakładki znajdują się na górnym pasku. Kliknij zakładkę, żeby do niej wrócić.
 - **Telefon i tablet w pionie:** dotknij przycisku z liczbą w prawym górnym rogu. Widok **Wszystkie karty** pokazuje każdą zakładkę jako kartę. Dotknij karty, żeby ją otworzyć, albo przycisku **Gotowe**, żeby wrócić.
-- **Sekcje Biblioteki**, takie jak Postacie, Presety czy Ustawienia, nie mają własnej zakładki, bo są dostępne jednym kliknięciem w Bibliotece. Gdy taka sekcja jest na ekranie, górny pasek pokazuje ją jako zakładkę podglądu z nazwą zapisaną kursywą, tuż za **Strona główna**; znika ona po przejściu do innej zakładki. Żeby zachować ją na górnym pasku, kliknij zakładkę podglądu dwukrotnie albo przeciągnij sekcję z listy Biblioteki na zakładki na komputerze i upuść ją w wybranym miejscu. Zostanie tam do zamknięcia, jak każda inna zakładka.
+- **Sekcje Biblioteki**, takie jak Postacie, Presety czy Ustawienia, nie mają własnej zakładki, bo są dostępne jednym kliknięciem w Bibliotece. Gdy taka sekcja jest na ekranie, górny pasek pokazuje ją jako zakładkę podglądu z nazwą zapisaną kursywą, na początku zakładek; znika ona po przejściu do innej zakładki. Żeby zachować ją na górnym pasku, kliknij zakładkę podglądu dwukrotnie albo przeciągnij sekcję z listy Biblioteki na zakładki na komputerze i upuść ją w wybranym miejscu. Zostanie tam do zamknięcia, jak każda inna zakładka.
 - **Przycisk Ustawienia czatu** pokazuje tylko swoją nazwę. Najedź na niego wskaźnikiem, żeby zobaczyć tryb i model otwartego czatu.
 - **Gdy zakładki nie mieszczą się** na górnym pasku, zakładki zwężają się, aż zostają tylko symbol i pierwsze litery nazwy. Reszta trafia do przycisku **Więcej kart** (strzałka z liczbą) na końcu zakładek. Otwarcie jednej z nich pokazuje ją na ostatnim miejscu na czas korzystania z niej, bez zmiany kolejności zakładek.
 - **Przesuń palcem po górnym pasku** w lewo lub w prawo na telefonie, żeby przejść do następnej lub poprzedniej zakładki.
@@ -38,7 +38,7 @@ Na telefonie lub tablecie w pionie zamknij zakładkę przyciskiem **X** na jej k
 
 Na komputerze możesz wyświetlić dwie strony obok siebie, na przykład czat i edytowaną postać.
 
-1. Przeciągnij zakładkę do samej lewej lub prawej krawędzi strony. Możesz też przeciągnąć pozycję Strona główna, sekcję Biblioteki, czat z listy Czaty albo przycisk **Dokumentacja**.
+1. Przeciągnij zakładkę do samej lewej lub prawej krawędzi strony. Możesz też przeciągnąć logo (żeby otworzyć Stronę główną), sekcję Biblioteki (także Ustawienia), czat z listy Czaty albo przycisk **Dokumentacja**.
 2. Upuść element. Strona dzieli się na dwie części: przeciągnięty element pojawia się po wybranej stronie, a dotychczas otwarta strona obok niego.
 
 Możesz też kliknąć zakładkę prawym przyciskiem myszy (nacisnąć i przytrzymać na ekranie dotykowym) i wybrać **Otwórz w widoku podzielonym**.

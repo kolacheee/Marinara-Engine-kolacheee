@@ -6,7 +6,7 @@ Im neuen Layout bekommt jeder Chat, Charakter, jede Persona, jedes Lorebook, Pre
 
 - **Computer und Tablet im Querformat:** Die Tabs stehen in der oberen Leiste. Klick auf einen Tab, um zu ihm zurückzukehren.
 - **Handy und Tablet im Hochformat:** Tipp oben rechts auf die Schaltfläche mit der Zahl. **Alle Tabs** zeigt jeden Tab als Karte. Tipp auf eine Karte, um sie zu öffnen, oder auf **Fertig**, um zurückzukehren.
-- **Bereiche der Bibliothek** wie Charaktere, Presets oder Einstellungen bekommen nicht automatisch einen Tab, da du sie in der Bibliothek mit einem Klick erreichst. Solange einer davon geöffnet ist, zeigt die obere Leiste direkt nach **Startseite** einen Vorschau-Tab mit kursivem Namen; wechselst du zu einem anderen Tab, verschwindet er. Um ihn in der oberen Leiste zu behalten, klick doppelt auf den Vorschau-Tab oder zieh den Bereich am Computer aus der Bibliotheksliste auf die Tabs und lass ihn an der gewünschten Stelle los. Dann bleibt er wie jeder andere Tab bestehen, bis du ihn schließt.
+- **Bereiche der Bibliothek** wie Charaktere, Presets oder Einstellungen bekommen nicht automatisch einen Tab, da du sie in der Bibliothek mit einem Klick erreichst. Solange einer davon geöffnet ist, zeigt die obere Leiste am Anfang der Tabs einen Vorschau-Tab mit kursivem Namen; wechselst du zu einem anderen Tab, verschwindet er. Um ihn in der oberen Leiste zu behalten, klick doppelt auf den Vorschau-Tab oder zieh den Bereich am Computer aus der Bibliotheksliste auf die Tabs und lass ihn an der gewünschten Stelle los. Dann bleibt er wie jeder andere Tab bestehen, bis du ihn schließt.
 - **Die Schaltfläche Chat-Einstellungen** zeigt nur ihren Namen. Fahre mit dem Mauszeiger darüber, um Modus und Modell des geöffneten Chats zu sehen.
 - **Wenn die Tabs nicht in die obere Leiste passen**, werden die Tabs schmaler, bis nur ihr Symbol und die ersten Buchstaben des Namens bleiben. Die übrigen findest du unter **Weitere Tabs** (dem Pfeil mit einer Zahl) am Ende der Tabs. Öffnest du einen davon, erscheint er währenddessen an letzter Stelle, ohne die Reihenfolge deiner Tabs zu ändern.
 - **Wisch auf dem Handy über die obere Leiste** nach links oder rechts, um zum nächsten oder vorherigen Tab zu wechseln.
@@ -38,7 +38,7 @@ Auf dem Handy oder einem Tablet im Hochformat schließt du einen Tab über das *
 
 Am Computer kannst du zwei Seiten nebeneinander anzeigen, zum Beispiel einen Chat und den Charakter, den du gerade bearbeitest.
 
-1. Zieh einen Tab ganz an den linken oder rechten Rand der Seite. Du kannst auch die Startseite, einen Bereich der Bibliothek, einen Chat aus der Chat-Liste oder die Schaltfläche **Dokumentation** dorthin ziehen.
+1. Zieh einen Tab ganz an den linken oder rechten Rand der Seite. Du kannst auch das Logo (für die Startseite), einen Bereich der Bibliothek (auch die Einstellungen), einen Chat aus der Chat-Liste oder die Schaltfläche **Dokumentation** dorthin ziehen.
 2. Lass los. Die Ansicht teilt sich: Auf dieser Seite erscheint der Inhalt, den du gezogen hast, daneben die zuvor geöffnete Seite.
 
 Oder klick mit der rechten Maustaste auf einen Tab (auf einem Touchscreen gedrückt halten) und wähle **In geteilter Ansicht öffnen**.
