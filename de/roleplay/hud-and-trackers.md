@@ -40,7 +40,7 @@ Du nutzt immer nur eines von beiden. Siehe [Das Tracker Panel](#the-tracker-pane
 
 Das Widget **Inventory** stammt vom Agenten **Persona Stats**; schalte ihn also ein, um beide zu bekommen. Der **Inventory Tracker** ist davon getrennt. Er führt Einträge in drei Gruppen, **Currencies**, **Equipped** und **Inventory**, und listet angelegte Ausrüstung nie doppelt auf.
 
-Jeder Eintrag ist eine kleine Pille. Eine Stückzahl erscheint nur, wenn sie größer als eins ist, und zwar als `×4`. Um eine Stückzahl von eins zu ändern, schalte den Hinzufügen-Modus oder den Sperrmodus ein: Beide blenden bei jedem Eintrag das Feld für die Stückzahl ein. Der Hinzufügen-Modus ist die Schaltfläche **+** in der Kopfzeile des Tracker Panels. Der [Sperrmodus](#lock-mode) ist weiter unten erklärt.
+Jeder Eintrag ist eine kleine Pille. Eine Stückzahl erscheint nur, wenn sie größer als eins ist, und zwar als `×4`. Um eine Stückzahl von eins zu ändern, schalte den Hinzufügen-Modus oder den Sperrmodus ein: Beide blenden bei jedem Eintrag das Feld für die Stückzahl ein. Den Hinzufügen-Modus findest du unter **Tracker bearbeiten → Hinzufügen** in der Kopfzeile des Tracker Panels. Der [Sperrmodus](#lock-mode) ist weiter unten erklärt.
 
 **Present Characters** zeigt bis zu drei Charakter-Emoji und dazu eine Zahl „+N“. **Inventory** und **Custom Tracker** zeigen ihre Einträge nacheinander.
 
@@ -115,16 +115,28 @@ Das **Tracker Panel** ist ein größeres Seitenpanel mit denselben Daten. Es zei
 2. Klick in der Titelleiste auf die Schaltfläche **Tracker Panel** (den Würfel) neben Anheften und Sperren. Sie bleibt hervorgehoben, solange das Panel an ist.
 3. Klick erneut darauf, um das Panel auszublenden. Am Computer erscheinen die Tracker dann im Trackers-Fenster.
 
-Am Computer fügt sich das Panel neben deinen Nachrichten ein, höchstens bis zu der Breite, die **Desktop size** (Desktop-Größe) festlegt. Ist das Fenster für beides zu schmal, etwa bei geöffneter Seitenleiste, werden deine Nachrichten und das Nachrichtenfeld etwas schmaler. Am Telefon oder Tablet fügt das Einschalten eine verschiebbare Tracker-Panel-Schaltfläche hinzu. Tippe darauf, um das Panel zu öffnen, und erneut, um es zu schließen. Solange das Panel oder ein anderer Bildschirm den Chat verdeckt, sind die verschiebbaren Schaltflächen des Chats ausgeblendet und kommen danach an denselben Stellen zurück.
+Am Computer dockt das Panel links oder rechts am Chat an und fügt sich neben deinen Nachrichten ein, höchstens bis zu der Breite, die **Desktop size** (Desktop-Größe) festlegt. In seiner Kopfzeile findest du **Tracker bearbeiten** (den Stift), **Anzeigeoptionen** (die Schieberegler) und **Tracker-Panel schließen** (**X**). Ein geschlossenes Panel wird zum Tab **Tracker** am selben Rand; klick darauf, um es wieder zu öffnen. Ist das Fenster für beides zu schmal, etwa bei geöffneter Seitenleiste, werden deine Nachrichten und das Nachrichtenfeld etwas schmaler. Wird das Panel sehr schmal, zeigt es eine schmale Spalte mit Kacheln: Ort, Uhrzeit und Wetter der Szene, ein Porträt jedes Charakters mit seiner Stimmung und die Agentenaktivität. Klick auf eine Kachel, um das Panel beim zugehörigen Tracker über dem Chat zu verbreitern; klick außerhalb des Panels oder drück **Esc**, um es wieder schmal anzuzeigen. Auch **Tracker bearbeiten** verbreitert es, bis du auf **Fertig** klickst. Am Telefon oder Tablet fügt das Einschalten eine verschiebbare Tracker-Panel-Schaltfläche hinzu. Tippe darauf, um das Panel zu öffnen, und erneut, um es zu schließen. Solange das Panel oder ein anderer Bildschirm den Chat verdeckt, sind die verschiebbaren Schaltflächen des Chats ausgeblendet und kommen danach an denselben Stellen zurück.
+
+### Anzeigeoptionen
+
+**Anzeigeoptionen** (die Schieberegler in der Kopfzeile des Panels) bietet:
+
+- **Andocken**: **links** oder **rechts** vom Chat.
+- **Größe**: **Kompakt**, **Standard** oder **Erweitert**.
+- **Werte anzeigen als**: **Balken** oder **Rundanzeigen**.
+- **In einem eigenen Fenster öffnen** verschiebt das Panel in ein Browserfenster, das du beliebig platzieren kannst. Dort heißt derselbe Eintrag **Wieder in Marinara andocken**.
+- **Tracker-Rohdaten bearbeiten** öffnet die Tracker des Chats im State Editor.
+- **Einstellungen des Tracker-Panels** öffnet die Einstellungen des Panels unter **Einstellungen**.
+- **So funktioniert das Tracker-Panel** zeigt eine kurze Erklärung.
 
 ### Tracker-Felder anpassen
 
-Die Schaltflächen in der Kopfzeile des Panels ändern den Aufbau des Trackers:
+Klick auf **Tracker bearbeiten** (den Stift) in der Kopfzeile des Panels. Die Kopfzeile wird zu einer Bearbeitungsleiste mit vier Werkzeugen und einer Zeile, die das gewählte Werkzeug erklärt. Klick auf **Fertig**, wenn du fertig bist.
 
-- **+** wechselt in den Hinzufügen-Modus. Der Bereich World bekommt **Add world field** (Weltfeld hinzufügen), jede Karte eines anwesenden Charakters **Add custom field** (eigenes Feld hinzufügen). Die Feldnamen bleiben auch im normalen Modus sichtbar.
-- Das Papierkorb-Symbol wechselt in den Lösch-Modus, in dem du eigene Welt- oder Charakterfelder entfernst. Mit einem Feld verschwinden auch seine Sperren.
-- Das Schloss-Symbol wechselt in den Sperrmodus. Für eigene Felder gelten dieselben Sperrregeln wie für die eingebauten.
-- Das durchgestrichene Augen-Symbol wechselt in den Ausblenden-Modus. Wähle auf einer Charakterkarte **Mood**, **Look**, **Outfit** oder **Thoughts**. Ein ausgeblendetes Feld verschwindet aus dem Tracker Panel und dem HUD, wird geleert und bleibt gesperrt, damit Agenten es nicht wieder befüllen. Wechsle erneut in den Ausblenden-Modus, um es als leeres Feld wieder anzuzeigen. Damit der Tracker ein Feld für keinen Charakter in keinem Chat mehr schreibt, schalte es unter **Charakterfelder** in den Einstellungen von [Character Tracker](../agents/built-in-agents.md#character-tracker) aus.
+- **Hinzufügen**: Der Bereich Welt bekommt **Weltfeld hinzufügen**, jede Karte eines anwesenden Charakters **Eigenes Feld hinzufügen**. Die Feldnamen bleiben auch im normalen Modus sichtbar.
+- **Löschen**: Entferne eigene Welt- oder Charakterfelder. Mit einem Feld verschwinden auch seine Sperren.
+- **Sperren**: Für eigene Felder gelten dieselben Sperrregeln wie für die eingebauten.
+- **Ausblenden**: Wähle auf einer Charakterkarte **Stimmung**, **Aussehen**, **Outfit** oder **Gedanken**. Ein ausgeblendetes Feld verschwindet aus dem Tracker Panel und dem HUD, wird geleert und bleibt gesperrt, damit Agenten es nicht wieder befüllen. Wähle erneut **Ausblenden**, um es als leeres Feld wieder anzuzeigen. Damit der Tracker ein Feld für keinen Charakter in keinem Chat mehr schreibt, schalte es unter **Charakterfelder** in den Einstellungen von [Character Tracker](../agents/built-in-agents.md#character-tracker) aus.
 
 Agenten aktualisieren die Werte deiner eigenen Felder. Ein Feld, das du angelegt hast, löschen sie nie.
 
@@ -158,7 +170,7 @@ Der **State Editor** zeigt alle Tracker des aktuellen Zugs in einem einzigen Fen
 
 Du öffnest ihn auf jedem dieser Wege:
 
-- Über das Zahnrad (**Tracker panel settings**) in der Kopfzeile des Tracker Panels und dann die Schaltfläche **{ }** (**Open in State Editor**).
+- Über **Anzeigeoptionen** (die Schieberegler) in der Kopfzeile des Tracker Panels und dann **Tracker-Rohdaten bearbeiten**.
 - Über die Schaltfläche **{ }** in der Titelleiste des Fensters **Trackers** oder eines Trackers, den du herausgelöst hast.
 - Am Telefon über die Schaltfläche **{ }** in den Panels **World State** und **Player & Tracker**.
 - Über den Link **Open in State Editor** unter **Tracker Data** in der **Agent Suite**.

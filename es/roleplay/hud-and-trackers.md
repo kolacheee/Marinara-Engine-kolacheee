@@ -40,7 +40,7 @@ Solo usas uno de los dos a la vez. Consulta [El Tracker Panel](#the-tracker-pane
 
 El widget **Inventory** viene del agente **Persona Stats**, así que activa ese agente para tener ambos. El **Inventory Tracker** es independiente. Guarda las entradas en tres grupos, **Currencies**, **Equipped** e **Inventory**, y nunca muestra dos veces el equipo puesto.
 
-Cada entrada es una pastilla pequeña. Una cantidad aparece como `×4` solo cuando es mayor que uno. Para cambiar una cantidad de uno, activa el modo de añadir o el modo de bloqueo: ambos muestran el control de cantidad en todas las entradas. El modo de añadir es el botón **+** de la cabecera del Tracker Panel. El [modo de bloqueo](#lock-mode) se explica más abajo.
+Cada entrada es una pastilla pequeña. Una cantidad aparece como `×4` solo cuando es mayor que uno. Para cambiar una cantidad de uno, activa el modo de añadir o el modo de bloqueo: ambos muestran el control de cantidad en todas las entradas. El modo de añadir es **Añadir**, dentro de **Editar trackers**, en la cabecera del Tracker Panel. El [modo de bloqueo](#lock-mode) se explica más abajo.
 
 **Present Characters** muestra hasta tres emoji de personaje más un conteo "+N". **Inventory** y **Custom Tracker** muestran sus entradas de una en una.
 
@@ -109,16 +109,28 @@ El **Tracker Panel** es un panel lateral más grande con los mismos datos. Tambi
 2. Haz clic en el botón **Tracker Panel** (el dado) de su barra de título, junto a fijar y bloquear. Queda resaltado mientras el panel está activado.
 3. Haz clic otra vez para ocultar el panel. En una computadora, los trackers pasan entonces a la ventana Trackers.
 
-En una computadora, el panel ocupa el espacio junto a tus mensajes, hasta el ancho que fija **Desktop size**. Cuando la ventana es demasiado estrecha para ambos, por ejemplo con la barra lateral abierta, tus mensajes y el cuadro de mensaje se estrechan un poco. En un teléfono o una tableta, activarlo añade un botón Tracker Panel que puedes arrastrar. Tócalo para abrir el panel y vuelve a tocarlo para cerrarlo. Mientras el panel u otra pantalla cubre el chat, los botones móviles del chat se ocultan y vuelven a aparecer en los mismos lugares.
+En una computadora, el panel se acopla a la izquierda o a la derecha del chat y ocupa el espacio junto a tus mensajes, hasta el ancho que fija **Desktop size**. Su cabecera tiene **Editar trackers** (el lápiz), **Opciones de visualización** (los controles deslizantes) y **Cerrar el panel de trackers** (**X**). Al cerrarlo, el panel se pliega en una pestaña **Trackers** en el mismo borde; haz clic en ella para volver a abrirlo. Cuando la ventana es demasiado estrecha para ambos, por ejemplo con la barra lateral abierta, tus mensajes y el cuadro de mensaje se estrechan un poco. Si el panel queda muy estrecho, se convierte en una columna delgada de fichas: el lugar, la hora y el clima de la escena, un retrato de cada personaje con su estado de ánimo y la actividad de los agentes. Haz clic en una ficha para ampliar el panel sobre el chat a la altura de ese tracker; haz clic fuera o pulsa **Esc** para volver a estrecharlo. **Editar trackers** también lo amplía hasta que hagas clic en **Listo**. En un teléfono o una tableta, activarlo añade un botón Tracker Panel que puedes arrastrar. Tócalo para abrir el panel y vuelve a tocarlo para cerrarlo. Mientras el panel u otra pantalla cubre el chat, los botones móviles del chat se ocultan y vuelven a aparecer en los mismos lugares.
+
+### Opciones de visualización
+
+**Opciones de visualización** (los controles deslizantes de la cabecera del panel) incluye:
+
+- **Acoplar**: **Izquierda** o **Derecha** del chat.
+- **Tamaño**: **Compacto**, **Estándar** o **Ampliado**.
+- **Mostrar estadísticas como**: **Barras** o **Indicadores**.
+- **Abrir en su propia ventana** mueve el panel a una ventana del navegador que puedes colocar donde quieras. En esa ventana, la misma fila dice **Volver a acoplar en Marinara**.
+- **Editar los datos sin procesar del tracker** abre los trackers del chat en el State Editor.
+- **Ajustes del panel de trackers** abre los ajustes del panel en **Configuración**.
+- **Cómo funciona el panel de trackers** muestra una breve explicación.
 
 ### Personalizar los campos del tracker
 
-Los botones de la cabecera del panel cambian la estructura del tracker:
+Haz clic en **Editar trackers** (el lápiz) en la cabecera del panel. La cabecera se convierte en una barra de edición con cuatro herramientas y una línea que explica la que elegiste. Haz clic en **Listo** cuando termines.
 
-- **+** entra en el modo de añadir. La sección World gana **Add world field**, y cada tarjeta de personaje presente gana **Add custom field**. Los nombres de los campos siguen visibles en el modo normal.
-- El icono de papelera entra en el modo de borrado, donde quitas campos personalizados del mundo o de los personajes. Quitar un campo también quita sus bloqueos.
-- El icono de candado entra en el modo de bloqueo. Los campos personalizados siguen el mismo comportamiento de bloqueo que los integrados.
-- El icono de ojo tachado entra en el modo de ocultar. Elige **Mood**, **Look**, **Outfit** o **Thoughts** en una tarjeta de personaje. Un campo oculto desaparece del Tracker Panel y del HUD, se vacía y queda bloqueado para que los agentes no lo rellenen. Entra otra vez en el modo de ocultar para mostrarlo como un campo vacío. Para que el tracker deje de escribir un campo para todos los personajes en todos los chats, desactívalo en **Campos del personaje** en los ajustes de [Character Tracker](../agents/built-in-agents.md#character-tracker).
+- **Añadir**: la sección World gana **Add world field**, y cada tarjeta de personaje presente gana **Add custom field**. Los nombres de los campos siguen visibles en el modo normal.
+- **Eliminar**: quita campos personalizados del mundo o de los personajes. Quitar un campo también quita sus bloqueos.
+- **Bloquear**: los campos personalizados siguen el mismo comportamiento de bloqueo que los integrados.
+- **Ocultar**: elige **Mood**, **Look**, **Outfit** o **Thoughts** en una tarjeta de personaje. Un campo oculto desaparece del Tracker Panel y del HUD, se vacía y queda bloqueado para que los agentes no lo rellenen. Elige **Ocultar** otra vez para mostrarlo como un campo vacío. Para que el tracker deje de escribir un campo para todos los personajes en todos los chats, desactívalo en **Campos del personaje** en los ajustes de [Character Tracker](../agents/built-in-agents.md#character-tracker).
 
 Los agentes actualizan los valores de tus campos personalizados. Nunca borran un campo que creaste.
 
@@ -150,7 +162,7 @@ El **State Editor** muestra todos los trackers del turno actual en una sola vent
 
 Ábrelo desde cualquiera de estos lugares:
 
-- El engranaje (**Tracker panel settings**) de la cabecera del Tracker Panel y luego el botón **{ }** (**Open in State Editor**).
+- **Opciones de visualización** (los controles deslizantes) en la cabecera del Tracker Panel y luego **Editar los datos sin procesar del tracker**.
 - El botón **{ }** de la barra de título de la ventana **Trackers**, o de un tracker que sacaste a su propia ventana.
 - En un teléfono, el botón **{ }** de los paneles **World State** y **Player & Tracker**.
 - El enlace **Open in State Editor** debajo de **Tracker Data** en **Agent Suite**.

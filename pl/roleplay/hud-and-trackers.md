@@ -40,7 +40,7 @@ Naraz korzystasz tylko z jednego z nich. Zobacz [Panel **Tracker Panel**](#the-t
 
 Widget **Inventory** pochodzi od agenta **Persona Stats**, więc włącz tego agenta, żeby mieć oba. **Inventory Tracker** działa osobno. Trzyma wpisy w trzech grupach – **Currencies** (waluty), **Equipped** (założone) i **Inventory** (ekwipunek) – i nigdy nie pokazuje założonego wyposażenia dwa razy.
 
-Każdy wpis to mała pigułka. Liczba sztuk pojawia się jako `×4` tylko wtedy, gdy przekracza jeden. Aby zmienić liczbę sztuk, która wynosi jeden, włącz tryb dodawania albo tryb blokady: oba pokazują pole liczby przy każdym wpisie. Tryb dodawania włącza przycisk **+** w nagłówku Tracker Panel. [Tryb blokady](#lock-mode) opisuje sekcja niżej.
+Każdy wpis to mała pigułka. Liczba sztuk pojawia się jako `×4` tylko wtedy, gdy przekracza jeden. Aby zmienić liczbę sztuk, która wynosi jeden, włącz tryb dodawania albo tryb blokady: oba pokazują pole liczby przy każdym wpisie. Tryb dodawania włącza opcja **Dodaj** w menu **Edytuj trackery** w nagłówku Tracker Panel. [Tryb blokady](#lock-mode) opisuje sekcja niżej.
 
 **Present Characters** pokazuje maksymalnie trzy emoji postaci i licznik "+N". **Inventory** i **Custom Tracker** pokazują swoje wpisy pojedynczo.
 
@@ -109,16 +109,28 @@ Aby dać jednemu trackerowi własne okno, kliknij przycisk wydzielania obok jego
 2. Kliknij przycisk **Tracker Panel** (kostka) na jego pasku tytułu, obok przypięcia i kłódki. Przycisk pozostaje wyróżniony, dopóki panel jest włączony.
 3. Kliknij go ponownie, żeby ukryć panel. Na komputerze trackery pojawią się wtedy w oknie Trackers.
 
-Na komputerze panel mieści się obok wiadomości, maksymalnie do szerokości ustawionej w **Desktop size** (rozmiar na komputerze). Gdy okno jest za wąskie na jedno i drugie, na przykład przy otwartym pasku bocznym, wiadomości i pole wiadomości nieco się zwężają. Na telefonie lub tablecie włączenie panelu dodaje przycisk Tracker Panel, który można przeciągać. Dotknij go, żeby otworzyć panel, i dotknij ponownie, żeby go zamknąć. Gdy panel lub inny ekran zasłania czat, ruchome przyciski czatu są ukryte i wracają potem na te same miejsca.
+Na komputerze panel dokuje się po lewej lub prawej stronie czatu i mieści się obok wiadomości, maksymalnie do szerokości ustawionej w **Desktop size** (rozmiar na komputerze). W nagłówku są przyciski **Edytuj trackery** (ołówek), **Opcje wyświetlania** (suwaki) i **Zamknij panel trackerów** (**X**). Zamknięty panel zwija się do zakładki **Trackery** przy tej samej krawędzi; kliknij zakładkę, żeby otworzyć go ponownie. Gdy okno jest za wąskie na jedno i drugie, na przykład przy otwartym pasku bocznym, wiadomości i pole wiadomości nieco się zwężają. Gdy panel staje się bardzo wąski, zmienia się w wąską kolumnę kafelków: miejsce, czas i pogodę w scenie, portret każdej postaci z jej nastrojem oraz aktywność agentów. Kliknij kafelek, żeby poszerzyć panel nad czatem i otworzyć go na danym trackerze; kliknij poza panelem albo naciśnij **Esc**, żeby znów go zwęzić. **Edytuj trackery** też poszerza panel, dopóki nie klikniesz **Gotowe**. Na telefonie lub tablecie włączenie panelu dodaje przycisk Tracker Panel, który można przeciągać. Dotknij go, żeby otworzyć panel, i dotknij ponownie, żeby go zamknąć. Gdy panel lub inny ekran zasłania czat, ruchome przyciski czatu są ukryte i wracają potem na te same miejsca.
+
+### Opcje wyświetlania
+
+Menu **Opcje wyświetlania** (suwaki w nagłówku panelu) zawiera:
+
+- **Zadokuj**: **po lewej** albo **po prawej** stronie czatu.
+- **Rozmiar**: **Kompaktowy**, **Standardowy** albo **Rozszerzony**.
+- **Statystyki jako**: **Paski** albo **Wskaźniki**.
+- **Otwórz w osobnym oknie** przenosi panel do okna przeglądarki, które możesz umieścić w dowolnym miejscu. W tym oknie ta sama pozycja ma nazwę **Zadokuj ponownie w aplikacji Marinara**.
+- **Edytuj surowe dane trackerów** otwiera trackery czatu w edytorze State Editor.
+- **Ustawienia panelu trackerów** otwiera ustawienia panelu w sekcji **Ustawienia**.
+- **Jak działa panel trackerów** pokazuje krótkie wyjaśnienie.
 
 ### Dostosuj pola trackerów
 
-Przyciski w nagłówku panelu zmieniają strukturę trackera:
+Kliknij **Edytuj trackery** (ołówek) w nagłówku panelu. Nagłówek zmienia się w pasek edycji z czterema narzędziami i wierszem objaśniającym wybrane narzędzie. Gdy skończysz, kliknij **Gotowe**.
 
-- **+** włącza tryb dodawania. W sekcji World pojawia się **Add world field** (dodanie pola świata), a na karcie każdej obecnej postaci – **Add custom field** (dodanie własnego pola). Nazwy pól pozostają widoczne w trybie normalnym.
-- Ikona kosza włącza tryb usuwania, w którym usuwasz własne pola świata lub postaci. Usunięcie pola usuwa też jego blokady.
-- Ikona kłódki włącza tryb blokady. Własne pola blokują się tak samo jak wbudowane.
-- Ikona przekreślonego oka włącza tryb ukrywania. Wybierz **Mood**, **Look**, **Outfit** albo **Thoughts** na karcie postaci. Ukryte pole znika z Tracker Panel i z paska HUD, zostaje wyczyszczone i pozostaje zablokowane, więc agenci go nie uzupełniają. Włącz tryb ukrywania ponownie, żeby pokazać je jako puste pole. Żeby tracker przestał wypełniać dane pole dla wszystkich postaci we wszystkich czatach, wyłącz je w sekcji **Pola postaci** w ustawieniach agenta [Character Tracker](../agents/built-in-agents.md#character-tracker).
+- **Dodaj**: w sekcji World pojawia się **Add world field** (dodanie pola świata), a na karcie każdej obecnej postaci – **Add custom field** (dodanie własnego pola). Nazwy pól pozostają widoczne w trybie normalnym.
+- **Usuń**: usuń własne pola świata lub postaci. Usunięcie pola usuwa też jego blokady.
+- **Zablokuj**: własne pola blokują się tak samo jak wbudowane.
+- **Ukryj**: wybierz **Mood**, **Look**, **Outfit** albo **Thoughts** na karcie postaci. Ukryte pole znika z Tracker Panel i z paska HUD, zostaje wyczyszczone i pozostaje zablokowane, więc agenci go nie uzupełniają. Wybierz **Ukryj** ponownie, żeby pokazać je jako puste pole. Żeby tracker przestał wypełniać dane pole dla wszystkich postaci we wszystkich czatach, wyłącz je w sekcji **Pola postaci** w ustawieniach agenta [Character Tracker](../agents/built-in-agents.md#character-tracker).
 
 Agenci aktualizują wartości twoich własnych pól. Nigdy nie usuwają utworzonych przez ciebie pól.
 
@@ -150,7 +162,7 @@ Otwórz **Ustawienia → Roleplay** i znajdź sekcję **Tracker Panel**.
 
 Możesz go otworzyć z każdego z tych miejsc:
 
-- Zębatka (**Tracker panel settings**) w nagłówku Tracker Panel, a potem przycisk **{ }** (**Open in State Editor**).
+- **Opcje wyświetlania** (suwaki) w nagłówku Tracker Panel, a potem **Edytuj surowe dane trackerów**.
 - Przycisk **{ }** na pasku tytułu okna **Trackers** albo wydzielonego trackera.
 - Na telefonie przycisk **{ }** w panelach **World State** i **Player & Tracker**.
 - Link **Open in State Editor** pod nagłówkiem **Tracker Data** w **Agent Suite**.

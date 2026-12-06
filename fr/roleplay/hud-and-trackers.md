@@ -40,7 +40,7 @@ Tu n'utilises que l'un des deux à la fois. Voir [Le panneau Tracker Panel](#the
 
 Le widget **Inventory** vient de l'agent **Persona Stats** : active cet agent pour obtenir les deux. **Inventory Tracker**, lui, est séparé. Il range les entrées en trois groupes, **Currencies** (monnaies), **Equipped** (équipé) et **Inventory** (inventaire), et ne liste jamais deux fois l'équipement porté.
 
-Chaque entrée est une petite pastille. Une quantité ne s'affiche sous la forme `×4` que si elle dépasse un. Pour changer une quantité qui vaut un, active le mode ajout ou le mode verrouillage : les deux font apparaître le contrôle de quantité sur chaque entrée. Le mode ajout correspond au bouton **+** dans l'en-tête du Tracker Panel. Le [mode verrouillage](#lock-mode) est expliqué plus bas.
+Chaque entrée est une petite pastille. Une quantité ne s'affiche sous la forme `×4` que si elle dépasse un. Pour changer une quantité qui vaut un, active le mode ajout ou le mode verrouillage : les deux font apparaître le contrôle de quantité sur chaque entrée. Le mode ajout correspond à **Ajouter** sous **Modifier les trackers** dans l'en-tête du Tracker Panel. Le [mode verrouillage](#lock-mode) est expliqué plus bas.
 
 **Present Characters** affiche jusqu'à trois emoji de personnage, plus un compteur "+N". **Inventory** et **Custom Tracker** affichent leurs entrées une par une.
 
@@ -109,16 +109,28 @@ Le **Tracker Panel** est un panneau latéral plus grand, avec les mêmes donnée
 2. Clique sur le bouton **Tracker Panel** (le dé) dans sa barre de titre, à côté de l'épingle et du verrou. Il reste mis en évidence tant que le panneau est activé.
 3. Clique à nouveau dessus pour masquer le panneau. Sur ordinateur, les trackers s'affichent alors dans la fenêtre Trackers.
 
-Sur ordinateur, le panneau tient à côté de tes messages, jusqu'à la largeur définie par **Desktop size** (taille sur ordinateur). Quand la fenêtre est trop étroite pour les deux, par exemple quand la barre latérale est ouverte, tes messages et la zone de saisie se rétrécissent un peu. Sur téléphone ou tablette, l'activer ajoute un bouton Tracker Panel que tu peux faire glisser. Appuie dessus pour ouvrir le panneau, et appuie de nouveau pour le fermer. Tant que le panneau ou un autre écran recouvre le chat, les boutons déplaçables du chat sont masqués, puis ils reviennent aux mêmes endroits.
+Sur ordinateur, le panneau s'ancre à gauche ou à droite du chat et tient à côté de tes messages, jusqu'à la largeur définie par **Desktop size** (taille sur ordinateur). Son en-tête propose **Modifier les trackers** (le crayon), **Options d'affichage** (les curseurs) et **Fermer le panneau de tracker** (**X**). Un panneau fermé se replie en un onglet **Trackers** sur le même bord ; clique sur l'onglet pour le rouvrir. Quand la fenêtre est trop étroite pour les deux, par exemple quand la barre latérale est ouverte, tes messages et la zone de saisie se rétrécissent un peu. Si le panneau devient très étroit, il se transforme en une fine colonne de tuiles : le lieu, l'heure et la météo de la scène, un portrait de chaque personnage avec son humeur, et l'activité des agents. Clique sur une tuile pour élargir le panneau par-dessus le chat au niveau de ce tracker ; clique en dehors ou appuie sur **Esc** pour le réduire de nouveau. **Modifier les trackers** l'élargit aussi jusqu'à ce que tu cliques sur **Terminé**. Sur téléphone ou tablette, l'activer ajoute un bouton Tracker Panel que tu peux faire glisser. Appuie dessus pour ouvrir le panneau, et appuie de nouveau pour le fermer. Tant que le panneau ou un autre écran recouvre le chat, les boutons déplaçables du chat sont masqués, puis ils reviennent aux mêmes endroits.
+
+### Options d'affichage
+
+**Options d'affichage** (les curseurs dans l'en-tête du panneau) propose :
+
+- **Ancrer à** : **Gauche** ou **Droite** du chat.
+- **Taille** : **Compact**, **Standard** ou **Étendu**.
+- **Afficher les statistiques en** : **Barres** ou **Jauges**.
+- **Ouvrir dans sa propre fenêtre** déplace le panneau dans une fenêtre du navigateur que tu peux placer où tu veux. Dans cette fenêtre, la même ligne indique **Ré-ancrer dans Marinara**.
+- **Modifier les données brutes des trackers** ouvre les trackers du chat dans le State Editor.
+- **Réglages du panneau de tracker** ouvre les réglages du panneau dans **Paramètres**.
+- **Fonctionnement du panneau de tracker** affiche une courte explication.
 
 ### Personnaliser les champs des trackers
 
-Les boutons de l'en-tête du panneau changent la structure du tracker :
+Clique sur **Modifier les trackers** (le crayon) dans l'en-tête du panneau. L'en-tête devient une barre de modification avec quatre outils et une ligne qui explique celui que tu as choisi. Clique sur **Terminé** quand tu as fini.
 
-- **+** passe en mode ajout. La section World gagne **Add world field** (ajouter un champ de monde), et la carte de chaque personnage présent gagne **Add custom field** (ajouter un champ personnalisé). Les noms des champs restent visibles en mode normal.
-- L'icône de corbeille passe en mode suppression, où tu retires des champs de monde ou de personnage personnalisés. Retirer un champ retire aussi ses verrouillages.
-- L'icône de cadenas passe en mode verrouillage. Les champs personnalisés se verrouillent de la même façon que les champs intégrés.
-- L'icône d'œil barré passe en mode masquage. Choisis **Mood**, **Look**, **Outfit** ou **Thoughts** (pensées) sur la carte d'un personnage. Un champ masqué disparaît du Tracker Panel et du HUD, est vidé et reste verrouillé, pour que les agents ne le remplissent pas de nouveau. Repasse en mode masquage pour l'afficher de nouveau, sous forme de champ vide. Pour empêcher le tracker de renseigner un champ pour tous les personnages dans tous les chats, désactive-le sous **Champs des personnages** dans les réglages de [Character Tracker](../agents/built-in-agents.md#character-tracker).
+- **Ajouter** : la section World gagne **Add world field** (ajouter un champ de monde), et la carte de chaque personnage présent gagne **Add custom field** (ajouter un champ personnalisé). Les noms des champs restent visibles en mode normal.
+- **Supprimer** : retire des champs de monde ou de personnage personnalisés. Retirer un champ retire aussi ses verrouillages.
+- **Verrouiller** : les champs personnalisés se verrouillent de la même façon que les champs intégrés.
+- **Masquer** : choisis **Mood**, **Look**, **Outfit** ou **Thoughts** (pensées) sur la carte d'un personnage. Un champ masqué disparaît du Tracker Panel et du HUD, est vidé et reste verrouillé, pour que les agents ne le remplissent pas de nouveau. Choisis de nouveau **Masquer** pour l'afficher de nouveau, sous forme de champ vide. Pour empêcher le tracker de renseigner un champ pour tous les personnages dans tous les chats, désactive-le sous **Champs des personnages** dans les réglages de [Character Tracker](../agents/built-in-agents.md#character-tracker).
 
 Les agents mettent à jour les valeurs de tes champs personnalisés. Ils ne suppriment jamais un champ que tu as créé.
 
@@ -150,7 +162,7 @@ Le **State Editor** affiche tous les trackers du tour en cours dans une seule fe
 
 Ouvre-le depuis l'un de ces endroits :
 
-- L'engrenage (**Tracker panel settings**) dans l'en-tête du Tracker Panel, puis le bouton **{ }** (**Open in State Editor**).
+- **Options d'affichage** (les curseurs) dans l'en-tête du Tracker Panel, puis **Modifier les données brutes des trackers**.
 - Le bouton **{ }** dans la barre de titre de la fenêtre **Trackers**, ou d'un tracker que tu as détaché.
 - Sur téléphone, le bouton **{ }** dans les panneaux **World State** et **Player & Tracker**.
 - Le lien **Open in State Editor** sous **Tracker Data** dans **Agent Suite**.
