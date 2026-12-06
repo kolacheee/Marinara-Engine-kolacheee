@@ -1087,6 +1087,24 @@ const cacheRead = result.usage?.cachedPromptTokens ?? 0;
 
 旧版 Engine 会忽略此选项，因此包始终可以传入它。包依赖此选项时，请声明 1.815。
 
+### Capability API 1.847：关闭的世界书文件夹
+
+`runtime.resources.listLorebooks()` 返回的每条记录都带有 `disabledFolderIds`：已关闭的文件夹及其所有下级文件夹的 ID。游玩时，只要条目的 `folderId` 在这个列表中，无论条目自己的 `enabled` 是什么，都会跳过该条目。因此，用世界书条目构建提示词的包也应跳过它。旧版 Engine 不提供这个字段：列表缺失时，按没有文件夹关闭来处理，或者声明 1.847。
+
+```ts
+const books = await api.runtime.resources.listLorebooks(ids);
+for (const book of books) {
+  const off = new Set(book.disabledFolderIds ?? []);
+  const entries = book.entries.filter((entry) => !off.has((entry as { folderId?: string | null }).folderId ?? ""));
+}
+```
+
+### Capability API 1.846：从智能体页面打开包指南
+
+每个已安装包的详情视图（`view="detail"`）都会在 `capabilityProps` 中收到 `onOpenDocs?: (guideId?: string) => void`。调用 `onOpenDocs()`，即可打开包的文档弹窗并显示概览；也可以传入已注册的主题 ID（例如 `onOpenDocs("setup")`），直接打开该主题。主题标识缺失或无效时，会回退到 `"overview"`。旧版 Engine 的 `onOpenDocs` 为 undefined，因此调用前要用 `props.onOpenDocs?.(...)` 检查，或者声明 `1.846`。
+
+使用 `"header": "engine"` 的包，还会自动在标题栏的 **管理软件包** 旁显示 Engine 的 **了解此智能体的工作方式** 书本按钮。
+
 ### Capability API 1.845：形态与默认服装、形态关键词
 
 - 当前使用的形态如果用自己的描述替换外貌，就会脱下卡片的默认服装。此时 `wardrobe.active(ownerId, { chatId })`
@@ -1376,7 +1394,7 @@ const scenes = (await api.runtime.persistence.listChatSummaries?.(chatId))?.adva
 
 ### Capability API 1.390：Engine 绘制智能体页面标题栏
 
-带有 `contributions.agentDetail` 的安装包可以设置 `"header": "engine"`。此时，Engine 会绘制与其他智能体页面相同的标题栏：返回按钮、商店横幅和徽标、名称、当前打开聊天的 Active 开关，以及管理安装包的操作。`detail` 视图会收到两个额外属性：`engineHeader: true` 和 `headerSlot`，后者是标题栏操作区域中的一个元素。设置了 `engineHeader` 时，请隐藏自己的标题栏，并通过 React portal 或 `appendChild` 将额外的标题栏按钮（例如“添加记忆”或帮助）渲染到 `headerSlot` 中。首次渲染时，`headerSlot` 为 `null`，因此请等待下一次属性更新。没有此标记时，安装包仍像以前一样保留整个页面。设置此项时，请声明 Capability API 1.390。
+带有 `contributions.agentDetail` 的安装包可以设置 `"header": "engine"`。此时，Engine 会绘制与其他智能体页面相同的标题栏：返回按钮、商店横幅和徽标、名称、当前打开聊天的 Active 开关、**了解此智能体的工作方式** 书本按钮（从 1.846 起），以及管理安装包的操作。`detail` 视图会收到两个额外属性：`engineHeader: true` 和 `headerSlot`，后者是标题栏操作区域中的一个元素。设置了 `engineHeader` 时，请隐藏自己的标题栏，并通过 React portal 或 `appendChild` 将额外的标题栏按钮（例如“添加记忆”或帮助）渲染到 `headerSlot` 中。首次渲染时，`headerSlot` 为 `null`，因此请等待下一次属性更新。没有此标记时，安装包仍像以前一样保留整个页面。设置此项时，请声明 Capability API 1.390。
 
 <a id="capability-api-1389-hide-or-show-messages-from-the-ai"></a>
 

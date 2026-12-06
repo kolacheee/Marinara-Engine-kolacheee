@@ -101,7 +101,7 @@ Der Persona-Editor funktioniert wie der [Charakter-Editor](creating-and-editing-
 | **Öffentliche Zusammenfassung** | Die Karte ohne ihre privaten Teile. | Nur über `{{personaPublicFace}}` oder die auf **Öffentliche Zusammenfassung** gesetzte Quelle **Persona** eines Agenten |
 | **Beispieldialog** | Beispielgespräche. Trenne sie mit `<START>`. Verwende `{{user}}` für deine Persona und `{{char}}` für den anderen Charakter. | Ja |
 
-Der Tab **Bild-Tags** unter **Aussehen** mit **Negative Tags** und **Öffentliche Zusammenfassung** funktionieren wie bei Charakteren. Siehe [Karte](creating-and-editing-characters.md#card). Die Textfelder unterstützen Makros.
+Der Tab **Bild-Tags** unter **Aussehen** mit **Negative Tags** und **Öffentliche Zusammenfassung** funktionieren wie bei Charakteren. Siehe [Karte](creating-and-editing-characters.md#card). Ein Roleplay-Chat kann auch deine **Öffentliche Zusammenfassung** anstelle des Rests deiner Karte senden. Siehe [Nur deine öffentliche Zusammenfassung senden](choosing-your-persona.md#send-only-your-public-summary). Die Textfelder unterstützen Makros.
 
 Diese Funktionen arbeiten wie bei Charakteren, nur mit der Persona als Gegenstand:
 

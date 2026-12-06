@@ -101,7 +101,7 @@ O editor de persona funciona como o [Character Editor](creating-and-editing-char
 | **Resumo público** | O card sem as partes privadas. | Apenas por `{{personaPublicFace}}`, ou pela fonte **Persona** de um agente configurada como **Resumo público** |
 | **Diálogo de exemplo** | Exemplos de conversa. Separe-os com `<START>`. Use `{{user}}` para a sua persona e `{{char}}` para o outro personagem. | Sim |
 
-A aba **Tags de imagem** de **Aparência**, com suas **Tags a evitar**, e **Resumo público** funcionam como nos personagens. Veja [Card](creating-and-editing-characters.md#card). As caixas de texto têm suporte a macros.
+A aba **Tags de imagem** de **Aparência**, com suas **Tags a evitar**, e **Resumo público** funcionam como nos personagens. Veja [Card](creating-and-editing-characters.md#card). Um chat de Roleplay também pode enviar seu **Resumo público** no lugar do restante do card. Veja [Enviar apenas seu Resumo público](choosing-your-persona.md#send-only-your-public-summary). As caixas de texto têm suporte a macros.
 
 Estes recursos funcionam como nos personagens, com a persona como assunto:
 

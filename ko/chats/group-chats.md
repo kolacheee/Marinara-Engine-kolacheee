@@ -81,7 +81,7 @@ Roleplay의 **Individual** 모드에서 순서가 **Smart**나 **Manual**이면 
 
 - **Add turn to prompt**(턴을 프롬프트에 추가)는 기본값이 켜짐입니다. 답변할 캐릭터를 지정하는 짧은 지시를 추가합니다.
 - **Name prefix history**(이름 접두사 기록)는 Roleplay 전용이며 기본값이 꺼짐입니다. 지난 메시지에 발언자 이름을 붙이는 방식을 바꿉니다. 캐릭터가 누가 무슨 말을 했는지 계속 헷갈리는 경우가 아니면 꺼 두세요.
-- **Others' Public summaries**(다른 캐릭터의 공개 요약)는 Roleplay 전용이며 기본값이 꺼짐입니다. 각 캐릭터는 자신의 카드만 받으므로 다른 캐릭터에 대해서는 채팅으로만 알게 됩니다. 이 설정을 켜면 다른 활성 캐릭터의 **Public summary**(공개 요약) 텍스트가 각 캐릭터의 턴에 추가됩니다. 비밀은 빼고 장면 속 누구나 알 수 있는 내용만 보냅니다. Public summary가 비어 있는 캐릭터와 비활성 캐릭터는 제외됩니다. 작성 방법은 [Card 탭](../characters/creating-and-editing-characters.md#card)을 참고하세요.
+- **Others' Public summaries**(다른 캐릭터의 공개 요약)는 Roleplay 전용이며 기본값이 꺼짐입니다. 각 캐릭터는 자신의 카드만 받으므로 다른 캐릭터에 대해서는 채팅으로만 알게 됩니다. 이 설정을 켜면 다른 활성 캐릭터의 **Public summary**(공개 요약) 텍스트가 각 캐릭터의 턴에 추가됩니다. 비밀은 빼고 장면 속 누구나 알 수 있는 내용만 보냅니다. Public summary가 비어 있는 캐릭터와 비활성 캐릭터는 제외됩니다. 공개 요약은 첫 시스템 메시지 바로 뒤에 들어갑니다. 단, 프리셋에 **Others' Public summaries** 마커가 있으면 마커 위치에 들어갑니다. 작성 방법은 [Card 탭](../characters/creating-and-editing-characters.md#card)을 참고하세요. 마커는 [프롬프트 프리셋](../prompts/presets.md)을 참고하세요.
 
 Roleplay의 Individual 모드에서는 각 캐릭터의 턴에 해당 캐릭터의 카드만 보내며, 카드의 Example Dialogue(예시 대화), Depth Prompt(깊이 주입 프롬프트), Post-History Instructions(대화 이후 지시사항)도 포함합니다. 해당 캐릭터에 적용되는 로어북 항목, Author's Note, 프리셋 섹션은 다른 캐릭터를 설명하더라도 전체가 유지되므로, 모든 캐릭터가 알아야 할 내용을 담는 데 사용하세요. 다른 구성원의 카드를 캐릭터들에게 보내려면 프리셋 섹션에 그 구성원의 카드 ID 매크로를 넣으세요. 이를 위해서는 채팅에 프롬프트 프리셋이 있어야 합니다. [ID로 다른 카드 참조하기](../prompts/macros.md#reference-another-card-by-its-id)를 참고하세요.
 

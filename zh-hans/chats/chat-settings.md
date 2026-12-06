@@ -51,7 +51,7 @@
 - **Advanced Parameters**(高级参数)：为这个聊天覆盖温度之类的生成设置。见[生成参数](../prompts/generation-parameters.md)。
 - **Persona**(用户角色)：你扮演谁。见[在聊天里选择用户角色](../characters/choosing-your-persona.md)。（Conversation 和 Roleplay）
 - **Characters**(角色)：聊天里的角色。（Conversation 和 Roleplay）
-- **衣橱**：这个聊天里每个角色和用户角色穿着的服装与形态。每个项目的菜单会显示它的描述。没有选择服装时，会穿上角色卡的默认服装，菜单显示 **默认（名称）**；**无** 则脱下服装。带有独立正文的形态也会移除默认服装；要在形态上叠加穿着，按名称选择那套服装即可。穿着项目旁的展开按钮会显示完整内容，**在角色卡中编辑** 会打开角色卡并定位到该项目。见[用衣橱为角色换装](../characters/creating-and-editing-characters.md#dress-a-character-with-the-wardrobe)。（只有聊天中的角色卡带有衣橱时才显示）
+- **衣橱**：这个聊天里每个角色和用户角色穿着的服装与形态。每个项目的菜单会显示它的描述。没有选择服装时，会穿上角色卡的默认服装，菜单显示 **默认（名称）**；**无** 则脱下服装。带有独立正文的形态也会移除默认服装。默认服装也会以名称列在菜单里：从那里选中后，它会作为完整服装叠加在任何形态上穿着，并在聊天记录之后附上提醒。穿着项目旁的展开按钮会显示完整内容，**在角色卡中编辑** 会打开角色卡并定位到该项目。见[用衣橱为角色换装](../characters/creating-and-editing-characters.md#dress-a-character-with-the-wardrobe)。（只有聊天中的角色卡带有衣橱时才显示）
 - **Ruleset**(规则集)：按桌面规则集游玩聊天，带掷骰检定和人物卡。见[Roleplay：按规则集游玩](../roleplay/rulesets.md)。（Roleplay）
 - **Party**(队伍)：取代 **Persona** 和 **Characters**，把两者合并在一处。（Game）
 - **Group Chat**(群聊)：群聊里谁来发言。见[群聊](group-chats.md)。（有多个角色的聊天）

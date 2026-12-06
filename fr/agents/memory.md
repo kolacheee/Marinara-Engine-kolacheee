@@ -133,6 +133,16 @@ Le panneau **Automatic Summaries** (résumés automatiques) maintient les résum
 
 Le nombre de derniers messages conservés limite les messages résumés. Un message résumé plus ancien que ces derniers messages est exclu du prompt tout de suite, avant même que le prochain résumé ne le masque. Un message plus ancien qui n'est encore couvert par aucun résumé est toujours envoyé, car l'exclure reviendrait à le perdre. Quand il y a de tels messages, Chat Summary en affiche le nombre sous **Recent message tail**. Clique sur **Résumer les anciens messages** pour les résumer.
 
+### Supprimer des messages
+
+Supprimer des messages met aussi à jour les entrées de résumé, que les messages aillent ou non dans l'onglet **Corbeille** :
+
+- Une entrée dont tous les messages sont supprimés est supprimée avec eux.
+- Supprimer les derniers messages du chat supprime aussi chaque entrée qui couvre l'un d'eux, comme **Créer une branche ici** exclut ces entrées. Une entrée que tu as saisie avec **Écrire** sous **Derniers** ne couvre aucun message : elle reste donc en place.
+- Une entrée qui perd certains de ses messages alors que d'autres restent est conservée telle quelle.
+
+Les messages restants qu'une entrée supprimée masquait sont de nouveau affichés, comme lorsque tu supprimes toi-même l'entrée. Restaurer des messages depuis l'onglet **Corbeille** ne rétablit pas leurs entrées.
+
 ### Chats de groupe fusionnés
 
 Dans un chat de groupe fusionné, une seule réponse parle pour tous les personnages. Une partie d'une entrée rédigée pour certains personnages, comme `{{#if char == "Kaito"}}…{{/if}}`, est conservée pour chaque personnage qu'elle concerne et indique qui la connaît, par exemple "known only to Kaito". Les parties que seul le **Narrator** (narrateur) d'Advanced Memory reçoit restent exclues. Dans les chats de groupe où les personnages répondent l'un après l'autre et dans les chats à un seul personnage, chaque personnage lit les entrées comme avant, et le Narrator lit toutes les parties.
@@ -201,6 +211,14 @@ Un appel au modèle qui échoue conserve la mémoire valide précédente et affi
 Si l'historique récupéré change une scène couverte par une correction manuelle, désactive ce souvenir pour garder son texte comme référence, ou supprime-le, puis prépare de nouveau l'historique. **Fix** (corriger) ignore cette scène et la liste au lieu de s'arrêter.
 
 Une branche créée à partir d'un chat préparé, par exemple avec **Branch from here** (créer une branche ici), garde son Advanced Memory. Une branche créée à l'intérieur d'une scène rouvre cette scène : son ancien résumé est supprimé et un nouveau est écrit à sa fermeture. Un chat Roleplay importé depuis un fichier Marinara **JSONL** contenant un chat entier garde lui aussi son Advanced Memory. Les autres chats importés sont préparés comme d'habitude. Voir [Exporter et importer des chats](../chats/export-import.md).
+
+Supprimer des messages dans un chat Roleplay met à jour son Advanced Memory de la même façon, sans appel au modèle, que les messages aillent ou non dans l'onglet **Corbeille** :
+
+- Une scène dont tous les messages sont supprimés perd son résumé et tous les autres souvenirs qui la concernent.
+- Supprimer les derniers messages du chat à l'intérieur d'une scène terminée rouvre cette scène, même si elle avait déjà perdu des messages lors d'une suppression précédente. Son ancien résumé est supprimé et un nouveau est écrit à sa fermeture. Les scènes précédentes gardent leurs résumés.
+- Une scène qui perd certains messages alors que des messages ultérieurs restent conserve son résumé et est signalée comme un problème de mémoire. Voir [Corriger les problèmes de mémoire](#fixing-memory-problems).
+
+Restaurer des messages depuis l'onglet **Corbeille** ne rétablit pas les souvenirs effacés par la suppression. Les messages restaurés à la fin du chat rejoignent la scène en cours et sont traités comme de nouveaux messages. Un message restauré plus tôt dans le chat n'est pas réexaminé pour détecter un changement de scène. Les souvenirs qu'une scène a gardés alors que certains de ses messages étaient supprimés peuvent de nouveau être pris en compte une fois tous ces messages rétablis.
 
 ### Corriger les problèmes de mémoire
 

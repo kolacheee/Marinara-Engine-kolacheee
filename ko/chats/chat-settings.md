@@ -51,7 +51,7 @@ Chat settings 위쪽의 **Find a setting**(설정 찾기)에 입력하세요. �
 - **Advanced Parameters**(고급 매개변수): temperature 같은 생성 설정을 이 채팅에서만 다르게 지정합니다. [생성 파라미터](../prompts/generation-parameters.md)를 참고하세요.
 - **Persona**(페르소나): 내가 연기할 인물입니다. [채팅에서 페르소나 선택하기](../characters/choosing-your-persona.md)를 참고하세요. Conversation과 Roleplay에 있습니다.
 - **Characters**(캐릭터): 채팅에 있는 캐릭터입니다. Conversation과 Roleplay에 있습니다.
-- **Wardrobe**(옷장): 이 채팅에서 각 캐릭터와 페르소나가 착용하는 의상과 Form입니다. 각 항목의 메뉴에서 설명을 볼 수 있습니다. 의상을 고르지 않으면 카드의 기본 의상을 입고 메뉴에는 **Default (name)**(기본값(name))이 표시됩니다. **None**(없음)은 의상을 벗깁니다. 자체 텍스트가 있는 Form도 기본 의상을 벗깁니다. Form 위에 의상을 입히려면 의상을 이름으로 선택하세요. 착용한 항목 옆의 펼치기 버튼으로 전체 내용을 볼 수 있고, **Edit in card**(카드에서 편집)는 카드의 해당 항목을 엽니다. [옷장으로 캐릭터 꾸미기](../characters/creating-and-editing-characters.md#dress-a-character-with-the-wardrobe)를 참고하세요. (채팅에 있는 카드에 옷장이 있을 때만 표시됩니다.)
+- **Wardrobe**(옷장): 이 채팅에서 각 캐릭터와 페르소나가 착용하는 의상과 Form입니다. 각 항목의 메뉴에서 설명을 볼 수 있습니다. 의상을 고르지 않으면 카드의 기본 의상을 입고 메뉴에는 **Default (name)**(기본값(name))이 표시됩니다. **None**(없음)은 의상을 벗깁니다. 자체 텍스트가 있는 Form도 기본 의상을 벗깁니다. 기본 의상도 이름으로 목록에 표시됩니다. 여기서 선택하면 어떤 Form 위에든 완전한 의상으로 입히고 채팅 기록 뒤에 의상 리마인더를 넣습니다. 착용한 항목 옆의 펼치기 버튼으로 전체 내용을 볼 수 있고, **Edit in card**(카드에서 편집)는 카드의 해당 항목을 엽니다. [옷장으로 캐릭터 꾸미기](../characters/creating-and-editing-characters.md#dress-a-character-with-the-wardrobe)를 참고하세요. (채팅에 있는 카드에 옷장이 있을 때만 표시됩니다.)
 - **Ruleset**(규칙 집합): 탁상용 규칙 집합으로 채팅을 플레이하며, 주사위 판정과 캐릭터 시트를 씁니다. [Roleplay: 규칙 집합으로 플레이하기](../roleplay/rulesets.md)를 참고하세요. (Roleplay)
 - **Party**(파티): **Persona**와 **Characters**를 한곳에 모아 대신합니다. Game에 있습니다.
 - **Group Chat**(그룹 채팅): 그룹에서 누가 말할지 정합니다. [그룹 채팅과 여럿이 나누는 대화](group-chats.md)를 참고하세요. 캐릭터가 둘 이상인 채팅에 있습니다.

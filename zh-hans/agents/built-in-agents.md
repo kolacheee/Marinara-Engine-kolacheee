@@ -194,7 +194,7 @@ Knowledge Retrieval 的省钱替代方案。它读取世界书条目的简短描
 
 - **阶段**：Post-Processing。
 - **适用范围**：Roleplay。
-- **主要设置**：**Add as Prompt Section**(默认开启)，以及可选的 **Auto-Generate NPC Avatars**(自动生成 NPC 头像) 设置，它有自己的图像连接选择器。**Include the outfit in portraits**(在肖像中包含服装) 默认开启。关闭后，肖像只按外貌来画。 **Change outfits and forms from the story**(根据剧情更换服装和形态) 位于 **Wardrobe**(衣橱) 下，默认关闭。开启后，故事里角色换衣或变身时，追踪器可以从角色卡的衣橱里为聊天角色切换到匹配的服装或形态，也可以移除它，让立绘随之变化（见[用衣橱给角色换装](../characters/creating-and-editing-characters.md#dress-a-character-with-the-wardrobe)）。它的 **Wardrobe instruction**(衣橱指令) 会加在追踪器提示词之后，可以编辑。返回 Character Tracker 结果且有权编辑追踪器的自定义智能体也有此设置。
+- **主要设置**：**Add as Prompt Section**(默认开启)，以及可选的 **Auto-Generate NPC Avatars**(自动生成 NPC 头像) 设置，它有自己的图像连接选择器。**Include the outfit in portraits**(在肖像中包含服装) 默认开启。关闭后，肖像只按外貌来画。 **Change outfits and forms from the story**(根据剧情更换服装和形态) 位于 **Wardrobe**(衣橱) 下，默认关闭。开启后，故事里角色换衣或变身时，追踪器可以从角色卡的衣橱里为聊天角色切换到匹配的服装或形态，也可以移除它，让立绘随之变化（见[用衣橱给角色换装](../characters/creating-and-editing-characters.md#dress-a-character-with-the-wardrobe)）。它的 **Wardrobe instruction**(衣橱指令) 会加在追踪器提示词之后，可以编辑。返回 Character Tracker 结果且有权编辑追踪器的自定义智能体也有此设置。**角色字段** 中有 **表情符号**、**心情**、**外貌**、**服装**、**想法** 和 **属性** 的开关，默认全部开启。关闭某个字段后，所有聊天的追踪器提示词、角色卡片、Game Mode 队伍卡片，以及发送给聊天、智能体和自定义工具提示词的追踪器状态中，都会省略该字段（Storyboard 仍会读取已保存的值）。之前保存的值会保留，重新开启字段后就会恢复显示。新 NPC 肖像根据 **外貌** 绘制，因此使用 **自动生成 NPC 头像** 时要保持开启。**默认自定义字段** 每行填写一个名称。追踪器今后添加的角色都会带有这些自定义字段，并会在添加角色的那次更新中按要求填写。已经追踪的角色会保留原有字段。
 
 ### Beholder
 

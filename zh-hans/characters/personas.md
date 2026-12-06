@@ -101,7 +101,7 @@ Persona Editor 会在自己的标签页里打开为一个页面。顶部路径�
 | **公开摘要** | 去掉私密内容的角色卡。 | 仅通过 `{{personaPublicFace}}`，或将智能体的 **人设** 来源设为 **公开简介** |
 | **Example dialogue**(对话示例) | 示例对话。用 `<START>` 分隔各段，用 `{{user}}` 表示你的用户角色，用 `{{char}}` 表示对方角色。 | 是 |
 
-**外观** 的 **图片标签** 标签页（包含 **负面标签**）和 **公开摘要** 都与角色上的用法一样，见[卡片](creating-and-editing-characters.md#card)。这些文本框支持宏。
+**外观** 的 **图片标签** 标签页（包含 **负面标签**）和 **公开摘要** 都与角色上的用法一样，见[卡片](creating-and-editing-characters.md#card)。Roleplay 聊天也可以用 **公开摘要** 替代用户角色卡的其余内容。见[只发送公开摘要](choosing-your-persona.md#send-only-your-public-summary)。这些文本框支持宏。
 
 下面这些功能和角色上的一样，只是对象换成了用户角色：
 

@@ -40,6 +40,8 @@ storage/
 
 卡片列表路由（`GET /api/characters`、`/catalog`、`/catalog/tags`、`/groups/list`）接受 `?library=character|persona`，默认为 `character`。`POST /api/characters/:id/move` 会把卡片归入另一个资料库，ID 不变，因此版本、图库和聊天都保持关联。每个资料库为卡片保留两个文件夹，随卡片一起移动：`avatar-models/<library>/<id>` 和 `gallery/<library>-videos/<id>`（`services/storage/card-library-folders.ts`）。移动时先重命名文件夹，再写入 `library`；每次启动时，都会把归错资料库的文件夹放回卡片所在的库（`reconcileCardLibraryFolders`）。恢复已保存的用户角色版本会恢复整张卡片，除非该版本恰好是从扁平字段重建的卡片，所有从格式 11 迁移的版本都属于这种情况；这些版本会保留当前卡片独有的字段。
 
+按 ID 访问的卡片路由（`/api/characters/:id/...`）可以提供任一资料库中的卡片。用户角色路由（`/api/characters/personas/:id/...`）会保留到 Agents 包不再使用它们：图库、片段和版本路由使用相同的处理函数，只是注册在用户角色入口下（`characters.routes.ts` 中的 `registerCardMediaRoutes`）；扁平字段的保存则经过用户角色编解码器，使用相同的队列和检查。对同一张卡片的保存，无论来自哪个路由，都在同一个队列中等待（`characters.storage.ts` 中的 `withCardUpdateQueue`）；加锁顺序是先队列，再卡片锁或头像文件锁，最后是存储事务。写入卡片的 `data` 时，会整体替换设置而不是合并（`WHOLE_VALUE_CARD_EXTENSIONS`，`null` 表示清除某项），并对两个资料库的新颜色、追踪器配色和头像裁剪进行检查；未改动的值不会重新检查，因此存有旧值的卡片仍能整张保存。如果某个已保存版本的 JSON 无法读取，它会以空卡片列出，且不能恢复。卡片在聊天中拥有的内容由它在该聊天中的身份决定，与所属资料库无关：删除卡片会清除它的世界书关联及两类 Noodle 账号；统计它的场景片段和卡片字段替代版本时，会计入它作为出场角色或玩家的聊天。创建（带 `library` 的 `POST /api/characters`）、复制和导出都按卡片自身所属的资料库处理，因此通过卡片路由导出的用户角色，重新导入后仍是用户角色。
+
 格式 11 及更早版本将用户角色保存在 `personas`、`persona_card_versions`、`persona_images` 和 `persona_groups` 中。这些表仍注册在 `RETIRED_FILE_BACKED_TABLES` 中，以便常规的逐文件恢复能载入它们；`mergeLegacyPersonaTables()` 会在启动时合并一次，ID 不变（`db/persona-library-migration.ts`）。如果某个 ID 已被角色占用，会在写入任何内容之前显示存储受阻页面并阻止启动；否则会把 manifest 升到 12，将行刷入角色表，用 `storage/persona-library-merge.done` 记录已合并的键，并将每个旧目录保留为 `tables/<name>.pre-v12`。档案备份仍以格式 11 的结构将用户角色放在四张用户角色表中，供旧版安装导入；导入时会把它们映射回来（`services/backup/profile-card-tables.ts`）。
 
 ## 运行时模型

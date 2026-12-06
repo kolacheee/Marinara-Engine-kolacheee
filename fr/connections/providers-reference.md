@@ -92,9 +92,12 @@ Un agrégateur est un service où une seule clé donne accès aux modèles de no
 | Claude | Prompt système (en deux parties avec un résumé, pour garder en cache ce qui précède **Past Events** lors d’un nouveau résumé), historique jusqu’à **Profondeur du cache**, dernier message | 5 minutes, ou 1 heure avec **Mise en cache des tokens prolongée (1 heure)** |
 | Qwen | Le prompt système et l'historique du chat jusqu'à **Profondeur du cache** | 5 minutes |
 | Gemini | Le prompt système | 5 minutes |
-| GPT, DeepSeek, Grok, Kimi et autres | Le service met en cache de lui-même, avec ou sans l'interrupteur | Définie par le service |
+| GPT-5.6 et versions ultérieures | Le prompt système, l'historique du chat jusqu'à des points fixes tous les 10 messages situés au moins à la **Profondeur du cache** en arrière, et le message le plus récent | 30 minutes |
+| GPT plus anciens, DeepSeek, Grok, Kimi et autres | Le service met en cache de lui-même, avec ou sans l'interrupteur | Définie par le service |
 
 Marinara demande aussi à OpenRouter de garder chaque chat sur le même backend, pour que le cache de ton dernier message soit toujours là. Cela fonctionne aussi quand l'interrupteur est désactivé. **Fournisseur préféré** fixe plutôt le backend à utiliser.
+
+Quand OpenAI lui-même fait fonctionner GPT-5.6 ou une version ultérieure, l'historique du chat reste en cache. Quand Google Vertex le fait fonctionner, un nouveau message ne lit que le prompt système depuis le cache, et seul un prompt inchangé envoyé à nouveau est lu en entier depuis le cache. Les autres services auxquels OpenRouter envoie GPT, comme Azure et Amazon Bedrock, n'ont pas été testés. Pour qu'OpenRouter essaie OpenAI en premier, définis le **Fournisseur préféré** du modèle sur `openai`. Quand OpenAI ne peut pas accepter une requête, OpenRouter peut quand même l'envoyer à un autre service, et ce message relit l'historique du chat sans le cache.
 
 La mise en cache économise le plus quand le début du prompt reste identique entre les messages. Voir [Mise en cache du prompt](../prompts/conditional-prompts.md#prompt-caching).
 

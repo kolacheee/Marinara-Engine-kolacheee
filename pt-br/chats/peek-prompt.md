@@ -42,6 +42,8 @@ Parte do texto é adicionada em uma profundidade do chat: a **Nota do autor**, e
 
 Uma **Exact Text Model Request** é a requisição do jeito que foi enviada para aquela resposta. Ela foi salva antes de tudo o que foi executado depois da resposta, como um resumo automático ou a ocultação de mensagens, então pode conter mensagens que a próxima resposta não vai receber. Clique em **Show current context** (mostrar o contexto atual) para montar o prompt a partir do chat como ele está agora, sem enviá-lo. Clique em **Show sent request** (mostrar a requisição enviada) para voltar.
 
+Em um chat de Roleplay em grupo no modo Individual, com **Resumos públicos dos outros** ativado e mais de um personagem ativo, a pré-visualização ao vivo mostra o Resumo público de todos os personagens ativos na posição em que a próxima resposta os recebe, e uma nota avisa disso. O turno de cada personagem deixa de fora o próprio Resumo público, então abra Espiar o prompt na resposta mais recente para ver exatamente o que aquele personagem recebeu. Com Advanced Memory ativado, a pré-visualização mostra o turno do primeiro personagem ativo, sem o Resumo público dele. Veja [Chats em grupo](group-chats.md).
+
 ### Copiar o prompt
 
 Clique no botão de copiar ao lado do botão de fechar. Ele copia todas as seções e mensagens como texto simples, na ordem em que foram enviadas, inclusive as seções fechadas. Cada mensagem começa com uma linha que indica o papel dela, como `[system]`, `[user]` ou `[assistant]`. Em uma requisição salva exata, ele copia a requisição do jeito que foi enviada. Copiar não envia nada.

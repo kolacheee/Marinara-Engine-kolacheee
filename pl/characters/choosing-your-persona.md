@@ -36,6 +36,17 @@ W trybie Game Mode ta sekcja jest przedstawiona jako twoja drużyna w grze, ale 
 
 W czacie Roleplay sekcja **Persona** ma opcję **Koloruj imię persony w tekście**. Nadaje ona imieniu persony, jej nazwie wyświetlanej w trybie Conversation oraz wpisom **Inne imiona** w wiadomościach kolor imienia persony. Dopóki nie zmienisz tej opcji, dziedziczy ustawienie **Koloruj imiona postaci w tekście** z sekcji **Postacie**. Postać o tym samym imieniu zachowuje swój kolor. Żeby zobaczyć efekt, ustaw kolor imienia persony w zakładce **Kolory**.
 
+### Wysyłanie tylko publicznego podsumowania
+
+W czacie w trybie Roleplay sekcja **Persona** ma też opcję **Wysyłaj publiczne podsumowanie**. Włącz ją, żeby zachować sekrety swojej persony przed postaciami: przy każdej odpowiedzi wysyłane są wtedy imię persony i jej **Publiczne podsumowanie** zamiast pól **Opis**, **Osobowość**, **Historia postaci**, **Wygląd**, **Scenariusz** i **Przykładowy dialog**. Atrybuty RPG nadal są wysyłane. Opcja jest domyślnie wyłączona i ustawiana osobno dla każdego czatu.
+
+- Persona z pustym polem **Publiczne podsumowanie** jest wysyłana w całości.
+- Funkcja Podszyj się nadal odczytuje pełną personę, bo model pisze wtedy w twoim imieniu.
+- Agenci korzystają z własnego źródła **Persona**. Zobacz [Inne ustawienia](../agents/custom-agents.md#other-settings).
+- Makra takie jak `{{persona}}` lub `{{personaBackstory}}` w presecie nadal wysyłają to, co wskazują. Przełącznik zmienia działanie znacznika **Persona** w presecie. Zobacz [Presety](../prompts/presets.md).
+
+Zobacz [Karta](personas.md#card), żeby dowiedzieć się, co wpisać w polu **Publiczne podsumowanie**.
+
 ## Podczas tworzenia czatu
 
 Strona konfiguracji nowego czatu ma pole **Twoja persona**. Korzysta z tego samego okna wyboru z polem wyszukiwania i z opcji **Brak**. Na stronie **Nowa gra** to pole znajduje się w sekcji **Drużyna**, a czat zachowuje ten wybór.

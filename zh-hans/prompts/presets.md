@@ -145,9 +145,11 @@
 
 标记所在的行会显示 **MARKER** 标记。大部分标记都不能输入内容。除非想把世界书条目拆成前后两部分，否则用 **Lorebook Marker (All)** 就行。
 
-三个较少用到的标记：
+五个较少用到的标记：
 
 - **Current Scene Summary**(当前场景摘要) 和 **Recalled Scenes**(召回的场景) 用来放置 Advanced Memory Recall(高级记忆功能) 生成的摘要。没有 **Recalled Scenes** 标记时，它们会出现在聊天记录之前。见[记忆功能](../agents/memory.md)。
+- **其他角色的公开摘要** 用来放置其他角色的公开摘要，仅在 Individual 模式的 Roleplay 群聊开启 **其他角色的公开摘要** 时生效。放在 **角色信息** 或 **人设** 旁边，可以把出场角色的信息放在一起。没有此标记或标记被隐藏时，摘要会放在第一条系统消息之后。见[群聊](../chats/group-chats.md)。
+- **当前衣橱** 用来放置这个聊天中所有角色的穿着说明。没有此标记时，说明会放在聊天记录之后。隐藏标记则不发送说明。见[创建和编辑角色](../characters/creating-and-editing-characters.md)。
 - **ID Macro Cards**(ID 宏卡片) 用来放置你在双大括号里写上角色卡 ID、引入提示词的那些角色卡。没有这个标记时，它们会放在默认位置。见[提示词宏](macros.md)。
 
 如果没有启用的 **Dialogue Examples** 标记，非空的对话示例会以预设的包装格式，接在 **Character Info** 里场景设定的后面。想自己决定放在哪里，就加上这个标记。Marinara 永远不会把它放两遍。

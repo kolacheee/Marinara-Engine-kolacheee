@@ -235,10 +235,23 @@ Marinara는 대부분의 설정을 서버에 저장합니다. 그래서 브라�
 
 가장 나중에 바꾼 값이 이깁니다. 변경한 직후 두 번째 기기에서 Marinara를 열면, 그 기기의 이전 사본이 방금 바꾼 값을 덮어쓸 수 있습니다. 기기를 옮기기 전에 잠시 기다리세요.
 
-동기화되지 않는 설정이 두 가지 있습니다. **Settings → Appearance → Fonts & Text Size**에서 기기마다 다시 설정하세요.
+**Settings** 외에도 각 목록의 정렬 방식(채팅 목록과 Library 페이지), **Message Buttons**, **Chat settings**(채팅 설정) 섹션의 순서와 빠른 고정, Library의 **List**(목록) 보기와 **Folders**(폴더) 스위치, **Home** 위젯, Agents 페이지의 보기, 색상 선택기의 최근 색상, AIO 뷰어의 옵션, 이미 본 투어와 팁 및 **What's New**(새로운 소식)가 함께 동기화됩니다.
 
-- **Display Size**(디스플레이 사이즈): 인터페이스 글자 크기
-- **Chat Font Size**(채팅 폰트 사이즈): 채팅 글자 크기
+### 한 기기에만 저장되는 설정
+
+이름 옆에 **This device only**(이 기기에만 적용)가 표시된 설정은 이 브라우저에만 저장됩니다. 기기마다 다시 설정하세요. 해당 설정은 다음과 같습니다.
+
+| 설정 | 위치 |
+| ------------------------------------------------------------------- | --------------------------------------------- |
+| **Display Size**(디스플레이 사이즈), **Chat Font Size**(채팅 폰트 사이즈) | **Settings → Appearance → Fonts & Text Size** |
+| **Desktop sidebar width**(데스크톱 사이드바 너비)(사이드바 가장자리를 끌어서도 조절 가능) | **Settings → Appearance → Layout**(설정 → 모양 → 레이아웃) |
+| **New layout**, **Accent pulse**(강조 효과), **RGB Mode**(RGB 모드) | **Settings → Appearance → Theme** |
+| **Reduced paint effects**(렌더링 효과 간소화) | **Settings → Appearance → Effects**(설정 → 모양 → 효과) |
+| **Send on Enter** | **Settings → Chatting → Message Box** |
+| **Swipe gestures on touch screens** | **Settings → Shortcuts**(설정 → 단축키) |
+| **Debug mode**, **Show tap timings** | **Settings → Advanced → Troubleshooting**(설정 → 고급 → 문제 해결) |
+
+기기 자체의 배치도 해당 기기에 남습니다. 열린 탭과 탭 그룹, 분할 보기, 열려 있는 패널, 창 크기, 보내지 않은 초안, 게임 소리, 검색 기록이 여기에 포함됩니다. 자체 모양을 지정한 기기(**Settings → Appearance → Theme**)는 그 모양을 유지합니다.
 
 [모양 설정](../appearance/appearance-settings.md)을 참고하세요. 서버에 연결할 수 없으면 앱은 기기에 있는 설정으로 계속 동작하고, 다음에 설정을 바꿀 때 다시 저장을 시도합니다.
 

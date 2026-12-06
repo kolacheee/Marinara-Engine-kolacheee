@@ -145,9 +145,11 @@ Ein **Prompt Block** ist Text, den du selbst schreibst: System-Anweisungen, Vorg
 
 Die Zeile eines Markers trägt das Abzeichen **MARKER**. In die meisten Marker kannst du nichts tippen. Nimm **Lorebook Marker (All)**, außer du willst Lorebook-Einträge in davor und danach aufteilen.
 
-Drei seltenere Marker:
+Fünf seltenere Marker:
 
 - **Current Scene Summary** und **Recalled Scenes** platzieren die Zusammenfassungen, die Advanced Memory Recall erstellt. Ohne einen Marker **Recalled Scenes** erscheinen sie vor dem Chatverlauf. Siehe [Memory Recall und Chat-Zusammenfassungen](../agents/memory.md).
+- **Öffentliche Zusammenfassungen der anderen** platziert die öffentlichen Zusammenfassungen der anderen Charaktere in einem Roleplay-Gruppenchat im Modus „Einzeln“, wenn **Öffentliche Zusammenfassungen der anderen** eingeschaltet ist. Setze den Marker neben **Character Info** oder **Persona**, damit die Angaben zu allen Beteiligten zusammenstehen. Ohne diesen Marker oder wenn er ausgeblendet ist, stehen die Zusammenfassungen direkt nach der ersten Systemnachricht. Siehe [Gruppenchats](../chats/group-chats.md).
+- **Aktuelle Garderobe** platziert den Hinweis darauf, was alle Beteiligten in diesem Chat tragen. Ohne diesen Marker steht der Hinweis direkt nach dem Chatverlauf. Blende den Marker aus, um den Hinweis wegzulassen. Siehe [Charaktere erstellen und bearbeiten](../characters/creating-and-editing-characters.md).
 - **ID Macro Cards** platziert Charakterkarten, die du in einen Prompt holst, indem du die Karten-ID eines Charakters in doppelte geschweifte Klammern schreibst. Ohne diesen Marker landen sie an der Standardstelle. Siehe [Prompt-Makros](macros.md).
 
 Ohne aktivierten Marker **Dialogue Examples** hängt Marinara vorhandene Beispieldialoge hinter dem Szenario an **Character Info** an, im Wrap-Format des Presets. Füg den Marker hinzu, um die Platzierung selbst zu wählen. Doppelt fügt Marinara die Beispiele nie ein.

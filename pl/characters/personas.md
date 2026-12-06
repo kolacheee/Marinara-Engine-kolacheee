@@ -101,7 +101,7 @@ Edytor persony działa jak edytor postaci opisany w przewodniku [Tworzenie i edy
 | **Publiczne podsumowanie** | Karta bez prywatnych informacji. | Tylko przez `{{personaPublicFace}}` albo źródło **Persona** agenta ustawione na **Publiczne podsumowanie** |
 | **Przykładowy dialog** | Przykładowe wymiany zdań. Rozdzielaj je znacznikiem `<START>`. Używaj `{{user}}` dla swojej persony, a `{{char}}` dla drugiej postaci. | Tak |
 
-Zakładka **Tagi obrazów** w sekcji **Wygląd**, z jej polem **Tagi negatywne**, oraz **Publiczne podsumowanie** działają tak jak u postaci. Zobacz [Karta](creating-and-editing-characters.md#card). Pola tekstowe obsługują makra.
+Zakładka **Tagi obrazów** w sekcji **Wygląd**, z jej polem **Tagi negatywne**, oraz **Publiczne podsumowanie** działają tak jak u postaci. Zobacz [Karta](creating-and-editing-characters.md#card). Czat w trybie Roleplay może też wysyłać twoje **Publiczne podsumowanie** zamiast reszty karty. Zobacz [Wysyłanie tylko publicznego podsumowania](choosing-your-persona.md#send-only-your-public-summary). Pola tekstowe obsługują makra.
 
 Te funkcje działają tak samo jak u postaci, tylko ich przedmiotem jest persona:
 

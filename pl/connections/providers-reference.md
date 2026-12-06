@@ -92,9 +92,12 @@ Agregator to usługa, w której jeden klucz daje dostęp do modeli wielu firm. A
 | Claude | Prompt systemowy (w dwóch częściach przy podsumowaniu, aby nowe zachowało w pamięci część przed **Past Events**), historia do **Głębokość pamięci podręcznej** i najnowsza wiadomość | 5 minut lub 1 godzina z **Rozszerzony zapis tokenów w pamięci podręcznej (1 godzina)** |
 | Qwen | Prompt systemowy i historia czatu do wartości **Głębokość pamięci podręcznej** | 5 minut |
 | Gemini | Prompt systemowy | 5 minut |
-| GPT, DeepSeek, Grok, Kimi i inne | Usługa samodzielnie korzysta z pamięci podręcznej, niezależnie od przełącznika | Ustala usługa |
+| GPT-5.6 i nowsze | Prompt systemowy, historia czatu do stałych punktów co 10 wiadomości oddalonych od końca co najmniej o wartość **Głębokość pamięci podręcznej** oraz najnowsza wiadomość | 30 minut |
+| Starsze modele GPT, DeepSeek, Grok, Kimi i inne | Usługa samodzielnie korzysta z pamięci podręcznej, niezależnie od przełącznika | Ustala usługa |
 
 Marinara prosi też usługę OpenRouter o kierowanie każdego czatu do tego samego backendu, żeby pamięć podręczna z ostatniej wiadomości nadal była dostępna. Działa to także przy wyłączonym przełączniku. Opcja **Preferowany dostawca** przypina backend zamiast tego mechanizmu.
+
+Gdy model GPT-5.6 lub nowszy działa bezpośrednio w usłudze OpenAI, historia czatu pozostaje w pamięci podręcznej. Gdy uruchamia go Google Vertex, nowa wiadomość odczytuje z pamięci podręcznej tylko prompt systemowy, a cały prompt jest odczytywany z niej tylko wtedy, gdy zostaje wysłany ponownie bez zmian. Inne usługi, do których OpenRouter kieruje żądania do GPT, takie jak Azure i Amazon Bedrock, nie zostały przetestowane. Żeby OpenRouter próbował najpierw użyć usługi OpenAI, ustaw opcję **Preferowany dostawca** modelu na `openai`. Jeśli OpenAI nie może przyjąć żądania, OpenRouter może mimo to skierować je do innej usługi, a ta wiadomość ponownie odczyta historię czatu bez pamięci podręcznej.
 
 Pamięć podręczna daje największe oszczędności, gdy początek promptu pozostaje taki sam między wiadomościami. Zobacz [Pamięć podręczna promptów](../prompts/conditional-prompts.md#prompt-caching).
 

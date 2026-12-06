@@ -101,7 +101,7 @@ Persona Editor(ペルソナエディター)は、専用のタブにページと�
 | **公開用の要約** | カードから非公開の部分を除いたものです。 | `{{personaPublicFace}}`、または**公開用の要約**に設定したエージェントの**Persona**ソースを通じた場合のみ |
 | **Example dialogue**(会話例) | やり取りの見本です。`<START>`で区切ります。ペルソナには`{{user}}`、相手のキャラクターには`{{char}}`を使います。 | はい |
 
-**Appearance**の**Image tags**(画像タグ)タブとその**ネガティブタグ**、**公開用の要約**は、キャラクターと同じように動作します。[Card](creating-and-editing-characters.md#card)を参照してください。テキスト欄はマクロに対応しています。
+**Appearance**の**Image tags**(画像タグ)タブとその**ネガティブタグ**、**公開用の要約**は、キャラクターと同じように動作します。[Card](creating-and-editing-characters.md#card)を参照してください。Roleplayのチャットでは、カードのほかの内容の代わりに**公開用の要約**を送信することもできます。[公開用の要約だけを送信する](choosing-your-persona.md#send-only-your-public-summary)を参照してください。テキスト欄はマクロに対応しています。
 
 次の機能は、対象がペルソナになるだけで、キャラクターと同じように動作します。
 

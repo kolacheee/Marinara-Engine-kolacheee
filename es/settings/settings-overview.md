@@ -235,10 +235,23 @@ Marinara guarda la mayor parte de tu configuración en el servidor, así que te 
 
 Gana el cambio más reciente. Si abres Marinara en un segundo dispositivo poco después de un cambio, su copia más antigua puede reemplazar tu cambio. Espera un momento antes de cambiar de dispositivo.
 
-Dos ajustes nunca se sincronizan. Configúralos de nuevo en cada dispositivo, en **Settings → Appearance → Fonts & Text Size**:
+Además de **Configuración**, también te siguen estas preferencias: cómo se ordena cada lista (la lista de chats y las páginas de la Biblioteca), **Botones de mensajes**, el orden y las fijaciones en Acceso rápido de las secciones de **Ajustes del chat**, la vista **Lista** y el interruptor **Carpetas** de la Biblioteca, tus widgets de **Inicio**, la vista de la página de Agentes, los colores recientes del selector de colores, las opciones del visor AIO y los recorridos, consejos y **¿Qué hay de nuevo?** que ya hayas visto.
 
-- **Display Size**, el tamaño del texto de la interfaz
-- **Chat Font Size**, el tamaño del texto del chat
+### Ajustes que se quedan en un solo dispositivo
+
+Un ajuste con la indicación **Solo este dispositivo** junto a su nombre se guarda únicamente en este navegador. Configúralo de nuevo en cada dispositivo. Estos son:
+
+| Ajuste                                                              | Dónde                                         |
+| ------------------------------------------------------------------- | --------------------------------------------- |
+| **Tamaño de visualización**, **Tamaño de letra del chat**              | **Configuración → Apariencia → Fuentes y tamaño del texto** |
+| **Ancho de las barras laterales en el escritorio** (también se ajusta arrastrando el borde de la barra lateral) | **Configuración → Apariencia → Distribución** |
+| **Nueva distribución**, **Pulso del acento**, **Modo RGB**             | **Configuración → Apariencia → Tema**          |
+| **Efectos de pintura reducidos**                                     | **Configuración → Apariencia → Efectos**       |
+| **Enviar con Enter**                                                 | **Configuración → Chateando → Cuadro de mensaje** |
+| **Gestos de swipe en pantallas táctiles**                             | **Configuración → Atajos**                    |
+| **Modo de depuración**, **Mostrar tiempos de toques**                 | **Configuración → Avanzado → Solución de problemas** |
+
+La disposición propia de tu dispositivo también se queda en él: pestañas y grupos de pestañas abiertos, vista dividida, qué paneles están abiertos, tamaños de ventanas, borradores sin enviar, el sonido del juego y tu historial de búsqueda. Un dispositivo con su propio aspecto (**Configuración → Apariencia → Tema**) conserva ese aspecto.
 
 Mira [Configuración de apariencia](../appearance/appearance-settings.md). Si el servidor no está disponible, la app sigue funcionando con tu configuración local y lo reintenta la próxima vez que cambies algo.
 

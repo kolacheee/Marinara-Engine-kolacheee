@@ -234,10 +234,23 @@ Aplikacja zapisuje większość ustawień na serwerze, więc podążają za tob�
 
 Wygrywa najnowsza zmiana. Jeśli wkrótce po zmianie otworzysz aplikację na drugim urządzeniu, jego starsza kopia może zastąpić twoją zmianę. Poczekaj chwilę, zanim przełączysz urządzenie.
 
-Dwa ustawienia nigdy się nie synchronizują. Ustaw je ponownie na każdym urządzeniu w **Ustawienia → Wygląd → Czcionki i rozmiar tekstu**:
+Oprócz sekcji **Ustawienia** synchronizują się też: sposób sortowania każdej listy (listy czatów i stron Biblioteki), **Przyciski wiadomości**, kolejność i przypięcia do Szybkiego dostępu sekcji panelu **Ustawienia czatu**, widok **Lista** i przełącznik **Foldery** w Bibliotece, widgety sekcji **Strona główna**, widok strony agentów, ostatnie kolory w selektorze kolorów, opcje przeglądarki AIO oraz informacje o obejrzanych już oprowadzeniach, wskazówkach i **Co nowego**.
 
-- **Display Size** (rozmiar wyświetlania), czyli rozmiar tekstu interfejsu
-- **Chat Font Size** (rozmiar czcionki czatu), czyli rozmiar tekstu czatu
+### Ustawienia, które pozostają na jednym urządzeniu
+
+Ustawienie z oznaczeniem **Tylko na tym urządzeniu** obok nazwy jest zapisywane tylko w tej przeglądarce. Ustaw je ponownie na każdym urządzeniu. Są to:
+
+| Ustawienie                                                          | Gdzie                                         |
+| ------------------------------------------------------------------- | --------------------------------------------- |
+| **Rozmiar wyświetlania**, **Rozmiar czcionki czatu**                  | **Ustawienia → Wygląd → Czcionki i rozmiar tekstu** |
+| **Szerokość paska bocznego na komputerze** (ustawiana też przez przeciąganie krawędzi paska bocznego) | **Ustawienia → Wygląd → Układ** |
+| **Nowy układ**, **Pulsowanie akcentu**, **Tryb RGB**                  | **Ustawienia → Wygląd → Motyw**                |
+| **Ograniczone efekty renderowania**                                  | **Ustawienia → Wygląd → Efekty**               |
+| **Wysyłaj klawiszem Enter**                                          | **Ustawienia → Czatowanie → Pole wiadomości**  |
+| **Gesty przesuwania na ekranach dotykowych**                          | **Ustawienia → Skróty**                        |
+| **Tryb debugowania**, **Pokazuj czasy dotknięć**                      | **Ustawienia → Zaawansowane → Rozwiązywanie problemów** |
+
+Układ danego urządzenia też na nim pozostaje: otwarte zakładki i grupy zakładek, widok podzielony, otwarte panele, rozmiary okien, niewysłane szkice, dźwięk gry i historia wyszukiwania. Urządzenie z własnym wyglądem (**Ustawienia → Wygląd → Motyw**) zachowuje ten wygląd.
 
 Zobacz [Ustawienia wyglądu](../appearance/appearance-settings.md). Jeśli nie da się połączyć z serwerem, aplikacja działa dalej na lokalnych ustawieniach i próbuje ponownie przy następnej zmianie.
 

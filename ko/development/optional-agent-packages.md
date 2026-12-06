@@ -1114,6 +1114,24 @@ const cacheRead = result.usage?.cachedPromptTokens ?? 0;
 
 이전 Engine은 이 옵션을 무시하므로 패키지는 언제든 이 옵션을 넘길 수 있습니다. 패키지가 이 옵션에 의존한다면 1.815를 선언하세요.
 
+### Capability API 1.847: 꺼진 로어북 폴더
+
+`runtime.resources.listLorebooks()`가 반환하는 각 레코드에는 `disabledFolderIds`가 포함됩니다. 꺼진 폴더와 그 안의 모든 하위 폴더 ID입니다. 플레이 중에는 항목 자체의 `enabled` 값과 관계없이 `folderId`가 이 목록에 있는 항목을 건너뛰므로, 로어북 항목으로 프롬프트를 만드는 패키지도 해당 항목을 건너뛰어야 합니다. 이전 Engine은 이 필드를 제공하지 않습니다. 목록이 없으면 꺼진 폴더가 없는 것으로 취급하거나 1.847을 선언하세요.
+
+```ts
+const books = await api.runtime.resources.listLorebooks(ids);
+for (const book of books) {
+  const off = new Set(book.disabledFolderIds ?? []);
+  const entries = book.entries.filter((entry) => !off.has((entry as { folderId?: string | null }).folderId ?? ""));
+}
+```
+
+### Capability API 1.846: 에이전트 페이지에서 패키지 가이드 열기
+
+설치된 모든 패키지의 상세 뷰(`view="detail"`)는 `capabilityProps`로 `onOpenDocs?: (guideId?: string) => void`를 받습니다. `onOpenDocs()`를 호출하면 패키지 문서 모달의 개요가 열리고, 등록된 주제 ID를 넘기면(예: `onOpenDocs("setup")`) 해당 주제가 바로 열립니다. 슬러그가 없거나 유효하지 않으면 `"overview"`로 돌아갑니다. 이전 Engine에서는 `onOpenDocs`가 정의되지 않으므로 호출 전에 `props.onOpenDocs?.(...)`로 확인하거나 `1.846`을 선언하세요.
+
+`"header": "engine"`을 사용하는 패키지는 헤더의 **Manage package**(패키지 관리) 옆에 Engine의 **Read how this agent works**(이 에이전트의 동작 방식 읽기) 책 버튼도 자동으로 표시합니다.
+
 ### Capability API 1.845: Form과 기본 의상, Form 키워드
 
 - 착용한 Form의 설명이 Appearance를 대체하면 카드의 기본 의상이 벗겨집니다. `wardrobe.active(ownerId, { chatId })`는
@@ -1407,7 +1425,7 @@ const scenes = (await api.runtime.persistence.listChatSummaries?.(chatId))?.adva
 
 ### Capability API 1.390: Engine이 에이전트 페이지 헤더를 그립니다
 
-`contributions.agentDetail`이 있는 패키지는 `"header": "engine"`을 설정할 수 있습니다. 그러면 Engine이 다른 모든 에이전트 페이지와 같은 헤더를 그립니다. 뒤로 가기, 스토어 배너와 로고, 이름, 열린 채팅의 Active 토글, 패키지 관리가 포함됩니다. `detail` 뷰는 두 가지 추가 프롭을 받습니다. `engineHeader: true`와 헤더 작업 영역의 요소인 `headerSlot`입니다. `engineHeader`가 설정되면 자체 헤더를 숨기고, 헤더의 추가 버튼(예: “기억 추가” 또는 도움말)은 React 포털이나 `appendChild`로 `headerSlot`에 렌더링하세요. 첫 렌더링에서 `headerSlot`은 `null`이므로 다음 프롭 업데이트를 기다리세요. 이 플래그가 없으면 패키지는 이전처럼 전체 페이지를 유지합니다. 설정할 때 Capability API 1.390을 선언하세요.
+`contributions.agentDetail`이 있는 패키지는 `"header": "engine"`을 설정할 수 있습니다. 그러면 Engine이 다른 모든 에이전트 페이지와 같은 헤더를 그립니다. 뒤로 가기, 스토어 배너와 로고, 이름, 열린 채팅의 Active 토글, **Read how this agent works** 책 버튼(1.846부터), 패키지 관리가 포함됩니다. `detail` 뷰는 두 가지 추가 프롭을 받습니다. `engineHeader: true`와 헤더 작업 영역의 요소인 `headerSlot`입니다. `engineHeader`가 설정되면 자체 헤더를 숨기고, 헤더의 추가 버튼(예: “기억 추가” 또는 도움말)은 React 포털이나 `appendChild`로 `headerSlot`에 렌더링하세요. 첫 렌더링에서 `headerSlot`은 `null`이므로 다음 프롭 업데이트를 기다리세요. 이 플래그가 없으면 패키지는 이전처럼 전체 페이지를 유지합니다. 설정할 때 Capability API 1.390을 선언하세요.
 
 <a id="capability-api-1389-hide-or-show-messages-from-the-ai"></a>
 

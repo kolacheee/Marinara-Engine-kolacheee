@@ -92,9 +92,12 @@
 | Claude | 系统提示词（聊天有摘要时分两部分，新摘要仍保留 **Past Events** 前部分的缓存）、截至 **缓存深度** 的历史和最新消息 | 5 分钟，开启 **延长 token 缓存（1 小时）** 为 1 小时 |
 | Qwen | 系统提示词和到 **Cache depth** 为止的聊天历史 | 5 分钟 |
 | Gemini | 系统提示词 | 5 分钟 |
-| GPT、DeepSeek、Grok、Kimi 等 | 无论开关是否开启，服务商都会自行缓存 | 由服务商决定 |
+| GPT-5.6 及更新版本 | 系统提示词、聊天记录中每隔 10 条消息且至少距末尾 **缓存深度** 条消息的固定位置之前的内容，以及最新消息 | 30 分钟 |
+| 较早的 GPT、DeepSeek、Grok、Kimi 等 | 无论开关是否开启，服务商都会自行缓存 | 由服务商决定 |
 
 Marinara 还会要求 OpenRouter 让每个聊天始终使用同一个后端，这样上一条消息的缓存仍然可用。即使关闭开关，这也会生效。如果设置了 **Preferred provider**，则会固定到指定后端。
+
+由 OpenAI 自己运行 GPT-5.6 或更新版本时，聊天记录会保持缓存。由 Google Vertex 运行时，新消息只会从缓存中读取系统提示词，只有再次发送完全相同的提示词时才会完整读取缓存。OpenRouter 用来运行 GPT 的其他服务（如 Azure 和 Amazon Bedrock）尚未测试。要让 OpenRouter 优先尝试 OpenAI，把模型的 **首选服务商** 设为 `openai`。OpenAI 无法接收请求时，OpenRouter 仍可能把请求发给其他服务，这条消息就会重新读取聊天记录，不使用缓存。
 
 消息之间提示词的开头保持不变时，缓存最省钱。见[提示词缓存](../prompts/conditional-prompts.md#prompt-caching)。
 

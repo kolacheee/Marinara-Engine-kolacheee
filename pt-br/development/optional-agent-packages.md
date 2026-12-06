@@ -1112,6 +1112,24 @@ Em uma conexão com **Ativar o cache de prompt** desativado, a opção não muda
 
 Engines mais antigos ignoram a opção, então um pacote sempre pode passá-la. Declare 1.815 quando o pacote depender dela.
 
+### Capability API 1.847: pastas de lorebook desativadas
+
+Cada registro de `runtime.resources.listLorebooks()` traz `disabledFolderIds`: os IDs das pastas desativadas e de todas as pastas dentro delas. Durante o chat, uma entrada cujo `folderId` está na lista é ignorada, independentemente do valor de `enabled` da própria entrada, então um pacote que monta prompts com entradas de lorebook também deve ignorá-la. Engines antigos omitem o campo: trate uma lista ausente como nenhuma pasta desativada, ou declare 1.847.
+
+```ts
+const books = await api.runtime.resources.listLorebooks(ids);
+for (const book of books) {
+  const off = new Set(book.disabledFolderIds ?? []);
+  const entries = book.entries.filter((entry) => !off.has((entry as { folderId?: string | null }).folderId ?? ""));
+}
+```
+
+### Capability API 1.846: abrir guias do pacote pela página de um agente
+
+Toda visualização de detalhes de um pacote instalado (`view="detail"`) recebe `onOpenDocs?: (guideId?: string) => void` em `capabilityProps`. Chame `onOpenDocs()` para abrir a janela de documentação do pacote na visão geral, ou passe o ID de um tópico registrado (como `onOpenDocs("setup")`) para abrir esse tópico diretamente. Slugs ausentes ou inválidos levam a `"overview"`. Engines antigos deixam `onOpenDocs` indefinido, então verifique `props.onOpenDocs?.(...)` antes de chamá-lo ou declare `1.846`.
+
+Pacotes que usam `"header": "engine"` também mostram automaticamente o botão de livro **Ler como este agente funciona** do Engine no cabeçalho, ao lado de **Gerenciar o pacote**.
+
 ### Capability API 1.845: transformações e a roupa padrão, palavras-chave de transformações
 
 - Uma transformação em uso cujo texto substitui a Aparência remove a roupa padrão do card. `wardrobe.active(ownerId, { chatId })`
@@ -1399,7 +1417,7 @@ const scenes = (await api.runtime.persistence.listChatSummaries?.(chatId))?.adva
 
 ### Capability API 1.390: o Engine desenha o cabeçalho da página de um agente
 
-Um pacote com `contributions.agentDetail` pode definir `"header": "engine"`. Então, o Engine desenha o mesmo cabeçalho que aparece em todas as outras páginas de agentes: Voltar, o banner e o logotipo da loja, o nome, a alternância Active do chat aberto e Gerenciar pacote. A visualização `detail` recebe duas propriedades extras: `engineHeader: true` e `headerSlot`, um elemento nas ações do cabeçalho. Oculte seu próprio cabeçalho quando `engineHeader` estiver definido e renderize os botões extras do cabeçalho (por exemplo, “Adicionar memórias” ou ajuda) em `headerSlot` com um portal React ou `appendChild`. `headerSlot` é `null` na primeira renderização, então aguarde a próxima atualização das propriedades. Sem a flag, o pacote mantém a página inteira como antes. Declare Capability API 1.390 ao defini-la.
+Um pacote com `contributions.agentDetail` pode definir `"header": "engine"`. Então, o Engine desenha o mesmo cabeçalho que aparece em todas as outras páginas de agentes: Voltar, o banner e o logotipo da loja, o nome, a alternância Active do chat aberto, o botão de livro **Ler como este agente funciona** (desde 1.846) e Gerenciar pacote. A visualização `detail` recebe duas propriedades extras: `engineHeader: true` e `headerSlot`, um elemento nas ações do cabeçalho. Oculte seu próprio cabeçalho quando `engineHeader` estiver definido e renderize os botões extras do cabeçalho (por exemplo, “Adicionar memórias” ou ajuda) em `headerSlot` com um portal React ou `appendChild`. `headerSlot` é `null` na primeira renderização, então aguarde a próxima atualização das propriedades. Sem a flag, o pacote mantém a página inteira como antes. Declare Capability API 1.390 ao defini-la.
 
 <a id="capability-api-1389-hide-or-show-messages-from-the-ai"></a>
 

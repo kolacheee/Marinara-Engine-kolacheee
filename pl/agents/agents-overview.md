@@ -106,7 +106,7 @@ Odinstalowanie pakietu usuwa jego kod i ustawienia, ale zachowuje wiadomości i 
 <a id="read-an-agents-guides"></a>
 ### Czytanie poradników agenta
 
-Otwórz stronę agenta w **Agent Organizer** i kliknij **Przeczytaj, jak działa ten agent**. Przegląd otworzy się w oknie dokumentacji. Wybierz temat z listy, aby przeczytać więcej. Na telefonie wrócisz do listy strzałką wstecz. Zamknij okno, aby wrócić do strony agenta.
+Otwórz stronę agenta w **Agent Organizer** i kliknij **Przeczytaj, jak działa ten agent**. Przegląd otworzy się w oknie dokumentacji. To samo okno możesz też otworzyć przyciskiem z książką w nagłówku strony pobranego agenta. Wybierz temat z listy, aby przeczytać więcej. Na telefonie wrócisz do listy strzałką wstecz. Zamknij okno, aby wrócić do strony agenta.
 
 **Zobacz źródło** otwiera oryginalny poradnik. Część agentów ma na razie tylko krótkie podsumowanie lub zewnętrzny odnośnik, dopóki autorzy nie dodadzą poradników tematycznych. Jeśli poradnik się nie wczytuje, spróbuj ponownie po połączeniu z siecią. Otwierane wcześniej poradniki mogą być dostępne przez siedem dni; zapisana kopia może być nieaktualna.
 

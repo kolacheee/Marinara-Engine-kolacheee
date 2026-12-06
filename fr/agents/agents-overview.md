@@ -101,7 +101,7 @@ Désinstaller un package retire son code et ses réglages, mais garde les messag
 
 ### Lire les guides d’un agent
 
-Ouvre la page de l’agent dans **Agent Organizer** et clique sur **Lire le fonctionnement de cet agent**. Sa présentation s’ouvre dans la fenêtre de documentation. Choisis un sujet dans la liste pour en savoir plus. Sur téléphone, la flèche de retour ramène à la liste. Ferme la fenêtre pour revenir à la page de l’agent.
+Ouvre la page de l’agent dans **Agent Organizer** et clique sur **Lire le fonctionnement de cet agent**. Sa présentation s’ouvre dans la fenêtre de documentation. Tu peux aussi ouvrir la même fenêtre avec le bouton en forme de livre dans l'en-tête de la page d'un agent téléchargé. Choisis un sujet dans la liste pour en savoir plus. Sur téléphone, la flèche de retour ramène à la liste. Ferme la fenêtre pour revenir à la page de l’agent.
 
 **Voir la source** ouvre le guide original. Certains agents n’ont encore qu’un bref résumé ou un lien externe pendant que leurs auteurs ajoutent des guides thématiques. Si un guide ne se charge pas, réessaie une fois en ligne. Les guides déjà ouverts peuvent rester disponibles jusqu’à sept jours ; une copie enregistrée peut être dépassée.
 

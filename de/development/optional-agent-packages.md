@@ -1110,6 +1110,32 @@ Ist **Prompt-Caching aktivieren** an einer Verbindung ausgeschaltet, ändert die
 
 Ältere Engines ignorieren die Option, ein Paket kann sie also immer übergeben. Deklariere 1.815, wenn das Paket darauf angewiesen ist.
 
+### Capability API 1.847: ausgeschaltete Lorebook-Ordner
+
+Jeder Datensatz von `runtime.resources.listLorebooks()` enthält `disabledFolderIds`: die IDs der ausgeschalteten
+Ordner und aller darin enthaltenen Ordner. Beim Spielen wird ein Eintrag übersprungen, dessen `folderId` in der Liste steht,
+unabhängig von seinem eigenen `enabled`. Ein Paket, das Prompts aus Lorebook-Einträgen baut, sollte ihn also ebenfalls überspringen. Ältere Engines
+lassen das Feld weg: Behandle eine fehlende Liste so, als wäre kein Ordner ausgeschaltet, oder deklariere 1.847.
+
+```ts
+const books = await api.runtime.resources.listLorebooks(ids);
+for (const book of books) {
+  const off = new Set(book.disabledFolderIds ?? []);
+  const entries = book.entries.filter((entry) => !off.has((entry as { folderId?: string | null }).folderId ?? ""));
+}
+```
+
+### Capability API 1.846: Paketanleitungen von einer Agentenseite aus öffnen
+
+Jede Detailansicht eines installierten Pakets (`view="detail"`) erhält `onOpenDocs?: (guideId?: string) => void`
+in `capabilityProps`. Ruf `onOpenDocs()` auf, um das Dokumentationsfenster des Pakets mit seiner Übersicht zu öffnen,
+oder übergib eine registrierte Themen-ID (etwa `onOpenDocs("setup")`), um dieses Thema direkt zu öffnen. Bei fehlenden oder
+ungültigen Slugs wird `"overview"` verwendet. Ältere Engines lassen `onOpenDocs` undefiniert. Prüfe deshalb
+`props.onOpenDocs?.(...)` vor dem Aufruf oder deklariere `1.846`.
+
+Pakete mit `"header": "engine"` zeigen im Kopfbereich außerdem automatisch die Buch-Schaltfläche **Lies, wie dieser Agent funktioniert**
+der Engine neben **Paket verwalten**.
+
 ### Capability API 1.845: Gestalten und das Standardoutfit, Gestalt-Schlüsselwörter
 
 - Eine getragene Gestalt, deren Text das Aussehen ersetzt, legt das Standardoutfit der Karte ab. `wardrobe.active(ownerId, { chatId })`
@@ -1434,7 +1460,7 @@ const scenes = (await api.runtime.persistence.listChatSummaries?.(chatId))?.adva
 
 ### Capability API 1.390: Die Engine zeichnet den Kopfbereich einer Agentenseite
 
-Ein Paket mit `contributions.agentDetail` kann `"header": "engine"` festlegen. Die Engine zeichnet dann denselben Kopfbereich wie auf allen anderen Agentenseiten: Zurück, das Store-Banner und Logo, den Namen, den Aktiv-Schalter für den geöffneten Chat und „Paket verwalten“. Die `detail`-Ansicht erhält zwei zusätzliche Props: `engineHeader: true` und `headerSlot`, ein Element im Aktionsbereich des Kopfbereichs. Blende deinen eigenen Kopfbereich aus, wenn `engineHeader` gesetzt ist, und rendere zusätzliche Schaltflächen im Kopfbereich (zum Beispiel „Erinnerungen hinzufügen“ oder Hilfe) mit einem React-Portal oder `appendChild` in `headerSlot`. `headerSlot` ist beim ersten Rendern `null`; warte daher auf die nächste Aktualisierung der Props. Ohne das Flag behält das Paket wie bisher die ganze Seite. Deklariere Capability API 1.390, wenn du es festlegst.
+Ein Paket mit `contributions.agentDetail` kann `"header": "engine"` festlegen. Die Engine zeichnet dann denselben Kopfbereich wie auf allen anderen Agentenseiten: Zurück, das Store-Banner und Logo, den Namen, den Aktiv-Schalter für den geöffneten Chat, die Buch-Schaltfläche **Lies, wie dieser Agent funktioniert** (seit 1.846) und „Paket verwalten“. Die `detail`-Ansicht erhält zwei zusätzliche Props: `engineHeader: true` und `headerSlot`, ein Element im Aktionsbereich des Kopfbereichs. Blende deinen eigenen Kopfbereich aus, wenn `engineHeader` gesetzt ist, und rendere zusätzliche Schaltflächen im Kopfbereich (zum Beispiel „Erinnerungen hinzufügen“ oder Hilfe) mit einem React-Portal oder `appendChild` in `headerSlot`. `headerSlot` ist beim ersten Rendern `null`; warte daher auf die nächste Aktualisierung der Props. Ohne das Flag behält das Paket wie bisher die ganze Seite. Deklariere Capability API 1.390, wenn du es festlegst.
 
 ### Capability API 1.389: Nachrichten vor der KI verbergen oder wieder einblenden
 

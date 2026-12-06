@@ -133,6 +133,16 @@ Panel **Automatic Summaries** (automatyczne podsumowania) dba o aktualność pod
 
 Końcówka ogranicza podsumowane wiadomości. Podsumowana wiadomość starsza niż końcówka od razu przestaje trafiać do promptu, jeszcze zanim ukryje ją następne podsumowanie. Starsza wiadomość, której nie obejmuje jeszcze żadne podsumowanie, nadal jest wysyłana, bo jej pominięcie oznaczałoby jej utratę. Gdy są takie wiadomości, Chat Summary pokazuje ich liczbę pod **Recent message tail**. Kliknij **Podsumuj starsze wiadomości**, żeby je podsumować.
 
+### Usuwanie wiadomości
+
+Usuwanie wiadomości aktualizuje też wpisy podsumowań, niezależnie od tego, czy wiadomości trafiają do zakładki **Kosz**:
+
+- Wpis, którego wszystkie wiadomości zostaną usunięte, jest usuwany razem z nimi.
+- Usunięcie ostatnich wiadomości czatu usuwa też każdy wpis obejmujący którąś z nich, tak jak **Utwórz gałąź od tego miejsca** pomija takie wpisy. Wpis dodany ręcznie przyciskiem **Napisz** w sekcji **Ostatnie** nie obejmuje żadnych wiadomości, więc pozostaje.
+- Wpis, który traci część wiadomości, ale zachowuje pozostałe, pozostaje bez zmian.
+
+Pozostałe wiadomości ukryte przez usunięty wpis są ponownie pokazywane, tak jak przy samodzielnym usunięciu wpisu. Przywrócenie wiadomości z zakładki **Kosz** nie przywraca ich wpisów.
+
 ### Scalone czaty grupowe
 
 W scalonym czacie grupowym jedna odpowiedź przemawia w imieniu wszystkich postaci. Część wpisu napisana dla określonych postaci, na przykład `{{#if char == "Kaito"}}…{{/if}}`, jest zachowywana dla każdej postaci, której dotyczy, i oznaczana informacją, kto ją zna, na przykład "known only to Kaito". Części, które dostaje tylko **Narrator** (narrator) z Advanced Memory, pozostają pominięte. W czatach grupowych, w których postacie odpowiadają po kolei, oraz w czatach z jedną postacią każda postać czyta wpisy tak jak dotychczas, a Narrator czyta każdą część.
@@ -201,6 +211,14 @@ Nieudane wywołanie modelu zachowuje wcześniejszą poprawną pamięć i pokazuj
 Jeśli odzyskana historia zmieni scenę objętą ręczną poprawką, wyłącz tę pamięć, żeby zachować jej tekst do wglądu, albo ją usuń, a potem ponownie przygotuj historię. **Fix** (napraw) pomija taką scenę i pokazuje ją na liście, zamiast się zatrzymać.
 
 Gałąź utworzona z przygotowanego czatu, na przykład przyciskiem **Branch from here** (utworzenie gałęzi stąd), zachowuje jego Advanced Memory. Gałąź utworzona w środku sceny ponownie otwiera tę scenę: jej stare podsumowanie zostaje odrzucone, a nowe powstaje, gdy scena się zamknie. Czat w trybie Roleplay zaimportowany z pliku **JSONL** aplikacji Marinara zawierającego cały czat również zachowuje Advanced Memory. Inne zaimportowane czaty są przygotowywane jak zwykle. Zobacz [Eksportowanie i importowanie czatów](../chats/export-import.md).
+
+Usuwanie wiadomości w czacie w trybie Roleplay aktualizuje jego Advanced Memory w ten sam sposób, bez wywołania modelu, niezależnie od tego, czy wiadomości trafiają do zakładki **Kosz**:
+
+- Scena, której wszystkie wiadomości zostaną usunięte, traci podsumowanie i wszystkie pozostałe wspomnienia o niej.
+- Usunięcie ostatnich wiadomości czatu w obrębie zakończonej sceny ponownie ją otwiera, nawet jeśli straciła już wiadomości przy wcześniejszym usuwaniu. Jej stare podsumowanie zostaje odrzucone, a nowe powstaje, gdy scena się zamknie. Wcześniejsze sceny zachowują podsumowania.
+- Scena, która traci część wiadomości, ale zachowuje późniejsze, zachowuje podsumowanie i pojawia się jako problem z pamięcią. Zobacz [Naprawianie problemów z pamięcią](#fixing-memory-problems).
+
+Przywrócenie wiadomości z zakładki **Kosz** nie przywraca wspomnień usuniętych wraz z nimi. Wiadomości przywrócone na końcu czatu dołączają do trwającej sceny i są przetwarzane jak nowe wiadomości. Wiadomość przywrócona wcześniej w czacie nie jest ponownie sprawdzana pod kątem zmiany sceny. Wspomnienia zachowane przez scenę po usunięciu części jej wiadomości mogą znów być uwzględniane, gdy wszystkie te wiadomości wrócą.
 
 ### Naprawianie problemów z pamięcią
 

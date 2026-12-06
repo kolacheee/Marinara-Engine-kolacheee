@@ -14,6 +14,7 @@ Marinara 会把从开头到这条消息（包含这条消息）的聊天复制�
 新分支：
 
 - 模式、角色、用户角色、提示词预设和连接都保持不变。
+- 使用与原聊天相同的 **卡片字段替代版本**。在分支中更改某个替代版本不会影响原聊天。见[在指定聊天中使用字段替代版本](../characters/creating-and-editing-characters.md#use-an-alternative-field-in-selected-chats)。
 - 复制每一条消息，包括全部备选回复，以及当前激活的是哪一条。见[消息操作](messages.md)。
 - 复制与这些消息绑定的追踪器状态和游戏状态。
 - 在 Roleplay 聊天里保留 Advanced Memory 已经做好的工作。更早的、已经结束的场景的记忆仍然可以回忆。你作为分支起点的那个场景会重新变成进行中的场景，它原来的记忆会被丢弃。见[记忆功能与聊天摘要](../agents/memory.md)。

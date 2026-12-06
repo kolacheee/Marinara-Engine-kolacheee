@@ -36,6 +36,17 @@ En Game Mode, cette section est présentée comme ton équipe en jeu, mais elle 
 
 Dans un chat Roleplay, la section **Persona** contient **Colorer le nom du persona dans le texte**. Ce réglage colore le nom de ton persona, son nom d'affichage en Conversation et ses **Autres noms** avec la couleur du nom du persona dans les messages. Tant que tu ne le modifies pas, il suit **Colorer les noms des personnages dans le texte** dans la section **Personnages**. Un personnage du chat qui porte le même nom garde sa propre couleur. Le persona doit avoir une couleur de nom, dans l'onglet **Couleurs**, pour que cela apparaisse.
 
+### Envoyer uniquement ton résumé public
+
+Dans un chat Roleplay, la section **Persona** contient aussi **Envoyer le résumé public**. Active ce réglage pour cacher les secrets de ton persona aux personnages : chaque réponse reçoit alors le nom de ton persona et son **Résumé public** à la place de ses champs **Description**, **Personnalité**, **Passé**, **Apparence**, **Scénario** et **Exemple de dialogue**. Tes attributs RPG sont toujours envoyés. Ce réglage est désactivé par défaut et se définit pour chaque chat.
+
+- Un persona dont le **Résumé public** est vide est envoyé en entier.
+- Incarner lit toujours ton persona complet, car le modèle écrit à ta place dans ce cas.
+- Les agents suivent leur propre source **Persona**. Voir [Autres réglages](../agents/custom-agents.md#other-settings).
+- Les macros comme `{{persona}}` ou `{{personaBackstory}}` dans un preset envoient toujours ce qu'elles désignent. L'interrupteur modifie le marqueur **Persona** du preset. Voir [Presets](../prompts/presets.md).
+
+Voir [Fiche](personas.md#card) pour savoir quoi écrire dans **Résumé public**.
+
 ## À la création d'un chat
 
 La page de configuration d'un nouveau chat propose un champ **Ton persona**. Il reprend le même sélecteur avec recherche et une option **Aucun**. Sur la page **Nouvelle partie**, il se trouve sous **Équipe**, et le chat conserve ce choix.

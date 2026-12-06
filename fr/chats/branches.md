@@ -14,6 +14,7 @@ Marinara copie le chat jusqu'à ce message inclus dans une nouvelle branche. Tan
 La branche :
 
 - Garde le même mode, les mêmes personnages, le même persona, le même preset de prompt et la même connexion.
+- Utilise les mêmes **Alternatives des champs de la fiche** que le chat d'origine. En modifier une dans la branche laisse le chat d'origine tel quel. Voir [Utiliser une alternative de champ dans certains chats](../characters/creating-and-editing-characters.md#use-an-alternative-field-in-selected-chats).
 - Copie chaque message avec tous ses swipes, et retient quel swipe était actif. Voir [Actions sur un message](messages.md).
 - Copie l'état des trackers et du jeu lié aux messages copiés.
 - Conserve le travail d'Advanced Memory dans un chat Roleplay. Les souvenirs des scènes antérieures, déjà terminées, restent prêts à être rappelés. La scène à partir de laquelle tu crées la branche redevient la scène en cours, et ses anciens souvenirs sont supprimés. Voir [Mémoire et résumés de chat](../agents/memory.md).

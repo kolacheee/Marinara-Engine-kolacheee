@@ -145,9 +145,11 @@ Un **Prompt Block** est un texte que tu écris : instructions système, règles 
 
 Une ligne de marqueur affiche un badge **MARKER**. Tu ne peux pas écrire dans la plupart des marqueurs. Utilise **Lorebook Marker (All)**, sauf si tu veux répartir les entrées de lorebook entre avant et après.
 
-Trois marqueurs plus rares :
+Cinq marqueurs plus rares :
 
 - **Current Scene Summary** (résumé de la scène en cours) et **Recalled Scenes** (scènes rappelées) placent les résumés produits par Advanced Memory Recall. Sans marqueur **Recalled Scenes**, ils apparaissent avant l'historique du chat. Voir [Mémoire](../agents/memory.md).
+- **Résumés publics des autres** place les résumés publics des autres personnages dans un chat de groupe Roleplay en mode Individuel avec **Résumés publics des autres** activé. Place-le à côté de **Infos du personnage** ou de **Persona** pour regrouper les personnages. Sans ce marqueur, ou s'il est masqué, ils se placent juste après le premier message système. Voir [Chats de groupe](../chats/group-chats.md).
+- **Garde-robe actuelle** place la note sur ce que ce chat fait porter à chacun. Sans ce marqueur, elle se place juste après l'historique du chat. Masque le marqueur pour exclure la note. Voir [Créer et modifier des personnages](../characters/creating-and-editing-characters.md).
 - **ID Macro Cards** place les fiches de personnage que tu fais entrer dans un prompt en tapant l'identifiant de fiche d'un personnage entre doubles accolades. Sans ce marqueur, elles vont à l'emplacement par défaut. Voir [Macros de prompt](macros.md).
 
 Sans marqueur **Dialogue Examples** activé, les exemples de dialogue non vides sont ajoutés à **Character Info**, après le scénario, dans le format d'encapsulation du preset. Ajoute le marqueur pour choisir leur emplacement. Marinara ne les inclut jamais deux fois.

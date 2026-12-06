@@ -92,9 +92,12 @@ Ein Aggregator ist ein Dienst, bei dem ein einziger Key Modelle vieler Firmen er
 | Claude | System-Prompt (bei einer Zusammenfassung in zwei Teilen, damit eine neue Zusammenfassung den Teil vor **Past Events** im Cache lässt), Chatverlauf bis **Cache-Tiefe** und neueste Nachricht | 5 Minuten, mit **Erweitertes Token-Caching (1 Stunde)** 1 Stunde |
 | Qwen | Der System-Prompt und der Chatverlauf bis zur **Cache-Tiefe** | 5 Minuten |
 | Gemini | Der System-Prompt | 5 Minuten |
-| GPT, DeepSeek, Grok, Kimi und andere | Der Dienst speichert von sich aus zwischen, mit oder ohne den Schalter | Vom Dienst festgelegt |
+| GPT-5.6 und neuer | Der System-Prompt, der Chatverlauf bis zu festen Punkten alle 10 Nachrichten, die mindestens **Cache-Tiefe** Nachrichten zurückliegen, und die neueste Nachricht | 30 Minuten |
+| Ältere GPT-Modelle, DeepSeek, Grok, Kimi und andere | Der Dienst speichert von sich aus zwischen, mit oder ohne den Schalter | Vom Dienst festgelegt |
 
 Marinara bittet OpenRouter außerdem, jeden Chat beim selben Backend zu belassen, damit der Cache deiner letzten Nachricht noch da ist. Das funktioniert auch bei ausgeschaltetem Schalter. **Bevorzugter Anbieter** legt stattdessen das Backend fest.
+
+Wenn OpenAI selbst GPT-5.6 oder neuer ausführt, bleibt der Chatverlauf im Cache. Läuft das Modell bei Google Vertex, wird bei einer neuen Nachricht nur der System-Prompt aus dem Cache gelesen. Nur ein unveränderter, erneut gesendeter Prompt wird vollständig aus dem Cache gelesen. Andere Dienste, an die OpenRouter GPT-Anfragen weiterleitet, etwa Azure und Amazon Bedrock, wurden nicht getestet. Damit OpenRouter es zuerst bei OpenAI versucht, setze **Bevorzugter Anbieter** beim Modell auf `openai`. Kann OpenAI eine Anfrage nicht annehmen, leitet OpenRouter sie möglicherweise trotzdem an einen anderen Dienst weiter. Für diese Nachricht wird der Chatverlauf dann ohne Cache erneut gelesen.
 
 Caching spart am meisten, wenn der Anfang des Prompts zwischen Nachrichten gleich bleibt. Siehe [Prompt-Caching](../prompts/conditional-prompts.md#prompt-caching).
 

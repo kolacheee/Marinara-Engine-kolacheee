@@ -42,6 +42,8 @@ Część tekstu jest dodawana na określonej głębokości czatu: **Notatka auto
 
 **Exact Text Model Request** to zapytanie w takiej postaci, w jakiej wysłano je po tę odpowiedź. Zostało zapisane przed wszystkim, co uruchomiło się po odpowiedzi, na przykład przed automatycznym podsumowaniem albo ukryciem wiadomości, więc może zawierać wiadomości, których następna odpowiedź nie dostanie. Kliknij **Show current context** (pokazanie bieżącego kontekstu), żeby złożyć prompt z czatu w jego obecnym stanie, bez wysyłania go. Kliknij **Show sent request** (pokazanie wysłanego zapytania), żeby wrócić.
 
+W grupowym czacie Roleplay w trybie Indywidualnie, z włączoną opcją **Podsumowania publiczne innych** i więcej niż jedną aktywną postacią, podgląd na żywo pokazuje publiczne podsumowania wszystkich aktywnych postaci w miejscu, w którym trafią do następnej odpowiedzi, i zawiera informację o tym. Tura każdej postaci pomija jej własne publiczne podsumowanie, więc otwórz Podejrzyj prompt przy najnowszej odpowiedzi, żeby zobaczyć dokładnie, co dostała ta postać. Przy włączonej funkcji Advanced Memory podgląd pokazuje zamiast tego turę pierwszej aktywnej postaci, bez jej własnego publicznego podsumowania. Zobacz [Czaty grupowe](group-chats.md).
+
 ### Kopiowanie promptu
 
 Kliknij przycisk kopiowania obok przycisku zamykania. Kopiuje on każdą sekcję i wiadomość jako zwykły tekst, w kolejności wysłania, łącznie z zamkniętymi sekcjami. Każda wiadomość zaczyna się od linii z nazwą jej roli, na przykład `[system]`, `[user]` albo `[assistant]`. Przy zapisanym dosłownym zapytaniu kopiowane jest zapytanie w takiej postaci, w jakiej je wysłano. Kopiowanie niczego nie wysyła.

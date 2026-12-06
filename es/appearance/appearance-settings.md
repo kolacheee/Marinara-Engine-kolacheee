@@ -83,7 +83,9 @@ En un teléfono con los tamaños más grandes, las pantallas dejan espacio para 
 
 ## Distribución
 
-- **Desktop sidebar width** (ancho de las barras laterales en el escritorio) fija el ancho de las dos barras laterales en una computadora. **Reset width** (Restablecer el ancho) lo restablece. Los teléfonos conservan su distribución.
+- **Desktop sidebar width** (ancho de las barras laterales en el escritorio) fija el ancho de las dos barras laterales en una computadora. También puedes arrastrar el borde interior de una barra lateral, o darle el foco y pulsar las teclas de flecha. Haz doble clic en el borde, o haz clic en **Restablecer el ancho**, para recuperar el ancho predeterminado. Este ajuste solo se aplica a este dispositivo. Los teléfonos conservan su distribución.
+- **Mostrar cuándo se usaron los chats por última vez** muestra la hora al final de cada fila de la lista de chats. Está activado de forma predeterminada.
+- **Mostrar recuentos de mensajes** muestra cuántos mensajes tiene cada chat al final de su fila en la lista de chats. Está activado de forma predeterminada.
 - **Show Android status bar** (Mostrar la barra de estado de Android) muestra la barra de estado del teléfono en la app de Android.
 
 ## Efectos

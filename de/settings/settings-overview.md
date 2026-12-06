@@ -33,7 +33,7 @@ Die Einstellungen haben zehn Tabs. Auf einem Tablet ohne Tastatur sind es neun: 
 | Marinara aktualisieren | **Settings → Advanced → Updates** |
 | Marinara auf meinem Handy nutzen | **Settings → Advanced → Access** und **Security** |
 | Herausfinden, warum Tippen langsam reagiert | **Einstellungen → Erweitert → Fehlerbehebung → Show tap timings** |
-| Die Bilder neben Nachrichten auf meinem Handy ändern | **Einstellungen → Erscheinungsbild → Conversation → Profilbilder auf Handys** |
+| Die Bilder neben Nachrichten auf meinem Handy ändern | **Einstellungen → Darstellung → Conversation → Profilbilder auf Handys** |
 
 ### Was jeder Tab enthält
 
@@ -235,10 +235,23 @@ Marinara speichert die meisten Einstellungen auf dem Server, damit sie dir zwisc
 
 Die neueste Änderung gewinnt. Öffnest du Marinara kurz nach einer Änderung auf einem zweiten Gerät, kann dessen ältere Fassung deine Änderung ersetzen. Warte einen Moment, bevor du das Gerät wechselst.
 
-Zwei Einstellungen gleichen sich nie ab. Stelle sie auf jedem Gerät erneut ein, unter **Settings → Appearance → Fonts & Text Size**:
+Neben den **Einstellungen** folgen dir auch diese Dinge: die Sortierung jeder Liste (der Chatliste und der Bibliotheksseiten), **Nachrichtenschaltflächen**, die Reihenfolge und die Anheftungen im Schnellzugriff der Abschnitte in den **Chat-Einstellungen**, die Ansicht **Liste** und der Schalter **Ordner** der Bibliothek, deine Widgets auf der **Startseite**, die Ansicht der Agentenseite, zuletzt verwendete Farben in der Farbauswahl, die Optionen des AIO-Viewers und welche Touren, Tipps und **Was ist neu?** du schon gesehen hast.
 
-- **Display Size**, die Textgröße der Oberfläche
-- **Chat Font Size**, die Textgröße im Chat
+### Einstellungen, die auf einem Gerät bleiben
+
+Eine Einstellung mit dem Hinweis **Nur auf diesem Gerät** neben ihrem Namen wird nur in diesem Browser gespeichert. Stelle sie auf jedem Gerät erneut ein. Dazu gehören:
+
+| Einstellung | Wo |
+| ------------------------------------------------------------------- | --------------------------------------------- |
+| **Anzeigegröße**, **Chat-Schriftgröße** | **Einstellungen → Erscheinungsbild → Schriftarten & Textgröße** |
+| **Breite der Desktop-Seitenleiste** (auch durch Ziehen am Rand der Seitenleiste einstellbar) | **Einstellungen → Erscheinungsbild → Layout** |
+| **Neues Layout**, **Akzentpuls**, **RGB-Modus** | **Einstellungen → Erscheinungsbild → Theme** |
+| **Reduzierte Paint-Effekte** | **Einstellungen → Erscheinungsbild → Effekte** |
+| **Sende auf Enter** | **Einstellungen → Chatten → Nachrichtenbox** |
+| **Wischgesten auf Touchscreens** | **Einstellungen → Kürzel** |
+| **Debug-Modus**, **Reaktionszeiten anzeigen** | **Einstellungen → Erweitert → Fehlerbehebung** |
+
+Auch das Layout deines Geräts bleibt dort: offene Tabs und Tab-Gruppen, die geteilte Ansicht, welche Panels geöffnet sind, Fenstergrößen, ungesendete Entwürfe, der Spielton und dein Suchverlauf. Ein Gerät mit eigenem Aussehen (**Einstellungen → Erscheinungsbild → Theme**) behält dieses Aussehen.
 
 Siehe [Darstellungseinstellungen](../appearance/appearance-settings.md). Ist der Server nicht erreichbar, arbeitet die App mit deinen lokalen Einstellungen weiter und versucht es bei deiner nächsten Änderung erneut.
 

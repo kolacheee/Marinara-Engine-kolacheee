@@ -24,7 +24,7 @@ Marinara Engine एक AI चैट ऐप है जिसमें Conversatio
 |  ChatConversationSurface          |  mode tabs)    |
 |  ChatRoleplaySurface              |                |
 |  GameSurface                      |  or a panel:   |
-|  CharacterEditor                  |  Characters    |
+|  CardEditorScreen                 |  Characters    |
 |  LorebookEditor                   |  Personas      |
 |  PresetEditor                     |  Lorebooks     |
 |  ...other editors                 |  Presets, ...  |
@@ -290,12 +290,13 @@ AI Game Master वाला सरफ़ेस। यह चैट फ़ोल�
 
 | एडिटर             | फ़ाइल                                          | क्या संभालता है                                                                 |
 | ----------------- | --------------------------------------------- | ------------------------------------------------------------------------------- |
-| Character Editor  | `components/characters/CharacterEditor.tsx`   | कैरेक्टर कार्ड के फ़ील्ड, अवतार, ग्रीटिंग, व्यक्तित्व, सिस्टम प्रॉम्प्ट, मेटाडेटा   |
+| कार्ड एडिटर       | `components/cards/CardEditorScreen.tsx`       | कैरेक्टर और पर्सोना कार्ड: फ़ील्ड, अवतार, इमेज, स्टैट, वर्ज़न, मेटाडेटा  |
 | Lorebook Editor   | `components/lorebooks/LorebookEditor.tsx`     | लोरबुक का मेटाडेटा और एंट्री, उनकी कीवर्ड, चालू होने के नियम, प्रॉम्प्ट में जोड़ने की सेटिंग्स   |
 | Preset Editor     | `components/presets/PresetEditor.tsx`         | प्रॉम्प्ट सेक्शन, ग्रुप, मार्कर, जेनरेशन पैरामीटर, चॉइस ब्लॉक                    |
 | Connection Editor | `components/connections/ConnectionEditor.tsx` | API प्रोवाइडर, बेस URL, मॉडल, कॉन्टेक्स्ट विंडो, फ़्लैग                           |
 | Agent Editor      | `components/agents/AgentEditor.tsx`           | एजेंट का प्रॉम्प्ट टेम्पलेट, फ़ेज़, कनेक्शन, टूल, सेटिंग्स                        |
-| Persona Editor    | `components/personas/PersonaEditor.tsx`       | नाम, विवरण, स्टैट और अवतार वाला पर्सोना                                          |
+
+**कैरेक्टर और पर्सोना के लिए एक कार्ड एडिटर।** `AppShell`, `CardEditorScreen` को `library` (`character` या `persona`) और कार्ड id के साथ माउंट करता है, जिसकी key `${library}:${id}` होती है, इसलिए दूसरा कार्ड खोलने पर नई स्क्रीन माउंट होती है। स्क्रीन दोनों लाइब्रेरी का साझा हिस्सा है: कार्ड को एक बार पढ़ना (`useCharacter`), ड्राफ़्ट सेशन (`useCardEditorSession`), राइट लॉक (`useCardWriteLock`), बिना सेव किए बदलावों की स्थिति और पेज छोड़ने की चेतावनी, निकलते समय सेव करना, सेव की स्थिति और Prof. Mari की फ़ील्ड समीक्षा। लाइब्रेरी जो चीज़ें अलग तरह से करती है (उसके सेव करने के नियम, अवतार, डिलीट, मेन्यू, मोडल और दिखाए जाने वाले सेक्शन), वे उसके कार्ड एक्शन हुक, `characters/use-character-card-actions.tsx` या `personas/use-persona-card-actions.tsx`, से `cards/card-editor-actions.ts` के कॉन्ट्रैक्ट के ज़रिए आती हैं। स्क्रीन हर रेंडर पर दोनों हुक कॉल करती है, और जिसकी लाइब्रेरी खुली नहीं है उसे `id: null` मिलता है और वह निष्क्रिय रहता है। सेक्शन खुद साझा `components/cards/Card*Section.tsx` कंपोनेंट हैं, जो `library` और `cardId` को props के रूप में लेते हैं। दोनों लाइब्रेरी पर लागू होने वाला नियम स्क्रीन या साझा सेक्शन में रखें, किसी एक हुक में नहीं।
 
 ### विंडो सिस्टम (`components/modals/`)
 

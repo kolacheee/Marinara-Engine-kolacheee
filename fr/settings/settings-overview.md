@@ -234,10 +234,23 @@ Marinara enregistre la plupart des réglages sur le serveur, donc ils te suivent
 
 La modification la plus récente gagne. Si tu ouvres Marinara sur un deuxième appareil peu après un changement, sa copie plus ancienne peut remplacer ta modification. Attends un moment avant de changer d'appareil.
 
-Deux réglages ne se synchronisent jamais. Définis-les à nouveau sur chaque appareil, dans **Settings → Appearance → Fonts & Text Size** :
+En plus des **Paramètres**, ces éléments te suivent aussi : le tri de chaque liste (la liste des chats et les pages de la Bibliothèque), les **Boutons des messages**, l'ordre et les épingles rapides des sections de **Réglages du chat**, la vue **Liste** et l'interrupteur **Dossiers** de la Bibliothèque, tes widgets **Accueil**, la vue de la page Agents, les couleurs récentes du sélecteur de couleurs, les options du visualiseur AIO et les visites, conseils et **Quoi de neuf ?** que tu as déjà vus.
 
-- **Display Size**, la taille du texte de l'interface
-- **Chat Font Size**, la taille du texte du chat
+### Réglages qui restent sur un seul appareil
+
+Un réglage portant la mention **Sur cet appareil uniquement** à côté de son nom est enregistré uniquement dans ce navigateur. Définis-le à nouveau sur chaque appareil. Il s'agit des réglages suivants :
+
+| Réglage | Emplacement |
+| ------------------------------------------------------------------- | --------------------------------------------- |
+| **Taille d'affichage**, **Taille de police du chat** | **Paramètres → Apparence → Polices et taille du texte** |
+| **Largeur de la barre latérale sur ordinateur** (aussi réglable en faisant glisser le bord de la barre latérale) | **Paramètres → Apparence → Disposition** |
+| **Nouvelle disposition**, **Pulsation de l'accent**, **Mode RGB** | **Paramètres → Apparence → Thème** |
+| **Effets graphiques réduits** | **Paramètres → Apparence → Effets** |
+| **Envoyer avec Entrée** | **Paramètres → En discussion → Zone de saisie** |
+| **Gestes de balayage sur écran tactile** | **Paramètres → Raccourcis** |
+| **Mode débogage**, **Afficher les durées des interactions** | **Paramètres → Avancé → Dépannage** |
+
+La disposition propre à ton appareil y reste aussi : onglets et groupes d'onglets ouverts, vue partagée, panneaux ouverts, tailles des fenêtres, brouillons non envoyés, son du jeu et historique de recherche. Un appareil qui a sa propre apparence (**Paramètres → Apparence → Thème**) la conserve.
 
 Voir [Réglages d'apparence](../appearance/appearance-settings.md). Si le serveur est injoignable, l'application continue de fonctionner avec tes réglages locaux et réessaie à ta prochaine modification.
 

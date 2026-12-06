@@ -145,9 +145,11 @@ W zakładce **Sections** budujesz prompt. Sekcje składają się w całość od 
 
 Wiersz znacznika ma plakietkę **MARKER**. W większości znaczników nie da się nic wpisać. Używaj **Lorebook Marker (All)**, chyba że chcesz rozdzielić wpisy z lorebooków na te przed i te po.
 
-Trzy rzadziej używane znaczniki:
+Pięć rzadziej używanych znaczników:
 
 - **Current Scene Summary** (podsumowanie bieżącej sceny) i **Recalled Scenes** (przywołane sceny) umieszczają podsumowania tworzone przez Advanced Memory Recall. Bez znacznika **Recalled Scenes** pojawiają się one przed historią czatu. Zobacz [Memory Recall i podsumowania czatu](../agents/memory.md).
+- **Podsumowania publiczne innych** umieszcza publiczne podsumowania pozostałych postaci w grupowym czacie Roleplay w trybie Indywidualnie z włączoną opcją **Podsumowania publiczne innych**. Umieść go obok znacznika **Character Info** lub **Persona**, żeby trzymać obsadę razem. Bez tego znacznika lub gdy jest ukryty, podsumowania trafiają tuż po pierwszej wiadomości systemowej. Zobacz [Czaty grupowe](../chats/group-chats.md).
+- **Bieżąca garderoba** umieszcza informację o tym, co wszyscy noszą w tym czacie. Bez tego znacznika trafia ona tuż po historii czatu. Ukryj znacznik, żeby pominąć tę informację. Zobacz [Tworzenie i edytowanie postaci](../characters/creating-and-editing-characters.md).
 - **ID Macro Cards** (karty wstawiane makrem identyfikatora) umieszcza karty postaci, które wciągasz do promptu, wpisując identyfikator karty postaci w podwójnych nawiasach klamrowych. Bez tego znacznika trafiają w domyślne miejsce. Zobacz [Makra promptów](macros.md).
 
 Bez włączonego znacznika **Dialogue Examples** niepuste przykładowe dialogi trafiają do **Character Info** za scenariuszem, w formacie opakowania presetu. Dodaj ten znacznik, żeby wybrać ich miejsce. Marinara nigdy nie wstawia ich dwa razy.

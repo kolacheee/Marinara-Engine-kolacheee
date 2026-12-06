@@ -24,7 +24,7 @@ Kod klienta znajduje się w `packages/client`. Komunikuje się z serwerem API op
 |  ChatConversationSurface          |  mode tabs)    |
 |  ChatRoleplaySurface              |                |
 |  GameSurface                      |  or a panel:   |
-|  CharacterEditor                  |  Characters    |
+|  CardEditorScreen                 |  Characters    |
 |  LorebookEditor                   |  Personas      |
 |  PresetEditor                     |  Lorebooks     |
 |  ...other editors                 |  Presets, ...  |
@@ -290,12 +290,13 @@ Każdy typ zasobu ma pełnoekranowy edytor, który zastępuje obszar czatu:
 
 | Edytor            | Plik                                          | Czym zarządza                                                                   |
 | ----------------- | --------------------------------------------- | ------------------------------------------------------------------------------- |
-| Edytor postaci  | `components/characters/CharacterEditor.tsx`   | Pola karty postaci, awatar, powitanie, osobowość, prompt systemowy, metadane   |
+| Edytor kart       | `components/cards/CardEditorScreen.tsx`       | Karty postaci i person: pola, awatar, obrazy, statystyki, wersje, metadane  |
 | Edytor lorebooków   | `components/lorebooks/LorebookEditor.tsx`     | Metadane lorebooka oraz wpisy z kluczami, regułami aktywacji i ustawieniami wstawiania   |
 | Edytor presetów     | `components/presets/PresetEditor.tsx`         | Sekcje promptu, grupy, znaczniki, parametry generowania, bloki wyborów          |
 | Edytor połączeń | `components/connections/ConnectionEditor.tsx` | Dostawca API, bazowy adres URL, model, okno kontekstu, flagi                            |
 | Edytor agentów      | `components/agents/AgentEditor.tsx`           | Szablon promptu agenta, faza, połączenie, narzędzia, ustawienia                       |
-| Edytor person    | `components/personas/PersonaEditor.tsx`       | Persona użytkownika z nazwą, opisem, statystykami i awatarem                              |
+
+**Jeden edytor kart dla postaci i person.** `AppShell` montuje `CardEditorScreen` z `library` (`character` lub `persona`) i identyfikatorem karty, z kluczem `${library}:${id}`, więc otwarcie innej karty montuje nowy ekran. Ekran jest częścią wspólną obu bibliotek: obejmuje pojedynczy odczyt karty (`useCharacter`), sesję kopii roboczej (`useCardEditorSession`), blokadę zapisu (`useCardWriteLock`), stan niezapisanych zmian i ostrzeżenie przed opuszczeniem strony, zapis przy wyjściu, stan zapisu oraz przegląd pól przez asystentkę Prof. Mari. Różnice między bibliotekami (reguły zapisu, awatar, usuwanie, menu, okna modalne i widoczne sekcje) pochodzą z hooka działań na karcie, `characters/use-character-card-actions.tsx` lub `personas/use-persona-card-actions.tsx`, przez kontrakt w `cards/card-editor-actions.ts`. Ekran wywołuje oba hooki przy każdym renderowaniu, a hook biblioteki, która nie jest otwarta, dostaje `id: null` i pozostaje bezczynny. Same sekcje to współdzielone komponenty `components/cards/Card*Section.tsx`, które przyjmują `library` i `cardId` jako propsy. Reguła obowiązująca w obu bibliotekach powinna znaleźć się w ekranie albo wspólnej sekcji, nie w jednym hooku.
 
 ### System okien modalnych (`components/modals/`)
 

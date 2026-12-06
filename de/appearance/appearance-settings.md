@@ -83,7 +83,9 @@ Auf einem Handy schaffen die Ansichten bei größeren Anzeigegrößen Platz für
 
 ## Layout
 
-- **Desktop sidebar width** (Breite der Seitenleisten am Desktop) legt am Computer die Breite beider Seitenleisten fest. **Reset width** (Breite zurücksetzen) stellt sie wieder her. Auf dem Handy bleibt das Layout unverändert.
+- **Breite der Desktop-Seitenleiste** legt am Computer die Breite beider Seitenleisten fest. Du kannst auch den inneren Rand einer Seitenleiste ziehen oder ihn fokussieren und die Pfeiltasten drücken. Ein Doppelklick auf den Rand oder ein Klick auf **Breite zurücksetzen** stellt die Standardbreite wieder her. Diese Einstellung gilt nur auf diesem Gerät. Auf dem Handy bleibt das Layout unverändert.
+- **Letzte Nutzung der Chats anzeigen** zeigt den Zeitpunkt am Ende jeder Zeile in der Chatliste an. Die Option ist standardmäßig an.
+- **Nachrichtenanzahl anzeigen** zeigt am Ende jeder Zeile in der Chatliste an, wie viele Nachrichten der jeweilige Chat hat. Die Option ist standardmäßig an.
 - **Show Android status bar** (Android-Statusleiste anzeigen) zeigt die Statusleiste des Handys in der Android-App.
 
 ## Effekte

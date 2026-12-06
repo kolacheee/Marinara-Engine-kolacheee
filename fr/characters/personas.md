@@ -101,7 +101,7 @@ L'éditeur de persona fonctionne comme le [Character Editor](creating-and-editin
 | **Résumé public** | La fiche sans ses parties privées. | Seulement via `{{personaPublicFace}}`, ou avec la source **Persona** d'un agent réglée sur **Résumé public** |
 | **Exemple de dialogue** | Des exemples d'échanges. Sépare-les avec `<START>`. Utilise `{{user}}` pour ton persona et `{{char}}` pour l'autre personnage. | Oui |
 
-L'onglet **Tags d'image** de **Apparence**, avec ses **Tags négatifs**, et **Résumé public** fonctionnent comme pour les personnages. Voir [Fiche](creating-and-editing-characters.md#card). Les zones de texte prennent en charge les macros.
+L'onglet **Tags d'image** de **Apparence**, avec ses **Tags négatifs**, et **Résumé public** fonctionnent comme pour les personnages. Voir [Fiche](creating-and-editing-characters.md#card). Un chat Roleplay peut aussi envoyer ton **Résumé public** à la place du reste de ta fiche. Voir [Envoyer uniquement ton résumé public](choosing-your-persona.md#send-only-your-public-summary). Les zones de texte prennent en charge les macros.
 
 Ces fonctions marchent comme sur les personnages, avec le persona pour sujet :
 

@@ -12,9 +12,9 @@ Oben stehen **Importieren**, **Neuer Ordner**, **Chats auswählen** und **Neu**.
 | **Roleplay** | Roleplay: eine Szene mit Charakteren und Weltverfolgung. |
 | **Game** | Game: ein Einzelspieler-Rollenspiel, das die KI leitet. |
 
-Jede Zeile zeigt den Chatnamen und die Avatare seiner Charaktere. In Conversation-Chats zeigt ein farbiger Punkt an einem Avatar den Status dieses Charakters. Ein rotes Abzeichen nennt die Zahl der ungelesenen Nachrichten. Eine Zeile mit einem kleinen Verzweigungssymbol und einer Zahl ist ein Chat mit mehreren Verzweigungen, die zu einer Zeile zusammengefasst sind. Siehe [Chat-Verzweigungen](branches.md). Am Computer erscheint eine Vorschau des Chats, wenn du auf eine Zeile zeigst mit den Schaltflächen **Chat umbenennen** und **Chat-Tags**.
+Jede Zeile zeigt den Chatnamen und die Avatare seiner Charaktere. In Conversation-Chats zeigt ein farbiger Punkt an einem Avatar den Status dieses Charakters. Ein rotes Abzeichen nennt die Zahl der ungelesenen Nachrichten. Eine Zeile mit einem kleinen Verzweigungssymbol und einer Zahl ist ein Chat mit mehreren Verzweigungen, die zu einer Zeile zusammengefasst sind. Siehe [Chat-Verzweigungen](branches.md). Am Ende einer Zeile steht, wann der Chat zuletzt genutzt wurde und wie viele Nachrichten er enthält. Beide Angaben kannst du unter **Einstellungen → Erscheinungsbild → Layout** einzeln ausschalten. Ganz am Ende steht **Weitere Aktionen** (⋯). Es öffnet dasselbe Menü wie ein Rechtsklick auf die Zeile: **Anheften**, **Umbenennen**, **Tags**, **In Ordner verschieben** und **Löschen**. Auf einem Touchscreen öffnet sich dieses Menü als eingeblendetes Panel – dasselbe wie beim Gedrückthalten der Zeile. Auch Verzweigungs- und Ordnerzeilen haben ein ⋯-Menü. In einer schmalen Seitenleiste erscheint das ⋯, wenn du auf die Zeile zeigst. Am Computer erscheint dabei außerdem eine Vorschau des Chats.
 
-Angeheftete Chats stehen ganz oben. Um einen anzuheften, klick mit der rechten Maustaste darauf (oder wisch ihn auf einem Touchscreen nach links) und wähl **Anheften**.
+Angeheftete Chats stehen ganz oben. Um einen anzuheften, klick auf sein ⋯ oder mit der rechten Maustaste darauf (oder wisch ihn auf einem Touchscreen nach links) und wähl **Anheften**.
 
 ## Einen Chat starten
 
@@ -51,7 +51,7 @@ Wie du das Panel öffnest, steht in [Chat-Einstellungen](chat-settings.md).
 
 ## Einen Chat löschen
 
-1. Klick mit der rechten Maustaste auf die Chatzeile und wähl **Löschen**. Auf einem Touchscreen wischst du die Zeile nach links oder hältst sie gedrückt und tippst auf **Löschen**.
+1. Klick auf das ⋯ der Chatzeile oder mit der rechten Maustaste auf die Zeile und wähl **Löschen**. Auf einem Touchscreen kannst du die Zeile auch nach links wischen oder gedrückt halten und auf **Löschen** tippen.
 2. Klick im Dialogfenster **Delete Chat** auf **Delete** (Löschen).
 
 Der Chat verschwindet sofort aus der Liste, und für ein paar Sekunden erscheint die Meldung **Gelöscht** mit **Rückgängig**. **Rückgängig** stellt den Chat so wieder her, wie er war (und öffnet ihn wieder, falls er geöffnet war). Sobald die Meldung verschwindet, ist die Löschung endgültig. Sie stoppt auch eine Antwort, die für diesen Chat noch geschrieben wird. Um viele auf einmal zu löschen, siehe [Mehrere Chats auswählen](#selecting-multiple-chats); beim Löschen mehrerer Chats gilt **Rückgängig** für alle zusammen.
@@ -74,10 +74,10 @@ Ordner gruppieren Chats innerhalb eines Modus-Tabs.
 
 | Vorhaben | So geht's |
 | --- | --- |
-| Einen Ordner umbenennen | Klick auf die Stiftschaltfläche in der Ordnerzeile, doppelklick oder doppeltippe auf den Ordner oder fokussiere ihn und drück <kbd>F2</kbd>. Ein leerer Name wird ignoriert. |
-| Einen Ordner löschen | Klick in der Ordnerzeile auf die Papierkorb-Schaltfläche. Enthält der Ordner Chats, erscheint ein Dialogfenster **Delete Folder**. Die Chats wandern auf die oberste Ebene und werden nicht gelöscht. |
+| Einen Ordner umbenennen | Wähl **Umbenennen** im ⋯-Menü der Ordnerzeile (oder klick mit der rechten Maustaste auf die Ordnerzeile), doppelklick oder doppeltippe auf den Ordner oder fokussiere ihn und drück <kbd>F2</kbd>. Ein leerer Name wird ignoriert. |
+| Einen Ordner löschen | Wähl **Ordner löschen** im ⋯-Menü der Ordnerzeile oder klick mit der rechten Maustaste auf die Ordnerzeile. Enthält der Ordner Chats, erscheint ein Dialogfenster **Ordner löschen**. Die Chats wandern auf die oberste Ebene und werden nicht gelöscht. |
 | Ordner umsortieren | Zieh einen Ordner nach oben oder unten. Das Sortiermenü springt auf **Custom** (Benutzerdefiniert). |
-| Einen Chat in einen Ordner verschieben | Klick mit der rechten Maustaste auf die Chatzeile, wähl **In Ordner verschieben** und dann den Ordner. Oder zieh die Zeile auf den Ordner. Halte auf einem Touchscreen den Chat gedrückt, tippe auf **In Ordner verschieben** und wähl den Ordner. |
+| Einen Chat in einen Ordner verschieben | Klick auf das ⋯ der Chatzeile (oder mit der rechten Maustaste auf die Zeile), wähl **In Ordner verschieben** und dann den Ordner. Oder zieh die Zeile auf den Ordner. Halte auf einem Touchscreen den Chat gedrückt, tippe auf **In Ordner verschieben** und wähl den Ordner. |
 | Einen Chat aus einem Ordner nehmen | **In Ordner verschieben → Kein Ordner**, oder zieh ihn auf die leere Fläche unter den Ordnern. |
 
 Sind mehrere Chats ausgewählt, verschiebt das Ziehen eines davon die ganze Auswahl. Chats außerhalb von Ordnern stehen unterhalb der Ordner. Ein geöffneter Ordner ohne Chats zeigt **Leer. Zieh Chats hierher.** an, damit die danach aufgelisteten Chats nicht für seinen Inhalt gehalten werden.
@@ -90,7 +90,7 @@ Jeder Tab hat ein Suchfeld. Sein Platzhalter lautet **Search conversations**, **
 
 ### Nach Tags filtern
 
-Klick auf **Tags** (die Tag-Schaltfläche neben dem Suchfeld). Wähl ein oder mehrere Tags oder **Ohne Tags**. Die Schaltfläche zeigt die Zahl deiner ausgewählten Tags. Ein Chat und seine Verzweigungen zählen zusammen einmal. Füge einem Chat Tags über **Chat-Tags** in seiner Zeile hinzu oder über **Tags** im Rechtsklick- oder Wischmenü.
+Klick auf **Tags** (die Tag-Schaltfläche neben dem Suchfeld). Wähl ein oder mehrere Tags oder **Ohne Tags**. Die Schaltfläche zeigt die Zahl deiner ausgewählten Tags. Ein Chat und seine Verzweigungen zählen zusammen einmal. Füge einem Chat Tags über **Tags** in seinem ⋯-, Rechtsklick- oder Wischmenü hinzu.
 
 ### Eine Nachricht in allen Chats finden
 
@@ -108,6 +108,9 @@ Das Sortiermenü (**Sort chats**) bietet diese Optionen:
 | **Newest** | Zuletzt erstellte Chats zuerst. |
 | **Oldest** | Älteste Chats zuerst. |
 | **A bis Z** und **Z bis A** | Nach Name. |
+| **Meiste Nachrichten** und **Wenigste Nachrichten** | Nach der Anzahl der Nachrichten im Chat, einschließlich Verzweigungen. |
+
+Jede Zeile zeigt die Nachrichtenanzahl nach der Zeitangabe. Bei einem Chat mit Verzweigungen werden Nachrichten, die er mit seinen Verzweigungen teilt, nur einmal gezählt. Eine eingeklappte Zeile zeigt die Gesamtzahl für den Chat und alle seine Verzweigungen. Die gewählte Sortierung gilt auch auf deinen anderen Geräten.
 
 Die Liste zeigt zunächst 40 Chats und lädt die nächsten 40 nach, sobald du beim Scrollen fast am Ende bist.
 

@@ -83,7 +83,9 @@ Sur un téléphone, avec les grandes tailles, les écrans font de la place au te
 
 ## Disposition
 
-- **Desktop sidebar width** (largeur de la barre latérale sur ordinateur) règle la largeur des deux barres latérales sur ordinateur. **Reset width** (réinitialiser la largeur) la rétablit. Les téléphones gardent leur disposition.
+- **Largeur de la barre latérale sur ordinateur** règle la largeur des deux barres latérales sur ordinateur. Tu peux aussi faire glisser le bord intérieur d'une barre latérale, ou sélectionner ce bord au clavier et appuyer sur les touches fléchées. Double-clique sur le bord, ou appuie sur **Réinitialiser la largeur**, pour retrouver la largeur par défaut. Ce réglage s'applique uniquement à cet appareil. Les téléphones gardent leur disposition.
+- **Afficher la dernière utilisation des chats** affiche l'heure à la fin de chaque ligne dans la liste des chats. Cette option est activée par défaut.
+- **Afficher le nombre de messages** affiche le nombre de messages de chaque chat à la fin de sa ligne dans la liste des chats. Cette option est activée par défaut.
 - **Show Android status bar** (afficher la barre d'état Android) affiche la barre d'état du téléphone dans l'application Android.
 
 ## Effets

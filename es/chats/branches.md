@@ -14,6 +14,7 @@ Marinara copia el chat hasta ese mensaje, incluido, en una rama nueva. Hasta que
 La rama:
 
 - Mantiene el mismo modo, personajes, persona, preset de prompt y conexión.
+- Usa las mismas **Alternativas de campos de la tarjeta** que el chat de origen. Cambiar una en la rama deja el chat de origen como estaba. Consulta [Usar un campo alternativo en chats seleccionados](../characters/creating-and-editing-characters.md#use-an-alternative-field-in-selected-chats).
 - Copia todos los mensajes con todos sus swipes (respuestas alternativas) y cuál swipe estaba activo. Consulta [Acciones de mensaje](messages.md).
 - Copia el estado del tracker y del juego ligado a los mensajes copiados.
 - Conserva el trabajo de Advanced Memory en un chat de Roleplay. Las memorias de escenas anteriores ya terminadas siguen listas para recuperarse. La escena desde la que creas la rama vuelve a ser la escena en curso, y sus memorias anteriores se eliminan. Consulta [Memory Recall y resúmenes del chat](../agents/memory.md).

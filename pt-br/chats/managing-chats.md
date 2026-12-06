@@ -12,9 +12,9 @@ No topo ficam **Importar**, **Nova pasta**, **Selecionar chats** e **Novo**. No 
 | **Roleplay** | Roleplay: uma cena com personagens e acompanhamento do mundo. |
 | **Game** | Game: um RPG para um só jogador, conduzido pela IA. |
 
-Cada linha mostra o nome do chat e os avatares dos personagens dele. Nos chats de Conversation, um ponto colorido em um avatar mostra o status daquele personagem. Um selo vermelho é a quantidade de mensagens não lidas. Uma linha com um pequeno ícone de ramificação e um número é um chat com várias ramificações, agrupadas em uma só linha. Veja [Ramificações de chat](branches.md). No computador, apontar o mouse para uma linha mostra uma prévia do chat e os botões **Renomear chat** e **Tags do chat**.
+Cada linha mostra o nome do chat e os avatares dos personagens dele. Nos chats de Conversation, um ponto colorido em um avatar mostra o status daquele personagem. Um selo vermelho é a quantidade de mensagens não lidas. Uma linha com um pequeno ícone de ramificação e um número é um chat com várias ramificações, agrupadas em uma só linha. Veja [Ramificações de chat](branches.md). No fim, cada linha mostra quando o chat foi usado pela última vez e quantas mensagens ele tem. Desative qualquer uma dessas informações em **Configurações → Aparência → Layout**. Por último na linha fica **Mais ações** (⋯). Esse botão abre o mesmo menu que clicar com o botão direito na linha: **Fixar**, **Renomear**, **Tags**, **Mover para pasta** e **Excluir**. Em uma tela sensível ao toque, ele abre esse menu em um painel, o mesmo que aparece ao manter a linha pressionada. Linhas de ramificações e de pastas também têm um menu ⋯. Em uma barra lateral estreita, o ⋯ aparece quando você aponta o mouse para a linha. No computador, apontar o mouse para uma linha também mostra uma prévia do chat.
 
-Os chats fixados ficam no início da lista. Para fixar um, clique nele com o botão direito (ou deslize-o para a esquerda em uma tela sensível ao toque) e escolha **Fixar**.
+Os chats fixados ficam no início da lista. Para fixar um, clique no ⋯ dele ou clique nele com o botão direito (ou deslize-o para a esquerda em uma tela sensível ao toque) e escolha **Fixar**.
 
 ## Começar um chat
 
@@ -53,7 +53,7 @@ Veja [Configurações do chat](chat-settings.md) para saber como abrir o painel.
 
 ## Excluir um chat
 
-1. Clique com o botão direito na linha do chat e escolha **Excluir**. Em uma tela sensível ao toque, deslize a linha para a esquerda, ou pressione e segure, e toque em **Excluir**.
+1. Clique no ⋯ da linha do chat, ou clique com o botão direito na linha, e escolha **Excluir**. Em uma tela sensível ao toque, você também pode deslizar a linha para a esquerda, ou mantê-la pressionada, e tocar em **Excluir**.
 2. Na caixa de diálogo **Delete Chat** (excluir chat), clique em **Delete** (excluir).
 
 O chat sai da lista na hora, e uma mensagem **Excluído** com **Desfazer** aparece por alguns segundos. **Desfazer** restaura o chat como estava (e o abre de novo se ele estava aberto). Quando a mensagem fecha, a exclusão é permanente. Isso também interrompe qualquer resposta que ainda esteja sendo escrita para aquele chat. Para excluir vários de uma vez, veja [Selecionar vários chats](#selecting-multiple-chats); a exclusão de vários chats tem um único **Desfazer** para todos eles.
@@ -76,10 +76,10 @@ As pastas agrupam chats dentro de uma aba de modo.
 
 | Para fazer isto | Faça isto |
 | --- | --- |
-| Renomear uma pasta | Clique no botão de lápis na linha da pasta, dê um clique duplo ou toque duplo nela, ou coloque o foco nela e pressione <kbd>F2</kbd>. Um nome vazio é ignorado. |
-| Excluir uma pasta | Clique no botão de lixeira na linha da pasta. Uma caixa de diálogo **Delete Folder** (excluir a pasta) aparece quando a pasta tem chats. Os chats vão para o nível principal e não são excluídos. |
+| Renomear uma pasta | Escolha **Renomear** no menu ⋯ da linha da pasta (ou clique com o botão direito na linha da pasta), dê um clique duplo ou toque duplo nela, ou coloque o foco nela e pressione <kbd>F2</kbd>. Um nome vazio é ignorado. |
+| Excluir uma pasta | Escolha **Excluir pasta** no menu ⋯ da linha da pasta, ou clique com o botão direito na linha da pasta. Uma caixa de diálogo **Delete Folder** (excluir a pasta) aparece quando a pasta tem chats. Os chats vão para o nível principal e não são excluídos. |
 | Reordenar as pastas | Arraste uma pasta para cima ou para baixo. O menu de ordenação passa para **Custom** (personalizado). |
-| Mover um chat para uma pasta | Clique com o botão direito na linha do chat e escolha **Mover para pasta**, depois a pasta. Ou arraste a linha até a pasta. Em uma tela sensível ao toque, mantenha o chat pressionado, toque em **Mover para pasta** e escolha a pasta. |
+| Mover um chat para uma pasta | Clique no ⋯ da linha do chat (ou clique com o botão direito na linha) e escolha **Mover para pasta**, depois a pasta. Ou arraste a linha até a pasta. Em uma tela sensível ao toque, mantenha o chat pressionado, toque em **Mover para pasta** e escolha a pasta. |
 | Tirar um chat de uma pasta | **Mover para pasta → Sem pasta**, ou arraste-o até a área vazia abaixo das pastas. |
 
 Com vários chats selecionados, arrastar um deles move a seleção inteira. Os chats que estão fora das pastas aparecem abaixo das pastas. Uma pasta aberta sem chats mostra **Vazia. Arraste chats para cá.**, para que os chats listados depois dela não sejam confundidos com os dela.
@@ -92,7 +92,7 @@ Cada aba tem uma caixa de busca. O texto de exemplo dela é **Buscar conversas**
 
 ### Filtrar por tag
 
-Clique em **Tags** (o botão de tag ao lado da caixa de busca). Escolha uma ou mais tags, ou **Sem tags**. O botão mostra quantas você escolheu. Um chat e suas ramificações contam uma vez. Adicione tags a um chat com **Tags do chat** na linha dele, ou **Tags** no menu aberto com o botão direito ou com um swipe.
+Clique em **Tags** (o botão de tag ao lado da caixa de busca). Escolha uma ou mais tags, ou **Sem tags**. O botão mostra quantas você escolheu. Um chat e suas ramificações contam uma vez. Adicione tags a um chat com **Tags** no menu ⋯, no menu aberto com o botão direito ou com um swipe.
 
 ### Encontrar uma mensagem em todos os chats
 
@@ -110,6 +110,9 @@ O menu de ordenação (**Sort chats**) tem estas opções:
 | **Newest** (mais novos) | Os criados mais recentemente primeiro. |
 | **Oldest** (mais antigos) | Os mais antigos primeiro. |
 | **A a Z** e **Z a A** | Por nome. |
+| **Mais mensagens** e **Menos mensagens** | Pela quantidade de mensagens no chat, incluindo as ramificações. |
+
+Cada linha mostra a quantidade de mensagens depois do tempo desde o último uso. Um chat com ramificações conta uma única vez as mensagens que compartilha com elas, e uma linha recolhida mostra o total do chat e de todas as suas ramificações. A ordenação que você escolhe também é usada nos seus outros dispositivos.
 
 A lista mostra 40 chats no início e acrescenta os próximos 40 conforme você rola para perto do fim.
 

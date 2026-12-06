@@ -101,7 +101,7 @@ El editor de personas funciona como el [Character Editor](creating-and-editing-c
 | **Resumen público** | La tarjeta sin sus partes privadas. | Solo mediante `{{personaPublicFace}}`, o con la fuente **Persona** de un agente en **Resumen público** |
 | **Diálogo de ejemplo** | Intercambios de muestra. Sepáralos con `<START>`. Usa `{{user}}` para tu persona y `{{char}}` para el otro personaje. | Sí |
 
-La pestaña **Etiquetas de imagen** de **Apariencia**, con sus **Etiquetas negativas**, y **Resumen público** funcionan igual que en los personajes. Consulta [Tarjeta](creating-and-editing-characters.md#card). Los cuadros de texto admiten macros.
+La pestaña **Etiquetas de imagen** de **Apariencia**, con sus **Etiquetas negativas**, y **Resumen público** funcionan igual que en los personajes. Consulta [Tarjeta](creating-and-editing-characters.md#card). Un chat de Roleplay también puede enviar tu **Resumen público** en lugar del resto de tu tarjeta. Consulta [Enviar solo tu resumen público](choosing-your-persona.md#send-only-your-public-summary). Los cuadros de texto admiten macros.
 
 Estas funciones son iguales que en los personajes, pero con la persona como sujeto:
 

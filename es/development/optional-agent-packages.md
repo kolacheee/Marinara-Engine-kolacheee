@@ -1213,6 +1213,32 @@ En una conexión con **Activar caché de prompts** desactivado, la opción no ca
 
 Los Engines anteriores ignoran la opción, así que un paquete siempre puede pasarla. Declara 1.815 cuando el paquete dependa de ella.
 
+### Capability API 1.847: carpetas de lorebooks desactivadas
+
+Cada registro de `runtime.resources.listLorebooks()` incluye `disabledFolderIds`: los identificadores de las carpetas
+que están desactivadas y de todas las carpetas que contienen. Durante el juego se omite una entrada cuyo `folderId` esté en la lista, sea cual sea
+el valor de `enabled` de la propia entrada, así que un paquete que construya prompts a partir de entradas de lorebooks también debe omitirla. Los Engines anteriores
+omiten el campo: trata una lista ausente como si no hubiera ninguna carpeta desactivada, o declara 1.847.
+
+```ts
+const books = await api.runtime.resources.listLorebooks(ids);
+for (const book of books) {
+  const off = new Set(book.disabledFolderIds ?? []);
+  const entries = book.entries.filter((entry) => !off.has((entry as { folderId?: string | null }).folderId ?? ""));
+}
+```
+
+### Capability API 1.846: abrir las guías de un paquete desde la página de un agente
+
+Cada vista de detalle de un paquete instalado (`view="detail"`) recibe `onOpenDocs?: (guideId?: string) => void`
+en `capabilityProps`. Llama a `onOpenDocs()` para abrir la ventana de documentación del paquete en su descripción general,
+o pasa el ID de un tema registrado (como `onOpenDocs("setup")`) para abrir ese tema directamente. Los slugs ausentes o
+no válidos recurren a `"overview"`. Los Engines anteriores dejan `onOpenDocs` sin definir, así que comprueba
+`props.onOpenDocs?.(...)` antes de llamarlo o declara `1.846`.
+
+Los paquetes que usan `"header": "engine"` también muestran automáticamente el botón de libro **Leer cómo funciona este agente** del Engine
+en el encabezado junto a **Gestionar el paquete**.
+
 ### Capability API 1.845: formas y el atuendo predeterminado, palabras clave de formas
 
 - Una forma en uso cuyo texto reemplaza la apariencia quita el atuendo predeterminado de la tarjeta. `wardrobe.active(ownerId, { chatId })`
@@ -1537,7 +1563,7 @@ const scenes = (await api.runtime.persistence.listChatSummaries?.(chatId))?.adva
 
 ### Capability API 1.390: Engine dibuja el encabezado de la página de un agente
 
-Un paquete con `contributions.agentDetail` puede establecer `"header": "engine"`. Entonces, Engine dibuja el mismo encabezado que en las demás páginas de agentes: Atrás, el banner y el logotipo de la tienda, el nombre, el interruptor Active del chat abierto y Administrar paquete. La vista `detail` recibe dos propiedades adicionales: `engineHeader: true` y `headerSlot`, un elemento en las acciones del encabezado. Oculta tu propio encabezado cuando `engineHeader` esté establecido y representa los botones adicionales del encabezado (por ejemplo, «Agregar recuerdos» o ayuda) dentro de `headerSlot` con un portal de React o `appendChild`. `headerSlot` es `null` en la primera representación, así que espera a la siguiente actualización de las propiedades. Sin el indicador, el paquete conserva la página completa como antes. Declara Capability API 1.390 cuando lo establezcas.
+Un paquete con `contributions.agentDetail` puede establecer `"header": "engine"`. Entonces, Engine dibuja el mismo encabezado que en las demás páginas de agentes: Atrás, el banner y el logotipo de la tienda, el nombre, el interruptor Active del chat abierto, el botón de libro **Leer cómo funciona este agente** (desde 1.846) y Gestionar el paquete. La vista `detail` recibe dos propiedades adicionales: `engineHeader: true` y `headerSlot`, un elemento en las acciones del encabezado. Oculta tu propio encabezado cuando `engineHeader` esté establecido y representa los botones adicionales del encabezado (por ejemplo, «Agregar recuerdos» o ayuda) dentro de `headerSlot` con un portal de React o `appendChild`. `headerSlot` es `null` en la primera representación, así que espera a la siguiente actualización de las propiedades. Sin el indicador, el paquete conserva la página completa como antes. Declara Capability API 1.390 cuando lo establezcas.
 
 ### Capability API 1.389: ocultar o mostrar mensajes a la IA
 

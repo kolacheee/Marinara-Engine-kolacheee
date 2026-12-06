@@ -24,7 +24,7 @@ Marinara Engineは、Conversation、Roleplay、Game Modeの3つのモードを�
 |  ChatConversationSurface          |  mode tabs)    |
 |  ChatRoleplaySurface              |                |
 |  GameSurface                      |  or a panel:   |
-|  CharacterEditor                  |  Characters    |
+|  CardEditorScreen                 |  Characters    |
 |  LorebookEditor                   |  Personas      |
 |  PresetEditor                     |  Lorebooks     |
 |  ...other editors                 |  Presets, ...  |
@@ -290,12 +290,13 @@ AIゲームマスター(GM)の画面です。chatフォルダーの外、`compon
 
 | エディター            | ファイル                                          | 扱う内容                                                                         |
 | ----------------- | --------------------------------------------- | ------------------------------------------------------------------------------- |
-| Character Editor  | `components/characters/CharacterEditor.tsx`   | キャラクターカードの項目、アバター、挨拶メッセージ、性格、システムプロンプト、メタデータ   |
+| カードエディター | `components/cards/CardEditorScreen.tsx` | キャラクターとペルソナのカード: 項目、アバター、画像、ステータス、バージョン、メタデータ |
 | Lorebook Editor   | `components/lorebooks/LorebookEditor.tsx`     | ロアブックのメタデータと、キー、発動条件、挿入設定を持つエントリー   |
 | Preset Editor     | `components/presets/PresetEditor.tsx`         | プロンプトのセクション、グループ、マーカー、生成パラメーター、choice block          |
 | Connection Editor | `components/connections/ConnectionEditor.tsx` | APIプロバイダー、ベースURL、モデル、コンテキストウィンドウ、各種フラグ                            |
 | Agent Editor      | `components/agents/AgentEditor.tsx`           | エージェントのプロンプトテンプレート、フェーズ、接続、ツール、設定                       |
-| Persona Editor    | `components/personas/PersonaEditor.tsx`       | 名前、説明、能力値、アバターを持つペルソナ                              |
+
+**キャラクターとペルソナで共通のカードエディター。** `AppShell`は、`library`(`character`または`persona`)とカードidを渡し、`${library}:${id}`をキーとして`CardEditorScreen`をマウントするため、別のカードを開くと新しい画面がマウントされます。この画面は、両方のライブラリーで共通の部分を担います。カードの読み取り(`useCharacter`)、下書きセッション(`useCardEditorSession`)、書き込みロック(`useCardWriteLock`)、未保存の変更の状態とアンロード時の警告、離れる際の保存、保存状態、Prof. Mariによる項目のレビューです。ライブラリーごとに異なる動作(保存ルール、アバター、削除、メニュー、モーダル、表示するセクション)は、カード操作のフックである`characters/use-character-card-actions.tsx`または`personas/use-persona-card-actions.tsx`から、`cards/card-editor-actions.ts`の契約を通じて提供されます。画面はレンダーのたびに両方のフックを呼び出しますが、開いていないライブラリーのフックには`id: null`を渡し、待機状態に保ちます。各セクションも、`library`と`cardId`をpropsとして受け取る共通の`components/cards/Card*Section.tsx`コンポーネントです。両方のライブラリーに適用すべきルールは、片方のフックではなく、画面または共通のセクションに置きます。
 
 ### ウィンドウシステム(`components/modals/`)
 

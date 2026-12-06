@@ -1111,6 +1111,32 @@ const cacheRead = result.usage?.cachedPromptTokens ?? 0;
 
 古いEngineはこのオプションを無視するため、パッケージはいつでも渡せます。このオプションに依存するパッケージは、1.815を宣言してください。
 
+### Capability API 1.847: オフにしたロアブックフォルダー
+
+`runtime.resources.listLorebooks()`が返す各レコードには、`disabledFolderIds`が含まれます。オフになっているフォルダーと、その中にあるすべてのフォルダーのIDです。
+プレイ中は、エントリー自身の`enabled`の値にかかわらず、`folderId`がこの一覧に含まれるエントリーをスキップします。
+ロアブックのエントリーからプロンプトを組み立てるパッケージも、同じようにスキップしてください。古いEngineはこのフィールドを返しません。
+一覧がない場合は、オフになっているフォルダーがないものとして扱うか、1.847を宣言してください。
+
+```ts
+const books = await api.runtime.resources.listLorebooks(ids);
+for (const book of books) {
+  const off = new Set(book.disabledFolderIds ?? []);
+  const entries = book.entries.filter((entry) => !off.has((entry as { folderId?: string | null }).folderId ?? ""));
+}
+```
+
+### Capability API 1.846: エージェントページからパッケージのガイドを開く
+
+インストール済みのパッケージの詳細ビュー(`view="detail"`)はすべて、`capabilityProps`内で
+`onOpenDocs?: (guideId?: string) => void`を受け取ります。`onOpenDocs()`を呼び出すと、パッケージのドキュメントモーダルの概要が開きます。
+登録済みのトピックIDを渡すと(`onOpenDocs("setup")`など)、そのトピックを直接開きます。スラッグがない場合や無効な場合は、
+`"overview"`に戻ります。古いEngineでは`onOpenDocs`が未定義なので、呼び出す前に
+`props.onOpenDocs?.(...)`で確認するか、`1.846`を宣言してください。
+
+`"header": "engine"`を使うパッケージでは、ヘッダーの**パッケージを管理**の横に、
+Engineの**このエージェントの仕組みを読む**という本のボタンも自動で表示されます。
+
 ### Capability API 1.845: Formとデフォルトの衣装、Formのキーワード
 
 - 着用中のFormの文章がAppearanceを置き換える場合、カードのデフォルトの衣装は外れます。`wardrobe.active(ownerId, { chatId })`は、
@@ -1398,7 +1424,7 @@ const scenes = (await api.runtime.persistence.listChatSummaries?.(chatId))?.adva
 
 ### Capability API 1.390: Engineがエージェントページのヘッダーを描画
 
-`contributions.agentDetail`を持つパッケージは`"header": "engine"`を設定できます。するとEngineは、ほかのすべてのエージェントページと同じヘッダーを描画します。戻るボタン、ストアのバナーとロゴ、名前、開いているチャット用のActiveトグル、パッケージの管理ボタンが含まれます。`detail`ビューには2つのプロップが追加されます。`engineHeader: true`と、ヘッダーのアクション内にある要素`headerSlot`です。`engineHeader`が設定されている場合は独自のヘッダーを隠し、追加のヘッダーボタン(例:「記憶を追加」やヘルプ)はReactポータルまたは`appendChild`で`headerSlot`に描画してください。最初のレンダーでは`headerSlot`は`null`なので、次のプロップ更新を待ってください。このフラグがなければ、パッケージはこれまでどおりページ全体を保持します。設定する場合はCapability API 1.390を宣言してください。
+`contributions.agentDetail`を持つパッケージは`"header": "engine"`を設定できます。するとEngineは、ほかのすべてのエージェントページと同じヘッダーを描画します。戻るボタン、ストアのバナーとロゴ、名前、開いているチャット用のActiveトグル、**このエージェントの仕組みを読む**という本のボタン(1.846以降)、パッケージの管理ボタンが含まれます。`detail`ビューには2つのプロップが追加されます。`engineHeader: true`と、ヘッダーのアクション内にある要素`headerSlot`です。`engineHeader`が設定されている場合は独自のヘッダーを隠し、追加のヘッダーボタン(例:「記憶を追加」やヘルプ)はReactポータルまたは`appendChild`で`headerSlot`に描画してください。最初のレンダーでは`headerSlot`は`null`なので、次のプロップ更新を待ってください。このフラグがなければ、パッケージはこれまでどおりページ全体を保持します。設定する場合はCapability API 1.390を宣言してください。
 
 <a id="capability-api-1389-hide-or-show-messages-from-the-ai"></a>
 

@@ -36,6 +36,17 @@ No Game Mode, essa seção aparece como a sua equipe dentro do jogo, mas continu
 
 Em um chat de Roleplay, a seção **Persona** tem a opção **Colorir nome da persona no texto**. Ela aplica a cor do nome da persona ao nome, ao nome de exibição em Conversation e aos **Outros nomes** nas mensagens. Até você mudar a opção, ela segue **Colorir os nomes dos personagens no texto** na seção **Personagens**. Um personagem com o mesmo nome mantém a própria cor. Para ver o efeito, defina a cor do nome da persona na aba **Cores**.
 
+### Enviar apenas seu Resumo público
+
+Em um chat de Roleplay, a seção **Persona** também tem a opção **Enviar Resumo público**. Ative-a para manter os segredos da sua persona longe dos personagens: cada resposta passa a receber o nome e o **Resumo público** da persona no lugar de **Descrição**, **Personalidade**, **História do personagem**, **Aparência**, **Cenário** e **Exemplo de diálogo**. Seus atributos de RPG continuam sendo enviados. A opção vem desativada por padrão e é definida por chat.
+
+- Uma persona com **Resumo público** vazio é enviada por completo.
+- Personificar ainda lê sua persona completa, pois ali o modelo escreve como você.
+- Os agentes seguem sua própria fonte de **Persona**. Veja [Outras configurações](../agents/custom-agents.md#other-settings).
+- Macros como `{{persona}}` ou `{{personaBackstory}}` em um preset continuam enviando o que indicam. O botão liga/desliga muda o marcador **Persona** do preset. Veja [Presets](../prompts/presets.md).
+
+Veja [Card](personas.md#card) para saber o que escrever em **Resumo público**.
+
 ## Na criação de um chat
 
 A página de configuração de um novo chat tem o campo **Sua persona**. Ele usa o mesmo seletor com busca e a opção **Nenhuma**. Na página **Novo jogo**, o campo fica em **Grupo**, e o chat mantém essa escolha.

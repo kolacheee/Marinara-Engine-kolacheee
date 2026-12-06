@@ -103,7 +103,7 @@ Persona Editor는 [캐릭터 편집기](creating-and-editing-characters.md)와 �
 | **Public summary**(공개 요약) | 카드에서 비공개 내용을 뺀 부분. | `{{personaPublicFace}}`를 쓰거나 에이전트의 **Persona**(페르소나) 소스를 **Public summary**로 설정할 때만 |
 | **Example dialogue**(예시 대화) | 대화 예시. `<START>`로 구분하세요. 내 페르소나에는 `{{user}}`, 상대 캐릭터에는 `{{char}}`를 쓰세요. | 예 |
 
-**Negative tags**(네거티브 태그)가 있는 **Appearance**의 **Image tags**(이미지 태그) 탭과 **Public summary**는 캐릭터에서와 똑같이 동작합니다. [Card](creating-and-editing-characters.md#card)을 참고하세요. 텍스트 상자에서는 매크로를 쓸 수 있습니다.
+**Negative tags**(네거티브 태그)가 있는 **Appearance**의 **Image tags**(이미지 태그) 탭과 **Public summary**는 캐릭터에서와 똑같이 동작합니다. [Card](creating-and-editing-characters.md#card)을 참고하세요. Roleplay 채팅에서는 카드의 나머지 내용 대신 **Public summary**를 전송할 수도 있습니다. [공개 요약만 전송하기](choosing-your-persona.md#send-only-your-public-summary)를 참고하세요. 텍스트 상자에서는 매크로를 쓸 수 있습니다.
 
 다음 기능은 캐릭터에서와 똑같이 동작하며, 대상이 페르소나라는 점만 다릅니다.
 

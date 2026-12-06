@@ -12,9 +12,9 @@ En la parte superior están **Importar**, **Nueva carpeta**, **Seleccionar chats
 | **Roleplay** | Roleplay: una escena con personajes y seguimiento del mundo. |
 | **Game** | Game (Juego): un RPG para un solo jugador dirigido por la IA. |
 
-Cada fila muestra el nombre del chat y los avatares de sus personajes. En los chats de Conversation, un punto de color sobre un avatar muestra el estado de ese personaje. Una insignia roja es el número de mensajes sin leer. Una fila con un pequeño icono de rama y un número es un chat con varias ramas, agrupadas en una sola fila. Consulta [Ramas de chat](branches.md). En una computadora, al pasar el cursor sobre una fila se muestra una vista previa del chat y sus botones **Rename chat** (Cambiar nombre del chat) y **Chat tags** (Etiquetas del chat).
+Cada fila muestra el nombre del chat y los avatares de sus personajes. En los chats de Conversation, un punto de color sobre un avatar muestra el estado de ese personaje. Una insignia roja es el número de mensajes sin leer. Una fila con un pequeño icono de rama y un número es un chat con varias ramas, agrupadas en una sola fila. Consulta [Ramas de chat](branches.md). Al final de cada fila se muestra cuándo se usó el chat por última vez y cuántos mensajes tiene. Desactiva cualquiera de los dos en **Configuración → Apariencia → Distribución**. Lo último de la fila es **Más acciones** (⋯). Abre el mismo menú que al hacer clic derecho en la fila: **Fijar**, **Cambiar nombre**, **Etiquetas**, **Mover a carpeta** y **Eliminar**. En una pantalla táctil abre ese menú como un panel, el mismo que aparece al mantener pulsada la fila. Las filas de ramas y carpetas también tienen un menú ⋯. En una barra lateral estrecha, el ⋯ aparece al pasar el cursor sobre la fila. En una computadora, al pasar el cursor sobre una fila también se muestra una vista previa del chat.
 
-Los chats fijados encabezan la lista. Para fijar uno, haz clic derecho sobre él (o deslízalo hacia la izquierda en una pantalla táctil) y elige **Pin** (Fijar).
+Los chats fijados encabezan la lista. Para fijar uno, haz clic en su ⋯ o haz clic derecho sobre él (o deslízalo hacia la izquierda en una pantalla táctil) y elige **Pin** (Fijar).
 
 ## Cómo empezar un chat
 
@@ -49,11 +49,9 @@ El nombre del chat es solo para ti. No se envía al modelo.
 
 Consulta [Descripción general de Ajustes del chat](chat-settings.md) para saber cómo abrir el panel.
 
-<a id="delete-a-chat"></a>
-
 ## Cómo eliminar un chat
 
-1. Haz clic derecho en la fila del chat y elige **Delete** (Eliminar). En una pantalla táctil, desliza la fila hacia la izquierda o mantenla pulsada y toca **Delete**.
+1. Haz clic en el ⋯ de la fila del chat, o haz clic derecho en la fila, y elige **Eliminar**. En una pantalla táctil, también puedes deslizar la fila hacia la izquierda o mantenerla pulsada y tocar **Eliminar**.
 2. En el cuadro de diálogo **Delete Chat** (Eliminar chat), haz clic en **Delete** (Eliminar).
 
 El chat desaparece de la lista de inmediato y aparece durante unos segundos un mensaje **Eliminado** con **Deshacer**. **Deshacer** restaura el chat tal como estaba (y lo vuelve a abrir si estaba abierto). Una vez que se cierra el mensaje, la eliminación es permanente. También se detiene cualquier respuesta que aún se esté escribiendo para ese chat. Para eliminar varios a la vez, consulta [Seleccionar varios chats](#selecting-multiple-chats); al eliminar varios chats hay un solo **Deshacer** para todos.
@@ -76,10 +74,10 @@ Las carpetas agrupan chats dentro de una pestaña de modo.
 
 | Para hacer esto | Haz esto |
 | --- | --- |
-| Renombrar una carpeta | Haz clic en el botón de lápiz de la fila de la carpeta, haz doble clic o doble toque en ella, o enfócala y pulsa <kbd>F2</kbd>. Un nombre vacío se ignora. |
-| Eliminar una carpeta | Haz clic en el botón de la papelera de la fila de la carpeta. Aparece un cuadro de diálogo **Delete Folder** (Eliminar carpeta) cuando la carpeta contiene chats. Los chats pasan al nivel superior y no se eliminan. |
+| Renombrar una carpeta | Elige **Cambiar nombre** en el menú ⋯ de la fila de la carpeta (o haz clic derecho en la fila de la carpeta), haz doble clic o doble toque en ella, o enfócala y pulsa <kbd>F2</kbd>. Un nombre vacío se ignora. |
+| Eliminar una carpeta | Elige **Eliminar carpeta** en el menú ⋯ de la fila de la carpeta, o haz clic derecho en la fila de la carpeta. Aparece un cuadro de diálogo **Delete Folder** (Eliminar carpeta) cuando la carpeta contiene chats. Los chats pasan al nivel superior y no se eliminan. |
 | Reordenar las carpetas | Arrastra una carpeta hacia arriba o hacia abajo. El menú de orden cambia a **Custom** (Personalizado). |
-| Mover un chat a una carpeta | Haz clic derecho en la fila del chat y elige **Mover a carpeta**, y luego la carpeta. O arrastra la fila a la carpeta. En una pantalla táctil, mantén pulsado el chat, toca **Mover a carpeta** y elige la carpeta. |
+| Mover un chat a una carpeta | Haz clic en el ⋯ de la fila del chat (o haz clic derecho en la fila) y elige **Mover a carpeta**, y luego la carpeta. O arrastra la fila a la carpeta. En una pantalla táctil, mantén pulsado el chat, toca **Mover a carpeta** y elige la carpeta. |
 | Sacar un chat de una carpeta | **Mover a carpeta → Sin carpeta**, o arrástralo al área vacía debajo de las carpetas. |
 
 Con varios chats seleccionados, arrastrar uno mueve toda la selección. Los chats que no están en carpetas aparecen debajo de las carpetas. Una carpeta abierta sin chats dice **Vacía. Arrastra chats aquí.**, para que los chats que aparecen después no se confundan con los suyos.
@@ -92,7 +90,7 @@ Cada pestaña tiene un cuadro de búsqueda. Su marcador de posición es **Search
 
 ### Filtrar por etiqueta
 
-Haz clic en **Tags** (Etiquetas; el botón de etiqueta junto al cuadro de búsqueda). Elige una o más etiquetas, o **Untagged** (Sin etiquetas). El botón muestra cuántas elegiste. Un chat y sus ramas cuentan una sola vez. Añade etiquetas a un chat con **Chat tags** en su fila, o con **Tags** en el menú que se abre al hacer clic derecho o deslizarlo.
+Haz clic en **Tags** (Etiquetas; el botón de etiqueta junto al cuadro de búsqueda). Elige una o más etiquetas, o **Untagged** (Sin etiquetas). El botón muestra cuántas elegiste. Un chat y sus ramas cuentan una sola vez. Añade etiquetas a un chat con **Etiquetas** en su menú ⋯ o en el menú que se abre al hacer clic derecho o deslizarlo.
 
 ### Encontrar un mensaje en todos los chats
 
@@ -110,6 +108,9 @@ El menú de orden (**Sort chats**, Ordenar chats) tiene estas opciones:
 | **Newest** (Más nuevos) | Primero los creados más recientemente. |
 | **Oldest** (Más antiguos) | Primero los más antiguos. |
 | **A to Z** (De A a Z) y **Z to A** (De Z a A) | Por nombre. |
+| **Más mensajes** y **Menos mensajes** | Por la cantidad de mensajes del chat, incluidas las ramas. |
+
+Cada fila muestra su cantidad de mensajes después del tiempo transcurrido. Un chat con ramas cuenta una sola vez los mensajes que comparte con sus ramas, y una fila contraída muestra el total del chat y de todas sus ramas. El orden que elijas también se aplica en tus otros dispositivos.
 
 La lista muestra 40 chats al principio y añade los siguientes 40 cuando te desplazas cerca del final.
 
@@ -122,8 +123,6 @@ Para mantener la app rápida, la lista de Chats no se recarga constantemente:
 - Al cambiar a la pestaña de un chat se vuelven a comprobar sus ajustes, para mostrar un fondo que se haya cambiado en otro dispositivo.
 - Un chat abierto en pantalla comprueba cada 15 segundos, y cada vez que vuelves a él, si otro dispositivo agregó un turno, un swipe o una edición de su mensaje más reciente. Si es así, los turnos nuevos aparecen por sí solos y la lista de Chats también se actualiza. Espera mientras este dispositivo escribe una respuesta o guarda un cambio.
 - El servidor no puede enviar otros cambios a tu dispositivo por iniciativa propia. Si tienes dos dispositivos abiertos uno al lado del otro, sal de la app y vuelve a entrar para ver los cambios del otro en los ajustes, los mensajes anteriores u otros chats.
-
-<a id="selecting-multiple-chats"></a>
 
 ## Cómo seleccionar varios chats
 

@@ -101,7 +101,7 @@ Deinstallierst du ein Paket, verschwinden sein Code und seine Einstellungen, dei
 
 ### Anleitungen eines Agenten lesen
 
-Öffne die Seite des Agenten im **Agent Organizer** und klick auf **Lies, wie dieser Agent funktioniert**. Seine Übersicht öffnet sich im Dokumentationsfenster. Wähle ein Thema aus der Liste, um mehr zu lesen. Auf dem Handy kommst du mit dem Zurück-Pfeil zur Themenliste zurück. Schließe das Fenster, um zur Agentenseite zurückzukehren.
+Öffne die Seite des Agenten im **Agent Organizer** und klick auf **Lies, wie dieser Agent funktioniert**. Seine Übersicht öffnet sich im Dokumentationsfenster. Dasselbe Fenster kannst du auch über die Buch-Schaltfläche in der Kopfzeile der Seite eines heruntergeladenen Agenten öffnen. Wähle ein Thema aus der Liste, um mehr zu lesen. Auf dem Handy kommst du mit dem Zurück-Pfeil zur Themenliste zurück. Schließe das Fenster, um zur Agentenseite zurückzukehren.
 
 **Quelle ansehen** öffnet die Originalanleitung. Einige Agenten haben vorerst nur eine kurze Beschreibung oder einen externen Link, während ihre Autoren Themenanleitungen ergänzen. Kann eine Anleitung nicht geladen werden, versuch es erneut, sobald du online bist. Bereits geöffnete Anleitungen können bis zu sieben Tage verfügbar bleiben; eine gespeicherte Anleitung kann veraltet sein.
 

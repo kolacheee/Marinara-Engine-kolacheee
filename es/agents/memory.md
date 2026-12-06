@@ -133,6 +133,16 @@ El panel **Automatic Summaries** mantiene los resúmenes al día mientras chatea
 
 La cola de mensajes recientes limita los mensajes resumidos. Un mensaje resumido anterior a la cola queda fuera del prompt de inmediato, incluso antes de que el siguiente resumen lo oculte. Un mensaje anterior que todavía no cubre ningún resumen se sigue enviando, porque dejarlo fuera haría que se perdiera. Cuando hay mensajes así, Chat Summary muestra cuántos hay debajo de **Recent message tail**. Haz clic en **Resumir mensajes anteriores** para resumirlos.
 
+### Eliminar mensajes
+
+Eliminar mensajes también actualiza las entradas de resumen, tanto si los mensajes van a la pestaña **Papelera** como si no:
+
+- Una entrada cuyos mensajes se eliminan por completo se elimina junto con ellos.
+- Eliminar los últimos mensajes del chat también elimina cada entrada que cubre alguno de ellos, igual que **Ramificar desde aquí** deja fuera esas entradas. Una entrada que escribiste con **Escribir** en **Últimos** no cubre ningún mensaje, así que se conserva.
+- Una entrada que pierde algunos de sus mensajes mientras otros permanecen se conserva tal como está.
+
+Los mensajes restantes que ocultaba una entrada eliminada vuelven a mostrarse, igual que cuando eliminas la entrada tú mismo. Restaurar mensajes desde la pestaña **Papelera** no recupera sus entradas.
+
 ### Chats grupales combinados
 
 En un chat grupal combinado, una sola respuesta habla por todos los personajes. Una parte de una entrada escrita para ciertos personajes, como `{{#if char == "Kaito"}}…{{/if}}`, se conserva para todos los personajes a los que se aplica y se marca con quiénes la conocen, por ejemplo "known only to Kaito". Las partes que solo recibe el **Narrator** (Narrador) de Advanced Memory quedan fuera. En los chats grupales en los que los personajes responden de uno en uno y en los chats de un solo personaje, cada personaje lee las entradas como antes, y el Narrator lee todas las partes.
@@ -201,6 +211,14 @@ Una llamada al modelo fallida conserva la memoria válida anterior y muestra un 
 Si el historial recuperado cambia una escena cubierta por una corrección manual, desactiva esa memoria para conservar su texto como referencia, o elimínala, y luego vuelve a preparar el historial. **Fix** (Reparar) omite esa escena y la incluye en la lista en lugar de detenerse.
 
 Una rama creada a partir de un chat preparado, por ejemplo con **Branch from here** (Ramificar desde aquí), conserva su Advanced Memory. Una rama creada dentro de una escena vuelve a abrir esa escena: su resumen anterior se elimina y se escribe uno nuevo cuando la escena se cierra. Un chat de Roleplay importado desde un archivo **JSONL** de Marinara que contiene el chat completo también conserva su Advanced Memory. Los demás chats importados se preparan como de costumbre. Consulta [Exportar e importar chats](../chats/export-import.md).
+
+Eliminar mensajes en un chat de Roleplay actualiza su Advanced Memory de la misma manera, sin una llamada al modelo, tanto si los mensajes van a la pestaña **Papelera** como si no:
+
+- Una escena cuyos mensajes se eliminan por completo pierde su resumen y todas las demás memorias de ella.
+- Eliminar los últimos mensajes del chat dentro de una escena terminada vuelve a abrir esa escena, incluso si ya perdió mensajes en una eliminación anterior. Su resumen anterior se elimina y se escribe uno nuevo cuando la escena se cierra. Las escenas anteriores conservan sus resúmenes.
+- Una escena que pierde algunos mensajes mientras permanecen mensajes posteriores conserva su resumen y aparece como un problema de memoria. Consulta [Reparar problemas de memoria](#fixing-memory-problems).
+
+Restaurar mensajes desde la pestaña **Papelera** no recupera las memorias que se quitaron al eliminarlos. Los mensajes restaurados al final del chat se incorporan a la escena en curso y se procesan como mensajes nuevos. Un mensaje restaurado antes en el chat no se vuelve a comprobar para detectar un cambio de escena. Las memorias que una escena conservó mientras algunos de sus mensajes estaban eliminados pueden volver a contar cuando todos esos mensajes se hayan restaurado.
 
 ### Reparar problemas de memoria
 

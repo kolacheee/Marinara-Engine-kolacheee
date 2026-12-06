@@ -83,7 +83,9 @@ Na telefonie przy większych rozmiarach ekrany robią miejsce na większy tekst.
 
 ## Układ
 
-- **Szerokość paska bocznego na komputerze** ustawia szerokość obu pasków bocznych na komputerze. Przycisk **Resetuj szerokość** ją przywraca. Telefony zachowują swój układ.
+- **Szerokość paska bocznego na komputerze** ustawia szerokość obu pasków bocznych na komputerze. Możesz też przeciągnąć wewnętrzną krawędź paska bocznego albo wybrać ją klawiaturą i naciskać klawisze strzałek. Kliknij krawędź dwukrotnie albo naciśnij **Resetuj szerokość**, żeby przywrócić domyślną szerokość. To ustawienie dotyczy tylko tego urządzenia. Telefony zachowują swój układ.
+- **Pokazuj czas ostatniego użycia czatów** pokazuje czas na końcu każdego wiersza na liście czatów. Ta opcja jest domyślnie włączona.
+- **Pokazuj liczbę wiadomości** pokazuje liczbę wiadomości w każdym czacie na końcu jego wiersza na liście czatów. Ta opcja jest domyślnie włączona.
 - **Pokaż pasek stanu Androida** pokazuje pasek stanu telefonu w aplikacji na system Android.
 
 ## Efekty

@@ -12,9 +12,9 @@ U góry są przyciski **Importuj**, **Nowy folder**, **Zaznacz czaty** i **Nowy*
 | **Roleplay** | Roleplay: scena z postaciami i śledzeniem stanu świata. |
 | **Game** | Game: gra RPG dla jednego gracza prowadzona przez AI. |
 
-Każdy wiersz pokazuje nazwę czatu i awatary jego postaci. W czatach w trybie Conversation kolorowa kropka na awatarze pokazuje status postaci. Czerwona plakietka to liczba nieprzeczytanych wiadomości. Wiersz z małą ikoną gałęzi i liczbą to czat z kilkoma gałęziami, zebranymi w jednym wierszu. Zobacz [Gałęzie czatu](branches.md). Na komputerze najechanie kursorem na wiersz pokazuje podgląd czatu oraz przyciski **Zmień nazwę czatu** i **Tagi czatu**.
+Każdy wiersz pokazuje nazwę czatu i awatary jego postaci. W czatach w trybie Conversation kolorowa kropka na awatarze pokazuje status postaci. Czerwona plakietka to liczba nieprzeczytanych wiadomości. Wiersz z małą ikoną gałęzi i liczbą to czat z kilkoma gałęziami, zebranymi w jednym wierszu. Zobacz [Gałęzie czatu](branches.md). Na końcu wiersza widać, kiedy czat był ostatnio używany i ile ma wiadomości. Obie informacje można osobno wyłączyć w **Ustawienia → Wygląd → Układ**. Ostatni w wierszu jest przycisk **Więcej działań** (⋯). Otwiera to samo menu co kliknięcie wiersza prawym przyciskiem myszy: **Przypnij**, **Zmień nazwę**, **Tagi**, **Przenieś do folderu** i **Usuń**. Na ekranie dotykowym otwiera to menu jako panel, taki sam jak po naciśnięciu i przytrzymaniu wiersza. Wiersze gałęzi i folderów też mają menu ⋯. W wąskim pasku bocznym ⋯ pojawia się po najechaniu kursorem na wiersz. Na komputerze najechanie kursorem na wiersz pokazuje też podgląd czatu.
 
-Przypięte czaty są na początku listy. Żeby przypiąć czat, kliknij go prawym przyciskiem myszy (albo przesuń w lewo na ekranie dotykowym) i wybierz **Przypnij**.
+Przypięte czaty są na początku listy. Żeby przypiąć czat, kliknij jego ⋯ albo kliknij go prawym przyciskiem myszy (albo przesuń w lewo na ekranie dotykowym) i wybierz **Przypnij**.
 
 ## Zakładanie czatu
 
@@ -51,7 +51,7 @@ Jak otworzyć ten panel, opisuje [Panel **Ustawienia czatu** – przegląd](chat
 
 ## Usuwanie czatu
 
-1. Kliknij wiersz czatu prawym przyciskiem myszy i wybierz **Usuń**. Na ekranie dotykowym przesuń wiersz w lewo albo naciśnij i przytrzymaj go, a potem dotknij **Usuń**.
+1. Kliknij ⋯ w wierszu czatu albo kliknij wiersz prawym przyciskiem myszy i wybierz **Usuń**. Na ekranie dotykowym możesz też przesunąć wiersz w lewo albo nacisnąć i przytrzymać go, a potem dotknąć **Usuń**.
 2. W oknie **Delete Chat** (usunięcie czatu) kliknij **Delete** (usuń).
 
 Czat od razu znika z listy, a na kilka sekund pojawia się komunikat **Usunięto** z przyciskiem **Cofnij**. **Cofnij** przywraca czat do poprzedniego stanu (i otwiera go ponownie, jeśli był otwarty). Po zamknięciu komunikatu usunięcie jest nieodwracalne. Zatrzymuje też odpowiedź, która wciąż się pisze w tym czacie. Żeby usunąć wiele czatów naraz, zobacz [Zaznaczanie wielu czatów](#selecting-multiple-chats); usunięcie kilku czatów ma jeden przycisk **Cofnij** dla wszystkich.
@@ -74,10 +74,10 @@ Foldery grupują czaty w obrębie jednej zakładki trybu.
 
 | Cel | Co zrobić |
 | --- | --- |
-| Zmiana nazwy folderu | Kliknij przycisk ołówka w wierszu folderu, kliknij go dwukrotnie albo dotknij dwukrotnie, albo ustaw na nim fokus i naciśnij <kbd>F2</kbd>. Pusta nazwa jest ignorowana. |
-| Usunięcie folderu | Kliknij przycisk kosza w wierszu folderu. Gdy folder zawiera czaty, pojawia się okno **Delete Folder** (usunięcie folderu). Czaty przechodzą na poziom główny i nie są usuwane. |
+| Zmiana nazwy folderu | Wybierz **Zmień nazwę** w menu ⋯ wiersza folderu (albo kliknij wiersz folderu prawym przyciskiem myszy), kliknij go dwukrotnie albo dotknij dwukrotnie, albo ustaw na nim fokus i naciśnij <kbd>F2</kbd>. Pusta nazwa jest ignorowana. |
+| Usunięcie folderu | Wybierz **Usuń folder** w menu ⋯ wiersza folderu albo kliknij wiersz folderu prawym przyciskiem myszy. Gdy folder zawiera czaty, pojawia się okno **Delete Folder** (usunięcie folderu). Czaty przechodzą na poziom główny i nie są usuwane. |
 | Zmiana kolejności folderów | Przeciągnij folder w górę lub w dół. Menu sortowania przełącza się na **Custom** (własna). |
-| Przeniesienie czatu do folderu | Kliknij wiersz czatu prawym przyciskiem myszy i wybierz **Przenieś do folderu**, a potem folder. Możesz też przeciągnąć wiersz na folder. Na ekranie dotykowym przytrzymaj czat, dotknij **Przenieś do folderu** i wybierz folder. |
+| Przeniesienie czatu do folderu | Kliknij ⋯ w wierszu czatu (albo kliknij wiersz prawym przyciskiem myszy) i wybierz **Przenieś do folderu**, a potem folder. Możesz też przeciągnąć wiersz na folder. Na ekranie dotykowym przytrzymaj czat, dotknij **Przenieś do folderu** i wybierz folder. |
 | Wyjęcie czatu z folderu | **Przenieś do folderu → Bez folderu** albo przeciągnij go na pusty obszar pod folderami. |
 
 Gdy zaznaczonych jest kilka czatów, przeciągnięcie jednego przenosi całe zaznaczenie. Czaty spoza folderów są wypisane pod folderami. Otwarty folder bez czatów pokazuje **Pusto. Przeciągnij tu czaty.**, żeby czaty wymienione po nim nie wyglądały na jego zawartość.
@@ -90,7 +90,7 @@ Każda zakładka ma pole wyszukiwania. Jego tekst zastępczy to **Search convers
 
 ### Filtrowanie według tagu
 
-Kliknij **Tagi** (przycisk z tagiem obok pola wyszukiwania). Wybierz co najmniej jeden tag albo **Bez tagów**. Przycisk pokazuje liczbę wybranych tagów. Czat wraz z gałęziami liczy się jako jedna pozycja. Dodaj tagi do czatu przyciskiem **Tagi czatu** w jego wierszu albo opcją **Tagi** w menu otwieranym prawym przyciskiem myszy lub przesunięciem.
+Kliknij **Tagi** (przycisk z tagiem obok pola wyszukiwania). Wybierz co najmniej jeden tag albo **Bez tagów**. Przycisk pokazuje liczbę wybranych tagów. Czat wraz z gałęziami liczy się jako jedna pozycja. Dodaj tagi do czatu opcją **Tagi** w jego menu otwieranym przez ⋯, prawym przyciskiem myszy lub przesunięciem.
 
 ### Wyszukiwanie wiadomości we wszystkich czatach
 
@@ -108,6 +108,9 @@ Menu sortowania **Sort chats** (sortowanie czatów) ma takie opcje:
 | **Newest** (najnowsze) | Najpierw ostatnio utworzone. |
 | **Oldest** (najstarsze) | Najpierw najstarsze. |
 | **Od A do Z** i **Od Z do A** | Według nazwy. |
+| **Najwięcej wiadomości** i **Najmniej wiadomości** | Według liczby wiadomości w czacie, razem z gałęziami. |
+
+Każdy wiersz pokazuje liczbę wiadomości po informacji o czasie. W czacie z gałęziami wiadomości wspólne dla czatu i jego gałęzi są liczone tylko raz, a zwinięty wiersz pokazuje sumę dla czatu i wszystkich jego gałęzi. Wybrane sortowanie obowiązuje też na twoich pozostałych urządzeniach.
 
 Lista początkowo pokazuje 40 czatów i dodaje kolejne 40, gdy przewiniesz ją prawie do końca.
 

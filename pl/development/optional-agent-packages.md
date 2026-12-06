@@ -1100,6 +1100,24 @@ W połączeniu z wyłączoną opcją **Włącz zapis promptu w pamięci podręcz
 
 Starsze wersje silnika ignorują tę opcję, więc pakiet może ją zawsze przekazywać. Zadeklaruj wersję 1.815, gdy pakiet na niej polega.
 
+### Capability API 1.847: wyłączone foldery lorebooków
+
+Każdy rekord z `runtime.resources.listLorebooks()` zawiera `disabledFolderIds`: identyfikatory wyłączonych folderów i wszystkich folderów wewnątrz nich. Podczas gry pomijany jest wpis, którego `folderId` znajduje się na tej liście, niezależnie od wartości jego własnego `enabled`, więc pakiet budujący prompty z wpisów lorebooków też powinien go pomijać. Starsze wersje silnika nie podają tego pola: traktuj brak listy jako brak wyłączonych folderów albo zadeklaruj wersję 1.847.
+
+```ts
+const books = await api.runtime.resources.listLorebooks(ids);
+for (const book of books) {
+  const off = new Set(book.disabledFolderIds ?? []);
+  const entries = book.entries.filter((entry) => !off.has((entry as { folderId?: string | null }).folderId ?? ""));
+}
+```
+
+### Capability API 1.846: otwieranie przewodników pakietu ze strony agenta
+
+Każdy widok szczegółów zainstalowanego pakietu (`view="detail"`) otrzymuje `onOpenDocs?: (guideId?: string) => void` w `capabilityProps`. Wywołaj `onOpenDocs()`, żeby otworzyć okno dokumentacji pakietu na stronie przeglądu, albo przekaż zarejestrowany identyfikator tematu (na przykład `onOpenDocs("setup")`), żeby otworzyć go bezpośrednio. Brakujący lub nieprawidłowy slug powoduje powrót do `"overview"`. W starszych wersjach silnika `onOpenDocs` ma wartość undefined, więc przed wywołaniem sprawdź `props.onOpenDocs?.(...)` albo zadeklaruj `1.846`.
+
+Pakiety używające `"header": "engine"` automatycznie pokazują też w nagłówku przycisk silnika **Przeczytaj, jak działa ten agent** z ikoną książki, obok **Zarządzaj pakietem**.
+
 ### Capability API 1.845: formy i domyślny strój, słowa kluczowe form
 
 - Aktywna forma, której tekst zastępuje wygląd, zdejmuje domyślny strój karty. `wardrobe.active(ownerId, { chatId })`
@@ -1408,7 +1426,7 @@ const scenes = (await api.runtime.persistence.listChatSummaries?.(chatId))?.adva
 
 ### Capability API 1.390: Engine rysuje nagłówek strony agenta
 
-Pakiet z `contributions.agentDetail` może ustawić `"header": "engine"`. Engine rysuje wtedy taki sam nagłówek jak na pozostałych stronach agentów: przycisk Wstecz, baner sklepu i logo, nazwę, przełącznik Active dla otwartego czatu oraz opcję zarządzania pakietem. Widok `detail` otrzymuje dwa dodatkowe propsy: `engineHeader: true` i `headerSlot`, element w sekcji akcji nagłówka. Ukryj własny nagłówek, gdy ustawiono `engineHeader`, a dodatkowe przyciski nagłówka (na przykład „Dodaj wspomnienia” lub pomoc) renderuj w `headerSlot` za pomocą portalu React albo `appendChild`. Przy pierwszym renderowaniu `headerSlot` ma wartość `null`, więc poczekaj na następną aktualizację propsów. Bez tej flagi pakiet zachowuje całą stronę jak dotychczas. Po ustawieniu flagi zadeklaruj Capability API 1.390.
+Pakiet z `contributions.agentDetail` może ustawić `"header": "engine"`. Engine rysuje wtedy taki sam nagłówek jak na pozostałych stronach agentów: przycisk Wstecz, baner sklepu i logo, nazwę, przełącznik Active dla otwartego czatu, przycisk **Przeczytaj, jak działa ten agent** z ikoną książki (od wersji 1.846) oraz opcję zarządzania pakietem. Widok `detail` otrzymuje dwa dodatkowe propsy: `engineHeader: true` i `headerSlot`, element w sekcji akcji nagłówka. Ukryj własny nagłówek, gdy ustawiono `engineHeader`, a dodatkowe przyciski nagłówka (na przykład „Dodaj wspomnienia” lub pomoc) renderuj w `headerSlot` za pomocą portalu React albo `appendChild`. Przy pierwszym renderowaniu `headerSlot` ma wartość `null`, więc poczekaj na następną aktualizację propsów. Bez tej flagi pakiet zachowuje całą stronę jak dotychczas. Po ustawieniu flagi zadeklaruj Capability API 1.390.
 
 ### Capability API 1.389: ukrywanie wiadomości przed AI i ich ponowne pokazywanie
 

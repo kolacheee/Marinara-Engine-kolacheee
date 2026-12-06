@@ -235,10 +235,23 @@ O Marinara guarda a maior parte das configurações no servidor, então elas aco
 
 A mudança mais recente vence. Se você abrir o Marinara em um segundo dispositivo logo depois de uma mudança, a cópia mais antiga dele pode substituir a sua mudança. Espere um momento antes de trocar de dispositivo.
 
-Duas configurações nunca são sincronizadas. Defina-as de novo em cada dispositivo, em **Configurações → Aparência → Fontes e tamanho do texto**:
+Além de **Configurações**, estas preferências também acompanham você: a ordenação de cada lista (a lista de chats e as páginas da Biblioteca), **Botões de mensagem**, a ordem e as fixações no Acesso rápido das seções de **Configurações do chat**, a visualização de **Lista** e o botão liga/desliga **Pastas** da Biblioteca, seus widgets de **Início**, a visualização da página de Agentes, as cores recentes no seletor de cores, as opções do visualizador AIO e quais tours, dicas e **Novidades** você já viu.
 
-- **Display Size**, o tamanho do texto da interface
-- **Chat Font Size**, o tamanho do texto do chat
+### Configurações que ficam em um dispositivo
+
+Uma configuração com a indicação **Somente neste dispositivo** ao lado do nome é salva apenas neste navegador. Defina-a de novo em cada dispositivo. São elas:
+
+| Configuração | Onde |
+| --- | --- |
+| **Tamanho de exibição**, **Tamanho da fonte do chat** | **Configurações → Aparência → Fontes e tamanho do texto** |
+| **Largura da barra lateral no computador** (também pode ser definida arrastando a borda da barra lateral) | **Configurações → Aparência → Layout** |
+| **Novo layout**, **Pulsação do destaque**, **Modo RGB** | **Configurações → Aparência → Tema** |
+| **Efeitos de pintura reduzidos** | **Configurações → Aparência → Efeitos** |
+| **Enviar com Enter** | **Configurações → Conversando → Caixa de mensagem** |
+| **Gestos de swipe em telas sensíveis ao toque** | **Configurações → Atalhos** |
+| **Modo de depuração**, **Mostrar tempos dos toques** | **Configurações → Avançado → Solução de problemas** |
+
+O layout próprio do dispositivo também fica nele: abas e grupos de abas abertos, visualização dividida, quais painéis estão abertos, tamanhos de janela, rascunhos não enviados, o som do jogo e o histórico de busca. Um dispositivo com visual próprio (**Configurações → Aparência → Tema**) mantém esse visual.
 
 Veja [Configurações de aparência](../appearance/appearance-settings.md). Se o servidor não puder ser acessado, o aplicativo continua funcionando com as suas configurações locais e tenta de novo na próxima mudança.
 

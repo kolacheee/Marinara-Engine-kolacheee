@@ -24,7 +24,7 @@ Der Client liegt in `packages/client`. Er spricht über REST und Server-Sent Eve
 |  ChatConversationSurface          |  mode tabs)    |
 |  ChatRoleplaySurface              |                |
 |  GameSurface                      |  or a panel:   |
-|  CharacterEditor                  |  Characters    |
+|  CardEditorScreen                 |  Characters    |
 |  LorebookEditor                   |  Personas      |
 |  PresetEditor                     |  Lorebooks     |
 |  ...other editors                 |  Presets, ...  |
@@ -290,12 +290,13 @@ Jeder Ressourcentyp hat einen vollflächigen Editor, der den Chatbereich ersetzt
 
 | Editor            | Datei                                         | Verwaltet                                                                       |
 | ----------------- | --------------------------------------------- | ------------------------------------------------------------------------------- |
-| Character Editor  | `components/characters/CharacterEditor.tsx`   | Felder der Charakterkarte, Avatar, Begrüßung, Persönlichkeit, System-Prompt, Metadaten |
+| Karteneditor      | `components/cards/CardEditorScreen.tsx`       | Charakter- und Persona-Karten: Felder, Avatar, Bilder, Werte, Versionen, Metadaten |
 | Lorebook Editor   | `components/lorebooks/LorebookEditor.tsx`     | Lorebook-Metadaten und Einträge mit Schlüsselwörtern, Aktivierungsregeln, Einfüge-Einstellungen |
 | Preset Editor     | `components/presets/PresetEditor.tsx`         | Prompt-Abschnitte, Gruppen, Marker, Generierungsparameter, Auswahlblöcke        |
 | Connection Editor | `components/connections/ConnectionEditor.tsx` | API-Anbieter, Basis-URL, Modell, Kontextfenster, Schalter                       |
 | Agent Editor      | `components/agents/AgentEditor.tsx`           | Prompt-Vorlage, Phase, Verbindung, Werkzeuge und Einstellungen des Agenten      |
-| Persona Editor    | `components/personas/PersonaEditor.tsx`       | Nutzer-Persona mit Name, Beschreibung, Werten und Avatar                        |
+
+**Ein Karteneditor für Charaktere und Personas.** `AppShell` mountet `CardEditorScreen` mit einer `library` (`character` oder `persona`) und der Karten-ID unter dem Schlüssel `${library}:${id}`. Beim Öffnen einer anderen Karte wird dadurch ein neuer Bildschirm gemountet. Der Bildschirm enthält den gemeinsamen Teil beider Bibliotheken: das einmalige Lesen der Karte (`useCharacter`), die Entwurfssitzung (`useCardEditorSession`), die Schreibsperre (`useCardWriteLock`), den Status ungespeicherter Änderungen und die Warnung beim Verlassen, das Speichern beim Verlassen, den Speicherstatus und die Feldprüfung durch Prof. Mari. Was eine Bibliothek anders macht (ihre Speicherregeln, Avatar, Löschen, Menü, Fenster und die angezeigten Abschnitte), kommt aus ihrem Hook für Kartenaktionen, `characters/use-character-card-actions.tsx` oder `personas/use-persona-card-actions.tsx`, über den Vertrag in `cards/card-editor-actions.ts`. Der Bildschirm ruft beide Hooks bei jedem Rendern auf. Der Hook der nicht geöffneten Bibliothek erhält `id: null` und bleibt untätig. Die Abschnitte selbst sind gemeinsam genutzte `components/cards/Card*Section.tsx`-Komponenten, die `library` und `cardId` als Props erhalten. Eine Regel, die für beide Bibliotheken gelten soll, gehört in den Bildschirm oder einen gemeinsamen Abschnitt, nicht in einen einzelnen Hook.
 
 ### Fenster-System (`components/modals/`)
 

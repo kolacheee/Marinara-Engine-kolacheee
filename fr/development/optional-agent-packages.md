@@ -1290,6 +1290,32 @@ Sur une connexion dont **Activer la mise en cache du prompt** est désactivé, l
 Les anciens moteurs ignorent l'option : un package peut donc toujours la transmettre. Déclare 1.815 quand le package en
 dépend.
 
+### Capability API 1.847 : dossiers de lorebook désactivés
+
+Chaque enregistrement renvoyé par `runtime.resources.listLorebooks()` contient `disabledFolderIds` : les identifiants des dossiers
+désactivés et de tous les dossiers qu'ils contiennent. Le jeu ignore une entrée dont le `folderId` figure dans cette liste, quelle que soit
+la valeur de son propre champ `enabled` : un package qui construit des prompts à partir d'entrées de lorebook doit donc l'ignorer aussi. Les anciens moteurs
+omettent ce champ : considère une liste absente comme l'absence de dossier désactivé, ou déclare 1.847.
+
+```ts
+const books = await api.runtime.resources.listLorebooks(ids);
+for (const book of books) {
+  const off = new Set(book.disabledFolderIds ?? []);
+  const entries = book.entries.filter((entry) => !off.has((entry as { folderId?: string | null }).folderId ?? ""));
+}
+```
+
+### Capability API 1.846 : ouvrir les guides d'un package depuis une page d'agent
+
+Chaque vue de détail d'un package installé (`view="detail"`) reçoit `onOpenDocs?: (guideId?: string) => void`
+dans `capabilityProps`. Appelle `onOpenDocs()` pour ouvrir la fenêtre de documentation du package sur sa vue d'ensemble,
+ou transmets l'identifiant d'une rubrique enregistrée (par exemple `onOpenDocs("setup")`) pour l'ouvrir directement. Les slugs absents ou
+invalides renvoient à `"overview"`. Les anciens moteurs laissent `onOpenDocs` indéfini : vérifie donc
+`props.onOpenDocs?.(...)` avant de l'appeler, ou déclare `1.846`.
+
+Les packages qui utilisent `"header": "engine"` affichent aussi automatiquement le bouton en forme de livre **Lire le fonctionnement de cet agent** du moteur
+dans l'en-tête, à côté de **Gérer le package**.
+
 ### Capability API 1.845 : les formes et la tenue par défaut, mots-clés des formes
 
 - Une forme portée dont le texte remplace l'apparence retire la tenue par défaut de la fiche. `wardrobe.active(ownerId, { chatId })`
@@ -1621,7 +1647,7 @@ const scenes = (await api.runtime.persistence.listChatSummaries?.(chatId))?.adva
 
 ### Capability API 1.390 : le moteur dessine l'en-tête d'une page d'agent
 
-Un package avec `contributions.agentDetail` peut définir `"header": "engine"`. Le moteur dessine alors le même en-tête que sur toutes les autres pages d'agent : Retour, la bannière et le logo de la boutique, le nom, le bouton Active pour le chat ouvert et Gérer le package. La vue `detail` reçoit deux props supplémentaires : `engineHeader: true` et `headerSlot`, un élément dans les actions de l'en-tête. Masque ton propre en-tête lorsque `engineHeader` est défini et affiche les boutons supplémentaires de l'en-tête (par exemple « Ajouter des souvenirs » ou l'aide) dans `headerSlot`, avec un portail React ou `appendChild`. `headerSlot` vaut `null` au premier rendu ; attends donc la prochaine mise à jour des props. Sans le flag, le package conserve la page complète comme avant. Déclare Capability API 1.390 lorsque tu le définis.
+Un package avec `contributions.agentDetail` peut définir `"header": "engine"`. Le moteur dessine alors le même en-tête que sur toutes les autres pages d'agent : Retour, la bannière et le logo de la boutique, le nom, le bouton Active pour le chat ouvert, le bouton en forme de livre **Lire le fonctionnement de cet agent** (depuis 1.846) et Gérer le package. La vue `detail` reçoit deux props supplémentaires : `engineHeader: true` et `headerSlot`, un élément dans les actions de l'en-tête. Masque ton propre en-tête lorsque `engineHeader` est défini et affiche les boutons supplémentaires de l'en-tête (par exemple « Ajouter des souvenirs » ou l'aide) dans `headerSlot`, avec un portail React ou `appendChild`. `headerSlot` vaut `null` au premier rendu ; attends donc la prochaine mise à jour des props. Sans le flag, le package conserve la page complète comme avant. Déclare Capability API 1.390 lorsque tu le définis.
 
 <a id="capability-api-1389-hide-or-show-messages-from-the-ai"></a>
 

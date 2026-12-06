@@ -36,6 +36,17 @@ Im Game Mode ist dieser Abschnitt als deine Ingame-Party formuliert, trägt aber
 
 In einem Roleplay-Chat enthält der Abschnitt **Persona** die Option **Persona-Namen im Text einfärben**. Sie färbt den Namen deiner Persona, ihren Conversation-Anzeigenamen und die Einträge unter **Andere Namen** innerhalb von Nachrichten in der Namensfarbe der Persona ein. Bis du die Einstellung änderst, folgt sie **Charakternamen im Text einfärben** im Abschnitt **Charaktere**. Hat ein Charakter im Chat denselben Namen, behält er seine eigene Farbe. Damit die Farbe erscheint, braucht die Persona im Tab **Farben** eine Namensfarbe.
 
+### Nur deine öffentliche Zusammenfassung senden
+
+In einem Roleplay-Chat gibt es im Abschnitt **Persona** auch **Öffentliche Zusammenfassung senden**. Schalte dies ein, um die Geheimnisse deiner Persona vor den Charakteren zu bewahren: Für jede Antwort werden dann der Name und die **Öffentliche Zusammenfassung** deiner Persona anstelle von **Beschreibung**, **Persönlichkeit**, **Hintergrundgeschichte**, **Aussehen**, **Szenario** und **Beispieldialog** gesendet. Deine RPG-Attribute werden weiterhin gesendet. Der Schalter ist standardmäßig aus und wird für jeden Chat einzeln eingestellt.
+
+- Eine Persona mit leerem Feld **Öffentliche Zusammenfassung** wird vollständig gesendet.
+- Verkörpern liest weiterhin deine vollständige Persona, weil das Modell dort als du schreibt.
+- Agenten folgen ihrer eigenen **Persona**-Quelle. Siehe [Weitere Einstellungen](../agents/custom-agents.md#other-settings).
+- Makros wie `{{persona}}` oder `{{personaBackstory}}` in einem Preset senden weiterhin die Inhalte, für die sie stehen. Der Schalter ändert den **Persona**-Marker des Presets. Siehe [Presets](../prompts/presets.md).
+
+Was du unter **Öffentliche Zusammenfassung** schreiben kannst, steht unter [Karte](personas.md#card).
+
 ## Beim Anlegen eines Chats
 
 Die Einrichtungsseite eines neuen Chats hat ein Feld **Deine Persona**. Es nutzt dasselbe durchsuchbare Auswahlfenster samt Option **Keine**. Auf der Seite **Neues Spiel** steht es unter **Gruppe**, und der Chat behält diese Auswahl.

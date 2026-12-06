@@ -106,7 +106,7 @@ Desinstalar um pacote remove o código e as configurações dele, mas preserva a
 <a id="read-an-agents-guides"></a>
 ### Ler os guias de um agente
 
-Abra a página do agente no **Agent Organizer** e clique em **Ler como este agente funciona**. A visão geral abre na janela de documentação. Escolha um tópico da lista para ler mais. No celular, use a seta de voltar para retornar à lista. Feche a janela para voltar à página do agente.
+Abra a página do agente no **Agent Organizer** e clique em **Ler como este agente funciona**. A visão geral abre na janela de documentação. Você também pode abrir a mesma janela pelo botão de livro no cabeçalho da página de um agente baixado. Escolha um tópico da lista para ler mais. No celular, use a seta de voltar para retornar à lista. Feche a janela para voltar à página do agente.
 
 **Ver fonte** abre o guia original. Alguns agentes ainda têm só um resumo curto ou link externo enquanto os autores adicionam guias de tópicos. Se um guia não carregar, tente quando estiver online. Guias já abertos podem ficar disponíveis por até sete dias; uma cópia salva pode estar desatualizada.
 

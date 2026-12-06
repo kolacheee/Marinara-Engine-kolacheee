@@ -12,9 +12,9 @@ En haut se trouvent **Importer**, **Nouveau dossier**, **Sélectionner des chats
 | **Roleplay** | Roleplay : une scène avec des personnages et un suivi de l'univers. |
 | **Game** | Game : un jeu de rôle solo mené par l'IA. |
 
-Chaque ligne affiche le nom du chat et les avatars de ses personnages. Dans les chats Conversation, un point de couleur sur un avatar indique le statut de ce personnage. Un badge rouge indique le nombre de messages non lus. Une ligne avec une petite icône de branche et un nombre correspond à un chat qui a plusieurs branches, regroupées sur une seule ligne. Voir [Branches de chat](branches.md). Sur un ordinateur, passer le pointeur sur une ligne affiche un aperçu du chat et ses boutons **Renommer le chat** et **Tags du chat**.
+Chaque ligne affiche le nom du chat et les avatars de ses personnages. Dans les chats Conversation, un point de couleur sur un avatar indique le statut de ce personnage. Un badge rouge indique le nombre de messages non lus. Une ligne avec une petite icône de branche et un nombre correspond à un chat qui a plusieurs branches, regroupées sur une seule ligne. Voir [Branches de chat](branches.md). En fin de ligne, tu vois quand le chat a été utilisé pour la dernière fois et combien de messages il contient. Tu peux désactiver chacun de ces affichages dans **Paramètres → Apparence → Disposition**. Le dernier bouton de la ligne est **Plus d'actions** (⋯). Il ouvre le même menu qu'un clic droit sur la ligne : **Épingler**, **Renommer**, **Tags**, **Déplacer vers un dossier** et **Supprimer**. Sur un écran tactile, il ouvre ce menu dans un panneau, le même qu'un appui long sur la ligne. Les lignes de branches et de dossiers ont aussi un menu ⋯. Dans une barre latérale étroite, le ⋯ apparaît quand tu passes le pointeur sur la ligne. Sur un ordinateur, passer le pointeur sur une ligne affiche aussi un aperçu du chat.
 
-Les chats épinglés sont en tête de liste. Pour en épingler un, fais un clic droit dessus (ou balaie-le vers la gauche sur un écran tactile) et choisis **Épingler**.
+Les chats épinglés sont en tête de liste. Pour en épingler un, clique sur son ⋯ ou fais un clic droit dessus (ou balaie-le vers la gauche sur un écran tactile) et choisis **Épingler**.
 
 ## Créer un chat
 
@@ -51,7 +51,7 @@ Voir [Vue d'ensemble des Réglages du chat](chat-settings.md) pour savoir commen
 
 ## Supprimer un chat
 
-1. Fais un clic droit sur la ligne du chat et choisis **Supprimer**. Sur un écran tactile, balaie la ligne vers la gauche, ou appuie longuement dessus, puis touche **Supprimer**.
+1. Clique sur le ⋯ de la ligne du chat, ou fais un clic droit sur la ligne, et choisis **Supprimer**. Sur un écran tactile, tu peux aussi balayer la ligne vers la gauche, ou appuyer longuement dessus, puis toucher **Supprimer**.
 2. Dans la boîte de dialogue **Delete Chat** (supprimer le chat), clique sur **Delete** (supprimer).
 
 Le chat disparaît aussitôt de la liste et un message **Supprimé** avec **Annuler** s'affiche pendant quelques secondes. **Annuler** remet le chat tel qu'il était (et le rouvre s'il était ouvert). Une fois le message fermé, la suppression est définitive. Elle arrête aussi toute réponse encore en cours d'écriture pour ce chat. Pour en supprimer plusieurs à la fois, voir [Sélectionner plusieurs chats](#selecting-multiple-chats) ; une suppression de plusieurs chats propose un seul bouton **Annuler** pour tous.
@@ -74,10 +74,10 @@ Les dossiers regroupent des chats à l'intérieur d'un onglet de mode.
 
 | Pour faire ceci | Fais cela |
 | --- | --- |
-| Renommer un dossier | Clique sur le bouton crayon de la ligne du dossier, double-clique ou touche-le deux fois, ou donne-lui le focus et appuie sur <kbd>F2</kbd>. Un nom vide est ignoré. |
-| Supprimer un dossier | Clique sur le bouton en forme de corbeille sur la ligne du dossier. Une boîte de dialogue **Delete Folder** apparaît quand le dossier contient des chats. Les chats remontent au niveau supérieur et ne sont pas supprimés. |
+| Renommer un dossier | Choisis **Renommer** dans le menu ⋯ de la ligne du dossier (ou fais un clic droit sur la ligne du dossier), double-clique ou touche-le deux fois, ou donne-lui le focus et appuie sur <kbd>F2</kbd>. Un nom vide est ignoré. |
+| Supprimer un dossier | Choisis **Supprimer le dossier** dans le menu ⋯ de la ligne du dossier, ou fais un clic droit sur la ligne du dossier. Une boîte de dialogue **Supprimer le dossier** apparaît quand le dossier contient des chats. Les chats remontent au niveau supérieur et ne sont pas supprimés. |
 | Réordonner les dossiers | Fais glisser un dossier vers le haut ou vers le bas. Le menu de tri passe sur **Custom** (personnalisé). |
-| Déplacer un chat dans un dossier | Fais un clic droit sur la ligne du chat et choisis **Déplacer vers un dossier**, puis le dossier. Ou fais glisser la ligne sur le dossier. Sur écran tactile, fais un appui long sur le chat, touche **Déplacer vers un dossier** et choisis le dossier. |
+| Déplacer un chat dans un dossier | Clique sur le ⋯ de la ligne du chat (ou fais un clic droit sur la ligne) et choisis **Déplacer vers un dossier**, puis le dossier. Ou fais glisser la ligne sur le dossier. Sur écran tactile, fais un appui long sur le chat, touche **Déplacer vers un dossier** et choisis le dossier. |
 | Sortir un chat d'un dossier | **Déplacer vers un dossier → Aucun dossier**, ou fais-le glisser sur la zone vide sous les dossiers. |
 
 Quand plusieurs chats sont sélectionnés, en faire glisser un déplace toute la sélection. Les chats hors dossier sont listés sous les dossiers. Un dossier ouvert sans chat affiche **Vide. Glisse des chats ici.**, pour ne pas confondre les chats affichés après lui avec son contenu.
@@ -90,7 +90,7 @@ Chaque onglet a un champ de recherche. Son texte indicatif est **Rechercher des 
 
 ### Filtrer par tag
 
-Clique sur **Tags** (le bouton en forme de tag à côté du champ de recherche). Choisis un ou plusieurs tags, ou **Sans tag**. Le bouton indique combien tu en as choisi. Un chat et ses branches ne comptent qu'une fois. Ajoute des tags à un chat avec **Tags du chat** sur sa ligne, ou **Tags** dans son menu de clic droit ou de balayage.
+Clique sur **Tags** (le bouton en forme de tag à côté du champ de recherche). Choisis un ou plusieurs tags, ou **Sans tag**. Le bouton indique combien tu en as choisi. Un chat et ses branches ne comptent qu'une fois. Ajoute des tags à un chat avec **Tags** dans son menu ⋯, de clic droit ou de balayage.
 
 ### Retrouver un message dans tous les chats
 
@@ -108,6 +108,9 @@ Le menu de tri (**Sort chats**) propose ces options :
 | **Newest** | Les plus récemment créés en premier. |
 | **Oldest** | Les plus anciens en premier. |
 | **De A à Z** et **De Z à A** | Par nom. |
+| **Le plus de messages** et **Le moins de messages** | Selon le nombre de messages dans le chat, branches comprises. |
+
+Chaque ligne affiche son nombre de messages après son ancienneté. Un chat avec des branches ne compte qu'une fois les messages qu'il partage avec elles, et une ligne repliée affiche le total du chat et de toutes ses branches. Le tri que tu choisis te suit sur tes autres appareils.
 
 La liste affiche d'abord 40 chats, puis ajoute les 40 suivants quand tu fais défiler vers la fin.
 

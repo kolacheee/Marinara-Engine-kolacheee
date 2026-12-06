@@ -116,7 +116,7 @@ Marinara 把每个请求作为消息列表发送到服务器的聊天补全端�
 | **自建服务器采样器** | 见下文 | 每项默认关闭，需要手动打开开关。 |
 | **自定义参数** | 任意 | 用原始 JSON 填写其他参数。 |
 
-使用自定义端点或电脑、网络上的服务器时，**自建服务器采样器** 位于 **高级参数** 中（聊天的高级参数，或模型的 **聊天默认值**）。其中有 **重复惩罚**（`repetition_penalty`）、**重复惩罚范围**（`repetition_penalty_range`）、**DRY 倍率**、**DRY 底数**、**DRY 允许长度**（`dry_multiplier`, `dry_base`, `dry_allowed_length`）、**XTC 阈值** 和 **XTC 概率**（`xtc_threshold`, `xtc_probability`）、**Typical P**(`typical_p`)、**Mirostat 模式**、**Mirostat tau** 和 **Mirostat eta**（`mirostat`, `mirostat_tau`, `mirostat_eta`），以及 **平滑系数**（`smoothing_factor`）。服务器会忽略不认识的键，而且各服务器对某些采样器的命名不同：llama.cpp 接受 `repeat_penalty` 和 `repeat_last_n`，KoboldCpp 接受 `rep_pen` 和 `rep_pen_range`，TabbyAPI 和 text-generation-webui 接受 `mirostat_mode`。把这些名称填到 **自定义参数** 里：
+使用自己的服务器时，无论是在电脑、本地网络还是互联网上（租用的 GPU 或隧道），**自建服务器采样器** 都位于 **高级参数** 中（聊天的高级参数，或模型的 **聊天默认值**）。OpenRouter、DeepSeek、Chutes 等已知在线服务不会显示这一项。其中有 **重复惩罚**（`repetition_penalty`）、**重复惩罚范围**（`repetition_penalty_range`）、**DRY 倍率**、**DRY 底数**、**DRY 允许长度**（`dry_multiplier`, `dry_base`, `dry_allowed_length`）、**XTC 阈值** 和 **XTC 概率**（`xtc_threshold`, `xtc_probability`）、**Typical P**(`typical_p`)、**Mirostat 模式**、**Mirostat tau** 和 **Mirostat eta**（`mirostat`, `mirostat_tau`, `mirostat_eta`），以及 **平滑系数**（`smoothing_factor`）。服务器会忽略不认识的键，而且各服务器对某些采样器的命名不同：llama.cpp 接受 `repeat_penalty` 和 `repeat_last_n`，KoboldCpp 接受 `rep_pen` 和 `rep_pen_range`，TabbyAPI 和 text-generation-webui 接受 `mirostat_mode`。把这些名称填到 **自定义参数** 里：
 
 ```json
 { "repeat_penalty": 1.1, "repeat_last_n": 256 }

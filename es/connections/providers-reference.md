@@ -92,9 +92,12 @@ Un agregador es un servicio en el que una sola clave da acceso a modelos de much
 | Claude | Prompt de sistema (en dos partes si hay resumen, para que uno nuevo mantenga en caché lo anterior a **Past Events**), historial hasta **Profundidad de caché** y último mensaje | 5 minutos, o 1 hora con **Caché de tokens extendida (1 hora)** |
 | Qwen | El prompt del sistema y el historial del chat hasta **Cache depth** | 5 minutos |
 | Gemini | El prompt del sistema | 5 minutos |
-| GPT, DeepSeek, Grok, Kimi y otros | El servicio guarda en caché por su cuenta, con el interruptor activado o desactivado | Lo establece el servicio |
+| GPT-5.6 y posteriores | El prompt del sistema, el historial del chat hasta puntos fijos cada 10 mensajes que estén al menos a **Profundidad de caché** mensajes del final, y el mensaje más reciente | 30 minutos |
+| GPT anteriores, DeepSeek, Grok, Kimi y otros | El servicio guarda en caché por su cuenta, con el interruptor activado o desactivado | Lo establece el servicio |
 
 Marinara también pide a OpenRouter que mantenga cada chat en un mismo backend, para que la caché de tu último mensaje siga ahí. Esto también funciona con el interruptor desactivado. **Preferred provider** fija el backend en su lugar.
+
+Cuando OpenAI ejecuta directamente GPT-5.6 o posterior, el historial del chat se mantiene en caché. Cuando lo ejecuta Google Vertex, un mensaje nuevo solo lee el prompt del sistema de la caché, y solo un prompt que se vuelve a enviar sin cambios se lee completo de ella. No se han probado otros servicios a los que OpenRouter envía solicitudes a GPT, como Azure y Amazon Bedrock. Para que OpenRouter pruebe primero con OpenAI, establece el **Proveedor preferido** del modelo en `openai`. Cuando OpenAI no puede aceptar una solicitud, OpenRouter puede enviarla a otro servicio, y ese mensaje vuelve a leer el historial del chat sin la caché.
 
 La caché ahorra más cuando el inicio del prompt se mantiene igual entre mensajes. Consulta [Caché de prompts](../prompts/conditional-prompts.md#prompt-caching).
 

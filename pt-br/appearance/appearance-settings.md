@@ -83,7 +83,9 @@ No celular, com os tamanhos maiores, as telas abrem espaço para o texto maior. 
 
 ## Layout
 
-- **Largura da barra lateral no computador** define a largura das duas barras laterais no computador. **Redefinir a largura** restaura o valor. O celular mantém o próprio layout.
+- **Largura da barra lateral no computador** define a largura das duas barras laterais no computador. Você também pode arrastar a borda interna de uma barra lateral ou colocar o foco nessa borda e pressionar as teclas de seta. Clique duas vezes na borda ou pressione **Redefinir a largura** para voltar à largura padrão. Esta configuração vale só para este dispositivo. O celular mantém o próprio layout.
+- **Mostrar quando os chats foram usados pela última vez** mostra o horário no fim de cada linha da lista de chats. Vem ativado por padrão.
+- **Mostrar contagem de mensagens** mostra quantas mensagens cada chat tem no fim da linha dele na lista de chats. Vem ativado por padrão.
 - **Mostrar barra de status do Android** mostra a barra de status do celular no aplicativo para Android.
 
 ## Efeitos
