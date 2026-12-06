@@ -84,7 +84,7 @@ No celular, com os tamanhos maiores, as telas abrem espaço para o texto maior. 
 ## Layout
 
 - **Largura da barra lateral no computador** define a largura das duas barras laterais no computador. Você também pode arrastar a borda interna de uma barra lateral ou colocar o foco nessa borda e pressionar as teclas de seta. Clique duas vezes na borda ou pressione **Redefinir a largura** para voltar à largura padrão. Esta configuração vale só para este dispositivo. O celular mantém o próprio layout.
-- **Lado da Biblioteca** encaixa a barra lateral com **Chats** e **Biblioteca** à **Direita** (o padrão) ou à **Esquerda** da janela no computador. À esquerda, o botão **Biblioteca** passa para a esquerda da barra superior, ao lado do logo, e a borda da barra lateral e sua alça de redimensionamento acompanham a mudança. Celulares e tablets mantêm o próprio layout.
+- **Lado da Biblioteca** encaixa a barra lateral com **Chats** e **Biblioteca** à **Direita** (o padrão) ou à **Esquerda** da janela. À esquerda, o botão **Biblioteca** passa para a esquerda da barra superior, ao lado do logo, e a borda da barra lateral e sua alça de redimensionamento acompanham a mudança. No celular ou em um tablet na vertical, o botão **Biblioteca** fica ao lado do logo e a barra lateral desliza da esquerda para dentro da tela. **Configurações do chat** continua à direita.
 - **Mostrar quando os chats foram usados pela última vez** mostra o horário no fim de cada linha da lista de chats. Vem ativado por padrão.
 - **Mostrar contagem de mensagens** mostra quantas mensagens cada chat tem no fim da linha dele na lista de chats. Vem ativado por padrão.
 - **Mostrar barra de status do Android** mostra a barra de status do celular no aplicativo para Android.
