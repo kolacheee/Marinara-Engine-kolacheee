@@ -1,0 +1,30 @@
+{
+  "ui.cards.wardrobe.defaultHint": {
+    "old": "The default outfit: worn when a chat picks no outfit. It adds to Appearance quietly, without the reminder a picked outfit gets.",
+    "new": "The default outfit: what a chat wears when it picks none. It joins Appearance quietly, with no reminder after the history, and a transformation with its own text takes it off. Pick it by name in a chat to wear it as a full outfit, reminder included."
+  },
+  "ui.cards.wardrobe.imagesHelpOutfit": {
+    "old": "While a chat wears this outfit, these pictures go with the avatar or Character Sheet. They need Send avatar references on. Reference pictures go to picks who sees them. Up to 4 images, 5 MB each. PNG, JPEG, or WebP.",
+    "new": "While a chat wears this outfit, the pictures marked as references go with the avatar or Character Sheet. They need Send avatar references on. The \"Reference pictures go to\" setting picks who sees them. Up to 4 images, 5 MB each. PNG, JPEG, or WebP."
+  },
+  "ui.cards.wardrobe.imagesHelpTransformation": {
+    "old": "While a chat has this transformation on, the first picture replaces the avatar or Character Sheet. The others go after it. They need Send avatar references on. Reference pictures go to picks who sees them. Up to 4 images, 5 MB each. PNG, JPEG, or WebP.",
+    "new": "While a chat has this transformation on, its first reference picture replaces the avatar or Character Sheet for image generation. The others go after it. They need Send avatar references on. The \"Reference pictures go to\" setting picks who sees them. Up to 4 images, 5 MB each. PNG, JPEG, or WebP."
+  },
+  "ui.cards.wardrobe.spritesHint": {
+    "old": "While a chat wears this, the chat shows this folder's sprites first. Make folders on the Images tab, under Sprites.",
+    "new": "While a chat wears this, the chat shows this folder's sprites first, expressions and full-body alike: an expressions folder and a full-body folder with the same name go together. Make folders on the Images tab, under Sprites."
+  },
+  "ui.characters.charactereditor.changedElsewhereKeptYourEdits": {
+    "old": "This character changed while you were editing. Where you changed the same field, your unsaved version was kept.",
+    "new": "This character changed while you were editing, and the fields you changed kept your version."
+  },
+  "ui.chatSettings.wardrobe.help": {
+    "old": "What each character wears in this chat: one transformation (Form) and one outfit. Saved to the chat and used from the next reply. Nothing picked means the card as written, or its default outfit. A transformation with its own text takes the default outfit off; pick an outfit to wear one over it.",
+    "new": "What each character wears in this chat: one transformation (Form) and one outfit. Saved to the chat and used from the next reply. Nothing picked means the card as written, or its default outfit. A transformation with its own text takes the default outfit off; pick an outfit by name, the default included, to wear it over the transformation with its reminder."
+  },
+  "ui.connections.connectioneditor.onOpenrouterAddsCacheControlForModelsThatSupportExplicitCaching": {
+    "old": "On OpenRouter, Claude and Qwen models cache the system prompt and the chat history up to the cache depth, and Gemini models cache the system prompt. Other models cache on their own. The one-hour cache applies to Claude only, and cache writes can cost more than regular input.",
+    "new": "On OpenRouter, Claude and Qwen models cache the system prompt and the chat history up to the cache depth, GPT-5.6 and later cache them at fixed points in the history, and Gemini models cache the system prompt. Other models cache on their own. The one-hour cache applies to Claude only, and cache writes can cost more than regular input."
+  }
+}
