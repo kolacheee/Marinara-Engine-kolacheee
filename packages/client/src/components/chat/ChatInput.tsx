@@ -372,11 +372,23 @@ export const ChatInput = memo(function ChatInput({
       mode: mode === "roleplay" ? "roleplay" : "conversation",
       names,
       sendHint: mode === "roleplay" && rpSendHintShown,
+      enterSends: overhaulComposer && hasKeyboard && enterToSendRP,
       mod: isApplePlatform() ? "⌘" : "Ctrl",
       narrow: placeholderFit !== "wide" || isMobileComposerViewport,
       tight: placeholderFit === "tight",
     });
-  }, [activeCharacterNames, activeChatId, isMobileComposerViewport, mode, placeholderFit, rpSendHintShown, t]);
+  }, [
+    activeCharacterNames,
+    activeChatId,
+    enterToSendRP,
+    hasKeyboard,
+    isMobileComposerViewport,
+    mode,
+    overhaulComposer,
+    placeholderFit,
+    rpSendHintShown,
+    t,
+  ]);
   // A theme can set its own text with --mari-composer-placeholder (hooks/use-themed-placeholder.ts).
   const themedPlaceholder = useThemedPlaceholder("roleplay", inputPlaceholder);
   const { generate } = useGenerate();

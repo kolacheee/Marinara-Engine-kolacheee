@@ -524,6 +524,7 @@ export function ConversationInput({
       mode: "conversation",
       names,
       sendHint: overhaulComposer && hasKeyboard && !enterToSendConvo,
+      enterSends: overhaulComposer && hasKeyboard && enterToSendConvo,
       mod: isApplePlatform() ? "⌘" : "Ctrl",
       narrow: placeholderFit !== "wide" || isMobileComposerViewport,
       tight: placeholderFit === "tight",
