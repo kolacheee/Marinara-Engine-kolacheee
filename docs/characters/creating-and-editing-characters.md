@@ -40,7 +40,7 @@ The top of the page holds the parts you use most:
   - **Export character**. See [Importing and Exporting Character Cards](import-export.md).
   - **Update from card file…**. See [Update a character you already have](import-export.md#update-a-character-you-already-have).
   - **Move to Personas**, which files this same card under your personas. See [Move a card between Characters and Personas](personas.md#move-a-card-between-characters-and-personas).
-  - **Import character as persona**, which copies this card into a new persona. See [Personas](personas.md).
+  - **Copy to Personas**, which copies this card into a new persona. See [Personas](personas.md).
   - **Duplicate character**, which makes a copy with the character's sprites and opens it.
   - **Delete character**.
 

@@ -5306,12 +5306,10 @@ test("Character and persona sheets persist an explicit reference choice and fall
     await sheetDialog.getByRole("button", { name: "Cancel", exact: true }).click();
 
     await openImagesSubsection(editor, "Gallery");
-    await expect(
-      editor.getByText(
-        "Use the Select button above to enter batch editing mode and apply an action to multiple entries at once.",
-      ),
-    ).toBeVisible();
-    await editor.getByRole("button", { name: "Select All", exact: true }).click();
+    // One way in (panel 7 p10-13): Select images, then Select all inside selection.
+    await expect(editor.getByRole("button", { name: "Select all", exact: true })).toHaveCount(0);
+    await editor.getByRole("button", { name: "Select images", exact: true }).click();
+    await editor.getByRole("button", { name: "Select all", exact: true }).click();
     await expect(editor.getByText("1 selected", { exact: true })).toBeVisible();
     await expect(editor.getByRole("button", { name: "Toggle image selection" })).toHaveAttribute(
       "aria-pressed",
@@ -5357,8 +5355,8 @@ test("Character and persona sheets persist an explicit reference choice and fall
     await sheetDialog.getByRole("button", { name: "Cancel", exact: true }).click();
     await openImagesSubsection(personaEditor, "Gallery");
     await expect(personaEditor.getByRole("button", { name: "Select images", exact: true })).toBeVisible();
-    await expect(personaEditor.getByRole("button", { name: "Select All", exact: true })).toBeVisible();
-    await personaEditor.getByRole("button", { name: "Select All", exact: true }).click();
+    await personaEditor.getByRole("button", { name: "Select images", exact: true }).click();
+    await personaEditor.getByRole("button", { name: "Select all", exact: true }).click();
     await expect(personaEditor.getByText("1 selected", { exact: true })).toBeVisible();
     await expect(personaEditor.getByRole("button", { name: "Download selected" })).toBeVisible();
     await expect(personaEditor.getByRole("button", { name: "Delete selected" })).toBeVisible();
