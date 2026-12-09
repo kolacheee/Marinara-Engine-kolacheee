@@ -3,6 +3,7 @@ import { VersionDiffText } from "../cards/VersionDiffText";
 import { defaultAvatarCropFor, focusAvatarCrop } from "../../lib/avatar-default-crop";
 import { cardGalleryTileSrc } from "../../lib/card-gallery-tile-src";
 import { Images as VersionImagesIcon } from "lucide-react";
+import { ImageGenerateIcon } from "../ui/image-generate-icon";
 import { CardProseSectionHeader as SectionHeader, CardProseTextarea as TextareaTab } from "../cards/CardProse";
 import { useLocalizedUiText } from "../../localization/use-localized-ui-text";
 import { CARD_IMAGES_SUBSECTIONS, CardImagesTab, SelfieInstructionsField } from "../cards/CardImagesTab";
@@ -1906,7 +1907,7 @@ export function CharacterEditor() {
               title={localizeUi("ui.overhaul.generate", { defaultValue: "Generate" })}
               onClick={() => setAvatarGeneratorOpen(true)}
             >
-              <Sparkles size={12} aria-hidden="true" />
+              <ImageGenerateIcon size={12} aria-hidden="true" />
               {localizeUi("ui.overhaul.generate", { defaultValue: "Generate" })}
             </button>
           ) : null}
@@ -5095,7 +5096,7 @@ function CharacterSheetSection({
               disabled={pending}
               className="mari-editor-action mari-editor-action--primary inline-flex w-full justify-center disabled:cursor-wait disabled:opacity-60"
             >
-              <Wand2 size="0.875rem" />
+              <ImageGenerateIcon size="0.875rem" />
               {localizeUi("ui.characters.charactersheet.createWithAi")}
             </button>
 
@@ -5411,7 +5412,7 @@ function CharacterGalleryTab({
               onClick={onCreateCharacterSheet}
               className="mari-editor-action mari-editor-action--primary inline-flex max-sm:w-full max-sm:justify-center"
             >
-              <Wand2 size="0.875rem" />
+              <ImageGenerateIcon size="0.875rem" />
               {localizeUi("ui.characters.charactersheet.createWithAi")}
             </button>
           </div>
@@ -7094,7 +7095,7 @@ function SpritesTab({
                 title={spriteGenerationUnavailable ? spriteGenerationReason : undefined}
                 onClick={() => openSpriteGenerator(spriteGenKey, spriteGenProps)}
               >
-                <Wand2 size={14} />
+                <ImageGenerateIcon size={14} />
                 {localizeUi("ui.characters.spritestab.generateSprite")}
               </button>
             </div>
