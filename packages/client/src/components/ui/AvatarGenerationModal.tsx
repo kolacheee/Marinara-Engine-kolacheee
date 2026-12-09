@@ -8,11 +8,11 @@ import {
   PencilLine,
   RotateCcw,
   Sticker,
-  Wand2,
   X,
   ZoomIn,
 } from "lucide-react";
 import { toast } from "sonner";
+import { ImageGenerateIcon } from "./image-generate-icon";
 import { useConnections, useImageReferencePictureLimit } from "../../hooks/use-connections";
 import { useCharacterGalleryImages, usePersonaGalleryImages } from "../../hooks/use-characters";
 import { useUIStore } from "../../stores/ui.store";
@@ -849,7 +849,7 @@ export function AvatarGenerationModal({
                 }
                 className={generatedAvatar ? SHEET_BUTTON_SECONDARY : SHEET_BUTTON_PRIMARY}
               >
-                {generating ? <Spinner size="sm" /> : <Wand2 size="0.875rem" />}
+                {generating ? <Spinner size="sm" /> : <ImageGenerateIcon size="0.875rem" />}
                 {generatedAvatar
                   ? localizeUi("ui.agents.secretplotpanel.regenerate")
                   : localizeUi("ui.characters.characterclipcard.generate")}
@@ -860,7 +860,8 @@ export function AvatarGenerationModal({
                 disabled={generating || saving}
                 className={SHEET_BUTTON_QUIET}
               >
-                {localizeUi("chat.delete.dialog.cancel")}
+                {/* A finished picture is kept in the gallery already, so leaving cancels nothing (p10-11). */}
+                {localizeUi(generatedAvatar && savedImageId ? "common.close" : "chat.delete.dialog.cancel")}
               </button>
             </>
           )
@@ -1123,6 +1124,8 @@ export function AvatarGenerationModal({
                     className={cn(
                       "relative overflow-hidden rounded-xl bg-[var(--secondary)] ring-1 ring-[var(--border)]",
                       isWide ? "aspect-video" : "aspect-square",
+                      // A short wide box still fits the wait's spinner, line and Stop button.
+                      generating && "min-h-[11rem]",
                     )}
                   >
                     {generating && (
@@ -1130,7 +1133,12 @@ export function AvatarGenerationModal({
                       <div
                         role="status"
                         data-avatar-generation-wait=""
-                        className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-2 bg-[var(--secondary)]/90 p-3 text-center"
+                        className={cn(
+                          "absolute inset-0 z-10 flex flex-col items-center justify-center gap-2 p-3 text-center",
+                          // Over an earlier picture the wait stays see-through; over the empty box it is solid, so
+                          // nothing behind it shows through its text (panel 7 p10-03).
+                          previewSrc ? "bg-[var(--secondary)]/90" : "bg-[var(--secondary)]",
+                        )}
                       >
                         <Spinner size="lg" className="text-[var(--primary)]" />
                         <p className="text-[0.6875rem] text-[var(--muted-foreground)] max-sm:text-[13px]">
@@ -1175,7 +1183,7 @@ export function AvatarGenerationModal({
                           <ZoomIn size="0.875rem" />
                         </span>
                       </button>
-                    ) : (
+                    ) : generating ? null : (
                       <div className="flex h-full w-full flex-col items-center justify-center gap-2 text-[var(--muted-foreground)]">
                         <ImagePlus size="1.75rem" />
                         <span className="text-xs">{localizeUi("ui.ui.avatargenerationmodal.noPreviewYet")}</span>

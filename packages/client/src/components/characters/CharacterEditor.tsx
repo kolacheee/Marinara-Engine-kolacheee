@@ -3,6 +3,7 @@ import { VersionDiffText } from "../cards/VersionDiffText";
 import { defaultAvatarCropFor, focusAvatarCrop } from "../../lib/avatar-default-crop";
 import { cardGalleryTileSrc } from "../../lib/card-gallery-tile-src";
 import { Images as VersionImagesIcon } from "lucide-react";
+import { ImageGenerateIcon } from "../ui/image-generate-icon";
 import { CardProseSectionHeader as SectionHeader, CardProseTextarea as TextareaTab } from "../cards/CardProse";
 import { useLocalizedUiText } from "../../localization/use-localized-ui-text";
 import { CARD_IMAGES_SUBSECTIONS, CardImagesTab, SelfieInstructionsField } from "../cards/CardImagesTab";
@@ -1906,7 +1907,7 @@ export function CharacterEditor() {
               title={localizeUi("ui.overhaul.generate", { defaultValue: "Generate" })}
               onClick={() => setAvatarGeneratorOpen(true)}
             >
-              <Sparkles size={12} aria-hidden="true" />
+              <ImageGenerateIcon size={12} aria-hidden="true" />
               {localizeUi("ui.overhaul.generate", { defaultValue: "Generate" })}
             </button>
           ) : null}
@@ -3391,6 +3392,10 @@ function MetadataTab({
   const { data: allCharacters } = useAllCharacterCatalog(tagCatalogRequested);
   const tagListboxId = useId();
   const talkativenessId = useId();
+  // A card saved without one (an import or an older Mari card) reads as the schema default, not "NaN%".
+  const rawTalkativeness = formData.extensions.talkativeness as number | null | undefined;
+  const talkativeness =
+    typeof rawTalkativeness === "number" && Number.isFinite(rawTalkativeness) ? rawTalkativeness : 0.5;
   const tagSuggestionsContainerRef = useRef<HTMLDivElement>(null);
   const tagSuggestionRefs = useRef<Array<HTMLButtonElement | null>>([]);
   const existingTagCounts = useMemo(() => {
@@ -3579,13 +3584,13 @@ function MetadataTab({
             min={0}
             max={1}
             step={0.05}
-            aria-valuetext={`${Math.round(formData.extensions.talkativeness * 100)}%`}
-            value={formData.extensions.talkativeness}
+            aria-valuetext={`${Math.round(talkativeness * 100)}%`}
+            value={talkativeness}
             onChange={(e) => updateExtension("talkativeness", parseFloat(e.target.value))}
             className="w-full accent-[var(--primary)]"
           />
           <span className="text-[0.625rem] text-[var(--muted-foreground)]" aria-hidden="true">
-            {Math.round(formData.extensions.talkativeness * 100)}%
+            {Math.round(talkativeness * 100)}%
           </span>
         </div>
         {/* The whole row, so a revision's details read in full instead of cut beside Talkativeness (panel 4 #49). */}
@@ -5097,7 +5102,7 @@ function CharacterSheetSection({
               disabled={pending}
               className="mari-editor-action mari-editor-action--primary inline-flex w-full justify-center disabled:cursor-wait disabled:opacity-60"
             >
-              <Wand2 size="0.875rem" />
+              <ImageGenerateIcon size="0.875rem" />
               {localizeUi("ui.characters.charactersheet.createWithAi")}
             </button>
 
@@ -5376,18 +5381,18 @@ function CharacterGalleryTab({
                 {selectingImages ? <X size="0.875rem" /> : <Check size="0.875rem" />}
                 {localizeUi(selectingImages ? "ui.gallery.batch.cancel" : "ui.gallery.batch.selectImages")}
               </button>
-              <button
-                type="button"
-                disabled={!images?.length}
-                onClick={() => {
-                  setSelectingImages(true);
-                  setSelectedImageIds(new Set(displayedImages.map((image) => image.id)));
-                }}
-                className="mari-editor-action inline-flex disabled:cursor-not-allowed disabled:opacity-50"
-              >
-                <Check size="0.875rem" />
-                {localizeUi("ui.gallery.batch.selectAll")}
-              </button>
+              {/* One way in: Select images; Select all only once selecting (panel 7 p10-13). */}
+              {selectingImages ? (
+                <button
+                  type="button"
+                  disabled={!images?.length}
+                  onClick={() => setSelectedImageIds(new Set(displayedImages.map((image) => image.id)))}
+                  className="mari-editor-action inline-flex disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                  <Check size="0.875rem" />
+                  {localizeUi("ui.gallery.batch.selectAll")}
+                </button>
+              ) : null}
               {selectingImages ? (
                 <span className="text-xs font-semibold text-[var(--muted-foreground)]">
                   {localizeUi("ui.gallery.batch.selected", { count: selectedImages.length })}
@@ -5413,14 +5418,10 @@ function CharacterGalleryTab({
               onClick={onCreateCharacterSheet}
               className="mari-editor-action mari-editor-action--primary inline-flex max-sm:w-full max-sm:justify-center"
             >
-              <Wand2 size="0.875rem" />
+              <ImageGenerateIcon size="0.875rem" />
               {localizeUi("ui.characters.charactersheet.createWithAi")}
             </button>
           </div>
-
-          <p className="rounded-lg bg-[var(--secondary)] px-3 py-2 text-xs leading-relaxed text-[var(--muted-foreground)] ring-1 ring-[var(--border)]">
-            {localizeUi("ui.gallery.batch.hint")}
-          </p>
 
           <ImageUploadDropzone
             label={localizeUi("ui.characters.charactergallerytab.uploadCharacterImages")}
@@ -7100,7 +7101,7 @@ function SpritesTab({
                 title={spriteGenerationUnavailable ? spriteGenerationReason : undefined}
                 onClick={() => openSpriteGenerator(spriteGenKey, spriteGenProps)}
               >
-                <Wand2 size={14} />
+                <ImageGenerateIcon size={14} />
                 {localizeUi("ui.characters.spritestab.generateSprite")}
               </button>
             </div>

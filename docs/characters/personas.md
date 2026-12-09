@@ -53,7 +53,7 @@ The Persona Editor opens as a page in its own tab. The path at the top reads **L
 
 - **Save**. It reads **Saved** when there is nothing to save, and **Unsaved changes** with a **Save** button after you change something. <kbd>Ctrl</kbd>+<kbd>S</kbd> (<kbd>Cmd</kbd>+<kbd>S</kbd> on a Mac) saves too. **Save** keeps the persona's version number.
 - **Save version**. The arrow beside **Save** opens **Save** and **Save version**, which raises the version number one step (1.0 → 1.1), as in the [Character Editor](creating-and-editing-characters.md). <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd> (<kbd>Shift</kbd>+<kbd>Cmd</kbd>+<kbd>S</kbd> on a Mac) does the same.
-- The **⋯** (**More actions**) menu, with **Ask Professor Mari**, **Export persona**, **Move to Characters**, **Add persona as character**, **Duplicate persona** and **Delete persona**.
+- The **⋯** (**More actions**) menu, with **Ask Professor Mari**, **Export persona**, **Move to Characters**, **Copy to Characters**, **Duplicate persona** and **Delete persona**.
 
 On the left are the avatar (**Add a picture** and **Upload**; with an image-generation connection set up, a wand button generates one too), a title or comment field for a short label such as `Modern AU version`, tags, **Ask Professor Mari** and **Help me fill this**.
 
@@ -71,7 +71,7 @@ The persona editor works like the [Character Editor](creating-and-editing-charac
 | **Card**                             | See [Card](#card) below.                                                                                                                                                                                                                                                                                                                                 |
 | **Conversation profile**             | Fields used in Conversation mode only. See [Conversation Mode Profiles](../conversation/profiles.md).                                                                                                                                                                                                                                                    |
 | **Lorebook**                         | Attach lorebook entries that activate when this persona is in the chat. See [Lorebooks Overview](../lorebooks/overview.md).                                                                                                                                                                                                                              |
-| **Images**                           | **Character Sheet**, **Sprites** (standing art for Game and Roleplay, with **Facial Expressions**, **Full-body**, **Clips** and **Upload Folder**) and **Gallery** (reference images and videos, with **Upload Persona Images** and **Upload Persona Videos**). See [Character Sprites](sprites.md) and [Character and Persona Galleries](galleries.md). |
+| **Images**                           | **Character Sheet**, **Sprites** (standing art for Game and Roleplay, with **Facial Expressions**, **Full-body**, **Clips** and **Upload Folder**) and **Gallery** (reference images and videos, with **Upload persona images** and **Upload persona videos**). See [Character Sprites](sprites.md) and [Character and Persona Galleries](galleries.md). |
 | **Colors**                           | Name, dialogue and message box colors. See [Character Colors and Roleplay Stats](colors-and-stats.md).                                                                                                                                                                                                                                                   |
 | **Roleplay stats** and **Game Mode** | Status bars, RPG attributes and Game Mode blocks. See [Roleplay stats and Game Mode](#roleplay-stats-and-game-mode) below.                                                                                                                                                                                                                               |
 
@@ -151,11 +151,11 @@ To delete, click **Delete** on a row or **Delete persona** in the editor, then c
   and message history in that chat stay with it.
 - A Game keeps its player after a move. A new Game player still has to come from your personas.
 
-To keep the card and make an independent copy in the other library instead, use **Add persona as character** or **Import character as persona**.
+To keep the card and make an independent copy in the other library instead, use **Copy to Characters** or **Copy to Personas**.
 
 ## Add a persona as a character
 
-**Add persona as character** in the editor's **⋯** menu creates a new card in your characters. It copies the name, description, personality, scenario, backstory, appearance, tags, creator, version and avatar. The persona stays as it was. To edit the new card, see [Creating and Editing Characters](creating-and-editing-characters.md).
+**Copy to Characters** in the editor's **⋯** menu creates a new card in your characters. It copies the name, description, personality, scenario, backstory, appearance, tags, creator, version and avatar. The persona stays as it was. To edit the new card, see [Creating and Editing Characters](creating-and-editing-characters.md).
 
 ## Related guides
 
