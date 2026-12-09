@@ -13,7 +13,7 @@ Marinara가 파일 종류를 알아서 판별합니다. 두 종류 모두 `.json
 
 1. **Library → Lorebooks**(라이브러리 → 로어북)를 여세요.
 2. 위쪽의 **Browse online**(온라인에서 찾아보기)과 **New lorebook**(새 로어북) 사이에 있는 **Import**(가져오기)를 클릭하세요.
-3. **Import lorebook**(로어북 가져오기) 창에서 **Browse…**(찾아보기…)를 클릭하고 `.json` 파일을 고르세요. 컴퓨터에서는 **Drop files here**(여기에 파일 놓기)라고 적힌 상자 위로 파일을 끌어다 놓아도 됩니다. (클래식 레이아웃에서는 상자에 **Drop one or more lorebook files here or click to browse**(하나 이상의 로어북 파일을 여기에 놓거나 클릭하여 찾아보세요)라고 적혀 있습니다.) 여러 파일을 한 번에 고를 수 있으며, Marinara 파일과 World Info 파일을 섞어도 됩니다.
+3. 파일 선택기가 열리면 `.json` 파일을 고르세요. 페이지 위쪽의 **Import lorebook**(로어북 가져오기) 표시줄에 가져오기 옵션과 결과가 표시됩니다. 옵션을 먼저 바꾸려면 파일 선택기를 취소하고 옵션을 설정한 다음 **Browse…**(찾아보기…)를 클릭하세요. 컴퓨터에서는 **Drop files here**(여기에 파일 놓기)라고 적힌 상자 위로 파일을 끌어다 놓아도 됩니다. (클래식 레이아웃에서는 상자에 **Drop one or more lorebook files here or click to browse**(하나 이상의 로어북 파일을 여기에 놓거나 클릭하여 찾아보세요)라고 적혀 있습니다.) 여러 파일을 한 번에 고를 수 있으며, Marinara 파일과 World Info 파일을 섞어도 됩니다.
 4. 결과가 나올 때까지 기다리세요. 파일마다 초록색 체크와 함께 **Imported lorebook**이 표시되거나, 빨간색 표시와 함께 오류가 나옵니다. 파일이 여러 개면 요약 줄에 성공한 개수와 실패한 개수가 표시됩니다.
 5. **Close**(닫기)를 클릭하세요. 새 로어북이 **Lorebooks** 페이지에 있습니다.
 

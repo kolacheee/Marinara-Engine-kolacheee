@@ -2,7 +2,7 @@
 
 Gałąź to kopia czatu do wybranej wiadomości. Pozwala sprawdzić inny przebieg, a oryginał pozostaje bezpieczny. Ten przewodnik opisuje tworzenie, przełączanie, wyświetlanie, zmianę nazwy, usuwanie, eksport i import gałęzi.
 
-Wszystkie gałęzie jednego czatu są zgrupowane. Na liście czatów czat zachowuje jeden wiersz i pokazuje liczbę gałęzi. Gdy co najmniej jedna gałąź w grupie ma zapisane, z którego czatu powstała, kliknij tę liczbę, żeby rozwinąć drzewo; gałąź bez takiego zapisu znajduje się bezpośrednio pod czatem. Jeśli żadna gałąź w grupie nie ma tego zapisu (starsze lub zaimportowane gałęzie), grupa zostaje w jednym wierszu, a jej gałęzie otwiera się z sekcji **Chat Branches** (gałęzie czatu). Gałąź utworzona z gałęzi jest zagnieżdżona pod nią, więc widać drzewo. Każda gałąź ma nazwę wyświetlaną i czas ostatniej aktywności, więc da się je opisać na przykład jako "przyjazne zakończenie" i "mroczne zakończenie". Nazwa wyświetlana jest niezależna od nazwy czatu. Grupa Game zajmuje jeden wiersz, bo sesje Game to numerowane sesje, a nie gałęzie.
+Wszystkie gałęzie jednego czatu są zgrupowane. Na liście czatów czat zachowuje jeden wiersz i pokazuje liczbę gałęzi. Gdy co najmniej jedna gałąź w grupie ma zapisane, z którego czatu powstała, kliknij tę liczbę, żeby rozwinąć drzewo; gałąź bez takiego zapisu znajduje się bezpośrednio pod czatem. Jeśli żadna gałąź w grupie nie ma tego zapisu (starsze lub zaimportowane gałęzie), grupa zostaje w jednym wierszu, a jej gałęzie otwiera się z sekcji **Gałęzie czatu**. Gałąź utworzona z gałęzi jest zagnieżdżona pod nią, więc widać drzewo. Każda gałąź ma nazwę wyświetlaną i czas ostatniej aktywności, więc da się je opisać na przykład jako "przyjazne zakończenie" i "mroczne zakończenie". Nazwa wyświetlana jest niezależna od nazwy czatu. Grupa Game zajmuje jeden wiersz, bo sesje Game to numerowane sesje, a nie gałęzie.
 
 ## Przycisk Branch from here
 
@@ -24,9 +24,9 @@ Podsumowania dzienne i tygodniowe nie są przenoszone. Podsumowania bieżące, k
 
 Jeśli to nie zadziałało: w czacie sceny przycisk **Branch from here** się nie pojawia. Czaty sceny mają zamiast niego **Clone from here** (klonowanie od tego miejsca). Zobacz [Sceny: odgałęzienie roleplayu](../roleplay/scenes.md).
 
-## Sekcja Chat Branches
+## Sekcja Gałęzie czatu
 
-Otwórz **Ustawienia czatu** i rozwiń sekcję **Chat Branches** pod **Nazwa czatu**. Jej nagłówek pokazuje liczbę gałęzi. Na komputerze możesz wydzielić ją do osobnego okna. Zobacz [Przegląd ustawień czatu](chat-settings.md#popping-a-section-out-into-its-own-window).
+Otwórz **Ustawienia czatu** i rozwiń sekcję **Gałęzie czatu** pod **Nazwa czatu**. Jej nagłówek pokazuje liczbę gałęzi. Na komputerze możesz wydzielić ją do osobnego okna. Zobacz [Przegląd ustawień czatu](chat-settings.md#popping-a-section-out-into-its-own-window).
 
 Sekcja wypisuje wszystkie gałęzie czatu, a oglądana gałąź jest na pierwszym miejscu. Każdy wiersz pokazuje nazwę wyświetlaną i czas ostatniej aktualizacji. Kliknij wiersz, żeby przełączyć się na tę gałąź.
 
@@ -44,7 +44,7 @@ Przyciski nad listą:
 
 Graf pokazuje, w którym miejscu oddzieliła się każda gałąź, czego lista nie potrafi pokazać.
 
-1. Otwórz sekcję **Chat Branches** i kliknij **Branch graph**. Kliknij go ponownie, aby zamknąć graf.
+1. Otwórz sekcję **Gałęzie czatu** i kliknij **Branch graph**. Kliknij go ponownie, aby zamknąć graf.
 
 Graf otwiera się we własnym oknie, które można przenosić i skalować. Na telefonie otwiera się jako wysuwany panel. Każdy czat w grupie ma jeden wiersz, w tej samej kolejności co lista czatów. Wiadomości biegną od lewej do prawej, po jednej kropce na wiadomość.
 
@@ -59,7 +59,7 @@ Graf aktualizuje się po utworzeniu gałęzi, zmianie nazwy lub usunięciu czatu
 
 ### Zmiana nazwy gałęzi
 
-1. W sekcji **Chat Branches** kliknij przycisk z ołówkiem w wierszu gałęzi.
+1. W sekcji **Gałęzie czatu** kliknij przycisk z ołówkiem w wierszu gałęzi.
 2. W oknie **Rename Branch** (zmiana nazwy gałęzi) z komunikatem "Set a display name for this chat branch." wpisz nową nazwę.
 3. Kliknij **Rename** (zmień nazwę).
 
@@ -67,7 +67,7 @@ Pusta albo niezmieniona nazwa jest ignorowana.
 
 ### Usuwanie gałęzi
 
-1. W sekcji **Chat Branches** kliknij przycisk z koszem w wierszu gałęzi.
+1. W sekcji **Gałęzie czatu** kliknij przycisk z koszem w wierszu gałęzi.
 2. W oknie **Delete Branch** (usunięcie gałęzi) z pytaniem "Delete this branch? Messages will be lost." kliknij **Delete** (usuń).
 
 Usuwa to tylko tę gałąź i jej wiadomości. Pozostałe gałęzie zostają.
@@ -76,7 +76,7 @@ Przy co najmniej dwóch gałęziach na dole sekcji pojawia się przycisk **Delet
 
 ### Importowanie pliku jako nowej gałęzi
 
-1. W sekcji **Chat Branches** kliknij **Import**.
+1. W sekcji **Gałęzie czatu** kliknij **Import**.
 2. Wybierz plik `.jsonl` wyeksportowany z aplikacji SillyTavern lub Marinara Engine.
 
 Marinara dodaje go jako nową gałąź w grupie bieżącego czatu, pokazuje komunikat "Imported N messages as a new branch" i przełącza się na nią.
@@ -87,5 +87,5 @@ Ta sekcja jest dla osób, które budują rozwiązania na danych gałęzi.
 
 - Każda gałąź zapisuje swój bezpośredni czat źródłowy i wiadomość, przy której powstało rozwidlenie. Zachowywane jest zarówno ID wiadomości źródłowej, jak i ID jej kopii, więc integracje znajdą granicę rozwidlenia, mimo że skopiowane wiadomości dostają nowe ID.
 - Utworzenie gałęzi z gałęzi zapisuje tę gałąź jako rodzica, a nie pierwotny czat główny.
-- Gdy co najmniej jedna gałąź w grupie ma zapisane źródło, kliknięcie liczby na liście czatów rozwija drzewo. Gałąź o nieznanym źródle znajduje się bezpośrednio pod czatem. Grupa bez żadnego znanego źródła zajmuje jeden wiersz, a do jej gałęzi przechodzi się z sekcji **Chat Branches**.
+- Gdy co najmniej jedna gałąź w grupie ma zapisane źródło, kliknięcie liczby na liście czatów rozwija drzewo. Gałąź o nieznanym źródle znajduje się bezpośrednio pod czatem. Grupa bez żadnego znanego źródła zajmuje jeden wiersz, a do jej gałęzi przechodzi się z sekcji **Gałęzie czatu**.
 - Usunięcie czatu nadrzędnego nie zmienia zapisanego źródła jego dzieci. Usunięcie całej grupy usuwa każdy jej czat.

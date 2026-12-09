@@ -4,16 +4,22 @@
 
 ## 어떤 기억 기능을 써야 하나요?
 
-**Memory Recall**(기억 회상)부터 시작하세요. Marinara가 컴퓨터에서 실행되는 내장 임베딩 모델을 쓸 수 있으므로, 따로 설정하지 않아도 작동합니다. 채팅이 아주 길어지면 요약을 추가하세요.
+**Memory Recall**(기억 회상)부터 시작하세요. **Marinara's own search**(Marinara 자체 검색)가 컴퓨터에서 실행되므로(Lite 빌드와 Android 제외), 따로 설정하지 않아도 작동합니다. 채팅이 아주 길어지면 요약을 추가하세요.
 
 | 기능 | 하는 일 | 작동하는 모드 |
 | --- | --- | --- |
 | **Memory Recall** | 프롬프트에 더 이상 들어가지 않는 이전 메시지에서 방금 한 말과 관련된 부분을 찾아 추가합니다. | 모든 모드 |
 | **Chat Summary**(채팅 요약) | 오래된 메시지를 짧은 줄거리로 바꿔 넣습니다. | Roleplay |
 | **Automatic summarization**(자동 요약) | 하루 단위로 요약한 다음, 한 주 단위로 요약합니다. 항상 켜져 있습니다. | Conversation |
-| **Advanced Memory Recall**(고급 기억 회상) | 현재 기록, 장면 요약, 회상된 발췌를 함께 관리합니다. 선택 기능입니다. | Roleplay와 Game Mode |
+| **Advanced Memory Recall**(고급 기억 회상) | 현재 기록, 장면 요약, 회상된 발췌를 함께 관리합니다. 선택 기능이며 Memory Recall 대신 사용합니다. | Roleplay와 Game Mode |
 
-Memory Recall과 요약은 하는 일이 서로 달라서 함께 켜 둘 수 있습니다. Game Mode에서는 Memory Recall과, 선택 사항으로 Advanced Memory Recall을 쓸 수 있습니다([Game Mode에서 사용하기](#in-game-mode) 참고). Game Mode에는 자체 요약 기능이 없습니다.
+Memory Recall과 요약은 하는 일이 서로 달라서 함께 켜 둘 수 있습니다. Memory Recall과 Advanced Memory Recall은 함께 쓸 수 없으므로 **Chat settings → Memory Recall**(채팅 설정 → 기억 회상)의 **Memory**(기억)에서 **Off**(꺼짐), **Simple**(단순), **Advanced**(고급) 중 하나를 고릅니다.
+
+- **Simple**은 Memory Recall입니다. 관련된 이전 메시지를 회상해 프롬프트에 추가합니다.
+- **Advanced**는 Advanced Memory Recall입니다. 긴 롤플레이를 위해 기억을 만들고 갱신합니다. Roleplay와 Game Mode에서만 표시됩니다. Conversation 채팅에는 **Off**와 **Simple**이 있습니다.
+- **Off**는 아무것도 회상하지 않습니다.
+
+전환해도 각 모드가 준비한 기억은 유지됩니다. Game Mode에서는 Memory Recall과, 선택 사항으로 Advanced Memory Recall을 쓸 수 있습니다([Game Mode에서 사용하기](#in-game-mode) 참고). Game Mode에는 자체 요약 기능이 없습니다.
 
 ## Memory Recall
 
@@ -23,15 +29,15 @@ Memory Recall은 임베딩을 사용합니다. 임베딩은 메시지의 의미�
 
 1. 채팅을 열고 **Chat settings**(채팅 설정)를 클릭하세요.
 2. **Memory Recall** 섹션을 찾으세요.
-3. **Enable Memory Recall**(이전 기억 불러오기)을 켜세요.
+3. **Memory**를 **Simple**로 설정하세요.
 
-이 설정은 채팅마다 따로 저장됩니다. Conversation 채팅과, 장면이 활성화되어 있는 Roleplay 또는 Game 채팅에서는 처음부터 켜져 있습니다. 그 밖의 채팅에서는 처음에 꺼져 있습니다. 끄면 회상은 멈추지만 저장된 기억은 지워지지 않습니다.
+이 설정은 채팅마다 따로 저장됩니다. Conversation 채팅과, 장면이 활성화되어 있는 Roleplay 또는 Game 채팅에서는 처음에 **Simple**로 설정됩니다. 그 밖의 채팅에서는 처음에 **Off**로 설정됩니다. **Off**는 회상을 멈추지만 저장된 기억은 지우지 않습니다.
 
-작동하지 않는 경우: Memory Recall에는 임베딩 소스가 필요합니다(다음 섹션). 아무것도 설정하지 않으면 Marinara가 내장 임베딩 모델을 사용하므로, 대부분은 그 섹션을 건너뛰어도 됩니다. **Memory Recall**이 보이기는 하는지 확인하세요. Marinara Lite라고 부르는 일부 컨테이너 빌드에서는 이 기능이 완전히 꺼져 있습니다.
+작동하지 않는 경우: Memory Recall에는 임베딩 소스가 필요합니다(다음 섹션). 아무것도 설정하지 않으면 Marinara가 **Marinara's own search**를 사용하므로, 대부분은 그 섹션을 건너뛰어도 됩니다. **Memory Recall**이 보이기는 하는지 확인하세요. Marinara Lite라고 부르는 일부 컨테이너 빌드에서는 이 기능이 완전히 꺼져 있습니다.
 
 ### 임베딩 소스 설정하기(선택 사항)
 
-Memory Recall에는 지문을 만드는 모델이 필요합니다. 아무것도 설정하지 않으면 Marinara는 내장 임베딩 모델(아래 참고)을 사용하며, 대부분은 이것으로 충분합니다. 대신 서비스를 사용하려면 채팅 설정이 아니라 계정에서 설정하세요.
+Memory Recall에는 지문을 만드는 모델이 필요합니다. 아무것도 설정하지 않으면 Marinara는 **Marinara's own search**(아래 참고)를 사용하며, 대부분은 이것으로 충분합니다. 대신 서비스를 사용하려면 채팅 설정이 아니라 계정에서 설정하세요.
 
 시작하기 전에: 임베딩을 제공하는 계정이 필요합니다. [AI 제공자에 연결하기](../connections/connecting-to-a-provider.md)를 참고하세요.
 
@@ -45,7 +51,7 @@ Memory Recall에는 지문을 만드는 모델이 필요합니다. 아무것도 
 
 어디서나 소스 하나를 쓰려면 **Connections**의 **Jobs**(작업) 페이지(**Main model**(메인 모델) 아래의 **Jobs ›**(작업 ›))에서 **Embeddings**(임베딩) 작업에 사용할 소스를 고르세요. 자체 임베딩 모델이 없는 계정은 그 소스를 사용합니다. 계정에 직접 설정한 값이 계속 우선합니다.
 
-임베딩 계정도 **Embeddings** 기본값도 없으면 Marinara는 내장 임베딩 모델로 대체합니다. 이 모델은 한 번만 다운로드하며, API 키 없이 컴퓨터에서 실행됩니다. [Sidecar 설정](../connections/local-model.md)을 참고하세요.
+임베딩 계정도 **Embeddings** 기본값도 없으면 Marinara는 **Marinara's own search**로 대체합니다. 처음 필요할 때 한 번 다운로드하는 작은 모델이며, API 키 없이 컴퓨터에서 실행됩니다. Lite 빌드나 Android에서는 실행되지 않습니다. 특히 영어 이외의 언어에서 더 나은 결과를 얻으려면 **Library → Connections → On this device → Embeddings**(라이브러리 → 연결 → 이 기기 → 임베딩)에서 내장 임베딩 모델을 다운로드하세요. 이 모델은 [Sidecar](../connections/local-model.md)를 다운로드할 때 설치되는 프로그램에서 실행됩니다.
 
 같은 설정이 로어북 시맨틱 검색에도 쓰이므로, 한 번만 설정하면 두 기능에 모두 적용됩니다.
 
@@ -80,7 +86,7 @@ Memory Recall은 프롬프트에 더 이상 없는 메시지만 다시 가져옵
 - **Context message limit**(컨텍스트 메시지 제한)으로 제외된 메시지도 프롬프트 밖에 있는 것으로 봅니다.
 - 다른 채팅에서 가져온 기억은 언제든 회상할 수 있습니다.
 
-이전 메시지 전체에서 회상하게 하려면 **Enable Memory Recall** 아래의 **Recall from the whole chat**(전체 채팅에서 회상)을 켜세요. 그러면 프롬프트에 이미 있는 메시지가 기억에 자주 반복됩니다. 반복된 내용도 토큰을 쓰며, 기억은 채팅 기록 앞에 놓이고 매 턴 바뀌므로 서비스의 프롬프트 캐시가 기록을 재사용할 수 없습니다.
+이전 메시지 전체에서 회상하게 하려면 **Memory**가 **Simple**로 설정되어 있을 때 그 아래에 표시되는 **Recall from the whole chat**(전체 채팅에서 회상)을 켜세요. 그러면 프롬프트에 이미 있는 메시지가 기억에 자주 반복됩니다. 반복된 내용도 토큰을 쓰며, 기억은 채팅 기록 앞에 놓이고 매 턴 바뀌므로 서비스의 프롬프트 캐시가 기록을 재사용할 수 없습니다.
 
 회상된 기억은 채팅 기록 바로 앞에 들어갑니다. 위치를 직접 정하려면 채팅의 프리셋에 **Memory Recall** 마커를 추가하세요. [프롬프트 캐시를 위한 섹션 순서 정하기](../prompts/presets.md#order-sections-for-prompt-caching)를 참고하세요. Conversation 프롬프트에서는 `{{memories}}` 매크로로 배치합니다.
 
@@ -88,7 +94,7 @@ Memory Recall은 프롬프트에 더 이상 없는 메시지만 다시 가져옵
 
 ### Memory Recall의 동작 방식
 
-- Marinara는 임베딩 소스가 있으면 **Enable Memory Recall**이 꺼져 있어도 백그라운드에서 조각을 저장합니다. 토글은 기억을 프롬프트에 추가할지만 정합니다.
+- Marinara는 임베딩 소스가 있으면 **Memory**가 **Off**여도 백그라운드에서 조각을 저장합니다. 이 선택은 기억을 프롬프트에 추가할지만 정합니다.
 - 조각 하나가 만들어지려면 새 메시지가 5개 이상 있어야 합니다.
 - 약하게 일치하는 조각은 건너뛰므로, 기억이 있어도 아무것도 불러오지 않을 수 있습니다. 회상된 기억에는 프롬프트의 작은 부분만 쓰입니다.
 - 임베딩 모델을 바꾸면 예전 조각은 더 이상 맞지 않습니다. 조각을 다시 만드세요.
@@ -176,12 +182,12 @@ Conversation 채팅은 날짜별로 하루를 요약한 다음, 끝난 주를 �
 
 ## Advanced Memory Recall(Roleplay와 Game Mode)
 
-Advanced Memory Recall은 현재 기록 창, 연속성 요약, 오래된 발췌를 함께 관리하는 선택 모드입니다. 채팅을 장면으로 나누고, 끝난 장면마다 요약하며, 응답마다 중요한 장면과 정확한 메시지를 회상합니다. Agents 스위치 없이 작동하며 다운로드 에이전트가 필요하지 않습니다.
+Advanced Memory Recall은 현재 기록 창, 연속성 요약, 오래된 발췌를 함께 관리하는 선택 모드입니다. **Memory**에서 **Simple**(Memory Recall) 대신 고르는 **Advanced**입니다. 채팅을 장면으로 나누고, 끝난 장면마다 요약하며, 응답마다 중요한 장면과 정확한 메시지를 회상합니다. Agents 스위치 없이 작동하며 다운로드 에이전트가 필요하지 않습니다.
 
 ### 켜기
 
 1. **Chat settings → Memory Recall**을 여세요.
-2. **Advanced Memory Recall**을 켜세요. Roleplay 설정 마법사의 Agents 아래에 있는 **Automatic context and memory handling**(자동 컨텍스트 및 기억 관리)을 켜도 됩니다.
+2. **Memory**를 **Advanced**로 설정하세요. 그 아래에 설정이 표시됩니다. Roleplay 설정 페이지의 Agents 아래에서도 **Memory**를 설정할 수 있습니다.
 3. 모델의 컨텍스트 창 안에서 **Maximum allowed context before compression (tokens)**(압축 전 최대 허용 컨텍스트, 토큰)를 설정하세요.
 4. 그 상한 안에서 **Summary and recall budget (tokens)**(요약 및 회상 예산, 토큰)를 설정하세요.
 5. 선택 사항: **Helper model**(보조 모델)을 고르세요.
@@ -290,7 +296,7 @@ Advanced Memory가 켜져 있으면 새 캐릭터 답변이 `***`, `---`, `* * *
 - 구분선은 그 뒤 부분의 맨 위에 남습니다. 코드 블록이나 `<details>` 같은 HTML 블록 안의 구분선은 구분선으로 보지 않습니다.
 - 답변의 사고 내용은 첫 부분에 표시됩니다. **Exclude past reasoning**(과거 추론 제외)이 꺼져 있어도 이 내용은 모델에 다시 보내지 않습니다.
 - 메시지 정보, 트래커, 에이전트 결과는 마지막 부분에 붙습니다.
-- Prose Guardian 같은 재작성 에이전트는 각 부분을 따로 재작성합니다. **Hold Message Until Rewrite**(리라이트까지 메시지 보류)를 켜 두면 각 부분이 자신의 재작성을 기다립니다. 재작성 하나가 실패하면 그 부분은 원래 쓴 그대로 남습니다.
+- Prose Guardian 같은 재작성 에이전트는 각 부분을 따로 재작성합니다. **Hold message until rewrite**(리라이트까지 메시지 보류)를 켜 두면 각 부분이 자신의 재작성을 기다립니다. 재작성 하나가 실패하면 그 부분은 원래 쓴 그대로 남습니다.
 - 음성 자동 재생은 모든 부분을 순서대로 읽습니다.
 - 부분을 스와이프하거나 재생성하면 그 메시지의 새 버전만 만들어집니다. 앞쪽 부분이라면 새 버전에는 첫 구분선 앞의 텍스트만 남습니다.
 - 이어 쓰기와 Impersonate는 답변을 나누지 않습니다.
@@ -327,7 +333,7 @@ Advanced Memory가 켜져 있으면 새 캐릭터 답변이 `***`, `---`, `* * *
 
 ### Game Mode에서 사용하기
 
-Game Mode 채팅도 같은 방식으로 **Chat settings → Memory Recall**에서 Advanced Memory Recall을 켭니다. 이 기능이 없으면 Game 세션은 컨텍스트 한도에 이를 때까지 매 턴 전체 기록을 보내므로, 긴 세션일수록 턴마다 입력 토큰이 훨씬 많이 듭니다. 이 기능을 켜면 프롬프트가 **Maximum allowed context before compression** 아래로 유지됩니다. 현재 장면은 원본 메시지로 보내고, 이전 장면은 요약과 회상이 고른 순간으로 보냅니다.
+Game Mode 채팅도 같은 방식으로 Advanced Memory Recall을 켭니다. **Chat settings → Memory Recall**에서 **Memory**를 **Advanced**로 설정하세요. 이 기능이 없으면 Game 세션은 컨텍스트 한도에 이를 때까지 매 턴 전체 기록을 보내므로, 긴 세션일수록 턴마다 입력 토큰이 훨씬 많이 듭니다. 이 기능을 켜면 프롬프트가 **Maximum allowed context before compression** 아래로 유지됩니다. 현재 장면은 원본 메시지로 보내고, 이전 장면은 요약과 회상이 고른 순간으로 보냅니다.
 
 - **게임 마스터가 모든 기억을 읽습니다.** Narrator 선택, 지식 범위, 자동 메시지 가시성, 캐릭터 회고가 없습니다.
 - **위치.** 요약과 회상된 장면은 기록 뒤, GM의 턴 지침 바로 앞에 들어갑니다. 앞쪽의 지침과 기록은 턴이 바뀌어도 그대로이므로, 프롬프트 캐싱을 지원하는 연결은 이를 재사용할 수 있습니다. 장면이 끝나면 요청 한 번이 캐시를 사용하지 못합니다.

@@ -59,12 +59,12 @@ Generation की सेटिंग्स में **Expose media prompts befo
 | **Automatic storyboard animations** | Automatic generation से तय | हर कीफ़्रेम के लिए MP4 क्लिप |
 | **Keyframes per turn** | 3 (1 से 200) | फ़्रेम की लक्ष्य संख्या। छोटे टर्न में इससे कम भी बन सकते हैं। |
 | **Animation clip duration** | 5 सेकंड (1 से 15) | हर क्लिप की माँगी गई लंबाई। कोई सेवा इसे अपनी सीमा तक घटा सकती है। |
-| **Viewer Display** | Floating | खींचकर हिलाया जा सकने वाला व्यूअर, या पूरा Game बैकग्राउंड |
+| **व्यूअर डिस्प्ले** | Floating | खींचकर हिलाया जा सकने वाला व्यूअर, या पूरा Game बैकग्राउंड |
 | **Illustration Planner** | Still Keyframes | पूरी स्टिल इलस्ट्रेशन की योजना बनाता है। |
 | **Animation Planner** | Comic Page Animation | एनिमेशन के लिए तैयार पहले फ़्रेम और मोशन निर्देशों की योजना बनाता है। |
 | **Use storyboard template** | On | चुना हुआ अंतिम इलस्ट्रेशन फ़ॉर्मैटर लगाता है। |
-| **Storyboard Illustration Prompt** | Game Scene Illustration | प्लान किए हुए फ़्रेम को इमेज सेवा के लिए फ़ॉर्मैट करता है। |
-| **Storyboard Video Prompt** | Cinematic Scene Video | पहले फ़्रेम और मोशन प्लान को वीडियो सेवा के लिए फ़ॉर्मैट करता है। |
+| **स्टोरीबोर्ड इलस्ट्रेशन प्रॉम्प्ट** | Game Scene Illustration | प्लान किए हुए फ़्रेम को इमेज सेवा के लिए फ़ॉर्मैट करता है। |
+| **स्टोरीबोर्ड वीडियो प्रॉम्प्ट** | Cinematic Scene Video | पहले फ़्रेम और मोशन प्लान को वीडियो सेवा के लिए फ़ॉर्मैट करता है। |
 
 पैकेज में NovelAI, कॉमिक, मंगा, एनिमे और LTX वाले प्लानर भी आते हैं। सिर्फ़ कोई एनिमेशन प्लानर चुन लेने से वीडियो चालू नहीं होता। इसके लिए **Automatic storyboard animations** और एक वीडियो अकाउंट अब भी ज़रूरी हैं।
 
@@ -77,9 +77,9 @@ Game Mode स्टिल और एनिमेशन के लिए अल�
 ```text
 completed GM narration
   -> still or animation planner
-  -> Storyboard Illustration Prompt
+  -> Storyboard illustration prompt
   -> image account
-  -> optional Storyboard Video Prompt
+  -> optional Storyboard video prompt
   -> video account
 ```
 
@@ -102,7 +102,7 @@ completed GM narration
 
 #### Google Comic Storyboards
 
-कड़ी: **Illustration Planner** Still Keyframes, **Animation Planner** Comic Page Animation, **Storyboard Illustration Prompt** Game Scene Illustration, **Storyboard Video Prompt** Comic Page Video, **Use storyboard template** On।
+कड़ी: **Illustration Planner** Still Keyframes, **Animation Planner** Comic Page Animation, **स्टोरीबोर्ड इलस्ट्रेशन प्रॉम्प्ट** Game Scene Illustration, **स्टोरीबोर्ड वीडियो प्रॉम्प्ट** Comic Page Video, **Use storyboard template** On।
 
 Game की चेकलिस्ट:
 
@@ -117,7 +117,7 @@ Game की चेकलिस्ट:
 
 #### NovelAI Direct Tags
 
-कड़ी: **Illustration Planner** NovelAI Keyframes। **Storyboard Illustration Prompt** के लिए अपना एक विकल्प बनाएँ, जिसके प्रॉम्प्ट में सिर्फ़ नीचे वाला टेक्स्ट हो। **Use storyboard template** को On पर रखें। Animation Planner और Video Prompt को बिना बदले रहने दें।
+कड़ी: **Illustration Planner** NovelAI Keyframes। **स्टोरीबोर्ड इलस्ट्रेशन प्रॉम्प्ट** के लिए अपना एक विकल्प बनाएँ, जिसके प्रॉम्प्ट में सिर्फ़ नीचे वाला टेक्स्ट हो। **Use storyboard template** को On पर रखें। Animation Planner और Video Prompt को बिना बदले रहने दें।
 
 ```text
 ${scenePrompt}
@@ -125,10 +125,10 @@ ${scenePrompt}
 
 Game की चेकलिस्ट:
 
-- **Image style**: Danbooru, और Danbooru प्रोफ़ाइल से गद्य वाला **Style text** हटा दें
+- **इमेज स्टाइल**: Danbooru। इसका **स्टाइल टेक्स्ट** लुक का विवरण देने वाला वाक्य है; प्रॉम्प्ट में सिर्फ़ टैग चाहिए हों, तो इसे खाली कर दें
 - **Use campaign art style**: Off
-- **Attach Card Appearance**: Off
-- **Send Avatar References**: Off
+- **कार्ड की दिखावट जोड़ें**: Off
+- **अवतार रेफ़रेंस भेजें**: Off
 - **Use NovelAI character prompts**: Off
 - **Queue media generation requests**: On
 - पॉज़िटिव, नेगेटिव और इलस्ट्रेशन टैग ज़रूरत के मुताबिक बदलें
@@ -137,7 +137,7 @@ Game की चेकलिस्ट:
 
 #### Local Krea 2 + LTX 2.3
 
-कड़ी: **Illustration Planner** Still Keyframes, सिर्फ़ स्टिल वाले फ़ॉलबैक के तौर पर, **Animation Planner** LTX Simple Image-to-Video, **Storyboard Illustration Prompt** Storyboard First Frame, **Storyboard Video Prompt** Narration Passthrough, **Use storyboard template** On।
+कड़ी: **Illustration Planner** Still Keyframes, सिर्फ़ स्टिल वाले फ़ॉलबैक के तौर पर, **Animation Planner** LTX Simple Image-to-Video, **स्टोरीबोर्ड इलस्ट्रेशन प्रॉम्प्ट** Storyboard First Frame, **स्टोरीबोर्ड वीडियो प्रॉम्प्ट** Narration Passthrough, **Use storyboard template** On।
 
 8 GB VRAM वाले GPU पर शुरुआत 480p के एक कीफ़्रेम से करें। वह चल जाए, तब तीन कीफ़्रेम और बड़े साइज़ की तरफ़ बढ़ें। ComfyUI अकाउंट, प्लेसहोल्डर और पूरी जाँच के लिए [Game Mode में LTX 2.3 स्टोरीबोर्ड](ltx-2-3-storyboards.md) देखें।
 
@@ -175,7 +175,7 @@ Roleplay चुने हुए चार प्रॉम्प्ट से प
 | **Animation addon** | Simple Storyboard Motion | सिर्फ़ क्लिप के लिए इस्तेमाल होता है। एक करने लायक एक्शन, कैमरे का व्यवहार, स्रोत का संवाद और साउंड, माहौल और अंत का ठहराव जोड़ता है। |
 | **Output contract** | Roleplay Keyframe JSON | कीफ़्रेम के वे तय ढाँचे वाले फ़ील्ड, जो प्लानर लौटाता है |
 
-इसके बाद **Storyboard Illustration Prompt** हर पहले फ़्रेम को इमेज सेवा के लिए फ़ॉर्मैट करता है, और क्लिप चालू हों तो **Storyboard Video Prompt** मोशन प्लान को फ़ॉर्मैट करता है। इन्हें एडिट करने के लिए Stage 1 की सिमटी हुई **Prompt library** (प्रॉम्प्ट लाइब्रेरी) खोलें। अपने प्रॉम्प्ट के लिए **Add option** (विकल्प जोड़ें) इस्तेमाल करें, फिर उसका नाम बदलें, छोटा विवरण जोड़ें और मुख्य टेक्स्ट एडिट करें। बिल्ट-इन विकल्पों को उनके डिफ़ॉल्ट पर लौटाया जा सकता है। Roleplay का कोई visual style एडिट करने से Game Mode के प्लानर नहीं बदलते।
+इसके बाद **स्टोरीबोर्ड इलस्ट्रेशन प्रॉम्प्ट** हर पहले फ़्रेम को इमेज सेवा के लिए फ़ॉर्मैट करता है, और क्लिप चालू हों तो **स्टोरीबोर्ड वीडियो प्रॉम्प्ट** मोशन प्लान को फ़ॉर्मैट करता है। इन्हें एडिट करने के लिए Stage 1 की सिमटी हुई **Prompt library** (प्रॉम्प्ट लाइब्रेरी) खोलें। अपने प्रॉम्प्ट के लिए **Add option** (विकल्प जोड़ें) इस्तेमाल करें, फिर उसका नाम बदलें, छोटा विवरण जोड़ें और मुख्य टेक्स्ट एडिट करें। बिल्ट-इन विकल्पों को उनके डिफ़ॉल्ट पर लौटाया जा सकता है। Roleplay का कोई visual style एडिट करने से Game Mode के प्लानर नहीं बदलते।
 
 ### Storyboard और Illustrator साथ में
 
@@ -195,8 +195,8 @@ Storyboard, Illustrator से अलग है, और Illustrator के म�
 | **Clip seconds** | 5 (1 से 15) | हर क्लिप की माँगी गई लंबाई |
 | **Viewer display** | Floating viewer | Game व्यूअर का डिफ़ॉल्ट। Roleplay में स्टोरीबोर्ड हमेशा इनलाइन दिखते हैं। |
 | **Default Roleplay episode interval** | 1 (1 से 100) | दो ऑटोमैटिक एपिसोड के बीच Roleplay में ज़रूरी नई सामग्री |
-| **Attach Card Appearance** | चालू | मेल खाने वाले कैरेक्टर की दिखावट इमेज प्रॉम्प्ट में जोड़ता है। जिन कार्ड या पर्सोना में **Image tags** (इमेज टैग) इस्तेमाल हो रहे हैं, वे **Appearance** के गद्य की जगह वही भेजते हैं। |
-| **Send Avatar References** | On | इमेज सेवा रेफ़रेंस लेती हो तो मेल खाते कैरेक्टर और पर्सोना के अवतार भेजता है। |
+| **कार्ड की दिखावट जोड़ें** | चालू | मेल खाने वाले कैरेक्टर की दिखावट इमेज प्रॉम्प्ट में जोड़ता है। जिन कार्ड या पर्सोना में **Image tags** (इमेज टैग) इस्तेमाल हो रहे हैं, वे **Appearance** के गद्य की जगह वही भेजते हैं। |
+| **अवतार रेफ़रेंस भेजें** | On | इमेज सेवा रेफ़रेंस लेती हो तो मेल खाते कैरेक्टर और पर्सोना के अवतार भेजता है। |
 | **Use the final image template** | On | प्लान किए हुए फ़्रेम को इमेज सेवा तक जाने से पहले फ़ॉर्मैट करता है। Game चैट में इसका नाम **Use storyboard template** है। |
 | **Use NovelAI character prompts** | On | हर कैरेक्टर के लिए नेटिव प्रॉम्प्टिंग, सिर्फ़ समर्थित आधिकारिक NovelAI V4 और V4.5 अकाउंट पर। दूसरी सेवाएँ साझा प्रॉम्प्ट वाला रास्ता इस्तेमाल करती हैं। |
 
@@ -217,8 +217,8 @@ Stage 3 की **Image-aware shot planning** (इमेज देखकर श�
 कैरेक्टर की शक्ल ज़्यादा एक जैसी रखने के लिए:
 
 - कैरेक्टर कार्ड के Appearance फ़ील्ड ठोस और अपडेट रखें।
-- **Attach Card Appearance** चालू रखें, जब तक प्लानर ज़रूरी ब्योरे पहले से न दोहराता हो।
-- सेवा रेफ़रेंस लेती हो और अवतार आपकी चाही हुई शक्ल से मेल खाते हों, तो **Send Avatar References** चालू रखें।
+- **कार्ड की दिखावट जोड़ें** चालू रखें, जब तक प्लानर ज़रूरी ब्योरे पहले से न दोहराता हो।
+- सेवा रेफ़रेंस लेती हो और अवतार आपकी चाही हुई शक्ल से मेल खाते हों, तो **अवतार रेफ़रेंस भेजें** चालू रखें।
 - हर फ़्रेम में कम और साफ़ दिखने वाले कैरेक्टर रखें। Storyboard चैट के हर किसी को नहीं, सिर्फ़ मेल खाते और दिखने वाले कैरेक्टर और पर्सोना शामिल करता है।
 
 ## खर्च और रफ़्तार

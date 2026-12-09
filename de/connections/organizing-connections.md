@@ -67,7 +67,7 @@ Ordner gruppieren deine Modelle, zum Beispiel **RP** und **Work**. Ein Modell li
 2. Wähl einen Ordner, oder klick auf **New folder…** (neuer Ordner), tipp einen Namen ein und klick auf **Create** (Erstellen).
 3. Um deine Ordner zu sehen, ändere im Menü neben dem Sortiermenü **By account** (nach Konto) in **By folder** (nach Ordner).
 
-Unter **By folder** listet jeder Ordner seine Modelle mit dem Namen ihres Kontos auf; Modelle ohne Ordner stehen unter **Not in a folder**. Klick an einem Ordner auf **⋯**, oder klick mit der rechten Maustaste darauf, um ihn umzubenennen oder zu löschen. Löschst du einen Ordner, bleiben seine Modelle unter **Not in a folder** erhalten. Das klassische Panel zeigt dieselben Ordner und lässt dich einem Ordner außerdem ein Symbol und eine Farbe geben.
+Unter **By folder** listet jeder Ordner seine Modelle mit dem Namen ihres Kontos auf; Modelle ohne Ordner stehen unter **Not in a folder**. Klick an einem Ordner auf **⋯**, oder klick mit der rechten Maustaste darauf, um ihn umzubenennen oder zu löschen. Im selben Menü findest du **Neuer Unterordner** und **Ordner verschieben**: Ordner können weitere Ordner enthalten, siehe [Ordner in Ordnern](../characters/library-organization.md#folders-inside-folders). Ein untergeordneter Ordner wird im übergeordneten angezeigt. Löschst du einen Ordner, bleiben seine Modelle erhalten: Sie und seine Unterordner wandern in den übergeordneten Ordner oder unter **Kein Ordner**. Das klassische Panel zeigt dieselben Ordner und lässt dich einem Ordner außerdem ein Symbol und eine Farbe geben.
 
 ## Shuffle
 

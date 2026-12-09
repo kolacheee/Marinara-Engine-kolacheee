@@ -109,7 +109,7 @@ Herunterladbare Agenten haben denselben Abschnitt. Siehe [Aktivierungs-Schlüsse
 Ein Agent kann Tools aufrufen: Funktionen, die die KI ausführt, um etwas abzurufen oder zu ändern, und deren Ergebnis sie anschließend zurückliest. Das nennt sich auch Function Calling.
 
 1. Öffne im Agent-Editor **Tools / Function Calling** und schalte jedes Tool ein, das du willst. Die Liste enthält mitgelieferte Tools und deine eigenen. Wie du eines baust, steht unter [Eigene Tools](../extending/custom-tools.md).
-2. Öffne in den **Chat-Einstellungen** den Bereich **Function Calling** und schalte **Modell darf Tools nutzen** ein. Ohne diese Einstellung bleiben die Tools des Agenten aus.
+2. Öffne in den **Chat-Einstellungen** den Bereich **Funktionsaufrufe** und schalte **Modell darf Tools nutzen** ein. Ohne diese Einstellung bleiben die Tools des Agenten aus.
 
 Importierte Agenten bekommen nie Tool-Zugriff. Sieh dir einen importierten Agenten an und wähle seine Tools dann selbst aus.
 
@@ -128,7 +128,7 @@ Fügt jemand den Agenten einem Chat hinzu, listet ein Dropdown-Menü **Prompt Mo
 ## Weitere Einstellungen
 
 - **Model override** (Modell überschreiben): Nutze für diesen Agenten ein anderes Modell, zum Beispiel ein günstigeres. Bleibt das Feld leer, nutzt er das Modell des Chats. Der Agent sendet die auf dieser Verbindung gespeicherten Generierungsparameter. Siehe [Parameter für Agenten](../prompts/generation-parameters.md#parameters-for-agents).
-- **Agent Budget** (Agent-Budget): **Context Size** gibt an, wie viele der letzten Nachrichten der Agent liest (Standard 5). **Max Output Tokens** ist der für die Ausgabe reservierte Platz (Standard 4.096, von 128 bis 32.768).
+- **Agent Budget** (Agent-Budget): **Chat-Verlauf** gibt an, wie viele der letzten Nachrichten der Agent liest (Standard 5). **Max Output Tokens** ist der für die Ausgabe reservierte Platz (Standard 4.096, von 128 bis 32.768).
 - **Add as Prompt Section** (Als Prompt-Abschnitt hinzufügen): stellt die jüngste Ausgabe des Agenten als Abschnitt bereit, den du in ein Prompt-Preset einfügen kannst.
 - **Kontextquellen**: was der Agent neben seinen Anweisungen liest. **Charaktere** und **Persona** bieten jeweils drei Möglichkeiten: **Aus**, **Vollständige Karte** oder **Öffentliche Zusammenfassung**. **Öffentliche Zusammenfassung** sendet nur den Namen und das Feld **Öffentliche Zusammenfassung** der Karte. Ist dieses Feld leer, wird nur der Name gesendet. Wie du es ausfüllst, steht unter [Tab „Card“](../characters/creating-and-editing-characters.md#card). Teilen sich mehrere Agenten eine Anfrage, wird für jede Quelle die umfangreichste ihrer Einstellungen genutzt: zuerst **Vollständige Karte**, dann **Öffentliche Zusammenfassung**, dann **Aus**.
 
@@ -168,7 +168,7 @@ Um einen Agenten zu exportieren, klickst du im Editor oben in der Leiste auf **E
 Externe Importe sind standardmäßig gesperrt.
 
 1. Öffne **Settings → Advanced → Security** und schalte **Allow custom Agent imports** (Import eigener Agenten erlauben) ein. Eine Änderung an der `.env` ist nicht nötig.
-2. Öffne **Library → Agents**, klick auf **Import agents** (Agenten importieren), das Download-Symbol neben **Starter kits** (Einsteigerpakete), wähl **Choose Files** (Dateien wählen) oder **Choose Folder** (Ordner wählen) und such die Agent-Dateien aus.
+2. Öffne **Library → Agents**, klick auf **Import agents** (Agenten importieren), das Download-Symbol neben **Starter kits** (Einsteigerpakete), wähl **Choose Files** (Dateien wählen) oder **Ordner auswählen…** und such die Agent-Dateien aus.
 3. Prüf die Liste der Berechtigungen, die Marinara anzeigt. Bestätige nur, was der Agent braucht. Nicht angehakte Fähigkeiten bleiben gesperrt.
 
 Diese Sperre betrifft nur Agenten aus Dateien, Ordnern oder eigenen Repositories. Agenten, die du selbst anlegst, und offizielle Agenten unter **Library → Agents** funktionieren ganz normal. Jede importierte Datei bekommt eine neue eigene Identität und kann deshalb keinen offiziellen Agenten ersetzen.

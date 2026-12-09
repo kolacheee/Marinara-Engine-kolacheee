@@ -41,7 +41,7 @@ Si no funcionó: un error rojo bajo **Find Pattern (Regex)** bloquea el guardado
 En la página **Regex scripts**, cada script de la lista muestra su número de ejecución, su nombre, su patrón y un interruptor de activar/desactivar. **Import** (Importar), en la parte superior, carga scripts desde un archivo, y **Export** (Exportar), en el editor, guarda el script seleccionado.
 
 - Arrastra un script hacia arriba o hacia abajo en la lista para cambiar su orden de ejecución.
-- **⋯** en un script (o haz clic en él con el botón derecho) contiene **Duplicate** (Duplicar), **Export**, **Select** (Seleccionar) y **Delete** (Eliminar). En una pantalla táctil, mantén pulsado el script.
+- **⋯** en un script (o haz clic en él con el botón derecho) contiene **Duplicate** (Duplicar), **Export**, **Exportar para SillyTavern**, **Select** (Seleccionar) y **Delete** (Eliminar). En una pantalla táctil, mantén pulsado el script. **Exportar para SillyTavern** guarda el script en el formato que importa la extensión Regex de SillyTavern. El menú **⋯** del editor de scripts también incluye esta opción. Los límites de personajes y presets de un script se quedan en Marinara.
 - **Select**, encima de la lista, coloca una casilla en cada script. Elige varios y luego usa la barra que hay debajo de la lista para ponerlos en **On or off** (Activado o desactivado), **Export** a un solo archivo o **Delete**.
 
 En el diseño clásico, cada fila de la lista **Regexes** muestra el nombre del script, una etiqueta **AI** o **User**, el patrón como `/pattern/flags`, un interruptor de activar/desactivar (tiene efecto de inmediato), **Edit regex** (Editar regex, lápiz) y **Delete regex** (Eliminar regex, papelera). Sin scripts, la lista dice "No regexes yet" (aún no hay regexes). Arrastra una fila por su asa para cambiar el orden de ejecución.
@@ -54,9 +54,10 @@ Para encontrar un script, escribe en **Search regexes** (Buscar regex). Busca co
 2. Haz clic en el icono de carpeta de la fila de un script para abrir **Move to folder** (Mover a una carpeta).
 3. Elige la carpeta. Para sacar un script, elige **No folder (top level)** (Sin carpeta: nivel superior).
 
-Haz clic en el nombre de una carpeta para expandirla o contraerla. Desactiva el interruptor de la carpeta para pausar sus scripts en todos los chats. El encabezado muestra **Paused** (En pausa). Cada script conserva la posición guardada de su interruptor. Un script activado que está en una carpeta en pausa muestra un interruptor gris y una etiqueta **Paused by folder** (Pausado por la carpeta). Al eliminar la carpeta, sus scripts pasan al nivel superior, donde siguen sus propios interruptores.
+Haz clic en el nombre de una carpeta para expandirla o contraerla. Desactiva el interruptor de la carpeta para pausar sus scripts en todos los chats. El encabezado muestra **Paused** (En pausa). Cada script conserva la posición guardada de su interruptor. Un script activado que está en una carpeta en pausa muestra un interruptor gris y una etiqueta **Paused by folder** (Pausado por la carpeta). Una carpeta dentro de una carpeta en pausa también queda en pausa. Al eliminar la carpeta, sus scripts pasan a la carpeta superior, o al nivel superior, donde siguen sus propios interruptores. Las carpetas pueden contener otras carpetas: consulta [Carpetas dentro de carpetas](../characters/library-organization.md#folders-inside-folders).
 
 Las carpetas agrupan scripts sin cambiar cuándo se ejecutan. Haz clic en **Execution order** (Orden de ejecución) para ver la lista completa en el orden en que se ejecuta. Arrastra un script por su asa para cambiar ese orden. Cuando no tienes carpetas, la lista ya está en orden de ejecución.
+
 ### Cambiar varios scripts a la vez
 
 1. Haz clic en **Select regex scripts** (Seleccionar scripts regex).
@@ -121,8 +122,8 @@ Pega un texto de ejemplo, y el resultado aparece bajo **Result:**. **Live Test**
 
 **Apply To** decide qué lado del chat vigila un script. Mantén al menos una opción seleccionada. Puedes elegir ambas.
 
-- **AI Output**: se ejecuta en las respuestas de la IA antes de que se muestren.
-- **User Input** (Entrada del usuario): se ejecuta en tus mensajes antes de que se envíen.
+- **AI Output**: se ejecuta en las respuestas de la IA.
+- **User Input** (Entrada del usuario): se ejecuta en tus propios mensajes.
 
 ### Apply Mode
 
@@ -132,7 +133,11 @@ Pega un texto de ejemplo, y el resultado aparece bajo **Result:**. **Live Test**
 - **Only Prompt** (Solo prompt): cambia lo que recibe el modelo, y también se muestra en la vista previa del prompt. La pantalla y el mensaje guardado no cambian. Úsalo para quitar algo que el modelo sigue copiando.
 - **Both** (Ambos): cambia la pantalla y el texto del prompt.
 
-Para tus propios mensajes, un script de **User Input** configurado en **Only Display** o **Both** reescribe el mensaje justo antes de enviarlo. Cambia el mensaje guardado y enviado, no solo cómo se ve. No hay un modo de solo pantalla para los mensajes salientes.
+**Cambiar el mensaje guardado** (el interruptor **Mensaje guardado**) hace que el script reescriba el propio mensaje y guarde el texto nuevo: una respuesta de la IA cuando llega, tu propio mensaje cuando lo envías y cualquier mensaje cuando lo editas. Tanto el chat como el modelo ven el texto guardado, así que el modo de aplicación deja de importar. Úsalo para una corrección que quieras conservar, como un error tipográfico que el modelo siempre comete.
+
+Los scripts de **User Input** funcionan igual que en las respuestas de la IA, como en SillyTavern. Un script de **Only Display** cambia cómo se ve tu mensaje en el chat, y el mensaje se guarda tal como lo escribiste. **Both** también cambia lo que recibe el modelo. Solo **Cambiar el mensaje guardado** reescribe el texto que se guarda.
+
+Los mensajes que enviaste antes de este cambio de funcionamiento ya tienen los efectos de sus scripts de **Only Display** y **Both** incorporados al texto guardado. Esos mensajes antiguos se muestran tal como se guardaron, para que un script no se aplique dos veces. Los mensajes importados de SillyTavern se guardan tal como se escribieron, así que los scripts se aplican a ellos.
 
 ### Execution Order y Depth Range
 
@@ -163,11 +168,11 @@ Abrir el editor completo desde esta tarjeta te saca del Character Editor (Editor
 
 <a id="the-per-chat-scoped-regex-scripts-setting"></a>
 
-### El ajuste por chat Scoped Regex Scripts
+### El ajuste por chat Scripts regex limitados
 
 Al eliminar un personaje también se eliminan los scripts limitados solo a él. Un script limitado a varios personajes se conserva, limitado a los demás.
 
-Los scripts limitados a un personaje no se ejecutan por sí solos en todos los chats. Un ajuste por chat los controla. Abre **Ajustes del chat**. La sección **Scoped Regex Scripts** (Scripts de regex limitados) aparece solo cuando al menos un personaje de ese chat tiene scripts limitados.
+Los scripts limitados a un personaje no se ejecutan por sí solos en todos los chats. Un ajuste por chat los controla. Abre **Ajustes del chat**. La sección **Scripts regex limitados** aparece solo cuando al menos un personaje de ese chat tiene scripts limitados.
 
 | Modo | Qué ocurre |
 | --- | --- |
@@ -198,7 +203,7 @@ Para importar un archivo de regex `.json` exportado de SillyTavern, abre **Bibli
 
 Todas las instalaciones también tienen un script global, **Clean HTML (Outgoing Prompt)**. Elimina el HTML de lo que se envía a la IA y deja intactos los mensajes mostrados. Desactívalo si el HTML de una tarjeta debe llegar a la IA.
 
-**Export regexes to JSON** (Exportar regexes a JSON) guarda todos los scripts globales en un archivo. Usa **Export** mientras seleccionas scripts para guardar solo esos scripts. Una exportación de regex en JSON conserva los ajustes individuales de los scripts. Usa **Export Profile** (Exportar perfil) con **Marinara Native** (Nativo de Marinara) para conservar también las carpetas a las que pertenecen y los ajustes de pausa. Consulta [Exportar un perfil](../data/backup-and-restore.md#export-a-profile). Los scripts importados desde un JSON de regex aparecen en el nivel superior. Muévelos a una carpeta después de importarlos.
+**Export regexes to JSON** (Exportar regexes a JSON) guarda todos los scripts globales en un archivo. Usa **Export** mientras seleccionas scripts para guardar solo esos scripts. Una exportación de regex en JSON conserva los ajustes individuales de los scripts. Usa **Exportar perfil** con **Marinara Native** (Nativo de Marinara) para conservar también las carpetas a las que pertenecen y los ajustes de pausa. Consulta [Exportar un perfil](../data/backup-and-restore.md#export-a-profile). Los scripts importados desde un JSON de regex aparecen en el nivel superior. Muévelos a una carpeta después de importarlos.
 
 ### Reemplazar un paquete de regex
 

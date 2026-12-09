@@ -32,7 +32,8 @@ Edytor postaci otwiera się jako strona w osobnej zakładce. Ścieżka u góry t
 U góry strony są elementy używane najczęściej:
 
 - **Czat**. Zobacz [Rozpoczynanie czatu z postacią](#start-a-chat-with-your-character).
-- **Zapisz**. Gdy nie ma nic do zapisania, widnieje napis **Zapisano**, a po zmianie – **Niezapisane zmiany** z przyciskiem **Zapisz**. W trakcie pracy pokazuje napis **Przesyłanie…** (wgrywa się awatar), **Tworzenie embeddingów…** (lorebook jest dołączany do karty) albo **Zapisywanie…**. Skrót <kbd>Ctrl</kbd>+<kbd>S</kbd> (<kbd>Cmd</kbd>+<kbd>S</kbd> na komputerze Mac) też zapisuje.
+- **Zapisz**. Gdy nie ma nic do zapisania, widnieje napis **Zapisano**, a po zmianie – **Niezapisane zmiany** z przyciskiem **Zapisz**. W trakcie pracy pokazuje napis **Przesyłanie…** (wgrywa się awatar), **Tworzenie embeddingów…** (lorebook jest dołączany do karty) albo **Zapisywanie…**. Skrót <kbd>Ctrl</kbd>+<kbd>S</kbd> (<kbd>Cmd</kbd>+<kbd>S</kbd> na komputerze Mac) też zapisuje. **Zapisz** zachowuje numer wersji karty.
+- **Zapisz wersję**. Strzałka obok **Zapisz** otwiera krótkie menu z opcjami **Zapisz** i **Zapisz wersję**. **Zapisz wersję** pokazuje następny numer, na przykład `Save version (v1.0 → v1.1)`. Zapisuje zmiany i podnosi numer wersji o jeden krok, nawet gdy nic innego się nie zmieniło. Skrót <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd> (<kbd>Shift</kbd>+<kbd>Cmd</kbd>+<kbd>S</kbd> na komputerze Mac) robi to samo. Strzałka jest widoczna, gdy przełącznik **Historia wersji** jest włączony.
 - Menu **⋯** (**Więcej działań**), które zawiera:
   - **Dodaj do ulubionych** (albo **Usuń z ulubionych**). Działa jak gwiazdka na karcie w bibliotece: zapisuje się od razu, nie liczy się jako niezapisana zmiana i nie zmienia wersji karty.
   - **Zapytaj Professor Mari**, czyli pytanie do Professor Mari o tę kartę.
@@ -49,7 +50,7 @@ Pod nimi sekcja **Na tej karcie** wymienia części karty: **Karta** (z polami *
 
 Gdy wpisujesz tag w polu **+ tag**, pod nim pojawiają się pasujące tagi używane już w bibliotece: kliknij jeden (albo naciśnij <kbd>↓</kbd> i <kbd>Enter</kbd>), żeby dodać go w istniejącej pisowni. Tag wpisany inną wielkością liter niż istniejący przyjmuje jego pisownię.
 
-Na telefonie, tablecie albo w wąskim oknie obrazek jest mały i znajduje się obok komentarza, wiersza twórcy i tagów, a pod nim są przyciski **Przytnij** i **Zastąp**. Części karty tworzą jeden rząd przycisków przewijany w poziomie, a części z **+** drugi, więc pierwsze pole jest blisko góry ekranu.
+Na tablecie albo w wąskim oknie obrazek jest mały i znajduje się obok komentarza, wiersza twórcy i tagów, a pod nim są przyciski **Przytnij**, **Generuj** i **Zastąp**. Na telefonie stuknij obrazek, aby wyświetlić **Przytnij**, **Generuj** i **Zastąp**; są też w menu **⋯** jako **Przytnij obraz**, **Wygeneruj obraz** i **Zastąp obraz**. Części karty tworzą jeden rząd przycisków przewijany w poziomie, a części z **+** drugi, więc pierwsze pole jest blisko góry ekranu.
 
 ### Inspektor w bardzo szerokim oknie
 
@@ -60,7 +61,7 @@ W bardzo szerokim oknie (od około 2560 pikseli, przy otwartym prawym pasku bocz
 - **Wersje** to historia wersji karty, ta sama lista co w sekcji **Szczegóły**.
 - **Lorebooki** wymienia lorebooki powiązane z kartą, z przyciskami **Otwórz** i **Otwórz obok**, oraz liczbę wpisów wbudowanego lorebooka. **Zarządzaj lorebookami** przenosi do sekcji **Lorebook** karty.
 
-Inspektor pokazuje wpisany tekst, niezależnie od tego, czy jest zapisany. **Ukryj panel** zamyka go, a pola znów zajmują całą szerokość; **Pokaż panel** przywraca go. Marinara pamięta ten wybór dla edytora postaci i persony. W mniejszych oknach oraz po obu stronach widoku podzielonego Inspektora nie ma, a edytor wygląda tak jak wcześniej.
+Inspektor pokazuje wpisany tekst, niezależnie od tego, czy jest zapisany. **Ukryj panel** zamyka go, a edytor jest wyśrodkowany i ma taką samą szerokość jak pozostałe edytory; **Pokaż panel** przywraca go. Marinara pamięta ten wybór dla edytora postaci i persony. W mniejszych oknach oraz po obu stronach widoku podzielonego Inspektora nie ma, a edytor wygląda tak jak wcześniej.
 
 Nic nie zapisuje się samo. Jeśli opuszczasz edytor z niezapisanymi zmianami, Marinara najpierw pyta: **Zapisz**, **Nie zapisuj** albo **Edytuj dalej**. Jeśli strona przeładuje się przed zapisem, edytor oferuje odzyskanie niezapisanych zmian przez **Przywróć** albo **Odrzuć**.
 
@@ -95,7 +96,7 @@ Sekcja **Obrazy** persony ma te same części z wyjątkiem pola **Instrukcje sel
 - **Name**. Wyświetlana nazwa. W promptach to `{{char}}`, symbol zastępczy, który Marinara zamienia na nazwę postaci.
 - **Other names** (inne nazwy). Przezwiska, pełne imiona i nazwiska lub tytuły, których używa postać, np. `Clark Kent, Kal-El, Mr. Kent`. Wpisz je po przecinku i naciśnij <kbd>Enter</kbd> albo kliknij **Add** (dodaj). W czatach Roleplay mogą przybierać kolor imienia, a Character Tracker łączy postać śledzoną pod jednym z tych imion z jej kartą. Zobacz [Kolory postaci](colors-and-stats.md#the-three-colors).
 - **Creator**. Osoba, która stworzyła kartę, podawana jako autor przy udostępnianiu.
-- **Wersja**. Numer wersji karty, na przykład `1.0`, który trafia do eksportowanych kart (Chub go pokazuje). Nowa karta zaczyna od `1.0`. W dowolnej chwili możesz samodzielnie wpisać numer. Przy włączonym przełączniku **Automatyczne wersjonowanie** numer rośnie o jeden krok (1.0 → 1.1) za każdym razem, gdy klikniesz **Zapisz** w edytorze i zmieni się treść karty. Zmiana tylko oznaczenia jako ulubiona, tagów, obrazu awatara albo jego kadru trafia do historii wersji, ale nie podnosi numeru. Nic innego go nie zmienia: ani utworzenie karty czy ustawienie pierwszego obrazka, ani zmiany zapisane w edytorze karty w czacie, ani agenci, Professor Mari, importy czy eksporty. Historia wersji zachowuje wcześniejsze wersje tylko przy włączonym przełączniku.
+- **Wersja**. Numer wersji karty, na przykład `1.0`, który trafia do eksportowanych kart (Chub go pokazuje). Nowa karta zaczyna od `1.0`. W dowolnej chwili możesz samodzielnie wpisać numer. Przy włączonym przełączniku **Historia wersji** numer rośnie o jeden krok (1.0 → 1.1) tylko wtedy, gdy użyjesz **Zapisz wersję** u góry edytora. **Zapisz** zachowuje numer. Nic innego go nie zmienia: ani utworzenie karty czy ustawienie pierwszego obrazka, ani zmiany zapisane w edytorze karty w czacie, ani agenci, Professor Mari, importy czy eksporty. Historia wersji zachowuje wcześniejsze wersje tylko przy włączonym przełączniku. Przy wyłączonym przełączniku numer pozostaje bez zmian, a **Zapisz wersję** jest ukryte.
 - **Talkativeness**. Suwak od 0 do 100 procent. Decyduje o tym, jak często ta postać odzywa się na czatach grupowych. Domyślnie 50 procent.
 - **Tags**. Wpisz tagi w polu dodawania tagu i naciśnij <kbd>Enter</kbd> albo kliknij **Add** (dodaj). Kilka tagów rozdziel przecinkami. Pole proponuje tagi używane już w bibliotece, od najczęściej używanych. Pojedynczy tag usuwa jego X, a wszystkie naraz przycisk **Remove All** (usunięcie wszystkich).
 - **Creator Notes**. Prywatne notatki, które nigdy nie trafiają do AI.
@@ -193,7 +194,7 @@ Zanim zaczniesz: dodaj połączenie do generowania obrazów. Przycisk awatara AI
 5. Kliknij **Generate** (generuj). Żeby spróbować ponownie, kliknij **Regenerate**.
 6. Kiedy wynik ci się podoba, kliknij **Use Avatar** (użycie awatara).
 
-Rozmiar obrazka pochodzi z rozmiaru obrazów **Portraits** (portrety) w ustawieniach generowania obrazów. Domyślnie wynosi 1024 na 1024. Jeśli opcja **Expose media prompts before sending** jest włączona, przed każdym żądaniem pojawia się krok przeglądu promptu.
+Rozmiar obrazka pochodzi z kanwy **Portrety** w **Biblioteka → Konfiguracje czatu → Ustawienia obrazów → Kanwy**. Domyślnie wynosi 1024 na 1024. Jeśli opcja **Expose media prompts before sending** jest włączona, przed każdym żądaniem pojawia się krok przeglądu promptu.
 
 ## Głos
 
@@ -262,6 +263,8 @@ Nic się nie zmienia, dopóki czat nie wybierze któregoś elementu, więc zwyk�
 9. Opcjonalnie, tylko dla strojów: kliknij gwiazdkę obok przycisku usuwania, żeby ustawić **domyślny strój** karty. Tylko jeden strój może być domyślny; oznaczenie innego przenosi to ustawienie.
 10. Kliknij **Zapisz**.
 
+Aby skopiować garderobę do innej karty, otwórz menu **⋯** obok nagłówka **Garderoba**. **Eksportuj JSON** zapisuje stroje i przemiany tej karty w pliku JSON (**Eksportuj JSON z obrazami (N)** dołącza też ich obrazy). **Importuj plik JSON...** wczytuje plik garderoby z aplikacji Marinara lub Slurp, a **Wklej JSON...** przyjmuje wklejony JSON. W obu przypadkach lista otwiera się bezpośrednio w sekcji Garderoba, gdzie możesz wybrać elementy do dodania. Następnie kliknij **Zapisz**.
+
 **Domyślny strój** to ubranie postaci w czacie, w którym nie wybrano stroju, na przykład jej codzienny ubiór. Działa jak wybrany strój: AI czyta go po polu Wygląd, a jego tagi obrazów, folder sprite'ów i obrazy referencyjne są używane. Działa jednak dyskretnie: wybrany strój jest dodatkowo przypominany AI po historii czatu, żeby narrator o nim nie zapomniał, a domyślny nie, więc historia może swobodnie zmieniać ubrania. Wybranie innego stroju w czacie zastępuje go; ponowne wybranie **Domyślny (nazwa)** go przywraca. **Brak** całkowicie zdejmuje strój, także domyślny, więc czat czyta pole Wygląd karty w zapisanej formie. Aktywna przemiana z prozą też zdejmuje domyślny strój, bo wprowadza własny wygląd, z ubraniem lub bez. Menu wymienia też domyślny strój pod jego własną nazwą: wybranie go w tym miejscu nakłada go jako pełny strój, razem z przypomnieniem, i pozostaje on założony pod każdą przemianą.
 
 **Tagi jako słowa kluczowe** przywołują stroje i przemiany, które postać ma, ale których nie używa, gdy pasują do rozwoju historii. Gdy jedna z dwóch ostatnich wiadomości wymienia słowo kluczowe (jako całe słowo, bez względu na wielkość liter), notatka `<current_wardrobe>` wymienia ten element z opisem, na przykład `Saved outfits Miyu owns that fit the scene, to use only if the story calls for a change` albo `Forms Miyu can take that fit the scene, to use only if the story calls for one`. W każdej turze wymienia najwyżej trzy elementy na postać; gdy pasuje więcej, na przykład kilka strojów `casual`, pojawiają się na zmianę. Używane już elementy nigdy nie trafiają na tę listę, a same tagi nigdy nie trafiają do AI.
@@ -296,7 +299,7 @@ Presety mogą umieszczać sam strój za pomocą `{{outfit}}` i `{{personaOutfit}
 
 ## Historia wersji
 
-Gdy **Automatyczne wersjonowanie** jest włączone, każdy zapis może dodać migawkę do panelu **Historia wersji** w sekcji **Szczegóły**. Do tego czasu widnieje napis `Previous card states will appear here after the next edit.` Licznik pokazuje, ile migawek zapisano. Aktualizacja postaci z nowszej karty zawsze najpierw zapisuje migawkę, nawet przy wyłączonym przełączniku. Zobacz [Aktualizowanie posiadanej postaci](import-export.md#update-a-character-you-already-have).
+Gdy przełącznik **Historia wersji** jest włączony, każdy zapis zmieniający kartę dodaje migawkę do panelu **Historia wersji** w sekcji **Szczegóły**, zarówno po użyciu **Zapisz**, jak i **Zapisz wersję**. Do tego czasu widnieje napis `Previous card states will appear here after the next edit.` Licznik pokazuje, ile migawek zapisano. Aktualizacja postaci z nowszej karty zawsze najpierw zapisuje migawkę, nawet przy wyłączonym przełączniku. Zobacz [Aktualizowanie posiadanej postaci](import-export.md#update-a-character-you-already-have).
 
 Porównanie zapisanej wersji z bieżącą kartą:
 

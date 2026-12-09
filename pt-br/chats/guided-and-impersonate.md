@@ -33,6 +33,8 @@ A sua direção continua na caixa depois disso, então você pode ajustá-la e r
 
 Se não funcionou: o botão precisa se chamar **Regenerate (guided)**. Se ele diz só **Regenerate**, a configuração está desativada ou a caixa está vazia.
 
+A mensagem lembra a direção. Um **Regenerar** posterior com a caixa vazia a usa de novo, então cada novo swipe segue a mesma direção. Para voltar aos swipes sem orientação, remova-a como descrito em [Remover a orientação salva](#remove-stored-guidance). Esvaziar a caixa de mensagem não a remove.
+
 <a id="read-stored-guidance"></a>
 
 ## Ler a orientação salva
@@ -43,6 +45,13 @@ Marinara salva a direção que moldou uma resposta.
 2. Uma janela com o título **Stored guidance** mostra a direção.
 
 A janela indica de onde a direção veio: **/guided**, **Guided regenerate** (nova geração guiada) ou **Game start** (início do jogo: a configuração do Game Mode). Para direções de `/guided` e de regeneração guiada, **Copy /guided** (copiar /guided) copia um comando `/guided` pronto para usar, que você pode colar em outro chat.
+
+## Remover a orientação salva
+
+1. Clique no ícone **Orientação salva** (um pergaminho) na mensagem da IA.
+2. Clique em **Remover orientação**.
+
+A janela fecha. Em uma regeneração guiada ou resposta de `/guided`, o ícone de pergaminho também desaparece. A resposta que você está vendo mantém o texto. O próximo **Regenerar** escreve um novo swipe sem a direção. Os outros swipes da mensagem mantêm suas próprias orientações. Uma direção de **Início do jogo** não pode ser removida, porque vem da configuração do Game Mode.
 
 ## Escrever a sua resposta com o Impersonate
 
@@ -87,7 +96,7 @@ Para escolher uma vez sem mudar a configuração:
 | `/impersonate_draft` | Escreve um rascunho. Também `/impd` e `/imp_draft`. |
 | `/impersonate_post` | Publica a mensagem. Também `/impp` e `/imp_post`. |
 
-Com **Respostas rápidas** ativado, o menu ao lado de **Enviar** também oferece os dois: **Personificar** segue a configuração e a segunda ação faz o contrário. Um rascunho pode começar com a caixa vazia; nesse caso, o modelo escolhe o que você diz.
+O menu **Respostas rápidas** ao lado de **Enviar** também oferece os dois: **Personificar** segue a configuração e a segunda ação faz o contrário. Um rascunho pode começar com a caixa vazia; nesse caso, o modelo escolhe o que você diz.
 
 Com **Usar as escolhas da história como direção** ativado e **Destino do resultado** definido como **Rascunho de mensagem**, clicar em uma opção CYOA escreve um rascunho que usa a opção como direção. As opções ficam na tela até você enviar.
 
@@ -120,9 +129,10 @@ Para voltar ao padrão, digite `/impersonate_prompt reset`. O apelido é `/imp_p
 
 Os Quick replies acrescentam alternativas de um clique ao **Send**, para você não precisar digitar um comando de barra.
 
+As respostas rápidas vêm ativadas por padrão, com as três ações. Para mudá-las:
+
 1. Abra **Configurações → Conversando → Caixa de mensagem**.
-2. Ative **Quick replies**. A opção vem desativada por padrão.
-3. Expanda a opção para escolher quais ações aparecem. Quando ela está ativada, as três ações vêm ativadas por padrão.
+2. Desative **Respostas rápidas** para ocultar o botão, ou expanda a opção para escolher quais ações aparecem.
 
 | Ação | O que faz |
 | --- | --- |

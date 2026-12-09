@@ -67,7 +67,7 @@ Foldery grupują twoje modele, na przykład **RP** i **Work**. Model należy do 
 2. Wybierz folder albo kliknij **New folder…** (nowy folder), wpisz nazwę i kliknij **Create** (utwórz).
 3. Aby zobaczyć foldery, zmień **Według konta** na **Według folderu** w menu obok menu sortowania.
 
-W widoku **Według folderu** każdy folder wymienia swoje modele z nazwami ich kont, a modele bez folderu są w grupie **Poza folderami**. Kliknij **⋯** na folderze albo kliknij go prawym przyciskiem myszy, żeby zmienić jego nazwę lub go usunąć. Usunięcie folderu zachowuje jego modele w grupie **Poza folderami**. Klasyczny panel pokazuje te same foldery i pozwala też nadać folderowi ikonę i kolor.
+W widoku **Według folderu** każdy folder wymienia swoje modele z nazwami ich kont, a modele bez folderu są w grupie **Poza folderami**. Kliknij **⋯** na folderze albo kliknij go prawym przyciskiem myszy, żeby zmienić jego nazwę lub go usunąć. To samo menu zawiera opcje **Nowy podfolder** i **Przenieś folder**: foldery mogą zawierać inne foldery, zobacz [Foldery wewnątrz folderów](../characters/library-organization.md#folders-inside-folders). Folder umieszczony w innym folderze jest w nim wyświetlany. Usunięcie folderu zachowuje jego modele: wraz z podfolderami trafiają do folderu nadrzędnego albo do grupy **Poza folderami**. Klasyczny panel pokazuje te same foldery i pozwala też nadać folderowi ikonę i kolor.
 
 ## Funkcja Shuffle
 

@@ -1,6 +1,6 @@
 # Borrar o restablecer tus datos
 
-Borra de forma permanente una parte o la totalidad de tus datos con **Delete Data** (Eliminar datos), en **Settings → Data → Delete Data** (Configuración → Datos → Eliminar datos). No se puede deshacer.
+Borra de forma permanente una parte o la totalidad de tus datos con **Eliminar datos**, en **Configuración → Datos → Eliminar datos**. No se puede deshacer.
 
 Para borrar un chat o un personaje, usa su propio botón de borrar. Consulta [Administrar chats](../chats/managing-chats.md) y [Crear y editar personajes](../characters/creating-and-editing-characters.md).
 
@@ -8,9 +8,9 @@ Para borrar un chat o un personaje, usa su propio botón de borrar. Consulta [Ad
 
 ## Borrar algunas categorías
 
-1. Abre **Settings → Data** y ve a **Delete Data**.
+1. Abre **Settings → Data** y ve a **Eliminar datos**.
 2. Marca cada categoría que quieras borrar. **Select All** marca todas las casillas. Cuando todas están marcadas, el mismo botón dice **Clear Selection** y las desmarca.
-3. Haz clic en **Clear Selected Data**. Sigue desactivado hasta que marques una categoría.
+3. Haz clic en **Borrar datos seleccionados**. Sigue desactivado hasta que marques una categoría.
 4. Lee la advertencia. Muestra cuántas categorías elegiste.
 5. Haz clic en **Confirm Delete**, o en **Cancel** para detenerte. No se borra nada hasta que confirmes.
 
@@ -18,7 +18,7 @@ Cuando funciona, un mensaje indica que se borraron los datos seleccionados. Si l
 
 ## Borrar todo
 
-1. En **Delete Data**, haz clic en **Clear All Data**. No necesitas marcar ninguna casilla.
+1. En **Eliminar datos**, haz clic en **Borrar todos los datos**. No necesitas marcar ninguna casilla.
 2. La advertencia pregunta: "Delete all supported data categories except Professor Mari? There is no undo."
 3. Haz clic en **Confirm Delete**, o en **Cancel** para detenerte.
 
@@ -55,7 +55,7 @@ Borrar no toca tus otros ajustes, la carpeta `backups/` ni el archivo `.encrypti
 
 ## Professor Mari se queda
 
-Professor Mari es el asistente integrado de la pantalla Home. **Delete Data** nunca la borra, ni siquiera con **Clear All Data**.
+Professor Mari es el asistente integrado de la pantalla Home. **Eliminar datos** nunca la borra, ni siquiera con **Borrar todos los datos**.
 
 ## Guías relacionadas
 

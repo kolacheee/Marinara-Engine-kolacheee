@@ -27,12 +27,12 @@ Si un agente no se ejecutó, comprueba que **Activar agentes** esté activado, q
 
 Estos controles están en la misma sección **Agents**.
 
-- **Agent Menus** (Menús de agentes, solo en Roleplay): haz clic en el nombre de un agente para ir directamente a sus ajustes.
-- **Trackers Control** (Control de trackers, solo en Roleplay): una tarjeta cerrada con las opciones de los trackers (agentes de seguimiento) que se indican abajo.
+- **Menús de agentes** (solo en Roleplay): haz clic en el nombre de un agente para ir directamente a sus ajustes.
+- **Control de trackers** (solo en Roleplay): una tarjeta cerrada con las opciones de los trackers (agentes de seguimiento) que se indican abajo.
 - **Agent Suite**: abre un visor donde lees y editas lo que los agentes guardaron para este chat.
-- **Revisar salidas de los agentes**: hace que los cambios en el lorebook (libro de trasfondo), el resumen y la tarjeta de personaje esperen tu aprobación. En Roleplay está dentro de **Trackers Control**. Consulta [Aprobaciones de agentes y el Agent Suite](approvals-and-agent-suite.md).
+- **Revisar salidas de los agentes**: hace que los cambios en el lorebook (libro de trasfondo), el resumen y la tarjeta de personaje esperen tu aprobación. En Roleplay está dentro de **Control de trackers**. Consulta [Aprobaciones de agentes y el Agent Suite](approvals-and-agent-suite.md).
 
-Opciones dentro de **Trackers Control**:
+Opciones dentro de **Control de trackers**:
 
 - **Attach chat summaries** (Adjuntar resúmenes del chat): desactivado de forma predeterminada. Añade los resúmenes guardados del chat a las solicitudes de los agentes, incluidos los reintentos. No elimina los resúmenes de la respuesta principal ni detiene la generación de resúmenes. Los agentes con acceso completo al prompt principal (las instrucciones enviadas a la IA) pueden seguir leyendo los resúmenes ahí.
 - **Adjuntar lorebooks a los trackers**: los trackers también reciben las entradas de lorebook usadas para la respuesta principal. Aparece en cuanto el chat tiene un tracker.

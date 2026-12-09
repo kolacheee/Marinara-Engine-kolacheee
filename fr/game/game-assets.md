@@ -32,7 +32,7 @@ Le panneau **Asset Browser** est un gestionnaire de fichiers pour les ressources
 
 1. Ouvre **Settings**.
 2. Va dans l'onglet **Game** (jeu).
-3. Repère **Game Assets** (ressources de jeu) et clique sur **Asset Browser**.
+3. Repère **Ressources du jeu** et clique sur **Asset Browser**.
 
 Ou ouvre-le depuis une partie :
 
@@ -121,7 +121,7 @@ Chaque dossier peut porter une courte note. Clique sur le texte de description, 
 
 ### Réanalyser après une modification extérieure
 
-Marinara tient une liste interne des ressources pour que Game Mode les retrouve vite. Les téléversements faits dans l'application la mettent à jour automatiquement. Si tu copies des fichiers dans le dossier des ressources de jeu sur ton ordinateur, en dehors de l'application, clique sur **Rescan** pour relire le dossier. **Rescan** se trouve dans la barre d'outils du panneau **Asset Browser** et dans **Game Assets**, sous **Settings**.
+Marinara tient une liste interne des ressources pour que Game Mode les retrouve vite. Les téléversements faits dans l'application la mettent à jour automatiquement. Si tu copies des fichiers dans le dossier des ressources de jeu sur ton ordinateur, en dehors de l'application, clique sur **Rescan** pour relire le dossier. **Rescan** se trouve dans la barre d'outils du panneau **Asset Browser** et dans **Ressources du jeu**, sous **Settings**.
 
 ### Ouvrir le dossier sur ton ordinateur
 
@@ -158,7 +158,7 @@ Si cela ne fonctionne pas : teste ton modèle d'embeddings avec **Tester l'embed
 
 Game Mode peut générer des effets sonores et de la musique avec un compte **Music & Sound Effects** (musique et effets sonores). Choisis ElevenLabs, SunoAPI ou un serveur compatible personnalisé. Chaque nouveau son ou nouvelle piste utilise ce compte de service. L'audio fourni reste disponible sans génération.
 
-**Avant de commencer :** tu as besoin d'un compte **Musique et effets sonores**. Dans **Bibliothèque → Connexions → Nouvelle connexion**, clique sur **Musique**, puis sur ton service. Voir [Ajouter un compte Musique et effets sonores](../connections/connecting-to-a-provider.md#adding-a-music--sound-effects-account). Sans compte de ce type, l'encart **Audio du jeu** de l'assistant de configuration propose un bouton **Ajouter un compte** qui ouvre la même fenêtre.
+**Avant de commencer :** tu as besoin d'un compte **Musique et effets sonores**. Dans **Bibliothèque → Connexions → Nouvelle connexion**, clique sur **Musique**, puis sur ton service. Voir [Ajouter un compte Musique et effets sonores](../connections/connecting-to-a-provider.md#adding-a-music--sound-effects-account). Sans compte de ce type, l'encart **Audio du jeu** de l'assistant de configuration propose un bouton **Nouvelle connexion** qui ouvre la même fenêtre.
 
 Pour changer de compte plus tard :
 

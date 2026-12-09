@@ -10,16 +10,12 @@ Prompt Overrides(提示词覆盖) 是一组编辑器，用来修改 Marinara 给
 
 ## 找到编辑器
 
-1. 打开 **Settings**(设置)。
-2. 点击 **Media**(媒体) 选项卡。安装 Illustrator 智能体之前，这个选项卡只提供下载它的入口。
-3. 向下滚动到 **Prompt Overrides**，它的说明文字是“Reusable image and video prompt templates”。
+图像和视频模板分别位于两个地方：
 
-那里有两个编辑器。点击标题即可展开。
-
-| 编辑器 | 涵盖的模板 |
+| 位置 | 涵盖的模板 |
 | --- | --- |
-| **Video Generation Prompt Overrides**(视频生成提示词覆盖) | Game 和 Gallery(图库) 的场景视频、Conversation(对话模式) 的视频消息、Conversation Call 的角色片段、会动的 Expression(表情) 肖像。 |
-| **Image Generation Prompt Overrides**(图像生成提示词覆盖) | Conversation 自拍、Game 的 NPC 肖像、场景美术、分镜提示词、**Noodle Post Image** 模板，以及其他图像构建器。 |
+| **资料库 → 聊天方案 → 图片设置 → 提示词** | Conversation(对话模式) 自拍、Game 的 NPC 肖像、场景美术、分镜提示词、Maps 地点美术、**Noodle Post Image** 模板，以及其他图像构建器。 |
+| **设置 → 媒体 → 提示词覆盖**（**视频生成提示词覆盖**） | Game 和 Gallery(图库) 的场景视频、Conversation 视频消息、Conversation Call 的角色片段、会动的 Expression(表情) 肖像。安装 Illustrator 智能体之前，**媒体** 选项卡只提供下载它的入口。 |
 
 ## 编辑模板
 

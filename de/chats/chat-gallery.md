@@ -10,7 +10,7 @@ Die **Galerie** hat zwei Tabs: **Bilder** und **Videos**. Jeder Tab zeigt an, wi
 
 Oben im Abschnitt erscheinen Aktionsschaltflächen nur dann, wenn die jeweilige Funktion für den Chat verfügbar ist:
 
-- **Illustrieren**: führt den Illustrator-Agenten einmal aus, um ein Szenenbild zu erstellen. Siehe [Illustrator-Agent](../media/illustrator-agent.md).
+- **Illustrieren**: führt den Illustrator-Agenten einmal aus, um ein Szenenbild zu erstellen. Siehe [Illustrator-Agent](../media/illustrator-agent.md). In Roleplay- und Game-Chats bleiben **Illustrieren** und **Hintergrund** ausgegraut, bis Illustrator installiert ist; **Illustrator holen** darunter öffnet ihn unter **Agenten**.
 - **Selfie**: generiert im Modus Conversation ein Selfie eines Charakters.
 - **Hintergrund**: malt einen Hintergrund für die aktuelle Szene und wendet ihn an. Siehe [Von Illustrator erstellte Hintergründe](../media/scene-backgrounds.md#paint-a-background-now).
 - **Video**: erstellt aus der neuesten Illustration ein Szenenvideo. Im Modus Conversation sendet die Funktion stattdessen eine Videonachricht eines Charakters; siehe [Videonachrichten](../conversation/selfies.md#video-messages).

@@ -17,11 +17,13 @@
 2. **Background**(背景)をクリックします。処理中は**Generating...**と表示されます。
 3. 完成すると、新しい画像が背景ライブラリーに追加され、チャットの背後に表示されます。「Background generated.」と表示されれば完了です。
 
+同じ場所をもう一度描くと、別の画像が追加されます。前の画像と、その天候別や時間帯別のバージョンはライブラリーに残るので、それらを表示しているチャットは引き続き使えます。
+
 この操作のためにIllustratorをチャットに追加する必要はありません。1回だけ実行され、自動実行は始まりません。
 
-Marinaraはシーンをもとにプロンプトを組み立てます。ゲームでは、ジャンル、舞台設定、場所、天気、時間帯が含まれます。画像には**Backgrounds**(背景)のキャンバスサイズを使います。**Settings → Media → Image Generation**(設定 → メディア → 画像生成)で変更しなければ、1280×720ピクセルです。
+Marinaraはシーンをもとにプロンプトを組み立てます。ゲームでは、ジャンル、舞台設定、場所、天気、時間帯が含まれます。画像には**Backgrounds**(背景)のキャンバスサイズを使います。**ライブラリー → チャットセットアップ → 画像設定 → キャンバス**で変更しなければ、1280×720ピクセルです。
 
-うまくいかなかった場合: 「Choose an image generation connection for the Illustrator agent, or mark one as the default image connection.」は、画像モデルが見つからなかったことを意味します。**始める前に**の説明に従って設定してください。**Background**ボタンがない場合は、Illustratorがインストールされていません。
+うまくいかなかった場合: 「Choose an image generation connection for the Illustrator agent, or mark one as the default image connection.」は、画像モデルが見つからなかったことを意味します。**始める前に**の説明に従って設定してください。**Background**ボタンがグレー表示の場合は、Illustratorがインストールされていません。ボタンの下にある**Illustratorを入手**をクリックしてください。
 
 ## 新しい場所ごとに新しい背景を描く
 
@@ -125,7 +127,7 @@ Illustratorは新しい場所を描く前に、次の順で手持ちの画像を
 
 ## 送信前にプロンプトを確認する
 
-1. **Settings → Media → Generation Defaults**(設定 → メディア → 生成のデフォルト設定)を開きます。
+1. **設定 → メディア → 生成のデフォルト設定**を開きます。
 2. **Expose media prompts before sending**(送信前にメディアのプロンプトを表示)をオンにします。
 
 これで、生成する背景も含め、画像リクエストの前に毎回**Review Image Prompt**(画像プロンプトを確認)ウィンドウが開きます。プロンプトとネガティブプロンプトを編集し、送信するには**Generate**(生成)、中止するには**Cancel**(キャンセル)をクリックしてください。入力したテキストは、そのまま送られます。

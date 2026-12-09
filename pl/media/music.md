@@ -103,7 +103,7 @@ Czat albo postać może mieć własny folder muzyki, więc każda historia ma w�
 
 1. Otwórz czat i jego **Ustawienia czatu**.
 2. W ustawieniach **Music DJ**, przy wybranym odtwarzaczu **Custom**, otwórz **Apply to** (zastosowanie do) i wybierz, gdzie zapisać folder.
-3. Kliknij **Choose Folder** (wybór folderu) albo wklej ścieżkę w pole **Music folder on this device** (folder muzyki na tym urządzeniu).
+3. Kliknij **Wybierz folder** albo wklej ścieżkę w pole **Folder muzyki na tym urządzeniu**.
 
 | Apply to | Które czaty używają folderu |
 | --- | --- |
@@ -113,14 +113,14 @@ Czat albo postać może mieć własny folder muzyki, więc każda historia ma w�
 
 Music DJ używa pierwszego folderu, jaki znajdzie: folderu tego czatu, potem folderu postaci, a na końcu domyślnego. Czat grupowy nigdy nie używa folderu postaci. Folder czatu lub postaci obowiązuje nawet wtedy, gdy domyślnym źródłem jest Game Assets.
 
-Gdy czat odtwarza muzykę z Game Assets (nie ma własnego folderu na tym urządzeniu), opcja **This chat** pokazuje też pole **Game Assets Music Folder** (folder muzyki z Game Assets). Wpisz podfolder Game Assets, na przykład `music/combat`, żeby odtwarzać z niego muzykę tylko w tym czacie. Zostaw pole puste, żeby używać folderu domyślnego.
+Gdy czat odtwarza muzykę z Game Assets (nie ma własnego folderu na tym urządzeniu), opcja **Ten czat** pokazuje też pole **Folder muzyki Zasobów gry**. Wpisz podfolder Game Assets, na przykład `music/combat`, żeby odtwarzać z niego muzykę tylko w tym czacie. Zostaw pole puste, żeby używać folderu domyślnego.
 
 **In use:** (w użyciu) pokazuje folder, z którego ten czat odtwarza muzykę, i skąd ten folder pochodzi: **This chat**, **From** (od) razem z imieniem postaci albo **Default** (domyślny).
 
 - **Use default** (użycie domyślnego folderu) usuwa folder tego czatu. Czat odtwarza wtedy muzykę z folderu postaci albo z domyślnego.
 - **Unlink from** (odłączenie od) razem z imieniem postaci usuwa folder postaci ze wszystkich czatów.
 
-Ten sam wybór **Apply to** pojawia się przy dodawaniu agenta Music DJ do czatu. Eksporty czatów, konfiguracje czatu i pliki **Export Profile** (eksport profilu) pomijają własny folder czatu. Eksporty agentów pomijają folder domyślny i foldery postaci. Każda ścieżka wskazuje pliki na tym serwerze, więc na innym serwerze nic nie znaczy.
+Ten sam wybór **Zastosuj do** pojawia się przy dodawaniu agenta Music DJ do czatu. Eksporty czatów, konfiguracje czatu i pliki **Eksportuj profil** pomijają własny folder czatu. Eksporty agentów pomijają folder domyślny i foldery postaci. Każda ścieżka wskazuje pliki na tym serwerze, więc na innym serwerze nic nie znaczy.
 
 ## Korzystanie z odtwarzacza muzyki
 
@@ -162,7 +162,7 @@ Postać może wtedy podać nazwę utworu dla Spotify albo opisać utwór dla You
 
 ## Generowanie muzyki i efektów dźwiękowych
 
-Marinara potrafi też komponować nową muzykę instrumentalną i efekty dźwiękowe bez agenta Music DJ. Tryb Game Mode i Gacha Forge tworzą jedno i drugie, a **Sygnały dźwiękowe** w trybie Roleplay tworzą efekty dźwiękowe. Wymaga to konta **Muzyka i efekty dźwiękowe** w usłudze ElevenLabs, SunoAPI albo na własnym zgodnym serwerze. Aby je dodać, otwórz **Połączenia → Dodaj konto** i kliknij **Muzyka**. Zobacz [Dodawanie konta muzyki i efektów dźwiękowych](../connections/connecting-to-a-provider.md#adding-a-music--sound-effects-account) i [Generowane efekty dźwiękowe i muzyka](../game/game-assets.md#generated-sound-effects-and-music).
+Marinara potrafi też komponować nową muzykę instrumentalną i efekty dźwiękowe bez agenta Music DJ. Tryb Game Mode i Gacha Forge tworzą jedno i drugie, a **Sygnały dźwiękowe** w trybie Roleplay tworzą efekty dźwiękowe. Wymaga to połączenia **Muzyka i efekty dźwiękowe** w usłudze ElevenLabs, SunoAPI albo na własnym zgodnym serwerze. Aby je dodać, otwórz **Biblioteka → Połączenia → Nowe połączenie** i kliknij **Muzyka**. Zobacz [Dodawanie połączenia muzyki i efektów dźwiękowych](../connections/connecting-to-a-provider.md#adding-a-music--sound-effects-account) i [Generowane efekty dźwiękowe i muzyka](../game/game-assets.md#generated-sound-effects-and-music).
 
 ## Rozwiązywanie problemów
 

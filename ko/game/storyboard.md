@@ -59,12 +59,12 @@ Generation 설정에서 **Expose media prompts before sending**(전송 전에 �
 | **Automatic storyboard animations** | Automatic generation 값을 따름 | 키프레임마다 MP4 클립을 만듭니다. |
 | **Keyframes per turn**(턴당 키프레임 수) | 3(1에서 200까지) | 프레임의 목표 개수입니다. 턴이 짧으면 더 적게 나올 수 있습니다. |
 | **Animation clip duration**(애니메이션 클립 길이) | 5초(1에서 15까지) | 클립 하나에 요청하는 길이입니다. 서비스에 따라 허용 범위로 조정될 수 있습니다. |
-| **Viewer Display** | Floating | 끌어서 옮기는 뷰어 또는 Game 배경 전체입니다. |
+| **Viewer display** | Floating | 끌어서 옮기는 뷰어 또는 Game 배경 전체입니다. |
 | **Illustration Planner**(일러스트 플래너) | Still Keyframes | 완성형 정지 일러스트를 계획합니다. |
 | **Animation Planner**(애니메이션 플래너) | Comic Page Animation | 애니메이션에 바로 쓸 첫 프레임과 움직임 지시를 계획합니다. |
 | **Use storyboard template**(스토리보드 템플릿 사용) | On | 선택한 최종 일러스트 포맷터를 적용합니다. |
-| **Storyboard Illustration Prompt**(스토리보드 일러스트 프롬프트) | Game Scene Illustration | 계획한 프레임을 이미지 서비스에 맞게 다듬습니다. |
-| **Storyboard Video Prompt**(스토리보드 동영상 프롬프트) | Cinematic Scene Video | 첫 프레임과 움직임 계획을 동영상 서비스에 맞게 다듬습니다. |
+| **Storyboard illustration prompt**(스토리보드 일러스트 프롬프트) | Game Scene Illustration | 계획한 프레임을 이미지 서비스에 맞게 다듬습니다. |
+| **Storyboard video prompt**(스토리보드 동영상 프롬프트) | Cinematic Scene Video | 첫 프레임과 움직임 계획을 동영상 서비스에 맞게 다듬습니다. |
 
 이 패키지에는 NovelAI, 코믹, 만화, 애니메이션, LTX 계열 플래너도 들어 있습니다. 애니메이션 플래너를 고른다고 해서 동영상 생성이 저절로 켜지지는 않습니다. **Automatic storyboard animations**와 동영상 계정이 여전히 필요합니다.
 
@@ -77,9 +77,9 @@ Game Mode는 정지 이미지와 애니메이션에 각각 다른 플래너를 �
 ```text
 completed GM narration
   -> still or animation planner
-  -> Storyboard Illustration Prompt
+  -> Storyboard illustration prompt
   -> image account
-  -> optional Storyboard Video Prompt
+  -> optional Storyboard video prompt
   -> video account
 ```
 
@@ -102,7 +102,7 @@ completed GM narration
 
 #### Google 코믹 스토리보드
 
-체인: **Illustration Planner** Still Keyframes, **Animation Planner** Comic Page Animation, **Storyboard Illustration Prompt** Game Scene Illustration, **Storyboard Video Prompt** Comic Page Video, **Use storyboard template** On.
+체인: **Illustration Planner** Still Keyframes, **Animation Planner** Comic Page Animation, **Storyboard illustration prompt** Game Scene Illustration, **Storyboard video prompt** Comic Page Video, **Use storyboard template** On.
 
 Game 확인 목록:
 
@@ -117,7 +117,7 @@ Game 확인 목록:
 
 #### NovelAI 태그 그대로 보내기
 
-체인: **Illustration Planner** NovelAI Keyframes. **Storyboard Illustration Prompt**에는 프롬프트에 아래 텍스트만 담은 사용자 지정 선택지를 만드세요. **Use storyboard template**은 On으로 두세요. Animation Planner와 Video Prompt는 그대로 두세요.
+체인: **Illustration Planner** NovelAI Keyframes. **Storyboard illustration prompt**에는 프롬프트에 아래 텍스트만 담은 사용자 지정 선택지를 만드세요. **Use storyboard template**은 On으로 두세요. Animation Planner와 Video Prompt는 그대로 두세요.
 
 ```text
 ${scenePrompt}
@@ -125,10 +125,10 @@ ${scenePrompt}
 
 Game 확인 목록:
 
-- **Image style**: Danbooru. Danbooru 프로필에서 문장형 **Style text**(스타일 텍스트)를 지우세요.
+- **Image style**: Danbooru. **Style text**(스타일 텍스트)는 그림의 모습을 설명하는 문장입니다. 프롬프트에 태그만 넣으려면 비우세요.
 - **Use campaign art style**(캠페인 아트 스타일 사용): Off
-- **Attach Card Appearance**(카드 외형 첨부): Off
-- **Send Avatar References**(아바타 참조 전송): Off
+- **Attach card appearance**(카드 외형 첨부): Off
+- **Send avatar references**(아바타 참조 전송): Off
 - **Use NovelAI character prompts**(NovelAI 캐릭터 프롬프트 사용): Off
 - **Queue media generation requests**(미디어 생성 요청 대기열 사용): On
 - 긍정 태그, 부정 태그, 일러스트 태그는 필요에 맞게 조정하세요.
@@ -137,7 +137,7 @@ Game 확인 목록:
 
 #### 로컬 Krea 2 + LTX 2.3
 
-체인: **Illustration Planner** Still Keyframes(정지 이미지만 만들 때의 대체 선택지), **Animation Planner** LTX Simple Image-to-Video, **Storyboard Illustration Prompt** Storyboard First Frame, **Storyboard Video Prompt** Narration Passthrough, **Use storyboard template** On.
+체인: **Illustration Planner** Still Keyframes(정지 이미지만 만들 때의 대체 선택지), **Animation Planner** LTX Simple Image-to-Video, **Storyboard illustration prompt** Storyboard First Frame, **Storyboard video prompt** Narration Passthrough, **Use storyboard template** On.
 
 VRAM이 8 GB인 GPU라면 480p에서 키프레임 1개로 시작하세요. 잘 작동하면 키프레임 3개와 더 큰 크기로 늘려 가세요. ComfyUI 계정, 플레이스홀더, 전체 확인 절차는 [Game Mode의 LTX 2.3 스토리보드](ltx-2-3-storyboards.md)를 참고하세요.
 
@@ -177,7 +177,7 @@ Roleplay는 선택한 프롬프트 4개로 플래너 요청 하나를 만듭니�
 | **Animation addon**(애니메이션 애드온) | Simple Storyboard Motion | 클립에만 쓰입니다. 실제로 담아낼 수 있는 동작 하나, 카메라 움직임, 원문 대사와 소리, 분위기, 마무리 정지 구간을 더합니다. |
 | **Output contract**(출력 규격) | Roleplay Keyframe JSON | 플래너가 돌려주는 구조화된 키프레임 필드입니다. |
 
-그다음 **Storyboard Illustration Prompt**가 각 첫 프레임을 이미지 서비스에 맞게 다듬고, 클립을 켜 두었다면 **Storyboard Video Prompt**가 움직임 계획을 다듬습니다. 이 프롬프트들을 편집하려면 Stage 1의 접힌 **Prompt library**(프롬프트 라이브러리)를 여세요. 사용자 지정 프롬프트는 **Add option**(옵션 추가)으로 추가한 다음 이름을 바꾸고, 짧은 설명을 넣고, 본문을 고치세요. 내장 옵션은 기본값으로 복원할 수 있습니다. Roleplay 비주얼 스타일을 고쳐도 Game Mode의 플래너는 바뀌지 않습니다.
+그다음 **Storyboard illustration prompt**가 각 첫 프레임을 이미지 서비스에 맞게 다듬고, 클립을 켜 두었다면 **Storyboard video prompt**가 움직임 계획을 다듬습니다. 이 프롬프트들을 편집하려면 Stage 1의 접힌 **Prompt library**(프롬프트 라이브러리)를 여세요. 사용자 지정 프롬프트는 **Add option**(옵션 추가)으로 추가한 다음 이름을 바꾸고, 짧은 설명을 넣고, 본문을 고치세요. 내장 옵션은 기본값으로 복원할 수 있습니다. Roleplay 비주얼 스타일을 고쳐도 Game Mode의 플래너는 바뀌지 않습니다.
 
 ### Storyboard와 Illustrator 함께 쓰기
 
@@ -197,8 +197,8 @@ Storyboard는 Illustrator와 별개이며, Illustrator를 직접 실행하는 �
 | **Clip seconds**(클립 길이, 초 단위) | 5(1에서 15까지) | 클립 하나에 요청하는 길이입니다. |
 | **Viewer display**(뷰어 표시) | Floating viewer | Game 뷰어의 기본값입니다. Roleplay는 스토리보드를 항상 인라인으로 표시합니다. |
 | **Default Roleplay episode interval**(기본 롤플레이 에피소드 간격) | 1(1에서 100까지) | 자동 에피소드 사이에 필요한 새 Roleplay 내용의 양입니다. |
-| **Attach Card Appearance** | On | 이미지 프롬프트에 해당 캐릭터의 외형을 더합니다. **Image tags**(이미지 태그)를 사용 중인 카드나 페르소나는 **Appearance**(모양) 서술문 대신 그 태그를 제공합니다. |
-| **Send Avatar References** | On | 이미지 서비스가 참조 이미지를 받으면 해당 캐릭터와 페르소나의 아바타를 보냅니다. |
+| **Attach card appearance** | On | 이미지 프롬프트에 해당 캐릭터의 외형을 더합니다. **Image tags**(이미지 태그)를 사용 중인 카드나 페르소나는 **Appearance**(모양) 서술문 대신 그 태그를 제공합니다. |
+| **Send avatar references** | On | 이미지 서비스가 참조 이미지를 받으면 해당 캐릭터와 페르소나의 아바타를 보냅니다. |
 | **Use the final image template**(최종 이미지 템플릿 사용) | On | 계획한 프레임을 이미지 서비스에 보내기 전에 형식을 다듬습니다. Game 채팅에서는 **Use storyboard template**입니다. |
 | **Use NovelAI character prompts** | On | 지원되는 공식 NovelAI V4와 V4.5 계정에서만 쓰는 캐릭터별 자체 프롬프트 방식입니다. 다른 서비스는 공용 프롬프트 경로를 씁니다. |
 
@@ -219,8 +219,8 @@ Stage 3의 **Image-aware shot planning**(이미지 인식 샷 기획)은 동영�
 캐릭터 모습을 더 일정하게 유지하려면 다음을 지키세요.
 
 - 캐릭터 카드의 Appearance 필드를 구체적이고 최신 내용으로 유지하세요.
-- 플래너가 필요한 세부 내용을 이미 되풀이하고 있는 경우가 아니라면 **Attach Card Appearance**를 켜 두세요.
-- 서비스가 참조 이미지를 받고 아바타가 원하는 모습과 맞는다면 **Send Avatar References**를 켜 두세요.
+- 플래너가 필요한 세부 내용을 이미 되풀이하고 있는 경우가 아니라면 **Attach card appearance**를 켜 두세요.
+- 서비스가 참조 이미지를 받고 아바타가 원하는 모습과 맞는다면 **Send avatar references**를 켜 두세요.
 - 한 프레임에 등장하는 인원은 적고 또렷하게 보이도록 잡으세요. Storyboard는 채팅에 있는 모든 인물이 아니라, 프레임에 실제로 보이는 것으로 확인된 캐릭터와 페르소나만 넣습니다.
 
 ## 비용과 성능

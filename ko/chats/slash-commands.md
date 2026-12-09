@@ -30,6 +30,8 @@
 | `/help` | 모든 슬래시 명령어를 보여 줍니다. |
 | `/send` | 답변을 요청하지 않고 페르소나로 메시지를 게시합니다. **Send**와 마찬가지로 매크로가 채워집니다. 형식은 `/send [message]`입니다. |
 | `/continue` | 새 메시지 없이 마지막 AI 답변에 글을 더 붙입니다. 별칭은 `/cont`입니다. **설정 → 채팅 중 → 응답 → 이어 쓰기 텍스트 앞에 새 줄 추가**는 이어 쓴 글이 빈 줄 다음에서 시작할지, 끊긴 지점에서 바로 시작할지 정합니다. |
+| `/swipe` | **Regenerate**(다시 생성)나 SillyTavern의 `/swipe`처럼 최신 AI 답변의 새 스와이프를 만듭니다. 메시지 입력란의 텍스트는 지침으로 쓰이지 않습니다. [재생성, 이어 쓰기, 재시도](messages.md#regenerate-continue-and-retry)를 참고하세요. |
+| `/del` | SillyTavern의 `/del`처럼 마지막 메시지 하나 또는 여러 개를 삭제합니다. **Delete**(삭제)처럼 먼저 확인합니다. 하나일 때는 **Delete message**(메시지 삭제) 대화 상자가 열리고, 여러 개일 때는 해당 메시지가 선택된 상태로 선택 표시줄이 열리며 **Delete selected**(선택된 메시지 삭제)를 누릅니다. 형식은 `/del [count (optional)]`입니다. [메시지 삭제하기](messages.md#delete-a-message)를 참고하세요. |
 | `/goto` | 채팅을 지정한 번호의 메시지로 스크롤합니다. 별칭은 `/jump`, `/scroll`입니다. 형식은 `/goto [number]`입니다. |
 | `/hide` | 이후 턴에서 모델이 메시지를 보지 못하게 숨깁니다. 형식은 `/hide [range] [name (optional)]`입니다. |
 | `/unhide` | 전체 숨김 처리한 메시지를 되돌립니다. 형식은 `/unhide [range]`입니다. |
@@ -75,6 +77,7 @@ Roleplay에서는 범위 뒤에 캐릭터 이름을 붙이면 그 캐릭터에�
 | `/impersonate_draft` | 보내기 전에 수정할 수 있도록 페르소나의 답변을 입력창에 작성합니다. 아무것도 게시하지 않습니다. `/impd`, `/imp_draft`도 가능합니다. 형식: `/impersonate_draft [direction (optional)]`. |
 | `/impersonate_post` | **결과를 보낼 곳**와 관계없이 페르소나의 답변을 즉시 작성하고 게시합니다. `/impp`, `/imp_post`도 가능합니다. 형식: `/impersonate_post [direction (optional)]`. |
 | `/impersonate_prompt` | 이 채팅에서 `/impersonate`가 쓰는 지시문을 설정합니다. 별칭은 `/imp_prompt`입니다. 형식은 `/impersonate_prompt [prompt or reset]`입니다. |
+| `/note` | Roleplay 전용입니다. SillyTavern의 `/note`처럼 이 채팅의 작가노트를 설정합니다. 텍스트 없이 입력하면 노트를 보여 줍니다. 별칭은 `/authors_note`입니다. 형식은 `/note [text (optional)]`입니다. [작가노트](../roleplay/getting-started.md#authors-notes)를 참고하세요. |
 
 대부분 Roleplay에서 가장 잘 동작합니다. `/scene`은 Conversation에서 실행합니다. `/impersonate`와 `/impersonate_prompt`는 Conversation에서 쓸 수 없습니다.
 
@@ -122,7 +125,7 @@ Roleplay에서는 범위 뒤에 캐릭터 이름을 붙이면 그 캐릭터에�
 /illustrate range=17 template="Comic Page" Aster holds the gate open and looks back
 ```
 
-`template=`를 쓰면 입력한 텍스트는 프롬프트 작성기에 무엇을 그릴지 알려 줍니다. 최대 2,000자까지 입력할 수 있으며, 스타일은 여전히 모드가 정합니다. **Attach Card Appearance**(카드 외형 첨부)와 **Send Avatar References**(아바타 참조 전송)는 Gallery의 **Illustrate** 버튼과 같은 방식으로 작동합니다. `range=`와 `template=`는 텍스트 앞에 두세요. 둘의 순서는 상관없습니다. 어느 스타일과도 일치하지 않는 이름을 입력하면 쓸 수 있는 스타일 목록이 표시됩니다. 이름이 같은 스타일이 두 개라면 메시지의 괄호 안에 표시된 ID를 입력하세요.
+`template=`를 쓰면 입력한 텍스트는 프롬프트 작성기에 무엇을 그릴지 알려 줍니다. 최대 2,000자까지 입력할 수 있으며, 스타일은 여전히 모드가 정합니다. **Attach card appearance**(카드 외형 첨부)와 **Send avatar references**(아바타 참조 전송)는 Gallery의 **Illustrate** 버튼과 같은 방식으로 작동합니다. `range=`와 `template=`는 텍스트 앞에 두세요. 둘의 순서는 상관없습니다. 어느 스타일과도 일치하지 않는 이름을 입력하면 쓸 수 있는 스타일 목록이 표시됩니다. 이름이 같은 스타일이 두 개라면 메시지의 괄호 안에 표시된 ID를 입력하세요.
 
 `/html a terminal readout`은 에이전트가 필요 없으며, **HTML Artifacts**(HTML 아티팩트)가 켜져 있든 꺼져 있든 동작합니다. **Roleplay Commands**(Roleplay 명령) 아래에서 **HTML Artifacts**를 켜 두면 내레이터도 `[html: prompt="..."]`로 같은 것을 요청할 수 있습니다. [요청형 아티팩트](../roleplay/getting-started.md#artifacts-on-demand)를 참고하세요.
 

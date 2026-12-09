@@ -16,14 +16,14 @@
 **开始之前：** 打开一个 Conversation 聊天。新聊天默认开启此功能（参见[Conversation 模式：入门](getting-started.md)）。
 
 1. 在聊天中打开 **Chat settings**(聊天设置)。
-2. 找到 **Autonomous Messaging**(自主消息设置) 部分。
-3. 开启 **Autonomous Messages**。
+2. 找到 **自主消息发送** 部分。
+3. 开启 **自主消息**。
 
 如果没有成功：当你的在线状态为 **Do Not Disturb**(勿扰) 时，角色会保持沉默（参见[你的在线状态](getting-started.md#your-presence-status)）。
 
 ### 设置问候次数上限
 
-在 **Chat settings → Autonomous Messaging** 中，**Chat check-in cap**(聊天主动问候上限) 限制角色每天在这个聊天中可以发送的问候次数。
+在 **聊天设置 → 自主消息发送** 中，**Chat check-in cap**(聊天主动问候上限) 限制角色每天在这个聊天中可以发送的问候次数。
 
 - **Default chat ceiling (talkativeness-based)** 会使用每个角色健谈度决定的上限（见下表）。
 - **Numeric value** 会显示数字输入框，可以输入任意 1 或更大的整数。数字越大，模型请求和通知可能越多。
@@ -44,9 +44,9 @@
 
 ## 开启日程
 
-**开始之前：** 开启 **Autonomous Messages**。
+**开始之前：** 开启 **自主消息**。
 
-1. 在 **Chat settings → Autonomous Messaging** 中开启 **Schedules**(日程)。（在新聊天设置页面的 **More options**(更多选项) 下，同一选项叫 **Generate Schedules**(生成日程)。）已有的日程会立即显示。
+1. 在 **聊天设置 → 自主消息发送** 中开启 **日程**。已有的日程会立即显示。
 2. 在其下方的字段中选择你的时区。
 3. 点击 **Generate**(生成)，为尚无日程的角色生成日程。日程存在后，按钮会显示 **Regenerate**(重新生成)。
 4. 等待生成完成。随后会出现 **Edit schedules**(编辑日程) 列表，每个角色占一行。每行显示已安排的天数（例如 **3 days scheduled**），或显示 **Create schedule**(创建日程)。只有存在日程后，列表才会显示。

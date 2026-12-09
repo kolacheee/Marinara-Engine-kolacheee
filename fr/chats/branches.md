@@ -2,7 +2,7 @@
 
 Une branche est une copie d'un chat jusqu'à un message donné. Sers-t'en pour essayer un autre chemin pendant que l'original reste intact. Ce guide explique comment créer des branches, passer de l'une à l'autre, les afficher, les renommer, les supprimer, les exporter et les importer.
 
-Toutes les branches d'un même chat sont regroupées. Dans la liste des chats, le chat garde une seule ligne et affiche un compteur de branches. Quand au moins une branche du groupe enregistre le chat dont elle provient, clique sur le compteur pour ouvrir l'arbre ; une branche sans cette information se place directement sous le chat. Si aucune branche du groupe n'a cette information (branches anciennes ou importées), le groupe reste sur une seule ligne ; ouvre alors ses branches depuis **Chat Branches** (branches du chat). Une branche créée à partir d'une branche s'imbrique sous elle : tu vois donc un arbre. Chaque branche a un nom d'affichage et une date de dernière activité : tu peux ainsi les étiqueter "fin amicale" et "fin sombre". Le nom d'affichage est indépendant du nom du chat. Un groupe Game garde une seule ligne, car les sessions Game sont des sessions numérotées, pas des branches.
+Toutes les branches d'un même chat sont regroupées. Dans la liste des chats, le chat garde une seule ligne et affiche un compteur de branches. Quand au moins une branche du groupe enregistre le chat dont elle provient, clique sur le compteur pour ouvrir l'arbre ; une branche sans cette information se place directement sous le chat. Si aucune branche du groupe n'a cette information (branches anciennes ou importées), le groupe reste sur une seule ligne ; ouvre alors ses branches depuis **Branches du chat**. Une branche créée à partir d'une branche s'imbrique sous elle : tu vois donc un arbre. Chaque branche a un nom d'affichage et une date de dernière activité : tu peux ainsi les étiqueter "fin amicale" et "fin sombre". Le nom d'affichage est indépendant du nom du chat. Un groupe Game garde une seule ligne, car les sessions Game sont des sessions numérotées, pas des branches.
 
 ## Créer une branche avec Branch from here
 
@@ -24,7 +24,7 @@ Les résumés du jour et de la semaine ne sont pas repris. Les résumés glissan
 
 Si ça n'a pas marché : **Branch from here** n'apparaît pas dans un chat de scène. Les chats de scène ont **Clone from here** (cloner à partir d'ici) à la place. Voir [Scènes : créer une branche d'un roleplay](../roleplay/scenes.md).
 
-## La section Chat Branches
+## La section Branches du chat
 
 Ouvre **Réglages du chat** et déplie **Branches du chat**, sous **Nom du chat**. Son en-tête indique le nombre de branches. Sur un ordinateur, tu peux en faire une fenêtre séparée. Voir [Vue d'ensemble des Réglages du chat](chat-settings.md#popping-a-section-out-into-its-own-window).
 
@@ -44,7 +44,7 @@ Boutons au-dessus de la liste :
 
 Le graphe montre où chaque branche s'est séparée, ce que la liste ne peut pas montrer.
 
-1. Ouvre **Chat Branches** et clique sur **Branch graph**. Clique de nouveau dessus pour fermer le graphe.
+1. Ouvre **Branches du chat** et clique sur **Branch graph**. Clique de nouveau dessus pour fermer le graphe.
 
 Le graphe s'ouvre dans sa propre fenêtre, que tu peux déplacer et redimensionner. Sur un téléphone, il s'ouvre dans un panneau. Chaque chat du groupe a une ligne, dans le même ordre que la liste des chats. Les messages vont de gauche à droite, un point par message.
 
@@ -59,7 +59,7 @@ Le graphe s'actualise quand tu crées une branche, renommes ou supprimes un chat
 
 ### Renommer une branche
 
-1. Dans **Chat Branches**, clique sur le bouton en forme de crayon sur la ligne de la branche.
+1. Dans **Branches du chat**, clique sur le bouton en forme de crayon sur la ligne de la branche.
 2. Dans la boîte de dialogue **Rename Branch** ("Set a display name for this chat branch."), saisis un nouveau nom.
 3. Clique sur **Rename** (renommer).
 
@@ -67,7 +67,7 @@ Un nom vide ou inchangé est ignoré.
 
 ### Supprimer une branche
 
-1. Dans **Chat Branches**, clique sur le bouton en forme de corbeille sur la ligne de la branche.
+1. Dans **Branches du chat**, clique sur le bouton en forme de corbeille sur la ligne de la branche.
 2. Dans la boîte de dialogue **Delete Branch** ("Delete this branch? Messages will be lost."), clique sur **Delete** (supprimer).
 
 Cela retire uniquement cette branche et ses messages. Les autres branches restent en place.
@@ -76,7 +76,7 @@ Avec deux branches ou plus, **Delete All Branches** (supprimer toutes les branch
 
 ### Importer un fichier comme nouvelle branche
 
-1. Dans **Chat Branches**, clique sur **Import**.
+1. Dans **Branches du chat**, clique sur **Import**.
 2. Choisis un fichier `.jsonl` exporté depuis SillyTavern ou Marinara.
 
 Marinara l'ajoute comme nouvelle branche dans le groupe du chat en cours, affiche "Imported N messages as a new branch", puis bascule dessus.
@@ -87,5 +87,5 @@ Cette section s'adresse aux personnes qui développent à partir des données de
 
 - Chaque branche enregistre son chat source immédiat et le message où la branche a été créée. L'identifiant du message source et celui de sa copie sont tous deux conservés : les intégrations peuvent ainsi retrouver la limite de la branche, même si les messages copiés reçoivent de nouveaux identifiants.
 - Créer une branche d'une branche enregistre cette dernière comme parent, et non la racine d'origine.
-- Dès qu'au moins une branche d'un groupe enregistre sa source, cliquer sur le compteur dans la liste des chats ouvre l'arbre. Une branche dont la source est inconnue se place directement sous le chat. Un groupe sans source connue garde une seule ligne, et ses branches s'ouvrent depuis **Chat Branches**.
+- Dès qu'au moins une branche d'un groupe enregistre sa source, cliquer sur le compteur dans la liste des chats ouvre l'arbre. Une branche dont la source est inconnue se place directement sous le chat. Un groupe sans source connue garde une seule ligne, et ses branches s'ouvrent depuis **Branches du chat**.
 - Supprimer un chat parent ne change pas la source enregistrée de ses enfants. Supprimer tout le groupe supprime tous les chats qu'il contient.

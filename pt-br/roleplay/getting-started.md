@@ -10,10 +10,10 @@ Antes de começar: adicione uma conta em **Conexões**. Veja [Conectando a um pr
 
 1. Clique em **Roleplay** na tela inicial. Ou abra os seus chats (**Biblioteca** no canto superior direito, depois **Chats** no topo da barra lateral), escolha a aba **Roleplay** e clique em **Novo**.
 2. A página **Novo roleplay** abre em uma aba própria. Clique no título no topo para dar um nome ao roleplay (opcional).
-3. Em **Quem**, escolha os **Personagens** e **Sua persona**. **Adicionar um personagem aleatório** adiciona um escolhido por uma rolagem de dados entre os personagens que ainda não estão no roleplay.
+3. Em **Quem**, escolha os **Personagens** e **Sua persona**. **Adicionar um personagem aleatório** adiciona um escolhido por uma rolagem de dados entre os personagens que ainda não estão no roleplay. Os personagens são opcionais: sem nenhum escolhido, a página mostra `No characters: the AI narrates.` e você ainda pode começar.
 4. Em **Como a história é contada**, confira o **Modelo** e o **Preset**. O preset padrão funciona na maioria dos chats.
 5. Responda às escolhas da história do preset abaixo de **Preset**. Na primeira vez, **Classificação do conteúdo** não tem um padrão, então você precisa escolher **NSFW** ou **SFW** antes de começar. Depois disso, um novo roleplay neste dispositivo começa com a classificação que você escolheu na última vez com esse preset; você ainda pode mudá-la.
-6. Clique em **Iniciar roleplay** na parte inferior.
+6. Clique em **Iniciar** na parte inferior.
 
 A barra inferior mostra o que ainda falta: **Escolha um modelo para começar** ou **Falta 1 escolha da história** (clique para ir até a escolha). Tudo na página continua editável depois em **Configurações do chat**.
 
@@ -57,11 +57,11 @@ Abra **Configurações do chat** (no canto superior direito), vá até **Agents*
 
 | Controle | O que faz |
 | --- | --- |
-| **Sprite Source** (origem do sprite) | Escolha **Expressions** (expressões), **Full-body** ou os dois. Um deles precisa continuar ativado. |
-| **Expression Size**, **Full-body Size** | Definem o tamanho de cada tipo de sprite. |
-| **Expression Opacity**, **Full-body Opacity** | Definem o quanto cada tipo é transparente. |
+| **Origem do sprite** | Escolha **Expressions** (expressões), **Full-body** ou os dois. Um deles precisa continuar ativado. |
+| **Tamanho da expressão**, **Tamanho do corpo inteiro** | Definem o tamanho de cada tipo de sprite. |
+| **Opacidade da expressão**, **Opacidade do corpo inteiro** | Definem o quanto cada tipo é transparente. |
 | **Lado padrão** | **Left** (esquerda) ou **Right**: o lado em que os novos sprites começam. |
-| **Expression Avatars** | Quando ativado, os avatares das mensagens usam o sprite de expressão atual do personagem. |
+| **Avatares de expressão** | Quando ativado, os avatares das mensagens usam o sprite de expressão atual do personagem. |
 
 Os quatro controles deslizantes de tamanho e opacidade ficam salvos só neste navegador. Eles não são sincronizados com outros dispositivos.
 
@@ -81,19 +81,28 @@ As ferramentas do chat (busca, ramificações, resumo, contexto ativo, Agent act
 
 ### Author's Notes
 
-**Author's Notes** (notas do autor) é uma nota que a IA lê em toda resposta. Use para um lembrete permanente, como uma regra de tom ou um fato escondido.
+**Author's Notes** (notas do autor) é uma nota que a IA lê em toda resposta, ou a cada poucas respostas. Use para um lembrete permanente, como uma regra de tom ou um fato escondido.
 
 1. Abra **Configurações do chat** e abra **Notas do autor**. No celular ou em um tablet na vertical, fica em **Escrita**, dentro de **Todas as configurações**. No computador, vem depois de **Galeria**.
 2. Digite a nota, por exemplo: "Keep the tone dark and suspenseful."
-3. Se estiver em dúvida, deixe **Injection Depth** (profundidade de inserção) como está. Ele define onde a nota fica no chat: 0 é depois da mensagem mais recente, e 4 é quatro mensagens antes do fim.
+3. Se estiver em dúvida, deixe **Profundidade de inserção** como está. Ele define onde a nota fica no chat: 0 é depois da mensagem mais recente, e 4 é quatro mensagens antes do fim.
+
+Mais duas configurações ficam ao lado de **Profundidade de inserção**:
+
+| Configuração | O que faz |
+| --- | --- |
+| **A cada N mensagens** | A frequência de envio da nota. 1 (o padrão) envia a nota com toda resposta, e 0 desativa o envio. Com 3, ela é enviada quando o número de mensagens suas no chat é múltiplo de 3, como no SillyTavern. |
+| **Papel** | O papel de quem fala na nota. **Sistema** (o padrão) envia a nota como uma instrução na profundidade definida. **Usuário** ou **Assistente** acrescenta a nota ao fim da sua mensagem ou da mensagem do personagem nessa profundidade, em vez de enviar uma mensagem separada, porque a maioria dos modelos espera uma mensagem de sistema no topo e uma alternância entre os seus turnos e os da IA. Se a mensagem nessa profundidade tiver o outro papel, a nota vai para a mensagem anterior mais próxima com o papel escolhido. |
+
+**Espiar o prompt** mostra em qual mensagem a nota entrou. Veja [Espiar o prompt](../chats/peek-prompt.md).
+
+Você também pode definir a nota pela caixa de mensagem: digite `/note` e o texto. Veja [Comandos de barra](../chats/slash-commands.md).
 
 Para uma nota mais longa, arraste o canto inferior da caixa no computador. As Author's Notes funcionam do mesmo jeito no Game Mode e no Conversation Mode.
 
-<a id="agent-activity"></a>
-
 ## Agent activity
 
-**Agent activity** (atividade dos agentes) mostra o que os agentes do chat fizeram. Ela aparece assim que o chat usa agentes ou Advanced Memory. Você a encontra como seção própria logo abaixo de **Agents** em **Configurações do chat**, no fim do Tracker Panel e, no computador, no fim da janela Trackers.
+**Agent activity** (atividade dos agentes) mostra o que os agentes do chat fizeram. Ela aparece assim que o chat usa agentes ou Advanced Memory. Você a encontra como seção própria logo abaixo de **Agents** em **Configurações do chat**, no fim do Painel de trackers e, no computador, no fim da janela Trackers.
 
 - Aba **Activity** (atividade): as saídas que os agentes salvaram, chamadas de balões de pensamento. Dispense uma ou use **Clear all** (limpar tudo). As saídas de agentes personalizados também aparecem aqui.
 - Enquanto os agentes trabalham, o ícone dela vira um indicador giratório. Se um agente falha, um pontinho aparece no ícone até você abri-la.
@@ -144,8 +153,6 @@ Ative **Render in-line** (exibir no meio do texto) para mostrar cada imagem dent
 
 Você também pode criar uma ilustração por conta própria com `/illustrate`. No Roleplay, isso precisa do agente Illustrator.
 
-<a id="artifacts-on-demand"></a>
-
 ### Deixas sonoras
 
 Ative **Deixas sonoras** para deixar um personagem tocar um som curto com `[sound: description="..."]`. Marinara primeiro procura um efeito sonoro correspondente em [Recursos do jogo](../game/game-assets.md): os sons iniciais, os que você enviou e os gerados antes. Ele encontra um como no Game Mode, pelas palavras nos nomes de pastas e arquivos e pelo significado quando [Encontrar recursos pelo significado](../game/game-assets.md#match-assets-by-meaning) está ativado.
@@ -167,8 +174,6 @@ O artefato aparece no ponto em que o narrador colocou o comando, depois que a re
 
 O narrador não vê o HTML do artefato. Nos turnos seguintes, ele vê uma versão curta em texto simples: o texto legível do artefato e uma linha sobre a aparência dele. Abra o marcador "used html command" abaixo da mensagem para ler ou editar esse texto, ou para excluir o artefato, o que também o remove da memória do narrador. Se uma execução falhar, o marcador diz por quê.
 
-<a id="whispers-and-secrets"></a>
-
 ### Sussurros e segredos
 
 Ative **Whisper** (sussurro) para comentários privados, segredos e visões dentro de uma resposta. O comando é `[whisper: character="name" text="the secret"]`. Nomeie exatamente um personagem do chat, ou a sua persona. Só esse personagem, o narrador e quem enviou recebem o texto nos prompts. Quem enviou é o personagem que sussurrou, ou a sua persona quando você usa Impersonate. Um nome desconhecido ou ambíguo é ignorado, então o segredo não vaza.
@@ -186,8 +191,6 @@ Os agentes também podem ler sussurros:
 - Em uma sala multijogador hospedada, os agentes e a ordem de resposta **Smart** não recebem sussurros.
 - O Relationship Tracker e o Memory Nag leem o chat por conta própria e ainda não veem sussurros.
 
-<a id="your-private-notes"></a>
-
 ### Suas notas privadas
 
 Ative **Personal Notes** e escreva `[notes: content="your private note"]` na sua própria mensagem. Só o narrador recebe essas notas, não os outros personagens nem os agentes compartilhados. Use os detalhes de comandos da mensagem para editar ou excluir uma nota. Se um personagem é desativado ou removido do grupo, o narrador deixa de receber as notas desse personagem. Reativar o personagem as traz de volta.
@@ -200,11 +203,9 @@ Você também pode guardar uma nota em uma única mensagem:
 
 **Remove note** (remover nota) também interrompe o compartilhamento.
 
-<a id="video-clips"></a>
-
 ### Clipes de vídeo
 
-Antes de começar: adicione o agente Illustrator ao chat e escolha uma conexão de vídeo em **Scene Videos** (vídeos de cena), no Illustrator.
+Antes de começar: adicione o agente Illustrator ao chat e escolha uma conexão de vídeo em **Vídeos de cena**, no Illustrator.
 
 Ative **Video clips** para deixar os personagens pedirem um clipe curto de um momento importante com `[video: subject="the moment" motion="what moves and how the camera moves" characters="names"]`. O modelo recebe a instrução de preferir esse comando a `[illustrate]` quando o momento envolve movimento. O clipe começa pela imagem definida em **First frame** (primeiro quadro), no Illustrator: uma nova imagem do Illustrator, o avatar ou o sprite do personagem, ou nenhuma. Ele toca na resposta quando fica pronto. Um clipe só é oferecido enquanto o **Video Run Interval** permite, e ele entra na contagem de **Videos per reply**.
 
@@ -224,7 +225,7 @@ Para recuperar o original, abra as informações de comandos da resposta e escol
 
 ## Escolhas CYOA
 
-CYOA quer dizer Choose Your Own Adventure (escolha a sua própria aventura). O agente CYOA Choices vem desativado por padrão e funciona só no Roleplay. Quando ativado, ele acrescenta botões de escolha clicáveis depois de uma resposta, e clicar em um deles o envia como a sua próxima mensagem. Para combinar escolhas ou editar uma antes, ative **Add CYOA choices to the message box instead of sending them** (adicionar as escolhas CYOA à caixa de mensagem em vez de enviá-las) em **Configurações → Conversando → Caixa de mensagem**. A partir daí, clicar em uma escolha acrescenta o texto dela à sua caixa de mensagem.
+CYOA quer dizer Choose Your Own Adventure (escolha a sua própria aventura). O agente CYOA Choices vem desativado por padrão e funciona só no Roleplay. Quando ativado, ele acrescenta botões de escolha clicáveis depois de uma resposta, e clicar em um deles o envia como a sua próxima mensagem. Clique em **Sortear de novo** para obter um novo conjunto de escolhas, ou em **Com orientação** para digitar o que o novo conjunto deve fazer. Para combinar escolhas ou editar uma antes, ative **Add CYOA choices to the message box instead of sending them** (adicionar as escolhas CYOA à caixa de mensagem em vez de enviá-las) em **Configurações → Conversando → Caixa de mensagem**. A partir daí, clicar em uma escolha acrescenta o texto dela à sua caixa de mensagem.
 
 ## Solução de problemas
 

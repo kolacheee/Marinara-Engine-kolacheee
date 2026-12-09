@@ -42,7 +42,7 @@ Apps는 **Home**에 전용 탭이 있습니다. 채팅에 추가하지 않고 �
 
 - **연동 방식**: **Home**의 전용 **Slurp** 탭에서 열리는 앱입니다.
 - **사용 가능한 곳**: Home.
-- **주요 설정**: 설치하고 안내가 나오면 다시 시작한 다음 **Home → Slurp**을 여세요. 채팅의 캐릭터가 최근 Slurp 게시물과 메시지를 기억하게 하려면 그 채팅의 **Chat settings**에서 **Connected Chats**(연결된 채팅) 아래에 있는 **Include Slurp activity**(Slurp 활동 포함)를 켜세요. Slurp 설정에서도 해당 채팅 모드의 이어받기가 켜져 있어야 합니다. **Slurp Settings → Autopurge**는 공간을 아끼기 위해 오래된 Slurp 미디어를 지웁니다. 기본값은 꺼짐입니다.
+- **주요 설정**: 설치하고 안내가 나오면 다시 시작한 다음 **Home → Slurp**을 여세요. 채팅의 캐릭터가 최근 Slurp 게시물과 메시지를 기억하게 하려면 그 채팅의 **Chat settings**에서 **Connected chats**(연결된 채팅) 아래에 있는 **Include Slurp activity**(Slurp 활동 포함)를 켜세요. Slurp 설정에서도 해당 채팅 모드의 이어받기가 켜져 있어야 합니다. **Slurp Settings → Autopurge**는 공간을 아끼기 위해 오래된 Slurp 미디어를 지웁니다. 기본값은 꺼짐입니다.
 - **이전 이름**: 이전 카탈로그에서는 **Slurp Remastered**라는 이름으로, 지원이 끝나 더 이상 업데이트되지 않는 **Slurp Legacy** 옆에 표시됩니다.
 - **전체 가이드**: [Slurp 패키지 가이드](https://github.com/Pasta-Devs/Marinara-Agents/blob/main/packages/slurp2/README.md).
 
@@ -107,7 +107,7 @@ Writer 에이전트는 이야기나 문장을 다듬습니다. 답변 전에 방
 
 - **단계**: Post-Processing.
 - **사용 가능한 곳**: Roleplay.
-- **주요 설정**: **Banned Words**(기본값 `ozone`), **Prefer In Writing**(작문 시 선호), **Remove From Writing**(작문에서 제외) 입력란. **Hold Message Until Rewrite**(리라이트까지 메시지 보류)는 기본으로 켜져 있으며, 정리가 끝날 때까지 답변을 숨깁니다. 끄면 다듬기 전 답변이 먼저 보였다가 나중에 교체됩니다.
+- **주요 설정**: **Banned Words**(기본값 `ozone`), **Prefer In Writing**(작문 시 선호), **Remove From Writing**(작문에서 제외) 입력란. **Hold message until rewrite**(리라이트까지 메시지 보류)는 기본으로 켜져 있으며, 정리가 끝날 때까지 답변을 숨깁니다. 끄면 다듬기 전 답변이 먼저 보였다가 나중에 교체됩니다.
 
 ### Continuity Checker
 
@@ -115,7 +115,7 @@ Writer 에이전트는 이야기나 문장을 다듬습니다. 답변 전에 방
 
 - **단계**: Post-Processing.
 - **사용 가능한 곳**: Roleplay.
-- **주요 설정**: **Hold Message Until Rewrite** 토글.
+- **주요 설정**: **Hold message until rewrite** 토글.
 
 ### Card Evolution Auditor
 
@@ -124,7 +124,6 @@ Writer 에이전트는 이야기나 문장을 다듬습니다. 답변 전에 방
 - **단계**: Post-Processing.
 - **사용 가능한 곳**: Roleplay.
 - **주요 설정**: 기본적으로 사용자와 어시스턴트 메시지 8개마다 한 번 실행됩니다. [에이전트 승인과 Agent Suite](approvals-and-agent-suite.md)를 참고하세요.
-
 - **요약과 함께 실행**(Roleplay의 Card Evolution Auditor 카드): 자동 요약이 켜지면 자체 횟수 대신 요약과 같은 답장에 실행합니다. 다음 메시지 전에 승인하면 그 요약 턴에 적용하고, 나중이면 다음 요약까지 기다리며 카드에 대기 수를 표시합니다. 카드와 프롬프트가 함께 바뀌어 캐시가 두 번 대신 한 번 깨집니다. 자동 요약을 끄면 자체 횟수와 즉시 승인을 씁니다.
 
 ### Narrative Director
@@ -169,7 +168,7 @@ Tracker 에이전트는 장면, 캐릭터, 내 스탯을 계속 기록합니다.
 
 - **단계**: Post-Processing.
 - **사용 가능한 곳**: Roleplay.
-- **주요 설정**: **Sprite Source**(**Expressions**, **Full-body**, 또는 둘 다), **Expression Avatars**(감정 아바타) 토글, **Sprite Owners**(스프라이트 소유자) 선택기, 크기와 불투명도 슬라이더. [캐릭터 스프라이트](../characters/sprites.md)를 참고하세요.
+- **주요 설정**: **Sprite source**(**Expressions**, **Full-body**, 또는 둘 다), **Expression avatars**(감정 아바타) 토글, **Sprite Owners**(스프라이트 소유자) 선택기, 크기와 불투명도 슬라이더. [캐릭터 스프라이트](../characters/sprites.md)를 참고하세요.
 
 ### Quest Tracker
 
@@ -233,16 +232,16 @@ Tracker 에이전트는 장면, 캐릭터, 내 스탯을 계속 기록합니다.
 
 - **단계**: Post-Processing.
 - **사용 가능한 곳**: Roleplay.
-- **주요 설정**: **Add as Prompt Section**(기본 켜짐). HUD와 Tracker Panel에서 모든 이름과 수량을 편집하고 잠글 수 있습니다.
+- **주요 설정**: **Add as Prompt Section**(기본 켜짐). HUD와 Tracker panel에서 모든 이름과 수량을 편집하고 잠글 수 있습니다.
 
 ### Quartermaster
 
-활성 페르소나의 인벤토리, 장비 슬롯, 아이템 수량, 보관 위치, 저장한 의상을 관리합니다. 답변 뒤에 이야기를 읽고 아이템 변경 사항을 적용합니다. 플로팅 패널과 Tracker Panel에서 같은 인벤토리를 직접 편집할 수 있습니다. 아이템과 의상 이미지는 선택 사항입니다.
+활성 페르소나의 인벤토리, 장비 슬롯, 아이템 수량, 보관 위치, 저장한 의상을 관리합니다. 답변 뒤에 이야기를 읽고 아이템 변경 사항을 적용합니다. 플로팅 패널과 Tracker panel에서 같은 인벤토리를 직접 편집할 수 있습니다. 아이템과 의상 이미지는 선택 사항입니다.
 
 - **단계**: Post-Processing이며, 이후 답변에 인벤토리 컨텍스트를 제공합니다.
 - **사용 가능한 곳**: Roleplay. 파티원이나 NPC가 아닌 활성 페르소나를 추적합니다.
 - **제공 범위**: Engine **2.4.6+**가 필요합니다.
-- **설정 방법**: 설치하고 안내가 나오면 다시 시작하세요. 각 Roleplay 채팅의 **Chat settings → Agents**에서 에이전트를 켜고, **Tracker Agents**에 Quartermaster를 추가한 다음 모델 연결을 고르세요. Tracker Panel 위의 실행 버튼으로 플로팅 패널을 여세요.
+- **설정 방법**: 설치하고 안내가 나오면 다시 시작하세요. 각 Roleplay 채팅의 **Chat settings → Agents**에서 에이전트를 켜고, **Tracker Agents**에 Quartermaster를 추가한 다음 모델 연결을 고르세요. Tracker panel 위의 실행 버튼으로 플로팅 패널을 여세요.
 - **주요 기능**: 아이템 장착과 보관, 의상 저장, 인벤토리 복원이나 최근 트래커 변경 되돌리기, 채팅 설정 내보내기와 가져오기. 이미지 생성은 전용 이미지 연결을 사용합니다. 외모 매크로나 아바타 교체를 켜기 전에 [Quartermaster 패키지 가이드](https://github.com/Pasta-Devs/Marinara-Agents/blob/main/packages/quartermaster/README.md)를 확인하세요.
 
 ### Relationship Tracker
@@ -252,8 +251,8 @@ Roleplay 그룹 채팅에 있는 캐릭터 카드 사이의 관계와, 각 캐�
 - **단계**: Post-Processing이며, 이후 답변에 관계 컨텍스트를 제공합니다.
 - **사용 가능한 곳**: Roleplay 그룹 채팅.
 - **제공 범위**: Engine **2.4.4+**(4.0.0 미만)가 필요합니다.
-- **설정 방법**: 설치하고 안내가 나오면 다시 시작하세요. 각 Roleplay 채팅의 **Chat settings → Agents**에서 에이전트를 켜고, **Tracker Agents**에 추가한 다음 모델 연결을 고르세요. 관계망은 Tracker Panel에 표시됩니다. 그곳에서 **All relationships**(모든 관계) 또는 **Scene-only relationships**(현재 장면의 관계만)를 한 번 선택해 채팅을 시작하세요.
-- **주요 기능**: 프롬프트 컨텍스트용 **All relationships** 또는 **Scene-only relationships**, 최근 메시지를 분석하는 **Update from History**(기록에서 업데이트), 수동 편집과 잠금, **Resume automatic updates**(자동 업데이트 재개). **Context Size**(컨텍스트 크기, 기본 5개 메시지), **Presence lookback**(등장 여부 확인 범위, 기본 15), 기록 분석의 메시지 수는 각각 별도 설정입니다. [Relationship Tracker 패키지 가이드](https://github.com/Pasta-Devs/Marinara-Agents/blob/main/packages/relationship-tracker/README.md)를 참고하세요.
+- **설정 방법**: 설치하고 안내가 나오면 다시 시작하세요. 각 Roleplay 채팅의 **Chat settings → Agents**에서 에이전트를 켜고, **Tracker Agents**에 추가한 다음 모델 연결을 고르세요. 관계망은 Tracker panel에 표시됩니다. 그곳에서 **All relationships**(모든 관계) 또는 **Scene-only relationships**(현재 장면의 관계만)를 한 번 선택해 채팅을 시작하세요.
+- **주요 기능**: 프롬프트 컨텍스트용 **All relationships** 또는 **Scene-only relationships**, 최근 메시지를 분석하는 **Update from History**(기록에서 업데이트), 수동 편집과 잠금, **Resume automatic updates**(자동 업데이트 재개). **Chat history**(채팅 히스토리, 기본 5개 메시지), **Presence lookback**(등장 여부 확인 범위, 기본 15), 기록 분석의 메시지 수는 각각 별도 설정입니다. [Relationship Tracker 패키지 가이드](https://github.com/Pasta-Devs/Marinara-Agents/blob/main/packages/relationship-tracker/README.md)를 참고하세요.
 
 ### Memory Nag
 
@@ -297,7 +296,6 @@ Misc 에이전트는 이미지, 음악, 관객 반응, 카드 업데이트 같�
 - **주요 설정**: 회상 토큰 예산(128-16,384), 최대 회상 청크 수(1-100), 점수 임계값, 최근 메시지 컨텍스트(1-20), 회상 방식, 검색 가중치, 해결된 기억 포함 여부, 회상 서문, 추출 설정, 소스 한도, 프롬프트 템플릿, AI 키워드 추출, Game 모드 추출.
 - **데이터**: 보관함, 초안, 설정을 내보내거나 교체하려면 Memory Settings의 백업 기능을 쓰세요. **Delete all data**는 기억, 초안, 활동 기록, 색인을 영구히 지우지만 설정은 남깁니다. 제거해도 보관함은 남아 있어 나중에 다시 설치할 때 쓸 수 있습니다. 설치, 업데이트, 제거 후에는 재시작해야 합니다.
 - **호환성**: Engine `2.3.5` 이상 `4.0.0` 미만. 권한: `agent-runtime`, `chat-read`, `chat-write`, `routes`, `storage`, `ui`.
-
 - **저장된 메시지를 채팅 기록에서 제외**(Roleplay, Long-Term Memory 카드): 저장된 메시지는 최신 일부(기본 10개) 외에는 기록에서 빠집니다. 채팅과 보관소에는 남습니다. 저장 범위를 보고하는 패키지 버전이 필요하며 이전 버전은 효과가 없습니다.
 
 ### Illustrator
@@ -306,7 +304,7 @@ Misc 에이전트는 이미지, 음악, 관객 반응, 카드 업데이트 같�
 
 - **단계**: Post-Processing.
 - **사용 가능한 곳**: Roleplay.
-- **주요 설정**: Illustrator는 기본적으로 사용자와 어시스턴트 메시지 5개마다 한 번 실행됩니다. Roleplay 채팅마다 카드의 **Image Run Interval**(이미지 실행 간격)로 이 값을 바꿀 수 있습니다. **Illustrator makes**가 **Pictures and clips** 또는 **Clips only**이면 자동 클립은 **Video Run Interval**(동영상 실행 간격)을 사용합니다. 자동 클립을 끄려면 **Video Run Interval**을 **0**으로 설정하세요. 설정에는 **Prompt Model**, **Image style**, **Attach Card Appearance**, **Send Avatar References**가 있습니다. 전체 설정 방법은 [Illustrator 에이전트](../media/illustrator-agent.md)에서 설명합니다.
+- **주요 설정**: Illustrator는 기본적으로 사용자와 어시스턴트 메시지 5개마다 한 번 실행됩니다. Roleplay 채팅마다 카드의 **Image Run Interval**(이미지 실행 간격)로 이 값을 바꿀 수 있습니다. **Illustrator makes**가 **Pictures and clips** 또는 **Clips only**이면 자동 클립은 **Video Run Interval**(동영상 실행 간격)을 사용합니다. 자동 클립을 끄려면 **Video Run Interval**을 **0**으로 설정하세요. 설정에는 **Prompt model**, **Image style**, **Attach card appearance**, **Send avatar references**가 있습니다. 전체 설정 방법은 [Illustrator 에이전트](../media/illustrator-agent.md)에서 설명합니다.
 
 ### Lorebook Keeper
 
@@ -314,8 +312,7 @@ Misc 에이전트는 이미지, 음악, 관객 반응, 카드 업데이트 같�
 
 - **단계**: Post-Processing.
 - **사용 가능한 곳**: Roleplay. Game Mode에서는 세션 종료 시점에 실행되는 변형인 **Game Session Keeper**가 같은 일을 합니다.
-- **주요 설정**: 기본적으로 사용자와 어시스턴트 메시지 8개마다 한 번 실행됩니다. 항목을 넣을 곳은 **Target Lorebook**(적용할 로어북)으로 정하며, 자동 선택 옵션도 있습니다. 고급 프롬프트는 쓰기 가능한 로어북 이름이나 `world`, `npc`, `scene`, `player` 같은 별칭을 반환할 수 있습니다. 별칭 대상이 없으면 새로 만들어 채팅에 연결합니다. 대상을 정하지 않으면 단일 로어북 동작이 그대로 유지됩니다.
-
+- **주요 설정**: 기본적으로 사용자와 어시스턴트 메시지 8개마다 한 번 실행됩니다. 항목을 넣을 곳은 **Target lorebook**(적용할 로어북)으로 정하며, 자동 선택 옵션도 있습니다. 고급 프롬프트는 쓰기 가능한 로어북 이름이나 `world`, `npc`, `scene`, `player` 같은 별칭을 반환할 수 있습니다. 별칭 대상이 없으면 새로 만들어 채팅에 연결합니다. 대상을 정하지 않으면 단일 로어북 동작이 그대로 유지됩니다.
 - **저장된 메시지를 채팅 기록에서 제외**(Lorebook Keeper 카드): 마지막 성공 실행까지 기록에서 빼고 최신 일부(기본 10개)를 남깁니다. 채팅에는 남고 사실은 로어북으로 프롬프트에 갑니다. **오래된 메시지 단계별 제거**는 단계째로 뺍니다.
 - **요약과 함께 실행**: 자동 요약과 같은 답장에 실행하며 자체 횟수를 쓰지 않습니다. 새 항목과 제외 기록을 요약 턴에 함께 바꿔 캐시가 한 번 깨집니다. 요약을 끄면 자체 횟수를 씁니다.
 
@@ -333,7 +330,7 @@ Misc 에이전트는 이미지, 음악, 관객 반응, 카드 업데이트 같�
 
 - **단계**: Post-Processing.
 - **사용 가능한 곳**: Roleplay 전용.
-- **주요 설정**: **Hold Message Until Rewrite** 토글.
+- **주요 설정**: **Hold message until rewrite** 토글.
 
 ### Music DJ
 
@@ -349,7 +346,7 @@ Misc 에이전트는 이미지, 음악, 관객 반응, 카드 업데이트 같�
 
 - **단계**: Post-Processing.
 - **사용 가능한 곳**: Conversation, Roleplay, Game.
-- **주요 설정**: **Touch Sensitivity**(터치 감도) 선택(**Subtle**, **Standard**, **Intense**)과 **Intiface URL** 입력란. 감도는 사용할 수 있는 `0.0-1.0` 강도 범위를 제한하지 않으면서 에이전트의 선택을 안내합니다. 전체 설정 방법은 [Haptic Feedback 설정](../integrations/haptic-feedback.md)에서 설명합니다.
+- **주요 설정**: **Touch sensitivity**(터치 감도) 선택(**Subtle**, **Standard**, **Intense**)과 **Intiface URL** 입력란. 감도는 사용할 수 있는 `0.0-1.0` 강도 범위를 제한하지 않으면서 에이전트의 선택을 안내합니다. 전체 설정 방법은 [Haptic Feedback 설정](../integrations/haptic-feedback.md)에서 설명합니다.
 
 ### CYOA Choices
 
@@ -357,7 +354,7 @@ Misc 에이전트는 이미지, 음악, 관객 반응, 카드 업데이트 같�
 
 - **단계**: Post-Processing.
 - **사용 가능한 곳**: Roleplay.
-- **주요 설정**: 선택지를 고쳐 쓰는 **Edit**(편집)와 새로 만드는 **Re-roll**(리롤). 클릭한 선택지를 메시지 입력란에 넣으려면 **Settings → Chatting → Message Box**(설정 → 채팅 중 → 메시지 입력창)에서 **Add CYOA choices to the message box instead of sending them**(CYOA 선택지를 전송하지 않고 메시지 입력란에 추가)을 켜세요.
+- **주요 설정**: 선택지를 고쳐 쓰는 **Edit**(편집)와 새로 만드는 **Re-roll**(리롤). **Guided**(유도)를 누르면 새 선택지의 방향을 입력하는 창이 열리고, 입력한 내용에 맞춰 선택지를 다시 만듭니다. 클릭한 선택지를 메시지 입력란에 넣으려면 **Settings → Chatting → Message box**(설정 → 채팅 중 → 메시지 입력창)에서 **Add CYOA choices to the message box instead of sending them**(CYOA 선택지를 전송하지 않고 메시지 입력란에 추가)을 켜세요.
 
 ### Storyboard
 

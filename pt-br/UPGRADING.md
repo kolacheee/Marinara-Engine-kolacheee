@@ -21,7 +21,7 @@ Faça um backup antes de qualquer salto grande entre versões, e sempre que houv
 1. Abra **Settings** (Configurações).
 2. Vá até a aba **Dados**.
 3. Localize a seção **Backup e restauração**.
-4. Clique em **Download Backup** (baixar o backup).
+4. Clique em **Baixar o backup**.
 5. Salve o arquivo `.zip` em um lugar seguro.
 
 O botão mostra **Creating backup…** enquanto trabalha. Quando termina, o navegador salva um `.zip` com os seus dados. Para restaurar, veja [Fazer backup e restaurar o Marinara](data/backup-and-restore.md).
@@ -140,17 +140,17 @@ Marinara pode consultar o GitHub para ver se existe uma versão mais nova. Algum
 
 ### Escolha um canal de versão
 
-**Release Channel** (canal de versão) define quais compilações você acompanha.
+**Canal de versões** define quais compilações você acompanha.
 
 - **Latest Stable:** as versões marcadas como `vX.Y.Z`. É a escolha normal.
 - **Staging/UAT:** compilações de teste, anteriores ao lançamento, que podem estar inacabadas. Ao escolher esse canal, aparece o aviso "Staging builds are pre-release tester builds. Back up your app data before applying them."
 - **ui/kolacheee (UI overhaul playtest):** a branch `ui/kolacheee` com o novo layout, para participantes dos testes. Ela acompanha staging. Faça um backup dos dados do aplicativo primeiro: depois que ela atualizar os dados, **Latest Stable** talvez não consiga lê-los até a próxima versão. Instalações Git (Windows, macOS, Linux e Termux) podem mudar para ela aqui. O Docker não tem uma imagem para ela, então, em um contêiner, o canal só mostra uma orientação.
 
-Quando você escolhe outro canal em um navegador no próprio computador do servidor, o botão de atualização mostra **Switch to** (mudar para) seguido do nome do canal. Ele funciona mesmo com as atualizações normais dentro do aplicativo desligadas, e mostra **Switching…** enquanto roda. Os dispositivos remotos só conseguem fazer isso se atenderem às condições de **Apply Update** (aplicar a atualização) descritas abaixo.
+Quando você escolhe outro canal em um navegador no próprio computador do servidor, o botão de atualização mostra **Switch to** (mudar para) seguido do nome do canal. Ele funciona mesmo com as atualizações normais dentro do aplicativo desligadas, e mostra **Switching…** enquanto roda. Os dispositivos remotos só conseguem fazer isso se atenderem às condições de **Aplicar a atualização** descritas abaixo.
 
 ### Check for Updates
 
-Clique em **Check for Updates**. O botão mostra **Checking…** enquanto trabalha. Abaixo dele aparecem a sua versão em **Release**, o seu código de commit em **Build** e, quando é conhecido, o seu **Branch**.
+Clique em **Verificar atualizações**. O botão mostra **Checking…** enquanto trabalha. Abaixo dele aparecem a sua versão em **Release**, o seu código de commit em **Build** e, quando é conhecido, o seu **Branch**.
 
 - Se você está em dia, uma linha verde diz "You're on the latest" junto com a sua versão.
 - Se existe uma versão mais nova, um cartão mostra "vX.Y.Z available" com um link **Release notes** (notas da versão).
@@ -162,7 +162,7 @@ Se a verificação falhar, aparece "Could not check for updates. Try again later
 
 ### Apply Update
 
-O botão **Apply Update** atualiza uma instalação via Git pelo navegador. Ele só aparece quando todas estas condições são verdadeiras:
+O botão **Aplicar a atualização** atualiza uma instalação via Git pelo navegador. Ele só aparece quando todas estas condições são verdadeiras:
 
 - A instalação é via Git. Contêineres e outras instalações não conseguem aplicar a atualização por esse caminho.
 - O branch é `main`, `master` ou `staging`, ou um checkout destacado. Uma cópia em qualquer outro branch conta como uma cópia de desenvolvimento, e Marinara se recusa.
@@ -182,9 +182,9 @@ Aplicar a atualização de outro dispositivo vem desativado por padrão. Isso ex
 - `ADMIN_SECRET` definido no `.env` do servidor. É uma segunda senha para ações arriscadas.
 - O mesmo segredo salvo no seu dispositivo em **Configurações → Avançado → Segurança**.
 
-Clique em **Apply Update**. O botão mostra **Updating…** enquanto o servidor busca o código, reinstala, recompila e se desliga. Em seguida aparece "Update applied successfully. Please relaunch the app to use the new version." Inicie Marinara de novo para concluir.
+Clique em **Aplicar a atualização**. O botão mostra **Updating…** enquanto o servidor busca o código, reinstala, recompila e se desliga. Em seguida aparece "Update applied successfully. Please relaunch the app to use the new version." Inicie Marinara de novo para concluir.
 
-Se não funcionou: quando **Apply Update** não aparece, Marinara mostra o motivo.
+Se não funcionou: quando **Aplicar a atualização** não aparece, Marinara mostra o motivo.
 
 - As instalações em contêiner mostram a tag da imagem e o comando `docker compose pull && docker compose up -d` para rodar no host.
 - As instalações via Git com a aplicação desligada mostram um comando manual que você pode copiar.
@@ -192,7 +192,7 @@ Se não funcionou: quando **Apply Update** não aparece, Marinara mostra o motiv
 
 ## Recarregar o aplicativo no navegador
 
-O botão **Refresh App** (atualizar o aplicativo) fica na mesma seção **Updates**. Ele não atualiza o servidor. Ele remove o service worker (um pequeno script que o navegador usa para carregar o aplicativo rápido) e limpa os caches do navegador, depois recarrega a página. Os seus chats e configurações continuam no lugar.
+O botão **Atualizar o aplicativo** fica na mesma seção **Updates**. Ele não atualiza o servidor. Ele remove o service worker (um pequeno script que o navegador usa para carregar o aplicativo rápido) e limpa os caches do navegador, depois recarrega a página. Os seus chats e configurações continuam no lugar.
 
 Use esse botão quando o aplicativo parecer desatualizado ou ficar em branco depois de o servidor já ter sido atualizado. O botão mostra **Refreshing…** enquanto trabalha.
 
@@ -214,7 +214,7 @@ Os passos acima são os mesmos. Algumas mudanças afetam um servidor usado por o
 - **Um proxy reverso ou túnel no mesmo computador.** Os visitantes que nginx, Caddy, Cloudflare Tunnel, Tailscale Serve ou ngrok repassam ao Marinara agora contam como remotos. Sem um login, eles veem a página de configuração, e os backups e outras ações protegidas exigem o segredo de administrador. Veja [Proxies reversos e túneis no mesmo computador](REMOTE_ACCESS.md#reverse-proxies-and-tunnels-on-the-same-computer).
 - **Liberação de login do Tailscale.** As conexões diretas ao endereço Tailscale deste computador ainda pulam o login. Outras conexões de `100.64.0.0/10` não o pulam mais, e os visitantes do Tailscale Serve e do Funnel precisam de um login. Veja [Liberação para Tailscale e Docker](REMOTE_ACCESS.md#tailscale-and-docker-bypass).
 - **Docker com uma senha ou uma lista de IPs permitidos.** Com um login definido (um login do aplicativo ou Basic Auth), o navegador no computador host agora também precisa informá-lo. O mesmo acontece com `TRUSTED_AUTH_PROXY`, a menos que o proxy seja quem se conecta. Com só `IP_ALLOWLIST` definido, o navegador do host é recusado, a não ser que você inclua o gateway do contêiner na lista; por isso, use um login. Veja [Liberação para Tailscale e Docker](REMOTE_ACCESS.md#tailscale-and-docker-bypass).
-- **Chats e perfis levados para outra instalação.** Um registro de chat, uma configuração de chat ou um perfil completo não leva mais o seu **Discord Mirror**, a **DeepLX URL**, a **DeepL API Key** (chave de API do DeepL) ou a **Intiface URL** para outra instalação. Digite esses dados de novo lá. As suas próprias configurações de chat, e um perfil completo restaurado na mesma instalação, mantêm esses dados.
+- **Chats e perfis levados para outra instalação.** Um registro de chat, uma configuração de chat ou um perfil completo não leva mais o seu **Discord Mirror**, a **DeepLX URL**, a **Chave de API do DeepL** ou a **Intiface URL** para outra instalação. Digite esses dados de novo lá. As suas próprias configurações de chat, e um perfil completo restaurado na mesma instalação, mantêm esses dados.
 - **Bloqueado depois de atualizar?** Veja [Bloqueado depois de atualizar](REMOTE_ACCESS.md#locked-out-after-updating).
 
 </details>
@@ -244,7 +244,7 @@ Para voltar exatamente ao ponto em que estava, faça um backup antes de atualiza
 A maioria das falhas vem de um Node.js antigo, de um download incompleto ou de um cache velho no navegador.
 
 - Se o inicializador disser que o Node.js está velho demais, instale o Node.js 24 LTS e inicie de novo.
-- Se o aplicativo parecer quebrado depois de o servidor ter sido atualizado, clique em **Refresh App**.
+- Se o aplicativo parecer quebrado depois de o servidor ter sido atualizado, clique em **Atualizar o aplicativo**.
 - Se uma instalação via Git não conseguir atualizar direito, use os comandos de [atualização manual](#manual-update-git-copy-no-launcher).
 
 Para mensagens de erro e soluções, veja [Solução de problemas do Marinara Engine](TROUBLESHOOTING.md).

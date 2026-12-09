@@ -15,7 +15,7 @@ Elegir un modelo para la tarea **Voice** activa Text to Speech. No hace que nada
 
 1. Abre **Biblioteca → Conexiones** y haz clic en **Tareas ›** debajo de **Modelo principal**. En la página **Tareas**, haz clic en **Voz**. Se abre la ventana **Modelo para Voz**.
 2. Elige un modelo de voz de una de tus cuentas, o un motor de voz en este dispositivo, como **Local PocketTTS** (PocketTTS local). La tarea **Voz** muestra tu elección.
-3. ¿Aún no tienes una cuenta de voz? Haz clic en **Add account** (Añadir cuenta) al pie de la ventana, o en **New connection** (Nueva conexión) en la página Connections y abre la pestaña **Voice**.
+3. ¿Aún no tienes una cuenta de voz? Haz clic en **Nueva conexión** al pie de la ventana, o en **Nueva conexión** en la página Connections y abre la pestaña **Voice**.
 4. Para desactivar Text to Speech, vuelve a hacer clic en **Voice** y elige **Turn voice off** (Desactivar la voz). Mientras está desactivado, no se lee nada en voz alta.
 
 Un servicio de voz es el servicio que produce el audio. Marinara admite estos:
@@ -44,7 +44,7 @@ Si la cuenta elegida se elimina o no se puede usar, la fila muestra **The voice 
 
 ## Configurar la dirección, la clave y el modelo
 
-La ventana **Add account** solo pide la clave o la dirección. Para cambiarlas después, haz clic en **⋯** en la cuenta de **Connections** y luego en **Edit account** (Editar cuenta). Omite esta sección si elegiste una cuenta de Audio. La cuenta proporciona estos datos.
+La ventana **Nueva conexión** solo pide la clave o la dirección. Para cambiarlas después, haz clic en **⋯** en la cuenta de **Connections** y luego en **Edit account** (Editar cuenta). Omite esta sección si elegiste una cuenta de Audio. La cuenta proporciona estos datos.
 
 1. Revisa **Address** (Dirección). Cada servicio rellena un valor predeterminado (tabla de abajo). Cámbialo solo para un proxy o un servidor que ejecutes tú. Para **Compatible con OpenAI**, la dirección puede ser la dirección `/v1` del servidor o su URL completa de voz terminada en `/audio/speech`.
 2. Pega tu clave en **API key**. Para conservar una clave existente, deja los puntos enmascarados. Para eliminarla, borra el campo.

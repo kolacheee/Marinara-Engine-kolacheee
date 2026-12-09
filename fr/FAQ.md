@@ -2,8 +2,6 @@
 
 Des réponses courtes aux questions courantes sur Marinara Engine. Chacune renvoie vers le guide qui donne les étapes complètes.
 
-<a id="how-do-i-access-marinara-engine-from-my-phone-or-another-device"></a>
-
 ## Comment accéder à Marinara Engine depuis mon téléphone ou un autre appareil ?
 
 Marinara tourne comme serveur sur un ordinateur, et tu l'ouvres dans un navigateur. Les scripts de démarrage laissent les autres appareils atteindre le serveur, mais le contrôle d'accès les bloque tant que tu n'as pas défini une connexion (un nom d'utilisateur et un mot de passe) sur l'ordinateur hôte. D'ici là, un appareil distant ne voit qu'une page **Access blocked** (accès bloqué).
@@ -24,8 +22,6 @@ Sous Android, tu peux aussi [télécharger le dernier APK](https://github.com/Pa
 
 Dans l'application Android, le lanceur propose **Open in browser** (ouvrir dans le navigateur), **Retry connection** (réessayer la connexion) et **Install / Start Marinara** (installer / démarrer Marinara). Pour changer ton choix plus tard, utilise **Settings → Appearance → Layout → Open Android launcher (app or browser)** (Paramètres → Apparence → Disposition → ouvrir le lanceur Android, application ou navigateur). Avec les anciens APK, la connexion se fait manuellement à `/android-login`.
 
-<a id="can-i-play-with-other-people"></a>
-
 ## Puis-je jouer avec d'autres personnes ?
 
 Oui. Le multijoueur facultatif permet à plusieurs personnes de partager un même chat Conversation, Roleplay ou Game. Chacun active le réglage, puis héberge ou rejoint. Les invités n'ont pas besoin de clé IA. Un mot de passe ne rend pas un hôte inconnu sûr. Lis la [configuration, les avertissements et les limites du multijoueur](CONFIGURATION.md#optional-multiplayer) avant de l'activer.
@@ -41,8 +37,6 @@ Pour en choisir un, voir [Démarrer avec Marinara Engine](home/welcome.md#choose
 ## Comment changer le fuseau horaire utilisé par les emplois du temps Conversation ?
 
 Ouvre un chat Conversation, puis choisis **Schedule timezone** (fuseau horaire des emplois du temps) dans Chat Settings (réglages du chat). **Utiliser le fuseau horaire de l'appareil**, à la fin de la note explicative, le remet sur le fuseau horaire de ton appareil. C'est un seul réglage global pour tous les chats Conversation, et il se synchronise avec les autres appareils connectés au même serveur. Voir [Mode Conversation : premiers pas](conversation/getting-started.md).
-
-<a id="does-each-conversation-chat-have-its-own-schedule"></a>
 
 ## Chaque chat Conversation a-t-il son propre emploi du temps ?
 
@@ -72,7 +66,7 @@ Marinara est gratuit. Le service d'IA ne l'est généralement pas : tu paies ce 
 
 ## Mes clés API sont-elles en sécurité ?
 
-Oui. Chaque clé API est chiffrée en AES-256 avant d'être enregistrée. Les exports de comptes et de profils laissent les valeurs secrètes de côté : ressaisis donc tes clés après avoir utilisé **Import Profile** (importer un profil), y compris sur un ZIP de sauvegarde complète. Un ZIP de sauvegarde complète contient les enregistrements chiffrés et le fichier de clé qui les déverrouille : garde-le pour toi. Voir [Sauvegarder et restaurer Marinara](data/backup-and-restore.md).
+Oui. Chaque clé API est chiffrée en AES-256 avant d'être enregistrée. Les exports de comptes et de profils laissent les valeurs secrètes de côté : ressaisis donc tes clés après avoir utilisé **Importer un profil**, y compris sur un ZIP de sauvegarde complète. Un ZIP de sauvegarde complète contient les enregistrements chiffrés et le fichier de clé qui les déverrouille : garde-le pour toi. Voir [Sauvegarder et restaurer Marinara](data/backup-and-restore.md).
 
 ## Qu'est-ce qu'une fiche de personnage ?
 
@@ -102,11 +96,11 @@ En général, le chat n'a ni compte ni modèle, la clé API est fausse, ou le co
 
 ## Pourquoi mon personnage ne se souvient-il pas des messages plus anciens ?
 
-Les modèles ne lisent qu'une quantité limitée de texte à la fois : dans les longs chats, les vieux messages finissent donc par sortir. Deux outils aident. **Memory Recall** ramène les anciens messages pertinents, et les résumés compressent les vieux messages en récapitulatifs. Les deux se trouvent dans **Chat Settings**. Pour les longs chats Roleplay, utilise **Advanced Memory Recall** (rappel de mémoire avancé) dans **Chat Settings → Memory Recall**. Voir [Mémoire et résumés](agents/memory.md).
+Les modèles ne lisent qu'une quantité limitée de texte à la fois : dans les longs chats, les vieux messages finissent donc par sortir. Deux outils aident. **Memory Recall** ramène les anciens messages pertinents, et les résumés compressent les vieux messages en récapitulatifs. Les deux se trouvent dans **Chat Settings**. Pour les longs chats Roleplay, règle **Mémoire** sur **Avancée** dans **Réglages du chat → Memory Recall**. Voir [Mémoire et résumés](agents/memory.md).
 
 ## Comment sauvegarder mes données ?
 
-Ouvre **Settings → Data → Backup & Restore** (Paramètres → Données → Sauvegarde et restauration) et clique sur **Download Backup** (télécharger la sauvegarde). Marinara enregistre un `.zip` de tes données et de tes fichiers téléversés. Pour restaurer, utilise **Import Profile (JSON/ZIP)** dans la même section. La même section peut lancer une sauvegarde quotidienne, hebdomadaire ou mensuelle. Voir [Sauvegarder et restaurer Marinara](data/backup-and-restore.md).
+Ouvre **Paramètres → Données → Sauvegarde et restauration** et clique sur **Télécharger la sauvegarde**. Marinara enregistre un `.zip` de tes données et de tes fichiers téléversés. Pour restaurer, utilise **Importer un profil (JSON/ZIP)** dans la même section. La même section peut lancer une sauvegarde quotidienne, hebdomadaire ou mensuelle. Voir [Sauvegarder et restaurer Marinara](data/backup-and-restore.md).
 
 ## Comment fonctionnent les extensions, et puis-je importer du code tiers ?
 

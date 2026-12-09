@@ -84,7 +84,7 @@ Jeśli usuniesz węzeł i dalej używasz starszego eksportu, zostają w nim odwo
 ## Tworzenie konta wideo
 
 1. Otwórz **Biblioteka → Połączenia**.
-2. Kliknij **Add account** (dodanie konta) i wybierz konto typu **Video Generation**.
+2. Kliknij **Nowe połączenie** i wybierz konto typu **Generowanie wideo**.
 3. Wybierz **ComfyUI**.
 4. Wpisz **Base URL** (adres bazowy), zwykle `http://127.0.0.1:8188`, gdy ComfyUI działa na tym samym komputerze.
 5. Wklej kompletny workflow w formacie API w polu **ComfyUI workflow**.
@@ -105,23 +105,23 @@ Otwórz czat w trybie Game Mode, a potem **Ustawienia czatu → Agenci**. Najpie
 | **Image model** | **Krea 2** |
 | **Styl obrazów** | **Z-Image Turbo Narrative** |
 | **Użyj stylu graficznego kampanii** | Off |
-| **Attach Card Appearance** | Off |
-| **Send Avatar References** | Off dla tego przetestowanego workflow |
+| **Dołączaj wygląd z karty** | Off |
+| **Wysyłaj referencje awatarów** | Off dla tego przetestowanego workflow |
 
-Animation Planner i tak dostaje kontekst wyglądu postaci z danej tury, dlatego **Attach Card Appearance** zostaje wyłączone, żeby nie dodawać tych informacji dwa razy. **Storyboard First Frame** również nie powtarza wytycznych artystycznych kampanii wokół gotowej sceny pierwszej klatki przygotowanej przez planera.
+Animation Planner i tak dostaje kontekst wyglądu postaci z danej tury, dlatego **Dołączaj wygląd z karty** zostaje wyłączone, żeby nie dodawać tych informacji dwa razy. **Storyboard First Frame** również nie powtarza wytycznych artystycznych kampanii wokół gotowej sceny pierwszej klatki przygotowanej przez planera.
 
-**Send Avatar References** steruje obrazami referencyjnymi wysyłanymi do usługi, która generuje obraz pierwszej klatki. Nie steruje wejściem pierwszej klatki w LTX: LTX dostaje gotową ilustrację przez `%reference_image_name%`. Referencje awatarów włącz dopiero wtedy, gdy potwierdzisz, że twoje konto do generowania obrazów je obsługuje i że faktycznie pomagają.
+**Wysyłaj referencje awatarów** steruje obrazami referencyjnymi wysyłanymi do usługi, która generuje obraz pierwszej klatki. Nie steruje wejściem pierwszej klatki w LTX: LTX dostaje gotową ilustrację przez `%reference_image_name%`. Referencje awatarów włącz dopiero wtedy, gdy potwierdzisz, że twoje konto do generowania obrazów je obsługuje i że faktycznie pomagają.
 
 Pierwsza klatka bardzo mocno wpływa na jakość animacji. Powinna pokazywać dokładnie moment tuż przed planowanym ruchem, z wyraźnie widoczną postacią, trasą, dłońmi, drzwiami, rekwizytem albo celem.
 
-### Scene Videos
+### Wideo scen
 
 | Ustawienie | Zalecana wartość |
 | --- | --- |
 | **Video model** | Konto LTX 2.3 w ComfyUI utworzone wyżej |
-| **Game Video Prompt** | **Narration Passthrough** |
+| **Prompt wideo gry** | **Narration Passthrough** |
 
-**Game Video Prompt** odpowiada za ręczne animacje w galerii i w sekcji Game Assets. Klipy storyboardu mogą korzystać z własnego promptu bez zmieniania tamtych.
+**Prompt wideo gry** odpowiada za ręczne animacje w galerii i w sekcji Game Assets. Klipy storyboardu mogą korzystać z własnego promptu bez zmieniania tamtych.
 
 ### Storyboards
 
@@ -132,12 +132,12 @@ Pierwsza klatka bardzo mocno wpływa na jakość animacji. Powinna pokazywać do
 | **Używaj promptów postaci NovelAI** | Off |
 | **Klatki kluczowe na turę** | Zwykle 3. W pierwszym teście na karcie z 8 GB pamięci VRAM zacznij od 1. |
 | **Długość klipu animacji** | 5 sekund |
-| **Viewer Display** | Floating na czas testów |
+| **Wyświetlanie podglądu** | Floating na czas testów |
 | **Illustration Planner** | **Still Keyframes** (wariant zapasowy dla tur bez wideo) |
 | **Animation Planner** | **LTX Simple Image-to-Video** |
 | **Użyj szablonu scenorysu** | On |
-| **Storyboard Illustration Prompt** | **Storyboard First Frame** |
-| **Storyboard Video Prompt** | **Narration Passthrough** |
+| **Prompt ilustracji Storyboard** | **Storyboard First Frame** |
+| **Prompt filmu Storyboard** | **Narration Passthrough** |
 
 - **LTX Simple Image-to-Video** to zalecany planer. Planuje jedną pierwszą klatkę gotową do animacji i jeden bezpośredni prompt ruchu długości od 4 do 8 zdań, z jedną główną akcją, jednym zachowaniem kamery, powściągliwym ruchem wokół niej oraz pasującym dźwiękiem albo krótkim dialogiem.
 - **LTX Director Storyboard** to opcja zaawansowana z bardziej szczegółową reżyserią uwzględniającą czas trwania i z zasadami ciągłości. Wypróbuj ją, gdy prosta ścieżka działa już stabilnie albo gdy dłuższy klip potrzebuje więcej powiązanych faz. Oba planery korzystają z tej samej umowy opartej na `%prompt%`.

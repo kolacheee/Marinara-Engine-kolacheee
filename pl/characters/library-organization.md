@@ -22,13 +22,13 @@ Kliknij kartę, żeby otworzyć postać. Jej przycisk **Czat** rozpoczyna czat z
 
 ### Bardzo szerokie okna: panel boczny
 
-Gdy sama strona jest bardzo szeroka (około 2560 pikseli i więcej przy otwartym pasku bocznym, na przykład na monitorze ultraszerokim), strony Postacie, Persony, Lorebooki i Presety pokazują **panel boczny** obok listy, a lista i panel wspólnie wypełniają stronę. Węższe okna, w tym o szerokości 1920 i 1440 pikseli, pozostają bez zmian.
+Gdy sama strona jest bardzo szeroka (około 2560 pikseli i więcej przy otwartym pasku bocznym, na przykład na monitorze ultraszerokim), strony Postacie, Persony, Lorebooki i Presety pokazują **panel boczny** obok listy, a lista i panel wspólnie wypełniają stronę. Węższe okna, w tym o szerokości 1920 i 1440 pikseli, pozostają bez zmian. Strony bez panelu bocznego (edytory, Połączenia, Konfiguracje czatu, Skrypty regex, strona asystentki Professor Mari, czaty Conversation) są wyśrodkowane i mają jedną szerokość około 1300 pikseli, zamiast rozciągać się na cały ekran.
 
-- **Kliknij** kartę lub wiersz, żeby pokazać je w panelu. **Kliknij dwukrotnie** albo naciśnij <kbd>Enter</kbd> na już wyświetlanym elemencie, żeby otworzyć go jako pełną stronę. Strzałki przechodzą do następnej karty lub wiersza i pokazują je w panelu.
+- **Kliknięcie** otwiera kartę lub wiersz jako pełną stronę, tak jak na każdym innym ekranie. Panel pokazuje kartę lub wiersz pod wskaźnikiem myszy albo element wybrany klawiszem <kbd>Tab</kbd> lub strzałkami; <kbd>Enter</kbd> go otwiera.
 - Dla postaci panel pokazuje obraz, opis, pierwszą wiadomość, twoje czaty z nią, jej lorebooki i budżet tokenów każdego pola, z przyciskami **Czat**, **Edytuj** i **Otwórz obok**. Persona pokazuje podobne informacje oraz czaty, w których się w nią wcielasz.
 - Dla lorebooka panel pokazuje wpisy w tabeli (słowa kluczowe, tokeny, warunki aktywacji); kliknij wpis, żeby go przeczytać. Dla presetu pokazuje jego szczegóły i czaty, które go używają. Oba mają przyciski **Otwórz edytor** i **Otwórz obok**.
 - **Otwórz obok** otwiera element po drugiej stronie podzielonego widoku, a lista zostaje po pierwszej. W podzielonym widoku każda strona jest węższa, więc panel się tam chowa.
-- **Ukryj panel** w wierszu tytułu panelu ukrywa go na stronach tego typu (Postacie, Lorebooki itd.), na każdym urządzeniu; kliknięcia znów otwierają wtedy elementy od razu. **Pokaż panel** obok tytułu strony go przywraca.
+- **Ukryj panel** w wierszu tytułu panelu ukrywa go na stronach tego typu (Postacie, Lorebooki itd.), na każdym urządzeniu. **Pokaż panel** obok tytułu strony go przywraca.
 
 ### Działania na karcie
 
@@ -128,6 +128,20 @@ Na ekranie dotykowym naciśnij i przytrzymaj wiersz, żeby go podnieść, a pote
 Żeby przenieść kilka postaci naraz, przytrzymaj jeden wiersz i stuknij drugim palcem inne wiersze, żeby zabrać je razem jako stos. Potem upuść stos na folder.
 
 Żeby usunąć folder, najedź na niego i kliknij jego przycisk kosza. Folder z postaciami prosi o potwierdzenie: **Delete "name"? Its N characters will stay in the library and move out of the folder.** Pusty folder znika od razu. Usunięcie folderu nigdy nie usuwa postaci, które są w środku.
+
+## Foldery wewnątrz folderów
+
+Folder może zawierać inne foldery, do sześciu poziomów zagnieżdżenia. Na przykład folder **Fantasy** może zawierać po jednym folderze dla każdej serii. Foldery zagnieżdża się tak samo na stronach Postacie, Persony, Lorebooki, Presety, Skrypty regex i Konfiguracje czatu, w sekcji **Połączenia**, na liście czatów i w klasycznych panelach.
+
+- Aby utworzyć folder wewnątrz innego, otwórz menu **⋯** folderu (lub kliknij folder prawym przyciskiem myszy), wybierz **Nowy podfolder** i wpisz nazwę. W klasycznych panelach najedź na folder i kliknij **Nowy podfolder**.
+- Aby umieścić folder wewnątrz innego, przeciągnij go na ten folder (na jego nazwę lub środek obrazka na stronach Postacie i Persony). Na ekranie dotykowym najpierw naciśnij i przytrzymaj folder. Możesz też wybrać **Przenieś folder** w jego menu **⋯** i wskazać miejsce docelowe. **Najwyższy poziom** przenosi go poza wszystkie foldery.
+- Aby wyjąć folder, przeciągnij go na wiersz powrotu folderu, w którym się znajduje, żeby przenieść go o jeden poziom wyżej, albo na element poza folderami, żeby przenieść go na najwyższy poziom. W klasycznych panelach upuść go nad folderem lub pod nim, żeby umieścić go obok tego folderu, na tym samym poziomie.
+
+Na stronach Postacie i Persony otwarcie folderu pokazuje zawarte w nim foldery nad kartami, a wiersz powrotu przenosi o jeden folder wyżej. Na stronach z listą folder wewnątrz innego znajduje się pod nim, z wcięciem, a zamknięcie folderu ukrywa jego podfoldery. Liczba obok folderu uwzględnia zawartość jego i jego podfolderów. Wyszukiwanie pokazuje każdy folder z pasującym elementem na jego poziomie. Selektory, takie jak selektory presetów i lorebooków w panelu **Ustawienia czatu**, również pokazują podfoldery pod ich folderem nadrzędnym.
+
+Usunięcie folderu znajdującego się wewnątrz innego przenosi jego zawartość, w tym podfoldery, do folderu nadrzędnego. Usunięcie folderu z najwyższego poziomu przenosi jego podfoldery na najwyższy poziom.
+
+Folder nie może znaleźć się wewnątrz siebie ani jednego ze swoich podfolderów, ani głębiej niż na szóstym poziomie. Przy takiej próbie Marinara wyjaśnia przyczynę.
 
 ## Używanie folderu jako składu czatu grupowego
 

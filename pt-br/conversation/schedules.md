@@ -16,8 +16,8 @@ Ir direto a: [Ative as agendas](#turn-on-schedules), se você só quer uma agend
 Antes de começar: abra um chat de Conversation. Os chats novos começam com isso ativado (veja [Conversation Mode: primeiros passos](getting-started.md)).
 
 1. Abra **Configurações do chat** no chat.
-2. Encontre a seção **Autonomous Messaging**.
-3. Ative **Autonomous Messages**.
+2. Encontre a seção **Mensagens autônomas**.
+3. Ative **Mensagens autônomas**.
 
 Se não funcionou: os personagens ficam em silêncio enquanto a sua presença é **Do Not Disturb** (veja [O seu status de presença](getting-started.md#your-presence-status)).
 
@@ -44,9 +44,9 @@ Um personagem também pode ter o seu próprio **Daily safety limit** (definido n
 
 ## Ative as agendas
 
-Antes de começar: ative **Autonomous Messages**.
+Antes de começar: ative **Mensagens autônomas**.
 
-1. Em **Configurações do chat → Mensagens autônomas**, ative **Schedules**. (Na página de configuração do chat novo, em **Mais opções**, a mesma opção se chama **Gerar agendas**.) As agendas que já existem aparecem na hora.
+1. Em **Configurações do chat → Mensagens autônomas**, ative **Schedules**. As agendas que já existem aparecem na hora.
 2. Escolha o seu fuso horário no campo abaixo dela.
 3. Clique em **Generate** para criar agendas para os personagens que não têm nenhuma. O botão passa a mostrar **Regenerate** quando já existem agendas.
 4. Espere terminar. Uma lista **Edit schedules** aparece então, com uma linha por personagem. Uma linha diz quantos dias estão preenchidos (por exemplo **3 days scheduled**) ou **Create schedule**. A lista só aparece quando já existem agendas.

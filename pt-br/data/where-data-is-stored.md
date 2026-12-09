@@ -38,7 +38,18 @@ As suas imagens, áudios e outros arquivos ficam em pastas próprias, ao lado de
 | `long-term-memory` | Dados do agente de memória de longo prazo |
 | `lorebooks/images`, `prompts/images`, `agents/images`, `connections/images` | Imagens anexadas a lorebooks, presets, agentes e contas |
 
-A pasta de dados também guarda `backups/` (os seus [backups automáticos](backup-and-restore.md#automatic-backups)) e o arquivo da chave de criptografia. **Download Backup** inclui todas as pastas da tabela, `storage` e o arquivo da chave. Desenvolvedores podem ler [File-Native Storage](../development/file-storage.md).
+A pasta de dados também guarda `backups/` (os seus [backups automáticos](backup-and-restore.md#automatic-backups)) e o arquivo da chave de criptografia. **Baixar o backup** inclui todas as pastas da tabela, `storage` e o arquivo da chave.
+
+### Modelos baixados
+
+Os modelos que rodam neste computador ficam em mais duas pastas dentro da pasta de dados:
+
+| Pasta | O que ela guarda |
+| --- | --- |
+| `models` | Modelos baixados: o modelo Sidecar, o modelo de embeddings embutido, o modelo pequeno por trás de **Nenhuma (modelo local embutido)**, o modelo de ditado Whisper, os modelos de voz e o modelo de humor dos avatares |
+| `sidecar-runtime` | Os programas que os executam (llama.cpp e MLX no Apple Silicon) |
+
+Eles podem ocupar vários gigabytes. **Baixar o backup** e os backups automáticos deixam as duas pastas de fora, então, depois de uma restauração em outro computador, Marinara baixa os modelos de novo quando você precisa deles. Para liberar espaço, remova um modelo pela página dele em **Biblioteca → Conexões → Neste dispositivo**, por exemplo, com **Remover arquivos** em **Embeddings** ou com o botão de lixeira em **Ditado**. Desenvolvedores podem ler [File-Native Storage](../development/file-storage.md).
 
 ## Mantenha o arquivo da chave de criptografia
 

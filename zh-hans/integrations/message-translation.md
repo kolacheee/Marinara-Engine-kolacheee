@@ -40,7 +40,7 @@ Google Translate、DeepL API 和 DeepLX 填简短的语言代码，例如 `en`�
 
 ### DeepL API
 
-选择 **DeepL API**，把 DeepL 账号的密钥粘贴到 **DeepL API Key**(DeepL API 密钥) 里。以 `:fx` 结尾的是免费版密钥，Marinara 会把它发到 DeepL 的免费服务。其他密钥一律按付费密钥处理。
+选择 **DeepL API**，把 DeepL 账号的密钥粘贴到 **DeepL API 密钥** 里。以 `:fx` 结尾的是免费版密钥，Marinara 会把它发到 DeepL 的免费服务。其他密钥一律按付费密钥处理。
 
 ```text
 xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx:fx
@@ -86,7 +86,7 @@ Output ONLY the translated text, nothing else -- no explanations, no extra comme
 
 开关下面的 **Save translator defaults**(保存翻译默认设置) 会把这个聊天的翻译设置保存下来，供所有模式的新聊天使用。设置向导和聊天方案里的设置优先。已有的聊天保留各自的设置。**Forget saved defaults**(清除已保存的默认设置) 会清除它们。[Noodle](../agents/noodle-settings.md#translation) 也使用同一套默认设置。
 
-DeepL API 密钥和 DeepLX 地址只保存在这个 Marinara 安装实例里。聊天导出、导出的聊天方案和 **Export Profile**(导出档案) 文件都不包含它们，导入其中任何一种也绝不会设置它们。把聊天挪到另一个安装实例后，请重新填写。
+DeepL API 密钥和 DeepLX 地址只保存在这个 Marinara 安装实例里。聊天导出、导出的聊天方案和 **导出档案** 文件都不包含它们，导入其中任何一种也绝不会设置它们。把聊天挪到另一个安装实例后，请重新填写。
 
 ## 翻译单条消息
 

@@ -13,7 +13,7 @@ Avant de commencer : il te faut un service d'IA pour rédiger les réponses. La 
 3. Choisis les modèles que la connexion doit utiliser. Le même guide explique comment.
 4. Crée ou importe un personnage. Ouvre **Library → Characters** (Bibliothèque → Personnages) en cliquant sur **Library** en haut à droite, puis clique sur **New character** (nouveau personnage), ou sur **Import** (importer) pour récupérer une fiche depuis un fichier. Voir [Créer et modifier des personnages](../characters/creating-and-editing-characters.md).
 5. Clique sur **Conversation**, **Roleplay** ou **Game Mode** sur l'accueil. Tu peux aussi ouvrir tes chats : clique sur **Bibliothèque** en haut à droite, choisis **Chats** en haut de la barre latérale, puis l'onglet **Conversation**, **Roleplay** ou **Game Mode**, et clique sur **Nouveau**.
-6. La page de configuration s'ouvre dans le nouvel onglet. Choisis un personnage et l'option **Contenu**, puis clique sur **Démarrer le Roleplay** (ou **Commencer à discuter** pour une Conversation, **Démarrer** pour un Game Mode).
+6. La page de configuration s'ouvre dans le nouvel onglet. Choisis un personnage et l'option **Contenu**, puis clique sur **Démarrer**.
 
 Ce que tu vois : le nouveau chat s'ouvre, et tu peux écrire ton premier message.
 

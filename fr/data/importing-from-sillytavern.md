@@ -18,20 +18,20 @@ Amène tes données SillyTavern dans Marinara Engine. Importe un fichier à la f
 
 ## Imports rapides d'un seul fichier
 
-1. Ouvre **Settings → Data → SillyTavern Import** (Paramètres → Données → Import SillyTavern).
+1. Ouvre **Paramètres → Données → Import SillyTavern**.
 2. Clique sur le bouton qui correspond à ton type de fichier.
 3. Choisis le fichier. **Importer un personnage (JSON/PNG)**, **Importer un preset (JSON)** et **Importer un lorebook (JSON)** ouvrent la même fenêtre que **Importer** dans la bibliothèque, avec les mêmes choix et le même bilan de ce qui a été importé ou non.
 
 | Bouton | Fichier |
 | --- | --- |
-| **Import Character (JSON/PNG)** (importer un personnage) | Un personnage en `.json` ou `.png`. |
+| **Importer un personnage (JSON/PNG)** | Un personnage en `.json` ou `.png`. |
 | **Importer un chat (JSONL)** | Un journal de chat en `.jsonl` (un enregistrement JSON par ligne, le format dans lequel SillyTavern enregistre les chats). |
 | **Importer un preset (JSON)** | Un preset en `.json`. |
 | **Importer un lorebook (JSON)** | Un fichier World Info en `.json`. |
 
 Au-dessus des boutons, **Tag imported** (tag importé) et **Tag source** (tag de source), tous deux activés par défaut, ajoutent les tags **Imported** et **ST** à ce que tu importes. Décoche l'une de ces options pour ne pas ajouter le tag correspondant. La fenêtre qui s'ouvre reprend ce choix au départ. Les imports gardent leur propre nom et leur propre description. Un script regex est une règle de recherche et remplacement pour du texte. Voir [Importer et exporter des fiches de personnage](../characters/import-export.md).
 
-Si une fiche de personnage contient un lorebook, la fenêtre Importer un personnage te demande quoi en faire : **Importer le lorebook** le garde comme un lorebook réutilisable, **Importer en masquant** le garde lié au personnage sans l'afficher dans la liste des lorebooks, et **Skip lorebook** importe seulement le personnage.
+Si une fiche de personnage contient un lorebook, le bandeau Importer un personnage te demande quoi en faire : **Importer le lorebook** le garde comme un lorebook réutilisable, **Importer en masquant** le garde lié au personnage sans l'afficher dans la liste des lorebooks, et **Skip lorebook** importe seulement le personnage.
 
 Après l'import d'une fiche, sa ligne indique ce qui l'accompagne : ses scripts regex, sa note de personnage (conservée comme **Prompt en profondeur**), les entrées de lorebook déplacées à l'endroit le plus proche et son lorebook World Info. Une fiche nomme son livre World Info, qui lui est lié quand un lorebook de ce nom est présent ici. Sinon, la ligne indique le nom du livre. Importe-le avec **Importer un lorebook (JSON)** pour le lier à la fiche.
 
@@ -51,8 +51,8 @@ Pour choisir le mode, utilise le bouton d'import en haut de la liste des chats. 
 
 **Avant de commencer :** l'assistant lit les fichiers sur l'ordinateur du serveur. Si SillyTavern est sur un autre ordinateur, copie d'abord son dossier (celui où tu as installé SillyTavern) sur l'ordinateur de Marinara. Sur l'ordinateur de Marinara, l'assistant fonctionne tout de suite. Depuis un autre appareil, définis le secret d'administration et saisis-le dans **Settings → Advanced → Security** (Paramètres → Avancé → Sécurité). Voir [Sauvegarder et restaurer Marinara](backup-and-restore.md) et la section "Privileged APIs (ADMIN_SECRET)" de la [référence de configuration du serveur](../CONFIGURATION.md).
 
-1. Ouvre **Settings → Data → SillyTavern Import**.
-2. Clique sur **Import from SillyTavern Folder**.
+1. Ouvre **Paramètres → Données → Import SillyTavern**.
+2. Clique sur **Importer depuis un dossier SillyTavern**.
 3. Choisis ton dossier SillyTavern. Choisis le dossier principal, d'habitude celui qui contient un dossier `data/` ou `public/`. Utilise l'une de ces méthodes :
    - Clique sur **Browse** et choisis le dossier.
    - S'il n'y a pas de sélecteur de dossier (un serveur distant), un navigateur de dossiers intégré s'ouvre. Il liste seulement les dossiers dans le dossier personnel de l'utilisateur qui exécute le serveur. Clique sur **Select This Folder**.
@@ -63,6 +63,8 @@ Pour choisir le mode, utilise le bouton d'import en haut de la liste des chats. 
 7. Quand **Import terminé !** apparaît, lis le nombre d'éléments de chaque catégorie et clique sur **Terminé**. Chaque ligne indique combien d'éléments ont été importés et combien ont été ignorés parce que tu les avais déjà. Sous les nombres, **Non importés** liste ce que le dossier contient sans fonctionnalité équivalente ici, et une courte liste indique combien de chats ont gardé leur note d'auteur, leur persona et leurs variables de chat, quels noms d'utilisateur SillyTavern n'avaient pas de persona ici, comment les presets placent World Info, quels réglages de preset ont été laissés de côté et quels lorebooks ont été liés ou rendus globaux. Le lorebook propre à un chat (le chat lore de SillyTavern) est activé dans ce chat quand le dossier contient ce lorebook. L'import d'un chat seul l'active quand un lorebook de ce nom est déjà présent ici ; sinon, le résultat le nomme, et tu peux l'ajouter dans **Réglages du chat > Lorebooks** après l'avoir importé.
 
 **Ignorer les éléments déjà présents** (activé par défaut) ignore les personnages, les chats, les personas, les presets et les lorebooks que tu as déjà, qu'ils viennent d'un précédent import de dossier ou d'imports fichier par fichier. Un preset ou un lorebook est considéré comme déjà présent quand un élément du même nom porte la date du fichier : un fichier modifié dans SillyTavern est donc importé à nouveau comme une nouvelle copie. Un persona SillyTavern qui porte le même nom que l'un des tiens n'est pas copié : ses chats sont liés au tien. Les chats importés un par un avant ce changement ne sont pas reconnus et sont importés une seconde fois.
+
+Sous **Clavier**, **Utiliser les touches de SillyTavern (Enter envoie en Roleplay, ←/→ changent de swipe, → sur le dernier swipe en crée un nouveau)** est désactivé par défaut. Coche cette option et, à la fin de l'import, Marinara active **Envoyer avec Entrée** pour Roleplay et **Flèches gauche/droite pour changer de swipe**, pour que les touches fonctionnent comme dans SillyTavern. Ce sont deux réglages ordinaires. Pour retrouver les mêmes touches sans importer, ou pour les désactiver, utilise **Utiliser les touches de SillyTavern** dans **Paramètres → En discussion → Zone de saisie** : un seul interrupteur pour les deux (le désactiver rétablit leurs valeurs par défaut). Tu peux aussi modifier chacun séparément au même endroit, sous **Zone de saisie** et **Modification et swipes**.
 
 La plupart des éléments sont cochés au départ. Marinara laisse décochés les presets de base de SillyTavern, comme `deterministic`, `neutral` et les presets `universal-*`, et une bannière l'indique. Laisse-les décochés sauf si tu veux des copies.
 
@@ -98,7 +100,7 @@ Si ça n'a pas marché :
 - Les chats de groupe s'importent comme des chats Roleplay en mode **Individuel** : chaque personnage répond à son tour, dans l'ordre de parole de SillyTavern. Un fichier de chat de groupe seul lie chaque réponse au personnage du même nom déjà présent dans ta bibliothèque : importe donc d'abord les personnages ; les répliques d'un interlocuteur sans correspondance restent sans personnage.
 - Les messages masqués à l'IA dans SillyTavern restent masqués.
 - Les éléments importés gardent la date de dernière modification du fichier source, pas la date de l'import. Chaque message de chat garde la date que SillyTavern lui avait donnée.
-- La **Note d'auteur** d'un chat est importée avec sa profondeur. Si SillyTavern utilisait une autre fréquence, position ou un autre rôle, Marinara l'ajoute tout de même à chaque réponse à cette profondeur, et l'import le signale. Une note désactivée dans SillyTavern reste désactivée.
+- La **Note d'auteur** d'un chat est importée avec sa profondeur, sa fréquence et son rôle. Si SillyTavern la plaçait avant ou après la chaîne d'histoire, Marinara l'ajoute dans le chat à sa profondeur, et l'import le signale. Une note désactivée dans SillyTavern (fréquence 0) reste désactivée. Un export JSONL réécrit la note avec les clés propres à SillyTavern.
 - Un fichier de chat reçoit ton preset de prompt par défaut, comme un chat que tu démarres ici, et un import seul le nomme. Sans preset par défaut, le chat n'en a aucun, et l'import le signale. Choisis-en un autre dans **Réglages du chat > Preset de prompt**. Un chat importé comme branche garde le preset du chat ouvert.
 - Le **Prompt système** d'une fiche contenant `{{original}}` remplace le **Prompt principal** du preset dans les chats Roleplay à un seul personnage, comme dans SillyTavern : `{{original}}` devient le texte du prompt principal, qui n'est donc envoyé qu'une fois, et la fiche omet son prompt système. Un prompt principal dont **Forbid Overrides** était activé dans SillyTavern est conservé, tout comme le prompt principal du preset dans les chats de groupe. Un prompt système de fiche sans `{{original}}` est envoyé dans la fiche, comme avant.
 - Un chat est lié au persona que SillyTavern utilisait : celui auquel il était verrouillé, sinon celui qui porte le même nom que l'utilisateur du chat. Importe les personas en même temps, ou crées-en d'abord un de ce nom. S'il n'y a aucune correspondance, le chat n'a pas de persona et l'import nomme le persona manquant.
@@ -120,7 +122,7 @@ L'assistant ne lit que les catégories du premier tableau. Les autres données d
 Sont aussi laissés de côté :
 
 - Les scripts regex qui s'exécutent uniquement sur les commandes slash, World Info ou le raisonnement, que les scripts regex ne couvrent pas ici. L'import les compte.
-- La fréquence, la position et le rôle de la note d'auteur. La note est insérée dans chaque réponse à sa profondeur.
+- La position de la note d'auteur. La note est toujours insérée dans le chat à sa profondeur.
 - STscript, logit bias et CFG, qui n'ont pas d'équivalent ici. Voir [Venir de SillyTavern](coming-from-sillytavern.md#not-available-or-different).
 
 Les chats importés avant la prise en charge des dates des messages ont reçu l'heure de l'import comme date de leurs messages. Pour en corriger un, supprime-le et importe à nouveau son fichier (lors d'un import de dossier, décoche **Ignorer les éléments déjà présents**).

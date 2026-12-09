@@ -10,10 +10,10 @@ Antes de empezar: añade una cuenta en **Conexiones**. Consulta [Conectarse a un
 
 1. Haz clic en **Roleplay** en la pantalla de inicio. O abre tus chats (**Biblioteca** arriba a la derecha y luego **Chats** en la parte superior de la barra lateral), elige la pestaña **Roleplay** y haz clic en **Nuevo**.
 2. La página **Nuevo roleplay** se abre en su propia pestaña. Haz clic en el título de arriba para ponerle nombre al roleplay (opcional).
-3. En **Quién**, elige tus **Personajes** y **Tu persona**. **Añadir un personaje aleatorio** agrega uno elegido por una tirada de dados entre los personajes que aún no están en el roleplay.
+3. En **Quién**, elige tus **Personajes** y **Tu persona**. **Añadir un personaje aleatorio** agrega uno elegido por una tirada de dados entre los personajes que aún no están en el roleplay. Los personajes son opcionales: si no eliges ninguno, la página dice `No characters: the AI narrates.` y puedes empezar de todos modos.
 4. En **Cómo se cuenta**, revisa el **Modelo** y el **Preset**. El preset predeterminado funciona para la mayoría de los chats.
 5. Responde a las elecciones de la historia del preset debajo de **Preset**. La primera vez, **Clasificación del contenido** no tiene valor predeterminado, así que debes elegir **NSFW** o **SFW** antes de empezar. Después, un roleplay nuevo en este dispositivo empieza con la clasificación que elegiste la última vez con ese preset; puedes cambiarla.
-6. Haz clic en **Iniciar roleplay** en la parte inferior.
+6. Haz clic en **Iniciar** en la parte inferior.
 
 La barra inferior indica lo que falta: **Elige un modelo para empezar** o **Queda 1 elección de la historia por hacer** (haz clic para ir a esa elección). Todo lo que hay en la página se puede seguir editando después en **Ajustes del chat**.
 
@@ -57,11 +57,11 @@ Abre **Ajustes del chat** (arriba a la derecha), ve a **Agentes** y busca la tar
 
 | Control | Qué hace |
 | --- | --- |
-| **Sprite Source** (Fuente de los sprites) | Elige **Expressions**, **Full-body** o ambos. Uno debe quedar activado. |
-| **Expression Size**, **Full-body Size** | Fijan el tamaño de cada tipo de sprite. |
-| **Expression Opacity**, **Full-body Opacity** | Fijan la transparencia de cada tipo. |
+| **Fuente de los sprites** | Elige **Expressions**, **Full-body** o ambos. Uno debe quedar activado. |
+| **Tamaño de la expresión**, **Tamaño de cuerpo entero** | Fijan el tamaño de cada tipo de sprite. |
+| **Opacidad de la expresión**, **Opacidad de cuerpo entero** | Fijan la transparencia de cada tipo. |
 | **Lado predeterminado** | **Left** o **Right**: el lado en el que empiezan los sprites nuevos. |
-| **Expression Avatars** (Avatares de expresión) | Cuando está activado, los avatares de los mensajes usan el sprite de expresión actual del personaje. |
+| **Avatares de expresión** | Cuando está activado, los avatares de los mensajes usan el sprite de expresión actual del personaje. |
 
 Los cuatro controles deslizantes de tamaño y opacidad se guardan solo en este navegador. No se sincronizan con otros dispositivos.
 
@@ -81,11 +81,22 @@ Las herramientas del chat (búsqueda, ramas, resumen, contexto activo, actividad
 
 ### Author's Notes
 
-**Author's Notes** (Notas del autor) es una nota que la IA lee en cada respuesta. Úsala para un recordatorio permanente, como una regla de tono o un dato oculto.
+**Author's Notes** (Notas del autor) es una nota que la IA lee en cada respuesta o cada pocas respuestas. Úsala para un recordatorio permanente, como una regla de tono o un dato oculto.
 
 1. Abre **Ajustes del chat** y abre **Notas del autor**. En un teléfono o una tableta en posición vertical, está en **Escritura**, dentro de **Todos los ajustes**. En una computadora, está después de **Galería**.
 2. Escribe tu nota, por ejemplo: "Mantén el tono oscuro y lleno de suspenso."
-3. Deja **Injection Depth** (Profundidad de inyección) como está si tienes dudas. Fija dónde se coloca la nota en el chat: 0 es después del mensaje más reciente, y 4 es cuatro mensajes antes del final.
+3. Deja **Profundidad de inyección** como está si tienes dudas. Fija dónde se coloca la nota en el chat: 0 es después del mensaje más reciente, y 4 es cuatro mensajes antes del final.
+
+Hay otros dos ajustes junto a **Profundidad de inyección**:
+
+| Ajuste | Qué hace |
+| --- | --- |
+| **Cada N mensajes** | Con qué frecuencia se envía la nota. 1 (el valor predeterminado) la envía con cada respuesta y 0 la desactiva. Con 3, se envía cuando el número de tus mensajes en el chat es múltiplo de 3, como en SillyTavern. |
+| **Rol** | En nombre de quién habla la nota. **Sistema** (el valor predeterminado) la envía como una instrucción a su profundidad. **Usuario** o **Asistente** la añade al final de tu mensaje o del mensaje del personaje a esa profundidad, en lugar de enviar un mensaje aparte, porque la mayoría de los modelos esperan un único mensaje de sistema al principio y que tus turnos se alternen con los de la IA. Si el mensaje a esa profundidad tiene el otro rol, la nota se añade al mensaje anterior más cercano con el rol elegido. |
+
+**Ver el prompt** muestra en qué mensaje se insertó la nota. Consulta [Ver el prompt](../chats/peek-prompt.md).
+
+También puedes establecer la nota desde el cuadro de mensaje: escribe `/note` y el texto. Consulta [Comandos slash](../chats/slash-commands.md).
 
 Para una nota más larga, arrastra la esquina inferior del cuadro en una computadora. Author's Notes funciona igual en Game Mode y en el modo Conversation.
 
@@ -194,7 +205,7 @@ También puedes guardar una nota en un solo mensaje:
 
 ### Clips de video
 
-Antes de empezar: añade el agente Illustrator al chat y elige una conexión de video en **Scene Videos** (Videos de escena) de Illustrator.
+Antes de empezar: añade el agente Illustrator al chat y elige una conexión de video en **Videos de escena** de Illustrator.
 
 Activa **Video clips** para que los personajes puedan pedir un clip corto de un momento clave con `[video: subject="the moment" motion="what moves and how the camera moves" characters="names"]`. Al modelo se le indica que lo prefiera a `[illustrate]` cuando el momento trata sobre movimiento. El clip empieza desde la imagen que fija **First frame** (Primer fotograma) de Illustrator (una imagen nueva de Illustrator, el avatar o el sprite del personaje, o ninguna). Se reproduce en la respuesta cuando está listo. Solo se ofrece un clip mientras **Video Run Interval** (Intervalo de generación de videos) lo permite, y cuenta para **Videos per reply** (Videos por respuesta).
 
@@ -210,11 +221,11 @@ Para recuperar el original, abre la información de comandos de la respuesta y e
 
 - En una computadora, arrastra su barra de título para moverlo y un borde para cambiar su tamaño. Fíjalo para mantenerlo abierto. **X** lo cierra y lo reduce a un botón que puedes mover.
 - En un teléfono, empieza como una ventana compacta sobre los mensajes. Arrastra su barra de título para moverlo, o un borde o una esquina para cambiar su tamaño. Fijarlo lo mantiene abierto cuando tocas en otro lugar, y bloquearlo evita movimientos accidentales.
-- Sigue tu **Chat widget style** (Estilo de widgets del chat) de **Settings → Appearance → Chat Buttons & Windows** (Configuración → Apariencia → Botones y ventanas del chat). Cada chat recuerda su distribución.
+- Sigue tu **Chat widget style** (Estilo de widgets del chat) de **Configuración → Apariencia → Chat Buttons & Windows**. Cada chat recuerda su distribución.
 
 ## Opciones CYOA
 
-CYOA significa Choose Your Own Adventure (Elige tu propia aventura). El agente CYOA Choices está desactivado de forma predeterminada y solo funciona en Roleplay. Cuando está activado, añade botones de opción en los que puedes hacer clic después de una respuesta, y al hacer clic en uno se envía como tu siguiente mensaje. Para combinar opciones o editar una antes, activa **Add CYOA choices to the message box instead of sending them** (Añadir las opciones CYOA al cuadro de mensaje en lugar de enviarlas) en **Settings → Chatting → Message Box** (Configuración → Chateando → Cuadro de mensaje). Entonces, al hacer clic en una opción, su texto se añade a tu cuadro de mensaje.
+CYOA significa Choose Your Own Adventure (Elige tu propia aventura). El agente CYOA Choices está desactivado de forma predeterminada y solo funciona en Roleplay. Cuando está activado, añade botones de opción en los que puedes hacer clic después de una respuesta, y al hacer clic en uno se envía como tu siguiente mensaje. Haz clic en **Volver a generar** para obtener un nuevo conjunto de opciones, o en **Guiado** para escribir qué debe hacer el nuevo conjunto. Para combinar opciones o editar una antes, activa **Add CYOA choices to the message box instead of sending them** (Añadir las opciones CYOA al cuadro de mensaje en lugar de enviarlas) en **Configuración → Chateando → Cuadro de mensaje**. Entonces, al hacer clic en una opción, su texto se añade a tu cuadro de mensaje.
 
 ## Solución de problemas
 

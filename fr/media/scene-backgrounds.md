@@ -17,11 +17,13 @@ Les arrière-plans peints fonctionnent dans les chats Roleplay et Game Mode, pas
 2. Clique sur **Arrière-plan**. Le bouton affiche **Génération...** pendant le traitement.
 3. Une fois terminée, la nouvelle image est ajoutée à ta bibliothèque d'arrière-plans et affichée derrière le chat. "Fond généré." le confirme.
 
+Peindre à nouveau le même lieu ajoute une autre image. L'ancienne et ses versions selon la météo et le moment de la journée restent dans ta bibliothèque, pour que les chats qui les affichent continuent de fonctionner.
+
 Tu n'as pas besoin d'ajouter Illustrator au chat pour cela. Il s'exécute une seule fois et ne lance aucune exécution automatique.
 
-Marinara construit le prompt à partir de la scène : dans une partie, cela inclut le genre, le cadre, le lieu, la météo et le moment de la journée. L'image utilise la taille de canevas **Arrière-plans**, soit 1 280 par 720 pixels, sauf si tu la modifies sous **Paramètres → Médias → Génération d'images**.
+Marinara construit le prompt à partir de la scène : dans une partie, cela inclut le genre, le cadre, le lieu, la météo et le moment de la journée. L'image utilise la taille de canevas **Arrière-plans**, soit 1 280 par 720 pixels, sauf si tu la modifies dans **Bibliothèque → Configurations de chat → Réglages des images → Formats**.
 
-Si ça n'a pas marché : "Choose an image generation connection for the Illustrator agent, or mark one as the default image connection." signifie qu'aucun modèle d'image n'a été trouvé. Définis-en un comme indiqué sous **Avant de commencer**. Si le bouton **Arrière-plan** manque, Illustrator n'est pas installé.
+Si ça n'a pas marché : "Choose an image generation connection for the Illustrator agent, or mark one as the default image connection." signifie qu'aucun modèle d'image n'a été trouvé. Définis-en un comme indiqué sous **Avant de commencer**. Si le bouton **Arrière-plan** est grisé, Illustrator n'est pas installé : clique sur **Obtenir Illustrator** sous les boutons.
 
 ## Un nouvel arrière-plan pour chaque nouveau lieu
 
@@ -125,7 +127,7 @@ Si ça n'a pas marché : sans modèle de décision choisi, la liste est grisée 
 
 ## Relire le prompt avant son envoi
 
-1. Ouvre **Settings → Media → Generation Defaults** (Paramètres → Médias → Valeurs de génération par défaut).
+1. Ouvre **Paramètres → Médias → Valeurs de génération par défaut**.
 2. Active **Expose media prompts before sending** (afficher les prompts médias avant l'envoi).
 
 Une fenêtre **Examiner le prompt image** s'ouvre alors avant chaque requête d'image, y compris pour les arrière-plans peints. Modifie le prompt et le prompt négatif, puis clique sur **Générer** pour envoyer ou sur **Annuler** pour arrêter. Le texte que tu saisis est envoyé exactement tel quel.

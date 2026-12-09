@@ -1,6 +1,6 @@
 # Game Mode: combate
 
-O combate no Game Mode tem dois tipos: batalhas **Turn-Based** (por turnos), com menus, e batalhas **Tactical** (táticas), em grade. Você escolhe entre eles em **Combate**, dentro de **Mundo**, na página de configuração **Novo jogo**. Para mudar depois, abra **Configurações do chat** e expanda **Combat Style** (estilo de combate). Ali, escolha um **Battle system** (sistema de batalha). Um conjunto de regras que conduz as próprias lutas pode limitar as opções. O Game Master (GM, a IA que conduz o jogo) monta o encontro e narra o resultado. Marinara resolve as ações de batalha com uma matemática de dados fixa, então a IA nunca decide quem acerta.
+O combate no Game Mode tem dois tipos: batalhas **Turn-Based** (por turnos), com menus, e batalhas **Tactical** (táticas), em grade. Você escolhe entre eles em **Combate**, dentro de **Mundo**, na página de configuração **Novo jogo**. Para mudar depois, abra **Configurações do chat** e expanda **Estilo de combate**. Ali, escolha um **Battle system** (sistema de batalha). Um conjunto de regras que conduz as próprias lutas pode limitar as opções. O Game Master (GM, a IA que conduz o jogo) monta o encontro e narra o resultado. Marinara resolve as ações de batalha com uma matemática de dados fixa, então a IA nunca decide quem acerta.
 
 ## Começar um encontro
 
@@ -208,7 +208,7 @@ Uma batalha Tactical organiza os turnos de uma de duas formas:
 - **One at a time, by initiative** (um por vez, por iniciativa): cada unidade recebe um lugar em uma ordem rolada, e só a unidade da vez pode agir. O tabuleiro mostra a ordem.
 - **Your whole party, then the enemies** (toda a sua equipe, depois os inimigos): cada unidade da equipe pode agir, e depois acontece a fase inimiga. As partidas VN usam esta forma.
 
-Para mudar, abra **Configurações do chat**, expanda **Combat Style** e escolha uma **Turn order**. A opção aparece enquanto o **Battle system** é Tactical, a menos que o conjunto de regras da partida conduza as próprias lutas. A mudança vale a partir da próxima batalha. Uma batalha em andamento mantém a ordem dela.
+Para mudar, abra **Configurações do chat**, expanda **Estilo de combate** e escolha uma **Turn order**. A opção aparece enquanto o **Battle system** é Tactical, a menos que o conjunto de regras da partida conduza as próprias lutas. A mudança vale a partir da próxima batalha. Uma batalha em andamento mantém a ordem dela.
 
 ### Visão, cobertura e altura
 

@@ -19,7 +19,7 @@ Tant qu'Intiface Central ne tourne pas avec son serveur démarré, Marinara ne p
 1. Ouvre un chat en mode Conversation, Roleplay ou Game.
 2. Ouvre **Réglages du chat** et va dans **Agents**.
 3. Ajoute l'agent **Haptic Feedback**. Un encart **Haptic Feedback** apparaît dans la liste **Agents**.
-4. Active l'interrupteur **Haptic Feedback** en haut de l'encart.
+4. Active l'interrupteur **Retour haptique** en haut de l'encart.
 
 L'interrupteur est désactivé par défaut. Quand il est désactivé, la description affiche "Allow this agent to send touch cues during the chat." Quand il est activé, elle affiche "Touch cues are enabled for this chat." Une fois l'interrupteur activé, l'IA envoie des signaux tactiles cachés pendant qu'elle écrit. Ils n'apparaissent pas sous forme de texte dans le chat. Ils partent vers tous les appareils connectés.
 
@@ -84,7 +84,7 @@ Si l'IA ne déclenche jamais ton appareil, vérifie dans l'ordre :
 
 1. Intiface Central est ouvert et son serveur est démarré.
 2. Ton appareil est associé et apparaît dans la liste après **Scan for devices**.
-3. Le point d'état est vert et l'interrupteur **Haptic Feedback** est activé.
+3. Le point d'état est vert et l'interrupteur **Retour haptique** est activé.
 4. Sur un téléphone ou un appareil distant, voir [Utiliser le retour haptique depuis un autre appareil](#use-it-from-another-device).
 
 Quand Intiface Central n'est pas connecté, ou qu'aucun appareil n'est branché, Marinara ignore le signal sans rien dire et n'affiche aucune erreur dans le chat.

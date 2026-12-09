@@ -8,7 +8,7 @@ Begriffe, die in dieser Anleitung vorkommen:
 
 - **CSS** steuert Farben, Schriften, Rahmen und Abstände.
 - **Card CSS** ist CSS, das in einer Karte steckt. Es gestaltet die Nachrichten dieser Karte.
-- **Card Theming** ist das Bedienelement pro Chat, das Card CSS einschaltet. Du findest es unter **Chat-Einstellungen → Characters** (Chat-Einstellungen → Charaktere), in Game unter **Party** (Gruppe).
+- **Karten-Theming** ist das Bedienelement pro Chat, das Card CSS einschaltet. Du findest es unter **Chat-Einstellungen → Characters** (Chat-Einstellungen → Charaktere), in Game unter **Party** (Gruppe).
 - Ein **Selektor** ist der Teil einer CSS-Regel, der bestimmt, welche Elemente gestaltet werden. Ein Leerzeichen zwischen zwei Selektoren bedeutet „innerhalb“: `.a .b` trifft ein `.b`, das in einem `.a` liegt.
 - Ein **Layout** bestimmt, wie Nachrichten angeordnet sind. Conversation kennt das Zeilen-Layout **Linear** und das Layout **Bubbles**.
 
@@ -41,7 +41,7 @@ Du fügst das CSS in die Karte ein und schaltest es dann im Chat ein.
 2. Füge den Startblock in die **Creator Notes** ein und speichere die Karte.
 3. Öffne einen Chat mit diesem Charakter.
 4. Öffne die **Chat-Einstellungen** und dort **Characters** (in Game **Party**).
-5. Wähle unter **Card Theming** **Exclusive** oder **Chat**. Anfangs steht es auf **Disabled**.
+5. Wähle unter **Karten-Theming** **Exclusive** oder **Chat**. Anfangs steht es auf **Disabled**.
 
 Die Nachrichten des Charakters ändern sich sofort.
 
@@ -57,7 +57,7 @@ Für einen Test, den du nicht übersehen kannst, nimm diese Regel. Sie trifft de
 }
 ```
 
-## So funktioniert Card Theming
+## So funktioniert Karten-Theming
 
 Ist ein Charakter mit CSS in den **Creator Notes** aktiv, liest Marinara jeden `<style>`-Block, entfernt alles Gefährliche (siehe [Was du nicht gestalten kannst](#what-you-cannot-style)), grenzt das CSS so ein, dass es nur den Chat erreicht, und fügt es so ein, dass seine Selektoren die eigene Nachrichtengestaltung der App überstimmen.
 
@@ -140,7 +140,7 @@ Roleplay und Conversation teilen dasselbe Grundgerüst. Halte dich an die `mari-
 | `[data-card-css] p`, `[data-card-css] span` | Absätze und Inline-Spans im Text. |
 | `[data-grouped]` | Folgenachrichten desselben Charakters. Nur in Conversation. Für die erste Nachricht einer Gruppe nimm `[data-card-css]:not([data-grouped])`. |
 
-Um das Layout zu wechseln, öffne **Settings → Conversation → Conversation Layout → Chat Layout** (Einstellungen → Conversation → Conversation-Layout → Chat-Layout). In **Linear** gestaltest du `.mari-message-content` (den Text) und `[data-card-css]` (die Zeile), weil es dort keine Bubble gibt.
+Um das Layout zu wechseln, öffne **Einstellungen → Conversation → Conversation-Layout → Chat-Layout**. In **Linear** gestaltest du `.mari-message-content` (den Text) und `[data-card-css]` (die Zeile), weil es dort keine Bubble gibt.
 
 Eine gestaltete Bubble:
 
@@ -269,7 +269,7 @@ Für eine eigene Schrift bettest du sie über eine base64-`data:`-URI ein, oder 
 
 ## Schaustück: Eldritch Grimoire
 
-Dieses Beispiel nutzt die wichtigsten Anker in jedem Modus: leuchtende Namen, thematisch passenden Serifentext, einen Avatar mit Ring, eine animierte Roleplay-Bubble mit Rune in der Ecke, eine Conversation-Bubble, eine unheimliche Tipp-Anzeige und die Spielfläche. Füge es in die **Creator Notes** ein und wähle dann einen Modus für Card Theming unter **Chat-Einstellungen → Characters** (in Game **Party**). Für die Spielfläche stellst du **Chat** ein. Tausch die Farben, das `content`-Zeichen und die Schriften aus, dann wird es dein eigenes.
+Dieses Beispiel nutzt die wichtigsten Anker in jedem Modus: leuchtende Namen, thematisch passenden Serifentext, einen Avatar mit Ring, eine animierte Roleplay-Bubble mit Rune in der Ecke, eine Conversation-Bubble, eine unheimliche Tipp-Anzeige und die Spielfläche. Füge es in die **Creator Notes** ein und wähle dann einen Modus für Karten-Theming unter **Chat-Einstellungen → Characters** (in Game **Party**). Für die Spielfläche stellst du **Chat** ein. Tausch die Farben, das `content`-Zeichen und die Schriften aus, dann wird es dein eigenes.
 
 ```html
 <style>

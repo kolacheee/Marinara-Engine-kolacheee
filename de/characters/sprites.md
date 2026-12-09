@@ -70,12 +70,12 @@ Damit Sprites erscheinen, muss alles Folgende zutreffen:
 - Mindestens ein Charakter oder die Persona ist als Sprite-Besitzer ausgewählt.
 - Mindestens eine Sprite-Quelle ist eingeschaltet.
 
-Suchst du in den Chat-Einstellungen nach einer Sprite-Einstellung wie Expression Avatars und fehlt dem Chat die Engine, wird das angezeigt und **Expression Engine hinzufügen** angeboten (oder **Expression Engine herunterladen**, wenn sie nicht installiert ist).
+Suchst du in den Chat-Einstellungen nach einer Sprite-Einstellung wie Ausdrucks-Avatare und fehlt dem Chat die Engine, wird das angezeigt und **Expression Engine hinzufügen** angeboten (oder **Expression Engine herunterladen**, wenn sie nicht installiert ist).
 
 Öffne **Chat-Einstellungen → Agenten** und such die Karte **Expression Engine**:
 
-- **Sprite Source** (Sprite-Quelle) ist **Expressions**, **Full-body** oder beides. Standardmäßig sind beide an, und mindestens eine muss an bleiben.
-- **Expression Avatars** ersetzt den kleinen Avatar an der Nachricht durch das passende Gesichtsausdruck-Sprite. Standardmäßig aus und nur im Roleplay verfügbar.
+- **Sprite-Quelle** ist **Expressions**, **Full-body** oder beides. Standardmäßig sind beide an, und mindestens eine muss an bleiben.
+- **Ausdrucks-Avatare** ersetzt den kleinen Avatar an der Nachricht durch das passende Gesichtsausdruck-Sprite. Standardmäßig aus und nur im Roleplay verfügbar.
 - **Only show active sprites** (nur aktive Sprites anzeigen) zeigt nur die Charaktere aus dem zuletzt fertiggestellten Ergebnis und lässt die aktuellen Sprites sichtbar, während das nächste Ergebnis entsteht.
 
 ### Game Mode
@@ -88,14 +88,14 @@ In einem Roleplay-Chat (außerhalb von Visual Novel) stehen Sprites in einer eig
 
 ### Sprites verschieben und skalieren
 
-Sobald ein Sprite-Besitzer eingeschaltet ist, zeigt die Karte **Expression Engine** den Bereich **Sprite Layout** (Sprite-Anordnung).
+Sobald ein Sprite-Besitzer eingeschaltet ist, zeigt die Karte **Expression Engine** den Bereich **Sprite-Layout**.
 
 1. Klick auf **Anordnen** und zieh dann jedes Sprite an die gewünschte Stelle. Außerhalb von Visual Novel bewegt sich ein Sprite innerhalb seiner Spalte.
 2. Klick auf **Done** (Fertig).
 
 **Reset** (Zurücksetzen) verwirft deine Positionen und kehrt zur automatischen Anordnung zurück. **Standardseite** ist **Left** oder **Right** und steht anfangs auf Left. Ein Wechsel spiegelt deine aktuelle Anordnung. Mit **Apply to** legst du die Anordnung für alle Charaktere oder für einen einzelnen fest.
 
-Vier Regler bestimmen Größe und Durchsichtigkeit. **Expression Size** und **Full-body Size** reichen von 5 % bis 200 %. **Expression Opacity** und **Full-body Opacity** reichen von 0 % bis 100 %. Größe und Deckkraft stehen anfangs auf 100 %.
+Vier Regler bestimmen Größe und Durchsichtigkeit. **Größe der Ausdrücke** und **Größe Ganzkörper** reichen von 5 % bis 200 %. **Deckkraft der Ausdrücke** und **Deckkraft Ganzkörper** reichen von 0 % bis 100 %. Größe und Deckkraft stehen anfangs auf 100 %.
 
 ## Sprites per KI generieren
 
@@ -104,10 +104,10 @@ Bevor du anfängst: Füg eine Verbindung zur Bildgenerierung hinzu. Für animier
 1. Öffne **Add sprites** und klick auf **Generate Sprite** (Sprite generieren). Im Persona-Editor liegt die Schaltfläche unter **Add Sprite**. Das Fenster **Generate Sprites** öffnet sich.
 2. Wähl oben eine Quelle: **Expressions (Portrait)** oder **Full-body**.
 3. Wähl eine **Image Generation Connection** (Verbindung zur Bildgenerierung).
-4. Füg optional bis zu vier **Reference Images** (Referenzbilder) hinzu, oder kreuz ein Kästchen an, um den aktuellen Avatar oder den Charakterbogen als Referenz zu verwenden. Hat der Charakter bereits Sprites, ist **Use a saved sprite as a reference image** (Gespeichertes Sprite als Referenzbild verwenden) eingeschaltet: Ein Gesicht mit ruhendem Ausdruck (neutral, falls vorhanden) wird mit der Anfrage gesendet, damit die neuen Sprites zu den vorhandenen passen.
-5. Schreib eine **Appearance Description** (Aussehensbeschreibung). Sie ist Pflicht.
-6. Schalte optional **Transparent sprite background** (Transparenter Sprite-Hintergrund) ein. Marinara macht den Hintergrund durchsichtig. Ein Modell, das transparente Bilder erzeugt, wird um eines gebeten; seine Kanten bleiben genau wie gezeichnet erhalten. Jedes andere Modell zeichnet einen einfarbigen grünen, magentafarbenen oder cyanfarbenen Hintergrund, der sich von den Farben deiner **Appearance Description** abhebt, und Marinara entfernt ihn. Die Zeile unter dem Kästchen zeigt, welcher Fall zutrifft. Welche Modelle transparente Bilder erzeugen, legst du an der Verbindung fest: siehe [Transparente Hintergründe](../media/image-providers.md#transparent-backgrounds).
-7. Leg **Expression Count** (bei Ganzkörperbildern **Pose Count**) fest und wähl aus, welche Gesichtsausdrücke oder Posen entstehen sollen.
+4. Füg optional bis zu vier **Referenzbilder** hinzu, oder kreuz ein Kästchen an, um den aktuellen Avatar oder den Charakterbogen als Referenz zu verwenden. Hat der Charakter bereits Sprites, ist **Use a saved sprite as a reference image** (Gespeichertes Sprite als Referenzbild verwenden) eingeschaltet: Ein Gesicht mit ruhendem Ausdruck (neutral, falls vorhanden) wird mit der Anfrage gesendet, damit die neuen Sprites zu den vorhandenen passen.
+5. Prüfe die **Aussehensbeschreibung**. Sie beginnt mit demselben Aussehen, das der Avatar-Generator verwendet: dem Aussehen für Bilder, wenn es eingeschaltet ist, sonst dem Aussehen oder der Beschreibung der Karte. Sie ist Pflicht.
+6. Schalte optional **Transparent sprite background** (Transparenter Sprite-Hintergrund) ein. Marinara macht den Hintergrund durchsichtig. Ein Modell, das transparente Bilder erzeugt, wird um eines gebeten; seine Kanten bleiben genau wie gezeichnet erhalten. Jedes andere Modell zeichnet einen einfarbigen grünen, magentafarbenen oder cyanfarbenen Hintergrund, der sich von den Farben deiner **Aussehensbeschreibung** abhebt, und Marinara entfernt ihn. Die Zeile unter dem Kästchen zeigt, welcher Fall zutrifft. Welche Modelle transparente Bilder erzeugen, legst du an der Verbindung fest: siehe [Transparente Hintergründe](../media/image-providers.md#transparent-backgrounds).
+7. Leg **Anzahl der Ausdrücke** (bei Ganzkörperbildern **Anzahl der Posen**) fest und wähl aus, welche Gesichtsausdrücke oder Posen entstehen sollen.
 8. Optional für Gesichtsausdrücke: Hake **Flag faces that don't match their expression** an. Ein [Decision-Modell, das Bilder lesen kann](../connections/decision-models.md#features-that-look-at-pictures), sieht sich jedes Gesicht nach dem Zeichnen an und markiert solche, die ihren Gesichtsausdruck möglicherweise nicht zeigen, mit **Check**. Du kannst sie dann abwählen oder neu zeichnen lassen. Jedes Gesicht braucht einen Moment. Ohne ein solches Modell ist das Kästchen ausgegraut.
 9. Klick auf **Generate** (Generieren).
 

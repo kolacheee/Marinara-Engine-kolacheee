@@ -41,7 +41,7 @@ Wenn es nicht funktioniert hat: Ein roter Fehler unter **Find Pattern (Regex)** 
 Auf der Seite **Regex scripts** zeigt jedes Skript in der Liste seine Ausführungsnummer, seinen Namen, sein Muster und einen Ein-/Aus-Schalter. **Import** oben lädt Skripte aus einer Datei, und **Export** im Editor speichert das ausgewählte Skript.
 
 - Zieh ein Skript in der Liste nach oben oder unten, um seine Ausführungsreihenfolge zu ändern.
-- **⋯** an einem Skript (oder ein Rechtsklick darauf) bietet **Duplicate** (duplizieren), **Export**, **Select** (auswählen) und **Delete** (löschen). Halte das Skript auf einem Touchscreen gedrückt.
+- **⋯** an einem Skript (oder ein Rechtsklick darauf) bietet **Duplicate** (duplizieren), **Export**, **Für SillyTavern exportieren**, **Select** (auswählen) und **Delete** (löschen). Halte das Skript auf einem Touchscreen gedrückt. **Für SillyTavern exportieren** speichert das Skript in dem Format, das die Regex-Erweiterung von SillyTavern importiert. Die Option gibt es auch im **⋯**-Menü des Skript-Editors. Die Charakter- und Preset-Beschränkungen eines Skripts bleiben in Marinara.
 - **Select** über der Liste blendet bei jedem Skript ein Kontrollkästchen ein. Wähle mehrere aus und schalte sie dann über die Leiste unter der Liste **On or off** (an oder aus), **Export** sie in eine Datei oder **Delete** sie.
 
 Im klassischen Layout zeigt jede Zeile der Liste **Regexes** den Namen des Skripts, ein Tag **AI** oder **User**, das Muster als `/pattern/flags`, einen Ein-/Aus-Schalter (wirkt sofort), **Edit regex** (Regex bearbeiten, Stift-Symbol) und **Delete regex** (Regex löschen, Papierkorb-Symbol). Gibt es noch keine Skripte, steht in der Liste „No regexes yet“. Zieh eine Zeile an ihrem Griff, um die Reihenfolge der Ausführung zu ändern.
@@ -54,9 +54,10 @@ Um ein Skript zu finden, gib etwas in **Search regexes** ein. Die Suche erfasst 
 2. Klick auf das Ordnersymbol in einer Skriptzeile, um **In Ordner verschieben** zu öffnen.
 3. Wähle den Ordner. Um ein Skript herauszunehmen, wähle **Kein Ordner (oberste Ebene)**.
 
-Klick auf einen Ordnernamen, um ihn auf- oder zuzuklappen. Schalte den Ordnerschalter aus, um seine Skripte in allen Chats zu pausieren. Die Kopfzeile zeigt **Paused**. Jedes Skript behält seine gespeicherte Schalterstellung. Ein aktiviertes Skript in einem pausierten Ordner zeigt einen grauen Schalter und die Beschriftung **Paused by folder**. Löschst du den Ordner, wandern seine Skripte auf die oberste Ebene und folgen wieder ihren eigenen Schaltern.
+Klick auf einen Ordnernamen, um ihn auf- oder zuzuklappen. Schalte den Ordnerschalter aus, um seine Skripte in allen Chats zu pausieren. Die Kopfzeile zeigt **Paused**. Jedes Skript behält seine gespeicherte Schalterstellung. Ein aktiviertes Skript in einem pausierten Ordner zeigt einen grauen Schalter und die Beschriftung **Paused by folder**. Ein Ordner innerhalb eines pausierten Ordners ist ebenfalls pausiert. Löschst du den Ordner, wandern seine Skripte in den übergeordneten Ordner oder auf die oberste Ebene und folgen wieder ihren eigenen Schaltern. Ordner können weitere Ordner enthalten: siehe [Ordner in Ordnern](../characters/library-organization.md#folders-inside-folders).
 
 Ordner gruppieren Skripte, ohne ihre Ausführungsreihenfolge zu ändern. Klick auf **Ausführungsreihenfolge**, um die vollständige Liste in dieser Reihenfolge zu sehen. Zieh ein Skript an seinem Griff, um die Reihenfolge zu ändern. Ohne Ordner zeigt die Liste bereits die Ausführungsreihenfolge.
+
 ### Mehrere Skripte auf einmal ändern
 
 1. Klick auf **Regex-Skripte auswählen**.
@@ -64,8 +65,6 @@ Ordner gruppieren Skripte, ohne ihre Ausführungsreihenfolge zu ändern. Klick a
 3. Klick auf **Auswahl aktivieren**, **Auswahl deaktivieren** oder **In Ordner verschieben**. Du kannst die Auswahl auch exportieren oder löschen.
 
 **Auswahl aktivieren** ändert die einzelnen Schalter. Setze einen pausierten Ordner fort, damit seine aktivierten Skripte wieder laufen können.
-
-<a id="editor-fields"></a>
 
 ## Felder im Editor
 
@@ -113,16 +112,14 @@ Aus SillyTavern importierte Skripte verwenden **Gefundenem Text**. Skripte, die 
 
 Füg Beispieltext ein, und das Ergebnis erscheint unter **Ergebnis:**. **Live-Test** prüft nur die Logik aus Suchen, Ersetzen und Entfernen. Um Platzierung, Ordnerpause, Skriptschalter, Charakterbindung oder Tiefe zu prüfen, probiere das Skript in einem Chat aus. Im Muster, in der Ersetzung und in den Trim Strings kannst du Makros wie `{{user}}` und `{{char}}` verwenden. Im **Live-Test** verwenden sie Beispielwerte. Siehe [Makros](../prompts/macros.md).
 
-<a id="choose-where-a-script-runs"></a>
-
 ## Festlegen, wo ein Skript läuft
 
 ### Apply To
 
 **Apply To** legt fest, welche Seite des Chats ein Skript beobachtet. Mindestens eine Option muss ausgewählt bleiben. Du kannst auch beide wählen.
 
-- **AI Output**: läuft auf KI-Antworten, bevor sie angezeigt werden.
-- **User Input** (Nutzereingabe): läuft auf deinen Nachrichten, bevor sie gesendet werden.
+- **AI Output**: läuft auf KI-Antworten.
+- **User Input** (Nutzereingabe): läuft auf deinen eigenen Nachrichten.
 
 ### Apply Mode
 
@@ -132,7 +129,11 @@ Füg Beispieltext ein, und das Ergebnis erscheint unter **Ergebnis:**. **Live-Te
 - **Only Prompt** (nur Prompt): ändert, was das Modell erhält, und das zeigt auch die Prompt-Vorschau. Anzeige und gespeicherte Nachricht bleiben gleich. Nutze es, um etwas zu entfernen, das das Modell ständig kopiert.
 - **Both** (beides): ändert die Anzeige und den Prompt-Text.
 
-Bei deinen eigenen Nachrichten schreibt ein **User Input**-Skript auf **Only Display** oder **Both** die Nachricht direkt vor dem Senden um. Dabei ändert sich die gespeicherte und gesendete Nachricht, nicht nur ihr Aussehen. Einen reinen Anzeigemodus für ausgehende Nachrichten gibt es nicht.
+**Gespeicherte Nachricht ändern** (der Schalter **Gespeicherte Nachricht**) lässt das Skript die Nachricht selbst umschreiben und den neuen Text speichern: eine KI-Antwort beim Eintreffen, deine eigene Nachricht beim Senden und jede Nachricht beim Bearbeiten. Chat und Modell sehen beide den gespeicherten Text, daher spielt der Wirkungsbereich dann keine Rolle mehr. Nutze das für eine Korrektur, die bleiben soll, etwa einen Tippfehler, den das Modell immer wieder macht.
+
+**User Input**-Skripte funktionieren genauso wie bei KI-Antworten, wie in SillyTavern. Ein **Only Display**-Skript ändert, wie deine Nachricht im Chat aussieht; gespeichert wird sie so, wie du sie eingegeben hast. **Both** ändert auch, was das Modell erhält. Nur **Gespeicherte Nachricht ändern** schreibt den gespeicherten Text um.
+
+Bei Nachrichten, die du vor dieser Änderung gesendet hast, sind die Änderungen durch **Only Display**- und **Both**-Skripte bereits im gespeicherten Text enthalten. Diese älteren Nachrichten werden so angezeigt, wie sie gespeichert wurden, damit ein Skript nicht zweimal angewendet wird. Aus SillyTavern importierte Nachrichten werden so gespeichert, wie sie eingegeben wurden; auf sie werden die Skripte daher angewendet.
 
 ### Execution Order und Depth Range
 
@@ -150,8 +151,6 @@ Das gilt für **Only Prompt** und **Both** in einem **Roleplay**-Chat mit dem Gr
 - Die eigenen Antworten des antwortenden Charakters zählen als **AI Output**, auch frühere Antworten im selben Gruppenzug.
 - Die Charakterbeschränkungen bestimmen weiterhin, wer den umgeschriebenen Prompt erhält. Ein Erzähler, der von einem Skript zum Ausblenden von Gedanken ausgenommen ist, behält die ursprünglichen Gedanken.
 
-<a id="limit-a-script-to-one-character"></a>
-
 ## Ein Skript auf einen Charakter begrenzen
 
 Ein Skript kann zu bestimmten Charakteren gehören, statt überall zu laufen. Dafür gibt es zwei Wege.
@@ -161,13 +160,11 @@ Ein Skript kann zu bestimmten Charakteren gehören, statt überall zu laufen. Da
 
 Öffnest du von dieser Karte aus den vollständigen Editor, verlässt du den Character Editor. Hat der Charakter ungespeicherte Änderungen, warnt dich die App vorher.
 
-<a id="the-per-chat-scoped-regex-scripts-setting"></a>
-
-### Die Chat-Einstellung Scoped Regex Scripts
+### Die Chat-Einstellung Zugeordnete Regex-Skripte
 
 Wenn du einen Charakter löschst, werden auch die Skripte gelöscht, die nur an ihn gebunden sind. Ein Skript, das mehreren Charakteren zugeordnet ist, bleibt an die übrigen gebunden.
 
-Gebundene Skripte laufen nicht von selbst in jedem Chat. Eine Einstellung pro Chat steuert sie. Öffne **Chat-Einstellungen**. Der Abschnitt **Scoped Regex Scripts** (gebundene Regex-Skripte) erscheint nur, wenn mindestens ein Charakter in diesem Chat gebundene Skripte hat.
+Gebundene Skripte laufen nicht von selbst in jedem Chat. Eine Einstellung pro Chat steuert sie. Öffne **Chat-Einstellungen**. Der Abschnitt **Zugeordnete Regex-Skripte** erscheint nur, wenn mindestens ein Charakter in diesem Chat gebundene Skripte hat.
 
 | Modus | Was passiert |
 | --- | --- |
@@ -209,8 +206,6 @@ Jede Installation enthält außerdem ein globales Skript, **Clean HTML (Outgoing
 5. Wenn du einen Ordner für das Paket nutzt, verschiebe die neuen Skripte dorthin.
 
 Fehlgeschlagene Löschungen bleiben ausgewählt, damit du es erneut versuchen kannst. Nicht ausgewählte Skripte bleiben, wo sie sind. Preset-Zuordnungen bleiben im Regex-Editor verfügbar.
-
-<a id="safety-and-performance"></a>
 
 ## Sicherheit und Geschwindigkeit
 

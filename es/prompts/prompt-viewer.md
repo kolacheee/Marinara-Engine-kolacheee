@@ -4,7 +4,6 @@ AIO pone un preset, lorebooks, personajes y una persona lado a lado y muestra el
 
 Empezó como la extensión AIO Prompt Viewer and Editor de kolache y ahora forma parte del nuevo diseño. Antes se llamaba visor de prompts.
 
-<a id="opening-it"></a>
 ## Cómo abrirlo
 
 - **Computadora:** el botón de AIO (🥞) en la barra superior, justo después de Search.
@@ -13,7 +12,6 @@ Empezó como la extensión AIO Prompt Viewer and Editor de kolache y ahora forma
 
 Se abre en su propia pestaña. Si lo abres mientras hay un chat abierto, parte de ese chat: su preset, los lorebooks que lee (los agregados en sus ajustes, los de sus personajes y su persona, y los globales), sus personajes y su persona, con las entradas constantes de los lorebooks marcadas. La barra de título muestra el nombre del chat. Las selecciones se conservan hasta que abres AIO desde otro chat. Para ver otro chat sin abrirlo, elígelo en **Sources › Chat** (Fuentes › Chat): se cargan sus fuentes e **Inspeccionar** muestra lo que envía. **No chat** (Sin chat) ofrece una vista previa libre (varios personajes forman un grupo allí), y **Open chat** (Chat abierto) vuelve a seguir el chat abierto en la app. Cambiar de pestaña conserva las selecciones y ediciones pendientes; si cierras con cambios sin guardar, pide confirmación.
 
-<a id="the-three-columns"></a>
 ## Las tres columnas
 
 | Columna | Para qué sirve |
@@ -24,7 +22,6 @@ Se abre en su propia pestaña. Si lo abres mientras hay un chat abierto, parte d
 
 En un teléfono o tableta vertical, las columnas se eligen con **Sources / Prompt / Editor**. Al tocar un bloque se abre Editor.
 
-<a id="inspect-summaries-and-settings"></a>
 ## Inspect, Summaries y Settings
 
 Los botones superiores abren estas vistas dentro de la página; **Volver** vuelve a las columnas.
@@ -33,7 +30,6 @@ Los botones superiores abren estas vistas dentro de la página; **Volver** vuelv
 - **Summaries** exporta todos los resúmenes de chats de la biblioteca como Markdown o JSON, incluidas las entradas desactivadas. No necesitas un chat abierto.
 - **Settings** configura cómo Inspect trata el historial, cuántos turnos muestra un chat sin conexión, las insignias de la columna Prompt y los colores de Inspect.
 
-<a id="what-it-does-not-show"></a>
 ## Lo que no muestra
 
 - La columna Prompt excluye agentes; Inspect los incluye porque consulta a la Engine.

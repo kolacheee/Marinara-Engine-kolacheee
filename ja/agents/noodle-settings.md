@@ -19,8 +19,6 @@ Noodleを初めて使う場合は、先に[Noodle: アプリ内のソーシャ�
 
 Noodleの設定はすべてグローバルで、すべてのペルソナとチャットに適用されます。変更はその場で保存されます。デフォルト値の一覧は[設定とデフォルト値](#settings-and-defaults)にあります。
 
-<a id="refresh"></a>
-
 ## Refresh(更新)
 
 更新とは、招待したアカウントのために、AIが投稿、返信、リポスト、いいねをまとめて書く処理です。このセクションでは、Noodleが文章を書くときに使うモデルと、Noodleが自動で更新する頻度を設定します。
@@ -34,15 +32,11 @@ Noodleの設定はすべてグローバルで、すべてのペルソナとチ�
 
 自動更新はサーバーの中で動くので、Noodleのページは閉じていてもかまいませんが、Marinaraは起動している必要があります。更新に失敗した場合は、スケジュールにエラーが表示され、後で再試行します。失敗が続くと、待ち時間が長くなります。予定された時刻をいくつも逃した場合は、1回の埋め合わせの更新が成功すれば、それでまとめてカバーされます。
 
-<a id="translation"></a>
-
 ## Translation(翻訳)
 
 **Translate posts automatically**(投稿を自動翻訳)をオンにすると、自分のペルソナ以外が書いたすべての投稿とコメントの下に翻訳が表示されます。1件ずつ**Translate**(翻訳)をクリックする必要はありません。デフォルトは**off**で、Noodle 1.5.0以降が必要です。Noodleは、チャットの**Translation**(翻訳)設定にある**Save translator defaults**(翻訳のデフォルト設定を保存)で保存したデフォルト設定を使います。保存したデフォルト設定がない場合は、Google Translateで英語に翻訳します。[メッセージの翻訳](../integrations/message-translation.md)を参照してください。すでに翻訳先の言語で書かれている文章には翻訳を追加せず、自分で隠した翻訳は隠したままになり、スイッチをオフにすると、まだ待機中の翻訳は止まります。
 
 翻訳は、自動で作ったものも**Translate**で作ったものも、このブラウザーに保存されます。更新した後も、Noodleを離れて戻った後も、再読み込みした後も、翻訳はまた表示されます。別のデバイスや、データを消去したブラウザーでは、あらためて翻訳します。**Reset Noodle Timeline**(Noodleのタイムラインをリセット)を実行したときも、翻訳は消えます。
-
-<a id="invites"></a>
 
 ## Invites(招待)
 
@@ -55,8 +49,6 @@ Noodleの設定はすべてグローバルで、すべてのペルソナとチ�
 
 フォルダーからの招待は、その場かぎりの一括操作で、自動では同期しません。後からそのフォルダーに追加したキャラクターは、自動では招待されません。
 
-<a id="random-users"></a>
-
 ## Random users(ランダムユーザー)
 
 ランダムユーザーとは、ライブラリーには含まれない、6つの組み込みの背景アカウントです。Thread Countess、Packet Soup、Orbit Notice、Glass Bulletin、Moth Hour、Brine Indexの6つで、それぞれに短い自己紹介があります。
@@ -64,8 +56,6 @@ Noodleの設定はすべてグローバルで、すべてのペルソナとチ�
 オンにするには、**Invites**(招待)の**Characters**(キャラクター)一覧の先頭にある**Random users**の行を使います。デフォルトは**off**で、オフのときは**Ambient fake profiles**、オンのときは**Enabled**と表示されます。オンにすると、これらのアカウントは更新のあいだに投稿、いいね、リポスト、返信、フォローができます。これらをフォローすることはできません。
 
 **Participants**(参加者)ページの**Ambient Profiles**(背景のプロフィール)では、これらのアカウントを編集したり、別の組み合わせを生成したりできます。生成し直しても投稿と関係は残りますが、プロフィール画像は削除されます。
-
-<a id="active-accounts"></a>
 
 ## Active Accounts(アクティブなアカウント)
 
@@ -78,8 +68,6 @@ Noodleの設定はすべてグローバルで、すべてのペルソナとチ�
 
 Noodleは、初回のプロフィールを用意する前にアクティブなアカウントを選びます。プロフィール生成の要求が送られるのは、生成済みのプロフィールがないアクティブなキャラクターだけです。タイムラインを書く要求にも、その更新で選ばれたアカウントのキャラクターカードだけが渡されます。
 
-<a id="activity"></a>
-
 ## Activity(アクティビティー)
 
 各欄は、1回の更新で作れる量の上限です。欄を0にすると、その種類のアクティビティーは作られなくなります。
@@ -90,8 +78,6 @@ Noodleは、初回のプロフィールを用意する前にアクティブな�
 | **Replies** | 12 | 0から200 |
 | **Reposts** | 4 | 0から100 |
 | **Likes** | 18 | 0から500 |
-
-<a id="image-generation"></a>
 
 ## Image Generation(画像生成)
 
@@ -110,9 +96,7 @@ Noodleは、初回のプロフィールを用意する前にアクティブな�
 
 うまくいかなかった場合: 画像生成がオンでも使える画像モデルがないと、「Choose an image generation connection for Noodle first.」と表示されて更新が止まります。画像の生成に失敗すると1回だけ再試行します。もう一度失敗した場合は、更新はそのまま続き、テキストだけのきれいな投稿を公開します。
 
-これらの画像プロンプトのテンプレートは**Noodle Post Image**です。**Settings → Media → Prompt Overrides**(設定 → メディア → プロンプトの上書き)で編集します。画像の指示はこのテンプレートに入り、その結果がスタイルプロファイルを通ります。[画像と動画のPrompt Overrides](../prompts/prompt-overrides.md)と[画像スタイルプロファイル](../media/style-profiles.md)を参照してください。Professor Mariにはキャラクターカードがないため、画像の投稿には組み込みのアバターと参照用のイラストを使います。
-
-<a id="image-understanding"></a>
+これらの画像プロンプトのテンプレートは**Noodle Post Image**です。**設定 → メディア → プロンプトの上書き**で編集します。画像の指示はこのテンプレートに入り、その結果がスタイルプロファイルを通ります。[画像と動画のPrompt Overrides](../prompts/prompt-overrides.md)と[画像スタイルプロファイル](../media/style-profiles.md)を参照してください。Professor Mariにはキャラクターカードがないため、画像の投稿には組み込みのアバターと参照用のイラストを使います。
 
 ## Image Understanding(画像の理解)
 
@@ -124,8 +108,6 @@ Noodleは、初回のプロフィールを用意する前にアクティブな�
 
 **Show images to the writer**がオフでも、説明文の生成では、タイムラインの画像が説明文用のモデルに送られます。
 
-<a id="timeline-writing"></a>
-
 ## Timeline Writing(タイムラインの執筆)
 
 このセクションでは、更新で文章を書くときの語り口と記憶を調整します。
@@ -135,17 +117,13 @@ Noodleは、初回のプロフィールを用意する前にアクティブな�
 
 ### 書き手の語り口をカスタマイズする
 
-書き手の組み込みの語り口と創作の自由度に関する指示は、**Settings → Media → Prompt Overrides → Noodle Timeline Voice & Tone**(設定 → メディア → プロンプトの上書き → Noodle Timeline Voice & Tone)で書き換えられます。セクション名には「Image」とありますが、この一覧には、カスタマイズできるNoodleとConversationのテキストプロンプトがすべて入っています。そこに表示されるデフォルトの文章は、自分の文章を保存するまでは**Enhanced tone & continuity**に従い、保存した後はその設定に関係なく自分の文章が使われます。
+書き手の組み込みの語り口と創作の自由度に関する指示は、**設定 → メディア → プロンプトの上書き → Noodle Timeline Voice & Tone**で書き換えられます。セクション名には「Image」とありますが、この一覧には、カスタマイズできるNoodleとConversationのテキストプロンプトがすべて入っています。そこに表示されるデフォルトの文章は、自分の文章を保存するまでは**Enhanced tone & continuity**に従い、保存した後はその設定に関係なく自分の文章が使われます。
 
 この上書きが対象にするのは語り口だけです。どの構造化された操作が許されるかなど、更新を正しく保つためのルールは常に有効です。
-
-<a id="world--lore"></a>
 
 ## World / Lore(世界とロア)
 
 **Lorebook context**(ロアブックのコンテキスト)を使うと、更新でロアブックのエントリーを使えます。デフォルトは**off**です。オンにすると、更新のたびに、Noodleの最近の投稿と返信の文面、それにアクティブなキャラクターのプロフィールを、ロアブックのキーワードと照合します。一致したエントリーは、その更新に参加するアカウント向けの世界のコンテキストとして入ります。発動できるのは、アクティブなキャラクターに紐づいたロアブックか、グローバルに指定したロアブックだけです。発動した内容には、更新1回あたり8,192トークンという固定のトークン予算があります。
-
-<a id="carryover"></a>
 
 ## Carryover(引き継ぎ)
 
@@ -156,8 +134,6 @@ Noodleは、初回のプロフィールを用意する前にアクティブな�
 - **Carry items**(引き継ぐ件数): 1から50、デフォルトは**8**です。1回のチャットのターンに追加する要約の上限です。
 
 引き継ぐのは、Noodleに招待したキャラクターと、そのチャットのアクティブなペルソナのアクティビティーだけです。フォルダー経由で含まれているだけでは足りません。引き継ぎブロック全体には、チャットの生成1回あたり8,192トークンという固定のトークン予算があります。件数の上限どおりだとこれを超える場合、Marinaraは収まる範囲でいちばん新しい要約を残し、時系列の順に表示します。
-
-<a id="reset-noodle"></a>
 
 ## Reset Noodle(Noodleのリセット)
 
@@ -174,7 +150,7 @@ Noodleは、初回のプロフィールを用意する前にアクティブな�
 Noodleとチャットは、2つの方向でコンテキストを共有できます。片方をオンにしても、もう片方はオンになりません。
 
 - **Carryover to chats**(チャットへの引き継ぎ)はNoodleの設定にあり、Noodleのアクティビティーをチャットへ送ります。[Carryover](#carryover)を参照してください。
-- **Allow Noodle references**(Noodleでの参照を許可)は、チャットのアクティビティーをNoodleへ送る、チャットごとのトグルです。チャット自身の設定の、**Connected Chats**(接続チャット)の近くにあります。[Chat settingsの概要](../chats/chat-settings.md)を参照してください。デフォルトは**off**です。説明には「Timeline refreshes may include recent messages from this chat, with the chat name, mode, and participants stated in the prompt.」と書かれています。そのチャットで[Conversationのキャラクタースケジュール](../conversation/schedules.md)も動いている場合は、その物語でのキャラクターの現在の状態と行動(たとえば「currently dnd (At the office)」)も含まれ、そのチャットの中だけに適用されます。
+- **Allow Noodle references**(Noodleでの参照を許可)は、チャットのアクティビティーをNoodleへ送る、チャットごとのトグルです。チャット自身の設定の、**接続済みチャット**の近くにあります。[Chat settingsの概要](../chats/chat-settings.md)を参照してください。デフォルトは**off**です。説明には「Timeline refreshes may include recent messages from this chat, with the chat name, mode, and participants stated in the prompt.」と書かれています。そのチャットで[Conversationのキャラクタースケジュール](../conversation/schedules.md)も動いている場合は、その物語でのキャラクターの現在の状態と行動(たとえば「currently dnd (At the office)」)も含まれ、そのチャットの中だけに適用されます。
 
 どちらか一方だけでも、両方を一緒に使ってもかまいません。
 
@@ -185,8 +161,6 @@ Noodleとチャットは、2つの方向でコンテキストを共有できま�
 - **投稿が最近のチャットに触れない**: そのチャットで**Allow Noodle references**をオンにし、キャラクターが招待されていることを確認してください。チャットのコンテキストはAIへの手がかりであって、保証ではありません。
 - **Noodleのアクティビティーがチャットに出ない**: 対応する**Carryover to chats**のモードをオンにし、アクティビティーが古すぎる場合は**Carry hours**を大きくしてください。
 - **投稿に画像が付かない**: **Image generation**をオンにし、動作する画像モデルを選び、**Images/refresh**を確認してください。
-
-<a id="settings-and-defaults"></a>
 
 ## 設定とデフォルト値
 

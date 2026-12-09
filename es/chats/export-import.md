@@ -22,8 +22,10 @@ Un archivo **JSONL** del chat completo también conserva la memoria del chat: lo
 ## Exportar un solo chat
 
 1. Abre el chat.
-2. Abre **Ajustes del chat** y despliega **Chat Branches** (Ramas de chat), debajo de **Nombre del chat**. Los botones de exportación están en esta sección aunque el chat solo tenga una rama.
-3. Toca **JSONL**, **Text**, **Markdown** o **Story**.
+2. Abre **Ajustes del chat** y despliega **Ramas de chat**, debajo de **Nombre del chat**. Los botones de exportación están en esta sección aunque el chat solo tenga una rama.
+3. Selecciona **Exportar** y luego elige **JSONL**, **Texto sin formato**, **Markdown** o **Historia**.
+
+También puedes abrir el menú **⋯** de un chat en la lista de chats y elegir **Exportar…**.
 
 Tu navegador descarga el archivo. Contiene la rama que estás viendo, con sus mensajes.
 
@@ -33,7 +35,7 @@ Tu navegador descarga el archivo. Contiene la rama que estás viendo, con sus me
 
 Usa **Export a range** (Exportar un intervalo) para guardar solo algunos mensajes. No está disponible en los chats de Game.
 
-1. En **Chat Branches**, haz clic en **Export a range**.
+1. En **Ramas de chat**, haz clic en **Export a range**.
 2. Haz clic en el primer mensaje y luego en el último. Una indicación dice "Select the first and last message to export."
 3. Haz clic en **Export selected** (Exportar selección).
 4. En el cuadro de diálogo **Export messages** (Exportar mensajes), revisa el número de mensajes y el primer y el último mensaje, y luego elige **Text**, **Markdown**, **JSONL** o **Story**.
@@ -54,7 +56,7 @@ Tu navegador descarga un archivo `.zip` con una transcripción JSONL por chat. L
 Esto crea un chat nuevo a partir de un archivo `.jsonl` guardado por Marinara o exportado desde SillyTavern.
 
 1. En la barra lateral **Chats**, haz clic en la pestaña del modo que quieras. El chat importado usa el modo de la pestaña que tienes abierta, no el modo del archivo.
-2. Haz clic en el botón **Import** (Importar; la flecha de descarga) junto a **New** (Nuevo). Su etiqueta es **Import SillyTavern or Marinara chat JSONL**. Se abre la ventana **Import chat** (Importar chat).
+2. Haz clic en el botón **Import** (Importar; la flecha de descarga) junto a **New** (Nuevo). Su etiqueta es **Import SillyTavern or Marinara chat JSONL**. Se abre el selector de archivos, y la franja **Importar chat** se abre encima de la lista de chats con las opciones de importación.
 3. Deja marcadas **Tag imported** (Etiquetar como importado) y **Tag source** (Etiquetar el origen) para etiquetar el chat con **Imported** y **ST** (o **Marinara** si es un chat exportado por Marinara), o desmárcalas.
 4. Suelta tu archivo `.jsonl` en la ventana, o haz clic en **Browse…** (Examinar…) y elígelo.
 
@@ -67,14 +69,14 @@ Si no funcionó: un pequeño mensaje en la parte inferior de la pantalla dice **
 Esto carga un archivo `.jsonl` en un chat que ya tienes, como una rama nueva. Consulta [Ramas de chat](branches.md).
 
 1. Abre el chat que debe recibir la rama.
-2. Abre **Ajustes del chat**, despliega **Chat Branches** y haz clic en **Import**.
+2. Abre **Ajustes del chat**, despliega **Ramas de chat** y haz clic en **Import**.
 3. Elige tu archivo `.jsonl`.
 
 Ves el mensaje "Imported N messages as a new branch". La rama reutiliza los personajes, la persona, la conexión y el preset de prompt del chat abierto.
 
 ## Incluir el razonamiento y las notas privadas en las exportaciones
 
-Dos ajustes deciden si el texto oculto entra en los archivos de exportación. Ambos son interruptores en **Settings → Data → Chat Exports** (Configuración → Datos → Exportación de chats), y ambos están desactivados de forma predeterminada. Afectan tanto a las exportaciones de un solo chat como a las exportaciones `.zip`.
+Dos ajustes deciden si el texto oculto entra en los archivos de exportación. Ambos son interruptores en **Configuración → Datos → Exportación de chats**, y ambos están desactivados de forma predeterminada. Afectan tanto a las exportaciones de un solo chat como a las exportaciones `.zip`.
 
 | Ajuste | Cuando está activado |
 | --- | --- |

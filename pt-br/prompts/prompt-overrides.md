@@ -10,16 +10,12 @@ Antes de começar: os Prompt Overrides só importam para os recursos que geram i
 
 ## Encontrar os editores
 
-1. Abra **Settings** (Configurações).
-2. Clique na aba **Mídia**. Até que o agente Illustrator seja instalado, essa aba só oferece a opção de baixá-lo.
-3. Role até **Prompt Overrides** ("Reusable image and video prompt templates").
+Os modelos de imagem e vídeo ficam em dois lugares:
 
-Ali ficam dois editores. Clique em um título para expandi-lo.
-
-| Editor | Modelos que ele cobre |
+| Onde | Modelos que ele cobre |
 | --- | --- |
-| **Video Generation Prompt Overrides** | Vídeos de cena do Game e da galeria, mensagens de vídeo do Conversation, clipes de personagem das chamadas do Conversation, retratos animados de expressão. |
-| **Image Generation Prompt Overrides** | Selfies do Conversation, retratos de NPC do Game, arte de cena, prompts de storyboard, o modelo **Noodle Post Image** e outros construtores de imagem. |
+| **Biblioteca → Configurações de chat → Configurações de imagem → Prompts** | Selfies do Conversation, retratos de NPC do Game, arte de cena, prompts de storyboard, arte de locais do Maps, o modelo **Noodle Post Image** e outros construtores de imagem. |
+| **Configurações → Mídia → Substituições de prompt** (**Substituições de prompt de geração de vídeos**) | Vídeos de cena do Game e da galeria, mensagens de vídeo do Conversation, clipes de personagem das chamadas do Conversation, retratos animados de expressão. Até que o agente Illustrator seja instalado, a aba **Mídia** só oferece a opção de baixá-lo. |
 
 ## Editar um modelo
 

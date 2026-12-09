@@ -74,8 +74,8 @@ Wyszukanie ustawienia sprite'ów, na przykład Awatary z wyrazami twarzy, w usta
 
 Otwórz **Ustawienia czatu → Agenci** i znajdź kafelek **Expression Engine**:
 
-- **Sprite Source** (źródło sprite'ów): **Expressions**, **Full-body** albo oba. Domyślnie oba są włączone, a przynajmniej jedno musi zostać włączone.
-- **Expression Avatars** (awatary z wyrazami twarzy) zastępuje mały awatar przy wiadomości pasującym sprite'em z wyrazem twarzy. Domyślnie jest wyłączone i działa tylko w trybie Roleplay.
+- **Źródło sprite'ów** (źródło sprite'ów): **Expressions**, **Full-body** albo oba. Domyślnie oba są włączone, a przynajmniej jedno musi zostać włączone.
+- **Awatary ekspresji** (awatary z wyrazami twarzy) zastępuje mały awatar przy wiadomości pasującym sprite'em z wyrazem twarzy. Domyślnie jest wyłączone i działa tylko w trybie Roleplay.
 - **Only show active sprites** (pokazywanie tylko aktywnych sprite'ów) pokazuje tylko postacie z ostatniego ukończonego wyniku i zostawia bieżące sprite'y widoczne, dopóki powstaje kolejny wynik.
 
 ### Game Mode
@@ -88,14 +88,14 @@ W czacie Roleplay (poza trybem Visual Novel) sprite'y stoją we własnej kolumni
 
 ### Przesuwanie i zmiana rozmiaru sprite'ów
 
-Kiedy właściciel sprite'ów jest już włączony, na kafelku **Expression Engine** pojawia się sekcja **Sprite Layout** (układ sprite'ów).
+Kiedy właściciel sprite'ów jest już włączony, na kafelku **Expression Engine** pojawia się sekcja **Układ sprite'ów** (układ sprite'ów).
 
 1. Kliknij **Arrange** (rozmieszczanie), a potem przeciągnij każdego sprite'a w wybrane miejsce. Poza trybem Visual Novel sprite porusza się w obrębie swojej kolumny.
 2. Kliknij **Done** (gotowe).
 
 **Reset** czyści twoje pozycje i przywraca układ automatyczny. **Domyślna strona** to **Left** (lewa) albo **Right** (prawa), a na start ustawiona jest Left. Zmiana tego ustawienia odwraca bieżący układ. **Apply to** (zastosowanie do) pozwala ustawić układ dla wszystkich postaci albo dla jednej.
 
-Rozmiar i stopień przezroczystości ustawiają cztery suwaki. **Expression Size** i **Full-body Size** działają w zakresie od 5% do 200%. **Expression Opacity** i **Full-body Opacity** działają w zakresie od 0% do 100%. Rozmiary i krycie startują na 100%.
+Rozmiar i stopień przezroczystości ustawiają cztery suwaki. **Rozmiar ekspresji** i **Rozmiar całej postaci** działają w zakresie od 5% do 200%. **Krycie ekspresji** i **Krycie całej postaci** działają w zakresie od 0% do 100%. Rozmiary i krycie startują na 100%.
 
 ## Generowanie sprite'ów przy pomocy AI
 
@@ -104,10 +104,10 @@ Zanim zaczniesz: dodaj połączenie do generowania obrazów. Do animowanych spri
 1. Otwórz **Add sprites** i kliknij **Generate Sprite** (generowanie sprite'a). W edytorze persony ten przycisk jest w sekcji **Add Sprite**. Otwiera się okno **Generate Sprites**.
 2. Na górze wybierz źródło: **Expressions (Portrait)** albo **Full-body**.
 3. Wybierz połączenie w polu **Image Generation Connection** (połączenie do generowania obrazów).
-4. Opcjonalnie dodaj maksymalnie cztery **Reference Images** (Obrazy referencyjne) albo zaznacz pole wyboru, żeby użyć bieżącego awatara lub arkusza postaci jako referencji. Gdy postać ma już sprite'y, opcja **Use a saved sprite as a reference image** (Użyj zapisanego sprite'a jako obrazu referencyjnego) jest włączona: do żądania dołączana jest jej twarz w spoczynku (neutralna, jeśli taka istnieje), żeby nowe sprite'y wyglądały podobnie do tych, które już masz.
-5. Wpisz **Appearance Description** (opis wyglądu). To pole jest wymagane.
-6. Opcjonalnie włącz **Transparent sprite background** (Przezroczyste tło sprite'a). Marinara robi tło przezroczyste. Model, który rysuje obrazy z przezroczystym tłem, dostaje takie żądanie, a jego krawędzie pozostają dokładnie takie, jak je narysowano. Każdy inny model rysuje jednolite tło zielone, magentowe albo cyjanowe, które różni się od kolorów z pola **Appearance Description** (Opis wyglądu), a Marinara je usuwa. Wiersz pod polem wyboru mówi, który sposób zostanie użyty. To, które modele rysują obrazy z przezroczystym tłem, ustawia się w połączeniu: zobacz [Przezroczyste tła](../media/image-providers.md#transparent-backgrounds).
-7. Ustaw **Expression Count** (liczba wyrazów twarzy) albo, przy całych sylwetkach, **Pose Count** (liczba póz) i wybierz, które wyrazy twarzy albo pozy mają powstać.
+4. Opcjonalnie dodaj maksymalnie cztery **Obrazy referencyjne** (Obrazy referencyjne) albo zaznacz pole wyboru, żeby użyć bieżącego awatara lub arkusza postaci jako referencji. Gdy postać ma już sprite'y, opcja **Use a saved sprite as a reference image** (Użyj zapisanego sprite'a jako obrazu referencyjnego) jest włączona: do żądania dołączana jest jej twarz w spoczynku (neutralna, jeśli taka istnieje), żeby nowe sprite'y wyglądały podobnie do tych, które już masz.
+5. Sprawdź **Opis wyglądu**. Na początku zawiera ten sam wygląd, którego używa generator awatara: wygląd do obrazów, gdy jest włączony, a w przeciwnym razie wygląd lub opis z karty. To pole jest wymagane.
+6. Opcjonalnie włącz **Transparent sprite background** (Przezroczyste tło sprite'a). Marinara robi tło przezroczyste. Model, który rysuje obrazy z przezroczystym tłem, dostaje takie żądanie, a jego krawędzie pozostają dokładnie takie, jak je narysowano. Każdy inny model rysuje jednolite tło zielone, magentowe albo cyjanowe, które różni się od kolorów z pola **Opis wyglądu** (Opis wyglądu), a Marinara je usuwa. Wiersz pod polem wyboru mówi, który sposób zostanie użyty. To, które modele rysują obrazy z przezroczystym tłem, ustawia się w połączeniu: zobacz [Przezroczyste tła](../media/image-providers.md#transparent-backgrounds).
+7. Ustaw **Liczba ekspresji** (liczba wyrazów twarzy) albo, przy całych sylwetkach, **Liczba póz** (liczba póz) i wybierz, które wyrazy twarzy albo pozy mają powstać.
 8. Opcjonalnie, dla wyrazów twarzy: zaznacz **Oznacz twarze, które nie pasują do przypisanej miny**. [Model decyzyjny odczytujący obrazy](../connections/decision-models.md#features-that-look-at-pictures) ogląda każdą twarz po narysowaniu i oznacza te, które mogą nie oddawać swojego wyrazu, etykietą **Sprawdź**, żeby można było odznaczyć je albo narysować ponownie. Każda twarz zajmuje chwilę. Bez takiego modelu pole wyboru jest wyszarzone.
 9. Kliknij **Generate** (generuj).
 

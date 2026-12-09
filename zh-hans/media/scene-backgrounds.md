@@ -17,11 +17,13 @@
 2. 点击 **Background**(背景)。生成期间会显示 **Generating...**(正在生成...)。
 3. 完成后，新图片会加入背景库并显示在聊天后方，同时显示“Background generated.”确认。
 
+再次绘制同一个地点时，会添加一张新图片。之前的图片及其天气和时段版本都会保留在库里，因此显示这些图片的聊天仍可正常使用。
+
 不需要为此把 Illustrator 添加到聊天里。它只运行一次，不会开始自动运行。
 
-Marinara 根据场景构建提示词：在游戏里，这包括题材、设定、地点、天气和时间。图片使用 **Backgrounds**(背景) 画布尺寸，默认为 1280 × 720 像素，可以在 **Settings → Media → Image Generation**(设置 → 媒体 → 图像生成) 下修改。
+Marinara 根据场景构建提示词：在游戏里，这包括题材、设定、地点、天气和时间。图片使用 **Backgrounds**(背景) 画布尺寸，默认为 1280 × 720 像素，可以在 **资料库 → 聊天方案 → 图片设置 → 画布** 中修改。
 
-如果没有成功：“Choose an image generation connection for the Illustrator agent, or mark one as the default image connection.”表示没有找到图像模型。按**开始之前**的说明设置一个。如果没有 **Background** 按钮，说明尚未安装 Illustrator。
+如果没有成功：“Choose an image generation connection for the Illustrator agent, or mark one as the default image connection.”表示没有找到图像模型。按**开始之前**的说明设置一个。如果 **Background** 按钮呈灰色，说明尚未安装 Illustrator：点击按钮下方的 **获取插画师**。
 
 ## 每到新地点生成新背景
 
@@ -125,7 +127,7 @@ Illustrator 通常只按运行间隔检查场景，所以到新地点后，可�
 
 ## 在提示词发出前先检查一遍
 
-1. 打开 **Settings → Media → Generation Defaults**(设置 → 媒体 → 生成默认设置)。
+1. 打开 **设置 → 媒体 → 生成默认设置**。
 2. 开启 **Expose media prompts before sending**(发送前显示媒体提示词)。
 
 之后每次图像请求发出前都会打开 **Review Image Prompt**(检查图像提示词) 窗口，包括生成背景。修改提示词和负面提示词，再点击 **Generate**(生成) 发送，或点击 **Cancel**(取消) 停止。输入的文字会原样发送。

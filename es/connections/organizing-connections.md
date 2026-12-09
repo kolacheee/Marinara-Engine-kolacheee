@@ -59,8 +59,6 @@ Haz clic en **⋯** al final de una fila de modelo, o haz clic derecho en la fil
 | **Export** (Exportar) | Guarda el modelo en un archivo. |
 | **Remove** (Quitar) | Borra el modelo después de que confirmes. La confirmación enumera lo que lo usa. |
 
-<a id="folders"></a>
-
 ## Carpetas
 
 Las carpetas agrupan tus modelos, por ejemplo **RP** y **Work**. Un modelo está en una sola carpeta.
@@ -69,7 +67,7 @@ Las carpetas agrupan tus modelos, por ejemplo **RP** y **Work**. Un modelo está
 2. Elige una carpeta, o haz clic en **New folder…** (Nueva carpeta…), escribe un nombre y haz clic en **Create** (Crear).
 3. Para ver tus carpetas, cambia **By account** (Por cuenta) a **By folder** (Por carpeta) en el menú junto al de orden.
 
-En **By folder**, cada carpeta enumera sus modelos con el nombre de su cuenta, y los modelos que no están en ninguna carpeta aparecen en **Not in a folder** (Sin carpeta). Haz clic en **⋯** en una carpeta, o haz clic derecho en ella, para cambiarle el nombre o borrarla. Borrar una carpeta conserva sus modelos, en **Not in a folder**. El panel clásico muestra las mismas carpetas y también te permite darles un icono y un color.
+En **By folder**, cada carpeta enumera sus modelos con el nombre de su cuenta, y los modelos que no están en ninguna carpeta aparecen en **Not in a folder** (Sin carpeta). Haz clic en **⋯** en una carpeta, o haz clic derecho en ella, para cambiarle el nombre o borrarla. El mismo menú tiene **Nueva subcarpeta** y **Mover carpeta**: las carpetas pueden contener otras carpetas; consulta [Carpetas dentro de carpetas](../characters/library-organization.md#folders-inside-folders). Una carpeta dentro de otra se muestra en su interior. Borrar una carpeta conserva sus modelos: estos y sus subcarpetas se mueven a la carpeta superior o a **Not in a folder**. El panel clásico muestra las mismas carpetas y también te permite darles un icono y un color.
 
 ## Shuffle
 
@@ -103,8 +101,6 @@ El panel Connections clásico tiene algunas herramientas más. Cámbialo con **N
 - **⋯** en un modelo también tiene **Change picture** (Cambiar imagen).
 - **⋯** en una cuenta también tiene **Test** (Probar), **Select models** (Seleccionar modelos; mueve o borra varios a la vez), **Duplicate** y **Turn off** (Desactivar) / **Turn on** (Activar).
 - **More actions** (Más acciones; tres puntos), en la parte superior del panel, tiene **Fold all accounts** (Plegar todas las cuentas), **Open all accounts** (Abrir todas las cuentas), **Show only Off or Needs key** (Mostrar solo las cuentas desactivadas o sin clave) y **Show cost badges** (Mostrar insignias de costo).
-
-<a id="export-and-import"></a>
 
 ## Exportar e importar
 

@@ -14,7 +14,7 @@ Um tema é uma lista curta de configurações escritas em CSS, a linguagem que a
 4. Altere uma cor. Encontre uma linha como `--primary: #3fae7a;` e substitua a cor. `#3fae7a` é um código hexadecimal de cor. Qualquer seletor de cores na web fornece um. Nomes como `teal` também funcionam.
 5. Deixe **Pré-visualização** ativada. O aplicativo muda conforme você digita, então você vê cada alteração na hora.
 6. Veja abaixo do editor. **Nenhum problema de CSS encontrado.** significa que o CSS está correto. Caso contrário, cada problema aparece com o número da linha, como a falta de um `;` ou `}`.
-7. Clique em **Salvar**. O novo tema é ativado, e Marinara pergunta **Manter este tema?** Clique em **Manter tema** em até 15 segundos, ou o visual anterior volta.
+7. Clique em **Salvar**. O novo tema é ativado, e Marinara pergunta **Manter este tema?** Clique em **Manter tema** em até 30 segundos, ou o visual anterior volta.
 
 Os tokens que a maioria das pessoas altera primeiro:
 
@@ -93,7 +93,7 @@ mari-protected, mari-theme-important, theme, base, components, utilities, mari-a
 - `mari-protected` mantém a barra superior, a barra lateral de chats, a barra lateral da Biblioteca e Ctrl+K no lugar. Um tema pode reestilizá-los (cores, fontes, bordas, raio, sombras), mas não ocultá-los, movê-los, encolhê-los ou cobri-los. Se tentar, o tema é desativado naquela aba e o usuário recebe uma explicação.
 - Uma transição pode esperar no máximo um segundo antes de começar (`transition-delay`, ou o segundo tempo em `transition`). Um tema que adia uma mudança por mais tempo é recusado, para que nada apareça muito depois da verificação da tela. As animações podem usar qualquer atraso.
 
-O caminho de volta sempre funciona: `?safe` na URL, **Escape três vezes**, ou Ctrl+K > "Tema personalizado" desativa o tema. Um tema novo pergunta "Manter este tema?" e volta atrás depois de 15 segundos.
+O caminho de volta sempre funciona: `?safe` na URL, **Escape três vezes**, ou Ctrl+K > "Tema personalizado" desativa o tema. Um tema novo pergunta "Manter este tema?" e volta atrás depois de 30 segundos.
 
 ## Tokens de cor
 

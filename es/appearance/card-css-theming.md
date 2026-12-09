@@ -8,7 +8,7 @@ Términos que se usan en esta guía:
 
 - **CSS** controla los colores, las fuentes, los bordes y el espaciado.
 - **Card CSS** es el CSS insertado en una tarjeta. Da estilo a los mensajes de esa tarjeta.
-- **Card Theming** es el control por chat que activa Card CSS. Está en **Ajustes del chat → Personajes**, o en **Party** (Grupo) en Game.
+- El ajuste **Temas de tarjetas** es el control por chat que activa Card CSS. Está en **Ajustes del chat → Personajes**, o en **Party** (Grupo) en Game.
 - Un **selector** es la parte de una regla CSS que elige a qué elementos dar estilo. Un espacio entre dos selectores significa "dentro de", así que `.a .b` coincide con un `.b` que está dentro de un `.a`.
 - Una **disposición** (layout) es cómo se ordenan los mensajes. Conversation tiene una disposición en filas **Linear** y una disposición **Bubbles**.
 
@@ -41,7 +41,7 @@ Añades CSS a la tarjeta y luego lo activas en el chat.
 2. Pega el bloque inicial en **Creator Notes** y guarda la tarjeta.
 3. Abre un chat con ese personaje.
 4. Abre **Ajustes del chat** y luego **Characters** (o **Party** en Game).
-5. Elige **Exclusive** o **Chat** en **Card Theming**. Empieza en **Disabled**.
+5. Elige **Exclusive** o **Chat** en **Temas de tarjetas**. Empieza en **Disabled**.
 
 Los mensajes del personaje cambian de inmediato.
 
@@ -57,7 +57,7 @@ Para una prueba imposible de pasar por alto, usa esta regla. Apunta al texto del
 }
 ```
 
-## Cómo funciona Card Theming
+## Cómo funciona el ajuste Temas de tarjetas
 
 Cuando un personaje con CSS en **Creator Notes** está activo, Marinara lee cada bloque `<style>`, elimina todo lo peligroso (consulta [Lo que no puedes estilizar](#what-you-cannot-style)), limita el alcance del CSS para que solo pueda llegar al chat y lo inyecta de modo que sus selectores anulen el estilo de mensajes de la propia app.
 
@@ -140,7 +140,7 @@ Roleplay y Conversation comparten el mismo esqueleto. Quédate con las clases `m
 | `[data-card-css] p`, `[data-card-css] span` | Párrafos y spans en línea dentro del texto. |
 | `[data-grouped]` | Mensajes de continuación del mismo personaje. Solo en Conversation. Usa `[data-card-css]:not([data-grouped])` para el primer mensaje de un grupo. |
 
-Para cambiar la disposición, abre **Settings → Conversation → Conversation Layout → Chat Layout** (Configuración → Conversation → Disposición de Conversation → Disposición del chat). En **Linear**, da estilo a `.mari-message-content` (el texto) y a `[data-card-css]` (la fila), ya que no hay burbuja.
+Para cambiar la disposición, abre **Configuración → Conversation → Distribución de Conversation → Distribución del chat**. En **Linear**, da estilo a `.mari-message-content` (el texto) y a `[data-card-css]` (la fila), ya que no hay burbuja.
 
 Una burbuja con estilo:
 
@@ -269,7 +269,7 @@ Para una fuente personalizada, insértala con un URI `data:` en base64, o usa un
 
 ## Muestra: Eldritch Grimoire
 
-Este ejemplo toca los enganches principales en cada modo: nombres brillantes, texto serif con estilo, un avatar con anillo, una burbuja de roleplay animada con una runa en la esquina, una burbuja de Conversation, un indicador de escritura inquietante y la superficie del juego. Pégalo en **Creator Notes** y luego elige un modo de Card Theming en **Ajustes del chat → Personajes** (o **Party** en Game). Pon **Chat** para la superficie del juego. Cambia los colores, el glifo de `content` y las fuentes para hacerlo tuyo.
+Este ejemplo toca los enganches principales en cada modo: nombres brillantes, texto serif con estilo, un avatar con anillo, una burbuja de roleplay animada con una runa en la esquina, una burbuja de Conversation, un indicador de escritura inquietante y la superficie del juego. Pégalo en **Creator Notes** y luego elige un modo de Temas de tarjetas en **Ajustes del chat → Personajes** (o **Party** en Game). Pon **Chat** para la superficie del juego. Cambia los colores, el glifo de `content` y las fuentes para hacerlo tuyo.
 
 ```html
 <style>

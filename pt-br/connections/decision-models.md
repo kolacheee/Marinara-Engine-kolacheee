@@ -79,8 +79,6 @@ Se não funcionar, a mensagem diz por quê. Causas comuns: a chave foi recusada,
 
 As opções que não podem responder agora continuam na lista, em cinza, com o motivo. Escolher **None** desativa as decisões sem excluir nenhuma pergunta de ativação nem declaração de decisão.
 
-<a id="which-one-to-pick"></a>
-
 ### Qual escolher
 
 - **Um modelo que você já roda no Sidecar.** Não custa nada a mais. É a melhor opção para a maioria das pessoas que usam o Sidecar.
@@ -118,8 +116,6 @@ Um modelo que raciocina antes leva segundos; por isso, por padrão, ele só resp
 
 As probabilidades de sim ou não de um modelo de chat geral funcionam com um limiar, mas não foram treinadas para ser calibradas como as de um modelo criado para decisões. Um ambiente de execução que não retorna log-probabilidades responde com 1 ou 0 fixos. Ajuste os limiares com os seus próprios chats.
 
-<a id="on-a-server-you-already-run"></a>
-
 ### Em um servidor que você já executa
 
 Se o seu modelo de chat roda no Ollama, LM Studio, llama.cpp ou outro servidor compatível com OpenAI, ele pode responder decisões sem que Marinara carregue uma segunda cópia.
@@ -131,8 +127,6 @@ Se o seu modelo de chat roda no Ollama, LM Studio, llama.cpp ou outro servidor c
 Você também pode criá-lo por conta própria. Use uma conta Decision com a fonte **OpenAI-compatible chat model (Ollama, LM Studio, llama.cpp)** (modelo de chat compatível com OpenAI), o mesmo endereço da sua conta de chat (por exemplo, `http://localhost:11434/v1` para Ollama) e o nome do modelo que o servidor usa.
 
 Ele é consultado como o Sidecar: uma palavra de sim ou não por declaração. As declarações vão uma por vez, porque Marinara não tem como saber quantas requisições o seu servidor processa ao mesmo tempo. **Raciocínio** é sempre **Automático** para uma conta. Um servidor em outro computador precisa de `PROVIDER_LOCAL_URLS_ENABLED`. Veja [Conectar um modelo local ou auto-hospedado](local-self-hosted.md).
-
-<a id="set-up-a-decision-account"></a>
 
 ## Configurar uma conexão Decision
 
@@ -190,8 +184,6 @@ Alguns serviços hospedados às vezes levam mais de 1,5 segundo para responder, 
 
 Excluir uma conta cuja chave é usada para decisões mostra um aviso. A conta Decision passa a precisar de um novo vínculo e, até lá, as decisões não fornecem resposta. Arquivos de conexão importados nunca contêm chaves de API nem vínculos com contas emprestadas, então restaure-os manualmente.
 
-<a id="where-marinara-uses-it"></a>
-
 ## Onde Marinara o usa
 
 - As [perguntas de ativação](../agents/custom-agents.md#activation-questions) decidem se um agente personalizado roda. Sem resposta: a pergunta não o impede. As palavras-chave e a **Trigger Cadence** (cadência de ativação) continuam valendo.
@@ -220,8 +212,6 @@ Eles precisam de um modelo de decisão embutido que leia imagens (Liquid d1, Val
 
 Uma verificação que não consegue rodar porque o modelo está desligado, lento ou falha conta como aprovada: a imagem é mantida como foi criada.
 
-<a id="what-the-model-sees"></a>
-
 ## O que o modelo vê
 
 Nas perguntas de ativação e nas declarações de prompts e lorebooks, o modelo recebe a declaração e as mensagens recentes como foram salvas no chat. Ele não recebe o seu preset, card de personagem, persona, entradas de lorebook (nem as Constant), resumos ou resultados de agentes. Textos colocados entre mensagens, como uma entrada definida como **@ Depth** (em uma profundidade), também ficam de fora. Uma declaração que depende de um desses itens precisa informar o próprio fato.
@@ -241,8 +231,6 @@ Um serviço de decisão hospedado recebe essas listas junto com as mensagens.
 
 **Advanced Memory** usa um modelo de decisão próprio por chat, e não a regra das últimas 5 mensagens. As verificações de cena leem a janela relevante do histórico. A recuperação envia o texto da conversa recente e até 24 resumos arquivados pré-selecionados, ou mais, se **Maximum recalled scenes** (máximo de cenas recuperadas) for maior, e depois as mensagens originais das cenas que o modelo escolheu, após as verificações de acesso dos personagens. Os serviços hospedados recebem esses textos, às vezes em vários lotes. Cada etapa da recuperação normalmente recebe de 10 a 25 segundos, de acordo com a velocidade do modelo. As duas etapas dividem 40 segundos por resposta, então uma etapa pode receber menos de 10 segundos. As memórias sem resposta a tempo recorrem à recuperação normal. Veja [Modelo de decisão opcional](../agents/memory.md#optional-decision-model).
 
-<a id="thresholds"></a>
-
 ## Limiares
 
 As probabilidades não são comparáveis entre modelos. O mesmo exemplo pode pontuar 0,99 em um e 0,2 em outro. O limiar padrão de sim ou não depende do modelo:
@@ -254,8 +242,6 @@ As probabilidades não são comparáveis entre modelos. O mesmo exemplo pode pon
 O ajuste **Run when probability is at least** (rodar quando a probabilidade for pelo menos) de um agente substitui esse padrão. O editor oferece restaurar a recomendação do modelo quando o valor salvo é diferente. Confira esse ajuste sempre que trocar de modelo. As declarações em prompts e os campos Decision de lorebooks usam o padrão do modelo, e o limiar de um agente não muda o deles.
 
 Um Open-Jev hospedado por você em uma conta Custom System One continua usando 0,5, porque Marinara não consegue calibrar endpoints personalizados arbitrários. Os resultados dele podem diferir dos do Open-Jev embutido, inclusive tratando como não um resultado positivo abaixo de 0,5.
-
-<a id="time-limits"></a>
 
 ## Tempos limite
 
@@ -285,8 +271,6 @@ Qualquer modelo pode responder errado, e respostas sim corretas podem ficar pert
 - Não condicione consentimento, avisos de conteúdo ou instruções de segurança a uma decisão.
 - Para um agente que só roda por pergunta de ativação, configure **Bypass the question after this many messages** (ignorar a pergunta após este número de mensagens), para impedir que um modelo que sempre responde não o silencie para sempre.
 
-<a id="troubleshooting"></a>
-
 ## Solução de problemas
 
 - **O teste falha.** A mensagem diz por quê: a chave foi recusada, o serviço está limitando as solicitações, o modelo embutido não está rodando, o modelo de decisão não está instalado, o modelo não respondeu sim ou não, ou o tempo acabou.
@@ -302,8 +286,6 @@ Qualquer modelo pode responder errado, e respostas sim corretas podem ficar pert
 - **Automate active characters segue o Character Tracker.** O modelo não respondeu para todos os personagens, ele raciocina antes e **Also gate agents that run before the reply** está desativada, ou o elenco é grande demais para a entrada do modelo, mesmo só com os nomes.
 
 Para ver as pontuações e as saídas das decisões durante a geração, ative o Debug Mode ou defina o nível de log como debug. Veja [Níveis de log](../CONFIGURATION.md#logging-levels). Para testar as suas próprias declarações sem gerar uma resposta, abra **Peek Prompt → Decision diagnostics → Test decisions** (Peek Prompt → diagnóstico de decisões → testar decisões). Os testes explícitos chamam o modelo selecionado e podem gerar cobranças em um serviço hospedado. Veja [Como testar declarações de decisão](../chats/peek-prompt.md#testing-decision-statements).
-
-<a id="let-marinara-install-a-decision-model"></a>
 
 ## Deixar Marinara instalar um modelo de decisão
 
@@ -348,8 +330,6 @@ Outros controles da página:
 - **Reinstalar** aparece quando o modelo instalado não consegue iniciar porque os arquivos ou o ambiente de execução dele estão ausentes ou desatualizados, geralmente depois de uma atualização. O modelo fica marcado como **Precisa reinstalar**. Reinstalar mantém os arquivos que já foram baixados e estão íntegros, então geralmente só o ambiente de execução é baixado de novo.
 
 A primeira resposta de um modelo depois que ele inicia é mais lenta; por isso, Marinara faz uma pergunta de aquecimento enquanto ele carrega. Se ela falhar, o modelo inicia mesmo assim e a primeira pergunta real absorve o atraso. Se o modelo parar logo depois de iniciar, a página informa o motivo, por exemplo, que o processador não tem um recurso de que ele precisa.
-
-<a id="run-strands-decider-yourself"></a>
 
 ### Como executar Strands decider por conta própria
 

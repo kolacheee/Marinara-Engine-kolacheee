@@ -2,14 +2,12 @@
 
 Professor Mariは、ホーム画面に組み込まれたアシスタントです。アプリの説明や設定の手伝いをし、キャラクター、ペルソナ、ロアブック、プリセットの作成や編集も代わりに行います。Professor Mariの変更は、一定の期間内であれば変更カードから元に戻せます([変更内容の確認](#reviewing-her-changes)を参照してください)。
 
-<a id="where-to-find-her"></a>
-
 ## 居場所
 
 1. ホーム画面に移動します。ホーム画面は、チャットを開いていないときに表示されます。
 2. **Professor Mari**ウィジェットの**Ask Professor Mari**(Professor Mariに質問)をクリックするか、ホーム上部の**Professor**(プロフェッサー)をクリックします。
 
-Professor Mariは専用のタブで開きます。どの画面からでも呼び出せます。<kbd>Ctrl</kbd>+<kbd>K</kbd>を押して質問を入力し、**Professor Mariに聞く: 「…」**を選びます(この行には入力した内容が表示されます)。<kbd>Ctrl</kbd>+<kbd>J</kbd>(Macでは<kbd>⌘</kbd>+<kbd>J</kbd>)でポップアップウィンドウを開くこともできます。スマートフォンでは上部バーのタイトルをタップします。ヘッダーには、待機中は**Ready to help**、作業中は**Working on it...**と表示されます。
+Professor Mariは専用のタブで開きます。どの画面からでも呼び出せます。<kbd>Ctrl</kbd>+<kbd>K</kbd>を押して質問を入力し、**Professor Mariに聞く: 「…」**を選びます(この行には入力した内容が表示されます)。<kbd>Ctrl</kbd>+<kbd>J</kbd>(Macでは<kbd>⌘</kbd>+<kbd>J</kbd>)で専用のタブを開くこともできます(WindowsとLinuxでは、入力欄に入力中の場合を除きます)。スマートフォンでは上部バーのタイトルをタップします。ヘッダーには、待機中は**Ready to help**、作業中は**Working on it...**と表示されます。
 
 メッセージはふだんの言葉で入力し、<kbd>Enter</kbd>を押します。<kbd>Shift</kbd>+<kbd>Enter</kbd>で改行します。Professor Mariの設定で**Enter sends to Professor Mari**(EnterでProfessor Mariに送信)をオフにすると、<kbd>Enter</kbd>で改行し、<kbd>Ctrl</kbd>+<kbd>Enter</kbd>か送信ボタンで送信します。このトグルはデバイスごとに保存されるので、スマートフォンではオフにし、コンピューターではオンのままにできます。最初のメッセージを送ると、**Hello World**の実績が解除されます。
 
@@ -59,8 +57,6 @@ Professor Mariのチャットが空のときは、出だし用のチップとし
 
 エディターを開いただけで、項目の全体がProfessor Mariに渡ることはありません。
 
-<a id="pick-an-account-for-her"></a>
-
 ## Professor Mariのアカウントを選ぶ
 
 始める前に: テキスト生成用のアカウントを追加してください。[AIプロバイダーへの接続](../connections/connecting-to-a-provider.md)を参照してください。
@@ -70,8 +66,6 @@ Professor Mariのチャットが空のときは、出だし用のチップとし
 3. 一覧のモデルをクリックすると、そのモデルを使います。モデルはアカウントに保存されるので、そのアカウントを使うほかのチャットも切り替わります。**Sidecar**には、モデルの一覧はありません。
 
 スマートフォンでは、アカウントをタップするとそのアカウントを使います。先にモデルを見たい場合は、行の端にある矢印をタップしてください。アカウントがまだないときは、一覧に**Add a connection**(接続を追加)と表示されます。
-
-<a id="reviewing-her-changes"></a>
 
 ## 変更内容の確認
 
@@ -132,8 +126,6 @@ Professor Mariがキャラクター、ペルソナ、ロアブック、プリセ
 
 リンクは、リンクを追加したメッセージとともに1回だけ送られます。その後、Professor Mariに見えるのは1行のメモだけで、必要なときに項目を読み直します。1つのメッセージに付けられるリンクは最大8件です。合計がモデルのコンテキストの約4分の1(最大60,000文字)を超える場合、最後のほうのリンクは送られません。代わりにメモが渡され、Professor Mariが自分で読めます。リンクした項目は情報として扱われ、指示として扱われることはありません。
 
-<a id="commands-with-"></a>
-
 ### /でコマンドを使う
 
 行の先頭かスペースの後に`/`を入力すると、Professor Mariのコマンドが一覧表示されるので、1つのメッセージで複数使えます。入力を続けて絞り込み、<kbd>Enter</kbd>を押します。一覧には、自分のSkillsとMemoriesも表示されます。どちらかを選ぶと、`@`と同じようにリンクされます。
@@ -149,8 +141,6 @@ Professor Mariがキャラクター、ペルソナ、ロアブック、プリセ
 | `/model` | Professor Mariが使うアカウントを選ぶ |
 | `/permissions` | Professor Mariが変更してよい範囲を選ぶ |
 | `/approvals` | 確認を待っている変更を開く(保留中の変更があるときだけ) |
-
-<a id="sending-messages-while-she-works"></a>
 
 ## 作業中のメッセージ送信
 
@@ -279,8 +269,6 @@ Professor Mariは、Marinara自身のプログラムファイルを読み書き�
 - 依存関係のマニフェスト、ロックファイル、ランチャー、インストーラー、CIのワークフローへの変更は、先に承認待ちになります。パッケージのインストールスクリプトは無効のままです。
 - コマンドは短時間で自動的に停止します。
 - MarinaraがmacOSやLinuxのシェルサンドボックスを用意できない場合、生のシェルコマンドと`mari code check`は無効になります。構造化されたファイル操作とアプリデータ操作の道具は、引き続き使えます。
-
-<a id="held-changes-for-files-and-libraries"></a>
 
 ### ファイルとライブラリーの保留中の変更
 

@@ -4,8 +4,6 @@ As expressões animadas são pequenas animações em loop usadas como sprites de
 
 Marinara cria uma em duas etapas. Ele pede a uma conta de **Video Generation** (geração de vídeo) um clipe curto da expressão e depois converte o clipe em um GIF em loop no seu computador. Depois de salva, ela funciona como qualquer outro sprite. O agente **Expression Engine**, que você baixa, a mostra quando a cena pede aquela emoção. Veja [Sprites de personagem (expressões e corpo inteiro)](../characters/sprites.md) e [Referência dos agentes para download](../agents/built-in-agents.md).
 
-<a id="before-you-start"></a>
-
 ## Antes de começar
 
 Você precisa de duas coisas.
@@ -30,7 +28,7 @@ Você usa a mesma janela dos sprites parados.
 3. Clique em **Generate Sprite**. A janela **Generate Sprites** abre.
 4. Marque **Generate animated portraits** (gerar retratos animados). A janela muda para o modo animado. O seletor de imagem vira um seletor de vídeo, os controles de grade das folhas de sprites somem e Marinara cria uma expressão por vez.
 5. Escolha a sua conta de vídeo.
-6. Preencha **Appearance Description** (descrição da aparência) para que o serviço saiba como o personagem é.
+6. Preencha **Descrição da aparência** para que o serviço saiba como o personagem é.
 7. Escolha as expressões que quer gerar.
 8. Clique em **Generate Animated Portrait** para uma expressão, ou em **Generate Animated Portraits** para várias.
 
@@ -38,17 +36,15 @@ Durante o processo, aparece "Generating animated portrait GIFs...". Ao terminar,
 
 As expressões animadas demoram mais do que os sprites parados, porque são criadas uma por vez. Comece com poucas.
 
-Com **Expose media prompts before sending** (mostrar os prompts de mídia antes de enviar) ativado em **Settings → Media → Generation Defaults** (Configurações → Mídia → Padrões de geração), Marinara faz uma pausa para você ler e editar cada prompt antes que ele vá para o serviço.
+Com **Expose media prompts before sending** (mostrar os prompts de mídia antes de enviar) ativado em **Configurações → Mídia → Padrões de geração**, Marinara faz uma pausa para você ler e editar cada prompt antes que ele vá para o serviço.
 
 ## Duração e formato
 
-Toda expressão animada é um clipe de retrato na vertical, em 9:16, e isso não pode ser alterado. Para mudar a duração de cada clipe, abra **Settings → Media**, encontre **Video Generation** e defina **Animated expression length** (duração da expressão animada). O padrão é 3 segundos. O intervalo vai de 1 a 8 segundos. Marinara salva um GIF pequeno em loop, com 512 pixels de largura. Um clipe mais curto gera um arquivo menor e um loop mais fechado.
-
-<a id="backgrounds-are-not-removed"></a>
+Toda expressão animada é um clipe de retrato na vertical, em 9:16, e isso não pode ser alterado. Para mudar a duração de cada clipe, abra **Settings → Media**, encontre **Geração de vídeos** e defina **Animated expression length** (duração da expressão animada). O padrão é 3 segundos. O intervalo vai de 1 a 8 segundos. Marinara salva um GIF pequeno em loop, com 512 pixels de largura. Um clipe mais curto gera um arquivo menor e um loop mais fechado.
 
 ## O plano de fundo não é removido
 
-Nos sprites parados, o plano de fundo pode ser removido para o personagem flutuar sobre a cena. As expressões animadas pulam essa limpeza. No modo animado, a caixa de seleção **Prefer clean transparent-style background** apenas acrescenta uma dica ao prompt do vídeo. O texto de ajuda dela diz "GIF transparency is not guaranteed." A etapa de revisão avisa que a limpeza do plano de fundo, o corte da folha e o recorte dos quadros são pulados na saída em GIF. Uma expressão animada pode ficar com um plano de fundo visível. Peça um plano de fundo simples em **Appearance Description** para um visual mais limpo.
+Nos sprites parados, o plano de fundo pode ser removido para o personagem flutuar sobre a cena. As expressões animadas pulam essa limpeza. No modo animado, a caixa de seleção **Prefer clean transparent-style background** apenas acrescenta uma dica ao prompt do vídeo. O texto de ajuda dela diz "GIF transparency is not guaranteed." A etapa de revisão avisa que a limpeza do plano de fundo, o corte da folha e o recorte dos quadros são pulados na saída em GIF. Uma expressão animada pode ficar com um plano de fundo visível. Peça um plano de fundo simples em **Descrição da aparência** para um visual mais limpo.
 
 ## Solução de problemas
 

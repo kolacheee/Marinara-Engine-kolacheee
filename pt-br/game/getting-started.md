@@ -136,7 +136,7 @@ Em **Mais opções → Instruções do mestre**, **Apresentação do Game** pode
 
 O editor **GM Prompt** mostra uma prévia do prompt da apresentação selecionada. Se você deixar o texto como está, o preset interno continua selecionado. Se editar, o seu texto passa por cima do preset.
 
-A combinação alternativa de plano único em estilo anime continua disponível depois da configuração: escolha **Anime Episode Director** no Animation Planner e **Anime Game Video** no Storyboard Video Prompt.
+A combinação alternativa de plano único em estilo anime continua disponível depois da configuração: escolha **Anime Episode Director** no Animation Planner e **Anime Game Video** no Prompt de vídeo do storyboard.
 
 ## Jogue o primeiro turno
 
@@ -154,9 +154,9 @@ O modo ativo mostra **On** no menu. Clique de novo na mesma entrada para desativ
 
 ## As ferramentas abaixo da narração
 
-Abaixo da caixa de narração ficam **Registros** (tudo que o GM narrou), **Inventário** (com a quantidade de itens que você carrega), **Combate** (iniciar uma luta com quem está aqui) e um botão que recolhe a caixa de narração para você ver a cena. No tablet ou computador, ficam em uma fileira de botões com rótulos.
+Abaixo da caixa de narração ficam **Registros** (tudo que o GM narrou), **Inventário** (com a quantidade de itens que você carrega), **Combate** (iniciar uma luta com quem está aqui) e um botão que recolhe a caixa de narração para você ver a cena. No computador ou em um tablet na horizontal, ficam em uma fileira de botões com rótulos.
 
-No celular, ficam em um único botão **Ações**. Ele abre um painel na parte inferior da tela com **Registros**, **Inventário**, **Combate**, **Mapa**, **Grupo**, **Rolar dados** e **Recolher a narração**, cada um com uma linha explicando o que faz. **Mapa** e **Grupo** abrem o painel do jogo na aba correspondente, e **Rolar dados** abre o mesmo seletor de dados do botão de dados na caixa de mensagem (ele fica pronto quando é a sua vez de escrever). Em uma nota ou livro que o GM mostra, **Inventário** e **Combate** não aparecem. Toque fora do painel, toque em **Fechar** ou deslize para voltar e fechá-lo.
+No celular ou em um tablet na vertical, ficam em um único botão **Ações**. Ele abre um painel na parte inferior da tela com **Registros**, **Inventário**, **Combate**, **Mapa**, **Grupo**, **Diário**, **Rolar dados** e **Recolher a narração**, cada um com uma linha explicando o que faz. **Mapa**, **Grupo** e **Diário** abrem o painel do jogo na aba correspondente, e **Rolar dados** abre o mesmo seletor de dados do botão de dados na caixa de mensagem (ele fica pronto quando é a sua vez de escrever). Em uma nota ou livro que o GM mostra, **Inventário** e **Combate** não aparecem. Toque fora do painel, toque em **Fechar** ou deslize para voltar e fechá-lo.
 
 ## Os controles do jogo
 

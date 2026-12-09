@@ -2,7 +2,7 @@
 
 Enlaza un chat de Conversation con un chat de Roleplay o de Game para que ambos compartan el contexto. Un uso común: llevas una historia en un chat y hablas de ella fuera de personaje (OOC) en una Conversation que se mantiene al tanto de la historia.
 
-La sección **Connected Chats** (Chats conectados) de **Ajustes del chat** contiene dos funciones distintas. Un enlace de **Connected Chats** es de uno a uno y lo configuras a mano. **Conciencia entre chats** es un interruptor que funciona por sí solo y permite que un personaje recuerde sus otros chats de Conversation.
+La sección **Chats conectados** de **Ajustes del chat** contiene dos funciones distintas. Un enlace de **Chats conectados** es de uno a uno y lo configuras a mano. **Conciencia entre chats** es un interruptor que funciona por sí solo y permite que un personaje recuerde sus otros chats de Conversation.
 
 ## Cómo funciona un enlace
 
@@ -16,7 +16,7 @@ Un enlace une una Conversation con un chat de Roleplay o de Game. Cada chat pued
 Antes de empezar: ten listos los dos chats. Consulta [Gestionar tu lista de chats](managing-chats.md).
 
 1. Abre el chat de Conversation y abre **Ajustes del chat**. Consulta [Descripción general de Ajustes del chat](chat-settings.md).
-2. Abre la sección **Connected Chats**.
+2. Abre la sección **Chats conectados**.
 3. Haz clic en **Link to Roleplay or Game**.
 4. Busca el chat en el selector y haz clic en él.
 
@@ -32,7 +32,7 @@ Abre **Ajustes del chat → Chats conectados** y haz clic en el botón de desenl
 
 ## Conciencia entre chats
 
-**Conciencia entre chats** es un interruptor de la sección **Connected Chats** de una Conversation. Su descripción dice "Characters know what happens in their other chats". Cuando un personaje está en más de un chat de Conversation, puede recordar y mencionar lo que ocurrió en los otros. Marinara empareja esos chats por personaje compartido, no por usuario compartido. Está activado de forma predeterminada y no necesita ningún enlace.
+**Conciencia entre chats** es un interruptor de la sección **Chats conectados** de una Conversation. Su descripción dice "Characters know what happens in their other chats". Cuando un personaje está en más de un chat de Conversation, puede recordar y mencionar lo que ocurrió en los otros. Marinara empareja esos chats por personaje compartido, no por usuario compartido. Está activado de forma predeterminada y no necesita ningún enlace.
 
 ## Pasar información a través del enlace
 
@@ -44,11 +44,9 @@ Los personajes escriben estas etiquetas dentro de sus mensajes. No necesitas hac
 | `<note>` | Guarda un dato duradero de la Conversation en el chat de historia. Permanece en el prompt (las instrucciones enviadas a la IA) del chat de historia en cada turno hasta que lo borras. |
 | `<ooc>` | Permite que un personaje de Roleplay salga de la historia y responda a la Conversation enlazada. Marinara publica el texto allí. |
 
-### Conversation Notes
+### Notas de la conversación
 
-Los datos `<note>` guardados aparecen en una sección **Conversation Notes** (Notas de la conversación) en **Ajustes del chat** del chat de historia. Cada nota tiene un botón de eliminar. **Clear all notes** (Borrar todas las notas) las quita todas después de que confirmes, y esto no se puede deshacer. Si no hay notas, la sección dice que las notas envueltas en una etiqueta `<note>` aparecerán allí.
-
-<a id="switching-between-connected-chats"></a>
+Los datos `<note>` guardados aparecen en una sección **Notas de la conversación** en **Ajustes del chat** del chat de historia. Cada nota tiene un botón de eliminar. **Clear all notes** (Borrar todas las notas) las quita todas después de que confirmes, y esto no se puede deshacer. Si no hay notas, la sección dice que las notas envueltas en una etiqueta `<note>` aparecerán allí.
 
 ## Cambiar entre chats conectados
 

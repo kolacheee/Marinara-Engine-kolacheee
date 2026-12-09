@@ -13,7 +13,7 @@ Marinara sama rozpoznaje rodzaj pliku. Oba rodzaje to pliki `.json` i nie potrze
 
 1. Otwórz **Biblioteka → Księgi wiedzy**.
 2. Kliknij **Importuj** u góry, między **Przeglądaj online** a **Nowy lorebook**.
-3. W oknie **Importuj lorebook** kliknij **Przeglądaj…** i wskaż pliki `.json`. Na komputerze możesz też upuścić pliki na pole z napisem **Upuść pliki tutaj**. (W klasycznym układzie pole ma napis **Upuść tutaj jeden lub więcej plików lorebooków albo kliknij, aby przeglądać**.) Możesz wybrać kilka naraz i wymieszać pliki z aplikacji Marinara Engine z plikami World Info.
+3. Otwiera się okno wyboru plików; wskaż pliki `.json`. Pasek **Importuj lorebook** na górze strony pokazuje opcje i wyniki importu; aby najpierw zmienić opcje, anuluj wybór plików, ustaw je, a potem kliknij **Przeglądaj…**. Na komputerze możesz też upuścić pliki na pole z napisem **Upuść pliki tutaj**. (W klasycznym układzie pole ma napis **Upuść tutaj jeden lub więcej plików lorebooków albo kliknij, aby przeglądać**.) Możesz wybrać kilka naraz i wymieszać pliki z aplikacji Marinara Engine z plikami World Info.
 4. Poczekaj na wyniki. Przy każdym pliku pojawia się zielony znacznik z napisem **Imported lorebook** albo czerwony znak z błędem. Przy kilku plikach linia podsumowania pokazuje, ile się udało, a ile nie.
 5. Kliknij **Zamknij**. Nowe lorebooki są na stronie **Księgi wiedzy**.
 

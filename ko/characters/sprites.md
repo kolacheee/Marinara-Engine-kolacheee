@@ -74,12 +74,12 @@ Roleplay에서는 Expression Engine 에이전트가 스프라이트를 담당합
 - 캐릭터 하나 이상 또는 페르소나가 스프라이트 소유자로 지정되어 있습니다.
 - 스프라이트 소스가 하나 이상 켜져 있습니다.
 
-Expression Engine이 없는 채팅에서 Chat settings로 Expression Avatars 같은 스프라이트 설정을 검색하면, 해당 에이전트가 없다고 알리고 **Add Expression Engine**을 제공합니다. 설치되지 않았다면 **Get Expression Engine**을 제공합니다.
+Expression Engine이 없는 채팅에서 Chat settings로 Expression avatars 같은 스프라이트 설정을 검색하면, 해당 에이전트가 없다고 알리고 **Add Expression Engine**을 제공합니다. 설치되지 않았다면 **Get Expression Engine**을 제공합니다.
 
 **Chat settings → Agents**(채팅 설정 → 에이전트)를 열고 **Expression Engine** 카드를 찾으세요.
 
-- **Sprite Source**(스프라이트 소스)는 **Expressions**(표정), **Full-body** 또는 둘 다입니다. 기본값은 둘 다 켜짐이며, 최소 하나는 켜 두어야 합니다.
-- **Expression Avatars**(감정 아바타)는 메시지 옆의 작은 아바타를 어울리는 표정 스프라이트로 바꿉니다. 기본값은 꺼짐이며 Roleplay에서만 작동합니다.
+- **Sprite source**(스프라이트 소스)는 **Expressions**(표정), **Full-body** 또는 둘 다입니다. 기본값은 둘 다 켜짐이며, 최소 하나는 켜 두어야 합니다.
+- **Expression avatars**(감정 아바타)는 메시지 옆의 작은 아바타를 어울리는 표정 스프라이트로 바꿉니다. 기본값은 꺼짐이며 Roleplay에서만 작동합니다.
 - **Only show active sprites**(활성 스프라이트만 표시)는 마지막으로 완료된 결과에 나온 캐릭터만 보여 주고, 다음 결과를 만드는 동안 현재 스프라이트를 계속 표시합니다.
 
 ### Game Mode
@@ -92,14 +92,14 @@ Visual Novel을 제외한 Roleplay 채팅에서는 스프라이트가 채팅의 
 
 ### 스프라이트 이동과 크기 조절
 
-스프라이트 소유자를 켜면 **Expression Engine** 카드에 **Sprite Layout**(스프라이트 배치)이 나타납니다.
+스프라이트 소유자를 켜면 **Expression Engine** 카드에 **Sprite layout**(스프라이트 배치)이 나타납니다.
 
 1. **Arrange**(배치)를 클릭한 다음 각 스프라이트를 원하는 위치로 끌어다 놓으세요. Visual Novel 밖에서는 스프라이트가 자기 열 안에서 움직입니다.
 2. **Done**(완료)을 클릭하세요.
 
 **Reset**(초기화)은 직접 지정한 위치를 지우고 자동 배치로 되돌립니다. **Default side**(기본 위치)는 **Left**(왼쪽) 또는 **Right**(오른쪽)이며, 처음에는 Left입니다. 이 값을 바꾸면 현재 배치가 좌우로 뒤집힙니다. **Apply to**(적용 대상)로 모든 캐릭터의 배치를 정할지, 한 캐릭터의 배치만 정할지 고를 수 있습니다.
 
-슬라이더 4개로 크기와 투명도를 정합니다. **Expression Size**(표정 크기)와 **Full-body Size**(전신 크기)는 5%에서 200%까지입니다. **Expression Opacity**(표정 불투명도)와 **Full-body Opacity**(전신 불투명도)는 0%에서 100%까지입니다. 크기와 불투명도는 모두 100%에서 시작합니다.
+슬라이더 4개로 크기와 투명도를 정합니다. **Expression size**(표정 크기)와 **Full-body size**(전신 크기)는 5%에서 200%까지입니다. **Expression opacity**(표정 불투명도)와 **Full-body opacity**(전신 불투명도)는 0%에서 100%까지입니다. 크기와 불투명도는 모두 100%에서 시작합니다.
 
 ## AI로 스프라이트 생성하기
 
@@ -108,10 +108,10 @@ Visual Novel을 제외한 Roleplay 채팅에서는 스프라이트가 채팅의 
 1. **Add sprites**를 열고 **Generate Sprite**(스프라이트 생성)를 클릭하세요. 페르소나 편집기에서는 이 버튼이 **Add Sprite**에 있습니다. **Generate Sprites**(스프라이트 생성) 창이 열립니다.
 2. 위쪽에서 소스를 고르세요. **Expressions (Portrait)**(표정(인물)) 또는 **Full-body**입니다.
 3. **Image Generation Connection**(이미지 생성 연결)을 고르세요.
-4. 필요하면 **Reference Images**(참조 이미지)를 최대 4장까지 추가하거나, 체크박스를 켜서 현재 아바타나 캐릭터 시트를 참조로 쓰세요. 캐릭터에 이미 스프라이트가 있으면 **Use a saved sprite as a reference image**(저장된 스프라이트를 참조 이미지로 사용)가 켜져 있습니다. 기본 표정(neutral이 있으면 그 표정)을 요청과 함께 보내므로 새 스프라이트가 기존 스프라이트와 비슷하게 만들어집니다.
-5. **Appearance Description**(외형 설명)을 쓰세요. 이 항목은 필수입니다.
-6. 필요하면 **Transparent sprite background**(투명 스프라이트 배경)를 켜세요. Marinara가 배경을 투명하게 만듭니다. 투명한 그림을 그리는 모델에는 투명 배경을 요청하고, 그려진 가장자리를 그대로 유지합니다. 그 밖의 모델은 **Appearance Description**의 색과 다른 단색 초록, 마젠타, 청록 배경을 그리고, Marinara가 그 배경을 제거합니다. 체크박스 아래 줄에 어느 방식이 적용되는지 표시됩니다. 어떤 모델이 투명한 그림을 그리는지는 연결에서 설정합니다. [투명 배경](../media/image-providers.md#transparent-backgrounds)을 참고하세요.
-7. **Expression Count**(표정 수) 또는 전신의 경우 **Pose Count**(포즈 수)를 정하고, 만들 표정이나 포즈를 고르세요.
+4. 필요하면 **Reference images**(참조 이미지)를 최대 4장까지 추가하거나, 체크박스를 켜서 현재 아바타나 캐릭터 시트를 참조로 쓰세요. 캐릭터에 이미 스프라이트가 있으면 **Use a saved sprite as a reference image**(저장된 스프라이트를 참조 이미지로 사용)가 켜져 있습니다. 기본 표정(neutral이 있으면 그 표정)을 요청과 함께 보내므로 새 스프라이트가 기존 스프라이트와 비슷하게 만들어집니다.
+5. **Appearance description**(외형 설명)을 확인하세요. 처음에는 아바타 생성기와 같은 외형을 사용합니다. 이미지용 외모가 켜져 있으면 그 내용을, 그렇지 않으면 카드의 외모나 설명을 사용합니다. 이 항목은 필수입니다.
+6. 필요하면 **Transparent sprite background**(투명 스프라이트 배경)를 켜세요. Marinara가 배경을 투명하게 만듭니다. 투명한 그림을 그리는 모델에는 투명 배경을 요청하고, 그려진 가장자리를 그대로 유지합니다. 그 밖의 모델은 **Appearance description**의 색과 다른 단색 초록, 마젠타, 청록 배경을 그리고, Marinara가 그 배경을 제거합니다. 체크박스 아래 줄에 어느 방식이 적용되는지 표시됩니다. 어떤 모델이 투명한 그림을 그리는지는 연결에서 설정합니다. [투명 배경](../media/image-providers.md#transparent-backgrounds)을 참고하세요.
+7. **Expression count**(표정 수) 또는 전신의 경우 **Pose count**(포즈 수)를 정하고, 만들 표정이나 포즈를 고르세요.
 8. 선택 사항, 표정에만 적용: **Flag faces that don't match their expression**(지정한 표정과 다른 얼굴 표시)을 체크하세요. [그림을 읽는 Decision 모델](../connections/decision-models.md#features-that-look-at-pictures)이 그려진 얼굴을 하나씩 살펴보고 해당 표정이 드러나지 않을 수 있는 얼굴에 **Check**(확인)를 표시하므로, 선택을 해제하거나 다시 그릴 수 있습니다. 얼굴마다 잠시 시간이 걸립니다. 이런 모델이 없으면 체크박스가 회색으로 비활성화됩니다.
 9. **Generate**(생성)를 클릭하세요.
 

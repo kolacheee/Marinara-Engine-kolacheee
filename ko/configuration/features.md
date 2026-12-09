@@ -3,8 +3,8 @@
 일부 서버 동작은 선택 사항입니다. **Recover deleted chat messages**(삭제된 채팅 메시지 복구)를 제외한 모든 스위치는 처음에 꺼져 있습니다. 이 스위치는 삭제한 메시지를 **Undo**(되돌리기)로 되살릴 수 있도록 처음부터 켜져 있습니다. 스위치는 **Settings**(설정)의 여러 위치에 있습니다.
 
 - **Stable lorebook picks**, **Lorebook activation stats**, **Vectors on for new lorebooks**(새 로어북의 벡터 켜기): **Settings → Advanced → Lorebooks**(설정 → 고급 → 로어북).
-- **Retry failed provider calls**: **Settings → Advanced → Timeouts & Retries**(설정 → 고급 → 타임아웃 및 재시도).
-- **Recover deleted chat messages**: **Settings → Data → Backup & Restore**(설정 → 데이터 → 백업 및 복원).
+- **Retry failed provider calls**: **Settings → Advanced → Timeouts & retries**(설정 → 고급 → 타임아웃 및 재시도).
+- **Recover deleted chat messages**: **Settings → Data → Backup & restore**(설정 → 데이터 → 백업 및 복원).
 
 클래식 레이아웃에서는 Settings에서 스위치 이름을 검색하세요.
 

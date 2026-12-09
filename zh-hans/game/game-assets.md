@@ -32,7 +32,7 @@ Asset Browser 里的 **Backgrounds** 和 **Sprites** 文件夹一开始是空的
 
 1. 打开 **Settings**。
 2. 切到 **Game**(游戏) 选项卡。
-3. 找到 **Game Assets**(游戏素材)，点击 **Asset Browser**。
+3. 找到 **游戏资源**，点击 **Asset Browser**。
 
 也可以从游戏里打开：
 
@@ -117,7 +117,7 @@ Marinara 会按[文件类型和大小](#file-types-and-sizes)里的规则检查�
 
 ### 在外部改动后重新扫描
 
-Marinara 内部维护着一份素材清单，好让 Game Mode 快速找到素材。通过应用上传时，这份清单会自动更新。如果你绕开应用，直接在电脑上把文件复制进游戏素材文件夹，就点击 **Rescan** 重新读取这个文件夹。**Rescan** 在 **Asset Browser** 工具栏里，也在 **Settings** 下的 **Game Assets** 里。
+Marinara 内部维护着一份素材清单，好让 Game Mode 快速找到素材。通过应用上传时，这份清单会自动更新。如果你绕开应用，直接在电脑上把文件复制进游戏素材文件夹，就点击 **Rescan** 重新读取这个文件夹。**Rescan** 在 **Asset Browser** 工具栏里，也在 **Settings** 下的 **游戏资源** 里。
 
 ### 在电脑上打开素材文件夹
 
@@ -152,7 +152,7 @@ Marinara 会把请求与每个资源的类别、文件夹名、文件名、文�
 
 Game Mode 可以通过 **Music & Sound Effects**(音乐与音效) 账号生成音效和音乐。可以选择 ElevenLabs、SunoAPI 或自定义兼容服务器。每段新音效或新曲目都会用到那个服务的账号。自带音频无需生成，始终可用。
 
-**开始之前：** 需要一个 **音乐与音效** 账号。在 **资料库 → 连接 → 新建连接** 中点击 **音乐**，再选择服务。见[添加音乐与音效账号](../connections/connecting-to-a-provider.md#adding-a-music--sound-effects-account)。如果还没有这类账号，设置向导的 **游戏音频** 卡片上会有 **添加账号** 按钮，也能打开同一个窗口。
+**开始之前：** 需要一个 **音乐与音效** 账号。在 **资料库 → 连接 → 新建连接** 中点击 **音乐**，再选择服务。见[添加音乐与音效账号](../connections/connecting-to-a-provider.md#adding-a-music--sound-effects-account)。如果还没有这类账号，设置向导的 **游戏音频** 卡片上会有 **新建连接** 按钮，也能打开同一个窗口。
 
 之后要更换账号：
 

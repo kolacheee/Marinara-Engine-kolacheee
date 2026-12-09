@@ -55,7 +55,7 @@ RoleplayまたはConversationのチャットでは、ピッカーに**自分の�
 
 ## キャラクターとしてプレイする
 
-キャラクターカードを自分として使うには、**Settings → Chatting → Message Box**(設定 → チャットの動作 → メッセージ入力欄)で**Show characters in Persona pickers**(ペルソナ選択にキャラクターを表示)をオンにします。すると、ピッカーに**Play as a character**(キャラクターとしてプレイ)のグループが表示され、自分のキャラクターが並びます。
+キャラクターカードを自分として使うには、**設定 → チャットの動作 → メッセージ入力欄**で**Show characters in Persona pickers**(ペルソナ選択にキャラクターを表示)をオンにします。すると、ピッカーに**Play as a character**(キャラクターとしてプレイ)のグループが表示され、自分のキャラクターが並びます。
 
 ## 関連ガイド
 

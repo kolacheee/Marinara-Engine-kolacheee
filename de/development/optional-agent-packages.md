@@ -102,6 +102,11 @@ Die Eigenschaft ist weder beschreibbar noch konfigurierbar, und der Namensraum s
 | `components.showConfirmDialog` | Ab Capability API 1.830: der Bestätigungsdialog der Engine, dieselbe Funktion wie `services.dialogs.showConfirmDialog`. |
 | `components.Select` | Ab Capability API 1.831: die Dropdown-Auswahl der Engine. Übergib `value` (einen String oder `null`), `options` (`{ value, label, description?, icon?, group?, disabledReason? }`), `onChange(next)` und ein `label`; optional sind `placeholder`, `disabled`, `id`, `title`, `aria-describedby`, `className`, `searchable` und `buttonRef`. Auf dem Desktop öffnet sie ein Popover, auf Smartphones ein Sheet, ab acht Optionen mit Suche. Verwende sie anstelle eines nativen `<select>`. |
 | `components.Popover` | Ab Capability API 1.836 die verankerte Ebene der Engine: Übergib `open`, `onClose`, `anchorRef` und Inhalt; optional `side` (`top` / `bottom`), `align` (`start` / `center` / `end`), `gap`, `matchAnchorWidth`, `role`, `className`, `dismiss` (etwa `{ outsideClick: false }`). Sie wechselt bei Platzmangel die Seite, bleibt im Fenster und schließt bei Escape, Tippen außerhalb und Zurück, die oberste Ebene zuerst. Ein Popover im Dialog schließt somit vor dem Dialog. |
+| `components.CharacterSelect` | Ab Capability API 1.848: die gemeinsame Charakter- und Persona-Auswahl der Engine (`kind`: `"character"` oder `"persona"`, `multiple`, `variant`, `value`, `onChange`, `exclude`, `allowNone`; `variant: "controlled"` hat keinen Auslöser und nimmt `open`, `onOpenChange`, `anchorRef` entgegen). Öffnet auf dem Desktop ein durchsuchbares Popover und auf Smartphones ein Sheet am unteren Rand, mit Avataren und Chips. |
+| `components.LorebookPickerField`, `components.LorebookListField`, `components.LorebookPickerWindow` | Ab Capability API 1.848: die gemeinsamen durchsuchbaren Auswahlfelder der Engine für ein oder mehrere Lorebooks (mit Unterstützung für `"Add all"` bei Ordnern und gespeicherte Lorebook-Sets). |
+| `components.PickerField`, `components.PickerListField`, `components.PickerListWindow` | Ab Capability API 1.848: die allgemeinen durchsuchbaren Auswahlfelder hinter `LorebookPickerField` / `LorebookListField` für beliebige Listen mit Ordnern oder eigene Eintragslisten. |
+| `components.FloatingWindow` | Ab Capability API 1.848: das gemeinsame schwebende Fenster der Engine (`id`, `title`, `closeLabel`, `getDefaultLayout`, `children`), das sich verschieben, in der Größe ändern, anheften, sperren, zu einer Blase minimieren und in ein eigenes Fenster lösen lässt. |
+| `components.HelpTooltip` | Ab Capability API 1.851: das `?`-Hilfesymbol der Engine (`text`, optional `label`, `ariaLabel`, `side`, `wide`, `icon`). Darüberfahren oder Antippen zeigt die Hilfe; es ist immer nur eine geöffnet. |
 | `data.emojiCatalog` | Das Modul `lib/emoji-catalog.generated.ts`. |
 | `api` | Das Modul `lib/api-client.ts` (`api`, `ApiError`, `getApiErrorMessage`, ...). |
 
@@ -113,7 +118,7 @@ Der Namensraum wächst nur: Ein neues Mitglied kommt mit einer Minor-Version der
 **Host-Module.** `modules[specifier]` ist ein vollständiger Modulnamensraum, einschließlich `default`, sofern die Bibliothek eines hat. `MARINARA_HOST_MODULE_IMPORTS` im Client-Vertrag ordnet jedem öffentlichen Slot die Abhängigkeit zu, die er importiert. Meist stimmen beide Namen überein. Der stabile Slot `framer-motion` ist `framer-motion-v13` zugeordnet (ein exakter npm-Alias für Motion 13.5.1), während der optionale Slot `motion/react` der primären Abhängigkeit `framer-motion` 14 der Engine zugeordnet ist. Die Paketwerkzeuge verwenden diese Zuordnung sowohl für die Exportliste als auch für die TypeScript-Pfade; öffentliche Slot-Namen müssen keine tatsächlichen Abhängigkeiten sein. Die Specifier sind `react`, `react/jsx-runtime`, `react-dom`, `react-dom/client`, `@tanstack/react-query`, `zustand`, `zustand/middleware`, `sonner`, `zod`, `i18next`, `react-i18next`, `framer-motion`, `motion/react`, `tailwind-merge` und `clsx`. Ein Paket-Build löst diese Specifier zu Shims auf, die den Namensraum lesen. So rendert das Paket mit dem einen React der Engine und teilt deren React-Query-Cache und Toasts.
 
 - Pakete rendern nie einen `<Toaster>` und erzeugen nie einen `QueryClient`. Ein `toast` aus `sonner` erscheint an der Toast-Position, die der Nutzer eingestellt hat. Die Query-Standardwerte der Engine (eine `staleTime` von 30 Sekunden, ein erneuter Versuch, kein erneutes Laden beim Fokussieren des Fensters) gelten, sofern eine Query keine eigenen Optionen setzt, und ein neuer, paketeigener Query-Key beginnt mit der Paket-ID.
-- Ein Paket hält eine eigene i18next-Instanz aus `i18next.createInstance()` innerhalb von `<I18nextProvider>`. Es verwendet nie `initReactI18next`, `setI18n` oder `setDefaults`, denn diese würden die Instanz der Engine ersetzen.
+- Ein Paket hält eine eigene i18next-Instanz aus `i18next.createInstance()` innerhalb von `<I18nextProvider>`. Es verwendet nie `initReactI18next`, `setI18n` oder `setDefaults`, denn diese würden die Instanz der Engine ersetzen. Host-Komponenten übersetzen ihre eigenen Beschriftungen innerhalb dieses Providers mit der Instanz der Engine; was ein Paket ihnen als Children übergibt, behält die Instanz des Pakets.
 - `lucide-react`, `chess.js`, `scheduler` und `@marinara-engine/shared` sind keine Host-Module; Pakete bündeln, was sie davon nutzen.
 - Pakete werden gegen diese Major-Versionen gebaut: `react` 19, `react-dom` 19, `@tanstack/react-query` 5, `zustand` 5, `sonner` 2, `zod` 3, `i18next` 26, `react-i18next` 17, `framer-motion` 13, `motion` 14 (der Slot `motion/react`), `tailwind-merge` 3 und `clsx` 2. Die Major-Version hinter einem bestehenden öffentlichen Slot zu ersetzen, verlangt eine **Major-Version** der Capability API. Einen separaten Slot hinzuzufügen, ist eine additive Änderung: Capability API 1.377 fügt `motion/react` hinzu, ohne `framer-motion` zu ändern. `scripts/regressions/marinara-host-namespace.regression.ts` legt die zugeordnete Abhängigkeit und die Major-Version jedes Slots fest.
 - Die Engine validiert ihre eigenen Daten mit nativem Zod 4. Bestehende Pakete behalten Zod 3 über die explizite Kompatibilitätsabhängigkeit
@@ -204,6 +209,14 @@ Capability API 1.14 ergänzt zwei Werte für `contributions.slots` bei aktiven, 
 - `tracker-panel` bindet die Ansicht `tracker` mit `chatId`, `chatMode` und `detached` in das bestehende Tracker Panel ein. Verwende diese Host-Oberfläche, statt ein zweites Panel zu öffnen. Beide Slots erhalten auch die üblichen Props für Capability-Identität und Lokalisierung.
 
 Prompt-Kontext wird weiterhin über `api.registerPromptContext` registriert und braucht die Berechtigung `prompt-context`. Die Anfrage enthält nun `targetCharacterIds`, `personaId` und `placedAgentTypes`, aus Kompatibilitätsgründen optional. `placedAgentTypes` nennt die vom Preset bereits platzierten Agentendatenabschnitte, damit ein Beitrag seinen Kontext nicht dupliziert. Der Host behält in `packageBlocks` die Paketidentität jedes Beitrags, um paketeigenen Text im passenden Agentenabschnitt zu platzieren. Empfängerspezifischer Text sollte die gelieferten Zielcharakter-IDs berücksichtigen.
+Ab Capability API 1.849 kann `api.registerPromptContext(contributor, { timeoutMs })` eine längere Frist
+als die standardmäßigen 2 s anfordern, bis zu 5 s (siehe [Capability API 1.849](#capability-api-1849-lorebook-management-for-packages)).
+Ab 1.849 enthält die Anfrage beim Neugenerieren oder bei einem Swipe außerdem `regenerateMessageId`: die Nachricht, die ersetzt wird.
+Der eigene Lorebook-Scan der Engine lässt diese Nachricht und alles danach aus; ein Beitrag, der den Chat liest, sollte das ebenfalls tun.
+Sie enthält auch `currentLocation` (`locationId`, den Navigationspfad `path`, verknüpfte `lorebookEntryIds`), wenn World Maps
+zum Chat hinzugefügt wurde und seine Karte zum Modus des Chats gehört. Ein Paket, das Lorebooks für sich beansprucht, sollte diese
+verknüpften Einträge selbst einfügen: Ein solcher Anspruch überspringt sie auch im Scan der Engine. Die Live-Vorschau von Peek Prompt und der Probelauf
+rufen Beiträge ebenfalls auf, mit `preview: true`: Gib denselben Text zurück, aber zeichne nichts auf.
 
 Ein Server-Einstiegspunkt kann außerdem über `api.registerService("agent-runtime:<package-id>", service)` einen eigenen Dienst für den Nachverarbeitungs-Lebenszyklus registrieren. Das braucht `agent-runtime`; eine Registrierung für eine andere Paket-ID wird abgelehnt. Die optionalen Hooks sind:
 
@@ -1110,6 +1123,136 @@ Ist **Prompt-Caching aktivieren** an einer Verbindung ausgeschaltet, ändert die
 
 Ältere Engines ignorieren die Option, ein Paket kann sie also immer übergeben. Deklariere 1.815, wenn das Paket darauf angewiesen ist.
 
+### Capability API 1.851: Hilfesymbol
+
+`__MARINARA_HOST__.components.HelpTooltip` ist das gemeinsame `?`-Hilfesymbol der Engine: Übergib `text` (und optional
+`label`, `ariaLabel`, `side`, `wide` oder `icon: "info"`). Die Hilfe erscheint beim Darüberfahren oder Antippen; öffnest du eine, schließt sich jede andere.
+Prüfe, ob die Komponente verfügbar ist; eine Berechtigung ist nicht erforderlich.
+
+### Capability API 1.850: Lorebooks zur Laufzeit platzieren und gruppieren
+
+Mit `api.registerLorebookProvider(handler, { timeoutMs })` kann ein Paket Lorebook-Einträge zurückgeben, die die Engine platziert. Das Optionsargument ist optional. Erforderlich sind
+die Berechtigungen `prompt-context` und `chat-read` (der Handler erhält Nachrichtentext in `scanMessages`) und ein
+über `registerLorebookClaims` angemeldeter Anspruch für den aktuellen Chat. Prüfe, ob die
+optionale Methode verfügbar ist, oder deklariere Capability API 1.850, wenn das Paket sie voraussetzt. Die Registrierung gibt eine Aufräumfunktion
+zurück; die Deaktivierung entfernt den Anbieter und lehnt Registrierungen aus der beendeten Aktivierung ab.
+
+Der Handler erhält `(request, context)` und gibt `{ entries, handledLorebookIds?, diagnostics? }` zurück.
+`request` enthält `chatId`, `chatMeta`, `characterIds`, `personaId`, `activeLorebookIds`, `excludedLorebookIds`,
+`scanMessages`, `presetOutletNames`, `previewOnly` und `generationTriggers`. Die Ausschlüsse enthalten hier die Ausschlüsse des Nutzers und des Hosts,
+ohne Paketansprüche. `presetOutletNames` listet eindeutige Namen aus `{{outlet::name}}`-Makros in aktivierten Preset-Abschnitten auf,
+nachdem Leerzeichen an den Rändern entfernt wurden; deaktivierte Abschnitte und Gruppen werden ausgelassen. Groß- und Kleinschreibung bleibt relevant.
+`context` bezeichnet das Paket und seine Version und enthält den Capability-Kontext des Aufrufers. Jeder Anbieter erhält eine eigene
+Kopie von `request`, einschließlich Arrays und `chatMeta`. Änderungen daran beeinflussen daher weder den Scan der Engine noch einen anderen
+Anbieter; die Anspruchslisten und anderer Scan-Zustand des Hosts sind nicht enthalten.
+`request.mode` ist der maßgebliche Chat-Modus, vor `chatMeta.chatMode` und `chatMeta.mode`. `regenerateMessageId`
+bezeichnet die Nachricht, die ein Swipe ersetzt, und ist immer `null` (nie `undefined`), wenn es keine gibt: bei einer neuen Antwort oder einem
+Scan ganz ohne Antwort, etwa der Vorschau des Preset-Editors. `currentLocation` ist null, wenn keine Karte zum
+aktuellen Modus gehört; andernfalls enthält es `{ locationId, path, lorebookEntryIds }` vom aufgelösten World-Maps-Ort.
+Vorschauen führen denselben Anbieter mit `previewOnly: true` aus; der Handler sollte seine Auswahl zurückgeben, ohne Zustand aufzuzeichnen.
+Anbieter laufen weder in gehosteten Mehrspielerräumen noch bei exakten, vom Spieler ausgewählten Eintragslisten. Peek Prompt in einem Conversation-Chat
+führt noch keine Lorebook-Anbieter aus (es übergibt keinen Anbieter-Scan). Das Wissen des Anbieters erscheint daher bei der Generierung,
+aber nicht dort.
+
+Jeder Beitrag braucht `lorebookId`, und das zurückgebende Paket muss dieses Lorebook beansprucht haben. Die Engine warnt bei
+Beiträgen ohne Anspruch und verwirft sie. Bei `entryId` löst sie den aktivierten gespeicherten Eintrag auf und prüft, ob er zu
+diesem Lorebook gehört. Deaktivierte Lorebooks, Einträge und übergeordnete Ordner sowie ausgeschlossene Quellagenten und Nutzerausschlüsse haben weiterhin Vorrang.
+Ohne `entryId` musst du `content` angeben; `id` und `name` sind optional, und die Engine versieht die Inline-ID mit dem Namensraum des Pakets.
+Auch Inline-Beiträge brauchen ein vorhandenes, aktiviertes, beanspruchtes Lorebook und beachten Nutzer- und Quellausschlüsse.
+Alle Beiträge beachten den Chat-Geltungsbereich des Lorebooks. Gespeicherte Einträge mit fehlenden oder inaktiven Swipes der Quellnachricht werden ausgeschlossen.
+
+| Eintragsfeld | Verhalten |
+| ----------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `content` | Überschreibt die unbearbeitete Vorlage eines Inline- oder gespeicherten Eintrags. Ohne Angabe wird der gespeicherte Inhalt verwendet. Die Engine erweitert Includes und löst Makros vor der Platzierung auf. |
+| `position` | `before`, `after`, `depth` oder `outlet`. Standard ist die gespeicherte Position, bei Inline-Einträgen `before`. |
+| `depth`, `role` | Standard sind die gespeicherten Werte, andernfalls die Tiefe `4` und die Rolle `system`. Rollen sind `system`, `user` und `assistant`. |
+| `outletName` | Benanntes Outlet-Ziel. Standard ist der gespeicherte Name. Ein unbenanntes Outlet hat kein Ziel zum Einfügen. |
+| `order` | Ordnet den Beitrag zwischen nativen Einträgen an derselben Position ein; Standard ist die gespeicherte Reihenfolge oder `100`. |
+| `groupTag` | Benachbarte sichtbare Einträge mit demselben nicht leeren Tag nach dem Entfernen äußerer Leerzeichen erhalten eine gemeinsame Hülle im Format `xml`, `markdown` oder `none` des Presets. Jeder Bereich für Before, After und benannte Outlets gruppiert separat; Tiefengruppen brauchen außerdem dieselbe Tiefe und Rolle. Leerer Inhalt wird nach dem Auflösen der Makros verworfen, leere Gruppen geben also nichts aus. |
+| `score`, `source` | Optionale Aktivierungsmetadaten, die in den Scan-Ergebnissen erhalten bleiben. |
+
+Anbietereinträge werden anhand der Eintrags-ID dedupliziert, wobei die Platzierung des Anbieters Vorrang hat; gespeicherte Bilder bleiben erhalten.
+Gespeicherte Einträge, die nur Bilder enthalten, bleiben aktiv, wenn der aufgelöste Text leer ist. Gespeicherte Anbietereinträge verwenden flüchtige
+Überschreibungen pro Chat und verbrauchen einen Zählerschritt, wenn sie in einen laufenden Zug eingefügt werden; Vorschauen lassen die Zähler unverändert. Inline-Einträge
+haben keinen dauerhaft gespeicherten Zähler. Anbieter schreiben den nativen Sticky-, Cooldown- oder Delay-Zustand nicht fort und behalten den bestehenden Zustand der Einträge ihrer abgedeckten Lorebooks bei. Anbietereinträge
+zählen nicht gegen das Lorebook-Token-Budget der Engine: Das Paket hat sie ausgewählt und verwaltet das Budget seiner eigenen Suche.
+
+Anbieter teilen die Standardfrist von 2 s mit dem Prompt-Kontext. `timeoutMs` bei der Registrierung kann sie auf 5 s verlängern; eine explizite
+Zeitbegrenzung des Aufrufers hat Vorrang, mit denselben Grenzen.
+Eine Exception, eine Zeitüberschreitung, ein fehlerhaftes `entries`, das kein Array ist, oder ein Anbieter, der vor seinem Aufruf oder während der Ausführung seines
+Handlers freigegeben oder ersetzt wurde (ein veraltetes Ergebnis wird verworfen), gibt nur die von diesem Paket beanspruchten Lorebooks an den nativen Scan zurück.
+Anbieter beantworten die Ansprüche, die der Scan selbst ausgeschlossen hat, keine neu abgefragte Resolver-Antwort. Die einzige Ausnahme bei der nativen
+Rückgabe: Beansprucht auch ein Paket ohne Anbieter ein Lorebook, bleibt es beim Prompt-Kontext-Beitrag dieses Pakets
+(und dessen Ersatzscan für beanspruchte Lorebooks, falls der Beitrag fehlschlägt). Ein fehlschlagender Anbieter fügt es dadurch nicht ein zweites Mal in den Prompt ein. Die Preset-Vorschau führt keine
+Beiträge und keinen Ersatzscan aus. Deshalb wählt sie die Ansprüche von Paketen mit einem Anbieter einmalig aus, sowohl für den Ausschluss als auch
+für den Aufruf: Lorebooks, die ein Paket ohne Anbieter beansprucht, bleiben in ihrem nativen Scan; ein nach der
+Auswahl registrierter Anbieter läuft in diesem Scan nicht, und ein danach freigegebener gibt seine Lorebooks zurück. Nutzer- und Host-Ausschlüsse gelten weiterhin. Ein erfolgreiches `{ entries: [] }` behandelt die beanspruchten Lorebooks
+ohne Ersatzscan. `handledLorebookIds` umfasst standardmäßig alle Ansprüche des Pakets; eine ausdrücklich angegebene Teilmenge lässt die
+übrigen beanspruchten Lorebooks im nativen Scan. Prompt-Kontext-Beiträge nach API 1.849 behalten ihren bisherigen erneuten Scan beanspruchter Lorebooks.
+
+### Capability API 1.849: Lorebook-Verwaltung für Pakete
+
+Für Pakete, die Lorebooks selbst verwalten, etwa den Lorebook Manager: seinen Graphen, seine Suche und seine
+Aktualisierung nach jedem Zug.
+
+**Einträge lesen und schreiben** über `api.runtime.resources` (alles optional, also auf Verfügbarkeit prüfen):
+
+- `listLorebookSummaries(lorebookIds?)` gibt Lorebooks mit ihren Einträgen als Zusammenfassungen zurück: `name`, `description`,
+  `tag`, `keys`, `secondaryKeys`, `enabled`, `constant`, `locked`, `relationships` und `updatedAt`, ohne
+  Inhalt. Nutze das für Routing, Graphen und einen kostengünstigen Modelldurchlauf über viele Einträge.
+- `createLorebookEntry(lorebookId, entry)` erstellt einen Eintrag und gibt ihn einschließlich ID zurück.
+- `updateLorebookEntry(entryId, patch)` ändert nur die im Patch genannten Felder und gibt den Eintrag zurück, bei einer unbekannten ID `null`.
+  Ein gesperrter Eintrag wird abgelehnt, sofern der Patch ihn nicht lediglich entsperrt.
+- Beide Schreibvorgänge werden anhand des Schemas des Lorebook-Editors validiert (ein fehlerhaftes Feld löst eine Exception aus, ein unbekanntes wird verworfen)
+  und halten das eingebettete Lorebook eines Charakters synchron, wie beim Speichern im Editor selbst.
+
+**Lorebook-Ansprüche.** `api.registerLorebookClaims(resolver)` braucht die Berechtigung `prompt-context`. Bei jedem Scan ruft die
+Engine `resolver({ chatId, chatMode, chatMeta })` auf. Die zurückgegebenen Lorebook-IDs werden vom
+eigenen Scan der Engine in diesem Chat übersprungen. Ein beanspruchtes Lorebook fällt unabhängig davon heraus, wie es eingebunden ist (Chat, Charakter, Persona oder global), ebenso
+seine World-Maps-Einträge für `current_location`. Nutze das, wenn das Paket diese Lorebooks selbst über seinen
+Prompt-Kontext-Beitrag einfügt, damit sie nicht doppelt eingefügt werden.
+
+- Der Resolver muss synchron und kostengünstig sein. Antworte daher aus dem Zustand, den das Paket im Arbeitsspeicher hält (etwa seinen
+  Chat-Zuordnungen). Ein Resolver, der eine Exception auslöst oder ein Promise zurückgibt, beansprucht nichts.
+- Es wird nichts in den Chat geschrieben. Ansprüche enden, wenn das Paket deaktiviert oder deinstalliert wird, und gelten nicht in
+  gehosteten Mehrspielerräumen, in denen kein Paketkontext läuft.
+- Ansprüche gelten für die Scans, die den Prompt aufbauen (Generierung, Peek Prompt eines Chats, erneute Versuche, Lorebook-Testscan),
+  und für den Lorebook-Kontext, den Agenten dort lesen. Die eigene Vorschau des Preset-Editors baut den Prompt direkt auf
+  und führt keinen Paketkontext aus, deshalb bleiben beanspruchte Lorebooks in ihrem nativen Scan. Ein Roleplay-Chat mit eingeschaltetem Advanced Memory
+  ist die Ausnahme: Seine Vorschau verwendet den Probelauf, der Paketkontext ausführt und Ansprüche berücksichtigt. Ansprüche verbergen ein Lorebook nicht vor Zugehörigkeitsprüfungen, `{{include::}}`,
+  Lorebook-Triggern von Agenten oder ausdrücklich vom Nutzer gewählten Einträgen (Game-Einrichtung, Lore-Auswahl im Game).
+- Der Scan läuft vor den Beiträgen, daher wird ein beanspruchtes Lorebook nur vom Paket eingefügt. Löst sein Beitrag eine Exception aus,
+  überschreitet er die Zeitgrenze oder ist er beim Ausführen des Zugs nicht registriert, scannt die Engine die beanspruchten Lorebooks dieses Pakets erneut, wie sie es
+  ohne den Anspruch getan hätte (Schlüsselwörter, konstante Einträge, Einträge zum aktuellen Ort; keine Embeddings oder Decision-Anweisungen),
+  im Rahmen des Lorebook-Token-Budgets, das der Scan des Zugs übrig gelassen hat. Sie fügt das Ergebnis an der Stelle ein, an der der Pakettext
+  gestanden hätte, damit kein Wissen verloren geht. Ein Lorebook, das ein anderer Anspruchsteller in diesem Zug geliefert hat, wird nicht erneut gescannt, ebenso wenig eines, das ein Lorebook-Anbieter nach 1.850
+  im Scan abgedeckt hat (indem er es platziert oder an den nativen Scan zurückgegeben hat). Die wiederhergestellten Einträge
+  zählen als eigene Einträge des Zugs: Ein Gruppenzug im Modus Individual lässt weiterhin Einträge weg, die auf einen anderen Charakter beschränkt sind, und ihre Bilder
+  werden eingefügt. Eine Ausnahme: Eine Gruppen-Conversation im Modus Individual, die Lorebooks pro antwortendem Charakter scannt, erhält in diesem
+  Zug keinen erneuten Scan. Gib weiterhin dein lokales Ergebnis zurück, wenn ein optionaler Modellaufruf fehlschlägt: Der Ersatzscan ist ein Sicherheitsnetz,
+  nicht der Plan.
+- Der Lorebooks-Abschnitt des Chats zeigt bei einem beanspruchten Lorebook „Von <package name> verwaltet“ an.
+  `GET /api/chats/:id/lorebook-claims` gibt `{ claims: [{ packageId, packageName, lorebookIds }] }` zurück.
+
+**Längere Frist für Beiträge.** `api.registerPromptContext(contributor, { timeoutMs })` kann eine Frist
+zwischen den standardmäßigen 2 s und 5 s anfordern, wenn ein Beitrag einen Modellaufruf über seine Kandidaten macht. Jede Sekunde
+verzögert die Antwort. Gib deshalb einen lokalen Ersatz zurück, wenn der Aufruf lange dauert, und fordere nur so viel Zeit an wie nötig.
+
+**EntityRef.** Schlüssel in `LorebookEntry.relationships` sind reine Eintrags-IDs oder typisierte `<kind>:<id>`-Verweise auf andere
+Dinge: `char:`, `persona:`, `book:`, `loc:`, `npc:`, `item:`, `itemdef:`, `lore:`. `@marinara-engine/shared`
+exportiert `parseEntityRef`, `formatEntityRef`, `toRelationshipKey` (Einträge ohne Typ speichern, alles andere typisiert; eine Eintrags-ID, die beim Lesen als etwas anderes verstanden würde,
+wie `loc:5` oder `lore:abc`, behält das ausdrückliche Präfix `lore:`) und
+`remapEntryRelationships`. Beim Duplizieren eines Lorebooks werden nun Verknüpfungen zwischen seinen eigenen Einträgen neu zugeordnet und alle anderen
+Verknüpfungen behalten; zuvor wurden Verknüpfungen zu Karten, Personas und anderen Lorebooks verworfen.
+
+### Capability API 1.848: Host-Auswahlfelder, schwebendes Fenster und direkte Editor-Links
+
+`__MARINARA_HOST__.components` ergänzt die gemeinsamen durchsuchbaren Auswahlfelder (`CharacterSelect`, `LorebookPickerField`,
+`LorebookListField`, `LorebookPickerWindow`, `PickerField`, `PickerListField`, `PickerListWindow`) und
+`FloatingWindow`. Pakete, die in einer Agenten-Detailansicht gerendert werden, erhalten außerdem `onOpenCharacter(characterId)` und
+`onOpenPersona(personaId)` neben `onOpenLorebook(lorebookId, entryId?)`. Wird `entryId` übergeben, springt die Ansicht direkt
+zu diesem Lorebook-Eintrag und klappt ihn auf. Keine Berechtigung erforderlich.
+
 ### Capability API 1.847: ausgeschaltete Lorebook-Ordner
 
 Jeder Datensatz von `runtime.resources.listLorebooks()` enthält `disabledFolderIds`: die IDs der ausgeschalteten
@@ -1305,7 +1448,7 @@ const references =
 
 GIFs erzeugt nur GPT Image 2.6 Flare oder Sunburst (`gpt-image-2.6-flare`, `gpt-image-2.6-sunburst`) über eine OpenAI-Verbindung. Ein GIF entsteht allein aus dem Prompt: OpenAI erzeugt GIFs nur über `/v1/images/generations`, und dieser Endpunkt nimmt kein Bild an. Die Engine lehnt die folgenden Anfragen ab, noch bevor ein Platz in der Warteschlange belegt oder ein kostenpflichtiger Aufruf gesendet wird. Der Fehler hat den `code` `"animation-unsupported"`:
 
-- Eine Verbindung, die keine GIFs erzeugen kann (ChatGPT (Codex login), OpenRouter, NanoGPT, ToAPIs oder jeder andere Dienst und jedes andere Modell): „This image connection can't make GIFs. Use GPT Image 2.6 Flare or Sunburst on an OpenAI connection.“
+- Eine Verbindung, die keine GIFs erzeugen kann (OpenAI (ChatGPT), OpenRouter, NanoGPT, ToAPIs oder jeder andere Dienst und jedes andere Modell): „This image connection can't make GIFs. Use GPT Image 2.6 Flare or Sunburst on an OpenAI connection.“
 - Ein Bild, also ein nicht leeres `referenceImage` oder ein nicht leerer Eintrag in `referenceImages`, oder `referenceIsCanvas: true`: „A GIF is drawn from the prompt alone, so it can't start from a picture.“
 
 Ein leeres Array `referenceImages` oder ein leerer String zählt nicht als Bild. `POST /api/characters/avatar-generation` nimmt im Body dasselbe Feld `animation` an und beantwortet diese Ablehnungen mit 400 `{ error, code: "animation-unsupported" }`. Andernfalls ist das `image` der Antwort eine `data:image/gif;base64,…`-URL.

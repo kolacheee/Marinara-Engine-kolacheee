@@ -22,13 +22,13 @@ Haz clic en una tarjeta para abrir el personaje. Su botón **Chat** inicia un ch
 
 ### Ventanas muy anchas: el panel lateral
 
-Cuando la propia página es muy ancha (unos 2.560 píxeles o más con la barra lateral abierta, como en un monitor ultrapanorámico), Personajes, Personas, Lorebooks y Presets muestran un **panel lateral** junto a la lista, y ambos llenan la página. Las ventanas más estrechas, incluidas las de 1.920 y 1.440 píxeles, no cambian.
+Cuando la propia página es muy ancha (unos 2.560 píxeles o más con la barra lateral abierta, como en un monitor ultrapanorámico), Personajes, Personas, Lorebooks y Presets muestran un **panel lateral** junto a la lista, y ambos llenan la página. Las ventanas más estrechas, incluidas las de 1.920 y 1.440 píxeles, no cambian. Las páginas sin panel lateral (los editores, Conexiones, Configuraciones de chat, Scripts regex, la página de Professor Mari y los chats de Conversation) se centran con un ancho de unos 1.300 píxeles en lugar de extenderse por toda la pantalla.
 
-- **Haz clic** en una tarjeta o fila para mostrarla en el panel. **Haz doble clic**, o pulsa <kbd>Enter</kbd> sobre la que ya se muestra, para abrirla como página completa. Las teclas de flecha pasan a la siguiente tarjeta o fila y la muestran en el panel.
+- Un **clic** abre una tarjeta o fila como página completa, igual que en las demás pantallas. El panel muestra la tarjeta o fila sobre la que descansa el puntero del ratón, o a la que llegas con <kbd>Tab</kbd> o las teclas de flecha; <kbd>Enter</kbd> la abre.
 - Para un personaje, el panel muestra la imagen, la descripción, el primer mensaje, tus chats con él, sus lorebooks y el presupuesto de tokens por campo, con **Chat**, **Editar** y **Abrir al lado**. Una persona muestra el mismo tipo de datos y los chats donde la interpretas.
 - Para un lorebook, muestra sus entradas en una tabla (palabras clave, tokens, cuándo se activa cada una); haz clic en una entrada para leerla. Para un preset, muestra sus detalles y los chats que lo usan. Ambos tienen **Abrir editor** y **Abrir al lado**.
 - **Abrir al lado** abre el elemento en el segundo lado de la vista dividida, y la lista queda en el primero. En la vista dividida, cada lado es más estrecho, así que el panel deja de mostrarse ahí.
-- **Ocultar panel**, en la fila del título del panel, lo oculta en ese tipo de página (Personajes, Lorebooks…), en todos los dispositivos; los clics vuelven a abrir los elementos directamente. **Mostrar panel**, junto al título de la página, lo vuelve a mostrar.
+- **Ocultar panel**, en la fila del título del panel, lo oculta en ese tipo de página (Personajes, Lorebooks…), en todos los dispositivos. **Mostrar panel**, junto al título de la página, lo vuelve a mostrar.
 
 ### Acciones de una tarjeta
 
@@ -128,6 +128,20 @@ En una pantalla táctil, mantén pulsada una fila para tomarla y luego arrástra
 Para mover varios a la vez, sostén una fila y toca otras filas con un segundo dedo para llevarlas también como una pila. Luego suelta la pila sobre una carpeta.
 
 Para eliminar una carpeta, pasa el cursor sobre ella y haz clic en su botón de papelera. Una carpeta con personajes te pide que confirmes: **Delete "name"? Its N characters will stay in the library and move out of the folder.** (¿Eliminar "nombre"? Sus N personajes permanecerán en la biblioteca y saldrán de la carpeta). Una carpeta vacía se elimina de inmediato. Eliminar una carpeta nunca elimina los personajes que contiene.
+
+## Carpetas dentro de carpetas
+
+Una carpeta puede contener otras carpetas, hasta seis niveles de profundidad. Por ejemplo, una carpeta **Fantasía** puede contener una carpeta para cada serie. Las carpetas se anidan del mismo modo en las páginas Personajes, Personas, Lorebooks, Presets, Scripts regex y Configuraciones de chat, en **Conexiones**, en la lista de chats y en los paneles clásicos.
+
+- Para crear una carpeta dentro de otra, abre el menú **⋯** de la carpeta (o haz clic derecho en ella) y elige **Nueva subcarpeta**; luego escribe un nombre. En los paneles clásicos, pasa el puntero sobre la carpeta y haz clic en **Nueva subcarpeta**.
+- Para colocar una carpeta dentro de otra, arrástrala sobre esa carpeta (su nombre, o el centro de su imagen en las páginas Personajes y Personas). En una pantalla táctil, primero mantén pulsada la carpeta. O elige **Mover carpeta** en su menú **⋯** y selecciona adónde va. **Nivel superior** la saca de todas las carpetas.
+- Para sacar una carpeta, arrástrala sobre la fila de regreso de la carpeta que la contiene para subirla un nivel, o sobre un elemento que no esté en una carpeta para llevarla al nivel superior. En los paneles clásicos, suéltala encima o debajo de una carpeta para colocarla junto a ella, en el mismo nivel.
+
+En las páginas Personajes y Personas, al abrir una carpeta se muestran las carpetas que contiene encima de sus tarjetas, y la fila de regreso sube una carpeta a la vez. En las páginas de listas, una carpeta dentro de otra aparece debajo de ella, con sangría, y al cerrar una carpeta se ocultan las carpetas que contiene. El número junto a una carpeta cuenta lo que contienen ella y sus subcarpetas. Una búsqueda muestra cada carpeta con una coincidencia, en su nivel. Los selectores, como los de presets y lorebooks en **Ajustes del chat**, también muestran las subcarpetas debajo de su carpeta.
+
+Al eliminar una carpeta que está dentro de otra, su contenido, incluidas las subcarpetas, pasa a la carpeta superior. Al eliminar una carpeta del nivel superior, sus subcarpetas pasan al nivel superior.
+
+Una carpeta no puede colocarse dentro de sí misma ni de una de sus propias subcarpetas, ni superar los seis niveles de profundidad. Marinara te explica el motivo cuando lo intentas.
 
 ## Usar una carpeta como lista de un chat grupal
 

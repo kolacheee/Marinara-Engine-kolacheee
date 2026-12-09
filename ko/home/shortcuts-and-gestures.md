@@ -38,6 +38,7 @@ Mac에서는 별도 안내가 없으면 <kbd>Ctrl</kbd>는 <kbd>⌘</kbd>, <kbd>
 | <kbd>Alt</kbd>+<kbd>→</kbd>, 또는 마우스 앞으로 버튼                          | 뒤로 간 뒤 앞으로 |
 | <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>←</kbd> 또는 <kbd>Alt</kbd>+<kbd>Page Up</kbd>   | 이전 탭 |
 | <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>→</kbd> 또는 <kbd>Alt</kbd>+<kbd>Page Down</kbd> | 다음 탭 |
+| <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>Page Up</kbd> 또는 <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>Page Down</kbd> | 화면에 열린 탭을 왼쪽이나 오른쪽으로 한 칸 이동합니다(탭 메뉴에도 **Move left**(왼쪽으로 이동)와 **Move right**(오른쪽으로 이동)가 있습니다). |
 | <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>1</kbd> ~ <kbd>8</kbd>                        | 왼쪽부터 센 탭으로 |
 | <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>9</kbd>                                        | 마지막 탭으로 |
 | <kbd>Alt</kbd>+<kbd>W</kbd>                                                         | 표시 탭 닫기 |
@@ -68,8 +69,9 @@ Mac에서는 별도 안내가 없으면 <kbd>Ctrl</kbd>는 <kbd>⌘</kbd>, <kbd>
 | <kbd>Enter</kbd>                                                   | 보내기(모드 Send on Enter 켜짐) |
 | <kbd>Shift</kbd>+<kbd>Enter</kbd>                                  | Enter 전송 시 줄바꿈 |
 | <kbd>Ctrl</kbd>+<kbd>Enter</kbd>                                   | Send on Enter 꺼짐일 때 보내기 |
-| <kbd>↑</kbd> | 빈 입력란에서 사용자 또는 AI의 마지막 메시지 편집(**Up Arrow edits last message**(위쪽 화살표로 마지막 메시지 편집) 필요) |
-| <kbd>Ctrl</kbd>+<kbd>↑</kbd> | 빈 입력란에서 내 마지막 메시지 편집(**Up Arrow edits last message** 필요, Mac에서도 <kbd>Ctrl</kbd>) |
+| <kbd>Esc</kbd> | 작성 중인 답변을 중지합니다(Professor Mari의 메시지 입력창에서도 같습니다). |
+| <kbd>↑</kbd> | 빈 입력창에서 내가 보냈거나 AI가 보낸 채팅의 마지막 메시지를 편집합니다(**Up Arrow edits last message**(위쪽 화살표로 마지막 메시지 편집) 필요). |
+| <kbd>Ctrl</kbd>+<kbd>↑</kbd> | 빈 입력창에서 내가 마지막으로 보낸 메시지를 편집합니다(**Up Arrow edits last message** 필요. Mac에서도 <kbd>Ctrl</kbd> 사용). |
 | <kbd>↑</kbd> <kbd>↓</kbd>, then <kbd>Tab</kbd> 또는 <kbd>Enter</kbd> | /명령, @멘션, :emoji: 제안 이동·수락 |
 
 <a id="messages"></a>
@@ -93,6 +95,7 @@ Mac에서는 별도 안내가 없으면 <kbd>Ctrl</kbd>는 <kbd>⌘</kbd>, <kbd>
 | 단축키 | 동작 |
 | -------------------------------------------------------- | ---------------------------------------------------------------------- |
 | <kbd>Ctrl</kbd>+<kbd>S</kbd>                             | 열린 편집기 저장 |
+| <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd> | 버전 저장: 캐릭터나 페르소나를 저장하고 버전을 올립니다. |
 | <kbd>Tab</kbd> / <kbd>Shift</kbd>+<kbd>Tab</kbd>         | 프롬프트·파일 편집기 들여쓰기·내어쓰기 |
 | <kbd>Esc</kbd>, then <kbd>Tab</kbd>                      | 프롬프트 입력창 벗어나기 |
 | <kbd>Ctrl</kbd>+<kbd>A</kbd> / <kbd>Esc</kbd>            | Game Assets 전체 선택·해제 |
@@ -129,9 +132,9 @@ Safari의 왼쪽 가장자리 스와이프는 브라우저 소유이며 Marinara
 
 <a id="every-gesture-has-a-button"></a>
 
-### 모든 제스처에 버튼이 있습니다
+### 스와이프와 당기기에 대응하는 버튼
 
-제스처는 필수가 아닙니다.
+메시지를 길게 누르면 작업 메뉴가 열립니다. 각 스와이프와 당기기에도 버튼이 있습니다:
 
 - **뒤로:** 페이지 위 **‹** 또는 **홈**.
 - **탭 전환:** 오른쪽 위 탭 버튼의 **모든 탭**.
@@ -144,4 +147,4 @@ Safari의 왼쪽 가장자리 스와이프는 브라우저 소유이며 Marinara
 
 ### 스와이프 끄기
 
-**설정 › 단축키 › 터치 동작**(키보드가 없는 태블릿에서는 **Settings › General › Touch Gestures**(설정 › 일반 › 터치 동작))의 **터치 화면 스와이프 제스처**를 끄면 제목·답장·채팅 행 스와이프가 멈추고 가로 드래그는 스크롤만 합니다. 가장자리 뒤로, 아래 당기기, 길게 누르기는 유지합니다.
+**설정 › 단축키 › 터치 동작**(키보드가 없는 태블릿에서는 **Settings › General › Touch gestures**(설정 › 일반 › 터치 동작))의 **터치 화면 스와이프 제스처**를 끄면 제목·답장·채팅 행 스와이프가 멈추고 가로 드래그는 스크롤만 합니다. 가장자리 뒤로, 아래 당기기, 길게 누르기는 유지합니다.

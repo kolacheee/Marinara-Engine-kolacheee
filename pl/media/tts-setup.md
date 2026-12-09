@@ -15,7 +15,7 @@ Prawie wszystkie ustawienia TTS mieszczą się w jednej sekcji. Samo włączenie
 
 1. Otwórz **Biblioteka → Połączenia** i kliknij **Zadania ›** pod **Model Main**. Na stronie **Zadania** kliknij **Głos**. Otwiera się okno **Model dla: Głos**.
 2. Wybierz model głosu z jednego ze swoich kont albo silnik głosu na tym urządzeniu, na przykład **Lokalny PocketTTS**. Zadanie **Głos** pokazuje twój wybór.
-3. Nie masz jeszcze konta głosu? Kliknij **Dodaj konto** u dołu okna albo **Nowe połączenie** na stronie Połączenia i otwórz zakładkę **Głos**.
+3. Nie masz jeszcze konta głosu? Kliknij **Nowe połączenie** u dołu okna albo **Nowe połączenie** na stronie Połączenia i otwórz zakładkę **Głos**.
 4. Aby wyłączyć syntezę mowy, kliknij ponownie **Głos** i wybierz **Turn voice off** (wyłącz głos). Dopóki jest wyłączona, nic nie jest czytane na głos.
 
 **Source** to usługa, która tworzy dźwięk.
@@ -44,7 +44,7 @@ Jeśli wybrane konto zostanie usunięte albo nie da się go użyć, sekcja pokaz
 
 ## Ustawianie adresu, klucza i modelu
 
-Pomiń ten krok, jeśli wybrano konto Audio. Te dane pochodzą z konta.
+Okno **Nowe połączenie** pyta tylko o klucz lub adres. Żeby zmienić je później, kliknij **⋯** przy koncie w **Połączenia**, a potem **Edytuj konto**. Pomiń ten krok, jeśli wybrano konto Audio. Te dane pochodzą z konta.
 
 1. Sprawdź pole **Adres**. Każda usługa wpisuje tu wartość domyślną (tabela niżej). Zmieniaj ją tylko przy korzystaniu z serwera proxy albo z serwera uruchamianego samodzielnie. Dla **Zgodne z OpenAI** adres może wskazywać `/v1` serwera albo pełny URL mowy zakończony na `/audio/speech`.
 2. Wklej klucz w pole **API key**. Żeby zachować dotychczasowy klucz, zostaw zamaskowane kropki. Żeby go usunąć, wyczyść pole.

@@ -60,7 +60,7 @@
 
 ## 让角色更改自己的 About Me
 
-这是一个高级选项。名为 `update_about_me` 的工具可以让角色在聊天过程中编辑自己的简介。它默认关闭。要使用它，请打开 **Chat settings → Function Calling**(聊天设置 → 函数调用)，开启 **Let the model use tools**(允许模型使用工具)，然后添加 `update_about_me` 工具。
+这是一个高级选项。名为 `update_about_me` 的工具可以让角色在聊天过程中编辑自己的简介。它默认关闭。要使用它，请打开 **聊天设置 → 函数调用**，开启 **Let the model use tools**(允许模型使用工具)，然后添加 `update_about_me` 工具。
 
 角色可以在两种范围中选一种：
 

@@ -10,10 +10,10 @@ Avant de commencer : ajoute un compte dans **Connexions**. Voir [Se connecter à
 
 1. Clique sur **Roleplay** sur l'écran d'accueil. Ou ouvre tes chats (**Bibliothèque** en haut à droite, puis **Chats** en haut de la barre latérale), choisis l'onglet **Roleplay** et clique sur **Nouveau**.
 2. La page **Nouveau roleplay** s'ouvre dans son propre onglet. Clique sur le titre en haut pour nommer le roleplay (facultatif).
-3. Sous **Qui**, choisis tes **Personnages** et **Ton persona**. **Ajouter un personnage aléatoire** ajoute un personnage tiré au dé parmi ceux qui ne sont pas encore dans le roleplay.
+3. Sous **Qui**, choisis tes **Personnages** et **Ton persona**. **Ajouter un personnage aléatoire** ajoute un personnage tiré au dé parmi ceux qui ne sont pas encore dans le roleplay. Les personnages sont facultatifs : si tu n'en choisis aucun, la page affiche `No characters: the AI narrates.` et tu peux quand même démarrer.
 4. Sous **Façon de raconter**, vérifie le **Modèle** et le **Preset**. Le preset par défaut convient à la plupart des chats.
 5. Réponds aux choix d'histoire du preset sous **Preset**. La première fois, **Classification du contenu** n'a pas de valeur par défaut : tu dois donc choisir **NSFW** ou **SFW** avant de commencer. Ensuite, un nouveau roleplay sur cet appareil reprend la classification choisie la dernière fois avec ce preset ; tu peux toujours la modifier.
-6. Clique sur **Démarrer le Roleplay** en bas.
+6. Clique sur **Démarrer** en bas.
 
 La barre du bas indique ce qui manque encore : **Choisis un modèle pour commencer**, ou **1 choix à faire pour l'histoire** (clique dessus pour aller au choix). Tu pourras tout modifier plus tard dans **Réglages du chat**.
 
@@ -57,11 +57,11 @@ Ouvre **Réglages du chat** (en haut à droite), va dans **Agents** et trouve la
 
 | Contrôle | Ce qu'il fait |
 | --- | --- |
-| **Sprite Source** (source des sprites) | Choisis **Expressions**, **Full-body** (corps entier) ou les deux. L'un des deux doit rester actif. |
-| **Expression Size**, **Full-body Size** | Règlent la taille de chaque type de sprite. |
-| **Expression Opacity**, **Full-body Opacity** | Règlent la transparence de chaque type. |
+| **Source des sprites** | Choisis **Expressions**, **Full-body** (corps entier) ou les deux. L'un des deux doit rester actif. |
+| **Taille des expressions**, **Taille en pied** | Règlent la taille de chaque type de sprite. |
+| **Opacité des expressions**, **Opacité en pied** | Règlent la transparence de chaque type. |
 | **Côté par défaut** | **Gauche** ou **Droite** : le côté où démarrent les nouveaux sprites. |
-| **Expression Avatars** | Quand l'option est activée, les avatars des messages utilisent le sprite d'expression actuel du personnage. |
+| **Avatars d'expression** | Quand l'option est activée, les avatars des messages utilisent le sprite d'expression actuel du personnage. |
 
 Les quatre curseurs de taille et d'opacité sont enregistrés dans ce navigateur seulement. Ils ne se synchronisent pas avec les autres appareils.
 
@@ -81,17 +81,28 @@ Les outils du chat (recherche, branches, résumé, contexte actif, Activité des
 
 ### Author's Notes
 
-**Author's Notes** (notes de l'auteur) est une note que l'IA lit à chaque réponse. Utilise-la pour un rappel permanent, comme une règle de ton ou un fait caché.
+Le réglage **Notes de l'auteur** est une note que l'IA lit à chaque réponse, ou toutes les quelques réponses. Utilise-la pour un rappel permanent, comme une règle de ton ou un fait caché.
 
 1. Ouvre **Réglages du chat** et ouvre **Notes de l'auteur**. Sur téléphone ou sur une tablette tenue à la verticale, cette section se trouve sous **Écriture** dans **Tous les réglages**. Sur ordinateur, elle vient après **Galerie**.
 2. Tape ta note, par exemple : "Garde un ton sombre et plein de suspense."
-3. Laisse le champ **Injection Depth** (profondeur d'insertion) tel quel si tu hésites. Il règle la place de la note dans le chat : 0 la place après le message le plus récent, et 4 la place quatre messages avant la fin.
+3. Laisse le champ **Profondeur d'insertion** tel quel si tu hésites. Il règle la place de la note dans le chat : 0 la place après le message le plus récent, et 4 la place quatre messages avant la fin.
+
+Deux autres réglages se trouvent à côté de **Profondeur d'insertion** :
+
+| Réglage | Ce qu'il fait |
+| --- | --- |
+| **Tous les N messages** | La fréquence d'envoi de la note. 1 (par défaut) l'envoie avec chaque réponse, et 0 la désactive. Avec 3, elle est envoyée quand le nombre de tes messages dans le chat est un multiple de 3, comme dans SillyTavern. |
+| **Rôle** | Le rôle sous lequel la note s'exprime. **Système** (par défaut) l'envoie comme une instruction à sa profondeur. **Utilisateur** ou **Assistant** l'ajoute à la fin de ton message ou de celui du personnage à cette profondeur, au lieu d'envoyer un message séparé, car la plupart des modèles attendent un seul message système au début, puis une alternance entre tes tours et ceux de l'IA. Si le message à cette profondeur a l'autre rôle, le message plus ancien le plus proche avec le rôle choisi reçoit la note. |
+
+**Voir le prompt** montre dans quel message la note a été placée. Voir [Voir le prompt](../chats/peek-prompt.md).
+
+Tu peux aussi définir la note depuis la zone de message : tape `/note` et le texte. Voir [Commandes slash](../chats/slash-commands.md).
 
 Pour une note plus longue, fais glisser le coin inférieur du champ sur ordinateur. Author's Notes fonctionne de la même façon en Game Mode et en mode Conversation.
 
 ## Agent activity
 
-**Activité des agents** montre ce que les agents du chat ont fait. Cette section apparaît dès que le chat utilise des agents ou Advanced Memory. Tu la trouves comme section à part, juste sous **Agents** dans **Réglages du chat**, en bas du Tracker Panel et, sur ordinateur, en bas de la fenêtre Trackers.
+**Activité des agents** montre ce que les agents du chat ont fait. Cette section apparaît dès que le chat utilise des agents ou Advanced Memory. Tu la trouves comme section à part, juste sous **Agents** dans **Réglages du chat**, en bas du Panneau des trackers et, sur ordinateur, en bas de la fenêtre Trackers.
 
 - Onglet **Activity** (activité) : les sorties que les agents ont enregistrées, appelées bulles de pensée. Écarte-en une, ou utilise **Clear all** (tout effacer). Les sorties des agents personnalisés apparaissent ici aussi.
 - Pendant que les agents travaillent, son icône se change en roue de chargement. Si un agent échoue, un point apparaît sur l'icône jusqu'à ce que tu l'ouvres.
@@ -194,7 +205,7 @@ Tu peux aussi garder une note sur un seul message :
 
 ### Clips vidéo
 
-Avant de commencer : ajoute l'agent Illustrator au chat et choisis une connexion vidéo dans **Scene Videos** (vidéos de scène) d'Illustrator.
+Avant de commencer : ajoute l'agent Illustrator au chat et choisis une connexion vidéo dans **Vidéos de scène** d'Illustrator.
 
 Active **Video clips** pour laisser les personnages demander un court clip d'un moment clé avec `[video: subject="the moment" motion="what moves and how the camera moves" characters="names"]`. Le modèle a pour consigne de le préférer à `[illustrate]` quand le moment repose sur le mouvement. Le clip part de l'image définie par le réglage **First frame** (première image) d'Illustrator (une nouvelle image d'Illustrator, l'avatar ou le sprite du personnage, ou aucune). Il se lit dans la réponse quand il est prêt. Un clip n'est proposé que tant que **Video Run Interval** (intervalle entre les vidéos) le permet, et il compte dans **Videos per reply** (vidéos par réponse).
 
@@ -210,11 +221,11 @@ Pour récupérer l'original, ouvre les informations de commande de la réponse e
 
 - Sur ordinateur, fais glisser sa barre de titre pour le déplacer, et un bord pour le redimensionner. Épingle-le pour le garder ouvert. **X** le réduit à un bouton déplaçable.
 - Sur téléphone, il démarre dans une fenêtre compacte au-dessus des messages. Fais glisser sa barre de titre pour le déplacer, ou un bord ou un coin pour le redimensionner. L'épingle le garde ouvert quand tu appuies ailleurs, et le verrou empêche les déplacements accidentels.
-- Il suit ton **Chat widget style** (style des widgets du chat) dans **Settings → Appearance → Chat Buttons & Windows** (Paramètres → Apparence → Boutons et fenêtres du chat). Chaque chat mémorise sa disposition.
+- Il suit ton **Chat widget style** (style des widgets du chat) dans **Paramètres → Apparence → Boutons et fenêtres du chat**. Chaque chat mémorise sa disposition.
 
 ## Choix CYOA
 
-CYOA signifie Choose Your Own Adventure, soit "l'aventure dont tu es le héros". L'agent CYOA Choices est désactivé par défaut et ne fonctionne qu'en Roleplay. Quand il est activé, il ajoute des boutons de choix cliquables après une réponse, et cliquer sur l'un d'eux l'envoie comme ton message suivant. Pour combiner des choix ou en modifier un d'abord, active **Add CYOA choices to the message box instead of sending them** (ajouter les choix CYOA à la zone de saisie au lieu de les envoyer) dans **Settings → Chatting → Message Box** (Paramètres → En discussion → Zone de saisie). Cliquer sur un choix ajoute alors son texte à ta zone de saisie.
+CYOA signifie Choose Your Own Adventure, soit "l'aventure dont tu es le héros". L'agent CYOA Choices est désactivé par défaut et ne fonctionne qu'en Roleplay. Quand il est activé, il ajoute des boutons de choix cliquables après une réponse, et cliquer sur l'un d'eux l'envoie comme ton message suivant. Clique sur **Relancer** pour obtenir un nouvel ensemble de choix, ou sur **Guidé** pour saisir ce que les nouveaux choix doivent proposer. Pour combiner des choix ou en modifier un d'abord, active **Add CYOA choices to the message box instead of sending them** (ajouter les choix CYOA à la zone de saisie au lieu de les envoyer) dans **Paramètres → En discussion → Zone de saisie**. Cliquer sur un choix ajoute alors son texte à ta zone de saisie.
 
 ## Dépannage
 

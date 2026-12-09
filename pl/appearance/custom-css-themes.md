@@ -63,7 +63,7 @@ Pliki motywów możesz też pobrać bez aplikacji: są w folderze `themes` galer
 ## Włączanie motywu
 
 1. Kliknij nazwę motywu w sekcji **Zainstalowane motywy**. Motyw włączy się w tej karcie przeglądarki.
-2. Pasek pyta **Zachować ten motyw?** i odlicza 15 sekund. Najechanie wskaźnikiem na pasek wstrzymuje odliczanie.
+2. Pasek pyta **Zachować ten motyw?** i odlicza 30 sekund. Najechanie wskaźnikiem na pasek lub korzystanie z aplikacji, żeby zobaczyć wygląd motywu, wstrzymuje odliczanie.
 3. Kliknij **Zachowaj motyw**, aby go zachować. Od tej pory pojawi się też na twoich innych urządzeniach. Kliknij **Wróć** lub poczekaj do końca odliczania, aby przywrócić poprzedni wygląd.
 
 Kliknij **Domyślny motyw**, aby wyłączyć własne motywy. Przycisk **Resetuj wygląd** na górze sekcji **Ustawienia → Wygląd → Motyw** także wyłącza motyw.
@@ -107,7 +107,7 @@ Kliknij **Nowy motyw** lub **Klonuj i edytuj** przy motywie startowym, aby zacz�
 Nie musisz samodzielnie pisać CSS. Poproś asystentkę Professor Mari zwykłymi słowami, na przykład "zrób mi przytulny jesienny motyw, który działa na moim telefonie" albo "co jest nie tak z moim motywem Harbor?". Ma podręcznik projektowania i przeglądania motywów, którego się trzyma:
 
 1. **Najpierw uzgadnia z tobą pomysł.** Pyta o nastrój, tryb jasny lub ciemny (albo oba), twoje urządzenia oraz o to, czy chcesz obrazy i pogodę, a potem podsumowuje jeden wygląd w zdaniu, na przykład "kapsuły z matowego szkła na tle morza".
-2. **Tworzy motyw, ale go nie włącza.** Mówi ci, gdzie go wypróbować: wybierz go w sekcji **Motywy CSS** i naciśnij **Zachowaj motyw** w ciągu 15 sekund. Jeśli poprosisz ją, aby sama go włączyła, twoja karta tak samo zapyta **Zachować ten motyw?** i przywróci poprzedni wygląd, jeśli nikt nie odpowie.
+2. **Tworzy motyw, ale go nie włącza.** Mówi ci, gdzie go wypróbować: wybierz go w sekcji **Motywy CSS** i naciśnij **Zachowaj motyw** w ciągu 30 sekund. Jeśli poprosisz ją, aby sama go włączyła, twoja karta tak samo zapyta **Zachować ten motyw?** i przywróci poprzedni wygląd, jeśli nikt nie odpowie.
 3. **Prosi cię o sprawdzenie wyglądu.** Professor Mari nie widzi twojego ekranu, więc wskazuje konkretne miejsca do sprawdzenia w trybie jasnym i ciemnym oraz prosi o zrzut ekranu wszystkiego, co wygląda nie tak. Jeśli Marinara wyłączyła motyw, przekaż asystentce treść komunikatu: podaje on przyczynę, którą ona naprawi.
 4. **Może stworzyć obrazy do motywu.** Gdy w sekcji Połączenia jest skonfigurowany model obrazów, tworzy tła, ramki i ikony, najpierw pokazuje ci każdy obraz i zapisuje go w motywie, gdy wyrazisz zgodę. Może też zmienić kolory rysowanych ozdób (obrazów SVG) w motywie. Zobacz [Poproś asystentkę Professor Mari o stworzenie grafiki](theme-author-guide.md#ask-professor-mari-to-make-the-art).
 
@@ -155,8 +155,8 @@ Każdy styl ma własną czcionkę, działa w jasnym i ciemnym trybie i nadaje ws
 Te elementy możesz zmieniać osobno:
 
 - **Font** i **Shape** korzystają ze stylu (opcje **Preset font** i **Preset shape**, czyli czcionka i kształt presetu), dopóki nie wybierzesz innych.
-- **Border & Buttons Color** (kolor obramowań i przycisków) zmienia obrysy oraz ikony przycisków. Ikony korzystają z pierwszego koloru gradientu.
-- **Background Color** (kolor tła) wypełnia przyciski, okna, rozwijane sekcje i pola edycji.
+- **Kolor obramowań i przycisków** zmienia obrysy oraz ikony przycisków. Ikony korzystają z pierwszego koloru gradientu.
+- **Kolor tła** wypełnia przyciski, okna, rozwijane sekcje i pola edycji.
 - **Text Color** (kolor tekstu) zmienia tekst widgetów. Gradienty są widoczne w nagłówkach i etykietach, a pola edycji korzystają z pierwszego koloru.
 
 Każdy kolor ma narzędzie wyboru jednolitego koloru oraz opcję gradientu. **Reset color** (przywrócenie koloru) przy danej opcji przywraca jasne lub ciemne kolory stylu. Ozdobne emblematy zachowują swoje oryginalne kolory.
@@ -229,7 +229,7 @@ Poniższe klasy, atrybuty i zmienne pozwalają nadać tym elementom wspólny sty
 | Pasek tytułu | `.mari-window__header` |
 | Tytuł z ikoną | `.mari-window__title-row` |
 | Tytuł | `.mari-window__title` |
-| Przyciski paska tytułu (**Resetuj widok**, gwiazdka ulubionego układu, **Tracker Panel**, przypięcie, blokada, zamknięcie, **Put back**) | `.mari-window__controls` (każdy przycisk ma klasę `.mari-window__control`) |
+| Przyciski paska tytułu (**Resetuj widok**, gwiazdka ulubionego układu, **Panel trackerów**, przypięcie, blokada, zamknięcie, **Put back**) | `.mari-window__controls` (każdy przycisk ma klasę `.mari-window__control`) |
 | Zawartość okna | `.mari-window__body` |
 | Krawędzie i narożniki do zmiany rozmiaru | `.mari-window__resize-handle` |
 | Znacznik w narożniku widoczny, gdy wskaźnik lub fokus klawiatury znajduje się w oknie | `.mari-window__resize-grip` |
@@ -262,7 +262,7 @@ Poniższe klasy, atrybuty i zmienne pozwalają nadać tym elementom wspólny sty
 - `data-dragging` ma wartość `"true"` na sekcji podczas przeciągania jej tytułu, a `data-drop-target` ma wartość `"true"` na oknie, nad którym trzymasz wydzieloną sekcję gotową do włożenia z powrotem.
 - Przycisk zminimalizowanego okna ma jego `data-window` i `data-minimized="true"`, na przykład `.mari-window-bubble[data-window="control:volume"]`. Okna kontrolek mają nazwy `control:game`, `control:session`, `control:volume`, `control:assets`, `control:connected-chat`, `control:package:<package>` i `control:beholder:<package>`. Podczas przeciągania przycisku `data-dragging` ma na nim wartość `"true"`. Przycisk, który zamiast ikony pokazuje aktualne podsumowanie, na przykład zminimalizowany tracker World State, ma `data-banner="true"` i rozszerza się do szerokości tego podsumowania.
 - Zablokowany przycisk, także przycisk **Ustawienia czatu**, ma `data-locked="true"`. Nadal otwiera swoje okno, ale nie da się go przesunąć, dopóki okno jest zablokowane. Użyj `.mari-window-bubble[data-locked="true"]`, aby wyróżnić takie przyciski.
-- Na telefonie okna mają `data-presentation="sheet"`. Ten sam atrybut mają ich nieco większe przyciski. Przycisk **Tracker Panel** to `.mari-window-bubble[data-tracker-panel-toggle="bubble"]`.
+- Na telefonie okna mają `data-presentation="sheet"`. Ten sam atrybut mają ich nieco większe przyciski. Przycisk **Panel trackerów** to `.mari-window-bubble[data-tracker-panel-toggle="bubble"]`.
 - Przycisk **Ustawienia czatu** także jest przyciskiem okna: `.mari-window-bubble[data-chat-settings-button]`. Ma `data-open="true"`, gdy **Ustawienia czatu** jest otwarte.
 - Wydzielona sekcja zmniejsza się do przycisku z `data-drawer-host` (oknem, z którego pochodzi). Przycisk **Put back** (włożenie z powrotem) w jej oknie to `[data-window-control="put-back"]`.
 
@@ -350,7 +350,6 @@ Nieustawione zmienne korzystają z ustawień widgetów i presetu. Aby te zmienne
 
 Na telefonach menu z trzema kropkami rozwija się w okrągłe przyciski. Jego przycisk otwierający to `[data-chat-tools-menu-button]`, rozwinięta kolumna to `[data-chat-tools-menu]`, a każda pozycja listy ma `data-chat-tools-menu-item` ustawione na identyfikator swojego okna. Przyciski narzędzi używają `.mari-window-bubble.mari-chat-tools-button` i `data-chat-tools-menu-tool` z tym samym identyfikatorem. Kolumna nie ma ramki okna; jej przyciski korzystają z kolorów widgetów i ustawionego rozmiaru przycisków, niezależnie od trzech przełączników dla reszty czatu, a przy tym zachowują okrągły kształt.
 
-<a id="styling-character-sheets"></a>
 ## Stylowanie arkuszy postaci
 
 Arkusz zestawu zasad wygląda tak samo w Roleplay i Game. Te klasy i atrybuty pozwalają motywowi go stylować.

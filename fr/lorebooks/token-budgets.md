@@ -15,7 +15,7 @@ Marinara applique deux budgets chaque fois qu'il construit un prompt. Si une ent
 
 1. Ouvre un lorebook depuis **Bibliothèque → Lorebooks**.
 2. Clique sur **Réglages du lorebook** (l'onglet **Vue d'ensemble** dans la disposition classique).
-3. Règle **Budget de tokens** et **Limite d'entrées**, puis clique sur **Enregistrer**.
+3. Sous **Analyse**, règle **Budget de tokens** et **Limite d'entrées**, puis clique sur **Enregistrer**.
 
 | Réglage | Par défaut | Rôle |
 | --- | --- | --- |
@@ -44,10 +44,10 @@ Quand plus d'entrées correspondent qu'un budget ne l'autorise, Marinara ajoute 
 
 Marinara ajoute chaque entrée qui tient encore. Quand une entrée ne tient pas, il l'écarte et continue d'examiner les suivantes. Une entrée plus petite peut donc encore passer après qu'une plus grosse a été écartée.
 
-## Voir les entrées écartées dans Active Context
+## Voir les entrées écartées dans Contexte actif
 
 1. Ouvre **Réglages du chat**.
-2. Déplie **Active Context** (contexte actif). Cette section affiche la dernière analyse des lorebooks.
+2. Déplie **Contexte actif**. Cette section affiche la dernière analyse des lorebooks.
 
 Si des entrées correspondantes ont été écartées, un avertissement en haut indique "N matching lore entries were skipped by token budget." Il nomme chaque budget qui a écarté des entrées et indique où le modifier. Déplie-le pour voir chaque entrée écartée, son lorebook, ses mots-clés correspondants, sa taille estimée et la part du budget déjà consommée. Le motif est l'un des suivants.
 
@@ -60,19 +60,28 @@ Si des entrées correspondantes ont été écartées, un avertissement en haut i
 
 Une entrée dont le texte est vide, ou réduit à rien par les macros, n'est pas listée. Ses macros s'exécutent quand même : un `{{setvar}}` qu'elle contient définit toujours la variable. Avec les deux budgets à 0, seul le plafond du lieu peut faire apparaître des entrées écartées.
 
-Si de gros lorebooks sont sans cesse écartés, **Active Context** suggère les agents **Knowledge Retrieval** ou **Knowledge Router**. Voir [Sources de connaissances](../agents/knowledge-sources.md). Ces agents conviennent souvent mieux aux gros lorebooks qu'un plafond plus élevé.
+Si de gros lorebooks sont sans cesse écartés, **Contexte actif** suggère les agents **Knowledge Retrieval** ou **Knowledge Router**. Voir [Sources de connaissances](../agents/knowledge-sources.md). Ces agents conviennent souvent mieux aux gros lorebooks qu'un plafond plus élevé.
 
 ## Analyse récursive
 
 En temps normal, Marinara ne cherche les mots-clés que dans tes messages récents. Avec **Recursive** activé, il parcourt aussi le texte des entrées qui viennent de s'activer. Une entrée peut ainsi en entraîner d'autres qui lui sont liées.
 
-1. Ouvre le lorebook et clique sur **Overview**.
-2. Active **Recursive**. L'option est désactivée par défaut.
-3. Règle **Max Depth** (profondeur maximale) si tu veux changer la longueur de l'enchaînement.
+1. Ouvre le lorebook et clique sur **Réglages du lorebook** (sur téléphone, le bouton avec des curseurs en haut). Dans la disposition classique, ouvre l'onglet **Vue d'ensemble**.
+2. Sous **Analyse**, active **Récursif**. L'option est désactivée par défaut.
+3. Règle **Profondeur max.** si tu veux changer la longueur de l'enchaînement. Le champ apparaît une fois **Récursif** activé.
+4. Clique sur **Enregistrer**.
 
-**Max Depth** est le nombre de passes d'analyse supplémentaires. La valeur par défaut est 3 et la plage va de 1 à 10. Plus la valeur est élevée, plus tu trouves de lore relié, et plus le traitement est lourd.
+**Profondeur max.** est le nombre de passes d'analyse supplémentaires. La valeur par défaut est 3 et la plage va de 1 à 10. Plus la valeur est élevée, plus tu trouves de lore relié, et plus le traitement est lourd.
 
-Chaque entrée a aussi son propre interrupteur **Recursion**, désactivé par défaut, qui détermine si le contenu de cette entrée peut déclencher d'autres entrées. Laisse-le désactivé, sauf si l'entrée doit en entraîner d'autres. Voir [Les entrées de lorebook : mots-clés, position et déclenchement](entries.md).
+Chaque entrée a aussi trois interrupteurs sous **Comportement** dans son panneau, qui déterminent sa participation :
+
+| Interrupteur | Par défaut | Quand il est activé |
+| --- | --- | --- |
+| **Empêcher la récursion** | Activé pour une nouvelle entrée | Le contenu de cette entrée ne peut pas déclencher d'autres entrées. Désactive-le sur les entrées qui doivent en entraîner d'autres. |
+| **Exclure de la récursion** | Désactivé | Le contenu des autres entrées ne peut pas activer cette entrée ; seul le chat le peut. |
+| **Différer jusqu'à la récursion** | Désactivé | Cette entrée ne s'active qu'à partir du contenu d'autres entrées, jamais à partir du chat seul. |
+
+Même avec **Récursif** activé, aucun enchaînement ne se produit donc tant que tu ne désactives pas **Empêcher la récursion** sur au moins une entrée. Les entrées importées de SillyTavern gardent leurs réglages de récursion. Dans la disposition classique, chaque entrée a à la place un seul interrupteur **Récursion**, désactivé par défaut, qui est l'inverse de **Empêcher la récursion**. Voir [Les entrées de lorebook : mots-clés, position et déclenchement](entries.md#groups-filters-and-other-options).
 
 La récursivité ne contourne pas les budgets. Les entrées trouvées par une passe récursive comptent dans le **Token Budget**, le champ **Entry Limit** et le **Budget de tokens du lorebook** du chat.
 

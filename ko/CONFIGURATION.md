@@ -74,7 +74,7 @@ Marinara는 실행 중에 `.env`를 지켜봅니다. 대부분의 설정은 재�
 | `BYPASS_AUTH_TAILSCALE` | 자동 | 비워 두면 기기가 이 컴퓨터의 Tailscale 주소로 직접 연결할 때만 로그인을 건너뜁니다. Tailscale Serve, Funnel 또는 다른 프록시를 거치면 여전히 로그인이 필요합니다. `true`이면 예전 방식대로 `100.64.0.0/10` 전체를 우회합니다. `false`이면 일반 접근 제어를 적용합니다. |
 | `BYPASS_AUTH_DOCKER` | 자동 | 비워 두면 감지된 컨테이너 인터페이스와 그 게이트웨이만 신뢰하며, 그것도 로그인, `IP_ALLOWLIST`, `TRUSTED_AUTH_PROXY`가 하나도 설정되지 않은 동안에만 신뢰합니다. `true`는 예전 구성이나 사용자 지정 네트워크용입니다. `false`이면 일반 접근 제어를 적용합니다. |
 | `REQUIRE_AUTH_FOR_DOCKER_PROXY` | `true` | 프록시가 전달하는 Docker 트래픽에 로그인이나 허용 목록 검사를 요구합니다. 프록시 자체가 모든 방문자를 로그인시킬 때만 `false`로 설정하세요. |
-| `REQUIRE_AUTH_FOR_LOOPBACK_PROXY` | `true` | 같은 컴퓨터의 프록시나 터널이 전달하는 요청을 원격으로 취급합니다. nginx의 기본 `proxy_pass` 같은 HTTP/1.0 요청도 포함됩니다. 프록시 자체가 모든 방문자를 로그인시킬 때만 `false`로 설정하세요. |
+| `REQUIRE_AUTH_FOR_LOOPBACK_PROXY` | `true` | 같은 컴퓨터의 프록시나 터널이 전달하는 요청을 원격으로 취급합니다. 프록시는 `X-Forwarded-For` 같은 전달 헤더를 추가해야 합니다. [전달 헤더 추가하기](REMOTE_ACCESS.md#add-a-forwarding-header)를 참고하세요. 프록시 자체가 모든 방문자를 로그인시킬 때만 `false`로 설정하세요. |
 | `TRUSTED_AUTH_PROXY` | 비어 있음 | 모든 방문자를 로그인시키는 forward-auth 프록시(tinyauth, Authelia, Authentik, oauth2-proxy)의 IP나 CIDR입니다. 이 프록시의 요청은 로그인과 `IP_ALLOWLIST`를 건너뜁니다. 프록시가 모든 경로를 보호해야 하며, 프록시를 우회해 Marinara에 닿을 수 없어야 합니다. |
 | `TRUSTED_HOSTS` | 비어 있음 | `chat.example.com`처럼 Marinara가 응답할 공개 호스트명이나 프록시 호스트명을 추가합니다. 직접 IP, `localhost`, `.local`, `.home.arpa`, 점이 없는 LAN 이름은 이 설정 없이도 동작합니다. `CSRF_TRUSTED_ORIGINS`나 `CORS_ORIGINS`에 있는 이름도 허용됩니다. |
 | `SSL_CERT` | 비어 있음 | TLS 인증서 경로입니다. `SSL_KEY`와 함께 설정하면 HTTPS를 직접 제공합니다. |
@@ -127,7 +127,7 @@ Marinara는 데이터를 일반 JSON 파일로 보관하므로 백업을 복사�
 
 ## 타임아웃 설정
 
-타임아웃은 서버가 느린 작업을 기다리는 최대 시간입니다. **Settings → Advanced → Timeouts & Retries**(설정 → 고급 → 타임아웃 및 재시도)를 열면 텍스트, 에이전트, Game 이미지 프롬프트, 이미지, 동영상, ComfyUI, 임베딩의 제한 시간을 초 단위로 바꿀 수 있습니다. 제한 시간을 늘리면 느린 로컬 백엔드에 도움이 됩니다. 서비스가 정한 제한은 넘어설 수 없습니다. 저장하려면 서버 관리 권한이 필요합니다.
+타임아웃은 서버가 느린 작업을 기다리는 최대 시간입니다. **Settings → Advanced → Timeouts & retries**(설정 → 고급 → 타임아웃 및 재시도)를 열면 텍스트, 에이전트, Game 이미지 프롬프트, 이미지, 동영상, ComfyUI, 임베딩의 제한 시간을 초 단위로 바꿀 수 있습니다. 제한 시간을 늘리면 느린 로컬 백엔드에 도움이 됩니다. 서비스가 정한 제한은 넘어설 수 없습니다. 저장하려면 서버 관리 권한이 필요합니다.
 
 이 설정은 모든 프로필에 적용되며 활성 `.env` 옆에 `.env.timeouts.json`(또는 `<custom-env-path>.timeouts.json`)으로 저장됩니다. `.env`를 고치지 않고도 해당 변수보다 우선 적용됩니다. 텍스트, 에이전트, Game 이미지 프롬프트, 임베딩 변경은 새 요청부터 적용됩니다. 미디어 변경과 설치된 에이전트 패키지는 재시작해야 적용됩니다. 변수로 돌아가려면 그 파일을 삭제하고 재시작하세요.
 
@@ -164,7 +164,7 @@ ADMIN_SECRET=replace-this-with-a-long-random-secret
 | --- | --- | --- |
 | `ADMIN_SECRET` | 비어 있음 | 원격 기기에서 권한이 필요한 동작을 할 때 쓰는 시크릿입니다. |
 | `MARINARA_REQUIRE_ADMIN_SECRET_ON_LOOPBACK` | `false` | `true`로 두면 서버 컴퓨터에서도 시크릿을 요구합니다. |
-| `UPDATES_APPLY_ENABLED` | `false` | **Apply Update**(업데이트 적용)로 브라우저에서 같은 채널의 업데이트를 적용할 수 있게 합니다. 서버 컴퓨터의 브라우저에서 릴리스 채널을 바꾸는 경우에는 이 설정이 없어도 동작합니다. Git 설치에서만 쓸 수 있습니다. |
+| `UPDATES_APPLY_ENABLED` | `false` | **Apply update**(업데이트 적용)로 브라우저에서 같은 채널의 업데이트를 적용할 수 있게 합니다. 서버 컴퓨터의 브라우저에서 릴리스 채널을 바꾸는 경우에는 이 설정이 없어도 동작합니다. Git 설치에서만 쓸 수 있습니다. |
 | `UPDATES_APPLY_DISABLED` | 설정하지 않음 | 채널 전환을 포함해 서버 측 업데이트 적용을 모두 거부합니다. `UPDATES_APPLY_ENABLED`보다 우선합니다. 개발용 런처와 e2e 런처가 이 값을 설정합니다. |
 | `UPDATES_ALLOW_REMOTE_APPLY` | `false` | 유효한 시크릿이 있으면 원격 기기에서도 업데이트를 적용할 수 있게 합니다. |
 | `HAPTICS_ALLOW_REMOTE` | `false` | 유효한 시크릿이 있으면 원격 기기에서도 햅틱 동작을 실행할 수 있게 합니다. |
@@ -192,7 +192,7 @@ ADMIN_SECRET=replace-this-with-a-long-random-secret
 
 ## 기능 스위치
 
-실패한 제공자 호출 재시도(**Settings → Advanced → Timeouts & Retries**)나 로어북 그룹 선택 고정(**Settings → Advanced → Lorebooks**(설정 → 고급 → 로어북)) 같은 선택적 서버 동작은 Settings의 스위치로 설정합니다. 모두 기본적으로 꺼져 있습니다. 몇몇은 변수가 있어서, 설정하면 스위치보다 우선합니다. [기능 스위치](configuration/features.md)를 참고하세요.
+실패한 제공자 호출 재시도(**Settings → Advanced → Timeouts & retries**)나 로어북 그룹 선택 고정(**Settings → Advanced → Lorebooks**(설정 → 고급 → 로어북)) 같은 선택적 서버 동작은 Settings의 스위치로 설정합니다. 모두 기본적으로 꺼져 있습니다. 몇몇은 변수가 있어서, 설정하면 스위치보다 우선합니다. [기능 스위치](configuration/features.md)를 참고하세요.
 
 ## Marinara 공지
 
@@ -310,7 +310,7 @@ ADMIN_SECRET=replace-this-with-a-long-random-secret
 | `MARINARA_NOTICES_ENABLED` | `true` | 서버가 메인테이너 공지를 가져올지 정합니다. [Marinara 공지](#marinara-notices)를 참고하세요. |
 | `MARINARA_NOTICES_URL` | `notices` 브랜치의 `notices.json` | 포크와 미러를 위한 공지 파일 재정의입니다. 같은 방식으로 검증되며, `https://github.com/Pasta-Devs/` 밖을 가리키는 링크는 제거됩니다. 이 URL의 호스트는 hosts 파일이나 DNS에 있어야 합니다. [Marinara 공지](#marinara-notices)를 참고하세요. |
 | `MARINARA_ENV_FILE` | 프로젝트 최상위의 `.env` | `.env` 파일 경로를 재정의합니다. 시작하기 전에 설정하세요. |
-| `MARINARA_MEDIA_GENERATION_CONCURRENCY` | `4` | 서버 전체에서 동시에 보내는 이미지나 동영상 요청 수의 상한입니다. 로컬 ComfyUI나 SwarmUI의 VRAM이 부족하면 1-2로 낮추세요. `0`은 상한을 없앱니다. 잘못된 값은 경고를 남기고 무시합니다. 일괄 작업은 마지막 자리를 차지하지 않습니다. **Settings → Media → Generation Defaults**(설정 → 미디어 → 생성 기본값)에 있는 **Queue media generation requests**(미디어 생성 요청 대기열 사용) 위에 추가로 적용됩니다. 이 설정은 기본적으로 켜져 있으며 계정마다 이미지와 동영상 작업을 대기열에 넣습니다. |
+| `MARINARA_MEDIA_GENERATION_CONCURRENCY` | `4` | 서버 전체에서 동시에 보내는 이미지나 동영상 요청 수의 상한입니다. 로컬 ComfyUI나 SwarmUI의 VRAM이 부족하면 1-2로 낮추세요. `0`은 상한을 없앱니다. 잘못된 값은 경고를 남기고 무시합니다. 일괄 작업은 마지막 자리를 차지하지 않습니다. **Settings → Media → Generation defaults**(설정 → 미디어 → 생성 기본값)에 있는 **Queue media generation requests**(미디어 생성 요청 대기열 사용) 위에 추가로 적용됩니다. 이 설정은 기본적으로 켜져 있으며 계정마다 이미지와 동영상 작업을 대기열에 넣습니다. |
 | `MARINARA_MEDIA_GENERATION_WAIT_TIMEOUT_MS` | `600000`(10분) | 요청이 빈 자리를 기다리다 실패하기까지의 시간입니다. `0`이면 무한정 기다립니다. |
 | `MARINARA_SHARED_GPU_HOSTS` | 비어 있음 | 로컬 모델과 로컬 이미지/동영상 백엔드가 GPU 하나를 공유할 때(llama-swap 등) 쓰는 쉼표로 구분한 `host:port` 목록입니다. 목록에 있는 호스트로 가는 텍스트 요청과 미디어 요청은 번갈아 처리되므로, 이미지가 채팅 응답 뒤에서 끝없이 기다리지 않습니다. 이미지나 클립이 기다리는 시간은 최대 `MARINARA_MEDIA_GENERATION_WAIT_TIMEOUT_MS`입니다. 임베딩은 대기시키지 않습니다. 재시작 없이 새 요청에 적용됩니다. |
 | `MARINARA_ENV_WATCH` | `1` | `.env`를 감시하는 방식입니다. 기본값은 변경 이벤트(약 250 ms 디바운스)를 쓰고 30초 간격 확인을 대체 수단으로 둡니다. `poll`은 항상 30초 간격으로 확인합니다. `0`은 감시를 끕니다. [재시작과 즉시 반영](#restart-or-hot-reload)을 참고하세요. |
@@ -352,13 +352,13 @@ ADMIN_SECRET=replace-this-with-a-long-random-secret
 | --- | --- | --- |
 | `LOREBOOK_STABLE_GROUP_WINNERS` | `false` | 후보가 그대로인 동안 채팅마다 같은 포함 그룹 승자를 유지하며, 생성할 때마다 다시 추첨하지 않습니다. 제공자 프롬프트 캐시를 위해 프롬프트 앞부분을 안정적으로 유지합니다. |
 | `LOREBOOK_NEW_BOOK_VECTORS` | `false` | 새 로어북을 **Vectors**(벡터)가 켜진 상태로 시작하여 항목을 바로 벡터화하고 의미로 찾을 수 있게 합니다. 앱에서 만들거나, 자체 설정 없이 가져오거나, Game Mode와 Lorebook Keeper가 만드는 로어북에 적용됩니다. Professor Mari가 만드는 로어북은 이미 **Vectors**가 켜진 상태로 시작합니다. 기존 로어북은 자체 설정을 유지합니다. |
-| `LOREBOOK_COMPACT_STORED_SCANS` | `false` | 활성화된 항목의 전체 텍스트를 최신 어시스턴트 또는 내레이터 메시지에만 저장합니다. 이전 메시지는 항목 ID, 키, 점수만 보관합니다. 큰 로어북을 쓰는 채팅의 크기가 훨씬 작아집니다. 새 메시지를 삭제하면 다시 최신이 된 메시지에 대해 Active Context와 에이전트 재시도가 항목의 현재 텍스트를 보여 줍니다. |
+| `LOREBOOK_COMPACT_STORED_SCANS` | `false` | 활성화된 항목의 전체 텍스트를 최신 어시스턴트 또는 내레이터 메시지에만 저장합니다. 이전 메시지는 항목 ID, 키, 점수만 보관합니다. 큰 로어북을 쓰는 채팅의 크기가 훨씬 작아집니다. 새 메시지를 삭제하면 다시 최신이 된 메시지에 대해 Active context와 에이전트 재시도가 항목의 현재 텍스트를 보여 줍니다. |
 
 `scripts/compact-lorebook-scans.mjs`는 예전 채팅에도 같은 규칙을 적용합니다. 먼저 서버를 중지하세요. `--apply`를 넘기지 않으면 시험 실행만 하며, 쓰기 전에 두 메시지 테이블을 모두 백업합니다.
 
 ### 안정성
 
-모두 기본적으로 꺼져 있어 기존 동작을 유지합니다. `STORAGE_CACHE_WINDOWS_BOOT_ID`, `SHUTDOWN_WINDOWS_CONSOLE_SIGNALS`, `SHUTDOWN_FORCE_EXIT_ON_REPEAT`는 재시작이 필요합니다. 나머지는 `.env`를 바꾸면 적용됩니다. `PROVIDER_RETRY_TRANSIENT_ERRORS`를 설정하면 **Settings → Advanced → Timeouts & Retries**의 **Retry failed provider calls**(실패한 프로바이더 호출 재시도) 스위치보다 우선합니다. 설정하지 않으면 스위치가 결정합니다.
+모두 기본적으로 꺼져 있어 기존 동작을 유지합니다. `STORAGE_CACHE_WINDOWS_BOOT_ID`, `SHUTDOWN_WINDOWS_CONSOLE_SIGNALS`, `SHUTDOWN_FORCE_EXIT_ON_REPEAT`는 재시작이 필요합니다. 나머지는 `.env`를 바꾸면 적용됩니다. `PROVIDER_RETRY_TRANSIENT_ERRORS`를 설정하면 **Settings → Advanced → Timeouts & retries**의 **Retry failed provider calls**(실패한 프로바이더 호출 재시도) 스위치보다 우선합니다. 설정하지 않으면 스위치가 결정합니다.
 
 | 변수 | 기본값 | 설명 |
 | --- | --- | --- |

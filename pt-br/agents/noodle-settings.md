@@ -152,7 +152,7 @@ Só o conteúdo da linha do tempo é excluído. As contas, os handles, as bios, 
 O Noodle e os chats podem compartilhar contexto em duas direções. Ativar um dos recursos não ativa o outro.
 
 - **Carryover to chats** (nas configurações do Noodle) manda a atividade do Noodle para um chat. Veja [Carryover](#carryover).
-- **Allow Noodle references** é um botão liga/desliga de cada chat que manda a atividade do chat para o Noodle. Você o encontra nas configurações do próprio chat, perto de **Connected Chats**. Veja [Visão geral do painel Chat Settings](../chats/chat-settings.md). Ele vem **off** por padrão. A descrição dele diz "Timeline refreshes may include recent messages from this chat, with the chat name, mode, and participants stated in the prompt." Se o chat também rodar uma [agenda de personagem de Conversation](../conversation/schedules.md), o status e a atividade atuais de um personagem naquela história, como "currently dnd (At the office)", entram junto, limitados àquele chat.
+- **Allow Noodle references** é um botão liga/desliga de cada chat que manda a atividade do chat para o Noodle. Você o encontra nas configurações do próprio chat, perto de **Chats conectados**. Veja [Visão geral do painel Chat Settings](../chats/chat-settings.md). Ele vem **off** por padrão. A descrição dele diz "Timeline refreshes may include recent messages from this chat, with the chat name, mode, and participants stated in the prompt." Se o chat também rodar uma [agenda de personagem de Conversation](../conversation/schedules.md), o status e a atividade atuais de um personagem naquela história, como "currently dnd (At the office)", entram junto, limitados àquele chat.
 
 Use um dos dois sozinho ou os dois juntos.
 

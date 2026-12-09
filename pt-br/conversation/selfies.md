@@ -9,31 +9,31 @@ As selfies vêm do pacote opcional **Illustrator** e usam a geração de imagens
 Antes de começar: instale o **Illustrator** em **Biblioteca → Agentes** e adicione uma conta de imagens, que é uma conta de um serviço que cria imagens (veja [Provedores de geração de imagens e configuração](../media/image-providers.md)).
 
 1. Abra um chat de Conversation e depois abra **Configurações do chat**.
-2. Encontre a seção **Agents** e abra **Illustrator Settings**.
-3. Ative **Generated Selfies**. As configurações de selfie aparecem abaixo dela.
+2. Encontre a seção **Agents** e abra **Configurações do Illustrator**.
+3. Ative **Selfies geradas**. As configurações de selfie aparecem abaixo dela.
 4. Em **Selfie model**, escolha a sua conta de imagens.
 
-Ativar **Generated Selfies** também ativa a chave geral **Commands** do chat.
+Ativar **Selfies geradas** também ativa a chave geral **Commands** do chat.
 
 Os personagens só enviam selfies quando **Selfie model** está definido. Até lá, o chat mostra "Choose a Selfie Provider to let characters generate selfie images."
 
-Se não funcionou: **Illustrator Settings** só aparece quando o Illustrator está instalado. Uma selfie também precisa do comando **Selfies** ativado (veja [Escolha quais Commands um personagem pode usar](getting-started.md#choose-which-commands-a-character-can-use)).
+Se não funcionou: **Configurações do Illustrator** só aparece quando o Illustrator está instalado. Uma selfie também precisa do comando **Selfies** ativado (veja [Escolha quais Commands um personagem pode usar](getting-started.md#choose-which-commands-a-character-can-use)).
 
 ## Configurações de selfie
 
-Todas elas ficam em **Illustrator Settings** e valem só para o chat atual.
+Todas elas ficam em **Configurações do Illustrator** e valem só para o chat atual.
 
 - **Selfie model**: a conta de imagens que desenha a imagem. O padrão é **None (selfies disabled)**.
-- **Prompt Model**: o modelo de texto que escreve a descrição da imagem. O padrão é **Agent default**.
+- **Modelo de prompt**: o modelo de texto que escreve a descrição da imagem. O padrão é **Agent default**.
 - **Estilo de imagem**: um conjunto salvo de palavras de estilo artístico, como "anime". O padrão é o estilo padrão de Style Profiles nas configurações avançadas. Veja [Perfis de estilo de imagem](../media/style-profiles.md).
 - **Imagens por geração**: quantas variantes fazer para cada ilustração ou selfie.
 - **Resolution**: o tamanho da imagem. Aparece só depois que você define **Selfie model**. O padrão é 896x1152.
-- **Send Avatar References**: envia o avatar ou o sprite do personagem como imagem de referência. Desativada por padrão. Funciona só se o serviço de imagens aceita imagens de referência.
-- **Attach Card Appearance**: adiciona ao prompt o texto de **Appearance** do cartão de cada personagem citado. Desativada por padrão.
+- **Enviar referências de avatar**: envia o avatar ou o sprite do personagem como imagem de referência. Desativada por padrão. Funciona só se o serviço de imagens aceita imagens de referência.
+- **Anexar a aparência do card**: adiciona ao prompt o texto de **Appearance** do card de cada personagem citado. Desativada por padrão.
 
 Opções de **Resolution**: 512x512, 512x768, 768x768, 768x1024, 896x1152 e 1024x1024. 896x1152 é um retrato alto que serve para a maioria das selfies.
 
-**Send Avatar References** e **Attach Card Appearance** oferecem cada uma **Off**, **Images only**, **Videos only** e **Images and videos**.
+**Enviar referências de avatar** e **Anexar a aparência do card** oferecem cada uma **Off**, **Images only**, **Videos only** e **Images and videos**.
 
 Se o card ou a persona tem **Tags de imagem** em uso (a aba **Tags de imagem** de **Appearance** no editor, com **Usar nos prompts de imagem** marcado), Marinara envia essas tags no lugar da prosa de **Appearance**. Uma alternativa de Appearance ativa no chat usa as próprias tags ou prosa. Use quando **Appearance** é escrito para a história, não para imagens. Com **Anexar a aparência do card** ativado e um personagem na selfie, as **Tags a evitar** desse personagem entram no prompt negativo. Uma selfie em grupo não as inclui.
 
@@ -52,7 +52,7 @@ Você vê "Selfie generated." e a imagem aparece no chat. Uma requisição manua
 
 Um personagem decide por conta própria quando enviar uma selfie. Você não digita nada. O Marinara gera a imagem e a publica, e as respostas seguintes veem uma nota curta do que ela mostrava.
 
-Se não funcionou: quando você vê o texto literal `[selfie...]` em uma mensagem, confira se o chat está em Conversation Mode, se **Commands** e **Selfies** estão ativados e se **Generated Selfies** está ativada e **Selfie model** está definido. Se a geração começa mas falha, leia o erro sobre a conta de imagens.
+Se não funcionou: quando você vê o texto literal `[selfie...]` em uma mensagem, confira se o chat está em Conversation Mode, se **Commands** e **Selfies** estão ativados e se **Selfies geradas** está ativada e **Selfie model** está definido. Se a geração começa mas falha, leia o erro sobre a conta de imagens.
 
 ## Faça uma selfie de novo
 
@@ -75,8 +75,8 @@ Se um clipe não puder ser adicionado ao chat, ele ainda fica salvo na aba **Vid
 
 Abra **Configurações do chat → Agentes → Configurações do Illustrator**, **Video messages**.
 
-- **Generated Videos**: deixa os personagens enviarem mensagens em vídeo por conta própria. Desativada por padrão nos chats novos, porque cada clipe é uma requisição de vídeo. Ela também aparece como **Videos** na lista de **Commands**.
-- **Video Run Interval**: aparece quando **Generated Videos** está ativada. Quantas mensagens precisam passar entre os clipes. **0** os interrompe.
+- **Vídeos gerados**: deixa os personagens enviarem mensagens em vídeo por conta própria. Desativada por padrão nos chats novos, porque cada clipe é uma requisição de vídeo. Ela também aparece como **Videos** na lista de **Commands**.
+- **Video Run Interval**: aparece quando **Vídeos gerados** está ativada. Quantas mensagens precisam passar entre os clipes. **0** os interrompe.
 - **Video model**: a conta de vídeo. **Default video provider** usa o seu padrão.
 - **First frame**: a imagem de que o clipe parte (veja abaixo).
 
@@ -87,11 +87,11 @@ Opções de **First frame**:
 - **New selfie, or the avatar if no selfie provider** (padrão): uma selfie nova quando as selfies estão ativadas e **Selfie model** está definido, e caso contrário o avatar.
 - **New selfie, then animate it**: sempre uma selfie nova, também salva na Gallery. Precisa das selfies ativadas e de **Selfie model**.
 - **Avatar or sprite**: o avatar, ou um sprite de corpo inteiro se não houver avatar.
-- **Prompt only (no picture)**: nenhuma imagem. Alguns fluxos do ComfyUI falham sem uma. Se **Send Avatar References** inclui vídeos, isto lê **Prompt only (avatar from Send Avatar References)** e parte do avatar.
+- **Prompt only (no picture)**: nenhuma imagem. Alguns fluxos do ComfyUI falham sem uma. Se **Enviar referências de avatar** inclui vídeos, a opção passa a mostrar **Só o prompt (avatar de Enviar referências de avatar)** e parte do avatar.
 
 Com **Expose media prompts before sending** ativada, você revisa o prompt da selfie junto com o prompt do clipe.
 
-As imagens em outros formatos, como WebP, são convertidas para o serviço de vídeo. Uma mensagem em vídeo é uma requisição de vídeo, mais uma requisição de imagem quando ela começa de uma selfie nova. O seu **Prompt Model** escreve o prompt do vídeo, e **Configurações → Mídia → Substituições de prompt → Mensagem de vídeo do Conversation** guarda as instruções dele.
+As imagens em outros formatos, como WebP, são convertidas para o serviço de vídeo. Uma mensagem em vídeo é uma requisição de vídeo, mais uma requisição de imagem quando ela começa de uma selfie nova. O seu **Modelo de prompt** escreve o prompt do vídeo, e **Configurações → Mídia → Substituições de prompt → Mensagem de vídeo do Conversation** guarda as instruções dele.
 
 ## Referência: a tag de selfie
 

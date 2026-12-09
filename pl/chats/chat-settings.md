@@ -32,8 +32,8 @@ Na telefonie lub tablecie pole jest u góry strony Szybki dostęp i strony **Wsz
 Przypnij najczęściej używane sekcje, żeby otwierać je jednym dotknięciem.
 
 - **Przypinanie sekcji:** na komputerze najedź na tytuł sekcji i kliknij pinezkę obok niego. Na telefonie lub tablecie otwórz stronę sekcji i dotknij pinezki w jej nagłówku, obok przycisku zamykania. W trybie **Edytuj** każdy wiersz ma pinezkę obok oka.
-- **Telefon i tablet:** strona Szybki dostęp pokazuje przypięte sekcje, a potem przełączniki Agenci, Trackery i Tłumacz oraz **Wszystkie ustawienia**. Na początku zawiera sekcje Połączenie, Preset promptu, Persona i Lorebooki.
-- **Komputer:** przełączaj się między **Szybki dostęp** i **Wszystkie** obok pola wyszukiwania. Szybki dostęp pokazuje tylko przypięte sekcje, z opcją **Wszystkie ustawienia** na końcu. Domyślna opcja to Wszystkie.
+- **Telefon i tablet:** strona Szybki dostęp pokazuje przypięte sekcje, a potem przełączniki **Agenci**, **Panel trackerów** i **Tłumacz** oraz **Wszystkie ustawienia**. Na początku zawiera sekcje Połączenie, Preset promptu, Persona i Lorebooki.
+- **Komputer:** przełączaj się między **Szybki dostęp** i **Wszystkie** obok pola wyszukiwania. Szybki dostęp pokazuje tylko przypięte sekcje, a potem te same przełączniki **Agenci**, **Panel trackerów** i **Tłumacz** co na telefonie, z opcją **Wszystkie ustawienia** na końcu. Domyślna opcja to Wszystkie.
 - **Kolejność:** przeciągaj sekcje w trybie **Edytuj**. Szybki dostęp zachowuje tę samą kolejność.
 
 Przypięcia są zapisywane osobno dla każdego trybu czatu, tak jak kolejność i ukryte sekcje w trybie Edytuj. **Resetuj widok** przywraca też początkowe przypięcia.
@@ -45,22 +45,22 @@ To, które sekcje widać, zależy od trybu czatu. Sekcję **Impersonate** opisuj
 - Konfiguracja czatu: stosuje lub zapisuje zestaw ustawień czatu. Na komputerze znajduje się w trybie **Edytuj**. Zobacz [Konfiguracje czatu](settings-profiles.md). (Conversation, Roleplay.)
 - **Search messages** (wyszukiwanie wiadomości): znajduje wiadomości po słowach albo po `#` i numerze wiadomości. Zakładki **Bookmarks** (zakładki) i **Trash** (kosz) pokazują wiadomości dodane do zakładek i usunięte. (Nie w trybie Game.)
 - **Nazwa czatu**: nazwa na liście czatów. Kliknij ją, aby ją zmienić. Nigdy nie trafia do modelu.
-- **Chat Branches** (gałęzie czatu): przełączanie, zmiana nazw, eksport i import gałęzi. Zobacz [Gałęzie czatu](branches.md).
+- **Gałęzie czatu**: przełączanie, zmiana nazw, eksport i import gałęzi. Zobacz [Gałęzie czatu](branches.md).
 - **Connection** (połączenie): model, który odpowiada w tym czacie. Opis niżej.
-- **Prompt Preset** (preset promptu): zapisana struktura promptu dla tego czatu. W grze zawiera też styl historii, przemoc, granice treści i wytyczne kategorii. Zobacz [Zmiana podczas gry](../game/getting-started.md#change-them-during-a-game).
-- **Advanced Parameters** (parametry zaawansowane): nadpisuje w tym czacie ustawienia generowania, takie jak temperatura. Zobacz [Parametry generowania](../prompts/generation-parameters.md).
+- **Preset promptu**: zapisana struktura promptu dla tego czatu. W grze zawiera też styl historii, przemoc, granice treści i wytyczne kategorii. Zobacz [Zmiana podczas gry](../game/getting-started.md#change-them-during-a-game).
+- **Parametry zaawansowane**: nadpisuje w tym czacie ustawienia generowania, takie jak temperatura. Zobacz [Parametry generowania](../prompts/generation-parameters.md).
 - **Persona**: postać, w którą się wcielasz. Zobacz [Wybór persony w czacie](../characters/choosing-your-persona.md). (Conversation, Roleplay.)
 - **Characters** (postacie): postacie w czacie. (Conversation, Roleplay.)
 - **Garderoba**: strój i Forma, które każda postać oraz twoja persona noszą w tym czacie. Menu każdego elementu pokazuje jego opis. Gdy nie wybrano stroju, noszony jest domyślny strój karty, a menu pokazuje **Domyślny (nazwa)**; **Brak** go zdejmuje. Forma z własnym tekstem też zdejmuje domyślny strój. Domyślny strój jest też na liście pod własną nazwą: wybranie go w ten sposób zakłada go jako pełny strój na dowolną Formę, z przypomnieniem po historii czatu. Przycisk rozwijania obok noszonego elementu pokazuje go w całości, a **Edytuj w karcie** otwiera kartę na tym elemencie. Zobacz [Ubieranie postaci za pomocą garderoby](../characters/creating-and-editing-characters.md#dress-a-character-with-the-wardrobe). (Widoczne tylko wtedy, gdy karta w czacie ma garderobę.)
 - **Ruleset** (zestaw zasad): rozgrywa czat według zestawu zasad stołowych, z rzutami kośćmi i testami umiejętności oraz arkuszami postaci. Zobacz [Roleplay: gra z zestawem zasad](../roleplay/rulesets.md). (Roleplay.)
 - **Party** (drużyna): zastępuje sekcje **Persona** i **Characters**, łącząc je w jednym miejscu. (Game.)
-- **Group Chat** (czat grupowy): kto zabiera głos w grupie. Zobacz [Czaty grupowe](group-chats.md). (Czaty z więcej niż jedną postacią.)
-- **Scoped Regex Scripts**: osobne dla każdego czatu ustawienie skryptów regex należących do postaci. Zobacz [Skrypty regex](../extending/regex-scripts.md#the-per-chat-scoped-regex-scripts-setting). (Widoczne tylko wtedy, gdy postać w czacie ma przypisane skrypty.)
-- **Chat Variables** (zmienne czatu): nazwany tekst, którego używasz ponownie przez `{{name}}`. Opis niżej.
-- **Connected Chats** (połączone czaty): łączy czat z innym czatem. Zobacz [Łączenie czatu Conversation z czatem Roleplay lub Game](connected-chats.md).
+- **Czat grupowy**: kto zabiera głos w grupie. Zobacz [Czaty grupowe](group-chats.md). (Czaty z więcej niż jedną postacią.)
+- **Skrypty regex z zakresem**: osobne dla każdego czatu ustawienie skryptów regex należących do postaci. Zobacz [Skrypty regex](../extending/regex-scripts.md#the-per-chat-scoped-regex-scripts-setting). (Widoczne tylko wtedy, gdy postać w czacie ma przypisane skrypty.)
+- **Zmienne czatu**: nazwany tekst, którego używasz ponownie przez `{{name}}`. Opis niżej.
+- **Połączone czaty**: łączy czat z innym czatem. Zobacz [Łączenie czatu Conversation z czatem Roleplay lub Game](connected-chats.md).
 - **Lorebooks** (lorebooki): podpina informacje o świecie. Zobacz [Lorebooki – przegląd](../lorebooks/overview.md).
 - **Chat Summary** (podsumowanie czatu): przeglądanie i tworzenie podsumowań. Zobacz [Memory Recall i podsumowania czatu](../agents/memory.md#chat-summary-roleplay). (Tam, gdzie działają podsumowania.)
-- **Active Context** (aktywny kontekst): pokazuje lorebooki i kontekst aktywne w tym czacie. Zobacz [Limity tokenów i rekurencja w lorebookach](../lorebooks/token-budgets.md#seeing-skipped-entries-in-active-context).
+- **Aktywny kontekst**: pokazuje lorebooki i kontekst aktywne w tym czacie. Zobacz [Limity tokenów i rekurencja w lorebookach](../lorebooks/token-budgets.md#seeing-skipped-entries-in-active-context).
 - **Agents** (agenci): włącza pomocników. Zobacz [Agenci: pomocnicy AI w czatach](../agents/agents-overview.md).
 - **Agent activity** (aktywność agentów): pokazuje, co zrobili agenci. Pozwala ponownie uruchomić trackery, ponowić lub zatrzymać agentów i wyczyścić trackery. Zobacz [Agent activity](../roleplay/getting-started.md#agent-activity). (Roleplay, z włączonymi agentami lub funkcją Advanced Memory.)
 - **Author's Notes** (notatki autora): notatka, którą model czyta w każdej turze. Zobacz [Author's Notes](../roleplay/getting-started.md#authors-notes). (Roleplay.)
@@ -69,10 +69,11 @@ To, które sekcje widać, zależy od trybu czatu. Sekcję **Impersonate** opisuj
 - **Widgets** (widgety): to, które widgety paska HUD są widoczne w grze. (Game.)
 - **Impersonate**: ustawienia komendy `/impersonate`. (Roleplay.)
 - **Memory Recall**: pamięta wcześniejsze części czatu. Zobacz [Memory Recall i podsumowania czatu](../agents/memory.md). (Niedostępne w wersji Lite.)
-- **Function Calling** (wywoływanie funkcji): pozwala modelowi używać w tym czacie narzędzi (funkcji).
+- **Wywoływanie funkcji**: pozwala modelowi używać w tym czacie narzędzi (funkcji).
 - **Translation** (tłumaczenie): automatyczne tłumaczenie wiadomości. Zobacz [Tłumaczenie wiadomości](../integrations/message-translation.md).
+- **Zużycie**: tokeny zużyte przez ten czat oraz koszt, jeśli usługa go podaje. Zobacz [Sprawdzanie zużycia czatu](#see-what-a-chat-used).
 
-Czaty Conversation mają też sekcje Autonomous Messaging (postacie piszą do ciebie pierwsze), Commands (działania, które postacie podejmują same) oraz sekcje notatek. Opisuje je przewodnik [Tryb Conversation: pierwsze kroki](../conversation/getting-started.md).
+Czaty Conversation mają też sekcje Autonomiczne wiadomości (postacie piszą do ciebie pierwsze), Commands (działania, które postacie podejmują same) oraz sekcje notatek. Opisuje je przewodnik [Tryb Conversation: pierwsze kroki](../conversation/getting-started.md).
 
 ## Wybór modelu dla czatu
 
@@ -84,6 +85,23 @@ Sekcja **Connection** wybiera model, który odpowiada w tym czacie. Wybór zmien
 4. Wybierz model. To samo okno wyboru otwiera przycisk modelu w polu wiadomości. Bieżący model zostaje na górze, a pod nim są ostatnio używane modele i modele oznaczone gwiazdką, zgrupowane według kont. Przeszukuj modele i konta albo użyj przycisku **Browse** (przeglądanie), aby otworzyć katalog jednego konta.
 
 **Tak samo jak Main** usuwa własny wybór czatu, więc czat zmienia model, gdy zmieniasz model Main. **Shuffle** (losowanie) wybiera inny model z twojej puli Shuffle przy każdej odpowiedzi. Zobacz [Funkcja Shuffle](../connections/organizing-connections.md#shuffle). Jeśli konto wymaga klucza albo jest wyłączone, jego model prowadzi do działania naprawczego. Jak dodać konto, opisuje przewodnik [Łączenie z dostawcą AI](../connections/connecting-to-a-provider.md).
+
+## Sprawdzanie zużycia czatu
+
+Sekcja **Zużycie** na końcu ustawień czatu sumuje tokeny zużyte przez ten czat. Token to mały kawałek tekstu, około trzech czwartych słowa, według którego większość usług nalicza opłaty. Wyszukaj "tokeny", "koszt" lub "zużycie", żeby do niej przejść.
+
+| Wiersz | Co zlicza |
+| --- | --- |
+| **Nowe dane wejściowe** | Tokeny promptu odczytane przez usługę po raz pierwszy, w tym tokeny zapisane przez nią w pamięci podręcznej promptów. |
+| **Dane wejściowe z pamięci podręcznej** | Tokeny promptu odczytane z pamięci podręcznej promptów usługi. Zwykle kosztują mniej. |
+| **Dane wyjściowe** | Tokeny odpowiedzi, w tym ukryty tok rozumowania. |
+| **Agenci** | Tokeny zużyte w tym czacie przez agentów i planer narzędzi trybu Game. |
+| **Łącznie** | Wszystkie powyższe wraz z liczbą zliczonych odpowiedzi. |
+| **Koszt** | Widoczny tylko wtedy, gdy usługa podała koszt wywołania, tak jak OpenRouter. |
+
+- Liczy się każda zapisana odpowiedź, w tym ponownie wygenerowane swipe'y, bo każda była płatnym żądaniem.
+- Liczniki opierają się na danych przekazanych przez usługę dla każdej odpowiedzi. Odpowiedź bez podanej liczby tokenów oraz usunięta wiadomość nie są liczone.
+- Marinara nigdy nie szacuje ceny. Gdy część wywołań podaje koszt, a inne nie (agenci nigdy go nie podają), uwaga pod pozycją **Koszt** informuje, że koszt obejmuje tylko wywołania, które go podały.
 
 ## Używanie zmiennych czatu
 
@@ -107,13 +125,15 @@ Konfiguracja czatu to zapisany zestaw ustawień czatu, który da się zastosowa�
 
 ## Przesuwanie, przypinanie i blokowanie okna
 
-Na komputerze ustawienia czatu zaczynają w trybie **Zadokowany** po prawej. Aby zmienić je w okno unoszące się nad czatem, kliknij **Edytuj** i wybierz **Pływający**. Zadokowany panel rozszerza się lub zwęża przy przeciąganiu jego lewej krawędzi; **Domyślna szerokość** ją resetuje. Zawartość pływającego okna dopasowuje się do jego rozmiaru, a okno otwiera się w zapisanym położeniu.
+Na komputerze ustawienia czatu zaczynają w trybie **Zadokowany** po prawej. Aby zmienić je w okno unoszące się nad czatem, kliknij **Edytuj** i wybierz **Pływający**. Zadokowany panel rozszerza się lub zwęża przy przeciąganiu uchwytu na jego lewej krawędzi, tak jak Biblioteka. Ma tę samą szerokość co Biblioteka. Kliknij uchwyt dwukrotnie albo kliknij **Domyślna szerokość** w trybie **Edytuj**, żeby ją zresetować. Zawartość pływającego okna dopasowuje się do jego rozmiaru, a okno otwiera się w zapisanym położeniu.
 
 - Przesuwanie: przeciągnij pasek tytułu. Możesz też zaznaczyć go klawiaturą i użyć klawiszy strzałek; z klawiszem <kbd>Shift</kbd> kroki są większe.
 - Zmiana rozmiaru: przeciągnij krawędź lub narożnik. Możesz też zaznaczyć klawiaturą uchwyt w prawym dolnym rogu i użyć strzałek.
-- Przypinanie: kliknij **Pin** (przypięcie). Przypięte okno zostaje otwarte po kliknięciu gdzie indziej i otwiera się ponownie po odświeżeniu strony. Nieprzypięte okno zamyka się po kliknięciu poza nim lub naciśnięciu <kbd>Esc</kbd>, chyba że piszesz albo korzystasz z otwartego menu.
-- Blokowanie: kliknij **Lock** (blokada). Okna nie da się przesunąć ani zmienić jego rozmiaru, a jego przycisk zostaje w miejscu. Nadal można je otworzyć.
+- Przypinanie: kliknij **⋯** na pasku tytułu, a potem **Przypnij okno**. Przypięte okno zostaje otwarte po kliknięciu gdzie indziej i otwiera się ponownie po odświeżeniu strony. Nieprzypięte okno zamyka się po kliknięciu poza nim lub naciśnięciu <kbd>Esc</kbd>, chyba że piszesz albo korzystasz z otwartego menu.
+- Blokowanie: kliknij **⋯**, a potem **Zablokuj okno**. Okna nie da się przesunąć ani zmienić jego rozmiaru, a jego przycisk zostaje w miejscu. Nadal można je otworzyć.
 - Zamykanie: kliknij **X**.
+
+Pasek tytułu okna zawiera tylko **⋯** i **X**. Pozostałe przyciski, takie jak **Resetuj widok**, są pozycjami w menu **⋯**, obok opcji dokowania, **Przypnij okno** i **Zablokuj okno**.
 
 Okna pozostają w obszarze czatu. Okno lub przycisk może stać obok pola wiadomości, ale nigdy go nie zasłania. Na telefonie panel Ustawienia czatu otwiera się jako panel na całą szerokość, który mieści się nad klawiaturą.
 
@@ -124,9 +144,9 @@ Te przyciski są na pasku tytułu.
 - **Help** (**?**) pokazuje etykiety objaśniające kontrolki czatu. Na telefonie najpierw zamyka panel Ustawienia czatu. Aby go ukryć, włącz **Ustawienia → Ogólne → Potwierdzenia i pomoc → Ukryj przycisk Pomoc czatu**.
 - **Resetuj widok** (okrągła strzałka) prosi o potwierdzenie, a potem przywraca początkowy układ tego czatu: wydzielone sekcje wracają na miejsce, a rozmiary, położenia, przypięcia i blokady okien wracają do stanu początkowego.
 - **Favorite layout** (ulubiony układ, gwiazdka) zapisuje to rozmieszczenie dla nowych czatów. Zobacz [Wybieranie układu dla nowych czatów](#choosing-a-layout-for-new-chats).
-- **Tracker Panel** (panel trackerów, kość) włącza lub wyłącza panel w czacie Roleplay korzystającym z agentów lub funkcji Advanced Memory. Na komputerze panel otwiera się obok czatu. Na telefonie lub tablecie otwiera go przesuwany przycisk. Zmienia też ustawienie Tracker Panel w **Ustawienia → Roleplay → Panel trackerów**.
+- **Panel trackerów** (kość) włącza lub wyłącza panel w czacie Roleplay korzystającym z agentów lub funkcji Advanced Memory. Jest na pasku tytułu niezależnie od tego, czy ustawienia czatu są zadokowane, czy pływające. Przełącznik **Panel trackerów** w widoku **Szybki dostęp** (obok **Agenci** i **Tłumacz**) oraz pozycja **Panel trackerów** w **Agenci → Sterowanie trackerami** to ten sam przełącznik. Znajdziesz go, wpisując "tracker" w polu **Znajdź ustawienie** lub w **Ctrl+K**. Na komputerze panel otwiera się obok czatu (nad krawędzią czatu na iPadzie trzymanym poziomo). Na telefonie lub tablecie trzymanym pionowo otwiera go pasek sceny pod górnym paskiem. Zmienia też ustawienie Panel trackerów w **Ustawienia → Roleplay → Panel trackerów**.
 
-Gdy Tracker Panel nie jest widoczny, trackery na komputerze korzystają z [okna Trackers](../roleplay/hud-and-trackers.md#the-trackers-window). Jeśli obok wiadomości jest mało miejsca, okno zaczyna jako mały przycisk **Trackers**. Użyj kości, aby znów pokazać Tracker Panel.
+Gdy panel trackerów nie jest widoczny, trackery na komputerze korzystają z [okna Trackers](../roleplay/hud-and-trackers.md#the-trackers-window). Jeśli obok wiadomości jest mało miejsca, okno zaczyna jako mały przycisk **Trackers**. Użyj kości, aby znów pokazać panel trackerów.
 
 ## Wydzielanie sekcji do osobnego okna
 
@@ -139,6 +159,23 @@ Wydziel sekcję, aby dostała własne okno.
 **X** zmniejsza sekcję do małego przycisku z jej ikoną. Przeciągnij przycisk w wybrane miejsce i kliknij go, aby ponownie otworzyć okno. Trackery wydziela się z okna Trackers tak samo, a ich przycisk powrotu to **Put back in Trackers** (przeniesienie do Trackers).
 
 Na telefonie wydzielenie zamyka panel Ustawienia czatu i dodaje sekcję do menu **Chat tools** (narzędzia czatu) z trzema kropkami. Dotknij kropek, a potem okrągłej ikony sekcji. Dotknij **Przywróć w: Ustawienia czatu**, aby ją przywrócić.
+
+## Dokowanie okien obok czatu
+
+Na komputerze lub iPadzie trzymanym poziomo okno można zadokować w kolumnie obok czatu zamiast wyświetlać je nad nim. Czat zwęża się, żeby zrobić miejsce, a pasek boczny Czaty | Biblioteka pozostaje na swoim miejscu. Dokować można wydzielone sekcje, okno trackerów i pojedyncze trackery oraz okna sterowania.
+
+- Dokowanie okna: kliknij **⋯** na pasku tytułu, a potem **Zadokuj po lewej** lub **Zadokuj po prawej**. Możesz też przeciągnąć okno za pasek tytułu do lewej lub prawej krawędzi czatu albo nad pasek boczny. Podświetlony obszar pokazuje, gdzie trafi okno.
+- Układanie lub grupowanie okien: przeciągnij okno nad zadokowane okno. Upuść je na górną lub dolną część zadokowanego okna, żeby umieścić je nad nim lub pod nim, albo na środek, żeby dodać je jako zakładkę. Jego menu **⋯** zawiera też opcje **Umieść pod** i **Dodaj jako zakładkę obok** dla każdego zadokowanego okna.
+- Przełączanie zakładek: kliknij zakładkę. Każda ma ikonę i nazwę swojego okna. Gdy w wierszu brakuje miejsca, zakładki poza otwartą pokazują tylko ikonę (najedź na nią, żeby zobaczyć nazwę). Gdy nawet ikony się nie mieszczą, wiersz zachowuje otwartą zakładkę i przycisk z liczbą: kliknij go, żeby zobaczyć listę wszystkich zakładek w tym oknie.
+- Zmiana rozmiaru: przeciągnij krawędź kolumny w stronę czatu, żeby ją poszerzyć, albo linię między dwoma oknami ustawionymi jedno nad drugim, żeby podzielić ich wysokość. Możesz też zaznaczyć krawędź klawiaturą i użyć strzałek.
+- Oddokowanie: kliknij zakładkę dwukrotnie, przeciągnij ją poza obszar dokowania albo wybierz **Zmień z powrotem w okno** z jej menu **⋯**.
+- Cofanie: naciśnij <kbd>Ctrl</kbd>+<kbd>Z</kbd> (<kbd>⌘</kbd>+<kbd>Z</kbd> na Macu), gdy nie piszesz, albo kliknij **Cofnij** w wyświetlonym komunikacie. <kbd>Esc</kbd> podczas przeciągania pozostawia okno w poprzednim miejscu.
+
+Po każdej stronie mieszczą się najwyżej trzy kolumny. Czat zawsze zachowuje co najmniej 480 pikseli na ekranach o szerokości co najmniej 1280 pikseli (352 piksele na mniejszych). Gdy nowa kolumna się nie mieści, okno trafia pod najbliższe zadokowane okno, o czym informuje komunikat. Gdy okno aplikacji się zwęża, kolumny łączą się z sąsiednimi. Wracają, gdy znów jest miejsce.
+
+Na ekranie dotykowym przytrzymaj zakładkę przez chwilę, zanim zaczniesz ją przeciągać, dzięki czemu szybkie przesunięcie nadal przewija zakładki. Przytrzymaj ją nieco dłużej, żeby otworzyć jej menu. Na ultraszerokich ekranach kolumny są tuż obok czatu, zamiast przy odległych krawędziach ekranu.
+
+Zadokowane ustawienia czatu dostają własną kolumnę po prawej, gdy obok czatu jest na nią miejsce. W przeciwnym razie są dokowane jako panel przy prawej krawędzi, tak jak wcześniej. Układ dokowania zapisuje się na tym urządzeniu. Zadokowane okna zachowują twój styl widgetów czatu, taki jak Dottore lub Professor Mari: zakładki znajdują się wewnątrz ramki okna, z jego kolorami i czcionką. Przyciski zadokowanego okna są w menu **⋯** na końcu wiersza zakładek. Telefony i tablety trzymane pionowo nie obsługują dokowania; ich okna otwierają się jako panele na całą szerokość.
 
 ## Menu Chat tools na telefonie
 
@@ -166,13 +203,13 @@ Gwiazdka obok **Resetuj widok** sprawia, że bieżące rozmieszczenie staje się
 
 1. Rozmieść okna i przyciski. Umieść narzędzia w panelu Ustawienia czatu lub wydziel je do osobnych okien.
 2. Ukryj wskazówki dotyczące układu, jeśli mają być ukryte również w nowych czatach.
-3. Kliknij gwiazdkę. Wypełnia się, gdy bieżący układ, wskazówki i tryb Scoped Regex Scripts odpowiadają zapisanemu ulubionemu układowi.
+3. Kliknij gwiazdkę. Wypełnia się, gdy bieżący układ, wskazówki i tryb Skrypty regex z zakresem odpowiadają zapisanemu ulubionemu układowi.
 
-Ulubiony układ zapisuje położenia, rozmiary, przypięcia, blokady, narzędzia wydzielone lub umieszczone w Chat Settings, wybór dotyczący wskazówek oraz tryb [Scoped Regex Scripts](../extending/regex-scripts.md#the-per-chat-scoped-regex-scripts-setting) czatu. Czat z opcją **Use preset default** (użyj ustawienia domyślnego presetu) nie zapisuje trybu, więc nowe czaty przejmują go ze swojego presetu promptu. Postacie, model, ustawienia AI i wiadomości pozostają przypisane do czatu.
+Ulubiony układ zapisuje położenia, rozmiary, przypięcia, blokady, narzędzia wydzielone lub umieszczone w Chat Settings, wybór dotyczący wskazówek oraz tryb [Skrypty regex z zakresem](../extending/regex-scripts.md#the-per-chat-scoped-regex-scripts-setting) czatu. Czat z opcją **Use preset default** (użyj ustawienia domyślnego presetu) nie zapisuje trybu, więc nowe czaty przejmują go ze swojego presetu promptu. Postacie, model, ustawienia AI i wiadomości pozostają przypisane do czatu.
 
 Aby zastąpić ulubiony układ, zmień rozmieszczenie i ponownie kliknij gwiazdkę. Aby przestać z niego korzystać, kliknij wypełnioną gwiazdkę. Dotyczy to tylko czatów utworzonych później.
 
-Zastosowana konfiguracja czatu z własnym zapisanym układem ma pierwszeństwo przed ulubionym układem. Konfiguracja czatu bez zapisanego układu pozostawia ulubione rozmieszczenie bez zmian. Konfiguracje czatu nadal stosują własne ustawienie wskazówek i własny tryb Scoped Regex Scripts. Zobacz [Konfiguracje czatu](settings-profiles.md#favorite-window-layouts).
+Zastosowana konfiguracja czatu z własnym zapisanym układem ma pierwszeństwo przed ulubionym układem. Konfiguracja czatu bez zapisanego układu pozostawia ulubione rozmieszczenie bez zmian. Konfiguracje czatu nadal stosują własne ustawienie wskazówek i własny tryb Skrypty regex z zakresem. Zobacz [Konfiguracje czatu](settings-profiles.md#favorite-window-layouts).
 
 Po aktualizacji ze starszej wersji dotychczasowy układ przycisków narzędzi jest już oznaczony gwiazdką we wszystkich trzech trybach, dopóki go nie zastąpisz lub nie usuniesz. Nowa instalacja ma narzędzia wewnątrz panelu Ustawienia czatu i nie ma ulubionego układu.
 

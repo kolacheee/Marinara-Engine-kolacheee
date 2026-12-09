@@ -7,16 +7,16 @@ Generierungsparameter sind die Einstellungen, die steuern, wie das Modell jede A
 | Was | Wo |
 | --- | --- |
 | Startwerte für ein Preset | **Presets**, ein Preset öffnen, Tab **Parameters** (Parameter) |
-| Werte, die in einem Konto gespeichert sind | **Connections** (Verbindungen), das Konto öffnen, Bereich **Chat defaults** (Chat-Standardwerte) |
+| Werte, die in einem Modell gespeichert sind | **Bibliothek → Verbindungen**, das Modell öffnen, Bereich **Standard-Chatparameter**, dann **Eigene Standardwerte für diese Verbindung verwenden** einschalten |
 | Überschreibungen für einen Chat | **Chat-Einstellungen**, Bereich **Erweiterte Parameter** |
 
-Presets legen keine Kontext- oder Ausgabe-Token-Limits fest. Das Kontextfenster stellst du unter **Connections** ein, Ausgabelimits unter **Connections** oder **Advanced Parameters**. Ältere Preset-Dateien werden weiterhin geladen, ihre gespeicherten Token-Limits aber ignoriert. Das integrierte **Marinara's Universal Preset** steuert keine Generierungsparameter bei.
+Presets legen keine Kontext- oder Ausgabe-Token-Limits fest. Das Kontextfenster stellst du unter **Connections** ein, Ausgabelimits unter **Connections** oder **Erweiterte Parameter**. Ältere Preset-Dateien werden weiterhin geladen, ihre gespeicherten Token-Limits aber ignoriert. Das integrierte **Marinara's Universal Preset** steuert keine Generierungsparameter bei.
 
 So überschreibst du Parameter für einen einzelnen Chat:
 
 1. Öffne den Chat.
 2. Öffne **Chat-Einstellungen**.
-3. Such **Advanced Parameters** und klick darauf, um den Bereich aufzuklappen.
+3. Such **Erweiterte Parameter** und klick darauf, um den Bereich aufzuklappen.
 4. Such den Parameter, zum Beispiel **Temperature**, und gib einen neuen Wert ein.
 5. Prüf den kleinen Schalter neben seinem Namen. Ist er aus, schalte ihn ein. Ein Parameter mit ausgeschaltetem Schalter wird nicht gesendet, deine Änderung bewirkt dann also nichts (siehe [Der Send-Schalter](#the-send-switch)).
 
@@ -69,25 +69,25 @@ Jeder numerische Parameter hat neben seinem Namen einen kleinen Schalter, ebenso
 
 Nutz ihn, wenn ein Dienst meldet, dass sich zwei Einstellungen nicht zusammen verwenden lassen (schalte eine ab), oder wenn eine Fehlermeldung sagt, dass ein Parameter nicht akzeptiert wird (schalte ihn ab) oder zwingend nötig ist (schalte ihn ein).
 
-Solange du einen Schalter nicht änderst, folgt der Chat den Schaltern seines Kontos und Presets. Eine Zahl, die du im Bereich **Erweiterte Parameter** des Chats setzt (Temperatur, maximale Ausgabe-Tokens, Top P, Top K, Min P, Häufigkeit, Anwesenheit), wird auch dann gesendet, wenn der entsprechende Schalter des Modells aus ist. Sie wird weiterhin gesendet, wenn du den Chat auf ein anderes Modell umstellst. Um das zu beenden, schalte den Schalter im Chat aus. Ein Konto ohne gespeicherte Standardwerte sendet jede Einstellung, die sein Modell annimmt: **Temperatur**, **Top P**, **Maximale Ausgabe-Tokens** und **Reasoning-Aufwand**, außerdem **Top K**, **Min P**, **Häufigkeit** und **Anwesenheit**, sofern sie nicht 0 sind. Schaltest du **Eigene Standardwerte für diese Verbindung verwenden** bei einem Modell ohne gespeicherte Standardwerte ein, sind anfangs alle Send-Schalter aus. Dadurch ändert sich an den gesendeten Werten erst etwas, wenn du eine Einstellung einschaltest.
+Solange du einen Schalter nicht änderst, folgt der Chat den Schaltern seines Kontos und Presets. Eine Zahl, die du im Bereich **Erweiterte Parameter** des Chats setzt (Temperatur, maximale Ausgabe-Tokens, Top P, Top K, Min P, Häufigkeit, Anwesenheit), wird auch dann gesendet, wenn der entsprechende Schalter des Modells aus ist. Sie wird weiterhin gesendet, wenn du den Chat auf ein anderes Modell umstellst. Um das zu beenden, schalte den Schalter im Chat aus. Ein Konto ohne gespeicherte Standardwerte sendet jede Einstellung, die sein Modell annimmt: **Temperatur**, **Top P**, **Maximale Ausgabe-Tokens** und **Reasoning-Aufwand**, außerdem **Top K**, **Min P**, **Häufigkeit** und **Anwesenheit**, sofern sie nicht 0 sind. Schaltest du **Eigene Standardwerte für diese Verbindung verwenden** bei einem Modell ohne gespeicherte Standardwerte ein, übernimmt jede Einstellung ihren aktuellen Sendezustand: Der Send-Schalter ist mit dem verwendeten Wert an oder bleibt aus. Dadurch ändert sich an den gesendeten Werten erst etwas, wenn du eine Einstellung änderst.
 
-Die Zeile für den wirksamen Wert („Verwendet: 0,95 · aus Preset“) richtet sich danach, was tatsächlich gesendet wird, und nennt die Quelle des Wertes: das Preset, das Konto (Verbindung), diesen Chat oder den integrierten Standardwert. Sie erscheint auf jedem Gerät, auch auf den Seiten der Chat-Einstellungen auf Handy oder Tablet. Ein eigener Endpunkt auf deinem Server erhält beispielsweise nur für wenige Modellfamilien eine Reasoning-Stufe. Bei anderen Modellen steht deshalb **nicht gesendet** (**Aus** wird weiterhin gesendet, siehe [Ein lokales oder selbst gehostetes Modell verbinden](../connections/local-self-hosted.md#thinking-models)).
+Die Zeile **Verwendet** („Verwendet: 0,95 · aus Preset“) richtet sich danach, was tatsächlich gesendet wird, und nennt die Quelle des Wertes: das Preset, das Konto (Verbindung), diesen Chat oder den integrierten Standardwert. Sie erscheint auf jedem Gerät, auch auf den Seiten der Chat-Einstellungen auf Handy oder Tablet. Ein eigener Endpunkt auf deinem Server erhält beispielsweise nur für wenige Modellfamilien eine Reasoning-Stufe. Bei anderen Modellen steht deshalb **nicht gesendet** (**Aus** wird weiterhin gesendet, siehe [Ein lokales oder selbst gehostetes Modell verbinden](../connections/local-self-hosted.md#thinking-models)).
 
 ## Standardwerte
 
-Das sind die Werte, die der Editor anzeigt, nicht immer die, die gesendet werden. Ohne Preset beginnt die Generierung mit 4.096 Ausgabe-Tokens, bevor Konto- und Chat-Überschreibungen greifen. Eine aktive Szene kann 8.192 verwenden. Die Zeile **Verwendet** zeigt den aufgelösten Wert. „Gesendet“ bezieht sich unten auf ein Konto ohne gespeicherte Standardwerte (siehe [Der Send-Schalter](#the-send-switch)).
+Das sind die Werte, die der Editor anzeigt, nicht immer die, die gesendet werden. Ohne Preset beginnt die Generierung mit 4.096 Ausgabe-Tokens, bevor Modell- und Chat-Überschreibungen greifen. Eine aktive Szene kann 8.192 verwenden. Die Zeile **Verwendet** zeigt den aufgelösten Wert. „Gesendet“ bezieht sich unten auf ein Konto ohne gespeicherte Standardwerte (siehe [Der Send-Schalter](#the-send-switch)).
 
 | Parameter | Startwert | Gesendet |
 | --- | --- | --- |
 | Temperatur | 1 | Ja |
-| Max Output Tokens | 4.096 in Conversation, 8.192 in Roleplay; keine Überschreibung durch Game | Ja |
+| Max Output Tokens | 4.096, auch auf der Roleplay-Einrichtungsseite und unter **Standard-Chatparameter** eines Modells | Ja: 4.096, sofern ein Modell oder Chat keinen anderen Wert speichert |
 | Top P | 1 | Ja |
 | Top K | 0 (aus) | Nur wenn nicht 0 |
 | Min P | 0 (aus) | Nur wenn nicht 0, und nur an das integrierte Modell und eigene Endpunkte |
 | Häufigkeit | 0 | Nur wenn nicht 0 |
 | Anwesenheit | 0 | Nur wenn nicht 0 |
 | Reasoning-Aufwand | Maximum, angezeigt als höchste vom Modell unterstützte Stufe (oft **Hoch**) | Wenn das Modell die Einstellung annimmt |
-| Ausführlichkeit | Hoch | Wenn das Modell die Einstellung annimmt |
+| Ausführlichkeit | Hoch | Wenn das Modell die Einstellung annimmt. Ein eigener oder selbst gehosteter Endpunkt erhält sie nur bei einer GPT-5- oder GPT-6-Modell-ID |
 
 Ein Wert bleibt im Feld sichtbar, auch wenn sein Send-Schalter aus ist. Gesendet wird er erst, wenn du den Schalter einschaltest.
 
@@ -114,7 +114,7 @@ Ein Wert bleibt im Feld sichtbar, auch wenn sein Send-Schalter aus ist. Gesendet
 
 ## Eigene Anfrageparameter
 
-Unter **Einstellungen → Erweitert → Eigene Anfrageparameter** fügst du numerische Einstellungen hinzu, für die Marinara kein Feld hat, etwa Top A oder einen Seed. Jede hat ein Feld **Name**, einen **Anfrageschlüssel** (den genauen Schlüssel, den der Dienst erwartet, etwa `top_a`), einen **Minimalwert** und einen **Maximalwert** sowie eine optionale Kurzinfo. Nach dem Hinzufügen erscheint sie im Bereich **Erweiterte Parameter** jedes Chats und den **Chat-Standardwerten** jedes Modells, mit einem anfangs ausgeschalteten Send-Schalter. Schlüssel, die Marinara bereits selbst sendet, etwa `temperature` oder `stop`, lassen sich nicht hinzufügen.
+Unter **Einstellungen → Erweitert → Eigene Anfrageparameter** fügst du numerische Einstellungen hinzu, für die Marinara kein Feld hat, etwa Top A oder einen Seed. Jede hat ein Feld **Name**, einen **Anfrageschlüssel** (den genauen Schlüssel, den der Dienst erwartet, etwa `top_a`), einen **Minimalwert** und einen **Maximalwert** sowie eine optionale Kurzinfo. Nach dem Hinzufügen erscheint sie im Bereich **Erweiterte Parameter** jedes Chats und im Abschnitt **Standard-Chatparameter** jedes Modells, mit einem anfangs ausgeschalteten Send-Schalter. Schlüssel, die Marinara bereits selbst sendet, etwa `temperature` oder `stop`, lassen sich nicht hinzufügen.
 
 Bei einem eigenen Endpunkt und einem Server auf deinem Rechner oder in deinem Netzwerk erscheint außerdem **Sampler für deinen eigenen Server**: Wiederholungsstrafe und ihr Bereich, DRY, XTC, Typical P, Mirostat und Glättungsfaktor. Jeder ist aus, bis du ihn einschaltest. Die Anfrageschlüssel findest du unter [Welche Sampler welchen Server erreichen](../connections/local-self-hosted.md#which-samplers-reach-which-server).
 
@@ -147,7 +147,7 @@ Das gilt überall, wo alte Nachrichten gekürzt werden:
 
 Nachteil: Direkt nach einem Schritt sieht die KI um bis zu diese Anzahl weniger alte Nachrichten, als hineinpassen würden. Advanced Memory Recall bemisst den Verlauf nach Szenen; dabei ist diese Einstellung verborgen.
 
-Wenn automatische Zusammenfassungen zusammengefasste Nachrichten ausblenden, setze **Kontextnachrichten begrenzen** mindestens auf: nach der Zusammenfassung behaltene Nachrichten plus zweimal **Alle** (zählt deine Nachrichten, insgesamt etwa doppelt so viele) plus Schrittgröße. Bei 10, 5 und 10 sind das 30. Ein kleineres Limit entfernt zwischen Zusammenfassungen Nachrichten und schreibt jedes Mal den Cache neu. Advanced Parameters zeigt die Zahl, wenn das Limit zu klein ist.
+Wenn automatische Zusammenfassungen zusammengefasste Nachrichten ausblenden, setze **Kontextnachrichten begrenzen** mindestens auf: nach der Zusammenfassung behaltene Nachrichten plus zweimal **Alle** (zählt deine Nachrichten, insgesamt etwa doppelt so viele) plus Schrittgröße. Bei 10, 5 und 10 sind das 30. Ein kleineres Limit entfernt zwischen Zusammenfassungen Nachrichten und schreibt jedes Mal den Cache neu. Der Bereich Erweiterte Parameter zeigt die Zahl, wenn das Limit zu klein ist.
 
 ## Frühere Reasoning-Blöcke ausschließen
 
@@ -159,7 +159,7 @@ Schaltest du sie aus, erscheint **Past reasoning blocks** (frühere Reasoning-Bl
 
 Mit **Image captioning** (Bildbeschreibung) beschreibt Marinara jedes angehängte Bild mithilfe eines anderen Modells in Worten, statt das Bild selbst zu senden. Nutz das bei Modellen, die keine Bilder sehen können. Standardmäßig ist die Option aus.
 
-1. Schalte in **Advanced Parameters** die Option **Image captioning** ein.
+1. Schalte in **Erweiterte Parameter** die Option **Image captioning** ein.
 2. Wähl im Dropdown-Menü **Captioning model** (Modell für die Bildbeschreibung) ein Modell.
 3. Optional kannst du den **Prompt für Bildbeschreibungen** bearbeiten, also die Anweisungen, die mit jedem Bild gesendet werden. Der Zurücksetzen-Button oder das Leeren des Feldes stellt den engineweiten Prompt für „Bilder lesen“ wieder her. Der Prompt wird nur für diesen Chat gespeichert, und **Als Verbindungsstandard speichern** kopiert ihn nicht.
 
@@ -189,30 +189,30 @@ Ganz unten in **Erweiterte Parameter** schreibt **Als Verbindungsstandard speich
 Marinara löst jeden Parameter über diese Liste auf. Spätere Punkte überschreiben frühere.
 
 1. Die **Parameters** des Presets oder die eingebauten Standardwerte, wenn kein Preset genutzt wird. Die Ausgabe beginnt bei 4.096 Tokens, weil Presets keine Ausgabelimits setzen können. In Roleplay hat die Preset-Überschreibung eines Kontos Vorrang vor dem im Chat gewählten Preset.
-2. Die **Chat defaults** des Kontos.
-3. Die **Advanced Parameters** dieses Chats.
+2. Die **Standard-Chatparameter** des Modells.
+3. Der Bereich **Erweiterte Parameter** dieses Chats.
 4. Modusregeln. Ein aktiver Szenen-Chat setzt die Ausgabe auf 8.192, Reasoning auf **Maximum** und Verbosity auf **High**. Game nutzt die gespeicherten Konto- und Chat-Parameter, ohne Sampling, Reasoning oder eine Mindestgröße für die Ausgabe zu erzwingen.
 5. Ausgabelimits. Game wendet das bekannte Ausgabelimit des Modells an, und **Maximale Ausgabe-Tokens (Obergrenze)** des Kontos begrenzt Anfragen in jedem Modus. Der verfügbare Kontext kann das Budget weiter verringern.
 
-Die Zeile **Effective** neben einem Parameter zeigt den Wert, der sich durchsetzt, und aus welcher Schicht er stammt, zum Beispiel **Effective: 16384 · this chat** oder **Effective: 4096 · output token cap**, wenn ein Limit des Kontos greift. Ein ausgeschalteter Send-Schalter erscheint als **not sent**. Dienste können trotzdem Parameter verlangen oder nicht unterstützte Werte anpassen. Custom Parameters und die Anpassung an den Kontext können die endgültige Anfrage verändern. Das Zurücksetzen der Chat-Parameter entfernt nur die Überschreibung dieses Chats (Punkt 3). Der Wert kommt dann aus den **Chat defaults** des Kontos, falls gesetzt, sonst aus dem Preset. Modusregeln und Ausgabelimits (Punkte 4 und 5) gelten danach weiterhin.
+Die Zeile **Verwendet** neben einem Parameter zeigt den Wert, der sich durchsetzt, und aus welcher Schicht er stammt, zum Beispiel **Verwendet: 16384 · dieser Chat** oder **Verwendet: 4096 · Obergrenze für Ausgabe-Tokens**, wenn ein Limit des Modells greift. Ein ausgeschalteter Send-Schalter erscheint als **not sent**. Dienste können trotzdem Parameter verlangen oder nicht unterstützte Werte anpassen. Custom Parameters und die Anpassung an den Kontext können die endgültige Anfrage verändern. Das Zurücksetzen der Chat-Parameter entfernt nur die Überschreibung dieses Chats (Punkt 3). Der Wert kommt dann aus dem Abschnitt **Standard-Chatparameter** des Modells, falls gesetzt, sonst aus dem Preset. Modusregeln und Ausgabelimits (Punkte 4 und 5) gelten danach weiterhin.
 
 ## Parameter für Agenten
 
-Agentenaufrufe nutzen die **Chat defaults**, die in dem Konto gespeichert sind, über das sie laufen: im eigenen Konto des Agenten oder im Konto des Chats, wenn der Agent keines hat. Send-Schalter und Modellgrenzen gelten wie bei einer Chat-Antwort. Die folgenden Regeln erklären, wann Agenten den Bereich **Erweiterte Parameter** eines Chats nutzen.
+Agentenaufrufe nutzen die **Standard-Chatparameter**, die in dem Modell gespeichert sind, über das sie laufen: im eigenen Konto des Agenten oder im Konto des Chats, wenn der Agent keines hat. Send-Schalter und Modellgrenzen gelten wie bei einer Chat-Antwort. Die folgenden Regeln erklären, wann Agenten den Bereich **Erweiterte Parameter** eines Chats nutzen.
 
 In Roleplay gelten der **Reasoning-Aufwand** eines Chats und sein Send-Schalter auch für das **Prompt-Modell** von Illustrator. Automatische Illustrationen, Erzählerbefehle und manuelle Illustrationen verwenden diese Chat-Einstellung, wenn du sie festlegst. Das Ausweichmodell nutzt seinen eigenen gespeicherten Denkaufwand, falls es einen hat.
 
 - **An Agenten gesendet:** Temperature, Top P, Top K, Frequency, Presence, Reasoning Effort, Verbosity, Service Tier, Custom Parameters, eigene Header und die zusätzlichen Parameter, die du unter **Einstellungen**, dann **Erweitert**, dann **Eigene Anfrageparameter** hinzufügst, etwa Top A oder einen Seed. Ein Parameter mit ausgeschaltetem Send-Schalter wird nicht gesendet.
 - **Nicht an Agenten gesendet:** Max Output Tokens, Stoppsequenzen, Prefills, Thinking Tags und andere Einstellungen für das Promptformat. Jeder Agent behält seinen eigenen Wert für **Max Output Tokens**.
 - **Temperature:** Ein Agent nutzt die Temperatur des Kontos oder 0,7, wenn keine gespeichert ist. Beholder nutzt immer 0, und der Prompt-Autor von Illustrator nutzt seinen eigenen Wert. Während einer Chat-Antwort übernehmen Agenten auf dem Konto des Chats die Temperatur und die Send-Schalter, die der Chat ermittelt hat. Wiederholungen nutzen die gespeicherten Werte des Kontos.
-- **Reasoning-Aufwand:** Eine gewählte Stufe oder **Aus** gilt für jeden Agenten auf diesem Konto, dessen Modell sie annimmt, sobald der Send-Schalter an ist. **Eigene Standardwerte für diese Verbindung verwenden** lässt diesen Schalter anfangs aus. Eine hohe Stufe macht Agenten langsamer und teurer. Wähl deshalb eine niedrigere Stufe oder lass den Schalter aus, damit sie weniger nachdenken. Ist keine Stufe gespeichert, fordern Agenten, die in JSON antworten, ausgeschaltetes Denken an, und andere Agenten belassen den Standard des Modells. Bei Gemini 4 Argon und Carbon lässt sich das Denken nicht abschalten, deshalb senden ihre Agenten bei Google AI Studio und Vertex stattdessen **Mittel**, und die Agenten von Gemini 4 Hydrogen und Neon senden **Hoch**.
+- **Reasoning-Aufwand:** Eine gewählte Stufe oder **Aus** gilt für jeden Agenten auf diesem Konto, dessen Modell sie annimmt, sobald der Send-Schalter an ist. **Eigene Standardwerte für diese Verbindung verwenden** übernimmt für diesen Schalter den Zustand, mit dem die Einstellung gerade gesendet wird. Eine hohe Stufe macht Agenten langsamer und teurer. Wähl deshalb eine niedrigere Stufe oder lass den Schalter aus, damit sie weniger nachdenken. Ist keine Stufe gespeichert, fordern Agenten, die in JSON antworten, ausgeschaltetes Denken an, und andere Agenten belassen den Standard des Modells. Bei Gemini 4 Argon und Carbon lässt sich das Denken nicht abschalten, deshalb senden ihre Agenten bei Google AI Studio und Vertex stattdessen **Mittel**, und die Agenten von Gemini 4 Hydrogen und Neon senden **Hoch**.
 - **Platz zum Nachdenken:** Speichert das Konto einen Reasoning Effort, oder läuft der Agent auf Gemini 4 Argon, Carbon, Hydrogen oder Neon, gibt Marinara zusätzlich zu **Max Output Tokens** des Agenten Platz zum Nachdenken – innerhalb der Ausgabegrenze des Kontos, des Modelllimits und des freien Kontexts. Ein eigener Endpunkt bekommt diesen Platz auch dann, wenn er die Stufe nicht sendet.
 
 Installierte Agentenpakete folgen denselben Kontowerten. Ein Wert, den das Konto speichert und sendet, ersetzt die Vorgabe des Pakets; alles, was nicht gesetzt ist, behält die eigene Einstellung des Pakets. Sind **Reasoning Effort** oder **Max Output Tokens** im Konto ausgeschaltet, werden sie nicht gesendet, auch wenn das Paket sie anfordert. Temperature und Verbosity sind anfangs ausgeschaltet, daher bleibt bei ihnen der eigene Wert des Pakets.
 
 ## Manche Modelle ignorieren manche Parameter
 
-Nicht jedes Modell akzeptiert jeden Parameter. Weiß Marinara, dass ein Modell eine Einstellung ignoriert oder ablehnt, lässt es sie aus der Anfrage heraus und blendet ihr Bedienelement aus. So zeigen **Advanced Parameters** und **Chat defaults** eines Kontos nur, was das Modell tatsächlich erhält. Häufig ist das bei Reasoning-Modellen, die Sampling-Einstellungen wie Temperature verweigern. Beispielsweise akzeptieren Modelle von Gemini 3 und Gemini 4 weder **Temperature** noch **Top P**, **Top K**, **Frequency** oder **Presence**. Ein Modell, das Marinara nicht kennt, erhält bei einem Anbieter mit eingebauter Modellliste nur **Max Output Tokens** und Custom Parameters.
+Nicht jedes Modell akzeptiert jeden Parameter. Weiß Marinara, dass ein Modell eine Einstellung ignoriert oder ablehnt, lässt es sie aus der Anfrage heraus und blendet ihr Bedienelement aus. So zeigen **Erweiterte Parameter** und **Standard-Chatparameter** eines Modells nur, was das Modell tatsächlich erhält. Häufig ist das bei Reasoning-Modellen, die Sampling-Einstellungen wie Temperature verweigern. Beispielsweise akzeptieren Modelle von Gemini 3 und Gemini 4 weder **Temperature** noch **Top P**, **Top K**, **Frequency** oder **Presence**. Ein Modell, das Marinara nicht kennt, erhält bei einem Anbieter mit eingebauter Modellliste nur **Max Output Tokens** und Custom Parameters.
 
 Manche Dienste blockieren eine Einstellung auch dann, wenn das Modell selbst sie akzeptiert. OpenRouter listet auf, was jedes Modell annimmt, und Marinara blendet den Rest aus. Andere Dienste teilen das erst mit, indem sie eine Anfrage ablehnen. Nennt die Ablehnung eine dieser Einstellungen, sendet Marinara die Nachricht noch einmal ohne sie, damit die Antwort trotzdem ankommt. Für diesen Dienst und dieses Modell lässt Marinara die Einstellung ab dann weg. Ihr Bedienelement wird wie die anderen ausgeblendet. Marinara merkt sich das 30 Tage lang. Eine Einstellung, die du selbst unter Custom Parameters hinzufügst, wird immer so gesendet, wie du sie eingetragen hast.
 
@@ -221,7 +221,7 @@ Klick auf **Nicht unterstützte Parameter anzeigen**, um die ausgeblendeten Bedi
 Die Liste richtet sich nach dem Modell, das im Chat antworten wird:
 
 - Ein Chat mit eigenem Modell verwendet dieses Modell. Das gilt auch für ein Modell, das du nur für diesen Chat aus der Modellliste des Kontos auswählst.
-- Ein Chat ohne eigenes Modell antwortet mit deinem Main-Modell. Er zeigt deshalb dessen Einstellungen an, und Advanced Parameters weist darauf hin („Dieser Chat hat kein eigenes Modell und verwendet deshalb dein Main-Modell…“).
+- Ein Chat ohne eigenes Modell antwortet mit deinem Main-Modell. Er zeigt deshalb dessen Einstellungen an, und der Bereich Erweiterte Parameter weist darauf hin („Dieser Chat hat kein eigenes Modell und verwendet deshalb dein Main-Modell…“).
 - Ein Chat mit **Shuffle** zeigt alle Einstellungen, weil jede Antwort von einem anderen Modell kommen kann. Jedes Modell ignoriert die Einstellungen, die es nicht verwendet.
   Bei einem Auto-Routing-Modell, bei dem jedes Mal ein anderes Modell antworten kann, verhalten sich Parameter womöglich von Zug zu Zug unterschiedlich. Leg dich auf ein Modell fest, damit das Verhalten stabil bleibt.
 

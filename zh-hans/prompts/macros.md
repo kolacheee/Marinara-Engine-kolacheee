@@ -266,7 +266,7 @@ Outlet 宏可以用在 Conversation、Roleplay 或 Game Mode 的提示词小节�
 
 ### 聊天变量
 
-创建变量不一定要使用 `{{setvar}}`。在 **聊天设置** 面板的 **Chat Variables**(聊天变量) 部分，你可以直接输入名字和值，再把这个名字用在任何支持宏的地方，包括你自己的消息。添加 `char1`，把值设为 `Mary`，再输入 `{{char1}} walks in.`，AI 读到的就是“Mary walks in.”
+创建变量不一定要使用 `{{setvar}}`。在 **聊天设置** 面板的 **聊天变量** 部分，你可以直接输入名字和值，再把这个名字用在任何支持宏的地方，包括你自己的消息。添加 `char1`，把值设为 `Mary`，再输入 `{{char1}} walks in.`，AI 读到的就是“Mary walks in.”
 
 聊天变量的规则：
 

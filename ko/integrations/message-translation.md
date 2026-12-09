@@ -40,7 +40,7 @@ Google Translate, DeepL API, DeepLX에는 `en`, `ja`, `es`, `de`, `fr`, `zh`, `k
 
 ### DeepL API
 
-**DeepL API**를 고르고 **DeepL API Key**(DeepL API 키)에 DeepL 계정 키를 붙여넣으세요. `:fx`로 끝나는 키는 무료 등급 키이며, Marinara는 이 키를 DeepL의 무료 서비스로 보냅니다. 그 밖의 키는 유료 키로 처리합니다.
+**DeepL API**를 고르고 **DeepL API key**(DeepL API 키)에 DeepL 계정 키를 붙여넣으세요. `:fx`로 끝나는 키는 무료 등급 키이며, Marinara는 이 키를 DeepL의 무료 서비스로 보냅니다. 그 밖의 키는 유료 키로 처리합니다.
 
 ```text
 xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx:fx
@@ -86,7 +86,7 @@ Conversation에서는 데스크톱과 모바일 모두 메시지 입력창의 �
 
 토글 아래의 **Save translator defaults**(번역기 기본값 저장)는 이 채팅의 번역 설정을 모든 모드의 새 채팅에 쓰도록 저장합니다. 설정 마법사와 채팅 구성의 설정이 먼저 적용됩니다. 기존 채팅은 자체 설정을 유지합니다. **Forget saved defaults**(저장된 기본값 삭제)는 저장한 기본값을 지웁니다. [Noodle](../agents/noodle-settings.md#translation)도 같은 기본값을 씁니다.
 
-DeepL API 키와 DeepLX URL은 이 Marinara 설치에만 남습니다. 채팅 내보내기, 내보낸 채팅 구성, **Export Profile**(프로필 내보내기) 파일에는 들어가지 않으며, 이런 파일을 가져와도 설정되지 않습니다. 채팅을 다른 설치로 옮긴 뒤에는 다시 입력하세요.
+DeepL API 키와 DeepLX URL은 이 Marinara 설치에만 남습니다. 채팅 내보내기, 내보낸 채팅 구성, **Export profile**(프로필 내보내기) 파일에는 들어가지 않으며, 이런 파일을 가져와도 설정되지 않습니다. 채팅을 다른 설치로 옮긴 뒤에는 다시 입력하세요.
 
 ## 메시지 하나 번역하기
 

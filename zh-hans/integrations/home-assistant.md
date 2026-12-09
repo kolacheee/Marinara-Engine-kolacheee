@@ -6,7 +6,7 @@
 
 集成本身是一小段软件，安装在 Home Assistant 内部，把它和你的 Marinara 服务器连起来。首次设置时，它会替你创建下面这些东西。你完全不需要手动复制工具地址，也不需要手动配置工具。
 
-- 自定义工具里的智能家居工具（聊天的 **Chat settings → Function Calling**(聊天设置 → 函数调用) 中的 **Functions**(函数) 列表）。见[自定义工具](../extending/custom-tools.md)。
+- 自定义工具里的智能家居工具（聊天的 **聊天设置 → 函数调用** 中的 **Functions**(函数) 列表）。见[自定义工具](../extending/custom-tools.md)。
 - 一个名为 **Home Assistant** 的智能体，也就是伴随聊天一起运行的 AI 帮手。见[智能体概览](../agents/agents-overview.md)。
 - 若干 Home Assistant 实体（设备、传感器和控制项），方便你从 Home Assistant 查看和控制 Marinara。
 
@@ -158,7 +158,7 @@ automation:
 
 ### Functions 里看不到这些工具
 
-按一下 **Marinara Sync HA Tools**，或者重启 Home Assistant，然后到聊天的 **Chat settings → Function Calling → Add functions**(聊天设置 → 函数调用 → 添加函数) 里查看。
+按一下 **Marinara Sync HA Tools**，或者重启 Home Assistant，然后到聊天的 **聊天设置 → 函数调用 → 添加函数** 里查看。
 
 ### 聊天里没有 Home Assistant 智能体
 

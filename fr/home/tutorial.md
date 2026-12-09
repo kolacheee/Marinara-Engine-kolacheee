@@ -4,7 +4,7 @@ Le tutoriel est une visite guidée qui se lance la première fois que tu ouvres 
 
 ## Revoir le tutoriel
 
-1. Ouvre **Settings → General → Confirmations & Help** (Paramètres → Général → Confirmations et aide).
+1. Ouvre **Paramètres → Général → Confirmations et aide**.
 2. Sous **Walkthroughs** (guides), clique sur **Replay the welcome tour** (relancer la visite d'accueil).
 
 Tu peux aussi ouvrir **Tout voir** dans le widget **À essayer** sur l'accueil et cliquer sur **Replay tutorial** (revoir le tutoriel). La visite reprend depuis la première étape.

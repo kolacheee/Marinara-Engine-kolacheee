@@ -17,7 +17,7 @@
 从 **聊天设置**：
 
 1. 打开聊天，再打开 **聊天设置**。
-2. 找到 **Prompt Preset**(提示词预设)，从下拉菜单里选一个预设。
+2. 找到 **提示词预设**，从下拉菜单里选一个预设。
 
 如果预设带变量，会弹出 **Configure Preset Variables**(配置预设变量) 窗口。见[预设变量](preset-variables.md)。换成另一个预设，之前的变量选择会被清空。
 
@@ -27,12 +27,25 @@
 2. 点击 **New preset**(新建预设)。**Create Preset**(新建预设) 窗口打开。
 3. 填写 **Name**(名称)。这一项必填。想的话再填一个 **Description**(描述)。
 4. 点击 **Create**(创建)。预设会在 **Preset Editor** 里打开。
-5. 在 **Sections**(小节) 选项卡里搭建提示词。
+5. 在左侧的 **提示词顺序** 下搭建提示词。
 6. 点击右上角的 **Save**(保存)。
 
 编辑器不会自动保存。每次改动后都要点 **Save**。如果带着未保存的改动离开，会弹出一条警告，上面有 **Keep editing**(继续编辑)、**Discard**(放弃) 和 **Save & close**(保存并关闭)。
 
-要导出预设，点击顶栏的向上箭头图标（提示文字是 **Export preset**(导出预设)）。如果有未保存的改动，Marinara 会先让你保存。要删除预设，点击垃圾桶图标。
+要导出预设，点击顶部的 **导出**。如果有未保存的改动，Marinara 会先让你保存。要生成 SillyTavern 能导入的文件，打开顶部的 **⋯** 菜单，选择 **导出为 SillyTavern 格式**。见[导出为 SillyTavern 格式](#export-for-sillytavern)。要删除预设，打开顶部的 **⋯** 菜单，选择 **删除预设**。经典布局中，导出是向上箭头图标（提示文字是 **导出预设**），删除是垃圾桶图标。
+
+### 导出为 SillyTavern 格式
+
+**导出为 SillyTavern 格式** 会把预设保存为 SillyTavern 的聊天补全预设。在 SillyTavern 的 **AI Response Configuration**(AI 回复配置) 面板中导入即可。文件会保留：
+
+- 提示词顺序、每条提示词的角色、启用状态和深度注入；
+- XML 或 Markdown 包装，直接写入提示词文本。分组会变成包在组内提示词前后的一对起始和结束提示词；
+- 角色、用户角色、世界信息、聊天示例和聊天历史标记，转换为 SillyTavern 自己的标记；
+- `{{POV}}` 等预设变量，填入预设的默认选项；
+- 温度、Top P、Top K、Min P、各项惩罚和助手预填内容；
+- 关联到预设的正则脚本。
+
+SillyTavern 没有对应位置的标记会被省略，比如聊天摘要、记忆功能和智能体数据。**导出**（Marinara 自己的文件格式）会保留所有内容。
 
 ## Presets 页面
 
@@ -40,7 +53,7 @@
 
 整理预设的方法：
 
-- 每行末尾的 **⋯** 菜单（也可以右键点击该行）提供 **Duplicate**(创建副本)、**Move to folder**(移动到文件夹)、**Export**(导出)、**Select**(选择) 和 **Delete**(删除)。**Duplicate** 会创建一份可编辑的副本并打开它，自定义内置预设就用这个方法。默认预设不能删除。
+- 每行末尾的 **⋯** 菜单（也可以右键点击该行）提供 **Duplicate**(创建副本)、**Move to folder**(移动到文件夹)、**Export**(导出)、**导出为 SillyTavern 格式**、**Select**(选择) 和 **Delete**(删除)。**Duplicate** 会创建一份可编辑的副本并打开它，自定义内置预设就用这个方法。默认预设不能删除。
 - 把一行拖到另一行上方或下方，就能自定顺序。排序菜单会切换为 **My order**。
 - **New folder**(新建文件夹，标题旁的文件夹图标) 用来给预设分组。把预设拖到文件夹上，或用 **Move to folder**。
 - **Select**（标题旁的对勾图标）可以选择多个预设，再用底部操作栏里的 **Move to folder**、**Export**（导出为一个 `marinara-presets.zip`）或 **Delete** 批量处理。
@@ -53,21 +66,24 @@
 
 - **Search presets**(搜索预设) 用来筛选列表。
 - 排序菜单的选项有 **Manual order**(手动排序)、**A-Z**、**Z-A**、**Newest**、**Oldest**、**Most tokens**(Token 最多) 和 **Fewest tokens**(Token 最少)。大小统计的是已启用小节自身的文本，也就是预设每次都会发送的指令。角色、世界书和聊天记录等标记小节按聊天填入，不计在内。每行都会显示估算值。选 **Manual order** 时，可以拖动一行，或者在获得焦点的行上按 <kbd>Alt</kbd>+<kbd>Up</kbd> 或 <kbd>Alt</kbd>+<kbd>Down</kbd>。在触屏上，长按一行就能把它拿起来。
-- **New Folder**(新建文件夹) 用来给预设分组。把预设拖到文件夹上就能移进去，双击文件夹或在触屏上连点两下可以给它改名。
+- **New Folder**(新建文件夹) 用来给预设分组。把预设拖到文件夹上就能移进去，双击文件夹或在触屏上连点两下可以给它改名。文件夹里还可以放文件夹：见[文件夹内的文件夹](../characters/library-organization.md#folders-inside-folders)。
 
 每一行显示名称、包装格式、小节数量和作者。加了星标的默认预设会带一个 **DEFAULT** 标记。点击一行就能打开它。
 
-## Preset Editor 的选项卡
+## Preset Editor 的页面
 
-| 选项卡 | 内容 |
+编辑器左栏的 **预设** 下列出预设的各个页面，下方的 **提示词顺序** 列出它的小节。点击页面或小节，就会在右侧打开。手机上，编辑器打开后会列出同样的页面，其中 **概览** 叫作 **详情**。经典布局中，这些页面是顶部的选项卡，**提示词顺序** 对应 **分区** 选项卡。
+
+| 页面 | 内容 |
 | --- | --- |
 | **Overview**(总览) | 名称、描述、包装格式和作者。 |
-| **Sections** | 提示词的结构，由块和标记搭成。 |
-| **Prompts** | Conversation 和 Game 聊天用的模式提示词。 |
+| **模式提示词** | Conversation 和 Game 聊天用的模式提示词，以及 **游戏故事设置**。对应经典布局中的 **提示词** 选项卡。 |
+| **变量** | 预设的变量。见[预设变量](preset-variables.md)。 |
 | **Parameters**(参数) | 初始生成设置。见[生成参数](generation-parameters.md)。 |
 | **Regex**(正则) | 关联到这个预设的正则脚本，以及 **Scoped regex default**(限定正则默认模式)。见[正则脚本](../extending/regex-scripts.md)。 |
+| **提示词顺序** | 提示词的结构，由块和标记搭成。见[小节与标记](#sections-and-markers)。 |
 
-### Overview 选项卡
+### 概览
 
 - **Name** 是显示在 **Presets** 面板里的标题。
 - **Description** 是简短的说明。
@@ -77,7 +93,7 @@
 
 两张只读卡片显示 **Sections** 和 **Groups**(分组) 的数量。
 
-### Prompts 选项卡
+### 模式提示词
 
 - **Conversation Mode**(对话模式) 是一个文本框，用来写这个预设的 Conversation 提示词。留空就用内置提示词。
 - **Roleplay Mode**(角色扮演模式) 在这里不能编辑。Roleplay 用的是你的 **Sections** 组装出来的提示词。
@@ -88,18 +104,7 @@
 
 预设可以把故事风格、暴力程度和内容边界带入 Game Mode，不必每局游戏都重新设置。见[故事风格、暴力程度与内容边界](../game/getting-started.md#story-style-violence-and-content-boundaries)。
 
-1. 在 **Prompts** 选项卡的 **Game story settings** 下，开启 **Bring story settings to games that use this preset**(将故事设置带入使用此预设的游戏)。
-2. 选择 **Story style**(故事风格) 和 **Violence**(暴力程度)。**Follow rating**(遵循分级) 让每局游戏的暴力程度保持为其分级的默认值。
-3. 可选：填写 **Content boundaries**(内容边界)，每行一项。
-4. 点击 **Save**。
-
-在设置向导或 **聊天设置 → 提示词预设** 里为游戏选择这个预设时，游戏会采用预设的故事风格和暴力程度。预设的边界会加入游戏已有的边界，所以游戏自身的边界不会被移除。之后编辑预设，不会改变已经选用它的游戏。复制、导出或导入预设时，这项设置都会保留。
-
-#### 游戏故事设置
-
-预设可以把故事风格、暴力程度和内容边界带入 Game Mode，不必每局游戏都重新设置。见[故事风格、暴力程度与内容边界](../game/getting-started.md#story-style-violence-and-content-boundaries)。
-
-1. 在 **Prompts** 选项卡的 **Game story settings** 下，开启 **Bring story settings to games that use this preset**(将故事设置带入使用此预设的游戏)。
+1. 在 **模式提示词** 的 **Game story settings** 下，开启 **Bring story settings to games that use this preset**(将故事设置带入使用此预设的游戏)。
 2. 选择 **Story style**(故事风格) 和 **Violence**(暴力程度)。**Follow rating**(遵循分级) 让每局游戏的暴力程度保持为其分级的默认值。
 3. 可选：填写 **Content boundaries**(内容边界)，每行一项。
 4. 点击 **Save**。
@@ -119,13 +124,13 @@
 
 更新带来预设新版本时，只有未编辑过这个预设，Marinara 才会应用新版本。编辑过则保留你的修改，点击 **恢复默认设置** 才会载入新版本。
 
-这个预设只提供提示词文字，不提供生成参数，因此 **参数** 选项卡没有设置。它旧版保存的采样、推理、格式和 Token 设置会被忽略，改用你的账号设置、聊天覆盖值和应用默认值。
+这个预设只提供提示词文字，不提供生成参数，因此 **参数** 页面没有设置。它旧版保存的采样、推理、格式和 Token 设置会被忽略，改用你的账号设置、聊天覆盖值和应用默认值。
 
 ## 小节与标记
 
-**Sections** 选项卡就是搭建提示词的地方。小节自上而下依次拼接。
+**提示词顺序**就是搭建提示词的地方。小节自上而下依次拼接。
 
-1. 点击 **Add Section**(添加小节)。
+1. 点击 **添加分区**。
 2. 选 **Prompt Block**(提示词块) 或某个标记。
 
 **Prompt Block** 是你自己写的文字：系统指令、语气规则，或者任何希望每次提示词里都带上的内容。标记本身没有文字。Marinara 发送提示词时会用聊天里的实时内容把它填上。
@@ -176,7 +181,7 @@
 
 分组把若干小节装进同一个容器。
 
-1. 在 **Sections** 选项卡里点击 **Groups**，再点 **New Group**(新建分组)。
+1. 在 **提示词顺序** 下点击 **组**，再点 **新建组**。
 2. 点击分组名字可以改名。
 3. 展开某个小节，在它的 **Group**(分组) 下拉菜单里选中这个分组。
 
@@ -191,7 +196,7 @@
 
 ## 包装格式
 
-**Overview** 选项卡上的 **Wrap Format** 决定每个小节怎么包装。
+**Overview** 页面上的 **Wrap Format** 决定每个小节怎么包装。
 
 | 格式 | 结果 |
 | --- | --- |
@@ -205,7 +210,7 @@ XML 适合大多数模型。只有某个模型在没有标签时回答得更好�
 
 ## Conversation 和 Game 聊天
 
-这些聊天不从 Sections 组装提示词，而是用一条模式提示词。在 **聊天设置** 里，**Prompt Preset** 一节有一个 **Prompt source**(提示词来源) 下拉菜单，列出你的预设。它初始显示 **Default conversation prompt**(默认对话提示词) 或 **Default game prompt**(默认游戏提示词)；一个预设都没有时，显示 **No presets available**。在 **Presets** 面板里，指派按钮会显示“Prompt presets are not available in conversation mode.”
+这些聊天不从 Sections 组装提示词，而是用一条模式提示词。在 **聊天设置** 里，**提示词预设** 一节有一个 **Prompt source**(提示词来源) 下拉菜单，列出你的预设。它初始显示 **Default conversation prompt**(默认对话提示词) 或 **Default game prompt**(默认游戏提示词)；一个预设都没有时，显示 **No presets available**。在 **Presets** 面板里，指派按钮会显示“Prompt presets are not available in conversation mode.”
 
 下拉菜单下方有一个标记，显示提示词来自哪里。
 
@@ -230,7 +235,7 @@ Game 聊天还有更多控件。**Story style**、**Violence**、**Content bound
 
 **近期历史** 在自身位置发送最新消息，**聊天历史** 发送旧消息。两个标记之间的区段会放在新旧消息之间，适合地点或在场人物等变化信息。固定信息保留在 **聊天历史** 上方。
 
-1. 在 **分区** 点击 **添加分区**，选择 **近期历史**，它会放在 **聊天历史** 后。
+1. 在 **提示词顺序** 下点击 **添加分区**，选择 **近期历史**，它会放在 **聊天历史** 后。
 2. 展开并设置 **近期消息**，默认 4。
 3. 把 **Lorebook Marker** 或智能体区段等变化内容拖到两者之间。
 4. 点击 **保存**。

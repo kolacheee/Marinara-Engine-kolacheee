@@ -32,7 +32,7 @@ linear-gradient(90deg, #f59e0b, #ef4444)
 
 Los **Otros nombres**, apodos, nombres completos o títulos, como `Clark Kent, Kal-El, Mr. Kent`, están en la pestaña **Metadatos**, en **Nombre**. En los chats de Roleplay reciben el color del nombre en los mensajes, igual que el nombre principal. Actívalo por chat: **Colorear los nombres de personajes en el texto** en **Ajustes del chat → Personajes**, y **Colorear el nombre de la persona en el texto** en **Ajustes del chat → Persona**.
 
-Para cambiar la transparencia, usa **Settings → Roleplay → Roleplay Messages → Roleplay Messages Background Opacity** (Configuración → Roleplay → Mensajes de Roleplay → Opacidad del fondo de los mensajes de Roleplay).
+Para cambiar la transparencia, usa **Configuración → Roleplay → Mensajes de Roleplay → Opacidad del fondo de los mensajes de Roleplay**.
 
 El control deslizante escala la transparencia guardada en el color del cuadro del mensaje de tu personaje y de tu persona: un color con su propio alfa, como `rgba(255, 255, 255, 0.25)` o `#FFFFFF40`, se muestra con ese alfa multiplicado por el valor del control deslizante. Tus valores de color guardados se mantienen tal como están. Los colores del nombre y del diálogo no se ven afectados.
 

@@ -38,7 +38,18 @@ Marinara는 내 컴퓨터에서 직접 실행되고, 캐릭터, 채팅, 설정�
 | `long-term-memory` | 장기 기억 에이전트의 데이터 |
 | `lorebooks/images`, `prompts/images`, `agents/images`, `connections/images` | 로어북, 프리셋, 에이전트, 계정에 첨부한 이미지 |
 
-데이터 폴더에는 `backups/`([자동 백업](backup-and-restore.md#automatic-backups))와 암호화 키 파일도 있습니다. **Download Backup**(백업 다운로드)에는 표에 있는 모든 폴더, `storage`, 키 파일이 들어갑니다. 개발자는 [파일 네이티브 저장소](../development/file-storage.md)를 읽어 보세요.
+데이터 폴더에는 `backups/`([자동 백업](backup-and-restore.md#automatic-backups))와 암호화 키 파일도 있습니다. **Download backup**(백업 다운로드)에는 표에 있는 모든 폴더, `storage`, 키 파일이 들어갑니다.
+
+### 다운로드한 모델
+
+이 컴퓨터에서 실행하는 모델은 데이터 폴더 안의 두 폴더에 추가로 저장됩니다.
+
+| 폴더 | 저장되는 내용 |
+| --- | --- |
+| `models` | 다운로드한 모델: Sidecar 모델, 내장 임베딩 모델, **Marinara's own search**(Marinara 자체 검색)에 쓰이는 소형 모델, Whisper 받아쓰기 모델, 음성 모델, 아바타용 기분 모델 |
+| `sidecar-runtime` | 모델을 실행하는 프로그램(llama.cpp, Apple Silicon에서는 MLX도 사용) |
+
+이 폴더들은 수 GB를 차지할 수 있습니다. **Download backup**과 자동 백업에는 두 폴더가 모두 포함되지 않으므로 다른 컴퓨터에서 복원하면 필요할 때 Marinara가 다시 다운로드합니다. 공간을 확보하려면 **Library → Connections → On this device**(라이브러리 → 연결 → 이 기기)의 해당 모델 페이지에서 모델을 제거하세요. 예를 들어 **Embeddings**(임베딩)의 **Remove files**(파일 제거)나 **Dictation**(받아쓰기)의 휴지통 버튼을 사용하세요. 개발자는 [파일 네이티브 저장소](../development/file-storage.md)를 읽어 보세요.
 
 ## 암호화 키 파일 보관하기
 
@@ -50,7 +61,7 @@ Marinara는 저장한 API 키를 암호화합니다. 이때 쓰는 키는 데이
 
 ## Android에서 데이터 복사하기
 
-Android에서는 데이터 폴더가 루팅 없이는 접근할 수 없는 앱 저장 영역에 있으므로 폴더를 복사할 수 없습니다. **Settings → Data → Backup & Restore → Download Backup**(설정 → 데이터 → 백업 및 복원 → 백업 다운로드)을 사용하세요. `.zip`에는 `.encryption-key` 파일이 있으면 함께 들어갑니다. [Marinara 백업과 복원](backup-and-restore.md)을 참고하세요.
+Android에서는 데이터 폴더가 루팅 없이는 접근할 수 없는 앱 저장 영역에 있으므로 폴더를 복사할 수 없습니다. **Settings → Data → Backup & restore → Download Backup**(설정 → 데이터 → 백업 및 복원 → 백업 다운로드)을 사용하세요. `.zip`에는 `.encryption-key` 파일이 있으면 함께 들어갑니다. [Marinara 백업과 복원](backup-and-restore.md)을 참고하세요.
 
 자동 백업도 같은 앱 저장 영역에 저장됩니다. 앱을 제거하거나 초기화하면 실제 데이터와 함께 사라질 수 있으니 사본을 다른 곳에도 보관하세요.
 

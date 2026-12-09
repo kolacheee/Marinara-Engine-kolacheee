@@ -8,10 +8,10 @@ Le mode Conversation est le chat de style messagerie : un ou plusieurs personnag
 
 1. Clique sur **Conversation** sur l'écran d'accueil. Ou ouvre tes chats (**Bibliothèque** en haut à droite, puis **Chats** en haut de la barre latérale), choisis l'onglet **Conversation** et clique sur **Nouveau**.
 2. La page **Nouvelle conversation** s'ouvre dans son propre onglet. Clique sur le titre en haut pour nommer le chat (facultatif).
-3. Sous **Qui**, choisis un ou plusieurs personnages dans **Messagerie**, et ton persona dans **Ton persona**. **Ajouter un personnage aléatoire** ajoute un personnage tiré au dé parmi ceux qui ne sont pas encore dans le chat. Une fiche avec des questions pour toi peut proposer **Créer ton persona** sous **Ton persona**, et pose ses questions quand tu cliques sur **Commencer à discuter**. Voir [Préparation du joueur](../characters/interactive-onboarding.md).
-4. Sous **Façon de parler**, vérifie le **Modèle** et le **Prompt** (le preset de prompt). Les valeurs par défaut conviennent à la plupart des chats.
+3. Sous **Qui**, choisis un ou plusieurs personnages dans **Messagerie**, et ton persona dans **Ton persona**. **Ajouter un personnage aléatoire** ajoute un personnage tiré au dé parmi ceux qui ne sont pas encore dans le chat. Une fiche avec des questions pour toi peut proposer **Créer ton persona** sous **Ton persona**, et pose ses questions quand tu cliques sur **Démarrer**. Voir [Préparation du joueur](../characters/interactive-onboarding.md).
+4. Sous **Façon de parler**, vérifie le **Modèle** et le **Preset**. Les valeurs par défaut conviennent à la plupart des chats.
 5. Facultatif : clique sur **Plus d'options** pour accéder à **Messages et commandes**, **Prompt personnalisé** et **Paramètres** (voir le tableau ci-dessous).
-6. Clique sur **Commencer à discuter** en bas.
+6. Clique sur **Démarrer** en bas.
 
 Un personnage crée un chat privé. Deux personnages ou plus créent un chat de groupe, sans rien de plus à configurer. Voir [Chats de groupe](../chats/group-chats.md) pour les tours de parole.
 
@@ -25,13 +25,13 @@ Ces options se trouvent sous **Plus d'options → Messages et commandes**.
 
 | Option | Par défaut | Ce qu'elle fait |
 | --- | --- | --- |
-| **Autonomous Messages** | Activé | Les personnages t'écrivent en premier quand tu es resté silencieux un moment. |
-| **Générer les emplois du temps** | Désactivé | Crée une routine hebdomadaire pour chaque personnage, pour sa disponibilité et les réponses différées. |
+| **Messages autonomes** | Activé | Les personnages t'écrivent en premier quand tu es resté silencieux un moment. |
+| **Emplois du temps** | Désactivé | Crée une routine hebdomadaire pour chaque personnage, pour sa disponibilité et les réponses différées. |
 | **Commands** | Désactivé | Interrupteur principal des actions qu'un personnage fait de lui-même. |
 
-Active **Generate Schedules**, puis choisis ton fuseau horaire dans le champ qui apparaît. Dans **Réglages du chat**, le même interrupteur s'appelle **Schedules**. Les emplois du temps et les limites de check-in sont dans [Emplois du temps des personnages et messages autonomes](schedules.md).
+Active **Emplois du temps**, puis choisis ton fuseau horaire dans le champ qui apparaît. **Réglages du chat** propose le même interrupteur. Les emplois du temps et les limites de check-in sont dans [Emplois du temps des personnages et messages autonomes](schedules.md).
 
-Change-les plus tard dans **Réglages du chat → Messages autonomes**. Si les personnages écrivent trop souvent, désactive **Autonomous Messages** là, ou règle ta présence sur **Do Not Disturb**.
+Change-les plus tard dans **Réglages du chat → Messagerie autonome**. Si les personnages écrivent trop souvent, désactive **Messages autonomes** là, ou règle ta présence sur **Do Not Disturb**.
 
 ## Choisir quelles Commands un personnage peut utiliser
 
@@ -102,7 +102,7 @@ Un chat Conversation n'utilise pas le **First Message** (message d'accueil) ni l
 
 | Symptôme | Solution |
 | --- | --- |
-| Les personnages écrivent trop souvent | Désactive **Autonomous Messages**, règle **Do Not Disturb**, ou marque plus d'heures comme absent dans [Emplois du temps](schedules.md). |
+| Les personnages écrivent trop souvent | Désactive **Messages autonomes**, règle **Do Not Disturb**, ou marque plus d'heures comme absent dans [Emplois du temps](schedules.md). |
 | Un personnage répond à tout dans un groupe | Définis qui parle dans [Chats de groupe](../chats/group-chats.md). |
 | Un personnage oublie le chat précédent | Utilise un modèle avec une fenêtre de contexte plus grande (la quantité de texte qu'il lit d'un coup), ou ajoute des faits clés dans une entrée de lorebook. |
 | Un selfie ne ressemble pas au personnage | Voir [Selfies](selfies.md). |

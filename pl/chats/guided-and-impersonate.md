@@ -33,6 +33,8 @@ Wskazówka zostaje potem w polu, więc możesz ją poprawić i ponownie wygenero
 
 Jeśli to nie zadziałało: przycisk musi nosić nazwę **Regenerate (guided)**. Jeśli widnieje na nim tylko **Regenerate**, ustawienie jest wyłączone albo pole jest puste.
 
+Wiadomość zapamiętuje wskazówkę. Późniejsze **Wygeneruj ponownie** przy pustym polu używa jej ponownie, więc każdy nowy swipe trzyma się tej samej wskazówki. Aby wrócić do swipe'ów bez wskazówki, usuń ją zgodnie z opisem w sekcji [Usuwanie zapisanych wskazówek](#remove-stored-guidance). Opróżnienie pola wiadomości jej nie usuwa.
+
 ## Odczytywanie wskazówek Stored guidance
 
 Marinara zapisuje wskazówkę, która pokierowała odpowiedzią.
@@ -41,6 +43,13 @@ Marinara zapisuje wskazówkę, która pokierowała odpowiedzią.
 2. Okno o tytule **Stored guidance** pokazuje wskazówkę.
 
 Okno podaje, skąd pochodzi wskazówka: **/guided**, **Guided regenerate** (sterowane ponowne generowanie) albo **Game start** (konfiguracja trybu Game Mode). Przy wskazówkach z `/guided` i ze sterowanego ponownego generowania przycisk **Copy /guided** kopiuje gotową do użycia komendę `/guided`, którą możesz wkleić na innym czacie.
+
+## Usuwanie zapisanych wskazówek
+
+1. Kliknij ikonę **Zapisane wskazówki** (zwój) przy wiadomości AI.
+2. Kliknij **Usuń wskazówki**.
+
+Okno się zamyka. Przy odpowiedzi wygenerowanej ponownie ze wskazówką lub przez `/guided` znika też ikona zwoju. Oglądana odpowiedź zachowuje swój tekst. Następne **Wygeneruj ponownie** tworzy nowy swipe bez wskazówki. Pozostałe swipe'y wiadomości zachowują własne wskazówki. Wskazówki **Początek gry** nie można usunąć, bo pochodzi z konfiguracji trybu Game Mode.
 
 ## Pisanie odpowiedzi funkcją Impersonate
 
@@ -85,7 +94,7 @@ Aby wybrać jednorazowo, bez zmiany ustawienia:
 | `/impersonate_draft` | Pisze szkic. Także `/impd` i `/imp_draft`. |
 | `/impersonate_post` | Publikuje wiadomość. Także `/impp` i `/imp_post`. |
 
-Gdy **Szybkie odpowiedzi** jest włączone, menu obok **Wyślij** też zawiera obie opcje: **Impersonate** stosuje ustawienie, a druga akcja robi odwrotnie. Szkic można zacząć przy pustym polu; wtedy model wybiera, co powiesz.
+Menu **Szybkie odpowiedzi** obok **Wyślij** też zawiera obie opcje: **Impersonate** stosuje ustawienie, a druga akcja robi odwrotnie. Szkic można zacząć przy pustym polu; wtedy model wybiera, co powiesz.
 
 Gdy **Używaj wyborów fabularnych jako kierunku** jest włączone, a **Cel wyniku** ma wartość **Szkic wiadomości**, kliknięcie opcji CYOA tworzy szkic z tą opcją jako wskazówką. Opcje pozostają na ekranie do wysłania.
 
@@ -118,9 +127,10 @@ Aby wrócić do domyślnego promptu, wpisz `/impersonate_prompt reset`. Odpowied
 
 Quick replies dodają obok **Send** alternatywy dostępne jednym kliknięciem, więc nie trzeba wpisywać komendy slash.
 
+Szybkie odpowiedzi są domyślnie włączone wraz ze wszystkimi trzema akcjami. Aby je zmienić:
+
 1. Otwórz **Ustawienia → Czatowanie → Pole wiadomości**.
-2. Włącz **Quick replies**. Domyślnie jest wyłączone.
-3. Rozwiń tę pozycję, żeby wybrać akcje, które mają się pojawić. Po włączeniu wszystkie trzy akcje są domyślnie włączone.
+2. Wyłącz **Szybkie odpowiedzi**, żeby ukryć przycisk, albo rozwiń tę pozycję, żeby wybrać akcje, które mają się pojawić.
 
 | Akcja | Do czego służy |
 | --- | --- |

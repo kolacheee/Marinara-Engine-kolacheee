@@ -10,7 +10,7 @@ La **Galerie** comporte deux onglets, **Images** et **Vidéos**. Chaque onglet a
 
 En haut de la section, les boutons d'action n'apparaissent que si la fonctionnalité correspondante s'applique au chat :
 
-- **Illustrer** : lance l'agent Illustrator pour générer ponctuellement une image de scène. Voir [Agent Illustrator](../media/illustrator-agent.md).
+- **Illustrer** : lance l'agent Illustrator pour générer ponctuellement une image de scène. Voir [Agent Illustrator](../media/illustrator-agent.md). Dans les chats Roleplay et Game, **Illustrer** et **Arrière-plan** restent grisés tant qu'Illustrator n'est pas installé ; **Obtenir Illustrator**, en dessous, l'ouvre dans **Agents**.
 - **Selfie** : génère un selfie de personnage en mode Conversation.
 - **Arrière-plan** : peint et applique un arrière-plan pour la scène en cours. Voir [Arrière-plans créés par Illustrator](../media/scene-backgrounds.md#paint-a-background-now).
 - **Vidéo** : crée une vidéo de scène à partir de la dernière illustration. En mode Conversation, ce bouton envoie plutôt un message vidéo d'un personnage ; voir [Messages vidéo](../conversation/selfies.md#video-messages).

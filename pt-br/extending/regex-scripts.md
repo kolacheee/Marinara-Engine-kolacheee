@@ -43,7 +43,7 @@ Se não funcionou: um erro em vermelho abaixo de **Find Pattern (Regex)** bloque
 Na página **Scripts de regex**, cada script da lista mostra o número de execução, o nome, o padrão e um botão liga/desliga. **Importar**, no topo, carrega scripts de um arquivo, e **Exportar**, no editor, salva o script selecionado.
 
 - Arraste um script para cima ou para baixo na lista para mudar a ordem de execução.
-- **⋯** em um script (ou um clique com o botão direito nele) oferece **Duplicar**, **Exportar**, **Selecionar** e **Excluir**. Em uma tela sensível ao toque, mantenha o script pressionado.
+- **⋯** em um script (ou um clique com o botão direito nele) oferece **Duplicar**, **Exportar**, **Exportar para SillyTavern**, **Selecionar** e **Excluir**. Em uma tela sensível ao toque, mantenha o script pressionado. **Exportar para SillyTavern** salva o script no formato que a extensão Regex do SillyTavern importa. O menu **⋯** do editor de scripts também oferece essa opção. As restrições de personagem e preset de um script ficam no Marinara.
 - **Selecionar**, acima da lista, coloca uma caixa de seleção em cada script. Escolha vários e use a barra abaixo da lista para deixá-los **Ativado ou desativado**, usar **Exportar** para salvá-los em um único arquivo ou **Excluir** para removê-los.
 
 No layout clássico, cada linha da lista **Regexes** mostra o nome do script, uma etiqueta **IA** ou **Usuário**, o padrão no formato `/pattern/flags`, um botão liga/desliga (com efeito imediato), **Editar regex** (lápis) e **Excluir regex** (lixeira). Sem scripts, a lista mostra "No regexes yet". Arraste uma linha pela alça para mudar a ordem de execução.
@@ -56,9 +56,10 @@ Para encontrar um script, digite em **Buscar regexes**. A busca encontra nomes e
 2. Clique no ícone de pasta na linha de um script para abrir **Move to folder** (mover para a pasta).
 3. Escolha a pasta. Para tirar um script de uma pasta, escolha **No folder (top level)** (sem pasta, nível superior).
 
-Clique no nome de uma pasta para expandi-la ou recolhê-la. Desligue a pasta para pausar seus scripts em todos os chats. O cabeçalho mostra **Pausado**. Cada script mantém a posição salva do próprio botão liga/desliga. Um script ativado que está em uma pasta pausada mostra um botão cinza e o rótulo **Pausado pela pasta**. Excluir a pasta move seus scripts para o nível superior, onde cada um segue o próprio botão liga/desliga.
+Clique no nome de uma pasta para expandi-la ou recolhê-la. Desligue a pasta para pausar seus scripts em todos os chats. O cabeçalho mostra **Pausado**. Cada script mantém a posição salva do próprio botão liga/desliga. Um script ativado que está em uma pasta pausada mostra um botão cinza e o rótulo **Pausado pela pasta**. Uma pasta dentro de uma pasta pausada também fica pausada. Excluir a pasta move seus scripts para a pasta acima dela, ou para o nível superior, onde cada um segue o próprio botão liga/desliga. Pastas podem conter outras pastas: veja [Pastas dentro de pastas](../characters/library-organization.md#folders-inside-folders).
 
 As pastas agrupam scripts sem mudar a ordem de execução. Clique em **Ordem de execução** para ver a lista completa na ordem em que os scripts rodam. Arraste um script pela alça para mudar a ordem. Quando não há pastas, a lista já aparece nessa ordem.
+
 ### Alterar vários scripts de uma vez
 
 1. Clique em **Selecionar scripts de regex**.
@@ -123,8 +124,8 @@ Cole um texto de exemplo, e o resultado aparece em **Result:**. O Live Test conf
 
 **Apply To** define qual lado do chat um script observa. Mantenha pelo menos uma opção marcada. Você pode escolher as duas.
 
-- **AI Output**: roda nas respostas da IA antes de elas aparecerem.
-- **User Input**: roda nas suas mensagens antes do envio.
+- **Saída da IA**: roda nas respostas da IA.
+- **Entrada do usuário**: roda nas suas próprias mensagens.
 
 ### Apply Mode
 
@@ -134,7 +135,11 @@ Cole um texto de exemplo, e o resultado aparece em **Result:**. O Live Test conf
 - **Only Prompt**: muda o que o modelo recebe, o que também aparece na prévia do prompt. A exibição e a mensagem salva continuam iguais. Use para tirar algo que o modelo fica copiando.
 - **Both**: muda a exibição e o texto do prompt.
 
-Nas suas próprias mensagens, um script de **User Input** em **Only Display** ou **Both** reescreve a mensagem pouco antes do envio. A mensagem salva e enviada muda, não só a aparência. Não existe um modo só de exibição para as mensagens que você envia.
+**Alterar a mensagem salva** (o botão liga/desliga **Mensagem salva**) faz o script reescrever a própria mensagem e salvar o novo texto: uma resposta da IA quando chega, uma mensagem sua quando você a envia e qualquer mensagem quando você a edita. O chat e o modelo veem o texto salvo, então o modo de aplicação deixa de importar. Use essa opção para uma correção que você quer manter, como um erro de digitação que o modelo sempre comete.
+
+Os scripts de **Entrada do usuário** funcionam da mesma forma que nas respostas da IA, como no SillyTavern. Um script em **Somente exibição** muda a aparência da mensagem no chat, e a mensagem é salva como você a digitou. **Ambos** também muda o que o modelo recebe. Só **Alterar a mensagem salva** reescreve o texto que é salvo.
+
+As mensagens que você enviou antes dessa mudança de funcionamento já têm os scripts em **Somente exibição** e **Ambos** aplicados ao texto salvo. Essas mensagens antigas aparecem como foram salvas, para que um script não seja aplicado duas vezes. As mensagens importadas do SillyTavern são salvas como foram digitadas, então os scripts se aplicam a elas.
 
 ### Execution Order e Depth Range
 
@@ -165,11 +170,11 @@ Abrir o editor completo a partir desse cartão faz você sair do Character Edito
 
 <a id="the-per-chat-scoped-regex-scripts-setting"></a>
 
-### A configuração Scoped Regex Scripts, por chat
+### A configuração Scripts de regex com escopo, por chat
 
 Excluir um personagem também exclui os scripts limitados só a ele. Um script limitado a vários personagens continua existindo, limitado aos outros.
 
-Os scripts limitados a personagens não rodam sozinhos em todo chat. Uma configuração de cada chat os controla. Abra **Configurações do chat**. A seção **Scoped Regex Scripts** só aparece quando pelo menos um personagem daquele chat tem scripts limitados.
+Os scripts limitados a personagens não rodam sozinhos em todo chat. Uma configuração de cada chat os controla. Abra **Configurações do chat**. A seção **Scripts de regex com escopo** só aparece quando pelo menos um personagem daquele chat tem scripts limitados.
 
 | Modo | O que acontece |
 | --- | --- |

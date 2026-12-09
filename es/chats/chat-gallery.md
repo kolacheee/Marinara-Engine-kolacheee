@@ -10,7 +10,7 @@ La sección **Gallery** tiene dos pestañas, **Images** (Imágenes) y **Videos**
 
 En la parte superior de la sección, los botones de acción aparecen solo cuando la función correspondiente se aplica al chat:
 
-- **Illustrate** (Ilustrar): ejecuta el agente Illustrator para generar una imagen puntual de la escena. Consulta [Agente Illustrator](../media/illustrator-agent.md).
+- **Illustrate** (Ilustrar): ejecuta el agente Illustrator para generar una imagen puntual de la escena. Consulta [Agente Illustrator](../media/illustrator-agent.md). En los chats de Roleplay y Game, **Ilustrar** y **Fondo** permanecen atenuados hasta que instales Illustrator; **Obtener Illustrator**, debajo de ellos, lo abre en **Agentes**.
 - **Selfie**: genera un selfie de un personaje en el modo Conversation.
 - **Background** (Fondo): pinta y aplica un fondo para la escena actual. Consulta [Fondos creados por Illustrator](../media/scene-backgrounds.md#paint-a-background-now).
 - **Video**: crea un video de escena a partir de la última ilustración. En el modo Conversation, envía en su lugar un mensaje de video de un personaje; consulta [Mensajes de video](../conversation/selfies.md#video-messages).
@@ -44,7 +44,6 @@ Puedes volver a generar una imagen sin regenerar la respuesta a la que pertenece
 
 La imagen nueva pasa a ser la versión seleccionada del mensaje. Los resultados anteriores quedan en una sola ficha de Gallery con contador de versiones. Cada versión conserva su prompt, prompt negativo y demás datos guardados. Se reenvían los avatares actuales, seguidos de las imágenes de entradas de lorebook usadas originalmente. Stability AI, Arli AI, SD Web UI y Draw Things no reciben imágenes de entradas. Algunas imágenes antiguas no guardaron prompts negativos o de personajes; el editor lo indica.
 
-<a id="image-versions"></a>
 ### Versiones de imagen
 
 Abre una imagen apilada para elegir versión. En una Gallery, flechas izquierda/derecha, teclas y deslizamientos horizontales cambian de ficha. Abrir desde un mensaje mantiene la navegación dentro de esa pila. Controles arriba/abajo, teclas y deslizamientos verticales sobre la imagen cambian de versión. Aleja el zoom antes de navegar. Desplazar el prompt no cambia versiones.

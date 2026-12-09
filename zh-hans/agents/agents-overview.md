@@ -27,12 +27,12 @@
 
 这些控制项也在同一个 **Agents** 部分里。
 
-- **Agent Menus**(智能体菜单)（仅限 Roleplay）：点击某个智能体的名字，就能跳到它的设置。
-- **Trackers Control**(追踪器控制)（仅限 Roleplay）：一张默认收起的卡片，里面是下面这些追踪器选项。
+- **智能体菜单**（仅限 Roleplay）：点击某个智能体的名字，就能跳到它的设置。
+- **追踪器控制**（仅限 Roleplay）：一张默认收起的卡片，里面是下面这些追踪器选项。
 - **Agent Suite**：打开一个查看器，可以读取和编辑智能体为这个聊天存下的内容。
-- **Review agent outputs**(审核智能体输出)：让世界书、摘要和角色卡的改动先等你批准。在 Roleplay 里，它位于 **Trackers Control** 中。见[智能体审批与 Agent Suite](approvals-and-agent-suite.md)。
+- **Review agent outputs**(审核智能体输出)：让世界书、摘要和角色卡的改动先等你批准。在 Roleplay 里，它位于 **追踪器控制** 中。见[智能体审批与 Agent Suite](approvals-and-agent-suite.md)。
 
-**Trackers Control** 里的选项：
+**追踪器控制** 里的选项：
 
 - **Attach chat summaries**(附加聊天摘要)：默认关闭。把已保存的聊天摘要加进智能体请求，重试时也一样。这不会从主回复中删除摘要，也不会停止生成摘要。能访问完整主提示词的智能体仍可在那里读到摘要。
 - **Attach lorebooks to trackers**(为追踪器附加世界书)：追踪器智能体也会收到主回复用到的世界书条目。聊天里有了追踪器智能体之后才会显示。

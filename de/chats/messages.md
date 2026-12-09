@@ -47,7 +47,7 @@ Mehr dazu: [Peek Prompt](peek-prompt.md), [Chat-Verzweigungen](branches.md), [Sz
 3. Klick auf **Speichern** (**speichern** in Conversation) oder drück <kbd>Ctrl</kbd>+<kbd>Enter</kbd> (<kbd>Cmd</kbd>+<kbd>Enter</kbd> auf einem Mac). <kbd>Enter</kbd> allein beginnt eine neue Zeile. Am Computer zeigen die Schaltflächen die Tasten: **Esc abbrechen** und **Ctrl+Enter speichern**.
 4. Um ohne Speichern abzubrechen, klick auf **Abbrechen** (**abbrechen** in Conversation) oder drück <kbd>Esc</kbd>.
 
-Mit zwei Einstellungen unter **Settings → Chatting → Editing & Swipes** startest du eine Bearbeitung schneller. Beide sind standardmäßig an.
+Mit zwei Einstellungen unter **Einstellungen → Chatten → Bearbeiten & Swipes** startest du eine Bearbeitung schneller. Beide sind standardmäßig an.
 
 - **Pfeiltaste nach oben bearbeitet letzte Nachricht**: Drück bei leerem Eingabefeld <kbd>Up</kbd>, um die neueste Nachricht zu bearbeiten, ob von dir oder der KI. <kbd>Ctrl</kbd>+<kbd>Up</kbd> bearbeitet stattdessen deine eigene neueste Nachricht. Der Cursor steht am Textende. Nach dem Speichern oder Abbrechen bist du wieder im Eingabefeld.
 - **Double-click edits messages** (Doppelklick bearbeitet Nachrichten): Doppelklick oder Doppeltipp auf eine Roleplay-Nachricht.
@@ -141,7 +141,7 @@ Klick oder tippe auf das Bild eines Charakters neben seiner Nachricht, um es in 
 
 ## Anzeigeschalter für Nachrichten
 
-Diese Schalter findest du unter **Settings → Chatting → Message Info**.
+Diese Schalter findest du unter **Einstellungen → Chatten → Nachrichteninfos**.
 
 | Schalter | Standard | Was er zeigt |
 | --- | --- | --- |

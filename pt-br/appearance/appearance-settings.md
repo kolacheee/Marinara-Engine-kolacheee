@@ -60,7 +60,7 @@ A **Cor de destaque** aceita uma cor sólida ou um gradiente, uma transição su
 
 No celular, com os tamanhos maiores, as telas abrem espaço para o texto maior. Os botões da barra superior param de crescer, e o título do chat mostra o símbolo do modo sem a sigla (**CO**, **RP** ou **GM**). Os botões **Conversation**, **Roleplay** e **Game** da Home passam a ocupar mais linhas em vez de cortar os nomes. **Continue conversando** mostra o modo de cada chat pelo símbolo, deixando espaço para o nome do chat em até duas linhas.
 
-- **Chat Font Size** (tamanho da fonte do chat) é um controle deslizante para o texto das mensagens do chat, de 12 px a 72 px. O padrão é 16 px. O tamanho mostrado é o do tamanho de exibição Padrão; um **Tamanho de exibição** maior ou menor redimensiona o texto do chat junto com o restante do aplicativo.
+- **Tamanho da fonte do chat** é um controle deslizante para o texto das mensagens do chat, de 12 px a 72 px. O padrão é 16 px. O tamanho mostrado é o do tamanho de exibição Padrão; um **Tamanho de exibição** maior ou menor redimensiona o texto do chat junto com o restante do aplicativo.
 
 ## Acessibilidade
 
@@ -79,7 +79,7 @@ No celular, com os tamanhos maiores, as telas abrem espaço para o texto maior. 
 - **Chat Text Color** (cor do texto do chat) é a cor principal do texto das mensagens. O padrão é `#d4d4d4` no Dark e `#1a1025` no Light.
 - **Cor padrão do diálogo** colore as falas entre aspas quando um personagem ou uma persona não tem uma Cor de destaque do diálogo própria. As cores do card têm prioridade. Com **Aplicar as cores do preset** ativado em **Botões e janelas do chat**, as falas usam a cor de texto desse estilo.
 - **Cor do texto da interface do chat** define o texto dos controles ao redor do chat: widgets de tracker, nomes das pastas, descrições das configurações e janelas abertas pelos botões do chat. Tem os mesmos padrões da **Cor do texto do chat**.
-- **Text Outline / Stroke** (contorno do texto) acrescenta um contorno para o texto continuar legível sobre planos de fundo carregados. Defina a cor e a espessura em **Width**, de 0 a 5 px. O padrão é 0.5 px, e 0 desativa o contorno. No modo **Claro**, o contorno preto padrão não é desenhado (ele deixava o texto escuro com aparência de negrito); escolha uma cor de contorno para o modo Claro para usar um.
+- **Contorno do texto** acrescenta um contorno para o texto continuar legível sobre planos de fundo carregados. Defina a cor e a espessura em **Width**, de 0 a 5 px. O padrão é 0.5 px, e 0 desativa o contorno. No modo **Claro**, o contorno preto padrão não é desenhado (ele deixava o texto escuro com aparência de negrito); escolha uma cor de contorno para o modo Claro para usar um.
 
 ## Layout
 
@@ -127,7 +127,7 @@ Temas prontos e temas que você cria ou importa. Veja [Temas de CSS personalizad
 ## Aba Conversation
 
 - **Layout do chat** (em **Layout do Conversation**) muda a aparência das mensagens do Conversation Mode, com uma prévia ao vivo. **Linear** (o padrão) mostra linhas em estilo de chat. **Balões** mostra balões em estilo de mensageiro.
-- **Avatar Shape** (formato do avatar) é **Circular** ou **Square**. O tamanho do avatar não muda.
+- **Formato do avatar** é **Circular** ou **Square**. O tamanho do avatar não muda.
 - **Fotos de perfil no celular** define as imagens ao lado das mensagens no celular, em todos os modos de chat. **Mini** (o padrão) põe uma imagem pequena ao lado de cada nome, antes do nome do personagem e depois do seu, para as mensagens manterem a largura toda. **Inteira** mantém a coluna de imagens, e **Desativadas** não mostra imagens. Tablets e computadores sempre mostram a imagem inteira.
 - **Tema do Conversation** (em **Plano de fundo do Conversation**) define um gradiente de duas cores atrás de todos os chats do Conversation Mode. As abas **Escuro** e **Claro** guardam cada uma o próprio gradiente. Esse é um padrão para todos os chats de Conversation, e não uma configuração por chat.
 
@@ -151,10 +151,10 @@ Os botões liga/desliga do menu de swipe ficam em **Configurações → Conversa
 
 | Configuração | O que faz | Padrão |
 | --- | --- | --- |
-| Estilo do avatar | **Nenhum**, **Círculos pequenos**, **Retângulos pequenos**, **Painel lateral colado** ou **Painel lateral esmaecido**, um retrato largo que se esmaece até se mesclar à mensagem. | **Círculos pequenos** |
-| **Scrollable Avatars** | Mantém os avatares à vista enquanto você rola uma mensagem longa. | Desativado |
+| Estilo do avatar | **Nenhum**, **Círculos pequenos**, **Retângulos pequenos**, **Painel lateral colado** ou **Painel lateral esmaecido**, um retrato largo que se esmaece até se mesclar à mensagem. Só neste dispositivo. | **Círculos pequenos** |
+| **Avatares que acompanham a rolagem** | Mantém os avatares à vista enquanto você rola uma mensagem longa. | Desativado |
 | **Avatares alternados do narrador**, **Bordas dos avatares do narrador** | A aparência do avatar do narrador quando um narrador fala por um grupo: as imagens dos membros se alternam (alternância ativada) ou ficam lado a lado (alternância desativada). No celular ou em um tablet na vertical, o nome do narrador vem com uma pequena imagem **N**. | |
-| **Escala do avatar das mensagens** | De 75% a 250%. | 100% |
+| **Escala do avatar das mensagens** | De 75% a 250%. Só neste dispositivo. | 100% |
 | **Escala padrão dos sprites** | De 50% a 175%. O tamanho de sprite definido no próprio chat continua prevalecendo. | 100% |
 
 **Visual Novel**
@@ -179,7 +179,7 @@ Os botões liga/desliga do menu de swipe ficam em **Configurações → Conversa
 
 ## Configurações que ficam só neste dispositivo
 
-A maior parte das configurações de Aparência sincroniza com os seus outros dispositivos. **Tamanho de exibição** e **Tamanho da fonte do chat** não. Elas ficam salvas no navegador que você usa. Para dar um visual totalmente diferente a um dispositivo, use **Aparência neste dispositivo** em **Tema**. Veja em [Visão geral das configurações](../settings/settings-overview.md) o que sincroniza.
+A maior parte das configurações de Aparência sincroniza com os seus outros dispositivos. **Tamanho de exibição**, **Tamanho da fonte do chat**, o estilo do avatar e **Escala do avatar das mensagens** não. Elas ficam salvas no navegador que você usa. Para dar um visual totalmente diferente a um dispositivo, use **Aparência neste dispositivo** em **Tema**. Veja em [Visão geral das configurações](../settings/settings-overview.md) o que sincroniza.
 
 ## Guias relacionados
 

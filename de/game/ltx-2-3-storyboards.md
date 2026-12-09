@@ -84,7 +84,7 @@ Löschst du eine Node und nutzt weiter einen älteren Export, bleiben Verweise a
 ## Das Videokonto anlegen
 
 1. Öffne **Library → Connections** (Bibliothek → Verbindungen).
-2. Klick auf **Add account** (Konto hinzufügen) und wähl ein Konto vom Typ **Video Generation** (Videogenerierung).
+2. Klick auf **Neue Verbindung** und wähl eine Verbindung vom Typ **Videogenerierung**.
 3. Wähle **ComfyUI**.
 4. Trag die **Base URL** ein, normalerweise `http://127.0.0.1:8188`, wenn ComfyUI auf demselben Rechner läuft.
 5. Füge den vollständigen Workflow im API-Format in **ComfyUI workflow** ein.
@@ -105,23 +105,23 @@ Ein reiner Text-Verbindungstest kann `%reference_image_name%` nicht prüfen. Tes
 | **Image model** | **Krea 2** |
 | **Bildstil** | **Z-Image Turbo Narrative** |
 | **Kunststil der Kampagne verwenden** | Off |
-| **Attach Card Appearance** | Off |
-| **Send Avatar References** | Off für diesen getesteten Workflow |
+| **Aussehen aus der Karte anhängen** | Off |
+| **Avatar-Referenzen senden** | Off für diesen getesteten Workflow |
 
-Der Animation Planner bekommt das Aussehen der Charaktere aus dem Zug ohnehin mitgeliefert. Deshalb bleibt **Attach Card Appearance** aus, damit es nicht doppelt im Prompt landet. Auch **Storyboard First Frame** verzichtet darauf, den Kunststil der Kampagne rund um die fertige Erstbild-Szene des Planners zu wiederholen.
+Der Animation Planner bekommt das Aussehen der Charaktere aus dem Zug ohnehin mitgeliefert. Deshalb bleibt **Aussehen aus der Karte anhängen** aus, damit es nicht doppelt im Prompt landet. Auch **Storyboard First Frame** verzichtet darauf, den Kunststil der Kampagne rund um die fertige Erstbild-Szene des Planners zu wiederholen.
 
-**Send Avatar References** steuert die Referenzbilder, die an den Bilddienst für das erste Bild gehen. Das Eingangsbild von LTX steuert es nicht: LTX bekommt die fertige Illustration über `%reference_image_name%`. Schalte Avatar-Referenzen erst ein, wenn du geprüft hast, dass dein Bildkonto sie unterstützt und dass sie helfen.
+**Avatar-Referenzen senden** steuert die Referenzbilder, die an den Bilddienst für das erste Bild gehen. Das Eingangsbild von LTX steuert es nicht: LTX bekommt die fertige Illustration über `%reference_image_name%`. Schalte Avatar-Referenzen erst ein, wenn du geprüft hast, dass dein Bildkonto sie unterstützt und dass sie helfen.
 
 Das erste Bild beeinflusst die Animationsqualität stark. Es sollte genau den Moment vor der geplanten Bewegung zeigen, mit klar erkennbarem Motiv, Weg, Händen, Tür, Requisite oder Ziel.
 
-### Scene Videos
+### Szenenvideos
 
 | Einstellung | Empfohlener Wert |
 | --- | --- |
 | **Video model** | Das LTX-2.3-Konto für ComfyUI, das du angelegt hast |
-| **Game Video Prompt** | **Narration Passthrough** |
+| **Game-Video-Prompt** | **Narration Passthrough** |
 
-**Game Video Prompt** steuert manuelle Animationen in der Galerie und in Game Assets. Storyboard-Clips können einen eigenen Prompt nutzen, ohne diese zu verändern.
+**Game-Video-Prompt** steuert manuelle Animationen in der Galerie und in Game Assets. Storyboard-Clips können einen eigenen Prompt nutzen, ohne diese zu verändern.
 
 ### Storyboards
 
@@ -132,12 +132,12 @@ Das erste Bild beeinflusst die Animationsqualität stark. Es sollte genau den Mo
 | **NovelAI-Charakter-Prompts verwenden** | Off |
 | **Keyframes pro Zug** | Normalerweise 3. Beim ersten Test mit 8 GB VRAM mit 1 beginnen. |
 | **Länge der Animationsclips** | 5 Sekunden |
-| **Viewer Display** | Floating, solange du testest |
+| **Viewer-Anzeige** | Floating, solange du testest |
 | **Illustration Planner** | **Still Keyframes** (die Rückfalloption für Züge ohne Video) |
 | **Animation Planner** | **LTX Simple Image-to-Video** |
 | **Storyboard-Vorlage verwenden** | On |
-| **Storyboard Illustration Prompt** | **Storyboard First Frame** |
-| **Storyboard Video Prompt** | **Narration Passthrough** |
+| **Storyboard-Illustrations-Prompt** | **Storyboard First Frame** |
+| **Storyboard-Video-Prompt** | **Narration Passthrough** |
 
 - **LTX Simple Image-to-Video** ist der empfohlene Planner. Er plant ein animationsfertiges erstes Bild und einen direkten Bewegungs-Prompt aus 4 bis 8 Sätzen, mit einer Hauptaktion, einem Kameraverhalten, zurückhaltender Bewegung drumherum und passendem Ton oder kurzem Dialog.
 - **LTX Director Storyboard** ist eine Option für Fortgeschrittene, mit ausführlicherer, an der Dauer orientierter Regie und Regeln für den Anschluss. Probier sie aus, sobald der einfache Pfad stabil läuft, oder wenn ein längerer Clip mehr verbundene Phasen braucht. Beide nutzen denselben Vertrag über `%prompt%`.

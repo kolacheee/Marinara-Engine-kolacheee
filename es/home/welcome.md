@@ -13,7 +13,7 @@ Antes de empezar: necesitas un servicio de IA que escriba las respuestas. La may
 3. Elige los modelos que debe usar la conexión. La misma guía muestra cómo.
 4. Crea o importa un personaje. Abre **Library → Characters** (Biblioteca → Personajes; haz clic en **Library** en la parte superior derecha) y luego haz clic en **New character** (Nuevo personaje), o haz clic en **Import** (Importar) para traer una tarjeta desde un archivo. Consulta [Crear y editar personajes](../characters/creating-and-editing-characters.md).
 5. Haz clic en **Conversation**, **Roleplay** o **Game** en la pantalla de inicio. O abre tus chats: haz clic en **Library** en la parte superior derecha, elige **Chats** en la parte superior de la barra lateral, elige la pestaña **Conversation**, **Roleplay** o **Game** y haz clic en **New** (Nuevo).
-6. La página de configuración se abre en la pestaña nueva. Elige un personaje y la opción **Content** (Contenido), y luego haz clic en **Start roleplay** (Iniciar roleplay), o en **Start chatting** (Empezar a chatear) para Conversation y **Iniciar** para Game.
+6. La página de configuración se abre en la pestaña nueva. Elige un personaje y la opción **Content** (Contenido), y luego haz clic en **Iniciar**.
 
 Lo que ves: se abre el chat nuevo y puedes escribir tu primer mensaje.
 
@@ -91,7 +91,7 @@ Empieza con el recorrido **Esenciales: empieza aquí**, lo primero que necesita 
 - **Ver todo** enumera todas las tareas por recorrido, con **Muéstrame**. Hasta que termines el recorrido Esenciales, su botón cuenta solo las tareas de Esenciales, por ejemplo, **Ver todo (3/10 para empezar)**. Las tareas de un recorrido aparecen cuando se completan aquellas en las que se apoyan. Los recorridos bajo **Solo en este diseño** abarcan funciones del nuevo diseño.
 - Completar un recorrido desbloquea su logro de **Explorador**. No necesitas completar las tareas opcionales para conseguirlo.
 
-El widget respeta **Consejos de funciones** en **Settings > General > Confirmations & Help** (Configuración > General > Confirmaciones y ayuda). Con los consejos desactivados, muestra los enlaces a las guías. El progreso se guarda en este navegador.
+El widget respeta **Consejos de funciones** en **Configuración > General > Confirmaciones y ayuda**. Con los consejos desactivados, muestra los enlaces a las guías. El progreso se guarda en este navegador.
 
 ### Conceptos básicos de IA y A fondo
 

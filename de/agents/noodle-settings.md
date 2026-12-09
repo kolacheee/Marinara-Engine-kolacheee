@@ -96,7 +96,7 @@ In diesem Abschnitt erlaubst du Noodle, an manche Posts KI-generierte Bilder zu 
 
 Wenn es nicht funktioniert hat: Ist die Bildgenerierung an, aber kein brauchbares Bildmodell vorhanden, wird ein Refresh mit „Choose an image generation connection for Noodle first.“ blockiert. Ein fehlgeschlagenes Bild wird einmal wiederholt. Scheitert es erneut, läuft der Refresh weiter und veröffentlicht einen sauberen reinen Textpost.
 
-Die Vorlage für diese Bild-Prompts heißt **Noodle Post Image**. Bearbeiten kannst du sie unter **Settings → Media → Prompt Overrides**. Deine Bildanweisungen gehen in diese Vorlage ein, und das Ergebnis durchläuft dein Stilprofil. Siehe [Prompt Overrides für Bild und Video](../prompts/prompt-overrides.md) und [Bild-Stilprofile](../media/style-profiles.md). Professor Mari hat keine Charakterkarte, deshalb nutzen ihre Bildposts ihren eingebauten Avatar und ihre Referenzbilder.
+Die Vorlage für diese Bild-Prompts heißt **Noodle Post Image**. Bearbeiten kannst du sie unter **Settings → Media → Prompt-Überschreibungen**. Deine Bildanweisungen gehen in diese Vorlage ein, und das Ergebnis durchläuft dein Stilprofil. Siehe [Prompt Overrides für Bild und Video](../prompts/prompt-overrides.md) und [Bild-Stilprofile](../media/style-profiles.md). Professor Mari hat keine Charakterkarte, deshalb nutzen ihre Bildposts ihren eingebauten Avatar und ihre Referenzbilder.
 
 ## Image Understanding
 
@@ -117,7 +117,7 @@ Dieser Abschnitt stellt Tonfall und Gedächtnis des Refresh-Schreibers ein.
 
 ### Die Stimme des Schreibers anpassen
 
-Die eingebauten Vorgaben des Schreibers zu Ton und kreativer Freiheit kannst du unter **Settings → Media → Prompt Overrides → Noodle Timeline Voice & Tone** neu schreiben. Der Abschnittstitel sagt „Image“, die Liste enthält aber alle anpassbaren Noodle- und Conversation-Textprompts. Der dort angezeigte Standardtext richtet sich nach **Enhanced tone & continuity**, bis du eigenen Text speicherst. Dann gilt dein Text, unabhängig vom Schalter.
+Die eingebauten Vorgaben des Schreibers zu Ton und kreativer Freiheit kannst du unter **Settings → Media → Prompt-Überschreibungen → Noodle Timeline Voice & Tone** neu schreiben. Der Abschnittstitel sagt „Image“, die Liste enthält aber alle anpassbaren Noodle- und Conversation-Textprompts. Der dort angezeigte Standardtext richtet sich nach **Enhanced tone & continuity**, bis du eigenen Text speicherst. Dann gilt dein Text, unabhängig vom Schalter.
 
 Dieses Override betrifft nur Stimme und Ton. Die Regeln, die einen Refresh gültig halten, etwa welche strukturierten Aktionen erlaubt sind, gelten immer.
 
@@ -150,7 +150,7 @@ Gelöscht werden nur Timeline-Inhalte. Accounts, Handles, Bios, Follows, Einladu
 Noodle und Chats können Kontext in zwei Richtungen teilen. Wer das eine einschaltet, schaltet das andere nicht mit ein.
 
 - **Carryover to chats** (in den Noodle-Einstellungen) schickt Noodle-Aktivität in einen Chat. Siehe [Carryover](#carryover).
-- **Allow Noodle references** ist ein Schalter pro Chat, der Chat-Aktivität nach Noodle schickt. Du findest ihn in den Einstellungen des jeweiligen Chats in der Nähe von **Connected Chats**. Siehe [Chat Settings im Überblick](../chats/chat-settings.md). Er ist standardmäßig **off**. Seine Beschreibung lautet „Timeline refreshes may include recent messages from this chat, with the chat name, mode, and participants stated in the prompt.“ Läuft in diesem Chat außerdem ein [Conversation-Zeitplan für Charaktere](../conversation/schedules.md), kommen der aktuelle Status und die Aktivität des Charakters in dieser Geschichte dazu, zum Beispiel „currently dnd (At the office)“, begrenzt auf diesen Chat.
+- **Allow Noodle references** ist ein Schalter pro Chat, der Chat-Aktivität nach Noodle schickt. Du findest ihn in den Einstellungen des jeweiligen Chats in der Nähe von **Verknüpfte Chats**. Siehe [Chat Settings im Überblick](../chats/chat-settings.md). Er ist standardmäßig **off**. Seine Beschreibung lautet „Timeline refreshes may include recent messages from this chat, with the chat name, mode, and participants stated in the prompt.“ Läuft in diesem Chat außerdem ein [Conversation-Zeitplan für Charaktere](../conversation/schedules.md), kommen der aktuelle Status und die Aktivität des Charakters in dieser Geschichte dazu, zum Beispiel „currently dnd (At the office)“, begrenzt auf diesen Chat.
 
 Du kannst beides einzeln oder zusammen nutzen.
 

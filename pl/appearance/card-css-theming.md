@@ -8,7 +8,7 @@ Pojęcia używane w tym przewodniku:
 
 - **CSS** decyduje o kolorach, krojach pisma, obramowaniach i odstępach.
 - **CSS karty** to kod CSS wpisany w kartę. Nadaje styl wiadomościom tej karty.
-- **Card Theming** (stylowanie kart) to ustawienie czatu, które włącza CSS karty. Znajdziesz je w **Ustawienia czatu → Characters** (ustawienia czatu, postacie), a w trybie Game w **Party** (drużyna).
+- **Motywy kart** to ustawienie czatu, które włącza CSS karty. Znajdziesz je w **Ustawienia czatu → Characters** (ustawienia czatu, postacie), a w trybie Game w **Party** (drużyna).
 - **Selektor** to ta część reguły CSS, która wybiera elementy do ostylowania. Spacja między dwoma selektorami oznacza "wewnątrz", więc `.a .b` pasuje do elementu `.b` wewnątrz `.a`.
 - **Układ** to sposób rozmieszczenia wiadomości. Tryb Conversation ma układ wierszowy **Linear** oraz układ **Bubbles**.
 
@@ -41,7 +41,7 @@ Najpierw dodajesz CSS do karty, a potem włączasz go na czacie.
 2. Wklej blok startowy w pole **Creator Notes** i zapisz kartę.
 3. Otwórz czat z tą postacią.
 4. Otwórz **Ustawienia czatu**, a potem **Characters** (w trybie Game **Party**).
-5. W sekcji **Card Theming** wybierz **Exclusive** albo **Chat**. Na starcie ustawienie to **Disabled** (wyłączone).
+5. W sekcji **Motywy kart** wybierz **Exclusive** albo **Chat**. Na starcie ustawienie to **Disabled** (wyłączone).
 
 Wiadomości postaci od razu zmieniają wygląd.
 
@@ -57,7 +57,7 @@ Do testu, którego nie da się przeoczyć, użyj tej reguły. Obejmuje tekst wia
 }
 ```
 
-## Jak działa Card Theming
+## Jak działa ustawienie Motywy kart
 
 Gdy aktywna jest postać z kodem CSS w polu **Creator Notes**, Marinara odczytuje każdy blok `<style>`, usuwa wszystko, co niebezpieczne (zobacz [Czego nie da się ostylować](#what-you-cannot-style)), ogranicza zakres CSS tak, żeby sięgał tylko do czatu, i wstawia go tak, żeby jego selektory miały pierwszeństwo przed własnymi stylami wiadomości w aplikacji.
 
@@ -269,7 +269,7 @@ Własny krój pisma osadź jako identyfikator `data:` w kodowaniu base64 albo u�
 
 ## Przykład popisowy: Eldritch Grimoire
 
-Ten przykład sięga po główne punkty zaczepienia w każdym trybie: świecące nazwy, klimatyczny tekst szeryfowy, awatar z obwódką, animowany dymek w trybie Roleplay z runą w rogu, dymek w trybie Conversation, niepokojący wskaźnik pisania i powierzchnię gry. Wklej go w pole **Creator Notes**, a potem wybierz tryb Card Theming w **Ustawienia czatu → Characters** (w trybie Game **Party**). Dla powierzchni gry ustaw **Chat**. Podmień kolory, znak w `content` i kroje pisma, żeby karta stała się twoja.
+Ten przykład sięga po główne punkty zaczepienia w każdym trybie: świecące nazwy, klimatyczny tekst szeryfowy, awatar z obwódką, animowany dymek w trybie Roleplay z runą w rogu, dymek w trybie Conversation, niepokojący wskaźnik pisania i powierzchnię gry. Wklej go w pole **Creator Notes**, a potem wybierz tryb Motywy kart w **Ustawienia czatu → Characters** (w trybie Game **Party**). Dla powierzchni gry ustaw **Chat**. Podmień kolory, znak w `content` i kroje pisma, żeby karta stała się twoja.
 
 ```html
 <style>

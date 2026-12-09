@@ -30,6 +30,8 @@
 | `/help` | 列出全部斜杠命令。 |
 | `/send` | 以你的用户角色身份发一条消息，不请求回复。宏会像用 **Send** 时一样被填入。格式：`/send [message]`。 |
 | `/continue` | 在最后一条 AI 回复后面接着写，不新发一条消息。也可以用 `/cont`。**设置 → 聊天中 → 回复 → 在续写文本前添加新行** 决定续写内容是空一行再开始，还是紧接着断点继续。 |
+| `/swipe` | 为最新一条 AI 回复生成新的备选回复，和**重新生成**以及 SillyTavern 的 `/swipe` 一样。消息框里的文字不会用作引导。见[重新生成、继续与重试](messages.md#regenerate-continue-and-retry)。 |
+| `/del` | 删除最后一条或几条消息，和 SillyTavern 的 `/del` 一样。与**删除**一样，它会先请求确认：删除一条时打开**删除消息**对话框，删除多条时打开选择栏并选中这些消息，再按**删除所选消息**。格式：`/del [count (optional)]`。见[删除消息](messages.md#delete-a-message)。 |
 | `/goto` | 把聊天滚动到指定编号的消息。也可以用 `/jump`、`/scroll`。格式：`/goto [number]`。 |
 | `/hide` | 在之后的回合里对模型隐藏消息。格式：`/hide [range] [name (optional)]`。 |
 | `/unhide` | 恢复全局隐藏的消息。格式：`/unhide [range]`。 |
@@ -75,6 +77,7 @@
 | `/impersonate_draft` | 将用户角色的回复写入消息框，供发送前修改。不会发布任何内容。也可用 `/impd`、`/imp_draft`。格式：`/impersonate_draft [direction (optional)]`。 |
 | `/impersonate_post` | 立即撰写并发布用户角色的回复，不受 **结果去向** 影响。也可用 `/impp`、`/imp_post`。格式：`/impersonate_post [direction (optional)]`。 |
 | `/impersonate_prompt` | 设定本聊天里 `/impersonate` 使用的指令。也可以用 `/imp_prompt`。格式：`/impersonate_prompt [prompt or reset]`。 |
+| `/note` | 仅限 Roleplay。设置这个聊天的作者注释，和 SillyTavern 的 `/note` 一样。不带文字时会显示当前注释。也可以用 `/authors_note`。格式：`/note [text (optional)]`。见[作者注释](../roleplay/getting-started.md#authors-notes)。 |
 
 这些命令大多在 Roleplay 中效果最好。`/scene` 要在 Conversation 中运行。`/impersonate` 和 `/impersonate_prompt` 在 Conversation 中不可用。
 
@@ -122,7 +125,7 @@
 /illustrate range=17 template="Comic Page" Aster holds the gate open and looks back
 ```
 
-带上 `template=` 时，输入的文字会告诉写提示词的模型要画什么，最多 2,000 个字符，画风仍由模式决定。**Attach Card Appearance**(附加卡片外观) 和 **Send Avatar References**(发送头像参考图) 的行为与 Gallery 的 **Illustrate**(生成插图) 按钮相同。把 `range=` 和 `template=` 放在文字前面，两者顺序不限。名称不匹配任何画风时，会列出可用的画风。如果两种画风同名，输入消息括号里显示的 ID。
+带上 `template=` 时，输入的文字会告诉写提示词的模型要画什么，最多 2,000 个字符，画风仍由模式决定。**Attach card appearance**(附加卡片外观) 和 **Send avatar references**(发送头像参考图) 的行为与 Gallery 的 **Illustrate**(生成插图) 按钮相同。把 `range=` 和 `template=` 放在文字前面，两者顺序不限。名称不匹配任何画风时，会列出可用的画风。如果两种画风同名，输入消息括号里显示的 ID。
 
 `/html a terminal readout` 不需要智能体，无论 **HTML Artifacts**(HTML 物件) 是否开启都能用。在 **Roleplay Commands**(Roleplay 命令) 下开启 **HTML Artifacts** 后，旁白也可以用 `[html: prompt="..."]` 发出同样的请求。见[按需生成物件](../roleplay/getting-started.md#artifacts-on-demand)。
 

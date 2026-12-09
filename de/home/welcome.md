@@ -13,7 +13,7 @@ Bevor du anfängst: Du brauchst einen KI-Dienst, der die Antworten schreibt. Die
 3. Wähl die Modelle, die die Verbindung nutzen soll. Wie das geht, zeigt dieselbe Anleitung.
 4. Erstelle oder importiere einen Charakter. Öffne **Library → Characters** (Bibliothek → Charaktere), indem du oben rechts auf **Library** klickst, und klick dann auf **New character** (neuer Charakter). Oder klick auf **Import** (Importieren), um eine Karte aus einer Datei hereinzuholen. Siehe [Charaktere anlegen und bearbeiten](../characters/creating-and-editing-characters.md).
 5. Klick auf der Startseite auf **Conversation**, **Roleplay** oder **Game**. Oder öffne deine Chats: Klick oben rechts auf **Bibliothek**, wähle oben in der Seitenleiste **Chats**, dann den Tab **Conversation**, **Roleplay** oder **Game** und klick auf **Neu**.
-6. Die Einrichtungsseite öffnet sich im neuen Tab. Wähl einen Charakter und die Option unter **Inhalt**, dann klick auf **Roleplay starten** (oder **Chat beginnen** für Conversation, **Start** für Game).
+6. Die Einrichtungsseite öffnet sich im neuen Tab. Wähl einen Charakter und die Option unter **Inhalt**, dann klick auf **Start**.
 
 Was du siehst: Der neue Chat öffnet sich, und du kannst deine erste Nachricht schreiben.
 

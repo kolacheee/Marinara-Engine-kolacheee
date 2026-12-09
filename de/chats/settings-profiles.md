@@ -93,7 +93,7 @@ Conversation und Roleplay haben jeweils ein eingebautes **Standard-Chat-Setup**.
 
 Der Stern neben **Ansicht zurücksetzen** in der Titelleiste von Chat-Einstellungen speichert eine Lieblingsanordnung für neue Chats. Der Stern neben dem Dropdown-Menü **Chat-Setup** legt dagegen das Standard-Chat-Setup fest. Die Schritte stehen unter [Eine Anordnung für neue Chats wählen](chat-settings.md#choosing-a-layout-for-new-chats).
 
-Nutzt ein neuer Chat ein Standard-Chat-Setup mit gespeicherter Anordnung, hat diese Anordnung Vorrang vor der Lieblingsanordnung. Ein Chat-Setup ohne gespeicherte Anordnung behält die Anordnung des Chats bei, auch wenn sie von einem Favoriten stammt. Ein Chat-Setup übernimmt weiterhin seine eigene Einstellung für die Hinweise zur Anordnung (ältere Chat-Setups ohne diese Einstellung zeigen die Hinweise an) und seinen eigenen Modus für Scoped Regex Scripts oder, wenn es keinen hat, den Standard des Prompt-Presets.
+Nutzt ein neuer Chat ein Standard-Chat-Setup mit gespeicherter Anordnung, hat diese Anordnung Vorrang vor der Lieblingsanordnung. Ein Chat-Setup ohne gespeicherte Anordnung behält die Anordnung des Chats bei, auch wenn sie von einem Favoriten stammt. Ein Chat-Setup übernimmt weiterhin seine eigene Einstellung für die Hinweise zur Anordnung (ältere Chat-Setups ohne diese Einstellung zeigen die Hinweise an) und seinen eigenen Modus für Zugeordnete Regex-Skripte oder, wenn es keinen hat, den Standard des Prompt-Presets.
 
 ## Was in einem Chat-Setup steckt
 
@@ -102,7 +102,7 @@ Ein Chat-Setup hält fest, wie der Chat mit dem Modell spricht:
 - Verbindung.
 - Prompt-Preset (in Conversation heißt es Prompt-Quelle), mit deiner Auswahl für seine [Preset-Variablen](../prompts/preset-variables.md). Beim Anwenden des Chat-Setups erhält der Chat diese Auswahl. Ein Chat-Setup, das gespeichert wurde, bevor es sie enthielt, lässt die eigene Auswahl des Chats unverändert.
 - Agenten und Tools.
-- Übersetzung, Memory Recall und Advanced Parameters.
+- Übersetzung, Memory Recall und Erweiterte Parameter.
 - Fenster- und Schaltflächenanordnung: Positionen, Größen, Anheftungen, Sperren, welche Tools in Chat-Einstellungen liegen oder herausgelöst sind, offene Steuerungsfenster und Schaltflächenpositionen am Computer und Telefon. Chat-Setups ohne gespeicherte Anordnung, etwa **Default**, lassen die Anordnung des Chats unverändert.
 - Ob die Hinweise zur Anordnung verborgen sind. Wendest du **Default** oder ein älteres Chat-Setup ohne diese Auswahl an, erscheinen die Hinweise wieder.
 - Weitere wiederverwendbare Chat-Optionen.
@@ -139,4 +139,4 @@ Alles andere behält jeder Chat so, wie er es hat:
 - Welche Roleplay-Befehle nur sein Erzähler verwenden darf.
 - Ob Noodle seine Nachrichten verwenden darf.
 
-Advanced Parameters und die Bildbeschreibung (an oder aus und welche Verbindung Bilder beschreibt) ändern sich nur in Chats, die die Verbindung des Chat-Setups nutzen, weil sie für diese Verbindung festgelegt werden. Charakter-Zeitpläne ändern sich nur, wenn sie im Chat, aus dem du speicherst, ein- oder ausgeschaltet wurden. Knowledge Retrieval, Knowledge Router, Lorebook Keeper und Expression Engine bleiben samt ihren Prompt-Vorlagen so an oder aus, wie jeder Chat sie eingestellt hat. Ihre Quellen, ihr Lorebook oder ihre Sprites wählt jeder Chat selbst.
+Erweiterte Parameter und die Bildbeschreibung (an oder aus und welche Verbindung Bilder beschreibt) ändern sich nur in Chats, die die Verbindung des Chat-Setups nutzen, weil sie für diese Verbindung festgelegt werden. Charakter-Zeitpläne ändern sich nur, wenn sie im Chat, aus dem du speicherst, ein- oder ausgeschaltet wurden. Knowledge Retrieval, Knowledge Router, Lorebook Keeper und Expression Engine bleiben samt ihren Prompt-Vorlagen so an oder aus, wie jeder Chat sie eingestellt hat. Ihre Quellen, ihr Lorebook oder ihre Sprites wählt jeder Chat selbst.

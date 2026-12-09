@@ -81,6 +81,8 @@ El único campo es **Webhook URL**. La app envía una solicitud POST, que es una
 
 Si activas **Include hidden chat context**, el cuerpo también incluye un valor `context`. El servicio responde con JSON o texto plano, y esa respuesta vuelve a la IA.
 
+Una dirección de webhook suele contener un token secreto, así que, después de guardar, **Webhook URL** muestra puntos en lugar de la dirección. Deja los puntos para conservar la dirección guardada o reemplázalos por una nueva.
+
 Ejemplo: una herramienta llamada `check_weather` con un parámetro obligatorio de tipo string llamado `city`, y esta **Webhook URL**:
 
 ```text
@@ -145,7 +147,7 @@ Esto permite que una herramienta personalice su resultado sin que la IA tenga qu
 Crear una herramienta no hace que la IA la use. También tienes que activar el uso de herramientas en el chat.
 
 1. Abre un chat y luego abre **Ajustes del chat**.
-2. Abre la sección **Function Calling** (icono de llave inglesa).
+2. Abre la sección **Llamada a funciones** (icono de llave inglesa).
 3. Activa **Permitir que el modelo use herramientas**. Su descripción dice **Allow AI to call functions (dice rolls, game state, etc.)**. Está desactivado de forma predeterminada en un chat nuevo.
 4. Comprueba que funciona: pregúntale a la IA algo que responda tu herramienta, como "What are your store hours?" para el ejemplo `store_hours`. La respuesta debería usar el texto de la herramienta.
 
@@ -173,13 +175,15 @@ También puedes darle una herramienta a un agente en lugar de a un chat.
 2. Abre su grupo **Tools / Function Calling**.
 3. Activa las herramientas que puede usar ese agente.
 
-Sigues teniendo que activar **Permitir que el modelo use herramientas** en la sección **Function Calling** del chat. El pie del editor del agente te lo recuerda. Para los agentes en general, consulta [Crear agentes personalizados](../agents/custom-agents.md).
+Sigues teniendo que activar **Permitir que el modelo use herramientas** en la sección **Llamada a funciones** del chat. El pie del editor del agente te lo recuerda. Para los agentes en general, consulta [Crear agentes personalizados](../agents/custom-agents.md).
 
 ## Exportar e importar herramientas
 
 - Para exportar una herramienta, ábrela y haz clic en **Export tool** (Exportar herramienta). Esto guarda un archivo `.json`.
 - Para exportar todas las herramientas, haz clic en **Export tools to ZIP** (Exportar herramientas a ZIP).
 - Para importar, haz clic en **Import tools from ZIP or JSON** (Importar herramientas desde ZIP o JSON) y elige un archivo `.json` o `.zip`. Un mensaje informa cuántas herramientas se importaron.
+
+Una exportación omite cada **Webhook URL** guardada. Después de importar una herramienta webhook, introduce su dirección de nuevo.
 
 Las herramientas webhook y script importadas siempre se guardan desactivadas, con **Include hidden chat context** desactivado, aunque el archivo pida cualquiera de las dos cosas. Después, Marinara muestra el tipo, la dirección del webhook y los permisos que pedía el archivo. Abre cada herramienta importada, revísala y actívala solo si confías en ella. Las herramientas estáticas conservan el estado de activación importado.
 

@@ -27,7 +27,7 @@ Marinara는 모든 프롬프트에 페르소나를 담아 AI에 보냅니다. �
 
 **Library → Personas**(라이브러리 → 페르소나)를 여세요. [Characters 페이지](library-organization.md#the-characters-page)와 같은 방식으로 동작합니다. 초상화 카드, **Import**, **New persona**(새 페르소나)(빈 상태나 템플릿으로 시작), 검색란, 정렬 메뉴(**A to Z**(오름차순), **Z to A**(내림차순), **Recent**(최근), **Newest**(최신순), **Oldest**(오래된순), **Most tokens**(토큰 많은 순), **Fewest tokens**(토큰 적은 순), **My order**(내 순서))와 카드 크기 옵션이 있습니다. Characters 페이지와 달리 **Tags** 버튼은 없습니다. 카드를 클릭하면 그 페르소나가 Persona Editor에서 열립니다.
 
-Characters 페이지와 같은 도구를 쓸 수 있습니다. 카드의 **⋯** 메뉴(**Duplicate**, **Move to folder**(폴더로 이동), **Export**, **Select**, **Delete**), 카드를 끌어 **My order**로 정렬하기, **New folder**(새 폴더), **Select**로 여러 페르소나를 한 번에 `marinara-personas.zip`으로 내보내거나 삭제하기가 있습니다. [카드 작업](library-organization.md#a-cards-actions)을 참고하세요.
+Characters 페이지와 같은 도구를 쓸 수 있습니다. 카드의 **⋯** 메뉴(**Duplicate**, **Move to folder**(폴더로 이동), **Export**, **Select**, **Delete**), 카드를 끌어 **My order**로 정렬하기, **New folder**(새 폴더)(폴더 안에 폴더를 넣을 수 있습니다. [폴더 안의 폴더](library-organization.md#folders-inside-folders) 참고), **Select**로 여러 페르소나를 한 번에 `marinara-personas.zip`으로 내보내거나 삭제하기가 있습니다. [카드 작업](library-organization.md#a-cards-actions)을 참고하세요.
 
 ## 클래식 레이아웃: Personas 패널
 
@@ -51,7 +51,8 @@ Characters 페이지와 같은 도구를 쓸 수 있습니다. 카드의 **⋯**
 
 Persona Editor는 자체 탭의 페이지로 열립니다. 위쪽 경로에는 **Library › Personas ›**(라이브러리 › 페르소나 ›)와 페르소나 이름이 표시됩니다. **Personas**를 클릭하면 목록으로 돌아갑니다. 페이지 위쪽에는 다음이 있습니다.
 
-- **Save**. 저장할 내용이 없으면 **Saved**(저장됨)가 표시되고, 무언가를 바꾸면 **Unsaved changes**(저장하지 않은 변경 사항)와 **Save** 버튼이 표시됩니다. <kbd>Ctrl</kbd>+<kbd>S</kbd>(Mac에서는 <kbd>Cmd</kbd>+<kbd>S</kbd>)로도 저장할 수 있습니다.
+- **Save**. 저장할 내용이 없으면 **Saved**(저장됨)가 표시되고, 무언가를 바꾸면 **Unsaved changes**(저장하지 않은 변경 사항)와 **Save** 버튼이 표시됩니다. <kbd>Ctrl</kbd>+<kbd>S</kbd>(Mac에서는 <kbd>Cmd</kbd>+<kbd>S</kbd>)로도 저장할 수 있습니다. **Save**는 페르소나의 버전 번호를 유지합니다.
+- **Save version**(버전 저장). **Save** 옆의 화살표를 누르면 **Save**와 **Save version**이 표시됩니다. **Save version**은 [Character Editor](creating-and-editing-characters.md)에서처럼 버전 번호를 한 단계 올립니다(1.0 → 1.1). <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd>(Mac에서는 <kbd>Shift</kbd>+<kbd>Cmd</kbd>+<kbd>S</kbd>)로도 같은 작업을 할 수 있습니다.
 - **⋯**(**More actions**(추가 작업)) 메뉴에는 **Ask Professor Mari**(Mari 교수님에게 묻기), **Export persona**(페르소나 내보내기), **Move to Characters**(캐릭터로 이동), **Add persona as character**(페르소나를 캐릭터로 추가), **Duplicate persona**(페르소나 복제), **Delete persona**(페르소나 삭제)가 있습니다.
 
 왼쪽에는 아바타(**Add a picture**(사진 추가)와 **Upload**(업로드). 이미지 생성 연결을 설정해 두었다면 마법봉 버튼으로 그림을 생성할 수도 있습니다), `Modern AU version` 같은 짧은 라벨을 쓰는 제목이나 코멘트 입력란, 태그, **Ask Professor Mari**, **Help me fill this**(채우는 것 도와주기)가 있습니다.
@@ -82,7 +83,7 @@ Persona Editor는 [캐릭터 편집기](creating-and-editing-characters.md)와 �
 - **Other names**(다른 이름). 페르소나가 쓰는 별명, 전체 이름, 호칭입니다. Roleplay 채팅에서는 이 이름에도 이름 색상을 적용할 수 있습니다. [메시지 속 페르소나 이름에 색상 적용](choosing-your-persona.md#color-your-name-in-messages)을 참고하세요.
 - **Phonetic name**(발음 표기 이름). 음성 합성이 내 이름을 읽을 때만 쓰입니다.
 - **Title / Comment**(제목 / 설명). 짧은 라벨입니다.
-- **Version**(버전). 기본값은 `1.0`이고 **Automatic versioning**(자동 버전 관리) 스위치가 있습니다.
+- **Version**(버전). 기본값은 `1.0`이고 **Version history**(버전 기록) 스위치가 있습니다.
 - **Tags**.
 - **Creator Notes**(제작자 노트). AI에는 절대 전송되지 않습니다.
 
@@ -109,7 +110,7 @@ Persona Editor는 [캐릭터 편집기](creating-and-editing-characters.md)와 �
 
 - 각 필드 위의 마법봉 버튼으로 필드를 대신 작성할 수 있습니다. [마법봉으로 카드 필드 생성](creating-and-editing-characters.md#write-a-card-field-with-the-wand)을 참고하세요.
 - **Appearance** 아래의 **Wardrobe**(옷장)에는 채팅에서 **Chat settings → Wardrobe**(채팅 설정 → 옷장)로 고를 수 있는 의상과 변신이 들어 있습니다. [옷장으로 캐릭터 꾸미기](creating-and-editing-characters.md#dress-a-character-with-the-wardrobe)를 참고하세요.
-- 각 필드 아래의 **Add alternative field**(대체 필드 추가)로 선택한 채팅에 다른 버전을 줄 수 있습니다. **Active in** 목록에는 이 페르소나를 쓰는 채팅만 표시되며, 채팅에서 다른 페르소나를 선택하면 할당이 일시 중지됩니다. 각 대체 필드에 이름을 붙일 수 있고, **Chat settings → Card Field Alternatives**(채팅 설정 → 카드 대체 필드)에서 서로 전환할 수 있습니다. [선택한 채팅에서 대체 필드 사용](creating-and-editing-characters.md#use-an-alternative-field-in-selected-chats)을 참고하세요.
+- 각 필드 아래의 **Add alternative field**(대체 필드 추가)로 선택한 채팅에 다른 버전을 줄 수 있습니다. **Active in** 목록에는 이 페르소나를 쓰는 채팅만 표시되며, 채팅에서 다른 페르소나를 선택하면 할당이 일시 중지됩니다. 각 대체 필드에 이름을 붙일 수 있고, **Chat settings → Card field alternatives**(채팅 설정 → 카드 대체 필드)에서 서로 전환할 수 있습니다. [선택한 채팅에서 대체 필드 사용](creating-and-editing-characters.md#use-an-alternative-field-in-selected-chats)을 참고하세요.
 - **Version history**(버전 히스토리)는 **Details** 아래에 있습니다. 처음 편집하기 전에는 `Previous persona states will appear here after the next edit.`이 표시됩니다. **Reset**(초기화)은 모든 스냅샷을 삭제하고 버전을 1.0으로 설정합니다. [버전 히스토리](creating-and-editing-characters.md#version-history)를 참고하세요.
 
 <a id="stats-tab"></a>

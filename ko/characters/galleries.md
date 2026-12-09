@@ -44,6 +44,7 @@ Gallery의 **Create with AI**(AI로 만들기)는 이미지 생성 연결로 이
 
 1. **Images → Gallery**를 열고 **Create with AI**를 클릭하세요.
 2. **Type**을 고르고, 다른 모습이나 장소를 원하면 프롬프트를 편집하세요.
+   이미지 모델 아래의 **Style**(스타일) 줄에는 그림에 적용할 화풍이 표시됩니다. 이번 그림에만 다른 스타일을 쓰려면 **Change**(변경)를 선택하세요. [그림 한 장의 스타일](../media/style-profiles.md#style-for-one-picture)을 참고하세요.
 3. 스티커나 이모지 시트라면 **Stickers to draw**(그릴 스티커) 또는 **Emoji to draw**(그릴 이모지)에 이름을 쉼표로 구분해 나열하세요. 시트 하나에 최대 16개까지 들어갑니다.
 4. **Generate**(생성)를 클릭하세요.
 5. **Save as Background**(배경으로 저장), **Save Stickers**(스티커 저장), **Save Emoji**(이모지 저장) 또는 **Save as Character Sheet**(캐릭터 시트로 저장)를 클릭하세요.

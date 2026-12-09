@@ -32,7 +32,8 @@ O Character Editor abre como uma página em sua própria aba. O caminho no topo 
 O topo da página reúne as partes que você mais usa:
 
 - **Chat**. Veja [Comece um chat com o seu personagem](#start-a-chat-with-your-character).
-- **Salvar**. Mostra **Salvo** quando não há nada para salvar, e **Alterações não salvas** com um botão **Salvar** depois que você muda alguma coisa. Enquanto trabalha, mostra **Enviando…** (um avatar está sendo enviado), **Gerando embeddings…** (um lorebook está sendo adicionado ao card) ou **Salvando…**. <kbd>Ctrl</kbd>+<kbd>S</kbd> (<kbd>Cmd</kbd>+<kbd>S</kbd> no Mac) também salva.
+- **Salvar**. Mostra **Salvo** quando não há nada para salvar, e **Alterações não salvas** com um botão **Salvar** depois que você muda alguma coisa. Enquanto trabalha, mostra **Enviando…** (um avatar está sendo enviado), **Gerando embeddings…** (um lorebook está sendo adicionado ao card) ou **Salvando…**. <kbd>Ctrl</kbd>+<kbd>S</kbd> (<kbd>Cmd</kbd>+<kbd>S</kbd> no Mac) também salva. **Salvar** mantém o número de versão do card.
+- **Salvar versão**. A seta ao lado de **Salvar** abre um menu curto com **Salvar** e **Salvar versão**. **Salvar versão** mostra o próximo número, como `Save version (v1.0 → v1.1)`. Salva suas edições e aumenta o número de versão um passo, mesmo quando nada mais mudou. <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd> (<kbd>Shift</kbd>+<kbd>Cmd</kbd>+<kbd>S</kbd> no Mac) faz o mesmo. A seta aparece enquanto o botão liga/desliga **Histórico de versões** está ativado.
 - O menu **⋯** (**Mais ações**), que contém:
   - **Adicionar aos favoritos** (ou **Remover dos favoritos**). Funciona como a estrela de um card da Biblioteca: a mudança é salva na hora, não conta como alteração não salva e não muda a versão do card.
   - **Perguntar à Professor Mari**, que pergunta à Professor Mari sobre este card.
@@ -49,7 +50,7 @@ Abaixo deles, **Neste card** lista as partes do card: **Card** (com **Descriçã
 
 Enquanto você digita uma tag em **+ tag**, as tags correspondentes que sua biblioteca já usa aparecem abaixo: clique em uma (ou pressione <kbd>↓</kbd> e <kbd>Enter</kbd>) para adicioná-la com a mesma grafia. Uma tag digitada com maiúsculas e minúsculas diferentes de uma existente assume a grafia existente.
 
-No celular, no tablet ou em uma janela estreita, a imagem fica pequena, ao lado do comentário, da linha do criador e das tags, com **Recortar** e **Substituir** abaixo dela. As partes do card ficam em uma fileira de botões que você pode rolar para os lados, e as partes com **+** em outra, para que o primeiro campo fique perto do topo da tela.
+No tablet ou em uma janela estreita, a imagem fica pequena, ao lado do comentário, da linha do criador e das tags, com **Recortar**, **Gerar** e **Substituir** abaixo dela. No celular, toque na imagem para mostrar **Recortar**, **Gerar** e **Substituir**; eles também ficam no menu **⋯** como **Recortar imagem**, **Gerar imagem** e **Substituir imagem**. As partes do card ficam em uma fileira de botões que você pode rolar para os lados, e as partes com **+** em outra, para que o primeiro campo fique perto do topo da tela.
 
 ### O Inspetor em uma janela muito larga
 
@@ -60,7 +61,7 @@ Em uma janela muito larga (cerca de 2.560 pixels ou mais, com a barra lateral di
 - **Versões** é o histórico de versões do card, a mesma lista de **Detalhes**.
 - **Lorebooks** lista os lorebooks vinculados ao card, com **Abrir** e **Abrir ao lado**, e quantas entradas o lorebook embutido tem. **Gerenciar lorebooks** leva à parte **Lorebook** do card.
 
-O Inspetor mostra o que você digitou, salvo ou não. **Ocultar painel** o fecha, e os campos voltam a ocupar toda a largura; **Mostrar painel** o traz de volta. Marinara lembra a escolha tanto para o editor de personagem quanto para o de persona. Em janelas menores e em cada lado de uma exibição dividida, não há Inspetor, e o editor mantém a aparência de antes.
+O Inspetor mostra o que você digitou, salvo ou não. **Ocultar painel** o fecha, e o editor fica centralizado na mesma largura dos outros editores; **Mostrar painel** o traz de volta. Marinara lembra a escolha tanto para o editor de personagem quanto para o de persona. Em janelas menores e em cada lado de uma exibição dividida, não há Inspetor, e o editor mantém a aparência de antes.
 
 Nada é salvo automaticamente. Se você sair do editor com alterações não salvas, Marinara pergunta antes: **Salvar**, **Não salvar** ou **Continuar editando**. Se a página recarregar antes de você salvar, o editor oferece recuperar suas alterações não salvas com **Restaurar** ou **Descartar**.
 
@@ -95,7 +96,7 @@ As seções abaixo explicam **Detalhes**, **Card**, **Imagens**, **Voz** e **Ava
 - **Name**. O nome exibido. Nos prompts, ele é `{{char}}`, um marcador que Marinara substitui pelo nome do personagem.
 - **Other names** (outros nomes). Apelidos, nomes completos ou títulos pelos quais o personagem também é conhecido, como `Clark Kent, Kal-El, Mr. Kent`. Separe os nomes por vírgulas e pressione <kbd>Enter</kbd> ou clique em **Add** (adicionar). Nos chats de Roleplay, eles podem aparecer na cor do nome, e o Character Tracker vincula ao card um personagem que acompanha por um desses nomes. Veja [Cores do personagem](colors-and-stats.md#the-three-colors).
 - **Creator**. Quem fez o card, para dar os créditos quando você compartilhar.
-- **Versão**. O número de versão do card, como `1.0`, que acompanha os cards exportados (o Chub o mostra). Um card novo começa em `1.0`. Você pode digitar um número quando quiser. Com o botão liga/desliga **Versionamento automático** ativado, o número aumenta um passo (1.0 → 1.1) cada vez que você clica em **Salvar** no editor e o conteúdo do card mudou. Uma mudança apenas na marca de favorito, nas tags, na imagem do avatar ou no recorte do avatar fica no histórico de versões, mas não aumenta o número. Nada mais o altera: nem criar o card ou definir sua primeira imagem, nem edições salvas pelo editor de card de um chat, nem agentes, Professor Mari, importações ou exportações. O histórico de versões guarda versões anteriores somente enquanto esse botão estiver ativado.
+- **Versão**. O número de versão do card, como `1.0`, que acompanha os cards exportados (o Chub o mostra). Um card novo começa em `1.0`. Você pode digitar um número quando quiser. Com o botão liga/desliga **Histórico de versões** ativado, o número aumenta um passo (1.0 → 1.1) somente quando você usa **Salvar versão** no topo do editor. **Salvar** mantém o número. Nada mais o altera: nem criar o card ou definir sua primeira imagem, nem edições salvas pelo editor de card de um chat, nem agentes, Professor Mari, importações ou exportações. O histórico de versões guarda versões anteriores somente enquanto esse botão estiver ativado. Com o botão desligado, o número fica como está e **Salvar versão** fica oculto.
 - **Talkativeness**. Um controle deslizante de 0 a 100 por cento. Ele define com que frequência este personagem fala nos chats em grupo. O padrão é 50 por cento.
 - **Tags**. Digite as tags no campo de adicionar tag e pressione <kbd>Enter</kbd> ou clique em **Add**. Separe várias tags com vírgulas. O campo sugere as tags que a sua biblioteca já usa, das mais usadas para as menos usadas. Remova uma tag pelo X dela, ou todas com **Remove All**.
 - **Creator Notes**. Anotações privadas que nunca são enviadas para a IA.
@@ -193,7 +194,7 @@ Antes de começar: adicione uma conexão de geração de imagens. O botão de av
 5. Clique em **Generate**. Para tentar de novo, clique em **Regenerate**.
 6. Clique em **Use Avatar** quando gostar do resultado.
 
-O tamanho da imagem vem do tamanho de imagem **Portraits**, nas configurações de geração de imagens. O padrão é 1024 por 1024. Se **Expose media prompts before sending** estiver ativado, uma etapa de revisão do prompt aparece antes de cada pedido.
+O tamanho da imagem vem da tela **Retratos** em **Biblioteca → Configurações de chat → Configurações de imagem → Telas**. O padrão é 1024 por 1024. Se **Expose media prompts before sending** estiver ativado, uma etapa de revisão do prompt aparece antes de cada pedido.
 
 ## Voz
 
@@ -262,6 +263,8 @@ Nada muda até que um chat escolha um item, então o uso normal continua igual. 
 9. Opcional, só para roupas: clique na estrela ao lado do botão de excluir para tornar o item a **roupa padrão** do card. Só uma roupa pode ser o padrão; marcar outra com a estrela transfere o padrão para ela.
 10. Clique em **Salvar**.
 
+Para copiar um guarda-roupa para outro card, abra o menu **⋯** ao lado do título **Guarda-roupa**. **Exportar JSON** salva as roupas e transformações deste card em um arquivo JSON (**Exportar JSON com N imagens** também inclui suas imagens). **Importar arquivo JSON…** lê um arquivo de guarda-roupa do Marinara ou do Slurp, e **Colar JSON…** aceita o JSON que você colar. Nos dois casos, uma lista abre na própria seção Guarda-roupa para você escolher quais itens adicionar. Clique em **Salvar** depois.
+
 **A roupa padrão** é o que o personagem usa em um chat que não escolhe nenhuma roupa, como as roupas habituais dele. Ela funciona como uma roupa escolhida: a IA a lê depois da Aparência, e suas tags de imagem, pasta de sprites e imagens de referência são usadas. Mas ela é discreta: uma roupa escolhida também é repetida para a IA depois do histórico do chat para o narrador não esquecê-la; a padrão não, para que a história possa mudar as roupas livremente. Escolher outra roupa em um chat a substitui; escolher **Padrão (nome)** de novo a traz de volta. **Nenhuma** remove a roupa por completo, inclusive a padrão, então o chat lê a Aparência do card como está escrita. Uma transformação em uso com prosa também remove a padrão, pois traz seu próprio visual, com ou sem roupas. O menu também lista a roupa padrão pelo próprio nome: escolhê-la ali faz com que ela seja usada como uma roupa completa, com lembrete, e continue em uso sob qualquer transformação.
 
 **Tags de palavra-chave** trazem à tona roupas e transformações que o personagem tem, mas não está usando, quando a história se aproxima delas. Quando uma das duas últimas mensagens menciona uma palavra-chave (como palavra inteira, sem diferenciar maiúsculas de minúsculas), a nota `<current_wardrobe>` lista esse item com sua descrição, como `Saved outfits Miyu owns that fit the scene, to use only if the story calls for a change` ou `Forms Miyu can take that fit the scene, to use only if the story calls for one`. Ela lista no máximo três itens por personagem a cada turno; quando mais itens correspondem, como várias roupas `casual`, eles se alternam. Itens já em uso nunca são listados, e as próprias tags nunca chegam à IA.
@@ -296,7 +299,7 @@ Para remover um item, clique no botão de lixeira dele, confirme com **Excluir**
 
 ## Histórico de versões
 
-Enquanto **Versionamento automático** estiver ativado, cada salvamento pode acrescentar um instantâneo ao painel **Histórico de versões** em **Detalhes**. Até lá, o painel mostra `Previous card states will appear here after the next edit.` Um contador mostra quantos instantâneos estão salvos. Atualizar o personagem a partir de um card mais novo sempre salva um instantâneo antes, mesmo com o botão desligado. Veja [Atualizar um personagem que você já tem](import-export.md#update-a-character-you-already-have).
+Enquanto o botão liga/desliga **Histórico de versões** estiver ativado, cada salvamento que muda o card acrescenta um instantâneo ao painel **Histórico de versões** em **Detalhes**, tanto com **Salvar** quanto com **Salvar versão**. Até lá, o painel mostra `Previous card states will appear here after the next edit.` Um contador mostra quantos instantâneos estão salvos. Atualizar o personagem a partir de um card mais novo sempre salva um instantâneo antes, mesmo com o botão desligado. Veja [Atualizar um personagem que você já tem](import-export.md#update-a-character-you-already-have).
 
 Para comparar uma versão salva com o card atual:
 

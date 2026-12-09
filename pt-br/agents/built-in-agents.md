@@ -42,7 +42,7 @@ Um aplicativo social privado para os seus personagens. Transforme personagens e 
 
 - **Integração**: App na própria aba **Slurp** da **Home**.
 - **Onde funciona**: Home.
-- **Configurações principais**: instale, reinicie quando solicitado e depois abra **Home → Slurp**. Para que os personagens de um chat se lembrem dos posts e das mensagens recentes do Slurp, ative **Include Slurp activity** (incluir atividade do Slurp) nas **Configurações do chat** desse chat, em **Connected Chats** (chats conectados). A transferência de contexto também precisa estar ativada para esse modo de chat nas configurações do Slurp. **Slurp Settings → Autopurge** (configurações do Slurp → limpeza automática) remove mídias antigas do Slurp para economizar espaço. Vem desativado por padrão.
+- **Configurações principais**: instale, reinicie quando solicitado e depois abra **Home → Slurp**. Para que os personagens de um chat se lembrem dos posts e das mensagens recentes do Slurp, ative **Include Slurp activity** (incluir atividade do Slurp) nas **Configurações do chat** desse chat, em **Chats conectados**. A transferência de contexto também precisa estar ativada para esse modo de chat nas configurações do Slurp. **Slurp Settings → Autopurge** (configurações do Slurp → limpeza automática) remove mídias antigas do Slurp para economizar espaço. Vem desativado por padrão.
 - **Nomes antigos**: catálogos antigos mostram o pacote como **Slurp Remastered**, ao lado do aposentado **Slurp Legacy**, que não recebe mais atualizações.
 - **Guia completo**: [guia do pacote Slurp](https://github.com/Pasta-Devs/Marinara-Agents/blob/main/packages/slurp2/README.md).
 
@@ -107,7 +107,7 @@ Reescreve a última resposta para tirar palavras banidas e repetições sem muda
 
 - **Fase**: Post-Processing.
 - **Onde funciona**: Roleplay.
-- **Configurações principais**: as caixas de texto **Banned Words** (padrão `ozone`), **Prefer In Writing** e **Remove From Writing**. A opção **Hold Message Until Rewrite** (ativada por padrão) esconde a resposta até a limpeza terminar. Sem ela, a resposta bruta aparece primeiro e é trocada em seguida.
+- **Configurações principais**: as caixas de texto **Banned Words** (padrão `ozone`), **Prefer In Writing** e **Remove From Writing**. A opção **Segurar a mensagem até a reescrita** (ativada por padrão) esconde a resposta até a limpeza terminar. Sem ela, a resposta bruta aparece primeiro e é trocada em seguida.
 
 ### Continuity Checker
 
@@ -115,7 +115,7 @@ Corrige erros concretos de lógica na última resposta, como um personagem em do
 
 - **Fase**: Post-Processing.
 - **Onde funciona**: Roleplay.
-- **Configurações principais**: o botão liga/desliga **Hold Message Until Rewrite**.
+- **Configurações principais**: o botão liga/desliga **Segurar a mensagem até a reescrita**.
 
 ### Card Evolution Auditor
 
@@ -168,7 +168,7 @@ Lê a emoção da última resposta e escolhe, para o personagem, um sprite ou um
 
 - **Fase**: Post-Processing.
 - **Onde funciona**: Roleplay.
-- **Configurações principais**: a opção **Sprite Source** (**Expressions**, **Full-body** ou os dois), o botão liga/desliga **Expression Avatars**, o seletor **Sprite Owners** e os controles deslizantes de tamanho e opacidade. Veja [Sprites de personagem](../characters/sprites.md).
+- **Configurações principais**: a opção **Origem do sprite** (**Expressions**, **Full-body** ou os dois), o botão liga/desliga **Avatares de expressão**, o seletor **Sprite Owners** e os controles deslizantes de tamanho e opacidade. Veja [Sprites de personagem](../characters/sprites.md).
 
 ### Quest Tracker
 
@@ -232,16 +232,16 @@ Acompanha dinheiro, equipamentos em uso e itens carregados em três listas estru
 
 - **Fase**: Post-Processing.
 - **Onde funciona**: Roleplay.
-- **Configurações principais**: **Add as Prompt Section** (ativado por padrão). O HUD e o Tracker Panel permitem editar e bloquear cada nome e quantidade.
+- **Configurações principais**: **Add as Prompt Section** (ativado por padrão). O HUD e o Painel de trackers permitem editar e bloquear cada nome e quantidade.
 
 ### Quartermaster
 
-Gerencia o inventário da persona ativa, os espaços de equipamento, as quantidades de itens, os locais de armazenamento e os trajes salvos. Ele lê a história depois das respostas e aplica as mudanças nos itens. Um painel flutuante e o Tracker Panel permitem editar o mesmo inventário manualmente. As imagens dos itens e dos trajes são opcionais.
+Gerencia o inventário da persona ativa, os espaços de equipamento, as quantidades de itens, os locais de armazenamento e os trajes salvos. Ele lê a história depois das respostas e aplica as mudanças nos itens. Um painel flutuante e o Painel de trackers permitem editar o mesmo inventário manualmente. As imagens dos itens e dos trajes são opcionais.
 
 - **Fase**: Post-Processing, com o contexto do inventário enviado às respostas seguintes.
 - **Onde funciona**: Roleplay. Ele acompanha a persona ativa, não os membros do grupo nem os NPCs.
 - **Disponibilidade**: requer Engine **2.4.6+**.
-- **Configuração inicial**: instale e reinicie quando solicitado. Em cada chat de Roleplay, ative os agentes em **Configurações do chat → Agents**, adicione Quartermaster em **Tracker Agents** e escolha a conexão de modelo dele. Abra o painel flutuante pelo botão acima do Tracker Panel.
+- **Configuração inicial**: instale e reinicie quando solicitado. Em cada chat de Roleplay, ative os agentes em **Configurações do chat → Agents**, adicione Quartermaster em **Tracker Agents** e escolha a conexão de modelo dele. Abra o painel flutuante pelo botão acima do Painel de trackers.
 - **Controles principais**: equipar e guardar itens, salvar trajes, restaurar o inventário ou reverter mudanças recentes do tracker e exportar ou importar a configuração de um chat. A geração de imagens usa uma conexão de imagem própria. Leia o [guia do pacote Quartermaster](https://github.com/Pasta-Devs/Marinara-Agents/blob/main/packages/quartermaster/README.md) antes de ativar a macro de aparência ou a substituição do avatar.
 
 ### Relationship Tracker
@@ -251,8 +251,8 @@ Mantém uma rede editável de relações entre os cards de personagem de um chat
 - **Fase**: Post-Processing, com o contexto das relações enviado às respostas seguintes.
 - **Onde funciona**: chats de Roleplay em grupo.
 - **Disponibilidade**: requer Engine **2.4.4+** (abaixo de 4.0.0).
-- **Configuração inicial**: instale e reinicie quando solicitado. Em cada chat de Roleplay, ative os agentes em **Configurações do chat → Agents**, adicione-o em **Tracker Agents** e escolha a conexão de modelo dele. A rede aparece no Tracker Panel. Selecione ali **All relationships** (todas as relações) ou **Scene-only relationships** (somente relações da cena) uma vez para iniciar o chat.
-- **Controles principais**: **All relationships** ou **Scene-only relationships** para o contexto do prompt, **Update from History** (atualizar pelo histórico) para analisar as mensagens recentes, edição e bloqueio manuais e **Resume automatic updates** (retomar atualizações automáticas). **Context Size** (tamanho do contexto; padrão de 5 mensagens), **Presence lookback** (histórico de presença; padrão de 15) e a quantidade de mensagens da análise do histórico são controles separados. Consulte o [guia do pacote Relationship Tracker](https://github.com/Pasta-Devs/Marinara-Agents/blob/main/packages/relationship-tracker/README.md).
+- **Configuração inicial**: instale e reinicie quando solicitado. Em cada chat de Roleplay, ative os agentes em **Configurações do chat → Agents**, adicione-o em **Tracker Agents** e escolha a conexão de modelo dele. A rede aparece no Painel de trackers. Selecione ali **All relationships** (todas as relações) ou **Scene-only relationships** (somente relações da cena) uma vez para iniciar o chat.
+- **Controles principais**: **All relationships** ou **Scene-only relationships** para o contexto do prompt, **Update from History** (atualizar pelo histórico) para analisar as mensagens recentes, edição e bloqueio manuais e **Resume automatic updates** (retomar atualizações automáticas). **Histórico do chat** (padrão de 5 mensagens), **Presence lookback** (histórico de presença; padrão de 15) e a quantidade de mensagens da análise do histórico são controles separados. Consulte o [guia do pacote Relationship Tracker](https://github.com/Pasta-Devs/Marinara-Agents/blob/main/packages/relationship-tracker/README.md).
 
 ### Memory Nag
 
@@ -304,7 +304,7 @@ Cria imagens e vídeos. Ele escreve prompts visuais para os momentos importantes
 
 - **Fase**: Post-Processing.
 - **Onde funciona**: Roleplay.
-- **Configurações principais**: por padrão, Illustrator roda uma vez a cada 5 mensagens do usuário e do assistente. Mude isso com **Image Run Interval** (intervalo de execução de imagens) no card de cada chat de Roleplay. Os clipes automáticos usam **Video Run Interval** (intervalo de execução de vídeos) quando **Illustrator makes** está em **Pictures and clips** ou **Clips only**. Defina **Video Run Interval** como **0** para desligar os clipes automáticos. Entre as configurações estão **Prompt Model**, **Estilo da imagem**, **Attach Card Appearance** e **Send Avatar References**. Para configurar tudo, veja [Agente Illustrator](../media/illustrator-agent.md).
+- **Configurações principais**: por padrão, Illustrator roda uma vez a cada 5 mensagens do usuário e do assistente. Mude isso com **Image Run Interval** (intervalo de execução de imagens) no card de cada chat de Roleplay. Os clipes automáticos usam **Video Run Interval** (intervalo de execução de vídeos) quando **Illustrator makes** está em **Pictures and clips** ou **Clips only**. Defina **Video Run Interval** como **0** para desligar os clipes automáticos. Entre as configurações estão **Modelo de prompt**, **Estilo da imagem**, **Anexar a aparência do card** e **Enviar referências de avatar**. Para configurar tudo, veja [Agente Illustrator](../media/illustrator-agent.md).
 
 ### Lorebook Keeper
 
@@ -312,7 +312,7 @@ Cria e atualiza entradas de lorebook a partir dos fatos importantes do seu chat,
 
 - **Fase**: Post-Processing.
 - **Onde funciona**: Roleplay. No Game Mode, uma variante de fim de sessão chamada **Game Session Keeper** faz o mesmo trabalho.
-- **Configurações principais**: por padrão, roda uma vez a cada 8 mensagens do usuário e do assistente. **Target Lorebook** define para onde vão as entradas, com uma opção de escolha automática. Prompts avançados podem retornar o nome de um lorebook gravável ou um alias, como `world`, `npc`, `scene` ou `player`. Os destinos de alias ausentes são criados e vinculados ao chat. Sem destino, continua valendo o comportamento de um único lorebook.
+- **Configurações principais**: por padrão, roda uma vez a cada 8 mensagens do usuário e do assistente. **Lorebook de destino** define para onde vão as entradas, com uma opção de escolha automática. Prompts avançados podem retornar o nome de um lorebook gravável ou um alias, como `world`, `npc`, `scene` ou `player`. Os destinos de alias ausentes são criados e vinculados ao chat. Sem destino, continua valendo o comportamento de um único lorebook.
 - **Excluir mensagens armazenadas do histórico do chat** (no card do Lorebook Keeper do chat): as mensagens até a última execução bem-sucedida do Keeper saem do histórico do chat, mantendo as mais recentes (10 por padrão). Elas continuam no chat, e seus fatos chegam ao prompt pelo lorebook. Com **Descartar mensagens antigas em blocos** ativado, elas saem um bloco inteiro por vez.
 - **Executar com resumos**: com resumos automáticos, executa na mesma resposta em vez do contador. Entradas e exclusões mudam o prompt no turno do resumo e quebram cache uma vez. Sem resumos usa seu contador.
 
@@ -330,7 +330,7 @@ Acrescenta à última resposta elementos visuais que fazem parte do mundo da his
 
 - **Fase**: Post-Processing.
 - **Onde funciona**: só em Roleplay.
-- **Configurações principais**: o botão liga/desliga **Hold Message Until Rewrite**.
+- **Configurações principais**: o botão liga/desliga **Segurar a mensagem até a reescrita**.
 
 ### Music DJ
 
@@ -346,7 +346,7 @@ Lê a narrativa e controla em tempo real os brinquedos íntimos conectados, via 
 
 - **Fase**: Post-Processing.
 - **Onde funciona**: Conversation, Roleplay e Game.
-- **Configurações principais**: a opção **Touch Sensitivity** (**Subtle**, **Standard** ou **Intense**) e o campo **Intiface URL**. A sensibilidade orienta as escolhas do agente sem limitar a faixa de intensidade disponível de `0.0-1.0`. Para configurar tudo, veja [Configuração do Haptic Feedback](../integrations/haptic-feedback.md).
+- **Configurações principais**: a opção **Sensibilidade ao toque** (**Subtle**, **Standard** ou **Intense**) e o campo **Intiface URL**. A sensibilidade orienta as escolhas do agente sem limitar a faixa de intensidade disponível de `0.0-1.0`. Para configurar tudo, veja [Configuração do Haptic Feedback](../integrations/haptic-feedback.md).
 
 ### CYOA Choices
 
@@ -354,7 +354,7 @@ Acrescenta botões de escolha clicáveis, no estilo "What will you do?", depois 
 
 - **Fase**: Post-Processing.
 - **Onde funciona**: Roleplay.
-- **Configurações principais**: **Edit** para reescrever as opções e **Re-roll** para gerar opções novas. Ative **Add CYOA choices to the message box instead of sending them** (adicionar as escolhas CYOA à caixa de mensagem em vez de enviá-las) em **Configurações → Conversando → Caixa de mensagem** para que as escolhas clicadas vão para a sua caixa de mensagem.
+- **Configurações principais**: **Edit** para reescrever as opções e **Re-roll** para gerar opções novas. **Com orientação** abre uma janela onde você digita o que as novas opções devem fazer e depois gera outras seguindo essa orientação. Ative **Add CYOA choices to the message box instead of sending them** (adicionar as escolhas CYOA à caixa de mensagem em vez de enviá-las) em **Configurações → Conversando → Caixa de mensagem** para que as escolhas clicadas vão para a sua caixa de mensagem.
 
 ### Storyboard
 

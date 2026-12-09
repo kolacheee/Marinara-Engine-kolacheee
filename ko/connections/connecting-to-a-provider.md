@@ -23,9 +23,14 @@
 대부분의 서비스는 키를 쓰기 전에 가입을 요구하며, 크레딧 충전까지 요구하는 곳도 있습니다. 다른 서비스는 [지원하는 AI 제공자](providers-reference.md)를 참고하세요. 내 컴퓨터에서 모델을 쓰려면 [로컬 모델 또는 자체 호스팅 모델 연결하기](local-self-hosted.md)를 참고하세요.
 
 1. **Library → Connections**(라이브러리 → 연결)를 여세요. (오른쪽 위의 **Library**를 클릭한 다음 **Connections**를 클릭하세요. 또는 <kbd>Ctrl</kbd>+<kbd>K</kbd>를 누르고 `connections`를 입력하세요. 휴대폰이나 태블릿에서는 상단 막대의 제목을 탭해 검색하세요.)
-2. **New connection**(새 연결)을 클릭하세요(휴대폰에서는 **New**(새로 만들기)). **Recommended**(권장), **Subscriptions**(구독), **Self-hosted**(자체 호스팅), **Services A–Z**(서비스 A–Z) 순서로 서비스 목록이 열립니다. 위쪽 탭(**Text**(텍스트), **Image**(이미지), **Video**(동영상), **Voice**(음성), **Decision**(결정), **Music**(음악))으로 목록을 좁힐 수 있습니다. **Text**에는 채팅 서비스가 있습니다.
-3. 원하는 서비스를 클릭하거나 **Search services**(서비스 검색)에 입력하세요. 채팅 계정을 추가하기 전에는 **Text** 탭에 **Recommended** 서비스만 표시됩니다. 나머지를 보려면 **Show all services**(모든 서비스 보기)를 클릭하세요.
-4. **API key**(API 키)에 키를 붙여넣으세요. 눈 모양 버튼을 클릭해 키를 빠짐없이 붙여넣었는지 확인하세요. **AI Horde**는 익명 키가 이미 입력되어 있습니다.
+2. **New connection**(새 연결)을 클릭하세요(휴대폰에서는 **New**(새로 만들기)). 위쪽에서 모델이 실행되는 위치를 고르세요:
+   - **Online service**(온라인 서비스): OpenAI, Anthropic, Google, OpenRouter 같은 호스팅 서비스를 해당 키로 사용합니다. 이 가이드에서는 이 선택지를 설명합니다.
+   - **Proxy**(프록시): 다른 사람이 공유한 프록시 같은 OpenAI 호환 주소입니다. [프록시 추가하기](#adding-a-proxy)를 참고하세요.
+   - **On this computer**(이 컴퓨터): Ollama나 LM Studio처럼 직접 실행하는 서버입니다. [로컬 또는 자체 호스팅 모델 연결하기](local-self-hosted.md)를 참고하세요.
+
+   Marinara는 이 기기에서 선택을 기억합니다. 처음에는 **Proxy**로 열리며, 아직 채팅 계정이 없으면 **Online service**로 열립니다.
+3. **Online service**에서는 **Recommended**(추천), **Subscriptions**(구독), **Services A–Z**(서비스 A–Z) 순으로 목록이 표시됩니다. 검색란 아래의 탭(**Text**(텍스트), **Image**(이미지), **Video**(동영상), **Voice**(음성), **Decision**(결정), **Music**(음악))으로 목록을 좁힐 수 있습니다. **Text**에는 채팅 서비스가 있습니다. 원하는 서비스를 클릭하거나 **Search services or paste a key**(서비스 검색 또는 키 붙여넣기)에 입력하세요. 이 검색란에 키를 붙여넣어도 됩니다. `sk-ant-`(Anthropic), `sk-or-`(OpenRouter), `sk-proj-`(OpenAI), `AIza`(Google), `pst-`(NovelAI)로 시작하는 키는 해당 서비스가 키가 입력된 상태로 열립니다. Marinara는 키의 앞부분만 읽으며, 서비스를 알아내려고 키를 어디에도 보내지 않습니다. 여러 서비스에서 쓰는 일반 `sk-` 키를 비롯한 다른 키는 서비스를 직접 골라야 합니다. 채팅 계정을 추가하기 전에는 **Text** 탭에 **Recommended** 서비스만 표시됩니다. 나머지를 보려면 **Show all services**(모든 서비스 보기)를 클릭하세요.
+4. 키가 아직 입력되어 있지 않으면 **API key**(API 키)에 붙여넣으세요. 눈 모양 버튼을 클릭해 키를 빠짐없이 붙여넣었는지 확인하세요. **AI Horde**는 익명 키가 이미 입력되어 있습니다.
 5. **Connect**(연결)를 클릭하세요. Marinara가 키를 테스트하고 서비스의 모델 목록을 읽습니다.
 6. 카드에 **… is connected**(… 연결됨)가 표시됩니다. **Found in … — use it for:**(…에서 찾았습니다. 사용할 용도:) 아래의 각 행은 **Main**(메인)이나 **Images**(이미지) 같은 작업 하나입니다. Main은 채팅 답변을 쓰는 작업입니다. Marinara가 찾은 모델이 맡을 작업을 체크하세요. 서비스에 모델 목록이 없으면 행에 모델 ID를 입력하세요.
 7. **Done**(완료)을 클릭하세요. 계정이 이제 맡는 작업을 알려 주는 메시지와 **Undo**(되돌리기)가 표시됩니다. 작업을 지정하지 않고 계정을 보관하려면 **Skip for now**(나중에 설정)를 클릭하세요.
@@ -42,6 +47,19 @@
 - **The key was not accepted. Check that you copied all of it.**(키가 거부되었습니다. 키를 빠짐없이 복사했는지 확인하세요.) 키를 다시 붙여넣고 **Try again**(다시 시도)을 클릭하세요. 키는 고른 서비스에서 발급한 것이어야 합니다.
 - **The service is busy, or your credit is used up.**(서비스가 바쁘거나 크레딧을 모두 썼습니다.) 서비스 웹사이트에서 크레딧을 충전하거나, 잠시 기다린 다음 다시 시도하세요.
 - **Marinara could not reach**라는 메시지가 나옵니다. Marinara가 서비스에 접속하지 못했다는 뜻입니다. 인터넷 연결을 확인한 다음 **Try again**을 클릭하세요.
+
+### 프록시 추가하기
+
+프록시는 커뮤니티에서 운영하는 리버스 프록시처럼 요청을 모델에 전달하는 서버입니다. 대부분의 프록시는 OpenAI 요청 형식을 받습니다.
+
+1. **Library → Connections**에서 **New connection**을 클릭한 다음 **Proxy**를 클릭하세요.
+2. **Server address**(서버 주소)에 `https://proxy.example.com/v1` 같은 프록시 주소를 입력하세요.
+3. 프록시에서 비밀번호나 키를 받았다면 **API key (optional)**(API 키, 선택 사항)에 붙여넣으세요.
+4. **Connect**를 클릭하세요. Marinara가 프록시의 모델 목록을 읽습니다. 그런 다음 위의 6단계처럼 맡길 작업을 고르세요.
+
+Claude나 Gemini 형식만 받는 프록시는 **Online service**에서 설정합니다. **Anthropic**이나 **Google Gemini**를 고른 다음 **More options → Address**(추가 옵션 → 주소)에 프록시 주소를 입력하세요.
+
+**Edit account**(계정 편집)에는 서비스 이름 앞에 계정이 속한 선택지(**Online service**, **Proxy**, **On this computer**)가 표시됩니다.
 
 ### 선택 사항인 계정 필드
 
@@ -68,7 +86,7 @@
 
 ### 계정 없이 채팅 시작하기
 
-모델이 없는 상태에서 채팅을 시작하면 Marinara가 먼저 **Add account** 창을 엽니다. **Connect** 후에 모델을 클릭한 다음 **Start chatting**을 클릭하세요.
+모델이 없는 상태에서 채팅을 시작하면 Marinara가 먼저 **New connection** 창을 엽니다. **Connect** 후에 모델을 클릭한 다음 **Start chatting**을 클릭하세요.
 
 ## Connections 페이지
 
@@ -111,11 +129,11 @@
 1. 목록을 보세요.
 2. 모델을 클릭하세요. 목록에서 그 모델이 **Now**(현재) 아래에 표시되고, 이어서 **Starred**(별표) 모델이, 그다음에 저장한 모델이 계정별로 표시됩니다. 계정 아래의 **All models**(모든 모델)는 그 계정의 전체 목록을 엽니다. **Search all models or paste a model ID**(모든 모델 검색 또는 모델 ID 붙여넣기)에 입력하면 모든 계정을 한 번에 검색합니다. 먼저 모델을 저장할 필요는 없습니다.
 
-창 위쪽의 **If it fails**(실패하면)는 첫 번째 모델이 실패했을 때 대신 답할 두 번째 모델을 고릅니다. 아래쪽의 **Add account**는 **Add account** 창을 엽니다.
+창 위쪽의 **If it fails**(실패하면)는 첫 번째 모델이 실패했을 때 대신 답할 두 번째 모델을 고릅니다. 아래쪽의 **New connection**은 **New connection** 창을 엽니다.
 
 ### 기능에 모델이 필요할 때
 
-특정 종류의 모델 없이는 작동하지 않는 기능에는 **Needs an image model**(이미지 모델 필요) 라벨이 표시됩니다(동영상, 오디오, 판단, 채팅 모델도 마찬가지입니다). 이 라벨은 **Agents** 페이지의 에이전트 카드, **Chat settings**(채팅 설정), 에이전트 편집기, 이미지 창과 동영상 창에 나타납니다. 옆의 **Set up**(설정)을 클릭한 다음 모델을 고르거나 **Add account**를 클릭하세요. 작업에 모델이 정해지면 라벨이 사라집니다.
+특정 종류의 모델 없이는 작동하지 않는 기능에는 **Needs an image model**(이미지 모델 필요) 라벨이 표시됩니다(동영상, 오디오, 판단, 채팅 모델도 마찬가지입니다). 이 라벨은 **Agents** 페이지의 에이전트 카드, **Chat settings**(채팅 설정), 에이전트 편집기, 이미지 창과 동영상 창에 나타납니다. 옆의 **Set up**(설정)을 클릭한 다음 모델을 고르거나 **New connection**을 클릭하세요. 작업에 모델이 정해지면 라벨이 사라집니다.
 
 ## 계정 테스트하기
 

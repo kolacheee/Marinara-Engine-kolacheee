@@ -18,9 +18,9 @@ Zmienna z kilkoma opcjami to domyślnie pojedynczy wybór. Użytkownik wskazuje 
 
 ## Dodawanie zmiennej presetu
 
-1. Otwórz panel **Presets** (Presety) i kliknij preset, żeby otworzyć okno **Preset Editor** (edytor presetów).
-2. Przejdź do zakładki **Sections** (Sekcje) i przewiń na dół, do panelu **Preset Variables** (zmienne presetu).
-3. Kliknij **Add Variable** (dodanie zmiennej). Pojawia się nowa karta zmiennej. Kliknij ją, żeby ją rozwinąć.
+1. Otwórz **Biblioteka → Presety** i kliknij preset, żeby otworzyć okno **Edytor presetów**.
+2. Kliknij **Zmienne** w lewej kolumnie edytora. W klasycznym układzie przejdź do zakładki **Sekcje** i przewiń na dół, do panelu **Zmienne presetu**.
+3. Kliknij **Dodaj zmienną**. Pojawia się nowa karta zmiennej. Kliknij ją, żeby ją rozwinąć.
 4. Wypełnij pole **Variable Name** (nazwa zmiennej). Pole zachowuje tylko litery, cyfry i podkreślenia. To tę nazwę wpisujesz w klamrach.
 5. Wypełnij pole **Question (shown to user)** (pytanie widoczne dla użytkownika). Użytkownik czyta je przy wybieraniu.
 6. Uzupełnij listę **Options** (opcje). Każda opcja ma pole **Label** (etykieta), które widzi użytkownik, oraz **Value** (tekst wstawiany do promptu). Pusta wartość nie wstawia niczego.
@@ -49,11 +49,11 @@ Pozostałe przyciski:
 
 ## Późniejsza zmiana odpowiedzi
 
-W panelu **Ustawienia czatu** sekcja **Prompt Preset** pokazuje przycisk z ołówkiem, **Edit preset variables** (edycja zmiennych presetu), gdy wybrany preset ma zmienne. Kliknij go, żeby ponownie otworzyć okno z aktualnymi wyborami.
+W panelu **Ustawienia czatu** sekcja **Preset promptu** pokazuje przycisk z ołówkiem, **Edit preset variables** (edycja zmiennych presetu), gdy wybrany preset ma zmienne. Kliknij go, żeby ponownie otworzyć okno z aktualnymi wyborami.
 
 ## Nazwy, które nie są zmiennymi
 
-Marinara najpierw rozwiązuje wbudowane makra, takie jak `{{user}}` i `{{char}}`. Potem porównuje każdy inny zapis `{{NAME}}` (litery, cyfry i podkreślenia) ze zmiennymi presetu. Jeśli żadna nie pasuje, sprawdza zmienne samego czatu z sekcji **Chat Variables** (zmienne czatu) panelu **Ustawienia czatu**. Zmienna presetu ma pierwszeństwo, gdy obie używają tej samej nazwy. Jeśli nazwy nie ma w żadnej z nich, tekst zostaje dokładnie taki, jak został wpisany, bez błędu. Zobacz [Makra promptów](macros.md).
+Marinara najpierw rozwiązuje wbudowane makra, takie jak `{{user}}` i `{{char}}`. Potem porównuje każdy inny zapis `{{NAME}}` (litery, cyfry i podkreślenia) ze zmiennymi presetu. Jeśli żadna nie pasuje, sprawdza zmienne samego czatu z sekcji **Zmienne czatu** panelu **Ustawienia czatu**. Zmienna presetu ma pierwszeństwo, gdy obie używają tej samej nazwy. Jeśli nazwy nie ma w żadnej z nich, tekst zostaje dokładnie taki, jak został wpisany, bez błędu. Zobacz [Makra promptów](macros.md).
 
 ## Bloki decyzyjne w opcjach
 

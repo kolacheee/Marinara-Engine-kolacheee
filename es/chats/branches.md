@@ -2,7 +2,7 @@
 
 Una rama es una copia de un chat hasta un mensaje. Úsala para probar un camino distinto mientras el original sigue a salvo. Esta guía cubre cómo crear ramas, cambiar entre ellas, verlas, renombrarlas, eliminarlas, exportarlas e importarlas.
 
-Todas las ramas de un chat se agrupan. En la lista de chats, el chat conserva una sola fila y muestra un contador de ramas. Cuando al menos una rama del grupo registra de qué chat se creó, haz clic en el contador para abrir el árbol; una rama sin ese registro aparece directamente debajo del chat. Si ninguna rama del grupo tiene ese registro (ramas antiguas o importadas), el grupo se queda en una sola fila; abre sus ramas desde **Chat Branches** (Ramas de chat). Una rama creada a partir de otra se anida debajo de ella, así que ves un árbol. Cada rama tiene un nombre para mostrar y una hora de última actividad, así que puedes etiquetarlas como "final amistoso" y "final oscuro". El nombre para mostrar es distinto del nombre del chat. Un grupo de Game conserva una sola fila, porque las sesiones de Game son sesiones numeradas, no ramas.
+Todas las ramas de un chat se agrupan. En la lista de chats, el chat conserva una sola fila y muestra un contador de ramas. Cuando al menos una rama del grupo registra de qué chat se creó, haz clic en el contador para abrir el árbol; una rama sin ese registro aparece directamente debajo del chat. Si ninguna rama del grupo tiene ese registro (ramas antiguas o importadas), el grupo se queda en una sola fila; abre sus ramas desde **Ramas de chat**. Una rama creada a partir de otra se anida debajo de ella, así que ves un árbol. Cada rama tiene un nombre para mostrar y una hora de última actividad, así que puedes etiquetarlas como "final amistoso" y "final oscuro". El nombre para mostrar es distinto del nombre del chat. Un grupo de Game conserva una sola fila, porque las sesiones de Game son sesiones numeradas, no ramas.
 
 ## Ramificar desde aquí
 
@@ -24,9 +24,9 @@ Los resúmenes diarios y semanales no se traspasan. Los resúmenes continuos que
 
 Si no funcionó: **Branch from here** no aparece en un chat de escena. Los chats de escena tienen **Clone from here** (Clonar desde aquí) en su lugar. Consulta [Escenas: ramificar un roleplay](../roleplay/scenes.md).
 
-## La sección Chat Branches
+## La sección Ramas de chat
 
-Abre **Ajustes del chat** y despliega **Chat Branches**, debajo de **Nombre del chat**. Su encabezado muestra el número de ramas. En una computadora puedes sacarla a una ventana propia. Consulta [Ajustes del chat](chat-settings.md#popping-a-section-out-into-its-own-window).
+Abre **Ajustes del chat** y despliega **Ramas de chat**, debajo de **Nombre del chat**. Su encabezado muestra el número de ramas. En una computadora puedes sacarla a una ventana propia. Consulta [Ajustes del chat](chat-settings.md#popping-a-section-out-into-its-own-window).
 
 La sección lista todas las ramas del chat y muestra primero la que estás viendo. Cada fila muestra el nombre para mostrar y la hora de la última actualización. Haz clic en una fila para cambiar a esa rama.
 
@@ -44,7 +44,7 @@ Botones encima de la lista:
 
 El gráfico muestra dónde se separó cada rama, algo que la lista no puede mostrar.
 
-1. Abre **Chat Branches** y haz clic en **Branch graph**. Haz clic otra vez para cerrar el gráfico.
+1. Abre **Ramas de chat** y haz clic en **Branch graph**. Haz clic otra vez para cerrar el gráfico.
 
 El gráfico se abre en una ventana propia que puedes mover y redimensionar. En un teléfono, se abre como un panel. Cada chat del grupo tiene una fila, en el mismo orden que la lista de chats. Los mensajes van de izquierda a derecha, un punto por mensaje.
 
@@ -59,7 +59,7 @@ El gráfico se actualiza cuando creas una rama, renombras o eliminas un chat, y 
 
 ### Renombrar una rama
 
-1. En **Chat Branches**, haz clic en el botón del lápiz de la fila de la rama.
+1. En **Ramas de chat**, haz clic en el botón del lápiz de la fila de la rama.
 2. En el cuadro de diálogo **Rename Branch** (Renombrar rama) ("Set a display name for this chat branch."), escribe un nombre nuevo.
 3. Haz clic en **Rename** (Renombrar).
 
@@ -67,7 +67,7 @@ Un nombre vacío o sin cambios se ignora.
 
 ### Eliminar una rama
 
-1. En **Chat Branches**, haz clic en el botón de la papelera de la fila de la rama.
+1. En **Ramas de chat**, haz clic en el botón de la papelera de la fila de la rama.
 2. En el cuadro de diálogo **Delete Branch** (Eliminar rama) ("Delete this branch? Messages will be lost."), haz clic en **Delete** (Eliminar).
 
 Esto quita solo esa rama y sus mensajes. Las demás ramas se quedan.
@@ -76,7 +76,7 @@ Con dos ramas o más, aparece **Delete All Branches** (Eliminar todas las ramas)
 
 ### Importar un archivo como rama nueva
 
-1. En **Chat Branches**, haz clic en **Import**.
+1. En **Ramas de chat**, haz clic en **Import**.
 2. Elige un archivo `.jsonl` exportado desde SillyTavern o desde Marinara.
 
 Marinara lo añade como una rama nueva en el grupo del chat actual, muestra "Imported N messages as a new branch" y cambia a ella.
@@ -87,5 +87,5 @@ Esta sección es para quienes construyen sobre los datos de las ramas.
 
 - Cada rama registra su chat de origen inmediato y el mensaje donde se creó la ramificación. Se conservan tanto el ID del mensaje de origen como el ID de su copia, así que las integraciones pueden encontrar el límite de la ramificación aunque los mensajes copiados reciban IDs nuevos.
 - Si creas una rama a partir de otra rama, se registra esa rama como padre, no la raíz original.
-- En cuanto al menos una rama de un grupo registra su origen, hacer clic en el contador de la lista de chats abre el árbol. Una rama con un origen desconocido aparece directamente debajo del chat. Un grupo sin ningún origen conocido conserva una sola fila, y sus ramas se abren desde **Chat Branches**.
+- En cuanto al menos una rama de un grupo registra su origen, hacer clic en el contador de la lista de chats abre el árbol. Una rama con un origen desconocido aparece directamente debajo del chat. Un grupo sin ningún origen conocido conserva una sola fila, y sus ramas se abren desde **Ramas de chat**.
 - Eliminar un chat padre no cambia el origen registrado de sus hijos. Eliminar todo el grupo elimina todos sus chats.

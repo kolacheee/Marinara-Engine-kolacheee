@@ -9,8 +9,6 @@ Esta guía cubre a las personas de tu campaña en Game Mode: los miembros de tu 
 
 A continuación se detallan ambos.
 
-<a id="character-profiles"></a>
-
 ## Perfiles de personajes
 
 **Character Profiles** es un botón de retrato que muestra quién viaja contigo. Se queda fuera del menú **Chat tools** (Herramientas del chat). Consulta [Los controles del juego](getting-started.md#the-games-controls). Con varios miembros en el grupo, va alternando sus retratos y muestra una insignia con el número. Antes de que la historia añada a alguien, el grupo es solo tu persona.
@@ -20,7 +18,7 @@ A continuación se detallan ambos.
 
 Para quitar a un compañero, en una computadora pasa el cursor sobre su retrato y haz clic en la **X**. Esto funciona con cualquier compañero que haya reclutado el GM, durante la configuración o más tarde. Tu propia persona (el personaje que interpretas) no tiene **X**.
 
-Puedes arrastrar el botón por el chat en una computadora o en un teléfono. Ábrelo y usa **Lock window** (Fijar ventana) para mantenerlo en su sitio. En una computadora también puedes mover la ventana y cambiar su tamaño, y **Close** (Cerrar) la devuelve a su botón. Su posición se guarda con el chat, y sigue tu estilo de widgets del chat de **Settings → Appearance → Chat Buttons & Windows** (Configuración → Apariencia → Botones y ventanas del chat). En los teléfonos se mantiene separado del menú de tres puntos **Chat tools**.
+Puedes arrastrar el botón por el chat en una computadora o en un teléfono. Ábrelo y usa **Lock window** (Fijar ventana) para mantenerlo en su sitio. En una computadora también puedes mover la ventana y cambiar su tamaño, y **Close** (Cerrar) la devuelve a su botón. Su posición se guarda con el chat, y sigue tu estilo de widgets del chat de **Configuración → Apariencia → Botones y ventanas del chat**. En los teléfonos se mantiene separado del menú de tres puntos **Chat tools**.
 
 ## Hojas de personaje
 
@@ -40,8 +38,6 @@ Debajo, el GM escribe la parte narrativa de la hoja a partir de tu personaje y d
 
 Un personaje nuevo puede mostrar "Character data will populate as the story progresses." (Los datos del personaje se completarán a medida que avance la historia). La hoja se va rellenando mientras juegas.
 
-<a id="edit-a-sheet-by-hand"></a>
-
 ### Editar una hoja a mano
 
 **Retry** (Reintentar), **Save Sheet** (Guardar hoja) y **Cancel** (Cancelar) solo aparecen después de hacer clic en **Edit card** (Editar tarjeta).
@@ -55,8 +51,6 @@ Un personaje nuevo puede mostrar "Character data will populate as the story prog
 3. Haz clic en **Save Sheet**. Haz clic en **Cancel** para descartar tus cambios.
 
 Para que la IA vuelva a crear la hoja, haz clic en **Retry** mientras editas. Usa el personaje y el historial actual del juego, y hace una solicitud a tu modelo. Crea un borrador: "new sheet draft is ready. Review it, then save to apply." (el borrador de la hoja nueva está listo; revísalo y luego guarda para aplicarlo). Revisa el borrador y luego haz clic en **Save Sheet**. Úsalo después de que la historia haya cambiado mucho a un personaje. En una pantalla estrecha, el botón solo muestra un icono.
-
-<a id="the-ruleset-sheet"></a>
 
 ### La ficha del conjunto
 

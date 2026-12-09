@@ -18,9 +18,9 @@ Eine Variable mit mehreren Optionen ist standardmäßig eine Einfachauswahl. Gew
 
 ## Eine Preset-Variable anlegen
 
-1. Öffne das Panel **Presets** und klick auf ein Preset, um den **Preset Editor** (Preset-Editor) zu öffnen.
-2. Wechsle zum Tab **Sections** (Abschnitte) und scroll zum Panel **Preset Variables** (Preset-Variablen) ganz unten.
-3. Klick auf **Add Variable** (Variable hinzufügen). Eine neue Variablen-Karte erscheint. Klick darauf, um sie aufzuklappen.
+1. Öffne **Bibliothek → Presets** und klick auf ein Preset, um den **Preset-Editor** zu öffnen.
+2. Klick in der linken Spalte des Editors auf **Variablen**. Im klassischen Layout wechselst du zum Tab **Abschnitte** und scrollst zum Panel **Preset-Variablen** ganz unten.
+3. Klick auf **Variable hinzufügen**. Eine neue Variablen-Karte erscheint. Klick darauf, um sie aufzuklappen.
 4. Leg den **Variable Name** (Variablenname) fest. Das Feld behält nur Buchstaben, Ziffern und Unterstriche. Diesen Namen schreibst du in die Klammern.
 5. Fülle **Question (shown to user)** aus. Diesen Text liest, wer die Auswahl trifft.
 6. Bearbeite die Liste **Options** (Optionen). Jede Option hat ein **Label** (Beschriftung), das angezeigt wird, und einen **Value** (Wert), also den Text, der in den Prompt eingefügt wird. Ein leerer Wert fügt nichts ein.

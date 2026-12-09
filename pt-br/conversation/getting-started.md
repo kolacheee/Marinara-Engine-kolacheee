@@ -8,10 +8,10 @@ Antes de começar: adicione uma conta em **Connections** (veja [Conectando a um 
 
 1. Clique em **Conversation** na tela inicial. Ou abra os seus chats (**Biblioteca** no canto superior direito e depois **Chats** no topo da barra lateral), escolha a aba **Conversation** e clique em **Novo**.
 2. A página **Nova conversa** se abre em uma aba própria. Clique no título no topo para dar um nome ao chat (opcional).
-3. Em **Quem**, escolha um ou mais personagens em **Troca de mensagens** e a sua persona em **Sua persona**. **Adicionar um personagem aleatório** adiciona um personagem sorteado entre os que ainda não estão no chat. Um card com perguntas para você pode oferecer **Criar a sua persona** em **Sua persona** e faz as perguntas quando você clica em **Começar a conversar**. Veja [Configuração do jogador](../characters/interactive-onboarding.md).
-4. Em **Como os personagens falam**, confira o **Modelo** e o **Prompt** (o preset de prompt). Os padrões funcionam para a maioria dos chats.
+3. Em **Quem**, escolha um ou mais personagens em **Troca de mensagens** e a sua persona em **Sua persona**. **Adicionar um personagem aleatório** adiciona um personagem sorteado entre os que ainda não estão no chat. Um card com perguntas para você pode oferecer **Criar a sua persona** em **Sua persona** e faz as perguntas quando você clica em **Iniciar**. Veja [Configuração do jogador](../characters/interactive-onboarding.md).
+4. Em **Como os personagens falam**, confira o **Modelo** e o **Preset**. Os padrões funcionam para a maioria dos chats.
 5. Opcional: clique em **Mais opções** para acessar **Mensagens e comandos**, **Prompt personalizado** e **Parâmetros** (veja a tabela abaixo).
-6. Clique em **Começar a conversar** na parte de baixo.
+6. Clique em **Iniciar** na parte de baixo.
 
 Um personagem forma um chat privado. Dois ou mais formam um chat em grupo, sem precisar de outro modo. Veja [Chats em grupo](../chats/group-chats.md) para a ordem dos turnos.
 
@@ -25,13 +25,13 @@ Estas opções ficam em **Mais opções → Mensagens e comandos**.
 
 | Opção | Padrão | O que ela faz |
 | --- | --- | --- |
-| **Autonomous Messages** | Ativada | Os personagens enviam mensagem primeiro quando você fica um tempo em silêncio. |
-| **Gerar agendas** | Desativada | Cria uma rotina semanal para cada personagem, para definir a disponibilidade e os atrasos nas respostas. |
+| **Mensagens autônomas** | Ativada | Os personagens enviam mensagem primeiro quando você fica um tempo em silêncio. |
+| **Agendas** | Desativada | Cria uma rotina semanal para cada personagem, para definir a disponibilidade e os atrasos nas respostas. |
 | **Commands** | Desativada | Chave geral das ações que um personagem faz por conta própria. |
 
-Ative **Generate Schedules** e escolha o seu fuso horário no campo que aparece. Em **Configurações do chat**, a mesma chave se chama **Schedules**. As agendas e os limites de check-in estão em [Agendas de personagens e mensagens autônomas](schedules.md).
+Ative **Agendas** e escolha o seu fuso horário no campo que aparece. **Configurações do chat** tem o mesmo botão liga/desliga. As agendas e os limites de check-in estão em [Agendas de personagens e mensagens autônomas](schedules.md).
 
-Mude essas opções depois em **Configurações do chat → Mensagens autônomas**. Se os personagens escrevem com frequência demais, desative **Autonomous Messages** ali, ou defina a sua presença como **Do Not Disturb**.
+Mude essas opções depois em **Configurações do chat → Mensagens autônomas**. Se os personagens escrevem com frequência demais, desative **Mensagens autônomas** ali, ou defina a sua presença como **Do Not Disturb**.
 
 ## Escolha quais Commands um personagem pode usar
 
@@ -102,7 +102,7 @@ Um chat de Conversation não usa a **First Message** do cartão de personagem, n
 
 | Sintoma | Solução |
 | --- | --- |
-| Os personagens escrevem com frequência demais | Desative **Autonomous Messages**, defina **Do Not Disturb**, ou marque mais horas como ausente nas [agendas](schedules.md). |
+| Os personagens escrevem com frequência demais | Desative **Mensagens autônomas**, defina **Do Not Disturb**, ou marque mais horas como ausente nas [agendas](schedules.md). |
 | Um personagem responde a tudo em um grupo | Defina quem fala em [Chats em grupo](../chats/group-chats.md). |
 | Um personagem esquece o que veio antes no chat | Use um modelo com uma janela de contexto maior (quanto texto ele lê de uma vez), ou adicione fatos importantes a uma entrada de lorebook. |
 | Uma selfie não se parece com o personagem | Veja [Selfies](selfies.md). |

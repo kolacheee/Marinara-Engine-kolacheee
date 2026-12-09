@@ -27,12 +27,12 @@ Ist ein Agent nicht gelaufen, prüf, ob **Agenten aktivieren** an ist, ob der Ag
 
 Diese Bedienelemente stehen im selben Abschnitt **Agents**.
 
-- **Agent Menus** (Agent-Menüs, nur in Roleplay): Ein Klick auf den Namen eines Agenten bringt dich zu seinen Einstellungen.
-- **Trackers Control** (Tracker-Steuerung, nur in Roleplay): eine zugeklappte Karte mit den unten aufgeführten Tracker-Optionen.
+- **Agentenmenüs** (nur in Roleplay): Ein Klick auf den Namen eines Agenten bringt dich zu seinen Einstellungen.
+- **Tracker-Steuerung** (nur in Roleplay): eine zugeklappte Karte mit den unten aufgeführten Tracker-Optionen.
 - **Agent Suite**: öffnet eine Ansicht, in der du liest und bearbeitest, was die Agenten für diesen Chat gespeichert haben.
-- **Agentenausgaben prüfen**: Änderungen an Lorebook, Zusammenfassung und Charakterkarte warten auf deine Freigabe. In Roleplay steckt die Option in **Trackers Control**. Siehe [Agent-Freigaben und die Agent Suite](approvals-and-agent-suite.md).
+- **Agentenausgaben prüfen**: Änderungen an Lorebook, Zusammenfassung und Charakterkarte warten auf deine Freigabe. In Roleplay steckt die Option in **Tracker-Steuerung**. Siehe [Agent-Freigaben und die Agent Suite](approvals-and-agent-suite.md).
 
-Optionen in **Trackers Control**:
+Optionen in **Tracker-Steuerung**:
 
 - **Attach chat summaries** (Chat-Zusammenfassungen anhängen): standardmäßig aus. Hängt gespeicherte Chat-Zusammenfassungen an Agent-Anfragen an, auch bei Wiederholungen. Aus der Hauptantwort verschwinden die Zusammenfassungen dadurch nicht, und sie werden weiterhin erzeugt. Agenten mit vollem Zugriff auf den Hauptprompt können Zusammenfassungen dort weiterhin lesen.
 - **Lorebooks an Tracker anhängen**: Tracker-Agenten bekommen zusätzlich die Lorebook-Einträge, die für die Hauptantwort verwendet wurden. Erscheint, sobald der Chat einen Tracker-Agenten hat.

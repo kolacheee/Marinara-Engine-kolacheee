@@ -78,6 +78,11 @@ globalThis.__MARINARA_HOST__ = {
 | `components.showConfirmDialog` | 从 Capability API 1.830 起，Engine 的确认弹窗，与 `services.dialogs.showConfirmDialog` 是同一个函数。 |
 | `components.Select` | 从 Capability API 1.831 起，Engine 的下拉选择器：传入 `value`（字符串或 `null`）、`options`（`{ value, label, description?, icon?, group?, disabledReason? }`）、`onChange(next)` 和 `label`；可选参数有 `placeholder`、`disabled`、`id`、`title`、`aria-describedby`、`className`、`searchable` 和 `buttonRef`。桌面上打开弹出框，手机上打开面板；选项达到八个时提供搜索。用它代替原生 `<select>`。 |
 | `components.Popover` | 从 Capability API 1.836 起提供 Engine 锚定浮层：传入 `open`、`onClose`、`anchorRef` 和内容；可选 `side`（`top` / `bottom`）、`align`（`start` / `center` / `end`）、`gap`、`matchAnchorWidth`、`role`、`className`、`dismiss`（如 `{ outsideClick: false }`）。空间不足时翻转，保持在窗口内，按 Escape、点击外部或返回时从最上层开始关闭，因此对话框内的浮层先于对话框关闭。 |
+| `components.CharacterSelect` | 从 Capability API 1.848 起，Engine 的共享角色和用户角色选择器（`kind`：`"character"` 或 `"persona"`、`multiple`、`variant`、`value`、`onChange`、`exclude`、`allowNone`；`variant: "controlled"` 没有触发按钮，接收 `open`、`onOpenChange`、`anchorRef`）。在桌面端打开可搜索的浮层，在手机上打开底部面板，带有头像和标签块。 |
+| `components.LorebookPickerField`, `components.LorebookListField`, `components.LorebookPickerWindow` | 从 Capability API 1.848 起，Engine 的共享世界书单选和多选搜索选择器（支持文件夹的 `"Add all"` 和已保存的世界书集）。 |
+| `components.PickerField`, `components.PickerListField`, `components.PickerListWindow` | 从 Capability API 1.848 起，`LorebookPickerField` / `LorebookListField` 底层的通用搜索选择器，适用于任何按文件夹组织或自定义的项目列表。 |
+| `components.FloatingWindow` | 从 Capability API 1.848 起，Engine 的共享浮动窗口（`id`、`title`、`closeLabel`、`getDefaultLayout`、`children`），支持移动、调整大小、固定、锁定、最小化为气泡和弹出。 |
+| `components.HelpTooltip` | 从 Capability API 1.851 起，Engine 的 `?` 帮助图标（`text`，以及可选的 `label`、`ariaLabel`、`side`、`wide`、`icon`）。悬停或点按显示帮助；同一时间只打开一个。 |
 | `data.emojiCatalog` | `lib/emoji-catalog.generated.ts` 模块。 |
 | `api` | `lib/api-client.ts` 模块（`api`、`ApiError`、`getApiErrorMessage` 等）。 |
 
@@ -88,7 +93,7 @@ globalThis.__MARINARA_HOST__ = {
 **宿主模块。** `modules[specifier]` 是完整的模块命名空间，库有 `default` 时也包括它。客户端契约中的 `MARINARA_HOST_MODULE_IMPORTS` 把每个公开槽位映射到它导入的依赖。大多数槽位映射到同名依赖。稳定的 `framer-motion` 槽位映射到 `framer-motion-v13`（精确指定 Motion 13.5.1 的 npm 别名），可选的 `motion/react` 槽位则映射到 Engine 的主要依赖 `framer-motion` 14。包工具在导出清单和 TypeScript 路径中都使用这个映射；公开槽位名称不一定是实际依赖的名称。这些说明符是 `react`、`react/jsx-runtime`、`react-dom`、`react-dom/client`、`@tanstack/react-query`、`zustand`、`zustand/middleware`、`sonner`、`zod`、`i18next`、`react-i18next`、`framer-motion`、`motion/react`、`tailwind-merge` 和 `clsx`。包构建会把这些说明符解析为读取命名空间的垫片（shim），所以包用 Engine 唯一的那份 React 渲染，并共享它的 React Query 缓存和 toast 提示。
 
 - 包绝不渲染 `<Toaster>`，也绝不创建 `QueryClient`。来自 `sonner` 的 `toast` 会显示在用户设定的提示位置。除非查询设置了自己的选项，否则沿用 Engine 的查询默认值（30 秒的 `staleTime`、重试一次、窗口获得焦点时不重新拉取）；包新建的查询键以包 ID 开头。
-- 包在 `<I18nextProvider>` 内使用自己通过 `i18next.createInstance()` 创建的 i18next 实例。它绝不使用 `initReactI18next`、`setI18n` 或 `setDefaults`，因为这些会替换掉 Engine 的实例。
+- 包在 `<I18nextProvider>` 内使用自己通过 `i18next.createInstance()` 创建的 i18next 实例。它绝不使用 `initReactI18next`、`setI18n` 或 `setDefaults`，因为这些会替换掉 Engine 的实例。宿主组件在这个 provider 内仍用 Engine 的实例翻译自己的标签；包作为子元素传给它们的内容则继续使用包自己的实例。
 - `lucide-react`、`chess.js`、`scheduler` 和 `@marinara-engine/shared` 不是宿主模块；包自行打包其中用到的部分。
 - 包针对这些主版本构建：`react` 19、`react-dom` 19、`@tanstack/react-query` 5、`zustand` 5、`sonner` 2、`zod` 3、`i18next` 26、`react-i18next` 17、`framer-motion` 13、`motion` 14（`motion/react` 槽位）、`tailwind-merge` 3 和 `clsx` 2。替换现有公开槽位背后的主版本，需要升级 Capability API 的**主版本**。新增独立槽位属于增量变更：Capability API 1.377 添加 `motion/react`，不会改变 `framer-motion`。`scripts/regressions/marinara-host-namespace.regression.ts` 固定了每个槽位映射的依赖及其主版本。
 - Engine 用原生 Zod 4 验证自身数据。现有包通过明确的兼容依赖 `zod-v3` 继续使用 Zod 3，客户端 `zod` 槽位和包的服务端导入都是如此，从而保留现有的记录、默认值和模块导出。这个别名通过 `patches/zod@3.25.76.patch` 带有经过审查、限制集合处理范围的安全补丁回移，并非原版 Zod 3。除这项已说明的安全修复外，旧包的验证器仍保留 Zod 3 的行为；核心升级不会把 Zod 4 的其他验证变化应用到它们。
@@ -174,6 +179,9 @@ Capability API 1.14 为具有客户端入口、处于活动且已启用状态的
 - `tracker-panel` 将包的 `tracker` 视图挂载到现有 Tracker Panel，传入 `chatId`、`chatMode` 和 `detached`。请复用宿主界面，不要另开第二个面板。两个插槽还会收到普通的功能身份和本地化属性。
 
 提示词上下文贡献仍通过 `api.registerPromptContext` 注册，需要 `prompt-context` 权限。请求现在公开 `targetCharacterIds`、`personaId` 和 `placedAgentTypes`(为兼容而设为可选)。`placedAgentTypes` 告知预设已经放置哪些智能体数据区段，避免重复上下文。宿主在 `packageBlocks` 中保留各贡献的包身份，以便把包文本放入对应智能体区段。返回按受众区分的文本时，应遵守传入的目标角色 ID。
+从 Capability API 1.849 起，`api.registerPromptContext(contributor, { timeoutMs })` 可以申请比默认 2 s 更长的截止时间，最多 5 s（见 [Capability API 1.849](#capability-api-1849-lorebook-management-for-packages)）。
+从 1.849 起，重新生成或生成备选回复时，请求还会携带 `regenerateMessageId`，指明正在被替换的消息。Engine 自己的世界书扫描会排除这条消息及其后的所有消息，因此读取聊天的贡献项也应这样做。
+当 World Maps 已添加到聊天且地图属于该聊天模式时，请求还会携带 `currentLocation`（`locationId`、面包屑路径 `path`、关联的 `lorebookEntryIds`）。声明接管世界书的包应自行注入这些关联条目：接管声明也会让 Engine 的扫描跳过它们。Peek Prompt 的实时预览和试运行同样会调用贡献项，并传入 `preview: true`：返回相同文本，但不要记录任何内容。
 
 服务端入口也可通过 `api.registerService("agent-runtime:<package-id>", service)` 注册自身的后处理生命周期服务。它需要 `agent-runtime` 权限；以其他包 ID 注册会被拒绝。可选钩子如下：
 
@@ -1087,6 +1095,68 @@ const cacheRead = result.usage?.cachedPromptTokens ?? 0;
 
 旧版 Engine 会忽略此选项，因此包始终可以传入它。包依赖此选项时，请声明 1.815。
 
+### Capability API 1.851：帮助图标
+
+`__MARINARA_HOST__.components.HelpTooltip` 是 Engine 的共享 `?` 帮助图标：传入 `text`（以及可选的 `label`、`ariaLabel`、`side`、`wide` 或 `icon: "info"`）。悬停或点按时显示，打开一个就会关闭其他已打开的帮助。
+使用前检查它是否存在；不需要权限。
+
+### Capability API 1.850：运行时世界书放置与分组
+
+`api.registerLorebookProvider(handler, { timeoutMs })` 允许包返回世界书条目，由 Engine 放置。选项参数可省略。它需要 `prompt-context` 和 `chat-read` 权限（处理函数会通过 `scanMessages` 收到消息文本），还需要通过 `registerLorebookClaims` 声明接管当前聊天的世界书。使用前检查这个可选方法是否存在，或者在包必需此方法时声明 Capability API 1.850。注册会返回清理函数；停用时会移除提供器，并拒绝来自已结束激活周期的注册。
+
+处理函数接收 `(request, context)`，返回 `{ entries, handledLorebookIds?, diagnostics? }`。
+`request` 包含 `chatId`、`chatMeta`、`characterIds`、`personaId`、`activeLorebookIds`、`excludedLorebookIds`、`scanMessages`、`presetOutletNames`、`previewOnly` 和 `generationTriggers`。这里的排除项包括用户和宿主的排除项，不包括包的接管声明。`presetOutletNames` 列出已启用预设区段中 `{{outlet::name}}` 宏的名称，去掉首尾空白并去重；已禁用的区段和分组不包括在内。名称仍区分大小写。
+`context` 标识包及其版本，并携带调用方的能力上下文。每个提供器都会收到独立的 `request` 副本，包括数组和 `chatMeta`，因此修改它不会影响 Engine 的扫描或其他提供器；接管列表和其他宿主扫描状态不在其中。
+`request.mode` 是聊天模式的权威值，优先于 `chatMeta.chatMode` 和 `chatMeta.mode`。`regenerateMessageId` 标识备选回复替换的消息；没有被替换的消息时，它始终为 `null`（绝不是 `undefined`），例如生成新回复，或预设编辑器预览这类完全不生成回复的扫描。没有属于当前模式的地图时，`currentLocation` 为 null；否则，它包含从 World Maps 解析出的当前位置的 `{ locationId, path, lorebookEntryIds }`。
+预览会以 `previewOnly: true` 运行同一个提供器；处理函数应返回选中的条目，但不记录状态。提供器不会在托管多人房间中运行，也不会用于玩家明确选定的条目列表。Conversation 聊天的 Peek Prompt 目前还不运行世界书提供器（它不传入提供器扫描），所以提供器的世界设定会出现在生成中，但不会出现在那里。
+
+每个贡献项都必须包含 `lorebookId`，且返回它的包必须已声明接管该世界书。Engine 会警告并丢弃未被接管的贡献项。提供 `entryId` 时，Engine 会解析已启用的已存储条目，并验证它属于该世界书。禁用的世界书、条目和上级文件夹、被排除的来源智能体，以及用户排除项，仍然优先。
+没有 `entryId` 时，需要提供 `content`；`id` 和 `name` 可选，Engine 会为内联 ID 加上包的命名空间。内联贡献同样要求世界书存在、已启用且已声明接管，并遵守用户和来源排除项。
+所有贡献项都遵守世界书的聊天作用范围。已存储条目的来源消息备选回复缺失或未激活时，该条目会被排除。
+
+| 条目字段 | 行为 |
+| --- | --- |
+| `content` | 覆盖内联条目或已存储条目的原始模板。省略时使用已存储的内容。Engine 会在放置前展开 include 并解析宏。 |
+| `position` | `before`、`after`、`depth` 或 `outlet`。默认使用已存储的位置，内联条目则默认为 `before`。 |
+| `depth`, `role` | 默认使用已存储的值，否则深度为 `4`，角色为 `system`。角色可选 `system`、`user` 和 `assistant`。 |
+| `outletName` | 命名出口的目标。默认使用已存储的名称。未命名的出口没有注入目标。 |
+| `order` | 与同一放置位置的原生条目交错排序；默认使用已存储的顺序，否则为 `100`。 |
+| `groupTag` | 相邻的可见条目若具有相同的非空标签（去掉首尾空白后），就会按预设的 `xml`、`markdown` 或 `none` 格式共用一个包装。Before、After 和每个命名出口分别分组；深度组还要求深度和角色相同。宏解析后内容为空的条目会被丢弃，因此空组不会输出任何内容。 |
+| `score`, `source` | 可选的激活元数据，会保留在扫描结果中。 |
+
+提供器条目按条目 ID 去重，以提供器指定的放置位置为准，并保留已存储的图片。仅含图片的已存储条目，即使解析后的文本为空，也仍然有效。已存储的提供器条目使用每个聊天的临时覆盖设置，在实际回合中被包含时消耗一次计数；预览不会改变倒计数。内联条目没有持久化的倒计数。提供器不会推进原生的黏性、冷却或延迟状态，其覆盖的世界书条目会保留现有状态。提供器条目不计入 Engine 的世界书 Token 预算：条目由包选择，检索预算也由包自行管理。
+
+提供器与提示词上下文共用默认的 2 s 截止时间。注册时的 `timeoutMs` 可将其延长到 5 s；调用方明确设置的超时优先，限制相同。
+如果抛出异常、超时、`entries` 格式不对而非数组，或者提供器在轮到它之前或处理函数运行期间被释放或替换（过期结果会丢弃），则只把该包声明接管的世界书交回原生扫描。
+提供器负责的是本次扫描实际排除的接管项，而非重新调用解析器得到的结果。交回原生扫描只有一个例外：如果一本世界书同时被另一个没有提供器的包声明接管，它仍由那个包的提示词上下文贡献项负责（失败时由其接管世界书的回退扫描负责），因此提供器失败不会让它在提示词中重复出现。预设预览不运行贡献项，也没有回退流程，所以它只选取有提供器的包的接管声明，并将这一次选择同时用于排除和分派：没有提供器的包接管的世界书仍保留在原生扫描中，选择之后注册的提供器不会在本次扫描中运行，选择之后被释放的提供器则会交回它接管的世界书。用户和宿主的排除项始终有效。成功返回 `{ entries: [] }` 表示已处理接管的世界书，不会触发回退扫描。`handledLorebookIds` 默认为该包的全部接管项；明确指定子集时，其他接管的世界书会交给原生扫描。API 1.849 的提示词上下文贡献项继续保留已有的接管世界书重新扫描机制。
+
+### Capability API 1.849：包的世界书管理
+
+适用于自行管理世界书的包，例如 Lorebook Manager：它的图谱、检索和回合后更新器。
+
+`api.runtime.resources` 上的**条目读写**（均为可选，使用前需检查是否存在）：
+
+- `listLorebookSummaries(lorebookIds?)` 返回世界书及其条目摘要：`name`、`description`、`tag`、`keys`、`secondaryKeys`、`enabled`、`constant`、`locked`、`relationships` 和 `updatedAt`，不含正文。可用于路由、图谱，以及让模型低成本地查看大量条目。
+- `createLorebookEntry(lorebookId, entry)` 创建一个条目并返回它，包括 ID。
+- `updateLorebookEntry(entryId, patch)` 只更改补丁指定的字段，并返回条目；ID 不存在时返回 `null`。锁定的条目会被拒绝，除非补丁只执行解锁。
+- 两种写入都会经过世界书编辑器的架构验证（格式错误的字段会抛出异常，未知字段会丢弃），并像编辑器自身的保存操作一样，同步角色的内嵌世界书。
+
+**世界书接管声明。** `api.registerLorebookClaims(resolver)` 需要 `prompt-context` 权限。每次扫描时，Engine 都会调用 `resolver({ chatId, chatMode, chatMeta })`，其返回的世界书 ID 会在该聊天的 Engine 自身扫描中跳过。无论世界书以何种方式关联（聊天、角色、用户角色或全局），声明接管后都会退出扫描，其 World Maps `current_location` 条目也一样。包通过自己的提示词上下文贡献项注入这些世界书时，应使用此机制，避免重复注入。
+
+- 解析器必须同步执行且开销低，因此应从包保留在内存里的状态返回结果（例如聊天绑定）。抛出异常或返回 Promise 的解析器不会接管任何世界书。
+- 不会向聊天写入任何内容。包被禁用或卸载时，接管声明终止；托管多人房间不运行包上下文，因此接管声明在那里不生效。
+- 接管声明适用于构建提示词的扫描（生成、聊天的 Peek Prompt、重试、世界书测试扫描），也适用于智能体在那里读取的世界书上下文。预设编辑器自身的预览直接构建提示词，不运行包上下文，因此其原生扫描会保留被接管的世界书。开启 Advanced Memory 的 Roleplay 聊天是例外：它的预览经过试运行，会运行包上下文并应用接管声明。接管声明不会在成员检查、`{{include::}}`、智能体世界书触发器或用户明确选定的条目（Game 设置、Game 世界设定选择）中隐藏世界书。
+- 扫描先于贡献项运行，因此被接管的世界书只由包注入。如果回合运行时贡献项抛出异常、超时或尚未注册，Engine 会按没有接管声明时的方式重新扫描该包接管的世界书（关键词、常驻条目、当前位置条目；不使用嵌入或决策语句），只使用本回合扫描剩余的世界书 Token 预算，并把结果放到原本属于包文本的位置，避免丢失世界设定。另一个接管方已在该回合提供的世界书不会重新扫描；1.850 世界书提供器在扫描中已覆盖的世界书也不会（无论已放置，还是已交回原生扫描）。恢复的条目视为本回合自身的条目：Individual 群聊回合仍会丢弃仅限其他角色的条目，并加入其余条目的图片。有一个例外：按回复者分别扫描世界书的 Individual 群聊对话，本回合不会重新扫描。可选的模型调用失败时，仍应返回本地结果：回退是保障，不应成为常规方案。
+- 聊天的 Lorebooks 区域会在被接管的世界书上显示“Handled by <package name>”。`GET /api/chats/:id/lorebook-claims` 返回 `{ claims: [{ packageId, packageName, lorebookIds }] }`。
+
+**更长的贡献项截止时间。** 对于需要针对候选项调用一次模型的贡献项，`api.registerPromptContext(contributor, { timeoutMs })` 可以申请默认 2 s 到 5 s 之间的截止时间。每一秒都会延迟回复，因此调用耗时过长时应返回本地备用结果，申请的时间也应以实际需要为限。
+
+**EntityRef。** `LorebookEntry.relationships` 的键可以是裸条目 ID，也可以是指向其他对象的带类型 `<kind>:<id>` 引用：`char:`、`persona:`、`book:`、`loc:`、`npc:`、`item:`、`itemdef:`、`lore:`。`@marinara-engine/shared` 导出 `parseEntityRef`、`formatEntityRef`、`toRelationshipKey`（条目存为裸 ID，其他对象带类型；如果条目 ID 读回时会被解释成其他对象，例如 `loc:5` 或 `lore:abc`，则保留明确的 `lore:` 前缀）和 `remapEntryRelationships`。复制世界书现在会重新映射自身条目之间的链接，并保留其他所有链接；此前会丢弃角色卡、用户角色和跨世界书链接。
+
+### Capability API 1.848：宿主选择器、浮动窗口和编辑器深层链接
+
+`__MARINARA_HOST__.components` 新增共享的搜索选择器（`CharacterSelect`、`LorebookPickerField`、`LorebookListField`、`LorebookPickerWindow`、`PickerField`、`PickerListField`、`PickerListWindow`）和 `FloatingWindow`。渲染在智能体详情视图中的包还会收到 `onOpenCharacter(characterId)` 和 `onOpenPersona(personaId)`，以及 `onOpenLorebook(lorebookId, entryId?)`；传入 `entryId` 会直接跳转到对应的世界书条目并展开它。不需要权限。
+
 ### Capability API 1.847：关闭的世界书文件夹
 
 `runtime.resources.listLorebooks()` 返回的每条记录都带有 `disabledFolderIds`：已关闭的文件夹及其所有下级文件夹的 ID。游玩时，只要条目的 `folderId` 在这个列表中，无论条目自己的 `enabled` 是什么，都会跳过该条目。因此，用世界书条目构建提示词的包也应跳过它。旧版 Engine 不提供这个字段：列表缺失时，按没有文件夹关闭来处理，或者声明 1.847。
@@ -1278,7 +1348,7 @@ const references =
 
 只有 OpenAI 连接上的 GPT Image 2.6 Flare 或 Sunburst(`gpt-image-2.6-flare`、`gpt-image-2.6-sunburst`) 能生成 GIF。GIF 只根据提示词绘制：OpenAI 只在 `/v1/images/generations` 上生成 GIF，而这个端点不接受图片。下面这些请求，Engine 会在占用任何队列位置、发出任何付费调用之前就拒绝，并返回一个 `code` 为 `"animation-unsupported"` 的错误：
 
-- 不能生成 GIF 的连接（ChatGPT (Codex login)、OpenRouter、NanoGPT、ToAPIs，或其他任何服务或模型）：“This image connection can't make GIFs. Use GPT Image 2.6 Flare or Sunburst on an OpenAI connection.”
+- 不能生成 GIF 的连接（OpenAI (ChatGPT)、OpenRouter、NanoGPT、ToAPIs，或其他任何服务或模型）：“This image connection can't make GIFs. Use GPT Image 2.6 Flare or Sunburst on an OpenAI connection.”
 - 附带图片，即非空的 `referenceImage` 或 `referenceImages` 项，或者 `referenceIsCanvas: true`：“A GIF is drawn from the prompt alone, so it can't start from a picture.”
 
 空的 `referenceImages` 数组或空字符串不算图片。`POST /api/characters/avatar-generation` 的请求体接受同样的 `animation`，遇到上述拒绝时返回 400 `{ error, code: "animation-unsupported" }`。否则，它返回的 `image` 是一个 `data:image/gif;base64,…` URL。

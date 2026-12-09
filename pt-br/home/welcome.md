@@ -13,7 +13,7 @@ Antes de começar: você precisa de um serviço de IA para escrever as respostas
 3. Escolha os modelos que a conexão deve usar. O mesmo guia mostra como.
 4. Crie ou importe um personagem. Abra **Library → Characters** (Biblioteca → Personagens; clique em **Library** no canto superior direito) e clique em **New character** (novo personagem), ou clique em **Import** para trazer um card de um arquivo. Veja [Criando e editando personagens](../characters/creating-and-editing-characters.md).
 5. Clique em **Conversation**, **Roleplay** ou **Game** na tela inicial. Ou abra seus chats: clique em **Biblioteca** no canto superior direito, escolha **Chats** no topo da barra lateral, selecione a aba **Conversation**, **Roleplay** ou **Game** e clique em **Novo**.
-6. A página de configuração abre na nova aba. Escolha um personagem e a opção de **Conteúdo** e clique em **Iniciar roleplay** (ou **Começar a conversar** para Conversation, **Iniciar** para Game).
+6. A página de configuração abre na nova aba. Escolha um personagem e a opção de **Conteúdo** e clique em **Iniciar**.
 
 O que você vê: o chat novo se abre, e você pode escrever a sua primeira mensagem.
 
@@ -91,7 +91,7 @@ Ele começa pela trilha **Essencial: comece aqui**, as primeiras coisas de que u
 - **Ver tudo** lista todas as tarefas por trilha, com **Mostre-me**. Até a trilha Essencial estar concluída, o botão conta só as tarefas dela, por exemplo, **Ver tudo (3/10 para começar)**. As tarefas de uma trilha aparecem depois que as tarefas das quais dependem são concluídas. As trilhas em **Somente neste layout** cobrem recursos do novo layout.
 - Concluir uma trilha libera a conquista **Explorador** correspondente. As tarefas opcionais não são necessárias para isso.
 
-O widget segue **Feature tips** (Dicas de recursos) em **Settings > General > Confirmations & Help** (Configurações > Geral > Confirmações e ajuda). Com as dicas desativadas, ele mostra os links dos guias. O progresso fica salvo neste navegador.
+O widget segue **Feature tips** (Dicas de recursos) em **Configurações > Geral > Confirmações e ajuda**. Com as dicas desativadas, ele mostra os links dos guias. O progresso fica salvo neste navegador.
 
 ### Noções básicas de IA e Aprofundamentos
 

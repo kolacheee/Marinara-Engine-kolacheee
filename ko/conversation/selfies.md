@@ -9,33 +9,33 @@
 **시작하기 전에:** **Library → Agents**(라이브러리 → 에이전트)에서 **Illustrator**를 설치하고, 이미지 계정을 추가하세요. 이미지 계정은 그림을 만들어 주는 서비스의 계정입니다([이미지 생성 제공자와 설정](../media/image-providers.md) 참고).
 
 1. Conversation 채팅을 열고 **Chat settings**(채팅 설정)를 여세요.
-2. **Agents** 섹션을 찾아 **Illustrator Settings**(Illustrator 설정)를 여세요.
-3. **Generated Selfies**(생성된 셀카)를 켜세요. 아래에 셀카 설정이 나타납니다.
+2. **Agents** 섹션을 찾아 **Illustrator settings**(Illustrator 설정)를 여세요.
+3. **Generated selfies**(생성된 셀카)를 켜세요. 아래에 셀카 설정이 나타납니다.
 4. **Selfie model**(셀카 연결)에서 이미지 계정을 고르세요.
 
-**Generated Selfies**를 켜면 이 채팅의 마스터 **Commands**(명령어) 스위치도 함께 켜집니다.
+**Generated selfies**를 켜면 이 채팅의 마스터 **Commands**(명령어) 스위치도 함께 켜집니다.
 
 **Selfie model**을 정하고 나서야 캐릭터가 셀카를 보냅니다. 그전까지 채팅에는 "Choose a Selfie Provider to let characters generate selfie images."라고 표시됩니다.
 
-작동하지 않는 경우: **Illustrator Settings**는 Illustrator가 설치되어 있을 때만 표시됩니다. 셀카에는 **Selfies** 명령도 켜져 있어야 합니다([캐릭터가 쓸 수 있는 Commands 고르기](getting-started.md#choose-which-commands-a-character-can-use) 참고).
+작동하지 않는 경우: **Illustrator settings**는 Illustrator가 설치되어 있을 때만 표시됩니다. 셀카에는 **Selfies** 명령도 켜져 있어야 합니다([캐릭터가 쓸 수 있는 Commands 고르기](getting-started.md#choose-which-commands-a-character-can-use) 참고).
 
 ## 셀카 설정
 
-이 설정은 모두 **Illustrator Settings**에 있으며 현재 채팅에만 적용됩니다.
+이 설정은 모두 **Illustrator settings**에 있으며 현재 채팅에만 적용됩니다.
 
 - **Selfie model**: 그림을 그리는 이미지 계정입니다. 기본값은 **None (selfies disabled)**(없음 (셀카 비활성화))입니다.
-- **Prompt Model**(프롬프트 모델): 그림 설명을 쓰는 텍스트 모델입니다. 기본값은 **Agent default**입니다.
+- **Prompt model**(프롬프트 모델): 그림 설명을 쓰는 텍스트 모델입니다. 기본값은 **Agent default**입니다.
 - **Image style**(이미지 스타일): "anime"처럼 그림체를 나타내는 단어를 모아 저장해 둔 것입니다. 기본값은 Advanced 설정의 스타일 프로필에 있는 기본 스타일입니다. [이미지 스타일 프로필](../media/style-profiles.md)을 참고하세요.
 - **Images per generation**(생성당 이미지 수): 그림이나 셀카마다 몇 가지 변형을 만들지 정합니다.
 - **Resolution**(해상도): 이미지 크기입니다. **Selfie model**을 정한 뒤에만 표시됩니다. 기본값은 896x1152입니다.
-- **Send Avatar References**(아바타 참조 전송): 캐릭터의 아바타나 스프라이트를 참조 그림으로 보냅니다. 기본값은 꺼짐입니다. 이미지 서비스가 참조 그림을 받을 때만 작동합니다.
-- **Attach Card Appearance**(카드 외형 첨부): 이름이 나오는 각 캐릭터의 카드 **Appearance**(모양) 텍스트를 프롬프트에 추가합니다. 기본값은 꺼짐입니다.
+- **Send avatar references**(아바타 참조 전송): 캐릭터의 아바타나 스프라이트를 참조 그림으로 보냅니다. 기본값은 꺼짐입니다. 이미지 서비스가 참조 그림을 받을 때만 작동합니다.
+- **Attach card appearance**(카드 외형 첨부): 이름이 나오는 각 캐릭터의 카드 **Appearance**(모양) 텍스트를 프롬프트에 추가합니다. 기본값은 꺼짐입니다.
 
 **Resolution** 옵션은 512x512, 512x768, 768x768, 768x1024, 896x1152, 1024x1024입니다. 896x1152는 대부분의 셀카에 잘 맞는 세로로 긴 사진입니다.
 
-**Send Avatar References**와 **Attach Card Appearance**는 각각 **Off**(꺼짐), **Images only**(이미지만), **Videos only**(동영상만), **Images and videos**(이미지와 동영상) 중에서 고를 수 있습니다.
+**Send avatar references**와 **Attach card appearance**는 각각 **Off**(꺼짐), **Images only**(이미지만), **Videos only**(동영상만), **Images and videos**(이미지와 동영상) 중에서 고를 수 있습니다.
 
-카드나 페르소나가 **Image tags**(이미지 태그)를 사용 중이면(편집기 **Appearance**의 **Image tags** 탭에서 **Use for image prompts**(이미지 프롬프트에 사용)를 체크한 경우), Marinara는 **Appearance** 서술문 대신 그 태그를 보냅니다. 채팅에서 활성화된 Appearance 대체 필드는 자체 태그나 서술문을 사용합니다. **Appearance**가 그림용이 아니라 이야기용으로 작성되어 있을 때 쓰세요. **Attach Card Appearance**가 켜져 있고 셀카에 캐릭터가 한 명이면 그 캐릭터의 **Negative tags**(네거티브 태그)가 네거티브 프롬프트에 추가됩니다. 단체 셀카에는 포함되지 않습니다.
+카드나 페르소나가 **Image tags**(이미지 태그)를 사용 중이면(편집기 **Appearance**의 **Image tags** 탭에서 **Use for image prompts**(이미지 프롬프트에 사용)를 체크한 경우), Marinara는 **Appearance** 서술문 대신 그 태그를 보냅니다. 채팅에서 활성화된 Appearance 대체 필드는 자체 태그나 서술문을 사용합니다. **Appearance**가 그림용이 아니라 이야기용으로 작성되어 있을 때 쓰세요. **Attach card appearance**가 켜져 있고 셀카에 캐릭터가 한 명이면 그 캐릭터의 **Negative tags**(네거티브 태그)가 네거티브 프롬프트에 추가됩니다. 단체 셀카에는 포함되지 않습니다.
 
 캐릭터가 답장에서 보내는 셀피에는 이미지 서비스가 참조 이미지를 지원할 경우 해당 답장에서 활성화된 로어북 항목의 **참조 이미지**도 포함됩니다. 별도로 켜는 설정은 없습니다. Stability AI, Arli AI, SD Web UI, Draw Things에는 보내지 않습니다. 항목의 사진을 바탕으로 셀피를 시작하게 되기 때문입니다. Gallery의 **셀카** 버튼도 이 사진들을 보내지 않습니다.
 
@@ -43,7 +43,7 @@
 
 1. **Chat settings**를 열고 **Gallery**(갤러리) 섹션을 펼치세요.
 2. **Selfie**(셀카)를 클릭하세요. 캐릭터가 둘 이상이면 버튼 옆 목록에서 누가 찍을지 고르세요.
-3. **Expose media prompts before sending**(전송 전에 미디어 프롬프트 표시)이 켜져 있으면(**Settings → Media → Generation Defaults**(설정 → 미디어 → 생성 기본값)) 프롬프트를 검토하거나 고친 다음 **Generate**를 클릭하세요. 취소하면 요청이 전송되지 않습니다.
+3. **Expose media prompts before sending**(전송 전에 미디어 프롬프트 표시)이 켜져 있으면(**Settings → Media → Generation defaults**(설정 → 미디어 → 생성 기본값)) 프롬프트를 검토하거나 고친 다음 **Generate**를 클릭하세요. 취소하면 요청이 전송되지 않습니다.
 4. 버튼에 **Generating...**(생성 중...)이 표시되는 동안 기다리세요.
 
 채팅에 "Selfie generated."(셀카 생성됨.)가 나타나고 그림이 표시됩니다. 직접 요청도 **Selfie model**을 쓰며 이미지 요청 1번이 듭니다.
@@ -52,7 +52,7 @@
 
 캐릭터는 언제 셀카를 보낼지 스스로 정합니다. 내가 입력할 것은 없습니다. Marinara가 그림을 만들어 올리고, 이후 응답은 그 그림이 무엇을 보여 주었는지 짧은 메모로 알 수 있습니다.
 
-작동하지 않는 경우: 메시지에 `[selfie...]`라는 글자가 그대로 보이면 채팅이 Conversation Mode인지, **Commands**와 **Selfies**가 켜져 있는지, **Generated Selfies**가 켜져 있고 **Selfie model**이 정해져 있는지 확인하세요. 생성이 시작된 뒤 실패한다면 이미지 계정의 오류를 확인하세요.
+작동하지 않는 경우: 메시지에 `[selfie...]`라는 글자가 그대로 보이면 채팅이 Conversation Mode인지, **Commands**와 **Selfies**가 켜져 있는지, **Generated selfies**가 켜져 있고 **Selfie model**이 정해져 있는지 확인하세요. 생성이 시작된 뒤 실패한다면 이미지 계정의 오류를 확인하세요.
 
 ## 셀카 다시 만들기
 
@@ -75,23 +75,23 @@
 
 **Chat settings** → **Agents** → **Illustrator Settings**의 **Video messages**(동영상 메시지)를 여세요.
 
-- **Generated Videos**(생성된 동영상): 캐릭터가 스스로 동영상 메시지를 보내게 합니다. 클립 하나가 동영상 요청 1번이므로 새 채팅에서는 기본값이 꺼짐입니다. **Commands** 목록에서는 **Videos**로도 표시됩니다.
-- **Video Run Interval**(동영상 실행 간격): **Generated Videos**를 켠 뒤에 표시됩니다. 클립 사이에 메시지가 몇 개 지나가야 하는지 정합니다. **0**이면 멈춥니다.
+- **Generated videos**(생성된 동영상): 캐릭터가 스스로 동영상 메시지를 보내게 합니다. 클립 하나가 동영상 요청 1번이므로 새 채팅에서는 기본값이 꺼짐입니다. **Commands** 목록에서는 **Videos**로도 표시됩니다.
+- **Video Run Interval**(동영상 실행 간격): **Generated videos**를 켠 뒤에 표시됩니다. 클립 사이에 메시지가 몇 개 지나가야 하는지 정합니다. **0**이면 멈춥니다.
 - **Video model**(비디오 연결): 동영상 계정입니다. **Default video provider**(기본 동영상 연결)는 내 기본값을 씁니다.
 - **First frame**(첫 프레임): 클립이 시작되는 그림입니다(아래 참고).
 
-`/video`와 Gallery의 **Video** 버튼은 어느 쪽이든 작동하며 간격을 무시합니다. 클립을 보낸 응답을 스와이프하면 새 스와이프가 자기 클립을 보낼 수 있습니다. 그룹 채팅에서는 캐릭터마다 응답 하나에 클립 하나를 보낼 수 있고, **Settings → Media → Video Generation**(설정 → 미디어 → 동영상 생성)의 **Videos per reply**(응답당 동영상 수)(기본값 3)까지입니다.
+`/video`와 Gallery의 **Video** 버튼은 어느 쪽이든 작동하며 간격을 무시합니다. 클립을 보낸 응답을 스와이프하면 새 스와이프가 자기 클립을 보낼 수 있습니다. 그룹 채팅에서는 캐릭터마다 응답 하나에 클립 하나를 보낼 수 있고, **Settings → Media → Video generation**(설정 → 미디어 → 동영상 생성)의 **Videos per reply**(응답당 동영상 수)(기본값 3)까지입니다.
 
 **First frame** 옵션은 다음과 같습니다.
 
 - **New selfie, or the avatar if no selfie provider**(새 셀카, 셀카 연결이 없으면 아바타)(기본값): 셀카를 켜고 **Selfie model**을 정했으면 새 셀카, 아니면 아바타.
 - **New selfie, then animate it**(새 셀카를 만든 뒤 움직이기): 항상 새 셀카를 만들고, 갤러리에도 저장합니다. 셀카를 켜고 **Selfie model**을 정해야 합니다.
 - **Avatar or sprite**(아바타 또는 스프라이트): 아바타, 아바타가 없으면 전신 스프라이트.
-- **Prompt only (no picture)**(프롬프트만(그림 없음)): 그림이 없습니다. 일부 ComfyUI 워크플로는 그림 없이는 실패합니다. **Send Avatar References**에 동영상이 포함되어 있으면 이 옵션은 **Prompt only**(아바타 참조에서 가져옴)를 읽고 아바타에서 시작합니다.
+- **Prompt only (no picture)**(프롬프트만(그림 없음)): 그림이 없습니다. 일부 ComfyUI 워크플로는 그림 없이는 실패합니다. **Send avatar references**에 동영상이 포함되어 있으면 이 옵션은 **Prompt only**(아바타 참조에서 가져옴)를 읽고 아바타에서 시작합니다.
 
 **Expose media prompts before sending**을 켜면 클립 프롬프트와 함께 셀카 프롬프트도 검토합니다.
 
-WebP 같은 다른 형식의 그림은 동영상 서비스용으로 변환됩니다. 동영상 메시지 하나는 동영상 요청 1번이며, 새 셀카에서 시작하면 이미지 요청 1번이 더 듭니다. **Prompt Model**이 동영상 프롬프트를 쓰고, **Settings → Media → Prompt Overrides → Conversation Video Message**(설정 → 미디어 → 프롬프트 재정의 → 대화 동영상 메시지)에 그 지침이 들어 있습니다.
+WebP 같은 다른 형식의 그림은 동영상 서비스용으로 변환됩니다. 동영상 메시지 하나는 동영상 요청 1번이며, 새 셀카에서 시작하면 이미지 요청 1번이 더 듭니다. **Prompt model**이 동영상 프롬프트를 쓰고, **Settings → Media → Prompt overrides → Conversation Video Message**(설정 → 미디어 → 프롬프트 재정의 → 대화 동영상 메시지)에 그 지침이 들어 있습니다.
 
 ## 참고: 셀카 태그
 

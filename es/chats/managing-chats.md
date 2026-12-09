@@ -4,7 +4,7 @@ Tus chats están en la barra lateral de la derecha, en **Chats**. Haz clic en **
 
 ## La lista de chats y las pestañas de modo
 
-En la parte superior están **Importar**, **Nueva carpeta**, **Seleccionar chats** y **Nuevo**. En un teléfono, todos salvo **Nuevo** están en el menú **⋯** de al lado. Debajo hay tres pestañas de modo, cada una con la cantidad de chats que contiene. Cada pestaña solo muestra los chats de ese modo. Si no hay ningún chat abierto, la lista empieza en el modo de tu chat más reciente; un chat abierto muestra la pestaña de su propio modo. En una barra lateral muy estrecha, las pestañas primero ocultan sus iconos y recuentos, y solo después abrevian **Conversation** como **Convo**.
+En la parte superior están **Importar**, **Nueva carpeta**, **Seleccionar chats**, **Eliminados recientemente** y **Nuevo**. En un teléfono, todos salvo **Nuevo** están en el menú **⋯** de al lado. Debajo hay tres pestañas de modo, cada una con la cantidad de chats que contiene. Cada pestaña solo muestra los chats de ese modo. Si no hay ningún chat abierto, la lista empieza en el modo de tu chat más reciente; un chat abierto muestra la pestaña de su propio modo. En una barra lateral muy estrecha, las pestañas primero ocultan sus iconos y recuentos, y solo después abrevian **Conversation** como **Convo**.
 
 | Pestaña | Modo |
 | --- | --- |
@@ -12,7 +12,7 @@ En la parte superior están **Importar**, **Nueva carpeta**, **Seleccionar chats
 | **Roleplay** | Roleplay: una escena con personajes y seguimiento del mundo. |
 | **Game** | Game (Juego): un RPG para un solo jugador dirigido por la IA. |
 
-Cada fila muestra el nombre del chat y los avatares de sus personajes. En los chats de Conversation, un punto de color sobre un avatar muestra el estado de ese personaje. Una insignia roja es el número de mensajes sin leer. Una fila con un pequeño icono de rama y un número es un chat con varias ramas, agrupadas en una sola fila. Consulta [Ramas de chat](branches.md). Al final de cada fila se muestra cuándo se usó el chat por última vez y cuántos mensajes tiene. Desactiva cualquiera de los dos en **Configuración → Apariencia → Distribución**. Lo último de la fila es **Más acciones** (⋯). Abre el mismo menú que al hacer clic derecho en la fila: **Fijar**, **Cambiar nombre**, **Etiquetas**, **Mover a carpeta** y **Eliminar**. En una pantalla táctil abre ese menú como un panel, el mismo que aparece al mantener pulsada la fila. Las filas de ramas y carpetas también tienen un menú ⋯. En una barra lateral estrecha, el ⋯ aparece al pasar el cursor sobre la fila. En una computadora, al pasar el cursor sobre una fila también se muestra una vista previa del chat.
+Cada fila muestra el nombre del chat y los avatares de sus personajes. En los chats de Conversation, un punto de color sobre un avatar muestra el estado de ese personaje. Una insignia roja es el número de mensajes sin leer. Una fila con un pequeño icono de rama y un número es un chat con varias ramas, agrupadas en una sola fila. Consulta [Ramas de chat](branches.md). Al final de cada fila se muestra cuándo se usó el chat por última vez y cuántos mensajes tiene. Desactiva cualquiera de los dos en **Configuración → Apariencia → Distribución**. Lo último de la fila es **Más acciones** (⋯). Abre el mismo menú que al hacer clic derecho en la fila: **Fijar**, **Cambiar nombre**, **Etiquetas**, **Mover a carpeta** y **Eliminar**. **Mover a carpeta** solo aparece cuando la pestaña tiene al menos una carpeta. En una pantalla táctil abre ese menú como un panel, el mismo que aparece al mantener pulsada la fila. Las filas de ramas y carpetas también tienen un menú ⋯. En una barra lateral estrecha, el ⋯ aparece al pasar el cursor sobre la fila. En una computadora, al pasar el cursor sobre una fila también se muestra una vista previa del chat.
 
 Los chats fijados encabezan la lista. Para fijar uno, haz clic en su ⋯ o haz clic derecho sobre él (o deslízalo hacia la izquierda en una pantalla táctil) y elige **Pin** (Fijar).
 
@@ -25,7 +25,7 @@ Antes de empezar: añade al menos una cuenta en **Connections** (Conexiones). Co
 
 Marinara crea el chat y abre su página de configuración en una pestaña nueva: una página con las opciones principales y **Más opciones** para el resto. Consulta [Modo Conversation: primeros pasos](../conversation/getting-started.md), [Modo Roleplay: primeros pasos](../roleplay/getting-started.md) y [Game Mode: primeros pasos](../game/getting-started.md). Hasta que termines la configuración, el chat no aparece en la lista. Si sales de la configuración y eliges conservarlo, aparece como **Configuración sin terminar**, para que puedas volver a él. El chat empieza con el nombre **Nueva conversación**, **Nuevo roleplay** o **Nueva partida**. Una vez que eliges sus personajes, toma sus nombres, como **Luna** o **Luna, Sam**, tanto si lo iniciaste desde la pantalla de inicio como desde la lista de Chats o la página de un personaje. Si otro chat ya tiene ese nombre, el nuevo se numera: **Luna (2)**, **Luna (3)**. El modo no forma parte del nombre, porque todas las listas lo muestran al lado. Si guardaste una configuración de chat predeterminada marcada con una estrella para Conversation o Roleplay, Marinara la aplica al chat nuevo. Consulta [Configuraciones de chat](settings-profiles.md).
 
-Si no funcionó: si no tienes ninguna cuenta guardada, se abre la ventana **Add account** (Añadir cuenta) en lugar de un chat. Elige un servicio, haz clic en **Connect** (Conectar) y luego elige un modelo. Los pasos completos están en [Cómo conectarte a un proveedor de IA](../connections/connecting-to-a-provider.md).
+Si no funcionó: si no tienes ninguna cuenta guardada, se abre la ventana **Nueva conexión** en lugar de un chat. Elige un servicio, haz clic en **Connect** (Conectar) y luego elige un modelo. Los pasos completos están en [Cómo conectarte a un proveedor de IA](../connections/connecting-to-a-provider.md).
 
 ## Cómo importar un chat
 
@@ -54,7 +54,7 @@ Consulta [Descripción general de Ajustes del chat](chat-settings.md) para saber
 1. Haz clic en el ⋯ de la fila del chat, o haz clic derecho en la fila, y elige **Eliminar**. En una pantalla táctil, también puedes deslizar la fila hacia la izquierda o mantenerla pulsada y tocar **Eliminar**.
 2. En el cuadro de diálogo **Delete Chat** (Eliminar chat), haz clic en **Delete** (Eliminar).
 
-El chat desaparece de la lista de inmediato y aparece durante unos segundos un mensaje **Eliminado** con **Deshacer**. **Deshacer** restaura el chat tal como estaba (y lo vuelve a abrir si estaba abierto). Una vez que se cierra el mensaje, la eliminación es permanente. También se detiene cualquier respuesta que aún se esté escribiendo para ese chat. Para eliminar varios a la vez, consulta [Seleccionar varios chats](#selecting-multiple-chats); al eliminar varios chats hay un solo **Deshacer** para todos.
+El chat desaparece de la lista de inmediato y aparece durante unos segundos un mensaje **Se movió … a Eliminados recientemente** con **Deshacer**. **Deshacer** restaura el chat tal como estaba (y lo vuelve a abrir si estaba abierto). Una vez que se cierra el mensaje, aún puedes recuperar el chat durante 30 días: consulta [Eliminados recientemente](#recently-deleted). La eliminación también detiene cualquier respuesta que aún se esté escribiendo para ese chat. Para eliminar varios a la vez, consulta [Seleccionar varios chats](#selecting-multiple-chats); al eliminar varios chats hay un solo **Deshacer** para todos.
 
 Si el chat tiene varias ramas, el cuadro de diálogo dice cuántas y ofrece dos opciones:
 
@@ -63,7 +63,14 @@ Si el chat tiene varias ramas, el cuadro de diálogo dice cuántas y ofrece dos 
 
 Para gestionar las ramas sin eliminar el chat, consulta [Ramas de chat](branches.md).
 
-El ajuste de toda la app **Confirm before deleting** (Confirmar antes de eliminar) controla estos cuadros de diálogo. Está activado de forma predeterminada. Lo encontrarás en **Settings → General → Confirmations & Help** (Configuración → General → Confirmaciones y ayuda).
+El ajuste de toda la app **Confirm before deleting** (Confirmar antes de eliminar) controla estos cuadros de diálogo. Está activado de forma predeterminada. Lo encontrarás en **Configuración → General → Confirmaciones y ayuda**.
+
+### Eliminados recientemente
+
+Los chats eliminados permanecen en **Eliminados recientemente** durante 30 días y luego se eliminan definitivamente. Para abrirlo, haz clic en **Eliminados recientemente** (la caja con una flecha) en la parte superior de la lista de Chats. En un teléfono está en el menú **⋯** junto a **Nuevo**. También puedes abrirlo desde **Configuración → Datos → Copias de seguridad y restauración → Chats eliminados → Abrir Eliminados recientemente**.
+
+- **Restaurar** en una fila devuelve ese chat a la lista. **Eliminar ahora** elimina ese chat definitivamente.
+- **Vaciar la papelera** elimina todos los chats que contiene definitivamente. Esta acción no se puede deshacer.
 
 ## Carpetas de chat
 
@@ -75,7 +82,9 @@ Las carpetas agrupan chats dentro de una pestaña de modo.
 | Para hacer esto | Haz esto |
 | --- | --- |
 | Renombrar una carpeta | Elige **Cambiar nombre** en el menú ⋯ de la fila de la carpeta (o haz clic derecho en la fila de la carpeta), haz doble clic o doble toque en ella, o enfócala y pulsa <kbd>F2</kbd>. Un nombre vacío se ignora. |
-| Eliminar una carpeta | Elige **Eliminar carpeta** en el menú ⋯ de la fila de la carpeta, o haz clic derecho en la fila de la carpeta. Aparece un cuadro de diálogo **Delete Folder** (Eliminar carpeta) cuando la carpeta contiene chats. Los chats pasan al nivel superior y no se eliminan. |
+| Eliminar una carpeta | Elige **Eliminar carpeta** en el menú ⋯ de la fila de la carpeta, o haz clic derecho en la fila de la carpeta. Aparece un cuadro de diálogo **Delete Folder** (Eliminar carpeta) cuando la carpeta contiene chats. Los chats pasan a la carpeta superior, o al nivel superior, y no se eliminan. |
+| Crear una carpeta dentro de otra | Elige **Nueva subcarpeta** en el menú ⋯ de la fila de la carpeta. Las carpetas se pueden anidar hasta seis niveles: consulta [Carpetas dentro de carpetas](../characters/library-organization.md#folders-inside-folders). |
+| Mover una carpeta dentro de otra | Elige **Mover carpeta** en el menú ⋯ de la fila de la carpeta y elige su destino, o arrástrala sobre el nombre de la otra carpeta. |
 | Reordenar las carpetas | Arrastra una carpeta hacia arriba o hacia abajo. El menú de orden cambia a **Custom** (Personalizado). |
 | Mover un chat a una carpeta | Haz clic en el ⋯ de la fila del chat (o haz clic derecho en la fila) y elige **Mover a carpeta**, y luego la carpeta. O arrastra la fila a la carpeta. En una pantalla táctil, mantén pulsado el chat, toca **Mover a carpeta** y elige la carpeta. |
 | Sacar un chat de una carpeta | **Mover a carpeta → Sin carpeta**, o arrástralo al área vacía debajo de las carpetas. |
@@ -130,7 +139,7 @@ Para mantener la app rápida, la lista de Chats no se recarga constantemente:
 2. Haz clic en cada chat que quieras. Las filas muestran una casilla en lugar de abrirse.
 3. Usa la barra de la parte inferior, que muestra cuántos chats hay seleccionados.
 
-**Exportar** descarga los chats seleccionados como un archivo `.zip` de archivos `.jsonl`. **Eliminar** te pide confirmación en un cuadro de diálogo **Eliminar chats**, luego los elimina y muestra durante unos segundos un mensaje **Se eliminaron N chats** con **Deshacer**. **Deshacer** los restaura todos; una vez que se cierra el mensaje, la eliminación es permanente. Haz clic de nuevo en el botón de marca de verificación para salir del modo de selección. Cambiar de pestaña también borra la selección.
+**Exportar** descarga los chats seleccionados como un archivo `.zip` de archivos `.jsonl`. **Eliminar** te pide confirmación en un cuadro de diálogo **Eliminar chats**, luego los elimina y muestra durante unos segundos un mensaje **Se movieron N chats a Eliminados recientemente** con **Deshacer**. **Deshacer** los restaura todos; después, restáuralos desde [Eliminados recientemente](#recently-deleted) en un plazo de 30 días. Haz clic de nuevo en el botón de marca de verificación para salir del modo de selección. Cambiar de pestaña también borra la selección.
 
 ## Chats recientes en la pantalla de inicio
 

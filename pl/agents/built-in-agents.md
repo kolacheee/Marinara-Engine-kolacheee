@@ -22,8 +22,6 @@ Większość agentów działających w potoku ma tę samą sekcję **Słowa kluc
 
 Zostaw sekcję pustą, a agent będzie działać jak dotąd. Tracker, który pomija turę, zachowuje ostatni stan do kolejnego uruchomienia. Storyboard, Illustrator, Knowledge Retrieval i Knowledge Router mają własne reguły aktywacji i nie pokazują tej sekcji.
 
-<a id="apps"></a>
-
 ## Aplikacje
 
 Aplikacje mają własną zakładkę w **Home**. Korzystasz z nich osobno, zamiast dodawać je do czatu. Po instalacji każda z nich prosi o ponowne uruchomienie.
@@ -44,7 +42,7 @@ Prywatna aplikacja społecznościowa dla twoich postaci. Zamieniaj postacie i pe
 
 - **Integracja**: aplikacja we własnej zakładce **Slurp** w **Home**.
 - **Gdzie działa**: Home.
-- **Najważniejsze ustawienia**: zainstaluj ją, uruchom aplikację ponownie, gdy pojawi się prośba, a potem otwórz **Home → Slurp**. Żeby postacie z czatu pamiętały ostatnie wpisy i wiadomości z zakładki Slurp, włącz **Include Slurp activity** (uwzględnianie aktywności w Slurp) w **Ustawienia czatu** tego czatu, w sekcji **Connected Chats** (połączone czaty). W ustawieniach Slurp przenoszenie treści do czatów musi być też włączone dla tego trybu czatu. **Slurp Settings → Autopurge** (ustawienia Slurp, automatyczne czyszczenie) usuwa stare multimedia Slurp, żeby oszczędzać miejsce. Domyślnie jest wyłączone.
+- **Najważniejsze ustawienia**: zainstaluj ją, uruchom aplikację ponownie, gdy pojawi się prośba, a potem otwórz **Home → Slurp**. Żeby postacie z czatu pamiętały ostatnie wpisy i wiadomości z zakładki Slurp, włącz **Include Slurp activity** (uwzględnianie aktywności w Slurp) w **Ustawienia czatu** tego czatu, w sekcji **Połączone czaty**. W ustawieniach Slurp przenoszenie treści do czatów musi być też włączone dla tego trybu czatu. **Slurp Settings → Autopurge** (ustawienia Slurp, automatyczne czyszczenie) usuwa stare multimedia Slurp, żeby oszczędzać miejsce. Domyślnie jest wyłączone.
 - **Starsze nazwy**: starsze katalogi pokazują ją jako **Slurp Remastered**, obok wycofanego pakietu **Slurp Legacy**, który nie dostaje już aktualizacji.
 - **Pełny przewodnik**: [Przewodnik pakietu Slurp](https://github.com/Pasta-Devs/Marinara-Agents/blob/main/packages/slurp2/README.md).
 
@@ -77,7 +75,6 @@ Książka, którą piszesz wspólnie z modelem. Ustaw fabułę, obsadę i lorebo
 - **Najważniejsze ustawienia**: zainstaluj ją, uruchom aplikację ponownie, gdy pojawi się prośba, a potem otwórz **Home → Story Writer** i wybierz połączenie tekstowe na pasku bocznym. Historie są zapisywane na twoim serwerze Marinara. Możesz zaczynać nowe, wracać do starych i pobierać je jako Markdown albo zwykły tekst.
 - **Pełny przewodnik**: [Przewodnik pakietu Story Writer](https://github.com/Pasta-Devs/Marinara-Agents/blob/staging/packages/story-writer/README.md).
 
-<a id="otome-hearth"></a>
 ### Otome Hearth
 
 Jednoosobowa gra otome z twoich postaci. Partnerzy pamiętają wybory, piszą i chodzą na randki; historie poboczne i stroje odblokowujesz za zdobyty Starlight, bez prawdziwych płatności i liczników energii.
@@ -88,7 +85,6 @@ Jednoosobowa gra otome z twoich postaci. Partnerzy pamiętają wybory, piszą i 
 - **Główne ustawienia**: Zainstaluj, uruchom ponownie po monicie i otwórz **Strona główna → Otome Hearth**. W aplikacji skonfiguruj biblie postaci, granice treści **Lines & Veils** i opcjonalne śledzenie **Remind Me**.
 - **Pełny poradnik**: [Otome Hearth](https://github.com/Pasta-Devs/Marinara-Agents/blob/main/packages/otome-forge/README.md).
 
-<a id="saucelings"></a>
 ### Saucelings
 
 Wirtualny zwierzak w **Strona główna → Saucelings** i widżetach. Wybierz postać opiekuna, która karmi, bawi się i przytula według własnego planu, a ty uzupełniasz braki.
@@ -109,7 +105,7 @@ Przepisuje ostatnią odpowiedź, usuwając zakazane słowa i powtórzenia, bez z
 
 - **Faza**: Post-Processing.
 - **Gdzie działa**: Roleplay.
-- **Najważniejsze ustawienia**: pola tekstowe **Banned Words** (zakazane słowa, domyślnie `ozone`), **Prefer In Writing** i **Remove From Writing**. Przełącznik **Hold Message Until Rewrite** (domyślnie włączony) ukrywa odpowiedź do czasu zakończenia poprawek. Bez niego najpierw pokazuje się surowa odpowiedź, a potem zostaje podmieniona.
+- **Najważniejsze ustawienia**: pola tekstowe **Banned Words** (zakazane słowa, domyślnie `ozone`), **Prefer In Writing** i **Remove From Writing**. Przełącznik **Wstrzymaj wiadomość do czasu przepisania** (domyślnie włączony) ukrywa odpowiedź do czasu zakończenia poprawek. Bez niego najpierw pokazuje się surowa odpowiedź, a potem zostaje podmieniona.
 
 ### Continuity Checker
 
@@ -117,7 +113,7 @@ Naprawia w ostatniej odpowiedzi konkretne błędy logiczne, na przykład postać
 
 - **Faza**: Post-Processing.
 - **Gdzie działa**: Roleplay.
-- **Najważniejsze ustawienia**: przełącznik **Hold Message Until Rewrite**.
+- **Najważniejsze ustawienia**: przełącznik **Wstrzymaj wiadomość do czasu przepisania**.
 
 ### Card Evolution Auditor
 
@@ -170,7 +166,7 @@ Odczytuje emocje z ostatniej odpowiedzi i dobiera pasujący sprite lub wyraz twa
 
 - **Faza**: Post-Processing.
 - **Gdzie działa**: Roleplay.
-- **Najważniejsze ustawienia**: **Sprite Source** (źródło sprite'ów) z opcjami **Expressions**, **Full-body** albo obiema naraz, przełącznik **Expression Avatars**, lista wyboru **Sprite Owners** oraz suwaki rozmiaru i przezroczystości. Zobacz [Sprite'y postaci](../characters/sprites.md).
+- **Najważniejsze ustawienia**: **Źródło sprite'ów** z opcjami **Expressions**, **Full-body** albo obiema naraz, przełącznik **Awatary ekspresji**, lista wyboru **Sprite Owners** oraz suwaki rozmiaru i przezroczystości. Zobacz [Sprite'y postaci](../characters/sprites.md).
 
 ### Quest Tracker
 
@@ -234,16 +230,16 @@ Kiedy postać wraca po opuszczeniu sceny, tracker używa jej ostatnich zapisanyc
 
 - **Faza**: Post-Processing.
 - **Gdzie działa**: Roleplay.
-- **Najważniejsze ustawienia**: **Add as Prompt Section** (domyślnie włączone). W pasku HUD i panelu Tracker Panel możesz zmieniać i blokować każdą nazwę oraz liczbę sztuk.
+- **Najważniejsze ustawienia**: **Add as Prompt Section** (domyślnie włączone). W pasku HUD i panelu trackerów możesz zmieniać i blokować każdą nazwę oraz liczbę sztuk.
 
 ### Quartermaster
 
-Zarządza ekwipunkiem aktywnej persony, miejscami na wyposażenie, liczbą przedmiotów, miejscami ich przechowywania i zapisanymi strojami. Po odpowiedziach czyta fabułę i wprowadza zmiany w przedmiotach. Pływający panel i Tracker Panel pozwalają ręcznie edytować ten sam ekwipunek. Grafiki przedmiotów i strojów są opcjonalne.
+Zarządza ekwipunkiem aktywnej persony, miejscami na wyposażenie, liczbą przedmiotów, miejscami ich przechowywania i zapisanymi strojami. Po odpowiedziach czyta fabułę i wprowadza zmiany w przedmiotach. Pływający panel i panel trackerów pozwalają ręcznie edytować ten sam ekwipunek. Grafiki przedmiotów i strojów są opcjonalne.
 
 - **Faza**: Post-Processing, z kontekstem ekwipunku przekazywanym do kolejnych odpowiedzi.
 - **Gdzie działa**: Roleplay. Śledzi aktywną personę, a nie członków drużyny ani postaci NPC.
 - **Dostępność**: wymaga aplikacji Marinara Engine w wersji **2.4.6+**.
-- **Konfiguracja**: zainstaluj go i uruchom aplikację ponownie, gdy pojawi się prośba. W każdym czacie Roleplay włącz agentów w **Ustawienia czatu → Agents**, dodaj Quartermaster w grupie **Tracker Agents** i wybierz połączenie z modelem. Otwórz pływający panel przyciskiem nad panelem Tracker Panel.
+- **Konfiguracja**: zainstaluj go i uruchom aplikację ponownie, gdy pojawi się prośba. W każdym czacie Roleplay włącz agentów w **Ustawienia czatu → Agents**, dodaj Quartermaster w grupie **Tracker Agents** i wybierz połączenie z modelem. Otwórz pływający panel przyciskiem nad panelem trackerów.
 - **Najważniejsze opcje**: zakładanie i przechowywanie przedmiotów, zapisywanie strojów, przywracanie ekwipunku lub cofanie ostatnich zmian trackera oraz eksport i import konfiguracji czatu. Generowanie obrazów korzysta z własnego połączenia obrazowego. Zanim włączysz makro wyglądu albo zastępowanie awatara, przeczytaj [przewodnik pakietu Quartermaster](https://github.com/Pasta-Devs/Marinara-Agents/blob/main/packages/quartermaster/README.md).
 
 ### Relationship Tracker
@@ -253,8 +249,8 @@ Utrzymuje edytowalną sieć relacji między kartami postaci w grupowym czacie Ro
 - **Faza**: Post-Processing, z kontekstem relacji przekazywanym do kolejnych odpowiedzi.
 - **Gdzie działa**: grupowe czaty Roleplay.
 - **Dostępność**: wymaga aplikacji Marinara Engine w wersji **2.4.4+** (poniżej 4.0.0).
-- **Konfiguracja**: zainstaluj go i uruchom aplikację ponownie, gdy pojawi się prośba. W każdym czacie Roleplay włącz agentów w **Ustawienia czatu → Agents**, dodaj go w grupie **Tracker Agents** i wybierz połączenie z modelem. Sieć pojawi się w panelu Tracker Panel. Wybierz tam raz **All relationships** (wszystkie relacje) albo **Scene-only relationships** (tylko relacje w scenie), aby zainicjować czat.
-- **Najważniejsze opcje**: **All relationships** lub **Scene-only relationships** dla kontekstu promptu, **Update from History** (aktualizuj z historii) do skanowania ostatnich wiadomości, ręczna edycja i blokowanie oraz **Resume automatic updates** (wznów automatyczne aktualizacje). **Context Size** (rozmiar kontekstu; domyślnie 5 wiadomości), **Presence lookback** (zakres sprawdzania obecności; domyślnie 15) i liczba wiadomości skanowanych z historii to osobne ustawienia. Zobacz [przewodnik pakietu Relationship Tracker](https://github.com/Pasta-Devs/Marinara-Agents/blob/main/packages/relationship-tracker/README.md).
+- **Konfiguracja**: zainstaluj go i uruchom aplikację ponownie, gdy pojawi się prośba. W każdym czacie Roleplay włącz agentów w **Ustawienia czatu → Agents**, dodaj go w grupie **Tracker Agents** i wybierz połączenie z modelem. Sieć pojawi się w panelu trackerów. Wybierz tam raz **All relationships** (wszystkie relacje) albo **Scene-only relationships** (tylko relacje w scenie), aby zainicjować czat.
+- **Najważniejsze opcje**: **All relationships** lub **Scene-only relationships** dla kontekstu promptu, **Update from History** (aktualizuj z historii) do skanowania ostatnich wiadomości, ręczna edycja i blokowanie oraz **Resume automatic updates** (wznów automatyczne aktualizacje). **Historia czatu** (domyślnie 5 wiadomości), **Presence lookback** (zakres sprawdzania obecności; domyślnie 15) i liczba wiadomości skanowanych z historii to osobne ustawienia. Zobacz [przewodnik pakietu Relationship Tracker](https://github.com/Pasta-Devs/Marinara-Agents/blob/main/packages/relationship-tracker/README.md).
 
 ### Memory Nag
 
@@ -306,7 +302,7 @@ Tworzy obrazy i filmy. Pisze prompty wizualne do ważnych momentów i wysyła je
 
 - **Faza**: Post-Processing.
 - **Gdzie działa**: Roleplay.
-- **Najważniejsze ustawienia**: domyślnie agent Illustrator działa raz na 5 wiadomości użytkownika i asystenta. Zmień to polem **Image Run Interval** (odstęp między obrazami) na jego karcie w każdym czacie Roleplay. Automatyczne klipy korzystają z **Video Run Interval** (odstęp między klipami), gdy **Illustrator makes** ma wartość **Pictures and clips** lub **Clips only**. Ustaw **Video Run Interval** na **0**, aby wyłączyć automatyczne klipy. Wśród ustawień są **Prompt Model**, **Styl obrazów**, **Attach Card Appearance** i **Send Avatar References**. Pełną konfigurację opisuje przewodnik [Agent Illustrator](../media/illustrator-agent.md).
+- **Najważniejsze ustawienia**: domyślnie agent Illustrator działa raz na 5 wiadomości użytkownika i asystenta. Zmień to polem **Image Run Interval** (odstęp między obrazami) na jego karcie w każdym czacie Roleplay. Automatyczne klipy korzystają z **Video Run Interval** (odstęp między klipami), gdy **Illustrator makes** ma wartość **Pictures and clips** lub **Clips only**. Ustaw **Video Run Interval** na **0**, aby wyłączyć automatyczne klipy. Wśród ustawień są **Model promptów**, **Styl obrazów**, **Dołączaj wygląd z karty** i **Wysyłaj referencje awatarów**. Pełną konfigurację opisuje przewodnik [Agent Illustrator](../media/illustrator-agent.md).
 
 ### Lorebook Keeper
 
@@ -314,7 +310,7 @@ Tworzy i aktualizuje wpisy w lorebookach na podstawie ważnych faktów z czatu, 
 
 - **Faza**: Post-Processing.
 - **Gdzie działa**: Roleplay. W trybie Game Mode tę samą pracę wykonuje wariant uruchamiany na koniec sesji, **Game Session Keeper**.
-- **Najważniejsze ustawienia**: domyślnie działa raz na 8 wiadomości użytkownika i asystenta. **Target Lorebook** decyduje, gdzie trafiają wpisy, i ma opcję automatycznego wyboru. Zaawansowane prompty mogą zwrócić nazwę lorebooka z prawem zapisu albo alias, taki jak `world`, `npc`, `scene` czy `player`. Brakujące cele aliasów są tworzone i wiązane z czatem. Bez celu zostaje dotychczasowe działanie z jednym lorebookiem.
+- **Najważniejsze ustawienia**: domyślnie działa raz na 8 wiadomości użytkownika i asystenta. **Docelowy lorebook** decyduje, gdzie trafiają wpisy, i ma opcję automatycznego wyboru. Zaawansowane prompty mogą zwrócić nazwę lorebooka z prawem zapisu albo alias, taki jak `world`, `npc`, `scene` czy `player`. Brakujące cele aliasów są tworzone i wiązane z czatem. Bez celu zostaje dotychczasowe działanie z jednym lorebookiem.
 - **Pomijaj zapisane wiadomości w historii czatu** (karta Lorebook Keeper): wiadomości do ostatniego sukcesu opuszczają historię poza najnowszymi (10). Zostają w czacie, fakty trafiają przez lorebook. **Usuwaj stare wiadomości partiami** usuwa całymi krokami.
 - **Uruchamiaj z podsumowaniami**: przy automatycznych podsumowaniach Keeper działa na tej samej odpowiedzi zamiast licznika. Nowe wpisy i pominięte wiadomości zmieniają prompt na turze podsumowania, przerywając pamięć raz zamiast dwa. Bez podsumowań używa licznika.
 
@@ -332,7 +328,7 @@ Dodaje do ostatniej odpowiedzi elementy wizualne pasujące do świata, na przyk�
 
 - **Faza**: Post-Processing.
 - **Gdzie działa**: tylko Roleplay.
-- **Najważniejsze ustawienia**: przełącznik **Hold Message Until Rewrite**.
+- **Najważniejsze ustawienia**: przełącznik **Wstrzymaj wiadomość do czasu przepisania**.
 
 ### Music DJ
 
@@ -348,7 +344,7 @@ Czyta narrację i w czasie rzeczywistym steruje podłączonymi zabawkami erotycz
 
 - **Faza**: Post-Processing.
 - **Gdzie działa**: Conversation, Roleplay i Game.
-- **Najważniejsze ustawienia**: wybór **Touch Sensitivity** (czułość dotyku) z opcjami **Subtle**, **Standard** i **Intense** oraz pole **Intiface URL**. Czułość kieruje wyborami agenta, ale nie ogranicza dostępnego zakresu intensywności `0.0-1.0`. Pełną konfigurację opisuje przewodnik [Konfiguracja Haptic Feedback](../integrations/haptic-feedback.md).
+- **Najważniejsze ustawienia**: wybór **Czułość dotyku** (czułość dotyku) z opcjami **Subtle**, **Standard** i **Intense** oraz pole **Intiface URL**. Czułość kieruje wyborami agenta, ale nie ogranicza dostępnego zakresu intensywności `0.0-1.0`. Pełną konfigurację opisuje przewodnik [Konfiguracja Haptic Feedback](../integrations/haptic-feedback.md).
 
 ### CYOA Choices
 
@@ -356,7 +352,7 @@ Dodaje po każdej odpowiedzi klikalne przyciski wyboru w stylu "What will you do
 
 - **Faza**: Post-Processing.
 - **Gdzie działa**: Roleplay.
-- **Najważniejsze ustawienia**: przycisk **Edit** przepisuje wybory, a **Re-roll** generuje nowe. Włącz **Add CYOA choices to the message box instead of sending them** (dodawanie wyborów CYOA do pola wiadomości zamiast ich wysyłania) w **Ustawienia → Czatowanie → Pole wiadomości**, żeby kliknięte wybory trafiały do pola wiadomości.
+- **Najważniejsze ustawienia**: przycisk **Edit** przepisuje wybory, a **Re-roll** generuje nowe. **Z kierowaniem** otwiera okno, w którym wpisujesz, do czego mają prowadzić nowe wybory, a następnie losuje je ponownie zgodnie ze wskazówkami. Włącz **Add CYOA choices to the message box instead of sending them** (dodawanie wyborów CYOA do pola wiadomości zamiast ich wysyłania) w **Ustawienia → Czatowanie → Pole wiadomości**, żeby kliknięte wybory trafiały do pola wiadomości.
 
 ### Storyboard
 
@@ -446,7 +442,6 @@ Dodaje pojedynek we dwoje, w którym oba wybory pozostają ukryte aż do odsłon
 - **Gdzie działa**: Conversation.
 - **Najważniejsze ustawienia**: uruchom grę z listy gier albo komendą `/rps`, a potem wybierz przeciwnika oraz pojedynek w wersji do trzech, pięciu albo siedmiu partii. Instalacja i usunięcie wymagają ponownego uruchomienia.
 
-<a id="blackjack"></a>
 ### Blackjack
 
 Stół Blackjack przeciw kasynu dla postaci Conversation.
@@ -455,7 +450,6 @@ Stół Blackjack przeciw kasynu dla postaci Conversation.
 - **Gdzie działa**: Conversation.
 - **Główne ustawienia**: zacznij przez `/blackjack` lub prompt postaci. Włącz **Blackjack** w **Ustawienia czatu → Agenci → Commands**, aby postacie zaczynały same. Instalacja wymaga restartu, usunięcie nie.
 
-<a id="wordle"></a>
 ### Wordle
 
 Codzienny wyścig słowny Wordle z postaciami Conversation.

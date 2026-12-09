@@ -38,7 +38,18 @@ Bilder, Audio und andere Dateien liegen in eigenen Ordnern neben `storage`:
 | `long-term-memory` | Daten des Agenten für Langzeitgedächtnis |
 | `lorebooks/images`, `prompts/images`, `agents/images`, `connections/images` | Bilder für Lorebooks, Presets, Agenten und Konten |
 
-Der Datenordner enthält außerdem `backups/` (deine [automatischen Backups](backup-and-restore.md#automatic-backups)) und die Schlüsseldatei. **Download Backup** enthält alle Ordner in der Tabelle, `storage` und die Schlüsseldatei. Für Entwickler gibt es die Anleitung [File-Native Storage](../development/file-storage.md).
+Der Datenordner enthält außerdem `backups/` (deine [automatischen Backups](backup-and-restore.md#automatic-backups)) und die Schlüsseldatei. **Backup herunterladen** enthält alle Ordner in der Tabelle, `storage` und die Schlüsseldatei.
+
+### Heruntergeladene Modelle
+
+Modelle, die auf diesem Computer laufen, liegen in zwei weiteren Ordnern im Datenordner:
+
+| Ordner | Inhalt |
+| --- | --- |
+| `models` | Heruntergeladene Modelle: das Sidecar-Modell, das integrierte Embedding-Modell, das kleine Modell hinter **Marinaras eigene Suche**, das Whisper-Diktiermodell, Sprachmodelle und das Stimmungsmodell für Avatare |
+| `sidecar-runtime` | Die Programme, mit denen sie laufen (llama.cpp und MLX auf Apple Silicon) |
+
+Diese können mehrere Gigabytes belegen. **Backup herunterladen** und automatische Backups lassen beide Ordner aus. Nach einer Wiederherstellung auf einem anderen Computer lädt Marinara die Modelle deshalb erneut herunter, wenn du sie brauchst. Um den Platz freizugeben, entferne ein Modell auf seiner Seite unter **Bibliothek → Verbindungen → Auf diesem Gerät**, etwa mit **Dateien entfernen** unter **Embeddings** oder der Papierkorb-Schaltfläche unter **Diktat**. Für Entwickler gibt es die Anleitung [File-Native Storage](../development/file-storage.md).
 
 ## Die Schlüsseldatei aufbewahren
 
@@ -50,7 +61,7 @@ Manche Installationen beziehen den Schlüssel stattdessen aus der Umgebungsvaria
 
 ## Daten von Android kopieren
 
-Unter Android liegt der Datenordner im App-Speicher. Ohne Root-Zugriff kannst du ihn nicht öffnen und daher nicht kopieren. Nutze **Settings → Data → Backup & Restore → Download Backup** (Einstellungen → Daten → Backup & Wiederherstellung → Backup herunterladen). Die `.zip` enthält die Datei `.encryption-key`, sofern vorhanden. Siehe [Marinara sichern und wiederherstellen](backup-and-restore.md).
+Unter Android liegt der Datenordner im App-Speicher. Ohne Root-Zugriff kannst du ihn nicht öffnen und daher nicht kopieren. Nutze **Einstellungen → Daten → Backup & Wiederherstellung → Backup herunterladen**. Die `.zip` enthält die Datei `.encryption-key`, sofern vorhanden. Siehe [Marinara sichern und wiederherstellen](backup-and-restore.md).
 
 Automatische Backups liegen im selben App-Speicher. Wenn du die App deinstallierst oder zurücksetzt, können sie zusammen mit den aktiven Daten verloren gehen. Bewahre deshalb eine Kopie an einem anderen Ort auf.
 

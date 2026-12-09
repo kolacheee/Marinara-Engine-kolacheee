@@ -25,15 +25,15 @@ Puedes escribir `/narrator`, `/narrate` o `/nar` en lugar de `/guided`. En un ch
 
 Esto reutiliza el texto de tu cuadro de mensaje como una dirección de una sola vez para una regeneración.
 
-1. Abre **Settings → Chatting → Editing & Swipes** (Configuración → Chateando → Edición y swipes) y activa **Guide swipes/regens with chat input** (Guiar swipes/regeneraciones con la entrada del chat). Está desactivado de forma predeterminada.
+1. Abre **Configuración → Chateando → Edición y swipes** y activa **Guide swipes/regens with chat input** (Guiar swipes/regeneraciones con la entrada del chat). Está desactivado de forma predeterminada.
 2. En un chat, escribe una dirección en el cuadro de mensaje, pero no la envíes.
 3. Haz clic en **Regenerate** (Regenerar) en el mensaje de la IA. Con texto en el cuadro, la etiqueta del botón es **Regenerate (guided)**.
 
-Después, tu dirección se queda en el cuadro, así que puedes ajustarla y volver a regenerar. Para que se borre en su lugar, desactiva **Keep guidance after regenerating** (Mantener la dirección después de regenerar) en **Settings → Chatting → Message Box** (Configuración → Chateando → Cuadro de mensaje).
+Después, tu dirección se queda en el cuadro, así que puedes ajustarla y volver a regenerar. Para que se borre en su lugar, desactiva **Keep guidance after regenerating** (Mantener la dirección después de regenerar) en **Configuración → Chateando → Cuadro de mensaje**.
 
 Si no funcionó: la etiqueta del botón debe ser **Regenerate (guided)**. Si dice solo **Regenerate**, el ajuste está desactivado o el cuadro está vacío.
 
-<a id="read-stored-guidance"></a>
+El mensaje recuerda la dirección. Si más tarde usas **Regenerar** con el cuadro vacío, vuelve a usarla, de modo que cada nuevo swipe sigue la misma dirección. Para volver a los swipes sin guía, quítala como se describe en [Quitar la guía guardada](#remove-stored-guidance). Vaciar el cuadro de mensaje no la quita.
 
 ## Leer la Stored guidance
 
@@ -43,6 +43,13 @@ Marinara guarda la dirección que dio forma a una respuesta.
 2. Una ventana titulada **Stored guidance** muestra la dirección.
 
 La ventana indica de dónde vino la dirección: **/guided**, **Guided regenerate** o **Game start** (la configuración de Game Mode). Para las direcciones de `/guided` y de regeneración guiada, **Copy /guided** copia un comando `/guided` listo para usar que puedes pegar en otro chat.
+
+## Quitar la guía guardada
+
+1. Haz clic en el icono **Guía guardada** (un pergamino) en el mensaje de la IA.
+2. Haz clic en **Quitar indicaciones**.
+
+La ventana se cierra. En una regeneración guiada o una respuesta de `/guided`, el icono del pergamino también desaparece. La respuesta que estás viendo conserva su texto. La próxima vez que uses **Regenerar**, se escribe un nuevo swipe sin la dirección. Los otros swipes del mensaje conservan su propia guía. No se puede quitar una dirección de **Inicio de la partida**, porque viene de la configuración de Game Mode.
 
 ## Escribir tu respuesta con Impersonate
 
@@ -87,7 +94,7 @@ Para elegir una sola vez sin cambiar el ajuste:
 | `/impersonate_draft` | Escribe un borrador. También `/impd` y `/imp_draft`. |
 | `/impersonate_post` | Publica el mensaje. También `/impp` y `/imp_post`. |
 
-Con **Respuestas rápidas** activado, el menú junto a **Enviar** también ofrece ambas opciones: **Suplantar** sigue el ajuste y la segunda acción hace lo contrario. Se puede iniciar un borrador con el cuadro vacío; en ese caso, el modelo elige lo que dices.
+El menú **Respuestas rápidas** junto a **Enviar** también ofrece ambas opciones: **Suplantar** sigue el ajuste y la segunda acción hace lo contrario. Se puede iniciar un borrador con el cuadro vacío; en ese caso, el modelo elige lo que dices.
 
 Con **Usar las elecciones de la historia como dirección** activado y **Destino del resultado** en **Borrador de mensaje**, hacer clic en una opción CYOA escribe un borrador que usa esa opción como dirección. Las opciones permanecen visibles hasta que lo envíes.
 
@@ -103,7 +110,7 @@ Estos ajustes se aplican a cada `/impersonate` en todos tus chats, en todas las 
 | **Connection** | El modelo para las respuestas de impersonate, por ejemplo uno más barato o más rápido. Predeterminado: **Use chat default**. También puedes elegir **Random** (Aleatorio). Consulta [Conectarte a un proveedor de IA](../connections/connecting-to-a-provider.md). |
 | **Omitir agentes para esta respuesta** | Omite los agentes (trackers, enrutadores de lorebook y ayudantes similares) durante impersonate. Así se mantiene rápido y no cambia el estado del mundo. Desactivado de forma predeterminada. Un borrador siempre los omite. Consulta [Agentes](../agents/agents-overview.md). |
 | **Enviar resúmenes públicos** | En los chats de Roleplay, un personaje con **Resumen público** aparece en el prompt de impersonate solo con su nombre y resumen público, para que tu respuesta sepa únicamente lo que tú podrías saber. Eso reemplaza todo lo demás que envía su tarjeta: Description, Personality, Backstory, Appearance, Scenario, System Prompt, el diálogo de ejemplo, los atributos RPG, Post-History Instructions y Depth Prompt. Un personaje con resumen público vacío conserva su tarjeta completa. Las macros que pongas en un preset de impersonate o una plantilla de prompt, como `{{description}}`, siguen enviando lo que nombran. **Regenerate** (Regenerar) conserva el ajuste con el que se escribió el mensaje. Desactivado de forma predeterminada. Consulta [Pestaña Card](../characters/creating-and-editing-characters.md#card). |
-| **Usar las elecciones de la historia como dirección** | Al hacer clic en una opción CYOA (choose your own adventure, elige tu propia aventura), se usa como dirección de impersonate en lugar de publicarse. Está desactivado de forma predeterminada. Si **Add CYOA choices to the message box instead of sending them** (Añadir las opciones CYOA al cuadro de mensaje en lugar de enviarlas) está activado en **Settings → Chatting → Message Box**, un clic solo añade el texto a tu cuadro de mensaje y este ajuste no tiene efecto. |
+| **Usar las elecciones de la historia como dirección** | Al hacer clic en una opción CYOA (choose your own adventure, elige tu propia aventura), se usa como dirección de impersonate en lugar de publicarse. Está desactivado de forma predeterminada. Si **Add CYOA choices to the message box instead of sending them** (Añadir las opciones CYOA al cuadro de mensaje en lugar de enviarlas) está activado en **Configuración → Chateando → Cuadro de mensaje**, un clic solo añade el texto a tu cuadro de mensaje y este ajuste no tiene efecto. |
 
 ### Establecer un prompt para un solo chat
 
@@ -120,9 +127,10 @@ Para volver al predeterminado, escribe `/impersonate_prompt reset`. El alias es 
 
 Las Quick replies añaden alternativas a **Send** con un solo clic, así que no necesitas escribir un comando slash.
 
-1. Abre **Settings → Chatting → Message Box**.
-2. Activa **Quick replies** (Respuestas rápidas). Está desactivado de forma predeterminada.
-3. Despliégalo para elegir qué acciones aparecen. Una vez activado, las tres acciones están activadas de forma predeterminada.
+Las respuestas rápidas están activadas de forma predeterminada, con las tres acciones. Para cambiarlas:
+
+1. Abre **Configuración → Chateando → Cuadro de mensaje**.
+2. Desactiva **Respuestas rápidas** para ocultar el botón, o despliégalo para elegir qué acciones aparecen.
 
 | Acción | Qué hace |
 | --- | --- |

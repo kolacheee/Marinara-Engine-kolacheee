@@ -8,7 +8,7 @@
 
 - **CSS** 控制颜色、字体、边框和间距。
 - **角色卡 CSS** 是嵌在卡里的 CSS，用来给这张卡的消息做主题。
-- **Card Theming**(角色卡主题) 是按聊天开启角色卡 CSS 的控件，位于 **Chat settings → Characters**(聊天设置 → 角色)（Game 中则是 **Party**(队伍)）。
+- **卡片主题** 是按聊天开启角色卡 CSS 的控件，位于 **Chat settings → Characters**(聊天设置 → 角色)（Game 中则是 **Party**(队伍)）。
 - **选择器**是 CSS 规则里决定给哪些元素设置样式的部分。两个选择器之间的空格表示“内部”，所以 `.a .b` 匹配的是位于 `.a` 内部的 `.b`。
 - **布局**指消息的排布方式。Conversation(对话模式) 有 **Linear**(线性) 行布局和 **Bubbles**(气泡) 两种。
 
@@ -41,7 +41,7 @@
 2. 把起步代码粘进 **Creator Notes**，保存角色卡。
 3. 打开与这个角色的聊天。
 4. 打开 **Chat settings**，再进入 **Characters**，Game 中则是 **Party**。
-5. 在 **Card Theming** 下选择 **Exclusive**(独占) 或 **Chat**(聊天)。它初始为 **Disabled**(禁用)。
+5. 在 **卡片主题** 下选择 **Exclusive**(独占) 或 **Chat**(聊天)。它初始为 **Disabled**(禁用)。
 
 角色的消息会立刻变样。
 
@@ -57,7 +57,7 @@
 }
 ```
 
-## Card Theming 的工作方式
+## 卡片主题的工作方式
 
 当一个在 **Creator Notes** 里写了 CSS 的角色处于活跃状态时，Marinara 会读取每一段 `<style>` 块，剥掉一切危险内容（见[哪些东西不能改](#what-you-cannot-style)），给 CSS 加上作用域，让它只能影响聊天，然后注入这段 CSS，让它的选择器盖过应用自带的消息样式。
 
@@ -140,7 +140,7 @@ Roleplay 和 Conversation 用的是同一套骨架。请只用下表里的 `mari
 | `[data-card-css] p`、`[data-card-css] span` | 正文里的段落和行内 span。 |
 | `[data-grouped]` | 同一角色连续发出的后续消息。仅限 Conversation。想选中一组里的第一条，用 `[data-card-css]:not([data-grouped])`。 |
 
-要切换布局，打开 **Settings → Conversation → Conversation Layout → Chat Layout**(设置 → 对话 → 对话布局 → 聊天布局)。**Linear** 布局没有气泡，所以给 `.mari-message-content`(正文) 和 `[data-card-css]`(消息行) 设置样式。
+要切换布局，打开 **设置 → 对话 → 对话布局 → 聊天布局**。**Linear** 布局没有气泡，所以给 `.mari-message-content`(正文) 和 `[data-card-css]`(消息行) 设置样式。
 
 一个做过样式的气泡：
 
@@ -269,7 +269,7 @@ Roleplay 和 Conversation 用的是同一套骨架。请只用下表里的 `mari
 
 ## 示例展示：Eldritch Grimoire
 
-这个例子在每种模式下都用到了主要的钩子：泛着光的名字、带主题的衬线正文、加了描边的头像、带角落符文的动态 Roleplay 气泡、Conversation 气泡、诡异的正在输入提示，以及游戏界面。把它粘进 **Creator Notes**，再到 **Chat settings → Characters** 里选择一种 Card Theming 模式，Game 中则在 **Party** 里选。游戏界面要设为 **Chat**。把颜色、`content` 里的字符和字体换掉，这套主题就成了你自己的。
+这个例子在每种模式下都用到了主要的钩子：泛着光的名字、带主题的衬线正文、加了描边的头像、带角落符文的动态 Roleplay 气泡、Conversation 气泡、诡异的正在输入提示，以及游戏界面。把它粘进 **Creator Notes**，再到 **Chat settings → Characters** 里选择一种卡片主题模式，Game 中则在 **Party** 里选。游戏界面要设为 **Chat**。把颜色、`content` 里的字符和字体换掉，这套主题就成了你自己的。
 
 ```html
 <style>

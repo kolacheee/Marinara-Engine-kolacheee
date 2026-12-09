@@ -109,7 +109,7 @@ Los agentes descargables tienen la misma sección. Consulta [Palabras clave y pr
 Un agente puede llamar a herramientas: funciones que la IA ejecuta para obtener o cambiar algo, y cuyo resultado luego lee. Esto también se llama function calling.
 
 1. En el editor de agentes, abre **Tools / Function Calling** y activa cada herramienta que quieras. La lista incluye herramientas integradas y las tuyas. Para construir una, consulta [Herramientas personalizadas](../extending/custom-tools.md).
-2. En **Ajustes del chat**, abre **Function Calling** y activa **Permitir que el modelo use herramientas**. Sin él, las herramientas del agente permanecen desactivadas.
+2. En **Ajustes del chat**, abre **Llamada a funciones** y activa **Permitir que el modelo use herramientas**. Sin él, las herramientas del agente permanecen desactivadas.
 
 Los agentes importados nunca obtienen acceso a herramientas. Revisa un agente importado y luego selecciona tú sus herramientas.
 
@@ -128,7 +128,7 @@ Cuando alguien añade el agente a un chat, un menú desplegable **Prompt Mode** 
 ## Otros ajustes
 
 - **Model override** (Modelo alternativo): usa un modelo distinto para este agente, por ejemplo uno más barato. Déjalo vacío para usar el modelo del chat. El agente envía los parámetros de generación guardados en esa conexión. Consulta [Parámetros para agentes](../prompts/generation-parameters.md#parameters-for-agents).
-- **Agent Budget**: **Context Size** es cuántos mensajes recientes lee el agente (5 de forma predeterminada). **Max Output Tokens** es el espacio de salida reservado (4096 de forma predeterminada, de 128 a 32768).
+- **Agent Budget**: **Historial del chat** es cuántos mensajes recientes lee el agente (5 de forma predeterminada). **Max Output Tokens** es el espacio de salida reservado (4096 de forma predeterminada, de 128 a 32768).
 - **Add as Prompt Section**: expone la salida más reciente del agente como una sección que puedes colocar en un preset (ajuste guardado) de prompt.
 - **Context Sources** (Fuentes de contexto): lo que lee el agente además de sus instrucciones. **Characters** (Personajes) y **Persona** tienen tres opciones cada una: **Off** (Desactivado), **Full card** (Tarjeta completa) o **Resumen público**. **Resumen público** envía solo el nombre y el campo **Resumen público** de la tarjeta. Si ese campo está vacío, solo se envía el nombre. Para escribir uno, consulta [Pestaña Card](../characters/creating-and-editing-characters.md#card). Cuando varios agentes comparten una solicitud, cada fuente usa la opción más amplia entre ellos: **Full card**, luego **Resumen público** y luego **Off**.
 
@@ -168,7 +168,7 @@ Para exportar un agente, haz clic en **Export agent** (Exportar agente, el icono
 Las importaciones externas están bloqueadas de forma predeterminada.
 
 1. Abre **Settings → Advanced → Security** (Configuración → Avanzado → Seguridad) y activa **Allow custom Agent imports** (Permitir importaciones de agentes personalizados). No hace falta ningún cambio en `.env`.
-2. Abre **Library → Agents**, haz clic en **Import agents** (Importar agentes), el icono de descarga junto a **Starter kits** (Kits de inicio), elige **Choose Files** (Elegir archivos) o **Choose Folder** (Elegir carpeta) y selecciona los archivos de agente.
+2. Abre **Library → Agents**, haz clic en **Import agents** (Importar agentes), el icono de descarga junto a **Starter kits** (Kits de inicio), elige **Choose Files** (Elegir archivos) o **Elegir carpeta…** y selecciona los archivos de agente.
 3. Revisa la lista de permisos que muestra Marinara. Aprueba solo lo que necesita el agente. Las capacidades sin marcar permanecen bloqueadas.
 
 Este bloqueo solo afecta a los agentes de archivos, carpetas o repositorios personalizados. Los agentes que creas y los agentes oficiales de **Library → Agents** funcionan con normalidad. Cada archivo importado recibe una nueva identidad personalizada, así que no puede reemplazar a un agente oficial.

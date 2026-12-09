@@ -15,7 +15,7 @@ Marinara aplica dois orçamentos sempre que monta um prompt. Uma entrada é pula
 
 1. Abra um lorebook em **Biblioteca → Lorebooks**.
 2. Clique em **Configurações do lorebook** (a aba **Visão geral** no layout clássico).
-3. Defina **Orçamento de tokens** e **Limite de entradas** e clique em **Salvar**.
+3. Em **Varredura**, defina **Orçamento de tokens** e **Limite de entradas** e clique em **Salvar**.
 
 | Configuração | Padrão | O que faz |
 | --- | --- | --- |
@@ -44,10 +44,10 @@ Quando há mais entradas correspondentes do que um orçamento permite, Marinara 
 
 Marinara acrescenta cada entrada que ainda couber. Quando uma não cabe, Marinara pula essa entrada e continua verificando as demais. Assim, uma entrada menor ainda pode entrar depois que uma maior foi pulada.
 
-## Ver as entradas puladas no Active Context
+## Ver as entradas puladas no Contexto ativo
 
 1. Abra **Configurações do chat**.
-2. Expanda **Active Context** (contexto ativo). A seção mostra a varredura de lorebooks mais recente.
+2. Expanda **Contexto ativo**. A seção mostra a varredura de lorebooks mais recente.
 
 Se entradas correspondentes foram puladas, um aviso no topo diz "N matching lore entries were skipped by token budget." Ele indica cada orçamento que pulou entradas e onde alterá-lo. Expanda o aviso para ver cada entrada pulada, o lorebook dela, as palavras-chave correspondentes, o tamanho estimado e quanto do orçamento já tinha sido usado. O motivo é um destes.
 
@@ -60,19 +60,28 @@ Se entradas correspondentes foram puladas, um aviso no topo diz "N matching lore
 
 Uma entrada com texto vazio, ou com um texto que as macros transformam em nada, não aparece na lista. As macros dela continuam rodando; assim, um `{{setvar}}` nela ainda define a variável. Com os dois orçamentos em 0, só o limite do local pode listar entradas puladas.
 
-Se lorebooks grandes continuarem sendo pulados, **Active Context** sugere os agentes **Knowledge Retrieval** ou **Knowledge Router**. Veja [Fontes de conhecimento](../agents/knowledge-sources.md). Esses agentes costumam servir melhor para lorebooks grandes do que um limite maior.
+Se lorebooks grandes continuarem sendo pulados, **Contexto ativo** sugere os agentes **Knowledge Retrieval** ou **Knowledge Router**. Veja [Fontes de conhecimento](../agents/knowledge-sources.md). Esses agentes costumam servir melhor para lorebooks grandes do que um limite maior.
 
 ## Varredura recursiva
 
 Normalmente Marinara procura as chaves só nas suas mensagens recentes. Com **Recursive** ativado, Marinara também analisa o texto das entradas que acabaram de ser ativadas. Assim, uma entrada consegue puxar entradas relacionadas.
 
-1. Abra o lorebook e clique em **Overview**.
-2. Ative **Recursive**. Ele vem desativado por padrão.
-3. Defina **Max Depth** (profundidade máxima) se quiser mudar até onde vai o encadeamento.
+1. Abra o lorebook e clique em **Configurações do lorebook** (no celular, o botão de controles deslizantes no topo). No layout clássico, abra a aba **Visão geral**.
+2. Em **Varredura**, ative **Varredura recursiva**. Ela vem desativada por padrão.
+3. Defina **Profundidade máxima** se quiser mudar até onde vai o encadeamento. Ela aparece quando **Varredura recursiva** está ativada.
+4. Clique em **Salvar**.
 
-**Max Depth** é o número de passagens extras de varredura. O padrão é 3, e o valor vai de 1 a 10. Valores maiores encontram mais lore conectada e usam mais processamento.
+**Profundidade máxima** é o número de passagens extras de varredura. O padrão é 3, e o valor vai de 1 a 10. Valores maiores encontram mais lore conectada e usam mais processamento.
 
-Cada entrada também tem o próprio botão liga/desliga **Recursion** (recursão), desativado por padrão, que define se o conteúdo daquela entrada pode acionar outras entradas. Deixe-o desativado, a menos que a entrada deva se encadear. Veja [Entradas de lorebook: chaves, posição e momento de acionar](entries.md).
+Cada entrada também tem três botões liga/desliga em **Comportamento** no painel dela que definem como ela participa:
+
+| Botão liga/desliga | Padrão | Quando está ativado |
+| --- | --- | --- |
+| **Impedir recursão** | Ativado para uma entrada nova | O conteúdo desta entrada não pode acionar outras entradas. Desative nas entradas que devem se encadear. |
+| **Excluir da recursão** | Desativado | O conteúdo de outras entradas não pode ativar esta entrada; só o chat pode. |
+| **Adiar até a recursão** | Desativado | Esta entrada só é ativada pelo conteúdo de outras entradas, nunca apenas pelo chat. |
+
+Assim, com **Varredura recursiva** ativada, nada se encadeia até você desativar **Impedir recursão** em pelo menos uma entrada. Entradas importadas do SillyTavern mantêm as configurações de recursão que tinham lá. No layout clássico, cada entrada tem apenas um botão liga/desliga **Recursão**, desativado por padrão, que é o oposto de **Impedir recursão**. Veja [Entradas de lorebook: chaves, posição e momento de acionar](entries.md#groups-filters-and-other-options).
 
 A recursão não escapa dos orçamentos. As entradas encontradas em uma passagem recursiva contam no **Token Budget**, no **Entry Limit** e no **Orçamento de tokens do lorebook** do chat.
 

@@ -27,12 +27,12 @@ Se um agente não rodou, verifique se **Ativar agentes** está ativado, se o age
 
 Estes controles ficam na mesma seção **Agents**.
 
-- **Agent Menus** (menus dos agentes; só no Roleplay): clique no nome de um agente para ir direto às configurações dele.
-- **Trackers Control** (controle dos trackers; só no Roleplay): um cartão fechado com as opções de tracker descritas abaixo.
+- **Menus dos agentes** (só no Roleplay): clique no nome de um agente para ir direto às configurações dele.
+- **Controle dos trackers** (só no Roleplay): um cartão fechado com as opções de tracker descritas abaixo.
 - **Agent Suite**: abre um visualizador onde você lê e edita o que os agentes salvaram neste chat.
-- **Revisar as saídas dos agentes**: faz as mudanças em lorebooks, resumos e cards de personagem esperarem a sua aprovação. No Roleplay, essa opção fica dentro de **Trackers Control**. Veja [Aprovações de agentes e o Agent Suite](approvals-and-agent-suite.md).
+- **Revisar as saídas dos agentes**: faz as mudanças em lorebooks, resumos e cards de personagem esperarem a sua aprovação. No Roleplay, essa opção fica dentro de **Controle dos trackers**. Veja [Aprovações de agentes e o Agent Suite](approvals-and-agent-suite.md).
 
-Opções dentro de **Trackers Control**:
+Opções dentro de **Controle dos trackers**:
 
 - **Attach chat summaries** (anexar resumos do chat): desativado por padrão. Acrescenta os resumos salvos do chat às solicitações dos agentes, inclusive nas novas tentativas. Não remove os resumos da resposta principal nem interrompe a geração de resumos. Agentes com acesso completo ao prompt principal ainda podem ler os resumos ali.
 - **Anexar lorebooks aos trackers**: os agentes de tracker também recebem as entradas de lorebook usadas na resposta principal. Aparece quando o chat tem um agente de tracker.
@@ -55,8 +55,6 @@ Cada agente roda em um ponto em volta da sua resposta, chamado de **pipeline pha
 | **Pre-Generation** | Antes da resposta. Pode acrescentar contexto ao prompt. | Consulta de conhecimento |
 | **Parallel** | Ao mesmo tempo que a resposta. Não pode alterar a resposta. | Reações da plateia ao vivo |
 | **Post-Processing** | Depois da resposta. Pode ler a resposta, e os agentes de reescrita podem editá-la. | A maioria dos trackers, limpeza da prosa, imagens |
-
-<a id="tell-whether-an-agent-ran"></a>
 
 ## Como saber se um agente rodou
 
@@ -85,8 +83,6 @@ Um indicador acima da lista de agentes estima os tokens e as chamadas extras por
 
 Se você vir o aviso, remova os agentes de que não precisa ou mova alguns para uma conexão mais barata ou local. Um **Reasoning Effort** (esforço de raciocínio) salvo em uma conexão também se aplica aos agentes que a usam. Veja [Parâmetros para agentes](../prompts/generation-parameters.md#parameters-for-agents).
 
-<a id="install-and-update-agents"></a>
-
 ## Instalar e atualizar agentes
 
 Abra **Biblioteca → Agentes**. A página funciona no computador e no celular.
@@ -103,7 +99,6 @@ Um pacote marcado **Rules** não é um agente. Ele acrescenta um conjunto de reg
 
 Desinstalar um pacote remove o código e as configurações dele, mas preserva as mensagens e o histórico do chat. Excluir um agente personalizado é definitivo.
 
-<a id="read-an-agents-guides"></a>
 ### Ler os guias de um agente
 
 Abra a página do agente no **Agent Organizer** e clique em **Ler como este agente funciona**. A visão geral abre na janela de documentação. Você também pode abrir a mesma janela pelo botão de livro no cabeçalho da página de um agente baixado. Escolha um tópico da lista para ler mais. No celular, use a seta de voltar para retornar à lista. Feche a janela para voltar à página do agente.

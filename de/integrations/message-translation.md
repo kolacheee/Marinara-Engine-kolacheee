@@ -40,7 +40,7 @@ Falls es nicht geklappt hat: Ein falsches Kürzel oder ein falscher Name führt 
 
 ### DeepL API
 
-Wähl **DeepL API** und füg den Key aus deinem DeepL-Konto in **DeepL API Key** ein. Ein Key, der auf `:fx` endet, gehört zum kostenlosen Tarif, und Marinara schickt ihn an den Gratis-Dienst von DeepL. Jeder andere Key gilt als kostenpflichtig.
+Wähl **DeepL API** und füg den Key aus deinem DeepL-Konto in **DeepL-API-Key** ein. Ein Key, der auf `:fx` endet, gehört zum kostenlosen Tarif, und Marinara schickt ihn an den Gratis-Dienst von DeepL. Jeder andere Key gilt als kostenpflichtig.
 
 ```text
 xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx:fx

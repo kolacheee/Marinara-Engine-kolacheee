@@ -18,9 +18,9 @@ De forma predeterminada, una variable con varias opciones es una elección únic
 
 ## Añadir una variable de preset
 
-1. Abre el panel **Presets** y haz clic en un preset para abrir el **Preset Editor**.
-2. Ve a la pestaña **Sections** y desplázate hasta el panel **Preset Variables**, abajo del todo.
-3. Haz clic en **Add Variable** (Añadir variable). Aparece una nueva tarjeta de variable. Haz clic en ella para expandirla.
+1. Abre **Biblioteca → Presets** y haz clic en un preset para abrir el **Preset Editor**.
+2. Haz clic en **Variables** en la columna izquierda del editor. En el diseño clásico, ve a la pestaña **Secciones** y desplázate hasta el panel **Variables de preset**, abajo del todo.
+3. Haz clic en **Añadir variable**. Aparece una nueva tarjeta de variable. Haz clic en ella para expandirla.
 4. Establece el **Variable Name**. El campo solo conserva letras, números y guiones bajos. Este es el nombre que escribes entre llaves.
 5. Rellena **Question (shown to user)**. El usuario lo lee al elegir.
 6. Edita la lista de **Options**. Cada opción tiene una **Label**, que es lo que ve el usuario, y un **Value**, el texto que se inserta en el prompt. Un valor en blanco no inserta nada.
@@ -49,11 +49,11 @@ Los otros botones:
 
 ## Cambiar tus respuestas después
 
-En **Ajustes del chat**, la sección **Prompt Preset** muestra un botón de lápiz, **Edit preset variables** (Editar las variables del preset), cuando el preset seleccionado tiene variables. Haz clic en él para reabrir la ventana con tus elecciones actuales.
+En **Ajustes del chat**, la sección **Preset de prompt** muestra un botón de lápiz, **Edit preset variables** (Editar las variables del preset), cuando el preset seleccionado tiene variables. Haz clic en él para reabrir la ventana con tus elecciones actuales.
 
 ## Nombres que no son variables
 
-Marinara resuelve primero los macros integrados, como `{{user}}` y `{{char}}`. Después compara cualquier otro `{{NAME}}` (letras, números y guiones bajos) con tus variables de preset. Si ninguna coincide, prueba con las variables del propio chat, de la sección **Chat Variables** (Variables del chat) de **Ajustes del chat**. Una variable de preset tiene prioridad cuando ambas comparten un nombre. Si ninguna tiene ese nombre, el texto queda exactamente como lo escribiste, sin ningún error. Consulta [Macros de prompt](macros.md).
+Marinara resuelve primero los macros integrados, como `{{user}}` y `{{char}}`. Después compara cualquier otro `{{NAME}}` (letras, números y guiones bajos) con tus variables de preset. Si ninguna coincide, prueba con las variables del propio chat, de la sección **Variables del chat** de **Ajustes del chat**. Una variable de preset tiene prioridad cuando ambas comparten un nombre. Si ninguna tiene ese nombre, el texto queda exactamente como lo escribiste, sin ningún error. Consulta [Macros de prompt](macros.md).
 
 ## Bloques de decisión en opciones
 

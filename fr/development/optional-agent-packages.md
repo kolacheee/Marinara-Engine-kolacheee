@@ -101,6 +101,11 @@ La propriété n'est ni accessible en écriture ni configurable, et l'espace de 
 | `components.showConfirmDialog` | Depuis Capability API 1.830, la boîte de dialogue de confirmation du moteur, la même fonction que `services.dialogs.showConfirmDialog`. |
 | `components.Select` | Depuis Capability API 1.831, le menu déroulant du moteur : transmets `value` (une chaîne ou `null`), `options` (`{ value, label, description?, icon?, group?, disabledReason? }`), `onChange(next)` et un `label` ; les propriétés `placeholder`, `disabled`, `id`, `title`, `aria-describedby`, `className`, `searchable` et `buttonRef` sont facultatives. Il ouvre une fenêtre contextuelle sur ordinateur et un panneau sur téléphone, avec une recherche à partir de huit options. Utilise-le à la place d'un `<select>` natif. |
 | `components.Popover` | Depuis Capability API 1.836, couche ancrée de l’Engine : passe `open`, `onClose`, `anchorRef` et le contenu ; options : `side` (`top` / `bottom`), `align` (`start` / `center` / `end`), `gap`, `matchAnchorWidth`, `role`, `className`, `dismiss` (par exemple `{ outsideClick: false }`). Elle change de côté si nécessaire, reste dans la fenêtre et se ferme sur Escape, appui extérieur ou retour, couche supérieure d’abord : un popover dans un dialogue ferme avant lui. |
+| `components.CharacterSelect` | Depuis Capability API 1.848, le sélecteur partagé de personnages et de personas du moteur (`kind` : `"character"` ou `"persona"`, `multiple`, `variant`, `value`, `onChange`, `exclude`, `allowNone` ; `variant: "controlled"` n'a pas de déclencheur et reçoit `open`, `onOpenChange`, `anchorRef`). Il ouvre une fenêtre contextuelle avec recherche sur ordinateur et un panneau en bas de l'écran sur téléphone, avec des avatars et des pastilles. |
+| `components.LorebookPickerField`, `components.LorebookListField`, `components.LorebookPickerWindow` | Depuis Capability API 1.848, les sélecteurs partagés avec recherche pour un ou plusieurs lorebooks (avec prise en charge de `"Add all"` pour les dossiers et des ensembles de lorebooks enregistrés). |
+| `components.PickerField`, `components.PickerListField`, `components.PickerListWindow` | Depuis Capability API 1.848, les sélecteurs génériques avec recherche sur lesquels reposent `LorebookPickerField` / `LorebookListField`, pour toute liste d'éléments organisée en dossiers ou personnalisée. |
+| `components.FloatingWindow` | Depuis Capability API 1.848, la fenêtre flottante partagée du moteur (`id`, `title`, `closeLabel`, `getDefaultLayout`, `children`), avec déplacement, redimensionnement, épinglage, verrouillage, réduction en bulle et ouverture dans une fenêtre séparée. |
+| `components.HelpTooltip` | Depuis Capability API 1.851, l'icône d'aide `?` du moteur (`text`, et les propriétés facultatives `label`, `ariaLabel`, `side`, `wide`, `icon`). Un survol ou un appui affiche l'aide ; une seule est ouverte à la fois. |
 | `data.emojiCatalog` | Le module `lib/emoji-catalog.generated.ts`.                                                                                                                                             |
 | `api`               | Le module `lib/api-client.ts` (`api`, `ApiError`, `getApiErrorMessage`, ...).                                                                                                           |
 
@@ -112,7 +117,7 @@ L'espace de noms ne fait que s'agrandir : un nouveau membre arrive avec une vers
 **Modules de l'hôte.** `modules[specifier]` est un espace de noms de module complet, y compris `default` quand la bibliothèque en a un. Dans le contrat client, `MARINARA_HOST_MODULE_IMPORTS` associe chaque slot public à la dépendance qu'il importe. La plupart gardent le même nom. Le slot stable `framer-motion` est associé à `framer-motion-v13` (un alias npm fixé exactement à Motion 13.5.1), tandis que le slot optionnel `motion/react` est associé à la dépendance principale `framer-motion` 14 du moteur. Les outils de package utilisent cette correspondance pour l'inventaire des exports comme pour les chemins TypeScript ; les noms des slots publics ne sont pas forcément des dépendances physiques. Les spécificateurs sont `react`, `react/jsx-runtime`, `react-dom`, `react-dom/client`, `@tanstack/react-query`, `zustand`, `zustand/middleware`, `sonner`, `zod`, `i18next`, `react-i18next`, `framer-motion`, `motion/react`, `tailwind-merge` et `clsx`. La build d'un package résout ces spécificateurs vers des shims qui lisent l'espace de noms. Le package s'affiche donc avec l'unique React du moteur et partage son cache React Query et ses notifications toast.
 
 - Les packages n'affichent jamais de `<Toaster>` et ne créent jamais de `QueryClient`. Un `toast` de `sonner` s'affiche à la position des notifications toast choisie par l'utilisateur. Les valeurs par défaut des requêtes du moteur (`staleTime` de 30 secondes, une seule nouvelle tentative, pas de nouvelle récupération quand la fenêtre reprend le focus) s'appliquent sauf si une requête définit ses propres options, et une nouvelle clé de requête détenue par un package commence par l'identifiant du package.
-- Un package garde sa propre instance i18next, issue de `i18next.createInstance()`, à l'intérieur de `<I18nextProvider>`. Il n'utilise jamais `initReactI18next`, `setI18n` ni `setDefaults`, qui remplaceraient l'instance du moteur.
+- Un package garde sa propre instance i18next, issue de `i18next.createInstance()`, à l'intérieur de `<I18nextProvider>`. Il n'utilise jamais `initReactI18next`, `setI18n` ni `setDefaults`, qui remplaceraient l'instance du moteur. Les composants de l'hôte traduisent leurs propres libellés avec l'instance du moteur à l'intérieur de ce fournisseur ; ce qu'un package leur transmet comme enfants garde celle du package.
 - `lucide-react`, `chess.js`, `scheduler` et `@marinara-engine/shared` ne sont pas des modules de l'hôte ; les packages embarquent ce qu'ils en utilisent.
 - Les packages sont construits pour ces versions majeures : `react` 19, `react-dom` 19, `@tanstack/react-query` 5, `zustand` 5, `sonner` 2, `zod` 3, `i18next` 26, `react-i18next` 17, `framer-motion` 13, `motion` 14 (le slot `motion/react`), `tailwind-merge` 3 et `clsx` 2. Remplacer la version majeure derrière un slot public existant exige une version **majeure** de Capability API. Ajouter un slot distinct est un changement additif : Capability API 1.377 ajoute `motion/react` sans modifier `framer-motion`. `scripts/regressions/marinara-host-namespace.regression.ts` fige la dépendance associée et la version majeure de chaque slot.
 - Le moteur valide ses propres données avec Zod 4 natif. Les packages existants conservent Zod 3 grâce à la dépendance explicite
@@ -204,6 +209,14 @@ Capability API 1.14 ajoute deux valeurs de `contributions.slots` pour les paquet
 - `tracker-panel` monte la vue `tracker` dans le Tracker Panel existant avec `chatId`, `chatMode` et `detached`. Réutilise cette surface au lieu d'ouvrir un second panneau. Les deux emplacements reçoivent aussi les propriétés habituelles d'identité et de localisation des capacités.
 
 Les contributions de contexte restent enregistrées par `api.registerPromptContext` et nécessitent `prompt-context`. La requête expose maintenant `targetCharacterIds`, `personaId` et `placedAgentTypes`, facultatif pour la compatibilité. `placedAgentTypes` indique au contributeur quelles sections de données d'agents le preset a déjà placées, pour qu'il évite de dupliquer son contexte. L'hôte conserve l'identité du paquet de chaque contribution dans `packageBlocks` pour placer son texte dans la section d'agent correspondante. Un texte destiné à un public particulier doit respecter les identifiants de personnages cibles reçus.
+Depuis Capability API 1.849, `api.registerPromptContext(contributor, { timeoutMs })` peut demander un délai plus long
+que les 2 s par défaut, jusqu'à 5 s (voir [Capability API 1.849](#capability-api-1849-lorebook-management-for-packages)).
+Depuis 1.849, la requête contient aussi `regenerateMessageId` lors d'une régénération ou d'un swipe : le message remplacé. L'analyse
+native des lorebooks du moteur exclut ce message et tous les suivants ; un contributeur qui lit le chat doit donc faire de même.
+Elle contient aussi `currentLocation` (`locationId`, le fil d'Ariane `path`, les `lorebookEntryIds` liés) quand World Maps est
+ajouté au chat et que sa carte appartient au mode du chat. Un package qui revendique des lorebooks doit injecter lui-même ces
+entrées liées : une revendication les exclut aussi de l'analyse du moteur. L'aperçu en direct de Voir le prompt et la simulation
+appellent également les contributeurs, avec `preview: true` : renvoie le même texte, mais n'enregistre rien.
 
 Un point d'entrée serveur peut aussi enregistrer son service de cycle de vie de post-traitement via `api.registerService("agent-runtime:<package-id>", service)`. La permission `agent-runtime` est requise ; enregistrer un autre identifiant de paquet est refusé. Les hooks facultatifs sont :
 
@@ -1290,6 +1303,136 @@ Sur une connexion dont **Activer la mise en cache du prompt** est désactivé, l
 Les anciens moteurs ignorent l'option : un package peut donc toujours la transmettre. Déclare 1.815 quand le package en
 dépend.
 
+### Capability API 1.851 : icône d'aide
+
+`__MARINARA_HOST__.components.HelpTooltip` est l'icône d'aide `?` partagée du moteur : transmets `text` (et, si besoin,
+`label`, `ariaLabel`, `side`, `wide` ou `icon: "info"`). Elle s'affiche au survol ou à l'appui, et en ouvrir une ferme toute autre aide.
+Vérifie sa présence avant de l'utiliser ; aucune permission n'est nécessaire.
+
+### Capability API 1.850 : placement et regroupement des entrées de lorebook à l'exécution
+
+`api.registerLorebookProvider(handler, { timeoutMs })` permet à un package de renvoyer des entrées de lorebook que le moteur place. L'argument d'options est facultatif. Il nécessite
+les permissions `prompt-context` et `chat-read` (le gestionnaire reçoit le texte des messages dans `scanMessages`) ainsi qu'une
+revendication `registerLorebookClaims` pour le chat courant. Vérifie la présence de cette
+méthode facultative, ou déclare Capability API 1.850 si le package en dépend. L'enregistrement renvoie une fonction
+de nettoyage ; la désactivation retire le fournisseur et rejette les enregistrements issus de l'activation terminée.
+
+Le gestionnaire reçoit `(request, context)` et renvoie `{ entries, handledLorebookIds?, diagnostics? }`.
+`request` contient `chatId`, `chatMeta`, `characterIds`, `personaId`, `activeLorebookIds`, `excludedLorebookIds`,
+`scanMessages`, `presetOutletNames`, `previewOnly` et `generationTriggers`. Les exclusions contiennent ici celles de l'utilisateur et de l'hôte,
+sans les revendications des packages. `presetOutletNames` liste les noms uniques, sans espaces aux extrémités, des macros `{{outlet::name}}`
+des sections activées du preset ; les sections et groupes désactivés sont omis. Les noms restent sensibles à la casse.
+`context` identifie le package et sa version et contient le contexte de capacités de l'appelant. Chaque fournisseur reçoit sa propre
+copie de `request`, tableaux et `chatMeta` compris : la modifier n'affecte donc ni l'analyse du moteur ni un autre
+fournisseur ; les listes de revendications et les autres états d'analyse de l'hôte n'en font pas partie.
+`request.mode` fait autorité pour le mode du chat, avant `chatMeta.chatMode` et `chatMeta.mode`. `regenerateMessageId`
+identifie le message qu'un swipe remplace, et vaut toujours `null` (jamais `undefined`) en l'absence de remplacement : nouvelle réponse ou
+analyse sans aucune réponse, comme l'aperçu de l'éditeur de preset. `currentLocation` est nul sans carte appartenant
+au mode courant ; sinon, il contient `{ locationId, path, lorebookEntryIds }` issu du lieu résolu dans World Maps.
+Les aperçus exécutent le même fournisseur avec `previewOnly: true` ; le gestionnaire doit renvoyer sa sélection sans enregistrer d'état.
+Les fournisseurs ne s'exécutent ni dans les salons multijoueurs hébergés ni pour les listes exactes d'entrées sélectionnées par le joueur. Dans un chat Conversation,
+Voir le prompt n'exécute pas encore les fournisseurs de lorebooks (aucune analyse de fournisseur n'est transmise) : leur contenu apparaît donc lors de la génération, mais
+pas dans cet aperçu.
+
+Chaque contribution exige `lorebookId`, que le package qui la renvoie doit avoir revendiqué. Le moteur avertit et écarte
+les contributions non revendiquées. Avec `entryId`, le moteur résout l'entrée enregistrée activée et vérifie qu'elle appartient à
+ce lorebook. Les livres, entrées et dossiers ancêtres désactivés, les agents sources exclus et les exclusions de l'utilisateur restent prioritaires.
+Sans `entryId`, fournis `content` ; `id` et `name` sont facultatifs, et le moteur place l'identifiant de l'entrée en ligne dans l'espace de noms du package.
+Les contributions en ligne exigent aussi un livre existant, activé et revendiqué, et respectent les exclusions de l'utilisateur et des sources.
+Toutes les contributions respectent la portée du livre dans le chat. Les entrées enregistrées dont le swipe du message source est absent ou inactif sont exclues.
+
+| Champ de l'entrée | Comportement |
+| ----------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `content` | Remplace le modèle brut d'une entrée en ligne ou enregistrée. S'il est omis, le contenu enregistré est utilisé. Le moteur développe les inclusions et résout les macros avant le placement. |
+| `position` | `before`, `after`, `depth` ou `outlet`. Par défaut, la position enregistrée, ou `before` pour les entrées en ligne. |
+| `depth`, `role` | Par défaut, les valeurs enregistrées, ou la profondeur `4` et le rôle `system`. Les rôles sont `system`, `user` et `assistant`. |
+| `outletName` | Point d'injection nommé cible. Par défaut, le nom enregistré. Un point d'injection sans nom n'a pas de cible d'injection. |
+| `order` | Détermine l'ordre parmi les entrées natives au même emplacement ; par défaut, l'ordre enregistré ou `100`. |
+| `groupTag` | Les entrées visibles adjacentes qui partagent un tag non vide, sans espaces aux extrémités, reçoivent une enveloppe commune au format `xml`, `markdown` ou `none` du preset. Chaque ensemble Before, After et chaque point d'injection nommé forme ses groupes séparément ; les groupes en profondeur exigent aussi une profondeur et un rôle identiques. Le contenu vide est écarté après résolution des macros : les groupes vides ne produisent donc rien. |
+| `score`, `source` | Métadonnées d'activation facultatives conservées dans les résultats d'analyse. |
+
+Les entrées des fournisseurs sont dédupliquées par identifiant d'entrée, avec priorité au placement du fournisseur, et conservent leurs images enregistrées.
+Les entrées enregistrées contenant seulement des images restent actives si le texte résolu est vide. Les entrées enregistrées des fournisseurs utilisent des remplacements temporaires
+propres au chat et consomment une unité du compteur quand elles sont incluses dans un tour réel ; les aperçus ne modifient pas les compteurs. Les entrées en ligne
+n'ont pas de compteur persistant. Les fournisseurs ne font pas avancer les états natifs de maintien, de délai de réactivation ou de retard, et conservent l'état existant des entrées des livres qu'ils prennent en charge. Leurs entrées ne
+comptent pas dans le budget de tokens des lorebooks du moteur : le package les a choisies et gère le budget de sa propre récupération.
+
+Les fournisseurs partagent le délai par défaut de 2 s de prompt-context. Le `timeoutMs` de l'enregistrement peut le porter à 5 s ; un délai
+explicitement défini par l'appelant est prioritaire, dans les mêmes limites.
+Une exception, un dépassement de délai, un champ `entries` mal formé qui n'est pas un tableau, ou un fournisseur retiré ou remplacé avant son tour ou pendant
+l'exécution de son gestionnaire (un résultat périmé est écarté), rétablit uniquement les livres revendiqués par ce package dans l'analyse native.
+Les fournisseurs répondent pour les revendications que l'analyse elle-même a exclues, pas pour une nouvelle réponse du résolveur. Seule exception à cette
+restitution à l'analyse native : un livre également revendiqué par un package sans fournisseur reste confié au contributeur prompt-context de ce package
+(et à son mécanisme de repli pour les livres revendiqués en cas d'échec), pour qu'un fournisseur défaillant ne l'ajoute pas une deuxième fois au prompt. L'aperçu du preset n'exécute
+ni contributeur ni mécanisme de repli : il sélectionne donc une seule fois les revendications des packages qui ont un fournisseur, pour l'exclusion comme pour
+l'appel. Les livres revendiqués par un package sans fournisseur restent dans son analyse native, un fournisseur enregistré après la
+sélection n'est pas exécuté pour cette analyse, et un fournisseur retiré après la sélection lui restitue ses livres. Les exclusions de l'utilisateur et de l'hôte restent en vigueur. Un résultat réussi `{ entries: [] }` prend en charge les livres revendiqués
+sans analyse de repli. `handledLorebookIds` vaut par défaut toutes les revendications du package ; un sous-ensemble explicite laisse les
+autres livres revendiqués à l'analyse native. Les contributeurs prompt-context de l'API 1.849 conservent leur réanalyse existante des livres revendiqués.
+
+### Capability API 1.849 : gestion des lorebooks pour les packages
+
+Pour les packages qui gèrent eux-mêmes des lorebooks, comme Lorebook Manager : son graphe, sa récupération et son
+outil de mise à jour après le tour.
+
+**Lecture et écriture des entrées** sur `api.runtime.resources` (toutes facultatives, vérifie donc leur présence) :
+
+- `listLorebookSummaries(lorebookIds?)` renvoie les lorebooks avec leurs entrées sous forme de résumés : `name`, `description`,
+  `tag`, `keys`, `secondaryKeys`, `enabled`, `constant`, `locked`, `relationships` et `updatedAt`, sans
+  contenu. Utilise cette méthode pour le routage, les graphes et une passe peu coûteuse du modèle sur de nombreuses entrées.
+- `createLorebookEntry(lorebookId, entry)` crée une entrée et la renvoie, identifiant compris.
+- `updateLorebookEntry(entryId, patch)` ne modifie que les champs nommés dans le patch et renvoie l'entrée, ou `null`
+  si l'identifiant est inconnu. Une entrée verrouillée est refusée, sauf si le patch se contente de la déverrouiller.
+- Les deux écritures sont validées par le schéma de l'éditeur de lorebook (un champ mal formé lève une exception, un champ inconnu est écarté)
+  et synchronisent le livre intégré d'un personnage, comme les enregistrements effectués dans l'éditeur.
+
+**Revendications de lorebooks.** `api.registerLorebookClaims(resolver)` nécessite la permission `prompt-context`. À chaque analyse, le
+moteur appelle `resolver({ chatId, chatMode, chatMeta })`, et les identifiants de lorebooks renvoyés sont exclus de son
+analyse native dans ce chat. Un livre revendiqué en sort quelle que soit sa liaison (chat, personnage, persona ou globale), tout comme
+ses entrées World Maps `current_location`. Utilise cette méthode quand le package injecte lui-même ces livres, via son
+contributeur prompt-context, pour éviter de les injecter deux fois.
+
+- Le résolveur doit être synchrone et peu coûteux : réponds à partir de l'état que le package conserve en mémoire (par exemple ses
+  liaisons aux chats). Un résolveur qui lève une exception ou renvoie une promesse ne revendique rien.
+- Rien n'est écrit dans le chat. Les revendications prennent fin quand le package est désactivé ou désinstallé, et ne s'appliquent pas dans
+  les salons multijoueurs hébergés, où le contexte des packages ne s'exécute pas.
+- Les revendications s'appliquent aux analyses qui construisent le prompt (génération, Voir le prompt d'un chat, nouvelles tentatives, analyse
+  de test du lorebook) et au contexte de lorebook que les agents y lisent. L'aperçu propre à l'éditeur de preset construit directement le prompt
+  sans exécuter le contexte des packages : il garde donc les livres revendiqués dans son analyse native. Un chat Roleplay avec Advanced Memory
+  activé fait exception : son aperçu passe par la simulation, qui exécute le contexte des packages et applique les revendications. Elles ne masquent pas un livre lors des vérifications d'appartenance, dans `{{include::}}`,
+  les déclencheurs de lorebook des agents ou les entrées choisies explicitement par l'utilisateur (configuration Game, choix de lore Game).
+- L'analyse s'exécute avant les contributeurs : un livre revendiqué est donc injecté uniquement par le package. Si son contributeur lève une exception,
+  dépasse le délai ou n'est pas enregistré au moment du tour, le moteur réanalyse les livres revendiqués par ce package comme il l'aurait
+  fait sans revendication (mots-clés, constantes, entrées du lieu courant ; sans embeddings ni énoncés de décision),
+  dans la limite du budget de tokens de lorebook restant après l'analyse du tour, et place le résultat là où le texte du package
+  aurait été inséré, pour ne perdre aucun contenu de lore. Un livre fourni par un autre package qui le revendique pendant ce tour n'est pas réanalysé, ni un livre pris en charge par un
+  fournisseur de lorebooks 1.850 lors de l'analyse (placé ou restitué à l'analyse native). Les entrées rétablies
+  comptent comme celles du tour : un tour de groupe Individual écarte toujours celles réservées à un autre personnage, et leurs images
+  sont incluses. Une exception : un chat de groupe Individual qui analyse les lorebooks par interlocuteur ne bénéficie d'aucune réanalyse pour ce
+  tour. Renvoie tout de même ton résultat local si un appel facultatif au modèle échoue : le mécanisme de repli est un filet de sécurité, pas la
+  stratégie prévue.
+- La section Lorebooks du chat affiche "Géré par <package name>" sur un livre revendiqué.
+  `GET /api/chats/:id/lorebook-claims` renvoie `{ claims: [{ packageId, packageName, lorebookIds }] }`.
+
+**Délai plus long pour les contributeurs.** `api.registerPromptContext(contributor, { timeoutMs })` peut demander un délai
+compris entre les 2 s par défaut et 5 s, pour un contributeur qui effectue un appel au modèle sur ses candidats. Chaque seconde
+retarde la réponse : renvoie donc un résultat local de repli si l'appel dure trop longtemps et ne demande que le délai nécessaire.
+
+**EntityRef.** Les clés de `LorebookEntry.relationships` sont des identifiants d'entrées nus ou des références typées `<kind>:<id>` vers d'autres
+objets : `char:`, `persona:`, `book:`, `loc:`, `npc:`, `item:`, `itemdef:`, `lore:`. `@marinara-engine/shared`
+exporte `parseEntityRef`, `formatEntityRef`, `toRelationshipKey` (enregistre les entrées sans préfixe et tous les autres objets avec leur type ; un identifiant d'entrée qui serait relu comme un autre objet,
+comme `loc:5` ou `lore:abc`, conserve le préfixe explicite `lore:`) et
+`remapEntryRelationships`. Dupliquer un lorebook remappe désormais les liens entre ses propres entrées et conserve tous les autres
+liens, alors que les liens vers les fiches, les personas et les autres livres étaient auparavant supprimés.
+
+### Capability API 1.848 : sélecteurs de l'hôte, fenêtre flottante et liens directs vers l'éditeur
+
+`__MARINARA_HOST__.components` ajoute les sélecteurs partagés avec recherche (`CharacterSelect`, `LorebookPickerField`,
+`LorebookListField`, `LorebookPickerWindow`, `PickerField`, `PickerListField`, `PickerListWindow`) et
+`FloatingWindow`. Les packages affichés dans une vue détaillée d'agent reçoivent aussi `onOpenCharacter(characterId)` et
+`onOpenPersona(personaId)` en plus de `onOpenLorebook(lorebookId, entryId?)`, où transmettre `entryId` ouvre directement
+l'entrée de lorebook correspondante et la déplie. Aucune permission n'est nécessaire.
+
 ### Capability API 1.847 : dossiers de lorebook désactivés
 
 Chaque enregistrement renvoyé par `runtime.resources.listLorebooks()` contient `disabledFolderIds` : les identifiants des dossiers
@@ -1487,7 +1630,7 @@ const references =
 
 Seuls GPT Image 2.6 Flare et Sunburst (`gpt-image-2.6-flare`, `gpt-image-2.6-sunburst`), sur une connexion OpenAI, génèrent des GIF. Un GIF est dessiné à partir du seul prompt : OpenAI ne génère des GIF que sur `/v1/images/generations`, qui n'accepte aucune image. Le moteur refuse les requêtes suivantes avant toute place en file d'attente et tout appel payant, avec une erreur dont le `code` vaut `"animation-unsupported"` :
 
-- Une connexion qui ne peut pas générer de GIF (ChatGPT (Codex login), OpenRouter, NanoGPT, ToAPIs, ou tout autre service ou modèle) : "This image connection can't make GIFs. Use GPT Image 2.6 Flare or Sunburst on an OpenAI connection."
+- Une connexion qui ne peut pas générer de GIF (OpenAI (ChatGPT), OpenRouter, NanoGPT, ToAPIs, ou tout autre service ou modèle) : "This image connection can't make GIFs. Use GPT Image 2.6 Flare or Sunburst on an OpenAI connection."
 - Une image, c'est-à-dire une entrée `referenceImage` ou `referenceImages` non vide, ou `referenceIsCanvas: true` : "A GIF is drawn from the prompt alone, so it can't start from a picture."
 
 Un tableau `referenceImages` vide ou une chaîne vide ne compte pas comme une image. `POST /api/characters/avatar-generation` accepte le même champ `animation` dans son corps et répond à ces refus par une erreur 400 `{ error, code: "animation-unsupported" }`. Sinon, son `image` est une URL `data:image/gif;base64,…`.

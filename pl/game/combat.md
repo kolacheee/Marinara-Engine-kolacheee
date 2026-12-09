@@ -1,6 +1,6 @@
 # Game Mode: walka
 
-Walka w trybie Game Mode występuje w dwóch odmianach: **Turn-Based** (walka z menu) i **Tactical** (walka na siatce). Wybierasz między nimi w polu **Walka** w sekcji **Świat** na stronie konfiguracji **Nowa gra**. Aby zmienić wybór później, otwórz **Ustawienia czatu**, rozwiń sekcję **Combat Style** (styl walki) i wybierz **Battle system** (system walki). Zestaw zasad, który prowadzi własne walki, może ograniczyć dostępne opcje. Game Master (GM, czyli AI prowadzące grę) przygotowuje starcie i opisuje wynik. Marinara rozstrzyga akcje bojowe stałą matematyką rzutów kośćmi, więc AI nigdy nie decyduje, kto trafia.
+Walka w trybie Game Mode występuje w dwóch odmianach: **Turn-Based** (walka z menu) i **Tactical** (walka na siatce). Wybierasz między nimi w polu **Walka** w sekcji **Świat** na stronie konfiguracji **Nowa gra**. Aby zmienić wybór później, otwórz **Ustawienia czatu**, rozwiń sekcję **Styl walki** i wybierz **Battle system** (system walki). Zestaw zasad, który prowadzi własne walki, może ograniczyć dostępne opcje. Game Master (GM, czyli AI prowadzące grę) przygotowuje starcie i opisuje wynik. Marinara rozstrzyga akcje bojowe stałą matematyką rzutów kośćmi, więc AI nigdy nie decyduje, kto trafia.
 
 ## Początek starcia
 
@@ -208,7 +208,7 @@ Bitwa Tactical rozgrywa tury na jeden z dwóch sposobów:
 - **One at a time, by initiative** (po kolei, według inicjatywy): każda jednostka dostaje miejsce w wylosowanej kolejności i działać może tylko ta jednostka, której jest tura. Plansza pokazuje kolejność.
 - **Your whole party, then the enemies** (najpierw cała drużyna, potem wrogowie): każda jednostka drużyny może działać, a potem rozgrywa się faza wroga. Tak działają gry VN.
 
-Aby to zmienić, otwórz **Ustawienia czatu**, rozwiń sekcję **Combat Style** i wybierz **Turn order**. To ustawienie pojawia się, gdy **Battle system** to Tactical, chyba że zestaw zasad gry prowadzi własne walki. Zmiana obowiązuje od następnej bitwy. Trwająca bitwa zachowuje swoją kolejność.
+Aby to zmienić, otwórz **Ustawienia czatu**, rozwiń sekcję **Styl walki** i wybierz **Turn order**. To ustawienie pojawia się, gdy **Battle system** to Tactical, chyba że zestaw zasad gry prowadzi własne walki. Zmiana obowiązuje od następnej bitwy. Trwająca bitwa zachowuje swoją kolejność.
 
 ### Widzenie, osłona i wysokość
 

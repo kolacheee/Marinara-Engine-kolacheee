@@ -208,7 +208,7 @@ Marinara가 기본으로 쓸 음성 계정을 고르려면 Connections 페이지
 
 - **ElevenLabs**: 기본 주소는 `https://api.elevenlabs.io`입니다. ElevenLabs 키가 필요합니다. 음악과 효과음의 모델 입력란이 따로 있습니다.
 - **SunoAPI**: 기본 주소는 `https://apibox.erweima.ai`입니다. [sunoapi.org](https://sunoapi.org/)의 키가 필요하며, 음악을 켜면 공개 HTTPS **SunoAPI music callback URL**(SunoAPI 음악 콜백 URL)도 필요합니다. Suno 구독 로그인이 아닌 SunoAPI 자체 서비스입니다.
-- **Custom compatible server**(사용자 지정 호환 서버)(**Add account**(계정 추가)에서는 **Own music server**): 내 서버의 주소입니다. 명시적인 음악 또는 효과음 엔드포인트 경로와 지원하는 요청 형식이 필요합니다. [호환 오디오 규약](../media/tts-setup.md#game-music-and-sound-effects-on-a-compatible-audio-server)을 참고하세요.
+- **Custom compatible server**(사용자 지정 호환 서버)(**New connection**(새 연결)에서는 **Own music server**): 내 서버의 주소입니다. 명시적인 음악 또는 효과음 엔드포인트 경로와 지원하는 요청 형식이 필요합니다. [호환 오디오 규약](../media/tts-setup.md#game-music-and-sound-effects-on-a-compatible-audio-server)을 참고하세요.
 
 참고 사항:
 

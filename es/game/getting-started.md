@@ -136,7 +136,7 @@ En **Más opciones → Instrucciones del GM**, **Presentación de Game** puede s
 
 El editor **GM Prompt** previsualiza el prompt (las instrucciones enviadas a la IA) de la presentación seleccionada. Si dejas el texto sin cambios, el preset (ajuste guardado) integrado sigue seleccionado. Si lo editas, tu texto anula el preset.
 
-La combinación alternativa de anime en toma única sigue disponible después de la configuración: elige **Anime Episode Director** para el Animation Planner y **Anime Game Video** para el Storyboard Video Prompt.
+La combinación alternativa de anime en toma única sigue disponible después de la configuración: elige **Anime Episode Director** para el Animation Planner y **Anime Game Video** para el Prompt de video del storyboard.
 
 ## Jugar tu primer turno
 
@@ -154,9 +154,9 @@ El modo activo muestra **On** en el menú. Haz clic otra vez en la misma entrada
 
 ## Las herramientas debajo de la narración
 
-Debajo del cuadro de narración están **Registros** (todo lo que ha narrado el GM), **Inventario** (con la cantidad de objetos que llevas), **Combate** (inicia una pelea con quienes estén aquí) y un botón que contrae el cuadro de narración para que puedas ver la escena. En una tableta o computadora forman una fila de botones con etiquetas.
+Debajo del cuadro de narración están **Registros** (todo lo que ha narrado el GM), **Inventario** (con la cantidad de objetos que llevas), **Combate** (inicia una pelea con quienes estén aquí) y un botón que contrae el cuadro de narración para que puedas ver la escena. En una computadora, o una tableta en horizontal, forman una fila de botones con etiquetas.
 
-En un teléfono se agrupan en un solo botón **Acciones**. Abre un panel desde la parte inferior de la pantalla con **Registros**, **Inventario**, **Combate**, **Mapa**, **Grupo**, **Tirar dados** y **Contraer la narración**, cada uno con una línea que explica qué hace. **Mapa** y **Grupo** abren el panel del juego en esa pestaña, y **Tirar dados** abre el mismo selector de dados que el botón de dados del cuadro de mensaje (está disponible cuando te toca escribir). En una nota o un libro que te muestra el GM, no se ofrecen **Inventario** ni **Combate**. Toca fuera del panel, toca **Cerrar** o desliza para volver atrás y cerrarlo.
+En un teléfono, o una tableta en vertical, se agrupan en un solo botón **Acciones**. Abre un panel desde la parte inferior de la pantalla con **Registros**, **Inventario**, **Combate**, **Mapa**, **Grupo**, **Diario**, **Tirar dados** y **Contraer la narración**, cada uno con una línea que explica qué hace. **Mapa**, **Grupo** y **Diario** abren el panel del juego en esa pestaña, y **Tirar dados** abre el mismo selector de dados que el botón de dados del cuadro de mensaje (está disponible cuando te toca escribir). En una nota o un libro que te muestra el GM, no se ofrecen **Inventario** ni **Combate**. Toca fuera del panel, toca **Cerrar** o desliza para volver atrás y cerrarlo.
 
 ## Los controles del juego
 
@@ -197,7 +197,7 @@ Game Mode hace tres tipos de solicitud de IA:
 
 ## Planificación opcional de herramientas y búsquedas de trasfondo
 
-Durante la partida, abre **Ajustes del chat → Llamadas a funciones**.
+Durante la partida, abre **Ajustes del chat → Llamada a funciones**.
 
 - **Let the GM search lore** (Permitir que el GM busque trasfondo) permite que el GM consulte datos de los lorebooks por su significado. Primero activa la vectorización de los lorebooks y vectoriza sus entradas. Las búsquedas respetan los libros y las carpetas activados y los interruptores de entradas específicos del chat. Usan tu cuenta de embeddings y pueden añadir una solicitud al modelo. Los chats de Game necesitan este interruptor para consultar lorebooks, incluso cuando **Permitir que el modelo use herramientas** (Activar el uso de herramientas) está activado. Mientras está desactivado, `search_lorebook` no está disponible en el selector de herramientas.
 - **Game tool provider** (Proveedor de herramientas del juego) usa de forma predeterminada **Same as narrator** (El mismo que el narrador), que conserva el bucle normal de herramientas (hasta cuatro rondas de herramientas por turno). Elegir otra cuenta ejecuta una solicitud de planificación aparte antes de la narración. Ese modelo elige las herramientas y el narrador recibe sus resultados como texto. Esto cuesta una solicitud adicional por turno en esa cuenta. Un modelo más barato puede reducir el costo, pero puede elegir otras herramientas. Una sola pasada de planificación no puede encadenar una segunda búsqueda.

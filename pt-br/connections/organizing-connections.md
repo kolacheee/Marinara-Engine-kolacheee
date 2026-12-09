@@ -67,7 +67,7 @@ As pastas agrupam os seus modelos, por exemplo **RP** e **Work**. Um modelo fica
 2. Escolha uma pasta, ou clique em **New folder…** (nova pasta), digite um nome e clique em **Create** (criar).
 3. Para ver as suas pastas, troque **Por conta** por **Por pasta** no menu ao lado do menu de ordenação.
 
-Em **Por pasta**, cada pasta lista os modelos com o nome da conta deles, e os modelos sem pasta ficam em **Sem pasta**. Clique em **⋯** em uma pasta ou clique com o botão direito nela para renomeá-la ou excluí-la. Excluir uma pasta mantém os modelos dela, em **Sem pasta**. O painel clássico mostra as mesmas pastas e também permite dar um ícone e uma cor a uma pasta.
+Em **Por pasta**, cada pasta lista os modelos com o nome da conta deles, e os modelos sem pasta ficam em **Sem pasta**. Clique em **⋯** em uma pasta ou clique com o botão direito nela para renomeá-la ou excluí-la. O mesmo menu tem **Nova subpasta** e **Mover pasta**: pastas podem conter outras pastas; veja [Pastas dentro de pastas](../characters/library-organization.md#folders-inside-folders). Uma pasta dentro de outra aparece dentro dela. Excluir uma pasta mantém os modelos dela: eles e as subpastas são movidos para a pasta acima dela ou para **Sem pasta**. O painel clássico mostra as mesmas pastas e também permite dar um ícone e uma cor a uma pasta.
 
 ## Shuffle
 

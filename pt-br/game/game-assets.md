@@ -32,7 +32,7 @@ O **Asset Browser** é um gerenciador de arquivos para os recursos do jogo. Abra
 
 1. Abra **Settings**.
 2. Vá para a aba **Game**.
-3. Localize **Game Assets** (recursos do jogo) e clique em **Asset Browser**.
+3. Localize **Recursos do jogo** e clique em **Asset Browser**.
 
 Ou abra-o a partir de um jogo:
 
@@ -117,7 +117,7 @@ Cada pasta pode guardar uma nota curta. Clique no texto de descrição, ou na di
 
 ### Reanalisar depois de mudanças feitas por fora
 
-Marinara mantém uma lista interna dos recursos para que o Game Mode os encontre rápido. Os envios feitos pelo aplicativo a atualizam automaticamente. Se você copiar arquivos para a pasta de recursos do jogo no seu computador, por fora do aplicativo, clique em **Rescan** (reanalisar) para ler a pasta de novo. **Rescan** fica na barra de ferramentas do **Asset Browser** e em **Game Assets**, em **Settings**.
+Marinara mantém uma lista interna dos recursos para que o Game Mode os encontre rápido. Os envios feitos pelo aplicativo a atualizam automaticamente. Se você copiar arquivos para a pasta de recursos do jogo no seu computador, por fora do aplicativo, clique em **Rescan** (reanalisar) para ler a pasta de novo. **Rescan** fica na barra de ferramentas do **Asset Browser** e em **Recursos do jogo**, em **Settings**.
 
 ### Abrir a pasta no seu computador
 
@@ -152,7 +152,7 @@ Se não funcionar: teste o modelo de embeddings com **Testar embedding** na cont
 
 O Game Mode pode gerar efeitos sonoros e música por uma conta **Music & Sound Effects** (música e efeitos sonoros). Escolha ElevenLabs, SunoAPI ou um servidor compatível personalizado. Cada som ou trilha nova usa essa conta do serviço. O áudio incluído continua disponível sem geração.
 
-**Antes de começar:** você precisa de uma conta **Música e efeitos sonoros**. Em **Biblioteca → Conexões → Nova conexão**, clique em **Música** e depois no serviço. Veja [Adicionar uma conta de Música e efeitos sonoros](../connections/connecting-to-a-provider.md#adding-a-music--sound-effects-account). Sem essa conta, o cartão **Áudio do jogo** no assistente de configuração tem um botão **Adicionar conta** que abre a mesma janela.
+**Antes de começar:** você precisa de uma conta **Música e efeitos sonoros**. Em **Biblioteca → Conexões → Nova conexão**, clique em **Música** e depois no serviço. Veja [Adicionar uma conta de Música e efeitos sonoros](../connections/connecting-to-a-provider.md#adding-a-music--sound-effects-account). Sem essa conta, o cartão **Áudio do jogo** no assistente de configuração tem um botão **Nova conexão** que abre a mesma janela.
 
 Para mudar a conta depois:
 

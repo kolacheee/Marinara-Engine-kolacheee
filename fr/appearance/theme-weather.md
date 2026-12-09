@@ -24,7 +24,7 @@ Tu n'as pas besoin d'attendre qu'il pleuve dans l'histoire. Tu peux régler toi-
 
 1. Ouvre **Library → Settings → Appearance** (Bibliothèque → Paramètres → Apparence), puis vérifie que **Dynamic weather effects** (effets météo dynamiques) est activé (sous **Effects** (effets)) et que **Reduce Ambient Animations & Effects** (réduire les animations et effets d'ambiance) est désactivé.
 2. Ouvre un chat Roleplay, puis **Réglages du chat → Agents** (Paramètres du chat → Agents) et active **World State**.
-3. Ouvre le tracker **World State**. Sur ordinateur, il se trouve dans le Tracker Panel. Sur téléphone, touche le bouton **World State**.
+3. Ouvre le tracker **World State**. Sur ordinateur, il se trouve dans le Panneau des trackers. Sur téléphone, touche le bouton **World State**.
 4. Clique sur la valeur **Weather** (météo) et saisis un mot décrivant la météo, comme `heavy rain`. Clique sur **Time** (heure) et saisis `night`.
 5. La météo démarre aussitôt. Le chat possède maintenant son propre onglet dans la barre supérieure.
 
@@ -36,7 +36,7 @@ Pendant que tu travailles sur ton thème, Paramètres occupe le centre de la fen
 
 Donnons une couleur à la pluie et allongeons ses traînées, comme le fait le thème de départ NEON//GRID.
 
-1. Ouvre **Library → Settings → Appearance → CSS Themes** (Bibliothèque → Paramètres → Apparence → Thèmes CSS) et clique sur **Edit theme CSS** (modifier le CSS du thème), l'icône de code, sur ton thème.
+1. Ouvre **Bibliothèque → Paramètres → Apparence → Thèmes CSS** et clique sur **Edit theme CSS** (modifier le CSS du thème), l'icône de code, sur ton thème.
 2. Cherche la ligne `:root {` vers le début de ton CSS. Si ton thème n'en contient pas, ajoute `:root {` sur une nouvelle ligne et `}` sur la ligne suivante.
 3. Ajoute ces lignes à l'intérieur, avant le `}` :
 
@@ -297,7 +297,7 @@ Ton thème modifie l'apparence de la météo, jamais son affichage :
 
 ## S'inspirer des thèmes de départ
 
-Chaque thème de départ de la galerie de thèmes met la météo en valeur. Télécharge-en un, clique sur **Clone + Edit** (cloner et modifier) et fais défiler son CSS jusqu'à la partie marquée `Weather` pour voir comment il s'y prend.
+Chaque thème de départ de la galerie de thèmes met la météo en valeur. Télécharge-en un, clique sur **Cloner et modifier** et fais défiler son CSS jusqu'à la partie marquée `Weather` pour voir comment il s'y prend.
 
 - **NEON//GRID** : de longues traînées de pluie cyan, une « neige de données » carrée, des étincelles magenta pour les feuilles et les pétales. Sa surcouche de pluie peinte s'efface lorsque la vraie météo tombe.
 - **Petal OS** : un style pixel sur une grille de 3 px, ses propres pétales pixelisés, une pluie rose pâle la nuit et rouge baie foncé le jour, ainsi qu'une ville qui grise par mauvais temps.

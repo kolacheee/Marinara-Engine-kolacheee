@@ -191,7 +191,7 @@ OpenRouter 和 Google Gemini 账号也会列出自己的判定模型，Marinara 
 - [世界书 Decision 字段](../lorebooks/entries.md#decision-activation)在世界书扫描期间检查 Require 或 Trigger。没有答案时：Require 无法放行新条目，Trigger 也不会增加激活路径。Sticky 保持和普通的 Trigger 激活路径仍然适用。
 - [Smart 回复顺序](../chats/group-chats.md#response-order-individual-only)开启后，会为群聊里的下一位发言者打分。没有答案时：Smart 顺序照常执行它原有的 AI 调用。
 - [自动管理活跃角色](../chats/group-chats.md#automate-active-characters-merged-only)设为 **Decision model**(判定模型) 时，会在 Merged 模式的 Roleplay 群聊里每次回复前询问谁在场景中。没有答案时：如果没有一个角色得到答案，它会使用 Character Tracker 记录的最近一个场景，或保留原有列表。
-- [Illustrator 判定模型检查](../media/scene-backgrounds.md#check-every-reply-with-a-decision-model)在聊天的 Illustrator 设置里开启后，会检查每条 Roleplay 回复是否出现新地点或新天气。没有答案时：背景仍和以前一样，只在 Illustrator 或 World State 要求时才更换。
+- [Illustrator 决策模型检查](../media/scene-backgrounds.md#check-every-reply-with-a-decision-model)在聊天的 Illustrator 设置里开启后，会检查每条 Roleplay 回复是否出现新地点或新天气。没有答案时：背景仍和以前一样，只在 Illustrator 或 World State 要求时才更换。
 - [Advanced Memory Recall](../agents/memory.md#optional-decision-model) 可以为 Roleplay 的场景边界和记忆选择使用它自己的 Decision 模型。在该聊天的 Advanced Memory 设置里开启 **Use Decision model**。没有答案时：失败的判定会回退到普通回忆或场景检查。摘要仍然使用 Helper model(辅助模型)。
 
 - [需要读图的功能](#features-that-look-at-pictures)开启后，会检查新图片、跳过重复内容、复用背景，以及标记立绘的脸部。这些功能需要能读取图片的判定模型。

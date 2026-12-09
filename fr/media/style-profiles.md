@@ -6,7 +6,7 @@ Un profil de style est un "style maison" réutilisable qui façonne chaque promp
 
 Chaque image générée part d'un prompt textuel : avatars, portraits, selfies de Conversation, arrière-plans de scène, illustrations et sprites. Un profil de style est un ensemble de règles enregistré que Marinara ajoute à ce prompt. Il peut ajouter des mots positifs (ce que tu veux), des mots négatifs (ce que tu veux éviter) et un style de prompt préféré. Tu choisis un profil comme valeur par défaut pour toute l'application. Tu peux le remplacer pour un chat ou pour un modèle d'image.
 
-Pour trouver l'éditeur, ouvre **Settings → Media → Image Generation** (Paramètres → Médias → Génération d'images) et descends jusqu'à **Style Profiles** (profils de style).
+Pour trouver l'éditeur, ouvre **Bibliothèque → Configurations de chat → Réglages des images** et choisis l'onglet **Styles**. (**Réglages → Médias → Génération d'images** propose aussi un bouton **Ouvrir les réglages des images** qui y mène.)
 
 ## Les profils intégrés
 
@@ -31,11 +31,13 @@ Voici les profils intégrés :
 - **Painterly Fantasy** : illustration fantasy peinte, aux contours doux.
 - **Z-Image Turbo Narrative** : prose compacte pour les modèles Z-Image Turbo, qui comprennent bien les phrases simples.
 
+Le **Texte du style** de chaque profil intégré décrit un aspect, par exemple "Illustration anime soignée avec des contours nets, des couleurs vives, des yeux détaillés et des ombres douces en aplats." Il peut se retrouver dans le prompt d'image : il ne décrit donc jamais le profil lui-même. D'anciennes versions en incluaient quelques-uns qui le faisaient, comme "Génération anime avec des tags Danbooru pour SDXL, Illustrious, Pony, NovelAI et les checkpoints similaires." Un profil ou une copie qui contient encore l'un de ces anciens textes, mot pour mot, utilise désormais le nouveau. Le texte de style que tu as modifié reste tel que tu l'as écrit.
+
 ## Changer le style global
 
 Le profil par défaut s'applique à toutes les images, sauf si un chat ou un modèle d'image le remplace.
 
-1. Ouvre **Settings → Media → Image Generation → Style Profiles**.
+1. Ouvre **Bibliothèque → Configurations de chat → Réglages des images → Styles**.
 2. Ouvre la liste **Default style** (style par défaut).
 3. Choisis un profil.
 
@@ -135,6 +137,12 @@ Marinara peut prendre un profil de style à trois endroits. Le choix le plus sp�
 3. Le **Default style** global dans **Settings**.
 
 La section **Local image defaults** n'apparaît que pour AUTOMATIC1111 / SD Web UI, ComfyUI et NovelAI. Pour tous les autres services, le choix retombe sur le **Default style** global. Pour définir un profil par modèle, ouvre le modèle d'image, déplie **Local image defaults** et choisis un profil dans la liste des profils de style. Laisse-la sur **Use global default** (utiliser la valeur globale par défaut) pour suivre le choix global. Quand Marinara devine un bon profil à partir du nom du modèle, il affiche un bouton "Use ..." qui l'applique en un clic.
+
+## Style pour une seule image
+
+Les générateurs d'images que tu ouvres toi-même affichent une ligne sous le modèle d'image : **Style : <name> · Changer**. Cela concerne le générateur d'avatar des éditeurs de personnage et de persona, **Créer avec l'IA** (fiches de personnage, arrière-plans, autocollants, emoji et couvertures de lorebook) et le générateur de sprites. La ligne reprend au départ le style du chat ouvert, ou celui choisi par sa configuration de chat ou de jeu. Sans chat ouvert, ou si le chat n'a pas de style, elle affiche le style propre au modèle d'image, puis le **Style par défaut** global, dans l'ordre indiqué plus haut.
+
+Sélectionne **Changer** pour choisir un autre profil dans la même liste que **Style d'image** du chat. Ce choix s'applique aux images que tu crées tant que cette fenêtre reste ouverte. Il ne modifie ni le chat, ni le modèle d'image, ni le réglage global par défaut. **Utiliser le style par défaut** revient au style de départ. Les expressions animées sont des vidéos : le générateur de sprites masque donc cette ligne pour elles.
 
 ## Les images créées par Professor Mari
 

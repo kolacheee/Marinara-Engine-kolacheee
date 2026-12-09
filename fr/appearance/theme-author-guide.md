@@ -14,7 +14,7 @@ Un thème est une courte liste de réglages écrits en CSS, le langage des pages
 4. Change une couleur. Trouve une ligne comme `--primary: #3fae7a;` et remplace la couleur. `#3fae7a` est un code de couleur hexadécimal. N'importe quel sélecteur de couleur sur le web peut t'en donner un. Des noms comme `teal` fonctionnent aussi.
 5. Laisse **Aperçu** activé. L'application change pendant que tu écris, donc tu vois immédiatement chaque modification.
 6. Regarde sous l'éditeur. **Aucun problème CSS trouvé.** signifie que le CSS est correct. Sinon, chaque problème apparaît avec son numéro de ligne, par exemple un `;` ou un `}` manquant.
-7. Clique sur **Enregistrer**. Ton nouveau thème s'active et Marinara demande **Garder ce thème ?** Clique sur **Garder le thème** dans les 15 secondes, sinon l'ancienne apparence est rétablie.
+7. Clique sur **Enregistrer**. Ton nouveau thème s'active et Marinara demande **Garder ce thème ?** Clique sur **Garder le thème** dans les 30 secondes, sinon l'ancienne apparence est rétablie.
 
 Les jetons que l'on modifie le plus souvent en premier :
 
@@ -102,7 +102,7 @@ mari-protected, mari-theme-important, theme, base, components, utilities, mari-a
   après la vérification de l'écran. Les animations peuvent utiliser n'importe quel délai.
 
 Le retour en arrière fonctionne toujours : `?safe` dans l'URL, **Échap trois fois**, ou Ctrl+K > "Thème personnalisé"
-désactive le thème. Un nouveau thème demande "Garder ce thème ?" et rétablit l'apparence précédente après 15 secondes.
+désactive le thème. Un nouveau thème demande "Garder ce thème ?" et rétablit l'apparence précédente après 30 secondes.
 
 ## Jetons de couleur
 

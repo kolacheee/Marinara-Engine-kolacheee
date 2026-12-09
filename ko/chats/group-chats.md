@@ -9,7 +9,7 @@
 1. 홈 화면의 **Conversation**(대화) 또는 **Roleplay**(롤플레이), 또는 **Chats**(채팅) 목록의 **New**(새로 만들기)에서 원하는 모드의 새 채팅을 시작하세요.
 2. 설정 페이지가 열립니다. **Who**(등장인물) 아래에서 캐릭터 필드(Conversation에서는 **Messaging**(메시지 주고받기), Roleplay에서는 **Characters**(캐릭터))를 열고 검색한 뒤 캐릭터를 클릭해 추가하세요.
 3. 같은 방법으로 두 번째 캐릭터를 추가한 다음 **Done**(완료)을 클릭하세요.
-4. **Start chatting**(채팅 시작) 또는 **Start roleplay**(롤플레이 시작)를 클릭해 채팅을 여세요.
+4. **Start**(시작)를 클릭해 채팅을 여세요.
 
 선택 영역 위의 라벨이 바뀝니다. Conversation에서는 **Group Chat**(그룹 채팅)과 인원수가, Roleplay에서는 **Characters**(캐릭터)와 인원수가 표시됩니다. 채팅 이름을 바꾸지 않으면 Marinara가 "Alice, Bob, Carol"처럼 캐릭터 이름으로 채팅 이름을 정합니다.
 
@@ -35,14 +35,14 @@ Folder 전체를 한 번에 추가하려면 같은 단계에서 **Add from Folde
 
 ## 누가 말할지 정하기
 
-**Chat settings → Group Chat**(채팅 설정 → 그룹 채팅)을 여세요. 이 섹션은 채팅에 캐릭터가 2명 이상일 때만 나타납니다. 두 모드 모두 같은 **Mode**(모드) 토글을 씁니다.
+**Chat settings → Group chat**(채팅 설정 → 그룹 채팅)을 여세요. 이 섹션은 채팅에 캐릭터가 2명 이상일 때만 나타납니다. 두 모드 모두 같은 **Mode**(모드) 토글을 씁니다.
 
 - 답변 하나가 모든 캐릭터의 목소리를 냅니다. Roleplay에서는 **Merged (Narrator)**(병합, 나레이터), Conversation에서는 **Grouped**(그룹)입니다. 이것이 기본값입니다. Roleplay에서 내레이터는 장면을 묘사하는 목소리이며, 같은 답변의 일부입니다.
 - **Individual**(개별)은 캐릭터마다 따로 답변을 생성합니다.
 
 모드를 바꾸면 그 뒤에 작성되는 답변만 달라집니다. **Narrator**(나레이터)로 작성한 답변은 그 라벨과 아바타를 유지하며, 캐릭터 한 명이 작성한 답변은 그 캐릭터의 이름을 유지합니다.
 
-Conversation에서 **Individual**로 바꾸면 **Individual replies can use many tokens**(개별 응답은 많은 토큰을 사용할 수 있습니다)라는 경고가 표시됩니다. 답변하는 캐릭터마다 별도의 모델 요청을 쓰므로, Autonomous Messaging(자율 메시지)을 쓰는 큰 그룹은 토큰을 빠르게 소모합니다.
+Conversation에서 **Individual**로 바꾸면 **Individual replies can use many tokens**(개별 응답은 많은 토큰을 사용할 수 있습니다)라는 경고가 표시됩니다. 답변하는 캐릭터마다 별도의 모델 요청을 쓰므로, Autonomous messaging(자율 메시지)을 쓰는 큰 그룹은 토큰을 빠르게 소모합니다.
 
 ### Automate active characters(Roleplay, Merged 모드 전용)
 
@@ -87,29 +87,29 @@ Roleplay의 Individual 모드에서는 각 캐릭터의 턴에 해당 캐릭터�
 
 Conversation의 Individual 모드에서는 각 턴에 다른 캐릭터의 것으로 표시된 텍스트도 제외합니다. 예를 들어 `<Bob>` 태그로 감싼 로어북 항목이나 다른 캐릭터의 카드 텍스트 사본이 해당됩니다.
 
-### Scenario Override(Roleplay)
+### Scenario override(Roleplay)
 
-**Scenario Override**(시나리오 재정의)는 그룹 전체가 시나리오 하나를 공유하게 합니다. 입력란의 글은 프롬프트에서 각 캐릭터의 시나리오를 대체합니다. 입력란을 비우면 각 시나리오가 그대로 남습니다. 켜고 끄는 스위치는 없습니다. 더 큰 창에서 편집하려면 확장 아이콘 **Expand editor**(편집기 펼치기)를 클릭하세요. 열리는 창의 제목은 **Group Scenario Override**(그룹 시나리오 재정의)입니다. 이 글은 해당 채팅 하나에만 남으며 채팅 구성에는 포함되지 않습니다.
+**Scenario override**(시나리오 재정의)는 그룹 전체가 시나리오 하나를 공유하게 합니다. 입력란의 글은 프롬프트에서 각 캐릭터의 시나리오를 대체합니다. 입력란을 비우면 각 시나리오가 그대로 남습니다. 켜고 끄는 스위치는 없습니다. 더 큰 창에서 편집하려면 확장 아이콘 **Expand editor**(편집기 펼치기)를 클릭하세요. 열리는 창의 제목은 **Group scenario override**(그룹 시나리오 재정의)입니다. 이 글은 해당 채팅 하나에만 남으며 채팅 구성에는 포함되지 않습니다.
 
-### Character Exchanges(Conversation)
+### Character exchanges(Conversation)
 
-자리를 비운 동안 캐릭터끼리 이야기하게 하려면 **Chat settings → Autonomous Messaging**(채팅 설정 → 자율 메시지)에서 **Character Exchanges**(캐릭터 간 대화)를 켜세요. 기본값은 꺼짐이며 그룹 채팅에서만 나타납니다. 브라우저에서 Marinara가 열려 있는 동안에만 동작하며, 자율 메시지의 하루 메시지 상한을 함께 씁니다. 캐릭터 스케줄이 있든 없든 동작합니다. **Individual** 그룹에서는 캐릭터 사이의 주고받기와 `@mention` 답변이 그룹의 그날 마지막 체크인을 쓰지 않습니다.
+자리를 비운 동안 캐릭터끼리 이야기하게 하려면 **Chat settings → Autonomous messaging**(채팅 설정 → 자율 메시지)에서 **Character exchanges**(캐릭터 간 대화)를 켜세요. 기본값은 꺼짐이며 그룹 채팅에서만 나타납니다. 브라우저에서 Marinara가 열려 있는 동안에만 동작하며, 자율 메시지의 하루 메시지 상한을 함께 씁니다. 캐릭터 스케줄이 있든 없든 동작합니다. **Individual** 그룹에서는 캐릭터 사이의 주고받기와 `@mention` 답변이 그룹의 그날 마지막 체크인을 쓰지 않습니다.
 
 ## 설정과 기본값
 
 | 설정 | 위치 | 기본값 |
 |---|---|---|
-| **Mode** | Group Chat 섹션 | Roleplay는 **Merged (Narrator)**, Conversation은 **Grouped** |
+| **Mode** | Group chat 섹션 | Roleplay는 **Merged (Narrator)**, Conversation은 **Grouped** |
 | **Color dialogue** | Roleplay, Merged | 꺼짐 |
 | **Automate active characters**(활성 캐릭터 자동화) | Roleplay, Merged | 꺼짐 |
 | **Response order** | Individual | Sequential |
 | **Add turn to prompt** | Individual | 켜짐 |
 | **Name prefix history** | Roleplay, Individual | 꺼짐 |
 | **Others' Public summaries** | Roleplay, Individual | 꺼짐 |
-| **Scenario Override** | Roleplay | 비어 있음 |
-| **Character Exchanges** | Conversation, Autonomous Messaging | 꺼짐 |
+| **Scenario override** | Roleplay | 비어 있음 |
+| **Character exchanges** | Conversation, Autonomous messaging | 꺼짐 |
 
-채팅 구성에는 **Scenario Override**와 자동화의 고정을 제외한 이 설정들이 저장됩니다. [채팅 구성](settings-profiles.md)을 참고하세요.
+채팅 구성에는 **Scenario override**와 자동화의 고정을 제외한 이 설정들이 저장됩니다. [채팅 구성](settings-profiles.md)을 참고하세요.
 
 ## 참고
 

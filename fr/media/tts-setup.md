@@ -15,7 +15,7 @@ Choisir un modèle pour la tâche **Voix (synthèse vocale)** active la synthès
 
 1. Ouvre **Bibliothèque → Connexions** et clique sur **Tâches ›** sous **Modèle principal**. Sur la page **Tâches**, clique sur **Voix**. La fenêtre **Modèle pour Voix** s'ouvre.
 2. Choisis un modèle vocal d'un de tes comptes, ou un moteur vocal sur cet appareil comme **PocketTTS local**. La tâche **Voix** affiche ton choix.
-3. Tu n'as pas encore de compte vocal ? Clique sur **Ajouter un compte** en bas de la fenêtre, ou sur **Nouvelle connexion** sur la page Connexions, puis ouvre l'onglet **Voix**.
+3. Tu n'as pas encore de compte vocal ? Clique sur **Nouvelle connexion** en bas de la fenêtre, ou sur **Nouvelle connexion** sur la page Connexions, puis ouvre l'onglet **Voix**.
 4. Pour désactiver la synthèse vocale, clique de nouveau sur **Voix (synthèse vocale)** et choisis **Turn voice off** (désactiver la voix). Tant qu'elle est désactivée, rien n'est lu à voix haute.
 
 Un service vocal est le service qui produit l'audio. Marinara prend en charge les suivants :
@@ -44,7 +44,7 @@ Si le compte choisi est supprimé ou inutilisable, la ligne affiche **Le compte 
 
 ## Renseigner l'adresse, la clé et le modèle
 
-La fenêtre **Ajouter un compte** demande uniquement la clé ou l'adresse. Pour les modifier plus tard, clique sur **⋯** sur le compte dans **Connexions**, puis sur **Modifier le compte**. Passe cette section si tu as choisi un compte Audio : c'est le compte qui fournit ces valeurs.
+La fenêtre **Nouvelle connexion** demande uniquement la clé ou l'adresse. Pour les modifier plus tard, clique sur **⋯** sur le compte dans **Connexions**, puis sur **Modifier le compte**. Passe cette section si tu as choisi un compte Audio : c'est le compte qui fournit ces valeurs.
 
 1. Vérifie **Adresse**. Chaque service remplit une valeur par défaut (tableau ci-dessous). Ne la change que pour un proxy ou un serveur que tu gères. Pour **Compatible OpenAI**, l'adresse peut être l'adresse `/v1` du serveur ou son URL complète de synthèse vocale se terminant par `/audio/speech`.
 2. Colle ta clé dans **API key**. Pour garder une clé existante, laisse les points masqués. Pour la supprimer, vide le champ.

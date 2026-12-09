@@ -8,10 +8,10 @@ Zanim zaczniesz: dodaj konto w panelu **Connections** (połączenia; zobacz [Ł�
 
 1. Kliknij **Conversation** na ekranie głównym. Możesz też otworzyć czaty (**Biblioteka** w prawym górnym rogu, a potem **Czaty** u góry paska bocznego), wybrać zakładkę **Conversation** i kliknąć **Nowy**.
 2. Strona **Nowa rozmowa** otwiera się w osobnej zakładce. Kliknij tytuł u góry, żeby nadać czatowi nazwę (opcjonalnie).
-3. W sekcji **Kto** wybierz co najmniej jedną postać w **Rozmówcy**, a swoją personę w **Twoja persona**. **Dodaj losową postać** dodaje postać wybraną rzutem kością spośród tych, których jeszcze nie ma w czacie. Karta z pytaniami do ciebie może oferować **Utwórz swoją personę** w sekcji **Twoja persona** i zadaje pytania po kliknięciu **Rozpocznij rozmowę**. Zobacz [Konfiguracja gracza](../characters/interactive-onboarding.md).
-4. W sekcji **Sposób mówienia** sprawdź **Model** i **Prompt** (preset promptu). Ustawienia domyślne sprawdzają się w większości czatów.
+3. W sekcji **Kto** wybierz co najmniej jedną postać w **Rozmówcy**, a swoją personę w **Twoja persona**. **Dodaj losową postać** dodaje postać wybraną rzutem kością spośród tych, których jeszcze nie ma w czacie. Karta z pytaniami do ciebie może oferować **Utwórz swoją personę** w sekcji **Twoja persona** i zadaje pytania po kliknięciu **Start**. Zobacz [Konfiguracja gracza](../characters/interactive-onboarding.md).
+4. W sekcji **Sposób mówienia** sprawdź **Model** i **Preset**. Ustawienia domyślne sprawdzają się w większości czatów.
 5. Opcjonalnie: kliknij **Więcej opcji**, żeby zobaczyć **Wiadomości i komendy**, **Własny prompt** i **Parametry** (zobacz tabelę niżej).
-6. Kliknij **Rozpocznij rozmowę** u dołu.
+6. Kliknij **Start** u dołu.
 
 Jedna postać tworzy czat prywatny. Dwie lub więcej tworzą czat grupowy, bez żadnego dodatkowego trybu. Zasady kolejności wypowiedzi opisuje [Czaty grupowe w trybach Conversation i Roleplay](../chats/group-chats.md).
 
@@ -25,13 +25,13 @@ Znajdziesz je w **Więcej opcji → Wiadomości i komendy**.
 
 | Opcja | Domyślnie | Co robi |
 | ----------------------- | ------- | --------------------------------------------------------------------------------- |
-| **Autonomous Messages** (wiadomości autonomiczne) | Włączona | Postacie piszą do ciebie pierwsze, gdy przez jakiś czas milczysz. |
-| **Generate Schedules** (generuj harmonogramy) | Wyłączona | Tworzy tygodniowy plan dnia dla każdej postaci, określający dostępność i opóźnienia odpowiedzi. |
+| **Autonomiczne wiadomości** | Włączona | Postacie piszą do ciebie pierwsze, gdy przez jakiś czas milczysz. |
+| **Harmonogramy** | Wyłączona | Tworzy tygodniowy plan dnia dla każdej postaci, określający dostępność i opóźnienia odpowiedzi. |
 | **Commands** (komendy) | Wyłączona | Główny przełącznik działań, które postać podejmuje sama. |
 
-Włącz **Generate Schedules**, a potem wybierz swoją strefę czasową w polu, które się pojawi. W **Ustawienia czatu** ten sam przełącznik nazywa się **Schedules**. Harmonogramy i limity odezwań opisuje [Harmonogramy postaci i wiadomości autonomiczne](schedules.md).
+Włącz **Harmonogramy**, a potem wybierz swoją strefę czasową w polu, które się pojawi. W **Ustawienia czatu** jest ten sam przełącznik. Harmonogramy i limity odezwań opisuje [Harmonogramy postaci i wiadomości autonomiczne](schedules.md).
 
-Zmienisz je później w **Ustawienia czatu → Autonomous Messaging**. Jeśli postacie piszą zbyt często, wyłącz tam **Autonomous Messages** albo ustaw swoją obecność na **Do Not Disturb**.
+Zmienisz je później w **Ustawienia czatu → Autonomiczne wiadomości**. Jeśli postacie piszą zbyt często, wyłącz tam **Autonomiczne wiadomości** albo ustaw swoją obecność na **Do Not Disturb**.
 
 ## Wybierz, których komend może używać postać
 
@@ -102,7 +102,7 @@ Czat w trybie Conversation nie używa pola **First Message** karty postaci ani j
 
 | Objaw | Rozwiązanie |
 | ------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
-| Postacie piszą zbyt często | Wyłącz **Autonomous Messages**, ustaw **Do Not Disturb** albo oznacz więcej godzin jako nieobecność w [harmonogramach](schedules.md). |
+| Postacie piszą zbyt często | Wyłącz **Autonomiczne wiadomości**, ustaw **Do Not Disturb** albo oznacz więcej godzin jako nieobecność w [harmonogramach](schedules.md). |
 | Jedna postać odpowiada na wszystko w grupie | Ustaw, kto się odzywa, w [czatach grupowych](../chats/group-chats.md). |
 | Postać zapomina wcześniejszy czat | Użyj modelu z większym oknem kontekstu (ile tekstu model czyta naraz) albo dodaj kluczowe fakty do wpisu lorebooka. |
 | Selfie nie przypomina postaci | Zobacz [Selfie](selfies.md). |

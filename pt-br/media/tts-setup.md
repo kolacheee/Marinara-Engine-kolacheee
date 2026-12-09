@@ -15,7 +15,7 @@ Escolher um modelo para a tarefa **Voz** ativa a conversão de texto em voz. Iss
 
 1. Abra **Biblioteca → Conexões** e clique em **Tarefas ›** abaixo de **Modelo principal**. Na página **Tarefas**, clique em **Voz**. A janela **Modelo para Voz** se abre.
 2. Escolha um modelo de voz de uma das suas contas ou um mecanismo de voz neste dispositivo, como **PocketTTS local**. A tarefa **Voz** mostra a sua escolha.
-3. Ainda não tem uma conta de voz? Clique em **Adicionar conta** na parte inferior da janela ou em **Nova conexão** na página Conexões e abra a aba **Voz**.
+3. Ainda não tem uma conta de voz? Clique em **Nova conexão** na parte inferior da janela ou em **Nova conexão** na página Conexões e abra a aba **Voz**.
 4. Para desativar a conversão de texto em voz, clique em **Voz** de novo e escolha **Turn voice off**. Enquanto estiver desativada, nada é lido em voz alta.
 
 Um serviço de voz é o serviço que produz o áudio. Marinara tem suporte a estes:
@@ -44,7 +44,7 @@ Se a conta escolhida for excluída ou não puder ser usada, a linha mostra **A c
 
 ## Defina o endereço, a chave e o modelo
 
-A janela **Adicionar conta** pede apenas a chave ou o endereço. Para mudá-los depois, clique em **⋯** na conta em **Conexões** e depois em **Editar conta**. Pule esta parte se você escolheu uma conta Audio. A conta fornece esses dados.
+A janela **Nova conexão** pede apenas a chave ou o endereço. Para mudá-los depois, clique em **⋯** na conta em **Conexões** e depois em **Editar conta**. Pule esta parte se você escolheu uma conta Audio. A conta fornece esses dados.
 
 1. Confira **Endereço**. Cada serviço preenche um valor padrão (tabela abaixo). Só mude esse valor para um proxy ou um servidor que você executa. Para **OpenAI-compatible**, o endereço pode ser o endereço `/v1` do servidor ou a URL completa de fala terminada em `/audio/speech`.
 2. Cole a sua chave em **API key**. Para manter uma chave existente, deixe os pontinhos mascarados. Para removê-la, limpe o campo.

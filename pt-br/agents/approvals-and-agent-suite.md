@@ -8,7 +8,7 @@ Por padrão, algumas escritas dos agentes são salvas sozinhas. **Revisar as sa�
 
 1. Abra o chat e clique em **Configurações do chat**.
 2. Desça até a seção **Agents**.
-3. Em um chat de Roleplay, abra **Trackers Control** (controle dos trackers). No Game Mode, pule esta etapa.
+3. Em um chat de Roleplay, abra **Controle dos trackers**. No Game Mode, pule esta etapa.
 4. Ative **Revisar as saídas dos agentes**.
 
 Com a opção ativada, as atualizações de lorebook, as atualizações de resumo e as demais saídas revisáveis dos agentes de escrita esperam por você. Com ela desativada, as atualizações de lorebook e de resumo podem ser salvas automaticamente.

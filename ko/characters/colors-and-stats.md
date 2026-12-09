@@ -34,7 +34,7 @@ linear-gradient(90deg, #f59e0b, #ef4444)
 
 **Other names**(다른 이름)는 **Metadata**(메타데이터) 탭에서 **Name**(이름) 아래에 있습니다. `Clark Kent, Kal-El, Mr. Kent`처럼 별명, 전체 이름, 호칭을 입력할 수 있습니다. Roleplay 채팅 메시지에서 기본 이름과 같은 색상으로 표시됩니다. 채팅별로 **Chat settings → Characters**(채팅 설정 → 캐릭터)의 **Color character names in text**(본문의 캐릭터 이름에 색상 적용)와 **Chat settings → Persona**(채팅 설정 → 페르소나)의 **Color persona name in text**(본문의 페르소나 이름에 색상 적용)를 켜세요.
 
-투명도를 바꾸려면 **Settings → Roleplay → Roleplay Messages → Roleplay Messages Background Opacity**(설정 → 롤플레이 → 롤플레이 메시지 → 롤플레이 메시지 배경 불투명도)를 사용하세요.
+투명도를 바꾸려면 **Settings → Roleplay → Roleplay messages → Roleplay messages Background Opacity**(설정 → 롤플레이 → 롤플레이 메시지 → 롤플레이 메시지 배경 불투명도)를 사용하세요.
 
 이 슬라이더는 캐릭터와 페르소나의 메시지 말풍선 색상에 저장된 투명도에 슬라이더 값을 곱합니다. 자체 알파 값을 가진 색상, 예를 들어 `rgba(255, 255, 255, 0.25)`나 `#FFFFFF40`은 그 알파 값에 슬라이더의 값을 곱한 만큼의 투명도로 표시됩니다. 저장된 색상 값 자체는 그대로 유지됩니다. 이름 색상과 대사 색상에는 영향을 주지 않습니다.
 

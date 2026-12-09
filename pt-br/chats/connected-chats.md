@@ -16,7 +16,7 @@ Uma ligação junta uma Conversation a um chat de Roleplay ou Game. Cada chat s�
 Antes de começar: deixe os dois chats prontos. Veja [Como gerenciar a lista de chats](managing-chats.md).
 
 1. Abra o chat de Conversation e abra **Configurações do chat**. Veja [Visão geral do painel Configurações do chat](chat-settings.md).
-2. Abra a seção **Connected Chats**.
+2. Abra a seção **Chats conectados**.
 3. Clique em **Link to Roleplay or Game** (ligar a um Roleplay ou Game).
 4. Procure o chat no seletor e clique nele.
 
@@ -44,7 +44,7 @@ Os personagens escrevem estas tags dentro das mensagens deles. Você não precis
 | `<note>` | Salva um fato duradouro da Conversation no chat de história. Ele fica no prompt do chat de história em todos os turnos, até você limpá-lo. |
 | `<ooc>` | Deixa um personagem de Roleplay sair da história e responder à Conversation ligada. Marinara publica o texto lá. |
 
-### Conversation Notes
+### Notas da conversa
 
 Os fatos salvos com `<note>` aparecem em uma seção **Notas da conversa**, no painel **Configurações do chat** do chat de história. Cada nota tem um botão para excluir. **Limpar todas as notas** remove todas elas depois que você confirma, e não há como desfazer. Sem notas, a seção diz que as notas envolvidas por uma tag `<note>` vão aparecer ali.
 

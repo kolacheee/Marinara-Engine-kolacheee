@@ -103,7 +103,7 @@ Custom 模式播放运行 Marinara 的那台机器上的音频文件，支持 `.
 
 1. 打开聊天，再打开它的 **聊天设置**。
 2. 在 **Music DJ** 设置里选中 **Custom** 播放器，打开 **Apply to**(应用到)，选择文件夹保存在哪一级。
-3. 点击 **Choose Folder**，或者把路径粘贴到 **Music folder on this device**。
+3. 点击 **选择文件夹**，或者把路径粘贴到 **Music folder on this device**。
 
 | Apply to | 哪些聊天使用这个文件夹 |
 | --- | --- |
@@ -113,14 +113,14 @@ Custom 模式播放运行 Marinara 的那台机器上的音频文件，支持 `.
 
 Music DJ 使用它找到的第一个文件夹：先是这个聊天的文件夹，然后是角色的文件夹，最后是默认文件夹。群聊从不使用角色的文件夹。即使默认来源是 Game Assets，聊天或角色的文件夹也照样播放。
 
-如果聊天从 Game Assets 播放音乐（它在这台设备上没有自己的文件夹），选中 **This chat** 时还会出现 **Game Assets Music Folder**。填入 Game Assets 里的一个子文件夹，比如 `music/combat`，它就只在这个聊天里播放。留空则使用默认文件夹。
+如果聊天从 Game Assets 播放音乐（它在这台设备上没有自己的文件夹），选中 **This chat** 时还会出现 **游戏资源音乐文件夹**。填入 Game Assets 里的一个子文件夹，比如 `music/combat`，它就只在这个聊天里播放。留空则使用默认文件夹。
 
 **In use:**(当前使用) 显示这个聊天正在播放的文件夹及其来源：**This chat**、**From** 加角色名，或者 **Default**。
 
 - **Use default**(使用默认) 会移除这个聊天的文件夹。之后聊天会播放角色的文件夹，没有的话就播放默认文件夹。
 - **Unlink from**(取消关联) 加角色名，会从所有聊天里移除这个角色的文件夹。
 
-把 Music DJ 添加到聊天时，也会出现同样的 **Apply to** 选项。聊天自己的文件夹不会写进聊天导出、聊天方案和 **Export Profile**(导出档案) 文件。智能体导出则不包含默认文件夹和角色的文件夹。每个路径指向的都是这台服务器上的文件，换到另一台服务器上就没有意义了。
+把 Music DJ 添加到聊天时，也会出现同样的 **Apply to** 选项。聊天自己的文件夹不会写进聊天导出、聊天方案和 **导出资料** 文件。智能体导出则不包含默认文件夹和角色的文件夹。每个路径指向的都是这台服务器上的文件，换到另一台服务器上就没有意义了。
 
 ## 使用音乐播放器
 
@@ -162,7 +162,7 @@ Game Mode 有自己来自 Game Assets 的背景音乐。想改用 Music DJ，就
 
 ## 生成音乐和音效
 
-Marinara 也能创作新的纯音乐和音效，不需要 Music DJ。Game Mode 和 Gacha Forge 两种都能生成，Roleplay 的 **音效提示** 则生成音效。这需要 ElevenLabs、SunoAPI 或自建兼容服务器的 **音乐与音效** 账号。要添加账号，打开 **连接 → 添加账号**，点击 **音乐**。见[添加音乐与音效账号](../connections/connecting-to-a-provider.md#adding-a-music--sound-effects-account)和[生成的音效与音乐](../game/game-assets.md#generated-sound-effects-and-music)。
+Marinara 也能创作新的纯音乐和音效，不需要 Music DJ。Game Mode 和 Gacha Forge 两种都能生成，Roleplay 的 **音效提示** 则生成音效。这需要 ElevenLabs、SunoAPI 或自建兼容服务器的 **音乐与音效** 账号。要添加账号，打开 **资料库 → 连接 → 新建连接**，点击 **音乐**。见[添加音乐与音效账号](../connections/connecting-to-a-provider.md#adding-a-music--sound-effects-account)和[生成的音效与音乐](../game/game-assets.md#generated-sound-effects-and-music)。
 
 ## 故障排查
 

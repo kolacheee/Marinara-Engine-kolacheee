@@ -34,10 +34,12 @@
 
 更多原因：
 
-- **同一台机器上的代理或隧道。** 同一台机器上的反向代理或隧道需要登录。直连的 Tailscale 流量默认受信任。Tailscale Serve 或 Funnel，以及 nginx 默认的 HTTP/1.0 `proxy_pass`，都算作被转发的访问，需要登录。同主机的 Docker 网桥流量只在没有设置登录、`IP_ALLOWLIST` 或 `TRUSTED_AUTH_PROXY` 时才受信任。
+- **同一台机器上的代理或隧道。** 同一台机器上的反向代理或隧道需要登录，还必须添加转发请求头，例如 `X-Forwarded-For`。nginx 和 HAProxy 默认不会添加，见[添加转发请求头](REMOTE_ACCESS.md#add-a-forwarding-header)。直连的 Tailscale 流量默认受信任。Tailscale Serve 或 Funnel 算作被转发的访问，需要登录。同主机的 Docker 网桥流量只在没有设置登录、`IP_ALLOWLIST` 或 `TRUSTED_AUTH_PROXY` 时才受信任。
 - **本机的自定义名称。** 在 `/etc/hosts` 里映射到 `127.0.0.1` 的名称会被算作被转发的访问。改用 `localhost`、`127.0.0.1`、本机的主机名或某个 `*.localhost` 名称。
 - **Too many wrong passwords.** 等 15 分钟再登录。忘了密码？在运行 Marinara 的那台电脑上，在 Marinara 文件夹里运行 `node scripts/reset-login.mjs`。在 Docker 里，运行 `docker exec <container> node scripts/reset-login.mjs`。重启服务器也能让它重新尝试。
 - **Untrusted request host.** 如果用的是公网域名或反向代理域名，把它准确的主机名加进 `.env` 的 `TRUSTED_HOSTS`。直连 IP 地址仍然会被接受。
+- **使用本地名称时被要求登录。** `IP_ALLOWLIST` 中或 Tailscale 上的设备，只有通过 IP 地址、本机名称或 `TRUSTED_HOSTS` 中的名称打开 Marinara 时，才会跳过密码。其他 `.local`、`.home.arpa` 和单段名称都需要登录。通过 IP 地址打开 Marinara，或把名称添加到 `.env` 的 `TRUSTED_HOSTS` 中。在 Docker 中，添加你使用的局域网名称。服务器日志会指出设备和名称。
+- **Too many wrong admin secrets.** 在 15 分钟内输入 10 个不同的错误管理员密钥后，来自那台设备的高风险操作会失败，并返回 **429 Too Many Requests**。等待 15 分钟，或重启服务器，然后在 **Admin Access** 中输入正确密钥。
 - **在那台设备上执行高风险操作被拦截**（备份、清除数据、更新）。在服务器所在的电脑上打开 **Settings → Advanced → Security**(设置 → 高级 → 安全)，点击 **Make admin secret**(生成管理员密钥)；或者在服务器的 `.env` 里设置 `ADMIN_SECRET`。在另一台设备的 **Admin Access** 里输入这个密钥，然后点击 **Save**(保存)。
 
 见[远程访问](REMOTE_ACCESS.md)和[常见问题](FAQ.md)。如果你在更新后被锁在外面，见[更新后被锁在外面](REMOTE_ACCESS.md#locked-out-after-updating)。
@@ -84,9 +86,9 @@ CSRF_TRUSTED_ORIGINS=http://203.0.113.10:7831,https://chat.example.com
 | 消息或症状 | 解决办法 |
 | --- | --- |
 | **No API connection configured for this chat** | 这个聊天没有账号。在 **Connections** 里添加一个，然后给聊天选上。见[连接 AI 服务商](connections/connecting-to-a-provider.md)。 |
-| 模型不接受某个参数 | 打开 **Chat settings → Advanced Parameters**(聊天设置 → 高级参数)，关掉提示里点名的那个参数旁边的开关。 |
+| 模型不接受某个参数 | 打开 **聊天设置 → 高级参数**，关掉提示里点名的那个参数旁边的开关。 |
 | 模型说某个参数是必需的 | 把那个参数的开关打开。 |
-| **This model's chat template needs user and assistant messages to take turns** | 有些本地模型，比如在 llama.cpp 上运行的 Mistral 系模型，需要消息轮流交替。Marinara 会合并连续的消息并重试一次。如果问题依旧，在 **Chat settings → Advanced Parameters** 里把 **Post-Processing Messages**(消息后处理) 设为 **Single User Message**(单条用户消息)，或者改用没那么严格的聊天模板来运行模型。 |
+| **This model's chat template needs user and assistant messages to take turns** | 有些本地模型，比如在 llama.cpp 上运行的 Mistral 系模型，需要消息轮流交替。Marinara 会合并连续的消息并重试一次。如果问题依旧，在 **聊天设置 → 高级参数** 里把 **Post-Processing Messages**(消息后处理) 设为 **Single User Message**(单条用户消息)，或者改用没那么严格的聊天模板来运行模型。 |
 | **The AI returned an empty response. Try sending your message again.** | 重新发送。如果反复出现，换一个模型或账号试试。 |
 | **The model declined this request** | 模型拒绝撰写这条回复。在 Game Mode 中，见[模型拒绝生成回合](game/getting-started.md#the-model-declines-a-turn)。其他模式下先重试，再尝试换一个模型、预设或角色卡。 |
 | **A generation is already in progress for this chat** | 还有一条回复正在流式输出。等它结束，或者点击 **Stop**(停止)，然后再试。 |
@@ -108,9 +110,9 @@ CSRF_TRUSTED_ORIGINS=http://203.0.113.10:7831,https://chat.example.com
 服务器在运行，浏览器却显示空白页面；或者更新后应用看起来还是旧版。这是因为浏览器还留着网页应用的缓存副本。
 
 1. 强制刷新。
-2. 如果没用，打开 **Settings → Advanced → Updates**(设置 → 高级 → 更新)，点击 **Refresh App**(刷新应用)。
+2. 如果没用，打开 **Settings → Advanced → Updates**(设置 → 高级 → 更新)，点击 **刷新应用**。
 
-**Refresh App** 会清掉浏览器的 service worker(在后台缓存应用的脚本) 和缓存，然后重新加载。它不会改动你的数据，也不会更新服务器。要更新应用本身，见[升级 Marinara Engine](UPGRADING.md)。
+**刷新应用** 会清掉浏览器的 service worker(在后台缓存应用的脚本) 和缓存，然后重新加载。它不会改动你的数据，也不会更新服务器。要更新应用本身，见[升级 Marinara Engine](UPGRADING.md)。
 
 <a id="blank-page-or-javascript-served-as-html-after-an-update"></a>
 
@@ -260,7 +262,7 @@ pnpm --config.trustPolicy=off --config.confirmModulesPurge=false install --froze
 
 **Memory Recall** 会搜索提示词里已放不下的较早消息，把最相关的内容加回来。整个聊天都能装进上下文窗口时，它不会添加任何内容。见 [Memory Recall 会添加什么](agents/memory.md#what-memory-recall-adds)。
 
-1. 打开 **Chat settings → Memory Recall**(聊天设置 → 记忆功能)，确认 **Enable Memory Recall** 已开启。
+1. 打开 **Chat settings → Memory Recall**(聊天设置 → 记忆功能)，确认 **记忆** 已设为 **简单**。
 2. 打开 **Access memories for this chat**。在 **Memories for This Chat** 里查看每个记忆块的状态。
 3. **Waiting for vector** 表示这条记忆还在处理。等一会儿，再继续聊。
 4. **Embedding unavailable** 表示没有可用的嵌入来源。设置一个嵌入账号，或者等内置嵌入模型加载完成。想让所有聊天都用同一个来源，就在 **Connections** 的**任务**页面（**主模型**下的**任务 ›**）里，为 **Embeddings**(嵌入) 任务选择它。
@@ -458,7 +460,7 @@ Android 在构建步骤中耗尽了内存。重新运行启动脚本：
 
 ### Marinara 停止响应，把 Termux 切到前台才恢复
 
-聊天卡在“正在打开聊天...”，应用报出 **Server unreachable**，**Copy Support Diagnostics**(复制支持诊断信息) 生成的报告在服务器相关字段上显示 **Unreachable (request timed out)**，而一打开 Termux 一切立刻恢复。这是 Android 的缓存应用冻结器挂起了 Termux 进程。手机仍然会接受连接，但被冻结的服务器永远不会回应。唤醒锁防止不了这种情况。会话日志在被冻结的那段时间里只会留下一段时间戳空档，而不是一条报错。
+聊天卡在“正在打开聊天...”，应用报出 **Server unreachable**，**复制支持诊断信息** 生成的报告在服务器相关字段上显示 **Unreachable (request timed out)**，而一打开 Termux 一切立刻恢复。这是 Android 的缓存应用冻结器挂起了 Termux 进程。手机仍然会接受连接，但被冻结的服务器永远不会回应。唤醒锁防止不了这种情况。会话日志在被冻结的那段时间里只会留下一段时间戳空档，而不是一条报错。
 
 在 Android 设置中取消 Termux 的电池优化并允许后台活动；如果手机支持，就在最近任务界面里锁定 Termux，并让它的通知一直显示。如果还是会被冻结，在使用 Marinara 期间让 Termux 保持在前台，或者让屏幕保持常亮。
 

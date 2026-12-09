@@ -4,16 +4,22 @@ Cada modelo de IA solo puede leer una cantidad limitada de texto a la vez, llama
 
 ## ¿Qué función de memoria quiero?
 
-Empieza con **Memory Recall**. Funciona sin configuración adicional, porque Marinara puede usar un modelo de embeddings integrado en tu computadora. Añade resúmenes cuando los chats se hagan muy largos.
+Empieza con **Memory Recall**. Funciona sin configuración adicional, porque la **búsqueda propia de Marinara** se ejecuta en tu computadora (excepto en las compilaciones Lite y en Android). Añade resúmenes cuando los chats se hagan muy largos.
 
 | Función | Qué hace | Funciona en |
 | --- | --- | --- |
 | **Memory Recall** | Busca en los mensajes antiguos que ya no caben en el prompt (las instrucciones enviadas a la IA) las partes relacionadas con lo que acabas de decir y las agrega. | Todos los modos |
 | **Chat Summary** | Reemplaza los mensajes antiguos con recapitulaciones cortas. | Roleplay |
 | **Resumen automático** | Resume cada día y luego cada semana. Siempre activado. | Conversation |
-| **Advanced Memory Recall** | Gestiona conjuntamente el historial actual, los resúmenes de escenas y los fragmentos recuperados. Opcional. | Roleplay y Game Mode |
+| **Advanced Memory Recall** | Gestiona conjuntamente el historial actual, los resúmenes de escenas y los fragmentos recuperados. Opcional; se usa en lugar de Memory Recall. | Roleplay y Game Mode |
 
-Memory Recall y los resúmenes hacen tareas distintas y pueden funcionar juntos. Game Mode tiene Memory Recall y, de forma opcional, Advanced Memory Recall (consulta [En Game Mode](#in-game-mode)). No tiene ninguna función de resumen propia.
+Memory Recall y los resúmenes hacen tareas distintas y pueden funcionar juntos. Memory Recall y Advanced Memory Recall no pueden hacerlo, así que forman una sola opción en **Ajustes del chat → Memory Recall**: **Memoria** puede estar **Desactivada**, en **Simple** o en **Avanzada**.
+
+- **Simple** es Memory Recall: recupera mensajes antiguos relacionados y los agrega al prompt.
+- **Avanzada** es Advanced Memory Recall: crea y actualiza memorias para roleplay largo. Solo aparece en Roleplay y Game Mode. Los chats de Conversation ofrecen **Desactivada** y **Simple**.
+- **Desactivada** no recupera nada.
+
+Al cambiar, se conservan las memorias que haya preparado cualquiera de las dos opciones. Game Mode tiene Memory Recall y, de forma opcional, Advanced Memory Recall (consulta [En Game Mode](#in-game-mode)). No tiene ninguna función de resumen propia.
 
 ## Memory Recall
 
@@ -23,15 +29,15 @@ Memory Recall usa embeddings. Un embedding es una huella numérica de lo que sig
 
 1. Abre un chat y haz clic en **Ajustes del chat**.
 2. Busca la sección **Memory Recall**.
-3. Activa **Enable Memory Recall**.
+3. Establece **Memoria** en **Simple**.
 
-El ajuste es por chat. Empieza activado en los chats de Conversation y en los chats de Roleplay o Game que tienen una Scene (escena) activa. Empieza desactivado en los demás chats. Desactivarlo detiene la recuperación, pero no borra las memorias guardadas.
+El ajuste es por chat. Empieza en **Simple** en los chats de Conversation y en los chats de Roleplay o Game que tienen una Scene (escena) activa. Empieza en **Desactivada** en los demás chats. **Desactivada** detiene la recuperación, pero no borra las memorias guardadas.
 
-Si no funcionó: Memory Recall necesita una fuente de embeddings (siguiente sección). Si no configuras ninguna, Marinara usa su modelo de embeddings integrado, así que la mayoría de las personas puede saltarse esa sección. Comprueba, para empezar, que la sección **Memory Recall** aparezca. Algunas compilaciones en contenedor, conocidas como Marinara Lite, desactivan Memory Recall por completo.
+Si no funcionó: Memory Recall necesita una fuente de embeddings (siguiente sección). Si no configuras ninguna, Marinara usa la **búsqueda propia de Marinara**, así que la mayoría de las personas puede saltarse esa sección. Comprueba, para empezar, que la sección **Memory Recall** aparezca. Algunas compilaciones en contenedor, conocidas como Marinara Lite, desactivan Memory Recall por completo.
 
 ### Configurar la fuente de embeddings (opcional)
 
-Memory Recall necesita un modelo que cree las huellas. Si no configuras nada, Marinara usa el modelo de embeddings integrado (consulta más abajo), que es la opción sencilla para la mayoría de las personas. Para usar un servicio en su lugar, configúralo en una cuenta, no en los ajustes del chat.
+Memory Recall necesita un modelo que cree las huellas. Si no configuras nada, Marinara usa la **búsqueda propia de Marinara** (consulta más abajo), que es la opción sencilla para la mayoría de las personas. Para usar un servicio en su lugar, configúralo en una cuenta, no en los ajustes del chat.
 
 Antes de empezar: necesitas una cuenta que ofrezca embeddings. Consulta [Conectarse a un proveedor de IA](../connections/connecting-to-a-provider.md).
 
@@ -45,7 +51,7 @@ Algunos servicios no ofrecen embeddings. En ese caso, Marinara te pide elegir un
 
 Para usar una sola fuente en todas partes, elígela para la tarea **Embeddings** en la página **Tareas** de **Conexiones** (**Tareas ›** debajo de **Modelo principal**). Las cuentas sin un modelo de embeddings propio la usan. El ajuste propio de una cuenta sigue teniendo prioridad.
 
-Sin una cuenta de embeddings ni un valor predeterminado de **Embeddings**, Marinara recurre a un modelo de embeddings integrado. Se descarga una sola vez y se ejecuta en tu computadora sin ninguna API key (clave de API). Consulta [Configuración de Sidecar](../connections/local-model.md).
+Sin una cuenta de embeddings ni un valor predeterminado de **Embeddings**, Marinara recurre a la **búsqueda propia de Marinara**: un modelo pequeño que descarga una sola vez, la primera vez que se necesita, y ejecuta en tu computadora sin ninguna API key (clave de API). No se ejecuta en las compilaciones Lite ni en Android. Para obtener mejores resultados, sobre todo en idiomas distintos del inglés, descarga el modelo de embeddings integrado en **Biblioteca → Conexiones → En este dispositivo → Embeddings**. Se ejecuta con el programa que instala la descarga de [Sidecar](../connections/local-model.md).
 
 El mismo ajuste impulsa la búsqueda semántica de los lorebooks (libros de trasfondo), así que lo configuras una sola vez para ambas funciones.
 
@@ -78,7 +84,7 @@ Memory Recall solo recupera mensajes que el prompt ya no contiene. Mientras todo
 - Los mensajes excluidos por **Context message limit** (Límite de mensajes de contexto) cuentan como fuera del prompt.
 - Los recuerdos importados de otro chat pueden recuperarse en cualquier momento.
 
-Para permitir que se elija cualquier mensaje anterior, activa **Recall from the whole chat** (Recuperar mensajes de todo el chat) debajo de **Enable Memory Recall**. En ese caso, los recuerdos suelen repetir mensajes que el prompt ya contiene. Las repeticiones cuestan tokens y, como los recuerdos se sitúan antes del historial del chat y cambian en cada turno, la caché de prompts del servicio no puede reutilizar el historial.
+Para permitir que se elija cualquier mensaje anterior, activa **Recuperar mensajes de todo el chat**, que aparece debajo de **Memoria** cuando está en **Simple**. En ese caso, los recuerdos suelen repetir mensajes que el prompt ya contiene. Las repeticiones cuestan tokens y, como los recuerdos se sitúan antes del historial del chat y cambian en cada turno, la caché de prompts del servicio no puede reutilizar el historial.
 
 Los recuerdos recuperados van justo antes del historial del chat. Para colocarlos tú, agrega un marcador **Memory Recall** al preset del chat. Consulta [Ordenar las secciones para la caché de prompts](../prompts/presets.md#order-sections-for-prompt-caching). En un prompt de Conversation, la macro `{{memories}}` los coloca.
 
@@ -86,7 +92,7 @@ La vista previa en vivo de [Ver el prompt](../chats/peek-prompt.md) no ejecuta M
 
 ### Cómo se comporta Memory Recall
 
-- Marinara guarda fragmentos en segundo plano siempre que existe una fuente de embeddings, incluso si **Enable Memory Recall** está desactivado. El interruptor solo controla si las memorias se agregan al prompt.
+- Marinara guarda fragmentos en segundo plano siempre que existe una fuente de embeddings, incluso si **Memoria** está **Desactivada**. La opción solo controla si las memorias se agregan al prompt.
 - Un fragmento necesita al menos 5 mensajes nuevos antes de crearse.
 - Las coincidencias débiles se omiten, así que la recuperación puede no devolver nada aunque existan memorias. Solo se usa una pequeña parte del prompt para las memorias recuperadas.
 - Después de cambiar el modelo de embeddings, los fragmentos antiguos dejan de coincidir. Reconstrúyelos.
@@ -170,12 +176,12 @@ A un día le puede faltar su resumen, por ejemplo después de importar un chat a
 
 ## Advanced Memory Recall (Roleplay y Game Mode)
 
-Advanced Memory Recall es un modo opcional que gestiona conjuntamente la ventana del historial actual, los resúmenes de continuidad y los fragmentos antiguos. Divide el chat en escenas, resume cada escena terminada y recupera las escenas y los mensajes exactos que importan para cada respuesta. Funciona sin el interruptor Agents y no necesita ningún agente descargable.
+Advanced Memory Recall es un modo opcional que gestiona conjuntamente la ventana del historial actual, los resúmenes de continuidad y los fragmentos antiguos. Es la opción **Avanzada** de **Memoria**, en lugar de **Simple** (Memory Recall). Divide el chat en escenas, resume cada escena terminada y recupera las escenas y los mensajes exactos que importan para cada respuesta. Funciona sin el interruptor Agents y no necesita ningún agente descargable.
 
 ### Activarlo
 
 1. Abre **Ajustes del chat → Memory Recall**.
-2. Activa **Advanced Memory Recall**. También puedes activar **Automatic context and memory handling** (Gestión automática del contexto y la memoria), debajo de Agents en el asistente de configuración de Roleplay.
+2. Establece **Memoria** en **Avanzada**. Sus ajustes aparecen debajo. También puedes configurar **Memoria** en la página de configuración de Roleplay, debajo de Agentes.
 3. Define **Maximum allowed context before compression (tokens)** (Contexto máximo permitido antes de la compresión: tokens) dentro de la ventana de contexto de tu modelo.
 4. Define **Summary and recall budget (tokens)** (Presupuesto de resúmenes y recuperación: tokens) dentro de ese límite.
 5. Opcional: elige un **Helper model** (Modelo auxiliar).
@@ -278,7 +284,7 @@ Con Advanced Memory activado, una respuesta nueva de un personaje puede cambiar 
 - La línea de separación queda al principio de la parte que la sigue. Una separación dentro de un bloque de código o de un bloque HTML, como `<details>`, no cuenta.
 - El razonamiento de la respuesta se muestra en la primera parte. No se vuelve a enviar al modelo, ni siquiera con **Excluir el razonamiento anterior** desactivado.
 - La información del mensaje, los trackers y los resultados de los agentes van con la última parte.
-- Los agentes de reescritura, como Prose Guardian, reescriben cada parte por separado. Con **Hold Message Until Rewrite** (Retener el mensaje hasta reescribir) activado, cada parte espera su propia reescritura. Si falla una reescritura, esa parte se queda como se escribió.
+- Los agentes de reescritura, como Prose Guardian, reescriben cada parte por separado. Con **Retener el mensaje hasta la reescritura** activado, cada parte espera su propia reescritura. Si falla una reescritura, esa parte se queda como se escribió.
 - La reproducción automática de voz lee todas las partes en orden.
 - Un swipe (respuesta alternativa) o una regeneración de una parte da una versión nueva solo de ese mensaje. En una parte anterior, la versión nueva conserva el texto anterior a la primera separación.
 - Continue e Impersonate nunca se dividen.
@@ -311,7 +317,7 @@ Edición y desactivación:
 
 ### En Game Mode
 
-Los chats de Game Mode activan Advanced Memory Recall en **Ajustes del chat → Memory Recall**, de la misma manera. Sin él, una sesión de Game envía todo su historial en cada turno hasta el límite de contexto, así que una sesión larga cuesta muchos más tokens de entrada por turno. Con él, el prompt se mantiene por debajo de **Maximum allowed context before compression**. La escena actual se envía como mensajes actuales, y las escenas anteriores se envían como recapitulaciones más los momentos que elige la recuperación.
+Los chats de Game Mode activan Advanced Memory Recall de la misma manera: establece **Memoria** en **Avanzada** en **Ajustes del chat → Memory Recall**. Sin él, una sesión de Game envía todo su historial en cada turno hasta el límite de contexto, así que una sesión larga cuesta muchos más tokens de entrada por turno. Con él, el prompt se mantiene por debajo de **Maximum allowed context before compression**. La escena actual se envía como mensajes actuales, y las escenas anteriores se envían como recapitulaciones más los momentos que elige la recuperación.
 
 - **El Game Master lee todas las memorias.** No hay elección de Narrator, ni intervalos de conocimiento, ni visibilidad automática de mensajes, ni recuerdos personales de los personajes.
 - **Ubicación.** Las recapitulaciones y las escenas recuperadas van después del historial, justo antes de las instrucciones del turno del GM. Las instrucciones y el historial que van delante se mantienen iguales de un turno a otro, así que una conexión con caché de prompts puede reutilizarlos. Cuando termina una escena, una solicitud no aprovecha la caché.

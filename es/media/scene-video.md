@@ -80,8 +80,8 @@ Los chats de Roleplay y de Game Mode pueden crear videos de escena desde la Gall
 - **First frame**: sigue el ajuste **First frame** de Illustrator. Puede ser una imagen nueva de Illustrator de la respuesta más reciente (dibujada primero y luego animada), el avatar o sprite del personaje, o ninguna imagen. Sin ninguno elegido, el clip se crea solo a partir de la historia.
 - **Avatar**: el clip empieza desde quien tu descripción nombra primero, incluida tu persona. Basta con una parte del nombre que nadie más comparta, escrita con mayúscula ("Lena" para "Dr. Lena Kowalski"). Si no se nombra a nadie, empieza desde el personaje del chat.
 - **Revisión**: con **Expose media prompts before sending** (Mostrar los prompts de medios antes de enviar) activado, puedes revisar y editar primero el prompt del clip.
-- **Contexto**: la IA lee tantos mensajes recientes como Illustrator para una imagen —el **Context Size** (Tamaño del contexto) de Illustrator, en **Agent Budget** (Presupuesto del agente), en su pantalla de configuración—.
-- **Sin imagen**: cuando el clip parte sin imagen o desde un avatar, la IA describe la escena por sí misma. Sus instrucciones son **Roleplay Clip Director** (Director de clips de Roleplay), en **Settings → Media → Prompt Overrides** (Configuración → Medios → Anulaciones de prompts).
+- **Contexto**: la IA lee tantos mensajes recientes como Illustrator para una imagen —el **Historial del chat** de Illustrator, en **Agent Budget** (Presupuesto del agente), en su pantalla de configuración—.
+- **Sin imagen**: cuando el clip parte sin imagen o desde un avatar, la IA describe la escena por sí misma. Sus instrucciones son **Roleplay Clip Director** (Director de clips de Roleplay), en **Configuración → Medios → Anulaciones de prompts**.
 
 El clip terminado se reproduce en línea debajo de la respuesta más reciente, incluso cuando la imagen venía de una anterior. Los clips no se abren solos en una ventana flotante. Para que uno flote, usa **Pin video to chat** (Fijar video al chat) en **Videos**. Para quitar un clip de un mensaje, usa su botón **X**. El clip sigue en la Gallery.
 
@@ -89,7 +89,7 @@ El clip terminado se reproduce en línea debajo de la respuesta más reciente, i
 
 1. Asegúrate de que haya al menos una imagen en **Images**. Usa **Illustrate** (Ilustrar) o sube una.
 2. Haz clic en **Video** en la fila de acciones de la parte superior de la Gallery.
-3. Si **Expose media prompts before sending** está activado (**Settings → Media → Generation Defaults**, Configuración → Medios → Valores predeterminados de generación), revisa o edita el prompt y haz clic en **Generate** (Generar). Cancelar no inicia una solicitud.
+3. Si **Expose media prompts before sending** está activado (**Configuración → Medios → Valores predeterminados de generación**), revisa o edita el prompt y haz clic en **Generate** (Generar). Cancelar no inicia una solicitud.
 4. El botón muestra **Generating...** (Generando...) y un aviso indica que la generación de video está en curso.
 5. Cuando termina, el clip aparece en **Videos**.
 
@@ -101,7 +101,7 @@ Si no hay ninguna imagen, Marinara dice "Add or generate a gallery image before 
 2. Pasa el cursor sobre la imagen.
 3. Haz clic en **Animate illustration** (el icono de película).
 
-Con la revisión de prompts activada, una ventana muestra el prompt compilado exacto, la duración, la relación de aspecto y la resolución para esa imagen. Tu edición se aplica solo a ese clip. En Roleplay, la IA que planea el movimiento lee tantos mensajes recientes como Illustrator, hasta la respuesta a la que pertenece la imagen. Sus instrucciones reutilizables son **Roleplay Gallery Animation Director** (Director de animación de la galería de Roleplay), en **Settings → Media → Prompt Overrides**.
+Con la revisión de prompts activada, una ventana muestra el prompt compilado exacto, la duración, la relación de aspecto y la resolución para esa imagen. Tu edición se aplica solo a ese clip. En Roleplay, la IA que planea el movimiento lee tantos mensajes recientes como Illustrator, hasta la respuesta a la que pertenece la imagen. Sus instrucciones reutilizables son **Roleplay Gallery Animation Director** (Director de animación de la galería de Roleplay), en **Configuración → Medios → Anulaciones de prompts**.
 
 Cada clip en **Videos** se reproduce en línea con su duración y el nombre del modelo. Usa **Pin video to chat** o **Download scene video** (Descargar video de escena). Si no hay clips, la pestaña dice **No videos yet** (Aún no hay videos).
 
@@ -158,25 +158,25 @@ Game Mode tiene un segundo lugar para crear un video de escena: **Game Assets** 
 
 Cada chat elige su propio modelo de video en **Ajustes del chat → Agentes → Videos de escena**.
 
-- **Roleplay** muestra una tarjeta **Scene Videos** ("Generate manual MP4 scene videos from gallery images"). Tiene un solo control, la lista de modelos de video.
-- **Game Mode** muestra una tarjeta **Scene Videos** ("Generate MP4 scene videos from game illustrations") con más controles. La lista de modelos de video elige el modelo. **Game Video Prompt** (Prompt de video del juego) es la plantilla que decide cómo se anima la imagen. El valor predeterminado integrado es **Cinematic Scene Video**. **Edit Video Prompt Presets** (Editar los presets de prompts de video) añade y edita tus propias copias para este chat.
+- **Roleplay** muestra una tarjeta **Videos de escena** ("Generate manual MP4 scene videos from gallery images"). Tiene un solo control, la lista de modelos de video.
+- **Game Mode** muestra una tarjeta **Videos de escena** ("Generate MP4 scene videos from game illustrations") con más controles. La lista de modelos de video elige el modelo. **Prompt de video del juego** es la plantilla que decide cómo se anima la imagen. El valor predeterminado integrado es **Cinematic Scene Video**. **Edit Video Prompt Presets** (Editar los presets de prompts de video) añade y edita tus propias copias para este chat.
 
-**Game Video Prompt** controla los videos manuales de la Gallery y de Game Assets en Game Mode. Las animaciones de la Gallery en Roleplay usan **Roleplay Gallery Animation Director** en su lugar. El agente Storyboard tiene su propio **Storyboard Video Prompt** (Prompt de video del storyboard) predeterminado. Cada chat puede anularlo en **Ajustes del chat → Agentes → Storyboards**. Al restablecerlo, se vuelve al valor predeterminado del agente Storyboard.
+**Prompt de video del juego** controla los videos manuales de la Gallery y de Game Assets en Game Mode. Las animaciones de la Gallery en Roleplay usan **Roleplay Gallery Animation Director** en su lugar. El agente Storyboard tiene su propio **Prompt de video del storyboard** predeterminado. Cada chat puede anularlo en **Ajustes del chat → Agentes → Storyboards**. Al restablecerlo, se vuelve al valor predeterminado del agente Storyboard.
 
 Cuando creas un chat de Game Mode, el asistente de configuración tiene un selector de modelo de video en el paso **Features** (Funciones), después de que actives la generación visual.
 
 ## Ajustes de generación de video
 
-Algunos valores predeterminados de video son de toda la app. Abre **Settings → Media** y busca **Video Generation** ("Set default clip lengths and edit reusable video prompts for Game, Gallery, and Calls").
+Algunos valores predeterminados de video son de toda la app. Abre **Settings → Media** y busca **Generación de video** ("Set default clip lengths and edit reusable video prompts for Game, Gallery, and Calls").
 
 - **Scene video fallback length** (Duración de reserva del video de escena): se usa solo cuando el modelo de video seleccionado no tiene duración propia. El valor predeterminado es 10 segundos. El rango es de 1 a 60.
-- **Video Generation Prompt Overrides**: edita las plantillas reutilizables de prompts de video. **Roleplay Gallery Animation Director** define las instrucciones que se envían al Prompt Model antes de un clip de la Gallery de Roleplay. Su variable `${durationSeconds}` se convierte en la duración del clip.
+- **Anulaciones de prompts de generación de video**: edita las plantillas reutilizables de prompts de video. **Roleplay Gallery Animation Director** define las instrucciones que se envían al modelo de prompts antes de un clip de la Gallery de Roleplay. Su variable `${durationSeconds}` se convierte en la duración del clip.
 - **Videos per reply** (Videos por respuesta): cuántos mensajes de video pueden enviar los personajes de Conversation en una respuesta, y cuántos clips añade Illustrator a una respuesta de Roleplay. El valor predeterminado es 3. El rango es de 1 a 10. Cada personaje de Conversation envía como máximo uno. Existe para los chats grupales y para pedir varios videos a la vez. Súbelo para que más personajes puedan enviar un clip. Bájalo para ahorrar solicitudes. Los clips que superan el límite se omiten. `/video` y el botón **Video** de la Gallery no cuentan.
 - **Animated expression length** (Duración de la expresión animada) pertenece a los sprites de retrato animado. Consulta [Expresiones animadas](animated-expressions.md).
 
 ## Storyboards
 
-El agente descargable Storyboard crea imágenes de fotograma clave ordenadas y clips en Roleplay y en Game Mode. Cuando las animaciones están activadas, Marinara anima cada fotograma clave que se haya generado correctamente con el modelo de video seleccionado y el **Storyboard Video Prompt** del agente. Consulta la [Guía del agente Storyboard](../game/storyboard.md).
+El agente descargable Storyboard crea imágenes de fotograma clave ordenadas y clips en Roleplay y en Game Mode. Cuando las animaciones están activadas, Marinara anima cada fotograma clave que se haya generado correctamente con el modelo de video seleccionado y el **Prompt de video del storyboard** del agente. Consulta la [Guía del agente Storyboard](../game/storyboard.md).
 
 ## Solución de problemas
 

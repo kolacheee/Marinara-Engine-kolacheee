@@ -19,7 +19,7 @@ Zrób kopię zapasową przed każdym większym skokiem między wersjami i zawsze
 1. Otwórz panel **Settings** (Ustawienia).
 2. Przejdź do zakładki **Dane**.
 3. Znajdź sekcję **Kopie zapasowe i przywracanie**.
-4. Kliknij przycisk **Download Backup** (pobranie kopii zapasowej).
+4. Kliknij przycisk **Pobierz kopię zapasową**.
 5. Zapisz plik `.zip` w bezpiecznym miejscu.
 
 Na czas pracy przycisk pokazuje **Creating backup…**. Po zakończeniu przeglądarka zapisuje archiwum `.zip` z danymi. Przywracanie opisuje przewodnik [Kopia zapasowa i przywracanie danych aplikacji Marinara](data/backup-and-restore.md).
@@ -130,17 +130,17 @@ Marinara potrafi sprawdzić w serwisie GitHub, czy jest nowsza wersja. Część 
 
 ### Wybór kanału wydań
 
-Lista rozwijana **Release Channel** (kanał wydań) określa, które wersje śledzisz.
+Lista rozwijana **Kanał wydań** określa, które wersje śledzisz.
 
 - **Latest Stable**: wydania oznaczone tagiem `vX.Y.Z`. To normalny wybór.
 - **Staging/UAT**: przedpremierowe wersje testowe, które mogą być niedokończone. Wybór tej opcji wyświetla ostrzeżenie "Staging builds are pre-release tester builds. Back up your app data before applying them."
 - **ui/kolacheee (UI overhaul playtest):** gałąź `ui/kolacheee` z nowym układem, przeznaczona dla testerów. Bazuje na staging. Najpierw zrób kopię zapasową danych aplikacji: gdy zaktualizuje dane, **Latest Stable** może nie odczytać ich aż do następnego wydania. Instalacje oparte na Git (Windows, macOS, Linux i Termux) mogą się na nią tutaj przełączyć. Nie ma dla niej obrazu Docker, więc w kontenerze kanał pokazuje tylko wskazówkę.
 
-Gdy wybierzesz inny kanał w przeglądarce na komputerze, na którym działa serwer, przycisk aktualizacji zmienia napis na **Switch to** (przełącz na) z nazwą kanału. Działa nawet wtedy, gdy zwykłe aktualizacje w aplikacji są wyłączone, a na czas pracy pokazuje **Switching…**. Urządzenia zdalne nie mogą tego zrobić, chyba że spełniają opisane niżej warunki przycisku **Apply Update**.
+Gdy wybierzesz inny kanał w przeglądarce na komputerze, na którym działa serwer, przycisk aktualizacji zmienia napis na **Switch to** (przełącz na) z nazwą kanału. Działa nawet wtedy, gdy zwykłe aktualizacje w aplikacji są wyłączone, a na czas pracy pokazuje **Switching…**. Urządzenia zdalne nie mogą tego zrobić, chyba że spełniają opisane niżej warunki przycisku **Wgraj aktualizację**.
 
 ### Check for Updates
 
-Kliknij przycisk **Check for Updates**. Na czas pracy przycisk pokazuje **Checking…**. Pod nim widać pola **Release** (wydanie) z twoją wersją, **Build** (kompilacja) z kodem commita oraz, jeśli jest znana, **Branch** (gałąź).
+Kliknij przycisk **Sprawdź aktualizacje**. Na czas pracy przycisk pokazuje **Checking…**. Pod nim widać pola **Release** (wydanie) z twoją wersją, **Build** (kompilacja) z kodem commita oraz, jeśli jest znana, **Branch** (gałąź).
 
 - Jeśli masz aktualną wersję, zielony wiersz informuje "You're on the latest" razem z numerem wersji.
 - Jeśli istnieje nowsze wydanie, kafelek pokazuje "vX.Y.Z available" i odnośnik **Release notes** (informacje o wydaniu).
@@ -152,7 +152,7 @@ Jeśli sprawdzanie się nie powiedzie, zobaczysz komunikat "Could not check for 
 
 ### Apply Update
 
-Przycisk **Apply Update** (wgranie aktualizacji) aktualizuje kopię Git z poziomu przeglądarki. Pojawia się tylko wtedy, gdy spełnione są wszystkie te warunki:
+Przycisk **Wgraj aktualizację** aktualizuje kopię Git z poziomu przeglądarki. Pojawia się tylko wtedy, gdy spełnione są wszystkie te warunki:
 
 - Instalacja jest kopią Git. Kontenery i inne instalacje nie mogą wgrywać aktualizacji w ten sposób.
 - Gałąź to `main`, `master` lub `staging` albo kopia repozytorium jest odłączona (detached). Kopia na każdej innej gałęzi liczy się jako deweloperska kopia repozytorium i Marinara odmawia.
@@ -172,9 +172,9 @@ Wgrywanie aktualizacji z innego urządzenia jest domyślnie wyłączone. Wymaga 
 - `ADMIN_SECRET` ustawiony w pliku `.env` serwera. To drugie hasło do ryzykownych działań.
 - Ten sam sekret zapisany na twoim urządzeniu w **Ustawienia → Zaawansowane → Bezpieczeństwo**.
 
-Kliknij **Apply Update**. Gdy serwer pobiera kod, doinstalowuje zależności, przebudowuje aplikację i się wyłącza, przycisk pokazuje **Updating…**. Potem pojawia się komunikat "Update applied successfully. Please relaunch the app to use the new version." Uruchom aplikację Marinara ponownie, żeby dokończyć.
+Kliknij **Wgraj aktualizację**. Gdy serwer pobiera kod, doinstalowuje zależności, przebudowuje aplikację i się wyłącza, przycisk pokazuje **Updating…**. Potem pojawia się komunikat "Update applied successfully. Please relaunch the app to use the new version." Uruchom aplikację Marinara ponownie, żeby dokończyć.
 
-Jeśli to nie zadziałało: gdy przycisku **Apply Update** brakuje, Marinara pokazuje dlaczego.
+Jeśli to nie zadziałało: gdy przycisku **Wgraj aktualizację** brakuje, Marinara pokazuje dlaczego.
 
 - Instalacje w kontenerze pokazują tag obrazu oraz polecenie `docker compose pull && docker compose up -d` do uruchomienia na hoście.
 - Kopie Git z wyłączonym wgrywaniem aktualizacji pokazują ręczne polecenie, które można skopiować.
@@ -182,7 +182,7 @@ Jeśli to nie zadziałało: gdy przycisku **Apply Update** brakuje, Marinara pok
 
 ## Odświeżenie aplikacji w przeglądarce
 
-Przycisk **Refresh App** (odświeżenie aplikacji) znajduje się w tej samej sekcji **Updates**. Nie aktualizuje serwera. Usuwa service workera (mały skrypt, dzięki któremu przeglądarka szybko wczytuje aplikację) i czyści pamięć podręczną przeglądarki, a potem przeładowuje stronę. Czaty i ustawienia zostają.
+Przycisk **Odśwież aplikację** znajduje się w tej samej sekcji **Updates**. Nie aktualizuje serwera. Usuwa service workera (mały skrypt, dzięki któremu przeglądarka szybko wczytuje aplikację) i czyści pamięć podręczną przeglądarki, a potem przeładowuje stronę. Czaty i ustawienia zostają.
 
 Użyj go, gdy aplikacja wygląda na starą albo pokazuje pustą stronę, choć serwer jest już zaktualizowany. Na czas pracy przycisk pokazuje **Refreshing…**.
 
@@ -204,7 +204,7 @@ Powyższe kroki są takie same. Kilka zmian dotyczy serwera, z którego korzysta
 - **Odwrotne proxy albo tunel na tym samym komputerze.** Goście, których nginx, Caddy, Cloudflare Tunnel, Tailscale Serve lub ngrok przekazują do aplikacji Marinara, liczą się teraz jako zdalni. Bez logowania widzą stronę konfiguracji, a kopie zapasowe i inne chronione działania wymagają sekretu administratora. Zobacz [Odwrotne proxy i tunele na tym samym komputerze](REMOTE_ACCESS.md#reverse-proxies-and-tunnels-on-the-same-computer).
 - **Pominięcie logowania w Tailscale.** Bezpośrednie połączenia z adresem Tailscale tego komputera nadal pomijają logowanie. Pozostałe połączenia z `100.64.0.0/10` już go nie pomijają, a odwiedzający przez Tailscale Serve i Funnel muszą się zalogować. Zobacz [Pominięcie dla sieci Tailscale i kontenerów Docker](REMOTE_ACCESS.md#tailscale-and-docker-bypass).
 - **Docker z hasłem albo listą dozwolonych adresów.** Gdy ustawiono logowanie (logowanie w aplikacji albo Basic Auth), o logowanie prosi teraz także przeglądarka na komputerze-hoście. To samo dzieje się przy `TRUSTED_AUTH_PROXY`, chyba że łączy się właśnie to proxy. Przy samym `IP_ALLOWLIST` przeglądarka na hoście jest odrzucana, chyba że dopiszesz do listy bramę kontenera, więc użyj logowania. Zobacz [Pominięcie dla sieci Tailscale i kontenerów Docker](REMOTE_ACCESS.md#tailscale-and-docker-bypass).
-- **Czaty i profile przeniesione do innej instalacji.** Zapis czatu, konfiguracja czatu ani pełny profil nie przenoszą już do innej instalacji wartości **Discord Mirror**, **DeepLX URL** (adres DeepLX), **DeepL API Key** (klucz API DeepL) ani **Intiface URL** (adres Intiface). Wpisz je tam ponownie. Twoje własne konfiguracje czatu oraz pełny profil przywrócony w tej samej instalacji je zachowują.
+- **Czaty i profile przeniesione do innej instalacji.** Zapis czatu, konfiguracja czatu ani pełny profil nie przenoszą już do innej instalacji wartości **Lustro Discord**, **DeepLX URL** (adres DeepLX), **Klucz API DeepL** ani **Intiface URL** (adres Intiface). Wpisz je tam ponownie. Twoje własne konfiguracje czatu oraz pełny profil przywrócony w tej samej instalacji je zachowują.
 - **Zablokowany dostęp po aktualizacji?** Zobacz [Zablokowany dostęp po aktualizacji](REMOTE_ACCESS.md#locked-out-after-updating).
 
 </details>
@@ -230,7 +230,7 @@ W przypadku starszych danych, które wersja 2.5.0 potrafi otworzyć, nie zna ona
 Większość niepowodzeń bierze się ze starej wersji środowiska Node.js, niepełnego pobierania albo nieaktualnej pamięci podręcznej przeglądarki.
 
 - Jeśli program uruchamiający zgłasza, że Node.js jest za stary, zainstaluj Node.js 24 LTS i uruchom aplikację ponownie.
-- Jeśli aplikacja wygląda na zepsutą po aktualizacji serwera, kliknij **Refresh App**.
+- Jeśli aplikacja wygląda na zepsutą po aktualizacji serwera, kliknij **Odśwież aplikację**.
 - Jeśli kopia Git nie potrafi zaktualizować się czysto, użyj poleceń [ręcznej aktualizacji](#manual-update-git-copy-no-launcher).
 
 Komunikaty błędów i rozwiązania znajdziesz w przewodniku [Rozwiązywanie problemów w aplikacji Marinara Engine](TROUBLESHOOTING.md).

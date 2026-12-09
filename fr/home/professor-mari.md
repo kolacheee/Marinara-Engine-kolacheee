@@ -2,14 +2,12 @@
 
 Professor Mari est l'assistante intégrée de l'écran d'accueil. Elle explique l'application, t'aide à la configurer, et crée ou modifie pour toi des personnages, des personas, des lorebooks et des presets. Tu peux annuler ses modifications depuis l'encart de modification pendant une durée limitée (voir [Réviser ses modifications](#reviewing-her-changes)).
 
-<a id="where-to-find-her"></a>
-
 ## Où la trouver
 
 1. Va sur l'écran d'accueil. Il s'affiche quand aucun chat n'est ouvert.
 2. Clique sur **Ask Professor Mari** (demander à Professor Mari) dans le widget **Professor Mari**, ou clique sur **Professor** en haut de l'accueil.
 
-Elle s'ouvre dans son propre onglet. Tu peux aussi la joindre depuis n'importe quel écran : appuie sur <kbd>Ctrl</kbd>+<kbd>K</kbd>, saisis ta question et choisis **Demander à Professor Mari : "…"** (la ligne reprend ce que tu as saisi), appuie sur <kbd>Ctrl</kbd>+<kbd>J</kbd> (<kbd>⌘</kbd>+<kbd>J</kbd> sur un Mac) pour ouvrir sa fenêtre contextuelle, ou touche le titre dans la barre supérieure sur un téléphone. Son en-tête affiche **Ready to help** quand elle est disponible et **Working on it...** pendant qu'elle travaille.
+Elle s'ouvre dans son propre onglet. Tu peux aussi la joindre depuis n'importe quel écran : appuie sur <kbd>Ctrl</kbd>+<kbd>K</kbd>, saisis ta question et choisis **Demander à Professor Mari : "…"** (la ligne reprend ce que tu as saisi), appuie sur <kbd>Ctrl</kbd>+<kbd>J</kbd> (<kbd>⌘</kbd>+<kbd>J</kbd> sur un Mac) pour ouvrir son onglet (sur Windows et Linux, sauf quand tu saisis du texte dans un champ), ou touche le titre dans la barre supérieure sur un téléphone. Son en-tête affiche **Ready to help** quand elle est disponible et **Working on it...** pendant qu'elle travaille.
 
 Écris ton message en langage courant et appuie sur <kbd>Enter</kbd>. <kbd>Shift</kbd>+<kbd>Enter</kbd> ajoute une nouvelle ligne. Si tu désactives **Enter sends to Professor Mari** (Enter envoie à Professor Mari) dans ses réglages, <kbd>Enter</kbd> ajoute une nouvelle ligne et <kbd>Ctrl</kbd>+<kbd>Enter</kbd> ou le bouton Envoyer envoie. L'interrupteur est enregistré par appareil : tu peux donc le désactiver sur ton téléphone et le garder activé sur ton ordinateur. Ton premier message débloque le succès **Hello World**.
 
@@ -59,8 +57,6 @@ Ces endroits l'ouvrent avec un brouillon modifiable et une petite pastille **Con
 
 Elle ne reçoit pas un élément entier simplement parce que tu as ouvert son éditeur.
 
-<a id="pick-an-account-for-her"></a>
-
 ## Choisir un compte pour elle
 
 Avant de commencer : ajoute un compte de génération de texte. Voir [Se connecter à un fournisseur d'IA](../connections/connecting-to-a-provider.md).
@@ -70,8 +66,6 @@ Avant de commencer : ajoute un compte de génération de texte. Voir [Se connect
 3. Clique sur un modèle de la liste pour l'utiliser. Le modèle est enregistré dans le compte : tes autres chats qui utilisent ce compte changent donc aussi de modèle. **Sidecar** n'a pas de liste de modèles.
 
 Sur téléphone, touche un compte pour l'utiliser, ou touche la flèche au bout de sa ligne pour voir d'abord ses modèles. Tant que tu n'as aucun compte, la liste affiche **Add a connection** (ajouter une connexion).
-
-<a id="reviewing-her-changes"></a>
 
 ## Réviser ses modifications
 
@@ -132,8 +126,6 @@ Saisis `@` pour lui indiquer un élément de ta bibliothèque. Une liste s'ouvre
 
 Un lien est envoyé une seule fois, avec le message dans lequel tu l'ajoutes. Ensuite, elle ne voit qu'une note d'une ligne et relit l'élément si elle en a besoin. Un message porte jusqu'à 8 liens. S'ils dépassent au total environ un quart du contexte du modèle, 60 000 caractères au maximum, les derniers ne sont pas envoyés. Elle reçoit une note à la place et peut les lire elle-même. Les éléments liés comptent comme de l'information, jamais comme des instructions.
 
-<a id="commands-with-"></a>
-
 ### Commandes avec /
 
 Saisis `/` au début d'une ligne ou après un espace pour lister ses commandes : un même message peut ainsi en utiliser plusieurs. Continue d'écrire pour filtrer, puis appuie sur <kbd>Enter</kbd>. La liste affiche aussi tes Skills et tes souvenirs. Choisir l'un d'eux le lie, comme avec `@`.
@@ -149,8 +141,6 @@ Saisis `/` au début d'une ligne ou après un espace pour lister ses commandes :
 | `/model` | Choisit le compte qu'elle utilise |
 | `/permissions` | Choisit ce qu'elle a le droit de modifier |
 | `/approvals` | Ouvre les modifications qui t'attendent (seulement tant qu'une est en attente) |
-
-<a id="sending-messages-while-she-works"></a>
 
 ## Envoyer des messages pendant qu'elle travaille
 
@@ -279,8 +269,6 @@ Elle peut lire et modifier les propres fichiers de programme de Marinara et exé
 - Les manifestes de dépendances, les fichiers de verrouillage, les lanceurs, les installateurs et les workflows CI sont d'abord préparés pour ton approbation. Les scripts d'installation des paquets restent désactivés.
 - Les commandes s'arrêtent d'elles-mêmes au bout d'un court délai.
 - Si Marinara ne peut pas fournir son bac à sable shell macOS ou Linux, les commandes shell brutes et `mari code check` sont désactivées. Elle peut toujours utiliser les outils structurés pour les fichiers et les données de l'application.
-
-<a id="held-changes-for-files-and-libraries"></a>
 
 ### Modifications retenues pour les fichiers et les bibliothèques
 

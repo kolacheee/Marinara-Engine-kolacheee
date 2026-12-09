@@ -15,7 +15,7 @@ Wählst du ein Modell für die Aufgabe **Stimme (Text to Speech)**, schaltest du
 
 1. Öffne **Bibliothek → Verbindungen** und klick unter **Hauptmodell** auf **Aufgaben ›**. Klick auf der Seite **Aufgaben** auf **Stimme (Text to Speech)**. Das Fenster **Modell für Stimme (Text to Speech)** öffnet sich.
 2. Wähle ein Sprachmodell aus einem deiner Konten oder eine Sprach-Engine auf diesem Gerät wie **Lokales PocketTTS**. Die Aufgabe **Stimme (Text to Speech)** zeigt deine Auswahl.
-3. Noch kein Sprachkonto? Klick unten im Fenster auf **Konto hinzufügen** oder auf der Seite Verbindungen auf **Neue Verbindung** und öffne den Tab **Stimme**.
+3. Noch kein Sprachkonto? Klick unten im Fenster auf **Neue Verbindung** oder auf der Seite Verbindungen auf **Neue Verbindung** und öffne den Tab **Stimme**.
 4. Um Text to Speech auszuschalten, klick erneut auf **Stimme (Text to Speech)** und wähle **Turn voice off**. Solange es aus ist, wird nichts vorgelesen.
 
 Ein Sprachdienst ist der Dienst, der das Audio erzeugt. Marinara unterstützt diese:
@@ -44,7 +44,7 @@ Wird das gewählte Konto gelöscht oder lässt es sich nicht verwenden, zeigt di
 
 ## Adresse, Key und Modell festlegen
 
-Das Fenster **Konto hinzufügen** fragt nur nach dem Key oder der Adresse. Um sie später zu ändern, klick unter **Verbindungen** beim Konto auf **⋯** und dann auf **Konto bearbeiten**. Überspring diesen Abschnitt, wenn du ein Audio-Konto gewählt hast. Das Konto liefert diese Angaben.
+Das Fenster **Neue Verbindung** fragt nur nach dem Key oder der Adresse. Um sie später zu ändern, klick unter **Verbindungen** beim Konto auf **⋯** und dann auf **Konto bearbeiten**. Überspring diesen Abschnitt, wenn du ein Audio-Konto gewählt hast. Das Konto liefert diese Angaben.
 
 1. Prüf **Adresse**. Jeder Dienst trägt einen Standard ein (Tabelle unten). Ändere ihn nur für einen Proxy oder einen Server, den du selbst betreibst. Bei **OpenAI-kompatibel** kann die Adresse die `/v1`-Adresse des Servers oder seine vollständige Sprach-URL sein, die auf `/audio/speech` endet.
 2. Füge deinen Key in **API key** ein. Soll ein vorhandener Key bleiben, lass die maskierten Punkte stehen. Zum Entfernen leerst du das Feld.

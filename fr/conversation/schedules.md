@@ -16,14 +16,14 @@ Aller à : [Activer les emplois du temps](#turn-on-schedules) si tu veux seuleme
 **Avant de commencer :** ouvre un chat Conversation. Les nouveaux chats démarrent avec cette option activée (voir [Mode Conversation : premiers pas](getting-started.md)).
 
 1. Ouvre **Réglages du chat** dans le chat.
-2. Trouve la section **Autonomous Messaging** (messages autonomes).
-3. Active **Autonomous Messages**.
+2. Trouve la section **Messagerie autonome** (messages autonomes).
+3. Active **Messages autonomes**.
 
 Si ça n'a pas marché : les personnages restent silencieux tant que ta présence est **Do Not Disturb** (voir [Ton statut de présence](getting-started.md#your-presence-status)).
 
 ### Définir la limite de check-ins
 
-Dans **Réglages du chat → Messages autonomes**, **Plafond de prises de contact du chat** limite le nombre de prises de contact que les personnages peuvent envoyer par jour dans ce chat.
+Dans **Réglages du chat → Messagerie autonome**, **Plafond de prises de contact du chat** limite le nombre de prises de contact que les personnages peuvent envoyer par jour dans ce chat.
 
 - **Default chat ceiling (talkativeness-based)** prend la limite de la sociabilité de chaque personnage (tableau ci-dessous).
 - **Numeric value** affiche un champ numérique. Saisis un nombre entier de 1 ou plus. Les nombres élevés peuvent signifier beaucoup de requêtes au modèle et de notifications.
@@ -44,9 +44,9 @@ Un personnage peut aussi avoir sa propre **Daily safety limit** (définie dans s
 
 ## Activer les emplois du temps
 
-**Avant de commencer :** active **Autonomous Messages**.
+**Avant de commencer :** active **Messages autonomes**.
 
-1. Dans **Réglages du chat → Messages autonomes**, active **Emplois du temps**. (Sur la page de configuration d'un nouveau chat, sous **Plus d'options**, la même option s'appelle **Générer les emplois du temps**.) Les emplois du temps existants apparaissent tout de suite.
+1. Dans **Réglages du chat → Messagerie autonome**, active **Emplois du temps**. Les emplois du temps existants apparaissent tout de suite.
 2. Choisis ton fuseau horaire dans le champ en dessous.
 3. Clique sur **Generate** pour créer des emplois du temps pour les personnages qui n'en ont pas. Le bouton affiche **Regenerate** une fois que des emplois du temps existent.
 4. Attends la fin. Une liste **Edit schedules** apparaît alors, avec une ligne par personnage. Une ligne indique combien de jours sont remplis (par exemple **3 days scheduled**) ou **Create schedule**. La liste s'affiche seulement une fois que des emplois du temps existent.

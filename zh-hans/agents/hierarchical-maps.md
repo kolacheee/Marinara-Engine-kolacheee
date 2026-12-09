@@ -354,7 +354,7 @@ Game 里可以同时存在两套地图系统：
 
 ## 自定义自动配图提示词
 
-打开 **Settings → Media → Prompt Overrides**(设置 → 媒体 → 提示词覆盖)，选择 **Maps location artwork**。这是 Maps 预览和生成自动地点配图时使用的全局模板。变量写作 `${variableName}` 的形式，可以从编辑器里插入。
+打开 **资料库 → 聊天方案 → 图片设置 → 提示词**，选择 **Maps location artwork**。这是 Maps 预览和生成自动地点配图时使用的全局模板。变量写作 `${variableName}` 的形式，可以从编辑器里插入。
 
 | 变量 | 含义 |
 | --------------------------------------------------- | ---------------------------------------------------------- |
@@ -508,7 +508,7 @@ World Maps 用到世界设定的地方有两处：
 
 ### 自动配图提示词里带上了不想要的内容
 
-- 总是出现 Game 题材：打开 **Settings → Media → Prompt Overrides → Maps location artwork**，删掉 `${genreLine}` 并保存。
+- 总是出现 Game 题材：打开 **设置 → 媒体 → 提示词覆盖 → Maps location artwork**，删掉 `${genreLine}` 并保存。
 - 战役画风该关的时候却出现了：检查 **Chat settings → Illustrator → Use campaign art style**。关闭时，`${campaignArtStyle}` 和 `${campaignArtStyleLine}` 为空。
 - 每张子地点图里都冒出父级地标：除非确有必要，模板里别用 `${parentLocationDescription}` 和 `${locationPath}`。
 - 负向提示词里有意料之外的文字：确认之前先修改负向字段，然后检查全局负向图像设置。Maps 模板只负责拼正向提示词。

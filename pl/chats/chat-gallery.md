@@ -10,7 +10,7 @@ Galeria czatu należy do tego czatu. Obrazy, które chcesz zachować dla postaci
 
 Na górze sekcji przyciski działań pojawiają się tylko wtedy, gdy dana funkcja jest dostępna w czacie:
 
-- **Ilustruj**: uruchamia agenta Illustrator, aby jednorazowo wygenerować obraz sceny. Zobacz [Agent Illustrator](../media/illustrator-agent.md).
+- **Ilustruj**: uruchamia agenta Illustrator, aby jednorazowo wygenerować obraz sceny. Zobacz [Agent Illustrator](../media/illustrator-agent.md). W czatach Roleplay i Game przyciski **Ilustruj** i **Tło** pozostają wyszarzone, dopóki agent Illustrator nie jest zainstalowany; **Pobierz agenta Illustrator** pod nimi otwiera jego stronę w panelu **Agenci**.
 - **Selfie**: generuje selfie postaci w trybie Conversation.
 - **Tło**: maluje i ustawia tło bieżącej sceny. Zobacz [Tła tworzone przez agenta Illustrator](../media/scene-backgrounds.md#paint-a-background-now).
 - **Wideo**: tworzy wideo sceny na podstawie najnowszej ilustracji. W trybie Conversation zamiast tego wysyła wiadomość wideo od postaci; zobacz [Wiadomości wideo](../conversation/selfies.md#video-messages).

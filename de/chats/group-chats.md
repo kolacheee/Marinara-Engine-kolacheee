@@ -9,7 +9,7 @@ Eine eigene Schaltfläche „Gruppenchat“ gibt es nicht. Ein Chat wird zum Gru
 1. Starte einen neuen Chat im gewünschten Modus: über **Conversation** oder **Roleplay** auf der Startseite oder über **Neu** in der Liste **Chats**.
 2. Die Einrichtungsseite öffnet sich. Öffne unter **Wer** das Charakterfeld (**Chatpartner** in Conversation, **Charaktere** in Roleplay), such einen Charakter und klick ihn an, um ihn hinzuzufügen.
 3. Füg einen zweiten Charakter auf dieselbe Weise hinzu und klick dann auf **Fertig**.
-4. Klick auf **Chat beginnen** oder **Roleplay starten**, um den Chat zu öffnen.
+4. Klick auf **Start**, um den Chat zu öffnen.
 
 Die Beschriftung über der Auswahl ändert sich. In Conversation steht dort **Group Chat** mit der Mitgliederzahl. In Roleplay steht dort **Characters** mit der Anzahl. Benennst du den Chat nicht um, benennt Marinara ihn nach den Charakteren, zum Beispiel „Alice, Bob, Carol“.
 
@@ -35,14 +35,14 @@ Ein deaktivierter Charakter bleibt in der Liste, wird aber bei jeder Antwort aus
 
 ## Festlegen, wer spricht
 
-Öffne **Chat-Einstellungen → Group Chat**. Der Abschnitt erscheint nur, wenn der Chat zwei oder mehr Charaktere hat. Beide Modi nutzen denselben Schalter **Mode** (Modus).
+Öffne **Chat-Einstellungen → Gruppenchat**. Der Abschnitt erscheint nur, wenn der Chat zwei oder mehr Charaktere hat. Beide Modi nutzen denselben Schalter **Mode** (Modus).
 
 - Eine Antwort spricht für alle Charaktere. In Roleplay heißt das **Merged (Narrator)**, in Conversation **Grouped**. Das ist der Standard. In Roleplay ist der Erzähler eine Erzählstimme, die die Szene beschreibt, und er ist Teil derselben Antwort.
 - **Individual** gibt jedem Charakter eine eigene Antwort.
 
 Ein Wechsel des Modus betrifft nur die danach geschriebenen Antworten. Eine als **Erzähler** geschriebene Antwort behält diese Beschriftung und ihre Avatare, und die Antwort eines einzelnen Charakters behält dessen Namen.
 
-In Conversation zeigt der Wechsel zu **Individual** eine Warnung: **Individual replies can use many tokens**. Jeder antwortende Charakter nutzt eine eigene Modellanfrage, und große Gruppen mit Autonomous Messaging verbrauchen schnell Tokens.
+In Conversation zeigt der Wechsel zu **Individual** eine Warnung: **Individual replies can use many tokens**. Jeder antwortende Charakter nutzt eine eigene Modellanfrage, und große Gruppen mit autonomen Nachrichten verbrauchen schnell Tokens.
 
 ### Automate active characters (Roleplay, nur bei Merged)
 
@@ -87,27 +87,27 @@ In Roleplay im Modus Individual sendet jeder Charakterzug nur die eigene Charakt
 
 In Conversation im Modus Individual lässt jeder Zug außerdem Text weg, der als Text eines anderen Charakters gekennzeichnet ist, etwa einen Lorebook-Eintrag in `<Bob>`-Tags, sowie Kopien des Kartentextes eines anderen Charakters.
 
-### Scenario Override (Roleplay)
+### Szenario überschreiben (Roleplay)
 
-**Scenario Override** (Szenario überschreiben) gibt der ganzen Gruppe ein gemeinsames Szenario. Text im Feld ersetzt im Prompt das eigene Szenario jedes Charakters. Ein leeres Feld lässt jedes Szenario, wie es ist. Einen Schalter gibt es nicht. Um in einem größeren Fenster zu bearbeiten, klick auf das Symbol zum Aufklappen (**Expand editor**, mit dem Titel **Group Scenario Override**). Dieser Text bleibt bei einem einzelnen Chat und wird nicht in Chat-Setups übernommen.
+**Szenario überschreiben** gibt der ganzen Gruppe ein gemeinsames Szenario. Text im Feld ersetzt im Prompt das eigene Szenario jedes Charakters. Ein leeres Feld lässt jedes Szenario, wie es ist. Einen Schalter gibt es nicht. Um in einem größeren Fenster zu bearbeiten, klick auf das Symbol zum Aufklappen (**Expand editor**, mit dem Titel **Gruppen-Szenario überschreiben**). Dieser Text bleibt bei einem einzelnen Chat und wird nicht in Chat-Setups übernommen.
 
-### Character Exchanges (Conversation)
+### Austausch zwischen Charakteren (Conversation)
 
-Schalte **Character Exchanges** (Charaktere untereinander) unter **Chat-Einstellungen → Autonomous Messaging** ein, damit Charaktere miteinander reden, während du weg bist. Die Option ist standardmäßig aus und erscheint nur in einem Gruppenchat. Sie läuft nur, solange Marinara in deinem Browser geöffnet ist, und teilt sich das tägliche Nachrichtenlimit der autonomen Nachrichten. Sie funktioniert mit und ohne Charakter-Zeitpläne. In einer Gruppe im Modus **Individual** verbrauchen Wortwechsel und Antworten auf eine `@mention` nie die letzte Meldung, die der Gruppe an einem Tag zusteht.
+Schalte **Austausch zwischen Charakteren** unter **Chat-Einstellungen → Autonome Nachrichten** ein, damit Charaktere miteinander reden, während du weg bist. Die Option ist standardmäßig aus und erscheint nur in einem Gruppenchat. Sie läuft nur, solange Marinara in deinem Browser geöffnet ist, und teilt sich das tägliche Nachrichtenlimit der autonomen Nachrichten. Sie funktioniert mit und ohne Charakter-Zeitpläne. In einer Gruppe im Modus **Individual** verbrauchen Wortwechsel und Antworten auf eine `@mention` nie die letzte Meldung, die der Gruppe an einem Tag zusteht.
 
 ## Einstellungen und Standardwerte
 
 | Einstellung | Wo | Standard |
 | --- | --- | --- |
-| **Mode** | Abschnitt Group Chat | **Merged (Narrator)** in Roleplay, **Grouped** in Conversation |
+| **Mode** | Abschnitt Gruppenchat | **Merged (Narrator)** in Roleplay, **Grouped** in Conversation |
 | **Dialoge einfärben** | Roleplay, Merged | Aus |
 | **Automate active characters** | Roleplay, Merged | Aus |
 | **Antwortreihenfolge** | Individual | Sequential |
 | **Zug zum Prompt hinzufügen** | Individual | An |
 | **Namenspräfix im Verlauf** | Roleplay, Individual | Aus |
 | **Öffentliche Zusammenfassungen der anderen** | Roleplay, Individual | Aus |
-| **Scenario Override** | Roleplay | Leer |
-| **Character Exchanges** | Conversation, Autonomous Messaging | Aus |
+| **Szenario überschreiben** | Roleplay | Leer |
+| **Austausch zwischen Charakteren** | Conversation, Autonome Nachrichten | Aus |
 
 Chat-Setups speichern diese Einstellungen, außer **Szenario überschreiben** und den Anheftungen der Automatik. Siehe [Chat-Setups](settings-profiles.md).
 

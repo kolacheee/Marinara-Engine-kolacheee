@@ -11,7 +11,7 @@ API 密钥是服务给你的一串秘密代码，Marinara 靠它使用你的账�
 3. 把密钥粘贴到 **API key**(API 密钥) 输入框。免费服务和本地服务不需要密钥。如果是你自己运行的服务器，就填好地址字段。
 4. 点击 **Connect**(连接)。Marinara 会测试这个账号。
 5. 从列表里选一个图像模型，或者输入模型 ID。这就是你的图像模型，它会显示在 **Connections** 面板里这个账号的下方。
-6. 打开这个图像模型，点击 **Test image**(测试图像)。Marinara 会生成一张小尺寸的测试图。
+6. 打开这个图像模型，点击 **Test image**(测试图像)。Marinara 会生成一张 1024 × 1024 的测试图，和其他图片一样会消耗额度。
 7. 在第 5 步勾选 **图片**，也会设置 **图片** 任务。之后要更改，在 **连接** 页点击 **主模型** 下的 **任务 ›**，再点击 **图片**。
 
 要给某个账号再添加一个图像模型，打开它的 **⋯** 菜单，点击 **Add image model**(添加图像模型)。窗口的完整说明见[连接 AI 服务商](../connections/connecting-to-a-provider.md)。
@@ -22,9 +22,11 @@ API 密钥是服务给你的一串秘密代码，Marinara 靠它使用你的账�
 
 把某个图像模型设为 **Images** 这项工作之后，就可以在聊天里要图了。
 
-1. 把 Illustrator 智能体添加到一个 Roleplay(角色扮演) 聊天里。见 [Illustrator 智能体](illustrator-agent.md)。
-2. 打开 **聊天设置**，展开 **Gallery**(图库)，点击 **Illustrate**(生成插图)。
+1. 安装 Illustrator 智能体：打开**资料库 → 智能体**，在**可用**下找到**插画师**，点击**获取**。见 [Illustrator 智能体](illustrator-agent.md)。
+2. 打开一个 Roleplay(角色扮演) 聊天，再打开**聊天设置**，展开**图库**，点击**绘制插图**。使用这个功能不需要把 Illustrator 添加到聊天里。
 3. 等 **Generating...** 结束。图片会出现在 Gallery 里。
+
+安装 Illustrator 之前，图库中的**绘制插图**和**背景**会变灰，并显示：“绘制插图”和“背景”需要插画师智能体。点击这里的**获取插画师**，就会在**智能体**中打开它。
 
 在 Roleplay 聊天里，也可以用 `/illustrate` 命令。见[斜杠命令](../chats/slash-commands.md)。
 
@@ -37,7 +39,8 @@ API 密钥是服务给你的一串秘密代码，Marinara 靠它使用你的账�
 | 服务 | API 密钥 | 运行位置 |
 | --- | --- | --- |
 | OpenAI (DALL-E) | 需要 | 云端 |
-| ChatGPT (Codex login) | 不需要，改用 `codex login` 登录 | 云端 |
+| OpenAI (ChatGPT) | 不需要，改用 `codex login` 登录 | 云端 |
+| Google Gemini | 需要 | 云端 |
 | Stability AI | 需要 | 云端 |
 | Together AI | 需要 | 云端 |
 | Arli AI | 需要 | 云端 |
@@ -50,6 +53,7 @@ API 密钥是服务给你的一串秘密代码，Marinara 靠它使用你的账�
 | fal.ai | 需要 | 云端 |
 | SpicyAPI | 需要 | 云端 |
 | NanoGPT | 需要 | 云端 |
+| LinkAPI | 需要 | 云端 |
 | Block Entropy | 需要 | 云端 |
 | RunPod Serverless (ComfyUI) | 需要 | 云端 |
 | Pollinations | 不需要 | 免费云端 |
@@ -62,11 +66,13 @@ API 密钥是服务给你的一串秘密代码，Marinara 靠它使用你的账�
 简单服务的说明：
 
 - **OpenAI (DALL-E)**：提供 DALL-E 和 GPT Image 系列模型。只有 GPT Image 2.6 能生成循环播放的 GIF。见 [GPT Image 2.6](#gpt-image-26)。
+- **Google Gemini**：使用与 Gemini 聊天相同的 Google 账号，由它的图像模型（例如 `gemini-3.1-flash-image`）生成图片。
 - **Stability AI**：Stable Diffusion 和 Stable Image 系列模型。
 - **Together AI**：FLUX 以及其他开源图像模型。
 - **OpenRouter Images**：通过 OpenRouter 的聊天接口调用图像模型，所以具体能用哪些模型因账号而异。
 - **xAI / Grok Imagine**：使用 Grok Imagine。
 - **NanoGPT**：一个聚合平台，所以要用它的模型列表。 Marinara 按 NanoGPT 列出的模型尺寸发送，例如以 `1.5k` 配宽高比替代 `1344x768`，参考图也不超过模型上限。模型拒绝负面提示词时，移除后生成并记录服务器警告。
+- **LinkAPI**：有自己的密钥的网关，和其他服务一样，在**图像**选项卡中设置。使用 LinkAPI 列表中的模型 ID。
 - **Pollinations**：想试试图像生成，这是最快的办法。不需要账号。
 - **Stable Horde**：一个众包算力网络。申请一个免费密钥能获得更高的排队优先级。
 - **SD Web UI** 和 **Draw Things**：启动软件时要开启它的应用接口。Marinara 把 Draw Things 当作 AUTOMATIC1111 服务器来对待（这个应用运行在 macOS 或 iOS 上）。
@@ -94,18 +100,18 @@ GPT Image 2.6 还能生成一小段循环播放的 GIF。只有在某个功能�
 | 发送的图片 | 无。GIF 只根据提示词绘制 |
 | 透明背景 | 不支持 |
 
-OpenAI 允许更多帧，但没有公布一个 GIF 最多可以有多少像素，所以 Marinara 把 GIF 控制在最多 12 帧，每帧尺寸也较小。**ChatGPT (Codex login)**、**OpenRouter Images**、**NanoGPT**、ToAPIs 和其他服务都不能生成 GIF。Marinara 会在发出任何内容之前就拒绝这些请求，所以你不用付任何费用。**OpenAI-compatible**(OpenAI 兼容) 账号则按 OpenAI 的方式尝试。
+OpenAI 允许更多帧，但没有公布一个 GIF 最多可以有多少像素，所以 Marinara 把 GIF 控制在最多 12 帧，每帧尺寸也较小。**OpenAI (ChatGPT)**、**OpenRouter Images**、**NanoGPT**、ToAPIs 和其他服务都不能生成 GIF。Marinara 会在发出任何内容之前就拒绝这些请求，所以你不用付任何费用。**OpenAI-compatible**(OpenAI 兼容) 账号则按 OpenAI 的方式尝试。
 
 生成失败的 GIF 绝不会换成静态图。如果服务返回的是静态图，这次请求就失败。只有当 **Images** 这项工作的 **If it fails**(失败时) 模型能生成 GIF 时，才会转而尝试它。
 
 > **警告：** OpenAI 没有公布 GIF 的价格。预计一个 GIF 的费用相当于好几张图片，而服务改为返回的静态图同样会计费。
 
-### ChatGPT (Codex login)
+### OpenAI (ChatGPT)
 
 这个服务用 ChatGPT 套餐代替 API 密钥，所以生成图像不需要 OpenAI API 额度。
 
 1. 在运行 Marinara 的那台电脑上安装 Codex CLI，然后运行一次 `codex login`。这和 ChatGPT 聊天账号用的是同一套登录。见 [Claude、ChatGPT 和 Grok 订阅连接](../connections/subscription-clis.md#openai-chatgpt)。
-2. 选择这个服务。不需要填写密钥或地址。Marinara 会自动填入模型 `gpt-image-2`，也就是 Codex 生成图像所用的模型。
+2. 在**新建连接**中打开**图像**选项卡，选择 **OpenAI (ChatGPT)**。不需要填写密钥或地址。在**在 … 中找到，可用于：**下，**图像**一行会自动填入模型 `gpt-image-2`，也就是 Codex 生成图像所用的模型。
 
 **Test provider** 只检查 Marinara 能否读到你的 Codex 登录信息。**Test image** 会实际生成一张图像，并计入 ChatGPT 的图像用量上限。即使填的是 GPT Image 2.6 的模型 ID，这个服务也不能生成 GIF。带参考图时，Marinara 会发送图像编辑请求，最多附带 16 张参考图。ChatGPT 返回的像素尺寸可能不一样，所以 Marinara 还会在提示词里写明想要的宽高比。这个服务调用的是 Codex 所用的 ChatGPT 图像端点，而不是公开的 OpenAI API，所以 OpenAI 可能随时改动它，不会提前通知。
 
@@ -219,7 +225,7 @@ NovelAI 还有 **Background dataset for backgrounds**(为背景使用背景数�
 
 立绘、贴纸表和表情表使用透明背景时效果最好。每个图像模型都有一项 **Transparent backgrounds**(透明背景) 设置，用来指定它是否能生成透明背景图片：
 
-- **Automatic**(自动)（默认值）使用 Marinara 已知的模型信息。对于 OpenAI、OpenRouter 或 ChatGPT (Codex login) 上的 GPT Image 1、1.5、2.5 和 2.6，以及 NovelAI 自家服务上的 NovelAI V5(Full 或 Curated)，会显示 **Automatic (supported)**(自动（支持）)。其他模型（包括 GPT Image 2）则显示 **Automatic (not supported)**(自动（不支持）)。
+- **Automatic**(自动)（默认值）使用 Marinara 已知的模型信息。对于 OpenAI、OpenRouter 或 OpenAI (ChatGPT) 上的 GPT Image 1、1.5、2.5 和 2.6，以及 NovelAI 自家服务上的 NovelAI V5(Full 或 Curated)，会显示 **Automatic (supported)**(自动（支持）)。其他模型（包括 GPT Image 2）则显示 **Automatic (not supported)**(自动（不支持）)。
 - **Supported**(支持)：模型或工作流会返回真正带透明背景的图片，例如在保存前去除背景的 ComfyUI 工作流。
 - **Not supported**(不支持)：始终使用由 Marinara 去除的纯色背景，即使模型本来能生成更好的透明背景。
 
@@ -236,7 +242,7 @@ NovelAI 还有 **Background dataset for backgrounds**(为背景使用背景数�
 | 服务 | 参考图 |
 | --- | --- |
 | OpenAI (DALL-E) | 最多 16 张，仅限 GPT Image 模型。GIF 不能带参考图 |
-| ChatGPT (Codex login) | 最多 16 张 |
+| OpenAI (ChatGPT) | 最多 16 张 |
 | NovelAI | 最多 16 张，仅 V4.5 和 V5 |
 | xAI / Grok Imagine | 最多 3 张 |
 | NanoGPT | 最多 3 张，不超过模型上限；文生图模型无参考 |
@@ -258,7 +264,7 @@ NovelAI 精确参考支持 V4.5 和 V5，例如 `nai-diffusion-4-5-full`、`nai-
 
 ## 媒体生成请求排队
 
-**Queue media generation requests**(媒体生成请求排队) 开关位于 **Settings → Media → Generation Defaults**(设置 → 媒体 → 生成默认设置)。默认开启。
+**Queue media generation requests**(媒体生成请求排队) 开关位于 **Settings → Media → Generation defaults**(设置 → 媒体 → 生成默认设置)。默认开启。
 
 开启时，Marinara 用两条独立的队列：每个图像账号的图像任务一次只发一个，每个视频账号的视频任务也一次只发一个。同一个账号的图像和视频可以同时进行。所有会请求图像或视频的功能都适用：Illustrator、追踪器、命令、Gallery、Game 素材，以及 Slurp 等下载的智能体。地址和 API 密钥都相同的两个模型共用一条队列。不同的账号仍然可以同时工作。NovelAI 的任务之间还会稍作停顿；NovelAI 回复正忙时，Marinara 会等一会儿再重试两次。
 

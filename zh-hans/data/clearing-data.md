@@ -1,6 +1,6 @@
 # 清除或重置数据
 
-使用 **Delete Data**(删除数据) 永久删除部分或全部数据，入口在 **Settings → Data → Delete Data**(设置 → 数据 → 删除数据)。删除无法撤销。
+使用 **删除数据** 永久删除部分或全部数据，入口在 **设置 → 数据 → 删除数据**。删除无法撤销。
 
 如果只想删除一个聊天或一个角色，请改用它自己的删除按钮。参见[管理聊天](../chats/managing-chats.md)和[创建与编辑角色](../characters/creating-and-editing-characters.md)。
 
@@ -8,9 +8,9 @@
 
 ## 清除部分类别
 
-1. 打开 **Settings → Data**(设置 → 数据)，进入 **Delete Data**。
+1. 打开 **Settings → Data**(设置 → 数据)，进入 **删除数据**。
 2. 勾选你想删除的每个类别。**Select All**(全选) 会勾选所有复选框。全部勾选后，同一个按钮会变成 **Clear Selection**(取消全选)，并取消勾选这些复选框。
-3. 点击 **Clear Selected Data**(清除选中的数据)。在你勾选一个类别之前，该按钮一直处于禁用状态。
+3. 点击 **清除所选数据**。在你勾选一个类别之前，该按钮一直处于禁用状态。
 4. 阅读警告。它会显示你选中了多少个类别。
 5. 点击 **Confirm Delete**(确认删除)，或点击 **Cancel**(取消) 停止。确认之前，不会删除任何内容。
 
@@ -18,7 +18,7 @@
 
 ## 清除全部数据
 
-1. 在 **Delete Data** 中点击 **Clear All Data**(清除全部数据)。无需勾选任何复选框。
+1. 在 **删除数据** 中点击 **清除所有数据**。无需勾选任何复选框。
 2. 警告会询问：“Delete all supported data categories except Professor Mari? There is no undo.”
 3. 点击 **Confirm Delete**(确认删除)，或点击 **Cancel**(取消) 停止。
 
@@ -55,7 +55,7 @@
 
 ## Professor Mari 始终保留
 
-Professor Mari 是首页上的内置助手。**Delete Data** 从不删除她，即使使用 **Clear All Data** 也一样。
+Professor Mari 是首页上的内置助手。**删除数据** 从不删除她，即使使用 **清除所有数据** 也一样。
 
 ## 相关指南
 

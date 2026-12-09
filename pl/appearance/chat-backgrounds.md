@@ -112,9 +112,9 @@ Na miniaturze pojawia się etykieta **Default** (domyślne). Żeby to cofnąć, 
 
 ## Background Blur
 
-**Background Blur** rozmywa tło za czatem, dzięki czemu tekst czyta się łatwiej. Działa na tła we wszystkich trybach czatu.
+**Rozmycie tła** rozmywa tło za czatem, dzięki czemu tekst czyta się łatwiej. Działa na tła we wszystkich trybach czatu.
 
-1. Znajdź suwak **Background Blur** w sekcji **Backgrounds**.
+1. Znajdź suwak **Rozmycie tła** w sekcji **Backgrounds**.
 2. Przesuń go w zakresie od 0 do 24. Im wyższa wartość, tym mocniejsze rozmycie.
 
 Przy 0 wartość wyświetla się jako **Off**, a tła pozostają ostre. Domyślnie jest to 0.
@@ -125,7 +125,7 @@ Przy 0 wartość wyświetla się jako **Off**, a tła pozostają ostre. Domyśln
 | --- | --- |
 | Tło **Chat Background** wybrane dla czatu | Razem z tym czatem na serwerze. Towarzyszy czatowi na każdym urządzeniu. |
 | Foldery i przypisania do nich | Na serwerze, razem z biblioteką. |
-| Domyślne tło trybu Roleplay i **Background Blur** | Osobno na każdym urządzeniu. Nie synchronizują się między przeglądarkami ani urządzeniami. |
+| Domyślne tło trybu Roleplay i **Rozmycie tła** | Osobno na każdym urządzeniu. Nie synchronizują się między przeglądarkami ani urządzeniami. |
 
 Pełny model synchronizacji opisują [Ustawienia wyglądu](appearance-settings.md).
 

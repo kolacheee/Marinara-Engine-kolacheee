@@ -10,16 +10,12 @@ Avant de commencer : les Prompt Overrides ne comptent que pour les fonctionnalit
 
 ## Trouver les éditeurs
 
-1. Ouvre **Settings** (Paramètres).
-2. Clique sur l'onglet **Media** (médias). Tant que l'agent Illustrator n'est pas installé, cet onglet propose seulement de le télécharger.
-3. Descends jusqu'à **Prompt Overrides** ("Reusable image and video prompt templates").
+Les gabarits d'image et de vidéo se trouvent à deux endroits :
 
-Deux éditeurs s'y trouvent. Clique sur un titre pour le déplier.
-
-| Éditeur | Gabarits concernés |
+| Où | Gabarits concernés |
 | --- | --- |
-| **Video Generation Prompt Overrides** | Vidéos de scène de Game Mode et de la galerie, messages vidéo en mode Conversation, clips de personnage des appels en mode Conversation, portraits d'expression animés. |
-| **Image Generation Prompt Overrides** | Selfies en mode Conversation, portraits de PNJ (personnages non-joueurs) de Game Mode, illustrations de scène, prompts de storyboard, le gabarit **Noodle Post Image**, et d'autres générateurs d'images. |
+| **Bibliothèque → Configurations de chat → Réglages des images → Prompts** | Selfies en mode Conversation, portraits de PNJ (personnages non-joueurs) de Game Mode, illustrations de scène, prompts de storyboard, illustrations des lieux de Maps, le gabarit **Noodle Post Image**, et d'autres générateurs d'images. |
+| **Paramètres → Médias → Remplacements de prompt** (**Remplacements de prompt pour la génération de vidéos**) | Vidéos de scène de Game Mode et de la galerie, messages vidéo en mode Conversation, clips de personnage des appels en mode Conversation, portraits d'expression animés. Tant que l'agent Illustrator n'est pas installé, l'onglet **Médias** propose seulement de le télécharger. |
 
 ## Modifier un gabarit
 

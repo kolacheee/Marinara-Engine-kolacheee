@@ -8,13 +8,13 @@ Esta guía es para quienes crean o comparten sus propios temas. La primera parte
 
 Un tema es una lista breve de ajustes escritos en CSS, el lenguaje que usan las páginas web para los colores y las fuentes. No necesitas saber CSS para empezar. Cada línea tiene la forma `--name: value;`: un **token** (un ajuste con nombre que empieza por `--`), dos puntos, el valor y un punto y coma.
 
-1. Abre **Library → Settings → Appearance** (Biblioteca → Ajustes → Apariencia) y haz clic en **CSS Themes** (Temas CSS) en la fila de secciones.
-2. Para cambiar un tema inicial, descarga uno que te guste de **Browse the theme gallery** (Explorar la galería de temas), búscalo en **Starter themes** (Temas iniciales) y haz clic en **Clone + Edit** (Clonar y editar, el icono de copiar). Marinara crea tu propia copia, con un nombre como "Petal OS (mi copia)", y la abre en el editor. Los temas iniciales siguen siendo de solo lectura, así que el original siempre está ahí. Para empezar desde cero, haz clic en **Create Theme** (Tema nuevo). Su plantilla tiene líneas entre `/*` y `*/`, que están desactivadas. Borra esas marcas alrededor de una línea para activarla.
+1. Abre **Library → Settings → Appearance** (Biblioteca → Ajustes → Apariencia) y haz clic en **Temas CSS** en la fila de secciones.
+2. Para cambiar un tema inicial, descarga uno que te guste de **Browse the theme gallery** (Explorar la galería de temas), búscalo en **Starter themes** (Temas iniciales) y haz clic en **Clonar y editar** (el icono de copiar). Marinara crea tu propia copia, con un nombre como "Petal OS (mi copia)", y la abre en el editor. Los temas iniciales siguen siendo de solo lectura, así que el original siempre está ahí. Para empezar desde cero, haz clic en **Create Theme** (Tema nuevo). Su plantilla tiene líneas entre `/*` y `*/`, que están desactivadas. Borra esas marcas alrededor de una línea para activarla.
 3. Escribe un nombre en el cuadro del nombre.
 4. Cambia un color. Busca una línea como `--primary: #3fae7a;` y reemplaza el color. `#3fae7a` es un código de color hexadecimal. Cualquier selector de color en la web te da uno. También funcionan nombres como `teal`.
 5. Deja **Preview** (Vista previa) activado. La app cambia mientras escribes, así que ves cada cambio al instante.
 6. Mira debajo del editor. **No CSS problems found.** (No se encontraron problemas de CSS.) significa que el CSS está bien. Si no, cada problema aparece con su número de línea, como cuando falta un `;` o un `}`.
-7. Haz clic en **Save** (Guardar). Tu nuevo tema se activa y Marinara pregunta **Keep this theme?** (¿Conservar este tema?). Haz clic en **Keep theme** (Conservar tema) antes de que pasen 15 segundos o volverá al aspecto anterior.
+7. Haz clic en **Save** (Guardar). Tu nuevo tema se activa y Marinara pregunta **Keep this theme?** (¿Conservar este tema?). Haz clic en **Keep theme** (Conservar tema) antes de que pasen 30 segundos o volverá al aspecto anterior.
 
 Los tokens que la mayoría cambia primero:
 
@@ -57,7 +57,7 @@ Las imágenes y las fuentes deben estar dentro del tema. Un tema no puede cargar
 
 Si tienes un modelo de imágenes configurado en **Connections** (Conexiones) (Codex, NovelAI, ComfyUI, un modelo de imágenes de OpenAI, etc.), Professor Mari puede crear las imágenes de un tema e incorporarlas. Pídeselo con palabras sencillas, por ejemplo "crea un fondo de cielo nocturno para mi tema Harbor" o "pon un marco de latón a las tarjetas de Inicio".
 
-1. Mari solo trabaja en tus propios temas. Si es un tema inicial, haz clic primero en **Clone + Edit** y pídele que trabaje en la copia.
+1. Mari solo trabaja en tus propios temas. Si es un tema inicial, haz clic primero en **Clonar y editar** y pídele que trabaje en la copia.
 2. Ella escribe el prompt (las instrucciones enviadas a la IA) de la imagen y lo envía a tu modelo de imágenes exactamente como lo escribió. Se omiten tus perfiles de estilo de imagen y prefijos de prompt (que suelen estar configurados para arte de personajes), para que el fondo no termine siendo un retrato.
 3. Mari revisa cada imagen por sí misma (amplía las pequeñas y muestra las partes transparentes sobre gris) antes de describirla, y tú la ves antes de que cambie nada. Pídele varias versiones para elegir (hasta 4 a la vez), o cambios como "recórtala a la mitad superior", "haz transparente el fondo blanco" o "hazla más pequeña". Cada cambio crea una versión nueva y las anteriores se conservan.
 4. Cuando aceptas, Mari guarda la imagen en tu tema (como WebP, igual que **Add pictures**) y la coloca en el CSS del tema. Aparece en **Pictures and sharing details** (Imágenes y detalles para compartir) como cualquier imagen que hayas agregado tú.
@@ -102,7 +102,7 @@ mari-protected, mari-theme-important, theme, base, components, utilities, mari-a
   después de haber comprobado la pantalla. Las animaciones pueden usar cualquier retraso.
 
 Siempre puedes volver atrás: `?safe` en la URL, **Escape tres veces**, o Ctrl+K > "Tema personalizado"
-desactiva el tema. Un tema nuevo pregunta "¿Conservar este tema?" y vuelve atrás después de 15 segundos.
+desactiva el tema. Un tema nuevo pregunta "¿Conservar este tema?" y vuelve atrás después de 30 segundos.
 
 ## Tokens de color
 
@@ -288,9 +288,12 @@ las decoraciones de Inicio y el esquema claro nunca lo oculten), y también apar
 Conversation y Game se vuelven transparentes y el fondo predeterminado del chat deja de mostrarse. Un
 fondo elegido por el usuario para un chat sigue apareciendo encima. Los paneles conservan `--card` y
 `--sidebar`, así que hazlos translúcidos si quieres que se vea el arte detrás, y usa
-`--mari-page-veil` para teñir las páginas completas. Para dar a las páginas un panel propio, aplica estilos a
-`[data-mari-part="page"]` (consulta Puntos de extensión): contiene todas las páginas de Biblioteca, los editores, Ajustes y Documentación, así que
-Lorebooks recibe el mismo panel que Personajes. Sobre un fondo, cada página completa se apoya además en una lámina casi opaca de tu `--background` (`--mari-page-floor`, 94 % por defecto), para que las listas largas y los editores sigan siendo legibles. Pon `--mari-page-floor` en otro color, o en `transparent` para que se vea más arte. Un tema que da estilo a `[data-mari-part="page"]` con `!important` sustituye esa lámina por su propio panel.
+`--mari-page-veil` para teñir las páginas completas. Sobre un fondo, cada página completa se apoya además en una lámina casi opaca
+de tu `--background` (`--mari-page-floor`, 94 % de forma predeterminada), para que las listas largas y los editores sigan siendo
+legibles; pon `--mari-page-floor` en otro color, o en `transparent` para que se vea más arte. Para
+dar a las páginas un panel propio, aplica estilos a `[data-mari-part="page"]` (consulta Puntos de extensión): contiene todas las páginas de Biblioteca,
+los editores, Ajustes y Documentación, así que Lorebooks recibe el mismo panel que Personajes. Un tema que da estilo
+a ese punto de extensión con `!important` sustituye esa lámina por su propio panel.
 
 | Token                            | Predeterminado                                                                                                                                                                                                           |
 | -------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -426,7 +429,7 @@ fondo soleado cuando llueve, o para apartar tu propia capa ambiental y evitar qu
 - En todos los dispositivos, el clima deja de dibujarse mientras un panel, un editor o Mari cubre el chat.
 
 Petal OS (clima de píxeles y sus propios pétalos), NEON//GRID (lluvia de trazos cian) y Lantern Path (hojas
-pintadas, fondos que se vuelven grises con mal tiempo) son ejemplos completos: usa **Clone + Edit** en uno para leer su CSS.
+pintadas, fondos que se vuelven grises con mal tiempo) son ejemplos completos: usa **Clonar y editar** en uno para leer su CSS.
 
 ## Efectos de acento
 
@@ -583,8 +586,8 @@ quedan vacíos. Cada plantilla tiene como máximo 4.000 caracteres. Marinara con
 `role` y `data-*`, y elimina scripts, estilos, `style` en línea, enlaces, imágenes, formularios y
 atributos de eventos. Se descarta cualquier plantilla cuyo texto pida claves o contraseñas.
 
-El usuario debe autorizar el HTML: un tema con una plantilla solo puede instalarse mientras **Settings →
-Appearance → CSS Themes → Allow themes with HTML** (Ajustes → Apariencia → Temas CSS → Permitir temas con HTML) esté activado (desactivado de forma predeterminada). La vista previa de importación avisa
+El usuario debe autorizar el HTML: un tema con una plantilla solo puede instalarse mientras **Configuración →
+Apariencia → Temas CSS → Permitir temas con HTML** esté activado (desactivado de forma predeterminada). La vista previa de importación avisa
 de ello y, con el interruptor desactivado, un tema instalado se muestra sin su HTML.
 
 ## Aspectos por chat
@@ -815,7 +818,7 @@ La vista previa de importación avisa cuando un tema intenta cambiar cualquiera 
   Petal OS, NEON//GRID y Lantern Path los usan.
 
 - **Ronda 6 y auditoría de seguridad** (noviembre de 2026, sin tokens nuevos, el contrato sigue en la versión 1): los
-  temas iniciales son de solo lectura y **Clone + Edit** crea una copia editable (desde el 9 de noviembre se
+  temas iniciales son de solo lectura y **Clonar y editar** crea una copia editable (desde el 9 de noviembre se
   descargan bajo demanda de la galería de temas en lugar de incluirse en la instalación); los créditos,
   la licencia y las etiquetas aparecen en la vista previa de importación y detrás del botón (i); la prueba de un tema ocurre
   solo en esa pestaña hasta pulsar **Keep theme**; las reglas de texto del tema, la comprobación de URL, la reconstrucción de SVG y la comprobación

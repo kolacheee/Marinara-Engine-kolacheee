@@ -47,7 +47,7 @@
 3. **Save**(저장)(Conversation에서는 **save**)를 클릭하거나 <kbd>Ctrl</kbd>+<kbd>Enter</kbd>를 누르세요(Mac에서는 <kbd>Cmd</kbd>+<kbd>Enter</kbd>). <kbd>Enter</kbd>만 누르면 줄이 바뀝니다. 컴퓨터에서는 버튼에 **Esc cancel**(Esc 취소)과 **Ctrl+Enter save**(Ctrl+Enter 저장)처럼 키가 표시됩니다.
 4. 저장하지 않고 끝내려면 **Cancel**(취소)(Conversation에서는 **cancel**)을 클릭하거나 <kbd>Esc</kbd>를 누르세요.
 
-**Settings → Chatting → Editing & Swipes**(설정 → 채팅 중 → 편집 및 스와이프)에 있는 설정 2개를 쓰면 편집을 더 빨리 시작할 수 있습니다. 둘 다 기본값은 켜짐입니다.
+**Settings → Chatting → Editing & swipes**(설정 → 채팅 중 → 편집 및 스와이프)에 있는 설정 2개를 쓰면 편집을 더 빨리 시작할 수 있습니다. 둘 다 기본값은 켜짐입니다.
 
 - **Up Arrow edits last message**(위쪽 화살표로 마지막 메시지 편집): 입력란이 비어 있을 때 <kbd>Up</kbd>을 누르면 내가 썼든 AI가 썼든 가장 최근 메시지를 편집합니다. <kbd>Ctrl</kbd>+<kbd>Up</kbd>은 내가 쓴 가장 최근 메시지를 편집합니다. 커서는 텍스트 끝에서 시작하며, 저장하거나 취소하면 입력란으로 돌아갑니다.
 - **Double-click edits messages**(더블 클릭으로 메시지 편집): Roleplay 메시지를 더블 클릭하거나 두 번 탭하세요.
@@ -91,9 +91,9 @@
 - **메시지를 길게 누르면** Regenerate, Edit, Copy, Branch 등의 동작이 표시됩니다. 길게 눌러도 텍스트는 선택되지 않습니다. 메시지의 일부를 복사하려면 **Edit**를 열고 그 안에서 단어를 선택하세요. 가장 최근 답변 아래의 **⋯**를 탭해도 같은 동작이 열립니다.
 - 채팅 목록에서 **채팅을 길게 누르면** 같은 동작이 표시됩니다.
 
-**Settings › Shortcuts › Touch Gestures**(설정 › 단축키 › 터치 동작)의 **Swipe gestures on touch screens**(터치 화면 스와이프 제스처)로 스와이프를 끌 수 있습니다. 길게 누르기는 이 설정과 관계없이 계속 작동합니다. [단축키와 제스처](../home/shortcuts-and-gestures.md#turning-swipes-off)를 참고하세요.
+**Settings › Shortcuts › Touch gestures**(설정 › 단축키 › 터치 동작)의 **Swipe gestures on touch screens**(터치 화면 스와이프 제스처)로 스와이프를 끌 수 있습니다. 길게 누르기는 이 설정과 관계없이 계속 작동합니다. [단축키와 제스처](../home/shortcuts-and-gestures.md#turning-swipes-off)를 참고하세요.
 
-Marinara를 휴대폰, 태블릿, 컴퓨터에서 처음 열면 해당 기기에서 기능이 어디에 있는지 짧은 안내가 표시되며, 터치 화면에서는 이 제스처도 안내합니다. 채팅의 첫 답변 뒤에 작은 팁이 하나 표시될 수 있습니다. 채팅에 방문할 때마다 최대 하나만 표시됩니다. 각 채팅 모드의 도움말은 채팅의 **?** 버튼에서 엽니다. **Settings › General › Confirmations & Help › Walkthroughs**(설정 › 일반 › 확인 및 도움말 › 안내)에서 원하는 안내를 다시 볼 수 있습니다.
+Marinara를 휴대폰, 태블릿, 컴퓨터에서 처음 열면 해당 기기에서 기능이 어디에 있는지 짧은 안내가 표시되며, 터치 화면에서는 이 제스처도 안내합니다. 채팅의 첫 답변 뒤에 작은 팁이 하나 표시될 수 있습니다. 채팅에 방문할 때마다 최대 하나만 표시됩니다. 각 채팅 모드의 도움말은 채팅의 **?** 버튼에서 엽니다. **Settings › General › Confirmations & help › Walkthroughs**(설정 › 일반 › 확인 및 도움말 › 안내)에서 원하는 안내를 다시 볼 수 있습니다.
 
 ## 재생성, 이어 쓰기, 다시 시도
 
@@ -101,7 +101,7 @@ Marinara를 휴대폰, 태블릿, 컴퓨터에서 처음 열면 해당 기기에
 
 | 동작 | 결과 |
 | --- | --- |
-| **Regenerate** | 새 스와이프가 생깁니다. 원래 스와이프는 남습니다. 터치 화면에서는 앱이 처음 한 번만 "Generate a new reply?"라고 묻고, 컴퓨터에서는 묻지 않습니다. **Generate**(생성)를 고르면 다시 묻지 않습니다(**Settings › Chatting › Editing & Swipes**(설정 › 채팅 중 › 편집 및 스와이프)의 **Ask before Regenerate on touch screens**(터치스크린에서 재생성 전 확인)에서 질문을 다시 켤 수 있습니다). 지침을 걸어 둔 상태에서는 버튼이 **Regenerate (guided)**로 표시됩니다. |
+| **Regenerate** | 새 스와이프가 생깁니다. 원래 스와이프는 남습니다. 터치 화면에서는 앱이 처음 한 번만 "Generate a new reply?"라고 묻고, 컴퓨터에서는 묻지 않습니다. **Generate**(생성)를 고르면 다시 묻지 않습니다(**Settings › Chatting › Editing & swipes**(설정 › 채팅 중 › 편집 및 스와이프)의 **Ask before Regenerate on touch screens**(터치스크린에서 재생성 전 확인)에서 질문을 다시 켤 수 있습니다). 지침을 걸어 둔 상태에서는 버튼이 **Regenerate (guided)**로 표시됩니다. |
 | **이어 쓰기** (또는 `/continue`) | 새 스와이프 없이 같은 메시지에 텍스트가 더해집니다. |
 | 빈 **Send**(전송) | 새 답변이 만들어집니다. |
 
@@ -141,7 +141,7 @@ Advanced Memory의 **Decide who sees new messages**(새 메시지를 볼 대상 
 
 ## 메시지 표시 토글
 
-이 토글은 **Settings → Chatting → Message Info**(설정 → 채팅 중 → 메시지 정보)에 있습니다.
+이 토글은 **Settings → Chatting → Message info**(설정 → 채팅 중 → 메시지 정보)에 있습니다.
 
 | 토글 | 기본값 | 표시하는 내용 |
 | --- | --- | --- |

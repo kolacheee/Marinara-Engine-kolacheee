@@ -27,12 +27,12 @@ Jeśli agent nie zadziałał, sprawdź, czy **Włącz agentów** jest włączone
 
 Te opcje są w tej samej sekcji **Agents**.
 
-- **Agent Menus** (menu agentów; tylko Roleplay): kliknij nazwę agenta, aby przejść do jego ustawień.
-- **Trackers Control** (sterowanie trackerami; tylko Roleplay): zwinięta karta z opisanymi niżej opcjami trackerów.
+- **Menu agentów** (menu agentów; tylko Roleplay): kliknij nazwę agenta, aby przejść do jego ustawień.
+- **Sterowanie trackerami** (sterowanie trackerami; tylko Roleplay): zwinięta karta z opisanymi niżej opcjami trackerów.
 - **Agent Suite**: otwiera podgląd, w którym można przeczytać i zmienić to, co agenci zapisali dla tego czatu.
-- **Przeglądaj wyniki agentów**: sprawia, że zmiany w lorebooku, podsumowaniu i karcie postaci czekają na twoje zatwierdzenie. W trybie Roleplay ta opcja jest w karcie **Trackers Control**. Zobacz [Zatwierdzanie zapisów agentów i Agent Suite](approvals-and-agent-suite.md).
+- **Przeglądaj wyniki agentów**: sprawia, że zmiany w lorebooku, podsumowaniu i karcie postaci czekają na twoje zatwierdzenie. W trybie Roleplay ta opcja jest w karcie **Sterowanie trackerami**. Zobacz [Zatwierdzanie zapisów agentów i Agent Suite](approvals-and-agent-suite.md).
 
-Opcje w karcie **Trackers Control**:
+Opcje w karcie **Sterowanie trackerami**:
 
 - **Attach chat summaries** (dołączanie podsumowań czatu): domyślnie wyłączone. Dołącza zapisane podsumowania czatu do zapytań agentów, także przy ponowieniach. Nie usuwa podsumowań z głównej odpowiedzi ani nie zatrzymuje ich generowania. Agenci z dostępem do pełnego głównego promptu nadal mogą odczytać zawarte w nim podsumowania.
 - **Dołączaj lorebooki do trackerów**: agenci trackerów dostają też wpisy lorebooków użyte przy głównej odpowiedzi. Opcja pojawia się, gdy czat ma już agenta trackera.
@@ -55,8 +55,6 @@ Każdy agent działa w jednym punkcie wokół odpowiedzi, nazywanym jego **pipel
 | **Pre-Generation** | Przed odpowiedzią. Może dodać kontekst do promptu. | Wyszukiwanie wiedzy |
 | **Parallel** | Równocześnie z odpowiedzią. Nie może jej zmienić. | Reakcje publiczności na żywo |
 | **Post-Processing** | Po odpowiedzi. Może ją odczytać, a agenci przepisujący mogą ją zmienić. | Większość trackerów, czyszczenie tekstu, obrazy |
-
-<a id="tell-whether-an-agent-ran"></a>
 
 ## Jak sprawdzić, czy agent zadziałał
 
@@ -85,8 +83,6 @@ Odczyt nad listą agentów szacuje dodatkowe tokeny i wywołania na turę. Stukn
 
 Jeśli widzisz ostrzeżenie, usuń niepotrzebnych agentów albo przenieś część na tańsze lub lokalne połączenie. Zapisane w połączeniu ustawienie **Reasoning Effort** (poziom rozumowania) dotyczy też korzystających z niego agentów. Zobacz [Parametry agentów](../prompts/generation-parameters.md#parameters-for-agents).
 
-<a id="install-and-update-agents"></a>
-
 ## Instalowanie i aktualizowanie agentów
 
 Otwórz **Biblioteka → Agenci**. Działa na komputerze i na telefonie.
@@ -103,7 +99,6 @@ Pakiet oznaczony **Rules** (zasady) nie jest agentem. Dodaje zestaw zasad trybu 
 
 Odinstalowanie pakietu usuwa jego kod i ustawienia, ale zachowuje wiadomości i historię czatów. Usunięcie własnego agenta jest nieodwracalne.
 
-<a id="read-an-agents-guides"></a>
 ### Czytanie poradników agenta
 
 Otwórz stronę agenta w **Agent Organizer** i kliknij **Przeczytaj, jak działa ten agent**. Przegląd otworzy się w oknie dokumentacji. To samo okno możesz też otworzyć przyciskiem z książką w nagłówku strony pobranego agenta. Wybierz temat z listy, aby przeczytać więcej. Na telefonie wrócisz do listy strzałką wstecz. Zamknij okno, aby wrócić do strony agenta.

@@ -145,7 +145,9 @@ Marinara pobiera tylko te wersje llama.cpp, MLX i uv, które zatwierdzono dla tw
 
 ## Lokalny model mowy
 
-**Local speech model** (lokalny model mowy) zamienia twój głos na tekst na twoim komputerze na potrzeby rozmów w trybie Conversation. To model Whisper, czyli model zamiany mowy na tekst. Wymaga pakietu agenta **Calls**, który instalujesz w **Biblioteka → Agenci**.
+**Lokalny model mowy** zamienia twój głos na tekst na twoim komputerze na potrzeby rozmów w trybie Conversation. To model Whisper, czyli model zamiany mowy na tekst.
+
+Zanim zaczniesz: zainstaluj pakiet agenta **Calls** w **Biblioteka → Agenci**. Dopóki pakiet Calls nie jest zainstalowany, **Dyktowanie** w ogóle nie pojawia się w sekcji **Na tym urządzeniu**.
 
 1. Otwórz **Biblioteka → Połączenia**. W sekcji **Na tym urządzeniu** kliknij **Dyktowanie**. Jeśli tej pozycji nie widać, najpierw kliknij **Jeszcze … na tym urządzeniu**. Jej strona ma tytuł **Lokalny model mowy**.
 2. W sekcji **Local speech model** wybierz model z listy rozwijanej.

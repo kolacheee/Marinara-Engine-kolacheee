@@ -40,7 +40,7 @@ Si ça n'a pas marché : un code ou un nom erroné donne une erreur ou un texte 
 
 ### DeepL API
 
-Choisis **DeepL API** et colle la clé de ton compte DeepL dans **DeepL API Key** (clé API DeepL). Une clé qui se termine par `:fx` est une clé de niveau gratuit, et Marinara l'envoie au service gratuit de DeepL. Toute autre clé est traitée comme payante.
+Choisis **DeepL API** et colle la clé de ton compte DeepL dans **Clé API DeepL**. Une clé qui se termine par `:fx` est une clé de niveau gratuit, et Marinara l'envoie au service gratuit de DeepL. Toute autre clé est traitée comme payante.
 
 ```text
 xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx:fx

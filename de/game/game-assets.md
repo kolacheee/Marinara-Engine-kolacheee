@@ -140,7 +140,7 @@ Game Mode und die **Sound-Cues** in Roleplay wählen Ressourcen anhand der Wört
 **Bevor du anfängst:** Wähle unter **Verbindungen** ein Modell für die Aufgabe **Embeddings** oder bleib bei **Keine (eingebautes lokales Modell)**. Siehe [Embeddings](../connections/providers-reference.md#embeddings).
 
 1. Öffne **Einstellungen** und geh zum Tab **Importe**.
-2. Schalte unter **Spielressourcen** die Option **Ressourcen nach Bedeutung finden** ein.
+2. Schalte unter **Game Assets** die Option **Ressourcen nach Bedeutung finden** ein.
 
 Die Einstellung ist anfangs aus. Wenn du sie einschaltest, vektorisiert Marinara alle Dateien für Musik, Umgebungsgeräusche, Soundeffekte und Hintergründe: Es erzeugt einmal die Zahlen für jede Datei. Bei einer großen Bibliothek dauert das eine Weile. Bis dahin kann eine Szene noch den Wortabgleich nutzen. Danach werden nur neue oder geänderte Dateien vektorisiert, etwa nach einem Upload oder **Neu scannen**. Wenn du das Modell für **Embeddings** änderst, vektorisiert Marinara die Bibliothek erneut.
 
@@ -152,7 +152,7 @@ Wenn es nicht klappt: Teste dein Embedding-Modell mit **Embedding testen** in se
 
 Der Game Mode kann Soundeffekte und Musik über ein Konto vom Typ **Music & Sound Effects** (Musik und Soundeffekte) generieren. Wähle ElevenLabs, SunoAPI oder einen eigenen kompatiblen Server. Jeder neue Sound oder Titel nutzt dieses Dienstkonto. Mitgeliefertes Audio bleibt ohne Generierung verfügbar.
 
-**Bevor du anfängst:** Du brauchst ein Konto für **Musik & Soundeffekte**. Klick unter **Bibliothek → Verbindungen → Neue Verbindung** auf **Musik** und dann auf deinen Dienst. Siehe [Ein Konto für Musik & Soundeffekte hinzufügen](../connections/connecting-to-a-provider.md#adding-a-music--sound-effects-account). Ohne ein solches Konto hat die Karte **Spiel-Audio** im Einrichtungsassistenten eine Schaltfläche **Konto hinzufügen**, die dasselbe Fenster öffnet.
+**Bevor du anfängst:** Du brauchst ein Konto für **Musik & Soundeffekte**. Klick unter **Bibliothek → Verbindungen → Neue Verbindung** auf **Musik** und dann auf deinen Dienst. Siehe [Ein Konto für Musik & Soundeffekte hinzufügen](../connections/connecting-to-a-provider.md#adding-a-music--sound-effects-account). Ohne ein solches Konto hat die Karte **Spiel-Audio** im Einrichtungsassistenten eine Schaltfläche **Neue Verbindung**, die dasselbe Fenster öffnet.
 
 So änderst du das Konto später:
 

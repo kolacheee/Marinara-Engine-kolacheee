@@ -13,7 +13,7 @@ Zanim zaczniesz: potrzebujesz usługi AI, która będzie pisać odpowiedzi. Wię
 3. Wybierz modele, których ma używać to połączenie. Ten sam przewodnik pokazuje, jak to zrobić.
 4. Utwórz albo zaimportuj postać. Otwórz **Biblioteka → Postacie** (kliknij **Biblioteka** w prawym górnym rogu), a potem kliknij **Nowa postać** albo **Importuj**, żeby wczytać kartę z pliku. Zobacz [Tworzenie i edycja postaci](../characters/creating-and-editing-characters.md).
 5. Kliknij **Conversation**, **Roleplay** lub **Game** na ekranie głównym. Możesz też otworzyć swoje czaty: kliknij **Biblioteka** w prawym górnym rogu, wybierz **Czaty** u góry paska bocznego, wybierz zakładkę **Conversation**, **Roleplay** lub **Game** i kliknij **Nowy**.
-6. Strona konfiguracji otwiera się w nowej zakładce. Wybierz postać i opcję **Treść**, a potem kliknij **Rozpocznij roleplay** (albo **Rozpocznij rozmowę** w trybie Conversation, **Start** w trybie Game).
+6. Strona konfiguracji otwiera się w nowej zakładce. Wybierz postać i opcję **Treść**, a potem kliknij **Start**.
 
 Co zobaczysz: otworzy się nowy czat i możesz napisać pierwszą wiadomość.
 

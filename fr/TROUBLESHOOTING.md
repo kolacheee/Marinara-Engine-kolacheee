@@ -32,10 +32,12 @@ Le plus souvent, c'est l'une de ces trois causes :
 
 Autres causes :
 
-- **Proxy ou tunnel sur la même machine.** Un reverse proxy ou un tunnel sur la même machine exige la connexion. Le trafic Tailscale direct est approuvé par défaut. Tailscale Serve ou Funnel et le `proxy_pass` HTTP/1.0 par défaut de nginx comptent comme relayés et exigent la connexion. Le trafic Docker de pont sur le même hôte n'est approuvé que tant que tu n'as défini ni connexion, ni `IP_ALLOWLIST`, ni `TRUSTED_AUTH_PROXY`.
+- **Proxy ou tunnel sur la même machine.** Un reverse proxy ou un tunnel sur la même machine exige la connexion et doit ajouter un en-tête de transfert tel que `X-Forwarded-For`. nginx et HAProxy n'en ajoutent pas par défaut ; voir [Ajouter un en-tête de transfert](REMOTE_ACCESS.md#add-a-forwarding-header). Le trafic Tailscale direct est approuvé par défaut. Tailscale Serve ou Funnel comptent comme relayés et exigent la connexion. Le trafic Docker de pont sur le même hôte n'est approuvé que tant que tu n'as défini ni connexion, ni `IP_ALLOWLIST`, ni `TRUSTED_AUTH_PROXY`.
 - **Nom personnalisé pour cet ordinateur.** Un nom associé à `127.0.0.1` dans `/etc/hosts` compte comme relayé. Utilise plutôt `localhost`, `127.0.0.1`, le nom d'hôte de la machine ou un nom `*.localhost`.
 - **Too many wrong passwords.** Attends 15 minutes, puis connecte-toi. Tu as oublié le mot de passe ? Lance `node scripts/reset-login.mjs` dans le dossier Marinara, sur l'ordinateur qui fait tourner Marinara. Dans Docker, lance `docker exec <container> node scripts/reset-login.mjs`. Redémarrer le serveur permet aussi de réessayer.
 - **Untrusted request host.** Pour un domaine public ou un domaine de reverse proxy, ajoute son nom d'hôte exact à `TRUSTED_HOSTS` dans `.env`. Les adresses IP directes restent acceptées.
+- **Connexion demandée avec un nom local.** Un appareil dans `IP_ALLOWLIST` ou sur Tailscale n'a pas besoin de mot de passe uniquement s'il ouvre Marinara avec une adresse IP, le nom de cet ordinateur ou un nom dans `TRUSTED_HOSTS`. Les autres noms `.local`, `.home.arpa` et les noms sans point exigent la connexion. Ouvre Marinara avec son adresse IP, ou ajoute le nom à `TRUSTED_HOSTS` dans `.env`. Dans Docker, ajoute le nom utilisé sur ton réseau local. Le log du serveur indique l'appareil et le nom.
+- **Trop de secrets d'administration incorrects.** Après 10 secrets d'administration incorrects différents en 15 minutes, les actions sensibles depuis cet appareil échouent avec **429 Too Many Requests**. Attends 15 minutes, ou redémarre le serveur, puis saisis le bon secret dans **Sécurité**.
 - **Actions sensibles bloquées** (sauvegardes, effacement de données, mises à jour) depuis cet appareil. Sur l'ordinateur du serveur lui-même, ouvre **Settings → Advanced → Security** (Paramètres → Avancé → Sécurité) et clique sur **Make admin secret** (créer un secret d'administration), ou définis `ADMIN_SECRET` dans le `.env` du serveur. Saisis le secret dans **Admin Access** sur l'autre appareil et clique sur **Save** (enregistrer).
 
 Voir [Accès à distance](REMOTE_ACCESS.md) et la [FAQ](FAQ.md). Si tu as été verrouillé après une mise à jour, voir [Verrouillé après une mise à jour](REMOTE_ACCESS.md#locked-out-after-updating).
@@ -102,9 +104,9 @@ Les problèmes juste après une mise à jour, d'abord en termes simples :
 Le serveur tourne, mais le navigateur affiche une page blanche, ou l'application paraît ancienne après une mise à jour. Le navigateur conserve une copie en cache de l'application web.
 
 1. Force le rafraîchissement.
-2. Si ça ne suffit pas, ouvre **Settings → Advanced → Updates** (Paramètres → Avancé → Mises à jour) et clique sur **Refresh App** (rafraîchir l'application).
+2. Si ça ne suffit pas, ouvre **Settings → Advanced → Updates** (Paramètres → Avancé → Mises à jour) et clique sur **Actualiser l'application**.
 
-Le bouton **Refresh App** vide le service worker du navigateur (un script d'arrière-plan qui met l'application en cache) et son cache, puis recharge la page. Il ne modifie pas tes données et ne met pas le serveur à jour. Pour mettre l'application elle-même à jour, voir [Mettre à jour Marinara Engine](UPGRADING.md).
+Le bouton **Actualiser l'application** vide le service worker du navigateur (un script d'arrière-plan qui met l'application en cache) et son cache, puis recharge la page. Il ne modifie pas tes données et ne met pas le serveur à jour. Pour mettre l'application elle-même à jour, voir [Mettre à jour Marinara Engine](UPGRADING.md).
 
 ### Page blanche ou JavaScript renvoyé en HTML après une mise à jour
 
@@ -246,7 +248,7 @@ pnpm --config.trustPolicy=off --config.confirmModulesPurge=false install --froze
 
 **Memory Recall** recherche les messages antérieurs qui ne tiennent plus dans le prompt et y remet les plus pertinents. Tant que tout le chat tient dans la fenêtre de contexte, il n'ajoute rien. Voir [Ce que Memory Recall ajoute](agents/memory.md#what-memory-recall-adds).
 
-1. Ouvre **Réglages du chat → Memory Recall** et vérifie que **Activer Memory Recall** est activé.
+1. Ouvre **Réglages du chat → Memory Recall** et vérifie que **Mémoire** est réglée sur **Simple**.
 2. Ouvre **Access memories for this chat** (accéder aux souvenirs de ce chat). Dans **Memories for This Chat** (souvenirs de ce chat), regarde le statut de chaque fragment.
 3. Le statut **Waiting for vector** signifie que le souvenir est encore en cours de traitement. Attends, puis reprends le chat.
 4. **Embedding indisponible** signifie qu'aucune source d'embedding ne fonctionne. Configure un compte d'embedding, ou laisse le modèle d'embedding intégré se charger. Pour utiliser une seule source dans tous les chats, choisis-la pour la tâche **Embeddings** sur la page **Tâches** de **Connexions** (**Tâches ›** sous **Modèle principal**).
@@ -439,7 +441,7 @@ Dans les réglages Android, autorise Termux à s'exécuter en arrière-plan et d
 
 ### Marinara ne répond plus tant que Termux n'est pas remis au premier plan
 
-Les chats restent bloqués sur "Opening chat...", l'application signale **Server unreachable**, le rapport **Copy Support Diagnostics** affiche **Unreachable (request timed out)** pour les champs du serveur, et tout repart dès que tu ouvres Termux. Le mécanisme Android de gel des applications mises en cache a suspendu le processus Termux. Le téléphone accepte la connexion, mais le serveur gelé n'y répond jamais. Un wake lock n'empêche pas ce gel. Le journal de session montre un trou dans les horodatages pendant la période de gel, pas une erreur.
+Les chats restent bloqués sur "Opening chat...", l'application signale **Server unreachable**, le rapport **Copier le diagnostic pour le support** affiche **Unreachable (request timed out)** pour les champs du serveur, et tout repart dès que tu ouvres Termux. Le mécanisme Android de gel des applications mises en cache a suspendu le processus Termux. Le téléphone accepte la connexion, mais le serveur gelé n'y répond jamais. Un wake lock n'empêche pas ce gel. Le journal de session montre un trou dans les horodatages pendant la période de gel, pas une erreur.
 
 Exclus Termux de l'optimisation de la batterie, autorise son activité en arrière-plan, verrouille Termux dans l'écran des applications récentes si ton téléphone le permet, et garde sa notification visible. Si les gels continuent, garde Termux au premier plan ou l'écran allumé pendant que tu utilises Marinara.
 

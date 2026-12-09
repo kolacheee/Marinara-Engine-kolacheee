@@ -208,7 +208,7 @@ Die Dienste:
 
 - **ElevenLabs**: Standardadresse `https://api.elevenlabs.io`. Braucht einen ElevenLabs-Key. Musik und Soundeffekte haben getrennte Modellfelder.
 - **SunoAPI**: Standardadresse `https://apibox.erweima.ai`. Braucht einen Key von [sunoapi.org](https://sunoapi.org/) und, wenn Musik eingeschaltet ist, eine öffentliche HTTPS-Adresse unter **SunoAPI music callback URL** (Callback-URL für SunoAPI-Musik). Das ist der eigene Dienst von SunoAPI, nicht die Anmeldung mit einem Suno-Abo.
-- **Eigener kompatibler Server** (**Eigener Musikserver** unter **Konto hinzufügen**): die Adresse deines Servers. Braucht einen ausdrücklich angegebenen Endpunktpfad für Musik oder Soundeffekte und ein unterstütztes Anfrageformat. Siehe [kompatible Audio-Schnittstellen](../media/tts-setup.md#game-music-and-sound-effects-on-a-compatible-audio-server).
+- **Eigener kompatibler Server** (**Eigener Musikserver** unter **Neue Verbindung**): die Adresse deines Servers. Braucht einen ausdrücklich angegebenen Endpunktpfad für Musik oder Soundeffekte und ein unterstütztes Anfrageformat. Siehe [kompatible Audio-Schnittstellen](../media/tts-setup.md#game-music-and-sound-effects-on-a-compatible-audio-server).
 
 Hinweise:
 

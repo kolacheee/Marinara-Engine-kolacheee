@@ -36,7 +36,7 @@ Während du an deinem Theme arbeitest, füllen die Einstellungen die Mitte des F
 
 Geben wir dem Regen eine Farbe und verlängern wir die Streifen, wie es das Starter-Theme NEON//GRID macht.
 
-1. Öffne **Library → Settings → Appearance → CSS Themes** (Bibliothek → Einstellungen → Erscheinungsbild → CSS-Themes) und klick bei deinem Theme auf **Edit theme CSS** (Design-CSS bearbeiten), das Symbol für Code.
+1. Öffne **Bibliothek → Einstellungen → Erscheinungsbild → CSS-Themes** und klick bei deinem Theme auf **Edit theme CSS** (Design-CSS bearbeiten), das Symbol für Code.
 2. Such oben in deinem CSS nach der Zeile `:root {`. Wenn dein Theme keine hat, füge `:root {` in einer neuen Zeile und `}` in der Zeile darunter ein.
 3. Füge darin vor dem `}` diese Zeilen ein:
 
@@ -297,7 +297,7 @@ Dein Theme ändert, wie das Wetter aussieht, nie, ob es jemand sieht:
 
 ## Von den Starter-Themes lernen
 
-Jedes Starter-Theme in der Theme-Galerie zeigt Wettereffekte. Lade eines herunter, klick auf **Clone + Edit** (klonen und bearbeiten) und scrolle zu dem mit `Weather` markierten Teil seines CSS, um zu sehen, wie es gemacht ist.
+Jedes Starter-Theme in der Theme-Galerie zeigt Wettereffekte. Lade eines herunter, klick auf **Klonen + bearbeiten** und scrolle zu dem mit `Weather` markierten Teil seines CSS, um zu sehen, wie es gemacht ist.
 
 - **NEON//GRID**: lange cyanfarbene Regenstreifen, quadratischer „Datenschnee“, magentafarbene Funken als Blätter und Blütenblätter. Sein gemaltes Regen-Overlay weicht echtem Wetter aus.
 - **Petal OS**: Pixelstil auf einem 3-px-Raster, eigene Pixel-Blütenblätter, blassrosa Regen bei Nacht und tief beerenfarbener Regen am Tag sowie eine Stadt, die bei schlechtem Wetter grau wird.

@@ -41,7 +41,7 @@ La disposition est enregistrée pour ce chat sur cet appareil. Elle ne se synchr
 
 ### Où se trouvent les fichiers d'avatar
 
-Les fichiers importés sont vérifiés avant d'être stockés. La seule limite de taille est la limite de téléversement habituelle du serveur. Les fichiers se trouvent dans le dossier de données, sous `avatar-models/<character or persona>/<id>/`, à côté d'un fichier `avatar.json` qui contient les réglages. Les sauvegardes et les exports de profil incluent ce dossier. Supprimer un personnage ou un persona supprime son avatar, tout comme vider entièrement **Characters** (personnages), **Personas** ou **Media & Assets** (médias et ressources) dans **Settings → Data → Delete Data** (Paramètres → Données → Supprimer les données). Les exports de fiches de personnage n'incluent jamais les avatars.
+Les fichiers importés sont vérifiés avant d'être stockés. La seule limite de taille est la limite de téléversement habituelle du serveur. Les fichiers se trouvent dans le dossier de données, sous `avatar-models/<character or persona>/<id>/`, à côté d'un fichier `avatar.json` qui contient les réglages. Les sauvegardes et les exports de profil incluent ce dossier. Supprimer un personnage ou un persona supprime son avatar, tout comme vider entièrement **Characters** (personnages), **Personas** ou **Media & Assets** (médias et ressources) dans **Paramètres → Données → Supprimer les données**. Les exports de fiches de personnage n'incluent jamais les avatars.
 
 ### Chats de groupe
 

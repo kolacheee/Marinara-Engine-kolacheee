@@ -10,7 +10,7 @@
 
 分区顶部的操作按钮只会在对应功能适用于当前聊天时出现：
 
-- **Illustrate**(绘制插图)：运行 Illustrator(插画师) 智能体，单次生成一张场景图片。见[插画师智能体](../media/illustrator-agent.md)。
+- **Illustrate**(绘制插图)：运行 Illustrator(插画师) 智能体，单次生成一张场景图片。见[插画师智能体](../media/illustrator-agent.md)。在 Roleplay 和 Game 聊天中，安装 Illustrator 之前，**绘制插图** 和 **背景** 都会保持灰显；点击下方的 **获取插画师**，即可在 **智能体** 中打开它。
 - **Selfie**(自拍)：在 Conversation 模式里生成角色自拍。
 - **Background**(背景)：为当前场景绘制并应用背景。见[插画师生成的背景](../media/scene-backgrounds.md#paint-a-background-now)。
 - **Video**(视频)：用最新的插图制作场景视频。在 Conversation 模式里，这个按钮会改为发送角色的视频消息；见[视频消息](../conversation/selfies.md#video-messages)。

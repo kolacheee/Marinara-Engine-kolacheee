@@ -32,8 +32,8 @@ Sur téléphone ou tablette, le champ se trouve en haut de la page Rapides et de
 Épingle les sections que tu utilises le plus pour y accéder d'un seul appui.
 
 - **Épingler une section :** Sur ordinateur, passe le pointeur sur le titre d'une section et clique sur l'épingle à côté. Sur téléphone ou tablette, ouvre la page de la section et touche l'épingle de son en-tête, à côté du bouton de fermeture. Dans **Modifier**, chaque ligne a une épingle à côté de l'œil.
-- **Téléphone et tablette :** la page Rapides affiche tes sections épinglées, puis les interrupteurs Agents, Trackers et Traduire et **Tous les réglages**. Au départ, elle contient Connexion, Preset de prompt, Persona et Lorebooks.
-- **Ordinateur :** passe de **Rapides** à **Tous** à côté du champ de recherche. Rapides n'affiche que tes sections épinglées, avec **Tous les réglages** à la fin. Tous est la vue par défaut.
+- **Téléphone et tablette :** la page Rapides affiche tes sections épinglées, puis les interrupteurs **Agents**, **Panneau des trackers** et **Traduire** et **Tous les réglages**. Au départ, elle contient Connexion, Preset de prompt, Persona et Lorebooks.
+- **Ordinateur :** passe de **Rapides** à **Tous** à côté du champ de recherche. Rapides n'affiche que tes sections épinglées, puis les mêmes interrupteurs **Agents**, **Panneau des trackers** et **Traduire** que sur téléphone, avec **Tous les réglages** à la fin. Tous est la vue par défaut.
 - **Ordre :** fais glisser les sections dans **Modifier**. Rapides suit le même ordre.
 
 Les épingles sont conservées par mode de chat, comme l'ordre et les sections masquées dans Modifier. **Réinitialiser la vue** rétablit aussi les épingles de départ.
@@ -45,22 +45,22 @@ Les sections visibles dépendent du mode du chat. La section **Impersonate** est
 - Configuration de chat : applique ou enregistre un ensemble de réglages du chat. Sur ordinateur, elle se trouve sous **Modifier**. Voir [Configurations de chat](settings-profiles.md). (Conversation, Roleplay.)
 - **Search messages** (rechercher des messages) : trouve des messages par mots, ou par `#` suivi d'un numéro de message. Ses onglets **Bookmarks** (signets) et **Trash** (corbeille) listent les messages marqués d'un signet et les messages supprimés. (Pas en Game.)
 - **Nom du chat** : le nom affiché dans ta liste de chats. Clique dessus pour le renommer. Il n'est jamais envoyé au modèle.
-- **Chat Branches** (branches du chat) : change de branche, renomme, exporte et importe des branches. Voir [Branches de chat](branches.md).
+- **Branches du chat** : change de branche, renomme, exporte et importe des branches. Voir [Branches de chat](branches.md).
 - **Connection** (connexion) : le modèle qui répond dans ce chat. Voir plus bas.
-- **Prompt Preset** (preset de prompt) : la structure enregistrée du prompt (le texte que Marinara envoie à l'IA) de ce chat. Dans une partie, cette section contient aussi le style de l'histoire, la violence, les limites de contenu et les consignes de classification. Voir [Les modifier en cours de partie](../game/getting-started.md#change-them-during-a-game).
-- **Advanced Parameters** (paramètres avancés) : remplace pour ce chat des réglages de génération comme la température. Voir [Paramètres de génération](../prompts/generation-parameters.md).
+- **Preset de prompt** : la structure enregistrée du prompt (le texte que Marinara envoie à l'IA) de ce chat. Dans une partie, cette section contient aussi le style de l'histoire, la violence, les limites de contenu et les consignes de classification. Voir [Les modifier en cours de partie](../game/getting-started.md#change-them-during-a-game).
+- **Paramètres avancés** : remplace pour ce chat des réglages de génération comme la température. Voir [Paramètres de génération](../prompts/generation-parameters.md).
 - **Persona** : le personnage que tu incarnes. Voir [Choisir ton persona dans un chat](../characters/choosing-your-persona.md). (Conversation, Roleplay.)
 - **Characters** (personnages) : les personnages du chat. (Conversation, Roleplay.)
 - **Garde-robe** : la tenue et la Forme que portent chaque personnage et ton persona dans ce chat. Le menu de chaque élément affiche sa description. Sans tenue sélectionnée, la tenue par défaut de la fiche est portée et le menu indique **Par défaut (nom)** ; **Aucune** la retire. Une Forme dotée de son propre texte retire aussi la tenue par défaut. La tenue par défaut figure aussi sous son nom : la choisir à cet endroit la fait porter comme une tenue complète, avec son rappel après l'historique du chat, par-dessus toute Forme. Le bouton de déploiement à côté d'un élément porté l'affiche en entier, et **Modifier dans la fiche** ouvre la fiche à cet élément. Voir [Habiller un personnage avec la garde-robe](../characters/creating-and-editing-characters.md#dress-a-character-with-the-wardrobe). (Affiché uniquement si une fiche du chat a une garde-robe.)
 - **Ruleset** (ensemble de règles) : joue le chat avec un ensemble de règles sur table, avec des tests de dés et des fiches de personnage. Voir [Roleplay : jouer avec un ensemble de règles](../roleplay/rulesets.md). (Roleplay.)
 - **Party** (équipe) : remplace **Persona** et **Characters** et les réunit au même endroit. (Game.)
-- **Group Chat** (chat de groupe) : qui parle dans un groupe. Voir [Chats de groupe](group-chats.md). (Chats avec plus d'un personnage.)
-- **Scoped Regex Scripts** (scripts regex à portée limitée) : contrôle, chat par chat, des scripts regex qui appartiennent à un personnage. Voir [Scripts regex](../extending/regex-scripts.md#the-per-chat-scoped-regex-scripts-setting). (Affiché seulement quand un personnage du chat a des scripts à portée limitée.)
-- **Chat Variables** (variables du chat) : du texte nommé que tu réutilises avec `{{name}}`. Voir plus bas.
-- **Connected Chats** (chats connectés) : relie un chat à un autre. Voir [Chats connectés](connected-chats.md).
+- **Chat de groupe** : qui parle dans un groupe. Voir [Chats de groupe](group-chats.md). (Chats avec plus d'un personnage.)
+- **Scripts regex ciblés** : contrôle, chat par chat, des scripts regex qui appartiennent à un personnage. Voir [Scripts regex](../extending/regex-scripts.md#the-per-chat-scoped-regex-scripts-setting). (Affiché seulement quand un personnage du chat a des scripts à portée limitée.)
+- **Variables du chat** : du texte nommé que tu réutilises avec `{{name}}`. Voir plus bas.
+- **Chats connectés** : relie un chat à un autre. Voir [Chats connectés](connected-chats.md).
 - **Lorebooks** : rattache des faits sur ton univers. Voir [Vue d'ensemble des lorebooks](../lorebooks/overview.md).
 - **Chat Summary** (résumé du chat) : consulte et crée des résumés. Voir [Mémoire et résumés de chat](../agents/memory.md#chat-summary-roleplay). (Là où les résumés s'appliquent.)
-- **Active Context** (contexte actif) : montre les lorebooks et le contexte actifs dans ce chat. Voir [Budgets de tokens et récursion](../lorebooks/token-budgets.md#seeing-skipped-entries-in-active-context).
+- **Contexte actif** : montre les lorebooks et le contexte actifs dans ce chat. Voir [Budgets de tokens et récursion](../lorebooks/token-budgets.md#seeing-skipped-entries-in-active-context).
 - **Agents** : active des aides. Voir [Agents : des aides IA pour tes chats](../agents/agents-overview.md).
 - **Agent activity** (activité des agents) : montre ce que les agents ont fait. Relance les trackers, réessaie ou arrête les agents, efface les trackers. Voir [Agent activity](../roleplay/getting-started.md#agent-activity). (Roleplay, avec des agents ou Advanced Memory activés.)
 - **Author's Notes** (notes de l'auteur) : une note que le modèle lit à chaque tour. Voir [Author's Notes](../roleplay/getting-started.md#authors-notes). (Roleplay.)
@@ -69,10 +69,11 @@ Les sections visibles dépendent du mode du chat. La section **Impersonate** est
 - **Widgets** : les widgets du HUD affichés dans la partie. (Game.)
 - **Impersonate** : les réglages de la commande `/impersonate`. (Roleplay.)
 - **Memory Recall** : se souvient des parties plus anciennes du chat. Voir [Mémoire et résumés de chat](../agents/memory.md). (Absent de la version Lite.)
-- **Function Calling** (appel de fonctions) : permet au modèle d'utiliser des outils (des fonctions) dans ce chat.
+- **Appel de fonctions** : permet au modèle d'utiliser des outils (des fonctions) dans ce chat.
 - **Translation** (traduction) : la traduction automatique des messages. Voir [Traduction des messages](../integrations/message-translation.md).
+- **Utilisation** : les tokens utilisés par ce chat et le coût quand le service l'indique. Voir [Voir ce qu'un chat a consommé](#see-what-a-chat-used).
 
-Les chats Conversation ont aussi les sections Autonomous Messaging (les personnages t'écrivent en premier), Commands (des actions que les personnages font d'eux-mêmes) et des sections de notes. Elles sont décrites dans [Mode Conversation : premiers pas](../conversation/getting-started.md).
+Les chats Conversation ont aussi les sections Messagerie autonome (les personnages t'écrivent en premier), Commands (des actions que les personnages font d'eux-mêmes) et des sections de notes. Elles sont décrites dans [Mode Conversation : premiers pas](../conversation/getting-started.md).
 
 ## Choisir le modèle d'un chat
 
@@ -84,6 +85,23 @@ La section **Connection** choisit le modèle qui répond dans ce chat. Un choix 
 4. Choisis un modèle. Le sélecteur est le même que celui du bouton de modèle de la zone de saisie du chat. Le modèle actuel reste en haut, avec les modèles récents et favoris en dessous, classés par compte. Cherche parmi les modèles et les comptes, ou utilise **Browse** (parcourir) pour ouvrir le catalogue d'un compte.
 
 **Comme Principal** efface le choix propre au chat : le chat change alors quand tu changes Main. **Aléatoire** (mélange) choisit pour chaque réponse un modèle différent parmi ceux de ton pool. Voir [Shuffle](../connections/organizing-connections.md#shuffle). Si un compte a besoin d'une clé ou est désactivé, son modèle mène à l'action de réparation. Pour ajouter un compte, voir [Se connecter à un fournisseur d'IA](../connections/connecting-to-a-provider.md).
+
+## Voir ce qu'un chat a consommé
+
+La section **Utilisation**, à la fin de Réglages du chat, additionne les tokens utilisés par ce chat. Un token est un petit morceau de texte, environ trois quarts d'un mot, et c'est l'unité de facturation de la plupart des services. Recherche "tokens", "coût" ou "utilisation" pour y accéder directement.
+
+| Ligne | Ce qu'elle compte |
+| --- | --- |
+| **Nouvelles entrées** | Les tokens du prompt que le service a lus pour la première fois, y compris ceux qu'il a écrits dans son cache de prompts. |
+| **Entrées en cache** | Les tokens du prompt lus depuis le cache de prompts du service. Ils sont généralement facturés moins cher. |
+| **Sorties** | Les tokens des réponses, y compris le raisonnement masqué. |
+| **Agents** | Les tokens que les agents et le planificateur d'outils de Game ont utilisés pour ce chat. |
+| **Total** | Tout ce qui précède, avec le nombre de réponses comptées. |
+| **Coût** | S'affiche uniquement quand un service a indiqué le coût d'un appel, comme OpenRouter. |
+
+- Chaque réponse enregistrée compte, y compris les swipes que tu as régénérés, car chacune correspond à une requête payante.
+- Les nombres viennent de ce que le service a indiqué pour chaque réponse. Une réponse sans nombre de tokens indiqué et un message que tu as supprimé ne sont pas comptés.
+- Marinara n'estime jamais de prix. Quand certains appels indiquent un coût et d'autres non (les agents ne le font jamais), la note sous **Coût** précise que le coût ne couvre que les appels qui en ont indiqué un.
 
 ## Utiliser les variables du chat
 
@@ -107,13 +125,15 @@ Une configuration de chat est un ensemble enregistré de réglages du chat que t
 
 ## Déplacer, épingler et verrouiller la fenêtre
 
-Sur ordinateur, Réglages du chat est d'abord **Ancré** à droite. Pour en faire une fenêtre flottante au-dessus du chat, clique sur **Modifier** et choisis **Flottant**. Fais glisser le bord gauche d'un panneau ancré pour l'élargir ou le rétrécir ; **Largeur par défaut** rétablit sa largeur. Le contenu d'une fenêtre flottante se réorganise selon sa taille, et elle s'ouvre à sa position enregistrée.
+Sur ordinateur, Réglages du chat est d'abord **Ancré** à droite. Pour en faire une fenêtre flottante au-dessus du chat, clique sur **Modifier** et choisis **Flottant**. Fais glisser la poignée sur le bord gauche d'un panneau ancré pour l'élargir ou le rétrécir, comme pour la Bibliothèque. Il partage la largeur de la Bibliothèque. Double-clique sur la poignée, ou clique sur **Largeur par défaut** sous **Modifier**, pour la rétablir. Le contenu d'une fenêtre flottante se réorganise selon sa taille, et elle s'ouvre à sa position enregistrée.
 
 - Déplacer : fais glisser sa barre de titre. Tu peux aussi donner le focus à la barre de titre et utiliser les flèches, avec <kbd>Shift</kbd> pour des déplacements plus grands.
 - Redimensionner : fais glisser un bord ou un coin. Tu peux aussi donner le focus à la poignée du coin inférieur droit et utiliser les flèches.
-- Épingler : clique sur **Pin** (épingler). Une fenêtre épinglée reste ouverte quand tu cliques ailleurs et se rouvre après une actualisation de la page. Une fenêtre non épinglée se ferme quand tu cliques en dehors ou appuies sur <kbd>Esc</kbd>, sauf si tu es en train d'écrire ou d'utiliser un menu ouvert.
-- Verrouiller : clique sur **Lock** (verrouiller). La fenêtre ne peut plus être déplacée ni redimensionnée, et son bouton reste en place. Tu peux toujours l'ouvrir.
+- Épingler : clique sur **⋯** dans sa barre de titre, puis sur **Épingler la fenêtre**. Une fenêtre épinglée reste ouverte quand tu cliques ailleurs et se rouvre après une actualisation de la page. Une fenêtre non épinglée se ferme quand tu cliques en dehors ou appuies sur <kbd>Esc</kbd>, sauf si tu es en train d'écrire ou d'utiliser un menu ouvert.
+- Verrouiller : clique sur **⋯**, puis sur **Verrouiller la fenêtre**. La fenêtre ne peut plus être déplacée ni redimensionnée, et son bouton reste en place. Tu peux toujours l'ouvrir.
 - Fermer : clique sur **X**.
+
+La barre de titre de la fenêtre ne contient que **⋯** et **X**. Ses autres boutons, comme **Réinitialiser la vue**, sont des lignes du menu **⋯**, à côté des choix d'ancrage, de **Épingler la fenêtre** et de **Verrouiller la fenêtre**.
 
 Les fenêtres restent dans la zone du chat. Une fenêtre ou un bouton peut se placer à côté du champ de message, mais ne le couvre jamais. Sur téléphone, Réglages du chat s'ouvre dans un panneau sur toute la largeur, qui s'ajuste au-dessus du clavier.
 
@@ -124,9 +144,9 @@ Ces boutons se trouvent dans la barre de titre.
 - **Aide** (le **?**) affiche des étiquettes qui expliquent les contrôles du chat. Sur téléphone, il ferme d'abord Réglages du chat. Pour le masquer, active **Paramètres → Général → Confirmations et aide → Masquer le bouton d'aide du chat**.
 - **Réinitialiser la vue**, la flèche circulaire, demande confirmation, puis rétablit la disposition de départ de ce chat : les sections détachées reprennent leur place, et les tailles, positions, épinglages et verrouillages des fenêtres sont réinitialisés.
 - **Favorite layout** (disposition favorite), l'étoile, enregistre cette disposition pour les nouveaux chats. Voir [Choisir une disposition pour les nouveaux chats](#choosing-a-layout-for-new-chats).
-- **Tracker Panel** (panneau des trackers), le dé, active ou désactive le panneau dans un chat Roleplay qui utilise des agents ou Advanced Memory. Sur ordinateur, il s'ouvre à côté du chat. Sur téléphone ou tablette, un bouton déplaçable l'ouvre. Il modifie aussi la préférence Tracker Panel dans **Settings → Roleplay → Tracker Panel** (Paramètres → Roleplay → Panneau des trackers).
+- **Panneau des trackers** (le dé) active ou désactive le panneau dans un chat Roleplay qui utilise des agents ou Advanced Memory. Il se trouve dans la barre de titre, que Réglages du chat soit ancré ou flottant. L'interrupteur **Panneau des trackers** de la vue **Rapides** (à côté de **Agents** et **Traduire**) et la ligne **Panneau des trackers** dans **Agents → Contrôle des trackers** sont le même interrupteur ; "tracker" dans **Trouver un réglage** ou **Ctrl+K** permet de le trouver. Sur ordinateur, le panneau s'ouvre à côté du chat (sur le bord du chat sur un iPad à l'horizontale). Sur téléphone ou tablette à la verticale, le bandeau de scène sous la barre supérieure l'ouvre. Il modifie aussi la préférence Panneau des trackers dans **Paramètres → Roleplay → Panneau des trackers**.
 
-Quand le Tracker Panel n'est pas affiché, les trackers sur ordinateur utilisent la [fenêtre Trackers](../roleplay/hud-and-trackers.md#the-trackers-window). Si la place manque à côté de tes messages, elle commence sous forme de petit bouton **Trackers**. Utilise le dé pour afficher à nouveau le Tracker Panel.
+Quand le Panneau des trackers n'est pas affiché, les trackers sur ordinateur utilisent la [fenêtre Trackers](../roleplay/hud-and-trackers.md#the-trackers-window). Si la place manque à côté de tes messages, elle commence sous forme de petit bouton **Trackers**. Utilise le dé pour afficher à nouveau le Panneau des trackers.
 
 ## Détacher une section dans sa propre fenêtre
 
@@ -139,6 +159,23 @@ Détache une section pour lui donner sa propre fenêtre.
 **X** réduit la section à un petit bouton portant son icône. Fais glisser le bouton où tu veux et clique dessus pour rouvrir la fenêtre. Les trackers se détachent de la fenêtre Trackers de la même façon, et leur bouton de retour s'appelle **Put back in Trackers** (remettre dans Trackers).
 
 Sur téléphone, détacher une section ferme Réglages du chat et ajoute la section au menu à trois points **Outils du chat**. Appuie sur les points, puis sur l'icône ronde de la section. Appuie sur **Remettre dans Réglages du chat** pour la remettre à sa place.
+
+## Ancrer les fenêtres à côté du chat
+
+Sur ordinateur ou sur un iPad à l'horizontale, une fenêtre peut s'ancrer dans une colonne à côté du chat au lieu de flotter au-dessus. Le chat se rétrécit pour lui faire de la place, et la barre latérale Chats | Bibliothèque reste en place. Les sections détachées, la fenêtre Trackers, les trackers individuels et les fenêtres de contrôle peuvent s'ancrer.
+
+- Ancrer une fenêtre : clique sur **⋯** dans sa barre de titre, puis sur **Ancrer à gauche** ou **Ancrer à droite**. Tu peux aussi faire glisser la fenêtre par sa barre de titre vers le bord gauche ou droit du chat, ou sur la barre latérale. Une zone en surbrillance indique où elle se placera.
+- Empiler ou regrouper des fenêtres : fais glisser une fenêtre sur une fenêtre ancrée. Dépose-la sur la partie supérieure ou inférieure pour l'empiler au-dessus ou au-dessous, ou au centre pour l'ajouter comme onglet. Son menu **⋯** propose aussi **Empiler sous** et **Ajouter comme onglet à côté de** pour chaque fenêtre ancrée.
+- Changer d'onglet : clique sur un onglet. Chaque onglet porte l'icône et le nom de sa fenêtre. Quand la ligne manque de place, les onglets derrière celui qui est ouvert n'affichent que leur icône (survole-en une pour voir son nom). Quand même les icônes ne tiennent plus, la ligne garde l'onglet ouvert et un bouton avec un nombre : clique dessus pour voir la liste de tous les onglets de cette fenêtre.
+- Redimensionner : fais glisser le bord d'une colonne vers le chat pour l'élargir, ou la ligne entre deux fenêtres empilées pour répartir la hauteur. Tu peux aussi placer le focus sur le bord et utiliser les flèches.
+- Détacher : double-clique sur un onglet, fais-le glisser hors de l'ancrage, ou choisis **Rétablir en fenêtre** dans son menu **⋯**.
+- Annuler : appuie sur <kbd>Ctrl</kbd>+<kbd>Z</kbd> (<kbd>⌘</kbd>+<kbd>Z</kbd> sur Mac) quand tu n'es pas en train de saisir du texte, ou clique sur **Annuler** dans le message qui apparaît. <kbd>Esc</kbd> pendant le glissement laisse la fenêtre à sa place initiale.
+
+Chaque côté peut contenir jusqu'à trois colonnes. Le chat garde toujours au moins 480 pixels sur les écrans de 1 280 pixels de large ou plus (352 pixels sur les plus petits). Quand une nouvelle colonne ne tient pas, la fenêtre s'empile sous la fenêtre ancrée la plus proche, et le message te l'indique. Quand la fenêtre se rétrécit, les colonnes se replient dans leurs voisines. Elles reviennent dès qu'il y a de nouveau de la place.
+
+Sur écran tactile, maintiens un onglet un instant avant de le faire glisser, pour qu'un balayage rapide fasse toujours défiler les onglets. Maintiens-le un peu plus longtemps pour ouvrir son menu. Sur les écrans ultralarges, les colonnes se placent juste à côté du chat plutôt qu'aux extrémités de l'écran.
+
+Le panneau ancré Réglages du chat a sa propre colonne à droite quand il y a de la place à côté du chat. Sinon, il s'ancre comme avant sous forme de panneau sur le bord droit. La disposition des fenêtres ancrées est enregistrée sur cet appareil. Les fenêtres ancrées gardent ton style de widget du chat, comme Dottore ou Professor Mari : les onglets sont dans le cadre de la fenêtre, avec ses couleurs et sa police. Les boutons d'une fenêtre ancrée restent dans le menu **⋯** à la fin de sa ligne d'onglets. Les téléphones et les tablettes à la verticale ne permettent pas l'ancrage ; leurs fenêtres s'ouvrent en panneaux sur toute la largeur.
 
 ## Le menu Chat tools du téléphone
 
@@ -166,9 +203,9 @@ L'étoile à côté de **Réinitialiser la vue** fait de ta disposition actuelle
 
 1. Dispose les fenêtres et les boutons. Range les outils dans Réglages du chat ou détache-les.
 2. Masque les conseils de disposition si les nouveaux chats doivent aussi les masquer.
-3. Clique sur l'étoile. Elle se remplit quand la disposition, les conseils et le mode Scoped Regex Scripts actuels correspondent à ta favorite enregistrée.
+3. Clique sur l'étoile. Elle se remplit quand la disposition, les conseils et le mode Scripts regex ciblés actuels correspondent à ta favorite enregistrée.
 
-La favorite enregistre les positions, les tailles, les épinglages, les verrouillages, les outils détachés ou rangés, le choix des conseils de disposition et le mode [Scoped Regex Scripts](../extending/regex-scripts.md#the-per-chat-scoped-regex-scripts-setting) du chat. Un chat réglé sur **Use preset default** (utiliser la valeur par défaut du preset) n'enregistre aucun mode : les nouveaux chats suivent donc leur preset de prompt. Les personnages, le modèle, les réglages d'IA et les messages restent propres au chat.
+La favorite enregistre les positions, les tailles, les épinglages, les verrouillages, les outils détachés ou rangés, le choix des conseils de disposition et le mode [Scripts regex ciblés](../extending/regex-scripts.md#the-per-chat-scoped-regex-scripts-setting) du chat. Un chat réglé sur **Use preset default** (utiliser la valeur par défaut du preset) n'enregistre aucun mode : les nouveaux chats suivent donc leur preset de prompt. Les personnages, le modèle, les réglages d'IA et les messages restent propres au chat.
 
 Pour remplacer la favorite, change la disposition et clique à nouveau sur l'étoile. Pour cesser de l'utiliser, clique sur l'étoile remplie. Cela ne touche que les chats que tu crées ensuite.
 
@@ -178,7 +215,7 @@ Après une mise à jour depuis une ancienne version, ton ancienne disposition de
 
 ## Changer l'apparence des fenêtres de chat
 
-Ouvre **Settings → Appearance → Chat Buttons & Windows** (Paramètres → Apparence → Boutons et fenêtres du chat) et repère **Chat widget style** (style des widgets du chat). **Default** garde l'apparence de Marinara. **Dottore** utilise des bleus glacés, du métal clair et des coins coupés. **Prof. Mari** utilise des bleus de pierres précieuses, de l'or chaud et des cadres cintrés. Les deux suivent les modes clair et sombre et habillent les boutons déplaçables, les fenêtres et les sections des trois modes de chat.
+Ouvre **Paramètres → Apparence → Boutons et fenêtres du chat** et repère **Chat widget style** (style des widgets du chat). **Default** garde l'apparence de Marinara. **Dottore** utilise des bleus glacés, du métal clair et des coins coupés. **Prof. Mari** utilise des bleus de pierres précieuses, de l'or chaud et des cadres cintrés. Les deux suivent les modes clair et sombre et habillent les boutons déplaçables, les fenêtres et les sections des trois modes de chat.
 
 - **Font** (police), **Shape** (forme) et trois sélecteurs de couleur sous les presets permettent de varier le style. Les polices installées dans Marinara apparaissent dans la liste des polices. Choisir à nouveau un preset réinitialise la police, la forme et les couleurs personnalisées.
 - **Button size (px)** (taille des boutons en pixels) règle la taille des boutons déplaçables du chat, de 32 à 96. Un champ vide garde la valeur par défaut.

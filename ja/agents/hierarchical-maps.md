@@ -355,7 +355,7 @@ Map表示を使う親では、**Child map background**を別途開きます。Ga
 
 ## 自動生成の画像プロンプトをカスタマイズする
 
-**Settings → Media → Prompt Overrides**(設定 → メディア → プロンプトの上書き)を開き、**Maps location artwork**を選びます。これは、Mapsが場所の画像をプレビューして自動生成するときに使う全体のテンプレートです。変数は`${variableName}`の形式で書き、エディターから挿入できます。
+**ライブラリー → チャットセットアップ → 画像設定 → プロンプト**を開き、**Maps location artwork**を選びます。これは、Mapsが場所の画像をプレビューして自動生成するときに使う全体のテンプレートです。変数は`${variableName}`の形式で書き、エディターから挿入できます。
 
 | 変数 | 意味 |
 | --- | --- |
@@ -511,7 +511,7 @@ World Mapsは、ロアを2つの形で使います。
 
 ### 自動生成の画像プロンプトに不要な内容が入る
 
-- Gameのジャンルが必ず入る: **Settings → Media → Prompt Overrides → Maps location artwork**(設定 → メディア → プロンプトの上書き → Maps location artwork)を開き、`${genreLine}`を削除して保存します。
+- Gameのジャンルが必ず入る: **設定 → メディア → プロンプトの上書き → Maps location artwork**を開き、`${genreLine}`を削除して保存します。
 - オフのはずのキャンペーンの画風が入る: **Chat settings → Illustrator → Use campaign art style**を確認します。オフのときは、`${campaignArtStyle}`と`${campaignArtStyleLine}`は空になります。
 - 親の目印がすべての子の画像に入る: 必要な場合を除き、テンプレートで`${parentLocationDescription}`と`${locationPath}`を使わないでください。
 - ネガティブのプロンプトに身に覚えのない文字列が入る: 確定する前にネガティブの欄を編集し、そのうえで全体のネガティブ画像設定を確認します。Mapsのテンプレートが組み立てるのはポジティブのプロンプトだけです。

@@ -4,7 +4,6 @@ Marinara répond au clavier sur ordinateur et aux gestes sur téléphone ou tabl
 
 Sur Mac, <kbd>Ctrl</kbd> signifie <kbd>⌘</kbd> et <kbd>Alt</kbd> signifie <kbd>⌥</kbd> (Option), sauf indication contraire. Search (<kbd>⌘</kbd>+<kbd>K</kbd>) et le chat de Professor Mari (<kbd>⌘</kbd>+<kbd>J</kbd>) s'ouvrent aussi avec <kbd>Ctrl</kbd> sur Mac ou iPad quand tu ne saisis rien dans un champ.
 
-<a id="going-back-and-forward"></a>
 ## Reculer et avancer
 
 Marinara mémorise les pages comme un navigateur : chats, personnages, lorebooks, presets, sections Library, Docs, Professor Mari et Home. Tu peux reculer puis avancer.
@@ -19,10 +18,8 @@ Marinara mémorise les pages comme un navigateur : chats, personnages, lorebooks
 - Sans page précédente, la flèche est grise ; la touche, le bouton de la souris et le bouton précédent du navigateur gardent leur action navigateur normale (quitter Marinara).
 - Les modifications non enregistrées attendent dans leur onglet, comme lors d’un changement (voir [Onglets, vue partagée et modifications non enregistrées](tabs-and-drafts.md)).
 
-<a id="keyboard-shortcuts"></a>
 ## Raccourcis clavier
 
-<a id="moving-around"></a>
 ### Navigation
 
 Ces raccourcis fonctionnent sur ordinateur et sur tablette avec clavier, dans les deux orientations. Les raccourcis d'onglets fonctionnent aussi pendant la saisie dans la zone de message ou un autre champ, sauf sur Mac, où <kbd>⌥</kbd> sert à saisir des symboles dans un champ. Sur téléphone ou tablette à la verticale, <kbd>Alt</kbd>+<kbd>←</kbd> ferme ce qui est au premier plan, comme un glissement depuis le bord gauche.
@@ -30,11 +27,12 @@ Ces raccourcis fonctionnent sur ordinateur et sur tablette avec clavier, dans le
 Quand un chat ou Professor Mari s'ouvre au clavier (Search, raccourcis d'onglets, retour), la zone de message est prête pour la saisie. Toute autre page qui s'ouvre place le focus clavier sur son titre, pour que <kbd>Tab</kbd> poursuive depuis le haut de cette page.
 
 | Raccourci | Action |
-| ----------------------------------------------------------------------------------- | ------------------------------------- |
+| ---------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
 | <kbd>Alt</kbd>+<kbd>←</kbd>, ou bouton retour de la souris                             | Revenir à la page précédente |
 | <kbd>Alt</kbd>+<kbd>→</kbd>, ou bouton avance de la souris                          | Avancer après un retour |
 | <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>←</kbd> ou <kbd>Alt</kbd>+<kbd>Page Up</kbd>   | Onglet précédent |
 | <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>→</kbd> ou <kbd>Alt</kbd>+<kbd>Page Down</kbd> | Onglet suivant |
+| <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>Page Up</kbd> ou <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>Page Down</kbd> | Déplacer l'onglet affiché d'une place vers la gauche ou la droite (le menu de l'onglet propose aussi **Déplacer à gauche** et **Déplacer à droite**) |
 | <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>1</kbd> à <kbd>8</kbd>                        | Aller à cet onglet en comptant depuis la gauche |
 | <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>9</kbd>                                        | Dernier onglet |
 | <kbd>Alt</kbd>+<kbd>W</kbd>                                                         | Fermer l’onglet affiché |
@@ -42,7 +40,6 @@ Quand un chat ou Professor Mari s'ouvre au clavier (Search, raccourcis d'onglets
 
 Les raccourcis d’onglets utilisent <kbd>Alt</kbd>+<kbd>Shift</kbd>, car le navigateur réserve <kbd>Ctrl</kbd>+<kbd>Tab</kbd>, <kbd>Ctrl</kbd>+<kbd>W</kbd> et <kbd>Ctrl</kbd>+<kbd>1</kbd> à <kbd>9</kbd>. Chrome et Firefox sous Linux réservent aussi <kbd>Alt</kbd>+<kbd>1</kbd> à <kbd>9</kbd>. <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>T</kbd> atteint Marinara uniquement dans Firefox ou en app installée ; ailleurs utilise **Rouvrir l'onglet fermé** dans le menu contextuel.
 
-<a id="everywhere"></a>
 ### Partout
 
 | Raccourci | Action |
@@ -55,19 +52,18 @@ Les raccourcis d’onglets utilisent <kbd>Alt</kbd>+<kbd>Shift</kbd>, car le nav
 | <kbd>?</kbd>                               | Ouvrir **Settings › Raccourcis** (hors saisie) |
 | <kbd>Esc</kbd>                             | Fermer menu, popover ou dialogue |
 
-<a id="message-box"></a>
 ### Zone de message
 
 | Raccourci | Action |
-| ------------------------------------------------------------------ | ---------------------------------------------------------------------------------- |
+| ------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------- |
 | <kbd>Enter</kbd>                                                   | Envoyer (Send on Enter actif pour le mode) |
 | <kbd>Shift</kbd>+<kbd>Enter</kbd>                                  | Nouvelle ligne si Enter envoie |
 | <kbd>Ctrl</kbd>+<kbd>Enter</kbd>                                   | Envoyer si Send on Enter désactivé |
-| <kbd>↑</kbd>                                                       | Modifier le dernier message, le tien ou celui de l'IA depuis une zone vide (nécessite **La flèche haut modifie le dernier message**) |
-| <kbd>Ctrl</kbd>+<kbd>↑</kbd>                                       | Modifier ton dernier message depuis une zone vide (nécessite **La flèche haut modifie le dernier message** ; <kbd>Ctrl</kbd> aussi sur Mac) |
+| <kbd>Esc</kbd> | Arrêter la réponse en cours d'écriture (aussi dans la zone de message de Professor Mari) |
+| <kbd>↑</kbd> | Modifier le dernier message du chat, le tien ou celui de l'IA, depuis une zone vide (nécessite **La flèche haut modifie le dernier message**) |
+| <kbd>Ctrl</kbd>+<kbd>↑</kbd> | Modifier le dernier message que tu as envoyé, depuis une zone vide (nécessite **La flèche haut modifie le dernier message** ; <kbd>Ctrl</kbd> aussi sur Mac) |
 | <kbd>↑</kbd> <kbd>↓</kbd>, then <kbd>Tab</kbd> ou <kbd>Enter</kbd> | Parcourir et accepter /commande, @mention ou :emoji: |
 
-<a id="messages"></a>
 ### Messages
 
 | Raccourci | Action |
@@ -80,18 +76,17 @@ Les raccourcis d’onglets utilisent <kbd>Alt</kbd>+<kbd>Shift</kbd>, car le nav
 | <kbd>Esc</kbd>                   | Annuler la modification |
 | <kbd>Enter</kbd>                 | Premier résultat de recherche de messages |
 
-<a id="editors"></a>
 ### Éditeurs
 
 | Raccourci | Action |
 | -------------------------------------------------------- | ---------------------------------------------------------------------- |
 | <kbd>Ctrl</kbd>+<kbd>S</kbd>                             | Enregistrer l’éditeur ouvert |
+| <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd> | Enregistrer une version : enregistrer le personnage ou le persona et augmenter son numéro de version |
 | <kbd>Tab</kbd> / <kbd>Shift</kbd>+<kbd>Tab</kbd>         | Indenter/désindenter dans les éditeurs de prompts et fichiers |
 | <kbd>Esc</kbd>, then <kbd>Tab</kbd>                      | Quitter une zone de prompt |
 | <kbd>Ctrl</kbd>+<kbd>A</kbd> / <kbd>Esc</kbd>            | Tout sélectionner / effacer la sélection dans Game Assets |
 | <kbd>←</kbd> <kbd>→</kbd> <kbd>Home</kbd> <kbd>End</kbd> | Redimensionner barre latérale ou séparateur avec poignée ciblée |
 
-<a id="game-mode"></a>
 ### Game Mode
 
 | Raccourci | Action |
@@ -99,7 +94,6 @@ Les raccourcis d’onglets utilisent <kbd>Alt</kbd>+<kbd>Shift</kbd>, car le nav
 | <kbd>↑</kbd> <kbd>↓</kbd> ou <kbd>W</kbd> <kbd>S</kbd> | Parcourir les actions de combat |
 | <kbd>Enter</kbd> ou <kbd>Space</kbd>                   | Choisir l’action surlignée |
 
-<a id="touch-gestures"></a>
 ## Gestes tactiles
 
 | Geste | Action |
@@ -112,15 +106,13 @@ Les raccourcis d’onglets utilisent <kbd>Alt</kbd>+<kbd>Shift</kbd>, car le nav
 | Balayer une ligne de chat vers la gauche | Épingler, renommer, tags et supprimer |
 | Appui long sur message, ligne ou onglet | Ouvrir le menu |
 
-<a id="the-edge-swipe-in-the-home-screen-app"></a>
 ### Balayage du bord dans l’app d’écran d’accueil
 
 Dans Safari, le balayage appartient au navigateur ; Marinara recule d’un niveau plutôt que quitter l’app. Ajoutée via **Share › Add to Home Screen**, l’app n’a pas ce geste. Marinara dessine alors une flèche ronde suivant le doigt, colorée après une traction suffisante. Relâche pour revenir ou ramène au bord pour annuler. En langue de droite à gauche, pars du bord droit.
 
-<a id="every-gesture-has-a-button"></a>
-### Chaque geste a un bouton
+### Boutons pour les balayages et les glissements
 
-Aucun geste n’est obligatoire :
+Maintiens un message appuyé pour ouvrir ses actions. Chaque balayage et glissement a aussi un bouton :
 
 - **Retour :** **‹** en haut de page ou **Accueil**.
 - **Onglets :** le bouton en haut à droite montre **Tous les onglets**.
@@ -129,7 +121,6 @@ Aucun geste n’est obligatoire :
 - **Réponses :** **Reply 1 of 3** sur la dernière montre les autres versions.
 - **Actions du chat :** appui long sur la ligne.
 
-<a id="turning-swipes-off"></a>
 ### Désactiver les balayages
 
 **Paramètres › Raccourcis › Gestes tactiles** (sur une tablette sans clavier, **Paramètres › Général › Gestes tactiles**) contient **Gestes de balayage sur écran tactile**. Le désactiver coupe les gestes du titre, réponses et lignes ; glisser horizontalement ne fait que défiler. Le bord, tirer vers le bas et l'appui long restent actifs.

@@ -1,14 +1,14 @@
 # 背景库
 
-背景库包含所有可用作聊天背景的图片：自己上传的、Illustrator 绘制的，以及 Marinara 自带的美术素材。本指南介绍如何为聊天选图、导入图片、打标签、使用文件夹、设置默认 Roleplay 背景，以及 **Background Blur**(背景模糊)。
+背景库包含所有可用作聊天背景的图片：自己上传的、Illustrator 绘制的，以及 Marinara 自带的美术素材。本指南介绍如何为聊天选图、导入图片、打标签、使用文件夹、设置默认 Roleplay 背景，以及 **背景模糊**。
 
 想让背景随故事变化（Background 智能体、固定地点和跟随角色的图片），见[随故事变化的背景](../roleplay/backgrounds.md)。想了解 Illustrator 绘制的图片，包括雨雪版本，见 [Illustrator 绘制的背景](../media/scene-backgrounds.md)。
 
-聊天背景在所有聊天模式里都会显示。在 Conversation(对话模式) 聊天里，**Conversation Background**(对话背景) 的渐变会叠在图片上方，**Conversation background image opacity**(对话背景图片不透明度) 决定图片显示得有多明显。见[外观设置](appearance-settings.md)。
+聊天背景在所有聊天模式里都会显示。在 Conversation(对话模式) 聊天里，**对话背景** 的渐变会叠在图片上方，**Conversation background image opacity**(对话背景图片不透明度) 决定图片显示得有多明显。见[外观设置](appearance-settings.md)。
 
 ## 在哪里打开
 
-打开 **Settings → Appearance**(设置 → 外观)，找到 **Backgrounds**(背景) 板块。这里有 **Chat Background**(聊天背景) 选择器、**Background Blur** 滑块，以及 **Conversation background image opacity** 和 **Chat List Backgrounds**(聊天列表背景) 两项控件。
+打开 **Settings → Appearance**(设置 → 外观)，找到 **Backgrounds**(背景) 板块。这里有 **Chat Background**(聊天背景) 选择器、**背景模糊** 滑块，以及 **Conversation background image opacity** 和 **聊天列表背景** 两项控件。
 
 选择器会显示当前背景的预览，还没选背景时显示 **Default background**(默认背景)。它下方有最多三张 **Recent**(最近使用) 背景，点一下就能选。**Browse library**(浏览背景库) 会打开 **Background Library**(背景库) 窗口。在聊天里，**Chat settings → Background**(聊天设置 → 背景) 会为这个聊天打开同一个背景库。
 
@@ -112,9 +112,9 @@
 
 ## Background Blur
 
-**Background Blur** 会把聊天后面的背景模糊化，让文字更容易读。它对所有聊天模式的背景都生效。
+**背景模糊** 会把聊天后面的背景模糊化，让文字更容易读。它对所有聊天模式的背景都生效。
 
-1. 在 **Backgrounds** 区块找到 **Background Blur** 滑块。
+1. 在 **Backgrounds** 区块找到 **背景模糊** 滑块。
 2. 在 0 到 24 之间拖动，数值越大越模糊。
 
 设为 0 时显示 **Off**，背景保持清晰。默认值是 0。
@@ -125,7 +125,7 @@
 | --- | --- |
 | 某个聊天的 **Chat Background** | 随该聊天保存在服务器上，在任何设备上都跟着这个聊天走。 |
 | 文件夹和归属关系 | 保存在服务器上，与背景库放在一起。 |
-| 默认 Roleplay 背景和 **Background Blur** | 按设备保存，不会在不同浏览器或设备之间同步。 |
+| 默认 Roleplay 背景和 **背景模糊** | 按设备保存，不会在不同浏览器或设备之间同步。 |
 
 完整的同步规则见[外观设置](appearance-settings.md)。
 

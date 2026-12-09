@@ -30,6 +30,8 @@ Estes funcionam em Conversation e em Roleplay.
 | `/help` | Lista todos os comandos de barra. |
 | `/send` | Publica uma mensagem como a sua persona sem pedir uma resposta. As macros são preenchidas, como no **Send**. Formato: `/send [message]`. |
 | `/continue` | Acrescenta mais texto à última resposta da IA, sem uma mensagem nova. Também `/cont`. **Configurações → Conversando → Respostas → Adicionar uma nova linha antes do texto de Continuar escrevendo** define se o texto começa depois de uma linha em branco ou no ponto em que parou. |
+| `/swipe` | Cria um novo swipe da última resposta da IA, como **Gerar novamente** e o `/swipe` do SillyTavern. O texto na caixa de mensagem não é usado como orientação. Veja [Regenerar, continuar e tentar novamente](messages.md#regenerate-continue-and-retry). |
+| `/del` | Exclui a última mensagem, ou as últimas, como o `/del` do SillyTavern. Pede confirmação antes, como **Excluir**: uma mensagem abre a janela **Excluir esta mensagem**; várias abrem a barra de seleção com elas selecionadas, e você clica em **Excluir selecionadas**. Formato: `/del [count (optional)]`. Veja [Excluir uma mensagem](messages.md#delete-a-message). |
 | `/goto` | Rola o chat até um número de mensagem. Também `/jump`, `/scroll`. Formato: `/goto [number]`. |
 | `/hide` | Esconde mensagens do modelo nos próximos turnos. Formato: `/hide [range] [name (optional)]`. |
 | `/unhide` | Devolve as mensagens escondidas globalmente. Formato: `/unhide [range]`. |
@@ -75,6 +77,7 @@ Coloque entre aspas os nomes que têm espaços. As formas antigas com o nome pri
 | `/impersonate_draft` | Escreve a resposta da persona na caixa para editar antes de enviar. Nada é publicado. Também `/impd`, `/imp_draft`. Formato: `/impersonate_draft [direction (optional)]`. |
 | `/impersonate_post` | Escreve e publica a resposta da persona imediatamente, seja qual for **Destino do resultado**. Também `/impp`, `/imp_post`. Formato: `/impersonate_post [direction (optional)]`. |
 | `/impersonate_prompt` | Define a instrução que `/impersonate` usa neste chat. Também `/imp_prompt`. Formato: `/impersonate_prompt [prompt or reset]`. |
+| `/note` | Só em Roleplay. Define a nota do autor deste chat, como o `/note` do SillyTavern. Sem texto, mostra a nota. Também `/authors_note`. Formato: `/note [text (optional)]`. Veja [Notas do autor](../roleplay/getting-started.md#authors-notes). |
 
 A maioria funciona melhor em Roleplay. `/scene` é executado a partir de um chat de Conversation. `/impersonate` e `/impersonate_prompt` não estão disponíveis em Conversation.
 

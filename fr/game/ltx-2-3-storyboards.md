@@ -84,7 +84,7 @@ Si tu supprimes un nœud tout en continuant d'utiliser un ancien export, il rest
 ## Créer le compte vidéo
 
 1. Ouvre **Library → Connections** (Bibliothèque → Connexions).
-2. Clique sur **Add account** (ajouter un compte) et choisis un compte **Video Generation** (génération de vidéos).
+2. Clique sur **Nouvelle connexion** et choisis un compte **Génération de vidéos**.
 3. Choisis **ComfyUI**.
 4. Renseigne le champ **Base URL** (URL de base), en général `http://127.0.0.1:8188` quand ComfyUI tourne sur le même ordinateur.
 5. Colle le workflow complet au format API dans le champ **ComfyUI workflow** (workflow ComfyUI).
@@ -105,23 +105,23 @@ Ouvre le chat en Game Mode, puis **Réglages du chat → Agents**. Active d'abor
 | **Image model** | **Krea 2** |
 | **Style d'image** | **Z-Image Turbo Narrative** |
 | **Utiliser le style artistique de la campagne** | Off |
-| **Attach Card Appearance** | Off |
-| **Send Avatar References** | Off pour ce workflow testé |
+| **Joindre l'apparence de la fiche** | Off |
+| **Envoyer l'avatar en référence** | Off pour ce workflow testé |
 
-L'Animation Planner reçoit déjà le contexte d'apparence des personnages du tour : **Attach Card Appearance** reste donc sur Off, pour éviter de l'ajouter deux fois. **Storyboard First Frame** évite aussi de répéter la direction artistique de la campagne autour de la scène de première image déjà terminée par le planificateur.
+L'Animation Planner reçoit déjà le contexte d'apparence des personnages du tour : **Joindre l'apparence de la fiche** reste donc sur Off, pour éviter de l'ajouter deux fois. **Storyboard First Frame** évite aussi de répéter la direction artistique de la campagne autour de la scène de première image déjà terminée par le planificateur.
 
-**Send Avatar References** règle les images de référence envoyées au service d'images qui crée la première image. Ce réglage ne pilote pas l'image d'entrée de LTX : LTX reçoit l'illustration terminée via `%reference_image_name%`. N'active les références d'avatar qu'après avoir vérifié que ton compte d'images les prend en charge et qu'elles aident.
+**Envoyer l'avatar en référence** règle les images de référence envoyées au service d'images qui crée la première image. Ce réglage ne pilote pas l'image d'entrée de LTX : LTX reçoit l'illustration terminée via `%reference_image_name%`. N'active les références d'avatar qu'après avoir vérifié que ton compte d'images les prend en charge et qu'elles aident.
 
 La première image pèse beaucoup sur la qualité de l'animation. Elle doit montrer l'instant exact qui précède le mouvement prévu, avec le sujet, le trajet, les mains, la porte, l'accessoire ou la cible bien visibles.
 
-### Scene Videos
+### Vidéos de scène
 
 | Réglage | Valeur conseillée |
 | --- | --- |
 | **Video model** | Le compte ComfyUI LTX 2.3 que tu as créé |
-| **Game Video Prompt** | **Narration Passthrough** |
+| **Prompt vidéo de Game** | **Narration Passthrough** |
 
-**Game Video Prompt** pilote les animations manuelles de la galerie et des Game Assets. Les clips de storyboard peuvent utiliser leur propre prompt sans modifier celles-ci.
+**Prompt vidéo de Game** pilote les animations manuelles de la galerie et des Game Assets. Les clips de storyboard peuvent utiliser leur propre prompt sans modifier celles-ci.
 
 ### Storyboards
 
@@ -132,12 +132,12 @@ La première image pèse beaucoup sur la qualité de l'animation. Elle doit mont
 | **Utiliser les prompts de personnage NovelAI** | Off |
 | **Images clés par tour** | 3 en temps normal. Commence à 1 pour le premier test en 8 Go de VRAM. |
 | **Durée des clips d'animation** | 5 secondes |
-| **Viewer Display** | Floating pendant les tests |
+| **Affichage de la visionneuse** | Floating pendant les tests |
 | **Illustration Planner** | **Still Keyframes** (la solution de repli pour les tours sans vidéo) |
 | **Animation Planner** | **LTX Simple Image-to-Video** |
 | **Utiliser le modèle du storyboard** | On |
-| **Storyboard Illustration Prompt** | **Storyboard First Frame** |
-| **Storyboard Video Prompt** | **Narration Passthrough** |
+| **Prompt d'illustration du storyboard** | **Storyboard First Frame** |
+| **Prompt vidéo du storyboard** | **Narration Passthrough** |
 
 - **LTX Simple Image-to-Video** est le planificateur recommandé. Il prépare une première image prête à animer et un prompt de mouvement direct de 4 à 8 phrases, avec une action principale, un seul comportement de caméra, un mouvement retenu autour de cette action et un son pertinent ou un bref dialogue.
 - **LTX Director Storyboard** est une option avancée, avec des indications plus détaillées qui tiennent compte de la durée, et des règles de continuité. Essaie-le une fois le chemin simple stabilisé, ou quand un clip plus long a besoin de plusieurs phases enchaînées. Les deux utilisent le même contrat `%prompt%`.
@@ -184,8 +184,6 @@ L'image source montre déjà l'apparence, la composition, le décor, la lumière
 ```text
 She pushes the door open and walks outside as the camera follows closely behind her. A light breeze moves her hair while her pace remains steady. She glances toward the empty street and says, "Stay close." Footsteps and distant traffic continue as the camera settles behind her.
 ```
-
-<a id="troubleshooting"></a>
 
 ## Résolution des problèmes
 

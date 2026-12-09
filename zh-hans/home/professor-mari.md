@@ -7,7 +7,7 @@ Professor Mari 是主页上的内置助手。她能讲解这个应用、帮你�
 1. 打开主页。没有打开任何聊天时显示的就是主页。
 2. 点击 **Professor Mari** 小组件里的 **Ask Professor Mari**(问问 Professor Mari)，或者点击主页顶部的 **Professor**(教授)。
 
-她会在自己的标签页里打开。在任何界面也都能找到她：按 <kbd>Ctrl</kbd>+<kbd>K</kbd>，输入问题并选择 **问问 Professor Mari：“…”**（这一行会重复你输入的内容），按 <kbd>Ctrl</kbd>+<kbd>J</kbd>(Mac 上是 <kbd>⌘</kbd>+<kbd>J</kbd>) 打开她的弹出窗口，或者在手机上点击顶栏里的标题。她空闲时，标题栏显示 **Ready to help**(随时待命)，干活时显示 **Working on it...**。
+她会在自己的标签页里打开。在任何界面也都能找到她：按 <kbd>Ctrl</kbd>+<kbd>K</kbd>，输入问题并选择 **问问 Professor Mari：“…”**（这一行会重复你输入的内容），按 <kbd>Ctrl</kbd>+<kbd>J</kbd>(Mac 上是 <kbd>⌘</kbd>+<kbd>J</kbd>) 打开她的标签页（在 Windows 和 Linux 上，正在输入框里打字时无效），或者在手机上点击顶栏里的标题。她空闲时，标题栏显示 **Ready to help**(随时待命)，干活时显示 **Working on it...**。
 
 用日常语言写好消息，按 <kbd>Enter</kbd> 发送。<kbd>Shift</kbd>+<kbd>Enter</kbd> 换行。如果在她的设置里关掉 **Enter sends to Professor Mari**(按 Enter 发送给 Professor Mari)，<kbd>Enter</kbd> 就变成换行，按 <kbd>Ctrl</kbd>+<kbd>Enter</kbd> 或点击发送按钮才发送。这个开关按设备保存，所以可以在手机上关闭，在电脑上保持开启。你的第一条消息会解锁 **Hello World** 成就。
 

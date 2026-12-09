@@ -50,7 +50,7 @@ ws://127.0.0.1:12345
 
 `127.0.0.1` significa este mesmo computador. Se você deixar o campo em branco, Marinara usa o padrão do servidor, que você pode mudar com a variável de ambiente `INTIFACE_URL` no `.env`. Veja a [Referência de configuração do servidor](../CONFIGURATION.md). Marinara salva o endereço com o chat e o memoriza neste navegador, então os outros chats que você abre aqui começam com ele.
 
-O endereço fica nesta instalação do Marinara. As exportações de chat, as configurações de chat exportadas e os arquivos do **Export Profile** (exportar perfil) o deixam de fora, e importar qualquer um deles nunca o define. Digite-o de novo depois de levar um chat para outra instalação.
+O endereço fica nesta instalação do Marinara. As exportações de chat, as configurações de chat exportadas e os arquivos do **Exportar perfil** o deixam de fora, e importar qualquer um deles nunca o define. Digite-o de novo depois de levar um chat para outra instalação.
 
 Se você roda Marinara no Docker, ou o abre no navegador de outro dispositivo, `127.0.0.1` não chega até o Intiface Central. Informe o endereço do computador que roda o Intiface Central, trocando os números pelo endereço real desse computador:
 

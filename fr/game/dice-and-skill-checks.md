@@ -132,7 +132,7 @@ Dans une partie utilisant un ensemble de règles, comme 5e (SRD 5.1), les tests 
 
 ### Comment un tour avec des dés est raconté
 
-Quand le GM demande un test dans le texte, Marinara résout les dés et dispose de trois façons de terminer l'issue. Les trois se trouvent dans **Réglages du chat → Function Calling** (réglages du chat → appels de fonctions).
+Quand le GM demande un test dans le texte, Marinara résout les dés et dispose de trois façons de terminer l'issue. Les trois se trouvent dans **Réglages du chat → Appel de fonctions**.
 
 | Réglage | Par défaut | Ce qui se passe |
 | --- | --- | --- |

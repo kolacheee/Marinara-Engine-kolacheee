@@ -8,7 +8,7 @@ Termos usados neste guia:
 
 - **CSS** controla cores, fontes, bordas e espaçamentos.
 - **Card CSS** é o CSS colocado dentro de um card. Ele define o tema das mensagens daquele card.
-- **Card Theming** (tema do card) é o controle, por chat, que liga o Card CSS. Ele fica em **Configurações do chat → Characters** (configurações do chat → personagens), ou em **Party** (equipe) no Game.
+- **Tema do card** é o controle, por chat, que liga o Card CSS. Ele fica em **Configurações do chat → Characters** (configurações do chat → personagens), ou em **Party** (equipe) no Game.
 - Um **seletor** é a parte de uma regra de CSS que escolhe quais elementos serão estilizados. Um espaço entre dois seletores significa "dentro de", então `.a .b` corresponde a um `.b` que está dentro de um `.a`.
 - Um **layout** é a forma como as mensagens ficam dispostas. O Conversation tem o layout de linhas **Linear** e o layout **Bubbles**.
 
@@ -41,7 +41,7 @@ Você acrescenta o CSS ao card e depois liga o recurso no chat.
 2. Cole o bloco inicial no campo **Creator Notes** e salve o card.
 3. Abra um chat com esse personagem.
 4. Abra **Configurações do chat** e depois **Characters** (ou **Party** no Game).
-5. Escolha **Exclusive** ou **Chat** em **Card Theming**. O modo começa em **Disabled**.
+5. Escolha **Exclusive** ou **Chat** em **Tema do card**. O modo começa em **Disabled**.
 
 As mensagens do personagem mudam na hora.
 
@@ -57,7 +57,7 @@ Para um teste que não deixa dúvida, use esta regra. Ela atinge o texto da mens
 }
 ```
 
-## Como funciona o Card Theming
+## Como funciona o Tema do card
 
 Quando um personagem com CSS no campo **Creator Notes** está ativo, Marinara lê todos os blocos `<style>`, remove tudo o que for perigoso (veja [O que você não pode estilizar](#what-you-cannot-style)), delimita o escopo do CSS para que ele alcance apenas o chat e o insere de modo que os seletores dele tenham prioridade sobre a estilização de mensagens do próprio aplicativo.
 
@@ -232,8 +232,6 @@ O cartão da janelinha é o elemento de escopo. Mire nele com `[data-card-css].m
 }
 ```
 
-<a id="what-you-cannot-style"></a>
-
 ## O que você não pode estilizar
 
 O sanitizador remove estes itens por segurança.
@@ -271,7 +269,7 @@ Para uma fonte personalizada, embuta-a com um URI `data:` em base64 ou use uma p
 
 ## Vitrine: Eldritch Grimoire
 
-Este exemplo usa os principais ganchos em todos os modos: nomes brilhantes, texto serifado com tema, um avatar com anel, uma bolha de roleplay animada com runa no canto, uma bolha de Conversation, um indicador de digitação sinistro e a superfície do jogo. Cole-o no campo **Creator Notes** e escolha um modo de Card Theming em **Configurações do chat → Characters** (ou **Party** no Game). Defina **Chat** para a superfície do jogo. Troque as cores, o glifo de `content` e as fontes para deixar tudo com a sua cara.
+Este exemplo usa os principais ganchos em todos os modos: nomes brilhantes, texto serifado com tema, um avatar com anel, uma bolha de roleplay animada com runa no canto, uma bolha de Conversation, um indicador de digitação sinistro e a superfície do jogo. Cole-o no campo **Creator Notes** e escolha um modo de Tema do card em **Configurações do chat → Characters** (ou **Party** no Game). Defina **Chat** para a superfície do jogo. Troque as cores, o glifo de `content` e as fontes para deixar tudo com a sua cara.
 
 ```html
 <style>

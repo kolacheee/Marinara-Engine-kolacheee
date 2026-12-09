@@ -3,8 +3,8 @@
 Manche Serververhaltensweisen sind optional. Jeder Schalter ist anfangs aus, außer **Gelöschte Chat-Nachrichten wiederherstellen**. Diese Option ist an, damit du eine gelöschte Nachricht mit **Rückgängig** zurückholen kannst. Du findest sie an verschiedenen Stellen in **Einstellungen**:
 
 - **Stabile Lorebook-Auswahl**, **Lorebook-Aktivierungsstatistik** und **Vektoren für neue Lorebooks einschalten**: **Einstellungen → Erweitert → Lorebooks**.
-- **Retry failed provider calls** (fehlgeschlagene Anbieteraufrufe wiederholen): **Settings → Advanced → Timeouts & Retries**.
-- **Recover deleted chat messages** (gelöschte Chat-Nachrichten wiederherstellen): **Settings → Data → Backup & Restore**.
+- **Retry failed provider calls** (fehlgeschlagene Anbieteraufrufe wiederholen): **Einstellungen → Erweitert → Zeitlimits & Wiederholungen**.
+- **Recover deleted chat messages** (gelöschte Chat-Nachrichten wiederherstellen): **Einstellungen → Daten → Backup & Wiederherstellung**.
 
 Im klassischen Layout suchst du in Settings nach dem Namen des Schalters.
 

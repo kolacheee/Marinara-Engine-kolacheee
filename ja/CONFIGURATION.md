@@ -74,7 +74,7 @@ Marinaraは実行中も`.env`を監視しています。ほとんどの設定は
 | `BYPASS_AUTH_TAILSCALE` | 自動 | 空の場合: このコンピューターのTailscaleアドレスへ直接接続したデバイスだけがログインを省略します。Tailscale Serve、Funnel、そのほかのプロキシを経由する場合は、引き続きログインが必要です。`true`: 以前の方式で、`100.64.0.0/10`全体をバイパスします。`false`: 通常のアクセス制御を使います。 |
 | `BYPASS_AUTH_DOCKER` | 自動 | 空の場合: 検出したコンテナーのインターフェイスとそのゲートウェイだけを、ログイン、`IP_ALLOWLIST`、`TRUSTED_AUTH_PROXY`のいずれも設定されていないあいだに限って信頼します。`true`: 以前の構成や独自のネットワーク向けです。`false`: 通常のアクセス制御を使います。 |
 | `REQUIRE_AUTH_FOR_DOCKER_PROXY` | `true` | プロキシが中継するDockerの通信にも、ログインまたは許可リストを求めます。プロキシ自体がすべての訪問者にログインを求める場合にだけ`false`にしてください。 |
-| `REQUIRE_AUTH_FOR_LOOPBACK_PROXY` | `true` | 同じコンピューター上のプロキシやトンネルが転送したリクエストを、nginxのデフォルトの`proxy_pass`のようなHTTP/1.0のリクエストも含めて、リモートとして扱います。プロキシ自体がすべての訪問者にログインを求める場合にだけ`false`にしてください。 |
+| `REQUIRE_AUTH_FOR_LOOPBACK_PROXY` | `true` | 同じコンピューター上のプロキシやトンネルが転送したリクエストを、nginxのデフォルトの`proxy_pass`のようなHTTP/1.0のリクエストも含めて、リモートとして扱います。プロキシ自体がすべての訪問者にログインを求める場合にだけ`false`にしてください。[転送ヘッダーの追加](REMOTE_ACCESS.md#add-a-forwarding-header)を参照してください。 |
 | `TRUSTED_AUTH_PROXY` | 空 | すべての訪問者にログインを求めるforward authプロキシ(tinyauth、Authelia、Authentik、oauth2-proxy)のIPアドレスまたはCIDR範囲。そのリクエストは、ログインと`IP_ALLOWLIST`を通らずに入れます。プロキシはすべてのパスを保護する必要があり、プロキシを迂回してMarinaraに到達できてはいけません。 |
 | `TRUSTED_HOSTS` | 空 | Marinaraが応答する、`chat.example.com`のような公開ホスト名やプロキシのホスト名を追加します。IPアドレスの直接指定、`localhost`、`.local`、`.home.arpa`、ラベルが1つだけのLAN名は、この設定がなくても使えます。`CSRF_TRUSTED_ORIGINS`や`CORS_ORIGINS`にある名前も受け付けます。 |
 | `SSL_CERT` | 空 | TLS証明書のパス。`SSL_KEY`と合わせて設定すると、HTTPSを直接提供します。 |
@@ -127,7 +127,7 @@ Marinaraはデータをそのままの形のJSONファイルとして保存す�
 
 ## タイムアウト
 
-タイムアウトとは、時間のかかる処理をサーバーが待つ上限時間のことです。**Settings → Advanced → Timeouts & Retries**(設定 → 詳細設定 → タイムアウトと再試行)を開くと、テキスト、エージェント、Gameの画像プロンプト、画像、動画、ComfyUI、埋め込みの上限時間を秒単位で変更できます。上限を長くすると、低速なローカルバックエンドで役立ちます。サービス側が設けている上限は変更できません。保存にはサーバーの管理権限が必要です。
+タイムアウトとは、時間のかかる処理をサーバーが待つ上限時間のことです。**設定 → 詳細設定 → タイムアウトと再試行**を開くと、テキスト、エージェント、Gameの画像プロンプト、画像、動画、ComfyUI、埋め込みの上限時間を秒単位で変更できます。上限を長くすると、低速なローカルバックエンドで役立ちます。サービス側が設けている上限は変更できません。保存にはサーバーの管理権限が必要です。
 
 これらの設定はすべてのプロファイルに適用され、有効な`.env`と同じ場所に`.env.timeouts.json`(または`<custom-env-path>.timeouts.json`)として保存されます。`.env`を書き換えずに、対応する環境変数より優先されます。テキスト、エージェント、Gameの画像プロンプト、埋め込みの変更は、新しいリクエストから適用されます。メディアの変更と、インストール済みのエージェントパッケージへの反映には再起動が必要です。環境変数に戻すには、そのファイルを削除して再起動します。
 
@@ -164,7 +164,7 @@ ADMIN_SECRET=replace-this-with-a-long-random-secret
 | --- | --- | --- |
 | `ADMIN_SECRET` | 空 | リモートのデバイスから特権操作を行うための秘密の値。 |
 | `MARINARA_REQUIRE_ADMIN_SECRET_ON_LOOPBACK` | `false` | `true`にすると、サーバーのコンピューター上でも秘密の値を求めます。 |
-| `UPDATES_APPLY_ENABLED` | `false` | 同じチャンネル内のアップデートを、ブラウザーの**Apply Update**(アップデートの適用)で適用できるようにします。サーバーのコンピューター上のブラウザーからリリースチャンネルを切り替える操作は、この設定がなくても行えます。Gitからのインストールのみ対象です。 |
+| `UPDATES_APPLY_ENABLED` | `false` | 同じチャンネル内のアップデートを、ブラウザーの**アップデートを適用**で適用できるようにします。サーバーのコンピューター上のブラウザーからリリースチャンネルを切り替える操作は、この設定がなくても行えます。Gitからのインストールのみ対象です。 |
 | `UPDATES_APPLY_DISABLED` | 未設定 | チャンネルの切り替えも含め、サーバー側でのアップデートの適用をすべて拒否します。`UPDATES_APPLY_ENABLED`より優先されます。開発用とe2e用のランチャーはこれを設定します。 |
 | `UPDATES_ALLOW_REMOTE_APPLY` | `false` | 有効な秘密の値があれば、リモートのデバイスからアップデートを適用できるようにします。 |
 | `HAPTICS_ALLOW_REMOTE` | `false` | 有効な秘密の値があれば、リモートのデバイスから触覚デバイスの操作を実行できるようにします。 |
@@ -192,7 +192,7 @@ ADMIN_SECRET=replace-this-with-a-long-random-secret
 
 ## 機能スイッチ
 
-失敗したプロバイダー呼び出しの再試行(**Settings → Advanced → Timeouts & Retries**(設定 → 詳細設定 → タイムアウトと再試行))や、ロアブックのグループの選択を固定する動作(**Settings → Advanced → Lorebooks**(設定 → 詳細設定 → ロアブック))などは、Settingsのスイッチです。すべてデフォルトでオフです。いくつかには、設定するとスイッチより優先される環境変数があります。[機能スイッチ](configuration/features.md)を参照してください。
+失敗したプロバイダー呼び出しの再試行(**設定 → 詳細設定 → タイムアウトと再試行**)や、ロアブックのグループの選択を固定する動作(**Settings → Advanced → Lorebooks**(設定 → 詳細設定 → ロアブック))などは、Settingsのスイッチです。すべてデフォルトでオフです。いくつかには、設定するとスイッチより優先される環境変数があります。[機能スイッチ](configuration/features.md)を参照してください。
 
 ## Marinaraのお知らせ
 
@@ -310,7 +310,7 @@ ADMIN_SECRET=replace-this-with-a-long-random-secret
 | `MARINARA_NOTICES_ENABLED` | `true` | サーバーがメンテナーのお知らせを取得するかどうか。[Marinaraのお知らせ](#marinara-notices)を参照してください。 |
 | `MARINARA_NOTICES_URL` | `notices`ブランチの`notices.json` | フォークやミラー向けに、お知らせファイルを上書きします。同じ方法で検証され、`https://github.com/Pasta-Devs/`以外を指すリンクは削除されます。このURLのホストは、hostsファイルかDNSに登録されている必要があります。[Marinaraのお知らせ](#marinara-notices)を参照してください。 |
 | `MARINARA_ENV_FILE` | プロジェクトルートの`.env` | `.env`ファイルのパスを変更します。起動前に設定してください。 |
-| `MARINARA_MEDIA_GENERATION_CONCURRENCY` | `4` | サーバー全体で同時に実行する画像・動画リクエストの最大数。ローカルのComfyUIやSwarmUIでVRAMが足りなくなる場合は、1-2に下げてください。`0`にすると上限をなくします。無効な値は警告を出して無視されます。一括処理が最後の枠を使うことはありません。この上限は、**Queue media generation requests**(メディア生成リクエストを順番待ちにする)に加えて適用されます。この設定は**Settings → Media → Generation Defaults**(設定 → メディア → 生成のデフォルト)にあってデフォルトでオンになっており、画像と動画のジョブをアカウントごとに順番待ちにします。 |
+| `MARINARA_MEDIA_GENERATION_CONCURRENCY` | `4` | サーバー全体で同時に実行する画像・動画リクエストの最大数。ローカルのComfyUIやSwarmUIでVRAMが足りなくなる場合は、1-2に下げてください。`0`にすると上限をなくします。無効な値は警告を出して無視されます。一括処理が最後の枠を使うことはありません。この上限は、**Queue media generation requests**(メディア生成リクエストを順番待ちにする)に加えて適用されます。この設定は**設定 → メディア → 生成のデフォルト設定**にあってデフォルトでオンになっており、画像と動画のジョブをアカウントごとに順番待ちにします。 |
 | `MARINARA_MEDIA_GENERATION_WAIT_TIMEOUT_MS` | `600000`(10分) | リクエストが空き枠を待つ時間。これを過ぎると失敗します。`0`にすると無期限に待ちます。 |
 | `MARINARA_SHARED_GPU_HOSTS` | 空 | ローカルモデルとローカルの画像・動画バックエンドが1台のGPUを共有する場合(llama-swapなど)の、カンマ区切りの`host:port`一覧。一覧内のホストへのテキストとメディアのリクエストは交互に処理されるため、画像がチャットの返信の後ろでいつまでも待たされることはありません。画像やクリップが待つ時間は、最長で`MARINARA_MEDIA_GENERATION_WAIT_TIMEOUT_MS`です。埋め込みは待機させません。再起動しなくても新しいリクエストに適用されます。 |
 | `MARINARA_ENV_WATCH` | `1` | `.env`の監視方法。デフォルト: 変更の通知を使い(約250 msの待ち合わせ)、予備として30秒ごとに確認します。`poll`: 常に30秒ごとの確認を使います。`0`: オフ。[再起動とホットリロード](#restart-or-hot-reload)を参照してください。 |
@@ -352,13 +352,13 @@ ADMIN_SECRET=replace-this-with-a-long-random-secret
 | --- | --- | --- |
 | `LOREBOOK_STABLE_GROUP_WINNERS` | `false` | 候補が変わらないあいだ、包含グループで選ばれるエントリーをチャットごとに同じに保ち、生成のたびに選び直しません。プロバイダーのプロンプトキャッシュのために、プロンプトの先頭を安定させます。 |
 | `LOREBOOK_NEW_BOOK_VECTORS` | `false` | 新しいロアブックを**Vectors**(ベクトル)がオンの状態で作成し、エントリーをすぐにベクトル化して意味で検索できるようにします。アプリで作成するロアブック、独自の設定がないファイルからインポートするロアブック、Game ModeやLorebook Keeperが作成するロアブックに適用されます。Professor Mariが作成するロアブックは、すでに**Vectors**がオンの状態で作成されます。既存のロアブックはそれぞれの設定を維持します。 |
-| `LOREBOOK_COMPACT_STORED_SCANS` | `false` | 有効化されたエントリーの全文を、最新のアシスタントまたはナレーターのメッセージにだけ保存します。古いメッセージには、エントリーのID、キー、スコアが残ります。大きなロアブックを使うチャットがかなり小さくなります。新しいメッセージを削除した場合、再び最新になったメッセージのActive Contextとエージェントの再試行では、そのエントリーの現在の本文を表示します。 |
+| `LOREBOOK_COMPACT_STORED_SCANS` | `false` | 有効化されたエントリーの全文を、最新のアシスタントまたはナレーターのメッセージにだけ保存します。古いメッセージには、エントリーのID、キー、スコアが残ります。大きなロアブックを使うチャットがかなり小さくなります。新しいメッセージを削除した場合、再び最新になったメッセージのアクティブなコンテキストとエージェントの再試行では、そのエントリーの現在の本文を表示します。 |
 
 `scripts/compact-lorebook-scans.mjs`は、以前のチャットにも同じ規則を適用します。先にサーバーを停止してください。`--apply`を渡さないかぎり試行(ドライラン)だけを行い、書き込む前に両方のメッセージテーブルをバックアップします。
 
 ### 堅牢性
 
-どれもデフォルトでオフで、従来の動作のままになります。`STORAGE_CACHE_WINDOWS_BOOT_ID`、`SHUTDOWN_WINDOWS_CONSOLE_SIGNALS`、`SHUTDOWN_FORCE_EXIT_ON_REPEAT`の変更には再起動が必要です。それ以外は、`.env`を変更すると適用されます。`PROVIDER_RETRY_TRANSIENT_ERRORS`を設定すると、**Settings → Advanced → Timeouts & Retries**(設定 → 詳細設定 → タイムアウトと再試行)の**Retry failed provider calls**(失敗したプロバイダー呼び出しを再試行)スイッチより優先されます。設定しない場合は、スイッチで決まります。
+どれもデフォルトでオフで、従来の動作のままになります。`STORAGE_CACHE_WINDOWS_BOOT_ID`、`SHUTDOWN_WINDOWS_CONSOLE_SIGNALS`、`SHUTDOWN_FORCE_EXIT_ON_REPEAT`の変更には再起動が必要です。それ以外は、`.env`を変更すると適用されます。`PROVIDER_RETRY_TRANSIENT_ERRORS`を設定すると、**設定 → 詳細設定 → タイムアウトと再試行**の**Retry failed provider calls**(失敗したプロバイダー呼び出しを再試行)スイッチより優先されます。設定しない場合は、スイッチで決まります。
 
 | 変数 | デフォルト | 説明 |
 | --- | --- | --- |

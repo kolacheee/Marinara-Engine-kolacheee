@@ -8,7 +8,7 @@ Les termes utilisés dans ce guide :
 
 - Le **CSS** règle les couleurs, les polices, les bordures et les espacements.
 - Le **CSS de fiche** est du CSS intégré dans une fiche. Il habille les messages de cette fiche.
-- **Card Theming** (thème de fiche) est la commande, propre à chaque chat, qui active le CSS de fiche. Elle se trouve dans **Réglages du chat → Characters** (réglages du chat → personnages), ou dans **Party** (équipe) en Game Mode.
+- **Thème de fiche** est la commande, propre à chaque chat, qui active le CSS de fiche. Elle se trouve dans **Réglages du chat → Characters** (réglages du chat → personnages), ou dans **Party** (équipe) en Game Mode.
 - Un **sélecteur** est la partie d'une règle CSS qui choisit les éléments à styliser. Une espace entre deux sélecteurs signifie "à l'intérieur de" : `.a .b` correspond donc à un `.b` situé dans un `.a`.
 - Une **mise en page** décrit la disposition des messages. Conversation propose des lignes, **Linear**, et des bulles, **Bubbles**.
 
@@ -41,7 +41,7 @@ Tu ajoutes le CSS à la fiche, puis tu l'actives dans le chat.
 2. Colle le bloc de départ dans **Creator Notes**, puis enregistre la fiche.
 3. Ouvre un chat avec ce personnage.
 4. Ouvre **Réglages du chat**, puis **Characters** (ou **Party** en Game Mode).
-5. Choisis **Exclusive** ou **Chat** sous **Card Theming**. Le réglage démarre sur **Disabled**.
+5. Choisis **Exclusive** ou **Chat** sous **Thème de fiche**. Le réglage démarre sur **Disabled**.
 
 Les messages du personnage changent aussitôt.
 
@@ -57,7 +57,7 @@ Pour un test impossible à manquer, utilise cette règle. Elle vise le texte du 
 }
 ```
 
-## Fonctionnement du Card Theming
+## Fonctionnement du thème de fiche
 
 Quand un personnage avec du CSS dans **Creator Notes** est actif, Marinara lit chaque bloc `<style>`, retire tout ce qui est dangereux (voir [Ce que tu ne peux pas styliser](#what-you-cannot-style)), limite la portée du CSS pour qu'il n'atteigne que le chat, puis l'insère pour que ses sélecteurs l'emportent sur le style de message de l'application.
 
@@ -140,7 +140,7 @@ Roleplay et Conversation reposent sur le même squelette. Tiens-t'en aux classes
 | `[data-card-css] p`, `[data-card-css] span` | Les paragraphes et les éléments span en ligne dans le texte. |
 | `[data-grouped]` | Les messages qui prolongent ceux du même personnage. Conversation uniquement. Utilise `[data-card-css]:not([data-grouped])` pour le premier message d'un groupe. |
 
-Pour changer de mise en page, ouvre **Settings → Conversation → Conversation Layout → Chat Layout** (Paramètres → Conversation → Disposition Conversation → Disposition du chat). En **Linear**, stylise `.mari-message-content` (le texte) et `[data-card-css]` (la ligne), puisqu'il n'y a pas de bulle.
+Pour changer de mise en page, ouvre **Paramètres → Conversation → Disposition Conversation → Disposition du chat**. En **Linear**, stylise `.mari-message-content` (le texte) et `[data-card-css]` (la ligne), puisqu'il n'y a pas de bulle.
 
 Une bulle stylisée :
 
@@ -269,7 +269,7 @@ Pour une police personnalisée, intègre-la avec un URI `data:` en base64, ou ut
 
 ## Vitrine : Eldritch Grimoire
 
-Cet exemple touche les principales accroches, dans chaque mode : des noms lumineux, un texte serif assorti, un avatar cerclé, une bulle de roleplay animée avec une rune dans le coin, une bulle de Conversation, un indicateur de saisie inquiétant et la surface de jeu. Colle-le dans **Creator Notes**, puis choisis un mode de Card Theming dans **Réglages du chat → Characters** (ou **Party** en Game Mode). Choisis **Chat** pour la surface de jeu. Change les couleurs, le glyphe `content` et les polices pour en faire ta création.
+Cet exemple touche les principales accroches, dans chaque mode : des noms lumineux, un texte serif assorti, un avatar cerclé, une bulle de roleplay animée avec une rune dans le coin, une bulle de Conversation, un indicateur de saisie inquiétant et la surface de jeu. Colle-le dans **Creator Notes**, puis choisis un mode de thème de fiche dans **Réglages du chat → Characters** (ou **Party** en Game Mode). Choisis **Chat** pour la surface de jeu. Change les couleurs, le glyphe `content` et les polices pour en faire ta création.
 
 ```html
 <style>

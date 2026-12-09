@@ -356,7 +356,7 @@ Gallery 이미지 하나가 두 역할을 모두 맡고 있을 때 **Remove refe
 
 ## 자동 아트워크 프롬프트 바꾸기
 
-**Settings → Media → Prompt Overrides**(설정 → 미디어 → 프롬프트 재정의)를 열고 **Maps location artwork**를 선택하세요. 이것은 Maps가 자동 장소 아트워크를 미리 보고 생성할 때 쓰는 전역 틀입니다. 변수는 `${variableName}` 형태이며 편집기에서 삽입할 수 있습니다.
+**Library → Chat setups → Image settings → Prompts**(라이브러리 → 채팅 구성 → 이미지 설정 → 프롬프트)를 열고 **Maps location artwork**를 선택하세요. 이것은 Maps가 자동 장소 아트워크를 미리 보고 생성할 때 쓰는 전역 틀입니다. 변수는 `${variableName}` 형태이며 편집기에서 삽입할 수 있습니다.
 
 | 변수 | 의미 |
 | --- | --- |
@@ -512,7 +512,7 @@ World Maps는 로어를 두 가지 방식으로 씁니다.
 
 ### 자동 아트워크 프롬프트에 원하지 않는 내용이 들어갑니다
 
-- Game 장르가 항상 나오는 경우: **Settings → Media → Prompt Overrides → Maps location artwork**를 열고 `${genreLine}`을 지운 다음 저장하세요.
+- Game 장르가 항상 나오는 경우: **Settings → Media → Prompt overrides → Maps location artwork**를 열고 `${genreLine}`을 지운 다음 저장하세요.
 - 꺼 두었는데도 캠페인 스타일이 나오는 경우: **Chat settings → Illustrator → Use campaign art style**을 확인하세요. 꺼져 있으면 `${campaignArtStyle}`과 `${campaignArtStyleLine}`은 빈 값이 됩니다.
 - 상위 지형지물이 모든 하위 장소 이미지에 나오는 경우: 꼭 필요한 경우가 아니면 틀에서 `${parentLocationDescription}`과 `${locationPath}`를 쓰지 마세요.
 - 부정 프롬프트에 예상하지 못한 문구가 있는 경우: 확정하기 전에 부정 프롬프트란을 편집한 다음 전역 부정 이미지 설정을 확인하세요. Maps 틀은 긍정 프롬프트만 만듭니다.

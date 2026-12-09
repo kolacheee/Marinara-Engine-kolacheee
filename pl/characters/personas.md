@@ -27,7 +27,7 @@ Makro `{{user}}` to symbol zastępczy. Marinara zamienia je na nazwę persony pr
 
 Otwórz **Biblioteka → Persony**. Działa jak [strona postaci](library-organization.md#the-characters-page): karty z portretami, **Importuj**, **Nowa persona** (pusta lub z szablonu), pole wyszukiwania, menu sortowania (**Od A do Z**, **Od Z do A**, **Ostatnie**, **Najnowsze**, **Najstarsze**, **Najwięcej tokenów**, **Najmniej tokenów**, **Moja kolejność**) i rozmiary kart. W odróżnieniu od strony Postacie nie ma przycisku **Tagi**. Kliknij kartę, żeby otworzyć personę w edytorze person.
 
-Działają tu te same narzędzia co na stronie postaci: **⋯** na karcie (**Duplikuj**, **Przenieś do folderu**, **Eksportuj**, **Zaznacz**, **Usuń**), przeciąganie kart do **Moja kolejność**, **Nowy folder** i **Zaznacz**, które pozwala eksportować wiele person naraz jako `marinara-personas.zip` lub je usuwać. Zobacz [Działania na karcie](library-organization.md#a-cards-actions).
+Działają tu te same narzędzia co na stronie postaci: **⋯** na karcie (**Duplikuj**, **Przenieś do folderu**, **Eksportuj**, **Zaznacz**, **Usuń**), przeciąganie kart do **Moja kolejność**, **Nowy folder** (foldery mogą zawierać foldery: zobacz [Foldery wewnątrz folderów](library-organization.md#folders-inside-folders)) i **Zaznacz**, które pozwala eksportować wiele person naraz jako `marinara-personas.zip` lub je usuwać. Zobacz [Działania na karcie](library-organization.md#a-cards-actions).
 
 ## W klasycznym układzie: panel Persony
 
@@ -51,7 +51,8 @@ W kolejności **Manual order** przeciągnij wiersz albo naciśnij <kbd>Alt</kbd>
 
 Edytor persony otwiera się jako strona we własnej zakładce. Ścieżka u góry pokazuje **Biblioteka › Persony ›** i nazwę persony; kliknij **Persony**, żeby wrócić do listy. U góry strony znajdziesz:
 
-- **Zapisz**. Gdy nie ma nic do zapisania, widnieje **Zapisano**, a po zmianie pojawia się **Niezapisane zmiany** z przyciskiem **Zapisz**. <kbd>Ctrl</kbd>+<kbd>S</kbd> (<kbd>Cmd</kbd>+<kbd>S</kbd> na komputerze Mac) też zapisuje.
+- **Zapisz**. Gdy nie ma nic do zapisania, widnieje **Zapisano**, a po zmianie pojawia się **Niezapisane zmiany** z przyciskiem **Zapisz**. <kbd>Ctrl</kbd>+<kbd>S</kbd> (<kbd>Cmd</kbd>+<kbd>S</kbd> na komputerze Mac) też zapisuje. **Zapisz** zachowuje numer wersji persony.
+- **Zapisz wersję**. Strzałka obok **Zapisz** otwiera opcje **Zapisz** i **Zapisz wersję**; ta druga podnosi numer wersji o jeden krok (1.0 → 1.1), tak jak w [edytorze postaci](creating-and-editing-characters.md). <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd> (<kbd>Shift</kbd>+<kbd>Cmd</kbd>+<kbd>S</kbd> na komputerze Mac) robi to samo.
 - Menu **⋯** (**Więcej działań**) z opcjami **Zapytaj Professor Mari**, **Eksportuj personę**, **Przenieś do postaci**, **Dodaj personę jako postać**, **Duplikuj personę** i **Usuń personę**.
 
 Po lewej są awatar (**Dodaj obraz** i **Prześlij**; przy skonfigurowanym połączeniu do generowania obrazów przycisk z różdżką może też go wygenerować), pole tytułu lub komentarza na krótką etykietę w rodzaju `Modern AU version`, tagi, **Zapytaj Professor Mari** i **Pomóż mi to wypełnić**.
@@ -82,7 +83,7 @@ Edytor persony działa jak edytor postaci opisany w przewodniku [Tworzenie i edy
 - **Other names** (inne nazwy), czyli przezwiska, pełne imiona i nazwiska lub tytuły, których używa persona. W czatach Roleplay mogą przybierać kolor imienia. Zobacz [Kolor imienia w wiadomościach](choosing-your-persona.md#color-your-name-in-messages).
 - **Phonetic name** (nazwa fonetyczna), używany tylko wtedy, gdy synteza mowy (text-to-speech) czyta twoje imię.
 - **Title / Comment** (tytuł / komentarz), krótka etykieta.
-- **Version** (wersja), domyślnie `1.0`, z przełącznikiem **Automatic versioning** (automatyczne wersjonowanie).
+- **Version** (wersja), domyślnie `1.0`, z przełącznikiem **Historia wersji**.
 - **Tags**.
 - **Creator Notes** (notatki autora), nigdy niewysyłane do AI.
 

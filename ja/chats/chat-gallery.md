@@ -10,7 +10,7 @@
 
 セクションの上部には、そのチャットで使える機能に対応する操作ボタンだけが表示されます。
 
-- **Illustrate**(イラストを描く): Illustratorエージェントを1回実行して、シーンの画像を生成します。[Illustratorエージェント](../media/illustrator-agent.md)を参照してください。
+- **Illustrate**(イラストを描く): Illustratorエージェントを1回実行して、シーンの画像を生成します。[Illustratorエージェント](../media/illustrator-agent.md)を参照してください。RoleplayとGameのチャットでは、Illustratorをインストールするまで、**イラストを描く**と**背景**はグレー表示のままです。その下の**Illustratorを入手**をクリックすると、**エージェント**でIllustratorが開きます。
 - **Selfie**(自撮り): Conversationモードでキャラクターの自撮りを生成します。
 - **Background**(背景): 現在のシーンの背景を生成して適用します。[Illustratorが作る背景](../media/scene-backgrounds.md#paint-a-background-now)を参照してください。
 - **Video**(動画): 最新のイラストからシーン動画を作ります。Conversationモードでは、代わりにキャラクターからビデオメッセージを送ります。[ビデオメッセージ](../conversation/selfies.md#video-messages)を参照してください。

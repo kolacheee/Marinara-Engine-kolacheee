@@ -136,7 +136,7 @@ Unter **Weitere Optionen → GM-Anweisungen** kann **Game-Darstellung** **Standa
 
 Der Editor **GM Prompt** zeigt eine Vorschau des Prompts für die gewählte Präsentation. Lässt du den Text unverändert, bleibt das eingebaute Preset ausgewählt. Bearbeitest du ihn, überschreibt dein Text das Preset.
 
-Eine alternative Anime-Kombination aus einem Guss bleibt nach der Einrichtung verfügbar: Wähle **Anime Episode Director** für den Animation Planner und **Anime Game Video** für den Storyboard Video Prompt.
+Eine alternative Anime-Kombination aus einem Guss bleibt nach der Einrichtung verfügbar: Wähle **Anime Episode Director** für den Animation Planner und **Anime Game Video** für den Storyboard-Video-Prompt.
 
 ## Deinen ersten Zug spielen
 
@@ -154,9 +154,9 @@ Der aktive Modus trägt im Menü die Markierung **On**. Klick denselben Eintrag 
 
 ## Die Tools unter der Erzählung
 
-Unter der Erzählbox findest du **Protokolle** (alles, was der GM erzählt hat), **Inventar** (mit der Anzahl der Gegenstände, die du bei dir hast), **Kampf** (starte einen Kampf mit den Anwesenden) und eine Schaltfläche, die die Erzählbox einklappt, damit du die Szene sehen kannst. Auf einem Tablet oder Computer stehen sie als beschriftete Schaltflächen nebeneinander.
+Unter der Erzählbox findest du **Protokolle** (alles, was der GM erzählt hat), **Inventar** (mit der Anzahl der Gegenstände, die du bei dir hast), **Kampf** (starte einen Kampf mit den Anwesenden) und eine Schaltfläche, die die Erzählbox einklappt, damit du die Szene sehen kannst. Auf einem Computer oder einem Tablet im Querformat stehen sie als beschriftete Schaltflächen nebeneinander.
 
-Auf einem Handy gibt es dafür eine einzige Schaltfläche **Aktionen**. Sie öffnet unten ein Panel mit **Protokolle**, **Inventar**, **Kampf**, **Karte**, **Gruppe**, **Würfeln** und **Erzählung einklappen**, jeweils mit einer kurzen Erklärung. **Karte** und **Gruppe** öffnen den jeweiligen Tab im Spiel-Panel. **Würfeln** öffnet dieselbe Würfelauswahl wie die Würfelschaltfläche im Nachrichtenfeld (sie ist bereit, wenn du mit dem Schreiben an der Reihe bist). Zeigt dir der GM eine Notiz oder ein Buch, werden **Inventar** und **Kampf** nicht angeboten. Tipp außerhalb des Panels, auf **Schließen** oder wische zurück, um es zu schließen.
+Auf einem Handy oder einem Tablet im Hochformat gibt es dafür eine einzige Schaltfläche **Aktionen**. Sie öffnet unten ein Panel mit **Protokolle**, **Inventar**, **Kampf**, **Karte**, **Gruppe**, **Journal**, **Würfeln** und **Erzählung einklappen**, jeweils mit einer kurzen Erklärung. **Karte**, **Gruppe** und **Journal** öffnen den jeweiligen Tab im Spiel-Panel. **Würfeln** öffnet dieselbe Würfelauswahl wie die Würfelschaltfläche im Nachrichtenfeld (sie ist bereit, wenn du mit dem Schreiben an der Reihe bist). Zeigt dir der GM eine Notiz oder ein Buch, werden **Inventar** und **Kampf** nicht angeboten. Tipp außerhalb des Panels, auf **Schließen** oder wische zurück, um es zu schließen.
 
 ## Die Bedienelemente des Spiels
 

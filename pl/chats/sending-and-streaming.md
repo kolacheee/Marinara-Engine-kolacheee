@@ -33,7 +33,7 @@ W trybie Roleplay opcja jest domyślnie wyłączona, bo wiadomości w tym trybie
 
 Marinara przyjmuje obrazy, pliki PDF i zwykłe pliki tekstowe (`.txt`, `.md`, `.markdown`, `.json`, `.jsonl`, `.csv`, `.log`, `.xml`, `.yaml`, `.yml`). Każdy plik może mieć najwyżej 20 MB. Większy plik albo nieobsługiwany typ pliku Marinara odrzuca z krótką informacją.
 
-Model zobaczy obraz tylko wtedy, gdy obsługuje analizę obrazu. Dla modelu, który pracuje wyłącznie na tekście, włącz **Image captioning** (opisywanie obrazów) w **Ustawienia czatu → Parametry zaawansowane**. Domyślnie ta opcja jest wyłączona. Marinara opisuje wtedy słowami każdy obraz, korzystając z wybranego modelu, i wysyła ten opis zamiast obrazu.
+Model zobaczy obraz tylko wtedy, gdy obsługuje analizę obrazu. Dla modelu, który pracuje wyłącznie na tekście, włącz **Opisywanie obrazów** w **Ustawienia czatu → Parametry zaawansowane**. Domyślnie ta opcja jest wyłączona. Marinara opisuje wtedy słowami każdy obraz, korzystając z wybranego modelu, i wysyła ten opis zamiast obrazu.
 
 ## Wyświetlanie obrazu z galerii w wiadomości
 
@@ -97,7 +97,7 @@ Marinara zamienia część innych błędów we wskazówkę, co zrobić dalej:
 
 | Przyczyna | Co mówi powiadomienie |
 | --- | --- |
-| Model odrzuca parametr, którego nie obsługuje | Otwórz **Ustawienia czatu → Parametry zaawansowane** i wyłącz **Send** dla tego parametru. |
+| Model odrzuca parametr, którego nie obsługuje | Otwórz **Ustawienia czatu → Parametry zaawansowane** i wyłącz **Wyślij** dla tego parametru. |
 | Model wymaga parametru, który jest wyłączony | Włącz z powrotem **Send** w tym samym miejscu. |
 | Odpowiedź wróciła pusta | Wyślij wiadomość jeszcze raz. |
 | Odpowiedź już się generuje | Zaczekaj albo zatrzymaj ją przyciskiem zatrzymania. |

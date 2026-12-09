@@ -8,7 +8,7 @@
 
 ## 도구 만들기
 
-시작하기 전에 도구가 있는 **Custom tools**(사용자 지정 도구) 페이지를 여세요. **Library → Custom tools**(라이브러리 → 사용자 지정 도구)를 열면 왼쪽에 도구 목록이 표시되고 오른쪽에서 선택한 도구를 편집할 수 있습니다. 채팅의 **Chat settings → Function Calling → Add functions → New custom function**(채팅 설정 → 기능 호출 → 함수 추가 → 새 사용자 지정 함수)에서도 도구 만들기를 시작할 수 있습니다. 클래식 레이아웃에서는 **Presets**(프리셋) 패널의 **Functions**(기능) 섹션(렌치 아이콘)에 도구가 있습니다. 다른 기기에서 Marinara를 연다면 먼저 **Settings → Advanced → Security**(설정 → 고급 → 보안)에 관리자 시크릿을 저장하세요. 이 값은 서버의 `ADMIN_SECRET`과 일치해야 합니다. [서버 설정 참고 문서](../CONFIGURATION.md)를 참고하세요.
+시작하기 전에 도구가 있는 **Custom tools**(사용자 지정 도구) 페이지를 여세요. **Library → Custom tools**(라이브러리 → 사용자 지정 도구)를 열면 왼쪽에 도구 목록이 표시되고 오른쪽에서 선택한 도구를 편집할 수 있습니다. 채팅의 **Chat settings → Function calling → Add functions → New custom function**(채팅 설정 → 기능 호출 → 함수 추가 → 새 사용자 지정 함수)에서도 도구 만들기를 시작할 수 있습니다. 클래식 레이아웃에서는 **Presets**(프리셋) 패널의 **Functions**(기능) 섹션(렌치 아이콘)에 도구가 있습니다. 다른 기기에서 Marinara를 연다면 먼저 **Settings → Advanced → Security**(설정 → 고급 → 보안)에 관리자 시크릿을 저장하세요. 이 값은 서버의 `ADMIN_SECRET`과 일치해야 합니다. [서버 설정 참고 문서](../CONFIGURATION.md)를 참고하세요.
 
 처음이라면 **Static Result**(고정 응답)를 고르세요. 다른 준비가 필요 없습니다.
 
@@ -85,6 +85,8 @@ AI가 `store_hours`를 호출하면 그 문구를 도구 이름 및 자신이 �
 
 **Include hidden chat context**(숨겨진 채팅 컨텍스트 포함)를 켜면 본문에 `context` 값도 들어갑니다. 서비스는 JSON이나 일반 텍스트로 답하고, 그 답이 AI에게 돌아갑니다.
 
+웹훅 주소에는 비밀 토큰이 들어 있는 경우가 많으므로, 저장한 뒤에는 **Webhook URL**에 주소 대신 점이 표시됩니다. 저장된 주소를 유지하려면 점을 그대로 두고, 바꾸려면 새 주소를 입력하세요.
+
 예: 필수 string 파라미터 `city` 하나를 가진 `check_weather`라는 도구에 다음 **Webhook URL**을 넣습니다.
 
 ```text
@@ -149,7 +151,7 @@ AI가 `x`를 2로, `y`를 3으로 지정해 호출하면 도구는 합계 5를 �
 도구를 만들었다고 해서 AI가 바로 쓰지는 않습니다. 채팅에서 도구 사용도 켜야 합니다.
 
 1. 채팅을 열고 **Chat settings**를 여세요.
-2. **Function Calling**(기능 호출) 섹션(렌치 아이콘)을 여세요.
+2. **Function calling**(기능 호출) 섹션(렌치 아이콘)을 여세요.
 3. **Let the model use tools**(모델의 도구 사용 허용)를 켜세요. 설명에는 **Allow AI to call functions (dice rolls, game state, etc.)**라고 적혀 있습니다. 새 채팅에서는 기본적으로 꺼져 있습니다.
 4. 작동하는지 확인하세요. `store_hours` 예제라면 "What are your store hours?"처럼 도구가 답할 수 있는 질문을 AI에게 하세요. 답변에 도구의 문구가 쓰여야 합니다.
 
@@ -177,13 +179,15 @@ Game 채팅은 도구 계획에 별도의 연결을 쓸 수 있습니다. 비용
 2. 에이전트의 **Tools / Function Calling**(도구 / 기능 호출) 그룹을 여세요.
 3. 그 에이전트가 쓸 수 있는 도구를 켜세요.
 
-그래도 채팅의 **Function Calling** 섹션에서 **Let the model use tools**를 켜야 합니다. 에이전트 편집기 아래쪽에도 이 안내가 있습니다. 에이전트 전반은 [사용자 지정 에이전트 만들기](../agents/custom-agents.md)를 참고하세요.
+그래도 채팅의 **Function calling** 섹션에서 **Let the model use tools**를 켜야 합니다. 에이전트 편집기 아래쪽에도 이 안내가 있습니다. 에이전트 전반은 [사용자 지정 에이전트 만들기](../agents/custom-agents.md)를 참고하세요.
 
 ## 도구 내보내기와 가져오기
 
 - 도구 하나를 내보내려면 그 도구를 열고 **Export tool**을 클릭하세요. `.json` 파일로 저장됩니다.
 - 도구 전체를 내보내려면 **Export tools to ZIP**을 클릭하세요.
 - 가져오려면 **Import tools from ZIP or JSON**을 클릭하고 `.json` 또는 `.zip` 파일을 고르세요. 몇 개를 가져왔는지 메시지로 알려 줍니다.
+
+내보낼 때는 저장된 **Webhook URL**이 모두 빠집니다. 웹훅 도구를 가져온 뒤에는 주소를 다시 입력하세요.
 
 가져온 웹훅 도구와 스크립트 도구는 파일이 둘 중 무엇을 요청하더라도 항상 꺼진 상태로, **Include hidden chat context**도 꺼진 채로 저장됩니다. 그런 다음 Marinara는 유형, 웹훅 주소, 파일이 요청한 권한을 보여 줍니다. 가져온 도구를 하나씩 열어 확인하고, 믿을 수 있을 때만 켜세요. Static 도구는 가져온 켜기/끄기 상태를 그대로 유지합니다.
 

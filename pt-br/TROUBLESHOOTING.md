@@ -34,10 +34,12 @@ Na maioria das vezes, é uma destas três coisas:
 
 Outras causas:
 
-- **Proxy ou túnel na mesma máquina.** Um proxy reverso ou um túnel na mesma máquina precisa do login. O tráfego direto do Tailscale é confiável por padrão. O Tailscale Serve ou Funnel e o `proxy_pass` padrão HTTP/1.0 do nginx contam como encaminhados e precisam do login. O tráfego da ponte Docker no mesmo host só é confiável enquanto nenhum login, `IP_ALLOWLIST` ou `TRUSTED_AUTH_PROXY` estiver definido.
+- **Proxy ou túnel na mesma máquina.** Um proxy reverso ou um túnel na mesma máquina precisa do login e deve adicionar um cabeçalho de encaminhamento, como `X-Forwarded-For`. nginx e HAProxy não adicionam um por padrão; veja [Adicionar um cabeçalho de encaminhamento](REMOTE_ACCESS.md#add-a-forwarding-header). O tráfego direto do Tailscale é confiável por padrão. O Tailscale Serve ou Funnel contam como encaminhados e precisam do login. O tráfego da ponte Docker no mesmo host só é confiável enquanto nenhum login, `IP_ALLOWLIST` ou `TRUSTED_AUTH_PROXY` estiver definido.
 - **Nome personalizado para este computador.** Um nome mapeado para `127.0.0.1` em `/etc/hosts` conta como encaminhado. Use `localhost`, `127.0.0.1`, o nome de host da máquina ou um nome `*.localhost`.
 - **Senhas erradas demais.** Espere 15 minutos e depois entre. Esqueceu a senha? Execute `node scripts/reset-login.mjs` na pasta do Marinara, no computador que roda Marinara. No Docker, execute `docker exec <container> node scripts/reset-login.mjs`. Reiniciar o servidor também permite tentar de novo.
 - **Host da requisição não confiável.** Para um domínio público ou de proxy reverso, adicione o nome de host exato a `TRUSTED_HOSTS` no `.env`. Endereços IP diretos continuam aceitos.
+- **Pedido de login ao usar um nome local.** Um dispositivo em `IP_ALLOWLIST` ou no Tailscale só dispensa a senha quando abre Marinara por um endereço IP, pelo nome deste computador ou por um nome em `TRUSTED_HOSTS`. Outros nomes `.local`, `.home.arpa` e de rótulo único precisam do login. Abra Marinara pelo endereço IP ou adicione o nome a `TRUSTED_HOSTS` no `.env`. No Docker, adicione o nome da rede local que você usa. O log do servidor indica o dispositivo e o nome.
+- **Segredos de administrador errados demais.** Depois de 10 segredos de administrador diferentes e errados em 15 minutos, as ações arriscadas daquele dispositivo falham com **429 Too Many Requests**. Espere 15 minutos ou reinicie o servidor e depois digite o segredo correto em **Acesso de administrador**.
 - **Ações arriscadas bloqueadas** (backups, limpeza de dados, atualizações) a partir daquele dispositivo. No próprio computador do servidor, abra **Configurações → Avançado → Segurança** e clique em **Make admin secret** (criar segredo de administrador), ou defina `ADMIN_SECRET` no `.env` do servidor. Digite o segredo em **Admin Access** no outro dispositivo e clique em **Save** (salvar).
 
 Veja [Acesso remoto](REMOTE_ACCESS.md) e as [Perguntas frequentes](FAQ.md). Se você ficou bloqueado depois de uma atualização, veja [Bloqueado depois de atualizar](REMOTE_ACCESS.md#locked-out-after-updating).
@@ -84,9 +86,9 @@ Os erros de geração aparecem como um aviso na parte de baixo da tela. Ele most
 | Mensagem ou sintoma | Solução |
 | --- | --- |
 | **No API connection configured for this chat** | O chat não tem conta. Adicione uma em **Connections** e depois escolha-a para o chat. Veja [Conectando a um provedor de IA](connections/connecting-to-a-provider.md). |
-| O modelo não aceita um parâmetro | Abra **Configurações do chat → Advanced Parameters** (configurações do chat → parâmetros avançados) e desligue o botão liga/desliga ao lado do parâmetro que o aviso indica. |
+| O modelo não aceita um parâmetro | Abra **Configurações do chat → Parâmetros avançados** (configurações do chat → parâmetros avançados) e desligue o botão liga/desliga ao lado do parâmetro que o aviso indica. |
 | O modelo diz que um parâmetro é obrigatório | Ligue o botão liga/desliga desse parâmetro. |
-| **This model's chat template needs user and assistant messages to take turns** | Alguns modelos locais, como os modelos baseados no Mistral no llama.cpp, precisam de mensagens alternadas. Marinara junta as mensagens seguidas e tenta mais uma vez. Se o erro continuar, defina **Post-Processing Messages** (pós-processamento de mensagens) como **Single User Message** (uma única mensagem do usuário) em **Configurações do chat → Advanced Parameters**, ou sirva o modelo com um template de chat menos rígido. |
+| **This model's chat template needs user and assistant messages to take turns** | Alguns modelos locais, como os modelos baseados no Mistral no llama.cpp, precisam de mensagens alternadas. Marinara junta as mensagens seguidas e tenta mais uma vez. Se o erro continuar, defina **Post-Processing Messages** (pós-processamento de mensagens) como **Single User Message** (uma única mensagem do usuário) em **Configurações do chat → Parâmetros avançados**, ou sirva o modelo com um template de chat menos rígido. |
 | **The AI returned an empty response. Try sending your message again.** | Envie de novo. Se continuar acontecendo, teste outro modelo ou outra conta. |
 | **The model declined this request** | O modelo se recusou a escrever esta resposta. No Game Mode, veja [O modelo recusa um turno](game/getting-started.md#the-model-declines-a-turn). Nos outros modos, tente de novo e depois teste outro modelo, preset ou card de personagem. |
 | **A generation is already in progress for this chat** | Uma resposta ainda está em streaming. Espere ou clique em **Stop** (parar) e depois tente de novo. |
@@ -108,9 +110,9 @@ Problemas logo depois de uma atualização, primeiro em palavras simples:
 O servidor está rodando, mas o navegador mostra uma página em branco, ou o aplicativo parece antigo depois de uma atualização. O navegador guarda uma cópia em cache do aplicativo web.
 
 1. Recarregue a página de forma forçada.
-2. Se isso não resolver, abra **Settings → Advanced → Updates** (Configurações → Avançado → Atualizações) e clique em **Refresh App** (atualizar o aplicativo).
+2. Se isso não resolver, abra **Settings → Advanced → Updates** (Configurações → Avançado → Atualizações) e clique em **Atualizar o aplicativo**.
 
-O **Refresh App** limpa o service worker do navegador (um script em segundo plano que guarda o aplicativo em cache) e o cache, e depois recarrega a página. Ele não altera os seus dados nem atualiza o servidor. Para atualizar o próprio aplicativo, veja [Atualizando Marinara Engine](UPGRADING.md).
+O **Atualizar o aplicativo** limpa o service worker do navegador (um script em segundo plano que guarda o aplicativo em cache) e o cache, e depois recarrega a página. Ele não altera os seus dados nem atualiza o servidor. Para atualizar o próprio aplicativo, veja [Atualizando Marinara Engine](UPGRADING.md).
 
 <a id="blank-page-or-javascript-served-as-html-after-an-update"></a>
 
@@ -260,7 +262,7 @@ pnpm --config.trustPolicy=off --config.confirmModulesPurge=false install --froze
 
 O **Memory Recall** procura mensagens anteriores que não cabem mais no prompt e insere as mais relevantes de volta. Enquanto o chat inteiro cabe na janela de contexto, ele não acrescenta nada. Veja [O que o Memory Recall acrescenta](agents/memory.md#what-memory-recall-adds).
 
-1. Abra **Configurações do chat → Memory Recall** e confirme que **Enable Memory Recall** está ligado.
+1. Abra **Configurações do chat → Memory Recall** e confirme que **Memória** está definida como **Simples**.
 2. Abra **Access memories for this chat**. Em **Memories for This Chat**, olhe o status de cada trecho.
 3. **Waiting for vector** significa que a lembrança ainda está sendo processada. Espere e depois converse de novo.
 4. **Embedding unavailable** significa que nenhuma fonte de embedding funciona. Configure uma conta de embedding ou deixe o modelo de embeddings embutido carregar. Para usar uma mesma fonte em todos os chats, escolha-a para a tarefa **Embeddings** na página **Tarefas** de **Conexões** (**Tarefas ›** abaixo de **Modelo principal**).

@@ -74,8 +74,8 @@ Chercher un réglage de sprites, comme Avatars d'expression, dans Réglages du c
 
 Ouvre **Réglages du chat → Agents** et repère la carte **Expression Engine** :
 
-- **Sprite Source** (source des sprites) vaut **Expressions**, **Full-body** ou les deux. Les deux sont activées par défaut, et au moins une doit le rester.
-- **Expression Avatars** (avatars d'expression) remplace le petit avatar du message par le sprite d'expression correspondant. Cette option est désactivée par défaut et ne fonctionne qu'en Roleplay.
+- **Source des sprites** vaut **Expressions**, **Full-body** ou les deux. Les deux sont activées par défaut, et au moins une doit le rester.
+- **Avatars d'expression** remplace le petit avatar du message par le sprite d'expression correspondant. Cette option est désactivée par défaut et ne fonctionne qu'en Roleplay.
 - **Only show active sprites** (n'afficher que les sprites actifs) n'affiche que les personnages du dernier résultat terminé, et garde les sprites actuels visibles pendant la production du résultat suivant.
 
 ### Game Mode
@@ -88,14 +88,14 @@ Dans un chat Roleplay (hors Visual Novel), les sprites occupent leur propre colo
 
 ### Déplacer et redimensionner les sprites
 
-Dès qu'un porteur de sprites est activé, la carte **Expression Engine** affiche **Sprite Layout** (disposition des sprites).
+Dès qu'un porteur de sprites est activé, la carte **Expression Engine** affiche **Disposition des sprites**.
 
 1. Clique sur **Disposer**, puis fais glisser chaque sprite à l'endroit voulu. Hors Visual Novel, un sprite se déplace à l'intérieur de sa colonne.
 2. Clique sur **Done** (terminé).
 
 **Réinitialiser** efface tes positions et rétablit la disposition automatique. **Côté par défaut** vaut **Gauche** ou **Droite**, et démarre sur Gauche. Le changer retourne ta disposition actuelle. **Appliquer à** permet de régler la disposition pour tous les personnages ou pour un seul.
 
-Quatre curseurs règlent la taille et la transparence. **Expression Size** et **Full-body Size** vont de 5 % à 200 %. **Expression Opacity** et **Full-body Opacity** vont de 0 % à 100 %. Les tailles et les opacités démarrent à 100 %.
+Quatre curseurs règlent la taille et la transparence. **Taille des expressions** et **Taille en pied** vont de 5 % à 200 %. **Opacité des expressions** et **Opacité en pied** vont de 0 % à 100 %. Les tailles et les opacités démarrent à 100 %.
 
 ## Générer des sprites avec l'IA
 
@@ -104,10 +104,10 @@ Avant de commencer : ajoute une connexion de génération d'images. Pour les spr
 1. Ouvre **Add sprites** et clique sur **Generate Sprite** (générer un sprite). Dans l'éditeur de persona, le bouton se trouve dans **Add Sprite**. La fenêtre **Generate Sprites** s'ouvre.
 2. En haut, choisis une source : **Expressions (Portrait)** ou **Full-body**.
 3. Choisis une connexion dans **Image Generation Connection** (connexion de génération d'images).
-4. Si tu veux, ajoute jusqu'à quatre **Reference Images** (images de référence), ou coche une case pour utiliser l'avatar actuel ou la fiche de personnage comme référence. Quand le personnage a déjà des sprites, **Use a saved sprite as a reference image** (utiliser un sprite enregistré comme image de référence) est activé : son visage au repos (neutre s'il en existe un) accompagne la requête, pour que les nouveaux sprites ressemblent à ceux que tu as.
-5. Remplis le champ **Appearance Description** (description de l'apparence). Il est obligatoire.
-6. Si tu le souhaites, active **Transparent sprite background** (fond de sprite transparent). Marinara rend l'arrière-plan transparent. Un modèle qui dessine des images transparentes reçoit cette demande, et ses contours sont conservés exactement tels qu'ils ont été dessinés. Tout autre modèle dessine un fond uni vert, magenta ou cyan, différent des couleurs du champ **Appearance Description**, et Marinara le retire. La ligne sous la case indique quel comportement s'applique. Les modèles qui dessinent des images transparentes sont définis sur la connexion : voir [Arrière-plans transparents](../media/image-providers.md#transparent-backgrounds).
-7. Règle **Expression Count** (nombre d'expressions), ou **Pose Count** (nombre de poses) pour le corps entier, et choisis les expressions ou les poses à créer.
+4. Si tu veux, ajoute jusqu'à quatre **Images de référence**, ou coche une case pour utiliser l'avatar actuel ou la fiche de personnage comme référence. Quand le personnage a déjà des sprites, **Use a saved sprite as a reference image** (utiliser un sprite enregistré comme image de référence) est activé : son visage au repos (neutre s'il en existe un) accompagne la requête, pour que les nouveaux sprites ressemblent à ceux que tu as.
+5. Vérifie la **Description de l'apparence**. Elle reprend au départ la même apparence que le générateur d'avatar : l'apparence pour les images si elle est activée, sinon l'apparence ou la description de la fiche. Ce champ est obligatoire.
+6. Si tu le souhaites, active **Transparent sprite background** (fond de sprite transparent). Marinara rend l'arrière-plan transparent. Un modèle qui dessine des images transparentes reçoit cette demande, et ses contours sont conservés exactement tels qu'ils ont été dessinés. Tout autre modèle dessine un fond uni vert, magenta ou cyan, différent des couleurs du champ **Description de l'apparence**, et Marinara le retire. La ligne sous la case indique quel comportement s'applique. Les modèles qui dessinent des images transparentes sont définis sur la connexion : voir [Arrière-plans transparents](../media/image-providers.md#transparent-backgrounds).
+7. Règle **Nombre d'expressions**, ou **Nombre de poses** pour le corps entier, et choisis les expressions ou les poses à créer.
 8. Facultatif, pour les expressions : coche **Signaler les visages qui ne correspondent pas à leur expression**. Un [modèle de décision capable de lire les images](../connections/decision-models.md#features-that-look-at-pictures) examine chaque visage après sa création et marque ceux qui pourraient ne pas montrer l'expression attendue avec **À vérifier**, pour que tu puisses les décocher ou les refaire. Chaque visage prend un moment. Sans un tel modèle, la case est grisée.
 9. Clique sur **Generate** (générer).
 

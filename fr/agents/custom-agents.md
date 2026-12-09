@@ -109,7 +109,7 @@ Les agents téléchargeables ont la même section. Voir [Mots-clés et questions
 Un agent peut appeler des outils : des fonctions que l'IA exécute pour récupérer ou modifier quelque chose, avant d'en relire le résultat. On parle aussi de function calling.
 
 1. Dans l'éditeur d'agent, ouvre **Tools / Function Calling** (outils / appel de fonctions) et active chaque outil voulu. La liste contient les outils intégrés et les tiens. Pour en construire un, consulte [Outils personnalisés](../extending/custom-tools.md).
-2. Dans **Réglages du chat**, ouvre **Function Calling** et active **Autoriser le modèle à utiliser des outils**. Sans cela, les outils de l'agent restent désactivés.
+2. Dans **Réglages du chat**, ouvre **Appel de fonctions** et active **Autoriser le modèle à utiliser des outils**. Sans cela, les outils de l'agent restent désactivés.
 
 Les agents importés n'obtiennent jamais d'accès aux outils. Examine un agent importé, puis sélectionne toi-même ses outils.
 
@@ -128,7 +128,7 @@ Quand quelqu'un ajoute l'agent à un chat, un menu déroulant **Prompt Mode** (m
 ## Autres réglages
 
 - **Model override** (modèle de remplacement) : utilise un autre modèle pour cet agent, par exemple un modèle moins cher. Laisse-le vide pour utiliser le modèle du chat. L'agent envoie les paramètres de génération enregistrés sur cette connexion. Voir [Paramètres des agents](../prompts/generation-parameters.md#parameters-for-agents).
-- **Agent Budget** (budget de l'agent) : **Context Size** (taille du contexte) est le nombre de messages récents que l'agent lit (5 par défaut). **Max Output Tokens** (nombre maximal de tokens en sortie) est la place réservée à la sortie (4 096 par défaut, de 128 à 32 768).
+- **Agent Budget** (budget de l'agent) : **Historique du chat** est le nombre de messages récents que l'agent lit (5 par défaut). **Max Output Tokens** (nombre maximal de tokens en sortie) est la place réservée à la sortie (4 096 par défaut, de 128 à 32 768).
 - **Add as Prompt Section** (ajouter comme section du prompt) : expose la dernière sortie de l'agent sous forme de section que tu peux placer dans un preset de prompt.
 - **Sources de contexte** : ce que l'agent lit en plus de ses instructions. **Personnages** et **Persona** proposent chacun trois choix : **Désactivé**, **Full card** (fiche complète) ou **Résumé public**. **Résumé public** envoie seulement le nom et le champ **Résumé public** de la fiche. Si ce champ est vide, seul le nom est envoyé. Pour en écrire un, voir [Onglet Card](../characters/creating-and-editing-characters.md#card). Quand plusieurs agents partagent une requête, chaque source utilise le choix le plus large parmi eux : **Full card**, puis **Résumé public**, puis **Désactivé**.
 
@@ -168,7 +168,7 @@ Pour exporter un agent, clique sur **Export agent** (exporter l'agent), l'icône
 Les imports externes sont verrouillés par défaut.
 
 1. Ouvre **Settings → Advanced → Security** (Paramètres → Avancé → Sécurité) et active **Allow custom Agent imports** (autoriser l'import d'agents personnalisés). Aucune modification du fichier `.env` n'est nécessaire.
-2. Ouvre **Library → Agents**, clique sur **Import agents** (importer des agents), l'icône de téléchargement à côté de **Starter kits** (kits de démarrage), choisis **Choose Files** (choisir des fichiers) ou **Choose Folder** (choisir un dossier), puis sélectionne les fichiers d'agent.
+2. Ouvre **Library → Agents**, clique sur **Import agents** (importer des agents), l'icône de téléchargement à côté de **Starter kits** (kits de démarrage), choisis **Choose Files** (choisir des fichiers) ou **Choisir un dossier…**, puis sélectionne les fichiers d'agent.
 3. Examine la liste des permissions que Marinara affiche. N'approuve que ce dont l'agent a besoin. Les capacités non cochées restent bloquées.
 
 Ce verrou ne concerne que les agents issus de fichiers, de dossiers ou de dépôts personnalisés. Les agents que tu crées et les agents officiels de **Library → Agents** fonctionnent normalement. Chaque fichier importé reçoit une nouvelle identité personnalisée : il ne peut donc pas remplacer un agent officiel.

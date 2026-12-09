@@ -136,7 +136,7 @@ Sous **Plus d'options → Instructions du GM**, **Présentation de Game** peut v
 
 L'éditeur **GM Prompt** affiche un aperçu du prompt de la présentation choisie. Si tu laisses le texte tel quel, le preset intégré reste sélectionné. Si tu le modifies, ton texte prend le pas sur le preset.
 
-Une autre combinaison, celle du plan unique façon anime, reste disponible après la configuration : choisis **Anime Episode Director** pour l'Animation Planner et **Anime Game Video** pour le Storyboard Video Prompt.
+Une autre combinaison, celle du plan unique façon anime, reste disponible après la configuration : choisis **Anime Episode Director** pour l'Animation Planner et **Anime Game Video** pour le Prompt vidéo du storyboard.
 
 ## Jouer ton premier tour
 
@@ -154,9 +154,9 @@ Le mode actif affiche **On** dans le menu. Clique de nouveau sur la même entré
 
 ## Les outils sous la narration
 
-Sous la boîte de narration se trouvent **Journaux** (tout ce que le GM a raconté), **Inventaire** (avec le nombre d'objets que tu portes), **Combat** (pour lancer un combat contre les personnages présents) et un bouton qui replie la boîte de narration pour laisser voir la scène. Sur tablette ou ordinateur, ils forment une rangée de boutons avec des libellés.
+Sous la boîte de narration se trouvent **Journaux** (tout ce que le GM a raconté), **Inventaire** (avec le nombre d'objets que tu portes), **Combat** (pour lancer un combat contre les personnages présents) et un bouton qui replie la boîte de narration pour laisser voir la scène. Sur ordinateur, ou sur une tablette tenue à l'horizontale, ils forment une rangée de boutons avec des libellés.
 
-Sur téléphone, ils sont regroupés dans un bouton **Actions**. Il ouvre un panneau depuis le bas de l'écran qui liste **Journaux**, **Inventaire**, **Combat**, **Carte**, **Équipe**, **Lancer les dés** et **Replier la narration**, chacun avec une ligne d'explication. **Carte** et **Équipe** ouvrent le panneau de jeu sur l'onglet correspondant, et **Lancer les dés** ouvre le même sélecteur de dés que le bouton de dés de la zone de message (il est disponible quand c'est à toi d'écrire). Sur une note ou un livre que le GM te montre, **Inventaire** et **Combat** ne sont pas proposés. Touche l'extérieur du panneau, touche **Fermer** ou fais le geste de retour pour le fermer.
+Sur téléphone, ou sur une tablette tenue à la verticale, ils sont regroupés dans un bouton **Actions**. Il ouvre un panneau depuis le bas de l'écran qui liste **Journaux**, **Inventaire**, **Combat**, **Carte**, **Équipe**, **Journal**, **Lancer les dés** et **Replier la narration**, chacun avec une ligne d'explication. **Carte**, **Équipe** et **Journal** ouvrent le panneau de jeu sur l'onglet correspondant, et **Lancer les dés** ouvre le même sélecteur de dés que le bouton de dés de la zone de message (il est disponible quand c'est à toi d'écrire). Sur une note ou un livre que le GM te montre, **Inventaire** et **Combat** ne sont pas proposés. Touche l'extérieur du panneau, touche **Fermer** ou fais le geste de retour pour le fermer.
 
 ## Les contrôles du jeu
 
@@ -197,7 +197,7 @@ Game Mode fait trois types de requêtes à l'IA :
 
 ## Planification facultative des outils et recherches dans le lore
 
-Pendant la partie, ouvre **Réglages du chat → Function Calling** (réglages du chat → appels de fonctions).
+Pendant la partie, ouvre **Réglages du chat → Appel de fonctions**.
 
 - **Let the GM search lore** (laisser le GM rechercher dans le lore) permet au GM de chercher des faits des lorebooks par leur sens. Active d'abord la vectorisation des lorebooks et vectorise leurs entrées. Les recherches respectent les livres et dossiers activés ainsi que les interrupteurs d'entrées propres au chat. Elles utilisent ton compte d'embeddings et peuvent ajouter une requête au modèle. Les chats Game ont besoin de cet interrupteur pour les recherches dans les lorebooks, même quand **Autoriser le modèle à utiliser des outils** (autoriser l'usage des outils) est activé. Tant qu'il est désactivé, `search_lorebook` est indisponible dans le sélecteur d'outils.
 - **Game tool provider** (fournisseur des outils du jeu) vaut par défaut **Same as narrator** (comme le narrateur), ce qui conserve la boucle d'outils habituelle (jusqu'à quatre cycles d'outils par tour). Choisir un autre compte lance une requête de planification séparée avant la narration. Ce modèle choisit les outils, et le narrateur reçoit leurs résultats sous forme de texte. Cela coûte une requête de plus par tour sur ce compte. Un modèle moins cher peut réduire le coût, mais choisir d'autres outils. Une seule phase de planification ne peut pas enchaîner une deuxième recherche.

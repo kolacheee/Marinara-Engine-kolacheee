@@ -2,8 +2,6 @@
 
 关于 Marinara Engine 常见问题的简短回答。每个回答都链接到写有完整步骤的指南。
 
-<a id="how-do-i-access-marinara-engine-from-my-phone-or-another-device"></a>
-
 ## 手机或者别的设备怎么访问 Marinara Engine？
 
 Marinara 以服务器的形式跑在一台电脑上，用浏览器打开使用。启动脚本让其他设备能连到服务器，但在主机电脑上设置登录（一个用户名和密码）之前，访问控制会把它们挡在外面。在那之前，远程设备只会看到一个 **Access blocked** 页面。
@@ -23,8 +21,6 @@ Marinara 以服务器的形式跑在一台电脑上，用浏览器打开使用�
 Android 上还可以[下载最新 APK](https://github.com/Pasta-Devs/Marinara-Engine/releases/latest/download/marinara-engine-android.apk)。它通过 Termux 在手机上运行 Marinara。见 [Android 安装](installation/android-termux.md)。iPhone 和 iPad 见 [iOS PWA 指南](installation/ios-pwa.md)。
 
 在 Android 应用里，启动界面提供 **Open in browser**(在浏览器中打开)、**Retry connection**(重试连接) 和 **Install / Start Marinara**。以后想改选择，用 **Settings → Appearance → Layout → Open Android launcher (app or browser)**(设置 → 外观 → 布局 → 打开 Android 启动界面（应用或浏览器）)。旧版 APK 在 `/android-login` 手动登录。
-
-<a id="can-i-play-with-other-people"></a>
 
 ## 可以和别人一起玩吗？
 
@@ -70,7 +66,7 @@ Marinara 免费。AI 服务通常收费：费用由所用服务收取，许多�
 
 ## API 密钥安全吗？
 
-安全。每个 API 密钥在保存之前都会用 AES-256 加密。导出账号和档案时，秘密字段会被剔除，所以用 **Import Profile**(导入档案) 之后要重新填写密钥，对完整备份 ZIP 也一样。完整备份 ZIP 里既有加密后的记录，也有解锁它们的密钥文件，所以要自己保管好，别外传。见[备份与恢复](data/backup-and-restore.md)。
+安全。每个 API 密钥在保存之前都会用 AES-256 加密。导出账号和档案时，秘密字段会被剔除，所以用 **导入资料** 之后要重新填写密钥，对完整备份 ZIP 也一样。完整备份 ZIP 里既有加密后的记录，也有解锁它们的密钥文件，所以要自己保管好，别外传。见[备份与恢复](data/backup-and-restore.md)。
 
 ## 角色卡是什么？
 
@@ -100,11 +96,11 @@ Noodle 是专给你的角色用的本地虚构社交网络。从 **Library → A
 
 ## 角色为什么不记得前面说过的话？
 
-模型一次只能读这么多文字，所以聊得久了，早先的消息就会掉出去。有两个工具可以帮忙。**Memory Recall**(记忆功能) 会把相关的早先消息找回来，摘要则把旧消息压缩成简短的回顾。两者都在 **Chat Settings** 里。较长的 Roleplay 聊天，用 **Chat Settings → Memory Recall**(聊天设置 → 记忆功能) 里的 **Advanced Memory Recall**(高级记忆功能)。见[记忆功能与聊天摘要](agents/memory.md)。
+模型一次只能读这么多文字，所以聊得久了，早先的消息就会掉出去。有两个工具可以帮忙。**Memory Recall**(记忆功能) 会把相关的早先消息找回来，摘要则把旧消息压缩成简短的回顾。两者都在 **Chat Settings** 里。较长的 Roleplay 聊天，在 **Chat Settings → Memory Recall**(聊天设置 → 记忆功能) 里把 **记忆** 设为 **高级**。见[记忆功能与聊天摘要](agents/memory.md)。
 
 ## 数据怎么备份？
 
-打开 **Settings → Data → Backup & Restore**(设置 → 数据 → 备份与恢复)，点击 **Download Backup**(下载备份)。这会保存一个 `.zip`，里面是你的数据和上传过的文件。要恢复，用同一节里的 **Import Profile (JSON/ZIP)**。同一节里还能设置按日、按周或按月自动备份。见[备份与恢复](data/backup-and-restore.md)。
+打开 **设置 → 数据 → 备份与恢复**，点击 **下载备份**。这会保存一个 `.zip`，里面是你的数据和上传过的文件。要恢复，用同一节里的 **导入资料（JSON/ZIP）**。同一节里还能设置按日、按周或按月自动备份。见[备份与恢复](data/backup-and-restore.md)。
 
 ## 扩展是怎么运作的？能导入第三方代码吗？
 

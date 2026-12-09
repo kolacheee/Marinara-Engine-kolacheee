@@ -25,13 +25,15 @@ Tu peux saisir `/narrator`, `/narrate` ou `/nar` à la place de `/guided`. Dans 
 
 Cette méthode reprend le texte de ton champ de message comme indication ponctuelle pour une régénération.
 
-1. Ouvre **Settings → Chatting → Editing & Swipes** (Paramètres → Chat → Édition et swipes) et active **Guide swipes/regens with chat input** (guider les swipes et les régénérations avec la saisie du chat). Ce réglage est désactivé par défaut.
+1. Ouvre **Paramètres → En discussion → Modification et swipes** et active **Guide swipes/regens with chat input** (guider les swipes et les régénérations avec la saisie du chat). Ce réglage est désactivé par défaut.
 2. Dans un chat, saisis une indication dans le champ de message, sans l'envoyer.
 3. Clique sur **Regenerate** (régénérer) sur le message de l'IA. Quand le champ contient du texte, le bouton s'intitule **Regenerate (guided)**.
 
-Ton indication reste ensuite dans le champ : tu peux l'ajuster et régénérer de nouveau. Pour qu'elle soit plutôt effacée, désactive **Keep guidance after regenerating** (garder la consigne après la régénération) dans **Settings → Chatting → Message Box** (Paramètres → Chat → Zone de saisie).
+Ton indication reste ensuite dans le champ : tu peux l'ajuster et régénérer de nouveau. Pour qu'elle soit plutôt effacée, désactive **Keep guidance after regenerating** (garder la consigne après la régénération) dans **Paramètres → En discussion → Zone de saisie**.
 
 Si ça n'a pas marché : le bouton doit s'intituler **Regenerate (guided)**. S'il affiche seulement **Regenerate**, le réglage est désactivé ou le champ est vide.
+
+Le message garde l'indication en mémoire. Une action **Régénérer** ultérieure avec un champ vide la réutilise : chaque nouveau swipe suit donc la même indication. Pour revenir à des swipes non guidés, retire-la comme décrit dans [Retirer la consigne enregistrée](#remove-stored-guidance). Vider le champ de message ne la retire pas.
 
 ## Relire la consigne enregistrée
 
@@ -41,6 +43,13 @@ Marinara enregistre l'indication qui a façonné une réponse.
 2. Une fenêtre intitulée **Stored guidance** affiche l'indication.
 
 La fenêtre précise d'où vient l'indication : **/guided**, **Guided regenerate** ou **Game start** (la configuration de Game Mode). Pour les indications issues de `/guided` et de la régénération guidée, **Copy /guided** (copier la commande /guided) copie une commande `/guided` prête à l'emploi, que tu peux coller dans un autre chat.
+
+## Retirer la consigne enregistrée
+
+1. Clique sur l'icône **Consigne enregistrée** (un parchemin) sur le message de l'IA.
+2. Clique sur **Retirer la consigne**.
+
+La fenêtre se ferme. Sur une réponse issue d'une régénération guidée ou de `/guided`, l'icône de parchemin disparaît aussi. La réponse affichée garde son texte. La prochaine action **Régénérer** écrit un nouveau swipe sans l'indication. Les autres swipes du message gardent leur propre consigne. Une indication **Début du jeu** ne peut pas être retirée, car elle vient de la configuration de Game Mode.
 
 ## Écrire ta réponse avec Impersonate
 
@@ -85,7 +94,7 @@ Pour choisir une seule fois sans modifier le réglage :
 | `/impersonate_draft` | Écrit un brouillon. Aussi `/impd` et `/imp_draft`. |
 | `/impersonate_post` | Publie le message. Aussi `/impp` et `/imp_post`. |
 
-Avec **Réponses rapides** activé, le menu à côté de **Envoyer** propose aussi les deux : **Incarner** suit le réglage et la seconde action fait l’inverse. Un brouillon peut partir d’une zone vide ; le modèle choisit alors ce que tu dis.
+Le menu **Réponses rapides** à côté de **Envoyer** propose aussi les deux : **Incarner** suit le réglage et la seconde action fait l'inverse. Un brouillon peut partir d'une zone vide ; le modèle choisit alors ce que tu dis.
 
 Avec **Utiliser les choix de l'histoire comme direction** activé et **Destination du résultat** sur **Brouillon de message**, cliquer sur une option CYOA écrit un brouillon avec cette option comme consigne. Les options restent affichées jusqu'à l'envoi.
 
@@ -118,9 +127,10 @@ Pour revenir à la valeur par défaut, saisis `/impersonate_prompt reset`. L'ali
 
 Les Quick replies ajoutent des alternatives à **Send** en un clic : plus besoin de saisir une commande slash.
 
-1. Ouvre **Settings → Chatting → Message Box**.
-2. Active **Quick replies**. Ce réglage est désactivé par défaut.
-3. Déplie-le pour choisir les actions affichées. Une fois le réglage activé, les trois actions sont actives par défaut.
+Les réponses rapides sont activées par défaut, avec les trois actions. Pour les modifier :
+
+1. Ouvre **Paramètres → En discussion → Zone de saisie**.
+2. Désactive **Réponses rapides** pour masquer le bouton, ou déplie ce réglage pour choisir les actions affichées.
 
 | Action | Ce qu'elle fait |
 | --- | --- |

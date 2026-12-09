@@ -2,7 +2,7 @@
 
 Połącz czat w trybie Conversation z czatem w trybie Roleplay lub Game, żeby oba dzieliły wspólny kontekst. Typowe zastosowanie: w jednym czacie prowadzisz opowieść, a w czacie Conversation, który pozostaje z nią na bieżąco, rozmawiasz o niej poza fabułą (OOC, czyli out-of-character).
 
-Sekcja **Connected Chats** (połączone czaty) w panelu **Ustawienia czatu** zawiera dwie różne funkcje. Połączenie **Connected Chats** łączy czaty jeden do jednego i tworzysz je ręcznie. **Świadomość innych czatów** to przełącznik, który działa samoczynnie i pozwala postaci pamiętać jej pozostałe czaty Conversation.
+Sekcja **Połączone czaty** w panelu **Ustawienia czatu** zawiera dwie różne funkcje. Połączenie **Połączone czaty** łączy czaty jeden do jednego i tworzysz je ręcznie. **Świadomość innych czatów** to przełącznik, który działa samoczynnie i pozwala postaci pamiętać jej pozostałe czaty Conversation.
 
 ## Jak działa połączenie
 
@@ -16,7 +16,7 @@ Połączenie łączy jeden czat Conversation z jednym czatem Roleplay lub Game. 
 Zanim zaczniesz: przygotuj oba czaty. Zobacz [Zarządzanie listą czatów](managing-chats.md).
 
 1. Otwórz czat Conversation, a w nim panel **Ustawienia czatu**. Zobacz [Przegląd ustawień czatu](chat-settings.md).
-2. Otwórz sekcję **Connected Chats**.
+2. Otwórz sekcję **Połączone czaty**.
 3. Kliknij **Link to Roleplay or Game** (połączenie z czatem Roleplay lub Game).
 4. Wyszukaj czat w oknie wyboru, a potem go kliknij.
 
@@ -32,7 +32,7 @@ Otwórz **Ustawienia czatu → Połączone czaty** i kliknij przycisk rozłącze
 
 ## Funkcja Świadomość innych czatów
 
-**Świadomość innych czatów** to przełącznik w sekcji **Connected Chats** czatu Conversation. Jego opis brzmi "Characters know what happens in their other chats". Kiedy postać występuje w kilku czatach Conversation, potrafi pamiętać to, co wydarzyło się w pozostałych, i o tym wspominać. Marinara dobiera te czaty po wspólnej postaci, a nie po wspólnym użytkowniku. Przełącznik jest domyślnie włączony i nie wymaga połączenia.
+**Świadomość innych czatów** to przełącznik w sekcji **Połączone czaty** czatu Conversation. Jego opis brzmi "Characters know what happens in their other chats". Kiedy postać występuje w kilku czatach Conversation, potrafi pamiętać to, co wydarzyło się w pozostałych, i o tym wspominać. Marinara dobiera te czaty po wspólnej postaci, a nie po wspólnym użytkowniku. Przełącznik jest domyślnie włączony i nie wymaga połączenia.
 
 ## Przekazywanie informacji przez połączenie
 
@@ -44,9 +44,9 @@ Postacie zapisują te tagi w swoich wiadomościach. Nie musisz nic robić. W ten
 | `<note>` | Zapisuje trwały fakt z czatu Conversation w czacie fabularnym. Zostaje w prompcie czatu fabularnego w każdej turze, dopóki go nie usuniesz. |
 | `<ooc>` | Pozwala postaci z czatu Roleplay wyjść z fabuły i odpowiedzieć w połączonym czacie Conversation. Marinara publikuje tam ten tekst. |
 
-### Conversation Notes
+### Notatki z rozmowy
 
-Fakty zapisane tagiem `<note>` pojawiają się w sekcji **Conversation Notes** (notatki z czatu Conversation) w panelu **Ustawienia czatu** czatu fabularnego. Przy każdej notatce jest przycisk usuwania. **Clear all notes** (usunięcie wszystkich notatek) po potwierdzeniu usuwa je wszystkie i tej operacji nie da się cofnąć. Gdy nie ma żadnych notatek, sekcja informuje, że pojawią się w niej notatki objęte tagiem `<note>`.
+Fakty zapisane tagiem `<note>` pojawiają się w sekcji **Notatki z rozmowy** w panelu **Ustawienia czatu** czatu fabularnego. Przy każdej notatce jest przycisk usuwania. **Clear all notes** (usunięcie wszystkich notatek) po potwierdzeniu usuwa je wszystkie i tej operacji nie da się cofnąć. Gdy nie ma żadnych notatek, sekcja informuje, że pojawią się w niej notatki objęte tagiem `<note>`.
 
 ## Przeskakiwanie między połączonymi czatami
 

@@ -64,8 +64,6 @@ i **Independent copy** tworzą osobne mapy. Przycisk **Use shared world** podcza
 konfiguracji trybu Game oraz **Link to chat** w bibliotece podpinają czat do
 wiążącego wspólnego świata.
 
-<a id="quick-start"></a>
-
 ## Szybki start
 
 1. Otwórz **Biblioteka → Agenci**, znajdź **World Maps** w sekcji **Dostępne** i kliknij **Pobierz**. Uruchom aplikację Marinara Engine ponownie, gdy pojawi się prośba, bo pakiet zawiera kod serwera.
@@ -508,7 +506,7 @@ negatywnego.
 
 ## Dostosowanie automatycznego promptu grafik
 
-Otwórz **Ustawienia → Multimedia → Nadpisania promptów** i wybierz pozycję **Maps location artwork**. To globalny
+Otwórz **Biblioteka → Konfiguracje czatu → Ustawienia obrazów → Prompty** i wybierz pozycję **Maps location artwork**. To globalny
 szablon używany przy podglądzie i generowaniu automatycznych grafik lokalizacji.
 Zmienne mają składnię `${variableName}` i można je wstawiać z poziomu edytora.
 
@@ -663,8 +661,6 @@ dane. Nie edytuj wyeksportowanego pliku JSON, żeby obejść te zabezpieczenia.
 
 ## Rozwiązywanie problemów
 
-<a id="world-maps-is-missing-from-chat-settings"></a>
-
 ### Brakuje pakietu World Maps w panelu Ustawienia czatu
 
 Zainstaluj pakiet i uruchom aplikację Marinara Engine ponownie. Czat musi być typu Roleplay albo Game. Włącz przełącznik **Włącz agentów**, a potem pakiet **World Maps** w sekcji **Tracker Agents**.
@@ -718,7 +714,7 @@ Otwórz edytor i wybierz **Replace / start over**. W razie potrzeby najpierw zap
 
 ### Automatyczne prompty grafik zawierają niechciane treści
 
-- Zawsze pojawia się gatunek gry: otwórz **Ustawienia → Multimedia → Nadpisania promptów → Maps location artwork**, usuń `${genreLine}` i zapisz.
+- Zawsze pojawia się gatunek gry: otwórz **Ustawienia → Media → Nadpisania promptów → Maps location artwork**, usuń `${genreLine}` i zapisz.
 - Styl kampanii pojawia się, choć ma być wyłączony: sprawdź opcję **Ustawienia czatu → Illustrator → Use campaign art style**. Przy wyłączonej opcji `${campaignArtStyle}` i `${campaignArtStyleLine}` są puste.
 - Punkt orientacyjny lokalizacji nadrzędnej pojawia się na każdym obrazie podrzędnym: unikaj `${parentLocationDescription}` i `${locationPath}` w szablonie, o ile nie są potrzebne.
 - Prompt negatywny zawiera nieoczekiwany tekst: popraw pole negatywne przed potwierdzeniem, a potem sprawdź globalne negatywne ustawienie obrazu. Szablon Maps buduje tylko prompt pozytywny.

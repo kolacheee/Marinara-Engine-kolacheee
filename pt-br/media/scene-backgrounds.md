@@ -17,11 +17,13 @@ Os planos de fundo pintados funcionam em chats de Roleplay e Game, mas não de C
 2. Clique em **Plano de fundo**. O botão mostra **Gerando...** enquanto trabalha.
 3. Quando termina, a nova imagem é adicionada à sua Biblioteca de planos de fundo e mostrada atrás do chat. "Background generated." confirma isso.
 
+Pintar o mesmo lugar de novo adiciona outra imagem. A anterior e suas versões de clima e hora do dia continuam na biblioteca, então os chats que as mostram continuam funcionando.
+
 Você não precisa adicionar o Illustrator ao chat para isso. Ele roda uma vez e não inicia execuções automáticas.
 
-Marinara monta o prompt a partir da cena: em um jogo, isso inclui o gênero, a ambientação, o lugar, o clima e a hora do dia. A imagem usa o tamanho de tela **Planos de fundo**, de 1280 por 720 pixels, a menos que você o mude em **Configurações → Mídia → Geração de imagens**.
+Marinara monta o prompt a partir da cena: em um jogo, isso inclui o gênero, a ambientação, o lugar, o clima e a hora do dia. A imagem usa o tamanho de tela **Planos de fundo**, de 1280 por 720 pixels, a menos que você o mude em **Biblioteca → Configurações de chat → Configurações de imagem → Telas**.
 
-Se não funcionou: "Choose an image generation connection for the Illustrator agent, or mark one as the default image connection." significa que nenhum modelo de imagem foi encontrado. Defina um como descrito em **Antes de começar**. Se o botão **Plano de fundo** não aparecer, o Illustrator não está instalado.
+Se não funcionou: "Choose an image generation connection for the Illustrator agent, or mark one as the default image connection." significa que nenhum modelo de imagem foi encontrado. Defina um como descrito em **Antes de começar**. Se o botão **Plano de fundo** estiver em cinza, o Illustrator não está instalado: clique em **Obter o Illustrator** abaixo dos botões.
 
 ## Um novo plano de fundo para cada novo lugar
 

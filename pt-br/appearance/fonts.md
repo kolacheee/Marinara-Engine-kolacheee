@@ -18,7 +18,7 @@ Os widgets do chat têm uma opção **Fonte** própria em **Botões e janelas do
 
 Antes de começar: as fontes ficam em uma pasta no servidor. O servidor é o computador que executa Marinara. Se você roda Marinara no seu próprio computador, ele é o servidor, e a pasta de dados é onde Marinara guarda os seus dados.
 
-1. Clique em **Open Fonts Folder** (abrir a pasta de fontes), ao lado do menu suspenso **Font**, para abrir `data/fonts/` no servidor. Ou localize por conta própria a pasta `data/fonts/` dentro da pasta de dados do Marinara.
+1. Clique em **Abrir a pasta de fontes**, ao lado do menu suspenso **Font**, para abrir `data/fonts/` no servidor. Ou localize por conta própria a pasta `data/fonts/` dentro da pasta de dados do Marinara.
 2. Copie o arquivo de fonte para ela.
 3. Vá para **Configurações → Aparência → Fontes e tamanho do texto**.
 4. Abra o menu suspenso **Font**. A sua fonte está na lista.
@@ -50,7 +50,7 @@ Se não funcionou, leia a mensagem de erro.
 
 ## O botão Open Fonts Folder
 
-O botão **Open Fonts Folder**, ao lado do menu suspenso **Font**, abre `data/fonts/` no explorador de arquivos do computador do servidor, não no dispositivo que você está usando. Se você roda Marinara no seu próprio computador, ele abre a pasta para você. De um celular ou de um segundo computador, copie por conta própria os arquivos de fonte para a pasta `data/fonts/` do servidor.
+O botão **Abrir a pasta de fontes**, ao lado do menu suspenso **Font**, abre `data/fonts/` no explorador de arquivos do computador do servidor, não no dispositivo que você está usando. Se você roda Marinara no seu próprio computador, ele abre a pasta para você. De um celular ou de um segundo computador, copie por conta própria os arquivos de fonte para a pasta `data/fonts/` do servidor.
 
 Enquanto a fonte padrão está selecionada, os campos de prompt do editor de presets e o Example Dialogue de um personagem usam uma fonte monoespaçada. Qualquer outra fonte também vale para eles. Os outros campos de prompt, como o modelo de prompt de um agente, continuam monoespaçados.
 

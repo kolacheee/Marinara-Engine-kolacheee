@@ -10,10 +10,10 @@ Das Fenster **Assembled Prompt** (zusammengesetzter Prompt) öffnest du auf zwei
 
 Über eine Nachricht:
 
-1. Tipp auf die neueste KI-Nachricht, damit ihre Aktionsleiste erscheint.
-2. Klick auf **Peek prompt** (Prompt einsehen), eine Lupe.
+1. Klick unter der neuesten KI-Antwort auf **Weitere Aktionen** (**⋯**).
+2. Wähle im Menü **Nachrichtenaktionen** die Option **Prompt ansehen**.
 
-Die Aktion erscheint nur bei der letzten KI-Nachricht. Ältere Nachrichten zeigen sie nicht.
+Die Aktion erscheint nur bei der letzten KI-Nachricht. Ältere Nachrichten zeigen sie nicht. Im klassischen Layout tippst du auf die neueste KI-Nachricht, um ihre Aktionsleiste einzublenden, und klickst dann auf **Prompt ansehen** (eine Lupe).
 
 Über das Eingabefeld – das klappt auch, bevor es überhaupt eine KI-Antwort gibt:
 
@@ -24,29 +24,37 @@ Marinara leert das Feld und öffnet das Fenster, statt eine Nachricht zu senden.
 
 ## Was das Fenster zeigt
 
-Ein Badge neben dem Titel sagt dir, welche Version des Prompts du liest.
+Die Zeile unter dem Titel sagt dir, welche Version des Prompts du liest, gefolgt vom Modell und der Token-Zahl.
 
-| Badge | Bedeutung |
+| Bezeichnung | Bedeutung |
 | --- | --- |
-| **Exact Text Model Request** | Die wörtliche Anfrage, die an das Modell ging. |
-| **Live Preview** | Eine Vorschau, die gerade eben erstellt wurde. |
-| **Raw Messages** | Die rohe Liste der Nachrichten. |
-| **Prompt Preview** | Eine allgemeine Vorschau. |
+| **Exact request** | Die wörtliche Anfrage, die an das Modell ging. |
+| **Live preview** | Eine Vorschau, die gerade eben erstellt wurde. |
+| **Raw messages** | Die rohe Liste der Nachrichten. |
+| **Prompt preview** | Eine allgemeine Vorschau. |
 | **Decision test preview** | Ein Prompt mit den Antworten aus einem Entscheidungstest. Er wurde nicht an das Chat-Modell gesendet. |
+
+Im klassischen Layout stehen dieselben Bezeichnungen als Badge neben dem Titel: **Exact Text Model Request**, **Live Preview**, **Raw Messages** und **Prompt Preview**.
 
 Darunter kann ein Info-Panel das Konto und das Modell zeigen (ein eigener Server erscheint mit seinem Namen auf der Seite **Verbindungen**, etwa KoboldCpp), eine geschätzte Token-Zahl und, sobald eine Antwort fertig ist, die echte Token-Zahl des Prompts. Bei einer Antwort zeigt es außerdem, wie viele Tokens sie verbraucht hat und warum sie endete: **Am Ausgabelimit abgeschnitten (Maximale Ausgabe-Tokens)**, **Abgeschlossen: Ende der Antwort oder Stopp-Zeichenfolge**, **An einer Stopp-Zeichenfolge gestoppt** und Ähnliches. Die meisten lokalen Server melden eine Stopp-Zeichenfolge als normalen Abschluss. Ein Token ist ein kleines Textstück; Modelle zählen in Tokens statt in Wörtern. Außerdem zeigt das Panel Tags für die verwendeten Werte, etwa **Temperature**, **Max Output Tokens**, **Thinking**, **Reasoning**, **Verbosity**, **Service Tier** und **Assistant Prefill**, sowie Sampling-Werte wie **Top P**, **Top K** und **Min P**. Tags wie **Service Tier** und **Assistant Prefill** und die Sampling-Werte sind fortgeschrittene Modelleinstellungen. Am Anfang kannst du sie ignorieren. Ist das erste Modell gescheitert und hat dein Fallback-Modell die Antwort geschrieben, nennt das Panel das gescheiterte Modell und einen kurzen Grund, etwa „key rejected“ oder „rate limited“.
 
 Der Rest ist der Prompt in ausklappbaren Abschnitten, jeder mit seiner eigenen groben Token-Schätzung. Chat-Nachrichten stehen gesammelt unter **Chat History**. Bei einer exakt gespeicherten Anfrage kann der Dienst mehrere Chat-Züge zu einem Block zusammengefasst haben; klapp also jeden Block auf, um den ganzen Text zu sehen. Ein Klick auf eine Abschnittsüberschrift öffnet oder schließt den Abschnitt.
 
-Mancher Text wird in einer bestimmten Tiefe im Chat eingefügt: die **Autorennotizen**, World-Info-Einträge mit der Einstellung **@Tiefe** und der **Tiefen-Prompt** eines Charakters. Steht **Nachbearbeitung der Nachrichten** auf **Anwenden** (Standard), erhält das Modell diesen Text innerhalb der Nachricht, nach der er eingefügt wird – ob von dir oder der KI. Daher erscheint er in dieser **Du**- oder KI-Nachricht. Die Prompt-Ansicht kennzeichnet ihn dort mit einer eigenen Überschrift, etwa **Autorennotiz · wird innerhalb dieser Nachricht gesendet** oder **World Info @depth 4 · wird innerhalb dieser Nachricht gesendet**. **Anweisungen nach dem Verlauf** werden auf dieselbe Weise an die letzte Nachricht angefügt. Wo keine Nachricht den Text aufnehmen kann (nach einem Tool-Aufruf oder direkt nach dem älteren Teil eines aufgeteilten Verlaufs, der für das Caching unverändert bleiben muss), wird der Text als eigene Nachricht von dir gesendet. Bei **Nicht anwenden** wird er stattdessen als eigene **System**-Nachricht gesendet.
+Mancher Text wird in einer bestimmten Tiefe im Chat eingefügt: die **Autorennotizen**, World-Info-Einträge mit der Einstellung **@Tiefe** und der **Tiefen-Prompt** eines Charakters. Steht **Nachbearbeitung der Nachrichten** auf **Anwenden** (Standard), erhält das Modell diesen Text innerhalb der Nachricht, nach der er eingefügt wird – ob von dir oder der KI. Daher erscheint er in dieser **Du**- oder KI-Nachricht. Die Prompt-Ansicht kennzeichnet ihn dort mit einer eigenen Überschrift, etwa **Autorennotiz · wird innerhalb dieser Nachricht gesendet** oder **World Info @depth 4 · wird innerhalb dieser Nachricht gesendet**. **Anweisungen nach dem Verlauf** werden auf dieselbe Weise an die letzte Nachricht angefügt. Wo keine Nachricht den Text aufnehmen kann (nach einem Tool-Aufruf oder direkt nach dem älteren Teil eines aufgeteilten Verlaufs, der für das Caching unverändert bleiben muss), wird der Text als eigene Nachricht von dir gesendet. Bei **Nicht anwenden** wird er stattdessen als eigene **System**-Nachricht gesendet. Eine Autorennotiz, deren **Rolle** auf **Benutzer** oder **Assistent** steht, wird immer innerhalb einer Nachricht dieser Rolle gesendet und dort in der Prompt-Ansicht genauso gekennzeichnet.
 
-Eine **Exact Text Model Request** ist die Anfrage, so wie sie für diese Antwort gesendet wurde. Sie wurde gespeichert, bevor irgendetwas lief, was nach der Antwort kam, etwa eine automatische Zusammenfassung oder das Ausblenden von Nachrichten. Deshalb kann sie Nachrichten enthalten, die die nächste Antwort nicht bekommt. Klick auf **Show current context** (aktuellen Kontext anzeigen), um den Prompt aus dem Chat in seinem jetzigen Stand zusammenzustellen, ohne ihn zu senden. Klick auf **Show sent request** (gesendete Anfrage anzeigen), um zurückzukehren.
+Eine **Exact request** ist die Anfrage, so wie sie für diese Antwort gesendet wurde. Sie wurde gespeichert, bevor irgendetwas lief, was nach der Antwort kam, etwa eine automatische Zusammenfassung oder das Ausblenden von Nachrichten. Deshalb kann sie Nachrichten enthalten, die die nächste Antwort nicht bekommt. Klick auf **Show current context** (aktuellen Kontext anzeigen), um den Prompt aus dem Chat in seinem jetzigen Stand zusammenzustellen, ohne ihn zu senden. Klick auf **Show sent request** (gesendete Anfrage anzeigen), um zurückzukehren.
 
 In einem Roleplay-Gruppenchat im Modus „Einzeln“ zeigt die Live-Vorschau bei eingeschaltetem **Öffentliche Zusammenfassungen der anderen** und mehr als einem aktiven Charakter die öffentlichen Zusammenfassungen aller aktiven Charaktere dort, wo sie für die nächste Antwort eingefügt werden. Ein Hinweis macht darauf aufmerksam. Beim eigenen Zug eines Charakters wird seine eigene öffentliche Zusammenfassung ausgelassen. Öffne deshalb Prompt ansehen an der neuesten Antwort, um genau zu sehen, was dieser Charakter erhalten hat. Mit eingeschaltetem Advanced Memory zeigt die Vorschau stattdessen den Zug des ersten aktiven Charakters ohne dessen eigene öffentliche Zusammenfassung. Siehe [Gruppenchats](group-chats.md).
 
 ### Den Prompt kopieren
 
-Klick auf die Kopier-Schaltfläche neben der Schaltfläche zum Schließen. Sie kopiert jeden Abschnitt und jede Nachricht als reinen Text in der gesendeten Reihenfolge, auch zugeklappte Abschnitte. Jede Nachricht beginnt mit einer Zeile, die ihre Rolle nennt, etwa `[system]`, `[user]` oder `[assistant]`. Bei einer exakt gespeicherten Anfrage kopiert sie die Anfrage so, wie sie gesendet wurde. Das Kopieren sendet nichts.
+Oben rechts vor der Schaltfläche zum Schließen findest du diese Schaltflächen:
+
+- **Anfrage-JSON kopieren** (die Schaltfläche mit den geschweiften Klammern): kopiert den vollständigen Anfrageinhalt so, wie er gesendet wurde. Sie erscheint nur für eine exakte Anfrage an einen Chat-Completions-Dienst.
+- **Zusammengesetzten Prompt kopieren** (die Kopier-Schaltfläche): kopiert den Prompt als reinen Text, wie unten beschrieben.
+- **In AIO öffnen** (die Pfannkuchen-Schaltfläche): öffnet den Prompt dieses Chats in [AIO](../prompts/prompt-viewer.md), wo du seine Bestandteile bearbeiten kannst.
+
+**Zusammengesetzten Prompt kopieren** kopiert jeden Abschnitt und jede Nachricht als reinen Text in der gesendeten Reihenfolge, auch zugeklappte Abschnitte. Jede Nachricht beginnt mit einer Zeile, die ihre Rolle nennt, etwa `[system]`, `[user]` oder `[assistant]`. Bei einer exakt gespeicherten Anfrage kopiert sie die Anfrage so, wie sie gesendet wurde. Das Kopieren sendet nichts.
 
 ### Text im Prompt suchen
 
@@ -59,7 +67,8 @@ Erkennt Marinara eine wahrscheinliche Ursache für eine schwache Antwort, zeigt 
 - Die Charakterkarte ist groß und belegt einen großen Teil des Prompt-Budgets (**Large character card**).
 - Die Antwort hat ihr Token-Limit erreicht und mitten im Satz aufgehört (**Cut off**).
 - Das Modell hat keinen sichtbaren Text zurückgeschickt (**Empty reply**).
-- Ältere Nachrichten wurden nicht gesendet, weil der Prompt nicht gepasst hat (**N older messages not sent**).
+- Ältere Nachrichten wurden nicht gesendet, weil der Prompt nicht gepasst hat (**N older messages not sent**). Deine neueste Nachricht wird immer gesendet. Passt selbst sie nicht hinein, bricht die Antwort mit einer entsprechenden Fehlermeldung ab.
+- Preset-Abschnitte wurden weggelassen, weil der Prompt auch nach dem Entfernen älterer Nachrichten noch nicht gepasst hat (**N Preset-Abschnitte weggelassen**). Die Antwortprüfung nennt diese Abschnitte.
 - Lorebook-Einträge haben gegriffen, passten aber nicht ins Budget (**N lorebook entries left out**).
 - Das Antwortlimit wurde gesenkt, um Platz für den Prompt zu schaffen (**Reply limit cut**).
 

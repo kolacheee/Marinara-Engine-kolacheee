@@ -9,7 +9,7 @@
 1. 在想用的模式中新建聊天：点击主页上的 **Conversation** 或 **Roleplay**，或 **Chats**(聊天) 列表中的 **新建**。
 2. 设置页面会打开。在 **登场角色** 下打开角色字段（Conversation 中为 **聊天对象**，Roleplay 中为 **角色**），搜索并点击角色把它加进来。
 3. 用同样的方式加入第二个角色，然后点击 **完成**。
-4. 点击 **开始聊天** 或 **开始角色扮演**，聊天就会打开。
+4. 点击 **开始**，聊天就会打开。
 
 选择器上方的标签会变。Conversation 里显示 **Group Chat**(群聊) 加成员数量，Roleplay 里显示 **Characters**(角色) 加数量。不给聊天改名的话，Marinara 会用角色名给它命名，比如“Alice, Bob, Carol”。
 
@@ -35,14 +35,14 @@
 
 ## 选择谁来发言
 
-打开 **Chat settings → Group Chat**(聊天设置 → 群聊)。只有聊天里有两个或更多角色时，这个区域才会出现。两种模式使用同一个 **Mode**(模式) 开关。
+打开 **聊天设置 → 群聊**。只有聊天里有两个或更多角色时，这个区域才会出现。两种模式使用同一个 **Mode**(模式) 开关。
 
 - 一条回复演绎所有角色。在 Roleplay 中叫 **Merged (Narrator)**(合并叙述)，在 Conversation 中叫 **Grouped**(合并)。这是默认值。在 Roleplay 中，旁白是描述场景的声音，也包含在同一条回复里。
 - **Individual**(各自独立) 让每个角色各自回复一条。
 
 切换模式只影响之后生成的回复。以 **旁白** 身份写出的回复会保留这个标签和头像，单个角色写出的回复则保留该角色的名字。
 
-在 Conversation 中切换到 **Individual** 时，会显示一条警告：**Individual replies can use many tokens**。每个回复的角色都会单独发起一次模型请求，开启了 Autonomous Messaging(自主消息) 的大群会很快消耗 Token。
+在 Conversation 中切换到 **Individual** 时，会显示一条警告：**Individual replies can use many tokens**。每个回复的角色都会单独发起一次模型请求，开启了自主消息发送的大群会很快消耗 Token。
 
 ### Automate active characters(Roleplay，仅 Merged 模式)
 
@@ -87,29 +87,29 @@
 
 在 Conversation 的 Individual 模式中，每个回合还会排除标为属于其他角色的文本，比如用 `<Bob>` 标签包住的世界书条目，以及其他角色卡片文本的副本。
 
-### Scenario Override(Roleplay)
+### 场景覆盖设置（Roleplay）
 
-**Scenario Override**(场景覆盖) 给整个群组一个共用的场景。输入框里的文字会取代提示词中每个角色各自的场景。留空则各角色的场景保持原样。这里没有开关。想在更大的窗口里编辑，点击展开图标（**Expand editor**(展开编辑器)，窗口标题为 **Group Scenario Override**(群组场景覆盖)）。这段文字只属于一个聊天，不会存进聊天方案。
+**场景覆盖设置** 给整个群组一个共用的场景。输入框里的文字会取代提示词中每个角色各自的场景。留空则各角色的场景保持原样。这里没有开关。想在更大的窗口里编辑，点击展开图标（**Expand editor**(展开编辑器)，窗口标题为 **群组场景覆盖设置**）。这段文字只属于一个聊天，不会存进聊天方案。
 
-### Character Exchanges(Conversation)
+### 角色互动轮次（Conversation）
 
-在 **Chat settings → Autonomous Messaging**(聊天设置 → 自主消息) 里开启 **Character Exchanges**(角色互聊)，你不在的时候角色之间也能互相聊天。它默认关闭，只在群聊中出现。它只在 Marinara 于浏览器里保持打开时运行，并和自主消息共用同一个每日消息上限。无论是否设置了角色日程，它都能运行。在 **Individual** 群聊里，角色互聊和 `@mention` 回复都不会占用群聊当天的最后一次问候。
+在 **聊天设置 → 自主消息发送** 里开启 **角色互动轮次**，你不在的时候角色之间也能互相聊天。它默认关闭，只在群聊中出现。它只在 Marinara 于浏览器里保持打开时运行，并和自主消息共用同一个每日消息上限。无论是否设置了角色日程，它都能运行。在 **Individual** 群聊里，角色互聊和 `@mention` 回复都不会占用群聊当天的最后一次问候。
 
 ## 设置项与默认值
 
 | 设置项 | 位置 | 默认值 |
 |---|---|---|
-| **Mode** | Group Chat 区域 | Roleplay 中为 **Merged (Narrator)**，Conversation 中为 **Grouped** |
+| **Mode** | 群聊区域 | Roleplay 中为 **Merged (Narrator)**，Conversation 中为 **Grouped** |
 | **对话着色** | Roleplay，Merged | 关闭 |
 | **Automate active characters**(自动管理活跃角色) | Roleplay，Merged | 关闭 |
 | **回复顺序** | Individual | Sequential |
 | **将回合加入提示词** | Individual | 开启 |
 | **带名称前缀的历史记录** | Roleplay，Individual | 关闭 |
 | **其他角色的公开摘要** | Roleplay，Individual | 关闭 |
-| **Scenario Override** | Roleplay | 空 |
-| **Character Exchanges** | Conversation，Autonomous Messaging | 关闭 |
+| **场景覆盖设置** | Roleplay | 空 |
+| **角色互动轮次** | Conversation，自主消息发送 | 关闭 |
 
-聊天方案会保存这些设置，**Scenario Override** 和自动化的固定除外。见[聊天方案](settings-profiles.md)。
+聊天方案会保存这些设置，**场景覆盖设置** 和自动化的固定除外。见[聊天方案](settings-profiles.md)。
 
 ## 参考
 

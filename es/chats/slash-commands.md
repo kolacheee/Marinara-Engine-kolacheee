@@ -30,6 +30,8 @@ Funcionan en Conversation y Roleplay.
 | `/help` | Enumera todos los comandos slash. |
 | `/send` | Publica un mensaje como tu persona sin pedir una respuesta. Las macros se sustituyen, como con **Send**. Formato: `/send [message]`. |
 | `/continue` | Añade más texto a la última respuesta de la IA, sin un mensaje nuevo. También `/cont`. **Configuración → Chateando → Respuestas → Añadir una línea nueva antes del texto de Seguir escribiendo** define si el texto empieza después de una línea en blanco o en el punto de corte. |
+| `/swipe` | Crea un swipe nuevo de la última respuesta de la IA, como **Regenerar** y como `/swipe` de SillyTavern. El texto del cuadro de mensaje no se usa como guía. Consulta [Regenerar, continuar y reintentar](messages.md#regenerate-continue-and-retry). |
+| `/del` | Elimina el último mensaje o los últimos mensajes, como `/del` de SillyTavern. Primero pide confirmación, como **Eliminar**: para un mensaje abre el diálogo **Eliminar mensaje**; para varios abre la barra de selección con esos mensajes seleccionados, y pulsas **Eliminar seleccionados**. Formato: `/del [count (optional)]`. Consulta [Eliminar un mensaje](messages.md#delete-a-message). |
 | `/goto` | Desplaza el chat hasta un número de mensaje. También `/jump`, `/scroll`. Formato: `/goto [number]`. |
 | `/hide` | Oculta mensajes al modelo en los turnos siguientes. Formato: `/hide [range] [name (optional)]`. |
 | `/unhide` | Vuelve a mostrar los mensajes ocultos globalmente. Formato: `/unhide [range]`. |
@@ -75,6 +77,7 @@ Escribe entre comillas los nombres que contienen espacios. Las formas anteriores
 | `/impersonate_draft` | Escribe la respuesta de tu persona en el cuadro para editarla antes de enviarla. No publica nada. También `/impd`, `/imp_draft`. Formato: `/impersonate_draft [direction (optional)]`. |
 | `/impersonate_post` | Escribe y publica la respuesta de tu persona de inmediato, sin importar **Destino del resultado**. También `/impp`, `/imp_post`. Formato: `/impersonate_post [direction (optional)]`. |
 | `/impersonate_prompt` | Establece la instrucción que usa `/impersonate` en este chat. También `/imp_prompt`. Formato: `/impersonate_prompt [prompt or reset]`. |
+| `/note` | Solo en Roleplay. Establece la nota del autor de este chat, como `/note` de SillyTavern. Sin texto, muestra la nota. También `/authors_note`. Formato: `/note [text (optional)]`. Consulta [Notas del autor](../roleplay/getting-started.md#authors-notes). |
 
 La mayoría funcionan mejor en Roleplay. `/scene` se ejecuta desde una Conversation. `/impersonate` e `/impersonate_prompt` no están disponibles en Conversation.
 
@@ -122,7 +125,7 @@ Con un nombre y sin expresión, enumera las expresiones de ese personaje. Necesi
 /illustrate range=17 template="Comic Page" Aster holds the gate open and looks back
 ```
 
-Con `template=`, el texto que escribes le indica al escritor de prompts qué mostrar, hasta 2.000 caracteres, y el estilo sigue viniendo del modo. **Attach Card Appearance** (Adjuntar la apariencia de la tarjeta) y **Send Avatar References** (Enviar referencias de avatar) funcionan igual que para el botón **Illustrate** (Ilustrar) de Gallery. Pon `range=` y `template=` antes de tu texto, en cualquier orden. Un nombre que no coincida con ningún estilo muestra una lista de los que puedes usar. Si dos estilos comparten un nombre, escribe el ID que el mensaje muestra entre paréntesis.
+Con `template=`, el texto que escribes le indica al escritor de prompts qué mostrar, hasta 2.000 caracteres, y el estilo sigue viniendo del modo. **Adjuntar la apariencia de la tarjeta** y **Enviar referencias de avatar** funcionan igual que para el botón **Illustrate** (Ilustrar) de Gallery. Pon `range=` y `template=` antes de tu texto, en cualquier orden. Un nombre que no coincida con ningún estilo muestra una lista de los que puedes usar. Si dos estilos comparten un nombre, escribe el ID que el mensaje muestra entre paréntesis.
 
 `/html a terminal readout` no necesita ningún agente y funciona tanto si **HTML Artifacts** (Artefactos HTML) está activado como si no. El narrador puede pedir lo mismo con `[html: prompt="..."]` cuando **HTML Artifacts** está activado en **Roleplay Commands** (Comandos de Roleplay). Consulta [Artefactos bajo demanda](../roleplay/getting-started.md#artifacts-on-demand).
 

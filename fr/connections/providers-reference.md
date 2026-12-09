@@ -208,7 +208,7 @@ Les services :
 
 - **ElevenLabs** : adresse par défaut `https://api.elevenlabs.io`. Nécessite une clé ElevenLabs. La musique et les effets sonores ont des champs de modèle distincts.
 - **SunoAPI** : adresse par défaut `https://apibox.erweima.ai`. Nécessite une clé de [sunoapi.org](https://sunoapi.org/) et, quand la musique est activée, une **SunoAPI music callback URL** (URL de rappel pour la musique SunoAPI) publique en HTTPS. Il s'agit du service propre à SunoAPI, pas d'une identification avec un abonnement Suno.
-- **Serveur compatible personnalisé** (**Serveur de musique personnel** dans **Ajouter un compte**) : l'adresse de ton serveur. Nécessite un chemin de point de terminaison explicite pour la musique ou les effets sonores et un format de requête pris en charge. Voir [Contrats audio compatibles](../media/tts-setup.md#game-music-and-sound-effects-on-a-compatible-audio-server).
+- **Serveur compatible personnalisé** (**Serveur de musique personnel** dans **Nouvelle connexion**) : l'adresse de ton serveur. Nécessite un chemin de point de terminaison explicite pour la musique ou les effets sonores et un format de requête pris en charge. Voir [Contrats audio compatibles](../media/tts-setup.md#game-music-and-sound-effects-on-a-compatible-audio-server).
 
 À savoir :
 

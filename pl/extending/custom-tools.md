@@ -81,6 +81,8 @@ Jedyne pole to **Webhook URL** (adres webhooka). Aplikacja wysyła żądanie POS
 
 Jeśli włączysz **Include hidden chat context** (dołączenie ukrytego kontekstu czatu), treść żądania zawiera też wartość `context`. Usługa odpowiada w formacie JSON albo zwykłym tekstem, a ta odpowiedź wraca do AI.
 
+Adres webhooka często zawiera tajny token, więc po zapisaniu pole **Webhook URL** pokazuje kropki zamiast adresu. Zostaw kropki, żeby zachować zapisany adres, albo zastąp je nowym adresem.
+
 Przykład: narzędzie o nazwie `check_weather` z jednym wymaganym parametrem tekstowym `city` i takim polem **Webhook URL**:
 
 ```text
@@ -145,7 +147,7 @@ Dzięki temu narzędzie może dopasować wynik, a AI nie musi przesyłać wszyst
 Samo utworzenie narzędzia nie sprawia, że AI z niego korzysta. Trzeba jeszcze włączyć korzystanie z narzędzi w czacie.
 
 1. Otwórz czat, a potem **Ustawienia czatu**.
-2. Otwórz sekcję **Function Calling** (wywoływanie funkcji, ikona klucza).
+2. Otwórz sekcję **Wywoływanie funkcji** (ikona klucza).
 3. Włącz **Pozwól modelowi używać narzędzi**. Jego opis brzmi **Allow AI to call functions (dice rolls, game state, etc.)**. W nowym czacie jest domyślnie wyłączony.
 4. Sprawdź, czy działa: zadaj AI pytanie, na które odpowiada twoje narzędzie, np. "Jakie są godziny otwarcia sklepu?" w przypadku przykładu `store_hours`. Odpowiedź powinna wykorzystać tekst narzędzia.
 
@@ -173,13 +175,15 @@ Narzędzie można też dać agentowi zamiast czatowi.
 2. Otwórz jego grupę **Tools / Function Calling** (narzędzia i wywoływanie funkcji).
 3. Włącz narzędzia, z których ten agent może korzystać.
 
-Nadal trzeba włączyć **Pozwól modelowi używać narzędzi** w sekcji **Function Calling** czatu. Przypomina o tym stopka edytora agenta. Agentów ogólnie opisuje przewodnik [Tworzenie własnych agentów](../agents/custom-agents.md).
+Nadal trzeba włączyć **Pozwól modelowi używać narzędzi** w sekcji **Wywoływanie funkcji** czatu. Przypomina o tym stopka edytora agenta. Agentów ogólnie opisuje przewodnik [Tworzenie własnych agentów](../agents/custom-agents.md).
 
 ## Eksport i import narzędzi
 
 - Żeby wyeksportować jedno narzędzie, otwórz je i kliknij **Eksportuj funkcję**. Zapisuje się plik `.json`.
 - Żeby wyeksportować wszystkie narzędzia, kliknij **Eksportuj funkcje do ZIP**.
 - Żeby zaimportować, kliknij **Importuj funkcje z ZIP lub JSON** i wskaż plik `.json` albo `.zip`. Komunikat podaje, ile narzędzi zaimportowano.
+
+Eksport pomija każdy zapisany **Webhook URL**. Po zaimportowaniu narzędzia Webhook wpisz jego adres ponownie.
 
 Zaimportowane narzędzia typu Webhook i Script zapisują się zawsze wyłączone, z wyłączonym **Include hidden chat context**, nawet jeśli plik prosi o którekolwiek z tych ustawień. Marinara pokazuje wtedy typ, adres webhooka i uprawnienia, o które prosił plik. Otwórz każde zaimportowane narzędzie, sprawdź je i włącz tylko wtedy, gdy mu ufasz. Narzędzia statyczne zachowują stan włączenia zapisany w pliku importu.
 

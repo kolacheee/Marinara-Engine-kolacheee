@@ -2,8 +2,6 @@
 
 Kurze Antworten auf häufige Fragen zu Marinara Engine. Jede verlinkt auf die Anleitung mit den vollständigen Schritten.
 
-<a id="how-do-i-access-marinara-engine-from-my-phone-or-another-device"></a>
-
 ## Wie erreiche ich Marinara Engine vom Handy oder von einem anderen Gerät aus?
 
 Marinara läuft als Server auf einem Computer, und du öffnest die App im Browser. Die Startskripte lassen andere Geräte den Server erreichen, die Zugriffskontrolle blockiert sie aber, bis du auf dem Host-Computer eine Anmeldung (einen Benutzernamen und ein Passwort) einrichtest. Bis dahin sieht ein entferntes Gerät nur die Seite **Access blocked**.
@@ -23,8 +21,6 @@ Eine eigene native App gibt es nicht. Auf Handy und Tablet nutzt du die Web-App 
 Unter Android kannst du außerdem [die neueste APK herunterladen](https://github.com/Pasta-Devs/Marinara-Engine/releases/latest/download/marinara-engine-android.apk). Sie führt Marinara über Termux auf dem Handy aus. Siehe [Android-Installation](installation/android-termux.md). Für iPhone und iPad siehe die [iOS-PWA-Anleitung](installation/ios-pwa.md).
 
 In der Android-App bietet der Launcher **Open in browser** (im Browser öffnen), **Retry connection** (Verbindung erneut versuchen) und **Install / Start Marinara** an. Um deine Auswahl später zu ändern, nutze **Settings → Appearance → Layout → Open Android launcher (app or browser)**. Ältere APKs melden sich manuell unter `/android-login` an.
-
-<a id="can-i-play-with-other-people"></a>
 
 ## Kann ich mit anderen Menschen spielen?
 
@@ -70,7 +66,7 @@ Marinara ist kostenlos. Der KI-Dienst ist es meist nicht: Du zahlst, was er verl
 
 ## Sind meine API-Keys sicher?
 
-Ja. Jeder API-Key wird vor dem Speichern mit AES-256 verschlüsselt. Exporte von Konten und Profilen lassen geheime Werte weg. Trag deine Keys also neu ein, nachdem du **Import Profile** (Profil importieren) genutzt hast, auch bei einem vollständigen Backup-ZIP. Ein vollständiges Backup-ZIP enthält die verschlüsselten Datensätze und die Schlüsseldatei, die sie entsperrt, behandle es also vertraulich. Siehe [Marinara sichern und wiederherstellen](data/backup-and-restore.md).
+Ja. Jeder API-Key wird vor dem Speichern mit AES-256 verschlüsselt. Exporte von Konten und Profilen lassen geheime Werte weg. Trag deine Keys also neu ein, nachdem du **Profil importieren** genutzt hast, auch bei einem vollständigen Backup-ZIP. Ein vollständiges Backup-ZIP enthält die verschlüsselten Datensätze und die Schlüsseldatei, die sie entsperrt, behandle es also vertraulich. Siehe [Marinara sichern und wiederherstellen](data/backup-and-restore.md).
 
 ## Was ist eine Charakterkarte?
 
@@ -100,11 +96,11 @@ Meist hat der Chat kein Konto oder Modell, der API-Key ist falsch, oder das Guth
 
 ## Warum erinnert sich mein Charakter nicht an frühere Nachrichten?
 
-Modelle können nur eine begrenzte Textmenge auf einmal lesen, deshalb fallen in langen Chats alte Nachrichten heraus. Zwei Funktionen helfen. **Memory Recall** holt passende ältere Nachrichten zurück, und Zusammenfassungen verdichten alte Nachrichten zu Rückblicken. Beides findest du in den **Chat-Einstellungen**. Für lange Roleplay-Chats nutze **Advanced Memory Recall** (erweiterter Erinnerungsabruf) unter **Chat-Einstellungen → Memory Recall**. Siehe [Gedächtnis und Zusammenfassungen](agents/memory.md).
+Modelle können nur eine begrenzte Textmenge auf einmal lesen, deshalb fallen in langen Chats alte Nachrichten heraus. Zwei Funktionen helfen. **Memory Recall** holt passende ältere Nachrichten zurück, und Zusammenfassungen verdichten alte Nachrichten zu Rückblicken. Beides findest du in den **Chat-Einstellungen**. Für lange Roleplay-Chats stell **Erinnerungen** unter **Chat-Einstellungen → Memory Recall** auf **Erweitert**. Siehe [Gedächtnis und Zusammenfassungen](agents/memory.md).
 
 ## Wie sichere ich meine Daten?
 
-Öffne **Settings → Data → Backup & Restore** und klick auf **Download Backup** (Backup herunterladen). Dabei wird eine `.zip` mit deinen Daten und hochgeladenen Dateien gespeichert. Zum Wiederherstellen nutzt du **Import Profile (JSON/ZIP)** im selben Abschnitt. Im selben Abschnitt lässt sich ein tägliches, wöchentliches oder monatliches Backup einrichten. Siehe [Marinara sichern und wiederherstellen](data/backup-and-restore.md).
+Öffne **Einstellungen → Daten → Backup & Wiederherstellung** und klick auf **Backup herunterladen**. Dabei wird eine `.zip` mit deinen Daten und hochgeladenen Dateien gespeichert. Zum Wiederherstellen nutzt du **Profil importieren (JSON/ZIP)** im selben Abschnitt. Im selben Abschnitt lässt sich ein tägliches, wöchentliches oder monatliches Backup einrichten. Siehe [Marinara sichern und wiederherstellen](data/backup-and-restore.md).
 
 ## Wie funktionieren Erweiterungen, und kann ich fremden Code importieren?
 

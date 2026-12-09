@@ -16,14 +16,14 @@
 **시작하기 전에:** Conversation 채팅을 여세요. 새 채팅은 이 기능이 켜진 채로 시작합니다([Conversation Mode: 시작하기](getting-started.md) 참고).
 
 1. 채팅에서 **Chat settings**(채팅 설정)를 여세요.
-2. **Autonomous Messaging**(자율 메시지) 섹션을 찾으세요.
-3. **Autonomous Messages**를 켜세요.
+2. **Autonomous messaging**(자율 메시지) 섹션을 찾으세요.
+3. **Autonomous messages**를 켜세요.
 
 작동하지 않는 경우: 내 상태가 **Do Not Disturb**일 때는 캐릭터가 조용히 있습니다([내 상태 표시](getting-started.md#your-presence-status) 참고).
 
 ### 체크인 한도 정하기
 
-**Chat settings** → **Autonomous Messaging**에서 **Chat check-in cap**(채팅 체크인 제한)은 이 채팅에서 캐릭터가 하루에 보낼 수 있는 체크인 횟수를 제한합니다.
+**Chat settings** → **Autonomous messaging**에서 **Chat check-in cap**(채팅 체크인 제한)은 이 채팅에서 캐릭터가 하루에 보낼 수 있는 체크인 횟수를 제한합니다.
 
 - **Default chat ceiling (talkativeness-based)**(기본 채팅 상한(수다스러움 기준))는 캐릭터별 수다스러움에서 한도를 가져옵니다(아래 표 참고).
 - **Numeric value**(숫자 값)를 고르면 숫자 입력란이 나타납니다. 1 이상의 정수를 입력하세요. 숫자가 높으면 모델 요청과 알림이 많아질 수 있습니다.
@@ -44,9 +44,9 @@
 
 ## 스케줄 켜기
 
-**시작하기 전에:** **Autonomous Messages**를 켜세요.
+**시작하기 전에:** **Autonomous messages**를 켜세요.
 
-1. **Chat settings** → **Autonomous Messaging**에서 **Schedules**(스케줄)를 켜세요. (새 채팅의 설정 페이지에서는 **More options**(옵션 더 보기) 아래의 같은 옵션 이름이 **Generate Schedules**(스케줄 생성)입니다.) 이미 있는 스케줄은 바로 나타납니다.
+1. **Chat settings** → **Autonomous messaging**에서 **Schedules**(스케줄)를 켜세요. 이미 있는 스케줄은 바로 나타납니다.
 2. 그 아래 입력란에서 시간대를 고르세요.
 3. **Generate**를 클릭해 스케줄이 없는 캐릭터의 스케줄을 만드세요. 스케줄이 생기면 버튼 이름이 **Regenerate**로 바뀝니다.
 4. 끝날 때까지 기다리세요. 그러면 캐릭터당 한 줄씩 있는 **Edit schedules**(스케줄 편집) 목록이 나타납니다. 줄에는 며칠 치가 채워졌는지(예: **3 days scheduled**) 또는 **Create schedule**(스케줄 만들기)이 표시됩니다. 이 목록은 스케줄이 생긴 뒤에만 나타납니다.

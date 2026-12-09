@@ -1,6 +1,6 @@
 # Configuraciones de chat
 
-Una configuración de chat es un paquete con nombre de ajustes de chat reutilizables: la conexión, el preset de prompt, los agentes, las herramientas, la traducción, Memory Recall, Advanced Parameters y más. Aplícala a otro chat en lugar de volver a configurar esas opciones.
+Una configuración de chat es un paquete con nombre de ajustes de chat reutilizables: la conexión, el preset de prompt, los agentes, las herramientas, la traducción, Memory Recall, Parámetros avanzados y más. Aplícala a otro chat en lugar de volver a configurar esas opciones.
 
 Las configuraciones de chat están en la parte superior de **Ajustes del chat**. Funcionan en Conversation y Roleplay. Los chats de Game no muestran los controles de configuración de chat.
 
@@ -93,7 +93,7 @@ Conversation y Roleplay tienen cada uno una configuración de chat integrada **D
 
 La estrella junto a **Restablecer vista** en la barra de título de Ajustes del chat guarda un diseño de ventanas favorito para los chats nuevos. La estrella junto al menú desplegable **Configuración de chat**, en cambio, elige la configuración de chat predeterminada. Consulta los pasos en [Elegir un diseño para chats nuevos](chat-settings.md#choosing-a-layout-for-new-chats).
 
-Cuando un chat nuevo usa una configuración de chat predeterminada que tiene un diseño guardado, ese diseño tiene prioridad sobre el diseño favorito. Una configuración de chat sin diseño guardado conserva la disposición del chat, incluida la que procede de un favorito. Una configuración de chat sigue aplicando su propio ajuste de consejos de diseño (las configuraciones de chat antiguas sin ese ajuste muestran los consejos) y su propio modo de Scoped Regex Scripts, o el valor predeterminado del preset de prompt cuando no tiene uno.
+Cuando un chat nuevo usa una configuración de chat predeterminada que tiene un diseño guardado, ese diseño tiene prioridad sobre el diseño favorito. Una configuración de chat sin diseño guardado conserva la disposición del chat, incluida la que procede de un favorito. Una configuración de chat sigue aplicando su propio ajuste de consejos de diseño (las configuraciones de chat antiguas sin ese ajuste muestran los consejos) y su propio modo de Scripts regex limitados, o el valor predeterminado del preset de prompt cuando no tiene uno.
 
 ## Qué incluye una configuración de chat
 
@@ -102,7 +102,7 @@ Una configuración de chat guarda cómo se comunica el chat con el modelo:
 - La conexión.
 - El preset de prompt (llamado prompt source en Conversation), con las opciones que elegiste para sus [variables del preset](../prompts/preset-variables.md). Al aplicar la configuración de chat, el chat recibe esas opciones. Una configuración de chat guardada antes de que las incluyera conserva las opciones propias del chat.
 - Los agentes y las herramientas.
-- La traducción, Memory Recall y Advanced Parameters.
+- La traducción, Memory Recall y Parámetros avanzados.
 - El diseño de ventanas y botones: posiciones, tamaños, fijaciones, bloqueos, qué herramientas están dentro de Ajustes del chat o separadas, las ventanas de controles abiertas y las posiciones de los botones en computadoras y teléfonos. Las configuraciones de chat sin diseño guardado, como **Default**, dejan el diseño del chat tal como está.
 - Si los consejos de diseño están ocultos. Aplicar **Default**, o una configuración de chat antigua sin esta elección, vuelve a mostrar los consejos.
 - Otras opciones de chat reutilizables.
@@ -139,4 +139,4 @@ Todo lo demás se queda como lo tiene cada chat:
 - Qué comandos de Roleplay solo puede usar su narrador.
 - Si Noodle puede usar sus mensajes.
 
-Advanced Parameters y la descripción de imágenes (activada o desactivada, y qué conexión describe las imágenes) solo cambian en los chats que usan la conexión de la configuración de chat, porque se configuran para esa conexión. Los horarios de los personajes solo cambian si se activaron o desactivaron en el chat desde el que guardas. Knowledge Retrieval, Knowledge Router, Lorebook Keeper y Expression Engine se quedan activados o desactivados, con sus plantillas de prompt, como los tiene cada chat. Cada chat elige por sí mismo sus fuentes, su lorebook o sus sprites.
+Parámetros avanzados y la descripción de imágenes (activada o desactivada, y qué conexión describe las imágenes) solo cambian en los chats que usan la conexión de la configuración de chat, porque se configuran para esa conexión. Los horarios de los personajes solo cambian si se activaron o desactivaron en el chat desde el que guardas. Knowledge Retrieval, Knowledge Router, Lorebook Keeper y Expression Engine se quedan activados o desactivados, con sus plantillas de prompt, como los tiene cada chat. Cada chat elige por sí mismo sus fuentes, su lorebook o sus sprites.

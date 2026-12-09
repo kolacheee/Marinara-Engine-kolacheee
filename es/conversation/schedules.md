@@ -16,14 +16,14 @@ Ir a: [Activar los horarios](#turn-on-schedules) si solo quieres un horario.
 Antes de empezar: abre un chat de Conversation. Los chats nuevos empiezan con esto activado (consulta [Conversation Mode: primeros pasos](getting-started.md)).
 
 1. Abre **Chat settings** (Ajustes del chat) en el chat.
-2. Busca la sección **Autonomous Messaging**.
-3. Activa **Autonomous Messages**.
+2. Busca la sección **Mensajería autónoma**.
+3. Activa **Mensajes autónomos**.
 
 Si no funcionó: los personajes permanecen en silencio mientras tu presencia es **Do Not Disturb** (consulta [Tu estado de presencia](getting-started.md#your-presence-status)).
 
 ### Definir el límite de mensajes de contacto
 
-En **Chat settings → Autonomous Messaging**, **Chat check-in cap** limita cuántos mensajes de contacto pueden enviar los personajes por día en este chat.
+En **Ajustes del chat → Mensajería autónoma**, **Chat check-in cap** limita cuántos mensajes de contacto pueden enviar los personajes por día en este chat.
 
 - **Default chat ceiling (talkativeness-based)** toma el límite de la locuacidad de cada personaje (tabla de abajo).
 - **Numeric value** muestra un campo numérico. Escribe cualquier número entero de 1 o más. Los números altos pueden significar muchas solicitudes al modelo y muchas notificaciones.
@@ -42,13 +42,11 @@ Un personaje también puede tener su propio **Daily safety limit** (se define en
 | 20 a 39 | 3 |
 | menos de 20 | 2 |
 
-<a id="turn-on-schedules"></a>
-
 ## Activar los horarios
 
-Antes de empezar: activa **Autonomous Messages**.
+Antes de empezar: activa **Mensajes autónomos**.
 
-1. En **Chat settings → Autonomous Messaging**, activa **Schedules**. (En la página de configuración del chat nuevo, en **Más opciones**, la misma opción se llama **Generate Schedules**.) Los horarios que ya existen aparecen de inmediato.
+1. En **Ajustes del chat → Mensajería autónoma**, activa **Horarios**. Los horarios que ya existen aparecen de inmediato.
 2. Elige tu zona horaria en el campo de debajo.
 3. Haz clic en **Generate** para crear horarios para los personajes que no tienen ninguno. El botón dice **Regenerate** cuando ya existen horarios.
 4. Espera a que termine. Entonces aparece una lista **Edit schedules** con una fila por personaje. Una fila indica cuántos días están completos (por ejemplo **3 days scheduled**) o **Create schedule**. La lista solo se muestra cuando ya existen horarios.

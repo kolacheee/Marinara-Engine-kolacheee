@@ -10,10 +10,10 @@ Bevor du anfängst: Füg unter **Verbindungen** ein Konto hinzu. Siehe [Mit eine
 
 1. Klick auf der Startseite auf **Roleplay**. Oder öffne deine Chats (**Bibliothek** oben rechts, dann **Chats** oben in der Seitenleiste), wähle den Tab **Roleplay** und klick auf **Neu**.
 2. Die Seite **Neues Roleplay** öffnet sich in einem eigenen Tab. Klick oben auf den Titel, um dem Roleplay einen Namen zu geben (optional).
-3. Wähle unter **Wer** deine **Charaktere** und **Deine Persona**. **Zufälligen Charakter hinzufügen** fügt einen per Würfelwurf ausgewählten Charakter hinzu, der noch nicht im Roleplay ist.
+3. Wähle unter **Wer** deine **Charaktere** und **Deine Persona**. **Zufälligen Charakter hinzufügen** fügt einen per Würfelwurf ausgewählten Charakter hinzu, der noch nicht im Roleplay ist. Charaktere sind optional: Ist keiner ausgewählt, zeigt die Seite `No characters: the AI narrates.` an, und du kannst trotzdem starten.
 4. Prüfe unter **Erzählweise** das **Modell** und das **Preset**. Das Standard-Preset passt für die meisten Chats.
 5. Triff unter **Preset** die Entscheidungen zur Geschichte, die das Preset anbietet. Beim ersten Mal gibt es für **Inhaltseinstufung** keinen Standardwert. Du musst also **NSFW** oder **SFW** wählen, bevor du starten kannst. Danach beginnt ein neues Roleplay auf diesem Gerät mit der Einstufung, die du zuletzt für dieses Preset gewählt hast; du kannst sie weiterhin ändern.
-6. Klick unten auf **Roleplay starten**.
+6. Klick unten auf **Start**.
 
 Die untere Leiste zeigt, was noch fehlt: **Wähle ein Modell, um zu starten** oder **Noch 1 Entscheidung zur Geschichte offen** (klick darauf, um zur Auswahl zu springen). Alles auf der Seite lässt sich später unter **Chat-Einstellungen** bearbeiten.
 
@@ -57,11 +57,11 @@ Sobald das Roleplay startet, öffnet die Hilfe-Schaltfläche **?** im Chat eine 
 
 | Steuerelement | Was es bewirkt |
 | --- | --- |
-| **Sprite Source** (Sprite-Quelle) | Wähle **Expressions**, **Full-body** oder beides. Eins muss aktiv bleiben. |
-| **Expression Size**, **Full-body Size** | Legt fest, wie groß jede Art von Sprite ist. |
-| **Expression Opacity**, **Full-body Opacity** | Legt fest, wie durchsichtig jede Art ist. |
+| **Sprite-Quelle** | Wähle **Expressions**, **Full-body** oder beides. Eins muss aktiv bleiben. |
+| **Größe der Ausdrücke**, **Größe Ganzkörper** | Legt fest, wie groß jede Art von Sprite ist. |
+| **Deckkraft der Ausdrücke**, **Deckkraft Ganzkörper** | Legt fest, wie durchsichtig jede Art ist. |
 | **Standardseite** | **Left** oder **Right**: die Seite, auf der neue Sprites starten. |
-| **Expression Avatars** | Ist es an, zeigen die Avatare an den Nachrichten das aktuelle Gesichtsausdruck-Sprite des Charakters. |
+| **Ausdrucks-Avatare** | Ist es an, zeigen die Avatare an den Nachrichten das aktuelle Gesichtsausdruck-Sprite des Charakters. |
 
 Die vier Regler für Größe und Durchsichtigkeit werden nur in diesem Browser gespeichert. Sie werden nicht mit anderen Geräten synchronisiert.
 
@@ -79,23 +79,30 @@ Wenn es nicht funktioniert hat: Sprites brauchen eine hochgeladene Sprite-Biblio
 
 Die Chat-Tools (Suche, Verzweigungen, Zusammenfassung, aktiver Kontext, Agentenaktivität, Autorennotizen, Galerie) sind Abschnitte der **Chat-Einstellungen**. Öffne sie mit der Schaltfläche **Chat-Einstellungen** oben rechts (auf dem Handy das Schieberegler-Symbol). Was die einzelnen Tools tun, steht unter [Chat-Einstellungen](../chats/chat-settings.md); siehe auch [Einen Abschnitt in ein eigenes Fenster auslagern](../chats/chat-settings.md#popping-a-section-out-into-its-own-window).
 
-<a id="authors-notes"></a>
-
 ### Author's Notes
 
-**Author's Notes** (Autorennotizen) ist eine Notiz, die die KI bei jeder Antwort mitliest. Nutze sie für einen dauerhaften Hinweis, etwa eine Regel zum Tonfall oder eine verborgene Tatsache.
+Unter **Autorennotizen** legst du eine Notiz fest, die die KI bei jeder Antwort oder alle paar Antworten mitliest. Nutze sie für einen dauerhaften Hinweis, etwa eine Regel zum Tonfall oder eine verborgene Tatsache.
 
 1. Öffne **Chat-Einstellungen** und dann **Autorennotizen**. Auf dem Handy oder einem hochkant gehaltenen Tablet findest du sie unter **Schreiben** in **Alle Einstellungen**. Am Computer stehen sie hinter **Galerie**.
 2. Schreib deine Notiz, zum Beispiel: „Halte den Ton düster und spannungsgeladen.“
-3. Lass **Injection Depth** (Einfügetiefe) unverändert, wenn du unsicher bist. Der Wert legt fest, wo die Notiz im Chat sitzt: 0 steht hinter der neuesten Nachricht, 4 liegt vier Nachrichten vor dem Ende.
+3. Lass **Einfügetiefe** unverändert, wenn du unsicher bist. Der Wert legt fest, wo die Notiz im Chat sitzt: 0 steht hinter der neuesten Nachricht, 4 liegt vier Nachrichten vor dem Ende.
+
+Neben **Einfügetiefe** findest du zwei weitere Einstellungen:
+
+| Einstellung | Funktion |
+| --- | --- |
+| **Alle N Nachrichten** | Wie oft die Notiz gesendet wird. 1 (der Standard) sendet sie bei jeder Antwort mit, 0 schaltet sie aus. Bei 3 wird sie gesendet, wenn die Anzahl deiner Nachrichten im Chat ein Vielfaches von 3 ist, wie in SillyTavern. |
+| **Rolle** | In wessen Rolle die Notiz spricht. **System** (der Standard) sendet sie als Anweisung an der eingestellten Tiefe. **Benutzer** oder **Assistent** hängt sie an deine Nachricht oder die Nachricht des Charakters an dieser Tiefe an, statt eine separate Nachricht zu senden. Die meisten Modelle erwarten nämlich eine Systemnachricht am Anfang und danach abwechselnd deine Nachrichten und die der KI. Hat die Nachricht an dieser Tiefe die andere Rolle, wird die Notiz an die nächstältere Nachricht mit der gewählten Rolle angehängt. |
+
+**Prompt ansehen** zeigt, in welche Nachricht die Notiz eingefügt wurde. Siehe [Prompt ansehen](../chats/peek-prompt.md).
+
+Du kannst die Notiz auch über das Nachrichtenfeld festlegen: Gib `/note` und den Text ein. Siehe [Slash-Befehle](../chats/slash-commands.md).
 
 Für eine längere Notiz ziehst du am Computer an der unteren Ecke des Felds. Author's Notes funktioniert in Game Mode und Conversation Mode genauso.
 
-<a id="agent-activity"></a>
-
 ## Agent activity
 
-**Agent activity** (Agentenaktivität) zeigt, was die Agenten des Chats getan haben. Der Abschnitt erscheint, sobald der Chat Agenten oder Advanced Memory nutzt. Du findest ihn als eigenen Abschnitt direkt unter **Agents** in **Chat-Einstellungen**, unten im Tracker Panel und am Computer unten im Trackers-Fenster.
+**Agent activity** (Agentenaktivität) zeigt, was die Agenten des Chats getan haben. Der Abschnitt erscheint, sobald der Chat Agenten oder Advanced Memory nutzt. Du findest ihn als eigenen Abschnitt direkt unter **Agents** in **Chat-Einstellungen**, unten im Tracker-Panel und am Computer unten im Trackers-Fenster.
 
 - Tab **Activity** (Aktivität): die Ausgaben, die Agenten gespeichert haben, die sogenannten Gedankenblasen. Blende eine aus oder nutze **Clear all** (alle löschen). Auch die Ausgaben eigener Agenten erscheinen hier.
 - Während Agenten arbeiten, wird das Symbol des Abschnitts zu einem drehenden Ladesymbol. Scheitert ein Agent, erscheint ein Punkt auf dem Symbol, bis du den Abschnitt öffnest.
@@ -159,8 +166,6 @@ Schalte **Sound-Cues** ein, damit ein Charakter mit `[sound: description="..."]`
 
 Wenn es nicht funktioniert hat: Lade bei **Nur Bibliothek** einen Sound hoch, dessen Dateiname beschreibt, was er ist, oder schalte **Ressourcen nach Bedeutung finden** ein.
 
-<a id="artifacts-on-demand"></a>
-
 ### Artefakte auf Abruf
 
 Schalte **HTML Artifacts** ein, damit der Erzähler ein einzelnes Objekt aus der Spielwelt erstellen kann, etwa eine Seite aus einem Zauberbuch, ein Schild, eine Skizze auf einem Brief oder eine Terminalausgabe. Der Befehl lautet `[html: prompt="..."]`. Er braucht keinen Agenten. Du kannst auch selbst ein Artefakt mit `/html <what you want>` anfordern.
@@ -168,8 +173,6 @@ Schalte **HTML Artifacts** ein, damit der Erzähler ein einzelnes Objekt aus der
 Das Artefakt erscheint, sobald die Antwort fertig ist, an der Stelle, an der der Erzähler den Befehl platziert hat. Im Visual-Novel-Layout siehst du nur eine Markierung. Eine Antwort kann höchstens 3 Artefakte erstellen, und jedes ist eine eigene Anfrage an das Modell. Die Anfrage nutzt die Verbindung des Agenten **Immersive HTML**, falls er eine hat, sonst deine Standardverbindung für Agenten, sonst die Verbindung des Chats. Wie viele gleichzeitig laufen, legt die Einstellung **Parallel requests** (parallele Anfragen) dieser Verbindung im Konto-Editor fest. Für eine schlicht gestaltete Seite sind die eingebauten Arten unter **Documents** kostenlos und sofort verfügbar.
 
 Der Erzähler sieht das HTML des Artefakts nicht. In späteren Zügen sieht er eine kurze Fassung als reinen Text: den lesbaren Text des Artefakts und eine Zeile dazu, wie es aussieht. Öffne die Markierung „used html command“ unter der Nachricht, um diesen Text zu lesen oder zu bearbeiten oder um das Artefakt zu löschen; das entfernt es auch aus dem Gedächtnis des Erzählers. Schlägt ein Durchlauf fehl, nennt die Markierung den Grund.
-
-<a id="whispers-and-secrets"></a>
 
 ### Flüstern und Geheimnisse
 
@@ -188,8 +191,6 @@ Auch Agenten können Flüsternachrichten lesen:
 - In einem gehosteten Raum im Mehrspielermodus erhalten Agenten und die Antwortreihenfolge **Smart** keine Flüsternachrichten.
 - Relationship Tracker und Memory Nag lesen den Chat selbst und sehen Flüsternachrichten noch nicht.
 
-<a id="your-private-notes"></a>
-
 ### Deine privaten Notizen
 
 Schalte **Personal Notes** ein und schreib dann `[notes: content="your private note"]` in deine eigene Nachricht. Nur der Erzähler erhält diese Notizen, nicht andere Charaktere oder gemeinsame Agenten. Über die Befehlsdetails der Nachricht bearbeitest oder löschst du eine. Wird ein Charakter deaktiviert oder aus der Gruppe entfernt, erhält der Erzähler die Notizen dieses Charakters nicht mehr. Schaltest du den Charakter wieder ein, stehen sie wieder zur Verfügung.
@@ -202,11 +203,9 @@ Du kannst auch eine Notiz zu einer einzelnen Nachricht speichern:
 
 **Remove note** (Notiz entfernen) beendet auch das Teilen.
 
-<a id="video-clips"></a>
-
 ### Videoclips
 
-Bevor du anfängst: Füg dem Chat den Agenten Illustrator hinzu und wähle unter **Scene Videos** (Szenenvideos) des Illustrators eine Videoverbindung.
+Bevor du anfängst: Füg dem Chat den Agenten Illustrator hinzu und wähle unter **Szenenvideos** des Illustrators eine Videoverbindung.
 
 Schalte **Video clips** ein, damit Charaktere mit `[video: subject="the moment" motion="what moves and how the camera moves" characters="names"]` einen kurzen Clip eines wichtigen Moments anfordern können. Das Modell wird angewiesen, das gegenüber `[illustrate]` zu bevorzugen, wenn es in dem Moment um Bewegung geht. Der Clip beginnt mit dem Bild, das Illustrators Einstellung **First frame** (Startbild) festlegt: ein neues Illustrator-Bild, der Avatar oder das Sprite des Charakters oder keines. Sobald er fertig ist, wird er in der Antwort abgespielt. Ein Clip wird nur angeboten, solange **Video Run Interval** (Video-Laufintervall) es zulässt, und er zählt zu **Videos per reply** (Videos pro Antwort).
 
@@ -222,11 +221,11 @@ Um das Original zurückzuholen, öffne die Befehlsinformationen der Antwort und 
 
 - Am Computer verschiebst du das Fenster an seiner Titelleiste und änderst seine Größe an einem Rand. Hefte es an, damit es offen bleibt. **X** verkleinert es zu einer verschiebbaren Schaltfläche.
 - Am Telefon startet Echo Chamber als kompaktes Fenster über den Nachrichten. Zieh seine Titelleiste, um es zu verschieben, oder eine Kante oder Ecke, um seine Größe zu ändern. Anheften hält es offen, wenn du woanders tippst, und Sperren verhindert versehentliches Verschieben.
-- Echo Chamber folgt deinem **Chat widget style** (Chat-Widget-Stil) unter **Settings → Appearance → Chat Buttons & Windows** (Einstellungen → Darstellung → Chat-Schaltflächen & Fenster). Jeder Chat merkt sich sein Layout.
+- Echo Chamber folgt deinem **Chat widget style** (Chat-Widget-Stil) unter **Einstellungen → Darstellung → Chat-Schaltflächen & Fenster**. Jeder Chat merkt sich sein Layout.
 
 ## CYOA-Auswahlmöglichkeiten
 
-CYOA steht für Choose Your Own Adventure, also „Wähle dein eigenes Abenteuer“. Der Agent CYOA Choices ist standardmäßig aus und funktioniert nur in Roleplay. Ist er an, ergänzt er nach einer Antwort anklickbare Auswahl-Schaltflächen, und ein Klick auf eine davon schickt sie als deine nächste Nachricht ab. Willst du Auswahlmöglichkeiten kombinieren oder eine vorher bearbeiten, schalte unter **Settings → Chatting → Message Box** die Einstellung **Add CYOA choices to the message box instead of sending them** (CYOA-Auswahlmöglichkeiten ins Nachrichtenfeld einfügen, statt sie abzuschicken) ein. Ein Klick auf eine Auswahl fügt ihren Text dann in dein Nachrichtenfeld ein.
+CYOA steht für Choose Your Own Adventure, also „Wähle dein eigenes Abenteuer“. Der Agent CYOA Choices ist standardmäßig aus und funktioniert nur in Roleplay. Ist er an, ergänzt er nach einer Antwort anklickbare Auswahl-Schaltflächen, und ein Klick auf eine davon schickt sie als deine nächste Nachricht ab. Klick auf **Neu würfeln**, um neue Auswahlmöglichkeiten zu erhalten, oder auf **Geführt**, um einzugeben, was die neue Auswahl bewirken soll. Willst du Auswahlmöglichkeiten kombinieren oder eine vorher bearbeiten, schalte unter **Einstellungen → Chatten → Nachrichtenbox** die Einstellung **Add CYOA choices to the message box instead of sending them** (CYOA-Auswahlmöglichkeiten ins Nachrichtenfeld einfügen, statt sie abzuschicken) ein. Ein Klick auf eine Auswahl fügt ihren Text dann in dein Nachrichtenfeld ein.
 
 ## Fehlerbehebung
 

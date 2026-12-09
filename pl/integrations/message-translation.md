@@ -40,7 +40,7 @@ Jeśli się nie udało: błędny kod albo nazwa kończy się błędem albo niezm
 
 ### DeepL API
 
-Wybierz **DeepL API** i wklej klucz ze swojego konta DeepL w pole **DeepL API Key** (klucz API DeepL). Klucz zakończony na `:fx` pochodzi z planu darmowego i Marinara wysyła go do darmowej usługi DeepL. Każdy inny klucz traktowany jest jak płatny.
+Wybierz **DeepL API** i wklej klucz ze swojego konta DeepL w pole **Klucz API DeepL**. Klucz zakończony na `:fx` pochodzi z planu darmowego i Marinara wysyła go do darmowej usługi DeepL. Każdy inny klucz traktowany jest jak płatny.
 
 ```text
 xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx:fx

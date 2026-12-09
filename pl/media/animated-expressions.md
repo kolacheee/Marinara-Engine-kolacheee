@@ -4,8 +4,6 @@ Animowane wyrazy twarzy to krótkie zapętlone animacje używane jako portretowe
 
 Marinara tworzy go w dwóch krokach. Prosi konto **Video Generation** (generowanie wideo) o krótki klip z danym wyrazem twarzy, a potem zamienia ten klip na zapętlony GIF na twoim komputerze. Po zapisaniu działa on jak każdy inny sprite. Agent do pobrania **Expression Engine** pokazuje go wtedy, gdy scena wymaga danej emocji. Zobacz [Sprite'y postaci](../characters/sprites.md) i [Agenci do pobrania: przegląd pakietów](../agents/built-in-agents.md).
 
-<a id="before-you-start"></a>
-
 ## Zanim zaczniesz
 
 Potrzebne są dwie rzeczy.
@@ -30,7 +28,7 @@ Używasz tego samego okna co przy nieruchomych sprite'ach.
 3. Kliknij **Generate Sprite** (generowanie sprite'a). Otwiera się okno **Generate Sprites**.
 4. Zaznacz **Generate animated portraits** (generowanie animowanych portretów). Okno przełącza się w tryb animowany. Selektor obrazów zmienia się w selektor wideo, znikają ustawienia siatki dla arkuszy sprite'ów, a Marinara tworzy po jednym wyrazie twarzy naraz.
 5. Wybierz konto wideo.
-6. Wypełnij pole **Appearance Description** (opis wyglądu), żeby usługa wiedziała, jak wygląda postać.
+6. Wypełnij pole **Opis wyglądu**, żeby usługa wiedziała, jak wygląda postać.
 7. Wybierz wyrazy twarzy do wygenerowania.
 8. Kliknij **Generate Animated Portrait** dla jednego wyrazu twarzy albo **Generate Animated Portraits** dla kilku.
 
@@ -42,13 +40,11 @@ Gdy włączona jest opcja **Expose media prompts before sending** (pokazywanie p
 
 ## Długość i proporcje
 
-Każdy animowany wyraz twarzy to pionowy klip portretowy w proporcjach 9:16, których nie da się zmienić. Aby zmienić długość każdego klipu, otwórz **Ustawienia → Media**, znajdź **Video Generation** i ustaw **Animated expression length**. Wartość domyślna to 3 sekundy, a zakres to od 1 do 8 sekund. Marinara zapisuje mały zapętlony GIF o szerokości 512 pikseli. Krótszy klip daje mniejszy plik i zwartszą pętlę.
-
-<a id="backgrounds-are-not-removed"></a>
+Każdy animowany wyraz twarzy to pionowy klip portretowy w proporcjach 9:16, których nie da się zmienić. Aby zmienić długość każdego klipu, otwórz **Ustawienia → Media**, znajdź **Generowanie wideo** i ustaw **Animated expression length**. Wartość domyślna to 3 sekundy, a zakres to od 1 do 8 sekund. Marinara zapisuje mały zapętlony GIF o szerokości 512 pikseli. Krótszy klip daje mniejszy plik i zwartszą pętlę.
 
 ## Tło nie jest usuwane
 
-Nieruchomym sprite'om można usunąć tło, dzięki czemu postać unosi się nad sceną. Animowane wyrazy twarzy pomijają to czyszczenie. W trybie animowanym pole wyboru **Prefer clean transparent-style background** dodaje jedynie wskazówkę do promptu wideo (prompt to tekst, który Marinara wysyła do AI). Jego opis mówi: "GIF transparency is not guaranteed." Krok przeglądu informuje, że przy wyniku w formacie GIF pomijane jest czyszczenie tła, cięcie arkusza i przycinanie klatek. Animowany wyraz twarzy może zachować widoczne tło. Jeśli zależy ci na czystszym efekcie, poproś o jednolite tło w polu **Appearance Description**.
+Nieruchomym sprite'om można usunąć tło, dzięki czemu postać unosi się nad sceną. Animowane wyrazy twarzy pomijają to czyszczenie. W trybie animowanym pole wyboru **Prefer clean transparent-style background** dodaje jedynie wskazówkę do promptu wideo (prompt to tekst, który Marinara wysyła do AI). Jego opis mówi: "GIF transparency is not guaranteed." Krok przeglądu informuje, że przy wyniku w formacie GIF pomijane jest czyszczenie tła, cięcie arkusza i przycinanie klatek. Animowany wyraz twarzy może zachować widoczne tło. Jeśli zależy ci na czystszym efekcie, poproś o jednolite tło w polu **Opis wyglądu**.
 
 ## Rozwiązywanie problemów
 

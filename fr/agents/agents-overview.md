@@ -27,12 +27,12 @@ Si un agent ne s'est pas exécuté, vérifie que **Activer les agents** est acti
 
 Ces commandes se trouvent dans la même section **Agents**.
 
-- **Agent Menus** (menus des agents, Roleplay uniquement) : clique sur le nom d'un agent pour aller directement à ses réglages.
-- **Trackers Control** (contrôle des trackers, Roleplay uniquement) : une carte repliée qui contient les options de tracker ci-dessous.
+- **Menus des agents** (Roleplay uniquement) : clique sur le nom d'un agent pour aller directement à ses réglages.
+- **Contrôle des trackers** (Roleplay uniquement) : une carte repliée qui contient les options de tracker ci-dessous.
 - **Agent Suite** : ouvre une visionneuse où tu lis et modifies ce que les agents ont enregistré pour ce chat.
-- **Examiner les sorties des agents** : les modifications de lorebook, de résumé et de fiche de personnage attendent alors ton accord. En Roleplay, cet interrupteur se trouve dans **Trackers Control**. Voir [Approbations d'agents et Agent Suite](approvals-and-agent-suite.md).
+- **Examiner les sorties des agents** : les modifications de lorebook, de résumé et de fiche de personnage attendent alors ton accord. En Roleplay, cet interrupteur se trouve dans **Contrôle des trackers**. Voir [Approbations d'agents et Agent Suite](approvals-and-agent-suite.md).
 
-Options de **Trackers Control** :
+Options de **Contrôle des trackers** :
 
 - **Attach chat summaries** (joindre les résumés du chat) : désactivé par défaut. Joint les résumés de chat enregistrés aux requêtes des agents, y compris lors des relances. Il ne retire pas les résumés de la réponse principale et n'arrête pas leur génération. Les agents qui ont un accès complet au prompt principal peuvent toujours y lire les résumés.
 - **Joindre les lorebooks aux trackers** : les trackers reçoivent aussi les entrées de lorebook utilisées pour la réponse principale. Ce réglage s'affiche dès que le chat compte un tracker.

@@ -10,7 +10,7 @@
 
 섹션 상단의 작업 버튼은 해당 기능을 그 채팅에서 사용할 수 있을 때만 나타납니다.
 
-- **Illustrate**(이미지 생성): Illustrator 에이전트를 한 번 실행해 장면 이미지를 만듭니다. [Illustrator 에이전트](../media/illustrator-agent.md)를 참고하세요.
+- **Illustrate**(이미지 생성): Illustrator 에이전트를 한 번 실행해 장면 이미지를 만듭니다. [Illustrator 에이전트](../media/illustrator-agent.md)를 참고하세요. Roleplay와 Game 채팅에서는 Illustrator를 설치하기 전까지 **Illustrate**와 **Background**(배경)가 회색으로 비활성화됩니다. 그 아래의 **Get Illustrator**(Illustrator 다운로드)를 누르면 **Agents**(에이전트)에서 Illustrator가 열립니다.
 - **Selfie**(셀카): Conversation 모드에서 캐릭터 셀카를 생성합니다.
 - **Background**(배경): 현재 장면의 배경을 생성하고 적용합니다. [Illustrator가 만든 배경](../media/scene-backgrounds.md#paint-a-background-now)을 참고하세요.
 - **Video**(비디오): 가장 최근 일러스트로 장면 동영상을 만듭니다. Conversation 모드에서는 대신 캐릭터의 동영상 메시지를 보냅니다. [동영상 메시지](../conversation/selfies.md#video-messages)를 참고하세요.

@@ -41,7 +41,7 @@ Jeśli to nie zadziałało: czerwony komunikat pod polem **Find Pattern (Regex)*
 Na stronie **Skrypty regex** każdy skrypt na liście pokazuje numer w kolejności wykonywania, nazwę, wzorzec i przełącznik włącz/wyłącz. **Importuj** u góry wczytuje skrypty z pliku, a **Eksportuj** w edytorze zapisuje wybrany skrypt.
 
 - Przeciągnij skrypt w górę lub w dół listy, żeby zmienić kolejność wykonywania.
-- **⋯** przy skrypcie (lub kliknięcie go prawym przyciskiem myszy) udostępnia **Duplikuj**, **Eksportuj**, **Zaznacz** i **Usuń**. Na ekranie dotykowym naciśnij i przytrzymaj skrypt.
+- **⋯** przy skrypcie (lub kliknięcie go prawym przyciskiem myszy) udostępnia **Duplikuj**, **Eksportuj**, **Eksportuj do aplikacji SillyTavern**, **Zaznacz** i **Usuń**. Na ekranie dotykowym naciśnij i przytrzymaj skrypt. **Eksportuj do aplikacji SillyTavern** zapisuje skrypt w formacie importowanym przez rozszerzenie Regex aplikacji SillyTavern. Ta opcja jest też w menu **⋯** edytora skryptu. Ograniczenia skryptu do postaci i presetów pozostają w aplikacji Marinara.
 - **Zaznacz** nad listą pokazuje pole wyboru przy każdym skrypcie. Wybierz kilka, a potem na pasku pod listą użyj **Włączone lub wyłączone**, **Eksportuj**, żeby zapisać je do jednego pliku, albo **Usuń**.
 
 W klasycznym układzie każdy wiersz listy **Regexy** pokazuje nazwę skryptu, tag **AI** albo **Użytkownik**, wzorzec w postaci `/pattern/flags`, przełącznik włącz/wyłącz (zmiana działa od razu), **Edytuj regex** (ołówek) i **Usuń regex** (kosz). Gdy nie ma skryptów, lista pokazuje "Nie ma jeszcze regexów". Przeciągnij wiersz za uchwyt, żeby zmienić kolejność wykonywania.
@@ -54,9 +54,10 @@ W klasycznym układzie każdy wiersz listy **Regexy** pokazuje nazwę skryptu, t
 2. Kliknij ikonę folderu w wierszu skryptu, żeby otworzyć **Move to folder** (przeniesienie do folderu).
 3. Wybierz folder. Żeby przenieść skrypt poza folder, wybierz **No folder (top level)** (bez folderu, poziom główny).
 
-Kliknij nazwę folderu, żeby go rozwinąć lub zwinąć. Wyłącz przełącznik folderu, żeby wstrzymać jego skrypty we wszystkich czatach. Nagłówek pokazuje **Paused** (wstrzymane). Każdy skrypt zachowuje zapisane ustawienie przełącznika. Skrypt, który jest włączony, ale znajduje się we wstrzymanym folderze, ma szary przełącznik i etykietę **Wstrzymany przez folder**. Usunięcie folderu przenosi skrypty na poziom główny, gdzie działają zgodnie z własnymi przełącznikami.
+Kliknij nazwę folderu, żeby go rozwinąć lub zwinąć. Wyłącz przełącznik folderu, żeby wstrzymać jego skrypty we wszystkich czatach. Nagłówek pokazuje **Paused** (wstrzymane). Każdy skrypt zachowuje zapisane ustawienie przełącznika. Skrypt, który jest włączony, ale znajduje się we wstrzymanym folderze, ma szary przełącznik i etykietę **Wstrzymany przez folder**. Folder wewnątrz wstrzymanego folderu też jest wstrzymany. Usunięcie folderu przenosi skrypty do folderu nadrzędnego albo na poziom główny, gdzie działają zgodnie z własnymi przełącznikami. Foldery mogą zawierać foldery: zobacz [Foldery wewnątrz folderów](../characters/library-organization.md#folders-inside-folders).
 
 Foldery grupują skrypty bez zmiany kolejności ich uruchamiania. Kliknij **Execution order** (kolejność wykonania), żeby zobaczyć pełną listę w kolejności uruchamiania. Przeciągnij skrypt za uchwyt, żeby zmienić kolejność. Jeśli nie ma folderów, lista jest już w tej kolejności.
+
 ### Zmiana kilku skryptów naraz
 
 1. Kliknij **Wybierz skrypty regex**.
@@ -117,8 +118,8 @@ Wklej przykładowy tekst, a wynik pojawi się pod **Result:**. Live Test sprawdz
 
 **Apply To** decyduje, którą stronę czatu obserwuje skrypt. Zostaw zaznaczoną co najmniej jedną opcję. Możesz wybrać obie.
 
-- **AI Output**: działa na odpowiedziach AI, zanim zostaną wyświetlone.
-- **User Input** (wiadomości użytkownika): działa na twoich wiadomościach, zanim zostaną wysłane.
+- **Odpowiedź AI**: działa na odpowiedziach AI.
+- **Wiadomość użytkownika**: działa na twoich własnych wiadomościach.
 
 ### Selektor **Apply Mode**
 
@@ -128,7 +129,11 @@ Wklej przykładowy tekst, a wynik pojawi się pod **Result:**. Live Test sprawdz
 - **Only Prompt** (tylko prompt): zmienia to, co otrzymuje model, co widać też w podglądzie promptu. Widok i zapisana wiadomość pozostają bez zmian. Użyj go, żeby usunąć coś, co model uparcie kopiuje.
 - **Both** (oba): zmienia widok i tekst promptu.
 
-W przypadku twoich własnych wiadomości skrypt **User Input** w trybie **Only Display** albo **Both** przepisuje wiadomość tuż przed jej wysłaniem. Zmienia się zapisana i wysłana wiadomość, a nie tylko jej wygląd. Dla wychodzących wiadomości nie ma trybu działającego wyłącznie na widok.
+**Zmień zapisaną wiadomość** (przełącznik **Zapisana wiadomość**) sprawia, że skrypt przepisuje samą wiadomość i zapisuje nowy tekst: odpowiedź AI, gdy nadchodzi, twoją wiadomość, gdy ją wysyłasz, i dowolną wiadomość, gdy ją edytujesz. Czat i model widzą zapisany tekst, więc tryb zastosowania nie ma już znaczenia. Użyj tego do poprawki, którą chcesz zachować, na przykład literówki, którą model zawsze robi.
+
+Skrypty **Wiadomość użytkownika** działają tak samo jak na odpowiedziach AI, jak w aplikacji SillyTavern. Skrypt **Tylko wyświetlanie** zmienia wygląd twojej wiadomości w czacie, a wiadomość jest zapisywana tak, jak ją wpiszesz. **Oba** zmienia też to, co otrzymuje model. Tylko **Zmień zapisaną wiadomość** przepisuje zapisywany tekst.
+
+Wiadomości wysłane przed wprowadzeniem tego działania mają już efekty skryptów **Tylko wyświetlanie** i **Oba** w zapisanym tekście. Te starsze wiadomości wyświetlają się tak, jak je zapisano, więc skrypt nie jest stosowany dwa razy. Wiadomości importowane z aplikacji SillyTavern są zapisywane tak, jak je wpisano, więc skrypty są do nich stosowane.
 
 ### Kolejność wykonania i zakres głębokości
 
@@ -155,11 +160,11 @@ Skrypt może należeć do wybranych postaci, zamiast działać wszędzie. Są dw
 
 Otwarcie pełnego edytora z tej sekcji opuszcza edytor postaci (Character Editor). Jeśli postać ma niezapisane zmiany, aplikacja najpierw cię ostrzega.
 
-### Ustawienie **Scoped Regex Scripts** dla pojedynczego czatu
+### Ustawienie **Skrypty regex z zakresem** dla pojedynczego czatu
 
 Usunięcie postaci usuwa też skrypty przypisane tylko do niej. Skrypt przypisany do kilku postaci pozostaje, przypisany do pozostałych.
 
-Skrypty przypisane do postaci nie działają same z siebie w każdym czacie. Steruje nimi ustawienie osobne dla każdego czatu. Otwórz **Ustawienia czatu**. Sekcja **Scoped Regex Scripts** pojawia się tylko wtedy, gdy co najmniej jedna postać w tym czacie ma przypisane skrypty.
+Skrypty przypisane do postaci nie działają same z siebie w każdym czacie. Steruje nimi ustawienie osobne dla każdego czatu. Otwórz **Ustawienia czatu**. Sekcja **Skrypty regex z zakresem** pojawia się tylko wtedy, gdy co najmniej jedna postać w tym czacie ma przypisane skrypty.
 
 | Tryb | Co się dzieje |
 | --- | --- |

@@ -90,7 +90,7 @@ Im klassischen Layout findest du das Bild im Abschnitt **Bild** oben im Tab **Ü
 
 Klick auf ein Lorebook, um es zu öffnen.
 
-In einem sehr breiten Fenster (ab etwa 2.560 Pixeln) zeigt ein Klick auf ein Lorebook es in einem Seitenpanel neben der Liste: seine Einträge als Tabelle mit Schlüsselwörtern, Tokens und Auslösezeitpunkt sowie den Text des Eintrags, den du anklickst. Klick doppelt auf ein Lorebook oder drück beim angezeigten Lorebook <kbd>Enter</kbd>, um es zu öffnen. Das Panel bietet **Editor öffnen**, **Daneben öffnen** (geteilte Ansicht) und **Panel ausblenden**. Siehe [das Seitenpanel](../characters/library-organization.md#very-wide-windows-the-side-panel).
+In einem sehr breiten Fenster (etwa ab 2.560 Pixeln) zeigt ein Seitenpanel neben der Liste das Lorebook, auf dem dein Mauszeiger ruht (oder zu dem du mit der Tastatur wechselst): seine Einträge als Tabelle mit Schlüsselwörtern, Tokens und Auslösebedingungen sowie den Text des Eintrags, den du anklickst. Ein Klick auf ein Lorebook oder <kbd>Enter</kbd> öffnet es, wie auf jedem anderen Bildschirm. Sein Editor erscheint dann zentriert mit derselben Breite wie die anderen Bibliotheksseiten. Das Panel hat **Editor öffnen**, **Daneben öffnen** (geteilte Ansicht) und **Panel ausblenden**. Siehe [das Seitenpanel](../characters/library-organization.md#very-wide-windows-the-side-panel).
 
 ### Deine Lorebooks ordnen
 
@@ -106,7 +106,7 @@ Das klassische Panel zeigt dieselben Ordner und dieselbe Reihenfolge als Liste. 
 Darunter sitzen drei Symbol-Schaltflächen. Zeig mit der Maus darauf, um ihren Namen einzublenden.
 
 - **New** öffnet das Fenster **Create Lorebook**.
-- **Import** (Importieren) öffnet das Fenster **Import Lorebook** (Lorebook importieren). Siehe [Lorebooks importieren und exportieren](import-export.md).
+- **Importieren** öffnet die Dateiauswahl und die Leiste **Lorebook importieren** oben auf der Seite. Siehe [Lorebooks importieren und exportieren](import-export.md).
 - **Select** (Auswählen) schaltet die Mehrfachauswahl ein, damit du mehrere Lorebooks auf einmal exportieren oder löschen kannst.
 
 Unter den Schaltflächen:
@@ -114,7 +114,7 @@ Unter den Schaltflächen:
 - **Search lorebooks** (Lorebooks durchsuchen) filtert nach Name, Beschreibung, verknüpften Charakter- oder Persona-Namen und Tags (Schlagwörtern). `tag:name` funktioniert hier ebenfalls.
 - **Tags** neben dem Suchfeld zeigt nur Lorebooks mit allen von dir ausgewählten Tags oder **Ohne Tags**. Siehe [Tags](../characters/library-organization.md#tags).
 - **Sort order** (Sortierreihenfolge) bietet **Manual order** (manuelle Reihenfolge), **A-Z**, **Z-A**, **Newest**, **Oldest**, **Meiste Tokens** und **Wenigste Tokens**. Die Größensortierungen nutzen die geschätzte Größe aller Einträge eines Lorebooks, einschließlich deaktivierter Einträge. Diese Größe steht auch in jeder Zeile. Mit **Manual order** ziehst du die Lorebooks an ihren Platz oder nutzt <kbd>Alt</kbd>+<kbd>Pfeil nach oben</kbd> und <kbd>Alt</kbd>+<kbd>Pfeil nach unten</kbd>.
-- **New Folder** (Neuer Ordner) legt einen Bibliotheksordner an. Zieh ein Lorebook darauf. Auf dem Handy hältst du das Lorebook gedrückt und ziehst es dann. Diese Ordner sind unabhängig von den Eintragsordnern innerhalb eines Lorebooks.
+- **New Folder** (Neuer Ordner) legt einen Bibliotheksordner an. Zieh ein Lorebook darauf. Auf dem Handy hältst du das Lorebook gedrückt und ziehst es dann. Diese Ordner sind unabhängig von den Eintragsordnern innerhalb eines Lorebooks. Ordner können weitere Ordner enthalten: siehe [Ordner in Ordnern](../characters/library-organization.md#folders-inside-folders).
 
 Jede Zeile hat die Schaltflächen **Copy** (Kopieren; dupliziert das Lorebook) und **Delete** (Löschen). Sie erscheinen, wenn du mit der Maus über die Zeile fährst, und sind auf Mobilgeräten immer sichtbar. Ein ausgeschaltetes Lorebook zeigt ein **OFF**-Badge. Klick auf das Bild, um es hochzuladen oder zu ersetzen.
 

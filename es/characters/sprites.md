@@ -19,8 +19,6 @@ Los sprites aparecen en pantalla en Roleplay Mode y Game Mode, no en los chats d
 
 Las secciones de abajo cubren **Facial Expressions** y **Full-body**. **Clips** forma parte de la función de llamadas. Consulta [Llamadas de audio y video de Conversation](../conversation/calls.md).
 
-<a id="upload-your-own-sprites"></a>
-
 ## Subir tus propios sprites
 
 Puedes subir imágenes PNG, JPEG, GIF, WebP, AVIF y SVG. Los archivos PNG transparentes dan el mejor resultado, porque el área vacía alrededor del personaje sigue siendo transparente. Una imagen de reemplazo no válida se rechaza y el sprite guardado se queda.
@@ -58,8 +56,6 @@ Si no funcionó: una importación fallida o parcial informa del fallo en lugar d
 
 El Expression Engine ve tanto la expresión (`happy`) como el nombre completo (`happy_pajamas`). Si ningún sprite coincide con todas las palabras, primero se quita la última palabra, así que si falta `happy_pajamas_wounded`, se usa `happy_pajamas` y, después, cualquier sprite happy.
 
-<a id="how-sprites-show-up-in-your-chat"></a>
-
 ## Cómo aparecen los sprites en tu chat
 
 Eliges cuándo y cómo aparecen los sprites en los ajustes del chat. La página **Sprites** del editor de personajes tiene un acceso directo: una vez que un personaje tiene sprites, su cuadro **Mostrar en chats** enumera los chats de Roleplay recientes de ese personaje. Un chat que ya muestra los sprites indica **Se muestra**. **Mostrar en este chat** abre ese chat con su configuración de **Agregar Expression Engine**, donde todos los personajes del chat que tienen sprites ya están marcados como propietarios de sprites. Nada cambia hasta que pulses Agregar ahí. Si Expression Engine aún no está instalado, el cuadro ofrece **Obtener Expression Engine** en su lugar.
@@ -78,8 +74,8 @@ Buscar un ajuste de sprites, como Avatares de expresión, en Ajustes del chat de
 
 Abre **Ajustes del chat → Agentes** y busca la tarjeta **Expression Engine**:
 
-- **Sprite Source** (fuente de los sprites) es **Expressions**, **Full-body** o ambas. Ambas están activadas de forma predeterminada, y al menos una debe permanecer activada.
-- **Expression Avatars** (avatares de expresión) reemplaza el pequeño avatar del mensaje con el sprite de expresión que coincide. Está desactivado de forma predeterminada y solo funciona en Roleplay.
+- **Fuente de los sprites** es **Expressions**, **Full-body** o ambas. Ambas están activadas de forma predeterminada, y al menos una debe permanecer activada.
+- **Avatares de expresión** reemplaza el pequeño avatar del mensaje con el sprite de expresión que coincide. Está desactivado de forma predeterminada y solo funciona en Roleplay.
 - **Only show active sprites** (mostrar solo los sprites activos) muestra solo los personajes del último resultado terminado y mantiene visibles los sprites actuales mientras se genera el siguiente resultado.
 
 ### Game Mode
@@ -92,14 +88,14 @@ En un chat de Roleplay (fuera de Visual Novel), los sprites se colocan en una co
 
 ### Mover y redimensionar sprites
 
-Una vez que hay un propietario de sprites activado, la tarjeta **Expression Engine** muestra **Sprite Layout** (disposición de sprites).
+Una vez que hay un propietario de sprites activado, la tarjeta **Expression Engine** muestra **Disposición de los sprites**.
 
 1. Haz clic en **Organizar** y luego arrastra cada sprite adonde quieras. Fuera de Visual Novel, un sprite se mueve dentro de su columna.
 2. Haz clic en **Done** (listo).
 
 **Reset** (restablecer) borra tus posiciones y vuelve a la disposición automática. **Lado predeterminado** es **Left** (izquierda) o **Right** (derecha) y empieza en Left. Cambiarlo invierte tu disposición actual. **Apply to** (aplicar a) te permite definir la disposición para todos los personajes o para uno.
 
-Cuatro controles deslizantes ajustan el tamaño y el nivel de transparencia. **Expression Size** (tamaño de expresión) y **Full-body Size** (tamaño de cuerpo completo) van del 5% al 200%. **Expression Opacity** (opacidad de expresión) y **Full-body Opacity** (opacidad de cuerpo completo) van del 0% al 100%. Los tamaños y las opacidades empiezan en 100%.
+Cuatro controles deslizantes ajustan el tamaño y el nivel de transparencia. **Tamaño de la expresión** y **Tamaño de cuerpo entero** van del 5% al 200%. **Opacidad de la expresión** y **Opacidad de cuerpo entero** van del 0% al 100%. Los tamaños y las opacidades empiezan en 100%.
 
 ## Generar sprites con IA
 
@@ -108,10 +104,10 @@ Antes de empezar: añade una conexión de generación de imágenes. Para sprites
 1. Abre **Add sprites** y haz clic en **Generate Sprite** (generar sprite). En el editor de personas, el botón está en **Add Sprite**. Se abre la ventana **Generate Sprites** (generar sprites).
 2. Elige una fuente en la parte superior: **Expressions (Portrait)** o **Full-body**.
 3. Elige una **Image Generation Connection** (conexión de generación de imágenes).
-4. Opcionalmente, añade hasta cuatro **Reference Images** (imágenes de referencia), o marca una casilla para usar el avatar actual o la hoja de personaje como referencia. Cuando el personaje ya tiene sprites, **Use a saved sprite as a reference image** (Usar un sprite guardado como imagen de referencia) está activado: su rostro en reposo (neutral cuando lo hay) acompaña la solicitud, para que los nuevos sprites se parezcan a los que tienes.
-5. Escribe una **Appearance Description** (descripción de aspecto). Es obligatoria.
-6. Opcionalmente, activa **Transparent sprite background** (fondo de sprite transparente). Marinara hace que el fondo sea transparente. A un modelo que dibuja imágenes transparentes se le pide una, y sus bordes se conservan exactamente como se dibujaron. Cualquier otro modelo dibuja un fondo liso verde, magenta o cian que se distinga de los colores de tu **Appearance Description**, y Marinara lo quita. La línea debajo de la casilla indica qué caso se aplica. Los modelos que dibujan imágenes transparentes se definen en la conexión: consulta [Fondos transparentes](../media/image-providers.md#transparent-backgrounds).
-7. Define **Expression Count** (cantidad de expresiones), o **Pose Count** (cantidad de poses) para cuerpo completo, y elige qué expresiones o poses hacer.
+4. Opcionalmente, añade hasta cuatro **Imágenes de referencia**, o marca una casilla para usar el avatar actual o la hoja de personaje como referencia. Cuando el personaje ya tiene sprites, **Use a saved sprite as a reference image** (Usar un sprite guardado como imagen de referencia) está activado: su rostro en reposo (neutral cuando lo hay) acompaña la solicitud, para que los nuevos sprites se parezcan a los que tienes.
+5. Revisa la **Descripción del aspecto**. Empieza con el mismo aspecto que usa el generador de avatares: la apariencia para imágenes cuando está activada; de lo contrario, la apariencia o descripción de la tarjeta. Es obligatoria.
+6. Opcionalmente, activa **Transparent sprite background** (fondo de sprite transparente). Marinara hace que el fondo sea transparente. A un modelo que dibuja imágenes transparentes se le pide una, y sus bordes se conservan exactamente como se dibujaron. Cualquier otro modelo dibuja un fondo liso verde, magenta o cian que se distinga de los colores de tu **Descripción del aspecto**, y Marinara lo quita. La línea debajo de la casilla indica qué caso se aplica. Los modelos que dibujan imágenes transparentes se definen en la conexión: consulta [Fondos transparentes](../media/image-providers.md#transparent-backgrounds).
+7. Define **Cantidad de expresiones**, o **Cantidad de poses** para cuerpo completo, y elige qué expresiones o poses hacer.
 8. Opcional, para expresiones: marca **Flag faces that don't match their expression** (Marcar los rostros que no coincidan con su expresión). Un [modelo de decisión que lee imágenes](../connections/decision-models.md#features-that-look-at-pictures) examina cada rostro después de dibujarlo y marca con **Check** (Comprobar) los que quizá no muestren su expresión, para que puedas desmarcarlos o volver a dibujarlos. Cada rostro tarda un momento. Sin un modelo así, la casilla está desactivada.
 9. Haz clic en **Generate** (generar).
 

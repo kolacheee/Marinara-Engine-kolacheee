@@ -353,7 +353,7 @@ Al proveedor se envían exactamente los prompts positivo y negativo editados que
 
 ## Personalizar el prompt automático de ilustraciones
 
-Abre **Settings → Media → Prompt Overrides** (Configuración → Medios → Anulaciones de prompts) y selecciona **Maps location artwork**. Esta es la plantilla global que usa Maps para previsualizar y generar las ilustraciones automáticas de ubicación. Las variables usan la sintaxis `${variableName}` y se pueden insertar desde el editor.
+Abre **Biblioteca → Configuraciones de chat → Ajustes de imagen → Prompts** y selecciona **Maps location artwork**. Esta es la plantilla global que usa Maps para previsualizar y generar las ilustraciones automáticas de ubicación. Las variables usan la sintaxis `${variableName}` y se pueden insertar desde el editor.
 
 | Variable | Significado |
 | --- | --- |
@@ -507,7 +507,7 @@ Ninguna ruta de padres e hijos activos y enlaces directos disponibles conecta la
 
 ### Los prompts automáticos de ilustraciones incluyen material no deseado
 
-- El género de Game aparece siempre: abre **Settings → Media → Prompt Overrides → Maps location artwork**, quita `${genreLine}` y guarda.
+- El género de Game aparece siempre: abre **Configuración → Medios → Anulaciones de prompts → Maps location artwork**, quita `${genreLine}` y guarda.
 - El estilo de campaña aparece cuando debería estar desactivado: revisa **Ajustes del chat → Illustrator → Use campaign art style**. Cuando está desactivado, `${campaignArtStyle}` y `${campaignArtStyleLine}` quedan vacíos.
 - Un punto de referencia del padre aparece en la imagen de cada hijo: evita `${parentLocationDescription}` y `${locationPath}` en la plantilla salvo que hagan falta.
 - El prompt negativo tiene texto inesperado: edita el campo negativo antes de confirmar y luego revisa el ajuste global de imagen negativa. La plantilla de Maps solo construye el prompt positivo.

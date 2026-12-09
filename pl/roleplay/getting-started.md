@@ -10,10 +10,10 @@ Zanim zaczniesz: dodaj konto w **Połączenia**. Zobacz [Łączenie z dostawcą 
 
 1. Kliknij **Roleplay** na ekranie głównym. Możesz też otworzyć czaty (**Biblioteka** w prawym górnym rogu, a potem **Czaty** u góry paska bocznego), wybrać zakładkę **Roleplay** i kliknąć **Nowy**.
 2. Strona **Nowy roleplay** otwiera się we własnej karcie. Kliknij tytuł u góry, aby nadać nazwę historii (opcjonalnie).
-3. W sekcji **Kto** wybierz **Postacie** i **Twoja persona**. **Dodaj losową postać** dodaje postać wybraną rzutem kością spośród tych, których jeszcze nie ma w tej historii.
+3. W sekcji **Kto** wybierz **Postacie** i **Twoja persona**. **Dodaj losową postać** dodaje postać wybraną rzutem kością spośród tych, których jeszcze nie ma w tej historii. Postacie są opcjonalne: gdy żadna nie jest wybrana, strona pokazuje `No characters: the AI narrates.` i nadal możesz zacząć.
 4. W sekcji **Sposób narracji** sprawdź **Model** i **Preset**. Domyślny preset sprawdza się w większości czatów.
 5. Odpowiedz na pytania presetu dotyczące historii poniżej pola **Preset**. Za pierwszym razem **Klasyfikacja treści** nie ma wartości domyślnej, więc przed rozpoczęciem musisz wybrać **NSFW** lub **SFW**. Potem nowa historia na tym urządzeniu zaczyna się z klasyfikacją wybraną ostatnio dla tego presetu; nadal możesz ją zmienić.
-6. Kliknij **Rozpocznij roleplay** u dołu.
+6. Kliknij **Start** u dołu.
 
 Dolny pasek mówi, czego jeszcze brakuje: **Wybierz model, aby rozpocząć** albo **Pozostał 1 wybór dotyczący historii** (kliknij, aby do niego przejść). Wszystko na tej stronie możesz później zmienić w **Ustawienia czatu**.
 
@@ -57,11 +57,11 @@ Otwórz **Ustawienia czatu** (w prawym górnym rogu), przejdź do **Agents** i z
 
 | Kontrolka | Co robi |
 | --- | --- |
-| **Sprite Source** (źródło sprite'ów) | Wybierz **Expressions** (wyrazy twarzy), **Full-body** (całe sylwetki) albo oba. Jedno z nich musi pozostać włączone. |
-| **Expression Size** (rozmiar wyrazów twarzy), **Full-body Size** (rozmiar całych sylwetek) | Ustawiają, jak duży jest każdy rodzaj sprite'ów. |
-| **Expression Opacity** (krycie wyrazów twarzy), **Full-body Opacity** (krycie całych sylwetek) | Ustawiają, na ile przezroczysty jest każdy rodzaj. |
+| **Źródło sprite'ów** | Wybierz **Expressions** (wyrazy twarzy), **Full-body** (całe sylwetki) albo oba. Jedno z nich musi pozostać włączone. |
+| **Rozmiar ekspresji**, **Rozmiar całej postaci** | Ustawiają, jak duży jest każdy rodzaj sprite'ów. |
+| **Krycie ekspresji**, **Krycie całej postaci** | Ustawiają, na ile przezroczysty jest każdy rodzaj. |
 | **Domyślna strona** (domyślna strona) | **Left** (lewa) lub **Right** (prawa): strona, po której pojawiają się nowe sprite'y. |
-| **Expression Avatars** (awatary z wyrazami twarzy) | Gdy jest włączone, awatary przy wiadomościach pokazują aktualny sprite z wyrazem twarzy postaci. |
+| **Awatary ekspresji** | Gdy jest włączone, awatary przy wiadomościach pokazują aktualny sprite z wyrazem twarzy postaci. |
 
 Cztery suwaki rozmiaru i krycia zapisują się tylko w tej przeglądarce. Nie synchronizują się z innymi urządzeniami.
 
@@ -81,17 +81,28 @@ Narzędzia czatu (wyszukiwanie, gałęzie, podsumowanie, aktywny kontekst, aktyw
 
 ### Author's Notes
 
-**Author's Notes** (notatki autora) to notatka, którą AI czyta przy każdej odpowiedzi. Służy do stałych przypomnień, takich jak zasada tonu albo ukryty fakt.
+**Author's Notes** (notatki autora) to notatka, którą AI czyta przy każdej odpowiedzi lub co kilka odpowiedzi. Służy do stałych przypomnień, takich jak zasada tonu albo ukryty fakt.
 
 1. Otwórz **Ustawienia czatu** i **Notatki autora**. Na telefonie lub tablecie trzymanym pionowo znajdziesz je w sekcji **Pisanie** w **Wszystkie ustawienia**. Na komputerze są za sekcją **Galeria**.
 2. Wpisz notatkę, na przykład: "Utrzymuj mroczny, pełen napięcia ton."
-3. Jeśli nie masz pewności, zostaw **Injection Depth** (głębokość wstawienia) bez zmian. To ustawienie decyduje, w którym miejscu czatu trafia notatka: 0 oznacza miejsce po najnowszej wiadomości, a 4 – cztery wiadomości przed końcem.
+3. Jeśli nie masz pewności, zostaw **Głębokość wstawienia** bez zmian. To ustawienie decyduje, w którym miejscu czatu trafia notatka: 0 oznacza miejsce po najnowszej wiadomości, a 4 – cztery wiadomości przed końcem.
+
+Obok **Głębokość wstawienia** są jeszcze dwa ustawienia:
+
+| Ustawienie | Do czego służy |
+| --- | --- |
+| **Co N wiadomości** | Jak często notatka jest wysyłana. 1 (domyślnie) wysyła ją przy każdej odpowiedzi, a 0 ją wyłącza. Przy wartości 3 jest wysyłana, gdy liczba twoich wiadomości w czacie jest wielokrotnością 3, tak jak w aplikacji SillyTavern. |
+| **Rola** | W czyim imieniu przemawia notatka. **System** (domyślnie) wysyła ją jako instrukcję na ustawionej głębokości. **Użytkownik** lub **Asystent** dodaje ją na końcu twojej wiadomości albo wiadomości postaci na tej głębokości, zamiast wysyłać osobną wiadomość, ponieważ większość modeli oczekuje jednej wiadomości systemowej na początku oraz naprzemiennych tur twoich i AI. Jeśli wiadomość na tej głębokości ma inną rolę, notatka trafia do najbliższej starszej wiadomości z wybraną rolą. |
+
+**Podejrzyj prompt** pokazuje, do której wiadomości trafiła notatka. Zobacz [Podgląd promptu](../chats/peek-prompt.md).
+
+Notatkę możesz też ustawić z pola wiadomości: wpisz `/note` i tekst. Zobacz [Komendy slash](../chats/slash-commands.md).
 
 Przy dłuższej notatce przeciągnij na komputerze dolny róg pola. Author's Notes działa tak samo w trybie Game Mode i w trybie Conversation Mode.
 
 ## Agent activity
 
-**Agent activity** (aktywność agentów) pokazuje, co zrobili agenci czatu. Pojawia się, gdy czat korzysta z agentów albo z Advanced Memory. Znajdziesz ją jako osobną sekcję tuż pod **Agents** w **Ustawienia czatu**, na dole Tracker Panel, a na komputerze także na dole okna Trackers.
+**Agent activity** (aktywność agentów) pokazuje, co zrobili agenci czatu. Pojawia się, gdy czat korzysta z agentów albo z Advanced Memory. Znajdziesz ją jako osobną sekcję tuż pod **Agents** w **Ustawienia czatu**, na dole panelu trackerów, a na komputerze także na dole okna Trackers.
 
 - Zakładka **Activity** (aktywność): wyniki zapisane przez agentów, zwane dymkami myśli. Możesz odrzucić pojedynczy wynik albo użyć **Clear all** (wyczyszczenie wszystkich). Pojawiają się tu też wyniki własnych agentów.
 - Gdy agenci pracują, ikona sekcji zmienia się w kręcący się kołowrotek. Jeśli agent zawiedzie, na ikonie pojawia się kropka, która zostaje, dopóki nie otworzysz sekcji.
@@ -194,7 +205,7 @@ Notatkę możesz też zapisać przy pojedynczej wiadomości:
 
 ### Klipy wideo
 
-Zanim zaczniesz: dodaj do czatu agenta Illustrator i wybierz połączenie wideo w jego sekcji **Scene Videos** (wideo sceny).
+Zanim zaczniesz: dodaj do czatu agenta Illustrator i wybierz połączenie wideo w jego sekcji **Wideo scen**.
 
 Włącz **Video clips**, aby postacie mogły poprosić o krótki klip ważnego momentu komendą `[video: subject="the moment" motion="what moves and how the camera moves" characters="names"]`. Instrukcje nakazują modelowi wybierać ją zamiast `[illustrate]`, gdy w danym momencie liczy się ruch. Klip zaczyna się od obrazu wskazanego w ustawieniu **First frame** (pierwsza klatka) agenta Illustrator: nowego obrazu od agenta Illustrator, awatara lub sprite'a postaci albo żadnego. Gotowy klip odtwarza się w odpowiedzi. Klip jest dostępny tylko wtedy, gdy pozwala na to **Video Run Interval** (odstęp między klipami), i wlicza się w limit **Videos per reply** (liczba klipów na odpowiedź).
 
@@ -214,7 +225,7 @@ Aby odzyskać oryginał, otwórz informacje o komendach odpowiedzi i wybierz **R
 
 ## Wybory CYOA
 
-CYOA to skrót od Choose Your Own Adventure, czyli "wybierz własną przygodę". Agent CYOA Choices jest domyślnie wyłączony i działa tylko w trybie Roleplay. Po włączeniu dodaje pod odpowiedzią klikalne przyciski wyboru, a kliknięcie jednego z nich wysyła go jako twoją kolejną wiadomość. Żeby połączyć kilka wyborów albo najpierw poprawić wybór, włącz **Add CYOA choices to the message box instead of sending them** (dodawanie wyborów CYOA do pola wiadomości zamiast ich wysyłania) w **Ustawienia → Czatowanie → Pole wiadomości**. Kliknięcie wyboru dodaje wtedy jego tekst do pola wiadomości.
+CYOA to skrót od Choose Your Own Adventure, czyli "wybierz własną przygodę". Agent CYOA Choices jest domyślnie wyłączony i działa tylko w trybie Roleplay. Po włączeniu dodaje pod odpowiedzią klikalne przyciski wyboru, a kliknięcie jednego z nich wysyła go jako twoją kolejną wiadomość. Kliknij **Losuj ponownie**, żeby otrzymać nowy zestaw wyborów, albo **Z kierowaniem**, żeby wpisać, co nowy zestaw ma robić. Żeby połączyć kilka wyborów albo najpierw poprawić wybór, włącz **Add CYOA choices to the message box instead of sending them** (dodawanie wyborów CYOA do pola wiadomości zamiast ich wysyłania) w **Ustawienia → Czatowanie → Pole wiadomości**. Kliknięcie wyboru dodaje wtedy jego tekst do pola wiadomości.
 
 ## Rozwiązywanie problemów
 

@@ -7,11 +7,10 @@ Una tarjeta de personaje es un archivo que contiene un personaje: nombre, descri
 Antes de empezar: ten un archivo de tarjeta de personaje en tu dispositivo. Si prefieres buscar tarjetas en internet, consulta [Card Browser](bot-browser.md).
 
 1. Abre **Biblioteca** y luego **Personajes**.
-2. Haz clic en **Importar** en la parte superior. Se abre la ventana **Importar personaje**.
-3. Configura las opciones de importación de abajo. Se aplican a cada archivo de este lote.
-4. Suelta tus archivos sobre la ventana, o haz clic en **Examinar…** para abrir el selector de archivos de tu dispositivo. Puedes elegir varios archivos y mezclar los tipos. Para importar desde una página de Chub o JannyAI, pega su enlace en **Enlace** y haz clic en **Abrir**: la tarjeta se abre en [Explorar en línea](bot-browser.md#open-a-card-from-a-link), donde **Importar** la descarga.
-5. Espera la lista de resultados. Cada archivo muestra una marca verde, o una marca roja con un error. El texto es `Imported "Name"`, `Imported "Name" with its embedded lorebook` o `Imported "Name" without creating the embedded lorebook`.
-6. Busca el nuevo personaje en **Characters**.
+2. Haz clic en **Importar** en la parte superior. Se abre el selector de archivos de tu dispositivo y la franja **Importar personaje** aparece en la parte superior de la página, encima de tus tarjetas.
+3. Elige tus archivos. Puedes elegir varios y mezclar los tipos. Para cambiar primero las opciones de importación de abajo, cancela el selector, configúralas en la franja y luego haz clic en **Examinar…**. Se aplican a cada archivo de este lote. También puedes soltar archivos sobre la franja. Para importar desde una página de Chub o JannyAI, pega su enlace en **Enlace** y haz clic en **Abrir**: la tarjeta se abre en [Explorar en línea](bot-browser.md#open-a-card-from-a-link), donde **Importar** la descarga.
+4. Espera la lista de resultados en la franja. Cada archivo muestra una marca verde, o una marca roja con un error. El texto es `Imported "Name"`, `Imported "Name" with its embedded lorebook` o `Imported "Name" without creating the embedded lorebook`.
+5. Busca el nuevo personaje en **Personajes**. Haz clic en **Cerrar** o en **×** para ocultar la franja.
 
 Marinara acepta cuatro tipos de archivo:
 
@@ -45,7 +44,7 @@ Si no funcionó: lee el mensaje rojo junto al archivo. Los demás archivos del l
 
 Una tarjeta exportada por el propio Marinara (cualquier archivo **Compatible** o **Marinara Native**) no recibe ninguna de las dos etiquetas cuando vuelves a importarla, porque es tu propia tarjeta que regresa. La indicación debajo de las casillas lo aclara. Las tarjetas del [Explorador de bots](bot-browser.md) siguen recibiendo la etiqueta de su sitio.
 
-Los elementos importados conservan su propio nombre y descripción. Para encontrar todo lo que importaste, elige **Imported** en el filtro **Tags** (Etiquetas) junto a la búsqueda. Todas las ventanas de importación de la Library (Characters, Personas, Lorebooks y Presets) y la importación de chats tienen las mismas dos casillas **Import tags**. El [Card Browser](bot-browser.md) usa el nombre del sitio como origen, por ejemplo **Chub**.
+Los elementos importados conservan su propio nombre y descripción. Para encontrar todo lo que importaste, elige **Imported** en el filtro **Tags** (Etiquetas) junto a la búsqueda. Todas las franjas de importación de la Library (Characters, Personas, Lorebooks y Presets) y la importación de chats tienen las mismas dos casillas **Import tags**. El [Card Browser](bot-browser.md) usa el nombre del sitio como origen, por ejemplo **Chub**.
 
 La fecha **Created** (Creado) de un personaje importado indica cuándo se creó la tarjeta: la fecha guardada en ella, si tiene una; de lo contrario, la fecha del archivo en tu computadora. **Updated** (Actualizado) indica cuándo la importaste. Actualizar un personaje desde una tarjeta más reciente conserva su fecha **Created**. Ordenar por **Newest** (Más recientes) u **Oldest** (Más antiguos) usa **Created**.
 
@@ -59,7 +58,7 @@ Un lorebook es un conjunto de datos de trasfondo que la IA consulta durante un c
 - **Importar oculto** también lo crea, pero lo oculta de tu lista de Lorebooks. Sigue funcionando para su personaje. Elige esta opción cuando el lorebook solo sea relevante para este personaje y no quieras verlo entre tus propios lorebooks.
 - **No importar** conserva el lorebook solo dentro de la tarjeta.
 
-Mientras la importación espera una respuesta aquí o en **Ya está en tu biblioteca**, los archivos que sueltas o eliges no se pierden: la ventana indica cuántos están en espera y se importan en cuanto respondes. El resumen cuenta entonces todos los archivos, con las tarjetas que omitiste (o cancelaste) como **omitidos**, aparte de las importadas.
+Mientras la importación espera una respuesta aquí o en **Ya está en tu biblioteca**, los archivos que sueltas o eliges no se pierden: la franja indica cuántos están en espera y se importan en cuanto respondes. El resumen cuenta entonces todos los archivos, con las tarjetas que omitiste (o cancelaste) como **omitidos**, aparte de las importadas.
 
 ### Importar una carpeta completa de SillyTavern
 
@@ -69,7 +68,7 @@ Para mover una instalación entera de SillyTavern, usa el importador masivo de *
 
 Cuando quien creó una tarjeta publica una versión más reciente, puedes actualizar tu copia en lugar de agregar una segunda. El personaje conserva sus chats, memorias, galería, sprites, carpeta, estrella de favorito, colores y tus propias etiquetas. Primero se guarda su tarjeta actual en **Version history** (Historial de versiones), incluso con el control de versiones automático desactivado, para que puedas volver atrás.
 
-### Desde la ventana de importación
+### Desde la franja de importación
 
 1. Importa el archivo de la tarjeta más reciente como siempre (pasos de arriba).
 2. Si parece un personaje que ya tienes, la importación se detiene en **Already in your library** (Ya está en tu biblioteca). Marinara encuentra coincidencias con una tarjeta descargada de la misma página del Card Browser, o con una que tenga el mismo nombre y creador. El motivo aparece debajo de cada opción.

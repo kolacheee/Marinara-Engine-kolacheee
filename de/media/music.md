@@ -103,7 +103,7 @@ Ein Chat oder ein Charakter kann einen eigenen Musikordner haben, sodass jede Ge
 
 1. Öffne den Chat und seine **Chat-Einstellungen**.
 2. Ist in den **Music DJ**-Einstellungen der Player **Custom** ausgewählt, öffne **Apply to** (Anwenden auf) und wähle, wo der Ordner gespeichert wird.
-3. Klick auf **Choose Folder** (Ordner wählen) oder füge den Pfad in **Music folder on this device** ein.
+3. Klick auf **Ordner wählen** oder füge den Pfad in **Music folder on this device** ein.
 
 | Apply to | Welche Chats den Ordner nutzen |
 | --- | --- |
@@ -113,7 +113,7 @@ Ein Chat oder ein Charakter kann einen eigenen Musikordner haben, sodass jede Ge
 
 Music DJ nimmt den ersten Ordner, den er findet: den Ordner dieses Chats, dann den Ordner des Charakters, dann den Standardordner. Ein Gruppenchat nutzt nie den Ordner eines Charakters. Der Ordner eines Chats oder Charakters wird auch dann genutzt, wenn die Standardquelle Game Assets ist.
 
-Solange ein Chat aus Game Assets spielt (er hat keinen eigenen Ordner auf diesem Gerät), zeigt **This chat** zusätzlich das Feld **Game Assets Music Folder**. Trag einen Unterordner von Game Assets wie `music/combat` ein, um ihn nur in diesem Chat abzuspielen. Lass das Feld leer, um den Standardordner zu nutzen.
+Solange ein Chat aus Game Assets spielt (er hat keinen eigenen Ordner auf diesem Gerät), zeigt **This chat** zusätzlich das Feld **Musikordner der Spielressourcen**. Trag einen Unterordner von Game Assets wie `music/combat` ein, um ihn nur in diesem Chat abzuspielen. Lass das Feld leer, um den Standardordner zu nutzen.
 
 **In use:** zeigt den Ordner, aus dem dieser Chat spielt, und woher er kommt: **This chat**, **From** mit dem Namen des Charakters oder **Default**.
 
@@ -162,7 +162,7 @@ Dann kann ein Charakter einen Song für Spotify nennen oder einen Titel für You
 
 ## Musik und Soundeffekte generieren
 
-Marinara kann auch neue Instrumentalmusik und Soundeffekte komponieren, ohne Music DJ. Game Mode und Gacha Forge erzeugen beides, die **Sound-Cues** in Roleplay erzeugen Soundeffekte. Dafür brauchst du ein Konto für **Musik & Soundeffekte** bei ElevenLabs, SunoAPI oder auf deinem eigenen kompatiblen Server. Um eines hinzuzufügen, öffne **Verbindungen → Konto hinzufügen** und klick auf **Musik**. Siehe [Ein Konto für Musik & Soundeffekte hinzufügen](../connections/connecting-to-a-provider.md#adding-a-music--sound-effects-account) und [Generierte Soundeffekte und Musik](../game/game-assets.md#generated-sound-effects-and-music).
+Marinara kann auch neue Instrumentalmusik und Soundeffekte komponieren, ohne Music DJ. Game Mode und Gacha Forge erzeugen beides, die **Sound-Cues** in Roleplay erzeugen Soundeffekte. Dafür brauchst du ein Konto für **Musik & Soundeffekte** bei ElevenLabs, SunoAPI oder auf deinem eigenen kompatiblen Server. Um eines hinzuzufügen, öffne **Bibliothek → Verbindungen → Neue Verbindung** und klick auf **Musik**. Siehe [Ein Konto für Musik & Soundeffekte hinzufügen](../connections/connecting-to-a-provider.md#adding-a-music--sound-effects-account) und [Generierte Soundeffekte und Musik](../game/game-assets.md#generated-sound-effects-and-music).
 
 ## Fehlerbehebung
 

@@ -4,7 +4,7 @@ Twoje czaty znajdują się na pasku bocznym po prawej stronie, w sekcji **Czaty*
 
 ## Lista czatów i zakładki trybów
 
-U góry są przyciski **Importuj**, **Nowy folder**, **Zaznacz czaty** i **Nowy**. Na telefonie wszystkie oprócz **Nowy** znajdują się w menu **⋯** obok niego. Pod nimi są trzy zakładki trybów, każda z liczbą swoich czatów. Każda zakładka pokazuje tylko czaty z danego trybu. Gdy żaden czat nie jest otwarty, lista zaczyna od trybu ostatniego czatu; otwarty czat pokazuje zakładkę swojego trybu. W bardzo wąskim pasku bocznym zakładki najpierw ukrywają ikony i liczby, a dopiero potem skracają **Conversation** do **Convo**.
+U góry są przyciski **Importuj**, **Nowy folder**, **Zaznacz czaty**, **Ostatnio usunięte** i **Nowy**. Na telefonie wszystkie oprócz **Nowy** znajdują się w menu **⋯** obok niego. Pod nimi są trzy zakładki trybów, każda z liczbą swoich czatów. Każda zakładka pokazuje tylko czaty z danego trybu. Gdy żaden czat nie jest otwarty, lista zaczyna od trybu ostatniego czatu; otwarty czat pokazuje zakładkę swojego trybu. W bardzo wąskim pasku bocznym zakładki najpierw ukrywają ikony i liczby, a dopiero potem skracają **Conversation** do **Convo**.
 
 | Zakładka | Tryb |
 | --- | --- |
@@ -12,7 +12,7 @@ U góry są przyciski **Importuj**, **Nowy folder**, **Zaznacz czaty** i **Nowy*
 | **Roleplay** | Roleplay: scena z postaciami i śledzeniem stanu świata. |
 | **Game** | Game: gra RPG dla jednego gracza prowadzona przez AI. |
 
-Każdy wiersz pokazuje nazwę czatu i awatary jego postaci. W czatach w trybie Conversation kolorowa kropka na awatarze pokazuje status postaci. Czerwona plakietka to liczba nieprzeczytanych wiadomości. Wiersz z małą ikoną gałęzi i liczbą to czat z kilkoma gałęziami, zebranymi w jednym wierszu. Zobacz [Gałęzie czatu](branches.md). Na końcu wiersza widać, kiedy czat był ostatnio używany i ile ma wiadomości. Obie informacje można osobno wyłączyć w **Ustawienia → Wygląd → Układ**. Ostatni w wierszu jest przycisk **Więcej działań** (⋯). Otwiera to samo menu co kliknięcie wiersza prawym przyciskiem myszy: **Przypnij**, **Zmień nazwę**, **Tagi**, **Przenieś do folderu** i **Usuń**. Na ekranie dotykowym otwiera to menu jako panel, taki sam jak po naciśnięciu i przytrzymaniu wiersza. Wiersze gałęzi i folderów też mają menu ⋯. W wąskim pasku bocznym ⋯ pojawia się po najechaniu kursorem na wiersz. Na komputerze najechanie kursorem na wiersz pokazuje też podgląd czatu.
+Każdy wiersz pokazuje nazwę czatu i awatary jego postaci. W czatach w trybie Conversation kolorowa kropka na awatarze pokazuje status postaci. Czerwona plakietka to liczba nieprzeczytanych wiadomości. Wiersz z małą ikoną gałęzi i liczbą to czat z kilkoma gałęziami, zebranymi w jednym wierszu. Zobacz [Gałęzie czatu](branches.md). Na końcu wiersza widać, kiedy czat był ostatnio używany i ile ma wiadomości. Obie informacje można osobno wyłączyć w **Ustawienia → Wygląd → Układ**. Ostatni w wierszu jest przycisk **Więcej działań** (⋯). Otwiera to samo menu co kliknięcie wiersza prawym przyciskiem myszy: **Przypnij**, **Zmień nazwę**, **Tagi**, **Przenieś do folderu** i **Usuń**. Opcja **Przenieś do folderu** pojawia się dopiero wtedy, gdy zakładka ma co najmniej jeden folder. Na ekranie dotykowym otwiera to menu jako panel, taki sam jak po naciśnięciu i przytrzymaniu wiersza. Wiersze gałęzi i folderów też mają menu ⋯. W wąskim pasku bocznym ⋯ pojawia się po najechaniu kursorem na wiersz. Na komputerze najechanie kursorem na wiersz pokazuje też podgląd czatu.
 
 Przypięte czaty są na początku listy. Żeby przypiąć czat, kliknij jego ⋯ albo kliknij go prawym przyciskiem myszy (albo przesuń w lewo na ekranie dotykowym) i wybierz **Przypnij**.
 
@@ -25,7 +25,7 @@ Zanim zaczniesz: dodaj co najmniej jedno konto w **Connections** (Połączenia).
 
 Marinara tworzy czat i otwiera jego stronę konfiguracji w nowej karcie: jedną stronę z głównymi wyborami i przyciskiem **Więcej opcji** dla pozostałych. Zobacz [Tryb Conversation: pierwsze kroki](../conversation/getting-started.md), [Tryb Roleplay: pierwsze kroki](../roleplay/getting-started.md) i [Tryb Game Mode: pierwsze kroki](../game/getting-started.md). Dopóki nie ukończysz konfiguracji, czat nie pojawia się na liście. Jeśli opuścisz konfigurację i wybierzesz zachowanie czatu, pojawi się on jako **Konfiguracja nieukończona**, żeby można było do niego wrócić. Czat startuje z nazwą **Nowa rozmowa**, **Nowe odgrywanie roli** albo **Nowa gra**. Po wybraniu postaci przyjmuje ich imiona, na przykład **Luna** lub **Luna, Sam**, niezależnie od tego, czy zaczynasz z ekranu głównego, listy czatów czy strony postaci. Jeśli inny czat ma już tę nazwę, nowy dostaje numer: **Luna (2)**, **Luna (3)**. Tryb nie jest częścią nazwy, bo każda lista pokazuje go obok nazwy. Jeśli dla trybu Conversation lub Roleplay zapisano domyślną konfigurację czatu oznaczoną gwiazdką, Marinara stosuje ją do nowego czatu. Zobacz [Konfiguracje czatu](settings-profiles.md).
 
-Jeśli to nie zadziałało: gdy nie ma zapisanego konta, zamiast czatu otwiera się okno **Add account** (dodanie konta). Wybierz usługę, kliknij **Connect** (połącz), a potem wybierz model. Pełny opis krok po kroku znajdziesz w przewodniku [Łączenie z dostawcą AI](../connections/connecting-to-a-provider.md).
+Jeśli to nie zadziałało: gdy nie ma zapisanego konta, zamiast czatu otwiera się okno **Nowe połączenie**. Wybierz usługę, kliknij **Connect** (połącz), a potem wybierz model. Pełny opis krok po kroku znajdziesz w przewodniku [Łączenie z dostawcą AI](../connections/connecting-to-a-provider.md).
 
 ## Importowanie czatu
 
@@ -54,7 +54,7 @@ Jak otworzyć ten panel, opisuje [Panel **Ustawienia czatu** – przegląd](chat
 1. Kliknij ⋯ w wierszu czatu albo kliknij wiersz prawym przyciskiem myszy i wybierz **Usuń**. Na ekranie dotykowym możesz też przesunąć wiersz w lewo albo nacisnąć i przytrzymać go, a potem dotknąć **Usuń**.
 2. W oknie **Delete Chat** (usunięcie czatu) kliknij **Delete** (usuń).
 
-Czat od razu znika z listy, a na kilka sekund pojawia się komunikat **Usunięto** z przyciskiem **Cofnij**. **Cofnij** przywraca czat do poprzedniego stanu (i otwiera go ponownie, jeśli był otwarty). Po zamknięciu komunikatu usunięcie jest nieodwracalne. Zatrzymuje też odpowiedź, która wciąż się pisze w tym czacie. Żeby usunąć wiele czatów naraz, zobacz [Zaznaczanie wielu czatów](#selecting-multiple-chats); usunięcie kilku czatów ma jeden przycisk **Cofnij** dla wszystkich.
+Czat od razu znika z listy, a na kilka sekund pojawia się komunikat **Przeniesiono … do sekcji Ostatnio usunięte** z przyciskiem **Cofnij**. **Cofnij** przywraca czat do poprzedniego stanu (i otwiera go ponownie, jeśli był otwarty). Po zamknięciu komunikatu nadal możesz odzyskać czat przez 30 dni: zobacz [Ostatnio usunięte](#recently-deleted). Usunięcie zatrzymuje też odpowiedź, która wciąż się pisze w tym czacie. Żeby usunąć wiele czatów naraz, zobacz [Zaznaczanie wielu czatów](#selecting-multiple-chats); usunięcie kilku czatów ma jeden przycisk **Cofnij** dla wszystkich.
 
 Jeśli czat ma kilka gałęzi, okno podaje ich liczbę i daje dwie możliwości:
 
@@ -64,6 +64,13 @@ Jeśli czat ma kilka gałęzi, okno podaje ich liczbę i daje dwie możliwości:
 Jak zarządzać gałęziami bez usuwania czatu, opisuje [Gałęzie czatu](branches.md).
 
 O tych oknach decyduje ustawienie całej aplikacji **Confirm before deleting** (potwierdzanie przed usunięciem). Domyślnie jest włączone. Znajdziesz je w **Ustawienia → Ogólne → Potwierdzenia i pomoc**.
+
+### Ostatnio usunięte
+
+Usunięte czaty czekają w sekcji **Ostatnio usunięte** przez 30 dni, a potem są trwale usuwane. Żeby ją otworzyć, kliknij **Ostatnio usunięte** (pudełko ze strzałką) u góry listy czatów. Na telefonie ta opcja znajduje się w menu **⋯** obok **Nowy**. Możesz ją też otworzyć przez **Ustawienia → Dane → Kopie zapasowe i przywracanie → Usunięte czaty → Otwórz Ostatnio usunięte**.
+
+- **Przywróć** w wierszu przywraca dany czat na listę. **Usuń teraz** trwale usuwa ten jeden czat.
+- **Opróżnij kosz** trwale usuwa wszystkie znajdujące się w nim czaty. Nie da się tego cofnąć.
 
 ## Foldery czatów
 
@@ -75,7 +82,9 @@ Foldery grupują czaty w obrębie jednej zakładki trybu.
 | Cel | Co zrobić |
 | --- | --- |
 | Zmiana nazwy folderu | Wybierz **Zmień nazwę** w menu ⋯ wiersza folderu (albo kliknij wiersz folderu prawym przyciskiem myszy), kliknij go dwukrotnie albo dotknij dwukrotnie, albo ustaw na nim fokus i naciśnij <kbd>F2</kbd>. Pusta nazwa jest ignorowana. |
-| Usunięcie folderu | Wybierz **Usuń folder** w menu ⋯ wiersza folderu albo kliknij wiersz folderu prawym przyciskiem myszy. Gdy folder zawiera czaty, pojawia się okno **Delete Folder** (usunięcie folderu). Czaty przechodzą na poziom główny i nie są usuwane. |
+| Usunięcie folderu | Wybierz **Usuń folder** w menu ⋯ wiersza folderu albo kliknij wiersz folderu prawym przyciskiem myszy. Gdy folder zawiera czaty, pojawia się okno **Delete Folder** (usunięcie folderu). Czaty przechodzą do folderu nadrzędnego lub na poziom główny i nie są usuwane. |
+| Utworzenie folderu wewnątrz folderu | Wybierz **Nowy podfolder** w menu ⋯ wiersza folderu. Foldery można zagnieżdżać do sześciu poziomów: zobacz [Foldery wewnątrz folderów](../characters/library-organization.md#folders-inside-folders). |
+| Przeniesienie folderu do innego | Wybierz **Przenieś folder** w menu ⋯ wiersza folderu i wskaż miejsce docelowe albo przeciągnij go na nazwę drugiego folderu. |
 | Zmiana kolejności folderów | Przeciągnij folder w górę lub w dół. Menu sortowania przełącza się na **Custom** (własna). |
 | Przeniesienie czatu do folderu | Kliknij ⋯ w wierszu czatu (albo kliknij wiersz prawym przyciskiem myszy) i wybierz **Przenieś do folderu**, a potem folder. Możesz też przeciągnąć wiersz na folder. Na ekranie dotykowym przytrzymaj czat, dotknij **Przenieś do folderu** i wybierz folder. |
 | Wyjęcie czatu z folderu | **Przenieś do folderu → Bez folderu** albo przeciągnij go na pusty obszar pod folderami. |
@@ -130,7 +139,7 @@ Lista początkowo pokazuje 40 czatów i dodaje kolejne 40, gdy przewiniesz ją p
 2. Kliknij każdy czat, który chcesz zaznaczyć. Zamiast się otwierać, wiersze pokazują pole wyboru.
 3. Użyj paska na dole, który pokazuje liczbę zaznaczonych czatów.
 
-**Eksportuj** pobiera zaznaczone czaty jako jeden plik `.zip` z plikami `.jsonl`. **Usuń** prosi o potwierdzenie w oknie **Usuń czaty**, a potem je usuwa i na kilka sekund pokazuje komunikat **Usunięto czaty: N** z przyciskiem **Cofnij**. **Cofnij** przywraca je wszystkie; po zamknięciu komunikatu usunięcie jest nieodwracalne. Kliknij ponownie przycisk ze znakiem zaznaczenia, żeby wyjść z trybu zaznaczania. Przełączenie zakładki też czyści zaznaczenie.
+**Eksportuj** pobiera zaznaczone czaty jako jeden plik `.zip` z plikami `.jsonl`. **Usuń** prosi o potwierdzenie w oknie **Usuń czaty**, a potem je usuwa i na kilka sekund pokazuje komunikat **Przeniesiono czaty do sekcji Ostatnio usunięte: N** z przyciskiem **Cofnij**. **Cofnij** przywraca je wszystkie; później przywróć je z sekcji [Ostatnio usunięte](#recently-deleted) w ciągu 30 dni. Kliknij ponownie przycisk ze znakiem zaznaczenia, żeby wyjść z trybu zaznaczania. Przełączenie zakładki też czyści zaznaczenie.
 
 ## Ostatnie czaty na ekranie startowym
 

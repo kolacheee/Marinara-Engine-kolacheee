@@ -60,7 +60,7 @@ El **About Me** de la tarjeta es el predeterminado en todas partes. Puedes defin
 
 ## Dejar que un personaje cambie su propio About Me
 
-Esta es una opción avanzada. Una herramienta llamada `update_about_me` permite que un personaje edite su propia biografía durante un chat. Está desactivada de forma predeterminada. Para usarla, abre **Chat settings → Function Calling**, activa **Permitir que el modelo use herramientas** y luego añade la herramienta `update_about_me`.
+Esta es una opción avanzada. Una herramienta llamada `update_about_me` permite que un personaje edite su propia biografía durante un chat. Está desactivada de forma predeterminada. Para usarla, abre **Ajustes del chat → Llamada a funciones**, activa **Permitir que el modelo use herramientas** y luego añade la herramienta `update_about_me`.
 
 El personaje elige una de dos opciones:
 

@@ -15,7 +15,7 @@ Marinara stosuje dwa limity przy każdym budowaniu promptu. Wpis zostaje pomini�
 
 1. Otwórz lorebook z **Biblioteka → Księgi wiedzy**.
 2. Kliknij **Ustawienia lorebooka** (zakładka **Przegląd** w klasycznym układzie).
-3. Ustaw pola **Budżet tokenów** i **Limit wpisów**, a potem kliknij **Zapisz**.
+3. W sekcji **Skanowanie** ustaw pola **Budżet tokenów** i **Limit wpisów**, a potem kliknij **Zapisz**.
 
 | Ustawienie | Domyślnie | Działanie |
 | --- | --- | --- |
@@ -44,10 +44,10 @@ Kiedy pasujących wpisów jest więcej, niż mieści limit, Marinara dodaje wpis
 
 Marinara dodaje każdy wpis, który jeszcze się mieści. Gdy któryś się nie mieści, Marinara go pomija i dalej sprawdza pozostałe, więc mniejszy wpis nadal może się zmieścić po pominięciu większego.
 
-## Podgląd pominiętych wpisów w Active Context
+## Podgląd pominiętych wpisów w sekcji Aktywny kontekst
 
 1. Otwórz **Ustawienia czatu**.
-2. Rozwiń sekcję **Active Context** (aktywny kontekst). Pokazuje ona wynik ostatniego skanowania lorebooków.
+2. Rozwiń sekcję **Aktywny kontekst**. Pokazuje ona wynik ostatniego skanowania lorebooków.
 
 Jeśli pominięto jakieś pasujące wpisy, na górze pojawia się komunikat "N matching lore entries were skipped by token budget." Wymienia on każdy limit, przez który pominięto wpisy, i podaje, gdzie go zmienić. Rozwiń go, żeby zobaczyć każdy pominięty wpis, jego lorebook, dopasowane słowa kluczowe, szacowany rozmiar i to, ile limitu było już zajęte. Powód jest jeden z poniższych.
 
@@ -60,19 +60,28 @@ Jeśli pominięto jakieś pasujące wpisy, na górze pojawia się komunikat "N m
 
 Wpis z pustą treścią albo z treścią, którą makra zamieniają w nic, nie trafia na tę listę. Jego makra nadal się wykonują, więc `{{setvar}}` w takim wpisie wciąż ustawia zmienną. Gdy oba limity mają wartość 0, pominięte wpisy może tu pokazać tylko limit lokalizacji.
 
-Jeśli duże lorebooki stale są pomijane, **Active Context** proponuje agentów **Knowledge Retrieval** lub **Knowledge Router**. Zobacz [Źródła wiedzy](../agents/knowledge-sources.md). Często radzą sobie z dużymi lorebookami lepiej niż wyższy limit.
+Jeśli duże lorebooki stale są pomijane, **Aktywny kontekst** proponuje agentów **Knowledge Retrieval** lub **Knowledge Router**. Zobacz [Źródła wiedzy](../agents/knowledge-sources.md). Często radzą sobie z dużymi lorebookami lepiej niż wyższy limit.
 
 ## Skanowanie rekurencyjne
 
 Normalnie Marinara szuka słów kluczowych tylko w twoich ostatnich wiadomościach. Przy włączonej opcji **Recursive** przegląda też treść wpisów, które właśnie się aktywowały, więc jeden wpis może wciągnąć powiązane wpisy.
 
-1. Otwórz lorebook i kliknij **Overview**.
-2. Włącz przełącznik **Recursive**. Domyślnie jest wyłączony.
-3. Ustaw pole **Max Depth** (maksymalna głębokość), jeśli chcesz zmienić zasięg łańcucha.
+1. Otwórz lorebook i kliknij **Ustawienia lorebooka** (na telefonie przycisk z suwakami u góry). W klasycznym układzie otwórz zakładkę **Przegląd**.
+2. W sekcji **Skanowanie** włącz przełącznik **Rekurencyjny**. Domyślnie jest wyłączony.
+3. Ustaw pole **Maksymalna głębokość**, jeśli chcesz zmienić zasięg łańcucha. Pojawia się po włączeniu opcji **Rekurencyjny**.
+4. Kliknij **Zapisz**.
 
-Pole **Max Depth** to liczba dodatkowych przebiegów skanowania. Domyślnie wynosi 3, a zakres to od 1 do 10. Wyższe wartości wyłapują więcej powiązanej wiedzy i wymagają więcej przetwarzania.
+Pole **Maksymalna głębokość** to liczba dodatkowych przebiegów skanowania. Domyślnie wynosi 3, a zakres to od 1 do 10. Wyższe wartości wyłapują więcej powiązanej wiedzy i wymagają więcej przetwarzania.
 
-Każdy wpis ma też własny przełącznik **Recursion** (rekurencja), domyślnie wyłączony, który decyduje, czy treść tego wpisu może wyzwalać kolejne wpisy. Zostaw go wyłączony, chyba że wpis ma prowadzić do kolejnych wpisów. Zobacz [Wpisy lorebooka: słowa kluczowe, pozycja i czas działania](entries.md).
+Każdy wpis ma też w swoim panelu trzy przełączniki w sekcji **Zachowanie**, które decydują o jego udziale:
+
+| Przełącznik | Domyślnie | Gdy jest włączony |
+| --- | --- | --- |
+| **Zapobiegaj rekursji** | Włączony dla nowego wpisu | Treść tego wpisu nie może wyzwalać innych wpisów. Wyłącz go we wpisach, które mają prowadzić do kolejnych. |
+| **Wyklucz z rekursji** | Wyłączony | Treść innych wpisów nie może aktywować tego wpisu; może to zrobić tylko czat. |
+| **Opóźnij do rekursji** | Wyłączony | Ten wpis aktywuje się tylko na podstawie treści innych wpisów, nigdy na podstawie samego czatu. |
+
+Tak więc przy włączonej opcji **Rekurencyjny** żaden wpis nie wyzwala kolejnych, dopóki nie wyłączysz **Zapobiegaj rekursji** w co najmniej jednym wpisie. Wpisy zaimportowane z aplikacji SillyTavern zachowują swoje ustawienia rekurencji. W klasycznym układzie każdy wpis ma zamiast tego jeden przełącznik **Rekurencja**, domyślnie wyłączony, który działa odwrotnie niż **Zapobiegaj rekursji**. Zobacz [Wpisy lorebooka: słowa kluczowe, pozycja i czas działania](entries.md#groups-filters-and-other-options).
 
 Rekurencja nie omija limitów. Wpisy znalezione w przebiegu rekurencyjnym liczą się do pól **Token Budget** i **Entry Limit** oraz do pola **Budżet tokenów lorebooków** czatu.
 

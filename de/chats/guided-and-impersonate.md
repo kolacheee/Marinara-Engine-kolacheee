@@ -25,13 +25,15 @@ Du kannst auch `/narrator`, `/narrate` oder `/nar` statt `/guided` tippen. In ei
 
 Dabei dient der Text in deinem Nachrichtenfeld einmalig als Vorgabe für eine Neugenerierung.
 
-1. Öffne **Settings → Chatting → Editing & Swipes** (Einstellungen → Chatten → Bearbeiten & Swipes) und schalte **Guide swipes/regens with chat input** (Swipes und Neugenerierungen mit der Chat-Eingabe lenken) ein. Standardmäßig ist die Einstellung aus.
+1. Öffne **Einstellungen → Chatten → Bearbeiten & Swipes** und schalte **Guide swipes/regens with chat input** (Swipes und Neugenerierungen mit der Chat-Eingabe lenken) ein. Standardmäßig ist die Einstellung aus.
 2. Tipp in einem Chat eine Vorgabe ins Nachrichtenfeld, aber schick sie nicht ab.
 3. Klick an der KI-Nachricht auf **Regenerate** (neu generieren). Steht Text im Feld, heißt die Schaltfläche **Regenerate (guided)**.
 
-Deine Vorgabe bleibt danach im Feld stehen, sodass du sie anpassen und noch einmal neu generieren kannst. Soll das Feld stattdessen geleert werden, schalte **Keep guidance after regenerating** (Vorgabe nach dem Neugenerieren behalten) unter **Settings → Chatting → Message Box** aus.
+Deine Vorgabe bleibt danach im Feld stehen, sodass du sie anpassen und noch einmal neu generieren kannst. Soll das Feld stattdessen geleert werden, schalte **Keep guidance after regenerating** (Vorgabe nach dem Neugenerieren behalten) unter **Einstellungen → Chatten → Nachrichtenbox** aus.
 
 Wenn es nicht funktioniert hat: Die Schaltfläche muss **Regenerate (guided)** heißen. Steht dort nur **Regenerate**, ist die Einstellung aus oder das Feld leer.
+
+Die Nachricht merkt sich die Vorgabe. Ein späteres **Neu generieren** mit leerem Feld verwendet sie erneut, sodass jeder neue Swipe derselben Vorgabe folgt. Um wieder Swipes ohne Vorgabe zu erhalten, entferne sie wie unter [Gespeicherte Vorgaben entfernen](#remove-stored-guidance) beschrieben. Das Leeren des Nachrichtenfelds entfernt sie nicht.
 
 ## Stored guidance nachlesen
 
@@ -41,6 +43,13 @@ Marinara speichert die Vorgabe, die eine Antwort geprägt hat.
 2. Ein Fenster mit dem Titel **Stored guidance** zeigt die Vorgabe.
 
 Das Fenster kennzeichnet, woher die Vorgabe stammt: **/guided**, **Guided regenerate** oder **Game start** (Einrichtung des Game Mode). Bei Vorgaben aus `/guided` und aus dem geführten Neugenerieren kopiert **Copy /guided** (als /guided kopieren) einen fertigen `/guided`-Befehl, den du in einen anderen Chat einfügen kannst.
+
+## Gespeicherte Vorgaben entfernen
+
+1. Klick an der KI-Nachricht auf das Symbol **Gespeicherte Anweisungen** (eine Schriftrolle).
+2. Klick auf **Anweisungen entfernen**.
+
+Das Fenster schließt sich. Bei einer geführt neu generierten Antwort oder einer `/guided`-Antwort verschwindet auch das Schriftrollensymbol. Die angezeigte Antwort behält ihren Text. Das nächste **Neu generieren** schreibt einen neuen Swipe ohne die Vorgabe. Andere Swipes der Nachricht behalten ihre eigenen Vorgaben. Eine Vorgabe aus **Spielstart** lässt sich nicht entfernen, weil sie aus der Einrichtung des Game Mode stammt.
 
 ## Deine Antwort mit Impersonate schreiben
 
@@ -85,7 +94,7 @@ Für eine einmalige Auswahl, ohne die Einstellung zu ändern:
 | `/impersonate_draft` | Schreibt einen Entwurf. Auch `/impd` und `/imp_draft`. |
 | `/impersonate_post` | Postet die Nachricht. Auch `/impp` und `/imp_post`. |
 
-Mit eingeschaltetem **Schnell-Antworten** bietet das Menü neben **Senden** ebenfalls beides: **Verkörpern** folgt der Einstellung, die zweite Aktion macht das jeweils andere. Ein Entwurf kann mit leerem Feld beginnen; dann entscheidet das Modell, was du sagst.
+Das Menü **Schnell-Antworten** neben **Senden** bietet ebenfalls beides: **Verkörpern** folgt der Einstellung, die zweite Aktion macht das jeweils andere. Ein Entwurf kann mit leerem Feld beginnen; dann entscheidet das Modell, was du sagst.
 
 Sind **Handlungsoptionen als Anweisung verwenden** und **Ergebnis senden an** unter **Nachrichtenentwurf** gewählt, schreibt ein Klick auf eine CYOA-Option einen Entwurf mit dieser Option als Vorgabe. Die Optionen bleiben sichtbar, bis du sendest.
 
@@ -101,7 +110,7 @@ Diese Einstellungen gelten für jedes `/impersonate` in all deinen Chats, in jed
 | **Connection** (Verbindung) | Das Modell für Impersonate-Antworten, etwa ein günstigeres oder schnelleres. Standard: **Use chat default**. Du kannst auch **Random** (Zufall) wählen. Siehe [Verbindung zu einem KI-Anbieter herstellen](../connections/connecting-to-a-provider.md). |
 | **Agenten für diese Antwort überspringen** | Überspringt während Impersonate die Agenten (Tracker, Lorebook-Router und ähnliche Helfer). Das hält Impersonate schnell und verhindert Änderungen am Weltzustand. Standardmäßig aus. Ein Entwurf überspringt sie immer. Siehe [Agenten](../agents/agents-overview.md). |
 | **Öffentliche Zusammenfassungen senden** | In Roleplay-Chats erscheint ein Charakter mit ausgefülltem Feld **Öffentliche Zusammenfassung** im Impersonate-Prompt nur mit seinem Namen und öffentlicher Zusammenfassung, damit deine Antwort nur berücksichtigt, was du wissen könntest. Das ersetzt alles andere, was seine Karte sendet: Beschreibung, Persönlichkeit, Hintergrundgeschichte, Aussehen, Szenario, System-Prompt, Beispieldialog, RPG-Attribute, Anweisungen nach dem Verlauf und Tiefen-Prompt. Ein Charakter mit leerer öffentlicher Zusammenfassung behält seine vollständige Karte. Makros, die du in ein Impersonate-Preset oder eine Prompt-Vorlage setzt, etwa `{{description}}`, senden weiterhin das, was sie benennen. **Neu generieren** behält die Einstellung bei, mit der die Nachricht geschrieben wurde. Standardmäßig aus. Siehe [Tab „Card“](../characters/creating-and-editing-characters.md#card). |
-| **Handlungsoptionen als Anweisung verwenden** | Ein Klick auf eine CYOA-Option (choose your own adventure, „wähle dein eigenes Abenteuer“) dient als Impersonate-Vorgabe, statt sie zu posten. Standardmäßig aus. Ist **Add CYOA choices to the message box instead of sending them** (CYOA-Auswahlmöglichkeiten ins Nachrichtenfeld einfügen, statt sie abzuschicken) unter **Settings → Chatting → Message Box** an, fügt ein Klick nur den Text in dein Nachrichtenfeld ein, und diese Einstellung hat keine Wirkung. |
+| **Handlungsoptionen als Anweisung verwenden** | Ein Klick auf eine CYOA-Option (choose your own adventure, „wähle dein eigenes Abenteuer“) dient als Impersonate-Vorgabe, statt sie zu posten. Standardmäßig aus. Ist **Add CYOA choices to the message box instead of sending them** (CYOA-Auswahlmöglichkeiten ins Nachrichtenfeld einfügen, statt sie abzuschicken) unter **Einstellungen → Chatten → Nachrichtenbox** an, fügt ein Klick nur den Text in dein Nachrichtenfeld ein, und diese Einstellung hat keine Wirkung. |
 
 ### Einen Prompt für einen Chat festlegen
 
@@ -118,9 +127,10 @@ Um zum Standard zurückzukehren, tipp `/impersonate_prompt reset`. Der Alias ist
 
 Quick replies ergänzen **Send** um Alternativen mit einem Klick, sodass du keinen Slash-Befehl tippen musst.
 
-1. Öffne **Settings → Chatting → Message Box**.
-2. Schalte **Quick replies** ein. Standardmäßig ist es aus.
-3. Klapp es auf, um zu wählen, welche Aktionen erscheinen. Sobald es an ist, sind alle drei Aktionen standardmäßig an.
+Schnellantworten sind standardmäßig mit allen drei Aktionen eingeschaltet. So änderst du sie:
+
+1. Öffne **Einstellungen → Chatten → Nachrichtenbox**.
+2. Schalte **Schnell-Antworten** aus, um die Schaltfläche auszublenden, oder klapp den Bereich auf, um zu wählen, welche Aktionen erscheinen.
 
 | Aktion | Funktion |
 | --- | --- |

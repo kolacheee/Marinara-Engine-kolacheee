@@ -32,7 +32,7 @@ linear-gradient(90deg, #f59e0b, #ef4444)
 
 **Other names** (weitere Namen) – Spitznamen, vollständige Namen oder Titel wie `Clark Kent, Kal-El, Mr. Kent` – stehen im Tab **Metadata** unter **Name**. In Roleplay-Chats erhalten sie in Nachrichten wie der Hauptname die Namensfarbe. Schalte das pro Chat ein: mit **Charakternamen im Text einfärben** unter **Chat-Einstellungen → Charaktere** und mit **Persona-Namen im Text einfärben** unter **Chat-Einstellungen → Persona**.
 
-Die Transparenz änderst du unter **Settings → Roleplay → Roleplay Messages → Roleplay Messages Background Opacity** (Einstellungen → Roleplay → Roleplay-Nachrichten → Hintergrunddeckkraft der Roleplay-Nachrichten).
+Die Transparenz änderst du unter **Einstellungen → Roleplay → Roleplay-Nachrichten → Hintergrunddeckkraft der Roleplay-Nachrichten**.
 
 Der Schieberegler skaliert die Transparenz, die in der Farbe der Nachrichtenbox deines Charakters und deiner Persona gespeichert ist: Eine Farbe mit eigenem Alpha, etwa `rgba(255, 255, 255, 0.25)` oder `#FFFFFF40`, zeigt sich in diesem Alpha, multipliziert mit dem eingestellten Wert des Schiebereglers. Deine gespeicherten Farbwerte bleiben, wie sie sind. Namens- und Dialogfarben sind davon nicht betroffen.
 

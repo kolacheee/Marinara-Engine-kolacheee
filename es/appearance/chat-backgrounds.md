@@ -1,14 +1,14 @@
 # Biblioteca de fondos
 
-La biblioteca de fondos contiene todas las imágenes que pueden aparecer detrás de un chat: las que subes, las que Illustrator pinta para ti y el arte que viene con Marinara. Esta guía explica cómo elegir una imagen para un chat, importar, etiquetar, usar carpetas, establecer el fondo de Roleplay predeterminado y usar **Background Blur** (Desenfoque del fondo).
+La biblioteca de fondos contiene todas las imágenes que pueden aparecer detrás de un chat: las que subes, las que Illustrator pinta para ti y el arte que viene con Marinara. Esta guía explica cómo elegir una imagen para un chat, importar, etiquetar, usar carpetas, establecer el fondo de Roleplay predeterminado y usar **Desenfoque del fondo**.
 
 Para los fondos que cambian con la historia (el agente Background, los lugares fijados y las imágenes que siguen a un personaje), consulta [Fondos que siguen la historia](../roleplay/backgrounds.md). Para las imágenes que pinta Illustrator, incluidas las versiones con lluvia y nieve, consulta [Fondos creados por Illustrator](../media/scene-backgrounds.md).
 
-Un fondo de chat se muestra en todos los modos de chat. En los chats de Conversation, el degradado de **Conversation Background** (Fondo de Conversation) se mantiene sobre la imagen, y **Conversation background image opacity** (Opacidad de la imagen de fondo de Conversation) fija con qué intensidad se ve. Consulta [Configuración de apariencia](appearance-settings.md).
+Un fondo de chat se muestra en todos los modos de chat. En los chats de Conversation, el degradado de **Fondo de Conversation** se mantiene sobre la imagen, y **Conversation background image opacity** (Opacidad de la imagen de fondo de Conversation) fija con qué intensidad se ve. Consulta [Configuración de apariencia](appearance-settings.md).
 
 ## Dónde encontrarla
 
-Abre **Settings → Appearance** (Configuración → Apariencia) y busca la sección **Backgrounds** (Fondos). Tiene el selector **Chat Background** (Fondo del chat), el control deslizante **Background Blur** y los controles **Conversation background image opacity** y **Chat List Backgrounds** (Fondos en la lista de chats).
+Abre **Settings → Appearance** (Configuración → Apariencia) y busca la sección **Backgrounds** (Fondos). Tiene el selector **Chat Background** (Fondo del chat), el control deslizante **Desenfoque del fondo** y los controles **Conversation background image opacity** y **Fondos en la lista de chats**.
 
 El selector muestra una vista previa del fondo actual, o **Default background** (Fondo predeterminado) cuando no hay ninguno elegido. Debajo, hasta tres fondos **Recent** (Recientes) están a un toque. **Browse library** (Explorar la biblioteca) abre la ventana **Background Library** (Biblioteca de fondos). En un chat, **Ajustes del chat → Fondo** abre la misma biblioteca para ese chat.
 
@@ -112,9 +112,9 @@ La miniatura muestra una etiqueta **Default** (Predeterminado). Para deshacerlo,
 
 ## Background Blur
 
-**Background Blur** suaviza el fondo detrás del chat para que el texto sea más fácil de leer. Se aplica a los fondos de todos los modos de chat.
+**Desenfoque del fondo** suaviza el fondo detrás del chat para que el texto sea más fácil de leer. Se aplica a los fondos de todos los modos de chat.
 
-1. En la sección **Backgrounds**, busca el control deslizante **Background Blur**.
+1. En la sección **Backgrounds**, busca el control deslizante **Desenfoque del fondo**.
 2. Arrástralo de 0 a 24. Un valor más alto significa más desenfoque.
 
 En 0 se lee **Off** y los fondos se mantienen nítidos. El predeterminado es 0.
@@ -125,7 +125,7 @@ En 0 se lee **Off** y los fondos se mantienen nítidos. El predeterminado es 0.
 | --- | --- |
 | El **Chat Background** de un chat | Con ese chat en el servidor. Sigue al chat en cualquier dispositivo. |
 | Las carpetas y sus asignaciones | En el servidor, con la biblioteca. |
-| El fondo de Roleplay predeterminado y **Background Blur** | Por dispositivo. No se sincronizan entre navegadores ni dispositivos. |
+| El fondo de Roleplay predeterminado y **Desenfoque del fondo** | Por dispositivo. No se sincronizan entre navegadores ni dispositivos. |
 
 Para el modelo de sincronización completo, consulta [Configuración de apariencia](appearance-settings.md).
 

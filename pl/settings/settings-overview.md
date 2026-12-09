@@ -8,7 +8,7 @@ Otwórz **Biblioteka → Ustawienia**: kliknij **Biblioteka** w prawym górnym r
 
 Pole **Szukaj we wszystkich ustawieniach** na górze strony znajduje ustawienie po nazwie. Wpisz słowo, na przykład `delete`, `streaming` lub `quotes`, a aplikacja przeskoczy do pasującej sekcji. Każde wpisane słowo musi pasować, w dowolnej kolejności. Dopasowuje nazwy w języku interfejsu i po angielsku. Gdy nic nie pasuje, informuje o tym. Dla słów takich jak `temperature`, `max tokens` lub `stop` pod wynikami podaje, gdzie je znaleźć: ustawia się je osobno dla czatu w **Ustawienia czatu → Parametry zaawansowane** i osobno dla połączenia.
 
-Ustawienia mają dziesięć zakładek. Na tablecie bez klawiatury jest ich dziewięć: nie ma zakładki **Skróty**, a **Gesty dotykowe** znajdują się na końcu **Ogólne**. Pod zakładkami jest rząd przycisków, które przenoszą do poszczególnych sekcji otwartej zakładki. Na komputerze sekcje są w dwóch kolumnach, czytanych od góry do dołu najpierw po lewej, a potem po prawej. Sekcja nigdy nie jest dzielona między kolumny. Na bardzo szerokim ekranie (od około 2560 pikseli, mierzonych na samej stronie, więc każda strona widoku podzielonego liczy się osobno) kolumny zachowują czytelną szerokość, a od około 3440 pikseli dołącza trzecia kolumna.
+Ustawienia mają dziesięć zakładek. Na tablecie bez klawiatury jest ich dziewięć: nie ma zakładki **Skróty**, a **Gesty dotykowe** znajdują się na końcu **Ogólne**. Pod zakładkami jest rząd przycisków, które przenoszą do poszczególnych sekcji otwartej zakładki. Na komputerze sekcje są w dwóch kolumnach, czytanych od góry do dołu najpierw po lewej, a potem po prawej. Sekcja nigdy nie jest dzielona między kolumny. Na bardzo szerokim ekranie (od około 2560 pikseli, mierzonych na samej stronie, więc każda strona widoku podzielonego liczy się osobno) kolumny zachowują czytelną szerokość, a od około 3440 pikseli dołącza trzecia kolumna. Ustawienia są wtedy wyśrodkowane na stronie, z miejscem na Podgląd na żywo (poniżej) w każdej zakładce, więc tytuł i zakładki pozostają na miejscu podczas przełączania zakładek.
 
 **Podgląd na żywo (bardzo szerokie ekrany).** W zakładkach **Wygląd**, **Czatowanie**, **Conversation** i **Roleplay** obok kolumn znajduje się panel **Podgląd na żywo**: ostatni czat danego rodzaju, wyświetlany z bieżącymi ustawieniami, więc zmianę widać od razu. U góry wybierz **Roleplay** lub **Conversation**. Jeśli nie ma jeszcze czatu, zobaczysz krótki przykład. W podglądzie nie można niczego wysyłać ani edytować. **Ukryj panel** chowa go na wszystkich używanych urządzeniach; **Pokaż panel** obok pola wyszukiwania przywraca go. Poniżej tej szerokości lub przy podzielonej stronie panelu nie ma, a Ustawienia wyglądają tak jak dotąd. W tych przewodnikach ścieżka taka jak **Ustawienia → Czatowanie → Pole wiadomości** oznacza zakładkę **Czatowanie** i sekcję **Pole wiadomości**.
 
@@ -46,7 +46,7 @@ Ustawienia mają dziesięć zakładek. Na tablecie bez klawiatury jest ich dziew
 | **Conversation** | **Układ Conversation**, **Tło Conversation** |
 | **Roleplay** | **Panel trackerów**, **Wiadomości Roleplay**, **Awatary**, **Visual Novel** |
 | **Game** | **Tekst gry**, **Grafika gry**, **Zasoby gry**. Zobacz [Zasoby gry](../game/game-assets.md). |
-| **Multimedia** | **Domyślne ustawienia generowania**, **Generowanie obrazów**, **Generowanie wideo**, **Nadpisania promptów**. Dopóki nie zainstalujesz agenta Illustrator, ta zakładka oferuje tylko jego pobranie. Zobacz [Profile stylu obrazów](../media/style-profiles.md) i [Nadpisania promptów](../prompts/prompt-overrides.md). |
+| **Multimedia** | **Domyślne ustawienia generowania**, **Generowanie obrazów**, **Generowanie wideo**, **Nadpisania promptów**. Rozmiary obrazów (kanwy), style i szablony promptów obrazów są w **Biblioteka → Konfiguracje czatu → Ustawienia obrazów**; sekcja **Generowanie obrazów** tutaj pokazuje bieżące ustawienia i otwiera tę stronę. Dopóki nie zainstalujesz agenta Illustrator, ta zakładka oferuje tylko jego pobranie. Zobacz [Profile stylu obrazów](../media/style-profiles.md) i [Nadpisania promptów](../prompts/prompt-overrides.md). |
 | **Dane** | **Import z SillyTavern**, **Kopie zapasowe i przywracanie**, **Eksport czatów**, **Czyszczenie danych**, **Usuń dane**. Zobacz [Kopia zapasowa i przywracanie danych aplikacji Marinara](../data/backup-and-restore.md) i [Czyszczenie i resetowanie danych](../data/clearing-data.md). |
 | **Zaawansowane** | **Aktualizacje**, **Serwer**, **Limity czasu i ponawianie**, **Własne parametry żądań**, **Księgi wiedzy**, **Bezpieczeństwo**, **Dostęp**, **Multiplayer**, **Rozwiązywanie problemów**. Zobacz [Zakładka Advanced](#the-advanced-tab). |
 
@@ -81,11 +81,11 @@ Po wyłączeniu opcji **Nowy układ** w **Ustawienia → Wygląd → Motyw** ust
 | Ustawienie | Co robi |
 | --- | --- |
 | **Language** (język) | Ustawia język interfejsu. Nie zmienia promptów modelu ani treści czatów. Tekst, który nie został jeszcze przetłumaczony, pokazuje się po angielsku. Arabski używa układu od prawej do lewej. Domyślnie: English. |
-| **Documentation Language** (język dokumentacji) | Ustawia język wbudowanych przewodników. Zobacz niżej. Domyślnie: English. |
+| **Język dokumentacji** (język dokumentacji) | Ustawia język wbudowanych przewodników. Zobacz niżej. Domyślnie: English. |
 
 Języki interfejsu to arabski, chiński uproszczony, angielski, francuski, niemiecki, hindi, japoński, koreański, polski, portugalski brazylijski, rosyjski i hiszpański. Aby ulepszyć tłumaczenie albo dodać język, zobacz [Lokalizacja interfejsu](../development/localization.md).
 
-W przypadku **Documentation Language** angielski jest wbudowany. Wybierz inny język i kliknij **Download & Replace** (pobierz i zastąp). Aplikacja pobiera ten pakiet językowy jeden raz i usuwa poprzedni, więc przechowuje jeden pobrany język. Przewodniki, które nie zostały jeszcze przetłumaczone, otwierają się po angielsku z małą plakietką `EN`. Wyszukiwanie w dokumentacji działa w aktywnym języku. Twój wybór przetrwa aktualizacje, a pakiet odświeża się po aktualizacji, jeśli zmieniły się jego tłumaczenia. Jeśli pobrane przewodniki znikną lub przestaną działać, pojawia się przycisk **Fix documentation** (napraw dokumentację). Pobiera on pakiet ponownie albo przywraca przewodniki po angielsku, jeśli nie da się połączyć ze źródłem pobierania.
+W przypadku **Język dokumentacji** angielski jest wbudowany. Wybierz inny język i kliknij **Download & Replace** (pobierz i zastąp). Aplikacja pobiera ten pakiet językowy jeden raz i usuwa poprzedni, więc przechowuje jeden pobrany język. Przewodniki, które nie zostały jeszcze przetłumaczone, otwierają się po angielsku z małą plakietką `EN`. Wyszukiwanie w dokumentacji działa w aktywnym języku. Twój wybór przetrwa aktualizacje, a pakiet odświeża się po aktualizacji, jeśli zmieniły się jego tłumaczenia. Jeśli pobrane przewodniki znikną lub przestaną działać, pojawia się przycisk **Fix documentation** (napraw dokumentację). Pobiera on pakiet ponownie albo przywraca przewodniki po angielsku, jeśli nie da się połączyć ze źródłem pobierania.
 
 ### Potwierdzenia, pomoc i dodatki
 
@@ -109,7 +109,7 @@ Aplikacja odtwarza wbudowany sygnał powiadomień. Aby użyć własnego dźwięk
 
 Dźwięk odtwarza się na każdym urządzeniu połączonym z tym serwerem. Da się go odsłuchać, podmienić albo usunąć. Jeśli nie da się odczytać pliku, aplikacja odtwarza wbudowany sygnał. Plik wchodzi w skład kopii zapasowych i eksportów profilu.
 
-**Powiadomienia w tle** obejmują wiadomości w trybie Conversation, które postacie wysyłają same. **Powiadomienia o ukończeniu generowania** obejmują odpowiedzi, które uruchamiasz samodzielnie w trybach Conversation, Roleplay i Game Mode. Oba działają, gdy aplikacja jest otwarta, ale nieaktywna. Nigdy nie pokazują treści wiadomości. Ustawienie **Położenie powiadomień** określa, gdzie pojawiają się komunikaty błędów i inne powiadomienia, zarówno na komputerach, jak i tabletach oraz telefonach. **Na górze** (domyślnie) pokazuje je u góry na środku, tuż pod górnym paskiem oraz nagłówkiem strony, paskiem narzędzi lub przyciskami czatu poniżej niego, aby nie zasłaniać tych kontrolek. **Na dole** pokazuje je w prawym dolnym rogu na komputerze lub tablecie trzymanym poziomo, nad polem wiadomości, gdy róg wypada nad czatem, oraz wzdłuż dolnej krawędzi na telefonie lub tablecie trzymanym pionowo.
+**Powiadomienia w tle** obejmują wiadomości w trybie Conversation, które postacie wysyłają same. **Powiadomienia o ukończeniu generowania** obejmują odpowiedzi, które uruchamiasz samodzielnie w trybach Conversation, Roleplay i Game Mode. Oba działają, gdy aplikacja jest otwarta, ale nieaktywna. Nigdy nie pokazują treści wiadomości. Ustawienie **Położenie powiadomień** określa, gdzie pojawiają się komunikaty błędów i inne powiadomienia, zarówno na komputerach, jak i tabletach oraz telefonach. **Na dole** (domyślnie) pokazuje je w prawym dolnym rogu na komputerze lub tablecie trzymanym poziomo oraz wzdłuż dolnej krawędzi na telefonie lub tablecie trzymanym pionowo, zawsze nad polem wiadomości i przyciskami okna. **Na górze** pokazuje je u góry na środku, tuż pod górnym paskiem oraz nagłówkiem strony, paskiem narzędzi lub przyciskami czatu poniżej niego, aby nie zasłaniać tych kontrolek. Gdy przejdziesz na inną stronę, powiadomienia dotyczące poprzedniej strony znikają.
 
 #### Powiadomienia po zamknięciu Marinara
 
@@ -194,7 +194,7 @@ Te przełączniki leżą w **Ustawienia → Czatowanie → Informacje o wiadomo�
 
 | Przełącznik | Co robi |
 | --- | --- |
-| **Pokazuj czas wysłania wiadomości** | Wiadomości w trybie Roleplay zawsze pokazują godzinę, a jeśli są z innego dnia, także datę. Po włączeniu każda wiadomość pokazuje też datę. Przytrzymaj wskaźnik na godzinie, aby zobaczyć pełną datę. |
+| **Pokazuj datę przy każdej wiadomości** | Wiadomości w trybie Roleplay zawsze pokazują godzinę, a jeśli są z innego dnia, także datę. Po włączeniu każda wiadomość pokazuje też datę. Przytrzymaj wskaźnik na godzinie, aby zobaczyć pełną datę. |
 | **Show model name on messages** (pokaż nazwę modelu przy wiadomościach) | Pokazuje, który model napisał każdą odpowiedź. |
 | **Show token usage on messages** (pokaż użycie tokenów przy wiadomościach) | Pokazuje liczbę tokenów promptu i odpowiedzi dla każdej wiadomości. |
 | **Show context usage** (pokaż użycie kontekstu) | Pokazuje, jak bardzo zapełnione było okno kontekstu przy ostatnim zmierzonym żądaniu, w przełącznikach połączeń i ustawieniach czatu Game. |
@@ -206,7 +206,7 @@ Opcje **Dołączaj rozumowanie do eksportu** i **Dołączaj prywatne notatki do 
 ## Zakładka Skróty
 
 - **Skróty klawiszowe** zawiera wszystkie klawisze, na które reaguje aplikacja Marinara, pogrupowane według miejsca działania, z opcją **Przeczytaj poradnik**. Naciśnij <kbd>?</kbd>, gdy nie piszesz, aby otworzyć tę sekcję.
-- **Gesty dotykowe** zawiera przesunięcia i pociągnięcia na telefonach i tabletach oraz opcję **Gesty przesuwania na ekranach dotykowych** (domyślnie włączoną). Każdy gest ma też przycisk, który robi to samo.
+- **Gesty dotykowe** zawiera przesunięcia i pociągnięcia na telefonach i tabletach oraz opcję **Gesty przesuwania na ekranach dotykowych** (domyślnie włączoną). Przytrzymaj wiadomość, aby otworzyć jej działania.
 
 Zobacz [Skróty klawiszowe i gesty dotykowe](../home/shortcuts-and-gestures.md) i [Gesty dotykowe](../chats/messages.md#touch-gestures).
 
@@ -246,6 +246,7 @@ Ustawienie z oznaczeniem **Tylko na tym urządzeniu** obok nazwy jest zapisywane
 | **Szerokość paska bocznego na komputerze** (ustawiana też przez przeciąganie krawędzi paska bocznego) | **Ustawienia → Wygląd → Układ** |
 | **Nowy układ**, **Pulsowanie akcentu**, **Tryb RGB**                  | **Ustawienia → Wygląd → Motyw**                |
 | **Ograniczone efekty renderowania**                                  | **Ustawienia → Wygląd → Efekty**               |
+| **Awatary w trybie Roleplay** (styl awatara), **Skala awatarów wiadomości** | **Ustawienia → Wygląd → Awatary** |
 | **Wysyłaj klawiszem Enter**                                          | **Ustawienia → Czatowanie → Pole wiadomości**  |
 | **Gesty przesuwania na ekranach dotykowych**                          | **Ustawienia → Skróty**                        |
 | **Tryb debugowania**, **Pokazuj czasy dotknięć**                      | **Ustawienia → Zaawansowane → Rozwiązywanie problemów** |

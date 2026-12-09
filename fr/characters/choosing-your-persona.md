@@ -55,7 +55,7 @@ Dans un chat Roleplay ou Conversation, le sélecteur peut aussi proposer **Crée
 
 ## Incarner un personnage
 
-Pour utiliser une fiche de personnage comme identité, active **Show characters in Persona pickers** (afficher les personnages dans les sélecteurs de persona) dans **Settings → Chatting → Message Box** (Paramètres → Chat → Zone de saisie). Les sélecteurs affichent alors un groupe **Play as a character** (incarner un personnage) qui liste tes personnages.
+Pour utiliser une fiche de personnage comme identité, active **Show characters in Persona pickers** (afficher les personnages dans les sélecteurs de persona) dans **Paramètres → En discussion → Zone de saisie**. Les sélecteurs affichent alors un groupe **Play as a character** (incarner un personnage) qui liste tes personnages.
 
 ## Guides associés
 

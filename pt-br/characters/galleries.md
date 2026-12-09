@@ -44,6 +44,7 @@ Antes de começar: adicione uma conexão de geração de imagens.
 
 1. Abra **Imagens → Galeria** e clique em **Criar com IA**.
 2. Escolha um **Tipo** e edite o prompt se quiser outro visual ou lugar.
+   A linha **Estilo** abaixo do modelo de imagem mostra o estilo de arte que a imagem terá. Selecione **Alterar** para usar outro estilo só nesta imagem. Veja [Estilo para uma imagem](../media/style-profiles.md#style-for-one-picture).
 3. Para uma folha de stickers ou emojis, liste os nomes em **Figurinhas a desenhar** ou **Emojis a desenhar**, separados por vírgulas. Cabem até 16 em uma folha.
 4. Clique em **Gerar**.
 5. Clique em **Salvar como plano de fundo**, **Salvar figurinhas** ou **Salvar emojis**, ou em **Salvar como ficha de personagem**.

@@ -10,22 +10,22 @@
 
 ## 테마 위치
 
-**Library → Settings → Appearance**(라이브러리 → 설정 → 모양)를 열고 섹션 목록에서 **CSS Themes**(CSS 테마)를 클릭하세요. 클래식 레이아웃에서는 **Settings → Addons → Theme Library**(설정 → 애드온 → 테마 라이브러리)에 있습니다.
+**Library → Settings → Appearance**(라이브러리 → 설정 → 모양)를 열고 섹션 목록에서 **CSS themes**(CSS 테마)를 클릭하세요. 클래식 레이아웃에서는 **Settings → Addons → Theme Library**(설정 → 애드온 → 테마 라이브러리)에 있습니다.
 
 이 섹션에는 다음 항목이 있습니다.
 
 - 맨 위의 **Create Theme**(새 테마)와 **Import File**(테마 가져오기).
 - 기본으로 꺼져 있는 **Allow themes with HTML (I accept the risk)**(HTML이 포함된 테마 허용, 위험을 감수합니다). [HTML이 포함된 테마](#themes-with-html)를 참고하세요.
-- **Installed Themes**(등록된 테마): **Default Theme**(기본 테마), 직접 만든 테마, 다운로드한 시작용 테마 순서로 표시됩니다.
+- **Installed themes**(등록된 테마): **Default Theme**(기본 테마), 직접 만든 테마, 다운로드한 시작용 테마 순서로 표시됩니다.
 - **Browse the theme gallery**(테마 갤러리 찾아보기): 다운로드할 수 있는 시작용 테마입니다.
 
 ## 시작용 테마
 
 시작용 테마는 설치 파일에 포함되지 않으므로 원하는 테마를 받기 전까지는 공간을 차지하지 않습니다. 테마 갤러리에 보관되며, Marinara는 선택한 테마만 다운로드합니다.
 
-1. **Installed Themes** 아래의 **Browse the theme gallery**를 클릭하세요. 이때 Marinara가 인터넷에 연결되어 있어야 합니다.
+1. **Installed themes** 아래의 **Browse the theme gallery**를 클릭하세요. 이때 Marinara가 인터넷에 연결되어 있어야 합니다.
 2. 각 테마에는 미리보기, 짧은 설명, 크기, 태그가 표시됩니다.
-3. 마음에 드는 테마 옆의 **Download**(다운로드)를 클릭하세요. **Installed Themes**의 **Starter themes**(시작용 테마)에 표시되며 바로 켤 수 있습니다.
+3. 마음에 드는 테마 옆의 **Download**(다운로드)를 클릭하세요. **Installed themes**의 **Starter themes**(시작용 테마)에 표시되며 바로 켤 수 있습니다.
 
 | 테마 | 모습 |
 | --- | --- |
@@ -54,7 +54,7 @@
 다운로드한 시작용 테마는 읽기 전용이므로 제작 당시의 상태를 유지합니다. 각 테마에는 버튼이 네 개 있습니다.
 
 - **(i) Credits and licences**(크레딧 및 라이선스): 그림과 글꼴의 제작자, 재사용 조건을 보여 줍니다.
-- **Clone + Edit**(복제 후 편집)(복사 아이콘): "Petal OS (내 사본)" 같은 이름으로 내 사본을 만들고 편집기에서 엽니다.
+- **Clone + edit**(복제 후 편집)(복사 아이콘): "Petal OS (내 사본)" 같은 이름으로 내 사본을 만들고 편집기에서 엽니다.
 - **Export**(내보내기)(업로드 아이콘): 테마를 파일로 저장합니다.
 - **Remove**(제거)(휴지통 아이콘): 이 설치에서 테마를 제거합니다. 언제든 갤러리에서 다시 다운로드할 수 있습니다.
 
@@ -64,11 +64,11 @@
 
 ## 테마 활성화하기
 
-1. **Installed Themes**에서 테마 이름을 클릭하세요. 현재 브라우저 탭에서 테마가 켜집니다.
-2. **Keep this theme?**(이 테마를 유지할까요?) 표시줄이 나타나고 15초부터 카운트다운합니다. 표시줄에 포인터를 올리면 카운트다운이 멈춥니다.
+1. **Installed themes**에서 테마 이름을 클릭하세요. 현재 브라우저 탭에서 테마가 켜집니다.
+2. **Keep this theme?**(이 테마를 유지할까요?) 표시줄이 나타나고 30초부터 카운트다운합니다. 표시줄에 포인터를 올리거나 앱을 사용하며 테마의 모습을 살펴보는 동안에는 카운트다운이 멈춥니다.
 3. 계속 사용하려면 **Keep theme**(테마 유지)을 클릭하세요. 이제 다른 기기에도 표시됩니다. 이전 모습으로 돌아가려면 **Go back**(돌아가기)을 클릭하거나 카운트다운이 끝날 때까지 기다리세요.
 
-**Default Theme**를 클릭하면 사용자 지정 테마가 꺼집니다. **Settings → Appearance → Theme**(설정 → 모양 → 테마) 맨 위의 **Reset Appearance**(외형 초기화)도 테마를 끕니다.
+**Default Theme**를 클릭하면 사용자 지정 테마가 꺼집니다. **Settings → Appearance → Theme**(설정 → 모양 → 테마) 맨 위의 **Reset appearance**(외형 초기화)도 테마를 끕니다.
 
 한 기기에서만 다른 테마를 쓰려면 먼저 **Settings → Appearance → Theme**에서 **Look on this device**(이 기기의 모양)를 **Only this device**(이 기기만)로 설정하세요.
 
@@ -100,7 +100,7 @@ Marinara는 상단 바, 사이드바, <kbd>Ctrl</kbd>+<kbd>K</kbd>, 메시지 �
 
 ## 테마 만들기
 
-**Create Theme**를 클릭하거나, 이미 잘 꾸며진 시작용 테마에서 출발하려면 **Clone + Edit**을 클릭하세요. 편집기에는 이름 입력란, 큰 CSS 입력란, **Preview**(미리보기), **Save**(저장)가 있습니다. 새 테마는 저장하면 켜지고 **Keep this theme?**가 표시됩니다.
+**Create Theme**를 클릭하거나, 이미 잘 꾸며진 시작용 테마에서 출발하려면 **Clone + edit**을 클릭하세요. 편집기에는 이름 입력란, 큰 CSS 입력란, **Preview**(미리보기), **Save**(저장)가 있습니다. 새 테마는 저장하면 켜지고 **Keep this theme?**가 표시됩니다.
 
 [테마 제작 가이드](theme-author-guide.md#your-first-theme-step-by-step)에서 첫 테마를 만드는 단계별 안내를 확인할 수 있습니다.
 
@@ -109,13 +109,13 @@ Marinara는 상단 바, 사이드바, <kbd>Ctrl</kbd>+<kbd>K</kbd>, 메시지 �
 직접 CSS를 작성할 필요는 없습니다. Professor Mari에게 "휴대폰에서도 잘 보이는 아늑한 가을 테마를 만들어 줘"나 "내 Harbor 테마에 무슨 문제가 있어?"처럼 평소 말하듯 요청하세요. Professor Mari는 테마 디자인과 검토 지침서를 따라 다음과 같이 작업합니다.
 
 1. **먼저 아이디어를 함께 정합니다.** 원하는 분위기, 라이트나 다크 모드(또는 둘 다), 사용하는 기기, 그림과 날씨를 넣을지 묻고, "바다 배경 위의 반투명 유리 캡슐"처럼 디자인을 한 문장으로 정리합니다.
-2. **테마를 꺼진 상태로 만듭니다.** 시험할 위치를 알려 줍니다. **CSS Themes**에서 테마를 고르고 15초 안에 **Keep theme**을 누르세요. 직접 켜 달라고 요청해도 탭에 똑같이 **Keep this theme?**가 표시되며, 응답이 없으면 이전 모습으로 돌아갑니다.
+2. **테마를 꺼진 상태로 만듭니다.** 시험할 위치를 알려 줍니다. **CSS themes**에서 테마를 고르고 30초 안에 **Keep theme**을 누르세요. 직접 켜 달라고 요청해도 탭에 똑같이 **Keep this theme?**가 표시되며, 응답이 없으면 이전 모습으로 돌아갑니다.
 3. **직접 확인하도록 요청합니다.** Mari는 화면을 볼 수 없으므로 라이트 모드와 다크 모드에서 확인할 위치를 구체적으로 짚고, 이상한 부분이 있으면 스크린샷을 요청합니다. Marinara가 테마를 껐다면 표시된 메시지를 전달하세요. 메시지에 이유가 나와 있으므로 Mari가 해당 문제를 고칩니다.
 4. **테마에 쓸 그림도 만들 수 있습니다.** Connections(연결)에 이미지 모델을 설정해 두면 배경, 프레임, 아이콘을 만들고, 하나씩 먼저 보여 준 뒤 동의하면 테마에 저장합니다. 테마의 그림 장식(SVG 그림)의 색을 바꿀 수도 있습니다. [Professor Mari에게 그림 제작 요청하기](theme-author-guide.md#ask-professor-mari-to-make-the-art)를 참고하세요.
 
 테마를 검토할 때는 서로 다른 모서리 모양, 그림자, 읽기 어려운 라벨 등 어울리지 않는 부분을 화면별로 나열하며, 어느 부분을 고칠지 정하기 전에는 아무것도 바꾸지 않습니다.
 
-Mari는 직접 만든 테마만 수정합니다. 시작용 테마는 읽기 전용이므로 먼저 **Clone + Edit**을 클릭하고 사본을 수정해 달라고 요청하세요. 글꼴, 크레딧, 썸네일은 **Pictures and sharing details**(그림 및 공유 정보, 작성자, 버전, 썸네일, 폰트)에서 직접 추가하세요.
+Mari는 직접 만든 테마만 수정합니다. 시작용 테마는 읽기 전용이므로 먼저 **Clone + edit**을 클릭하고 사본을 수정해 달라고 요청하세요. 글꼴, 크레딧, 썸네일은 **Pictures and sharing details**(그림 및 공유 정보, 작성자, 버전, 썸네일, 폰트)에서 직접 추가하세요.
 
 ## 내 테마 편집, 내보내기와 제거하기
 
@@ -145,7 +145,7 @@ Marinara를 실행하는 컴퓨터에서는 시크릿이 필요 없습니다. �
 
 시작하기 전에: 이 방법에는 CSS가 필요 없습니다.
 
-1. **Settings → Appearance → Chat Buttons & Windows**(설정 → 모양 → 채팅 버튼 및 창)를 여세요.
+1. **Settings → Appearance → Chat buttons & windows**(설정 → 모양 → 채팅 버튼 및 창)를 여세요.
 2. **Chat widget style**(채팅 위젯 스타일)에서 스타일을 고르세요.
 
 | 스타일 | 모습 |
@@ -159,8 +159,8 @@ Marinara를 실행하는 컴퓨터에서는 시크릿이 필요 없습니다. �
 다음 항목은 따로 바꿀 수 있습니다.
 
 - **Font**와 **Shape**는 다른 값을 고르기 전까지 스타일을 따릅니다(**Preset font**(프리셋 폰트), **Preset shape**(프리셋 모양)).
-- **Border & Buttons Color**(테두리 및 버튼 색상)는 윤곽선과 버튼 아이콘의 색을 바꿉니다. 아이콘은 그라데이션의 첫 색을 사용합니다.
-- **Background Color**(배경 색상)는 버튼, 창, 펼치는 섹션, 편집 가능한 필드를 채웁니다.
+- **Border & buttons color**(테두리 및 버튼 색상)는 윤곽선과 버튼 아이콘의 색을 바꿉니다. 아이콘은 그라데이션의 첫 색을 사용합니다.
+- **Background color**(배경 색상)는 버튼, 창, 펼치는 섹션, 편집 가능한 필드를 채웁니다.
 - **Text Color**(텍스트 색상)는 위젯 글자의 색을 바꿉니다. 그라데이션은 제목과 라벨에 나타나고, 편집 가능한 필드는 첫 색을 사용합니다.
 
 각 색상에는 단색을 고르는 색상 선택기와 그라데이션 옵션이 있습니다. 컨트롤 옆의 **Reset color**(색상 초기화)를 누르면 다시 스타일의 라이트 모드나 다크 모드 색상을 따릅니다. 장식 문양은 원래 색을 유지합니다.
@@ -235,7 +235,7 @@ Game controls, Session, Volume, Game Assets, 연결된 채팅과 패키지 컨�
 | 제목 표시줄 | `.mari-window__header` |
 | 제목과 아이콘 | `.mari-window__title-row` |
 | 제목 | `.mari-window__title` |
-| 제목 표시줄 버튼(Reset view, 즐겨찾는 배치의 별, Tracker Panel, 고정, 잠금, 닫기, 되돌려 놓기) | `.mari-window__controls`(각 버튼은 `.mari-window__control`) |
+| 제목 표시줄 버튼(Reset view, 즐겨찾는 배치의 별, Tracker panel, 고정, 잠금, 닫기, 되돌려 놓기) | `.mari-window__controls`(각 버튼은 `.mari-window__control`) |
 | 창 내용 | `.mari-window__body` |
 | 크기 조절 가장자리와 모서리 | `.mari-window__resize-handle` |
 | 포인터나 포커스가 창 안에 있을 때 보이는 모서리 표시 | `.mari-window__resize-grip` |
@@ -268,7 +268,7 @@ Game controls, Session, Volume, Game Assets, 연결된 채팅과 패키지 컨�
 - 드로어 제목을 끌고 있는 동안 드로어의 `data-dragging`은 `"true"`입니다. 꺼낸 드로어를 되돌릴 창 위에 올려 두면 그 창의 `data-drop-target`이 `"true"`가 됩니다.
 - 버블에는 해당 창의 `data-window`와 `data-minimized="true"`가 있습니다. 예를 들면 `.mari-window-bubble[data-window="control:volume"]`입니다. 컨트롤 창의 이름은 `control:game`, `control:session`, `control:volume`, `control:assets`, `control:connected-chat`, `control:package:<package>`, `control:beholder:<package>`입니다. 버블을 끌고 있는 동안 `data-dragging`은 `"true"`입니다. 최소화한 World State 트래커처럼 아이콘 대신 실시간 요약을 보여 주는 버블에는 `data-banner="true"`가 있으며, 요약 너비만큼 넓어집니다.
 - 잠긴 버블에는 `data-locked="true"`가 있으며 Chat settings 버튼도 마찬가지입니다. 창을 열 수는 있지만, 창의 잠금을 풀기 전까지 옮길 수 없습니다. `.mari-window-bubble[data-locked="true"]`로 이 버튼의 모양을 구분할 수 있습니다.
-- 휴대폰에서는 창과 조금 더 큰 버블에 모두 `data-presentation="sheet"`가 있습니다. Tracker Panel의 버블은 `.mari-window-bubble[data-tracker-panel-toggle="bubble"]`입니다.
+- 휴대폰에서는 창과 조금 더 큰 버블에 모두 `data-presentation="sheet"`가 있습니다. Tracker panel의 버블은 `.mari-window-bubble[data-tracker-panel-toggle="bubble"]`입니다.
 - Chat settings 버튼도 버블입니다. `.mari-window-bubble[data-chat-settings-button]`이며 Chat settings가 열려 있으면 `data-open="true"`가 있습니다.
 - 밖으로 꺼낸 섹션은 원래 창을 가리키는 `data-drawer-host`가 있는 버블로 최소화됩니다. 그 창의 **Put back**(되돌려 놓기) 버튼은 `[data-window-control="put-back"]`입니다.
 

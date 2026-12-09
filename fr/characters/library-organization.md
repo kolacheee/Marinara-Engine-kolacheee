@@ -22,13 +22,13 @@ Clique sur une fiche pour ouvrir le personnage. Son bouton **Chat** lance un cha
 
 ### Fenêtres très larges : le panneau latéral
 
-Quand la page elle-même est très large (environ 2 560 pixels ou plus avec la barre latérale ouverte, par exemple sur un écran ultralarge), Personnages, Personas, Lorebooks et Presets affichent un **panneau latéral** à côté de la liste. La liste et le panneau remplissent ensemble la page. Les fenêtres plus étroites, notamment celles de 1 920 et 1 440 pixels, ne changent pas.
+Quand la page elle-même est très large (environ 2 560 pixels ou plus avec la barre latérale ouverte, par exemple sur un écran ultralarge), Personnages, Personas, Lorebooks et Presets affichent un **panneau latéral** à côté de la liste. La liste et le panneau remplissent ensemble la page. Les fenêtres plus étroites, notamment celles de 1 920 et 1 440 pixels, ne changent pas. Les pages sans panneau latéral (les éditeurs, Connexions, Configurations de chat, Scripts regex, la page de Professor Mari, les chats Conversation) sont centrées sur une largeur d'environ 1 300 pixels au lieu de s'étirer sur tout l'écran.
 
-- **Clique** sur une fiche ou une ligne pour l'afficher dans le panneau. **Double-clique** dessus, ou appuie sur <kbd>Enter</kbd> sur celle déjà affichée, pour l'ouvrir en pleine page. Les flèches passent à la fiche ou à la ligne suivante et l'affichent dans le panneau.
+- Un **clic** ouvre une fiche ou une ligne en pleine page, comme sur les autres écrans. Le panneau affiche la fiche ou la ligne sous le pointeur de ta souris, ou celle que tu atteins avec <kbd>Tab</kbd> ou les flèches ; <kbd>Enter</kbd> l'ouvre.
 - Pour un personnage, le panneau montre l'image, la description, le premier message, tes chats avec lui, ses lorebooks et le budget de tokens par champ, avec **Chat**, **Modifier** et **Ouvrir à côté**. Un persona présente le même type d'informations et les chats où tu l'incarnes.
 - Pour un lorebook, il affiche les entrées dans un tableau (mots-clés, tokens, conditions d'activation) ; clique sur une entrée pour la lire. Pour un preset, il affiche ses détails et les chats qui l'utilisent. Tous deux proposent **Ouvrir l'éditeur** et **Ouvrir à côté**.
 - **Ouvrir à côté** ouvre l'élément dans la seconde moitié de la vue scindée, et la liste reste dans la première. Chaque moitié étant plus étroite, le panneau s'efface dans cette vue.
-- **Masquer le panneau**, dans la ligne de titre du panneau, le masque pour ce type de page (Personnages, Lorebooks…), sur tous les appareils ; les clics ouvrent alors de nouveau les éléments directement. **Afficher le panneau**, à côté du titre de la page, le rétablit.
+- **Masquer le panneau**, dans la ligne de titre du panneau, le masque pour ce type de page (Personnages, Lorebooks…), sur tous les appareils. **Afficher le panneau**, à côté du titre de la page, le rétablit.
 
 ### Actions d'une fiche
 
@@ -128,6 +128,20 @@ Sur écran tactile, appuie longuement sur une ligne pour la saisir, puis fais-la
 Pour en déplacer plusieurs à la fois, maintiens une ligne et touche d'autres lignes avec un deuxième doigt pour les emporter en pile. Dépose ensuite la pile sur un dossier.
 
 Pour supprimer un dossier, passe le pointeur dessus et clique sur son bouton corbeille. Un dossier qui contient des personnages te demande de confirmer : **Delete "name"? Its N characters will stay in the library and move out of the folder.** Un dossier vide est supprimé immédiatement. Supprimer un dossier ne supprime jamais les personnages qu'il contient.
+
+## Des dossiers dans les dossiers
+
+Un dossier peut contenir d'autres dossiers, jusqu'à six niveaux de profondeur. Par exemple, un dossier **Fantasy** peut contenir un dossier par série. Les dossiers s'imbriquent de la même façon sur les pages Personnages, Personas, Lorebooks, Presets, Scripts regex et Configurations de chat, dans **Connexions**, dans la liste des chats et dans les panneaux classiques.
+
+- Pour créer un dossier dans un autre, ouvre le menu **⋯** du dossier (ou fais un clic droit sur le dossier) et choisis **Nouveau sous-dossier**, puis saisis un nom. Dans les panneaux classiques, survole le dossier et clique sur **Nouveau sous-dossier**.
+- Pour mettre un dossier dans un autre, fais-le glisser sur ce dossier (sur son nom, ou au centre de son image sur les pages Personnages et Personas). Sur écran tactile, fais d'abord un appui long sur le dossier. Tu peux aussi choisir **Déplacer le dossier** dans son menu **⋯** et choisir sa destination. **Premier niveau** le sort de tous les dossiers.
+- Pour sortir un dossier, fais-le glisser sur la ligne de retour du dossier qui le contient pour le remonter d'un niveau, ou sur un élément qui n'est dans aucun dossier pour le déplacer au premier niveau. Dans les panneaux classiques, dépose-le plutôt au-dessus ou au-dessous d'un dossier pour le placer à côté, au même niveau.
+
+Sur les pages Personnages et Personas, ouvrir un dossier affiche ses sous-dossiers au-dessus de ses fiches, et la ligne de retour remonte d'un dossier à la fois. Sur les pages en liste, un sous-dossier apparaît sous son dossier parent, en retrait, et fermer un dossier masque ses sous-dossiers. Le nombre à côté d'un dossier compte son contenu et celui de ses sous-dossiers. Une recherche affiche chaque dossier contenant un résultat, à son niveau. Les sélecteurs, comme ceux des presets et des lorebooks dans **Réglages du chat**, affichent eux aussi les sous-dossiers sous leur dossier parent.
+
+Supprimer un dossier contenu dans un autre déplace son contenu, sous-dossiers compris, dans le dossier du niveau supérieur. Supprimer un dossier de premier niveau déplace ses sous-dossiers au premier niveau.
+
+Un dossier ne peut pas être placé dans lui-même, dans l'un de ses propres sous-dossiers ou au-delà de six niveaux de profondeur. Marinara t'explique pourquoi lorsque tu essaies.
 
 ## Utiliser un dossier comme liste de participants d'un chat de groupe
 

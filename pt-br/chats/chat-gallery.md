@@ -10,7 +10,7 @@ A **Galeria** tem duas abas, **Imagens** e **Vídeos**. Cada aba mostra a quanti
 
 No topo da seção, os botões de ação só aparecem quando o recurso correspondente se aplica ao chat:
 
-- **Ilustrar**: executa o agente Illustrator para gerar uma imagem avulsa da cena. Veja [Agente Illustrator](../media/illustrator-agent.md).
+- **Ilustrar**: executa o agente Illustrator para gerar uma imagem avulsa da cena. Veja [Agente Illustrator](../media/illustrator-agent.md). Nos chats de Roleplay e Game, **Ilustrar** e **Plano de fundo** ficam esmaecidos até que o Illustrator esteja instalado; **Obter o Illustrator**, abaixo deles, abre o agente em **Agentes**.
 - **Selfie**: gera uma selfie de personagem no modo Conversation.
 - **Plano de fundo**: pinta e aplica um plano de fundo para a cena atual. Veja [Planos de fundo feitos pelo Illustrator](../media/scene-backgrounds.md#paint-a-background-now).
 - **Vídeo**: cria um vídeo de cena a partir da ilustração mais recente. No modo Conversation, envia uma mensagem de vídeo de um personagem; veja [Mensagens de vídeo](../conversation/selfies.md#video-messages).

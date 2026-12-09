@@ -6,25 +6,43 @@ Die Werte stammen von Tracker-Agenten. Ein Agent ist ein Helfer, der neben den A
 
 ## Das HUD einschalten
 
-1. Öffne **Chat-Einstellungen** (oben rechts).
-2. Geh zu **Agents** und schalte **Agenten aktivieren** ein.
-3. Füg die Agenten aus den Listen unter dem Schalter hinzu. Für ein einfaches HUD fügst du zuerst **World State** hinzu. Für mehr kommen **Persona Stats**, **Character Tracker** oder **Quest Tracker** dazu.
-4. Schick eine Nachricht ab.
+Tracker-Agenten kannst du herunterladen; eine neue Installation enthält deshalb noch keine.
 
-Nach der Antwort erscheint der Tracker. Am Telefon siehst du die Schaltfläche **World State**. Am Computer siehst du das **Tracker Panel** oder das Fenster **Trackers** (siehe unten). Welcher Agent welches Widget füllt, steht in der Widget-Tabelle.
+Am schnellsten geht es mit **Ein einfaches HUD hinzufügen**. Du findest die Schaltfläche im leeren Tracker-Panel und unter **Chat-Einstellungen → Agenten**, unter **Agenten aktivieren**. Sie schaltet **World State** und **Character Tracker** für den Chat ein: Ort, Uhrzeit, Wetter und wer da ist. Sind sie noch nicht installiert, fragt Marinara vor dem Herunterladen nach. Nach der nächsten Antwort wird das HUD ausgefüllt.
 
-Wenn es nicht funktioniert hat: Ist kein Tracker-Agent eingeschaltet, zeigt das HUD keine Widgets. Prüf, ob **Agenten aktivieren** an ist.
+So wählst du die Agenten selbst aus:
+
+1. Hol dir die Agenten einmalig: Öffne **Bibliothek → Agenten**, suche **World State** (und bei Bedarf **Persona Stats**, **Character Tracker** oder **Quest Tracker**) und installiere ihn. In den Chat-Einstellungen öffnet die Schaltfläche **Agent Organizer** unter **Agenten** denselben Bereich.
+2. Öffne **Chat-Einstellungen** (oben rechts).
+3. Geh zu **Agenten** und schalte **Agenten aktivieren** ein. In der Ansicht **Schnellzugriff** bewirkt der Schalter **Agenten** dasselbe.
+4. Füge Agenten aus den Listen unter dem Schalter hinzu. Für ein einfaches HUD füge zuerst **World State** hinzu.
+5. Sende eine Nachricht.
+
+Nach der Antwort erscheint der Tracker: im **Tracker-Panel** oder im Fenster **Tracker** (siehe unten). Die Widget-Tabelle zeigt, welcher Agent welches Widget versorgt.
+
+Um die Schalter später wiederzufinden, gib oben in den Chat-Einstellungen unter **Einstellung suchen** „tracker“ ein oder drück an beliebiger Stelle **Ctrl+K** (**⌘K** auf einem Mac).
+
+Wenn es nicht funktioniert hat: Sind keine Tracker-Agenten an, zeigt das Tracker-Panel die Meldung „Noch keine Tracker in diesem Chat.“ Seine Schaltfläche **Tracker einrichten** öffnet **Chat-Einstellungen** bei **Agenten**. Prüf, ob **Agenten aktivieren** eingeschaltet und mindestens ein Tracker-Agent hinzugefügt ist.
 
 ## Wo das HUD erscheint
 
-Am Telefon sind die Tracker die verschiebbaren Schaltflächen **World State** und **Player & Tracker**. Tippe auf eine, um ihr Panel zu öffnen, und auf **X**, um es zu schließen. Sobald World State Angaben hat, zeigt seine Schaltfläche ein kleines Banner mit Ort, Tag, Uhrzeit, Wetter und Temperatur. Zieh die Schaltflächen an eine beliebige Stelle. Dein Chat merkt sich, wo du sie abgelegt hast. Sie folgen deinem **Chat widget style** (Chat-Widget-Stil) unter **Settings → Appearance → Chat Buttons & Windows** (Einstellungen → Darstellung → Chat-Schaltflächen & Fenster).
+Der Schalter **Tracker-Panel** legt fest, wo die Tracker erscheinen. Du findest ihn an drei Stellen in den **Chat-Einstellungen**; alle drei bedienen denselben Schalter:
 
-Am Computer erscheinen dieselben Tracker an einer von zwei Stellen:
+- die Würfel-Schaltfläche in der Titelleiste der Chat-Einstellungen (angedockt oder schwebend),
+- den Schalter **Tracker-Panel** in der Ansicht **Schnellzugriff**, neben **Agenten** und **Übersetzen**,
+- die Zeile **Tracker-Panel** oben unter **Agenten → Tracker-Steuerung**.
 
-- Das **Tracker Panel**: ein Seitenpanel neben deinen Nachrichten. Es ist standardmäßig an. Die Würfel-Schaltfläche in der Titelleiste von **Chat-Einstellungen** schaltet es ein und aus.
-- Das Fenster **Trackers**: ein verschiebbares Fenster, das die Tracker aufnimmt, wenn das Tracker Panel aus ist.
+Bei eingeschaltetem Tracker-Panel:
 
-Du nutzt immer nur eines von beiden. Siehe [Das Tracker Panel](#the-tracker-panel) und [Das Trackers-Fenster](#the-trackers-window).
+- Am Computer (und auf einem iPad im Querformat) ist es ein Seitenpanel neben deinen Nachrichten. Siehe [Das Tracker-Panel](#the-tracker-panel).
+- Am Telefon oder auf einem Tablet im Hochformat zeigt ein schmaler Szenenstreifen unter der oberen Leiste, wo und wann die Szene spielt und wer da ist. Tippe darauf, um das Tracker-Panel als ausziehbare Ansicht zu öffnen. Sie legt sich wie ein Dialog über den Chat: Zieh ihren Griff nach oben, um den ganzen Bildschirm zu nutzen. Tippe außerhalb, drück **Esc** oder tippe auf **X**, um sie zu schließen.
+
+Bei ausgeschaltetem Tracker-Panel:
+
+- Am Computer sitzen die Tracker im verschiebbaren Fenster **Tracker**. Siehe [Das Trackers-Fenster](#the-trackers-window).
+- Am Telefon sind die Tracker die verschiebbaren Schaltflächen **World State** und **Player & Tracker**. Tippe auf eine, um ihr Panel zu öffnen, und auf **X**, um es zu schließen. Sobald World State Details hat, zeigt seine Schaltfläche ein kleines Banner mit Ort, Tag, Uhrzeit, Wetter und Temperatur. Zieh die Schaltflächen an eine beliebige Stelle. Dein Chat merkt sich, wo du sie abgelegt hast. Sie folgen deinem **Chat-Widget-Stil** unter **Einstellungen → Darstellung → Chat-Schaltflächen & Fenster**.
+
+Ein Wert, den noch kein Tracker ausgefüllt hat, zeigt **Noch nicht festgelegt**. Klick darauf, um selbst einen einzugeben.
 
 ## Die HUD-Widgets
 
@@ -40,7 +58,7 @@ Du nutzt immer nur eines von beiden. Siehe [Das Tracker Panel](#the-tracker-pane
 
 Das Widget **Inventory** stammt vom Agenten **Persona Stats**; schalte ihn also ein, um beide zu bekommen. Der **Inventory Tracker** ist davon getrennt. Er führt Einträge in drei Gruppen, **Currencies**, **Equipped** und **Inventory**, und listet angelegte Ausrüstung nie doppelt auf.
 
-Jeder Eintrag ist eine kleine Pille. Eine Stückzahl erscheint nur, wenn sie größer als eins ist, und zwar als `×4`. Um eine Stückzahl von eins zu ändern, schalte den Hinzufügen-Modus oder den Sperrmodus ein: Beide blenden bei jedem Eintrag das Feld für die Stückzahl ein. Den Hinzufügen-Modus findest du unter **Tracker bearbeiten → Hinzufügen** in der Kopfzeile des Tracker Panels. Der [Sperrmodus](#lock-mode) ist weiter unten erklärt.
+Jeder Eintrag ist eine kleine Pille. Eine Stückzahl erscheint nur, wenn sie größer als eins ist, und zwar als `×4`. Um eine Stückzahl von eins zu ändern, schalte den Hinzufügen-Modus oder den Sperrmodus ein: Beide blenden bei jedem Eintrag das Feld für die Stückzahl ein. Den Hinzufügen-Modus findest du unter **Tracker bearbeiten → Hinzufügen** in der Kopfzeile des Tracker-Panels oder unter **Tracker bearbeiten** (dem Stift) beim Inventar im Tracker-Fenster. Der [Sperrmodus](#lock-mode) ist weiter unten erklärt.
 
 **Present Characters** zeigt bis zu drei Charakter-Emoji und dazu eine Zahl „+N“. **Inventory** und **Custom Tracker** zeigen ihre Einträge nacheinander.
 
@@ -48,7 +66,7 @@ Jeder Eintrag ist eine kleine Pille. Eine Stückzahl erscheint nur, wenn sie gr�
 
 Jedes Feld lässt sich bearbeiten, sodass du einen Wert korrigieren kannst, den die KI falsch erfasst hat. Deine Änderung wird sofort gespeichert. Die nächste Antwort geht von deinem korrigierten Wert aus, auch wenn du die korrigierte Antwort neu generierst oder per Swipe eine alternative Antwort wählst.
 
-1. Öffne den Tracker: Tippe am Telefon auf seine Schaltfläche, oder öffne am Computer seinen Abschnitt im Tracker Panel oder im Trackers-Fenster.
+1. Öffne den Tracker: Tippe am Telefon auf seine Schaltfläche, oder öffne am Computer seinen Abschnitt im Tracker-Panel oder im Trackers-Fenster.
 2. Klick auf den Wert und gib den neuen ein.
 
 - **World State**: **Location**, **Date**, **Time**, **Weather**, **Temperature** und eigene Weltfelder.
@@ -60,8 +78,6 @@ Jedes Feld lässt sich bearbeiten, sodass du einen Wert korrigieren kannst, den 
 - **Custom Tracker**: Felder mit Name und Wert hinzufügen, entfernen oder bearbeiten.
 
 Um viele Werte auf einmal zu korrigieren, nutze den [State Editor](#the-state-editor).
-
-<a id="lock-mode"></a>
 
 ## Der Sperrmodus
 
@@ -87,35 +103,33 @@ In **Agent activity** lässt du alle Tracker erneut laufen, wiederholst fehlgesc
 
 > **Warnung:** **Clear Trackers** löscht den gesamten erfassten Weltzustand des Chats und lässt sich nicht rückgängig machen.
 
-<a id="the-trackers-window"></a>
-
 ## Das Trackers-Fenster
 
-Am Computer nutzen die Tracker das Fenster **Trackers**, wenn das Tracker Panel aus ist. Ist neben deinen Nachrichten Platz, öffnet es sich links. Andernfalls startet es als kleine **Trackers**-Schaltfläche oben links im Chat. Klick auf die Schaltfläche, um es zu öffnen. Ein Chat mit gespeichertem Layout behält deine Anordnung.
+Am Computer nutzen die Tracker das Fenster **Trackers**, wenn das Tracker-Panel aus ist. Ist neben deinen Nachrichten Platz, öffnet es sich links. Andernfalls startet es als kleine **Trackers**-Schaltfläche oben links im Chat. Klick auf die Schaltfläche, um es zu öffnen. Ein Chat mit gespeichertem Layout behält deine Anordnung.
 
-Verschieb das Fenster an seiner Titelleiste und ändere seine Größe an den Kanten. Oben rechts hat es diese Schaltflächen:
+Verschieb das Fenster an seiner Titelleiste und ändere seine Größe an den Kanten. Seine Titelleiste enthält **⋯** und **Fenster schließen**. **⋯** öffnet ein Menü mit:
 
-- **Pin** (anheften): hält es offen, wenn du woanders klickst. Anfangs ist es angeheftet.
-- **Lock** (sperren): verhindert Verschieben und Größenänderungen und hält auch seine Schaltfläche fest. Die Schaltfläche öffnet das Fenster weiterhin.
-- **Close** (schließen): verkleinert es zur verschiebbaren **Trackers**-Schaltfläche.
+- **Fenster anheften**: hält es offen, wenn du woanders klickst. Anfangs ist es angeheftet.
+- **Fenster sperren**: verhindert Verschieben und Größenänderungen und hält auch seine Schaltfläche fest. Die Schaltfläche öffnet das Fenster weiterhin.
+- **Links andocken** und **Rechts andocken**: siehe [Fenster neben dem Chat andocken](../chats/chat-settings.md#docking-windows-beside-the-chat).
+
+**Fenster schließen** verkleinert es zur verschiebbaren **Tracker**-Schaltfläche.
 
 **Ansicht zurücksetzen** in den Chat-Einstellungen löscht die gespeicherte Anordnung und wählt je nach verfügbarem Platz das ursprüngliche Fenster oder die Schaltfläche.
 
-Jeder Tracker hat einen aufklappbaren Abschnitt. Klick auf seine Überschrift, um ihn zu einer kleinen Vorschau zuzuklappen, und erneut, um ihn zu öffnen. Marinara merkt sich, welche du zugeklappt hast.
+Jeder Tracker hat einen aufklappbaren Abschnitt. Klick auf seine Überschrift, um ihn zu einer kleinen Vorschau zuzuklappen, und erneut, um ihn zu öffnen. Marinara merkt sich, welche du zugeklappt hast. Die Abschnittsüberschrift enthält den Namen des Trackers und seine eigenen Schaltflächen: erneut ausführen, sperren und bei **Anwesende Charaktere** und dem **Inventory Tracker** auch **Tracker bearbeiten** (den Stift). Im eigenen Fenster eines Trackers am Computer oder auf einem iPad im Querformat stehen sie als benannte Einträge in seinem **⋯**-Menü. **Tracker bearbeiten** zeigt die Schaltflächen zum Hinzufügen und Entfernen sowie im Inventar die Felder **Beschreibung** und **Ort** jedes Eintrags; klick auf **Fertig**, um sie wieder auszublenden.
 
-Um einem Tracker ein eigenes Fenster zu geben, klick auf die Schaltfläche zum Herauslösen neben seinem Pfeil oder zieh seinen Titel aus dem Trackers-Fenster. Das neue Fenster ist zunächst nicht angeheftet. Hefte es an, damit es offen bleibt. **X** verkleinert es zu einer kleinen Schaltfläche mit dem Symbol des Trackers. **World State** schrumpft stattdessen zu einem Banner mit denselben Angaben zu Ort, Datum, Uhrzeit, Wetter und Temperatur wie am Telefon, das du an eine beliebige Stelle ziehen kannst, etwa oben in die Mitte des Chats. Fahre mit dem Mauszeiger über ein Symbol im Banner, um seinen Wert zu sehen. Um den Tracker zurückzulegen, klick auf **Put back in Trackers** (in Trackers zurücklegen; der gebogene Pfeil links von **X**) oder zieh ihn auf das Trackers-Fenster. Jeder Chat merkt sich, welche Tracker herausgelöst sind und wo sie liegen.
+Um einem Tracker ein eigenes Fenster zu geben, klick auf die Schaltfläche zum Herauslösen neben seinem Pfeil oder zieh seinen Titel aus dem Trackers-Fenster. Das neue Fenster ist zunächst nicht angeheftet. Hefte es an, damit es offen bleibt. Sein **⋯**-Menü enthält die Schaltflächen des Trackers (einschließlich [Sperrmodus](#lock-mode)), **Im State Editor öffnen**, **Zurück zu Trackern**, die Andockoptionen, **Fenster anheften** und **Fenster sperren**. **X** verkleinert es zu einer kleinen Schaltfläche mit dem Symbol des Trackers. **World State** schrumpft stattdessen zu einem Banner mit denselben Angaben zu Ort, Datum, Uhrzeit, Wetter und Temperatur wie am Telefon, das du an eine beliebige Stelle ziehen kannst, etwa oben in die Mitte des Chats. Fahre mit dem Mauszeiger über ein Symbol im Banner, um seinen Wert zu sehen. Um den Tracker zurückzulegen, klick auf **⋯** und dann auf **Zurück zu Trackern** oder zieh ihn auf das Trackers-Fenster. Das eigene Fenster eines Trackers ist so hoch wie der Tracker und wächst oder schrumpft mit ihm, bis du die Fenstergröße selbst änderst. Je breiter das Fenster oder die angedockte Spalte eines Trackers, desto größer sind seine Texte und Symbole. Jeder Chat merkt sich, welche Tracker herausgelöst sind und wo sie liegen. Sind alle Tracker herausgelöst, weist das Tracker-Fenster darauf hin.
 
-<a id="the-tracker-panel"></a>
+## Das Tracker-Panel
 
-## Das Tracker Panel
-
-Das **Tracker Panel** ist ein größeres Seitenpanel mit denselben Daten. Es zeigt außerdem Porträts und Gedanken der Charaktere.
+Das **Tracker-Panel** ist ein größeres Seitenpanel mit denselben Daten. Es zeigt außerdem Porträts und Gedanken der Charaktere.
 
 1. Öffne **Chat-Einstellungen**.
-2. Klick in der Titelleiste auf die Schaltfläche **Tracker Panel** (den Würfel) neben Anheften und Sperren. Sie bleibt hervorgehoben, solange das Panel an ist.
+2. Klick in der Titelleiste auf die Schaltfläche **Tracker-Panel** (den Würfel) oder schalte **Tracker-Panel** in der Ansicht **Schnellzugriff** ein. Der Würfel bleibt hervorgehoben, solange das Panel an ist.
 3. Klick erneut darauf, um das Panel auszublenden. Am Computer erscheinen die Tracker dann im Trackers-Fenster.
 
-Am Computer dockt das Panel links oder rechts am Chat an und fügt sich neben deinen Nachrichten ein, höchstens bis zu der Breite, die **Desktop size** (Desktop-Größe) festlegt. In seiner Kopfzeile findest du **Tracker bearbeiten** (den Stift), **Anzeigeoptionen** (die Schieberegler) und **Tracker-Panel schließen** (**X**). Ein geschlossenes Panel wird zum Tab **Tracker** am selben Rand; klick darauf, um es wieder zu öffnen. Ist das Fenster für beides zu schmal, etwa bei geöffneter Seitenleiste, werden deine Nachrichten und das Nachrichtenfeld etwas schmaler. Wird das Panel sehr schmal, zeigt es eine schmale Spalte mit Kacheln: Ort, Uhrzeit und Wetter der Szene, ein Porträt jedes Charakters mit seiner Stimmung und die Agentenaktivität. Klick auf eine Kachel, um das Panel beim zugehörigen Tracker über dem Chat zu verbreitern; klick außerhalb des Panels oder drück **Esc**, um es wieder schmal anzuzeigen. Auch **Tracker bearbeiten** verbreitert es, bis du auf **Fertig** klickst. Am Telefon oder Tablet fügt das Einschalten eine verschiebbare Tracker-Panel-Schaltfläche hinzu. Tippe darauf, um das Panel zu öffnen, und erneut, um es zu schließen. Solange das Panel oder ein anderer Bildschirm den Chat verdeckt, sind die verschiebbaren Schaltflächen des Chats ausgeblendet und kommen danach an denselben Stellen zurück.
+Am Computer dockt das Panel links oder rechts am Chat an und fügt sich neben deinen Nachrichten ein, höchstens bis zu der Breite, die **Desktop-Größe** festlegt. In seiner Kopfzeile findest du **Tracker bearbeiten** (den Stift), **Anzeigeoptionen** (die Schieberegler) und **Tracker-Panel schließen** (**X**). Ein geschlossenes Panel wird zum Tab **Tracker-Panel** am selben Rand; klick darauf, um es wieder zu öffnen. Ist das Fenster für beides zu schmal, etwa bei geöffneter Seitenleiste, werden deine Nachrichten und das Nachrichtenfeld etwas schmaler. Auf einem iPad im Querformat ist neben den Nachrichten kein Platz. Deshalb öffnet sich das Panel in lesbarer Breite über dem Rand des Chats; **X** oder sein Rand-Tab schließt es. Wird das Panel am Computer sehr schmal, zeigt es eine schmale Spalte mit Kacheln: Ort, Uhrzeit und Wetter der Szene, ein Porträt jedes Charakters mit seiner Stimmung und die Agentenaktivität. Klick auf eine Kachel, um das Panel beim zugehörigen Tracker über dem Chat zu verbreitern; klick außerhalb des Panels oder drück **Esc**, um es wieder schmal anzuzeigen. Auch **Tracker bearbeiten** verbreitert es, bis du auf **Fertig** klickst. Am Telefon oder auf einem Tablet im Hochformat fügt das Einschalten den Szenenstreifen unter der oberen Leiste hinzu. Tippe darauf, um das Panel zu öffnen, und erneut, um es zu schließen. Solange das Panel oder ein anderer Bildschirm den Chat verdeckt, sind die verschiebbaren Schaltflächen des Chats ausgeblendet und kommen danach an denselben Stellen zurück.
 
 ### Anzeigeoptionen
 
@@ -136,7 +150,7 @@ Klick auf **Tracker bearbeiten** (den Stift) in der Kopfzeile des Panels. Die Ko
 - **Hinzufügen**: Der Bereich Welt bekommt **Weltfeld hinzufügen**, jede Karte eines anwesenden Charakters **Eigenes Feld hinzufügen**. Die Feldnamen bleiben auch im normalen Modus sichtbar.
 - **Löschen**: Entferne eigene Welt- oder Charakterfelder. Mit einem Feld verschwinden auch seine Sperren.
 - **Sperren**: Für eigene Felder gelten dieselben Sperrregeln wie für die eingebauten.
-- **Ausblenden**: Wähle auf einer Charakterkarte **Stimmung**, **Aussehen**, **Outfit** oder **Gedanken**. Ein ausgeblendetes Feld verschwindet aus dem Tracker Panel und dem HUD, wird geleert und bleibt gesperrt, damit Agenten es nicht wieder befüllen. Wähle erneut **Ausblenden**, um es als leeres Feld wieder anzuzeigen. Damit der Tracker ein Feld für keinen Charakter in keinem Chat mehr schreibt, schalte es unter **Charakterfelder** in den Einstellungen von [Character Tracker](../agents/built-in-agents.md#character-tracker) aus.
+- **Ausblenden**: Wähle auf einer Charakterkarte **Stimmung**, **Aussehen**, **Outfit** oder **Gedanken**. Ein ausgeblendetes Feld verschwindet aus dem Tracker-Panel und dem HUD, wird geleert und bleibt gesperrt, damit Agenten es nicht wieder befüllen. Wähle erneut **Ausblenden**, um es als leeres Feld wieder anzuzeigen. Damit der Tracker ein Feld für keinen Charakter in keinem Chat mehr schreibt, schalte es unter **Charakterfelder** in den Einstellungen von [Character Tracker](../agents/built-in-agents.md#character-tracker) aus.
 
 Agenten aktualisieren die Werte deiner eigenen Felder. Ein Feld, das du angelegt hast, löschen sie nie.
 
@@ -146,14 +160,14 @@ Die große Charakterkarte kann ein neues Porträt erstellen, sobald Character Tr
 
 Aktiviere **Porträt-Prompts mit KI umschreiben** in den Einstellungen des Character-Tracker-Agenten, damit das Illustrator-Modell **Aussehen**, **Stimmung** und das Oberkörper-**Outfit** zu einem Porträt-Prompt verbindet. Im bearbeitbaren Prompt-Feld kannst du die Anweisungen anpassen.
 
-### Einstellungen des Tracker Panels
+### Einstellungen des Tracker-Panels
 
-Öffne **Settings → Roleplay** und such den Abschnitt **Tracker Panel**.
+Öffne **Einstellungen → Roleplay** und such den Abschnitt **Tracker-Panel**.
 
 | Einstellung | Was sie bewirkt |
 | --- | --- |
-| **Tracker Panel** | Der Ein-/Aus-Schalter, derselbe, den der Würfel bedient. Standardmäßig an. Ist er an, lautet die Beschriftung „Shown in the Roleplay HUD“. |
-| **Dock Tracker Panel to edge** | Setzt das Panel an den Bildschirmrand und hält Chat-Steuerelemente in der Nähe davon frei. |
+| **Tracker-Panel** | Der Ein-/Aus-Schalter, derselbe, den der Würfel bedient. Standardmäßig an. Ist er an, lautet die Beschriftung „Shown in the Roleplay HUD“. |
+| **Tracker-Panel am Rand andocken** | Setzt das Panel an den Bildschirmrand und hält Chat-Steuerelemente in der Nähe davon frei. |
 | **Use expression sprites for tracker portraits** | Verwendet das aktuelle Ausdrucks-Sprite eines Charakters statt des schlichten Avatars, sofern eines vorhanden ist. Siehe [Charakter-Sprites](../characters/sprites.md). |
 | **Panel background** | Eine Farbe oder ein Verlauf für das Panel. |
 | **Desktop size** | Breite des Panels: **Compact**, **Standard** oder **Expanded**. |
@@ -162,15 +176,13 @@ Aktiviere **Porträt-Prompts mit KI umschreiben** in den Einstellungen des Chara
 | **Stat display mode** | Zeigt Werte als Balken oder als runde Anzeigen. |
 | **Temperature unit** | **°C** (Standard) oder **°F**. Das ändert nur die Anzeige, nicht den gespeicherten Wert. |
 
-<a id="the-state-editor"></a>
-
 ## Der State Editor
 
 Der **State Editor** zeigt alle Tracker des aktuellen Zugs in einem einzigen Fenster, sodass du einen Wert finden und korrigieren kannst, ohne jeden Tracker einzeln zu öffnen. Er funktioniert auch am Telefon.
 
 Du öffnest ihn auf jedem dieser Wege:
 
-- Über **Anzeigeoptionen** (die Schieberegler) in der Kopfzeile des Tracker Panels und dann **Tracker-Rohdaten bearbeiten**.
+- Über **Anzeigeoptionen** (die Schieberegler) in der Kopfzeile des Tracker-Panels und dann **Tracker-Rohdaten bearbeiten**.
 - Über die Schaltfläche **{ }** in der Titelleiste des Fensters **Trackers** oder eines Trackers, den du herausgelöst hast.
 - Am Telefon über die Schaltfläche **{ }** in den Panels **World State** und **Player & Tracker**.
 - Über den Link **Open in State Editor** unter **Tracker Data** in der **Agent Suite**.

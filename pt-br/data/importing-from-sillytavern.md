@@ -24,14 +24,14 @@ Traga os seus dados do SillyTavern para o Marinara Engine. Importe um arquivo po
 
 | Botão | Arquivo |
 | --- | --- |
-| **Import Character (JSON/PNG)** | Um cartão de personagem `.json` ou `.png`. |
+| **Importar personagem (JSON/PNG)** | Um cartão de personagem `.json` ou `.png`. |
 | **Importar chat (JSONL)** | Um registro de chat `.jsonl` (um registro JSON por linha, o formato em que o SillyTavern salva os chats). |
 | **Importar preset (JSON)** | Um preset `.json`. |
 | **Importar lorebook (JSON)** | Um arquivo de World Info `.json`. |
 
 Acima dos botões, **Tag de importado** e **Tag de origem** (ambas ativadas por padrão) adicionam as tags **Imported** e **ST** ao que você importa. Desmarque uma delas para não adicionar essa tag. A janela que se abre começa com a mesma escolha. As importações mantêm o nome e a descrição originais. Um script de regex é uma regra de localizar e substituir em um texto. Veja [Importando e exportando cartões de personagem](../characters/import-export.md).
 
-Se um card de personagem tem um lorebook dentro dele, a janela Importar personagem pergunta o que fazer com ele: **Importar lorebook** o mantém como um lorebook que você pode reutilizar, **Importar oculto** o mantém vinculado ao personagem, mas fora da lista de lorebooks, e **Skip lorebook** importa só o personagem.
+Se um card de personagem tem um lorebook dentro dele, a faixa Importar personagem pergunta o que fazer com ele: **Importar lorebook** o mantém como um lorebook que você pode reutilizar, **Importar oculto** o mantém vinculado ao personagem, mas fora da lista de lorebooks, e **Skip lorebook** importa só o personagem.
 
 Depois que um card é importado, sua linha informa o que veio com ele: os scripts de regex, a nota do personagem (mantida como **Prompt de profundidade**), as entradas de lorebook movidas para o lugar mais próximo e o lorebook de World Info. Um card indica o nome do seu livro de World Info, que é vinculado quando há um lorebook com esse nome aqui. Caso contrário, a linha informa o nome do livro. Importe-o com **Importar lorebook (JSON)** e ele será vinculado ao card.
 
@@ -52,7 +52,7 @@ Para escolher o modo, use o botão de importação no topo da lista de chats. A 
 Antes de começar: o assistente lê arquivos no computador do servidor. Se o SillyTavern está em outro computador, copie primeiro a pasta dele (a pasta em que você instalou o SillyTavern) para o computador do Marinara. No computador do Marinara, o assistente funciona de imediato. Em outro dispositivo, defina o segredo de administrador e digite-o em **Configurações → Avançado → Segurança**. Veja [Fazer backup e restaurar o Marinara](backup-and-restore.md) e a seção "Privileged APIs (ADMIN_SECRET)" da [Referência de configuração do servidor](../CONFIGURATION.md).
 
 1. Abra **Configurações → Dados → Importação do SillyTavern**.
-2. Clique em **Import from SillyTavern Folder**.
+2. Clique em **Importar de uma pasta do SillyTavern**.
 3. Escolha a sua pasta do SillyTavern. Escolha a pasta principal, normalmente a que contém uma pasta `data/` ou `public/`. Use uma destas formas:
    - Clique em **Browse** e escolha a pasta.
    - Se não houver um seletor de pastas (um servidor remoto), um navegador de pastas do aplicativo se abre. Ele lista só as pastas dentro da pasta pessoal do usuário que executa o servidor. Clique em **Select This Folder**.
@@ -63,6 +63,8 @@ Antes de começar: o assistente lê arquivos no computador do servidor. Se o Sil
 7. Quando você vir **Importação concluída!**, leia a contagem de cada categoria e clique em **Concluir**. Cada linha informa quantos itens foram importados e quantos foram ignorados porque você já os tinha. Abaixo das contagens, **Não importados** lista o que a pasta contém sem recurso equivalente aqui, e uma lista curta informa quantos chats mantiveram a nota do autor, a persona e as variáveis do chat, quais nomes de usuário do SillyTavern não tinham persona aqui, como os presets posicionam World Info, quais configurações de preset ficaram de fora e quais lorebooks foram vinculados ou tornados globais. O lorebook próprio de um chat (o chat lore do SillyTavern) é ativado nesse chat quando a pasta contém esse lorebook. A importação de um chat isolado o ativa quando já há um lorebook com esse nome aqui; caso contrário, o resultado informa o nome dele, e você pode adicioná-lo em **Configurações do chat > Lorebooks** depois de importá-lo.
 
 **Ignorar o que já está aqui** (ativado por padrão) deixa de fora personagens, chats, personas, presets e lorebooks que você já tem, tanto de uma importação anterior de pasta quanto de arquivos importados um por vez. Um preset ou lorebook conta como já existente quando um com o mesmo nome tem a data do arquivo, então um arquivo que você alterou no SillyTavern é importado de novo como uma nova cópia. Uma persona do SillyTavern com o mesmo nome de uma das suas não é copiada: os chats dela são vinculados à sua. Os chats importados um por vez antes desta mudança não são reconhecidos e são importados mais uma vez.
+
+Em **Teclado**, **Usar atalhos do SillyTavern (Enter envia em Roleplay, ←/→ troca de swipe, → no swipe mais recente cria um novo)** vem desativado por padrão. Marque a opção e, quando a importação terminar, Marinara ativa **Enviar com Enter** para Roleplay e **Setas para a esquerda/direita alternam entre swipes**, para que as teclas funcionem como no SillyTavern. As duas são configurações comuns. Para usar as mesmas teclas sem importar, ou para desativá-las de novo, use **Usar as teclas do SillyTavern** em **Configurações → Conversando → Caixa de mensagem**: um único botão liga/desliga para as duas opções (desativar restaura o padrão das duas). Você também pode mudar cada uma separadamente ali, em **Caixa de mensagem** e **Edição e swipes**.
 
 A maioria dos itens começa selecionada. O Marinara deixa desmarcados os presets de fábrica do SillyTavern, como `deterministic`, `neutral` e os presets `universal-*`, e um aviso informa isso. Deixe-os desmarcados, a menos que você queira cópias.
 
@@ -98,7 +100,7 @@ Se não funcionou:
 - Chats em grupo são importados como chats de Roleplay no modo **Individual**, para que cada personagem responda na sua vez, na ordem de fala do SillyTavern. Um arquivo de chat em grupo isolado vincula cada resposta ao personagem de mesmo nome que já está na sua Biblioteca, então importe os personagens primeiro; as falas de quem não tem correspondência ficam sem personagem.
 - As mensagens ocultas para a IA no SillyTavern continuam ocultas.
 - Os itens importados mantêm a data da última alteração do arquivo de origem, não a data da importação. Cada mensagem de chat mantém a data com que o SillyTavern a salvou.
-- A **Nota do autor** de um chat é trazida com sua profundidade. Se o SillyTavern usava outra frequência, posição ou papel para ela, Marinara ainda a acrescenta a cada resposta nessa profundidade, e a importação informa isso. Uma nota que estava desativada no SillyTavern continua desativada.
+- A **Nota do autor** de um chat é trazida com sua profundidade, frequência e papel. Se o SillyTavern a posicionava antes ou depois da string de história, Marinara a acrescenta no chat na profundidade definida, e a importação informa isso. Uma nota que estava desativada no SillyTavern (frequência 0) continua desativada. Uma exportação JSONL grava a nota de volta nas chaves do próprio SillyTavern.
 - Um arquivo de chat recebe seu preset de prompt padrão, como um chat que você inicia aqui, e a importação de um arquivo isolado informa o nome dele. Sem um preset padrão, o chat fica sem preset, e a importação informa isso. Escolha outro em **Configurações do chat > Preset de prompt**. Um chat importado como ramificação mantém o preset do chat aberto.
 - O **Prompt de sistema** de um card que contém `{{original}}` substitui o **Prompt principal** do preset em chats de Roleplay com um personagem, como no SillyTavern: `{{original}}` vira o texto do prompt principal, que é enviado uma vez, e o card deixa seu prompt de sistema de fora. Um prompt principal que tinha **Forbid Overrides** ativado no SillyTavern é mantido, assim como o prompt principal do preset nos chats em grupo. Um prompt de sistema de card sem `{{original}}` é enviado dentro do card, como antes.
 - Um chat é vinculado à persona que o SillyTavern usava: a persona fixada nele ou, na falta dela, a persona com o mesmo nome do usuário do chat. Importe as personas na mesma execução ou crie uma com esse nome antes. Quando não há correspondência, o chat fica sem persona e a importação informa o nome da persona que falta.
@@ -120,7 +122,7 @@ O assistente lê só as categorias da primeira tabela. Outros dados do SillyTave
 Também ficam de fora:
 
 - Scripts de regex que atuam só em comandos de barra, World Info ou raciocínio, que os scripts de regex daqui não abrangem. A importação os conta.
-- A frequência, a posição e o papel da nota do autor. A nota entra em cada resposta na sua profundidade.
+- A posição da nota do autor. A nota sempre entra no chat na sua profundidade.
 - STscript, logit bias e CFG, que não têm equivalente aqui. Veja [Vindo do SillyTavern](coming-from-sillytavern.md#not-available-or-different).
 
 Chats importados antes de as datas das mensagens serem lidas receberam o horário da importação como data das mensagens. Para corrigir um, exclua-o e importe o arquivo de novo (em uma importação de pasta, desmarque **Ignorar o que já está aqui**).

@@ -109,7 +109,7 @@ Agenci do pobrania mają tę samą sekcję. Zobacz [Słowa kluczowe aktywacji i 
 Agent może wywoływać narzędzia: funkcje, które AI uruchamia, żeby coś pobrać lub zmienić, a potem odczytuje ich wynik. Nazywa się to też wywoływaniem funkcji (function calling).
 
 1. W edytorze agenta otwórz **Tools / Function Calling** (narzędzia i wywoływanie funkcji) i włącz każde narzędzie, którego chcesz używać. Na liście są narzędzia wbudowane i twoje własne. Jak zbudować własne, opisuje przewodnik [Własne narzędzia](../extending/custom-tools.md).
-2. W **Ustawienia czatu** otwórz **Function Calling** (wywoływanie funkcji) i włącz **Pozwól modelowi używać narzędzi**. Bez tego narzędzia agenta pozostają wyłączone.
+2. W **Ustawienia czatu** otwórz **Wywoływanie funkcji** i włącz **Pozwól modelowi używać narzędzi**. Bez tego narzędzia agenta pozostają wyłączone.
 
 Zaimportowani agenci nigdy nie dostają dostępu do narzędzi. Przejrzyj zaimportowanego agenta, a potem samodzielnie wybierz jego narzędzia.
 
@@ -128,7 +128,7 @@ Gdy ktoś doda agenta do czatu, lista rozwijana **Prompt Mode** (tryb promptu) p
 ## Inne ustawienia
 
 - **Model override** (zastąpienie modelu): używa dla tego agenta innego modelu, na przykład tańszego. Zostaw puste, żeby agent korzystał z modelu czatu. Agent wysyła parametry generowania zapisane w tym połączeniu. Zobacz [Parametry agentów](../prompts/generation-parameters.md#parameters-for-agents).
-- **Agent Budget** (budżet agenta): **Context Size** (rozmiar kontekstu) to liczba ostatnich wiadomości, które agent czyta (domyślnie 5). **Max Output Tokens** (maksymalna liczba tokenów wyniku) to miejsce zarezerwowane na wynik (domyślnie 4096, od 128 do 32768).
+- **Agent Budget** (budżet agenta): **Historia czatu** to liczba ostatnich wiadomości, które agent czyta (domyślnie 5). **Max Output Tokens** (maksymalna liczba tokenów wyniku) to miejsce zarezerwowane na wynik (domyślnie 4096, od 128 do 32768).
 - **Add as Prompt Section** (dodanie jako sekcji promptu): udostępnia najnowszy wynik agenta jako sekcję, którą da się umieścić w presecie promptu.
 - **Źródła kontekstu**: to, co agent czyta poza swoimi instrukcjami. **Postacie** i **Persona** mają po trzy opcje: **Wyłączone**, **Full card** (pełna karta) lub **Publiczne podsumowanie**. **Publiczne podsumowanie** wysyła tylko imię i pole **Publiczne podsumowanie** z karty. Jeśli pole jest puste, wysyłane jest tylko imię. Jak je napisać, opisuje [Zakładka Card](../characters/creating-and-editing-characters.md#card). Gdy kilku agentów współdzieli jedno żądanie, każde źródło używa najszerszego wybranego przez nich zakresu: najpierw **Full card**, potem **Publiczne podsumowanie**, a na końcu **Wyłączone**.
 
@@ -175,8 +175,6 @@ Ta blokada dotyczy tylko agentów z plików, folderów lub własnych repozytori�
 
 Dla bezpieczeństwa Marinara pomija dołączone funkcje, czyści wybór narzędzi, oczyszcza tymczasowy kod CSS i sprawdza zatwierdzone uprawnienia, zanim zaimportowany agent będzie mógł zmienić wiadomości, trackery, lorebooki, tła, sprite'y, multimedia, urządzenia haptyczne, dane About Me, prompty lub obrazy. Zaufane funkcje importuj osobno, przejrzyj je i samodzielnie podłącz do agenta. Wyłączenie przełącznika **Zezwalaj na import własnych agentów** powstrzymuje zaimportowanych agentów przed uruchamianiem.
 
-<a id="activation-questions"></a>
-
 ## Pytania aktywacyjne
 
 Pytanie aktywacyjne sprawdza, czy ostatnia scena potrzebuje twojego agenta. Wychwytuje parafrazy, które umykają słowom kluczowym. Wymaga ustawienia **Decision model** (model decyzyjny), czyli małego modelu, który odpowiada na pytania typu tak lub nie. Wybierz go dla zadania **Decyzja** na stronie **Zadania** (**Zadania ›** na stronie Połączenia). Zobacz [Modele decyzyjne](../connections/decision-models.md). Gdy **Decision model** ma domyślną wartość **None** (brak), pola pytania pozostają wyłączone, a agent z pytaniem działa tak, jakby go nie miał.
@@ -198,8 +196,6 @@ Jak to działa:
 - Zaimportowani agenci z pytaniem aktywacyjnym lub stwierdzeniami decyzyjnymi pokazują informację z linkiem do przewodnika o modelach decyzyjnych. Bez modelu decyzyjnego agent uruchamia się zawsze, gdy pozwalają na to słowa kluczowe i **Trigger Cadence** (częstotliwość uruchamiania), a stwierdzenia w prompcie są odczytywane jako nie.
 
 Pytania aktywacyjne działają tak samo dla agentów do pobrania, z wyjątkiem wymienionych w sekcji [Słowa kluczowe aktywacji i pytania](built-in-agents.md#activation-keywords-and-questions). Wbudowany agent Illustrator ma też własne, stałe sprawdzenia nowych miejsc i pogody. Zobacz [Sprawdzanie modelem decyzyjnym](../media/scene-backgrounds.md#check-every-reply-with-a-decision-model).
-
-<a id="decision-statements-in-the-agents-prompt"></a>
 
 ## Stwierdzenia decyzyjne w prompcie agenta
 

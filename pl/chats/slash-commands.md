@@ -30,6 +30,8 @@ Te komendy działają w trybach Conversation i Roleplay.
 | `/help` | Wypisuje wszystkie komendy slash. |
 | `/send` | Wysyła wiadomość w imieniu twojej persony, nie prosząc o odpowiedź. Makra zostają wypełnione, tak jak przy **Send**. Format: `/send [message]`. |
 | `/continue` | Dopisuje tekst do ostatniej odpowiedzi AI, bez nowej wiadomości. Także `/cont`. Opcja **Ustawienia → Czatowanie → Odpowiedzi → Dodawaj nowy wiersz przed tekstem Pisz dalej** decyduje o tym, czy tekst zaczyna się po pustej linii, czy w miejscu przerwania. |
+| `/swipe` | Tworzy nowy swipe najnowszej odpowiedzi AI, tak jak **Wygeneruj ponownie** i `/swipe` w aplikacji SillyTavern. Tekst w polu wiadomości nie jest używany jako wskazówka. Zobacz [Ponowne generowanie, kontynuowanie i ponawianie](messages.md#regenerate-continue-and-retry). |
+| `/del` | Usuwa ostatnią wiadomość lub kilka ostatnich, tak jak `/del` w aplikacji SillyTavern. Najpierw pyta o potwierdzenie, tak jak **Usuń**: przy jednej wiadomości otwiera okno **Usuń tę wiadomość**, a przy większej liczbie otwiera pasek zaznaczania z zaznaczonymi wiadomościami, po czym naciskasz **Usuń zaznaczone**. Format: `/del [count (optional)]`. Zobacz [Usuwanie wiadomości](messages.md#delete-a-message). |
 | `/goto` | Przewija czat do wiadomości o podanym numerze. Także `/jump`, `/scroll`. Format: `/goto [number]`. |
 | `/hide` | Ukrywa wiadomości przed modelem w kolejnych turach. Format: `/hide [range] [name (optional)]`. |
 | `/unhide` | Przywraca wiadomości ukryte globalnie. Format: `/unhide [range]`. |
@@ -75,6 +77,7 @@ Komenda `/remind` przyjmuje czas z jednostką `h` (godziny), `m` (minuty) lub `s
 | `/impersonate_draft` | Wpisuje odpowiedź persony do pola wiadomości, aby poprawić ją przed wysłaniem. Niczego nie publikuje. Także `/impd`, `/imp_draft`. Format: `/impersonate_draft [direction (optional)]`. |
 | `/impersonate_post` | Od razu pisze i publikuje odpowiedź persony, niezależnie od **Cel wyniku**. Także `/impp`, `/imp_post`. Format: `/impersonate_post [direction (optional)]`. |
 | `/impersonate_prompt` | Ustawia instrukcję, z której `/impersonate` korzysta w tym czacie. Także `/imp_prompt`. Format: `/impersonate_prompt [prompt or reset]`. |
+| `/note` | Tylko w trybie Roleplay. Ustawia notatkę autora dla tego czatu, tak jak `/note` w aplikacji SillyTavern. Bez tekstu pokazuje notatkę. Działa też `/authors_note`. Format: `/note [text (optional)]`. Zobacz [Notatki autora](../roleplay/getting-started.md#authors-notes). |
 
 Większość z nich sprawdza się najlepiej w trybie Roleplay. `/scene` uruchamia się z czatu Conversation. `/impersonate` i `/impersonate_prompt` nie są dostępne w trybie Conversation.
 

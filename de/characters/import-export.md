@@ -7,11 +7,10 @@ Eine Charakterkarte ist eine Datei mit genau einem Charakter darin: Name, Beschr
 Bevor du anfängst: Du brauchst eine Charakterkarten-Datei auf deinem Gerät. Willst du stattdessen online nach Karten suchen, siehe [Card Browser](bot-browser.md).
 
 1. Öffne **Bibliothek**, dann **Charaktere**.
-2. Klick oben auf **Importieren**. Das Fenster **Charakter importieren** öffnet sich.
-3. Stell die Importoptionen unten ein. Sie gelten für jede Datei dieses Durchgangs.
-4. Leg deine Dateien auf dem Fenster ab oder klick auf **Durchsuchen…**, um die Dateiauswahl deines Geräts zu öffnen. Du kannst mehrere Dateien auswählen, auch gemischte Typen. Um stattdessen von einer Chub- oder JannyAI-Seite zu importieren, füge ihren Link unter **Link** ein und klick auf **Öffnen**: Die Karte öffnet sich unter [Online suchen](bot-browser.md#open-a-card-from-a-link), wo **Importieren** sie herunterlädt.
-5. Warte die Ergebnisliste ab. Jede Datei zeigt einen grünen Haken oder eine rote Markierung mit einer Fehlermeldung. Der Text lautet `Imported "Name"`, `Imported "Name" with its embedded lorebook` oder `Imported "Name" without creating the embedded lorebook`.
-6. Du findest den neuen Charakter unter **Characters**.
+2. Klick oben auf **Importieren**. Die Dateiauswahl deines Geräts öffnet sich, und oben auf der Seite, über deinen Karten, erscheint die Leiste **Charakter importieren**.
+3. Wähle deine Dateien. Du kannst mehrere Dateien auswählen, auch gemischte Typen. Um zuerst die Importoptionen unten zu ändern, brich die Dateiauswahl ab, stell die Optionen in der Leiste ein und klick dann auf **Durchsuchen…**. Sie gelten für jede Datei dieses Durchgangs. Du kannst Dateien auch auf der Leiste ablegen. Um stattdessen von einer Chub- oder JannyAI-Seite zu importieren, füge ihren Link unter **Link** ein und klick auf **Öffnen**: Die Karte öffnet sich unter [Online suchen](bot-browser.md#open-a-card-from-a-link), wo **Importieren** sie herunterlädt.
+4. Warte die Ergebnisliste in der Leiste ab. Jede Datei zeigt einen grünen Haken oder eine rote Markierung mit einer Fehlermeldung. Der Text lautet `Imported "Name"`, `Imported "Name" with its embedded lorebook` oder `Imported "Name" without creating the embedded lorebook`.
+5. Du findest den neuen Charakter unter **Charaktere**. Klick auf **Schließen** oder **×**, um die Leiste auszublenden.
 
 Marinara nimmt vier Dateitypen an:
 
@@ -45,7 +44,7 @@ Wenn es nicht funktioniert hat: Lies die rote Meldung neben der Datei. Die übri
 
 Eine Karte, die Marinara selbst exportiert hat (jede Datei im Format **Compatible** oder **Marinara Native**), bekommt beim erneuten Import keines der beiden Tags, da deine eigene Karte zurückkehrt. Der Hinweis unter den Kästchen erklärt das. Karten aus dem [Bot Browser](bot-browser.md) erhalten weiterhin das Tag ihrer Website.
 
-Importierte Objekte behalten ihren eigenen Namen und ihre eigene Beschreibung. Um alles zu finden, was du importiert hast, wähl im Filter **Tags** neben der Suche **Imported**. Jedes Importfenster der Bibliothek (Characters, Personas, Lorebooks, Presets) und der Chat-Import haben dieselben beiden Kästchen unter **Import tags**. Der [Bot Browser](bot-browser.md) verwendet den Namen der Website als Quelle, zum Beispiel **Chub**.
+Importierte Objekte behalten ihren eigenen Namen und ihre eigene Beschreibung. Um alles zu finden, was du importiert hast, wähl im Filter **Tags** neben der Suche **Imported**. Jede Importleiste der Bibliothek (Characters, Personas, Lorebooks, Presets) und der Chat-Import haben dieselben beiden Kästchen unter **Import tags**. Der [Bot Browser](bot-browser.md) verwendet den Namen der Website als Quelle, zum Beispiel **Chub**.
 
 Das Datum **Erstellt** eines importierten Charakters gibt an, wann die Karte erstellt wurde: Es stammt aus der Karte, falls dort eines gespeichert ist, andernfalls aus dem Datum der Datei auf deinem Rechner. **Aktualisiert** gibt an, wann du sie importiert hast. Aktualisierst du einen Charakter aus einer neueren Karte, bleibt sein Datum **Erstellt** erhalten. Die Sortierung nach **Neueste** oder **Älteste** richtet sich nach **Erstellt**.
 
@@ -59,7 +58,7 @@ Ein Lorebook ist eine Sammlung von Hintergrundwissen, das die KI während eines 
 - **Ausgeblendet importieren** legt es ebenfalls an, zeigt es aber nicht in deiner Lorebook-Liste. Es funktioniert weiterhin für seinen Charakter. Wähle das, wenn das Lorebook nur für diesen einen Charakter wichtig ist und nicht zwischen deinen eigenen Lorebooks stehen soll.
 - **Kein Import** belässt das Lorebook nur innerhalb der Karte.
 
-Solange der Import hier oder bei **Bereits in deiner Bibliothek** auf eine Antwort wartet, gehen Dateien, die du ablegst oder auswählst, nicht verloren: Das Fenster zeigt, wie viele warten, und importiert sie direkt nach deiner Antwort. Die Zusammenfassung zählt dann alle Dateien. Karten, die du übersprungen hast (oder deren Import du abgebrochen hast), stehen getrennt von den importierten als **Übersprungen** darin.
+Solange der Import hier oder bei **Bereits in deiner Bibliothek** auf eine Antwort wartet, gehen Dateien, die du ablegst oder auswählst, nicht verloren: Die Leiste zeigt, wie viele warten, und importiert sie direkt nach deiner Antwort. Die Zusammenfassung zählt dann alle Dateien. Karten, die du übersprungen hast (oder deren Import du abgebrochen hast), stehen getrennt von den importierten als **Übersprungen** darin.
 
 ### Einen kompletten SillyTavern-Ordner importieren
 
@@ -69,7 +68,7 @@ Um eine komplette SillyTavern-Installation zu übernehmen, nimm den Massenimport
 
 Wenn der Autor einer Karte eine neuere Version veröffentlicht, kannst du deine Kopie aktualisieren, statt eine zweite hinzuzufügen. Der Charakter behält seine Chats, Erinnerungen, Galerie, Sprites, seinen Ordner, Favoritenstern, seine Farben und deine eigenen Tags. Seine aktuelle Karte wird zuerst im **Versionsverlauf** gespeichert (auch bei ausgeschalteter automatischer Versionierung), damit du zurückwechseln kannst.
 
-### Über das Importfenster
+### Über die Importleiste
 
 1. Importiere die neuere Kartendatei wie gewohnt (Schritte oben).
 2. Passt sie zu einem vorhandenen Charakter, hält der Import bei **Bereits in deiner Bibliothek** an. Marinara erkennt Karten, die von derselben Seite im Card Browser heruntergeladen wurden oder denselben Namen und Ersteller haben. Unter jeder Auswahl steht der Grund.

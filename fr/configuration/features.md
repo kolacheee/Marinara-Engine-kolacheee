@@ -3,8 +3,8 @@
 Certains comportements du serveur sont facultatifs. Tous les interrupteurs sont initialement désactivés sauf **Récupérer les messages de chat supprimés**, activé par défaut pour pouvoir récupérer un message supprimé avec **Annuler**. Ils se trouvent à différents endroits dans **Paramètres** :
 
 - **Sélections stables du lorebook**, **Statistiques d'activation du lorebook** et **Activer Vecteurs pour les nouveaux lorebooks** : **Paramètres → Avancé → Lorebooks**.
-- **Retry failed provider calls** (réessayer les appels fournisseur échoués) : **Settings → Advanced → Timeouts & Retries** (Paramètres → Avancé → Délais et nouvelles tentatives).
-- **Recover deleted chat messages** (récupérer les messages de chat supprimés) : **Settings → Data → Backup & Restore** (Paramètres → Données → Sauvegarde et restauration).
+- **Retry failed provider calls** (réessayer les appels fournisseur échoués) : **Paramètres → Avancé → Délais et nouvelles tentatives**.
+- **Recover deleted chat messages** (récupérer les messages de chat supprimés) : **Paramètres → Données → Sauvegarde et restauration**.
 
 Dans la disposition classique, recherche le nom de l'interrupteur dans Settings.
 

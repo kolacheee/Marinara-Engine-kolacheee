@@ -109,7 +109,7 @@ Post-Processing 智能体还会多出一个 **Turn Data Access**(回合数据访
 智能体可以调用工具：工具是 AI 能执行的函数，用来获取或改动某样东西，再把结果读回来。这也叫函数调用。
 
 1. 在智能体编辑器里打开 **Tools / Function Calling**(工具/函数调用)，逐个开启想用的工具。列表里既有内置工具，也有你自己的工具。要自己做一个，见[自定义工具](../extending/custom-tools.md)。
-2. 在 **Chat settings** 里打开 **Function Calling**(函数调用)，开启 **Let the model use tools**(允许模型使用工具)。少了这一项，智能体的工具一直不生效。
+2. 在 **Chat settings** 里打开 **函数调用**，开启 **Let the model use tools**(允许模型使用工具)。少了这一项，智能体的工具一直不生效。
 
 导入的智能体永远不会获得工具权限。先检查导入的智能体，再自己为它选好工具。
 
@@ -128,7 +128,7 @@ Post-Processing 智能体还会多出一个 **Turn Data Access**(回合数据访
 ## 其他设置
 
 - **Model override**(模型覆盖)：给这个智能体换一个模型，比如更便宜的模型。留空就沿用聊天的模型。智能体会发送该连接上保存的生成参数。见[智能体参数](../prompts/generation-parameters.md#parameters-for-agents)。
-- **Agent Budget**(智能体预算)：**Context Size**(上下文大小) 是智能体读取的最近消息条数（默认 5）。**Max Output Tokens**(最大输出 Token 数) 是预留的输出空间（默认 4096，范围 128 到 32768）。
+- **Agent Budget**(智能体预算)：**聊天历史** 是智能体读取的最近消息条数（默认 5）。**Max Output Tokens**(最大输出 Token 数) 是预留的输出空间（默认 4096，范围 128 到 32768）。
 - **Add as Prompt Section**(作为提示词段落加入)：把智能体的最新输出作为一个段落暴露出来，可以放进提示词预设。
 - **Context Sources**(上下文来源)：智能体除指令之外还会读取哪些内容。**Characters**(角色) 和 **Persona**(人设) 各有三个选项：**Off**(关闭)、**Full card**(完整卡片) 或 **Public summary**(公开简介)。**Public summary** 只发送名字和卡片的 **Public summary** 字段。字段为空时，只发送名字。填写方法见 [Card 选项卡](../characters/creating-and-editing-characters.md#card)。多个智能体共享一次请求时，每种来源都采用其中范围最广的选项，依次是 **Full card**、**Public summary**、**Off**。
 
@@ -168,7 +168,7 @@ Marinara 把 `editedText` 换进回复里。`changes` 里的说明会显示为�
 外部导入默认是锁住的。
 
 1. 打开 **Settings → Advanced → Security**(设置 → 高级 → 安全)，开启 **Allow custom Agent imports**(允许导入自定义智能体)。不需要改 `.env`。
-2. 打开 **Library → Agents**，点击 **Import agents**(导入智能体)（**Starter kits**(入门套装) 旁的下载图标），选择 **Choose Files**(选择文件) 或 **Choose Folder**(选择文件夹)，再选择智能体文件。
+2. 打开 **Library → Agents**，点击 **Import agents**(导入智能体)（**Starter kits**(入门套装) 旁的下载图标），选择 **Choose Files**(选择文件) 或 **选择文件夹…**，再选择智能体文件。
 3. 检查 Marinara 列出的权限清单。只批准这个智能体确实需要的权限。没勾选的能力保持禁用。
 
 这个锁只影响来自文件、文件夹或自定义仓库的智能体。你自己创建的智能体，以及从 **Library → Agents** 安装的官方智能体，照常可用。每个导入的文件都会得到一个新的自定义身份，所以它无法顶替官方智能体。

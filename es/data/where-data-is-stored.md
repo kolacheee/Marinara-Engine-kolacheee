@@ -38,7 +38,18 @@ Tus imágenes, audio y otros archivos están en sus propias carpetas junto a `st
 | `long-term-memory` | Datos del agente de memoria a largo plazo |
 | `lorebooks/images`, `prompts/images`, `agents/images`, `connections/images` | Imágenes adjuntas a lorebooks, presets, agentes y cuentas |
 
-La carpeta de datos también contiene `backups/` (tus [copias de seguridad automáticas](backup-and-restore.md#automatic-backups)) y el archivo de la clave de cifrado. **Download Backup** incluye todas las carpetas de la tabla, `storage` y el archivo de la clave. Los desarrolladores pueden leer [Almacenamiento basado en archivos](../development/file-storage.md).
+La carpeta de datos también contiene `backups/` (tus [copias de seguridad automáticas](backup-and-restore.md#automatic-backups)) y el archivo de la clave de cifrado. **Descargar copia de seguridad** incluye todas las carpetas de la tabla, `storage` y el archivo de la clave.
+
+### Modelos descargados
+
+Los modelos que se ejecutan en esta computadora se guardan en otras dos carpetas dentro de la carpeta de datos:
+
+| Carpeta | Qué contiene |
+| --- | --- |
+| `models` | Modelos descargados: el modelo Sidecar, el modelo de embeddings integrado, el modelo pequeño de **Búsqueda propia de Marinara**, el modelo de dictado Whisper, los modelos de voz y el modelo de estado de ánimo para los avatares |
+| `sidecar-runtime` | Los programas que los ejecutan (llama.cpp y MLX en Apple Silicon) |
+
+Pueden ocupar varios gigabytes. **Descargar copia de seguridad** y las copias de seguridad automáticas excluyen ambas carpetas, así que, después de restaurar los datos en otra computadora, Marinara vuelve a descargarlas cuando las necesitas. Para liberar espacio, elimina un modelo desde su página en **Biblioteca → Conexiones → En este dispositivo**, por ejemplo con **Eliminar archivos** en **Embeddings** o con el botón de papelera en **Dictado**. Los desarrolladores pueden leer [Almacenamiento basado en archivos](../development/file-storage.md).
 
 ## Conserva el archivo de la clave de cifrado
 
@@ -50,7 +61,7 @@ Algunas configuraciones dan la clave mediante la variable de entorno `ENCRYPTION
 
 ## Copiar tus datos desde Android
 
-En Android, la carpeta de datos está en el almacenamiento de la app, al que no puedes acceder sin acceso root, así que no puedes copiarla. Usa **Settings → Data → Backup & Restore → Download Backup** (Configuración → Datos → Copia de seguridad y restauración → Descargar copia de seguridad). El `.zip` incluye el archivo `.encryption-key` cuando existe. Consulta [Copia de seguridad y restauración de Marinara](backup-and-restore.md).
+En Android, la carpeta de datos está en el almacenamiento de la app, al que no puedes acceder sin acceso root, así que no puedes copiarla. Usa **Configuración → Datos → Copias de seguridad y restauración → Descargar copia de seguridad**. El `.zip` incluye el archivo `.encryption-key` cuando existe. Consulta [Copia de seguridad y restauración de Marinara](backup-and-restore.md).
 
 Las copias de seguridad automáticas se guardan en el mismo almacenamiento de la app. Desinstalar o restablecer la app puede eliminarlas junto con los datos activos, así que guarda una copia en otro lugar.
 

@@ -10,16 +10,12 @@ Zanim zaczniesz: Prompt Overrides mają znaczenie tylko dla funkcji, które gene
 
 ## Gdzie znaleźć edytory
 
-1. Otwórz panel **Settings** (Ustawienia).
-2. Kliknij zakładkę **Media**. Dopóki agent Illustrator nie jest zainstalowany, ta zakładka oferuje tylko jego pobranie.
-3. Przewiń do sekcji **Prompt Overrides** ("Reusable image and video prompt templates").
+Szablony obrazów i wideo są w dwóch miejscach:
 
-Są tam dwa edytory. Kliknij tytuł, żeby go rozwinąć.
-
-| Edytor | Obsługiwane szablony |
+| Gdzie | Obsługiwane szablony |
 | --- | --- |
-| **Video Generation Prompt Overrides** | Wideo ze scen w trybie Game Mode i w galerii, wiadomości wideo w trybie Conversation, klipy postaci z rozmów w trybie Conversation, animowane portrety z wyrazem twarzy. |
-| **Image Generation Prompt Overrides** | Selfie z trybu Conversation, portrety postaci NPC w trybie Game Mode, grafiki scen, prompty do storyboardów, szablon **Noodle Post Image** i inne generatory obrazów. |
+| **Biblioteka → Konfiguracje czatu → Ustawienia obrazów → Prompty** | Selfie z trybu Conversation, portrety postaci NPC w trybie Game Mode, grafiki scen, prompty do storyboardów, grafiki miejsc w Maps, szablon **Noodle Post Image** i inne generatory obrazów. |
+| **Ustawienia → Media → Nadpisania promptów** (**Nadpisania promptów generowania wideo**) | Wideo ze scen w trybie Game Mode i w galerii, wiadomości wideo w trybie Conversation, klipy postaci z rozmów w trybie Conversation, animowane portrety z wyrazem twarzy. Dopóki agent Illustrator nie jest zainstalowany, zakładka **Media** oferuje tylko jego pobranie. |
 
 ## Edytowanie szablonu
 

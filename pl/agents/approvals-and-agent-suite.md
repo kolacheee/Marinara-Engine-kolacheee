@@ -8,7 +8,7 @@ Domyślnie część zapisów agentów zapisuje się sama. Przełącznik **Przegl
 
 1. Otwórz czat i kliknij **Ustawienia czatu**.
 2. Przewiń do sekcji **Agents**.
-3. W czacie Roleplay otwórz **Trackers Control** (sterowanie trackerami). W trybie Game Mode pomiń ten krok.
+3. W czacie Roleplay otwórz **Sterowanie trackerami**. W trybie Game Mode pomiń ten krok.
 4. Włącz **Przeglądaj wyniki agentów**.
 
 Kiedy przełącznik jest włączony, aktualizacje lorebooków, aktualizacje podsumowań i inne wyniki agentów zapisujących dane, które podlegają sprawdzeniu, czekają na ciebie. Kiedy jest wyłączony, aktualizacje lorebooków i podsumowań mogą zapisywać się automatycznie.

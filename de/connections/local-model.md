@@ -145,7 +145,9 @@ Marinara lädt nur die llama.cpp-, MLX- und uv-Versionen herunter, die für dein
 
 ## Lokales Sprachmodell
 
-Das **Local speech model** (lokales Sprachmodell) wandelt für Conversation-Anrufe deine Stimme auf deinem eigenen Rechner in Text um. Es ist ein Whisper-Modell, also ein Speech-to-Text-Modell. Es braucht das Agentenpaket **Calls**, das du unter **Library → Agents** (Bibliothek → Agenten) installierst.
+Das **Local speech model** (lokales Sprachmodell) wandelt für Conversation-Anrufe deine Stimme auf deinem eigenen Rechner in Text um. Es ist ein Whisper-Modell, also ein Speech-to-Text-Modell.
+
+Bevor du anfängst: Installiere das Agentenpaket **Calls** unter **Bibliothek → Agenten**. Solange Calls nicht installiert ist, erscheint **Diktat** gar nicht unter **Auf diesem Gerät**.
 
 1. Öffne **Bibliothek → Verbindungen**. Klick unter **Auf diesem Gerät** auf **Diktat**. Siehst du den Eintrag nicht, klick zuerst auf **… weitere auf diesem Gerät**. Die Seite trägt den Titel **Lokales Sprachmodell**.
 2. Wähl unter **Local speech model** ein Modell im Dropdown-Menü.

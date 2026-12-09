@@ -27,7 +27,7 @@ Marinaraは毎回のプロンプトで、ペルソナをAIに送ります。ペ�
 
 **Library → Personas**(ライブラリー → ペルソナ)を開きます。[Charactersページ](library-organization.md#the-characters-page)と同じように、ポートレートのカード、**Import**(インポート)、**New persona**(新しいペルソナ、空の状態またはテンプレートから作成)、検索ボックス、並べ替えメニュー(**A to Z**(AからZ)、**Z to A**(ZからA)、**最近**、**Newest**(新しい順)、**Oldest**(古い順)、**トークンが多い順**、**トークンが少ない順**、**My order**(自分の並び順))とカードサイズがあります。Charactersページとは異なり、**タグ**ボタンはありません。カードをクリックすると、そのペルソナがPersona Editorで開きます。
 
-Charactersページと同じツールを使えます。カードの**⋯**メニュー(**Duplicate**(複製)、**Move to folder**(フォルダーに移動)、**Export**(エクスポート)、**Select**(選択)、**Delete**(削除))、カードをドラッグして決める**My order**、**New folder**(新しいフォルダー)、複数のペルソナを`marinara-personas.zip`としてまとめてエクスポートまたは削除するための**Select**があります。[カードの操作](library-organization.md#a-cards-actions)を参照してください。
+Charactersページと同じツールを使えます。カードの**⋯**メニュー(**Duplicate**(複製)、**Move to folder**(フォルダーに移動)、**Export**(エクスポート)、**Select**(選択)、**Delete**(削除))、カードをドラッグして決める**My order**、**New folder**(新しいフォルダー。フォルダーの中にもフォルダーを作れます。[フォルダーの中のフォルダー](library-organization.md#folders-inside-folders)を参照してください)、複数のペルソナを`marinara-personas.zip`としてまとめてエクスポートまたは削除するための**Select**があります。[カードの操作](library-organization.md#a-cards-actions)を参照してください。
 
 ## クラシックレイアウトのPersonasパネル
 
@@ -51,7 +51,8 @@ Charactersページと同じツールを使えます。カードの**⋯**メニ
 
 Persona Editor(ペルソナエディター)は、専用のタブにページとして開きます。上部のパスには**ライブラリー › ペルソナ ›**に続いてペルソナ名が表示されます。**ペルソナ**をクリックすると一覧に戻れます。ページ上部には次の要素があります。
 
-- **保存**。保存する内容がないときは**保存しました**と表示され、変更すると**未保存の変更**と**保存**ボタンが表示されます。<kbd>Ctrl</kbd>+<kbd>S</kbd>(Macでは<kbd>Cmd</kbd>+<kbd>S</kbd>)でも保存できます。
+- **保存**。保存する内容がないときは**保存しました**と表示され、変更すると**未保存の変更**と**保存**ボタンが表示されます。<kbd>Ctrl</kbd>+<kbd>S</kbd>(Macでは<kbd>Cmd</kbd>+<kbd>S</kbd>)でも保存できます。**保存**では、ペルソナのバージョン番号は変わりません。
+- **バージョンを保存**。**保存**の横の矢印を押すと、**保存**と**バージョンを保存**が表示されます。後者は[キャラクターエディター](creating-and-editing-characters.md)と同じように、バージョン番号を1段階上げます(1.0 → 1.1)。<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd>(Macでは<kbd>Shift</kbd>+<kbd>Cmd</kbd>+<kbd>S</kbd>)でも同じ操作ができます。
 - **⋯**(**その他の操作**)メニュー。**Professor Mariに聞く**、**ペルソナをエクスポート**、**キャラクターに移動**、**ペルソナをキャラクターとして追加**、**ペルソナを複製**、**ペルソナを削除**があります。
 
 左側には、アバター(**画像を追加**と**アップロード**。画像生成の接続を設定してある場合は、杖のボタンで画像を生成することもできます)、`Modern AU version`のような短いラベル用のタイトルまたはコメント欄、タグ、**Professor Mariに聞く**、**これを埋めるのを手伝って**があります。
@@ -82,7 +83,7 @@ Persona Editor(ペルソナエディター)は、専用のタブにページと�
 - **Other names**(別名)。ペルソナが使う愛称、フルネーム、称号です。Roleplayのチャットでは、これらにも名前の色を付けられます。[メッセージ内の名前に色を付ける](choosing-your-persona.md#color-your-name-in-messages)を参照してください。
 - **Phonetic name**(読み仮名)。音声合成が自分の名前を読み上げるときにだけ使われます。
 - **Title / Comment**。短いラベルです。
-- **Version**。デフォルトは`1.0`で、**Automatic versioning**(自動バージョン管理)のスイッチがあります。
+- **Version**。デフォルトは`1.0`で、**バージョン履歴**のスイッチがあります。
 - **Tags**。
 - **Creator Notes**。AIには送られません。
 
@@ -107,7 +108,7 @@ Persona Editor(ペルソナエディター)は、専用のタブにページと�
 
 - 各欄の上にある杖のボタンで、その欄を書いてもらえます。[杖でカードの欄を書く](creating-and-editing-characters.md#write-a-card-field-with-the-wand)を参照してください。
 - **外見**の下にある**ワードローブ**には、チャットの**チャット設定 → ワードローブ**で選べる衣装と変身を登録します。[ワードローブでキャラクターの装いを変える](creating-and-editing-characters.md#dress-a-character-with-the-wardrobe)を参照してください。
-- 各欄の下にある**Add alternative field**(代替項目を追加)を使うと、選んだチャットで別のバージョンを使えます。**Active in**の一覧にはこのペルソナを使うチャットだけが表示され、チャットが別のペルソナを選ぶと割り当ては休止します。代替項目にはそれぞれ名前を付けられ、**Chat settings → Card Field Alternatives**(チャット設定 → カード項目の代替)で切り替えられます。[選択したチャットで代替項目を使う](creating-and-editing-characters.md#use-an-alternative-field-in-selected-chats)を参照してください。
+- 各欄の下にある**Add alternative field**(代替項目を追加)を使うと、選んだチャットで別のバージョンを使えます。**Active in**の一覧にはこのペルソナを使うチャットだけが表示され、チャットが別のペルソナを選ぶと割り当ては休止します。代替項目にはそれぞれ名前を付けられ、**チャット設定 → カード項目の代替**で切り替えられます。[選択したチャットで代替項目を使う](creating-and-editing-characters.md#use-an-alternative-field-in-selected-chats)を参照してください。
 - **Version history**(バージョン履歴)は**詳細**にあります。最初の編集の前は`Previous persona states will appear here after the next edit.`と表示されます。**Reset**(リセット)はすべてのスナップショットを削除し、バージョンを1.0に設定します。[バージョン履歴](creating-and-editing-characters.md#version-history)を参照してください。
 
 ### ロールプレイ用ステータスとGame Mode

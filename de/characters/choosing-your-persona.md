@@ -55,7 +55,7 @@ In einem Roleplay- oder Conversation-Chat kann das Auswahlfenster auch **Deine P
 
 ## Als Charakter spielen
 
-Um eine Charakterkarte als deine Identität zu verwenden, schalte unter **Settings → Chatting → Message Box** (Einstellungen → Chatten → Nachrichtenbox) die Option **Show characters in Persona pickers** (Charaktere in Persona-Auswahlen anzeigen) ein. Die Auswahlfenster zeigen dann eine Gruppe **Play as a character** (als Charakter spielen), in der deine Charaktere stehen.
+Um eine Charakterkarte als deine Identität zu verwenden, schalte unter **Einstellungen → Chatten → Nachrichtenbox** die Option **Show characters in Persona pickers** (Charaktere in Persona-Auswahlen anzeigen) ein. Die Auswahlfenster zeigen dann eine Gruppe **Play as a character** (als Charakter spielen), in der deine Charaktere stehen.
 
 ## Verwandte Anleitungen
 

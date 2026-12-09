@@ -9,7 +9,7 @@ Nie ma osobnego przycisku "czat grupowy". Czat staje się grupowy, gdy dodasz do
 1. Rozpocznij nowy czat w wybranym trybie: **Conversation** lub **Roleplay** na ekranie głównym albo **Nowy** na liście **Czaty**.
 2. Otworzy się strona konfiguracji. W sekcji **Kto** otwórz pole postaci (**Rozmówcy** w trybie Conversation, **Postacie** w trybie Roleplay), wyszukaj postać i kliknij ją, żeby ją dodać.
 3. Dodaj drugą postać w ten sam sposób, a potem kliknij **Gotowe**.
-4. Kliknij **Zacznij czat** lub **Rozpocznij roleplay**, żeby otworzyć czat.
+4. Kliknij **Start**, żeby otworzyć czat.
 
 Etykieta nad listą wyboru się zmienia. W trybie Conversation pokazuje **Group Chat** (czat grupowy) i liczbę uczestników. W trybie Roleplay pokazuje **Characters** (postacie) i tę liczbę. Jeśli nie zmienisz nazwy czatu, Marinara nazwie go imionami postaci, na przykład "Alice, Bob, Carol".
 
@@ -42,7 +42,7 @@ Otwórz **Ustawienia czatu → Czat grupowy**. Ta sekcja pojawia się tylko wted
 
 Zmiana trybu dotyczy tylko odpowiedzi napisanych po niej. Odpowiedź napisana jako **Narrator** zachowuje tę etykietę i awatary, a odpowiedź napisana przez jedną postać zachowuje jej imię.
 
-W trybie Conversation przełączenie na **Individual** pokazuje ostrzeżenie **Individual replies can use many tokens**. Każda odpowiadająca postać to osobne zapytanie do modelu, a duże grupy z funkcją Autonomous Messaging szybko zużywają tokeny.
+W trybie Conversation przełączenie na **Individual** pokazuje ostrzeżenie **Individual replies can use many tokens**. Każda odpowiadająca postać to osobne zapytanie do modelu, a duże grupy z funkcją Autonomiczne wiadomości szybko zużywają tokeny.
 
 ### **Automate active characters** (Roleplay, tylko przy **Merged**)
 
@@ -87,27 +87,27 @@ W trybie Roleplay z opcją Indywidualnie tura każdej postaci wysyła tylko jej 
 
 W trybie Conversation z opcją Indywidualnie każda tura pomija też tekst oznaczony jako należący do innej postaci, na przykład wpis lorebooka otoczony tagami `<Bob>`, oraz kopie tekstu karty innej postaci.
 
-### **Scenario Override** (Roleplay)
+### **Zastąpienie scenariusza** (Roleplay)
 
-**Scenario Override** (nadpisanie scenariusza) daje całej grupie jeden wspólny scenariusz. Tekst w polu zastępuje w prompcie własny scenariusz każdej postaci. Puste pole zostawia scenariusze bez zmian. Nie ma przełącznika. Aby edytować w większym oknie, kliknij ikonę rozwijania (podpowiedź **Expand editor**, okno z tytułem **Group Scenario Override**). Ten tekst należy do jednego czatu i konfiguracje czatu go nie obejmują.
+**Zastąpienie scenariusza** daje całej grupie jeden wspólny scenariusz. Tekst w polu zastępuje w prompcie własny scenariusz każdej postaci. Puste pole zostawia scenariusze bez zmian. Nie ma przełącznika. Aby edytować w większym oknie, kliknij ikonę rozwijania (podpowiedź **Expand editor**, okno z tytułem **Zastąpienie scenariusza grupy**). Ten tekst należy do jednego czatu i konfiguracje czatu go nie obejmują.
 
-### **Character Exchanges** (Conversation)
+### **Wymiany między postaciami** (Conversation)
 
-Włącz **Character Exchanges** (rozmowy między postaciami) w **Ustawienia czatu → Autonomiczne wiadomości**, aby postacie rozmawiały ze sobą podczas twojej nieobecności. Ta opcja jest domyślnie wyłączona i pojawia się tylko w czacie grupowym. Działa tylko wtedy, gdy aplikacja Marinara Engine jest otwarta w przeglądarce, i dzieli dzienny limit wiadomości z wiadomościami autonomicznymi. Działa z harmonogramami postaci i bez nich. W grupie **Individual** rozmowy między postaciami i odpowiedzi na wzmianki `@mention` nigdy nie wykorzystują ostatniego dziennego odezwania się grupy.
+Włącz **Wymiany między postaciami** w **Ustawienia czatu → Autonomiczne wiadomości**, aby postacie rozmawiały ze sobą podczas twojej nieobecności. Ta opcja jest domyślnie wyłączona i pojawia się tylko w czacie grupowym. Działa tylko wtedy, gdy aplikacja Marinara Engine jest otwarta w przeglądarce, i dzieli dzienny limit wiadomości z wiadomościami autonomicznymi. Działa z harmonogramami postaci i bez nich. W grupie **Individual** rozmowy między postaciami i odpowiedzi na wzmianki `@mention` nigdy nie wykorzystują ostatniego dziennego odezwania się grupy.
 
 ## Ustawienia i wartości domyślne
 
 | Ustawienie | Gdzie | Domyślnie |
 | --- | --- | --- |
-| **Mode** | sekcja Group Chat | **Merged (Narrator)** w trybie Roleplay, **Grouped** w trybie Conversation |
+| **Mode** | sekcja Czat grupowy | **Merged (Narrator)** w trybie Roleplay, **Grouped** w trybie Conversation |
 | **Koloruj dialogi** | Roleplay, Merged | wyłączone |
 | **Automate active characters** | Roleplay, Merged | Off |
 | **Kolejność odpowiedzi** | Individual | Sequential |
 | **Dodaj turę do promptu** | Individual | włączone |
 | **Historia z prefiksem imienia** | Roleplay, Individual | wyłączone |
 | **Podsumowania publiczne innych** | Roleplay, Individual | Wyłączone |
-| **Scenario Override** | Roleplay | puste |
-| **Character Exchanges** | Conversation, Autonomous Messaging | wyłączone |
+| **Zastąpienie scenariusza** | Roleplay | puste |
+| **Wymiany między postaciami** | Conversation, Autonomiczne wiadomości | wyłączone |
 
 Konfiguracje czatu zapisują te ustawienia z wyjątkiem opcji **Zastąpienie scenariusza** i przypięć automatyzacji. Zobacz [Konfiguracje czatu](settings-profiles.md).
 

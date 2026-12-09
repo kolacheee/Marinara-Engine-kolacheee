@@ -44,6 +44,7 @@ Zanim zaczniesz: dodaj połączenie do generowania obrazów.
 
 1. Otwórz **Obrazy → Galeria** i kliknij **Utwórz z AI**.
 2. Wybierz **Typ** i edytuj prompt, jeśli chcesz innego wyglądu lub miejsca.
+   Wiersz **Styl tego obrazu** pod modelem obrazów pokazuje styl graficzny, jaki otrzyma obraz. Wybierz **Zmień**, żeby użyć innego stylu tylko dla tego obrazu. Zobacz [Styl jednego obrazu](../media/style-profiles.md#style-for-one-picture).
 3. Dla arkusza naklejek lub emoji podaj nazwy w polu **Naklejki do narysowania** albo **Emoji do narysowania**, rozdzielając je przecinkami. Na jednym arkuszu mieści się do 16 elementów.
 4. Kliknij **Generuj**.
 5. Kliknij **Zapisz jako tło**, **Zapisz naklejki**, **Zapisz emoji** albo **Zapisz jako arkusz postaci**.

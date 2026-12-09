@@ -2,8 +2,6 @@
 
 Salve um chat em um arquivo, compartilhe-o como uma história legível ou carregue de volta um arquivo de chat do Marinara ou do SillyTavern (outro aplicativo de chat para roleplay). Você pode exportar um chat, parte de um chat ou vários chats de uma vez.
 
-<a id="file-formats-you-will-see"></a>
-
 ## Formatos de arquivo que você vai encontrar
 
 | Formato | O que é | Dá para importar de volta? |
@@ -22,18 +20,18 @@ Um arquivo **JSONL** do chat inteiro também mantém a memória do chat: as mem�
 ## Exportar um único chat
 
 1. Abra o chat.
-2. Abra **Configurações do chat** e expanda **Ramificações do chat** (ramificações do chat), abaixo de **Nome do chat**. Os botões de exportação ficam nesta seção mesmo que o chat tenha só uma ramificação.
-3. Toque em **JSONL**, **Text**, **Markdown** ou **Story**.
+2. Abra **Configurações do chat** e expanda **Ramificações do chat**, abaixo de **Nome do chat**. Os botões de exportação ficam nesta seção mesmo que o chat tenha só uma ramificação.
+3. Selecione **Exportar** e escolha **JSONL**, **Texto simples**, **Markdown** ou **História**.
+
+Você também pode abrir o menu **⋯** de um chat na lista de chats e escolher **Exportar…**.
 
 O navegador baixa o arquivo. Ele contém a ramificação que você está vendo, com as mensagens dela.
-
-<a id="export-part-of-a-chat"></a>
 
 ## Exportar parte de um chat
 
 Use **Export a range** (exportar um intervalo) para salvar só algumas mensagens. Essa opção não está disponível em chats de Game.
 
-1. Em **Chat Branches**, clique em **Export a range**.
+1. Em **Ramificações do chat**, clique em **Export a range**.
 2. Clique na primeira mensagem e depois na última. Uma dica diz "Select the first and last message to export."
 3. Clique em **Export selected** (exportar selecionadas).
 4. Na janela **Export messages** (exportar mensagens), confira a contagem de mensagens e a primeira e a última mensagem, e depois escolha **Text**, **Markdown**, **JSONL** ou **Story**.
@@ -54,7 +52,7 @@ O navegador baixa um arquivo `.zip` com uma transcrição em JSONL por chat. A e
 Isso cria um chat novo a partir de um arquivo `.jsonl` salvo pelo Marinara ou exportado do SillyTavern.
 
 1. Na barra lateral **Chats**, clique na aba do modo que você quer. O chat importado usa o modo da aba aberta, não o modo do arquivo.
-2. Clique no botão **Importar** (a seta de download) ao lado de **Novo**. O rótulo é **Importar JSONL de chat do SillyTavern ou do Marinara**. A janela **Importar chat** abre.
+2. Clique no botão **Importar** (a seta de download) ao lado de **Novo**. O rótulo é **Importar JSONL de chat do SillyTavern ou do Marinara**. O seletor de arquivos abre, e a faixa **Importar chat** aparece acima da lista de chats com as opções de importação.
 3. Deixe **Tag de importado** e **Tag de origem** marcadas para adicionar ao chat as tags **Imported** e **ST** (ou **Marinara** para um chat exportado pelo Marinara), ou desmarque-as.
 4. Solte o arquivo `.jsonl` na janela ou clique em **Procurar…** e escolha o arquivo.
 

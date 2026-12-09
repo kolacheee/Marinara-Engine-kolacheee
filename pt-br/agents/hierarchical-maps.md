@@ -49,8 +49,6 @@ A biblioteca guarda dois recursos reutilizáveis que pertencem à conta, enquant
 
 Copiar não é vincular. As opções **Use template**, **Add to chat** e **Independent copy** criam mapas separados. Já **Use shared world**, na configuração do Game, e **Link to chat**, na biblioteca, anexam o chat ao mundo compartilhado oficial.
 
-<a id="quick-start"></a>
-
 ## Início rápido
 
 1. Abra **Biblioteca → Agentes**, encontre **World Maps** em **Disponíveis** e clique em **Obter**. Reinicie Marinara quando o aviso aparecer, porque o pacote tem código de servidor.
@@ -356,7 +354,7 @@ Os prompts positivo e negativo exatos, já editados, que aparecem na revisão s�
 
 ## Personalizar o prompt automático de arte
 
-Abra **Configurações → Mídia → Substituições de prompt** e selecione **Maps location artwork**. Esse é o modelo de prompt global usado quando o Maps pré-visualiza e gera a arte automática de local. As variáveis usam a sintaxe `${variableName}` e podem ser inseridas pelo editor.
+Abra **Biblioteca → Configurações de chat → Configurações de imagem → Prompts** e selecione **Maps location artwork**. Esse é o modelo de prompt global usado quando o Maps pré-visualiza e gera a arte automática de local. As variáveis usam a sintaxe `${variableName}` e podem ser inseridas pelo editor.
 
 | Variável | Significado |
 | --- | --- |
@@ -456,8 +454,6 @@ Os locais arquivados podem ser restaurados pelo painel Details. O World Maps tam
 A exclusão permanente tira o local do rascunho de trabalho e limpa as referências de hierarquia e de ligação direta quando você clica em **Save**. Fechar sem salvar continua descartando a exclusão. Os locais excluídos não aparecem mais nas exportações; os locais arquivados que continuam protegidos seguem sendo exportados, para que os IDs estáveis deles possam apoiar o histórico e os dados vinculados. Não edite o JSON exportado para burlar essas proteções.
 
 ## Solução de problemas
-
-<a id="world-maps-is-missing-from-chat-settings"></a>
 
 ### World Maps não aparece nas Configurações do chat
 

@@ -38,7 +38,18 @@ Twoje obrazy, dźwięki i inne pliki leżą we własnych folderach obok folderu 
 | `long-term-memory` | Dane agenta pamięci długoterminowej |
 | `lorebooks/images`, `prompts/images`, `agents/images`, `connections/images` | Obrazy dołączone do lorebooków, presetów, agentów i kont |
 
-W folderze danych leżą też folder `backups/` (twoje [automatyczne kopie zapasowe](backup-and-restore.md#automatic-backups)) oraz plik z kluczem szyfrowania. Przycisk **Download Backup** (pobranie kopii zapasowej) obejmuje każdy folder z tabeli, folder `storage` i plik z kluczem. Programiści mogą przeczytać [Przechowywanie danych w plikach](../development/file-storage.md).
+W folderze danych leżą też folder `backups/` (twoje [automatyczne kopie zapasowe](backup-and-restore.md#automatic-backups)) oraz plik z kluczem szyfrowania. Przycisk **Pobierz kopię zapasową** obejmuje każdy folder z tabeli, folder `storage` i plik z kluczem.
+
+### Pobrane modele
+
+Modele uruchamiane na tym komputerze znajdują się w dwóch dodatkowych folderach w folderze danych:
+
+| Folder | Co zawiera |
+| --- | --- |
+| `models` | Pobrane modele: model Sidecar, wbudowany model embeddingów, mały model używany przez opcję **Brak (wbudowany model lokalny)**, model dyktowania Whisper, modele głosu i model nastroju awatarów |
+| `sidecar-runtime` | Programy, które je uruchamiają (llama.cpp oraz MLX na komputerach Apple Silicon) |
+
+Mogą zajmować kilka gigabajtów. **Pobierz kopię zapasową** i automatyczne kopie zapasowe pomijają oba foldery, więc po przywróceniu danych na innym komputerze Marinara pobiera je ponownie, gdy są potrzebne. Żeby zwolnić miejsce, usuń model z jego strony w **Biblioteka → Połączenia → Na tym urządzeniu**, na przykład przyciskiem **Usuń pliki** w sekcji **Embeddingi** albo przyciskiem z koszem w sekcji **Dyktowanie**. Programiści mogą przeczytać [Przechowywanie danych w plikach](../development/file-storage.md).
 
 ## Zachowaj plik z kluczem szyfrowania
 

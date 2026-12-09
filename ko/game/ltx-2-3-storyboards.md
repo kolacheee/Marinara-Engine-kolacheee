@@ -84,7 +84,7 @@ Marinara는 `%length_s%`, `%global_prompt%`, `%local_prompts%`, `%segment_length
 ## 동영상 계정 만들기
 
 1. **Library → Connections**(라이브러리 → 연결)를 여세요.
-2. **Add account**(계정 추가)를 클릭하고 **Video Generation**(동영상 생성) 계정을 고르세요.
+2. **New connection**(새 연결)을 클릭하고 **Video Generation**(동영상 생성) 계정을 고르세요.
 3. **ComfyUI**를 고르세요.
 4. **Base URL**(기본 URL)을 입력하세요. ComfyUI가 같은 컴퓨터에서 돌아간다면 보통 `http://127.0.0.1:8188`입니다.
 5. API 형식 워크플로 전체를 **ComfyUI workflow**(ComfyUI 워크플로)에 붙여넣으세요.
@@ -105,23 +105,23 @@ Game Mode 채팅을 연 다음 **Chat settings → Agents**를 여세요. 먼저
 | **Image model**(이미지 연결) | **Krea 2** |
 | **Image style**(이미지 스타일) | **Z-Image Turbo Narrative** |
 | **Use campaign art style**(캠페인 아트 스타일 사용) | Off |
-| **Attach Card Appearance**(카드 외형 첨부) | Off |
-| **Send Avatar References**(아바타 참조 전송) | 여기서 테스트한 워크플로에서는 Off |
+| **Attach card appearance**(카드 외형 첨부) | Off |
+| **Send avatar references**(아바타 참조 전송) | 여기서 테스트한 워크플로에서는 Off |
 
-Animation Planner는 이미 그 턴의 캐릭터 외형 컨텍스트를 받으므로, 같은 정보가 두 번 들어가지 않도록 **Attach Card Appearance**는 꺼 둡니다. **Storyboard First Frame** 역시 플래너가 완성한 첫 프레임 장면 주위에 캠페인 아트 디렉션을 반복해서 덧붙이지 않습니다.
+Animation Planner는 이미 그 턴의 캐릭터 외형 컨텍스트를 받으므로, 같은 정보가 두 번 들어가지 않도록 **Attach card appearance**는 꺼 둡니다. **Storyboard First Frame** 역시 플래너가 완성한 첫 프레임 장면 주위에 캠페인 아트 디렉션을 반복해서 덧붙이지 않습니다.
 
-**Send Avatar References**는 첫 프레임을 만드는 이미지 서비스에 보낼 참조 이미지를 제어합니다. LTX의 첫 프레임 입력은 제어하지 않습니다. LTX는 완성된 삽화를 `%reference_image_name%`으로 받습니다. 아바타 참조는 이미지 계정이 이를 지원하고 실제로 도움이 되는지 확인한 뒤에만 켜세요.
+**Send avatar references**는 첫 프레임을 만드는 이미지 서비스에 보낼 참조 이미지를 제어합니다. LTX의 첫 프레임 입력은 제어하지 않습니다. LTX는 완성된 삽화를 `%reference_image_name%`으로 받습니다. 아바타 참조는 이미지 계정이 이를 지원하고 실제로 도움이 되는지 확인한 뒤에만 켜세요.
 
 첫 프레임은 애니메이션 품질을 크게 좌우합니다. 계획된 움직임 직전의 순간을 정확히 담아야 하고, 인물, 이동 경로, 손, 문, 소품, 목표물이 또렷하게 보여야 합니다.
 
-### Scene Videos
+### Scene videos
 
 | 설정 | 권장값 |
 | --- | --- |
 | **Video model**(비디오 연결) | 위에서 만든 LTX 2.3 ComfyUI 계정 |
-| **Game Video Prompt**(게임 동영상 프롬프트) | **Narration Passthrough** |
+| **Game video prompt**(게임 동영상 프롬프트) | **Narration Passthrough** |
 
-**Game Video Prompt**는 수동으로 실행하는 Gallery와 Game Assets 애니메이션을 제어합니다. 스토리보드 클립은 그 설정을 바꾸지 않고 자체 프롬프트를 쓸 수 있습니다.
+**Game video prompt**는 수동으로 실행하는 Gallery와 Game Assets 애니메이션을 제어합니다. 스토리보드 클립은 그 설정을 바꾸지 않고 자체 프롬프트를 쓸 수 있습니다.
 
 ### Storyboards
 
@@ -132,12 +132,12 @@ Animation Planner는 이미 그 턴의 캐릭터 외형 컨텍스트를 받으�
 | **Use NovelAI character prompts**(NovelAI 캐릭터 프롬프트 사용) | Off |
 | **Keyframes per turn**(턴당 키프레임 수) | 보통은 3. 첫 8 GB VRAM 테스트는 1로 시작하세요. |
 | **Animation clip duration**(애니메이션 클립 길이) | 5초 |
-| **Viewer Display**(시청자 화면) | 테스트 중에는 Floating |
+| **Viewer display**(시청자 화면) | 테스트 중에는 Floating |
 | **Illustration Planner**(일러스트 플래너) | **Still Keyframes**. 동영상이 없는 턴을 위한 대비책입니다 |
 | **Animation Planner**(애니메이션 플래너) | **LTX Simple Image-to-Video** |
 | **Use storyboard template**(스토리보드 템플릿 사용) | On |
-| **Storyboard Illustration Prompt**(스토리보드 일러스트 프롬프트) | **Storyboard First Frame** |
-| **Storyboard Video Prompt**(스토리보드 동영상 프롬프트) | **Narration Passthrough** |
+| **Storyboard illustration prompt**(스토리보드 일러스트 프롬프트) | **Storyboard First Frame** |
+| **Storyboard video prompt**(스토리보드 동영상 프롬프트) | **Narration Passthrough** |
 
 - **LTX Simple Image-to-Video**가 권장 플래너입니다. 이 플래너는 애니메이션에 바로 쓸 수 있는 첫 프레임 1개와 4에서 8문장 분량의 직접적인 모션 프롬프트 1개를 계획합니다. 프롬프트에는 주된 동작 하나, 카메라 움직임 하나, 그 주위의 절제된 움직임, 그리고 상황에 맞는 오디오나 짧은 대사가 들어갑니다.
 - **LTX Director Storyboard**는 길이를 고려한 더 자세한 연출과 연속성 규칙을 갖춘 고급 선택지입니다. 간단한 경로가 안정된 뒤에, 또는 긴 클립에 이어지는 단계가 더 필요할 때 써 보세요. 두 플래너 모두 같은 `%prompt%` 규약을 씁니다.

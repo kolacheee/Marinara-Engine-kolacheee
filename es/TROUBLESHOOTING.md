@@ -32,10 +32,12 @@ Lo más frecuente es una de estas tres causas:
 
 Más causas:
 
-- **Proxy o túnel en la misma máquina.** Un proxy inverso o un túnel en la misma máquina necesita el inicio de sesión. El tráfico directo por Tailscale es de confianza de forma predeterminada. Tailscale Serve o Funnel y el `proxy_pass` HTTP/1.0 predeterminado de nginx cuentan como reenviados y necesitan el inicio de sesión. El tráfico del puente Docker del mismo host solo es de confianza mientras no haya ningún inicio de sesión, `IP_ALLOWLIST` ni `TRUSTED_AUTH_PROXY` configurados.
+- **Proxy o túnel en la misma máquina.** Un proxy inverso o un túnel en la misma máquina necesita el inicio de sesión y debe añadir un encabezado de reenvío como `X-Forwarded-For`. nginx y HAProxy no añaden ninguno de forma predeterminada; consulta [Añadir un encabezado de reenvío](REMOTE_ACCESS.md#add-a-forwarding-header). El tráfico directo por Tailscale es de confianza de forma predeterminada. Tailscale Serve o Funnel cuentan como reenviados y necesitan el inicio de sesión. El tráfico del puente Docker del mismo host solo es de confianza mientras no haya ningún inicio de sesión, `IP_ALLOWLIST` ni `TRUSTED_AUTH_PROXY` configurados.
 - **Nombre personalizado para esta computadora.** Un nombre que apunta a `127.0.0.1` en `/etc/hosts` cuenta como reenviado. Usa en su lugar `localhost`, `127.0.0.1`, el nombre de host de la máquina o un nombre `*.localhost`.
 - **Too many wrong passwords (Demasiadas contraseñas incorrectas).** Espera 15 minutos y luego inicia sesión. ¿Olvidaste la contraseña? Ejecuta `node scripts/reset-login.mjs` en la carpeta de Marinara de la computadora que ejecuta Marinara. En Docker, ejecuta `docker exec <container> node scripts/reset-login.mjs`. Reiniciar el servidor también le permite volver a intentarlo.
 - **Untrusted request host (Host de solicitud no confiable).** Para un dominio público o de proxy inverso, añade su nombre de host exacto a `TRUSTED_HOSTS` en `.env`. Las direcciones IP directas se siguen aceptando.
+- **Se pide iniciar sesión con un nombre local.** Un dispositivo en `IP_ALLOWLIST` o en Tailscale omite la contraseña solo cuando abre Marinara mediante una dirección IP, el nombre de esta computadora o un nombre en `TRUSTED_HOSTS`. Otros nombres `.local`, `.home.arpa` y de una sola etiqueta necesitan el inicio de sesión. Abre Marinara mediante su dirección IP o añade el nombre a `TRUSTED_HOSTS` en `.env`. En Docker, añade el nombre de LAN que uses. El registro del servidor indica el dispositivo y el nombre.
+- **Demasiados secretos de admin incorrectos.** Después de 10 secretos de admin distintos e incorrectos en 15 minutos, las acciones de riesgo desde ese dispositivo fallan con **429 Too Many Requests**. Espera 15 minutos o reinicia el servidor y luego introduce el secreto correcto en **Admin Access**.
 - **Acciones de riesgo bloqueadas** (copias de seguridad, borrado de datos, actualizaciones) desde ese dispositivo. En la propia computadora del servidor, abre **Settings → Advanced → Security** (Configuración → Avanzado → Seguridad) y haz clic en **Make admin secret** (Crear secreto de admin), o fija `ADMIN_SECRET` en el `.env` del servidor. Escribe el secreto en **Admin Access** en el otro dispositivo y haz clic en **Save** (Guardar).
 
 Consulta [Acceso remoto](REMOTE_ACCESS.md) y las [Preguntas frecuentes](FAQ.md). Si te quedaste bloqueado después de una actualización, consulta [Bloqueado después de actualizar](REMOTE_ACCESS.md#locked-out-after-updating).
@@ -102,9 +104,9 @@ Problemas justo después de una actualización, primero en palabras sencillas:
 El servidor está en marcha, pero el navegador muestra una página en blanco, o la app se ve antigua después de una actualización. El navegador conserva una copia en caché de la app web.
 
 1. Haz una recarga forzada.
-2. Si eso no ayuda, abre **Settings → Advanced → Updates** (Configuración → Avanzado → Actualizaciones) y haz clic en **Refresh App** (Refrescar app).
+2. Si eso no ayuda, abre **Settings → Advanced → Updates** (Configuración → Avanzado → Actualizaciones) y haz clic en **Refrescar app**.
 
-**Refresh App** borra el service worker del navegador (un script en segundo plano que guarda la app en caché) y la caché, y luego recarga. No cambia tus datos ni actualiza el servidor. Para actualizar la app en sí, consulta [Actualizar Marinara Engine](UPGRADING.md).
+**Refrescar app** borra el service worker del navegador (un script en segundo plano que guarda la app en caché) y la caché, y luego recarga. No cambia tus datos ni actualiza el servidor. Para actualizar la app en sí, consulta [Actualizar Marinara Engine](UPGRADING.md).
 
 ### Página en blanco o JavaScript servido como HTML después de una actualización
 
@@ -246,7 +248,7 @@ pnpm --config.trustPolicy=off --config.confirmModulesPurge=false install --froze
 
 **Memory Recall** busca mensajes anteriores que ya no caben en el prompt y vuelve a agregar los más relevantes. Mientras todo el chat quepa en la ventana de contexto, no agrega nada. Consulta [Qué agrega Memory Recall](agents/memory.md#what-memory-recall-adds).
 
-1. Abre **Ajustes del chat → Memory Recall** y confirma que **Enable Memory Recall** está activado.
+1. Abre **Ajustes del chat → Memory Recall** y confirma que **Memoria** está en **Simple**.
 2. Abre **Access memories for this chat**. En **Memories for This Chat**, mira el estado de cada fragmento.
 3. **Waiting for vector** significa que la memoria todavía se está procesando. Espera y luego vuelve a chatear.
 4. **Embedding no disponible** significa que ninguna fuente de embeddings funciona. Configura una cuenta de embeddings o deja que se cargue el modelo integrado de embeddings. Para usar una fuente en todos los chats, elígela para la tarea **Embeddings** en la página **Tareas** de **Conexiones** (**Tareas ›** bajo **Modelo principal**).
@@ -366,7 +368,6 @@ Después de una caída o de mover un volumen de Docker, el inicio puede indicar 
 
 Marinara borra por sí solo la concesión que dejó un proceso caído en Linux, Android, contenedores y Windows cuando la carpeta de datos está en una unidad local. El paso manual es el respaldo para el almacenamiento en red o compartido, las unidades extraíbles y (en Windows) una computadora a la que se le cambió el nombre después de la caída.
 
-<a id="cannot-access-a-network-or-external-folder"></a>
 ### No se puede acceder a una carpeta de red o externa
 
 Marinara guarda datos solo en su carpeta de datos, y la importación de una carpeta de SillyTavern solo lee carpetas permitidas por el servidor. Un recurso compartido o una unidad distinta funciona de estas formas:
@@ -440,7 +441,7 @@ En los ajustes de Android, permite que Termux funcione en segundo plano y quíta
 
 ### Marinara deja de responder hasta que Termux está en primer plano
 
-Los chats se quedan colgados en "Opening chat...", la app informa **Server unreachable** (Servidor inalcanzable), el informe de **Copy Support Diagnostics** (Copiar diagnóstico para soporte) muestra **Unreachable (request timed out)** (Inalcanzable: se agotó el tiempo de espera de la solicitud) en los campos del servidor, y todo se recupera en el instante en que abres Termux. El congelador de apps en caché de Android suspendió el proceso de Termux. El teléfono acepta la conexión, pero el servidor congelado nunca responde. Un wake lock no lo evita. El registro de la sesión muestra un salto en las marcas de tiempo durante el intervalo congelado, no un error.
+Los chats se quedan colgados en "Opening chat...", la app informa **Server unreachable** (Servidor inalcanzable), el informe de **Copiar diagnóstico para soporte** muestra **Unreachable (request timed out)** (Inalcanzable: se agotó el tiempo de espera de la solicitud) en los campos del servidor, y todo se recupera en el instante en que abres Termux. El congelador de apps en caché de Android suspendió el proceso de Termux. El teléfono acepta la conexión, pero el servidor congelado nunca responde. Un wake lock no lo evita. El registro de la sesión muestra un salto en las marcas de tiempo durante el intervalo congelado, no un error.
 
 Exime a Termux de la optimización de batería, permite la actividad en segundo plano, fija Termux en la pantalla de recientes si tu teléfono lo permite y mantén visible su notificación. Si las congelaciones continúan, mantén Termux en primer plano o la pantalla encendida mientras usas Marinara.
 

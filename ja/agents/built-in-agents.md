@@ -22,8 +22,6 @@ Roleplayでは、Illustratorの実行間隔をチャットごとに、**Chat set
 
 このセクションを空のままにすると、エージェントはこれまでどおり動きます。ターンをスキップしたトラッカーは、次に動くまで最後の状態を保ちます。Storyboard、Illustrator、Knowledge Retrieval、Knowledge Routerには独自の起動ルールがあり、このセクションは表示されません。
 
-<a id="apps"></a>
-
 ## アプリ
 
 アプリには、**Home**(ホーム)に専用のタブがあります。チャットに追加するのではなく、単独で使います。どのアプリも、インストール後に再起動を求めます。
@@ -44,7 +42,7 @@ Roleplayでは、Illustratorの実行間隔をチャットごとに、**Chat set
 
 - **統合方法**: **Home**にある専用の**Slurp**タブで開くアプリです。
 - **使える場所**: Home。
-- **主な設定**: インストールし、案内が表示されたら再起動してから、**Home → Slurp**を開きます。チャットのキャラクターに最近のSlurpの投稿とメッセージを覚えさせるには、そのチャットの**Chat settings**(チャット設定)で、**Connected Chats**(接続チャット)の下にある**Include Slurp activity**(Slurpの活動を含める)をオンにします。Slurpの設定で、そのチャットモードの引き継ぎもオンにしておく必要があります。**Slurp Settings → Autopurge**(Slurpの設定 → 自動削除)は、容量を節約するために古いSlurpのメディアを削除します。デフォルトではオフです。
+- **主な設定**: インストールし、案内が表示されたら再起動してから、**Home → Slurp**を開きます。チャットのキャラクターに最近のSlurpの投稿とメッセージを覚えさせるには、そのチャットの**Chat settings**(チャット設定)で、**接続済みチャット**の下にある**Include Slurp activity**(Slurpの活動を含める)をオンにします。Slurpの設定で、そのチャットモードの引き継ぎもオンにしておく必要があります。**Slurp Settings → Autopurge**(Slurpの設定 → 自動削除)は、容量を節約するために古いSlurpのメディアを削除します。デフォルトではオフです。
 - **以前の名前**: 古いカタログでは**Slurp Remastered**という名前で、提供を終了した**Slurp Legacy**と並んで表示されます。Slurp Legacyは今後アップデートされません。
 - **詳しいガイド**: [Slurpパッケージガイド](https://github.com/Pasta-Devs/Marinara-Agents/blob/main/packages/slurp2/README.md)。
 
@@ -77,7 +75,6 @@ Roleplayでは、Illustratorの実行間隔をチャットごとに、**Chat set
 - **主な設定**: インストールし、案内が表示されたら再起動してから、**Home → Story Writer**を開き、サイドバーでテキスト接続を選びます。物語はMarinaraサーバーに保存されます。新しい物語を始めたり、過去の物語に戻ったり、Markdownまたはプレーンテキストでダウンロードしたりできます。
 - **詳しいガイド**: [Story Writerパッケージガイド](https://github.com/Pasta-Devs/Marinara-Agents/blob/staging/packages/story-writer/README.md)。
 
-<a id="otome-hearth"></a>
 ### Otome Hearth
 
 キャラクターから作る1人用乙女ゲーム。相手は選択を覚え、メッセージやデートを楽しめます。プレイで得たStarlightでサイドストーリーや衣装を解放し、実際の課金やスタミナ待ちはありません。
@@ -88,7 +85,6 @@ Roleplayでは、Illustratorの実行間隔をチャットごとに、**Chat set
 - **主な設定**: インストールして求められたら再起動し、**ホーム → Otome Hearth**を開きます。アプリでキャラクター設定資料、**Lines & Veils**の内容制限、任意の**Remind Me**追跡を設定します。
 - **詳細ガイド**: [Otome Hearth](https://github.com/Pasta-Devs/Marinara-Agents/blob/main/packages/otome-forge/README.md).
 
-<a id="saucelings"></a>
 ### Saucelings
 
 **ホーム → Saucelings**とウィジェットのバーチャルペット。世話役のキャラクターを選び、独自スケジュールで餌や遊び、抱っこを任せ、足りない分を補います。
@@ -109,7 +105,7 @@ Roleplayでは、Illustratorの実行間隔をチャットごとに、**Chat set
 
 - **フェーズ**: Post-Processing。
 - **使える場所**: Roleplay。
-- **主な設定**: **Banned Words**(デフォルトは`ozone`)、**Prefer In Writing**、**Remove From Writing**の各入力欄です。**Hold Message Until Rewrite**(デフォルトでオン)は、書き換えが終わるまで返信を隠します。オフにすると、先に元の返信が表示され、後から差し替わります。
+- **主な設定**: **Banned Words**(デフォルトは`ozone`)、**Prefer In Writing**、**Remove From Writing**の各入力欄です。**書き直しが終わるまでメッセージを保留**は、書き換えが終わるまで返信を隠します。オフにすると、先に元の返信が表示され、後から差し替わります。
 
 ### Continuity Checker
 
@@ -117,7 +113,7 @@ Roleplayでは、Illustratorの実行間隔をチャットごとに、**Chat set
 
 - **フェーズ**: Post-Processing。
 - **使える場所**: Roleplay。
-- **主な設定**: **Hold Message Until Rewrite**トグル。
+- **主な設定**: **書き直しが終わるまでメッセージを保留**トグル。
 
 ### Card Evolution Auditor
 
@@ -126,7 +122,6 @@ Roleplayでは、Illustratorの実行間隔をチャットごとに、**Chat set
 - **フェーズ**: Post-Processing。
 - **使える場所**: Roleplay。
 - **主な設定**: デフォルトではユーザーとアシスタントのメッセージ8回に1度動きます。[エージェントの承認とAgent Suite](approvals-and-agent-suite.md)を参照してください。
-
 - **要約と一緒に実行**（RoleplayのCard Evolution Auditorカード）：自動要約がオンなら独自カウントではなく要約と同じ返信で実行します。次の発言前に承認すれば要約ターンでカードを変更し、後なら次の要約まで待ち、件数を表示します。カードとプロンプトの変更を合わせ、キャッシュ無効化を2回でなく1回にします。自動要約がオフなら独自カウントで、承認を即適用します。
 
 ### Narrative Director
@@ -171,7 +166,7 @@ Knowledge Retrievalより費用を抑えられる代替手段です。ロアブ�
 
 - **フェーズ**: Post-Processing。
 - **使える場所**: Roleplay。
-- **主な設定**: **Sprite Source**(**Expressions**、**Full-body**、または両方)、**Expression Avatars**トグル、**Sprite Owners**の選択欄、サイズと不透明度のスライダーです。[キャラクターのスプライト(表情と全身)](../characters/sprites.md)を参照してください。
+- **主な設定**: **スプライトのソース**、**表情アバター**トグル、**Sprite Owners**の選択欄、サイズと不透明度のスライダーです。[キャラクターのスプライト(表情と全身)](../characters/sprites.md)を参照してください。
 
 ### Quest Tracker
 
@@ -235,16 +230,16 @@ Knowledge Retrievalより費用を抑えられる代替手段です。ロアブ�
 
 - **フェーズ**: Post-Processing。
 - **使える場所**: Roleplay。
-- **主な設定**: **Add as Prompt Section**(デフォルトでオン)。HUDとTracker Panelで、すべての名前と数量を編集、ロックできます。
+- **主な設定**: **Add as Prompt Section**(デフォルトでオン)。HUDとTracker panelで、すべての名前と数量を編集、ロックできます。
 
 ### Quartermaster
 
-有効なペルソナのインベントリー、装備スロット、アイテムの数量、保管場所、保存した衣装を管理します。返信の後に物語を読み、アイテムの変更を反映します。フローティングドックとTracker Panelから、同じインベントリーを手動で編集できます。アイテムや衣装の画像は任意です。
+有効なペルソナのインベントリー、装備スロット、アイテムの数量、保管場所、保存した衣装を管理します。返信の後に物語を読み、アイテムの変更を反映します。フローティングドックとTracker panelから、同じインベントリーを手動で編集できます。アイテムや衣装の画像は任意です。
 
 - **フェーズ**: Post-Processing。インベントリーのコンテキストは後続の返信に渡されます。
 - **使える場所**: Roleplay。追跡するのは有効なペルソナで、パーティーメンバーやNPCではありません。
 - **提供状況**: Engine **2.4.6+**が必要です。
-- **セットアップ**: インストールし、案内が表示されたら再起動します。各Roleplayチャットで、**Chat settings → Agents**(チャット設定 → エージェント)でエージェントをオンにし、**Tracker Agents**(トラッカーエージェント)にQuartermasterを追加して、モデル接続を選びます。ドックは、Tracker Panelの上にある起動ボタンから開きます。
+- **セットアップ**: インストールし、案内が表示されたら再起動します。各Roleplayチャットで、**Chat settings → Agents**(チャット設定 → エージェント)でエージェントをオンにし、**Tracker Agents**(トラッカーエージェント)にQuartermasterを追加して、モデル接続を選びます。ドックは、Tracker panelの上にある起動ボタンから開きます。
 - **主な操作**: アイテムの装備と保管、衣装の保存、インベントリーの復元や最近のトラッカー変更の取り消し、チャットの設定のエクスポートとインポートができます。画像生成には専用の画像接続を使います。外見マクロやアバターの置き換えをオンにする前に、[Quartermasterパッケージガイド](https://github.com/Pasta-Devs/Marinara-Agents/blob/main/packages/quartermaster/README.md)を確認してください。
 
 ### Relationship Tracker
@@ -254,8 +249,8 @@ Roleplayグループチャットのキャラクターカード間の関係と、
 - **フェーズ**: Post-Processing。関係のコンテキストは後続の返信に渡されます。
 - **使える場所**: Roleplayグループチャット。
 - **提供状況**: Engine **2.4.4+**(4.0.0未満)が必要です。
-- **セットアップ**: インストールし、案内が表示されたら再起動します。各Roleplayチャットで、**Chat settings → Agents**(チャット設定 → エージェント)でエージェントをオンにし、**Tracker Agents**(トラッカーエージェント)に追加して、モデル接続を選びます。ネットワークはTracker Panelに表示されます。そこで**All relationships**(すべての関係)か**Scene-only relationships**(シーン内の関係のみ)を一度選ぶと、そのチャットで使い始められます。
-- **主な操作**: プロンプトのコンテキストに使う**All relationships**か**Scene-only relationships**、最近のメッセージを解析する**Update from History**(履歴から更新)、手動の編集とロック、**Resume automatic updates**(自動更新を再開)です。**Context Size**(コンテキストサイズ、デフォルト5メッセージ)、**Presence lookback**(登場確認の遡及件数、デフォルト15)、履歴解析のメッセージ数は別々の設定です。[Relationship Trackerパッケージガイド](https://github.com/Pasta-Devs/Marinara-Agents/blob/main/packages/relationship-tracker/README.md)を参照してください。
+- **セットアップ**: インストールし、案内が表示されたら再起動します。各Roleplayチャットで、**Chat settings → Agents**(チャット設定 → エージェント)でエージェントをオンにし、**Tracker Agents**(トラッカーエージェント)に追加して、モデル接続を選びます。ネットワークはTracker panelに表示されます。そこで**All relationships**(すべての関係)か**Scene-only relationships**(シーン内の関係のみ)を一度選ぶと、そのチャットで使い始められます。
+- **主な操作**: プロンプトのコンテキストに使う**All relationships**か**Scene-only relationships**、最近のメッセージを解析する**Update from History**(履歴から更新)、手動の編集とロック、**Resume automatic updates**(自動更新を再開)です。**チャット履歴**(デフォルト5メッセージ)、**Presence lookback**(登場確認の遡及件数、デフォルト15)、履歴解析のメッセージ数は別々の設定です。[Relationship Trackerパッケージガイド](https://github.com/Pasta-Devs/Marinara-Agents/blob/main/packages/relationship-tracker/README.md)を参照してください。
 
 ### Memory Nag
 
@@ -299,7 +294,6 @@ Roleplayチャットごとに、短く編集可能な記憶保管庫を持ちま
 - **主な設定**: 呼び出しのトークン予算(128-16,384)、呼び出す最大チャンク数(1-100)、スコアのしきい値、直近メッセージのコンテキスト(1-20)、呼び出しの方式、検索の重み、解決済みの記憶を含めるかどうか、呼び出しの前置き文、抽出の設定、取り込み元の上限、プロンプトのテンプレート、AIによるキーワード抽出、Game Modeでの抽出です。
 - **データ**: 保管庫、下書き、設定の書き出しや置き換えには、Memory Settingsのバックアップ操作を使います。**Delete all data**(すべてのデータを削除)は、記憶、下書き、活動履歴、索引を完全に削除しますが、設定は残します。アンインストールしても、保管庫は後で再インストールするときのために残ります。インストール、アップデート、削除には再起動が必要です。
 - **対応バージョン**: Engineの`2.3.5`以上`4.0.0`未満。権限: `agent-runtime`、`chat-read`、`chat-write`、`routes`、`storage`、`ui`。
-
 - **保存済みメッセージをチャット履歴から除外**（Roleplay、Long-Term Memoryカード）：保存済み発言を履歴から除外し、最新分（初期値10件）を残します。チャットと保管庫には残ります。保存済み範囲を報告するパッケージ版が必要で、旧版では効果がありません。
 
 ### Illustrator
@@ -308,7 +302,7 @@ Roleplayチャットごとに、短く編集可能な記憶保管庫を持ちま
 
 - **フェーズ**: Post-Processing。
 - **使える場所**: Roleplay。
-- **主な設定**: Illustratorはデフォルトでユーザーとアシスタントのメッセージ5回に1度動きます。Roleplayのチャットごとにカードの**Image Run Interval**(画像の実行間隔)で変更できます。**Illustrator makes**が**Pictures and clips**または**Clips only**の場合、自動クリップには**Video Run Interval**(動画の実行間隔)を使います。自動クリップをオフにするには**Video Run Interval**を**0**にしてください。設定には**Prompt Model**、**Image style**、**Attach Card Appearance**、**Send Avatar References**があります。詳しい設定方法は[Illustratorエージェント](../media/illustrator-agent.md)を参照してください。
+- **主な設定**: Illustratorはデフォルトでユーザーとアシスタントのメッセージ5回に1度動きます。Roleplayのチャットごとにカードの**Image Run Interval**(画像の実行間隔)で変更できます。**Illustrator makes**が**Pictures and clips**または**Clips only**の場合、自動クリップには**Video Run Interval**(動画の実行間隔)を使います。自動クリップをオフにするには**Video Run Interval**を**0**にしてください。設定には**プロンプトモデル**、**Image style**、**カードの外見を添付**、**アバターの参照を送信**があります。詳しい設定方法は[Illustratorエージェント](../media/illustrator-agent.md)を参照してください。
 
 ### Lorebook Keeper
 
@@ -316,8 +310,7 @@ Roleplayチャットごとに、短く編集可能な記憶保管庫を持ちま
 
 - **フェーズ**: Post-Processing。
 - **使える場所**: Roleplay。Game Modeでは、セッション終了時に動く**Game Session Keeper**という派生版が同じ役割を果たします。
-- **主な設定**: デフォルトではユーザーとアシスタントのメッセージ8回に1度動きます。**Target Lorebook**でエントリーの保存先を選びます。自動選択もできます。高度なプロンプトでは、書き込み可能なロアブックの名前、または`world`、`npc`、`scene`、`player`などの別名を返せます。別名の保存先が存在しない場合は作成され、チャットに関連付けられます。保存先がない場合は、これまでどおり1冊のロアブックに書き込みます。
-
+- **主な設定**: デフォルトではユーザーとアシスタントのメッセージ8回に1度動きます。**対象のロアブック**でエントリーの保存先を選びます。自動選択もできます。高度なプロンプトでは、書き込み可能なロアブックの名前、または`world`、`npc`、`scene`、`player`などの別名を返せます。別名の保存先が存在しない場合は作成され、チャットに関連付けられます。保存先がない場合は、これまでどおり1冊のロアブックに書き込みます。
 - **保存済みメッセージをチャット履歴から除外**（Lorebook Keeperカード）：最後の成功実行までの発言を除外し、最新分（初期値10件）を残します。チャットには残り、事実はロアブックから送られます。**古いメッセージをまとめて除外**がオンなら段階単位で除外します。
 - **要約と一緒に実行**：自動要約がオンなら独自カウントでなく要約と同じ返信で実行します。新規項目と履歴除外を要約ターンに合わせ、キャッシュ無効化を1回にします。オフなら独自カウントです。
 
@@ -335,7 +328,7 @@ Roleplayチャットごとに、短く編集可能な記憶保管庫を持ちま
 
 - **フェーズ**: Post-Processing。
 - **使える場所**: Roleplayのみ。
-- **主な設定**: **Hold Message Until Rewrite**トグル。
+- **主な設定**: **書き直しが終わるまでメッセージを保留**トグル。
 
 ### Music DJ
 
@@ -351,7 +344,7 @@ Roleplayチャットごとに、短く編集可能な記憶保管庫を持ちま
 
 - **フェーズ**: Post-Processing。
 - **使える場所**: Conversation、Roleplay、Game。
-- **主な設定**: **Touch Sensitivity**の選択(**Subtle**、**Standard**、**Intense**)と**Intiface URL**欄です。強さの設定は、利用できる`0.0-1.0`の強度範囲を制限せずにエージェントの選択を導きます。詳しい設定方法は[Haptic Feedbackの設定](../integrations/haptic-feedback.md)を参照してください。
+- **主な設定**: **タッチの感度**の選択(**Subtle**、**Standard**、**Intense**)と**Intiface URL**欄です。強さの設定は、利用できる`0.0-1.0`の強度範囲を制限せずにエージェントの選択を導きます。詳しい設定方法は[Haptic Feedbackの設定](../integrations/haptic-feedback.md)を参照してください。
 
 ### CYOA Choices
 
@@ -359,7 +352,7 @@ Roleplayチャットごとに、短く編集可能な記憶保管庫を持ちま
 
 - **フェーズ**: Post-Processing。
 - **使える場所**: Roleplay。
-- **主な設定**: **Edit**で選択肢を書き換え、**Re-roll**で新しい選択肢を作り直せます。クリックした選択肢をメッセージ入力欄に入れるには、**Settings → Chatting → Message Box**(設定 → チャットの動作 → メッセージ入力欄)で**Add CYOA choices to the message box instead of sending them**(CYOAの選択肢を送信せずメッセージ入力欄に追加する)をオンにします。
+- **主な設定**: **Edit**で選択肢を書き換え、**Re-roll**で新しい選択肢を作り直せます。**ガイド付き**を開くと、新しい選択肢をどうしたいかを入力するウィンドウが表示され、その指示に沿って選択肢が作り直されます。クリックした選択肢をメッセージ入力欄に入れるには、**設定 → チャットの動作 → メッセージ入力欄**で**Add CYOA choices to the message box instead of sending them**(CYOAの選択肢を送信せずメッセージ入力欄に追加する)をオンにします。
 
 ### Storyboard
 
@@ -449,7 +442,6 @@ Conversationのキャラクターとのリアルタイムの音声通話とビ�
 - **使える場所**: Conversation。
 - **主な設定**: ゲームの選択欄から、または`/rps`で開始し、対戦相手と、3本勝負、5本勝負、7本勝負のどれにするかを選びます。インストールと削除には再起動が必要です。
 
-<a id="blackjack"></a>
 ### Blackjack
 
 Conversationキャラクター向けのハウスとのBlackjackテーブル。
@@ -458,7 +450,6 @@ Conversationキャラクター向けのハウスとのBlackjackテーブル。
 - **対象**：Conversation。
 - **主な設定**：`/blackjack`かキャラクターへの指示で開始します。自発開始には**チャット設定 → エージェント → コマンド**の**Blackjack**をオンにします。インストールは再起動が必要、削除は不要です。
 
-<a id="wordle"></a>
 ### Wordle
 
 Conversationキャラクターとの毎日のWordle単語レース。

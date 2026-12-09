@@ -2,7 +2,7 @@
 
 把一个 Conversation(对话模式) 聊天和一个 Roleplay(角色扮演) 或 Game(游戏模式) 聊天连起来，让两边共享上下文。一种常见玩法：在一个聊天里跑故事，同时在一个始终了解故事进展的 Conversation 里，以戏外（OOC）的身份聊这个故事。
 
-**Chat settings**(聊天设置) 的 **Connected Chats**(关联聊天) 区域里有两个不同的功能。**Connected Chats** 连接是一对一的，需要手动建立。**Cross-chat awareness**(跨聊天感知) 是一个开关，不用连接也会自行生效，能让角色记住自己所在的其他 Conversation 聊天。
+**Chat settings**(聊天设置) 的 **关联聊天** 区域里有两个不同的功能。**关联聊天** 连接是一对一的，需要手动建立。**Cross-chat awareness**(跨聊天感知) 是一个开关，不用连接也会自行生效，能让角色记住自己所在的其他 Conversation 聊天。
 
 ## 连接的工作方式
 
@@ -16,7 +16,7 @@
 开始之前：先准备好这两个聊天。见[管理聊天列表](managing-chats.md)。
 
 1. 打开 Conversation 聊天，再打开 **Chat settings**。见[聊天设置](chat-settings.md)。
-2. 打开 **Connected Chats** 区域。
+2. 打开 **关联聊天** 区域。
 3. 点击 **Link to Roleplay or Game**(关联到 Roleplay 或 Game)。
 4. 在选择器里搜索这个聊天，然后点击它。
 
@@ -24,15 +24,15 @@
 
 如果没有成功：选择器里只会列出尚未连接的聊天。先解除另一个聊天的连接。
 
-想从 Game 聊天发起，就打开它的 **Chat settings → Connected Chats**(聊天设置 → 关联聊天)，点击 **Link to Conversation**(关联到 Conversation)，再选择对应的 Conversation。Roleplay 聊天没有连接按钮。连接建立后它会显示出来，所以要从 Conversation 那边创建。
+想从 Game 聊天发起，就打开它的 **聊天设置 → 关联聊天**，点击 **Link to Conversation**(关联到 Conversation)，再选择对应的 Conversation。Roleplay 聊天没有连接按钮。连接建立后它会显示出来，所以要从 Conversation 那边创建。
 
 ### 解除连接
 
-打开 **Chat settings → Connected Chats**，点击解除连接按钮（标签是 **Disconnect**）。这样还会清掉这条连接上待生效的影响和已保存的笔记。删除聊天同样会解除它的连接。
+打开 **聊天设置 → 关联聊天**，点击解除连接按钮（标签是 **Disconnect**）。这样还会清掉这条连接上待生效的影响和已保存的笔记。删除聊天同样会解除它的连接。
 
 ## Cross-chat awareness
 
-**Cross-chat awareness** 是 Conversation 聊天 **Connected Chats** 区域里的一个开关，说明文字是“Characters know what happens in their other chats”。当一个角色出现在多个 Conversation 聊天里时，它能记住并提起其他聊天里发生过的事。Marinara 判断这些聊天的依据是共用角色，而不是共用用户。这个开关默认开启，不需要连接。
+**Cross-chat awareness** 是 Conversation 聊天 **关联聊天** 区域里的一个开关，说明文字是“Characters know what happens in their other chats”。当一个角色出现在多个 Conversation 聊天里时，它能记住并提起其他聊天里发生过的事。Marinara 判断这些聊天的依据是共用角色，而不是共用用户。这个开关默认开启，不需要连接。
 
 ## 跨连接传递信息
 
@@ -44,9 +44,9 @@
 | `<note>` | 把一条长期有效的事实从 Conversation 存进故事聊天。在你清除之前，它每一轮都留在故事聊天的提示词里。 |
 | `<ooc>` | 让 Roleplay 角色跳出故事，回复所连的 Conversation。Marinara 会把这段文字发到那里。 |
 
-### Conversation Notes
+### 对话注释
 
-保存下来的 `<note>` 事实会出现在故事聊天 **Chat settings** 里的 **Conversation Notes**(对话笔记) 区域。每条笔记都带一个删除按钮。**Clear all notes**(清除所有笔记) 会在你确认后删除全部笔记，而且无法撤销。没有笔记时，区域里会说明：用 `<note>` 标签包起来的笔记会出现在这里。
+保存下来的 `<note>` 事实会出现在故事聊天 **Chat settings** 里的 **对话注释** 区域。每条笔记都带一个删除按钮。**Clear all notes**(清除所有笔记) 会在你确认后删除全部笔记，而且无法撤销。没有笔记时，区域里会说明：用 `<note>` 标签包起来的笔记会出现在这里。
 
 ## 在已连接的聊天之间切换
 

@@ -30,7 +30,7 @@ Animated expression GIF conversion requires ffmpeg. Install ffmpeg and make it a
 3. **Generate Sprite**(스프라이트 생성)를 클릭하세요. **Generate Sprites**(스프라이트 생성) 창이 열립니다.
 4. **Generate animated portraits**(애니메이션 초상화 생성)를 체크하세요. 창이 애니메이션 모드로 바뀝니다. 이미지 선택기가 동영상 선택기로 바뀌고, 스프라이트 시트용 격자 컨트롤이 사라지며, Marinara가 표정을 하나씩 만듭니다.
 5. 동영상 계정을 고르세요.
-6. 서비스가 캐릭터의 생김새를 알 수 있도록 **Appearance Description**(외형 설명)을 채우세요.
+6. 서비스가 캐릭터의 생김새를 알 수 있도록 **Appearance description**(외형 설명)을 채우세요.
 7. 생성할 표정을 고르세요.
 8. 표정이 하나면 **Generate Animated Portrait**(애니메이션 초상화 생성)를, 여러 개면 **Generate Animated Portraits**(애니메이션 초상화 생성)를 클릭하세요.
 
@@ -38,17 +38,17 @@ Animated expression GIF conversion requires ffmpeg. Install ffmpeg and make it a
 
 애니메이션 표정은 하나씩 만들어지므로 정지 스프라이트보다 오래 걸립니다. 처음에는 몇 개만 만들어 보세요.
 
-**Expose media prompts before sending**(전송 전에 미디어 프롬프트 표시)이 켜져 있으면(**Settings → Media → Generation Defaults**(설정 → 미디어 → 생성 기본값)) Marinara가 잠시 멈추므로, 각 프롬프트가 서비스로 가기 전에 읽고 고칠 수 있습니다.
+**Expose media prompts before sending**(전송 전에 미디어 프롬프트 표시)이 켜져 있으면(**Settings → Media → Generation defaults**(설정 → 미디어 → 생성 기본값)) Marinara가 잠시 멈추므로, 각 프롬프트가 서비스로 가기 전에 읽고 고칠 수 있습니다.
 
 ## 길이와 형태
 
-모든 애니메이션 표정은 9:16 비율의 세로로 긴 초상화 클립이며, 이 비율은 바꿀 수 없습니다. 클립 하나의 재생 길이를 바꾸려면 **Settings → Media**(설정 → 미디어)를 열고 **Video Generation**을 찾아 **Animated expression length**(애니메이션 표정 길이)를 설정하세요. 기본값은 3초입니다. 범위는 1초에서 8초입니다. Marinara는 가로 512픽셀의 작은 반복 GIF를 저장합니다. 클립이 짧을수록 파일이 작아지고 반복이 촘촘해집니다.
+모든 애니메이션 표정은 9:16 비율의 세로로 긴 초상화 클립이며, 이 비율은 바꿀 수 없습니다. 클립 하나의 재생 길이를 바꾸려면 **Settings → Media**(설정 → 미디어)를 열고 **Video generation**을 찾아 **Animated expression length**(애니메이션 표정 길이)를 설정하세요. 기본값은 3초입니다. 범위는 1초에서 8초입니다. Marinara는 가로 512픽셀의 작은 반복 GIF를 저장합니다. 클립이 짧을수록 파일이 작아지고 반복이 촘촘해집니다.
 
 <a id="backgrounds-are-not-removed"></a>
 
 ## 배경은 제거되지 않음
 
-정지 스프라이트는 배경을 지워 캐릭터가 장면 위에 떠 있는 것처럼 만들 수 있습니다. 애니메이션 표정은 이 정리 작업을 건너뜁니다. 애니메이션 모드에서 **Prefer clean transparent-style background**(깔끔한 투명 스타일 배경 선호) 체크박스는 동영상 프롬프트에 힌트를 덧붙일 뿐입니다. 도움말에도 "GIF transparency is not guaranteed."라고 적혀 있습니다. 확인 단계에서도 GIF 출력에는 배경 정리, 시트 나누기, 프레임 자르기를 건너뛴다고 알려 줍니다. 애니메이션 표정에는 배경이 보이는 채로 남을 수 있습니다. 더 깔끔하게 보이려면 **Appearance Description**에 단색 배경을 요청하세요.
+정지 스프라이트는 배경을 지워 캐릭터가 장면 위에 떠 있는 것처럼 만들 수 있습니다. 애니메이션 표정은 이 정리 작업을 건너뜁니다. 애니메이션 모드에서 **Prefer clean transparent-style background**(깔끔한 투명 스타일 배경 선호) 체크박스는 동영상 프롬프트에 힌트를 덧붙일 뿐입니다. 도움말에도 "GIF transparency is not guaranteed."라고 적혀 있습니다. 확인 단계에서도 GIF 출력에는 배경 정리, 시트 나누기, 프레임 자르기를 건너뛴다고 알려 줍니다. 애니메이션 표정에는 배경이 보이는 채로 남을 수 있습니다. 더 깔끔하게 보이려면 **Appearance description**에 단색 배경을 요청하세요.
 
 ## 문제 해결
 

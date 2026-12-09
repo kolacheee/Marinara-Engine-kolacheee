@@ -32,7 +32,7 @@ El **Asset Browser** es un gestor de archivos para los recursos del juego. Ábre
 
 1. Abre **Settings**.
 2. Ve a la pestaña **Game**.
-3. Busca **Game Assets** (Recursos del juego) y haz clic en **Asset Browser**.
+3. Busca **Recursos del juego** y haz clic en **Asset Browser**.
 
 O ábrelo desde un juego:
 
@@ -75,8 +75,6 @@ Valores predeterminados de **Folder**:
 | **Sprites** | `generic-fantasy` |
 | **Backgrounds** | `custom` |
 
-<a id="file-types-and-sizes"></a>
-
 ### Tipos y tamaños de archivo
 
 | Categoría | Tipos de archivo aceptados |
@@ -86,8 +84,6 @@ Valores predeterminados de **Folder**:
 | Backgrounds | PNG, JPG, JPEG, GIF, WebP, AVIF |
 
 Los archivos de audio e imagen pueden pesar hasta 50 MB cada uno. Los archivos de texto pueden pesar hasta 10 MB.
-
-<a id="the-music-folder-rule"></a>
 
 ### La regla de la carpeta de música
 
@@ -121,7 +117,7 @@ Cada carpeta puede guardar una nota corta. Haz clic en el texto de descripción,
 
 ### Volver a escanear tras cambios externos
 
-Marinara mantiene una lista interna de recursos para que Game Mode los encuentre rápido. Las subidas a través de la app la actualizan automáticamente. Si copias archivos a la carpeta de recursos del juego en tu computadora, fuera de la app, haz clic en **Rescan** para que vuelva a leer la carpeta. **Rescan** está en la barra de herramientas del **Asset Browser** y en **Game Assets**, dentro de **Settings**.
+Marinara mantiene una lista interna de recursos para que Game Mode los encuentre rápido. Las subidas a través de la app la actualizan automáticamente. Si copias archivos a la carpeta de recursos del juego en tu computadora, fuera de la app, haz clic en **Rescan** para que vuelva a leer la carpeta. **Rescan** está en la barra de herramientas del **Asset Browser** y en **Recursos del juego**, dentro de **Settings**.
 
 ### Abrir la carpeta en tu computadora
 
@@ -152,15 +148,11 @@ Marinara compara una solicitud con la categoría, los nombres de carpeta, el nom
 
 Si no funcionó: prueba tu modelo de embeddings con **Probar embedding** en su cuenta. **La búsqueda de Marinara** no se ejecuta en las versiones Lite ni en Android; allí, elige un modelo de embeddings o la búsqueda solo usará palabras.
 
-<a id="a-settings-own-art-and-music"></a>
-
-<a id="generated-sound-effects-and-music"></a>
-
 ## Efectos de sonido y música generados
 
 Game Mode puede generar efectos de sonido y música mediante una cuenta **Music & Sound Effects** (Música y efectos de sonido). Elige ElevenLabs, SunoAPI o un servidor compatible personalizado. Cada sonido o pista nueva usa la cuenta de ese servicio. El audio incluido sigue disponible sin generación.
 
-**Antes de empezar:** necesitas una cuenta **Music & Sound Effects**. En **Biblioteca → Conexiones → Nueva conexión**, haz clic en **Música** y luego en tu servicio. Consulta [Añadir una cuenta de música y efectos de sonido](../connections/connecting-to-a-provider.md#adding-a-music--sound-effects-account). Sin una cuenta de este tipo, la tarjeta **Audio del juego** del asistente de configuración tiene un botón **Añadir cuenta** que abre la misma ventana.
+**Antes de empezar:** necesitas una cuenta **Music & Sound Effects**. En **Biblioteca → Conexiones → Nueva conexión**, haz clic en **Música** y luego en tu servicio. Consulta [Añadir una cuenta de música y efectos de sonido](../connections/connecting-to-a-provider.md#adding-a-music--sound-effects-account). Sin una cuenta de este tipo, la tarjeta **Audio del juego** del asistente de configuración tiene un botón **Nueva conexión** que abre la misma ventana.
 
 Para cambiar la cuenta más tarde:
 

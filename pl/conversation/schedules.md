@@ -16,14 +16,14 @@ Skocz do: [Włącz harmonogramy](#turn-on-schedules), jeśli potrzebujesz tylko 
 Zanim zaczniesz: otwórz czat Conversation. Nowe czaty zaczynają z tą opcją włączoną (zobacz [Tryb Conversation: pierwsze kroki](getting-started.md)).
 
 1. Otwórz **Ustawienia czatu** w czacie.
-2. Znajdź sekcję **Autonomous Messaging** (wiadomości autonomiczne).
-3. Włącz **Autonomous Messages**.
+2. Znajdź sekcję **Autonomiczne wiadomości** (wiadomości autonomiczne).
+3. Włącz **Autonomiczne wiadomości**.
 
 Jeśli to nie zadziałało: postacie milczą, gdy twoja obecność to **Do Not Disturb** (zobacz [Twój status obecności](getting-started.md#your-presence-status)).
 
 ### Ustaw limit odezwań
 
-W **Ustawienia czatu → Autonomous Messaging** pole **Chat Check-In Cap** ogranicza, ile odezwań na dobę mogą wysłać postacie w tym czacie.
+W **Ustawienia czatu → Autonomiczne wiadomości** pole **Chat Check-In Cap** ogranicza, ile odezwań na dobę mogą wysłać postacie w tym czacie.
 
 - **Default chat ceiling (talkativeness-based)** bierze limit z gadatliwości każdej postaci (tabela niżej).
 - **Numeric value** pokazuje pole liczby. Wpisz dowolną liczbę całkowitą równą 1 lub większą. Wysokie liczby mogą oznaczać wiele żądań do modelu i powiadomień.
@@ -44,9 +44,9 @@ Postać może też mieć własny **Daily safety limit** (ustawiany w jej harmono
 
 ## Włącz harmonogramy
 
-Zanim zaczniesz: włącz **Autonomous Messages**.
+Zanim zaczniesz: włącz **Autonomiczne wiadomości**.
 
-1. W **Ustawienia czatu → Autonomiczne wiadomości** włącz **Harmonogramy**. (Na stronie konfiguracji nowego czatu, w **Więcej opcji**, ta sama opcja nazywa się **Generuj harmonogramy**.) Istniejące harmonogramy pojawiają się od razu.
+1. W **Ustawienia czatu → Autonomiczne wiadomości** włącz **Harmonogramy**. Istniejące harmonogramy pojawiają się od razu.
 2. Wybierz swoją strefę czasową w polu pod spodem.
 3. Kliknij **Generate** (generuj), aby utworzyć harmonogramy dla postaci, które ich nie mają. Gdy harmonogramy już istnieją, przycisk nazywa się **Regenerate**.
 4. Poczekaj na koniec. Pojawi się wtedy lista **Edit schedules** z jednym wierszem na postać. Wiersz podaje, ile dni jest wypełnionych (na przykład **3 days scheduled**), albo **Create schedule**. Lista pokazuje się dopiero wtedy, gdy harmonogramy istnieją.

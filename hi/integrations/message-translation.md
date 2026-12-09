@@ -40,7 +40,7 @@ Google Translate, DeepL API और DeepLX के लिए `en`, `ja`, `es`, `de
 
 ### DeepL API
 
-**DeepL API** चुनें और अपने DeepL अकाउंट की कुंजी **DeepL API Key** में पेस्ट करें। `:fx` पर खत्म होने वाली कुंजी फ़्री-टियर की होती है, और Marinara उसे DeepL की मुफ़्त सेवा पर भेजता है। बाकी हर कुंजी को पेड माना जाता है।
+**DeepL API** चुनें और अपने DeepL अकाउंट की कुंजी **DeepL API कुंजी** में पेस्ट करें। `:fx` पर खत्म होने वाली कुंजी फ़्री-टियर की होती है, और Marinara उसे DeepL की मुफ़्त सेवा पर भेजता है। बाकी हर कुंजी को पेड माना जाता है।
 
 ```text
 xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx:fx

@@ -10,22 +10,22 @@
 
 ## 在哪里找到主题
 
-打开 **Library → Settings → Appearance**(资料库 → 设置 → 外观)，点击区块导航栏里的 **CSS Themes**(CSS 主题)。经典布局中的路径是 **Settings → Addons → Theme Library**(设置 → 附加组件 → 主题库)。
+打开 **Library → Settings → Appearance**(资料库 → 设置 → 外观)，点击区块导航栏里的 **CSS 主题**。经典布局中的路径是 **Settings → Addons → Theme Library**(设置 → 附加组件 → 主题库)。
 
 这个区块包含：
 
 - 顶部的 **Create Theme**(新建主题) 和 **Import File**(导入文件)。
 - **Allow themes with HTML (I accept the risk)**(允许含 HTML 的主题（我接受风险）)，默认关闭。见[含 HTML 的主题](#themes-with-html)。
-- **Installed Themes**(已安装主题)：先是 **Default Theme**(默认主题)，接着是自己的主题，最后是下载的入门主题。
+- **已安装主题**：先是 **Default Theme**(默认主题)，接着是自己的主题，最后是下载的入门主题。
 - **Browse the theme gallery**(浏览主题图库)：可供下载的入门主题。
 
 ## 入门主题
 
 入门主题不随应用一起安装，需要时再下载，不会提前占用空间。它们放在主题图库里，Marinara 只会下载你选中的主题。
 
-1. 点击 **Installed Themes** 下方的 **Browse the theme gallery**。这一步需要 Marinara 能连接互联网。
+1. 点击 **已安装主题** 下方的 **Browse the theme gallery**。这一步需要 Marinara 能连接互联网。
 2. 每个主题都会显示预览、简短说明、大小和标签。
-3. 点击喜欢的主题旁边的 **Download**(下载)。下载后，它们会出现在 **Installed Themes** 的 **Starter themes**(入门主题) 下，可以直接启用。
+3. 点击喜欢的主题旁边的 **Download**(下载)。下载后，它们会出现在 **已安装主题** 的 **Starter themes**(入门主题) 下，可以直接启用。
 
 | 主题 | 外观 |
 | --- | --- |
@@ -54,7 +54,7 @@
 下载的入门主题是只读的，因此始终保持原作者的设计。每个主题都有四个按钮：
 
 - **(i) Credits and licences**(鸣谢与许可证)：查看美术和字体的作者，以及允许怎样复用。
-- **Clone + Edit**(复制并编辑)（复制图标）：创建自己的副本，例如“Petal OS（我的副本）”，并在编辑器中打开。
+- **复制并编辑**（复制图标）：创建自己的副本，例如“Petal OS（我的副本）”，并在编辑器中打开。
 - **Export**(导出)（上传图标）：把主题保存为文件。
 - **Remove**(移除)（垃圾桶图标）：从当前安装中移除主题。之后随时可以从图库重新下载。
 
@@ -62,11 +62,11 @@
 
 ## 启用主题
 
-1. 点击 **Installed Themes** 中的主题名称。主题会在当前浏览器标签页中启用。
-2. 一条提示栏会询问 **Keep this theme?**(要保留此主题吗？)，并从 15 秒开始倒计时。把鼠标移到提示栏上会暂停倒计时。
+1. 点击 **已安装主题** 中的主题名称。主题会在当前浏览器标签页中启用。
+2. 一条提示栏会询问 **要保留此主题吗？**，并从 30 秒开始倒计时。把鼠标移到提示栏上，或操作应用查看主题效果，都会暂停倒计时。
 3. 点击 **Keep theme**(保留主题) 即可保留，其他设备也会显示这个主题。点击 **Go back**(返回)，或等倒计时结束，就会恢复之前的外观。
 
-点击 **Default Theme** 可以关闭自定义主题。**Settings → Appearance → Theme**(设置 → 外观 → 主题) 顶部的 **Reset Appearance**(重置外观) 也会关闭主题。
+点击 **Default Theme** 可以关闭自定义主题。**Settings → Appearance → Theme**(设置 → 外观 → 主题) 顶部的 **重置外观** 也会关闭主题。
 
 如果只想在一台设备上使用不同的主题，先在 **Settings → Appearance → Theme** 中把 **Look on this device**(本设备外观) 设为 **Only this device**(仅此设备)。
 
@@ -98,7 +98,7 @@ Marinara 还会保护顶栏、侧边栏、<kbd>Ctrl</kbd>+<kbd>K</kbd> 和消息
 
 ## 创建主题
 
-点击 **Create Theme**，或点击某个入门主题上的 **Clone + Edit**，从已有的好看设计开始。编辑器包含名称输入框、大 CSS 文本框、**Preview**(预览) 和 **Save**(保存)。新主题保存后会启用，并询问 **Keep this theme?**
+点击 **Create Theme**，或点击某个入门主题上的 **复制并编辑**，从已有的好看设计开始。编辑器包含名称输入框、大 CSS 文本框、**Preview**(预览) 和 **Save**(保存)。新主题保存后会启用，并询问 **Keep this theme?**
 
 [主题创作指南](theme-author-guide.md#your-first-theme-step-by-step)会一步步带你制作第一个主题。
 
@@ -107,13 +107,13 @@ Marinara 还会保护顶栏、侧边栏、<kbd>Ctrl</kbd>+<kbd>K</kbd> 和消息
 不必自己写 CSS。直接用日常语言向 Professor Mari 提出要求，例如“给我做一个温馨的秋日主题，要能在手机上用”或“我的 Harbor 主题有什么问题？”。她有一本设计和审查主题的手册，会按手册来做：
 
 1. **先和你确定想法。** 她会询问想要的氛围、浅色还是深色（或两者都要）、使用的设备，以及是否需要图片和天气，再用一句话概括一种外观，例如“海景背景上的磨砂玻璃胶囊”。
-2. **制作后先保持关闭。** 她会告诉你在哪里试用：在 **CSS Themes** 中选中它，并在 15 秒内点击 **Keep theme**。如果让她直接启用，当前标签页同样会询问 **Keep this theme?**，没人回应就会恢复原样。
+2. **制作后先保持关闭。** 她会告诉你在哪里试用：在 **CSS 主题** 中选中它，并在 30 秒内点击 **保留主题**。如果让她直接启用，当前标签页同样会询问 **要保留此主题吗？**，没人回应就会恢复原样。
 3. **请你查看效果。** Mari 看不到你的屏幕，因此会指出浅色和深色模式下具体要检查哪些位置，并请你提供显示不对的地方的截图。如果 Marinara 关闭了主题，把提示消息告诉她：消息会说明原因，她会据此修复。
 4. **她可以制作主题图片。** 在 Connections(连接) 中设置好图像模型后，她就能制作背景、边框和图标。每张图片都会先展示给你，得到同意后才保存到主题中。她也能给主题中绘制的装饰边框（SVG 图片）重新配色。见[让 Professor Mari 制作美术素材](theme-author-guide.md#ask-professor-mari-to-make-the-art)。
 
 审查主题时，她会逐个界面列出不协调的地方（混杂的圆角形状、阴影、难以看清的标签），等你指定要修哪些，再动手修改。
 
-Mari 只会修改你自己的主题。入门主题是只读的，先点击 **Clone + Edit**，再让她修改副本。字体、鸣谢和缩略图需要你在 **Pictures and sharing details**(图片和分享详情（作者、版本、缩略图、字体）) 中添加。
+Mari 只会修改你自己的主题。入门主题是只读的，先点击 **复制并编辑**，再让她修改副本。字体、鸣谢和缩略图需要你在 **Pictures and sharing details**(图片和分享详情（作者、版本、缩略图、字体）) 中添加。
 
 ## 编辑、导出和移除自己的主题
 
@@ -141,7 +141,7 @@ Mari 只会修改你自己的主题。入门主题是只读的，先点击 **Clo
 
 开始之前：这不需要写 CSS。
 
-1. 打开 **Settings → Appearance → Chat Buttons & Windows**(设置 → 外观 → 聊天按钮与窗口)。
+1. 打开 **设置 → 外观 → 聊天按钮与窗口**。
 2. 在 **Chat widget style**(聊天组件样式) 下选择一个样式。
 
 | 样式 | 外观 |
@@ -155,8 +155,8 @@ Mari 只会修改你自己的主题。入门主题是只读的，先点击 **Clo
 以下几项可以单独更改：
 
 - **Font** 和 **Shape** 会跟随样式（**Preset font**(预设字体)、**Preset shape**(预设形状)），直到你另选其他字体或形状。
-- **Border & Buttons Color**(边框与按钮颜色) 改变边框和按钮图标。图标使用渐变的第一个颜色。
-- **Background Color**(背景色) 填充按钮、窗口、可展开区域和可编辑字段的背景。
+- **边框和按钮颜色** 改变边框和按钮图标。图标使用渐变的第一个颜色。
+- **背景颜色** 填充按钮、窗口、可展开区域和可编辑字段的背景。
 - **Text Color**(文字颜色) 改变组件文字。标题和标签可以显示渐变，可编辑字段则使用第一个颜色。
 
 每种颜色都有一个用于纯色的颜色选择器，以及一个渐变选项。控件旁的 **Reset color**(重置颜色) 会让它重新跟随样式的浅色或深色配色。装饰徽记保持原有颜色。
@@ -229,7 +229,7 @@ Marinara 用到的任何 CSS 变量，主题都可以设置，不限于这些。
 | 标题栏 | `.mari-window__header` |
 | 标题及其图标 | `.mari-window__title-row` |
 | 标题 | `.mari-window__title` |
-| 标题栏按钮（Reset view、收藏布局星标、Tracker Panel、固定、锁定、关闭、Put back） | `.mari-window__controls`(每个按钮是 `.mari-window__control`) |
+| 标题栏按钮（Reset view、收藏布局星标、追踪器面板、固定、锁定、关闭、Put back） | `.mari-window__controls`(每个按钮是 `.mari-window__control`) |
 | 窗口内容 | `.mari-window__body` |
 | 调整大小的边缘和角落 | `.mari-window__resize-handle` |
 | 鼠标或焦点位于窗口内时显示的角标 | `.mari-window__resize-grip` |
@@ -262,7 +262,7 @@ Marinara 用到的任何 CSS 变量，主题都可以设置，不限于这些。
 - 拖动抽屉标题时，抽屉的 `data-dragging` 为 `"true"`；把弹出抽屉悬停在可放回的窗口上时，那个窗口的 `data-drop-target` 为 `"true"`。
 - 气泡带有其窗口的 `data-window` 和 `data-minimized="true"`，比如 `.mari-window-bubble[data-window="control:volume"]`。控制窗口名称为 `control:game`、`control:session`、`control:volume`、`control:assets`、`control:connected-chat`、`control:package:<package>` 和 `control:beholder:<package>`。拖动气泡时，它的 `data-dragging` 为 `"true"`。显示实时摘要而不是图标的气泡（比如最小化的 World State 追踪器）带有 `data-banner="true"`，并会随摘要内容变宽。
 - 锁定的气泡带有 `data-locked="true"`，Chat settings 按钮也一样。它仍能打开窗口，但在窗口解锁前不能移动。用 `.mari-window-bubble[data-locked="true"]` 可以为这类按钮设置不同外观。
-- 手机上的窗口及其稍大的气泡都带有 `data-presentation="sheet"`。Tracker Panel 的气泡是 `.mari-window-bubble[data-tracker-panel-toggle="bubble"]`。
+- 手机上的窗口及其稍大的气泡都带有 `data-presentation="sheet"`。追踪器面板 的气泡是 `.mari-window-bubble[data-tracker-panel-toggle="bubble"]`。
 - Chat settings 按钮也是气泡：`.mari-window-bubble[data-chat-settings-button]`，Chat settings 打开时带有 `data-open="true"`。
 - 弹出区域缩成气泡后带有 `data-drawer-host`(原来的窗口)，其窗口上的 **Put back** 按钮是 `[data-window-control="put-back"]`。
 

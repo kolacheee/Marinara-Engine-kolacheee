@@ -49,8 +49,6 @@ Sekcja **Invites** (zaproszenia) decyduje o tym, które postacie mogą wziąć u
 
 Zapraszanie z folderu to jednorazowa operacja zbiorcza, a nie synchronizacja na żywo. Postacie dodane do folderu później nie zostaną zaproszone automatycznie.
 
-<a id="random-users"></a>
-
 ## Losowi użytkownicy
 
 Losowi użytkownicy to sześć wbudowanych kont tła spoza twojej biblioteki: Thread Countess, Packet Soup, Orbit Notice, Glass Bulletin, Moth Hour i Brine Index. Każde ma krótki opis.
@@ -152,7 +150,7 @@ Usuwana jest wyłącznie treść osi czasu. Konta, identyfikatory, opisy, obserw
 Noodle i czaty mogą dzielić się kontekstem w dwie strony. Włączenie jednej funkcji nie włącza drugiej.
 
 - **Carryover to chats** (w ustawieniach Noodle) wysyła aktywność z Noodle do czatu. Zobacz [Carryover](#carryover).
-- **Allow Noodle references** to przełącznik ustawiany osobno dla każdego czatu, który wysyła aktywność z czatu do Noodle. Znajdziesz go w ustawieniach samego czatu, w pobliżu obszaru **Connected Chats**. Zobacz [Panel **Chat Settings** – przegląd](../chats/chat-settings.md). Domyślnie jest **off**. Jego opis brzmi "Timeline refreshes may include recent messages from this chat, with the chat name, mode, and participants stated in the prompt." Jeśli w tym czacie działa też harmonogram postaci z przewodnika [Harmonogramy postaci i wiadomości autonomiczne](../conversation/schedules.md), dołączany jest również bieżący status i bieżąca aktywność postaci w tej historii, na przykład "currently dnd (At the office)", ograniczone do tego czatu.
+- **Allow Noodle references** to przełącznik ustawiany osobno dla każdego czatu, który wysyła aktywność z czatu do Noodle. Znajdziesz go w ustawieniach samego czatu, w pobliżu obszaru **Połączone czaty**. Zobacz [Panel **Chat Settings** – przegląd](../chats/chat-settings.md). Domyślnie jest **off**. Jego opis brzmi "Timeline refreshes may include recent messages from this chat, with the chat name, mode, and participants stated in the prompt." Jeśli w tym czacie działa też harmonogram postaci z przewodnika [Harmonogramy postaci i wiadomości autonomiczne](../conversation/schedules.md), dołączany jest również bieżący status i bieżąca aktywność postaci w tej historii, na przykład "currently dnd (At the office)", ograniczone do tego czatu.
 
 Możesz używać każdej z tych funkcji osobno albo obu naraz.
 
@@ -163,8 +161,6 @@ Możesz używać każdej z tych funkcji osobno albo obu naraz.
 - **Wpisy nie wspominają o niedawnym czacie**: włącz **Allow Noodle references** w tym czacie i sprawdź, czy postać jest zaproszona. Kontekst czatu jest dla AI wskazówką, a nie gwarancją.
 - **Aktywność z Noodle nie pojawia się w czatach**: włącz odpowiedni tryb w **Carryover to chats** i zwiększ **Carry hours**, jeśli aktywność jest zbyt stara.
 - **Wpisy nie mają obrazów**: włącz **Image generation**, wybierz działający model obrazów i sprawdź **Images/refresh**.
-
-<a id="settings-and-defaults"></a>
 
 ## Ustawienia i wartości domyślne
 

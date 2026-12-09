@@ -60,7 +60,7 @@
 
 ## 캐릭터가 스스로 About Me 바꾸게 하기
 
-고급 옵션입니다. `update_about_me`라는 도구를 쓰면 캐릭터가 대화 도중 직접 자기 소개글을 바꿀 수 있습니다. 기본값은 꺼짐입니다. 쓰려면 **Chat settings → Function Calling**(채팅 설정 → 기능 호출)을 열고 **Let the model use tools**(모델의 도구 사용 허용)를 켠 다음 `update_about_me` 도구를 추가하세요.
+고급 옵션입니다. `update_about_me`라는 도구를 쓰면 캐릭터가 대화 도중 직접 자기 소개글을 바꿀 수 있습니다. 기본값은 꺼짐입니다. 쓰려면 **Chat settings → Function calling**(채팅 설정 → 기능 호출)을 열고 **Let the model use tools**(모델의 도구 사용 허용)를 켠 다음 `update_about_me` 도구를 추가하세요.
 
 캐릭터는 두 가지 중 하나를 고릅니다.
 

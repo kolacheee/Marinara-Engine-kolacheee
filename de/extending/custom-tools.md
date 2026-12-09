@@ -81,6 +81,8 @@ Das einzige Feld ist **Webhook URL**. Die App schickt eine POST-Anfrage, eine Ar
 
 Schaltest du **Include hidden chat context** (verborgenen Chat-Kontext mitgeben) ein, enthält der Rumpf zusätzlich einen Wert `context`. Der Dienst antwortet mit JSON oder reinem Text, und diese Antwort geht an die KI zurück.
 
+Eine Webhook-Adresse enthält oft ein geheimes Token. Deshalb zeigt **Webhook-URL** nach dem Speichern Punkte statt der Adresse. Lass die Punkte stehen, um die gespeicherte Adresse zu behalten, oder ersetze sie durch eine neue.
+
 Beispiel: ein Tool namens `check_weather` mit einem erforderlichen String-Parameter `city` und dieser **Webhook URL**:
 
 ```text
@@ -145,7 +147,7 @@ So kann ein Tool sein Ergebnis anpassen, ohne dass die KI all diese Daten überg
 Ein Tool zu erstellen bringt die KI noch nicht dazu, es zu nutzen. Du schaltest die Tool-Nutzung außerdem für den Chat ein.
 
 1. Öffne einen Chat und dann **Chat-Einstellungen**.
-2. Öffne den Bereich **Function Calling** (Funktionsaufrufe) mit dem Schraubenschlüssel-Symbol.
+2. Öffne den Bereich **Funktionsaufrufe** mit dem Schraubenschlüssel-Symbol.
 3. Schalte **Modell darf Tools nutzen** ein. Die Beschreibung dazu lautet **Allow AI to call functions (dice rolls, game state, etc.)**. In einem neuen Chat ist die Option aus.
 4. Prüfe, ob es funktioniert: Frag die KI etwas, das dein Tool beantwortet, beim Beispiel `store_hours` etwa „Wie sind eure Öffnungszeiten?“. Die Antwort sollte den Text des Tools verwenden.
 
@@ -173,13 +175,15 @@ Du kannst ein Tool auch einem Agenten statt einem Chat geben.
 2. Öffne seine Gruppe **Tools / Function Calling**.
 3. Schalte die Tools ein, die dieser Agent nutzen darf.
 
-**Modell darf Tools nutzen** im Bereich **Function Calling** des Chats musst du trotzdem einschalten. Die Fußzeile des Agenten-Editors erinnert dich daran. Mehr zu Agenten allgemein findest du unter [Eigene Agenten erstellen](../agents/custom-agents.md).
+**Modell darf Tools nutzen** im Bereich **Funktionsaufrufe** des Chats musst du trotzdem einschalten. Die Fußzeile des Agenten-Editors erinnert dich daran. Mehr zu Agenten allgemein findest du unter [Eigene Agenten erstellen](../agents/custom-agents.md).
 
 ## Tools exportieren und importieren
 
 - Um ein einzelnes Tool zu exportieren, öffne es und klick auf **Funktion exportieren**. Das speichert eine `.json`-Datei.
 - Um alle Tools zu exportieren, klick auf **Funktionen als ZIP exportieren**.
 - Zum Importieren klick auf **Funktionen aus ZIP oder JSON importieren** und wähle eine `.json`- oder `.zip`-Datei. Eine Meldung nennt die Anzahl der importierten Tools.
+
+Ein Export lässt jede gespeicherte **Webhook-URL** weg. Trag die Adresse nach dem Import eines Webhook-Tools erneut ein.
 
 Importierte Webhook- und Script-Tools werden immer ausgeschaltet gespeichert, mit ausgeschaltetem **Include hidden chat context**, selbst wenn die Datei eines davon verlangt. Marinara zeigt dann den Typ, die Webhook-Adresse und die Berechtigungen, die die Datei angefordert hat. Öffne jedes importierte Tool, prüfe es und schalte es nur ein, wenn du ihm vertraust. Static-Tools behalten ihren importierten Ein-/Aus-Zustand.
 

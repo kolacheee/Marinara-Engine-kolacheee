@@ -10,7 +10,7 @@ Aby usunąć jeden czat albo jedną postać, użyj ich własnych przycisków usu
 
 1. Otwórz **Ustawienia → Dane** i przejdź do sekcji **Usuń dane**.
 2. Zaznacz każdą kategorię, którą chcesz usunąć. Przycisk **Select All** (zaznacz wszystko) zaznacza wszystkie pola. Gdy zaznaczone są już wszystkie, ten sam przycisk zmienia nazwę na **Clear Selection** (wyczyść zaznaczenie) i odznacza je.
-3. Kliknij **Clear Selected Data** (wyczyść zaznaczone dane). Przycisk jest nieaktywny, dopóki nie zaznaczysz kategorii.
+3. Kliknij **Wyczyść wybrane dane**. Przycisk jest nieaktywny, dopóki nie zaznaczysz kategorii.
 4. Przeczytaj ostrzeżenie. Pokazuje, ile kategorii wybrano.
 5. Kliknij **Confirm Delete** (potwierdź usunięcie) albo **Cancel** (anuluj), aby przerwać. Nic nie zostanie usunięte, dopóki nie potwierdzisz.
 
@@ -18,7 +18,7 @@ Gdy operacja się uda, pojawia się komunikat, że wybrane dane zostały wyczysz
 
 ## Wyczyść wszystko
 
-1. W sekcji **Usuń dane** kliknij **Clear All Data** (wyczyść wszystkie dane). Nie musisz zaznaczać żadnego pola.
+1. W sekcji **Usuń dane** kliknij **Wyczyść wszystkie dane**. Nie musisz zaznaczać żadnego pola.
 2. Ostrzeżenie pyta: "Delete all supported data categories except Professor Mari? There is no undo."
 3. Kliknij **Confirm Delete** albo **Cancel**, aby przerwać.
 
@@ -55,7 +55,7 @@ Czyszczenie nie rusza innych ustawień, folderu `backups/` ani pliku `.encryptio
 
 ## Professor Mari zostaje
 
-Professor Mari to wbudowana asystentka na ekranie głównym. Sekcja **Usuń dane** nigdy jej nie usuwa, nawet po kliknięciu **Clear All Data**.
+Professor Mari to wbudowana asystentka na ekranie głównym. Sekcja **Usuń dane** nigdy jej nie usuwa, nawet po kliknięciu **Wyczyść wszystkie dane**.
 
 ## Powiązane przewodniki
 

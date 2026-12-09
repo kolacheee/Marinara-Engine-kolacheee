@@ -27,7 +27,7 @@ Marinara 会在每一次提示词里把你的用户角色发给 AI。在聊天�
 
 打开 **资料库 → 用户角色**。它和 [Characters 页面](library-organization.md#the-characters-page)一样：有竖版卡片、**导入**、**新建用户角色**（从空白卡片或模板开始）、搜索框、排序菜单（**A 到 Z**、**Z 到 A**、**最近**、**最新**、**最早**、**Token 最多**、**Token 最少**、**我的顺序**）以及卡片尺寸。与角色页面不同，这里没有 **标签** 按钮。点击卡片，在 Persona Editor 里打开用户角色。
 
-这里也能使用 Characters 页面的工具：卡片上的 **⋯**（**Duplicate**(复制)、**Move to folder**(移至文件夹)、**Export**(导出)、**Select**(选择)、**Delete**(删除)）、拖动卡片设定 **My order**、**New folder**(新建文件夹)，以及用 **Select** 一次删除多个用户角色，或把它们导出为 `marinara-personas.zip`。见[卡片操作](library-organization.md#a-cards-actions)。
+这里也能使用 Characters 页面的工具：卡片上的 **⋯**（**Duplicate**(复制)、**Move to folder**(移至文件夹)、**Export**(导出)、**Select**(选择)、**Delete**(删除)）、拖动卡片设定 **My order**、**New folder**(新建文件夹)（文件夹里还可以放文件夹，见[文件夹嵌套](library-organization.md#folders-inside-folders)），以及用 **Select** 一次删除多个用户角色，或把它们导出为 `marinara-personas.zip`。见[卡片操作](library-organization.md#a-cards-actions)。
 
 ## 经典布局：Personas 面板
 
@@ -51,7 +51,8 @@ Marinara 会在每一次提示词里把你的用户角色发给 AI。在聊天�
 
 Persona Editor 会在自己的标签页里打开为一个页面。顶部路径显示 **资料库 › 用户角色 ›** 和用户角色的名字；点击 **用户角色** 返回列表。页面顶部有：
 
-- **保存**。没有内容需要保存时显示 **已保存**；做出改动后显示 **未保存的改动** 和 **保存** 按钮。<kbd>Ctrl</kbd>+<kbd>S</kbd>（Mac 上为 <kbd>Cmd</kbd>+<kbd>S</kbd>）也能保存。
+- **保存**。没有内容需要保存时显示 **已保存**；做出改动后显示 **未保存的改动** 和 **保存** 按钮。<kbd>Ctrl</kbd>+<kbd>S</kbd>（Mac 上为 <kbd>Cmd</kbd>+<kbd>S</kbd>）也能保存。**保存**会保留用户角色的版本号。
+- **保存版本**。点击**保存**旁的箭头，会出现**保存**和**保存版本**；后者会把版本号提高一级（1.0 → 1.1），和[角色编辑器](creating-and-editing-characters.md) 一样。<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd>（Mac 上为 <kbd>Shift</kbd>+<kbd>Cmd</kbd>+<kbd>S</kbd>）也能保存新版本。
 - **⋯**（**更多操作**）菜单，里面有 **问问 Professor Mari**、**导出人设**、**移至角色**、**将人设添加为角色**、**创建人设副本** 和 **删除人设**。
 
 左边是头像（**添加图片** 和 **上传**；如果已经配好图像生成用的连接，还会有一个魔杖按钮，也能生成头像）、用来写 `Modern AU version` 这类简短标签的标题或备注输入框、标签、**问问 Professor Mari** 和 **帮我填写这里**。
@@ -82,7 +83,7 @@ Persona Editor 会在自己的标签页里打开为一个页面。顶部路径�
 - **Other names**(其他名字)。用户角色还会用到的昵称、全名或头衔。在 Roleplay 聊天中，这些名字也可以显示为名字颜色。见[为消息中的用户角色名字着色](choosing-your-persona.md#color-your-name-in-messages)。
 - **Phonetic name**(读音名)，只在语音合成朗读你的名字时使用。
 - **Title / Comment**(标题/备注)，一段简短的标签。
-- **Version**(版本)，默认是 `1.0`，带一个 **Automatic versioning**(自动版本号) 开关。
+- **Version**(版本)，默认是 `1.0`，带一个 **版本历史** 开关。
 - **Tags**。
 - **Creator Notes**(创作者备注)，永远不会发给 AI。
 
@@ -107,7 +108,7 @@ Persona Editor 会在自己的标签页里打开为一个页面。顶部路径�
 
 - 每个字段上方的魔杖按钮可以替你写这个字段，见[用魔杖生成角色卡字段](creating-and-editing-characters.md#write-a-card-field-with-the-wand)。
 - **外观** 下的 **衣橱** 保存服装和变身形态，可以在聊天的 **聊天设置 → 衣橱** 里选择。见[用衣橱为角色换装](creating-and-editing-characters.md#dress-a-character-with-the-wardrobe)。
-- 每个字段下方的 **Add alternative field**(添加替代字段) 可以让选定的聊天使用另一个版本。**Active in**(在……中启用) 列表只显示使用这个用户角色的聊天；聊天改选其他用户角色后，分配会暂停。每个替代版本都可以命名，也可以在 **Chat settings → Card Field Alternatives**(聊天设置 → 卡片字段替代版本) 里切换。见[在选定聊天中使用替代字段](creating-and-editing-characters.md#use-an-alternative-field-in-selected-chats)。
+- 每个字段下方的 **Add alternative field**(添加替代字段) 可以让选定的聊天使用另一个版本。**Active in**(在……中启用) 列表只显示使用这个用户角色的聊天；聊天改选其他用户角色后，分配会暂停。每个替代版本都可以命名，也可以在 **Chat settings → Card field alternatives**(聊天设置 → 卡片字段替代版本) 里切换。见[在选定聊天中使用替代字段](creating-and-editing-characters.md#use-an-alternative-field-in-selected-chats)。
 - **Version history**(版本历史) 在 **详情** 下。第一次编辑之前，它显示的是 `Previous persona states will appear here after the next edit.`。**Reset**(重置) 会删除所有快照，并把版本设为 1.0。见[版本历史](creating-and-editing-characters.md#version-history)。
 
 ### 角色扮演属性与 Game Mode

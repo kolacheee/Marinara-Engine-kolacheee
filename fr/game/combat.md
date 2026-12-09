@@ -1,6 +1,6 @@
 # Game Mode : le combat
 
-En Game Mode, le combat prend deux formes : les batailles **Turn-Based** (combat par menus) et les batailles **Tactical** (combat sur grille). Tu choisis entre les deux avec **Combat** sous **Monde** sur la page de configuration **Nouvelle partie**. Pour changer plus tard, ouvre **Réglages du chat**, déplie **Combat Style** (style de combat) et choisis un **Battle system** (système de combat). Un ensemble de règles qui gère ses propres combats peut limiter les choix. Le Game Master (GM, le maître du jeu : l'IA qui mène la partie) met en place la rencontre et raconte le résultat. Marinara résout les actions de combat avec des calculs de dés fixes : l'IA ne décide donc jamais qui touche.
+En Game Mode, le combat prend deux formes : les batailles **Turn-Based** (combat par menus) et les batailles **Tactical** (combat sur grille). Tu choisis entre les deux avec **Combat** sous **Monde** sur la page de configuration **Nouvelle partie**. Pour changer plus tard, ouvre **Réglages du chat**, déplie **Style de combat** et choisis un **Battle system** (système de combat). Un ensemble de règles qui gère ses propres combats peut limiter les choix. Le Game Master (GM, le maître du jeu : l'IA qui mène la partie) met en place la rencontre et raconte le résultat. Marinara résout les actions de combat avec des calculs de dés fixes : l'IA ne décide donc jamais qui touche.
 
 ## Le début d'une rencontre
 
@@ -208,7 +208,7 @@ Une bataille Tactical se joue tour par tour de l'une de ces deux façons :
 - **One at a time, by initiative** : chaque unité reçoit une place dans un ordre tiré aux dés, et seule l'unité dont c'est le tour peut agir. Le plateau affiche l'ordre.
 - **Your whole party, then the enemies** : chaque unité de l'équipe peut agir, puis la phase ennemie se joue. Les parties VN utilisent ce mode.
 
-Pour le changer, ouvre **Réglages du chat**, déplie **Combat Style** et choisis un **Turn order**. Ce réglage apparaît tant que le **Battle system** est sur Tactical, sauf si l'ensemble de règles de la partie gère ses propres combats. Le changement s'applique à partir de la bataille suivante. Une bataille en cours garde son ordre.
+Pour le changer, ouvre **Réglages du chat**, déplie **Style de combat** et choisis un **Turn order**. Ce réglage apparaît tant que le **Battle system** est sur Tactical, sauf si l'ensemble de règles de la partie gère ses propres combats. Le changement s'applique à partir de la bataille suivante. Une bataille en cours garde son ordre.
 
 ### Ligne de vue, couvert et hauteur
 

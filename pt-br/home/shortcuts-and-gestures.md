@@ -32,6 +32,7 @@ Quando um chat ou a Professor Mari abre pelo teclado (busca, teclas de abas, vol
 | <kbd>Alt</kbd>+<kbd>→</kbd>, ou botão Avançar do mouse                          | Avançar depois de voltar |
 | <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>←</kbd> ou <kbd>Alt</kbd>+<kbd>Page Up</kbd>   | Aba anterior |
 | <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>→</kbd> ou <kbd>Alt</kbd>+<kbd>Page Down</kbd> | Próxima aba |
+| <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>Page Up</kbd> ou <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>Page Down</kbd> | Mover a aba visível uma posição para a esquerda ou direita (o menu da aba também tem **Mover para a esquerda** e **Mover para a direita**) |
 | <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>1</kbd> a <kbd>8</kbd>                        | Ir à aba contada da esquerda |
 | <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>9</kbd>                                        | Última aba |
 | <kbd>Alt</kbd>+<kbd>W</kbd>                                                         | Fechar aba visível |
@@ -58,8 +59,9 @@ Abas usam <kbd>Alt</kbd>+<kbd>Shift</kbd>, pois navegadores reservam <kbd>Ctrl</
 | <kbd>Enter</kbd>                                                   | Enviar (Send on Enter ativo no modo) |
 | <kbd>Shift</kbd>+<kbd>Enter</kbd>                                  | Nova linha se Enter envia |
 | <kbd>Ctrl</kbd>+<kbd>Enter</kbd>                                   | Enviar se Send on Enter desligado |
-| <kbd>↑</kbd> | Editar a última mensagem, sua ou da IA, a partir de uma caixa vazia (requer **Seta para cima edita a última mensagem**) |
-| <kbd>Ctrl</kbd>+<kbd>↑</kbd> | Editar sua própria última mensagem a partir de uma caixa vazia (requer **Seta para cima edita a última mensagem**; <kbd>Ctrl</kbd> também no Mac) |
+| <kbd>Esc</kbd> | Parar a resposta enquanto ela está sendo escrita (também na caixa de mensagem da Professor Mari) |
+| <kbd>↑</kbd> | Editar a última mensagem do chat, sua ou da IA, a partir de uma caixa vazia (requer **Seta para cima edita a última mensagem**) |
+| <kbd>Ctrl</kbd>+<kbd>↑</kbd> | Editar a última mensagem que você enviou, a partir de uma caixa vazia (requer **Seta para cima edita a última mensagem**; <kbd>Ctrl</kbd> também no Mac) |
 | <kbd>↑</kbd> <kbd>↓</kbd>, then <kbd>Tab</kbd> ou <kbd>Enter</kbd> | Percorrer e aceitar /comando, @menção ou :emoji: |
 
 ### Mensagens
@@ -79,6 +81,7 @@ Abas usam <kbd>Alt</kbd>+<kbd>Shift</kbd>, pois navegadores reservam <kbd>Ctrl</
 | Atalho | O que faz |
 | -------------------------------------------------------- | ---------------------------------------------------------------------- |
 | <kbd>Ctrl</kbd>+<kbd>S</kbd>                             | Salvar editor aberto |
+| <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd> | Salvar versão: salvar o personagem ou a persona e aumentar sua versão |
 | <kbd>Tab</kbd> / <kbd>Shift</kbd>+<kbd>Tab</kbd>         | Aumentar/reduzir recuo em prompts e arquivos |
 | <kbd>Esc</kbd>, then <kbd>Tab</kbd>                      | Sair de campo de prompt |
 | <kbd>Ctrl</kbd>+<kbd>A</kbd> / <kbd>Esc</kbd>            | Selecionar tudo / limpar seleção em Game Assets |
@@ -107,9 +110,9 @@ Abas usam <kbd>Alt</kbd>+<kbd>Shift</kbd>, pois navegadores reservam <kbd>Ctrl</
 
 No Safari, o gesto da esquerda pertence ao navegador; Marinara volta um nível sem sair. A app adicionada por **Share › Add to Home Screen** não tem gesto próprio: Marinara desenha uma seta redonda que segue o dedo e ganha cor após puxar o bastante. Solte para voltar ou retorne à borda para cancelar. Em idiomas da direita para a esquerda, começa na borda direita.
 
-### Todo gesto tem um botão
+### Botões para os gestos de swipe e de puxar
 
-Gestos nunca são obrigatórios:
+Mantenha uma mensagem pressionada para abrir suas ações. Cada gesto de swipe e de puxar também tem um botão:
 
 - **Voltar:** **‹** no topo da página ou **Início**.
 - **Trocar abas:** botão superior direito mostra **Todas as abas**.

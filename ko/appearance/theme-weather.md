@@ -24,7 +24,7 @@
 
 1. **Library → Settings → Appearance**(라이브러리 → 설정 → 모양)를 열고 **Effects**(효과) 아래의 **Dynamic weather effects**(동적 날씨 효과)가 켜져 있고 **Reduce Ambient Animations & Effects**(앰비언트 애니메이션 및 효과 줄이기)가 꺼져 있는지 확인하세요.
 2. Roleplay 채팅을 연 다음 **Chat settings → Agents**(채팅 설정 → 에이전트)를 열고 **World State**를 켜세요.
-3. **World State** 트래커를 여세요. 컴퓨터에서는 Tracker Panel에 있습니다. 휴대폰에서는 **World State** 버튼을 누르세요.
+3. **World State** 트래커를 여세요. 컴퓨터에서는 Tracker panel에 있습니다. 휴대폰에서는 **World State** 버튼을 누르세요.
 4. **Weather**(날씨) 값을 클릭하고 `heavy rain` 같은 날씨 단어를 입력하세요. **Time**(시간)을 클릭하고 `night`를 입력하세요.
 5. 날씨가 즉시 표시됩니다. 이제 상단 바에 이 채팅의 탭이 생깁니다.
 
@@ -36,7 +36,7 @@
 
 NEON//GRID 시작용 테마처럼 비에 색을 입히고 빗줄기를 길게 만들어 보겠습니다.
 
-1. **Library → Settings → Appearance → CSS Themes**(라이브러리 → 설정 → 모양 → CSS 테마)를 열고 테마의 **Edit theme CSS**(테마 CSS 편집)를 클릭하세요(코드 아이콘).
+1. **Library → Settings → Appearance → CSS themes**(라이브러리 → 설정 → 모양 → CSS 테마)를 열고 테마의 **Edit theme CSS**(테마 CSS 편집)를 클릭하세요(코드 아이콘).
 2. CSS 위쪽에서 `:root {` 줄을 찾으세요. 없다면 새 줄에 `:root {`를 추가하고 그다음 줄에 `}`를 추가하세요.
 3. 그 안의 `}` 앞에 다음 줄을 추가하세요:
 
@@ -297,7 +297,7 @@ Lantern Path는 비가 오면 햇살이 비치는 숲을 회색의 흐린 숲으
 
 ## 시작용 테마에서 배우기
 
-테마 갤러리의 모든 시작용 테마에는 날씨 효과가 있습니다. 하나를 다운로드하고 **Clone + Edit**(복제 후 편집)을 클릭한 다음 CSS에서 `Weather`로 표시된 부분으로 스크롤해 구현 방법을 확인하세요.
+테마 갤러리의 모든 시작용 테마에는 날씨 효과가 있습니다. 하나를 다운로드하고 **Clone + edit**(복제 후 편집)을 클릭한 다음 CSS에서 `Weather`로 표시된 부분으로 스크롤해 구현 방법을 확인하세요.
 
 - **NEON//GRID**: 긴 청록색 빗줄기, 사각형 "데이터 눈", 나뭇잎과 꽃잎 대신 자홍색 불꽃을 사용합니다. 실제 날씨가 내리면 그려진 비 오버레이는 사라집니다.
 - **Petal OS**: 3픽셀 격자의 픽셀 스타일, 직접 만든 픽셀 꽃잎, 밤에는 옅은 분홍색 비, 낮에는 짙은 베리색 비를 사용하며 날씨가 나쁘면 도시가 잿빛으로 변합니다.

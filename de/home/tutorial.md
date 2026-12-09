@@ -4,7 +4,7 @@ Das Tutorial ist eine geführte Tour, die startet, wenn du Marinara Engine zum e
 
 ## Das Tutorial erneut ansehen
 
-1. Öffne **Settings → General → Confirmations & Help** (Einstellungen → Allgemein → Bestätigungen und Hilfe).
+1. Öffne **Einstellungen → Allgemein → Bestätigungen & Hilfe**.
 2. Klick unter **Walkthroughs** (Touren) auf **Replay the welcome tour** (Willkommenstour wiederholen).
 
 Du kannst auf Home auch im Widget **Zum Ausprobieren** auf **Alle ansehen** und dann auf **Tutorial wiedergeben** klicken. Die Tour beginnt dann wieder beim ersten Schritt.

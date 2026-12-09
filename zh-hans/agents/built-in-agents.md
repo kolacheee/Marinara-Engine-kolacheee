@@ -42,7 +42,7 @@
 
 - **集成方式**：应用，位于 **Home** 中自己的 **Slurp** 标签页。
 - **适用范围**：Home。
-- **主要设置**：安装后在提示时重启，然后打开 **Home → Slurp**。想让某个聊天里的角色记住最近的 Slurp 帖子和私信，就在该聊天的 **Chat settings** 中，到 **Connected Chats**(关联聊天) 下开启 **Include Slurp activity**(包含 Slurp 动态)。同时还要在 Slurp 的设置里为该聊天模式开启内容延续。**Slurp Settings → Autopurge** 会删除旧的 Slurp 媒体以节省空间。它默认关闭。
+- **主要设置**：安装后在提示时重启，然后打开 **Home → Slurp**。想让某个聊天里的角色记住最近的 Slurp 帖子和私信，就在该聊天的 **Chat settings** 中，到 **关联聊天** 下开启 **Include Slurp activity**(包含 Slurp 动态)。同时还要在 Slurp 的设置里为该聊天模式开启内容延续。**Slurp Settings → Autopurge** 会删除旧的 Slurp 媒体以节省空间。它默认关闭。
 - **旧名称**：旧版目录里它叫 **Slurp Remastered**，旁边是已停用的 **Slurp Legacy**，后者不再更新。
 - **完整指南**：[Slurp 包指南](https://github.com/Pasta-Devs/Marinara-Agents/blob/main/packages/slurp2/README.md)。
 
@@ -105,7 +105,7 @@
 
 - **阶段**：Post-Processing。
 - **适用范围**：Roleplay。
-- **主要设置**：**Banned Words**(禁用词，默认 `ozone`)、**Prefer In Writing**(偏好用词) 和 **Remove From Writing**(剔除用词) 三个输入框。**Hold Message Until Rewrite**(改写完成前不显示消息) 默认开启，会把回复藏到润色结束再显示。关闭之后，原始回复先出现，随后再被替换。
+- **主要设置**：**Banned Words**(禁用词，默认 `ozone`)、**Prefer In Writing**(偏好用词) 和 **Remove From Writing**(剔除用词) 三个输入框。**改写完成前暂存消息** 默认开启，会把回复藏到润色结束再显示。关闭之后，原始回复先出现，随后再被替换。
 
 ### Continuity Checker
 
@@ -113,7 +113,7 @@
 
 - **阶段**：Post-Processing。
 - **适用范围**：Roleplay。
-- **主要设置**：**Hold Message Until Rewrite** 开关。
+- **主要设置**：**改写完成前暂存消息** 开关。
 
 ### Card Evolution Auditor
 
@@ -166,7 +166,7 @@ Knowledge Retrieval 的省钱替代方案。它读取世界书条目的简短描
 
 - **阶段**：Post-Processing。
 - **适用范围**：Roleplay。
-- **主要设置**：**Sprite Source**(立绘来源)（**Expressions**、**Full-body** 或两者都用）、**Expression Avatars**(表情头像) 开关、**Sprite Owners**(立绘归属) 选择器，以及尺寸和不透明度滑块。见[角色立绘](../characters/sprites.md)。
+- **主要设置**：**立绘来源**（**Expressions**、**Full-body** 或两者都用）、**表情头像** 开关、**Sprite Owners**(立绘归属) 选择器，以及尺寸和不透明度滑块。见[角色立绘](../characters/sprites.md)。
 
 ### Quest Tracker
 
@@ -230,16 +230,16 @@ Knowledge Retrieval 的省钱替代方案。它读取世界书条目的简短描
 
 - **阶段**：Post-Processing。
 - **适用范围**：Roleplay。
-- **主要设置**：**Add as Prompt Section**(默认开启)。在 HUD 和 Tracker Panel 里可以编辑并锁定每个名称和数量。
+- **主要设置**：**Add as Prompt Section**(默认开启)。在 HUD 和 Tracker panel 里可以编辑并锁定每个名称和数量。
 
 ### Quartermaster
 
-管理当前用户角色的物品栏、装备槽位、物品数量、存放位置和保存的服装搭配。它会在回复后阅读剧情，并应用物品变化。浮动面板和 Tracker Panel 都能手动编辑同一份物品栏。物品和服装图片是可选的。
+管理当前用户角色的物品栏、装备槽位、物品数量、存放位置和保存的服装搭配。它会在回复后阅读剧情，并应用物品变化。浮动面板和 Tracker panel 都能手动编辑同一份物品栏。物品和服装图片是可选的。
 
 - **阶段**：Post-Processing，并为后续回复提供物品栏上下文。
 - **适用范围**：Roleplay。它追踪当前用户角色，不追踪队友或 NPC。
 - **可用性**：需要 Engine **2.4.6+**。
-- **设置步骤**：安装后在提示时重启。在每个 Roleplay 聊天里，先在 **Chat settings → Agents**(聊天设置 → 智能体) 中开启智能体，再在 **Tracker Agents** 下添加 Quartermaster，并选择它的模型连接。用 Tracker Panel 上方的启动按钮打开浮动面板。
+- **设置步骤**：安装后在提示时重启。在每个 Roleplay 聊天里，先在 **Chat settings → Agents**(聊天设置 → 智能体) 中开启智能体，再在 **Tracker Agents** 下添加 Quartermaster，并选择它的模型连接。用 Tracker panel 上方的启动按钮打开浮动面板。
 - **主要操作**：装备和存放物品、保存服装搭配、恢复物品栏或撤销最近的追踪器改动，以及导出或导入一个聊天的配置。图像生成使用它自己的图像连接。开启外观宏或头像替换之前，先看 [Quartermaster 包指南](https://github.com/Pasta-Devs/Marinara-Agents/blob/main/packages/quartermaster/README.md)。
 
 ### Relationship Tracker
@@ -249,8 +249,8 @@ Knowledge Retrieval 的省钱替代方案。它读取世界书条目的简短描
 - **阶段**：Post-Processing，并为后续回复提供关系上下文。
 - **适用范围**：Roleplay 群聊。
 - **可用性**：需要 Engine **2.4.4+**(低于 4.0.0)。
-- **设置步骤**：安装后在提示时重启。在每个 Roleplay 聊天里，先在 **Chat settings → Agents** 中开启智能体，再在 **Tracker Agents** 下添加它，并选择它的模型连接。关系网显示在 Tracker Panel 里。在那里选择一次 **All relationships**(所有关系) 或 **Scene-only relationships**(仅场景内关系)，为这个聊天完成初始化。
-- **主要操作**：用 **All relationships** 或 **Scene-only relationships** 选择提示词上下文，用 **Update from History**(从历史更新) 扫描最近的消息，还可以手动编辑和锁定，以及使用 **Resume automatic updates**(恢复自动更新)。**Context Size**(上下文大小，默认 5 条消息)、**Presence lookback**(出场回溯范围，默认 15) 和历史扫描的消息数量是各自独立的设置。见 [Relationship Tracker 包指南](https://github.com/Pasta-Devs/Marinara-Agents/blob/main/packages/relationship-tracker/README.md)。
+- **设置步骤**：安装后在提示时重启。在每个 Roleplay 聊天里，先在 **Chat settings → Agents** 中开启智能体，再在 **Tracker Agents** 下添加它，并选择它的模型连接。关系网显示在 Tracker panel 里。在那里选择一次 **All relationships**(所有关系) 或 **Scene-only relationships**(仅场景内关系)，为这个聊天完成初始化。
+- **主要操作**：用 **All relationships** 或 **Scene-only relationships** 选择提示词上下文，用 **Update from History**(从历史更新) 扫描最近的消息，还可以手动编辑和锁定，以及使用 **Resume automatic updates**(恢复自动更新)。**聊天历史**（默认 5 条消息）、**Presence lookback**(出场回溯范围，默认 15) 和历史扫描的消息数量是各自独立的设置。见 [Relationship Tracker 包指南](https://github.com/Pasta-Devs/Marinara-Agents/blob/main/packages/relationship-tracker/README.md)。
 
 ### Memory Nag
 
@@ -302,7 +302,7 @@ Knowledge Retrieval 的省钱替代方案。它读取世界书条目的简短描
 
 - **阶段**：Post-Processing。
 - **适用范围**：Roleplay。
-- **主要设置**：Illustrator 默认每 5 条用户消息和 AI 回复运行一次。要修改这个值，就在每个 Roleplay 聊天的卡片上设置 **Image Run Interval**(图像运行间隔)。**Illustrator makes** 设为 **Pictures and clips** 或 **Clips only** 时，自动短片使用 **Video Run Interval**(视频运行间隔)。把 **Video Run Interval** 设为 **0** 就会关闭自动短片。设置包括 **Prompt Model**、**Image style**、**Attach Card Appearance** 和 **Send Avatar References**。完整设置步骤见 [Illustrator 智能体](../media/illustrator-agent.md)。
+- **主要设置**：Illustrator 默认每 5 条用户消息和 AI 回复运行一次。要修改这个值，就在每个 Roleplay 聊天的卡片上设置 **Image Run Interval**(图像运行间隔)。**Illustrator makes** 设为 **Pictures and clips** 或 **Clips only** 时，自动短片使用 **Video Run Interval**(视频运行间隔)。把 **Video Run Interval** 设为 **0** 就会关闭自动短片。设置包括 **提示词模型**、**Image style**、**附加卡片外观** 和 **发送头像参考图**。完整设置步骤见 [Illustrator 智能体](../media/illustrator-agent.md)。
 
 ### Lorebook Keeper
 
@@ -310,7 +310,7 @@ Knowledge Retrieval 的省钱替代方案。它读取世界书条目的简短描
 
 - **阶段**：Post-Processing。
 - **适用范围**：Roleplay。在 Game Mode 里，名为 **Game Session Keeper** 的会话结束版本会做同样的事。
-- **主要设置**：默认每 8 条用户消息和 AI 回复运行一次。**Target Lorebook**(目标世界书) 决定条目写到哪里，并提供自动选择选项。高级提示词可以返回一个可写世界书的名称，或者 `world`、`npc`、`scene` 或 `player` 这类别名。别名对应的目标不存在时，会自动创建并关联到这个聊天。不指定目标时，仍保持单世界书的行为。
+- **主要设置**：默认每 8 条用户消息和 AI 回复运行一次。**目标世界书** 决定条目写到哪里，并提供自动选择选项。高级提示词可以返回一个可写世界书的名称，或者 `world`、`npc`、`scene` 或 `player` 这类别名。别名对应的目标不存在时，会自动创建并关联到这个聊天。不指定目标时，仍保持单世界书的行为。
 - **从聊天历史中排除已存储消息**（Lorebook Keeper 卡片）：截至最后成功运行的消息移出历史，留最新若干条（默认 10）。消息留在聊天，事实通过世界书进入提示词。开启 **分批移除旧消息** 则整批移除。
 - **与摘要一起运行**：开启自动摘要后随摘要同一回复运行，不用独立计数。新条目与排除消息在摘要回合一起改变提示词，缓存只失效一次。关闭自动摘要则用自身计数。
 
@@ -328,7 +328,7 @@ Knowledge Retrieval 的省钱替代方案。它读取世界书条目的简短描
 
 - **阶段**：Post-Processing。
 - **适用范围**：仅 Roleplay。
-- **主要设置**：**Hold Message Until Rewrite** 开关。
+- **主要设置**：**改写完成前暂存消息** 开关。
 
 ### Music DJ
 
@@ -344,7 +344,7 @@ Knowledge Retrieval 的省钱替代方案。它读取世界书条目的简短描
 
 - **阶段**：Post-Processing。
 - **适用范围**：Conversation、Roleplay 和 Game。
-- **主要设置**：**Touch Sensitivity**(触感强度) 选项（**Subtle**、**Standard** 或 **Intense**），以及 **Intiface URL** 输入框。强度设置会引导智能体的选择，但不会限制可用的 `0.0-1.0` 强度范围。完整设置步骤见 [Haptic Feedback 触感反馈设置](../integrations/haptic-feedback.md)。
+- **主要设置**：**触控灵敏度** 选项（**Subtle**、**Standard** 或 **Intense**），以及 **Intiface URL** 输入框。强度设置会引导智能体的选择，但不会限制可用的 `0.0-1.0` 强度范围。完整设置步骤见 [Haptic Feedback 触感反馈设置](../integrations/haptic-feedback.md)。
 
 ### CYOA Choices
 
@@ -352,7 +352,7 @@ Knowledge Retrieval 的省钱替代方案。它读取世界书条目的简短描
 
 - **阶段**：Post-Processing。
 - **适用范围**：Roleplay。
-- **主要设置**：**Edit**(编辑) 用来改写选项，**Re-roll**(重掷) 用来生成一批新的。在 **Settings → Chatting → Message Box**(设置 → 聊天中 → 消息输入框) 中开启 **Add CYOA choices to the message box instead of sending them**(把 CYOA 选项放进消息框，而不是直接发送)，点击的选项就会进入你的消息框。
+- **主要设置**：**Edit**(编辑) 用来改写选项，**Re-roll**(重掷) 用来生成一批新的。**引导** 会打开一个窗口，输入新选项应如何展开后，就会按这个方向重新生成。在 **设置 → 聊天中 → 消息输入框** 中开启 **Add CYOA choices to the message box instead of sending them**(把 CYOA 选项放进消息框，而不是直接发送)，点击的选项就会进入你的消息框。
 
 ### Storyboard
 

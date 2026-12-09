@@ -36,8 +36,6 @@ As opções de **Filtrar por origem**, **Todas as origens**, **Meus envios**, **
 
 No seletor do chat, tocar ou clicar em uma imagem a usa neste chat; não há um botão separado para isso.
 
-<a id="import-a-background"></a>
-
 ### Importar um plano de fundo
 
 1. Na janela **Background Library**, localize **Import Backgrounds** (importar planos de fundo) ao lado da caixa de busca.
@@ -90,8 +88,6 @@ As tags são escritas em minúsculas e podem conter letras, números, espaços, 
 
 Marque as imagens com tags dos lugares que elas mostram, como `guest bedroom` ou `harbor tavern`. O agente **Background** lê as tags ao escolher, e o Illustrator reutiliza uma imagem cuja tag de duas ou mais palavras nomeia o lugar da história, em vez de pintar uma nova (tags de uma palavra só não contam para isso). Veja [Reutilizar imagens que você já tem](../media/scene-backgrounds.md#reusing-pictures-you-already-have).
 
-<a id="download-a-background"></a>
-
 ### Baixar um plano de fundo
 
 Clique no ícone de download (**Download background**) de qualquer imagem, inclusive as embutidas. No iPhone ou iPad, a folha de compartilhamento se abre. Se ela não abrir, toque em **Save file** (salvar arquivo) na mensagem que aparece.
@@ -116,9 +112,9 @@ A miniatura mostra a etiqueta **Default** (padrão). Para desfazer, clique de no
 
 ## Background Blur
 
-O **Background Blur** suaviza o plano de fundo atrás do chat, o que facilita a leitura do texto. Vale para os planos de fundo em todos os modos de chat.
+O **Desfoque do plano de fundo** suaviza o plano de fundo atrás do chat, o que facilita a leitura do texto. Vale para os planos de fundo em todos os modos de chat.
 
-1. Na seção **Backgrounds**, localize o controle deslizante **Background Blur**.
+1. Na seção **Backgrounds**, localize o controle deslizante **Desfoque do plano de fundo**.
 2. Arraste-o entre 0 e 24. Quanto maior o número, maior o desfoque.
 
 Em 0, o valor aparece como **Off**, e os planos de fundo ficam nítidos. O padrão é 0.
@@ -129,7 +125,7 @@ Em 0, o valor aparece como **Off**, e os planos de fundo ficam nítidos. O padr�
 | --- | --- |
 | O **Chat Background** de um chat | Com aquele chat, no servidor. Ele acompanha o chat em qualquer dispositivo. |
 | As pastas e as atribuições delas | No servidor, junto com a biblioteca. |
-| O plano de fundo padrão do Roleplay e o **Background Blur** | Por dispositivo. Eles não sincronizam entre navegadores nem entre dispositivos. |
+| O plano de fundo padrão do Roleplay e o **Desfoque do plano de fundo** | Por dispositivo. Eles não sincronizam entre navegadores nem entre dispositivos. |
 
 Para o modelo completo de sincronização, veja [Configurações de aparência](appearance-settings.md).
 

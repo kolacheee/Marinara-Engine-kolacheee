@@ -17,7 +17,7 @@
 **Chat settings**(채팅 설정)에서 지정하기:
 
 1. 채팅을 연 다음 **Chat settings**를 여세요.
-2. **Prompt Preset**(프롬프트 프리셋)을 찾아 드롭다운에서 프리셋을 고르세요.
+2. **Prompt preset**(프롬프트 프리셋)을 찾아 드롭다운에서 프리셋을 고르세요.
 
 프리셋에 변수가 있으면 **Configure Preset Variables**(프리셋 변수 구성) 창이 열립니다. [프리셋 변수](preset-variables.md)를 참고하세요. 프리셋을 바꾸면 앞서 고른 변수 값은 지워집니다.
 
@@ -27,12 +27,25 @@
 2. **New preset**(새 프리셋)을 클릭하세요. **Create Preset**(프리셋 만들기) 창이 열립니다.
 3. **Name**(이름)을 입력하세요. 필수 입력란입니다. 원하면 **Description**(설명)도 추가하세요.
 4. **Create**(만들기)를 클릭하세요. 프리셋이 **Preset Editor**에서 열립니다.
-5. **Sections**(섹션) 탭에서 프롬프트를 구성하세요.
+5. 왼쪽의 **Prompt order**(프롬프트 순서) 아래에서 프롬프트를 구성하세요.
 6. 오른쪽 위의 **Save**(저장)를 클릭하세요.
 
 편집기는 저절로 저장하지 않습니다. 바꿀 때마다 **Save**를 클릭하세요. 저장하지 않은 편집 내용이 있는 채로 나가면 **Keep editing**(계속 편집), **Discard**(변경 취소), **Save & close**(저장 & 닫기) 버튼이 있는 경고가 나타납니다.
 
-프리셋을 내보내려면 위쪽 막대에서 툴팁이 **Export preset**(프리셋 내보내기)인 위쪽 화살표 아이콘을 클릭하세요. 저장하지 않은 편집 내용이 있으면 Marinara가 먼저 저장하라고 요청합니다. 프리셋을 삭제하려면 휴지통 아이콘을 클릭하세요.
+프리셋을 내보내려면 위쪽의 **Export**(내보내기)를 클릭하세요. 저장하지 않은 편집 내용이 있으면 Marinara가 먼저 저장하라고 요청합니다. SillyTavern에서 가져올 수 있는 파일로 저장하려면 위쪽의 **⋯** 메뉴를 열고 **Export for SillyTavern**(SillyTavern용으로 내보내기)을 고르세요. [SillyTavern용으로 내보내기](#export-for-sillytavern)를 참고하세요. 삭제하려면 위쪽의 **⋯** 메뉴를 열고 **Delete preset**(프리셋 삭제)을 고르세요. 클래식 레이아웃에서는 내보내기가 위쪽 화살표 아이콘(툴팁 **Export preset**(프리셋 내보내기))이고, 삭제가 휴지통 아이콘입니다.
+
+### SillyTavern용으로 내보내기
+
+**Export for SillyTavern**은 프리셋을 SillyTavern 채팅 완성 프리셋으로 저장합니다. SillyTavern의 **AI Response Configuration** 패널에서 가져오세요. 파일에는 다음 내용이 유지됩니다.
+
+- 프롬프트 순서, 각 프롬프트의 역할, 켜짐/꺼짐 상태, 깊이 주입.
+- 프롬프트 텍스트에 기록된 XML 또는 Markdown 래핑. 그룹은 내부 프롬프트를 감싸는 여는 프롬프트와 닫는 프롬프트가 됩니다.
+- SillyTavern 자체 마커로 변환된 Character, Persona, World Info, Chat Examples, Chat History 마커.
+- 프리셋의 기본 선택값으로 채워진 `{{POV}}` 같은 프리셋 변수.
+- temperature, Top P, Top K, Min P, 페널티, 어시스턴트 프리필.
+- 프리셋에 연결된 정규식 스크립트.
+
+Chat Summary, Memory Recall, 에이전트 데이터처럼 SillyTavern에서 지원하지 않는 마커는 제외됩니다. **Export**(Marinara 자체 파일)는 모든 내용을 유지합니다.
 
 ## Presets 페이지
 
@@ -40,7 +53,7 @@
 
 프리셋을 정리하는 방법은 다음과 같습니다.
 
-- 행 끝의 **⋯** 버튼을 클릭하거나 행을 오른쪽 클릭하면 **Duplicate**(복제), **Move to folder**(폴더로 이동), **Export**(내보내기), **Select**(선택), **Delete**(삭제)가 나타납니다. **Duplicate**는 수정 가능한 사본을 만들어 엽니다. 기본 제공 프리셋을 사용자 지정하려면 이 방법을 쓰세요. 기본 프리셋은 삭제할 수 없습니다.
+- 행 끝의 **⋯** 버튼을 클릭하거나 행을 오른쪽 클릭하면 **Duplicate**(복제), **Move to folder**(폴더로 이동), **Export**(내보내기), **Export for SillyTavern**, **Select**(선택), **Delete**(삭제)가 나타납니다. **Duplicate**는 수정 가능한 사본을 만들어 엽니다. 기본 제공 프리셋을 사용자 지정하려면 이 방법을 쓰세요. 기본 프리셋은 삭제할 수 없습니다.
 - 행을 다른 행 위나 아래로 끌어 순서를 직접 정하세요. 정렬 메뉴가 **My order**로 바뀝니다.
 - **New folder**(새 폴더)(제목 옆의 폴더 아이콘)로 프리셋을 묶습니다. 프리셋을 폴더 위로 끌어다 놓거나 **Move to folder**를 쓰세요.
 - **Select**(제목 옆의 체크 아이콘)로 프리셋을 여러 개 고른 다음, 아래쪽 막대에서 **Move to folder**, **Export**(`marinara-presets.zip` 하나로 내보내기), **Delete**를 사용할 수 있습니다.
@@ -53,21 +66,24 @@
 
 - **Search presets**는 목록을 걸러 냅니다.
 - 정렬 메뉴에서는 **Manual order**(수동 정렬), **A-Z**, **Z-A**, **Newest**, **Oldest**, **Most tokens**(토큰 많은 순), **Fewest tokens**(토큰 적은 순) 중에서 고릅니다. 크기는 활성화된 섹션 자체의 텍스트, 즉 프리셋이 항상 보내는 지시를 셉니다. 캐릭터, 로어북, 채팅 기록 같은 마커 섹션은 채팅마다 채워지므로 세지 않습니다. 각 행에 추정치가 표시됩니다. **Manual order**에서는 행을 끌거나, 포커스가 있는 행에서 <kbd>Alt</kbd>+<kbd>Up</kbd> 또는 <kbd>Alt</kbd>+<kbd>Down</kbd>을 누르세요. 터치스크린에서는 행을 길게 눌러 집어 드세요.
-- **New Folder**(새 폴더)로 프리셋을 폴더로 묶을 수 있습니다. 프리셋을 폴더 위로 끌어다 놓고, 폴더 이름은 더블 클릭하거나 두 번 탭해서 바꾸세요.
+- **New Folder**(새 폴더)로 프리셋을 폴더로 묶을 수 있습니다. 프리셋을 폴더 위로 끌어다 놓고, 폴더 이름은 더블 클릭하거나 두 번 탭해서 바꾸세요. 폴더 안에 폴더를 넣을 수 있습니다. [폴더 안의 폴더](../characters/library-organization.md#folders-inside-folders)를 참고하세요.
 
 각 행에는 이름, 래핑 형식, 섹션 개수, 작성자가 표시됩니다. 별표로 지정한 기본 프리셋에는 **DEFAULT**(기본) 배지가 붙습니다. 행을 클릭하면 프리셋이 열립니다.
 
-## Preset Editor의 탭
+## Preset Editor의 페이지
 
-| 탭 | 담긴 내용 |
+편집기 왼쪽 열에는 **Preset**(프리셋) 아래에 프리셋의 페이지가 나열되고, 그 아래 **Prompt order**에 섹션 목록이 표시됩니다. 페이지나 섹션을 클릭하면 오른쪽에 열립니다. 휴대폰에서는 같은 페이지 목록으로 편집기가 열리며, **Overview**는 **Details**(세부 정보)라는 이름으로 표시됩니다. 클래식 레이아웃에서는 페이지가 위쪽의 탭이며, **Prompt order**는 **Sections**(섹션) 탭입니다.
+
+| 페이지 | 담긴 내용 |
 | --- | --- |
 | **Overview**(개요) | 이름, 설명, 래핑 형식, 작성자. |
-| **Sections** | 블록과 마커로 짜는 프롬프트 구조. |
-| **Prompts** | Conversation 채팅과 Game 채팅의 모드 프롬프트. |
+| **Mode prompts**(모드 프롬프트) | Conversation 채팅과 Game 채팅의 모드 프롬프트, **Game story settings**. 클래식 레이아웃의 **Prompts** 탭입니다. |
+| **Variables**(변수) | 프리셋의 변수. [프리셋 변수](preset-variables.md)를 참고하세요. |
 | **Parameters**(파라미터) | 시작 생성 설정. [생성 파라미터](generation-parameters.md)를 참고하세요. |
 | **Regex**(정규식) | 이 프리셋에 연결된 정규식 스크립트와 **Scoped regex default**(범위 정규식 기본값). [정규식 스크립트](../extending/regex-scripts.md)를 참고하세요. |
+| **Prompt order** | 블록과 마커로 짜는 프롬프트 구조. [섹션과 마커](#sections-and-markers)를 참고하세요. |
 
-### Overview 탭
+### 개요
 
 - **Name**은 **Presets** 패널에 표시되는 제목입니다.
 - **Description**은 짧은 요약입니다.
@@ -77,7 +93,7 @@
 
 읽기 전용 카드 두 개에 **Sections**와 **Groups**(그룹) 개수가 표시됩니다.
 
-### Prompts 탭
+### 모드 프롬프트
 
 - **Conversation Mode**(대화 모드)는 이 프리셋의 Conversation 프롬프트를 넣는 텍스트 상자입니다. 비워 두면 내장 프롬프트를 씁니다.
 - **Roleplay Mode**(롤플레이 모드)는 여기서 편집할 수 없습니다. Roleplay는 **Sections**에서 조립한 프롬프트를 씁니다.
@@ -88,23 +104,12 @@
 
 프리셋에 이야기 스타일, 폭력 수준, 콘텐츠 제한을 담아 Game Mode에 적용하면 게임마다 다시 설정하지 않아도 됩니다. [이야기 스타일, 폭력, 콘텐츠 제한](../game/getting-started.md#story-style-violence-and-content-boundaries)을 참고하세요.
 
-1. **Prompts** 탭의 **Game story settings** 아래에서 **Bring story settings to games that use this preset**(이 프리셋을 사용하는 게임에 이야기 설정 적용)을 켜세요.
-2. **Story style**(이야기 스타일)과 **Violence**(폭력) 수준을 고르세요. **Follow rating**(등급 따르기)은 각 게임의 폭력을 해당 등급의 기본값으로 유지합니다.
-3. 선택 사항: **Content boundaries**(콘텐츠 제한)를 한 줄에 하나씩 적으세요.
-4. **Save**를 클릭하세요.
-
-설정 페이지나 **Chat settings → Prompt Preset**(채팅 설정 → 프롬프트 프리셋)에서 게임에 프리셋을 고르면 게임이 프리셋의 이야기 스타일과 폭력 수준을 적용합니다. 프리셋의 콘텐츠 제한은 게임에 이미 있는 제한에 추가되므로 게임 자체의 제한은 하나도 지워지지 않습니다. 나중에 프리셋을 편집해도 이미 그 프리셋을 고른 게임은 바뀌지 않습니다. 이 설정은 프리셋을 복제하거나 내보내거나 가져올 때 유지됩니다.
-
-#### 게임 이야기 설정
-
-프리셋에 이야기 스타일, 폭력 수준, 콘텐츠 제한을 담아 Game Mode에 적용하면 게임마다 다시 설정하지 않아도 됩니다. [이야기 스타일, 폭력, 콘텐츠 제한](../game/getting-started.md#story-style-violence-and-content-boundaries)을 참고하세요.
-
-1. **Prompts** 탭의 **Game story settings** 아래에서 **Bring story settings to games that use this preset**을 켜세요.
+1. **Mode prompts**의 **Game story settings** 아래에서 **Bring story settings to games that use this preset**을 켜세요.
 2. **Story style**과 **Violence** 수준을 고르세요. **Follow rating**은 각 게임의 폭력을 해당 등급의 기본값으로 유지합니다.
 3. 선택 사항: **Content boundaries**를 한 줄에 하나씩 적으세요.
 4. **Save**를 클릭하세요.
 
-설정 페이지나 **Chat settings → Prompt Preset**에서 게임에 프리셋을 고르면 게임이 프리셋의 이야기 스타일과 폭력 수준을 적용합니다. 프리셋의 콘텐츠 제한은 게임에 이미 있는 제한에 추가되므로 게임 자체의 제한은 하나도 지워지지 않습니다. 나중에 프리셋을 편집해도 이미 그 프리셋을 고른 게임은 바뀌지 않습니다. 이 설정은 프리셋을 복제하거나 내보내거나 가져올 때 유지됩니다.
+설정 페이지나 **Chat settings → Prompt preset**에서 게임에 프리셋을 고르면 게임이 프리셋의 이야기 스타일과 폭력 수준을 적용합니다. 프리셋의 콘텐츠 제한은 게임에 이미 있는 제한에 추가되므로 게임 자체의 제한은 하나도 지워지지 않습니다. 나중에 프리셋을 편집해도 이미 그 프리셋을 고른 게임은 바뀌지 않습니다. 이 설정은 프리셋을 복제하거나 내보내거나 가져올 때 유지됩니다.
 
 ## Marinara's Universal Preset 편집하기
 
@@ -119,13 +124,13 @@
 
 업데이트에 새 프리셋 버전이 포함되어 있으면 Marinara는 프리셋을 편집하지 않은 경우에만 적용합니다. 편집했다면 편집한 내용이 유지되며, **Restore defaults**로 새 버전을 가져올 수 있습니다.
 
-이 프리셋은 프롬프트 텍스트는 제공하지만 생성 파라미터는 제공하지 않으므로 **Parameters** 탭에 설정이 없습니다. 예전에 저장된 샘플링, 추론, 서식, 토큰 설정은 무시되고, 대신 계정 설정, 채팅별 덮어쓰기, 앱 기본값이 적용됩니다.
+이 프리셋은 프롬프트 텍스트는 제공하지만 생성 파라미터는 제공하지 않으므로 **Parameters** 페이지에 설정이 없습니다. 예전에 저장된 샘플링, 추론, 서식, 토큰 설정은 무시되고, 대신 계정 설정, 채팅별 덮어쓰기, 앱 기본값이 적용됩니다.
 
 ## 섹션과 마커
 
-프롬프트는 **Sections** 탭에서 만듭니다. 섹션은 위에서 아래 순서로 조립됩니다.
+프롬프트는 **Prompt order**에서 만듭니다. 섹션은 위에서 아래 순서로 조립됩니다.
 
-1. **Add Section**(섹션 추가)을 클릭하세요.
+1. **Add section**(섹션 추가)을 클릭하세요.
 2. **Prompt Block**(프롬프트 블록)이나 마커를 고르세요.
 
 **Prompt Block**은 직접 쓰는 글입니다. 시스템 지시, 어조 규칙처럼 모든 프롬프트에 넣고 싶은 것을 씁니다. 마커에는 자체 글이 없습니다. Marinara가 프롬프트를 보낼 때 채팅의 실제 내용으로 채웁니다.
@@ -176,7 +181,7 @@
 
 그룹은 여러 섹션을 컨테이너 하나로 묶습니다.
 
-1. **Sections** 탭에서 **Groups**를 클릭한 다음 **New Group**(새 그룹)을 클릭하세요.
+1. **Prompt order** 아래에서 **Groups**를 클릭한 다음 **New group**(새 그룹)을 클릭하세요.
 2. 그룹 이름을 클릭해 이름을 바꾸세요.
 3. 섹션을 펼치고 **Group**(그룹) 드롭다운에서 그 그룹을 고르세요.
 
@@ -191,7 +196,7 @@
 
 ## 래핑 형식
 
-**Overview** 탭의 **Wrap Format**은 각 섹션을 어떻게 감쌀지 정합니다.
+**Overview** 페이지의 **Wrap Format**은 각 섹션을 어떻게 감쌀지 정합니다.
 
 | 형식 | 결과 |
 | --- | --- |
@@ -205,7 +210,7 @@
 
 ## Conversation 채팅과 Game 채팅
 
-이 채팅들은 Sections로 프롬프트를 조립하지 않습니다. 모드 프롬프트 하나를 씁니다. **Chat settings**의 **Prompt Preset** 섹션에는 저장된 프리셋이 나열된 **Prompt source**(프롬프트 소스) 드롭다운이 있습니다. 처음에는 **Default conversation prompt**(기본 대화(콘보) 프롬프트) 또는 **Default game prompt**(기본 게임 프롬프트)로 시작하며, 프리셋이 하나도 없으면 **No presets available**(사용 가능한 프리셋 없음)이라고 표시됩니다. **Presets** 패널에서는 지정 버튼에 "Prompt presets are not available in conversation mode."가 표시됩니다.
+이 채팅들은 Sections로 프롬프트를 조립하지 않습니다. 모드 프롬프트 하나를 씁니다. **Chat settings**의 **Prompt preset** 섹션에는 저장된 프리셋이 나열된 **Prompt source**(프롬프트 소스) 드롭다운이 있습니다. 처음에는 **Default conversation prompt**(기본 대화(콘보) 프롬프트) 또는 **Default game prompt**(기본 게임 프롬프트)로 시작하며, 프리셋이 하나도 없으면 **No presets available**(사용 가능한 프리셋 없음)이라고 표시됩니다. **Presets** 패널에서는 지정 버튼에 "Prompt presets are not available in conversation mode."가 표시됩니다.
 
 드롭다운 아래의 배지는 프롬프트를 어디서 가져오는지 보여 줍니다.
 
@@ -230,7 +235,7 @@ Game 채팅에는 컨트롤이 더 있습니다. **Story style**, **Violence**, 
 
 **최근 기록**는 최신 메시지를 자기 위치에, **채팅 히스토리**는 옛 메시지를 보냅니다. 사이의 섹션은 옛 기록과 새 기록 사이에 들어갑니다. 장소나 참석자처럼 바뀌는 정보에 쓰고 고정 정보는 **채팅 히스토리** 위에 두세요.
 
-1. **섹션**에서 **섹션 추가**, **최근 기록**를 고르세요. **채팅 히스토리** 바로 뒤에 생깁니다.
+1. **Prompt order** 아래에서 **Add section**을 클릭한 다음 **Recent History**(최근 기록)를 클릭하세요. **Chat History** 바로 뒤에 배치됩니다.
 2. 펼쳐 **최근 메시지**를 정하세요(기본 4).
 3. **Lorebook Marker**나 에이전트처럼 바뀌는 섹션을 사이로 끌어 놓으세요.
 4. **저장**를 누르세요.

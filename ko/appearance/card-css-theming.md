@@ -8,7 +8,7 @@ Card CSS는 캐릭터 카드나 페르소나 카드에 채팅 안에서 보이�
 
 - **CSS**는 색, 글꼴, 테두리, 여백을 지정합니다.
 - **Card CSS**(카드 CSS)는 카드에 넣어 둔 CSS입니다. 그 카드의 메시지에 테마를 입힙니다.
-- **Card Theming**(카드 테마)은 채팅마다 Card CSS를 켜는 컨트롤입니다. **Chat settings → Characters**(채팅 설정 → 캐릭터)에 있습니다(Game에서는 **Party**(파티)).
+- **Card theming**(카드 테마)은 채팅마다 Card CSS를 켜는 컨트롤입니다. **Chat settings → Characters**(채팅 설정 → 캐릭터)에 있습니다(Game에서는 **Party**(파티)).
 - **선택자**는 CSS 규칙에서 스타일을 적용할 요소를 고르는 부분입니다. 두 선택자 사이의 공백은 "안쪽"을 뜻하므로 `.a .b`는 `.a` 안에 있는 `.b`에 적용됩니다.
 - **레이아웃**은 메시지를 배치하는 방식입니다. Conversation(대화)에는 줄 단위로 배치하는 **Linear**와 말풍선 형태의 **Bubbles**가 있습니다.
 
@@ -41,7 +41,7 @@ Card CSS는 캐릭터 카드나 페르소나 카드에 채팅 안에서 보이�
 2. **Creator Notes**에 시작용 블록을 붙여넣고 카드를 저장하세요.
 3. 그 캐릭터와의 채팅을 여세요.
 4. **Chat settings**를 연 다음 **Characters**로 이동하세요(Game에서는 **Party**).
-5. **Card Theming**에서 **Exclusive**(단독)나 **Chat**(채팅)을 고르세요. 처음에는 **Disabled**(비활성화됨) 상태입니다.
+5. **Card theming**에서 **Exclusive**(단독)나 **Chat**(채팅)을 고르세요. 처음에는 **Disabled**(비활성화됨) 상태입니다.
 
 캐릭터의 메시지가 곧바로 바뀝니다.
 
@@ -57,7 +57,7 @@ Card CSS는 캐릭터 카드나 페르소나 카드에 채팅 안에서 보이�
 }
 ```
 
-## Card Theming의 동작 방식
+## Card theming의 동작 방식
 
 **Creator Notes**에 CSS가 있는 캐릭터가 활성 상태이면 Marinara는 모든 `<style>` 블록을 읽고, 위험한 부분을 제거하고([스타일을 적용할 수 없는 것](#what-you-cannot-style) 참고), CSS가 채팅에만 닿도록 범위를 한정한 뒤, 그 선택자가 앱 자체의 메시지 스타일보다 우선하도록 주입합니다.
 
@@ -140,7 +140,7 @@ Roleplay와 Conversation은 같은 뼈대를 씁니다. 아래의 `mari-*` 클�
 | `[data-card-css] p`, `[data-card-css] span` | 본문 안의 문단과 인라인 span. |
 | `[data-grouped]` | 같은 캐릭터가 이어서 보낸 메시지. Conversation 전용입니다. 묶음의 첫 메시지에는 `[data-card-css]:not([data-grouped])`를 쓰세요. |
 
-레이아웃을 바꾸려면 **Settings → Conversation → Conversation Layout → Chat Layout**(설정 → 대화 → 대화 레이아웃 → 채팅 레이아웃)을 여세요. **Linear**에는 말풍선이 없으므로 `.mari-message-content`(본문)와 `[data-card-css]`(행)에 스타일을 주세요.
+레이아웃을 바꾸려면 **Settings → Conversation → Conversation layout → Chat Layout**(설정 → 대화 → 대화 레이아웃 → 채팅 레이아웃)을 여세요. **Linear**에는 말풍선이 없으므로 `.mari-message-content`(본문)와 `[data-card-css]`(행)에 스타일을 주세요.
 
 말풍선을 꾸민 예입니다.
 
@@ -271,7 +271,7 @@ Conversation 모드에서 아바타를 클릭하면 "about me"가 담긴 프로�
 
 ## 예시 모음: Eldritch Grimoire
 
-이 예시는 모든 모드에서 주요 훅을 사용합니다. 빛나는 이름, 테마에 맞춘 세리프 본문, 고리를 두른 아바타, 모서리에 룬을 넣고 움직이는 롤플레이 말풍선, Conversation 말풍선, 으스스한 입력 중 표시, 게임 화면이 들어 있습니다. **Creator Notes**에 붙여넣은 다음 **Chat settings → Characters**(Game에서는 **Party**)에서 Card Theming 모드를 고르세요. 게임 화면에는 **Chat**으로 설정하세요. 색, `content` 글리프, 글꼴을 바꿔서 나만의 카드로 만들어 보세요.
+이 예시는 모든 모드에서 주요 훅을 사용합니다. 빛나는 이름, 테마에 맞춘 세리프 본문, 고리를 두른 아바타, 모서리에 룬을 넣고 움직이는 롤플레이 말풍선, Conversation 말풍선, 으스스한 입력 중 표시, 게임 화면이 들어 있습니다. **Creator Notes**에 붙여넣은 다음 **Chat settings → Characters**(Game에서는 **Party**)에서 Card theming 모드를 고르세요. 게임 화면에는 **Chat**으로 설정하세요. 색, `content` 글리프, 글꼴을 바꿔서 나만의 카드로 만들어 보세요.
 
 ```html
 <style>

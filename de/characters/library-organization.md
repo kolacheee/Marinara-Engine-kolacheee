@@ -22,13 +22,13 @@ Klick auf eine Karte, um den Charakter zu öffnen. Mit ihrer Schaltfläche **Cha
 
 ### Sehr breite Fenster: das Seitenpanel
 
-Wenn die Seite selbst sehr breit ist (ab etwa 2.560 Pixeln bei geöffneter Seitenleiste, etwa auf einem Ultrawide-Monitor), zeigen Characters, Personas, Lorebooks und Presets ein **Seitenpanel** neben der Liste. Liste und Panel füllen gemeinsam die Seite. Schmalere Fenster, auch solche mit 1.920 oder 1.440 Pixeln, ändern sich nicht.
+Wenn die Seite selbst sehr breit ist (ab etwa 2.560 Pixeln bei geöffneter Seitenleiste, etwa auf einem Ultrawide-Monitor), zeigen Characters, Personas, Lorebooks und Presets ein **Seitenpanel** neben der Liste. Liste und Panel füllen gemeinsam die Seite. Schmalere Fenster, auch solche mit 1.920 oder 1.440 Pixeln, ändern sich nicht. Seiten ohne Seitenpanel (die Editoren, Verbindungen, Chat-Setups, Regex-Skripte, Professor Maris Seite und Conversation-Chats) stehen stattdessen zentriert mit einer festen Breite von etwa 1.300 Pixeln, statt sich über den Bildschirm zu erstrecken.
 
-- **Klick** auf eine Karte oder Zeile, um sie im Panel anzuzeigen. Mit einem **Doppelklick** oder <kbd>Enter</kbd> auf dem bereits angezeigten Eintrag öffnest du ihn als ganze Seite. Die Pfeiltasten wechseln zur nächsten Karte oder Zeile und zeigen sie im Panel an.
+- Ein **Klick** öffnet eine Karte oder Zeile als ganze Seite, wie auf jedem anderen Bildschirm. Das Panel zeigt die Karte oder Zeile, auf der dein Mauszeiger liegt oder zu der du mit <kbd>Tab</kbd> oder den Pfeiltasten wechselst; <kbd>Enter</kbd> öffnet sie.
 - Bei einem Charakter zeigt das Panel Bild, Beschreibung, erste Nachricht, deine Chats mit ihm, seine Lorebooks und das Token-Budget pro Feld sowie **Chat**, **Bearbeiten** und **Daneben öffnen**. Bei einer Persona siehst du ähnliche Angaben und die Chats, in denen du sie spielst.
 - Bei einem Lorebook zeigt es die Einträge als Tabelle (Schlüsselwörter, Tokens, Auslösebedingungen); klick auf einen Eintrag, um ihn zu lesen. Bei einem Preset zeigt es dessen Details und die Chats, die es verwenden. Beide bieten **Editor öffnen** und **Daneben öffnen**.
 - **Daneben öffnen** öffnet den Eintrag auf der zweiten Seite der geteilten Ansicht, während die Liste auf der ersten bleibt. In der geteilten Ansicht ist jede Seite schmaler, deshalb wird das Panel dort ausgeblendet.
-- **Panel ausblenden** in der Titelzeile des Panels blendet es auf Seiten dieser Art (Characters, Lorebooks …) auf allen Geräten aus; Klicks öffnen Einträge dann wieder direkt. **Panel anzeigen** neben dem Seitentitel holt es zurück.
+- **Panel ausblenden** in der Titelzeile des Panels blendet es auf Seiten dieser Art (Characters, Lorebooks …) auf allen Geräten aus. **Panel anzeigen** neben dem Seitentitel holt es zurück.
 
 ### Aktionen einer Karte
 
@@ -128,6 +128,20 @@ Auf einem Touchscreen hältst du eine Zeile gedrückt, um sie aufzunehmen, und z
 Um mehrere auf einmal zu verschieben, hältst du eine Zeile und tippst mit einem zweiten Finger auf weitere Zeilen, um sie als Stapel mitzunehmen. Lass den Stapel dann auf einem Ordner los.
 
 Um einen Ordner zu löschen, zeig auf ihn und klick auf seine Papierkorb-Schaltfläche. Bei einem Ordner mit Charakteren kommt eine Rückfrage: **Delete "name"? Its N characters will stay in the library and move out of the folder.** Ein leerer Ordner verschwindet sofort. Das Löschen eines Ordners löscht nie die Charaktere darin.
+
+## Ordner in Ordnern
+
+Ein Ordner kann andere Ordner enthalten, bis zu sechs Ebenen tief. Ein Ordner **Fantasy** kann zum Beispiel für jede Serie einen eigenen Ordner enthalten. Ordner lassen sich auf den Seiten für Charaktere, Personas, Lorebooks, Presets, Regex-Skripte und Chat-Setups genauso verschachteln wie unter **Verbindungen**, in der Chatliste und in den klassischen Panels.
+
+- Um einen Ordner in einem anderen anzulegen, öffne dessen **⋯**-Menü (oder klick mit der rechten Maustaste auf den Ordner), wähle **Neuer Unterordner** und gib einen Namen ein. In den klassischen Panels zeigst du auf den Ordner und klickst auf **Neuer Unterordner**.
+- Um einen Ordner in einen anderen zu legen, zieh ihn auf diesen Ordner (auf seinen Namen oder auf den Seiten für Charaktere und Personas auf die Mitte seines Bildes). Auf einem Touchscreen hältst du den Ordner zuerst gedrückt. Oder wähle in seinem **⋯**-Menü **Ordner verschieben** und dann das Ziel. **Oberste Ebene** holt ihn aus allen Ordnern heraus.
+- Um einen Ordner herauszunehmen, zieh ihn auf die Zurück-Zeile seines übergeordneten Ordners, um ihn eine Ebene nach oben zu verschieben. Ziehst du ihn auf etwas außerhalb eines Ordners, kommt er auf die oberste Ebene. In den klassischen Panels legst du ihn stattdessen oberhalb oder unterhalb eines Ordners ab, um ihn daneben auf derselben Ebene einzuordnen.
+
+Auf den Seiten für Charaktere und Personas zeigt ein geöffneter Ordner seine Unterordner oberhalb der Karten. Die Zurück-Zeile führt jeweils einen Ordner nach oben. Auf Listenseiten stehen Unterordner eingerückt unter ihrem übergeordneten Ordner; klappst du ihn zu, werden auch seine Unterordner ausgeblendet. Die Zahl neben einem Ordner zählt seinen Inhalt samt Unterordnern. Eine Suche zeigt jeden Ordner mit einem Treffer auf seiner jeweiligen Ebene. Auch Auswahlfenster, etwa für Presets und Lorebooks in den **Chat-Einstellungen**, zeigen Unterordner unter ihrem übergeordneten Ordner.
+
+Löschst du einen Ordner innerhalb eines anderen, wandert sein Inhalt samt Unterordnern in den übergeordneten Ordner. Löschst du einen Ordner auf der obersten Ebene, wandern seine Unterordner auf die oberste Ebene.
+
+Ein Ordner kann nicht in sich selbst oder in einem seiner eigenen Unterordner liegen, und die Verschachtelung darf nicht tiefer als sechs Ebenen sein. Versuchst du es trotzdem, erklärt Marinara den Grund.
 
 ## Einen Ordner als Besetzungsliste für Gruppenchats nutzen
 

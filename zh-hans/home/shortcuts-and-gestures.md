@@ -32,6 +32,7 @@ Marinara 像浏览器一样记住访问的页面：聊天、角色、世界书�
 | <kbd>Alt</kbd>+<kbd>→</kbd>，或鼠标前进键                          | 后退后再次前进 |
 | <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>←</kbd> 或 <kbd>Alt</kbd>+<kbd>Page Up</kbd>   | 上一个标签 |
 | <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>→</kbd> 或 <kbd>Alt</kbd>+<kbd>Page Down</kbd> | 下一个标签 |
+| <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>Page Up</kbd> 或 <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>Page Down</kbd> | 将当前标签向左或向右移动一位（标签菜单里也有 **向左移动** 和 **向右移动**） |
 | <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>1</kbd> 至 <kbd>8</kbd>                        | 按从左起编号切换标签 |
 | <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>9</kbd>                                        | 最后一个标签 |
 | <kbd>Alt</kbd>+<kbd>W</kbd>                                                         | 关闭当前标签 |
@@ -58,8 +59,9 @@ Marinara 像浏览器一样记住访问的页面：聊天、角色、世界书�
 | <kbd>Enter</kbd>                                                   | 发送（该模式开启 Send on Enter） |
 | <kbd>Shift</kbd>+<kbd>Enter</kbd>                                  | Enter 发送时换行 |
 | <kbd>Ctrl</kbd>+<kbd>Enter</kbd>                                   | Send on Enter 关闭时发送 |
-| <kbd>↑</kbd> | 空输入框编辑最近一条消息，无论来自你还是 AI（需 **上方向键编辑最后一条消息**） |
-| <kbd>Ctrl</kbd>+<kbd>↑</kbd> | 空输入框编辑自己的最新消息（需 **上方向键编辑最后一条消息**；Mac 上也是 <kbd>Ctrl</kbd>） |
+| <kbd>Esc</kbd> | 回复正在生成时停止生成（Professor Mari 的消息输入框也适用） |
+| <kbd>↑</kbd> | 在空输入框中编辑聊天的最后一条消息，无论来自你还是 AI（需 **上方向键编辑最后一条消息**） |
+| <kbd>Ctrl</kbd>+<kbd>↑</kbd> | 在空输入框中编辑自己发送的最后一条消息（需 **上方向键编辑最后一条消息**；Mac 上也是 <kbd>Ctrl</kbd>） |
 | <kbd>↑</kbd> <kbd>↓</kbd>, then <kbd>Tab</kbd> 或 <kbd>Enter</kbd> | 浏览并接受 /命令、@提及或 :emoji: 建议 |
 
 ### 消息
@@ -79,6 +81,7 @@ Marinara 像浏览器一样记住访问的页面：聊天、角色、世界书�
 | 快捷键 | 作用 |
 | -------------------------------------------------------- | ---------------------------------------------------------------------- |
 | <kbd>Ctrl</kbd>+<kbd>S</kbd>                             | 保存当前编辑器 |
+| <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd> | 保存版本：保存角色或用户角色，并提高其版本号 |
 | <kbd>Tab</kbd> / <kbd>Shift</kbd>+<kbd>Tab</kbd>         | 提示词或文件编辑器增加、减少缩进 |
 | <kbd>Esc</kbd>, then <kbd>Tab</kbd>                      | 离开提示词框 |
 | <kbd>Ctrl</kbd>+<kbd>A</kbd> / <kbd>Esc</kbd>            | Game Assets 全选或清除选择 |
@@ -107,9 +110,9 @@ Marinara 像浏览器一样记住访问的页面：聊天、角色、世界书�
 
 Safari 的左缘滑动由浏览器处理，Marinara 让每次只退一层而不离开应用。通过 **Share › Add to Home Screen** 添加的应用没有自身返回手势，Marinara 会绘制跟随手指的圆箭头，拉到足够距离后变色。松开后退，滑回边缘取消。右向左语言从右缘开始。
 
-### 每种手势都有按钮
+### 滑动和下拉对应的按钮
 
-无需依赖手势：
+长按消息可打开它的操作菜单。每种滑动和下拉操作也都有对应按钮：
 
 - **返回：** 页顶 **‹** 或 **主页**。
 - **切换标签：** 右上标签按钮显示 **所有标签页**。

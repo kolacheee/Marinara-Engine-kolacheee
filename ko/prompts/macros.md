@@ -266,7 +266,7 @@ Outlet 매크로는 Conversation, Roleplay, Game 모드의 프롬프트 섹션�
 
 ### 채팅 변수
 
-변수를 만들 때 반드시 `{{setvar}}`를 쓸 필요는 없습니다. **Chat settings**(채팅 설정) 패널의 **Chat Variables**(채팅 변수) 섹션에서 이름과 값을 직접 입력한 뒤, 자신의 메시지를 포함해 매크로가 작동하는 곳에서 그 이름을 사용할 수 있습니다. `char1`에 `Mary` 값을 넣고 `{{char1}} walks in.`을 입력하면 AI는 "Mary walks in."으로 읽습니다.
+변수를 만들 때 반드시 `{{setvar}}`를 쓸 필요는 없습니다. **Chat settings**(채팅 설정) 패널의 **Chat variables**(채팅 변수) 섹션에서 이름과 값을 직접 입력한 뒤, 자신의 메시지를 포함해 매크로가 작동하는 곳에서 그 이름을 사용할 수 있습니다. `char1`에 `Mary` 값을 넣고 `{{char1}} walks in.`을 입력하면 AI는 "Mary walks in."으로 읽습니다.
 
 채팅 변수 규칙은 다음과 같습니다.
 

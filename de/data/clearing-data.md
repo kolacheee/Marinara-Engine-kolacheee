@@ -1,6 +1,6 @@
 # Daten löschen oder zurücksetzen
 
-Lösche einen Teil deiner Daten oder alle Daten endgültig mit **Delete Data** (Daten löschen) unter **Settings → Data → Delete Data** (Einstellungen → Daten → Daten löschen). Es gibt kein Rückgängig.
+Lösche einen Teil deiner Daten oder alle Daten endgültig mit **Daten löschen** unter **Einstellungen → Daten → Daten löschen**. Es gibt kein Rückgängig.
 
 Um einen einzelnen Chat oder Charakter zu löschen, nutze stattdessen seine eigene Löschen-Schaltfläche. Siehe [Chats verwalten](../chats/managing-chats.md) und [Charaktere anlegen und bearbeiten](../characters/creating-and-editing-characters.md).
 
@@ -8,9 +8,9 @@ Um einen einzelnen Chat oder Charakter zu löschen, nutze stattdessen seine eige
 
 ## Einige Kategorien löschen
 
-1. Öffne **Settings → Data** und geh zu **Delete Data**.
+1. Öffne **Settings → Data** und geh zu **Daten löschen**.
 2. Kreuze jede Kategorie an, die du löschen willst. **Select All** kreuzt alle Kästchen an. Sind alle angekreuzt, heißt dieselbe Schaltfläche **Clear Selection** und entfernt die Häkchen wieder.
-3. Klicke auf **Clear Selected Data**. Sie bleibt deaktiviert, bis du eine Kategorie ankreuzt.
+3. Klicke auf **Ausgewählte Daten löschen**. Sie bleibt deaktiviert, bis du eine Kategorie ankreuzt.
 4. Lies die Warnung. Sie zeigt, wie viele Kategorien du gewählt hast.
 5. Klicke auf **Confirm Delete**, oder auf **Cancel**, um abzubrechen. Bis du bestätigst, wird nichts gelöscht.
 
@@ -18,7 +18,7 @@ Hat es geklappt, meldet eine Nachricht, dass die gewählten Daten gelöscht wurd
 
 ## Alles löschen
 
-1. Klicke unter **Delete Data** auf **Clear All Data**. Du musst kein Kästchen ankreuzen.
+1. Klicke unter **Daten löschen** auf **Alle Daten löschen**. Du musst kein Kästchen ankreuzen.
 2. Die Warnung fragt: „Delete all supported data categories except Professor Mari? There is no undo.“
 3. Klicke auf **Confirm Delete**, oder auf **Cancel**, um abzubrechen.
 
@@ -55,7 +55,7 @@ Das Löschen berührt deine übrigen Einstellungen nicht, den Ordner `backups/` 
 
 ## Professor Mari bleibt erhalten
 
-Professor Mari ist der eingebaute Assistent auf dem Home-Bildschirm. **Delete Data** löscht sie nie, auch nicht mit **Clear All Data**.
+Professor Mari ist der eingebaute Assistent auf dem Home-Bildschirm. **Daten löschen** löscht sie nie, auch nicht mit **Alle Daten löschen**.
 
 ## Verwandte Anleitungen
 

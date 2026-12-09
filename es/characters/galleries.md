@@ -44,6 +44,7 @@ Antes de empezar: agrega una conexión de generación de imágenes.
 
 1. Abre **Images → Gallery** y haz clic en **Create with AI**.
 2. Elige un **Type** y edita el prompt (las instrucciones enviadas a la IA) si quieres otro aspecto o lugar.
+   La línea **Estilo** debajo del modelo de imagen muestra el estilo artístico que tendrá la imagen. Selecciona **Cambiar** para usar otro estilo solo en esta imagen. Consulta [Estilo para una sola imagen](../media/style-profiles.md#style-for-one-picture).
 3. Para una hoja de stickers o emojis, enumera los nombres en **Stickers to draw** (Stickers a dibujar) o **Emoji to draw** (Emojis a dibujar), separados por comas. Caben hasta 16 en una hoja.
 4. Haz clic en **Generate** (Generar).
 5. Haz clic en **Save as Background** (Guardar como fondo), **Save Stickers** (Guardar stickers) o **Save Emoji** (Guardar emojis), o en **Save as Character Sheet** (Guardar como hoja de personaje).

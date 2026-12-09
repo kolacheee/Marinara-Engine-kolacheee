@@ -8,7 +8,7 @@ Finde heraus, welcher Teil von **Settings** (Einstellungen) welche Steuerung ent
 
 **Alle Einstellungen durchsuchen** oben auf der Seite findet eine Einstellung anhand ihres Namens. Gib ein Wort wie `delete`, `streaming` oder `quotes` ein, und Marinara springt zum passenden Abschnitt. Jedes eingegebene Wort muss passen, die Reihenfolge ist egal. Die Suche findet Namen in deiner Oberflächensprache und auf Englisch. Gibt es keine Treffer, zeigt sie das an. Bei Wörtern wie `temperature`, `max tokens` oder `stop` steht unter den Ergebnissen, wo du sie findest: Sie werden pro Chat unter **Chat-Einstellungen → Erweiterte Parameter** und pro Verbindung eingestellt.
 
-Die Einstellungen haben zehn Tabs. Auf einem Tablet ohne Tastatur sind es neun: Der Tab **Kürzel** fehlt, und **Touch-Gesten** steht am Ende von **Allgemein**. Unter den Tabs führt eine Reihe von Schaltflächen zu den Abschnitten des geöffneten Tabs. Am Computer stehen die Abschnitte in zwei Spalten. Lies sie erst links von oben nach unten, dann rechts. Ein Abschnitt wird nie auf beide Spalten verteilt. Auf einem sehr breiten Bildschirm (ab etwa 2.560 Pixeln, gemessen auf der Seite selbst, sodass bei geteilter Ansicht jede Seite einzeln zählt) behalten die Spalten eine gut lesbare Breite. Ab etwa 3.440 Pixeln kommt eine dritte Spalte hinzu.
+Die Einstellungen haben zehn Tabs. Auf einem Tablet ohne Tastatur sind es neun: Der Tab **Kürzel** fehlt, und **Touch-Gesten** steht am Ende von **Allgemein**. Unter den Tabs führt eine Reihe von Schaltflächen zu den Abschnitten des geöffneten Tabs. Am Computer stehen die Abschnitte in zwei Spalten. Lies sie erst links von oben nach unten, dann rechts. Ein Abschnitt wird nie auf beide Spalten verteilt. Auf einem sehr breiten Bildschirm (ab etwa 2.560 Pixeln, gemessen auf der Seite selbst, sodass bei geteilter Ansicht jede Seite einzeln zählt) behalten die Spalten eine gut lesbare Breite. Ab etwa 3.440 Pixeln kommt eine dritte Spalte hinzu. Die Einstellungen sind dann mittig auf der Seite ausgerichtet, mit Platz für die Live-Vorschau (siehe unten) auf jedem Tab. So bleiben Titel und Tabs beim Wechseln an derselben Stelle.
 
 **Live-Vorschau (sehr breite Bildschirme).** Unter **Erscheinungsbild**, **Chatten**, **Conversation** und **Roleplay** steht neben den Spalten ein Panel **Live-Vorschau**: dein letzter Chat dieser Art, dargestellt mit deinen aktuellen Einstellungen, sodass du Änderungen sofort siehst. Wähle oben **Roleplay** oder **Conversation**. Gibt es noch keinen Chat, erscheint ein kurzes Beispiel. In der Vorschau lässt sich nichts senden oder bearbeiten. **Panel ausblenden** blendet sie auf allen deinen Geräten aus; **Panel anzeigen** neben dem Suchfeld holt sie zurück. Unterhalb dieser Breite oder bei geteilter Seite gibt es kein Panel, und die Einstellungen sehen aus wie bisher. In diesen Anleitungen bedeutet ein Pfad wie **Einstellungen → Chatten → Nachrichtenbox**: Tab **Chatten**, Abschnitt **Nachrichtenbox**.
 
@@ -18,18 +18,18 @@ Die Einstellungen haben zehn Tabs. Auf einem Tablet ohne Tastatur sind es neun: 
 | --- | --- |
 | Die Sprache ändern | **Settings → General → Language** |
 | Auswählen, welche Widgets auf der Startseite erscheinen | **Einstellungen → Allgemein → Startseite** |
-| Den Text vergrößern | **Settings → Appearance → Fonts & Text Size** |
-| Theme oder Farben ändern | **Settings → Appearance → Theme** oder ein fertiges Erscheinungsbild unter **Settings → Appearance → CSS Themes** |
+| Den Text vergrößern | **Einstellungen → Erscheinungsbild → Schriftarten & Textgröße** |
+| Theme oder Farben ändern | **Settings → Appearance → Theme** oder ein fertiges Erscheinungsbild unter **Einstellungen → Erscheinungsbild → CSS-Themes** |
 | Einen Benachrichtigungston festlegen | **Settings → General → Notifications** |
-| Die Löschbestätigung abschalten | **Settings → General → Confirmations & Help** |
-| Die Tour wiederholen | **Settings → General → Confirmations & Help → Walkthroughs** |
-| Schnelle Antworten hinzufügen | **Settings → Chatting → Message Box** |
+| Die Löschbestätigung abschalten | **Einstellungen → Allgemein → Bestätigungen & Hilfe** |
+| Die Tour wiederholen | **Einstellungen → Allgemein → Bestätigungen & Hilfe → Einführungen** |
+| Schnelle Antworten hinzufügen | **Einstellungen → Chatten → Nachrichtenbox** |
 | Die Schaltflächen an jeder Nachricht auswählen | **Einstellungen → Chatten → Nachrichtenschaltflächen** |
 | Alle Tastenkürzel ansehen | **Einstellungen → Kürzel → Tastenkürzel** |
 | Wischgesten ausschalten | **Einstellungen → Kürzel → Touch-Gesten** |
-| Aus SillyTavern importieren | **Settings → Data → SillyTavern Import** |
-| Ein Backup erstellen | **Settings → Data → Backup & Restore** |
-| Meine Daten löschen | **Settings → Data → Delete Data** |
+| Aus SillyTavern importieren | **Einstellungen → Daten → SillyTavern-Import** |
+| Ein Backup erstellen | **Einstellungen → Daten → Backup & Wiederherstellung** |
+| Meine Daten löschen | **Einstellungen → Daten → Daten löschen** |
 | Marinara aktualisieren | **Settings → Advanced → Updates** |
 | Marinara auf meinem Handy nutzen | **Settings → Advanced → Access** und **Security** |
 | Herausfinden, warum Tippen langsam reagiert | **Einstellungen → Erweitert → Fehlerbehebung → Show tap timings** |
@@ -42,13 +42,13 @@ Die Einstellungen haben zehn Tabs. Auf einem Tablet ohne Tastatur sind es neun: 
 | **Allgemein** | **Sprache**, **Startseite**, **Bestätigungen & Hilfe**, **Extras**, **Professor Mari**, **Benachrichtigungen** |
 | **Chatten** | **Antworten**, **Nachrichtenbox**, **Bearbeiten & Swipes**, **Nachdenken**, **Textformatierung**, **Nachrichteninfos**, **Nachrichtenschaltflächen** |
 | **Kürzel** | **Tastenkürzel**, **Touch-Gesten**. Siehe [Tastenkürzel und Touch-Gesten](../home/shortcuts-and-gestures.md). |
-| **Appearance** | **Theme**, **Fonts & Text Size**, **Accessibility**, **Text Colors**, **Layout**, **Effects**, **Backgrounds**, **Chat Buttons & Windows**, **CSS Themes**. Siehe [Darstellungseinstellungen](../appearance/appearance-settings.md). |
-| **Conversation** | **Conversation Layout**, **Conversation Background** |
-| **Roleplay** | **Tracker Panel**, **Roleplay Messages**, **Avatars**, **Visual Novel** |
-| **Game** | **Game Text**, **Game Art**, **Game Assets**. Siehe [Game Assets](../game/game-assets.md). |
-| **Media** | **Generation Defaults**, **Image Generation**, **Video Generation**, **Prompt Overrides**. Bis du den Agenten Illustrator installierst, bietet dieser Tab nur an, ihn herunterzuladen. Siehe [Stilprofile](../media/style-profiles.md) und [Prompt Overrides](../prompts/prompt-overrides.md). |
-| **Data** | **SillyTavern Import**, **Backup & Restore**, **Chat Exports**, **Storage Cleanup**, **Delete Data**. Siehe [Marinara sichern und wiederherstellen](../data/backup-and-restore.md) und [Daten löschen oder zurücksetzen](../data/clearing-data.md). |
-| **Advanced** | **Updates**, **Server**, **Timeouts & Retries**, **Custom Request Parameters**, **Lorebooks**, **Security**, **Access**, **Multiplayer**, **Troubleshooting**. Siehe [Der Tab Advanced](#the-advanced-tab). |
+| **Appearance** | **Theme**, **Schriftarten & Textgröße**, **Accessibility**, **Textfarben**, **Layout**, **Effects**, **Backgrounds**, **Chat-Schaltflächen & Fenster**, **CSS-Themes**. Siehe [Darstellungseinstellungen](../appearance/appearance-settings.md). |
+| **Conversation** | **Conversation-Layout**, **Conversation-Hintergrund** |
+| **Roleplay** | **Tracker-Panel**, **Roleplay-Nachrichten**, **Avatars**, **Visual Novel** |
+| **Game** | **Game-Text**, **Game-Grafiken**, **Spielressourcen**. Siehe [Game Assets](../game/game-assets.md). |
+| **Media** | **Generierungsstandards**, **Bildgenerierung**, **Videogenerierung**, **Prompt-Überschreibungen**. Bildgrößen (Leinwände), Stile und Vorlagen für Bild-Prompts findest du unter **Bibliothek → Chat-Setups → Bildeinstellungen**; **Bildgenerierung** zeigt hier die aktuellen Einstellungen an und öffnet sie. Bis du den Agenten Illustrator installierst, bietet dieser Tab nur an, ihn herunterzuladen. Siehe [Stilprofile](../media/style-profiles.md) und [Prompt Overrides](../prompts/prompt-overrides.md). |
+| **Data** | **SillyTavern-Import**, **Backup & Wiederherstellung**, **Chat-Exporte**, **Speicher bereinigen**, **Daten löschen**. Siehe [Marinara sichern und wiederherstellen](../data/backup-and-restore.md) und [Daten löschen oder zurücksetzen](../data/clearing-data.md). |
+| **Advanced** | **Updates**, **Server**, **Zeitlimits & Wiederholungen**, **Eigene Anfrageparameter**, **Lorebooks**, **Security**, **Access**, **Multiplayer**, **Troubleshooting**. Siehe [Der Tab Advanced](#the-advanced-tab). |
 
 Personal und External Extensions befinden sich nicht in Settings. Sie haben eine eigene Seite, **Library → Extensions**. Siehe [Personal Extensions](../extending/personal-extensions.md).
 
@@ -58,12 +58,12 @@ Wenn du **New layout** unter **Settings → Appearance → Theme** abgeschaltet 
 
 | Klassischer Tab | Enthält aus dem neuen Layout |
 | --- | --- |
-| **General** | den Tab General sowie **Responses**, **Message Box**, **Editing & Swipes**, **Thinking**, **Text Formatting** und **Game Text** |
-| **Appearance** | die Tabs Appearance, Conversation und Roleplay sowie **Game Art**, hinter vier Schaltflächen: **App**, **Conversation**, **Roleplay** und **Game** |
+| **General** | den Tab General sowie **Responses**, **Nachrichtenbox**, **Bearbeiten & Swipes**, **Thinking**, **Textformatierung** und **Game-Text** |
+| **Appearance** | die Tabs Appearance, Conversation und Roleplay sowie **Game-Grafiken**, hinter vier Schaltflächen: **App**, **Conversation**, **Roleplay** und **Game** |
 | **Generations** | den Tab Media |
-| **Addons** | **CSS Themes** und Personal Extensions |
-| **Imports** | **SillyTavern Import**, **Game Assets** und den Profilimport |
-| **Advanced** | den Tab Advanced sowie **Message Info**, **Backup & Restore**, **Chat Exports**, **Storage Cleanup** und **Delete Data** |
+| **Addons** | **CSS-Themes** und Personal Extensions |
+| **Imports** | **SillyTavern-Import**, **Spielressourcen** und den Profilimport |
+| **Advanced** | den Tab Advanced sowie **Nachrichteninfos**, **Backup & Wiederherstellung**, **Chat-Exporte**, **Speicher bereinigen** und **Daten löschen** |
 
 ## Der Tab General
 
@@ -81,11 +81,11 @@ Wenn du **New layout** unter **Settings → Appearance → Theme** abgeschaltet 
 | Einstellung | Was sie bewirkt |
 | --- | --- |
 | **Language** | Legt die Sprache der Oberfläche fest. Sie ändert keine Prompts ans Modell und keinen Chat-Inhalt. Noch nicht übersetzter Text erscheint auf Englisch. Arabisch nutzt ein Layout von rechts nach links. Standard: Englisch. |
-| **Documentation Language** | Legt die Sprache der eingebauten Anleitungen fest. Siehe unten. Standard: Englisch. |
+| **Dokumentationssprache** | Legt die Sprache der eingebauten Anleitungen fest. Siehe unten. Standard: Englisch. |
 
 Die Oberfläche gibt es auf Arabisch, in vereinfachtem Chinesisch, auf Englisch, Französisch, Deutsch, Hindi, Japanisch, Koreanisch, Polnisch, in brasilianischem Portugiesisch, auf Russisch und Spanisch. Wenn du eine Übersetzung verbessern oder eine Sprache hinzufügen willst, siehe [UI-Lokalisierung](../development/localization.md).
 
-Bei **Documentation Language** ist Englisch fest eingebaut. Wähle eine andere Sprache und klicke auf **Download & Replace** (Herunterladen & Ersetzen). Marinara lädt dieses Sprachpaket einmal herunter und entfernt das vorherige, sodass immer nur eine heruntergeladene Sprache gespeichert ist. Anleitungen, die noch nicht übersetzt sind, öffnen sich auf Englisch mit einem kleinen `EN`-Badge. Die Doku-Suche arbeitet in der aktiven Sprache. Deine Wahl bleibt bei Updates erhalten, und das Paket wird nach einem Update aufgefrischt, wenn sich seine Übersetzungen geändert haben. Fehlen die heruntergeladenen Anleitungen oder sind sie beschädigt, erscheint die Schaltfläche **Fix documentation** (Dokumentation reparieren). Sie lädt das Paket erneut herunter oder setzt die Anleitungen auf Englisch zurück, wenn die Download-Quelle nicht erreichbar ist.
+Bei **Dokumentationssprache** ist Englisch fest eingebaut. Wähle eine andere Sprache und klicke auf **Download & Replace** (Herunterladen & Ersetzen). Marinara lädt dieses Sprachpaket einmal herunter und entfernt das vorherige, sodass immer nur eine heruntergeladene Sprache gespeichert ist. Anleitungen, die noch nicht übersetzt sind, öffnen sich auf Englisch mit einem kleinen `EN`-Badge. Die Doku-Suche arbeitet in der aktiven Sprache. Deine Wahl bleibt bei Updates erhalten, und das Paket wird nach einem Update aufgefrischt, wenn sich seine Übersetzungen geändert haben. Fehlen die heruntergeladenen Anleitungen oder sind sie beschädigt, erscheint die Schaltfläche **Fix documentation** (Dokumentation reparieren). Sie lädt das Paket erneut herunter oder setzt die Anleitungen auf Englisch zurück, wenn die Download-Quelle nicht erreichbar ist.
 
 ### Bestätigungen, Hilfe und Extras
 
@@ -109,9 +109,8 @@ Marinara spielt einen eingebauten Ton für Benachrichtigungen ab. So nutzt du de
 
 Der Ton spielt auf jedem Gerät, das mit diesem Server verbunden ist. Du kannst ihn anhören, ersetzen oder entfernen. Kann Marinara die Datei nicht lesen, spielt es den eingebauten Ton. Die Datei ist Teil von Backups und Profil-Exporten.
 
-**Hintergrundbenachrichtigungen** betreffen Conversation-Nachrichten, die Charaktere von sich aus senden. **Benachrichtigungen bei abgeschlossener Generierung** betreffen Antworten, die du selbst in Conversation, Roleplay und Game Mode startest. Beide funktionieren, während Marinara geöffnet, aber nicht im Vordergrund ist. Sie zeigen nie Nachrichteninhalte. **Position der Benachrichtigungen** legt fest, wo Fehlermeldungen und andere Hinweise erscheinen, auf Computern, Tablets und Handys gleichermaßen. **Oben** (Standard) zeigt sie oben mittig, direkt unter der oberen Leiste und darunterliegenden Seitenüberschriften, Werkzeugleisten oder Chat-Schaltflächen, damit sie diese Bedienelemente nicht verdecken. **Unten** zeigt sie am Computer oder auf einem quer gehaltenen Tablet unten rechts; liegt diese Ecke über einem Chat, erscheinen sie über dem Nachrichtenfeld. Auf einem Handy oder hochkant gehaltenen Tablet erscheinen sie am unteren Rand.
+**Hintergrundbenachrichtigungen** betreffen Conversation-Nachrichten, die Charaktere von sich aus senden. **Benachrichtigungen bei abgeschlossener Generierung** betreffen Antworten, die du selbst in Conversation, Roleplay und Game Mode startest. Beide funktionieren, während Marinara geöffnet, aber nicht im Vordergrund ist. Sie zeigen nie Nachrichteninhalte. **Position der Benachrichtigungen** legt fest, wo Fehlermeldungen und andere Hinweise erscheinen, auf Computern, Tablets und Handys gleichermaßen. **Unten** (Standard) zeigt sie am Computer oder auf einem quer gehaltenen Tablet unten rechts und auf einem Handy oder hochkant gehaltenen Tablet am unteren Rand, immer über dem Nachrichtenfeld und den Schaltflächen eines Dialogs. **Oben** zeigt sie oben mittig, direkt unter der oberen Leiste und darunterliegenden Seitenüberschriften, Werkzeugleisten oder Chat-Schaltflächen, damit sie diese Bedienelemente nicht verdecken. Wenn du auf eine andere Seite wechselst, verschwinden Hinweise zur vorherigen Seite.
 
-<a id="get-notifications-on-your-phone-while-marinara-is-closed"></a>
 #### Benachrichtigungen auf dem Handy bei geschlossenem Marinara
 
 **Push-Benachrichtigungen (ntfy)** erreichen dein Handy auch bei geschlossenen Marinara-Tabs und geschlossener Android-App. Der Server sendet über ntfy, einen kostenlosen Dienst mit Android- und iPhone-App.
@@ -135,21 +134,21 @@ Bei fehlgeschlagenem Test erklärt Marinara den Grund. Meist ist **ntfy-Server**
 
 ## Der Tab Chatting
 
-### Message Box und Editing & Swipes
+### Nachrichtenbox und Bearbeiten & Swipes
 
 | Einstellung | Abschnitt | Was sie bewirkt |
 | --- | --- | --- |
-| **Send on Enter** | Message Box | Legt fest, welche Modi beim Druck auf Enter senden. |
-| **Keep guidance after regenerating** | Message Box | Lässt deine Vorgabe nach einem geführten Neugenerieren im Nachrichtenfeld stehen. Standardmäßig an. |
-| **Add CYOA choices to the message box instead of sending them** | Message Box | Legt eine angeklickte Auswahl in dein Nachrichtenfeld, damit du sie zuerst bearbeiten kannst. |
-| **Quick replies** | Message Box | Fügt neben der Senden-Schaltfläche Entwurfsaktionen hinzu. Siehe [Geführte Generierung und Impersonate](../chats/guided-and-impersonate.md). |
-| **Speech-to-text microphone** | Message Box | Zeigt in Chat-Eingaben eine Mikrofon-Schaltfläche. |
-| **Show characters in Persona pickers** | Message Box | Listet deine Charaktere in den Persona-Auswahlen auf, damit du als einer von ihnen spielen kannst. |
+| **Send on Enter** | Nachrichtenbox | Legt fest, welche Modi beim Druck auf Enter senden. |
+| **Keep guidance after regenerating** | Nachrichtenbox | Lässt deine Vorgabe nach einem geführten Neugenerieren im Nachrichtenfeld stehen. Standardmäßig an. |
+| **Add CYOA choices to the message box instead of sending them** | Nachrichtenbox | Legt eine angeklickte Auswahl in dein Nachrichtenfeld, damit du sie zuerst bearbeiten kannst. |
+| **Quick replies** | Nachrichtenbox | Fügt neben der Senden-Schaltfläche Entwurfsaktionen hinzu. Siehe [Geführte Generierung und Impersonate](../chats/guided-and-impersonate.md). |
+| **Speech-to-text microphone** | Nachrichtenbox | Zeigt in Chat-Eingaben eine Mikrofon-Schaltfläche. |
+| **Show characters in Persona pickers** | Nachrichtenbox | Listet deine Charaktere in den Persona-Auswahlen auf, damit du als einer von ihnen spielen kannst. |
 | **Pfeiltaste nach oben bearbeitet letzte Nachricht** | Bearbeiten & Swipes | Drück bei leerem Eingabefeld die Pfeiltaste nach oben, um die letzte Nachricht zu bearbeiten (Ctrl+Pfeil nach oben: deine eigene letzte Nachricht). |
-| **Double-click edits messages** | Editing & Swipes | Ein Doppelklick auf eine Roleplay-Nachricht öffnet sie zum Bearbeiten. |
+| **Double-click edits messages** | Bearbeiten & Swipes | Ein Doppelklick auf eine Roleplay-Nachricht öffnet sie zum Bearbeiten. |
 | **Mit Pfeil links/rechts zwischen Swipes wechseln** | Bearbeiten & Swipes | Wechselt mit den Pfeiltasten oder einer Wischgeste zwischen Swipes (mehreren Antworten, die zu einer Nachricht gespeichert sind). |
-| **Reroll past the newest swipe** | Editing & Swipes | Erzeugt eine neue Antwort, wenn du über den neuesten Swipe hinauswischst. |
-| **Guide swipes/regens with chat input** | Editing & Swipes | Nutzt deinen Entwurf als Vorgabe, wenn du neu generierst. |
+| **Reroll past the newest swipe** | Bearbeiten & Swipes | Erzeugt eine neue Antwort, wenn du über den neuesten Swipe hinauswischst. |
+| **Guide swipes/regens with chat input** | Bearbeiten & Swipes | Nutzt deinen Entwurf als Vorgabe, wenn du neu generierst. |
 | **Swipe-Pfeile ab der ersten Antwort anzeigen (Conversation)** / **(Roleplay)** | Bearbeiten & Swipes | Zeigt die Swipe-Pfeile und den Zähler ab der ersten Antwort. Ist die Einstellung aus, erscheinen sie erst nach einer Neugenerierung. |
 | **Vor Neugenerierung auf Touchscreens nachfragen** | Bearbeiten & Swipes | Auf einem Handy oder Tablet fragt die nächste Neugenerierung oder der nächste neue Swipe einmalig „Neue Antwort generieren?“. Mit **Generieren** wird diese Nachfrage wieder ausgeschaltet. |
 
@@ -164,17 +163,17 @@ Unter **Einstellungen → Chatten → Nachrichtenschaltflächen** wählst du, we
 - **Alle anzeigen** und **Nur ⋯** stellen alle Schaltflächen auf einmal ein. **Standardwerte** stellt die ursprüngliche Auswahl wieder her.
 - Eine Beispielnachricht zeigt das Ergebnis. Darunter sind die Schaltflächen gruppiert: **Oben an der Nachricht** (kostenlos, nichts wird an die KI gesendet, etwa **Bearbeiten**, **Kopieren** und **Ab hier verzweigen**) und **Unter der Nachricht** (diese fragen die KI oder einen Sprach- oder Übersetzungsdienst und können daher Geld kosten, etwa **Neu generieren** und **Übersetzen**).
 
-Der Abschnitt **Responses** hat **Type out replies as they arrive (streaming)**, **Streaming speed**, **Trim incomplete sentences from the response**, **Vor dem Text von Weiterschreiben eine neue Zeile einfügen** (standardmäßig an) und **Messages per page**. Siehe [Nachrichten senden und streamen](../chats/sending-and-streaming.md). **Thinking** hat **Show Thinking In Messages** und **Don't Collapse Thinking**. Zu den Nachrichtenaktionen siehe [Nachrichtenaktionen](../chats/messages.md).
+Der Abschnitt **Responses** hat **Type out replies as they arrive (streaming)**, **Streaming speed**, **Trim incomplete sentences from the response**, **Vor dem Text von Weiterschreiben eine neue Zeile einfügen** (standardmäßig an) und **Messages per page**. Siehe [Nachrichten senden und streamen](../chats/sending-and-streaming.md). **Thinking** hat **Denkprozess in Nachrichten anzeigen** und **Denkprozess nicht einklappen**. Zu den Nachrichtenaktionen siehe [Nachrichtenaktionen](../chats/messages.md).
 
-### Text Formatting
+### Textformatierung
 
-Diese Regeln ändern, wie Chat-Text unter **Settings → Chatting → Text Formatting** behandelt wird. **Bold dialogue in quotes** und **Convert LaTeX symbols** ändern nur, wie Text aussieht, deine gespeicherten Nachrichten bleiben also gleich. **Quote style** schreibt die Anführungszeichen in dem Text um, den du tippst und speicherst.
+Diese Regeln ändern, wie Chat-Text unter **Einstellungen → Chatten → Textformatierung** behandelt wird. **Bold dialogue in quotes** und **Convert LaTeX symbols** ändern nur, wie Text aussieht, deine gespeicherten Nachrichten bleiben also gleich. **Quote style** schreibt die Anführungszeichen in dem Text um, den du tippst und speicherst.
 
 | Einstellung | Was sie bewirkt |
 | --- | --- |
 | **Bold dialogue in quotes** | Zeigt Text in Anführungszeichen fett. Standardmäßig an. |
 | **Convert LaTeX symbols** | Zeigt LaTeX-Mathebefehle als Symbole. Code bleibt unangetastet. Standardmäßig an. |
-| **Force Solid Colors for Inline Names** | Zeigt Charakternamen in Nachrichten in einer einzigen deckenden Farbe statt mit einem Farbverlauf. |
+| **Volltonfarben für Namen im Text erzwingen** | Zeigt Charakternamen in Nachrichten in einer einzigen deckenden Farbe statt mit einem Farbverlauf. |
 | **Quote style** | **Straight** behält einfache Zeichen bei (Standard). **Typographic** schreibt sie in geschwungene Anführungszeichen und Apostrophe um. |
 
 #### Bold dialogue in quotes
@@ -189,25 +188,25 @@ Manche Modelle schreiben Mathe als LaTeX-Befehle. Ist die Regel an, erscheinen `
 
 Dieser Schalter befindet sich unter **Settings → Advanced → Security**. Er ist standardmäßig aus. Ist die Einstellung aus, zeigt ein Bild von einer anderen Website in einer Nachricht, einer Begrüßung oder einer Kartenvorschau den Namen der Website und die Schaltfläche **Load image** (Bild laden). So kann eine Nachricht nicht von sich aus andere Websites kontaktieren. Wähle **Load image**, um dieses Bild anzuzeigen. Marinara merkt sich deine Wahl auf all deinen Geräten. Schalte die Einstellung ein, um jedes Bild sofort anzuzeigen. Bilder, die in Marinara gespeichert sind, etwa Galeriebilder, Avatare und Sprites, erscheinen immer.
 
-### Message Info
+### Nachrichteninfos
 
-Diese Schalter findest du unter **Settings → Chatting → Message Info**. Alle sind standardmäßig aus, außer **Show context usage** und **Show "older messages not sent" note**.
+Diese Schalter findest du unter **Einstellungen → Chatten → Nachrichteninfos**. Alle sind standardmäßig aus, außer **Show context usage** und **Show "older messages not sent" note**.
 
 | Schalter | Was er bewirkt |
 | --- | --- |
-| **Nachrichtenzeitstempel anzeigen** | Roleplay-Nachrichten zeigen immer ihre Uhrzeit und, wenn sie von einem anderen Tag stammen, auch ihr Datum. Ist die Einstellung an, zeigt jede Nachricht auch ihr Datum. Halte den Mauszeiger über eine Uhrzeit, um das vollständige Datum zu sehen. |
+| **Datum bei jeder Nachricht anzeigen** | Roleplay-Nachrichten zeigen immer ihre Uhrzeit und, wenn sie von einem anderen Tag stammen, auch ihr Datum. Ist die Einstellung an, zeigt jede Nachricht auch ihr Datum. Halte den Mauszeiger über eine Uhrzeit, um das vollständige Datum zu sehen. |
 | **Show model name on messages** | Zeigt, welches Modell jede Antwort geschrieben hat. |
 | **Show token usage on messages** | Zeigt pro Nachricht die Tokens für Prompt und Antwort. |
 | **Show context usage** | Zeigt in den Verbindungswechslern und in den Chat-Einstellungen von Game, wie voll das Kontextfenster bei der zuletzt gemessenen Anfrage war. |
 | **Show message numbers** | Zeigt an jeder Nachricht eine Nummer. |
 | **Show "older messages not sent" note** | Zeigt unter der neuesten Antwort einen Hinweis, wenn ältere Nachrichten nicht mehr in den Prompt gepasst haben. Eine abgeschnittene oder leere Antwort zeigt weiterhin ihren eigenen Hinweis. |
 
-**Include reasoning in exports** und **Include private notes in exports** befinden sich unter **Settings → Data → Chat Exports**. Siehe [Chats exportieren und importieren](../chats/export-import.md).
+**Include reasoning in exports** und **Include private notes in exports** befinden sich unter **Einstellungen → Daten → Chat-Exporte**. Siehe [Chats exportieren und importieren](../chats/export-import.md).
 
 ## Der Tab „Kürzel“
 
 - **Tastenkürzel** listet alle Tasten auf, auf die Marinara reagiert, gruppiert nach ihrem Einsatzort, mit **Anleitung lesen**. Drück <kbd>?</kbd>, während du nicht tippst, um die Liste zu öffnen.
-- **Touch-Gesten** listet die Wisch- und Ziehgesten auf Handys und Tablets auf und enthält **Wischgesten auf Touchscreens** (standardmäßig an). Für jede Geste gibt es auch eine Schaltfläche mit derselben Funktion.
+- **Touch-Gesten** listet die Wisch- und Ziehgesten auf Handys und Tablets auf und enthält **Wischgesten auf Touchscreens** (standardmäßig an). Halte eine Nachricht gedrückt, um ihre Aktionen zu öffnen.
 
 Siehe [Tastenkürzel und Touch-Gesten](../home/shortcuts-and-gestures.md) und [Touch-Gesten](../chats/messages.md#touch-gestures).
 
@@ -215,15 +214,15 @@ Siehe [Tastenkürzel und Touch-Gesten](../home/shortcuts-and-gestures.md) und [T
 
 | Abschnitt | Was er enthält | Mehr dazu |
 | --- | --- | --- |
-| **Updates** | **Release Channel**, **Check for Updates** und **Refresh App** | [Marinara Engine aktualisieren](../UPGRADING.md) |
-| **Server** | **Restart Server** | |
-| **Timeouts & Retries** | Wie lange auf langsame Backends gewartet wird, und **Retry failed provider calls** | [Server-Konfiguration – Referenz](../CONFIGURATION.md) |
-| **Custom Request Parameters** | Wiederverwendbare Steuerelemente für anbieterspezifische Anfragefelder | [Generierungsparameter](../prompts/generation-parameters.md) |
+| **Updates** | **Release-Kanal**, **Nach Updates suchen** und **App aktualisieren** | [Marinara Engine aktualisieren](../UPGRADING.md) |
+| **Server** | **Server neu starten** | |
+| **Zeitlimits & Wiederholungen** | Wie lange auf langsame Backends gewartet wird, und **Retry failed provider calls** | [Server-Konfiguration – Referenz](../CONFIGURATION.md) |
+| **Eigene Anfrageparameter** | Wiederverwendbare Steuerelemente für anbieterspezifische Anfragefelder | [Generierungsparameter](../prompts/generation-parameters.md) |
 | **Lorebooks** | **Stable lorebook picks** und **Lorebook activation stats** | [Funktionsschalter](../configuration/features.md) |
 | **Security** | Das Admin-Geheimnis, **Allow custom Agent imports**, **Allow third-party extension imports** und **Load images from other websites in messages** | [Fernzugriff](../REMOTE_ACCESS.md#the-admin-secret-and-privileged-actions) |
 | **Access** | Die Anmeldung für den Fernzugriff, **Add a device** und was dieser Server hereinlässt | [Fernzugriff](../REMOTE_ACCESS.md) |
 | **Multiplayer** | Gemeinsam über mehrere Geräte in einem Chat spielen (in Arbeit) | [Server-Konfiguration – Referenz](../CONFIGURATION.md) |
-| **Troubleshooting** | **Copy Support Diagnostics**, **Debug mode** (protokolliert Modell-Payloads in der Serverkonsole), **Open Console** und **Show tap timings** | [Fehlerbehebung](../TROUBLESHOOTING.md#the-app-feels-slow-on-a-phone-or-tablet) |
+| **Troubleshooting** | **Support-Diagnose kopieren**, **Debug mode** (protokolliert Modell-Payloads in der Serverkonsole), **Konsole öffnen** und **Show tap timings** | [Fehlerbehebung](../TROUBLESHOOTING.md#the-app-feels-slow-on-a-phone-or-tablet) |
 
 ## Wie sich Einstellungen zwischen Geräten abgleichen
 
@@ -247,6 +246,7 @@ Eine Einstellung mit dem Hinweis **Nur auf diesem Gerät** neben ihrem Namen wir
 | **Breite der Desktop-Seitenleiste** (auch durch Ziehen am Rand der Seitenleiste einstellbar) | **Einstellungen → Erscheinungsbild → Layout** |
 | **Neues Layout**, **Akzentpuls**, **RGB-Modus** | **Einstellungen → Erscheinungsbild → Theme** |
 | **Reduzierte Paint-Effekte** | **Einstellungen → Erscheinungsbild → Effekte** |
+| **Roleplay-Avatare** (Avatarstil), **Skalierung der Nachrichten-Avatare** | **Einstellungen → Erscheinungsbild → Avatare** |
 | **Sende auf Enter** | **Einstellungen → Chatten → Nachrichtenbox** |
 | **Wischgesten auf Touchscreens** | **Einstellungen → Kürzel** |
 | **Debug-Modus**, **Reaktionszeiten anzeigen** | **Einstellungen → Erweitert → Fehlerbehebung** |

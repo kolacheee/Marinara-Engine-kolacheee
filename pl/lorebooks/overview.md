@@ -90,7 +90,7 @@ Otwórz **Biblioteka → Księgi wiedzy**. U góry są przyciski **Przeglądaj o
 
 Kliknij lorebook, żeby go otworzyć.
 
-W bardzo szerokim oknie (około 2560 pikseli lub więcej) kliknięcie lorebooka pokazuje go w panelu bocznym obok listy: wpisy w tabeli ze słowami kluczowymi, tokenami i informacją o tym, kiedy każdy się aktywuje, oraz tekst klikniętego wpisu. Kliknij lorebook dwukrotnie albo naciśnij <kbd>Enter</kbd> przy wyświetlonym lorebooku, żeby go otworzyć. Panel ma przyciski **Otwórz edytor**, **Otwórz obok** (widok podzielony) i **Ukryj panel**. Zobacz [panel boczny](../characters/library-organization.md#very-wide-windows-the-side-panel).
+W bardzo szerokim oknie (około 2560 pikseli lub więcej) panel boczny obok listy pokazuje lorebook, nad którym znajduje się wskaźnik myszy (albo ten, do którego przejdziesz klawiaturą): wpisy w tabeli ze słowami kluczowymi, tokenami i informacją o tym, kiedy każdy się aktywuje, oraz tekst klikniętego wpisu. Kliknięcie lorebooka albo naciśnięcie <kbd>Enter</kbd> otwiera go, jak na każdym innym ekranie. Jego edytor jest wtedy wyśrodkowany i ma taką samą szerokość jak pozostałe strony biblioteki. Panel ma przyciski **Otwórz edytor**, **Otwórz obok** (widok podzielony) i **Ukryj panel**. Zobacz [panel boczny](../characters/library-organization.md#very-wide-windows-the-side-panel).
 
 ### Organizowanie lorebooków
 
@@ -106,7 +106,7 @@ Klasyczny panel pokazuje te same foldery i kolejność w formie listy. U góry p
 Poniżej są trzy przyciski z ikonami. Ich nazwy widać po najechaniu na nie kursorem.
 
 - **New** otwiera okno **Create Lorebook**.
-- **Import** (import) otwiera okno **Import Lorebook**. Zobacz [Importowanie i eksportowanie lorebooków](import-export.md).
+- **Importuj** otwiera okno wyboru plików i pasek **Importuj lorebook** u góry strony. Zobacz [Importowanie i eksportowanie lorebooków](import-export.md).
 - **Select** (wybór) włącza tryb wielokrotnego wyboru, dzięki czemu da się naraz wyeksportować lub usunąć kilka lorebooków.
 
 Pod przyciskami:
@@ -114,7 +114,7 @@ Pod przyciskami:
 - Pole **Search lorebooks** filtruje po nazwie, opisie, nazwach powiązanych postaci i person oraz po tagach. Działa tu też `tag:name`.
 - **Tagi** obok pola wyszukiwania pokazują tylko lorebooki ze wszystkimi wybranymi tagami albo **Bez tagów**. Zobacz [Tagi](../characters/library-organization.md#tags).
 - Lista **Sort order** oferuje **Manual order** (kolejność ręczna), **A-Z**, **Z-A**, **Newest**, **Oldest**, **Najwięcej tokenów** i **Najmniej tokenów**. Sortowanie według rozmiaru korzysta z szacowanej wielkości wszystkich wpisów lorebooka, także wyłączonych, którą widać też w każdym wierszu. Przy opcji **Manual order** przeciągnij lorebooki na miejsce albo użyj <kbd>Alt</kbd>+<kbd>Up</kbd> i <kbd>Alt</kbd>+<kbd>Down</kbd>.
-- **New Folder** (nowy folder) tworzy folder biblioteki. Przeciągnij na niego lorebook. Na telefonie przytrzymaj lorebook, a potem go przeciągnij. Te foldery to co innego niż foldery wpisów wewnątrz lorebooka.
+- **Nowy folder** tworzy folder biblioteki. Przeciągnij na niego lorebook. Na telefonie przytrzymaj lorebook, a potem go przeciągnij. Te foldery to co innego niż foldery wpisów wewnątrz lorebooka. Foldery mogą zawierać foldery: zobacz [Foldery wewnątrz folderów](../characters/library-organization.md#folders-inside-folders).
 
 Każdy wiersz ma przyciski **Copy** (kopiowanie, tworzy kopię lorebooka) i **Delete** (usunięcie). Pojawiają się po najechaniu kursorem na wiersz, a na urządzeniach mobilnych widać je zawsze. Wyłączony lorebook ma plakietkę **OFF**. Kliknij obrazek, żeby go wgrać albo podmienić.
 

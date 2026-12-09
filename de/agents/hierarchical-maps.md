@@ -353,7 +353,7 @@ An den Anbieter gehen genau die bearbeiteten positiven und negativen Prompts aus
 
 ## Den automatischen Grafik-Prompt anpassen
 
-Öffne **Settings → Media → Prompt Overrides** und wähl **Maps location artwork**. Das ist die globale Vorlage für Vorschau und Generierung automatischer Ortsgrafiken. Variablen nutzen die Syntax `${variableName}` und lassen sich aus dem Editor heraus einfügen.
+Öffne **Bibliothek → Chat-Setups → Bildeinstellungen → Prompts** und wähl **Maps location artwork**. Das ist die globale Vorlage für Vorschau und Generierung automatischer Ortsgrafiken. Variablen nutzen die Syntax `${variableName}` und lassen sich aus dem Editor heraus einfügen.
 
 | Variable | Bedeutung |
 | --- | --- |
@@ -507,7 +507,7 @@ Kein Weg aus aktiven übergeordneten und untergeordneten Orten sowie verfügbare
 
 ### Automatische Grafik-Prompts enthalten unerwünschtes Material
 
-- Das Game-Genre taucht immer auf: Öffne **Settings → Media → Prompt Overrides → Maps location artwork**, entferne `${genreLine}` und speichere.
+- Das Game-Genre taucht immer auf: Öffne **Einstellungen → Medien → Prompt-Überschreibungen → Maps location artwork**, entferne `${genreLine}` und speichere.
 - Der Kampagnenstil taucht auf, obwohl er aus sein sollte: Prüf **Chat-Einstellungen → Illustrator → Use campaign art style**. Steht der Schalter aus, sind `${campaignArtStyle}` und `${campaignArtStyleLine}` leer.
 - Ein übergeordnetes Wahrzeichen taucht in jedem untergeordneten Bild auf: Vermeide `${parentLocationDescription}` und `${locationPath}` in der Vorlage, solange sie nicht nötig sind.
 - Der negative Prompt enthält unerwarteten Text: Bearbeite das negative Feld vor dem Bestätigen und prüf danach die globale negative Bild-Einstellung. Die Vorlage von Maps baut nur den positiven Prompt.

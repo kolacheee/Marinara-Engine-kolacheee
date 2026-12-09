@@ -1,6 +1,6 @@
 # ローカルモデルやセルフホストモデルへの接続
 
-このガイドでは、Ollama、LM Studio、KoboldCpp、llama.cppなどのプログラムを通じて、自分のコンピューターやサーバーで動くAIモデルにMarinara Engineを接続します。別のサーバーを用意せずにMarinaraが自分で動かす小さな内蔵モデル、Sidecarについては、[Sidecarのセットアップ](local-model.md)を参照してください。
+このガイドでは、Ollama、LM Studio、KoboldCpp、llama.cpp、TabbyAPI、vLLM、text-generation-webui(oobabooga)などのプログラムを通じて、自分のコンピューターやサーバーで動くAIモデルにMarinara Engineを接続します。別のサーバーを用意せずにMarinaraが自分で動かす小さな内蔵モデル、Sidecarについては、[Sidecarのセットアップ](local-model.md)を参照してください。
 
 ## Custom接続の作成
 
@@ -8,12 +8,12 @@
 
 始める前に、モデルサーバーをインストールして起動し、モデルを読み込んでおいてください。たとえば、`ollama.com`からOllamaをダウンロードし、その手順に従ってモデルを取得します。Marinaraはサーバーに接続するだけで、サーバーを起動することはありません。サーバーは、コンピューター上のWebアドレスでリクエストに応答します。このアドレスをエンドポイントと呼びます。
 
-1. **Library → Connections**(ライブラリー → 接続)を開き、**New connection**(新しい接続)をクリックします。**Text**(テキスト)タブでサービスの一覧が開きます。
-2. **Self-hosted**(セルフホスト)で、使っているサーバー(**Ollama**、**LM Studio**、**KoboldCpp**、**llama.cpp**のいずれか)をクリックします。これらには**Self-hosted**のタグが付いています。初回は一部のサービスしか表示されません。下部の**Show all services**(すべてのサービスを表示)をクリックするか、**Search services**(サービスを検索)にサーバー名を入力してください。それ以外のサーバーでは、**OpenAI-compatible address**(OpenAI互換アドレス)をクリックします。
-3. **Server address**(サーバーアドレス)を確認します。名前の挙がった4つのサーバーでは、すでに入力されています。それ以外のサーバーでは、そのアドレスを入力します。下の表を参照してください。`/chat/completions`で終わる完全なチャット用アドレスも使えます。Marinaraは、その手前の部分を使います。入力中にMarinaraがアドレスを確認し、サーバーが応答するかどうかを欄の下に表示します。
-4. **API key (optional)**(APIキー(任意))は空のままにします。ほとんどのローカルサーバーにキーは不要です。**More options**(その他のオプション)には、**Requests per minute**(1分あたりのリクエスト数)と**Parallel requests**(並列リクエスト数)があります([処理の種類に応じたリクエストの実行順](#requests-go-in-task-order)を参照)。
+1. **ライブラリー → 接続**を開き、**新しい接続**、上部の**このコンピューター上**の順にクリックします。(ネットワーク経由でMarinaraにアクセスするスマートフォンや別のコンピューターでは、Marinaraが動いているコンピューターを指します。)**テキスト**タブで一覧が開きます。
+2. Marinaraが自身のコンピューターで動作中と検出したサーバーが先頭に並び、それぞれのモデル数も表示されます。**セルフホスト**で、使っているサーバー(**Ollama**、**LM Studio**、**KoboldCpp**、**llama.cpp**、**TabbyAPI**、**vLLM**、**text-generation-webui**)をクリックします。**サービスを検索**に名前を入力することもできます。`tabby`、`vllm`、`ooba`、`oobabooga`でも見つかります。それ以外のサーバーでは、上部の**プロキシ**をクリックしてアドレスを入力します。
+3. **サーバーアドレス**を確認します。名前の挙がったサーバーでは、一般的なアドレスがすでに入力されています。それ以外のサーバーでは、そのアドレスを入力します。下の表を参照してください。`/chat/completions`で終わる完全なチャット用アドレスも使えます。Marinaraは、その手前の部分を使います。入力中にMarinaraがアドレスを確認し、サーバーが応答するかどうかを欄の下に表示します。
+4. ほとんどのローカルサーバーにキーは不要なので、**APIキー(任意)**は空のままにします。TabbyAPIは例外です。初回起動時にキーを作成し、キーのないリクエストを拒否するため、**APIキー**欄がアドレスのすぐ下にあります。TabbyAPIのフォルダー内の`api_tokens.yml`にある`api_key`を貼り付けてください(または`disable_auth`でキーの確認をオフにします)。**その他のオプション**には、**1分あたりのリクエスト数**と**並列リクエスト数**があります([処理の種類に応じたリクエストの実行順](#requests-go-in-task-order)を参照)。
 5. **Connect**(接続)をクリックします。確認に失敗している場合、ボタンは**Continue anyway**(このまま続ける)になり、確認に合格しないままアカウントを保存します。
-6. 「Found in _your account_ — use it for:」というシートが開きます。このサーバーでチャットに返信するには、**Main**(メイン)にチェックを入れます。その下の行に使うモデル名が表示されます。**Done**(完了)をクリックします。**Skip for now**(今はスキップ)を選ぶかシートを閉じると、役割を割り当てずにアカウントを追加します。あとから**Connections**(接続)の上部にある**Main model**(メインモデル)ボックスで役割を割り当ててください。
+6. ウィンドウに「_接続名_に接続済み」、続いて「_接続名_でモデルN個が見つかりました。用途:」(または「_接続名_で見つかりました。用途を選択:」)と表示されます。このサーバーでチャットに返信するには、**メイン**にチェックを入れます。サーバーに複数のモデルがある場合は、**メイン**の下のドロップダウンでモデルを選びます。それ以外の場合は、その下の行に使うモデル名が表示されます。**完了**をクリックします。**今はスキップ**を選ぶかシートを閉じると、役割を割り当てずに接続を追加します。あとから**接続**の上部にある**メインモデル**ボックスで役割を割り当ててください。
 
 **Connections**に、アカウントとそのモデルが表示されます。名前を変えるには、タイトルをクリックします。
 
@@ -29,8 +29,8 @@ KokoroやAllTalkなど、自分で動かす音声サーバーについては、[
 ローカルまたはセルフホストのサーバーは、読み込まれているモデルで応答できるため、そのアカウントには**Default**(デフォルト)モデルを登録できます。Connectionsの表では「Whatever model the server has loaded」と表示され、星はありません。
 
 - llama.cppとKoboldCppは1つのモデルを動かし、リクエストでどの名前を指定してもそのモデルで応答するため、Defaultはモデル名を送信しません。
-- OllamaとLM Studioにはモデル名が必要です。これらでは、Defaultが動作中のモデルをサーバーに問い合わせ(Ollamaの`/api/ps`、LM Studioの読み込み済みモデル)、その名前を送信します。Ollamaでモデルが動いていない場合は、「Ollama has no model running」と表示されて返信が止まります。`ollama run <model>`でモデルを起動するか、名前を指定したモデルを追加してください。
-- 自分のコンピューターやネットワーク上のサーバー用に新しく作成したアカウントには、最初から**Default**モデルがあります。あとから追加するには、アカウントの**⋯**をクリックして**Add model**(モデルを追加)を選びます。**Default**が最初の行にあります。
+- OllamaとLM Studioにはモデル名が必要です。これらでは、Defaultが動作中のモデルをサーバーに問い合わせ(Ollamaの`/api/ps`、LM Studioの読み込み済みモデル)、その名前を送信します。Ollamaでモデルが動いていない場合は、「Ollama has no model running」と表示されて返信が止まります。`ollama run <model>`でモデルを起動するか、名前を指定したモデルを追加してください。通常のアドレス(ポート11434)のOllamaがこの問い合わせに応答しない場合は、モデル名なしで送信する代わりに、「Ollama did not say which model is running」と表示されて返信が止まります。
+- 自分のコンピューターやネットワーク上のサーバー用に新しく作成した接続には、サーバーによっては最初から**デフォルト**モデルがあります。含まれていない場合や、あとから追加する場合は、アカウントの**⋯**をクリックして**Add model**(モデルを追加)を選びます。**Default**が最初の行にあります。
 - **Default**はほかのモデルと同じように使えます。**Main model**(メインモデル)ボックスで**Main**(メイン)に設定するか、**Model for this chat**(このチャットのモデル)で選びます。
 - **Default**をクリックすると、名前のあるモデルと同じように、パラメーターやプロンプトプリセットなどの独自の設定を指定できます。
 
@@ -40,15 +40,17 @@ KokoroやAllTalkなど、自分で動かす音声サーバーについては、[
 
 ポートとは、サーバーがコンピューター上で使う番号付きの通信路のことです。`localhost`は同じコンピューターを意味するので、Marinaraとサーバーが1台のコンピューターで動いている場合は、これらのアドレスをそのまま使えます(Dockerの場合は除きます。[Docker内のMarinara](#marinara-in-docker)を参照)。
 
-| サーバー | アドレス |
-| --- | --- |
-| Ollama | `http://localhost:11434/v1` |
-| LM Studio | `http://localhost:1234/v1` |
-| KoboldCpp | `http://localhost:5001/v1` |
-| llama.cpp | `http://localhost:8080/v1` |
-| TabbyAPI | `http://localhost:5000/v1` |
-| vLLM | `http://localhost:8000/v1` |
-| text-generation-webui | `http://localhost:5000/v1` |
+| サーバー | アドレス | 補足 |
+| --- | --- | --- |
+| Ollama | `http://localhost:11434/v1` | |
+| LM Studio | `http://localhost:1234/v1` | |
+| KoboldCpp | `http://localhost:5001/v1` | |
+| llama.cpp | `http://localhost:8080/v1` | |
+| TabbyAPI | `http://localhost:5000/v1` | キーの確認をオフにしていなければ、`api_tokens.yml`のキーが必要です。 |
+| vLLM | `http://localhost:8000/v1` | `--api-key`を指定して起動した場合だけキーが必要です。 |
+| text-generation-webui | `http://localhost:5000/v1` | oobaboogaとも呼ばれます。`--api`を指定して起動してください。 |
+
+名前の挙がった各サーバーには、**セルフホスト**の下に専用のタイルがあり、このアドレスが自動で入力されます。TabbyAPIとtext-generation-webuiはどちらもポート5000を使うため、そのポートで動かすのはどちらか一方にするか、一方のサーバーと**サーバーアドレス**のポートを変更してください。
 
 `.local`で終わる名前(`http://gpu-box.local:11434/v1`など)は、`localhost`と同じように設定なしで使えます。
 
@@ -112,11 +114,12 @@ Marinaraは、すべてのリクエストをメッセージのリストとして
 | **Temperature**(温度)、**Top P**、**Max Output Tokens**(最大出力トークン) | `temperature`, `top_p`, `max_tokens` | すべてのサーバーに送信します。 |
 | **Frequency**(頻度)、**Presence**(存在) | `frequency_penalty`, `presence_penalty` | 0以外の場合に送信します。 |
 | **Top K**、**Min P** | `top_k`, `min_p` | 0以外の場合にカスタムエンドポイントに送信します。 |
-| **Stop sequences**(停止シーケンス) | `stop` | **Advanced Parameters**(詳細パラメーター)で1行に1つずつ指定します。改行は`\n`と書きます。 |
+| **詳しさ** | `verbosity` | モデルIDがGPT-5またはGPT-6のモデルの場合だけ送信します。ほかのモデルには送信しません。 |
+| **Stop sequences**(停止シーケンス) | `stop` | **詳細パラメーター**で1行に1つずつ指定します。改行は`\n`と書きます。 |
 | **Samplers for your own server**(自分のサーバー用サンプラー) | 下記参照 | それぞれのスイッチをオンにするまでオフです。 |
 | **Custom Parameters**(カスタムパラメーター) | 任意 | ほかの設定を指定するための生のJSONです。 |
 
-**Samplers for your own server**は、自分のコンピューター、ネットワーク、インターネット上(レンタルGPUやトンネル)にある自分のサーバーの場合に、**Advanced Parameters**(チャットの設定、またはモデルの**Chat defaults**(チャットのデフォルト))に表示されます。OpenRouter、DeepSeek、Chutesなど、既知のオンラインサービスでは表示されません。**Repetition penalty**(繰り返しペナルティ)(`repetition_penalty`)、**Repetition penalty range**(繰り返しペナルティの範囲)(`repetition_penalty_range`)、**DRY multiplier**(DRY倍率)、**DRY base**(DRYベース)、**DRY allowed length**(DRY許容長)(`dry_multiplier`, `dry_base`, `dry_allowed_length`)、**XTC threshold**(XTCしきい値)と**XTC probability**(XTC確率)(`xtc_threshold`, `xtc_probability`)、**Typical P**(`typical_p`)、**Mirostat mode**(Mirostatモード)、**tau**(Mirostat tau)、**eta**(Mirostat eta)(`mirostat`, `mirostat_tau`, `mirostat_eta`)、**Smoothing factor**(平滑化係数)(`smoothing_factor`)があります。サーバーは認識しないキーを無視します。また、一部のサンプラーはサーバーによって名前が異なります。llama.cppでは`repeat_penalty`と`repeat_last_n`、KoboldCppでは`rep_pen`と`rep_pen_range`、TabbyAPIとtext-generation-webuiでは`mirostat_mode`を使います。これらの名前は**Custom Parameters**に指定してください。
+**Samplers for your own server**は、自分のコンピューター、ネットワーク、インターネット上(レンタルGPUやトンネル)にある自分のサーバーの場合に、**詳細パラメーター**(チャットの設定、またはモデルの**デフォルトのチャットパラメーター**)に表示されます。OpenRouter、DeepSeek、Chutesなど、既知のオンラインサービスでは表示されません。**Repetition penalty**(繰り返しペナルティ)(`repetition_penalty`)、**Repetition penalty range**(繰り返しペナルティの範囲)(`repetition_penalty_range`)、**DRY multiplier**(DRY倍率)、**DRY base**(DRYベース)、**DRY allowed length**(DRY許容長)(`dry_multiplier`, `dry_base`, `dry_allowed_length`)、**XTC threshold**(XTCしきい値)と**XTC probability**(XTC確率)(`xtc_threshold`, `xtc_probability`)、**Typical P**(`typical_p`)、**Mirostat mode**(Mirostatモード)、**tau**(Mirostat tau)、**eta**(Mirostat eta)(`mirostat`, `mirostat_tau`, `mirostat_eta`)、**Smoothing factor**(平滑化係数)(`smoothing_factor`)があります。サーバーは認識しないキーを無視します。また、一部のサンプラーはサーバーによって名前が異なります。llama.cppでは`repeat_penalty`と`repeat_last_n`、KoboldCppでは`rep_pen`と`rep_pen_range`、TabbyAPIとtext-generation-webuiでは`mirostat_mode`を使います。これらの名前は**Custom Parameters**に指定してください。
 
 ```json
 { "repeat_penalty": 1.1, "repeat_last_n": 256 }
@@ -155,14 +158,17 @@ Marinaraは、モデルの**Max context window**(最大コンテキストウィ�
 | text-generation-webui | `/v1/internal/model/info`(`truncation_length`) |
 | Ollama | 動作中のモデルでは`/api/ps`、それ以外ではモデルのModelfileで設定した`num_ctx` |
 | LM Studio | 読み込み済みのモデルでは`/api/v0/models` |
+| vLLMなど、ほかのサーバー | 上記のいずれも応答しなかった場合は、`/v1/models`(`max_model_len`または`context_length`) |
 
-サーバーが何も報告しない場合は、32K(32,768トークン)と推定して設定します。Connectionsページには「32K context (assumed)」と表示され、モデルエディターの**Max context window**の下にもその旨が表示されます。この変更より前に保存したモデルは、以前の128Kのままです(手動で入力した値と区別できないため、これも推定として表示されます)。自分で設定した値は変更されません。サーバーが実際に使っている値に設定してください。サーバー側のコンテキストが小さいと、サーバー自身がプロンプトを切り詰めます。先頭から切り詰めることが多いため、エラーが出ないままキャラクターカードや指示が失われることがあります。
+**最大コンテキストウィンドウ**に自分で入力した値は、アプリが変更することはありません。欄の下には「自分で設定した値です。Marinaraが変更することはありません。」と表示されます。サーバーが報告した値には「アプリを開いたときにサーバーから報告された値です。」と表示され、モデル一覧から取得した値にもその旨が表示されます。
+
+サーバーが何も報告しない場合は、32K(32,768トークン)と推定して設定します。Connectionsページには「32K context (assumed)」と表示され、モデルエディターの**Max context window**の下にもその旨が表示されます。この変更より前に保存したモデルは、以前の128Kのままです(手動で入力した値と区別できないため、これも推定として表示されます)。サーバーが実際に使っている値に設定してください。サーバー側のコンテキストが小さいと、サーバー自身がプロンプトを切り詰めます。先頭から切り詰めることが多いため、エラーが出ないままキャラクターカードや指示が失われることがあります。
 
 Professor Mariは質問の前に約15,000トークン(自身の指示とツール)を送るため、少なくとも16Kのコンテキストを持つモデルが必要です。32Kなら回答のための余裕もできます。
 
 ### 推論モデル
 
-モデルの推論が`reasoning_content`、`<think>`、`<thinking>`、`<thought>`タグの中、またはGemmaのチャンネルマーカーで届く場合、Marinaraは**View model thoughts**(モデルの思考を表示)の中に隠します。ほかの囲みは、**Advanced Parameters**(詳細パラメーター)の**Thinking Tags**(思考のタグ)に追加してください。**Reasoning Effort: Off**(推論の度合い: オフ)では、`reasoning_effort: "none"`と`chat_template_kwargs: {"enable_thinking": false}`を送信し、Qwen 3などのチャットテンプレートで推論をオフにします。それ以外のレベルは、どこで動かしていても受け付ける一部のモデル系統(Kimi K3、OpenAIのGPT-5以降など)を除き、自分のサーバー上のモデルには送信しません。そのため、**Advanced Parameters**ではReasoning Effortが送信されないと表示されます。
+モデルの推論が`reasoning_content`、`<think>`、`<thinking>`、`<thought>`タグの中、またはGemmaのチャンネルマーカーで届く場合、Marinaraは**View model thoughts**(モデルの思考を表示)の中に隠します。ほかの囲みは、**詳細パラメーター**の**Thinking Tags**(思考のタグ)に追加してください。**Reasoning Effort: Off**(推論の度合い: オフ)では、`reasoning_effort: "none"`と`chat_template_kwargs: {"enable_thinking": false}`を送信し、Qwen 3などのチャットテンプレートで推論をオフにします。それ以外のレベルは、どこで動かしていても受け付ける一部のモデル系統(Kimi K3、OpenAIのGPT-5以降など)を除き、自分のサーバー上のモデルには送信しません。そのため、**詳細パラメーター**ではReasoning Effortが送信されないと表示されます。
 
 ### Docker内のMarinara
 

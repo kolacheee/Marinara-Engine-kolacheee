@@ -17,11 +17,13 @@
 2. **Background**(배경)를 클릭하세요. 작업 중에는 **Generating...**이 표시됩니다.
 3. 작업이 끝나면 새 그림이 배경 라이브러리에 추가되고 채팅 뒤에 표시됩니다. "Background generated." 메시지로 완료를 알려 줍니다.
 
+같은 장소를 다시 그리면 그림이 한 장 더 추가됩니다. 이전 그림과 그 그림의 날씨별 및 시간대별 버전은 라이브러리에 남으므로, 해당 그림을 표시하는 채팅도 계속 정상적으로 작동합니다.
+
 이 작업을 위해 Illustrator를 채팅에 추가할 필요는 없습니다. 한 번만 실행되며 자동 실행을 시작하지 않습니다.
 
-Marinara는 장면을 바탕으로 프롬프트를 만듭니다. 게임에서는 장르, 설정, 장소, 날씨, 시간대가 포함됩니다. 그림에는 **Backgrounds**(배경) 캔버스 크기가 적용되며, **Settings → Media → Image Generation**(설정 → 미디어 → 이미지 생성)에서 바꾸지 않으면 1280 x 720픽셀입니다.
+Marinara는 장면을 바탕으로 프롬프트를 만듭니다. 게임에서는 장르, 설정, 장소, 날씨, 시간대가 포함됩니다. 그림에는 **Backgrounds**(배경) 캔버스 크기가 적용되며, **Library → Chat setups → Image settings → Canvases**(라이브러리 → 채팅 구성 → 이미지 설정 → 캔버스)에서 바꾸지 않으면 1280 x 720픽셀입니다.
 
-작동하지 않는 경우: "Choose an image generation connection for the Illustrator agent, or mark one as the default image connection."은 이미지 모델을 찾지 못했다는 뜻입니다. **시작하기 전에**에서 설명한 대로 모델을 설정하세요. **Background** 버튼이 없으면 Illustrator가 설치되지 않은 것입니다.
+작동하지 않는 경우: "Choose an image generation connection for the Illustrator agent, or mark one as the default image connection."은 이미지 모델을 찾지 못했다는 뜻입니다. **시작하기 전에**에서 설명한 대로 모델을 설정하세요. **Background** 버튼이 회색으로 비활성화되어 있으면 Illustrator가 설치되지 않은 것입니다. 버튼 아래의 **Get Illustrator**(Illustrator 다운로드)를 클릭하세요.
 
 ## 새로운 장소마다 새 배경 만들기
 
@@ -125,7 +127,7 @@ Illustrator는 보통 실행 간격에 따라 장면을 확인하므로 새 장�
 
 ## 전송 전에 프롬프트 검토하기
 
-1. **Settings → Media → Generation Defaults**(설정 → 미디어 → 생성 기본값)를 여세요.
+1. **Settings → Media → Generation defaults**(설정 → 미디어 → 생성 기본값)를 여세요.
 2. **Expose media prompts before sending**(전송 전에 미디어 프롬프트 표시)을 켜세요.
 
 그러면 생성할 배경을 포함해 이미지 요청마다 **Review Image Prompt** 창이 열립니다. 프롬프트와 부정 프롬프트를 수정한 다음 **Generate**(생성)를 클릭해 전송하거나 **Cancel**(취소)을 클릭해 중단하세요. 입력한 글은 적은 그대로 전송됩니다.

@@ -23,9 +23,14 @@ Zanim zaczniesz, zdobądź klucz API w usłudze, z której chcesz korzystać. Po
 Większość usług wymaga rejestracji, a niektóre także doładowania środków, zanim klucz zacznie działać. Inne usługi opisuje przewodnik [Obsługiwani dostawcy AI](providers-reference.md). Żeby użyć modelu na własnym komputerze, zobacz [Podłączanie modelu lokalnego lub samodzielnie hostowanego](local-self-hosted.md).
 
 1. Otwórz **Biblioteka → Połączenia**. (Kliknij **Biblioteka** w prawym górnym rogu, a potem **Połączenia**. Możesz też nacisnąć <kbd>Ctrl</kbd>+<kbd>K</kbd> i wpisać `connections`. Na telefonie lub tablecie dotknij tytułu na górnym pasku, żeby wyszukać.)
-2. Kliknij **Nowe połączenie** (na telefonie **Nowy**). Otworzy się lista usług: najpierw **Zalecane**, potem **Subskrypcje**, **Samodzielnie hostowane** i **Usługi A–Z**. Zakładki u góry (**Tekst**, **Obraz**, **Wideo**, **Głos**, **Decyzje** i **Muzyka**) zawężają listę. Usługi czatu znajdziesz w zakładce **Tekst**.
-3. Kliknij wybraną usługę albo wpisz tekst w polu **Szukaj usług**. Dopóki nie masz konta czatu, zakładka **Tekst** pokazuje tylko usługi **Zalecane**. Kliknij **Pokaż wszystkie usługi**, żeby zobaczyć pozostałe.
-4. Wklej klucz w polu **Klucz API**. Kliknij przycisk z ikoną oka, żeby sprawdzić, czy wkleił się cały. Dla **AI Horde** anonimowy klucz jest już wypełniony.
+2. Kliknij **Nowe połączenie** (na telefonie **Nowy**). U góry wybierz, gdzie działa model:
+   - **Usługa online**: hostowana usługa, taka jak OpenAI, Anthropic, Google lub OpenRouter, z jej kluczem. Ten przewodnik opisuje tę opcję.
+   - **Proxy**: adres zgodny z OpenAI, na przykład proxy udostępnione przez kogoś. Zobacz [Dodawanie proxy](#adding-a-proxy).
+   - **Na tym komputerze**: serwer uruchamiany przez ciebie, taki jak Ollama lub LM Studio. Zobacz [Podłączanie modelu lokalnego lub samodzielnie hostowanego](local-self-hosted.md).
+
+   Marinara zapamiętuje twój wybór na tym urządzeniu. Za pierwszym razem otwiera się opcja **Proxy**, albo **Usługa online**, jeśli nie masz jeszcze konta czatu.
+3. W sekcji **Usługa online** lista pokazuje **Zalecane**, potem **Subskrypcje** i **Usługi A–Z**. Zakładki pod polem wyszukiwania (**Tekst**, **Obraz**, **Wideo**, **Głos**, **Decyzje** i **Muzyka**) zawężają listę. Usługi czatu znajdziesz w zakładce **Tekst**. Kliknij wybraną usługę albo wpisz tekst w polu **Szukaj usług lub wklej klucz**. Możesz też wkleić klucz w tym polu: klucz zaczynający się od `sk-ant-` (Anthropic), `sk-or-` (OpenRouter), `sk-proj-` (OpenAI), `AIza` (Google) lub `pst-` (NovelAI) otwiera odpowiednią usługę z wypełnionym kluczem. Marinara odczytuje tylko początek klucza i nigdzie go nie wysyła, żeby rozpoznać usługę. W przypadku innych kluczy, w tym zwykłych kluczy `sk-` używanych przez wiele usług, wybierz usługę samodzielnie. Dopóki nie masz konta czatu, zakładka **Tekst** pokazuje tylko usługi **Zalecane**. Kliknij **Pokaż wszystkie usługi**, żeby zobaczyć pozostałe.
+4. Wklej klucz w polu **Klucz API**, chyba że już tam jest. Kliknij przycisk z ikoną oka, żeby sprawdzić, czy wkleił się cały. Dla **AI Horde** anonimowy klucz jest już wypełniony.
 5. Kliknij **Połącz**. Marinara testuje klucz i odczytuje modele usługi.
 6. Karta pokazuje **…: połączono**. W sekcji **Znaleziono u dostawcy … – użyj do:** każdy wiersz to jedno zadanie, na przykład **Main** albo **Obrazy**. Main to zadanie pisania odpowiedzi w twoich czatach. Zaznacz zadania, które mają używać modelu znalezionego przez aplikację Marinara. Jeśli usługa nie udostępnia listy modeli, wpisz identyfikator modelu w wierszu.
 7. Kliknij **Gotowe**. Komunikat podaje zadania, które konto teraz obsługuje, i zawiera opcję **Cofnij**. Albo kliknij **Na razie pomiń**, żeby zachować konto bez przypisywania mu zadania.
@@ -42,6 +47,19 @@ Jeśli to nie zadziałało:
 - **The key was not accepted. Check that you copied all of it.** Wklej klucz jeszcze raz i kliknij **Try again** (ponowna próba). Klucz musi pochodzić z wybranej usługi.
 - **The service is busy, or your credit is used up.** Doładuj środki na stronie usługi albo poczekaj i spróbuj ponownie.
 - Komunikat **Marinara could not reach** oznacza, że nie udało się połączyć z usługą. Sprawdź połączenie z internetem, a potem kliknij **Try again**.
+
+### Dodawanie proxy
+
+Proxy to serwer przekazujący twoje żądania do modelu, na przykład reverse proxy prowadzone przez społeczność. Większość serwerów proxy przyjmuje żądania w formacie OpenAI.
+
+1. W **Biblioteka → Połączenia** kliknij **Nowe połączenie**, a potem **Proxy**.
+2. Wpisz adres proxy w polu **Adres serwera**, na przykład `https://proxy.example.com/v1`.
+3. Jeśli proxy udostępnia hasło lub klucz, wklej go w polu **Klucz API (opcjonalnie)**.
+4. Kliknij **Połącz**. Marinara odczytuje listę modeli proxy. Następnie wybierz zadania, które ma obsługiwać, tak jak w kroku 6 powyżej.
+
+Proxy obsługujące wyłącznie format Claude lub Gemini skonfiguruj w sekcji **Usługa online**: wybierz **Anthropic** lub **Google Gemini**, a potem wpisz adres proxy w **Więcej opcji → Adres**.
+
+**Edytuj konto** pokazuje wybraną kategorię konta (**Usługa online**, **Proxy** lub **Na tym komputerze**) przed nazwą usługi.
 
 ### Opcjonalne pola konta
 
@@ -68,7 +86,7 @@ Twoje pierwsze konto muzyki i efektów dźwiękowych staje się domyślne. Korzy
 
 ### Rozpoczynanie czatu bez konta
 
-Jeśli zaczniesz czat, zanim będziesz mieć jakikolwiek model, Marinara najpierw otwiera okno **Add account**. Po kliknięciu **Connect** kliknij model, a potem **Start chatting**.
+Jeśli zaczniesz czat, zanim będziesz mieć jakikolwiek model, Marinara najpierw otwiera okno **Nowe połączenie**. Po kliknięciu **Connect** kliknij model, a potem **Start chatting**.
 
 ## Strona Połączenia
 
@@ -111,11 +129,11 @@ W oknie **Model for**:
 1. Przejrzyj listę.
 2. Kliknij model. Lista pokazuje model wykonujący zadanie w grupie **Now** (teraz), potem twoje modele z grupy **Starred** (oznaczone gwiazdką), a potem zapisane modele według kont. **All models** (wszystkie modele) pod kontem otwiera jego pełną listę. Wpisz tekst w polu **Search all models or paste a model ID** (przeszukiwanie wszystkich modeli lub wklejenie identyfikatora modelu), żeby przeszukać naraz wszystkie konta. Nie trzeba wcześniej zapisywać modelu.
 
-**If it fails** (jeśli zawiedzie) u góry okna wybiera drugi model, który odpowiada, gdy pierwszy zawiedzie. **Add account** na dole otwiera okno **Dodaj konto**.
+**If it fails** (jeśli zawiedzie) u góry okna wybiera drugi model, który odpowiada, gdy pierwszy zawiedzie. **Nowe połączenie** na dole otwiera okno **Nowe połączenie**.
 
 ### Gdy funkcja potrzebuje modelu
 
-Funkcja, która nie może działać bez określonego rodzaju modelu, pokazuje etykietę **Needs an image model** (potrzebny model obrazów) albo analogiczną dla wideo, dźwięku, decyzji lub czatu. Widać ją na karcie agenta na stronie **Agenci**, w **Ustawienia czatu**, w edytorze agenta oraz w oknach obrazów i wideo. Kliknij **Set up** (konfiguracja) obok niej, a potem wybierz model albo kliknij **Add account**. Etykieta znika, gdy zadanie ma już model.
+Funkcja, która nie może działać bez określonego rodzaju modelu, pokazuje etykietę **Needs an image model** (potrzebny model obrazów) albo analogiczną dla wideo, dźwięku, decyzji lub czatu. Widać ją na karcie agenta na stronie **Agenci**, w **Ustawienia czatu**, w edytorze agenta oraz w oknach obrazów i wideo. Kliknij **Set up** (konfiguracja) obok niej, a potem wybierz model albo kliknij **Nowe połączenie**. Etykieta znika, gdy zadanie ma już model.
 
 ## Testowanie konta
 

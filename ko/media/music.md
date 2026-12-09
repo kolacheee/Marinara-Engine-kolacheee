@@ -103,7 +103,7 @@ Game Assets 밖의 폴더에서 재생하려면 서버의 로컬 접근 권한�
 
 1. 채팅을 열고 **Chat settings**(채팅 설정)를 여세요.
 2. **Music DJ** 설정에서 **Custom** 플레이어를 선택한 상태로 **Apply to**(적용 대상)를 열고 폴더를 저장할 위치를 고르세요.
-3. **Choose Folder**(폴더 선택)를 클릭하거나 **Music folder on this device**(이 기기의 음악 폴더)에 경로를 붙여 넣으세요.
+3. **Choose folder**(폴더 선택)를 클릭하거나 **Music folder on this device**(이 기기의 음악 폴더)에 경로를 붙여 넣으세요.
 
 | Apply to | 폴더를 쓰는 채팅 |
 | --- | --- |
@@ -113,14 +113,14 @@ Game Assets 밖의 폴더에서 재생하려면 서버의 로컬 접근 권한�
 
 Music DJ는 처음 찾은 폴더를 씁니다. 이 채팅의 폴더, 캐릭터의 폴더, 기본 폴더 순서로 찾습니다. 그룹 채팅은 캐릭터의 폴더를 쓰지 않습니다. 채팅이나 캐릭터의 폴더는 기본 소스가 Game Assets여도 재생됩니다.
 
-이 기기에 채팅 자체의 폴더가 없어 채팅이 Game Assets에서 재생하는 동안에는 **This chat**을 고르면 **Game Assets Music Folder**(게임 에셋 음악 폴더)도 표시됩니다. `music/combat`처럼 Game Assets의 하위 폴더를 입력하면 이 채팅에서만 그 폴더를 재생합니다. 비워 두면 기본값을 씁니다.
+이 기기에 채팅 자체의 폴더가 없어 채팅이 Game Assets에서 재생하는 동안에는 **This chat**을 고르면 **Game Assets music folder**(게임 에셋 음악 폴더)도 표시됩니다. `music/combat`처럼 Game Assets의 하위 폴더를 입력하면 이 채팅에서만 그 폴더를 재생합니다. 비워 두면 기본값을 씁니다.
 
 **In use:**(사용 중)에는 이 채팅이 재생하는 폴더와 그 폴더의 출처가 표시됩니다. 출처는 **This chat**, **From**과 캐릭터 이름, **Default**(기본값) 중 하나입니다.
 
 - **Use default**(기본값 사용)는 이 채팅에 지정한 폴더를 해제합니다. 그러면 채팅은 캐릭터의 폴더를, 없으면 기본 폴더를 재생합니다.
 - **Unlink from**(연결 해제)과 캐릭터 이름이 적힌 버튼은 모든 채팅에서 그 캐릭터의 폴더를 해제합니다.
 
-채팅에 Music DJ를 추가할 때도 같은 **Apply to** 선택지가 나타납니다. 채팅 자체의 폴더는 채팅 내보내기, 채팅 구성, **Export Profile**(프로필 내보내기) 파일에 들어가지 않습니다. 에이전트를 내보낼 때는 기본 폴더와 캐릭터 폴더가 빠집니다. 각 경로는 이 서버의 파일을 가리키므로 다른 서버에서는 의미가 없습니다.
+채팅에 Music DJ를 추가할 때도 같은 **Apply to** 선택지가 나타납니다. 채팅 자체의 폴더는 채팅 내보내기, 채팅 구성, **Export profile**(프로필 내보내기) 파일에 들어가지 않습니다. 에이전트를 내보낼 때는 기본 폴더와 캐릭터 폴더가 빠집니다. 각 경로는 이 서버의 파일을 가리키므로 다른 서버에서는 의미가 없습니다.
 
 ## 음악 플레이어 사용하기
 
@@ -162,7 +162,7 @@ Conversation에서는 Music DJ를 에이전트로 추가할 수 없습니다. �
 
 ## 음악과 효과음 생성하기
 
-Marinara는 Music DJ 없이도 새 연주곡과 효과음을 만들 수 있습니다. Game Mode와 Gacha Forge는 둘 다 만들고, Roleplay의 **Sound Cues**(사운드 큐)는 효과음을 만듭니다. ElevenLabs, SunoAPI 또는 직접 운영하는 호환 서버의 **Music & Sound Effects**(음악 및 효과음) 계정이 필요합니다. 추가하려면 **Connections → Add account**(연결 → 계정 추가)를 열고 **Music**(음악)을 클릭하세요. [Music & Sound Effects 계정 추가하기](../connections/connecting-to-a-provider.md#adding-a-music--sound-effects-account)와 [생성된 효과음과 음악](../game/game-assets.md#generated-sound-effects-and-music)을 참고하세요.
+Marinara는 Music DJ 없이도 새 연주곡과 효과음을 만들 수 있습니다. Game Mode와 Gacha Forge는 둘 다 만들고, Roleplay의 **Sound Cues**(사운드 큐)는 효과음을 만듭니다. ElevenLabs, SunoAPI 또는 직접 운영하는 호환 서버의 **Music & Sound Effects**(음악 및 효과음) 계정이 필요합니다. 추가하려면 **Library → Connections → New connection**(라이브러리 → 연결 → 새 연결)를 열고 **Music**(음악)을 클릭하세요. [Music & Sound Effects 계정 추가하기](../connections/connecting-to-a-provider.md#adding-a-music--sound-effects-account)와 [생성된 효과음과 음악](../game/game-assets.md#generated-sound-effects-and-music)을 참고하세요.
 
 ## 문제 해결
 

@@ -67,7 +67,7 @@ Les dossiers regroupent tes modèles, par exemple **RP** et **Work**. Un modèle
 2. Choisis un dossier, ou clique sur **New folder…** (nouveau dossier…), tape un nom et clique sur **Create** (créer).
 3. Pour voir tes dossiers, remplace **By account** (par compte) par **By folder** (par dossier) dans le menu situé à côté du menu de tri.
 
-Dans **By folder**, chaque dossier liste ses modèles avec le nom de leur compte, et les modèles sans dossier se trouvent sous **Not in a folder** (hors dossier). Clique sur **⋯** sur un dossier, ou fais un clic droit dessus, pour le renommer ou le supprimer. Supprimer un dossier garde ses modèles sous **Not in a folder**. Le panneau classique affiche les mêmes dossiers et te permet aussi de leur donner une icône et une couleur.
+Dans **By folder**, chaque dossier liste ses modèles avec le nom de leur compte, et les modèles sans dossier se trouvent sous **Not in a folder** (hors dossier). Clique sur **⋯** sur un dossier, ou fais un clic droit dessus, pour le renommer ou le supprimer. Le même menu propose **Nouveau sous-dossier** et **Déplacer le dossier** : les dossiers peuvent contenir des dossiers, voir [Des dossiers dans les dossiers](../characters/library-organization.md#folders-inside-folders). Un dossier placé dans un autre s'affiche à l'intérieur de celui-ci. Supprimer un dossier conserve ses modèles : ils sont déplacés avec ses sous-dossiers vers le dossier parent, ou sous **Aucun dossier**. Le panneau classique affiche les mêmes dossiers et te permet aussi de leur donner une icône et une couleur.
 
 ## Shuffle
 

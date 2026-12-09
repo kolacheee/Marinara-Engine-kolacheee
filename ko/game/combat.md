@@ -1,6 +1,6 @@
 # Game Mode: 전투
 
-Game Mode의 전투는 **Turn-Based** 메뉴 전투와 **Tactical**(전술) 격자 전투, 두 가지입니다. **New Game**(새 게임) 설정 페이지의 **World**(세계) 아래에 있는 **Combat**(전투)으로 둘 중 하나를 고릅니다. 나중에 바꾸려면 **Chat settings**(채팅 설정)를 열고 **Combat Style**(전투 스타일)을 펼친 다음 **Battle system**(전투 시스템)을 고르세요. 자체 전투를 진행하는 규칙 집합은 선택지를 제한할 수 있습니다. Game Master(GM, 게임을 진행하는 AI)가 조우를 구성하고 결과를 서술합니다. Marinara는 정해진 주사위 계산으로 전투 행동을 판정하므로, 누가 명중하는지는 AI가 정하지 않습니다.
+Game Mode의 전투는 **Turn-Based** 메뉴 전투와 **Tactical**(전술) 격자 전투, 두 가지입니다. **New Game**(새 게임) 설정 페이지의 **World**(세계) 아래에 있는 **Combat**(전투)으로 둘 중 하나를 고릅니다. 나중에 바꾸려면 **Chat settings**(채팅 설정)를 열고 **Combat style**(전투 스타일)을 펼친 다음 **Battle system**(전투 시스템)을 고르세요. 자체 전투를 진행하는 규칙 집합은 선택지를 제한할 수 있습니다. Game Master(GM, 게임을 진행하는 AI)가 조우를 구성하고 결과를 서술합니다. Marinara는 정해진 주사위 계산으로 전투 행동을 판정하므로, 누가 명중하는지는 AI가 정하지 않습니다.
 
 ## 인카운터 시작하기
 
@@ -228,7 +228,7 @@ Tactical 전투는 두 가지 방식 중 하나로 턴을 진행합니다.
 - **One at a time, by initiative**(우선권 순으로 한 명씩): 모든 유닛이 굴려서 정한 순서에 자리를 얻고, 차례가 된 유닛만 행동할 수 있습니다. 보드에 순서가 표시됩니다.
 - **Your whole party, then the enemies**(파티 전체가 먼저, 그다음 적): 파티 유닛이 각각 행동한 다음 적 단계가 진행됩니다. VN 게임은 이 방식을 사용합니다.
 
-바꾸려면 **Chat settings**를 열고 **Combat Style**을 펼친 다음 **Turn order**를 고르세요. 이 항목은 **Battle system**이 Tactical일 때 나타나며, 게임의 규칙 집합이 자체 전투를 진행하면 나타나지 않습니다. 변경은 다음 전투부터 적용됩니다. 진행 중인 전투는 원래 순서를 유지합니다.
+바꾸려면 **Chat settings**를 열고 **Combat style**을 펼친 다음 **Turn order**를 고르세요. 이 항목은 **Battle system**이 Tactical일 때 나타나며, 게임의 규칙 집합이 자체 전투를 진행하면 나타나지 않습니다. 변경은 다음 전투부터 적용됩니다. 진행 중인 전투는 원래 순서를 유지합니다.
 
 <a id="sight-cover-and-height"></a>
 

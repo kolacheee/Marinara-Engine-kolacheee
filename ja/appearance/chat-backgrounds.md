@@ -1,14 +1,14 @@
 # 背景ライブラリー
 
-背景ライブラリーには、チャットの後ろに表示できるすべての画像が入っています。自分でアップロードした画像、Illustratorが描いた画像、Marinaraに同梱されている画像が対象です。このガイドでは、チャット用の画像の選択、インポート、タグ付け、フォルダー、Roleplayのデフォルト背景、**Background Blur**(背景のぼかし)を説明します。
+背景ライブラリーには、チャットの後ろに表示できるすべての画像が入っています。自分でアップロードした画像、Illustratorが描いた画像、Marinaraに同梱されている画像が対象です。このガイドでは、チャット用の画像の選択、インポート、タグ付け、フォルダー、Roleplayのデフォルト背景、**背景のぼかし**を説明します。
 
 物語に合わせて変わる背景(Backgroundエージェント、ピン留めした場所、キャラクターに付いてくる画像)については、[物語に合わせて変わる背景](../roleplay/backgrounds.md)を参照してください。雨や雪の差分を含む、Illustratorが描く画像については、[Illustratorが作る背景](../media/scene-backgrounds.md)を参照してください。
 
-チャットの背景は、すべてのチャットモードで表示されます。Conversationのチャットでは、**Conversation Background**(Conversationの背景)のグラデーションが画像の上に重なったままになり、**Conversation background image opacity**(Conversationの背景画像の不透明度)で画像をどのくらい強く表示するかを決めます。[外観の設定](appearance-settings.md)を参照してください。
+チャットの背景は、すべてのチャットモードで表示されます。Conversationのチャットでは、**会話の背景**のグラデーションが画像の上に重なったままになり、**Conversation background image opacity**(Conversationの背景画像の不透明度)で画像をどのくらい強く表示するかを決めます。[外観の設定](appearance-settings.md)を参照してください。
 
 ## 開く場所
 
-**Settings → Appearance**(設定 → 外観)を開き、**Backgrounds**(背景)セクションを探します。ここには、**Chat Background**(チャットの背景)ピッカー、**Background Blur**(背景のぼかし)スライダー、**Conversation background image opacity**(Conversationの背景画像の不透明度)と**Chat List Backgrounds**(チャット一覧の背景)の設定があります。
+**Settings → Appearance**(設定 → 外観)を開き、**Backgrounds**(背景)セクションを探します。ここには、**Chat Background**(チャットの背景)ピッカー、**背景のぼかし**スライダー、**Conversation background image opacity**(Conversationの背景画像の不透明度)と**チャット一覧の背景**の設定があります。
 
 ピッカーには現在の背景のプレビューが表示されます。何も選んでいないときは**Default background**と表示されます。その下には**Recent**(最近)の背景が最大3つ並び、1回タップするだけで選べます。**Browse library**(ライブラリーを見る)で**Background Library**(背景ライブラリー)ウィンドウが開きます。チャット内では、**Chat settings → Background**(チャット設定 → 背景)で、そのチャット用の同じライブラリーが開きます。
 
@@ -112,9 +112,9 @@ Roleplayのデフォルト背景とは、新しいRoleplayチャットが最初�
 
 ## Background Blur
 
-**Background Blur**(背景のぼかし)は、チャットの後ろにある背景をぼかして、文字を読みやすくします。すべてのチャットモードの背景に適用されます。
+**背景のぼかし**は、チャットの後ろにある背景をぼかして、文字を読みやすくします。すべてのチャットモードの背景に適用されます。
 
-1. **Backgrounds**セクションで、**Background Blur**スライダーを探します。
+1. **Backgrounds**セクションで、**背景のぼかし**スライダーを探します。
 2. 0から24の範囲でドラッグします。数値が大きいほど、ぼかしが強くなります。
 
 0のときは**Off**と表示され、背景はくっきりしたままです。デフォルトは0です。
@@ -125,7 +125,7 @@ Roleplayのデフォルト背景とは、新しいRoleplayチャットが最初�
 | --- | --- |
 | チャットごとの**Chat Background** | サーバーに、そのチャットと一緒に保存されます。どのデバイスでもチャットに付いてきます。 |
 | フォルダーと振り分け | サーバーに、ライブラリーと一緒に保存されます。 |
-| Roleplayのデフォルト背景と**Background Blur** | デバイスごとに保存されます。ブラウザーやデバイスの間で同期しません。 |
+| Roleplayのデフォルト背景と**背景のぼかし** | デバイスごとに保存されます。ブラウザーやデバイスの間で同期しません。 |
 
 同期の仕組み全体については、[外観の設定](appearance-settings.md)を参照してください。
 

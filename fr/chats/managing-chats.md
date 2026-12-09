@@ -4,7 +4,7 @@ Tes chats se trouvent dans la barre latérale à droite, sous **Chats**. Clique 
 
 ## La liste des chats et les onglets de mode
 
-En haut se trouvent **Importer**, **Nouveau dossier**, **Sélectionner des chats** et **Nouveau**. Sur téléphone, tous sauf **Nouveau** sont dans le menu **⋯** à côté. En dessous, trois onglets de mode indiquent chacun le nombre de chats qu'ils contiennent. Chaque onglet ne répertorie que les chats de ce mode. Si aucun chat n'est ouvert, la liste démarre sur le mode de ton chat le plus récent ; un chat ouvert affiche l'onglet de son propre mode. Dans une barre latérale très étroite, les onglets perdent d'abord leurs icônes et leurs compteurs, puis seulement abrègent **Conversation** en **Convo**.
+En haut se trouvent **Importer**, **Nouveau dossier**, **Sélectionner des chats**, **Suppressions récentes** et **Nouveau**. Sur téléphone, tous sauf **Nouveau** sont dans le menu **⋯** à côté. En dessous, trois onglets de mode indiquent chacun le nombre de chats qu'ils contiennent. Chaque onglet ne répertorie que les chats de ce mode. Si aucun chat n'est ouvert, la liste démarre sur le mode de ton chat le plus récent ; un chat ouvert affiche l'onglet de son propre mode. Dans une barre latérale très étroite, les onglets perdent d'abord leurs icônes et leurs compteurs, puis seulement abrègent **Conversation** en **Convo**.
 
 | Onglet | Mode |
 | --- | --- |
@@ -12,7 +12,7 @@ En haut se trouvent **Importer**, **Nouveau dossier**, **Sélectionner des chats
 | **Roleplay** | Roleplay : une scène avec des personnages et un suivi de l'univers. |
 | **Game** | Game : un jeu de rôle solo mené par l'IA. |
 
-Chaque ligne affiche le nom du chat et les avatars de ses personnages. Dans les chats Conversation, un point de couleur sur un avatar indique le statut de ce personnage. Un badge rouge indique le nombre de messages non lus. Une ligne avec une petite icône de branche et un nombre correspond à un chat qui a plusieurs branches, regroupées sur une seule ligne. Voir [Branches de chat](branches.md). En fin de ligne, tu vois quand le chat a été utilisé pour la dernière fois et combien de messages il contient. Tu peux désactiver chacun de ces affichages dans **Paramètres → Apparence → Disposition**. Le dernier bouton de la ligne est **Plus d'actions** (⋯). Il ouvre le même menu qu'un clic droit sur la ligne : **Épingler**, **Renommer**, **Tags**, **Déplacer vers un dossier** et **Supprimer**. Sur un écran tactile, il ouvre ce menu dans un panneau, le même qu'un appui long sur la ligne. Les lignes de branches et de dossiers ont aussi un menu ⋯. Dans une barre latérale étroite, le ⋯ apparaît quand tu passes le pointeur sur la ligne. Sur un ordinateur, passer le pointeur sur une ligne affiche aussi un aperçu du chat.
+Chaque ligne affiche le nom du chat et les avatars de ses personnages. Dans les chats Conversation, un point de couleur sur un avatar indique le statut de ce personnage. Un badge rouge indique le nombre de messages non lus. Une ligne avec une petite icône de branche et un nombre correspond à un chat qui a plusieurs branches, regroupées sur une seule ligne. Voir [Branches de chat](branches.md). En fin de ligne, tu vois quand le chat a été utilisé pour la dernière fois et combien de messages il contient. Tu peux désactiver chacun de ces affichages dans **Paramètres → Apparence → Disposition**. Le dernier bouton de la ligne est **Plus d'actions** (⋯). Il ouvre le même menu qu'un clic droit sur la ligne : **Épingler**, **Renommer**, **Tags**, **Déplacer vers un dossier** et **Supprimer**. **Déplacer vers un dossier** n'apparaît que si l'onglet contient au moins un dossier. Sur un écran tactile, il ouvre ce menu dans un panneau, le même qu'un appui long sur la ligne. Les lignes de branches et de dossiers ont aussi un menu ⋯. Dans une barre latérale étroite, le ⋯ apparaît quand tu passes le pointeur sur la ligne. Sur un ordinateur, passer le pointeur sur une ligne affiche aussi un aperçu du chat.
 
 Les chats épinglés sont en tête de liste. Pour en épingler un, clique sur son ⋯ ou fais un clic droit dessus (ou balaie-le vers la gauche sur un écran tactile) et choisis **Épingler**.
 
@@ -25,7 +25,7 @@ Avant de commencer : ajoute au moins un compte dans **Connections** (Connexions)
 
 Marinara crée le chat et ouvre sa page de configuration dans un nouvel onglet : une page avec les choix principaux et **Plus d'options** pour le reste. Voir [Mode Conversation : premiers pas](../conversation/getting-started.md), [Mode Roleplay : premiers pas](../roleplay/getting-started.md) et [Game Mode : premiers pas](../game/getting-started.md). Tant que tu n'as pas terminé la configuration, le chat reste hors de la liste. Si tu quittes la configuration en choisissant de le garder, il apparaît sous **Configuration inachevée**, pour que tu puisses y revenir. Le chat commence avec le nom **Nouvelle conversation**, **Nouveau roleplay** ou **Nouvelle partie**. Une fois ses personnages choisis, il prend leurs noms, par exemple **Luna** ou **Luna, Sam**, que tu l'aies démarré depuis l'accueil, la liste Chats ou la page d'un personnage. Si un autre chat porte déjà ce nom, le nouveau est numéroté : **Luna (2)**, **Luna (3)**. Le mode ne fait pas partie du nom, car chaque liste l'affiche à côté du nom. Si tu as enregistré une configuration de chat par défaut marquée d'une étoile pour Conversation ou Roleplay, Marinara l'applique au nouveau chat. Voir [Configurations de chat](settings-profiles.md).
 
-Si ça n'a pas marché : sans compte enregistré, la fenêtre **Add account** (ajouter un compte) s'ouvre à la place d'un chat. Choisis un service, clique sur **Connect** (connecter), puis choisis un modèle. La marche à suivre complète se trouve dans [Se connecter à un fournisseur d'IA](../connections/connecting-to-a-provider.md).
+Si ça n'a pas marché : sans compte enregistré, la fenêtre **Nouvelle connexion** s'ouvre à la place d'un chat. Choisis un service, clique sur **Connect** (connecter), puis choisis un modèle. La marche à suivre complète se trouve dans [Se connecter à un fournisseur d'IA](../connections/connecting-to-a-provider.md).
 
 ## Importer un chat
 
@@ -54,7 +54,7 @@ Voir [Vue d'ensemble des Réglages du chat](chat-settings.md) pour savoir commen
 1. Clique sur le ⋯ de la ligne du chat, ou fais un clic droit sur la ligne, et choisis **Supprimer**. Sur un écran tactile, tu peux aussi balayer la ligne vers la gauche, ou appuyer longuement dessus, puis toucher **Supprimer**.
 2. Dans la boîte de dialogue **Delete Chat** (supprimer le chat), clique sur **Delete** (supprimer).
 
-Le chat disparaît aussitôt de la liste et un message **Supprimé** avec **Annuler** s'affiche pendant quelques secondes. **Annuler** remet le chat tel qu'il était (et le rouvre s'il était ouvert). Une fois le message fermé, la suppression est définitive. Elle arrête aussi toute réponse encore en cours d'écriture pour ce chat. Pour en supprimer plusieurs à la fois, voir [Sélectionner plusieurs chats](#selecting-multiple-chats) ; une suppression de plusieurs chats propose un seul bouton **Annuler** pour tous.
+Le chat disparaît aussitôt de la liste et un message **… déplacé dans Suppressions récentes** avec **Annuler** s'affiche pendant quelques secondes. **Annuler** remet le chat tel qu'il était (et le rouvre s'il était ouvert). Une fois le message fermé, tu peux encore récupérer le chat pendant 30 jours : voir [Suppressions récentes](#recently-deleted). La suppression arrête aussi toute réponse encore en cours d'écriture pour ce chat. Pour en supprimer plusieurs à la fois, voir [Sélectionner plusieurs chats](#selecting-multiple-chats) ; une suppression de plusieurs chats propose un seul bouton **Annuler** pour tous.
 
 Si le chat a plusieurs branches, la boîte de dialogue indique combien et propose deux choix :
 
@@ -63,7 +63,14 @@ Si le chat a plusieurs branches, la boîte de dialogue indique combien et propos
 
 Pour gérer les branches sans supprimer le chat, voir [Branches de chat](branches.md).
 
-Le réglage global de l'application **Confirm before deleting** (confirmer avant de supprimer) contrôle ces boîtes de dialogue. Il est activé par défaut. Il se trouve dans **Settings → General → Confirmations & Help** (Paramètres → Général → Confirmations et aide).
+Le réglage global de l'application **Confirmer avant de supprimer** contrôle ces boîtes de dialogue. Il est activé par défaut. Il se trouve dans **Paramètres → Général → Confirmations et aide**.
+
+### Suppressions récentes
+
+Les chats supprimés restent dans **Suppressions récentes** pendant 30 jours, puis sont supprimés définitivement. Pour ouvrir cette fenêtre, clique sur **Suppressions récentes** (la boîte avec une flèche) en haut de la liste des chats. Sur téléphone, le bouton est dans le menu **⋯** à côté de **Nouveau**. Tu peux aussi l'ouvrir depuis **Paramètres → Données → Sauvegarde et restauration → Chats supprimés → Ouvrir Suppressions récentes**.
+
+- **Restaurer** sur une ligne remet ce chat dans la liste. **Supprimer maintenant** supprime définitivement ce seul chat.
+- **Vider la corbeille** supprime définitivement tous les chats qui s'y trouvent. Cette action est irréversible.
 
 ## Les dossiers de chat
 
@@ -75,7 +82,9 @@ Les dossiers regroupent des chats à l'intérieur d'un onglet de mode.
 | Pour faire ceci | Fais cela |
 | --- | --- |
 | Renommer un dossier | Choisis **Renommer** dans le menu ⋯ de la ligne du dossier (ou fais un clic droit sur la ligne du dossier), double-clique ou touche-le deux fois, ou donne-lui le focus et appuie sur <kbd>F2</kbd>. Un nom vide est ignoré. |
-| Supprimer un dossier | Choisis **Supprimer le dossier** dans le menu ⋯ de la ligne du dossier, ou fais un clic droit sur la ligne du dossier. Une boîte de dialogue **Supprimer le dossier** apparaît quand le dossier contient des chats. Les chats remontent au niveau supérieur et ne sont pas supprimés. |
+| Supprimer un dossier | Choisis **Supprimer le dossier** dans le menu ⋯ de la ligne du dossier, ou fais un clic droit sur la ligne du dossier. Une boîte de dialogue **Supprimer le dossier** apparaît quand le dossier contient des chats. Les chats sont déplacés dans le dossier parent, ou au premier niveau, et ne sont pas supprimés. |
+| Créer un dossier dans un dossier | Choisis **Nouveau sous-dossier** dans le menu ⋯ de la ligne du dossier. Les dossiers peuvent être imbriqués sur six niveaux : voir [Dossiers dans des dossiers](../characters/library-organization.md#folders-inside-folders). |
+| Déplacer un dossier dans un autre | Choisis **Déplacer le dossier** dans le menu ⋯ de la ligne du dossier et choisis sa destination, ou fais-le glisser sur le nom de l'autre dossier. |
 | Réordonner les dossiers | Fais glisser un dossier vers le haut ou vers le bas. Le menu de tri passe sur **Custom** (personnalisé). |
 | Déplacer un chat dans un dossier | Clique sur le ⋯ de la ligne du chat (ou fais un clic droit sur la ligne) et choisis **Déplacer vers un dossier**, puis le dossier. Ou fais glisser la ligne sur le dossier. Sur écran tactile, fais un appui long sur le chat, touche **Déplacer vers un dossier** et choisis le dossier. |
 | Sortir un chat d'un dossier | **Déplacer vers un dossier → Aucun dossier**, ou fais-le glisser sur la zone vide sous les dossiers. |
@@ -130,7 +139,7 @@ Pour que l'application reste rapide, la liste des chats ne se recharge pas en pe
 2. Clique sur chaque chat voulu. Les lignes affichent une case à cocher au lieu d'ouvrir le chat.
 3. Utilise la barre en bas, qui indique combien de chats sont sélectionnés.
 
-**Exporter** télécharge les chats sélectionnés sous forme d'un fichier `.zip` contenant des fichiers `.jsonl`. **Supprimer** te demande de confirmer dans une boîte de dialogue **Supprimer les chats**, puis les retire, et un message **N chats supprimés** avec **Annuler** s'affiche pendant quelques secondes. **Annuler** les remet tous ; une fois le message fermé, la suppression est définitive. Clique de nouveau sur le bouton coche pour quitter le mode de sélection. Changer d'onglet efface aussi la sélection.
+**Exporter** télécharge les chats sélectionnés sous forme d'un fichier `.zip` contenant des fichiers `.jsonl`. **Supprimer** te demande de confirmer dans une boîte de dialogue **Supprimer les chats**, puis les retire, et un message **N chats déplacés dans Suppressions récentes** avec **Annuler** s'affiche pendant quelques secondes. **Annuler** les remet tous ; ensuite, restaure-les depuis [Suppressions récentes](#recently-deleted) dans un délai de 30 jours. Clique de nouveau sur le bouton coche pour quitter le mode de sélection. Changer d'onglet efface aussi la sélection.
 
 ## Les chats récents sur l'écran d'accueil
 

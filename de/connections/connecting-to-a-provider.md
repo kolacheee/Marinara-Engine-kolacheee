@@ -23,9 +23,14 @@ Bevor du anfängst, hol dir einen API-Key von dem Dienst, den du nutzen willst. 
 Bei den meisten Diensten musst du dich erst registrieren, bei manchen auch Guthaben aufladen, bevor ein Key funktioniert. Andere Dienste findest du unter [Unterstützte KI-Anbieter](providers-reference.md). Wie du ein Modell auf deinem eigenen Rechner nutzt, steht unter [Ein lokales oder selbst gehostetes Modell verbinden](local-self-hosted.md).
 
 1. Öffne **Bibliothek → Verbindungen**. (Klick oben rechts auf **Bibliothek** und dann auf **Verbindungen**. Oder drück <kbd>Ctrl</kbd>+<kbd>K</kbd> und tipp `connections` ein. Auf einem Handy oder Tablet tippst du zum Suchen auf den Titel in der oberen Leiste.)
-2. Klick auf **Neue Verbindung** (auf einem Handy auf **Neu**). Eine Liste der Dienste öffnet sich: zuerst **Empfohlen**, dann **Abonnements**, **Selbst gehostet** und **Dienste A–Z**. Die Tabs oben (**Text**, **Bild**, **Video**, **Stimme**, **Entscheidung** und **Musik**) grenzen die Liste ein. Unter **Text** findest du die Chat-Dienste.
-3. Klick auf den gewünschten Dienst oder tipp in **Dienste suchen**. Solange du noch kein Chat-Konto hast, zeigt der Tab **Text** nur die Dienste unter **Empfohlen**. Klick auf **Alle Dienste anzeigen**, um die übrigen zu sehen.
-4. Füge deinen Key unter **API-Schlüssel** ein. Klick auf die Schaltfläche mit dem Auge, um zu prüfen, ob du den Key vollständig eingefügt hast. Bei **AI Horde** ist der anonyme Key bereits eingetragen.
+2. Klick auf **Neue Verbindung** (auf einem Handy auf **Neu**). Wähl oben, wo das Modell läuft:
+   - **Onlinedienst**: ein gehosteter Dienst wie OpenAI, Anthropic, Google oder OpenRouter mit seinem Schlüssel. Diese Anleitung folgt dieser Auswahl.
+   - **Proxy**: eine OpenAI-kompatible Adresse, etwa ein Proxy, den jemand mit dir geteilt hat. Siehe [Einen Proxy hinzufügen](#adding-a-proxy).
+   - **Auf diesem Rechner**: ein Server, den du selbst betreibst, etwa Ollama oder LM Studio. Siehe [Ein lokales oder selbst gehostetes Modell verbinden](local-self-hosted.md).
+
+   Marinara merkt sich deine Auswahl auf diesem Gerät. Beim ersten Mal öffnet sich **Proxy**, oder **Onlinedienst**, wenn du noch kein Chat-Konto hast.
+3. Unter **Onlinedienst** zeigt die Liste **Empfohlen**, dann **Abonnements** und **Dienste A–Z**. Die Tabs unter dem Suchfeld (**Text**, **Bild**, **Video**, **Stimme**, **Entscheidung** und **Musik**) grenzen die Liste ein. Unter **Text** findest du die Chat-Dienste. Klick auf den gewünschten Dienst oder tipp in **Dienste suchen oder Schlüssel einfügen**. Du kannst deinen Schlüssel auch dort einfügen: Beginnt er mit `sk-ant-` (Anthropic), `sk-or-` (OpenRouter), `sk-proj-` (OpenAI), `AIza` (Google) oder `pst-` (NovelAI), öffnet sich der zugehörige Dienst mit dem eingetragenen Schlüssel. Marinara liest nur den Anfang des Schlüssels und sendet ihn zur Erkennung nirgendwohin. Bei anderen Schlüsseln, darunter die einfachen `sk-`-Schlüssel vieler Dienste, musst du den Dienst selbst auswählen. Solange du noch kein Chat-Konto hast, zeigt der Tab **Text** nur die Dienste unter **Empfohlen**. Klick auf **Alle Dienste anzeigen**, um die übrigen zu sehen.
+4. Füge deinen Key unter **API-Schlüssel** ein, falls er noch nicht dort steht. Klick auf die Schaltfläche mit dem Auge, um zu prüfen, ob du den Key vollständig eingefügt hast. Bei **AI Horde** ist der anonyme Key bereits eingetragen.
 5. Klick auf **Verbinden**. Marinara testet den Key und liest die Modelle des Dienstes ein.
 6. Eine Karte meldet **… ist verbunden**. Unter **In … gefunden – verwenden für:** steht jede Zeile für eine Aufgabe, etwa **Main** oder **Bilder**. Main ist die Aufgabe, deine Chat-Antworten zu schreiben. Hak die Aufgaben an, die das von Marinara gefundene Modell nutzen sollen. Hat der Dienst keine Modellliste, gib die Modell-ID in der Zeile ein.
 7. Klick auf **Fertig**. Eine Meldung zeigt, welche Aufgaben das Konto jetzt übernimmt, und bietet **Rückgängig** an. Oder klick auf **Vorerst überspringen**, um das Konto ohne Aufgabenzuweisung zu behalten.
@@ -42,6 +47,19 @@ Wenn es nicht funktioniert hat:
 - **The key was not accepted. Check that you copied all of it.** Füge den Key erneut ein und klick auf **Try again** (erneut versuchen). Der Key muss von dem Dienst stammen, den du gewählt hast.
 - **The service is busy, or your credit is used up.** Lade auf der Website des Dienstes Guthaben auf, oder warte und versuch es erneut.
 - **Marinara could not reach** den Dienst. Prüf deine Internetverbindung und klick dann auf **Try again**.
+
+### Einen Proxy hinzufügen
+
+Ein Proxy ist ein Server, der deine Anfragen an ein Modell weiterleitet, etwa ein Reverse-Proxy einer Community. Die meisten Proxys akzeptieren das Anfrageformat von OpenAI.
+
+1. Klick unter **Bibliothek → Verbindungen** auf **Neue Verbindung** und dann auf **Proxy**.
+2. Gib unter **Serveradresse** die Adresse des Proxys ein, etwa `https://proxy.example.com/v1`.
+3. Hast du für den Proxy ein Passwort oder einen Schlüssel erhalten, füge ihn unter **API-Schlüssel (optional)** ein.
+4. Klick auf **Verbinden**. Marinara liest die Modellliste des Proxys. Wähl dann wie in Schritt 6 oben die Aufgaben aus, die er übernehmen soll.
+
+Einen Proxy, der nur das Format von Claude oder Gemini versteht, richtest du unter **Onlinedienst** ein: Wähl **Anthropic** oder **Google Gemini** und gib dann unter **Weitere Optionen → Adresse** die Adresse des Proxys ein.
+
+**Konto bearbeiten** nennt vor dem Dienstnamen die Auswahl, zu der ein Konto gehört (**Onlinedienst**, **Proxy** oder **Auf diesem Rechner**).
 
 ### Optionale Kontofelder
 
@@ -68,7 +86,7 @@ Dein erstes Konto für Musik & Soundeffekte wird zum Standard. Die Game-Einricht
 
 ### Einen Chat ohne Konto starten
 
-Startest du einen Chat, bevor du ein Modell hast, öffnet Marinara zuerst das Fenster **Add account**. Klick nach **Connect** auf ein Modell und dann auf **Start chatting**.
+Startest du einen Chat, bevor du ein Modell hast, öffnet Marinara zuerst das Fenster **Neue Verbindung**. Klick nach **Connect** auf ein Modell und dann auf **Start chatting**.
 
 ## Die Connections-Seite
 
@@ -111,11 +129,11 @@ In **Model for**:
 1. Sieh dir die Liste an.
 2. Klick auf ein Modell. Die Liste zeigt es unter **Now** (jetzt), danach deine Modelle unter **Starred** (mit Stern markiert) und dann deine gespeicherten Modelle nach Konto. **All models** (alle Modelle) unter einem Konto öffnet dessen vollständige Liste. Tipp in **Search all models or paste a model ID** (alle Modelle durchsuchen oder Modell-ID einfügen), um alle Konten auf einmal zu durchsuchen. Speichern musst du ein Modell vorher nicht.
 
-**Falls es fehlschlägt** oben im Fenster wählt ein zweites Modell, das antwortet, wenn das erste fehlschlägt. **Konto hinzufügen** unten öffnet das Fenster **Konto hinzufügen**.
+**Falls es fehlschlägt** oben im Fenster wählt ein zweites Modell, das antwortet, wenn das erste fehlschlägt. **Neue Verbindung** unten öffnet das Fenster **Neue Verbindung**.
 
 ### Wenn eine Funktion ein Modell braucht
 
-Eine Funktion, die ohne eine bestimmte Art von Modell nicht arbeiten kann, zeigt den Hinweis **Needs an image model** (oder entsprechend für Video, Audio, Decision oder Chat). Du siehst ihn auf der Karte des Agenten auf der Seite **Agents**, in den **Chat Settings** (Chat-Einstellungen), im Agenten-Editor sowie in den Fenstern für Bilder und Videos. Klick daneben auf **Set up** (Einrichten) und wähl dann ein Modell oder klick auf **Add account**. Der Hinweis verschwindet, sobald die Aufgabe ein Modell hat.
+Eine Funktion, die ohne eine bestimmte Art von Modell nicht arbeiten kann, zeigt den Hinweis **Needs an image model** (oder entsprechend für Video, Audio, Decision oder Chat). Du siehst ihn auf der Karte des Agenten auf der Seite **Agents**, in den **Chat Settings** (Chat-Einstellungen), im Agenten-Editor sowie in den Fenstern für Bilder und Videos. Klick daneben auf **Set up** (Einrichten) und wähl dann ein Modell oder klick auf **Neue Verbindung**. Der Hinweis verschwindet, sobald die Aufgabe ein Modell hat.
 
 ## Ein Konto testen
 

@@ -74,8 +74,8 @@ Buscar uma configuração de sprites, como Avatares de expressão, nas Configura
 
 Abra **Configurações do chat → Agentes** e localize o cartão **Expression Engine**:
 
-- **Sprite Source** (origem do sprite) é **Expressions**, **Full-body** ou as duas. As duas vêm ativadas por padrão, e pelo menos uma precisa continuar ativada.
-- **Expression Avatars** substitui o pequeno avatar da mensagem pelo sprite de expressão correspondente. Vem desativado por padrão e só funciona no Roleplay.
+- **Origem do sprite** é **Expressions**, **Full-body** ou as duas. As duas vêm ativadas por padrão, e pelo menos uma precisa continuar ativada.
+- **Avatares de expressão** substitui o pequeno avatar da mensagem pelo sprite de expressão correspondente. Vem desativado por padrão e só funciona no Roleplay.
 - **Only show active sprites** (mostrar só os sprites ativos) mostra só os personagens do último resultado concluído e mantém os sprites atuais visíveis enquanto o próximo resultado é gerado.
 
 ### Game Mode
@@ -88,14 +88,14 @@ Em um chat de Roleplay (fora do Visual Novel), os sprites ficam em uma coluna pr
 
 ### Mova e redimensione os sprites
 
-Assim que um dono de sprites está ativado, o cartão **Expression Engine** mostra **Sprite Layout** (disposição dos sprites).
+Assim que um dono de sprites está ativado, o cartão **Expression Engine** mostra **Disposição dos sprites**.
 
 1. Clique em **Organizar** e arraste cada sprite para onde quiser. Fora do Visual Novel, o sprite se move dentro da coluna dele.
 2. Clique em **Done**.
 
 **Redefinir** limpa as suas posições e volta à disposição automática. **Lado padrão** é **Esquerda** ou **Direita** e começa em Esquerda. Mudar essa opção inverte a disposição atual. **Aplicar a** permite definir a disposição para todos os personagens ou para um só.
 
-Quatro controles deslizantes definem o tamanho e o nível de transparência. **Expression Size** e **Full-body Size** vão de 5% a 200%. **Expression Opacity** e **Full-body Opacity** vão de 0% a 100%. Os tamanhos e as opacidades começam em 100%.
+Quatro controles deslizantes definem o tamanho e o nível de transparência. **Tamanho da expressão** e **Tamanho do corpo inteiro** vão de 5% a 200%. **Opacidade da expressão** e **Opacidade do corpo inteiro** vão de 0% a 100%. Os tamanhos e as opacidades começam em 100%.
 
 ## Gere sprites com IA
 
@@ -104,10 +104,10 @@ Antes de começar: adicione uma conexão de geração de imagens. Para sprites a
 1. Abra **Add sprites** e clique em **Generate Sprite**. No editor de persona, o botão fica em **Add Sprite**. A janela **Generate Sprites** abre.
 2. Escolha uma origem no topo: **Expressions (Portrait)** ou **Full-body**.
 3. Escolha uma **Image Generation Connection** (conexão de geração de imagens).
-4. Se quiser, adicione até quatro **Reference Images** (imagens de referência), ou marque uma caixa para usar o avatar atual ou a ficha de personagem como referência. Quando o personagem já tem sprites, **Use a saved sprite as a reference image** (usar um sprite salvo como imagem de referência) fica ativado: o rosto em repouso (neutro, quando houver) acompanha a requisição, para que os novos sprites se pareçam com os que você já tem.
-5. Escreva uma **Appearance Description** (descrição da aparência). Ela é obrigatória.
-6. Se quiser, ative **Transparent sprite background** (fundo transparente do sprite). Marinara deixa o plano de fundo transparente. Um modelo que desenha imagens transparentes recebe esse pedido, e as bordas são mantidas exatamente como foram desenhadas. Qualquer outro modelo desenha um fundo liso verde, magenta ou ciano, diferente das cores da **Appearance Description**, e Marinara o remove. A linha abaixo da caixa informa qual caso se aplica. A conexão define quais modelos desenham imagens transparentes: veja [Fundos transparentes](../media/image-providers.md#transparent-backgrounds).
-7. Defina **Expression Count** (ou **Pose Count**, para corpo inteiro) e escolha quais expressões ou poses criar.
+4. Se quiser, adicione até quatro **Imagens de referência**, ou marque uma caixa para usar o avatar atual ou a ficha de personagem como referência. Quando o personagem já tem sprites, **Use a saved sprite as a reference image** (usar um sprite salvo como imagem de referência) fica ativado: o rosto em repouso (neutro, quando houver) acompanha a requisição, para que os novos sprites se pareçam com os que você já tem.
+5. Confira a **Descrição da aparência**. Ela começa com a mesma aparência usada pelo gerador de avatares: a aparência para imagens quando está ativada; caso contrário, a aparência ou a descrição do card. Ela é obrigatória.
+6. Se quiser, ative **Transparent sprite background** (fundo transparente do sprite). Marinara deixa o plano de fundo transparente. Um modelo que desenha imagens transparentes recebe esse pedido, e as bordas são mantidas exatamente como foram desenhadas. Qualquer outro modelo desenha um fundo liso verde, magenta ou ciano, diferente das cores da **Descrição da aparência**, e Marinara o remove. A linha abaixo da caixa informa qual caso se aplica. A conexão define quais modelos desenham imagens transparentes: veja [Fundos transparentes](../media/image-providers.md#transparent-backgrounds).
+7. Defina **Número de expressões** (ou **Número de poses**, para corpo inteiro) e escolha quais expressões ou poses criar.
 8. Opcional, para expressões: marque **Sinalizar rostos que não correspondem à expressão**. Um [modelo de decisão que lê imagens](../connections/decision-models.md#features-that-look-at-pictures) analisa cada rosto depois de desenhado e marca os que talvez não mostrem a expressão com **Verificar**, para que você possa desmarcá-los ou desenhá-los de novo. Cada rosto leva um momento. Sem um modelo desse tipo, a caixa fica em cinza.
 9. Clique em **Generate**.
 

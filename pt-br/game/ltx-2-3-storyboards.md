@@ -84,7 +84,7 @@ Se você excluir um nó e continuar usando uma exportação antiga, sobram refer
 ## Crie a conta de vídeo
 
 1. Abra **Biblioteca → Conexões**.
-2. Clique em **Add account** (adicionar conta) e escolha uma conta **Video Generation** (geração de vídeo).
+2. Clique em **Nova conexão** e escolha uma conta **Video Generation** (geração de vídeo).
 3. Escolha **ComfyUI**.
 4. Informe a **Base URL** (URL base), normalmente `http://127.0.0.1:8188` quando o ComfyUI roda no mesmo computador.
 5. Cole o workflow completo em formato de API em **ComfyUI workflow**.
@@ -105,23 +105,23 @@ Abra o chat de Game Mode e depois **Configurações do chat → Agentes**. Ative
 | **Image model** | **Krea 2** |
 | **Estilo da imagem** | **Z-Image Turbo Narrative** |
 | **Usar o estilo de arte da campanha** | Off |
-| **Attach Card Appearance** | Off |
-| **Send Avatar References** | Off para este workflow testado |
+| **Anexar a aparência do card** | Off |
+| **Enviar referências de avatar** | Off para este workflow testado |
 
-O Animation Planner já recebe o contexto de aparência dos personagens do turno, por isso **Attach Card Appearance** fica desativado, para não acrescentar essa informação duas vezes. **Storyboard First Frame** também evita repetir a direção de arte da campanha em volta da cena de primeiro quadro já pronta do planner.
+O Animation Planner já recebe o contexto de aparência dos personagens do turno, por isso **Anexar a aparência do card** fica desativado, para não acrescentar essa informação duas vezes. **Storyboard First Frame** também evita repetir a direção de arte da campanha em volta da cena de primeiro quadro já pronta do planner.
 
-**Send Avatar References** controla as imagens de referência enviadas ao serviço de imagem do primeiro quadro. Ele não controla a entrada de primeiro quadro do LTX: o LTX recebe a ilustração pronta por meio de `%reference_image_name%`. Só ative as referências de avatar depois de confirmar que a sua conta de imagem tem suporte a elas e que elas ajudam.
+**Enviar referências de avatar** controla as imagens de referência enviadas ao serviço de imagem do primeiro quadro. Ele não controla a entrada de primeiro quadro do LTX: o LTX recebe a ilustração pronta por meio de `%reference_image_name%`. Só ative as referências de avatar depois de confirmar que a sua conta de imagem tem suporte a elas e que elas ajudam.
 
 O primeiro quadro pesa muito na qualidade da animação. Ele deve mostrar exatamente o instante anterior ao movimento planejado, com o sujeito, o trajeto, as mãos, a porta, o objeto ou o alvo bem visíveis.
 
-### Scene Videos
+### Vídeos de cena
 
 | Configuração | Valor recomendado |
 | --- | --- |
 | **Video model** | A conta do LTX 2.3 no ComfyUI que você criou |
-| **Game Video Prompt** | **Narration Passthrough** |
+| **Prompt de vídeo do Game** | **Narration Passthrough** |
 
-**Game Video Prompt** controla as animações manuais da Gallery e do Game Assets. Os clipes do Storyboard podem usar o próprio prompt sem mudar essas animações.
+**Prompt de vídeo do Game** controla as animações manuais da Gallery e do Game Assets. Os clipes do Storyboard podem usar o próprio prompt sem mudar essas animações.
 
 ### Storyboards
 
@@ -132,12 +132,12 @@ O primeiro quadro pesa muito na qualidade da animação. Ele deve mostrar exatam
 | **Usar prompts de personagem do NovelAI** | Off |
 | **Quadros-chave por turno** | 3 normalmente. Comece com 1 no primeiro teste com 8 GB de VRAM. |
 | **Duração do clipe de animação** | 5 segundos |
-| **Viewer Display** | Floating durante os testes |
+| **Exibição do visualizador** | Floating durante os testes |
 | **Illustration Planner** | **Still Keyframes** (a alternativa para os turnos sem vídeo) |
 | **Animation Planner** | **LTX Simple Image-to-Video** |
 | **Usar o modelo do storyboard** | On |
-| **Storyboard Illustration Prompt** | **Storyboard First Frame** |
-| **Storyboard Video Prompt** | **Narration Passthrough** |
+| **Prompt de ilustração do storyboard** | **Storyboard First Frame** |
+| **Prompt de vídeo do storyboard** | **Narration Passthrough** |
 
 - **LTX Simple Image-to-Video** é o planner recomendado. Ele planeja um primeiro quadro pronto para animar e um prompt de movimento direto, de 4 a 8 frases, com uma ação principal, um comportamento de câmera, movimento contido em volta dela e áudio relevante ou uma fala curta.
 - **LTX Director Storyboard** é uma opção avançada, com uma direção mais detalhada e atenta à duração, e regras de continuidade. Experimente quando o caminho simples estiver estável, ou quando um clipe mais longo precisar de mais fases encadeadas. Os dois usam o mesmo contrato com `%prompt%`.

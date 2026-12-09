@@ -32,7 +32,7 @@ Wbudowane pliki i foldery są chronione. Nie da się ich usunąć ani przenieś�
 
 1. Otwórz **Settings**.
 2. Przejdź do zakładki **Gra**.
-3. Znajdź sekcję **Game Assets** i kliknij **Asset Browser**.
+3. Znajdź sekcję **Zasoby gry** i kliknij **Asset Browser**.
 
 Albo otwórz go z gry:
 
@@ -117,7 +117,7 @@ Do każdego folderu można dopisać krótką notatkę. Kliknij tekst opisu albo 
 
 ### Ponowne skanowanie po zmianach spoza aplikacji
 
-Marinara trzyma wewnętrzną listę zasobów, żeby Game Mode szybko je odnajdywał. Przy wgrywaniu przez aplikację lista aktualizuje się sama. Jeśli skopiujesz pliki do folderu zasobów gry na komputerze poza aplikacją, kliknij **Rescan**, żeby ponownie odczytać folder. **Rescan** jest na pasku narzędzi panelu **Asset Browser** i w sekcji **Game Assets** w panelu **Settings**.
+Marinara trzyma wewnętrzną listę zasobów, żeby Game Mode szybko je odnajdywał. Przy wgrywaniu przez aplikację lista aktualizuje się sama. Jeśli skopiujesz pliki do folderu zasobów gry na komputerze poza aplikacją, kliknij **Rescan**, żeby ponownie odczytać folder. **Rescan** jest na pasku narzędzi panelu **Asset Browser** i w sekcji **Zasoby gry** w panelu **Settings**.
 
 ### Otwieranie folderu na komputerze
 
@@ -152,7 +152,7 @@ Jeśli to nie zadziałało: sprawdź model embeddingów przyciskiem **Testuj emb
 
 Game Mode potrafi generować efekty dźwiękowe i muzykę przez konto **Music & Sound Effects** (muzyka i efekty dźwiękowe). Wybierz ElevenLabs, SunoAPI albo własny zgodny serwer. Każdy nowy dźwięk lub utwór korzysta z konta w tej usłudze. Wbudowane pliki audio są dostępne bez generowania.
 
-**Zanim zaczniesz:** potrzebujesz konta **Muzyka i efekty dźwiękowe**. W **Biblioteka → Połączenia → Nowe połączenie** kliknij **Muzyka**, a potem swoją usługę. Zobacz [Dodawanie konta Muzyka i efekty dźwiękowe](../connections/connecting-to-a-provider.md#adding-a-music--sound-effects-account). Jeśli nie masz takiego konta, karta **Dźwięk gry** w kreatorze konfiguracji ma przycisk **Dodaj konto**, który otwiera to samo okno.
+**Zanim zaczniesz:** potrzebujesz konta **Muzyka i efekty dźwiękowe**. W **Biblioteka → Połączenia → Nowe połączenie** kliknij **Muzyka**, a potem swoją usługę. Zobacz [Dodawanie konta Muzyka i efekty dźwiękowe](../connections/connecting-to-a-provider.md#adding-a-music--sound-effects-account). Jeśli nie masz takiego konta, karta **Dźwięk gry** w kreatorze konfiguracji ma przycisk **Nowe połączenie**, który otwiera to samo okno.
 
 Aby później zmienić konto:
 

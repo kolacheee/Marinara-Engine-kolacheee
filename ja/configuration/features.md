@@ -3,8 +3,8 @@
 サーバーの一部の動作はオプションです。**削除したチャットメッセージを復元**以外のスイッチは初期状態でオフです。このスイッチは、削除したメッセージを**元に戻す**で復元できるように、初期状態でオンになっています。**設定**内の次の場所にあります。
 
 - **Stable lorebook picks**(ロアブックの選択を固定)、**Lorebook activation stats**(ロアブックの有効化統計)、**Vectors on for new lorebooks**(新しいロアブックのベクトルをオンにする): **Settings → Advanced → Lorebooks**(設定 → 詳細設定 → ロアブック)。
-- **Retry failed provider calls**(失敗したプロバイダー呼び出しを再試行): **Settings → Advanced → Timeouts & Retries**(設定 → 詳細設定 → タイムアウトと再試行)。
-- **Recover deleted chat messages**(削除したチャットメッセージの復元): **Settings → Data → Backup & Restore**(設定 → データ → バックアップと復元)。
+- **Retry failed provider calls**(失敗したプロバイダー呼び出しを再試行): **設定 → 詳細設定 → タイムアウトと再試行**。
+- **Recover deleted chat messages**(削除したチャットメッセージの復元): **設定 → データ → バックアップと復元**。
 
 クラシックレイアウトでは、Settingsでスイッチの名前を検索してください。
 

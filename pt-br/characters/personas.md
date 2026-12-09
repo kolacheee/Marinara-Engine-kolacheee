@@ -27,7 +27,7 @@ A macro `{{user}}` é um marcador. Marinara troca esse marcador pelo nome da per
 
 Abra **Biblioteca → Personas**. Funciona como a [página Personagens](library-organization.md#the-characters-page): cartões com retratos, **Importar**, **Nova persona** (em branco ou a partir de um modelo), uma caixa de busca, o menu de ordenação (**A a Z**, **Z a A**, **Recentes**, **Mais novos**, **Mais antigos**, **Mais tokens**, **Menos tokens**, **Minha ordem**) e os tamanhos dos cartões. Ao contrário da página Personagens, não tem botão **Tags**. Clique em um cartão para abrir a persona no Persona Editor.
 
-As mesmas ferramentas da página Personagens funcionam aqui: **⋯** em um cartão (**Duplicar**, **Mover para uma pasta**, **Exportar**, **Selecionar**, **Excluir**), arrastar cartões para definir **Minha ordem**, **Nova pasta** e **Selecionar** para exportar ou excluir várias personas de uma vez como `marinara-personas.zip`. Veja [Ações de um cartão](library-organization.md#a-cards-actions).
+As mesmas ferramentas da página Personagens funcionam aqui: **⋯** em um cartão (**Duplicar**, **Mover para uma pasta**, **Exportar**, **Selecionar**, **Excluir**), arrastar cartões para definir **Minha ordem**, **Nova pasta** (pastas podem conter pastas: veja [Pastas dentro de pastas](library-organization.md#folders-inside-folders)) e **Selecionar** para exportar ou excluir várias personas de uma vez como `marinara-personas.zip`. Veja [Ações de um cartão](library-organization.md#a-cards-actions).
 
 ## No layout clássico: o painel Personas
 
@@ -51,7 +51,8 @@ Em **Manual order**, arraste uma linha ou pressione <kbd>Alt</kbd>+<kbd>Up</kbd>
 
 O Persona Editor abre como uma página em sua própria aba. O caminho no topo mostra **Biblioteca › Personas ›** e o nome da persona; clique em **Personas** para voltar à lista. O topo da página tem:
 
-- **Salvar**. Mostra **Salvo** quando não há nada para salvar, e **Alterações não salvas** com um botão **Salvar** depois que você muda algo. <kbd>Ctrl</kbd>+<kbd>S</kbd> (<kbd>Cmd</kbd>+<kbd>S</kbd> no Mac) também salva.
+- **Salvar**. Mostra **Salvo** quando não há nada para salvar, e **Alterações não salvas** com um botão **Salvar** depois que você muda algo. <kbd>Ctrl</kbd>+<kbd>S</kbd> (<kbd>Cmd</kbd>+<kbd>S</kbd> no Mac) também salva. **Salvar** mantém o número da versão da persona.
+- **Salvar versão**. A seta ao lado de **Salvar** abre **Salvar** e **Salvar versão**, que aumenta o número da versão em um passo (1.0 → 1.1), como no [Character Editor](creating-and-editing-characters.md). <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd> (<kbd>Shift</kbd>+<kbd>Cmd</kbd>+<kbd>S</kbd> no Mac) faz o mesmo.
 - O menu **⋯** (**Mais ações**), com **Perguntar à Professor Mari**, **Exportar a persona**, **Mover para Personagens**, **Adicionar a persona como personagem**, **Duplicar a persona** e **Excluir a persona**.
 
 À esquerda ficam o avatar (**Adicionar imagem** e **Enviar**; com uma conexão de geração de imagens configurada, um botão de varinha também gera um), um campo de título ou comentário para um rótulo curto como `Modern AU version`, tags, **Perguntar à Professor Mari** e **Me ajude a preencher isto**.
@@ -82,7 +83,7 @@ O editor de persona funciona como o [Character Editor](creating-and-editing-char
 - **Other names** (outros nomes), como apelidos, nomes completos ou títulos pelos quais a persona também é conhecida. Nos chats de Roleplay, eles podem aparecer na cor do nome. Veja [Dê cor ao nome nas mensagens](choosing-your-persona.md#color-your-name-in-messages).
 - **Phonetic name**, usado só quando o Text to Speech (TTS) lê o seu nome em voz alta.
 - **Title / Comment**, um rótulo curto.
-- **Version**, com padrão `1.0`, e um botão liga/desliga **Automatic versioning** (versionamento automático).
+- **Version**, com padrão `1.0`, e um botão liga/desliga **Histórico de versões**.
 - **Tags**.
 - **Creator Notes**, que nunca são enviadas à IA.
 

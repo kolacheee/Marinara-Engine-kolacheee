@@ -10,16 +10,12 @@ Prompt Overridesでは、チャットモデルに送られるプロンプトは�
 
 ## エディターを探す
 
-1. **Settings**(設定)を開きます。
-2. **Media**(メディア)タブをクリックします。Illustratorエージェントをインストールするまで、このタブにはIllustratorのダウンロード案内だけが表示されます。
-3. 「Reusable image and video prompt templates」と説明された**Prompt Overrides**までスクロールします。
+画像と動画のテンプレートは2か所に分かれています。
 
-ここにエディターが2つあります。タイトルをクリックすると展開します。
-
-| エディター | 対象のテンプレート |
+| 場所 | 対象のテンプレート |
 | --- | --- |
-| **Video Generation Prompt Overrides** | GameとGalleryのシーン動画、Conversationの動画メッセージ、Conversationの通話のキャラクタークリップ、動く表情のポートレート。 |
-| **Image Generation Prompt Overrides** | Conversationの自撮り写真、GameのNPCポートレート、シーンのイラスト、絵コンテのプロンプト、**Noodle Post Image**テンプレート、そのほかの画像ビルダー。 |
+| **ライブラリー → チャットセットアップ → 画像設定 → プロンプト** | Conversationの自撮り写真、GameのNPCポートレート、シーンのイラスト、絵コンテのプロンプト、Mapsの場所のイラスト、**Noodle Post Image**テンプレート、そのほかの画像ビルダー。 |
+| **設定 → メディア → プロンプトの上書き**(**動画生成のプロンプトの上書き**) | GameとGalleryのシーン動画、Conversationの動画メッセージ、Conversationの通話のキャラクタークリップ、動く表情のポートレート。Illustratorエージェントをインストールするまで、**メディア**タブにはIllustratorのダウンロード案内だけが表示されます。 |
 
 ## テンプレートの編集
 

@@ -22,11 +22,11 @@ Zachowaj ten adres dla siebie. Każdy, kto go zna, może publikować wiadomości
 
 ## Włączanie kopiowania
 
-Pole webhooka znajduje się w ustawieniach każdego czatu, w sekcji **Connected Chats** (połączone czaty). Ma podpis **Discord Mirror** (kopiowanie wiadomości na Discord), a jego tekst zastępczy to `https://discord.com/api/webhooks/...`.
+Pole webhooka znajduje się w ustawieniach każdego czatu, w sekcji **Połączone czaty**. Ma podpis **Lustro Discord**, a jego tekst zastępczy to `https://discord.com/api/webhooks/...`.
 
 1. Otwórz czat, którego wiadomości mają być kopiowane.
 2. Otwórz **Ustawienia czatu**.
-3. Znajdź sekcję **Connected Chats**.
+3. Znajdź sekcję **Połączone czaty**.
 4. Wklej adres webhooka w polu przy dolnej krawędzi tej sekcji.
 
 Od tej chwili kopiowanie działa w tym czacie. Aby je wyłączyć, wyczyść pole.

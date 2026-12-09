@@ -90,7 +90,7 @@ Eldoria is a rainy port city ruled by a council of nine merchants.
 
 로어북을 클릭하면 열립니다.
 
-아주 넓은 창(약 2560픽셀 이상)에서는 로어북을 클릭하면 목록 옆의 측면 패널에 표시됩니다. 항목이 키워드, 토큰 수, 작동 시점과 함께 표로 나오며, 항목을 클릭하면 본문이 표시됩니다. 로어북을 두 번 클릭하거나 표시 중인 로어북에서 <kbd>Enter</kbd>를 누르면 열립니다. 패널에는 **Open editor**(편집기 열기), **Open beside**(옆에 열기, 분할 보기), **Hide panel**(패널 숨기기)이 있습니다. [측면 패널](../characters/library-organization.md#very-wide-windows-the-side-panel)을 참고하세요.
+아주 넓은 창(약 2560픽셀 이상)에서는 마우스 포인터를 올려 둔 로어북(또는 키보드로 이동한 로어북)이 목록 옆의 측면 패널에 표시됩니다. 항목이 키워드, 토큰 수, 작동 시점과 함께 표로 나오며, 항목을 클릭하면 본문이 표시됩니다. 다른 화면과 마찬가지로 로어북을 클릭하거나 <kbd>Enter</kbd>를 누르면 열립니다. 편집기는 다른 Library 페이지와 같은 너비로 가운데에 표시됩니다. 패널에는 **Open editor**(편집기 열기), **Open beside**(옆에 열기, 분할 보기), **Hide panel**(패널 숨기기)이 있습니다. [측면 패널](../characters/library-organization.md#very-wide-windows-the-side-panel)을 참고하세요.
 
 ### 로어북 정리하기
 
@@ -106,7 +106,7 @@ Eldoria is a rainy port city ruled by a council of nine merchants.
 그 아래에는 아이콘 버튼이 3개 있으며, 마우스를 올리면 이름이 표시됩니다.
 
 - **New**는 **Create Lorebook** 창을 엽니다.
-- **Import**(가져오기)는 **Import Lorebook**(로어북 가져오기) 창을 엽니다. [로어북 가져오기와 내보내기](import-export.md)를 참고하세요.
+- **Import**(가져오기)는 파일 선택 창과 페이지 위쪽의 **Import lorebook**(로어북 가져오기) 막대를 엽니다. [로어북 가져오기와 내보내기](import-export.md)를 참고하세요.
 - **Select**(선택)는 다중 선택을 켜서 여러 로어북을 한 번에 내보내거나 삭제할 수 있게 합니다.
 
 버튼 아래에는 다음이 있습니다.
@@ -114,7 +114,7 @@ Eldoria is a rainy port city ruled by a council of nine merchants.
 - **Search lorebooks**(로어북 검색)는 이름, 설명, 연결된 캐릭터나 페르소나 이름, 태그로 걸러 냅니다. 여기서도 `tag:name`을 사용할 수 있습니다.
 - 검색 상자 옆의 **Tags**(태그)는 고른 태그가 모두 있는 로어북만 보여 주거나, **Untagged**(태그 없음)인 로어북만 보여 줍니다. [태그](../characters/library-organization.md#tags)를 참고하세요.
 - **Sort order**(정렬 순서)에는 **Manual order**(수동 정렬), **A-Z**, **Z-A**, **Newest**, **Oldest**, **Most tokens**(토큰 많은 순), **Fewest tokens**(토큰 적은 순)가 있습니다. 크기 정렬은 비활성 항목을 포함한 로어북의 모든 항목의 추정 크기를 사용하며, 이 크기는 각 행에도 표시됩니다. **Manual order**에서는 로어북을 원하는 자리로 끌어다 놓거나 <kbd>Alt</kbd>+<kbd>Up</kbd>과 <kbd>Alt</kbd>+<kbd>Down</kbd>을 사용하세요.
-- **New Folder**(새 폴더)는 라이브러리 폴더를 만듭니다. 로어북을 폴더 위로 끌어다 놓으세요. 휴대폰에서는 로어북을 길게 누른 다음 끌어다 놓으세요. 이 폴더는 로어북 안의 항목 폴더와는 별개입니다.
+- **New Folder**(새 폴더)는 라이브러리 폴더를 만듭니다. 로어북을 폴더 위로 끌어다 놓으세요. 휴대폰에서는 로어북을 길게 누른 다음 끌어다 놓으세요. 이 폴더는 로어북 안의 항목 폴더와는 별개입니다. 폴더 안에 폴더를 넣을 수 있습니다. [폴더 안의 폴더](../characters/library-organization.md#folders-inside-folders)를 참고하세요.
 
 행마다 **Copy**(복사) 버튼과 **Delete**(삭제) 버튼이 있습니다. **Copy**는 로어북을 복제합니다. 두 버튼은 행 위에 마우스를 올리면 나타나고, 모바일에서는 항상 보입니다. 꺼 둔 로어북에는 **OFF**(꺼짐) 배지가 붙습니다. 그림을 클릭하면 그림을 올리거나 바꿀 수 있습니다.
 

@@ -145,7 +145,9 @@ Marinara 只下载为你当前版本批准的 llama.cpp、MLX 和 uv 版本，�
 
 ## 本地语音模型
 
-**Local speech model**(本地语音模型) 在你自己的电脑上把你的语音转成文字，供 Conversation(对话模式) 通话使用。它是一个 Whisper 模型，属于语音识别模型。它需要 **Calls**(通话) 智能体包，在 **Library → Agents**(资料库 → 智能体) 里安装。
+**Local speech model**(本地语音模型) 在你自己的电脑上把你的语音转成文字，供 Conversation(对话模式) 通话使用。它是一个 Whisper 模型，属于语音识别模型。
+
+开始之前：在**资料库 → 智能体**里安装 **Calls** 智能体包。安装 Calls 之前，**本设备上**不会显示**听写**。
 
 1. 打开 **Library → Connections**。在 **本设备上** 下点击 **听写**。如果看不到，先点击 **本设备上另有 … 个**。它的页面标题为 **本地语音模型**。
 2. 在 **Local speech model** 下面，从下拉菜单里选一个模型。

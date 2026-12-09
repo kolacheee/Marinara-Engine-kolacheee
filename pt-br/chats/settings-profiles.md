@@ -75,8 +75,6 @@ Cada chat guarda a própria cópia das configurações de uma configuração de 
 
 Quando nenhum outro chat usa a configuração de chat, **Salvar** funciona sem perguntar. As salas multijogador nunca são atualizadas dessa forma.
 
-<a id="choosing-the-default-profile"></a>
-
 ## Como escolher a configuração de chat padrão
 
 A estrela ao lado do menu suspenso marca a configuração de chat usada automaticamente nos chats novos daquele modo. Só uma configuração de chat por modo pode ser o padrão. Os rótulos são **Marcar esta configuração de chat como padrão para novos chats neste modo**, **Esta configuração de chat é o padrão para novos chats neste modo** e **Selecione uma configuração de chat para marcá-la como padrão**. Você também pode marcar **Tornar este o padrão** no criador.
@@ -91,13 +89,11 @@ As configurações de chat guardam configurações, não os segredos do provedor
 
 Conversation e Roleplay têm, cada um, uma configuração de chat **Padrão** embutida. Aplicá-la devolve as configurações controladas por ela aos padrões do Marinara para aquele modo. Ela não pode ser renomeada, sobrescrita nem excluída. Os controles desativados dizem **Não é possível salvar na configuração de chat Padrão**, **Não é possível renomear a configuração de chat Padrão** e **Não é possível excluir a configuração de chat Padrão**.
 
-<a id="favorite-window-layouts"></a>
-
 ## Layouts de janelas favoritos
 
 A estrela ao lado de **Redefinir visualização** na barra de título de Configurações do chat salva um layout de janelas favorito para novos chats. Já a estrela ao lado do menu suspenso **Configuração de chat** escolhe a configuração de chat padrão. Veja os passos em [Escolher um layout para novos chats](chat-settings.md#choosing-a-layout-for-new-chats).
 
-Quando um novo chat usa uma configuração de chat padrão que tem um layout salvo, esse layout tem prioridade sobre o layout favorito. Uma configuração de chat sem layout salvo mantém a disposição do chat, inclusive a que vem de um favorito. Uma configuração de chat ainda aplica a própria configuração de dicas de layout (configurações de chat antigas sem essa configuração mostram as dicas) e o próprio modo de Scoped Regex Scripts, ou o padrão do preset de prompt quando não tem um.
+Quando um novo chat usa uma configuração de chat padrão que tem um layout salvo, esse layout tem prioridade sobre o layout favorito. Uma configuração de chat sem layout salvo mantém a disposição do chat, inclusive a que vem de um favorito. Uma configuração de chat ainda aplica a própria configuração de dicas de layout (configurações de chat antigas sem essa configuração mostram as dicas) e o próprio modo de Scripts de regex com escopo, ou o padrão do preset de prompt quando não tem um.
 
 ## O que a configuração de chat inclui
 
@@ -106,7 +102,7 @@ A configuração de chat salva a forma como o chat conversa com o modelo:
 - A conexão.
 - O preset de prompt (chamado de fonte do prompt em Conversation), com as escolhas que você fez para as [variáveis do preset](../prompts/preset-variables.md). Aplicar a configuração de chat dá essas escolhas ao chat. Uma configuração de chat salva antes de incluí-las mantém as escolhas do próprio chat.
 - Os agentes e as ferramentas.
-- A tradução, a Memory Recall e os Advanced Parameters.
+- A tradução, a Memory Recall e os Parâmetros avançados.
 - O layout de janelas e botões: posições, tamanhos, fixações, travas, quais ferramentas estão dentro de Configurações do chat ou destacadas, janelas de controles abertas e posições dos botões no computador e no celular. Configurações de chat sem layout salvo, como **Padrão**, deixam o layout do chat como está.
 - Se as dicas de layout estão ocultas. Aplicar **Padrão**, ou uma configuração de chat antiga sem essa escolha, mostra as dicas de novo.
 - Outras opções reutilizáveis do chat.
@@ -143,4 +139,4 @@ Todo o resto continua como cada chat tem:
 - Quais comandos de Roleplay só o narrador do chat pode usar.
 - Se o Noodle pode usar as mensagens do chat.
 
-Advanced Parameters e a descrição de imagens (ligada ou desligada, e qual conexão descreve as imagens) só mudam nos chats que usam a conexão da configuração de chat, porque são definidos para essa conexão. As agendas de personagem só mudam se foram ligadas ou desligadas no chat de onde você salva. Knowledge Retrieval, Knowledge Router, Lorebook Keeper e Expression Engine continuam ligados ou desligados, com os seus modelos de prompt, como cada chat os tem. Cada chat escolhe por conta própria as fontes, o lorebook ou os sprites deles.
+Parâmetros avançados e a descrição de imagens (ligada ou desligada, e qual conexão descreve as imagens) só mudam nos chats que usam a conexão da configuração de chat, porque são definidos para essa conexão. As agendas de personagem só mudam se foram ligadas ou desligadas no chat de onde você salva. Knowledge Retrieval, Knowledge Router, Lorebook Keeper e Expression Engine continuam ligados ou desligados, com os seus modelos de prompt, como cada chat os tem. Cada chat escolhe por conta própria as fontes, o lorebook ou os sprites deles.

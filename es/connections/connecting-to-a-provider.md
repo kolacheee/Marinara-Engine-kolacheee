@@ -23,9 +23,14 @@ Antes de empezar, consigue una API key de un servicio que quieras usar. Después
 La mayoría de los servicios te piden que te registres, y algunos que añadas crédito, antes de que una clave funcione. Para otros servicios, consulta [Proveedores de IA compatibles](providers-reference.md). Para usar un modelo en tu propia computadora, consulta [Conectar un modelo local o autoalojado](local-self-hosted.md).
 
 1. Abre **Library → Connections** (Biblioteca → Conexiones). (Haz clic en **Library** arriba a la derecha y luego en **Connections**. O pulsa <kbd>Ctrl</kbd>+<kbd>K</kbd> y escribe `connections`. En un teléfono o una tableta, toca el título de la barra superior para buscar.)
-2. Haz clic en **Nueva conexión** (en un teléfono, **Nuevo**). Se abre una lista de servicios: primero **Recomendado**, luego **Suscripciones**, **Autoalojado** y **Servicios A–Z**. Las pestañas de arriba (**Texto**, **Imagen**, **Video**, **Voz**, **Decisión** y **Música**) limitan la lista. **Texto** contiene los servicios de chat.
-3. Haz clic en el servicio que quieras o escribe en **Buscar servicios**. Hasta que tengas una cuenta de chat, la pestaña **Texto** solo enumera los servicios de **Recomendado**. Haz clic en **Mostrar todos los servicios** para ver el resto.
-4. Pega tu clave en **API key**. Haz clic en el botón del ojo para comprobar que la pegaste completa. Para **AI Horde**, la clave anónima ya está rellenada.
+2. Haz clic en **Nueva conexión** (en un teléfono, **Nuevo**). Arriba, elige dónde se ejecuta el modelo:
+   - **Servicio en línea**: un servicio alojado como OpenAI, Anthropic, Google u OpenRouter, con su clave. Esta guía sigue esta opción.
+   - **Proxy**: una dirección compatible con OpenAI, como un proxy que alguien compartió contigo. Consulta [Añadir un proxy](#adding-a-proxy).
+   - **En esta computadora**: un servidor que ejecutas tú, como Ollama o LM Studio. Consulta [Conectar un modelo local o autoalojado](local-self-hosted.md).
+
+   Marinara recuerda tu elección en este dispositivo. La primera vez, se abre en **Proxy**, o en **Servicio en línea** si aún no tienes una cuenta de chat.
+3. En **Servicio en línea**, la lista muestra **Recomendado**, luego **Suscripciones** y **Servicios A–Z**. Las pestañas debajo del cuadro de búsqueda (**Texto**, **Imagen**, **Video**, **Voz**, **Decisión** y **Música**) limitan la lista. **Texto** contiene los servicios de chat. Haz clic en el servicio que quieras o escribe en **Busca servicios o pega una clave**. También puedes pegar tu clave en ese cuadro: una clave que empiece por `sk-ant-` (Anthropic), `sk-or-` (OpenRouter), `sk-proj-` (OpenAI), `AIza` (Google) o `pst-` (NovelAI) abre su servicio con la clave ya rellenada. Marinara solo lee el comienzo de la clave y no la envía a ningún sitio para identificarla. Con otras claves, incluidas las que empiezan simplemente por `sk-` y que usan muchos servicios, debes elegir el servicio. Hasta que tengas una cuenta de chat, la pestaña **Texto** solo enumera los servicios de **Recomendado**. Haz clic en **Mostrar todos los servicios** para ver el resto.
+4. Pega tu clave en **API key**, a menos que ya esté ahí. Haz clic en el botón del ojo para comprobar que la pegaste completa. Para **AI Horde**, la clave anónima ya está rellenada.
 5. Haz clic en **Conectar**. Marinara prueba la clave y lee los modelos del servicio.
 6. Una tarjeta dice **… está conectado**. En **Encontrado en … — úsalo para:**, cada fila es una tarea, como **Principal** o **Imágenes**. Principal es la tarea de escribir las respuestas de tus chats. Marca las tareas que deben usar el modelo que encontró Marinara. Si el servicio no tiene una lista de modelos, escribe el ID del modelo en la fila.
 7. Haz clic en **Listo**. Un mensaje indica qué tareas ejecuta ahora la cuenta, con **Deshacer**. O haz clic en **Omitir por ahora** para conservar la cuenta sin asignarle una tarea.
@@ -42,6 +47,19 @@ Si no funcionó:
 - **The key was not accepted. Check that you copied all of it.** (No se aceptó la clave. Comprueba que la copiaste completa.) Vuelve a pegar la clave y haz clic en **Try again** (Intentar de nuevo). La clave debe venir del servicio que elegiste.
 - **The service is busy, or your credit is used up.** (El servicio está ocupado o se acabó tu crédito.) Añade crédito en el sitio web del servicio, o espera e inténtalo de nuevo.
 - **Marinara could not reach** el servicio (Marinara no pudo llegar al servicio). Comprueba tu conexión a internet y luego haz clic en **Try again**.
+
+### Añadir un proxy
+
+Un proxy es un servidor que reenvía tus solicitudes a un modelo, como un proxy inverso que administra una comunidad. La mayoría de los proxies aceptan el formato de solicitud de OpenAI.
+
+1. En **Biblioteca → Conexiones**, haz clic en **Nueva conexión** y luego en **Proxy**.
+2. Escribe la dirección del proxy en **Dirección del servidor**, por ejemplo `https://proxy.example.com/v1`.
+3. Si el proxy te dio una contraseña o clave, pégala en **API key (opcional)**.
+4. Haz clic en **Conectar**. Marinara lee la lista de modelos del proxy. Luego elige las tareas que debe realizar, como en el paso 6 de arriba.
+
+Un proxy que solo use el formato de Claude o Gemini se configura en **Servicio en línea**: elige **Anthropic** o **Google Gemini** y luego escribe la dirección del proxy en **Más opciones → Dirección**.
+
+**Editar cuenta** indica la opción a la que pertenece una cuenta (**Servicio en línea**, **Proxy** o **En esta computadora**) antes del nombre del servicio.
 
 ### Campos opcionales de la cuenta
 
@@ -68,7 +86,7 @@ Tu primera cuenta de Música y efectos de sonido se convierte en la predetermina
 
 ### Empezar un chat sin cuenta
 
-Si empiezas un chat antes de tener un modelo, Marinara abre primero la ventana **Add account**. Después de **Connect**, haz clic en un modelo y luego en **Start chatting**.
+Si empiezas un chat antes de tener un modelo, Marinara abre primero la ventana **Nueva conexión**. Después de **Connect**, haz clic en un modelo y luego en **Start chatting**.
 
 ## La página Connections
 
@@ -111,11 +129,11 @@ En **Model for**:
 1. Mira la lista.
 2. Haz clic en un modelo. La lista lo muestra en **Now** (Ahora), luego tus modelos **Starred** (Con estrella) y después tus modelos guardados por cuenta. **All models** (Todos los modelos), debajo de una cuenta, abre su lista completa. Escribe en **Search all models or paste a model ID** (Buscar en todos los modelos o pegar un ID de modelo) para buscar en todas las cuentas a la vez. No tienes que guardar un modelo antes.
 
-**If it fails** (Si falla), en la parte superior de la ventana, elige un segundo modelo que responde cuando el primero falla. **Add account**, en la parte inferior, abre la ventana **Añadir cuenta**.
+**If it fails** (Si falla), en la parte superior de la ventana, elige un segundo modelo que responde cuando el primero falla. **Nueva conexión**, en la parte inferior, abre la ventana **Nueva conexión**.
 
 ### Cuando una función necesita un modelo
 
-Una función que no puede funcionar sin cierto tipo de modelo muestra una etiqueta **Needs an image model** (Necesita un modelo de imagen), o su equivalente para video, audio, decisión o chat. La ves en la tarjeta del agente en la página **Agents**, en **Chat settings** (Ajustes del chat), en el editor de agentes y en las ventanas de imagen y video. Haz clic en **Set up** (Configurar), junto a ella, y luego elige un modelo o haz clic en **Add account**. La etiqueta desaparece en cuanto la tarea tiene un modelo.
+Una función que no puede funcionar sin cierto tipo de modelo muestra una etiqueta **Needs an image model** (Necesita un modelo de imagen), o su equivalente para video, audio, decisión o chat. La ves en la tarjeta del agente en la página **Agents**, en **Chat settings** (Ajustes del chat), en el editor de agentes y en las ventanas de imagen y video. Haz clic en **Set up** (Configurar), junto a ella, y luego elige un modelo o haz clic en **Nueva conexión**. La etiqueta desaparece en cuanto la tarea tiene un modelo.
 
 ## Probar una cuenta
 

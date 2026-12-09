@@ -93,7 +93,7 @@ Tryby Conversation i Roleplay mają własną wbudowaną konfigurację **Domyśln
 
 Gwiazdka obok **Resetuj widok** na pasku tytułu ustawień czatu zapisuje ulubiony układ okien dla nowych czatów. Gwiazdka obok listy **Konfiguracja czatu** wybiera natomiast domyślną konfigurację czatu. Kolejne kroki opisuje sekcja [Wybieranie układu dla nowych czatów](chat-settings.md#choosing-a-layout-for-new-chats).
 
-Gdy nowy czat korzysta z domyślnej konfiguracji czatu z zapisanym układem, ten układ ma pierwszeństwo przed ulubionym układem. Konfiguracja czatu bez zapisanego układu zachowuje rozmieszczenie czatu, także to pochodzące z ulubionego układu. Konfiguracja czatu nadal stosuje własne ustawienie wskazówek dotyczących układu (starsze konfiguracje czatu bez tego ustawienia pokazują wskazówki) i własny tryb Scoped Regex Scripts, a jeśli go nie ma, ustawienie domyślne presetu promptu.
+Gdy nowy czat korzysta z domyślnej konfiguracji czatu z zapisanym układem, ten układ ma pierwszeństwo przed ulubionym układem. Konfiguracja czatu bez zapisanego układu zachowuje rozmieszczenie czatu, także to pochodzące z ulubionego układu. Konfiguracja czatu nadal stosuje własne ustawienie wskazówek dotyczących układu (starsze konfiguracje czatu bez tego ustawienia pokazują wskazówki) i własny tryb Skrypty regex z zakresem, a jeśli go nie ma, ustawienie domyślne presetu promptu.
 
 ## Co zawiera konfiguracja czatu
 
@@ -102,7 +102,7 @@ Konfiguracja czatu zapisuje sposób, w jaki czat rozmawia z modelem:
 - Połączenie.
 - Preset promptu (w trybie Conversation nazywany źródłem promptu), wraz z wybranymi wartościami jego [zmiennych presetu](../prompts/preset-variables.md). Zastosowanie konfiguracji czatu przekazuje te wybory do czatu. Konfiguracja czatu zapisana, zanim przechowywała te wartości, zachowuje własne wybory czatu.
 - Agenci i narzędzia.
-- Tłumaczenie, Memory Recall i Advanced Parameters.
+- Tłumaczenie, Memory Recall i Parametry zaawansowane.
 - Układ okien i przycisków: położenia, rozmiary, przypięcia, blokady, to, które narzędzia są wewnątrz ustawień czatu, a które wydzielone, otwarte okna narzędzi oraz położenia przycisków na komputerach i telefonach. Konfiguracje czatu bez zapisanego układu, takie jak **Domyślna konfiguracja czatu**, zostawiają układ czatu bez zmian.
 - To, czy wskazówki dotyczące układu są ukryte. Zastosowanie pozycji **Domyślna konfiguracja czatu** albo starszej konfiguracji czatu bez tej opcji ponownie pokazuje wskazówki.
 - Inne opcje czatu wielokrotnego użytku.
@@ -139,4 +139,4 @@ Wszystko inne zostaje tak, jak jest w danym czacie:
 - To, których komend Roleplay może używać tylko narrator czatu.
 - To, czy Noodle może korzystać z wiadomości czatu.
 
-Advanced Parameters i opisywanie obrazów (włączenie lub wyłączenie oraz wybór połączenia, które opisuje obrazy) zmieniają się tylko w czatach korzystających z połączenia konfiguracji czatu, bo ustawia się je dla tego połączenia. Harmonogramy postaci zmieniają się tylko wtedy, gdy w czacie, z którego zapisujesz, zostały włączone lub wyłączone. Agenci Knowledge Retrieval, Knowledge Router, Lorebook Keeper i Expression Engine pozostają włączeni lub wyłączeni, razem ze swoimi szablonami promptu, tak jak w danym czacie. Każdy czat sam wybiera dla nich źródła, lorebook czy sprite'y.
+Parametry zaawansowane i opisywanie obrazów (włączenie lub wyłączenie oraz wybór połączenia, które opisuje obrazy) zmieniają się tylko w czatach korzystających z połączenia konfiguracji czatu, bo ustawia się je dla tego połączenia. Harmonogramy postaci zmieniają się tylko wtedy, gdy w czacie, z którego zapisujesz, zostały włączone lub wyłączone. Agenci Knowledge Retrieval, Knowledge Router, Lorebook Keeper i Expression Engine pozostają włączeni lub wyłączeni, razem ze swoimi szablonami promptu, tak jak w danym czacie. Każdy czat sam wybiera dla nich źródła, lorebook czy sprite'y.

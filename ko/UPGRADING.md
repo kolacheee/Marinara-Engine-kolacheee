@@ -20,8 +20,8 @@
 
 1. **Settings**(설정)를 여세요.
 2. **Data**(데이터) 탭으로 이동하세요.
-3. **Backup & Restore**(백업 및 복원) 섹션을 찾으세요.
-4. **Download Backup**(백업 다운로드)을 클릭하세요.
+3. **Backup & restore**(백업 및 복원) 섹션을 찾으세요.
+4. **Download backup**(백업 다운로드)을 클릭하세요.
 5. `.zip` 파일을 안전한 곳에 저장하세요.
 
 작업하는 동안 버튼에 **Creating backup…**(백업 만드는 중…)이 표시됩니다. 완료되면 브라우저가 데이터를 담은 `.zip` 파일을 저장합니다. 복원 방법은 [Marinara 백업과 복원](data/backup-and-restore.md)을 참고하세요.
@@ -140,17 +140,17 @@ Marinara는 GitHub에 새 버전이 있는지 확인할 수 있습니다. 일부
 
 ### 릴리스 채널 고르기
 
-**Release Channel**(릴리스 채널)에서 어떤 빌드를 따라갈지 정합니다.
+**Release channel**(릴리스 채널)에서 어떤 빌드를 따라갈지 정합니다.
 
 - **Latest Stable:** 태그가 붙은 `vX.Y.Z` 릴리스입니다. 보통은 이쪽을 고르면 됩니다.
 - **Staging/UAT:** 출시 전 테스터용 빌드로, 아직 미완성일 수 있습니다. 이 채널을 고르면 "Staging builds are pre-release tester builds. Back up your app data before applying them."라는 경고가 표시됩니다.
 - **ui/kolacheee (UI overhaul playtest):** 새 레이아웃을 시험하는 플레이테스터용 `ui/kolacheee` 브랜치입니다. staging을 따릅니다. 먼저 앱 데이터를 백업하세요. 데이터가 업그레이드되면 다음 릴리스가 나올 때까지 **Latest Stable**에서 읽지 못할 수 있습니다. Git 설치(Windows, macOS, Linux, Termux)는 여기서 이 채널로 전환할 수 있습니다. Docker에는 이 채널의 이미지가 없으므로 컨테이너에서는 안내만 표시됩니다.
 
-서버를 실행하는 컴퓨터의 브라우저에서 다른 채널을 고르면 업데이트 버튼이 **Switch to** 뒤에 채널 이름이 붙은 형태로 바뀝니다. 이 버튼은 앱 안의 일반 업데이트가 꺼져 있어도 동작하며, 실행하는 동안 **Switching…**(전환 중…)이 표시됩니다. 원격 기기는 아래 **Apply Update**(업데이트 적용) 조건을 충족해야만 이 작업을 할 수 있습니다.
+서버를 실행하는 컴퓨터의 브라우저에서 다른 채널을 고르면 업데이트 버튼이 **Switch to** 뒤에 채널 이름이 붙은 형태로 바뀝니다. 이 버튼은 앱 안의 일반 업데이트가 꺼져 있어도 동작하며, 실행하는 동안 **Switching…**(전환 중…)이 표시됩니다. 원격 기기는 아래 **Apply update**(업데이트 적용) 조건을 충족해야만 이 작업을 할 수 있습니다.
 
 ### Check for Updates
 
-**Check for Updates**를 클릭하세요. 확인하는 동안 버튼에 **Checking…**이 표시됩니다. 버튼 아래에는 **Release**(릴리스) 버전과 **Build**(빌드) 커밋 코드가 나오고, 알 수 있을 때는 **Branch**(브랜치)도 표시됩니다.
+**Check for updates**를 클릭하세요. 확인하는 동안 버튼에 **Checking…**이 표시됩니다. 버튼 아래에는 **Release**(릴리스) 버전과 **Build**(빌드) 커밋 코드가 나오고, 알 수 있을 때는 **Branch**(브랜치)도 표시됩니다.
 
 - 최신 상태라면 초록색 줄에 "You're on the latest"와 함께 버전이 표시됩니다.
 - 새 릴리스가 있으면 "vX.Y.Z available" 카드와 **Release notes**(릴리스 노트) 링크가 나타납니다.
@@ -162,7 +162,7 @@ Marinara는 GitHub에 새 버전이 있는지 확인할 수 있습니다. 일부
 
 ### Apply Update
 
-**Apply Update**는 브라우저에서 git 사본을 업데이트합니다. 다음 조건이 모두 충족될 때만 나타납니다.
+**Apply update**는 브라우저에서 git 사본을 업데이트합니다. 다음 조건이 모두 충족될 때만 나타납니다.
 
 - 설치 방식이 git 사본입니다. 컨테이너와 그 밖의 설치 방식은 이렇게 적용할 수 없습니다.
 - 브랜치가 `main`, `master`, `staging` 중 하나이거나, 분리된(detached) 체크아웃입니다. 그 밖의 브랜치에 있는 사본은 개발용 체크아웃으로 간주되어 Marinara가 거부합니다.
@@ -182,9 +182,9 @@ Marinara는 GitHub에 새 버전이 있는지 확인할 수 있습니다. 일부
 - 서버 `.env`에 설정한 `ADMIN_SECRET`. 위험한 작업에 쓰는 두 번째 비밀번호입니다.
 - 사용 중인 기기의 **Settings → Advanced → Security**(설정 → 고급 → 보안)에 저장한 같은 시크릿.
 
-**Apply Update**를 클릭하세요. 서버가 코드를 받아 와 다시 설치하고, 다시 빌드한 뒤 종료하는 동안 버튼에 **Updating…**(업데이트 중…)이 표시됩니다. 그다음 "Update applied successfully. Please relaunch the app to use the new version."라는 메시지가 나옵니다. Marinara를 다시 시작하면 끝납니다.
+**Apply update**를 클릭하세요. 서버가 코드를 받아 와 다시 설치하고, 다시 빌드한 뒤 종료하는 동안 버튼에 **Updating…**(업데이트 중…)이 표시됩니다. 그다음 "Update applied successfully. Please relaunch the app to use the new version."라는 메시지가 나옵니다. Marinara를 다시 시작하면 끝납니다.
 
-작동하지 않는 경우: **Apply Update**가 보이지 않으면 Marinara가 그 이유를 알려 줍니다.
+작동하지 않는 경우: **Apply update**가 보이지 않으면 Marinara가 그 이유를 알려 줍니다.
 
 - 컨테이너 설치에는 이미지 태그와, 호스트에서 실행할 `docker compose pull && docker compose up -d` 명령이 표시됩니다.
 - 적용 기능이 꺼진 git 사본에는 복사해서 쓸 수 있는 수동 명령이 표시됩니다.
@@ -192,7 +192,7 @@ Marinara는 GitHub에 새 버전이 있는지 확인할 수 있습니다. 일부
 
 ## 브라우저에서 앱 새로 고치기
 
-**Refresh App**(앱 새로고침)은 같은 **Updates** 섹션에 있습니다. 이 버튼은 서버를 업데이트하지 않습니다. 서비스 워커(앱을 빠르게 불러오려고 브라우저가 쓰는 작은 스크립트)를 제거하고 브라우저 캐시를 비운 다음 페이지를 다시 불러옵니다. 채팅과 설정은 그대로 남습니다.
+**Refresh app**(앱 새로고침)은 같은 **Updates** 섹션에 있습니다. 이 버튼은 서버를 업데이트하지 않습니다. 서비스 워커(앱을 빠르게 불러오려고 브라우저가 쓰는 작은 스크립트)를 제거하고 브라우저 캐시를 비운 다음 페이지를 다시 불러옵니다. 채팅과 설정은 그대로 남습니다.
 
 서버는 이미 업데이트됐는데 앱이 예전 모습으로 보이거나 화면이 비어 있을 때 쓰세요. 작업하는 동안 버튼에 **Refreshing…**(새로고침 중…)이 표시됩니다.
 
@@ -214,7 +214,7 @@ Marinara는 GitHub에 새 버전이 있는지 확인할 수 있습니다. 일부
 - **같은 컴퓨터의 리버스 프록시나 터널.** nginx, Caddy, Cloudflare Tunnel, Tailscale Serve, ngrok이 Marinara로 전달하는 방문자는 이제 원격으로 간주됩니다. 로그인이 없으면 방문자에게 설정 페이지가 표시되고, 백업을 비롯한 보호된 작업에는 관리자 시크릿이 필요합니다. [같은 컴퓨터의 리버스 프록시와 터널](REMOTE_ACCESS.md#reverse-proxies-and-tunnels-on-the-same-computer)을 참고하세요.
 - **Tailscale 로그인 우회.** 이 컴퓨터의 Tailscale 주소로 직접 접속하면 여전히 로그인을 건너뜁니다. `100.64.0.0/10`에서 오는 그 밖의 접속은 더 이상 로그인을 건너뛰지 않으며, Tailscale Serve와 Funnel 방문자는 로그인해야 합니다. [Tailscale과 Docker 우회](REMOTE_ACCESS.md#tailscale-and-docker-bypass)를 참고하세요.
 - **비밀번호나 허용 목록을 쓰는 Docker.** 로그인(앱 로그인 또는 Basic Auth)을 설정하면 이제 호스트 컴퓨터의 브라우저도 로그인을 요구받습니다. `TRUSTED_AUTH_PROXY`를 설정해도 마찬가지이며, 연결하는 쪽이 그 프록시이면 예외입니다. `IP_ALLOWLIST`만 설정했다면 컨테이너의 게이트웨이를 목록에 넣지 않는 한 호스트 브라우저가 거부되므로, 로그인을 쓰세요. [Tailscale과 Docker 우회](REMOTE_ACCESS.md#tailscale-and-docker-bypass)를 참고하세요.
-- **다른 설치로 옮긴 채팅과 프로필.** 채팅 기록, 채팅 구성, 전체 프로필은 더 이상 **Discord Mirror**(Discord 미러), **DeepLX URL**, **DeepL API Key**(DeepL API 키), **Intiface URL**을 다른 설치로 가져가지 않습니다. 옮긴 곳에서 다시 입력하세요. 내 채팅 구성과 같은 설치에서 복원한 전체 프로필에는 그대로 남습니다.
+- **다른 설치로 옮긴 채팅과 프로필.** 채팅 기록, 채팅 구성, 전체 프로필은 더 이상 **Discord mirror**(Discord 미러), **DeepLX URL**, **DeepL API key**(DeepL API 키), **Intiface URL**을 다른 설치로 가져가지 않습니다. 옮긴 곳에서 다시 입력하세요. 내 채팅 구성과 같은 설치에서 복원한 전체 프로필에는 그대로 남습니다.
 - **업데이트 후 접속이 막혔나요?** [업데이트 후 접속이 막혔을 때](REMOTE_ACCESS.md#locked-out-after-updating)를 참고하세요.
 
 </details>
@@ -244,7 +244,7 @@ Marinara는 GitHub에 새 버전이 있는지 확인할 수 있습니다. 일부
 업데이트 실패는 대부분 오래된 Node.js, 중간에 끊긴 다운로드, 오래된 브라우저 캐시 때문에 생깁니다.
 
 - Node.js 버전이 너무 낮다고 런처가 알리면 Node.js 24 LTS를 설치하고 다시 시작하세요.
-- 서버가 업데이트된 뒤 앱이 깨져 보이면 **Refresh App**을 클릭하세요.
+- 서버가 업데이트된 뒤 앱이 깨져 보이면 **Refresh app**을 클릭하세요.
 - git 사본이 깔끔하게 업데이트되지 않으면 [수동 업데이트](#manual-update-git-copy-no-launcher) 명령을 쓰세요.
 
 오류 메시지와 해결 방법은 [Marinara Engine 문제 해결](TROUBLESHOOTING.md)을 참고하세요.

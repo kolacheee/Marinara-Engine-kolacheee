@@ -24,7 +24,7 @@ No tienes que esperar a que llueva en la historia. Puedes establecer el clima po
 
 1. Abre **Library → Settings → Appearance** (Biblioteca → Configuración → Apariencia), comprueba que **Dynamic weather effects** (Efectos de clima dinámicos: lluvia, nieve, niebla, etc.) esté activado (en **Effects**, Efectos) y que **Reduce Ambient Animations & Effects** (Reducir animaciones y efectos ambientales) esté desactivado.
 2. Abre un chat de Roleplay, abre **Ajustes del chat → Agentes** y activa **World State**.
-3. Abre el tracker **World State**. En una computadora, está en el Tracker Panel. En un teléfono, toca el botón **World State**.
+3. Abre el tracker **World State**. En una computadora, está en el panel de trackers. En un teléfono, toca el botón **World State**.
 4. Haz clic en el valor **Weather** (Clima) y escribe una palabra de clima, como `heavy rain`. Haz clic en **Time** (Hora) y escribe `night`.
 5. El clima empieza de inmediato. Ahora el chat tiene su propia pestaña en la barra superior.
 
@@ -36,7 +36,7 @@ Mientras trabajas en tu tema, Settings ocupa el centro de la ventana y el clima 
 
 Vamos a darle color a la lluvia y hacer los trazos más largos, como lo hace el tema inicial NEON//GRID.
 
-1. Abre **Library → Settings → Appearance → CSS Themes** (Biblioteca → Configuración → Apariencia → Temas CSS) y haz clic en **Edit theme CSS** (Editar el CSS del tema), el icono de código de tu tema.
+1. Abre **Biblioteca → Configuración → Apariencia → Temas CSS** y haz clic en **Edit theme CSS** (Editar el CSS del tema), el icono de código de tu tema.
 2. Busca la línea `:root {` cerca del principio de tu CSS. Si tu tema no tiene una, agrega `:root {` en una línea nueva y `}` en la siguiente.
 3. Agrega estas líneas dentro, antes de `}`:
 
@@ -297,7 +297,7 @@ Tu tema cambia el aspecto del clima, nunca si las personas lo ven:
 
 ## Aprender de los temas iniciales
 
-Todos los temas iniciales de la galería de temas exhiben el clima. Descarga uno, haz clic en **Clone + Edit** (Clonar y editar) y desplázate hasta la parte de su CSS marcada `Weather` para ver cómo se hace.
+Todos los temas iniciales de la galería de temas exhiben el clima. Descarga uno, haz clic en **Clonar y editar** y desplázate hasta la parte de su CSS marcada `Weather` para ver cómo se hace.
 
 - **NEON//GRID**: trazos largos de lluvia cian, "nieve de datos" cuadrada y chispas magenta como hojas y pétalos. Su superposición de lluvia pintada se aparta cuando cae el clima real.
 - **Petal OS**: estilo pixelado en una cuadrícula de 3 px, sus propios pétalos pixelados, lluvia rosa pálido por la noche y color baya intenso durante el día, y una ciudad que se vuelve gris cuando hace mal tiempo.

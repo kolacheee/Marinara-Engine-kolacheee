@@ -136,7 +136,7 @@ W sekcji **Więcej opcji → Instrukcje dla mistrza gry** opcja **Prezentacja gr
 
 Edytor **GM Prompt** pokazuje podgląd promptu dla wybranej prezentacji. Jeśli zostawisz tekst bez zmian, nadal wybrany jest wbudowany preset. Jeśli go edytujesz, twój tekst zastępuje preset.
 
-Alternatywne jednoujęciowe zestawienie w stylu anime pozostaje dostępne po konfiguracji: wybierz **Anime Episode Director** dla planera Animation Planner i **Anime Game Video** dla promptu Storyboard Video Prompt.
+Alternatywne jednoujęciowe zestawienie w stylu anime pozostaje dostępne po konfiguracji: wybierz **Anime Episode Director** dla planera Animation Planner i **Anime Game Video** dla promptu Prompt filmu Storyboard.
 
 ## Rozgrywanie pierwszej tury
 
@@ -154,9 +154,9 @@ Aktywny tryb ma w menu oznaczenie **On** (włączony). Kliknij tę samą pozycj�
 
 ## Narzędzia pod narracją
 
-Pod polem narracji znajdują się **Logi** (wszystko, co dotąd opowiedział GM), **Ekwipunek** (z liczbą noszonych przedmiotów), **Walka** (rozpoczęcie walki z kimś obecnym) i przycisk zwijający pole narracji, żeby można było zobaczyć scenę. Na tablecie lub komputerze tworzą rząd przycisków z etykietami.
+Pod polem narracji znajdują się **Logi** (wszystko, co dotąd opowiedział GM), **Ekwipunek** (z liczbą noszonych przedmiotów), **Walka** (rozpoczęcie walki z kimś obecnym) i przycisk zwijający pole narracji, żeby można było zobaczyć scenę. Na komputerze lub tablecie trzymanym poziomo tworzą rząd przycisków z etykietami.
 
-Na telefonie zastępuje je jeden przycisk **Działania**. Otwiera panel od dołu ekranu z pozycjami **Logi**, **Ekwipunek**, **Walka**, **Mapa**, **Drużyna**, **Rzuć kośćmi** i **Zwiń narrację**, każdą z krótkim opisem działania. **Mapa** i **Drużyna** otwierają odpowiednią zakładkę panelu gry, a **Rzuć kośćmi** otwiera ten sam selektor kości co przycisk kości w polu wiadomości (jest dostępny, gdy nadejdzie twoja kolej na pisanie). Na notatce lub książce pokazywanej przez GM nie ma opcji **Ekwipunek** ani **Walka**. Dotknij obszaru poza panelem, dotknij **Zamknij** albo przesuń wstecz, żeby go zamknąć.
+Na telefonie lub tablecie trzymanym pionowo zastępuje je jeden przycisk **Działania**. Otwiera panel od dołu ekranu z pozycjami **Logi**, **Ekwipunek**, **Walka**, **Mapa**, **Drużyna**, **Dziennik**, **Rzuć kośćmi** i **Zwiń narrację**, każdą z krótkim opisem działania. **Mapa**, **Drużyna** i **Dziennik** otwierają odpowiednią zakładkę panelu gry, a **Rzuć kośćmi** otwiera ten sam selektor kości co przycisk kości w polu wiadomości (jest dostępny, gdy nadejdzie twoja kolej na pisanie). Na notatce lub książce pokazywanej przez GM nie ma opcji **Ekwipunek** ani **Walka**. Dotknij obszaru poza panelem, dotknij **Zamknij** albo przesuń wstecz, żeby go zamknąć.
 
 ## Kontrolki gry
 

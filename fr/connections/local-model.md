@@ -145,7 +145,9 @@ Marinara ne télécharge que les versions de llama.cpp, MLX et uv approuvées po
 
 ## Modèle vocal local
 
-Le **Local speech model** (modèle vocal local) transforme ta voix en texte sur ton propre ordinateur pour les appels Conversation. C'est un modèle Whisper, un modèle qui transforme la parole en texte. Il a besoin du package d'agent **Calls**, que tu installes dans **Library → Agents** (Bibliothèque → Agents).
+Le **Modèle vocal local** transforme ta voix en texte sur ton propre ordinateur pour les appels Conversation. C'est un modèle Whisper, un modèle qui transforme la parole en texte.
+
+Avant de commencer : installe le package d'agent **Calls** dans **Bibliothèque → Agents**. Tant que Calls n'est pas installé, **Dictée** n'apparaît pas du tout sous **Sur cet appareil**.
 
 1. Ouvre **Bibliothèque → Connexions**. Sous **Sur cet appareil**, clique sur **Dictée**. Si tu ne la vois pas, clique d'abord sur **… de plus sur cet appareil**. Sa page s'intitule **Modèle de reconnaissance vocale local**.
 2. Sous **Local speech model**, choisis un modèle dans le menu déroulant.

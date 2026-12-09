@@ -40,7 +40,7 @@ Si no funcionó: un código o un nombre incorrecto produce un error o un texto s
 
 ### DeepL API
 
-Elige **DeepL API** y pega la clave de tu cuenta de DeepL en **DeepL API Key** (Clave de API de DeepL). Una clave que termina en `:fx` es una clave de nivel gratuito, y Marinara la envía al servicio gratuito de DeepL. Cualquier otra clave se trata como de pago.
+Elige **DeepL API** y pega la clave de tu cuenta de DeepL en **API key de DeepL**. Una clave que termina en `:fx` es una clave de nivel gratuito, y Marinara la envía al servicio gratuito de DeepL. Cualquier otra clave se trata como de pago.
 
 ```text
 xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx:fx
@@ -86,7 +86,7 @@ En Conversation siempre puedes traducir un borrador sin enviar desde el botón d
 
 **Save translator defaults** (Guardar valores predeterminados del traductor), debajo de los interruptores, guarda los ajustes de traducción de este chat para los chats nuevos en todos los modos. Los ajustes del asistente de configuración y de una configuración de chat tienen prioridad. Los chats existentes conservan sus propios ajustes. **Forget saved defaults** (Olvidar los valores predeterminados guardados) los borra. [Noodle](../agents/noodle-settings.md#translation) usa los mismos valores predeterminados.
 
-La API key de DeepL y la URL de DeepLX se quedan en esta instalación de Marinara. Las exportaciones de chats, las configuraciones de chat exportadas y los archivos de **Export Profile** (Exportar perfil) las dejan fuera, e importar cualquiera de ellos nunca las configura. Vuelve a introducirlas después de llevar un chat a otra instalación.
+La API key de DeepL y la URL de DeepLX se quedan en esta instalación de Marinara. Las exportaciones de chats, las configuraciones de chat exportadas y los archivos de **Exportar perfil** las dejan fuera, e importar cualquiera de ellos nunca las configura. Vuelve a introducirlas después de llevar un chat a otra instalación.
 
 ## Traducir un mensaje
 

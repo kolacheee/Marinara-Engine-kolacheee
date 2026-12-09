@@ -10,7 +10,7 @@ Para excluir um chat ou um personagem, use o botão de excluir próprio dele. Ve
 
 1. Abra **Configurações → Dados** e vá até **Excluir dados**.
 2. Marque cada categoria que você quer excluir. **Select All** marca todas as caixas. Quando todas estão marcadas, o mesmo botão mostra **Clear Selection** e desmarca todas.
-3. Clique em **Clear Selected Data**. Ele fica desativado até você marcar uma categoria.
+3. Clique em **Apagar os dados selecionados**. Ele fica desativado até você marcar uma categoria.
 4. Leia o aviso. Ele mostra quantas categorias você escolheu.
 5. Clique em **Confirm Delete**, ou em **Cancel** para parar. Nada é excluído até você confirmar.
 
@@ -18,7 +18,7 @@ Quando funciona, uma mensagem diz que os dados selecionados foram limpos. Se a r
 
 ## Limpar tudo
 
-1. Em **Excluir dados**, clique em **Clear All Data**. Você não precisa marcar nenhuma caixa.
+1. Em **Excluir dados**, clique em **Apagar todos os dados**. Você não precisa marcar nenhuma caixa.
 2. O aviso pergunta: "Delete all supported data categories except Professor Mari? There is no undo."
 3. Clique em **Confirm Delete**, ou em **Cancel** para parar.
 
@@ -55,7 +55,7 @@ Limpar não toca nas suas outras configurações, na pasta `backups/` nem no arq
 
 ## A Professor Mari permanece
 
-A Professor Mari é a assistente embutida na tela inicial. **Excluir dados** nunca a exclui, nem mesmo com **Clear All Data**.
+A Professor Mari é a assistente embutida na tela inicial. **Excluir dados** nunca a exclui, nem mesmo com **Apagar todos os dados**.
 
 ## Guias relacionados
 

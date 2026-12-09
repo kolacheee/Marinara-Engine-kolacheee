@@ -25,13 +25,15 @@
 
 메시지 입력란에 적어 둔 글을 한 번의 재생성에만 쓰는 지침으로 활용합니다.
 
-1. **Settings → Chatting → Editing & Swipes**(설정 → 채팅 중 → 편집 및 스와이프)를 열고 **Guide swipes/regens with chat input**(채팅 입력으로 스와이프/재생성 안내)을 켜세요. 기본값은 꺼짐입니다.
+1. **Settings → Chatting → Editing & swipes**(설정 → 채팅 중 → 편집 및 스와이프)를 열고 **Guide swipes/regens with chat input**(채팅 입력으로 스와이프/재생성 안내)을 켜세요. 기본값은 꺼짐입니다.
 2. 채팅에서 메시지 입력란에 방향을 입력하되, 보내지는 마세요.
 3. AI 메시지에서 **Regenerate**(재생성)를 클릭하세요. 입력란에 글이 있으면 버튼 라벨이 **Regenerate (guided)**로 표시됩니다.
 
-적어 둔 방향은 재생성한 뒤에도 입력란에 남아 있으므로, 고쳐서 다시 재생성할 수 있습니다. 대신 입력란을 비우려면 **Settings → Chatting → Message Box**(설정 → 채팅 중 → 메시지 입력창)에서 **Keep guidance after regenerating**(재생성 후 지침 유지)을 끄세요.
+적어 둔 방향은 재생성한 뒤에도 입력란에 남아 있으므로, 고쳐서 다시 재생성할 수 있습니다. 대신 입력란을 비우려면 **Settings → Chatting → Message box**(설정 → 채팅 중 → 메시지 입력창)에서 **Keep guidance after regenerating**(재생성 후 지침 유지)을 끄세요.
 
 작동하지 않는 경우: 버튼 라벨이 **Regenerate (guided)**여야 합니다. **Regenerate**라고만 표시되면 설정이 꺼져 있거나 입력란이 비어 있는 것입니다.
+
+메시지에는 지침이 저장됩니다. 나중에 입력란이 비어 있는 상태에서 **Regenerate**를 실행해도 저장된 지침을 다시 사용하므로, 새 스와이프마다 같은 지침을 따릅니다. 지침 없는 스와이프로 돌아가려면 [저장된 지침 삭제하기](#remove-stored-guidance)에 따라 지침을 삭제하세요. 메시지 입력란을 비워도 저장된 지침은 삭제되지 않습니다.
 
 ## 저장된 지침 확인하기
 
@@ -41,6 +43,13 @@ Marinara는 답변의 방향을 잡은 지침을 저장해 둡니다.
 2. **Stored guidance** 창에 그 방향이 표시됩니다.
 
 창에는 방향이 어디에서 왔는지가 표시됩니다. **/guided**, **Guided regenerate**(유도 재생성), Game Mode(게임 모드) 설정 단계를 뜻하는 **Game start**(게임 시작) 중 하나입니다. `/guided`와 유도 재생성으로 준 방향에서는 **Copy /guided**(/guided 복사)가 바로 쓸 수 있는 `/guided` 명령어를 복사합니다. 이 명령어는 다른 채팅에 붙여 넣을 수 있습니다.
+
+## 저장된 지침 삭제하기
+
+1. AI 메시지에서 **Stored guidance** 아이콘(두루마리)을 클릭하세요.
+2. **Remove guidance**(지침 제거)를 클릭하세요.
+
+창이 닫힙니다. 지침을 적용해 재생성한 답변이나 `/guided` 답변에서는 두루마리 아이콘도 사라집니다. 현재 보고 있는 답변의 텍스트는 그대로 유지됩니다. 다음 **Regenerate**는 지침 없이 새 스와이프를 작성합니다. 같은 메시지의 다른 스와이프는 각자의 지침을 유지합니다. **Game start** 지침은 Game Mode 설정에서 가져오므로 삭제할 수 없습니다.
 
 ## Impersonate로 내 답장 쓰기
 
@@ -85,7 +94,7 @@ Impersonate는 내 다음 메시지를 모델이 페르소나의 말투로 대�
 | `/impersonate_draft` | 초안을 작성합니다. `/impd`, `/imp_draft`도 가능합니다. |
 | `/impersonate_post` | 메시지를 게시합니다. `/impp`, `/imp_post`도 가능합니다. |
 
-**퀵 리플라이**가 켜져 있으면 **전송** 옆 메뉴에도 둘 다 있습니다. **Impersonate**는 설정을 따르고 두 번째 동작은 반대로 작동합니다. 입력창이 비어 있어도 초안을 시작할 수 있으며, 이때는 모델이 발언 내용을 고릅니다.
+**전송** 옆의 **퀵 리플라이** 메뉴에도 둘 다 있습니다. **Impersonate**는 설정을 따르고 두 번째 동작은 반대로 작동합니다. 입력창이 비어 있어도 초안을 시작할 수 있으며, 이때는 모델이 발언 내용을 고릅니다.
 
 **Use story choices as direction**이 켜져 있고 **결과를 보낼 곳**가 **메시지 초안**이면 CYOA 선택지를 누를 때 그 선택지를 지시로 삼아 초안을 작성합니다. 선택지는 보내기 전까지 화면에 남습니다.
 
@@ -101,7 +110,7 @@ Impersonate는 내 다음 메시지를 모델이 페르소나의 말투로 대�
 | **Connection**(연결) | Impersonate 답변에 쓸 모델로, 더 저렴하거나 빠른 모델을 지정할 수 있습니다. 기본값: **Use chat default**. **Random**(무작위)도 고를 수 있습니다. [AI 제공자에 연결하기](../connections/connecting-to-a-provider.md)를 참고하세요. |
 | **Skip agents for this reply** | Impersonate 중 에이전트(트래커, 로어북 라우터 등)를 건너뜁니다. 속도를 높이고 세계 상태가 바뀌는 것을 막습니다. 기본적으로 꺼져 있습니다. 초안은 항상 건너뜁니다. [에이전트](../agents/agents-overview.md)를 참고하세요. |
 | **Send Public summaries**(공개 요약 전송) | Roleplay 채팅에서 **Public summary**(공개 요약)가 있는 캐릭터는 Impersonate 프롬프트에 이름과 Public summary만 들어가므로, 내가 알 수 있는 내용만 바탕으로 답변합니다. 이 내용이 카드에서 보내는 나머지 전부를 대신합니다. Description, Personality, Backstory, Appearance, Scenario, System Prompt, 예시 대화, RPG 속성, Post-History Instructions, Depth Prompt가 해당합니다. Public summary가 비어 있는 캐릭터는 전체 카드를 유지합니다. Impersonate 프리셋이나 프롬프트 템플릿에 넣은 `{{description}}` 같은 매크로는 여전히 해당 내용을 보냅니다. **Regenerate**(재생성)는 메시지 작성 당시의 설정을 유지합니다. 기본값은 꺼짐입니다. [Card 탭](../characters/creating-and-editing-characters.md#card)을 참고하세요. |
-| **Use story choices as direction** | CYOA(choose your own adventure) 선택지를 클릭하면 그 내용을 올리지 않고 Impersonate 방향으로 씁니다. 기본값은 꺼짐입니다. **Settings → Chatting → Message Box**에서 **Add CYOA choices to the message box instead of sending them**(CYOA 선택지를 전송하지 않고 메시지 입력란에 추가)이 켜져 있으면, 클릭해도 텍스트가 메시지 입력란에 추가되기만 하고 이 설정은 효과가 없습니다. |
+| **Use story choices as direction** | CYOA(choose your own adventure) 선택지를 클릭하면 그 내용을 올리지 않고 Impersonate 방향으로 씁니다. 기본값은 꺼짐입니다. **Settings → Chatting → Message box**에서 **Add CYOA choices to the message box instead of sending them**(CYOA 선택지를 전송하지 않고 메시지 입력란에 추가)이 켜져 있으면, 클릭해도 텍스트가 메시지 입력란에 추가되기만 하고 이 설정은 효과가 없습니다. |
 
 ### 한 채팅에만 프롬프트 지정하기
 
@@ -118,9 +127,10 @@ Impersonate는 내 다음 메시지를 모델이 페르소나의 말투로 대�
 
 Quick replies는 **Send** 대신 쓸 수 있는 원클릭 동작을 추가하므로, 슬래시 명령어를 입력할 필요가 없습니다.
 
-1. **Settings → Chatting → Message Box**를 여세요.
-2. **Quick replies**를 켜세요. 기본값은 꺼짐입니다.
-3. 펼쳐서 표시할 동작을 고르세요. 켜 두면 세 동작이 모두 기본으로 켜져 있습니다.
+Quick replies는 기본적으로 세 동작이 모두 켜져 있습니다. 변경하려면 다음과 같이 하세요.
+
+1. **Settings → Chatting → Message box**를 여세요.
+2. 버튼을 숨기려면 **Quick replies**를 끄고, 표시할 동작을 고르려면 펼치세요.
 
 | 동작 | 하는 일 |
 | --- | --- |

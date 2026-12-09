@@ -150,7 +150,7 @@ Noodle выбирает активные аккаунты до того, как 
 Noodle и чаты могут обмениваться контекстом в двух направлениях. Включение одного направления не включает другое.
 
 - **Carryover to chats** (в настройках Noodle) отправляет активность Noodle в чат. См. [Carryover](#carryover).
-- **Allow Noodle references** – переключатель отдельного чата, который отправляет активность чата в Noodle. Он находится в настройках самого чата, рядом с **Connected Chats** (связанные чаты). См. [Обзор панели Chat Settings](../chats/chat-settings.md). По умолчанию он выключен. Его описание читается так: "Timeline refreshes may include recent messages from this chat, with the chat name, mode, and participants stated in the prompt." Если в этом чате работает еще и [расписание персонажа Conversation](../conversation/schedules.md), то передаются текущий статус персонажа и его занятие в этой истории, например "currently dnd (At the office)", – только в пределах этого чата.
+- **Allow Noodle references** – переключатель отдельного чата, который отправляет активность чата в Noodle. Он находится в настройках самого чата, рядом с **Связанные чаты**. См. [Обзор панели Chat Settings](../chats/chat-settings.md). По умолчанию он выключен. Его описание читается так: "Timeline refreshes may include recent messages from this chat, with the chat name, mode, and participants stated in the prompt." Если в этом чате работает еще и [расписание персонажа Conversation](../conversation/schedules.md), то передаются текущий статус персонажа и его занятие в этой истории, например "currently dnd (At the office)", – только в пределах этого чата.
 
 Можно использовать что-то одно или оба направления вместе.
 

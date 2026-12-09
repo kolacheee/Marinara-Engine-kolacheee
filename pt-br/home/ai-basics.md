@@ -38,7 +38,7 @@ Marinara pode usar mais de um tipo de modelo:
 | --- | --- | --- |
 | **Modelo de chat** | Escreve as respostas. | Sim, um basta para começar. |
 | **Modelo de decisão** | Responde a perguntas simples sobre o chat: sim ou não, qual entre algumas opções ou quanto. Alguns também conseguem analisar imagens. | Opcional. |
-| **Modelo de embedding** | Transforma texto em números que representam o significado dele, para que Marinara encontre informações de lore e memórias pelo sentido. Nunca escreve texto. | Opcional. Já vem um pequeno embutido. |
+| **Modelo de embedding** | Transforma texto em números que representam o significado dele, para que Marinara encontre informações de lore e memórias pelo sentido. Nunca escreve texto. | Opcional. Sem um, a opção **Nenhuma (modelo local embutido)** baixa um modelo pequeno na primeira vez que ele é necessário (exceto nas versões Lite ou no Android). Um modelo melhor pode ser baixado separadamente em **Biblioteca → Conexões → Neste dispositivo → Embeddings**; ele roda no programa instalado pelo download do Sidecar. |
 | **Leitura de imagens** | Um modelo que consegue olhar uma imagem e descrevê-la. | Opcional. |
 | **Imagem, vídeo e voz** | Serviços separados que criam imagens, clipes e fala. Um modelo de chat não faz isso. | Opcional. |
 

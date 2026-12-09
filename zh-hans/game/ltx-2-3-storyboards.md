@@ -84,7 +84,7 @@ Marinara 还可以填 `%length_s%`、`%global_prompt%`、`%local_prompts%` 和 `
 ## 创建视频账号
 
 1. 打开 **Library → Connections**(资料库 → 连接)。
-2. 点击 **Add account**(添加账号)，选择 **Video Generation**(视频生成) 账号。
+2. 点击**新建连接**，选择 **Video Generation**(视频生成) 账号。
 3. 选择 **ComfyUI**。
 4. 填入 **Base URL**(基础 URL)。ComfyUI 跑在同一台电脑上时，通常是 `http://127.0.0.1:8188`。
 5. 把完整的 API 格式工作流粘贴到 **ComfyUI workflow**(ComfyUI 工作流) 里。
@@ -105,23 +105,23 @@ Marinara 还可以填 `%length_s%`、`%global_prompt%`、`%local_prompts%` 和 `
 | **Image model** | **Krea 2** |
 | **Image style** | **Z-Image Turbo Narrative** |
 | **Use campaign art style** | Off |
-| **Attach Card Appearance** | Off |
-| **Send Avatar References** | 在这套已验证的工作流里设为 Off |
+| **Attach card appearance** | Off |
+| **Send avatar references** | 在这套已验证的工作流里设为 Off |
 
-Animation Planner 已经拿到了本回合的角色外观上下文，所以 **Attach Card Appearance** 保持关闭，免得同样的信息加两遍。**Storyboard First Frame** 同样不会在规划器写好的首帧场景外面再重复战役的美术方向。
+Animation Planner 已经拿到了本回合的角色外观上下文，所以 **Attach card appearance** 保持关闭，免得同样的信息加两遍。**Storyboard First Frame** 同样不会在规划器写好的首帧场景外面再重复战役的美术方向。
 
-**Send Avatar References** 控制的是发给首帧图像服务的参考图，管不到 LTX 的首帧输入：LTX 拿到的成品插图是通过 `%reference_image_name%` 传过去的。先确认你的图像账号支持头像参考、而且用了确实有帮助，再把它开启。
+**Send avatar references** 控制的是发给首帧图像服务的参考图，管不到 LTX 的首帧输入：LTX 拿到的成品插图是通过 `%reference_image_name%` 传过去的。先确认你的图像账号支持头像参考、而且用了确实有帮助，再把它开启。
 
 首帧对动画质量影响很大。它应该正好停在计划中的动作发生之前的那一瞬间，主体、路线、手、门、道具或目标都要清晰可见。
 
-### Scene Videos
+### Scene videos
 
 | 设置项 | 建议值 |
 | --- | --- |
 | **Video model** | 你创建的那个 LTX 2.3 ComfyUI 账号 |
-| **Game Video Prompt** | **Narration Passthrough** |
+| **Game video prompt** | **Narration Passthrough** |
 
-**Game Video Prompt** 管的是 Gallery 和 Game Assets 里手动触发的动画。分镜片段可以用自己的提示词，不会改动这些。
+**Game video prompt** 管的是 Gallery 和 Game Assets 里手动触发的动画。分镜片段可以用自己的提示词，不会改动这些。
 
 ### Storyboards
 
@@ -132,12 +132,12 @@ Animation Planner 已经拿到了本回合的角色外观上下文，所以 **At
 | **Use NovelAI character prompts** | Off |
 | **Keyframes per turn** | 平时用 3。第一次做 8 GB 显存测试时先用 1。 |
 | **Animation clip duration** | 5 秒 |
-| **Viewer Display** | 测试期间用 Floating |
+| **Viewer display** | 测试期间用 Floating |
 | **Illustration Planner** | **Still Keyframes**，作为不出视频的回合的兜底 |
 | **Animation Planner** | **LTX Simple Image-to-Video** |
 | **Use storyboard template** | On |
-| **Storyboard Illustration Prompt** | **Storyboard First Frame** |
-| **Storyboard Video Prompt** | **Narration Passthrough** |
+| **Storyboard illustration prompt** | **Storyboard First Frame** |
+| **Storyboard video prompt** | **Narration Passthrough** |
 
 - **LTX Simple Image-to-Video** 是推荐的规划器。它会规划一张适合做动画的首帧，外加一段 4 到 8 句的直白运动提示词：一个主要动作、一种镜头行为、围绕它的克制运动，以及相关的音频或简短对白。
 - **LTX Director Storyboard** 是进阶选项，指导更细，会考虑时长，还带连贯性规则。等简化路径跑稳之后再试，或者在较长的片段需要更多衔接阶段时再用。两者用的是同一套 `%prompt%` 约定。

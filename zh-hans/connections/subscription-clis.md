@@ -68,7 +68,7 @@ curl -fsSL https://x.ai/cli/install.sh | bash
 
 与 Claude 和 Grok 订阅不同，ChatGPT 登录支持工具调用，因此 Professor Mari、自定义工具以及 Game Mode 的骰子和工具都能使用。
 
-要设置 Codex 回答前思考多久，打开 **Edit model**，开启 **Use custom defaults for this model**(为此模型使用自定义默认值)，打开 **Reasoning Effort**(推理强度) 的发送开关，再选择一个级别。初始值是 **Default**(默认)，即沿用 Codex 对该模型的级别。单个聊天可以在 **Advanced Parameters**(高级参数) 里选自己的级别。预设里的级别不会改变它。作为备用模型使用的 Codex 模型只遵循它自己的级别，该模型上的智能体使用模型自己的级别。你看到的可选级别与所选模型实际提供的级别一致。
+要设置 Codex 回答前思考多久，打开 **Edit model**，开启 **Use custom defaults for this model**(为此模型使用自定义默认值)，打开 **Reasoning Effort**(推理强度) 的发送开关，再选择一个级别。初始值是 **Default**(默认)，即沿用 Codex 对该模型的级别。单个聊天可以在 **高级参数** 里选自己的级别。预设里的级别不会改变它。作为备用模型使用的 Codex 模型只遵循它自己的级别，该模型上的智能体使用模型自己的级别。你看到的可选级别与所选模型实际提供的级别一致。
 
 ## Grok CLI (Subscription)
 

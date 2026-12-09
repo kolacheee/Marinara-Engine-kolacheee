@@ -17,11 +17,13 @@ Gemalte Hintergründe funktionieren in Roleplay- und Game-Chats, nicht in Conver
 2. Klick auf **Hintergrund**. Während der Generierung steht dort **Wird generiert…**.
 3. Sobald das Bild fertig ist, wird es deiner Hintergrund-Bibliothek hinzugefügt und hinter dem Chat angezeigt. „Background generated.“ bestätigt das.
 
+Malst du denselben Ort erneut, kommt ein weiteres Bild hinzu. Das frühere Bild und seine Varianten für Wetter und Tageszeit bleiben in deiner Bibliothek, damit Chats, die sie anzeigen, weiterhin funktionieren.
+
 Du musst Illustrator dafür nicht zum Chat hinzufügen. Er läuft einmal und startet keine automatischen Durchläufe.
 
-Marinara erstellt den Prompt aus der Szene: In einem Game gehören dazu Genre, Setting, Ort, Wetter und Tageszeit. Das Bild verwendet die Bildgröße für **Hintergründe**, also 1.280 mal 720 Pixel, sofern du sie nicht unter **Einstellungen → Medien → Bildgenerierung** änderst.
+Marinara erstellt den Prompt aus der Szene: In einem Game gehören dazu Genre, Setting, Ort, Wetter und Tageszeit. Das Bild verwendet die Bildgröße für **Hintergründe**, also 1.280 mal 720 Pixel, sofern du sie nicht unter **Bibliothek → Chat-Setups → Bildeinstellungen → Leinwände** änderst.
 
-Wenn es nicht funktioniert hat: „Choose an image generation connection for the Illustrator agent, or mark one as the default image connection.“ bedeutet, dass kein Bildmodell gefunden wurde. Richte eines wie unter **Bevor du anfängst** beschrieben ein. Fehlt die Schaltfläche **Hintergrund**, ist Illustrator nicht installiert.
+Wenn es nicht funktioniert hat: „Choose an image generation connection for the Illustrator agent, or mark one as the default image connection.“ bedeutet, dass kein Bildmodell gefunden wurde. Richte eines wie unter **Bevor du anfängst** beschrieben ein. Ist die Schaltfläche **Hintergrund** ausgegraut, ist Illustrator nicht installiert: Klick unter den Schaltflächen auf **Illustrator holen**.
 
 ## Ein neuer Hintergrund für jeden neuen Ort
 
@@ -125,7 +127,7 @@ Wenn es nicht funktioniert hat: Ist kein Decision-Modell gewählt, ist die Liste
 
 ## Den Prompt vor dem Senden prüfen
 
-1. Öffne **Settings → Media → Generation Defaults** (Einstellungen → Medien → Generierungs-Standardwerte).
+1. Öffne **Einstellungen → Medien → Generierungsstandards**.
 2. Schalte **Expose media prompts before sending** (Medien-Prompts vor dem Senden anzeigen) ein.
 
 Dann öffnet sich vor jeder Bildanfrage das Fenster **Bild-Prompt prüfen**, auch bei gemalten Hintergründen. Bearbeite den Prompt und den negativen Prompt und klick auf **Generieren**, um die Anfrage zu senden, oder auf **Abbrechen**, um abzubrechen. Der eingetippte Text wird genau so gesendet, wie du ihn schreibst.

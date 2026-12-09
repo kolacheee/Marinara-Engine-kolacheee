@@ -27,7 +27,7 @@ El macro `{{user}}` es un marcador de posición. Marinara lo reemplaza por el no
 
 Abre **Biblioteca → Personas**. Funciona como la [página Personajes](library-organization.md#the-characters-page): tarjetas de retrato, **Importar**, **Nueva persona** (en blanco o a partir de una plantilla), un cuadro de búsqueda, el menú de orden (**De A a Z**, **De Z a A**, **Recientes**, **Más recientes**, **Más antiguos**, **Más tokens**, **Menos tokens**, **Mi orden**) y los tamaños de tarjeta. A diferencia de la página Personajes, no tiene botón **Etiquetas**. Haz clic en una tarjeta para abrir la persona en el Persona Editor.
 
-Aquí funcionan las mismas herramientas que en la página Characters: **⋯** en una tarjeta, con **Duplicate** (Duplicar), **Move to folder** (Mover a una carpeta), **Export** (Exportar), **Select** (Seleccionar) y **Delete** (Eliminar); arrastrar tarjetas a **My order**; **New folder** (Nueva carpeta); y **Select** para exportar o eliminar muchas personas a la vez como `marinara-personas.zip`. Consulta [Acciones de una tarjeta](library-organization.md#a-cards-actions).
+Aquí funcionan las mismas herramientas que en la página Characters: **⋯** en una tarjeta, con **Duplicate** (Duplicar), **Move to folder** (Mover a una carpeta), **Export** (Exportar), **Select** (Seleccionar) y **Delete** (Eliminar); arrastrar tarjetas a **My order**; **New folder** (Nueva carpeta) (las carpetas pueden contener otras carpetas: consulta [Carpetas dentro de carpetas](library-organization.md#folders-inside-folders)); y **Select** para exportar o eliminar muchas personas a la vez como `marinara-personas.zip`. Consulta [Acciones de una tarjeta](library-organization.md#a-cards-actions).
 
 ## En el diseño clásico: el panel Personas
 
@@ -51,7 +51,8 @@ En **Manual order**, arrastra una fila, o pulsa <kbd>Alt</kbd>+<kbd>Up</kbd> o <
 
 El Persona Editor se abre como una página en su propia pestaña. La ruta de arriba muestra **Biblioteca › Personas ›** y el nombre de la persona; haz clic en **Personas** para volver a la lista. La parte superior de la página tiene:
 
-- **Guardar**. Indica **Guardado** cuando no hay nada que guardar, y **Cambios sin guardar** con un botón **Guardar** después de que cambies algo. <kbd>Ctrl</kbd>+<kbd>S</kbd> (<kbd>Cmd</kbd>+<kbd>S</kbd> en una Mac) también guarda.
+- **Guardar**. Indica **Guardado** cuando no hay nada que guardar, y **Cambios sin guardar** con un botón **Guardar** después de que cambies algo. <kbd>Ctrl</kbd>+<kbd>S</kbd> (<kbd>Cmd</kbd>+<kbd>S</kbd> en una Mac) también guarda. **Guardar** conserva el número de versión de la persona.
+- **Guardar versión**. La flecha junto a **Guardar** abre **Guardar** y **Guardar versión**, que aumenta el número de versión un paso (1.0 → 1.1), como en el [Character Editor](creating-and-editing-characters.md). <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd> (<kbd>Shift</kbd>+<kbd>Cmd</kbd>+<kbd>S</kbd> en una Mac) hace lo mismo.
 - El menú **⋯** (**Más acciones**), con **Pregúntale a Professor Mari**, **Exportar persona**, **Mover a Personajes**, **Añadir persona como personaje**, **Duplicar persona** y **Eliminar persona**.
 
 A la izquierda están el avatar (**Añadir una imagen** y **Subir**; si tienes configurada una conexión de generación de imágenes, un botón de varita también genera una), un campo de título o comentario para una etiqueta corta como `Modern AU version`, las etiquetas, **Pregúntale a Professor Mari** y **Ayúdame a rellenar esto**.
@@ -82,7 +83,7 @@ El editor de personas funciona como el [Character Editor](creating-and-editing-c
 - **Other names** (Otros nombres), apodos, nombres completos o títulos que también usa la persona. Los chats de Roleplay pueden colorearlos con el color del nombre; consulta [Colorear tu nombre en los mensajes](choosing-your-persona.md#color-your-name-in-messages).
 - **Phonetic name** (Nombre fonético), que solo se usa cuando el texto a voz (text-to-speech) lee tu nombre.
 - **Title / Comment** (Título / Comentario), una etiqueta corta.
-- **Version** (Versión), con `1.0` como valor predeterminado y un interruptor **Automatic versioning** (Control de versiones automático).
+- **Version** (Versión), con `1.0` como valor predeterminado y un interruptor **Historial de versiones**.
 - **Tags**.
 - **Creator Notes** (Notas del creador), que nunca se envían a la IA.
 

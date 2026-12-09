@@ -6,17 +6,17 @@ Speichere eine Kopie deiner Daten aus Marinara Engine, damit du sie später wied
 
 | Option | Ergebnis | Zweck |
 | --- | --- | --- |
-| **Download Backup** | Eine `.zip` mit allen Daten und Dateien. | Eine vollständige Kopie von allem. |
-| **Export Profile** | Eine kleinere Datei mit deinen Kontodaten (Charaktere, Chats, Lorebooks und mehr). | Eine Kopie ohne geheime Werte oder Dateien für andere Tools. |
+| **Backup herunterladen** | Eine `.zip` mit allen Daten und Dateien. | Eine vollständige Kopie von allem. |
+| **Profil exportieren** | Eine kleinere Datei mit deinen Kontodaten (Charaktere, Chats, Lorebooks und mehr). | Eine Kopie ohne geheime Werte oder Dateien für andere Tools. |
 
-Eine `.zip` ist eine Datei, die viele Dateien enthält. Beide Optionen und die Wiederherstellung findest du unter **Settings → Data → Backup & Restore** (Einstellungen → Daten → Backup & Wiederherstellung).
+Eine `.zip` ist eine Datei, die viele Dateien enthält. Beide Optionen und die Wiederherstellung findest du unter **Einstellungen → Daten → Backup & Wiederherstellung**.
 
 **Bevor du anfängst:** Auf dem Rechner, auf dem Marinara läuft, funktionieren diese Funktionen sofort. Von einem Handy, Tablet oder anderen Gerät aus musst du das Admin-Secret auf dem Server festlegen und denselben Wert unter **Settings → Advanced → Security** (Einstellungen → Erweitert → Sicherheit) eingeben. Das Admin-Secret ist ein Passwort in der `.env`-Datei des Servers, unter `ADMIN_SECRET`. Siehe den Abschnitt „Privileged APIs (ADMIN_SECRET)“ in der [Referenz zur Server-Konfiguration](../CONFIGURATION.md) und [Fernzugriff](../REMOTE_ACCESS.md).
 
 ## Download Backup
 
 1. Öffne **Settings → Data**.
-2. Klick unter **Backup & Restore** auf **Download Backup**. Die Schaltfläche zeigt **Creating backup…**.
+2. Klick unter **Backup & Wiederherstellung** auf **Backup herunterladen**. Die Schaltfläche zeigt **Creating backup…**.
 3. Speichere die Datei, wenn dein Browser danach fragt, oder suche sie im Downloads-Ordner.
 
 Die `.zip` enthält:
@@ -30,7 +30,7 @@ Die Ordnernamen stehen unter [Wo Marinara deine Daten speichert](where-data-is-s
 
 > **Warnung:** Ein Backup enthält deine gespeicherten API-Keys und die Datei `.encryption-key`, mit der sie entschlüsselt werden können. Gib es niemals weiter. Bewahre es an einem privaten Ort auf.
 
-Unter Android kannst du den Datenordner der App nicht öffnen. Mit **Download Backup** bekommst du eine Kopie vom Gerät.
+Unter Android kannst du den Datenordner der App nicht öffnen. Mit **Backup herunterladen** bekommst du eine Kopie vom Gerät.
 
 Wenn es nicht funktioniert: Erscheint „Backup preparation timed out after one hour.“, versuche es erneut. Kann ein anderes Gerät das Backup nicht herunterladen, prüf das Admin-Secret (siehe oben).
 
@@ -38,14 +38,14 @@ Wenn es nicht funktioniert: Erscheint „Backup preparation timed out after one 
 
 Marinara kann auf dem Rechner, auf dem es läuft, regelmäßig ein vollständiges Backup anlegen.
 
-1. Öffne **Settings → Data → Backup & Restore**.
+1. Öffne **Einstellungen → Daten → Backup & Wiederherstellung**.
 2. Aktiviere **Automatic backups**.
 3. Wähle **Daily**, **Weekly** oder **Monthly**.
 4. Stell **Automatic backups kept** auf einen Wert von 1 bis 9999.
 
-Marinara erstellt das erste Backup kurz nach dem Aktivieren. Nach jedem Durchlauf behält es die festgelegte Anzahl der neuesten Backups und löscht ältere automatische Backups. Backups, die du mit **Download Backup** erstellt hast, löscht es nie.
+Marinara erstellt das erste Backup kurz nach dem Aktivieren. Nach jedem Durchlauf behält es die festgelegte Anzahl der neuesten Backups und löscht ältere automatische Backups. Backups, die du mit **Backup herunterladen** erstellt hast, löscht es nie.
 
-Automatische Backups liegen im Ordner `backups/` innerhalb des Datenordners. Das neueste heißt `marinara-automatic-backup.zip`. Ältere Dateien tragen Datum und Uhrzeit im Namen. Sie verwenden dasselbe Format wie **Download Backup**.
+Automatische Backups liegen im Ordner `backups/` innerhalb des Datenordners. Das neueste heißt `marinara-automatic-backup.zip`. Ältere Dateien tragen Datum und Uhrzeit im Namen. Sie verwenden dasselbe Format wie **Backup herunterladen**.
 
 Für jeden Durchlauf muss Platz für ein weiteres vollständiges Archiv frei sein, da das alte bestehen bleibt, bis das neue fertig ist. Reicht der Platz nicht aus, überspringt Marinara den Durchlauf und zeigt den Grund neben der Einstellung an. Sobald wieder Platz frei ist, versucht Marinara es erneut.
 
@@ -53,8 +53,8 @@ Für jeden Durchlauf muss Platz für ein weiteres vollständiges Archiv frei sei
 
 ## Ein Profil exportieren
 
-1. Öffne **Settings → Data → Backup & Restore**.
-2. Klick auf **Export Profile**. Ein Dialog mit demselben Titel öffnet sich.
+1. Öffne **Einstellungen → Daten → Backup & Wiederherstellung**.
+2. Klick auf **Profil exportieren**. Ein Dialog mit demselben Titel öffnet sich.
 3. Wähle ein Format.
 4. Dein Browser lädt die Datei herunter.
 
@@ -69,11 +69,11 @@ Ein natives Profil behält den Code von Personal Extensions, aber nicht den Akti
 
 ## Mit Import Profile wiederherstellen
 
-**Import Profile** lädt eine Profildatei oder eine `.zip` von **Download Backup**.
+**Profil importieren** lädt eine Profildatei oder eine `.zip` von **Backup herunterladen**.
 
-1. Öffne **Settings → Data → Backup & Restore**.
+1. Öffne **Einstellungen → Daten → Backup & Wiederherstellung**.
 2. Lass unter der Schaltfläche **Tag imported** (als importiert markieren) und **Tag source** (Quelle markieren) angehakt, damit die importierten Charaktere, Personas, Lorebooks, Presets und Chats die Tags **Imported** und **Backup** erhalten. Entferne die Häkchen, um alles genau so wiederherzustellen, wie es war.
-3. Klick auf **Import Profile (JSON/ZIP)**.
+3. Klick auf **Profil importieren (JSON/ZIP)**.
 4. Wähle `marinara-profile.json`, `marinara-profile.zip` oder eine Backup-`.zip`. Die Schaltfläche zeigt **Scanning Profile...**.
 5. Lies den Dialog **Profil importieren**. Er listet die gefundenen Daten auf. Bereits in Marinara vorhandene Elemente werden durch die Versionen aus der Datei ersetzt, sofern du nicht [nur Fehlendes hinzufügst](#only-add-whats-missing).
 6. Klick auf **Importieren** oder zum Abbrechen auf **Abbrechen**. Die Schaltfläche zeigt **Profil wird importiert…**. Marinara speichert zuerst eine Sicherheitskopie deiner Daten, danach folgt ein Fortschrittsbalken. Nach Abschluss bestätigt eine Meldung den Import.
@@ -90,7 +90,7 @@ Importierst du dasselbe Profil zweimal, aktualisiert Marinara die vorhandenen El
 
 Um etwas Gelöschtes zurückzuholen, ohne seitdem vorgenommene Änderungen zu verlieren, schalte **Keep my current versions, only add what's missing** über **Profil importieren (JSON/ZIP)** ein und importiere dann wie oben beschrieben. Alle bereits in Marinara vorhandenen Elemente und Dateien bleiben unverändert; nur Fehlendes wird hinzugefügt. Dazu gehört alles, was du seit dem Speichern der Datei gelöscht hast, etwa einzelne Nachrichten oder Lorebook-Einträge, nicht nur das Element, das du zurückhaben wolltest. Das Langzeitgedächtnis zählt als ein Element: Hat Marinara bereits Erinnerungen darin, werden die aus der Datei nicht hinzugefügt.
 
-Da nichts ersetzt wird, speichert Marinara keine Sicherheitskopie, und **Undo Last Import** macht weiterhin den Import davor rückgängig.
+Da nichts ersetzt wird, speichert Marinara keine Sicherheitskopie, und **Letzten Import rückgängig machen** macht weiterhin den Import davor rückgängig.
 
 Profile aus sehr alten Versionen unterstützen dies nicht: Sie fügen ihre Elemente immer neben deinen hinzu. Der Dialog **Profil importieren** weist darauf hin.
 
@@ -99,8 +99,8 @@ Profile aus sehr alten Versionen unterstützen dies nicht: Sie fügen ihre Eleme
 Vor jedem Import, der Elemente ersetzt, speichert Marinara eine vollständige Kopie deiner Daten im Ordner `backups/` innerhalb des Datenordners. Der Dateiname beginnt mit `marinara-before-import-`, gefolgt von Datum und Uhrzeit. Nach Abschluss des Imports wird die Kopie des vorherigen Imports gelöscht, sodass nur die neueste erhalten bleibt.
 
 1. Öffne **Einstellungen → Daten → Backup & Wiederherstellung**.
-2. Klick auf **Undo Last Import**. Die Zeile darunter zeigt, wann die Sicherheitskopie gespeichert wurde.
-3. Klick im Dialog zur Bestätigung auf **Undo Last Import**.
+2. Klick auf **Letzten Import rückgängig machen**. Die Zeile darunter zeigt, wann die Sicherheitskopie gespeichert wurde.
+3. Klick im Dialog zur Bestätigung auf **Letzten Import rückgängig machen**.
 
 Beim Rückgängigmachen werden deine Versionen der Elemente und Dateien wiederhergestellt, die der letzte Import ersetzt hat. Hast du eines dieser Elemente nach dem Import geändert, geht diese Änderung verloren. Alles andere bleibt unverändert, einschließlich der Elemente, die der Import hinzugefügt hat. Du kannst einen Import einmal rückgängig machen; danach wird die Sicherheitskopie gelöscht.
 
@@ -117,11 +117,11 @@ Verzweigte Chats, die der Import ersetzt hat, bleiben vom ursprünglichen Chat g
 
 Profile aus sehr alten Versionen fügen nur Elemente hinzu. Deshalb speichert Marinara für sie keine Sicherheitskopie, und es gibt nichts rückgängig zu machen.
 
-Die Sicherheitskopie braucht so viel Platz wie ein vollständiges Backup. Um diesen Platz freizugeben, ohne den Import rückgängig zu machen, klick unter **Einstellungen → Daten → Backup & Wiederherstellung** auf **Delete Safety Copy** und bestätige. Deine Daten bleiben unverändert, aber du kannst diesen Import dann nicht mehr rückgängig machen. Wurde ein Import unterbrochen, kann **Delete Safety Copy** allein erscheinen. Die Kopie lässt sich dann nicht zum Rückgängigmachen nutzen, aber du kannst sie weiterhin löschen.
+Die Sicherheitskopie braucht so viel Platz wie ein vollständiges Backup. Um diesen Platz freizugeben, ohne den Import rückgängig zu machen, klick unter **Einstellungen → Daten → Backup & Wiederherstellung** auf **Sicherheitskopie löschen** und bestätige. Deine Daten bleiben unverändert, aber du kannst diesen Import dann nicht mehr rückgängig machen. Wurde ein Import unterbrochen, kann **Sicherheitskopie löschen** allein erscheinen. Die Kopie lässt sich dann nicht zum Rückgängigmachen nutzen, aber du kannst sie weiterhin löschen.
 
 ## Keys erneut eingeben
 
-**Import Profile** stellt API-Keys und Webhook-Links nie wieder her, auch nicht aus einer `.zip` von **Download Backup**. Ein API-Key ist ein geheimer Code, den du von einem Dienst bekommst. In der Profildatei und im Profil innerhalb eines Backups sind diese Werte entfernt. Nach dem Import auf einem neuen Rechner musst du sie erneut eingeben:
+**Profil importieren** stellt API-Keys und Webhook-Links nie wieder her, auch nicht aus einer `.zip` von **Backup herunterladen**. Ein API-Key ist ein geheimer Code, den du von einem Dienst bekommst. In der Profildatei und im Profil innerhalb eines Backups sind diese Werte entfernt. Nach dem Import auf einem neuen Rechner musst du sie erneut eingeben:
 
 1. Öffne **Library → Connections** (Bibliothek → Verbindungen).
 2. Öffne jedes Konto, das du nutzt, gib den API-Key ein und speichere. Siehe [Verbindung zu einem KI-Anbieter herstellen](../connections/connecting-to-a-provider.md).
@@ -129,20 +129,27 @@ Die Sicherheitskopie braucht so viel Platz wie ein vollständiges Backup. Um die
 
 Auch manche Chat-Einstellungen mit Adressen oder Keys (Discord, DeepL, Intiface) bleiben leer. Gib sie in den **Chat-Einstellungen** jedes betroffenen Chats erneut ein.
 
+Manche Einstellungen gehören zur Installation, in der du sie festgelegt hast. Ein Profil lässt sie aus, und beim Import bleiben die vorhandenen Einstellungen dieser Installation erhalten. Richte sie auf einem neuen Rechner erneut ein:
+
+- Push-Benachrichtigungen: **Push-Benachrichtigungen senden**, **ntfy-Server** und **Thema** (siehe [Benachrichtigungen](../settings/settings-overview.md#notifications));
+- **Berechtigungsmodus**, **Laufzeit** und **Vor der ersten Änderung das Handbuch lesen** von Professor Mari;
+- **Import eigener Agenten erlauben** und **Import von Erweiterungen Dritter erlauben**;
+- die Adresse und den API-Key deines Text-to-Speech-Dienstes sowie deines Speech-to-Text-Servers. Stimmen und die übrigen Spracheinstellungen werden weiterhin mit dem Profil übernommen.
+
 Beim Import werden bereits gesetzte Keys derselben Installation nicht gelöscht.
 
 ## Auf einen neuen Rechner umziehen
 
 1. Installiere Marinara auf dem neuen Rechner und starte es. Siehe [Installation](../INSTALLATION.md).
-2. Öffne **Settings → Data → Backup & Restore** und klick auf **Import Profile (JSON/ZIP)**.
-3. Wähle deine `.zip` von **Download Backup** oder deine Profildatei und klick auf **Import**.
+2. Öffne **Einstellungen → Daten → Backup & Wiederherstellung** und klick auf **Profil importieren (JSON/ZIP)**.
+3. Wähle deine `.zip` von **Backup herunterladen** oder deine Profildatei und klick auf **Import**.
 4. Gib deine API-Keys erneut ein, wie oben beschrieben.
 
 Die Schlüsseldatei im Backup hilft nur, wenn du den gesamten Datenordner von Hand kopierst, wie unten beschrieben.
 
 ## Von Hand wiederherstellen
 
-Nutze diesen Weg nur, wenn **Import Profile** nicht verfügbar ist. Die `.zip` enthält einen Ordner, beispielsweise `marinara-backup-...`, mit einer Anleitung `RESTORE.txt`.
+Nutze diesen Weg nur, wenn **Profil importieren** nicht verfügbar ist. Die `.zip` enthält einen Ordner, beispielsweise `marinara-backup-...`, mit einer Anleitung `RESTORE.txt`.
 
 1. Stoppe Marinara.
 2. Entpacke das Backup.
@@ -151,7 +158,7 @@ Nutze diesen Weg nur, wenn **Import Profile** nicht verfügbar ist. Die `.zip` e
 
 Bewahre die Datei `.encryption-key` zusammen mit dem Ordner `storage` auf. Sonst können die gespeicherten API-Keys nicht gelesen werden.
 
-Die Liste **Existing backups** unter **Backup & Restore** ist normalerweise leer. Du brauchst sie nicht.
+Die Liste **Existing backups** unter **Backup & Wiederherstellung** ist normalerweise leer. Du brauchst sie nicht.
 
 ## Verwandte Anleitungen
 

@@ -10,16 +10,12 @@ Bevor du anfängst: Prompt Overrides spielen nur für Funktionen eine Rolle, die
 
 ## Die Editoren finden
 
-1. Öffne **Settings** (Einstellungen).
-2. Klick auf den Tab **Media** (Medien). Solange der Agent Illustrator nicht installiert ist, bietet dieser Tab nur an, ihn herunterzuladen.
-3. Scroll zum Bereich **Prompt Overrides** (Prompt-Überschreibungen), der als „Reusable image and video prompt templates“ beschrieben ist.
+Bild- und Videovorlagen findest du an zwei Stellen:
 
-Dort gibt es zwei Editoren. Klick auf einen Titel, um ihn aufzuklappen.
-
-| Editor | Vorlagen, die er abdeckt |
+| Wo | Welche Vorlagen |
 | --- | --- |
-| **Video Generation Prompt Overrides** | Szenenvideos in Game und Galerie, Videonachrichten in Conversation, Charakter-Clips in Conversation-Anrufen, animierte Ausdrucksporträts. |
-| **Image Generation Prompt Overrides** | Selfies in Conversation, NPC-Porträts im Game Mode, Szenenkunst, Storyboard-Prompts, die Vorlage **Noodle Post Image** und weitere Bild-Builder. |
+| **Bibliothek → Chat-Setups → Bildeinstellungen → Prompts** | Selfies in Conversation, NPC-Porträts im Game Mode, Szenenkunst, Storyboard-Prompts, Ortsbilder für Maps, die Vorlage **Noodle Post Image** und weitere Bild-Builder. |
+| **Einstellungen → Medien → Prompt-Überschreibungen** (**Video generation prompt overrides**) | Szenenvideos in Game und Galerie, Videonachrichten in Conversation, Charakter-Clips in Conversation-Anrufen, animierte Ausdrucksporträts. Solange der Agent Illustrator nicht installiert ist, bietet der Tab **Medien** nur an, ihn herunterzuladen. |
 
 ## Eine Vorlage bearbeiten
 

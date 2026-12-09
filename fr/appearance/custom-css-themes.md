@@ -10,22 +10,22 @@ Un thème est un bloc de CSS, le code que les pages web utilisent pour les coule
 
 ## Où trouver les thèmes
 
-Ouvre **Library → Settings → Appearance** (Bibliothèque → Réglages → Apparence) et clique sur **CSS Themes** (thèmes CSS) dans la rangée de sections. Dans la disposition classique, le chemin est **Settings → Addons → Theme Library** (Réglages → Extensions → Bibliothèque de thèmes).
+Ouvre **Library → Settings → Appearance** (Bibliothèque → Réglages → Apparence) et clique sur **Thèmes CSS** dans la rangée de sections. Dans la disposition classique, le chemin est **Settings → Addons → Theme Library** (Réglages → Extensions → Bibliothèque de thèmes).
 
 La section contient :
 
 - Les boutons **Create Theme** (créer un thème) et **Import File** (importer un fichier) en haut.
 - L'interrupteur **Allow themes with HTML (I accept the risk)** (autoriser les thèmes avec du HTML, j'accepte le risque), désactivé par défaut. Voir [Thèmes avec du HTML](#themes-with-html).
-- La liste **Installed Themes** (thèmes installés) : **Default Theme** (thème par défaut), puis tes propres thèmes, puis les thèmes de départ que tu as téléchargés.
+- La liste **Thèmes installés** : **Default Theme** (thème par défaut), puis tes propres thèmes, puis les thèmes de départ que tu as téléchargés.
 - L'option **Browse the theme gallery** (parcourir la galerie de thèmes) : les thèmes de départ que tu peux télécharger.
 
 ## Thèmes de départ
 
 Les thèmes de départ ne font pas partie de l'installation et ne prennent donc aucune place avant que tu en choisisses un. Ils se trouvent dans la galerie de thèmes, et Marinara ne télécharge un thème que lorsque tu le sélectionnes.
 
-1. Clique sur **Browse the theme gallery** sous **Installed Themes**. Marinara a besoin d'une connexion à Internet pour cette opération.
+1. Clique sur **Browse the theme gallery** sous **Thèmes installés**. Marinara a besoin d'une connexion à Internet pour cette opération.
 2. Chaque thème affiche un aperçu, une courte description, sa taille et ses tags.
-3. Clique sur **Download** (télécharger) à côté de ceux qui te plaisent. Ils apparaissent sous **Starter themes** (thèmes de départ) dans **Installed Themes**, prêts à être activés.
+3. Clique sur **Download** (télécharger) à côté de ceux qui te plaisent. Ils apparaissent sous **Starter themes** (thèmes de départ) dans **Thèmes installés**, prêts à être activés.
 
 | Thème | Apparence |
 | --- | --- |
@@ -54,7 +54,7 @@ Quand la galerie propose une version plus récente d'un thème téléchargé, ce
 Les thèmes de départ téléchargés sont en lecture seule, afin de toujours rester tels qu'ils ont été conçus. Chacun possède quatre boutons :
 
 - **(i) Credits and licences** (crédits et licences) : les auteurs des illustrations et des polices, ainsi que les conditions de leur réutilisation.
-- **Clone + Edit** (cloner et modifier), l'icône de copie : crée ta propre copie, par exemple "Petal OS (my copy)", et l'ouvre dans l'éditeur.
+- **Cloner et modifier**, l'icône de copie : crée ta propre copie, par exemple "Petal OS (my copy)", et l'ouvre dans l'éditeur.
 - **Export** (exporter), l'icône de téléversement : enregistre le thème dans un fichier.
 - **Remove** (supprimer), l'icône de corbeille : retire le thème de cette installation. Tu peux le retélécharger depuis la galerie à tout moment.
 
@@ -62,11 +62,11 @@ Tu peux aussi obtenir les fichiers de thèmes sans passer par l'application : il
 
 ## Activer un thème
 
-1. Clique sur le nom d'un thème dans **Installed Themes**. Le thème s'active dans cet onglet du navigateur.
-2. Une barre affiche **Keep this theme?** (garder ce thème ?) et lance un compte à rebours de 15 secondes. Pointer la barre interrompt le compte à rebours.
+1. Clique sur le nom d'un thème dans **Thèmes installés**. Le thème s'active dans cet onglet du navigateur.
+2. Une barre affiche **Garder ce thème ?** et lance un compte à rebours de 30 secondes. Pointer la barre, ou utiliser l'application pour voir le rendu du thème, interrompt le compte à rebours.
 3. Clique sur **Keep theme** (garder le thème) pour le conserver. Il apparaît maintenant aussi sur tes autres appareils. Clique sur **Go back** (revenir), ou laisse le compte à rebours se terminer, pour retrouver ton apparence précédente.
 
-Clique sur **Default Theme** pour désactiver les thèmes personnalisés. **Reset Appearance** (réinitialiser l'apparence), en haut de **Settings → Appearance → Theme** (Réglages → Apparence → Thème), désactive aussi le thème.
+Clique sur **Default Theme** pour désactiver les thèmes personnalisés. **Réinitialiser l'apparence**, en haut de **Settings → Appearance → Theme** (Réglages → Apparence → Thème), désactive aussi le thème.
 
 Pour utiliser un thème différent sur un seul appareil, règle d'abord **Look on this device** (apparence sur cet appareil) sur **Only this device** (cet appareil uniquement) dans **Settings → Appearance → Theme**.
 
@@ -98,7 +98,7 @@ Certains thèmes ajoutent une petite boîte HTML à chaque message, appelée mod
 
 ## Créer un thème
 
-Clique sur **Create Theme**, ou sur **Clone + Edit** pour un thème de départ afin de commencer à partir d'une apparence déjà réussie. L'éditeur contient un champ de nom, une grande zone de CSS, **Preview** (aperçu) et **Save** (enregistrer). Un nouveau thème s'active quand tu l'enregistres et affiche **Keep this theme?**.
+Clique sur **Create Theme**, ou sur **Cloner et modifier** pour un thème de départ afin de commencer à partir d'une apparence déjà réussie. L'éditeur contient un champ de nom, une grande zone de CSS, **Preview** (aperçu) et **Save** (enregistrer). Un nouveau thème s'active quand tu l'enregistres et affiche **Keep this theme?**.
 
 Le [Guide de création de thèmes](theme-author-guide.md#your-first-theme-step-by-step) propose une procédure pas à pas pour ton premier thème.
 
@@ -107,7 +107,7 @@ Le [Guide de création de thèmes](theme-author-guide.md#your-first-theme-step-b
 Tu n'as pas besoin d'écrire toi-même du CSS. Demande à Professor Mari avec des mots simples, par exemple "crée-moi un thème d'automne chaleureux qui fonctionne sur mon téléphone" ou "qu'est-ce qui ne va pas avec mon thème Harbor ?". Elle dispose d'un manuel pour concevoir et examiner les thèmes, et elle le suit :
 
 1. **Elle se met d'abord d'accord avec toi sur l'idée.** Elle te demande l'ambiance souhaitée, le mode clair ou sombre (ou les deux), tes appareils et si tu veux des images et de la météo, puis résume le style en une phrase, comme "des capsules de verre dépoli sur un décor marin".
-2. **Elle le crée sans l'activer.** Elle t'indique où l'essayer : sélectionne-le dans **Thèmes CSS** et appuie sur **Garder le thème** dans les 15 secondes. Si tu lui demandes de l'activer elle-même, ton onglet demande aussi **Garder ce thème ?** et revient en arrière si personne ne répond.
+2. **Elle le crée sans l'activer.** Elle t'indique où l'essayer : sélectionne-le dans **Thèmes CSS** et appuie sur **Garder le thème** dans les 30 secondes. Si tu lui demandes de l'activer elle-même, ton onglet demande aussi **Garder ce thème ?** et revient en arrière si personne ne répond.
 3. **Elle te demande de regarder.** Professor Mari ne voit pas ton écran ; elle indique donc des endroits précis à vérifier, en mode clair et sombre, et demande une capture d'écran de tout ce qui semble anormal. Si Marinara a désactivé le thème, transmets-lui le message : il indique la raison, et elle corrige le problème.
 4. **Elle peut créer ses images.** Avec un modèle d'image configuré dans Connexions, elle crée des décors, des cadres et des icônes, te montre chacun d'eux d'abord et l'enregistre dans le thème quand tu acceptes. Elle peut aussi recolorer les ornements dessinés (images SVG) d'un thème. Voir [Demander à Professor Mari de créer les visuels](theme-author-guide.md#ask-professor-mari-to-make-the-art).
 
@@ -141,7 +141,7 @@ Sur l'ordinateur qui exécute Marinara, aucun secret n'est nécessaire. Depuis u
 
 Avant de commencer : aucun CSS n'est nécessaire.
 
-1. Ouvre **Settings → Appearance → Chat Buttons & Windows** (Réglages → Apparence → Boutons et fenêtres du chat).
+1. Ouvre **Paramètres → Apparence → Boutons et fenêtres du chat**.
 2. Sous **Chat widget style** (style des widgets du chat), choisis un style.
 
 | Style | Apparence |
@@ -155,8 +155,8 @@ Chaque style a sa propre police, fonctionne en mode clair et sombre, et habille 
 Tu peux changer ces éléments séparément :
 
 - **Font** et **Shape** suivent le style (**Preset font**, **Preset shape**) jusqu'à ce que tu en choisisses d'autres.
-- **Border & Buttons Color** (couleur des bordures et des boutons) change les contours et les icônes des boutons. Les icônes utilisent la première couleur d'un dégradé.
-- **Background Color** (couleur de fond) remplit les boutons, les fenêtres, les sections repliables et les champs modifiables.
+- **Couleur des bordures et des boutons** change les contours et les icônes des boutons. Les icônes utilisent la première couleur d'un dégradé.
+- **Couleur d'arrière-plan** remplit les boutons, les fenêtres, les sections repliables et les champs modifiables.
 - **Text Color** (couleur du texte) change le texte des widgets. Les dégradés apparaissent sur les titres et les étiquettes, et les champs modifiables utilisent la première couleur.
 
 Chaque couleur propose un sélecteur de couleur pour une couleur unie et une option de dégradé. **Reset color** (réinitialiser la couleur), à côté d'un contrôle, revient aux couleurs claires ou sombres du style. Les écussons décoratifs gardent leurs couleurs d'origine.
@@ -229,7 +229,7 @@ Les classes, attributs de données et variables ci-dessous permettent à un thè
 | Barre de titre | `.mari-window__header` |
 | Titre et son icône | `.mari-window__title-row` |
 | Titre | `.mari-window__title` |
-| Boutons de la barre de titre (Réinitialiser la vue, étoile de disposition favorite, Tracker Panel, épingler, verrouiller, fermer, Put back) | `.mari-window__controls` (chaque bouton est `.mari-window__control`) |
+| Boutons de la barre de titre (Réinitialiser la vue, étoile de disposition favorite, Panneau des trackers, épingler, verrouiller, fermer, Put back) | `.mari-window__controls` (chaque bouton est `.mari-window__control`) |
 | Contenu de la fenêtre | `.mari-window__body` |
 | Bords et coins de redimensionnement | `.mari-window__resize-handle` |
 | Repère de coin visible quand le pointeur ou le focus est dans une fenêtre | `.mari-window__resize-grip` |
@@ -262,7 +262,7 @@ Les classes, attributs de données et variables ci-dessous permettent à un thè
 - `data-dragging` vaut `"true"` sur un tiroir pendant le déplacement de son titre, et `data-drop-target` vaut `"true"` sur une fenêtre quand un tiroir détaché est maintenu au-dessus, prêt à y revenir.
 - Une bulle possède le `data-window` de sa fenêtre et `data-minimized="true"`, par exemple `.mari-window-bubble[data-window="control:volume"]`. Les fenêtres de contrôles sont nommées `control:game`, `control:session`, `control:volume`, `control:assets`, `control:connected-chat`, `control:package:<package>` et `control:beholder:<package>`. `data-dragging` vaut `"true"` sur une bulle pendant son déplacement. Une bulle qui affiche un résumé en direct à la place de son icône, comme un tracker World State réduit, possède `data-banner="true"` et s'élargit à la taille du résumé.
 - Une bulle verrouillée possède `data-locked="true"`, y compris le bouton Réglages du chat. Elle ouvre toujours sa fenêtre, mais ne peut pas être déplacée tant que la fenêtre n'est pas déverrouillée. Utilise `.mari-window-bubble[data-locked="true"]` pour donner un aspect distinct à ces boutons.
-- Sur téléphone, les fenêtres possèdent `data-presentation="sheet"`, comme leurs bulles, qui sont un peu plus grandes. La bulle de Tracker Panel est `.mari-window-bubble[data-tracker-panel-toggle="bubble"]`.
+- Sur téléphone, les fenêtres possèdent `data-presentation="sheet"`, comme leurs bulles, qui sont un peu plus grandes. La bulle de Panneau des trackers est `.mari-window-bubble[data-tracker-panel-toggle="bubble"]`.
 - Le bouton Réglages du chat est aussi une bulle : `.mari-window-bubble[data-chat-settings-button]`, avec `data-open="true"` quand Réglages du chat est ouvert.
 - Une section détachée se réduit à une bulle avec `data-drawer-host` (sa fenêtre d'origine), et le bouton **Put back** (remettre en place) de sa fenêtre est `[data-window-control="put-back"]`.
 

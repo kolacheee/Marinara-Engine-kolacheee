@@ -68,7 +68,7 @@ Opus 같은 큰 모델을 요청했는데 더 작은 모델이 응답한 것 같
 
 Claude와 Grok 구독과 달리 ChatGPT 로그인은 도구 호출을 지원하므로 Professor Mari, 사용자 지정 도구, Game Mode의 주사위와 도구를 사용할 수 있습니다.
 
-Codex가 답하기 전에 생각하는 정도를 정하려면 **Edit model**을 열고 **Use custom defaults for this model**(이 연결에 사용자 지정 기본값 사용)을 켠 다음 **Reasoning Effort**(추론 강도)의 Send(전송) 스위치를 켜고 단계를 고르세요. 처음 값은 **Default**(기본값)이며, Codex가 그 모델에 쓰는 단계를 그대로 유지합니다. 채팅에서는 **Advanced Parameters**(고급 매개변수)에서 따로 단계를 고를 수 있습니다. 프리셋에 지정한 단계는 이 값을 바꾸지 않습니다. 폴백으로 쓰이는 Codex 모델은 자기 단계만 따르며, 그 모델을 쓰는 에이전트는 모델의 단계를 사용합니다. 표시되는 단계는 고른 모델에서 쓸 수 있는 단계와 같습니다.
+Codex가 답하기 전에 생각하는 정도를 정하려면 **Edit model**을 열고 **Use custom defaults for this model**(이 연결에 사용자 지정 기본값 사용)을 켠 다음 **Reasoning Effort**(추론 강도)의 Send(전송) 스위치를 켜고 단계를 고르세요. 처음 값은 **Default**(기본값)이며, Codex가 그 모델에 쓰는 단계를 그대로 유지합니다. 채팅에서는 **Advanced parameters**(고급 매개변수)에서 따로 단계를 고를 수 있습니다. 프리셋에 지정한 단계는 이 값을 바꾸지 않습니다. 폴백으로 쓰이는 Codex 모델은 자기 단계만 따르며, 그 모델을 쓰는 에이전트는 모델의 단계를 사용합니다. 표시되는 단계는 고른 모델에서 쓸 수 있는 단계와 같습니다.
 
 ## Grok CLI (Subscription)
 

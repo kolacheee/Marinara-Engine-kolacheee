@@ -35,6 +35,7 @@ Marinaraはブラウザーのように、チャット、キャラクター、ロ
 | <kbd>Alt</kbd>+<kbd>→</kbd>、またはマウスの進むボタン                          | 戻った後に進む |
 | <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>←</kbd> または <kbd>Alt</kbd>+<kbd>Page Up</kbd>   | 前のタブ |
 | <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>→</kbd> または <kbd>Alt</kbd>+<kbd>Page Down</kbd> | 次のタブ |
+| <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>Page Up</kbd>または<kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>Page Down</kbd> | 表示中のタブを1つ左または右へ移動(タブのメニューにも**左へ移動**と**右へ移動**があります) |
 | <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>1</kbd> ～ <kbd>8</kbd>                        | 左から数えたタブへ移動 |
 | <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>9</kbd>                                        | 最後のタブへ |
 | <kbd>Alt</kbd>+<kbd>W</kbd>                                                         | 表示中のタブを閉じる |
@@ -63,8 +64,9 @@ Marinaraはブラウザーのように、チャット、キャラクター、ロ
 | <kbd>Enter</kbd>                                                   | 送信（モードのSend on Enterがオン） |
 | <kbd>Shift</kbd>+<kbd>Enter</kbd>                                  | Enter送信時に改行 |
 | <kbd>Ctrl</kbd>+<kbd>Enter</kbd>                                   | Send on Enterがオフのとき送信 |
-| <kbd>↑</kbd>                                                       | 空欄から自分かAIの最新のメッセージを編集（**上矢印キーで最後のメッセージを編集**が必要） |
-| <kbd>Ctrl</kbd>+<kbd>↑</kbd> | 空欄から自分の最新のメッセージを編集(**上矢印キーで最後のメッセージを編集**が必要。Macでも<kbd>Ctrl</kbd>) |
+| <kbd>Esc</kbd> | 返信の生成中に停止(Professor Mariのメッセージ入力欄でも使えます) |
+| <kbd>↑</kbd> | 空の入力欄から、自分とAIのどちらが送ったものでも、チャットの最後のメッセージを編集(**上矢印キーで最後のメッセージを編集**が必要) |
+| <kbd>Ctrl</kbd>+<kbd>↑</kbd> | 空の入力欄から、自分が最後に送ったメッセージを編集(**上矢印キーで最後のメッセージを編集**が必要。Macでも<kbd>Ctrl</kbd>) |
 | <kbd>↑</kbd> <kbd>↓</kbd>, then <kbd>Tab</kbd> または <kbd>Enter</kbd> | /コマンド、@メンション、:emoji:候補の移動と確定 |
 
 <a id="messages"></a>
@@ -86,6 +88,7 @@ Marinaraはブラウザーのように、チャット、キャラクター、ロ
 | ショートカット | 動作 |
 | -------------------------------------------------------- | ---------------------------------------------------------------------- |
 | <kbd>Ctrl</kbd>+<kbd>S</kbd>                             | 開いているエディターを保存 |
+| <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd> | バージョンを保存: キャラクターまたはペルソナを保存し、バージョンを上げる |
 | <kbd>Tab</kbd> / <kbd>Shift</kbd>+<kbd>Tab</kbd>         | プロンプト・ファイル編集の字下げを増減 |
 | <kbd>Esc</kbd>, then <kbd>Tab</kbd>                      | プロンプト欄を離れる |
 | <kbd>Ctrl</kbd>+<kbd>A</kbd> / <kbd>Esc</kbd>            | Game Assetsで全選択・解除 |
@@ -118,9 +121,9 @@ Marinaraはブラウザーのように、チャット、キャラクター、ロ
 Safariでは左端スワイプはブラウザーの操作で、Marinaraは終了する代わりに1階層戻ります。**Share › Add to Home Screen**で追加したアプリには戻るスワイプがないため、Marinaraが丸い矢印を指に追従させ、十分引くと色を付けます。離すと戻り、端へ戻せば取り消します。右から左の言語では右端から操作します。
 
 <a id="every-gesture-has-a-button"></a>
-### すべての操作にボタンがあります
+### スワイプや引っ張る操作に対応するボタン
 
-ジェスチャーは必須ではありません。
+メッセージを長押しすると操作メニューが開きます。スワイプや引っ張る操作には、それぞれボタンもあります。
 
 - **戻る：** ページ上の**‹**か**ホーム**。
 - **タブ切り替え：** 右上のタブボタンで**すべてのタブ**。

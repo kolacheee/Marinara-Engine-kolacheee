@@ -15,7 +15,7 @@ Wenn es nicht funktioniert hat: Ist für den Chat kein Modell eingestellt, schl�
 
 ### Send on Enter
 
-Du findest die Einstellung unter **Settings → Chatting → Message Box**. Pro Chat-Modus gibt es einen Schalter, dessen Einstellung auf dem jeweiligen Gerät gespeichert wird. So können Handy und Computer unterschiedliche Einstellungen haben.
+Du findest die Einstellung unter **Einstellungen → Chatten → Nachrichtenbox**. Pro Chat-Modus gibt es einen Schalter, dessen Einstellung auf dem jeweiligen Gerät gespeichert wird. So können Handy und Computer unterschiedliche Einstellungen haben.
 
 | Chat-Modus | Standard | Wenn aus |
 | --- | --- | --- |
@@ -33,7 +33,7 @@ Bei Roleplay ist die Einstellung standardmäßig aus, weil Roleplay-Nachrichten 
 
 Marinara akzeptiert Bilder, PDF-Dateien und reine Textdateien (`.txt`, `.md`, `.markdown`, `.json`, `.jsonl`, `.csv`, `.log`, `.xml`, `.yaml`, `.yml`). Jede Datei darf höchstens 20 MB groß sein. Eine größere Datei oder einen nicht unterstützten Typ lehnt Marinara mit einem Hinweis ab.
 
-Ein Bild sieht ein Modell nur, wenn es Bilder verarbeiten kann (Vision). Bei einem reinen Textmodell schalte **Image captioning** (Bildbeschreibung) unter **Chat-Einstellungen → Advanced Parameters** ein. Standardmäßig ist es aus. Marinara beschreibt dann jedes Bild mit einem Modell deiner Wahl in Textform und schickt diese Beschreibung statt des Bildes.
+Ein Bild sieht ein Modell nur, wenn es Bilder verarbeiten kann (Vision). Bei einem reinen Textmodell schalte **Image captioning** (Bildbeschreibung) unter **Chat-Einstellungen → Erweiterte Parameter** ein. Standardmäßig ist es aus. Marinara beschreibt dann jedes Bild mit einem Modell deiner Wahl in Textform und schickt diese Beschreibung statt des Bildes.
 
 ## Ein Galerie-Bild in einer Nachricht anzeigen
 
@@ -97,7 +97,7 @@ Einige andere Fehler formuliert Marinara als nächsten Schritt:
 
 | Ursache | Was der Toast dir sagt |
 | --- | --- |
-| Das Modell lehnt einen Parameter ab, den es nicht unterstützt | Öffne **Chat-Einstellungen → Advanced Parameters** und schalte **Send** für diesen Parameter aus. |
+| Das Modell lehnt einen Parameter ab, den es nicht unterstützt | Öffne **Chat-Einstellungen → Erweiterte Parameter** und schalte **Send** für diesen Parameter aus. |
 | Das Modell verlangt einen Parameter, der aus ist | Schalte **Send** an derselben Stelle wieder ein. |
 | Die Antwort kam leer zurück | Sende deine Nachricht noch einmal. |
 | Es entsteht bereits eine Antwort | Warte oder stopp sie mit der Stopp-Schaltfläche. |

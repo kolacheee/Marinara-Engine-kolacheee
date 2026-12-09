@@ -94,7 +94,7 @@ Pytania są zadawane w kreatorach nowego czatu Roleplay i Conversation. Quick St
 Na pytania można też odpowiedzieć po zakończeniu konfiguracji, z panelu **Ustawienia czatu**:
 
 - Okno wyboru w sekcji **Persona** w czacie Roleplay lub Conversation pokazuje **Create your persona** dla każdej karty w czacie, która to oferuje. Skorzystaj z niego, gdy kreator został pominięty albo gdy później potrzebujesz nowej persony. Zobacz [Wybór persony w czacie](choosing-your-persona.md).
-- Znacznik konfiguracji gracza obok postaci w sekcji **Characters** (postacie) ponownie otwiera same pytania o postać z tej karty. Okno zaczyna od odpowiedzi, które czat już ma, więc zapisanie jednej zmiany zostawia pozostałe bez zmian. Zapis przywraca też odpowiedź usuniętą z sekcji **Chat Variables** (zmienne czatu). Odpowiedzi innych kart pozostają nietknięte, z wyjątkiem nazwy wspólnej dla dwóch kart, która ma jedną wartość, więc obie karty czytają nową odpowiedź.
+- Znacznik konfiguracji gracza obok postaci w sekcji **Characters** (postacie) ponownie otwiera same pytania o postać z tej karty. Okno zaczyna od odpowiedzi, które czat już ma, więc zapisanie jednej zmiany zostawia pozostałe bez zmian. Zapis przywraca też odpowiedź usuniętą z sekcji **Zmienne czatu**. Odpowiedzi innych kart pozostają nietknięte, z wyjątkiem nazwy wspólnej dla dwóch kart, która ma jedną wartość, więc obie karty czytają nową odpowiedź.
 
 Dodanie karty z pytaniami o postać do trwającego czatu Roleplay lub Conversation, z panelu **Ustawienia czatu** albo przez upuszczenie jej na czat, najpierw zadaje jej pytania. W czacie Roleplay karta proponuje potem swoje powitanie z wypełnionymi i oznaczonymi twoimi odpowiedziami. Czat Conversation nie ma powitania, więc kończy na pytaniach.
 

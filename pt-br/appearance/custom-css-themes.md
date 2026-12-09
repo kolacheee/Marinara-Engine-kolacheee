@@ -63,7 +63,7 @@ Você também pode obter os arquivos de tema sem o aplicativo: eles ficam na pas
 ## Ativar um tema
 
 1. Clique no nome de um tema em **Temas instalados**. O tema é ativado nesta aba do navegador.
-2. Uma barra pergunta **Manter este tema?** e inicia uma contagem regressiva de 15 segundos. Deixar o ponteiro sobre a barra pausa a contagem.
+2. Uma barra pergunta **Manter este tema?** e inicia uma contagem regressiva de 30 segundos. Deixar o ponteiro sobre a barra, ou usar o aplicativo para ver como o tema fica, pausa a contagem.
 3. Clique em **Manter tema** para mantê-lo. Ele passa a aparecer nos outros dispositivos também. Clique em **Voltar**, ou deixe a contagem terminar, para voltar ao visual anterior.
 
 Clique em **Tema padrão** para desativar os temas personalizados. **Restaurar a aparência**, no topo de **Configurações → Aparência → Tema**, também desativa o tema.
@@ -107,7 +107,7 @@ O [Guia para autores de temas](theme-author-guide.md#your-first-theme-step-by-st
 Você não precisa escrever CSS por conta própria. Peça à Professor Mari com palavras simples, como "crie um tema de outono aconchegante que funcione no meu celular" ou "o que há de errado com meu tema Harbor?". Ela tem um manual para criar e revisar temas e segue estas etapas:
 
 1. **Ela combina a ideia com você primeiro.** Ela pergunta sobre o clima do tema, modo claro ou escuro (ou ambos), seus dispositivos e se você quer imagens e efeitos de tempo, depois resume um visual em uma frase, como "cápsulas de vidro fosco sobre um fundo de mar".
-2. **Ela cria o tema desativado.** Ela indica onde experimentá-lo: escolha o tema em **Temas CSS** e pressione **Manter tema** em até 15 segundos. Se você pedir que ela mesma o ative, a aba pergunta **Manter este tema?** da mesma forma e volta ao visual anterior se ninguém responder.
+2. **Ela cria o tema desativado.** Ela indica onde experimentá-lo: escolha o tema em **Temas CSS** e pressione **Manter tema** em até 30 segundos. Se você pedir que ela mesma o ative, a aba pergunta **Manter este tema?** da mesma forma e volta ao visual anterior se ninguém responder.
 3. **Ela pede que você confira.** Mari não consegue ver a sua tela, então indica pontos exatos para conferir, nos modos claro e escuro, e pede uma captura de tela do que parecer errado. Se Marinara desativou o tema, informe a mensagem a ela: a mensagem indica o motivo, e ela corrige o problema.
 4. **Ela pode criar as imagens.** Com um modelo de imagem configurado em Conexões, ela cria planos de fundo, molduras e ícones, mostra cada um primeiro e salva no tema quando você aprova. Ela também pode mudar as cores dos detalhes desenhados (imagens SVG) de um tema. Veja [Peça à Professor Mari para criar a arte](theme-author-guide.md#ask-professor-mari-to-make-the-art).
 
@@ -155,8 +155,8 @@ Cada estilo tem sua própria fonte, funciona nos modos claro e escuro e muda jun
 Você pode mudar estes itens separadamente:
 
 - **Font** e **Shape** seguem o estilo (**Preset font**, **Preset shape**) até você escolher outra opção.
-- **Border & Buttons Color** muda os contornos e os ícones dos botões. Os ícones usam a primeira cor do gradiente.
-- **Background Color** preenche botões, janelas, seções expansíveis e campos editáveis.
+- **Cor das bordas e dos botões** muda os contornos e os ícones dos botões. Os ícones usam a primeira cor do gradiente.
+- **Cor de fundo** preenche botões, janelas, seções expansíveis e campos editáveis.
 - **Text Color** muda o texto dos widgets. Os gradientes aparecem nos títulos e rótulos, e os campos editáveis usam a primeira cor.
 
 Cada cor tem um seletor de cor sólida e uma opção de gradiente. **Reset color**, ao lado de um controle, volta a seguir as cores claras ou escuras do estilo. Os brasões decorativos mantêm as cores originais.
@@ -229,7 +229,7 @@ As classes, os atributos de dados e as variáveis abaixo permitem que um tema es
 | Barra de título | `.mari-window__header` |
 | Título e seu ícone | `.mari-window__title-row` |
 | Título | `.mari-window__title` |
-| Botões da barra de título (Redefinir visualização, estrela de layout favorito, Tracker Panel, fixar, travar, fechar, Put back) | `.mari-window__controls` (cada botão é `.mari-window__control`) |
+| Botões da barra de título (Redefinir visualização, estrela de layout favorito, Painel de trackers, fixar, travar, fechar, Put back) | `.mari-window__controls` (cada botão é `.mari-window__control`) |
 | Conteúdo da janela | `.mari-window__body` |
 | Bordas e cantos de redimensionamento | `.mari-window__resize-handle` |
 | Marca no canto exibida quando o ponteiro ou o foco está na janela | `.mari-window__resize-grip` |
@@ -262,7 +262,7 @@ As classes, os atributos de dados e as variáveis abaixo permitem que um tema es
 - `data-dragging` vale `"true"` em uma gaveta enquanto seu título é arrastado, e `data-drop-target` vale `"true"` em uma janela quando uma gaveta destacada fica sobre ela, pronta para voltar.
 - Uma bolha tem o `data-window` da sua janela e `data-minimized="true"`, por exemplo `.mari-window-bubble[data-window="control:volume"]`. As janelas de controles se chamam `control:game`, `control:session`, `control:volume`, `control:assets`, `control:connected-chat`, `control:package:<package>` e `control:beholder:<package>`. `data-dragging` vale `"true"` em uma bolha durante o arraste. Uma bolha que mostra um resumo ao vivo no lugar do ícone, como um tracker World State minimizado, tem `data-banner="true"` e fica tão larga quanto o resumo.
 - Uma bolha travada tem `data-locked="true"`, inclusive o botão Configurações do chat. Ela continua abrindo sua janela, mas não pode ser movida até a janela ser destravada. Use `.mari-window-bubble[data-locked="true"]` para dar uma aparência diferente a esses botões.
-- No celular, as janelas têm `data-presentation="sheet"`, assim como suas bolhas, que são um pouco maiores. A bolha de Tracker Panel é `.mari-window-bubble[data-tracker-panel-toggle="bubble"]`.
+- No celular, as janelas têm `data-presentation="sheet"`, assim como suas bolhas, que são um pouco maiores. A bolha do Painel de trackers é `.mari-window-bubble[data-tracker-panel-toggle="bubble"]`.
 - O botão Configurações do chat também é uma bolha: `.mari-window-bubble[data-chat-settings-button]`, com `data-open="true"` enquanto o painel Configurações do chat está aberto.
 - Uma seção destacada se reduz a uma bolha com `data-drawer-host` (a janela de origem), e o botão **Put back** da sua janela é `[data-window-control="put-back"]`.
 

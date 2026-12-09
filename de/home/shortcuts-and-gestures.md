@@ -32,6 +32,7 @@ Diese funktionieren am Computer oder auf einem Tablet mit angeschlossener Tastat
 | <kbd>Alt</kbd>+<kbd>→</kbd>, oder Vorwärts am Mausgehäuse                          | Nach Zurück wieder vorwärts |
 | <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>←</kbd> oder <kbd>Alt</kbd>+<kbd>Page Up</kbd>   | Voriger Tab |
 | <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>→</kbd> oder <kbd>Alt</kbd>+<kbd>Page Down</kbd> | Nächster Tab |
+| <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>Page Up</kbd> oder <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>Page Down</kbd> | Den angezeigten Tab einen Platz nach links oder rechts verschieben (im Tab-Menü gibt es auch **Nach links verschieben** und **Nach rechts verschieben**) |
 | <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>1</kbd> bis <kbd>8</kbd>                        | Tab nach Nummer von links |
 | <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>9</kbd>                                        | Zum letzten Tab |
 | <kbd>Alt</kbd>+<kbd>W</kbd>                                                         | Aktuellen Tab schließen |
@@ -58,8 +59,9 @@ Tab-Kürzel verwenden <kbd>Alt</kbd>+<kbd>Shift</kbd>, weil Browser <kbd>Ctrl</k
 | <kbd>Enter</kbd>                                                   | Senden (bei Send on Enter im Modus) |
 | <kbd>Shift</kbd>+<kbd>Enter</kbd>                                  | Neue Zeile, wenn Enter sendet |
 | <kbd>Ctrl</kbd>+<kbd>Enter</kbd>                                   | Senden, wenn Send on Enter aus ist |
-| <kbd>↑</kbd>                                                       | Letzte Nachricht, von dir oder der KI, aus leerem Feld bearbeiten (braucht **Pfeiltaste nach oben bearbeitet letzte Nachricht**) |
-| <kbd>Ctrl</kbd>+<kbd>↑</kbd>                                       | Letzte eigene Nachricht aus leerem Feld bearbeiten (braucht **Pfeiltaste nach oben bearbeitet letzte Nachricht**; auch am Mac <kbd>Ctrl</kbd>) |
+| <kbd>Esc</kbd> | Antwort während des Schreibens stoppen (auch in Professor Maris Nachrichtenfeld) |
+| <kbd>↑</kbd>                                                       | Letzte Nachricht im Chat, von dir oder der KI, aus leerem Feld bearbeiten (braucht **Pfeiltaste nach oben bearbeitet letzte Nachricht**) |
+| <kbd>Ctrl</kbd>+<kbd>↑</kbd>                                       | Letzte von dir gesendete Nachricht aus leerem Feld bearbeiten (braucht **Pfeiltaste nach oben bearbeitet letzte Nachricht**; auch am Mac <kbd>Ctrl</kbd>) |
 | <kbd>↑</kbd> <kbd>↓</kbd>, then <kbd>Tab</kbd> oder <kbd>Enter</kbd> | Vorschläge für /Befehl, @Erwähnung oder :emoji: wählen und annehmen |
 
 ### Nachrichten
@@ -79,6 +81,7 @@ Tab-Kürzel verwenden <kbd>Alt</kbd>+<kbd>Shift</kbd>, weil Browser <kbd>Ctrl</k
 | Tastenkürzel | Wirkung |
 | -------------------------------------------------------- | ---------------------------------------------------------------------- |
 | <kbd>Ctrl</kbd>+<kbd>S</kbd>                             | Offenen Editor speichern |
+| <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd> | Version speichern: den Charakter oder die Persona speichern und die Version erhöhen |
 | <kbd>Tab</kbd> / <kbd>Shift</kbd>+<kbd>Tab</kbd>         | In Prompt-/Dateieditoren ein-/ausrücken |
 | <kbd>Esc</kbd>, then <kbd>Tab</kbd>                      | Prompt-Feld verlassen |
 | <kbd>Ctrl</kbd>+<kbd>A</kbd> / <kbd>Esc</kbd>            | Alles wählen / Auswahl im Game-Assets-Browser aufheben |
@@ -107,9 +110,9 @@ Tab-Kürzel verwenden <kbd>Alt</kbd>+<kbd>Shift</kbd>, weil Browser <kbd>Ctrl</k
 
 In Safari gehört das Randwischen Safari; Marinara geht dabei eine Ebene zurück statt die App zu verlassen. Eine über **Share › Add to Home Screen** installierte App hat keine eigene Zurück-Geste, daher zeichnet Marinara sie: Ein runder Pfeil folgt dem Finger und färbt sich nach ausreichendem Ziehen. Loslassen geht zurück, zum Rand zurückziehen bricht ab. Bei von rechts nach links geschriebenen Sprachen kommt die Geste vom rechten Rand.
 
-### Für jede Geste gibt es einen Button
+### Schaltflächen für Wisch- und Ziehgesten
 
-Du brauchst keine Gesten:
+Halte eine Nachricht gedrückt, um ihre Aktionen zu öffnen. Auch jede Wisch- und Ziehgeste hat eine Schaltfläche:
 
 - **Zurück:** **‹** oben auf einer Seite oder **Startseite**.
 - **Tabs wechseln:** der Tab-Button oben rechts öffnet **Alle Tabs**.

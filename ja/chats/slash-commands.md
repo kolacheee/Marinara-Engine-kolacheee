@@ -30,6 +30,8 @@
 | `/help` | すべてのスラッシュコマンドを一覧表示します。 |
 | `/send` | 返信を求めずに、自分のペルソナとしてメッセージを投稿します。**Send**と同じように、マクロが展開されます。書式は`/send [message]`です。 |
 | `/continue` | 新しいメッセージを作らずに、直前のAIの返信に続きの文章を足します。別名は`/cont`です。**設定 → チャットの動作 → 返信 → 「続きを書く」のテキストの前に改行を入れる**で、続きを空行のあとから始めるか、途切れた位置から始めるかを決めます。 |
+| `/swipe` | **再生成**やSillyTavernの`/swipe`と同じように、最新のAIの返信に新しいスワイプを作ります。メッセージ入力欄の文章は指示として使われません。[再生成、続きの生成、再試行](messages.md#regenerate-continue-and-retry)を参照してください。 |
+| `/del` | SillyTavernの`/del`と同じように、最後のメッセージを1件、または数件削除します。**削除**と同じように、先に確認します。1件なら**メッセージを削除**のダイアログが開き、複数なら対象が選択された状態で選択バーが開くので、**選択したものを削除**を押します。書式は`/del [count (optional)]`です。[メッセージの削除](messages.md#delete-a-message)を参照してください。 |
 | `/goto` | 指定した番号のメッセージまでチャットをスクロールします。別名は`/jump`、`/scroll`です。書式は`/goto [number]`です。 |
 | `/hide` | 以降のターンで、メッセージをモデルから隠します。書式は`/hide [range] [name (optional)]`です。 |
 | `/unhide` | 全体に対して隠したメッセージを元に戻します。書式は`/unhide [range]`です。 |
@@ -75,6 +77,7 @@ Roleplayでは、範囲のあとにキャラクター名を付けると、その
 | `/impersonate_draft` | 送信前に編集できるよう、ペルソナの返答をメッセージ欄に書きます。投稿はしません。別名`/impd`、`/imp_draft`。書式：`/impersonate_draft [direction (optional)]`。 |
 | `/impersonate_post` | **結果の出力先**に関係なく、ペルソナの返答をすぐに書いて投稿します。別名`/impp`、`/imp_post`。書式：`/impersonate_post [direction (optional)]`。 |
 | `/impersonate_prompt` | このチャットで`/impersonate`が使う指示を設定します。別名は`/imp_prompt`です。書式は`/impersonate_prompt [prompt or reset]`です。 |
+| `/note` | Roleplay専用です。SillyTavernの`/note`と同じように、このチャットの作者ノートを設定します。文章を付けない場合は、メモを表示します。別名は`/authors_note`です。書式は`/note [text (optional)]`です。[作者ノート](../roleplay/getting-started.md#authors-notes)を参照してください。 |
 
 ほとんどのコマンドは、Roleplayで使うのに向いています。`/scene`はConversationから実行します。`/impersonate`と`/impersonate_prompt`は、Conversationでは使えません。
 
@@ -122,7 +125,7 @@ Roleplayでは、範囲のあとにキャラクター名を付けると、その
 /illustrate range=17 template="Comic Page" Aster holds the gate open and looks back
 ```
 
-`template=`を付けると、入力したテキストは、何を描くかをプロンプト作成機能に伝える指示になります。最大2,000文字まで指定でき、スタイルは引き続きモードで決まります。**Attach Card Appearance**(カードの外見を添付)と**Send Avatar References**(アバターの参照を送信)は、Galleryの**Illustrate**(イラストを描く)ボタンと同じように動作します。`range=`と`template=`はテキストの前に置いてください。この2つの順番はどちらでも構いません。どのスタイルにも一致しない名前を指定すると、使えるスタイルが一覧表示されます。2つのスタイルが同じ名前の場合は、メッセージの括弧内に表示されたIDを入力してください。
+`template=`を付けると、入力したテキストは、何を描くかをプロンプト作成機能に伝える指示になります。最大2,000文字まで指定でき、スタイルは引き続きモードで決まります。**カードの外見を添付**と**アバターの参照を送信**は、Galleryの**Illustrate**(イラストを描く)ボタンと同じように動作します。`range=`と`template=`はテキストの前に置いてください。この2つの順番はどちらでも構いません。どのスタイルにも一致しない名前を指定すると、使えるスタイルが一覧表示されます。2つのスタイルが同じ名前の場合は、メッセージの括弧内に表示されたIDを入力してください。
 
 `/html a terminal readout`はエージェントが不要で、**HTML Artifacts**(HTMLアーティファクト)がオンでもオフでも動作します。**Roleplay Commands**(Roleplayコマンド)で**HTML Artifacts**がオンの場合は、ナレーターも`[html: prompt="..."]`で同じものを依頼できます。[オンデマンドのアーティファクト](../roleplay/getting-started.md#artifacts-on-demand)を参照してください。
 

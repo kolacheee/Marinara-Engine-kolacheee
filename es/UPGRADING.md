@@ -20,8 +20,8 @@ Haz una copia de seguridad antes de cualquier salto grande, y siempre antes de q
 
 1. Abre **Settings** (Configuración).
 2. Ve a la pestaña **Data** (Datos).
-3. Busca la sección **Backup & Restore** (Copias de seguridad y restauración).
-4. Haz clic en **Download Backup** (Descargar copia de seguridad).
+3. Busca la sección **Copias de seguridad y restauración**.
+4. Haz clic en **Descargar copia de seguridad**.
 5. Guarda el archivo `.zip` en un lugar seguro.
 
 El botón muestra **Creating backup…** mientras trabaja. Cuando termina, tu navegador guarda un `.zip` con tus datos. Para restaurar, consulta [Copia de seguridad y restauración de Marinara](data/backup-and-restore.md).
@@ -140,17 +140,17 @@ Marinara puede comprobar en GitHub si hay una versión más reciente. Algunas in
 
 ### Elige un canal de lanzamiento
 
-**Release Channel** (Canal de lanzamiento) establece qué compilaciones sigues.
+**Canal de versiones** establece qué compilaciones sigues.
 
 - **Latest Stable:** los lanzamientos etiquetados como `vX.Y.Z`. Esta es la opción normal.
 - **Staging/UAT:** compilaciones de prueba previas al lanzamiento, que pueden estar sin terminar. Elegirla muestra el aviso "Staging builds are pre-release tester builds. Back up your app data before applying them."
 - **ui/kolacheee (UI overhaul playtest) (ui/kolacheee: prueba de la renovación de la interfaz):** la rama `ui/kolacheee` con el nuevo diseño, para quienes lo prueban. Sigue a staging. Haz primero una copia de seguridad de los datos de la app: una vez que actualice tus datos, es posible que **Latest Stable** no pueda leerlos hasta la próxima versión. Las instalaciones con Git (Windows, macOS, Linux y Termux) pueden cambiar a ella aquí. Docker no tiene una imagen para ella, así que en un contenedor el canal solo muestra una indicación.
 
-Cuando eliges un canal distinto en un navegador de la propia computadora del servidor, el botón de actualización dice **Switch to** seguido del nombre del canal. Funciona incluso cuando las actualizaciones normales dentro de la app están desactivadas, y muestra **Switching…** mientras se ejecuta. Los dispositivos remotos no pueden hacerlo salvo que cumplan las condiciones de **Apply Update** de abajo.
+Cuando eliges un canal distinto en un navegador de la propia computadora del servidor, el botón de actualización dice **Switch to** seguido del nombre del canal. Funciona incluso cuando las actualizaciones normales dentro de la app están desactivadas, y muestra **Switching…** mientras se ejecuta. Los dispositivos remotos no pueden hacerlo salvo que cumplan las condiciones de **Aplicar actualización** de abajo.
 
 ### Check for Updates
 
-Haz clic en **Check for Updates** (Comprobar actualizaciones). El botón muestra **Checking…** mientras trabaja. Debajo ves tu versión **Release**, el código de commit de tu **Build** y, cuando se conoce, tu **Branch**.
+Haz clic en **Buscar actualizaciones**. El botón muestra **Checking…** mientras trabaja. Debajo ves tu versión **Release**, el código de commit de tu **Build** y, cuando se conoce, tu **Branch**.
 
 - Si estás al día, una fila verde dice "You're on the latest" con tu versión.
 - Si existe una versión más reciente, una tarjeta muestra "vX.Y.Z available" con un enlace **Release notes**.
@@ -162,7 +162,7 @@ Si la comprobación falla, ves "Could not check for updates. Try again later." E
 
 ### Apply Update
 
-**Apply Update** (Aplicar actualización) actualiza una copia de git desde el navegador. Aparece solo cuando se cumplen todas estas condiciones:
+**Aplicar actualización** actualiza una copia de git desde el navegador. Aparece solo cuando se cumplen todas estas condiciones:
 
 - La instalación es una copia de git. Los contenedores y otras instalaciones no pueden aplicar de esta forma.
 - La rama es `main`, `master` o `staging`, o un checkout desacoplado (detached). Una copia en cualquier otra rama cuenta como un checkout de desarrollo y Marinara se niega.
@@ -182,9 +182,9 @@ Aplicar desde otro dispositivo está desactivado de forma predeterminada. Necesi
 - `ADMIN_SECRET` definido en el `.env` del servidor. Es una segunda contraseña para acciones arriesgadas.
 - El mismo secreto guardado en tu dispositivo en **Settings → Advanced → Security** (Configuración → Avanzado → Seguridad).
 
-Haz clic en **Apply Update**. El botón muestra **Updating…** mientras el servidor obtiene el código, reinstala, recompila y se apaga. Luego ves "Update applied successfully. Please relaunch the app to use the new version." Vuelve a iniciar Marinara para terminar.
+Haz clic en **Aplicar actualización**. El botón muestra **Updating…** mientras el servidor obtiene el código, reinstala, recompila y se apaga. Luego ves "Update applied successfully. Please relaunch the app to use the new version." Vuelve a iniciar Marinara para terminar.
 
-Si no funcionó: cuando falta **Apply Update**, Marinara muestra por qué.
+Si no funcionó: cuando falta **Aplicar actualización**, Marinara muestra por qué.
 
 - Las instalaciones en contenedor muestran la etiqueta de la imagen y el comando `docker compose pull && docker compose up -d` para ejecutar en el host.
 - Las copias de git con la aplicación desactivada muestran un comando manual que puedes copiar.
@@ -192,7 +192,7 @@ Si no funcionó: cuando falta **Apply Update**, Marinara muestra por qué.
 
 ## Refrescar la app en tu navegador
 
-**Refresh App** (Refrescar app) está en la misma sección **Updates**. No actualiza el servidor. Quita el service worker (un pequeño script que tu navegador usa para cargar la app rápido) y borra las cachés del navegador, y luego vuelve a cargar la página. Tus chats y tu configuración se quedan.
+**Refrescar app** está en la misma sección **Updates**. No actualiza el servidor. Quita el service worker (un pequeño script que tu navegador usa para cargar la app rápido) y borra las cachés del navegador, y luego vuelve a cargar la página. Tus chats y tu configuración se quedan.
 
 Úsalo cuando la app se ve antigua o en blanco después de que el servidor ya se actualizó. El botón muestra **Refreshing…** mientras trabaja.
 
@@ -214,7 +214,7 @@ Los pasos de arriba son los mismos. Algunos cambios afectan a un servidor que us
 - **Un proxy inverso o un túnel en la misma computadora.** Los visitantes que nginx, Caddy, Cloudflare Tunnel, Tailscale Serve o ngrok pasan a Marinara ahora cuentan como remotos. Sin un inicio de sesión ven la página de configuración, y las copias de seguridad y otras acciones protegidas necesitan el secreto de administrador. Consulta [Proxies inversos y túneles en la misma computadora](REMOTE_ACCESS.md#reverse-proxies-and-tunnels-on-the-same-computer).
 - **Bypass de inicio de sesión de Tailscale.** Las conexiones directas a la dirección Tailscale de esta computadora siguen saltándose el inicio de sesión. Otras conexiones desde `100.64.0.0/10` ya no se lo saltan, y los visitantes de Tailscale Serve y Funnel necesitan un inicio de sesión. Consulta [Bypass de Tailscale y Docker](REMOTE_ACCESS.md#tailscale-and-docker-bypass).
 - **Docker con contraseña o con lista permitida.** Con un inicio de sesión configurado (de la app o Basic Auth), el navegador de la computadora host ahora también lo pide. Lo mismo ocurre con `TRUSTED_AUTH_PROXY`, salvo que el proxy sea el que se conecta. Si solo está configurado `IP_ALLOWLIST`, el navegador del host se rechaza salvo que añadas a la lista la puerta de enlace del contenedor, así que usa un inicio de sesión. Consulta [Bypass de Tailscale y Docker](REMOTE_ACCESS.md#tailscale-and-docker-bypass).
-- **Chats y perfiles llevados a otra instalación.** Un registro de chat, una configuración de chat o un perfil completo ya no lleva su **Discord Mirror**, **DeepLX URL** (URL de DeepLX), **DeepL API Key** (API key de DeepL) ni **Intiface URL** (URL de Intiface) a otra instalación. Vuelve a introducirlos allí. Tus propias configuraciones de chat, y un perfil completo restaurado en la misma instalación, los conservan.
+- **Chats y perfiles llevados a otra instalación.** Un registro de chat, una configuración de chat o un perfil completo ya no lleva su **Discord mirror**, **DeepLX URL** (URL de DeepLX), **API key de DeepL** ni **Intiface URL** (URL de Intiface) a otra instalación. Vuelve a introducirlos allí. Tus propias configuraciones de chat, y un perfil completo restaurado en la misma instalación, los conservan.
 - **¿Bloqueado después de actualizar?** Consulta [Bloqueado después de actualizar](REMOTE_ACCESS.md#locked-out-after-updating).
 
 </details>
@@ -244,7 +244,7 @@ Para volver exactamente adonde estabas, haz una copia de seguridad antes de actu
 La mayoría de los fallos vienen de una versión antigua de Node.js, una descarga parcial o una caché del navegador desactualizada.
 
 - Si el lanzador dice que Node.js es demasiado antiguo, instala Node.js 24 LTS y vuelve a iniciar.
-- Si la app se ve rota después de que el servidor se actualizó, haz clic en **Refresh App**.
+- Si la app se ve rota después de que el servidor se actualizó, haz clic en **Refrescar app**.
 - Si una copia de git no puede actualizarse de forma limpia, usa los comandos de [actualización manual](#manual-update-git-copy-no-launcher).
 
 Para mensajes de error y soluciones, consulta [Solución de problemas de Marinara Engine](TROUBLESHOOTING.md).

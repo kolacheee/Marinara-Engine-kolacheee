@@ -3,8 +3,8 @@
 部分服务器行为是可选的。除了 **恢复已删除的聊天消息** 默认开启、让删除的消息可以通过 **撤销** 找回以外，所有开关初始都关闭。它们位于 **Settings**(设置) 的不同位置：
 
 - **Stable lorebook picks**(稳定的世界书抽选)、**Lorebook activation stats**(世界书激活统计) 和 **Vectors on for new lorebooks**(新世界书默认开启向量)：**Settings → Advanced → Lorebooks**(设置 → 高级 → 世界书)。
-- **Retry failed provider calls**(重试失败的服务商调用)：**Settings → Advanced → Timeouts & Retries**(设置 → 高级 → 超时与重试)。
-- **Recover deleted chat messages**(恢复已删除的聊天消息)：**Settings → Data → Backup & Restore**(设置 → 数据 → 备份与恢复)。
+- **Retry failed provider calls**(重试失败的服务商调用)：**设置 → 高级 → 超时与重试**。
+- **Recover deleted chat messages**(恢复已删除的聊天消息)：**设置 → 数据 → 备份与恢复**。
 
 在经典布局中，在设置里搜索开关名称即可。
 

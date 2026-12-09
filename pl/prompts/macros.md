@@ -266,7 +266,7 @@ Każdy zapis `{{NAME}}`, który nie jest wbudowanym makrem, jest wyszukiwany po 
 
 ### Zmienne czatu
 
-Nie musisz używać `{{setvar}}`, aby utworzyć zmienną. Sekcja **Chat Variables** (zmienne czatu) w panelu **Ustawienia czatu** pozwala wpisać nazwę i wartość bezpośrednio, a potem używać tej nazwy wszędzie, gdzie działają makra, także we własnych wiadomościach. Dodaj `char1` o wartości `Mary`, wpisz `{{char1}} walks in.`, a AI przeczyta "Mary walks in."
+Nie musisz używać `{{setvar}}`, aby utworzyć zmienną. Sekcja **Zmienne czatu** w panelu **Ustawienia czatu** pozwala wpisać nazwę i wartość bezpośrednio, a potem używać tej nazwy wszędzie, gdzie działają makra, także we własnych wiadomościach. Dodaj `char1` o wartości `Mary`, wpisz `{{char1}} walks in.`, a AI przeczyta "Mary walks in."
 
 Zasady dotyczące zmiennych czatu:
 

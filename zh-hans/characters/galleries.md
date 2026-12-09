@@ -44,6 +44,7 @@ Gallery 里的 **Create with AI**(用 AI 创建) 会通过图像生成连接，�
 
 1. 打开 **Images → Gallery**，点击 **Create with AI**。
 2. 选择 **Type**；想换一种外观或地点，就修改提示词。
+   图像模型下方的 **风格** 一行显示图片采用的美术风格。选择 **更改**，即可只为这张图片使用其他风格。见[单张图片的风格](../media/style-profiles.md#style-for-one-picture)。
 3. 制作贴纸表或表情表时，在 **Stickers to draw**(要画的贴纸) 或 **Emoji to draw**(要画的表情) 里列出名称，用逗号分隔。一张表最多放 16 个。
 4. 点击 **Generate**(生成)。
 5. 点击 **Save as Background**(保存为背景)、**Save Stickers**(保存贴纸)、**Save Emoji**(保存表情)，或 **Save as Character Sheet**(保存为角色设定图)。

@@ -20,8 +20,10 @@
 ## 채팅 하나 내보내기
 
 1. 채팅을 여세요.
-2. **Chat settings**를 열고 **Chat name**(채팅 제목) 아래의 **Chat Branches**(채팅 분기)를 펼치세요. 채팅에 분기가 하나뿐이어도 내보내기 버튼은 이 섹션에 있습니다.
-3. **JSONL**, **Text**, **Markdown**, **Story** 중 하나를 탭하세요.
+2. **Chat settings**를 열고 **Chat name**(채팅 제목) 아래의 **Chat branches**(채팅 분기)를 펼치세요. 채팅에 분기가 하나뿐이어도 내보내기 버튼은 이 섹션에 있습니다.
+3. **Export**(내보내기)를 선택한 다음 **JSONL**, **Plain text**(일반 텍스트), **Markdown**, **Story** 중 하나를 고르세요.
+
+채팅 목록에서 채팅의 **⋯** 메뉴를 열고 **Export…**(내보내기…)를 골라도 됩니다.
 
 브라우저가 파일을 다운로드합니다. 파일에는 지금 보고 있는 분기와 그 메시지가 들어 있습니다.
 
@@ -29,7 +31,7 @@
 
 일부 메시지만 저장하려면 **Export a range**(범위 지정 내보내기)를 사용하세요. Game 채팅에서는 쓸 수 없습니다.
 
-1. **Chat Branches**에서 **Export a range**를 클릭하세요.
+1. **Chat branches**에서 **Export a range**를 클릭하세요.
 2. 첫 메시지를 클릭한 다음 마지막 메시지를 클릭하세요. "Select the first and last message to export."라는 안내 문구가 표시됩니다.
 3. **Export selected**(선택한 메시지 내보내기)를 클릭하세요.
 4. **Export messages**(메시지 내보내기) 창에서 메시지 개수와 첫 메시지, 마지막 메시지를 확인한 다음 **Text**, **Markdown**, **JSONL**, **Story** 중 하나를 고르세요.
@@ -50,7 +52,7 @@ Marinara는 고른 첫 메시지부터 마지막 메시지까지 모든 메시�
 Marinara에서 저장했거나 SillyTavern에서 내보낸 `.jsonl` 파일로 새 채팅을 만듭니다.
 
 1. **Chats** 사이드바에서 원하는 모드의 탭을 클릭하세요. 가져온 채팅은 파일에 적힌 모드가 아니라 지금 열어 둔 탭의 모드를 따릅니다.
-2. **New**(새로 만들기) 옆의 **Import**(가져오기) 버튼(다운로드 화살표)을 클릭하세요. 라벨은 **Import SillyTavern or Marinara chat JSONL**입니다. **Import chat**(채팅 가져오기) 창이 열립니다.
+2. **New**(새로 만들기) 옆의 **Import**(가져오기) 버튼(다운로드 화살표)을 클릭하세요. 라벨은 **Import SillyTavern or Marinara chat JSONL**입니다. 파일 선택기가 열리고, 채팅 목록 위에 가져오기 옵션이 있는 **Import chat**(채팅 가져오기) 막대가 열립니다.
 3. **Tag imported**(가져옴 태그 지정)와 **Tag source**(출처 태그 지정)를 체크한 채로 두면 채팅에 **Imported**(가져옴)와 **ST**(Marinara에서 내보낸 채팅은 **Marinara**) 태그가 붙습니다. 원하지 않으면 체크를 해제하세요.
 4. `.jsonl` 파일을 창에 끌어다 놓거나 **Browse…**를 클릭해 고르세요.
 
@@ -63,14 +65,14 @@ Marinara에서 저장했거나 SillyTavern에서 내보낸 `.jsonl` 파일로 �
 `.jsonl` 파일을 이미 있는 채팅에 새 분기로 불러옵니다. [채팅 분기](branches.md)를 참고하세요.
 
 1. 분기를 추가할 채팅을 여세요.
-2. **Chat settings**를 열고 **Chat Branches**를 펼친 다음 **Import**를 클릭하세요.
+2. **Chat settings**를 열고 **Chat branches**를 펼친 다음 **Import**를 클릭하세요.
 3. `.jsonl` 파일을 고르세요.
 
 "Imported N messages as a new branch"라는 메시지가 나타납니다. 새 분기는 열려 있는 채팅의 캐릭터, 페르소나, 연결, 프롬프트 프리셋을 그대로 씁니다.
 
 ## 내보내기에 추론과 비공개 메모 포함하기
 
-숨은 텍스트를 내보내기 파일에 넣을지는 설정 두 개로 정합니다. 둘 다 **Settings → Data → Chat Exports**(설정 → 데이터 → 채팅 내보내기)에 있는 토글이며, 둘 다 기본값은 꺼짐입니다. 채팅 하나를 내보낼 때와 `.zip`으로 내보낼 때 모두 적용됩니다.
+숨은 텍스트를 내보내기 파일에 넣을지는 설정 두 개로 정합니다. 둘 다 **Settings → Data → Chat exports**(설정 → 데이터 → 채팅 내보내기)에 있는 토글이며, 둘 다 기본값은 꺼짐입니다. 채팅 하나를 내보낼 때와 `.zip`으로 내보낼 때 모두 적용됩니다.
 
 | 설정 | 켜면 |
 | --- | --- |

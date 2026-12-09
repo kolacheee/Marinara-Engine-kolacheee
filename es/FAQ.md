@@ -2,8 +2,6 @@
 
 Respuestas cortas a preguntas comunes sobre Marinara Engine. Cada una enlaza con la guía que tiene los pasos completos.
 
-<a id="how-do-i-access-marinara-engine-from-my-phone-or-another-device"></a>
-
 ## ¿Cómo accedo a Marinara Engine desde mi teléfono u otro dispositivo?
 
 Marinara se ejecuta como un servidor en una computadora, y lo abres en un navegador. Los scripts de inicio permiten que otros dispositivos lleguen al servidor, pero el control de acceso los bloquea hasta que configures un inicio de sesión (un nombre de usuario y una contraseña) en la computadora anfitriona. Hasta entonces, un dispositivo remoto solo ve una página **Access blocked** (Acceso bloqueado).
@@ -23,8 +21,6 @@ No hay una app nativa aparte. En un teléfono o una tableta, usa la app web en u
 En Android también puedes [descargar el APK más reciente](https://github.com/Pasta-Devs/Marinara-Engine/releases/latest/download/marinara-engine-android.apk). Ejecuta Marinara en el teléfono mediante Termux. Consulta [Instalación en Android](installation/android-termux.md). En iPhone y iPad, consulta la [Guía de PWA en iOS](installation/ios-pwa.md).
 
 En la app de Android, el lanzador ofrece **Open in browser** (Abrir en el navegador), **Retry connection** (Reintentar conexión) e **Install / Start Marinara**. Para cambiar tu elección más tarde, usa **Settings → Appearance → Layout → Open Android launcher (app or browser)** (Configuración → Apariencia → Diseño → Abrir el lanzador de Android: app o navegador). Los APK anteriores inician sesión de forma manual en `/android-login`.
-
-<a id="can-i-play-with-other-people"></a>
 
 ## ¿Puedo jugar con otras personas?
 
@@ -70,7 +66,7 @@ Marinara es gratis. El servicio de IA normalmente no lo es: pagas lo que cobre, 
 
 ## ¿Mis API keys están seguras?
 
-Sí. Cada API key se cifra con AES-256 antes de guardarse. Las exportaciones de cuentas y de perfiles dejan fuera los valores secretos, así que vuelve a ingresar tus claves después de usar **Import Profile** (Importar perfil), incluso con un ZIP de copia de seguridad completa. Un ZIP de copia de seguridad completa contiene los registros cifrados y el archivo de clave que los desbloquea, así que mantenlo privado. Consulta [Copia de seguridad y restauración](data/backup-and-restore.md).
+Sí. Cada API key se cifra con AES-256 antes de guardarse. Las exportaciones de cuentas y de perfiles dejan fuera los valores secretos, así que vuelve a ingresar tus claves después de usar **Importar perfil**, incluso con un ZIP de copia de seguridad completa. Un ZIP de copia de seguridad completa contiene los registros cifrados y el archivo de clave que los desbloquea, así que mantenlo privado. Consulta [Copia de seguridad y restauración](data/backup-and-restore.md).
 
 ## ¿Qué es una tarjeta de personaje?
 
@@ -100,11 +96,11 @@ Normalmente el chat no tiene cuenta ni modelo, la API key es incorrecta o la cue
 
 ## ¿Por qué mi personaje no recuerda mensajes anteriores?
 
-Los modelos solo leen cierta cantidad de texto a la vez, así que los mensajes antiguos quedan fuera en los chats largos. Hay dos herramientas que ayudan. **Memory Recall** vuelve a traer mensajes antiguos relevantes, y los resúmenes comprimen los mensajes antiguos en recapitulaciones. Ambas están en **Ajustes del chat**. Para chats largos de Roleplay, usa **Advanced Memory Recall** (Recuperación avanzada de memoria) en **Ajustes del chat → Memory Recall**. Consulta [Memoria y resúmenes](agents/memory.md).
+Los modelos solo leen cierta cantidad de texto a la vez, así que los mensajes antiguos quedan fuera en los chats largos. Hay dos herramientas que ayudan. **Memory Recall** vuelve a traer mensajes antiguos relevantes, y los resúmenes comprimen los mensajes antiguos en recapitulaciones. Ambas están en **Ajustes del chat**. Para chats largos de Roleplay, establece **Memoria** en **Avanzada** en **Ajustes del chat → Memory Recall**. Consulta [Memoria y resúmenes](agents/memory.md).
 
 ## ¿Cómo hago una copia de seguridad de mis datos?
 
-Abre **Settings → Data → Backup & Restore** (Configuración → Datos → Copias de seguridad y restauración) y haz clic en **Download Backup** (Descargar copia de seguridad). Esto guarda un `.zip` con tus datos y tus archivos subidos. Para restaurarlo, usa **Import Profile (JSON/ZIP)** en la misma sección. La misma sección puede hacer una copia de seguridad diaria, semanal o mensual. Consulta [Copia de seguridad y restauración](data/backup-and-restore.md).
+Abre **Configuración → Datos → Copias de seguridad y restauración** y haz clic en **Descargar copia de seguridad**. Esto guarda un `.zip` con tus datos y tus archivos subidos. Para restaurarlo, usa **Importar perfil (JSON/ZIP)** en la misma sección. La misma sección puede hacer una copia de seguridad diaria, semanal o mensual. Consulta [Copia de seguridad y restauración](data/backup-and-restore.md).
 
 ## ¿Cómo funcionan las extensiones, y puedo importar código de terceros?
 

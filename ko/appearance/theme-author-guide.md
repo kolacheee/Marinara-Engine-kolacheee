@@ -8,13 +8,13 @@
 
 테마는 웹 페이지의 색상과 폰트를 지정하는 언어인 CSS로 작성한 짧은 설정 목록입니다. CSS를 몰라도 시작할 수 있습니다. 각 줄은 `--name: value;` 형식입니다. **토큰**(`--`로 시작하는 이름이 있는 설정), 콜론, 값, 세미콜론으로 이루어집니다.
 
-1. **Library → Settings → Appearance**(라이브러리 → 설정 → 모양)를 열고 섹션 목록에서 **CSS Themes**(CSS 테마)를 클릭하세요.
-2. 시작용 테마를 바꾸려면 **Browse the theme gallery**(테마 갤러리 찾아보기)에서 마음에 드는 테마를 다운로드하고, **Starter themes**(시작용 테마)에서 찾아 **Clone + Edit**(복제 후 편집)(복사 아이콘)를 클릭하세요. Marinara가 "Petal OS (내 사본)" 같은 이름으로 내 사본을 만들고 편집기에서 엽니다. 시작용 테마는 읽기 전용으로 유지되므로 원본은 항상 남습니다. 처음부터 만들려면 **Create Theme**(새 테마)를 클릭하세요. 템플릿에서 `/*`와 `*/` 사이에 있는 줄은 꺼져 있습니다. 해당 줄을 둘러싼 이 표시를 지우면 켜집니다.
+1. **Library → Settings → Appearance**(라이브러리 → 설정 → 모양)를 열고 섹션 목록에서 **CSS themes**(CSS 테마)를 클릭하세요.
+2. 시작용 테마를 바꾸려면 **Browse the theme gallery**(테마 갤러리 찾아보기)에서 마음에 드는 테마를 다운로드하고, **Starter themes**(시작용 테마)에서 찾아 **Clone + edit**(복제 후 편집)(복사 아이콘)를 클릭하세요. Marinara가 "Petal OS (내 사본)" 같은 이름으로 내 사본을 만들고 편집기에서 엽니다. 시작용 테마는 읽기 전용으로 유지되므로 원본은 항상 남습니다. 처음부터 만들려면 **Create Theme**(새 테마)를 클릭하세요. 템플릿에서 `/*`와 `*/` 사이에 있는 줄은 꺼져 있습니다. 해당 줄을 둘러싼 이 표시를 지우면 켜집니다.
 3. 이름 입력란에 이름을 입력하세요.
 4. 색상을 바꾸세요. `--primary: #3fae7a;` 같은 줄을 찾아 색상을 바꾸세요. `#3fae7a`는 16진수 색상 코드입니다. 웹의 색상 선택기에서 코드를 얻을 수 있습니다. `teal` 같은 이름도 사용할 수 있습니다.
 5. **Preview**(미리보기)를 켜 두세요. 입력하는 동안 앱이 바뀌므로 각 변경 사항을 바로 볼 수 있습니다.
 6. 편집기 아래를 확인하세요. **No CSS problems found.**(CSS 문제가 없습니다.)는 CSS에 문제가 없다는 뜻입니다. 문제가 있으면 누락된 `;`나 `}`처럼 각 문제와 줄 번호가 표시됩니다.
-7. **Save**(저장)를 클릭하세요. 새 테마가 켜지고 Marinara가 **Keep this theme?**(이 테마를 유지할까요?)라고 묻습니다. 15초 안에 **Keep theme**(테마 유지)를 클릭하지 않으면 이전 모양으로 돌아갑니다.
+7. **Save**(저장)를 클릭하세요. 새 테마가 켜지고 Marinara가 **Keep this theme?**(이 테마를 유지할까요?)라고 묻습니다. 30초 안에 **Keep theme**(테마 유지)를 클릭하지 않으면 이전 모양으로 돌아갑니다.
 
 대부분 처음에 바꾸는 토큰은 다음과 같습니다.
 
@@ -57,7 +57,7 @@
 
 **Connections**(연결)에 이미지 모델(Codex, NovelAI, ComfyUI, OpenAI 이미지 모델 등)을 설정해 두었다면 Professor Mari가 테마용 그림을 만들어 넣어 줄 수 있습니다. "내 Harbor 테마에 밤하늘 배경을 만들어 줘"나 "Home 카드에 황동 프레임을 넣어 줘"처럼 일상적인 말로 요청하세요.
 
-1. Mari는 사용자가 직접 만든 테마만 수정합니다. 시작용 테마는 먼저 **Clone + Edit**를 클릭한 뒤 사본을 수정해 달라고 요청하세요.
+1. Mari는 사용자가 직접 만든 테마만 수정합니다. 시작용 테마는 먼저 **Clone + edit**를 클릭한 뒤 사본을 수정해 달라고 요청하세요.
 2. Mari가 그림 프롬프트를 직접 작성하고 그대로 이미지 모델에 보냅니다. 보통 캐릭터 아트용으로 설정하는 이미지 스타일 프로필과 프롬프트 접두사는 제외하므로 배경 대신 인물화가 나오는 일을 막습니다.
 3. Mari는 각 그림을 직접 확인한 뒤 설명합니다. 작은 그림은 확대하고 투명한 부분은 회색 위에 표시해 확인하며, 변경하기 전에 사용자도 그림을 볼 수 있습니다. 고를 수 있도록 여러 버전을 요청하거나(한 번에 최대 4개), "위쪽 절반으로 잘라 줘", "흰 배경을 투명하게 해 줘", "더 작게 해 줘"처럼 수정을 요청하세요. 수정할 때마다 새 버전이 만들어지고 이전 버전도 남습니다.
 4. 동의하면 Mari가 그림을 테마에 저장하고(**Add pictures**와 같은 방식으로 WebP로 저장) 테마 CSS에 넣습니다. 직접 추가한 그림처럼 **Pictures and sharing details**(그림 및 공유 정보)에 표시됩니다.
@@ -102,7 +102,7 @@ mari-protected, mari-theme-important, theme, base, components, utilities, mari-a
   위해 이보다 오래 지연하는 테마는 거부됩니다. 애니메이션은 지연 시간에 제한이 없습니다.
 
 되돌아가는 방법은 항상 작동합니다. URL의 `?safe`, **Escape 세 번 누르기**, Ctrl+K >
-"Custom theme"으로 테마를 끕니다. 새 테마는 "Keep this theme?"라고 묻고 15초 뒤에 되돌아갑니다.
+"Custom theme"으로 테마를 끕니다. 새 테마는 "Keep this theme?"라고 묻고 30초 뒤에 되돌아갑니다.
 
 ## 색상 토큰
 
@@ -154,7 +154,7 @@ mari-protected, mari-theme-important, theme, base, components, utilities, mari-a
 | `--mari-user-avatar-placeholder`                                                                         | 이전 테마를 위해 유지됩니다. 그림이 없는 페르소나는 이제 자체 색상(이름 색상, 없으면 카드의 색조)을 표시합니다. 바꾸려면 `--mari-user-avatar-image`를 쓰세요 |
 | `--mari-art-saturation-1`, `--mari-art-lightness-1`, `--mari-art-saturation-2`, `--mari-art-lightness-2` | 그림 없는 카드의 그라데이션. 각 카드의 색조는 유지됩니다. 이 값을 백분율로 설정해 그라데이션을 차분하게 만들 수 있습니다 |
 | `--mari-app-backdrop`                                                                                    | 앱 전체 뒤에 한 번 그리는 이미지 또는 그라데이션(아래 참고) |
-| `--mari-accent-fx-animation`                                                                             | Accent Pulse(강조 효과)나 RGB Mode(RGB 모드)가 켜져 있을 때의 애니메이션. 그 외에는 `none` |
+| `--mari-accent-fx-animation`                                                                             | Accent pulse(강조 효과)나 RGB mode(RGB 모드)가 켜져 있을 때의 애니메이션. 그 외에는 `none` |
 
 ### v1.1에서 추가된 테마 토큰
 
@@ -426,11 +426,11 @@ img[data-mari-part="backdrop"][data-default-background] {
 - 모든 기기에서 패널, 편집기 또는 Mari가 채팅을 가리는 동안 날씨 그리기가 멈춥니다.
 
 Petal OS(픽셀 날씨와 자체 꽃잎), NEON//GRID(청록색 빗줄기), Lantern Path(그려진 나뭇잎, 악천후에 회색빛으로
-변하는 배경)는 실제 예시입니다. 하나를 **Clone + Edit**로 복제해 CSS를 읽어 보세요.
+변하는 배경)는 실제 예시입니다. 하나를 **Clone + edit**로 복제해 CSS를 읽어 보세요.
 
 ## 강조 효과
 
-Accent Pulse와 RGB Mode는 CSS 필터로 새 레이아웃의 일부 강조 지점("+ New", 주요 버튼, 어시스턴트
+Accent pulse와 RGB mode는 CSS 필터로 새 레이아웃의 일부 강조 지점("+ New", 주요 버튼, 어시스턴트
 아바타 타일)에 애니메이션을 적용합니다. 프레임마다 다시 쓰는 값은 없습니다. 테마에서는 다음 작업을 할 수 있습니다.
 
 - `:root { --marinara-theme-accent-pulse: enabled; }`로 사용자에게 Accent Pulse를 켭니다.
@@ -583,7 +583,7 @@ CSS만으로 부족할 때는 테마 파일에 역할별 작은 HTML
 `class`, `title`, `role`, `data-*` 속성을 유지하고 스크립트, 스타일, 인라인 `style`, 링크,
 이미지, 폼, 이벤트 속성은 제거합니다. 텍스트에서 키나 비밀번호를 요구하는 템플릿은 제외합니다.
 
-HTML은 사용자가 허용해야 합니다. 템플릿이 있는 테마는 **Settings → Appearance → CSS Themes → Allow themes
+HTML은 사용자가 허용해야 합니다. 템플릿이 있는 테마는 **Settings → Appearance → CSS themes → Allow themes
 with HTML**(설정 → 모양 → CSS 테마 → HTML이 포함된 테마 허용 (위험을 감수합니다))이 켜져 있을
 때만 설치할 수 있습니다(기본값 꺼짐). 가져오기 미리보기에서 이를 경고하며, 스위치를 끄면 설치된 테마도 HTML 없이 표시됩니다.
 
@@ -815,7 +815,7 @@ Settings > Appearance > Accessibility(설정 > 모양 > 접근성)는 사용자�
   중지되는 날씨. Petal OS, NEON//GRID, Lantern Path가 이를 사용합니다.
 
 - **6차 개선과 보안 감사**(2026년 11월, 새 토큰 없음, 규약은 여전히
-  버전 1): 시작용 테마는 읽기 전용이며 **Clone + Edit**로 편집할 수
+  버전 1): 시작용 테마는 읽기 전용이며 **Clone + edit**로 편집할 수
   있는 사본을 만듭니다(11월 9일부터 설치에 포함하는 대신 테마 갤러리에서 필요할 때
   다운로드). 크레딧, 라이선스, 라벨은 가져오기 미리보기와 (i) 버튼 안에 표시됩니다. 테마
   체험은 **Keep theme**를 선택할 때까지 해당 탭에서만 진행됩니다. [안전](#safety) 절에 설명한

@@ -1,6 +1,6 @@
 # Effacer ou réinitialiser tes données
 
-Supprime définitivement une partie ou la totalité de tes données avec **Delete Data** (supprimer les données), dans **Settings → Data → Delete Data** (Paramètres → Données → Supprimer les données). Il n'y a pas d'annulation.
+Supprime définitivement une partie ou la totalité de tes données avec **Supprimer les données**, dans **Paramètres → Données → Supprimer les données**. Il n'y a pas d'annulation.
 
 Pour supprimer un seul chat ou un seul personnage, utilise plutôt son propre bouton de suppression. Voir [Gérer les chats](../chats/managing-chats.md) et [Créer et modifier des personnages](../characters/creating-and-editing-characters.md).
 
@@ -8,9 +8,9 @@ Pour supprimer un seul chat ou un seul personnage, utilise plutôt son propre bo
 
 ## Effacer certaines catégories
 
-1. Ouvre **Settings → Data** (Paramètres → Données) et va dans **Delete Data**.
+1. Ouvre **Settings → Data** (Paramètres → Données) et va dans **Supprimer les données**.
 2. Vérifie chaque catégorie que tu veux supprimer. **Select All** (tout sélectionner) coche toutes les cases. Quand tout est coché, le même bouton affiche **Clear Selection** (effacer la sélection) et décoche tout.
-3. Clique sur **Clear Selected Data**. Il reste désactivé jusqu'à ce que tu coches une catégorie.
+3. Clique sur **Effacer les données sélectionnées**. Il reste désactivé jusqu'à ce que tu coches une catégorie.
 4. Lis l'avertissement. Il indique combien de catégories tu as choisies.
 5. Clique sur **Confirm Delete**, ou sur **Cancel**. Rien n'est supprimé avant ta confirmation.
 
@@ -18,7 +18,7 @@ Quand ça marche, un message indique que les données choisies ont été effacé
 
 ## Tout effacer
 
-1. Dans **Delete Data**, clique sur **Clear All Data**. Tu n'as pas besoin de cocher les cases une par une.
+1. Dans **Supprimer les données**, clique sur **Effacer toutes les données**. Tu n'as pas besoin de cocher les cases une par une.
 2. L'avertissement demande : "Delete all supported data categories except Professor Mari? There is no undo."
 3. Clique sur **Confirm Delete**, ou sur **Cancel** pour arrêter.
 
@@ -55,7 +55,7 @@ L'effacement ne touche pas tes autres réglages, le dossier `backups/` ni le fic
 
 ## Professor Mari reste
 
-Professor Mari est l'assistante intégrée de l'écran Home. **Delete Data** ne la supprime jamais, pas même avec **Clear All Data**.
+Professor Mari est l'assistante intégrée de l'écran Home. **Supprimer les données** ne la supprime jamais, pas même avec **Effacer toutes les données**.
 
 ## Guides associés
 

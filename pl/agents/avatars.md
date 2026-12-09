@@ -14,8 +14,6 @@ Obaj agenci są dostępni w **Biblioteka → Agenci**, w sekcji **Dostępne** w 
 
 Awatar pojawia się w czacie w trybie Roleplay, Visual Novel albo Game, gdy agenci są włączeni, a odpowiedni agent jest dodany. Działa z agentem Expression Engine i bez niego. Awatar nie ukrywa sprite'a całej sylwetki, więc jeśli awatar ma go zastąpić, wyłącz ten sprite samodzielnie. Awatary stoją tam, gdzie stałby sprite całej sylwetki, i mają ten sam rozmiar.
 
-<a id="set-up-an-avatar"></a>
-
 ## Konfigurowanie awatara
 
 Otwórz panel **Agents**, otwórz **2D Avatars** albo **3D Avatars** i skorzystaj z sekcji **Avatars** (awatary) u góry strony.
@@ -49,13 +47,9 @@ Importowane pliki są sprawdzane przed zapisaniem. Jedynym limitem rozmiaru jest
 
 Czaty grupowe pokazują każdego członka z zapisanym, włączonym awatarem, którego agent jest włączony, bez stałego limitu. W trybie **Individual** mówi i okazuje emocje postać, która odpowiada. W trybie **Merged (Narrator)** znaczniki mówiącego i dialogi przypisane imieniem kierują odpowiednią postacią. Przy włączonych głosach synchronizacja ust podąża za postacią, której głos jest właśnie odtwarzany.
 
-<a id="2d-avatars-pngtuber-sprites-and-mesh-avatars"></a>
-
 ## Awatary 2D: sprite'y PNGTuber i awatary mesh
 
 **2D Avatars** pokazuje jeden z dwóch rodzajów awatara. **Sprite'y PNGTuber** to płaskie obrazki, które zmieniają minę, otwierają usta i mrugają. **Awatary mesh** to rysunki, które płynnie poruszają głową, oczami i ustami. Oba rodzaje konfiguruje się na stronie agenta po wybraniu postaci lub persony.
-
-<a id="pngtuber-sprites"></a>
 
 ### Sprite'y PNGTuber
 
@@ -96,8 +90,6 @@ Każdy plik jest sprawdzany przy imporcie. Uszkodzony plik, plik zbyt szczegół
 
 Awatary mesh wymagają WebGL2, który mają aktualne przeglądarki. Bez niego, albo gdy przeglądarka zatrzyma grafikę, żeby oszczędzić pamięć, awatar pokazuje zamiast tego twoją konfigurację PNGTuber albo sprite'y.
 
-<a id="3d-avatars-vrm-models"></a>
-
 ## Awatary 3D: modele VRM
 
 **3D Avatars** pokazuje modele VRM, czyli format eksportowany przez program VRoid Studio, rozszerzenie VRM dla programu Blender i UniVRM dla silnika Unity. Działają zarówno pliki VRM 1.0, jak i 0.x. Jeśli nie masz jeszcze modelu, [zrób go w programie VRoid Studio](#get-a-3d-model), darmowej aplikacji.
@@ -120,8 +112,6 @@ Jeśli coś nie zadziałało, import podaje powód. Najczęstsze przyczyny:
 
 Duże modele wczytują się dłużej, zwłaszcza na telefonach.
 
-<a id="mmd-avatars-pmx-models-and-vmd-motions"></a>
-
 ## Awatary MMD: modele PMX i animacje VMD
 
 1. Na stronie **3D Avatars** wybierz **MMD PMX model** w polu **Avatar type**.
@@ -135,8 +125,6 @@ Obsługiwane: modele PMX 2.0 i zgodne modele PMX 2.1 z obrazkami PNG, JPEG, BMP 
 
 Awatary MMD wymagają WebGL2 i korzystają z tych samych ustawień pauzy, liczby klatek i kadru co pozostałe awatary. Modele wczytują się tylko z twojej aplikacji Marinara Engine. Przestrzegaj licencji i warunków autorów. Importowanie i odtwarzanie takiego awatara nie wysyła niczego do usługi AI.
 
-<a id="glb-and-fbx-avatars-rigged-models"></a>
-
 ## Awatary GLB i FBX: modele z układem kości
 
 1. Na stronie **3D Avatars** wybierz **GLB or FBX model** w polu **Avatar type**.
@@ -147,8 +135,6 @@ Zwykły model nie ma danych VRM, które nazywają jego kości, więc import dopa
 Miny pochodzą z blend shape'ów modelu (nazywanych też shape keys albo morph targets). W sekcji **Faces and mouth shapes** typowe nazwy są dopasowywane: kształty ust w konwencji VRoid, VRChat i Oculus (`aa`, `A`, `viseme_aa`, `Fcl_MTH_A`), otwarta szczęka (`mouthOpen`, `jawOpen`), emocje (`happy`, `Joy`, `mouthSmile`) i mruganie (`blink` albo para dla lewego i prawego oka, na przykład `eyeBlinkLeft` i `eyeBlinkRight` w konwencji ARKit). Sprawdź podgląd i popraw nietrafione dopasowania. Model bez blend shape'ów nadal porusza ciałem i kiwa głową, gdy mówi.
 
 Obsługiwane: binarny glTF (`.glb`) ze wszystkim osadzonym w pliku oraz FBX 2014 (7.4) lub nowszy, w wersji binarnej albo ASCII. Wyeksportuj pliki FBX z włączoną opcją **Embed Media** (albo **Embed Textures**), bo inaczej model pokaże się bez swoich obrazków. Modele z kompresją Draco, meshopt lub KTX2 się nie wczytują, a osobnego pliku `.gltf` z własnymi plikami nie da się użyć. Model VRM zapisany jako `.glb` importuje się w sekcji **VRM model**. Własne animacje modelu, fizyka i edycja pozy nie są obsługiwane. Przestrzegaj warunków autora. Importowanie i odtwarzanie takiego awatara nie wysyła niczego do usługi AI.
-
-<a id="get-a-3d-model"></a>
 
 ## Sekcja Get a 3D model
 
@@ -195,8 +181,6 @@ Awatar PNGTuber z minami dla [dodatkowych emocji](#pngtuber-sprites) może pokaz
 
 **Czaty grupowe.** W grupie Individual mówi członek, który odpowiada, także przy swipe'ach wiadomości jednego z członków. W grupie Merged znacznik mówiącego kieruje dialogiem i miną tej postaci, nawet w akapicie, który wymienia kogoś innego. Dialog przypisany imieniem też podąża za swoim rozmówcą. Proza bez znaczników należy do pierwszej postaci, którą wymienia, albo do postaci z poprzedniego akapitu. Dopóki akapit, który nikogo nie wymienia, jeszcze się pojawia, jego dialog czeka, aż imię albo koniec akapitu pokaże, kto mówi. Przy wyłączonym streamingu w grupie Individual na razie tylko odpowiedź ostatniego członka porusza awatarem.
 
-<a id="lip-sync-with-text-to-speech"></a>
-
 ## Synchronizacja ust z syntezą mowy
 
 Gdy synteza mowy czyta odpowiedź w trybie Roleplay, awatar mówiącej postaci porusza ustami zgodnie z głosem. Usta otwierają się szerzej przy głośnych dźwiękach, zamykają w pauzach, zaokrąglają się przy dźwiękach takich jak "u" i pokazują zęby przy dźwiękach takich jak "s". Aby to włączyć, skonfiguruj syntezę mowy zgodnie z przewodnikiem [Konfiguracja syntezy mowy (TTS)](../media/tts-setup.md). Synchronizacja działa wtedy z **Auto-play** (automatyczne odtwarzanie) i z przyciskiem **Speak** (Mów) przy wiadomości, także w układzie visual novel.
@@ -219,13 +203,9 @@ Szczegóły:
 
 Synchronizacja ust nie zmienia sposobu odtwarzania głosu. Marinara odczytuje osobną kopię każdego klipu, żeby zgrać ruch ust w czasie, więc odtwarzanie działa tak jak wcześniej, także w przeglądarce Safari oraz na urządzeniach iPhone i iPad. Jeśli pierwszy klip zacznie się, zanim synchronizacja będzie gotowa, jego tekst porusza ustami, dopóki nie przejmie tego synchronizacja z głosem. Jeśli przeglądarka nie może odczytać klipu, głos nadal gra, a tylko usta przestają za nim podążać.
 
-<a id="making-an-avatar-from-a-sprite"></a>
-
 ## Tworzenie awatara ze sprite'a
 
 Na stronie **2D Avatars** wybierz postać lub personę, a potem użyj sekcji **Make an avatar from a sprite** (tworzenie awatara ze sprite'a). Korzysta ona ze sprite'ów, które postać lub persona już ma. Twój awatar pozostaje bez zmian, dopóki nie zapiszesz wyniku, więc możesz próbować dowolnie wiele razy.
-
-<a id="faces-from-the-avatar"></a>
 
 ### Miny z awatara
 
@@ -239,8 +219,6 @@ Na stronie **2D Avatars** wybierz postać lub personę, a potem użyj sekcji **M
 Pod **Utwórz miny z awatara** wiersz, np. `Faces saved: 24 of 29. Missing: Love, Relief, Confusion, Fear, Realization.`, liczy zapisane sprite’y, więc działa po powrocie. Liczy się nazwa twarzy w dowolnym folderze, np. `happy`, `Happy`, `happy_2`. Inna, np. `joy`, pozostawia happy jako brakującą. Po przerwaniu **Utwórz brakujące twarze** otwiera kreator z samymi brakującymi. **Brakujące twarze** nigdy nie wybiera zapisanych.
 
 Gdy awatar jest już zapisany, każda nowa mina staje się miną emocji, dla której ją narysowano, nawet po zmianie nazwy. Pozostałe sprite'y zostają. Mina utworzona ponownie zaczyna bez obrazków mrugania i mówienia, bo stare by do niej nie pasowały. Nowe utworzysz w sekcji [Obrazki mrugania i mówienia](#blink-and-talk-pictures). Import PNGTuber Plus zachowuje własne miny.
-
-<a id="blink-and-talk-pictures"></a>
 
 ### Obrazki mrugania i mówienia
 
@@ -256,8 +234,6 @@ Wiersz pod tytułem liczy wszystkie obrazy, np. `Pictures saved: 40 of 58. Still
 Przy koncie do generowania obrazów, które przyjmuje obraz referencyjny, twój sprite jest jedynym obrazem referencyjnym, w rozmiarze i proporcjach akceptowanych przez model, z promptem, który prosi o zmianę tylko oczu albo ust. Modele przesuwają, skalują albo uzupełniają marginesami obrazek, który zwracają, więc najpierw jest on dopasowywany do twojego sprite'a. Wycinane są z niego tylko oczy (przy mrugnięciu) albo usta (przy mówieniu). Wszystko inne to niezmienione piksele twojego sprite'a, więc awatar nie przeskakuje. Jeśli oczy się nie zamknęły, usta się nie otworzyły albo obrazek był zbyt przesunięty, żeby dało się go dopasować, tworzenie obrazka kończy się błędem z komunikatem. Spróbuj ponownie.
 
 Niektóre konta nie potrafią edytować obrazów, na przykład Pollinations, Together AI, Horde, DALL-E albo workflow ComfyUI bez miejsca na obraz referencyjny. Przy takim koncie **Make** rysuje nową minę razem z jej obrazkami mrugania i mówienia na jednym obrazku, żeby wszystkie trzy do siebie pasowały, tak jak w sekcji [Miny z awatara](#faces-from-the-avatar). Wiersz pokazuje **New face** (nowa mina). **Keep** zachowuje minę razem z oboma obrazkami, a zapisanie sprawia, że nowa mina staje się miną tej emocji. Twój sprite się nie zmienia. Wymaga to wyglądu albo opisu postaci lub persony.
-
-<a id="mesh-avatar"></a>
 
 ### Awatar mesh
 
@@ -307,8 +283,6 @@ Postać lub persona może bez rysowania używać swoich sprite'ów wyrazów twar
 1. Utwórz postać w programie VRoid Studio. Jej miny, kształty ust i mrugnięcie to standardowe ekspresje VRM i są odnajdywane automatycznie.
 2. Wyeksportuj ją jako VRM (1.0 albo 0.0). Gdy pojawi się prośba, uzupełnij dane modelu i warunki jego użycia.
 3. Otwórz **3D Avatars** w panelu **Agents**, wybierz postać lub personę i wybierz **Import VRM**.
-
-<a id="blender-with-the-vrm-add-on-for-blender"></a>
 
 ### Blender z rozszerzeniem VRM Add-on for Blender
 

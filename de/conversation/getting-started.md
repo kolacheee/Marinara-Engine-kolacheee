@@ -8,10 +8,10 @@ Bevor du anfängst: Füge unter **Connections** ein Konto hinzu (siehe [Verbindu
 
 1. Klick auf der Startseite auf **Conversation**. Oder öffne deine Chats (**Bibliothek** oben rechts, dann **Chats** oben in der Seitenleiste), wähle den Tab **Conversation** und klick auf **Neu**.
 2. Die Seite **Neue Unterhaltung** öffnet sich in einem eigenen Tab. Klick oben auf den Titel, um dem Chat einen Namen zu geben (optional).
-3. Wähle unter **Wer** einen oder mehrere Charaktere in **Chatpartner** und deine Persona in **Deine Persona**. **Zufälligen Charakter hinzufügen** würfelt einen Charakter aus denen aus, die noch nicht im Chat sind. Eine Karte mit Fragen an dich kann unter **Deine Persona** die Option **Persona erstellen** anbieten und stellt ihre Fragen, wenn du auf **Chat beginnen** klickst. Siehe [Spielereinrichtung](../characters/interactive-onboarding.md).
-4. Prüfe unter **Sprechweise** das **Modell** und den **Prompt** (das Prompt-Preset). Die Standardwerte passen für die meisten Chats.
+3. Wähle unter **Wer** einen oder mehrere Charaktere in **Chatpartner** und deine Persona in **Deine Persona**. **Zufälligen Charakter hinzufügen** würfelt einen Charakter aus denen aus, die noch nicht im Chat sind. Eine Karte mit Fragen an dich kann unter **Deine Persona** die Option **Persona erstellen** anbieten und stellt ihre Fragen, wenn du auf **Start** klickst. Siehe [Spielereinrichtung](../characters/interactive-onboarding.md).
+4. Prüfe unter **Sprechweise** das **Modell** und das **Preset**. Die Standardwerte passen für die meisten Chats.
 5. Optional: Klick auf **Weitere Optionen** für **Nachrichten und Befehle**, **Eigener Prompt** und **Parameter** (siehe Tabelle unten).
-6. Klick unten auf **Chat beginnen**.
+6. Klick unten auf **Start**.
 
 Ein Charakter ergibt einen privaten Chat. Zwei oder mehr ergeben einen Gruppenchat, dafür ist nichts Zusätzliches nötig. Siehe [Gruppenchats](../chats/group-chats.md) für das Abwechseln beim Sprechen.
 
@@ -25,11 +25,11 @@ Diese Optionen findest du unter **Weitere Optionen → Nachrichten und Befehle**
 
 | Option | Standard | Was sie bewirkt |
 | --- | --- | --- |
-| **Autonomous Messages** | An | Charaktere schreiben dir zuerst, wenn du eine Weile still warst. |
-| **Zeitpläne generieren** | Aus | Erstellt für jeden Charakter einen Wochenablauf, der seine Verfügbarkeit und verzögerte Antworten bestimmt. |
+| **Autonome Nachrichten** | An | Charaktere schreiben dir zuerst, wenn du eine Weile still warst. |
+| **Zeitpläne** | Aus | Erstellt für jeden Charakter einen Wochenablauf, der seine Verfügbarkeit und verzögerte Antworten bestimmt. |
 | **Commands** | Aus | Hauptschalter für Aktionen, die ein Charakter von sich aus ausführt. |
 
-Schalte **Zeitpläne generieren** ein und wähle deine Zeitzone im Feld, das erscheint. In den **Chat-Einstellungen** heißt derselbe Schalter **Zeitpläne**. Zeitpläne und Grenzen für Kontaktaufnahmen erklärt [Charakter-Zeitpläne und autonome Nachrichten](schedules.md).
+Schalte **Zeitpläne** ein und wähle deine Zeitzone im Feld, das erscheint. Die **Chat-Einstellungen** haben denselben Schalter. Zeitpläne und Grenzen für Kontaktaufnahmen erklärt [Charakter-Zeitpläne und autonome Nachrichten](schedules.md).
 
 Du kannst das später unter **Chat-Einstellungen → Autonome Nachrichten** ändern. Schreiben die Charaktere zu oft, schalte dort **Autonome Nachrichten** aus oder setz deinen Anwesenheitsstatus auf **Do Not Disturb**.
 
@@ -102,7 +102,7 @@ Ein Conversation-Chat nutzt weder die **First Message** der Charakterkarte noch 
 
 | Symptom | Lösung |
 | --- | --- |
-| Charaktere schreiben zu oft | Schalte **Autonomous Messages** aus, setze **Do Not Disturb** oder markiere mehr Stunden als abwesend in [Zeitpläne](schedules.md). |
+| Charaktere schreiben zu oft | Schalte **Autonome Nachrichten** aus, setze **Do Not Disturb** oder markiere mehr Stunden als abwesend in [Zeitpläne](schedules.md). |
 | Ein Charakter antwortet in einer Gruppe auf alles | Lege unter [Gruppenchats](../chats/group-chats.md) fest, wer spricht. |
 | Ein Charakter vergisst frühere Chats | Nutze ein Modell mit einem größeren Kontextfenster (wie viel Text es auf einmal lesen kann) oder lege wichtige Fakten in einem Lorebook-Eintrag ab. |
 | Ein Selfie sieht dem Charakter nicht ähnlich | Siehe [Selfies](selfies.md). |

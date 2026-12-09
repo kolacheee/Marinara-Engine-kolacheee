@@ -9,33 +9,33 @@
 **开始之前：** 从 **Library → Agents**(资料库 → 智能体) 安装 **Illustrator**，并添加一个图像账号，即用于生成图片的服务的账号（参见[图像生成服务商与设置](../media/image-providers.md)）。
 
 1. 打开一个 Conversation 聊天，然后打开 **Chat settings**(聊天设置)。
-2. 找到 **Agents**(智能体) 部分，然后打开 **Illustrator Settings**(Illustrator 设置)。
-3. 开启 **Generated Selfies**(生成自拍)。自拍设置会出现在它下方。
+2. 找到 **Agents**(智能体) 部分，然后打开 **插画师设置**。
+3. 开启 **生成的自拍**。自拍设置会出现在它下方。
 4. 在 **Selfie model**(自拍模型) 中选择你的图像账号。
 
-开启 **Generated Selfies** 也会打开本聊天的总开关 **Commands**(命令)。
+开启 **生成的自拍** 也会打开本聊天的总开关 **Commands**(命令)。
 
 只有设置了 **Selfie model** 之后，角色才会发送自拍。在此之前，聊天中会显示 “Choose a Selfie Provider to let characters generate selfie images.”
 
-如果没有成功：只有安装了 Illustrator，**Illustrator Settings** 才会显示。自拍还需要开启 **Selfies**(自拍) 命令（参见[选择角色可以使用的命令](getting-started.md#choose-which-commands-a-character-can-use)）。
+如果没有成功：只有安装了 Illustrator，**插画师设置** 才会显示。自拍还需要开启 **Selfies**(自拍) 命令（参见[选择角色可以使用的命令](getting-started.md#choose-which-commands-a-character-can-use)）。
 
 ## 自拍设置
 
-以下设置都位于 **Illustrator Settings** 中，且只对当前聊天生效。
+以下设置都位于 **插画师设置** 中，且只对当前聊天生效。
 
 - **Selfie model**：负责绘制图片的图像账号。默认值为 **None (selfies disabled)**。
-- **Prompt Model**：撰写图片描述的文本模型。默认值为 **Agent default**。
+- **提示词模型**：撰写图片描述的文本模型。默认值为 **Agent default**。
 - **Image style**：一组保存好的画风词，例如 “anime”。默认值为高级设置中风格方案的默认风格。参见[图像风格方案](../media/style-profiles.md)。
 - **Images per generation**：每次生成时，为每张插图或自拍制作多少个变体。
 - **Resolution**：图片尺寸。只有设置了 **Selfie model** 之后才会显示。默认值为 896x1152。
-- **Send Avatar References**：把角色的头像或立绘作为参考图发送。默认关闭。只有图像服务接受参考图时才有效。
-- **Attach Card Appearance**：把每个被点名角色卡片上的 **Appearance**(外观) 文字加入提示词。默认关闭。
+- **发送头像参考图**：把角色的头像或立绘作为参考图发送。默认关闭。只有图像服务接受参考图时才有效。
+- **附加卡片外观**：把每个被点名角色卡片上的 **Appearance**(外观) 文字加入提示词。默认关闭。
 
 **Resolution** 可选：512x512、512x768、768x768、768x1024、896x1152 和 1024x1024。896x1152 是一种高的竖构图，适合大多数自拍。
 
-**Send Avatar References** 和 **Attach Card Appearance** 都提供 **Off**(关闭)、**Images only**(仅图片)、**Videos only**(仅视频) 和 **Images and videos**(图片和视频) 选项。
+**发送头像参考图** 和 **附加卡片外观** 都提供 **Off**(关闭)、**Images only**(仅图片)、**Videos only**(仅视频) 和 **Images and videos**(图片和视频) 选项。
 
-如果角色卡或用户角色正在使用 **Image tags**(图片标签)（编辑器里 **Appearance** 的 **Image tags** 标签页，勾选 **Use for image prompts**(用于图片提示词)），Marinara 会发送这些标签，而不是 **Appearance** 的文字描述。聊天里生效的 Appearance 替代版本会使用自己的标签或文字描述。如果 **Appearance** 是为故事写的，不适合生成图片，就可以用它。开启 **Attach Card Appearance**(附加卡片外观) 且自拍中只有一个角色时，该角色的 **Negative tags**(负面标签) 会加入负面提示词。群体自拍则不会加入。
+如果角色卡或用户角色正在使用 **Image tags**(图片标签)（编辑器里 **Appearance** 的 **Image tags** 标签页，勾选 **Use for image prompts**(用于图片提示词)），Marinara 会发送这些标签，而不是 **Appearance** 的文字描述。聊天里生效的 Appearance 替代版本会使用自己的标签或文字描述。如果 **Appearance** 是为故事写的，不适合生成图片，就可以用它。开启 **附加卡片外观** 且自拍中只有一个角色时，该角色的 **Negative tags**(负面标签) 会加入负面提示词。群体自拍则不会加入。
 
 角色在回复中发送的自拍还会携带该次回复中已激活世界书条目的**参考图**，前提是图像服务接受参考图。不需要开启任何设置。Stability AI、Arli AI、SD Web UI 和 Draw Things 不会收到这些图，因为它们会以条目图片为起点生成自拍。Gallery 的 **自拍** 按钮也不会发送这些图。
 
@@ -43,7 +43,7 @@
 
 1. 打开 **Chat settings**，并展开 **Gallery**(图库) 部分。
 2. 点击 **Selfie**(自拍)。如果有多个角色，请在按钮旁边的列表中选择由谁拍摄。
-3. 如果开启了 **Expose media prompts before sending**（**Settings → Media → Generation Defaults**(设置 → 媒体 → 生成默认设置)），请检查或编辑提示词，然后点击 **Generate**(生成)。取消则不会发送请求。
+3. 如果开启了 **Expose media prompts before sending**（**设置 → 媒体 → 生成默认设置**），请检查或编辑提示词，然后点击 **Generate**(生成)。取消则不会发送请求。
 4. 等待，直到按钮显示 **Generating...**。
 
 你会看到 “Selfie generated.”，图片随即出现在聊天中。手动请求使用 **Selfie model**，并消耗一次图像请求。
@@ -52,7 +52,7 @@
 
 角色会自行决定何时发送自拍。你无需输入任何内容。Marinara 生成图片并发布，之后的回复会看到一段简短的备注，说明图片展示了什么。
 
-如果没有成功：如果消息中直接显示 `[selfie...]` 文字，请检查聊天是否处于 Conversation 模式，**Commands** 和 **Selfies** 是否已开启，**Generated Selfies** 是否已开启，以及 **Selfie model** 是否已设置。如果生成已开始但失败，请阅读有关图像账号的错误信息。
+如果没有成功：如果消息中直接显示 `[selfie...]` 文字，请检查聊天是否处于 Conversation 模式，**Commands** 和 **Selfies** 是否已开启，**生成的自拍** 是否已开启，以及 **Selfie model** 是否已设置。如果生成已开始但失败，请阅读有关图像账号的错误信息。
 
 ## 重新生成自拍
 
@@ -73,25 +73,25 @@
 
 ### 视频设置
 
-打开 **Chat settings → Agents → Illustrator Settings**，找到 **Video messages**(视频消息)。
+打开 **聊天设置 → 智能体 → 插画师设置**，找到 **Video messages**(视频消息)。
 
-- **Generated Videos**：让角色自行发送视频消息。新聊天默认关闭，因为每段短片都是一次视频请求。它也会以 **Videos** 的名称显示在 **Commands** 列表中。
-- **Video Run Interval**：在 **Generated Videos** 开启后显示。两段短片之间必须经过的消息数。设为 **0** 会停止它们。
+- **生成的视频**：让角色自行发送视频消息。新聊天默认关闭，因为每段短片都是一次视频请求。它也会以 **Videos** 的名称显示在 **Commands** 列表中。
+- **Video Run Interval**：在 **生成的视频** 开启后显示。两段短片之间必须经过的消息数。设为 **0** 会停止它们。
 - **Video model**：视频账号。选择 **Default video provider**(默认视频服务商) 即使用你的默认设置。
 - **First frame**：短片开始所用的图片（见下文）。
 
-无论上述设置如何，`/video` 和 Gallery 中的 **Video** 按钮都能使用，并且会忽略间隔。对发送过短片的回复进行滑动切换时，新的备选回复也可以发送它自己的短片。在群聊中，每个角色每条回复可以发送一段短片，直至 **Settings → Media → Video Generation**(设置 → 媒体 → 视频生成) 下的 **Videos per reply**(默认为 3)。
+无论上述设置如何，`/video` 和 Gallery 中的 **Video** 按钮都能使用，并且会忽略间隔。对发送过短片的回复进行滑动切换时，新的备选回复也可以发送它自己的短片。在群聊中，每个角色每条回复可以发送一段短片，直至 **设置 → 媒体 → 视频生成** 下的 **Videos per reply**(默认为 3)。
 
 **First frame** 的选项：
 
 - **New selfie, or the avatar if no selfie provider**(默认)：自拍已开启且设置了 **Selfie model** 时拍一张新自拍，否则使用头像。
 - **New selfie, then animate it**：总是先拍一张新自拍，并同时保存到 Gallery。需要开启自拍并设置 **Selfie model**。
 - **Avatar or sprite**：使用头像；没有头像时使用全身立绘。
-- **Prompt only (no picture)**：不使用图片。有些 ComfyUI 工作流没有图片就会失败。如果 **Send Avatar References** 包含视频，此选项会显示为 **Prompt only (avatar from Send Avatar References)**，并从头像开始。
+- **Prompt only (no picture)**：不使用图片。有些 ComfyUI 工作流没有图片就会失败。如果 **发送头像参考图** 包含视频，此选项会显示为 **仅提示词（头像来自“发送头像参考图”）**，并从头像开始。
 
 开启 **Expose media prompts before sending** 后，你可以同时检查自拍提示词和短片提示词。
 
-WebP 等其他格式的图片，会先为视频服务转换格式。一条视频消息是一次视频请求；如果从新自拍开始，还会再加一次图像请求。视频提示词由你的 **Prompt Model** 撰写，其指令保存在 **Settings → Media → Prompt Overrides → Conversation Video Message**(设置 → 媒体 → 提示词覆盖 → 对话视频消息) 中。
+WebP 等其他格式的图片，会先为视频服务转换格式。一条视频消息是一次视频请求；如果从新自拍开始，还会再加一次图像请求。视频提示词由你的 **提示词模型** 撰写，其指令保存在 **设置 → 媒体 → 提示词覆盖 → Conversation Video Message** 中。
 
 ## 参考：自拍标记
 

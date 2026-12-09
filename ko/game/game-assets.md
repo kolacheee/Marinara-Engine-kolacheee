@@ -32,7 +32,7 @@ Asset Browser의 **Backgrounds**와 **Sprites** 폴더는 비어 있는 상태�
 
 1. **Settings**를 여세요.
 2. **Game**(게임) 탭으로 이동하세요.
-3. **Game Assets**(게임 에셋)를 찾아 **Asset Browser**를 클릭하세요.
+3. **Game assets**(게임 에셋)를 찾아 **Asset Browser**를 클릭하세요.
 
 게임에서 열 수도 있습니다.
 
@@ -121,7 +121,7 @@ Marinara는 모든 업로드를 [파일 형식과 크기](#file-types-and-sizes)
 
 ### 앱 밖에서 바꾼 뒤 다시 스캔하기
 
-Marinara는 Game Mode가 에셋을 빠르게 찾을 수 있도록 내부 에셋 목록을 관리합니다. 앱으로 업로드하면 이 목록이 자동으로 갱신됩니다. 앱을 거치지 않고 컴퓨터의 게임 에셋 폴더에 파일을 복사했다면 **Rescan**을 클릭해 폴더를 다시 읽으세요. **Rescan**은 **Asset Browser** 툴바와 **Settings**의 **Game Assets**에 있습니다.
+Marinara는 Game Mode가 에셋을 빠르게 찾을 수 있도록 내부 에셋 목록을 관리합니다. 앱으로 업로드하면 이 목록이 자동으로 갱신됩니다. 앱을 거치지 않고 컴퓨터의 게임 에셋 폴더에 파일을 복사했다면 **Rescan**을 클릭해 폴더를 다시 읽으세요. **Rescan**은 **Asset Browser** 툴바와 **Settings**의 **Game assets**에 있습니다.
 
 ### 컴퓨터에서 폴더 열기
 
@@ -146,7 +146,7 @@ Game Mode와 Roleplay의 **Sound Cues**(사운드 큐)는 폴더와 파일 이�
 **시작하기 전에:** **Connections**(연결)의 **Embeddings**(임베딩) 작업에서 모델을 고르거나 **Marinara's own search**(Marinara 자체 검색)를 그대로 두세요. [임베딩](../connections/providers-reference.md#embeddings)을 참고하세요.
 
 1. **Settings**(설정)를 열고 **Imports**(가져오기) 탭으로 가세요.
-2. **Game Assets**에서 **Match assets by meaning**을 켜세요.
+2. **Game assets**에서 **Match assets by meaning**을 켜세요.
 
 이 설정은 처음에는 꺼져 있습니다. 켜면 Marinara가 모든 음악, 환경음, 효과음, 배경 파일을 벡터화합니다. 각 파일의 숫자를 한 번씩 만드는 작업입니다. 라이브러리가 크면 시간이 걸리며, 완료될 때까지 장면에서 단어로 찾은 에셋을 쓸 수 있습니다. 그 뒤에는 업로드나 **Rescan** 이후처럼 새로 추가되거나 바뀐 파일만 벡터화합니다. **Embeddings** 모델을 바꾸면 Marinara가 라이브러리를 다시 벡터화합니다.
 
@@ -158,7 +158,7 @@ Marinara는 요청을 각 에셋의 분류, 폴더 이름, 파일 이름, 폴더
 
 Game Mode는 **Music & Sound Effects**(음악 및 효과음) 계정으로 효과음과 음악을 생성할 수 있습니다. ElevenLabs, SunoAPI, 또는 사용자 지정 호환 서버를 고르세요. 새 소리나 트랙을 만들 때마다 그 서비스 계정을 사용합니다. 기본 제공 오디오는 생성 없이도 계속 쓸 수 있습니다.
 
-**시작하기 전에:** **Music & Sound Effects** 계정이 필요합니다. **Library → Connections → New connection**(라이브러리 → 연결 → 새 연결)에서 **Music**(음악)을 클릭한 다음 사용할 서비스를 클릭하세요. [Music & Sound Effects 계정 추가하기](../connections/connecting-to-a-provider.md#adding-a-music--sound-effects-account)를 참고하세요. 해당 계정이 없으면 설정 마법사의 **Game Audio**(게임 오디오) 카드에 같은 창을 여는 **Add account**(계정 추가) 버튼이 표시됩니다.
+**시작하기 전에:** **Music & Sound Effects** 계정이 필요합니다. **Library → Connections → New connection**(라이브러리 → 연결 → 새 연결)에서 **Music**(음악)을 클릭한 다음 사용할 서비스를 클릭하세요. [Music & Sound Effects 계정 추가하기](../connections/connecting-to-a-provider.md#adding-a-music--sound-effects-account)를 참고하세요. 해당 계정이 없으면 설정 마법사의 **Game Audio**(게임 오디오) 카드에 같은 창을 여는 **New connection**(새 연결) 버튼이 표시됩니다.
 
 나중에 계정을 바꾸려면 다음과 같이 하세요:
 

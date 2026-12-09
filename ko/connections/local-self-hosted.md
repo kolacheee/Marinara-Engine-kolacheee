@@ -1,6 +1,6 @@
 # 로컬 모델 또는 자체 호스팅 모델 연결하기
 
-이 가이드에서는 Ollama, LM Studio, KoboldCpp, llama.cpp 같은 프로그램을 통해 내 컴퓨터나 서버에서 돌아가는 AI 모델에 Marinara Engine을 연결하는 방법을 설명합니다. 별도의 서버 없이 Marinara가 직접 실행하는 작은 내장 모델인 Sidecar는 [Sidecar 설정](local-model.md)을 참고하세요.
+이 가이드에서는 Ollama, LM Studio, KoboldCpp, llama.cpp, TabbyAPI, vLLM, text-generation-webui(oobabooga) 같은 프로그램을 통해 내 컴퓨터나 서버에서 돌아가는 AI 모델에 Marinara Engine을 연결하는 방법을 설명합니다. 별도의 서버 없이 Marinara가 직접 실행하는 작은 내장 모델인 Sidecar는 [Sidecar 설정](local-model.md)을 참고하세요.
 
 ## Custom 연결 만들기
 
@@ -8,12 +8,12 @@
 
 시작하기 전에 모델 서버를 설치하고, 실행하고, 모델을 불러오세요. 예를 들어 `ollama.com`에서 Ollama를 다운로드하고 안내에 따라 모델을 받으세요. Marinara는 서버에 연결할 뿐이며 서버를 대신 실행해 주지 않습니다. 서버는 내 컴퓨터의 웹 주소에서 요청에 응답하며, 이 주소를 엔드포인트라고 합니다.
 
-1. **Library → Connections**(라이브러리 → 연결)를 열고 **New connection**(새 연결)을 클릭하세요. **Text**(텍스트) 탭에 서비스 목록이 열립니다.
-2. **Self-hosted**(자체 호스팅) 아래에서 사용하는 서버를 클릭하세요. **Ollama**, **LM Studio**, **KoboldCpp**, **llama.cpp** 중 하나입니다. 이 항목에는 **Self-hosted** 태그가 붙어 있습니다. 처음에는 서비스 몇 개만 표시됩니다. 아래쪽의 **Show all services**(모든 서비스 보기)를 클릭하거나 **Search services**(서비스 검색)에 서버 이름을 입력하세요. 다른 서버라면 **OpenAI-compatible address**(OpenAI 호환 주소)를 클릭하세요.
-3. **Server address**(서버 주소)를 확인하세요. 이름이 나온 네 서버는 주소가 미리 채워져 있습니다. 다른 서버라면 그 서버의 주소를 입력하세요. 아래 표를 참고하세요. `/chat/completions`로 끝나는 전체 채팅 주소도 사용할 수 있습니다. Marinara는 그 앞부분을 사용합니다. 주소를 입력하는 동안 Marinara가 확인하고, 서버의 응답 여부를 입력란 아래에 표시합니다.
-4. **API key (optional)**(API 키, 선택 사항)은 비워 두세요. 대부분의 로컬 서버는 키가 필요 없습니다. **More options**(추가 옵션)에 **Requests per minute**(분당 요청 수)와 **Parallel requests**(병렬 요청)가 있습니다([작업 순서에 따른 요청 처리](#requests-go-in-task-order) 참고).
+1. **Library → Connections**(라이브러리 → 연결)를 열고 **New connection**(새 연결)을 클릭한 다음 위쪽의 **On this computer**(이 컴퓨터)를 클릭하세요. (휴대폰이나 네트워크를 통해 Marinara에 접속하는 다른 컴퓨터에서는 Marinara가 실행 중인 컴퓨터를 뜻합니다.) **Text**(텍스트) 탭에 목록이 열립니다.
+2. Marinara가 자신의 컴퓨터에서 실행 중인 것으로 찾은 서버가 먼저 표시되며, 각 서버의 모델 수도 함께 나옵니다. **Self-hosted**(자체 호스팅) 아래에서 사용하는 서버를 클릭하세요. **Ollama**, **LM Studio**, **KoboldCpp**, **llama.cpp**, **TabbyAPI**, **vLLM**, **text-generation-webui** 중 하나입니다. **Search services**(서비스 검색)에 이름을 입력해도 됩니다. `tabby`, `vllm`, `ooba`, `oobabooga`로도 찾을 수 있습니다. 다른 서버라면 위쪽의 **Proxy**(프록시)를 클릭하고 주소를 입력하세요.
+3. **Server address**(서버 주소)를 확인하세요. 이름이 나온 서버는 일반적으로 쓰는 주소가 미리 채워져 있습니다. 다른 서버라면 그 서버의 주소를 입력하세요. 아래 표를 참고하세요. `/chat/completions`로 끝나는 전체 채팅 주소도 사용할 수 있습니다. Marinara는 그 앞부분을 사용합니다. 주소를 입력하는 동안 Marinara가 확인하고, 서버의 응답 여부를 입력란 아래에 표시합니다.
+4. 대부분의 로컬 서버는 키가 필요 없으므로 **API key (optional)**(API 키, 선택 사항)은 비워 두세요. TabbyAPI는 다릅니다. 처음 실행할 때 키를 만들고 키 없는 요청은 거부하므로, **API key**(API 키) 필드가 주소 바로 아래에 있습니다. TabbyAPI 폴더의 `api_tokens.yml`에서 `api_key`를 복사해 붙여 넣으세요(또는 `disable_auth`로 키 검사를 끄세요). **More options**(추가 옵션)에 **Requests per minute**(분당 요청 수)와 **Parallel requests**(병렬 요청)가 있습니다([작업 순서에 따른 요청 처리](#requests-go-in-task-order) 참고).
 5. **Connect**(연결)를 클릭하세요. 확인에 실패했다면 버튼에 **Continue anyway**(계속 진행)가 표시되며, 확인을 통과하지 않은 채로 계정을 저장합니다.
-6. "_내 계정_에서 찾았습니다. 사용할 용도:"라는 창이 열립니다. 이 서버로 채팅에 답하려면 **Main**(메인)을 체크하세요. 아래 줄에 사용할 모델 이름이 표시됩니다. **Done**(완료)을 클릭하세요. **Skip for now**(나중에 설정)를 클릭하거나 창을 닫으면 작업을 지정하지 않고 계정을 추가합니다. 나중에 **Connections** 위쪽의 **Main model**(메인 모델) 상자에서 작업을 지정하세요.
+6. 창에 "_내 계정_ 연결됨"이 표시되고, 이어서 "_내 계정_에서 모델 N개를 찾았습니다. 사용할 작업:"(또는 "_내 계정_에서 찾았습니다. 사용할 용도:")이 표시됩니다. 이 서버로 채팅에 답하려면 **Main**(메인)을 체크하세요. 서버에 모델이 여러 개 있으면 **Main** 아래의 드롭다운에서 모델을 고르세요. 하나뿐이면 아래 줄에 사용할 모델 이름이 표시됩니다. **Done**(완료)을 클릭하세요. **Skip for now**(나중에 설정)를 클릭하거나 창을 닫으면 작업을 지정하지 않고 계정을 추가합니다. 나중에 **Connections** 위쪽의 **Main model**(메인 모델) 상자에서 작업을 지정하세요.
 
 이제 **Connections**에 계정과 모델이 표시됩니다. 이름을 바꾸려면 계정 제목을 클릭하세요.
 
@@ -29,8 +29,8 @@ Kokoro나 AllTalk처럼 직접 운영하는 음성 서버는 [자체 음성 서�
 로컬 또는 자체 호스팅 서버는 현재 불러온 모델로 답할 수 있으므로, 계정에 **Default**(기본값) 모델을 둘 수 있습니다. Connections 표에는 "Whatever model the server has loaded"라고 표시되며 별표가 없습니다.
 
 - llama.cpp와 KoboldCpp는 모델 하나를 실행하며, 요청에 어떤 이름이 들어 있어도 그 모델로 답하므로 Default는 모델 이름을 보내지 않습니다.
-- Ollama와 LM Studio는 이름이 필요합니다. 이 경우 Default는 서버에서 어떤 모델이 실행 중인지 확인하고(Ollama의 `/api/ps`, LM Studio의 불러온 모델) 그 이름을 보냅니다. Ollama에 실행 중인 모델이 없으면 "Ollama has no model running"과 함께 답변이 멈춥니다. `ollama run <model>`로 모델을 실행하거나 이름이 있는 모델을 추가하세요.
-- 내 컴퓨터나 네트워크의 서버용 계정을 새로 만들면 **Default** 모델이 들어 있습니다. 나중에 추가하려면 계정의 **⋯**을 클릭하고 **Add model**(모델 추가)을 고르세요. **Default**가 첫 번째 행에 있습니다.
+- Ollama와 LM Studio는 이름이 필요합니다. 이 경우 Default는 서버에서 어떤 모델이 실행 중인지 확인하고(Ollama의 `/api/ps`, LM Studio의 불러온 모델) 그 이름을 보냅니다. Ollama에 실행 중인 모델이 없으면 "Ollama has no model running"과 함께 답변이 멈춥니다. `ollama run <model>`로 모델을 실행하거나 이름이 있는 모델을 추가하세요. 일반적인 주소(포트 11434)의 Ollama가 실행 중인 모델을 묻는 요청에 응답하지 않으면, 이름 없이 요청을 보내는 대신 "Ollama did not say which model is running"과 함께 답변이 멈춥니다.
+- 내 컴퓨터나 네트워크의 서버용 계정을 새로 만들면 서버에 따라 **Default** 모델이 들어 있을 수 있습니다. 없다면, 또는 나중에 추가하려면 계정의 **⋯**을 클릭하고 **Add model**(모델 추가)을 고르세요. **Default**가 첫 번째 행에 있습니다.
 - **Default**도 다른 모델처럼 쓰세요. **Main model** 상자에서 **Main**으로 지정하거나, **Model for this chat**에서 고르세요.
 - **Default**를 클릭하면 이름이 있는 모델처럼 매개변수와 프롬프트 프리셋 등의 자체 설정을 지정할 수 있습니다.
 
@@ -40,15 +40,17 @@ Kokoro나 AllTalk처럼 직접 운영하는 음성 서버는 [자체 음성 서�
 
 포트는 서버가 컴퓨터에서 사용하는 번호가 붙은 통로입니다. `localhost`는 지금 이 컴퓨터라는 뜻이므로, Marinara와 서버가 같은 컴퓨터에서 돌아간다면 이 주소를 그대로 쓰면 됩니다(Docker는 제외, [Docker에서 Marinara 사용하기](#marinara-in-docker) 참고).
 
-| 서버 | 주소 |
-| --- | --- |
-| Ollama | `http://localhost:11434/v1` |
-| LM Studio | `http://localhost:1234/v1` |
-| KoboldCpp | `http://localhost:5001/v1` |
-| llama.cpp | `http://localhost:8080/v1` |
-| TabbyAPI | `http://localhost:5000/v1` |
-| vLLM | `http://localhost:8000/v1` |
-| text-generation-webui | `http://localhost:5000/v1` |
+| 서버 | 주소 | 참고 |
+| --------------------- | --------------------------- | ------------------------------------------------------------- |
+| Ollama | `http://localhost:11434/v1` | |
+| LM Studio | `http://localhost:1234/v1` | |
+| KoboldCpp | `http://localhost:5001/v1` | |
+| llama.cpp | `http://localhost:8080/v1` | |
+| TabbyAPI | `http://localhost:5000/v1` | 키 검사를 끄지 않았다면 `api_tokens.yml`의 키가 필요합니다. |
+| vLLM | `http://localhost:8000/v1` | `--api-key`를 지정해 시작한 경우에만 키가 필요합니다. |
+| text-generation-webui | `http://localhost:5000/v1` | oobabooga라고도 합니다. `--api`를 지정해 시작하세요. |
+
+이름이 나온 서버는 각각 **Self-hosted** 아래에 타일이 있으며, 선택하면 이 주소가 채워집니다. TabbyAPI와 text-generation-webui는 포트 5000을 함께 쓰므로 둘 중 하나만 그 포트에서 실행하세요. 둘 다 실행하려면 한쪽 서버의 포트와 **Server address**를 바꾸세요.
 
 `.local`로 끝나는 이름(예: `http://gpu-box.local:11434/v1`)은 `localhost`처럼 별도 설정 없이 작동합니다.
 
@@ -112,11 +114,12 @@ Marinara는 모든 요청을 메시지 목록으로 서버의 채팅 완성 엔�
 | **Temperature**(온도), **Top P**, **Max Output Tokens**(최대 출력 토큰) | `temperature`, `top_p`, `max_tokens` | 모든 서버에 보냅니다. |
 | **Frequency**(빈도 패널티), **Presence**(존재 패널티) | `frequency_penalty`, `presence_penalty` | 0이 아닐 때 보냅니다. |
 | **Top K**, **Min P** | `top_k`, `min_p` | 0이 아닐 때 사용자 지정 엔드포인트에 보냅니다. |
-| **Stop sequences**(중지 시퀀스) | `stop` | **Advanced Parameters**(고급 매개변수)에 한 줄에 하나씩 입력하세요. 줄바꿈은 `\n`으로 쓰세요. |
+| **Verbosity**(상세도) | `verbosity` | 모델 ID가 GPT-5 또는 GPT-6 모델일 때만 보냅니다. 다른 모델에는 보내지 않습니다. |
+| **Stop sequences**(중지 시퀀스) | `stop` | **Advanced parameters**(고급 매개변수)에 한 줄에 하나씩 입력하세요. 줄바꿈은 `\n`으로 쓰세요. |
 | **Samplers for your own server**(자체 서버용 샘플러) | 아래 참고 | 각 스위치를 켜기 전까지 꺼져 있습니다. |
 | **Custom Parameters**(사용자 지정 매개변수) | 원하는 키 | 그 밖의 설정을 위한 원시 JSON입니다. |
 
-내 컴퓨터, 네트워크 또는 인터넷(대여한 GPU나 터널)에 있는 자체 서버에서는 채팅의 **Advanced Parameters** 또는 모델의 **Chat defaults**(채팅 기본값)에 있는 **Advanced Parameters**에 **Samplers for your own server**가 표시됩니다. OpenRouter, DeepSeek, Chutes 같은 알려진 온라인 서비스에서는 표시되지 않습니다. 여기에는 **Repetition penalty**(반복 페널티)(`repetition_penalty`), **Repetition penalty range**(반복 페널티 범위)(`repetition_penalty_range`), **DRY multiplier**(DRY 배수), **DRY base**(DRY 밑값), **DRY allowed length**(DRY 허용 길이)(`dry_multiplier`, `dry_base`, `dry_allowed_length`), **XTC threshold**(XTC 임계값)와 **XTC probability**(XTC 확률)(`xtc_threshold`, `xtc_probability`), **Typical P**(`typical_p`), **Mirostat mode**(Mirostat 모드), **tau**(Mirostat tau), **eta**(Mirostat eta)(`mirostat`, `mirostat_tau`, `mirostat_eta`), **Smoothing factor**(평활화 계수)(`smoothing_factor`)가 있습니다. 서버는 모르는 키를 무시하며, 일부 샘플러는 서버마다 이름이 다릅니다. llama.cpp는 `repeat_penalty`와 `repeat_last_n`, KoboldCpp는 `rep_pen`과 `rep_pen_range`, TabbyAPI와 text-generation-webui는 `mirostat_mode`를 받습니다. 이런 이름은 **Custom Parameters**에 넣으세요.
+내 컴퓨터, 네트워크 또는 인터넷(대여한 GPU나 터널)에 있는 자체 서버에서는 채팅의 **Advanced parameters** 또는 모델의 **Default chat parameters**(기본 채팅 파라미터)에 있는 **Advanced parameters**에 **Samplers for your own server**가 표시됩니다. OpenRouter, DeepSeek, Chutes 같은 알려진 온라인 서비스에서는 표시되지 않습니다. 여기에는 **Repetition penalty**(반복 페널티)(`repetition_penalty`), **Repetition penalty range**(반복 페널티 범위)(`repetition_penalty_range`), **DRY multiplier**(DRY 배수), **DRY base**(DRY 밑값), **DRY allowed length**(DRY 허용 길이)(`dry_multiplier`, `dry_base`, `dry_allowed_length`), **XTC threshold**(XTC 임계값)와 **XTC probability**(XTC 확률)(`xtc_threshold`, `xtc_probability`), **Typical P**(`typical_p`), **Mirostat mode**(Mirostat 모드), **tau**(Mirostat tau), **eta**(Mirostat eta)(`mirostat`, `mirostat_tau`, `mirostat_eta`), **Smoothing factor**(평활화 계수)(`smoothing_factor`)가 있습니다. 서버는 모르는 키를 무시하며, 일부 샘플러는 서버마다 이름이 다릅니다. llama.cpp는 `repeat_penalty`와 `repeat_last_n`, KoboldCpp는 `rep_pen`과 `rep_pen_range`, TabbyAPI와 text-generation-webui는 `mirostat_mode`를 받습니다. 이런 이름은 **Custom Parameters**에 넣으세요.
 
 ```json
 { "repeat_penalty": 1.1, "repeat_last_n": 256 }
@@ -155,14 +158,17 @@ Marinara는 모델의 **Max context window**(최대 컨텍스트 크기)에 맞�
 | text-generation-webui | `/v1/internal/model/info` (`truncation_length`) |
 | Ollama | 실행 중인 모델은 `/api/ps`, 그 외에는 모델의 Modelfile에 설정한 `num_ctx` |
 | LM Studio | 불러온 모델의 `/api/v0/models` |
+| vLLM 또는 다른 서버 | 위의 서버별 조회에서 응답이 없을 때 `/v1/models`(`max_model_len` 또는 `context_length`) |
 
-서버가 아무 값도 알려 주지 않으면 모델의 컨텍스트를 32K(32,768토큰)로 추정합니다. Connections 페이지에는 "32K context (assumed)"로 표시되며, 모델 편집기의 **Max context window** 아래에도 추정값임이 표시됩니다. 이 변경 전에 저장한 모델은 기존의 128K를 유지합니다(직접 입력한 값과 구별할 수 없어 이 값도 추정값으로 표시됩니다). 직접 설정한 값은 바뀌지 않습니다. 서버가 실제로 실행하는 크기로 설정하세요. 서버의 컨텍스트가 더 작으면 서버가 프롬프트를 직접 자르며, 흔히 앞부분부터 자르므로 오류 없이도 캐릭터 카드와 지침이 사라질 수 있습니다.
+**Max context window**에 직접 입력한 값은 앱이 바꾸지 않으며, 입력란 아래에 "Set by you"라고 표시됩니다. 서버에서 보고한 값에는 "Reported by your server when the app opened"라고 표시되고, 모델 목록에서 가져온 값에도 출처가 표시됩니다.
+
+서버가 아무 값도 알려 주지 않으면 모델의 컨텍스트를 32K(32,768토큰)로 추정합니다. Connections 페이지에는 "32K context (assumed)"로 표시되며, 모델 편집기의 **Max context window** 아래에도 추정값임이 표시됩니다. 이 변경 전에 저장한 모델은 기존의 128K를 유지합니다(직접 입력한 값과 구별할 수 없어 이 값도 추정값으로 표시됩니다). 서버가 실제로 실행하는 크기로 설정하세요. 서버의 컨텍스트가 더 작으면 서버가 프롬프트를 직접 자르며, 흔히 앞부분부터 자르므로 오류 없이도 캐릭터 카드와 지침이 사라질 수 있습니다.
 
 Professor Mari는 질문 앞에 약 15,000토큰(자신의 지침과 도구)을 보내므로 컨텍스트가 16K 이상인 모델이 필요합니다. 32K면 답변할 여유도 생깁니다.
 
 ### 추론 모델
 
-Marinara는 모델의 추론이 `reasoning_content`, `<think>`, `<thinking>`, `<thought>` 태그 또는 Gemma의 채널 마커로 전달되면 **View model thoughts**(모델의 생각 보기) 안에 숨깁니다. 다른 래퍼는 **Advanced Parameters**의 **Thinking Tags**(추론 태그)에 추가하세요. **Reasoning Effort: Off**(추론 강도: 꺼짐)는 `reasoning_effort: "none"`과 `chat_template_kwargs: {"enable_thinking": false}`를 보내 Qwen 3와 비슷한 채팅 템플릿의 추론을 끕니다. 어디서 실행하든 추론 강도를 받는 일부 모델 계열(Kimi K3, OpenAI의 GPT-5 이상 등)을 제외하면 다른 단계는 자체 서버의 모델에 전송되지 않으므로, **Advanced Parameters**에 Reasoning Effort가 전송되지 않는 것으로 표시됩니다.
+Marinara는 모델의 추론이 `reasoning_content`, `<think>`, `<thinking>`, `<thought>` 태그 또는 Gemma의 채널 마커로 전달되면 **View model thoughts**(모델의 생각 보기) 안에 숨깁니다. 다른 래퍼는 **Advanced parameters**의 **Thinking Tags**(추론 태그)에 추가하세요. **Reasoning Effort: Off**(추론 강도: 꺼짐)는 `reasoning_effort: "none"`과 `chat_template_kwargs: {"enable_thinking": false}`를 보내 Qwen 3와 비슷한 채팅 템플릿의 추론을 끕니다. 어디서 실행하든 추론 강도를 받는 일부 모델 계열(Kimi K3, OpenAI의 GPT-5 이상 등)을 제외하면 다른 단계는 자체 서버의 모델에 전송되지 않으므로, **Advanced parameters**에 Reasoning Effort가 전송되지 않는 것으로 표시됩니다.
 
 ### Docker에서 Marinara 사용하기
 

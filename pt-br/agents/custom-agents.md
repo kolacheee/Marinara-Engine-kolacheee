@@ -109,7 +109,7 @@ Os agentes disponíveis para download têm a mesma seção. Veja [Palavras-chave
 Um agente pode chamar ferramentas: funções que a IA executa para buscar ou alterar alguma coisa e cujo resultado ela lê em seguida. Isso também se chama function calling.
 
 1. No editor de agentes, abra **Tools / Function Calling** e ative cada ferramenta que você quiser. A lista traz as ferramentas nativas e as suas próprias. Para criar uma, veja [Ferramentas personalizadas](../extending/custom-tools.md).
-2. Em **Configurações do chat**, abra **Function Calling** e ative **Permitir que o modelo use ferramentas**. Sem isso, as ferramentas do agente continuam desligadas.
+2. Em **Configurações do chat**, abra **Chamada de funções** e ative **Permitir que o modelo use ferramentas**. Sem isso, as ferramentas do agente continuam desligadas.
 
 Agentes importados nunca recebem acesso a ferramentas. Revise um agente importado e depois selecione você mesmo as ferramentas dele.
 
@@ -128,7 +128,7 @@ Quando alguém adiciona o agente a um chat, um menu suspenso **Prompt Mode** lis
 ## Outras configurações
 
 - **Model override**: usa um modelo diferente para este agente, por exemplo um mais barato. Deixe vazio para usar o modelo do chat. O agente envia os parâmetros de geração salvos nessa conexão. Veja [Parâmetros para agentes](../prompts/generation-parameters.md#parameters-for-agents).
-- **Agent Budget**: **Context Size** é quantas mensagens recentes o agente lê (padrão 5). **Max Output Tokens** é o espaço de saída reservado (padrão 4096, de 128 a 32768).
+- **Agent Budget**: **Histórico do chat** é quantas mensagens recentes o agente lê (padrão 5). **Max Output Tokens** é o espaço de saída reservado (padrão 4096, de 128 a 32768).
 - **Add as Prompt Section**: expõe a última saída do agente como uma seção que você pode posicionar em um preset de prompt.
 - **Fontes de contexto**: o que o agente lê além das instruções. **Personagens** e **Persona** têm três opções cada: **Desativado**, **Full card** (card completo) ou **Resumo público**. **Resumo público** envia só o nome e o campo **Resumo público** do card. Se esse campo estiver vazio, só o nome é enviado. Para escrever um, veja [A aba Card](../characters/creating-and-editing-characters.md#card). Quando vários agentes compartilham uma requisição, cada fonte usa a opção mais abrangente entre eles: **Full card**, depois **Resumo público**, depois **Desativado**.
 

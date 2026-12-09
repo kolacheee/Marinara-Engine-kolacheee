@@ -145,7 +145,9 @@ Marinara는 현재 릴리스에 승인된 llama.cpp, MLX, uv 버전만 다운로
 
 ## 로컬 음성 모델
 
-**Local speech model**(로컬 음성 모델)은 Conversation(대화) 통화에서 내 목소리를 내 컴퓨터 안에서 직접 텍스트로 바꿉니다. 말을 텍스트로 바꾸는 음성 인식 모델인 Whisper 모델입니다. **Calls** 에이전트 패키지가 필요하며, 이 패키지는 **Library → Agents**(라이브러리 → 에이전트)에서 설치합니다.
+**Local speech model**(로컬 음성 모델)은 Conversation(대화) 통화에서 내 목소리를 내 컴퓨터 안에서 직접 텍스트로 바꿉니다. 말을 텍스트로 바꾸는 음성 인식 모델인 Whisper 모델입니다.
+
+시작하기 전에: **Library → Agents**(라이브러리 → 에이전트)에서 **Calls** 에이전트 패키지를 설치하세요. Calls를 설치하기 전에는 **On this device** 아래에 **Dictation**(받아쓰기)이 아예 나타나지 않습니다.
 
 1. **Library → Connections**를 여세요. **On this device** 아래에서 **Dictation**(받아쓰기)을 클릭하세요. 보이지 않으면 먼저 **… more on this device**(이 기기에 …개 더 있음)를 클릭하세요. 페이지 제목은 **Local speech model**입니다.
 2. **Local speech model** 아래의 드롭다운에서 모델을 고르세요.

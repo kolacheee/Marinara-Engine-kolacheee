@@ -2,7 +2,7 @@
 
 Uma ramificação é uma cópia de um chat até uma mensagem. Use-a para testar um caminho diferente enquanto o original fica a salvo. Este guia mostra como criar, trocar, visualizar, renomear, excluir, exportar e importar ramificações.
 
-Todas as ramificações de um chat ficam agrupadas. Na lista de chats, o chat mantém uma única linha e mostra um contador de ramificações. Quando pelo menos uma ramificação do grupo registra de qual chat veio, clique no contador para abrir a árvore; uma ramificação sem esse registro fica diretamente abaixo do chat. Se nenhuma ramificação do grupo tem o registro (ramificações antigas ou importadas), o grupo continua em uma só linha; abra as ramificações dele em **Chat Branches** (ramificações do chat). Uma ramificação criada a partir de outra ramificação fica aninhada abaixo dela, então você vê uma árvore. Cada ramificação tem um nome de exibição e a hora em que esteve ativa pela última vez, então você pode rotulá-las como "final feliz" e "final sombrio". O nome de exibição é independente do nome do chat. Um grupo de Game mantém uma só linha, porque as sessões de Game são sessões numeradas, não ramificações.
+Todas as ramificações de um chat ficam agrupadas. Na lista de chats, o chat mantém uma única linha e mostra um contador de ramificações. Quando pelo menos uma ramificação do grupo registra de qual chat veio, clique no contador para abrir a árvore; uma ramificação sem esse registro fica diretamente abaixo do chat. Se nenhuma ramificação do grupo tem o registro (ramificações antigas ou importadas), o grupo continua em uma só linha; abra as ramificações dele em **Ramificações do chat**. Uma ramificação criada a partir de outra ramificação fica aninhada abaixo dela, então você vê uma árvore. Cada ramificação tem um nome de exibição e a hora em que esteve ativa pela última vez, então você pode rotulá-las como "final feliz" e "final sombrio". O nome de exibição é independente do nome do chat. Um grupo de Game mantém uma só linha, porque as sessões de Game são sessões numeradas, não ramificações.
 
 ## Ramificar a partir daqui
 
@@ -24,7 +24,7 @@ Os resumos diários e semanais não são levados junto. Os resumos contínuos qu
 
 Se não funcionou: **Branch from here** não aparece em um chat de cena. Os chats de cena têm **Clone from here** (clonar a partir daqui) no lugar. Veja [Cenas: criando uma ramificação do roleplay](../roleplay/scenes.md).
 
-## A seção Chat Branches
+## A seção Ramificações do chat
 
 Abra **Configurações do chat** e expanda **Ramificações do chat**, abaixo de **Nome do chat**. O cabeçalho da seção mostra o número de ramificações. No computador, você pode destacá-la em uma janela própria. Veja [Configurações do chat](chat-settings.md#popping-a-section-out-into-its-own-window).
 
@@ -44,7 +44,7 @@ Botões acima da lista:
 
 O gráfico mostra onde cada ramificação se separou, algo que a lista não mostra.
 
-1. Abra **Chat Branches** e clique em **Branch graph**. Clique nele de novo para fechar o gráfico.
+1. Abra **Ramificações do chat** e clique em **Branch graph**. Clique nele de novo para fechar o gráfico.
 
 O gráfico abre em uma janela própria, que você pode mover e redimensionar. No celular, ele abre como um painel. Cada chat do grupo ganha uma linha, na mesma ordem da lista de chats. As mensagens seguem da esquerda para a direita, um ponto por mensagem.
 
@@ -59,7 +59,7 @@ O gráfico se atualiza quando você cria uma ramificação, renomeia ou exclui u
 
 ### Renomear uma ramificação
 
-1. Em **Chat Branches**, clique no botão de lápis na linha da ramificação.
+1. Em **Ramificações do chat**, clique no botão de lápis na linha da ramificação.
 2. Na caixa de diálogo **Rename Branch** (renomear ramificação), com o texto "Set a display name for this chat branch.", digite um nome novo.
 3. Clique em **Rename** (renomear).
 
@@ -67,7 +67,7 @@ Um nome vazio ou não alterado é ignorado.
 
 ### Excluir uma ramificação
 
-1. Em **Chat Branches**, clique no botão de lixeira na linha da ramificação.
+1. Em **Ramificações do chat**, clique no botão de lixeira na linha da ramificação.
 2. Na caixa de diálogo **Delete Branch** (excluir ramificação), que pergunta "Delete this branch? Messages will be lost.", clique em **Delete** (excluir).
 
 Isso remove apenas essa ramificação e as mensagens dela. As outras ramificações continuam lá.
@@ -76,7 +76,7 @@ Com duas ou mais ramificações, **Delete All Branches** (excluir todas as ramif
 
 ### Importar um arquivo como nova ramificação
 
-1. Em **Chat Branches**, clique em **Import**.
+1. Em **Ramificações do chat**, clique em **Import**.
 2. Escolha um arquivo `.jsonl` exportado do SillyTavern ou do Marinara.
 
 Marinara adiciona o arquivo como nova ramificação no grupo do chat atual, mostra "Imported N messages as a new branch" e troca para essa ramificação.
@@ -87,5 +87,5 @@ Esta seção é para quem desenvolve sobre os dados das ramificações.
 
 - Cada ramificação registra o chat de origem imediato e a mensagem em que a ramificação foi criada. Tanto o ID da mensagem de origem quanto o ID da cópia dela são mantidos, então as integrações conseguem encontrar o limite da ramificação mesmo que as mensagens copiadas recebam novos IDs.
 - Ramificar uma ramificação registra essa ramificação como a ramificação pai, não a raiz original.
-- Assim que pelo menos uma ramificação de um grupo registra a origem, clicar no contador na lista de chats abre a árvore. Uma ramificação de origem desconhecida fica diretamente abaixo do chat. Um grupo sem nenhuma origem conhecida mantém uma só linha, e as ramificações dele são acessadas por **Chat Branches**.
+- Assim que pelo menos uma ramificação de um grupo registra a origem, clicar no contador na lista de chats abre a árvore. Uma ramificação de origem desconhecida fica diretamente abaixo do chat. Um grupo sem nenhuma origem conhecida mantém uma só linha, e as ramificações dele são acessadas por **Ramificações do chat**.
 - Excluir um chat pai não muda a origem registrada dos filhos dele. Excluir o grupo inteiro exclui todos os chats do grupo.

@@ -105,7 +105,7 @@ Um chat ou um personagem pode ter uma pasta de música própria, para que cada h
 
 1. Abra o chat e depois **Configurações do chat**.
 2. Nas configurações do **Music DJ**, com o player **Custom** selecionado, abra **Apply to** (aplicar a) e escolha onde a pasta fica salva.
-3. Clique em **Choose Folder** (escolher pasta), ou cole o caminho em **Music folder on this device** (pasta de música neste dispositivo).
+3. Clique em **Escolher a pasta**, ou cole o caminho em **Music folder on this device** (pasta de música neste dispositivo).
 
 | Apply to | Quais chats usam a pasta |
 | --- | --- |
@@ -115,14 +115,14 @@ Um chat ou um personagem pode ter uma pasta de música própria, para que cada h
 
 O Music DJ usa a primeira pasta que encontra: a pasta deste chat, depois a pasta do personagem, depois a padrão. Um chat em grupo nunca usa a pasta de um personagem. A pasta de um chat ou de um personagem toca mesmo quando a fonte padrão é o Game Assets.
 
-Enquanto um chat toca a partir do Game Assets (ele não tem uma pasta própria neste dispositivo), a opção **This chat** também mostra o campo **Game Assets Music Folder** (pasta de música do Game Assets). Digite uma subpasta do Game Assets, como `music/combat`, para tocá-la só neste chat. Deixe o campo vazio para usar a pasta padrão.
+Enquanto um chat toca a partir do Game Assets (ele não tem uma pasta própria neste dispositivo), a opção **This chat** também mostra o campo **Pasta de músicas de Recursos do jogo**. Digite uma subpasta do Game Assets, como `music/combat`, para tocá-la só neste chat. Deixe o campo vazio para usar a pasta padrão.
 
 **In use:** (em uso) mostra a pasta que este chat toca e de onde ela vem: **This chat**, **From** seguido do nome do personagem, ou **Default** (padrão).
 
 - **Use default** (usar padrão) remove a pasta deste chat. O chat passa a tocar a pasta do personagem, ou a padrão.
 - **Unlink from** (desvincular de) seguido do nome do personagem remove a pasta do personagem de todos os chats.
 
-A mesma opção **Apply to** aparece quando você adiciona o Music DJ a um chat. A pasta própria de um chat fica fora das exportações de chat, das configurações de chat e dos arquivos do **Export Profile** (exportar perfil). As exportações de agentes deixam de fora a pasta padrão e as pastas de personagem. Cada caminho aponta para arquivos neste servidor, então não significa nada em outro.
+A mesma opção **Apply to** aparece quando você adiciona o Music DJ a um chat. A pasta própria de um chat fica fora das exportações de chat, das configurações de chat e dos arquivos do **Exportar perfil**. As exportações de agentes deixam de fora a pasta padrão e as pastas de personagem. Cada caminho aponta para arquivos neste servidor, então não significa nada em outro.
 
 ## Use o player de música
 
@@ -168,7 +168,7 @@ A partir daí, um personagem pode citar uma música para o Spotify, ou descrever
 
 ## Gerar músicas e efeitos sonoros
 
-Marinara também pode compor músicas instrumentais e efeitos sonoros novos, sem o Music DJ. O Game Mode e o Gacha Forge criam os dois, e o recurso **Deixas sonoras** do Roleplay cria efeitos sonoros. É necessária uma conta **Música e efeitos sonoros** da ElevenLabs, SunoAPI ou de um servidor compatível próprio. Para adicionar uma, abra **Conexões → Adicionar conta** e clique em **Música**. Veja [Adicionar uma conta de músicas e efeitos sonoros](../connections/connecting-to-a-provider.md#adding-a-music--sound-effects-account) e [Efeitos sonoros e músicas gerados](../game/game-assets.md#generated-sound-effects-and-music).
+Marinara também pode compor músicas instrumentais e efeitos sonoros novos, sem o Music DJ. O Game Mode e o Gacha Forge criam os dois, e o recurso **Deixas sonoras** do Roleplay cria efeitos sonoros. É necessária uma conta **Música e efeitos sonoros** da ElevenLabs, SunoAPI ou de um servidor compatível próprio. Para adicionar uma, abra **Biblioteca → Conexões → Nova conexão** e clique em **Música**. Veja [Adicionar uma conta de músicas e efeitos sonoros](../connections/connecting-to-a-provider.md#adding-a-music--sound-effects-account) e [Efeitos sonoros e músicas gerados](../game/game-assets.md#generated-sound-effects-and-music).
 
 ## Solução de problemas
 

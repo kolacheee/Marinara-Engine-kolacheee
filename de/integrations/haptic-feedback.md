@@ -19,7 +19,7 @@ Läuft Intiface Central nicht mit gestartetem Server, kann Marinara keine Berüh
 1. Öffne einen Conversation-, Roleplay- oder Game-Chat.
 2. Öffne **Chat-Einstellungen** und wechsle zu **Agenten**.
 3. Füge den Agenten **Haptic Feedback** hinzu. In der Liste **Agents** erscheint eine Karte **Haptic Feedback**.
-4. Schalte oben auf der Karte den Schalter **Haptic Feedback** an.
+4. Schalte oben auf der Karte den Schalter **Haptisches Feedback** an.
 
 Standardmäßig ist der Schalter aus. Ist er aus, steht in der Beschreibung „Allow this agent to send touch cues during the chat.“ Ist er an, steht dort „Touch cues are enabled for this chat.“ Bei eingeschaltetem Schalter schickt die KI beim Schreiben verdeckte Berührungsimpulse. Als Chat-Text erscheinen sie nicht. Sie gehen an jedes verbundene Gerät.
 
@@ -84,7 +84,7 @@ Löst die KI dein Gerät nie aus, prüf der Reihe nach:
 
 1. Intiface Central ist geöffnet und sein Server ist gestartet.
 2. Dein Gerät ist gekoppelt und erscheint nach **Scan for devices** in der Liste.
-3. Der Statuspunkt ist grün und der Schalter **Haptic Feedback** ist an.
+3. Der Statuspunkt ist grün und der Schalter **Haptisches Feedback** ist an.
 4. Bist du am Handy oder an einem entfernten Gerät, siehe [Von einem anderen Gerät aus nutzen](#use-it-from-another-device).
 
 Ist Intiface Central nicht verbunden oder kein Gerät angeschlossen, überspringt Marinara den Impuls stillschweigend und zeigt im Chat keinen Fehler an.

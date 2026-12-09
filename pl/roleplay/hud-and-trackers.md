@@ -6,25 +6,43 @@ Wartości pochodzą od agentów śledzących, czyli trackerów. Agent to pomocni
 
 ## Włącz pasek HUD
 
-1. Otwórz **Ustawienia czatu** (w prawym górnym rogu).
-2. Przejdź do **Agents** (agenci) i włącz **Włącz agentów**.
-3. Dodaj agentów z list pod przełącznikiem. Do podstawowego paska HUD dodaj najpierw **World State**. Po więcej dodaj **Persona Stats**, **Character Tracker** albo **Quest Tracker**.
-4. Wyślij wiadomość.
+Agenci śledzący są dostępni do pobrania, więc nowa instalacja jeszcze ich nie ma.
 
-Po odpowiedzi pojawia się tracker. Na telefonie widzisz przycisk **World State**. Na komputerze widzisz **Tracker Panel** (panel trackerów) albo okno **Trackers** (opis niżej). Tabela widgetów pokazuje, który agent zasila który widget.
+Najszybszy sposób to **Dodaj podstawowy pasek HUD**. Opcja znajduje się w pustym panelu trackerów i w **Ustawienia czatu → Agenci**, pod **Włącz agentów**. Włącza **World State** i **Character Tracker** dla czatu: miejsce, czas, pogodę i obecne postacie. Jeśli nie są jeszcze zainstalowani, Marinara pyta przed ich pobraniem. Pasek HUD uzupełni się po następnej odpowiedzi.
 
-Jeśli to nie zadziałało: gdy żaden agent śledzący nie jest włączony, pasek HUD nie pokazuje widgetów. Sprawdź, czy **Włącz agentów** jest włączone.
+Aby samodzielnie wybrać agentów:
+
+1. Pobierz agentów jeden raz: otwórz **Biblioteka → Agenci**, znajdź **World State** (oraz dowolnych potrzebnych agentów **Persona Stats**, **Character Tracker** lub **Quest Tracker**) i zainstaluj. W ustawieniach czatu przycisk **Agent Organizer** w sekcji **Agenci** otwiera to samo miejsce.
+2. Otwórz **Ustawienia czatu** (w prawym górnym rogu).
+3. Przejdź do **Agenci** i włącz **Włącz agentów**. W widoku **Szybki dostęp** przełącznik **Agenci** robi to samo.
+4. Dodaj agentów z list pod przełącznikiem. Do podstawowego paska HUD dodaj najpierw **World State**.
+5. Wyślij wiadomość.
+
+Po odpowiedzi pojawia się tracker: w panelu **Panel trackerów** albo w oknie **Trackery** (opis niżej). Tabela widgetów pokazuje, który agent zasila który widget.
+
+Aby później znaleźć przełączniki, wpisz "tracker" w polu **Znajdź ustawienie** u góry ustawień czatu albo naciśnij **Ctrl+K** (**⌘K** na komputerze Mac) w dowolnym miejscu.
+
+Jeśli to nie zadziałało: gdy żaden agent śledzący nie jest włączony, panel trackerów pokazuje "W tym czacie nie ma jeszcze trackerów." Przycisk **Skonfiguruj trackery** otwiera **Ustawienia czatu** w sekcji **Agenci**. Sprawdź, czy **Włącz agentów** jest włączone i czy dodano co najmniej jednego agenta śledzącego.
 
 ## Gdzie pojawia się pasek HUD
 
-Na telefonie trackery to ruchome przyciski **World State** i **Player & Tracker**. Dotknij jednego z nich, żeby otworzyć jego panel, a **X**, żeby go zamknąć. Gdy World State ma już szczegóły, jego przycisk pokazuje mały baner z lokalizacją, dniem, godziną, pogodą i temperaturą. Przeciągnij przyciski w dowolne miejsce. Czat zapamiętuje, gdzie je ustawisz. Ich wygląd zależy od ustawienia **Chat widget style** (styl widgetów czatu) w **Ustawienia → Wygląd → Przyciski i okna czatu**.
+Przełącznik **Panel trackerów** decyduje, gdzie pojawiają się trackery. Znajduje się w trzech miejscach w **Ustawienia czatu** i wszystkie trzy to ten sam przełącznik:
 
-Na komputerze te same trackery pojawiają się w jednym z dwóch miejsc:
+- przycisk z kostką na pasku tytułu ustawień czatu (zadokowanych lub w ruchomym oknie),
+- przełącznik **Panel trackerów** w widoku **Szybki dostęp**, obok **Agenci** i **Tłumacz**,
+- wiersz **Panel trackerów** u góry sekcji **Agenci → Sterowanie trackerami**.
 
-- **Tracker Panel**: panel boczny obok wiadomości. Domyślnie jest włączony. Włącza go i wyłącza przycisk z kostką na pasku tytułu **Ustawienia czatu**.
-- Okno **Trackers**: ruchome okno, w którym są trackery, gdy Tracker Panel jest wyłączony.
+Gdy panel trackerów jest włączony:
 
-Naraz korzystasz tylko z jednego z nich. Zobacz [Panel **Tracker Panel**](#the-tracker-panel) i [Okno Trackers](#the-trackers-window).
+- Na komputerze (i na iPadzie trzymanym poziomo) jest to panel boczny obok wiadomości. Zobacz [Panel trackerów](#the-tracker-panel).
+- Na telefonie lub tablecie trzymanym pionowo wąski pasek sceny pod górnym paskiem pokazuje, gdzie i kiedy rozgrywa się scena oraz kto jest obecny. Dotknij go, żeby otworzyć panel trackerów jako wysuwany panel. Zasłania on czat jak okno dialogowe: przeciągnij jego uchwyt w górę, żeby wypełnił ekran, a żeby go zamknąć, dotknij obszaru poza nim, naciśnij **Esc** albo dotknij **X**.
+
+Gdy panel trackerów jest wyłączony:
+
+- Na komputerze trackery znajdują się w ruchomym oknie **Trackery**. Zobacz [Okno Trackers](#the-trackers-window).
+- Na telefonie trackery to ruchome przyciski **Stan świata** i **Gracz i tracker**. Dotknij jednego z nich, żeby otworzyć jego panel, a **X**, żeby go zamknąć. Gdy World State ma już szczegóły, jego przycisk pokazuje mały baner z lokalizacją, dniem, godziną, pogodą i temperaturą. Przeciągnij przyciski w dowolne miejsce. Czat zapamiętuje, gdzie je ustawisz. Ich wygląd zależy od ustawienia **Styl widgetów czatu** w **Ustawienia → Wygląd → Przyciski i okna czatu**.
+
+Wartość, której żaden tracker jeszcze nie uzupełnił, pokazuje **Jeszcze nie ustawiono**. Kliknij ją, żeby wpisać własną.
 
 ## Widgety paska HUD
 
@@ -40,7 +58,7 @@ Naraz korzystasz tylko z jednego z nich. Zobacz [Panel **Tracker Panel**](#the-t
 
 Widget **Inventory** pochodzi od agenta **Persona Stats**, więc włącz tego agenta, żeby mieć oba. **Inventory Tracker** działa osobno. Trzyma wpisy w trzech grupach – **Currencies** (waluty), **Equipped** (założone) i **Inventory** (ekwipunek) – i nigdy nie pokazuje założonego wyposażenia dwa razy.
 
-Każdy wpis to mała pigułka. Liczba sztuk pojawia się jako `×4` tylko wtedy, gdy przekracza jeden. Aby zmienić liczbę sztuk, która wynosi jeden, włącz tryb dodawania albo tryb blokady: oba pokazują pole liczby przy każdym wpisie. Tryb dodawania włącza opcja **Dodaj** w menu **Edytuj trackery** w nagłówku Tracker Panel. [Tryb blokady](#lock-mode) opisuje sekcja niżej.
+Każdy wpis to mała pigułka. Liczba sztuk pojawia się jako `×4` tylko wtedy, gdy przekracza jeden. Aby zmienić liczbę sztuk, która wynosi jeden, włącz tryb dodawania albo tryb blokady: oba pokazują pole liczby przy każdym wpisie. Tryb dodawania włącza opcja **Dodaj** w menu **Edytuj trackery** w nagłówku panelu trackerów albo **Edytuj trackery** (ołówek) przy ekwipunku w oknie Trackery. [Tryb blokady](#lock-mode) opisuje sekcja niżej.
 
 **Present Characters** pokazuje maksymalnie trzy emoji postaci i licznik "+N". **Inventory** i **Custom Tracker** pokazują swoje wpisy pojedynczo.
 
@@ -48,7 +66,7 @@ Każdy wpis to mała pigułka. Liczba sztuk pojawia się jako `×4` tylko wtedy,
 
 Każde pole można edytować, więc wartość źle ustawioną przez AI da się poprawić. Zmiana zapisuje się od razu. Kolejna odpowiedź wychodzi od poprawionej wartości, także wtedy, gdy ponownie generujesz poprawioną odpowiedź albo tworzysz jej nowy swipe.
 
-1. Otwórz tracker: na telefonie dotknij jego przycisku, a na komputerze otwórz jego sekcję w Tracker Panel albo w oknie Trackers.
+1. Otwórz tracker: na telefonie dotknij jego przycisku, a na komputerze otwórz jego sekcję w panelu trackerów albo w oknie Trackers.
 2. Kliknij wartość i wpisz nową.
 
 - **World State**: pola **Location**, **Date**, **Time**, **Weather**, **Temperature** oraz własne pola świata.
@@ -77,7 +95,7 @@ Gdy ktoś, kogo tracker zapisywał jako postać poboczną, dostaje własną kart
 
 Aby zaktualizować tracker od razu, bez czekania na kolejną wiadomość, kliknij przycisk z okrągłą strzałką w jego wnętrzu. Uruchamia on ponownie tylko ten tracker dla ostatniej tury. Podpowiedź wymienia nazwę trackera, na przykład **Re-run world state tracker only**.
 
-Aby tracker uruchamiał się tylko na twoje żądanie, otwórz **Ustawienia czatu → Agents → Trackers Control** (ustawienia czatu, agenci, sterowanie trackerami) i włącz ten tracker w sekcji **Individual tracker schedule** (harmonogram poszczególnych trackerów). Ręczny tracker nie uruchamia się po każdej odpowiedzi. Czat, w którym był włączony dawny przełącznik **Manual Trackers**, pokazuje tam wszystkie trackery jako włączone.
+Aby tracker uruchamiał się tylko na twoje żądanie, otwórz **Ustawienia czatu → Agenci → Sterowanie trackerami** i włącz ten tracker w sekcji **Indywidualny harmonogram trackera**. Ręczny tracker nie uruchamia się po każdej odpowiedzi. Czat, w którym był włączony dawny przełącznik **Manual Trackers**, pokazuje tam wszystkie trackery jako włączone.
 
 Gdy przynajmniej jeden tracker działa ręcznie, pojawia się przycisk odświeżania: na telefonie w rzędzie HUD, a na komputerze obok tytułu okna Trackers. Kliknij go, żeby uruchomić ręczne trackery dla bieżącej tury.
 
@@ -87,29 +105,31 @@ W **Agent activity** (aktywność agentów) uruchomisz ponownie wszystkie tracke
 
 ## Okno Trackers
 
-Na komputerze trackery korzystają z okna **Trackers**, gdy Tracker Panel jest wyłączony. Jeśli obok wiadomości jest miejsce, okno otwiera się po lewej stronie. W przeciwnym razie zaczyna jako mały przycisk **Trackers** w lewym górnym rogu czatu. Kliknij przycisk, żeby otworzyć okno. Czat z zapisanym układem zachowuje twoje rozmieszczenie.
+Na komputerze trackery korzystają z okna **Trackery**, gdy panel trackerów jest wyłączony. Jeśli obok wiadomości jest miejsce, okno otwiera się po lewej stronie. W przeciwnym razie zaczyna jako mały przycisk **Trackery** w lewym górnym rogu czatu. Kliknij przycisk, żeby otworzyć okno. Czat z zapisanym układem zachowuje twoje rozmieszczenie.
 
-Okno przesuwasz za pasek tytułu, a jego rozmiar zmieniasz za krawędzie. W prawym górnym rogu ma przyciski:
+Okno przesuwasz za pasek tytułu, a jego rozmiar zmieniasz za krawędzie. Na pasku tytułu ma przyciski **⋯** i **Zamknij**. **⋯** otwiera menu z opcjami:
 
-- **Pin** (przypięcie): utrzymuje okno otwarte po kliknięciu w innym miejscu. Okno jest początkowo przypięte.
-- **Lock** (blokada): blokuje przesuwanie i zmianę rozmiaru okna oraz unieruchamia jego przycisk. Przycisk nadal otwiera okno.
-- **Close** (zamknięcie): zwija okno do ruchomego przycisku **Trackers**.
+- **Przypnij okno**: utrzymuje okno otwarte po kliknięciu w innym miejscu. Okno jest początkowo przypięte.
+- **Zablokuj okno**: blokuje przesuwanie i zmianę rozmiaru okna oraz unieruchamia jego przycisk. Przycisk nadal otwiera okno.
+- **Zadokuj po lewej** i **Zadokuj po prawej**: zobacz [Dokowanie okien obok czatu](../chats/chat-settings.md#docking-windows-beside-the-chat).
+
+**Zamknij** zwija okno do ruchomego przycisku **Trackery**.
 
 **Resetuj widok** w ustawieniach czatu usuwa zapisane rozmieszczenie i wybiera początkowe okno lub przycisk zależnie od dostępnego miejsca.
 
-Każdy tracker ma własną zwijaną sekcję. Kliknij jej nagłówek, żeby zwinąć ją do małego podglądu, i kliknij ponownie, żeby ją otworzyć. Marinara zapamiętuje, które sekcje są zwinięte.
+Każdy tracker ma własną zwijaną sekcję. Kliknij jej nagłówek, żeby zwinąć ją do małego podglądu, i kliknij ponownie, żeby ją otworzyć. Marinara zapamiętuje, które sekcje są zwinięte. Nagłówek sekcji zawiera nazwę trackera i jego własne przyciski: ponownego uruchomienia, blokady oraz, dla **Obecne postacie** i **Inventory Tracker**, **Edytuj trackery** (ołówek). W osobnym oknie trackera na komputerze lub iPadzie trzymanym poziomo są one wierszami w menu **⋯**, każdy z własną nazwą. **Edytuj trackery** pokazuje przyciski dodawania i usuwania, a w ekwipunku pola **Opis** i **Miejsce** każdego wpisu; kliknij **Gotowe**, żeby je ponownie ukryć.
 
-Aby dać jednemu trackerowi własne okno, kliknij przycisk wydzielania obok jego strzałki albo przeciągnij jego tytuł poza okno Trackers. Nowe okno nie jest początkowo przypięte. Przypnij je, żeby pozostało otwarte. **X** zwija je do małego przycisku z ikoną trackera. **World State** zwija się natomiast do banera z tą samą lokalizacją, datą, godziną, pogodą i temperaturą co na telefonie, więc możesz przeciągnąć go w dowolne miejsce, na przykład na środek górnej krawędzi czatu. Najedź wskaźnikiem na ikonę na banerze, żeby zobaczyć jej wartość. Aby przywrócić tracker, kliknij **Put back in Trackers** (zakrzywiona strzałka tuż po lewej od **X**) albo przeciągnij go na okno Trackers. Każdy czat zapamiętuje, które trackery są wydzielone i gdzie leżą.
+Aby dać jednemu trackerowi własne okno, kliknij przycisk wydzielania obok jego strzałki albo przeciągnij jego tytuł poza okno Trackery. Nowe okno nie jest początkowo przypięte. Przypnij je, żeby pozostało otwarte. Jego menu **⋯** zawiera przyciski trackera (w tym [tryb blokady](#lock-mode)), **Otwórz w State Editor**, **Przywróć do trackerów**, opcje dokowania, **Przypnij okno** i **Zablokuj okno**. **X** zwija je do małego przycisku z ikoną trackera. **Stan świata** zwija się natomiast do banera z tą samą lokalizacją, datą, godziną, pogodą i temperaturą co na telefonie, więc możesz przeciągnąć go w dowolne miejsce, na przykład na środek górnej krawędzi czatu. Najedź wskaźnikiem na ikonę na banerze, żeby zobaczyć jej wartość. Aby przywrócić tracker, kliknij **⋯**, a potem **Przywróć do trackerów**, albo przeciągnij go na okno Trackery. Własne okno trackera ma taką wysokość jak tracker i rośnie lub maleje razem z nim, dopóki samodzielnie nie zmienisz rozmiaru okna. Im szersze okno trackera lub zadokowana kolumna, tym większy tekst i ikony. Każdy czat zapamiętuje, które trackery są wydzielone i gdzie leżą. Gdy wszystkie trackery są wydzielone, okno Trackery o tym informuje.
 
-## Panel **Tracker Panel**
+## Panel trackerów
 
-**Tracker Panel** to większy panel boczny z tymi samymi danymi. Pokazuje też portrety i myśli postaci.
+**Panel trackerów** to większy panel boczny z tymi samymi danymi. Pokazuje też portrety i myśli postaci.
 
 1. Otwórz **Ustawienia czatu**.
-2. Kliknij przycisk **Tracker Panel** (kostka) na jego pasku tytułu, obok przypięcia i kłódki. Przycisk pozostaje wyróżniony, dopóki panel jest włączony.
+2. Kliknij przycisk **Panel trackerów** (kostka) na jego pasku tytułu albo włącz przełącznik **Panel trackerów** w widoku **Szybki dostęp**. Kostka pozostaje wyróżniona, dopóki panel jest włączony.
 3. Kliknij go ponownie, żeby ukryć panel. Na komputerze trackery pojawią się wtedy w oknie Trackers.
 
-Na komputerze panel dokuje się po lewej lub prawej stronie czatu i mieści się obok wiadomości, maksymalnie do szerokości ustawionej w **Desktop size** (rozmiar na komputerze). W nagłówku są przyciski **Edytuj trackery** (ołówek), **Opcje wyświetlania** (suwaki) i **Zamknij panel trackerów** (**X**). Zamknięty panel zwija się do zakładki **Trackery** przy tej samej krawędzi; kliknij zakładkę, żeby otworzyć go ponownie. Gdy okno jest za wąskie na jedno i drugie, na przykład przy otwartym pasku bocznym, wiadomości i pole wiadomości nieco się zwężają. Gdy panel staje się bardzo wąski, zmienia się w wąską kolumnę kafelków: miejsce, czas i pogodę w scenie, portret każdej postaci z jej nastrojem oraz aktywność agentów. Kliknij kafelek, żeby poszerzyć panel nad czatem i otworzyć go na danym trackerze; kliknij poza panelem albo naciśnij **Esc**, żeby znów go zwęzić. **Edytuj trackery** też poszerza panel, dopóki nie klikniesz **Gotowe**. Na telefonie lub tablecie włączenie panelu dodaje przycisk Tracker Panel, który można przeciągać. Dotknij go, żeby otworzyć panel, i dotknij ponownie, żeby go zamknąć. Gdy panel lub inny ekran zasłania czat, ruchome przyciski czatu są ukryte i wracają potem na te same miejsca.
+Na komputerze panel dokuje się po lewej lub prawej stronie czatu i mieści się obok wiadomości, maksymalnie do szerokości ustawionej w **Rozmiar na komputerze**. W nagłówku są przyciski **Edytuj trackery** (ołówek), **Opcje wyświetlania** (suwaki) i **Zamknij panel trackerów** (**X**). Zamknięty panel zwija się do zakładki **Panel trackerów** przy tej samej krawędzi; kliknij zakładkę, żeby otworzyć go ponownie. Gdy okno jest za wąskie na jedno i drugie, na przykład przy otwartym pasku bocznym, wiadomości i pole wiadomości nieco się zwężają. Na iPadzie trzymanym poziomo nie ma miejsca obok wiadomości, więc panel otwiera się nad krawędzią czatu, zachowując czytelną szerokość; zamyka go **X** albo zakładka przy krawędzi. Na komputerze, gdy panel staje się bardzo wąski, zmienia się w wąską kolumnę kafelków: miejsce, czas i pogodę w scenie, portret każdej postaci z jej nastrojem oraz aktywność agentów. Kliknij kafelek, żeby poszerzyć panel nad czatem i otworzyć go na danym trackerze; kliknij poza panelem albo naciśnij **Esc**, żeby znów go zwęzić. **Edytuj trackery** też poszerza panel, dopóki nie klikniesz **Gotowe**. Na telefonie lub tablecie trzymanym pionowo włączenie panelu dodaje pasek sceny pod górnym paskiem. Dotknij go, żeby otworzyć panel, i dotknij ponownie, żeby go zamknąć. Gdy panel lub inny ekran zasłania czat, ruchome przyciski czatu są ukryte i wracają potem na te same miejsca.
 
 ### Opcje wyświetlania
 
@@ -130,7 +150,7 @@ Kliknij **Edytuj trackery** (ołówek) w nagłówku panelu. Nagłówek zmienia s
 - **Dodaj**: w sekcji World pojawia się **Add world field** (dodanie pola świata), a na karcie każdej obecnej postaci – **Add custom field** (dodanie własnego pola). Nazwy pól pozostają widoczne w trybie normalnym.
 - **Usuń**: usuń własne pola świata lub postaci. Usunięcie pola usuwa też jego blokady.
 - **Zablokuj**: własne pola blokują się tak samo jak wbudowane.
-- **Ukryj**: wybierz **Mood**, **Look**, **Outfit** albo **Thoughts** na karcie postaci. Ukryte pole znika z Tracker Panel i z paska HUD, zostaje wyczyszczone i pozostaje zablokowane, więc agenci go nie uzupełniają. Wybierz **Ukryj** ponownie, żeby pokazać je jako puste pole. Żeby tracker przestał wypełniać dane pole dla wszystkich postaci we wszystkich czatach, wyłącz je w sekcji **Pola postaci** w ustawieniach agenta [Character Tracker](../agents/built-in-agents.md#character-tracker).
+- **Ukryj**: wybierz **Nastrój**, **Wygląd**, **Strój** albo **Myśli** na karcie postaci. Ukryte pole znika z panelu trackerów i z paska HUD, zostaje wyczyszczone i pozostaje zablokowane, więc agenci go nie uzupełniają. Wybierz **Ukryj** ponownie, żeby pokazać je jako puste pole. Żeby tracker przestał wypełniać dane pole dla wszystkich postaci we wszystkich czatach, wyłącz je w sekcji **Pola postaci** w ustawieniach agenta [Character Tracker](../agents/built-in-agents.md#character-tracker).
 
 Agenci aktualizują wartości twoich własnych pól. Nigdy nie usuwają utworzonych przez ciebie pól.
 
@@ -140,14 +160,14 @@ Duża karta tworzy portret, gdy Character Tracker ma połączenie obrazów. Na m
 
 Włącz **Przepisuj prompty portretów przez AI** w Character Tracker, aby model Illustratora połączył **Wygląd**, **Nastrój** i górną część **Strój** w jeden prompt portretu. Instrukcje można poprawić w polu promptu.
 
-### Ustawienia Tracker Panel
+### Ustawienia panelu trackerów
 
-Otwórz **Ustawienia → Roleplay** i znajdź sekcję **Tracker Panel**.
+Otwórz **Ustawienia → Roleplay** i znajdź sekcję **Panel trackerów**.
 
 | Ustawienie | Co robi |
 | --- | --- |
-| **Tracker Panel** | Przełącznik włączający i wyłączający panel, ten sam, którym steruje kostka. Domyślnie włączony. Po włączeniu etykieta brzmi "Shown in the Roleplay HUD". |
-| **Dock Tracker Panel to edge** (zadokowanie Tracker Panel przy krawędzi) | Umieszcza panel przy krawędzi ekranu i odsuwa od niego pobliskie kontrolki czatu. |
+| **Panel trackerów** | Przełącznik włączający i wyłączający panel, ten sam, którym steruje kostka. Domyślnie włączony. Po włączeniu etykieta brzmi "Panel statystyk, stroju i lokalizacji obok czatów w trybie Roleplay". |
+| **Przypnij panel trackerów do krawędzi** | Umieszcza panel przy krawędzi ekranu i odsuwa od niego pobliskie kontrolki czatu. |
 | **Use expression sprites for tracker portraits** (sprite'y wyrazów twarzy jako portrety trackerów) | Używa aktualnego sprite'a wyrazu twarzy postaci zamiast zwykłego awatara, o ile taki istnieje. Zobacz [Sprite'y postaci](../characters/sprites.md). |
 | **Panel background** (tło panelu) | Kolor lub gradient panelu. |
 | **Desktop size** | Szerokość panelu: **Compact**, **Standard** albo **Expanded**. |
@@ -162,7 +182,7 @@ Otwórz **Ustawienia → Roleplay** i znajdź sekcję **Tracker Panel**.
 
 Możesz go otworzyć z każdego z tych miejsc:
 
-- **Opcje wyświetlania** (suwaki) w nagłówku Tracker Panel, a potem **Edytuj surowe dane trackerów**.
+- **Opcje wyświetlania** (suwaki) w nagłówku panelu trackerów, a potem **Edytuj surowe dane trackerów**.
 - Przycisk **{ }** na pasku tytułu okna **Trackers** albo wydzielonego trackera.
 - Na telefonie przycisk **{ }** w panelach **World State** i **Player & Tracker**.
 - Link **Open in State Editor** pod nagłówkiem **Tracker Data** w **Agent Suite**.

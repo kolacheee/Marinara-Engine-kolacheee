@@ -19,7 +19,7 @@ Marinara Engine 不直接和设备通信，而是把命令发给一个免费的�
 1. 打开一个 Conversation、Roleplay 或 Game 聊天。
 2. 打开 **Chat settings**(聊天设置)，进入 **Agents**(智能体)。
 3. 添加 **Haptic Feedback** 智能体。**Agents** 列表里会出现一张 **Haptic Feedback** 卡片。
-4. 开启卡片顶部的 **Haptic Feedback** 开关。
+4. 开启卡片顶部的 **触觉反馈** 开关。
 
 这个开关默认是关的。关闭时，说明文字显示“Allow this agent to send touch cues during the chat.”开启时则变成“Touch cues are enabled for this chat.”开关开启后，AI 会在写回复的同时发出隐藏的触碰指令。这些指令不会以文字形式出现在聊天里，而是发给每一台已连接的设备。
 
@@ -50,7 +50,7 @@ ws://127.0.0.1:12345
 
 `127.0.0.1` 的意思是本机。输入框留空时，Marinara 会用服务器默认值，这个默认值可以用 `.env` 里的 `INTIFACE_URL` 环境变量修改。见[服务器配置参考](../CONFIGURATION.md)。Marinara 会把地址随聊天一起保存，同时也记在这个浏览器里，所以你在这里打开的其他聊天一开始就会用它。
 
-这个地址只保存在这个 Marinara 安装实例里。聊天导出、导出的聊天方案和 **Export Profile**(导出档案) 文件都不包含它，导入其中任何一种也绝不会设置它。把聊天挪到另一个安装实例后，要重新填写。
+这个地址只保存在这个 Marinara 安装实例里。聊天导出、导出的聊天方案和 **导出档案** 文件都不包含它，导入其中任何一种也绝不会设置它。把聊天挪到另一个安装实例后，要重新填写。
 
 如果 Marinara 跑在 Docker 里，或者在另一台设备的浏览器里打开它，`127.0.0.1` 就连不到 Intiface Central 了。这时要填运行 Intiface Central 那台电脑的地址，把数字换成它的真实地址：
 
@@ -84,7 +84,7 @@ ws://192.168.1.50:12345
 
 1. Intiface Central 已打开，服务器已启动。
 2. 点击 **Scan for devices** 之后，设备已配对并出现在列表里。
-3. 状态圆点是绿色的，并且 **Haptic Feedback** 开关处于开启状态。
+3. 状态圆点是绿色的，并且 **触觉反馈** 开关处于开启状态。
 4. 如果用的是手机或远程设备，见[在另一台设备上使用](#use-it-from-another-device)。
 
 Intiface Central 未连接、或者没有设备接入时，Marinara 会悄悄跳过这条指令，聊天里不会出现任何报错。

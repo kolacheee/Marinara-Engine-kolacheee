@@ -55,7 +55,7 @@ En un chat de Roleplay o Conversation, el selector también puede ofrecer **Crea
 
 ## Jugar como un personaje
 
-Para usar una tarjeta de personaje como tu identidad, activa **Show characters in Persona pickers** (Mostrar personajes en los selectores de persona) en **Settings → Chatting → Message Box** (Configuración → Chateando → Cuadro de mensaje). Los selectores muestran entonces un grupo **Play as a character** (Jugar como un personaje) que enumera tus personajes.
+Para usar una tarjeta de personaje como tu identidad, activa **Show characters in Persona pickers** (Mostrar personajes en los selectores de persona) en **Configuración → Chateando → Cuadro de mensaje**. Los selectores muestran entonces un grupo **Play as a character** (Jugar como un personaje) que enumera tus personajes.
 
 ## Guías relacionadas
 

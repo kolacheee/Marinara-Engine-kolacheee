@@ -3,8 +3,8 @@
 सर्वर के कुछ व्यवहार वैकल्पिक हैं। **डिलीट किए गए चैट संदेश वापस लाएँ** को छोड़कर हर स्विच शुरू में बंद है; यह स्विच शुरू में चालू है ताकि डिलीट किया गया संदेश **वापस लें** से वापस लाया जा सके। ये **सेटिंग्स** में अलग-अलग जगहों पर हैं:
 
 - **Stable lorebook picks**, **Lorebook activation stats** और **Vectors on for new lorebooks** (नई लोरबुक में वेक्टर चालू रखें): **Settings → Advanced → Lorebooks**।
-- **Retry failed provider calls**: **Settings → Advanced → Timeouts & Retries**।
-- **Recover deleted chat messages**: **Settings → Data → Backup & Restore**।
+- **Retry failed provider calls**: **सेटिंग्स → एडवांस्ड → टाइमआउट और दोबारा कोशिश**।
+- **Recover deleted chat messages**: **सेटिंग्स → डेटा → बैकअप और रीस्टोर**।
 
 क्लासिक लेआउट में स्विच के नाम से Settings में खोजें।
 

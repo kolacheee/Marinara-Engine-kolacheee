@@ -22,13 +22,13 @@ Clique em um cartão para abrir o personagem. O botão **Chat** dele inicia um c
 
 ### Janelas muito largas: o painel lateral
 
-Quando a própria página é muito larga (cerca de 2560 pixels ou mais com a barra lateral aberta, como em um monitor ultrawide), Personagens, Personas, Lorebooks e Presets mostram um **painel lateral** ao lado da lista, e a lista e o painel preenchem a página juntos. Janelas mais estreitas, incluindo as de 1920 e 1440 pixels, não mudam.
+Quando a própria página é muito larga (cerca de 2560 pixels ou mais com a barra lateral aberta, como em um monitor ultrawide), Personagens, Personas, Lorebooks e Presets mostram um **painel lateral** ao lado da lista, e a lista e o painel preenchem a página juntos. Janelas mais estreitas, incluindo as de 1920 e 1440 pixels, não mudam. As páginas sem painel lateral (os editores, Conexões, Configurações de chat, Scripts de regex, a página da Professor Mari e os chats de Conversation) ficam centralizadas com uma largura de cerca de 1300 pixels, em vez de se estenderem pela tela.
 
-- **Clique** em um cartão ou linha para mostrar o item no painel. **Clique duas vezes** nele, ou pressione <kbd>Enter</kbd> no que já está sendo mostrado, para abri-lo como página inteira. As teclas de seta vão para o próximo cartão ou linha e mostram o item no painel.
+- Um **clique** abre um cartão ou linha como página inteira, como em qualquer outra tela. O painel mostra o cartão ou linha sobre o qual o ponteiro do mouse está, ou aquele ao qual você chega com <kbd>Tab</kbd> ou as teclas de seta; <kbd>Enter</kbd> abre o item.
 - Para um personagem, o painel mostra a imagem, a descrição, a primeira mensagem, seus chats com ele, os lorebooks dele e o orçamento de tokens por campo, com **Chat**, **Editar** e **Abrir ao lado**. Uma persona mostra o mesmo tipo de informação e os chats em que você a interpreta.
 - Para um lorebook, ele mostra as entradas em uma tabela (palavras-chave, tokens e quando cada uma é ativada); clique em uma entrada para lê-la. Para um preset, ele mostra os detalhes e os chats que o usam. Os dois têm **Abrir editor** e **Abrir ao lado**.
 - **Abrir ao lado** abre o item no segundo lado da visualização dividida, e a lista fica no primeiro. Na visualização dividida, cada lado é mais estreito, então o painel deixa de aparecer ali.
-- **Ocultar painel**, na linha do título do painel, o esconde nesse tipo de página (Personagens, Lorebooks…), em todos os dispositivos; os cliques voltam a abrir os itens diretamente. **Mostrar painel**, ao lado do título da página, o traz de volta.
+- **Ocultar painel**, na linha do título do painel, o esconde nesse tipo de página (Personagens, Lorebooks…), em todos os dispositivos. **Mostrar painel**, ao lado do título da página, o traz de volta.
 
 ### Ações de um cartão
 
@@ -128,6 +128,20 @@ Em uma tela sensível ao toque, mantenha uma linha pressionada para pegá-la e d
 Para mover vários de uma vez, segure uma linha e toque em outras linhas com um segundo dedo para levá-las junto como uma pilha. Depois, solte a pilha sobre uma pasta.
 
 Para excluir uma pasta, passe o mouse sobre ela e clique no botão de lixeira dela. Uma pasta com personagens pede confirmação: **Delete "name"? Its N characters will stay in the library and move out of the folder.** Uma pasta vazia é removida na hora. Excluir uma pasta nunca exclui os personagens que estão dentro dela.
+
+## Pastas dentro de pastas
+
+Uma pasta pode conter outras pastas, até seis níveis de profundidade. Por exemplo, uma pasta **Fantasia** pode conter uma pasta para cada série. As pastas se aninham da mesma forma nas páginas Personagens, Personas, Lorebooks, Presets, Scripts de regex e Configurações de chat, em **Conexões**, na lista de chats e nos painéis clássicos.
+
+- Para criar uma pasta dentro de outra, abra o menu **⋯** da pasta (ou clique nela com o botão direito) e escolha **Nova subpasta**, depois digite um nome. Nos painéis clássicos, passe o ponteiro sobre a pasta e clique em **Nova subpasta**.
+- Para colocar uma pasta dentro de outra, arraste-a para essa pasta (o nome dela, ou o centro da imagem nas páginas Personagens e Personas). Em uma tela sensível ao toque, mantenha a pasta pressionada primeiro. Ou escolha **Mover pasta** no menu **⋯** dela e escolha o destino. **Nível superior** a tira de todas as pastas.
+- Para tirar uma pasta de dentro de outra, arraste-a para a linha de voltar da pasta em que ela está, o que a move um nível acima, ou para algo que não esteja em uma pasta, o que a move para o nível superior. Nos painéis clássicos, solte-a acima ou abaixo de uma pasta para colocá-la ao lado dessa pasta, no mesmo nível.
+
+Nas páginas Personagens e Personas, abrir uma pasta mostra as pastas dentro dela acima dos cards, e a linha de voltar sobe uma pasta por vez. Nas páginas de lista, uma pasta dentro de outra fica abaixo dela, com recuo, e fechar uma pasta oculta as pastas dentro dela. O número ao lado de uma pasta conta o que ela e suas subpastas contêm. Uma busca mostra cada pasta com uma correspondência, no nível dela. Os seletores, como os de presets e lorebooks em **Configurações do chat**, também mostram as subpastas abaixo da pasta que as contém.
+
+Excluir uma pasta que fica dentro de outra move o conteúdo dela, incluindo as subpastas, para a pasta acima. Excluir uma pasta do nível superior move suas subpastas para o nível superior.
+
+Uma pasta não pode ficar dentro de si mesma ou de uma de suas próprias subpastas, nem passar de seis níveis de profundidade. Marinara explica o motivo quando você tenta.
 
 ## Usar uma pasta como equipe de chat em grupo
 

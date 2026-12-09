@@ -12,16 +12,14 @@
 | Android 应用 | 更新 APK，然后点击 **Install / Start Marinara**。见 [Android (Termux)](#android-termux)。 |
 | iPhone 或 iPad | 更新运行服务器的设备。见 [iPhone 和 iPad](#iphone-and-ipad)。 |
 
-<a id="back-up-first"></a>
-
 ## 先做备份
 
 跨版本大幅升级之前先做一次备份；只要之后可能退回旧版本，就一定要先备份。
 
 1. 打开 **Settings**(设置)。
 2. 切换到 **Data**(数据) 选项卡。
-3. 找到 **Backup & Restore**(备份与恢复) 一节。
-4. 点击 **Download Backup**(下载备份)。
+3. 找到 **备份与恢复** 一节。
+4. 点击 **下载备份**。
 5. 把 `.zip` 文件保存到安全的位置。
 
 处理过程中按钮会显示 **Creating backup…**。完成后，浏览器会保存一个包含数据的 `.zip` 压缩包。恢复方法见[备份与恢复 Marinara](data/backup-and-restore.md)。
@@ -43,8 +41,6 @@
 
 如果启动脚本提示 Node.js 版本太旧，先安装 Node.js 24 LTS(Long Term Support，即推荐使用的长期支持稳定版)，再重新启动 Marinara。也可以从 GitHub Releases 页面下载最新的安装程序来运行。
 
-<a id="macos-and-linux"></a>
-
 ### macOS 和 Linux
 
 1. 关闭 Marinara Engine。
@@ -55,8 +51,6 @@
 ```
 
 启动脚本会拉取最新代码，重新安装有变动的依赖，重新构建并启动新版本。只跳过这一次用 `./start.sh --skip-update`；想关闭自动更新，在 `.env` 里设置 `AUTO_UPDATE_ENABLED=false`。如果 Node.js 版本太旧，先安装 Node.js 24 LTS，再重新运行启动脚本。
-
-<a id="docker-or-podman"></a>
 
 ### Docker 或 Podman
 
@@ -84,8 +78,6 @@ cd Marinara-Engine
 
 如果用的是 Android 应用（APK），请[下载最新 APK](https://github.com/Pasta-Devs/Marinara-Engine/releases/latest/download/marinara-engine-android.apk) 并打开它，让 Android 更新应用。然后打开 Marinara Engine，点击 **Install / Start Marinara** 来更新并启动 Termux 副本。更新绝不会要求你提供签名凭据或任何密钥。
 
-<a id="iphone-and-ipad"></a>
-
 ### iPhone 和 iPad
 
 这些设备不运行服务器。主屏幕上的图标是 PWA，也就是保存到主屏幕、能像应用一样打开的网站。
@@ -94,8 +86,6 @@ cd Marinara-Engine
 2. 重新加载主屏幕应用或 Safari 选项卡。
 
 如果 Safari 一直显示旧版本，就重装 PWA。见[清除并重装 PWA](installation/ios-pwa.md#clearing-and-reinstalling-the-pwa)。
-
-<a id="manual-update-git-copy-no-launcher"></a>
 
 ### 手动更新（git 副本，不用启动脚本）
 
@@ -140,17 +130,17 @@ Marinara 可以向 GitHub 检查有没有新版本。部分安装方式还能直
 
 ### 选择发布通道
 
-**Release Channel**(发布通道) 决定你跟踪哪一类构建。
+**发行通道** 决定你跟踪哪一类构建。
 
 - **Latest Stable**：打了 `vX.Y.Z` 标签的正式发布版本，一般选这个。
 - **Staging/UAT**：预发布的测试版构建，可能还没做完。选中它会出现警告“Staging builds are pre-release tester builds. Back up your app data before applying them.”
 - **ui/kolacheee (UI overhaul playtest):**(ui/kolacheee，界面改版试玩) 面向试玩者、采用新版布局的 `ui/kolacheee` 分支。它跟随 staging。先备份应用数据：一旦它升级了数据，**Latest Stable** 可能要等到下次发布后才能读取。Git 安装（Windows、macOS、Linux 和 Termux）可以在这里切换到它。Docker 没有对应的镜像，所以容器里这个通道只会显示一条提示。
 
-在服务器所在电脑的浏览器里选中另一个通道时，更新按钮会变成 **Switch to** 加通道名。即使普通的应用内更新已经关闭，它照样能用，运行期间显示 **Switching…**。远程设备只有满足下面 **Apply Update**(应用更新) 的条件，才能这样切换。
+在服务器所在电脑的浏览器里选中另一个通道时，更新按钮会变成 **Switch to** 加通道名。即使普通的应用内更新已经关闭，它照样能用，运行期间显示 **Switching…**。远程设备只有满足下面 **应用更新** 的条件，才能这样切换。
 
 ### Check for Updates
 
-点击 **Check for Updates**(检查更新)。检查期间按钮显示 **Checking…**。按钮下方会显示你的 **Release** 版本号、**Build** 提交码，已知时还会显示 **Branch**。
+点击 **检查更新**。检查期间按钮显示 **Checking…**。按钮下方会显示你的 **Release** 版本号、**Build** 提交码，已知时还会显示 **Branch**。
 
 - 已经是最新版时，会出现一行绿色提示，写着“You're on the latest”和当前版本号。
 - 有新版本时，会出现一张卡片，写着“vX.Y.Z available”，并带一个 **Release notes** 链接。
@@ -162,7 +152,7 @@ Marinara 可以向 GitHub 检查有没有新版本。部分安装方式还能直
 
 ### Apply Update
 
-**Apply Update** 在浏览器里更新 git 副本。只有以下条件全部满足时，它才会出现：
+**应用更新** 在浏览器里更新 git 副本。只有以下条件全部满足时，它才会出现：
 
 - 这是一个 git 副本。容器和其他安装方式没法这样应用更新。
 - 分支是 `main`、`master` 或 `staging`，或者是处于分离（detached）状态的仓库。其他任何分支上的副本都算作开发用的仓库，Marinara 会拒绝更新。
@@ -182,9 +172,9 @@ Marinara 可以向 GitHub 检查有没有新版本。部分安装方式还能直
 - 服务器的 `.env` 里设置了 `ADMIN_SECRET`。这是用于高风险操作的第二个密码。
 - 在你的设备上，把同一个密钥保存到 **Settings → Advanced → Security**(设置 → 高级 → 安全)。
 
-点击 **Apply Update**。服务器拉取代码、重新安装、重新构建并关闭期间，按钮显示 **Updating…**。接着会看到“Update applied successfully. Please relaunch the app to use the new version.”再次启动 Marinara 就完成了。
+点击 **应用更新**。服务器拉取代码、重新安装、重新构建并关闭期间，按钮显示 **Updating…**。接着会看到“Update applied successfully. Please relaunch the app to use the new version.”再次启动 Marinara 就完成了。
 
-如果没有成功：**Apply Update** 不出现时，Marinara 会说明原因。
+如果没有成功：**应用更新** 不出现时，Marinara 会说明原因。
 
 - 容器安装会显示镜像标签，以及要在主机上运行的 `docker compose pull && docker compose up -d` 命令。
 - 关闭了应用更新的 git 副本会显示一条可以复制的手动命令。
@@ -192,7 +182,7 @@ Marinara 可以向 GitHub 检查有没有新版本。部分安装方式还能直
 
 ## 在浏览器里刷新应用
 
-**Refresh App**(刷新应用) 也在同一个 **Updates** 一节。它不会更新服务器。它会移除 service worker(浏览器用来快速加载应用的一个小脚本)，清空浏览器缓存，然后重新加载页面。聊天和设置都不受影响。
+**刷新应用** 也在同一个 **Updates** 一节。它不会更新服务器。它会移除 service worker(浏览器用来快速加载应用的一个小脚本)，清空浏览器缓存，然后重新加载页面。聊天和设置都不受影响。
 
 服务器已经更新，应用却看起来还是旧的或一片空白时，就用它。运行期间按钮显示 **Refreshing…**。
 
@@ -214,12 +204,10 @@ Marinara 可以向 GitHub 检查有没有新版本。部分安装方式还能直
 - **同一台电脑上的反向代理或隧道。** nginx、Caddy、Cloudflare Tunnel、Tailscale Serve 或 ngrok 转发给 Marinara 的访客现在算作远程访客。没有登录时，他们看到的是设置页面，备份和其他受保护的操作也需要管理员密钥。见[同一台电脑上的反向代理和隧道](REMOTE_ACCESS.md#reverse-proxies-and-tunnels-on-the-same-computer)。
 - **Tailscale 登录放行。** 直接连到这台电脑 Tailscale 地址的连接仍然跳过登录。来自 `100.64.0.0/10` 的其他连接不再跳过，通过 Tailscale Serve 和 Funnel 的访客需要登录。见 [Tailscale 与 Docker 放行](REMOTE_ACCESS.md#tailscale-and-docker-bypass)。
 - **设置了密码或允许列表的 Docker。** 设置了登录（应用登录或 Basic Auth）后，主机上的浏览器现在也会被要求登录。设置了 `TRUSTED_AUTH_PROXY` 时也一样，除非连接过来的正是那个代理。如果只设置了 `IP_ALLOWLIST`，主机浏览器会被拒绝，除非你把容器的网关列进去，所以请改用登录。见 [Tailscale 与 Docker 放行](REMOTE_ACCESS.md#tailscale-and-docker-bypass)。
-- **迁移到另一个安装的聊天和档案。** 聊天记录、聊天方案或完整档案不会再把它的 **Discord Mirror**(Discord 镜像)、**DeepLX URL**(DeepLX 地址)、**DeepL API Key**(DeepL API 密钥) 或 **Intiface URL**(Intiface 地址) 带到另一个安装里，需要在那边重新填写。你自己的聊天方案，以及在同一个安装上恢复的完整档案，会保留这些值。
+- **迁移到另一个安装的聊天和档案。** 聊天记录、聊天方案或完整档案不会再把它的 **Discord 镜像**、**DeepLX URL**(DeepLX 地址)、**DeepL API 密钥** 或 **Intiface URL**(Intiface 地址) 带到另一个安装里，需要在那边重新填写。你自己的聊天方案，以及在同一个安装上恢复的完整档案，会保留这些值。
 - **更新后被锁在外面？** 见[更新后被锁在外面](REMOTE_ACCESS.md#locked-out-after-updating)。
 
 </details>
-
-<a id="downgrading-to-an-older-version"></a>
 
 ## 降级到旧版本
 
@@ -228,8 +216,6 @@ Marinara 可以向 GitHub 检查有没有新版本。部分安装方式还能直
 启动器会跳过会落到不兼容版本上的自动更新，应用内更新器也会拒绝应用这样的更新。要回到旧构建，请停止 Marinara，并恢复升级之前做的完整备份。下面提到的聊天文件转换命令无法转换 MMD 虚拟形象设置。不要手动修改格式编号。
 
 如果你的数据早于存储格式 8，一条转换命令就能把聊天文件恢复为旧布局。见[切换到旧版本后聊天不显示消息](TROUBLESHOOTING.md#chats-show-no-messages-after-switching-to-an-older-version)。
-
-<a id="going-back-to-250"></a>
 
 ### 回到 2.5.0
 
@@ -244,7 +230,7 @@ Marinara 可以向 GitHub 检查有没有新版本。部分安装方式还能直
 升级出问题，多半是 Node.js 版本太旧、下载不完整，或者浏览器缓存过期。
 
 - 启动脚本提示 Node.js 版本太旧时，安装 Node.js 24 LTS 后重新启动。
-- 服务器更新后应用看起来不正常时，点击 **Refresh App**。
+- 服务器更新后应用看起来不正常时，点击 **刷新应用**。
 - git 副本没法干净地更新时，用[手动更新](#manual-update-git-copy-no-launcher)的命令。
 
 具体报错信息和解决办法，见 [Marinara Engine 故障排查](TROUBLESHOOTING.md)。

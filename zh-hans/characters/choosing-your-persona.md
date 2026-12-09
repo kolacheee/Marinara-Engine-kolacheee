@@ -55,7 +55,7 @@
 
 ## 扮演一个角色
 
-想把一张角色卡当作自己的身份，就在 **Settings → Chatting → Message Box**(设置 → 聊天中 → 消息输入框) 里打开 **Show characters in Persona pickers**(在用户角色选择器中显示角色)。之后选择器里会出现一个 **Play as a character**(扮演角色) 分组，列出你的角色。
+想把一张角色卡当作自己的身份，就在 **设置 → 聊天中 → 消息输入框** 里打开 **Show characters in Persona pickers**(在用户角色选择器中显示角色)。之后选择器里会出现一个 **Play as a character**(扮演角色) 分组，列出你的角色。
 
 ## 相关指南
 

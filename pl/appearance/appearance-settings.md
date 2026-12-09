@@ -60,7 +60,7 @@ W klasycznym układzie te sekcje znajdują się w zakładce **Wygląd** pod czte
 
 Na telefonie przy większych rozmiarach ekrany robią miejsce na większy tekst. Przyciski górnego paska przestają rosnąć, a tytuł czatu pokazuje symbol trybu bez jego skrótu (**CO**, **RP** lub **GM**). Przyciski **Conversation**, **Roleplay** i **Game** na stronie głównej przechodzą do kolejnych wierszy zamiast ucinać nazwy. Sekcja **Kontynuuj czat** pokazuje tryb każdego czatu jako symbol, zostawiając na nazwę czatu do dwóch wierszy.
 
-- **Chat Font Size** (rozmiar czcionki czatu) to suwak rozmiaru tekstu wiadomości w czacie, od 12 px do 72 px. Domyślnie jest to 16 px. Pokazany rozmiar odpowiada domyślnemu rozmiarowi wyświetlania; większy lub mniejszy **Rozmiar wyświetlania** skaluje tekst czatu wraz z resztą aplikacji.
+- **Rozmiar czcionki czatu** to suwak rozmiaru tekstu wiadomości w czacie, od 12 px do 72 px. Domyślnie jest to 16 px. Pokazany rozmiar odpowiada domyślnemu rozmiarowi wyświetlania; większy lub mniejszy **Rozmiar wyświetlania** skaluje tekst czatu wraz z resztą aplikacji.
 
 ## Ułatwienia dostępu
 
@@ -79,7 +79,7 @@ Na telefonie przy większych rozmiarach ekrany robią miejsce na większy tekst.
 - **Chat Text Color** (kolor tekstu czatu) to główny kolor tekstu wiadomości. Domyślnie jest to `#d4d4d4` w trybie Dark i `#1a1025` w trybie Light.
 - **Domyślny kolor dialogu** koloruje wypowiedzi w cudzysłowie, gdy postać lub persona nie ma własnego koloru wyróżnienia dialogu. Kolory z karty mają pierwszeństwo. Gdy przełącznik **Zastosuj kolory presetu** jest włączony w sekcji **Przyciski i okna czatu**, wypowiedzi przyjmują kolor tekstu z tego stylu.
 - **Kolor tekstu obramowania czatu** ustawia tekst kontrolek wokół czatu: widgetów trackerów, etykiet folderów, opisów ustawień i okien otwieranych przyciskami czatu. Ma te same wartości domyślne co **Kolor tekstu czatu**.
-- **Text Outline / Stroke** (obrys tekstu) dodaje obwódkę, dzięki której tekst pozostaje czytelny na niespokojnym tle. Ustaw kolor i szerokość **Width** od 0 do 5 px. Domyślnie jest to 0,5 px, a 0 wyłącza obrys. W schemacie **Jasny** domyślny czarny obrys nie jest rysowany (sprawiał, że ciemny tekst wyglądał na pogrubiony); wybierz kolor obrysu dla jasnego schematu, żeby go używać.
+- **Obrys tekstu** dodaje obwódkę, dzięki której tekst pozostaje czytelny na niespokojnym tle. Ustaw kolor i szerokość **Width** od 0 do 5 px. Domyślnie jest to 0,5 px, a 0 wyłącza obrys. W schemacie **Jasny** domyślny czarny obrys nie jest rysowany (sprawiał, że ciemny tekst wyglądał na pogrubiony); wybierz kolor obrysu dla jasnego schematu, żeby go używać.
 
 ## Układ
 
@@ -127,7 +127,7 @@ Gotowe motywy oraz motywy, które tworzysz lub importujesz. Zobacz [Własne moty
 ## Zakładka Conversation
 
 - **Układ czatu** (w sekcji **Układ Conversation**) zmienia wygląd wiadomości w trybie Conversation i pokazuje podgląd na żywo. **Linear** (domyślnie) wyświetla wiersze w stylu czatu. **Bubbles** wyświetla dymki w stylu komunikatora.
-- **Avatar Shape** (kształt awatara) to **Circular** (okrągły) albo **Square** (kwadratowy). Rozmiar awatara się nie zmienia.
+- **Kształt awatara** to **Circular** (okrągły) albo **Square** (kwadratowy). Rozmiar awatara się nie zmienia.
 - **Zdjęcia profilowe na telefonach** ustawia zdjęcia obok wiadomości na telefonie w każdym trybie czatu. **Mini** (domyślnie) umieszcza małe zdjęcie przy każdym imieniu: przed imieniem postaci i za twoim, dzięki czemu wiadomości zachowują pełną szerokość. **Pełne** zachowuje kolumnę ze zdjęciem, a **Wyłączone** ukrywa zdjęcia. Na tabletach i komputerach zawsze widać pełne zdjęcie.
 - **Motyw rozmowy** (w sekcji **Tło Conversation**) ustawia dwukolorowy gradient za każdym czatem w trybie Conversation. Zakładki **Ciemny** i **Jasny** mają każda własny gradient. To ustawienie domyślne dla wszystkich czatów w trybie Conversation, a nie dla pojedynczego czatu.
 
@@ -151,10 +151,10 @@ Przełączniki menu swipe'ów znajdują się w sekcji **Ustawienia → Czatowani
 
 | Ustawienie | Do czego służy | Domyślnie |
 | --- | --- | --- |
-| Styl awatara | **Brak**, **Małe koła**, **Małe prostokąty**, **Panel boczny** lub **Zanikający panel boczny**, czyli szeroki portret, który wtapia się w wiadomość. | **Małe koła** |
-| **Scrollable Avatars** | Utrzymuje awatary na widoku podczas przewijania długiej wiadomości. | Wyłączone |
+| Styl awatara | **Brak**, **Małe koła**, **Małe prostokąty**, **Panel boczny** lub **Zanikający panel boczny**, czyli szeroki portret, który wtapia się w wiadomość. Tylko na tym urządzeniu. | **Małe koła** |
+| **Przewijane awatary** | Utrzymuje awatary na widoku podczas przewijania długiej wiadomości. | Wyłączone |
 | **Przełączane awatary narratora**, **Obramowania awatarów Narratora** | Wygląd awatara narratora, gdy jeden narrator mówi za grupę: obrazy uczestników zmieniają się kolejno (przełączanie włączone) albo stoją obok siebie (przełączanie wyłączone). Na telefonie lub tablecie w pionie przy imieniu narratora pojawia się zamiast tego mały obraz z literą **N**. | |
-| **Skala awatarów wiadomości** | Od 75% do 250%. | 100% |
+| **Skala awatarów wiadomości** | Od 75% do 250%. Tylko na tym urządzeniu. | 100% |
 | **Domyślna skala sprite'ów** | Od 50% do 175%. Rozmiar sprite'ów ustawiony dla czatu nadal ma pierwszeństwo. | 100% |
 
 **Visual Novel**
@@ -179,7 +179,7 @@ Sekcję **Zasoby gry** opisuje przewodnik [Zasoby gry](../game/game-assets.md).
 
 ## Ustawienia, które zostają na tym urządzeniu
 
-Większość ustawień wyglądu synchronizuje się z pozostałymi urządzeniami. **Rozmiar wyświetlania** i **Rozmiar czcionki czatu** nie. Zapisują się w przeglądarce, której używasz. Żeby nadać urządzeniu całkiem inny wygląd, użyj **Wygląd na tym urządzeniu** w sekcji **Motyw**. Co się synchronizuje, opisuje [Przegląd ustawień](../settings/settings-overview.md).
+Większość ustawień wyglądu synchronizuje się z pozostałymi urządzeniami. **Rozmiar wyświetlania**, **Rozmiar czcionki czatu**, styl awatara i **Skala awatarów wiadomości** nie. Zapisują się w przeglądarce, której używasz. Żeby nadać urządzeniu całkiem inny wygląd, użyj **Wygląd na tym urządzeniu** w sekcji **Motyw**. Co się synchronizuje, opisuje [Przegląd ustawień](../settings/settings-overview.md).
 
 ## Powiązane przewodniki
 

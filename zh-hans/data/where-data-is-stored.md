@@ -38,7 +38,18 @@ Marinara 运行在你自己的电脑上，角色、聊天和设置都保存在�
 | `long-term-memory` | 长期记忆智能体的数据 |
 | `lorebooks/images`、`prompts/images`、`agents/images`、`connections/images` | 附加在世界书、预设、智能体和账号上的图片 |
 
-数据文件夹里还有 `backups/`（你的[自动备份](backup-and-restore.md#automatic-backups)）和加密密钥文件。**Download Backup** 会包含表格中的所有文件夹、`storage` 以及密钥文件。开发者可以阅读[文件原生存储](../development/file-storage.md)。
+数据文件夹里还有 `backups/`（你的[自动备份](backup-and-restore.md#automatic-backups)）和加密密钥文件。**Download backup** 会包含表格中的所有文件夹、`storage` 以及密钥文件。
+
+### 下载的模型
+
+在这台电脑上运行的模型保存在数据文件夹里的另外两个文件夹中：
+
+| 文件夹 | 存放内容 |
+| --- | --- |
+| `models` | 下载的模型：Sidecar 模型、内置嵌入模型、**Marinara 自带搜索**使用的小模型、Whisper 听写模型、语音模型，以及虚拟形象的情绪模型 |
+| `sidecar-runtime` | 运行这些模型的程序（llama.cpp，以及 Apple Silicon 上的 MLX） |
+
+它们可能占用几个 GB。**下载备份**和自动备份都不包含这两个文件夹，因此在另一台电脑上恢复后，Marinara 会在需要时重新下载。要释放空间，可以在**资料库 → 连接 → 本设备上**的模型页面移除模型，例如点击**嵌入**上的**移除文件**，或**听写**上的垃圾桶按钮。开发者可以阅读[文件原生存储](../development/file-storage.md)。
 
 ## 保管加密密钥文件
 
@@ -50,7 +61,7 @@ Marinara 会加密你保存的 API 密钥。用于加密的密钥是数据文件
 
 ## 从 Android 复制数据
 
-在 Android 上，数据文件夹位于应用存储空间中，没有 root 权限就无法访问，因此无法直接复制。请使用 **Settings → Data → Backup & Restore → Download Backup**(设置 → 数据 → 备份与恢复 → 下载备份)。`.zip` 中会包含 `.encryption-key` 文件（如果存在）。参见[备份与恢复 Marinara](backup-and-restore.md)。
+在 Android 上，数据文件夹位于应用存储空间中，没有 root 权限就无法访问，因此无法直接复制。请使用 **Settings → Data → Backup & restore → Download Backup**(设置 → 数据 → 备份与恢复 → 下载备份)。`.zip` 中会包含 `.encryption-key` 文件（如果存在）。参见[备份与恢复 Marinara](backup-and-restore.md)。
 
 自动备份也保存在同一个应用存储空间中。卸载或重置应用时，它们可能会和实时数据一起被删除，因此请在别处另存一份。
 

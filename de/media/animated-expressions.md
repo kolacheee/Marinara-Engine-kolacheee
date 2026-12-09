@@ -4,8 +4,6 @@ Animierte Gesichtsausdrücke sind kurze Animationen in Endlosschleife, die als P
 
 Marinara erstellt ihn in zwei Schritten. Es bittet ein Konto für **Video Generation** (Videogenerierung) um einen kurzen Clip des Gesichtsausdrucks und wandelt den Clip dann auf deinem Computer in ein GIF in Endlosschleife um. Einmal gespeichert, verhält er sich wie jedes andere Sprite. Der herunterladbare Agent **Expression Engine** zeigt ihn, sobald die Szene diese Emotion verlangt. Siehe [Charakter-Sprites](../characters/sprites.md) und [Referenz der herunterladbaren Agenten](../agents/built-in-agents.md).
 
-<a id="before-you-start"></a>
-
 ## Bevor du loslegst
 
 Du brauchst zwei Dinge.
@@ -30,7 +28,7 @@ Du nutzt dasselbe Fenster wie für statische Sprites.
 3. Klick auf **Generate Sprite** (Sprite generieren). Das Fenster **Generate Sprites** öffnet sich.
 4. Setz das Häkchen bei **Generate animated portraits** (animierte Porträts generieren). Das Fenster schaltet in den Animationsmodus um. Die Bildauswahl wird zur Videoauswahl, die Raster-Einstellungen für Sprite-Sheets verschwinden, und Marinara erstellt einen Gesichtsausdruck nach dem anderen.
 5. Wähl dein Videokonto.
-6. Füll **Appearance Description** (Aussehensbeschreibung) aus, damit der Dienst weiß, wie der Charakter aussieht.
+6. Füll **Aussehensbeschreibung** aus, damit der Dienst weiß, wie der Charakter aussieht.
 7. Wähl die Gesichtsausdrücke aus, die entstehen sollen.
 8. Klick auf **Generate Animated Portrait** für einen Gesichtsausdruck oder auf **Generate Animated Portraits** für mehrere.
 
@@ -38,17 +36,15 @@ Während des Vorgangs siehst du „Generating animated portrait GIFs...“. Ist 
 
 Animierte Gesichtsausdrücke dauern länger als statische Sprites, weil sie einzeln nacheinander entstehen. Fang mit wenigen an.
 
-Ist **Expose media prompts before sending** (Medien-Prompts vor dem Senden anzeigen) an – zu finden unter **Settings → Media → Generation Defaults** –, hält Marinara an, damit du jeden Prompt lesen und bearbeiten kannst, bevor er an den Dienst geht.
+Ist **Expose media prompts before sending** (Medien-Prompts vor dem Senden anzeigen) an – zu finden unter **Einstellungen → Medien → Generierungsstandards** –, hält Marinara an, damit du jeden Prompt lesen und bearbeiten kannst, bevor er an den Dienst geht.
 
 ## Länge und Format
 
-Jeder animierte Gesichtsausdruck ist ein hochformatiger Porträtclip im Seitenverhältnis 9:16, das sich nicht ändern lässt. Um festzulegen, wie lange jeder Clip läuft, öffne **Settings → Media**, such **Video Generation** und stell **Animated expression length** ein. Der Standard sind 3 Sekunden, möglich sind 1 bis 8 Sekunden. Marinara speichert ein kleines GIF in Endlosschleife, 512 Pixel breit. Ein kürzerer Clip ergibt eine kleinere Datei und eine knappere Schleife.
-
-<a id="backgrounds-are-not-removed"></a>
+Jeder animierte Gesichtsausdruck ist ein hochformatiger Porträtclip im Seitenverhältnis 9:16, das sich nicht ändern lässt. Um festzulegen, wie lange jeder Clip läuft, öffne **Settings → Media**, such **Videogenerierung** und stell **Animated expression length** ein. Der Standard sind 3 Sekunden, möglich sind 1 bis 8 Sekunden. Marinara speichert ein kleines GIF in Endlosschleife, 512 Pixel breit. Ein kürzerer Clip ergibt eine kleinere Datei und eine knappere Schleife.
 
 ## Hintergründe werden nicht entfernt
 
-Bei statischen Sprites lässt sich der Hintergrund entfernen, sodass der Charakter frei über der Szene schwebt. Bei animierten Gesichtsausdrücken entfällt diese Bereinigung. Im Animationsmodus fügt das Kontrollkästchen **Prefer clean transparent-style background** dem Video-Prompt nur einen Hinweis hinzu. Sein Hilfetext lautet „GIF transparency is not guaranteed.“ Der Prüfschritt weist darauf hin, dass Hintergrundbereinigung, das Zerschneiden von Sheets und das Zuschneiden von Frames bei GIF-Ausgaben übersprungen werden. Ein animierter Gesichtsausdruck behält unter Umständen einen sichtbaren Hintergrund. Für ein saubereres Ergebnis verlang in **Appearance Description** einen schlichten Hintergrund.
+Bei statischen Sprites lässt sich der Hintergrund entfernen, sodass der Charakter frei über der Szene schwebt. Bei animierten Gesichtsausdrücken entfällt diese Bereinigung. Im Animationsmodus fügt das Kontrollkästchen **Prefer clean transparent-style background** dem Video-Prompt nur einen Hinweis hinzu. Sein Hilfetext lautet „GIF transparency is not guaranteed.“ Der Prüfschritt weist darauf hin, dass Hintergrundbereinigung, das Zerschneiden von Sheets und das Zuschneiden von Frames bei GIF-Ausgaben übersprungen werden. Ein animierter Gesichtsausdruck behält unter Umständen einen sichtbaren Hintergrund. Für ein saubereres Ergebnis verlang in **Aussehensbeschreibung** einen schlichten Hintergrund.
 
 ## Fehlerbehebung
 

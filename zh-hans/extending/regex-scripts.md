@@ -36,14 +36,12 @@ She smiles Hello there.
 
 如果没有成功：**Find Pattern (Regex)** 下方的红色报错会阻止保存。说明模式无效或不安全；见[安全与性能](#safety-and-performance)。
 
-<a id="manage-your-scripts"></a>
-
 ### 管理你的脚本
 
 在 **Regex scripts** 页面上，列表中的每个脚本显示运行序号、名称、模式和一个开关。顶部的 **Import**(导入) 从文件载入脚本，编辑器中的 **Export**(导出) 保存选中的脚本。
 
 - 在列表中上下拖动脚本，可以调整运行顺序。
-- 脚本上的 **⋯** 菜单（也可以右键点击脚本）包含 **Duplicate**(复制)、**Export**、**Select**(选择) 和 **Delete**(删除)。在触屏上，长按脚本即可。
+- 脚本上的 **⋯** 菜单（也可以右键点击脚本）包含 **Duplicate**(复制)、**Export**、**导出为 SillyTavern 格式**、**Select**(选择) 和 **Delete**(删除)。在触屏上，长按脚本即可。**导出为 SillyTavern 格式** 会将脚本保存为 SillyTavern 的 Regex 扩展能导入的格式。脚本编辑器的 **⋯** 菜单中也有这个选项。脚本的角色和预设限制仍留在 Marinara 中。
 - 列表上方的 **Select** 会为每个脚本显示复选框。选择多个脚本后，用列表下方的操作栏将它们 **On or off**(开启或关闭)、**Export** 到同一个文件，或 **Delete**。
 
 在经典布局中，**Regexes** 列表中的每一行显示脚本名称、一个 **AI** 或 **User** 标签、写成 `/pattern/flags` 形式的模式、一个启停开关（即时生效）、**Edit regex**(编辑正则)（铅笔图标）和 **Delete regex**(删除正则)（垃圾桶图标）。没有脚本时，列表显示“No regexes yet”。拖动行的把手可以调整运行顺序。
@@ -56,9 +54,10 @@ She smiles Hello there.
 2. 点击脚本所在行的文件夹图标，打开 **Move to folder**(移到文件夹)。
 3. 选择文件夹。要移回顶层，选择 **No folder (top level)**(无文件夹，顶层)。
 
-点击文件夹名称可以展开或折叠。关闭文件夹的开关后，里面的脚本会在所有聊天中暂停，文件夹标题会显示 **Paused**(已暂停)。各脚本保留自己的开关设置。已启用但位于暂停文件夹中的脚本，会显示灰色开关和 **Paused by folder**(因文件夹暂停) 标签。删除文件夹会将脚本移到顶层，脚本继续按各自的开关设置运行。
+点击文件夹名称可以展开或折叠。关闭文件夹的开关后，里面的脚本会在所有聊天中暂停，文件夹标题会显示 **Paused**(已暂停)。各脚本保留自己的开关设置。已启用但位于暂停文件夹中的脚本，会显示灰色开关和 **Paused by folder**(因文件夹暂停) 标签。已暂停文件夹中的子文件夹也会暂停。删除文件夹会将脚本移到上一级文件夹或顶层，脚本继续按各自的开关设置运行。文件夹内可以包含文件夹：见[嵌套文件夹](../characters/library-organization.md#folders-inside-folders)。
 
 文件夹不会改变脚本执行顺序。点击 **Execution order**(执行顺序) 按实际执行顺序查看整个列表。拖动脚本的把手可以改变顺序。没有文件夹时，列表已经按执行顺序排列。
+
 ### 批量更改脚本
 
 1. 点击 **Select regex scripts**(选择正则脚本)。
@@ -66,8 +65,6 @@ She smiles Hello there.
 3. 点击 **Enable selected**(启用所选)、**Disable selected**(禁用所选) 或 **Move to folder**。也可以导出或删除所选脚本。
 
 **Enable selected** 更改的是各脚本的开关。要让已暂停文件夹中启用的脚本再次运行，先恢复该文件夹。
-
-<a id="editor-fields"></a>
 
 ## 编辑器字段
 
@@ -115,16 +112,14 @@ She smiles Hello there.
 
 粘贴示例文本，结果会显示在 **Result:** 下方。Live Test 只检查查找、替换和裁剪的逻辑。生效环节、启停状态、角色范围和深度要在真实聊天中才会评估。模式、替换内容和裁剪字符串里都可以使用 `{{user}}` 和 `{{char}}` 这类宏。在 Live Test 中它们使用示例值。见[宏](../prompts/macros.md)。
 
-<a id="choose-where-a-script-runs"></a>
-
 ## 选择脚本在哪里生效
 
 ### Apply To
 
 **Apply To** 决定脚本盯着聊天的哪一侧。至少要保留一个选项。两个都可以选。
 
-- **AI Output**：在 AI 回复显示之前对其生效。
-- **User Input**(用户输入)：在你的消息发送之前对其生效。
+- **AI Output**：对 AI 回复生效。
+- **User Input**(用户输入)：对你自己的消息生效。
 
 ### Apply Mode
 
@@ -134,7 +129,11 @@ She smiles Hello there.
 - **Only Prompt**(仅提示词)：改变模型收到的内容，提示词预览里显示的也是这一份。显示内容和保存的消息保持不变。用它去掉模型老是照抄的某样东西。
 - **Both**(两者)：显示内容和提示词文字都会改变。
 
-对于你自己的消息，设为 **Only Display** 或 **Both** 的 **User Input** 脚本会在消息发送前的一刻改写它。改变的是保存和发送出去的消息，而不只是它的外观。发出的消息没有只改显示的模式。
+**修改已保存的消息**（**已保存的消息** 开关）会让脚本改写消息本身，并保存新文本：AI 回复到达时、你的消息发送时，以及编辑任何消息时都会执行。聊天和模型看到的都是保存后的文本，因此应用模式不再起作用。需要保留修正结果时可以用它，比如修正模型总是写错的字。
+
+**User Input** 脚本的处理方式与 AI 回复相同，也与 SillyTavern 一致。**Only Display** 脚本只改变消息在聊天中的显示，保存的仍是你输入的原文。**Both** 还会改变模型收到的内容。只有 **修改已保存的消息** 会改写保存的文本。
+
+在这一行为改变之前发送的消息，已经把 **Only Display** 和 **Both** 脚本的结果写进了保存的文本。这些旧消息会按保存的内容显示，不会重复应用脚本。从 SillyTavern 导入的消息保存的是输入原文，因此会对它们应用脚本。
 
 ### Execution Order 和 Depth Range
 
@@ -152,8 +151,6 @@ She smiles Hello there.
 - 正在回复的角色自己的回复算作 **AI Output**，包括同一轮群聊中较早的回复。
 - 角色限制仍然决定谁会收到改写后的提示词。被排除在隐藏想法脚本之外的旁白，会保留原本的想法。
 
-<a id="limit-a-script-to-one-character"></a>
-
 ## 把脚本限定给一个角色
 
 脚本可以属于特定角色，而不是到处都运行。有两种做法。
@@ -163,13 +160,11 @@ She smiles Hello there.
 
 从这张卡片打开完整编辑器会离开 Character Editor(角色编辑器)。如果角色有未保存的改动，应用会先提醒你。
 
-<a id="the-per-chat-scoped-regex-scripts-setting"></a>
-
-### 按聊天生效的 Scoped Regex Scripts 设置
+### 按聊天生效的限定范围的正则脚本设置
 
 删除角色时，只限定给该角色的脚本也会删除。限定给多个角色的脚本会保留，并继续限定给其他角色。
 
-角色限定脚本不会自动在每个聊天里运行。由一项按聊天的设置来控制它们。打开 **Chat Settings**(聊天设置)。只有当聊天中至少有一个角色带限定脚本时，**Scoped Regex Scripts**(限定正则脚本) 区块才会出现。
+角色限定脚本不会自动在每个聊天里运行。由一项按聊天的设置来控制它们。打开 **Chat Settings**(聊天设置)。只有当聊天中至少有一个角色带限定脚本时，**限定范围的正则脚本** 区块才会出现。
 
 | 模式 | 效果 |
 | --- | --- |
@@ -200,7 +195,7 @@ Marinara 能读取打包在 SillyTavern 角色卡里的正则脚本。导入角�
 
 每个安装还自带一个全局脚本 **Clean HTML (Outgoing Prompt)**。它会移除发送给 AI 的内容中的 HTML，但不改动显示的消息。如果角色卡的 HTML 必须传给 AI，就关闭它。
 
-**Export regexes to JSON**(导出正则为 JSON) 将所有全局脚本保存到一个文件。选择脚本后使用 **Export**，可只保存所选脚本。正则 JSON 导出会保留各脚本的设置。要同时保留文件夹归属和暂停设置，使用 **Export Profile**(导出档案)，并选择 **Marinara Native**(Marinara 原生格式)。见[导出档案](../data/backup-and-restore.md#export-a-profile)。从正则 JSON 导入的脚本出现在顶层，导入后再移入文件夹。
+**Export regexes to JSON**(导出正则为 JSON) 将所有全局脚本保存到一个文件。选择脚本后使用 **Export**，可只保存所选脚本。正则 JSON 导出会保留各脚本的设置。要同时保留文件夹归属和暂停设置，使用 **导出档案**，并选择 **Marinara Native**(Marinara 原生格式)。见[导出档案](../data/backup-and-restore.md#export-a-profile)。从正则 JSON 导入的脚本出现在顶层，导入后再移入文件夹。
 
 ### 替换正则脚本包
 
@@ -211,8 +206,6 @@ Marinara 能读取打包在 SillyTavern 角色卡里的正则脚本。导入角�
 5. 如果用文件夹存放这个脚本包，把新脚本移进去。
 
 删除失败的脚本会保持选中，方便重试。未选中的脚本保留不动。预设关联仍可在正则编辑器中使用。
-
-<a id="safety-and-performance"></a>
 
 ## 安全与性能
 

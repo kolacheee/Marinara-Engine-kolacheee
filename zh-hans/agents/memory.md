@@ -4,16 +4,22 @@
 
 ## 我该用哪种记忆功能？
 
-先从 **Memory Recall**(记忆功能) 开始。它不需要额外设置，因为 Marinara 可以使用你电脑上的内置嵌入模型。聊天变得很长时，再加上摘要。
+先从 **Memory Recall**(记忆功能) 开始。它不需要额外设置，因为 **Marinara 自带的搜索**在你的电脑上运行（Lite 构建和 Android 除外）。聊天变得很长时，再加上摘要。
 
 | 功能 | 作用 | 适用模式 |
 | --- | --- | --- |
 | **Memory Recall** | 从提示词里已放不下的较早消息中，搜索与你刚说的话相关的部分，并加回提示词。 | 所有模式 |
 | **Chat Summary**(聊天摘要) | 用简短的回顾取代旧消息。 | Roleplay(角色扮演) |
 | **Automatic summarization**(自动摘要) | 每天做一份摘要，再按周汇总。始终开启。 | Conversation(对话模式) |
-| **Advanced Memory Recall**(高级记忆功能) | 统一管理当前历史、场景摘要和召回的片段。可选。 | Roleplay 和 Game Mode(游戏模式) |
+| **Advanced Memory Recall**(高级记忆功能) | 统一管理当前历史、场景摘要和召回的片段。可选，用来替代 Memory Recall。 | Roleplay 和 Game Mode(游戏模式) |
 
-Memory Recall 和摘要各管各的，可以同时运行。Game Mode 有 Memory Recall，也可以选择开启 Advanced Memory Recall，见[在 Game Mode 中](#in-game-mode)。它没有自己的摘要功能。
+Memory Recall 和摘要各管各的，可以同时运行。Memory Recall 和 Advanced Memory Recall 则不能同时运行，所以在 **聊天设置 → 记忆召回** 中合为一个选项：**记忆**可以设为**关闭**、**简单**或**高级**。
+
+- **简单**就是 Memory Recall：找回相关的旧消息并加入提示词。
+- **高级**就是 Advanced Memory Recall：为长篇角色扮演建立和更新记忆。它只出现在 Roleplay 和 Game Mode 中。Conversation 聊天只提供**关闭**和**简单**。
+- **关闭**则不召回任何内容。
+
+切换模式会保留两种模式各自准备的记忆。Game Mode 有 Memory Recall，也可以选择开启 Advanced Memory Recall，见[在 Game Mode 中](#in-game-mode)。它没有自己的摘要功能。
 
 ## Memory Recall
 
@@ -23,15 +29,15 @@ Memory Recall 依靠嵌入。嵌入就是把一条消息的含义变成一串数
 
 1. 打开一个聊天，点击 **Chat settings**(聊天设置)。
 2. 找到 **Memory Recall** 一节。
-3. 开启 **Enable Memory Recall**。
+3. 把**记忆**设为**简单**。
 
-这个设置按聊天分别保存。在 Conversation 聊天里，以及已经有活动场景的 Roleplay 或 Game 聊天里，它默认开启；其他聊天默认关闭。关闭它会停止回忆，但不会删除已存的记忆。
+这个设置按聊天分别保存。在 Conversation 聊天里，以及已经有活动场景的 Roleplay 或 Game 聊天里，它默认设为**简单**；其他聊天默认设为**关闭**。**关闭**会停止回忆，但不会删除已存的记忆。
 
-如果没有成功：Memory Recall 需要一个嵌入来源（见下一节）。如果你什么都没设，Marinara 会使用它的内置嵌入模型，所以多数人可以跳过那一节。另外确认 **Memory Recall** 一节确实出现了。有些容器构建版本叫 Marinara Lite，它们把这个功能完全关闭了。
+如果没有成功：Memory Recall 需要一个嵌入来源（见下一节）。如果你什么都没设，Marinara 会使用 **Marinara 自带的搜索**，所以多数人可以跳过那一节。另外确认 **Memory Recall** 一节确实出现了。有些容器构建版本叫 Marinara Lite，它们把这个功能完全关闭了。
 
 ### 设置嵌入来源（可选）
 
-Memory Recall 需要一个生成指纹的模型。如果你什么都不设，Marinara 会使用内置嵌入模型（见下文），对多数人来说这是最简单的办法。想改用某个服务，就在账号上设置，而不是在聊天设置里。
+Memory Recall 需要一个生成指纹的模型。如果你什么都不设，Marinara 会使用 **Marinara 自带的搜索**（见下文），对多数人来说这是最简单的办法。想改用某个服务，就在账号上设置，而不是在聊天设置里。
 
 开始之前：你需要一个提供嵌入的账号。见[连接 AI 服务商](../connections/connecting-to-a-provider.md)。
 
@@ -45,7 +51,7 @@ Memory Recall 需要一个生成指纹的模型。如果你什么都不设，Mar
 
 想在所有地方都用同一个来源，就在 **Connections**(连接) 的 **Jobs**(任务) 页面里，为 **Embeddings**(嵌入) 任务选它（**Main model**(主模型) 下的 **Jobs ›**(任务 ›)）。没有自己的嵌入模型的账号会使用它。账号自己的设置仍然优先。
 
-既没有嵌入账号、也没有 **Embeddings** 默认值时，Marinara 会退回内置嵌入模型。它只下载一次，在你的电脑上运行，不需要 API 密钥。见[Sidecar 设置](../connections/local-model.md)。
+既没有嵌入账号、也没有 **Embeddings** 默认值时，Marinara 会退回 **Marinara 自带的搜索**：首次需要时下载一次小模型，然后在你的电脑上运行，不需要 API 密钥。它不能在 Lite 构建或 Android 上运行。想获得更好的结果，尤其是使用英语以外的语言时，可以在**资料库 → 连接 → 本设备上 → 嵌入**下下载内置嵌入模型。它依靠下载 [Sidecar](../connections/local-model.md) 时安装的程序运行。
 
 同一处设置也驱动世界书的语义搜索，所以设置一次就两边都能用。
 
@@ -78,7 +84,7 @@ Memory Recall 只会找回提示词里已放不下的消息。整个聊天都能
 - 被 **Context message limit**(上下文消息上限) 排除的消息也算作不在提示词中。
 - 从其他聊天导入的记忆随时都可以被回忆。
 
-要让记忆功能选择任意较早消息，开启 **Enable Memory Recall** 下方的 **Recall from the whole chat**(从整个聊天中回忆)。这样，记忆往往会重复提示词里已有的消息。这些重复内容会消耗 Token；而且记忆放在聊天历史前面，每回合都会变化，所以服务商的提示词缓存无法复用聊天历史。
+要让记忆功能选择任意较早消息，开启 **Recall from the whole chat**(从整个聊天中回忆)；**记忆**设为**简单**时，它会显示在下方。这样，记忆往往会重复提示词里已有的消息。这些重复内容会消耗 Token；而且记忆放在聊天历史前面，每回合都会变化，所以服务商的提示词缓存无法复用聊天历史。
 
 召回的记忆会紧挨着聊天历史之前插入。要自行安排位置，在聊天的预设里添加一个 **Memory Recall** 标记。见[为提示词缓存安排小节顺序](../prompts/presets.md#order-sections-for-prompt-caching)。在 Conversation 提示词里，用 `{{memories}}` 宏放置这些记忆。
 
@@ -86,7 +92,7 @@ Memory Recall 只会找回提示词里已放不下的消息。整个聊天都能
 
 ### Memory Recall 的行为细节
 
-- 只要有嵌入来源，Marinara 就会在后台存记忆块，**Enable Memory Recall** 关着也照存。这个开关只决定记忆要不要加进提示词。
+- 只要有嵌入来源，Marinara 就会在后台存记忆块，**记忆**设为**关闭**也照存。这个选项只决定记忆要不要加进提示词。
 - 至少要有 5 条新消息，才会生成一个记忆块。
 - 关系不够近的匹配会被跳过，所以哪怕已经存了记忆，回忆也可能什么都找不到。提示词里只有一小部分留给回忆到的记忆。
 - 换过嵌入模型之后，旧记忆块就对不上了，重建它们。
@@ -170,12 +176,12 @@ Conversation 聊天会给每个自然日做一份摘要，再把已经结束的�
 
 ## Advanced Memory Recall(Roleplay 和 Game Mode)
 
-Advanced Memory Recall 是一个可选模式，会一起管理当前历史窗口、连续性摘要和旧片段。它把聊天分成一个个场景，为每个结束的场景写摘要，并在每次回复时召回相关的场景和原文消息。它不依赖 Agents 总开关，也不需要下载任何智能体。
+Advanced Memory Recall 是一个可选模式，会一起管理当前历史窗口、连续性摘要和旧片段。它就是**记忆**里的**高级**选项，用来替代**简单**（Memory Recall）。它把聊天分成一个个场景，为每个结束的场景写摘要，并在每次回复时召回相关的场景和原文消息。它不依赖 Agents 总开关，也不需要下载任何智能体。
 
 ### 开启它
 
 1. 打开 **Chat settings → Memory Recall**。
-2. 开启 **Advanced Memory Recall**。也可以在 Roleplay 设置向导的 Agents 下方开启 **Automatic context and memory handling**(自动管理上下文和记忆)。
+2. 把**记忆**设为**高级**，相关设置就会显示在下方。也可以在 Roleplay 设置页面的 Agents 下方设置**记忆**。
 3. 把 **Maximum allowed context before compression (tokens)**(压缩前允许的最大上下文) 设在模型的上下文窗口以内。
 4. 在这个上限以内设置 **Summary and recall budget (tokens)**(摘要与召回预算)。
 5. 可选：选择一个 **Helper model**(辅助模型)。
@@ -278,7 +284,7 @@ Decision 模型是一种回答是非题的小模型。它默认关闭，按 Role
 - 分隔行留在其后那一部分的顶部。代码块或 HTML 块（例如 `<details>`）里的分隔行不算数。
 - 回复的思考内容显示在第一部分上。即使关闭了 **Exclude past reasoning**(排除历史推理)，它也不会被发回给模型。
 - 消息信息、追踪器和智能体结果归入最后一部分。
-- Prose Guardian 等重写类智能体会分别重写每一部分。开启 **Hold Message Until Rewrite**(改写完成前不显示消息) 时，每一部分都会等待自己的重写。如果某一部分重写失败，这一部分保持原样。
+- Prose Guardian 等重写类智能体会分别重写每一部分。开启 **改写完成前暂存消息** 时，每一部分都会等待自己的重写。如果某一部分重写失败，这一部分保持原样。
 - 语音自动朗读会按顺序读出每一部分。
 - 为某一部分生成备选回复或重新生成它，只会得到这一条消息的新版本。对于较早的部分，新版本保留第一个分隔行之前的文本。
 - Continue(继续) 和 Impersonate(代写) 从不拆分。
@@ -311,7 +317,7 @@ Decision 模型是一种回答是非题的小模型。它默认关闭，按 Role
 
 ### 在 Game Mode 中
 
-Game Mode 聊天同样在 **Chat settings → Memory Recall** 中开启 Advanced Memory Recall。不开启时，Game 会话每回合都会发送完整历史，直到上下文上限，因此长会话每回合消耗的输入 Token 会多得多。开启后，提示词会保持在 **Maximum allowed context before compression** 以内。当前场景以原文消息发送，较早的场景则以回顾加上召回选中的片段发送。
+Game Mode 聊天同样这样开启 Advanced Memory Recall：在 **聊天设置 → 记忆召回** 中把**记忆**设为**高级**。不开启时，Game 会话每回合都会发送完整历史，直到上下文上限，因此长会话每回合消耗的输入 Token 会多得多。开启后，提示词会保持在 **Maximum allowed context before compression** 以内。当前场景以原文消息发送，较早的场景则以回顾加上召回选中的片段发送。
 
 - **游戏主持人（GM）读取所有记忆。** 没有 Narrator 选择、知识范围、自动消息可见性，也没有角色回想。
 - **位置。** 回顾和召回的场景放在历史之后、GM 回合指令之前。前面的指令和历史在各回合之间保持不变，所以支持提示词缓存的连接可以复用它们。场景结束时，会有一次请求无法命中缓存。

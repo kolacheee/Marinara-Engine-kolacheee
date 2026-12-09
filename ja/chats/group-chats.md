@@ -9,7 +9,7 @@
 1. 使いたいモードで新しいチャットを始めます。ホーム画面の**Conversation**か**Roleplay**、または**チャット**一覧の**新規**を選びます。
 2. 設定ページが開きます。**登場人物**の下でキャラクターの欄(Conversationでは**メッセージの相手**、Roleplayでは**キャラクター**)を開き、検索してキャラクターをクリックすると追加できます。
 3. 同じ手順で2人目のキャラクターを追加し、**完了**をクリックします。
-4. **チャットを開始**または**ロールプレイを開始**をクリックすると、チャットが開きます。
+4. **開始**をクリックすると、チャットが開きます。
 
 選択欄の上のラベルが変わります。Conversationでは**Group Chat**とメンバー数が、Roleplayでは**Characters**と人数が表示されます。チャットの名前を変更しない場合、Marinaraはキャラクター名から「Alice, Bob, Carol」のような名前を付けます。
 
@@ -33,18 +33,16 @@
 
 無効にしたキャラクターは一覧に残りますが、どの返信にも加わりません。カードはモデルに送られず、発言者として選ばれることもありません。全員を無効にすると、返信が空にならないよう、Marinaraは全員を有効として扱います。この状態はチャットごとに保存され、ほかの場所には影響しません。MergedのRoleplayグループでは、[アクティブなキャラクターの自動化](#automate-active-characters-merged-only)で自動的に設定できます。
 
-<a id="choose-who-speaks"></a>
-
 ## 発言者を決める
 
-**Chat Settings → Group Chat**(チャット設定 → グループチャット)を開きます。このセクションは、チャットにキャラクターが2人以上いるときだけ表示されます。どちらのモードでも、同じ**Mode**(モード)トグルを使います。
+**チャット設定 → グループチャット**を開きます。このセクションは、チャットにキャラクターが2人以上いるときだけ表示されます。どちらのモードでも、同じ**Mode**(モード)トグルを使います。
 
 - 1回の返信で全キャラクターを演じます。Roleplayでは**Merged (Narrator)**、Conversationでは**Grouped**です。これがデフォルトです。Roleplayでは、ナレーターはシーンを描写する語り手で、同じ返信の一部です。
 - **Individual**は、キャラクターごとに別々の返信を生成します。
 
 モードを切り替えても、変わるのは切り替え後に書かれる返信だけです。**ナレーター**として書かれた返信は、そのラベルとアバターを保持し、1人のキャラクターが書いた返信は、そのキャラクターの名前を保持します。
 
-Conversationで**Individual**に切り替えると、**Individual replies can use many tokens**という警告が表示されます。返信するキャラクターごとに別々のモデルリクエストを使うため、Autonomous Messagingを使う大きなグループではトークンをすぐに消費します。
+Conversationで**Individual**に切り替えると、**Individual replies can use many tokens**という警告が表示されます。返信するキャラクターごとに別々のモデルリクエストを使うため、自律メッセージを使う大きなグループではトークンをすぐに消費します。
 
 ### Automate active characters(Roleplay、Merged時のみ)
 
@@ -53,8 +51,6 @@ Conversationで**Individual**に切り替えると、**Individual replies can us
 ### セリフを色分け(Roleplay、Merged時のみ)
 
 **セリフを色分け**は、デフォルトでオフです。オンにすると、各キャラクターのセリフに、Character Editorの**Colors**タブで設定したそのキャラクター独自の色が使われます。Conversationのグループでは、セリフは発言者ごとに自動で色分けされ、トグルはありません。
-
-<a id="response-order-individual-only"></a>
 
 ### 返信の順番(Individual時のみ)
 
@@ -91,33 +87,31 @@ RoleplayのIndividualモードでは、各キャラクターのターンに、�
 
 ConversationのIndividualモードでは、各ターンで、`<Bob>`タグで囲まれたロアブックのエントリーなど、別のキャラクターのものとして指定されたテキストや、別のキャラクターのカード本文のコピーも除外されます。
 
-### Scenario Override(Roleplay)
+### シナリオの上書き(Roleplay)
 
-**Scenario Override**は、グループ全体に共通のシナリオを1つ与えます。欄のテキストは、プロンプト内で各キャラクター自身のシナリオの代わりになります。欄が空なら、各シナリオはそのまま使われます。スイッチはありません。大きなウィンドウで編集するには、展開アイコン(**Expand editor**、タイトルは**Group Scenario Override**)をクリックします。このテキストは1つのチャットだけに属し、チャットセットアップには含まれません。
+**シナリオの上書き**は、グループ全体に共通のシナリオを1つ与えます。欄のテキストは、プロンプト内で各キャラクター自身のシナリオの代わりになります。欄が空なら、各シナリオはそのまま使われます。スイッチはありません。大きなウィンドウで編集するには、展開アイコン(**Expand editor**、タイトルは**グループのシナリオの上書き**)をクリックします。このテキストは1つのチャットだけに属し、チャットセットアップには含まれません。
 
-### Character Exchanges(Conversation)
+### キャラクター同士のやり取り(Conversation)
 
-離れている間にキャラクター同士が話せるようにするには、**Chat Settings → Autonomous Messaging**で**Character Exchanges**(キャラクター同士のやり取り)をオンにします。デフォルトはオフで、グループチャットにだけ表示されます。Marinaraをブラウザーで開いている間だけ動作し、1日あたりのメッセージ上限を自動送信メッセージと共有します。キャラクターのスケジュールの有無にかかわらず動作します。**Individual**のグループでは、やり取りや`@mention`への返信が、グループのその日最後の声かけの1回分を使うことはありません。
+離れている間にキャラクター同士が話せるようにするには、**チャット設定 → 自律メッセージ**で**キャラクター同士のやり取り**をオンにします。デフォルトはオフで、グループチャットにだけ表示されます。Marinaraをブラウザーで開いている間だけ動作し、1日あたりのメッセージ上限を自動送信メッセージと共有します。キャラクターのスケジュールの有無にかかわらず動作します。**Individual**のグループでは、やり取りや`@mention`への返信が、グループのその日最後の声かけの1回分を使うことはありません。
 
 ## 設定とデフォルト
 
 | 設定 | 場所 | デフォルト |
 | --- | --- | --- |
-| **Mode** | Group Chatセクション | Roleplayでは**Merged (Narrator)**、Conversationでは**Grouped** |
+| **Mode** | グループチャットセクション | Roleplayでは**Merged (Narrator)**、Conversationでは**Grouped** |
 | **セリフを色分け** | Roleplay、Merged | オフ |
 | **Automate active characters** | Roleplay、Merged | オフ |
 | **返信の順番** | Individual | Sequential |
 | **ターンをプロンプトに追加** | Individual | オン |
 | **履歴に名前を付ける** | Roleplay、Individual | オフ |
 | **他のキャラクターの公開用の要約** | Roleplay、Individual | オフ |
-| **Scenario Override** | Roleplay | 空 |
-| **Character Exchanges** | Conversation、Autonomous Messaging | オフ |
+| **シナリオの上書き** | Roleplay | 空 |
+| **キャラクター同士のやり取り** | Conversation、自律メッセージ | オフ |
 
-チャットセットアップには、**Scenario Override**と自動化のピン留めを除き、これらが保存されます。[チャットセットアップ](settings-profiles.md)を参照してください。
+チャットセットアップには、**シナリオの上書き**と自動化のピン留めを除き、これらが保存されます。[チャットセットアップ](settings-profiles.md)を参照してください。
 
 ## リファレンス
-
-<a id="automate-active-characters-merged-only"></a>
 
 ### Automate active characters(Merged時のみ)
 

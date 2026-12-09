@@ -7,11 +7,10 @@ Um card de personagem é um arquivo que guarda um personagem: nome, descrição,
 Antes de começar: tenha um arquivo de card de personagem no seu dispositivo. Se preferir encontrar cards na internet, veja [Card Browser](bot-browser.md).
 
 1. Abra **Biblioteca** e depois **Personagens**.
-2. Clique em **Importar** no topo. A janela **Importar personagem** abre.
-3. Defina as opções de importação abaixo. Elas valem para todos os arquivos deste lote.
-4. Solte os arquivos na janela ou clique em **Procurar…** para abrir o seletor de arquivos do dispositivo. Você pode escolher vários arquivos, inclusive de tipos diferentes. Para importar de uma página do Chub ou JannyAI, cole o link em **Link** e clique em **Abrir**: o card abre em [Navegar on-line](bot-browser.md#open-a-card-from-a-link), onde **Importar** faz o download dele.
-5. Espere a lista de resultados. Cada arquivo aparece com um visto verde ou com uma marca vermelha e um erro. O texto é `Imported "Name"`, `Imported "Name" with its embedded lorebook` ou `Imported "Name" without creating the embedded lorebook`.
-6. Encontre o novo personagem em **Characters**.
+2. Clique em **Importar** no topo. O seletor de arquivos do dispositivo abre, e a faixa **Importar personagem** aparece no topo da página, acima dos cards.
+3. Escolha os arquivos. Você pode escolher vários, inclusive de tipos diferentes. Para mudar primeiro as opções de importação abaixo, cancele o seletor, defina as opções na faixa e clique em **Procurar…**. Elas valem para todos os arquivos deste lote. Você também pode soltar arquivos na faixa. Para importar de uma página do Chub ou JannyAI, cole o link em **Link** e clique em **Abrir**: o card abre em [Navegar on-line](bot-browser.md#open-a-card-from-a-link), onde **Importar** faz o download dele.
+4. Espere a lista de resultados na faixa. Cada arquivo aparece com um visto verde ou com uma marca vermelha e um erro. O texto é `Imported "Name"`, `Imported "Name" with its embedded lorebook` ou `Imported "Name" without creating the embedded lorebook`.
+5. Encontre o novo personagem em **Personagens**. Clique em **Fechar** ou **×** para fechar a faixa.
 
 Marinara aceita quatro tipos de arquivo:
 
@@ -45,7 +44,7 @@ Se não funcionou: leia a mensagem vermelha ao lado do arquivo. Os outros arquiv
 
 Um card exportado pelo próprio Marinara (qualquer arquivo **Compatible** ou **Marinara Native**) não recebe nenhuma das duas tags quando você o importa de volta, pois é seu próprio card voltando para casa. A dica abaixo das caixas explica isso. Os cards do [Bot Browser](bot-browser.md) continuam recebendo a tag do site.
 
-Os itens importados mantêm o próprio nome e a própria descrição. Para encontrar tudo o que você importou, escolha **Imported** no filtro **Tags** ao lado da busca. Todas as janelas de importação da Biblioteca (Personagens, Personas, Lorebooks, Presets) e a importação de chats têm as mesmas duas caixas de **Tags de importação**. O [Bot Browser](bot-browser.md) usa o nome do site como origem, por exemplo **Chub**.
+Os itens importados mantêm o próprio nome e a própria descrição. Para encontrar tudo o que você importou, escolha **Imported** no filtro **Tags** ao lado da busca. Todas as faixas de importação da Biblioteca (Personagens, Personas, Lorebooks, Presets) e a importação de chats têm as mesmas duas caixas de **Tags de importação**. O [Bot Browser](bot-browser.md) usa o nome do site como origem, por exemplo **Chub**.
 
 A data **Created** (criação) de um personagem importado é a data em que o card foi criado: a data salva no card, se houver, ou a data do arquivo no seu computador. **Updated** (atualização) é quando você o importou. Atualizar um personagem a partir de um card mais novo mantém a data **Created**. A ordenação por **Mais novos** ou **Mais antigos** usa **Created**.
 
@@ -59,7 +58,7 @@ Um lorebook é um conjunto de informações de contexto que a IA consulta durant
 - **Importar oculto** também o cria, mas o mantém fora da lista de Lorebooks. Ele continua funcionando para seu personagem. Escolha essa opção quando o lorebook só importa para esse personagem e você não o quer entre seus próprios lorebooks.
 - **Não importar** mantém o lorebook apenas dentro do card.
 
-Enquanto a importação espera uma resposta aqui ou em **Já está na biblioteca**, os arquivos que você solta ou escolhe não se perdem: a janela informa quantos estão esperando, e eles são importados logo depois da sua resposta. O resumo conta todos os arquivos, com os cards que você ignorou (ou cancelou) listados como **ignorados**, separados dos importados.
+Enquanto a importação espera uma resposta aqui ou em **Já está na biblioteca**, os arquivos que você solta ou escolhe não se perdem: a faixa informa quantos estão esperando, e eles são importados logo depois da sua resposta. O resumo conta todos os arquivos, com os cards que você ignorou (ou cancelou) listados como **ignorados**, separados dos importados.
 
 ### Importar uma pasta inteira do SillyTavern
 
@@ -69,7 +68,7 @@ Para mover uma instalação inteira do SillyTavern, use o importador em lote em 
 
 Quando o autor de um card lança uma versão mais nova, você pode atualizar a sua cópia no próprio lugar em vez de adicionar outra. O personagem mantém os chats, as memórias, a galeria, os sprites, a pasta, a estrela de favorito, as cores e as suas próprias tags. O card atual é salvo primeiro no **Histórico de versões** (mesmo com o versionamento automático desligado), para você poder voltar atrás.
 
-### Pela janela de importação
+### Pela faixa de importação
 
 1. Importe o arquivo do card mais novo como de costume (passos acima).
 2. Se ele parecer um personagem que você já tem, a importação pausa em **Já está na biblioteca**. Marinara identifica um card baixado da mesma página do Card Browser, ou um com o mesmo nome e criador. O motivo aparece abaixo de cada escolha.

@@ -18,7 +18,7 @@ Widgety czatu mają osobną opcję **Font** w sekcji **Przyciski i okna czatu**.
 
 Zanim zaczniesz: czcionki trafiają do folderu na serwerze. Serwer to komputer, na którym działa aplikacja Marinara Engine. Jeśli uruchamiasz aplikację Marinara Engine na własnym komputerze, to on jest serwerem, a folder danych to miejsce, w którym Marinara przechowuje twoje dane.
 
-1. Kliknij przycisk **Open Fonts Folder** (otwarcie folderu czcionek) obok listy rozwijanej **Font**, żeby otworzyć folder `data/fonts/` na serwerze. Możesz też samodzielnie znaleźć folder `data/fonts/` w folderze danych aplikacji Marinara Engine.
+1. Kliknij przycisk **Otwórz folder czcionek** obok listy rozwijanej **Font**, żeby otworzyć folder `data/fonts/` na serwerze. Możesz też samodzielnie znaleźć folder `data/fonts/` w folderze danych aplikacji Marinara Engine.
 2. Skopiuj do niego plik czcionki.
 3. Przejdź do **Ustawienia → Wygląd → Czcionki i rozmiar tekstu**.
 4. Rozwiń listę rozwijaną **Font**. Czcionka jest na liście.
@@ -29,8 +29,6 @@ Marinara odczytuje pliki `.ttf`, `.otf`, `.woff` i `.woff2`, a pozostałe typy p
 Z czcionek w folderze `data/fonts/` może korzystać każde urządzenie połączone z tym samym serwerem.
 
 Jeśli to nie zadziałało: sprawdź typ pliku i to, czy plik leży w folderze `data/fonts/` na serwerze, a nie na urządzeniu, z którego przeglądasz aplikację.
-
-<a id="downloading-from-google-fonts"></a>
 
 ## Pobieranie z Google Fonts
 
@@ -50,7 +48,7 @@ Jeśli to nie zadziałało, przeczytaj komunikat błędu.
 
 ## Przycisk Open Fonts Folder
 
-Przycisk **Open Fonts Folder** obok listy rozwijanej **Font** otwiera folder `data/fonts/` w eksploratorze plików na komputerze serwera, a nie na urządzeniu, którego używasz. Jeśli aplikacja Marinara Engine działa na twoim własnym komputerze, folder po prostu się otworzy. Przy połączeniu z telefonu albo drugiego komputera skopiuj pliki czcionek do folderu `data/fonts/` na serwerze samodzielnie.
+Przycisk **Otwórz folder czcionek** obok listy rozwijanej **Font** otwiera folder `data/fonts/` w eksploratorze plików na komputerze serwera, a nie na urządzeniu, którego używasz. Jeśli aplikacja Marinara Engine działa na twoim własnym komputerze, folder po prostu się otworzy. Przy połączeniu z telefonu albo drugiego komputera skopiuj pliki czcionek do folderu `data/fonts/` na serwerze samodzielnie.
 
 Gdy wybrana jest czcionka domyślna, pola promptów w edytorze presetów i pole Example Dialogue postaci używają czcionki o stałej szerokości znaków. Każda inna czcionka też się do nich stosuje. Pozostałe pola promptów, na przykład szablon promptu agenta, zostają przy czcionce o stałej szerokości znaków.
 

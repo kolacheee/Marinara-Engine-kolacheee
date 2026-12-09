@@ -17,7 +17,7 @@ Ein Preset bewirkt nichts, bis ein Chat es nutzt. In einem **Roleplay**-Chat geh
 Über **Chat-Einstellungen**:
 
 1. Öffne den Chat und dann **Chat-Einstellungen**.
-2. Such **Prompt Preset** und wähl im Dropdown-Menü ein Preset.
+2. Such **Prompt-Preset** und wähl im Dropdown-Menü ein Preset.
 
 Hat das Preset Variablen, öffnet sich das Fenster **Configure Preset Variables** (Preset-Variablen konfigurieren). Siehe [Preset-Variablen](preset-variables.md). Wechselst du das Preset, gehen frühere Variablen-Auswahlen verloren.
 
@@ -27,12 +27,25 @@ Hat das Preset Variablen, öffnet sich das Fenster **Configure Preset Variables*
 2. Klick auf **New preset** (Neues Preset). Das Fenster **Create Preset** (Preset erstellen) öffnet sich.
 3. Gib einen **Name** ein. Das Feld ist Pflicht. Ergänze bei Bedarf eine **Description** (Beschreibung).
 4. Klick auf **Create**. Das Preset öffnet sich im **Preset Editor**.
-5. Bau den Prompt auf dem Tab **Sections** (Abschnitte) zusammen.
+5. Bau den Prompt links unter **Prompt-Reihenfolge** zusammen.
 6. Klick oben rechts auf **Save** (Speichern).
 
 Der Editor speichert nicht von selbst. Klick nach jeder Änderung auf **Save**. Verlässt du ihn mit ungespeicherten Änderungen, bietet eine Warnung **Keep editing**, **Discard** und **Save & close** an.
 
-Zum Exportieren klickst du in der oberen Leiste auf das Symbol mit dem Pfeil nach oben (Tooltip **Export preset**). Bei ungespeicherten Änderungen bittet Marinara dich, zuerst zu speichern. Zum Löschen klickst du auf das Papierkorb-Symbol.
+Zum Exportieren klickst du oben auf **Exportieren**. Bei ungespeicherten Änderungen bittet Marinara dich, zuerst zu speichern. Für eine Datei, die SillyTavern importieren kann, öffne oben das Menü **⋯** und wähl **Für SillyTavern exportieren**. Siehe [Für SillyTavern exportieren](#export-for-sillytavern). Zum Löschen öffnest du oben das Menü **⋯** und wählst **Preset löschen**. Im klassischen Layout exportierst du über das Symbol mit dem Pfeil nach oben (Tooltip **Preset exportieren**) und löschst über das Papierkorb-Symbol.
+
+### Für SillyTavern exportieren
+
+**Für SillyTavern exportieren** speichert das Preset als Chat-Completion-Preset für SillyTavern. Importiere es dort im Panel **AI Response Configuration**. Die Datei behält:
+
+- die Prompt-Reihenfolge, die Rolle jedes Prompts, seinen An-/Aus-Zustand und Einfügungen in festgelegter Tiefe,
+- die XML- oder Markdown-Umschließung, die in den Prompt-Text geschrieben wird. Aus einer Gruppe werden ein öffnender und ein schließender Prompt um ihre Prompts herum,
+- die Marker für Charakter, Persona, Weltwissen, Chat-Beispiele und Chatverlauf als SillyTaverns eigene Marker,
+- Preset-Variablen wie `{{POV}}`, ausgefüllt mit der Standardauswahl des Presets,
+- Temperatur, Top P, Top K, Min P, die Penalties und den vorgegebenen Antwortanfang,
+- die mit dem Preset verknüpften Regex-Skripte.
+
+Marker, für die SillyTavern keinen Platz hat, etwa Chat-Zusammenfassung, Memory Recall und Agentendaten, werden weggelassen. **Exportieren** (Marinaras eigenes Dateiformat) behält alles.
 
 ## Die Presets-Seite
 
@@ -40,7 +53,7 @@ Unter **Library → Presets** stehen deine Presets in einer Tabelle mit den Spal
 
 So organisierst du Presets:
 
-- **⋯** am Ende einer Zeile (oder ein Rechtsklick auf die Zeile) bietet **Duplicate** (Duplizieren), **Move to folder** (In Ordner verschieben), **Export** (Exportieren), **Select** (Auswählen) und **Delete** (Löschen). **Duplicate** erstellt eine bearbeitbare Kopie und öffnet sie. So passt du ein mitgeliefertes Preset an. Das Standard-Preset lässt sich nicht löschen.
+- **⋯** am Ende einer Zeile (oder ein Rechtsklick auf die Zeile) bietet **Duplicate** (Duplizieren), **Move to folder** (In Ordner verschieben), **Export** (Exportieren), **Für SillyTavern exportieren**, **Select** (Auswählen) und **Delete** (Löschen). **Duplicate** erstellt eine bearbeitbare Kopie und öffnet sie. So passt du ein mitgeliefertes Preset an. Das Standard-Preset lässt sich nicht löschen.
 - Zieh eine Zeile über oder unter eine andere, um deine eigene Reihenfolge festzulegen. Das Sortiermenü wechselt zu **My order**.
 - **New folder** (Neuer Ordner; das Ordnersymbol neben dem Titel) gruppiert Presets. Zieh ein Preset auf einen Ordner oder nutze **Move to folder**.
 - Mit **Select** (dem Häkchen-Symbol neben dem Titel) wählst du mehrere Presets aus. Anschließend kannst du sie über die Leiste unten mit **Move to folder** verschieben, mit **Export** (als ein `marinara-presets.zip`) exportieren oder mit **Delete** löschen.
@@ -53,21 +66,24 @@ Das Panel hat vier Tabs: **Prompts**, **Regex-Skripte**, **Tools** und **Chat-Se
 
 - **Search presets** (Presets durchsuchen) filtert die Liste.
 - Das Sortiermenü bietet **Manual order** (manuelle Reihenfolge), **A-Z**, **Z-A**, **Newest**, **Oldest**, **Meiste Tokens** und **Wenigste Tokens**. Die Größe zählt den eigenen Text der aktivierten Abschnitte, also die Anweisungen, die ein Preset immer sendet. Marker-Abschnitte wie Charakter, Lorebook und Chatverlauf werden pro Chat gefüllt und nicht mitgezählt. Jede Zeile zeigt die Schätzung. Bei **Manual order** ziehst du eine Zeile oder drückst auf einer fokussierten Zeile <kbd>Alt</kbd>+<kbd>Up</kbd> oder <kbd>Alt</kbd>+<kbd>Down</kbd>. Auf einem Touchscreen hältst du eine Zeile gedrückt, um sie aufzunehmen.
-- **New Folder** (Neuer Ordner) gruppiert Presets. Zieh ein Preset auf einen Ordner; ein Doppelklick oder Doppeltipp auf einen Ordner benennt ihn um.
+- **New Folder** (Neuer Ordner) gruppiert Presets. Zieh ein Preset auf einen Ordner; ein Doppelklick oder Doppeltipp auf einen Ordner benennt ihn um. Ordner können Ordner enthalten: siehe [Ordner in Ordnern](../characters/library-organization.md#folders-inside-folders).
 
 Jede Zeile zeigt Name, Wrap-Format, Anzahl der Abschnitte und Autor. Das Abzeichen **DEFAULT** kennzeichnet den mit Stern markierten Standard. Ein Klick auf eine Zeile öffnet das Preset.
 
-## Die Tabs im Preset Editor
+## Die Seiten im Preset-Editor
 
-| Tab | Was er enthält |
+In der linken Spalte des Editors stehen unter **Preset** die Seiten des Presets und darunter unter **Prompt-Reihenfolge** seine Abschnitte. Klick auf eine Seite oder einen Abschnitt, um den Inhalt rechts anzuzeigen. Auf dem Handy öffnet sich der Editor mit einer Liste derselben Seiten; **Übersicht** heißt dort **Details**. Im klassischen Layout sind die Seiten Tabs am oberen Rand, und **Prompt-Reihenfolge** ist der Tab **Abschnitte**.
+
+| Seite | Was sie enthält |
 | --- | --- |
 | **Overview** | Name, Beschreibung, Wrap-Format und Autor. |
-| **Sections** | Der Prompt-Aufbau aus Blöcken und Markern. |
-| **Prompts** | Die Modus-Prompts für Conversation- und Game-Chats. |
+| **Modus-Prompts** | Die Modus-Prompts für Conversation- und Game-Chats sowie **Game-Story-Einstellungen**. Im klassischen Layout der Tab **Prompts**. |
+| **Variablen** | Die Variablen des Presets. Siehe [Preset-Variablen](preset-variables.md). |
 | **Parameters** | Die anfänglichen Generierungseinstellungen. Siehe [Generierungsparameter](generation-parameters.md). |
 | **Regex** | Mit diesem Preset verknüpfte Regex-Skripte und der **Scoped regex default** (Standard für bereichsbezogene Regex-Skripte). Siehe [Regex-Skripte](../extending/regex-scripts.md). |
+| **Prompt-Reihenfolge** | Der Prompt-Aufbau aus Blöcken und Markern. Siehe [Abschnitte und Marker](#sections-and-markers). |
 
-### Tab Overview
+### Übersicht
 
 - **Name** ist der Titel im Panel **Presets**.
 - **Description** ist eine kurze Zusammenfassung.
@@ -77,7 +93,7 @@ Jede Zeile zeigt Name, Wrap-Format, Anzahl der Abschnitte und Autor. Das Abzeich
 
 Zwei schreibgeschützte Karten zeigen die Anzahl der **Sections** und **Groups**.
 
-### Tab Prompts
+### Modus-Prompts
 
 - **Conversation Mode** ist ein Textfeld für den Conversation-Prompt dieses Presets. Lass es leer, um den eingebauten Prompt zu nutzen.
 - **Roleplay Mode** lässt sich hier nicht bearbeiten. Roleplay nutzt den Prompt, der aus deinen **Sections** zusammengesetzt wird.
@@ -88,18 +104,7 @@ Zwei schreibgeschützte Karten zeigen die Anzahl der **Sections** und **Groups**
 
 Ein Preset kann Erzählstil, Gewaltstufe und inhaltliche Grenzen in Game Mode übernehmen, damit du sie nicht für jedes Spiel neu festlegen musst. Siehe [Erzählstil, Gewalt und inhaltliche Grenzen](../game/getting-started.md#story-style-violence-and-content-boundaries).
 
-1. Schalte im Tab **Prompts** unter **Game-Story-Einstellungen** die Option **Story-Einstellungen in Spiele übernehmen, die dieses Preset verwenden** ein.
-2. Wähl einen **Erzählstil** und eine **Gewalt**-Stufe. **Altersfreigabe folgen** belässt die Gewalt jedes Spiels beim Standard seiner Freigabe.
-3. Optional: Schreib **Inhaltliche Grenzen**, eine pro Zeile.
-4. Klick auf **Speichern**.
-
-Wenn du das Preset auf der Einrichtungsseite oder unter **Chat-Einstellungen → Prompt-Preset** für ein Spiel auswählst, übernimmt das Spiel dessen Erzählstil und Gewalt. Die Grenzen des Presets kommen zu den vorhandenen Grenzen des Spiels hinzu, sodass keine eigenen Grenzen des Spiels entfernt werden. Spätere Änderungen am Preset ändern keine Spiele, die es bereits ausgewählt haben. Beim Duplizieren, Exportieren oder Importieren des Presets bleibt die Einstellung erhalten.
-
-#### Game-Story-Einstellungen
-
-Ein Preset kann Erzählstil, Gewaltstufe und inhaltliche Grenzen in Game Mode übernehmen, damit du sie nicht für jedes Spiel neu festlegen musst. Siehe [Erzählstil, Gewalt und inhaltliche Grenzen](../game/getting-started.md#story-style-violence-and-content-boundaries).
-
-1. Schalte im Tab **Prompts** unter **Game-Story-Einstellungen** die Option **Story-Einstellungen in Spiele übernehmen, die dieses Preset verwenden** ein.
+1. Schalte auf **Modus-Prompts** unter **Game-Story-Einstellungen** die Option **Story-Einstellungen in Spiele übernehmen, die dieses Preset verwenden** ein.
 2. Wähl einen **Erzählstil** und eine **Gewalt**-Stufe. **Altersfreigabe folgen** belässt die Gewalt jedes Spiels beim Standard seiner Freigabe.
 3. Optional: Schreib **Inhaltliche Grenzen**, eine pro Zeile.
 4. Klick auf **Speichern**.
@@ -119,13 +124,13 @@ Auch das Löschen des Presets im Panel **Presets** stellt seine Standardwerte wi
 
 Bringt ein Update eine neue Version des Presets mit, übernimmt Marinara sie nur, wenn du das Preset nicht bearbeitet hast. Andernfalls bleiben deine Änderungen erhalten, und **Standardwerte wiederherstellen** übernimmt die neue Version.
 
-Das Preset liefert Prompt-Text, aber keine Generierungsparameter; sein Tab **Parameter** enthält daher keine Einstellungen. Seine älteren gespeicherten Einstellungen für Sampling, Reasoning, Formatierung und Tokens werden ignoriert; stattdessen gelten deine Kontoeinstellungen, Chat-Überschreibungen und die Standardwerte der App.
+Das Preset liefert Prompt-Text, aber keine Generierungsparameter; seine Seite **Parameter** enthält daher keine Einstellungen. Seine älteren gespeicherten Einstellungen für Sampling, Reasoning, Formatierung und Tokens werden ignoriert; stattdessen gelten deine Kontoeinstellungen, Chat-Überschreibungen und die Standardwerte der App.
 
 ## Abschnitte und Marker
 
-Auf dem Tab **Sections** baust du den Prompt. Die Abschnitte werden von oben nach unten zusammengesetzt.
+Unter **Prompt-Reihenfolge** baust du den Prompt. Die Abschnitte werden von oben nach unten zusammengesetzt.
 
-1. Klick auf **Add Section** (Abschnitt hinzufügen).
+1. Klick auf **Abschnitt hinzufügen**.
 2. Wähl **Prompt Block** oder einen Marker.
 
 Ein **Prompt Block** ist Text, den du selbst schreibst: System-Anweisungen, Vorgaben zum Ton, alles, was in jedem Prompt stehen soll. Ein Marker hat keinen eigenen Text. Marinara füllt ihn beim Senden des Prompts mit aktuellen Inhalten aus dem Chat.
@@ -176,7 +181,7 @@ Die Bedienelemente der Zeile:
 
 Eine Gruppe fasst mehrere Abschnitte in einem Container zusammen.
 
-1. Klick auf dem Tab **Sections** auf **Groups** (Gruppen) und dann auf **New Group** (Neue Gruppe).
+1. Klick unter **Prompt-Reihenfolge** auf **Gruppen** und dann auf **Neue Gruppe**.
 2. Klick auf den Namen der Gruppe, um sie umzubenennen.
 3. Klapp einen Abschnitt auf und wähl die Gruppe in seinem Dropdown-Menü **Group**.
 
@@ -191,7 +196,7 @@ Jeder Abschnitt hat in seinem Editor die Einstellung **Position**.
 
 ## Wrap-Formate
 
-**Wrap Format** auf dem Tab **Overview** legt fest, wie jeder Abschnitt umschlossen wird.
+**Umschließungsformat** auf der Seite **Übersicht** legt fest, wie jeder Abschnitt umschlossen wird.
 
 | Format | Ergebnis |
 | --- | --- |
@@ -230,7 +235,7 @@ Um ihre Position selbst festzulegen, füge dem Preset einen **Memory Recall**-Ma
 
 **Neuester Verlauf** sendet die neuesten Nachrichten an seiner Position, **Chatverlauf** die älteren. Abschnitte dazwischen landen zwischen alten und neuen Nachrichten. Nutze das für wechselnde Details wie Schauplatz oder Anwesende. Unveränderliche Details bleiben über **Chatverlauf**.
 
-1. Klick unter **Abschnitte** auf **Abschnitt hinzufügen**, dann **Neuester Verlauf**. Es erscheint direkt nach **Chatverlauf**.
+1. Klick unter **Prompt-Reihenfolge** auf **Abschnitt hinzufügen**, dann **Neuester Verlauf**. Es erscheint direkt nach **Chatverlauf**.
 2. Klappe es auf und setze **Neueste Nachrichten** (Standard 4).
 3. Ziehe wechselnde Abschnitte, etwa **Lorebook Marker** oder Agentenabschnitte, zwischen **Chatverlauf** und **Neuester Verlauf**.
 4. Klick auf **Speichern**.

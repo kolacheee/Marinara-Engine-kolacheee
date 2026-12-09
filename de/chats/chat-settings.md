@@ -32,8 +32,8 @@ Auf einem Handy oder Tablet steht das Feld oben auf der Seite Schnellzugriff und
 Hefte die Abschnitte an, die du am häufigsten nutzt, damit du sie mit einmal Tippen erreichst.
 
 - **Einen Abschnitt anheften:** Zeig am Computer auf den Titel eines Abschnitts und klick auf die Stecknadel daneben. Öffne auf einem Handy oder Tablet die Seite des Abschnitts und tippe auf die Stecknadel in der Kopfzeile neben der Schließen-Schaltfläche. Unter **Bearbeiten** hat jede Zeile eine Stecknadel neben dem Auge.
-- **Handy und Tablet:** Die Seite Schnellzugriff zeigt deine angehefteten Abschnitte, dann die Schalter für Agenten, Tracker und Übersetzen sowie **Alle Einstellungen**. Anfangs enthält sie Verbindung, Prompt-Preset, Persona und Lorebooks.
-- **Computer:** Wechsle neben dem Suchfeld zwischen **Schnellzugriff** und **Alle**. Der Schnellzugriff zeigt nur deine angehefteten Abschnitte, mit **Alle Einstellungen** am Ende. Alle ist der Standard.
+- **Handy und Tablet:** Die Seite Schnellzugriff zeigt deine angehefteten Abschnitte, dann die Schalter für **Agenten**, **Tracker-Panel** und **Übersetzen** sowie **Alle Einstellungen**. Anfangs enthält sie Verbindung, Prompt-Preset, Persona und Lorebooks.
+- **Computer:** Wechsle neben dem Suchfeld zwischen **Schnellzugriff** und **Alle**. Der Schnellzugriff zeigt nur deine angehefteten Abschnitte, dann dieselben Schalter für **Agenten**, **Tracker-Panel** und **Übersetzen** wie auf einem Handy, mit **Alle Einstellungen** am Ende. Alle ist der Standard.
 - **Reihenfolge:** Zieh Abschnitte unter **Bearbeiten** an die gewünschte Stelle. Der Schnellzugriff folgt derselben Reihenfolge.
 
 Anheftungen werden pro Chat-Modus gespeichert, wie die Reihenfolge und die ausgeblendeten Abschnitte unter Bearbeiten. **Ansicht zurücksetzen** stellt auch die ursprünglichen Anheftungen wieder her.
@@ -45,22 +45,22 @@ Welche Abschnitte du siehst, hängt vom Chat-Modus ab. Den Abschnitt **Impersona
 - Chat-Setup: Wendet ein Bündel von Chat-Einstellungen an oder speichert es. Am Computer findest du es unter **Bearbeiten**. Siehe [Chat-Setups](settings-profiles.md). (Conversation, Roleplay.)
 - **Search messages** (Nachrichten suchen): Findet Nachrichten über Wörter oder über `#` und eine Nachrichtennummer. Die Tabs **Bookmarks** (Lesezeichen) und **Trash** (Papierkorb) listen Nachrichten mit Lesezeichen und gelöschte Nachrichten auf. (Nicht in Game.)
 - **Chatname**: Der Name in deiner Chatliste. Klick darauf, um ihn umzubenennen. Er wird nie an das Modell gesendet.
-- **Chat Branches** (Chat-Verzweigungen): Verzweigungen wechseln, umbenennen, exportieren und importieren. Siehe [Chat-Verzweigungen](branches.md).
+- **Chat-Verzweigungen**: Verzweigungen wechseln, umbenennen, exportieren und importieren. Siehe [Chat-Verzweigungen](branches.md).
 - **Connection** (Verbindung): Welches Modell in diesem Chat antwortet. Siehe unten.
-- **Prompt Preset**: Der gespeicherte Prompt-Aufbau für diesen Chat. In einem Spiel enthält der Abschnitt außerdem Erzählstil, Gewalt, inhaltliche Grenzen und Altersfreigabe-Richtlinien. Siehe [Während eines Spiels ändern](../game/getting-started.md#change-them-during-a-game).
-- **Advanced Parameters** (erweiterte Parameter): Überschreibt für diesen Chat Generierungseinstellungen wie die Temperature. Siehe [Generierungsparameter](../prompts/generation-parameters.md).
+- **Prompt-Preset**: Der gespeicherte Prompt-Aufbau für diesen Chat. In einem Spiel enthält der Abschnitt außerdem Erzählstil, Gewalt, inhaltliche Grenzen und Altersfreigabe-Richtlinien. Siehe [Während eines Spiels ändern](../game/getting-started.md#change-them-during-a-game).
+- **Erweiterte Parameter**: Überschreibt für diesen Chat Generierungseinstellungen wie die Temperature. Siehe [Generierungsparameter](../prompts/generation-parameters.md).
 - **Persona**: Wen du spielst. Siehe [Die Persona für einen Chat auswählen](../characters/choosing-your-persona.md). (Conversation, Roleplay.)
 - **Characters** (Charaktere): Die Charaktere im Chat. (Conversation, Roleplay.)
 - **Garderobe**: Das Outfit und die Gestalt, die jeder Charakter und deine Persona in diesem Chat tragen. Das Menü jedes Eintrags zeigt seine Beschreibung. Ist kein Outfit ausgewählt, wird das Standardoutfit der Karte getragen und im Menü steht **Standard (Name)**; **Keines** legt es ab. Eine Gestalt mit eigenem Text legt das Standardoutfit ebenfalls ab. Das Standardoutfit ist auch unter seinem Namen aufgeführt: Wählst du es dort aus, wird es als vollständiges Outfit über jeder Gestalt getragen, mit seiner Erinnerung nach dem Chatverlauf. Die Schaltfläche zum Aufklappen neben einem getragenen Eintrag zeigt ihn vollständig, und **In Karte bearbeiten** öffnet die Karte bei diesem Eintrag. Siehe [Einen Charakter mit der Garderobe einkleiden](../characters/creating-and-editing-characters.md#dress-a-character-with-the-wardrobe). (Nur sichtbar, wenn eine Karte im Chat eine Garderobe hat.)
 - **Ruleset** (Regelsatz): Spielt den Chat nach einem Regelsatz für Tischrollenspiele, mit Würfelproben und Charakterbögen. Siehe [Roleplay: Mit einem Regelsatz spielen](../roleplay/rulesets.md). (Roleplay.)
 - **Party**: Ersetzt **Persona** und **Characters** und vereint beides an einer Stelle. (Game.)
-- **Group Chat** (Gruppenchat): Wer in einer Gruppe spricht. Siehe [Gruppenchats](group-chats.md). (Chats mit mehr als einem Charakter.)
-- **Scoped Regex Scripts**: Steuert pro Chat die Regex-Skripte, die zu einem Charakter gehören. Siehe [Regex-Skripte](../extending/regex-scripts.md#the-per-chat-scoped-regex-scripts-setting). (Nur sichtbar, wenn ein Charakter des Chats gebundene Skripte hat.)
-- **Chat Variables** (Chat-Variablen): Benannter Text, den du mit `{{name}}` wiederverwendest. Siehe unten.
-- **Connected Chats** (verknüpfte Chats): Verknüpft einen Chat mit einem anderen. Siehe [Verknüpfte Chats](connected-chats.md).
+- **Gruppenchat**: Wer in einer Gruppe spricht. Siehe [Gruppenchats](group-chats.md). (Chats mit mehr als einem Charakter.)
+- **Zugeordnete Regex-Skripte**: Steuert pro Chat die Regex-Skripte, die zu einem Charakter gehören. Siehe [Regex-Skripte](../extending/regex-scripts.md#the-per-chat-scoped-regex-scripts-setting). (Nur sichtbar, wenn ein Charakter des Chats gebundene Skripte hat.)
+- **Chat-Variablen**: Benannter Text, den du mit `{{name}}` wiederverwendest. Siehe unten.
+- **Verknüpfte Chats**: Verknüpft einen Chat mit einem anderen. Siehe [Verknüpfte Chats](connected-chats.md).
 - **Lorebooks**: Hängt Weltwissen an. Siehe [Lorebooks – Überblick](../lorebooks/overview.md).
 - **Chat Summary** (Chat-Zusammenfassung): Zeigt Zusammenfassungen zur Prüfung an und erstellt neue. Siehe [Memory Recall und Chat-Zusammenfassungen](../agents/memory.md#chat-summary-roleplay). (Wo Zusammenfassungen gelten.)
-- **Active Context** (aktiver Kontext): Zeigt die Lorebooks und den Kontext, die in diesem Chat aktiv sind. Siehe [Token-Budgets und Rekursion](../lorebooks/token-budgets.md#seeing-skipped-entries-in-active-context).
+- **Aktiver Kontext**: Zeigt die Lorebooks und den Kontext, die in diesem Chat aktiv sind. Siehe [Token-Budgets und Rekursion](../lorebooks/token-budgets.md#seeing-skipped-entries-in-active-context).
 - **Agents** (Agenten): Schaltet Helfer ein. Siehe [Agenten: KI-Helfer für deine Chats](../agents/agents-overview.md).
 - **Agent activity** (Agentenaktivität): Zeigt, was Agenten getan haben. Tracker neu ausführen, Agenten erneut versuchen oder stoppen, Tracker leeren. Siehe [Agent activity](../roleplay/getting-started.md#agent-activity). (Roleplay, mit eingeschalteten Agenten oder Advanced Memory.)
 - **Author's Notes** (Autorennotizen): Eine Notiz, die das Modell in jedem Zug liest. Siehe [Author's Notes](../roleplay/getting-started.md#authors-notes). (Roleplay.)
@@ -69,10 +69,11 @@ Welche Abschnitte du siehst, hängt vom Chat-Modus ab. Den Abschnitt **Impersona
 - **Widgets**: Welche HUD-Widgets im Spiel erscheinen. (Game.)
 - **Impersonate**: Einstellungen für den Befehl `/impersonate`. (Roleplay.)
 - **Memory Recall**: Erinnert sich an frühere Teile des Chats. Siehe [Memory Recall und Chat-Zusammenfassungen](../agents/memory.md). (Nicht in der Lite-Version.)
-- **Function Calling** (Funktionsaufrufe): Lässt das Modell in diesem Chat Tools (Funktionen) nutzen.
+- **Funktionsaufrufe**: Lässt das Modell in diesem Chat Tools (Funktionen) nutzen.
 - **Translation** (Übersetzung): Automatische Übersetzung von Nachrichten. Siehe [Nachrichtenübersetzung](../integrations/message-translation.md).
+- **Nutzung**: Die Tokens, die dieser Chat verbraucht hat, und die Kosten, sofern der Dienst sie meldet. Siehe [Die Nutzung eines Chats ansehen](#see-what-a-chat-used).
 
-Conversation-Chats haben außerdem die Abschnitte Autonomous Messaging (Charaktere schreiben dir von sich aus zuerst), Commands (Aktionen, die Charaktere selbst ausführen) und Notizen. Sie werden in [Conversation Mode: Erste Schritte](../conversation/getting-started.md) beschrieben.
+Conversation-Chats haben außerdem die Abschnitte Autonome Nachrichten (Charaktere schreiben dir von sich aus zuerst), Commands (Aktionen, die Charaktere selbst ausführen) und Notizen. Sie werden in [Conversation Mode: Erste Schritte](../conversation/getting-started.md) beschrieben.
 
 ## Das Modell für einen Chat wählen
 
@@ -85,11 +86,28 @@ Im Abschnitt **Connection** wählst du das Modell, das in diesem Chat antwortet.
 
 **Wie Main** hebt die eigene Auswahl des Chats auf, sodass sich der Chat mitändert, wenn du Main änderst. **Shuffle** (Zufallsauswahl) wählt für jede Antwort ein anderes Modell aus deinem Pool. Siehe [Shuffle](../connections/organizing-connections.md#shuffle). Braucht ein Konto einen Key oder ist es ausgeschaltet, führt sein Modell zur passenden Reparaturaktion. Wie du ein Konto hinzufügst, steht unter [Verbindung zu einem KI-Anbieter herstellen](../connections/connecting-to-a-provider.md).
 
+## Die Nutzung eines Chats ansehen
+
+Der Abschnitt **Nutzung** am Ende der Chat-Einstellungen zählt die Tokens zusammen, die dieser Chat verbraucht hat. Ein Token ist ein kleines Textstück, etwa drei Viertel eines Wortes, und die meisten Dienste rechnen danach ab. Such nach „Tokens“, „Kosten“ oder „Nutzung“, um dorthin zu springen.
+
+| Zeile | Was sie zählt |
+| --- | --- |
+| **Neue Eingabe** | Prompt-Tokens, die der Dienst neu gelesen hat, einschließlich der Tokens, die er in seinen Prompt-Cache geschrieben hat. |
+| **Zwischengespeicherte Eingabe** | Prompt-Tokens, die aus dem Prompt-Cache des Dienstes gelesen wurden. Sie werden meist günstiger abgerechnet. |
+| **Ausgabe** | Die Tokens der Antworten, einschließlich verborgener Gedankengänge. |
+| **Agenten** | Tokens, die Agenten und der Tool-Planer in Game für diesen Chat verbraucht haben. |
+| **Gesamt** | Alles oben Genannte, zusammen mit der Anzahl der gezählten Antworten. |
+| **Kosten** | Erscheint nur, wenn ein Dienst wie OpenRouter die Kosten eines Aufrufs gemeldet hat. |
+
+- Jede gespeicherte Antwort zählt, auch neu generierte Swipes, weil jede davon eine bezahlte Anfrage war.
+- Die Zahlen stammen aus den Angaben des Dienstes zu jeder Antwort. Eine Antwort ohne gemeldete Token-Zahlen und eine gelöschte Nachricht zählen nicht mit.
+- Marinara schätzt niemals einen Preis. Haben einige Aufrufe Kosten gemeldet und andere nicht (Agenten tun das nie), weist der Hinweis unter **Kosten** darauf hin, dass nur die Aufrufe mit Kostenangabe enthalten sind.
+
 ## Chat-Variablen verwenden
 
 Eine Chat-Variable ist ein Name für ein Textstück. Leg zum Beispiel `char1` mit dem Wert `Mary` an und schreib dann `{{char1}} walks in.` in eine Nachricht. Das Modell liest „Mary walks in.“
 
-1. Öffne **Chat-Einstellungen** und den Abschnitt **Chat Variables**.
+1. Öffne **Chat-Einstellungen** und den Abschnitt **Chat-Variablen**.
 2. Tippe auf **Add variable** (Variable hinzufügen) und füll dann **name** (Name) und **value** (Wert) der Zeile aus.
 3. Drück <kbd>Enter</kbd> oder klick außerhalb des Feldes, um zu speichern. Die Papierkorb-Schaltfläche entfernt eine Variable.
 
@@ -107,13 +125,15 @@ Ein Chat-Setup ist ein gespeichertes Bündel von Chat-Einstellungen, das du auf 
 
 ## Das Fenster verschieben, anheften und sperren
 
-Am Computer starten die Chat-Einstellungen rechts als **Angedockt**. Soll das Panel als Fenster über dem Chat schweben, klick auf **Bearbeiten** und wähl **Schwebend**. Ein angedocktes Panel wird breiter oder schmaler, wenn du seinen linken Rand ziehst; **Standardbreite** setzt es zurück. Der Inhalt eines schwebenden Fensters ordnet sich passend zur Größe an, und es öffnet sich an seiner gespeicherten Position.
+Am Computer starten die Chat-Einstellungen rechts als **Angedockt**. Soll das Panel als Fenster über dem Chat schweben, klick auf **Bearbeiten** und wähl **Schwebend**. Ein angedocktes Panel wird breiter oder schmaler, wenn du den Griff an seinem linken Rand ziehst, wie bei der Bibliothek. Es teilt sich die Breite mit der Bibliothek. Ein Doppelklick auf den Griff oder **Standardbreite** unter **Bearbeiten** setzt sie zurück. Der Inhalt eines schwebenden Fensters ordnet sich passend zur Größe an, und es öffnet sich an seiner gespeicherten Position.
 
 - Verschieben: Zieh die Titelleiste. Oder fokussiere die Titelleiste und nutze die Pfeiltasten, mit <kbd>Umschalt</kbd> für größere Schritte.
 - Größe ändern: Zieh eine Kante oder Ecke. Oder fokussiere den Griff unten rechts und nutze die Pfeiltasten.
-- Anheften: Klick auf **Pin** (anheften). Ein angeheftetes Fenster bleibt offen, wenn du woanders klickst, und öffnet sich nach dem Neuladen wieder. Ein nicht angeheftetes Fenster schließt sich, wenn du außerhalb klickst oder <kbd>Esc</kbd> drückst, außer du schreibst gerade oder nutzt ein geöffnetes Menü.
-- Sperren: Klick auf **Lock** (sperren). Das Fenster lässt sich weder verschieben noch in der Größe ändern, und seine Schaltfläche bleibt an ihrem Platz. Öffnen kannst du es weiterhin.
+- Anheften: Klick in seiner Titelleiste auf **⋯** und dann auf **Fenster anheften**. Ein angeheftetes Fenster bleibt offen, wenn du woanders klickst, und öffnet sich nach dem Neuladen wieder. Ein nicht angeheftetes Fenster schließt sich, wenn du außerhalb klickst oder <kbd>Esc</kbd> drückst, außer du schreibst gerade oder nutzt ein geöffnetes Menü.
+- Sperren: Klick auf **⋯** und dann auf **Fenster sperren**. Das Fenster lässt sich weder verschieben noch in der Größe ändern, und seine Schaltfläche bleibt an ihrem Platz. Öffnen kannst du es weiterhin.
 - Schließen: Klick auf **X**.
+
+Die Titelleiste des Fensters enthält nur **⋯** und **X**. Seine anderen Schaltflächen, etwa **Ansicht zurücksetzen**, stehen als Einträge im **⋯**-Menü neben den Dock-Optionen, **Fenster anheften** und **Fenster sperren**.
 
 Fenster bleiben im Chatbereich. Ein Fenster oder eine Schaltfläche kann neben dem Nachrichtenfeld sitzen, verdeckt es aber nie. Am Telefon öffnen sich die Chat-Einstellungen als Panel über die ganze Breite, das oberhalb der Tastatur Platz findet.
 
@@ -121,12 +141,12 @@ Fenster bleiben im Chatbereich. Ein Fenster oder eine Schaltfläche kann neben d
 
 Diese Schaltflächen sitzen in der Titelleiste.
 
-- **Help** (das **?**) blendet Beschriftungen ein, die die Bedienelemente des Chats erklären. Am Telefon schließt es zuerst die Chat-Einstellungen. Zum Ausblenden schaltest du **Settings → General → Confirmations & Help → Hide chat Help button** ein.
+- **Help** (das **?**) blendet Beschriftungen ein, die die Bedienelemente des Chats erklären. Am Telefon schließt es zuerst die Chat-Einstellungen. Zum Ausblenden schaltest du **Einstellungen → Allgemein → Bestätigungen & Hilfe → Chat-Hilfe-Schaltfläche ausblenden** ein.
 - **Ansicht zurücksetzen** (der kreisförmige Pfeil) fragt nach einer Bestätigung und stellt dann die Ausgangsanordnung dieses Chats wieder her: Herausgelöste Abschnitte kehren zurück, und Fenstergrößen, Positionen, Anheftungen und Sperren werden zurückgesetzt.
 - **Favorite layout** (Lieblingsanordnung, der Stern) speichert diese Anordnung für neue Chats. Siehe [Eine Anordnung für neue Chats wählen](#choosing-a-layout-for-new-chats).
-- **Tracker Panel** (der Würfel) schaltet das Panel in einem Roleplay-Chat mit Agenten oder Advanced Memory ein und aus. Am Computer öffnet es sich neben dem Chat. Am Telefon oder Tablet öffnet es eine verschiebbare Schaltfläche. Der Würfel ändert auch die Einstellung Tracker Panel unter **Settings → Roleplay → Tracker Panel**.
+- **Tracker-Panel** (der Würfel) schaltet das Panel in einem Roleplay-Chat mit Agenten oder Advanced Memory ein und aus. Es sitzt in der Titelleiste, egal ob die Chat-Einstellungen angedockt sind oder schweben. Der Schalter **Tracker-Panel** im **Schnellzugriff** (neben **Agenten** und **Übersetzen**) und der Eintrag **Tracker-Panel** unter **Agenten → Tracker-Steuerung** sind derselbe Schalter. Über „tracker“ in **Einstellung suchen** oder **Ctrl+K** findest du ihn. Am Computer öffnet sich das Panel neben dem Chat (auf einem iPad im Querformat über dem Rand des Chats). Auf einem Handy oder Tablet im Hochformat öffnet es die Szenenleiste unter der oberen Leiste. Es ändert auch die Einstellung Tracker-Panel unter **Einstellungen → Roleplay → Tracker-Panel**.
 
-Ist das Tracker Panel ausgeblendet, nutzen die Tracker am Computer das [Trackers-Fenster](../roleplay/hud-and-trackers.md#the-trackers-window). Ist neben deinen Nachrichten wenig Platz, erscheint es zunächst als kleine Schaltfläche **Trackers**. Mit dem Würfel blendest du das Tracker Panel wieder ein.
+Ist das Tracker-Panel ausgeblendet, nutzen die Tracker am Computer das [Trackers-Fenster](../roleplay/hud-and-trackers.md#the-trackers-window). Ist neben deinen Nachrichten wenig Platz, erscheint es zunächst als kleine Schaltfläche **Trackers**. Mit dem Würfel blendest du das Tracker-Panel wieder ein.
 
 ## Einen Abschnitt in einem eigenen Fenster öffnen
 
@@ -139,6 +159,23 @@ Löse einen Abschnitt heraus, um ihm ein eigenes Fenster zu geben.
 **X** verkleinert den Abschnitt zu einer kleinen Schaltfläche mit seinem Symbol. Zieh die Schaltfläche an die gewünschte Stelle und klick darauf, um das Fenster wieder zu öffnen. Tracker lassen sich ebenso aus dem Fenster Trackers herauslösen, ihre Rückkehr-Schaltfläche heißt **Put back in Trackers** (zurück zu Trackers).
 
 Am Telefon schließt das Herauslösen die Chat-Einstellungen und fügt den Abschnitt zum Drei-Punkte-Menü **Chat tools** (Chat-Tools) hinzu. Tippe auf die Punkte und dann auf das runde Symbol des Abschnitts. Tippe auf **Zurück in die Chat-Einstellungen**, um ihn zurückzulegen.
+
+## Fenster neben dem Chat andocken
+
+Am Computer oder auf einem iPad im Querformat kann ein Fenster in einer Spalte neben dem Chat andocken, statt darüber zu schweben. Der Chat wird schmaler, um Platz zu schaffen, und die Seitenleiste Chats | Bibliothek bleibt an ihrem Platz. Andocken lassen sich herausgelöste Abschnitte, das Trackers-Fenster und einzelne Tracker sowie Steuerungsfenster.
+
+- Ein Fenster andocken: Klick in seiner Titelleiste auf **⋯** und dann auf **Links andocken** oder **Rechts andocken**. Oder zieh das Fenster an seiner Titelleiste zum linken oder rechten Chatrand oder über die Seitenleiste. Ein hervorgehobener Bereich zeigt das Ziel.
+- Fenster stapeln oder gruppieren: Zieh ein Fenster über ein angedocktes Fenster. Lass es im oberen oder unteren Bereich los, um es darüber oder darunter zu stapeln, oder in der Mitte, um es als Tab hinzuzufügen. Sein **⋯**-Menü bietet für jedes angedockte Fenster auch **Unter … anordnen** und **Als Tab neben … hinzufügen**.
+- Tabs wechseln: Klick auf einen Tab. Jeder Tab trägt das Symbol und den Namen seines Fensters. Reicht der Platz in einer Zeile nicht mehr, zeigen die Tabs hinter dem geöffneten nur ihr Symbol (zeig darauf, um den Namen zu sehen). Passen auch die Symbole nicht mehr, bleiben der offene Tab und eine Schaltfläche mit einer Zahl sichtbar: Klick darauf, um alle Tabs in diesem Fenster aufzulisten.
+- Größe ändern: Zieh den Rand einer Spalte zum Chat hin, um sie zu verbreitern, oder die Linie zwischen zwei gestapelten Fenstern, um die Höhe aufzuteilen. Oder fokussiere den Rand und nutze die Pfeiltasten.
+- Abdocken: Doppelklick auf einen Tab, zieh ihn vom Dock weg oder wähle in seinem **⋯**-Menü **Wieder als Fenster anzeigen**.
+- Rückgängig: Drück <kbd>Ctrl</kbd>+<kbd>Z</kbd> (<kbd>⌘</kbd>+<kbd>Z</kbd> am Mac), während du nicht schreibst, oder klick in der eingeblendeten Meldung auf **Rückgängig**. <kbd>Esc</kbd> beim Ziehen lässt das Fenster an seinem bisherigen Platz.
+
+Jede Seite bietet Platz für bis zu drei Spalten. Auf Bildschirmen ab 1.280 Pixeln Breite behält der Chat immer mindestens 480 Pixel (352 Pixel auf kleineren). Passt eine neue Spalte nicht, wird das Fenster unter dem nächsten angedockten Fenster gestapelt, und eine Meldung weist darauf hin. Wird das Fenster schmaler, gehen Spalten in ihren Nachbarspalten auf. Sobald wieder Platz ist, kehren sie zurück.
+
+Auf einem Touchscreen hältst du einen Tab kurz gedrückt, bevor du ihn ziehst, damit ein kurzes Wischen weiterhin durch die Tabs scrollt. Halte ihn etwas länger, um sein Menü zu öffnen. Auf Ultrawide-Bildschirmen sitzen die Spalten direkt neben dem Chat statt an den äußersten Bildschirmrändern.
+
+Angedockte Chat-Einstellungen bekommen rechts eine eigene Spalte, wenn daneben genug Platz ist. Andernfalls docken sie wie bisher als Panel am rechten Rand an. Die Dock-Anordnung wird auf diesem Gerät gespeichert. Angedockte Fenster behalten deinen Chat-Widget-Stil, etwa Dottore oder Professor Mari: Die Tabs sitzen im fenstereigenen Rahmen und nutzen dessen Farben und Schrift. Die Schaltflächen eines angedockten Fensters bleiben im **⋯**-Menü am Ende seiner Tab-Zeile. Auf Handys und Tablets im Hochformat gibt es kein Andocken; ihre Fenster öffnen sich als Panels über die ganze Breite.
 
 ## Das Menü „Chat tools“ am Telefon
 
@@ -166,19 +203,19 @@ Der Stern neben **Ansicht zurücksetzen** macht deine aktuelle Anordnung zur Aus
 
 1. Ordne Fenster und Schaltflächen an. Leg Tools in den Chat-Einstellungen ab oder löse sie heraus.
 2. Blende die Hinweise zur Anordnung aus, wenn sie auch in neuen Chats verborgen sein sollen.
-3. Klick auf den Stern. Er ist ausgefüllt, wenn die aktuelle Anordnung, die Hinweise und der Modus für Scoped Regex Scripts zu deinem gespeicherten Favoriten passen.
+3. Klick auf den Stern. Er ist ausgefüllt, wenn die aktuelle Anordnung, die Hinweise und der Modus für Zugeordnete Regex-Skripte zu deinem gespeicherten Favoriten passen.
 
-Der Favorit speichert Positionen, Größen, Anheftungen, Sperren, herausgelöste oder eingebettete Tools, die Auswahl für die Hinweise zur Anordnung und den Modus des Chats für [Scoped Regex Scripts](../extending/regex-scripts.md#the-per-chat-scoped-regex-scripts-setting). Steht der Chat auf **Use preset default** (Preset-Standard verwenden), wird kein Modus gespeichert; neue Chats folgen dann ihrem Prompt-Preset. Charaktere, Modell, KI-Einstellungen und Nachrichten bleiben beim Chat.
+Der Favorit speichert Positionen, Größen, Anheftungen, Sperren, herausgelöste oder eingebettete Tools, die Auswahl für die Hinweise zur Anordnung und den Modus des Chats für [Zugeordnete Regex-Skripte](../extending/regex-scripts.md#the-per-chat-scoped-regex-scripts-setting). Steht der Chat auf **Use preset default** (Preset-Standard verwenden), wird kein Modus gespeichert; neue Chats folgen dann ihrem Prompt-Preset. Charaktere, Modell, KI-Einstellungen und Nachrichten bleiben beim Chat.
 
 Um den Favoriten zu ersetzen, ändere die Anordnung und klick erneut auf den Stern. Um ihn nicht mehr zu verwenden, klick auf den ausgefüllten Stern. Das betrifft nur Chats, die du danach anlegst.
 
-Wendest du ein Chat-Setup mit eigener gespeicherter Anordnung an, hat diese Vorrang vor dem Favoriten. Ein Chat-Setup ohne gespeicherte Anordnung lässt die Anordnung des Favoriten bestehen. Chat-Setups übernehmen weiterhin ihre eigene Einstellung für die Hinweise und ihren eigenen Modus für Scoped Regex Scripts. Siehe [Chat-Setups](settings-profiles.md#favorite-window-layouts).
+Wendest du ein Chat-Setup mit eigener gespeicherter Anordnung an, hat diese Vorrang vor dem Favoriten. Ein Chat-Setup ohne gespeicherte Anordnung lässt die Anordnung des Favoriten bestehen. Chat-Setups übernehmen weiterhin ihre eigene Einstellung für die Hinweise und ihren eigenen Modus für Zugeordnete Regex-Skripte. Siehe [Chat-Setups](settings-profiles.md#favorite-window-layouts).
 
 Nach einem Update von einer älteren Version ist deine bisherige Anordnung der Tool-Schaltflächen in allen drei Modi bereits als Favorit markiert, bis du sie ersetzt oder entfernst. Eine neue Installation hat die Tools in den Chat-Einstellungen und keinen Favoriten.
 
 ## Das Aussehen der Chat-Fenster ändern
 
-Öffne **Settings → Appearance → Chat Buttons & Windows** und such **Chat widget style** (Chat-Widget-Stil). **Default** (Standard) behält das Marinara-Aussehen bei. **Dottore** nutzt Eisblau, helles Metall und abgeschrägte Ecken. **Prof. Mari** nutzt Edelsteinblau, warmes Gold und bogenförmige Rahmen. Beide folgen dem hellen und dunklen Modus und gestalten die verschiebbaren Schaltflächen, Fenster und Abschnitte in allen drei Chat-Modi.
+Öffne **Einstellungen → Erscheinungsbild → Chat-Schaltflächen & Fenster** und such **Chat widget style** (Chat-Widget-Stil). **Default** (Standard) behält das Marinara-Aussehen bei. **Dottore** nutzt Eisblau, helles Metall und abgeschrägte Ecken. **Prof. Mari** nutzt Edelsteinblau, warmes Gold und bogenförmige Rahmen. Beide folgen dem hellen und dunklen Modus und gestalten die verschiebbaren Schaltflächen, Fenster und Abschnitte in allen drei Chat-Modi.
 
 - Mit **Font** (Schrift), **Shape** (Form) und drei Farbwählern unter den Presets mischst du das Aussehen. In Marinara installierte Schriften erscheinen in der Schriftliste. Wählst du ein Preset erneut, setzt es Schrift, Form und eigene Farben zurück.
 - **Button size (px)** legt die Größe verschiebbarer Chat-Schaltflächen fest, von 32 bis 96. Ein leeres Feld behält den Standard bei.

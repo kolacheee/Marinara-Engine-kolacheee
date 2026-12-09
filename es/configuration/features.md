@@ -3,14 +3,12 @@
 Algunos comportamientos del servidor son opcionales. Todos los interruptores empiezan desactivados excepto **Recuperar mensajes de chat eliminados**, que empieza activado para que puedas recuperar un mensaje eliminado con **Deshacer**. Están en distintos lugares de **Configuración**:
 
 - **Stable lorebook picks** (Selecciones estables del lorebook), **Lorebook activation stats** (Estadísticas de activación del lorebook) y **Vectors on for new lorebooks** (Vectores activado para los lorebooks nuevos): **Settings → Advanced → Lorebooks** (Configuración → Avanzado → Lorebooks).
-- **Retry failed provider calls** (Reintentar llamadas fallidas al proveedor): **Settings → Advanced → Timeouts & Retries** (Configuración → Avanzado → Tiempos de espera y reintentos).
-- **Recover deleted chat messages** (Recuperar mensajes de chat eliminados): **Settings → Data → Backup & Restore** (Configuración → Datos → Copias de seguridad y restauración).
+- **Retry failed provider calls** (Reintentar llamadas fallidas al proveedor): **Configuración → Avanzado → Tiempos de espera y reintentos**.
+- **Recover deleted chat messages** (Recuperar mensajes de chat eliminados): **Configuración → Datos → Copias de seguridad y restauración**.
 
 En la distribución clásica, busca el nombre del interruptor en Settings.
 
 Los cambios se aplican de inmediato. No hace falta reiniciar el servidor ni recargar la página.
-
-<a id="overview"></a>
 
 ## Resumen
 
@@ -25,8 +23,6 @@ Los cambios se aplican de inmediato. No hace falta reiniciar el servidor ni reca
 
 Buscar el nombre de un interruptor en los ajustes te lleva hasta él.
 
-<a id="where-the-settings-are-stored"></a>
-
 ## Dónde se guardan los ajustes
 
 Todos los interruptores se guardan juntos en el ajuste de la app `features`, un objeto JSON de booleanos. Solo se guardan valores distintos del predeterminado. Una clave ausente, un objeto vacío o un valor ilegible significan el valor inicial: todos desactivados excepto **Recuperar mensajes de chat eliminados**.
@@ -35,11 +31,7 @@ El servidor mantiene una copia en memoria, así que comprobarlos no añade lectu
 
 La API es `GET` y `PUT /api/app-settings/features`. `PUT` reemplaza el objeto completo y rechaza claves desconocidas y valores que no sean booleanos.
 
-<a id="switches"></a>
-
 ## Interruptores
-
-<a id="stable-lorebook-picks"></a>
 
 ### Selecciones estables del lorebook
 
@@ -49,8 +41,6 @@ Activado: un grupo de inclusión del lorebook conserva el mismo ganador en un ch
 
 Desactivado: se vuelve a sortear el ganador en cada generación.
 
-<a id="retry-failed-provider-calls"></a>
-
 ### Reintentar llamadas fallidas al proveedor
 
 Clave: `providerRetry`. Variable de entorno: `PROVIDER_RETRY_TRANSIENT_ERRORS`.
@@ -59,8 +49,6 @@ Activado: se reintenta una conexión rechazada o inaccesible, o un error de puer
 
 Desactivado: como antes, solo se reintentan los límites de frecuencia.
 
-<a id="lorebook-activation-stats"></a>
-
 ### Estadísticas de activación del lorebook
 
 Clave: `usageAndActivationStats`. Sin variable de entorno.
@@ -68,8 +56,6 @@ Clave: `usageAndActivationStats`. Sin variable de entorno.
 Activado: después de que una respuesta se guarda correctamente, Marinara registra qué entradas del lorebook se activaron, para que puedas ordenar y filtrar las entradas por uso en el editor del lorebook. Las continuaciones de una respuesta no añaden registros de activación.
 
 Desactivado: no se registra nada, y el editor del lorebook oculta sus estadísticas de activación.
-
-<a id="recover-deleted-chat-messages"></a>
 
 ### Recuperar mensajes de chat eliminados
 
@@ -97,8 +83,6 @@ Activado: cada modelo del grupo de Shuffle tiene un peso, y los modelos con más
 
 Desactivado: todos los modelos del grupo tienen la misma probabilidad, como antes. Se conservan los pesos guardados.
 
-<a id="precedence"></a>
-
 ## Prioridad
 
 1. **Variable de entorno.** Cuando está definida, prevalece sobre el interruptor guardado tanto para activarlo como para desactivarlo. Settings muestra el interruptor bloqueado con el nombre de la variable. Un valor vacío cuenta como no definido.
@@ -112,8 +96,6 @@ Desactivado: todos los modelos del grupo tienen la misma probabilidad, como ante
 | `LOREBOOK_NEW_BOOK_VECTORS` | Vectores activado para los lorebooks nuevos | `true`, `1`, `yes` u `on` activan. Cualquier otro valor desactiva. |
 
 Las variables se leen en cada comprobación, por lo que los cambios de `.env` no requieren reinicio.
-
-<a id="for-developers"></a>
 
 ## Para desarrolladores
 

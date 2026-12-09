@@ -10,22 +10,22 @@ Ein Theme besteht aus einem CSS-Block – also dem Code, mit dem Webseiten Farbe
 
 ## Wo du Themes findest
 
-Öffne **Library → Settings → Appearance** (Bibliothek → Einstellungen → Darstellung) und klick in der Reihe der Bereiche auf **CSS Themes** (CSS-Themes). Im klassischen Layout findest du sie unter **Settings → Addons → Theme Library** (Einstellungen → Add-ons → Theme-Bibliothek).
+Öffne **Library → Settings → Appearance** (Bibliothek → Einstellungen → Darstellung) und klick in der Reihe der Bereiche auf **CSS-Themes**. Im klassischen Layout findest du sie unter **Settings → Addons → Theme Library** (Einstellungen → Add-ons → Theme-Bibliothek).
 
 Der Bereich enthält:
 
 - Oben **Create Theme** (Theme erstellen) und **Import File** (Datei importieren).
 - **Allow themes with HTML (I accept the risk)** (Themes mit HTML erlauben (ich akzeptiere das Risiko)), standardmäßig ausgeschaltet. Siehe [Themes mit HTML](#themes-with-html).
-- **Installed Themes** (installierte Themes): zuerst **Default Theme** (Standard-Theme), dann deine eigenen Themes und danach die heruntergeladenen Starter-Themes.
+- **Installierte Themes**: zuerst **Default Theme** (Standard-Theme), dann deine eigenen Themes und danach die heruntergeladenen Starter-Themes.
 - **Browse the theme gallery** (Theme-Galerie durchsuchen): die Starter-Themes, die du herunterladen kannst.
 
 ## Starter-Themes
 
 Starter-Themes sind nicht Teil der Installation und belegen daher erst Speicherplatz, wenn du eines haben möchtest. Sie liegen in der Theme-Galerie, und Marinara lädt ein Theme erst herunter, wenn du es auswählst.
 
-1. Klick auf **Browse the theme gallery** unter **Installed Themes**. Dafür braucht Marinara eine Internetverbindung.
+1. Klick auf **Browse the theme gallery** unter **Installierte Themes**. Dafür braucht Marinara eine Internetverbindung.
 2. Jedes Theme zeigt eine Vorschau, eine kurze Beschreibung, seine Größe und seine Tags.
-3. Klick neben den gewünschten Themes auf **Download** (Herunterladen). Sie erscheinen unter **Starter themes** (Starter-Themes) in **Installed Themes** und können direkt eingeschaltet werden.
+3. Klick neben den gewünschten Themes auf **Download** (Herunterladen). Sie erscheinen unter **Starter themes** (Starter-Themes) in **Installierte Themes** und können direkt eingeschaltet werden.
 
 | Theme | Aussehen |
 | --- | --- |
@@ -54,7 +54,7 @@ Wenn es in der Galerie eine neuere Version eines heruntergeladenen Themes gibt, 
 Heruntergeladene Starter-Themes sind schreibgeschützt und bleiben deshalb immer so, wie sie erstellt wurden. Jedes hat vier Schaltflächen:
 
 - **(i) Credits and licences** (Credits und Lizenzen): Wer die Grafiken und Schriften erstellt hat und wie du sie weiterverwenden darfst.
-- **Clone + Edit** (Klonen und bearbeiten; das Kopiersymbol): Erstellt deine eigene Kopie, etwa „Petal OS (my copy)“, und öffnet sie im Editor.
+- **Klonen + bearbeiten** (das Kopiersymbol): Erstellt deine eigene Kopie, etwa „Petal OS (my copy)“, und öffnet sie im Editor.
 - **Export** (Exportieren; das Upload-Symbol): Speichert das Theme als Datei.
 - **Remove** (Entfernen; das Papierkorb-Symbol): Entfernt das Theme aus dieser Installation. Du kannst es jederzeit wieder aus der Galerie herunterladen.
 
@@ -62,11 +62,11 @@ Du kannst die Theme-Dateien auch ohne die App herunterladen: Sie liegen im Ordne
 
 ## Ein Theme aktivieren
 
-1. Klick unter **Installed Themes** auf den Namen eines Themes. Das Theme wird in diesem Browser-Tab eingeschaltet.
-2. Eine Leiste fragt **Keep this theme?** und zählt 15 Sekunden herunter. Zeigst du auf die Leiste, pausiert der Countdown.
+1. Klick unter **Installierte Themes** auf den Namen eines Themes. Das Theme wird in diesem Browser-Tab eingeschaltet.
+2. Eine Leiste fragt **Keep this theme?** und zählt 30 Sekunden herunter. Zeigst du auf die Leiste oder nutzt die App, um dir das Theme anzusehen, pausiert der Countdown.
 3. Klick auf **Keep theme** (Theme behalten), um es zu behalten. Jetzt erscheint es auch auf deinen anderen Geräten. Klick auf **Go back** (Zurück), oder lass den Countdown ablaufen, um zu deinem vorherigen Aussehen zurückzukehren.
 
-Klick auf **Default Theme**, um eigene Themes auszuschalten. **Reset Appearance** (Darstellung zurücksetzen) oben unter **Settings → Appearance → Theme** (Einstellungen → Darstellung → Theme) schaltet das Theme ebenfalls aus.
+Klick auf **Default Theme**, um eigene Themes auszuschalten. **Erscheinungsbild zurücksetzen** oben unter **Settings → Appearance → Theme** (Einstellungen → Darstellung → Theme) schaltet das Theme ebenfalls aus.
 
 Wenn du nur auf einem Gerät ein anderes Theme verwenden möchtest, stell zuerst **Look on this device** (Aussehen auf diesem Gerät) auf **Only this device** (nur dieses Gerät), und zwar unter **Settings → Appearance → Theme**.
 
@@ -98,7 +98,7 @@ Manche Themes fügen jeder Nachricht ein kleines HTML-Feld hinzu, das Nachrichte
 
 ## Ein Theme anlegen
 
-Klick auf **Create Theme** oder bei einem Starter-Theme auf **Clone + Edit**, um mit etwas zu beginnen, das bereits gut aussieht. Der Editor hat ein Namensfeld, ein großes CSS-Feld, **Preview** (Vorschau) und **Save** (Speichern). Ein neues Theme wird beim Speichern eingeschaltet und fragt **Keep this theme?**
+Klick auf **Create Theme** oder bei einem Starter-Theme auf **Klonen + bearbeiten**, um mit etwas zu beginnen, das bereits gut aussieht. Der Editor hat ein Namensfeld, ein großes CSS-Feld, **Preview** (Vorschau) und **Save** (Speichern). Ein neues Theme wird beim Speichern eingeschaltet und fragt **Keep this theme?**
 
 Die [Anleitung für Theme-Autoren](theme-author-guide.md#your-first-theme-step-by-step) führt dich Schritt für Schritt durch dein erstes Theme.
 
@@ -107,7 +107,7 @@ Die [Anleitung für Theme-Autoren](theme-author-guide.md#your-first-theme-step-b
 Du musst CSS nicht selbst schreiben. Sag Professor Mari in einfachen Worten, was du möchtest, etwa „Mach mir ein gemütliches Herbst-Theme, das auf meinem Handy funktioniert“ oder „Was stimmt mit meinem Harbor-Theme nicht?“. Sie hat ein Handbuch zum Gestalten und Prüfen von Themes und hält sich daran:
 
 1. **Sie stimmt zuerst die Idee mit dir ab.** Sie fragt nach der Stimmung, hellem oder dunklem Modus (oder beidem), deinen Geräten und danach, ob du Bilder und Wetter möchtest. Dann fasst sie einen Look in einem Satz zusammen, etwa „Kapseln aus Milchglas vor einer Meereskulisse“.
-2. **Sie erstellt es zunächst ausgeschaltet.** Sie sagt dir, wo du es ausprobieren kannst: Wähl es unter **CSS-Themes** aus und drück innerhalb von 15 Sekunden auf **Theme behalten**. Bittest du sie, es selbst einzuschalten, fragt dein Tab genauso **Dieses Theme behalten?** und wechselt zurück, wenn niemand antwortet.
+2. **Sie erstellt es zunächst ausgeschaltet.** Sie sagt dir, wo du es ausprobieren kannst: Wähl es unter **CSS-Themes** aus und drück innerhalb von 30 Sekunden auf **Theme behalten**. Bittest du sie, es selbst einzuschalten, fragt dein Tab genauso **Dieses Theme behalten?** und wechselt zurück, wenn niemand antwortet.
 3. **Sie bittet dich, hinzusehen.** Mari kann deinen Bildschirm nicht sehen. Deshalb nennt sie genaue Stellen, die du im hellen und dunklen Modus prüfen sollst, und bittet um einen Screenshot, wenn etwas nicht stimmt. Hat Marinara das Theme ausgeschaltet, sag ihr die Meldung: Sie nennt den Grund, und Mari behebt ihn.
 4. **Sie kann die Bilder dafür erstellen.** Ist unter Verbindungen ein Bildmodell eingerichtet, erstellt sie Hintergründe, Rahmen und Symbole, zeigt dir jedes zuerst und speichert es im Theme, wenn du zustimmst. Sie kann auch gezeichnete Verzierungen (SVG-Bilder) in einem Theme umfärben. Siehe [Professor Mari um die Bilder bitten](theme-author-guide.md#ask-professor-mari-to-make-the-art).
 
@@ -141,7 +141,7 @@ Auf dem Rechner, auf dem Marinara läuft, ist kein Secret nötig. Von einem ande
 
 Bevor du anfängst: Dafür brauchst du kein CSS.
 
-1. Öffne **Settings → Appearance → Chat Buttons & Windows** (Einstellungen → Darstellung → Chat-Schaltflächen und -Fenster).
+1. Öffne **Einstellungen → Darstellung → Chat-Schaltflächen & Fenster**.
 2. Wähl unter **Chat widget style** (Chat-Widget-Stil) einen Stil.
 
 | Stil | Aussehen |
@@ -155,8 +155,8 @@ Jeder Stil hat eine eigene Schrift, funktioniert im hellen und dunklen Modus und
 Diese Einstellungen kannst du einzeln ändern:
 
 - **Font** und **Shape** folgen dem Stil (**Preset font**, **Preset shape**), bis du etwas anderes wählst.
-- **Border & Buttons Color** (Rahmen- und Schaltflächenfarbe) färbt Umrisse und Schaltflächensymbole. Symbole nutzen die erste Farbe eines Farbverlaufs.
-- **Background Color** (Hintergrundfarbe) füllt Schaltflächen, Fenster, aufklappbare Abschnitte und Eingabefelder.
+- **Rahmen- und Schaltflächenfarbe** färbt Umrisse und Schaltflächensymbole. Symbole nutzen die erste Farbe eines Farbverlaufs.
+- **Hintergrundfarbe** füllt Schaltflächen, Fenster, aufklappbare Abschnitte und Eingabefelder.
 - **Text Color** (Textfarbe) färbt den Widget-Text. Farbverläufe erscheinen auf Überschriften und Beschriftungen, und Eingabefelder nutzen die erste Farbe.
 
 Jede Farbe hat einen Farbwähler für eine einheitliche Farbe und eine Option für einen Farbverlauf. **Reset color** (Farbe zurücksetzen) neben einer Einstellung folgt wieder den hellen oder dunklen Farben des Stils. Dekorative Embleme behalten ihre ursprünglichen Farben.
@@ -229,7 +229,7 @@ Mit den folgenden Klassen, Datenattributen und Variablen gestaltet ein Theme die
 | Titelleiste | `.mari-window__header` |
 | Titel und sein Symbol | `.mari-window__title-row` |
 | Titel | `.mari-window__title` |
-| Schaltflächen der Titelleiste (Reset View, Favoritenstern, Tracker Panel, Anheften, Sperren, Schließen, Put back) | `.mari-window__controls` (jede Schaltfläche hat `.mari-window__control`) |
+| Schaltflächen der Titelleiste (Reset View, Favoritenstern, Tracker-Panel, Anheften, Sperren, Schließen, Put back) | `.mari-window__controls` (jede Schaltfläche hat `.mari-window__control`) |
 | Fensterinhalt | `.mari-window__body` |
 | Kanten und Ecken zur Größenänderung | `.mari-window__resize-handle` |
 | Eckmarkierung, wenn Mauszeiger oder Tastaturfokus im Fenster liegen | `.mari-window__resize-grip` |
@@ -262,7 +262,7 @@ Mit den folgenden Klassen, Datenattributen und Variablen gestaltet ein Theme die
 - `data-dragging` ist am Abschnitt `"true"`, während du seinen Titel ziehst. `data-drop-target` ist an einem Fenster `"true"`, während du einen herausgelösten Abschnitt darüber hältst, um ihn zurückzulegen.
 - Eine Fensterschaltfläche trägt das `data-window` ihres Fensters und `data-minimized="true"`, etwa `.mari-window-bubble[data-window="control:volume"]`. Steuerungsfenster heißen `control:game`, `control:session`, `control:volume`, `control:assets`, `control:connected-chat`, `control:package:<package>` und `control:beholder:<package>`. Während du die Schaltfläche ziehst, ist ihr `data-dragging` gleich `"true"`. Eine Fensterschaltfläche, die statt ihres Symbols eine aktuelle Übersicht zeigt, etwa ein minimierter World-State-Tracker, hat `data-banner="true"` und wird so breit wie die Übersicht.
 - Eine gesperrte Fensterschaltfläche hat `data-locked="true"`, auch die Chat-Settings-Schaltfläche. Sie öffnet weiterhin das Fenster, lässt sich aber erst nach dem Entsperren bewegen. Mit `.mari-window-bubble[data-locked="true"]` kannst du diese Schaltflächen anders gestalten.
-- Am Telefon haben Fenster und ihre etwas größeren Schaltflächen `data-presentation="sheet"`. Die Schaltfläche des Tracker Panel ist `.mari-window-bubble[data-tracker-panel-toggle="bubble"]`.
+- Am Telefon haben Fenster und ihre etwas größeren Schaltflächen `data-presentation="sheet"`. Die Schaltfläche des Tracker-Panel ist `.mari-window-bubble[data-tracker-panel-toggle="bubble"]`.
 - Auch die Chat-Settings-Schaltfläche ist eine bubble: `.mari-window-bubble[data-chat-settings-button]`. Solange Chat-Einstellungen offen ist, hat sie `data-open="true"`.
 - Ein herausgelöster Abschnitt verkleinert sich zu einer Schaltfläche mit `data-drawer-host` (dem Ursprungsfenster). Die **Put back**-Schaltfläche seines Fensters ist `[data-window-control="put-back"]`.
 

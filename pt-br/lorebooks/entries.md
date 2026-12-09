@@ -44,17 +44,19 @@ Por exemplo, uma entrada chamada `Silverhaven`, com as chaves `Silverhaven` e `t
 
 ### Regras de correspondência
 
-Por padrão, uma chave corresponde quando aparece em qualquer lugar do chat recente, sem diferenciar maiúsculas de minúsculas. Três controles mudam isso.
+Por padrão, uma chave corresponde quando aparece em qualquer lugar do chat recente, sem diferenciar maiúsculas de minúsculas. Três botões liga/desliga em **Opções de correspondência**, no painel da entrada, mudam isso. Os três vêm desativados por padrão. No celular, ou em um tablet na vertical, toque em **Opções de correspondência**, em **Correspondência**, para vê-los.
 
-- **Whole Words** (palavras inteiras; no painel da entrada, desligado por padrão): a chave precisa ser uma palavra completa. `Ash` corresponde a "Ash", mas não a "cash".
-- **Case Sensitive** (diferenciar maiúsculas e minúsculas; no painel da entrada, desligado por padrão): as maiúsculas e minúsculas precisam bater. `IT` corresponde a "IT", mas não a "it".
-- **Regex** (um ícone na linha com a dica **Enable regex key matching**, desligado por padrão): trata cada chave como uma expressão regular, um padrão de busca em texto. O ícone fica laranja quando está ligado.
+- **Chaves de regex**: trata cada chave como uma expressão regular, um padrão de busca em texto.
+- **Palavras inteiras**: a chave precisa ser uma palavra completa. `Ash` corresponde a "Ash", mas não a "cash".
+- **Diferenciar maiúsculas e minúsculas**: as maiúsculas e minúsculas precisam bater. `IT` corresponde a "IT", mas não a "it".
 
-Use **Regex** só se você conhece expressões regulares. Cada padrão roda com um tempo limite curto, e um padrão que demora demais não corresponde, então mantenha os padrões simples. Por exemplo, `\bVlad(?:'s)?\b` corresponde a "Vlad" e a "Vlad's".
+No layout clássico, **Palavras inteiras** e **Diferenciar maiúsculas e minúsculas** ficam na entrada expandida, e regex é um ícone na linha (dica **Ativar a correspondência de palavras-chave por regex**) que fica laranja quando está ativado.
+
+Use **Chaves de regex** só se você conhece expressões regulares. Cada padrão roda com um tempo limite curto, e um padrão que demora demais não corresponde, então mantenha os padrões simples. Por exemplo, `\bVlad(?:'s)?\b` corresponde a "Vlad" e a "Vlad's".
 
 ## Escolher o tipo de entrada
 
-Clique no ponto colorido da linha para abrir o menu de tipos.
+Abra a entrada e escolha **Normal**, **Constante** ou **Seletiva** em **Tipo de entrada**, ao lado de **Nome**. Na lista de entradas, o ponto antes de cada nome mostra o tipo dela. No layout clássico, clique nesse ponto na linha para abrir o menu de tipos.
 
 - **Normal** (ponto verde, o padrão): é ativada quando uma chave primária corresponde. Use para a maioria das entradas: pessoas, lugares, itens. Dê a cada uma de três a oito chaves específicas.
 - **Constant** (ponto amarelo): é ativada toda vez que o lorebook está ativo, sem chave. Use para os poucos fatos que precisam estar sempre presentes, como o ano ou o tom. O momento de acionar, a probabilidade e os filtros continuam valendo.
@@ -62,7 +64,7 @@ Clique no ponto colorido da linha para abrir o menu de tipos.
 
 Cada entrada **Constant** gasta tokens em todas as mensagens, então use poucas.
 
-Em uma entrada **Selective**, acrescente **Secondary Keys** e escolha um botão em **Logic** (lógica).
+Em uma entrada **Seletiva**, acrescente **Palavras-chave secundárias** e escolha a **Lógica secundária** em **Opções de correspondência** (no layout clássico, um botão de **Lógica**).
 
 | Lógica | A entrada é acionada quando |
 | --- | --- |
@@ -77,21 +79,21 @@ Se não funcionou: uma entrada **Normal** sem chaves não tem nada para correspo
 
 ## Position, Depth e Order
 
-Esses controles decidem onde uma entrada ativada entra no prompt. Em uma tela larga, eles ficam na linha compacta. Em uma tela estreita, toque no botão **Entry quick controls** (controles rápidos da entrada) da linha.
+Esses controles decidem onde uma entrada ativada entra no prompt. Eles ficam no topo da coluna lateral do painel da entrada (no celular, ou em um tablet na vertical, em **Posição**). Na lista de entradas, cada linha mostra onde a entrada fica, como **Antes**, **Depois** ou **Profundidade 4**, seguido da **Ordem**. Quando ordenada por **Ordem dos prompts**, uma lista que mistura posições coloca um título sobre cada uma, como **Antes das definições dos personagens** ou **No chat, as mais profundas primeiro**. No layout clássico, os controles ficam na linha compacta (em uma tela estreita, dentro de **Controles rápidos da entrada**), com os rótulos **↑Pers.**, **↓Pers.** e **@Prof.**.
 
 | Controle | O que faz |
 | --- | --- |
 | **Position** (posição) | Onde a entrada vai. O padrão é **Before character definitions** (antes das definições do personagem). |
-| **Before character definitions** | Antes do card de personagem no prompt. Etiqueta na linha: **↑Char**. |
-| **After character definitions** (depois das definições do personagem) | Depois do card de personagem. Etiqueta na linha: **↓Char**. |
-| **@ Depth** | Dentro do histórico do chat. Etiqueta na linha: **@Depth**. |
+| **Before character definitions** | Antes do card de personagem no prompt. Etiqueta na linha: **Antes**. |
+| **After character definitions** (depois das definições do personagem) | Depois do card de personagem. Etiqueta na linha: **Depois**. |
+| **@ Depth** | Dentro do histórico do chat. Etiqueta na linha: **Profundidade** e a profundidade, como **Profundidade 4**. |
 | **Outlet** | Em nenhum lugar automaticamente (veja abaixo). |
 | **Depth** (profundidade) | Aparece só com **@ Depth**. Quantas mensagens antes da mais recente a entrada fica. Padrão 4. |
 | **Order** (ordem) | A sequência quando várias entradas são ativadas. Um número menor vem primeiro e sobrevive ao corte quando o orçamento está apertado. Padrão 100. |
 
 **Antes das definições dos personagens** e **Depois das definições dos personagens** ficam onde o preset coloca seus marcadores de lorebook. Um **Lorebook Marker (All)** insere o que um marcador anterior ainda não inseriu; sozinho, portanto, coloca ambos juntos. O **Marinara's Universal Preset** integrado tem um antes do histórico do chat. Veja [Seções e marcadores](../prompts/presets.md#sections-and-markers).
 
-**Role** (papel) fica no painel expandido da entrada, não nos controles rápidos. Ele marca o texto inserido como **System**, **User** ou **Assistant**, só importa com **@ Depth** e tem **System** como padrão.
+**Papel** fica abaixo de **Posição**. Ele marca o texto inserido como **System**, **User** ou **Assistant**, só importa com **@ Depth** e tem **System** como padrão.
 
 Deixe esses controles nos valores padrão, a menos que uma entrada precise de mais. Use **@ Depth** com moderação. O texto cai entre as mensagens recentes como uma interrupção, então reserve essa opção para uma regra que o modelo vive esquecendo ou um fato que acabou de mudar. Por exemplo, "A taverna agora está pegando fogo." em **@ Depth** 1.
 
@@ -162,15 +164,19 @@ Sem um modelo que leia imagens, essas opções ficam em cinza, com um ⓘ que ex
 
 ## Grupos, filtros e outras opções
 
-A gaveta expandida tem mais campos.
+O painel da entrada tem mais campos. **Grupo** e **Tag** ficam em **Grupo e tag**. Os botões liga/desliga ficam em **Comportamento**.
 
 | Campo | O que faz |
 | --- | --- |
 | **Group** (grupo) | As entradas do mesmo grupo são mutuamente exclusivas. Só uma é ativada por resposta. Use para alternativas, como três entradas de "o tempo hoje". Combine com uma **Probability** baixa para os boatos aparecerem só de vez em quando. |
 | **Tag** | Uma etiqueta de texto livre, para você organizar do seu jeito. Não afeta a ativação. |
 | **Locked** (bloqueada) | Impede que o agente **Lorebook Keeper** altere esta entrada. Veja a [Referência dos agentes para download](../agents/built-in-agents.md). |
-| **No Vector** | Deixa a entrada fora da busca semântica. Veja [Busca semântica para lorebooks](semantic-search.md). |
-| **Recursion** (recursão) | Permite que o conteúdo desta entrada acione outras entradas. Desligado por padrão. Veja [Orçamento de tokens e recursão em lorebooks](token-budgets.md). |
+| **Impedir recursão** | O conteúdo desta entrada não pode acionar outras entradas. Ativado em uma entrada nova. |
+| **Excluir da recursão** | O conteúdo de outras entradas não pode ativar esta entrada; só o chat pode. Desativado por padrão. |
+| **Adiar até a recursão** | Esta entrada só é ativada pelo conteúdo de outras entradas, nunca apenas pelo chat. Desativado por padrão. |
+| **Sem vetor** | Deixa a entrada fora da busca semântica. Veja [Busca semântica para lorebooks](semantic-search.md). |
+
+Os três botões liga/desliga de recursão só importam quando a configuração **Varredura recursiva** do lorebook está ativada. Veja [Varredura recursiva](token-budgets.md#recursive-scanning). No layout clássico, há um único botão liga/desliga **Recursão**, desativado por padrão, que é o oposto de **Impedir recursão**.
 
 A seção **Context filters & matching sources** (filtros de contexto e fontes de correspondência) limita uma entrada a determinados personagens, tags de personagem ou tipos de geração. Ela também permite varrer campos extras do card, como a descrição do personagem, atrás das chaves da entrada. Em um chat em grupo no modo **Individual** (respostas individuais), cada resposta conta só o personagem que a escreve, então um filtro de personagem mantém a entrada fora das respostas dos outros personagens. Em uma resposta **Merged (Narrator)** (mesclado: narrador), todos os personagens do chat contam, então a entrada continua se qualquer personagem filtrado estiver no chat. Use isso para segredos que só um personagem conhece.
 
@@ -192,7 +198,7 @@ Hábitos que mantêm um lorebook enxuto:
 - Use chaves específicas. Uma chave como `he` ou `the city` corresponde a quase toda mensagem e desperdiça orçamento.
 - Preencha **Description** em toda entrada que você espera que o **Knowledge Router** encaminhe. Ele lê a descrição, não o conteúdo.
 - Monte as ambientações grandes como uma árvore. Acrescente uma entrada central para um grupo, como uma para The Empire que lista os membros, ao lado de uma entrada para cada membro.
-- Deixe **Recursion** desligado nas entradas centrais. Caso contrário, citar o grupo puxa de uma vez a entrada completa de todos os membros para o prompt.
+- Mantenha **Impedir recursão** ativado nas entradas centrais. Caso contrário, citar o grupo puxa de uma vez a entrada completa de todos os membros para o prompt.
 
 Por exemplo, pense na regra de como um vilão pode ser morto, que a IA costuma esquecer. Torne a entrada **Selective** com **AND Any**, **Whole Words** ativado e **Order** 10. Use as chaves primárias `weakness`, `kill`, `destroy`, `stake` e as chaves secundárias `Vlad`, `the count`. As chaves secundárias a mantêm quieta quando a equipe mata um lobo. **Whole Words** impede que `stake` corresponda a "mistake". A ordem baixa evita que ela seja cortada em uma cena cheia.
 
@@ -210,7 +216,7 @@ O lugar onde um lorebook fica decide quais chats o enxergam. Veja a [Visão gera
 
 Para a lista completa, veja [Macros de prompt](../prompts/macros.md).
 
-Com **Recursive** (varredura recursiva) ativado, Marinara varre de novo o conteúdo expandido das entradas ativadas. O texto que uma macro produz pode acionar outras entradas.
+Com **Varredura recursiva** ativada em **Configurações do lorebook**, Marinara varre de novo o conteúdo expandido das entradas ativadas que estão com **Impedir recursão** desativado. O texto que uma macro produz pode acionar outras entradas.
 
 ## A ferramenta Keyword test
 
@@ -227,14 +233,14 @@ O teste ignora o momento de acionar, a probabilidade, os filtros de personagem e
 
 As pastas agrupam entradas dentro de um mesmo lorebook. Elas são independentes das pastas da biblioteca no painel **Lorebooks**.
 
-- Clique em **Add Folder** e renomeie a pasta ali mesmo.
+- Clique em **Nova pasta** acima da lista de entradas e renomeie a pasta ali mesmo.
 - Arraste uma entrada para cima de uma pasta, ou use o seletor **Folder** (pasta) da entrada (funciona com toque).
 - Arraste uma pasta para cima de outra para aninhá-la, ou para a faixa do topo para tirá-la do aninhamento.
 - Cada pasta tem um botão liga/desliga de ativação (dica "Folder enabled"). Quando ele está desligado, todas as entradas dentro dela param de ser ativadas.
 - **Clone folder** (clonar pasta) copia a pasta com todas as entradas e subpastas.
 - **Delete folder** (excluir pasta) remove só a pasta. O conteúdo dela sobe para o nível superior.
 
-As pastas só aparecem como grupos quando você ordena por **Order** sem busca. Caso contrário, você vê uma lista simples e o aviso **Folder view paused (clear search and sort by Order)**.
+As pastas só aparecem como grupos quando a lista está ordenada por **Ordem dos prompts** (o padrão) sem busca. Caso contrário, você vê uma lista simples e o aviso **Folder view paused (clear search and sort by Order)**.
 
 ## Solução de problemas
 
@@ -243,8 +249,8 @@ As pastas só aparecem como grupos quando você ordena por **Order** sem busca. 
 | Uma entrada nunca é acionada. | Dê chaves a ela ou torne-a **Constant**. Confira se o lorebook está ativado e ativo no chat. |
 | Uma chave funcionava e parou. | Marinara varre só as últimas mensagens (**Scan Depth**, padrão 2). Aumente o **Scan Depth** (profundidade de varredura), acrescente **Sticky** ou torne a entrada **Constant**. |
 | Uma entrada é acionada nas cenas erradas. | Use **Whole Words**, chaves secundárias de **Selective** ou um filtro de personagem. |
-| A lore importante fica de fora. | Dê a ela um **Order** menor ou aumente o **Token Budget**. **Active Context** (contexto ativo), em **Configurações do chat**, mostra o que foi pulado e por quê. Veja [Orçamento de tokens e recursão em lorebooks](token-budgets.md). |
-| A IA ignora uma entrada. | Confira **Active Context** para confirmar que ela foi ativada. Um fato longe da última mensagem pesa menos que um fato colocado perto da última mensagem com **@ Depth**. |
+| A lore importante fica de fora. | Dê a ela um **Order** menor ou aumente o **Token Budget**. **Contexto ativo**, em **Configurações do chat**, mostra o que foi pulado e por quê. Veja [Orçamento de tokens e recursão em lorebooks](token-budgets.md). |
+| A IA ignora uma entrada. | Confira **Contexto ativo** para confirmar que ela foi ativada. Um fato longe da última mensagem pesa menos que um fato colocado perto da última mensagem com **@ Depth**. |
 
 ## Guias relacionados
 

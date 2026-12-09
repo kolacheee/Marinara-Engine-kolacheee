@@ -34,7 +34,9 @@ Illustrator는 프롬프트를 쓰지만, 그림은 별도의 이미지 모델�
 
 ### Game Mode: Game Illustrator 토글
 
-Game Mode에는 **Prompt Mode**(프롬프트 모드)나 **Prompt Model**(프롬프트 모델) 옵션이 없습니다. 게임의 **Chat settings**를 열고 **Game Illustrator**(게임 Illustrator)를 켜세요("Auto-generate scene illustrations, NPC portraits, and location backgrounds during gameplay").
+Game Mode에는 **Prompt Mode**(프롬프트 모드)나 **Prompt model**(프롬프트 모델) 옵션이 없습니다. 게임의 **Chat settings**를 열고 **Agents**를 연 다음 **Illustrator** 카드에서 **Game Illustrator**(게임 Illustrator)를 켜세요("Auto-generate scene illustrations, NPC portraits, and location backgrounds during gameplay").
+
+에이전트를 아직 하나도 다운로드하지 않았어도 이 스위치는 표시됩니다. 그런 다음 같은 카드에서 **Image model**(이미지 모델)을 고르세요. 둘 다 설정하기 전까지 게임의 **Game Assets**(게임 에셋) 창에 있는 **Generate background**(배경 생성)는 회색으로 비활성화되며 빠진 설정을 알려 줍니다. **Open Illustrator settings**(Illustrator 설정 열기) 링크를 누르면 해당 카드로 이동합니다.
 
 ## 그림체 고르기
 
@@ -55,15 +57,15 @@ Game Mode에는 **Prompt Mode**(프롬프트 모드)나 **Prompt Model**(프롬�
 
 ## 프롬프트 모델 고르기
 
-**Prompt Model**은 이미지 프롬프트를 쓰는 텍스트 모델입니다. 그림을 그리지는 않습니다. 카드의 **Prompt Model** 목록에서 고르세요. 기본값은 **Main chat model**이며, 채팅의 모델을 그대로 씁니다. 다른 모델에 프롬프트 작성을 맡기고 싶다면 다른 텍스트 모델을 고르세요.
+**Prompt model**은 이미지 프롬프트를 쓰는 텍스트 모델입니다. 그림을 그리지는 않습니다. 카드의 **Prompt model** 목록에서 고르세요. 기본값은 **Main chat model**이며, 채팅의 모델을 그대로 씁니다. 다른 모델에 프롬프트 작성을 맡기고 싶다면 다른 텍스트 모델을 고르세요.
 
 그림을 그리는 이미지 모델은 **시작하기 전에**에서 지정한 모델입니다.
 
 ## 캐릭터를 일관되게 유지하기
 
-카드의 설정 두 개가 그림마다 캐릭터가 같은 모습으로 보이도록 돕습니다. 둘 다 처음에는 꺼져 있습니다.
+카드의 설정 두 개가 그림마다 캐릭터가 같은 모습으로 보이도록 돕습니다. **Attach card appearance**(카드 외형 첨부)는 텍스트만 추가하여 추가 비용이 들지 않으므로 처음에는 이미지에 대해 켜져 있습니다. **Send avatar references**(아바타 참조 전송)는 처음에는 꺼져 있습니다. 이 기본값이 적용되기 전에 설정한 Illustrator에서는 Marinara가 한 번 켰습니다. 손대지 않은 꺼짐 상태와 직접 선택한 꺼짐 상태를 구분할 수 없었기 때문입니다. 끄려면 에이전트나 채팅에서 다시 끄세요. 그러면 꺼진 상태가 유지됩니다.
 
-**Attach Card Appearance**(카드 외형 첨부)는 보이는 캐릭터마다 저장된 외형 텍스트를 이미지 프롬프트에 덧붙입니다. Roleplay 채팅에서는 선택지가 네 개인 목록입니다.
+**Attach card appearance**(카드 외형 첨부)는 보이는 캐릭터마다 저장된 외형 텍스트를 이미지 프롬프트에 덧붙입니다. Roleplay 채팅에서는 선택지가 네 개인 목록입니다.
 
 - **Off**(꺼짐)
 - **Images only**(이미지만): 평소 동작입니다.
@@ -74,16 +76,16 @@ Game Mode에는 **Prompt Mode**(프롬프트 모드)나 **Prompt Model**(프롬�
 
 카드나 페르소나의 **Negative tags**(네거티브 태그)도 같은 방식으로 프롬프트 작성기에 전달됩니다. 태그가 장면과 직접 충돌하지 않는 한, NovelAI에서는 해당 캐릭터 전용 네거티브 프롬프트에 복사하고 그림에 캐릭터가 혼자 있으면 그림의 네거티브 프롬프트에 복사합니다. 다른 이미지 모델에서 여러 캐릭터가 함께 나오면 모두에게 영향을 주므로 네거티브 프롬프트에 넣지 않습니다. Marinara는 여기에 아무것도 덧붙이지 않으므로 **Prompt grammar**(프롬프트 문법)를 **Off**로 설정해도 두 번 전송되지 않습니다([스타일 프로필](style-profiles.md#prompt-grammar-modes) 참고).
 
-**Send Avatar References**(아바타 참조 전송)는 캐릭터와 페르소나의 아바타나 스프라이트를 참조 이미지로 이미지 서비스에 보내, 모델이 얼굴이나 복장을 따라 그릴 수 있게 합니다. 참조 이미지를 받지 않는 서비스도 있습니다. Roleplay 채팅에서는 **Attach Card Appearance**와 같은 목록입니다. 동영상을 포함하면 **First frame**(첫 프레임)이 **Prompt only**인 클립은 캐릭터의 아바타나 스프라이트에서 시작하며, 선택지는 **Prompt only (avatar from Send Avatar References)**로 표시됩니다.
+**Send avatar references**(아바타 참조 전송)는 캐릭터와 페르소나의 아바타나 스프라이트를 참조 이미지로 이미지 서비스에 보내, 모델이 얼굴이나 복장을 따라 그릴 수 있게 합니다. 참조 이미지를 받지 않는 서비스도 있습니다. Roleplay 채팅에서는 **Attach card appearance**와 같은 목록입니다. 동영상을 포함하면 **First frame**(첫 프레임)이 **Prompt only**인 클립은 캐릭터의 아바타나 스프라이트에서 시작하며, 선택지는 **Prompt only (avatar from Send avatar references)**로 표시됩니다.
 
-이미지에 **Send Avatar References**를 켜면 **Reference pictures go to**에서 참조 이미지를 보낼 대상을 고릅니다.
+이미지에 **Send avatar references**를 켜면 **Reference pictures go to**에서 참조 이미지를 보낼 대상을 고릅니다.
 
 - **Automatic**(자동)(기본값): 이미지 모델의 연결이 참조 이미지를 받으면 이미지 모델에 보내고, 아니면 프롬프트 작성기에 보냅니다.
 - **Image model**: 이미지 모델에만 보냅니다. 참조 이미지를 받지 못하는 연결에는 보내지 않습니다.
 - **Prompt writer**: Illustrator의 프롬프트 작성기에만 보냅니다. 작성기는 이미지를 보고 그 내용을 이미지 프롬프트에 설명합니다.
 - **Both**: 이미지 모델과 프롬프트 작성기에 보냅니다.
 
-NovelAI V5처럼 참조 이미지를 무시하는 이미지 모델에는 프롬프트 작성기를 거치는 방법을 쓸 수 있습니다. 이미지를 읽는 작성기 모델이 필요합니다. 작성기가 이미지를 거부하면 이미지 없이 요청을 다시 보내며, 서버를 다시 시작할 때까지 해당 작성기에는 이미지를 보내지 않습니다. 연결에 이미지를 읽지 않는다고 표시된 작성기에도 보내지 않습니다. 작성기에 이미지를 보내면 실행할 때마다 토큰이 듭니다. 이미지는 최대 4장까지 보냅니다. `[illustrate: characters="…"]`에 지정된 카드의 이미지를 보내고, 지정하지 않으면 채팅의 활성 캐릭터와 페르소나 이미지를 보낸 뒤, 착용 중인 [옷장](../characters/creating-and-editing-characters.md#dress-a-character-with-the-wardrobe) 항목의 이미지, 활성 로어북 항목의 이미지 순서로 보냅니다. **What to carry over from the pictures**는 그림체를 빼고 외형만 가져오는 식으로 작성기가 복사할 내용을 정합니다. Roleplay 채팅에서는 **Send Avatar References** 아래에서 채팅 자체의 **Reference pictures go to**를 설정할 수 있습니다.
+NovelAI V5처럼 참조 이미지를 무시하는 이미지 모델에는 프롬프트 작성기를 거치는 방법을 쓸 수 있습니다. 이미지를 읽는 작성기 모델이 필요합니다. 작성기가 이미지를 거부하면 이미지 없이 요청을 다시 보내며, 서버를 다시 시작할 때까지 해당 작성기에는 이미지를 보내지 않습니다. 연결에 이미지를 읽지 않는다고 표시된 작성기에도 보내지 않습니다. 작성기에 이미지를 보내면 실행할 때마다 토큰이 듭니다. 이미지는 최대 4장까지 보냅니다. `[illustrate: characters="…"]`에 지정된 카드의 이미지를 보내고, 지정하지 않으면 채팅의 활성 캐릭터와 페르소나 이미지를 보낸 뒤, 착용 중인 [옷장](../characters/creating-and-editing-characters.md#dress-a-character-with-the-wardrobe) 항목의 이미지, 활성 로어북 항목의 이미지 순서로 보냅니다. **What to carry over from the pictures**는 그림체를 빼고 외형만 가져오는 식으로 작성기가 복사할 내용을 정합니다. Roleplay 채팅에서는 **Send avatar references** 아래에서 채팅 자체의 **Reference pictures go to**를 설정할 수 있습니다.
 
 Roleplay 채팅에서는 답변에 활성화된 로어북 항목의 **참조 이미지** 그림도 이미지 모델로 전송됩니다. 그림에 맞춰야 하는 의상, 소품, 방에 사용하세요. 따로 켜는 설정은 없습니다. 참조 그림을 받는 이미지 서비스에만 전송됩니다. Stability AI, Arli AI, SD Web UI, Draw Things에는 보내지 않습니다. 이 서비스들은 항목의 그림에서 생성을 시작하기 때문입니다. **아바타 참조 전송**이 켜져 있으면 아바타처럼 **Reference pictures go to**를 따릅니다. **Prompt writer**를 선택하면 대신 등장인물의 이미지 다음에 작성기로 보냅니다. [World Maps](../agents/hierarchical-maps.md)의 **장소 참조 이미지**와 아바타 다음에 추가되며 전체 그림은 최대 6개입니다. **위치**이 **아웃렛**인 항목은 그 Outlet이 사용될 때만 그림을 보내며, 갤러리의 **이미지 생성** 버튼에서는 보내지 않습니다.
 
@@ -105,14 +107,14 @@ Roleplay 채팅의 **Chat settings → Agents → Illustrator**에는 **Illustra
 - **Pictures and clips**(이미지 및 클립): 액션, 추격, 무언가 부서지는 장면처럼 동작이 중요할 때 Illustrator가 새 그림을 짧은 클립으로 바꿀 수도 있습니다. 이야기를 서술하는 모델이 `[illustrate]`로 요청한 그림도 포함됩니다. 동작은 동영상 모델의 **Video prompting instructions**(동영상 프롬프트 지시문)에 따라 직접 작성합니다. 그림이 먼저 나타나고, 클립은 준비되면 같은 메시지에 추가됩니다.
 - **Clips only**(클립만): Illustrator가 그림을 보여 줄 자리마다 짧은 클립을 보여 줍니다. Illustrator가 그린 그림은 클립의 첫 프레임이 되고, 답변이 아니라 Gallery로 갑니다. 클립이 실패하면 그림이 표시됩니다.
 
-클립은 **Scene Videos**(장면 비디오)의 동영상 모델을 쓰며, 클립마다 동영상 요청이 하나씩 발생합니다. 작동하는 동영상 모델이 없으면 **Clips only**에서도 Illustrator는 그림을 만듭니다. 이미지를 만드는 사용자 지정 에이전트도 같은 설정을 따릅니다. [장면 동영상 생성](scene-video.md)을 참고하세요.
+클립은 **Scene videos**(장면 비디오)의 동영상 모델을 쓰며, 클립마다 동영상 요청이 하나씩 발생합니다. 작동하는 동영상 모델이 없으면 **Clips only**에서도 Illustrator는 그림을 만듭니다. 이미지를 만드는 사용자 지정 에이전트도 같은 설정을 따릅니다. [장면 동영상 생성](scene-video.md)을 참고하세요.
 
 **Video Run Interval**(동영상 실행 간격)은 Illustrator가 클립을 만들도록 설정하면 나타납니다. 클립이 나온 뒤 다음 클립까지 지나야 하는 사용자 메시지와 어시스턴트 메시지 수이며, **Image Run Interval**과는 별개입니다.
 
 - **Clips only**에서는 모든 실행이 클립이 되고, **Video Run Interval**이 Illustrator의 실행 빈도를 정하며, **Image Run Interval**은 숨겨집니다.
 - 값이 없는 채팅은 **Open setup** 화면의 **Video Run Interval**을 쓰고, 거기에도 없으면 5를 씁니다.
 - **0**: 스스로 클립을 만들지 않습니다. `[illustrate]` 그림도 마찬가지이며, 이때는 그림이 대신 나옵니다.
-- 답변 하나가 받는 클립은 최대 **Videos per reply**(응답당 동영상 수)개입니다. 이 값은 **Settings → Media → Video Generation**(설정 → 미디어 → 동영상 생성)에 있습니다.
+- 답변 하나가 받는 클립은 최대 **Videos per reply**(응답당 동영상 수)개입니다. 이 값은 **Settings → Media → Video generation**(설정 → 미디어 → 동영상 생성)에 있습니다.
 - Gallery에서 그림을 애니메이션으로 만드는 기능은 계속 쓸 수 있습니다. **Clips only**에서는 메시지의 **Illustrate** 버튼이 클립을 만듭니다.
 - 클립을 받은 답변을 스와이프하면 새 답변으로 계산되어 자체 클립을 받을 수 있습니다. 이전 스와이프는 기존 클립을 유지합니다.
 
@@ -158,13 +160,13 @@ V5는 최대 22명, V4와 V4.5는 최대 6명을 받습니다. 보이는 캐릭�
 
 고정된 특징은 **Appearance** 필드에서 가져옵니다. 이미 Danbooru 태그로 되어 있으면 그대로 복사하고, 일반 문장이면 작성 모델이 태그로 바꿉니다. 옷은 캐릭터 트래커가 실행될 때 트래커의 현재 의상에서 가져오며, 역시 태그로 바꿉니다.
 
-**Attach Card Appearance**를 켜면 작성 모델은 채팅에 있는 모든 카드와 페르소나의 Appearance 전문도 받으므로, 긴 카드나 여러 캐릭터를 담은 카드가 잘리지 않습니다. 여러 캐릭터를 `[NAME] tags | [NAME] tags` 형식으로 설명한 카드는 캐릭터별로 나뉘어 나열됩니다. 작성 모델은 고정된 특징을 해당 캐릭터의 설명에 복사하고, 카드의 의상 태그는 트래커나 장면이 덮어쓰는 기본값으로 취급하며, 장면에 없는 캐릭터는 무시합니다. 설명이 돌아오면 Marinara는 보이는 캐릭터 중 작성 모델이 설명을 빠뜨린 캐릭터의 외형 줄만 메인 프롬프트에 추가합니다. 작성 모델이 설명을 전혀 쓰지 않으면 보인다고 나열한 캐릭터의 외형 줄만 추가하며, 태그가 이미 메인 프롬프트에 있는 캐릭터는 제외합니다.
+**Attach card appearance**를 켜면 작성 모델은 채팅에 있는 모든 카드와 페르소나의 Appearance 전문도 받으므로, 긴 카드나 여러 캐릭터를 담은 카드가 잘리지 않습니다. 여러 캐릭터를 `[NAME] tags | [NAME] tags` 형식으로 설명한 카드는 캐릭터별로 나뉘어 나열됩니다. 작성 모델은 고정된 특징을 해당 캐릭터의 설명에 복사하고, 카드의 의상 태그는 트래커나 장면이 덮어쓰는 기본값으로 취급하며, 장면에 없는 캐릭터는 무시합니다. 설명이 돌아오면 Marinara는 보이는 캐릭터 중 작성 모델이 설명을 빠뜨린 캐릭터의 외형 줄만 메인 프롬프트에 추가합니다. 작성 모델이 설명을 전혀 쓰지 않으면 보인다고 나열한 캐릭터의 외형 줄만 추가하며, 태그가 이미 메인 프롬프트에 있는 캐릭터는 제외합니다.
 
 별도 설정은 필요 없습니다. 캐릭터별 설명은 NovelAI 자체 호스트를 쓸 때만 나타나므로 프록시나 다른 서비스는 영향을 받지 않습니다. **Expose media prompts before sending**(전송 전에 미디어 프롬프트 표시)을 켜면 검토 창이 메인 프롬프트 아래에 설명을 읽기 전용으로 나열합니다. 메인 프롬프트는 평소처럼 편집하세요.
 
 ## 갤러리 저장과 프롬프트 확인
 
-**Settings → Media → Image Generation**(설정 → 미디어 → 이미지 생성)의 **Automatically save generated images to character galleries**(생성한 이미지를 캐릭터 갤러리에 자동 저장)는 기본적으로 켜져 있습니다. 끄면 채팅 일러스트와 셀카가 이미지에 나온 캐릭터와 페르소나의 갤러리에 더 이상 추가되지 않습니다. 이미지는 대화와 채팅 Gallery에 계속 표시되며, 갤러리에 직접 저장하는 기능도 계속 동작합니다. 기존 항목은 바뀌지 않습니다. 갤러리는 이미지 파일을 공유하므로 이 설정은 갤러리 포함 여부를 정할 뿐 파일을 삭제하지 않습니다.
+**Library → Chat setups → Image settings → Defaults**(라이브러리 → 채팅 구성 → 이미지 설정 → 기본값)의 **Automatically save generated images to character galleries**(생성한 이미지를 캐릭터 갤러리에 자동 저장)는 기본적으로 켜져 있습니다. 끄면 채팅 일러스트와 셀카가 이미지에 나온 캐릭터와 페르소나의 갤러리에 더 이상 추가되지 않습니다. 이미지는 대화와 채팅 Gallery에 계속 표시되며, 갤러리에 직접 저장하는 기능도 계속 동작합니다. 기존 항목은 바뀌지 않습니다. 갤러리는 이미지 파일을 공유하므로 이 설정은 갤러리 포함 여부를 정할 뿐 파일을 삭제하지 않습니다.
 
 새 NovelAI 일러스트의 경우 이미지 검사기에 장면 및 스타일 프롬프트가 표시되고, 그 뒤에 캐릭터별 긍정 설명이 ` | `로 구분되어 이어집니다. 갤러리에 저장되는 프롬프트도 같습니다.
 

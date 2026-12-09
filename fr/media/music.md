@@ -103,7 +103,7 @@ Un chat ou un personnage peut avoir son propre dossier de musique, pour que chaq
 
 1. Ouvre le chat et ses **Réglages du chat**.
 2. Dans les réglages **Music DJ**, avec le lecteur **Custom** sélectionné, ouvre **Apply to** (appliquer à) et choisis où enregistrer le dossier.
-3. Clique sur **Choose Folder** (choisir un dossier), ou colle le chemin dans **Music folder on this device** (dossier de musique sur cet appareil).
+3. Clique sur **Choisir un dossier**, ou colle le chemin dans **Music folder on this device** (dossier de musique sur cet appareil).
 
 | Apply to | Chats qui utilisent le dossier |
 | --- | --- |
@@ -113,14 +113,14 @@ Un chat ou un personnage peut avoir son propre dossier de musique, pour que chaq
 
 Music DJ utilise le premier dossier qu'il trouve : le dossier de ce chat, puis celui du personnage, puis le dossier par défaut. Un chat de groupe n'utilise jamais le dossier d'un personnage. Le dossier d'un chat ou d'un personnage est lu même quand la source par défaut est Game Assets.
 
-Quand un chat lit la musique de Game Assets (il n'a pas son propre dossier sur cet appareil), l'option **This chat** affiche aussi le champ **Game Assets Music Folder** (dossier de musique des ressources de jeu). Saisis un sous-dossier de Game Assets, comme `music/combat`, pour le lire dans ce chat uniquement. Laisse le champ vide pour utiliser le dossier par défaut.
+Quand un chat lit la musique de Game Assets (il n'a pas son propre dossier sur cet appareil), l'option **This chat** affiche aussi le champ **Dossier de musique des Game Assets**. Saisis un sous-dossier de Game Assets, comme `music/combat`, pour le lire dans ce chat uniquement. Laisse le champ vide pour utiliser le dossier par défaut.
 
 **In use:** (en cours d'utilisation) affiche le dossier que lit ce chat et sa provenance : **This chat**, **From** (depuis) suivi du nom du personnage, ou **Default** (par défaut).
 
 - **Use default** (utiliser le dossier par défaut) retire le dossier propre à ce chat. Le chat lit alors le dossier du personnage, ou le dossier par défaut.
 - **Unlink from** (dissocier de) suivi du nom du personnage retire le dossier du personnage de tous les chats.
 
-Le même choix **Appliquer à** apparaît quand tu ajoutes Music DJ à un chat. Les exports de chat, les configurations de chat et les fichiers **Export Profile** (exporter le profil) laissent de côté le dossier propre à un chat. Les exports d'agent laissent de côté le dossier par défaut et les dossiers de personnage. Chaque chemin pointe vers des fichiers de ce serveur : il n'a donc aucun sens sur un autre.
+Le même choix **Appliquer à** apparaît quand tu ajoutes Music DJ à un chat. Les exports de chat, les configurations de chat et les fichiers **Exporter le profil** laissent de côté le dossier propre à un chat. Les exports d'agent laissent de côté le dossier par défaut et les dossiers de personnage. Chaque chemin pointe vers des fichiers de ce serveur : il n'a donc aucun sens sur un autre.
 
 ## Utiliser le lecteur de musique
 
@@ -162,7 +162,7 @@ Un personnage peut alors nommer un morceau pour Spotify, ou décrire un titre po
 
 ## Générer de la musique et des effets sonores
 
-Marinara peut aussi composer de la musique instrumentale et des effets sonores, sans Music DJ. Game Mode et Gacha Forge créent les deux, et les **Indices sonores** de Roleplay créent des effets sonores. Il faut un compte **Musique et effets sonores** chez ElevenLabs, SunoAPI ou sur ton propre serveur compatible. Pour en ajouter un, ouvre **Connexions → Ajouter un compte** et clique sur **Musique**. Voir [Ajouter un compte Musique et effets sonores](../connections/connecting-to-a-provider.md#adding-a-music--sound-effects-account) et [Effets sonores et musique générés](../game/game-assets.md#generated-sound-effects-and-music).
+Marinara peut aussi composer de la musique instrumentale et des effets sonores, sans Music DJ. Game Mode et Gacha Forge créent les deux, et les **Indices sonores** de Roleplay créent des effets sonores. Il faut un compte **Musique et effets sonores** chez ElevenLabs, SunoAPI ou sur ton propre serveur compatible. Pour en ajouter un, ouvre **Bibliothèque → Connexions → Nouvelle connexion** et clique sur **Musique**. Voir [Ajouter un compte Musique et effets sonores](../connections/connecting-to-a-provider.md#adding-a-music--sound-effects-account) et [Effets sonores et musique générés](../game/game-assets.md#generated-sound-effects-and-music).
 
 ## Dépannage
 

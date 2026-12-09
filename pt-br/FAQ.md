@@ -2,8 +2,6 @@
 
 Respostas curtas para as dúvidas mais comuns sobre Marinara Engine. Cada uma traz o link do guia com o passo a passo completo.
 
-<a id="how-do-i-access-marinara-engine-from-my-phone-or-another-device"></a>
-
 ## Como acesso Marinara Engine pelo celular ou por outro dispositivo?
 
 Marinara roda como um servidor em um computador, e você o abre em um navegador. Os scripts de inicialização deixam outros dispositivos alcançarem o servidor, mas o controle de acesso os bloqueia até você definir um login (um nome de usuário e uma senha) no computador anfitrião. Até lá, um dispositivo remoto só vê uma página **Access blocked** (acesso bloqueado).
@@ -23,8 +21,6 @@ Não existe um aplicativo nativo separado. No celular ou no tablet, use o aplica
 No Android, também é possível [baixar o APK mais recente](https://github.com/Pasta-Devs/Marinara-Engine/releases/latest/download/marinara-engine-android.apk). Ele roda Marinara no celular pelo Termux. Veja [Instalação no Android](installation/android-termux.md). No iPhone e no iPad, veja o [Guia do PWA para iOS](installation/ios-pwa.md).
 
 No aplicativo Android, o inicializador oferece **Open in browser** (abrir no navegador), **Retry connection** (tentar conectar novamente) e **Install / Start Marinara**. Para mudar a sua escolha depois, use **Configurações → Aparência → Layout → Abrir o inicializador do Android (aplicativo ou navegador)**. APKs antigos fazem login manualmente em `/android-login`.
-
-<a id="can-i-play-with-other-people"></a>
 
 ## Posso jogar com outras pessoas?
 
@@ -70,7 +66,7 @@ Marinara é grátis. O serviço de IA geralmente não é: você paga o que ele c
 
 ## Minhas chaves de API estão seguras?
 
-Sim. Toda chave de API é criptografada com AES-256 antes de ser salva. As exportações de conta e de perfil deixam os valores secretos de fora, então digite as suas chaves de novo depois de usar **Import Profile** (importar perfil), inclusive em um ZIP de backup completo. Um ZIP de backup completo contém os registros criptografados e o arquivo de chave que os abre, então mantenha-o em sigilo. Veja [Fazer backup e restaurar](data/backup-and-restore.md).
+Sim. Toda chave de API é criptografada com AES-256 antes de ser salva. As exportações de conta e de perfil deixam os valores secretos de fora, então digite as suas chaves de novo depois de usar **Importar perfil**, inclusive em um ZIP de backup completo. Um ZIP de backup completo contém os registros criptografados e o arquivo de chave que os abre, então mantenha-o em sigilo. Veja [Fazer backup e restaurar](data/backup-and-restore.md).
 
 ## O que é um card de personagem?
 
@@ -100,11 +96,11 @@ Normalmente, o chat não tem conta nem modelo, a chave de API está errada ou a 
 
 ## Por que meu personagem não lembra das mensagens antigas?
 
-Os modelos só leem uma quantidade limitada de texto de uma vez, então as mensagens antigas saem de vista nos chats longos. Duas ferramentas ajudam. O **Memory Recall** traz de volta as mensagens antigas relevantes, e os resumos comprimem as mensagens antigas em recapitulações. Os dois ficam em **Configurações do chat**. Para chats longos de Roleplay, use **Advanced Memory Recall** (recuperação avançada de memória) em **Configurações do chat → Memory Recall**. Veja [Memória e resumos](agents/memory.md).
+Os modelos só leem uma quantidade limitada de texto de uma vez, então as mensagens antigas saem de vista nos chats longos. Duas ferramentas ajudam. O **Memory Recall** traz de volta as mensagens antigas relevantes, e os resumos comprimem as mensagens antigas em recapitulações. Os dois ficam em **Configurações do chat**. Para chats longos de Roleplay, defina **Memória** como **Avançada** em **Configurações do chat → Memory Recall**. Veja [Memória e resumos](agents/memory.md).
 
 ## Como faço backup dos meus dados?
 
-Abra **Configurações → Dados → Backup e restauração** e clique em **Download Backup** (baixar o backup). Isso salva um `.zip` com os seus dados e os arquivos que você enviou. Para restaurar, use **Import Profile (JSON/ZIP)** na mesma seção. A mesma seção pode fazer um backup diário, semanal ou mensal. Veja [Fazer backup e restaurar](data/backup-and-restore.md).
+Abra **Configurações → Dados → Backup e restauração** e clique em **Baixar o backup**. Isso salva um `.zip` com os seus dados e os arquivos que você enviou. Para restaurar, use **Importar perfil (JSON/ZIP)** na mesma seção. A mesma seção pode fazer um backup diário, semanal ou mensal. Veja [Fazer backup e restaurar](data/backup-and-restore.md).
 
 ## Como funcionam as extensões e posso importar código de terceiros?
 

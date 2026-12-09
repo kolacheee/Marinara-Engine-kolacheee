@@ -30,6 +30,8 @@ Diese Befehle funktionieren in Conversation und Roleplay.
 | `/help` | Listet alle Slash-Befehle auf. |
 | `/send` | Postet eine Nachricht im Namen deiner Persona, ohne eine Antwort anzufordern. Makros werden eingesetzt, wie bei **Send**. Format: `/send [message]`. |
 | `/continue` | Hängt weiteren Text an die letzte KI-Antwort an, ohne neue Nachricht. Auch `/cont`. **Einstellungen → Chatten → Antworten → Vor dem Text von Weiterschreiben eine neue Zeile einfügen** legt fest, ob der Text nach einer Leerzeile beginnt oder direkt an der Abbruchstelle. |
+| `/swipe` | Erzeugt einen neuen Swipe der letzten KI-Antwort, genau wie **Neu generieren** und SillyTaverns `/swipe`. Text im Nachrichtenfeld wird nicht als Vorgabe verwendet. Siehe [Neu generieren, fortsetzen und erneut versuchen](messages.md#regenerate-continue-and-retry). |
+| `/del` | Löscht die letzte Nachricht oder die letzten paar Nachrichten, wie SillyTaverns `/del`. Fragt wie **Löschen** zuerst nach: Bei einer Nachricht öffnet sich der Dialog **Nachricht löschen**, bei mehreren die Auswahlleiste mit den ausgewählten Nachrichten, und du drückst **Ausgewählte löschen**. Format: `/del [count (optional)]`. Siehe [Eine Nachricht löschen](messages.md#delete-a-message). |
 | `/goto` | Scrollt den Chat zu einer Nachrichtennummer. Auch `/jump`, `/scroll`. Format: `/goto [number]`. |
 | `/hide` | Verbirgt Nachrichten in kommenden Zügen vor dem Modell. Format: `/hide [range] [name (optional)]`. |
 | `/unhide` | Holt global verborgene Nachrichten zurück. Format: `/unhide [range]`. |
@@ -75,6 +77,7 @@ Setz Namen mit Leerzeichen in Anführungszeichen. Die älteren Formen mit dem Na
 | `/impersonate_draft` | Schreibt die Antwort deiner Persona zum Bearbeiten vor dem Senden ins Nachrichtenfeld. Nichts wird gepostet. Auch `/impd`, `/imp_draft`. Format: `/impersonate_draft [direction (optional)]`. |
 | `/impersonate_post` | Schreibt und postet die Antwort deiner Persona sofort, unabhängig von **Ergebnis senden an**. Auch `/impp`, `/imp_post`. Format: `/impersonate_post [direction (optional)]`. |
 | `/impersonate_prompt` | Legt die Anweisung fest, die `/impersonate` in diesem Chat verwendet. Auch `/imp_prompt`. Format: `/impersonate_prompt [prompt or reset]`. |
+| `/note` | Nur in Roleplay. Legt die Autorennotiz dieses Chats fest, wie SillyTaverns `/note`. Ohne Text zeigt der Befehl die Notiz an. Auch `/authors_note`. Format: `/note [text (optional)]`. Siehe [Autorennotizen](../roleplay/getting-started.md#authors-notes). |
 
 Die meisten davon funktionieren in Roleplay am besten. `/scene` wird aus einer Conversation heraus ausgeführt. `/impersonate` und `/impersonate_prompt` stehen in Conversation nicht zur Verfügung.
 

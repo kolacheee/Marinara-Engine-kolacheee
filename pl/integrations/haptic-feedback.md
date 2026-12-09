@@ -19,7 +19,7 @@ Jeśli aplikacja Intiface Central nie działa z uruchomionym serwerem, Marinara 
 1. Otwórz czat w trybie Conversation, Roleplay lub Game.
 2. Otwórz **Ustawienia czatu** i przejdź do sekcji **Agenci**.
 3. Dodaj agenta **Haptic Feedback**. Na liście **Agents** pojawi się karta **Haptic Feedback**.
-4. Włącz przełącznik **Haptic Feedback** na górze karty.
+4. Włącz przełącznik **Wibracje** na górze karty.
 
 Domyślnie przełącznik jest wyłączony. Gdy jest wyłączony, opis brzmi "Allow this agent to send touch cues during the chat." Gdy jest włączony, opis brzmi "Touch cues are enabled for this chat." Po jego włączeniu AI wysyła w trakcie pisania ukryte sygnały dotykowe. Nie pojawiają się one w czacie jako tekst. Trafiają do wszystkich podłączonych urządzeń.
 
@@ -84,7 +84,7 @@ Jeśli AI nigdy nie uruchamia urządzenia, sprawdź kolejno:
 
 1. Aplikacja Intiface Central jest otwarta, a jej serwer uruchomiony.
 2. Urządzenie jest sparowane i widać je na liście po użyciu **Scan for devices**.
-3. Kropka stanu jest zielona, a przełącznik **Haptic Feedback** jest włączony.
+3. Kropka stanu jest zielona, a przełącznik **Wibracje** jest włączony.
 4. Jeśli korzystasz z telefonu lub urządzenia zdalnego, zobacz [Korzystanie z innego urządzenia](#use-it-from-another-device).
 
 Kiedy nie ma połączenia z aplikacją Intiface Central albo nie jest podłączone żadne urządzenie, Marinara po cichu pomija sygnał i nie pokazuje w czacie żadnego błędu.

@@ -32,10 +32,12 @@ Najczęściej chodzi o jedną z tych trzech rzeczy:
 
 Więcej przyczyn:
 
-- **Proxy albo tunel na tym samym komputerze.** Odwrotne proxy albo tunel na tym samym komputerze wymaga logowania. Bezpośredni ruch przez Tailscale jest domyślnie zaufany. Tailscale Serve lub Funnel oraz domyślne `proxy_pass` HTTP/1.0 w nginx liczą się jako ruch przekazywany i wymagają logowania. Ruch przez mostek Docker na tym samym hoście jest zaufany tylko dopóty, dopóki nie ustawiono logowania, `IP_ALLOWLIST` ani `TRUSTED_AUTH_PROXY`.
+- **Proxy albo tunel na tym samym komputerze.** Odwrotne proxy albo tunel na tym samym komputerze wymaga logowania i musi dodawać nagłówek przekazujący, taki jak `X-Forwarded-For`. nginx i HAProxy nie dodają go domyślnie; zobacz [Dodawanie nagłówka przekazującego](REMOTE_ACCESS.md#add-a-forwarding-header). Bezpośredni ruch przez Tailscale jest domyślnie zaufany. Tailscale Serve lub Funnel liczą się jako ruch przekazywany i wymagają logowania. Ruch przez mostek Docker na tym samym hoście jest zaufany tylko dopóty, dopóki nie ustawiono logowania, `IP_ALLOWLIST` ani `TRUSTED_AUTH_PROXY`.
 - **Własna nazwa tego komputera.** Nazwa, która w `/etc/hosts` wskazuje na `127.0.0.1`, liczy się jako ruch przekazywany. Zamiast niej użyj `localhost`, `127.0.0.1`, nazwy hosta komputera albo nazwy `*.localhost`.
 - **Too many wrong passwords** (zbyt wiele błędnych haseł). Odczekaj 15 minut, a potem się zaloguj. Nie pamiętasz hasła? Uruchom `node scripts/reset-login.mjs` w folderze aplikacji Marinara na komputerze, na którym działa Marinara. W kontenerze Docker uruchom `docker exec <container> node scripts/reset-login.mjs`. Ponowną próbę umożliwia też restart serwera.
 - **Untrusted request host** (niezaufany host żądania). W przypadku domeny publicznej albo domeny odwrotnego proxy dopisz jej dokładną nazwę hosta do `TRUSTED_HOSTS` w pliku `.env`. Bezpośrednie adresy IP są nadal akceptowane.
+- **Żądanie logowania przy dostępie przez nazwę lokalną.** Urządzenie z listy `IP_ALLOWLIST` lub w sieci Tailscale pomija hasło tylko wtedy, gdy otwiera aplikację Marinara przez adres IP, własną nazwę tego komputera albo nazwę z `TRUSTED_HOSTS`. Inne nazwy `.local`, `.home.arpa` i nazwy jednoczłonowe wymagają logowania. Otwórz aplikację Marinara przez jej adres IP albo dodaj nazwę do `TRUSTED_HOSTS` w pliku `.env`. W kontenerze Docker dodaj używaną nazwę z sieci LAN. Log serwera wskazuje urządzenie i nazwę.
+- **Zbyt wiele błędnych sekretów administratora.** Po podaniu 10 różnych błędnych sekretów administratora w ciągu 15 minut ryzykowne działania z tego urządzenia kończą się błędem **429 Too Many Requests**. Odczekaj 15 minut albo uruchom serwer ponownie, a potem wpisz właściwy sekret w sekcji **Dostęp administratora**.
 - **Zablokowane ryzykowne działania** (kopie zapasowe, czyszczenie danych, aktualizacje) z tego urządzenia. Na komputerze, na którym działa serwer, otwórz **Ustawienia → Zaawansowane → Bezpieczeństwo** i kliknij **Make admin secret** (utworzenie sekretu administratora) albo ustaw `ADMIN_SECRET` w pliku `.env` serwera. Wpisz sekret w **Admin Access** na drugim urządzeniu i kliknij **Save** (zapis).
 
 Zobacz [Dostęp zdalny](REMOTE_ACCESS.md) i [Najczęściej zadawane pytania](FAQ.md). Jeśli po aktualizacji dostęp został zablokowany, zobacz [Zablokowany dostęp po aktualizacji](REMOTE_ACCESS.md#locked-out-after-updating).
@@ -80,9 +82,9 @@ Błędy generowania pojawiają się jako powiadomienie na dole ekranu. Podaje on
 | Komunikat lub objaw | Rozwiązanie |
 | --- | --- |
 | **No API connection configured for this chat** | Czat nie ma konta. Dodaj je w panelu **Connections**, a potem wybierz je dla czatu. Zobacz [Łączenie z dostawcą AI](connections/connecting-to-a-provider.md). |
-| Model nie przyjmuje jakiegoś parametru | Otwórz **Ustawienia czatu → Advanced Parameters** (ustawienia czatu, parametry zaawansowane) i wyłącz przełącznik obok parametru, który podaje powiadomienie. |
+| Model nie przyjmuje jakiegoś parametru | Otwórz **Ustawienia czatu → Parametry zaawansowane** i wyłącz przełącznik obok parametru, który podaje powiadomienie. |
 | Model zgłasza, że parametr jest wymagany | Włącz przełącznik tego parametru. |
-| **This model's chat template needs user and assistant messages to take turns** | Niektóre modele lokalne, na przykład modele z rodziny Mistral uruchamiane przez llama.cpp, wymagają wiadomości na przemian. Marinara łączy wiadomości następujące bezpośrednio po sobie i jeden raz próbuje ponownie. Jeśli problem nie znika, ustaw **Post-Processing Messages** (przetwarzanie wiadomości) na **Single User Message** (jedna wiadomość użytkownika) w **Ustawienia czatu → Advanced Parameters** albo udostępnij model z mniej restrykcyjnym szablonem czatu. |
+| **This model's chat template needs user and assistant messages to take turns** | Niektóre modele lokalne, na przykład modele z rodziny Mistral uruchamiane przez llama.cpp, wymagają wiadomości na przemian. Marinara łączy wiadomości następujące bezpośrednio po sobie i jeden raz próbuje ponownie. Jeśli problem nie znika, ustaw **Post-Processing Messages** (przetwarzanie wiadomości) na **Single User Message** (jedna wiadomość użytkownika) w **Ustawienia czatu → Parametry zaawansowane** albo udostępnij model z mniej restrykcyjnym szablonem czatu. |
 | **The AI returned an empty response. Try sending your message again.** | Wyślij wiadomość ponownie. Jeśli to się powtarza, spróbuj innego modelu albo konta. |
 | **The model declined this request** (model odrzucił to żądanie) | Model odmówił napisania tej odpowiedzi. W trybie Game Mode zobacz [Model odmawia rozegrania tury](game/getting-started.md#the-model-declines-a-turn). W pozostałych trybach ponów próbę, a potem spróbuj innego modelu, presetu lub karty postaci. |
 | **A generation is already in progress for this chat** | Odpowiedź wciąż się generuje. Poczekaj albo kliknij **Stop** (zatrzymaj), a potem spróbuj ponownie. |
@@ -102,9 +104,9 @@ Problemy tuż po aktualizacji, najpierw w prostych słowach:
 Serwer działa, ale przeglądarka pokazuje pustą stronę albo aplikacja po aktualizacji wygląda staro. Przeglądarka trzyma kopię aplikacji internetowej zapisaną w pamięci podręcznej.
 
 1. Odśwież stronę z pominięciem pamięci podręcznej.
-2. Jeśli to nie pomaga, otwórz **Settings → Advanced → Updates** (ustawienia, zaawansowane, aktualizacje) i kliknij **Refresh App** (odświeżenie aplikacji).
+2. Jeśli to nie pomaga, otwórz **Settings → Advanced → Updates** (ustawienia, zaawansowane, aktualizacje) i kliknij **Odśwież aplikację**.
 
-**Refresh App** czyści service worker przeglądarki (skrypt działający w tle, który zapisuje aplikację w pamięci podręcznej) oraz pamięć podręczną, a potem przeładowuje stronę. Nie zmienia danych i nie aktualizuje serwera. Aby zaktualizować samą aplikację, zobacz [Aktualizacja aplikacji Marinara Engine](UPGRADING.md).
+**Odśwież aplikację** czyści service worker przeglądarki (skrypt działający w tle, który zapisuje aplikację w pamięci podręcznej) oraz pamięć podręczną, a potem przeładowuje stronę. Nie zmienia danych i nie aktualizuje serwera. Aby zaktualizować samą aplikację, zobacz [Aktualizacja aplikacji Marinara Engine](UPGRADING.md).
 
 ### Pusta strona lub JavaScript zwracany jako HTML po aktualizacji
 
@@ -246,7 +248,7 @@ pnpm --config.trustPolicy=off --config.confirmModulesPurge=false install --froze
 
 **Przywoływanie pamięci** przeszukuje wcześniejsze wiadomości, które nie mieszczą się już w prompcie, i dodaje z powrotem te najbardziej pasujące. Dopóki cały czat mieści się w oknie kontekstu, nic nie dodaje. Zobacz [Co dodaje Memory Recall](agents/memory.md#what-memory-recall-adds).
 
-1. Otwórz **Ustawienia czatu → Memory Recall** i sprawdź, czy przełącznik **Enable Memory Recall** (włączenie Memory Recall) jest włączony.
+1. Otwórz **Ustawienia czatu → Memory Recall** i sprawdź, czy opcja **Pamięć** jest ustawiona na **Prosta**.
 2. Otwórz **Access memories for this chat** (dostęp do wspomnień tego czatu). W oknie **Memories for This Chat** (wspomnienia tego czatu) sprawdź status każdego fragmentu.
 3. **Waiting for vector** oznacza, że wspomnienie jest jeszcze przetwarzane. Poczekaj, a potem napisz kolejną wiadomość.
 4. **Embedding niedostępny** oznacza, że żadne źródło embeddingów nie działa. Skonfiguruj konto do embeddingów albo pozwól wczytać wbudowany model embeddingów. Aby używać jednego źródła we wszystkich czatach, wybierz je dla zadania **Embeddingi** na stronie **Zadania** w panelu **Połączenia** (**Zadania ›** pod **Model Main**).

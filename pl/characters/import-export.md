@@ -7,11 +7,10 @@ Karta postaci to jeden plik z jedną postacią: jej nazwą, opisem, osobowości�
 Zanim zaczniesz: przygotuj plik karty postaci na swoim urządzeniu. Jeśli wolisz poszukać kart w internecie, zobacz [Card Browser](bot-browser.md).
 
 1. Otwórz **Biblioteka**, a potem **Postacie**.
-2. Kliknij **Importuj** u góry. Otwiera się okno **Importuj postać**.
-3. Ustaw opisane niżej opcje importu. Obowiązują dla każdego pliku w tej partii.
-4. Upuść pliki na okno albo kliknij **Przeglądaj…**, żeby otworzyć okno wyboru plików na urządzeniu. Możesz wybrać kilka plików, także różnych typów. Żeby zamiast tego zaimportować kartę ze strony Chub albo JannyAI, wklej jej link w polu **Link** i kliknij **Otwórz**: karta otworzy się w widoku [Przeglądaj online](bot-browser.md#open-a-card-from-a-link), gdzie przycisk **Importuj** ją pobiera.
-5. Poczekaj na listę wyników. Przy każdym pliku widać zielony znak zaznaczenia albo czerwony znak z błędem. Tekst brzmi `Imported "Name"`, `Imported "Name" with its embedded lorebook` albo `Imported "Name" without creating the embedded lorebook`.
-6. Nową postać znajdziesz w panelu **Characters**.
+2. Kliknij **Importuj** u góry. Otwiera się okno wyboru plików na urządzeniu, a u góry strony, nad kartami, pojawia się pasek **Importuj postać**.
+3. Wybierz pliki. Możesz wybrać kilka, także różnych typów. Aby najpierw zmienić opisane niżej opcje importu, anuluj wybór plików, ustaw opcje na pasku, a potem kliknij **Przeglądaj…**. Obowiązują dla każdego pliku w tej partii. Możesz też upuścić pliki na pasek. Żeby zamiast tego zaimportować kartę ze strony Chub albo JannyAI, wklej jej link w polu **Link** i kliknij **Otwórz**: karta otworzy się w widoku [Przeglądaj online](bot-browser.md#open-a-card-from-a-link), gdzie przycisk **Importuj** ją pobiera.
+4. Poczekaj na listę wyników na pasku. Przy każdym pliku widać zielony znak zaznaczenia albo czerwony znak z błędem. Tekst brzmi `Imported "Name"`, `Imported "Name" with its embedded lorebook` albo `Imported "Name" without creating the embedded lorebook`.
+5. Nową postać znajdziesz w panelu **Postacie**. Kliknij **Zamknij** albo **×**, żeby schować pasek.
 
 Marinara przyjmuje cztery typy plików:
 
@@ -45,7 +44,7 @@ Jeśli to nie zadziałało: przeczytaj czerwony komunikat obok pliku. Pozostałe
 
 Karta wyeksportowana przez samą aplikację Marinara Engine (dowolny plik w formacie **Compatible** albo **Marinara Native**) nie dostaje żadnego z tych tagów przy ponownym imporcie, bo to twoja własna karta, która wraca. Informuje o tym wskazówka pod polami wyboru. Karty z [przeglądarki kart](bot-browser.md) nadal dostają tag swojej strony.
 
-Zaimportowane elementy zachowują swoją nazwę i opis. Aby znaleźć wszystko, co zaimportowano, wybierz **Zaimportowane** w filtrze **Tagi** obok wyszukiwarki. Każde okno importu w bibliotece (postaci, person, lorebooków i presetów) oraz import czatu mają te same dwa pola wyboru w sekcji **Tagi importu**. [Przeglądarka kart](bot-browser.md) używa nazwy witryny jako źródła, na przykład **Chub**.
+Zaimportowane elementy zachowują swoją nazwę i opis. Aby znaleźć wszystko, co zaimportowano, wybierz **Zaimportowane** w filtrze **Tagi** obok wyszukiwarki. Każdy pasek importu w bibliotece (postaci, person, lorebooków i presetów) oraz import czatu mają te same dwa pola wyboru w sekcji **Tagi importu**. [Przeglądarka kart](bot-browser.md) używa nazwy witryny jako źródła, na przykład **Chub**.
 
 Data **Utworzono** zaimportowanej postaci oznacza datę powstania karty: datę zapisaną w karcie, jeśli ją podano, a w przeciwnym razie datę pliku na twoim komputerze. **Zaktualizowano** to data importu. Aktualizacja postaci z nowszej karty zachowuje jej datę **Utworzono**. Sortowanie według **Najnowsze** lub **Najstarsze** używa daty **Utworzono**.
 
@@ -59,7 +58,7 @@ Lorebook to zestaw faktów o tle historii, do których AI zagląda podczas czatu
 - **Importuj jako ukryty** też go tworzy, ale ukrywa na liście lorebooków. Nadal działa dla swojej postaci. Wybierz tę opcję, gdy lorebook dotyczy tylko tej jednej postaci i nie chcesz go wśród własnych lorebooków.
 - **Bez importu** zachowuje lorebook tylko wewnątrz karty.
 
-Gdy import czeka tu na odpowiedź albo na ekranie **Już w twojej bibliotece**, upuszczone lub wybrane pliki nie przepadają: okno pokazuje, ile plików czeka, i importuje je zaraz po twojej odpowiedzi. Podsumowanie liczy wtedy wszystkie pliki, a karty pominięte (lub z anulowanym importem) wymienia jako **Pominięto**, oddzielnie od zaimportowanych.
+Gdy import czeka tu na odpowiedź albo na ekranie **Już w twojej bibliotece**, upuszczone lub wybrane pliki nie przepadają: pasek pokazuje, ile plików czeka, i importuje je zaraz po twojej odpowiedzi. Podsumowanie liczy wtedy wszystkie pliki, a karty pominięte (lub z anulowanym importem) wymienia jako **Pominięto**, oddzielnie od zaimportowanych.
 
 ### Importowanie całego folderu SillyTavern
 
@@ -69,7 +68,7 @@ Aby przenieść całą instalację aplikacji SillyTavern, użyj importu zbiorcze
 
 Gdy autor karty opublikuje nowszą wersję, możesz zaktualizować swoją kopię zamiast dodawać drugą. Postać zachowuje czaty, wspomnienia, galerię, sprite'y, folder, gwiazdkę ulubionych, kolory i twoje tagi. Jej obecna karta najpierw trafia do sekcji **Historia wersji** (nawet przy wyłączonym automatycznym wersjonowaniu), więc możesz do niej wrócić.
 
-### Z okna importu
+### Z paska importu
 
 1. Zaimportuj nowszy plik karty jak zwykle (kroki powyżej).
 2. Jeśli przypomina posiadaną postać, import zatrzymuje się na ekranie **Już w twojej bibliotece**. Marinara dopasowuje kartę pobraną z tej samej strony przeglądarki kart albo o tym samym imieniu i twórcy. Powód widać pod każdą opcją.

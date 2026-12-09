@@ -10,10 +10,10 @@ Há duas formas de abrir a janela **Assembled Prompt** (prompt montado).
 
 Por uma mensagem:
 
-1. Toque na mensagem mais recente da IA para mostrar a barra de ações dela.
-2. Clique em **Peek prompt** (espiar o prompt), uma lupa.
+1. Abaixo da resposta mais recente da IA, clique em **Mais ações** (**⋯**).
+2. No menu **Ações da mensagem**, escolha **Espiar o prompt**.
 
-Ele só aparece na última mensagem da IA. As mensagens mais antigas não o mostram.
+Ele só aparece na última mensagem da IA. As mensagens mais antigas não o mostram. No layout clássico, toque na mensagem mais recente da IA para mostrar a barra de ações dela e clique em **Espiar o prompt** (uma lupa).
 
 Pela caixa de entrada, o que também funciona antes de qualquer resposta da IA:
 
@@ -24,29 +24,37 @@ Marinara limpa a caixa e abre a janela em vez de enviar uma mensagem. `{{prompt_
 
 ## O que a janela mostra
 
-Um selo ao lado do título indica qual versão do prompt você está lendo.
+A linha abaixo do título indica qual versão do prompt você está lendo, seguida do modelo e da contagem de tokens.
 
-| Selo | Significado |
+| Rótulo | Significado |
 | --- | --- |
-| **Exact Text Model Request** | A requisição literal que foi enviada ao modelo. |
-| **Live Preview** | Uma prévia montada neste momento. |
-| **Raw Messages** | A lista bruta de mensagens. |
-| **Prompt Preview** | Uma prévia geral. |
+| **Exact request** | A requisição literal que foi enviada ao modelo. |
+| **Live preview** | Uma prévia montada neste momento. |
+| **Raw messages** | A lista bruta de mensagens. |
+| **Prompt preview** | Uma prévia geral. |
 | **Decision test preview** | Um prompt montado com as respostas de um teste de decisões. Ele não foi enviado ao modelo de chat. |
+
+No layout clássico, os mesmos rótulos aparecem em um selo ao lado do título: **Exact Text Model Request**, **Live Preview**, **Raw Messages** e **Prompt Preview**.
 
 Abaixo dele, um painel de informações pode mostrar a conta e o modelo (um servidor próprio mostra o nome que tem na página **Conexões**, como KoboldCpp), uma contagem estimada de tokens e a contagem real de tokens do prompt depois que a resposta termina. Para uma resposta, ele também mostra quantos tokens ela usou e por que terminou: **Cortada no limite de saída (Máximo de tokens de saída)**, **Concluída: fim da resposta ou uma string de parada**, **Interrompida em uma string de parada** e semelhantes. A maioria dos servidores locais informa uma string de parada como um término normal. Um token é um pedacinho de texto que os modelos contam no lugar das palavras. O painel também mostra tags com os valores usados, como **Temperatura**, **Máximo de tokens de saída**, **Raciocínio**, **Raciocínio**, **Verbosidade**, **Nível de serviço** e **Preenchimento inicial do assistente**, e valores de amostragem como **Top P**, **Top K** e **Min P**. Tags como **Nível de serviço** e **Preenchimento inicial do assistente**, e os valores de amostragem, são configurações avançadas do modelo. No começo, você pode ignorá-las. Se o primeiro modelo falhou e o seu modelo de reserva escreveu a resposta, o painel mostra o modelo que falhou e um motivo curto, como "key rejected" ou "rate limited".
 
 O resto é o prompt, em seções que abrem e fecham, cada uma com a sua própria estimativa aproximada de tokens. As mensagens do chat ficam agrupadas em **Chat History**. Em uma requisição salva exata, o serviço pode ter juntado vários turnos do chat em um só bloco, então abra cada bloco para ver todo o texto. Clique no cabeçalho de uma seção para abri-la ou fechá-la.
 
-Parte do texto é adicionada em uma profundidade do chat: a **Nota do autor**, entradas de World Info definidas como **@Prof.** e o **Prompt de profundidade** de um personagem. Com **Pós-processamento de mensagens** definido como **Aplicar** (o padrão), o modelo recebe esse texto dentro da mensagem que o antecede, sua ou da IA, então ele aparece nessa mensagem de **Você** ou da IA. Peek o identifica ali com um título próprio, como **Nota do autor · enviada dentro desta mensagem** ou **World Info @depth 4 · enviado dentro desta mensagem**. As **Instruções pós-histórico** se juntam à última mensagem da mesma forma. Quando nenhuma mensagem pode recebê-lo (depois de uma chamada de ferramenta ou logo após a parte antiga de um histórico dividido, que precisa ficar igual para o cache), o texto é enviado como uma mensagem sua separada. Com **Não aplicar**, ele é enviado como uma mensagem de **Sistema** separada.
+Parte do texto é adicionada em uma profundidade do chat: a **Nota do autor**, entradas de World Info definidas como **@Prof.** e o **Prompt de profundidade** de um personagem. Com **Pós-processamento de mensagens** definido como **Aplicar** (o padrão), o modelo recebe esse texto dentro da mensagem que o antecede, sua ou da IA, então ele aparece nessa mensagem de **Você** ou da IA. Peek o identifica ali com um título próprio, como **Nota do autor · enviada dentro desta mensagem** ou **World Info @depth 4 · enviado dentro desta mensagem**. As **Instruções pós-histórico** se juntam à última mensagem da mesma forma. Quando nenhuma mensagem pode recebê-lo (depois de uma chamada de ferramenta ou logo após a parte antiga de um histórico dividido, que precisa ficar igual para o cache), o texto é enviado como uma mensagem sua separada. Com **Não aplicar**, ele é enviado como uma mensagem de **Sistema** separada. Uma Nota do autor com o **Papel** definido como **Usuário** ou **Assistente** é sempre enviada dentro de uma mensagem desse papel, e Peek a identifica ali da mesma forma.
 
-Uma **Exact Text Model Request** é a requisição do jeito que foi enviada para aquela resposta. Ela foi salva antes de tudo o que foi executado depois da resposta, como um resumo automático ou a ocultação de mensagens, então pode conter mensagens que a próxima resposta não vai receber. Clique em **Show current context** (mostrar o contexto atual) para montar o prompt a partir do chat como ele está agora, sem enviá-lo. Clique em **Show sent request** (mostrar a requisição enviada) para voltar.
+Uma **Exact request** é a requisição do jeito que foi enviada para aquela resposta. Ela foi salva antes de tudo o que foi executado depois da resposta, como um resumo automático ou a ocultação de mensagens, então pode conter mensagens que a próxima resposta não vai receber. Clique em **Show current context** (mostrar o contexto atual) para montar o prompt a partir do chat como ele está agora, sem enviá-lo. Clique em **Show sent request** (mostrar a requisição enviada) para voltar.
 
 Em um chat de Roleplay em grupo no modo Individual, com **Resumos públicos dos outros** ativado e mais de um personagem ativo, a pré-visualização ao vivo mostra o Resumo público de todos os personagens ativos na posição em que a próxima resposta os recebe, e uma nota avisa disso. O turno de cada personagem deixa de fora o próprio Resumo público, então abra Espiar o prompt na resposta mais recente para ver exatamente o que aquele personagem recebeu. Com Advanced Memory ativado, a pré-visualização mostra o turno do primeiro personagem ativo, sem o Resumo público dele. Veja [Chats em grupo](group-chats.md).
 
 ### Copiar o prompt
 
-Clique no botão de copiar ao lado do botão de fechar. Ele copia todas as seções e mensagens como texto simples, na ordem em que foram enviadas, inclusive as seções fechadas. Cada mensagem começa com uma linha que indica o papel dela, como `[system]`, `[user]` ou `[assistant]`. Em uma requisição salva exata, ele copia a requisição do jeito que foi enviada. Copiar não envia nada.
+Os botões no canto superior direito, antes do botão de fechar, são:
+
+- **Copiar o JSON da requisição** (o botão de chaves): copia o corpo completo da requisição como foi enviado. Só aparece para uma requisição exata de um serviço de conclusões de chat.
+- **Copiar o prompt montado** (o botão de copiar): copia o prompt como texto simples, conforme descrito abaixo.
+- **Abrir no AIO** (o botão de panquecas): abre o prompt deste chat no [AIO](../prompts/prompt-viewer.md), onde você pode editar as partes que o compõem.
+
+**Copiar o prompt montado** copia todas as seções e mensagens como texto simples, na ordem em que foram enviadas, inclusive as seções fechadas. Cada mensagem começa com uma linha que indica o papel dela, como `[system]`, `[user]` ou `[assistant]`. Em uma requisição salva exata, ele copia a requisição do jeito que foi enviada. Copiar não envia nada.
 
 ### Buscar texto no prompt
 
@@ -59,7 +67,8 @@ Quando Marinara identifica uma causa provável para uma resposta ruim, a janela 
 - O card de personagem é grande e ocupa uma boa parte do orçamento do prompt (**Large character card**).
 - A resposta atingiu o limite de tokens e parou no meio de uma frase (**Cut off**).
 - O modelo não devolveu nenhum texto visível (**Empty reply**).
-- As mensagens mais antigas não foram enviadas porque o prompt não cabia (**N older messages not sent**).
+- As mensagens mais antigas não foram enviadas porque o prompt não cabia (**N older messages not sent**). A sua mensagem mais recente é sempre enviada. Se nem ela couber, a resposta é interrompida com um erro que avisa disso.
+- Seções do preset ficaram de fora porque o prompt ainda não cabia depois da remoção das mensagens mais antigas (**N seções do preset ficaram de fora**). O diagnóstico informa quais são.
 - Entradas de lorebook corresponderam, mas não couberam no orçamento (**N lorebook entries left out**).
 - O limite da resposta foi reduzido para abrir espaço para o prompt (**Reply limit cut**).
 

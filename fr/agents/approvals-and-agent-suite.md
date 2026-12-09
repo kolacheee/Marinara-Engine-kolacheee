@@ -8,7 +8,7 @@ Par défaut, certaines écritures d'agents s'enregistrent toutes seules. Avec l'
 
 1. Ouvre le chat et clique sur **Réglages du chat**.
 2. Descends jusqu'à la section **Agents**.
-3. Dans un chat Roleplay, ouvre **Trackers Control** (contrôle des trackers). Dans une partie, ignore cette étape.
+3. Dans un chat Roleplay, ouvre **Contrôle des trackers**. Dans une partie, ignore cette étape.
 4. Active **Examiner les sorties des agents**.
 
 Quand il est activé, les mises à jour de lorebook, les mises à jour de résumé et les autres sorties d'agents rédacteurs soumises à relecture t'attendent. Quand il est désactivé, les mises à jour de lorebook et de résumé peuvent s'enregistrer automatiquement.

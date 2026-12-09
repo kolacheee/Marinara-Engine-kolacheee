@@ -8,7 +8,7 @@ Standardmäßig werden manche Schreibvorgänge von Agenten von selbst gespeicher
 
 1. Öffne den Chat und klick auf **Chat-Einstellungen**.
 2. Scroll zum Abschnitt **Agents**.
-3. Öffne in einem Roleplay-Chat **Trackers Control** (Tracker-Steuerung). In einem Game-Chat überspringst du diesen Schritt.
+3. Öffne in einem Roleplay-Chat **Tracker-Steuerung**. In einem Game-Chat überspringst du diesen Schritt.
 4. Schalte **Agentenausgaben prüfen** an.
 
 Ist der Schalter an, warten Lorebook-Updates, Zusammenfassungs-Updates und andere prüfbare Ausgaben schreibender Agenten auf dich. Ist er aus, können Lorebook- und Zusammenfassungs-Updates automatisch gespeichert werden.

@@ -59,12 +59,12 @@ Storyboard 卡片上有两个开关：
 | **Automatic storyboard animations** | 由 Automatic generation 决定 | 为每个关键帧生成的 MP4 片段。 |
 | **Keyframes per turn** | 3(范围 1 到 200) | 目标帧数。回合太短时可能少于这个数。 |
 | **Animation clip duration** | 5 秒（范围 1 到 15） | 每个片段请求的时长。服务可能会把它压到自己允许的范围内。 |
-| **Viewer Display** | Floating | 可拖动的查看器，或者铺满整屏的 Game 背景。 |
+| **Viewer display** | Floating | 可拖动的查看器，或者铺满整屏的 Game 背景。 |
 | **Illustration Planner** | Still Keyframes | 规划成品静态插图。 |
 | **Animation Planner** | Comic Page Animation | 规划可直接用于动画的首帧和运动指示。 |
 | **Use storyboard template** | On | 套用选中的最终插图格式化器。 |
-| **Storyboard Illustration Prompt** | Game Scene Illustration | 把规划好的帧整理成图像服务能用的形式。 |
-| **Storyboard Video Prompt** | Cinematic Scene Video | 把首帧和运动方案整理成视频服务能用的形式。 |
+| **Storyboard illustration prompt** | Game Scene Illustration | 把规划好的帧整理成图像服务能用的形式。 |
+| **Storyboard video prompt** | Cinematic Scene Video | 把首帧和运动方案整理成视频服务能用的形式。 |
 
 包里还带了 NovelAI、美漫、漫画、动画和面向 LTX 的规划器。光选一个动画规划器并不会因此开启视频，仍然需要 **Automatic storyboard animations** 和一个视频账号。
 
@@ -77,9 +77,9 @@ Game Mode 给静态图和动画各留了一个规划器。
 ```text
 completed GM narration
   -> still or animation planner
-  -> Storyboard Illustration Prompt
+  -> Storyboard illustration prompt
   -> image account
-  -> optional Storyboard Video Prompt
+  -> optional Storyboard video prompt
   -> video account
 ```
 
@@ -102,7 +102,7 @@ completed GM narration
 
 #### Google 美漫分镜
 
-链路：**Illustration Planner** 选 Still Keyframes，**Animation Planner** 选 Comic Page Animation，**Storyboard Illustration Prompt** 选 Game Scene Illustration，**Storyboard Video Prompt** 选 Comic Page Video，**Use storyboard template** 设为 On。
+链路：**Illustration Planner** 选 Still Keyframes，**Animation Planner** 选 Comic Page Animation，**Storyboard illustration prompt** 选 Game Scene Illustration，**Storyboard video prompt** 选 Comic Page Video，**Use storyboard template** 设为 On。
 
 Game 侧的检查清单：
 
@@ -117,7 +117,7 @@ Game 侧的检查清单：
 
 #### NovelAI 直出标签
 
-链路：**Illustration Planner** 选 NovelAI Keyframes。**Storyboard Illustration Prompt** 则新建一个自定义选项，提示词正文只写下面这段文字。把 **Use storyboard template** 设为 On。Animation Planner 和 Video Prompt 保持不动。
+链路：**Illustration Planner** 选 NovelAI Keyframes。**Storyboard illustration prompt** 则新建一个自定义选项，提示词正文只写下面这段文字。把 **Use storyboard template** 设为 On。Animation Planner 和 Video Prompt 保持不动。
 
 ```text
 ${scenePrompt}
@@ -125,10 +125,10 @@ ${scenePrompt}
 
 Game 侧的检查清单：
 
-- **Image style**: Danbooru，并把 Danbooru 方案里那段散文式的 **Style text**(风格描述) 删掉
+- **Image style**: Danbooru。它的 **Style text**(风格描述) 是一句描述画面风格的话；如果只想在提示词里使用标签，就清空它
 - **Use campaign art style**: Off
-- **Attach Card Appearance**: Off
-- **Send Avatar References**: Off
+- **Attach card appearance**: Off
+- **Send avatar references**: Off
 - **Use NovelAI character prompts**: Off
 - **Queue media generation requests**: On
 - 正面标签、负面标签和插图标签按需要微调
@@ -137,7 +137,7 @@ Game 侧的检查清单：
 
 #### 本地 Krea 2 + LTX 2.3
 
-链路：**Illustration Planner** 选 Still Keyframes，作为只出静态图时的回退选项；**Animation Planner** 选 LTX Simple Image-to-Video；**Storyboard Illustration Prompt** 选 Storyboard First Frame；**Storyboard Video Prompt** 选 Narration Passthrough；**Use storyboard template** 设为 On。
+链路：**Illustration Planner** 选 Still Keyframes，作为只出静态图时的回退选项；**Animation Planner** 选 LTX Simple Image-to-Video；**Storyboard illustration prompt** 选 Storyboard First Frame；**Storyboard video prompt** 选 Narration Passthrough；**Use storyboard template** 设为 On。
 
 显存 8 GB 的显卡先从 480p、单个关键帧起步。跑通之后，再往 3 个关键帧和更高分辨率上加。ComfyUI 账号、占位符和完整的测试见 [Game Mode 中的 LTX 2.3 分镜](ltx-2-3-storyboards.md)。
 
@@ -175,7 +175,7 @@ Roleplay 会把选中的四段提示词拼成一个规划请求：
 | **Animation addon** | Simple Storyboard Motion | 只在出片段时使用。加入一个做得到的动作、镜头行为、原文对白与音效、环境音和结尾定格。 |
 | **Output contract** | Roleplay Keyframe JSON | 规划器返回的结构化关键帧字段。 |
 
-接着由 **Storyboard Illustration Prompt** 把每个首帧整理成图像服务能用的形式；开启片段时，**Storyboard Video Prompt** 再整理运动方案。打开 Stage 1 里折叠的 **Prompt library**(提示词库) 编辑这些提示词。用 **Add option**(添加选项) 添加自定义提示词，然后重命名、填写简短说明并编辑正文。内置选项可以恢复为默认值。改了 Roleplay 的视觉风格，不会动到 Game Mode 的规划器。
+接着由 **Storyboard illustration prompt** 把每个首帧整理成图像服务能用的形式；开启片段时，**Storyboard video prompt** 再整理运动方案。打开 Stage 1 里折叠的 **Prompt library**(提示词库) 编辑这些提示词。用 **Add option**(添加选项) 添加自定义提示词，然后重命名、填写简短说明并编辑正文。内置选项可以恢复为默认值。改了 Roleplay 的视觉风格，不会动到 Game Mode 的规划器。
 
 ### Storyboard 和 Illustrator 一起用
 
@@ -195,8 +195,8 @@ Storyboard 和 Illustrator 是分开的，手动触发的 Illustrator 操作照�
 | **Clip seconds** | 5(范围 1 到 15) | 每个片段请求的时长。 |
 | **Viewer display** | Floating viewer | Game 查看器的默认值。Roleplay 的分镜一律内嵌显示。 |
 | **Default Roleplay episode interval** | 1(范围 1 到 100) | 两段自动剧集之间需要积累多少新的 Roleplay 内容。 |
-| **Attach Card Appearance** | 开启 | 将匹配角色的外貌加入图像提示词。正在使用 **Image tags**(图片标签) 的角色卡或用户角色会提供这些标签，而不是 **Appearance** 的文字描述。 |
-| **Send Avatar References** | On | 图像服务接受参考图时，发送匹配到的角色头像和用户角色头像。 |
+| **Attach card appearance** | 开启 | 将匹配角色的外貌加入图像提示词。正在使用 **Image tags**(图片标签) 的角色卡或用户角色会提供这些标签，而不是 **Appearance** 的文字描述。 |
+| **Send avatar references** | On | 图像服务接受参考图时，发送匹配到的角色头像和用户角色头像。 |
 | **Use the final image template** | On | 规划好的帧发给图像服务之前先格式化一次。在 Game 聊天里，这一项是 **Use storyboard template**。 |
 | **Use NovelAI character prompts** | On | 只在受支持的 NovelAI V4 和 V4.5 官方账号上按角色使用原生提示词。其他服务走共用的提示词路径。 |
 
@@ -217,8 +217,8 @@ Stage 3 的 **Image-aware shot planning**(图像感知镜头规划) 还会遵循
 想让角色形象更稳定：
 
 - 角色卡里的 Appearance 字段要写得具体，也要及时更新。
-- 除非规划器已经把需要的细节都重复了一遍，否则保持 **Attach Card Appearance** 开启。
-- 服务接受参考图、而且头像和你想要的外形一致时，保持 **Send Avatar References** 开启。
+- 除非规划器已经把需要的细节都重复了一遍，否则保持 **Attach card appearance** 开启。
+- 服务接受参考图、而且头像和你想要的外形一致时，保持 **Send avatar references** 开启。
 - 每一帧里出场的角色少一点、清楚一点更好。分镜只会带上匹配到的、画面里可见的角色和用户角色，不会把聊天里的每个人都带上。
 
 ## 成本与性能

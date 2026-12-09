@@ -41,7 +41,7 @@ La disposición se guarda para ese chat en este dispositivo. No se sincroniza co
 
 ### Dónde se guardan los archivos de avatar
 
-Los archivos importados se comprueban antes de guardarse. El único límite de tamaño es el límite de subida normal del servidor. Los archivos están en la carpeta de datos, en `avatar-models/<character or persona>/<id>/`, junto a un `avatar.json` con los ajustes. Las copias de seguridad y las exportaciones de perfil incluyen esta carpeta. Borrar un personaje o una persona borra su avatar, y lo mismo pasa al borrar todos los **Characters** (Personajes), todas las **Personas** o todo **Media & Assets** (Multimedia y recursos) en **Settings → Data → Delete Data** (Configuración → Datos → Eliminar datos). Las exportaciones de tarjetas de personaje nunca incluyen avatares.
+Los archivos importados se comprueban antes de guardarse. El único límite de tamaño es el límite de subida normal del servidor. Los archivos están en la carpeta de datos, en `avatar-models/<character or persona>/<id>/`, junto a un `avatar.json` con los ajustes. Las copias de seguridad y las exportaciones de perfil incluyen esta carpeta. Borrar un personaje o una persona borra su avatar, y lo mismo pasa al borrar todos los **Characters** (Personajes), todas las **Personas** o todo **Media & Assets** (Multimedia y recursos) en **Configuración → Datos → Eliminar datos**. Las exportaciones de tarjetas de personaje nunca incluyen avatares.
 
 ### Chats de grupo
 

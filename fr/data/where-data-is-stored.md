@@ -38,7 +38,18 @@ Tes images, ton audio et tes autres fichiers sont dans leurs propres dossiers, �
 | `long-term-memory` | Données de l'agent de mémoire à long terme |
 | `lorebooks/images`, `prompts/images`, `agents/images`, `connections/images` | Images attachées aux lorebooks, presets, agents et comptes |
 
-Le dossier de données contient aussi `backups/` (tes [sauvegardes automatiques](backup-and-restore.md#automatic-backups)) et le fichier de clé de chiffrement. **Download Backup** (télécharger la sauvegarde) inclut chaque dossier du tableau, `storage` et le fichier de clé. Les développeurs peuvent lire le [stockage par fichiers](../development/file-storage.md).
+Le dossier de données contient aussi `backups/` (tes [sauvegardes automatiques](backup-and-restore.md#automatic-backups)) et le fichier de clé de chiffrement. **Télécharger la sauvegarde** inclut chaque dossier du tableau, `storage` et le fichier de clé.
+
+### Modèles téléchargés
+
+Les modèles qui s'exécutent sur cet ordinateur se trouvent dans deux autres dossiers du dossier de données :
+
+| Dossier | Ce qu'il contient |
+| --- | --- |
+| `models` | Modèles téléchargés : le modèle Sidecar, le modèle d'embedding intégré, le petit modèle derrière **Aucun (modèle local intégré)**, le modèle de dictée Whisper, les modèles vocaux et le modèle d'humeur pour les avatars |
+| `sidecar-runtime` | Les programmes qui les exécutent (llama.cpp, et MLX sur Apple Silicon) |
+
+Ils peuvent occuper plusieurs gigaoctets. **Télécharger la sauvegarde** et les sauvegardes automatiques excluent ces deux dossiers : après une restauration sur un autre ordinateur, Marinara les télécharge donc de nouveau quand tu en as besoin. Pour libérer cet espace, supprime un modèle depuis sa page dans **Bibliothèque → Connexions → Sur cet appareil**, par exemple avec **Supprimer les fichiers** dans **Embeddings** ou le bouton corbeille dans **Dictée**. Les développeurs peuvent lire le [stockage par fichiers](../development/file-storage.md).
 
 ## Garde le fichier de clé de chiffrement
 
@@ -50,7 +61,7 @@ Certaines installations donnent la clé par la variable d'environnement `ENCRYPT
 
 ## Copier tes données depuis Android
 
-Sur Android, le dossier de données est dans le stockage de l'application, auquel tu ne peux pas accéder sans accès root. Tu ne peux donc pas le copier. Utilise **Settings → Data → Backup & Restore → Download Backup** (Paramètres → Données → Sauvegarde et restauration → Télécharger la sauvegarde). Le `.zip` inclut le fichier `.encryption-key` quand il existe. Voir [Sauvegarder et restaurer Marinara](backup-and-restore.md).
+Sur Android, le dossier de données est dans le stockage de l'application, auquel tu ne peux pas accéder sans accès root. Tu ne peux donc pas le copier. Utilise **Paramètres → Données → Sauvegarde et restauration → Télécharger la sauvegarde**. Le `.zip` inclut le fichier `.encryption-key` quand il existe. Voir [Sauvegarder et restaurer Marinara](backup-and-restore.md).
 
 Les sauvegardes automatiques sont enregistrées dans le même stockage de l'application. Si tu désinstalles ou réinitialises l'application, tu peux les perdre avec les données actives. Garde donc une copie ailleurs.
 

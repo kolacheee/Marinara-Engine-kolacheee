@@ -35,6 +35,7 @@ Cuando abres un chat o Professor Mari con el teclado (búsqueda, atajos de pesta
 | <kbd>Alt</kbd>+<kbd>→</kbd>, o el botón Adelante del ratón                          | Avanzar después de retroceder |
 | <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>←</kbd> o <kbd>Alt</kbd>+<kbd>Page Up</kbd>   | Pestaña anterior |
 | <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>→</kbd> o <kbd>Alt</kbd>+<kbd>Page Down</kbd> | Pestaña siguiente |
+| <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>Page Up</kbd> o <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>Page Down</kbd> | Mover la pestaña visible un lugar a la izquierda o a la derecha (el menú de la pestaña también tiene **Mover a la izquierda** y **Mover a la derecha**) |
 | <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>1</kbd> a <kbd>8</kbd>                        | Ir a esa pestaña contando desde la izquierda |
 | <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>9</kbd>                                        | Ir a la última pestaña |
 | <kbd>Alt</kbd>+<kbd>W</kbd>                                                         | Cerrar la pestaña visible |
@@ -63,8 +64,9 @@ Usan <kbd>Alt</kbd>+<kbd>Shift</kbd> porque los navegadores reservan <kbd>Ctrl</
 | <kbd>Enter</kbd>                                                   | Enviar (si Send on Enter está activo para el modo) |
 | <kbd>Shift</kbd>+<kbd>Enter</kbd>                                  | Nueva línea si Enter envía |
 | <kbd>Ctrl</kbd>+<kbd>Enter</kbd>                                   | Enviar si Send on Enter está desactivado |
-| <kbd>↑</kbd>                                                       | Editar el último mensaje, tuyo o de la IA, desde un campo vacío (requiere **La flecha arriba edita el último mensaje**) |
-| <kbd>Ctrl</kbd>+<kbd>↑</kbd>                                       | Editar tu último mensaje desde un campo vacío (requiere **La flecha arriba edita el último mensaje**; también <kbd>Ctrl</kbd> en Mac) |
+| <kbd>Esc</kbd> | Detener la respuesta mientras se escribe (también en el cuadro de mensaje de Professor Mari) |
+| <kbd>↑</kbd>                                                       | Editar el último mensaje del chat, tuyo o de la IA, desde un campo vacío (requiere **La flecha arriba edita el último mensaje**) |
+| <kbd>Ctrl</kbd>+<kbd>↑</kbd>                                       | Editar el último mensaje que enviaste, desde un campo vacío (requiere **La flecha arriba edita el último mensaje**; también <kbd>Ctrl</kbd> en Mac) |
 | <kbd>↑</kbd> <kbd>↓</kbd>, then <kbd>Tab</kbd> o <kbd>Enter</kbd> | Recorrer y aceptar sugerencias /comando, @mención o :emoji: |
 
 <a id="messages"></a>
@@ -86,6 +88,7 @@ Usan <kbd>Alt</kbd>+<kbd>Shift</kbd> porque los navegadores reservan <kbd>Ctrl</
 | Atajo | Qué hace |
 | -------------------------------------------------------- | ---------------------------------------------------------------------- |
 | <kbd>Ctrl</kbd>+<kbd>S</kbd>                             | Guardar editor abierto |
+| <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd> | Guardar versión: guardar el personaje o la persona e incrementar su versión |
 | <kbd>Tab</kbd> / <kbd>Shift</kbd>+<kbd>Tab</kbd>         | Aumentar/reducir sangría en prompts y archivos |
 | <kbd>Esc</kbd>, then <kbd>Tab</kbd>                      | Salir de un campo de prompt |
 | <kbd>Ctrl</kbd>+<kbd>A</kbd> / <kbd>Esc</kbd>            | Seleccionar todo / limpiar selección en Game Assets |
@@ -118,9 +121,9 @@ Usan <kbd>Alt</kbd>+<kbd>Shift</kbd> porque los navegadores reservan <kbd>Ctrl</
 En Safari, el gesto del borde es propio del navegador y Marinara retrocede un nivel sin salir. Una app añadida con **Share › Add to Home Screen** no tiene ese gesto; Marinara dibuja una flecha circular que sigue el dedo y toma color al tirar lo suficiente. Suelta para volver o regresa al borde para cancelar. En idiomas de derecha a izquierda se hace desde el borde derecho.
 
 <a id="every-gesture-has-a-button"></a>
-### Cada gesto tiene un botón
+### Botones para los swipes y los gestos de tirar
 
-No necesitas gestos:
+Mantén pulsado un mensaje para abrir sus acciones. Cada swipe y gesto de tirar también tiene un botón:
 
 - **Atrás:** **‹** arriba de la página, o **Inicio**.
 - **Cambiar pestañas:** el botón superior derecho muestra **Todas las pestañas**.
@@ -132,4 +135,4 @@ No necesitas gestos:
 <a id="turning-swipes-off"></a>
 ### Desactivar deslizamientos
 
-**Settings › Atajos › Gestos táctiles** (en una tableta sin teclado, **Configuración › General › Gestos táctiles**) tiene **Gestos de swipe en pantallas táctiles**. Desactivarlo detiene gestos del título, respuestas y filas; arrastrar lateralmente solo desplaza. El borde, tirar hacia abajo y mantener pulsado siguen funcionando.
+**Configuración › Atajos › Gestos táctiles** (en una tableta sin teclado, **Configuración › General › Gestos táctiles**) tiene **Gestos de swipe en pantallas táctiles**. Desactivarlo detiene gestos del título, respuestas y filas; arrastrar lateralmente solo desplaza. El borde, tirar hacia abajo y mantener pulsado siguen funcionando.

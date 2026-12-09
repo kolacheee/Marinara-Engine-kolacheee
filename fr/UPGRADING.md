@@ -18,8 +18,8 @@ Fais une sauvegarde avant tout grand saut de version, et toujours avant un éven
 
 1. Ouvre **Settings** (Paramètres).
 2. Va dans l'onglet **Data** (données).
-3. Repère la section **Backup & Restore** (sauvegarde et restauration).
-4. Clique sur **Download Backup** (télécharger la sauvegarde).
+3. Repère la section **Sauvegarde et restauration**.
+4. Clique sur **Télécharger la sauvegarde**.
 5. Enregistre le fichier `.zip` dans un endroit sûr.
 
 Le bouton affiche **Creating backup…** pendant le traitement. À la fin, ton navigateur enregistre un `.zip` de tes données. Pour la restauration, voir [Sauvegarder et restaurer Marinara](data/backup-and-restore.md).
@@ -130,17 +130,17 @@ Marinara peut interroger GitHub pour repérer une version plus récente. Certain
 
 ### Choisir un canal de publication
 
-Le menu déroulant **Release Channel** (canal de publication) détermine les builds que tu suis.
+Le menu déroulant **Canal de publication** détermine les builds que tu suis.
 
 - **Latest Stable** : les versions taguées `vX.Y.Z`. C'est le choix normal.
 - **Staging/UAT** : les builds de test pré-publication, qui peuvent être inachevées. Le choisir affiche l'avertissement "Staging builds are pre-release tester builds. Back up your app data before applying them."
 - **ui/kolacheee (UI overhaul playtest) :** la branche `ui/kolacheee` avec la nouvelle disposition, destinée aux testeurs. Elle suit staging. Sauvegarde d'abord les données de ton application : une fois les données mises à niveau, **Latest Stable** risque de ne plus pouvoir les lire jusqu'à la prochaine version. Les installations Git (Windows, macOS, Linux et Termux) peuvent passer à ce canal ici. Docker n'a pas d'image pour ce canal ; dans un conteneur, il n'affiche donc qu'une indication.
 
-Quand tu choisis un autre canal dans un navigateur situé sur l'ordinateur même du serveur, le bouton de mise à jour affiche **Switch to** (passer à) suivi du nom du canal. Il fonctionne même quand les mises à jour ordinaires depuis l'application sont désactivées, et affiche **Switching…** pendant l'opération. Les appareils distants ne peuvent pas le faire, sauf s'ils remplissent les conditions décrites plus bas pour **Apply Update** (appliquer la mise à jour).
+Quand tu choisis un autre canal dans un navigateur situé sur l'ordinateur même du serveur, le bouton de mise à jour affiche **Switch to** (passer à) suivi du nom du canal. Il fonctionne même quand les mises à jour ordinaires depuis l'application sont désactivées, et affiche **Switching…** pendant l'opération. Les appareils distants ne peuvent pas le faire, sauf s'ils remplissent les conditions décrites plus bas pour **Appliquer la mise à jour**.
 
 ### Check for Updates
 
-Clique sur **Check for Updates**. Le bouton affiche **Checking…** pendant le traitement. En dessous, tu vois ta version sous **Release**, le code de commit de ta build sous **Build** et, quand elle est connue, ta branche sous **Branch**.
+Clique sur **Rechercher des mises à jour**. Le bouton affiche **Checking…** pendant le traitement. En dessous, tu vois ta version sous **Release**, le code de commit de ta build sous **Build** et, quand elle est connue, ta branche sous **Branch**.
 
 - Si tu es à jour, une ligne verte indique "You're on the latest" avec ta version.
 - Si une version plus récente existe, une carte affiche "vX.Y.Z available" avec un lien **Release notes** (notes de version).
@@ -152,7 +152,7 @@ Si la vérification échoue, tu vois "Could not check for updates. Try again lat
 
 ### Apply Update
 
-Le bouton **Apply Update** met à jour une copie Git depuis le navigateur. Il n'apparaît que si toutes ces conditions sont remplies :
+Le bouton **Appliquer la mise à jour** met à jour une copie Git depuis le navigateur. Il n'apparaît que si toutes ces conditions sont remplies :
 
 - L'installation est une copie Git. Les conteneurs et les autres installations ne peuvent pas appliquer de mise à jour de cette façon.
 - La branche est `main`, `master` ou `staging`, ou bien la copie est un checkout détaché. Une copie sur toute autre branche compte comme un checkout de développement et Marinara refuse.
@@ -172,9 +172,9 @@ Appliquer une mise à jour depuis un autre appareil est désactivé par défaut.
 - `ADMIN_SECRET` défini dans le `.env` du serveur. C'est un second mot de passe pour les actions risquées.
 - Le même secret enregistré sur ton appareil dans **Settings → Advanced → Security** (Paramètres → Avancé → Sécurité).
 
-Clique sur **Apply Update**. Le bouton affiche **Updating…** pendant que le serveur récupère le code, réinstalle, reconstruit et s'arrête. Tu vois ensuite "Update applied successfully. Please relaunch the app to use the new version." Relance Marinara pour terminer.
+Clique sur **Appliquer la mise à jour**. Le bouton affiche **Updating…** pendant que le serveur récupère le code, réinstalle, reconstruit et s'arrête. Tu vois ensuite "Update applied successfully. Please relaunch the app to use the new version." Relance Marinara pour terminer.
 
-Si ça n'a pas marché : quand le bouton **Apply Update** n'apparaît pas, Marinara explique pourquoi.
+Si ça n'a pas marché : quand le bouton **Appliquer la mise à jour** n'apparaît pas, Marinara explique pourquoi.
 
 - Les installations en conteneur affichent le tag de l'image et la commande `docker compose pull && docker compose up -d` à lancer sur l'hôte.
 - Les copies Git dont l'application des mises à jour est désactivée affichent une commande manuelle que tu peux copier.
@@ -182,7 +182,7 @@ Si ça n'a pas marché : quand le bouton **Apply Update** n'apparaît pas, Marin
 
 ## Rafraîchir l'application dans ton navigateur
 
-Le bouton **Refresh App** (rafraîchir l'application) se trouve dans la même section **Updates**. Il ne met pas le serveur à jour. Il supprime le service worker (un petit script que ton navigateur utilise pour charger l'application vite) et vide les caches du navigateur, puis recharge la page. Tes chats et tes réglages restent.
+Le bouton **Actualiser l'application** se trouve dans la même section **Updates**. Il ne met pas le serveur à jour. Il supprime le service worker (un petit script que ton navigateur utilise pour charger l'application vite) et vide les caches du navigateur, puis recharge la page. Tes chats et tes réglages restent.
 
 Utilise-le quand l'application semble ancienne ou reste blanche alors que le serveur est déjà à jour. Le bouton affiche **Refreshing…** pendant le traitement.
 
@@ -230,7 +230,7 @@ Pour revenir exactement là où tu en étais, fais une sauvegarde avant de mettr
 La plupart des échecs viennent d'une version de Node.js trop ancienne, d'un téléchargement incomplet ou d'un cache de navigateur périmé.
 
 - Si le lanceur indique que Node.js est trop ancien, installe Node.js 24 LTS et relance.
-- Si l'application semble cassée après la mise à jour du serveur, clique sur **Refresh App**.
+- Si l'application semble cassée après la mise à jour du serveur, clique sur **Actualiser l'application**.
 - Si une copie Git ne se met pas à jour proprement, utilise les commandes de [mise à jour manuelle](#manual-update-git-copy-no-launcher).
 
 Pour les messages d'erreur et les correctifs, consulte [Résoudre les problèmes de Marinara Engine](TROUBLESHOOTING.md).

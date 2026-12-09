@@ -9,7 +9,7 @@ Il n'y a pas de bouton "chat de groupe" à part. Un chat devient un chat de grou
 1. Démarre un nouveau chat dans le mode voulu : **Conversation** ou **Roleplay** sur l'écran d'accueil, ou **Nouveau** dans la liste **Chats**.
 2. La page de configuration s'ouvre. Sous **Qui**, ouvre le champ des personnages (**Messagerie** en Conversation, **Personnages** en Roleplay), lance une recherche et clique sur un personnage pour l'ajouter.
 3. Ajoute un deuxième personnage de la même façon, puis clique sur **Terminé**.
-4. Clique sur **Commencer à discuter** ou **Démarrer le Roleplay** pour ouvrir le chat.
+4. Clique sur **Démarrer** pour ouvrir le chat.
 
 L'intitulé au-dessus du sélecteur change. En Conversation, il affiche **Group Chat** (chat de groupe) et le nombre de membres. En Roleplay, il affiche **Characters** (personnages) et ce nombre. Si tu ne renommes pas le chat, Marinara le nomme d'après les personnages, par exemple "Alice, Bob, Carol".
 
@@ -42,7 +42,7 @@ Ouvre **Réglages du chat → Chat de groupe**. La section n'apparaît que si le
 
 Changer de mode ne modifie que les réponses écrites ensuite. Une réponse écrite par le **Narrateur** conserve cette étiquette et ses avatars, et une réponse écrite par un personnage conserve le nom de ce personnage.
 
-En Conversation, passer à **Individual** affiche un avertissement, **Individual replies can use many tokens**. Chaque personnage qui répond utilise une requête distincte au modèle, et les grands groupes avec Autonomous Messaging consomment vite des tokens.
+En Conversation, passer à **Individual** affiche un avertissement, **Individual replies can use many tokens**. Chaque personnage qui répond utilise une requête distincte au modèle, et les grands groupes avec Messages autonomes consomment vite des tokens.
 
 ### Automate active characters (Roleplay, Merged uniquement)
 
@@ -87,11 +87,11 @@ En mode Roleplay Individual, le tour de chaque personnage envoie uniquement sa p
 
 En mode Conversation Individual, chaque tour laisse aussi de côté le texte marqué comme appartenant à un autre personnage, par exemple une entrée de lorebook entourée de balises `<Bob>`, ainsi que les copies du texte de la fiche d'un autre personnage.
 
-### Scenario Override (Roleplay)
+### Remplacement du scénario (Roleplay)
 
 **Remplacement du scénario** donne un scénario commun à tout le groupe. Le texte du champ remplace dans le prompt le scénario propre à chaque personnage. Un champ vide laisse chaque scénario tel quel. Il n'y a pas d'interrupteur. Pour éditer dans une fenêtre plus grande, clique sur l'icône d'agrandissement (**Agrandir l'éditeur**, agrandir l'éditeur) : l'éditeur qui s'ouvre s'intitule **Remplacement du scénario de groupe**. Ce texte reste attaché à un seul chat et n'est pas repris dans les configurations de chat.
 
-### Character Exchanges (Conversation)
+### Échanges entre personnages (Conversation)
 
 Active **Échanges entre personnages** dans **Réglages du chat → Messages autonomes** pour laisser les personnages se parler entre eux pendant ton absence. L'option est désactivée par défaut et n'apparaît que dans un chat de groupe. Elle ne fonctionne que tant que Marinara est ouvert dans ton navigateur, et elle partage la limite quotidienne de messages des messages autonomes. Elle fonctionne avec ou sans emplois du temps des personnages. Dans un groupe **Individuel**, les échanges et les réponses déclenchées par une `@mention` n'utilisent jamais la dernière prise de nouvelles du groupe pour la journée.
 
@@ -99,15 +99,15 @@ Active **Échanges entre personnages** dans **Réglages du chat → Messages aut
 
 | Réglage | Emplacement | Par défaut |
 | --- | --- | --- |
-| **Mode** | Section Group Chat | **Merged (Narrator)** en Roleplay, **Grouped** en Conversation |
+| **Mode** | Section Chat de groupe | **Merged (Narrator)** en Roleplay, **Grouped** en Conversation |
 | **Dialogues colorés** | Roleplay, Merged | Désactivé |
 | **Automate active characters** | Roleplay, Merged | Désactivé |
 | **Ordre des réponses** | Individual | Sequential |
 | **Ajouter le tour au prompt** | Individual | Activé |
 | **Préfixer l'historique par les noms** | Roleplay, Individual | Désactivé |
 | **Résumés publics des autres** | Roleplay, Individual | Désactivé |
-| **Scenario Override** | Roleplay | Vide |
-| **Character Exchanges** | Conversation, Autonomous Messaging | Désactivé |
+| **Remplacement du scénario** | Roleplay | Vide |
+| **Échanges entre personnages** | Conversation, Messages autonomes | Désactivé |
 
 Les configurations de chat enregistrent ces réglages, sauf **Remplacement du scénario** et les épingles d'automatisation. Voir [Configurations de chat](settings-profiles.md).
 

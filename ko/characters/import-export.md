@@ -7,11 +7,10 @@
 시작하기 전에: 기기에 캐릭터 카드 파일을 준비하세요. 대신 온라인에서 카드를 찾으려면 [Card Browser](bot-browser.md)를 참고하세요.
 
 1. **Library**(라이브러리)를 연 다음 **Characters**(캐릭터)를 여세요.
-2. 위쪽의 **Import**를 클릭하세요. **Import character**(캐릭터 가져오기) 창이 열립니다.
-3. 아래의 가져오기 옵션을 설정하세요. 이 옵션은 이번에 가져오는 파일 전체에 적용됩니다.
-4. 창 위에 파일을 놓거나, **Browse…**(찾아보기…)를 클릭해 기기의 파일 선택 창을 여세요. 파일을 여러 개 고를 수 있고, 형식이 서로 달라도 됩니다. 대신 Chub나 JannyAI 페이지에서 가져오려면 **Link**(링크)에 링크를 붙여 넣고 **Open**(열기)을 클릭하세요. [온라인에서 찾아보기](bot-browser.md#open-a-card-from-a-link)에서 카드가 열리며, **Import**로 다운로드할 수 있습니다.
-5. 결과 목록이 나올 때까지 기다리세요. 파일마다 초록색 체크 표시가 나타나거나, 빨간색 표시와 함께 오류가 나타납니다. 표시되는 문구는 `Imported "Name"`, `Imported "Name" with its embedded lorebook`, `Imported "Name" without creating the embedded lorebook` 중 하나입니다.
-6. **Characters**에서 새 캐릭터를 찾으세요.
+2. 위쪽의 **Import**를 클릭하세요. 기기의 파일 선택 창이 열리고, 페이지 위쪽의 카드 목록 위에 **Import character**(캐릭터 가져오기) 막대가 열립니다.
+3. 파일을 고르세요. 파일을 여러 개 고를 수 있고, 형식이 서로 달라도 됩니다. 아래의 가져오기 옵션을 먼저 바꾸려면 파일 선택을 취소하고 막대에서 옵션을 설정한 뒤 **Browse…**(찾아보기…)를 클릭하세요. 이 옵션은 이번에 가져오는 파일 전체에 적용됩니다. 막대 위에 파일을 놓아도 됩니다. 대신 Chub나 JannyAI 페이지에서 가져오려면 **Link**(링크)에 링크를 붙여 넣고 **Open**(열기)을 클릭하세요. [온라인에서 찾아보기](bot-browser.md#open-a-card-from-a-link)에서 카드가 열리며, **Import**로 다운로드할 수 있습니다.
+4. 막대에 결과 목록이 나올 때까지 기다리세요. 파일마다 초록색 체크 표시가 나타나거나, 빨간색 표시와 함께 오류가 나타납니다. 표시되는 문구는 `Imported "Name"`, `Imported "Name" with its embedded lorebook`, `Imported "Name" without creating the embedded lorebook` 중 하나입니다.
+5. **Characters**에서 새 캐릭터를 찾으세요. **Close**(닫기)나 **×**를 클릭하면 막대가 닫힙니다.
 
 Marinara는 파일 형식 4가지를 받습니다.
 
@@ -47,7 +46,7 @@ Marinara 내보내기 파일이 정보를 가장 많이 담습니다. 나머지 
 
 Marinara 자체에서 내보낸 카드(**Compatible** 또는 **Marinara Native** 파일)를 다시 가져오면 두 태그 모두 붙지 않습니다. 내 카드를 다시 가져오는 것이기 때문입니다. 체크박스 아래 안내에도 이 내용이 표시됩니다. [Bot Browser](bot-browser.md)에서 가져온 카드에는 계속 사이트 태그가 붙습니다.
 
-가져온 항목은 원래 이름과 설명을 유지합니다. 가져온 항목을 모두 찾으려면 검색란 옆의 **Tags**(태그) 필터에서 **Imported**를 고르세요. Library의 모든 가져오기 창(Characters, Personas, Lorebooks, Presets)과 채팅 가져오기에 같은 **Import tags** 체크박스 두 개가 있습니다. [Bot Browser](bot-browser.md)는 **Chub**처럼 사이트 이름을 출처로 사용합니다.
+가져온 항목은 원래 이름과 설명을 유지합니다. 가져온 항목을 모두 찾으려면 검색란 옆의 **Tags**(태그) 필터에서 **Imported**를 고르세요. Library의 모든 가져오기 막대(Characters, Personas, Lorebooks, Presets)과 채팅 가져오기에 같은 **Import tags** 체크박스 두 개가 있습니다. [Bot Browser](bot-browser.md)는 **Chub**처럼 사이트 이름을 출처로 사용합니다.
 
 가져온 캐릭터의 **Created**(생성됨) 날짜는 카드가 만들어진 시점입니다. 카드에 저장된 날짜가 있으면 그 날짜를 쓰고, 없으면 컴퓨터에 있는 파일의 날짜를 씁니다. **Updated**(업데이트됨)는 가져온 시점입니다. 더 새 카드로 캐릭터를 업데이트해도 **Created** 날짜는 유지됩니다. **Newest**(최신순)나 **Oldest**(오래된순) 정렬은 **Created**를 기준으로 합니다.
 
@@ -61,7 +60,7 @@ Marinara 자체에서 내보낸 카드(**Compatible** 또는 **Marinara Native**
 - **Import hidden**(숨김으로 가져오기)은 독립 로어북도 만들지만 내 로어북 목록에는 표시하지 않습니다. 해당 캐릭터에는 계속 적용됩니다. 이 캐릭터에만 필요한 로어북을 내 로어북 사이에 표시하고 싶지 않을 때 고르세요.
 - **Skip lorebook**(가져오지 않음)은 로어북을 카드 안에만 둡니다.
 
-여기나 **Already in your library**에서 응답을 기다리는 동안 파일을 놓거나 찾아서 선택해도 파일이 사라지지 않습니다. 창에 대기 중인 파일 수가 표시되며 응답한 직후에 가져옵니다. 이후 요약에는 모든 파일 수가 집계되고, 건너뛰거나 취소한 카드는 가져온 카드와 별도로 **skipped**로 표시됩니다.
+여기나 **Already in your library**에서 응답을 기다리는 동안 파일을 놓거나 찾아서 선택해도 파일이 사라지지 않습니다. 막대에 대기 중인 파일 수가 표시되며 응답한 직후에 가져옵니다. 이후 요약에는 모든 파일 수가 집계되고, 건너뛰거나 취소한 카드는 가져온 카드와 별도로 **skipped**로 표시됩니다.
 
 ### SillyTavern 폴더 통째로 가져오기
 
@@ -71,7 +70,7 @@ SillyTavern 설치본 전체를 옮기려면 **Settings**(설정)의 **Imports**
 
 카드 제작자가 새 버전을 내놓으면 두 번째 캐릭터를 추가하는 대신 기존 사본을 업데이트할 수 있습니다. 캐릭터의 채팅, 기억, 갤러리, 스프라이트, 폴더, 즐겨찾기 별, 색상, 직접 지정한 태그는 유지됩니다. 자동 버전 관리가 꺼져 있어도 현재 카드를 먼저 **Version history**(버전 기록)에 저장하므로 되돌릴 수 있습니다.
 
-### Import 창에서 업데이트하기
+### Import 막대에서 업데이트하기
 
 1. 평소처럼 새 카드 파일을 가져오세요(위 단계 참고).
 2. 이미 보유한 캐릭터로 보이면 가져오기가 **Already in your library**(이미 라이브러리에 있음)에서 멈춥니다. Marinara는 같은 Card Browser 페이지에서 다운로드했거나 이름과 제작자가 같은 카드를 찾습니다. 각 선택지 아래에 일치한 이유가 표시됩니다.

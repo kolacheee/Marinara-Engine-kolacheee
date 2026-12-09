@@ -9,31 +9,31 @@ Selfies kommen aus dem optionalen Paket **Illustrator** und nutzen die Bildgener
 Bevor du anfängst: Installiere **Illustrator** unter **Library → Agents** (Bibliothek → Agenten) und füge ein Bild-Konto hinzu, also ein Konto bei einem Dienst, der Bilder erzeugt (siehe [Anbieter für Bildgenerierung und deren Einrichtung](../media/image-providers.md)).
 
 1. Öffne einen Conversation-Chat und dann die **Chat-Einstellungen**.
-2. Suche den Bereich **Agents** und öffne **Illustrator Settings**.
-3. Schalte **Generated Selfies** an. Darunter erscheinen die Selfie-Einstellungen.
+2. Suche den Bereich **Agents** und öffne **Illustrator-Einstellungen**.
+3. Schalte **Generierte Selfies** an. Darunter erscheinen die Selfie-Einstellungen.
 4. Wähle unter **Selfie model** dein Bild-Konto.
 
-Wenn du **Generated Selfies** einschaltest, schaltest du auch den Hauptschalter **Commands** für den Chat ein.
+Wenn du **Generierte Selfies** einschaltest, schaltest du auch den Hauptschalter **Commands** für den Chat ein.
 
 Charaktere senden Selfies erst, wenn **Selfie model** gesetzt ist. Bis dahin zeigt der Chat „Choose a Selfie Provider to let characters generate selfie images.“
 
-Wenn es nicht funktioniert hat: **Illustrator Settings** erscheint nur, wenn Illustrator installiert ist. Außerdem muss der Befehl **Selfies** an sein (siehe [Wählen, welche Commands ein Charakter nutzen darf](getting-started.md#choose-which-commands-a-character-can-use)).
+Wenn es nicht funktioniert hat: **Illustrator-Einstellungen** erscheinen nur, wenn Illustrator installiert ist. Außerdem muss der Befehl **Selfies** an sein (siehe [Wählen, welche Commands ein Charakter nutzen darf](getting-started.md#choose-which-commands-a-character-can-use)).
 
 ## Selfie-Einstellungen
 
-Alle liegen in den **Illustrator Settings** und gelten nur für den aktuellen Chat.
+Alle liegen in den **Illustrator-Einstellungen** und gelten nur für den aktuellen Chat.
 
 - **Selfie model**: das Bild-Konto, das das Bild zeichnet. Standard ist **None (selfies disabled)**.
-- **Prompt Model**: das Textmodell, das die Bildbeschreibung schreibt. Standard ist **Agent default**.
+- **Prompt-Modell**: das Textmodell, das die Bildbeschreibung schreibt. Standard ist **Agent default**.
 - **Bildstil**: ein gespeicherter Satz von Wörtern zum Zeichenstil, etwa „Anime“. Standardmäßig gilt der Standardstil aus den Stilprofilen in den erweiterten Einstellungen. Siehe [Bildstil-Profile](../media/style-profiles.md).
 - **Bilder pro Generierung**: wie viele Varianten pro Illustration oder Selfie erstellt werden.
 - **Resolution**: die Bildgröße. Sie erscheint erst, wenn du **Selfie model** gesetzt hast. Standard ist 896x1152.
-- **Send Avatar References**: sendet den Avatar oder das Sprite des Charakters als Referenzbild. Standardmäßig aus. Es funktioniert nur, wenn der Bilddienst Referenzbilder akzeptiert.
-- **Attach Card Appearance**: fügt dem Prompt den Text **Appearance** der Karte jedes genannten Charakters hinzu. Standardmäßig aus.
+- **Avatar-Referenzen senden**: sendet den Avatar oder das Sprite des Charakters als Referenzbild. Standardmäßig aus. Es funktioniert nur, wenn der Bilddienst Referenzbilder akzeptiert.
+- **Aussehen aus der Karte anhängen**: fügt dem Prompt den Text **Appearance** der Karte jedes genannten Charakters hinzu. Standardmäßig aus.
 
 Die Optionen für **Resolution** sind 512x512, 512x768, 768x768, 768x1024, 896x1152 und 1024x1024. 896x1152 ist ein hohes Porträtformat, das zu den meisten Selfies passt.
 
-**Send Avatar References** und **Attach Card Appearance** bieten jeweils **Off**, **Images only**, **Videos only** und **Images and videos**.
+**Avatar-Referenzen senden** und **Aussehen aus der Karte anhängen** bieten jeweils **Off**, **Images only**, **Videos only** und **Images and videos**.
 
 Nutzt die Karte oder Persona **Bild-Tags** (im Tab **Bild-Tags** unter **Aussehen** im Editor, mit aktiviertem **Für Bild-Prompts verwenden**), sendet Marinara diese statt des Fließtexts unter **Aussehen**. Eine im Chat aktive Aussehen-Alternative verwendet ihre eigenen Tags oder ihren eigenen Text. Nutze das, wenn **Aussehen** für die Geschichte geschrieben ist, nicht für Bilder. Ist **Aussehen aus der Karte anhängen** eingeschaltet und zeigt das Selfie nur einen Charakter, werden dessen **Negative Tags** dem negativen Prompt hinzugefügt. Bei einem Gruppen-Selfie bleiben sie weg.
 
@@ -43,7 +43,7 @@ Ein Selfie, das ein Charakter in einer Antwort sendet, enthält außerdem die Bi
 
 1. Öffne die **Chat-Einstellungen** und klappe den Bereich **Galerie** aus.
 2. Klicke auf **Selfie**. Sind mehrere Charaktere im Chat, wähle in der Liste neben der Schaltfläche den aus, der das Selfie machen soll.
-3. Ist **Expose media prompts before sending** unter **Settings → Media → Generation Defaults** an, prüfe oder bearbeite den Prompt und klicke auf **Generate**. Beim Abbrechen wird keine Anfrage gesendet.
+3. Ist **Expose media prompts before sending** unter **Einstellungen → Medien → Generierungsstandards** an, prüfe oder bearbeite den Prompt und klicke auf **Generate**. Beim Abbrechen wird keine Anfrage gesendet.
 4. Warte, solange die Schaltfläche **Generating...** zeigt.
 
 Du siehst „Selfie generated.“ und das Bild erscheint im Chat. Eine manuelle Anfrage nutzt **Selfie model** und kostet eine Bildanfrage.
@@ -52,7 +52,7 @@ Du siehst „Selfie generated.“ und das Bild erscheint im Chat. Eine manuelle 
 
 Ein Charakter entscheidet selbst, wann er ein Selfie sendet. Du musst nichts tippen. Marinara erzeugt das Bild und stellt es ein, und spätere Antworten sehen eine kurze Notiz darüber, was es zeigte.
 
-Wenn es nicht funktioniert hat: Siehst du den Text `[selfie...]` wörtlich in einer Nachricht, prüfe, ob der Chat in Conversation Mode ist, **Commands** und **Selfies** an sind, **Generated Selfies** an ist und **Selfie model** gesetzt ist. Beginnt die Generierung und schlägt dann fehl, lies die Fehlermeldung zum Bild-Konto.
+Wenn es nicht funktioniert hat: Siehst du den Text `[selfie...]` wörtlich in einer Nachricht, prüfe, ob der Chat in Conversation Mode ist, **Commands** und **Selfies** an sind, **Generierte Selfies** an ist und **Selfie model** gesetzt ist. Beginnt die Generierung und schlägt dann fehl, lies die Fehlermeldung zum Bild-Konto.
 
 ## Ein Selfie erneut erstellen
 
@@ -75,23 +75,23 @@ Lässt sich ein Clip nicht zum Chat hinzufügen, ist er trotzdem unter dem Tab *
 
 Öffne **Chat-Einstellungen → Agenten → Illustrator-Einstellungen**, **Videonachrichten**.
 
-- **Generated Videos**: lässt Charaktere von sich aus Videonachrichten senden. In neuen Chats standardmäßig aus, weil jeder Clip eine Videoanfrage ist. Sie zeigt auch **Videos** in der Liste **Commands**.
-- **Video Run Interval**: erscheint, sobald **Generated Videos** an ist. Wie viele Nachrichten zwischen Clips liegen müssen. **0** stoppt es.
+- **Generierte Videos**: lässt Charaktere von sich aus Videonachrichten senden. In neuen Chats standardmäßig aus, weil jeder Clip eine Videoanfrage ist. Sie zeigt auch **Videos** in der Liste **Commands**.
+- **Video Run Interval**: erscheint, sobald **Generierte Videos** an ist. Wie viele Nachrichten zwischen Clips liegen müssen. **0** stoppt es.
 - **Video model**: das Video-Konto. **Default video provider** nutzt deinen Standard.
 - **First frame**: das Bild, mit dem der Clip beginnt (siehe unten).
 
-`/video` und die Gallery-Schaltfläche **Video** funktionieren in beiden Fällen und ignorieren das Intervall. Wischst du über eine Antwort, die einen Clip gesendet hat, lässt der neue Swipe seinen eigenen Clip senden. In einem Gruppenchat kann jeder Charakter pro Antwort einen Clip senden, bis zu **Videos per reply** (standardmäßig 3) unter **Settings → Media → Video Generation**.
+`/video` und die Gallery-Schaltfläche **Video** funktionieren in beiden Fällen und ignorieren das Intervall. Wischst du über eine Antwort, die einen Clip gesendet hat, lässt der neue Swipe seinen eigenen Clip senden. In einem Gruppenchat kann jeder Charakter pro Antwort einen Clip senden, bis zu **Videos per reply** (standardmäßig 3) unter **Einstellungen → Medien → Videogenerierung**.
 
 Optionen für **First frame**:
 
 - **New selfie, or the avatar if no selfie provider** (Standard): ein neues Selfie, wenn Selfies an sind und **Selfie model** gesetzt ist, sonst der Avatar.
 - **New selfie, then animate it**: immer ein neues Selfie, auch in der Gallery gespeichert. Es braucht eingeschaltete Selfies und **Selfie model**.
 - **Avatar or sprite**: der Avatar, oder ein Ganzkörper-Sprite, wenn es keinen Avatar gibt.
-- **Prompt only (no picture)**: kein Bild. Manche ComfyUI-Workflows schlagen ohne eines fehl. Schließt **Send Avatar References** Videos ein, heißt diese Option **Prompt only (avatar from Send Avatar References)** und beginnt vom Avatar aus.
+- **Nur Prompt (kein Bild)**: kein Bild. Manche ComfyUI-Workflows schlagen ohne eines fehl. Schließt **Avatar-Referenzen senden** Videos ein, heißt diese Option **Nur Prompt (Avatar aus „Avatar-Referenzen senden“)** und beginnt vom Avatar aus.
 
 Ist **Expose media prompts before sending** an, prüfst du den Selfie-Prompt zusammen mit dem Clip-Prompt.
 
-Bilder in anderen Formaten, etwa WebP, werden für den Videodienst umgewandelt. Eine Videonachricht ist eine Videoanfrage, plus eine Bildanfrage, wenn sie mit einem neuen Selfie beginnt. Dein **Prompt Model** schreibt den Videoprompt, und **Settings → Media → Prompt Overrides → Conversation Video Message** enthält seine Anweisungen.
+Bilder in anderen Formaten, etwa WebP, werden für den Videodienst umgewandelt. Eine Videonachricht ist eine Videoanfrage, plus eine Bildanfrage, wenn sie mit einem neuen Selfie beginnt. Dein **Prompt-Modell** schreibt den Videoprompt, und **Einstellungen → Medien → Prompt-Überschreibungen → Conversation Video Message** enthält seine Anweisungen.
 
 ## Referenz: das Selfie-Tag
 

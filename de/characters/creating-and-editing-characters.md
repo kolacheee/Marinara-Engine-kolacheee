@@ -32,7 +32,8 @@ Der Character Editor öffnet sich als Seite in einem eigenen Tab. Der Pfad oben 
 Oben auf der Seite stehen die Elemente, die du am häufigsten brauchst:
 
 - **Chat**. Siehe [Einen Chat mit deinem Charakter starten](#start-a-chat-with-your-character).
-- **Speichern**. Wenn nichts zu speichern ist, steht dort **Gespeichert**. Nach einer Änderung erscheint **Ungespeicherte Änderungen** mit einer Schaltfläche **Speichern**. Während des Speicherns steht dort **Wird hochgeladen…** (ein Avatar wird hochgeladen), **Embedding läuft…** (ein Lorebook wird der Karte hinzugefügt) oder **Wird gespeichert…**. Auch <kbd>Ctrl</kbd>+<kbd>S</kbd> (<kbd>Cmd</kbd>+<kbd>S</kbd> auf dem Mac) speichert.
+- **Speichern**. Wenn nichts zu speichern ist, steht dort **Gespeichert**. Nach einer Änderung erscheint **Ungespeicherte Änderungen** mit einer Schaltfläche **Speichern**. Während des Speicherns steht dort **Wird hochgeladen…** (ein Avatar wird hochgeladen), **Embedding läuft…** (ein Lorebook wird der Karte hinzugefügt) oder **Wird gespeichert…**. Auch <kbd>Ctrl</kbd>+<kbd>S</kbd> (<kbd>Cmd</kbd>+<kbd>S</kbd> auf dem Mac) speichert. **Speichern** behält die Versionsnummer der Karte bei.
+- **Version speichern**. Der Pfeil neben **Speichern** öffnet ein kurzes Menü mit **Speichern** und **Version speichern**. **Version speichern** zeigt die nächste Nummer an, etwa `Save version (v1.0 → v1.1)`. Es speichert deine Änderungen und erhöht die Versionsnummer um einen Schritt, auch wenn sich sonst nichts geändert hat. <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd> (<kbd>Shift</kbd>+<kbd>Cmd</kbd>+<kbd>S</kbd> auf dem Mac) tut dasselbe. Der Pfeil ist sichtbar, solange der Schalter **Versionsverlauf** an ist.
 - Das Menü **⋯** (**Weitere Aktionen**) mit:
   - **Zu Favoriten hinzufügen** (oder **Aus Favoriten entfernen**). Das funktioniert wie der Stern auf einer Karte in der Bibliothek: Die Änderung wird sofort gespeichert, zählt nicht als ungespeicherte Änderung und ändert die Kartenversion nicht.
   - **Professor Mari fragen**, das Professor Mari zu dieser Karte befragt.
@@ -49,7 +50,7 @@ Darunter listet **Auf dieser Karte** die Teile der Karte auf: **Karte** (mit **B
 
 Während du unter **+ tag** ein Tag eingibst, erscheinen darunter passende Tags, die deine Bibliothek bereits verwendet. Klick auf eines (oder drück <kbd>↓</kbd> und <kbd>Enter</kbd>), um es in seiner vorhandenen Schreibweise hinzuzufügen. Unterscheidet sich dein eingegebenes Tag nur in der Groß- und Kleinschreibung von einem vorhandenen, übernimmt es dessen Schreibweise.
 
-Auf einem Handy, Tablet oder in einem schmalen Fenster ist das Bild klein und steht neben Kommentar, Erstellerzeile und Tags. Darunter stehen **Zuschneiden** und **Ersetzen**. Die Teile der Karte bilden eine seitlich scrollbare Schaltflächenreihe, die **+**-Teile eine zweite. So steht das erste Feld weit oben auf dem Bildschirm.
+Auf einem Tablet oder in einem schmalen Fenster ist das Bild klein und steht neben Kommentar, Erstellerzeile und Tags. Darunter stehen **Zuschneiden**, **Generieren** und **Ersetzen**. Tipp auf einem Handy auf das Bild, um **Zuschneiden**, **Generieren** und **Ersetzen** anzuzeigen; im Menü **⋯** findest du sie auch als **Bild zuschneiden**, **Bild generieren** und **Bild ersetzen**. Die Teile der Karte bilden eine seitlich scrollbare Schaltflächenreihe, die **+**-Teile eine zweite. So steht das erste Feld weit oben auf dem Bildschirm.
 
 ### Der Inspektor in einem sehr breiten Fenster
 
@@ -60,7 +61,7 @@ In einem sehr breiten Fenster (ab etwa 2.560 Pixeln, bei geöffneter rechter Sei
 - **Versionen** zeigt den Versionsverlauf der Karte, dieselbe Liste wie unter **Details**.
 - **Lorebooks** listet die mit der Karte verknüpften Lorebooks mit **Öffnen** und **Daneben öffnen** sowie die Anzahl der Einträge im eingebetteten Lorebook auf. **Lorebooks verwalten** springt zum Abschnitt **Lorebook** der Karte.
 
-Der Inspektor zeigt deine Eingaben, ob gespeichert oder nicht. **Panel ausblenden** schließt ihn, und die Felder nutzen wieder die ganze Breite; **Panel anzeigen** holt ihn zurück. Marinara merkt sich die Auswahl für den Charakter- und den Persona-Editor. In kleineren Fenstern und auf beiden Seiten einer geteilten Ansicht gibt es keinen Inspektor; dort sieht der Editor aus wie bisher.
+Der Inspektor zeigt deine Eingaben, ob gespeichert oder nicht. **Panel ausblenden** schließt ihn, und der Editor wird in der Breite der anderen Editoren mittig ausgerichtet; **Panel anzeigen** holt ihn zurück. Marinara merkt sich die Auswahl für den Charakter- und den Persona-Editor. In kleineren Fenstern und auf beiden Seiten einer geteilten Ansicht gibt es keinen Inspektor; dort sieht der Editor aus wie bisher.
 
 Nichts wird von selbst gespeichert. Verlässt du den Editor mit ungespeicherten Änderungen, fragt Marinara zuerst: **Speichern**, **Nicht speichern** oder **Weiter bearbeiten**. Wird die Seite vor dem Speichern neu geladen, bietet der Editor deine ungespeicherten Änderungen mit **Wiederherstellen** oder **Verwerfen** wieder an.
 
@@ -95,7 +96,7 @@ Die Abschnitte unten behandeln **Details**, **Karte**, **Bilder**, **Stimme** un
 - **Name**. Der angezeigte Name. In Prompts steht er als `{{char}}`, ein Platzhalter, den Marinara durch den Namen des Charakters ersetzt.
 - **Other names** (Weitere Namen). Spitznamen, vollständige Namen oder Titel, unter denen der Charakter auch bekannt ist, etwa `Clark Kent, Kal-El, Mr. Kent`. Trenn mehrere Namen mit Kommas und drück <kbd>Enter</kbd> oder klick auf **Add**. In Roleplay-Chats können sie in der Namensfarbe erscheinen, und der Character Tracker verknüpft einen Charakter, den er unter einem dieser Namen verfolgt, mit der Karte. Siehe [Charakterfarben](colors-and-stats.md#the-three-colors).
 - **Creator**. Wer die Karte erstellt hat – für die Namensnennung, wenn du sie teilst.
-- **Version**. Die Versionsnummer der Karte, etwa `1.0`, die auch in exportierten Karten steht (Chub zeigt sie an). Eine neue Karte beginnt bei `1.0`. Du kannst jederzeit selbst eine Nummer eingeben. Ist **Automatische Versionierung** an, steigt die Nummer um einen Schritt (1.0 → 1.1), sobald du im Editor auf **Speichern** klickst und sich der Inhalt der Karte geändert hat. Änderst du nur die Favoritenmarkierung, Tags, das Avatarbild oder dessen Zuschnitt, wird das im Versionsverlauf gespeichert, erhöht aber nicht die Nummer. Nichts anderes ändert sie: weder das Anlegen der Karte oder das Festlegen ihres ersten Bildes noch Änderungen aus dem Karteneditor eines Chats, Agenten, Professor Mari, Importe oder Exporte. Der Versionsverlauf behält frühere Versionen nur, solange dieser Schalter an ist.
+- **Version**. Die Versionsnummer der Karte, etwa `1.0`, die auch in exportierten Karten steht (Chub zeigt sie an). Eine neue Karte beginnt bei `1.0`. Du kannst jederzeit selbst eine Nummer eingeben. Ist **Versionsverlauf** an, steigt die Nummer nur dann um einen Schritt (1.0 → 1.1), wenn du oben im Editor **Version speichern** verwendest. **Speichern** behält die Nummer bei. Nichts anderes ändert sie: weder das Anlegen der Karte oder das Festlegen ihres ersten Bildes noch Änderungen aus dem Karteneditor eines Chats, Agenten, Professor Mari, Importe oder Exporte. Der Versionsverlauf behält frühere Versionen nur, solange dieser Schalter an ist. Ist der Schalter aus, bleibt die Nummer unverändert und **Version speichern** ist ausgeblendet.
 - **Talkativeness**. Ein Schieberegler von 0 bis 100 Prozent. Er legt fest, wie oft dieser Charakter in Gruppenchats spricht. Der Standard sind 50 Prozent.
 - **Tags**. Gib Tags (Schlagwörter) in das Feld zum Hinzufügen ein und drück <kbd>Enter</kbd> oder klick auf **Add**. Mehrere Tags trennst du mit Kommas. Das Feld schlägt Tags vor, die deine Bibliothek bereits nutzt, die meistgenutzten zuerst. Ein einzelnes Tag entfernst du über sein X, alle zusammen über **Remove All**.
 - **Creator Notes**. Private Notizen, die nie an die KI gehen.
@@ -193,7 +194,7 @@ Bevor du anfängst: Füg eine Verbindung zur Bildgenerierung hinzu. Die Schaltfl
 5. Klick auf **Generate**. Für einen weiteren Versuch klick auf **Regenerate**.
 6. Gefällt dir das Ergebnis, klick auf **Use Avatar**.
 
-Die Bildgröße stammt aus der Bildgröße **Portraits** in den Einstellungen zur Bildgenerierung. Standardmäßig sind das 1024 mal 1024. Ist **Expose media prompts before sending** an, erscheint vor jeder Anfrage ein Prüfschritt für den Prompt.
+Die Bildgröße stammt aus der Leinwand **Porträts** unter **Bibliothek → Chat-Setups → Bildeinstellungen → Leinwände**. Standardmäßig sind das 1024 mal 1024. Ist **Medien-Prompts vor dem Senden aussetzen** an, erscheint vor jeder Anfrage ein Prüfschritt für den Prompt.
 
 ## Stimme
 
@@ -225,7 +226,7 @@ Ein alternatives Feld gibt demselben Charakter in ausgewählten Chats eine ander
 4. Öffne **Active in 0 chats** (in 0 Chats aktiv) und kreuz die Chats an, die sie verwenden sollen. Aufgelistet werden nur Chats, in denen dieser Charakter vorkommt.
 5. Klick auf **Save**.
 
-Du kannst auch direkt im Chat wählen. Öffne **Chat-Einstellungen** und klapp **Card Field Alternatives** (Alternativen für Kartenfelder) auf. Dort stehen die Persona des Chats und jeder Charakter im Chat, der Alternativen hat, mit einem Menü pro Feld. Wähl **Original** oder eine Alternative über ihren Namen. Die Karte wird sofort gespeichert, und die Auswahl gilt ab der nächsten Antwort. Gibt es im Chat keine Alternativen, ist der Abschnitt ausgeblendet.
+Du kannst auch direkt im Chat wählen. Öffne **Chat-Einstellungen** und klapp **Alternativen für Kartenfelder** auf. Dort stehen die Persona des Chats und jeder Charakter im Chat, der Alternativen hat, mit einem Menü pro Feld. Wähl **Original** oder eine Alternative über ihren Namen. Die Karte wird sofort gespeichert, und die Auswahl gilt ab der nächsten Antwort. Gibt es im Chat keine Alternativen, ist der Abschnitt ausgeblendet.
 
 Regeln:
 
@@ -262,6 +263,8 @@ Es ändert sich nichts, bis ein Chat einen Eintrag auswählt. Das normale Spiel 
 9. Optional, nur bei Outfits: Klick auf den Stern neben der Löschen-Schaltfläche, um es zum **Standardoutfit** der Karte zu machen. Nur ein Outfit kann der Standard sein; setzt du den Stern bei einem anderen, wechselt der Standard dorthin.
 10. Klick auf **Speichern**.
 
+Um eine Garderobe auf eine andere Karte zu kopieren, öffne das Menü **⋯** neben der Überschrift **Garderobe**. **JSON exportieren** speichert die Outfits und Verwandlungen dieser Karte als JSON-Datei (**JSON mit N Bildern exportieren** enthält auch ihre Bilder). **JSON-Datei importieren…** liest eine Garderobendatei aus Marinara oder Slurp ein, und **JSON einfügen…** nimmt eingefügtes JSON entgegen. In beiden Fällen öffnet sich direkt im Garderobenbereich eine Liste, in der du die Einträge zum Hinzufügen auswählst. Klick anschließend auf **Speichern**.
+
 **Das Standardoutfit** trägt der Charakter in einem Chat ohne gewähltes Outfit, etwa seine übliche Kleidung. Es funktioniert wie ein gewähltes Outfit: Die KI liest es nach dem Aussehen, und seine Bild-Tags, sein Sprite-Ordner und seine Referenzbilder gelten. Es bleibt jedoch im Hintergrund: Ein gewähltes Outfit wird der KI nach dem Chatverlauf nochmals genannt, damit der Erzähler es nicht vergisst. Beim Standard geschieht das nicht, sodass sich die Kleidung in der Geschichte frei ändern kann. Ein anderes Outfit im Chat ersetzt es; mit **Standard (Name)** holst du es zurück. **Keines** legt das Outfit vollständig ab, auch den Standard, sodass der Chat das Aussehen der Karte wie geschrieben liest. Eine aktive Verwandlung mit Prosa legt den Standard ebenfalls ab, da sie ihr eigenes Aussehen mitbringt, mit oder ohne Kleidung. Das Menü listet das Standardoutfit auch unter seinem eigenen Namen auf: Wählst du es dort, wird es als vollständiges Outfit samt Erinnerung getragen und bleibt auch bei jeder Verwandlung angelegt.
 
 **Schlüsselwort-Tags** bringen Outfits und Verwandlungen ins Spiel, die der Charakter besitzt, aber gerade nicht trägt, wenn die Geschichte in ihre Richtung geht. Nennt eine der letzten beiden Nachrichten ein Schlüsselwort (als ganzes Wort, unabhängig von Groß- und Kleinschreibung), listet der Hinweis `<current_wardrobe>` diesen Eintrag mit seiner Beschreibung auf, etwa `Saved outfits Miyu owns that fit the scene, to use only if the story calls for a change` oder `Forms Miyu can take that fit the scene, to use only if the story calls for one`. Pro Charakter und Zug werden höchstens drei Einträge aufgelistet. Passen mehr, etwa mehrere Outfits mit `casual`, wechseln sie sich ab. Bereits getragene Einträge werden nie aufgelistet, und die Tags selbst gelangen nie an die KI.
@@ -296,7 +299,7 @@ Um einen Eintrag zu entfernen, klick auf seinen Papierkorb, bestätige mit **Lö
 
 ## Versionsverlauf
 
-Solange **Automatic versioning** an ist, kann jedes Speichern eine Momentaufnahme zu **Version history** unter **Details** hinzufügen. Bis dahin steht dort `Previous card states will appear here after the next edit.` Ein Zähler zeigt, wie viele Momentaufnahmen gespeichert sind. Beim Aktualisieren des Charakters aus einer neueren Karte wird immer zuerst eine Momentaufnahme gespeichert, auch wenn der Schalter aus ist. Siehe [Einen vorhandenen Charakter aktualisieren](import-export.md#update-a-character-you-already-have).
+Solange der Schalter **Versionsverlauf** an ist, fügt jedes Speichern, bei dem sich die Karte ändert, eine Momentaufnahme zu **Versionsverlauf** unter **Details** hinzu – sowohl mit **Speichern** als auch mit **Version speichern**. Bis dahin steht dort `Previous card states will appear here after the next edit.` Ein Zähler zeigt, wie viele Momentaufnahmen gespeichert sind. Beim Aktualisieren des Charakters aus einer neueren Karte wird immer zuerst eine Momentaufnahme gespeichert, auch wenn der Schalter aus ist. Siehe [Einen vorhandenen Charakter aktualisieren](import-export.md#update-a-character-you-already-have).
 
 So vergleichst du eine gespeicherte Version mit deiner aktuellen Karte:
 

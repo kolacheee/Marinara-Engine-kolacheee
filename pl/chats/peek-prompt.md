@@ -10,10 +10,10 @@ Okno **Assembled Prompt** (złożony prompt) da się otworzyć na dwa sposoby.
 
 Z wiadomości:
 
-1. Dotknij najnowszej wiadomości AI, żeby pokazać jej pasek akcji.
-2. Kliknij **Peek prompt** (podejrzenie promptu, ikona lupy).
+1. Pod najnowszą odpowiedzią AI kliknij **Więcej działań** (**⋯**).
+2. W menu **Działania na wiadomości** wybierz **Podejrzyj prompt**.
 
-Ten przycisk pojawia się tylko przy ostatniej wiadomości AI. Starsze wiadomości go nie mają.
+Ten przycisk pojawia się tylko przy ostatniej wiadomości AI. Starsze wiadomości go nie mają. W klasycznym układzie dotknij najnowszej wiadomości AI, żeby pokazać jej pasek akcji, a potem kliknij **Podejrzyj prompt** (lupa).
 
 Z pola wpisywania – ten sposób działa też przed pierwszą odpowiedzią AI:
 
@@ -24,29 +24,37 @@ Zamiast wysłać wiadomość, Marinara czyści pole i otwiera okno. `{{prompt_pr
 
 ## Co pokazuje okno
 
-Plakietka obok tytułu mówi, którą wersję promptu czytasz.
+Wiersz pod tytułem mówi, którą wersję promptu czytasz, a następnie podaje model i liczbę tokenów.
 
-| Plakietka | Znaczenie |
+| Etykieta | Znaczenie |
 | --- | --- |
-| **Exact Text Model Request** | Dosłowne zapytanie, które wysłano do modelu. |
-| **Live Preview** | Podgląd zbudowany w tej chwili. |
-| **Raw Messages** | Surowa lista wiadomości. |
-| **Prompt Preview** | Ogólny podgląd. |
+| **Dokładne żądanie** | Dosłowne zapytanie, które wysłano do modelu. |
+| **Podgląd na żywo** | Podgląd zbudowany w tej chwili. |
+| **Surowe wiadomości** | Surowa lista wiadomości. |
+| **Podgląd promptu** | Ogólny podgląd. |
 | **Decision test preview** | Prompt złożony z odpowiedzi z testu decyzji. Nie został wysłany do modelu czatu. |
+
+W klasycznym układzie te same etykiety są plakietką obok tytułu: **Exact Text Model Request**, **Live Preview**, **Raw Messages** i **Prompt Preview**.
 
 Poniżej panel informacyjny może pokazywać konto i model (własny serwer pojawia się pod nazwą ze strony **Połączenia**, na przykład KoboldCpp), szacowaną liczbę tokenów oraz rzeczywistą liczbę tokenów promptu po zakończeniu odpowiedzi. Przy odpowiedzi pokazuje też, ile tokenów zużyła i dlaczego się zakończyła: **Ucięto po osiągnięciu limitu odpowiedzi (Maks. liczba tokenów odpowiedzi)**, **Zakończono: koniec odpowiedzi lub ciąg zatrzymujący**, **Zatrzymano na ciągu zatrzymującym** i podobne. Większość lokalnych serwerów zgłasza ciąg zatrzymujący jako zwykłe zakończenie. Token to mały kawałek tekstu – modele liczą tokeny zamiast słów. Panel pokazuje też kafelki z użytymi wartościami, takimi jak **Temperature**, **Max Output Tokens**, **Thinking**, **Reasoning**, **Verbosity**, **Service Tier** i **Assistant Prefill**, oraz wartości próbkowania, takie jak **Top P**, **Top K** i **Min P**. Kafelki takie jak **Service Tier** i **Assistant Prefill** oraz wartości próbkowania to zaawansowane ustawienia modelu. Na początek możesz je pominąć. Jeśli pierwszy model zawiódł i odpowiedź napisał twój model zapasowy, panel podaje nazwę modelu, który zawiódł, i krótki powód, na przykład "key rejected" albo "rate limited".
 
 Resztę okna zajmuje prompt podzielony na zwijane sekcje, każda z własnym zgrubnym oszacowaniem liczby tokenów. Wiadomości czatu są zgrupowane w sekcji **Chat History** (historia czatu). W zapisanym dosłownym zapytaniu usługa mogła połączyć kilka tur czatu w jeden blok, więc rozwiń każdy blok, żeby zobaczyć cały tekst. Kliknij nagłówek sekcji, aby ją otworzyć lub zamknąć.
 
-Część tekstu jest dodawana na określonej głębokości czatu: **Notatka autora**, wpisy World Info ustawione na **@Głęb.** i **Prompt na głębokości** postaci. Gdy **Przetwarzanie końcowe wiadomości** ma wartość **Zastosuj** (domyślną), model dostaje ten tekst wewnątrz wiadomości, za którą on trafia, twojej lub AI, więc pojawia się on w tej wiadomości **Ty** lub AI. Podgląd oznacza go tam własnym nagłówkiem, na przykład **Notatka autora · wysyłana wewnątrz tej wiadomości** lub **World Info @depth 4 · wysyłane wewnątrz tej wiadomości**. **Instrukcje po historii** dołączają do ostatniej wiadomości w ten sam sposób. Gdy nie ma wiadomości, która może przyjąć tekst (po wywołaniu narzędzia lub zaraz za starszą częścią podzielonej historii, która musi pozostać bez zmian na potrzeby pamięci podręcznej), jest on wysyłany jako osobna wiadomość od ciebie. Przy ustawieniu **Nie stosuj** jest zamiast tego wysyłany jako osobna wiadomość **System**.
+Część tekstu jest dodawana na określonej głębokości czatu: **Notatka autora**, wpisy World Info ustawione na **@Głęb.** i **Prompt na głębokości** postaci. Gdy **Przetwarzanie końcowe wiadomości** ma wartość **Zastosuj** (domyślną), model dostaje ten tekst wewnątrz wiadomości, za którą on trafia, twojej lub AI, więc pojawia się on w tej wiadomości **Ty** lub AI. Podgląd oznacza go tam własnym nagłówkiem, na przykład **Notatka autora · wysyłana wewnątrz tej wiadomości** lub **World Info @depth 4 · wysyłane wewnątrz tej wiadomości**. **Instrukcje po historii** dołączają do ostatniej wiadomości w ten sam sposób. Gdy nie ma wiadomości, która może przyjąć tekst (po wywołaniu narzędzia lub zaraz za starszą częścią podzielonej historii, która musi pozostać bez zmian na potrzeby pamięci podręcznej), jest on wysyłany jako osobna wiadomość od ciebie. Przy ustawieniu **Nie stosuj** jest zamiast tego wysyłany jako osobna wiadomość **System**. Notatka autora z ustawieniem **Rola** równym **Użytkownik** lub **Asystent** jest zawsze wysyłana wewnątrz wiadomości o tej roli, a podgląd oznacza ją tam w ten sam sposób.
 
-**Exact Text Model Request** to zapytanie w takiej postaci, w jakiej wysłano je po tę odpowiedź. Zostało zapisane przed wszystkim, co uruchomiło się po odpowiedzi, na przykład przed automatycznym podsumowaniem albo ukryciem wiadomości, więc może zawierać wiadomości, których następna odpowiedź nie dostanie. Kliknij **Show current context** (pokazanie bieżącego kontekstu), żeby złożyć prompt z czatu w jego obecnym stanie, bez wysyłania go. Kliknij **Show sent request** (pokazanie wysłanego zapytania), żeby wrócić.
+**Dokładne żądanie** to zapytanie w takiej postaci, w jakiej wysłano je po tę odpowiedź. Zostało zapisane przed wszystkim, co uruchomiło się po odpowiedzi, na przykład przed automatycznym podsumowaniem albo ukryciem wiadomości, więc może zawierać wiadomości, których następna odpowiedź nie dostanie. Kliknij **Show current context** (pokazanie bieżącego kontekstu), żeby złożyć prompt z czatu w jego obecnym stanie, bez wysyłania go. Kliknij **Show sent request** (pokazanie wysłanego zapytania), żeby wrócić.
 
 W grupowym czacie Roleplay w trybie Indywidualnie, z włączoną opcją **Podsumowania publiczne innych** i więcej niż jedną aktywną postacią, podgląd na żywo pokazuje publiczne podsumowania wszystkich aktywnych postaci w miejscu, w którym trafią do następnej odpowiedzi, i zawiera informację o tym. Tura każdej postaci pomija jej własne publiczne podsumowanie, więc otwórz Podejrzyj prompt przy najnowszej odpowiedzi, żeby zobaczyć dokładnie, co dostała ta postać. Przy włączonej funkcji Advanced Memory podgląd pokazuje zamiast tego turę pierwszej aktywnej postaci, bez jej własnego publicznego podsumowania. Zobacz [Czaty grupowe](group-chats.md).
 
 ### Kopiowanie promptu
 
-Kliknij przycisk kopiowania obok przycisku zamykania. Kopiuje on każdą sekcję i wiadomość jako zwykły tekst, w kolejności wysłania, łącznie z zamkniętymi sekcjami. Każda wiadomość zaczyna się od linii z nazwą jej roli, na przykład `[system]`, `[user]` albo `[assistant]`. Przy zapisanym dosłownym zapytaniu kopiowane jest zapytanie w takiej postaci, w jakiej je wysłano. Kopiowanie niczego nie wysyła.
+Przyciski w prawym górnym rogu, przed przyciskiem zamykania, to:
+
+- **Kopiuj JSON żądania** (przycisk z nawiasami klamrowymi): kopiuje całą treść żądania w takiej postaci, w jakiej je wysłano. Pojawia się tylko dla dokładnego żądania z usługi chat completions.
+- **Kopiuj złożony prompt** (przycisk kopiowania): kopiuje prompt jako zwykły tekst, jak opisano niżej.
+- **Otwórz w AIO** (przycisk z naleśnikiem): otwiera prompt tego czatu w [AIO](../prompts/prompt-viewer.md), gdzie możesz edytować elementy, z których powstaje.
+
+**Kopiuj złożony prompt** kopiuje każdą sekcję i wiadomość jako zwykły tekst, w kolejności wysłania, łącznie z zamkniętymi sekcjami. Każda wiadomość zaczyna się od linii z nazwą jej roli, na przykład `[system]`, `[user]` albo `[assistant]`. Przy zapisanym dosłownym zapytaniu kopiowane jest zapytanie w takiej postaci, w jakiej je wysłano. Kopiowanie niczego nie wysyła.
 
 ### Wyszukiwanie tekstu w prompcie
 
@@ -59,7 +67,8 @@ Gdy Marinara wykryje prawdopodobną przyczynę słabej odpowiedzi, okno pokazuje
 - Karta postaci jest duża i zajmuje sporą część budżetu promptu (**Large character card**).
 - Odpowiedź dotarła do limitu tokenów i urwała się w pół zdania (**Cut off**).
 - Model nie odesłał żadnego widocznego tekstu (**Empty reply**).
-- Starsze wiadomości nie zostały wysłane, bo prompt by się nie zmieścił (**N older messages not sent**).
+- Starsze wiadomości nie zostały wysłane, bo prompt by się nie zmieścił (**Niewysłane starsze wiadomości: N**). Twoja najnowsza wiadomość jest zawsze wysyłana. Jeśli nawet ona się nie mieści, generowanie odpowiedzi zatrzymuje się z błędem, który o tym informuje.
+- Sekcje presetu zostały pominięte, bo prompt nadal się nie mieścił po usunięciu starszych wiadomości (**Pominięte sekcje presetu: N**). Panel kontroli podaje ich nazwy.
 - Wpisy lorebooka pasowały, ale nie zmieściły się w budżecie (**N lorebook entries left out**).
 - Limit odpowiedzi obniżono, żeby zrobić miejsce na prompt (**Reply limit cut**).
 

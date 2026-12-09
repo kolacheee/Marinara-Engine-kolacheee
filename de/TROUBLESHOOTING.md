@@ -32,10 +32,12 @@ Meistens liegt es an einem dieser drei Punkte:
 
 Weitere Ursachen:
 
-- **Proxy oder Tunnel auf demselben Rechner.** Ein Reverse-Proxy oder Tunnel auf demselben Rechner braucht die Anmeldung. Direkter Tailscale-Datenverkehr gilt standardmäßig als vertrauenswürdig. Tailscale Serve oder Funnel und das standardmäßige HTTP/1.0-`proxy_pass` von nginx zählen als weitergeleitet und brauchen die Anmeldung. Datenverkehr über die Docker-Bridge auf demselben Host gilt nur so lange als vertrauenswürdig, wie weder eine Anmeldung noch `IP_ALLOWLIST` oder `TRUSTED_AUTH_PROXY` gesetzt ist.
+- **Proxy oder Tunnel auf demselben Rechner.** Ein Reverse-Proxy oder Tunnel auf demselben Rechner braucht die Anmeldung und muss einen Weiterleitungsheader wie `X-Forwarded-For` hinzufügen. nginx und HAProxy tun das standardmäßig nicht; siehe [Einen Weiterleitungsheader hinzufügen](REMOTE_ACCESS.md#add-a-forwarding-header). Direkter Tailscale-Datenverkehr gilt standardmäßig als vertrauenswürdig. Tailscale Serve oder Funnel zählen als weitergeleitet und brauchen die Anmeldung. Datenverkehr über die Docker-Bridge auf demselben Host gilt nur so lange als vertrauenswürdig, wie weder eine Anmeldung noch `IP_ALLOWLIST` oder `TRUSTED_AUTH_PROXY` gesetzt ist.
 - **Eigener Name für diesen Computer.** Ein Name, der in `/etc/hosts` auf `127.0.0.1` zeigt, zählt als weitergeleitet. Verwende stattdessen `localhost`, `127.0.0.1`, den Hostnamen des Rechners oder einen `*.localhost`-Namen.
 - **Too many wrong passwords.** Warte 15 Minuten und melde dich dann an. Passwort vergessen? Führ `node scripts/reset-login.mjs` im Marinara-Ordner auf dem Computer aus, auf dem Marinara läuft. Unter Docker führst du `docker exec <container> node scripts/reset-login.mjs` aus. Auch nach einem Neustart des Servers kann das Gerät es erneut versuchen.
 - **Untrusted request host.** Bei einer öffentlichen Domain oder einer Domain hinter einem Reverse-Proxy trag ihren exakten Hostnamen in `TRUSTED_HOSTS` in der `.env` ein. Direkte IP-Adressen werden weiterhin akzeptiert.
+- **Anmeldung bei einem lokalen Namen verlangt.** Ein Gerät in `IP_ALLOWLIST` oder auf Tailscale überspringt das Passwort nur, wenn es Marinara über eine IP-Adresse, den eigenen Namen dieses Computers oder einen Namen in `TRUSTED_HOSTS` öffnet. Andere Namen unter `.local` und `.home.arpa` sowie Namen ohne Punkt brauchen die Anmeldung. Öffne Marinara über seine IP-Adresse oder trag den Namen in `TRUSTED_HOSTS` in der `.env` ein. Füge bei Docker den LAN-Namen hinzu, den du verwendest. Das Server-Log nennt das Gerät und den Namen.
+- **Zu viele falsche Admin-Geheimwerte.** Nach 10 verschiedenen falschen Admin-Geheimwerten innerhalb von 15 Minuten schlagen riskante Aktionen von diesem Gerät mit **429 Too Many Requests** fehl. Warte 15 Minuten oder starte den Server neu und gib dann den richtigen Geheimwert unter **Admin Access** ein.
 - **Riskante Aktionen blockiert** (Backups, Daten löschen, Updates) von diesem Gerät aus. Öffne auf dem Server-Rechner selbst **Settings → Advanced → Security** und klick auf **Make admin secret** (Admin-Secret erstellen), oder setz `ADMIN_SECRET` in der `.env` des Servers. Tipp das Geheimnis auf dem anderen Gerät unter **Admin Access** ein und klick auf **Save** (Speichern).
 
 Siehe [Fernzugriff](REMOTE_ACCESS.md) und die [Häufigen Fragen](FAQ.md). Wurdest du nach einem Update ausgesperrt, siehe [Ausgesperrt nach dem Update](REMOTE_ACCESS.md#locked-out-after-updating).
@@ -102,9 +104,9 @@ Probleme direkt nach einem Update, zuerst in einfachen Worten:
 Der Server läuft, aber der Browser zeigt eine leere Seite, oder die App sieht nach einem Update alt aus. Der Browser hält eine zwischengespeicherte Kopie der Web-App fest.
 
 1. Lade die Seite vollständig neu, also ohne Cache.
-2. Hilft das nicht, öffne **Settings → Advanced → Updates** und klick auf **Refresh App** (App neu laden).
+2. Hilft das nicht, öffne **Settings → Advanced → Updates** und klick auf **App aktualisieren**.
 
-**Refresh App** löscht den Service Worker des Browsers (ein Hintergrundskript, das die App zwischenspeichert) und den Cache und lädt die Seite dann neu. Deine Daten bleiben unverändert, und der Server wird nicht aktualisiert. Wie du die App selbst aktualisierst, steht unter [Marinara Engine aktualisieren](UPGRADING.md).
+**App aktualisieren** löscht den Service Worker des Browsers (ein Hintergrundskript, das die App zwischenspeichert) und den Cache und lädt die Seite dann neu. Deine Daten bleiben unverändert, und der Server wird nicht aktualisiert. Wie du die App selbst aktualisierst, steht unter [Marinara Engine aktualisieren](UPGRADING.md).
 
 ### Leere Seite oder JavaScript als HTML nach einem Update
 
@@ -246,7 +248,7 @@ pnpm --config.trustPolicy=off --config.confirmModulesPurge=false install --froze
 
 **Memory Recall** durchsucht frühere Nachrichten, die nicht mehr in den Prompt passen, und fügt die relevantesten wieder hinzu. Solange der ganze Chat ins Kontextfenster passt, fügt es nichts hinzu. Siehe [Was Memory Recall hinzufügt](agents/memory.md#what-memory-recall-adds).
 
-1. Öffne **Chat-Einstellungen → Memory Recall** und prüf, ob **Enable Memory Recall** eingeschaltet ist.
+1. Öffne **Chat-Einstellungen → Memory Recall** und prüf, ob **Erinnerungen** auf **Einfach** steht.
 2. Öffne **Access memories for this chat**. Sieh dir unter **Memories for This Chat** den Status jedes Abschnitts an.
 3. **Waiting for vector** bedeutet, dass die Erinnerung noch verarbeitet wird. Warte und schreib dann weiter.
 4. **Embedding nicht verfügbar** bedeutet, dass keine Embedding-Quelle funktioniert. Richte ein Embedding-Konto ein oder lass das eingebaute Embedding-Modell laden. Soll eine Quelle für jeden Chat gelten, wähl sie für die Aufgabe **Embeddings** auf der Seite **Aufgaben** unter **Verbindungen** aus (**Aufgaben ›** unter **Hauptmodell**).
@@ -366,7 +368,6 @@ Nach einem Absturz oder einem verschobenen Docker-Volume kann der Start **The st
 
 Unter Linux, Android, in Containern und unter Windows räumt Marinara eine Lease, die ein abgestürzter Prozess hinterlassen hat, von selbst ab, wenn der Datenordner auf einem lokalen Laufwerk liegt. Der manuelle Schritt ist die Notlösung für Netzwerk- oder gemeinsam genutzten Speicher, Wechsellaufwerke und (unter Windows) einen Computer, der nach dem Absturz umbenannt wurde.
 
-<a id="cannot-access-a-network-or-external-folder"></a>
 ### Kein Zugriff auf einen Netzwerk- oder externen Ordner
 
 Marinara speichert Daten nur in seinem Datenordner. Ein SillyTavern-Ordnerimport liest nur vom Server erlaubte Ordner. Eine Netzwerkfreigabe oder ein anderes Laufwerk funktioniert so:
@@ -440,7 +441,7 @@ Erlaub Termux in den Android-Einstellungen die Ausführung im Hintergrund und ni
 
 ### Marinara reagiert nicht mehr, bis Termux in den Vordergrund geholt wird
 
-Chats bleiben bei „Opening chat...“ hängen, die App meldet **Server unreachable**, der Bericht **Copy Support Diagnostics** zeigt für die Server-Felder **Unreachable (request timed out)**, und alles läuft sofort wieder, sobald du Termux öffnest. Androids Cached-App-Freezer hat den Termux-Prozess angehalten. Das Handy nimmt die Verbindung an, aber der eingefrorene Server antwortet nie. Ein Wake-Lock verhindert das nicht. Das Sitzungslog zeigt für die eingefrorene Zeit eine Lücke in den Zeitstempeln, keinen Fehler.
+Chats bleiben bei „Opening chat...“ hängen, die App meldet **Server unreachable**, der Bericht **Support-Diagnose kopieren** zeigt für die Server-Felder **Unreachable (request timed out)**, und alles läuft sofort wieder, sobald du Termux öffnest. Androids Cached-App-Freezer hat den Termux-Prozess angehalten. Das Handy nimmt die Verbindung an, aber der eingefrorene Server antwortet nie. Ein Wake-Lock verhindert das nicht. Das Sitzungslog zeigt für die eingefrorene Zeit eine Lücke in den Zeitstempeln, keinen Fehler.
 
 Nimm Termux von der Akkuoptimierung aus, erlaub ihm die Aktivität im Hintergrund, sperr Termux in der Übersicht der zuletzt genutzten Apps, falls dein Handy das unterstützt, und lass seine Benachrichtigung sichtbar. Friert es weiterhin ein, lass Termux im Vordergrund oder den Bildschirm an, solange du Marinara nutzt.
 

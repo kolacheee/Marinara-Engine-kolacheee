@@ -16,7 +16,7 @@ Un lien joint un chat Conversation à un chat Roleplay ou Game. Chaque chat ne p
 Avant de commencer : prépare les deux chats. Voir [Gérer ta liste de chats](managing-chats.md).
 
 1. Ouvre le chat Conversation, puis **Réglages du chat**. Voir [Réglages du chat](chat-settings.md).
-2. Ouvre la section **Connected Chats**.
+2. Ouvre la section **Chats connectés**.
 3. Clique sur **Link to Roleplay or Game** (relier à un Roleplay ou un Game).
 4. Cherche le chat dans le sélecteur, puis clique dessus.
 
@@ -44,7 +44,7 @@ Les personnages écrivent ces balises dans leurs messages. Tu n'as rien à faire
 | `<note>` | Enregistre un fait durable de la Conversation dans le chat d'histoire. Il reste dans le prompt (le texte que Marinara envoie à l'IA) du chat d'histoire à chaque tour, jusqu'à ce que tu l'effaces. |
 | `<ooc>` | Permet à un personnage Roleplay de sortir de l'histoire et de répondre à la Conversation liée. Marinara y publie le texte. |
 
-### Conversation Notes
+### Notes de Conversation
 
 Les faits enregistrés avec `<note>` apparaissent dans une section **Notes de Conversation** (notes de la Conversation) de la fenêtre **Réglages du chat** du chat d'histoire. Chaque note a son bouton de suppression. **Effacer toutes les notes** (tout effacer) les supprime toutes après ta confirmation, et l'opération est irréversible. Sans note, la section indique que les notes encadrées par une balise `<note>` apparaîtront à cet endroit.
 

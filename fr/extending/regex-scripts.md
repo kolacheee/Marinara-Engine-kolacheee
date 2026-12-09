@@ -41,7 +41,7 @@ Si ça n'a pas marché : une erreur rouge sous **Find Pattern (Regex)** bloque l
 Sur la page **Regex scripts**, chaque script de la liste affiche son numéro d'exécution, son nom, son motif et un interrupteur marche/arrêt. **Import** (importer), en haut, charge des scripts depuis un fichier, et **Export** (exporter), dans l'éditeur, enregistre le script sélectionné.
 
 - Fais glisser un script vers le haut ou le bas de la liste pour modifier son ordre d'exécution.
-- Le bouton **⋯** d'un script, ou un clic droit dessus, propose **Duplicate** (dupliquer), **Export**, **Select** (sélectionner) et **Delete** (supprimer). Sur un écran tactile, appuie longuement sur le script.
+- Le bouton **⋯** d'un script, ou un clic droit dessus, propose **Duplicate** (dupliquer), **Export**, **Exporter pour SillyTavern**, **Select** (sélectionner) et **Delete** (supprimer). Sur un écran tactile, appuie longuement sur le script. **Exporter pour SillyTavern** enregistre le script dans le format importé par l'extension Regex de SillyTavern. Le menu **⋯** de l'éditeur de scripts le propose aussi. Les restrictions d'un script à des personnages et à des presets restent dans Marinara.
 - **Select**, au-dessus de la liste, ajoute une case à cocher à chaque script. Choisis-en plusieurs, puis utilise la barre sous la liste pour les **On or off** (activer ou désactiver), les **Export** dans un seul fichier ou les **Delete**.
 
 Dans la disposition classique, chaque ligne de la liste **Regexes** affiche le nom du script, une étiquette **AI** ou **User**, le motif sous la forme `/pattern/flags`, un interrupteur marche/arrêt (effet immédiat), **Edit regex** (modifier la regex, crayon) et **Delete regex** (supprimer la regex, corbeille). Tant qu'il n'y a aucun script, la liste affiche "No regexes yet". Fais glisser une ligne par sa poignée pour changer l'ordre d'exécution.
@@ -54,9 +54,10 @@ Pour trouver un script, saisis du texte dans **Search regexes** (rechercher des 
 2. Clique sur l'icône de dossier sur la ligne d'un script pour ouvrir **Déplacer vers un dossier**.
 3. Choisis le dossier. Pour sortir un script d'un dossier, choisis **Aucun dossier (niveau supérieur)**.
 
-Clique sur le nom d'un dossier pour le déplier ou le replier. Désactive l'interrupteur du dossier pour mettre ses scripts en pause dans tous les chats. L'en-tête affiche **En pause**. Chaque script garde la position enregistrée de son interrupteur. Un script activé mais placé dans un dossier en pause affiche un interrupteur gris et une étiquette **Paused by folder** (mis en pause par le dossier). Supprimer le dossier déplace ses scripts au niveau supérieur, où ils suivent leurs propres interrupteurs.
+Clique sur le nom d'un dossier pour le déplier ou le replier. Désactive l'interrupteur du dossier pour mettre ses scripts en pause dans tous les chats. L'en-tête affiche **En pause**. Chaque script garde la position enregistrée de son interrupteur. Un script activé mais placé dans un dossier en pause affiche un interrupteur gris et une étiquette **Paused by folder** (mis en pause par le dossier). Un dossier placé dans un dossier en pause est lui aussi en pause. Supprimer le dossier déplace ses scripts dans le dossier parent, ou au niveau supérieur, où ils suivent leurs propres interrupteurs. Les dossiers peuvent contenir des dossiers : voir [Dossiers imbriqués](../characters/library-organization.md#folders-inside-folders).
 
 Les dossiers regroupent les scripts sans changer leur ordre d'exécution. Clique sur **Ordre d'exécution** pour voir la liste complète dans l'ordre où elle s'exécute. Fais glisser un script par sa poignée pour changer cet ordre. Si tu n'as aucun dossier, la liste est déjà dans l'ordre d'exécution.
+
 ### Modifier plusieurs scripts à la fois
 
 1. Clique sur **Sélectionner des scripts regex**.
@@ -64,8 +65,6 @@ Les dossiers regroupent les scripts sans changer leur ordre d'exécution. Clique
 3. Clique sur **Activer la sélection**, **Désactiver la sélection** ou **Déplacer vers un dossier**. Tu peux aussi exporter ou supprimer la sélection.
 
 **Activer la sélection** modifie les interrupteurs individuels. Réactive un dossier en pause pour que ses scripts activés puissent s'exécuter de nouveau.
-
-<a id="editor-fields"></a>
 
 ## Champs de l'éditeur
 
@@ -78,7 +77,7 @@ Le motif de recherche. N'écris que le motif, sans barre oblique au début ni à
 Le texte qui remplace chaque correspondance. Laisse-le vide pour supprimer la correspondance. Réutilise le texte capturé avec `$1`, `$2`, et ainsi de suite. `$0`, `$&` et `{{match}}` réinsèrent la correspondance entière, comme dans SillyTavern. Ces changements de casse fonctionnent devant une capture :
 
 | Écris | Résultat |
-| --- | --- |
+| -------- | ------------------------------------------- |
 | `\u$1` | Met la première lettre de la capture en majuscule |
 | `\U$1\E` | Met toute la capture en majuscules |
 | `\l$1` | Met la première lettre de la capture en minuscule |
@@ -91,7 +90,7 @@ Une barre oblique inverse littérale, comme dans un chemin Windows du type `C:\U
 Des boutons à activer ou désactiver, qui changent la façon dont le motif trouve les correspondances. Un nouveau script démarre avec `g` et `i` activés.
 
 | Drapeau | Signification |
-| --- | --- |
+| ------------- | ---------------------------------------------------- |
 | `g` | Global : remplace toutes les correspondances, pas seulement la première |
 | `i` | Insensible à la casse |
 | `m` | Multiline : `^` et `$` correspondent aux sauts de ligne |
@@ -113,16 +112,14 @@ Les scripts importés depuis SillyTavern utilisent **Texte correspondant**. Les 
 
 Colle un texte d'exemple : le résultat apparaît sous **Résultat :**. **Test en direct** vérifie uniquement la logique de recherche, de remplacement et de suppression des chaînes. Pour vérifier le placement, la pause d'un dossier, les interrupteurs des scripts, la portée par personnage ou la profondeur, essaie le script dans un chat. Tu peux utiliser des macros comme `{{user}}` et `{{char}}` dans le motif, le remplacement et les chaînes à supprimer. Dans **Test en direct**, elles utilisent des valeurs d'exemple. Voir [Macros](../prompts/macros.md).
 
-<a id="choose-where-a-script-runs"></a>
-
 ## Choisir où un script s'applique
 
 ### Apply To
 
 **Apply To** détermine quel côté du chat le script surveille. Garde au moins une option sélectionnée. Tu peux choisir les deux.
 
-- **AI Output** : s'applique aux réponses de l'IA avant leur affichage.
-- **User Input** : s'applique à tes messages avant leur envoi.
+- **Sortie de l'IA** : s'exécute sur les réponses de l'IA.
+- **Entrée utilisateur** : s'exécute sur tes propres messages.
 
 ### Apply Mode
 
@@ -132,7 +129,11 @@ Colle un texte d'exemple : le résultat apparaît sous **Résultat :**. **Test e
 - **Only Prompt** : change ce que reçoit le modèle, que montre aussi l'aperçu du prompt. L'affichage et le message enregistré restent les mêmes. Sers-t'en pour retirer quelque chose que le modèle n'arrête pas de recopier.
 - **Both** : change l'affichage et le texte du prompt.
 
-Pour tes propres messages, un script **User Input** réglé sur **Only Display** ou **Both** réécrit le message juste avant son envoi. C'est le message enregistré et envoyé qui change, pas seulement son apparence. Il n'existe pas de mode purement visuel pour les messages sortants.
+**Modifier le message enregistré** (l'interrupteur **Message enregistré**) demande au script de réécrire le message lui-même et d'enregistrer le nouveau texte : une réponse de l'IA à son arrivée, ton propre message à l'envoi, et tout message quand tu le modifies. Le chat et le modèle voient tous deux le texte enregistré, donc le mode d'application ne compte plus. Utilise cette option pour une correction que tu veux conserver, comme une faute de frappe que le modèle fait toujours.
+
+Les scripts **Entrée utilisateur** fonctionnent comme sur les réponses de l'IA, comme dans SillyTavern. Un script **Affichage uniquement** change l'apparence de ton message dans le chat, et le message est enregistré tel que tu l'as saisi. **Les deux** change aussi ce que le modèle reçoit. Seule l'option **Modifier le message enregistré** réécrit le texte enregistré.
+
+Les messages que tu as envoyés avant ce fonctionnement ont déjà les effets de leurs scripts **Affichage uniquement** et **Les deux** inscrits dans le texte enregistré. Ces anciens messages s'affichent tels qu'ils ont été enregistrés, pour ne pas appliquer un script deux fois. Les messages importés de SillyTavern sont enregistrés tels qu'ils ont été saisis, donc les scripts s'y appliquent.
 
 ### Execution Order et Depth Range
 
@@ -150,8 +151,6 @@ Ceci s'applique à **Only Prompt** et **Both** dans un chat **Roleplay** en mode
 - Les propres réponses du personnage qui répond comptent comme **AI Output**, y compris ses réponses précédentes du même tour de groupe.
 - Les limites par personnage décident toujours qui reçoit le prompt réécrit. Un narrateur exclu d'un script qui masque les pensées conserve les pensées d'origine.
 
-<a id="limit-a-script-to-one-character"></a>
-
 ## Limiter un script à un personnage
 
 Un script peut appartenir à des personnages précis au lieu de s'appliquer partout. Il y a deux façons de faire.
@@ -161,16 +160,14 @@ Un script peut appartenir à des personnages précis au lieu de s'appliquer part
 
 Ouvrir l'éditeur complet depuis cet encadré fait quitter le Character Editor (éditeur de personnage). Si le personnage comporte des modifications non enregistrées, l'application t'avertit d'abord.
 
-<a id="the-per-chat-scoped-regex-scripts-setting"></a>
-
-### Le réglage Scoped Regex Scripts, chat par chat
+### Le réglage Scripts regex ciblés, chat par chat
 
 Supprimer un personnage supprime aussi les scripts limités à lui seul. Un script limité à plusieurs personnages reste, avec les autres personnages comme portée.
 
 Les scripts limités à un personnage ne s'exécutent pas d'eux-mêmes dans tous les chats. Un réglage propre à chaque chat les commande. Ouvre **Réglages du chat**. La section **Scripts regex ciblés** n'apparaît que si au moins un personnage de ce chat possède des scripts limités.
 
 | Mode | Ce qui se passe |
-| --- | --- |
+| ---------------------- | ---------------------------------------------------------------- |
 | **Disabled** (par défaut) | Les scripts limités sont désactivés. Seuls les scripts globaux s'appliquent. |
 | **Exclusive** | Chaque script limité ne modifie que les messages de son propre personnage. |
 | **Chat** | Chaque script limité modifie tous les messages du chat. |
@@ -209,8 +206,6 @@ Chaque installation contient aussi un script global, **Clean HTML (Outgoing Prom
 5. Si tu utilises un dossier pour le pack, déplace les nouveaux scripts dedans.
 
 Les suppressions qui échouent restent sélectionnées pour que tu puisses réessayer. Les scripts non sélectionnés restent en place. Les affectations aux presets restent disponibles dans l'éditeur regex.
-
-<a id="safety-and-performance"></a>
 
 ## Sécurité et performances
 

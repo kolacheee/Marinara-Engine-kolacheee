@@ -17,11 +17,13 @@ Los fondos dibujados funcionan en los chats de Roleplay y Game, no en Conversati
 2. Haz clic en **Background** (Fondo). Muestra **Generating...** (Generando...) mientras trabaja.
 3. Cuando termina, la imagen nueva se agrega a tu biblioteca de fondos y se muestra detrás del chat. "Background generated." lo confirma.
 
+Volver a pintar el mismo lugar agrega otra imagen. La anterior y sus versiones de clima y hora del día permanecen en tu biblioteca, así que los chats que las muestran siguen funcionando.
+
 No necesitas agregar Illustrator al chat para esto. Se ejecuta una vez y no inicia ejecuciones automáticas.
 
-Marinara construye el prompt (las instrucciones enviadas a la IA) a partir de la escena: en un juego, esto incluye el género, el escenario, el lugar, el clima y la hora del día. La imagen usa el tamaño de lienzo **Backgrounds** (Fondos), de 1280 por 720 píxeles salvo que lo cambies en **Settings → Media → Image Generation** (Configuración → Medios → Generación de imágenes).
+Marinara construye el prompt (las instrucciones enviadas a la IA) a partir de la escena: en un juego, esto incluye el género, el escenario, el lugar, el clima y la hora del día. La imagen usa el tamaño de lienzo **Backgrounds** (Fondos), de 1280 por 720 píxeles salvo que lo cambies en **Biblioteca → Configuraciones de chat → Ajustes de imagen → Lienzos**.
 
-Si no funcionó: "Choose an image generation connection for the Illustrator agent, or mark one as the default image connection." significa que no se encontró ningún modelo de imagen. Configura uno como se describe en **Antes de empezar**. Si falta el botón **Background**, Illustrator no está instalado.
+Si no funcionó: "Choose an image generation connection for the Illustrator agent, or mark one as the default image connection." significa que no se encontró ningún modelo de imagen. Configura uno como se describe en **Antes de empezar**. Si el botón **Fondo** está atenuado, Illustrator no está instalado: haz clic en **Obtener Illustrator** debajo de los botones.
 
 ## Un fondo nuevo para cada lugar nuevo
 
@@ -125,7 +127,7 @@ Si no funcionó: sin un modelo de decisión elegido, la lista aparece desactivad
 
 ## Revisar el prompt antes de enviarlo
 
-1. Abre **Settings → Media → Generation Defaults** (Configuración → Medios → Valores predeterminados de generación).
+1. Abre **Configuración → Medios → Valores predeterminados de generación**.
 2. Activa **Expose media prompts before sending**.
 
 Entonces se abre una ventana **Review Image Prompt** (Revisar prompt de imagen) antes de cada solicitud de imagen, incluidos los fondos dibujados. Edita el prompt y el prompt negativo y luego haz clic en **Generate** (Generar) para enviar o en **Cancel** (Cancelar) para detener. El texto que escribes se envía exactamente como está escrito.

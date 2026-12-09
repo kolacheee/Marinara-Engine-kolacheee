@@ -18,7 +18,7 @@ Les détails des deux suivent.
 
 Pour retirer un compagnon, passe le pointeur sur son portrait sur ordinateur et clique sur le **X**. Cela fonctionne pour tout compagnon recruté par le GM, pendant la configuration ou plus tard. Ton propre persona (le personnage que tu incarnes) n'a pas de **X**.
 
-Tu peux faire glisser le bouton dans le chat, sur ordinateur comme sur téléphone. Ouvre-le et utilise **Lock window** (verrouiller la fenêtre) pour le garder en place. Sur ordinateur, tu peux aussi déplacer et redimensionner la fenêtre, et **Close** (fermer) la réduit de nouveau à son bouton. Sa position est enregistrée avec le chat, et il suit le style des widgets du chat choisi dans **Settings → Appearance → Chat Buttons & Windows** (Paramètres → Apparence → Boutons et fenêtres du chat). Sur téléphone, il reste séparé du menu à trois points **Chat tools**.
+Tu peux faire glisser le bouton dans le chat, sur ordinateur comme sur téléphone. Ouvre-le et utilise **Lock window** (verrouiller la fenêtre) pour le garder en place. Sur ordinateur, tu peux aussi déplacer et redimensionner la fenêtre, et **Close** (fermer) la réduit de nouveau à son bouton. Sa position est enregistrée avec le chat, et il suit le style des widgets du chat choisi dans **Réglages → Apparence → Boutons et fenêtres du chat** (Paramètres → Apparence → Boutons et fenêtres du chat). Sur téléphone, il reste séparé du menu à trois points **Chat tools**.
 
 ## Les feuilles de personnage
 
@@ -38,8 +38,6 @@ En dessous, le GM rédige la partie narrative de la feuille à partir de ton per
 
 Un nouveau personnage peut afficher "Character data will populate as the story progresses." La feuille se remplit au fil de la partie.
 
-<a id="edit-a-sheet-by-hand"></a>
-
 ### Modifier une feuille à la main
 
 **Retry** (réessayer), **Save Sheet** (enregistrer la feuille) et **Cancel** (annuler) n'apparaissent qu'après un clic sur **Edit card** (modifier la fiche).
@@ -53,8 +51,6 @@ Un nouveau personnage peut afficher "Character data will populate as the story p
 3. Clique sur **Save Sheet**. Clique sur **Cancel** pour abandonner tes modifications.
 
 Pour que l'IA recrée la feuille, clique sur **Retry** pendant la modification. La régénération s'appuie sur le personnage et sur l'historique de jeu en cours, et envoie une requête à ton modèle. Elle crée un brouillon : "new sheet draft is ready. Review it, then save to apply." Relis le brouillon, puis clique sur **Save Sheet**. Sers-t'en quand l'histoire a beaucoup fait évoluer un personnage. Sur un écran étroit, le bouton n'affiche qu'une icône.
-
-<a id="the-ruleset-sheet"></a>
 
 ### La fiche de l'ensemble de règles
 

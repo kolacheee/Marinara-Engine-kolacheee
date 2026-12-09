@@ -47,7 +47,7 @@
 3. 点击 **保存**（Conversation 中为 **保存**），或按 <kbd>Ctrl</kbd>+<kbd>Enter</kbd>（Mac 上是 <kbd>Cmd</kbd>+<kbd>Enter</kbd>）。单按 <kbd>Enter</kbd> 会换行。电脑上的按钮会显示按键：**Esc 取消** 和 **Ctrl+Enter 保存**。
 4. 想放弃修改而不保存，点击 **取消**（Conversation 中为 **取消**）或按 <kbd>Esc</kbd>。
 
-**Settings → Chatting → Editing & Swipes**(设置 → 聊天中 → 编辑与备选回复) 里有两个设置能让你更快进入编辑，两个都默认开启。
+**设置 → 聊天中 → 编辑与备选回复** 里有两个设置能让你更快进入编辑，两个都默认开启。
 
 - **Up Arrow edits last message**(上箭头编辑最后一条消息)：输入框为空时，按 <kbd>Up</kbd> 即可编辑最新消息，无论是你还是 AI 发的。按 <kbd>Ctrl</kbd>+<kbd>Up</kbd> 则编辑你自己最新的一条消息。光标会定位到文本末尾，保存或取消后会回到输入框。
 - **Double-click edits messages**(双击编辑消息)：双击一条 Roleplay 消息，或者在触屏上点两下。
@@ -141,7 +141,7 @@ Marinara 会在新文字前面加一个空行。想让新文字直接紧接上�
 
 ## 消息显示开关
 
-这些开关在 **Settings → Chatting → Message Info**(设置 → 聊天中 → 消息信息) 里。
+这些开关在 **设置 → 聊天中 → 消息信息** 里。
 
 | 开关 | 默认 | 显示内容 |
 | --- | --- | --- |

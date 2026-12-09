@@ -4,7 +4,7 @@ Deine Chats liegen rechts in der Seitenleiste unter **Chats**. Klick oben rechts
 
 ## Chatliste und Modus-Tabs
 
-Oben stehen **Importieren**, **Neuer Ordner**, **Chats auswählen** und **Neu**. Auf dem Telefon liegen alle außer **Neu** im Menü **⋯** daneben. Darunter sind drei Modus-Tabs, jeweils mit der Anzahl ihrer Chats. Jeder Tab listet nur Chats dieses Modus auf. Ist kein Chat geöffnet, beginnt die Liste beim Modus deines zuletzt genutzten Chats; ein geöffneter Chat zeigt den Tab seines eigenen Modus. In einer sehr schmalen Seitenleiste verschwinden zuerst die Symbole und Anzahlen der Tabs, erst danach wird **Conversation** zu **Convo** verkürzt.
+Oben stehen **Importieren**, **Neuer Ordner**, **Chats auswählen**, **Kürzlich gelöscht** und **Neu**. Auf dem Telefon liegen alle außer **Neu** im Menü **⋯** daneben. Darunter sind drei Modus-Tabs, jeweils mit der Anzahl ihrer Chats. Jeder Tab listet nur Chats dieses Modus auf. Ist kein Chat geöffnet, beginnt die Liste beim Modus deines zuletzt genutzten Chats; ein geöffneter Chat zeigt den Tab seines eigenen Modus. In einer sehr schmalen Seitenleiste verschwinden zuerst die Symbole und Anzahlen der Tabs, erst danach wird **Conversation** zu **Convo** verkürzt.
 
 | Tab | Modus |
 | --- | --- |
@@ -12,7 +12,7 @@ Oben stehen **Importieren**, **Neuer Ordner**, **Chats auswählen** und **Neu**.
 | **Roleplay** | Roleplay: eine Szene mit Charakteren und Weltverfolgung. |
 | **Game** | Game: ein Einzelspieler-Rollenspiel, das die KI leitet. |
 
-Jede Zeile zeigt den Chatnamen und die Avatare seiner Charaktere. In Conversation-Chats zeigt ein farbiger Punkt an einem Avatar den Status dieses Charakters. Ein rotes Abzeichen nennt die Zahl der ungelesenen Nachrichten. Eine Zeile mit einem kleinen Verzweigungssymbol und einer Zahl ist ein Chat mit mehreren Verzweigungen, die zu einer Zeile zusammengefasst sind. Siehe [Chat-Verzweigungen](branches.md). Am Ende einer Zeile steht, wann der Chat zuletzt genutzt wurde und wie viele Nachrichten er enthält. Beide Angaben kannst du unter **Einstellungen → Erscheinungsbild → Layout** einzeln ausschalten. Ganz am Ende steht **Weitere Aktionen** (⋯). Es öffnet dasselbe Menü wie ein Rechtsklick auf die Zeile: **Anheften**, **Umbenennen**, **Tags**, **In Ordner verschieben** und **Löschen**. Auf einem Touchscreen öffnet sich dieses Menü als eingeblendetes Panel – dasselbe wie beim Gedrückthalten der Zeile. Auch Verzweigungs- und Ordnerzeilen haben ein ⋯-Menü. In einer schmalen Seitenleiste erscheint das ⋯, wenn du auf die Zeile zeigst. Am Computer erscheint dabei außerdem eine Vorschau des Chats.
+Jede Zeile zeigt den Chatnamen und die Avatare seiner Charaktere. In Conversation-Chats zeigt ein farbiger Punkt an einem Avatar den Status dieses Charakters. Ein rotes Abzeichen nennt die Zahl der ungelesenen Nachrichten. Eine Zeile mit einem kleinen Verzweigungssymbol und einer Zahl ist ein Chat mit mehreren Verzweigungen, die zu einer Zeile zusammengefasst sind. Siehe [Chat-Verzweigungen](branches.md). Am Ende einer Zeile steht, wann der Chat zuletzt genutzt wurde und wie viele Nachrichten er enthält. Beide Angaben kannst du unter **Einstellungen → Erscheinungsbild → Layout** einzeln ausschalten. Ganz am Ende steht **Weitere Aktionen** (⋯). Es öffnet dasselbe Menü wie ein Rechtsklick auf die Zeile: **Anheften**, **Umbenennen**, **Tags**, **In Ordner verschieben** und **Löschen**. **In Ordner verschieben** erscheint erst, wenn der Tab mindestens einen Ordner enthält. Auf einem Touchscreen öffnet sich dieses Menü als eingeblendetes Panel – dasselbe wie beim Gedrückthalten der Zeile. Auch Verzweigungs- und Ordnerzeilen haben ein ⋯-Menü. In einer schmalen Seitenleiste erscheint das ⋯, wenn du auf die Zeile zeigst. Am Computer erscheint dabei außerdem eine Vorschau des Chats.
 
 Angeheftete Chats stehen ganz oben. Um einen anzuheften, klick auf sein ⋯ oder mit der rechten Maustaste darauf (oder wisch ihn auf einem Touchscreen nach links) und wähl **Anheften**.
 
@@ -25,7 +25,7 @@ Bevor du anfängst: Füge unter **Connections** (Verbindungen) mindestens ein Ko
 
 Marinara erstellt den Chat und öffnet seine Einrichtungsseite in einem neuen Tab: eine Seite mit den wichtigsten Auswahlmöglichkeiten und **Weitere Optionen** für den Rest. Siehe [Conversation: Erste Schritte](../conversation/getting-started.md), [Roleplay: Erste Schritte](../roleplay/getting-started.md) und [Game Mode: Erste Schritte](../game/getting-started.md). Bis du die Einrichtung abschließt, bleibt der Chat aus der Liste ausgeblendet. Verlässt du die Einrichtung und behältst den Chat, erscheint er als **Einrichtung nicht abgeschlossen**, damit du später weitermachen kannst. Der Chat beginnt mit dem Namen **Neue Conversation**, **Neues Roleplay** oder **Neues Spiel**. Sobald du seine Charaktere wählst, übernimmt er ihre Namen, etwa **Luna** oder **Luna, Sam** – egal, ob du ihn auf der Startseite, in der Chatliste oder auf der Seite eines Charakters begonnen hast. Gibt es schon einen Chat mit diesem Namen, wird der neue nummeriert: **Luna (2)**, **Luna (3)**. Der Modus gehört nicht zum Namen, weil jede Liste ihn neben dem Namen anzeigt. Hast du für Conversation oder Roleplay ein Standard-Chat-Setup mit einem Stern markiert und gespeichert, wendet Marinara es auf den neuen Chat an. Siehe [Chat-Setups](settings-profiles.md).
 
-Wenn es nicht funktioniert hat: Ist noch kein Konto gespeichert, öffnet sich statt eines Chats das Fenster **Add account** (Konto hinzufügen). Wähl einen Dienst, klick auf **Connect** (Verbinden) und wähl dann ein Modell. Die vollständigen Schritte stehen in [Verbindung zu einem KI-Anbieter herstellen](../connections/connecting-to-a-provider.md).
+Wenn es nicht funktioniert hat: Ist noch kein Konto gespeichert, öffnet sich statt eines Chats das Fenster **Neue Verbindung**. Wähl einen Dienst, klick auf **Connect** (Verbinden) und wähl dann ein Modell. Die vollständigen Schritte stehen in [Verbindung zu einem KI-Anbieter herstellen](../connections/connecting-to-a-provider.md).
 
 ## Einen Chat importieren
 
@@ -54,7 +54,7 @@ Wie du das Panel öffnest, steht in [Chat-Einstellungen](chat-settings.md).
 1. Klick auf das ⋯ der Chatzeile oder mit der rechten Maustaste auf die Zeile und wähl **Löschen**. Auf einem Touchscreen kannst du die Zeile auch nach links wischen oder gedrückt halten und auf **Löschen** tippen.
 2. Klick im Dialogfenster **Delete Chat** auf **Delete** (Löschen).
 
-Der Chat verschwindet sofort aus der Liste, und für ein paar Sekunden erscheint die Meldung **Gelöscht** mit **Rückgängig**. **Rückgängig** stellt den Chat so wieder her, wie er war (und öffnet ihn wieder, falls er geöffnet war). Sobald die Meldung verschwindet, ist die Löschung endgültig. Sie stoppt auch eine Antwort, die für diesen Chat noch geschrieben wird. Um viele auf einmal zu löschen, siehe [Mehrere Chats auswählen](#selecting-multiple-chats); beim Löschen mehrerer Chats gilt **Rückgängig** für alle zusammen.
+Der Chat verschwindet sofort aus der Liste, und für ein paar Sekunden erscheint die Meldung **… nach „Kürzlich gelöscht“ verschoben** mit **Rückgängig**. **Rückgängig** stellt den Chat so wieder her, wie er war (und öffnet ihn wieder, falls er geöffnet war). Auch nachdem die Meldung verschwunden ist, kannst du den Chat noch 30 Tage lang zurückholen: siehe [Kürzlich gelöscht](#recently-deleted). Die Löschung stoppt auch eine Antwort, die für diesen Chat noch geschrieben wird. Um viele auf einmal zu löschen, siehe [Mehrere Chats auswählen](#selecting-multiple-chats); beim Löschen mehrerer Chats gilt **Rückgängig** für alle zusammen.
 
 Hat der Chat mehrere Verzweigungen, nennt das Dialogfenster ihre Zahl und bietet zwei Möglichkeiten:
 
@@ -63,7 +63,14 @@ Hat der Chat mehrere Verzweigungen, nennt das Dialogfenster ihre Zahl und bietet
 
 Um Verzweigungen zu verwalten, ohne den Chat zu löschen, siehe [Chat-Verzweigungen](branches.md).
 
-Die appweite Einstellung **Confirm before deleting** (Vor dem Löschen nachfragen) steuert diese Dialogfenster. Sie ist standardmäßig an. Du findest sie unter **Settings → General → Confirmations & Help** (Einstellungen → Allgemein → Bestätigungen & Hilfe).
+Die appweite Einstellung **Confirm before deleting** (Vor dem Löschen nachfragen) steuert diese Dialogfenster. Sie ist standardmäßig an. Du findest sie unter **Einstellungen → Allgemein → Bestätigungen & Hilfe**.
+
+### Kürzlich gelöscht
+
+Gelöschte Chats bleiben 30 Tage lang unter **Kürzlich gelöscht**, danach werden sie endgültig entfernt. Zum Öffnen klickst du oben in der Chatliste auf **Kürzlich gelöscht** (die Schachtel mit einem Pfeil). Auf dem Handy findest du es im Menü **⋯** neben **Neu**. Du kannst es auch über **Einstellungen → Daten → Backup & Wiederherstellung → Gelöschte Chats → „Kürzlich gelöscht“ öffnen** öffnen.
+
+- **Wiederherstellen** in einer Zeile bringt diesen Chat zurück in die Liste. **Jetzt löschen** entfernt diesen einen Chat endgültig.
+- **Papierkorb leeren** entfernt alle Chats darin endgültig. Das lässt sich nicht rückgängig machen.
 
 ## Chat-Ordner
 
@@ -75,7 +82,9 @@ Ordner gruppieren Chats innerhalb eines Modus-Tabs.
 | Vorhaben | So geht's |
 | --- | --- |
 | Einen Ordner umbenennen | Wähl **Umbenennen** im ⋯-Menü der Ordnerzeile (oder klick mit der rechten Maustaste auf die Ordnerzeile), doppelklick oder doppeltippe auf den Ordner oder fokussiere ihn und drück <kbd>F2</kbd>. Ein leerer Name wird ignoriert. |
-| Einen Ordner löschen | Wähl **Ordner löschen** im ⋯-Menü der Ordnerzeile oder klick mit der rechten Maustaste auf die Ordnerzeile. Enthält der Ordner Chats, erscheint ein Dialogfenster **Ordner löschen**. Die Chats wandern auf die oberste Ebene und werden nicht gelöscht. |
+| Einen Ordner löschen | Wähl **Ordner löschen** im ⋯-Menü der Ordnerzeile oder klick mit der rechten Maustaste auf die Ordnerzeile. Enthält der Ordner Chats, erscheint ein Dialogfenster **Ordner löschen**. Die Chats wandern in den übergeordneten Ordner oder auf die oberste Ebene und werden nicht gelöscht. |
+| Einen Ordner in einem Ordner anlegen | Wähl **Neuer Unterordner** im ⋯-Menü der Ordnerzeile. Ordner lassen sich bis zu sechs Ebenen tief verschachteln: siehe [Ordner in Ordnern](../characters/library-organization.md#folders-inside-folders). |
+| Einen Ordner in einen anderen verschieben | Wähl **Ordner verschieben** im ⋯-Menü der Ordnerzeile und dann das Ziel oder zieh ihn auf den Namen des anderen Ordners. |
 | Ordner umsortieren | Zieh einen Ordner nach oben oder unten. Das Sortiermenü springt auf **Custom** (Benutzerdefiniert). |
 | Einen Chat in einen Ordner verschieben | Klick auf das ⋯ der Chatzeile (oder mit der rechten Maustaste auf die Zeile), wähl **In Ordner verschieben** und dann den Ordner. Oder zieh die Zeile auf den Ordner. Halte auf einem Touchscreen den Chat gedrückt, tippe auf **In Ordner verschieben** und wähl den Ordner. |
 | Einen Chat aus einem Ordner nehmen | **In Ordner verschieben → Kein Ordner**, oder zieh ihn auf die leere Fläche unter den Ordnern. |
@@ -130,7 +139,7 @@ Damit die App schnell bleibt, lädt sich die Chatliste nicht ständig neu:
 2. Klick jeden gewünschten Chat an. Statt sich zu öffnen, zeigen die Zeilen nun ein Kontrollkästchen.
 3. Nutze die Leiste unten, die anzeigt, wie viele Chats ausgewählt sind.
 
-**Exportieren** lädt die ausgewählten Chats als eine `.zip`-Datei mit `.jsonl`-Dateien herunter. **Löschen** bittet im Dialog **Chats löschen** um Bestätigung und entfernt sie dann. Für ein paar Sekunden erscheint die Meldung **N Chats gelöscht** mit **Rückgängig**. **Rückgängig** stellt alle wieder her; sobald die Meldung verschwindet, ist die Löschung endgültig. Klick erneut auf die Häkchenschaltfläche, um den Auswahlmodus zu verlassen. Auch ein Tabwechsel hebt die Auswahl auf.
+**Exportieren** lädt die ausgewählten Chats als eine `.zip`-Datei mit `.jsonl`-Dateien herunter. **Löschen** bittet im Dialog **Chats löschen** um Bestätigung und entfernt sie dann. Für ein paar Sekunden erscheint die Meldung **N Chats nach „Kürzlich gelöscht“ verschoben** mit **Rückgängig**. **Rückgängig** stellt alle wieder her; danach kannst du sie innerhalb von 30 Tagen unter [Kürzlich gelöscht](#recently-deleted) wiederherstellen. Klick erneut auf die Häkchenschaltfläche, um den Auswahlmodus zu verlassen. Auch ein Tabwechsel hebt die Auswahl auf.
 
 ## Recent chats auf dem Home-Bildschirm
 

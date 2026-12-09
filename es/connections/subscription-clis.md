@@ -68,7 +68,7 @@ Este servicio usa tu cuenta de ChatGPT a través de la Codex CLI. Marinara lee e
 
 A diferencia de las suscripciones de Claude y Grok, un inicio de sesión de ChatGPT admite llamadas a herramientas, así que Professor Mari, las herramientas personalizadas y los dados y herramientas de Game Mode funcionan con él.
 
-Para ajustar cuánto tiempo piensa Codex antes de responder, abre **Edit model**, activa **Use custom defaults for this model** (Usar valores predeterminados personalizados para este modelo), activa el interruptor Enviar de **Esfuerzo de razonamiento** y elige un nivel. Empieza en **Default** (Predeterminado), que conserva el nivel propio de Codex para el modelo. Un chat puede elegir su propio nivel en **Advanced Parameters** (Parámetros avanzados). El nivel de un preset (ajuste guardado) no lo cambia. Un modelo de Codex usado como respaldo solo sigue su propio nivel, y los agentes que usan el modelo usan el nivel del modelo. Los niveles que ves coinciden con los disponibles para el modelo que elegiste.
+Para ajustar cuánto tiempo piensa Codex antes de responder, abre **Edit model**, activa **Use custom defaults for this model** (Usar valores predeterminados personalizados para este modelo), activa el interruptor Enviar de **Esfuerzo de razonamiento** y elige un nivel. Empieza en **Default** (Predeterminado), que conserva el nivel propio de Codex para el modelo. Un chat puede elegir su propio nivel en **Parámetros avanzados**. El nivel de un preset (ajuste guardado) no lo cambia. Un modelo de Codex usado como respaldo solo sigue su propio nivel, y los agentes que usan el modelo usan el nivel del modelo. Los niveles que ves coinciden con los disponibles para el modelo que elegiste.
 
 ## Grok CLI (Subscription)
 

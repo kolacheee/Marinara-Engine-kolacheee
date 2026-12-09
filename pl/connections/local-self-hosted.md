@@ -1,6 +1,6 @@
 # Podłączanie modelu lokalnego lub samodzielnie hostowanego
 
-Ten przewodnik pokazuje, jak połączyć aplikację Marinara Engine z modelem AI, który działa na twoim komputerze albo serwerze, przez program taki jak Ollama, LM Studio, KoboldCpp czy llama.cpp. Sidecar, mały model wbudowany, który Marinara uruchamia sama, bez osobnego serwera, opisuje przewodnik [Konfiguracja Sidecar](local-model.md).
+Ten przewodnik pokazuje, jak połączyć aplikację Marinara Engine z modelem AI, który działa na twoim komputerze albo serwerze, przez program taki jak Ollama, LM Studio, KoboldCpp, llama.cpp, TabbyAPI, vLLM czy text-generation-webui (oobabooga). Sidecar, mały model wbudowany, który Marinara uruchamia sama, bez osobnego serwera, opisuje przewodnik [Konfiguracja Sidecar](local-model.md).
 
 ## Konfiguracja połączenia Custom
 
@@ -8,12 +8,12 @@ W aplikacji ten rodzaj konta nazywa się **OpenAI-compatible** (zgodny z OpenAI)
 
 Zanim zaczniesz, zainstaluj serwer modeli, uruchom go i wczytaj w nim model. Na przykład pobierz program Ollama ze strony `ollama.com` i wykonaj jego instrukcje, żeby pobrać model. Marinara łączy się z serwerem, ale go za ciebie nie uruchamia. Serwer odpowiada na żądania pod adresem internetowym na twoim komputerze, nazywanym endpointem.
 
-1. Otwórz **Biblioteka → Połączenia** i kliknij **Nowe połączenie**. Lista usług otworzy się na zakładce **Tekst**.
-2. W sekcji **Samodzielnie hostowane** kliknij swój serwer: **Ollama**, **LM Studio**, **KoboldCpp** albo **llama.cpp**. Mają etykietę **Samodzielnie hostowane**. Za pierwszym razem lista pokazuje tylko kilka usług: kliknij **Pokaż wszystkie usługi** na dole albo wpisz nazwę serwera w polu **Szukaj usług**. Dla innego serwera kliknij **Adres zgodny z OpenAI**.
-3. Sprawdź pole **Adres serwera**. Dla czterech wymienionych serwerów jest już wypełnione. Dla innego serwera wpisz jego adres. Zobacz tabelę poniżej. Działa też pełny adres czatu zakończony `/chat/completions`. Marinara używa części przed tą końcówką. Marinara sprawdza adres podczas wpisywania i pod polem informuje, czy serwer odpowiada.
-4. Zostaw puste pole **Klucz API (opcjonalnie)**. Większość serwerów lokalnych nie potrzebuje klucza. W sekcji **Więcej opcji** znajdziesz **Żądania na minutę** i **Równoległe żądania** (zobacz [Żądania według kolejności zadań](#requests-go-in-task-order)).
+1. Otwórz **Biblioteka → Połączenia**, kliknij **Nowe połączenie**, a potem **Na tym komputerze** u góry. (Na telefonie lub innym komputerze, który łączy się z aplikacją Marinara Engine przez sieć, oznacza to komputer, na którym działa Marinara.) Lista otworzy się na zakładce **Tekst**.
+2. Na początku są serwery, które Marinara wykryła na swoim komputerze, wraz z liczbą modeli każdego z nich. W sekcji **Samodzielnie hostowane** kliknij swój serwer: **Ollama**, **LM Studio**, **KoboldCpp**, **llama.cpp**, **TabbyAPI**, **vLLM** lub **text-generation-webui**. Możesz też wpisać jego nazwę w polu **Szukaj usług**: `tabby`, `vllm`, `ooba` i `oobabooga` też je znajdują. Dla innego serwera kliknij **Proxy** u góry i wpisz jego adres.
+3. Sprawdź pole **Adres serwera**. Dla wymienionych serwerów jest już wypełnione typowym adresem. Dla innego serwera wpisz jego adres. Zobacz tabelę poniżej. Działa też pełny adres czatu zakończony `/chat/completions`. Marinara używa części przed tą końcówką. Marinara sprawdza adres podczas wpisywania i pod polem informuje, czy serwer odpowiada.
+4. Większość serwerów lokalnych nie potrzebuje klucza, więc zostaw puste pole **Klucz API (opcjonalnie)**. TabbyAPI działa inaczej: tworzy klucz przy pierwszym uruchomieniu i odrzuca żądania bez niego, więc jego pole **Klucz API** znajduje się tuż pod adresem. Wklej `api_key` z pliku `api_tokens.yml` w folderze TabbyAPI (albo wyłącz sprawdzanie klucza za pomocą `disable_auth`). W sekcji **Więcej opcji** znajdziesz **Żądania na minutę** i **Równoległe żądania** (zobacz [Żądania według kolejności zadań](#requests-go-in-task-order)).
 5. Kliknij **Połącz**. Jeśli sprawdzenie się nie powiodło, przycisk ma napis **Kontynuuj mimo to** i zapisuje konto bez zaliczonego sprawdzenia.
-6. Otwiera się panel: "Znaleziono u dostawcy _twoje konto_ – użyj do:". Zaznacz **Main**, żeby ten serwer odpowiadał w twoich czatach; wiersz pod spodem podaje model, którego użyje. Kliknij **Gotowe**. **Na razie pomiń** (albo zamknięcie panelu) dodaje konto bez przypisywania mu zadania; przydziel je później w sekcji **Model Main** u góry strony **Połączenia**.
+6. Okno pokazuje teraz "_Twoje konto_: połączono", a potem "Znalezione modele w _twoje konto_: N. Użyj ich do:" (lub "Znaleziono u dostawcy _twoje konto_ – użyj do:"). Zaznacz **Main**, żeby ten serwer odpowiadał w twoich czatach. Gdy serwer podaje więcej niż jeden model, wybierz model z listy rozwijanej pod **Main**; w przeciwnym razie wiersz pod spodem podaje model, którego użyje. Kliknij **Gotowe**. **Na razie pomiń** (albo zamknięcie panelu) dodaje konto bez przypisywania mu zadania; przydziel je później w sekcji **Model Main** u góry strony **Połączenia**.
 
 Konto jest teraz widoczne na stronie **Połączenia** wraz ze swoimi modelami. Żeby zmienić jego nazwę, kliknij tytuł.
 
@@ -29,8 +29,8 @@ Jeśli uruchamiasz serwer mowy, taki jak Kokoro lub AllTalk, zobacz [Własny ser
 Serwer lokalny lub samodzielnie hostowany może odpowiadać modelem, który ma załadowany, więc jego konto może zawierać model **Domyślny**. W tabeli Połączenia ma opis "Model aktualnie załadowany na serwerze" i nie ma gwiazdki.
 
 - llama.cpp i KoboldCpp uruchamiają jeden model i odpowiadają nim niezależnie od nazwy w żądaniu, więc model Domyślny nie wysyła nazwy modelu.
-- Ollama i LM Studio potrzebują nazwy. Dla nich model Domyślny pyta serwer, który model działa (`/api/ps` w Ollama, załadowany model w LM Studio), i wysyła jego nazwę. Jeśli w Ollama nie działa żaden model, odpowiedź zatrzymuje się z komunikatem "Ollama nie ma uruchomionego modelu": uruchom go przez `ollama run <model>` albo dodaj model z nazwą.
-- Nowe konto serwera na twoim komputerze lub w twojej sieci zaczyna z modelem **Domyślny**. Żeby dodać go później, kliknij **⋯** na koncie i wybierz **Dodaj model**. **Domyślny** jest pierwszym wierszem.
+- Ollama i LM Studio potrzebują nazwy. Dla nich model Domyślny pyta serwer, który model działa (`/api/ps` w Ollama, załadowany model w LM Studio), i wysyła jego nazwę. Jeśli w Ollama nie działa żaden model, odpowiedź zatrzymuje się z komunikatem "Ollama nie ma uruchomionego modelu": uruchom go przez `ollama run <model>` albo dodaj model z nazwą. Jeśli Ollama pod swoim zwykłym adresem (port 11434) nie odpowiada na to pytanie, odpowiedź zatrzymuje się z komunikatem "Ollama nie podała, który model działa", zamiast wysyłać żądanie bez nazwy.
+- Nowe konto serwera na twoim komputerze lub w twojej sieci może zaczynać z modelem **Domyślny**, zależnie od serwera. Jeśli twoje go nie ma albo chcesz dodać go później, kliknij **⋯** na koncie i wybierz **Dodaj model**. **Domyślny** jest pierwszym wierszem.
 - Używaj modelu **Domyślny** tak jak każdego innego: ustaw go jako **Main** w sekcji **Model Main** albo wybierz go w **Model dla tego czatu**.
 - Kliknij **Domyślny**, żeby nadać mu własne ustawienia, takie jak parametry i preset promptu, tak samo jak modelowi z nazwą.
 
@@ -40,15 +40,17 @@ Serwer lokalny lub samodzielnie hostowany może odpowiadać modelem, który ma z
 
 Port to numerowany kanał, z którego serwer korzysta na twoim komputerze. `localhost` oznacza ten sam komputer, więc te adresy działają w podanej postaci, gdy Marinara i serwer działają na jednym komputerze (poza kontenerem Docker, zobacz [Marinara w kontenerze Docker](#marinara-in-docker)).
 
-| Serwer | Adres |
-| --- | --- |
-| Ollama | `http://localhost:11434/v1` |
-| LM Studio | `http://localhost:1234/v1` |
-| KoboldCpp | `http://localhost:5001/v1` |
-| llama.cpp | `http://localhost:8080/v1` |
-| TabbyAPI | `http://localhost:5000/v1` |
-| vLLM | `http://localhost:8000/v1` |
-| text-generation-webui | `http://localhost:5000/v1` |
+| Serwer | Adres | Uwagi |
+| --- | --- | --- |
+| Ollama | `http://localhost:11434/v1` | |
+| LM Studio | `http://localhost:1234/v1` | |
+| KoboldCpp | `http://localhost:5001/v1` | |
+| llama.cpp | `http://localhost:8080/v1` | |
+| TabbyAPI | `http://localhost:5000/v1` | Wymaga klucza z `api_tokens.yml`, chyba że wyłączysz jego sprawdzanie. |
+| vLLM | `http://localhost:8000/v1` | Klucz jest potrzebny tylko przy uruchomieniu z `--api-key`. |
+| text-generation-webui | `http://localhost:5000/v1` | Znany też jako oobabooga. Uruchom go z `--api`. |
+
+Każdy z wymienionych serwerów ma własny kafelek w sekcji **Samodzielnie hostowane**, który wpisuje ten adres. TabbyAPI i text-generation-webui używają tego samego portu 5000, więc uruchamiaj na nim tylko jeden z nich albo zmień port w jednym z nich i w polu **Adres serwera**.
 
 Nazwy zakończone `.local` (na przykład `http://gpu-box.local:11434/v1`) działają bez żadnego ustawienia, tak jak `localhost`.
 
@@ -112,11 +114,12 @@ Marinara wysyła każde żądanie do endpointu uzupełniania czatu na serwerze (
 | **Temperatura**, **Top P**, **Maksymalna liczba tokenów wyjściowych** | `temperature`, `top_p`, `max_tokens` | Każdy serwer. |
 | **Częstotliwość**, **Obecność** | `frequency_penalty`, `presence_penalty` | Wysyłane, gdy wartość jest różna od 0. |
 | **Top K**, **Min P** | `top_k`, `min_p` | Wysyłane do własnych endpointów, gdy wartość jest różna od 0. |
+| **Rozwlekłość** | `verbosity` | Tylko gdy identyfikator modelu wskazuje model GPT-5 lub GPT-6. Inne modele nigdy nie dostają tego parametru. |
 | **Sekwencje zatrzymania** | `stop` | Jedna na wiersz w sekcji **Parametry zaawansowane**; wpisz `\n`, żeby oznaczyć nowy wiersz. |
 | **Samplery dla własnego serwera** | zobacz poniżej | Każdy jest wyłączony, dopóki nie włączysz jego przełącznika. |
 | **Własne parametry** | dowolny | Surowy JSON do wszystkiego innego. |
 
-**Samplery dla własnego serwera** znajdują się w sekcji **Parametry zaawansowane** (czatu lub sekcji **Domyślne ustawienia czatu** modelu) dla własnego serwera na twoim komputerze, w twojej sieci lub w internecie (wynajęta karta GPU albo tunel). Znane usługi internetowe, takie jak OpenRouter, DeepSeek czy Chutes, nie pokazują tej sekcji. Znajdziesz tam **Kara za powtórzenia** (`repetition_penalty`), **Zakres kary za powtórzenia** (`repetition_penalty_range`), **Mnożnik DRY**, **Podstawa DRY**, **Dozwolona długość DRY** (`dry_multiplier`, `dry_base`, `dry_allowed_length`), **Próg XTC** i **Prawdopodobieństwo XTC** (`xtc_threshold`, `xtc_probability`), **Typical P** (`typical_p`), **Tryb Mirostat**, **Tau Mirostat** i **Eta Mirostat** (`mirostat`, `mirostat_tau`, `mirostat_eta`) oraz **Współczynnik wygładzania** (`smoothing_factor`). Serwer ignoruje klucze, których nie zna, a niektóre samplery mają różne nazwy na różnych serwerach: llama.cpp przyjmuje `repeat_penalty` i `repeat_last_n`, KoboldCpp `rep_pen` i `rep_pen_range`, a TabbyAPI i text-generation-webui `mirostat_mode`. Wpisz te nazwy w polu **Własne parametry**:
+**Samplery dla własnego serwera** znajdują się w sekcji **Parametry zaawansowane** (czatu lub sekcji **Domyślne parametry czatu** modelu) dla własnego serwera na twoim komputerze, w twojej sieci lub w internecie (wynajęta karta GPU albo tunel). Znane usługi internetowe, takie jak OpenRouter, DeepSeek czy Chutes, nie pokazują tej sekcji. Znajdziesz tam **Kara za powtórzenia** (`repetition_penalty`), **Zakres kary za powtórzenia** (`repetition_penalty_range`), **Mnożnik DRY**, **Podstawa DRY**, **Dozwolona długość DRY** (`dry_multiplier`, `dry_base`, `dry_allowed_length`), **Próg XTC** i **Prawdopodobieństwo XTC** (`xtc_threshold`, `xtc_probability`), **Typical P** (`typical_p`), **Tryb Mirostat**, **Tau Mirostat** i **Eta Mirostat** (`mirostat`, `mirostat_tau`, `mirostat_eta`) oraz **Współczynnik wygładzania** (`smoothing_factor`). Serwer ignoruje klucze, których nie zna, a niektóre samplery mają różne nazwy na różnych serwerach: llama.cpp przyjmuje `repeat_penalty` i `repeat_last_n`, KoboldCpp `rep_pen` i `rep_pen_range`, a TabbyAPI i text-generation-webui `mirostat_mode`. Wpisz te nazwy w polu **Własne parametry**:
 
 ```json
 { "repeat_penalty": 1.1, "repeat_last_n": 256 }
@@ -155,8 +158,11 @@ Marinara dopasowuje rozmiar promptu do ustawienia **Maksymalne okno kontekstu** 
 | text-generation-webui | `/v1/internal/model/info` (`truncation_length`) |
 | Ollama | `/api/ps` dla działającego modelu, a w przeciwnym razie `num_ctx` ustawione w pliku Modelfile modelu |
 | LM Studio | `/api/v0/models`, dla załadowanego modelu |
+| vLLM lub inny serwer | `/v1/models` (`max_model_len` lub `context_length`), gdy żaden z powyższych nie odpowiedział |
 
-Gdy serwer nic nie zgłasza, dla modelu przyjmowane jest 32K (32 768 tokenów). Strona Połączenia pokazuje "Kontekst: 32K (przyjęta wartość)", a edytor modelu informuje o tym pod **Maksymalne okno kontekstu**. Modele zapisane przed tą zmianą zachowują dotychczasowe 128K (też pokazywane jako przyjęta wartość, bo Marinara nie potrafi odróżnić jej od wpisanej przez ciebie), a wartość ustawiona samodzielnie nigdy nie jest zmieniana. Ustaw ją zgodnie z rzeczywistym kontekstem serwera. Serwer z mniejszym kontekstem sam przycina prompt, często od początku, więc karta postaci i instrukcje mogą zniknąć bez żadnego błędu.
+Jeśli wpiszesz wartość w **Maksymalne okno kontekstu**, aplikacja nigdy jej nie zmieni, a wiersz pod polem informuje "Wartość ustawiona przez ciebie". Przy wartości podanej przez serwer widnieje "Wartość podana przez twój serwer przy otwarciu aplikacji", a wartość z listy modeli też ma odpowiedni opis.
+
+Gdy serwer nic nie zgłasza, dla modelu przyjmowane jest 32K (32 768 tokenów). Strona Połączenia pokazuje "Kontekst: 32K (przyjęta wartość)", a edytor modelu informuje o tym pod **Maksymalne okno kontekstu**. Modele zapisane przed tą zmianą zachowują dotychczasowe 128K (też pokazywane jako przyjęta wartość, bo Marinara nie potrafi odróżnić jej od wpisanej przez ciebie). Ustaw ją zgodnie z rzeczywistym kontekstem serwera. Serwer z mniejszym kontekstem sam przycina prompt, często od początku, więc karta postaci i instrukcje mogą zniknąć bez żadnego błędu.
 
 Professor Mari wysyła około 15 000 tokenów (swoje instrukcje i narzędzia) przed twoim pytaniem, więc potrzebuje modelu z kontekstem co najmniej 16K, a 32K zostawia miejsce na jej odpowiedzi.
 

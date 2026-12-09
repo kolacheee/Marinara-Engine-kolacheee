@@ -80,7 +80,7 @@ Os chats de Roleplay e de Game Mode podem criar vídeos de cena pela galeria. Ab
 - **First frame**: segue a configuração **First frame** do Illustrator. Pode ser uma nova imagem do Illustrator da resposta mais recente (desenhada primeiro e depois animada), o avatar ou sprite do personagem, ou nenhuma imagem. Sem nenhuma escolhida, o clipe é criado só a partir da história.
 - **Avatar**: o clipe parte de quem a sua descrição mencionar primeiro, incluindo a sua persona. Basta uma parte do nome que ninguém mais compartilhe, com inicial maiúscula ("Lena" para "Dr. Lena Kowalski"). Sem ninguém mencionado, ele parte do personagem do chat.
 - **Revisão**: com **Expose media prompts before sending** (mostrar os prompts de mídia antes de enviar) ativado, você pode revisar e editar o prompt do clipe antes.
-- **Contexto**: a IA lê a mesma quantidade de mensagens recentes que o Illustrator lê para uma imagem (o **Context Size** do Illustrator, em **Agent Budget**, na tela de configuração dele).
+- **Contexto**: a IA lê a mesma quantidade de mensagens recentes que o Illustrator lê para uma imagem (o **Histórico do chat** do Illustrator, em **Agent Budget**, na tela de configuração dele).
 - **Sem imagem**: quando o clipe parte de nenhuma imagem ou de um avatar, a IA descreve a própria cena. As instruções dela são o **Roleplay Clip Director**, em **Configurações → Mídia → Substituições de prompt**.
 
 O clipe pronto toca no próprio chat, abaixo da resposta mais recente, mesmo quando a imagem veio de uma resposta anterior. Os clipes não abrem sozinhos em uma janela flutuante. Para deixar um flutuando, use **Pin video to chat** (fixar o vídeo no chat) em **Videos**. Para tirar um clipe de uma mensagem, use o botão **X** dele. O clipe continua na galeria.
@@ -156,33 +156,33 @@ O Game Mode tem um segundo lugar para criar um vídeo de cena, o **Game Assets**
 
 ## Escolha um modelo de vídeo para um chat
 
-Cada chat escolhe o próprio modelo de vídeo em **Configurações do chat → Agents → Scene Videos** (configurações do chat → agentes → vídeos de cena).
+Cada chat escolhe o próprio modelo de vídeo em **Configurações do chat → Agentes → Vídeos de cena**.
 
-- O **Roleplay** mostra um cartão **Scene Videos** ("Generate manual MP4 scene videos from gallery images"). Ele tem um controle só, a lista de modelos de vídeo.
-- O **Game Mode** mostra um cartão **Scene Videos** ("Generate MP4 scene videos from game illustrations") com mais controles. A lista de modelos de vídeo escolhe o modelo. **Game Video Prompt** é o modelo de prompt que decide como a imagem se anima. O padrão embutido é **Cinematic Scene Video**. **Edit Video Prompt Presets** (editar os presets de prompt de vídeo) adiciona e edita as suas próprias cópias para este chat.
+- O **Roleplay** mostra um cartão **Vídeos de cena** ("Generate manual MP4 scene videos from gallery images"). Ele tem um controle só, a lista de modelos de vídeo.
+- O **Game Mode** mostra um cartão **Vídeos de cena** ("Generate MP4 scene videos from game illustrations") com mais controles. A lista de modelos de vídeo escolhe o modelo. **Prompt de vídeo do Game** é o modelo de prompt que decide como a imagem se anima. O padrão embutido é **Cinematic Scene Video**. **Edit Video Prompt Presets** (editar os presets de prompt de vídeo) adiciona e edita as suas próprias cópias para este chat.
 
-**Game Video Prompt** controla os vídeos manuais da galeria e do Game Assets no Game Mode. As animações da galeria no Roleplay usam o **Roleplay Gallery Animation Director**. O agente Storyboard tem o próprio **Storyboard Video Prompt** padrão. Cada chat pode substituí-lo em **Configurações do chat → Agents → Storyboards**. Redefinir volta ao padrão do agente Storyboard.
+**Prompt de vídeo do Game** controla os vídeos manuais da galeria e do Game Assets no Game Mode. As animações da galeria no Roleplay usam o **Roleplay Gallery Animation Director**. O agente Storyboard tem o próprio **Prompt de vídeo do storyboard** padrão. Cada chat pode substituí-lo em **Configurações do chat → Agents → Storyboards**. Redefinir volta ao padrão do agente Storyboard.
 
 Ao criar um chat de Game Mode, o assistente de configuração tem um seletor de modelo de vídeo na etapa **Features** (recursos), depois que você ativa a geração visual.
 
 ## Configurações de geração de vídeo
 
-Alguns padrões de vídeo valem para o aplicativo inteiro. Abra **Configurações → Mídia** e encontre **Video Generation** ("Set default clip lengths and edit reusable video prompts for Game, Gallery, and Calls").
+Alguns padrões de vídeo valem para o aplicativo inteiro. Abra **Configurações → Mídia** e encontre **Geração de vídeos** ("Set default clip lengths and edit reusable video prompts for Game, Gallery, and Calls").
 
 - **Scene video fallback length** (duração de reserva do vídeo de cena): usada só quando o modelo de vídeo selecionado não tem duração própria. O padrão é 10 segundos. A faixa vai de 1 a 60.
-- **Video Generation Prompt Overrides**: edita os modelos reaproveitáveis de prompt de vídeo. **Roleplay Gallery Animation Director** define as instruções enviadas ao Prompt Model antes de um clipe da galeria no Roleplay. A variável `${durationSeconds}` dele vira a duração do clipe.
+- **Substituições de prompt de geração de vídeos**: edita os modelos reaproveitáveis de prompt de vídeo. **Roleplay Gallery Animation Director** define as instruções enviadas ao Modelo de prompt antes de um clipe da galeria no Roleplay. A variável `${durationSeconds}` dele vira a duração do clipe.
 - **Videos per reply** (vídeos por resposta): quantas mensagens de vídeo os personagens de Conversation podem enviar em uma resposta e quantos clipes o Illustrator acrescenta a uma resposta de Roleplay. O padrão é 3. A faixa vai de 1 a 10. Cada personagem de Conversation envia no máximo um. A opção existe para chats em grupo e para quando você pede vários vídeos de uma vez. Aumente para deixar mais personagens enviarem um clipe. Diminua para economizar requisições. Os clipes acima do limite são ignorados. `/video` e o botão **Video** da galeria não entram nessa contagem.
 - **Animated expression length** pertence aos sprites animados de retrato. Veja [Expressões animadas](animated-expressions.md).
 
 ## Storyboards
 
-O agente Storyboard, que você baixa à parte, monta imagens de quadro-chave em ordem e clipes no Roleplay e no Game Mode. Com as animações ativadas, Marinara anima cada quadro-chave bem-sucedido com o modelo de vídeo selecionado e o **Storyboard Video Prompt** do agente. Veja o [Guia do agente Storyboard](../game/storyboard.md).
+O agente Storyboard, que você baixa à parte, monta imagens de quadro-chave em ordem e clipes no Roleplay e no Game Mode. Com as animações ativadas, Marinara anima cada quadro-chave bem-sucedido com o modelo de vídeo selecionado e o **Prompt de vídeo do storyboard** do agente. Veja o [Guia do agente Storyboard](../game/storyboard.md).
 
 ## Solução de problemas
 
 ### "Choose a Video Generation connection"
 
-O seu chat não tem modelo de vídeo. Abra **Configurações do chat → Agents → Scene Videos** e escolha um. Se a lista estiver vazia, adicione um em **Connections**.
+O seu chat não tem modelo de vídeo. Abra **Configurações do chat → Agentes → Vídeos de cena** e escolha um. Se a lista estiver vazia, adicione um em **Connections**.
 
 ### "Add or generate a gallery image before generating a scene video"
 

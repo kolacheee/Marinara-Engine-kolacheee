@@ -59,12 +59,12 @@ Otwórz **Ustawienia czatu → Agenci → Scenorysy**.
 | **Automatyczne animacje scenorysu** | Wynika z ustawienia Automatic generation | Klipy MP4 do każdej klatki kluczowej. |
 | **Klatki kluczowe na turę** | 3, zakres 1-200 | Docelowa liczba klatek. Krótkie tury mogą dać ich mniej. |
 | **Długość klipu animacji** | 5 sekund, zakres 1-15 | Żądana długość każdego klipu. Usługa może ją przyciąć. |
-| **Viewer Display** | Floating | Przeciągany podgląd albo pełne tło gry. |
+| **Wyświetlanie podglądu** | Floating | Przeciągany podgląd albo pełne tło gry. |
 | **Illustration Planner** | Still Keyframes | Planuje gotowe ilustracje nieruchome. |
 | **Animation Planner** | Comic Page Animation | Planuje pierwsze klatki gotowe do animacji oraz wskazówki ruchu. |
 | **Użyj szablonu scenorysu** | On | Stosuje wybrany końcowy formater ilustracji. |
-| **Storyboard Illustration Prompt** | Game Scene Illustration | Formatuje zaplanowaną klatkę pod usługę obrazów. |
-| **Storyboard Video Prompt** | Cinematic Scene Video | Formatuje pierwszą klatkę i plan ruchu pod usługę wideo. |
+| **Prompt ilustracji Storyboard** | Game Scene Illustration | Formatuje zaplanowaną klatkę pod usługę obrazów. |
+| **Prompt filmu Storyboard** | Cinematic Scene Video | Formatuje pierwszą klatkę i plan ruchu pod usługę wideo. |
 
 Pakiet dostarcza też planery NovelAI, komiksowe, mangowe, anime oraz nastawione na LTX. Sam wybór planera animacji nie włącza generowania wideo. Nadal potrzebne są opcja **Automatyczne animacje scenorysu** i konto wideo.
 
@@ -77,9 +77,9 @@ Tryb Game Mode ma osobne planery dla obrazów nieruchomych i animacji.
 ```text
 completed GM narration
   -> still or animation planner
-  -> Storyboard Illustration Prompt
+  -> Storyboard illustration prompt
   -> image account
-  -> optional Storyboard Video Prompt
+  -> optional Storyboard video prompt
   -> video account
 ```
 
@@ -102,7 +102,7 @@ Każdy przepis łączy łańcuch agenta Storyboard z pozostałymi ustawieniami g
 
 #### Google Comic Storyboards
 
-Łańcuch: **Illustration Planner** Still Keyframes, **Animation Planner** Comic Page Animation, **Storyboard Illustration Prompt** Game Scene Illustration, **Storyboard Video Prompt** Comic Page Video, **Użyj szablonu scenorysu** On.
+Łańcuch: **Illustration Planner** Still Keyframes, **Animation Planner** Comic Page Animation, **Prompt ilustracji Storyboard** Game Scene Illustration, **Prompt filmu Storyboard** Comic Page Video, **Użyj szablonu scenorysu** On.
 
 Lista kontrolna gry:
 
@@ -117,7 +117,7 @@ Powstają wtedy zwykłe storyboardy z obrazów nieruchomych. Zapisany łańcuch 
 
 #### NovelAI Direct Tags
 
-Łańcuch: **Illustration Planner** NovelAI Keyframes. W polu **Storyboard Illustration Prompt** utwórz własną opcję, której prompt zawiera wyłącznie poniższy tekst. Ustaw **Użyj szablonu scenorysu** na On. Ustawienia Animation Planner i Video Prompt zostaw bez zmian.
+Łańcuch: **Illustration Planner** NovelAI Keyframes. W polu **Prompt ilustracji Storyboard** utwórz własną opcję, której prompt zawiera wyłącznie poniższy tekst. Ustaw **Użyj szablonu scenorysu** na On. Ustawienia Animation Planner i Video Prompt zostaw bez zmian.
 
 ```text
 ${scenePrompt}
@@ -125,10 +125,10 @@ ${scenePrompt}
 
 Lista kontrolna gry:
 
-- **Styl obrazów**: Danbooru; usuń opisowy tekst z pola **Style text** w profilu Danbooru
+- **Styl obrazów**: Danbooru. Pole **Tekst stylu** zawiera zdanie opisujące wygląd; wyczyść je, jeśli chcesz mieć w prompcie tylko tagi
 - **Użyj stylu graficznego kampanii**: Off
-- **Attach Card Appearance**: Off
-- **Send Avatar References**: Off
+- **Dołączaj wygląd z karty**: Off
+- **Wysyłaj referencje awatarów**: Off
 - **Używaj promptów postaci NovelAI**: Off
 - **Queue media generation requests**: On
 - Dostrój tagi pozytywne, negatywne i ilustracyjne według potrzeb
@@ -137,7 +137,7 @@ Szablon przepuszczający wysyła zwięzłe tagi NovelAI z planera i nie opakowuj
 
 #### Local Krea 2 + LTX 2.3
 
-Łańcuch: **Illustration Planner** Still Keyframes jako rozwiązanie zapasowe dla samych obrazów nieruchomych, **Animation Planner** LTX Simple Image-to-Video, **Storyboard Illustration Prompt** Storyboard First Frame, **Storyboard Video Prompt** Narration Passthrough, **Użyj szablonu scenorysu** On.
+Łańcuch: **Illustration Planner** Still Keyframes jako rozwiązanie zapasowe dla samych obrazów nieruchomych, **Animation Planner** LTX Simple Image-to-Video, **Prompt ilustracji Storyboard** Storyboard First Frame, **Prompt filmu Storyboard** Narration Passthrough, **Użyj szablonu scenorysu** On.
 
 Na karcie GPU z 8 GB pamięci VRAM zacznij od jednej klatki kluczowej w 480p. Gdy to zadziała, przechodź stopniowo do trzech klatek kluczowych i większych rozmiarów. Konto ComfyUI, symbole zastępcze i pełny test opisuje przewodnik [Storyboardy LTX 2.3 w Game Mode](ltx-2-3-storyboards.md).
 
@@ -175,7 +175,7 @@ Tryb Roleplay składa jedno żądanie do planera z czterech wybranych promptów:
 | **Animation addon** | Simple Storyboard Motion | Używany tylko w klipach. Dodaje jedną wykonalną akcję, zachowanie kamery, dialog i dźwięk ze źródła, tło dźwiękowe oraz zatrzymanie kadru na końcu. |
 | **Output contract** | Roleplay Keyframe JSON | Ustrukturyzowane pola klatek kluczowych, które zwraca planer. |
 
-Potem **Storyboard Illustration Prompt** formatuje każdą pierwszą klatkę pod usługę obrazów, a przy włączonych klipach **Storyboard Video Prompt** formatuje plan ruchu. Żeby je edytować, otwórz zwiniętą **Prompt library** (biblioteka promptów) w Stage 1. Przyciskiem **Add option** (dodanie opcji) dodasz własny prompt. Potem zmień jego nazwę, dopisz krótki opis i popraw treść. Wbudowane opcje da się przywrócić do wartości domyślnych. Edycja stylu wizualnego w trybie Roleplay nie zmienia planerów trybu Game Mode.
+Potem **Prompt ilustracji Storyboard** formatuje każdą pierwszą klatkę pod usługę obrazów, a przy włączonych klipach **Prompt filmu Storyboard** formatuje plan ruchu. Żeby je edytować, otwórz zwiniętą **Prompt library** (biblioteka promptów) w Stage 1. Przyciskiem **Add option** (dodanie opcji) dodasz własny prompt. Potem zmień jego nazwę, dopisz krótki opis i popraw treść. Wbudowane opcje da się przywrócić do wartości domyślnych. Edycja stylu wizualnego w trybie Roleplay nie zmienia planerów trybu Game Mode.
 
 ### Storyboard i Illustrator razem
 
@@ -196,7 +196,7 @@ Otwórz **Biblioteka → Agenci**, kliknij **Storyboard** i otwórz jego konfigu
 | **Viewer display** | Floating viewer | Domyślny podgląd w trybie Game Mode. W trybie Roleplay storyboardy zawsze wyświetlają się w czacie. |
 | **Default Roleplay episode interval** | 1, zakres 1-100 | Ilość nowego materiału z trybu Roleplay potrzebna między odcinkami automatycznymi. |
 | **Dołączaj wygląd z karty** | Włączone | Dodaje pasujący wygląd postaci do promptów obrazów. Karta lub persona, która używa opcji **Tagi obrazów**, dostarcza je zamiast prozy z pola **Wygląd**. |
-| **Send Avatar References** | On | Wysyła awatary dopasowanych postaci i person, gdy usługa obrazów przyjmuje referencje. |
+| **Wysyłaj referencje awatarów** | On | Wysyła awatary dopasowanych postaci i person, gdy usługa obrazów przyjmuje referencje. |
 | **Use the final image template** | On | Formatuje zaplanowaną klatkę, zanim trafi do usługi obrazów. W czacie gry to opcja **Użyj szablonu scenorysu**. |
 | **Use NovelAI character prompts** | On | Natywne prompty dla poszczególnych postaci, tylko na obsługiwanych oficjalnych kontach NovelAI V4 i V4.5. Inne usługi korzystają ze wspólnej ścieżki promptu. |
 
@@ -217,8 +217,8 @@ Jeśli planer zwraca już dokładnie taką składnię, jaką ma otrzymać usług
 Dla bardziej spójnych postaci:
 
 - Dbaj o to, żeby pola Appearance na kartach postaci były konkretne i aktualne.
-- Zostaw **Attach Card Appearance** włączone, chyba że planer sam powtarza potrzebne szczegóły.
-- Zostaw **Send Avatar References** włączone, gdy usługa przyjmuje referencje, a awatary odpowiadają zamierzonemu wyglądowi.
+- Zostaw **Dołączaj wygląd z karty** włączone, chyba że planer sam powtarza potrzebne szczegóły.
+- Zostaw **Wysyłaj referencje awatarów** włączone, gdy usługa przyjmuje referencje, a awatary odpowiadają zamierzonemu wyglądowi.
 - Wybieraj niewielką, wyraźnie widoczną obsadę w każdej klatce. Storyboard uwzględnia tylko dopasowane, widoczne postacie i persony, a nie wszystkich uczestników czatu.
 
 ## Koszty i wydajność

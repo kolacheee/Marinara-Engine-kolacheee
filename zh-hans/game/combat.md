@@ -1,6 +1,6 @@
 # Game Mode：战斗
 
-Game Mode(游戏模式) 的战斗分两种：**Turn-Based**(回合制) 菜单战斗和 **Tactical**(网格战斗)。在 **新建游戏** 设置页的 **世界** 下，用 **战斗** 在两者之间选择。之后想改，打开 **Chat settings**(聊天设置)，展开 **Combat Style**(战斗风格)，选择一个 **Battle system**(战斗系统)。自行结算战斗的规则集可能会限制可选项。游戏主持人（GM，也就是主持游戏的 AI）设定遭遇并叙述结果。Marinara 用固定的掷骰计算结算战斗行动，所以谁命中永远不由 AI 决定。
+Game Mode(游戏模式) 的战斗分两种：**Turn-Based**(回合制) 菜单战斗和 **Tactical**(网格战斗)。在 **新建游戏** 设置页的 **世界** 下，用 **战斗** 在两者之间选择。之后想改，打开 **Chat settings**(聊天设置)，展开 **Combat style**(战斗风格)，选择一个 **Battle system**(战斗系统)。自行结算战斗的规则集可能会限制可选项。游戏主持人（GM，也就是主持游戏的 AI）设定遭遇并叙述结果。Marinara 用固定的掷骰计算结算战斗行动，所以谁命中永远不由 AI 决定。
 
 ## 发起遭遇战
 
@@ -208,7 +208,7 @@ Tactical 战斗的回合有两种进行方式：
 - **One at a time, by initiative**(按先攻逐个行动)：每个单位在掷出的顺序里都有一个位置，只有轮到的那个单位可以行动。棋盘上会显示行动顺序。
 - **Your whole party, then the enemies**(先是你的整支队伍，再轮到敌人)：每个队伍单位都可以行动，然后进行敌方阶段。VN 游戏使用这种方式。
 
-要修改它，打开 **Chat settings**，展开 **Combat Style**，选择一个 **Turn order**。只要 **Battle system** 是 Tactical，这一项就会出现，除非游戏的规则集自行结算战斗。修改从下一场战斗开始生效。正在进行的战斗保持原来的顺序。
+要修改它，打开 **Chat settings**，展开 **Combat style**，选择一个 **Turn order**。只要 **Battle system** 是 Tactical，这一项就会出现，除非游戏的规则集自行结算战斗。修改从下一场战斗开始生效。正在进行的战斗保持原来的顺序。
 
 ### 视线、掩护和高度
 

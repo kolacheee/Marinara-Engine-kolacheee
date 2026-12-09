@@ -6,25 +6,43 @@ Os valores vêm dos agentes de tracker. Um agente é um ajudante que roda junto 
 
 ## Ativar o HUD
 
-1. Abra **Configurações do chat** (no canto superior direito).
-2. Vá até **Agents** (agentes) e ative **Ativar agentes**.
-3. Adicione os agentes pelas listas abaixo do botão liga/desliga. Para um HUD básico, adicione primeiro **World State**. Adicione **Persona Stats**, **Character Tracker** ou **Quest Tracker** para ter mais.
-4. Envie uma mensagem.
+Os agentes de tracker são baixáveis, então uma instalação nova ainda não tem nenhum.
 
-Depois da resposta, o tracker aparece. No celular, você vê o botão **World State**. No computador, você vê o **Tracker Panel** ou a janela **Trackers** (veja abaixo). A tabela de widgets mostra qual agente alimenta cada widget.
+O jeito mais rápido é **Adicionar um HUD básico**. A opção fica no Painel de trackers vazio e em **Configurações do chat → Agentes**, abaixo de **Ativar agentes**. Ela ativa **World State** e **Character Tracker** para o chat: o local, a hora, o clima e quem está presente. Se eles ainda não estiverem instalados, Marinara pergunta antes de baixá-los. O HUD é preenchido depois da próxima resposta.
 
-Se não funcionou: sem nenhum agente de tracker ativado, o HUD não mostra widgets. Confira se **Ativar agentes** está ativado.
+Para escolher os agentes por conta própria:
+
+1. Baixe os agentes uma vez: abra **Biblioteca → Agentes**, encontre **World State** (e qualquer um entre **Persona Stats**, **Character Tracker** ou **Quest Tracker** que você queira) e instale-o. Em Configurações do chat, o botão **Agent Organizer** em **Agentes** abre o mesmo lugar.
+2. Abra **Configurações do chat** (no canto superior direito).
+3. Vá até **Agentes** e ative **Ativar agentes**. Na visualização **Acesso rápido**, o botão liga/desliga **Agentes** faz o mesmo.
+4. Adicione os agentes pelas listas abaixo do botão liga/desliga. Para um HUD básico, adicione primeiro **World State**.
+5. Envie uma mensagem.
+
+Depois da resposta, o tracker aparece: no **Painel de trackers** ou na janela **Trackers** (veja abaixo). A tabela de widgets mostra qual agente alimenta cada widget.
+
+Para encontrar os botões liga/desliga depois, digite "tracker" em **Buscar uma configuração** no topo de Configurações do chat, ou pressione **Ctrl+K** (**⌘K** no Mac) em qualquer lugar.
+
+Se não funcionou: sem nenhum agente de tracker ativado, o Painel de trackers diz "Nenhum tracker neste chat ainda.". O botão **Configurar trackers** abre **Configurações do chat** em **Agentes**. Confira se **Ativar agentes** está ativado e se pelo menos um agente de tracker foi adicionado.
 
 ## Onde o HUD aparece
 
-No celular, os trackers são os botões móveis **World State** e **Player & Tracker**. Toque em um deles para abrir o painel e em **X** para fechá-lo. Assim que World State tem detalhes, o botão dele mostra um pequeno banner com o local, o dia, a hora, o clima e a temperatura. Arraste os botões para qualquer lugar. O seu chat lembra onde você os deixou. Eles seguem o **Chat widget style** (estilo dos widgets do chat) escolhido em **Configurações → Aparência → Botões e janelas do chat**.
+O botão liga/desliga **Painel de trackers** decide onde os trackers aparecem. Ele fica em três lugares de **Configurações do chat**, e os três são o mesmo botão liga/desliga:
 
-No computador, os mesmos trackers aparecem em um de dois lugares:
+- o botão do dado na barra de título de Configurações do chat (encaixada ou flutuante),
+- o botão liga/desliga **Painel de trackers** na visualização **Acesso rápido**, ao lado de **Agentes** e **Traduzir**,
+- a linha **Painel de trackers** no topo de **Agentes → Controle dos trackers**.
 
-- O **Tracker Panel** (painel de trackers): um painel lateral ao lado das suas mensagens. Ele vem ativado por padrão. O botão do dado na barra de título de **Configurações do chat** o liga e desliga.
-- A janela **Trackers**: uma janela móvel que reúne os trackers quando o Tracker Panel está desligado.
+Com o Painel de trackers ativado:
 
-Você usa só um dos dois de cada vez. Veja [O Tracker Panel](#the-tracker-panel) e [A janela Trackers](#the-trackers-window).
+- No computador (e no iPad na horizontal), ele é um painel lateral ao lado das suas mensagens. Veja [O Painel de trackers](#the-tracker-panel).
+- No celular ou no tablet na vertical, uma faixa fina de cena abaixo da barra superior mostra onde e quando a cena acontece e quem está presente. Toque nela para abrir o Painel de trackers como um painel sobreposto. Ele cobre o chat como uma caixa de diálogo: arraste a alça para cima para ocupar a tela inteira e toque fora dele, pressione **Esc** ou toque em **X** para fechá-lo.
+
+Com o Painel de trackers desativado:
+
+- No computador, os trackers ficam na janela móvel **Trackers**. Veja [A janela Trackers](#the-trackers-window).
+- No celular, os trackers são os botões móveis **World State** e **Jogador e tracker**. Toque em um deles para abrir o painel e em **X** para fechá-lo. Assim que World State tem detalhes, o botão dele mostra um pequeno banner com o local, o dia, a hora, o clima e a temperatura. Arraste os botões para qualquer lugar. O seu chat lembra onde você os deixou. Eles seguem o **Estilo dos widgets do chat** escolhido em **Configurações → Aparência → Botões e janelas do chat**.
+
+Um valor que nenhum tracker preencheu ainda aparece como **Ainda não definido**. Clique nele para digitar um valor por conta própria.
 
 ## Os widgets do HUD
 
@@ -40,7 +58,7 @@ Você usa só um dos dois de cada vez. Veja [O Tracker Panel](#the-tracker-panel
 
 O widget **Inventory** vem do agente **Persona Stats**, então ative esse agente para ter os dois. O **Inventory Tracker** é separado. Ele mantém as entradas em três grupos, **Currencies**, **Equipped** e **Inventory**, e nunca lista o equipamento em uso duas vezes.
 
-Cada entrada é uma pequena pílula. A quantidade só aparece, como `×4`, quando é maior que um. Para mudar uma quantidade que é um, ative o modo de adição ou o modo de bloqueio: os dois mostram o controle de quantidade em todas as entradas. O modo de adição é **Adicionar**, em **Editar trackers**, no cabeçalho do Tracker Panel. O [modo de bloqueio](#lock-mode) é explicado abaixo.
+Cada entrada é uma pequena pílula. A quantidade só aparece, como `×4`, quando é maior que um. Para mudar uma quantidade que é um, ative o modo de adição ou o modo de bloqueio: os dois mostram o controle de quantidade em todas as entradas. O modo de adição é **Adicionar**, em **Editar trackers**, no cabeçalho do Painel de trackers, ou **Editar trackers** (o lápis) no Inventário da janela Trackers. O [modo de bloqueio](#lock-mode) é explicado abaixo.
 
 **Present Characters** mostra até três emojis de personagem, mais uma contagem "+N". **Inventory** e **Custom Tracker** mostram as entradas uma de cada vez.
 
@@ -48,7 +66,7 @@ Cada entrada é uma pequena pílula. A quantidade só aparece, como `×4`, quand
 
 Todos os campos são editáveis, então você pode corrigir um valor que a IA errou. A sua edição é salva na hora. A próxima resposta parte do valor que você corrigiu, inclusive quando você regenera ou dá swipe na resposta corrigida.
 
-1. Abra o tracker: toque no botão dele no celular, ou abra a seção dele no Tracker Panel ou na janela Trackers no computador.
+1. Abra o tracker: toque no botão dele no celular, ou abra a seção dele no Painel de trackers ou na janela Trackers no computador.
 2. Clique no valor e digite o novo.
 
 - **World State**: **Location**, **Date**, **Time**, **Weather**, **Temperature** e os campos de mundo personalizados.
@@ -79,7 +97,7 @@ Quando alguém que o tracker mantinha como personagem secundário ganha um card 
 
 Para atualizar um tracker agora em vez de esperar a próxima mensagem, clique no botão de seta circular dentro dele. Ele executa de novo só aquele tracker no turno mais recente. A dica traz o nome do tracker, por exemplo **Re-run world state tracker only**.
 
-Para que um tracker rode só quando você pedir, abra **Configurações do chat → Agents → Trackers Control** e ative o tracker em **Individual tracker schedule** (programação individual dos trackers). Um tracker manual não roda depois de cada resposta. Um chat que estava com a antiga opção **Manual Trackers** ativada mostra ali todos os trackers ativados.
+Para que um tracker rode só quando você pedir, abra **Configurações do chat → Agents → Controle dos trackers** e ative o tracker em **Individual tracker schedule** (programação individual dos trackers). Um tracker manual não roda depois de cada resposta. Um chat que estava com a antiga opção **Manual Trackers** ativada mostra ali todos os trackers ativados.
 
 Enquanto pelo menos um tracker for manual, aparece um botão de atualizar: na fileira do HUD no celular e ao lado do título da janela Trackers no computador. Clique nele para executar os trackers manuais no turno atual.
 
@@ -91,31 +109,33 @@ Enquanto pelo menos um tracker for manual, aparece um botão de atualizar: na fi
 
 ## A janela Trackers
 
-No computador, os trackers usam a janela **Trackers** quando o Tracker Panel está desligado. Se houver espaço ao lado das suas mensagens, ela abre à esquerda. Caso contrário, começa como um pequeno botão **Trackers** no canto superior esquerdo do chat. Clique no botão para abri-la. Um chat com layout salvo mantém a sua disposição.
+No computador, os trackers usam a janela **Trackers** quando o Painel de trackers está desligado. Se houver espaço ao lado das suas mensagens, ela abre à esquerda. Caso contrário, começa como um pequeno botão **Trackers** no canto superior esquerdo do chat. Clique no botão para abri-la. Um chat com layout salvo mantém a sua disposição.
 
-Mova a janela pela barra de título e redimensione-a pelas bordas. Os botões no canto superior direito são:
+Mova a janela pela barra de título e redimensione-a pelas bordas. A barra de título tem **⋯** e **Fechar**. **⋯** abre um menu com:
 
-- **Pin** (fixar): mantém a janela aberta quando você clica fora. Ela começa fixada.
-- **Lock** (travar): impede que ela seja movida ou redimensionada e prende o botão dela no lugar. O botão continua abrindo a janela.
-- **Close** (fechar): reduz a janela ao botão móvel **Trackers**.
+- **Fixar a janela**: mantém a janela aberta quando você clica fora. Ela começa fixada.
+- **Travar a janela**: impede que ela seja movida ou redimensionada e prende o botão dela no lugar. O botão continua abrindo a janela.
+- **Encaixar à esquerda** e **Encaixar à direita**: veja [Encaixar janelas ao lado do chat](../chats/chat-settings.md#docking-windows-beside-the-chat).
+
+**Fechar** reduz a janela ao botão móvel **Trackers**.
 
 **Redefinir visualização**, em Configurações do chat, limpa a disposição salva e escolhe a janela ou o botão inicial de acordo com o espaço.
 
-Cada tracker tem uma seção recolhível. Clique no cabeçalho dela para recolhê-la até uma pequena prévia, e clique de novo para abri-la. Marinara lembra quais você recolheu.
+Cada tracker tem uma seção recolhível. Clique no cabeçalho dela para recolhê-la até uma pequena prévia, e clique de novo para abri-la. Marinara lembra quais você recolheu. O cabeçalho da seção traz o nome do tracker e os botões próprios dele: executar de novo, travar e, para **Personagens presentes** e **Inventory Tracker**, **Editar trackers** (o lápis). Na janela própria de um tracker no computador ou no iPad na horizontal, eles são linhas no menu **⋯**, cada uma com seu nome. **Editar trackers** mostra os botões de adicionar e remover e, no Inventário, os campos **Descrição** e **Local** de cada entrada; clique em **Concluir** para ocultá-los de novo.
 
-Para dar a um tracker uma janela própria, clique no botão de destacar ao lado da seta dele, ou arraste o título dele para fora da janela Trackers. A nova janela começa sem fixação. Fixe-a para mantê-la aberta. O **X** a reduz a um pequeno botão com o ícone do tracker. Já **World State** vira um banner, com o mesmo local, data, hora, clima e temperatura do celular, para que você possa arrastá-lo para qualquer lugar, como o centro do topo do chat. Passe o mouse sobre um ícone do banner para ver seu valor. Para devolvê-lo, clique em **Put back in Trackers** (a seta curva à esquerda do **X**) ou arraste-o sobre a janela Trackers. Cada chat lembra quais trackers estão fora e onde.
+Para dar a um tracker uma janela própria, clique no botão de destacar ao lado da seta dele, ou arraste o título dele para fora da janela Trackers. A nova janela começa sem fixação. Fixe-a para mantê-la aberta. O menu **⋯** contém os botões do tracker (inclusive o [modo de bloqueio](#lock-mode)), **Abrir no Editor de estado**, **Colocar de volta em Trackers**, as opções de encaixe, **Fixar a janela** e **Travar a janela**. O **X** a reduz a um pequeno botão com o ícone do tracker. Já **World State** vira um banner, com o mesmo local, data, hora, clima e temperatura do celular, para que você possa arrastá-lo para qualquer lugar, como o centro do topo do chat. Passe o mouse sobre um ícone do banner para ver seu valor. Para devolvê-lo, clique em **⋯** e depois em **Colocar de volta em Trackers**, ou arraste-o sobre a janela Trackers. A janela própria de um tracker tem a altura dele e cresce ou encolhe com ele, até você redimensionar a janela manualmente. Quanto mais larga a janela do tracker ou a coluna encaixada, maiores o texto e os ícones. Cada chat lembra quais trackers estão fora e onde. Quando todos os trackers estão fora, a janela Trackers informa isso.
 
 <a id="the-tracker-panel"></a>
 
-## O Tracker Panel
+## O Painel de trackers
 
-O **Tracker Panel** é um painel lateral maior, com os mesmos dados. Ele também mostra os retratos e os pensamentos dos personagens.
+O **Painel de trackers** é um painel lateral maior, com os mesmos dados. Ele também mostra os retratos e os pensamentos dos personagens.
 
 1. Abra **Configurações do chat**.
-2. Clique no botão **Tracker Panel** (o dado) na barra de título, ao lado de fixar e travar. Ele fica destacado enquanto o painel está ativado.
+2. Clique no botão **Painel de trackers** (o dado) na barra de título, ou ative o botão liga/desliga **Painel de trackers** na visualização **Acesso rápido**. O dado fica destacado enquanto o painel está ativado.
 3. Clique nele de novo para ocultar o painel. No computador, os trackers passam a aparecer na janela Trackers.
 
-No computador, o painel fica encaixado à esquerda ou à direita do chat e cabe ao lado das suas mensagens, até a largura definida em **Desktop size** (tamanho no computador). O cabeçalho tem **Editar trackers** (o lápis), **Opções de exibição** (os controles deslizantes) e **Fechar o painel de trackers** (**X**). Ao fechar, o painel se recolhe em uma aba **Trackers** na mesma borda; clique na aba para abri-lo de novo. Quando a janela é estreita demais para os dois, por exemplo com a barra lateral aberta, as suas mensagens e a caixa de mensagem ficam um pouco mais estreitas. Se o painel ficar muito estreito, ele vira uma coluna fina de cartões: o local, a hora e o clima da cena, um retrato de cada personagem com seu humor e a atividade dos agentes. Clique em um cartão para ampliar o painel sobre o chat na posição daquele tracker; clique fora dele ou pressione **Esc** para deixá-lo estreito de novo. **Editar trackers** também o amplia até você clicar em **Concluir**. No celular ou no tablet, ativar o painel acrescenta um botão Tracker Panel que você pode arrastar. Toque nele para abrir o painel e toque de novo para fechá-lo. Enquanto o painel ou outra tela cobre o chat, os botões móveis do chat ficam ocultos e voltam aos mesmos lugares.
+No computador, o painel fica encaixado à esquerda ou à direita do chat e cabe ao lado das suas mensagens, até a largura definida em **Desktop size** (tamanho no computador). O cabeçalho tem **Editar trackers** (o lápis), **Opções de exibição** (os controles deslizantes) e **Fechar o painel de trackers** (**X**). Ao fechar, o painel se recolhe em uma aba **Painel de trackers** na mesma borda; clique na aba para abri-lo de novo. Quando a janela é estreita demais para os dois, por exemplo com a barra lateral aberta, as suas mensagens e a caixa de mensagem ficam um pouco mais estreitas. No iPad na horizontal, não há espaço ao lado das mensagens, então o painel abre sobre a borda do chat com uma largura legível; **X** ou a aba na borda o fecha. No computador, se o painel ficar muito estreito, ele vira uma coluna fina de cartões: o local, a hora e o clima da cena, um retrato de cada personagem com seu humor e a atividade dos agentes. Clique em um cartão para ampliar o painel sobre o chat na posição daquele tracker; clique fora dele ou pressione **Esc** para deixá-lo estreito de novo. **Editar trackers** também o amplia até você clicar em **Concluir**. No celular ou no tablet na vertical, ativar o painel acrescenta a faixa de cena abaixo da barra superior. Toque nela para abrir o painel e toque de novo para fechá-lo. Enquanto o painel ou outra tela cobre o chat, os botões móveis do chat ficam ocultos e voltam aos mesmos lugares.
 
 ### Opções de exibição
 
@@ -136,7 +156,7 @@ Clique em **Editar trackers** (o lápis) no cabeçalho do painel. O cabeçalho v
 - **Adicionar**: a seção World ganha **Add world field** (adicionar campo de mundo), e cada cartão de personagem presente ganha **Add custom field** (adicionar campo personalizado). Os nomes dos campos continuam visíveis no modo normal.
 - **Excluir**: remova campos personalizados de mundo ou de personagem. Remover um campo também remove os bloqueios dele.
 - **Travar**: os campos personalizados seguem o mesmo comportamento de bloqueio dos campos nativos.
-- **Ocultar**: escolha **Mood**, **Look**, **Outfit** ou **Thoughts** em um cartão de personagem. Um campo oculto desaparece do Tracker Panel e do HUD, é limpo e continua bloqueado, para que os agentes não o preencham de novo. Escolha **Ocultar** de novo para mostrá-lo como um campo vazio. Para impedir que o tracker escreva um campo para todos os personagens em todos os chats, desative-o em **Campos do personagem** nas configurações do [Character Tracker](../agents/built-in-agents.md#character-tracker).
+- **Ocultar**: escolha **Mood**, **Look**, **Outfit** ou **Thoughts** em um cartão de personagem. Um campo oculto desaparece do Painel de trackers e do HUD, é limpo e continua bloqueado, para que os agentes não o preencham de novo. Escolha **Ocultar** de novo para mostrá-lo como um campo vazio. Para impedir que o tracker escreva um campo para todos os personagens em todos os chats, desative-o em **Campos do personagem** nas configurações do [Character Tracker](../agents/built-in-agents.md#character-tracker).
 
 Os agentes atualizam os valores dos seus campos personalizados. Eles nunca excluem um campo que você criou.
 
@@ -146,14 +166,14 @@ O card grande cria um retrato quando Character Tracker tem conexão de imagens. 
 
 Ative **Reescrever prompts de retratos com IA** no Character Tracker para o modelo do Illustrator combinar **Aparência**, **Humor** e **Roupa** da parte superior do corpo num prompt de retrato, com campo editável para ajustar instruções.
 
-### Configurações do Tracker Panel
+### Configurações do Painel de trackers
 
-Abra **Configurações → Roleplay** e encontre a seção **Tracker Panel**.
+Abra **Configurações → Roleplay** e encontre a seção **Painel de trackers**.
 
 | Configuração | O que faz |
 | --- | --- |
-| **Tracker Panel** | O botão liga/desliga, o mesmo que o dado aciona. Vem ativado por padrão. Quando ativado, o rótulo diz "Shown in the Roleplay HUD". |
-| **Dock Tracker Panel to edge** | Encosta o painel na borda da tela e mantém os controles do chat próximos fora do caminho dele. |
+| **Painel de trackers** | O botão liga/desliga, o mesmo que o dado aciona. Vem ativado por padrão. Quando ativado, o rótulo diz "Shown in the Roleplay HUD". |
+| **Encaixar o Painel de trackers na borda** | Encosta o painel na borda da tela e mantém os controles do chat próximos fora do caminho dele. |
 | **Use expression sprites for tracker portraits** | Usa o sprite de expressão atual do personagem em vez do avatar simples, quando existe um. Veja [Sprites de personagem](../characters/sprites.md). |
 | **Panel background** | Uma cor ou um gradiente para o painel. |
 | **Desktop size** | A largura do painel: **Compact**, **Standard** ou **Expanded**. |
@@ -170,7 +190,7 @@ O **State Editor** mostra todos os trackers do turno atual em uma só janela, pa
 
 Abra o editor por qualquer um destes caminhos:
 
-- **Opções de exibição** (os controles deslizantes) no cabeçalho do Tracker Panel e depois **Editar dados brutos dos trackers**.
+- **Opções de exibição** (os controles deslizantes) no cabeçalho do Painel de trackers e depois **Editar dados brutos dos trackers**.
 - O botão **{ }** na barra de título da janela **Trackers**, ou de um tracker que você destacou.
 - No celular, o botão **{ }** nos painéis **World State** e **Player & Tracker**.
 - O link **Open in State Editor** em **Tracker Data**, no **Agent Suite**.

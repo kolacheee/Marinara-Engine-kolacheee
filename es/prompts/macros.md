@@ -266,7 +266,7 @@ Cualquier `{{NAME}}` que no sea una macro integrada se busca por nombre: primero
 
 ### Variables del chat
 
-No necesitas usar `{{setvar}}` para crear una variable. La sección **Chat Variables** (variables del chat) del panel **Ajustes del chat** te permite escribir directamente un nombre y un valor, y usar ese nombre donde funcionen las macros, incluso en tus propios mensajes. Añade `char1` con el valor `Mary`, escribe `{{char1}} walks in.` y la IA lee "Mary walks in."
+No necesitas usar `{{setvar}}` para crear una variable. La sección **Variables del chat** del panel **Ajustes del chat** te permite escribir directamente un nombre y un valor, y usar ese nombre donde funcionen las macros, incluso en tus propios mensajes. Añade `char1` con el valor `Mary`, escribe `{{char1}} walks in.` y la IA lee "Mary walks in."
 
 Reglas de las variables del chat:
 

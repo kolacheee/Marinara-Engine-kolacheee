@@ -47,7 +47,7 @@ Más: [Peek Prompt](peek-prompt.md), [Ramas de chat](branches.md), [Escenas](../
 3. Haz clic en **Guardar** (**guardar** en Conversation) o pulsa <kbd>Ctrl</kbd>+<kbd>Enter</kbd> (<kbd>Cmd</kbd>+<kbd>Enter</kbd> en una Mac). <kbd>Enter</kbd> por sí solo inicia una línea nueva. En una computadora, los botones muestran las teclas: **Esc cancelar** y **Ctrl+Enter guardar**.
 4. Para salir sin guardar, haz clic en **Cancelar** (**cancelar** en Conversation) o pulsa <kbd>Esc</kbd>.
 
-Dos ajustes de **Settings → Chatting → Editing & Swipes** (Configuración → Chateando → Edición y swipes) te permiten empezar a editar más rápido. Ambos están activados de forma predeterminada.
+Dos ajustes de **Configuración → Chateando → Edición y swipes** te permiten empezar a editar más rápido. Ambos están activados de forma predeterminada.
 
 - **La flecha arriba edita el último mensaje**: pulsa <kbd>Up</kbd> mientras el cuadro de entrada está vacío para editar el mensaje más reciente, tuyo o de la IA. <kbd>Ctrl</kbd>+<kbd>Up</kbd> edita tu propio mensaje más reciente. El cursor empieza al final del texto, y guardar o cancelar te devuelve al cuadro de entrada.
 - **Double-click edits messages**: haz doble clic o doble toque en un mensaje de Roleplay.
@@ -139,11 +139,9 @@ Cuando **Decide who sees new messages** (Decidir quién ve los mensajes nuevos) 
 
 Haz clic o toca la imagen de un personaje junto a su mensaje para verla a tamaño completo. El botón **Abrir la tarjeta de personaje de {name}** del visor (el icono de persona) lo cierra y abre la tarjeta de ese personaje, para que puedas editarlo sin pasar por Ajustes del chat. En una respuesta grupal con imágenes que se alternan, abre el personaje que se mostraba cuando tocaste.
 
-<a id="message-display-toggles"></a>
-
 ## Interruptores de visualización de mensajes
 
-Están en **Settings → Chatting → Message Info** (Configuración → Chateando → Información del mensaje).
+Están en **Configuración → Chateando → Información del mensaje**.
 
 | Interruptor | Predeterminado | Qué muestra |
 | --- | --- | --- |

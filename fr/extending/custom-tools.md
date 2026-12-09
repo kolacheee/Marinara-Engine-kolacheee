@@ -81,6 +81,8 @@ Le seul champ est **Webhook URL** (URL du webhook). L'application envoie une req
 
 Si tu actives **Include hidden chat context** (inclure le contexte caché du chat), le corps contient aussi une valeur `context`. Le service répond en JSON ou en texte brut, et cette réponse est transmise à l'IA.
 
+Une adresse de webhook contient souvent un jeton secret : après l'enregistrement, **URL du webhook** affiche donc des points à la place de l'adresse. Laisse les points pour conserver l'adresse enregistrée, ou remplace-les par une nouvelle adresse.
+
 Exemple : un outil nommé `check_weather` avec un paramètre obligatoire de type chaîne, `city`, et cette **Webhook URL** :
 
 ```text
@@ -145,7 +147,7 @@ Un outil peut ainsi personnaliser son résultat sans que l'IA ait à transmettre
 Créer un outil ne suffit pas à ce que l'IA s'en serve. Tu dois aussi activer l'usage des outils pour le chat.
 
 1. Ouvre un chat, puis **Réglages du chat**.
-2. Ouvre la section **Function Calling** (appel de fonctions, icône de clé à molette).
+2. Ouvre la section **Appel de fonctions** (icône de clé à molette).
 3. Active **Autoriser le modèle à utiliser des outils**. Sa description indique **Autoriser l'IA à appeler des fonctions (lancers de dés, état du jeu, etc.)**. Il est désactivé par défaut dans un nouveau chat.
 4. Vérifie que ça marche : pose à l'IA une question à laquelle ton outil répond, comme "What are your store hours?" pour l'exemple `store_hours`. La réponse devrait utiliser le texte de l'outil.
 
@@ -180,6 +182,8 @@ Tu dois quand même activer **Autoriser le modèle à utiliser des outils** dans
 - Pour exporter un seul outil, ouvre-le et clique sur **Export tool** (exporter l'outil). Un fichier `.json` est enregistré.
 - Pour exporter tous les outils, clique sur **Export tools to ZIP** (exporter les outils en ZIP).
 - Pour importer, clique sur **Import tools from ZIP or JSON** (importer des outils depuis un fichier ZIP ou JSON) et choisis un fichier `.json` ou `.zip`. Un message indique combien d'outils ont été importés.
+
+Un export omet chaque **URL du webhook** enregistrée. Après avoir importé un outil webhook, saisis à nouveau son adresse.
 
 Les outils de type webhook et script importés sont toujours enregistrés désactivés, avec **Include hidden chat context** désactivé, même si le fichier demande l'un ou l'autre. Marinara affiche ensuite le type, l'adresse du webhook et les permissions demandées par le fichier. Ouvre chaque outil importé, examine-le, et ne l'active que si tu lui fais confiance. Les outils statiques conservent l'état marche/arrêt qu'ils avaient à l'import.
 

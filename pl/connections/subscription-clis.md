@@ -68,7 +68,7 @@ Ta usługa korzysta z twojego konta ChatGPT przez Codex CLI. Marinara odczytuje 
 
 W odróżnieniu od subskrypcji Claude i Grok logowanie do ChatGPT obsługuje wywołania narzędzi, więc działają z nim Professor Mari, własne narzędzia oraz kości i narzędzia trybu Game Mode.
 
-Aby ustawić, jak długo Codex myśli przed odpowiedzią, otwórz **Edit model**, włącz **Use custom defaults for this model** (własne wartości domyślne dla tego modelu) włącz przełącznik Wyślij opcji **Wysiłek rozumowania** i wybierz poziom. Na start ustawiony jest poziom **Default** (domyślny), który zachowuje poziom, jakiego Codex używa dla danego modelu. Czat może wybrać własny poziom w **Advanced Parameters** (parametry zaawansowane). Poziom z presetu go nie zmienia. Model Codex użyty jako zapasowy kieruje się wyłącznie własnym poziomem, a agenci korzystający z modelu używają poziomu modelu. Dostępne poziomy odpowiadają tym, które oferuje wybrany model.
+Aby ustawić, jak długo Codex myśli przed odpowiedzią, otwórz **Edit model**, włącz **Use custom defaults for this model** (własne wartości domyślne dla tego modelu) włącz przełącznik Wyślij opcji **Wysiłek rozumowania** i wybierz poziom. Na start ustawiony jest poziom **Default** (domyślny), który zachowuje poziom, jakiego Codex używa dla danego modelu. Czat może wybrać własny poziom w **Parametry zaawansowane**. Poziom z presetu go nie zmienia. Model Codex użyty jako zapasowy kieruje się wyłącznie własnym poziomem, a agenci korzystający z modelu używają poziomu modelu. Dostępne poziomy odpowiadają tym, które oferuje wybrany model.
 
 ## Grok CLI (Subscription)
 

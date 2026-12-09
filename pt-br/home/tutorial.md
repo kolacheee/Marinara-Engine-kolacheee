@@ -4,7 +4,7 @@ O tutorial é um tour guiado que começa na primeira vez que você abre Marinara
 
 ## Repita o tutorial
 
-1. Abra **Settings → General → Confirmations & Help** (Configurações → Geral → Confirmações e ajuda).
+1. Abra **Configurações → Geral → Confirmações e ajuda**.
 2. Em **Walkthroughs** (tutoriais), clique em **Replay the welcome tour** (repetir o tour de boas-vindas).
 
 Você também pode abrir **See all** (ver tudo) no widget **Things to try** (coisas para experimentar) na tela inicial e clicar em **Replay tutorial** (repetir o tutorial). O tour recomeça da primeira etapa.

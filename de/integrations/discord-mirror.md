@@ -22,11 +22,11 @@ Behandle diese URL vertraulich. Wer sie hat, kann in deinen Discord-Kanal schrei
 
 ## Den Mirror einschalten
 
-Das Feld für den Webhook steckt in den Einstellungen des jeweiligen Chats, im Bereich **Connected Chats** (verknüpfte Chats). Es ist mit **Discord Mirror** beschriftet, sein Platzhalter lautet `https://discord.com/api/webhooks/...`.
+Das Feld für den Webhook steckt in den Einstellungen des jeweiligen Chats, im Bereich **Verknüpfte Chats**. Es ist mit **Discord-Spiegelung** beschriftet, sein Platzhalter lautet `https://discord.com/api/webhooks/...`.
 
 1. Öffne den Chat, den du spiegeln willst.
 2. Öffne **Chat-Einstellungen**.
-3. Suche den Bereich **Connected Chats**.
+3. Suche den Bereich **Verknüpfte Chats**.
 4. Füge die Webhook-URL in das Eingabefeld weiter unten in diesem Bereich ein.
 
 Damit ist der Mirror für diesen Chat an. Zum Ausschalten leerst du das Feld.

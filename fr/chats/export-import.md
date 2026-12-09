@@ -21,7 +21,9 @@ Un fichier **JSONL** du chat entier conserve aussi sa mémoire : les souvenirs d
 
 1. Ouvre le chat.
 2. Ouvre **Réglages du chat** et déplie **Branches du chat**, sous **Nom du chat**. Les boutons d'export se trouvent dans cette section, même si le chat n'a qu'une seule branche.
-3. Touche **JSONL**, **Text**, **Markdown** ou **Story**.
+3. Sélectionne **Exporter**, puis choisis **JSONL**, **Texte brut**, **Markdown** ou **Histoire**.
+
+Tu peux aussi ouvrir le menu **⋯** d'un chat dans la liste des chats et choisir **Exporter…**.
 
 Ton navigateur télécharge le fichier. Il contient la branche que tu consultes, avec ses messages.
 
@@ -29,7 +31,7 @@ Ton navigateur télécharge le fichier. Il contient la branche que tu consultes,
 
 Utilise **Export a range** (exporter une plage) pour n'enregistrer que certains messages. Cette option n'est pas disponible dans les chats Game.
 
-1. Dans **Chat Branches**, clique sur **Export a range**.
+1. Dans **Branches du chat**, clique sur **Export a range**.
 2. Clique sur le premier message, puis sur le dernier. Une indication affiche "Select the first and last message to export."
 3. Clique sur **Export selected** (exporter la sélection).
 4. Dans la boîte de dialogue **Export messages** (exporter les messages), vérifie le nombre de messages ainsi que le premier et le dernier message, puis choisis **Text**, **Markdown**, **JSONL** ou **Story**.
@@ -50,7 +52,7 @@ Ton navigateur télécharge un fichier `.zip` avec une transcription JSONL par c
 Cette méthode crée un nouveau chat à partir d'un fichier `.jsonl` enregistré par Marinara ou exporté depuis SillyTavern.
 
 1. Dans la barre latérale **Chats**, clique sur l'onglet du mode voulu. Le chat importé prend le mode de l'onglet ouvert, pas celui indiqué dans le fichier.
-2. Clique sur le bouton **Import** (importer), la flèche de téléchargement, à côté de **Nouveau**. Son libellé est **Import SillyTavern or Marinara chat JSONL**. La fenêtre **Import chat** (importer un chat) s'ouvre.
+2. Clique sur le bouton **Importer** (la flèche de téléchargement) à côté de **Nouveau**. Son libellé est **Importer un chat SillyTavern ou Marinara au format JSONL**. Le sélecteur de fichiers s'ouvre, et le bandeau **Importer un chat** s'ouvre au-dessus de la liste des chats avec les options d'import.
 3. Laisse **Tag imported** (taguer comme importé) et **Tag source** (taguer l'origine) cochés pour attribuer au chat les tags **Imported** et **ST** (ou **Marinara** pour un chat exporté par Marinara), ou décoche-les.
 4. Dépose ton fichier `.jsonl` sur la fenêtre, ou clique sur **Browse…** (parcourir) et choisis-le.
 
@@ -70,7 +72,7 @@ Le message "Imported N messages as a new branch" s'affiche. La branche reprend l
 
 ## Inclure le raisonnement et les notes privées dans les exports
 
-Deux réglages décident si du texte masqué part dans les fichiers d'export. Ce sont deux interrupteurs de **Settings → Data → Chat Exports** (Paramètres → Données → Exports de chat), tous deux désactivés par défaut. Ils s'appliquent aux exports d'un seul chat comme aux exports en `.zip`.
+Deux réglages décident si du texte masqué part dans les fichiers d'export. Ce sont deux interrupteurs de **Paramètres → Données → Exportations de chats**, tous deux désactivés par défaut. Ils s'appliquent aux exports d'un seul chat comme aux exports en `.zip`.
 
 | Réglage | Quand il est activé |
 | --- | --- |

@@ -27,7 +27,7 @@ Das Makro `{{user}}` ist ein Platzhalter. Marinara ersetzt es durch den Namen de
 
 Öffne **Bibliothek → Personas**. Die Seite funktioniert wie die [Characters-Seite](library-organization.md#the-characters-page): Porträtkarten, **Importieren**, **Neue Persona** (leer oder mit einer Vorlage), ein Suchfeld, das Sortiermenü (**A bis Z**, **Z bis A**, **Kürzlich**, **Neueste**, **Älteste**, **Meiste Tokens**, **Wenigste Tokens**, **Meine Reihenfolge**) und die Kartengrößen. Anders als die Characters-Seite hat sie keine Schaltfläche **Tags**. Klick auf eine Karte, um die Persona im Persona-Editor zu öffnen.
 
-Hier funktionieren dieselben Tools wie auf der Characters-Seite: **⋯** auf einer Karte mit **Duplicate** (Duplizieren), **Move to folder** (In Ordner verschieben), **Export** (Exportieren), **Select** (Auswählen) und **Delete** (Löschen), Karten durch Ziehen in **My order** anordnen, **New folder** (Neuer Ordner) und mit **Select** mehrere Personas auf einmal als `marinara-personas.zip` exportieren oder löschen. Siehe [Aktionen einer Karte](library-organization.md#a-cards-actions).
+Hier funktionieren dieselben Tools wie auf der Characters-Seite: **⋯** auf einer Karte mit **Duplicate** (Duplizieren), **Move to folder** (In Ordner verschieben), **Export** (Exportieren), **Select** (Auswählen) und **Delete** (Löschen), Karten durch Ziehen in **My order** anordnen, **Neuer Ordner** (Ordner können weitere Ordner enthalten: siehe [Ordner in Ordnern](library-organization.md#folders-inside-folders)) und mit **Select** mehrere Personas auf einmal als `marinara-personas.zip` exportieren oder löschen. Siehe [Aktionen einer Karte](library-organization.md#a-cards-actions).
 
 ## Im klassischen Layout: das Personas-Panel
 
@@ -51,7 +51,8 @@ In **Manual order** ziehst du eine Zeile oder drückst auf einer fokussierten Ze
 
 Der Persona-Editor öffnet sich als Seite in einem eigenen Tab. Der Pfad oben zeigt **Bibliothek › Personas ›** und den Namen der Persona; klick auf **Personas**, um zur Liste zurückzukehren. Oben auf der Seite findest du:
 
-- **Speichern**. Wenn nichts zu speichern ist, steht dort **Gespeichert**. Nach einer Änderung siehst du **Ungespeicherte Änderungen** mit einer Schaltfläche **Speichern**. <kbd>Ctrl</kbd>+<kbd>S</kbd> (<kbd>Cmd</kbd>+<kbd>S</kbd> auf einem Mac) speichert ebenfalls.
+- **Speichern**. Wenn nichts zu speichern ist, steht dort **Gespeichert**. Nach einer Änderung siehst du **Ungespeicherte Änderungen** mit einer Schaltfläche **Speichern**. <kbd>Ctrl</kbd>+<kbd>S</kbd> (<kbd>Cmd</kbd>+<kbd>S</kbd> auf einem Mac) speichert ebenfalls. **Speichern** behält die Versionsnummer der Persona bei.
+- **Version speichern**. Der Pfeil neben **Speichern** öffnet **Speichern** und **Version speichern**. Letzteres erhöht die Versionsnummer um einen Schritt (1.0 → 1.1), wie im [Charakter-Editor](creating-and-editing-characters.md). <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd> (<kbd>Shift</kbd>+<kbd>Cmd</kbd>+<kbd>S</kbd> auf einem Mac) tut dasselbe.
 - Das Menü **⋯** (**Weitere Aktionen**) mit **Professor Mari fragen**, **Persona exportieren**, **Zu Charakteren verschieben**, **Persona als Charakter hinzufügen**, **Persona duplizieren** und **Persona löschen**.
 
 Links findest du den Avatar (**Bild hinzufügen** und **Hochladen**; ist eine Verbindung für die Bildgenerierung eingerichtet, erzeugt eine Zauberstab-Schaltfläche auch einen), ein Titel- oder Kommentarfeld für eine kurze Bezeichnung wie `Modern AU version`, Tags, **Professor Mari fragen** und **Hilf mir, das auszufüllen**.
@@ -82,7 +83,7 @@ Der Persona-Editor funktioniert wie der [Charakter-Editor](creating-and-editing-
 - **Other names** (weitere Namen), Spitznamen, vollständige Namen oder Titel, unter denen die Persona ebenfalls bekannt ist. Roleplay-Chats können sie in der Namensfarbe darstellen, siehe [Deinen Namen in Nachrichten einfärben](choosing-your-persona.md#color-your-name-in-messages).
 - **Phonetic name**, das nur verwendet wird, wenn Text to Speech deinen Namen vorliest.
 - **Title / Comment**, eine kurze Bezeichnung.
-- **Version**, standardmäßig `1.0`, mit dem Schalter **Automatic versioning** (automatische Versionierung).
+- **Version**, standardmäßig `1.0`, mit dem Schalter **Versionsverlauf**.
 - **Tags**.
 - **Creator Notes**, die nie an die KI gehen.
 

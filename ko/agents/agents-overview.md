@@ -27,12 +27,12 @@
 
 다음 컨트롤도 같은 **Agents** 섹션에 있습니다.
 
-- **Agent Menus**(에이전트 메뉴, Roleplay 전용): 에이전트 이름을 클릭하면 그 에이전트의 설정으로 이동합니다.
-- **Trackers Control**(트래커 제어, Roleplay 전용): 아래의 트래커 옵션이 들어 있는 카드로, 처음에는 닫혀 있습니다.
+- **Agent menus**(에이전트 메뉴, Roleplay 전용): 에이전트 이름을 클릭하면 그 에이전트의 설정으로 이동합니다.
+- **Trackers control**(트래커 제어, Roleplay 전용): 아래의 트래커 옵션이 들어 있는 카드로, 처음에는 닫혀 있습니다.
 - **Agent Suite**(에이전트 모음): 이 채팅에서 에이전트가 저장한 내용을 읽고 수정할 수 있는 뷰어를 엽니다.
-- **Review agent outputs**(에이전트 출력 검토): 로어북, 요약, 캐릭터 카드 변경 사항이 승인을 기다리게 합니다. Roleplay에서는 **Trackers Control** 안에 있습니다. [에이전트 승인과 Agent Suite](approvals-and-agent-suite.md)를 참고하세요.
+- **Review agent outputs**(에이전트 출력 검토): 로어북, 요약, 캐릭터 카드 변경 사항이 승인을 기다리게 합니다. Roleplay에서는 **Trackers control** 안에 있습니다. [에이전트 승인과 Agent Suite](approvals-and-agent-suite.md)를 참고하세요.
 
-**Trackers Control** 안의 옵션은 다음과 같습니다.
+**Trackers control** 안의 옵션은 다음과 같습니다.
 
 - **Attach chat summaries**(채팅 요약 첨부): 기본값은 꺼짐입니다. 저장된 채팅 요약을 재시도를 포함한 에이전트 요청에 추가합니다. 기본 답변에서 요약을 빼거나 요약 생성을 멈추지는 않습니다. 기본 프롬프트 전체에 접근할 수 있는 에이전트는 여전히 그 안의 요약을 읽을 수 있습니다.
 - **Attach lorebooks to trackers**(로어북을 트래커에 연결): 트래커 에이전트도 기본 답변에 쓰인 로어북 항목을 받습니다. 채팅에 트래커 에이전트가 있으면 나타납니다.

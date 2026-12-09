@@ -38,7 +38,7 @@ Marinara może używać kilku rodzajów modeli:
 | --- | --- | --- |
 | **Model czatu** | Pisze odpowiedzi. | Tak, na początek wystarczy jeden. |
 | **Model decyzyjny** | Odpowiada na proste pytania dotyczące czatu: tak lub nie, która z kilku opcji albo ile. Niektóre modele potrafią też odczytywać obrazy. | Opcjonalny. |
-| **Model embeddingów** | Zamienia tekst w liczby opisujące jego znaczenie, dzięki czemu Marinara może wyszukiwać wiedzę o świecie i wspomnienia według znaczenia. Nigdy nie pisze tekstu. | Opcjonalny. Mały model jest wbudowany. |
+| **Model embeddingów** | Zamienia tekst w liczby opisujące jego znaczenie, dzięki czemu Marinara może wyszukiwać wiedzę o świecie i wspomnienia według znaczenia. Nigdy nie pisze tekstu. | Opcjonalny. Jeśli go nie wybierzesz, **Własna wyszukiwarka Marinara** pobierze mały model przy pierwszym użyciu (z wyjątkiem wersji Lite i systemu Android). Lepszy model można pobrać osobno w **Biblioteka → Połączenia → Na tym urządzeniu → Embeddingi**; działa w programie instalowanym podczas pobierania Sidecar. |
 | **Odczytywanie obrazów** | Model, który potrafi spojrzeć na obraz i go opisać. | Opcjonalne. |
 | **Obrazy, wideo i głos** | Osobne usługi tworzące obrazy, klipy i mowę. Model czatu tego nie potrafi. | Opcjonalne. |
 

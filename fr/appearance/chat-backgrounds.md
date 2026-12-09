@@ -112,9 +112,9 @@ La miniature affiche l'étiquette **Default** (par défaut). Pour annuler, cliqu
 
 ## Background Blur
 
-Le réglage **Background Blur** adoucit l'arrière-plan derrière le chat pour rendre le texte plus lisible. Il s'applique aux arrière-plans de tous les modes de chat.
+Le réglage **Flou de l'arrière-plan** adoucit l'arrière-plan derrière le chat pour rendre le texte plus lisible. Il s'applique aux arrière-plans de tous les modes de chat.
 
-1. Dans la section **Backgrounds**, repère le curseur **Background Blur**.
+1. Dans la section **Backgrounds**, repère le curseur **Flou de l'arrière-plan**.
 2. Fais-le glisser entre 0 et 24. Plus la valeur est élevée, plus le flou est marqué.
 
 À 0, il affiche **Off**, et les arrière-plans restent nets. La valeur par défaut est 0.
@@ -125,7 +125,7 @@ Le réglage **Background Blur** adoucit l'arrière-plan derrière le chat pour r
 | --- | --- |
 | L'arrière-plan **Chat Background** d'un chat | Avec ce chat, sur le serveur. Il suit le chat sur tous les appareils. |
 | Les dossiers et leurs affectations | Sur le serveur, avec la bibliothèque. |
-| L'arrière-plan Roleplay par défaut et **Background Blur** | Par appareil. Ils ne se synchronisent pas entre navigateurs ni entre appareils. |
+| L'arrière-plan Roleplay par défaut et **Flou de l'arrière-plan** | Par appareil. Ils ne se synchronisent pas entre navigateurs ni entre appareils. |
 
 Pour le détail du modèle de synchronisation, voir [Réglages d'apparence](appearance-settings.md).
 

@@ -4,8 +4,6 @@ Este guia lista as configurações do servidor que você pode mudar com variáve
 
 As suas contas de IA, os personagens e as opções de chat são definidos dentro do aplicativo. Para adicionar uma conta de IA, veja [Conectando a um provedor de IA](connections/connecting-to-a-provider.md).
 
-<a id="edit-the-env-file"></a>
-
 ## Editar o arquivo .env
 
 Marinara cria um arquivo `.env` vazio na primeira vez que inicia. Cada linha segue o formato `KEY=value`. As linhas que começam com `#` são comentários.
@@ -29,8 +27,6 @@ O arquivo `.env` guarda dados, não é um script de shell. Marinara não executa
 
 O servidor lê o `.env` não importa como você o inicia. Os inicializadores (`start.bat`, `start.sh`, `start-termux.sh`) também definem `HOST=0.0.0.0`, para que outros dispositivos se conectem, e abrem o navegador quando o servidor fica pronto. `AUTO_OPEN_BROWSER=false` desativa essa abertura. Com o `pnpm start` puro, o servidor escuta só neste computador, a não ser que você defina `HOST`.
 
-<a id="restart-or-hot-reload"></a>
-
 ## Reiniciar ou recarregar na hora
 
 Marinara observa o `.env` enquanto está em execução. A maioria das configurações passa a valer quase na hora, sem reiniciar. O log mostra uma linha `[env-watcher]` a cada mudança. Se a observação não conseguir começar, o servidor confere o arquivo a cada 30 segundos e avisa isso no log.
@@ -50,8 +46,6 @@ Estas configurações só são lidas na inicialização. Mudar uma delas exige r
 Os inicializadores leem `AUTO_UPDATE_ENABLED` antes de o servidor iniciar, então uma mudança vale a partir do próximo início e o log não avisa sobre ela.
 
 As configurações de controle de acesso e os segredos (`BASIC_AUTH_USER`, `BASIC_AUTH_PASS`, `IP_ALLOWLIST`, `ADMIN_SECRET`, `CSRF_TRUSTED_ORIGINS`) não exigem reinício.
-
-<a id="access-control"></a>
 
 ## Controle de acesso
 
@@ -80,9 +74,9 @@ Sem nenhum login definido, o servidor aceita só origens confiáveis: o loopback
 | `BYPASS_AUTH_TAILSCALE` | automático | Vazio: um dispositivo pula o login somente quando se conecta diretamente ao endereço Tailscale deste computador. Tailscale Serve, Funnel ou outro proxy continuam exigindo login. `true`: liberação antiga de toda a faixa `100.64.0.0/10`. `false`: controle de acesso normal. |
 | `BYPASS_AUTH_DOCKER` | automático | Vazio: confia somente em uma interface de contêiner detectada e no gateway dela, e só enquanto nenhum login, `IP_ALLOWLIST` ou `TRUSTED_AUTH_PROXY` estiver definido. `true`: redes antigas ou personalizadas. `false`: controle de acesso normal. |
 | `REQUIRE_AUTH_FOR_DOCKER_PROXY` | `true` | Exige o login ou a lista de IPs permitidos para o tráfego do Docker que um proxy repassa. Defina `false` só quando o próprio proxy exigir login de todo visitante. |
-| `REQUIRE_AUTH_FOR_LOOPBACK_PROXY` | `true` | Trata como remotas as requisições que um proxy ou túnel na mesma máquina encaminha, inclusive HTTP/1.0, como o `proxy_pass` padrão do nginx. Defina `false` só quando o próprio proxy exigir login de todo visitante. |
+| `REQUIRE_AUTH_FOR_LOOPBACK_PROXY` | `true` | Trata como remotas as requisições que um proxy ou túnel na mesma máquina encaminha. O proxy precisa adicionar um cabeçalho de encaminhamento como `X-Forwarded-For`; veja [Adicionar um cabeçalho de encaminhamento](REMOTE_ACCESS.md#add-a-forwarding-header). Defina `false` só quando o próprio proxy exigir login de todo visitante. |
 | `TRUSTED_AUTH_PROXY` | vazio | IPs ou CIDRs de um proxy de forward auth (tinyauth, Authelia, Authentik, oauth2-proxy) que exige login de todo visitante. As requisições dele pulam o login e `IP_ALLOWLIST`. Ele precisa proteger todos os caminhos, e Marinara não pode estar acessível sem passar por ele. |
-| `TRUSTED_HOSTS` | vazio | Nomes de host públicos ou de proxy adicionais que Marinara atende, como `chat.example.com`. IPs diretos, `localhost`, `.local`, `.home.arpa` e nomes de rede local de rótulo único funcionam sem esta variável. Nomes em `CSRF_TRUSTED_ORIGINS` ou `CORS_ORIGINS` também são aceitos. |
+| `TRUSTED_HOSTS` | vazio | Nomes de host públicos ou de proxy adicionais que Marinara atende, como `chat.example.com`. IPs diretos, `localhost`, `.local`, `.home.arpa` e nomes de rede local de rótulo único funcionam sem esta variável. Nomes em `CSRF_TRUSTED_ORIGINS` ou `CORS_ORIGINS` também são aceitos. Um dispositivo em `IP_ALLOWLIST`, no Tailscale ou com acesso liberado por `ALLOW_UNAUTHENTICATED_PRIVATE_NETWORK` ou `ALLOW_UNAUTHENTICATED_REMOTE` que usa um nome `.local`, `.home.arpa` ou de rótulo único diferente do nome deste computador precisa de login, a menos que o nome esteja listado aqui. No Docker, liste o nome de rede local que você usa. |
 | `SSL_CERT` | vazio | Caminho de um certificado TLS. Defina junto com `SSL_KEY` para servir HTTPS diretamente. |
 | `SSL_KEY` | vazio | Caminho da chave privada TLS. |
 | `CSRF_TRUSTED_ORIGINS` | vazio | Origens de navegador adicionais com permissão para salvar mudanças, para um domínio público ou uma porta fora do comum. O valor literal `null` é ignorado, inclusive para o APK do Android. |
@@ -109,8 +103,6 @@ openssl rand -hex 32
 Marinara guarda os seus dados como arquivos JSON simples, então você pode copiar e ler os backups. Para saber o que cada pasta guarda, veja [Onde o Marinara guarda os seus dados](data/where-data-is-stored.md).
 
 Para guardar dados em um compartilhamento de rede, aponte `DATA_DIR` para uma pasta nele e conecte antes de iniciar Marinara. Veja [Não é possível acessar uma pasta de rede ou externa](TROUBLESHOOTING.md#cannot-access-a-network-or-external-folder).
-
-<a id="logging-levels"></a>
 
 ## Níveis de log
 
@@ -172,7 +164,7 @@ No próprio computador do servidor, essas ações costumam funcionar sem o segre
 | --- | --- | --- |
 | `ADMIN_SECRET` | vazio | Segredo para ações privilegiadas vindas de dispositivos remotos. |
 | `MARINARA_REQUIRE_ADMIN_SECRET_ON_LOOPBACK` | `false` | `true` exige o segredo também no próprio computador do servidor. |
-| `UPDATES_APPLY_ENABLED` | `false` | Permite que o navegador aplique atualizações do mesmo canal (**Apply Update**, aplicar a atualização). Uma troca de canal de versão feita por um navegador no computador do servidor funciona sem esta opção. Só em instalações via Git. |
+| `UPDATES_APPLY_ENABLED` | `false` | Permite que o navegador aplique atualizações do mesmo canal (**Aplicar a atualização**). Uma troca de canal de versão feita por um navegador no computador do servidor funciona sem esta opção. Só em instalações via Git. |
 | `UPDATES_APPLY_DISABLED` | não definido | Recusa toda aplicação de atualizações no servidor, inclusive a troca de canal. Prevalece sobre `UPDATES_APPLY_ENABLED`. Os inicializadores de desenvolvimento e de e2e definem esta variável. |
 | `UPDATES_ALLOW_REMOTE_APPLY` | `false` | Permite que um dispositivo remoto aplique atualizações, com um segredo válido. |
 | `HAPTICS_ALLOW_REMOTE` | `false` | Permite que um dispositivo remoto execute ações hápticas, com um segredo válido. |
@@ -198,13 +190,9 @@ Por padrão, as requisições de saída para serviços de IA, serviços de image
 
 Para conectar um modelo local ou auto-hospedado, veja [Conectar um modelo local ou auto-hospedado](connections/local-self-hosted.md).
 
-<a id="feature-switches"></a>
-
 ## Chaves de recursos
 
 Comportamentos opcionais do servidor, como repetir chamadas de provedor que falharam (**Configurações → Avançado → Tempos limite e novas tentativas**) ou manter estáveis as seleções de grupos do lorebook (**Configurações → Avançado → Lorebooks**), são opções nas Configurações. Todos vêm desligados por padrão. Alguns têm uma variável que, quando definida, prevalece sobre a chave. Veja [Chaves de recursos](configuration/features.md).
-
-<a id="marinara-notices"></a>
 
 ## Avisos do Marinara
 
@@ -223,8 +211,6 @@ Para desativar os avisos, defina `MARINARA_NOTICES_ENABLED=false`.
 Forks podem apontar `MARINARA_NOTICES_URL` para o próprio arquivo.
 
 Para encontrar o servidor de avisos, e o proxy quando um [proxy de saída](#outbound-http-proxy) está ativo, Marinara lê o arquivo hosts e consulta diretamente os servidores DNS. Não funcionam nomes que só a sua rede local conhece, como os nomes `.local` ou os nomes curtos sem domínio que não sejam `localhost`. No Termux, os servidores DNS são os que estão em `$PREFIX/etc/resolv.conf`: os do Google, `8.8.8.8` e `8.8.4.4`, a menos que você edite esse arquivo.
-
-<a id="optional-multiplayer"></a>
 
 ## Multijogador opcional
 
@@ -266,8 +252,6 @@ Arquivos, pastas e repositórios externos de agentes vêm bloqueados. Para liber
 
 Toda importação mostra primeiro as capacidades que o agente solicita. As permissões precisam de aprovação explícita. Funções embutidas e seleções de ferramentas não são importadas, o CSS gerado passa por limpeza e as ações de resultado são conferidas com base nas capacidades aprovadas. Desligar a trava faz os agentes importados pararem. Os agentes criados no Marinara e os pacotes oficiais não são afetados.
 
-<a id="custom-agent-repositories"></a>
-
 ### Repositórios de agentes personalizados
 
 Os repositórios vêm desativados por padrão, porque os prompts e as ferramentas deles não passam por revisão. Defina `ENABLE_CUSTOM_AGENT_REPOS=true`, ative **Allow custom Agent imports** e abra **Biblioteca → Agentes → Fontes personalizadas** para pré-visualizar um repositório público do GitHub. Adicionar uma fonte e aplicar mudanças posteriores exigem confirmação. A sincronização é manual, e Marinara nunca clona nem consulta repositórios em segundo plano. Apenas URLs da raiz de repositórios do GitHub são aceitas.
@@ -297,8 +281,6 @@ Os conjuntos importados recebem o nome do dono do repositório, como `alice/my-5
 Na sincronização, os valores remotos de prompt, configurações e ferramentas substituem os valores gerenciados pelo repositório que aparecem na prévia. As suas escolhas de conta e de imagens continuam locais. Se um agente sumir da origem, ele continua como um agente local comum e perde só o vínculo com o repositório. Remover uma fonte funciona do mesmo jeito, e os conjuntos de regras dela continuam instalados.
 
 Agentes personalizados também podem ativar **Previous output** (saída anterior) em Context Sources para ler a própria última saída bem-sucedida. Com **JSON context output** (saída de contexto em JSON), retorne `{"text":"main prompt content","agent-context":"private continuation context"}`. Apenas `text` entra no prompt principal. **Hide output as spoilers** (ocultar a saída como spoiler) mantém as saídas salvas recolhidas. As regenerações deixam de fora o turno substituído, e mensagens excluídas ou swipes inativos não podem fornecer contexto.
-
-<a id="external-extensions"></a>
 
 ### Extensões externas
 
@@ -333,7 +315,7 @@ As tabelas anteriores cobrem controle de acesso, armazenamento, log, tempos limi
 | `MARINARA_SHARED_GPU_HOSTS` | vazio | Lista de `host:port` separados por vírgula para uma GPU compartilhada por um modelo local e um backend local de imagem ou vídeo, como o llama-swap. As requisições de texto e de mídia a um host da lista se alternam, para que uma imagem não espere para sempre atrás das respostas do chat. Uma imagem ou um clipe espera no máximo `MARINARA_MEDIA_GENERATION_WAIT_TIMEOUT_MS`. Os embeddings não ficam em espera. Vale para novas requisições sem reiniciar. |
 | `MARINARA_ENV_WATCH` | `1` | Como o `.env` é observado. Padrão: eventos de mudança (com espera de cerca de 250 ms), com a checagem a cada 30 segundos como alternativa. `poll`: sempre a checagem de 30 segundos. `0`: desligado. Veja [Reiniciar ou recarregar na hora](#restart-or-hot-reload). |
 | `TZ` | padrão do sistema | Fuso horário de reserva do host para as tarefas do servidor, como `Europe/Warsaw`. Deixe sem valor ou vazio para usar o fuso horário do host. Um **Schedule timezone** (fuso horário da agenda) salvo no Conversation tem prioridade para as agendas. |
-| `CORS_ORIGINS` | `http://localhost:5173,http://127.0.0.1:5173` | Origens de navegador com permissão para fazer requisições entre origens diferentes. |
+| `CORS_ORIGINS` | vazio | Origens de navegador em outro endereço com permissão para fazer requisições entre origens diferentes. As próprias páginas do Marinara e o servidor de desenvolvimento Vite não precisam de uma entrada. Em uma instalação do Android gerenciada pelo APK, páginas servidas no próprio celular nunca são permitidas. |
 | `AUTO_CREATE_DEFAULT_CONNECTION` | `true` | Opção antiga. As versões atuais não trazem chave inicial embutida, então isso não cria nada. Adicione a sua própria conta dentro do aplicativo. |
 
 O **Fuso horário da agenda** usa por padrão o fuso horário do seu dispositivo. Você pode mudá-lo durante a configuração do Conversation, nas Configurações do chat do Conversation ou no editor de agenda do personagem. É uma configuração global única, compartilhada por todos os chats de Conversation e sincronizada com os outros clientes do mesmo servidor.
@@ -362,8 +344,6 @@ As contas de vídeo são configuradas dentro do aplicativo. Estas configuraçõe
 | `SEEDANCE_VIDEO_POLL_INTERVAL_MS` | `10000` | De quanto em quanto tempo ele consulta uma tarefa do Seedance. |
 | `VIDEO_REFERENCE_PUBLIC_BASE_URL` | vazio | Endereço HTTPS público deste servidor, para serviços que precisam buscar uma imagem de referência por URL. |
 
-<a id="lorebooks"></a>
-
 ### Lorebooks
 
 Todas vêm desligadas por padrão. `LOREBOOK_STABLE_GROUP_WINNERS` e `LOREBOOK_COMPACT_STORED_SCANS` valem na próxima geração depois de uma mudança no `.env`, e `LOREBOOK_NEW_BOOK_VECTORS`, no próximo lorebook criado. Quando `LOREBOOK_STABLE_GROUP_WINNERS` ou `LOREBOOK_NEW_BOOK_VECTORS` está definida, ela prevalece sobre a respectiva chave (**Stable lorebook picks** ou **Vetores ativados para novos lorebooks**) em **Configurações → Avançado → Lorebooks**. Caso contrário, a chave decide. Veja [Chaves de recursos](configuration/features.md).
@@ -372,11 +352,9 @@ Todas vêm desligadas por padrão. `LOREBOOK_STABLE_GROUP_WINNERS` e `LOREBOOK_C
 | --- | --- | --- |
 | `LOREBOOK_STABLE_GROUP_WINNERS` | `false` | Mantém o mesmo vencedor do grupo de inclusão por chat enquanto os candidatos continuarem os mesmos, em vez de sortear de novo a cada geração. Mantém o início do prompt estável para o cache de prompt do provedor. |
 | `LOREBOOK_NEW_BOOK_VECTORS` | `false` | Inicia novos lorebooks com **Vetores** ativados, para que as entradas possam ser vetorizadas e encontradas pelo significado desde o início. Vale para lorebooks criados no aplicativo, importados sem configuração própria ou feitos pelo Game Mode e pelo Lorebook Keeper. Os lorebooks que a Professor Mari cria já começam com **Vetores** ativados. Os lorebooks existentes mantêm a própria configuração. |
-| `LOREBOOK_COMPACT_STORED_SCANS` | `false` | Guarda o texto completo das entradas ativadas só na mensagem mais recente do assistente ou do narrador. As mensagens antigas mantêm os IDs, as chaves e as pontuações das entradas. Deixa muito menores os chats com lorebooks grandes. Se mensagens mais novas forem excluídas, Active Context e as novas tentativas de agentes mostram o texto atual da entrada para a mensagem que volta a ser a mais recente. |
+| `LOREBOOK_COMPACT_STORED_SCANS` | `false` | Guarda o texto completo das entradas ativadas só na mensagem mais recente do assistente ou do narrador. As mensagens antigas mantêm os IDs, as chaves e as pontuações das entradas. Deixa muito menores os chats com lorebooks grandes. Se mensagens mais novas forem excluídas, Contexto ativo e as novas tentativas de agentes mostram o texto atual da entrada para a mensagem que volta a ser a mais recente. |
 
 `scripts/compact-lorebook-scans.mjs` aplica a mesma regra aos chats mais antigos. Pare o servidor primeiro. O script só faz uma simulação, a não ser que você passe `--apply`, e faz backup das duas tabelas de mensagens antes de gravar.
-
-<a id="robustness"></a>
 
 ### Robustez
 
@@ -408,8 +386,6 @@ Todas vêm desligadas por padrão, o que mantém o comportamento antigo. `STORAG
 | `SIDECAR_RUNTIME_INSTALL_ENABLED` | `false` (o inicializador do Windows define `true`) | Permite instalar o runtime do **Sidecar** (o modelo embutido) sem um cabeçalho de administrador no loopback. |
 
 Para o **Sidecar**, o modelo embutido, veja [Configuração do Sidecar](connections/local-model.md).
-
-<a id="outbound-http-proxy"></a>
 
 ### Proxy HTTP de saída
 

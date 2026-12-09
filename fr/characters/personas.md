@@ -27,7 +27,7 @@ La macro `{{user}}` est un espace réservé. Marinara la remplace par le nom du 
 
 Ouvre **Bibliothèque → Personas**. Elle fonctionne comme la [page Personnages](library-organization.md#the-characters-page) : fiches avec portrait, **Importer**, **Nouveau persona** (vide ou à partir d'un modèle), un champ de recherche, le menu de tri (**De A à Z**, **De Z à A**, **Récents**, **Plus récents**, **Plus anciens**, **Le plus de tokens**, **Le moins de tokens**, **Mon ordre**) et les tailles de fiche. Contrairement à la page Personnages, elle n'a pas de bouton **Tags**. Clique sur une fiche pour ouvrir le persona dans le Persona Editor.
 
-Les mêmes outils que sur la page Characters fonctionnent ici : **⋯** sur une fiche (**Duplicate**, **Move to folder**, **Export**, **Select**, **Delete**), le glissement des fiches dans **My order**, **New folder**, et **Select** pour exporter ou supprimer plusieurs personas à la fois dans `marinara-personas.zip`. Voir [Actions d'une fiche](library-organization.md#a-cards-actions).
+Les mêmes outils que sur la page Characters fonctionnent ici : **⋯** sur une fiche (**Duplicate**, **Move to folder**, **Export**, **Select**, **Delete**), le glissement des fiches dans **My order**, **Nouveau dossier** (les dossiers peuvent contenir des dossiers : voir [Dossiers imbriqués](library-organization.md#folders-inside-folders)), et **Select** pour exporter ou supprimer plusieurs personas à la fois dans `marinara-personas.zip`. Voir [Actions d'une fiche](library-organization.md#a-cards-actions).
 
 ## Dans la disposition classique : le panneau Personas
 
@@ -51,7 +51,8 @@ En **Manual order**, fais glisser une ligne, ou appuie sur <kbd>Alt</kbd>+<kbd>U
 
 Le Persona Editor s'ouvre sous forme de page dans son propre onglet. Le chemin en haut affiche **Bibliothèque › Personas ›** suivi du nom du persona ; clique sur **Personas** pour revenir à la liste. En haut de la page, tu trouves :
 
-- **Enregistrer**. Il affiche **Enregistré** quand il n'y a rien à enregistrer, et **Modifications non enregistrées** avec un bouton **Enregistrer** après une modification. <kbd>Ctrl</kbd>+<kbd>S</kbd> (<kbd>Cmd</kbd>+<kbd>S</kbd> sur Mac) enregistre aussi.
+- **Enregistrer**. Il affiche **Enregistré** quand il n'y a rien à enregistrer, et **Modifications non enregistrées** avec un bouton **Enregistrer** après une modification. <kbd>Ctrl</kbd>+<kbd>S</kbd> (<kbd>Cmd</kbd>+<kbd>S</kbd> sur Mac) enregistre aussi. **Enregistrer** conserve le numéro de version du persona.
+- **Enregistrer la version**. La flèche à côté de **Enregistrer** ouvre **Enregistrer** et **Enregistrer la version**, qui augmente le numéro de version d'un cran (1.0 → 1.1), comme dans l'[éditeur de personnage](creating-and-editing-characters.md). <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd> (<kbd>Shift</kbd>+<kbd>Cmd</kbd>+<kbd>S</kbd> sur Mac) fait la même chose.
 - Le menu **⋯** (**Plus d'actions**), avec **Demander à Professor Mari**, **Exporter le persona**, **Déplacer vers Personnages**, **Ajouter le persona comme personnage**, **Dupliquer le persona** et **Supprimer le persona**.
 
 À gauche se trouvent l'avatar (**Ajouter une image** et **Téléverser** ; si une connexion de génération d'images est configurée, un bouton baguette en génère aussi un), un champ de titre ou de commentaire pour une courte étiquette comme `Modern AU version`, les tags, **Demander à Professor Mari** et **Aide-moi à remplir ceci**.
@@ -82,7 +83,7 @@ L'éditeur de persona fonctionne comme le [Character Editor](creating-and-editin
 - **Other names** (autres noms), les surnoms, noms complets ou titres que le persona porte aussi. Les chats Roleplay peuvent les afficher dans la couleur du nom ; voir [Colorer ton nom dans les messages](choosing-your-persona.md#color-your-name-in-messages).
 - **Phonetic name** (nom phonétique), utilisé uniquement quand la synthèse vocale (text-to-speech) lit ton nom.
 - **Title / Comment** (titre / commentaire), une courte étiquette.
-- **Version**, `1.0` par défaut, avec un interrupteur **Automatic versioning** (gestion automatique des versions).
+- **Version**, `1.0` par défaut, avec un interrupteur **Historique des versions**.
 - **Tags**.
 - **Creator Notes** (notes du créateur), jamais envoyées à l'IA.
 

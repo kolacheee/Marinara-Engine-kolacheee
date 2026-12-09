@@ -8,13 +8,13 @@
 
 主题是一小组用 CSS 写的设置；网页用这种语言设置颜色和字体。不懂 CSS 也能开始。每行的形式是 `--name: value;`：一个 **Token**（以 `--` 开头的具名设置）、一个冒号、设置值和一个分号。
 
-1. 打开 **Library → Settings → Appearance**(资料库 → 设置 → 外观)，点击分区栏里的 **CSS Themes**(CSS 主题)。
-2. 要修改入门主题，先从 **Browse the theme gallery**(浏览主题图库) 下载喜欢的主题，在 **Starter themes**(入门主题) 下找到它，点击 **Clone + Edit**(复制并编辑)（复制图标）。Marinara 会创建属于你的副本，例如“Petal OS(我的副本)”，并在编辑器里打开。入门主题保持只读，原版一直都在。要从头开始，点击 **Create Theme**(新建主题)。模板里夹在 `/*` 和 `*/` 之间的行处于关闭状态。删掉某行两侧的这些标记，就能启用它。
+1. 打开 **Library → Settings → Appearance**(资料库 → 设置 → 外观)，点击分区栏里的 **CSS 主题**。
+2. 要修改入门主题，先从 **Browse the theme gallery**(浏览主题图库) 下载喜欢的主题，在 **Starter themes**(入门主题) 下找到它，点击 **复制并编辑**（复制图标）。Marinara 会创建属于你的副本，例如“Petal OS(我的副本)”，并在编辑器里打开。入门主题保持只读，原版一直都在。要从头开始，点击 **Create Theme**(新建主题)。模板里夹在 `/*` 和 `*/` 之间的行处于关闭状态。删掉某行两侧的这些标记，就能启用它。
 3. 在名称框里输入名称。
 4. 改一个颜色。找到 `--primary: #3fae7a;` 这样的行，替换其中的颜色。`#3fae7a` 是十六进制颜色代码，网上的任意取色器都能给出这种代码。也可以用 `teal` 这样的颜色名。
 5. 保持 **Preview**(预览) 开启。输入时应用会跟着变化，每次修改都能立即看到。
 6. 看看编辑器下方。**未发现 CSS 问题。** 表示 CSS 没有问题。否则，每个问题都会标出行号，例如缺少 `;` 或 `}`。
-7. 点击 **Save**(保存)。新主题会启用，Marinara 会询问 **Keep this theme?**(要保留此主题吗？)。在 15 秒内点击 **Keep theme**(保留主题)，否则会恢复之前的外观。
+7. 点击 **Save**(保存)。新主题会启用，Marinara 会询问 **Keep this theme?**(要保留此主题吗？)。在 30 秒内点击 **Keep theme**(保留主题)，否则会恢复之前的外观。
 
 大多数人最先修改的 Token：
 
@@ -57,7 +57,7 @@
 
 如果已经在 **Connections**(连接) 里设置了图像模型（Codex、NovelAI、ComfyUI、OpenAI 图像模型等），Professor Mari 就能为主题制作图片并放进去。直接用日常语言告诉她，例如“给我的 Harbor 主题做一张夜空背景图”或“给首页卡片加个黄铜边框”。
 
-1. Mari 只修改你自己的主题。要修改入门主题，先点击 **Clone + Edit**，再让她处理副本。
+1. Mari 只修改你自己的主题。要修改入门主题，先点击 **复制并编辑**，再让她处理副本。
 2. 她会自己编写图片提示词，并原样发送给图像模型。你的图像风格方案和提示词前缀（通常用于角色图片）不会加入，免得要背景图却生成了肖像。
 3. Mari 会先亲自查看每张图片（小图放大，透明部分用灰色衬底），再描述它；做任何改动前，你也会先看到图片。可以让她做几个版本供挑选（每次最多 4 个），或要求修改，例如“裁成上半部分”“把白色背景变透明”“缩小一点”。每次修改都会生成新版本，之前的版本会保留。
 4. 你同意后，Mari 会把图片存进主题（和 **Add pictures** 一样存为 WebP），并写入主题的 CSS。它会出现在 **Pictures and sharing details**(图片和分享详情) 下，和手动添加的图片一样。
@@ -93,7 +93,7 @@ mari-protected, mari-theme-important, theme, base, components, utilities, mari-a
 - `mari-protected` 确保顶栏、聊天侧边栏、资料库侧边栏和 Ctrl+K 保持原位。主题可以改它们的样式（颜色、字体、边框、圆角、阴影），但不能隐藏、移动、缩小或遮住它们。如果尝试这样做，主题会在该标签页关闭，并告知用户原因。
 - 过渡开始前最多等待一秒（`transition-delay`，或 `transition` 里的第二个时间值）。如果主题延迟更久才改变外观，就会被拒绝，避免检查完屏幕很久以后才出现内容。动画可以使用任意延迟。
 
-恢复外观的办法始终可用：URL 里的 `?safe`、**连按三次 Escape**，或 Ctrl+K > “自定义主题” 都能关闭主题。新主题会询问“要保留此主题吗？”，15 秒后恢复原样。
+恢复外观的办法始终可用：URL 里的 `?safe`、**连按三次 Escape**，或 Ctrl+K > “自定义主题” 都能关闭主题。新主题会询问“要保留此主题吗？”，30 秒后恢复原样。
 
 ## 颜色 Token
 
@@ -144,7 +144,7 @@ mari-protected, mari-theme-important, theme, base, components, utilities, mari-a
 | `--mari-user-avatar-placeholder` | 为旧主题保留；没有图片的用户角色现在显示自己的颜色（名字颜色，没有则用角色卡的色相）。要替换它，使用 `--mari-user-avatar-image` |
 | `--mari-art-saturation-1`, `--mari-art-lightness-1`, `--mari-art-saturation-2`, `--mari-art-lightness-2` | 没有图片的卡片上的渐变。每张卡片保留自己的色相；设置这些值（百分比）可让渐变柔和一些。 |
 | `--mari-app-backdrop` | 整个应用后面的图片或渐变，只绘制一次（见下文） |
-| `--mari-accent-fx-animation` | Accent Pulse(强调色脉动) 或 RGB Mode(RGB 模式) 开启时对应的动画，否则为 `none` |
+| `--mari-accent-fx-animation` | 强调色脉动或 RGB 模式 开启时对应的动画，否则为 `none` |
 
 ### v1.1 新增的主题 Token
 
@@ -262,7 +262,7 @@ mari-protected, mari-theme-important, theme, base, components, utilities, mari-a
 }
 ```
 
-它只绘制一次，位于整个应用下方独立的固定图层（`[data-mari-part="app-backdrop"]`，因此首页装饰和浅色方案都不会遮住它），也会出现在聊天后面：Roleplay、Conversation 和游戏界面变为透明，默认聊天背景让位。用户为聊天选择的背景仍然显示在它上方。面板保留 `--card` 和 `--sidebar`，想让图片透出来，就把它们设为半透明，并用 `--mari-page-veil` 为整页叠加颜色。要让页面拥有自己的面板，设置 `[data-mari-part="page"]` 的样式（见“钩子”）：它包含所有资料库页面、编辑器、设置和文档，因此世界书和角色页面会得到相同的面板。 在背景图上方，每个完整页面还会垫一层近乎不透明的 `--background` 底层（`--mari-page-floor`，默认 94%），让长列表和编辑器保持易读。可以把 `--mari-page-floor` 设成别的颜色，或设成 `transparent` 让更多插图透出来。用 `!important` 设置 `[data-mari-part="page"]` 样式的主题，会用自己的面板替代这层底层。
+它只绘制一次，位于整个应用下方独立的固定图层（`[data-mari-part="app-backdrop"]`，因此首页装饰和浅色方案都不会遮住它），也会出现在聊天后面：Roleplay、Conversation 和游戏界面变为透明，默认聊天背景让位。用户为聊天选择的背景仍然显示在它上方。面板保留 `--card` 和 `--sidebar`，想让图片透出来，就把它们设为半透明，并用 `--mari-page-veil` 为整页叠加颜色。在背景图上方，每个完整页面还会垫一层近乎不透明的 `--background` 底层（`--mari-page-floor`，默认 94%），让长列表和编辑器保持易读。可以把 `--mari-page-floor` 设成别的颜色，或设成 `transparent` 让更多插图透出来。要让页面拥有自己的面板，设置 `[data-mari-part="page"]` 的样式（见“钩子”）：它包含所有资料库页面、编辑器、设置和文档，因此世界书和角色页面会得到相同的面板。用 `!important` 设置这个钩子样式的主题，会用自己的面板替代这层底层。
 
 | Token | 默认值 |
 | --- | --- |
@@ -376,11 +376,11 @@ img[data-mari-part="backdrop"][data-default-background] {
 - Theme art strength 会像淡化背景图一样淡化主题的天气，High contrast 则将其限制在 25% 或以下。
 - 在所有设备上，面板、编辑器或 Mari 遮住聊天时，天气都会停止绘制。
 
-Petal OS(像素天气和自带花瓣)、NEON//GRID(青色雨丝) 和 Lantern Path(手绘树叶、恶劣天气下变灰的背景图) 都是完整示例：对其中一个点击 **Clone + Edit**，阅读它的 CSS。
+Petal OS(像素天气和自带花瓣)、NEON//GRID(青色雨丝) 和 Lantern Path(手绘树叶、恶劣天气下变灰的背景图) 都是完整示例：对其中一个点击 **复制并编辑**，阅读它的 CSS。
 
 ## 强调色效果
 
-Accent Pulse 和 RGB Mode 用 CSS 滤镜让新布局里几处强调色位置动起来（“+ New”、主要按钮、助手头像块）。不会逐帧重写任何内容。主题可以：
+强调色脉动和 RGB 模式 用 CSS 滤镜让新布局里几处强调色位置动起来（“+ New”、主要按钮、助手头像块）。不会逐帧重写任何内容。主题可以：
 
 - 用 `:root { --marinara-theme-accent-pulse: enabled; }` 为用户开启 Accent Pulse；
 - 用 `animation: var(--mari-accent-fx-animation);` 加入自己的元素。
@@ -502,8 +502,8 @@ CSS 不够用时，例如要显示包含说话者名字和消息编号的状态�
 
 键：`message`(所有身份)、`assistant`、`user`、`narrator`(身份专属模板优先于 `message`)。字段：`{{char}}`、`{{role}}`、`{{index}}`、`{{gen}}`、`{{time}}`、`{{date}}`；未知字段留空。每个模板最多 4,000 个字符。Marinara 保留文字和布局标签（`div`、`span`、`p`、`b`、`i`、`ul`、`table`、`details`、`progress` 等）及其 `class`、`title`、`role` 和 `data-*` 属性，移除脚本、样式、行内 `style`、链接、图片、表单和事件属性。模板文字索要密钥或密码时，整个模板会被丢弃。
 
-HTML 需要用户主动开启：只有 **Settings →
-Appearance → CSS Themes → Allow themes with HTML**(设置 → 外观 → CSS 主题 → 允许含 HTML 的主题（我接受风险）) 开启时才能安装带模板的主题（默认关闭）。导入预览会提醒这一点；关闭开关后，已安装主题也不会显示其中的 HTML。
+HTML 需要用户主动开启：只有 **设置 →
+外观 → CSS 主题 → 允许含 HTML 的主题（我接受风险）** 开启时才能安装带模板的主题（默认关闭）。导入预览会提醒这一点；关闭开关后，已安装主题也不会显示其中的 HTML。
 
 ## 为每个聊天设置外观
 
@@ -620,7 +620,7 @@ Settings > Appearance > Accessibility(设置 → 外观 → 无障碍) 会应用
 
 - **主题天气**（2026 年 11 月，契约仍为版本 1）：`--mari-weather-*` Token(像素风格、颜色、图片、大小、速度、数量、强度、色调、关闭太阳和月亮)、`<html>` 上的 `data-mari-weather` 和 `data-mari-sky`，以及面板遮盖时暂停天气。Petal OS、NEON//GRID 和 Lantern Path 使用了这些功能。
 
-- **第 6 轮与安全审计**（2026 年 11 月，无新增 Token，契约仍为版本 1）：入门主题只读，**Clone + Edit** 可创建可编辑副本（自 11 月 9 日起从主题图库按需下载，不再随安装附带）；鸣谢、许可证和标签显示在导入预览和 (i) 按钮中；试用主题仅作用于当前标签页，直到点击 **Keep theme**；[安全](#safety) 一节说明了主题文字规则、URL 检查、SVG 重建和建议颜色检查。
+- **第 6 轮与安全审计**（2026 年 11 月，无新增 Token，契约仍为版本 1）：入门主题只读，**复制并编辑** 可创建可编辑副本（自 11 月 9 日起从主题图库按需下载，不再随安装附带）；鸣谢、许可证和标签显示在导入预览和 (i) 按钮中；试用主题仅作用于当前标签页，直到点击 **Keep theme**；[安全](#safety) 一节说明了主题文字规则、URL 检查、SVG 重建和建议颜色检查。
 
 - **v1.5**（主题第 5 轮，长回复）：`--mari-chat-column`、`--mari-message-measure`、`--mari-chat-line-height`、`--mari-dialogue-weight`、`--mari-paragraph-gap`、固定说话者名字、`--mari-phone-avatar`、VN 文本框部件和渐隐效果、`--mari-message-actions`、`--mari-swipe-counter`、`--mari-card-art-placeholder`、`--mari-chat-row-art-opacity`、`--mari-focus-frame-outset`、`--mari-scrim` 和 `--mari-center-x`；dialogue、paragraph-gap、card-art 和 chat-row-art 部件，以及各处的头像占位图；旁白、Ctrl+K、窗口和对话框的窗口标题；界面强调色扩展到根作用域的界面元素；防护机制检查聊天文字；主题鸣谢、许可证和标签，附带 OFL 正文；导入时缩小大图。
 

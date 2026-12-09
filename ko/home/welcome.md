@@ -13,7 +13,7 @@ Marinara Engine은 AI 캐릭터와 채팅하고 롤플레이하는 앱입니다.
 3. 연결에서 쓸 모델을 고르세요. 방법은 같은 가이드에서 설명합니다.
 4. 캐릭터를 만들거나 가져오세요. 오른쪽 위의 **Library**(라이브러리)를 클릭해 **Library → Characters**(라이브러리 → 캐릭터)를 열고 **New character**(새 캐릭터)를 클릭하거나, **Import**(가져오기)를 클릭해 파일에서 카드를 불러오세요. [캐릭터 만들기와 편집](../characters/creating-and-editing-characters.md)을 참고하세요.
 5. 홈에서 **Conversation**(대화), **Roleplay**(롤플레이), **Game**(게임)을 클릭하세요. 또는 채팅 목록을 여세요. 오른쪽 위의 **Library**를 클릭하고 사이드바 위쪽에서 **Chats**(채팅)를 고른 다음, **Conversation**, **Roleplay**, **Game** 탭 중 하나를 선택하고 **New**(새로 만들기)를 클릭하세요.
-6. 새 탭에서 설정 페이지가 열립니다. 캐릭터와 **Content**(콘텐츠) 옵션을 고른 다음 **Start roleplay**(롤플레이 시작)를 클릭하세요(Conversation은 **Start chatting**(채팅 시작), Game은 **Start**(시작)).
+6. 새 탭에서 설정 페이지가 열립니다. 캐릭터와 **Content**(콘텐츠) 옵션을 고른 다음 **Start**(시작)를 클릭하세요.
 
 결과: 새 채팅이 열리고 첫 메시지를 쓸 수 있습니다.
 
@@ -91,7 +91,7 @@ Professor Mari에게 부탁하면 개인 위젯을 만들어 줍니다. 설치�
 - **See all**은 모든 과제를 코스별로 나열하고 **Show me**(위치 보기)를 함께 표시합니다. Core 코스를 마치기 전에는 버튼이 Core만 집계합니다. 예를 들면 **See all (3/10 to start)**(모두 보기(시작 과제 3/10))입니다. 코스의 과제는 먼저 해야 할 과제를 마치면 나타납니다. **Only in this layout**(이 레이아웃에서만) 아래의 코스는 새 레이아웃의 기능을 다룹니다.
 - 코스를 마치면 해당 **Explorer** 업적이 열립니다. 선택 과제는 완료하지 않아도 됩니다.
 
-위젯은 **Settings > General > Confirmations & Help**(설정 > 일반 > 확인 및 도움말)의 **Feature tips** 설정을 따릅니다. 팁을 끄면 가이드 링크가 표시됩니다. 진행 상황은 이 브라우저에 저장됩니다.
+위젯은 **Settings > General > Confirmations & help**(설정 > 일반 > 확인 및 도움말)의 **Feature tips** 설정을 따릅니다. 팁을 끄면 가이드 링크가 표시됩니다. 진행 상황은 이 브라우저에 저장됩니다.
 
 ### AI 기초와 심화 탐구
 

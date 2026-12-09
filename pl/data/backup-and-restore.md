@@ -6,8 +6,8 @@ Zapisz kopię danych aplikacji Marinara Engine, aby móc je później przywróci
 
 | Opcja | Co tworzy | Kiedy jej użyć |
 | --- | --- | --- |
-| **Download Backup** | Plik `.zip` ze wszystkimi danymi i plikami. | Gdy potrzebujesz jednej pełnej kopii. |
-| **Export Profile** | Mniejszy plik z danymi konta (postaciami, czatami, lorebookami i innymi danymi). | Gdy potrzebujesz kopii bez sekretów lub plików dla innych narzędzi. |
+| **Pobierz kopię zapasową** | Plik `.zip` ze wszystkimi danymi i plikami. | Gdy potrzebujesz jednej pełnej kopii. |
+| **Eksportuj profil** | Mniejszy plik z danymi konta (postaciami, czatami, lorebookami i innymi danymi). | Gdy potrzebujesz kopii bez sekretów lub plików dla innych narzędzi. |
 
 Plik `.zip` mieści wiele plików. Obie opcje i przywracanie danych są w sekcji **Ustawienia → Dane → Kopie zapasowe i przywracanie**.
 
@@ -16,7 +16,7 @@ Plik `.zip` mieści wiele plików. Obie opcje i przywracanie danych są w sekcji
 ## Download Backup
 
 1. Otwórz **Ustawienia → Dane**.
-2. W sekcji **Kopie zapasowe i przywracanie** kliknij **Download Backup** (pobranie kopii zapasowej). Przycisk wyświetli **Creating backup…** (tworzenie kopii zapasowej).
+2. W sekcji **Kopie zapasowe i przywracanie** kliknij **Pobierz kopię zapasową**. Przycisk wyświetli **Creating backup…** (tworzenie kopii zapasowej).
 3. Zapisz plik, gdy przeglądarka o to poprosi, albo znajdź go w folderze pobranych plików.
 
 Plik `.zip` zawiera:
@@ -30,7 +30,7 @@ Nazwy folderów znajdziesz w przewodniku [Gdzie Marinara przechowuje dane](where
 
 > **Ostrzeżenie:** Kopia zapasowa zawiera zapisane klucze API oraz plik `.encryption-key`, który je odblokowuje. Nigdy jej nie udostępniaj. Przechowuj ją w prywatnym miejscu.
 
-W systemie Android nie masz dostępu do folderu danych aplikacji. Użyj **Download Backup**, aby skopiować dane poza urządzenie.
+W systemie Android nie masz dostępu do folderu danych aplikacji. Użyj **Pobierz kopię zapasową**, aby skopiować dane poza urządzenie.
 
 Jeśli operacja się nie powiedzie: po komunikacie "Backup preparation timed out after one hour." spróbuj ponownie. Jeśli nie da się pobrać kopii z innego urządzenia, sprawdź sekret administratora (opis wyżej).
 
@@ -43,9 +43,9 @@ Marinara może regularnie tworzyć pełną kopię zapasową na komputerze, na kt
 3. Wybierz **Daily** (codziennie), **Weekly** (co tydzień) lub **Monthly** (co miesiąc).
 4. Ustaw **Automatic backups kept** (liczba zachowywanych kopii automatycznych) na wartość od 1 do 9999.
 
-Marinara tworzy pierwszą kopię niedługo po włączeniu tej opcji. Po każdym wykonaniu zachowuje wskazaną liczbę najnowszych kopii i usuwa starsze kopie automatyczne. Nigdy nie usuwa kopii utworzonych przez **Download Backup**.
+Marinara tworzy pierwszą kopię niedługo po włączeniu tej opcji. Po każdym wykonaniu zachowuje wskazaną liczbę najnowszych kopii i usuwa starsze kopie automatyczne. Nigdy nie usuwa kopii utworzonych przez **Pobierz kopię zapasową**.
 
-Automatyczne kopie leżą w folderze `backups/` wewnątrz folderu danych. Najnowsza ma nazwę `marinara-automatic-backup.zip`. Starsze mają w nazwie datę i godzinę. Ich format jest taki sam jak format kopii z **Download Backup**.
+Automatyczne kopie leżą w folderze `backups/` wewnątrz folderu danych. Najnowsza ma nazwę `marinara-automatic-backup.zip`. Starsze mają w nazwie datę i godzinę. Ich format jest taki sam jak format kopii z **Pobierz kopię zapasową**.
 
 Każde wykonanie wymaga wolnego miejsca na jeszcze jedno pełne archiwum, ponieważ poprzednia kopia pozostaje na dysku aż do zakończenia nowej. Jeśli miejsca nie wystarcza, Marinara pomija wykonanie i wyświetla przyczynę obok ustawienia. Ponawia próbę po zwolnieniu miejsca.
 
@@ -54,7 +54,7 @@ Każde wykonanie wymaga wolnego miejsca na jeszcze jedno pełne archiwum, poniew
 ## Eksport profilu
 
 1. Otwórz **Ustawienia → Dane → Kopie zapasowe i przywracanie**.
-2. Kliknij **Export Profile** (eksport profilu). Otworzy się okno o tej samej nazwie.
+2. Kliknij **Eksportuj profil**. Otworzy się okno o tej samej nazwie.
 3. Wybierz format.
 4. Przeglądarka pobierze plik.
 
@@ -69,7 +69,7 @@ Profil natywny zachowuje kod Personal Extension, lecz nie zachowuje informacji o
 
 ## Przywracanie przez Import Profile
 
-**Import Profile** (import profilu) wczytuje plik profilu lub plik `.zip` utworzony przez **Download Backup**.
+**Importuj profil** wczytuje plik profilu lub plik `.zip` utworzony przez **Pobierz kopię zapasową**.
 
 1. Otwórz **Ustawienia → Dane → Kopie zapasowe i przywracanie**.
 2. Pod przyciskiem pozostaw zaznaczone **Oznacz jako zaimportowane** i **Tag źródła**, aby dodawać tagi **Zaimportowane** i **Backup** do importowanych postaci, person, lorebooków, presetów i czatów. Odznacz je, żeby przywrócić wszystko dokładnie tak, jak było.
@@ -90,7 +90,7 @@ Jeśli zaimportujesz ten sam profil dwukrotnie, Marinara zaktualizuje istniejąc
 
 Żeby odzyskać coś usuniętego bez utraty późniejszych zmian, włącz **Keep my current versions, only add what's missing** (zachowaj moje bieżące wersje, dodaj tylko brakujące elementy) nad przyciskiem **Importuj profil (JSON/ZIP)**, a potem wykonaj import jak powyżej. Każdy element i plik już obecny w aplikacji Marinara pozostaje bez zmian, a dodawane jest tylko to, czego w niej brakuje. Obejmuje to wszystko, co usunięto od zapisania pliku, na przykład pojedyncze wiadomości lub wpisy lorebooków, a nie tylko element, który chcesz odzyskać. Pamięć długoterminowa liczy się jako jeden element: jeśli Marinara już jakąś ma, pamięć z pliku nie jest dodawana.
 
-Nic nie jest zastępowane, więc Marinara nie zapisuje kopii zabezpieczającej, a **Undo Last Import** (cofnięcie ostatniego importu) nadal cofa import poprzedzający ten.
+Nic nie jest zastępowane, więc Marinara nie zapisuje kopii zabezpieczającej, a **Cofnij ostatni import** nadal cofa import poprzedzający ten.
 
 Profile z dużo starszych wersji nie obsługują tej opcji: zawsze dodają swoje elementy obok twoich, o czym informuje okno **Importuj profil**.
 
@@ -99,8 +99,8 @@ Profile z dużo starszych wersji nie obsługują tej opcji: zawsze dodają swoje
 Przed każdym importem zastępującym elementy Marinara zapisuje pełną kopię twoich danych w folderze `backups/` w folderze danych, w pliku, którego nazwa zaczyna się od `marinara-before-import-`, po czym następuje data i godzina. Po zakończeniu importu kopia z poprzedniego importu jest usuwana, więc zostaje tylko najnowsza.
 
 1. Otwórz **Ustawienia → Dane → Kopie zapasowe i przywracanie**.
-2. Kliknij **Undo Last Import**. Wiersz pod przyciskiem pokazuje, kiedy zapisano kopię zabezpieczającą.
-3. Kliknij **Undo Last Import** w oknie, aby potwierdzić.
+2. Kliknij **Cofnij ostatni import**. Wiersz pod przyciskiem pokazuje, kiedy zapisano kopię zabezpieczającą.
+3. Kliknij **Cofnij ostatni import** w oknie, aby potwierdzić.
 
 Cofnięcie przywraca twoje wersje elementów i plików zastąpionych przez ostatni import. Jeśli po imporcie zmienisz któryś z tych elementów, ta zmiana zostanie utracona. Wszystko inne pozostaje bez zmian, w tym elementy dodane przez import. Import można cofnąć raz, po czym kopia zabezpieczająca jest usuwana.
 
@@ -117,11 +117,11 @@ Gałęzie czatów zastąpione przez import pozostają odłączone od czatu, z kt
 
 Profile z dużo starszych wersji tylko dodają elementy, więc Marinara nie zapisuje dla nich kopii zabezpieczającej i nie ma czego cofnąć.
 
-Kopia zabezpieczająca zajmuje tyle samo miejsca co pełna kopia zapasowa. Żeby zwolnić to miejsce bez cofania importu, kliknij **Delete Safety Copy** (usunięcie kopii zabezpieczającej) w **Ustawienia → Dane → Kopie zapasowe i przywracanie**, a potem potwierdź. Twoje dane pozostaną bez zmian, ale nie będzie już można cofnąć tego importu. Jeśli import został przerwany, przycisk **Delete Safety Copy** może pojawić się sam; takiej kopii nie można użyć do cofnięcia importu, ale nadal można ją usunąć.
+Kopia zabezpieczająca zajmuje tyle samo miejsca co pełna kopia zapasowa. Żeby zwolnić to miejsce bez cofania importu, kliknij **Usuń kopię bezpieczeństwa** w **Ustawienia → Dane → Kopie zapasowe i przywracanie**, a potem potwierdź. Twoje dane pozostaną bez zmian, ale nie będzie już można cofnąć tego importu. Jeśli import został przerwany, przycisk **Usuń kopię bezpieczeństwa** może pojawić się sam; takiej kopii nie można użyć do cofnięcia importu, ale nadal można ją usunąć.
 
 ## Ponowne wpisanie kluczy
 
-**Import Profile** nigdy nie przywraca kluczy API ani adresów webhooków, nawet z pliku `.zip` utworzonego przez **Download Backup**. Klucz API to tajny kod otrzymany od usługi. Te wartości są wyczyszczone w pliku profilu oraz w profilu wewnątrz kopii zapasowej. Po imporcie na nowym komputerze wpisz je ponownie:
+**Importuj profil** nigdy nie przywraca kluczy API ani adresów webhooków, nawet z pliku `.zip` utworzonego przez **Pobierz kopię zapasową**. Klucz API to tajny kod otrzymany od usługi. Te wartości są wyczyszczone w pliku profilu oraz w profilu wewnątrz kopii zapasowej. Po imporcie na nowym komputerze wpisz je ponownie:
 
 1. Otwórz **Biblioteka → Połączenia**.
 2. Otwórz każde używane konto, wpisz klucz API i zapisz. Zobacz [Łączenie z dostawcą AI](../connections/connecting-to-a-provider.md).
@@ -129,20 +129,27 @@ Kopia zabezpieczająca zajmuje tyle samo miejsca co pełna kopia zapasowa. Żeby
 
 Niektóre ustawienia czatu z adresami lub kluczami (Discord, DeepL, Intiface) też są puste po imporcie. Wpisz je ponownie w **Ustawienia czatu** każdego czatu.
 
+Niektóre ustawienia należą do instalacji, w której je ustawisz. Profil je pomija, a import zachowuje wartości już obecne w tej instalacji. Ustaw je ponownie na nowym komputerze:
+
+- powiadomienia push: **Wysyłaj powiadomienia push**, **Serwer ntfy** i **Temat** (zobacz [Powiadomienia](../settings/settings-overview.md#notifications));
+- ustawienia asystentki Professor Mari: **Tryb uprawnień**, **Silnik** i **Przeczytaj podręcznik przed pierwszym zapisem**;
+- **Zezwalaj na import własnych agentów** i **Zezwalaj na import rozszerzeń innych firm**;
+- adres i klucz API usługi syntezy mowy oraz serwera rozpoznawania mowy. Głosy i pozostałe ustawienia mowy nadal są przenoszone z profilem.
+
 Import nigdy nie usuwa kluczy już zapisanych w tej samej instalacji.
 
 ## Przeniesienie danych na nowy komputer
 
 1. Zainstaluj aplikację Marinara Engine na nowym komputerze i uruchom ją. Zobacz [Instalacja](../INSTALLATION.md).
-2. Otwórz **Ustawienia → Dane → Kopie zapasowe i przywracanie** i kliknij **Import Profile (JSON/ZIP)**.
-3. Wybierz plik `.zip` utworzony przez **Download Backup** albo plik profilu, a następnie kliknij **Import**.
+2. Otwórz **Ustawienia → Dane → Kopie zapasowe i przywracanie** i kliknij **Importuj profil (JSON/ZIP)**.
+3. Wybierz plik `.zip` utworzony przez **Pobierz kopię zapasową** albo plik profilu, a następnie kliknij **Import**.
 4. Wpisz ponownie klucze API zgodnie z opisem wyżej.
 
 Plik klucza z kopii zapasowej pomaga tylko wtedy, gdy ręcznie kopiujesz cały folder danych, jak opisano niżej.
 
 ## Ręczne przywracanie
 
-Użyj tej metody tylko wtedy, gdy nie da się użyć **Import Profile**. W pliku `.zip` znajduje się folder, na przykład `marinara-backup-...`, z instrukcją `RESTORE.txt`.
+Użyj tej metody tylko wtedy, gdy nie da się użyć **Importuj profil**. W pliku `.zip` znajduje się folder, na przykład `marinara-backup-...`, z instrukcją `RESTORE.txt`.
 
 1. Zatrzymaj aplikację Marinara Engine.
 2. Rozpakuj kopię zapasową.

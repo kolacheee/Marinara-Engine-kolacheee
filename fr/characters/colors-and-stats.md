@@ -32,7 +32,7 @@ linear-gradient(90deg, #f59e0b, #ef4444)
 
 Les **Autres noms** (surnoms, noms complets ou titres, par exemple `Clark Kent, Kal-El, Mr. Kent`) se trouvent dans l'onglet **Métadonnées**, sous **Nom**. Dans les chats Roleplay, ils prennent la couleur du nom dans les messages, comme le nom principal. Active cette option chat par chat : **Colorer les noms des personnages dans le texte** dans **Réglages du chat → Personnages**, et **Colorer le nom du persona dans le texte** dans **Réglages du chat → Persona**.
 
-Pour changer la transparence, utilise **Settings → Roleplay → Roleplay Messages → Roleplay Messages Background Opacity** (Paramètres → Roleplay → Messages Roleplay → Opacité de l'arrière-plan des messages Roleplay).
+Pour changer la transparence, utilise **Paramètres → Roleplay → Messages Roleplay → Opacité du fond des messages de roleplay**.
 
 Ce curseur met à l'échelle la transparence enregistrée dans la couleur de la bulle de message de ton personnage et de ton persona : une couleur qui a son propre alpha, comme `rgba(255, 255, 255, 0.25)` ou `#FFFFFF40`, s'affiche avec cet alpha multiplié par la valeur du curseur. Tes valeurs de couleur enregistrées restent telles quelles. Les couleurs du nom et des dialogues ne sont pas affectées.
 

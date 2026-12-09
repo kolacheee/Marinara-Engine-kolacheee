@@ -20,8 +20,10 @@ Eine **JSONL**-Datei des gesamten Chats bewahrt auch dessen Gedächtnis: die Eri
 ## Einen einzelnen Chat exportieren
 
 1. Öffne den Chat.
-2. Öffne **Chat-Einstellungen** und klapp **Chat Branches** (Chat-Verzweigungen) unter **Chatname** auf. Die Export-Schaltflächen liegen in diesem Abschnitt, auch wenn der Chat nur eine Verzweigung hat.
-3. Tipp auf **JSONL**, **Text**, **Markdown** oder **Story**.
+2. Öffne **Chat-Einstellungen** und klapp **Chat-Verzweigungen** unter **Chatname** auf. Die Export-Schaltflächen liegen in diesem Abschnitt, auch wenn der Chat nur eine Verzweigung hat.
+3. Wähle **Exportieren** und dann **JSONL**, **Klartext**, **Markdown** oder **Geschichte**.
+
+Du kannst auch das **⋯**-Menü eines Chats in der Chatliste öffnen und **Exportieren…** wählen.
 
 Der Browser lädt die Datei herunter. Sie enthält die Verzweigung, die du gerade ansiehst, samt ihrer Nachrichten.
 
@@ -29,7 +31,7 @@ Der Browser lädt die Datei herunter. Sie enthält die Verzweigung, die du gerad
 
 Mit **Export a range** (Bereich exportieren) speicherst du nur einige Nachrichten. In Game-Chats gibt es diese Funktion nicht.
 
-1. Klick in **Chat Branches** auf **Export a range**.
+1. Klick in **Chat-Verzweigungen** auf **Export a range**.
 2. Klick zuerst die erste und dann die letzte Nachricht an. Ein Hinweis lautet „Select the first and last message to export.“
 3. Klick auf **Export selected** (Auswahl exportieren).
 4. Prüf im Dialog **Export messages** (Nachrichten exportieren) die Anzahl der Nachrichten sowie die erste und die letzte Nachricht und wähle dann **Text**, **Markdown**, **JSONL** oder **Story**.
@@ -50,7 +52,7 @@ Der Browser lädt eine `.zip`-Datei mit einem JSONL-Transkript pro Chat herunter
 So entsteht ein neuer Chat aus einer `.jsonl`-Datei, die Marinara gespeichert oder SillyTavern exportiert hat.
 
 1. Klick in der Seitenleiste **Chats** auf den Tab des gewünschten Modus. Der importierte Chat übernimmt den Modus des geöffneten Tabs, nicht den Modus aus der Datei.
-2. Klick neben **Neu** auf die Schaltfläche **Import** (Importieren, der Download-Pfeil). Ihre Beschriftung lautet **Import SillyTavern or Marinara chat JSONL**. Das Fenster **Import chat** (Chat importieren) öffnet sich.
+2. Klick neben **Neu** auf die Schaltfläche **Import** (Importieren, der Download-Pfeil). Ihre Beschriftung lautet **Import SillyTavern or Marinara chat JSONL**. Die Dateiauswahl öffnet sich, und oberhalb der Chatliste erscheint die Leiste **Chat importieren** mit den Importoptionen.
 3. Lass **Tag imported** (als importiert markieren) und **Tag source** (Quelle markieren) angehakt, um den Chat mit **Imported** und **ST** (oder bei einem von Marinara exportierten Chat mit **Marinara**) zu taggen, oder entferne die Haken.
 4. Leg deine `.jsonl`-Datei auf dem Fenster ab oder klick auf **Browse…** (Durchsuchen…) und wähl sie aus.
 
@@ -63,14 +65,14 @@ Wenn es nicht funktioniert hat: Eine kleine Meldung am unteren Bildschirmrand la
 So lädst du eine `.jsonl`-Datei als neue Verzweigung in einen Chat, den du schon hast. Siehe [Chat-Verzweigungen](branches.md).
 
 1. Öffne den Chat, der die Verzweigung bekommen soll.
-2. Öffne **Chat-Einstellungen**, klapp **Chat Branches** auf und klick auf **Import**.
+2. Öffne **Chat-Einstellungen**, klapp **Chat-Verzweigungen** auf und klick auf **Import**.
 3. Wähl deine `.jsonl`-Datei aus.
 
 Es erscheint „Imported N messages as a new branch“. Die Verzweigung übernimmt Charaktere, Persona, Verbindung und Prompt-Preset des geöffneten Chats.
 
 ## Reasoning und private Notizen in Exporte übernehmen
 
-Zwei Einstellungen entscheiden, ob versteckter Text in Export-Dateien landet. Beide sind Schalter unter **Settings → Data → Chat Exports** (Einstellungen → Daten → Chat-Exporte), und beide sind standardmäßig aus. Sie gelten für Exporte einzelner Chats und für `.zip`-Exporte.
+Zwei Einstellungen entscheiden, ob versteckter Text in Export-Dateien landet. Beide sind Schalter unter **Einstellungen → Daten → Chat-Exporte**, und beide sind standardmäßig aus. Sie gelten für Exporte einzelner Chats und für `.zip`-Exporte.
 
 | Einstellung | Wenn an |
 | --- | --- |

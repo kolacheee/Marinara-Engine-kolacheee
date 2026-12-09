@@ -90,7 +90,7 @@ Ouvre **Library → Lorebooks** (Bibliothèque → Lorebooks). En haut se trouve
 
 Clique sur un lorebook pour l'ouvrir.
 
-Dans une fenêtre très large (environ 2560 pixels ou plus), un clic sur un lorebook l'affiche dans un panneau latéral à côté de la liste : ses entrées sous forme de tableau avec leurs mots-clés, leurs tokens et leurs conditions de déclenchement, ainsi que le texte de l'entrée sur laquelle tu cliques. Double-clique sur un lorebook, ou appuie sur <kbd>Enter</kbd> sur celui qui est affiché, pour l'ouvrir. Le panneau propose **Ouvrir l'éditeur**, **Ouvrir à côté** (vue fractionnée) et **Masquer le panneau**. Voir [Le panneau latéral](../characters/library-organization.md#very-wide-windows-the-side-panel).
+Dans une fenêtre très large (environ 2 560 pixels ou plus), un panneau latéral à côté de la liste affiche le lorebook sur lequel repose le pointeur de ta souris (ou celui auquel tu accèdes au clavier) : ses entrées sous forme de tableau avec leurs mots-clés, leurs tokens et leurs conditions de déclenchement, ainsi que le texte de l'entrée sur laquelle tu cliques. Un clic sur un lorebook, ou <kbd>Enter</kbd>, l'ouvre comme sur tous les autres écrans. Son éditeur est alors centré, avec la même largeur que les autres pages de la bibliothèque. Le panneau propose **Ouvrir l'éditeur**, **Ouvrir à côté** (vue fractionnée) et **Masquer le panneau**. Voir [Le panneau latéral](../characters/library-organization.md#very-wide-windows-the-side-panel).
 
 ### Organiser tes lorebooks
 
@@ -106,7 +106,7 @@ Le panneau classique affiche les mêmes dossiers et le même ordre sous forme de
 En dessous, trois boutons-icônes affichent leur nom quand tu passes le pointeur dessus.
 
 - **New** ouvre la fenêtre **Create Lorebook**.
-- **Import** (importer) ouvre la fenêtre **Import Lorebook** (importer un lorebook). Voir [Importer et exporter des lorebooks](import-export.md).
+- **Importer** ouvre ton sélecteur de fichiers et le bandeau **Importer un lorebook** en haut de la page. Voir [Importer et exporter des lorebooks](import-export.md).
 - **Select** (sélectionner) active la sélection multiple, pour exporter ou supprimer plusieurs lorebooks d'un coup.
 
 Sous les boutons :
@@ -114,7 +114,7 @@ Sous les boutons :
 - **Rechercher des lorebooks** filtre par nom, description, nom du personnage ou du persona lié, et tags. `tag:name` fonctionne ici aussi.
 - **Tags**, à côté du champ de recherche, affiche uniquement les lorebooks avec tous les tags que tu choisis, ou **Sans tag**. Voir [Tags](../characters/library-organization.md#tags).
 - **Sort order** (ordre de tri) propose **Manual order** (ordre manuel), **A-Z**, **Z-A**, **Newest**, **Oldest**, **Le plus de tokens** et **Le moins de tokens**. Les tris par taille utilisent la taille estimée de toutes les entrées d'un lorebook, y compris celles désactivées, qui s'affiche aussi sur chaque ligne. Avec **Manual order**, fais glisser les lorebooks à leur place, ou utilise <kbd>Alt</kbd>+<kbd>Up</kbd> et <kbd>Alt</kbd>+<kbd>Down</kbd>.
-- **New Folder** (nouveau dossier) crée un dossier de bibliothèque. Fais glisser un lorebook dessus. Sur téléphone, maintiens le lorebook appuyé, puis fais-le glisser. Ces dossiers n'ont rien à voir avec les dossiers d'entrées à l'intérieur d'un lorebook.
+- **New Folder** (nouveau dossier) crée un dossier de bibliothèque. Fais glisser un lorebook dessus. Sur téléphone, maintiens le lorebook appuyé, puis fais-le glisser. Ces dossiers n'ont rien à voir avec les dossiers d'entrées à l'intérieur d'un lorebook. Les dossiers peuvent contenir des dossiers : voir [Des dossiers dans des dossiers](../characters/library-organization.md#folders-inside-folders).
 
 Chaque ligne comporte les boutons **Copy** (copier, duplique le lorebook) et **Delete** (supprimer). Ils apparaissent quand tu passes le pointeur sur la ligne, et restent toujours visibles sur mobile. Un lorebook désactivé affiche un badge **OFF**. Clique sur l'image pour la téléverser ou la remplacer.
 

@@ -10,16 +10,12 @@ Prompt Overrides는 채팅 모델에 보내는 프롬프트를 바꾸지 않습�
 
 ## 편집기 찾기
 
-1. **Settings**(설정)를 여세요.
-2. **Media**(미디어) 탭을 클릭하세요. Illustrator 에이전트를 설치하기 전에는 이 탭에 다운로드 안내만 표시됩니다.
-3. "Reusable image and video prompt templates"라는 설명이 붙은 **Prompt Overrides**까지 스크롤하세요.
+이미지와 동영상 템플릿은 두 곳에 나뉘어 있습니다.
 
-그곳에 편집기가 2개 있습니다. 제목을 클릭하면 펼쳐집니다.
-
-| 편집기 | 다루는 템플릿 |
+| 위치 | 다루는 템플릿 |
 | --- | --- |
-| **Video Generation Prompt Overrides**(동영상 생성 프롬프트 재정의) | Game과 Gallery(갤러리)의 장면 동영상, Conversation(대화) 동영상 메시지, Conversation의 Call(통화) 캐릭터 클립, 움직이는 Expression(표정) 초상화. |
-| **Image Generation Prompt Overrides**(이미지 생성 프롬프트 재정의) | Conversation의 셀카, Game의 NPC 초상화, 장면 그림, 스토리보드 프롬프트, **Noodle Post Image** 템플릿, 그 밖의 이미지 빌더. |
+| **Library → Chat setups → Image settings → Prompts**(라이브러리 → 채팅 구성 → 이미지 설정 → 프롬프트) | Conversation(대화)의 셀카, Game의 NPC 초상화, 장면 그림, 스토리보드 프롬프트, Maps의 장소 그림, **Noodle Post Image** 템플릿, 그 밖의 이미지 빌더. |
+| **Settings → Media → Prompt overrides**(설정 → 미디어 → 프롬프트 재정의)(**Video generation prompt overrides**(동영상 생성 프롬프트 재정의)) | Game과 Gallery(갤러리)의 장면 동영상, Conversation 동영상 메시지, Conversation의 Call(통화) 캐릭터 클립, 움직이는 Expression(표정) 초상화. Illustrator 에이전트를 설치하기 전에는 **Media** 탭에 다운로드 안내만 표시됩니다. |
 
 ## 템플릿 고치기
 

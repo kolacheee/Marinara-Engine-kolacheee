@@ -17,11 +17,13 @@ Malowane tła działają w czatach w trybie Roleplay i Game Mode, ale nie w tryb
 2. Kliknij **Tło**. Podczas pracy przycisk pokazuje **Generowanie...**.
 3. Po zakończeniu nowy obraz trafia do biblioteki teł i pojawia się za czatem. Potwierdza to komunikat "Background generated."
 
+Ponowne namalowanie tego samego miejsca dodaje kolejny obraz. Poprzedni obraz oraz jego wersje dla różnych warunków pogodowych i pór dnia zostają w bibliotece, więc czaty, które je wyświetlają, nadal działają.
+
 Nie musisz w tym celu dodawać agenta Illustrator do czatu. Uruchamia się tylko raz i nie włącza automatycznych uruchomień.
 
-Marinara buduje prompt na podstawie sceny: w grze obejmuje to gatunek, realia, miejsce, pogodę i porę dnia. Obraz używa rozmiaru obszaru roboczego **Tła**, czyli 1280 na 720 pikseli, chyba że zmienisz go w **Ustawienia → Media → Generowanie obrazów**.
+Marinara buduje prompt na podstawie sceny: w grze obejmuje to gatunek, realia, miejsce, pogodę i porę dnia. Obraz używa rozmiaru obszaru roboczego **Tła**, czyli 1280 na 720 pikseli, chyba że zmienisz go w **Biblioteka → Konfiguracje czatu → Ustawienia obrazów → Kanwy**.
 
-Jeśli się nie udało: komunikat "Choose an image generation connection for the Illustrator agent, or mark one as the default image connection." oznacza, że nie znaleziono modelu obrazów. Ustaw go zgodnie z opisem w sekcji **Zanim zaczniesz**. Jeśli brakuje przycisku **Tło**, agent Illustrator nie jest zainstalowany.
+Jeśli się nie udało: komunikat "Choose an image generation connection for the Illustrator agent, or mark one as the default image connection." oznacza, że nie znaleziono modelu obrazów. Ustaw go zgodnie z opisem w sekcji **Zanim zaczniesz**. Jeśli przycisk **Tło** jest wyszarzony, agent Illustrator nie jest zainstalowany: kliknij **Pobierz agenta Illustrator** pod przyciskami.
 
 ## Nowe tło dla każdego nowego miejsca
 

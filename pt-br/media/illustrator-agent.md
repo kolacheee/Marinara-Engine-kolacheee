@@ -32,11 +32,11 @@ Antes de começar: instale o **Illustrator** por **Library → Agents** (Bibliot
 
 Aparece um cartão do **Illustrator** com opções próprias. Os agentes consomem tokens extras e podem acrescentar chamadas ao modelo a cada turno. As estimativas de tokens cobrem só as instruções dos agentes.
 
-<a id="game-mode-the-game-illustrator-toggle"></a>
-
 ### Game Mode: o botão Game Illustrator
 
-O Game Mode não tem as opções **Prompt Mode** nem **Prompt Model**. Abra as **Configurações do chat** do jogo e ative **Game Illustrator** ("Auto-generate scene illustrations, NPC portraits, and location backgrounds during gameplay").
+O Game Mode não tem as opções **Prompt Mode** nem **Modelo de prompt**. Abra as **Configurações do chat** do jogo, abra **Agentes** e, no cartão **Illustrator**, ative **Illustrator do jogo** ("Auto-generate scene illustrations, NPC portraits, and location backgrounds during gameplay").
+
+O botão aparece mesmo que você não tenha baixado nenhum agente. Depois, escolha um **Modelo de imagem** no mesmo cartão. Até que os dois estejam definidos, **Gerar plano de fundo** na janela **Recursos do jogo** fica esmaecido e informa o que falta; o link **Abrir as configurações do Illustrator** leva ao cartão.
 
 ## Escolha um estilo de arte
 
@@ -57,15 +57,15 @@ Para desenhar uma imagem em outro estilo sem mudar a escolha do chat, digite `/i
 
 ## Escolha o modelo do prompt
 
-O **Prompt Model** é o modelo de texto que escreve o prompt de imagem. Ele não desenha. Escolha-o na lista **Prompt Model** do cartão. O padrão é **Main chat model** (modelo principal do chat), que reaproveita o modelo do seu chat. Escolha outro modelo de texto se quiser que outro modelo escreva os prompts.
+O **Modelo de prompt** é o modelo de texto que escreve o prompt de imagem. Ele não desenha. Escolha-o na lista **Modelo de prompt** do cartão. O padrão é **Main chat model** (modelo principal do chat), que reaproveita o modelo do seu chat. Escolha outro modelo de texto se quiser que outro modelo escreva os prompts.
 
 O modelo de imagem que desenha a imagem é o que você definiu em **Antes de começar**.
 
 ## Mantenha os personagens coerentes
 
-Duas configurações do cartão ajudam os personagens a manter a mesma aparência de uma imagem para outra. As duas começam desativadas.
+Duas configurações do cartão ajudam os personagens a manter a mesma aparência de uma imagem para outra. **Anexar a aparência do card** começa ativado para imagens, porque acrescenta apenas texto e não gera custo extra. **Enviar referências de avatar** começa desativado. Marinara ativou essa opção uma vez nos Illustrators configurados antes desse padrão, porque não era possível distinguir uma opção desativada que nunca foi alterada de uma que você escolheu desativar. Se quiser deixá-la desativada, desative-a de novo no agente ou em um chat, e ela continuará desativada.
 
-**Attach Card Appearance** (anexar aparência do card) acrescenta ao prompt de imagem o texto de aparência salvo de cada personagem visível. Em um chat de Roleplay, é uma lista com quatro opções.
+**Anexar a aparência do card** acrescenta ao prompt de imagem o texto de aparência salvo de cada personagem visível. Em um chat de Roleplay, é uma lista com quatro opções.
 
 - **Off** (desativado)
 - **Images only** (só imagens), o comportamento habitual.
@@ -76,7 +76,7 @@ Com essa opção ativada, um card ou uma persona com **Tags de imagem** em uso e
 
 As **Tags a evitar** de um card ou persona chegam ao redator de prompts da mesma forma. Ele as copia para o prompt negativo do próprio personagem na NovelAI, ou para o prompt negativo da imagem quando o personagem está sozinho nela, a menos que uma tag entre em conflito direto com a cena. Com vários personagens em outro modelo de imagem, elas ficam fora do prompt negativo, que afetaria todos. Marinara não acrescenta nada, então elas nunca são enviadas duas vezes, mesmo com **Gramática do prompt** em **Desativada** (veja [Perfis de estilo](style-profiles.md#prompt-grammar-modes)).
 
-**Send Avatar References** (enviar avatares como referência) envia ao serviço de imagens os avatares de personagens e personas, ou os sprites deles, como imagens de referência, para que o modelo possa copiar um rosto ou uma roupa. Nem todo serviço aceita essas imagens. Em um chat de Roleplay, é uma lista como **Attach Card Appearance**. Com vídeos incluídos, um clipe cujo **First frame** (primeiro quadro) é **Prompt only** começa com o avatar ou o sprite do personagem, e a opção aparece como **Prompt only (avatar from Send Avatar References)**.
+**Enviar referências de avatar** envia ao serviço de imagens os avatares de personagens e personas, ou os sprites deles, como imagens de referência, para que o modelo possa copiar um rosto ou uma roupa. Nem todo serviço aceita essas imagens. Em um chat de Roleplay, é uma lista como **Anexar a aparência do card**. Com vídeos incluídos, um clipe cujo **First frame** (primeiro quadro) é **Prompt only** começa com o avatar ou o sprite do personagem, e a opção aparece como **Só o prompt (avatar de Enviar referências de avatar)**.
 
 Com **Enviar referências de avatar** ativado para imagens, **Reference pictures go to** (destino das imagens de referência) escolhe quem as recebe:
 
@@ -107,14 +107,14 @@ Em um chat de Roleplay, **Configurações do chat → Agents → Illustrator** t
 - **Pictures and clips**: o Illustrator também pode transformar uma imagem nova em um clipe curto quando o movimento é o ponto central, como ação, uma perseguição ou algo quebrando. Isso inclui imagens que o narrador pede com `[illustrate]`. Ele mesmo escreve o movimento, seguindo as **Video prompting instructions** (instruções de prompt de vídeo) do modelo de vídeo. A imagem aparece primeiro, e o clipe entra na mesma mensagem quando fica pronto.
 - **Clips only**: sempre que o Illustrator mostraria uma imagem, ele mostra um clipe curto. A imagem que ele desenha vira o quadro inicial do clipe e vai para a Gallery, não para a resposta. Se o clipe falhar, a imagem aparece.
 
-Os clipes usam o modelo de vídeo de **Scene Videos** (vídeos de cena), e cada clipe é uma solicitação de vídeo. Sem um modelo de vídeo funcionando, o Illustrator cria imagens, mesmo com **Clips only**. Agentes personalizados que criam imagens seguem a mesma configuração. Veja [Geração de vídeo de cena](scene-video.md).
+Os clipes usam o modelo de vídeo de **Vídeos de cena**, e cada clipe é uma solicitação de vídeo. Sem um modelo de vídeo funcionando, o Illustrator cria imagens, mesmo com **Clips only**. Agentes personalizados que criam imagens seguem a mesma configuração. Veja [Geração de vídeo de cena](scene-video.md).
 
 **Video Run Interval** (intervalo de execução de vídeos) aparece quando o Illustrator passa a criar clipes. É quantas mensagens do usuário e do assistente precisam passar depois de um clipe até o próximo, e é separado de **Image Run Interval**.
 
 - Com **Clips only**, toda execução é um clipe, o **Video Run Interval** define a frequência com que o Illustrator roda, e o **Image Run Interval** fica oculto.
 - Um chat sem valor usa o **Video Run Interval** da tela **Abrir a configuração**, ou 5.
 - **0**: nenhum clipe por conta própria, inclusive para as imagens de `[illustrate]`, que recebem a imagem no lugar.
-- Uma resposta recebe no máximo **Videos per reply** clipes (**Settings → Media → Video Generation**).
+- Uma resposta recebe no máximo **Videos per reply** clipes (**Configurações → Mídia → Geração de vídeos**).
 - Você ainda pode animar uma imagem pela Gallery. Com **Clips only**, o botão **Illustrate** de uma mensagem cria um clipe.
 - Um swipe de uma resposta que recebeu um clipe conta como uma resposta nova e pode receber o próprio clipe. O swipe anterior mantém o clipe dele.
 
@@ -160,13 +160,13 @@ O V5 aceita até 22 personagens. O V4 e o V4.5 aceitam até 6. Com mais personag
 
 Os traços fixos vêm do campo **Appearance**. Se ele já contém tags Danbooru, elas são copiadas como estão. Se contém prosa, o modelo que escreve o prompt a converte em tags. As roupas vêm do traje atual no tracker de personagens, quando o tracker está rodando, e também são convertidas em tags.
 
-Com **Attach Card Appearance** ativado, esse modelo também recebe o texto completo de Appearance de cada card e persona do chat, para que cards longos ou com vários personagens não sejam cortados. Cards com vários personagens descritos no formato `[NAME] tags | [NAME] tags` são listados por personagem. O modelo copia os traços fixos para a descrição correspondente, trata as tags de roupas do card como um padrão que o tracker ou a cena substitui e ignora personagens que não estão na cena. Quando as descrições voltam, Marinara só acrescenta uma linha de aparência ao prompt principal para um personagem visível que o redator deixou sem descrição. Quando o redator não fornece nenhuma descrição, Marinara acrescenta a linha só para os personagens que ele listou como visíveis e deixa de fora quem já tem suas tags no prompt principal.
+Com **Anexar a aparência do card** ativado, esse modelo também recebe o texto completo de Appearance de cada card e persona do chat, para que cards longos ou com vários personagens não sejam cortados. Cards com vários personagens descritos no formato `[NAME] tags | [NAME] tags` são listados por personagem. O modelo copia os traços fixos para a descrição correspondente, trata as tags de roupas do card como um padrão que o tracker ou a cena substitui e ignora personagens que não estão na cena. Quando as descrições voltam, Marinara só acrescenta uma linha de aparência ao prompt principal para um personagem visível que o redator deixou sem descrição. Quando o redator não fornece nenhuma descrição, Marinara acrescenta a linha só para os personagens que ele listou como visíveis e deixa de fora quem já tem suas tags no prompt principal.
 
 Não é preciso configurar nada. As descrições só aparecem com a NovelAI no próprio servidor dela, então um proxy ou outro serviço não é afetado. Com **Expose media prompts before sending** (mostrar os prompts de mídia antes de enviar) ativado, a janela de revisão lista as descrições abaixo do prompt principal, somente leitura. Edite o prompt principal como de costume.
 
 ## Salvar nas galerias e inspecionar o prompt
 
-Em **Settings → Media → Image Generation** (Configurações → Mídia → Geração de imagens), **Automatically save generated images to character galleries** (salvar automaticamente imagens geradas nas galerias dos personagens) vem ativado por padrão. Desative para não adicionar mais ilustrações e selfies do chat às galerias dos personagens e personas retratados. As imagens continuam aparecendo na conversa e na Gallery do chat, e os salvamentos explícitos na galeria continuam funcionando. As entradas existentes não mudam. As galerias compartilham arquivos de imagem, então a opção controla a presença nas galerias, não a exclusão.
+Em **Biblioteca → Configurações de chat → Configurações de imagem → Padrões**, **Automatically save generated images to character galleries** (salvar automaticamente imagens geradas nas galerias dos personagens) vem ativado por padrão. Desative para não adicionar mais ilustrações e selfies do chat às galerias dos personagens e personas retratados. As imagens continuam aparecendo na conversa e na Gallery do chat, e os salvamentos explícitos na galeria continuam funcionando. As entradas existentes não mudam. As galerias compartilham arquivos de imagem, então a opção controla a presença nas galerias, não a exclusão.
 
 Nas novas ilustrações da NovelAI, o inspetor de imagens mostra o prompt de cena e estilo seguido das descrições positivas de personagem, separadas por ` | `. O prompt salvo na galeria é o mesmo.
 

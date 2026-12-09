@@ -59,12 +59,12 @@ Abra **Configurações do chat → Agentes → Storyboards**.
 | **Animações automáticas do storyboard** | Vem de Automatic generation | Clipes MP4 para cada quadro-chave. |
 | **Quadros-chave por turno** | 3 (de 1 a 200) | Número desejado de quadros. Turnos curtos podem render menos. |
 | **Duração do clipe de animação** | 5 segundos (de 1 a 15) | Duração pedida para cada clipe. O serviço pode limitá-la. |
-| **Viewer Display** | Floating | Visualizador arrastável ou o plano de fundo inteiro do Game. |
+| **Exibição do visualizador** | Floating | Visualizador arrastável ou o plano de fundo inteiro do Game. |
 | **Illustration Planner** | Still Keyframes | Planeja ilustrações estáticas finalizadas. |
 | **Animation Planner** | Comic Page Animation | Planeja primeiros quadros prontos para animar e as direções de movimento. |
 | **Usar o modelo do storyboard** | On | Aplica o formatador final de ilustração selecionado. |
-| **Storyboard Illustration Prompt** | Game Scene Illustration | Formata o quadro planejado para o serviço de imagem. |
-| **Storyboard Video Prompt** | Cinematic Scene Video | Formata o primeiro quadro e o plano de movimento para o serviço de vídeo. |
+| **Prompt de ilustração do storyboard** | Game Scene Illustration | Formata o quadro planejado para o serviço de imagem. |
+| **Prompt de vídeo do storyboard** | Cinematic Scene Video | Formata o primeiro quadro e o plano de movimento para o serviço de vídeo. |
 
 O pacote traz ainda planejadores voltados para NovelAI, quadrinhos, mangá, anime e LTX. Escolher um planejador de animação não liga os vídeos sozinho. Ainda são necessários **Animações automáticas do storyboard** e uma conta de vídeo.
 
@@ -77,9 +77,9 @@ O Game Mode mantém planejadores separados para imagens estáticas e para anima�
 ```text
 completed GM narration
   -> still or animation planner
-  -> Storyboard Illustration Prompt
+  -> Storyboard illustration prompt
   -> image account
-  -> optional Storyboard Video Prompt
+  -> optional Storyboard video prompt
   -> video account
 ```
 
@@ -102,7 +102,7 @@ Cada receita combina uma cadeia do Storyboard com as demais configurações do G
 
 #### Storyboards de quadrinhos com o Google
 
-Cadeia: **Illustration Planner** Still Keyframes, **Animation Planner** Comic Page Animation, **Storyboard Illustration Prompt** Game Scene Illustration, **Storyboard Video Prompt** Comic Page Video, **Usar o modelo do storyboard** On.
+Cadeia: **Illustration Planner** Still Keyframes, **Animation Planner** Comic Page Animation, **Prompt de ilustração do storyboard** Game Scene Illustration, **Prompt de vídeo do storyboard** Comic Page Video, **Usar o modelo do storyboard** On.
 
 Lista de conferência do Game:
 
@@ -117,7 +117,7 @@ Isso gera storyboards estáticos comuns. A cadeia de animação Comic Page salva
 
 #### Tags diretas do NovelAI
 
-Cadeia: **Illustration Planner** NovelAI Keyframes. Em **Storyboard Illustration Prompt**, crie uma opção personalizada cujo prompt contenha apenas o texto abaixo. Defina **Usar o modelo do storyboard** como On. Deixe o Animation Planner e o Video Prompt como estão.
+Cadeia: **Illustration Planner** NovelAI Keyframes. Em **Prompt de ilustração do storyboard**, crie uma opção personalizada cujo prompt contenha apenas o texto abaixo. Defina **Usar o modelo do storyboard** como On. Deixe o Animation Planner e o Video Prompt como estão.
 
 ```text
 ${scenePrompt}
@@ -125,10 +125,10 @@ ${scenePrompt}
 
 Lista de conferência do Game:
 
-- **Estilo da imagem**: Danbooru, e remova do perfil Danbooru o **Style text** (texto de estilo) em prosa
+- **Estilo da imagem**: Danbooru. O **Texto de estilo** é uma frase que descreve o visual; limpe o campo se quiser apenas tags no prompt
 - **Usar o estilo de arte da campanha**: Off
-- **Attach Card Appearance**: Off
-- **Send Avatar References**: Off
+- **Anexar a aparência do card**: Off
+- **Enviar referências de avatar**: Off
 - **Usar prompts de personagem do NovelAI**: Off
 - **Queue media generation requests**: On
 - Ajuste as tags positivas, as negativas e as de ilustração conforme a necessidade
@@ -137,7 +137,7 @@ O template de repasse direto envia as tags enxutas do NovelAI vindas do planejad
 
 #### Krea 2 + LTX 2.3 locais
 
-Cadeia: **Illustration Planner** Still Keyframes como alternativa só para imagens estáticas, **Animation Planner** LTX Simple Image-to-Video, **Storyboard Illustration Prompt** Storyboard First Frame, **Storyboard Video Prompt** Narration Passthrough, **Usar o modelo do storyboard** On.
+Cadeia: **Illustration Planner** Still Keyframes como alternativa só para imagens estáticas, **Animation Planner** LTX Simple Image-to-Video, **Prompt de ilustração do storyboard** Storyboard First Frame, **Prompt de vídeo do storyboard** Narration Passthrough, **Usar o modelo do storyboard** On.
 
 Em uma GPU com 8 GB de VRAM, comece com um quadro-chave em 480p. Depois que funcionar, avance para três quadros-chave e tamanhos maiores. Para a conta do ComfyUI, os marcadores e o teste completo, veja [Storyboards com LTX 2.3 no Game Mode](ltx-2-3-storyboards.md).
 
@@ -175,7 +175,7 @@ O Roleplay monta um único pedido ao planejador a partir de quatro prompts selec
 | **Animation addon** | Simple Storyboard Motion | Usado só nos clipes. Acrescenta uma ação viável, o comportamento da câmera, o diálogo e o som do texto de origem, o clima do ambiente e uma pausa no fim. |
 | **Output contract** | Roleplay Keyframe JSON | Os campos estruturados de quadro-chave que o planejador devolve. |
 
-Depois, o **Storyboard Illustration Prompt** formata cada primeiro quadro para o serviço de imagem e, com os clipes ativados, o **Storyboard Video Prompt** formata o plano de movimento. Para editar esses prompts, abra a **Prompt library** (biblioteca de prompts) recolhida em Stage 1. Use **Add option** (adicionar opção) para criar um prompt personalizado e depois renomeie a opção, escreva uma descrição curta e edite o corpo. Você pode restaurar as opções nativas ao padrão. Editar um estilo visual do Roleplay não altera os planejadores do Game Mode.
+Depois, o **Prompt de ilustração do storyboard** formata cada primeiro quadro para o serviço de imagem e, com os clipes ativados, o **Prompt de vídeo do storyboard** formata o plano de movimento. Para editar esses prompts, abra a **Prompt library** (biblioteca de prompts) recolhida em Stage 1. Use **Add option** (adicionar opção) para criar um prompt personalizado e depois renomeie a opção, escreva uma descrição curta e edite o corpo. Você pode restaurar as opções nativas ao padrão. Editar um estilo visual do Roleplay não altera os planejadores do Game Mode.
 
 ### Storyboard e Illustrator juntos
 
@@ -195,8 +195,8 @@ Abra **Biblioteca → Agentes**, clique em **Storyboard** e abra a configuraçã
 | **Clip seconds** | 5 (de 1 a 15) | Duração pedida para cada clipe. |
 | **Viewer display** | Floating viewer | O padrão do visualizador do Game. O Roleplay sempre mostra os storyboards dentro do chat. |
 | **Default Roleplay episode interval** | 1 (de 1 a 100) | Material novo do Roleplay necessário entre os episódios automáticos. |
-| **Attach Card Appearance** | On | Acrescenta aos prompts de imagem a aparência dos personagens identificados. Um card ou uma persona com **Tags de imagem** em uso fornece essas tags no lugar da prosa de **Appearance**. |
-| **Send Avatar References** | On | Envia os avatares dos personagens e das personas identificados quando o serviço de imagem aceita referências. |
+| **Anexar a aparência do card** | On | Acrescenta aos prompts de imagem a aparência dos personagens identificados. Um card ou uma persona com **Tags de imagem** em uso fornece essas tags no lugar da prosa de **Appearance**. |
+| **Enviar referências de avatar** | On | Envia os avatares dos personagens e das personas identificados quando o serviço de imagem aceita referências. |
 | **Use the final image template** | On | Formata o quadro planejado antes de enviá-lo ao serviço de imagem. Em um chat de Game, é a opção **Usar o modelo do storyboard**. |
 | **Use NovelAI character prompts** | On | Prompt nativo por personagem, só nas contas oficiais compatíveis do NovelAI V4 e V4.5. Os outros serviços usam o caminho de prompt compartilhado. |
 
@@ -217,8 +217,8 @@ Quando o planejador já devolve exatamente a sintaxe que o serviço de imagem de
 Para personagens mais estáveis:
 
 - Mantenha os campos Appearance dos cards de personagem específicos e atualizados.
-- Deixe **Attach Card Appearance** ativado, a não ser que o planejador já repita os detalhes necessários.
-- Deixe **Send Avatar References** ativado quando o serviço aceitar referências e os avatares combinarem com a aparência que você quer.
+- Deixe **Anexar a aparência do card** ativado, a não ser que o planejador já repita os detalhes necessários.
+- Deixe **Enviar referências de avatar** ativado quando o serviço aceitar referências e os avatares combinarem com a aparência que você quer.
 - Prefira poucos personagens, bem visíveis, em cada quadro. O Storyboard inclui só os personagens e as personas visíveis identificados, não todos os do chat.
 
 ## Custo e desempenho

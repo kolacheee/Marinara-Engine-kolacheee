@@ -40,7 +40,7 @@ Google Translate、DeepL API、DeepLXでは、`en`、`ja`、`es`、`de`、`fr`�
 
 ### DeepL API
 
-**DeepL API**を選び、DeepLアカウントのキーを**DeepL API Key**(DeepLのAPIキー)に貼り付けます。`:fx`で終わるキーは無料プランのキーで、MarinaraはDeepLの無料サービスに送信します。それ以外のキーは有料として扱います。
+**DeepL API**を選び、DeepLアカウントのキーを**DeepLのAPIキー**に貼り付けます。`:fx`で終わるキーは無料プランのキーで、MarinaraはDeepLの無料サービスに送信します。それ以外のキーは有料として扱います。
 
 ```text
 xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx:fx
@@ -86,7 +86,7 @@ Conversationでは、パソコンでもモバイルでも、入力欄のスマ�
 
 トグルの下にある**Save translator defaults**(翻訳のデフォルト設定を保存)は、このチャットの翻訳設定を、すべてのモードの新しいチャット用に保存します。セットアップウィザードとチャットセットアップの設定が優先されます。既存のチャットは、それぞれの設定を保ちます。**Forget saved defaults**(保存したデフォルトを消去)で消去できます。[Noodle](../agents/noodle-settings.md#translation)も同じデフォルトを使います。
 
-DeepLのAPIキーとDeepLXのURLは、このMarinaraのインストールの中にとどまります。チャットのエクスポート、エクスポートしたチャットセットアップ、**Export Profile**のファイルにはこれらが含まれず、それらをインポートしても設定されることはありません。チャットを別のインストールに移した後は、もう一度入力してください。
+DeepLのAPIキーとDeepLXのURLは、このMarinaraのインストールの中にとどまります。チャットのエクスポート、エクスポートしたチャットセットアップ、**プロファイルをエクスポート**のファイルにはこれらが含まれず、それらをインポートしても設定されることはありません。チャットを別のインストールに移した後は、もう一度入力してください。
 
 ## 1つのメッセージを翻訳する
 

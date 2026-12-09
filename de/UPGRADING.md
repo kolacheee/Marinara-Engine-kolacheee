@@ -12,16 +12,14 @@ Bring Marinara Engine auf eine neuere Version, such in der App nach Updates und 
 | Android-App | Aktualisiere die APK und tipp dann auf **Install / Start Marinara**. Siehe [Android (Termux)](#android-termux). |
 | iPhone oder iPad | Aktualisiere das Gerät, auf dem der Server läuft. Siehe [iPhone und iPad](#iphone-and-ipad). |
 
-<a id="back-up-first"></a>
-
 ## Vorher ein Backup anlegen
 
 Leg vor jedem großen Versionssprung ein Backup an, und immer dann, wenn du vielleicht zu einer älteren Version zurückkehren willst.
 
 1. Öffne **Settings** (Einstellungen).
 2. Wechsle zum Tab **Data** (Daten).
-3. Such den Abschnitt **Backup & Restore** (Backup & Wiederherstellung).
-4. Klick auf **Download Backup** (Backup herunterladen).
+3. Such den Abschnitt **Backup & Wiederherstellung**.
+4. Klick auf **Backup herunterladen**.
 5. Speichere die `.zip`-Datei an einem sicheren Ort.
 
 Während der Arbeit zeigt die Schaltfläche **Creating backup…**. Danach speichert dein Browser eine `.zip` mit deinen Daten. Wie du sie wiederherstellst, steht unter [Marinara sichern und wiederherstellen](data/backup-and-restore.md).
@@ -43,8 +41,6 @@ Um das Update einmal zu überspringen, führ `start.bat --skip-update` aus. Soll
 
 Meldet der Launcher, dass Node.js zu alt ist, installier Node.js 24 LTS (Long Term Support, die empfohlene stabile Ausgabe) und starte Marinara danach erneut. Du kannst auch den neuesten Installer von der GitHub-Releases-Seite herunterladen und ausführen.
 
-<a id="macos-and-linux"></a>
-
 ### macOS und Linux
 
 1. Beende Marinara Engine.
@@ -55,8 +51,6 @@ Meldet der Launcher, dass Node.js zu alt ist, installier Node.js 24 LTS (Long Te
 ```
 
 Der Launcher holt den neuesten Code, installiert geänderte Abhängigkeiten neu, baut die App neu und startet die neue Version. Mit `./start.sh --skip-update` überspringst du das Update einmal, mit `AUTO_UPDATE_ENABLED=false` in der `.env` schaltest du automatische Updates ab. Ist Node.js zu alt, installier Node.js 24 LTS und starte den Launcher erneut.
-
-<a id="docker-or-podman"></a>
 
 ### Docker oder Podman
 
@@ -84,8 +78,6 @@ Der Launcher aktualisiert den Code, hebt Node.js bei Bedarf an, baut die App neu
 
 Nutzt du die Android-App (APK), [lade die neueste APK herunter](https://github.com/Pasta-Devs/Marinara-Engine/releases/latest/download/marinara-engine-android.apk) und öffne sie, damit Android die App aktualisiert. Öffne danach Marinara Engine und tipp auf **Install / Start Marinara**, um die Termux-Kopie zu aktualisieren und zu starten. Ein Update fragt dich nie nach Signaturdaten oder einem Geheimwert.
 
-<a id="iphone-and-ipad"></a>
-
 ### iPhone und iPad
 
 Diese Geräte führen den Server nicht aus. Das Symbol auf dem Home-Bildschirm ist eine PWA, also eine Website, die auf dem Home-Bildschirm gespeichert ist und sich wie eine App öffnet.
@@ -94,8 +86,6 @@ Diese Geräte führen den Server nicht aus. Das Symbol auf dem Home-Bildschirm i
 2. Lad die App auf dem Home-Bildschirm oder den Safari-Tab neu.
 
 Zeigt Safari weiterhin einen älteren Build, installier die PWA neu. Siehe [Die PWA löschen und neu installieren](installation/ios-pwa.md#clearing-and-reinstalling-the-pwa).
-
-<a id="manual-update-git-copy-no-launcher"></a>
 
 ### Manuelles Update (Git-Kopie, ohne Launcher)
 
@@ -140,17 +130,17 @@ Marinara kann bei GitHub nach einer neueren Version suchen. Manche Installatione
 
 ### Einen Release-Kanal wählen
 
-**Release Channel** (Release-Kanal) legt fest, welche Builds du verfolgst.
+**Release-Kanal** legt fest, welche Builds du verfolgst.
 
 - **Latest Stable:** getaggte `vX.Y.Z`-Releases. Das ist die übliche Wahl.
 - **Staging/UAT:** Vorab-Builds für Testende, die unfertig sein können. Bei dieser Wahl erscheint die Warnung „Staging builds are pre-release tester builds. Back up your app data before applying them.“
 - **ui/kolacheee (UI overhaul playtest):** der Branch `ui/kolacheee` mit dem neuen Layout für Playtester. Er folgt Staging. Erstelle zuerst ein Backup deiner App-Daten: Sobald er deine Daten aktualisiert hat, kann **Latest Stable** sie möglicherweise bis zum nächsten Release nicht mehr lesen. Git-Installationen (Windows, macOS, Linux und Termux) können hier zu diesem Kanal wechseln. Für Docker gibt es kein Image dafür, daher zeigt der Kanal in einem Container nur einen Hinweis.
 
-Wählst du in einem Browser auf dem Rechner des Servers einen anderen Kanal, heißt die Update-Schaltfläche **Switch to**, gefolgt vom Kanalnamen. Sie funktioniert selbst dann, wenn gewöhnliche Updates in der App abgeschaltet sind, und zeigt **Switching…**, solange der Wechsel läuft. Entfernte Geräte können das nur, wenn sie die Bedingungen für **Apply Update** (Update einspielen) unten erfüllen.
+Wählst du in einem Browser auf dem Rechner des Servers einen anderen Kanal, heißt die Update-Schaltfläche **Switch to**, gefolgt vom Kanalnamen. Sie funktioniert selbst dann, wenn gewöhnliche Updates in der App abgeschaltet sind, und zeigt **Switching…**, solange der Wechsel läuft. Entfernte Geräte können das nur, wenn sie die Bedingungen für **Update einspielen** unten erfüllen.
 
 ### Check for Updates
 
-Klick auf **Check for Updates** (nach Updates suchen). Während der Prüfung zeigt die Schaltfläche **Checking…**. Darunter siehst du deine Version unter **Release**, deinen Commit-Code unter **Build** und, sofern bekannt, deinen **Branch**.
+Klick auf **Nach Updates suchen**. Während der Prüfung zeigt die Schaltfläche **Checking…**. Darunter siehst du deine Version unter **Release**, deinen Commit-Code unter **Build** und, sofern bekannt, deinen **Branch**.
 
 - Bist du aktuell, meldet eine grüne Zeile „You're on the latest“ samt deiner Version.
 - Gibt es ein neueres Release, zeigt eine Karte „vX.Y.Z available“ mit einem Link **Release notes**.
@@ -162,7 +152,7 @@ Schlägt die Prüfung fehl, erscheint „Could not check for updates. Try again 
 
 ### Apply Update
 
-**Apply Update** aktualisiert eine Git-Kopie aus dem Browser heraus. Die Schaltfläche erscheint nur, wenn alle diese Punkte zutreffen:
+**Update einspielen** aktualisiert eine Git-Kopie aus dem Browser heraus. Die Schaltfläche erscheint nur, wenn alle diese Punkte zutreffen:
 
 - Die Installation ist eine Git-Kopie. Container und andere Installationen können Updates nicht auf diesem Weg einspielen.
 - Der Branch ist `main`, `master` oder `staging`, oder die Kopie steht ohne Branch auf einem Commit (detached). Eine Kopie auf einem anderen Branch gilt als Entwicklungs-Installation, und Marinara verweigert das Update.
@@ -182,9 +172,9 @@ Das Einspielen von einem anderen Gerät aus ist standardmäßig abgeschaltet. Da
 - `ADMIN_SECRET` ist in der `.env` des Servers gesetzt. Das ist ein zweites Passwort für riskante Aktionen.
 - Dasselbe Geheimnis ist auf deinem Gerät unter **Settings → Advanced → Security** gespeichert.
 
-Klick auf **Apply Update**. Die Schaltfläche zeigt **Updating…**, während der Server den Code holt, neu installiert, die App neu baut und herunterfährt. Danach erscheint „Update applied successfully. Please relaunch the app to use the new version.“ Starte Marinara erneut, um das Update abzuschließen.
+Klick auf **Update einspielen**. Die Schaltfläche zeigt **Updating…**, während der Server den Code holt, neu installiert, die App neu baut und herunterfährt. Danach erscheint „Update applied successfully. Please relaunch the app to use the new version.“ Starte Marinara erneut, um das Update abzuschließen.
 
-Wenn es nicht funktioniert hat: Fehlt **Apply Update**, zeigt Marinara den Grund an.
+Wenn es nicht funktioniert hat: Fehlt **Update einspielen**, zeigt Marinara den Grund an.
 
 - Container-Installationen zeigen das Image-Tag und den Befehl `docker compose pull && docker compose up -d`, den du auf dem Host ausführst.
 - Git-Kopien mit abgeschaltetem Einspielen zeigen einen manuellen Befehl zum Kopieren.
@@ -192,7 +182,7 @@ Wenn es nicht funktioniert hat: Fehlt **Apply Update**, zeigt Marinara den Grund
 
 ## Die App im Browser neu laden
 
-**Refresh App** (App neu laden) sitzt im selben Abschnitt **Updates**. Die Schaltfläche aktualisiert nicht den Server. Sie entfernt den Service Worker (ein kleines Skript, mit dem dein Browser die App schnell lädt), leert die Browser-Caches und lädt die Seite dann neu. Deine Chats und Einstellungen bleiben erhalten.
+**App aktualisieren** sitzt im selben Abschnitt **Updates**. Die Schaltfläche aktualisiert nicht den Server. Sie entfernt den Service Worker (ein kleines Skript, mit dem dein Browser die App schnell lädt), leert die Browser-Caches und lädt die Seite dann neu. Deine Chats und Einstellungen bleiben erhalten.
 
 Nutz sie, wenn die App veraltet oder leer aussieht, obwohl der Server schon aktualisiert ist. Während der Arbeit zeigt die Schaltfläche **Refreshing…**.
 
@@ -219,8 +209,6 @@ Die Schritte oben bleiben dieselben. Ein paar Änderungen betreffen einen Server
 
 </details>
 
-<a id="downgrading-to-an-older-version"></a>
-
 ## Downgrade auf eine ältere Version
 
 Ein Rückweg ist nicht immer möglich. Neuere Versionen speichern Daten in einem neueren Speicherformat, und ein Build verweigert Daten in einem Format, das neuer ist als das, das er kennt. Aktuelle Builds verwenden Speicherformat 10. Die Formate 8, 9 und 10 haben MMD-Avatare, die Verknüpfung von Verbindungen mit Konten und GLB/FBX-Avatare hinzugefügt. Ein Build, der nur ein älteres Format kennt, kann Daten in diesen Formaten nicht öffnen.
@@ -228,8 +216,6 @@ Ein Rückweg ist nicht immer möglich. Neuere Versionen speichern Daten in einem
 Der Launcher überspringt ein Auto-Update, das auf einer inkompatiblen Version landen würde, und der Updater in der App verweigert das Einspielen. Um zu einem älteren Build zurückzukehren, stoppe Marinara und stelle ein vollständiges Backup von vor dem Update wieder her. Der Befehl zur Konvertierung von Chat-Dateien unten kann MMD-Avatar-Einstellungen nicht umwandeln. Ändere die Formatnummer nicht von Hand.
 
 Sind deine Daten älter als Speicherformat 8, kann ein einzelner Konvertierungsbefehl die Chat-Dateien in das alte Layout zurückversetzen. Siehe [Nach dem Wechsel zu einer älteren Version zeigen Chats keine Nachrichten](TROUBLESHOOTING.md#chats-show-no-messages-after-switching-to-an-older-version).
-
-<a id="going-back-to-250"></a>
 
 ### Zurück zu 2.5.0
 
@@ -244,7 +230,7 @@ Damit du genau dorthin zurückkehren kannst, wo du warst, leg vor dem Update ein
 Die meisten Fehlschläge kommen von einer alten Node.js-Version, einem unvollständigen Download oder einem veralteten Browser-Cache.
 
 - Meldet der Launcher, Node.js sei zu alt, installier Node.js 24 LTS und starte erneut.
-- Wirkt die App nach dem Server-Update kaputt, klick auf **Refresh App**.
+- Wirkt die App nach dem Server-Update kaputt, klick auf **App aktualisieren**.
 - Lässt sich eine Git-Kopie nicht sauber aktualisieren, nimm die Befehle für das [manuelle Update](#manual-update-git-copy-no-launcher).
 
 Fehlermeldungen und Lösungen findest du unter [Fehlerbehebung in Marinara Engine](TROUBLESHOOTING.md).

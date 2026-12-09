@@ -22,11 +22,11 @@ Garde cette URL privée. Quiconque la possède peut publier des messages dans le
 
 ## Activer le miroir
 
-Le champ du webhook se trouve dans les réglages de chaque chat, dans **Connected Chats** (chats connectés). Il s'intitule **Discord Mirror** (miroir Discord), et son texte indicatif affiche `https://discord.com/api/webhooks/...`.
+Le champ du webhook se trouve dans les réglages de chaque chat, dans **Chats connectés**. Il s'intitule **Discord Mirror** (miroir Discord), et son texte indicatif affiche `https://discord.com/api/webhooks/...`.
 
 1. Ouvre le chat à mettre en miroir.
 2. Ouvre **Réglages du chat**.
-3. Repère la section **Connected Chats**.
+3. Repère la section **Chats connectés**.
 4. Colle l'URL de webhook dans le champ de saisie, vers le bas de cette section.
 
 Le miroir est maintenant actif pour ce chat. Pour le désactiver, vide le champ.

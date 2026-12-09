@@ -74,8 +74,8 @@ Expression Engine 既能看到表情（`happy`），也能看到完整名称（`
 
 打开 **Chat settings → Agents**(聊天设置 → 智能体)，找到 **Expression Engine** 卡片：
 
-- **Sprite Source**(立绘来源) 可选 **Expressions**、**Full-body** 或两者都要。默认两个都开，至少要留一个开着。
-- **Expression Avatars**(表情头像) 会把消息旁边的小头像换成对应的表情立绘。默认关闭，且只在 Roleplay 里有效。
+- **立绘来源** 可选 **Expressions**、**Full-body** 或两者都要。默认两个都开，至少要留一个开着。
+- **表情头像** 会把消息旁边的小头像换成对应的表情立绘。默认关闭，且只在 Roleplay 里有效。
 - **Only show active sprites**(只显示活跃立绘) 只显示最新一个已完成结果里出现的角色，并在生成下一个结果期间保持当前立绘可见。
 
 ### Game Mode
@@ -88,14 +88,14 @@ Expression Engine 既能看到表情（`happy`），也能看到完整名称（`
 
 ### 移动和缩放立绘
 
-只要开启了立绘归属对象，**Expression Engine** 卡片上就会出现 **Sprite Layout**(立绘布局)。
+只要开启了立绘归属对象，**Expression Engine** 卡片上就会出现 **立绘布局**。
 
 1. 点击 **Arrange**(排布)，然后把每张立绘拖到想要的位置。视觉小说模式以外，立绘只能在自己的一栏里移动。
 2. 点击 **Done**(完成)。
 
 **Reset**(重置) 会清掉你设置的位置，回到自动布局。**Default side**(默认方位) 可选 **Left**(左) 或 **Right**(右)，初始是 Left。改动它会让当前布局左右翻转。**Apply to**(应用于) 可以把布局设置给所有角色，或者只给某一个角色。
 
-四个滑块控制大小和透明程度。**Expression Size**(表情大小) 和 **Full-body Size**(全身大小) 的范围是 5% 到 200%。**Expression Opacity**(表情不透明度) 和 **Full-body Opacity**(全身不透明度) 的范围是 0% 到 100%。大小和不透明度都从 100% 起步。
+四个滑块控制大小和透明程度。**表情立绘大小** 和 **全身立绘大小** 的范围是 5% 到 200%。**表情立绘不透明度** 和 **全身立绘不透明度** 的范围是 0% 到 100%。大小和不透明度都从 100% 起步。
 
 ## 用 AI 生成立绘
 
@@ -104,10 +104,10 @@ Expression Engine 既能看到表情（`happy`），也能看到完整名称（`
 1. 打开 **Add sprites**，点击 **Generate Sprite**(生成立绘)。在用户角色编辑器里，这个按钮在 **Add Sprite** 里。**Generate Sprites** 窗口会打开。
 2. 在顶部选择来源：**Expressions (Portrait)**(表情半身像) 或 **Full-body**。
 3. 选择一个 **Image Generation Connection**(图像生成连接)。
-4. 可以添加最多四张 **Reference Images**(参考图)，或者勾选复选框，把当前头像或角色设定图当作参考。角色已有立绘时，**Use a saved sprite as a reference image**(使用已保存的立绘作为参考图) 默认开启：请求会附上角色的静息表情图（有 neutral 时就用它），让新立绘与已有立绘保持一致。
-5. 填写 **Appearance Description**(外观描述)。这一项必填。
-6. 可以开启 **Transparent sprite background**(透明立绘背景)。Marinara 会让背景透明。能生成透明背景图片的模型会收到相应要求，生成图片的边缘会原样保留。其他模型会画一层和 **Appearance Description** 里的颜色都不同的纯绿色、洋红或青色背景，再由 Marinara 去掉。复选框下方的文字会说明采用哪种方式。哪些模型能生成透明背景图片，在连接中设置：见[透明背景](../media/image-providers.md#transparent-backgrounds)。
-7. 设置 **Expression Count**(表情数量)（全身图则是 **Pose Count**(姿势数量)），并挑选要生成哪些表情或姿势。
+4. 可以添加最多四张 **参考图**，或者勾选复选框，把当前头像或角色设定图当作参考。角色已有立绘时，**Use a saved sprite as a reference image**(使用已保存的立绘作为参考图) 默认开启：请求会附上角色的静息表情图（有 neutral 时就用它），让新立绘与已有立绘保持一致。
+5. 检查 **外貌描述**。初始内容与头像生成器使用的外观相同：开启图片外观覆盖时使用图片外观，否则使用卡片的外观或描述。这一项必填。
+6. 可以开启 **Transparent sprite background**(透明立绘背景)。Marinara 会让背景透明。能生成透明背景图片的模型会收到相应要求，生成图片的边缘会原样保留。其他模型会画一层和 **外貌描述** 里的颜色都不同的纯绿色、洋红或青色背景，再由 Marinara 去掉。复选框下方的文字会说明采用哪种方式。哪些模型能生成透明背景图片，在连接中设置：见[透明背景](../media/image-providers.md#transparent-backgrounds)。
+7. 设置 **表情数量**（全身图则是 **姿势数量**），并挑选要生成哪些表情或姿势。
 8. 可选，仅适用于表情：勾选 **Flag faces that don't match their expression**(标记不符合指定表情的面部图片)。[能读取图片的判定模型](../connections/decision-models.md#features-that-look-at-pictures) 会在每张脸画好后检查它，用 **Check**(检查) 标记可能不符合指定表情的图片，方便取消勾选或重画。每张脸都需要一点时间。没有这样的模型时，复选框会变灰。
 9. 点击 **Generate**(生成)。
 

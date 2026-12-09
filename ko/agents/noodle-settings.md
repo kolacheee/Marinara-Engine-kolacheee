@@ -110,7 +110,7 @@ Noodle은 첫 프로필을 준비하기 전에 활성 계정을 먼저 고릅니
 
 작동하지 않는 경우: 이미지 생성을 켰는데 쓸 수 있는 이미지 모델이 없으면 새로고침이 막히고 "Choose an image generation connection for Noodle first."가 표시됩니다. 이미지 생성에 실패하면 한 번 다시 시도합니다. 다시 실패하면 새로고침은 계속 진행되고 텍스트만 있는 깔끔한 게시물을 공개합니다.
 
-이 이미지 프롬프트에 쓰는 템플릿은 **Noodle Post Image**입니다. **Settings → Media → Prompt Overrides**(설정 → 미디어 → 프롬프트 재정의)에서 편집하세요. 이미지 지침은 이 템플릿으로 들어가고, 그 결과는 스타일 프로필을 거칩니다. [이미지와 동영상을 위한 Prompt Overrides](../prompts/prompt-overrides.md)와 [이미지 스타일 프로필](../media/style-profiles.md)을 참고하세요. Professor Mari는 캐릭터 카드가 없어서 이미지 게시물에 내장 아바타와 참조 그림을 사용합니다.
+이 이미지 프롬프트에 쓰는 템플릿은 **Noodle Post Image**입니다. **Settings → Media → Prompt overrides**(설정 → 미디어 → 프롬프트 재정의)에서 편집하세요. 이미지 지침은 이 템플릿으로 들어가고, 그 결과는 스타일 프로필을 거칩니다. [이미지와 동영상을 위한 Prompt Overrides](../prompts/prompt-overrides.md)와 [이미지 스타일 프로필](../media/style-profiles.md)을 참고하세요. Professor Mari는 캐릭터 카드가 없어서 이미지 게시물에 내장 아바타와 참조 그림을 사용합니다.
 
 <a id="image-understanding"></a>
 
@@ -135,7 +135,7 @@ Noodle은 첫 프로필을 준비하기 전에 활성 계정을 먼저 고릅니
 
 ### 작성 모델의 어조 바꾸기
 
-작성 모델에 내장된 어조와 창작 자유도 지시는 **Settings → Media → Prompt Overrides → Noodle Timeline Voice & Tone**에서 다시 쓸 수 있습니다. 섹션 제목에는 "Image"가 붙어 있지만, 이 목록에는 사용자 지정할 수 있는 Noodle과 Conversation의 텍스트 프롬프트가 모두 들어 있습니다. 그곳의 기본 문구는 직접 쓴 글을 저장하기 전까지 **Enhanced tone & continuity**를 따르며, 저장한 뒤에는 그 설정과 관계없이 직접 쓴 글을 사용합니다.
+작성 모델에 내장된 어조와 창작 자유도 지시는 **Settings → Media → Prompt overrides → Noodle Timeline Voice & Tone**에서 다시 쓸 수 있습니다. 섹션 제목에는 "Image"가 붙어 있지만, 이 목록에는 사용자 지정할 수 있는 Noodle과 Conversation의 텍스트 프롬프트가 모두 들어 있습니다. 그곳의 기본 문구는 직접 쓴 글을 저장하기 전까지 **Enhanced tone & continuity**를 따르며, 저장한 뒤에는 그 설정과 관계없이 직접 쓴 글을 사용합니다.
 
 이 재정의는 어조만 다룹니다. 어떤 구조화된 동작이 허용되는지처럼 새로고침 결과를 올바르게 유지하는 규칙은 항상 그대로 적용됩니다.
 
@@ -174,7 +174,7 @@ Noodle은 첫 프로필을 준비하기 전에 활성 계정을 먼저 고릅니
 Noodle과 채팅은 두 방향으로 컨텍스트를 주고받을 수 있습니다. 한쪽을 켜도 다른 쪽은 켜지지 않습니다.
 
 - Noodle 설정의 **Carryover to chats**는 Noodle 활동을 채팅으로 보냅니다. [Carryover](#carryover)를 참고하세요.
-- **Allow Noodle references**는 채팅 활동을 Noodle로 보내는 채팅별 토글입니다. 채팅 자체 설정의 **Connected Chats**(연결된 채팅) 근처에 있습니다. [채팅 설정 개요](../chats/chat-settings.md)를 참고하세요. 기본값은 **off**입니다. 설명에는 "Timeline refreshes may include recent messages from this chat, with the chat name, mode, and participants stated in the prompt."라고 적혀 있습니다. 그 채팅에서 [Conversation 캐릭터 스케줄](../conversation/schedules.md)도 돌고 있다면, 그 이야기 속 캐릭터의 현재 상태와 활동(예: "currently dnd (At the office)")이 들어가며, 적용 범위는 그 채팅으로 한정됩니다.
+- **Allow Noodle references**는 채팅 활동을 Noodle로 보내는 채팅별 토글입니다. 채팅 자체 설정의 **Connected chats**(연결된 채팅) 근처에 있습니다. [채팅 설정 개요](../chats/chat-settings.md)를 참고하세요. 기본값은 **off**입니다. 설명에는 "Timeline refreshes may include recent messages from this chat, with the chat name, mode, and participants stated in the prompt."라고 적혀 있습니다. 그 채팅에서 [Conversation 캐릭터 스케줄](../conversation/schedules.md)도 돌고 있다면, 그 이야기 속 캐릭터의 현재 상태와 활동(예: "currently dnd (At the office)")이 들어가며, 적용 범위는 그 채팅으로 한정됩니다.
 
 둘 중 하나만 써도 되고, 둘 다 같이 써도 됩니다.
 

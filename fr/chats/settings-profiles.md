@@ -93,7 +93,7 @@ Conversation et Roleplay ont chacun une configuration de chat **Par défaut** in
 
 L'étoile à côté de **Réinitialiser la vue**, dans la barre de titre de Réglages du chat, enregistre une disposition de fenêtres favorite pour les nouveaux chats. L'étoile à côté du menu déroulant **Configuration de chat** choisit plutôt la configuration de chat par défaut. Les étapes sont décrites dans [Choisir une disposition pour les nouveaux chats](chat-settings.md#choosing-a-layout-for-new-chats).
 
-Quand un nouveau chat utilise une configuration de chat par défaut qui a une disposition enregistrée, cette disposition prend le pas sur la disposition favorite. Une configuration de chat sans disposition enregistrée conserve celle du chat, y compris celle qui vient d'une favorite. Une configuration de chat applique quand même son propre réglage des conseils de disposition (les anciennes configurations de chat qui n'en ont pas affichent les conseils) et son propre mode Scoped Regex Scripts, ou la valeur par défaut du preset de prompt si elle n'en a pas.
+Quand un nouveau chat utilise une configuration de chat par défaut qui a une disposition enregistrée, cette disposition prend le pas sur la disposition favorite. Une configuration de chat sans disposition enregistrée conserve celle du chat, y compris celle qui vient d'une favorite. Une configuration de chat applique quand même son propre réglage des conseils de disposition (les anciennes configurations de chat qui n'en ont pas affichent les conseils) et son propre mode Scripts regex ciblés, ou la valeur par défaut du preset de prompt si elle n'en a pas.
 
 ## Ce que contient une configuration de chat
 
@@ -102,7 +102,7 @@ Une configuration de chat enregistre la façon dont le chat dialogue avec le mod
 - La connexion.
 - Le preset de prompt (appelé source du prompt en Conversation), avec les choix que tu as faits pour ses [variables de preset](../prompts/preset-variables.md). Appliquer la configuration de chat donne ces choix au chat. Une configuration de chat enregistrée avant qu'elle puisse les contenir laisse au chat ses propres choix.
 - Les agents et les outils.
-- La traduction, Memory Recall et Advanced Parameters.
+- La traduction, Memory Recall et Paramètres avancés.
 - La disposition des fenêtres et des boutons : positions, tailles, épinglages, verrouillages, outils rangés dans Réglages du chat ou détachés, fenêtres de contrôles ouvertes, et positions des boutons sur ordinateur et téléphone. Les configurations de chat sans disposition enregistrée, comme **Par défaut**, laissent la disposition du chat telle quelle.
 - Le masquage ou non des conseils de disposition. Appliquer **Par défaut**, ou une ancienne configuration de chat sans ce choix, affiche à nouveau les conseils.
 - Les autres options de chat réutilisables.
@@ -139,4 +139,4 @@ Tout le reste demeure tel que chaque chat l'a réglé :
 - Les commandes Roleplay que seul son narrateur peut utiliser.
 - Le fait que Noodle puisse ou non utiliser ses messages.
 
-Advanced Parameters et la description automatique des images (activée ou non, et la connexion qui décrit les images) ne changent que dans les chats qui utilisent la connexion de la configuration de chat, car ils sont définis pour cette connexion. Les emplois du temps des personnages ne changent que s'ils ont été activés ou désactivés dans le chat depuis lequel tu enregistres. Knowledge Retrieval, Knowledge Router, Lorebook Keeper et Expression Engine restent activés ou désactivés, avec leurs modèles de prompt, comme chaque chat les a réglés. Chaque chat choisit lui-même leurs sources, leur lorebook ou leurs sprites.
+Paramètres avancés et la description automatique des images (activée ou non, et la connexion qui décrit les images) ne changent que dans les chats qui utilisent la connexion de la configuration de chat, car ils sont définis pour cette connexion. Les emplois du temps des personnages ne changent que s'ils ont été activés ou désactivés dans le chat depuis lequel tu enregistres. Knowledge Retrieval, Knowledge Router, Lorebook Keeper et Expression Engine restent activés ou désactivés, avec leurs modèles de prompt, comme chaque chat les a réglés. Chaque chat choisit lui-même leurs sources, leur lorebook ou leurs sprites.

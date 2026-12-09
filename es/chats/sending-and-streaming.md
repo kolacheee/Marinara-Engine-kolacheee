@@ -15,7 +15,7 @@ Si no funcionó: si el chat no tiene ningún modelo configurado, la respuesta fa
 
 ### Send on Enter
 
-Está en **Settings → Chatting → Message Box** (Configuración → Chateando → Cuadro de mensaje). Hay un interruptor por cada modo de chat, guardado en el dispositivo donde lo configuras, así que un teléfono y una computadora pueden tener valores distintos.
+Está en **Configuración → Chateando → Cuadro de mensaje**. Hay un interruptor por cada modo de chat, guardado en el dispositivo donde lo configuras, así que un teléfono y una computadora pueden tener valores distintos.
 
 | Modo de chat | Predeterminado | Cuando está desactivado |
 | --- | --- | --- |

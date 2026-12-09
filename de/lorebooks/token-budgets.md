@@ -15,7 +15,7 @@ Marinara wendet jedes Mal, wenn es einen Prompt baut, zwei Budgets an. Würde ei
 
 1. Öffne ein Lorebook über **Bibliothek → Lorebooks**.
 2. Klick auf **Lorebook-Einstellungen** (im klassischen Layout der Tab **Übersicht**).
-3. Leg **Token-Budget** und **Eintragslimit** fest und klick dann auf **Speichern**.
+3. Leg unter **Durchsuchen** **Token-Budget** und **Eintragslimit** fest und klick dann auf **Speichern**.
 
 | Einstellung | Standard | Wirkung |
 | --- | --- | --- |
@@ -44,10 +44,10 @@ Passen mehr Einträge, als ein Budget zulässt, fügt Marinara die Einträge in 
 
 Marinara nimmt jeden Eintrag mit, der noch hineinpasst. Passt einer nicht, überspringt Marinara ihn und prüft die übrigen weiter. So kann ein kleinerer Eintrag noch hineinkommen, nachdem ein größerer übersprungen wurde.
 
-## Übersprungene Einträge im Active Context sehen
+## Übersprungene Einträge im aktiven Kontext sehen
 
 1. Öffne **Chat-Einstellungen**.
-2. Klapp **Active Context** (aktiver Kontext) auf. Dort steht die letzte Lorebook-Suche.
+2. Klapp **Aktiver Kontext** auf. Dort steht die letzte Lorebook-Suche.
 
 Wurden passende Einträge übersprungen, steht oben ein Hinweis: „N matching lore entries were skipped by token budget.“ Er nennt jedes Budget, durch das Einträge übersprungen wurden, und wo du es änderst. Klapp ihn auf, um jeden übersprungenen Eintrag zu sehen, mit seinem Lorebook, seinen passenden Schlüsselwörtern, seiner geschätzten Größe und dem bereits verbrauchten Anteil des Budgets. Als Grund steht einer der folgenden da.
 
@@ -60,19 +60,28 @@ Wurden passende Einträge übersprungen, steht oben ein Hinweis: „N matching l
 
 Ein Eintrag mit leerem Text oder mit Text, den Makros zu nichts machen, steht nicht in der Liste. Seine Makros laufen trotzdem, ein `{{setvar}}` darin setzt die Variable also weiterhin. Stehen beide Budgets auf 0, kann nur die Grenze für den Ort übersprungene Einträge aufführen.
 
-Werden große Lorebooks immer wieder übersprungen, empfiehlt **Active Context** die Agenten **Knowledge Retrieval** oder **Knowledge Router**. Siehe [Wissensquellen](../agents/knowledge-sources.md). Für große Lorebooks eignen sie sich oft besser als eine höhere Grenze.
+Werden große Lorebooks immer wieder übersprungen, empfiehlt **Aktiver Kontext** die Agenten **Knowledge Retrieval** oder **Knowledge Router**. Siehe [Wissensquellen](../agents/knowledge-sources.md). Für große Lorebooks eignen sie sich oft besser als eine höhere Grenze.
 
 ## Rekursives Durchsuchen
 
 Normalerweise durchsucht Marinara nur deine letzten Nachrichten nach Schlüsselwörtern. Ist **Recursive** an, durchsucht es auch den Text neu aktivierter Einträge. So kann ein Eintrag verwandte Einträge nachziehen.
 
-1. Öffne das Lorebook und klick auf **Overview**.
-2. Schalte **Recursive** ein. Standardmäßig ist es aus.
-3. Passe **Max Depth** an, wenn du ändern willst, wie weit die Verkettung reicht.
+1. Öffne das Lorebook und klick auf **Lorebook-Einstellungen** (auf dem Handy die Schaltfläche mit den Schiebereglern oben). Im klassischen Layout öffnest du den Tab **Übersicht**.
+2. Schalte unter **Durchsuchen** die Option **Rekursiv** ein. Standardmäßig ist sie aus.
+3. Passe **Maximale Tiefe** an, wenn du ändern willst, wie weit die Verkettung reicht. Die Einstellung erscheint, sobald **Rekursiv** an ist.
+4. Klick auf **Speichern**.
 
-**Max Depth** ist die Anzahl zusätzlicher Suchdurchläufe. Der Standard ist 3, möglich sind Werte von 1 bis 10. Höhere Werte finden mehr zusammenhängendes Wissen und brauchen mehr Rechenzeit.
+**Maximale Tiefe** ist die Anzahl zusätzlicher Suchdurchläufe. Der Standard ist 3, möglich sind Werte von 1 bis 10. Höhere Werte finden mehr zusammenhängendes Wissen und brauchen mehr Rechenzeit.
 
-Jeder Eintrag hat außerdem einen eigenen Schalter **Recursion** (Rekursion), der standardmäßig aus ist. Er entscheidet, ob der Inhalt dieses Eintrags weitere Einträge auslösen kann. Lass ihn aus, solange der Eintrag keine weiteren nachziehen soll. Siehe [Lorebook-Einträge: Schlüsselwörter, Position und Timing](entries.md).
+Jeder Eintrag hat außerdem in seinem Panel unter **Verhalten** drei Schalter, die bestimmen, wie er daran teilnimmt:
+
+| Schalter | Standard | Wenn er an ist |
+| --- | --- | --- |
+| **Rekursion verhindern** | Bei neuen Einträgen an | Der Inhalt dieses Eintrags kann keine anderen Einträge auslösen. Schalte ihn bei Einträgen aus, die weitere nachziehen sollen. |
+| **Von Rekursion ausschließen** | Aus | Der Inhalt anderer Einträge kann diesen Eintrag nicht aktivieren; das kann nur der Chat. |
+| **Bis zur Rekursion verzögern** | Aus | Dieser Eintrag wird nur durch den Inhalt anderer Einträge aktiviert, nie allein durch den Chat. |
+
+Auch mit eingeschaltetem **Rekursiv** wird also nichts verkettet, bis du **Rekursion verhindern** bei mindestens einem Eintrag ausschaltest. Aus SillyTavern importierte Einträge behalten ihre dortigen Rekursionseinstellungen. Im klassischen Layout hat jeder Eintrag stattdessen einen einzelnen Schalter **Rekursion**, der standardmäßig aus ist – also das Gegenteil von **Rekursion verhindern**. Siehe [Lorebook-Einträge: Schlüsselwörter, Position und Timing](entries.md#groups-filters-and-other-options).
 
 Rekursion umgeht die Budgets nicht. Einträge aus einem rekursiven Durchlauf zählen auf das **Token-Budget**, das **Eintragslimit** und das **Lorebook-Token-Budget** des Chats.
 

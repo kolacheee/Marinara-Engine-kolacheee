@@ -59,12 +59,12 @@ Generationの設定で**Expose media prompts before sending**(送信前にメデ
 | **ストーリーボードのアニメーションを自動作成** | Automatic generationに従う | キーフレームごとにMP4のクリップを作ります。 |
 | **ターンごとのキーフレーム数** | 3(範囲は1から200) | 目標とするフレームの枚数です。ターンが短いと枚数が減ることがあります。 |
 | **アニメーションクリップの長さ** | 5秒(範囲は1から15) | クリップ1本ごとに要求する長さです。サービスによっては範囲内に丸められることがあります。 |
-| **Viewer Display** | Floating | ドラッグできるビューアーか、Game全体の背景かを選びます。 |
+| **ビューアーの表示** | Floating | ドラッグできるビューアーか、Game全体の背景かを選びます。 |
 | **Illustration Planner** | Still Keyframes | 完成した静止画のイラストを計画します。 |
 | **Animation Planner** | Comic Page Animation | アニメーション向きの最初のフレームと動きの指示を計画します。 |
 | **ストーリーボードのテンプレートを使う** | On | 選んだ最終的なイラスト整形プロンプトを適用します。 |
-| **Storyboard Illustration Prompt** | Game Scene Illustration | 計画したフレームを画像サービス向けに整形します。 |
-| **Storyboard Video Prompt** | Cinematic Scene Video | 最初のフレームと動きの計画を動画サービス向けに整形します。 |
+| **ストーリーボードのイラストのプロンプト** | Game Scene Illustration | 計画したフレームを画像サービス向けに整形します。 |
+| **ストーリーボードの動画プロンプト** | Cinematic Scene Video | 最初のフレームと動きの計画を動画サービス向けに整形します。 |
 
 パッケージには、NovelAI、コミック、漫画、アニメ、LTX向けのプランナーも入っています。アニメーションのプランナーを選んだだけでは動画は有効になりません。**ストーリーボードのアニメーションを自動作成**と動画のアカウントがやはり必要です。
 
@@ -77,9 +77,9 @@ Game Modeは、静止画とアニメーションで別々のプランナーを�
 ```text
 completed GM narration
   -> still or animation planner
-  -> Storyboard Illustration Prompt
+  -> Storyboard illustration prompt
   -> image account
-  -> optional Storyboard Video Prompt
+  -> optional Storyboard video prompt
   -> video account
 ```
 
@@ -102,7 +102,7 @@ completed GM narration
 
 #### Googleでのコミック絵コンテ
 
-流れ: **Illustration Planner**はStill Keyframes、**Animation Planner**はComic Page Animation、**Storyboard Illustration Prompt**はGame Scene Illustration、**Storyboard Video Prompt**はComic Page Video、**ストーリーボードのテンプレートを使う**はOnです。
+流れ: **Illustration Planner**はStill Keyframes、**Animation Planner**はComic Page Animation、**ストーリーボードのイラストのプロンプト**はGame Scene Illustration、**ストーリーボードの動画プロンプト**はComic Page Video、**ストーリーボードのテンプレートを使う**はOnです。
 
 Gameのチェックリストは次のとおりです。
 
@@ -117,7 +117,7 @@ Gameのチェックリストは次のとおりです。
 
 #### NovelAIへのタグの直接送信
 
-流れ: **Illustration Planner**はNovelAI Keyframesです。**Storyboard Illustration Prompt**には、プロンプトが下のテキストだけの独自の選択肢を作ります。**ストーリーボードのテンプレートを使う**はOnにします。Animation PlannerとVideo Promptは変更しません。
+流れ: **Illustration Planner**はNovelAI Keyframesです。**ストーリーボードのイラストのプロンプト**には、プロンプトが下のテキストだけの独自の選択肢を作ります。**ストーリーボードのテンプレートを使う**はOnにします。Animation PlannerとVideo Promptは変更しません。
 
 ```text
 ${scenePrompt}
@@ -125,10 +125,10 @@ ${scenePrompt}
 
 Gameのチェックリストは次のとおりです。
 
-- **画像スタイル**: Danbooru。あわせて、Danbooruのプロファイルから文章形式の**Style text**を削除します。
+- **画像スタイル**: Danbooru。**スタイルのテキスト**は見た目を説明する文章です。プロンプトをタグだけにしたい場合は空にしてください。
 - **キャンペーンのアートスタイルを使う**: Off
-- **Attach Card Appearance**: Off
-- **Send Avatar References**: Off
+- **カードの外見を添付**: Off
+- **アバターの参照を送信**: Off
 - **NovelAIのキャラクタープロンプトを使う**: Off
 - **Queue media generation requests**: On
 - ポジティブ、ネガティブ、イラストの各タグは必要に応じて調整します。
@@ -137,11 +137,9 @@ Gameのチェックリストは次のとおりです。
 
 #### ローカルのKrea 2 + LTX 2.3
 
-流れ: **Illustration Planner**は静止画だけの場合の受け皿としてStill Keyframes、**Animation Planner**はLTX Simple Image-to-Video、**Storyboard Illustration Prompt**はStoryboard First Frame、**Storyboard Video Prompt**はNarration Passthrough、**ストーリーボードのテンプレートを使う**はOnです。
+流れ: **Illustration Planner**は静止画だけの場合の受け皿としてStill Keyframes、**Animation Planner**はLTX Simple Image-to-Video、**ストーリーボードのイラストのプロンプト**はStoryboard First Frame、**ストーリーボードの動画プロンプト**はNarration Passthrough、**ストーリーボードのテンプレートを使う**はOnです。
 
 VRAMが8 GBのGPUでは、480pのキーフレーム1枚から始めます。うまく動いたら、キーフレーム3枚やより大きなサイズへ進めます。ComfyUIのアカウント、プレースホルダー、確認手順の全体は[Game ModeのLTX 2.3絵コンテ](ltx-2-3-storyboards.md)を参照してください。
-
-<a id="roleplay-storyboards"></a>
 
 ## Roleplayの絵コンテ
 
@@ -177,7 +175,7 @@ Roleplayでは、選んだ4つのプロンプトから、1回分のプランナ�
 | **Animation addon** | Simple Storyboard Motion | クリップのときだけ使います。実現できる動作を1つ、カメラの挙動、元になるセリフと効果音、環境音、終わりの静止を加えます。 |
 | **Output contract** | Roleplay Keyframe JSON | プランナーが返す、構造化されたキーフレームの項目です。 |
 
-続いて**Storyboard Illustration Prompt**が、最初のフレームをそれぞれ画像サービス向けに整形します。クリップがオンなら、**Storyboard Video Prompt**が動きの計画を整形します。これらを編集するには、Stage 1にある折りたたまれた**Prompt library**(プロンプトライブラリー)を開きます。**Add option**(候補を追加)で独自のプロンプトを追加し、名前を変え、短い説明を加え、本文を編集してください。組み込みの選択肢はデフォルトに戻せます。Roleplayの視覚スタイルを編集しても、Game Modeのプランナーは変わりません。
+続いて**ストーリーボードのイラストのプロンプト**が、最初のフレームをそれぞれ画像サービス向けに整形します。クリップがオンなら、**ストーリーボードの動画プロンプト**が動きの計画を整形します。これらを編集するには、Stage 1にある折りたたまれた**Prompt library**(プロンプトライブラリー)を開きます。**Add option**(候補を追加)で独自のプロンプトを追加し、名前を変え、短い説明を加え、本文を編集してください。組み込みの選択肢はデフォルトに戻せます。Roleplayの視覚スタイルを編集しても、Game Modeのプランナーは変わりません。
 
 ### StoryboardとIllustratorの併用
 
@@ -197,8 +195,8 @@ StoryboardはIllustratorとは別のエージェントで、Illustratorの手動
 | **Clip seconds** | 5(範囲は1から15) | クリップ1本ごとに要求する長さです。 |
 | **Viewer display** | Floating viewer | Gameのビューアーのデフォルトです。Roleplayでは、絵コンテを常にチャット内にそのまま表示します。 |
 | **Default Roleplay episode interval** | 1(範囲は1から100) | 自動エピソードのあいだに必要な、Roleplayの新しい本文の量です。 |
-| **Attach Card Appearance** | オン | 一致したキャラクターの外見を画像プロンプトに追加します。カードやペルソナで**Image tags**(画像タグ)を使用中の場合は、**Appearance**の説明文の代わりにそのタグを渡します。 |
-| **Send Avatar References** | On | 画像サービスが参照画像を受け付ける場合に、該当するキャラクターとペルソナのアバターを送ります。 |
+| **カードの外見を添付** | オン | 一致したキャラクターの外見を画像プロンプトに追加します。カードやペルソナで**Image tags**(画像タグ)を使用中の場合は、**Appearance**の説明文の代わりにそのタグを渡します。 |
+| **アバターの参照を送信** | On | 画像サービスが参照画像を受け付ける場合に、該当するキャラクターとペルソナのアバターを送ります。 |
 | **Use the final image template** | On | 計画したフレームを、画像サービスへ送る前に整形します。Gameのチャットでは、これが**ストーリーボードのテンプレートを使う**です。 |
 | **Use NovelAI character prompts** | On | 対応する公式NovelAI V4/V4.5のアカウントでのみ、キャラクターごとの本来のプロンプト方式を使います。ほかのサービスでは、共通のプロンプトの経路を使います。 |
 
@@ -219,8 +217,8 @@ Stage 3の**Image-aware shot planning**(画像を考慮したショット計画)
 キャラクターを安定させるには、次の点に気を付けます。
 
 - キャラクターカードのAppearance欄を具体的に書き、内容を最新に保ちます。
-- プランナーが必要な情報をすでに繰り返している場合を除き、**Attach Card Appearance**はオンのままにします。
-- サービスが参照画像を受け付け、アバターが狙いどおりの見た目なら、**Send Avatar References**はオンのままにします。
+- プランナーが必要な情報をすでに繰り返している場合を除き、**カードの外見を添付**はオンのままにします。
+- サービスが参照画像を受け付け、アバターが狙いどおりの見た目なら、**アバターの参照を送信**はオンのままにします。
 - 1フレームに登場させるキャラクターは少人数にし、一人ひとりがはっきり見えるようにします。Storyboardが含めるのは、チャットのすべてのキャラクターではなく、該当する映っているキャラクターとペルソナだけです。
 
 ## 費用と処理時間
@@ -230,8 +228,6 @@ Stage 3の**Image-aware shot planning**(画像を考慮したショット計画)
 ## 旧来の絵コンテの仕組みで作ったGame
 
 既存のGameのチャットには、以前の内蔵の絵コンテUIで設定した値が残っていることがあります。パッケージをインストールすると、Marinaraはそれをチャットごとの上書きとして保持するため、古いGameは現在のエージェントのデフォルトとは違う動きをすることがあります。**チャット設定 → エージェント → ストーリーボード**を開き、各欄のリセット操作を使うと、その欄が再びエージェントのデフォルトに従います。これらの設定は移行用のデータにすぎません。生成には、そのGameでパッケージがインストールされ、オンになっていることが引き続き必要です。
-
-<a id="troubleshooting"></a>
 
 ## トラブルシューティング
 

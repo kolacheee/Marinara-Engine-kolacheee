@@ -19,7 +19,7 @@ Intiface Central이 실행 중이고 서버가 시작되어 있지 않으면 Mar
 1. Conversation, Roleplay 또는 Game 채팅을 여세요.
 2. **Chat settings**(채팅 설정)를 열고 **Agents**(에이전트)로 이동하세요.
 3. **Haptic Feedback** 에이전트를 추가하세요. **Agents** 목록에 **Haptic Feedback** 카드가 나타납니다.
-4. 카드 위쪽의 **Haptic Feedback** 토글을 켜세요.
+4. 카드 위쪽의 **Haptic feedback** 토글을 켜세요.
 
 이 토글은 기본값이 꺼짐입니다. 꺼져 있으면 설명에 "Allow this agent to send touch cues during the chat."이라고 표시되고, 켜져 있으면 "Touch cues are enabled for this chat."이라고 표시됩니다. 토글을 켜면 AI가 글을 쓰는 동안 숨은 촉감 신호를 보냅니다. 이 신호는 채팅 텍스트로 표시되지 않으며, 연결된 모든 기기로 전달됩니다.
 
@@ -50,7 +50,7 @@ ws://127.0.0.1:12345
 
 `127.0.0.1`은 지금 쓰고 있는 이 컴퓨터를 뜻합니다. 입력란을 비워 두면 Marinara는 서버 기본값을 사용하며, 이 기본값은 `.env`의 `INTIFACE_URL` 환경 변수로 바꿀 수 있습니다. [서버 설정 참고 문서](../CONFIGURATION.md)를 참고하세요. Marinara는 주소를 채팅과 함께 저장하고 이 브라우저에도 기억해 두므로, 여기서 여는 다른 채팅도 그 주소로 시작합니다.
 
-주소는 이 Marinara 설치에만 남습니다. 채팅 내보내기, 내보낸 채팅 구성, **Export Profile**(프로필 내보내기) 파일에는 들어가지 않으며, 이런 파일을 가져와도 주소가 설정되지 않습니다. 채팅을 다른 설치로 옮긴 뒤에는 주소를 다시 입력하세요.
+주소는 이 Marinara 설치에만 남습니다. 채팅 내보내기, 내보낸 채팅 구성, **Export profile**(프로필 내보내기) 파일에는 들어가지 않으며, 이런 파일을 가져와도 주소가 설정되지 않습니다. 채팅을 다른 설치로 옮긴 뒤에는 주소를 다시 입력하세요.
 
 Marinara를 Docker로 실행하거나 다른 기기의 브라우저에서 열면 `127.0.0.1`로는 Intiface Central에 닿지 않습니다. Intiface Central을 실행하는 컴퓨터의 주소를 입력하세요. 숫자 부분은 그 컴퓨터의 실제 주소로 바꾸세요.
 
@@ -84,7 +84,7 @@ AI가 기기를 전혀 작동시키지 않으면 다음을 순서대로 확인�
 
 1. Intiface Central이 열려 있고 서버가 시작되었는지 확인하세요.
 2. 기기가 페어링되어 있고, **Scan for devices**를 클릭한 뒤 목록에 나타나는지 확인하세요.
-3. 상태 점이 초록색이고 **Haptic Feedback** 토글이 켜져 있는지 확인하세요.
+3. 상태 점이 초록색이고 **Haptic feedback** 토글이 켜져 있는지 확인하세요.
 4. 휴대폰이나 원격 기기에서 쓰고 있다면 [다른 기기에서 사용하기](#use-it-from-another-device)를 참고하세요.
 
 Intiface Central이 연결되지 않았거나 연결된 기기가 없으면 Marinara는 신호를 조용히 건너뛰고 채팅에 오류를 표시하지 않습니다.

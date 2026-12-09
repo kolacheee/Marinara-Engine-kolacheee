@@ -353,7 +353,7 @@ Ce sont les prompts positifs et négatifs exactement tels qu'affichés dans la r
 
 ## Personnaliser le prompt d'illustration automatique
 
-Ouvre **Settings → Media → Prompt Overrides** (Paramètres → Médias → Redéfinitions de prompt) et sélectionne **Maps location artwork**. C'est le modèle global utilisé par Maps pour prévisualiser et générer les illustrations de lieu automatiques. Les variables s'écrivent avec la syntaxe `${variableName}` et s'insèrent depuis l'éditeur.
+Ouvre **Bibliothèque → Configurations de chat → Réglages des images → Prompts** et sélectionne **Maps location artwork**. C'est le modèle global utilisé par Maps pour prévisualiser et générer les illustrations de lieu automatiques. Les variables s'écrivent avec la syntaxe `${variableName}` et s'insèrent depuis l'éditeur.
 
 | Variable                                            | Signification                                              |
 | --------------------------------------------------- | ---------------------------------------------------------- |
@@ -507,7 +507,7 @@ Aucun chemin de parents actifs, d'enfants actifs et de liens directs disponibles
 
 ### Les prompts d'illustration automatiques contiennent des éléments indésirables
 
-- Le genre de Game apparaît toujours : ouvre **Settings → Media → Prompt Overrides → Maps location artwork**, retire `${genreLine}` et enregistre.
+- Le genre de Game apparaît toujours : ouvre **Paramètres → Médias → Remplacements de prompt → Maps location artwork**, retire `${genreLine}` et enregistre.
 - Le style de campagne apparaît alors qu'il devrait être désactivé : vérifie **Réglages du chat → Illustrator → Use campaign art style**. Quand cet interrupteur est désactivé, `${campaignArtStyle}` et `${campaignArtStyleLine}` sont vides.
 - Un point de repère parent apparaît sur toutes les images d'enfant : évite `${parentLocationDescription}` et `${locationPath}` dans le modèle, sauf s'ils sont nécessaires.
 - Le prompt négatif contient du texte inattendu : modifie le champ négatif avant de confirmer, puis vérifie le réglage d'image négatif global. Le modèle de Maps ne construit que le prompt positif.

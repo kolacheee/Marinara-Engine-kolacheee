@@ -66,7 +66,7 @@ Marinara jest darmowa. Usługa AI zwykle nie: płacisz tyle, ile nalicza, a wiel
 
 ## Czy klucze API są bezpieczne?
 
-Tak. Każdy klucz API jest szyfrowany algorytmem AES-256, zanim zostanie zapisany. Eksport kont i profilu pomija tajne wartości, więc po użyciu funkcji **Import Profile** (import profilu) wpisz klucze ponownie, także przy imporcie pliku ZIP z pełną kopią zapasową. Plik ZIP z pełną kopią zapasową zawiera zaszyfrowane rekordy i plik klucza, który je odblokowuje, więc trzymaj go prywatnie. Zobacz [Kopia zapasowa i przywracanie danych aplikacji Marinara](data/backup-and-restore.md).
+Tak. Każdy klucz API jest szyfrowany algorytmem AES-256, zanim zostanie zapisany. Eksport kont i profilu pomija tajne wartości, więc po użyciu funkcji **Importuj profil** (import profilu) wpisz klucze ponownie, także przy imporcie pliku ZIP z pełną kopią zapasową. Plik ZIP z pełną kopią zapasową zawiera zaszyfrowane rekordy i plik klucza, który je odblokowuje, więc trzymaj go prywatnie. Zobacz [Kopia zapasowa i przywracanie danych aplikacji Marinara](data/backup-and-restore.md).
 
 ## Czym jest karta postaci?
 
@@ -96,11 +96,11 @@ Zwykle czat nie ma konta ani modelu, klucz API jest błędny albo na koncie sko�
 
 ## Dlaczego postać nie pamięta wcześniejszych wiadomości?
 
-Modele czytają naraz tylko ograniczoną ilość tekstu, więc w długich czatach stare wiadomości wypadają z pola widzenia. Pomagają w tym dwa narzędzia. **Memory Recall** przywraca pasujące starsze wiadomości, a podsumowania skracają stare wiadomości do streszczeń. Oba znajdziesz w **Ustawienia czatu**. W długich czatach w trybie Roleplay użyj funkcji **Advanced Memory Recall** (zaawansowane przywoływanie pamięci) w **Ustawienia czatu → Memory Recall**. Zobacz [Memory Recall i podsumowania czatu](agents/memory.md).
+Modele czytają naraz tylko ograniczoną ilość tekstu, więc w długich czatach stare wiadomości wypadają z pola widzenia. Pomagają w tym dwa narzędzia. **Memory Recall** przywraca pasujące starsze wiadomości, a podsumowania skracają stare wiadomości do streszczeń. Oba znajdziesz w **Ustawienia czatu**. W długich czatach w trybie Roleplay ustaw **Pamięć** na **Zaawansowana** w **Ustawienia czatu → Memory Recall**. Zobacz [Memory Recall i podsumowania czatu](agents/memory.md).
 
 ## Jak utworzyć kopię zapasową danych?
 
-Otwórz **Ustawienia → Dane → Kopie zapasowe i przywracanie** i kliknij **Download Backup** (pobranie kopii zapasowej). Zapisuje to plik `.zip` z twoimi danymi i wgranymi plikami. Żeby przywrócić dane, użyj funkcji **Import Profile (JSON/ZIP)** w tej samej sekcji. Ta sama sekcja może też tworzyć kopię zapasową codziennie, co tydzień albo co miesiąc. Zobacz [Kopia zapasowa i przywracanie danych aplikacji Marinara](data/backup-and-restore.md).
+Otwórz **Ustawienia → Dane → Kopie zapasowe i przywracanie** i kliknij **Pobierz kopię zapasową**. Zapisuje to plik `.zip` z twoimi danymi i wgranymi plikami. Żeby przywrócić dane, użyj funkcji **Importuj profil (JSON/ZIP)** w tej samej sekcji. Ta sama sekcja może też tworzyć kopię zapasową codziennie, co tydzień albo co miesiąc. Zobacz [Kopia zapasowa i przywracanie danych aplikacji Marinara](data/backup-and-restore.md).
 
 ## Jak działają rozszerzenia i czy da się importować kod z zewnątrz?
 

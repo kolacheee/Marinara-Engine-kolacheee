@@ -44,17 +44,19 @@ Par exemple, une entrée nommée `Silverhaven`, avec les clés `Silverhaven` et 
 
 ### Règles de correspondance
 
-Par défaut, une clé correspond dès qu'elle apparaît quelque part dans le chat récent, sans distinction de majuscules ni de minuscules. Trois contrôles modifient ce comportement.
+Par défaut, une clé correspond dès qu'elle apparaît quelque part dans le chat récent, sans distinction de majuscules ni de minuscules. Trois interrupteurs sous **Options de correspondance** dans le panneau de l'entrée modifient ce comportement. Tous trois sont désactivés par défaut. Sur un téléphone ou une tablette tenue à la verticale, touche **Options de correspondance** sous **Correspondance** pour les voir.
 
-- **Whole Words** (mots entiers ; panneau de l'entrée, désactivé par défaut) : la clé doit être un mot entier. `Ash` correspond à "Ash", mais pas à "cash".
-- **Case Sensitive** (sensible à la casse ; panneau de l'entrée, désactivé par défaut) : les majuscules doivent correspondre. `IT` correspond à "IT", mais pas à "it".
-- **Regex** (une icône sur la ligne, avec l'infobulle **Enable regex key matching**, désactivée par défaut) : traite chaque clé comme une expression régulière, c'est-à-dire un motif de recherche dans le texte. L'icône devient orange quand l'option est active.
+- **Clés regex** : traite chaque clé comme une expression régulière, c'est-à-dire un motif de recherche dans le texte.
+- **Mots entiers** : la clé doit être un mot entier. `Ash` correspond à "Ash", mais pas à "cash".
+- **Sensible à la casse** : les majuscules doivent correspondre. `IT` correspond à "IT", mais pas à "it".
 
-N'utilise **Regex** que si tu connais les expressions régulières. Chaque motif s'exécute avec un court délai limite, et un motif trop long à s'exécuter ne correspond à rien : garde donc des motifs simples. Par exemple, `\bVlad(?:'s)?\b` correspond à "Vlad" et à "Vlad's".
+Dans la disposition classique, **Mots entiers** et **Sensible à la casse** se trouvent dans l'entrée dépliée, et la regex est une icône sur la ligne (infobulle **Activer la correspondance regex des clés**) qui devient orange quand l'option est active.
+
+N'utilise **Clés regex** que si tu connais les expressions régulières. Chaque motif s'exécute avec un court délai limite, et un motif trop long à s'exécuter ne correspond à rien : garde donc des motifs simples. Par exemple, `\bVlad(?:'s)?\b` correspond à "Vlad" et à "Vlad's".
 
 ## Choisir un type d'entrée
 
-Clique sur le point coloré de la ligne pour ouvrir le menu des types.
+Ouvre l'entrée et choisis **Normal**, **Constant** ou **Selective** sous **Type d'entrée**, à côté de **Nom**. Dans la liste des entrées, le point avant chaque nom indique son type. Dans la disposition classique, clique sur ce point sur la ligne pour ouvrir le menu des types.
 
 - **Normal** (point vert, le type par défaut) : s'active quand une clé principale correspond. Utilise-le pour la plupart des entrées : personnes, lieux, objets. Donne à chacune trois à huit clés précises.
 - **Constant** (point jaune) : s'active à chaque fois que le lorebook est actif, sans aucune clé. Utilise-le pour les quelques faits qui doivent toujours être présents, comme l'année ou le ton. Le déclenchement, la probabilité et les filtres s'appliquent toujours.
@@ -62,7 +64,7 @@ Clique sur le point coloré de la ligne pour ouvrir le menu des types.
 
 Chaque entrée **Constant** coûte des tokens à chaque message : garde-en peu.
 
-Pour une entrée **Selective**, ajoute des **Secondary Keys** et choisis un bouton **Logic** (logique).
+Pour une entrée **Selective**, ajoute des **Clés secondaires** et choisis la **Logique secondaire** sous **Options de correspondance** (dans la disposition classique, un bouton **Logique :**).
 
 | Logique | L'entrée part quand |
 | --- | --- |
@@ -77,21 +79,21 @@ Si ça n'a pas marché : une entrée **Normal** sans clé n'a rien à faire corr
 
 ## Position, Depth et Order
 
-Ces contrôles décident de l'endroit où une entrée activée atterrit dans le prompt. Sur un écran large, ils se trouvent sur la ligne compacte. Sur un écran étroit, touche le bouton **Entry quick controls** (contrôles rapides de l'entrée) de la ligne.
+Ces contrôles décident de l'endroit où une entrée activée atterrit dans le prompt. Ils se trouvent en haut de la colonne latérale du panneau de l'entrée (sur un téléphone ou une tablette tenue à la verticale, sous **Placement**). Dans la liste des entrées, chaque ligne indique où son entrée est placée, par exemple **Avant**, **Après** ou **Profondeur 4**, puis son **Ordre**. Avec le tri **Ordre du prompt**, une liste qui mélange plusieurs emplacements affiche un titre au-dessus de chacun, par exemple **Avant les définitions du personnage** ou **Dans le chat, les plus profondes d'abord**. Dans la disposition classique, les contrôles se trouvent sur la ligne compacte (sur un écran étroit, derrière **Commandes rapides de l'entrée**), avec les libellés **↑Perso**, **↓Perso** et **@Profondeur**.
 
 | Contrôle | Ce qu'il fait |
 | --- | --- |
 | **Position** | L'endroit où va l'entrée. La valeur par défaut est **Before character definitions**. |
-| **Before character definitions** | Avant la fiche de personnage dans le prompt. Étiquette de la ligne : **↑Char**. |
-| **After character definitions** | Après la fiche de personnage. Étiquette de la ligne : **↓Char**. |
-| **@ Depth** | À l'intérieur de l'historique du chat. Étiquette de la ligne : **@Depth**. |
+| **Avant les définitions du personnage** | Avant la fiche de personnage dans le prompt. Étiquette de la ligne : **Avant**. |
+| **Après les définitions du personnage** | Après la fiche de personnage. Étiquette de la ligne : **Après**. |
+| **@ Profondeur** | À l'intérieur de l'historique du chat. Étiquette de la ligne : **Profondeur** et la profondeur, par exemple **Profondeur 4**. |
 | **Outlet** | Nulle part automatiquement (voir plus bas). |
 | **Depth** (profondeur) | N'apparaît que pour **@ Depth**. Le nombre de messages à remonter, depuis le dernier, pour placer l'entrée. 4 par défaut. |
 | **Order** (ordre) | L'ordre quand plusieurs entrées s'activent. Un nombre plus petit passe en premier et survit à la coupe quand le budget est serré. 100 par défaut. |
 
 **Avant les définitions du personnage** et **Après les définitions du personnage** se placent là où le preset met ses marqueurs de lorebook. Un **Lorebook Marker (All)** insère ce qu’un marqueur précédent n’a pas encore placé ; utilisé seul, il place donc les deux ensemble. Le **Marinara's Universal Preset** intégré en a un avant l’historique du chat. Voir [Sections et marqueurs](../prompts/presets.md#sections-and-markers).
 
-**Role** (rôle) se trouve dans le panneau déplié de l'entrée, pas dans les contrôles rapides. Il étiquette le texte inséré **System**, **User** ou **Assistant**, ne compte que pour **@ Depth**, et vaut **System** par défaut.
+**Rôle** se trouve sous **Position**. Il étiquette le texte inséré **Système**, **Utilisateur** ou **Assistant**, ne compte que pour **@ Profondeur**, et vaut **Système** par défaut.
 
 Laisse ces contrôles sur leurs valeurs par défaut, sauf si une entrée a besoin de plus. Utilise **@ Depth** avec parcimonie. Le texte atterrit entre les messages récents, comme une interruption : réserve-le à une règle que le modèle oublie sans cesse ou à un fait qui vient de changer. Par exemple, "The tavern is now on fire." en **@ Depth** 1.
 
@@ -162,15 +164,19 @@ Sans modèle capable de lire les images, ces réglages sont grisés, avec un ⓘ
 
 ## Groupes, filtres et autres options
 
-Le tiroir déplié contient d'autres champs.
+Le panneau de l'entrée contient d'autres champs. **Groupe** et **Tag** se trouvent sous **Groupe et tag**. Les interrupteurs se trouvent sous **Comportement**.
 
 | Champ | Ce qu'il fait |
 | --- | --- |
 | **Group** (groupe) | Les entrées d'un même groupe s'excluent mutuellement. Une seule s'active par réponse. Utilise-le pour des variantes, comme trois entrées "météo du jour". Associe-le à une **Probability** basse pour que les rumeurs restent occasionnelles. |
 | **Tag** | Une étiquette libre, pour ton propre classement. Elle n'influence pas l'activation. |
 | **Locked** (verrouillé) | Empêche l'agent **Lorebook Keeper** de modifier cette entrée. Voir [Référence des agents téléchargeables](../agents/built-in-agents.md). |
-| **No Vector** | Exclut l'entrée de la recherche sémantique. Voir [Recherche sémantique pour les lorebooks](semantic-search.md). |
-| **Recursion** (récursivité) | Permet au contenu de cette entrée de déclencher d'autres entrées. Désactivé par défaut. Voir [Budgets de tokens et récursivité des lorebooks](token-budgets.md). |
+| **Empêcher la récursion** | Le contenu de cette entrée ne peut pas déclencher d'autres entrées. Activé pour une nouvelle entrée. |
+| **Exclure de la récursion** | Le contenu des autres entrées ne peut pas activer cette entrée ; seul le chat le peut. Désactivé par défaut. |
+| **Différer jusqu'à la récursion** | Cette entrée ne s'active qu'à partir du contenu d'autres entrées, jamais à partir du chat seul. Désactivé par défaut. |
+| **Pas de vecteur** | Exclut l'entrée de la recherche sémantique. Voir [Recherche sémantique pour les lorebooks](semantic-search.md). |
+
+Les trois interrupteurs de récursion ne comptent que lorsque le réglage **Récursif** du lorebook est activé. Voir [Analyse récursive](token-budgets.md#recursive-scanning). Dans la disposition classique, il n'y a qu'un interrupteur **Récursion**, désactivé par défaut, qui est l'inverse de **Empêcher la récursion**.
 
 La section **Context filters & matching sources** (filtres de contexte et sources analysées) limite une entrée à certains personnages, à certains tags de personnage ou à certains types de génération. Elle permet aussi d'analyser des champs supplémentaires de la fiche, comme la description du personnage, à la recherche des clés de l'entrée. Dans un chat de groupe en mode **Individual** (individuel), chaque réponse ne compte que le personnage qui l'écrit : un filtre de personnage tient donc l'entrée à l'écart des réponses des autres personnages. Dans une réponse **Merged (Narrator)** (fusionné, avec narrateur), tous les personnages du chat comptent : l'entrée reste donc présente si l'un des personnages filtrés est dans le chat. Sers-t'en pour les secrets qu'un seul personnage connaît.
 
@@ -192,7 +198,7 @@ Les habitudes qui gardent un lorebook léger :
 - Utilise des clés précises. Une clé comme `he` ou `the city` correspond à presque tous les messages et gaspille le budget.
 - Remplis **Description** sur chaque entrée que tu comptes faire router par le **Knowledge Router**. Il lit la description, pas le contenu.
 - Construis les grands univers en arbre. Ajoute une entrée pivot pour un ensemble, par exemple une entrée The Empire qui liste ses membres, à côté d'une entrée pour chaque membre.
-- Laisse **Recursion** désactivé sur les pivots. Sinon, nommer l'ensemble tire d'un coup l'entrée complète de chaque membre dans le prompt.
+- Garde **Empêcher la récursion** activé sur les pivots. Sinon, nommer l'ensemble tire d'un coup l'entrée complète de chaque membre dans le prompt.
 
 Prends par exemple la règle qui dit comment le méchant peut être tué, un fait que l'IA a tendance à oublier. Passe l'entrée en **Selective** avec **AND Any**, **Whole Words** activé et **Order** 10. Utilise les clés principales `weakness`, `kill`, `destroy`, `stake` et les clés secondaires `Vlad`, `the count`. Les clés secondaires la gardent muette quand l'équipe tue un loup. **Whole Words** empêche `stake` de correspondre à "mistake". L'ordre bas lui évite d'être coupée dans une scène chargée.
 
@@ -210,7 +216,7 @@ L'endroit où vit un lorebook décide quels chats le voient. Pour les lorebooks 
 
 Pour la liste complète, voir [Macros de prompt](../prompts/macros.md).
 
-Quand **Recursive** (récursif) est activé, Marinara réanalyse le contenu développé des entrées activées. Le texte produit par une macro peut déclencher d'autres entrées.
+Quand **Récursif** est activé dans **Réglages du lorebook**, Marinara réanalyse le contenu développé des entrées activées dont **Empêcher la récursion** est désactivé. Le texte produit par une macro peut déclencher d'autres entrées.
 
 ## L'outil Keyword test
 
@@ -227,14 +233,14 @@ Le test ignore le déclenchement, la probabilité, les filtres de personnage et 
 
 Les dossiers regroupent des entrées à l'intérieur d'un même lorebook. Ils sont distincts des dossiers de bibliothèque du panneau **Lorebooks**.
 
-- Clique sur **Add Folder**, puis renomme le dossier sur place.
+- Clique sur **Nouveau dossier** au-dessus de la liste des entrées, puis renomme le dossier sur place.
 - Fais glisser une entrée sur un dossier, ou utilise le sélecteur **Folder** (dossier) de l'entrée (il fonctionne au toucher).
 - Fais glisser un dossier sur un autre pour l'imbriquer, ou sur la bande du haut pour le sortir de son parent.
 - Chaque dossier a un interrupteur d'activation (infobulle "Folder enabled"). Quand il est désactivé, toutes les entrées qu'il contient cessent de s'activer.
 - **Clone folder** (cloner le dossier) copie le dossier avec toutes ses entrées et ses sous-dossiers.
 - **Delete folder** (supprimer le dossier) ne supprime que le dossier. Son contenu remonte au niveau supérieur.
 
-Les dossiers ne s'affichent comme des groupes que si tu tries par **Order** sans recherche. Sinon, tu vois une liste à plat et la note **Folder view paused (clear search and sort by Order)**.
+Les dossiers ne s'affichent comme des groupes que si la liste est triée par **Ordre du prompt** (par défaut) sans recherche. Sinon, tu vois une liste à plat et la note **Vue par dossiers en pause (efface la recherche et trie par Ordre)**.
 
 ## Dépannage
 
@@ -244,7 +250,7 @@ Les dossiers ne s'affichent comme des groupes que si tu tries par **Order** sans
 | Une clé fonctionnait, puis a cessé. | Marinara n'analyse que les derniers messages (**Scan Depth**, profondeur d'analyse, 2 par défaut). Augmente **Scan Depth**, ajoute du **Sticky**, ou passe l'entrée en **Constant**. |
 | Une entrée part dans les mauvaises scènes. | Utilise **Whole Words**, des clés secondaires **Selective**, ou un filtre de personnage. |
 | Du lore important est écarté. | Donne-lui un **Ordre** plus bas ou augmente le **Budget de tokens**. **Contexte actif**, dans **Réglages du chat**, montre ce qui a été écarté, et pourquoi. Voir [Budgets de tokens et récursivité des lorebooks](token-budgets.md). |
-| L'IA ignore une entrée. | Vérifie dans **Active Context** qu'elle s'est bien activée. Un fait loin du dernier message pèse moins qu'un fait placé près du dernier message avec **@ Depth**. |
+| L'IA ignore une entrée. | Vérifie dans **Contexte actif** qu'elle s'est bien activée. Un fait loin du dernier message pèse moins qu'un fait placé près du dernier message avec **@ Depth**. |
 
 ## Guides associés
 

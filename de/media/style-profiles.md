@@ -6,7 +6,7 @@ Ein Stilprofil ist ein wiederverwendbarer „Hausstil“, der jeden Bild-Prompt 
 
 Jedes generierte Bild beginnt als Text-Prompt: Avatare, Porträts, Selfies in Conversation, Szenen-Hintergründe, Illustrationen und Sprites. Ein Stilprofil ist ein gespeicherter Satz Regeln, den Marinara diesem Prompt hinzufügt. Es kann positive Wörter (was du willst), negative Wörter (was du vermeiden willst) und einen bevorzugten Prompt-Stil beisteuern. Ein Profil legst du als app-weiten Standard fest. Für einen einzelnen Chat oder ein einzelnes Bildmodell kannst du es überschreiben.
 
-Den Editor findest du unter **Settings → Media → Image Generation** (Einstellungen → Medien → Bildgenerierung). Scroll dort zu **Style Profiles** (Stilprofile).
+Den Editor findest du unter **Bibliothek → Chat-Setups → Bildeinstellungen** im Tab **Stile**. (Unter **Einstellungen → Medien → Bildgenerierung** führt auch die Schaltfläche **Bildeinstellungen öffnen** dorthin.)
 
 ## Die mitgelieferten Profile
 
@@ -31,11 +31,13 @@ Die mitgelieferten Profile:
 - **Painterly Fantasy**: weiche, malerische Fantasy-Illustration.
 - **Z-Image Turbo Narrative**: knapper Fließtext für Z-Image-Turbo-Modelle, die schlichte Sätze gut verstehen.
 
+Der **Stiltext** jedes eingebauten Profils beschreibt ein Aussehen, etwa „Ausgearbeitete Anime-Illustration mit klaren Konturen, kräftigen Farben, detaillierten Augen und sanftem Cel-Shading.“ Er kann im Bild-Prompt landen und beschreibt deshalb nie das Profil selbst. Ältere Versionen enthielten einige Texte, die genau das taten, etwa „Anime-Generierung mit Danbooru-Tags für SDXL, Illustrious, Pony, NovelAI und ähnliche Checkpoints.“ Enthält ein Profil oder eine Kopie noch wortwörtlich einen dieser alten Texte, wird jetzt der neue verwendet. Stiltexte, die du geändert hast, bleiben so, wie du sie geschrieben hast.
+
 ## Den globalen Stil ändern
 
 Das Standardprofil gilt für jedes Bild, solange kein Chat und kein Bildmodell es überschreibt.
 
-1. Öffne **Settings → Media → Image Generation → Style Profiles**.
+1. Öffne **Bibliothek → Chat-Setups → Bildeinstellungen → Stile**.
 2. Öffne die Liste **Default style** (Standardstil).
 3. Wähl ein Profil.
 
@@ -135,6 +137,12 @@ Marinara kann das Stilprofil aus drei Quellen nehmen. Die spezifischste Wahl gew
 3. Der globale **Default style** in **Settings**.
 
 Der Abschnitt **Local image defaults** erscheint nur bei AUTOMATIC1111 / SD Web UI, ComfyUI und NovelAI. Bei allen anderen Diensten greift direkt der globale **Default style**. Für ein Profil pro Modell öffnest du das Bildmodell, klappst **Local image defaults** auf und wählst in der Liste der Stilprofile ein Profil. Bleibt die Liste auf **Use global default** (globalen Standard verwenden), gilt weiterhin die globale Wahl. Kann Marinara aus dem Namen des Modells ein passendes Profil erraten, zeigt es eine Schaltfläche „Use ...“, die es mit einem Klick übernimmt.
+
+## Stil für ein einzelnes Bild
+
+Die Bildgeneratoren, die du selbst öffnest, zeigen unter dem Bildmodell die Zeile **Stil: <name> · Ändern**. Das sind der Avatar-Generator im Charakter- und Persona-Editor, **Mit KI erstellen** (Charakterbögen, Hintergründe, Sticker, Emoji und Lorebook-Cover) und der Sprite-Generator. Die Zeile zeigt zunächst den Stil des geöffneten Chats oder den Stil, den sein Chat-Setup oder seine Game-Einrichtung gewählt hat. Ist kein Chat geöffnet oder hat der Chat keinen Stil, zeigt sie in der oben genannten Reihenfolge den eigenen Stil des Bildmodells und danach den globalen **Standardstil**.
+
+Wähl **Ändern**, um ein anderes Profil aus derselben Liste wie beim **Bildstil** des Chats auszuwählen. Die Auswahl gilt für die Bilder, die du erstellst, solange dieses Fenster geöffnet bleibt. Sie ändert weder den Chat noch das Bildmodell oder den globalen Standard. **Standard verwenden** kehrt zum ursprünglichen Stil zurück. Animierte Ausdrücke sind Videos; für sie blendet der Sprite-Generator die Zeile aus.
 
 ## Bilder, die Professor Mari erstellt
 

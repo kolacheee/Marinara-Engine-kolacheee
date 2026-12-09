@@ -8,10 +8,10 @@ Conversation(对话模式) 是即时通讯风格的聊天模式：一个或多�
 
 1. 点击首页的 **Conversation**(对话)。也可以打开聊天列表（右上角的 **Library**(资料库)，再点侧边栏顶部的 **Chats**(聊天)），选择 **Conversation** 选项卡，点击 **New**(新建)。
 2. **New Conversation**(新建对话) 页面会在独立选项卡中打开。点击顶部标题即可为聊天命名（可选）。
-3. 在 **Who**(登场角色) 下，通过 **Messaging**(聊天对象) 选择一个或多个角色，通过 **Your persona**(你的人设) 选择你的用户角色。**Add a random character**(添加随机角色) 会掷骰子，从尚未加入聊天的角色中随机选一个加入。带有问题的角色卡可能会在 **Your persona** 下提供 **Create your persona**(创建你的人设)，并在点击 **Start chatting**(开始聊天) 时提问。参见[玩家设置](../characters/interactive-onboarding.md)。
-4. 在 **How they talk**(说话方式) 下，检查 **Model**(模型) 和 **Prompt**(提示词，即提示词预设)。默认值适用于大多数聊天。
+3. 在 **Who**(登场角色) 下，通过 **Messaging**(聊天对象) 选择一个或多个角色，通过 **Your persona**(你的人设) 选择你的用户角色。**Add a random character**(添加随机角色) 会掷骰子，从尚未加入聊天的角色中随机选一个加入。带有问题的角色卡可能会在 **Your persona** 下提供 **Create your persona**(创建你的人设)，并在点击 **开始** 时提问。参见[玩家设置](../characters/interactive-onboarding.md)。
+4. 在 **How they talk**(说话方式) 下，检查 **Model**(模型) 和 **预设**。默认值适用于大多数聊天。
 5. 可选：点击 **More options**(更多选项)，查看 **Messages and commands**(消息与命令)、**Custom prompt**(自定义提示词) 和 **Parameters**(参数)（见下表）。
-6. 点击底部的 **Start chatting**。
+6. 点击底部的 **开始**。
 
 一个角色是私聊。两个或更多角色就是群聊，不需要额外的模式。轮流发言的规则参见[群聊](../chats/group-chats.md)。
 
@@ -25,13 +25,13 @@ Conversation 聊天不会以角色的开场白（**First message**(首条消息)
 
 | 选项 | 默认 | 作用 |
 | --- | --- | --- |
-| **Autonomous Messages**(自主消息) | 开启 | 当你一段时间没有动静时，角色会先给你发消息。 |
-| **Generate Schedules**(生成日程) | 关闭 | 为每个角色生成每周作息，用于决定是否有空和回复延迟。 |
+| **Autonomous messages**(自主消息) | 开启 | 当你一段时间没有动静时，角色会先给你发消息。 |
+| **日程** | 关闭 | 为每个角色生成每周作息，用于决定是否有空和回复延迟。 |
 | **Commands**(命令) | 关闭 | 角色自主行动的总开关。 |
 
-打开 **Generate Schedules**，然后在出现的字段中选择你的时区。在 **Chat settings** 中，同一个开关叫 **Schedules**(日程)。日程以及自主消息的每日上限见[角色日程与自主消息](schedules.md)。
+打开 **日程**，然后在出现的字段中选择你的时区。**Chat settings** 中也有同一个开关。日程以及自主消息的每日上限见[角色日程与自主消息](schedules.md)。
 
-之后可以在 **Chat settings → Autonomous Messaging**(自主消息设置) 中修改这些选项。如果角色发消息太频繁，请在那里关闭 **Autonomous Messages**，或把你的在线状态设为 **Do Not Disturb**(勿扰)。
+之后可以在 **Chat settings → Autonomous messaging**(自主消息设置) 中修改这些选项。如果角色发消息太频繁，请在那里关闭 **Autonomous messages**，或把你的在线状态设为 **Do Not Disturb**(勿扰)。
 
 ## 选择角色可以使用的命令
 
@@ -102,7 +102,7 @@ Conversation 聊天不使用角色卡的 **First Message**(开场白)，也不�
 
 | 症状 | 解决方法 |
 | --- | --- |
-| 角色发消息太频繁 | 关闭 **Autonomous Messages**，把在线状态设为 **Do Not Disturb**，或在[日程](schedules.md)里把更多时段标为离开。 |
+| 角色发消息太频繁 | 关闭 **Autonomous messages**，把在线状态设为 **Do Not Disturb**，或在[日程](schedules.md)里把更多时段标为离开。 |
 | 群聊里某个角色什么都要接一句 | 在[群聊](../chats/group-chats.md)中设置谁来发言。 |
 | 角色忘了前面的聊天内容 | 使用上下文窗口更大的模型（即一次能读取的文字量），或把关键事实添加到世界书条目中。 |
 | 自拍不像那个角色 | 参见[自拍](selfies.md)。 |

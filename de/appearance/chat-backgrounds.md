@@ -112,9 +112,9 @@ Auf dem Vorschaubild erscheint die Beschriftung **Default**. Um das rückgängig
 
 ## Background Blur
 
-**Background Blur** zeichnet den Hintergrund hinter dem Chat weich, damit der Text besser lesbar ist. Die Einstellung gilt für Hintergründe in allen Chat-Modi.
+**Hintergrundunschärfe** zeichnet den Hintergrund hinter dem Chat weich, damit der Text besser lesbar ist. Die Einstellung gilt für Hintergründe in allen Chat-Modi.
 
-1. Suche im Abschnitt **Backgrounds** den Schieberegler **Background Blur**.
+1. Suche im Abschnitt **Backgrounds** den Schieberegler **Hintergrundunschärfe**.
 2. Zieh ihn auf einen Wert von 0 bis 24. Je höher der Wert, desto stärker die Unschärfe.
 
 Bei 0 zeigt er **Off**, und die Hintergründe bleiben scharf. Der Standard ist 0.
@@ -125,7 +125,7 @@ Bei 0 zeigt er **Off**, und die Hintergründe bleiben scharf. Der Standard ist 0
 | --- | --- |
 | Der **Chat Background** eines Chats | Mit diesem Chat auf dem Server. Er begleitet den Chat auf jedes Gerät. |
 | Ordner und ihre Zuordnungen | Auf dem Server, zusammen mit der Bibliothek. |
-| Der Standard-Hintergrund für Roleplay und **Background Blur** | Pro Gerät. Sie werden nicht zwischen Browsern oder Geräten synchronisiert. |
+| Der Standard-Hintergrund für Roleplay und **Hintergrundunschärfe** | Pro Gerät. Sie werden nicht zwischen Browsern oder Geräten synchronisiert. |
 
 Das vollständige Sync-Modell steht unter [Darstellungseinstellungen](appearance-settings.md).
 

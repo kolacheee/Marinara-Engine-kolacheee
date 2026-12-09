@@ -84,7 +84,7 @@ Marinaraは`%length_s%`、`%global_prompt%`、`%local_prompts%`、`%segment_leng
 ## 動画のアカウントを作る
 
 1. **Library → Connections**(ライブラリー → 接続)を開きます。
-2. **Add account**(アカウントの追加)をクリックし、**Video Generation**(動画生成)のアカウントを選びます。
+2. **新しい接続**をクリックし、**Video Generation**(動画生成)のアカウントを選びます。
 3. **ComfyUI**を選びます。
 4. **Base URL**(ベースURL)を入力します。ComfyUIを同じコンピューターで動かしている場合は、通常`http://127.0.0.1:8188`です。
 5. API形式のワークフロー全体を**ComfyUI workflow**(ComfyUIワークフロー)に貼り付けます。
@@ -105,23 +105,23 @@ Game Modeのチャットを開き、**チャット設定 → エージェント*
 | **Image model** | **Krea 2** |
 | **画像スタイル** | **Z-Image Turbo Narrative** |
 | **キャンペーンのアートスタイルを使う** | Off |
-| **Attach Card Appearance** | Off |
-| **Send Avatar References** | この検証済みのワークフローではOff |
+| **カードの外見を添付** | Off |
+| **アバターの参照を送信** | この検証済みのワークフローではOff |
 
-Animation Plannerは、そのターンのキャラクターの外見情報をすでに受け取っています。そのため、同じ情報を二重に加えないよう、**Attach Card Appearance**はオフのままにします。**Storyboard First Frame**も、Plannerが仕上げた最初のフレームのシーンの前後に、キャンペーンのアートディレクションを重ねて書き足しません。
+Animation Plannerは、そのターンのキャラクターの外見情報をすでに受け取っています。そのため、同じ情報を二重に加えないよう、**カードの外見を添付**はオフのままにします。**Storyboard First Frame**も、Plannerが仕上げた最初のフレームのシーンの前後に、キャンペーンのアートディレクションを重ねて書き足しません。
 
-**Send Avatar References**が制御するのは、最初のフレームを作る画像サービスに送る参照画像です。LTXの最初のフレームの入力は制御しません。LTXは、完成した挿絵を`%reference_image_name%`経由で受け取ります。アバターの参照は、画像のアカウントがそれに対応していて、効果があると確認できてからオンにしてください。
+**アバターの参照を送信**が制御するのは、最初のフレームを作る画像サービスに送る参照画像です。LTXの最初のフレームの入力は制御しません。LTXは、完成した挿絵を`%reference_image_name%`経由で受け取ります。アバターの参照は、画像のアカウントがそれに対応していて、効果があると確認できてからオンにしてください。
 
 最初のフレームは、アニメーションの品質を大きく左右します。計画した動きが始まる直前の瞬間を写し、被写体、動く経路、手、扉、小道具、対象がはっきり見えている必要があります。
 
-### Scene Videos
+### シーン動画
 
 | 設定 | 推奨値 |
 | --- | --- |
 | **Video model** | 作成したLTX 2.3のComfyUIアカウント |
-| **Game Video Prompt** | **Narration Passthrough** |
+| **Gameの動画プロンプト** | **Narration Passthrough** |
 
-**Game Video Prompt**は、GalleryとGame Assetsからの手動のアニメーションを制御します。絵コンテのクリップは、それらを変えずに独自のプロンプトを使えます。
+**Gameの動画プロンプト**は、GalleryとGame Assetsからの手動のアニメーションを制御します。絵コンテのクリップは、それらを変えずに独自のプロンプトを使えます。
 
 ### Storyboards
 
@@ -132,12 +132,12 @@ Animation Plannerは、そのターンのキャラクターの外見情報をす
 | **NovelAIのキャラクタープロンプトを使う** | Off |
 | **ターンごとのキーフレーム数** | 通常は3。最初の8 GB VRAMのテストでは1から始めます。 |
 | **アニメーションクリップの長さ** | 5秒 |
-| **Viewer Display** | テスト中はFloating |
+| **ビューアーの表示** | テスト中はFloating |
 | **Illustration Planner** | **Still Keyframes**(動画のないターンのための受け皿) |
 | **Animation Planner** | **LTX Simple Image-to-Video** |
 | **ストーリーボードのテンプレートを使う** | On |
-| **Storyboard Illustration Prompt** | **Storyboard First Frame** |
-| **Storyboard Video Prompt** | **Narration Passthrough** |
+| **ストーリーボードのイラストのプロンプト** | **Storyboard First Frame** |
+| **ストーリーボードの動画プロンプト** | **Narration Passthrough** |
 
 - おすすめのPlannerは**LTX Simple Image-to-Video**です。動かしやすい最初のフレームを1枚と、4から8文の率直な動きのプロンプトを1つ計画します。主となる動作を1つ、カメラの動きを1つに絞り、その周りの動きは控えめにして、必要な音や短いせりふを添えます。
 - **LTX Director Storyboard**は上級者向けの選択肢です。長さを意識した、より細かい演出指示と、つながりを保つためのルールを備えています。シンプルな経路が安定してから、あるいは長いクリップで複数の段階をつなぐ必要があるときに試してください。どちらも`%prompt%`という同じ受け渡しの取り決めを使います。
@@ -184,8 +184,6 @@ Animation Plannerは、そのターンのキャラクターの外見情報をす
 ```text
 She pushes the door open and walks outside as the camera follows closely behind her. A light breeze moves her hair while her pace remains steady. She glances toward the empty street and says, "Stay close." Footsteps and distant traffic continue as the camera settles behind her.
 ```
-
-<a id="troubleshooting"></a>
 
 ## トラブルシューティング
 

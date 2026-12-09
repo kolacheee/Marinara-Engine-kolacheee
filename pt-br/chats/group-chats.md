@@ -9,7 +9,7 @@ Não existe um botão separado para criar um chat em grupo. Um chat vira um chat
 1. Inicie um novo chat no modo que você quer: **Conversation** ou **Roleplay** na tela inicial, ou **Novo** na lista de **Chats**.
 2. A página de configuração abre. Em **Quem**, abra o campo de personagens (**Troca de mensagens** em Conversation, **Personagens** em Roleplay), faça uma busca e clique em um personagem para adicioná-lo.
 3. Adicione um segundo personagem da mesma forma e clique em **Concluir**.
-4. Clique em **Começar a conversar** ou **Iniciar roleplay** para abrir o chat.
+4. Clique em **Iniciar** para abrir o chat.
 
 A etiqueta acima do seletor muda. Em Conversation, ela mostra **Group Chat** e o número de membros. Em Roleplay, mostra **Characters** e o número. Se você não renomear o chat, Marinara dá a ele o nome dos personagens, como "Alice, Bob, Carol".
 
@@ -33,8 +33,6 @@ Abra **Configurações do chat** e procure a seção **Personagens** (personagen
 
 Um personagem desativado continua na lista, mas fica fora de todas as respostas. O card de personagem dele não vai para o modelo, e ele não pode ser escolhido para falar. Se você desativar todos os personagens, Marinara trata todos como ativos, para que nenhuma resposta saia vazia. Isso é salvo por chat e não muda nada em outro lugar. Em um grupo de Roleplay no modo Merged, [Automate active characters](#automate-active-characters-merged-only) pode definir isso por você.
 
-<a id="choose-who-speaks"></a>
-
 ## Escolha quem fala
 
 Abra **Configurações do chat → Chat em grupo**. A seção só aparece quando o chat tem dois ou mais personagens. Os dois modos usam o mesmo botão liga/desliga **Modo**.
@@ -44,7 +42,7 @@ Abra **Configurações do chat → Chat em grupo**. A seção só aparece quando
 
 Mudar o modo afeta apenas as respostas escritas depois da mudança. Uma resposta escrita como **Narrador** mantém esse rótulo e seus avatares, e uma resposta escrita por um personagem mantém o nome desse personagem.
 
-Em Conversation, mudar para **Individual** mostra um aviso, **Individual replies can use many tokens**. Cada personagem que responde usa uma requisição separada ao modelo, e grupos grandes com Autonomous Messaging consomem tokens rápido.
+Em Conversation, mudar para **Individual** mostra um aviso, **Individual replies can use many tokens**. Cada personagem que responde usa uma requisição separada ao modelo, e grupos grandes com Mensagens autônomas consomem tokens rápido.
 
 ### Automate active characters (Roleplay, só no modo Merged)
 
@@ -53,8 +51,6 @@ Esta configuração ativa e desativa personagens por você em um elenco grande. 
 ### Colorir os diálogos (Roleplay, só no modo Mesclado)
 
 **Colorir os diálogos** vem desativada por padrão. Quando está ativada, as falas de cada personagem usam as cores próprias dele, da aba **Cores** (cores) do editor de personagem. Em um grupo de Conversation, as falas são coloridas automaticamente por quem fala, e não existe botão liga/desliga.
-
-<a id="response-order-individual-only"></a>
 
 ### Ordem das respostas (só no modo Individual)
 
@@ -91,11 +87,11 @@ No modo Individual de Roleplay, o turno de cada personagem envia apenas o própr
 
 No modo Individual de Conversation, cada turno também deixa de fora o texto marcado como sendo de outro personagem, como uma entrada de lorebook envolvida em tags `<Bob>`, e cópias do texto do card de outro personagem.
 
-### Scenario Override (Roleplay)
+### Substituição do cenário (Roleplay)
 
 **Substituição do cenário** dá a todo o grupo um cenário compartilhado. O texto da caixa substitui o cenário próprio de cada personagem no prompt. Uma caixa vazia deixa cada cenário como está. Não existe botão de ativar e desativar. Para editar em uma janela maior, clique no ícone de expandir (**Expandir o editor**, com o título **Substituição do cenário do grupo**). Esse texto fica com um único chat e fica de fora das configurações de chat.
 
-### Character Exchanges (Conversation)
+### Trocas entre personagens (Conversation)
 
 Ative **Trocas entre personagens** em **Configurações do chat → Mensagens autônomas** para os personagens conversarem entre si enquanto você está longe. Ela vem desativada por padrão e só aparece em um chat em grupo. Ela só roda enquanto Marinara está aberto no navegador, e compartilha o limite diário de mensagens das mensagens autônomas. Funciona com ou sem as agendas de personagem. Em um grupo no modo **Individual**, as trocas e as respostas a `@mention` nunca gastam o último contato do dia do grupo.
 
@@ -103,21 +99,19 @@ Ative **Trocas entre personagens** em **Configurações do chat → Mensagens au
 
 | Configuração | Onde | Padrão |
 |---|---|---|
-| **Mode** | seção Group Chat | **Merged (Narrator)** em Roleplay, **Grouped** em Conversation |
+| **Mode** | seção Chat em grupo | **Merged (Narrator)** em Roleplay, **Grouped** em Conversation |
 | **Colorir os diálogos** | Roleplay, Merged | Desligado |
 | **Automate active characters** | Roleplay, Merged | Desligado |
 | **Ordem das respostas** | Individual | Sequencial |
 | **Adicionar o turno ao prompt** | Individual | Ligado |
 | **Histórico com prefixo de nome** | Roleplay, Individual | Desligado |
 | **Resumos públicos dos outros** | Roleplay, Individual | Desligado |
-| **Scenario Override** | Roleplay | Vazio |
-| **Character Exchanges** | Conversation, Autonomous Messaging | Desligado |
+| **Substituição do cenário** | Roleplay | Vazio |
+| **Trocas entre personagens** | Conversation, Mensagens autônomas | Desligado |
 
 As configurações de chat salvam essas configurações, exceto **Substituição do cenário** e os alfinetes da automação. Veja [Configurações de chat](settings-profiles.md).
 
 ## Referência
-
-<a id="automate-active-characters-merged-only"></a>
 
 ### Automate active characters (só no modo Merged)
 

@@ -32,7 +32,7 @@ linear-gradient(90deg, #f59e0b, #ef4444)
 
 **Other names**(其他名字) 位于 **Metadata**(元数据) 选项卡的 **Name**(名字) 下方，可以填写昵称、全名或头衔，例如 `Clark Kent, Kal-El, Mr. Kent`。在 Roleplay 聊天消息中，它们会和主要名字使用相同的颜色。你可以按聊天开启这项功能：在 **Chat Settings → Characters**(聊天设置 → 角色) 里打开 **Color Character Names in Text**(为正文中的角色名称着色)，在 **Chat Settings → Persona**(聊天设置 → 用户角色) 里打开 **Color Persona Name in Text**(为正文中的用户角色名称着色)。
 
-要调整透明度，使用 **Settings → Roleplay → Roleplay Messages → Roleplay Messages Background Opacity**(设置 → 角色扮演 → 角色扮演消息 → 角色扮演消息背景不透明度)。
+要调整透明度，使用 **设置 → 角色扮演 → 角色扮演消息 → 角色扮演消息背景不透明度**。
 
 这个滑块会按比例缩放角色和用户角色消息框颜色中保存的透明度。如果颜色自带 alpha，例如 `rgba(255, 255, 255, 0.25)` 或 `#FFFFFF40`，它的显示透明度就是该 alpha 乘以滑块的值。你保存的颜色值本身保持不变。名字颜色和对话颜色不受影响。
 

@@ -16,8 +16,8 @@ Springe zu: [Zeitpläne aktivieren](#turn-on-schedules), wenn du nur einen Zeitp
 Bevor du anfängst: Öffne einen Conversation-Chat. Neue Chats starten mit dieser Option an (siehe [Conversation Mode: Erste Schritte](getting-started.md)).
 
 1. Öffne im Chat die **Chat-Einstellungen**.
-2. Suche den Bereich **Autonomous Messaging**.
-3. Schalte **Autonomous Messages** an.
+2. Suche den Bereich **Autonome Nachrichten**.
+3. Schalte **Autonome Nachrichten** an.
 
 Wenn es nicht funktioniert hat: Charaktere bleiben still, solange dein Status **Do Not Disturb** ist (siehe [Dein Anwesenheitsstatus](getting-started.md#your-presence-status)).
 
@@ -44,9 +44,9 @@ Ein Charakter kann auch ein eigenes **Daily safety limit** haben (in seinem Zeit
 
 ## Zeitpläne aktivieren
 
-Bevor du anfängst: Schalte **Autonomous Messages** an.
+Bevor du anfängst: Schalte **Autonome Nachrichten** an.
 
-1. Schalte unter **Chat-Einstellungen → Autonome Nachrichten** die **Zeitpläne** ein. (Auf der Einrichtungsseite eines neuen Chats heißt dieselbe Option unter **Weitere Optionen** **Zeitpläne generieren**.) Bereits vorhandene Zeitpläne erscheinen sofort.
+1. Schalte unter **Chat-Einstellungen → Autonome Nachrichten** die **Zeitpläne** ein. Bereits vorhandene Zeitpläne erscheinen sofort.
 2. Wähle im Feld darunter deine Zeitzone.
 3. Klicke auf **Generate**, um Zeitpläne für Charaktere ohne Zeitplan zu erstellen. Die Schaltfläche heißt **Regenerate**, sobald Zeitpläne vorliegen.
 4. Warte, bis es fertig ist. Dann erscheint die Liste **Edit schedules** mit einer Zeile pro Charakter. Eine Zeile nennt, wie viele Tage gefüllt sind (zum Beispiel **3 days scheduled**), oder **Create schedule**. Die Liste erscheint nur, sobald Zeitpläne vorliegen.

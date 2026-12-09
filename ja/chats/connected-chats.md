@@ -2,7 +2,7 @@
 
 ConversationのチャットをRoleplayやGameのチャットにリンクして、両者でコンテキストを共有します。よくある使い方は、1つのチャットで物語を進め、その物語を把握し続けるConversationで、キャラクターの外側(OOC)から物語について話すというものです。
 
-**Chat settings**(チャット設定)の**Connected Chats**(接続チャット)セクションには、2つの別々の機能があります。**Connected Chats**のリンクは1対1で、手動で設定します。**Cross-chat awareness**(チャット間の状況把握)は単独で働くトグルで、キャラクターが自分の他のConversationチャットを覚えていられるようにします。
+**Chat settings**(チャット設定)の**接続済みチャット**セクションには、2つの別々の機能があります。**接続済みチャット**のリンクは1対1で、手動で設定します。**Cross-chat awareness**(チャット間の状況把握)は単独で働くトグルで、キャラクターが自分の他のConversationチャットを覚えていられるようにします。
 
 ## リンクの仕組み
 
@@ -16,7 +16,7 @@ ConversationのチャットをRoleplayやGameのチャットにリンクして�
 始める前に: 両方のチャットを用意しておいてください。[チャット一覧の管理](managing-chats.md)を参照してください。
 
 1. Conversationのチャットを開き、**Chat settings**(チャット設定)を開きます。[Chat settingsの概要](chat-settings.md)を参照してください。
-2. **Connected Chats**(接続チャット)セクションを開きます。
+2. **接続済みチャット**セクションを開きます。
 3. **Link to Roleplay or Game**(RoleplayまたはGameにリンク)をクリックします。
 4. 選択画面でチャットを検索し、クリックします。
 
@@ -24,15 +24,15 @@ ConversationのチャットをRoleplayやGameのチャットにリンクして�
 
 うまくいかなかった場合: 選択画面に出てくるのは、まだリンクされていないチャットだけです。先にもう一方のチャットのリンクを解除してください。
 
-Gameのチャットから始める場合は、そのチャットの**Chat settings → Connected Chats**を開いて**Link to Conversation**(Conversationにリンク)をクリックし、Conversationを選びます。Roleplayのチャットにはリンクボタンがありません。リンクができていれば表示はされるので、リンクはConversation側から作ってください。
+Gameのチャットから始める場合は、そのチャットの**チャット設定 → 接続済みチャット**を開いて**Link to Conversation**(Conversationにリンク)をクリックし、Conversationを選びます。Roleplayのチャットにはリンクボタンがありません。リンクができていれば表示はされるので、リンクはConversation側から作ってください。
 
 ### リンクを解除する
 
-**Chat settings → Connected Chats**(チャット設定 → 接続チャット)を開き、リンク解除ボタン(ラベルは**Disconnect**)をクリックします。そのリンクに紐づいた未反映の影響と保存済みのメモも、あわせて消えます。チャットを削除した場合も、リンクは解除されます。
+**チャット設定 → 接続済みチャット**を開き、リンク解除ボタン(ラベルは**Disconnect**)をクリックします。そのリンクに紐づいた未反映の影響と保存済みのメモも、あわせて消えます。チャットを削除した場合も、リンクは解除されます。
 
 ## Cross-chat awareness
 
-**Cross-chat awareness**(チャット間の状況把握)は、Conversationの**Connected Chats**(接続チャット)セクションにあるトグルです。説明文は「Characters know what happens in their other chats」です。同じキャラクターが複数のConversationチャットに登場している場合、そのキャラクターは他のチャットでの出来事を覚えていて、話題にできます。Marinaraは、同じユーザーではなく同じキャラクターを基準にして、こうしたチャットを結び付けます。デフォルトでオンで、リンクは必要ありません。
+**Cross-chat awareness**(チャット間の状況把握)は、Conversationの**接続済みチャット**セクションにあるトグルです。説明文は「Characters know what happens in their other chats」です。同じキャラクターが複数のConversationチャットに登場している場合、そのキャラクターは他のチャットでの出来事を覚えていて、話題にできます。Marinaraは、同じユーザーではなく同じキャラクターを基準にして、こうしたチャットを結び付けます。デフォルトでオンで、リンクは必要ありません。
 
 ## リンクをまたいで情報を渡す
 
@@ -44,11 +44,9 @@ Gameのチャットから始める場合は、そのチャットの**Chat settin
 | `<note>` | Conversationから物語チャットへ、持続する事実を保存します。消すまでは毎ターン、物語チャットのプロンプトに残ります。 |
 | `<ooc>` | Roleplayのキャラクターが物語からいったん抜け出し、リンク先のConversationに返事できるようにします。Marinaraはそのテキストをそこに投稿します。 |
 
-### Conversation Notes
+### Conversationのメモ
 
-保存された`<note>`の事実は、物語チャットの**Chat settings**(チャット設定)にある**Conversation Notes**(Conversationのメモ)セクションに表示されます。メモごとに削除ボタンがあります。**Clear all notes**は、確認したうえですべてのメモを削除します。この操作は元に戻せません。メモがないときは、`<note>`タグで囲んだメモがここに表示される、という案内が出ます。
-
-<a id="switching-between-connected-chats"></a>
+保存された`<note>`の事実は、物語チャットの**Chat settings**(チャット設定)にある**Conversationのメモ**セクションに表示されます。メモごとに削除ボタンがあります。**Clear all notes**は、確認したうえですべてのメモを削除します。この操作は元に戻せません。メモがないときは、`<note>`タグで囲んだメモがここに表示される、という案内が出ます。
 
 ## リンクしたチャット間を移動する
 

@@ -1,6 +1,6 @@
 # 데이터 지우기와 초기화
 
-이 가이드에서는 **Settings → Data → Delete Data**(설정 → 데이터 → 데이터 삭제)에 있는 **Delete Data**로 데이터 일부 또는 전부를 완전히 삭제하는 방법을 설명합니다. 되돌릴 수 없습니다.
+이 가이드에서는 **Settings → data → Delete data**(설정 → 데이터 → 데이터 삭제)에 있는 **Delete data**로 데이터 일부 또는 전부를 완전히 삭제하는 방법을 설명합니다. 되돌릴 수 없습니다.
 
 채팅 하나나 캐릭터 하나만 지우려면 각자의 삭제 버튼을 쓰세요. [채팅 관리하기](../chats/managing-chats.md)와 [캐릭터 만들기와 편집하기](../characters/creating-and-editing-characters.md)를 참고하세요.
 
@@ -8,9 +8,9 @@
 
 ## 일부 항목만 지우기
 
-1. **Settings → Data**(설정 → 데이터)를 열고 **Delete Data**로 이동하세요.
+1. **Settings → data**(설정 → 데이터)를 열고 **Delete data**로 이동하세요.
 2. 삭제할 항목마다 체크하세요. **Select All**(전체 선택)은 모든 체크박스를 체크합니다. 전부 체크된 상태에서는 같은 버튼이 **Clear Selection**으로 바뀌고 체크를 모두 해제합니다.
-3. **Clear Selected Data**(선택한 데이터 지우기)를 클릭하세요. 항목을 하나 이상 체크하기 전까지는 비활성화되어 있습니다.
+3. **Clear selected data**(선택한 데이터 지우기)를 클릭하세요. 항목을 하나 이상 체크하기 전까지는 비활성화되어 있습니다.
 4. 경고를 읽으세요. 고른 항목이 몇 개인지 표시됩니다.
 5. **Confirm Delete**(삭제 확인)를 클릭하세요. 중단하려면 **Cancel**(취소)을 클릭하세요. 확인하기 전까지는 아무것도 삭제되지 않습니다.
 
@@ -18,7 +18,7 @@
 
 ## 전부 지우기
 
-1. **Delete Data**에서 **Clear All Data**(모든 데이터 지우기)를 클릭하세요. 체크박스를 미리 체크할 필요는 없습니다.
+1. **Delete data**에서 **Clear all data**(모든 데이터 지우기)를 클릭하세요. 체크박스를 미리 체크할 필요는 없습니다.
 2. 경고 창이 이렇게 묻습니다: "Delete all supported data categories except Professor Mari? There is no undo."
 3. **Confirm Delete**를 클릭하세요. 중단하려면 **Cancel**을 클릭하세요.
 
@@ -55,7 +55,7 @@
 
 ## Professor Mari는 남습니다
 
-Professor Mari는 Home 화면에 있는 기본 내장 도우미입니다. **Delete Data**은 **Clear All Data**를 써도 Professor Mari를 절대 삭제하지 않습니다.
+Professor Mari는 Home 화면에 있는 기본 내장 도우미입니다. **Delete data**은 **Clear all data**를 써도 Professor Mari를 절대 삭제하지 않습니다.
 
 ## 관련 가이드
 

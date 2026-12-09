@@ -70,7 +70,7 @@ Marinara는 무료입니다. AI 서비스는 대개 유료이므로 서비스가
 
 ## API 키는 안전한가요?
 
-네. 모든 API 키는 저장되기 전에 AES-256으로 암호화됩니다. 계정과 프로필을 내보낼 때는 비밀 값이 빠지므로, 전체 백업 ZIP에 쓸 때를 포함해 **Import Profile**(프로필 가져오기)을 쓴 뒤에는 키를 다시 입력하세요. 전체 백업 ZIP에는 암호화된 기록과 그 기록을 푸는 키 파일이 함께 들어 있으므로 외부에 공개하지 마세요. [백업과 복원](data/backup-and-restore.md)을 참고하세요.
+네. 모든 API 키는 저장되기 전에 AES-256으로 암호화됩니다. 계정과 프로필을 내보낼 때는 비밀 값이 빠지므로, 전체 백업 ZIP에 쓸 때를 포함해 **Import profile**(프로필 가져오기)을 쓴 뒤에는 키를 다시 입력하세요. 전체 백업 ZIP에는 암호화된 기록과 그 기록을 푸는 키 파일이 함께 들어 있으므로 외부에 공개하지 마세요. [백업과 복원](data/backup-and-restore.md)을 참고하세요.
 
 ## 캐릭터 카드란 무엇인가요?
 
@@ -100,11 +100,11 @@ Noodle은 캐릭터들을 위한 가상의 로컬 소셜 네트워크입니다. 
 
 ## 캐릭터가 왜 이전 메시지를 기억하지 못하나요?
 
-모델이 한 번에 읽을 수 있는 글의 양은 정해져 있어서, 채팅이 길어지면 오래된 메시지가 빠집니다. 이를 돕는 도구가 두 가지 있습니다. **Memory Recall**(기억 회상)은 관련된 이전 메시지를 다시 불러오고, 요약은 오래된 메시지를 짧은 줄거리로 압축합니다. 둘 다 **Chat settings**에 있습니다. 긴 Roleplay 채팅에는 **Chat settings → Memory Recall**의 **Advanced Memory Recall**(고급 기억 회상)을 쓰세요. [Memory Recall과 채팅 요약](agents/memory.md)을 참고하세요.
+모델이 한 번에 읽을 수 있는 글의 양은 정해져 있어서, 채팅이 길어지면 오래된 메시지가 빠집니다. 이를 돕는 도구가 두 가지 있습니다. **Memory Recall**(기억 회상)은 관련된 이전 메시지를 다시 불러오고, 요약은 오래된 메시지를 짧은 줄거리로 압축합니다. 둘 다 **Chat settings**에 있습니다. 긴 Roleplay 채팅에는 **Chat settings → Memory Recall**의 **Memory**(기억)를 **Advanced**(고급)로 설정하세요. [Memory Recall과 채팅 요약](agents/memory.md)을 참고하세요.
 
 ## 데이터는 어떻게 백업하나요?
 
-**Settings → Data → Backup & Restore**(설정 → 데이터 → 백업 및 복원)를 열고 **Download Backup**(백업 다운로드)을 클릭하세요. 데이터와 업로드한 파일이 담긴 `.zip` 파일이 저장됩니다. 복원하려면 같은 섹션의 **Import Profile (JSON/ZIP)**(프로필 가져오기 (JSON/ZIP))을 쓰세요. 같은 섹션에서 매일, 매주, 매월 백업을 실행하도록 설정할 수도 있습니다. [백업과 복원](data/backup-and-restore.md)을 참고하세요.
+**Settings → Data → Backup & restore**(설정 → 데이터 → 백업 및 복원)를 열고 **Download backup**(백업 다운로드)을 클릭하세요. 데이터와 업로드한 파일이 담긴 `.zip` 파일이 저장됩니다. 복원하려면 같은 섹션의 **Import profile (JSON/ZIP)**(프로필 가져오기 (JSON/ZIP))을 쓰세요. 같은 섹션에서 매일, 매주, 매월 백업을 실행하도록 설정할 수도 있습니다. [백업과 복원](data/backup-and-restore.md)을 참고하세요.
 
 ## 확장 기능은 어떻게 동작하며, 외부 코드를 가져올 수 있나요?
 

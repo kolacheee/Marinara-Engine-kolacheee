@@ -6,7 +6,7 @@ Esta integración permite que tus personajes de IA controlen dispositivos reales
 
 La integración es una pequeña pieza de software que se instala dentro de Home Assistant y lo conecta con tu servidor de Marinara. En la primera configuración crea lo siguiente por ti. Nunca copias direcciones de herramientas ni configuras herramientas a mano.
 
-- Herramientas de hogar inteligente entre tus herramientas personalizadas (la lista **Functions** de **Chat settings → Function Calling** [Ajustes del chat → Llamadas a funciones] de un chat). Consulta [Herramientas personalizadas](../extending/custom-tools.md).
+- Herramientas de hogar inteligente entre tus herramientas personalizadas (la lista **Functions** de **Ajustes del chat → Llamada a funciones** de un chat). Consulta [Herramientas personalizadas](../extending/custom-tools.md).
 - Un agente llamado **Home Assistant**, un ayudante de IA que se ejecuta junto a tu chat. Consulta [Agentes: ayudantes de IA para tus chats](../agents/agents-overview.md).
 - Entidades de Home Assistant (dispositivos, sensores y controles) para que puedas observar y controlar Marinara desde Home Assistant.
 
@@ -158,7 +158,7 @@ Probablemente la llamada al webhook está bloqueada. Añade `WEBHOOK_LOCAL_URLS_
 
 ### Las herramientas no aparecen en Functions
 
-Pulsa **Marinara Sync HA Tools** o reinicia Home Assistant, y luego comprueba **Chat settings → Function Calling → Add functions** (Ajustes del chat → Llamadas a funciones → Añadir funciones) en un chat.
+Pulsa **Marinara Sync HA Tools** o reinicia Home Assistant, y luego comprueba **Ajustes del chat → Llamada a funciones → Añadir funciones** en un chat.
 
 ### El agente Home Assistant no está en mi chat
 

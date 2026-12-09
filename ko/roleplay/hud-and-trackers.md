@@ -6,25 +6,43 @@ HUD(heads-up display)는 Roleplay(롤플레이) 채팅에서 이야기의 실시
 
 ## HUD 켜기
 
-1. 오른쪽 위의 **Chat settings**(채팅 설정)를 여세요.
-2. **Agents**(에이전트)로 이동해 **Enable agents**(에이전트 활성화)를 켜세요.
-3. 스위치 아래 목록에서 에이전트를 추가하세요. 기본 HUD라면 먼저 **World State**를 추가하세요. 더 많이 보려면 **Persona Stats**, **Character Tracker**, **Quest Tracker**를 추가하세요.
-4. 메시지를 보내세요.
+트래커 에이전트는 다운로드해서 쓰므로 새로 설치한 앱에는 아직 없습니다.
 
-답변이 끝나면 트래커가 나타납니다. 휴대폰에서는 **World State** 버튼이 보입니다. 컴퓨터에서는 **Tracker Panel**(트래커 패널)이나 **Trackers**(트래커) 창이 보입니다(아래 참고). 어떤 에이전트가 어떤 위젯을 채우는지는 위젯 표에 정리되어 있습니다.
+가장 빠른 방법은 **Add a basic HUD**(기본 HUD 추가)입니다. 비어 있는 Tracker panel과 **Chat settings → Agents**(채팅 설정 → 에이전트)의 **Enable agents**(에이전트 활성화) 아래에 있습니다. 채팅에서 **World State**와 **Character Tracker**를 켜서 장소, 시간, 날씨, 등장인물을 표시합니다. 아직 설치되지 않았다면 다운로드 전에 Marinara가 확인을 묻습니다. 다음 답변이 끝나면 HUD에 내용이 표시됩니다.
 
-작동하지 않는 경우: 켜진 트래커 에이전트가 없으면 HUD에 위젯이 나타나지 않습니다. **Enable agents**가 켜져 있는지 확인하세요.
+에이전트를 직접 고르려면 다음과 같이 하세요.
+
+1. 에이전트를 한 번 받으세요. **Library → Agents**(라이브러리 → 에이전트)를 열고 **World State**와 원하는 **Persona Stats**, **Character Tracker**, **Quest Tracker**를 찾아 설치하세요. Chat settings의 **Agents**(에이전트) 아래에 있는 **Agent Organizer**(에이전트 오거나이저) 버튼으로도 같은 곳을 열 수 있습니다.
+2. 오른쪽 위의 **Chat settings**(채팅 설정)를 여세요.
+3. **Agents**로 이동해 **Enable agents**를 켜세요. **Quick**(빠른 설정) 보기의 **Agents** 스위치도 같은 역할을 합니다.
+4. 스위치 아래 목록에서 에이전트를 추가하세요. 기본 HUD라면 먼저 **World State**를 추가하세요.
+5. 메시지를 보내세요.
+
+답변이 끝나면 **Tracker panel**(트래커 패널)이나 **Trackers**(트래커) 창에 트래커가 나타납니다(아래 참고). 어떤 에이전트가 어떤 위젯을 채우는지는 위젯 표에 정리되어 있습니다.
+
+나중에 스위치를 찾으려면 Chat settings 위쪽의 **Find a setting**(설정 찾기)에 "tracker"를 입력하거나, 어디서든 **Ctrl+K**(Mac에서는 **⌘K**)를 누르세요.
+
+작동하지 않는 경우: 켜진 트래커 에이전트가 없으면 Tracker panel에 "No trackers in this chat yet."(아직 이 채팅에 트래커가 없습니다.)가 표시됩니다. **Set up trackers**(트래커 설정) 버튼을 누르면 **Chat settings**의 **Agents**가 열립니다. **Enable agents**가 켜져 있고 트래커 에이전트가 하나 이상 추가되어 있는지 확인하세요.
 
 ## HUD가 나타나는 곳
 
-휴대폰에서는 이동 가능한 **World State**와 **Player & Tracker**(플레이어 및 트래커) 버튼이 트래커입니다. 버튼을 탭하면 패널이 열리고, **X**를 탭하면 닫힙니다. World State에 정보가 생기면 그 버튼에 위치, 날짜, 시간, 날씨, 온도를 담은 작은 배너가 표시됩니다. 버튼은 원하는 곳으로 끌어 옮기세요. 채팅이 버튼 위치를 기억합니다. 버튼은 **Settings → Appearance → Chat Buttons & Windows**(설정 → 모양 → 채팅 버튼 및 창)의 **Chat widget style**(채팅 위젯 스타일)을 따릅니다.
+**Tracker panel** 스위치는 트래커가 표시될 위치를 정합니다. **Chat settings**의 세 곳에 있으며 모두 같은 스위치입니다.
 
-컴퓨터에서는 같은 트래커가 두 곳 중 한 곳에 나타납니다.
+- Chat settings 제목 표시줄의 주사위 버튼(고정된 창이나 떠 있는 창 모두),
+- **Quick** 보기에서 **Agents**와 **Translate**(번역) 옆에 있는 **Tracker panel** 스위치,
+- **Agents → Trackers control**(에이전트 → 트래커 제어) 위쪽의 **Tracker panel** 행입니다.
 
-- **Tracker Panel**: 메시지 옆의 측면 패널입니다. 기본적으로 켜져 있습니다. **Chat settings** 제목 표시줄의 주사위 버튼으로 켜고 끕니다.
-- **Trackers** 창: Tracker Panel이 꺼져 있을 때 트래커를 담는 이동 가능한 창입니다.
+Tracker panel을 켜면 다음과 같이 표시됩니다.
 
-한 번에 둘 중 하나만 사용합니다. [Tracker Panel](#the-tracker-panel)과 [Trackers 창](#the-trackers-window)을 참고하세요.
+- 컴퓨터와 가로로 든 iPad에서는 메시지 옆의 측면 패널로 표시됩니다. [Tracker panel](#the-tracker-panel)을 참고하세요.
+- 휴대폰이나 세로로 든 태블릿에서는 상단 바 아래의 얇은 장면 막대에 장면의 장소, 시간, 등장인물이 표시됩니다. 탭하면 Tracker panel이 시트로 열립니다. 시트는 대화 상자처럼 채팅을 덮습니다. 손잡이를 위로 끌면 전체 화면으로 펼쳐지고, 바깥을 탭하거나 **Esc**를 누르거나 **X**를 탭하면 닫힙니다.
+
+Tracker panel을 끄면 다음과 같이 표시됩니다.
+
+- 컴퓨터에서는 트래커가 이동 가능한 **Trackers** 창에 표시됩니다. [Trackers 창](#the-trackers-window)을 참고하세요.
+- 휴대폰에서는 이동 가능한 **World State**와 **Player & Tracker**(플레이어 및 트래커) 버튼이 트래커입니다. 버튼을 탭하면 패널이 열리고, **X**를 탭하면 닫힙니다. World State에 정보가 생기면 그 버튼에 위치, 날짜, 시간, 날씨, 온도를 담은 작은 배너가 표시됩니다. 버튼은 원하는 곳으로 끌어 옮기세요. 채팅이 버튼 위치를 기억합니다. 버튼은 **Settings → Appearance → Chat buttons & windows**(설정 → 모양 → 채팅 버튼 및 창)의 **Chat widget style**(채팅 위젯 스타일)을 따릅니다.
+
+트래커가 아직 채우지 않은 값은 **Not set yet**(아직 설정되지 않음)으로 표시됩니다. 클릭하면 직접 입력할 수 있습니다.
 
 ## HUD 위젯
 
@@ -40,7 +58,7 @@ HUD(heads-up display)는 Roleplay(롤플레이) 채팅에서 이야기의 실시
 
 **Inventory** 위젯은 **Persona Stats** 에이전트가 채우므로, 그 에이전트를 켜면 두 위젯이 함께 나옵니다. **Inventory Tracker**는 별개입니다. 항목을 **Currencies**(화폐), **Equipped**(장착됨), **Inventory** 세 그룹으로 관리하며, 착용 중인 장비를 두 번 나열하지 않습니다.
 
-항목은 저마다 작은 알약 모양으로 표시됩니다. 수량은 2 이상일 때만 `×4`처럼 표시됩니다. 수량이 1인 항목을 바꾸려면 추가 모드나 잠금 모드를 켜세요. 둘 다 모든 항목에 수량 조절 칸을 표시합니다. 추가 모드는 Tracker Panel 머리글의 **Edit trackers**(트래커 편집) 아래에 있는 **Add**(추가)입니다. [잠금 모드](#lock-mode)는 아래에서 설명합니다.
+항목은 저마다 작은 알약 모양으로 표시됩니다. 수량은 2 이상일 때만 `×4`처럼 표시됩니다. 수량이 1인 항목을 바꾸려면 추가 모드나 잠금 모드를 켜세요. 둘 다 모든 항목에 수량 조절 칸을 표시합니다. 추가 모드는 Tracker panel 머리글의 **Edit trackers**(트래커 편집) 아래에 있는 **Add**(추가), 또는 Trackers 창의 Inventory에 있는 **Edit trackers**(연필)입니다. [잠금 모드](#lock-mode)는 아래에서 설명합니다.
 
 **Present Characters**는 캐릭터 이모지를 최대 3개까지 보여 주고 나머지는 "+N"으로 셉니다. **Inventory**와 **Custom Tracker**는 항목을 하나씩 번갈아 보여 줍니다.
 
@@ -48,7 +66,7 @@ HUD(heads-up display)는 Roleplay(롤플레이) 채팅에서 이야기의 실시
 
 모든 필드를 수정할 수 있으므로 AI가 잘못 적은 값을 바로잡을 수 있습니다. 수정한 내용은 곧바로 저장됩니다. 다음 답변은 수정한 값에서 시작하며, 값을 수정한 답변을 재생성하거나 스와이프할 때도 마찬가지입니다.
 
-1. 트래커를 여세요. 휴대폰에서는 버튼을 탭하고, 컴퓨터에서는 Tracker Panel이나 Trackers 창에서 해당 섹션을 여세요.
+1. 트래커를 여세요. 휴대폰에서는 버튼을 탭하고, 컴퓨터에서는 Tracker panel이나 Trackers 창에서 해당 섹션을 여세요.
 2. 값을 클릭하고 새 값을 입력하세요.
 
 - **World State**: **Location**(장소), **Date**(날짜), **Time**(시간), **Weather**(날씨), **Temperature**(온도), 그리고 사용자 지정 세계 필드.
@@ -79,7 +97,7 @@ HUD(heads-up display)는 Roleplay(롤플레이) 채팅에서 이야기의 실시
 
 다음 메시지를 기다리지 않고 트래커를 바로 갱신하려면 트래커 안의 원형 화살표 버튼을 클릭하세요. 가장 최근 턴에 대해 그 트래커만 다시 실행합니다. 툴팁에는 **Re-run world state tracker only**(월드 트래커만 재실행)처럼 트래커 이름이 들어갑니다.
 
-요청할 때만 트래커가 실행되게 하려면 **Chat settings → Agents → Trackers Control**(채팅 설정 → 에이전트 → 트래커 제어)을 열고 **Individual tracker schedule**(개별 트래커 스케줄)에서 그 트래커를 켜세요. 수동 트래커는 답변마다 실행되지 않습니다. 예전 **Manual Trackers** 스위치를 켜 두었던 채팅에서는 그곳의 트래커가 모두 켜진 상태로 표시됩니다.
+요청할 때만 트래커가 실행되게 하려면 **Chat settings → Agents → Trackers control**(채팅 설정 → 에이전트 → 트래커 제어)을 열고 **Individual tracker schedule**(개별 트래커 스케줄)에서 그 트래커를 켜세요. 수동 트래커는 답변마다 실행되지 않습니다. 예전 **Manual Trackers** 스위치를 켜 두었던 채팅에서는 그곳의 트래커가 모두 켜진 상태로 표시됩니다.
 
 수동 트래커가 하나라도 있으면 새로고침 버튼이 나타납니다. 휴대폰에서는 HUD 줄에, 컴퓨터에서는 Trackers 창 제목 옆에 있습니다. 이 버튼을 클릭하면 현재 턴에 대해 수동 트래커를 실행합니다.
 
@@ -91,31 +109,33 @@ HUD(heads-up display)는 Roleplay(롤플레이) 채팅에서 이야기의 실시
 
 ## Trackers 창
 
-컴퓨터에서는 Tracker Panel이 꺼져 있으면 트래커가 **Trackers** 창을 씁니다. 메시지 옆에 공간이 있으면 왼쪽에 창이 열립니다. 공간이 없으면 채팅 왼쪽 위의 작은 **Trackers** 버튼으로 시작합니다. 버튼을 클릭해 창을 여세요. 저장된 배치가 있는 채팅은 그 배치를 유지합니다.
+컴퓨터에서는 Tracker panel이 꺼져 있으면 트래커가 **Trackers** 창을 씁니다. 메시지 옆에 공간이 있으면 왼쪽에 창이 열립니다. 공간이 없으면 채팅 왼쪽 위의 작은 **Trackers** 버튼으로 시작합니다. 버튼을 클릭해 창을 여세요. 저장된 배치가 있는 채팅은 그 배치를 유지합니다.
 
-제목 표시줄을 끌어 창을 옮기고 가장자리를 끌어 크기를 바꾸세요. 오른쪽 위 버튼은 다음과 같습니다.
+제목 표시줄을 끌어 창을 옮기고 가장자리를 끌어 크기를 바꾸세요. 제목 표시줄에는 **⋯**과 **Close**(닫기)가 있습니다. **⋯**을 누르면 다음 메뉴가 열립니다.
 
-- **Pin**(고정): 다른 곳을 클릭해도 창을 열어 둡니다. 처음에는 고정되어 있습니다.
-- **Lock**(잠금): 창 이동과 크기 변경을 막고 버튼 위치도 고정합니다. 버튼으로 창을 여는 것은 그대로 됩니다.
-- **Close**(닫기): 창을 이동 가능한 **Trackers** 버튼으로 줄입니다.
+- **Pin window**(창 고정): 다른 곳을 클릭해도 창을 열어 둡니다. 처음에는 고정되어 있습니다.
+- **Lock window**(창 잠그기): 창 이동과 크기 변경을 막고 버튼 위치도 고정합니다. 버튼으로 창을 여는 것은 그대로 됩니다.
+- **Dock on the left**(왼쪽에 고정)와 **Dock on the right**(오른쪽에 고정): [채팅 옆에 창 고정하기](../chats/chat-settings.md#docking-windows-beside-the-chat)를 참고하세요.
+
+**Close**는 창을 이동 가능한 **Trackers** 버튼으로 줄입니다.
 
 Chat settings의 **Reset view**(보기 초기화)는 저장된 배치를 지우고 공간에 맞춰 처음 표시할 창이나 버튼을 고릅니다.
 
-트래커마다 접을 수 있는 섹션이 있습니다. 헤더를 클릭하면 작은 미리보기로 접히고, 다시 클릭하면 열립니다. Marinara는 어떤 섹션을 접었는지 기억합니다.
+트래커마다 접을 수 있는 섹션이 있습니다. 헤더를 클릭하면 작은 미리보기로 접히고, 다시 클릭하면 열립니다. Marinara는 어떤 섹션을 접었는지 기억합니다. 섹션 머리글에는 트래커 이름과 해당 트래커의 버튼이 있습니다. 다시 실행, 잠금, 그리고 **Present Characters**와 **Inventory Tracker**의 **Edit trackers**(연필)입니다. 컴퓨터나 가로로 든 iPad에서 트래커의 별도 창을 쓰면 각 버튼은 **⋯** 메뉴에 이름이 붙은 행으로 표시됩니다. **Edit trackers**는 추가 및 삭제 버튼을 표시하며, Inventory에서는 각 항목의 **Description**(설명)과 **Location** 필드도 표시합니다. **Done**(완료)을 클릭하면 다시 숨겨집니다.
 
-트래커 하나를 별도 창으로 띄우려면 화살표 옆의 별도 창 버튼을 클릭하거나 제목을 Trackers 창 밖으로 끌어내세요. 새 창은 고정되지 않은 상태로 시작합니다. 계속 열어 두려면 고정하세요. **X**를 누르면 트래커 아이콘이 있는 작은 버튼으로 줄어듭니다. **World State**는 대신 배너로 줄어들며, 휴대폰과 같은 위치, 날짜, 시간, 날씨, 기온을 보여 주므로 채팅 위쪽 가운데처럼 원하는 곳으로 끌어다 놓을 수 있습니다. 배너의 아이콘에 포인터를 올리면 값을 볼 수 있습니다. 되돌리려면 **Put back in Trackers**(트래커에 되돌려 놓기, **X** 왼쪽의 굽은 화살표)를 클릭하거나 Trackers 창 위로 끌어다 놓으세요. 채팅마다 어떤 트래커를 어디에 꺼내 두었는지 기억합니다.
+트래커 하나를 별도 창으로 띄우려면 화살표 옆의 별도 창 버튼을 클릭하거나 제목을 Trackers 창 밖으로 끌어내세요. 새 창은 고정되지 않은 상태로 시작합니다. 계속 열어 두려면 고정하세요. **⋯** 메뉴에는 트래커 버튼([잠금 모드](#lock-mode) 포함), **Open in State Editor**(상태 편집기에서 열기), **Put back in Trackers**(트래커에 되돌려 놓기), 고정 위치 선택지, **Pin window**, **Lock window**가 있습니다. **X**를 누르면 트래커 아이콘이 있는 작은 버튼으로 줄어듭니다. **World State**는 대신 배너로 줄어들며, 휴대폰과 같은 위치, 날짜, 시간, 날씨, 기온을 보여 주므로 채팅 위쪽 가운데처럼 원하는 곳으로 끌어다 놓을 수 있습니다. 배너의 아이콘에 포인터를 올리면 값을 볼 수 있습니다. 되돌리려면 **⋯**을 누른 뒤 **Put back in Trackers**를 클릭하거나 Trackers 창 위로 끌어다 놓으세요. 트래커의 별도 창은 트래커 높이에 맞춰 표시되며, 직접 창 크기를 바꾸기 전까지 트래커와 함께 늘어나거나 줄어듭니다. 트래커 창이나 고정된 열이 넓을수록 글자와 아이콘도 커집니다. 채팅마다 어떤 트래커를 어디에 꺼내 두었는지 기억합니다. 트래커를 모두 꺼내면 Trackers 창에 그 상태가 표시됩니다.
 
 <a id="the-tracker-panel"></a>
 
-## Tracker Panel
+## Tracker panel
 
-**Tracker Panel**은 같은 데이터를 보여 주는 더 큰 측면 패널입니다. 캐릭터 초상화와 속마음도 보여 줍니다.
+**Tracker panel**은 같은 데이터를 보여 주는 더 큰 측면 패널입니다. 캐릭터 초상화와 속마음도 보여 줍니다.
 
 1. **Chat settings**를 여세요.
-2. 제목 표시줄에서 고정과 잠금 옆에 있는 **Tracker Panel** 버튼(주사위)을 클릭하세요. 패널이 켜져 있는 동안 버튼이 강조됩니다.
+2. 제목 표시줄의 **Tracker panel** 버튼(주사위)을 클릭하거나 **Quick** 보기에서 **Tracker panel** 스위치를 켜세요. 패널이 켜져 있는 동안 주사위가 강조됩니다.
 3. 다시 클릭하면 패널이 숨겨집니다. 그러면 컴퓨터에서는 트래커가 Trackers 창에 표시됩니다.
 
-컴퓨터에서는 패널이 채팅의 왼쪽이나 오른쪽에 고정되며, **Desktop size**(데스크톱 크기)에서 정한 너비까지 메시지 옆에 맞춰 들어갑니다. 머리글에는 **Edit trackers**(연필), **Display options**(표시 옵션, 슬라이더), **Close tracker panel**(트래커 패널 닫기, **X**)이 있습니다. 패널을 닫으면 같은 가장자리의 **Trackers** 탭으로 접힙니다. 탭을 클릭하면 다시 열립니다. 사이드바를 열었을 때처럼 창이 둘 다 담기에 좁으면 메시지와 메시지 입력란이 조금 좁아집니다. 패널이 아주 좁아지면 타일이 한 열로 늘어선 형태로 바뀝니다. 장면의 장소, 시간, 날씨, 각 캐릭터의 초상화와 기분, 에이전트 활동이 표시됩니다. 타일을 클릭하면 해당 트래커 위치에서 패널이 채팅 위로 넓게 펼쳐집니다. 패널 바깥을 클릭하거나 **Esc**를 누르면 다시 좁아집니다. **Edit trackers**도 패널을 넓히며, **Done**(완료)을 클릭할 때까지 넓게 유지됩니다. 휴대폰이나 태블릿에서 켜면 끌어 옮길 수 있는 Tracker Panel 버튼이 생깁니다. 탭하면 패널이 열리고, 다시 탭하면 닫힙니다. 패널이나 다른 화면이 채팅을 가리는 동안에는 채팅의 이동 가능한 버튼이 숨겨지며, 같은 자리에 다시 나타납니다.
+컴퓨터에서는 패널이 채팅의 왼쪽이나 오른쪽에 고정되며, **Desktop size**(데스크톱 크기)에서 정한 너비까지 메시지 옆에 맞춰 들어갑니다. 머리글에는 **Edit trackers**(연필), **Display options**(표시 옵션, 슬라이더), **Close tracker panel**(트래커 패널 닫기, **X**)이 있습니다. 패널을 닫으면 같은 가장자리의 **Tracker panel** 탭으로 접힙니다. 탭을 클릭하면 다시 열립니다. 사이드바를 열었을 때처럼 창이 둘 다 담기에 좁으면 메시지와 메시지 입력란이 조금 좁아집니다. 가로로 든 iPad에서는 메시지 옆에 공간이 없으므로 읽기 편한 너비로 채팅 가장자리 위에 패널이 열립니다. **X**나 가장자리 탭을 누르면 닫힙니다. 컴퓨터에서 패널이 아주 좁아지면 타일이 한 열로 늘어선 형태로 바뀝니다. 장면의 장소, 시간, 날씨, 각 캐릭터의 초상화와 기분, 에이전트 활동이 표시됩니다. 타일을 클릭하면 해당 트래커 위치에서 패널이 채팅 위로 넓게 펼쳐집니다. 패널 바깥을 클릭하거나 **Esc**를 누르면 다시 좁아집니다. **Edit trackers**도 패널을 넓히며, **Done**을 클릭할 때까지 넓게 유지됩니다. 휴대폰이나 세로로 든 태블릿에서 켜면 상단 바 아래에 장면 막대가 생깁니다. 탭하면 패널이 열리고, 다시 탭하면 닫힙니다. 패널이나 다른 화면이 채팅을 가리는 동안에는 채팅의 이동 가능한 버튼이 숨겨지며, 같은 자리에 다시 나타납니다.
 
 ### 표시 옵션
 
@@ -126,8 +146,8 @@ Chat settings의 **Reset view**(보기 초기화)는 저장된 배치를 지우�
 - **Stats show as**(스탯 표시 방식): **Bars**(막대) 또는 **Gauges**(게이지)입니다.
 - **Open in its own window**(별도 창으로 열기)는 패널을 원하는 곳에 놓을 수 있는 브라우저 창으로 옮깁니다. 그 창에서는 같은 항목이 **Dock back in Marinara**(Marinara에 다시 고정)로 표시됩니다.
 - **Edit raw tracker data**(트래커 원시 데이터 편집)는 채팅의 트래커를 State Editor에서 엽니다.
-- **Tracker Panel settings**(트래커 패널 설정)는 **Settings**(설정)에서 패널 설정을 엽니다.
-- **How the Tracker Panel works**(트래커 패널 작동 방식)는 짧은 설명을 보여 줍니다.
+- **Tracker panel settings**(트래커 패널 설정)는 **Settings**(설정)에서 패널 설정을 엽니다.
+- **How the Tracker panel works**(트래커 패널 작동 방식)는 짧은 설명을 보여 줍니다.
 
 ### 트래커 필드 사용자 지정하기
 
@@ -136,7 +156,7 @@ Chat settings의 **Reset view**(보기 초기화)는 저장된 배치를 지우�
 - **Add**: World 섹션에는 **Add world field**(월드 필드 추가)가, 등장 캐릭터 카드마다 **Add custom field**(사용자 지정 필드 추가)가 생깁니다. 필드 이름은 일반 모드에서도 계속 보입니다.
 - **Delete**(삭제): 사용자 지정 세계 필드나 캐릭터 필드를 지우세요. 필드를 지우면 그 필드의 잠금도 함께 사라집니다.
 - **Lock**: 사용자 지정 필드도 기본 필드와 똑같이 잠깁니다.
-- **Hide**(숨기기): 캐릭터 카드에서 **Mood**, **Look**, **Outfit**, **Thoughts**(생각) 중 하나를 고르세요. 숨긴 필드는 Tracker Panel과 HUD에서 사라지고, 값이 비워지며, 에이전트가 다시 채우지 않도록 잠긴 상태로 남습니다. **Hide**를 다시 고르면 빈 필드로 다시 표시할 수 있습니다. 모든 채팅의 모든 캐릭터에서 트래커가 특정 필드를 기록하지 않게 하려면 [Character Tracker](../agents/built-in-agents.md#character-tracker) 설정의 **Character fields**(캐릭터 필드)에서 끄세요.
+- **Hide**(숨기기): 캐릭터 카드에서 **Mood**, **Look**, **Outfit**, **Thoughts**(생각) 중 하나를 고르세요. 숨긴 필드는 Tracker panel과 HUD에서 사라지고, 값이 비워지며, 에이전트가 다시 채우지 않도록 잠긴 상태로 남습니다. **Hide**를 다시 고르면 빈 필드로 다시 표시할 수 있습니다. 모든 채팅의 모든 캐릭터에서 트래커가 특정 필드를 기록하지 않게 하려면 [Character Tracker](../agents/built-in-agents.md#character-tracker) 설정의 **Character fields**(캐릭터 필드)에서 끄세요.
 
 에이전트는 사용자 지정 필드의 값을 갱신합니다. 직접 만든 필드를 지우지는 않습니다.
 
@@ -146,14 +166,14 @@ Character Tracker에 이미지 연결이 있으면 큰 카드에서 새 초상�
 
 Character Tracker 설정에서 **AI로 초상화 프롬프트 재작성**를 켜면 Illustrator 모델이 **외형**, **기분**, 상반신 **복장**을 한 초상화 프롬프트로 합칩니다. 편집 필드로 지시를 조정할 수 있습니다.
 
-### Tracker Panel 설정
+### Tracker panel 설정
 
-**Settings → Roleplay**(설정 → 롤플레이)를 열고 **Tracker Panel** 섹션을 찾으세요.
+**Settings → Roleplay**(설정 → 롤플레이)를 열고 **Tracker panel** 섹션을 찾으세요.
 
 | 설정 | 하는 일 |
 | --- | --- |
-| **Tracker Panel** | 켜고 끄는 스위치로, 주사위가 바꾸는 것과 같은 설정입니다. 기본적으로 켜져 있습니다. 켜져 있으면 라벨에 "Shown in the Roleplay HUD"(롤플레이 HUD에 표시됨)라고 표시됩니다. |
-| **Dock Tracker Panel to edge**(트래커 패널을 가장자리에 고정) | 패널을 화면 가장자리에 붙이고, 근처의 채팅 컨트롤이 패널과 겹치지 않게 합니다. |
+| **Tracker panel** | 켜고 끄는 스위치로, 주사위가 바꾸는 것과 같은 설정입니다. 기본적으로 켜져 있습니다. 켜져 있으면 라벨에 "Shown in the Roleplay HUD"(롤플레이 HUD에 표시됨)라고 표시됩니다. |
+| **Dock Tracker panel to edge**(트래커 패널을 가장자리에 고정) | 패널을 화면 가장자리에 붙이고, 근처의 채팅 컨트롤이 패널과 겹치지 않게 합니다. |
 | **Use expression sprites for tracker portraits**(트래커 초상화에 얼굴 표정 스프라이트 사용) | 표정 스프라이트가 있으면 일반 아바타 대신 캐릭터의 현재 표정 스프라이트를 씁니다. [캐릭터 스프라이트](../characters/sprites.md)를 참고하세요. |
 | **Panel background**(패널 배경) | 패널의 색상이나 그라데이션입니다. |
 | **Desktop size** | 패널 너비입니다. **Compact**, **Standard**, **Expanded** 중에서 고릅니다. |
@@ -170,7 +190,7 @@ Character Tracker 설정에서 **AI로 초상화 프롬프트 재작성**를 켜
 
 다음 중 한 곳에서 여세요.
 
-- Tracker Panel 머리글의 **Display options**(슬라이더)를 누른 다음 **Edit raw tracker data**.
+- Tracker panel 머리글의 **Display options**(슬라이더)를 누른 다음 **Edit raw tracker data**.
 - **Trackers** 창의 제목 표시줄이나 별도 창으로 꺼낸 트래커의 제목 표시줄에 있는 **{ }** 버튼.
 - 휴대폰에서는 **World State**와 **Player & Tracker** 패널의 **{ }** 버튼.
 - **Agent Suite**(에이전트 모음)의 **Tracker Data**(트래커 데이터) 아래에 있는 **Open in State Editor** 링크.

@@ -109,7 +109,7 @@ Post-Processing 에이전트에는 **Turn Data Access**(턴 데이터 접근) �
 에이전트는 도구를 호출할 수 있습니다. 도구는 AI가 무언가를 가져오거나 바꾸기 위해 실행한 뒤 그 결과를 다시 읽는 함수입니다. 이 방식을 function calling이라고도 합니다.
 
 1. 에이전트 편집기에서 **Tools / Function Calling**(도구 / 기능 호출)을 열고 원하는 도구를 하나씩 켜세요. 목록에는 기본 제공 도구와 직접 만든 도구가 있습니다. 도구를 만드는 방법은 [사용자 지정 도구](../extending/custom-tools.md)를 참고하세요.
-2. **Chat settings**에서 **Function Calling**(기능 호출)을 열고 **Let the model use tools**(모델의 도구 사용 허용)를 켜세요. 이 설정을 켜지 않으면 에이전트 도구는 꺼진 상태로 남습니다.
+2. **Chat settings**에서 **Function calling**(기능 호출)을 열고 **Let the model use tools**(모델의 도구 사용 허용)를 켜세요. 이 설정을 켜지 않으면 에이전트 도구는 꺼진 상태로 남습니다.
 
 가져온 에이전트는 도구 접근 권한을 받지 않습니다. 가져온 에이전트를 검토한 뒤 사용할 도구를 직접 선택하세요.
 
@@ -128,7 +128,7 @@ Post-Processing 에이전트에는 **Turn Data Access**(턴 데이터 접근) �
 ## 그 밖의 설정
 
 - **Model override**(연결 재정의): 이 에이전트에 다른 모델을 씁니다. 예를 들어 더 저렴한 모델을 쓸 수 있습니다. 비워 두면 채팅의 모델을 씁니다. 에이전트는 해당 연결에 저장된 생성 파라미터를 전송합니다. [에이전트용 파라미터](../prompts/generation-parameters.md#parameters-for-agents)를 참고하세요.
-- **Agent Budget**(에이전트 예산): **Context Size**(컨텍스트 크기)는 에이전트가 읽는 최근 메시지 개수입니다(기본값 5). **Max Output Tokens**(최대 출력 토큰)는 출력에 확보하는 여유입니다(기본값 4096, 128에서 32768까지).
+- **Agent Budget**(에이전트 예산): **Chat history**(채팅 히스토리)는 에이전트가 읽는 최근 메시지 개수입니다(기본값 5). **Max Output Tokens**(최대 출력 토큰)는 출력에 확보하는 여유입니다(기본값 4096, 128에서 32768까지).
 - **Add as Prompt Section**(프롬프트 섹션으로 추가): 에이전트의 최신 출력을 프롬프트 프리셋에 배치할 수 있는 섹션으로 제공합니다.
 - **Context Sources**(컨텍스트 소스): 에이전트가 지시사항 외에 읽는 내용입니다. **Characters**(캐릭터)와 **Persona**(페르소나)에는 각각 **Off**, **Full card**, **Public summary**(공개 요약)의 세 가지 선택지가 있습니다. **Public summary**는 이름과 카드의 **Public summary** 필드만 보냅니다. 필드가 비어 있으면 이름만 보냅니다. 작성 방법은 [Card 탭](../characters/creating-and-editing-characters.md#card)을 참고하세요. 여러 에이전트가 요청 하나를 공유하면 각 소스에는 그중 가장 넓은 범위의 선택이 적용됩니다. **Full card**, **Public summary**, **Off** 순입니다.
 
@@ -168,7 +168,7 @@ Marinara는 `editedText`를 답변에 갈아 끼웁니다. `changes`에 담긴 �
 외부 가져오기는 기본적으로 잠겨 있습니다.
 
 1. **Settings → Advanced → Security**(설정 → 고급 → 보안)를 열고 **Allow custom Agent imports**(사용자 지정 에이전트 가져오기 허용)를 켜세요. `.env` 수정은 필요 없습니다.
-2. **Library → Agents**를 열고 **Import agents**(에이전트 가져오기) 버튼(**Starter kits**(시작 키트) 옆의 다운로드 아이콘)을 클릭한 다음, **Choose Files**(파일 선택)나 **Choose Folder**(폴더 선택)를 골라 에이전트 파일을 선택하세요.
+2. **Library → Agents**를 열고 **Import agents**(에이전트 가져오기) 버튼(**Starter kits**(시작 키트) 옆의 다운로드 아이콘)을 클릭한 다음, **Choose Files**(파일 선택)나 **Choose folder**(폴더 선택)를 골라 에이전트 파일을 선택하세요.
 3. Marinara가 보여 주는 권한 목록을 검토하세요. 에이전트에 필요한 것만 승인하세요. 체크하지 않은 기능은 계속 차단됩니다.
 
 이 잠금은 파일, 폴더, 사용자 지정 저장소에서 들어온 에이전트에만 적용됩니다. 직접 만든 에이전트와 **Library → Agents**의 공식 에이전트는 평소대로 동작합니다. 가져온 파일마다 새로운 사용자 지정 식별자가 부여되므로 공식 에이전트를 대체할 수 없습니다.

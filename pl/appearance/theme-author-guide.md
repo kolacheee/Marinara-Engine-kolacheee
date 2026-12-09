@@ -14,7 +14,7 @@ Motyw to krótka lista ustawień zapisana w CSS, języku używanym przez strony 
 4. Zmień kolor. Znajdź wiersz taki jak `--primary: #3fae7a;` i zastąp kolor. `#3fae7a` to szesnastkowy kod koloru. Uzyskasz go w dowolnym internetowym selektorze kolorów. Działają też nazwy takie jak `teal`.
 5. Zostaw włączony **Podgląd**. Aplikacja zmienia się podczas pisania, więc każdą zmianę widzisz od razu.
 6. Spójrz pod edytor. **Nie znaleziono problemów z CSS.** oznacza, że CSS jest poprawny. W przeciwnym razie każdy problem pojawia się z numerem wiersza, na przykład brakujący `;` lub `}`.
-7. Kliknij **Zapisz**. Nowy motyw się włącza, a Marinara pyta **Zachować ten motyw?** Kliknij **Zachowaj motyw** w ciągu 15 sekund, inaczej wróci poprzedni wygląd.
+7. Kliknij **Zapisz**. Nowy motyw się włącza, a Marinara pyta **Zachować ten motyw?** Kliknij **Zachowaj motyw** w ciągu 30 sekund, inaczej wróci poprzedni wygląd.
 
 Tokeny, które najczęściej zmienia się na początek:
 
@@ -93,7 +93,7 @@ mari-protected, mari-theme-important, theme, base, components, utilities, mari-a
 - `mari-protected` utrzymuje na miejscu górny pasek, pasek boczny czatów, pasek boczny Biblioteki i Ctrl+K. Motyw może zmieniać ich styl (kolory, czcionki, obramowania, promień narożników, cienie), ale nie może ich ukrywać, przesuwać, zmniejszać ani zasłaniać. Jeśli spróbuje, zostaje wyłączony na tej karcie, a użytkownik dowiaduje się dlaczego.
 - Przejście może czekać najwyżej sekundę przed rozpoczęciem (`transition-delay` lub druga wartość czasu w `transition`). Motyw, który dłużej opóźnia zmianę, jest odrzucany, aby nic nie pojawiło się długo po sprawdzeniu ekranu. Animacje mogą mieć dowolne opóźnienie.
 
-Droga powrotu zawsze działa: `?safe` w adresie URL, **Escape trzy razy** lub Ctrl+K → "Własny motyw" wyłącza motyw. Nowy motyw pyta "Zachować ten motyw?" i wraca do poprzedniego wyglądu po 15 sekundach.
+Droga powrotu zawsze działa: `?safe` w adresie URL, **Escape trzy razy** lub Ctrl+K → "Własny motyw" wyłącza motyw. Nowy motyw pyta "Zachować ten motyw?" i wraca do poprzedniego wyglądu po 30 sekundach.
 
 ## Tokeny kolorów
 

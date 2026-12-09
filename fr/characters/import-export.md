@@ -7,11 +7,10 @@ Une fiche de personnage est un fichier unique qui contient un personnage : son n
 Avant de commencer : il te faut un fichier de fiche de personnage sur ton appareil. Pour trouver plutôt des fiches en ligne, voir [Card Browser](bot-browser.md).
 
 1. Ouvre **Bibliothèque**, puis **Personnages**.
-2. Clique sur **Importer** en haut. La fenêtre **Importer un personnage** s'ouvre.
-3. Règle les options d'import décrites plus bas. Elles s'appliquent à tous les fichiers de ce lot.
-4. Dépose tes fichiers sur la fenêtre, ou clique sur **Parcourir…** pour ouvrir le sélecteur de fichiers de ton appareil. Tu peux choisir plusieurs fichiers et mélanger les types. Pour importer depuis une page Chub ou JannyAI, colle plutôt son lien dans **Lien** et clique sur **Ouvrir** : la fiche s'ouvre dans [Parcourir en ligne](bot-browser.md#open-a-card-from-a-link), où **Importer** la télécharge.
-5. Attends la liste des résultats. Chaque fichier affiche une coche verte, ou une marque rouge avec une erreur. Le texte est `Imported "Name"`, `Imported "Name" with its embedded lorebook` ou `Imported "Name" without creating the embedded lorebook`.
-6. Retrouve le nouveau personnage dans **Characters**.
+2. Clique sur **Importer** en haut. Le sélecteur de fichiers de ton appareil s'ouvre, ainsi que le bandeau **Importer un personnage** en haut de la page, au-dessus de tes fiches.
+3. Choisis tes fichiers. Tu peux en choisir plusieurs et mélanger les types. Pour régler d'abord les options d'import décrites plus bas, annule le sélecteur, règle-les dans le bandeau, puis clique sur **Parcourir…**. Elles s'appliquent à tous les fichiers de ce lot. Tu peux aussi déposer des fichiers sur le bandeau. Pour importer depuis une page Chub ou JannyAI, colle plutôt son lien dans **Lien** et clique sur **Ouvrir** : la fiche s'ouvre dans [Parcourir en ligne](bot-browser.md#open-a-card-from-a-link), où **Importer** la télécharge.
+4. Attends la liste des résultats dans le bandeau. Chaque fichier affiche une coche verte, ou une marque rouge avec une erreur. Le texte est `Imported "Name"`, `Imported "Name" with its embedded lorebook` ou `Imported "Name" without creating the embedded lorebook`.
+5. Retrouve le nouveau personnage dans **Personnages**. Clique sur **Fermer** ou **×** pour masquer le bandeau.
 
 Marinara accepte quatre types de fichiers :
 
@@ -45,7 +44,7 @@ Si ça n'a pas marché : lis le message rouge à côté du fichier. Les autres f
 
 Une fiche exportée par Marinara (tout fichier **Compatible** ou **Marinara Native**) ne reçoit aucun des deux tags quand tu la réimportes, puisque c'est ta propre fiche qui revient. L'indication sous les cases le précise. Les fiches du [navigateur de fiches](bot-browser.md) reçoivent toujours le tag de leur site.
 
-Les éléments importés conservent leur propre nom et leur propre description. Pour retrouver tout ce que tu as importé, choisis **Imported** dans le filtre **Tags** à côté de la recherche. Toutes les fenêtres d'import de la bibliothèque (Characters, Personas, Lorebooks, Presets) et celle d'import de chat ont les deux mêmes cases **Import tags**. Le [Bot Browser](bot-browser.md) utilise le nom du site comme origine, par exemple **Chub**.
+Les éléments importés conservent leur propre nom et leur propre description. Pour retrouver tout ce que tu as importé, choisis **Imported** dans le filtre **Tags** à côté de la recherche. Tous les bandeaux d'import de la bibliothèque (Characters, Personas, Lorebooks, Presets) et l'import de chat ont les deux mêmes cases **Import tags**. Le [Bot Browser](bot-browser.md) utilise le nom du site comme origine, par exemple **Chub**.
 
 La date **Créé** d'un personnage importé correspond à la création de sa fiche : la date enregistrée dans la fiche si elle en a une, sinon celle du fichier sur ton ordinateur. **Mis à jour** correspond au moment de l'import. Mettre à jour un personnage depuis une fiche plus récente conserve sa date **Créé**. Le tri **Plus récents** ou **Plus anciens** utilise **Créé**.
 
@@ -59,7 +58,7 @@ Un lorebook est un ensemble de faits de contexte que l'IA consulte pendant un ch
 - **Importer en masquant** le crée aussi, sans l'afficher dans ta liste de Lorebooks. Il fonctionne toujours pour son personnage. Choisis cette option si le lorebook ne concerne que ce personnage et que tu ne veux pas le voir parmi tes propres lorebooks.
 - **Ne pas importer** garde le lorebook uniquement dans la fiche.
 
-Pendant que l'import attend une réponse ici ou dans **Déjà dans ta bibliothèque**, les fichiers que tu déposes ou choisis ne sont pas perdus : la fenêtre indique combien attendent et ils sont importés dès ta réponse. Le récapitulatif compte ensuite tous les fichiers, avec les fiches ignorées (ou annulées) indiquées comme **Ignoré**, séparément des fiches importées.
+Pendant que l'import attend une réponse ici ou dans **Déjà dans ta bibliothèque**, les fichiers que tu déposes ou choisis ne sont pas perdus : le bandeau indique combien attendent et ils sont importés dès ta réponse. Le récapitulatif compte ensuite tous les fichiers, avec les fiches ignorées (ou annulées) indiquées comme **Ignoré**, séparément des fiches importées.
 
 ### Importer un dossier SillyTavern complet
 
@@ -69,7 +68,7 @@ Pour déplacer une installation SillyTavern entière, utilise l'importateur par 
 
 Quand l'auteur d'une fiche publie une nouvelle version, tu peux mettre à jour ta copie sur place au lieu d'en ajouter une deuxième. Le personnage conserve ses chats, ses souvenirs, sa galerie, ses sprites, son dossier, son étoile de favori, ses couleurs et tes propres tags. Sa fiche actuelle est d'abord enregistrée dans **Historique des versions** (même si l'enregistrement automatique des versions est désactivé), pour que tu puisses revenir en arrière.
 
-### Depuis la fenêtre d'import
+### Depuis le bandeau d'import
 
 1. Importe le nouveau fichier de fiche comme d'habitude (étapes ci-dessus).
 2. S'il ressemble à un personnage que tu as déjà, l'import s'interrompt sur **Déjà dans ta bibliothèque**. Marinara reconnaît une fiche téléchargée depuis la même page du Card Browser, ou portant le même nom et le même créateur. La raison s'affiche sous chaque choix.

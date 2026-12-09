@@ -6,7 +6,7 @@ Profil stylu to wielokrotnego użytku "styl firmowy", który kształtuje każdy 
 
 Każdy wygenerowany obraz zaczyna się od promptu tekstowego: awatary, portrety, selfie w trybie Conversation, tła scen, ilustracje i sprite'y. Profil stylu to zapisany zestaw reguł, które Marinara dokłada do tego promptu. Może dodać słowa pozytywne (czego oczekujesz), słowa negatywne (czego chcesz uniknąć) oraz preferowany styl zapisu promptu. Jeden profil wybierasz jako domyślny dla całej aplikacji. Da się go nadpisać dla jednego czatu albo jednego modelu obrazów.
 
-Żeby znaleźć edytor, otwórz **Ustawienia → Media → Generowanie obrazów** i przewiń do sekcji **Style Profiles** (profile stylu).
+Żeby znaleźć edytor, otwórz **Biblioteka → Konfiguracje czatu → Ustawienia obrazów** i wybierz zakładkę **Style**. (W **Ustawienia → Media → Generowanie obrazów** przycisk **Otwórz ustawienia obrazów** również prowadzi do tego miejsca.)
 
 ## Profile wbudowane
 
@@ -31,11 +31,13 @@ Oto profile wbudowane:
 - **Painterly Fantasy**: miękka, malarska ilustracja fantasy.
 - **Z-Image Turbo Narrative**: zwięzła proza pod modele Z-Image Turbo, które dobrze czytają zwykłe zdania.
 
+**Tekst stylu** każdego wbudowanego profilu opisuje wygląd, na przykład "Dopracowana ilustracja anime z czystą kreską, żywymi kolorami, szczegółowymi oczami i miękkim cieniowaniem cel shading." Może trafić do promptu obrazu, więc nigdy nie opisuje samego profilu. Starsze wersje zawierały kilka tekstów, które to robiły, na przykład "Generowanie anime z tagami Danbooru dla SDXL, Illustrious, Pony, NovelAI i podobnych modeli." Profil lub jego kopia, który nadal zawiera jeden z tych starych tekstów słowo w słowo, używa teraz nowego. Tekst stylu zmieniony przez ciebie pozostaje bez zmian.
+
 ## Zmiana stylu globalnego
 
 Profil domyślny obowiązuje dla każdego obrazu, chyba że nadpisze go czat albo model obrazów.
 
-1. Otwórz **Ustawienia → Media → Generowanie obrazów → Profile stylu**.
+1. Otwórz **Biblioteka → Konfiguracje czatu → Ustawienia obrazów → Style**.
 2. Rozwiń listę **Default style** (styl domyślny).
 3. Wybierz profil.
 
@@ -135,6 +137,12 @@ Marinara może wziąć profil stylu z trzech miejsc. Wygrywa wybór najbardziej 
 3. Globalne ustawienie **Default style** w **Settings**.
 
 Sekcja **Local image defaults** pojawia się wyłącznie przy usługach AUTOMATIC1111 / SD Web UI, ComfyUI i NovelAI. Przy każdej innej usłudze wybór spada do globalnego ustawienia **Default style**. Żeby ustawić profil dla konkretnego modelu, otwórz model obrazów, rozwiń sekcję **Local image defaults** i wybierz profil na liście profili stylu. Zostaw na niej **Use global default** (użyj ustawienia globalnego), żeby trzymać się wyboru globalnego. Kiedy Marinara potrafi zgadnąć dobry profil na podstawie nazwy modelu, pokazuje przycisk "Use ...", który stosuje go jednym kliknięciem.
+
+## Styl jednego obrazka
+
+Generatory obrazów, które otwierasz samodzielnie, pokazują pod modelem obrazów wiersz **Styl: <name> · Zmień**. Są to generator awatara w edytorach postaci i persony, **Utwórz z AI** (arkusze postaci, tła, naklejki, emoji i okładki lorebooków) oraz generator sprite'ów. Wiersz początkowo pokazuje styl otwartego czatu albo styl wybrany przez jego konfigurację czatu lub gry. Gdy nie ma otwartego czatu albo czat nie ma stylu, pokazuje styl modelu obrazów, a następnie globalny **Domyślny styl**, w opisanej wyżej kolejności.
+
+Wybierz **Zmień**, aby wybrać inny profil z tej samej listy co **Styl obrazów** czatu. Wybór dotyczy obrazów tworzonych, dopóki to okno pozostaje otwarte. Nie zmienia czatu, modelu obrazów ani globalnego ustawienia domyślnego. **Użyj domyślnego** przywraca początkowy styl. Animowane ekspresje są filmami, więc generator sprite'ów ukrywa dla nich ten wiersz.
 
 ## Obrazy tworzone przez Professor Mari
 

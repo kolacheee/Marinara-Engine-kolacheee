@@ -47,7 +47,7 @@ Pour aller plus loin : [Peek Prompt](peek-prompt.md), [Branches de chat](branche
 3. Clique sur **Enregistrer** (**enregistrer** en Conversation), ou appuie sur <kbd>Ctrl</kbd>+<kbd>Enter</kbd> (<kbd>Cmd</kbd>+<kbd>Enter</kbd> sur un Mac). <kbd>Enter</kbd> seul ajoute une nouvelle ligne. Sur ordinateur, les boutons affichent les touches : **Esc annuler** et **Ctrl+Enter enregistrer**.
 4. Pour arrêter sans enregistrer, clique sur **Annuler** (**annuler** en Conversation) ou appuie sur <kbd>Esc</kbd>.
 
-Deux réglages de **Settings → Chatting → Editing & Swipes** (Paramètres → Chat → Modification et swipes) permettent de lancer une modification plus vite. Les deux sont activés par défaut.
+Deux réglages de **Paramètres → En discussion → Modification et swipes** permettent de lancer une modification plus vite. Les deux sont activés par défaut.
 
 - **La flèche haut modifie le dernier message** : appuie sur <kbd>Up</kbd> quand la zone de saisie est vide pour modifier le dernier message, le tien ou celui de l'IA. <kbd>Ctrl</kbd>+<kbd>Up</kbd> modifie plutôt ton propre dernier message. Le curseur se place à la fin du texte, et enregistrer ou annuler te ramène dans la zone de saisie.
 - **Double-click edits messages** (le double-clic modifie les messages) : double-clique sur un message Roleplay, ou touche-le deux fois.
@@ -141,7 +141,7 @@ Clique ou touche l'image d'un personnage à côté de son message pour la voir e
 
 ## Interrupteurs d'affichage des messages
 
-Ils se trouvent dans **Settings → Chatting → Message Info** (Paramètres → Chat → Informations sur les messages).
+Ils se trouvent dans **Paramètres → En discussion → Informations des messages**.
 
 | Interrupteur | Par défaut | Ce qu'il affiche |
 | --- | --- | --- |

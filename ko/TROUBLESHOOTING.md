@@ -34,10 +34,12 @@
 
 다른 원인은 다음과 같습니다.
 
-- **같은 컴퓨터의 프록시나 터널.** 같은 컴퓨터의 리버스 프록시나 터널을 거치면 로그인이 필요합니다. Tailscale을 통한 직접 통신은 기본적으로 신뢰합니다. Tailscale Serve나 Funnel, nginx 기본 HTTP/1.0 `proxy_pass`는 중계된 통신으로 간주되어 로그인이 필요합니다. 같은 호스트의 Docker 브리지 트래픽은 로그인, `IP_ALLOWLIST`, `TRUSTED_AUTH_PROXY` 중 아무것도 설정하지 않은 동안에만 신뢰합니다.
+- **같은 컴퓨터의 프록시나 터널.** 같은 컴퓨터의 리버스 프록시나 터널을 거치면 로그인이 필요하며, `X-Forwarded-For` 같은 전달 헤더도 추가해야 합니다. nginx와 HAProxy는 기본적으로 이 헤더를 추가하지 않습니다. [전달 헤더 추가하기](REMOTE_ACCESS.md#add-a-forwarding-header)를 참고하세요. Tailscale을 통한 직접 통신은 기본적으로 신뢰합니다. Tailscale Serve나 Funnel은 중계된 통신으로 간주되어 로그인이 필요합니다. 같은 호스트의 Docker 브리지 트래픽은 로그인, `IP_ALLOWLIST`, `TRUSTED_AUTH_PROXY` 중 아무것도 설정하지 않은 동안에만 신뢰합니다.
 - **이 컴퓨터의 사용자 지정 이름.** `/etc/hosts`에서 `127.0.0.1`로 연결한 이름은 중계된 접속으로 간주됩니다. 대신 `localhost`, `127.0.0.1`, 컴퓨터의 호스트 이름 또는 `*.localhost` 이름을 사용하세요.
 - **Too many wrong passwords.** 15분 기다린 다음 로그인하세요. 비밀번호를 잊었나요? Marinara를 실행하는 컴퓨터의 Marinara 폴더에서 `node scripts/reset-login.mjs`를 실행하세요. Docker에서는 `docker exec <container> node scripts/reset-login.mjs`를 실행하세요. 서버를 다시 시작해도 다시 시도할 수 있습니다.
 - **Untrusted request host.** 공개 도메인이나 리버스 프록시 도메인이라면 `.env`의 `TRUSTED_HOSTS`에 정확한 호스트 이름을 추가하세요. 직접 IP 주소는 계속 허용됩니다.
+- **로컬 이름으로 접속할 때 로그인 요청.** `IP_ALLOWLIST`에 있거나 Tailscale을 사용하는 기기는 IP 주소, 이 컴퓨터 자체의 이름 또는 `TRUSTED_HOSTS`에 있는 이름으로 Marinara를 열 때만 비밀번호를 건너뜁니다. 그 밖의 `.local`, `.home.arpa`와 단일 레이블 이름은 로그인이 필요합니다. IP 주소로 Marinara를 열거나 `.env`의 `TRUSTED_HOSTS`에 이름을 추가하세요. Docker에서는 사용하는 LAN 이름을 추가하세요. 서버 로그에 기기와 이름이 표시됩니다.
+- **Too many wrong admin secrets.** 15분 동안 서로 다른 잘못된 관리자 시크릿을 10번 입력하면 해당 기기의 위험한 작업이 **429 Too Many Requests**로 실패합니다. 15분 기다리거나 서버를 다시 시작한 다음 **Admin Access**에 올바른 시크릿을 입력하세요.
 - **위험한 작업 차단.** 그 기기에서 백업, 데이터 삭제, 업데이트 같은 위험한 작업이 막힌다면 서버가 실행 중인 컴퓨터에서 **Settings → Advanced → Security**(설정 → 고급 → 보안)를 열고 **Make admin secret**(관리자 시크릿 만들기)을 클릭하거나, 서버 `.env`에 `ADMIN_SECRET`을 설정하세요. 다른 기기의 **Admin Access**에 시크릿을 입력하고 **Save**(저장)를 클릭하세요.
 
 [원격 접근](REMOTE_ACCESS.md)과 [자주 묻는 질문](FAQ.md)을 참고하세요. 업데이트 후 접속이 막혔다면 [업데이트 후 접속이 막혔을 때](REMOTE_ACCESS.md#locked-out-after-updating)를 참고하세요.
@@ -84,9 +86,9 @@ CSRF_TRUSTED_ORIGINS=http://203.0.113.10:7831,https://chat.example.com
 | 메시지 또는 증상 | 해결 방법 |
 | --- | --- |
 | **No API connection configured for this chat** | 채팅에 계정이 없습니다. **Connections**에서 계정을 추가한 다음 채팅에 지정하세요. [AI 제공자에 연결하기](connections/connecting-to-a-provider.md)를 참고하세요. |
-| 모델이 파라미터를 받지 않는 경우 | **Chat settings → Advanced Parameters**(채팅 설정 → 고급 매개변수)를 열고 토스트에 나온 파라미터 옆의 스위치를 끄세요. |
+| 모델이 파라미터를 받지 않는 경우 | **Chat settings → Advanced parameters**(채팅 설정 → 고급 매개변수)를 열고 토스트에 나온 파라미터 옆의 스위치를 끄세요. |
 | 모델이 파라미터가 필요하다고 하는 경우 | 그 파라미터의 스위치를 켜세요. |
-| **This model's chat template needs user and assistant messages to take turns** | llama.cpp에서 실행하는 Mistral 기반 모델 같은 일부 로컬 모델은 메시지가 번갈아 와야 합니다. Marinara는 연달아 이어진 메시지를 합친 뒤 한 번 다시 시도합니다. 그래도 계속되면 **Chat settings → Advanced Parameters**에서 **Post-Processing Messages**(메시지 후처리)를 **Single User Message**(단일 사용자 메시지)로 설정하거나, 덜 엄격한 채팅 템플릿으로 모델을 실행하세요. |
+| **This model's chat template needs user and assistant messages to take turns** | llama.cpp에서 실행하는 Mistral 기반 모델 같은 일부 로컬 모델은 메시지가 번갈아 와야 합니다. Marinara는 연달아 이어진 메시지를 합친 뒤 한 번 다시 시도합니다. 그래도 계속되면 **Chat settings → Advanced parameters**에서 **Post-Processing Messages**(메시지 후처리)를 **Single User Message**(단일 사용자 메시지)로 설정하거나, 덜 엄격한 채팅 템플릿으로 모델을 실행하세요. |
 | **The AI returned an empty response. Try sending your message again.** | 다시 보내세요. 같은 문제가 반복되면 다른 모델이나 계정을 써 보세요. |
 | **The model declined this request** | 모델이 이 답변 작성을 거부했습니다. Game Mode에서는 [모델이 턴을 거부할 때](game/getting-started.md#the-model-declines-a-turn)를 참고하세요. 다른 모드에서는 다시 시도한 뒤 다른 모델, 프리셋이나 캐릭터 카드를 사용하세요. |
 | **A generation is already in progress for this chat** | 답변이 아직 스트리밍 중입니다. 기다리거나 **Stop**(중지)을 클릭한 다음 다시 시도하세요. |
@@ -108,9 +110,9 @@ CSRF_TRUSTED_ORIGINS=http://203.0.113.10:7831,https://chat.example.com
 서버는 돌아가는데 브라우저에 빈 페이지가 뜨거나, 업데이트한 뒤에도 앱이 예전 모습으로 보입니다. 브라우저가 웹 앱의 캐시된 사본을 붙들고 있기 때문입니다.
 
 1. 강제로 새로 고치세요.
-2. 그래도 해결되지 않으면 **Settings → Advanced → Updates**(설정 → 고급 → 업데이트)를 열고 **Refresh App**(앱 새로고침)을 클릭하세요.
+2. 그래도 해결되지 않으면 **Settings → Advanced → Updates**(설정 → 고급 → 업데이트)를 열고 **Refresh app**(앱 새로고침)을 클릭하세요.
 
-**Refresh App**은 브라우저의 서비스 워커(앱을 캐시해 두는 백그라운드 스크립트)와 캐시를 지운 뒤 페이지를 다시 불러옵니다. 데이터를 바꾸거나 서버를 업데이트하지는 않습니다. 앱 자체를 업데이트하려면 [Marinara Engine 업데이트](UPGRADING.md)를 참고하세요.
+**Refresh app**은 브라우저의 서비스 워커(앱을 캐시해 두는 백그라운드 스크립트)와 캐시를 지운 뒤 페이지를 다시 불러옵니다. 데이터를 바꾸거나 서버를 업데이트하지는 않습니다. 앱 자체를 업데이트하려면 [Marinara Engine 업데이트](UPGRADING.md)를 참고하세요.
 
 <a id="blank-page-or-javascript-served-as-html-after-an-update"></a>
 
@@ -260,7 +262,7 @@ pnpm --config.trustPolicy=off --config.confirmModulesPurge=false install --froze
 
 **Memory Recall**은 프롬프트에 더 이상 들어가지 않는 이전 메시지를 검색하여 가장 관련 있는 메시지를 다시 추가합니다. 전체 채팅이 컨텍스트 창에 들어가는 동안에는 아무것도 추가하지 않습니다. [Memory Recall이 추가하는 내용](agents/memory.md#what-memory-recall-adds)을 참고하세요.
 
-1. **Chat settings → Memory Recall**(채팅 설정 → 기억 회상)을 열고 **Enable Memory Recall**(이전 기억 불러오기)이 켜져 있는지 확인하세요.
+1. **Chat settings → Memory Recall**(채팅 설정 → 기억 회상)을 열고 **Memory**(기억)가 **Simple**(단순)로 설정되어 있는지 확인하세요.
 2. **Access memories for this chat**(이 채팅의 기억에 접근)을 여세요. **Memories for This Chat**(이 채팅의 기억)에서 각 조각의 상태를 확인하세요.
 3. **Waiting for vector**는 기억을 아직 처리하는 중이라는 뜻입니다. 기다렸다가 다시 채팅하세요.
 4. **Embedding unavailable**은 동작하는 임베딩 소스가 없다는 뜻입니다. 임베딩 계정을 설정하거나 내장 임베딩 모델이 로드되게 두세요. 모든 채팅에 소스 하나를 쓰려면 **Connections**의 **Jobs**(작업) 페이지에서 **Embeddings**(임베딩) 작업에 사용할 소스를 고르세요(**Main model**(메인 모델) 아래의 **Jobs ›**(작업 ›)).
@@ -458,7 +460,7 @@ Android 설정에서 Termux의 백그라운드 실행을 허용하고 배터리 
 
 ### Termux를 포그라운드로 불러올 때까지 Marinara가 응답하지 않을 때
 
-채팅이 "채팅 여는 중..."에서 멈추고, 앱이 **Server unreachable**(서버에 연결할 수 없음)을 표시하고, **Copy Support Diagnostics**(지원 진단 정보 복사) 보고서의 서버 항목이 **Unreachable (request timed out)**(연결할 수 없음, 요청 시간 초과)으로 나오며, Termux를 여는 순간 모든 것이 정상으로 돌아옵니다. Android의 캐시된 앱 동결 기능이 Termux 프로세스를 정지시킨 것입니다. 휴대폰은 연결을 받아들이지만 동결된 서버는 응답하지 않습니다. wake lock으로는 이를 막을 수 없습니다. 세션 로그에는 오류 대신 동결된 시간만큼 타임스탬프가 비어 있습니다.
+채팅이 "채팅 여는 중..."에서 멈추고, 앱이 **Server unreachable**(서버에 연결할 수 없음)을 표시하고, **Copy support diagnostics**(지원 진단 정보 복사) 보고서의 서버 항목이 **Unreachable (request timed out)**(연결할 수 없음, 요청 시간 초과)으로 나오며, Termux를 여는 순간 모든 것이 정상으로 돌아옵니다. Android의 캐시된 앱 동결 기능이 Termux 프로세스를 정지시킨 것입니다. 휴대폰은 연결을 받아들이지만 동결된 서버는 응답하지 않습니다. wake lock으로는 이를 막을 수 없습니다. 세션 로그에는 오류 대신 동결된 시간만큼 타임스탬프가 비어 있습니다.
 
 Termux를 배터리 최적화 대상에서 제외하고, 백그라운드 활동을 허용하고, 휴대폰이 지원한다면 최근 앱 화면에서 Termux를 고정하고, 알림이 계속 보이게 두세요. 그래도 동결이 이어진다면 Marinara를 쓰는 동안 Termux를 포그라운드에 두거나 화면을 켜 두세요.
 

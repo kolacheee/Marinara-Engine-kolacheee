@@ -134,8 +134,6 @@ Algumas configurações mudam conforme o sistema:
 - **Max response tokens** não limita a análise de cena do Game Mode, que tem o próprio limite.
 - **Diagnostics** (diagnóstico), em **Expert**, mostra a build do runtime, a placa de vídeo detectada e o último comando de inicialização.
 
-<a id="allow-runtime-installs"></a>
-
 ### Como liberar a instalação do runtime
 
 Instalar ou reinstalar o runtime é uma ação protegida. As instalações de um clique do Windows já liberam isso para você. No macOS, no Linux e no Docker, faça uma destas coisas e tente de novo:
@@ -147,7 +145,9 @@ Marinara baixa apenas as versões de llama.cpp, MLX e uv aprovadas para a sua ve
 
 ## Modelo de fala local
 
-O **Local speech model** (modelo de fala local) transforma a sua voz em texto no seu próprio computador, para as chamadas de Conversation. É um modelo Whisper, um modelo de fala para texto. Ele precisa do pacote de agente **Calls**, que você instala em **Biblioteca → Agentes**.
+O **Local speech model** (modelo de fala local) transforma a sua voz em texto no seu próprio computador, para as chamadas de Conversation. É um modelo Whisper, um modelo de fala para texto.
+
+Antes de começar: instale o pacote de agente **Calls** em **Biblioteca → Agentes**. Até que o Calls esteja instalado, **Ditado** não aparece em **Neste dispositivo**.
 
 1. Abra **Biblioteca → Conexões**. Em **Neste dispositivo**, clique em **Ditado**. Se não aparecer, clique primeiro em **Mais … neste dispositivo**. A página tem o título **Modelo de fala local**.
 2. Em **Local speech model**, escolha um modelo no menu suspenso.
@@ -162,8 +162,6 @@ O **Local speech model** (modelo de fala local) transforma a sua voz em texto no
 O Tiny é a melhor primeira escolha para celulares e computadores mais antigos. O Base é mais preciso com fala confusa, mas demora mais para iniciar. Clique em **Delete Local Whisper** (o botão de lixeira) para remover o modelo baixado. Desinstalar o Calls também o remove.
 
 O seu áudio fica no seu computador. Só o texto vai para o seu modelo de chat. Para usar isso em uma chamada, defina a entrada de áudio da chamada como Local Whisper. Veja [Chamadas de áudio e vídeo no Conversation](../conversation/calls.md). Se, em vez disso, você ativar o servidor **Speech to text**, as chamadas enviam a sua fala para ele. Veja [Use o seu próprio servidor de speech-to-text](../conversation/calls.md#use-your-own-speech-to-text-server).
-
-<a id="troubleshooting"></a>
 
 ## Solução de problemas
 

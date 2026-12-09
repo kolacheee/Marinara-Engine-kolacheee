@@ -15,7 +15,7 @@ Marinara aplica dos presupuestos cada vez que arma un prompt. Una entrada se omi
 
 1. Abre un lorebook desde **Biblioteca → Lorebooks**.
 2. Haz clic en **Ajustes del libro** (la pestaña **Overview** en el diseño clásico).
-3. Establece **Presupuesto de tokens** y **Límite de entradas**, y luego haz clic en **Guardar**.
+3. En **Escaneo**, establece **Presupuesto de tokens** y **Límite de entradas**, y luego haz clic en **Guardar**.
 
 | Ajuste | Predeterminado | Qué hace |
 | --- | --- | --- |
@@ -44,10 +44,10 @@ Cuando coinciden más entradas de las que permite un presupuesto, Marinara añad
 
 Marinara añade cada entrada que todavía cabe. Cuando una no cabe, omite esa entrada y sigue revisando el resto, así que una entrada más pequeña todavía puede entrar después de que se omitiera una más grande.
 
-## Ver las entradas omitidas en Active Context
+## Ver las entradas omitidas en Contexto activo
 
 1. Abre **Chat settings**.
-2. Despliega **Active Context** (Contexto activo). Muestra el escaneo de lorebook más reciente.
+2. Despliega **Contexto activo**. Muestra el escaneo de lorebook más reciente.
 
 Si se omitieron entradas coincidentes, un aviso en la parte superior dice "N matching lore entries were skipped by token budget" (Se omitieron N entradas de trasfondo coincidentes por el presupuesto de tokens). Nombra cada presupuesto que omitió entradas y dónde cambiarlo. Despliégalo para ver cada entrada omitida, su lorebook, sus palabras clave coincidentes, su tamaño estimado y cuánto del presupuesto se usó. La razón es una de estas.
 
@@ -60,19 +60,28 @@ Si se omitieron entradas coincidentes, un aviso en la parte superior dice "N mat
 
 Una entrada con el texto en blanco, o con un texto que las macros convierten en nada, no aparece en la lista. Sus macros se siguen ejecutando, así que un `{{setvar}}` dentro de ella sigue estableciendo la variable. Con ambos presupuestos en 0, solo el límite de la ubicación puede listar entradas omitidas.
 
-Si lorebooks grandes se siguen omitiendo, **Active Context** sugiere los agentes **Knowledge Retrieval** o **Knowledge Router**. Consulta [Fuentes de conocimiento](../agents/knowledge-sources.md). Estos agentes suelen funcionar mejor con lorebooks grandes que un límite más alto.
+Si lorebooks grandes se siguen omitiendo, **Contexto activo** sugiere los agentes **Knowledge Retrieval** o **Knowledge Router**. Consulta [Fuentes de conocimiento](../agents/knowledge-sources.md). Estos agentes suelen funcionar mejor con lorebooks grandes que un límite más alto.
 
 ## Escaneo recursivo
 
 Normalmente Marinara escanea solo tus mensajes recientes en busca de palabras clave. Con **Recursive** activado, también escanea el texto de las entradas que acaban de activarse, así que una entrada puede atraer entradas relacionadas.
 
-1. Abre el lorebook y haz clic en **Overview**.
-2. Activa **Recursive**. Está desactivado de forma predeterminada.
-3. Establece **Max Depth** (Profundidad máxima) si quieres cambiar hasta dónde llega el encadenamiento.
+1. Abre el lorebook y haz clic en **Ajustes del libro** (en un teléfono, el botón de controles deslizantes de la parte superior). En el diseño clásico, abre la pestaña **Resumen**.
+2. En **Escaneo**, activa **Recursivo**. Está desactivado de forma predeterminada.
+3. Establece **Profundidad máxima** si quieres cambiar hasta dónde llega el encadenamiento. Aparece al activar **Recursivo**.
+4. Haz clic en **Guardar**.
 
-**Max Depth** es el número de pasadas de escaneo adicionales. El valor predeterminado es 3 y el rango es de 1 a 10. Los valores más altos encuentran más trasfondo conectado y usan más procesamiento.
+**Profundidad máxima** es el número de pasadas de escaneo adicionales. El valor predeterminado es 3 y el rango es de 1 a 10. Los valores más altos encuentran más trasfondo conectado y usan más procesamiento.
 
-Cada entrada también tiene su propio interruptor **Recursion** (Recursión), desactivado de forma predeterminada, que decide si el contenido de esa entrada puede disparar más entradas. Déjalo desactivado a menos que la entrada deba encadenarse. Consulta [Entradas de lorebook: claves, posición y tiempo](entries.md).
+Cada entrada también tiene tres interruptores en **Comportamiento**, en su panel, que deciden cómo participa:
+
+| Interruptor | Predeterminado | Cuando está activado |
+| --- | --- | --- |
+| **Impedir recursión** | Activado en una entrada nueva | El contenido de esta entrada no puede disparar otras entradas. Desactívalo en las entradas que deban encadenarse. |
+| **Excluir recursión** | Desactivado | El contenido de otras entradas no puede activar esta entrada; solo puede hacerlo el chat. |
+| **Retrasar hasta la recursión** | Desactivado | Esta entrada se activa solo a partir del contenido de otras entradas, nunca solo a partir del chat. |
+
+Así que, con **Recursivo** activado, nada se encadena hasta que desactives **Impedir recursión** en al menos una entrada. Las entradas importadas de SillyTavern conservan los ajustes de recursión que tenían allí. En el diseño clásico, cada entrada tiene en su lugar un solo interruptor **Recursión**, desactivado de forma predeterminada, que es lo contrario de **Impedir recursión**. Consulta [Entradas de lorebook: claves, posición y tiempo](entries.md#groups-filters-and-other-options).
 
 La recursión no se salta los presupuestos. Las entradas encontradas por una pasada recursiva cuentan contra el **Token Budget**, el **Entry Limit** y el **Lorebook token budget** del chat.
 
