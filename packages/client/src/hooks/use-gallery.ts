@@ -50,7 +50,7 @@ export interface RegenerateChatImageInput {
 
 export interface ChatAssetBrowserItem {
   id: string;
-  kind: "chat-gallery" | "character-gallery" | "persona-gallery" | "sprite";
+  kind: "chat-gallery" | "character-gallery" | "persona-gallery" | "sprite" | "avatar";
   ownerType: "chat" | "character" | "persona";
   ownerId: string;
   ownerName: string;
