@@ -2315,6 +2315,21 @@ export function PersonaEditor() {
       onTitleChange={(value) => updateField("name", value)}
       titlePlaceholder={localizeUi("ui.personas.personaeditor.personaName")}
       meta={<CardTokenTotal kind="persona" data={formData as unknown as Record<string, unknown>} />}
+      // Professor Mari sits with the editor's actions, as in the character editor (QC panel 7, p6-09, p9-09).
+      actions={
+        personaId ? (
+          <MariContextChip
+            single
+            entryPoint="persona-editor"
+            surface="character-editor"
+            resource={{ kind: "persona", id: personaId, label: formData.name }}
+            field="description"
+            value={formData.description ?? ""}
+            subject={formData.name || "my persona"}
+            className="ov-edbtn ov-edbtn--icon ov-mari-assist"
+          />
+        ) : null
+      }
       save={{
         dirty,
         onSave: handleSave,
@@ -2388,19 +2403,6 @@ export function PersonaEditor() {
           "tags",
           formData.tags.filter((item) => item !== tag),
         )
-      }
-      assist={
-        personaId ? (
-          <MariContextChip
-            entryPoint="persona-editor"
-            surface="character-editor"
-            resource={{ kind: "persona", id: personaId, label: formData.name }}
-            field="description"
-            value={formData.description ?? ""}
-            subject={formData.name || "my persona"}
-            className="ov-mari-assist"
-          />
-        ) : null
       }
       sectionsTitle={localizeUi("ui.overhaul.onThisPersona", { defaultValue: "On this persona" })}
       sections={OVERHAUL_TAB_ORDER.filter((tab) => showSection(tab.id)).map((tab) => ({

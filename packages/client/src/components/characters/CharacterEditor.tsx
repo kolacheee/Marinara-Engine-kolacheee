@@ -1839,18 +1839,18 @@ export function CharacterEditor() {
               characterName={formData.name}
               saveFirst={dirty ? handleSave : undefined}
             />
-            {phoneEditor ? (
-              <MariContextChip
-                single
-                entryPoint="character-editor"
-                surface="character-editor"
-                resource={{ kind: "character", id: characterId, label: formData.name }}
-                field={mariChipField?.field ?? "description"}
-                value={mariChipField?.value ?? formData.description ?? ""}
-                subject={formData.name}
-                className="ov-edbtn ov-edbtn--icon ov-mari-assist"
-              />
-            ) : null}
+            {/* Professor Mari sits with the editor's actions on every device, as on a phone: in the tag row she read
+                as a tag (QC panel 7, p6-09, p9-09). */}
+            <MariContextChip
+              single
+              entryPoint="character-editor"
+              surface="character-editor"
+              resource={{ kind: "character", id: characterId, label: formData.name }}
+              field={mariChipField?.field ?? "description"}
+              value={mariChipField?.value ?? formData.description ?? ""}
+              subject={formData.name}
+              className="ov-edbtn ov-edbtn--icon ov-mari-assist"
+            />
           </>
         ) : null
       }
@@ -1935,19 +1935,6 @@ export function CharacterEditor() {
       tagSuggestions={libraryTags}
       onAddTag={(value) => addTag(value)}
       onRemoveTag={removeTag}
-      assist={
-        characterId ? (
-          <MariContextChip
-            entryPoint="character-editor"
-            surface="character-editor"
-            resource={{ kind: "character", id: characterId, label: formData.name }}
-            field={mariChipField?.field ?? "description"}
-            value={mariChipField?.value ?? formData.description ?? ""}
-            subject={formData.name}
-            className="ov-mari-assist"
-          />
-        ) : null
-      }
       sectionsTitle={localizeUi("ui.overhaul.onThisCard", { defaultValue: "On this card" })}
       sections={OVERHAUL_TAB_ORDER.filter((tab) => showSection(tab.id)).map((tab) => ({
         id: tab.id,

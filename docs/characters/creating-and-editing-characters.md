@@ -32,19 +32,22 @@ The Character Editor opens as a page in its own tab. The path at the top reads *
 The top of the page holds the parts you use most:
 
 - **Chat**. See [Start a chat with your character](#start-a-chat-with-your-character).
+- **Ask Professor Mari** (the sparkle). It opens Professor Mari about this card. When she has a suggestion for the field you are editing, such as **Help me fill this**, its tooltip names it and the click starts with it.
 - **Save**. It reads **Saved** when there is nothing to save, and **Unsaved changes** with a **Save** button after you change something. While it works, it reads **Uploading…** (an avatar is uploading), **Embedding…** (a lorebook is being added to the card) or **Saving…**. <kbd>Ctrl</kbd>+<kbd>S</kbd> (<kbd>Cmd</kbd>+<kbd>S</kbd> on a Mac) saves too. **Save** keeps the card's version number.
 - **Save version**. The arrow beside **Save** opens a short menu with **Save** and **Save version**. **Save version** shows the next number, such as `Save version (v1.0 → v1.1)`. It saves your edits and raises the version number one step, even when nothing else changed. <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd> (<kbd>Shift</kbd>+<kbd>Cmd</kbd>+<kbd>S</kbd> on a Mac) does the same. The arrow is there while the **Version history** switch is on.
 - The **⋯** (**More actions**) menu, which holds:
-  - **Add to favorites** (or **Remove from favorites**). It works like the star on a Library card: it is saved at once, does not count as an unsaved change and does not change the card's version.
-  - **Ask Professor Mari**, which asks Professor Mari about this card.
-  - **Export character**. See [Importing and Exporting Character Cards](import-export.md).
-  - **Update from card file…**. See [Update a character you already have](import-export.md#update-a-character-you-already-have).
+  - **Duplicate**, which makes a copy with the character's sprites and opens it.
   - **Move to Personas**, which files this same card under your personas. See [Move a card between Characters and Personas](personas.md#move-a-card-between-characters-and-personas).
   - **Copy to Personas**, which copies this card into a new persona. See [Personas](personas.md).
-  - **Duplicate character**, which makes a copy with the character's sprites and opens it.
-  - **Delete character**.
+  - **Add to favorites** (or **Remove from favorites**). It works like the star on a Library card: it is saved at once, does not count as an unsaved change and does not change the card's version.
+  - **Export**. See [Importing and Exporting Character Cards](import-export.md).
+  - **Update from card file…**. See [Update a character you already have](import-export.md#update-a-character-you-already-have).
+  - **Ask Professor Mari**, which asks Professor Mari about this card.
+  - **Delete**.
 
-On the left are the avatar (**Add a picture** and **Upload**), a title or comment field for a short label such as `Modern AU version`, a line with the creator and version, tags, **Ask Professor Mari** and **Help me fill this**.
+  The items come in the same order as in a Library row's **⋯** menu, with **Delete** last.
+
+On the left are the avatar (**Add a picture** and **Upload**), a title or comment field for a short label such as `Modern AU version`, a line with the creator and version, and tags.
 
 Below them, **On this card** lists the parts of the card: **Card** (with **Description** and **Dialogue & greetings**), **Lorebook** and **Details**. Click one to jump to it. The parts many cards leave empty have a **+**: **Onboarding**, **Images**, **Colors**, **Voice**, **Conversation profile**, **Roleplay stats**, **Game Mode** and **Advanced**. Click one to add it to the page.
 

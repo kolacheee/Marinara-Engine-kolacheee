@@ -96,7 +96,7 @@ On a very wide window (about 2560 pixels and up) a side panel beside the list sh
 
 ### Organize your lorebooks
 
-- **⋯** at the end of a row (or right-click the row) has **Duplicate**, **Move to folder**, **Export**, **Select** and **Delete**. On a touch screen, press and hold the row. **Duplicate** copies the lorebook with all its entries and opens the copy.
+- **⋯** at the end of a row (or right-click the row) has **Duplicate**, **Move to folder**, **Export**, **Select** and **Delete**. On a touch screen, press and hold the row. **Duplicate** copies the lorebook with all its entries. You stay on the list; the message that confirms it has **Open** to go to the copy.
 - Drag a row above or below another to set your own order. The sort menu switches to **My order**.
 - **New folder** (the folder icon next to the title) adds a library folder. Drag a lorebook onto it, or use **Move to folder**. These folders are separate from the entry folders inside a lorebook. Click a folder to fold it, and use its **⋯** to rename or delete it. Deleting a folder keeps its lorebooks.
 - **Select** (the check icon next to the title) puts a check box on each row. Pick lorebooks, then use the bar at the bottom: **Move to folder**, **On or off**, **Export** (one `marinara-lorebooks.zip`) or **Delete**.

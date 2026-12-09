@@ -50,14 +50,14 @@ Click **⋯** at the end of a model row, or right-click the row:
 
 | Action | What it does |
 | --- | --- |
-| **Edit model** | Opens the model's settings. |
-| **Make default for…** | Gives the model a job, the same as picking it on the **Jobs** page. A check mark shows the jobs it already has. |
+| **Open** | Opens the model's settings. |
+| **Duplicate** | Makes a full copy with the same settings. You stay on the list; the message that confirms it has **Open**. |
+| **Move to folder** | Puts the model in a folder (see [Folders](#folders)). When it is in one, the folder's name follows in brackets. |
 | **Move to account…** | Moves the model to another account. It then uses that account's key. Its name, picture, jobs, and chats move with it, and service options reset. |
-| **Move to folder** | Puts the model in a folder (see [Folders](#folders)). |
-| **Duplicate** | Makes a full copy with the same settings and opens it. |
+| **Make default for…** | Gives the model a job, the same as picking it on the **Jobs** page. A check mark shows the jobs it already has. |
 | **Add to Shuffle** / **Remove from Shuffle** | See [Shuffle](#shuffle). A model in the pool shows a **Shuffle** tag on its row. |
 | **Export** | Saves the model to a file. |
-| **Remove** | Deletes the model after you confirm. The confirmation lists what uses it. |
+| **Delete** | Deletes the model after you confirm. The confirmation lists what uses it. |
 
 ## Folders
 
