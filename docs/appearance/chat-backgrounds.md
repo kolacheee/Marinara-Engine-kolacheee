@@ -38,7 +38,7 @@ In the chat's picker, tapping or clicking a picture uses it in this chat; there 
 
 ### Import a background
 
-1. In the **Background Library** window, find **Import Backgrounds** next to the search box.
+1. In the **Background Library** window, find **Import** next to the search box.
 2. Tap or click it and pick image files. You can pick several at once. On a computer you can also drop files on it.
 3. Wait. It shows **Importing…** while it works.
 

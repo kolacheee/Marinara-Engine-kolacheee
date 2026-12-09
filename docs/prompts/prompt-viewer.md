@@ -7,7 +7,7 @@ It began as kolache's AIO Prompt Viewer and Editor extension and is now part of 
 ## Opening it
 
 - **Computer:** the AIO button (🥞) in the top bar, right after Search.
-- **Phone or tablet:** tap the tab count in the top bar to open All Tabs, then the AIO button (🥞) beside **+**.
+- **Phone or tablet:** tap the tab count in the top bar to open All Tabs, then **AIO** (🥞) beside **New tab**.
 - **Anywhere:** open Search and type `aio` (`prompt viewer` and `inspect` find it too).
 
 It opens in its own tab. Opened while a chat is open, it starts from that chat: its preset, the lorebooks it reads (added in its settings, its characters' and persona's, and global ones), its characters and its persona, with constant lorebook entries ticked. The title bar names the chat. Your picks stay until you open AIO from another chat. To look at a different chat without opening it, pick it under **Sources › Chat**: its sources fill in and **Inspect** shows what it sends. **No chat** gives a free preview (several characters make a group there), and **Open chat** follows the chat open in the app again. Switching to another tab keeps your picks and any unsaved edit; closing the tab asks first if an edit is unsaved.
