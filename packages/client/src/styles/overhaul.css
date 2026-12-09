@@ -1190,6 +1190,10 @@
     color: var(--ov-text);
   }
 }
+/* The narrow rail's "more sections" button (shown only by the narrow-editor rules below). */
+.ov-rail__strip-more {
+  display: none;
+}
 /* Sections not in use yet: one small "+ Name" each, wrapping, under the jump list. */
 .ov-rail__addlist {
   display: flex;
@@ -21635,6 +21639,40 @@ button.ov-conn-card__name:hover b {
     overflow: hidden;
     clip-path: inset(50%);
     white-space: nowrap;
+  }
+  /* The "+ section" choices wrap onto more rows instead of running off the edge: nothing is cut off there
+     (panel 7 p10-17, p9-09, p7-09). Only the section chips stay one sticky row. */
+  :root[data-overhaul] .ov-ed > .ov-rail > .ov-rail__addlist:not(#ov-x):not(#ov-y):not(#ov-z) {
+    flex-wrap: wrap;
+    margin: 0;
+    padding: 0;
+    overflow: visible;
+    -webkit-mask-image: none;
+    mask-image: none;
+    animation: none;
+  }
+  /* At the end of the section chips while some are cut off: a button that scrolls on to them. */
+  :root[data-overhaul] .ov-ed > .ov-rail > .ov-rail__strip-more:not(#ov-x) {
+    position: absolute;
+    right: 0;
+    bottom: 0.5rem;
+    z-index: 1;
+    display: inline-flex;
+    width: 2.25rem;
+    height: 2.25rem;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--ov-line);
+    border-radius: 999px;
+    background: var(--background);
+    color: var(--ov-text);
+  }
+  :root[data-overhaul][dir="rtl"] .ov-ed > .ov-rail > .ov-rail__strip-more:not(#ov-x) {
+    right: auto;
+    left: 0;
+  }
+  :root[data-overhaul][dir="rtl"] .ov-ed > .ov-rail > .ov-rail__strip-more > svg {
+    transform: scaleX(-1);
   }
   :root[data-overhaul] .ov-ed > .ov-rail > :is(.ov-rail__sections, .ov-rail__addlist):not(#ov-x) {
     display: flex;

@@ -19766,6 +19766,7 @@
   "ui.overhaul.crop": "Crop",
   "ui.overhaul.desktoptabstrip.previewTab": "Shown while it's open. Double-click to keep it as a tab.",
   "ui.overhaul.editorrail.label": "Card summary",
+  "ui.overhaul.editorrail.moreSections": "More sections",
   "ui.overhaul.editorrail.moreTags": "+{{count}} more",
   "ui.overhaul.editorrail.pictureOptions": "Picture options",
   "ui.overhaul.extensions.askMari": "Ask Mari",
