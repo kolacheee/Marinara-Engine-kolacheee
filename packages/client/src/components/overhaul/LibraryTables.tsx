@@ -143,6 +143,7 @@ import {
   useLocalCollapsed,
   useKitRowDrag,
   useSuppressClick,
+  toastDuplicated,
   type KitAction,
   type KitFolder,
   type KitFolders,
@@ -1157,8 +1158,7 @@ function LorebookBooksPage({ onTab }: { onTab: (tab: LorebooksTab) => void }) {
   const duplicate = async (book: Lorebook) => {
     try {
       const id = await duplicateLorebook(book, (input) => createLorebook.mutateAsync(input));
-      toast.success(localizeUi("ui.overhaul.text.copiedName", { name: book.name }));
-      openLorebookDetail(id);
+      toastDuplicated(book.name, () => openLorebookDetail(id));
     } catch (error) {
       toast.error(error instanceof Error ? error.message : localize("Couldn't copy the lorebook."));
     }
@@ -1303,9 +1303,7 @@ function LorebookBooksPage({ onTab }: { onTab: (tab: LorebooksTab) => void }) {
             // once (panel 5 X16; panel 7 p3-18, p5-16, p4-11).
             toast(
               localizeUi(
-                enabled
-                  ? "ui.overhaul.librarytables.lorebookTurnedOn"
-                  : "ui.overhaul.librarytables.lorebookTurnedOff",
+                enabled ? "ui.overhaul.librarytables.lorebookTurnedOn" : "ui.overhaul.librarytables.lorebookTurnedOff",
                 { name: book.name },
               ),
               {
@@ -1476,10 +1474,7 @@ export function PresetsLanding() {
         onSelect: () =>
           void duplicatePreset
             .mutateAsync(preset.id)
-            .then((copy) => {
-              toast.success(localizeUi("ui.overhaul.text.copiedName", { name: preset.name }));
-              openPresetDetail(copy.id);
-            })
+            .then((copy) => toastDuplicated(preset.name, () => openPresetDetail(copy.id)))
             .catch((error: unknown) =>
               toast.error(error instanceof Error ? error.message : localize("Couldn't copy the preset.")),
             ),
@@ -1750,7 +1745,9 @@ export function useRegexKitActions(allScripts: RegexScriptRow[], selection: KitS
         if (entry)
           void importRegex
             .mutateAsync(entry)
-            .then(() => toast.success(translate("ui.overhaul.text.copiedName", { name: script.name })));
+            .then((copy) =>
+              toastDuplicated(script.name, copy?.id ? () => useUIStore.getState().openRegexDetail(copy.id) : null),
+            );
       },
     },
     ...(folders ? [moveToFolderAction(folders, () => [script.id], folders.folderOf(script.id))] : []),
