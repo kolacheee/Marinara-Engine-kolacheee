@@ -1072,15 +1072,16 @@ export function BackgroundPicker({
               />
             </div>
             <ImageUploadDropzone
-              label={localizeUi("ui.panels.backgroundpicker.importBackgrounds")}
+              // A word, not a lone icon, on phones too: icon-only it read as "download" (QC panel 7, p6-10).
+              label={localizeUi("ui.panels.backgroundpicker.import")}
+              ariaLabel={localizeUi("ui.panels.backgroundpicker.importBackgrounds")}
               pending={uploading}
               pendingLabel={localizeUi("ui.panels.backgroundpicker.importing")}
               dragLabel={localizeUi("ui.panels.backgroundpicker.dropBackgroundsToImport")}
               onFilesSelected={(files) => void handleUpload(files)}
               icon={uploading ? <Spinner size="sm" /> : <Download size="0.75rem" />}
-              labelClassName="max-md:sr-only"
-              // h-10/md:h-9 and the mobile w-10 match the search field and sort select beside it.
-              className={cn(SETTINGS_BUTTON_CLASS, "h-10 max-md:w-10 md:h-9 max-sm:h-11 max-sm:w-11")}
+              // h-10/md:h-9 match the search field and sort select beside it.
+              className={cn(SETTINGS_BUTTON_CLASS, "h-10 shrink-0 md:h-9 max-sm:h-11")}
             />
           </div>
 

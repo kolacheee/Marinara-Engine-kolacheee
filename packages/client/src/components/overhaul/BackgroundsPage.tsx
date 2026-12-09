@@ -338,9 +338,7 @@ export function BackgroundsPage() {
         >
           <span className="ov-card__name-text">{title}</span>
         </button>
-        <p className="ov-card__tags">
-          {background.tags.length ? background.tags.join(", ") : sourceLabel(background)}
-        </p>
+        <p className="ov-card__tags">{background.tags.length ? background.tags.join(", ") : sourceLabel(background)}</p>
       </div>
     );
   };
@@ -826,9 +824,7 @@ function BackgroundTable({
                 </td>
                 <td>{sourceLabel(background)}</td>
                 <td>
-                  <span className="ov-table__clip">
-                    {background.tags.length ? background.tags.join(", ") : "—"}
-                  </span>
+                  <span className="ov-table__clip">{background.tags.length ? background.tags.join(", ") : "—"}</span>
                 </td>
                 <td className="ov-table__more">
                   <KitMoreButton label={localize("More actions")} onOpen={(event) => onRowMenu(event, background)} />
