@@ -1,6 +1,6 @@
 {
   "language": "ko",
-  "sourceCommit": "ee7a9cb17fefde21c8503c05de84b3534a0acb69",
+  "sourceCommit": "66619202f152d423c340c7dce6a6887ce6441e25",
   "files": [
     {
       "path": "CONFIGURATION.md",
@@ -189,8 +189,8 @@
     },
     {
       "path": "chats/export-import.md",
-      "sha256": "d996b49a55d3a55c28b8bc18c8b1ea011d18516ea562451ea980097b952e2d7d",
-      "bytes": 7987
+      "sha256": "81ebe8d3bb77e1b160ba3b9616684d788fb63f1f3ad02bdf7333523aad084051",
+      "bytes": 8151
     },
     {
       "path": "chats/group-chats.md",

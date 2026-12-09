@@ -52,9 +52,9 @@ Marinara 会导出从你选的第一条到最后一条之间的所有消息。�
 这种方式用 Marinara 保存的或从 SillyTavern 导出的 `.jsonl` 文件新建一个聊天。
 
 1. 在 **Chats** 侧边栏点击要用的模式选项卡。导入的聊天采用当前打开的选项卡的模式，而不是文件里记录的模式。
-2. 点击 **新建** 旁的 **导入** 按钮（下载箭头），它的标签是 **导入 SillyTavern 或 Marinara 聊天 JSONL**。文件选择器会打开，聊天列表上方也会展开 **导入聊天** 栏，显示导入选项。
+2. 点击 **新建** 旁的 **导入** 按钮（下载箭头），它的标签是 **导入 SillyTavern 或 Marinara 聊天 JSONL**。文件选择器会打开，聊天列表顶部也会展开 **导入聊天** 栏，显示导入选项。这个栏会随聊天一起滚动，搜索、标签和排序则留在顶部。点击栏上的 **X** 就能关闭它。
 3. 保持勾选 **Tag imported**(标记为已导入) 和 **Tag source**(标记来源)，就会给聊天添加 **Imported**(已导入) 和 **ST** 标签（Marinara 导出的聊天则添加 **Marinara**），也可以取消勾选。
-4. 把 `.jsonl` 文件拖到窗口上，或者点击 **Browse…**(浏览…) 选择文件。
+4. 把 `.jsonl` 文件拖到导入栏上，或者点击 **Browse…**(浏览…) 选择文件。
 
 屏幕上会出现“Imported N messages”，Marinara 随即打开新聊天。想深入了解 SillyTavern 文件，见[从 SillyTavern 导入](../data/importing-from-sillytavern.md)。
 

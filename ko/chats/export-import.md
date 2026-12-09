@@ -52,9 +52,9 @@ Marinara는 고른 첫 메시지부터 마지막 메시지까지 모든 메시�
 Marinara에서 저장했거나 SillyTavern에서 내보낸 `.jsonl` 파일로 새 채팅을 만듭니다.
 
 1. **Chats** 사이드바에서 원하는 모드의 탭을 클릭하세요. 가져온 채팅은 파일에 적힌 모드가 아니라 지금 열어 둔 탭의 모드를 따릅니다.
-2. **New**(새로 만들기) 옆의 **Import**(가져오기) 버튼(다운로드 화살표)을 클릭하세요. 라벨은 **Import SillyTavern or Marinara chat JSONL**입니다. 파일 선택기가 열리고, 채팅 목록 위에 가져오기 옵션이 있는 **Import chat**(채팅 가져오기) 막대가 열립니다.
+2. **New**(새로 만들기) 옆의 **Import**(가져오기) 버튼(다운로드 화살표)을 클릭하세요. 라벨은 **Import SillyTavern or Marinara chat JSONL**입니다. 파일 선택기가 열리고, 채팅 목록 맨 위에 가져오기 옵션이 있는 **Import chat**(채팅 가져오기) 막대가 열립니다. 이 막대는 채팅과 함께 스크롤되므로 검색, 태그, 정렬은 맨 위에 그대로 있습니다. 막대의 **X**를 클릭하면 닫힙니다.
 3. **Tag imported**(가져옴 태그 지정)와 **Tag source**(출처 태그 지정)를 체크한 채로 두면 채팅에 **Imported**(가져옴)와 **ST**(Marinara에서 내보낸 채팅은 **Marinara**) 태그가 붙습니다. 원하지 않으면 체크를 해제하세요.
-4. `.jsonl` 파일을 창에 끌어다 놓거나 **Browse…**를 클릭해 고르세요.
+4. `.jsonl` 파일을 막대에 끌어다 놓거나 **Browse…**를 클릭해 고르세요.
 
 "Imported N messages"라는 메시지가 나타나고, Marinara가 새 채팅을 엽니다. SillyTavern 파일에 대한 더 자세한 내용은 [SillyTavern에서 가져오기](../data/importing-from-sillytavern.md)를 참고하세요.
 

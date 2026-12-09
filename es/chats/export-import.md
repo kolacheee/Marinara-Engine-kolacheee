@@ -56,9 +56,9 @@ Tu navegador descarga un archivo `.zip` con una transcripción JSONL por chat. L
 Esto crea un chat nuevo a partir de un archivo `.jsonl` guardado por Marinara o exportado desde SillyTavern.
 
 1. En la barra lateral **Chats**, haz clic en la pestaña del modo que quieras. El chat importado usa el modo de la pestaña que tienes abierta, no el modo del archivo.
-2. Haz clic en el botón **Import** (Importar; la flecha de descarga) junto a **New** (Nuevo). Su etiqueta es **Import SillyTavern or Marinara chat JSONL**. Se abre el selector de archivos, y la franja **Importar chat** se abre encima de la lista de chats con las opciones de importación.
+2. Haz clic en el botón **Import** (Importar; la flecha de descarga) junto a **New** (Nuevo). Su etiqueta es **Import SillyTavern or Marinara chat JSONL**. Se abre el selector de archivos, y la franja **Importar chat** se abre en la parte superior de la lista de chats con las opciones de importación. Se desplaza junto con tus chats, por lo que la búsqueda, las etiquetas y el orden permanecen en la parte superior. Haz clic en su **X** para cerrarla.
 3. Deja marcadas **Tag imported** (Etiquetar como importado) y **Tag source** (Etiquetar el origen) para etiquetar el chat con **Imported** y **ST** (o **Marinara** si es un chat exportado por Marinara), o desmárcalas.
-4. Suelta tu archivo `.jsonl` en la ventana, o haz clic en **Browse…** (Examinar…) y elígelo.
+4. Suelta tu archivo `.jsonl` en la franja, o haz clic en **Browse…** (Examinar…) y elígelo.
 
 Ves el mensaje "Imported N messages", y Marinara abre el chat nuevo. Para ver los archivos de SillyTavern con más detalle, consulta [Importar desde SillyTavern](../data/importing-from-sillytavern.md).
 

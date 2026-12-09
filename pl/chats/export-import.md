@@ -52,9 +52,9 @@ Przeglądarka pobiera plik `.zip` z jednym zapisem JSONL na każdy czat. Eksport
 W ten sposób z pliku `.jsonl` zapisanego w aplikacji Marinara Engine lub wyeksportowanego z aplikacji SillyTavern powstaje nowy czat.
 
 1. Na pasku bocznym **Czaty** kliknij zakładkę wybranego trybu. Zaimportowany czat dostaje tryb otwartej zakładki, a nie tryb zapisany w pliku.
-2. Kliknij przycisk **Importuj** (strzałka pobierania) obok **Nowy**. Jego etykieta to **Import SillyTavern or Marinara chat JSONL**. Otwiera się okno wyboru pliku, a nad listą czatów pojawia się pasek **Importuj czat** z opcjami importu.
+2. Kliknij przycisk **Importuj** (strzałka pobierania) obok **Nowy**. Jego etykieta to **Import SillyTavern or Marinara chat JSONL**. Otwiera się okno wyboru pliku, a na początku listy czatów pojawia się pasek **Importuj czat** z opcjami importu. Przewija się razem z czatami, więc wyszukiwanie, tagi i sortowanie pozostają u góry. Kliknij **X** na pasku, żeby go zamknąć.
 3. Zostaw zaznaczone **Oznacz jako zaimportowane** i **Tag źródła**, żeby dodać czatowi tagi **Zaimportowane** i **ST** (albo **Marinara** dla czatu wyeksportowanego z aplikacji Marinara), lub je odznacz.
-4. Upuść plik `.jsonl` na okno albo kliknij **Przeglądaj…** i go wybierz.
+4. Upuść plik `.jsonl` na pasek albo kliknij **Przeglądaj…** i go wybierz.
 
 Pojawia się komunikat "Imported N messages", a Marinara otwiera nowy czat. Więcej o plikach z aplikacji SillyTavern znajdziesz w przewodniku [Importowanie z SillyTavern](../data/importing-from-sillytavern.md).
 
