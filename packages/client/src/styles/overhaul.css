@@ -7879,8 +7879,8 @@ input.ov-edhead__title:focus {
   display: grid;
   height: 100%;
   min-height: 0;
-  /* The list column is 17rem unless dragged (viewer-list-width.tsx); the editor keeps the rest. */
-  grid-template-columns: min(var(--ov-vw-list-width, 17rem), 45%) minmax(0, 1fr);
+  /* The list column is 20rem unless dragged (viewer-list-width.tsx); the editor keeps the rest. */
+  grid-template-columns: min(var(--ov-vw-list-width, 20rem), 45%) minmax(0, 1fr);
 }
 .ov-vw__left {
   position: relative;
