@@ -3315,6 +3315,9 @@ export const ChatMessage = memo(function ChatMessage({
     extra,
     memberCount: chatCharacterIds?.length ?? 0,
   });
+  // The speaker a screen reader hears is the one on screen: a merged reply shows "Narrator", so its labels say so too,
+  // never the character whose id the reply carries (QC7 p7-10, p8-17).
+  const shownSpeakerName = isMergedGroup ? localizeUi("ui.chat.chatmessage.narrator") : displayName;
 
   // Resolve colors: character colors for assistant, persona colors for user
   // Prefer per-message persona snapshot colors over current persona
@@ -4215,7 +4218,7 @@ export const ChatMessage = memo(function ChatMessage({
   ) : editing ? (
     <EditTextarea
       messageId={message.id}
-      speakerName={displayName}
+      speakerName={shownSpeakerName}
       initialContent={message.content}
       fontSize={chatFontSize}
       quoteFormat={quoteFormat}
@@ -4555,7 +4558,7 @@ export const ChatMessage = memo(function ChatMessage({
                 type="button"
                 className="block h-full w-full cursor-zoom-in focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[var(--primary)]"
                 onClick={() => openImageLightbox(displayAvatarUrl, undefined, message.characterId)}
-                aria-label={localizeUi("ui.chat.chatmessage.openValue1Avatar", { value1: displayName })}
+                aria-label={localizeUi("ui.chat.chatmessage.openValue1Avatar", { value1: shownSpeakerName })}
               >
                 <img
                   src={displayAvatarUrl}
@@ -4615,7 +4618,7 @@ export const ChatMessage = memo(function ChatMessage({
           style={messageHookProps.style}
           // Phones and tablets: hold the reply being read for its actions, as in the history (m3 H1).
           {...longPress}
-          aria-label={"role" in longPress ? localizeUi("chat.message.focusLabel", { name: displayName }) : undefined}
+          aria-label={"role" in longPress ? localizeUi("chat.message.focusLabel", { name: shownSpeakerName }) : undefined}
         >
           {vnWrapPortrait ? null : vnPortrait}
           <div className={vnWrapPortrait ? "min-w-0" : "min-w-0 flex-1"}>
@@ -4724,7 +4727,7 @@ export const ChatMessage = memo(function ChatMessage({
         {editing ? (
           <EditTextarea
             messageId={message.id}
-            speakerName={displayName}
+            speakerName={shownSpeakerName}
             initialContent={message.content}
             fontSize={chatFontSize}
             quoteFormat={quoteFormat}
@@ -5050,7 +5053,7 @@ export const ChatMessage = memo(function ChatMessage({
     // A follow-up from the same speaker shows no name; screen readers still get one heading per message.
     const rpGroupedHeading = isGrouped ? (
       <span role="heading" aria-level={2} className="sr-only">
-        {displayName}
+        {shownSpeakerName}
       </span>
     ) : null;
     const rpMenuEmpty =
@@ -5078,7 +5081,7 @@ export const ChatMessage = memo(function ChatMessage({
           generateExtra={rpGenerateExtra}
           chatId={message.chatId}
           messageId={message.id}
-          who={`${displayName}, ${formatMessageTime(message.createdAt, { withDate: showTimestampDates })}`}
+          who={`${shownSpeakerName}, ${formatMessageTime(message.createdAt, { withDate: showTimestampDates })}`}
           pinned={Boolean(isLastAssistantMessage && !isUser)}
           swipeIndex={message.activeSwipeIndex ?? 0}
           swipeCount={swipeCount}
@@ -5159,7 +5162,7 @@ export const ChatMessage = memo(function ChatMessage({
           style={{ ...roleplayAvatarScaleStyle, ...messageHookProps.style }}
           {...longPress}
           role="article"
-          aria-label={localizeUi("chat.message.focusLabel", { name: displayName })}
+          aria-label={localizeUi("chat.message.focusLabel", { name: shownSpeakerName })}
         >
           {/* Multi-select checkbox */}
           {multiSelectMode && (
@@ -5204,7 +5207,7 @@ export const ChatMessage = memo(function ChatMessage({
                     const visible = mergedAvatars[cycleIndexRef.current];
                     if (visible) openImageLightbox(visible.url, undefined, visible.id);
                   }}
-                  aria-label={localizeUi("ui.chat.chatmessage.openValue1Avatar", { value1: displayName })}
+                  aria-label={localizeUi("ui.chat.chatmessage.openValue1Avatar", { value1: shownSpeakerName })}
                 >
                   {mergedAvatars.map((avatar, i) => (
                     <img
@@ -5237,7 +5240,7 @@ export const ChatMessage = memo(function ChatMessage({
                       compactAvatarFrameClass,
                     )}
                     onClick={() => openImageLightbox(displayAvatarUrl, undefined, message.characterId)}
-                    aria-label={localizeUi("ui.chat.chatmessage.openValue1Avatar", { value1: displayName })}
+                    aria-label={localizeUi("ui.chat.chatmessage.openValue1Avatar", { value1: shownSpeakerName })}
                   >
                     <img
                       src={displayAvatarUrl}
@@ -5323,7 +5326,7 @@ export const ChatMessage = memo(function ChatMessage({
                         ? () => openImageLightbox(displayAvatarUrl, undefined, message.characterId)
                         : undefined
                     }
-                    label={localizeUi("ui.chat.chatmessage.openValue1Avatar", { value1: displayName })}
+                    label={localizeUi("ui.chat.chatmessage.openValue1Avatar", { value1: shownSpeakerName })}
                   />
                 )}
                 {rpNameMeta}
@@ -5395,7 +5398,7 @@ export const ChatMessage = memo(function ChatMessage({
                             const visible = mergedAvatars[cycleIndexRef.current];
                             if (visible) openImageLightbox(visible.url, undefined, visible.id);
                           }}
-                          aria-label={localizeUi("ui.chat.chatmessage.openValue1Avatar", { value1: displayName })}
+                          aria-label={localizeUi("ui.chat.chatmessage.openValue1Avatar", { value1: shownSpeakerName })}
                         >
                           {mergedAvatars.map((avatar, i) => (
                             <img
@@ -5427,7 +5430,7 @@ export const ChatMessage = memo(function ChatMessage({
                             !isUser && "rpg-avatar-panel",
                           )}
                           onClick={() => openImageLightbox(displayAvatarUrl, undefined, message.characterId)}
-                          aria-label={localizeUi("ui.chat.chatmessage.openValue1Avatar", { value1: displayName })}
+                          aria-label={localizeUi("ui.chat.chatmessage.openValue1Avatar", { value1: shownSpeakerName })}
                         >
                           <img
                             src={displayAvatarUrl}
@@ -5576,7 +5579,7 @@ export const ChatMessage = memo(function ChatMessage({
                 onCreateSwipe={canCreateNextSwipe ? () => onRegenerate?.(message.id) : undefined}
                 onRegenerate={onRegenerate ? () => onRegenerate(message.id) : undefined}
                 onMore={openMobileSheet}
-                who={`${displayName}, ${formatMessageTime(message.createdAt, { withDate: showTimestampDates })}`}
+                who={`${shownSpeakerName}, ${formatMessageTime(message.createdAt, { withDate: showTimestampDates })}`}
               />
             ) : null}
 
@@ -5678,7 +5681,7 @@ export const ChatMessage = memo(function ChatMessage({
                   const visible = mergedAvatars[cycleIndexRef.current];
                   if (visible) openImageLightbox(visible.url, undefined, visible.id);
                 }}
-                aria-label={localizeUi("ui.chat.chatmessage.openValue1Avatar", { value1: displayName })}
+                aria-label={localizeUi("ui.chat.chatmessage.openValue1Avatar", { value1: shownSpeakerName })}
               >
                 {mergedAvatars.map((avatar, i) => (
                   <img
@@ -5700,7 +5703,7 @@ export const ChatMessage = memo(function ChatMessage({
                 type="button"
                 className="relative h-8 w-8 cursor-pointer overflow-hidden rounded-full"
                 onClick={() => openImageLightbox(displayAvatarUrl, undefined, message.characterId)}
-                aria-label={localizeUi("ui.chat.chatmessage.openValue1Avatar", { value1: displayName })}
+                aria-label={localizeUi("ui.chat.chatmessage.openValue1Avatar", { value1: shownSpeakerName })}
               >
                 <img
                   src={displayAvatarUrl}
@@ -5780,7 +5783,7 @@ export const ChatMessage = memo(function ChatMessage({
             ) : editing ? (
               <EditTextarea
                 messageId={message.id}
-                speakerName={displayName}
+                speakerName={shownSpeakerName}
                 initialContent={message.content}
                 fontSize={chatFontSize}
                 quoteFormat={quoteFormat}
