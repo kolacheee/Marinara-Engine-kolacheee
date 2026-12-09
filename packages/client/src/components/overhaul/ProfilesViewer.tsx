@@ -10,6 +10,7 @@
 // Data is the classic Presets panel's Profiles tab (/chat-presets, folder
 // scope "profiles"), so both layouts agree.
 // ──────────────────────────────────────────────
+import { ToolbarSelect } from "./ToolbarSelect";
 import { useMemo, useRef, useState, type ChangeEvent, type ReactNode } from "react";
 import { CheckSquare, Copy, Download, FolderPlus, Star, Trash2, Upload } from "lucide-react";
 import { toast } from "sonner";
@@ -319,19 +320,15 @@ export function OvProfilesViewer({ children }: { children: ReactNode }) {
       onSearch={setSearch}
       searchPlaceholder={t("search.panels.profiles")}
       findExtra={
-        <select
-          className="ov-select"
+        <ToolbarSelect<ModeFilter>
           value={modeFilter}
-          onChange={(event) => setModeFilter(event.target.value as ModeFilter)}
-          aria-label={t("chat.settingsProfile.builder.modeLabel")}
-        >
-          <option value="all">{localize("All")}</option>
-          {PROFILE_MODES.map((mode) => (
-            <option key={mode} value={mode}>
-              {modeLabel(mode)}
-            </option>
-          ))}
-        </select>
+          onChange={setModeFilter}
+          label={t("chat.settingsProfile.builder.modeLabel")}
+          options={[
+            { value: "all", label: localize("All") },
+            ...PROFILE_MODES.map((mode) => ({ value: mode, label: modeLabel(mode) })),
+          ]}
+        />
       }
       newLabel={t("ui.overhaul.profiles.newProfile")}
       newShortLabel={localize("New")}
