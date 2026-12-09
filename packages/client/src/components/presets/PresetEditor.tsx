@@ -148,6 +148,7 @@ import { useMariCompanionEditor, useMariEditorFields } from "../../hooks/use-mar
 import { MariFieldReview, MariFieldReviewProvider, useMariFieldReview } from "../characters/MariFieldReview";
 import { EditorHeader, EditorHeaderAction, EditorSaveButton } from "../ui/EditorHeader";
 import { GameStoryBoundariesFields } from "../game/GameStoryBoundariesFields";
+import { toastDeleted } from "../../lib/deleted-toast";
 
 // ── Tab definitions ──
 const TABS = [
@@ -520,7 +521,13 @@ export function PresetEditor() {
     ) {
       return;
     }
-    deletePreset.mutate(presetDetailId, { onSuccess: () => leaveWithoutSaving(closePresetDetail) });
+    const deletedName = (data?.preset as { name?: string } | undefined)?.name;
+    deletePreset.mutate(presetDetailId, {
+      onSuccess: () => {
+        toastDeleted(deletedName);
+        leaveWithoutSaving(closePresetDetail);
+      },
+    });
   }, [closePresetDetail, data?.preset, deletePreset, localizeUi, presetDetailId]);
 
   // The built-in preset takes its bundled version back in place; unsaved edits go with it. The confirmation takes
