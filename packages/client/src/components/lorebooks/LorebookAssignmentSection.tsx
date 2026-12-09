@@ -19,7 +19,7 @@ import {
   useLorebooks,
   useUpdateLorebook,
 } from "../../hooks/use-lorebooks";
-import { showConfirmDialog } from "../../lib/app-dialogs";
+import { showConfirmDialog, showPromptDialog } from "../../lib/app-dialogs";
 import { KitMoreButton, useKitMenu, type KitAction } from "../overhaul/LibraryKit";
 import { DEFAULT_LOREBOOK_SCOPE, normalizeLorebookScope } from "../../lib/lorebook-scope";
 import { cn } from "../../lib/utils";
@@ -207,11 +207,21 @@ export function LorebookAssignmentSection({
     // A card with a free slot: New makes its Character lorebook in one step, linked and embedded in the card, instead
     // of New and then a separate Embed into card (QC panel 6, p3-12).
     if (ownerType === "character" && !embeddedLorebookId && !slotOccupied && onEmbedded) {
+      // It still asks for the name first, like every other New, with the card's name filled in (panel 7 p10-14).
+      const suggested = ownerName.trim()
+        ? localizeUi("ui.lorebooks.lorebookassignmentsection.newCardLorebookName", { name: ownerName.trim() })
+        : localizeUi("ui.characters.lorebooktab.characterLorebook");
+      const typed = await showPromptDialog({
+        title: localizeUi("ui.lorebooks.lorebookassignmentsection.newCardLorebookTitle"),
+        message: localizeUi("ui.lorebooks.lorebookassignmentsection.newCardLorebookMessage"),
+        defaultValue: suggested,
+        placeholder: suggested,
+        confirmLabel: localizeUi("ui.folders.create"),
+      });
+      if (typed === null) return;
       try {
         const created = await createLorebook.mutateAsync({
-          name: ownerName.trim()
-            ? localizeUi("ui.lorebooks.lorebookassignmentsection.newCardLorebookName", { name: ownerName.trim() })
-            : localizeUi("ui.characters.lorebooktab.characterLorebook"),
+          name: typed.trim() || suggested,
           description: "",
           category: "character",
           characterIds: [ownerId],
