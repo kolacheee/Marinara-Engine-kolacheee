@@ -1735,7 +1735,7 @@ function QuickRepliesSetting() {
               label: "Impersonate",
               checked: showQuickReplyImpersonate,
               onChange: setShowQuickReplyImpersonate,
-              description: "Generate a persona-side user reply.",
+              description: "Write your next message for you, as your persona.",
               icon: UserCheck,
             },
           ].map((option) => {
