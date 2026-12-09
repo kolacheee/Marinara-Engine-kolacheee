@@ -281,6 +281,7 @@ function ListPage<T extends { id: string }>({
   columns,
   onOpen,
   leading,
+  leadingLabel,
   gallery,
   empty,
   kit,
@@ -315,6 +316,8 @@ function ListPage<T extends { id: string }>({
   columns: Column<T>[];
   onOpen: (row: T) => void;
   leading?: (row: T) => ReactNode;
+  /** The leading column's header, such as "On" over a list's switches (panel 7 p3-18). */
+  leadingLabel?: string;
   gallery?: { on: boolean; render: (row: T, extra?: GalleryExtra) => ReactNode };
   empty: string;
   kit?: ListKit<T>;
@@ -569,7 +572,13 @@ function ListPage<T extends { id: string }>({
                       </button>
                     </th>
                   ) : null}
-                  {leading ? <th className="ov-table__lead" aria-hidden="true" /> : null}
+                  {leading ? (
+                    leadingLabel ? (
+                      <th className="ov-table__lead">{localize(leadingLabel)}</th>
+                    ) : (
+                      <th className="ov-table__lead" aria-hidden="true" />
+                    )
+                  ) : null}
                   {columns.map((column) => (
                     <th key={column.key} className={column.className}>
                       {localize(column.label)}
@@ -1281,21 +1290,32 @@ function LorebookBooksPage({ onTab }: { onTab: (tab: LorebooksTab) => void }) {
           />
         ),
       }}
+      leadingLabel="On"
       leading={(book) => (
         <Toggle
           on={book.enabled}
           // The switch's state is its own (on/off); its name says which book (QC p7-17).
           label={localizeUi("ui.overhaul.librarytables.lorebookEnabled", { name: book.name })}
+          title={localizeUi("ui.overhaul.librarytables.lorebookSwitchHelp")}
           onChange={(enabled) => {
             updateLorebook.mutate({ id: book.id, enabled });
-            // Off is one tap away from a row on a phone, so it can be taken back (panel 5, X16).
-            if (!enabled)
-              toast(localizeUi("ui.overhaul.librarytables.lorebookTurnedOff", { name: book.name }), {
+            // Every flip says so and can be taken back: it is one tap away from a row on a phone, and it saves at
+            // once (panel 5 X16; panel 7 p3-18, p5-16, p4-11).
+            toast(
+              localizeUi(
+                enabled
+                  ? "ui.overhaul.librarytables.lorebookTurnedOn"
+                  : "ui.overhaul.librarytables.lorebookTurnedOff",
+                { name: book.name },
+              ),
+              {
+                id: `lorebook-enabled-${book.id}`,
                 action: {
                   label: localizeUi("ui.overhaul.text.undo"),
-                  onClick: () => updateLorebook.mutate({ id: book.id, enabled: true }),
+                  onClick: () => updateLorebook.mutate({ id: book.id, enabled: !enabled }),
                 },
-              });
+              },
+            );
           }}
         />
       )}
