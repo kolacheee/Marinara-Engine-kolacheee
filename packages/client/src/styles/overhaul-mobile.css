@@ -81,6 +81,11 @@
 .ovm-icon-btn:disabled {
   opacity: 0.45;
 }
+/* The logo on Home: a ring, not a fill, so the picture stays crisp (QC panel 7, p9-22; see .ov-mark-btn.is-on). */
+.ovm-logo-btn.is-on:not(:active) {
+  background: none;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ov-accent) 55%, transparent);
+}
 .ovm-topbar__side {
   display: flex;
   min-width: 0;
@@ -897,14 +902,15 @@
   font-size: 1rem;
   font-weight: 600;
 }
+/* A plain 44 px X, like Chat settings' and every other sheet's close (QC panel 7, p6-07). */
 .ovm-actions-sheet__close {
   display: grid;
   width: 2.75rem;
   height: 2.75rem;
   place-items: center;
-  border: 1px solid var(--ov-line);
+  border: 0;
   border-radius: 0.75rem;
-  background: var(--ov-hover);
+  background: none;
   color: var(--ov-muted);
 }
 /* One column no wider than the sheet: an auto column grew to a hint's unwrapped width, so the rows were 382 px on a
@@ -5218,6 +5224,14 @@
   padding: 0 0.3125rem;
   font-size: 0.875rem;
 }
+/* An upright iPad: Safari's wider text put "Advanced" past the edge at 744 px (QC panel 7, p9-20); a step smaller
+   keeps all nine in view. */
+@media (max-width: 52rem) {
+  :root[data-overhaul="mobile"] .ovm-settings-tablet .ov-settings__tabs [role="tab"] {
+    padding: 0 0.25rem;
+    font-size: 0.8125rem;
+  }
+}
 /* One column on a tablet, as sideways already gets: two 355px columns upright squeezed every section
    (mobile QC m2 L5), and balancing the columns made WebKit lay all of General's text out several times,
    a 0.67 s frame each time Settings opened (m2 H3). */
@@ -6708,6 +6722,28 @@
     width: 1.125rem;
     height: 1.125rem;
   }
+  /* Save keeps its word, "Saved" or "Save", so you can see at a glance whether your edits are kept (QC panel 7,
+     p3-19, p7-08); Chat and Professor Mari stay icons. The tokens pill sits at the line's start, and when larger text
+     leaves no room for it the buttons wrap under it instead of covering it. */
+  :root[data-overhaul="mobile"]
+    .ov-edhead--one
+    .ov-savesplit
+    > .ov-savebtn:first-child:not(#ovm-x):not(#ovm-y):not(#ovm-z),
+  :root[data-overhaul="mobile"] .ov-edhead--one .ov-edhead__bar > .ov-savebtn:not(#ovm-x):not(#ovm-y):not(#ovm-z) {
+    width: auto;
+    gap: 0.3125rem;
+    padding: 0 0.75rem;
+    font-size: 0.8125rem;
+  }
+  :root[data-overhaul="mobile"] .ov-edhead--one > .ov-edhead__bar:not(#ovm-x):not(#ovm-y) {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    row-gap: 0.25rem;
+  }
+  :root[data-overhaul="mobile"] .ov-edhead--one .ov-edhead__bar > .ov-edhead__meta:not(#ovm-x):not(#ovm-y) {
+    flex: 1 0 auto;
+    margin: 0;
+  }
   :root[data-overhaul="mobile"] .ov-edhead--one .ov-mari-assist:not(#ovm-x) {
     display: inline-flex;
     width: 2.75rem;
@@ -6899,4 +6935,25 @@
 :root[data-overhaul="mobile"] .ov-edhead--m:has(:is(.ov-menu-wrap, .ov-savesplit) > .ov-menu) {
   position: relative;
   z-index: 7;
+}
+
+/* A short window (under 600 px: 200% zoom on a laptop, Larger text on a tablet held sideways, a phone on its side): the
+   editor header and the section chips took half the screen (QC panel 7, p7-07). Where it is wide enough the header is
+   one line (‹, the name and ⋯, then tokens, Chat and Save), and the section chips scroll away with the fields. */
+@media (max-height: 37.5rem) and (min-width: 37.5rem) {
+  :root[data-overhaul="mobile"] .ov-edhead--m:has(> .ov-edhead__top + .ov-edhead__bar):not(#ovm-x) {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: 0.75rem;
+  }
+  :root[data-overhaul="mobile"] .ov-edhead--m > .ov-edhead__top + .ov-edhead__bar:not(#ovm-x):not(#ovm-y) {
+    flex-wrap: nowrap;
+  }
+  :root[data-overhaul="mobile"] .ov-edhead--m > .ov-edhead__bar > .ov-edhead__meta:not(#ovm-x):not(#ovm-y) {
+    flex: none;
+    margin: 0;
+  }
+  :root[data-overhaul] .ov-ed > .ov-rail[data-sticky-jump-bar]:not(#ov-x):not(#ov-y):not(#ov-z) {
+    position: static;
+  }
 }
