@@ -1254,7 +1254,7 @@ try {
         ]),
       };
     };
-    return { effort: row("Reasoning Effort", "reasoningEffort"), verbosity: row("Verbosity", "verbosity") };
+    return { effort: row("Reasoning effort", "reasoningEffort"), verbosity: row("Verbosity", "verbosity") };
   };
   assert.deepEqual(
     panelRows({

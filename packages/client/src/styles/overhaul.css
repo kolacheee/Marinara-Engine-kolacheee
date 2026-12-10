@@ -21780,6 +21780,14 @@ button.ov-conn-card__name:hover b {
   :root[data-overhaul][dir="rtl"] .ov-ed > .ov-rail > .ov-rail__strip-more > svg {
     transform: scaleX(-1);
   }
+  /* While the More sections button shows, the chip strip stops short of it, so no chip sits under the button. */
+  :root[data-overhaul] .ov-ed > .ov-rail:has(> .ov-rail__strip-more) > .ov-rail__sections:not(#ov-x) {
+    margin-right: 1.75rem;
+  }
+  :root[data-overhaul][dir="rtl"] .ov-ed > .ov-rail:has(> .ov-rail__strip-more) > .ov-rail__sections:not(#ov-x) {
+    margin-right: -1rem;
+    margin-left: 1.75rem;
+  }
   :root[data-overhaul] .ov-ed > .ov-rail > :is(.ov-rail__sections, .ov-rail__addlist):not(#ov-x) {
     display: flex;
     flex-wrap: nowrap;
