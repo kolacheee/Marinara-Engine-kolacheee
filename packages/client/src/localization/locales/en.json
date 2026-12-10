@@ -16168,6 +16168,7 @@
   "ui.game.gamecharactersheet.weaknesses": "Weaknesses",
   "ui.game.gamechoicecards.chooseYourAction": "Choose your action",
   "ui.game.gamechoicecards.closeChoices": "Close choices",
+  "ui.game.gamechoicecards.moreChoices": "More choices",
   "ui.game.gamechoicecards.recordedChoice": "Recorded choice",
   "ui.game.gamechoicecards.thisChoiceWasNotSelectedInTheOriginalSession": "This choice was not selected in the original session",
   "ui.game.gamecombatui.askGm": "Ask GM",

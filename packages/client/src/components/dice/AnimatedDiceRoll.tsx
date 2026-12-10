@@ -18,6 +18,8 @@ interface AnimatedDiceRollProps extends DiceRollResult {
   tone?: Tone;
   mode?: DiceRollMode;
   animate?: boolean;
+  /** One short line of text, whatever Settings says (a Game roll that shares the screen with the turn's choices). */
+  asText?: boolean;
   onDismiss?: () => void;
   hero?: boolean;
   highlightValue?: number;
@@ -68,6 +70,7 @@ export function AnimatedDiceRoll({
   tone,
   mode = "chat",
   animate = false,
+  asText: forceText = false,
   onDismiss,
   hero,
   highlightValue,
@@ -89,7 +92,7 @@ export function AnimatedDiceRoll({
   const reducedMotion = useReducedMotion();
   // Settings → Appearance → App can show the roll as one short line of text: the same header and
   // result as the card, without the dice or their animation.
-  const asText = useUIStore((state) => state.diceRollsAsText);
+  const asText = useUIStore((state) => state.diceRollsAsText) || forceText;
   const shouldAnimate = animate && !reducedMotion && !asText;
   const rollKey = `${notation}:${rolls.join(",")}:${modifier}:${total}`;
   const isHero = rolls.length === 1 && hero !== false;

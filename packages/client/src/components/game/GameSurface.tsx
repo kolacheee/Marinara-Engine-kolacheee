@@ -1822,7 +1822,8 @@ function defaultGameName(
 ): string {
   const setting = config.setting?.replace(/\s+/g, " ").trim() ?? "";
   // "Surprise me, go wild!" is an instruction to the Game Master, not a name (QC panel 6, p8-08).
-  if (setting && setting !== SURPRISE_SETUP_TEXT) return setting.length > 48 ? `${setting.slice(0, 47).trimEnd()}…` : setting;
+  if (setting && setting !== SURPRISE_SETUP_TEXT)
+    return setting.length > 48 ? `${setting.slice(0, 47).trimEnd()}…` : setting;
   const genre = config.genre?.trim();
   return genre ? localize("game.defaultName", { genre }) : localize("navigation.chatSidebar.new.game");
 }
@@ -14971,7 +14972,11 @@ function GameSurfaceComponent({
                       ) : undefined;
 
                     const diceResultSlot = diceRollResult ? (
-                      <GameDiceResult result={diceRollResult} onDismiss={handleDismissDice} />
+                      <GameDiceResult
+                        result={diceRollResult}
+                        onDismiss={handleDismissDice}
+                        besideChoices={Boolean(choicesSlot)}
+                      />
                     ) : undefined;
 
                     if (replaySessionNumber != null) {
