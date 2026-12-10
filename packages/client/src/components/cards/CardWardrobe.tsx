@@ -7,7 +7,7 @@
  * Tags (#10142) copy the character Metadata tab's Tags field (WardrobeItemTags).
  */
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { Camera, ChevronRight, Crop, Plus, Star, Trash2, User } from "lucide-react";
+import { Badge, BadgeCheck, Camera, ChevronRight, Crop, Plus, Trash2, User } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import {
   WARDROBE_ITEM_DESCRIPTION_MAX,
@@ -349,8 +349,8 @@ function WardrobeItemField({
           {kindBadge("hidden sm:inline-flex")}
         </div>
         {outfit && (
-          // Precedent: the presets list's default star (PresetsPanel), a plain row action like the others, coloured from
-          // the theme's --warning token instead of its fixed yellow.
+          // A plain row action like the others, coloured from the theme's --warning token. A badge marks a default
+          // everywhere in the new layout; the star is only for favorites (QC panel 7, p2-07).
           <button
             type="button"
             onClick={toggleDefault}
@@ -359,7 +359,7 @@ function WardrobeItemField({
             title={t(isDefault ? "ui.cards.wardrobe.defaultOn" : "ui.cards.wardrobe.defaultMake")}
             className={cn(ROW_ACTION, isDefault && "text-[var(--warning)] hover:text-[var(--warning)]")}
           >
-            <Star size="0.875rem" className={isDefault ? "fill-current" : ""} aria-hidden />
+            {isDefault ? <BadgeCheck size="0.875rem" aria-hidden /> : <Badge size="0.875rem" aria-hidden />}
           </button>
         )}
         <button

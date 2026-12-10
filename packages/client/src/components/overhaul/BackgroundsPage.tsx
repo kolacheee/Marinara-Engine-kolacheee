@@ -20,7 +20,20 @@ import {
   type MouseEvent,
   type ReactNode,
 } from "react";
-import { Check, Download, FolderInput, Layers, Pencil, Pin, Star, Tag, Trash2, Upload, User, X } from "lucide-react";
+import {
+  Badge,
+  BadgeCheck,
+  Download,
+  FolderInput,
+  Layers,
+  Pencil,
+  Star,
+  Tag,
+  Trash2,
+  Upload,
+  User,
+  X,
+} from "lucide-react";
 import { useTranslation as useUiTranslation } from "react-i18next";
 import { backgroundDisplayTitle, backgroundVersionName } from "../../lib/background-version-label";
 import { useBackSteps } from "../../hooks/use-back-steps";
@@ -213,7 +226,7 @@ export function BackgroundsPage() {
       {
         key: "default",
         label: t(isDefault ? "library.backgrounds.removeDefault" : "library.backgrounds.useAsDefault"),
-        icon: <Pin size={14} />,
+        icon: <BadgeCheck size={14} />,
         onSelect: () => setDefaultRoleplayBackground(isDefault ? DEFAULT_ROLEPLAY_BACKGROUND_URL : background.url),
       },
       {
@@ -236,7 +249,7 @@ export function BackgroundsPage() {
       ...(editable
         ? [
             {
-              key: "edit",
+              key: "rename",
               label: t("library.backgrounds.renameOrTag"),
               icon: <Tag size={14} />,
               onSelect: () => setPicked({ kind: "library", id: background.id }),
@@ -244,9 +257,10 @@ export function BackgroundsPage() {
           ]
         : []),
       {
-        key: "download",
-        label: t("ui.panels.backgroundpicker.downloadBackground"),
-        icon: <Download size={14} />,
+        // "Export", as on every other row: it saves the picture's file (QC panel 7, p2-08).
+        key: "export",
+        label: localize("Export"),
+        icon: <Upload size={14} />,
         onSelect: () => void saveExportUrl(background.url, background.filename),
       },
       ...(editable && background.deletable !== false
@@ -339,9 +353,7 @@ export function BackgroundsPage() {
         >
           <span className="ov-card__name-text">{title}</span>
         </button>
-        <p className="ov-card__tags">
-          {background.tags.length ? background.tags.map((tag) => `#${tag}`).join(" ") : sourceLabel(background)}
-        </p>
+        <p className="ov-card__tags">{background.tags.length ? background.tags.join(", ") : sourceLabel(background)}</p>
       </div>
     );
   };
@@ -824,9 +836,7 @@ function BackgroundTable({
                 </td>
                 <td>{sourceLabel(background)}</td>
                 <td>
-                  <span className="ov-table__clip">
-                    {background.tags.length ? background.tags.map((tag) => `#${tag}`).join(" ") : "—"}
-                  </span>
+                  <span className="ov-table__clip">{background.tags.length ? background.tags.join(", ") : "—"}</span>
                 </td>
                 <td className="ov-table__more">
                   <KitMoreButton label={localize("More actions")} onOpen={(event) => onRowMenu(event, background)} />
@@ -976,13 +986,14 @@ function BackgroundDetail({
               <button
                 key={each}
                 type="button"
-                className="ov-chip"
+                // The same tag pill as the editors' tag fields, without a "#" (QC panel 7, p2-24).
+                className="ov-tag"
                 onClick={() => void library.removeTag(background.filename, background.tags, each)}
                 disabled={library.updateTags.isPending}
                 aria-label={t("ui.panels.backgroundpicker.removeTagValue1", { value1: each })}
                 title={t("ui.panels.backgroundpicker.removeTagValue1", { value1: each })}
               >
-                #{each}
+                {each}
                 <X size={11} aria-hidden="true" />
               </button>
             ))}
@@ -1011,7 +1022,7 @@ function BackgroundDetail({
             </form>
           </div>
         ) : background.tags.length ? (
-          <p className="ov-bglib__meta">{background.tags.map((each) => `#${each}`).join(" ")}</p>
+          <p className="ov-bglib__meta">{background.tags.join(", ")}</p>
         ) : null}
         {versionOf ? (
           <p className="ov-bglib__meta">
@@ -1029,7 +1040,7 @@ function BackgroundDetail({
             aria-pressed={isDefault}
             onClick={() => onDefault(!isDefault)}
           >
-            {isDefault ? <Check size={14} aria-hidden="true" /> : <Pin size={14} aria-hidden="true" />}
+            {isDefault ? <BadgeCheck size={14} aria-hidden="true" /> : <Badge size={14} aria-hidden="true" />}
             {t(isDefault ? "library.backgrounds.isDefault" : "library.backgrounds.useAsDefault")}
           </button>
           <button
@@ -1136,7 +1147,7 @@ function OwnerDetail({
             aria-pressed={isDefault}
             onClick={() => onDefault(!isDefault)}
           >
-            {isDefault ? <Check size={14} aria-hidden="true" /> : <Pin size={14} aria-hidden="true" />}
+            {isDefault ? <BadgeCheck size={14} aria-hidden="true" /> : <Badge size={14} aria-hidden="true" />}
             {t(isDefault ? "library.backgrounds.isDefault" : "library.backgrounds.useAsDefault")}
           </button>
         </div>

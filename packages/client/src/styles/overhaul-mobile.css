@@ -546,6 +546,28 @@
   background: var(--ov-active-bg);
   color: var(--ov-text);
 }
+.ovm-alltabs__tool {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.1875rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ov-muted);
+}
+.ovm-alltabs__tool.is-on .ovm-round {
+  box-shadow: inset 0 0 0 2px var(--ov-accent);
+}
+.ovm-alltabs__tool.is-on {
+  color: var(--ov-text);
+}
+.ovm-alltabs__cap {
+  font-size: 0.6875rem;
+  line-height: 1;
+  white-space: nowrap;
+}
 .ovm-round--accent {
   background: var(--ov-accent);
   color: var(--primary-foreground, #fff);

@@ -108,7 +108,7 @@ Open the character, find **Version history** under **Details** and restore the v
 ## Export a character
 
 1. Open the character in the editor.
-2. Click **⋯** at the top, then **Export character**. The **Export Character** window opens.
+2. Click **⋯** at the top, then **Export**. The **Export Character** window opens.
 3. Pick a format. Marinara downloads the file.
 
 | Format | What you get | Best for |

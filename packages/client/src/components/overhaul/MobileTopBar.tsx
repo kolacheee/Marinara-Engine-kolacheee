@@ -247,30 +247,42 @@ function AllTabsViewer({ chats, current }: { chats: Chat[]; current: OverhaulTab
         })}
       </div>
       <footer className="ovm-alltabs__foot">
+        {/* Icon buttons with a word under them: a bare "+" read as a mystery and the pancake as a sticker (QC panel 7,
+            p6-10). "New tab" opens Search, where anything you pick opens in a tab. */}
         <button
           type="button"
-          className="ovm-round"
-          aria-label={localize("Search or open anything")}
+          className="ovm-alltabs__tool"
+          aria-label={localize("New tab: search or open anything")}
           onClick={() => {
             setOpen(false);
             useUIStore.getState().setOmnibarOpen(true);
           }}
         >
-          <Plus size={24} />
+          <span className="ovm-round" aria-hidden="true">
+            <Plus size={24} />
+          </span>
+          <span className="ovm-alltabs__cap" aria-hidden="true">
+            {localize("New tab")}
+          </span>
         </button>
         {/* Beside "new tab", like the desktop's Prompt viewer button beside Search. */}
         <button
           type="button"
-          className={cn("ovm-round", currentKey === "prompt-viewer:main" && "is-on")}
+          className={cn("ovm-alltabs__tool", currentKey === "prompt-viewer:main" && "is-on")}
           aria-label={localize("AIO prompt viewer")}
-          title={localize("AIO")}
+          aria-pressed={currentKey === "prompt-viewer:main"}
           onClick={() => {
             setOpen(false);
             closeMobilePanels();
             openPromptViewerTab();
           }}
         >
-          <PancakeIcon size={22} />
+          <span className="ovm-round" aria-hidden="true">
+            <PancakeIcon size={22} />
+          </span>
+          <span className="ovm-alltabs__cap" aria-hidden="true">
+            {localize("AIO")}
+          </span>
         </button>
         <label className="ovm-alltabs__search">
           <Search size={18} aria-hidden="true" />

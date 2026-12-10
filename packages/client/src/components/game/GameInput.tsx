@@ -28,6 +28,7 @@ import { Spinner } from "../ui/Spinner";
 import { useComposerStack } from "../../hooks/use-composer-stack";
 import { useMatchMedia } from "../../hooks/use-match-media";
 import { GAME_OPEN_DICE_EVENT } from "./game-actions";
+import { isApplePlatform } from "../../lib/command-center";
 
 interface Attachment {
   type: string;
@@ -921,6 +922,10 @@ export function GameInput({
               : "text-foreground/25",
           )}
           aria-label={t("game.input.sendTurn")}
+          // Says which key sends in Game, as the other modes' message boxes do (QC panel 7, p1-16, p4-07).
+          title={t("game.input.sendTurnKey", {
+            key: enterToSend ? "Enter" : `${isApplePlatform() ? "⌘" : "Ctrl"}+Enter`,
+          })}
         >
           <Send size={18} />
         </button>

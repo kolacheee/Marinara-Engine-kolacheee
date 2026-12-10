@@ -52,8 +52,8 @@ import {
   RotateCcw,
   FolderOpen,
   Globe2,
-  FileUp,
-  Download,
+  FileDown,
+  Upload,
   CheckCircle2,
   ChevronDown,
   Timer,
@@ -2246,7 +2246,7 @@ export function GameSetupWizard({
             />
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
               <div className="flex min-w-0 flex-1 items-start gap-2.5">
-                <FileUp size={16} className="mt-0.5 shrink-0 text-[var(--primary)]" />
+                <FileDown size={16} className="mt-0.5 shrink-0 text-[var(--primary)]" />
                 <div className="min-w-0">
                   <p className="text-xs font-semibold text-[var(--foreground)]">
                     {localizeUi("ui.game.gamesetupwizard.reuseAGameSetup")}
@@ -2262,7 +2262,7 @@ export function GameSetupWizard({
                 disabled={isLoading || !setupImportResourcesReady}
                 className="flex min-h-11 shrink-0 items-center justify-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--secondary)] px-3 text-xs font-medium text-[var(--foreground)] transition-colors hover:bg-[var(--accent)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)]/40 disabled:cursor-wait disabled:opacity-50"
               >
-                <FileUp size={13} />
+                <FileDown size={13} />
                 {setupImportResourcesReady
                   ? localizeUi("ui.game.gamesetupwizard.importSetup")
                   : localizeUi("ui.panels.ttsconfigcard.loading")}
@@ -3034,7 +3034,7 @@ export function GameSetupWizard({
                 disabled={isLoading}
                 className="inline-flex min-h-8 shrink-0 items-center gap-1 rounded-lg px-2 text-[0.6875rem] font-medium text-[var(--primary)] transition-colors hover:bg-[var(--primary)]/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)]/40 disabled:cursor-wait disabled:opacity-50 max-sm:min-h-11"
               >
-                <FileUp size="0.75rem" />
+                <FileDown size="0.75rem" />
                 {localizeUi("ui.modals.importcharactermodal.importCharacter")}
               </button>
             </div>
@@ -5118,25 +5118,12 @@ export function GameSetupWizard({
   );
 
   /**
-   * The quick path (panel p8-03): who's playing, the party, the goal and the Game Master model, then Start. The
+   * The quick path (panel p8-03): the party, who's playing, the goal and the Game Master's model, then Start. The
    * game, world, Game Master and content settings sit folded under More options on the same page.
    */
   const renderPageQuick = () => (
     <SetupSection title={localizeUi("game.setupPage.whosPlaying")}>
       {multiplayerPlayers ? <p className="ov-setup__sub">{localizeUi("multiplayer.game.preparationHelp")}</p> : null}
-      {!multiplayerPlayers && (
-        <OvRow label={localizeUi("chat.setupPage.yourPersona")} top>
-          <div className="ov-grow ov-setup__field">
-            <CharacterSelect
-              kind="persona"
-              allowNone
-              withCharacters={false}
-              value={personaId ? { persona: personaId } : null}
-              onChange={(next) => setPersonaId(next && "persona" in next ? next.persona : null)}
-            />
-          </div>
-        </OvRow>
-      )}
       <OvRow
         label={
           multiplayerPlayers
@@ -5187,12 +5174,26 @@ export function GameSetupWizard({
               onClick={() => openModal("import-character")}
               disabled={isLoading}
             >
-              <FileUp size={13} aria-hidden="true" />
+              <FileDown size={13} aria-hidden="true" />
               {localizeUi("ui.modals.importcharactermodal.importCharacter")}
             </button>
           </p>
         </div>
       </OvRow>
+      {/* Who you play with, then who you are: the order of the Conversation and Roleplay setup pages (QC panel 7, p1-07). */}
+      {!multiplayerPlayers && (
+        <OvRow label={localizeUi("chat.setupPage.yourPersona")} top>
+          <div className="ov-grow ov-setup__field">
+            <CharacterSelect
+              kind="persona"
+              allowNone
+              withCharacters={false}
+              value={personaId ? { persona: personaId } : null}
+              onChange={(next) => setPersonaId(next && "persona" in next ? next.persona : null)}
+            />
+          </div>
+        </OvRow>
+      )}
       <OvRow label={<label htmlFor={`${activeChatId}:goals`}>{localizeUi("game.setupPage.playerGoals")}</label>} top>
         <div className="ov-grow ov-setup__field">
           <div className="ov-gsp__withideas is-top">
@@ -5217,8 +5218,9 @@ export function GameSetupWizard({
         </div>
       </OvRow>
       <OvRow
-        label={<label htmlFor={`${activeChatId}:gm-model`}>{localizeUi("game.setupPage.gmModel")}</label>}
-        hint={localizeUi("ui.game.gamesetupwizard.useAStrongModelForTheInitialWorldGeneration")}
+        // "Model", as on the other setup pages; the hint says it is the Game Master's (QC panel 7, p1-07).
+        label={<label htmlFor={`${activeChatId}:gm-model`}>{localizeUi("chat.settings.connectionModel.label")}</label>}
+        hint={localizeUi("ui.game.gamesetupwizard.gmModelHint")}
         top
       >
         <div className="ov-grow ov-setup__field">
@@ -5303,7 +5305,7 @@ export function GameSetupWizard({
                   disabled={isLoading || !setupImportResourcesReady}
                   title={localizeUi("ui.game.gamesetupwizard.importASetupDownloadedFromAnotherCampaignYouCan")}
                 >
-                  <FileUp size={14} aria-hidden="true" />
+                  <FileDown size={14} aria-hidden="true" />
                   {/* One label on every width (QC panel 5, X14). */}
                   {localizeUi("ui.game.gamesetupwizard.importSetup")}
                 </button>
@@ -5334,10 +5336,13 @@ export function GameSetupWizard({
                 onClick={handleExportSetup}
                 disabled={isLoading || setupDownloadBlocked}
                 className="ov-setup__btn"
-                aria-label={localizeUi("ui.game.gamesetupsummary.downloadSetup")}
-                title={localizeUi("ui.game.gamesetupsummary.downloadSetup")}
+                aria-label={localizeUi("ui.game.gamesetupsummary.exportSetup")}
+                title={localizeUi("ui.game.gamesetupsummary.exportSetupHint")}
               >
-                <Download size={14} aria-hidden="true" />
+                {/* Export uses the out-arrow, as in every Library ⋯ menu; Import the in-arrow (QC panel 7, p6-10). The
+                    word shows where the bar has room and stays the button's name on a phone. */}
+                <Upload size={14} aria-hidden="true" />
+                <span className="ov-setup__wide">{localizeUi("ui.game.gamesetupsummary.exportSetup")}</span>
               </button>
               <button
                 type="button"
@@ -5554,8 +5559,8 @@ export function GameSetupWizard({
                       disabled={isLoading || setupDownloadBlocked}
                       className={cn(GAME_SETUP_GHOST_BUTTON_CLASS, "disabled:cursor-wait disabled:opacity-40")}
                     >
-                      <Download size={14} />
-                      {localizeUi("ui.game.gamesetupsummary.downloadSetup")}
+                      <Upload size={14} />
+                      {localizeUi("ui.game.gamesetupsummary.exportSetup")}
                     </button>
                     <button
                       type="button"

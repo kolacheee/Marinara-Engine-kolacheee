@@ -53,9 +53,10 @@ The Persona Editor opens as a page in its own tab. The path at the top reads **L
 
 - **Save**. It reads **Saved** when there is nothing to save, and **Unsaved changes** with a **Save** button after you change something. <kbd>Ctrl</kbd>+<kbd>S</kbd> (<kbd>Cmd</kbd>+<kbd>S</kbd> on a Mac) saves too. **Save** keeps the persona's version number.
 - **Save version**. The arrow beside **Save** opens **Save** and **Save version**, which raises the version number one step (1.0 → 1.1), as in the [Character Editor](creating-and-editing-characters.md). <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd> (<kbd>Shift</kbd>+<kbd>Cmd</kbd>+<kbd>S</kbd> on a Mac) does the same.
-- The **⋯** (**More actions**) menu, with **Ask Professor Mari**, **Export persona**, **Move to Characters**, **Copy to Characters**, **Duplicate persona** and **Delete persona**.
+- **Ask Professor Mari** (the sparkle), as in the Character Editor.
+- The **⋯** (**More actions**) menu, with **Duplicate** (it opens the copy), **Move to Characters**, **Copy to Characters**, **Export**, **Ask Professor Mari** and **Delete**.
 
-On the left are the avatar (**Add a picture** and **Upload**; with an image-generation connection set up, a wand button generates one too), a title or comment field for a short label such as `Modern AU version`, tags, **Ask Professor Mari** and **Help me fill this**.
+On the left are the avatar (**Add a picture** and **Upload**; with an image-generation connection set up, a wand button generates one too), a title or comment field for a short label such as `Modern AU version`, and tags.
 
 Nothing saves on its own. If you leave the editor with unsaved changes, Marinara asks first: **Save**, **Don't save** or **Keep editing**.
 
@@ -124,7 +125,7 @@ Under **Game Mode**, a **Game Mode Icon** block sets your token picture in a Gam
 
 To import, click **Import** on the **Personas** page. The **Import Persona** window takes `.marinara` and `.json` files, and several at once. A Marinara file restores full details, sprites and gallery structure. A generic JSON file from another tool is mapped field by field into a new persona. A name is required. Each file shows a success or failure mark.
 
-To export, click **⋯** then **Export persona** in the editor, or use **Export** in selection mode. The **Export Persona** window offers two formats:
+To export, click **⋯** then **Export** in the editor, or use **Export** in selection mode. The **Export Persona** window offers two formats:
 
 | Format              | What you get                                                                                                      |
 | ------------------- | ----------------------------------------------------------------------------------------------------------------- |
@@ -135,9 +136,9 @@ A bulk export downloads one zip with one file per persona.
 
 ## Duplicate or delete a persona
 
-To duplicate, click **Duplicate** on a row or **Duplicate persona** in the editor's **⋯** menu. The copy is named "{original name} (Copy)" and keeps all card fields, colors, stats and convo fields. No chat changes its persona.
+To duplicate, click **Duplicate** on a row (you stay on the list; the message offers **Open**) or **Duplicate** in the editor's **⋯** menu (the copy opens). The copy is named "{original name} (Copy)" and keeps all card fields, colors, stats and convo fields. No chat changes its persona.
 
-To delete, click **Delete** on a row or **Delete persona** in the editor, then confirm. You cannot undo it. To delete many, click **Select**, tick the personas, and use **Delete** in the selection bar. If a deletion fails, those personas stay selected so you can try again.
+To delete, click **Delete** on a row or in the editor's **⋯** menu, then confirm. You cannot undo it. To delete many, click **Select**, tick the personas, and use **Delete** in the selection bar. If a deletion fails, those personas stay selected so you can try again.
 
 ## Move a card between Characters and Personas
 

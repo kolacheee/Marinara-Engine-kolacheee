@@ -67,6 +67,7 @@ import {
   kitDelete,
   useKitMenu,
   useKitSelection,
+  toastDuplicated,
   type KitAction,
   type KitSelection,
 } from "./LibraryKit";
@@ -124,10 +125,7 @@ function useOwnAgentTools(own: readonly OvAgentRow[]) {
         icon: <Copy size={14} />,
         onSelect: () =>
           void createAgent.mutateAsync(createDuplicateAgentInput(config)).then(
-            (created) => {
-              toast.success(translate("ui.overhaul.text.copiedName", { name: row.name }));
-              if (created?.id) openAgentDetail(created.id);
-            },
+            (created) => toastDuplicated(row.name, created?.id ? () => openAgentDetail(created.id) : null),
             (error: unknown) => toast.error(error instanceof Error ? error.message : localize("Couldn't duplicate")),
           ),
       },

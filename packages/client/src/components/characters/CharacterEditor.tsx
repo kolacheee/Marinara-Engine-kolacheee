@@ -1687,29 +1687,23 @@ export function CharacterEditor() {
   );
 
   const headerMenuItems: ContextMenuItem[] = [
+    // The shared row-menu order (row-menu-order.ts): Duplicate, Move/Copy to, Export, the card's own actions, Delete.
     {
-      label: localizeUi("professorMari.handoff.ask"),
-      icon: <MessageCircleQuestion size="0.75rem" />,
-      disabled: !characterId,
+      label: localizeUi("ui.characters.charactereditor.duplicateCharacter"),
+      icon: <Copy size="0.75rem" />,
+      disabled: !characterId || duplicateCharacter.isPending,
       onSelect: () => {
         if (!characterId) return;
-        requestProfessorMariOpen({
-          destination: "omnibar",
-          draft: localizeUi("professorMari.handoff.explainResourceDraft"),
-          context: {
-            source: "character-editor",
-            capability: "explain",
-            resource: { kind: "character", id: characterId, label: formData.name },
+        duplicateCharacter.mutate(characterId, {
+          onSuccess: (copy) => {
+            toast.success(localizeUi("ui.characters.charactereditor.characterDuplicated"));
+            // The copy opens, so the next edit lands on it rather than the original (Nov 30 panel p3-09).
+            const copyId = (copy as { id?: unknown } | null)?.id;
+            if (typeof copyId === "string") useUIStore.getState().openCharacterDetail(copyId);
           },
         });
       },
     },
-    {
-      label: localizeUi("ui.characters.charactereditor.exportCharacter"),
-      icon: <Upload size="0.75rem" />,
-      onSelect: () => setExportDialogOpen(true),
-    },
-    ...cardUpdate.menuItems,
     // The same card, filed under Personas (#10015, D4c). Professor Mari stays a character.
     ...(characterId && characterId !== PROFESSOR_MARI_ID
       ? [
@@ -1728,17 +1722,24 @@ export function CharacterEditor() {
       onSelect: () => void handleImportAsPersona(),
     },
     {
-      label: localizeUi("ui.characters.charactereditor.duplicateCharacter"),
-      icon: <Copy size="0.75rem" />,
-      disabled: !characterId || duplicateCharacter.isPending,
+      label: localizeUi("ui.characters.charactereditor.exportCharacter"),
+      icon: <Upload size="0.75rem" />,
+      onSelect: () => setExportDialogOpen(true),
+    },
+    ...cardUpdate.menuItems,
+    {
+      label: localizeUi("professorMari.handoff.ask"),
+      icon: <MessageCircleQuestion size="0.75rem" />,
+      disabled: !characterId,
       onSelect: () => {
         if (!characterId) return;
-        duplicateCharacter.mutate(characterId, {
-          onSuccess: (copy) => {
-            toast.success(localizeUi("ui.characters.charactereditor.characterDuplicated"));
-            // The copy opens, so the next edit lands on it rather than the original (Nov 30 panel p3-09).
-            const copyId = (copy as { id?: unknown } | null)?.id;
-            if (typeof copyId === "string") useUIStore.getState().openCharacterDetail(copyId);
+        requestProfessorMariOpen({
+          destination: "omnibar",
+          draft: localizeUi("professorMari.handoff.explainResourceDraft"),
+          context: {
+            source: "character-editor",
+            capability: "explain",
+            resource: { kind: "character", id: characterId, label: formData.name },
           },
         });
       },
@@ -1840,18 +1841,18 @@ export function CharacterEditor() {
               characterName={formData.name}
               saveFirst={dirty ? handleSave : undefined}
             />
-            {phoneEditor ? (
-              <MariContextChip
-                single
-                entryPoint="character-editor"
-                surface="character-editor"
-                resource={{ kind: "character", id: characterId, label: formData.name }}
-                field={mariChipField?.field ?? "description"}
-                value={mariChipField?.value ?? formData.description ?? ""}
-                subject={formData.name}
-                className="ov-edbtn ov-edbtn--icon ov-mari-assist"
-              />
-            ) : null}
+            {/* Professor Mari sits with the editor's actions on every device, as on a phone: in the tag row she read
+                as a tag (QC panel 7, p6-09, p9-09). */}
+            <MariContextChip
+              single
+              entryPoint="character-editor"
+              surface="character-editor"
+              resource={{ kind: "character", id: characterId, label: formData.name }}
+              field={mariChipField?.field ?? "description"}
+              value={mariChipField?.value ?? formData.description ?? ""}
+              subject={formData.name}
+              className="ov-edbtn ov-edbtn--icon ov-mari-assist"
+            />
           </>
         ) : null
       }
@@ -1867,20 +1868,25 @@ export function CharacterEditor() {
             )
           : undefined,
       }}
-      menu={[
+      menu={headerMenuItems.flatMap((item) => [
+        // Favorite sits where it does in the row ⋯ menu: after Move and Copy, before Export (QC panel 7, p2-08).
+        ...(item.label === localizeUi("ui.characters.charactereditor.exportCharacter")
+          ? [
+              {
+                label: favoriteLabel,
+                icon: formData.extensions.fav ? <Star size={14} fill="currentColor" /> : <StarOff size={14} />,
+                onSelect: toggleFavorite,
+              },
+            ]
+          : []),
         {
-          label: favoriteLabel,
-          icon: formData.extensions.fav ? <Star size={14} fill="currentColor" /> : <StarOff size={14} />,
-          onSelect: toggleFavorite,
-        },
-        ...headerMenuItems.map((item) => ({
           label: item.label,
           icon: item.icon,
           disabled: item.disabled,
           danger: item.destructive,
           onSelect: item.onSelect,
-        })),
-      ]}
+        },
+      ])}
     />
   ) : null;
   const overhaulRail = overhaulActive ? (
@@ -1936,19 +1942,6 @@ export function CharacterEditor() {
       tagSuggestions={libraryTags}
       onAddTag={(value) => addTag(value)}
       onRemoveTag={removeTag}
-      assist={
-        characterId ? (
-          <MariContextChip
-            entryPoint="character-editor"
-            surface="character-editor"
-            resource={{ kind: "character", id: characterId, label: formData.name }}
-            field={mariChipField?.field ?? "description"}
-            value={mariChipField?.value ?? formData.description ?? ""}
-            subject={formData.name}
-            className="ov-mari-assist"
-          />
-        ) : null
-      }
       sectionsTitle={localizeUi("ui.overhaul.onThisCard", { defaultValue: "On this card" })}
       sections={OVERHAUL_TAB_ORDER.filter((tab) => showSection(tab.id)).map((tab) => ({
         id: tab.id,

@@ -334,6 +334,7 @@ import {
 import { setTapTimingsEnabled, useTapTimingsEnabled } from "../layout/TapTimings";
 import { Spinner } from "@/components/ui/Spinner";
 import { Checkbox } from "@/components/ui/Checkbox";
+import { Switch } from "@/components/ui/Switch";
 
 type CustomFontFace = {
   filename: string;
@@ -868,9 +869,11 @@ function TrackerPanelCardOrderSetting() {
           disabled={isDefaultOrder}
           title={localizeUi("settings.actions.resetTrackerOrder")}
           aria-label={localizeUi("settings.actions.resetTrackerOrder")}
-          className={SETTINGS_ICON_BUTTON_CLASS}
+          className={SETTINGS_BUTTON_CLASS}
         >
-          <RotateCcw size="0.75rem" />
+          {/* One Reset look in Settings: ↺ and the word (QC panel 7, p2-12). */}
+          <RotateCcw size="0.75rem" aria-hidden="true" />
+          {localizeUi("settings.actions.reset")}
         </button>
       </div>
       {orderOpen && (
@@ -1002,6 +1005,7 @@ function TrackerPanelAppearanceDrawer() {
                 value1: TRACKER_PANEL_DEFAULT_BACKGROUND_COLOR,
               })}
               clearLabel="Reset"
+              clearIsReset
             />
           </div>
           <SettingsChoiceRow
@@ -1157,6 +1161,7 @@ function TrackerPanelAppearanceDrawer() {
               value1: TRACKER_PANEL_DEFAULT_BACKGROUND_COLOR,
             })}
             clearLabel="Reset"
+            clearIsReset
           />
         </div>
         <div id={getSettingsControlAnchorId("tracker-desktop-size")} className="mt-2 grid scroll-mt-3 gap-1.5">
@@ -1651,10 +1656,11 @@ function QuickRepliesSetting() {
       <div className="flex min-h-9 items-stretch">
         <div className="flex min-w-0 items-center gap-1.5 py-2 pl-1.5 pr-2">
           <label className="flex min-w-0 cursor-pointer items-center gap-2.5">
-            <Checkbox
+            {/* A switch: it takes effect at once, like the other settings; checkboxes pick items (QC panel 7, p2-13). */}
+            <Switch
               checked={showQuickRepliesMenu}
-              onChange={(event) => handleEnabledChange(event.target.checked)}
-              className="h-3.5 w-3.5 shrink-0 rounded border-[var(--border)] accent-[var(--primary)]"
+              onCheckedChange={handleEnabledChange}
+              aria-label={localize("Quick replies")}
             />
             <span className="min-w-0 text-xs">{localize("Quick replies")}</span>
           </label>
@@ -4194,7 +4200,7 @@ function AppearanceSettings({
           >
             <div className="flex flex-col gap-3">
               {/* Last in Theme on every device, as on a phone: a reset sits after the settings it resets. */}
-              <div className="ovm-risky--last order-last flex justify-start">
+              <div className="ovm-risky--last order-last flex justify-end">
                 <button
                   type="button"
                   onClick={() => {
@@ -4558,7 +4564,11 @@ function AppearanceSettings({
                     value,
                     label,
                     icon: (
-                      <span aria-hidden="true" className="w-9 text-center leading-none" style={{ fontSize: `${value}px` }}>
+                      <span
+                        aria-hidden="true"
+                        className="w-9 text-center leading-none"
+                        style={{ fontSize: `${value}px` }}
+                      >
                         {localizeUi("settings.appearance.displaySize.sample")}
                       </span>
                     ),
@@ -4781,6 +4791,7 @@ function AppearanceSettings({
                       setRightPanelWidth(SHARED_SIDEBAR_WIDTH_DEFAULT);
                     }}
                   >
+                    <RotateCcw size="0.75rem" aria-hidden="true" />
                     {localizeUi("settings.appearance.resetSidebarWidth")}
                   </button>
                 </span>

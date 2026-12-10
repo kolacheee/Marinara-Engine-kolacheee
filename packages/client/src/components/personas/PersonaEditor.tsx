@@ -2200,27 +2200,21 @@ export function PersonaEditor() {
   );
   // Every persona action sits behind "…" so the section pills keep their room.
   const headerMenuItems: ContextMenuItem[] = [
+    // The same order as the character editor and the row menus (row-menu-order.ts).
     {
-      label: localizeUi("professorMari.handoff.ask"),
-      icon: <MessageCircleQuestion size="0.75rem" />,
-      disabled: !personaId,
+      label: localizeUi("ui.personas.personaeditor.duplicatePersona"),
+      icon: <Copy size="0.75rem" />,
+      disabled: !personaId || duplicatePersona.isPending,
       onSelect: () => {
         if (!personaId) return;
-        requestProfessorMariOpen({
-          destination: "omnibar",
-          draft: localizeUi("professorMari.handoff.explainResourceDraft"),
-          context: {
-            source: "persona-editor",
-            capability: "explain",
-            resource: { kind: "persona", id: personaId, label: formData.name },
+        duplicatePersona.mutate(personaId, {
+          onSuccess: (copy) => {
+            toast.success(localizeUi("ui.personas.personaeditor.personaDuplicated"));
+            // As in the character editor: the copy opens, so the next edit lands on it.
+            if (copy?.id) useUIStore.getState().openPersonaDetail(copy.id);
           },
         });
       },
-    },
-    {
-      label: localizeUi("ui.personas.personaeditor.exportPersona"),
-      icon: <Upload size="0.75rem" />,
-      onSelect: () => setExportDialogOpen(true),
     },
     // The same card, filed under Characters (#10015, D4c).
     {
@@ -2238,14 +2232,23 @@ export function PersonaEditor() {
       onSelect: () => void handleAddAsCharacter(),
     },
     {
-      label: localizeUi("ui.personas.personaeditor.duplicatePersona"),
-      icon: <Copy size="0.75rem" />,
-      disabled: !personaId || duplicatePersona.isPending,
+      label: localizeUi("ui.personas.personaeditor.exportPersona"),
+      icon: <Upload size="0.75rem" />,
+      onSelect: () => setExportDialogOpen(true),
+    },
+    {
+      label: localizeUi("professorMari.handoff.ask"),
+      icon: <MessageCircleQuestion size="0.75rem" />,
+      disabled: !personaId,
       onSelect: () => {
         if (!personaId) return;
-        duplicatePersona.mutate(personaId, {
-          onSuccess: () => {
-            toast.success(localizeUi("ui.personas.personaeditor.personaDuplicated"));
+        requestProfessorMariOpen({
+          destination: "omnibar",
+          draft: localizeUi("professorMari.handoff.explainResourceDraft"),
+          context: {
+            source: "persona-editor",
+            capability: "explain",
+            resource: { kind: "persona", id: personaId, label: formData.name },
           },
         });
       },
@@ -2314,6 +2317,21 @@ export function PersonaEditor() {
       onTitleChange={(value) => updateField("name", value)}
       titlePlaceholder={localizeUi("ui.personas.personaeditor.personaName")}
       meta={<CardTokenTotal kind="persona" data={formData as unknown as Record<string, unknown>} />}
+      // Professor Mari sits with the editor's actions, as in the character editor (QC panel 7, p6-09, p9-09).
+      actions={
+        personaId ? (
+          <MariContextChip
+            single
+            entryPoint="persona-editor"
+            surface="character-editor"
+            resource={{ kind: "persona", id: personaId, label: formData.name }}
+            field="description"
+            value={formData.description ?? ""}
+            subject={formData.name || "my persona"}
+            className="ov-edbtn ov-edbtn--icon ov-mari-assist"
+          />
+        ) : null
+      }
       save={{
         dirty,
         onSave: handleSave,
@@ -2387,19 +2405,6 @@ export function PersonaEditor() {
           "tags",
           formData.tags.filter((item) => item !== tag),
         )
-      }
-      assist={
-        personaId ? (
-          <MariContextChip
-            entryPoint="persona-editor"
-            surface="character-editor"
-            resource={{ kind: "persona", id: personaId, label: formData.name }}
-            field="description"
-            value={formData.description ?? ""}
-            subject={formData.name || "my persona"}
-            className="ov-mari-assist"
-          />
-        ) : null
       }
       sectionsTitle={localizeUi("ui.overhaul.onThisPersona", { defaultValue: "On this persona" })}
       sections={OVERHAUL_TAB_ORDER.filter((tab) => showSection(tab.id)).map((tab) => ({

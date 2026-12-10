@@ -12,7 +12,7 @@
 // ──────────────────────────────────────────────
 import { ToolbarSelect } from "./ToolbarSelect";
 import { useMemo, useRef, useState, type ChangeEvent, type ReactNode } from "react";
-import { CheckSquare, Copy, Download, FolderPlus, Star, Trash2, Upload } from "lucide-react";
+import { Badge, BadgeCheck, CheckSquare, Copy, Download, FolderPlus, Trash2, Upload } from "lucide-react";
 import { toast } from "sonner";
 import { useTranslation } from "react-i18next";
 import type { ChatPreset } from "@marinara-engine/shared";
@@ -39,6 +39,7 @@ import {
   useKitSelection,
   useScopeFolders,
   useSuppressClick,
+  toastDuplicated,
   type KitAction,
 } from "./LibraryKit";
 
@@ -66,7 +67,7 @@ function NewChatsStar({ profile, onSet }: { profile: ChatPreset; onSet: () => vo
   return (
     <button
       type="button"
-      className={cn("ov-prof-star", profile.isActive && "is-on")}
+      className={cn("ov-prof-default", profile.isActive && "is-on")}
       aria-pressed={profile.isActive}
       aria-label={label}
       title={label}
@@ -75,7 +76,7 @@ function NewChatsStar({ profile, onSet }: { profile: ChatPreset; onSet: () => vo
         if (!profile.isActive) onSet();
       }}
     >
-      <Star size={14} aria-hidden="true" />
+      {profile.isActive ? <BadgeCheck size={14} aria-hidden="true" /> : <Badge size={14} aria-hidden="true" />}
     </button>
   );
 }
@@ -191,10 +192,7 @@ export function OvProfilesViewer({ children }: { children: ReactNode }) {
         id: profile.id,
         name: t("ui.panels.profilessection.copyName", { name: profile.name }).slice(0, 120),
       })
-      .then((copy) => {
-        toast.success(t("ui.overhaul.text.copiedName", { name: profile.name }));
-        if (copy?.id) openProfileDetail(copy.id);
-      })
+      .then((copy) => toastDuplicated(profile.name, copy?.id ? () => openProfileDetail(copy.id) : null))
       .catch((error: unknown) =>
         toast.error(error instanceof Error ? error.message : t("chat.settingsProfile.saveFailed")),
       );
@@ -203,7 +201,7 @@ export function OvProfilesViewer({ children }: { children: ReactNode }) {
     {
       key: "new-chats",
       label: t("ui.overhaul.profiles.useForNewChats"),
-      icon: <Star size={14} />,
+      icon: <BadgeCheck size={14} />,
       disabled: profile.isActive,
       onSelect: () => setActiveProfile.mutate(profile.id),
     },
