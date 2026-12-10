@@ -28,7 +28,6 @@ import { Spinner } from "../ui/Spinner";
 import { useComposerStack } from "../../hooks/use-composer-stack";
 import { useMatchMedia } from "../../hooks/use-match-media";
 import { GAME_OPEN_DICE_EVENT } from "./game-actions";
-import { isApplePlatform } from "../../lib/command-center";
 
 interface Attachment {
   type: string;
