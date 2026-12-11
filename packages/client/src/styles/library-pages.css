@@ -53,8 +53,8 @@
 }
 /* The plain count beside every Library page's title ("9 characters", LibraryPageCount.tsx). It shows on every device
    and width (it used to be dropped on phones and narrow windows); when room runs out it shortens before the title or
-   the actions do. The ids beat the older per-page rules that hid the viewers' meta line. */
-.ov-page-count:not(#ov-count):not(#ov-count2) {
+   the actions do. The ids beat the older per-page rules that hid the viewers' meta line (one of them with two ids). */
+.ov-page-count:not(#ov-count):not(#ov-count2):not(#ov-count3) {
   display: block;
   min-width: 2.5rem;
   flex: 0 1 auto;
@@ -83,6 +83,18 @@
 }
 .ov-vw__find.ov-libbar > .ov-gallery__spacer:not(#ov-vwf) {
   display: none;
+}
+/* Agents: the filters follow the search and only the sort goes to the right, as on the other pages. Every dropdown
+   after the search used to push itself right, so on a tablet the filters floated at odd spots (QC panel 7 p9-16). */
+.ov-org .ov-libbar > .ov-select:not(#ov-org):not(#ov-org2) {
+  margin-left: 0;
+}
+.ov-org .ov-libbar > .ov-gallery__spacer + .ov-select:not(#ov-org):not(#ov-org2) {
+  margin-left: auto;
+}
+[dir="rtl"] .ov-org .ov-libbar > .ov-gallery__spacer + .ov-select:not(#ov-org):not(#ov-org2) {
+  margin-right: auto;
+  margin-left: 0;
 }
 /* Phones: the header's forced line break (it put + New beside the title and the rest under it) goes. */
 :root[data-overhaul="mobile"] .ov-gallery__head:has(> .ov-head-actions)::after {

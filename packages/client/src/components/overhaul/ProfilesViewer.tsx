@@ -316,7 +316,7 @@ export function OvProfilesViewer({ children }: { children: ReactNode }) {
           onChange={setModeFilter}
           label={t("chat.settingsProfile.builder.modeLabel")}
           options={[
-            { value: "all", label: localize("All") },
+            { value: "all", label: localize("All modes") },
             ...PROFILE_MODES.map((mode) => ({ value: mode, label: modeLabel(mode) })),
           ]}
         />
