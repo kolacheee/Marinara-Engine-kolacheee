@@ -191,6 +191,7 @@ import { ChatImageLightbox } from "./ChatImageLightbox";
 import { VIEWER_BUTTON_CLASS } from "../ui/ImageViewer";
 import { useOverhaulActive, useOverhaulMobile, useOverhaulTouchMessages } from "../../stores/overhaul.store";
 import { OvMobileMessageSheet, useLongPress } from "../overhaul/MobileMessageSheet";
+import { RegenerateWithGuidanceButton } from "./RegenerateWithGuidanceButton";
 import { OvRpMessageFooter } from "../overhaul/RpMessageFooter";
 import { OvThinkingText, OvThinkingToggle, useThinkingToggle } from "./OvThinking";
 import { useMessageButtons, type MessageButtonId } from "../overhaul/message-buttons";
@@ -4398,6 +4399,22 @@ export const ChatMessage = memo(function ChatMessage({
           "opacity-100 [&>button:not([data-message-thinking-action])]:invisible [&>div]:invisible",
       )}
     >
+      {/* One order in every mode and on every device (QC panel 7 owner call 7): the phone hold sheet's. Regenerate,
+          Edit, Copy, Branch, then Speak, Translate, Regenerate with guidance, Continue, marks, Hide, Peek, Stored
+          guidance, thoughts; this mode's own extras; Delete last (MESSAGE_ACTION_ORDER in message-buttons.ts). */}
+      {onMessage.has("regenerate") ? null : (
+        <GuidedRegenerateActionBtn
+          onClick={() => onRegenerate?.(message.id)}
+          latest={!!isLastAssistantMessage && !isUser}
+        />
+      )}
+      {onMessage.has("edit") ? null : (
+        <ActionBtn
+          icon={<Pencil size={MESSAGE_ACTION_ICON_SIZE} />}
+          onClick={startEditing}
+          title={localizeUi("ui.noodle.noodlepostcard.edit")}
+        />
+      )}
       {onMessage.has("copy") ? null : (
         <ActionBtn
           icon={copied ? <Check size={MESSAGE_ACTION_ICON_SIZE} /> : <Copy size={MESSAGE_ACTION_ICON_SIZE} />}
@@ -4405,9 +4422,16 @@ export const ChatMessage = memo(function ChatMessage({
           title={localizeUi("lorebook.editor.batch.copy")}
         />
       )}
+      {onBranch && !onMessage.has("branch") && (
+        <ActionBtn
+          icon={<GitBranch size={MESSAGE_ACTION_ICON_SIZE} />}
+          onClick={() => onBranch(message.id)}
+          title={localizeUi("ui.chat.chatmessage.branchFromHere")}
+        />
+      )}
       {/* Phones and tablets list it above Translate in the long-press menu. */}
       {onMessage.has("speak") ? null : speakAction}
-      {inSheet ? roleplayVoiceItems : null}
+      {inSheet ? roleplayVoiceItems : roleplayTtsControls}
       {onMessage.has("translate") ? null : (
         <ActionBtn
           icon={<Languages size={MESSAGE_ACTION_ICON_SIZE} />}
@@ -4419,32 +4443,7 @@ export const ChatMessage = memo(function ChatMessage({
           }
         />
       )}
-      {onMessage.has("edit") ? null : (
-        <ActionBtn
-          icon={<Pencil size={MESSAGE_ACTION_ICON_SIZE} />}
-          onClick={startEditing}
-          title={localizeUi("ui.noodle.noodlepostcard.edit")}
-        />
-      )}
-      {hasRewriteVersions && (
-        <ActionBtn
-          icon={switchingRewriteVersion ? <Spinner size="md" /> : <Shield size={MESSAGE_ACTION_ICON_SIZE} />}
-          onClick={handleToggleProseGuardianVersion}
-          title={
-            showingProseGuardianOriginal
-              ? localizeUi("ui.chat.chatmessage.showRewrittenVersion")
-              : localizeUi("ui.chat.chatmessage.showOriginalBeforeRewrite")
-          }
-          className={showingProseGuardianOriginal ? MESSAGE_CHROME_ACTIVE_ICON_CLASS : undefined}
-          disabled={switchingRewriteVersion}
-        />
-      )}
-      {onMessage.has("regenerate") ? null : (
-        <GuidedRegenerateActionBtn
-          onClick={() => onRegenerate?.(message.id)}
-          latest={!!isLastAssistantMessage && !isUser}
-        />
-      )}
+      {onRegenerate ? <RegenerateWithGuidanceButton messageId={message.id} /> : null}
       {onContinueMessage && !onMessage.has("continue") ? (
         <ActionBtn
           icon={<FastForward size={MESSAGE_ACTION_ICON_SIZE} />}
@@ -4454,16 +4453,6 @@ export const ChatMessage = memo(function ChatMessage({
       ) : null}
       {onMessage.has("marks") ? null : (
         <MessageMarksAction message={message} align={isUser ? "right" : "left"} noteSharing={noteSharing} />
-      )}
-      {onToggleConversationStart && (
-        <ConversationStartAction
-          messageId={message.id}
-          sharedStart={isConversationStart}
-          characterIds={conversationStartForCharacterIds}
-          characters={aiVisibilityCharacters}
-          onToggle={onToggleConversationStart}
-          align={isUser ? "right" : "left"}
-        />
       )}
       {onToggleHiddenFromAI && !onMessage.has("hide") && (
         <HideFromAIAction
@@ -4500,11 +4489,27 @@ export const ChatMessage = memo(function ChatMessage({
           buttonRef={thinkingButtonRef}
         />
       )}
-      {onBranch && !onMessage.has("branch") && (
+      {hasRewriteVersions && (
         <ActionBtn
-          icon={<GitBranch size={MESSAGE_ACTION_ICON_SIZE} />}
-          onClick={() => onBranch(message.id)}
-          title={localizeUi("ui.chat.chatmessage.branchFromHere")}
+          icon={switchingRewriteVersion ? <Spinner size="md" /> : <Shield size={MESSAGE_ACTION_ICON_SIZE} />}
+          onClick={handleToggleProseGuardianVersion}
+          title={
+            showingProseGuardianOriginal
+              ? localizeUi("ui.chat.chatmessage.showRewrittenVersion")
+              : localizeUi("ui.chat.chatmessage.showOriginalBeforeRewrite")
+          }
+          className={showingProseGuardianOriginal ? MESSAGE_CHROME_ACTIVE_ICON_CLASS : undefined}
+          disabled={switchingRewriteVersion}
+        />
+      )}
+      {onToggleConversationStart && (
+        <ConversationStartAction
+          messageId={message.id}
+          sharedStart={isConversationStart}
+          characterIds={conversationStartForCharacterIds}
+          characters={aiVisibilityCharacters}
+          onToggle={onToggleConversationStart}
+          align={isUser ? "right" : "left"}
         />
       )}
       {onCloneSceneFromHere && (
@@ -4522,7 +4527,6 @@ export const ChatMessage = memo(function ChatMessage({
           title={localizeUi("lorebook.editor.batch.delete")}
         />
       )}
-      {inSheet ? null : roleplayTtsControls}
     </div>
   );
   // The hold menu's big buttons (Regenerate, Edit, Copy, Branch) are not repeated in its list either.
@@ -5051,6 +5055,7 @@ export const ChatMessage = memo(function ChatMessage({
       </span>
     ) : null;
     const rpMenuEmpty =
+      !onRegenerate &&
       !onToggleConversationStart &&
       !(isLastAssistantMessage && !isUser) &&
       !generationReplay &&
@@ -5102,7 +5107,8 @@ export const ChatMessage = memo(function ChatMessage({
           onOpenImage={openStoryboardImageLightbox}
         />
       ) : null;
-    const rpMediaAfterText = (overhaulActive || overhaulMobile) && Boolean(roleplayAttachments || roleplayStoryboardMedia);
+    const rpMediaAfterText =
+      (overhaulActive || overhaulMobile) && Boolean(roleplayAttachments || roleplayStoryboardMedia);
     const touchReplyBar =
       overhaulMobile && isLastAssistantMessage && !isUser && !editing ? (
         <TouchReplyBar

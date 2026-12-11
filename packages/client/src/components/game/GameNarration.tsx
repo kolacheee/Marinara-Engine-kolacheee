@@ -5155,12 +5155,13 @@ export function GameNarration({
           onClick={(event) => event.stopPropagation()}
           className="absolute right-1.5 top-1.5 z-10 flex items-center gap-0.5 touch:gap-1"
         >
-          {branchButton}
-          {peekPromptButton}
-          {translateButton}
-          {deleteButton}
-          {copyButton}
+          {/* The order every chat mode shares (message-buttons.ts MESSAGE_ACTION_ORDER), Delete last. */}
           {editButtons}
+          {copyButton}
+          {branchButton}
+          {translateButton}
+          {peekPromptButton}
+          {deleteButton}
         </div>
       ) : null;
     const editSpeakerInput =
@@ -6649,12 +6650,13 @@ export function GameNarration({
                               onClick={(event) => event.stopPropagation()}
                               className="absolute right-1.5 top-1.5 z-10 flex items-center gap-0.5 touch:gap-1"
                             >
-                              {branchButton}
-                              {peekPromptButton}
-                              {translateButton}
-                              {deleteButton}
-                              {copyButton}
+                              {/* The order every chat mode shares (message-buttons.ts MESSAGE_ACTION_ORDER), Delete last. */}
                               {editButtons}
+                              {copyButton}
+                              {branchButton}
+                              {translateButton}
+                              {peekPromptButton}
+                              {deleteButton}
                             </div>
                           ) : null;
 
