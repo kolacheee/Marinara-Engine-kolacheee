@@ -1501,7 +1501,9 @@ function ParameterHeader({
           {onReset && (
             <button
               type="button"
-              className="shrink-0 font-medium text-[var(--primary)] underline-offset-2 hover:underline"
+              // On touch the button keeps its 44px tap area, but the negative margins stop it from making the
+              // source line taller and pushing Reset below the chip.
+              className="-my-3.5 shrink-0 font-medium text-[var(--primary)] underline-offset-2 hover:underline"
               aria-label={localizeUi("generationParameters.reset.label", { setting: label })}
               data-parameter-reset=""
               onClick={onReset}
