@@ -935,6 +935,11 @@ export function PresetEditor() {
             )}
             showServiceTier
             showTokenLimits={false}
+            // Each value says whether this preset sets it or leaves the built-in default (owner call 17).
+            ownDefaults={{
+              values: pickEditableGenerationParameters(DEFAULT_GENERATION_PARAMS),
+              source: localizeUi("generationParameters.source.thisPreset"),
+            }}
             onChange={(next) => {
               setLocalParameters((previous) => ({ ...previous, ...next }));
               markDirty();
