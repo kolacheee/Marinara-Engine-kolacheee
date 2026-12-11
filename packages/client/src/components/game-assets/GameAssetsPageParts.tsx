@@ -111,9 +111,7 @@ export function GameAssetsPageHead({
       {/* The shared Library toolbar: search, then on the right the folder's buttons and the view. */}
       <LibraryToolbar
         className="ov-ga__tools"
-        search={
-          <LibrarySearch value={search} onChange={onSearch} placeholder={t("library.gameAssets.searchFolder")} />
-        }
+        search={<LibrarySearch value={search} onChange={onSearch} placeholder={t("library.gameAssets.searchFolder")} />}
         extras={
           <>
             <button
@@ -141,7 +139,9 @@ export function GameAssetsPageHead({
             ) : null}
           </>
         }
-        view={<ViewSwitch gallery={viewMode === "grid"} onChange={(gallery) => onViewMode(gallery ? "grid" : "list")} />}
+        view={
+          <ViewSwitch gallery={viewMode === "grid"} onChange={(gallery) => onViewMode(gallery ? "grid" : "list")} />
+        }
       />
       {mobile ? (
         // Phones: the top bar already leads back to the Library; inside a folder, one step up to its parent.
