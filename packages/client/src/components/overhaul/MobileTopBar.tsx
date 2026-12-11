@@ -249,8 +249,24 @@ function AllTabsViewer({ chats, current }: { chats: Chat[]; current: OverhaulTab
       </div>
       <footer className="ovm-alltabs__foot">
         {/* Icon buttons with a word under them: a bare "+" read as a mystery and the pancake as a sticker (QC panel 7,
-            p6-10). In the top bar's order on a computer: AIO, then "New tab" (Search there), then Settings, where AIO
+            p6-10). In the top bar's order on a computer: "New tab" (Search there), AIO, then Settings, where AIO
             used to sit (owner, Dec 11). "New tab" opens Search, where anything you pick opens in a tab. */}
+        <button
+          type="button"
+          className="ovm-alltabs__tool"
+          aria-label={localize("New tab: search or open anything")}
+          onClick={() => {
+            setOpen(false);
+            useUIStore.getState().setOmnibarOpen(true);
+          }}
+        >
+          <span className="ovm-round" aria-hidden="true">
+            <Plus size={24} />
+          </span>
+          <span className="ovm-alltabs__cap" aria-hidden="true">
+            {localize("New tab")}
+          </span>
+        </button>
         <button
           type="button"
           className={cn("ovm-alltabs__tool", currentKey === "prompt-viewer:main" && "is-on")}
@@ -267,22 +283,6 @@ function AllTabsViewer({ chats, current }: { chats: Chat[]; current: OverhaulTab
           </span>
           <span className="ovm-alltabs__cap" aria-hidden="true">
             {localize("AIO")}
-          </span>
-        </button>
-        <button
-          type="button"
-          className="ovm-alltabs__tool"
-          aria-label={localize("New tab: search or open anything")}
-          onClick={() => {
-            setOpen(false);
-            useUIStore.getState().setOmnibarOpen(true);
-          }}
-        >
-          <span className="ovm-round" aria-hidden="true">
-            <Plus size={24} />
-          </span>
-          <span className="ovm-alltabs__cap" aria-hidden="true">
-            {localize("New tab")}
           </span>
         </button>
         {/* Library › Settings, the same as the Library page's Settings button. */}

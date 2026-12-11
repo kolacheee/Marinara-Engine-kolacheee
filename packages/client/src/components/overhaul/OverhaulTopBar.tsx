@@ -1286,21 +1286,8 @@ export const OverhaulTopBar = memo(function OverhaulTopBar({ tabRowSlot }: { tab
         <Suspense fallback={<nav className="ov-tabs" aria-label={localize("Open tabs")} />}>
           <DesktopTabStrip chats={chats} current={current} currentKey={currentKey} rowSlot={tabRowSlot} />
         </Suspense>
-        {/* AIO, Search, Settings (owner, Dec 11): the pancake moved left of Search and the Settings gear took its
-            place, the same order as the phone's All tabs (AIO, New tab, Settings). */}
-        <button
-          type="button"
-          // Named on screen like Docs, not a bare pancake; the tooltip spells the name out (owner, Dec 11).
-          className={cn("ov-text-btn", current?.kind === "prompt-viewer" && "is-on")}
-          aria-pressed={current?.kind === "prompt-viewer"}
-          onClick={() => openPromptViewerTab()}
-          data-tour="prompt-viewer-button"
-          title={localize("AIO: All-in-one prompt viewer")}
-          aria-label={localize("AIO: All-in-one prompt viewer")}
-        >
-          <PancakeIcon size={15} />
-          <span>{localize("AIO")}</span>
-        </button>
+        {/* Search (+), AIO, Settings (owner, Dec 11): the Settings gear took the pancake's old place, the same order
+            as the phone's All tabs (New tab, AIO, Settings). */}
         <button
           type="button"
           className="ov-icon-btn"
@@ -1314,6 +1301,19 @@ export const OverhaulTopBar = memo(function OverhaulTopBar({ tabRowSlot }: { tab
           aria-keyshortcuts={buttonShortcut(["Mod", "K"]).aria}
         >
           <Search size={15} />
+        </button>
+        <button
+          type="button"
+          // Named on screen like Docs, not a bare pancake; the tooltip spells the name out (owner, Dec 11).
+          className={cn("ov-text-btn", current?.kind === "prompt-viewer" && "is-on")}
+          aria-pressed={current?.kind === "prompt-viewer"}
+          onClick={() => openPromptViewerTab()}
+          data-tour="prompt-viewer-button"
+          title={localize("AIO: All-in-one prompt viewer")}
+          aria-label={localize("AIO: All-in-one prompt viewer")}
+        >
+          <PancakeIcon size={15} />
+          <span>{localize("AIO")}</span>
         </button>
         {/* Library › Settings, one press from every page (QC panel 7, p1-15 and others: testers looked for it here). */}
         <button
