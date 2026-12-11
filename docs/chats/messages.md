@@ -91,7 +91,7 @@ In the new layout on a phone or tablet, swipes and long-presses replace the butt
 - **Long-press a message** for its actions: Regenerate, Edit, Copy, Branch and the rest. Holding a message doesn't select its text. To copy part of a message, open **Edit** and select the words there. On the newest reply, **⋯** under it opens the same actions with a tap.
 - **Long-press a chat** in the chat list for the same actions.
 
-Turn the swipes off with **Swipe gestures on touch screens** in **Settings › Shortcuts › Touch gestures**. Long-press keeps working either way. See [Shortcuts and Gestures](../home/shortcuts-and-gestures.md#turning-swipes-off).
+Turn the swipes off with **Swipe gestures on touch screens** in **Settings › Touch gestures** (on a computer, **Settings › Shortcuts › Touch gestures**). Long-press keeps working either way. See [Shortcuts and Gestures](../home/shortcuts-and-gestures.md#turning-swipes-off).
 
 The first time Marinara opens on a phone, tablet or computer, a short walkthrough shows where things are on that kind of device, including these gestures on touch screens. After a chat's first reply, one small tip may show; a chat shows at most one a visit. Each chat mode's help opens from the **?** button in the chat. Replay any of them from **Settings › General › Confirmations & help › Walkthroughs**.
 

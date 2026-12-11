@@ -4,7 +4,9 @@ Find which part of **Settings** holds a control, set up the **General** tab, and
 
 ## Opening Settings
 
-Open **Library → Settings**: click **Library** at the top right, then **Settings** under the Library list. You can also press <kbd>Ctrl</kbd>+<kbd>K</kbd> (<kbd>⌘</kbd>+<kbd>K</kbd> on a Mac) and type the name of a setting, such as `streaming` or `font`, to jump straight to it. On a phone, Settings is in the Library behind the stack button at the top right.
+On a computer, click the gear button in the top bar, between Search and **Docs**. It opens **Library → Settings**, the same page as **Settings** under the Library list. On a phone or a tablet held upright, tap the tab count in the top bar to open **All tabs**, then **Settings** at the bottom (after **AIO** and **New tab**); Settings is also in the Library behind the stack button at the top right. You can also press <kbd>Ctrl</kbd>+<kbd>K</kbd> (<kbd>⌘</kbd>+<kbd>K</kbd> on a Mac) and type the name of a setting, such as `streaming` or `font`, to jump straight to it.
+
+On a phone, the Settings list has a **Touch gestures** row of its own, just above **Shortcuts**. On a tablet, a **Touch gestures** button sits next to the Settings title.
 
 **Search all settings** at the top of the page finds a setting by name. Type a word such as `delete`, `streaming` or `quotes`, and Marinara jumps to the matching section. Every word you type has to match, in any order. It matches names in your interface language and in English. When nothing matches it says so. For words like `temperature`, `max tokens` or `stop` it says under the results where those live: they are set per chat in **Chat settings → Advanced parameters**, and per connection.
 
@@ -26,7 +28,7 @@ Settings has ten tabs. On a tablet with no keyboard it has nine: there is no **S
 | Add quick replies | **Settings → Chatting → Message box** |
 | Choose the buttons on each message | **Settings → Chatting → Message buttons** |
 | See every keyboard shortcut | **Settings → Shortcuts → Keyboard shortcuts** |
-| Turn off touch swipes | **Settings → Shortcuts → Touch gestures** |
+| Turn off touch swipes | **Settings → Touch gestures** on a phone or tablet, or **Settings → Shortcuts → Touch gestures** |
 | Import from SillyTavern | **Settings → Data → SillyTavern import** |
 | Make a backup | **Settings → Data → Backup & restore** |
 | Delete my data | **Settings → Data → Delete data** |
@@ -154,7 +156,7 @@ If the test fails, Marinara shows a message that says why. The most common cause
 | **Show swipe arrows from the first reply (Conversation)** / **(Roleplay)** | Editing & swipes | Shows the swipe arrows and the counter from the first reply. When off, they show only after you regenerate. |
 | **Ask before Regenerate on touch screens** | Editing & swipes | On a phone or tablet, the next Regenerate or new swipe asks "Generate a new reply?" once. Picking **Generate** turns this off again. |
 
-**Swipe gestures on touch screens** is in **Settings → Shortcuts → Touch gestures**. See [The Shortcuts tab](#the-shortcuts-tab).
+**Swipe gestures on touch screens** is in **Settings → Touch gestures** on a phone or tablet, and in **Settings → Shortcuts → Touch gestures**. See [The Shortcuts tab](#the-shortcuts-tab).
 
 ### Message buttons
 
