@@ -54,6 +54,7 @@ import {
 } from "../services/sprites/sprite-catalog.js";
 import { resolveCharacterSprite } from "../services/sprites/sprite-reuse.js";
 import { notFound } from "../utils/not-found.js";
+import { clearPictureProgress, setPictureProgress } from "../services/image/picture-progress.js";
 
 async function getSpriteCapabilities() {
   try {
@@ -178,6 +179,8 @@ type SpriteCompiledPrompt = {
 
 type SpriteGenerateSheetBody = {
   connectionId?: string;
+  /** Names this run's progress (faces drawn one by one), read from GET /characters/avatar-generation/progress/:id. */
+  progressId?: string;
   appearance?: string;
   referenceImage?: string;
   referenceImages?: string[];
@@ -2809,7 +2812,8 @@ export async function spritesRoutes(app: FastifyInstance) {
               model: imgModel,
             });
 
-            for (const expression of plan.expressions) {
+            for (const [expressionIndex, expression] of plan.expressions.entries()) {
+              setPictureProgress(body.progressId, expressionIndex + 1, plan.expressions.length);
               try {
                 const request = await buildIndividualFullBodyExpressionRequest({
                   body,
@@ -2883,7 +2887,8 @@ export async function spritesRoutes(app: FastifyInstance) {
             const cells: Array<{ expression: string; base64: string; opaque?: true }> = [];
             const failedExpressions: Array<{ expression: string; error: string }> = [];
 
-            for (const expression of plan.expressions) {
+            for (const [expressionIndex, expression] of plan.expressions.entries()) {
+              setPictureProgress(body.progressId, expressionIndex + 1, plan.expressions.length);
               try {
                 let expressionPrompt = await singlePortraitSourcePrompt(plan, expression);
                 expressionPrompt = applySpriteBackgroundInstruction(expressionPrompt, {
@@ -3012,6 +3017,8 @@ export async function spritesRoutes(app: FastifyInstance) {
         error: err?.message || "Sprite sheet generation failed",
         ...failedExpressions,
       });
+    } finally {
+      clearPictureProgress(body.progressId);
     }
   });
 

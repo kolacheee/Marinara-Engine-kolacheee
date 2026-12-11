@@ -5,7 +5,7 @@ import { cardGalleryTileSrc } from "../../lib/card-gallery-tile-src";
 import { Images as VersionImagesIcon } from "lucide-react";
 import { ImageGenerateIcon } from "../ui/image-generate-icon";
 import { CardProseSectionHeader, type CardProseSectionHeaderProps } from "../cards/CardProse";
-import { CardImagesTab } from "../cards/CardImagesTab";
+import { CARD_IMAGES_SUBSECTIONS, CardImagesTab } from "../cards/CardImagesTab";
 import { ClassicCardSection } from "../overhaul/ClassicCardSection";
 import { useCardEditorDraft } from "../../hooks/use-card-editor-draft";
 import { useCardEditorSave } from "../../hooks/use-card-editor-save";
@@ -161,11 +161,14 @@ import {
 import { useQueryClient } from "@tanstack/react-query";
 import {
   openSpriteGenerator,
+  requestSpriteGenerator,
   SpriteGeneratorSlot,
   useSpriteGeneratorOpen,
+  useSpriteGeneratorRequest,
   useSpriteLibraryReturn,
   type SpriteGeneratorProps,
 } from "../ui/SpriteGeneratorHost";
+import type { PictureHandoff, PictureKind } from "../../lib/picture-kinds";
 import {
   AvatarGenerationModal,
   type GalleryCreateResult,
@@ -1414,7 +1417,8 @@ export function PersonaEditor() {
   const baselineFormRef = useRef<PersonaFormData | null>(null);
   const [avatarPreview, setAvatarPreview] = useState<string | null>(null);
   const [exportDialogOpen, setExportDialogOpen] = useState(false);
-  const [avatarGeneratorOpen, setAvatarGeneratorOpen] = useState(false);
+  /** The one Create with AI window: the Type it opens on, and what the Sprites tab's page handed back to it. */
+  const [pictureWindow, setPictureWindow] = useState<{ kind: PictureKind; handoff?: PictureHandoff } | null>(null);
   const [avatarEditImage, setAvatarEditImage] = useState<{ ownerId: string; image: EntityEditableImage } | null>(null);
   const prepareAvatarEdit = usePrepareAvatarEdit({ kind: "persona", id: personaId ?? "" });
   const openAvatarEditor = async () => {
@@ -1431,12 +1435,8 @@ export function PersonaEditor() {
     }
   };
 
-  const [characterSheetGeneratorOpen, setCharacterSheetGeneratorOpen] = useState(false);
-  const [galleryCreateOpen, setGalleryCreateOpen] = useState(false);
   const tagGalleryCreation = useTagPersonaGalleryImage(personaId ?? "");
-  const { data: characterSheetSprites } = useCharacterSprites(
-    characterSheetGeneratorOpen || galleryCreateOpen ? personaId : null,
-  );
+  const { data: characterSheetSprites } = useCharacterSprites(pictureWindow ? personaId : null);
   const loadedPersonaIdRef = useRef<string | null>(null);
   /** Authoritative avatar path last reconciled into the editor. */
   const authoritativeAvatarPathRef = useRef<string | null>(null);
@@ -2376,7 +2376,7 @@ export function PersonaEditor() {
               className="ov-chip-btn"
               title={localizeUi("ui.overhaul.generate", { defaultValue: "Generate" })}
               onClick={() => {
-                if (!mutationBusy) setAvatarGeneratorOpen(true);
+                if (!mutationBusy) setPictureWindow({ kind: "avatar" });
               }}
             >
               <ImageGenerateIcon size={12} aria-hidden="true" />
@@ -2450,7 +2450,7 @@ export function PersonaEditor() {
         avatarEditPreparing={prepareAvatarEdit.isPending}
         onOpenGallery={personaId ? () => scrollToSection("gallery") : undefined}
         onGenerateAvatar={() => {
-          if (!mutationBusy) setAvatarGeneratorOpen(true);
+          if (!mutationBusy) setPictureWindow({ kind: "avatar" });
         }}
         imageGenerationAvailable={imageGenerationAvailable}
         avatarUploading={avatarUploading}
@@ -2499,58 +2499,44 @@ export function PersonaEditor() {
           onClose={() => setAvatarEditImage((current) => (current === avatarEditImage ? null : current))}
         />
       )}
+      {/* The one Create with AI window: avatar Generate, the sheet's Create, the gallery's Create with AI and the
+          Sprites tab's Type list open it on their Type. A persona not saved yet can only make its avatar. */}
       <AvatarGenerationModal
-        open={avatarGeneratorOpen}
-        title={localizeUi("ui.personas.personaeditor.generatePersonaAvatar")}
-        entityName={formData.name}
+        open={pictureWindow !== null}
+        title={localizeUi("ui.characters.charactersheet.createWithAi")}
+        initialKind={pictureWindow?.kind}
+        handoff={pictureWindow?.handoff}
+        entityName={formData.name || localizeUi("ui.characters.charactersheet.characterFallback")}
         defaultAppearance={personaImageAppearanceGeneratorSeed(
           formData,
           formData.appearance || formData.description || formData.personality,
         )}
         negativeTags={formData.imageAppearanceEnabled ? formData.imageNegativeTags.trim() : ""}
+        galleryCreate={
+          personaId
+            ? {
+                seeds: galleryCreateSeeds(
+                  personaImageAppearanceGeneratorSeed(
+                    formData,
+                    formData.appearance || formData.description || formData.personality,
+                  ),
+                  formData.scenario,
+                  formData.name,
+                ),
+                onSave: handleGalleryCreation,
+                onExpressions: (handoff) => {
+                  requestSpriteGenerator(`persona:${personaId}`, { handoff, initialSpriteType: "expressions" });
+                  scrollToSection(CARD_IMAGES_SUBSECTIONS.sprites);
+                },
+              }
+            : undefined
+        }
         defaultAvatarUrl={avatarPreview}
         referenceGallery={{ kind: "persona", id: personaId }}
         saveToGallery={personaId ? keepGeneratedInGallery : undefined}
-        onClose={() => setAvatarGeneratorOpen(false)}
+        neutralFullBodyReferenceUrl={characterSheetSprites?.find((sprite) => sprite.expression === "full_neutral")?.url}
+        onClose={() => setPictureWindow(null)}
         onUseAvatar={handleGeneratedAvatar}
-      />
-      <AvatarGenerationModal
-        open={characterSheetGeneratorOpen}
-        mode="character-sheet"
-        title={localizeUi("ui.characters.charactersheet.createTitle")}
-        entityName={formData.name || localizeUi("ui.characters.charactersheet.characterFallback")}
-        defaultAppearance={personaImageAppearanceGeneratorSeed(
-          formData,
-          formData.appearance || formData.description || formData.personality,
-        )}
-        defaultAvatarUrl={avatarPreview}
-        referenceGallery={{ kind: "persona", id: personaId }}
-        saveToGallery={personaId ? keepGeneratedInGallery : undefined}
-        neutralFullBodyReferenceUrl={characterSheetSprites?.find((sprite) => sprite.expression === "full_neutral")?.url}
-        onClose={() => setCharacterSheetGeneratorOpen(false)}
-        onUseAvatar={handleGeneratedCharacterSheet}
-      />
-      <AvatarGenerationModal
-        open={galleryCreateOpen}
-        title={localizeUi("ui.characters.charactersheet.createWithAi")}
-        entityName={formData.name || localizeUi("ui.characters.charactersheet.characterFallback")}
-        galleryCreate={{
-          seeds: galleryCreateSeeds(
-            personaImageAppearanceGeneratorSeed(
-              formData,
-              formData.appearance || formData.description || formData.personality,
-            ),
-            formData.scenario,
-            formData.name,
-          ),
-          onSave: handleGalleryCreation,
-        }}
-        defaultAvatarUrl={avatarPreview}
-        referenceGallery={{ kind: "persona", id: personaId }}
-        saveToGallery={personaId ? keepGeneratedInGallery : undefined}
-        neutralFullBodyReferenceUrl={characterSheetSprites?.find((sprite) => sprite.expression === "full_neutral")?.url}
-        onClose={() => setGalleryCreateOpen(false)}
-        onUseAvatar={handleGeneratedCharacterSheet}
       />
 
       <CardEditor
@@ -2569,7 +2555,7 @@ export function PersonaEditor() {
           <EditorAvatarTileActions
             generationAvailable={imageGenerationAvailable}
             onGenerate={() => {
-              if (!mutationBusy) setAvatarGeneratorOpen(true);
+              if (!mutationBusy) setPictureWindow({ kind: "avatar" });
             }}
           />
         }
@@ -2665,7 +2651,7 @@ export function PersonaEditor() {
                     characterSheetImageId={formData.characterSheetImageId}
                     useAsReference={formData.useCharacterSheetAsReference}
                     updateField={updateField}
-                    onCreateCharacterSheet={() => setGalleryCreateOpen(true)}
+                    onCreateCharacterSheet={() => setPictureWindow({ kind: "character-sheet" })}
                   />
                 }
                 sprites={
@@ -2680,6 +2666,7 @@ export function PersonaEditor() {
                     defaultAvatarUrl={avatarPreview}
                     characterSheetImageId={formData.characterSheetImageId}
                     characterSheetIsReference={formData.useCharacterSheetAsReference}
+                    onPictureType={(kind, handoff) => setPictureWindow({ kind, handoff })}
                     wardrobe={wardrobeJumps.sprites(formData.wardrobe.items)}
                   />
                 }
@@ -2687,7 +2674,7 @@ export function PersonaEditor() {
                   <PersonaGalleryTab
                     personaId={personaId}
                     personaName={formData.name}
-                    onCreateCharacterSheet={() => setGalleryCreateOpen(true)}
+                    onCreateCharacterSheet={() => setPictureWindow({ kind: "character-sheet" })}
                     editorBusy={mutationBusy}
                     galleryAvatarPending={mutationKind === "gallery-avatar"}
                     onSetAvatar={handleSetGalleryAvatar}
@@ -2771,6 +2758,7 @@ function PersonaSpritesTab({
   defaultAvatarUrl,
   characterSheetImageId,
   characterSheetIsReference,
+  onPictureType,
   wardrobe,
 }: {
   personaId: string;
@@ -2779,6 +2767,8 @@ function PersonaSpritesTab({
   defaultAvatarUrl?: string | null;
   characterSheetImageId?: string | null;
   characterSheetIsReference?: boolean;
+  /** The generator page's Type list: another Type opens the Create with AI window with the page's fields. */
+  onPictureType?: SpriteGeneratorProps["onPictureType"];
   /** Wardrobe badges on folders and the wardrobe's "Show folder" request (#10095). */
   wardrobe?: SpriteLibraryWardrobe;
 }) {
@@ -3199,6 +3189,26 @@ function PersonaSpritesTab({
     [displayExpression, personaId, uploadSprite, wandCleanupSprite, localizeUi],
   );
 
+  const spriteGenProps: SpriteGeneratorProps = {
+    entityId: personaId,
+    entityName: personaName,
+    referenceGallery: { kind: "persona", id: personaId },
+    initialSpriteType: category === "full-body" ? "full-body" : "expressions",
+    existingExpressionSprites: portraitExpressionSprites,
+    defaultAppearance: defaultAppearance,
+    defaultAvatarUrl: defaultAvatarUrl,
+    characterSheetUrl: characterSheetUrl,
+    characterSheetIsReference,
+    onPictureType,
+    onSpritesGenerated: () => {
+      queryClient.invalidateQueries({ queryKey: spriteKeys.list(personaId) });
+    },
+  };
+  // Expressions chosen in the Create with AI window open the generator here, with the window's fields.
+  useSpriteGeneratorRequest(spriteGenKey, spriteGenProps, () => {
+    if (category === "clips") setCategory("expressions");
+  });
+
   if (category === "clips") {
     return (
       <div className="space-y-6">
@@ -3214,21 +3224,6 @@ function PersonaSpritesTab({
       </div>
     );
   }
-
-  const spriteGenProps: SpriteGeneratorProps = {
-    entityId: personaId,
-    entityName: personaName,
-    referenceGallery: { kind: "persona", id: personaId },
-    initialSpriteType: category === "full-body" ? "full-body" : "expressions",
-    existingExpressionSprites: portraitExpressionSprites,
-    defaultAppearance: defaultAppearance,
-    defaultAvatarUrl: defaultAvatarUrl,
-    characterSheetUrl: characterSheetUrl,
-    characterSheetIsReference,
-    onSpritesGenerated: () => {
-      queryClient.invalidateQueries({ queryKey: spriteKeys.list(personaId) });
-    },
-  };
 
   if (spriteGenOpen) {
     // The generator is a page of the Sprites tab: it takes the library's place until it is saved or left.

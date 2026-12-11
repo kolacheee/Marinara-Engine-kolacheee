@@ -225,6 +225,7 @@ import {
   loadEntityImageGenerationSources,
 } from "./entity-image-edit.routes.js";
 import { notFound } from "../utils/not-found.js";
+import { clearPictureProgress, getPictureProgress, setPictureProgress } from "../services/image/picture-progress.js";
 import {
   CardFolderConflictError,
   GALLERY_VIDEO_ROOTS,
@@ -673,6 +674,8 @@ type AvatarGenerationBody = {
   styleProfileId?: string | null;
   debugMode?: boolean;
   promptOverrides?: AvatarGenerationPromptOverride[];
+  /** Names this request's progress, read from GET /avatar-generation/progress/:id while it runs (sheets drawn each). */
+  progressId?: string;
   /**
    * NovelAI V4+ per-character captions ({ name, prompt, negativePrompt?, position? }), as the Illustrator sends them:
    * native on a NovelAI connection that takes them (see GET /avatar-generation/prompt-writer), else added to the
@@ -2522,6 +2525,11 @@ export async function charactersRoutes(app: FastifyInstance) {
     };
   });
 
+  /** Which picture of a sheet drawn one sticker at a time is being made; null when nothing runs under that id. */
+  app.get<{ Params: { progressId: string } }>("/avatar-generation/progress/:progressId", async (req) => ({
+    progress: getPictureProgress(req.params.progressId),
+  }));
+
   app.post("/avatar-generation", async (req, reply) => {
     const body = req.body as AvatarGenerationBody;
     const resolved = await resolveAvatarGenerationConnection(app, body);
@@ -2651,7 +2659,8 @@ export async function charactersRoutes(app: FastifyInstance) {
         const pictures: Buffer[] = [];
         let firstPrompt: { prompt: string; negativePrompt: string } | null = null;
         let lastResult: Awaited<ReturnType<typeof generateImage>> | null = null;
-        for (const sticker of stickersDrawnEach) {
+        for (const [stickerIndex, sticker] of stickersDrawnEach.entries()) {
+          setPictureProgress(body.progressId, stickerIndex + 1, stickersDrawnEach.length);
           const stickerPrompt = compileImagePrompt({
             kind: purposeInfo.kind,
             prompt: await buildAvatarGenerationPrompt(
@@ -2717,6 +2726,8 @@ export async function charactersRoutes(app: FastifyInstance) {
         return reply.status(500).send({
           error: err instanceof Error ? err.message : `${purposeInfo.label} generation failed`,
         });
+      } finally {
+        clearPictureProgress(body.progressId);
       }
     }
 

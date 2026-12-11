@@ -121,11 +121,14 @@ import { listEmbeddedCardChanges, readCharacterCardData } from "../../lib/charac
 import { parsePngCharacterCard } from "../../lib/png-parser";
 import {
   openSpriteGenerator,
+  requestSpriteGenerator,
   SpriteGeneratorSlot,
   useSpriteGeneratorOpen,
+  useSpriteGeneratorRequest,
   useSpriteLibraryReturn,
   type SpriteGeneratorProps,
 } from "../ui/SpriteGeneratorHost";
+import type { PictureHandoff, PictureKind } from "../../lib/picture-kinds";
 import {
   AvatarGenerationModal,
   type GalleryCreateResult,
@@ -680,7 +683,8 @@ export function CharacterEditor() {
   const { saving, runSave, pendingSave } = useCardEditorSave(characterId);
   const [avatarUploading, setAvatarUploading] = useState(false);
   const [exportDialogOpen, setExportDialogOpen] = useState(false);
-  const [avatarGeneratorOpen, setAvatarGeneratorOpen] = useState(false);
+  /** The one Create with AI window: the Type it opens on, and what the Sprites tab's page handed back to it. */
+  const [pictureWindow, setPictureWindow] = useState<{ kind: PictureKind; handoff?: PictureHandoff } | null>(null);
   const [avatarEditImage, setAvatarEditImage] = useState<{ ownerId: string; image: EntityEditableImage } | null>(null);
   const avatarEditSessionRef = useRef(0);
   useLayoutEffect(() => {
@@ -704,12 +708,8 @@ export function CharacterEditor() {
     }
   };
 
-  const [characterSheetGeneratorOpen, setCharacterSheetGeneratorOpen] = useState(false);
-  const [galleryCreateOpen, setGalleryCreateOpen] = useState(false);
   const tagGalleryCreation = useTagCharacterGalleryImage(characterId ?? "");
-  const { data: characterSheetSprites } = useCharacterSprites(
-    characterSheetGeneratorOpen || galleryCreateOpen ? characterId : null,
-  );
+  const { data: characterSheetSprites } = useCharacterSprites(pictureWindow ? characterId : null);
   const [newTag, setNewTag] = useState("");
   const overhaulActive = useOverhaulLook();
   const overhaulMobile = useOverhaulMobile();
@@ -1918,7 +1918,7 @@ export function CharacterEditor() {
               type="button"
               className="ov-chip-btn"
               title={localizeUi("ui.overhaul.generate", { defaultValue: "Generate" })}
-              onClick={() => setAvatarGeneratorOpen(true)}
+              onClick={() => setPictureWindow({ kind: "avatar" })}
             >
               <ImageGenerateIcon size={12} aria-hidden="true" />
               {localizeUi("ui.overhaul.generate", { defaultValue: "Generate" })}
@@ -1992,7 +1992,7 @@ export function CharacterEditor() {
         onEditAvatar={avatarPreview && characterId ? () => void openAvatarEditor() : undefined}
         avatarEditPreparing={prepareAvatarEdit.isPending}
         onOpenGallery={characterId ? () => scrollToSection("gallery") : undefined}
-        onGenerateAvatar={() => setAvatarGeneratorOpen(true)}
+        onGenerateAvatar={() => setPictureWindow({ kind: "avatar" })}
         imageGenerationAvailable={imageGenerationAvailable}
         avatarUploading={avatarUploading}
         onRemoveAvatar={handleAvatarRemove}
@@ -2051,62 +2051,48 @@ export function CharacterEditor() {
             onClose={() => setAvatarEditImage((current) => (current === avatarEditImage ? null : current))}
           />
         )}
+        {/* The one Create with AI window: avatar Generate, the sheet's Create, the gallery's Create with AI and
+            the Sprites tab's Type list open it on their Type. A card not saved yet can only make its avatar. */}
         <AvatarGenerationModal
-          open={avatarGeneratorOpen}
-          title={localizeUi("ui.characters.charactereditor.generateCharacterAvatar")}
-          entityName={formData.name}
+          open={pictureWindow !== null}
+          title={localizeUi("ui.characters.charactersheet.createWithAi")}
+          initialKind={pictureWindow?.kind}
+          handoff={pictureWindow?.handoff}
+          entityName={formData.name || localizeUi("ui.characters.charactersheet.characterFallback")}
           defaultAppearance={imageAppearanceGeneratorSeed(
             formData.extensions,
             (formData.extensions.appearance as string | undefined) || formData.description || formData.personality,
           )}
           negativeTags={imageNegativeTagsGeneratorSeed(formData.extensions)}
+          galleryCreate={
+            characterId
+              ? {
+                  seeds: galleryCreateSeeds(
+                    imageAppearanceGeneratorSeed(
+                      formData.extensions,
+                      (formData.extensions.appearance as string | undefined) ||
+                        formData.description ||
+                        formData.personality,
+                    ),
+                    formData.scenario,
+                    formData.name,
+                  ),
+                  onSave: handleGalleryCreation,
+                  onExpressions: (handoff) => {
+                    requestSpriteGenerator(`character:${characterId}`, { handoff, initialSpriteType: "expressions" });
+                    scrollToSection(CARD_IMAGES_SUBSECTIONS.sprites);
+                  },
+                }
+              : undefined
+          }
           defaultAvatarUrl={avatarPreview}
           referenceGallery={{ kind: "character", id: characterId }}
           saveToGallery={characterId ? keepGeneratedInGallery : undefined}
-          onClose={() => setAvatarGeneratorOpen(false)}
+          neutralFullBodyReferenceUrl={
+            characterSheetSprites?.find((sprite) => sprite.expression === "full_neutral")?.url
+          }
+          onClose={() => setPictureWindow(null)}
           onUseAvatar={handleGeneratedAvatar}
-        />
-        <AvatarGenerationModal
-          open={characterSheetGeneratorOpen}
-          mode="character-sheet"
-          title={localizeUi("ui.characters.charactersheet.createTitle")}
-          entityName={formData.name || localizeUi("ui.characters.charactersheet.characterFallback")}
-          defaultAppearance={imageAppearanceGeneratorSeed(
-            formData.extensions,
-            (formData.extensions.appearance as string | undefined) || formData.description || formData.personality,
-          )}
-          defaultAvatarUrl={avatarPreview}
-          referenceGallery={{ kind: "character", id: characterId }}
-          saveToGallery={characterId ? keepGeneratedInGallery : undefined}
-          neutralFullBodyReferenceUrl={
-            characterSheetSprites?.find((sprite) => sprite.expression === "full_neutral")?.url
-          }
-          onClose={() => setCharacterSheetGeneratorOpen(false)}
-          onUseAvatar={handleGeneratedCharacterSheet}
-        />
-        <AvatarGenerationModal
-          open={galleryCreateOpen}
-          title={localizeUi("ui.characters.charactersheet.createWithAi")}
-          entityName={formData.name || localizeUi("ui.characters.charactersheet.characterFallback")}
-          galleryCreate={{
-            seeds: galleryCreateSeeds(
-              imageAppearanceGeneratorSeed(
-                formData.extensions,
-                (formData.extensions.appearance as string | undefined) || formData.description || formData.personality,
-              ),
-              formData.scenario,
-              formData.name,
-            ),
-            onSave: handleGalleryCreation,
-          }}
-          defaultAvatarUrl={avatarPreview}
-          referenceGallery={{ kind: "character", id: characterId }}
-          saveToGallery={characterId ? keepGeneratedInGallery : undefined}
-          neutralFullBodyReferenceUrl={
-            characterSheetSprites?.find((sprite) => sprite.expression === "full_neutral")?.url
-          }
-          onClose={() => setGalleryCreateOpen(false)}
-          onUseAvatar={handleGeneratedCharacterSheet}
         />
 
         <CardEditor
@@ -2123,7 +2109,7 @@ export function CharacterEditor() {
           avatarActions={
             <EditorAvatarTileActions
               generationAvailable={imageGenerationAvailable}
-              onGenerate={() => setAvatarGeneratorOpen(true)}
+              onGenerate={() => setPictureWindow({ kind: "avatar" })}
             />
           }
           fileInputRef={fileInputRef}
@@ -2255,7 +2241,7 @@ export function CharacterEditor() {
                       useAsReference={formData.extensions.useCharacterSheetAsReference === true}
                       onChange={updateCharacterSheet}
                       saving={saving || updateSheet.isPending}
-                      onCreateCharacterSheet={() => setGalleryCreateOpen(true)}
+                      onCreateCharacterSheet={() => setPictureWindow({ kind: "character-sheet" })}
                     />
                   }
                   instructions={
@@ -2283,6 +2269,7 @@ export function CharacterEditor() {
                           : null
                       }
                       characterSheetIsReference={formData.extensions.useCharacterSheetAsReference === true}
+                      onPictureType={(kind, handoff) => setPictureWindow({ kind, handoff })}
                       wardrobe={wardrobeJumps.sprites(normalizeWardrobeItems(formData.extensions.wardrobe))}
                     />
                   }
@@ -2290,7 +2277,7 @@ export function CharacterEditor() {
                     <CharacterGalleryTab
                       characterId={characterId}
                       characterName={formData.name}
-                      onCreateCharacterSheet={() => setGalleryCreateOpen(true)}
+                      onCreateCharacterSheet={() => setPictureWindow({ kind: "character-sheet" })}
                     />
                   }
                 />
@@ -6450,6 +6437,7 @@ function SpritesTab({
   defaultAvatarUrl,
   characterSheetImageId,
   characterSheetIsReference,
+  onPictureType,
   wardrobe,
 }: {
   characterId: string;
@@ -6458,6 +6446,8 @@ function SpritesTab({
   defaultAvatarUrl?: string | null;
   characterSheetImageId?: string | null;
   characterSheetIsReference?: boolean;
+  /** The generator page's Type list: another Type opens the Create with AI window with the page's fields. */
+  onPictureType?: SpriteGeneratorProps["onPictureType"];
   /** Wardrobe badges on folders and the wardrobe's "Show folder" request (#10095). */
   wardrobe?: SpriteLibraryWardrobe;
 }) {
@@ -6947,6 +6937,26 @@ function SpritesTab({
     [characterId, displayExpression, uploadSprite, wandCleanupSprite, localizeUi],
   );
 
+  const spriteGenProps: SpriteGeneratorProps = {
+    entityId: characterId,
+    entityName: characterName,
+    referenceGallery: { kind: "character", id: characterId },
+    initialSpriteType: category === "full-body" ? "full-body" : "expressions",
+    existingExpressionSprites: portraitExpressionSprites,
+    defaultAppearance: defaultAppearance,
+    defaultAvatarUrl: defaultAvatarUrl,
+    characterSheetUrl: characterSheetUrl,
+    characterSheetIsReference,
+    onPictureType,
+    onSpritesGenerated: () => {
+      queryClient.invalidateQueries({ queryKey: spriteKeys.list(characterId) });
+    },
+  };
+  // Expressions chosen in the Create with AI window open the generator here, with the window's fields.
+  useSpriteGeneratorRequest(spriteGenKey, spriteGenProps, () => {
+    if (category === "clips") setCategory("expressions");
+  });
+
   if (category === "clips") {
     return (
       <div className="space-y-6">
@@ -6962,21 +6972,6 @@ function SpritesTab({
       </div>
     );
   }
-
-  const spriteGenProps: SpriteGeneratorProps = {
-    entityId: characterId,
-    entityName: characterName,
-    referenceGallery: { kind: "character", id: characterId },
-    initialSpriteType: category === "full-body" ? "full-body" : "expressions",
-    existingExpressionSprites: portraitExpressionSprites,
-    defaultAppearance: defaultAppearance,
-    defaultAvatarUrl: defaultAvatarUrl,
-    characterSheetUrl: characterSheetUrl,
-    characterSheetIsReference,
-    onSpritesGenerated: () => {
-      queryClient.invalidateQueries({ queryKey: spriteKeys.list(characterId) });
-    },
-  };
 
   if (spriteGenOpen) {
     // The generator is a page of the Sprites tab: it takes the library's place until it is saved or left.

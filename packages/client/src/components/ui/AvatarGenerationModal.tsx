@@ -47,18 +47,22 @@ import { GallerySheetCells, useGallerySheetCells, type GallerySheetCut } from ".
 import type { GalleryImageUploadMetadata } from "../../lib/gallery-image-upload";
 import { rowUsesMediaSource } from "../../lib/media-source";
 import { GenerationStylePicker, useGenerationStyle } from "../image-settings/GenerationStylePicker";
+import {
+  newPictureProgressId,
+  offeredPictureKinds,
+  PICTURE_KIND_JOB_KEY,
+  PICTURE_KIND_LABEL_KEY,
+  readRememberedPictureConnection,
+  rememberPictureConnection,
+  type PictureHandoff,
+  type PictureKind,
+} from "../../lib/picture-kinds";
+import { pollPictureProgress } from "../../lib/picture-progress";
 
 const NO_KEYS: ReadonlySet<string> = new Set();
 
-/** What the gallery's "Create with AI" can make. Sticker and emoji sheets save one picture per cell. */
+/** What the gallery's "Create with AI" saves itself. Sticker and emoji sheets save one picture per cell. */
 export type GalleryCreateKind = "character-sheet" | "background" | "sticker-sheet" | "emoji-sheet";
-
-export const GALLERY_CREATE_KINDS: readonly GalleryCreateKind[] = [
-  "character-sheet",
-  "background",
-  "sticker-sheet",
-  "emoji-sheet",
-];
 
 /** `sourceImageId`: the picture is already in the gallery (saved when it was made), so saving only labels it. */
 export type GeneratedImageMetadata = GalleryImageUploadMetadata & { sourceImageId?: string };
@@ -69,10 +73,16 @@ export type GalleryCreateResult = GeneratedImageMetadata &
     | { kind: "sticker-sheet" | "emoji-sheet"; items: GallerySheetCut[] }
   );
 
-/** Gallery "Create with AI": a type picker, each type with its own starting prompt, and one save for all. */
+/**
+ * A character's or persona's "Create with AI": the Type picker of every card picture, each Type with its own starting
+ * prompt (the look when none is given). An avatar saves through `onUseAvatar`, Expressions go on in the Sprites tab
+ * through `onExpressions`, and the gallery's Types through `onSave`.
+ */
 export type GalleryCreateOptions = {
-  seeds: Record<GalleryCreateKind, string>;
+  seeds: Partial<Record<PictureKind, string>>;
   onSave: (result: GalleryCreateResult) => Promise<void>;
+  /** Hands the window's connection, prompt and pictures to the Sprites tab's page; without it there is no Expressions. */
+  onExpressions?: (handoff: PictureHandoff) => void;
 };
 
 const DEFAULT_STICKER_NAMES = "happy, laughing, sad, angry, surprised, love, thinking, sleepy, thumbs up";
@@ -89,20 +99,17 @@ function defaultSheetNames(kind: "sticker-sheet" | "emoji-sheet", drawnEach: boo
   return drawnEach ? NOVELAI_STICKER_NAMES : DEFAULT_STICKER_NAMES;
 }
 
-const GALLERY_KIND_LABEL_KEY: Record<GalleryCreateKind, string> = {
-  "character-sheet": "ui.ui.avatargenerationmodal.kindCharacterSheet",
-  background: "ui.ui.avatargenerationmodal.kindBackground",
-  "sticker-sheet": "ui.ui.avatargenerationmodal.kindStickerSheet",
-  "emoji-sheet": "ui.ui.avatargenerationmodal.kindEmojiSheet",
-};
-
 type AvatarGenerationModalProps = {
   open: boolean;
   title: string;
   /** "outfit": a wardrobe item's picture (#10462), framed head to feet and added to the item's pictures. */
   mode?: "avatar" | "outfit" | "character-sheet" | "cover";
-  /** Offer the gallery's types (character sheet, background, stickers, emoji); `mode` is then ignored. */
+  /** Offer every Type of a card picture; `mode` is then ignored and `initialKind` is the Type it opens on. */
   galleryCreate?: GalleryCreateOptions;
+  /** The Type the window opens on when it offers them all (avatar Generate opens on Avatar, the sheet on its sheet). */
+  initialKind?: PictureKind;
+  /** Brought over from the Sprites tab's page when its Type was changed: the connection, look and pictures. */
+  handoff?: PictureHandoff | null;
   entityName: string;
   defaultAppearance?: string;
   /** The draft's negative image tags (only when its image appearance is on); sent for an avatar, no field shown. */
@@ -141,26 +148,6 @@ function isDefaultImageConnection(connection: ImageConnectionOption): boolean {
   return connection.defaultForAgents === true || connection.defaultForAgents === "true";
 }
 
-/** The connection last picked for each kind of picture, so the next one starts there instead of the default. */
-const lastConnectionKey = (kind: string) => `image-generator-connection:${kind}`;
-
-function readLastConnection(kind: string): string | null {
-  try {
-    return localStorage.getItem(lastConnectionKey(kind));
-  } catch {
-    return null;
-  }
-}
-
-function writeLastConnection(kind: string, connectionId: string | null) {
-  try {
-    if (connectionId) localStorage.setItem(lastConnectionKey(kind), connectionId);
-    else localStorage.removeItem(lastConnectionKey(kind));
-  } catch {
-    /* storage unavailable */
-  }
-}
-
 /** Larger uploads are refused: they would make the request heavy for every model. */
 const MAX_REFERENCE_UPLOAD_BYTES = 20 * 1024 * 1024;
 
@@ -169,6 +156,8 @@ export function AvatarGenerationModal({
   title,
   mode: fixedMode = "avatar",
   galleryCreate,
+  initialKind,
+  handoff,
   entityName,
   defaultAppearance,
   negativeTags,
@@ -188,10 +177,11 @@ export function AvatarGenerationModal({
   const imageCharacterSheetHeight = useUIStore((s) => s.imageCharacterSheetHeight);
   const imageBackgroundWidth = useUIStore((s) => s.imageBackgroundWidth);
   const imageBackgroundHeight = useUIStore((s) => s.imageBackgroundHeight);
-  const [galleryKind, setGalleryKind] = useState<GalleryCreateKind>("character-sheet");
+  const openingKind: PictureKind = initialKind ?? "character-sheet";
+  const [galleryKind, setGalleryKind] = useState<PictureKind>(openingKind);
   const mode = galleryCreate ? galleryKind : fixedMode;
   /** Each type keeps its own prompt draft while the dialog is open, so switching back loses nothing. */
-  const galleryDraftsRef = useRef<Partial<Record<GalleryCreateKind, string>>>({});
+  const galleryDraftsRef = useRef<Partial<Record<PictureKind, string>>>({});
   /** The names typed for each kind of sheet; null until edited, so the default follows the chosen connection. */
   const [stickerNames, setStickerNames] = useState<Record<"sticker-sheet" | "emoji-sheet", string | null>>({
     "sticker-sheet": null,
@@ -228,6 +218,8 @@ export function AvatarGenerationModal({
   /** The gallery picture the current result was kept as; none means closing would lose it. */
   const [savedImageId, setSavedImageId] = useState<string | null>(null);
   const [generating, setGenerating] = useState(false);
+  /** A sheet drawn one sticker at a time says which it is on, as the sprite generator does ("picture 2 of 4"). */
+  const [progress, setProgress] = useState<{ current: number; total: number } | null>(null);
   /** The running request, so Stop can end it (as the sprite generator's Stop generating does). */
   const generationControllerRef = useRef<AbortController | null>(null);
   const [saving, setSaving] = useState(false);
@@ -247,9 +239,10 @@ export function AvatarGenerationModal({
   const defaultImageConnectionId = imageConnections.find(isDefaultImageConnection)?.id ?? null;
   const rememberedConnectionId = useMemo(() => {
     if (!open) return null;
-    const id = readLastConnection(mode);
+    // A Type changed on the Sprites tab's page keeps the connection picked there.
+    const id = handoff?.connectionId ?? readRememberedPictureConnection(mode);
     return imageConnections.some((connection) => connection.id === id) ? id : null;
-  }, [imageConnections, mode, open]);
+  }, [handoff, imageConnections, mode, open]);
   const effectiveConnectionId =
     connectionId ?? rememberedConnectionId ?? defaultImageConnectionId ?? imageConnections[0]?.id ?? null;
   const isCharacterSheet = mode === "character-sheet";
@@ -257,6 +250,13 @@ export function AvatarGenerationModal({
   const isOutfit = mode === "outfit";
   const isBackground = mode === "background";
   const isStickerSheet = mode === "sticker-sheet" || mode === "emoji-sheet";
+  /** Expressions are made on the Sprites tab's page: this Type only carries the fields over to it. */
+  const isExpressions = mode === "expressions";
+  const offeredKinds = offeredPictureKinds({
+    cardKinds: !!galleryCreate,
+    canHandOffExpressions: !!galleryCreate?.onExpressions,
+    fixedKind: fixedMode,
+  });
   const isWide = isCharacterSheet || isBackground;
   const sheetDrawnEach = useMemo(() => {
     const connection = imageConnections.find((row) => row.id === effectiveConnectionId);
@@ -438,15 +438,26 @@ export function AvatarGenerationModal({
   };
   const hasFiles = (event: React.DragEvent) => Array.from(event.dataTransfer.types).includes("Files");
 
+  /** A Type's starting prompt: its own seed, else the look (an avatar, Expressions). */
+  const kindSeed = useCallback(
+    (kind: PictureKind) => galleryCreate?.seeds[kind] ?? defaultAppearance ?? "",
+    [defaultAppearance, galleryCreate],
+  );
+
   useEffect(() => {
     if (!open) return;
     galleryDraftsRef.current = {};
     setStickerNames({ "sticker-sheet": null, "emoji-sheet": null });
-    setGalleryKind("character-sheet");
+    setGalleryKind(openingKind);
     sheetCells.reset();
-    setAppearance(galleryCreate ? galleryCreate.seeds["character-sheet"] : (defaultAppearance ?? ""));
-    setReferences(startingReferences(galleryCreate ? "character-sheet" : fixedMode));
-    referencesTouchedRef.current = false;
+    const startKind = galleryCreate ? openingKind : fixedMode;
+    // Brought back from the Sprites tab: its look and pictures (its connection is in effectiveConnectionId).
+    setAppearance(
+      (startKind !== "background" && handoff?.appearance?.trim()) ||
+        (galleryCreate ? kindSeed(startKind) : (defaultAppearance ?? "")),
+    );
+    setReferences(handoff?.references?.length ? handoff.references : startingReferences(startKind));
+    referencesTouchedRef.current = !!handoff?.references?.length;
     setChooserOpen(false);
     setShowResult(false);
     setChooserSelection([]);
@@ -462,16 +473,16 @@ export function AvatarGenerationModal({
     setFullPrompt(null);
     // Seeds are read when the dialog opens; edits made since stay until it closes.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [defaultAppearance, defaultAvatarUrl, open]);
+  }, [defaultAppearance, defaultAvatarUrl, open, openingKind, handoff]);
 
   const switchGalleryKind = useCallback(
-    (next: GalleryCreateKind) => {
+    (next: PictureKind) => {
       if (!galleryCreate || next === galleryKind) return;
       galleryDraftsRef.current[galleryKind] = appearance;
       setGalleryKind(next);
-      setConnectionId(null);
+      // The connection stays: a Type is what is drawn, not who draws it (switching to Background used to reset it).
       if (!referencesTouchedRef.current) setReferences(startingReferences(next));
-      setAppearance(galleryDraftsRef.current[next] ?? galleryCreate.seeds[next] ?? "");
+      setAppearance(galleryDraftsRef.current[next] ?? kindSeed(next));
       setGeneratedAvatar(null);
       setGeneratedPrompt("");
       setShowFullView(false);
@@ -480,7 +491,7 @@ export function AvatarGenerationModal({
       setFullPrompt(null);
       sheetCells.reset();
     },
-    [appearance, galleryCreate, galleryKind, sheetCells.reset, startingReferences],
+    [appearance, galleryCreate, galleryKind, kindSeed, sheetCells.reset, startingReferences],
   );
 
   useEffect(() => {
@@ -515,7 +526,7 @@ export function AvatarGenerationModal({
   const buildPayload = (
     referenceImages?: string[],
     promptOverrides?: ImagePromptOverride[],
-    options: { forPreview?: boolean } = {},
+    options: { forPreview?: boolean; progressId?: string } = {},
   ) => ({
     connectionId: effectiveConnectionId,
     purpose: mode,
@@ -530,6 +541,7 @@ export function AvatarGenerationModal({
     // An item's picture takes only the likeness from the avatar, not its clothes (NovelAI V5 reference outfit).
     ...(isOutfit ? { preferReferenceOutfit: false } : {}),
     stickers: isStickerSheet ? sheetNames : undefined,
+    progressId: options.progressId,
     width: canvasWidth,
     height: canvasHeight,
     styleProfileId: generationStyle.style.sentId,
@@ -561,8 +573,15 @@ export function AvatarGenerationModal({
     }
   };
 
+  /** Expressions: the fields go to the Sprites tab's page, where the faces are picked, cut and named. */
+  const handleExpressions = () => {
+    if (!galleryCreate?.onExpressions || busy) return;
+    galleryCreate.onExpressions({ connectionId: effectiveConnectionId, appearance, references });
+    onClose();
+  };
+
   const handleGenerate = async () => {
-    if (!effectiveConnectionId || generating) return;
+    if (!effectiveConnectionId || generating || isExpressions) return;
     if (fullPrompt ? !fullPrompt.prompt.trim() : !appearance.trim()) return;
     if (isStickerSheet && sheetNames.length === 0) return;
     setGenerating(true);
@@ -601,11 +620,19 @@ export function AvatarGenerationModal({
         }
       }
 
-      const result = await api.post<AvatarGenerationResponse>(
-        "/characters/avatar-generation",
-        buildPayload(referenceImages, promptOverrides),
-        { signal: controller.signal },
-      );
+      // Only a sheet is drawn in several pictures; the line appears once the server says it is on one.
+      const progressId = isStickerSheet ? newPictureProgressId() : undefined;
+      const stopProgress = progressId ? pollPictureProgress(progressId, setProgress) : undefined;
+      let result: AvatarGenerationResponse;
+      try {
+        result = await api.post<AvatarGenerationResponse>(
+          "/characters/avatar-generation",
+          buildPayload(referenceImages, promptOverrides, { progressId }),
+          { signal: controller.signal },
+        );
+      } finally {
+        stopProgress?.();
+      }
       setGeneratedAvatar(result.image);
       setGeneratedPrompt(result.prompt);
       setShowResult(true);
@@ -631,7 +658,7 @@ export function AvatarGenerationModal({
                 ? "ui.ui.avatargenerationmodal.coverGenerationFailed"
                 : isCharacterSheet
                   ? "ui.ui.avatargenerationmodal.characterSheetGenerationFailed"
-                  : galleryCreate
+                  : galleryCreate && mode !== "avatar"
                     ? "ui.ui.avatargenerationmodal.galleryGenerationFailed"
                     : "ui.ui.avatargenerationmodal.avatarGenerationFailed",
             ),
@@ -640,6 +667,7 @@ export function AvatarGenerationModal({
       if (generationControllerRef.current === controller) generationControllerRef.current = null;
       setReviewSubmitting(false);
       setGenerating(false);
+      setProgress(null);
     }
   };
 
@@ -647,7 +675,7 @@ export function AvatarGenerationModal({
     if (!generatedAvatar || saving) return;
     setSaving(true);
     try {
-      if (galleryCreate) {
+      if (galleryCreate && mode !== "avatar") {
         if (mode === "sticker-sheet" || mode === "emoji-sheet") {
           await galleryCreate.onSave({ ...generatedMetadata, kind: mode, items: sheetCells.selectedItems });
         } else {
@@ -671,7 +699,7 @@ export function AvatarGenerationModal({
                 ? "ui.ui.avatargenerationmodal.failedToSaveGeneratedCover"
                 : isCharacterSheet
                   ? "ui.ui.avatargenerationmodal.failedToSaveGeneratedCharacterSheet"
-                  : galleryCreate
+                  : galleryCreate && mode !== "avatar"
                     ? "ui.ui.avatargenerationmodal.failedToSaveGalleryImages"
                     : "ui.ui.avatargenerationmodal.failedToSaveGeneratedAvatar",
             ),
@@ -699,7 +727,7 @@ export function AvatarGenerationModal({
   // The preview shows the fresh result, or, for an avatar or cover the result replaces, the current picture until
   // one exists; either can be opened large. Sheets, backgrounds and stickers stay empty until something is made
   // (the avatar is not a character sheet).
-  const showsCurrentPicture = !galleryCreate && (mode === "avatar" || isCover);
+  const showsCurrentPicture = mode === "avatar" || isCover;
   const previewSrc = generatedAvatar ?? (showsCurrentPicture ? defaultAvatarUrl : null) ?? null;
   const previewAlt = localizeUi(
     generatedAvatar
@@ -845,23 +873,36 @@ export function AvatarGenerationModal({
                   {saveLabel}
                 </button>
               )}
-              <button
-                type="button"
-                onClick={handleGenerate}
-                disabled={
-                  !effectiveConnectionId ||
-                  (fullPrompt ? !fullPrompt.prompt.trim() : !appearance.trim()) ||
-                  (isStickerSheet && sheetNames.length === 0) ||
-                  generating ||
-                  saving
-                }
-                className={generatedAvatar ? SHEET_BUTTON_SECONDARY : SHEET_BUTTON_PRIMARY}
-              >
-                {generating ? <Spinner size="sm" /> : <ImageGenerateIcon size="0.875rem" />}
-                {generatedAvatar
-                  ? localizeUi("ui.agents.secretplotpanel.regenerate")
-                  : localizeUi("ui.characters.characterclipcard.generate")}
-              </button>
+              {isExpressions ? (
+                <button
+                  type="button"
+                  onClick={handleExpressions}
+                  disabled={busy}
+                  data-avatar-generation-expressions=""
+                  className={SHEET_BUTTON_PRIMARY}
+                >
+                  <ImageGenerateIcon size="0.875rem" />
+                  {localizeUi("ui.ui.avatargenerationmodal.chooseFaces")}
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={handleGenerate}
+                  disabled={
+                    !effectiveConnectionId ||
+                    (fullPrompt ? !fullPrompt.prompt.trim() : !appearance.trim()) ||
+                    (isStickerSheet && sheetNames.length === 0) ||
+                    generating ||
+                    saving
+                  }
+                  className={generatedAvatar ? SHEET_BUTTON_SECONDARY : SHEET_BUTTON_PRIMARY}
+                >
+                  {generating ? <Spinner size="sm" /> : <ImageGenerateIcon size="0.875rem" />}
+                  {generatedAvatar
+                    ? localizeUi("ui.agents.secretplotpanel.regenerate")
+                    : localizeUi("ui.characters.characterclipcard.generate")}
+                </button>
+              )}
               <button
                 type="button"
                 onClick={() => void requestClose()}
@@ -923,33 +964,33 @@ export function AvatarGenerationModal({
           <div hidden={chooserOpen && !picturesAlwaysShown} className="space-y-4">
             <div className="grid grid-cols-[minmax(0,1fr)] gap-4 sm:grid-cols-[minmax(0,1fr)_13rem] lg:grid-cols-[minmax(0,1fr)_21rem]">
               <div className="space-y-4">
-                {galleryCreate && (
-                  <label className="block space-y-1.5">
-                    <span className="block text-xs font-medium text-[var(--foreground)]">
-                      {localizeUi("ui.ui.avatargenerationmodal.createType")}
-                    </span>
-                    <span className="relative block">
-                      <select
-                        value={galleryKind}
-                        onChange={(event) => switchGalleryKind(event.target.value as GalleryCreateKind)}
-                        disabled={generating || saving}
-                        data-gallery-create-kind=""
-                        className="mari-chrome-field h-9 w-full appearance-none rounded-lg py-0 pl-3 pr-8 text-xs max-sm:min-h-11 max-sm:text-[13px] touch:min-h-11"
-                      >
-                        {GALLERY_CREATE_KINDS.map((kind) => (
-                          <option key={kind} value={kind}>
-                            {localizeUi(GALLERY_KIND_LABEL_KEY[kind])}
-                          </option>
-                        ))}
-                      </select>
-                      <ChevronDown
-                        size="0.875rem"
-                        aria-hidden="true"
-                        className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-[var(--muted-foreground)]"
-                      />
-                    </span>
-                  </label>
-                )}
+                {/* Every opening shows its Type, one list for every card picture; an item's outfit or a book's
+                    cover is the only Type its owner can take, so its list holds that one. */}
+                <label className="block space-y-1.5">
+                  <span className="block text-xs font-medium text-[var(--foreground)]">
+                    {localizeUi("ui.ui.avatargenerationmodal.createType")}
+                  </span>
+                  <span className="relative block">
+                    <select
+                      value={mode}
+                      onChange={(event) => switchGalleryKind(event.target.value as PictureKind)}
+                      disabled={generating || saving || offeredKinds.length < 2}
+                      data-gallery-create-kind=""
+                      className="mari-chrome-field h-9 w-full appearance-none rounded-lg py-0 pl-3 pr-8 text-xs max-sm:min-h-11 max-sm:text-[13px] touch:min-h-11"
+                    >
+                      {offeredKinds.map((kind) => (
+                        <option key={kind} value={kind}>
+                          {localizeUi(PICTURE_KIND_LABEL_KEY[kind])}
+                        </option>
+                      ))}
+                    </select>
+                    <ChevronDown
+                      size="0.875rem"
+                      aria-hidden="true"
+                      className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-[var(--muted-foreground)]"
+                    />
+                  </span>
+                </label>
                 <label className="block space-y-1.5">
                   <span className="block text-xs font-medium text-[var(--foreground)]">
                     {localizeUi("ui.agents.agenteditor.imageGenerationConnection")}
@@ -958,12 +999,12 @@ export function AvatarGenerationModal({
                     <NeedsModelChip kind="image" className="flex" />
                   ) : (
                     <ConnectionSelect
-                      job={localizeUi("connections.picker.job.avatarImages")}
+                      job={localizeUi(PICTURE_KIND_JOB_KEY[mode])}
                       kind="image"
                       value={effectiveConnectionId}
                       onChange={(id) => {
                         setConnectionId(id);
-                        writeLastConnection(mode, id);
+                        rememberPictureConnection(id);
                       }}
                       className="rounded-lg px-3 py-2 text-xs max-sm:min-h-11 max-sm:text-[13px]"
                     />
@@ -990,9 +1031,11 @@ export function AvatarGenerationModal({
                               ? "ui.ui.avatargenerationmodal.stickerSheetPrompt"
                               : mode === "emoji-sheet"
                                 ? "ui.ui.avatargenerationmodal.emojiSheetPrompt"
-                                : isOutfit
-                                  ? "ui.ui.avatargenerationmodal.outfitPrompt"
-                                  : "ui.ui.avatargenerationmodal.avatarPrompt",
+                                : isExpressions
+                                  ? "ui.ui.avatargenerationmodal.expressionsPrompt"
+                                  : isOutfit
+                                    ? "ui.ui.avatargenerationmodal.outfitPrompt"
+                                    : "ui.ui.avatargenerationmodal.avatarPrompt",
                     )}
                   </span>
                   <textarea
@@ -1042,7 +1085,14 @@ export function AvatarGenerationModal({
                   </label>
                 )}
 
-                {fullPrompt ? (
+                {isExpressions ? (
+                  <p
+                    data-avatar-generation-expressions-note=""
+                    className="text-[0.6875rem] leading-relaxed text-[var(--muted-foreground)] max-sm:text-[13px]"
+                  >
+                    {localizeUi("ui.ui.avatargenerationmodal.expressionsNote")}
+                  </p>
+                ) : fullPrompt ? (
                   <div className="space-y-1.5" data-avatar-generation-full-prompt="">
                     <div className="flex items-center gap-1">
                       <label
@@ -1112,7 +1162,7 @@ export function AvatarGenerationModal({
 
               {picturesAlwaysShown && !(showResult && (generatedAvatar || generating)) ? (
                 referenceChooser
-              ) : (
+              ) : isExpressions ? null : (
                 <div className="flex flex-col gap-3">
                   {picturesAlwaysShown && (
                     <div className="flex items-center justify-between gap-2">
@@ -1152,6 +1202,14 @@ export function AvatarGenerationModal({
                         )}
                       >
                         <Spinner size="lg" className="text-[var(--primary)]" />
+                        {progress && (
+                          <p
+                            data-avatar-generation-progress=""
+                            className="text-xs font-medium tabular-nums text-[var(--primary)] max-sm:text-[13px]"
+                          >
+                            {localizeUi("ui.spriteGeneration.batch.progress", progress)}
+                          </p>
+                        )}
                         <p className="text-[0.6875rem] text-[var(--muted-foreground)] max-sm:text-[13px]">
                           {localizeUi("ui.ui.spritegenerationmodal.thisMayTake3060SecondsDependingOnThe")}
                         </p>
@@ -1220,28 +1278,30 @@ export function AvatarGenerationModal({
               )}
             </div>
 
-            <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-              <span className="text-[0.625rem] max-sm:text-[13px] text-[var(--muted-foreground)]">
-                {canvasWidth}
-                {localizeUi("ui.panels.imagedimensionrow.x")}
-                {canvasHeight}{" "}
-                {localizeUi(
-                  isCover
-                    ? "ui.ui.avatargenerationmodal.coverCanvas"
-                    : isCharacterSheet
-                      ? "ui.ui.avatargenerationmodal.characterSheetCanvas"
-                      : isBackground
-                        ? "ui.ui.avatargenerationmodal.backgroundCanvas"
-                        : isStickerSheet
-                          ? "ui.ui.avatargenerationmodal.stickerSheetCanvas"
-                          : canvasWidth === canvasHeight
-                            ? "ui.ui.avatargenerationmodal.squareCanvas"
-                            : canvasWidth > canvasHeight
-                              ? "ui.ui.avatargenerationmodal.landscapeCanvas"
-                              : "ui.ui.avatargenerationmodal.portraitCanvas",
-                )}
-              </span>
-            </div>
+            {!isExpressions && (
+              <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+                <span className="text-[0.625rem] max-sm:text-[13px] text-[var(--muted-foreground)]">
+                  {canvasWidth}
+                  {localizeUi("ui.panels.imagedimensionrow.x")}
+                  {canvasHeight}{" "}
+                  {localizeUi(
+                    isCover
+                      ? "ui.ui.avatargenerationmodal.coverCanvas"
+                      : isCharacterSheet
+                        ? "ui.ui.avatargenerationmodal.characterSheetCanvas"
+                        : isBackground
+                          ? "ui.ui.avatargenerationmodal.backgroundCanvas"
+                          : isStickerSheet
+                            ? "ui.ui.avatargenerationmodal.stickerSheetCanvas"
+                            : canvasWidth === canvasHeight
+                              ? "ui.ui.avatargenerationmodal.squareCanvas"
+                              : canvasWidth > canvasHeight
+                                ? "ui.ui.avatargenerationmodal.landscapeCanvas"
+                                : "ui.ui.avatargenerationmodal.portraitCanvas",
+                  )}
+                </span>
+              </div>
+            )}
 
             {isStickerSheet && generatedAvatar && (
               <GallerySheetCells
