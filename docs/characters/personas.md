@@ -54,7 +54,7 @@ The Persona Editor opens as a page in its own tab. The path at the top reads **L
 - **Ask Professor Mari** (the sparkle), as in the Character Editor.
 - The **⋯** (**More actions**) menu, with **Duplicate** (it opens the copy), **Move to Characters**, **Copy to Characters**, **Export**, **Ask Professor Mari** and **Delete**.
 
-On the left are the avatar (**Add a picture** and **Upload**; with an image-generation connection set up, a wand button generates one too), a title or comment field for a short label such as `Modern AU version`, and tags.
+On the left are the avatar (**Add a picture** and **Upload**; with an image-generation connection set up, **Generate avatar with AI** opens **Create with AI** to make one, see [Create images with AI](galleries.md#create-images-with-ai)), a title or comment field for a short label such as `Modern AU version`, and tags.
 
 Nothing saves on its own. If you leave the editor with unsaved changes, Marinara asks first: **Save**, **Don't save** or **Keep editing**.
 
