@@ -576,8 +576,12 @@ export function AvatarGenerationModal({
   /** Expressions: the fields go to the Sprites tab's page, where the faces are picked, cut and named. */
   const handleExpressions = () => {
     if (!galleryCreate?.onExpressions || busy) return;
-    galleryCreate.onExpressions({ connectionId: effectiveConnectionId, appearance, references });
+    const handOff = galleryCreate.onExpressions;
+    const handoff: PictureHandoff = { connectionId: effectiveConnectionId, appearance, references };
     onClose();
+    // After the window has given focus back to its opener (one frame after it closes), which would otherwise scroll
+    // the editor back to the avatar on a phone instead of on to the Sprites page.
+    window.requestAnimationFrame(() => window.requestAnimationFrame(() => handOff(handoff)));
   };
 
   const handleGenerate = async () => {
@@ -962,7 +966,14 @@ export function AvatarGenerationModal({
           {chooserOpen && !picturesAlwaysShown && referenceChooser}
           {/* Kept mounted while choosing, so the form keeps its scroll and nothing reloads on the way back. */}
           <div hidden={chooserOpen && !picturesAlwaysShown} className="space-y-4">
-            <div className="grid grid-cols-[minmax(0,1fr)] gap-4 sm:grid-cols-[minmax(0,1fr)_13rem] lg:grid-cols-[minmax(0,1fr)_21rem]">
+            <div
+              className={cn(
+                "grid grid-cols-[minmax(0,1fr)] gap-4",
+                // Expressions show no result here; on touch screens the pictures column is a page, so one column.
+                (!isExpressions || picturesAlwaysShown) &&
+                  "sm:grid-cols-[minmax(0,1fr)_13rem] lg:grid-cols-[minmax(0,1fr)_21rem]",
+              )}
+            >
               <div className="space-y-4">
                 {/* Every opening shows its Type, one list for every card picture; an item's outfit or a book's
                     cover is the only Type its owner can take, so its list holds that one. */}

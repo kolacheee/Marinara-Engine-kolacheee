@@ -2537,6 +2537,15 @@ export function SpriteGenerationModal({
   useEffect(() => {
     if (open) pageRef.current?.scrollIntoView({ block: "start", behavior: scrollBehavior() });
   }, [open]);
+  // Generate is at the bottom of a long form: the shorter wait (with its "picture 2 of 6" line) and the results
+  // would otherwise leave the editor scrolled past the page, into the next section.
+  const shownStepRef = useRef(step);
+  useEffect(() => {
+    if (shownStepRef.current === step) return;
+    shownStepRef.current = step;
+    const page = pageRef.current;
+    if (page && page.getBoundingClientRect().top < 0) page.scrollIntoView({ block: "start", behavior: "instant" });
+  }, [step]);
 
   // ── Render ──
 
