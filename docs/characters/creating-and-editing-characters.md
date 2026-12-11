@@ -219,30 +219,30 @@ If Text to Speech is off, or every character shares one voice, a short note repl
 
 The **Regex Scripts** section holds find-and-replace scripts for this one character. See [Regex Scripts](../extending/regex-scripts.md).
 
-## Use an alternate field in selected chats
+## Use a field variant in selected chats
 
-An alternate field gives the same character a different description, appearance, backstory or other detail in chosen chats, while everyone else keeps the original. Each of the eight card fields has **Add alternate field** below it.
+A field variant gives the same character a different description, appearance, backstory or other detail in chosen chats, while everyone else keeps the original. Each of the eight card fields has **Add variant** below it. A variant is not an alternate greeting: greetings are other first messages, a variant is another version of one field.
 
-1. Click **Add alternate field** under the field you want to vary. Marinara copies the field's text into a new alternate.
-2. Optional: click its title, such as **Backstory alternate 1**, and type a name such as `Young`. Names are up to 60 characters. Leave the name empty to keep the numbered title.
-3. Edit the alternate. It has its own wand, which uses the alternate's text as the starting details and does not change the original field.
+1. Click **Add variant** under the field you want to vary. Marinara copies the field's text into a new variant.
+2. Optional: click its title, such as **Backstory variant 1**, and type a name such as `Young`. Names are up to 60 characters. Leave the name empty to keep the numbered title.
+3. Edit the variant. It has its own wand, which uses the variant's text as the starting details and does not change the original field.
 4. Open **Active in 0 chats** and tick the chats that should use it. Only chats that include this character are listed.
 5. Click **Save**.
 
-You can also choose from inside a chat. Open **Chat settings** and expand **Card field alternates**. It lists the chat's persona and each character in the chat that has alternates, with one menu per field. Pick **Original** or an alternate by name. The card is saved right away, and the choice applies from the next reply. The section is hidden when nothing in the chat has alternates.
+You can also choose from inside a chat. Open **Chat settings** and expand **Card field variants**. It lists the chat's persona and each character in the chat that has variants, with one menu per field. Pick **Original** or a variant by name. The card is saved right away, and the choice applies from the next reply. The section is hidden when nothing in the chat has variants.
 
 Rules:
 
-- A chat can use only one alternate per field. Ticking a chat in another alternate, or picking another one in Chat settings, moves it there.
-- With no chats ticked, the alternate stays inactive for later.
-- An empty alternate clears that field in its chats.
-- An **Appearance** alternate has its own **Prose** and **Image tags** tabs, with its own **Negative tags**. In its chats, its tags and negative tags replace the card's. With its tags empty or unticked, image prompts use the alternate's prose, never the card's tags. A new alternate copies the card's tags too. Its **Image tags** tab has its own wand, which reads the alternate's prose and tags.
+- A chat can use only one variant per field. Ticking a chat in another variant, or picking another one in Chat settings, moves it there.
+- With no chats ticked, the variant stays inactive for later.
+- An empty variant clears that field in its chats.
+- An **Appearance** variant has its own **Prose** and **Image tags** tabs, with its own **Negative tags**. In its chats, its tags and negative tags replace the card's. With its tags empty or unticked, image prompts use the variant's prose, never the card's tags. A new variant copies the card's tags too. Its **Image tags** tab has its own wand, which reads the variant's prose and tags.
 - Chat-specific scenario and image appearance overrides still win.
-- **Summary** alternates stay metadata and are not sent to the AI.
+- **Summary** variants stay metadata and are not sent to the AI.
 - If the character leaves a chat, its assignment pauses and resumes when you add the character again.
-- Card export, import, duplication and conversion between characters and personas keep the alternate text but clear the chat ticks. Whole-profile backups keep the ticks.
+- Card export, import, duplication and conversion between characters and personas keep the variant text but clear the chat ticks. Whole-profile backups keep the ticks.
 
-To remove an alternate, click its trash button, confirm **Delete**, then **Save**. Its chats go back to the original field. The original field is never deleted with an alternate.
+To remove a variant, click its trash button, confirm **Delete**, then **Save**. Its chats go back to the original field. The original field is never deleted with a variant.
 
 ## Dress a character with the wardrobe
 

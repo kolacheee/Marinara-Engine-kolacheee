@@ -8,7 +8,7 @@ Before you start: have a character card file on your device. To find cards onlin
 
 1. Open **Library**, then **Characters**.
 2. Click **Import** at the top. The **Import character** strip opens at the top of the page, above your cards, with the import options.
-3. Set the import options in the strip if you want, then click **Browse…** and pick your files. You can pick several, and the types can be mixed. The options apply to every file in this batch. You can also drop files on the strip. To import from a Chub or JannyAI page instead, paste its link in **Link** and click **Open**: the card opens in [Browse online](bot-browser.md#open-a-card-from-a-link), where **Import** downloads it.
+3. Click **Browse…** and pick your files, or drop them on the strip. You can pick several, and the types can be mixed. To change how they come in, open **More options** first (see [Import options](#import-options)). The options apply to every file in this batch. To import from a Chub or JannyAI page instead, open **More options**, paste its link in **Link** and click **Open**: the card opens in [Browse online](bot-browser.md#open-a-card-from-a-link), where **Import** downloads it.
 4. Wait for the result list in the strip. Each file shows a green check, or a red mark with an error. The text is `Imported "Name"`, `Imported "Name" with its embedded lorebook`, or `Imported "Name" without creating the embedded lorebook`.
 5. Each imported character has **Open** (its editor) and **Start a chat** under its line, and a message with **Open** also appears when one card came in. Or find the new character in **Characters**. Click **Close** or **×** to put the strip away.
 
@@ -27,8 +27,11 @@ If it did not work: read the red message next to the file. The other files in th
 
 ### Import options
 
+The options sit under **More options**, closed at first. Once you open it, it stays open the next time. Without opening it, every file imports with the defaults below.
+
 | Option | Choices |
 | --- | --- |
+| **Link** | A Chub or JannyAI page link, opened with **Open**. |
 | **Card tags** | **All** (default): keep every tag. |
 | | **None**: skip them. |
 | | **Existing only**: keep tags already in your library. |

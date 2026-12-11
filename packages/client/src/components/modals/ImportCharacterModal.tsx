@@ -19,6 +19,7 @@ import {
   MinusCircle,
   MessageCircle,
   ArrowRight,
+  ChevronRight,
 } from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { characterKeys, fetchAllCharacterPages, fetchPersonaList } from "../../hooks/use-characters";
@@ -206,6 +207,25 @@ const REGEX_SCOPE_OPTIONS: Array<{ value: RegexScriptScope; label: string; short
   },
 ];
 
+const IMPORT_MORE_OPTIONS_KEY = "marinara-import-more-options";
+
+/** Whether the import window's More options was left open last time (closed until someone opens it). */
+function readImportMoreOptions(): boolean {
+  try {
+    return localStorage.getItem(IMPORT_MORE_OPTIONS_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
+
+function writeImportMoreOptions(open: boolean) {
+  try {
+    localStorage.setItem(IMPORT_MORE_OPTIONS_KEY, open ? "1" : "0");
+  } catch {
+    // Private mode: it stays as it is for this window only.
+  }
+}
+
 export function ImportCharacterModal({ open, onClose, library = "character", importTags: initialImportTags }: Props) {
   const { t: localizeUi } = useUiTranslation();
   const isPersona = library === "persona";
@@ -235,6 +255,14 @@ export function ImportCharacterModal({ open, onClose, library = "character", imp
   const [cardLink, setCardLink] = useState("");
   const [cardLinkError, setCardLinkError] = useState(false);
   const importTags = useImportTagChoice(initialImportTags);
+  // The six power options (link, tags, regex scripts, lorebooks, description, import tags) wait behind More options,
+  // closed at first and remembered once opened (owner's call on the QC panel 7 board, p1-06).
+  const [moreOptions, setMoreOptions] = useState(readImportMoreOptions);
+  const toggleMoreOptions = () => {
+    const next = !moreOptions;
+    setMoreOptions(next);
+    writeImportMoreOptions(next);
+  };
   // The row whose split summary is shown; kept after closing so the dialog does not empty while it fades.
   const [splitSummary, setSplitSummary] = useState<ImportResultRow | null>(null);
   const [splitSummaryOpen, setSplitSummaryOpen] = useState(false);
@@ -1055,85 +1083,101 @@ export function ImportCharacterModal({ open, onClose, library = "character", imp
                 {localizeUi("ui.modals.importcharactermodal.ovBrowse")}
               </button>
             </div>
-            <div className="ov-imp__pick">
-              <label htmlFor="import-card-link" className="ov-imp__label">
-                {localizeUi("ui.modals.importcharactermodal.ovLink")}
+            <button
+              type="button"
+              className="ov-imp__more"
+              aria-expanded={moreOptions}
+              aria-controls="import-more-options"
+              data-import-more-options=""
+              onClick={toggleMoreOptions}
+            >
+              <ChevronRight size={14} aria-hidden="true" className={cn("ov-imp__morechev", moreOptions && "is-open")} />
+              {localizeUi("ui.modals.importcharactermodal.moreOptions")}
+              {moreOptions ? null : (
+                <span className="ov-imp__morehint">{localizeUi("ui.modals.importcharactermodal.moreOptionsHint")}</span>
+              )}
+            </button>
+            <div id="import-more-options" className="ov-imp__moreopts" hidden={!moreOptions}>
+              <div className="ov-imp__pick">
+                <label htmlFor="import-card-link" className="ov-imp__label">
+                  {localizeUi("ui.modals.importcharactermodal.ovLink")}
+                </label>
+                <span className="ov-imp__choice">
+                  <span className="ov-stimp__pathrow ov-imp__link">
+                    <input
+                      id="import-card-link"
+                      type="url"
+                      inputMode="url"
+                      value={cardLink}
+                      onChange={(e) => {
+                        setCardLink(e.target.value);
+                        setCardLinkError(false);
+                      }}
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter") openCardLink();
+                      }}
+                      placeholder={localizeUi("ui.modals.importcharactermodal.linkPlaceholder")}
+                      aria-invalid={cardLinkError || undefined}
+                      aria-describedby="import-card-link-hint"
+                      className="ov-stimp__path"
+                    />
+                    <button type="button" className="ov-btn" disabled={!cardLink.trim()} onClick={openCardLink}>
+                      {localizeUi("ui.modals.importcharactermodal.openLink")}
+                    </button>
+                  </span>
+                  <p id="import-card-link-hint" className="ov-imp__desc" role={cardLinkError ? "alert" : undefined}>
+                    {localizeUi(
+                      cardLinkError
+                        ? "ui.botBrowser.botbrowserview.linkNotACharacterPage"
+                        : "ui.modals.importcharactermodal.linkHint",
+                    )}
+                  </p>
+                </span>
+              </div>
+              <ImportOptionPicker
+                label={localizeUi("ui.modals.importcharactermodal.ovCardTags")}
+                options={TAG_IMPORT_OPTIONS}
+                value={tagImportMode}
+                onChange={setTagImportMode}
+              />
+              <ImportOptionPicker
+                label={localizeUi("ui.modals.importcharactermodal.ovRegexScripts")}
+                options={REGEX_SCOPE_OPTIONS}
+                value={regexScriptScope}
+                onChange={setRegexScriptScope}
+              />
+              <ImportOptionPicker
+                label={localizeUi("ui.modals.importcharactermodal.ovLorebooks")}
+                options={EMBEDDED_LOREBOOK_OPTIONS}
+                value={embeddedLorebookMode}
+                onChange={setEmbeddedLorebookMode}
+              />
+              <label className="ov-imp__pick ov-imp__check">
+                <span className="ov-imp__label">{localizeUi("ui.modals.importcharactermodal.ovDescription")}</span>
+                <span className="ov-imp__choice">
+                  <span className="ov-imp__checkrow">
+                    <input
+                      type="checkbox"
+                      checked={splitDescription}
+                      onChange={(e) => setSplitDescription(e.target.checked)}
+                      className="h-4 w-4 shrink-0 accent-[var(--primary)]"
+                    />
+                    {localizeUi("ui.modals.importcharactermodal.splitDescriptionIntoFields")}
+                    <HelpTooltip
+                      text={localizeUi("ui.modals.importcharactermodal.moveLabelledPersonalityAppearanceBackstory")}
+                      ariaLabel={localizeUi("ui.modals.importcharactermodal.aboutSplitDescription")}
+                      wide
+                    />
+                  </span>
+                </span>
               </label>
-              <span className="ov-imp__choice">
-                <span className="ov-stimp__pathrow ov-imp__link">
-                  <input
-                    id="import-card-link"
-                    type="url"
-                    inputMode="url"
-                    value={cardLink}
-                    onChange={(e) => {
-                      setCardLink(e.target.value);
-                      setCardLinkError(false);
-                    }}
-                    onKeyDown={(e) => {
-                      if (e.key === "Enter") openCardLink();
-                    }}
-                    placeholder={localizeUi("ui.modals.importcharactermodal.linkPlaceholder")}
-                    aria-invalid={cardLinkError || undefined}
-                    aria-describedby="import-card-link-hint"
-                    className="ov-stimp__path"
-                  />
-                  <button type="button" className="ov-btn" disabled={!cardLink.trim()} onClick={openCardLink}>
-                    {localizeUi("ui.modals.importcharactermodal.openLink")}
-                  </button>
-                </span>
-                <p id="import-card-link-hint" className="ov-imp__desc" role={cardLinkError ? "alert" : undefined}>
-                  {localizeUi(
-                    cardLinkError
-                      ? "ui.botBrowser.botbrowserview.linkNotACharacterPage"
-                      : "ui.modals.importcharactermodal.linkHint",
-                  )}
-                </p>
-              </span>
+              <ImportTagChecks
+                value={importTags.choice}
+                onChange={importTags.setChoice}
+                sources={["ST", "CharX", "Marinara"]}
+                exception={localizeUi("ui.modals.importtags.ownCardExportException")}
+              />
             </div>
-            <ImportOptionPicker
-              label={localizeUi("ui.modals.importcharactermodal.ovCardTags")}
-              options={TAG_IMPORT_OPTIONS}
-              value={tagImportMode}
-              onChange={setTagImportMode}
-            />
-            <ImportOptionPicker
-              label={localizeUi("ui.modals.importcharactermodal.ovRegexScripts")}
-              options={REGEX_SCOPE_OPTIONS}
-              value={regexScriptScope}
-              onChange={setRegexScriptScope}
-            />
-            <ImportOptionPicker
-              label={localizeUi("ui.modals.importcharactermodal.ovLorebooks")}
-              options={EMBEDDED_LOREBOOK_OPTIONS}
-              value={embeddedLorebookMode}
-              onChange={setEmbeddedLorebookMode}
-            />
-            <label className="ov-imp__pick ov-imp__check">
-              <span className="ov-imp__label">{localizeUi("ui.modals.importcharactermodal.ovDescription")}</span>
-              <span className="ov-imp__choice">
-                <span className="ov-imp__checkrow">
-                  <input
-                    type="checkbox"
-                    checked={splitDescription}
-                    onChange={(e) => setSplitDescription(e.target.checked)}
-                    className="h-4 w-4 shrink-0 accent-[var(--primary)]"
-                  />
-                  {localizeUi("ui.modals.importcharactermodal.splitDescriptionIntoFields")}
-                  <HelpTooltip
-                    text={localizeUi("ui.modals.importcharactermodal.moveLabelledPersonalityAppearanceBackstory")}
-                    ariaLabel={localizeUi("ui.modals.importcharactermodal.aboutSplitDescription")}
-                    wide
-                  />
-                </span>
-              </span>
-            </label>
-            <ImportTagChecks
-              value={importTags.choice}
-              onChange={importTags.setChoice}
-              sources={["ST", "CharX", "Marinara"]}
-              exception={localizeUi("ui.modals.importtags.ownCardExportException")}
-            />
           </>
         ) : (
           <>
