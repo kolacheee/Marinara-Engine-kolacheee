@@ -139,6 +139,12 @@ function homeBrowserTabId(tabId: string) {
   return `marinara-home-tab-${tabId.replace(/[^a-zA-Z0-9_-]/g, "-")}`;
 }
 const HOME_CARD_ART_CLASS = "-right-5 -top-5 h-36 w-44 object-contain object-right-top opacity-30 sm:h-40 sm:w-48";
+// One action style per Home card (QC panel 7, p9-13; owner's call): a card's main action is the outlined pill that
+// Professor Mari's "Ask Professor Mari" uses, and every extra action is a plain text link in the card's colour.
+const HOME_CARD_ACTION_CLASS =
+  "mari-chrome-control mari-chrome-control--compact mari-chrome-control--selected ov-hit-y h-auto min-h-8 max-w-full px-2.5 py-1 text-center text-[length:var(--mari-home-widget-action-size,0.75rem)] font-bold leading-tight";
+const HOME_CARD_LINK_CLASS =
+  "ov-hit-y inline-flex min-h-8 items-center gap-1.5 text-xs font-bold text-[var(--home-module-accent-text,var(--home-module-accent))] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--home-module-accent)]";
 const NOODLE_REFRESH_SEEN_STORAGE_KEY = "marinara:home:noodle-refresh-seen:v1";
 const HOME_WIDGET_ORDER_STORAGE_KEY = "marinara:home:widget-order:v1";
 const HOME_WIDGET_LAYOUT_STORAGE_KEY = "marinara:home:widget-layout:v2";
@@ -2816,7 +2822,10 @@ export function HomeBrowserHub({ pageActive, onOpenCredits }: HomeBrowserHubProp
                                 keys: buttonShortcut(["Mod", "J"]).label,
                               })}
                               aria-keyshortcuts={buttonShortcut(["Mod", "J"]).aria}
-                              className="mari-chrome-control mari-chrome-control--compact mari-chrome-control--selected mari-accent-animated mt-2 h-auto min-h-8 max-w-full px-2 py-1 text-center text-[0.75rem] font-bold leading-tight sm:gap-1.5 sm:px-2.5"
+                              className={cn(
+                                HOME_CARD_ACTION_CLASS,
+                                "mari-accent-animated mt-2 px-2 sm:gap-1.5 sm:px-2.5",
+                              )}
                               data-home-professor-action
                             >
                               <MessageCircle size="0.8rem" className="mari-rgb-static-icon text-current" />{" "}
@@ -2929,7 +2938,7 @@ export function HomeBrowserHub({ pageActive, onOpenCredits }: HomeBrowserHubProp
                               <button
                                 type="button"
                                 onClick={() => useUIStore.getState().requestWhatsNew()}
-                                className="ov-hit-y mt-2 inline-flex min-h-8 items-center text-xs font-bold text-[var(--home-module-accent-text,var(--home-module-accent))] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--home-module-accent)]"
+                                className={cn(HOME_CARD_ACTION_CLASS, "mt-2")}
                               >
                                 {t("home.whatsNew.open")}
                               </button>
@@ -2937,7 +2946,7 @@ export function HomeBrowserHub({ pageActive, onOpenCredits }: HomeBrowserHubProp
                                 href={ENGINE_RELEASE_URL}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="ov-hit-y mt-2 inline-flex min-h-8 items-center gap-1.5 text-xs font-bold text-[var(--home-module-accent-text,var(--home-module-accent))] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--home-module-accent)]"
+                                className={cn(HOME_CARD_LINK_CLASS, "mt-2")}
                               >
                                 {t("home.whatsNew.releaseNotes")} <ExternalLink size="0.7rem" />
                               </a>
@@ -2956,7 +2965,7 @@ export function HomeBrowserHub({ pageActive, onOpenCredits }: HomeBrowserHubProp
                             <button
                               type="button"
                               onClick={() => useUIStore.getState().openAgentCatalog()}
-                              className="min-h-8 shrink-0 text-xs font-bold text-[var(--home-module-accent-text,var(--home-module-accent))] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--home-module-accent)]"
+                              className={cn(HOME_CARD_LINK_CLASS, "shrink-0")}
                             >
                               {t("home.discovery.browse")}
                             </button>
@@ -3091,14 +3100,14 @@ export function HomeBrowserHub({ pageActive, onOpenCredits }: HomeBrowserHubProp
                                         characterName: characterOfDay.name,
                                       })
                                     }
-                                    className="inline-flex min-h-8 items-center rounded-md bg-[var(--home-module-accent)] px-2.5 text-xs font-bold text-[var(--primary-foreground)] transition-opacity hover:opacity-85 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--home-module-accent)]"
+                                    className={HOME_CARD_ACTION_CLASS}
                                   >
                                     {t("home.characterOfDay.startChat")}
                                   </button>
                                   <button
                                     type="button"
                                     onClick={() => useUIStore.getState().openCharacterDetail(characterOfDay.id)}
-                                    className="inline-flex min-h-8 items-center text-xs font-bold text-[var(--home-module-accent-text,var(--home-module-accent))] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--home-module-accent)]"
+                                    className={HOME_CARD_LINK_CLASS}
                                   >
                                     {t("home.characterOfDay.open")}
                                   </button>
@@ -3119,7 +3128,7 @@ export function HomeBrowserHub({ pageActive, onOpenCredits }: HomeBrowserHubProp
                               <button
                                 type="button"
                                 onClick={() => useUIStore.getState().openCharacterLibrary()}
-                                className="mt-1 self-start text-xs font-bold text-[var(--home-module-accent-text,var(--home-module-accent))] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--home-module-accent)]"
+                                className={cn(HOME_CARD_ACTION_CLASS, "mt-1 self-start")}
                               >
                                 {t("home.characterOfDay.emptyAction")}
                               </button>
