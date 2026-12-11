@@ -90,6 +90,7 @@ import {
 import { registerChatSettingsCloser } from "../../lib/chat-settings-close";
 import { setChatTrackerPanelShown, useChatTrackerPanelShown } from "../../lib/tracker-panel-surface";
 import { useMobileChatSettingsNav } from "./mobile-nav";
+import { chatSettingsOpeningView, chatSettingsShowsGroups } from "./section-scope";
 import {
   requestCloseChatSettingsSubpage,
   takeChatSettingsSubpageOpener,
@@ -627,6 +628,14 @@ export function ChatSettingsDrawer({
   // Computers: the Quick view shows only the sections pinned to Quick (Edit shows them all).
   const ovQuickView =
     useOverhaulStore((state) => state.chatSettingsView === "quick") && overhaulDesktop && !overhaulMobile && !ovEditing;
+  // Computers open on Quick, as phones and tablets open on their Quick page (owner call 5). A link to one section
+  // (initialSection) shows the whole list instead.
+  useEffect(() => {
+    if (!windowOpen || !overhaulDesktop || overhaulMobile) return;
+    useOverhaulStore.getState().setChatSettingsView(chatSettingsOpeningView(initialSection));
+    // initialSection is read once as Chat settings opens.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [windowOpen, overhaulDesktop, overhaulMobile]);
   // A section hidden in Edit that a search showed stays shown only for this visit.
   useEffect(() => () => useOverhaulStore.getState().setChatSettingsRevealed(null), []);
   const mobileNavTitle = useMobileChatSettingsHeaderTitle();
@@ -3363,13 +3372,32 @@ export function ChatSettingsDrawer({
               {/* Overhaul Game Mode: the game's own tools (session, volume, game tools) are portaled in here. */}
               {overhaulActive && isGame && <div ref={setOvGameSettingsSlot} data-ov-contents className="contents" />}
               {overhaulMobile && mobileNavView !== "off" && (
+                <MobileChatSettingsQuick
+                  // After Lorebooks, the last row on the quick page (its switches and All settings follow).
+                  order={CHAT_SETTINGS_ORDER.lorebooks + 5}
+                  sectionCount={0}
+                  switches={quickSwitches}
+                />
+              )}
+              {/* The same group headers on phones and tablets (All settings) and on computers (All), owner call 5. */}
+              {chatSettingsShowsGroups({
+                mobileView: overhaulMobile ? mobileNavView : null,
+                desktop: overhaulDesktop,
+                quickView: ovQuickView,
+                editing: ovEditing,
+              }) && (
                 <>
-                  <MobileChatSettingsQuick
-                    // After Lorebooks, the last row on the quick page (its switches and All settings follow).
-                    order={CHAT_SETTINGS_ORDER.lorebooks + 5}
-                    sectionCount={0}
-                    switches={quickSwitches}
-                  />
+                  {/* Phones and tablets: the rows tag only what changes every chat; one line says the rest is this
+                      chat's (a "This chat" tag on every row squeezed the names and values at 375 px). */}
+                  {overhaulMobile && (
+                    <p
+                      className="ovm-cs-scope-note"
+                      data-ovm-list="true"
+                      style={{ order: CHAT_SETTINGS_ORDER.connection - 2 }}
+                    >
+                      {localizeUi("chat.settings.scope.listNote")}
+                    </p>
+                  )}
                   <MobileChatSettingsGroup
                     order={CHAT_SETTINGS_ORDER.connection - 1}
                     label={localizeUi("chat.settings.groups.model", { defaultValue: "Model" })}
@@ -3396,7 +3424,7 @@ export function ChatSettingsDrawer({
                   />
                   <MobileChatSettingsGroup
                     order={CHAT_SETTINGS_ORDER.search - 1}
-                    label={localizeUi("chat.settings.groups.thisChat", { defaultValue: "This chat" })}
+                    label={localizeUi("chat.settings.groups.thisChat", { defaultValue: "Name and history" })}
                   />
                 </>
               )}
@@ -3603,7 +3631,12 @@ export function ChatSettingsDrawer({
               )}
 
               {/* Party (game mode) */}
-              {isGame && <GamePartySection {...gamePartySectionProps} />}
+              {/* With the people (the phone list's People group, and the All view's on computers). */}
+              {isGame && (
+                <div style={{ order: CHAT_SETTINGS_ORDER.persona }}>
+                  <GamePartySection {...gamePartySectionProps} />
+                </div>
+              )}
 
               {/* Persona */}
               {!isGame && <PersonaSection {...personaSectionProps} />}
