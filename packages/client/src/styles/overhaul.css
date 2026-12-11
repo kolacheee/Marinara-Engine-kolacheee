@@ -18616,6 +18616,12 @@ input.ov-edhead__title:not(#ov-x) {
   padding: 0;
   list-style: none;
 }
+/* Phones: three thumbnails a row instead of two big ones. */
+@media (max-width: 480px) {
+  .ov-allimages__grid {
+    grid-template-columns: repeat(auto-fill, minmax(6rem, 1fr));
+  }
+}
 .ov-allimages__tile {
   position: relative;
   display: flex;
@@ -18636,6 +18642,10 @@ input.ov-edhead__title:not(#ov-x) {
   width: 100%;
   height: 100%;
   object-fit: cover;
+}
+/* Sprites are full-body cut-outs: show the whole figure instead of cropping the head. */
+.ov-allimages__open[data-fit="contain"] img {
+  object-fit: contain;
 }
 .ov-allimages__open:focus-visible {
   outline: 2px solid var(--ov-accent, var(--ring));
@@ -18672,7 +18682,9 @@ input.ov-edhead__title:not(#ov-x) {
   left: 0;
 }
 /* Touch: the ⋯ is a 44 px target, so the caption leaves it room. */
-:root[data-marinara-touch-device="true"] .ov-allimages__more:not(#ovm-x) {
+/* Stays pinned in the tile's corner: the touch hit-area rule makes every ⋯ position: relative. */
+:root[data-overhaul][data-marinara-touch-device="true"] .ov-kit-more.ov-allimages__more:not(#ov-hit) {
+  position: absolute;
   width: 2.75rem;
   height: 2.75rem;
 }

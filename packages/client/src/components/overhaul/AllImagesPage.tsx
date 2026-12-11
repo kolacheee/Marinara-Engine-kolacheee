@@ -196,6 +196,7 @@ export function AllImagesPage() {
                 <button
                   type="button"
                   className="ov-allimages__open"
+                  data-fit={image.kind === "sprite" ? "contain" : undefined}
                   onClick={() => setOpenKey(image.key)}
                   aria-label={t("allImages.openNamed", { name: title(image) })}
                   title={title(image)}
