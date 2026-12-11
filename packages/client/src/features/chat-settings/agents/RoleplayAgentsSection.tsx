@@ -75,6 +75,7 @@ import { renderRoleplayAgentMenuIcon } from "./roleplay-agent-menu-icon";
 import { showConfirmDialog } from "../../../lib/app-dialogs";
 import { useUIStore } from "../../../stores/ui.store";
 import { setChatTrackerPanelShown, useChatTrackerPanelShown } from "../../../lib/tracker-panel-surface";
+import { useOverhaulLook } from "../../../stores/overhaul.store";
 import type { useConnections } from "../../../hooks/use-connections";
 import type { CharacterDisplayInfo } from "../../../lib/character-display";
 import type { CastCardLike } from "../sections/cast-shared";
@@ -326,8 +327,11 @@ export function RoleplayAgentsSection({
     renderHapticSettingsCard,
   } = renderers;
   const trackerPanelShown = useChatTrackerPanelShown();
+  // The new layout shows or hides the Tracker panel with the Trackers button beside Chat settings, its one switch
+  // (QC panel 7, owner call 10); the classic layout keeps this row.
+  const overhaulLook = useOverhaulLook();
   const trackerPanelToggleAvailable =
-    isRoleplayMode && (metadata.enableAgents === true || metadata.advancedMemory?.enabled === true);
+    !overhaulLook && isRoleplayMode && (metadata.enableAgents === true || metadata.advancedMemory?.enabled === true);
   return (
     <Section
       id={`${chatMode}-agents`}
@@ -471,7 +475,7 @@ export function RoleplayAgentsSection({
                 description={localizeUi("chat.settings.agents.trackersControlHelp")}
                 initialOpen={false}
               >
-                {/* The same switch as the dice in Chat settings' header and the Trackers Quick switch. */}
+                {/* The same switch as the dice in Chat settings' header (classic layout). */}
                 {trackerPanelToggleAvailable && (
                   <AgentSettingsToggle
                     label={localizeUi("ui.panels.trackerpanelappearancedrawer.trackerPanel")}

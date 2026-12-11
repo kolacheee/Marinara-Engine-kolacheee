@@ -30,6 +30,7 @@ import { cn } from "../../lib/utils";
 import { MsgAction } from "./ConversationMessageShared";
 import { MESSAGE_ACTION_BUTTON_CLASS, MESSAGE_ACTION_ICON_SIZE } from "./MessageActionButton";
 import { ReactionAddButton } from "./ReactionAddButton";
+import { RegenerateWithGuidanceButton } from "./RegenerateWithGuidanceButton";
 import { MessageMarksAction, OvMessageMarksPanel } from "./MessageMarks";
 import { OvMarksMenuContext } from "../overhaul/marks-menu-context";
 import { Spinner } from "../ui/Spinner";
@@ -315,6 +316,7 @@ export function ConversationMessageActions({
         className={regenerateGuidedClass}
       />
     ) : null;
+  const guidedAction = canRegenerate && onRegenerate ? <RegenerateWithGuidanceButton messageId={message.id} /> : null;
   // UI overhaul (Convo A): a small Discord-style bar over the message's top-right corner (reactions, Reply and the
   // other picked tools, then More), and one under its bottom-right for what asks the AI (Speak, Translate,
   // Regenerate). Every action is also in More.
@@ -325,6 +327,7 @@ export function ConversationMessageActions({
     const hasBottom = !!bottomSpeak || show("translate") || !!bottomContinue || !!bottomRegenerate;
     // ⋯ lists only what is not already a button on the bars; with nothing left, it goes too.
     const menuEmpty =
+      !guidedAction &&
       show("reply") &&
       (show("react") || !onPickReaction) &&
       (show("regenerate") || !regenerateAction) &&
@@ -364,7 +367,6 @@ export function ConversationMessageActions({
             </span>
           ) : null}
           {onPickReaction && show("react") && <ReactionAddButton onPick={onPickReaction} />}
-          {show("reply") ? <ReplyToMessageButton message={message} name={name} /> : null}
           {show("edit") ? (
             <MsgAction
               icon={<Pencil size={MESSAGE_ACTION_ICON_SIZE} />}
@@ -422,6 +424,9 @@ export function ConversationMessageActions({
               }
             />
           ) : null}
+          {/* Conversation's own Reply after the shared buttons (QC panel 7 owner call 7); its quick reactions
+              lead the bar, as they head the hold sheet. */}
+          {show("reply") ? <ReplyToMessageButton message={message} name={name} /> : null}
           {show("delete") && onDelete ? (
             <MsgAction
               icon={<Trash2 size={MESSAGE_ACTION_ICON_SIZE} />}
@@ -480,16 +485,16 @@ export function ConversationMessageActions({
                 {localizeUi("ui.chat.conversationmessageactions.messageActions")}
               </p>
               <div className="mari-message-actions" onClickCapture={closeAfterAction(() => setMoreAnchor(null))}>
-                {/* Left off the bars in Settings: still one click away here. */}
-                {!show("reply") ? <ReplyToMessageButton message={message} name={name} /> : null}
-                {!show("react") && onPickReaction ? (
-                  <span data-ovm-keep-open="true">
-                    <ReactionAddButton onPick={onPickReaction} />
-                  </span>
-                ) : null}
+                {/* Left off the bars in Settings: still one click away here, in the order every mode shares
+                    (MESSAGE_ACTION_ORDER); Reply and reactions are Conversation's own, before Delete. */}
                 {!show("regenerate") ? regenerateAction : null}
-                {!show("continue") ? continueAction : null}
-                {!show("speak") ? speakAction : null}
+                {!show("edit") ? (
+                  <MsgAction
+                    icon={<Pencil size={MESSAGE_ACTION_ICON_SIZE} />}
+                    onClick={onEdit}
+                    title={localizeUi("ui.noodle.noodlepostcard.edit")}
+                  />
+                ) : null}
                 {!show("copy") ? (
                   <MsgAction
                     icon={copied ? "✓" : <Copy size={MESSAGE_ACTION_ICON_SIZE} />}
@@ -497,18 +502,21 @@ export function ConversationMessageActions({
                     title={localizeUi("lorebook.editor.batch.copy")}
                   />
                 ) : null}
+                {onBranch && !show("branch") && (
+                  <MsgAction
+                    icon={<GitBranch size={MESSAGE_ACTION_ICON_SIZE} />}
+                    onClick={onBranch}
+                    title={localizeUi("ui.chat.chatmessage.branchFromHere")}
+                  />
+                )}
+                {!show("speak") ? speakAction : null}
+                {!show("translate") ? translateAction : null}
+                {guidedAction}
+                {!show("continue") ? continueAction : null}
                 {!show("marks") ? (
                   <OvMarksMenuContext.Provider value={() => setMarksOpen(true)}>
                     <MessageMarksAction message={message} align="right" stopPropagation />
                   </OvMarksMenuContext.Provider>
-                ) : null}
-                {!show("translate") ? translateAction : null}
-                {!show("edit") ? (
-                  <MsgAction
-                    icon={<Pencil size={MESSAGE_ACTION_ICON_SIZE} />}
-                    onClick={onEdit}
-                    title={localizeUi("ui.noodle.noodlepostcard.edit")}
-                  />
                 ) : null}
                 {onToggleHiddenFromAI && !show("hide") && (
                   <MsgAction
@@ -534,13 +542,6 @@ export function ConversationMessageActions({
                     title={localizeUi("ui.chat.chatmessage.peekPrompt")}
                   />
                 )}
-                {onBranch && !show("branch") && (
-                  <MsgAction
-                    icon={<GitBranch size={MESSAGE_ACTION_ICON_SIZE} />}
-                    onClick={onBranch}
-                    title={localizeUi("ui.chat.chatmessage.branchFromHere")}
-                  />
-                )}
                 {generationReplay && (
                   <MsgAction
                     icon={<ScrollText size={MESSAGE_ACTION_ICON_SIZE} />}
@@ -560,6 +561,12 @@ export function ConversationMessageActions({
                     buttonRef={thinkingButtonRef}
                   />
                 )}
+                {!show("reply") ? <ReplyToMessageButton message={message} name={name} /> : null}
+                {!show("react") && onPickReaction ? (
+                  <span data-ovm-keep-open="true">
+                    <ReactionAddButton onPick={onPickReaction} />
+                  </span>
+                ) : null}
                 {onDelete && !show("delete") && (
                   <MsgAction
                     icon={<Trash2 size={MESSAGE_ACTION_ICON_SIZE} />}
@@ -625,8 +632,6 @@ export function ConversationMessageActions({
         }
         more={
           <div className="mari-message-actions">
-            <ReplyToMessageButton message={message} name={name} />
-            <MessageMarksAction message={message} align="right" stopPropagation />
             {speakAction}
             <MsgAction
               icon={<Languages size={MESSAGE_ACTION_ICON_SIZE} />}
@@ -637,7 +642,9 @@ export function ConversationMessageActions({
                   : localizeUi("ui.chat.chatmessage.translate")
               }
             />
+            {guidedAction}
             {continueAction}
+            <MessageMarksAction message={message} align="right" stopPropagation />
             {onToggleHiddenFromAI && (
               <MsgAction
                 icon={
@@ -675,6 +682,7 @@ export function ConversationMessageActions({
                 buttonRef={thinkingButtonRef}
               />
             )}
+            <ReplyToMessageButton message={message} name={name} />
             {onDelete && (
               <MsgAction
                 icon={<Trash2 size={MESSAGE_ACTION_ICON_SIZE} />}

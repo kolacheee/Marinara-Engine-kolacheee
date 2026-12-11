@@ -152,7 +152,7 @@ If the test fails, Marinara shows a message that says why. The most common cause
 | **Double-click edits messages** | Editing & swipes | Double-click a Roleplay message to edit it. |
 | **Left/Right Arrow move between swipes** | Editing & swipes | Moves between swipes (several answers kept on one message) with arrow keys or a touch swipe. |
 | **Reroll past the newest swipe** | Editing & swipes | Makes a new reply when you swipe past the newest one. |
-| **Guide swipes/regens with chat input** | Editing & swipes | Uses your draft as direction when you regenerate. |
+| **Guide swipes and regenerations with the message box** | Editing & swipes | Uses your draft as direction when you regenerate. |
 | **Show swipe arrows from the first reply (Conversation)** / **(Roleplay)** | Editing & swipes | Shows the swipe arrows and the counter from the first reply. When off, they show only after you regenerate. |
 | **Ask before Regenerate on touch screens** | Editing & swipes | On a phone or tablet, the next Regenerate or new swipe asks "Generate a new reply?" once. Picking **Generate** turns this off again. |
 

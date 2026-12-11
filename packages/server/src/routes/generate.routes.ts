@@ -1523,9 +1523,6 @@ export async function generateRoutes(app: FastifyInstance, options: GenerateRout
     const managedParameterDefinitions = parseManagedGenerationParameterDefinitions(
       await appSettings.get(CUSTOM_GENERATION_PARAMETERS_SETTINGS_KEY),
     );
-    if (requestChatMode === "conversation" && input.impersonate) {
-      return rejectGenerationOutput(reply, 400, { error: "Impersonate is not available in Conversation mode" });
-    }
     if (input.impersonateDraft) {
       // A message-box draft is the user's own words until they send it: nothing is saved, nothing moves the
       // scene, and no agent runs.
