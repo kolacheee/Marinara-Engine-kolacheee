@@ -57,7 +57,7 @@ On a tablet or a narrow window, the picture is small and sits beside the comment
 
 ### The Inspector on a very wide window
 
-On a very wide window (about 2560 pixels and up, with the right sidebar open), the card fields keep a comfortable reading width and an **Inspector** sits beside them. It has four tabs:
+On a very wide window (about 2560 pixels and up, with the right sidebar open), an **Inspector** sits beside the card fields, and the fields widen to fill the room between it and the list on the left. It has four tabs:
 
 - **Preview** shows how the card reads: the first message as a chat message, with `{{char}}` and `{{user}}` filled in for your active persona (the arrows step through the alternate greetings), then **Description**, **Personality**, **Scenario** and **Appearance**. **Chats with this character** lists your latest chats with them; **Open beside** opens one in [split view](../home/tabs-and-drafts.md#split-view-two-pages-at-once) next to the editor.
 - **Tokens** lists each prompt field with its estimated tokens, the same estimate as under each field, and a total. A chat starts with one greeting, so the total counts only the longest one.
