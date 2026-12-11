@@ -61,7 +61,7 @@ def composite(bufs):
     return mat, dep, nrm
 
 def light(d):
-    l = np.array([.42, .6, .68] if d == 'side' else [-.42, .6, .68]); return l/np.linalg.norm(l)
+    l = np.array([.5, .55, .66] if d == 'side' else [-.55, .52, .65]); return l/np.linalg.norm(l)
 
 def downsample(mat, dep, nrm):
     """4x4 blocks -> per pixel: mat (mode), depth, lit intensity"""
@@ -109,7 +109,7 @@ def mode_fix(lab, valid, group=None, iters=1):
             if c: lab[y, x] = max(c, key=c.get)
     return lab
 
-TH = (-.18, .30, .86)   # tone thresholds on lit value
+TH = (-.12, .33, .86)   # tone thresholds on lit value
 
 def shade(code, pd, pn, d):
     """-> tone 0..3 per pixel, line mask"""
@@ -144,6 +144,9 @@ def shade(code, pd, pn, d):
         line |= filled & nf & (pd-nd > .055)
         lr = filled & nf & (side > 0) & (nsd > 0) & (side != nsd)
         line |= lr & ((pd > nd+.002) | ((np.abs(pd-nd) <= .002) & (dy+dx < 0)))
+        nm = np.roll(pm, (dy, dx), (0, 1))
+        md = filled & nf & (nm != pm) & (pm != 7) & (nm != 7) & (pm != 1)
+        line |= md & (pd > nd+.003)
     nb = ndi.convolve(line.astype(int), np.ones((3, 3)), mode='constant')-line
     line &= nb >= 1
     return tone, line
@@ -165,7 +168,7 @@ def ramp(hexc, sat=1.0):
         d = ((target-h+.5) % 1)-.5
         return (h+d*amt) % 1
     cool, warm = .72, .12
-    spec = [(.22, .22, 1.05), (.2, .5, 1.12), (.11, .74, 1.08), (0, 1, 1), (.16, 1.22, .72)]
+    spec = [(.25, .15, 1.0), (.22, .46, 1.15), (.12, .72, 1.1), (0, 1, 1), (.16, 1.2, .75)]
     out = []
     for i, (hs, vs, ss) in enumerate(spec):
         hh = toward(h, warm if i == 4 else cool, hs) if i != 3 else h
@@ -203,39 +206,31 @@ def stamp_face(img, pm, pd, G, cam, d, pal, eye_rgb, style=0):
     def put(x, y, c):
         if 0 <= x < W and 0 <= y < H and pm[y, x] == 1: img[y, x] = (*c, 255)
     def vis(x, y, z): return 0 <= x < W and 0 <= y < H and z < pd[y, x]+.06
-    tall = style == 0
+    eyed = mix(dark, hr[1], .15)
     if d == 'front':
         for nm in ('eyeL', 'eyeR'):
             x, y, z = P(nm)
             if not vis(x, y, z): continue
             o = 1 if x >= CX else -1          # outward direction on screen
             ci, cm, co = x-o, x, x+o          # inner, mid, outer column
-            top = y-2 if tall else y-1
-            for c in (ci, cm, co): put(c, top, dark)          # upper lash
-            put(co+o, top+1, dark)                             # lash wing
-            rows = (y-1, y) if tall else (y,)
-            for k, yy in enumerate(rows):
-                put(ci, yy, white); put(cm, yy, iris_l if k == 0 else iris); put(co, yy, dark)
-            put(ci, y+1, sk[2]); put(cm, y+1, iris_d); put(co, y+1, sk[2])
-            for c in (ci, cm, co): put(c, top-2, brow)
-            put(co+o, top-1, brow)
-            put(co, y+3, blush); put(co+o, y+3, blush)
+            for c in (ci, cm, co): put(c, y-1, eyed)
+            put(ci, y, white); put(cm, y, iris); put(co, y, eyed)
+            put(cm, y+1, iris_d); put(co, y+1, eyed)
+            # thick brow, tilted by style
+            for c in (ci, cm, co): put(c, y-3, brow)
+            put(co+o, y-3+(1 if style == 0 else 0), brow)
+            if style == 1: put(ci, y-2, brow)
         x, y, z = P('nose')
-        put(x, y, sk[2]); put(x-1, y-1, sk[4])
+        put(x, y, sk[2]); put(x+1, y, sk[2])
         x, y, z = P('mouth')
-        put(x-1, y, lip); put(x, y, lip); put(x+1, y, lip); put(x, y+1, sk[4])
+        put(x-1, y, lip); put(x, y, lip); put(x+1, y-(style == 0), lip)
     elif d == 'side':
         x, y, z = P('eyeSide')
         if vis(x, y, z):
-            top = y-2 if tall else y-1
-            for c in (x-1, x, x+1): put(c, top, dark)
-            put(x-2, top+1, dark)
-            rows = (y-1, y) if tall else (y,)
-            for k, yy in enumerate(rows):
-                put(x-1, yy, dark); put(x, yy, iris_l if k == 0 else iris); put(x+1, yy, white)
-            put(x, y+1, iris_d)
-            for c in (x-1, x, x+1): put(c, top-2, brow)
-            put(x-2, y+3, blush); put(x-1, y+3, blush)
+            for c in (x-1, x, x+1): put(c, y-1, eyed)
+            put(x-1, y, eyed); put(x, y, iris); put(x+1, y, white)
+            put(x-1, y+1, eyed); put(x, y+1, iris_d)
+            for c in (x-1, x, x+1, x+2): put(c, y-3, brow)
         x, y, z = P('mouthSide')
         put(x+2, y, lip); put(x+3, y, lip)
     return img

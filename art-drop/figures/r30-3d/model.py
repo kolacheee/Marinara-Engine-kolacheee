@@ -41,24 +41,25 @@ def smax(a, b, k): return -smin(-a, -b, k)
 def scaled(P, sy=1.0, y0=0.0):
     return (P[0], (P[1]-y0)/sy, P[2])
 
-# ---------- joints ----------
-J = dict(hips=(0, 0, .45), spine=(0, 0, .50), neck=(0, .004, .715),
-         sh=(.116, 0, .662), el=(.156, 0, .525), wr=(.183, -.01, .405), hand=(.191, -.017, .362),
-         hip=(.058, 0, .44), kn=(.064, -.005, .245), an=(.07, 0, .05), toe=(.08, -.088, .026))
+# ---------- joints (r26 proportions: ~4.2 heads to the skull top, slim adult) ----------
+J = dict(hips=(0, 0, .5), spine=(0, 0, .56), neck=(0, .004, .757),
+         sh=(.12, 0, .715), el=(.162, 0, .58), wr=(.19, -.012, .462), hand=(.198, -.02, .418),
+         hip=(.056, 0, .47), kn=(.068, -.006, .265), an=(.08, 0, .05), toe=(.092, -.088, .026))
 def M(p, s): return (p[0]*s, p[1], p[2])
 
 # head authored in "old head space" (neck (0,.005,.70), skull centre z .85), then scaled onto the body
-HS = .85; HN_OLD = np.array([0, .005, .70]); HN = np.array(J['neck'])
+HS = .7; HN_OLD = np.array([0, .005, .70]); HN = np.array(J['neck'])
 def hx(P): return tuple((P[i]-HN[i])/HS+HN_OLD[i] for i in range(3))
 def hpt(p): return tuple((np.asarray(p, float)-HN_OLD)*HS+HN)
 def inhead(fn): return lambda P: fn(hx(P))*HS
 
 # ---------- body ----------
 def torso(P):
-    return smin(ell(P, (0, 0, .605), (.106, .076, .09)), ell(P, (0, .003, .475), (.094, .074, .075)), .05)
-def pelvis(P): return ell(P, (0, .003, .47), (.094, .074, .07))
-def neck(P): return rcone(P, (0, .006, .67), (0, .004, .745), .036, .035)
-def skull(P): return smin(ell(P, (0, 0, .85), (.148, .155, .158)), ell(P, (0, -.03, .775), (.105, .108, .085)), .05)
+    d = smin(ell(P, (0, 0, .665), (.102, .066, .08)), ell(P, (0, .003, .51), (.09, .068, .07)), .06)
+    return d
+def pelvis(P): return ell(P, (0, .003, .51), (.092, .07, .07))
+def neck(P): return rcone(P, (0, .006, .72), (0, .004, .78), .032, .03)
+def skull(P): return smin(ell(P, (0, 0, .855), (.143, .155, .152)), ell(P, (0, -.035, .765), (.088, .1, .088)), .06)
 def _head(P):
     d = skull(P)
     d = smin(d, sph(P, (0, -.163, .806), .021), .02)          # nose
@@ -66,12 +67,12 @@ def _head(P):
         d = smin(d, ell(P, (.148*s, .012, .825), (.02, .034, .044)), .012)  # ears
     return d
 head = inhead(_head)
-def uarm(P, s): return rcone(P, M(J['sh'], s), M(J['el'], s), .038, .031)
-def farm(P, s): return rcone(P, M(J['el'], s), M(J['wr'], s), .031, .026)
-def hand(P, s): return ell(P, M(J['hand'], s), (.027, .032, .04))
-def thigh(P, s): return rcone(P, M(J['hip'], s), M(J['kn'], s), .054, .04)
-def shin(P, s): return rcone(P, M(J['kn'], s), M(J['an'], s), .04, .03)
-def foot(P, s): return rcone(P, M((.07, .01, .028), s), M(J['toe'], s), .028, .025)
+def uarm(P, s): return rcone(P, M(J['sh'], s), M(J['el'], s), .035, .029)
+def farm(P, s): return rcone(P, M(J['el'], s), M(J['wr'], s), .029, .024)
+def hand(P, s): return ell(P, M(J['hand'], s), (.025, .03, .04))
+def thigh(P, s): return rcone(P, M(J['hip'], s), M(J['kn'], s), .05, .036)
+def shin(P, s): return rcone(P, M(J['kn'], s), M(J['an'], s), .036, .025)
+def foot(P, s): return rcone(P, M((.08, .012, .028), s), M(J['toe'], s), .027, .023)
 def arm(P, s): return smin(smin(uarm(P, s), farm(P, s), .012), hand(P, s), .015)
 def leg(P, s): return smin(smin(thigh(P, s), shin(P, s), .015), foot(P, s), .015)
 
@@ -84,84 +85,86 @@ def body(P):
     return d
 
 # ---------- shared clothes ----------
+SKIN, HAIR, C1, C2, ACC, LEA, MET, WHT = 1, 2, 3, 4, 5, 6, 7, 8
+WAIST = .555
+
 def trousers(P):
-    d = smin(smin(leg(P, 1), leg(P, -1), .01), pelvis(P), .025)-.011
-    return np.maximum(d, P[2]-.5)
-def boots(P, top=.2):
+    d = smin(smin(leg(P, 1), leg(P, -1), .01), pelvis(P), .025)-.01
+    return np.maximum(d, P[2]-.56)
+def boots(P, top=.2, cuff=.017):
     ds = []
     for s in (1, -1):
-        b = smin(shin(P, s), foot(P, s), .02)-.017
+        b = smin(shin(P, s), foot(P, s), .02)-.011
         b = np.maximum(b, P[2]-top)
-        cuff = np.maximum(shin(P, s)-.026, np.abs(P[2]-(top-.012))-.02)
-        ds.append(np.minimum(b, cuff))
+        c = np.maximum(shin(P, s)-cuff, np.abs(P[2]-(top-.012))-.02)
+        ds.append(np.minimum(b, c))
     return np.maximum(np.minimum(ds[0], ds[1]), -.012-P[2])
-def sleeves(P, infl=.012):
+def sleeves(P, infl=.011):
     ds = [smin(uarm(P, s), farm(P, s), .015)-infl for s in (1, -1)]
     return np.minimum(ds[0], ds[1])
-def waist_band(P, z, h, infl): return np.maximum(torso(P)-infl, np.abs(P[2]-z)-h)
-
-# ---------- outfits: list of (part, mat, fn) ----------
-SKIN, HAIR, C1, C2, ACC, LEA, MET, WHT = 1, 2, 3, 4, 5, 6, 7, 8
+def band(P, z, h, infl): return np.maximum(torso(P)-infl, np.abs(P[2]-z)-h)
+def wrist(P, z, h, infl):
+    ds = [np.maximum(farm(P, s)-infl, np.abs(P[2]-z)-h) for s in (1, -1)]
+    return np.minimum(ds[0], ds[1])
+def skirt(P, z0, z1, r0, r1, sy=.8, folds=0, n=7):
+    Ps = scaled(P, sy, .004)
+    f = folds*np.cos(np.arctan2(P[0], P[1])*n)*np.clip((z0-.04-P[2])/.15, 0, 1) if folds else 0
+    return smax(rcone(Ps, (0, 0, z0), (0, 0, z1), r0, r1)+f, (z1-.008)-P[2], .025)
 
 def outfit_ranger():
-    """Hip tunic, belt, shoulder mantle with a back cape, trousers, tall boots, bracers."""
+    """Thigh-length tunic with trim, belt and buckle, baldric, pouch, hanging sash, scarf, knee cape,
+    one leather shoulder guard, bracers, trousers, cuffed boots."""
     def tunic(P):
-        d = smin(torso(P)-.013, sleeves(P, .011), .015)
-        Ps = scaled(P, .8, .003)
-        sk = rcone(Ps, (0, 0, .5), (0, 0, .375), .1, .132)
-        sk = smax(sk, .372-P[2], .03)
-        return smin(d, sk, .015)
-    def mantle(P):   # thick scarf round the neck with a knot at the front
-        d = ell(P, (0, .004, .684), (.098, .088, .04))
-        return smin(d, ell(P, (.03, -.085, .655), (.032, .022, .04)), .015)
+        d = smin(torso(P)-.012, sleeves(P, .011), .015)
+        return smin(d, skirt(P, WAIST, .43, .082, .128, .8, .006), .015)
+    def scarf(P):
+        d = ell(P, (0, .004, .742), (.082, .074, .034))
+        return smin(d, ell(P, (.028, -.07, .712), (.028, .02, .04)), .012)
     def cape(P):
-        y0 = .1+(0.68-P[2])*.12+.02*np.cos(P[0]*48)*np.clip((.62-P[2])/.3, 0, 1)
+        y0 = .092+(0.74-P[2])*.11+.018*np.cos(P[0]*52)*np.clip((.68-P[2])/.3, 0, 1)
         Ps = (P[0], (P[1]-y0)/.24, P[2])
-        d = rcone(Ps, (0, 0, .655), (0, 0, .25), .11, .2)
-        return smax(d, .24+.012*np.cos(P[0]*48)-P[2], .03)
-    def bracers(P):
-        ds = [np.maximum(farm(P, s)-.018, np.abs(P[2]-.435)-.032) for s in (1, -1)]
-        return np.minimum(ds[0], ds[1])
-    return [('trousers', C2, trousers), ('boots', LEA, lambda P: boots(P, .215)),
-            ('tunic', C1, tunic), ('belt', LEA, lambda P: waist_band(P, .487, .015, .027)),
-            ('buckle', MET, lambda P: ell(P, (0, -.098, .487), (.022, .018, .021))),
-            ('mantle', ACC, mantle), ('cape', ACC, cape),
-            ('trim', WHT, lambda P: np.maximum(tunic(P)-.003, P[2]-.398)),
-            ('strap', LEA, lambda P: np.maximum(torso(P)-.022, np.maximum(np.abs((P[0]*.75+(P[2]-.58))*.8)-.014, .5-P[2]))),
-            ('pouch', LEA, lambda P: ell(P, (-.098, -.045, .44), (.036, .034, .042))),
-            ('pouchclasp', MET, lambda P: sph(P, (-.105, -.08, .445), .013)),
-            ('bracers', LEA, bracers)]
+        d = rcone(Ps, (0, 0, .715), (0, 0, .29), .095, .19)
+        return smax(d, .275+.012*np.cos(P[0]*52)-P[2], .03)
+    return [('trousers', C2, trousers), ('boots', LEA, lambda P: boots(P, .17)),
+            ('tunic', C1, tunic), ('belt', LEA, lambda P: band(P, .55, .014, .024)),
+            ('buckle', MET, lambda P: ell(P, (0, -.092, .55), (.02, .016, .02))),
+            ('mantle', ACC, scarf), ('cape', ACC, cape),
+            ('trim', WHT, lambda P: np.maximum(tunic(P)-.003, P[2]-.452)),
+            ('strap', LEA, lambda P: np.maximum(torso(P)-.02, np.maximum(np.abs((P[0]*.8+(P[2]-.645))*.78)-.012, .56-P[2]))),
+            ('pouch', LEA, lambda P: ell(P, (-.09, -.045, .5), (.032, .03, .038))),
+            ('pouchclasp', MET, lambda P: sph(P, (-.096, -.076, .505), .011)),
+            ('sash', ACC, lambda P: ell(P, (.062, -.062, .47), (.036, .02, .075))),
+            ('guard', LEA, lambda P: ell(P, (.126, 0, .722), (.05, .05, .034))),
+            ('guardrim', MET, lambda P: np.maximum(ell(P, (.128, 0, .722), (.054, .054, .036)), np.abs(P[2]-.708)-.007)),
+            ('bracers', LEA, lambda P: wrist(P, .5, .034, .014))]
 
 def outfit_coat():
-    """Long flared coat split at the front, high collar, cravat, sash, big cuffs."""
+    """Long flared coat split at the front, high collar, cravat, lapels, two rows of buttons,
+    sash with a hanging end, big turned cuffs, hem trim, trousers, boots."""
     def coat(P):
-        d = smin(torso(P)-.017, sleeves(P, .014), .015)
-        Ps = scaled(P, .82, .005)
-        fold = .012*np.cos(np.arctan2(P[0], P[1])*7)*np.clip((.46-P[2])/.2, 0, 1)
-        sk = rcone(Ps, (0, 0, .5), (0, 0, .19), .1, .2)+fold
-        sk = smax(sk, .185-P[2], .03)
-        split = np.maximum(np.abs(P[0])-(.008+(.47-P[2])*.2), P[1]+.02)
-        split = np.maximum(split, P[2]-.465)
-        sk = np.maximum(sk, -split)
-        return smin(d, sk, .015)
+        d = smin(torso(P)-.016, sleeves(P, .013), .015)
+        sk = skirt(P, WAIST+.01, .2, .09, .19, .82, .011)
+        split = np.maximum(np.abs(P[0])-(.006+(.53-P[2])*.17), P[1]+.02)
+        split = np.maximum(split, P[2]-.525)
+        return smin(d, np.maximum(sk, -split), .015)
     def collar(P):
-        d = rcone(P, (0, .01, .68), (0, .018, .745), .062, .082)
-        d = np.maximum(d, -(rcone(P, (0, .0, .68), (0, -.01, .78), .045, .07)))
-        front = np.maximum(np.abs(P[0])-.026, P[1]+.02)
-        return np.maximum(d, -front)
-    def cuffs(P):
-        ds = [np.maximum(farm(P, s)-.028, np.abs(P[2]-.425)-.026) for s in (1, -1)]
-        return np.minimum(ds[0], ds[1])
+        d = rcone(P, (0, .01, .73), (0, .018, .795), .055, .074)
+        d = np.maximum(d, -(rcone(P, (0, .0, .73), (0, -.01, .83), .04, .064)))
+        return np.maximum(d, -np.maximum(np.abs(P[0])-.024, P[1]+.02))
     def lapel(P):
-        d = np.maximum(torso(P)-.022, np.maximum(np.abs(P[0])-.034, P[1]+.03))
-        return np.maximum(d, .5-P[2])
-    return [('trousers', C2, trousers), ('boots', LEA, lambda P: boots(P, .19)),
-            ('coat', C1, coat), ('collar', C1, collar), ('cuffs', WHT, cuffs),
+        d = np.maximum(torso(P)-.021, np.maximum(np.abs(P[0])-(.02+(P[2]-.56)*.22), P[1]+.03))
+        return np.maximum(d, .565-P[2])
+    def buttons(P):
+        ds = [sph(P, (x, -.082-.004*(k == 1), z), .011) for x in (.03, -.03) for k, z in enumerate((.655, .61))]
+        return np.minimum(np.minimum(ds[0], ds[1]), np.minimum(ds[2], ds[3]))
+    return [('trousers', C2, trousers), ('boots', LEA, lambda P: boots(P, .14)),
+            ('coat', C1, coat), ('collar', C1, collar), ('cuffs', WHT, lambda P: wrist(P, .487, .026, .022)),
             ('lapel', ACC, lapel),
-            ('cravat', WHT, lambda P: ell(P, (0, -.074, .658), (.04, .026, .04))),
-            ('sash', ACC, lambda P: waist_band(P, .492, .02, .028)),
-            ('hem', ACC, lambda P: np.maximum(coat(P)-.003, P[2]-.222)),
-            ('buttons', MET, lambda P: np.minimum(sph(P, (.024, -.094, .585), .012), sph(P, (.024, -.098, .54), .012)))]
+            ('cravat', WHT, lambda P: ell(P, (0, -.066, .71), (.036, .024, .04))),
+            ('sash', ACC, lambda P: band(P, .56, .02, .026)),
+            ('sashend', ACC, lambda P: ell(P, (-.07, -.07, .475), (.03, .018, .08))),
+            ('hem', ACC, lambda P: np.maximum(coat(P)-.003, P[2]-.232)),
+            ('buttons', MET, buttons)]
 
 # ---------- hair (old head space) ----------
 def hair_cap(P, infl=.024, line=.815, slope=.55):
@@ -191,7 +194,7 @@ def hair_spiky():
         ([(.15, .0, .9), (.185, -.02, .82), (.18, -.02, .75)], [.04, .032, .008]),                            # sideburn R
         ([(-.15, .0, .9), (-.18, -.02, .83), (-.175, -.02, .77)], [.04, .03, .008]),                          # sideburn L
     ]
-    return locks_parts(lambda P: hair_cap(P, .034), locks)
+    return locks_parts(lambda P: hair_cap(P, .034, .8), locks)
 
 def hair_pony():
     """Long hair: parted fringe in strands, long side locks, high ponytail swept to one side, with a tie."""
@@ -206,12 +209,12 @@ def hair_pony():
         locks.append(([(0, .12, .99), (.05+dx, .2, 1.03), (.14+dx, .25, .96+dz), (.2+dx, .25, .8+dz), (.2+dx, .22, .64+dz), (.17+dx, .2, .54+dz)],
                       [.045*r, .06*r, .068*r, .06*r, .042*r, .008]))
     tie = ('tie', ACC, inhead(lambda P: ell(P, (.02, .15, 1.0), (.07, .055, .06))))
-    return locks_parts(lambda P: hair_cap(P, .03, .80, .5), locks, extra=[tie])
+    return locks_parts(lambda P: hair_cap(P, .03, .785, .5), locks, extra=[tie])
 
 def hair_curls():
     """Big voluminous curls to the jaw, each curl its own lump."""
     rng = np.random.default_rng(7)
-    parts = [('hair_cap', HAIR, inhead(lambda P: hair_cap(P, .03, .80, .5)))]
+    parts = [('hair_cap', HAIR, inhead(lambda P: hair_cap(P, .03, .785, .5)))]
     n = 60; cs = []
     for i in range(n):
         z = 1-2*(i+.5)/n; r = np.sqrt(1-z*z); th = i*2.399963
@@ -268,18 +271,18 @@ PIVOT = {'hips': J['hips'], 'spine': J['spine'], 'head': J['neck'],
          'uarm.L': J['sh'], 'farm.L': J['el'], 'uarm.R': M(J['sh'], -1), 'farm.R': M(J['el'], -1),
          'thigh.L': J['hip'], 'shin.L': J['kn'], 'foot.L': J['an'],
          'thigh.R': M(J['hip'], -1), 'shin.R': M(J['kn'], -1), 'foot.R': M(J['an'], -1),
-         'tail': hpt((0, .14, 1.0)), 'cape': (0, .06, .68)}
+         'tail': hpt((0, .14, 1.0)), 'cape': (0, .07, .735)}
 # weight capsules: bone -> (a, b, ra, rb, side)
-WCAP = {'hips': ((0, 0, .43), (0, 0, .48), .085, .085, 0), 'spine': ((0, 0, .54), (0, 0, .65), .085, .09, 0),
-        'head': ((0, 0, .745), (0, 0, .9), .1, .13, 0)}
+WCAP = {'hips': ((0, 0, .48), (0, 0, .53), .08, .08, 0), 'spine': ((0, 0, .6), (0, 0, .7), .08, .085, 0),
+        'head': ((0, 0, .79), (0, 0, .92), .085, .11, 0)}
 for s, n in ((1, 'L'), (-1, 'R')):
-    WCAP['uarm.'+n] = (M(J['sh'], s), M(J['el'], s), .038, .031, s)
-    WCAP['farm.'+n] = (M(J['el'], s), M(J['hand'], s), .031, .03, s)
-    WCAP['thigh.'+n] = (M(J['hip'], s), M(J['kn'], s), .054, .04, s)
-    WCAP['shin.'+n] = (M(J['kn'], s), M(J['an'], s), .04, .03, s)
-    WCAP['foot.'+n] = (M((.07, .01, .028), s), M(J['toe'], s), .03, .027, s)
+    WCAP['uarm.'+n] = (M(J['sh'], s), M(J['el'], s), .035, .029, s)
+    WCAP['farm.'+n] = (M(J['el'], s), M(J['hand'], s), .029, .028, s)
+    WCAP['thigh.'+n] = (M(J['hip'], s), M(J['kn'], s), .052, .038, s)
+    WCAP['shin.'+n] = (M(J['kn'], s), M(J['an'], s), .038, .027, s)
+    WCAP['foot.'+n] = (M((.08, .012, .028), s), M(J['toe'], s), .03, .026, s)
 
-def auto_weights(v, sigma=.018):
+def auto_weights(v, sigma=.016):
     P = (v[:, 0], v[:, 1], v[:, 2])
     W = np.zeros((len(v), len(BONES)))
     for b, (a, c, ra, rb, s) in WCAP.items():
@@ -316,11 +319,11 @@ def weights_for(layer, parts, v, vpart):
                 W[m] = W[m]*(1-t)+one(v[m], 'tail')*t
         elif n in ('mantle', 'clasp', 'collar', 'cravat', 'lapel', 'buttons', 'strap'): W[m] = one(v[m], 'spine')
         elif n == 'cape':
-            t = np.clip((.66-v[m, 2])/.1, 0, 1)[:, None]
+            t = np.clip((.71-v[m, 2])/.1, 0, 1)[:, None]
             W[m] = one(v[m], 'spine')*(1-t)+one(v[m], 'cape')*t
-        elif n in ('belt', 'buckle', 'sash', 'pouch', 'pouchclasp'): W[m] = one(v[m], 'hips')
-        elif n in ('tunic', 'trim'): W[m] = skirt_weights(v[m], .5, .43, .55)
-        elif n in ('coat', 'hem'): W[m] = skirt_weights(v[m], .5, .41, .4)
+        elif n in ('belt', 'buckle', 'pouch', 'pouchclasp') or (n == 'sash' and layer == 'outfit_coat'): W[m] = one(v[m], 'hips')
+        elif n in ('tunic', 'trim') or (n == 'sash' and layer == 'outfit_ranger'): W[m] = skirt_weights(v[m], .555, .48, .55)
+        elif n in ('coat', 'hem', 'sashend'): W[m] = skirt_weights(v[m], .56, .46, .4)
     return W
 
 def rot(rx, ry, rz):
@@ -343,7 +346,7 @@ def fk(pose):
     # ground contact: lowest sole point to z=0
     lo = 1e9
     for s, n in ((1, 'L'), (-1, 'R')):
-        for q in ((.07, .035, 0), (.08, -.108, 0)):
+        for q in ((.08, .035, 0), (.092, -.108, 0)):
             lo = min(lo, (G['foot.'+n]@np.array([q[0]*s, q[1], q[2], 1]))[2])
     S = np.eye(4); S[2, 3] = -lo
     return np.stack([S@G[b] for b in BONES])
@@ -359,8 +362,9 @@ def skin(v, W, G):
 
 # ---------- poses ----------
 def idle():
-    return {'uarm.L': (4, 13, 0), 'uarm.R': (8, -10, 0), 'farm.L': (-12, 3, 0), 'farm.R': (-34, -4, 0), 'head': (2, 0, 0),
-            'hips': (0, 1.5, 0), 'spine': (0, -2.5, 0), 'thigh.L': (-3, 0, 14), 'thigh.R': (2, 0, -5), 'shin.L': (3, 0, 0)}
+    # relaxed contrapposto: weight on one leg, right hand on the hip
+    return {'uarm.L': (5, 8, 0), 'farm.L': (-14, 4, 0), 'uarm.R': (14, 22, 0), 'farm.R': (-18, -78, 0), 'head': (2, -2, 3),
+            'hips': (0, 3, 0), 'spine': (0, -5, 0), 'thigh.L': (-3, -3, 12), 'thigh.R': (2, 0, -4), 'shin.L': (4, 0, 0)}
 
 def walk(ph):
     s = np.sin(2*np.pi*ph); c = np.cos(2*np.pi*ph)
@@ -374,7 +378,7 @@ def walk(ph):
     for n, (ss, cc) in (('L', (s, c)), ('R', (-s, -c))):
         th, kn, ft = legp(ss, cc)
         p['thigh.'+n] = (th, 0, 0); p['shin.'+n] = (kn, 0, 0); p['foot.'+n] = (ft, 0, 0)
-        ry = 12 if n == 'L' else -12
+        ry = 8 if n == 'L' else -8
         p['uarm.'+n] = (19*ss+2, ry, 0)
         p['farm.'+n] = (-(16+12*max(0, -ss)), 0, 0)
     p['hips'] = (0, 1.5*s, -4*s)
@@ -400,5 +404,5 @@ def build(name):
     return dict(v=v, f=f, fm=code, W=W)
 
 # face anchors in rest space (head bone)
-ANCH = {k: hpt(p) for k, p in {'eyeL': (.062, -.15, .835), 'eyeR': (-.062, -.15, .835), 'mouth': (0, -.15, .772),
-        'eyeSide': (-.112, -.118, .835), 'mouthSide': (-.06, -.15, .772), 'nose': (0, -.17, .808)}.items()}
+ANCH = {k: hpt(p) for k, p in {'eyeL': (.052, -.15, .84), 'eyeR': (-.052, -.15, .84), 'mouth': (0, -.15, .77),
+        'eyeSide': (-.1, -.125, .84), 'mouthSide': (-.06, -.15, .772), 'nose': (0, -.17, .808)}.items()}

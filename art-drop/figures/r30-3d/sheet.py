@@ -14,12 +14,12 @@ def up(img, k):
 def onbg(img, bg=BG):
     a = img[..., 3:4]/255.; return (img[..., :3]*a+np.array(bg)*(1-a)).astype(np.uint8)
 CH = {
- 'a': dict(hair='hair_spiky', outfit='outfit_ranger', p=pal('#e8b48c', '#3c5fa8', '#3f7d6a', '#4a4458', '#c8553d'), eye=(70, 140, 90)),
- 'b': dict(hair='hair_pony', outfit='outfit_coat', p=pal('#a8693f', '#cfc8d8', '#7b3f8c', '#3b3f55', '#d9a93f'), eye=(60, 120, 200)),
- 'c': dict(hair='hair_curls', outfit='outfit_ranger', p=pal('#7a4a2e', '#c0492c', '#e3dccb', '#3d5a80', '#2f8f7f', lea='#3a3340'), eye=(70, 160, 150)),
- 'd': dict(hair='hair_spiky', outfit='outfit_coat', p=pal('#f1c9a5', '#e0b64a', '#a8323c', '#2f3440', '#e9e2d0'), eye=(60, 120, 200)),
- 'e': dict(hair='hair_pony', outfit='outfit_ranger', p=pal('#d79a6c', '#2c2a33', '#5878b8', '#6b5a48', '#e2c14a'), eye=(120, 80, 50)),
- 'f': dict(hair='hair_curls', outfit='outfit_coat', p=pal('#e8b48c', '#6b4a2f', '#2f6b4f', '#4a3a30', '#c8553d'), eye=(70, 140, 90)),
+ 'a': dict(hair='hair_spiky', outfit='outfit_ranger', p=pal('#dfa878', '#33457f', '#2f6e68', '#4a4352', '#c9562e', lea='#6b4630'), eye=(60, 130, 90)),
+ 'b': dict(hair='hair_pony', outfit='outfit_coat', p=pal('#9a5f3a', '#cfc9d6', '#6a3f7d', '#3a3a4e', '#d1a038', lea='#5a3d2c'), eye=(60, 110, 190)),
+ 'c': dict(hair='hair_curls', outfit='outfit_ranger', p=pal('#7a4a2e', '#b8432a', '#d8cdb4', '#34507a', '#5f7a3a', lea='#3f3640'), eye=(60, 150, 140)),
+ 'd': dict(hair='hair_spiky', outfit='outfit_coat', p=pal('#efc49e', '#d9a93f', '#8a2f3a', '#33363f', '#e3d9c0', lea='#5a3d2c'), eye=(60, 110, 190)),
+ 'e': dict(hair='hair_pony', outfit='outfit_ranger', p=pal('#c98d5e', '#3a2f4a', '#3f5f9a', '#5a4a3e', '#d1a038', lea='#6b4630'), eye=(110, 70, 45)),
+ 'f': dict(hair='hair_curls', outfit='outfit_coat', p=pal('#e3ad82', '#6b4a2f', '#2f5f45', '#3f3530', '#b84a32', lea='#4a3428'), eye=(60, 130, 90)),
 }
 def get(c, pose, d):
     k = CH[c]; return fr(pose, d, k['hair'], k['outfit'], k['p'], k['eye'], 'bdf'.count(c))
