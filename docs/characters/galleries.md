@@ -31,14 +31,18 @@ Supported types are MP4, WebM and MOV. Newest videos are listed first. To see wh
 
 ## Create images with AI
 
-**Create with AI** in the Gallery makes new pictures for this character or persona with your image generation connection. Pick what to make in **Type**:
+**Create with AI** makes new pictures for this character or persona with your image generation connection. It is one window for every picture of the card: **Generate avatar with AI** on the avatar, the Character Sheet's create button, the Gallery's **Create with AI** and the Type list on the sprite generator all open it, each on its own Type. Pick what to make in **Type**:
 
 | Type                | What you get                                                                                                               |
 | ------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| **Avatar**          | The card's avatar. **Use Avatar** sets it.                                                                                 |
 | **Character sheet** | A reference sheet, saved the same way as from the **Character Sheet** section.                                             |
+| **Expressions**     | Sprites of the character's faces. **Choose faces** takes you to the sprite generator in **Images → Sprites**.             |
 | **Background**      | A wide picture of a place, started from the card's scenario. It is saved to the Gallery and labelled as a chat background. |
 | **Sticker sheet**   | One picture with several stickers, cut into one sticker per picture.                                                       |
 | **Emoji sheet**     | The same, as small face emoji.                                                                                             |
+
+Changing **Type** keeps the image model you picked, and so do your reference pictures until you change them by hand. The next picture you make, of any Type, starts on the image model you used last. A card you have not saved yet can only make its avatar.
 
 Before you start: add an image generation connection.
 
@@ -46,8 +50,10 @@ Before you start: add an image generation connection.
 2. Pick a **Type**, and edit the prompt if you want a different look or place.
    The **Style** line under the image model shows the art style the picture gets. Select **Change** to use another style for this picture only. See [Style for one picture](../media/style-profiles.md#style-for-one-picture).
 3. For a sticker or emoji sheet, list the names in **Stickers to draw** or **Emoji to draw**, separated by commas. Up to 16 fit on one sheet.
-4. Click **Generate**.
-5. Click **Save as Background**, **Save Stickers** or **Save Emoji**, or **Save as Character Sheet**.
+4. Click **Generate**. A sticker or emoji sheet that the model draws one sticker at a time shows **Making picture 2 of 4…** while it works.
+5. Click **Use Avatar**, **Save as Background**, **Save Stickers** or **Save Emoji**, or **Save as Character Sheet**.
+
+For **Expressions**, click **Choose faces** instead of **Generate**. The sprite generator opens in **Images → Sprites** with the same image model, prompt and reference pictures, and you pick the faces there. See [Generate sprites with AI](sprites.md#generate-sprites-with-ai).
 
 ### Fix how a sheet was cut
 

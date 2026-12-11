@@ -190,7 +190,7 @@ Once a character has an avatar, an avatar crop tool appears under **Details**. U
 
 Before you start: add an image-generation connection. The AI avatar button appears only when you have one. See [Connecting to an AI Provider](../connections/connecting-to-a-provider.md).
 
-1. Hover the avatar tile and click the wand button. The **Generate Character Avatar** window opens.
+1. Hover the avatar tile and click **Generate avatar with AI**. The **Create with AI** window opens with **Type** set to **Avatar**. It is the same window as the Gallery's **Create with AI**, so you can switch **Type** to make another picture of the card. See [Create images with AI](galleries.md#create-images-with-ai).
 2. Pick an **Image Generation Connection**.
 3. Check or edit the **Avatar Prompt**. It starts from the **Image tags** of **Appearance** when **Use for image prompts** is ticked and they are filled. Otherwise it uses **Appearance**, then **Description**, then **Personality**, whichever has text first.
 4. If the card already has an avatar, you can tick **Use current avatar as a reference**.
