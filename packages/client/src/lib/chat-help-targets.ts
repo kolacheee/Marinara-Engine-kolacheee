@@ -103,9 +103,13 @@ const TARGETS = {
     "windowClose",
     `${CHAT_SETTINGS_WINDOW} [data-window-control="close"]`,
   ),
-  // The whole switch row, not just its ? button.
+  // The dice in Chat settings' header (classic layout) or the new layout's Trackers button beside Chat settings.
   "tracker-panel": {
-    ...chatHelpTarget("tracker-panel", "trackerPanel", '[data-tracker-panel-toggle="chat-settings"]'),
+    ...chatHelpTarget(
+      "tracker-panel",
+      "trackerPanel",
+      '[data-tracker-panel-toggle="chat-settings"], [data-tracker-panel-toggle="topbar"]',
+    ),
     bodyKey: "chat.settings.trackerPanelHelp",
   },
   // On a phone, the bubble the Tracker Panel switch shows.

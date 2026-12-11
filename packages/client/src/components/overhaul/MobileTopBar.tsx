@@ -6,6 +6,7 @@
 // message composer. Tabs are not shown in the bar; they live in a
 // Safari-style All Tabs viewer, opened from the Stack menu.
 // ──────────────────────────────────────────────
+import { TrackersButton, trackersButtonShown } from "./TrackersButton";
 import { scrollBehavior } from "../../lib/reduced-motion";
 import { toggleChatSettings as toggleChatSettingsWindow } from "../../lib/chat-settings-close";
 import { Fragment, useEffect, useLayoutEffect, useRef, useState } from "react";
@@ -497,6 +498,10 @@ export function OverhaulMobileTopBar() {
           >
             <Settings2 size={22} />
           </button>
+        ) : null}
+        {/* Roleplay with agents on: Trackers, in the place Game chats keep their pane button (owner call 10). */}
+        {chatOnScreen && activeChat && trackersButtonShown(activeChat) ? (
+          <TrackersButton chatId={activeChat.id} touch showLabel={false} />
         ) : null}
         {/* Party, Inventory, Journal, Map and Sessions, as on a computer; the pane opens over the scene. */}
         {chatOnScreen && gamePaneToggleShown ? <GamePaneToggle touch /> : null}

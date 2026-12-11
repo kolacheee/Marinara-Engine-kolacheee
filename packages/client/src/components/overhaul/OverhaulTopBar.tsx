@@ -106,6 +106,7 @@ import { PancakeIcon } from "../../lib/pancake-icon";
 import { deletedChatTabs } from "./deleted-chat-tabs";
 import { CHAT_MODE_KIND_KEYS, ChatTabMode } from "./ChatTabMode";
 import { chatSettingsUsesDock } from "../ui/window-dock/dock-actions";
+import { TrackersButton, trackersButtonShown } from "./TrackersButton";
 // Its own chunk, so the app shell stays under the bundle budget.
 const DesktopTabStrip = lazy(() => import("./DesktopTabStrip").then((module) => ({ default: module.DesktopTabStrip })));
 
@@ -1325,6 +1326,10 @@ export const OverhaulTopBar = memo(function OverhaulTopBar({ tabRowSlot }: { tab
                 <span>{localize("Chat settings")}</span>
               </button>
             )}
+            {/* Roleplay with agents on: Trackers shows or hides the Tracker panel (QC panel 7, owner call 10). */}
+            {chatOnScreen && activeChat && trackersButtonShown(activeChat) ? (
+              <TrackersButton chatId={activeChat.id} />
+            ) : null}
             {chatOnScreen && gamePaneToggleShown ? (
               <GamePaneToggle />
             ) : gameTabOpen ? (

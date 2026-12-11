@@ -2956,7 +2956,8 @@ export function ChatSettingsDrawer({
       <RotateCcw size="0.8125rem" />
     </button>
   );
-  // Quick switches: the phone's Quick page and the computer's Quick view show the same three.
+  // Quick switches: the phone's Quick page and the computer's Quick view show the same two. The Tracker panel switch
+  // left for the Trackers button beside Chat settings in the top bar, the one way to show it (QC panel 7, call 10).
   const quickSwitches: MobileQuickSwitch[] = [
     {
       id: "agents",
@@ -2965,16 +2966,6 @@ export function ChatSettingsDrawer({
       disabled: updateMeta.isPending,
       onToggle: () => updateMeta.mutate({ id: chat.id, enableAgents: metadata.enableAgents !== true }),
     },
-    ...(trackerPanelToggleAvailable
-      ? [
-          {
-            id: "trackers",
-            label: localizeUi("chat.settings.quick.trackers", { defaultValue: "Tracker panel" }),
-            on: trackerPanelShown,
-            onToggle: toggleTrackerPanel,
-          },
-        ]
-      : []),
     {
       id: "translate",
       label: localizeUi("chat.settings.quick.translate", { defaultValue: "Translate" }),
@@ -2983,21 +2974,23 @@ export function ChatSettingsDrawer({
       onToggle: () => updateTranslationMeta.mutate({ id: chat.id, autoTranslate: metadata.autoTranslate !== true }),
     },
   ];
-  // The Tracker Panel dice: in every Chat settings header, docked too (desktop, ultrawide, tablet landscape).
-  const trackerPanelButton = trackerPanelToggleAvailable ? (
-    <button
-      type="button"
-      data-tracker-panel-toggle="chat-settings"
-      data-chat-settings-control="tracker-panel"
-      aria-pressed={trackerPanelShown}
-      aria-label={trackerPanelLabel}
-      title={trackerPanelLabel}
-      className="mari-window__control"
-      onClick={toggleTrackerPanel}
-    >
-      <TrackerPanelIcon size="0.9375rem" />
-    </button>
-  ) : null;
+  // The Tracker Panel dice: in every Chat settings header, docked too, in the classic layout. The new layout's top bar has
+  // a Trackers button beside Chat settings instead (QC panel 7, owner call 10), so it is not shown twice.
+  const trackerPanelButton =
+    trackerPanelToggleAvailable && !overhaulActive ? (
+      <button
+        type="button"
+        data-tracker-panel-toggle="chat-settings"
+        data-chat-settings-control="tracker-panel"
+        aria-pressed={trackerPanelShown}
+        aria-label={trackerPanelLabel}
+        title={trackerPanelLabel}
+        className="mari-window__control"
+        onClick={toggleTrackerPanel}
+      >
+        <TrackerPanelIcon size="0.9375rem" />
+      </button>
+    ) : null;
   // Reset View and the favorite arrangement, then the Tracker Panel dice and window controls.
   const headerControls = (
     <>
