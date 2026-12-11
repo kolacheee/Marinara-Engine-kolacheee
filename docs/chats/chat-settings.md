@@ -6,8 +6,8 @@
 
 Open a chat, then click **Chat settings** at the top right. On a phone, or a tablet held upright, tap the sliders icon at the top right. How the sections open depends on the screen:
 
-- **Computer, or a tablet turned sideways**: Chat settings opens as a panel on the right of the chat, next to the sidebar. Click a section's title to open it, and click it again to fold it away. **Edit** at the top lets you reorder, hide or pop out sections, choose **Docked** or **Floating** for the panel, and pick a chat setup. Click **Done** when you finish. **X** closes the panel.
-- **Phone, or a tablet held upright**: a sheet opens (from the bottom on a phone; on a tablet, a full-height sheet on the right that keeps its size as you move between pages) with the most used rows (**Connection**, **Prompt preset**, **Persona**, **Lorebooks**), switches for **Agents**, **Trackers** and **Translate**, and **All settings**. **All settings** lists every section in groups: **Model**, **People**, **Memory**, **Agents and tools**, **Appearance**, **Writing** and **This chat**. Tap a row to open that section as its own page, and tap the back arrow to return.
+- **Computer, or a tablet turned sideways**: Chat settings opens as a panel on the right of the chat, next to the sidebar, on its **Quick** view: the same pinned sections and switches as the Quick page on a phone, with **All settings** at the end. **All** (beside the search field) lists every section under the same groups as on a phone. Click a section's title to open it, and click it again to fold it away. **Edit** at the top lets you reorder, hide or pop out sections, choose **Docked** or **Floating** for the panel, and pick a chat setup. Click **Done** when you finish. **X** closes the panel.
+- **Phone, or a tablet held upright**: a sheet opens (from the bottom on a phone; on a tablet, a full-height sheet on the right that keeps its size as you move between pages) with the most used rows (**Connection**, **Prompt preset**, **Persona**, **Lorebooks**), switches for **Agents**, **Trackers** and **Translate**, and **All settings**. **All settings** lists every section in groups: **Model**, **People**, **Memory**, **Agents and tools**, **Appearance**, **Writing** and **Name and history**. Tap a row to open that section as its own page, and tap the back arrow to return.
 
 Chat settings does not open by itself when you create a chat. After the first reply in your first chat, once you have stopped typing and tapping for a few seconds, a small tip points at **Chat settings**; click **Got it**. If you open Chat settings first, the tip never shows. The **?** Help button in the chat opens a help overlay that numbers the parts of the chat and explains the icons under messages. Click or tap anywhere to close it. **Hide Help button permanently**, at the bottom of the overlay, removes the Help button from your chats.
 
@@ -27,13 +27,23 @@ While a chat is open, <kbd>Ctrl</kbd>+<kbd>K</kbd> lists matches under **This ch
 
 On a phone or tablet, the field is at the top of the Quick page and **All settings**. A result opens that section's page.
 
+## This chat or all chats
+
+Each section's title carries a small tag that says what its changes reach:
+
+- **This chat**: changes apply to this chat only. Most sections are like this.
+- **All chats**: changes apply to every chat. **Impersonate** is the one section like this.
+- **Both tags**: the section mixes the two. In **Agents**, which agents run is this chat's choice, but an agent card's own settings belong to the agent and follow it into every chat that uses it. In **Regex scripts**, switching a character's script on or off changes it wherever that character plays.
+
+Point at a tag for a short explanation. On a phone, or a tablet held upright, the **All settings** list tags only the sections that reach other chats, with a line at its top saying the rest change this chat only.
+
 ## Quick: your pinned sections
 
 Pin the sections you use most so they are one tap away.
 
 - **Pin a section:** On a computer, point at a section's title and click the pin beside it. On a phone or tablet, open the section's page and tap the pin in its header, beside the close button. In **Edit**, each row has a pin beside the eye.
 - **Phone and tablet:** the Quick page shows your pinned sections, then the **Agents**, **Tracker panel** and **Translate** switches and **All settings**. It starts with Connection, Prompt preset, Persona and Lorebooks.
-- **Computer:** switch between **Quick** and **All** beside the search field. Quick shows only your pinned sections, then the same **Agents**, **Tracker panel** and **Translate** switches as on a phone, with **All settings** at the end. All is the default.
+- **Computer:** switch between **Quick** and **All** beside the search field. Quick shows only your pinned sections, then the same **Agents**, **Tracker panel** and **Translate** switches as on a phone, with **All settings** at the end. Chat settings opens on Quick each time, like on a phone; a link to one section (from **Find a setting**, <kbd>Ctrl</kbd>+<kbd>K</kbd> or a button elsewhere) opens **All** on that section. **All** shows every section under the phone's group headings: **Model**, **People**, **Memory**, **Agents and tools**, **Appearance**, **Writing** and **Name and history**. Sections you moved in **Edit** come first, before the groups.
 - **Order:** drag sections in **Edit**. Quick follows the same order.
 
 Pins are kept per chat mode, like Edit's order and hidden sections. **Reset view** puts the starting pins back too.

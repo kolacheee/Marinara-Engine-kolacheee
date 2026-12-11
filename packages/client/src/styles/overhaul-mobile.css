@@ -1902,6 +1902,33 @@
 .ovm-cs-row__title + * {
   margin-left: auto;
 }
+/* The "This chat" / "All chats" tag sits right after the name; what follows it goes to the right instead. The name
+   may then give way too (after the value), so a long name and its tag still fit a phone's row. */
+.ovm-cs-row__title + .ov-cs-scope-tags {
+  margin-left: 0.5rem;
+}
+[dir="rtl"] .ovm-cs-row__title + .ov-cs-scope-tags {
+  margin-left: 0;
+  margin-right: 0.5rem;
+}
+.ovm-cs-row__title + .ov-cs-scope-tags + * {
+  margin-left: auto;
+}
+.ovm-cs-row__btn > .ovm-cs-row__title {
+  flex-shrink: 1;
+}
+/* In the sheet's list only "All chats" shows; the list's note says the rest change this chat only. */
+[data-ovm-cs-view] .ov-cs-scope-tags[data-chat-settings-scope="chat"],
+[data-ovm-cs-view] .ov-cs-scope[data-scope="chat"] {
+  display: none;
+}
+.ovm-cs-scope-note {
+  margin: 0;
+  padding: 0.75rem 0.375rem 0;
+  color: var(--ov-muted);
+  font-size: 0.8125rem;
+  line-height: 1.35;
+}
 .ovm-cs-row__chev {
   flex: none;
   color: var(--ov-dim);
