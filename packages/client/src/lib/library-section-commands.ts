@@ -66,6 +66,10 @@ export const LIBRARY_SECTION_COMMANDS: Readonly<Record<LibraryPageSection, Libra
     commandId: "library-section:rulesets",
     aliases: ["rulesets", "ruleset", "game rules", "dice rules"],
   },
+  "all-images": {
+    commandId: "library-section:all-images",
+    aliases: ["all images", "images", "pictures", "all pictures", "image gallery", "photos"],
+  },
   backgrounds: {
     commandId: "library-section:backgrounds",
     aliases: ["backgrounds", "background", "wallpapers"],

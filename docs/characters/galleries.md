@@ -155,6 +155,17 @@ The **Videos** sub-tab lists scene videos generated in chats with this character
 - Your persona's gallery lists a clip only when it names your persona.
 - Older videos, and videos from Roleplay and Game Mode chats, are listed for every character and the persona of their chat.
 
+## See every picture in one place
+
+**Library → Assets → All images** lists the pictures of every character, persona and chat in one grid: avatars, gallery pictures, sprites, character sheets, chat pictures and your profile gallery. Backgrounds have their own **Backgrounds** tab.
+
+- **Search by owner or name** filters the grid as you type.
+- The owner menu (**Everyone** at first) shows one character, persona or chat.
+- **All kinds** narrows the grid to one kind: **Avatar**, **Gallery picture**, **Sprite**, **Character sheet**, **Chat picture** or **Profile gallery**.
+- Click a picture to see it larger, with arrows to the next one. The **⋯** on a tile, or a right-click, has **Open**, **Download** and **Delete**.
+
+**Delete** removes the picture for good after you confirm, the same as deleting it in its own gallery. Avatars have no **Delete** here: change an avatar in the character or persona editor.
+
 ## Related guides
 
 - [Creating and Editing Characters](creating-and-editing-characters.md)
