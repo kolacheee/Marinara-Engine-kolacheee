@@ -26,5 +26,11 @@ function SectionCount({ section, extra }: { section: string; extra?: string | nu
   const counts = useLibraryCounts();
   const label = useLibraryCountLabel()(section, counts[section]);
   if (!label) return null;
-  return <small className="ov-page-count">{extra ? `${label} · ${extra}` : label}</small>;
+  return (
+    <small className="ov-page-count">
+      {label}
+      {extra ? <span> · </span> : null}
+      {extra}
+    </small>
+  );
 }
