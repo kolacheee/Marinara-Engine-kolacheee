@@ -11,7 +11,7 @@ import { toggleChatSettings as toggleChatSettingsWindow } from "../../lib/chat-s
 import { Fragment, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
-import { ArrowUp, Check, Home, Layers, MessageCircle, Plus, Search, Settings2, X } from "lucide-react";
+import { ArrowUp, Check, Home, Layers, MessageCircle, Plus, Search, Settings, Settings2, X } from "lucide-react";
 import { PancakeIcon } from "../../lib/pancake-icon";
 import type { Chat } from "@marinara-engine/shared";
 import { useUIStore } from "../../stores/ui.store";
@@ -48,7 +48,7 @@ import { useNavigationKeys } from "./use-navigation-keys";
 import { useTabScrollMemory } from "./use-tab-scroll-memory";
 import { MobileSidePage } from "./SidePane";
 import { useHorizontalSwipe, type SwipeDirection } from "./use-horizontal-swipe";
-import { pressMobileLibraryButton } from "./library-navigation";
+import { openLibrarySection, pressMobileLibraryButton } from "./library-navigation";
 
 /** Leave the Chats list or a mobile side panel before showing something else in the main area. */
 function closeMobilePanels() {
@@ -248,7 +248,26 @@ function AllTabsViewer({ chats, current }: { chats: Chat[]; current: OverhaulTab
       </div>
       <footer className="ovm-alltabs__foot">
         {/* Icon buttons with a word under them: a bare "+" read as a mystery and the pancake as a sticker (QC panel 7,
-            p6-10). "New tab" opens Search, where anything you pick opens in a tab. */}
+            p6-10). In the top bar's order on a computer: AIO, then "New tab" (Search there), then Settings, where AIO
+            used to sit (owner, Dec 11). "New tab" opens Search, where anything you pick opens in a tab. */}
+        <button
+          type="button"
+          className={cn("ovm-alltabs__tool", currentKey === "prompt-viewer:main" && "is-on")}
+          aria-label={localize("AIO: All-in-one prompt viewer")}
+          aria-pressed={currentKey === "prompt-viewer:main"}
+          onClick={() => {
+            setOpen(false);
+            closeMobilePanels();
+            openPromptViewerTab();
+          }}
+        >
+          <span className="ovm-round" aria-hidden="true">
+            <PancakeIcon size={22} />
+          </span>
+          <span className="ovm-alltabs__cap" aria-hidden="true">
+            {localize("AIO")}
+          </span>
+        </button>
         <button
           type="button"
           className="ovm-alltabs__tool"
@@ -265,23 +284,24 @@ function AllTabsViewer({ chats, current }: { chats: Chat[]; current: OverhaulTab
             {localize("New tab")}
           </span>
         </button>
-        {/* Beside "new tab", like the desktop's Prompt viewer button beside Search. */}
+        {/* Library › Settings, the same as the Library page's Settings button. */}
         <button
           type="button"
-          className={cn("ovm-alltabs__tool", currentKey === "prompt-viewer:main" && "is-on")}
-          aria-label={localize("AIO prompt viewer")}
-          aria-pressed={currentKey === "prompt-viewer:main"}
+          className={cn("ovm-alltabs__tool", currentKey === "library:settings" && "is-on")}
+          aria-label={localize("Settings")}
+          aria-pressed={currentKey === "library:settings"}
+          data-tour="settings-button"
           onClick={() => {
             setOpen(false);
             closeMobilePanels();
-            openPromptViewerTab();
+            openLibrarySection("settings");
           }}
         >
           <span className="ovm-round" aria-hidden="true">
-            <PancakeIcon size={22} />
+            <Settings size={22} />
           </span>
           <span className="ovm-alltabs__cap" aria-hidden="true">
-            {localize("AIO")}
+            {localize("Settings")}
           </span>
         </button>
         <label className="ovm-alltabs__search">

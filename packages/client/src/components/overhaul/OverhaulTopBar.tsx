@@ -39,6 +39,7 @@ import {
   Pencil,
   Regex,
   Search,
+  Settings,
   Settings2,
   Sparkles,
   Users,
@@ -630,7 +631,8 @@ export function DocumentTitle({ tab, chats }: { tab: OverhaulTab | null; chats: 
   const localize = useLocalizedUiText();
   const label = useTabLabelText(tab ?? HOME_TITLE_TAB, chats);
   const base = t("app.documentTitle", "Marinara Engine");
-  const text = tab ? label : localize("Home");
+  // The tab keeps the short "AIO"; the window title spells it out (owner, Dec 11).
+  const text = tab ? (tab.kind === "prompt-viewer" ? localize("AIO (All-in-one)") : label) : localize("Home");
   useEffect(() => {
     document.title = `${text} · ${base}`;
   }, [base, text]);
@@ -1193,6 +1195,7 @@ export const OverhaulTopBar = memo(function OverhaulTopBar({ tabRowSlot }: { tab
   const modeLabel = activeChat
     ? localize(activeChat.mode === "conversation" ? "Conversation" : activeChat.mode === "game" ? "Game" : "Roleplay")
     : "";
+  const settingsOn = current?.kind === "library" && current.id === "settings";
 
   return (
     <>
@@ -1236,6 +1239,21 @@ export const OverhaulTopBar = memo(function OverhaulTopBar({ tabRowSlot }: { tab
         <Suspense fallback={<nav className="ov-tabs" aria-label={localize("Open tabs")} />}>
           <DesktopTabStrip chats={chats} current={current} currentKey={currentKey} rowSlot={tabRowSlot} />
         </Suspense>
+        {/* AIO, Search, Settings (owner, Dec 11): the pancake moved left of Search and the Settings gear took its
+            place, the same order as the phone's All tabs (AIO, New tab, Settings). */}
+        <button
+          type="button"
+          // Named on screen like Docs, not a bare pancake; the tooltip spells the name out (owner, Dec 11).
+          className={cn("ov-text-btn", current?.kind === "prompt-viewer" && "is-on")}
+          aria-pressed={current?.kind === "prompt-viewer"}
+          onClick={() => openPromptViewerTab()}
+          data-tour="prompt-viewer-button"
+          title={localize("AIO: All-in-one prompt viewer")}
+          aria-label={localize("AIO: All-in-one prompt viewer")}
+        >
+          <PancakeIcon size={15} />
+          <span>{localize("AIO")}</span>
+        </button>
         <button
           type="button"
           className="ov-icon-btn"
@@ -1250,17 +1268,18 @@ export const OverhaulTopBar = memo(function OverhaulTopBar({ tabRowSlot }: { tab
         >
           <Search size={15} />
         </button>
+        {/* Library › Settings, one press from every page (QC panel 7, p1-15 and others: testers looked for it here). */}
         <button
           type="button"
-          // Named on screen like Docs, not a bare pancake.
-          className={cn("ov-text-btn", current?.kind === "prompt-viewer" && "is-on")}
-          aria-pressed={current?.kind === "prompt-viewer"}
-          onClick={() => openPromptViewerTab()}
-          data-tour="prompt-viewer-button"
-          title={localize("AIO prompt viewer")}
+          className={cn("ov-icon-btn", settingsOn && "is-on")}
+          aria-pressed={settingsOn}
+          onClick={() => openLibrarySection("settings")}
+          data-tour="settings-button"
+          title={localize("Settings")}
+          aria-label={localize("Settings")}
+          {...splitDragProps(() => ({ kind: "library", id: "settings" }))}
         >
-          <PancakeIcon size={15} />
-          <span>{localize("AIO")}</span>
+          <Settings size={15} aria-hidden="true" />
         </button>
         <div className="ov-topbar__right">
           <MariTopbarStatus state={mariEdgeGlow} />
