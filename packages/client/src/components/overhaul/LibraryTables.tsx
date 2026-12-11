@@ -47,9 +47,11 @@ import {
   importHeadAction,
   newHeadPrimary,
   selectHeadAction,
+  trashHeadAction,
   type HeadAction,
   type HeadPrimary,
 } from "./HeadActions";
+import { openDeletedChatsPage } from "./library-navigation";
 import { toast } from "sonner";
 import { ImportRegexModal, type RegexImportFileResult } from "../modals/ImportRegexModal";
 import {
@@ -1160,6 +1162,7 @@ function LorebookBooksPage({ onTab }: { onTab: (tab: LorebooksTab) => void }) {
       noun: localize("lorebooks"),
       localize,
       names,
+      trash: "lorebook",
     });
     if (failed) selection.set(new Set(failed));
     if (failed && !failed.length) selection.stop();
@@ -1245,6 +1248,7 @@ function LorebookBooksPage({ onTab }: { onTab: (tab: LorebooksTab) => void }) {
           localizeUi("ui.panels.resourceLibraryLauncher.downloadLorebooks"),
         ),
         importHeadAction(localize("Import"), () => openModal("import-lorebook", { inline: true })),
+        trashHeadAction(localizeUi("chat.trash.title"), () => openDeletedChatsPage("lorebook")),
       ]}
       primary={newHeadPrimary(localize("New lorebook"), localize("New"), () => openModal("create-lorebook"))}
       searchPlaceholder={localize("Search lorebooks")}
@@ -1443,6 +1447,7 @@ export function PresetsLanding() {
       noun: localize("presets"),
       localize,
       names,
+      trash: "preset",
     });
     if (failed) selection.set(new Set(failed));
     if (failed && !failed.length) selection.stop();
@@ -1545,7 +1550,10 @@ export function PresetsLanding() {
   return (
     <ListPage
       title={localize("Presets")}
-      actions={[importHeadAction(localize("Import"), () => openModal("import-preset", { inline: true }))]}
+      actions={[
+        importHeadAction(localize("Import"), () => openModal("import-preset", { inline: true })),
+        trashHeadAction(localizeUi("chat.trash.title"), () => openDeletedChatsPage("preset")),
+      ]}
       primary={newHeadPrimary(localize("New preset"), localize("New"), () => openModal("create-preset"))}
       searchPlaceholder={localize("Search presets")}
       search={search}
