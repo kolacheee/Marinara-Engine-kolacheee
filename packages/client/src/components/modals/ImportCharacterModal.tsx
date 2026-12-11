@@ -1092,7 +1092,7 @@ export function ImportCharacterModal({ open, onClose, library = "character", imp
               onClick={toggleMoreOptions}
             >
               <ChevronRight size={14} aria-hidden="true" className={cn("ov-imp__morechev", moreOptions && "is-open")} />
-              {localizeUi("ui.modals.importcharactermodal.moreOptions")}
+              <span className="ov-imp__morelabel">{localizeUi("ui.modals.importcharactermodal.moreOptions")}</span>
               {moreOptions ? null : (
                 <span className="ov-imp__morehint">{localizeUi("ui.modals.importcharactermodal.moreOptionsHint")}</span>
               )}

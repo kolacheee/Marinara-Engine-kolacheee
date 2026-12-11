@@ -3784,6 +3784,19 @@
   padding: 0 1rem;
   font-size: 1rem;
 }
+/* More options in Import character: a 44px touch row, its hint on its own line under the label. */
+:root[data-overhaul="mobile"] .ov-imp__more {
+  min-height: 2.75rem;
+}
+:root[data-overhaul="mobile"] .ov-imp__morehint {
+  flex-basis: 100%;
+  padding-left: 1.25rem;
+  font-size: 0.75rem;
+}
+:root[dir="rtl"][data-overhaul="mobile"] .ov-imp__morehint {
+  padding-right: 1.25rem;
+  padding-left: 0;
+}
 :root[data-overhaul="mobile"] .ov-imp__pick {
   grid-template-columns: minmax(0, 1fr);
   gap: 0.375rem;
@@ -5168,6 +5181,16 @@
   section[id^="settings-section-"]
   > div:last-child:not(#ovm-x) {
   margin-inline: -1rem;
+}
+/* CSS themes and Chat widget style inside Theme: their titles line up with Theme's own rows (QC panel 7 board). */
+:root[data-overhaul="mobile"]
+  .ovm-settings
+  [data-ov-settings-sections]
+  #settings-section-app-style
+  section[id^="settings-section-"]
+  > div:first-child:not(#ovm-x) {
+  padding-right: 0;
+  padding-left: 0;
 }
 /* A section's own page: the page title names it, so only its description shows, wrapped. */
 :root[data-overhaul="mobile"]
