@@ -6,9 +6,9 @@ B = pickle.load(open('bufs.pkl', 'rb'))
 BG = (58, 66, 84)
 def pal(skin, hair, c1, c2, acc, lea='#7a5236', met='#d9a93f', wht='#e9e2d0'):
     return {1: ramp(skin, .95), 2: ramp(hair), 3: ramp(c1), 4: ramp(c2), 5: ramp(acc), 6: ramp(lea), 7: ramp(met), 8: ramp(wht)}
-def fr(pose, d, hair, outfit, p, eye):
+def fr(pose, d, hair, outfit, p, eye, style=0):
     bufs = [B[(pose, 'body', d)], B[(pose, hair, d)], B[(pose, outfit, d)]]
-    return render.frame(bufs, B[(pose, 'G')], d, p, eye)
+    return render.frame(bufs, B[(pose, 'G')], d, p, eye, style)
 def up(img, k):
     return np.kron(img, np.ones((k, k, 1), np.uint8))
 def onbg(img, bg=BG):
@@ -22,7 +22,7 @@ CH = {
  'f': dict(hair='hair_curls', outfit='outfit_coat', p=pal('#e8b48c', '#6b4a2f', '#2f6b4f', '#4a3a30', '#c8553d'), eye=(70, 140, 90)),
 }
 def get(c, pose, d):
-    k = CH[c]; return fr(pose, d, k['hair'], k['outfit'], k['p'], k['eye'])
+    k = CH[c]; return fr(pose, d, k['hair'], k['outfit'], k['p'], k['eye'], 'bdf'.count(c))
 if __name__ == '__main__':
     import sys
     K = 5

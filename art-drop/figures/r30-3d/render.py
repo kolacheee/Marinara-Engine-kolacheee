@@ -25,7 +25,7 @@ def render_layer(v, faces, fm, cam):
     """-> mat (H*SS,W*SS) uint8, depth f32, normal(cam space) f32"""
     f, u, r = cam
     hs, ws, pp = H*SS, W*SS, PPU*SS
-    mat = np.zeros((hs, ws), np.uint8); dep = np.full((hs, ws), 1e9, np.float32)
+    mat = np.zeros((hs, ws), np.uint16); dep = np.full((hs, ws), 1e9, np.float32)
     idx = np.full((hs, ws), -1, np.int32)
     bvh = BVHTree.FromPolygons(v.tolist(), faces.tolist(), all_triangles=True)
     sx = v@r*pp+CX*SS; sy = BASE*SS-v@u*pp
@@ -69,10 +69,10 @@ def downsample(mat, dep, nrm):
     d = dep.reshape(H, SS, W, SS).transpose(0, 2, 1, 3).reshape(H, W, SS*SS)
     n = nrm.reshape(H, SS, W, SS, 3).transpose(0, 2, 1, 3, 4).reshape(H, W, SS*SS, 3)
     cov = (b > 0).mean(2)
-    counts = np.stack([(b == k).sum(2) for k in range(1, 10)], 2)
-    pm = counts.argmax(2)+1
+    counts = (b[..., :, None] == b[..., None, :]).sum(3)*(b > 0)
+    pm = np.take_along_axis(b, counts.argmax(2)[..., None], 2)[..., 0]
     filled = cov >= .5
-    pm = np.where(filled, pm, 0).astype(np.uint8)
+    pm = np.where(filled, pm, 0).astype(np.uint16)
     sel = (b == pm[:, :, None]) & filled[:, :, None]
     cnt = np.maximum(sel.sum(2), 1)
     pd = np.where(filled, (np.where(sel, d, 0)).sum(2)/cnt, 1e9)
@@ -111,28 +111,39 @@ def mode_fix(lab, valid, group=None, iters=1):
 
 TH = (-.18, .30, .86)   # tone thresholds on lit value
 
-def shade(pm, pd, pn, d):
-    """-> tone 0..3 per pixel (-1 = line), outline mask w/ material"""
+def shade(code, pd, pn, d):
+    """-> tone 0..3 per pixel, line mask"""
+    pm = code & 15; side = (code >> 4) & 3; sub = code >> 6
     filled = pm > 0
     lit = pn@light(d)
     lit = lit+.12*pn[..., 1]              # sky term
     lit = np.where(pm == 1, lit*.6+.3, lit)   # flatter skin
     tone = np.digitize(lit, TH).astype(np.int8)   # 0..3
-    # metal / white get a brighter bias
-    tone = np.where(np.isin(pm, (7, 8)), np.minimum(tone+ (lit > .1), 3), tone)
+    tone = np.where(np.isin(pm, (7, 8)), np.minimum(tone+(lit > .1), 3), tone)
     tone = mode_fix(tone, filled, pm, 2)
-    # cast shadow: a much nearer surface up-left drops one tone
+    # far-side limbs one tone down in the side view
+    if d == 'side': tone = np.where(side == 1, np.maximum(tone-1, 0), tone)
+    # creases between parts of the same material (hair locks, curls, collar): darker on the farther pixel
+    cre = np.zeros_like(filled)
+    for dy, dx in ((0, 1), (0, -1), (1, 0), (-1, 0)):
+        ns = np.roll(sub, (dy, dx), (0, 1)); nm = np.roll(pm, (dy, dx), (0, 1)); nd = np.roll(pd, (dy, dx), (0, 1))
+        diff = filled & (nm == pm) & (ns != sub)
+        cre |= diff & np.where(pm == 2, pd > nd+.014, (pd > nd+.004) | ((np.abs(pd-nd) <= .004) & (dy+dx < 0)))
+    tone = np.where(cre, np.maximum(tone-1, 0), tone)
+    # cast shadow: a much nearer surface above drops one tone
     sh = np.zeros_like(filled)
     sx = 1 if d == 'side' else -1
     for dy, dx in ((-1, 0), (-1, sx), (-2, 0)):
         nd = np.roll(pd, (-dy, -dx), (0, 1)); nf = np.roll(filled, (-dy, -dx), (0, 1))
         sh |= filled & nf & (pd-nd > .035)
-    tone = np.where(sh, np.maximum(tone-1, 0), tone)
-    # inner lines: farther side of a depth step (right/left/down/up)
+    tone = np.where(sh & ~cre, np.maximum(tone-1, 0), tone)
+    # inner lines: farther side of a depth step, and between left/right limbs that touch
     line = np.zeros_like(filled)
     for dy, dx in ((0, 1), (0, -1), (1, 0), (-1, 0)):
-        nd = np.roll(pd, (dy, dx), (0, 1)); nf = np.roll(filled, (dy, dx), (0, 1))
+        nd = np.roll(pd, (dy, dx), (0, 1)); nf = np.roll(filled, (dy, dx), (0, 1)); nsd = np.roll(side, (dy, dx), (0, 1))
         line |= filled & nf & (pd-nd > .055)
+        lr = filled & nf & (side > 0) & (nsd > 0) & (side != nsd)
+        line |= lr & ((pd > nd+.002) | ((np.abs(pd-nd) <= .002) & (dy+dx < 0)))
     nb = ndi.convolve(line.astype(int), np.ones((3, 3)), mode='constant')-line
     line &= nb >= 1
     return tone, line
@@ -174,48 +185,68 @@ def colourise(pm, tone, line, om, pal):
     return img
 
 EYE_F = ["LL", "IP", "IP"]
-def stamp_face(img, pm, pd, G, cam, d, pal, eye_rgb):
-    """2D face: eyes (lash, iris, pupil, glint), brows, mouth. Depth tested vs hair."""
+def mix(a, b, t): return tuple(int(round(a[i]*(1-t)+b[i]*t)) for i in range(3))
+
+def stamp_face(img, pm, pd, G, cam, d, pal, eye_rgb, style=0):
+    """2D face on skin pixels only: lashes, white, iris with glint, pupil, brows, nose, mouth, blush."""
     head = G[model.BI['head']]
-    sk = pal[1]
-    dark = (38, 26, 34); white = (250, 246, 240)
-    iris = eye_rgb; iris_d = tuple(int(c*.6) for c in eye_rgb)
+    sk = pal[1]; hr = pal[2]
+    dark = (34, 24, 34); white = (250, 247, 242)
+    iris = eye_rgb; iris_l = mix(eye_rgb, (255, 255, 255), .45); iris_d = mix(eye_rgb, dark, .45)
+    brow = mix(hr[1], dark, .35)
+    blush = mix(sk[3], (226, 96, 92), .4)
+    lip = mix(sk[1], (150, 50, 60), .45)
     def P(name):
         p = (head@np.array([*model.ANCH[name], 1.]))[:3]
         x, y, z = project(p, cam)
         return int(np.floor(x)), int(np.floor(y)), z
     def put(x, y, c):
         if 0 <= x < W and 0 <= y < H and pm[y, x] == 1: img[y, x] = (*c, 255)
-    def vis(x, y, z): return 0 <= x < W and 0 <= y < H and pm[y, x] == 1 and z < pd[y, x]+.05
+    def vis(x, y, z): return 0 <= x < W and 0 <= y < H and z < pd[y, x]+.06
+    tall = style == 0
     if d == 'front':
-        for nm, sgn in (('eyeL', 1), ('eyeR', -1)):   # sgn>0: screen-left eye? (char left = screen right)
+        for nm in ('eyeL', 'eyeR'):
             x, y, z = P(nm)
             if not vis(x, y, z): continue
             o = 1 if x >= CX else -1          # outward direction on screen
-            cols = (x-o, x, x+o)              # inner, mid, outer
-            for c in cols: put(c, y-1, dark)
-            put(cols[0], y, white); put(cols[1], y, iris); put(cols[2], y, dark)
-            put(cols[0], y+1, sk[3]); put(cols[1], y+1, iris_d); put(cols[2], y+1, dark)
-            put(cols[1], y-3, sk[2]); put(cols[2], y-3, sk[2])
+            ci, cm, co = x-o, x, x+o          # inner, mid, outer column
+            top = y-2 if tall else y-1
+            for c in (ci, cm, co): put(c, top, dark)          # upper lash
+            put(co+o, top+1, dark)                             # lash wing
+            rows = (y-1, y) if tall else (y,)
+            for k, yy in enumerate(rows):
+                put(ci, yy, white); put(cm, yy, iris_l if k == 0 else iris); put(co, yy, dark)
+            put(ci, y+1, sk[2]); put(cm, y+1, iris_d); put(co, y+1, sk[2])
+            for c in (ci, cm, co): put(c, top-2, brow)
+            put(co+o, top-1, brow)
+            put(co, y+3, blush); put(co+o, y+3, blush)
+        x, y, z = P('nose')
+        put(x, y, sk[2]); put(x-1, y-1, sk[4])
         x, y, z = P('mouth')
-        if vis(x, y, z): put(x-1, y, sk[2]); put(x, y, sk[2])
+        put(x-1, y, lip); put(x, y, lip); put(x+1, y, lip); put(x, y+1, sk[4])
     elif d == 'side':
         x, y, z = P('eyeSide')
         if vis(x, y, z):
-            put(x, y-1, dark); put(x+1, y-1, dark)
-            put(x, y, dark); put(x+1, y, iris)
-            put(x, y+1, dark); put(x+1, y+1, iris_d)
-            put(x, y-3, sk[2]); put(x+1, y-3, sk[2])
+            top = y-2 if tall else y-1
+            for c in (x-1, x, x+1): put(c, top, dark)
+            put(x-2, top+1, dark)
+            rows = (y-1, y) if tall else (y,)
+            for k, yy in enumerate(rows):
+                put(x-1, yy, dark); put(x, yy, iris_l if k == 0 else iris); put(x+1, yy, white)
+            put(x, y+1, iris_d)
+            for c in (x-1, x, x+1): put(c, top-2, brow)
+            put(x-2, y+3, blush); put(x-1, y+3, blush)
         x, y, z = P('mouthSide')
-        if vis(x, y, z): put(x+2, y, sk[2]); put(x+3, y, sk[2])
+        put(x+2, y, lip); put(x+3, y, lip)
     return img
 
-def frame(bufs, G, d, pal, eye_rgb):
+def frame(bufs, G, d, pal, eye_rgb, style=0):
     cam = camera(d)
-    pm, pd, pn = downsample(*composite(bufs))
-    pm = clean_mask(pm)
-    pm = mode_fix(pm, pm > 0)
-    tone, line = shade(pm, pd, pn, d)
+    code, pd, pn = downsample(*composite(bufs))
+    code = clean_mask(code)
+    code = mode_fix(code, code > 0)
+    tone, line = shade(code, pd, pn, d)
+    pm = (code & 15).astype(np.uint8)
     om = outline(pm)
     img = colourise(pm, tone, line, om, pal)
-    return stamp_face(img, pm, pd, G, cam, d, pal, eye_rgb)
+    return stamp_face(img, pm, pd, G, cam, d, pal, eye_rgb, style)
