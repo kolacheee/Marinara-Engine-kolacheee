@@ -38,7 +38,7 @@ With the Tracker panel on:
 With the Tracker panel off:
 
 - On a computer, the trackers sit in the movable **Trackers** window. See [The Trackers window](#the-trackers-window).
-- On a phone, the trackers are the movable **World State** and **Player & Tracker** buttons. Tap one to open its panel, and **X** to close it. Once World State has details, its button shows a small banner with the location, day, time, weather and temperature. Drag the buttons anywhere. Your chat remembers where you put them. They follow your **Chat widget style** in **Settings → Appearance → Chat buttons & windows**.
+- On a phone, the trackers are the movable **World State** and **Player & Tracker** buttons. Tap one to open its panel, and **X** to close it. Once World State has details, its button shows a small banner with the location, day, time, weather and temperature. Drag the buttons anywhere. Your chat remembers where you put them. They follow your **Chat widget style** in **Settings → Appearance → Theme**.
 
 A value no tracker has filled in yet reads **Not set yet**. Click it to type one yourself.
 

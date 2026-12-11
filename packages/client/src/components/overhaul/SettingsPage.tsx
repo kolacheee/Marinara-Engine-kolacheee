@@ -27,6 +27,7 @@ import { openLibrarySection } from "./library-navigation";
 import {
   OVERHAUL_SETTINGS_TABS,
   OVERHAUL_SETTINGS_TABS_NO_KEYBOARD,
+  overhaulSettingsPageSection,
   overhaulSettingsSearchTabs,
   overhaulSettingsTabFor,
 } from "./settings-tabs";
@@ -323,6 +324,8 @@ function useSettingsSearch(
       const haystack = text.toLowerCase();
       return words.every((word) => haystack.includes(word));
     };
+    const phrase = words.join(" ");
+    const namesSection = (id: SettingsSectionId) => sectionLabel(id).toLowerCase() === phrase;
     const sectionMatches = (id: SettingsSectionId) => {
       const meta = SETTINGS_SECTIONS.find((section) => section.id === id);
       return matches(
@@ -335,27 +338,34 @@ function useSettingsSearch(
           control.sectionId === id &&
           matches([control.label, control.description, ...control.aliases, ...(control.keywords ?? [])].join(" ")),
       );
-    return overhaulSettingsSearchTabs(tabs)
-      .flatMap((item) =>
-        item.sections.flatMap((id): SettingsSearchHit[] => {
-          // A setting's own name wins over its section's words, so the result names the setting asked for.
-          const controls = matchingControls(id);
-          const control = controls.find((candidate) => matches(candidate.label)) ?? controls[0];
-          if (control && matches(control.label)) {
-            return [{ tab: item, id, control: { id: control.id, label: control.label } }];
-          }
-          if (sectionMatches(id)) return [{ tab: item, id }];
-          return control ? [{ tab: item, id, control: { id: control.id, label: control.label } }] : [];
-        }),
-      )
-      .concat(
-        ELSEWHERE.filter((item) => sectionMatches(item.id)).map((item) => ({
-          tab: { id: item.page, label: item.label } as unknown as (typeof OVERHAUL_SETTINGS_TABS)[number],
-          id: item.id,
-          page: item.page,
-        })),
-      )
-      .slice(0, 12);
+    return (
+      overhaulSettingsSearchTabs(tabs)
+        .flatMap((item) =>
+          item.sections.flatMap((id): SettingsSearchHit[] => {
+            // A setting's own name wins over its section's words, so the result names the setting asked for.
+            const controls = matchingControls(id);
+            const control = controls.find((candidate) => matches(candidate.label)) ?? controls[0];
+            if (control && matches(control.label)) {
+              return [{ tab: item, id, control: { id: control.id, label: control.label } }];
+            }
+            if (sectionMatches(id)) return [{ tab: item, id }];
+            return control ? [{ tab: item, id, control: { id: control.id, label: control.label } }] : [];
+          }),
+        )
+        .concat(
+          ELSEWHERE.filter((item) => sectionMatches(item.id)).map((item) => ({
+            tab: { id: item.page, label: item.label } as unknown as (typeof OVERHAUL_SETTINGS_TABS)[number],
+            id: item.id,
+            page: item.page,
+          })),
+        )
+        // The section a search names lands first: "theme" opens Theme, not the first section that mentions themes
+        // (owner's call on the QC panel 7 board).
+        .map((hit, index) => ({ hit, index, named: !hit.control && namesSection(hit.id) }))
+        .sort((a, b) => Number(b.named) - Number(a.named) || a.index - b.index)
+        .map(({ hit }) => hit)
+        .slice(0, 12)
+    );
   }, [query, tabs]);
 }
 
@@ -549,10 +559,12 @@ function OverhaulSettingsPhone() {
     scrolls.current.tab = 0;
     // Touch gestures has its own row on the list, so its Back goes to the list (the Home card's "All gestures").
     sectionFromRoot.current = target === "touch-gestures";
-    setSectionId(target);
+    // A section drawn inside another (CSS themes inside Theme) opens that section's page, at itself.
+    const page = overhaulSettingsPageSection(target);
+    setSectionId(page);
     go(small ? "tab" : "section");
     if (small) scrollToSectionIn(target, rootRef.current);
-    else if (controlId) scrollToSection(target, 0, controlId, true);
+    else if (controlId || page !== target) scrollToSection(target, 0, controlId, true);
   });
   useLayoutEffect(() => {
     if (restore.current === null) return;
@@ -618,10 +630,13 @@ function OverhaulSettingsPhone() {
                           setTab(result.tab.id);
                           const small = MOBILE_TABS[result.tab.id]?.onePage;
                           sectionFromRoot.current = false;
-                          setSectionId(result.id);
+                          // CSS themes opens the Theme page, at CSS themes.
+                          const page = overhaulSettingsPageSection(result.id);
+                          setSectionId(page);
                           go(small ? "tab" : "section");
                           if (small) scrollToSectionIn(result.id, rootRef.current);
-                          else if (result.control) scrollToSection(result.id, 0, result.control.id, true);
+                          else if (result.control || page !== result.id)
+                            scrollToSection(result.id, 0, result.control?.id, true);
                         },
                       ),
                     ),

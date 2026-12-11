@@ -3708,7 +3708,7 @@ function AppearanceSettings({
   afterTheme,
 }: {
   group?: AppearanceGroup;
-  /** New layout: a section shown right after Theme (CSS themes sits there, beside the theme it restyles). */
+  /** New layout: a section shown inside Theme, after the visual style (CSS themes, beside the style it restyles). */
   afterTheme?: React.ReactNode;
 }) {
   const { t: localizeUi } = useUiTranslation();
@@ -4221,64 +4221,8 @@ function AppearanceSettings({
                   {localizeUi("ui.panels.appearancesettings.resetAppearance")}
                 </button>
               </div>
-              <div id={getSettingsControlAnchorId("visual-theme")} className="flex scroll-mt-3 flex-col gap-2">
-                <div className="flex items-center gap-1.5">
-                  <Paintbrush size="0.75rem" className="text-[var(--marinara-chat-chrome-button-text-active)]" />
-                  <span className="text-xs font-medium">{localizeUi("ui.panels.appearancesettings.visualStyle")}</span>
-                  <HelpTooltip
-                    text={localizeUi("ui.panels.appearancesettings.chooseHowTheEntireAppLooksMarinaraUsesA")}
-                  />
-                </div>
-                {/* New layout: a dropdown; the picked style's description is the hint under it. */}
-                {overhaulLook ? (
-                  <>
-                    <Select
-                      value={visualTheme}
-                      options={VISUAL_STYLE_OPTIONS.map((opt) => ({ value: opt.id, label: opt.label }))}
-                      onChange={setVisualTheme}
-                      label={localizeUi("ui.panels.appearancesettings.visualStyle")}
-                      className="w-full rounded-lg bg-[var(--secondary)] px-3 py-2 text-xs ring-1 ring-[var(--border)]"
-                    />
-                    <span className="text-xs text-[var(--muted-foreground)]">
-                      {localizeUi(
-                        VISUAL_STYLE_OPTIONS.find((opt) => opt.id === visualTheme)?.descKey ??
-                          VISUAL_STYLE_OPTIONS[0].descKey,
-                      )}
-                    </span>
-                  </>
-                ) : (
-                  <div className="grid grid-cols-2 gap-2">
-                    {VISUAL_STYLE_OPTIONS.map((opt) => (
-                      <button
-                        key={opt.id}
-                        type="button"
-                        aria-pressed={visualTheme === opt.id}
-                        onClick={() => setVisualTheme(opt.id)}
-                        className={SETTINGS_CHOICE_CARD_CLASS}
-                      >
-                        <span className="font-semibold">{opt.label}</span>
-                        <span className="text-[0.625rem] text-[var(--muted-foreground)] leading-tight">
-                          {localizeUi(opt.descKey)}
-                        </span>
-                      </button>
-                    ))}
-                  </div>
-                )}
-              </div>
-
-              <ToggleSetting
-                scope="device"
-                anchorId={getSettingsControlAnchorId("overhaul-layout")}
-                label={localize("New layout")}
-                checked={overhaulLayoutEnabled}
-                onChange={setOverhaulLayoutEnabled}
-                help={localize(
-                  "One tab bar on top, the Library on the right and Library pages in the middle, with a touch layout on phones and tablets. Turn it off for the classic layout.",
-                )}
-              />
-
-              <DeviceLookSetting anchorId={getSettingsControlAnchorId("device-look")} />
-
+              {/* One Theme section holds everything about the look (owner's call on the QC panel 7 board): the color
+                  scheme, the visual style, CSS themes and the chat widget style, in that order; the rest follows. */}
               <div id={getSettingsControlAnchorId("theme-mode")} className="flex scroll-mt-3 flex-col gap-1">
                 <span className="text-xs font-medium inline-flex items-center gap-1">
                   {localizeUi("ui.panels.appearancesettings.colorScheme")}{" "}
@@ -4337,6 +4281,306 @@ function AppearanceSettings({
                   </span>
                 </div>
               ) : null}
+
+              <div id={getSettingsControlAnchorId("visual-theme")} className="flex scroll-mt-3 flex-col gap-2">
+                <div className="flex items-center gap-1.5">
+                  <Paintbrush size="0.75rem" className="text-[var(--marinara-chat-chrome-button-text-active)]" />
+                  <span className="text-xs font-medium">{localizeUi("ui.panels.appearancesettings.visualStyle")}</span>
+                  <HelpTooltip
+                    text={localizeUi("ui.panels.appearancesettings.chooseHowTheEntireAppLooksMarinaraUsesA")}
+                  />
+                </div>
+                {/* New layout: a dropdown; the picked style's description is the hint under it. */}
+                {overhaulLook ? (
+                  <>
+                    <Select
+                      value={visualTheme}
+                      options={VISUAL_STYLE_OPTIONS.map((opt) => ({ value: opt.id, label: opt.label }))}
+                      onChange={setVisualTheme}
+                      label={localizeUi("ui.panels.appearancesettings.visualStyle")}
+                      className="w-full rounded-lg bg-[var(--secondary)] px-3 py-2 text-xs ring-1 ring-[var(--border)]"
+                    />
+                    <span className="text-xs text-[var(--muted-foreground)]">
+                      {localizeUi(
+                        VISUAL_STYLE_OPTIONS.find((opt) => opt.id === visualTheme)?.descKey ??
+                          VISUAL_STYLE_OPTIONS[0].descKey,
+                      )}
+                    </span>
+                  </>
+                ) : (
+                  <div className="grid grid-cols-2 gap-2">
+                    {VISUAL_STYLE_OPTIONS.map((opt) => (
+                      <button
+                        key={opt.id}
+                        type="button"
+                        aria-pressed={visualTheme === opt.id}
+                        onClick={() => setVisualTheme(opt.id)}
+                        className={SETTINGS_CHOICE_CARD_CLASS}
+                      >
+                        <span className="font-semibold">{opt.label}</span>
+                        <span className="text-[0.625rem] text-[var(--muted-foreground)] leading-tight">
+                          {localizeUi(opt.descKey)}
+                        </span>
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              {afterTheme}
+              <SettingsSection
+                title={localizeUi("ui.panels.appearancesettings.chatButtonsWindows")}
+                description={localizeUi("ui.panels.appearancesettings.theLookOfTheChatSMovableButtonsWindows")}
+                icon={<AppWindow size="0.875rem" />}
+                {...getSettingsSectionAnchorProps("chat-widgets")}
+              >
+                <div className="flex flex-col gap-3">
+                  <fieldset
+                    id={getSettingsControlAnchorId("chat-widget-style")}
+                    data-chat-widget-style-controls
+                    className="@container min-w-0 scroll-mt-3"
+                  >
+                    {/* The section above is named Chat widget style: the legend names the group for screen readers only. */}
+                    <legend className="sr-only">{localizeUi("settings.controls.chatWidgetStyle.label")}</legend>
+                    <p className="mb-3 text-xs leading-relaxed text-[var(--muted-foreground)]">
+                      {localizeUi("settings.controls.chatWidgetStyle.help")}
+                    </p>
+                    <div className="grid grid-cols-1 gap-2 @min-[34rem]:grid-cols-3">
+                      {(
+                        [
+                          {
+                            id: "default",
+                            labelKey: "settings.controls.chatWidgetStyle.default",
+                            descriptionKey: "settings.controls.chatWidgetStyle.defaultDescription",
+                          },
+                          {
+                            id: "dottore",
+                            labelKey: "settings.controls.chatWidgetStyle.dottore",
+                            descriptionKey: "settings.controls.chatWidgetStyle.dottoreDescription",
+                          },
+                          {
+                            id: "mari",
+                            labelKey: "settings.controls.chatWidgetStyle.mari",
+                            descriptionKey: "settings.controls.chatWidgetStyle.mariDescription",
+                          },
+                        ] as const
+                      ).map((preset) => {
+                        const selected = chatWidgetPreset === preset.id;
+                        const descriptionId = `chat-widget-preset-${preset.id}-description`;
+                        return (
+                          <button
+                            key={preset.id}
+                            type="button"
+                            data-chat-widget-preset-option={preset.id}
+                            aria-label={localizeUi(preset.labelKey)}
+                            aria-describedby={descriptionId}
+                            aria-pressed={selected}
+                            onClick={() => setChatWidgetPreset(preset.id)}
+                            className={SETTINGS_CHOICE_CARD_CLASS}
+                          >
+                            <span className="font-semibold">{localizeUi(preset.labelKey)}</span>
+                            <ChatWidgetStylePreview
+                              preset={preset.id}
+                              font={selected ? chatWidgetFont : ""}
+                              shape={selected ? chatWidgetShape : "preset"}
+                              colors={
+                                selected
+                                  ? {
+                                      border: chatWidgetBorderColor,
+                                      background: chatWidgetBackgroundColor,
+                                      text: chatWidgetTextColor,
+                                    }
+                                  : undefined
+                              }
+                            />
+                            <span
+                              id={descriptionId}
+                              className="text-[0.6875rem] leading-relaxed text-[var(--muted-foreground)]"
+                            >
+                              {localizeUi(preset.descriptionKey)}
+                            </span>
+                          </button>
+                        );
+                      })}
+                    </div>
+
+                    <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
+                      <div
+                        id={getSettingsControlAnchorId("chat-widget-font")}
+                        className="flex min-w-0 scroll-mt-3 flex-col gap-1"
+                      >
+                        <span className="text-xs font-medium">
+                          {localizeUi("settings.controls.chatWidgetFont.label")}
+                        </span>
+                        <Select
+                          id="chat-widget-font"
+                          value={chatWidgetFont}
+                          options={[
+                            { value: "", label: localizeUi("settings.controls.chatWidgetFont.preset") },
+                            { value: "@app", label: localizeUi("settings.controls.chatWidgetFont.app") },
+                            { value: "@sans", label: localizeUi("settings.controls.chatWidgetFont.sans") },
+                            { value: "@serif", label: localizeUi("settings.controls.chatWidgetFont.serif") },
+                            { value: "@mono", label: localizeUi("settings.controls.chatWidgetFont.mono") },
+                            ...customFontOptions.map((font) => ({
+                              value: `custom:${font.family}`,
+                              label: font.family,
+                            })),
+                            ...(unavailableWidgetFont
+                              ? [
+                                  {
+                                    value: chatWidgetFont,
+                                    label: localizeUi("settings.controls.chatWidgetFont.unavailable", {
+                                      font: unavailableWidgetFont,
+                                    }),
+                                  },
+                                ]
+                              : []),
+                          ]}
+                          onChange={setChatWidgetFont}
+                          label={localizeUi("settings.controls.chatWidgetFont.label")}
+                          className="min-w-0 rounded-lg bg-[var(--secondary)] px-3 py-2 text-xs outline-none ring-1 ring-transparent transition-shadow focus:ring-[var(--primary)]"
+                        />
+                      </div>
+                      <div
+                        id={getSettingsControlAnchorId("chat-widget-shape")}
+                        className="flex min-w-0 scroll-mt-3 flex-col gap-1"
+                      >
+                        <span className="text-xs font-medium">
+                          {localizeUi("settings.controls.chatWidgetShape.label")}
+                        </span>
+                        <Select
+                          id="chat-widget-shape"
+                          value={chatWidgetShape}
+                          options={[
+                            { value: "preset", label: localizeUi("settings.controls.chatWidgetShape.preset") },
+                            { value: "rounded", label: localizeUi("settings.controls.chatWidgetShape.rounded") },
+                            { value: "square", label: localizeUi("settings.controls.chatWidgetShape.square") },
+                            { value: "cut-corner", label: localizeUi("settings.controls.chatWidgetShape.cutCorner") },
+                            { value: "arched", label: localizeUi("settings.controls.chatWidgetShape.arched") },
+                          ]}
+                          onChange={setChatWidgetShape}
+                          label={localizeUi("settings.controls.chatWidgetShape.label")}
+                          className="min-w-0 rounded-lg bg-[var(--secondary)] px-3 py-2 text-xs outline-none ring-1 ring-transparent transition-shadow focus:ring-[var(--primary)]"
+                        />
+                      </div>
+                    </div>
+                    <div id={getSettingsControlAnchorId("chat-widget-button-size")} className="mt-4 scroll-mt-3">
+                      <label
+                        htmlFor="chat-widget-button-size"
+                        className="inline-flex items-center gap-1 text-xs font-medium"
+                      >
+                        {localizeUi("settings.controls.chatWidgetButtonSize.label")}
+                        <HelpTooltip text={localizeUi("settings.controls.chatWidgetButtonSize.help")} />
+                      </label>
+                      <div className="mt-1 flex items-center gap-2">
+                        <DraftNumberInput
+                          id="chat-widget-button-size"
+                          allowEmpty
+                          value={chatWidgetButtonSize}
+                          min={32}
+                          max={96}
+                          onCommit={setChatWidgetButtonSize}
+                          placeholder={localizeUi("settings.controls.chatWidgetButtonSize.default")}
+                          className="min-w-0 flex-1 rounded-lg bg-[var(--secondary)] px-3 py-2 text-xs outline-none ring-1 ring-transparent focus:ring-[var(--primary)]"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => setChatWidgetButtonSize(null)}
+                          aria-label={localizeUi("settings.controls.chatWidgetButtonSize.reset")}
+                          title={localizeUi("settings.controls.chatWidgetButtonSize.reset")}
+                          className={SETTINGS_ICON_BUTTON_CLASS}
+                        >
+                          <RotateCcw size="0.75rem" />
+                        </button>
+                      </div>
+                    </div>
+                    <div className="mt-4 flex flex-col gap-4">
+                      <p className="text-[0.6875rem] leading-relaxed text-[var(--muted-foreground)]">
+                        {localizeUi("settings.controls.chatWidgetColors.help")}
+                      </p>
+                      <SearchableSettingTarget controlId="chat-widget-border-color">
+                        <div data-chat-widget-color="border">
+                          <ColorPicker
+                            value={chatWidgetBorderColor}
+                            onChange={setChatWidgetBorderColor}
+                            gradient
+                            compact
+                            label={localizeUi("settings.controls.chatWidgetBorderColor.label")}
+                            helpText={localizeUi("settings.controls.chatWidgetBorderColor.help")}
+                            emptyText={localizeUi("settings.controls.chatWidgetColors.preset")}
+                            emptyPreviewValue="var(--mari-widget-accent, var(--marinara-chat-chrome-button-text))"
+                            clearLabel={localizeUi("settings.controls.chatWidgetColors.reset")}
+                          />
+                        </div>
+                      </SearchableSettingTarget>
+                      <SearchableSettingTarget controlId="chat-widget-background-color">
+                        <div data-chat-widget-color="background">
+                          <ColorPicker
+                            value={chatWidgetBackgroundColor}
+                            onChange={setChatWidgetBackgroundColor}
+                            gradient
+                            compact
+                            label={localizeUi("settings.controls.chatWidgetBackgroundColor.label")}
+                            helpText={localizeUi("settings.controls.chatWidgetBackgroundColor.help")}
+                            emptyText={localizeUi("settings.controls.chatWidgetColors.preset")}
+                            emptyPreviewValue="var(--mari-widget-bg, var(--marinara-chat-chrome-panel-bg))"
+                            clearLabel={localizeUi("settings.controls.chatWidgetColors.reset")}
+                          />
+                        </div>
+                      </SearchableSettingTarget>
+                      <SearchableSettingTarget controlId="chat-widget-text-color">
+                        <div data-chat-widget-color="text">
+                          <ColorPicker
+                            value={chatWidgetTextColor}
+                            onChange={setChatWidgetTextColor}
+                            gradient
+                            compact
+                            label={localizeUi("settings.controls.chatWidgetTextColor.label")}
+                            helpText={localizeUi("settings.controls.chatWidgetTextColor.help")}
+                            emptyText={localizeUi("settings.controls.chatWidgetColors.preset")}
+                            emptyPreviewValue="var(--mari-widget-text, var(--marinara-chat-chrome-panel-text))"
+                            clearLabel={localizeUi("settings.controls.chatWidgetColors.reset")}
+                          />
+                        </div>
+                      </SearchableSettingTarget>
+                      <ToggleSetting
+                        anchorId={getSettingsControlAnchorId("chat-widget-apply-font")}
+                        label={localizeUi("settings.controls.chatWidgetApplyFont.label")}
+                        checked={chatWidgetApplyFont}
+                        onChange={setChatWidgetApplyFont}
+                        help={localizeUi("settings.controls.chatWidgetApplyFont.help")}
+                      />
+                      <ToggleSetting
+                        anchorId={getSettingsControlAnchorId("chat-widget-apply-shape")}
+                        label={localizeUi("settings.controls.chatWidgetApplyShape.label")}
+                        checked={chatWidgetApplyShape}
+                        onChange={setChatWidgetApplyShape}
+                        help={localizeUi("settings.controls.chatWidgetApplyShape.help")}
+                      />
+                      <ToggleSetting
+                        anchorId={getSettingsControlAnchorId("chat-widget-apply-colors")}
+                        label={localizeUi("settings.controls.chatWidgetApplyColors.label")}
+                        checked={chatWidgetApplyColors}
+                        onChange={setChatWidgetApplyColors}
+                        help={localizeUi("settings.controls.chatWidgetApplyColors.help")}
+                      />
+                    </div>
+                  </fieldset>
+                </div>
+              </SettingsSection>
+
+              <ToggleSetting
+                scope="device"
+                anchorId={getSettingsControlAnchorId("overhaul-layout")}
+                label={localize("New layout")}
+                checked={overhaulLayoutEnabled}
+                onChange={setOverhaulLayoutEnabled}
+                help={localize(
+                  "One tab bar on top, the Library on the right and Library pages in the middle, with a touch layout on phones and tablets. Turn it off for the classic layout.",
+                )}
+              />
+
+              <DeviceLookSetting anchorId={getSettingsControlAnchorId("device-look")} />
 
               <ToggleSetting
                 anchorId={getSettingsControlAnchorId("custom-cursor")}
@@ -4419,8 +4663,6 @@ function AppearanceSettings({
               />
             </div>
           </SettingsSection>
-
-          {afterTheme}
 
           <SettingsSection
             title={localizeUi("ui.panels.appearancesettings.fontsTextSize")}
@@ -5036,244 +5278,6 @@ function AppearanceSettings({
                   onDefaultChange={setDefaultRoleplayBackground}
                 />
               </div>
-            </div>
-          </SettingsSection>
-
-          <SettingsSection
-            title={localizeUi("ui.panels.appearancesettings.chatButtonsWindows")}
-            description={localizeUi("ui.panels.appearancesettings.theLookOfTheChatSMovableButtonsWindows")}
-            icon={<AppWindow size="0.875rem" />}
-            {...getSettingsSectionAnchorProps("chat-widgets")}
-          >
-            <div className="flex flex-col gap-3">
-              <fieldset
-                id={getSettingsControlAnchorId("chat-widget-style")}
-                data-chat-widget-style-controls
-                className="@container min-w-0 scroll-mt-3"
-              >
-                <legend className="px-0 text-xs font-medium">
-                  {localizeUi("settings.controls.chatWidgetStyle.label")}
-                </legend>
-                <p className="mb-3 text-xs leading-relaxed text-[var(--muted-foreground)]">
-                  {localizeUi("settings.controls.chatWidgetStyle.help")}
-                </p>
-                <div className="grid grid-cols-1 gap-2 @min-[34rem]:grid-cols-3">
-                  {(
-                    [
-                      {
-                        id: "default",
-                        labelKey: "settings.controls.chatWidgetStyle.default",
-                        descriptionKey: "settings.controls.chatWidgetStyle.defaultDescription",
-                      },
-                      {
-                        id: "dottore",
-                        labelKey: "settings.controls.chatWidgetStyle.dottore",
-                        descriptionKey: "settings.controls.chatWidgetStyle.dottoreDescription",
-                      },
-                      {
-                        id: "mari",
-                        labelKey: "settings.controls.chatWidgetStyle.mari",
-                        descriptionKey: "settings.controls.chatWidgetStyle.mariDescription",
-                      },
-                    ] as const
-                  ).map((preset) => {
-                    const selected = chatWidgetPreset === preset.id;
-                    const descriptionId = `chat-widget-preset-${preset.id}-description`;
-                    return (
-                      <button
-                        key={preset.id}
-                        type="button"
-                        data-chat-widget-preset-option={preset.id}
-                        aria-label={localizeUi(preset.labelKey)}
-                        aria-describedby={descriptionId}
-                        aria-pressed={selected}
-                        onClick={() => setChatWidgetPreset(preset.id)}
-                        className={SETTINGS_CHOICE_CARD_CLASS}
-                      >
-                        <span className="font-semibold">{localizeUi(preset.labelKey)}</span>
-                        <ChatWidgetStylePreview
-                          preset={preset.id}
-                          font={selected ? chatWidgetFont : ""}
-                          shape={selected ? chatWidgetShape : "preset"}
-                          colors={
-                            selected
-                              ? {
-                                  border: chatWidgetBorderColor,
-                                  background: chatWidgetBackgroundColor,
-                                  text: chatWidgetTextColor,
-                                }
-                              : undefined
-                          }
-                        />
-                        <span
-                          id={descriptionId}
-                          className="text-[0.6875rem] leading-relaxed text-[var(--muted-foreground)]"
-                        >
-                          {localizeUi(preset.descriptionKey)}
-                        </span>
-                      </button>
-                    );
-                  })}
-                </div>
-
-                <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
-                  <div
-                    id={getSettingsControlAnchorId("chat-widget-font")}
-                    className="flex min-w-0 scroll-mt-3 flex-col gap-1"
-                  >
-                    <span className="text-xs font-medium">{localizeUi("settings.controls.chatWidgetFont.label")}</span>
-                    <Select
-                      id="chat-widget-font"
-                      value={chatWidgetFont}
-                      options={[
-                        { value: "", label: localizeUi("settings.controls.chatWidgetFont.preset") },
-                        { value: "@app", label: localizeUi("settings.controls.chatWidgetFont.app") },
-                        { value: "@sans", label: localizeUi("settings.controls.chatWidgetFont.sans") },
-                        { value: "@serif", label: localizeUi("settings.controls.chatWidgetFont.serif") },
-                        { value: "@mono", label: localizeUi("settings.controls.chatWidgetFont.mono") },
-                        ...customFontOptions.map((font) => ({
-                          value: `custom:${font.family}`,
-                          label: font.family,
-                        })),
-                        ...(unavailableWidgetFont
-                          ? [
-                              {
-                                value: chatWidgetFont,
-                                label: localizeUi("settings.controls.chatWidgetFont.unavailable", {
-                                  font: unavailableWidgetFont,
-                                }),
-                              },
-                            ]
-                          : []),
-                      ]}
-                      onChange={setChatWidgetFont}
-                      label={localizeUi("settings.controls.chatWidgetFont.label")}
-                      className="min-w-0 rounded-lg bg-[var(--secondary)] px-3 py-2 text-xs outline-none ring-1 ring-transparent transition-shadow focus:ring-[var(--primary)]"
-                    />
-                  </div>
-                  <div
-                    id={getSettingsControlAnchorId("chat-widget-shape")}
-                    className="flex min-w-0 scroll-mt-3 flex-col gap-1"
-                  >
-                    <span className="text-xs font-medium">{localizeUi("settings.controls.chatWidgetShape.label")}</span>
-                    <Select
-                      id="chat-widget-shape"
-                      value={chatWidgetShape}
-                      options={[
-                        { value: "preset", label: localizeUi("settings.controls.chatWidgetShape.preset") },
-                        { value: "rounded", label: localizeUi("settings.controls.chatWidgetShape.rounded") },
-                        { value: "square", label: localizeUi("settings.controls.chatWidgetShape.square") },
-                        { value: "cut-corner", label: localizeUi("settings.controls.chatWidgetShape.cutCorner") },
-                        { value: "arched", label: localizeUi("settings.controls.chatWidgetShape.arched") },
-                      ]}
-                      onChange={setChatWidgetShape}
-                      label={localizeUi("settings.controls.chatWidgetShape.label")}
-                      className="min-w-0 rounded-lg bg-[var(--secondary)] px-3 py-2 text-xs outline-none ring-1 ring-transparent transition-shadow focus:ring-[var(--primary)]"
-                    />
-                  </div>
-                </div>
-                <div id={getSettingsControlAnchorId("chat-widget-button-size")} className="mt-4 scroll-mt-3">
-                  <label
-                    htmlFor="chat-widget-button-size"
-                    className="inline-flex items-center gap-1 text-xs font-medium"
-                  >
-                    {localizeUi("settings.controls.chatWidgetButtonSize.label")}
-                    <HelpTooltip text={localizeUi("settings.controls.chatWidgetButtonSize.help")} />
-                  </label>
-                  <div className="mt-1 flex items-center gap-2">
-                    <DraftNumberInput
-                      id="chat-widget-button-size"
-                      allowEmpty
-                      value={chatWidgetButtonSize}
-                      min={32}
-                      max={96}
-                      onCommit={setChatWidgetButtonSize}
-                      placeholder={localizeUi("settings.controls.chatWidgetButtonSize.default")}
-                      className="min-w-0 flex-1 rounded-lg bg-[var(--secondary)] px-3 py-2 text-xs outline-none ring-1 ring-transparent focus:ring-[var(--primary)]"
-                    />
-                    <button
-                      type="button"
-                      onClick={() => setChatWidgetButtonSize(null)}
-                      aria-label={localizeUi("settings.controls.chatWidgetButtonSize.reset")}
-                      title={localizeUi("settings.controls.chatWidgetButtonSize.reset")}
-                      className={SETTINGS_ICON_BUTTON_CLASS}
-                    >
-                      <RotateCcw size="0.75rem" />
-                    </button>
-                  </div>
-                </div>
-                <div className="mt-4 flex flex-col gap-4">
-                  <p className="text-[0.6875rem] leading-relaxed text-[var(--muted-foreground)]">
-                    {localizeUi("settings.controls.chatWidgetColors.help")}
-                  </p>
-                  <SearchableSettingTarget controlId="chat-widget-border-color">
-                    <div data-chat-widget-color="border">
-                      <ColorPicker
-                        value={chatWidgetBorderColor}
-                        onChange={setChatWidgetBorderColor}
-                        gradient
-                        compact
-                        label={localizeUi("settings.controls.chatWidgetBorderColor.label")}
-                        helpText={localizeUi("settings.controls.chatWidgetBorderColor.help")}
-                        emptyText={localizeUi("settings.controls.chatWidgetColors.preset")}
-                        emptyPreviewValue="var(--mari-widget-accent, var(--marinara-chat-chrome-button-text))"
-                        clearLabel={localizeUi("settings.controls.chatWidgetColors.reset")}
-                      />
-                    </div>
-                  </SearchableSettingTarget>
-                  <SearchableSettingTarget controlId="chat-widget-background-color">
-                    <div data-chat-widget-color="background">
-                      <ColorPicker
-                        value={chatWidgetBackgroundColor}
-                        onChange={setChatWidgetBackgroundColor}
-                        gradient
-                        compact
-                        label={localizeUi("settings.controls.chatWidgetBackgroundColor.label")}
-                        helpText={localizeUi("settings.controls.chatWidgetBackgroundColor.help")}
-                        emptyText={localizeUi("settings.controls.chatWidgetColors.preset")}
-                        emptyPreviewValue="var(--mari-widget-bg, var(--marinara-chat-chrome-panel-bg))"
-                        clearLabel={localizeUi("settings.controls.chatWidgetColors.reset")}
-                      />
-                    </div>
-                  </SearchableSettingTarget>
-                  <SearchableSettingTarget controlId="chat-widget-text-color">
-                    <div data-chat-widget-color="text">
-                      <ColorPicker
-                        value={chatWidgetTextColor}
-                        onChange={setChatWidgetTextColor}
-                        gradient
-                        compact
-                        label={localizeUi("settings.controls.chatWidgetTextColor.label")}
-                        helpText={localizeUi("settings.controls.chatWidgetTextColor.help")}
-                        emptyText={localizeUi("settings.controls.chatWidgetColors.preset")}
-                        emptyPreviewValue="var(--mari-widget-text, var(--marinara-chat-chrome-panel-text))"
-                        clearLabel={localizeUi("settings.controls.chatWidgetColors.reset")}
-                      />
-                    </div>
-                  </SearchableSettingTarget>
-                  <ToggleSetting
-                    anchorId={getSettingsControlAnchorId("chat-widget-apply-font")}
-                    label={localizeUi("settings.controls.chatWidgetApplyFont.label")}
-                    checked={chatWidgetApplyFont}
-                    onChange={setChatWidgetApplyFont}
-                    help={localizeUi("settings.controls.chatWidgetApplyFont.help")}
-                  />
-                  <ToggleSetting
-                    anchorId={getSettingsControlAnchorId("chat-widget-apply-shape")}
-                    label={localizeUi("settings.controls.chatWidgetApplyShape.label")}
-                    checked={chatWidgetApplyShape}
-                    onChange={setChatWidgetApplyShape}
-                    help={localizeUi("settings.controls.chatWidgetApplyShape.help")}
-                  />
-                  <ToggleSetting
-                    anchorId={getSettingsControlAnchorId("chat-widget-apply-colors")}
-                    label={localizeUi("settings.controls.chatWidgetApplyColors.label")}
-                    checked={chatWidgetApplyColors}
-                    onChange={setChatWidgetApplyColors}
-                    help={localizeUi("settings.controls.chatWidgetApplyColors.help")}
-                  />
-                </div>
-              </fieldset>
             </div>
           </SettingsSection>
         </>
@@ -10080,13 +10084,12 @@ const SHORTCUT_SECTIONS = new Set<SettingsSectionId>(["keyboard-shortcuts", "tou
 export function OverhaulSettingsSections({ sectionIds }: { sectionIds: readonly SettingsSectionId[] }) {
   // Each part renders once, in the order its first section appears in the tab, so the
   // sections (and the jump buttons read from them) follow the tab's own order.
-  // CSS themes listed straight after Theme renders inside the appearance part, right after Theme, instead of
-  // with the add-ons at the end of the page.
-  const cssThemesAfterTheme =
-    sectionIds.indexOf("theme-library") > 0 && sectionIds[sectionIds.indexOf("theme-library") - 1] === "app-style";
+  // CSS themes renders inside the Theme section, after the visual style (one Theme section for the whole look,
+  // owner's call on the QC panel 7 board), never with the add-ons on its own.
+  const cssThemesInTheme = sectionIds.includes("theme-library");
   const parts: string[] = [];
   for (const id of sectionIds) {
-    if (id === "theme-library" && cssThemesAfterTheme) continue;
+    if (id === "theme-library") continue;
     const meta = SETTINGS_SECTIONS.find((section) => section.id === id);
     if (!meta) continue;
     const part = SHORTCUT_SECTIONS.has(id)
@@ -10113,7 +10116,7 @@ export function OverhaulSettingsSections({ sectionIds }: { sectionIds: readonly 
         return (
           <AppearanceSettings
             group="app"
-            afterTheme={cssThemesAfterTheme ? <ThemesSettings showIntro={false} /> : undefined}
+            afterTheme={cssThemesInTheme ? <ThemesSettings showIntro={false} /> : undefined}
           />
         );
       case "appearance:conversation":

@@ -10,7 +10,7 @@ A theme is a block of CSS, the code web pages use for colors, fonts and spacing,
 
 ## Where to find themes
 
-Open **Library → Settings → Appearance** and click **CSS themes** in the row of sections. In the classic layout it is **Settings → Addons → Theme Library**.
+Open **Library → Settings → Appearance**, click **Theme** in the row of sections, and scroll to **CSS themes** under **Visual style**. In the classic layout it is **Settings → Addons → Theme Library**.
 
 The section has:
 
@@ -141,7 +141,7 @@ On the computer that runs Marinara, no secret is needed. From another device, su
 
 Before you start: this needs no CSS.
 
-1. Open **Settings → Appearance → Chat buttons & windows**.
+1. Open **Settings → Appearance → Theme** and scroll to **Chat widget style**.
 2. Under **Chat widget style**, pick a style.
 
 | Style          | Look                                                                                                                              |

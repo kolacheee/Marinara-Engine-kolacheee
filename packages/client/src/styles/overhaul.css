@@ -2532,6 +2532,13 @@
   background: none;
   box-shadow: none;
 }
+/* A part drawn inside another section (CSS themes and Chat widget style inside Theme) lines up with its rows instead
+   of sitting a highlight's room further in, and closes up to the row under it. */
+[data-ov-settings-sections] [id^="settings-section-"] [id^="settings-section-"] {
+  padding-right: 0;
+  padding-left: 0;
+  margin-bottom: 0.25rem;
+}
 [data-ov-settings-sections] section[id^="settings-section-"] > div:first-child {
   align-items: baseline;
   gap: 0.75rem;

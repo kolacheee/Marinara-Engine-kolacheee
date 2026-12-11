@@ -8,7 +8,7 @@ This guide is for people who make or share their own themes. The first part walk
 
 A theme is a short list of settings written in CSS, the language web pages use for colours and fonts. You don't need to know CSS to start. Each line looks like `--name: value;`: a **token** (a named setting that starts with `--`), a colon, the value, and a semicolon.
 
-1. Open **Library → Settings → Appearance** and click **CSS themes** in the row of sections.
+1. Open **Library → Settings → Appearance**, click **Theme** in the row of sections, and scroll to **CSS themes** under **Visual style**.
 2. To change a starter theme, download one you like from **Browse the theme gallery**, find it under **Starter themes** and click **Clone + edit** (the copy icon). Marinara makes your own copy, named for example "Petal OS (my copy)", and opens it in the editor. Starter themes stay read-only, so the original is always there. To start from scratch instead, click **Create Theme**. Its template has lines between `/*` and `*/`, which are switched off. Delete those marks around a line to switch it on.
 3. Type a name in the name box.
 4. Change a colour. Find a line such as `--primary: #3fae7a;` and replace the colour. `#3fae7a` is a hex colour code. Any colour picker on the web gives you one. Names such as `teal` work too.
@@ -587,7 +587,7 @@ tags (`div`, `span`, `p`, `b`, `i`, `ul`, `table`, `details`, `progress`, …) w
 event attributes. A template whose text asks for keys or passwords is dropped.
 
 HTML is opt-in for users: a theme with a template can only be installed while **Settings →
-Appearance → CSS themes → Allow themes with HTML** is on (off by default). The import preview warns
+Appearance → Theme → CSS themes → Allow themes with HTML** is on (off by default). The import preview warns
 about it, and with the switch off an installed theme shows without its HTML.
 
 ## Per-chat looks

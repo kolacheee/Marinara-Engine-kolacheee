@@ -21,7 +21,7 @@ Settings has ten tabs. On a tablet with no keyboard it has nine: there is no **S
 | Change the language | **Settings → General → Language** |
 | Choose which widgets show on Home | **Settings → General → Home** |
 | Make text bigger | **Settings → Appearance → Fonts & text size** |
-| Change the theme or colors | **Settings → Appearance → Theme**, or a ready-made look in **Settings → Appearance → CSS themes** |
+| Change the theme or colors | **Settings → Appearance → Theme**: color scheme, visual style, ready-made CSS themes and the chat widget style, all in one section |
 | Set a notification sound | **Settings → General → Notifications** |
 | Stop the delete confirmation | **Settings → General → Confirmations & help** |
 | Replay the tour | **Settings → General → Confirmations & help → Walkthroughs** |
@@ -44,7 +44,7 @@ Settings has ten tabs. On a tablet with no keyboard it has nine: there is no **S
 | **General** | **Language**, **Home**, **Confirmations & help**, **Extras**, **Professor Mari**, **Notifications** |
 | **Chatting** | **Responses**, **Message box**, **Editing & swipes**, **Thinking**, **Text formatting**, **Message info**, **Message buttons** |
 | **Shortcuts** | **Keyboard shortcuts**, **Touch gestures**. See [Keyboard Shortcuts and Touch Gestures](../home/shortcuts-and-gestures.md). |
-| **Appearance** | **Theme**, **Fonts & text size**, **Accessibility**, **Text colors**, **Layout**, **Effects**, **Backgrounds**, **Chat buttons & windows**, **CSS themes**. See [Appearance Settings](../appearance/appearance-settings.md). |
+| **Appearance** | **Theme** (color scheme, visual style, **CSS themes** and **Chat widget style** in one section), **Fonts & text size**, **Accessibility**, **Text colors**, **Layout**, **Effects**, **Backgrounds**. See [Appearance Settings](../appearance/appearance-settings.md). |
 | **Conversation** | **Conversation layout**, **Conversation background** |
 | **Roleplay** | **Tracker panel**, **Roleplay messages**, **Avatars**, **Visual Novel** |
 | **Game** | **Game text**, **Game art**, **Game assets**. See [Game Assets](../game/game-assets.md). |

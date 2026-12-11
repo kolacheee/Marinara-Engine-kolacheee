@@ -402,7 +402,7 @@ const SHOTS = [
     guide: "appearance/custom-css-themes.md",
     heading: "Starter themes",
     alt: "CSS themes in Settings, Appearance, with the starter themes.",
-    steps: [...settingsTab("Appearance"), { click: 'button:text-is("CSS themes")' }, { wait: 1000 }],
+    steps: [...settingsTab("Appearance"), { scroll: '[id="settings-section-theme-library"]' }, { wait: 1000 }],
     clip: CENTER,
   },
   {
