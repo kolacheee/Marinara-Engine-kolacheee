@@ -8474,6 +8474,8 @@ function MessageDisplaySettings() {
   const showMessageNumbers = useUIStore((s) => s.showMessageNumbers);
   const setShowMessageNumbers = useUIStore((s) => s.setShowMessageNumbers);
   const showHistoryTrimNotice = useUIStore((s) => s.showHistoryTrimNotice);
+  const showChatModelPickNotice = useUIStore((s) => s.showChatModelPickNotice);
+  const setShowChatModelPickNotice = useUIStore((s) => s.setShowChatModelPickNotice);
   const setShowHistoryTrimNotice = useUIStore((s) => s.setShowHistoryTrimNotice);
   return (
     <>
@@ -8525,6 +8527,13 @@ function MessageDisplaySettings() {
             checked={showHistoryTrimNotice}
             onChange={setShowHistoryTrimNotice}
             help={localizeUi("settings.controls.showHistoryTrimNotice.help")}
+          />
+          <ToggleSetting
+            anchorId={getSettingsControlAnchorId("show-model-switch-notice")}
+            label={localizeUi("connections.defaults.pickNotice")}
+            checked={showChatModelPickNotice}
+            onChange={setShowChatModelPickNotice}
+            help={localizeUi("connections.defaults.pickNoticeHelp")}
           />
         </div>
       </SettingsSection>

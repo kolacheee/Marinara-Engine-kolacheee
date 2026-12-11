@@ -2,6 +2,7 @@ import { errorMessageWithCause } from "../../utils/error-cause.js";
 import { allowsDefaultChatModel } from "../../services/llm/local-context-limit.js";
 import { applyChatModelOverride, readChatModelOverride } from "../../services/generation/connection-resolution.js";
 import { resolveImagePromptWriterInstructions } from "../../services/generation/image-prompt-instructions.js";
+import { configuredPersonaPools } from "../../services/agents/persona-stat-bars.js";
 import type { FastifyInstance } from "fastify";
 import type { ConversationPresenceSkips } from "./conversation-presence-runtime.js";
 import { randomUUID } from "crypto";
@@ -42,6 +43,7 @@ import {
   wardrobeOutfitChoices,
   TRACKER_WARDROBE_DESCRIPTION_MAX,
   type WardrobeSpriteLink,
+  type PersonaWardrobeChoices,
   activeWardrobeOutfitText,
   buildChatImageGenerationRecord,
   parseManagedGenerationParameterDefinitions,
@@ -154,7 +156,10 @@ import { injectMemoryRecallContext } from "../../services/generation/memory-reca
 import { buildCommittedTrackerSections } from "../../services/generation/committed-tracker-context.js";
 import {
   loadCharacterTrackerFieldsOff,
+  loadPersonaStatsFieldSettings,
+  omitPersonaStatsFieldsFromAgentContext,
   omitCharacterTrackerFieldsFromAgentContext,
+  resolveLivePromptPools,
 } from "../../services/agents/agent-tracker-context.js";
 import { buildDirectorSecretPlotAgent } from "../../services/generation/director-secret-plot-runtime.js";
 import {
@@ -392,6 +397,7 @@ import {
 import type { GameNpc } from "@marinara-engine/shared";
 import {
   applyAgentResultEffect,
+  personaWardrobeOwner,
   type BackgroundEffectTarget,
   type LorebookEffectTarget,
   type SpriteEffectTarget,
@@ -445,6 +451,8 @@ type PersonaContext = {
   wardrobeSpriteLink?: WardrobeSpriteLink | null;
   /** Every sprite folder the wardrobe links, worn or not (#10095): unworn ones stay out of a plain roll. */
   wardrobeSpriteFolderIds?: string[];
+  /** The outfits and Forms Persona Stats may change (#10465). */
+  wardrobeChoices?: PersonaWardrobeChoices | null;
   /** Other names (`nameAliases`) of the user identity. */
   nameAliases?: string[];
   personaAvatarPath?: string | null;
@@ -1033,6 +1041,7 @@ async function resolvePersonaContext(
     wardrobeOutfitTags: persona.wardrobeOutfitTags,
     wardrobeSpriteLink: persona.wardrobeSpriteLink,
     wardrobeSpriteFolderIds: persona.wardrobeSpriteFolderIds,
+    wardrobeChoices: persona.wardrobeChoices,
     nameAliases: persona.nameAliases ?? [],
   };
 }
@@ -1557,6 +1566,11 @@ async function buildRetryAgentContext(args: {
         personaStats: personaContext.personaStats,
         rpgStats: personaContext.rpgStats,
         wardrobeOutfitTags: personaContext.wardrobeOutfitTags ?? null,
+        // A persona that is one of the chat's characters, active or not, is the Character Tracker's (#10465).
+        wardrobeChoices:
+          personaContext.wardrobeChoices && !allCharacterIds.includes(personaContext.wardrobeChoices.id)
+            ? personaContext.wardrobeChoices
+            : null,
         nameAliases: personaContext.nameAliases ?? [],
       },
       resolvePersonaPromptText,
@@ -1722,6 +1736,17 @@ async function buildRetryAgentContext(args: {
   // Fields switched off in the Character Tracker's settings stay out of every prompt (#10266).
   const characterFieldsOff = await loadCharacterTrackerFieldsOff(agentsStore);
   omitCharacterTrackerFieldsFromAgentContext(agentContext, characterFieldsOff);
+  const personaFieldSettings = await loadPersonaStatsFieldSettings(agentsStore);
+  const livePools = await resolveLivePromptPools({
+    agentsEnabled: isChatAgentsEnabled(chatMeta),
+    activeAgentIds: activeTrackerTypes,
+    personaFieldSettings,
+    characterFieldsOff,
+    readSnapshot: () => agentContext.gameState,
+  });
+  agentContext.personaPoolsLive = livePools.personaPoolsLive;
+  agentContext.liveCharacterPoolKeys = livePools.liveCharacterPoolKeys;
+  omitPersonaStatsFieldsFromAgentContext(agentContext, personaFieldSettings);
   const beholderConfig =
     readsTrackerState && chatMode === "roleplay" && activeTrackerTypes.has("beholder")
       ? await agentsStore.getByType("beholder")
@@ -1735,6 +1760,7 @@ async function buildRetryAgentContext(args: {
       : null,
     wrapFormat,
     characterFieldsOff,
+    personaFieldSettings,
   });
 
   // CYOA re-rolls: inject the previous choices so the agent generates a fresh,
@@ -3599,6 +3625,9 @@ async function applyRetryResultEffects(args: {
     resolvedAgents.find((entry) => entry.resolved.type === "character-tracker")?.resolved.settings ?? null;
   const retryTrackerEffects: TrackerEffectTarget = {
     db: app.db,
+    personaStats: agentContext.persona?.personaStats,
+    personaPools: configuredPersonaPools(agentContext.persona?.rpgStats),
+    personaWardrobe: personaWardrobeOwner(agentContext.persona),
     canEditTrackers: (trackerResult) => customAgentCanApplyRetryResult(trackerResult, resolvedAgents, "edit_trackers"),
     loadSnapshot: loadRetryTargetGameStateSnapshot,
     emitGameStatePatch: (patch) => sendSseEvent(reply, { type: "game_state_patch", data: patch }),

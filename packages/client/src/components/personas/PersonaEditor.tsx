@@ -2623,6 +2623,7 @@ export function PersonaEditor() {
         {overhaulActive ? null : metadataSection}
         <section data-editor-section="card">
           <PersonaCardTab
+            avatarPreview={avatarPreview}
             wardrobeJumps={wardrobeJumps.wardrobe}
             formData={formData}
             updateField={updateField}
@@ -4985,12 +4986,15 @@ function PersonaCardTab({
   updateField,
   overhaul,
   wardrobeJumps,
+  avatarPreview,
 }: {
   formData: PersonaFormData;
   updateField: <K extends keyof PersonaFormData>(key: K, value: PersonaFormData[K]) => void;
   /** UI overhaul: optional fields show only when used or added. */
   overhaul?: { visible: ReadonlySet<string>; onAdd: (id: string) => void };
   wardrobeJumps: CardWardrobeJumps;
+  /** The persona's picture, the wardrobe wand's reference for an outfit's picture. */
+  avatarPreview: string | null;
 }) {
   const { t: localizeUi } = useUiTranslation();
   const personaId = useUIStore((state) => state.personaDetailId);
@@ -5110,6 +5114,7 @@ function PersonaCardTab({
         wardrobe={formData.wardrobe.items}
         onWardrobeChange={(items) => updateField("wardrobe", { items })}
         wardrobeJumps={wardrobeJumps}
+        avatarUrl={avatarPreview}
         showWardrobe={overhaul ? overhaul.visible.has("wardrobe") : true}
         onAlternativesChange={(next) => updateField("cardFieldAlternatives", next)}
         renderJumps={(labels) =>

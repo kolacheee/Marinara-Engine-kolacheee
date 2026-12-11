@@ -1691,7 +1691,15 @@ const capabilityPackageManifestBaseSchema = z
 //        with post-macro groupTag wrappers and failed-provider native fallback. Requires prompt-context.
 // 1.851: `__MARINARA_HOST__.components.HelpTooltip`, the shared `?` help icon (hover or tap; one open at a time).
 //        Soft seam: feature-detect it. No permission.
-export const supportedCapabilityApi = Object.freeze({ major: 1, minor: 851 } as const);
+// 1.852: Persona Stats accepts incremental totals with server-owned bar definitions and per-bar clamping.
+//        Tracker packages may require this minor and use direct incremental prompts without a host marker.
+// 1.853: runtime.wardrobe gains `addItem` and `updateItem` (requires `character-write`): a package adds an outfit or
+//        Form, or changes one's name, kind, summary, description, tags, keywords or default. No delete. Items gain
+//        `summary`, the one-line description the Character Tracker sees. Soft seam: feature-detect the methods.
+// 1.854: Persona Stats fields (#10479). The agent's settings switch status, stats, pools, outfit and customFields;
+//        switched-off keys are cut from its output schema. Replies may carry `pools` (live RPG pool totals),
+//        `outfit` and `customFields`. Persona Stats packages using those keys require this minor.
+export const supportedCapabilityApi = Object.freeze({ major: 1, minor: 854 } as const);
 
 const capabilityApiVersionSchema = z
   .object({

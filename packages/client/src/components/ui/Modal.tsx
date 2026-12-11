@@ -279,7 +279,8 @@ export function Modal({
       tracking = false;
       if (e.touches.length !== 1) return;
       const target = e.target as Element;
-      if (target.closest("input, textarea, select, [contenteditable='true']")) return;
+      // A control that owns its touch gesture (a reorder grip, #10468) is not the start of a pull.
+      if (target.closest("input, textarea, select, [contenteditable='true'], [data-sheet-gesture]")) return;
       // Only from the top: any scroller between the finger and the panel must be scrolled up.
       for (let el: Element | null = target; el && el !== panel; el = el.parentElement) if (el.scrollTop > 0) return;
       tracking = true;
@@ -334,14 +335,14 @@ export function Modal({
     };
   }, [floating, mounted, pullToClose, closeDisabled, mobileFullscreen, modeless, dragThrough]);
 
-  // An inline import strip opens its file picker at once: the Import press that opened it is the choice.
-  // Browsers still honour the press's activation here; where they don't, the strip's own Browse button stays.
+  // An inline import strip shows its options first; the file picker opens only from its Browse button,
+  // so tags and other choices can be set before any file is picked. Focus lands on Browse.
   const inlinePanelRef = useRef<HTMLElement>(null);
   useEffect(() => {
     if (!open || !inline) return;
     const strip = inlinePanelRef.current;
     strip?.scrollIntoView({ block: "nearest" });
-    strip?.querySelector<HTMLInputElement>('input[type="file"]')?.click();
+    strip?.querySelector<HTMLElement>("[data-import-browse]")?.focus({ preventScroll: true });
   }, [open, inline]);
 
   if (inline) {
