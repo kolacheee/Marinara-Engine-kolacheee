@@ -43,6 +43,7 @@ import {
 import { plainTextPreview } from "../../lib/plain-text-preview";
 import { formatRelativeContact } from "../../lib/relative-time";
 import { LibrarySearch, LibraryToolbar, ViewSwitch } from "./LibraryTables";
+import { LibraryPageCount } from "./LibraryPageCount";
 import {
   LibraryHeadActions,
   browseHeadAction,
@@ -971,6 +972,7 @@ export function CardGallery({
         {cardExport.dialog}
         <header className="ov-gallery__head">
           <h1 data-mari-part="page-title">{title}</h1>
+          <LibraryPageCount section={kind} />
           {extraHeader}
           <LibraryHeadActions
             menuTitle={title}

@@ -153,6 +153,7 @@ import {
   type KitSelection,
 } from "./LibraryKit";
 import { TagFilter, countItemTags, matchesPickedTags } from "./TagFilter";
+import { LibraryPageCount } from "./LibraryPageCount";
 import { UwLayout, UwPanel, UwPanelHint, UwShowPanel, useUwPanelOn } from "./ultrawide/UwPanel";
 import { useUwHoverPick, uwStep } from "./ultrawide/uw-select";
 import { LorebookDetail, PresetDetail } from "./ultrawide/LibraryDetailPanels";
@@ -291,7 +292,10 @@ function ListPage<T extends { id: string }>({
   kit,
   titleSlot,
   uw,
+  countSection,
 }: {
+  /** The section whose Library-list count shows beside the title ("3 lorebooks"). */
+  countSection?: string;
   /**
    * Ultrawide: the side panel for the picked row (wide main areas only). It shows the row the mouse rests on or the
    * keyboard moves to; a click or Enter opens the row, as on every other screen (ultrawide/uw-select.ts).
@@ -511,6 +515,7 @@ function ListPage<T extends { id: string }>({
       <section className="ov-list" data-component="OverhaulLibraryList">
         <header className="ov-gallery__head">
           {titleSlot ?? <h1 data-mari-part="page-title">{title}</h1>}
+          {countSection ? <LibraryPageCount section={countSection} /> : null}
           <LibraryHeadActions
             menuTitle={title}
             lead={uw ? <UwShowPanel pageKey={uw.pageKey} /> : null}
@@ -722,15 +727,14 @@ export function LibrarySearch({
 }
 
 /**
- * The toolbar under a Library page's title. Every page (Characters, Personas, Lorebooks, Presets, Regex scripts,
- * Agents, Assets) lays it out in one order, so each control is in the same spot on every page:
+ * The toolbar under a Library page's title. Every Library page (Characters, Personas, Lorebooks, Presets, Chat setups,
+ * Regex scripts, Connections, Agents, Custom tools, Assets) uses this one component, in one order, with only the parts
+ * the page has (owner's call on QC panel 7 p2-09): search · tags and other filters · the kind filter, then on the
+ * right the sort · the Folders / All switch · the view (List / Gallery or card sizes).
  *
- * - Computer: search, the tag and other filters, the kind filter, then on the right any extras, List / Gallery and
- *   the sort.
- * - Phones and tablets: List / Gallery sits in the page header instead (the page passes it there too), and the kind
- *   filter moves after the sort. In a narrow column (a phone, a narrow split side) the search takes its own line
- *   and the rest share the next one; a narrow split side also shows List / Gallery here, after the filter
- *   (overhaul-mobile.css, "Library toolbar").
+ * Phones and tablets keep the same order. List / Gallery also sits in the page header there (the page passes it there
+ * too); in a narrow column (a phone, a narrow split side) the search takes its own line and the rest share the next
+ * one (overhaul-mobile.css, "Library toolbar"). The master-detail pages put it at the top of their list column.
  */
 export function LibraryToolbar({
   search,
@@ -767,15 +771,13 @@ export function LibraryToolbar({
     <div className={cn("ov-gallery__tools ov-libbar", className)}>
       {search}
       {filters}
-      {mobile ? null : kindSelect}
+      {kindSelect}
       <span className="ov-gallery__spacer" />
-      {extras}
-      {mobile ? null : view}
       {sort}
-      {mobile ? kindSelect : null}
+      {extras}
       {mobile && isValidElement<{ className?: string }>(view)
         ? cloneElement(view, { className: cn(view.props.className, "ovm-lp-view--tools") })
-        : null}
+        : view}
     </div>
   );
 }
@@ -949,16 +951,20 @@ function LorebooksTitle({ tab, onTab }: { tab: LorebooksTab; onTab: (tab: Lorebo
       ))}
     </div>
   );
+  // The count sits right after the title, before the Books / Sets switch, as on every Library page.
+  const count = <LibraryPageCount section="lorebooks" />;
   if (mobile)
     return (
       <>
         {title}
+        {count}
         {tabs}
       </>
     );
   return (
     <div className="ov-assets__title">
       {title}
+      {count}
       {tabs}
     </div>
   );
@@ -1550,6 +1556,7 @@ export function PresetsLanding() {
   return (
     <ListPage
       title={localize("Presets")}
+      countSection="presets"
       actions={[
         importHeadAction(localize("Import"), () => openModal("import-preset", { inline: true })),
         trashHeadAction(localizeUi("chat.trash.title"), () => openDeletedChatsPage("preset")),
@@ -2139,6 +2146,7 @@ export function RegexLanding() {
   return (
     <ListPage
       title={localize("Regex scripts")}
+      countSection="regex"
       headExtra={
         <>
           <InlineModalContext.Provider value>

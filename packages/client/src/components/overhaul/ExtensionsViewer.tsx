@@ -71,6 +71,7 @@ function sameDraft(a: EditorDraft, b: EditorDraft) {
 
 export function OvExtensionsViewer() {
   const localize = useLocalizedUiText();
+  const { t } = useTranslation();
   const { data: extensions = [], error } = usePersonalExtensions();
   const { data: policy } = usePersonalExtensionPolicy();
   const importsAllowed = Boolean(policy?.externalExtensionsEnabled);
@@ -228,7 +229,6 @@ export function OvExtensionsViewer() {
       keep: 1,
     });
   }
-  const enabledCount = extensions.filter((extension) => extension.enabled).length;
   const loadError =
     error instanceof ApiError && error.status === 403
       ? localize(
@@ -242,7 +242,7 @@ export function OvExtensionsViewer() {
     <OvViewer
       className="ov-vw--drill"
       title={localize("Extensions")}
-      meta={`${extensions.length} ${localize(extensions.length === 1 ? "extension" : "extensions")} · ${enabledCount} ${localize("on")}`}
+      meta={t("ui.overhaul.extensions.count", { count: extensions.length })}
       tools={tools}
       listLabel={localize("Extensions")}
       search={search}

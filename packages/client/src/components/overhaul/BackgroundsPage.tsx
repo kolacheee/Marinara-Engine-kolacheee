@@ -62,6 +62,7 @@ import {
 import { countItemTags, matchesPickedTags, TagFilter } from "./TagFilter";
 import { LibrarySearch, LibraryToolbar, ViewSwitch } from "./LibraryTables";
 import { AssetsTitle } from "./AssetsTabs";
+import { LibraryPageCount } from "./LibraryPageCount";
 import { LibraryHeadActions, folderHeadAction } from "./HeadActions";
 import {
   KitEmpty,
@@ -435,7 +436,7 @@ export function BackgroundsPage() {
       data-view={listView ? "list" : "grid"}
     >
       <header className="ov-gallery__head">
-        <AssetsTitle>
+        <AssetsTitle count={<LibraryPageCount text={t("library.backgrounds.count", { count: backgrounds.length })} />}>
           <h1 data-mari-part="page-title">{t("library.sections.backgrounds")}</h1>
         </AssetsTitle>
         <LibraryHeadActions

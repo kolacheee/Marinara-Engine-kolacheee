@@ -293,13 +293,6 @@ export function OvProfilesViewer({ children }: { children: ReactNode }) {
     }
   };
 
-  // The header names every row the list holds, Image settings included, so it agrees with the Library count.
-  const counts = [
-    imageLabel,
-    ...PROFILE_MODES.map(
-      (mode) => `${profiles.filter((profile) => profile.mode === mode).length} ${modeLabel(mode).toLowerCase()}`,
-    ),
-  ].join(" · ");
   // + New makes a profile for the mode the filter shows (Roleplay while it shows both).
   const newMode: ProfileMode = modeFilter === "all" ? "roleplay" : modeFilter;
 
@@ -307,7 +300,7 @@ export function OvProfilesViewer({ children }: { children: ReactNode }) {
     <OvViewer
       className="ov-vw--drill ov-vw--profiles"
       title={localize("Chat setups")}
-      meta={counts}
+      countSection="profiles"
       tools={[
         // New folder first, then Import, as on every other Library page.
         { label: localize("New folder"), icon: FolderPlus, onClick: folders.create, lead: true },

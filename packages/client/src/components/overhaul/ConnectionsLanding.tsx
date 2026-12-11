@@ -45,6 +45,7 @@ import { useOverhaulMobile } from "../../stores/overhaul.store";
 import { useLocalizedUiText } from "../../localization/use-localized-ui-text";
 import { cn } from "../../lib/utils";
 import { LibrarySearch, LibraryToolbar } from "./LibraryTables";
+import { LibraryPageCount } from "./LibraryPageCount";
 import { MasonryColumns } from "./MasonryColumns";
 import { ProviderIcon } from "../connections/ProviderIcon";
 import { HelpTooltip } from "../ui/HelpTooltip";
@@ -1131,7 +1132,8 @@ export function ConnectionsLanding() {
   const kinds = new Set(rows.map(rowKind));
   const showKind = kinds.size > 1 || kind !== "all";
   const showGroup = (folders ?? []).length > 0 || byFolder;
-  const showSearch = modelCount >= 8 || (accounts ?? []).length >= 3 || !!needle;
+  // Every Library page with items has its search (QC panel 7 p2-09: Connections only had one from 3 accounts on).
+  const showSearch = modelCount > 0 || (accounts ?? []).length > 0 || !!needle;
 
   const kindSelect = (
     <ToolbarSelect<KindFilter>
@@ -1166,17 +1168,8 @@ export function ConnectionsLanding() {
   return (
     <section className="ov-list ov-conn" data-component="OverhaulConnections">
       <header className="ov-gallery__head">
-        <h1 data-mari-part="page-title">
-          {localize("Connections")}
-          {loadFailed ? null : (
-            // A screen reader runs the count into the title without a break ("Connections1 account", QC panel 3 p7-15).
-            <span className="ov-conn__count">
-              <span className="sr-only">, </span>
-              {(accounts ?? []).length} {localize((accounts ?? []).length === 1 ? "account" : "accounts")} ·{" "}
-              {modelCount} {localize(modelCount === 1 ? "model" : "models")}
-            </span>
-          )}
-        </h1>
+        <h1 data-mari-part="page-title">{localize("Connections")}</h1>
+        {loadFailed ? null : <LibraryPageCount section="connections" />}
         {/* Icon buttons first, then Import, then New, as on the other Library pages (QC panel 3, p9-03). */}
         <LibraryHeadActions
           menuTitle={localize("Connections")}

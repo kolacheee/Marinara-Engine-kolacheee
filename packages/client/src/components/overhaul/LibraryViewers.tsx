@@ -17,7 +17,6 @@ import {
   Folder,
   FolderPlus,
   Plus,
-  Search,
   Trash2,
   Upload,
 } from "lucide-react";
@@ -38,7 +37,16 @@ import {
 } from "../../hooks/use-regex-scripts";
 import { useLocalizedUiText } from "../../localization/use-localized-ui-text";
 import { cn } from "../../lib/utils";
-import { Toggle, flag, parseList, useRegexFolders, useRegexImport, useRegexKitActions } from "./LibraryTables";
+import {
+  LibrarySearch,
+  LibraryToolbar,
+  Toggle,
+  flag,
+  parseList,
+  useRegexFolders,
+  useRegexImport,
+  useRegexKitActions,
+} from "./LibraryTables";
 import { ImportRegexModal } from "../modals/ImportRegexModal";
 import { ViewerListResizeHandle, useViewerListWidth } from "./viewer-list-width";
 import { useThreePaneSidebarFold } from "../../hooks/use-three-pane-sidebar-fold";
@@ -57,6 +65,7 @@ import { EditorCrumbs, useSplitTouchCrumbs } from "./EditorRail";
 import { openLibraryPane, openLibrarySection } from "./library-navigation";
 import { OvEditorHeadSlot } from "./EditorChrome";
 import { AssetsTitle } from "./AssetsTabs";
+import { LibraryPageCount } from "./LibraryPageCount";
 import { LibraryHeadActions, selectHeadAction, type HeadAction } from "./HeadActions";
 import {
   useCreateCustomTool,
@@ -153,6 +162,7 @@ export type OvViewerKit = {
 export function OvViewer({
   title,
   meta,
+  countSection,
   tools,
   listLabel,
   listNote,
@@ -184,7 +194,9 @@ export function OvViewer({
   /** Beside the list's search box (Settings profiles' mode filter). */
   findExtra?: ReactNode;
   title: string;
-  meta: string;
+  /** The plain count beside the title ("3 extensions"); `countSection` uses the Library list's count instead. */
+  meta?: string;
+  countSection?: string;
   tools: OvViewerTool[];
   listLabel: string;
   listNote?: string;
@@ -269,23 +281,21 @@ export function OvViewer({
       <div className="ov-vw__head">
         <header className="ov-vw__top">
           {/* Library > Assets' tabs take the title's place (AssetsTabs.tsx). */}
-          <AssetsTitle>
+          <AssetsTitle count={<LibraryPageCount section={countSection} text={countSection ? undefined : meta} />}>
             <h1 data-mari-part="page-title">{title}</h1>
           </AssetsTitle>
-          <small>{meta}</small>
           {headActions}
         </header>
         {headExtra}
       </div>
       <aside className="ov-vw__left" aria-label={title}>
         <ViewerListResizeHandle width={listWidth} />
-        <div className="ov-vw__find">
-          <label className="ov-vw__search">
-            <Search size={13} aria-hidden="true" />
-            <input value={search} onChange={(event) => onSearch(event.target.value)} placeholder={searchPlaceholder} />
-          </label>
-          {findExtra}
-        </div>
+        {/* The same toolbar as every other Library page (search, then its filters), at the top of the list column. */}
+        <LibraryToolbar
+          className="ov-vw__find"
+          search={<LibrarySearch value={search} onChange={onSearch} placeholder={searchPlaceholder} />}
+          kind={findExtra}
+        />
         <p className="ov-vw__label">
           {listLabel}
           {listNote ? <small>{listNote}</small> : null}
@@ -594,12 +604,11 @@ export function OvRegexViewer({ children }: { children: ReactNode }) {
         : null;
     },
   };
-  const enabledCount = scripts.filter((script) => script.enabled === "true").length;
 
   return (
     <OvViewer
       title={localize("Regex scripts")}
-      meta={`${scripts.length} ${localize(scripts.length === 1 ? "script" : "scripts")} · ${enabledCount} ${localize("enabled")}`}
+      countSection="regex"
       tools={[
         // New folder first, then Import, as on every other Library page.
         {
@@ -614,7 +623,7 @@ export function OvRegexViewer({ children }: { children: ReactNode }) {
       listNote={localize("in run order")}
       search={search}
       onSearch={setSearch}
-      searchPlaceholder={localize("Search scripts…")}
+      searchPlaceholder={localize("Search scripts or patterns")}
       newLabel={localize("New script")}
       onNew={() => openRegexDetail("__new__")}
       groups={groups}
@@ -809,12 +818,11 @@ export function OvToolsViewer({ children }: { children: ReactNode }) {
       return tool ? { title: tool.name, actions: rowActions(tool) } : null;
     },
   };
-  const enabledCount = tools.filter((tool) => tool.enabled === "true" || tool.enabled === "1").length;
 
   return (
     <OvViewer
       title={localize("Custom tools")}
-      meta={`${tools.length} ${localize(tools.length === 1 ? "tool" : "tools")} · ${enabledCount} ${localize("on")}`}
+      countSection="tools"
       tools={[
         { label: localize("Import"), icon: Download, onClick: () => fileRef.current?.click() },
         ...(tools.length
@@ -885,7 +893,6 @@ export function OvConnectionsViewer({ children }: { children: ReactNode }) {
       standalone: Array<Partial<APIConnection> & { id: string }>;
     };
   }, [accounts, data]);
-  const modelCount = grouped.groups.reduce((sum, group) => sum + group.rows.length, 0) + grouped.standalone.length;
 
   const groups = useMemo<OvViewerGroup[]>(() => {
     const needle = search.trim().toLowerCase();
@@ -996,13 +1003,11 @@ export function OvConnectionsViewer({ children }: { children: ReactNode }) {
       {body}
     </div>
   );
-  // Models with no account count one each, as in the Library sidebar's Connections count (QC panel 7 p11-17).
-  const accountCount = (accounts?.length ?? 0) + grouped.standalone.length;
 
   return (
     <OvViewer
       title={localize("Connections")}
-      meta={`${accountCount} ${localize(accountCount === 1 ? "account" : "accounts")} · ${modelCount} ${localize(modelCount === 1 ? "model" : "models")}`}
+      countSection="connections"
       tools={[
         { label: localize("Import"), icon: Download, onClick: () => openModal("import-connection", { inline: true }) },
       ]}

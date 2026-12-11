@@ -29,6 +29,7 @@ import {
   useOvAgentRows,
   type OvAgentRow,
 } from "./LibraryTables";
+import { LibraryPageCount } from "./LibraryPageCount";
 import { useUIStore } from "../../stores/ui.store";
 import { entryNeedsAppUpdate, useCapabilityAgentRegistry } from "../../hooks/use-capability-packages";
 import { useOverhaulMobile } from "../../stores/overhaul.store";
@@ -575,13 +576,18 @@ export function OvAgentOrganizer(props: OvAgentOrganizerProps) {
   return (
     <section className="ov-list ov-org" data-component="OverhaulAgentOrganizer">
       <header className="ov-gallery__head">
-        {/* The Installed / Available tabs carry the counts, so the title doesn't repeat them (audit C7). */}
+        {/* The plain count beside the title is the Library list's (every Library page has one, QC panel 7 p2-10);
+            the Installed / All tabs keep their own counts. */}
         {ovMobile ? <OvChatSettingsBack /> : null}
         {ovMobile ? (
-          <h1 data-mari-part="page-title">{localize("Agents")}</h1>
+          <>
+            <h1 data-mari-part="page-title">{localize("Agents")}</h1>
+            <LibraryPageCount section="agents" />
+          </>
         ) : (
           <div className="ov-assets__title">
             <h1 data-mari-part="page-title">{localize("Agents")}</h1>
+            <LibraryPageCount section="agents" />
             {orgTabs}
           </div>
         )}

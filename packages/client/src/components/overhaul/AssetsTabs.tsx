@@ -24,8 +24,11 @@ let focusTabAfterSwitch: { tab: AssetTab; until: number } | null = null;
 export function AssetsTitle({
   children,
   guardLeave,
+  count,
 }: {
   children: ReactNode;
+  /** The tab's plain count ("15 backgrounds"), between the title and the tabs. */
+  count?: ReactNode;
   /** Runs a tab switch, first asking about unsaved edits on the page (a Game assets file). */
   guardLeave?: (go: () => void) => void;
 }) {
@@ -49,7 +52,13 @@ export function AssetsTitle({
     });
     return () => cancelAnimationFrame(frame);
   }, [tab]);
-  if (!tab) return <>{children}</>;
+  if (!tab)
+    return (
+      <>
+        {children}
+        {count}
+      </>
+    );
   const title = <h1 data-mari-part="page-title">{t("library.sections.assets")}</h1>;
   const tabs = (
     <div
@@ -91,12 +100,14 @@ export function AssetsTitle({
     return (
       <>
         {title}
+        {count}
         {tabs}
       </>
     );
   return (
     <div className="ov-assets__title">
       {title}
+      {count}
       {tabs}
     </div>
   );

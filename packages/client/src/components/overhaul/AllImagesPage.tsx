@@ -17,6 +17,7 @@ import { saveExportUrl } from "../../lib/file-download";
 import { queryClient } from "../../lib/query-client";
 import { ImageViewer } from "../ui/ImageViewer";
 import { AssetsTitle } from "./AssetsTabs";
+import { LibraryPageCount } from "./LibraryPageCount";
 import { LibraryHeadActions } from "./HeadActions";
 import { KitEmpty, KitMoreButton, useKitMenu, type KitAction } from "./LibraryKit";
 import { LibrarySearch, LibraryToolbar } from "./LibraryTables";
@@ -140,7 +141,9 @@ export function AllImagesPage() {
   return (
     <section className="ov-list ov-allimages" data-component="AllImagesPage">
       <header className="ov-gallery__head">
-        <AssetsTitle>
+        <AssetsTitle
+          count={<LibraryPageCount text={images.data ? t("allImages.count", { count: all.length }) : null} />}
+        >
           <h1 data-mari-part="page-title">{t("library.sections.allImages")}</h1>
         </AssetsTitle>
         <LibraryHeadActions menuTitle={t("library.sections.allImages")} actions={[]} />
