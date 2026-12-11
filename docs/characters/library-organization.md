@@ -14,7 +14,7 @@ Open **Library → Characters**. The page shows your characters as portrait card
 - **Favourites** and **Recently edited** narrow the cards. On a phone these are one **Filter** list.
 - The sort menu offers **A to Z**, **Z to A**, **Newest**, **Oldest** and **My order**.
 - The three size buttons make the cards small, medium or large.
-- **New folder** (the folder icon), **Select** (the check icon) and **Recently deleted** (the box with an arrow) sit next to the page title. On a narrow screen **Recently deleted** is in the **⋯** menu. It opens [Recently deleted](../chats/managing-chats.md#recently-deleted) showing characters.
+- **New folder** (the folder icon), **Select** (the check icon) and **Recently deleted** (the bin) sit next to the page title. On a narrow screen **Recently deleted** is in the **⋯** menu. It opens [Recently deleted](../chats/managing-chats.md#recently-deleted) showing characters.
 
 On a wide window the Characters page, like Home and the other Library lists (Personas, Lorebooks, Presets, Connections, Agents, Assets and the rest), sits in a centred column about as wide as Home's. A character, lorebook or preset you open for editing still uses the full width.
 
