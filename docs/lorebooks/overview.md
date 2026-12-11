@@ -91,7 +91,7 @@ Click a lorebook to open it.
 
 The switch in the **On** column at the start of each row turns the whole lorebook on or off at once, with no Save. Off means it is not used in any chat, not even by the characters it is linked to. Each flip shows a message with **Undo**.
 
-On a very wide window (about 2560 pixels and up) a side panel beside the list shows the lorebook your mouse pointer rests on (or the one you move to with the keyboard): its entries as a table with their keywords, tokens and when each fires, and the text of the entry you click. A click on a lorebook, or <kbd>Enter</kbd>, opens it, as on every other screen. Its editor is then centred at the same width as the other Library pages. The panel has **Open editor**, **Open beside** (split view) and **Hide panel**. See [the side panel](../characters/library-organization.md#very-wide-windows-the-side-panel).
+On a very wide window (about 2560 pixels and up) a side panel beside the list shows the lorebook your mouse pointer rests on (or the one you move to with the keyboard): its entries as a table with their keywords, tokens and when each fires, and the text of the entry you click. A click on a lorebook, or <kbd>Enter</kbd>, opens it, as on every other screen. Its editor then uses the full width. The panel has **Open editor**, **Open beside** (split view) and **Hide panel**. See [the side panel](../characters/library-organization.md#very-wide-windows-the-side-panel).
 
 ### Organize your lorebooks
 
