@@ -16580,6 +16580,26 @@ input.ov-edhead__title:not(#ov-x) {
 .ov-chats-fold-more {
   display: none;
 }
+/* The chat list's Archived filter is on (owner call 18): one quiet line above the rows, with the way back. */
+.ov-chats-archived {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  margin: 0 0.75rem 0.375rem;
+  padding: 0.375rem 0.5rem;
+  border-bottom: 1px solid var(--ov-line);
+  color: var(--ov-dim);
+  font-size: 0.75rem;
+}
+.ov-chats-archived__text {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+.ov-chats-archived__back {
+  flex-shrink: 0;
+  color: var(--primary);
+  font-weight: 600;
+}
 @container (max-width: 360px) {
   :root[data-marinara-touch-device="true"] [data-component="ChatSidebar"] .ov-chats-fold {
     display: none;
@@ -17996,6 +18016,12 @@ input.ov-edhead__title:not(#ov-x) {
   }
   .ov-setup__status:empty {
     flex: 1 1 0;
+  }
+  /* New Game's bar holds two more buttons (Import and Export setup): an empty status takes no gap there, so Save as
+     default and Start stay on the phone's one row (owner call 14). The defaults' own auto margin keeps Start at the
+     end. */
+  .ov-setup--game .ov-setup__status:empty {
+    display: none;
   }
   /* Start, and "Save as default" beside it, stay at the end whether or not a status line takes the row above
      (QC panel 5, p8-07). */
