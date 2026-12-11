@@ -36,6 +36,7 @@ import { fontsRoutes } from "./fonts.routes.js";
 import { galleryRoutes } from "./gallery.routes.js";
 import { galleryDescriptionsRoutes } from "./gallery-descriptions.routes.js";
 import { globalGalleryRoutes } from "./global-gallery.routes.js";
+import { allImagesRoutes } from "./all-images.routes.js";
 import { spotifyAuthRoutes } from "./spotify-auth.routes.js";
 import { youtubeRoutes } from "./youtube.routes.js";
 import { knowledgeSourcesRoutes } from "./knowledge-sources.routes.js";
@@ -153,6 +154,7 @@ export async function registerRoutes(app: FastifyInstance) {
   await app.register(fontsRoutes, { prefix: "/api/fonts" });
   await app.register(galleryRoutes, { prefix: "/api/gallery" });
   await app.register(globalGalleryRoutes, { prefix: "/api/global-gallery" });
+  await app.register(allImagesRoutes, { prefix: "/api/all-images" });
   await app.register(galleryDescriptionsRoutes, { prefix: "/api/gallery-descriptions" });
   await app.register(spotifyAuthRoutes, { prefix: "/api/spotify" });
   await app.register(youtubeRoutes, { prefix: "/api/youtube" });

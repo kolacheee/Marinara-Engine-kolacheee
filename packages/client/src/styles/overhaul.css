@@ -18602,6 +18602,90 @@ input.ov-edhead__title:not(#ov-x) {
   height: 1.75rem;
 }
 
+/* Library > Assets > All images (QC panel 7 p10-12): a dense grid of square pictures, owner and kind under each. */
+.ov-allimages__count {
+  margin: 0 0 0.5rem;
+  color: var(--ov-muted);
+  font-size: 0.75rem;
+}
+.ov-allimages__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(7.5rem, 1fr));
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ov-allimages__tile {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+.ov-allimages__open {
+  display: block;
+  overflow: hidden;
+  aspect-ratio: 1;
+  border-radius: 0.5rem;
+  background: var(--ov-panel, var(--card));
+  box-shadow: inset 0 0 0 1px var(--ov-line);
+}
+.ov-allimages__open img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.ov-allimages__open:focus-visible {
+  outline: 2px solid var(--ov-accent, var(--ring));
+  outline-offset: 2px;
+}
+.ov-allimages__caption {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  padding-right: 1.75rem;
+  font-size: 0.75rem;
+  line-height: 1.25;
+}
+[dir="rtl"] .ov-allimages__caption {
+  padding-right: 0;
+  padding-left: 1.75rem;
+}
+.ov-allimages__owner,
+.ov-allimages__kind {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ov-allimages__kind {
+  color: var(--ov-muted);
+}
+.ov-allimages__more {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+}
+[dir="rtl"] .ov-allimages__more {
+  right: auto;
+  left: 0;
+}
+/* Touch: the ⋯ is a 44 px target, so the caption leaves it room. */
+:root[data-marinara-touch-device="true"] .ov-allimages__more:not(#ovm-x) {
+  width: 2.75rem;
+  height: 2.75rem;
+}
+:root[data-marinara-touch-device="true"] .ov-allimages__caption:not(#ovm-x) {
+  min-height: 2.75rem;
+  justify-content: center;
+  padding-right: 2.75rem;
+}
+:root[dir="rtl"][data-marinara-touch-device="true"] .ov-allimages__caption:not(#ovm-x) {
+  padding-right: 0;
+  padding-left: 2.75rem;
+}
+
 /* Library > Lorebooks > Sets: a dense table; an open set shows its name and lorebooks under its row. */
 .ov-lbsets__name > .ov-table__clip {
   max-width: none;

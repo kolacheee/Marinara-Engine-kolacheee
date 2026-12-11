@@ -88,6 +88,14 @@ const RulesetsPage = preloadedLazy(() =>
     return RulesetsLibraryPage;
   }),
 );
+const AllImagesLibraryPage = preloadedLazy(() =>
+  import("./AllImagesPage").then((m) => {
+    function AllImagesLibraryPage(_props: PageProps) {
+      return <m.AllImagesPage />;
+    }
+    return AllImagesLibraryPage;
+  }),
+);
 const DeletedChatsLibraryPage = preloadedLazy(() =>
   import("./DeletedChatsPage").then((m) => {
     function DeletedChatsLibraryPage(_props: PageProps) {
@@ -101,6 +109,7 @@ const PAGES: Partial<Record<LibrarySection, ComponentType<PageProps>>> = {
   backgrounds: BackgroundsPage,
   "game-assets": GameAssetsPage,
   rulesets: RulesetsPage,
+  "all-images": AllImagesLibraryPage,
   lorebooks: TablesPage,
   presets: TablesPage,
   regex: TablesPage,
@@ -124,6 +133,7 @@ export function queueLibraryPagePreloads() {
     "library:backgrounds": () => BackgroundsPage.preload(),
     "library:game-assets": () => GameAssetsPage.preload(),
     "library:rulesets": () => RulesetsPage.preload(),
+    "library:all-images": () => AllImagesLibraryPage.preload(),
   };
   for (const [name, run] of Object.entries(pages)) scheduleBackgroundPreload(name, run);
 }
@@ -151,6 +161,7 @@ const SELF_HEADED = new Set<LibrarySection>([
   "backgrounds",
   "game-assets",
   "rulesets",
+  "all-images",
   "deleted-chats",
 ]);
 

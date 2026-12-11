@@ -1,7 +1,7 @@
 // ──────────────────────────────────────────────
 // UI overhaul: Library > Assets' tabs
 //
-// Backgrounds, Game assets and Rulesets share one Library sidebar row, "Assets" (owner, 2026-11-22: keep
+// Backgrounds, All images, Game assets and Rulesets share one Library sidebar row, "Assets" (owner, 2026-11-22: keep
 // the sidebar short). Each tab is its own page; where the page would put its title, it puts "Assets"
 // and the three tabs instead, so the switch sits on the title line and adds no row.
 // ──────────────────────────────────────────────
@@ -80,7 +80,7 @@ export function AssetsTitle({
             else go();
           }}
         >
-          {t(`library.sections.${each === "game-assets" ? "gameAssets" : each}`)}
+          {t(`library.sections.${each === "game-assets" ? "gameAssets" : each === "all-images" ? "allImages" : each}`)}
         </button>
       ))}
     </div>

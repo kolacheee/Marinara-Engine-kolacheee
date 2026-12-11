@@ -112,12 +112,13 @@ const PAGE_ONLY_SECTIONS = new Set<LibrarySection>([
   "profiles",
   "assets",
   "rulesets",
+  "all-images",
   "backgrounds",
   "game-assets",
 ]);
 
 /** The Assets row's tabs, each its own page id; the row reopens the tab used last. */
-export const ASSET_TABS = ["backgrounds", "game-assets", "rulesets"] as const;
+export const ASSET_TABS = ["backgrounds", "all-images", "game-assets", "rulesets"] as const;
 export type AssetTab = (typeof ASSET_TABS)[number];
 export const isAssetTab = (section: LibrarySection | null): section is AssetTab =>
   !!section && (ASSET_TABS as readonly string[]).includes(section);

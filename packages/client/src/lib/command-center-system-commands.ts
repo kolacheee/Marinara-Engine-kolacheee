@@ -424,6 +424,7 @@ function withLibraryPageCommands(
     assets: { title: title.assetsPage, icon: "command", panel: "assets" },
     rulesets: { title: title.rulesetsPage, icon: "command", panel: "rulesets" },
     backgrounds: { title: title.backgroundsPage, icon: "image", panel: "backgrounds" },
+    "all-images": { title: title.allImagesPage, icon: "image", panel: "all-images" },
   } as const;
   const byId = new Map(definitions.map((definition) => [definition.id, definition]));
   const pages: DeclarativeCommandDefinition[] = [];
