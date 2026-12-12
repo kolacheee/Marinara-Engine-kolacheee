@@ -79,6 +79,7 @@ export function StateJsonField({
 
   return (
     <div
+      data-state-json-field=""
       className={cn(
         "grid overflow-hidden rounded-lg bg-[var(--background)] ring-1 focus-within:ring-2",
         compact ? "grid-cols-[2.25rem_minmax(0,1fr)]" : "grid-cols-[2.75rem_minmax(0,1fr)]",
@@ -99,7 +100,7 @@ export function StateJsonField({
       >
         {lineNumbers}
       </pre>
-      <div className="relative min-w-0">
+      <div className={cn("relative min-w-0", typeClass)}>
         <pre
           ref={highlightRef}
           aria-hidden="true"
