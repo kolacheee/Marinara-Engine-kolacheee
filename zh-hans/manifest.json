@@ -64,8 +64,8 @@
     },
     {
       "path": "agents/knowledge-sources.md",
-      "sha256": "60d9ab76ace3370fa72c65e9a95abfc672290af24def961fe0b5bfdca9c62369",
-      "bytes": 6321
+      "sha256": "af524d3cf56bcc47ee1a5f32b1079c87d7e792b6232adc6766ed074083ca852b",
+      "bytes": 7872
     },
     {
       "path": "agents/memory.md",
@@ -264,8 +264,8 @@
     },
     {
       "path": "connections/providers-reference.md",
-      "sha256": "efbe5e124b7a81290cf37d5ea5ae4760e3ee30de9eb37137c5bab89b69be36d8",
-      "bytes": 21755
+      "sha256": "7948023f0e42ffb7f3641432043c32fdc3018cc37f2c0496285a09fad1f27336",
+      "bytes": 23050
     },
     {
       "path": "connections/subscription-clis.md",
@@ -529,8 +529,8 @@
     },
     {
       "path": "game/game-assets.md",
-      "sha256": "5d861d484d8ebcaf7e674f98298a093a455028775e14ee0578236ad99b23c766",
-      "bytes": 14727
+      "sha256": "24948c6a7d88551b745d3e433016958bad6367d06c4a5427eb25b55ec20807be",
+      "bytes": 14917
     },
     {
       "path": "game/getting-started.md",
@@ -714,8 +714,8 @@
     },
     {
       "path": "media/scene-backgrounds.md",
-      "sha256": "f4349eb554df6a8b8effd32faa8c51e5e0a9346bb1f34a8325de98da9093ddaf",
-      "bytes": 12866
+      "sha256": "19e58b4d2e6e848450cb3927a2fec8191b504b24164beffb58d32260957acf56",
+      "bytes": 13152
     },
     {
       "path": "media/scene-video.md",

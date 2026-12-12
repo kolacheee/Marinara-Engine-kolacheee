@@ -144,7 +144,7 @@ Game Mode y **Sound Cues** del modo Roleplay eligen un recurso por las palabras 
 
 El ajuste empieza desactivado. Al activarlo, Marinara vectoriza todos los archivos de música, sonido ambiental, efectos de sonido y fondos: genera los números de cada archivo una sola vez. Una biblioteca grande tarda un rato y, hasta que termine, una escena puede usar la coincidencia por palabras. Después, solo se vectorizan los archivos nuevos o modificados, por ejemplo tras una subida o al usar **Volver a analizar**. Si cambias el modelo de **Embeddings**, Marinara vuelve a vectorizar la biblioteca.
 
-Marinara compara una solicitud con la categoría, los nombres de carpeta, el nombre de archivo y las notas de carpeta de cada recurso y, si es un sonido generado, con su descripción. El significado de un archivo debe ser lo bastante cercano para que se elija. Si ninguno lo es, decide la coincidencia por palabras, igual que con el ajuste desactivado.
+Marinara compara una solicitud con la categoría, los nombres de carpeta, el nombre de archivo y las notas de carpeta de cada recurso y, si es un sonido generado, con su descripción. Con un modelo de embeddings que lee imágenes, como el modelo integrado Nemotron-3.5-Embed-1B, un fondo también se compara por lo que muestra su imagen, así que un nombre de archivo poco descriptivo importa menos. El significado de un archivo debe ser lo bastante cercano para que se elija. Si ninguno lo es, decide la coincidencia por palabras, igual que con el ajuste desactivado.
 
 Si no funcionó: prueba tu modelo de embeddings con **Probar embedding** en su cuenta. **La búsqueda de Marinara** no se ejecuta en las versiones Lite ni en Android; allí, elige un modelo de embeddings o la búsqueda solo usará palabras.
 

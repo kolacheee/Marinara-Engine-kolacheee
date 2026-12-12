@@ -230,6 +230,20 @@ Los embeddings convierten el texto en listas de números para que Marinara pueda
 
 Para usar una sola fuente de embeddings en todas las cuentas que no tienen ajustes de embeddings propios, haz clic en **Tareas ›** debajo del modelo principal en la página Connections y luego en **Embeddings**. **Marinara's own search** (La búsqueda propia de Marinara) conserva el modelo de embeddings integrado. El modelo de embeddings propio de una cuenta o su **Embedding provider** siguen teniendo prioridad. Vuelve a vectorizar tus lorebooks y memorias después de cambiarlo. Consulta [Búsqueda semántica para lorebooks](../lorebooks/semantic-search.md).
 
+### Modelo de embeddings integrado
+
+Marinara puede ejecutar un modelo de embeddings en tu propia computadora, sin una cuenta. Abre **Biblioteca → Conexiones**, luego **En este dispositivo → Embeddings**, elige un modelo en **Modelo** y descárgalo. **Usar para embeddings** lo asigna a la tarea **Embeddings**.
+
+| Modelo | Descarga | Ideal para |
+| --- | --- | --- |
+| Qwen3-Embedding-0.6B (**Recomendado**) | 0,64 GB | Mejores resultados con texto, textos largos |
+| EmbeddingGemma-300M | 0,33 GB | Computadoras más pequeñas, textos más cortos |
+| Nemotron-3.5-Embed-1B | 2,06 GB | Texto e imágenes |
+
+Nemotron-3.5-Embed-1B también lee imágenes. Al usarlo como modelo de **Embeddings**, [Knowledge Retrieval](../agents/knowledge-sources.md#search-files-by-page) encuentra páginas de PDF por lo que muestran, [Buscar recursos por significado](../game/game-assets.md#match-assets-by-meaning) examina las imágenes de fondo y la [reutilización de fondos](../media/scene-backgrounds.md) examina las imágenes de tu biblioteca. Necesita más memoria (unos 3,6 GB mientras funciona) y lee una imagen en unos 10 a 15 segundos con un procesador, más rápido con una tarjeta gráfica. Su descarga también incluye el programa llama.cpp más reciente que usan los modelos de decisión, si tu computadora aún no lo tiene. No admite polaco.
+
+Cambiar de modelo es seguro: Marinara nunca mezcla vectores de dos modelos, sino que los vuelve a crear con el nuevo.
+
 ## Tiempos de espera
 
 Los modelos lentos pueden alcanzar los límites de tiempo del servidor para las respuestas del chat y las llamadas de agentes. Los ajustes del servidor para ellos están en [Configuración](../CONFIGURATION.md).

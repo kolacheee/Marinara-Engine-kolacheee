@@ -144,7 +144,7 @@ Tryb Game Mode i funkcja **Sygnały dźwiękowe** w trybie Roleplay wybierają z
 
 Ustawienie jest domyślnie wyłączone. Po jego włączeniu Marinara wektoryzuje każdy plik muzyki, dźwięku otoczenia, efektu dźwiękowego i tła: jednorazowo tworzy liczby dla każdego pliku. Przy dużej bibliotece zajmuje to trochę czasu, a do zakończenia tego procesu scena może korzystać z dopasowania według słów. Potem wektoryzowane są tylko nowe lub zmienione pliki, na przykład po przesłaniu pliku albo użyciu **Skanuj ponownie**. Jeśli zmienisz model dla zadania **Embeddingi**, Marinara ponownie zwektoryzuje bibliotekę.
 
-Marinara porównuje żądanie z kategorią każdego zasobu, nazwami folderów, nazwą pliku, notatkami folderu, a w przypadku wygenerowanego dźwięku także z jego opisem. Aby plik został wybrany, musi być wystarczająco bliski znaczeniowo. Jeśli żaden taki nie jest, decyduje dopasowanie według słów, tak jak przy wyłączonym ustawieniu.
+Marinara porównuje żądanie z kategorią każdego zasobu, nazwami folderów, nazwą pliku, notatkami folderu, a w przypadku wygenerowanego dźwięku także z jego opisem. Z modelem embeddingów odczytującym obrazy, takim jak wbudowany Nemotron-3.5-Embed-1B, tło jest też porównywane na podstawie tego, co przedstawia obraz, więc niejasna nazwa pliku ma mniejsze znaczenie. Aby plik został wybrany, musi być wystarczająco bliski znaczeniowo. Jeśli żaden taki nie jest, decyduje dopasowanie według słów, tak jak przy wyłączonym ustawieniu.
 
 Jeśli to nie zadziałało: sprawdź model embeddingów przyciskiem **Testuj embedding** na jego koncie. Opcja **Brak (wbudowany model lokalny)** nie działa w wersjach Lite ani w systemie Android, więc wybierz tam model embeddingów; inaczej dopasowanie będzie korzystać wyłącznie ze słów.
 

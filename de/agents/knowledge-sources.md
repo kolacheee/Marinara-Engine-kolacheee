@@ -52,7 +52,22 @@ Klick in den Einstellungen von **Knowledge Retrieval** auf **Upload file** (Date
 Unterstützt werden `.txt`, `.md`, `.csv`, `.json`, `.xml`, `.html`, `.htm`, `.log`, `.yaml`, `.yml`, `.tsv` und `.pdf`. Andere Typen lässt die Dateiauswahl nicht zu. Jede Datei zeigt ihren Namen und ihre Größe, dazu eine Schaltfläche zum Löschen.
 
 - Außer PDFs wird jede Datei als reiner Text gelesen. Eine Datei, die kein Text ist, etwa ein in `.txt` umbenanntes Bild, lässt sich hochladen, liefert aber unlesbaren Inhalt.
-- Ein gescanntes PDF oder ein reines Bild-PDF hat keine Textebene. Der Agent setzt dann statt des Inhalts einen Platzhalter ein. Nimm ein PDF mit markierbarem Text.
+- Ein gescanntes PDF oder ein reines Bild-PDF hat keine Textebene. Der Agent setzt dann statt des Inhalts einen Platzhalter ein. Nimm ein PDF mit markierbarem Text oder schalte **Dateien seitenweise durchsuchen** mit einem Embedding-Modell ein, das Bilder lesen kann (siehe unten).
+
+## Dateien seitenweise durchsuchen
+
+Standardmäßig sendet Knowledge Retrieval alle ausgewählten Dateien bei jedem Zug vollständig. Eine lange Datei füllt dann den Kontext des Agenten und erhöht die Kosten. **Dateien seitenweise durchsuchen** sendet nur die Seiten, die zu den neuesten Nachrichten passen: bis zu 6 Seiten oder Abschnitte, nach Bedeutung ausgewählt.
+
+Bevor du anfängst: Wähle unter **Verbindungen** ein Modell für die Aufgabe **Embeddings** oder bleib bei **Keine (eingebautes lokales Modell)**. Siehe [Embeddings](../connections/providers-reference.md#embeddings).
+
+1. Markiere in den Einstellungen von **Knowledge Retrieval** im Chat die Dateien unter **Hochgeladene Dateien**.
+2. Schalte **Dateien seitenweise durchsuchen** ein.
+
+Jede Datei zeigt dann ihren Status, zum Beispiel **Seiten werden vorbereitet: 2 von 10** und danach **10 Seiten bereit**. Ein PDF wird nach Seiten aufgeteilt. Andere Dateien werden in Abschnitte aus wenigen Absätzen aufgeteilt. Eine noch nicht fertig vorbereitete Datei wird in diesem Zug vollständig gesendet.
+
+Mit einem Embedding-Modell, das Bilder lesen kann, etwa dem integrierten Nemotron-3.5-Embed-1B, wird jede PDF-Seite auch anhand ihres Bildinhalts gefunden. Bei der Datei steht dann **Seiten bereit, mit Bildern**. Eine Seite mit wenig oder gar keinem Text, etwa eine Karte oder eine gescannte Seite, erreicht den Agenten als Bild. Verwende deshalb für den Agenten ein Chat-Modell, das Bilder sehen kann. Bilder vorzubereiten dauert länger: etwa 10 bis 15 Sekunden pro Seite auf einem Prozessor.
+
+Im Agent-Editor gibt es denselben Schalter als Standard für neue Chats. Marinara bereitet die Seiten erneut vor, wenn du eine neue Version einer Datei hochlädst oder das Modell für **Embeddings** änderst.
 
 ## Gute Eintragsbeschreibungen schreiben
 

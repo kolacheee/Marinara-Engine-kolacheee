@@ -144,7 +144,7 @@ Game Mode und die **Sound-Cues** in Roleplay wählen Ressourcen anhand der Wört
 
 Die Einstellung ist anfangs aus. Wenn du sie einschaltest, vektorisiert Marinara alle Dateien für Musik, Umgebungsgeräusche, Soundeffekte und Hintergründe: Es erzeugt einmal die Zahlen für jede Datei. Bei einer großen Bibliothek dauert das eine Weile. Bis dahin kann eine Szene noch den Wortabgleich nutzen. Danach werden nur neue oder geänderte Dateien vektorisiert, etwa nach einem Upload oder **Neu scannen**. Wenn du das Modell für **Embeddings** änderst, vektorisiert Marinara die Bibliothek erneut.
 
-Marinara vergleicht eine Anfrage mit der Kategorie, den Ordnernamen, dem Dateinamen und den Ordnernotizen jeder Ressource sowie bei generierten Sounds mit ihrer Beschreibung. Eine Datei muss inhaltlich ähnlich genug sein, um ausgewählt zu werden. Trifft das auf keine zu, entscheidet der Wortabgleich, wie bei ausgeschalteter Einstellung.
+Marinara vergleicht eine Anfrage mit der Kategorie, den Ordnernamen, dem Dateinamen und den Ordnernotizen jeder Ressource sowie bei generierten Sounds mit ihrer Beschreibung. Mit einem Embedding-Modell, das Bilder lesen kann, etwa dem integrierten Nemotron-3.5-Embed-1B, wird ein Hintergrund auch anhand seines Bildinhalts verglichen. Ein ungenauer Dateiname fällt dadurch weniger ins Gewicht. Eine Datei muss inhaltlich ähnlich genug sein, um ausgewählt zu werden. Trifft das auf keine zu, entscheidet der Wortabgleich, wie bei ausgeschalteter Einstellung.
 
 Wenn es nicht klappt: Teste dein Embedding-Modell mit **Embedding testen** in seinem Konto. **Keine (eingebautes lokales Modell)** läuft weder in Lite-Versionen noch auf Android. Wähle dort ein Embedding-Modell, sonst werden nur Wörter abgeglichen.
 

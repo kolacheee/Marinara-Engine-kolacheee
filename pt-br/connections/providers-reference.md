@@ -229,6 +229,20 @@ Os embeddings transformam texto em listas de números para que Marinara encontre
 
 Para usar uma mesma fonte de embedding em todas as contas que não têm configurações de embedding próprias, clique em **Tarefas ›** abaixo do Modelo principal na página Conexões e depois em **Embeddings**. **Marinara's own search** (a busca do próprio Marinara) mantém o modelo de embedding embutido. O modelo de embedding próprio de uma conta, ou o **Embedding provider** dela, continua tendo prioridade. Vetorize de novo os seus lorebooks e memórias depois de mudar essa opção. Veja [Busca semântica para lorebooks](../lorebooks/semantic-search.md).
 
+### Modelo de embeddings embutido
+
+Marinara pode executar um modelo de embeddings no seu computador, sem uma conta. Abra **Biblioteca → Conexões** e depois **Neste dispositivo → Embeddings**, escolha um modelo em **Modelo** e baixe-o. **Usar para embeddings** o define para a tarefa **Embeddings**.
+
+| Modelo | Download | Bom para |
+| --- | --- | --- |
+| Qwen3-Embedding-0.6B (**Recomendado**) | 0,64 GB | Melhores resultados com texto, textos longos |
+| EmbeddingGemma-300M | 0,33 GB | Computadores menores, textos mais curtos |
+| Nemotron-3.5-Embed-1B | 2,06 GB | Texto e imagens |
+
+O Nemotron-3.5-Embed-1B também lê imagens. Com ele como modelo de **Embeddings**, o [Knowledge Retrieval](../agents/knowledge-sources.md#search-files-by-page) encontra páginas de PDF pelo que mostram, a opção [Encontrar recursos pelo significado](../game/game-assets.md#match-assets-by-meaning) analisa as imagens dos planos de fundo, e a [reutilização de planos de fundo](../media/scene-backgrounds.md) analisa as imagens da biblioteca. Ele precisa de mais memória (cerca de 3,6 GB durante o uso) e lê uma imagem em cerca de 10 a 15 segundos em um processador, mais rápido em uma placa de vídeo. O download também inclui a versão mais recente do programa llama.cpp usada pelos modelos de decisão, quando o computador ainda não a tem. Ele não tem suporte a polonês.
+
+Trocar de modelo é seguro: Marinara nunca mistura vetores de dois modelos; ele os refaz com o novo modelo.
+
 ## Tempos limite
 
 Modelos lentos podem atingir os tempos limite do servidor para respostas do chat e chamadas de agentes. As configurações do servidor para eles estão em [Referência de configuração do servidor](../CONFIGURATION.md).

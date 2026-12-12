@@ -228,6 +228,20 @@ Les embeddings transforment le texte en listes de nombres pour que Marinara puis
 
 Pour utiliser une seule source d'embeddings pour tous les comptes sans réglages d'embeddings propres, clique sur **Tâches ›** sous le modèle principal sur la page Connexions, puis sur **Embeddings**. **Aucun (modèle local intégré)** garde le modèle d'embeddings intégré. Le modèle d'embeddings propre à un compte ou son **Connexion d'embedding** reste prioritaire. Vectorise à nouveau tes lorebooks et tes souvenirs après ce changement. Voir [Recherche sémantique pour les lorebooks](../lorebooks/semantic-search.md).
 
+### Modèle d'embedding intégré
+
+Marinara peut exécuter un modèle d'embedding sur ton ordinateur, sans compte. Ouvre **Bibliothèque → Connexions**, puis **Sur cet appareil → Embeddings**, choisis un modèle dans **Modèle** et télécharge-le. **Utiliser pour les embeddings** l'affecte à la tâche **Embeddings**.
+
+| Modèle | Téléchargement | Idéal pour |
+| --- | --- | --- |
+| Qwen3-Embedding-0.6B (**Recommandé**) | 0,64 Go | Meilleurs résultats sur le texte, textes longs |
+| EmbeddingGemma-300M | 0,33 Go | Ordinateurs moins puissants, textes courts |
+| Nemotron-3.5-Embed-1B | 2,06 Go | Texte et images |
+
+Nemotron-3.5-Embed-1B lit aussi les images. Avec ce modèle pour **Embeddings**, [Knowledge Retrieval](../agents/knowledge-sources.md#search-files-by-page) retrouve les pages de PDF d'après ce qu'elles montrent, [Rechercher les ressources par le sens](../game/game-assets.md#match-assets-by-meaning) examine les images des arrière-plans, et la [réutilisation des arrière-plans](../media/scene-backgrounds.md) examine les images de ta bibliothèque. Il a besoin de plus de mémoire (environ 3,6 Go pendant son fonctionnement) et lit une image en environ 10 à 15 secondes sur un processeur, plus vite sur une carte graphique. Son téléchargement inclut aussi la version plus récente du programme llama.cpp utilisée par les modèles de décision, si ton ordinateur ne l'a pas encore. Il ne prend pas en charge le polonais.
+
+Tu peux changer de modèle sans risque : Marinara ne mélange jamais les vecteurs de deux modèles, il les recrée avec le nouveau.
+
 ## Délais d'expiration
 
 Les modèles lents peuvent atteindre les délais d'expiration du serveur pour les réponses de chat et les appels d'agents. Les réglages du serveur correspondants se trouvent dans [Configuration](../CONFIGURATION.md).

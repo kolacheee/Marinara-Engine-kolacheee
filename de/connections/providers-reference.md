@@ -228,6 +228,20 @@ Embeddings verwandeln Text in Zahlenlisten, damit Marinara verwandten Text finde
 
 Um eine Embedding-Quelle für alle Konten ohne eigene Embedding-Einstellungen zu verwenden, klick auf der Verbindungen-Seite unter dem Hauptmodell auf **Aufgaben ›** und dann auf **Embeddings**. **Keine (eingebautes lokales Modell)** behält das eingebaute Embedding-Modell. Das eigene Embedding-Modell oder der **Embedding-Verbindung** eines Kontos hat weiterhin Vorrang. Vektorisiere nach einer Änderung deine Lorebooks und Erinnerungen erneut. Siehe [Semantische Suche für Lorebooks](../lorebooks/semantic-search.md).
 
+### Integriertes Embedding-Modell
+
+Marinara kann ein Embedding-Modell ohne Konto auf deinem eigenen Computer ausführen. Öffne **Bibliothek → Verbindungen**, dann **Auf diesem Gerät → Embeddings**, wähle unter **Modell** ein Modell und lade es herunter. **Für Embeddings verwenden** weist es der Aufgabe **Embeddings** zu.
+
+| Modell | Download | Gut geeignet für |
+| --- | --- | --- |
+| Qwen3-Embedding-0.6B (**Empfohlen**) | 0,64 GB | Beste Ergebnisse bei Text, lange Texte |
+| EmbeddingGemma-300M | 0,33 GB | Kleinere Computer, kürzere Texte |
+| Nemotron-3.5-Embed-1B | 2,06 GB | Text und Bilder |
+
+Nemotron-3.5-Embed-1B liest auch Bilder. Wenn du es als Modell für **Embeddings** nutzt, findet [Knowledge Retrieval](../agents/knowledge-sources.md#search-files-by-page) PDF-Seiten anhand ihres Bildinhalts, [Ressourcen nach Bedeutung finden](../game/game-assets.md#match-assets-by-meaning) berücksichtigt Hintergrundbilder und die [Wiederverwendung von Hintergründen](../media/scene-backgrounds.md) berücksichtigt deine Bibliotheksbilder. Es braucht mehr Arbeitsspeicher (etwa 3,6 GB während der Arbeit) und liest ein Bild auf einem Prozessor in etwa 10 bis 15 Sekunden, auf einer Grafikkarte schneller. Beim Herunterladen wird auch das neuere llama.cpp-Programm mitgeladen, das die Decision-Modelle nutzen, falls es auf deinem Computer noch nicht vorhanden ist. Polnisch wird nicht unterstützt.
+
+Der Modellwechsel ist sicher: Marinara mischt nie Vektoren zweier Modelle, sondern erstellt sie mit dem neuen Modell erneut.
+
 ## Zeitlimits
 
 Langsame Modelle können an die Zeitlimits des Servers für Chat-Antworten und Agentenaufrufe stoßen. Die Servereinstellungen dafür stehen unter [Server-Konfiguration](../CONFIGURATION.md).

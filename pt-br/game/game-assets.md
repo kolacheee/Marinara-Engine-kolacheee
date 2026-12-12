@@ -144,7 +144,7 @@ O Game Mode e as **Deixas sonoras** do Roleplay escolhem um recurso pelas palavr
 
 A configuração começa desativada. Quando você a ativa, Marinara vetoriza cada arquivo de música, som ambiente, efeito sonoro e plano de fundo: cria os números de cada arquivo uma vez. Uma biblioteca grande demora, e até terminar uma cena pode usar a correspondência por palavras. Depois disso, apenas arquivos novos ou alterados são vetorizados, por exemplo, após um upload ou **Analisar de novo**. Se você mudar o modelo de **Embeddings**, Marinara vetoriza a biblioteca novamente.
 
-Marinara compara um pedido com a categoria, os nomes das pastas, o nome do arquivo, as notas das pastas e, no caso de um som gerado, a descrição de cada recurso. Um arquivo precisa ter significado próximo o bastante para ser escolhido. Se nenhum tiver, a correspondência por palavras decide, como acontece com a configuração desativada.
+Marinara compara um pedido com a categoria, os nomes das pastas, o nome do arquivo, as notas das pastas e, no caso de um som gerado, a descrição de cada recurso. Com um modelo de embeddings que leia imagens, como o Nemotron-3.5-Embed-1B embutido, um plano de fundo também é comparado pelo que sua imagem mostra, então um nome de arquivo vago importa menos. Um arquivo precisa ter significado próximo o bastante para ser escolhido. Se nenhum tiver, a correspondência por palavras decide, como acontece com a configuração desativada.
 
 Se não funcionar: teste o modelo de embeddings com **Testar embedding** na conta dele. **Nenhuma (modelo local embutido)** não funciona nas versões Lite nem no Android, então escolha um modelo de embeddings nesses casos; caso contrário, a correspondência usa apenas palavras.
 

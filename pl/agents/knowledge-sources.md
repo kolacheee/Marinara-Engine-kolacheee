@@ -52,7 +52,22 @@ W ustawieniach agenta **Knowledge Retrieval** kliknij **Upload file**. Wgrane pl
 Obsługiwane typy to `.txt`, `.md`, `.csv`, `.json`, `.xml`, `.html`, `.htm`, `.log`, `.yaml`, `.yml`, `.tsv` i `.pdf`. Okno wyboru plików blokuje pozostałe typy. Przy każdym pliku widać jego nazwę i rozmiar oraz przycisk usuwania.
 
 - Każdy plik poza PDF jest czytany jako zwykły tekst. Plik, który nie jest tekstem, na przykład obrazek z rozszerzeniem zmienionym na `.txt`, wgra się, ale doda nieczytelną treść.
-- Zeskanowany PDF albo PDF złożony z samych obrazów nie ma warstwy tekstowej. Agent wstawia wtedy tekst zastępczy zamiast treści. Używaj plików PDF z zaznaczalnym tekstem.
+- Zeskanowany PDF albo PDF złożony z samych obrazów nie ma warstwy tekstowej. Agent wstawia wtedy tekst zastępczy zamiast treści. Używaj plików PDF z zaznaczalnym tekstem albo włącz **Przeszukuj pliki po stronach** z modelem embeddingów, który odczytuje obrazy (opis niżej).
+
+## Przeszukuj pliki po stronach
+
+Domyślnie agent Knowledge Retrieval wysyła wszystkie wybrane pliki w całości w każdej turze. Długi plik wypełnia wtedy kontekst agenta i zwiększa koszt. Opcja **Przeszukuj pliki po stronach** wysyła tylko strony pasujące do najnowszych wiadomości: najwyżej 6 stron lub sekcji wybranych według znaczenia.
+
+Zanim zaczniesz: wybierz model dla zadania **Embeddingi** w panelu **Połączenia** albo zostaw **Brak (wbudowany model lokalny)**. Zobacz [Embeddingi](../connections/providers-reference.md#embeddings).
+
+1. W ustawieniach agenta **Knowledge Retrieval** w czacie zaznacz pliki w sekcji **Przesłane pliki**.
+2. Włącz **Przeszukuj pliki po stronach**.
+
+Przy każdym pliku pojawi się wtedy jego stan, na przykład **Przygotowywanie stron: 2 z 10**, a potem **Gotowe strony: 10**. PDF jest dzielony na strony. Inne pliki są dzielone na sekcje po kilka akapitów. Plik, który nie jest jeszcze gotowy, jest wysyłany w tej turze w całości.
+
+Z modelem embeddingów odczytującym obrazy, takim jak wbudowany Nemotron-3.5-Embed-1B, każda strona PDF jest też wyszukiwana na podstawie tego, co przedstawia, a przy pliku pojawia się **Gotowe strony z obrazami**. Strona z niewielką ilością tekstu lub bez tekstu, na przykład mapa albo zeskanowana strona, trafia do agenta jako obraz, więc wybierz dla agenta model czatu, który potrafi odczytywać obrazy. Przygotowanie obrazów trwa dłużej: około 10 do 15 sekund na stronę przy pracy na procesorze.
+
+Edytor agentów ma ten sam przełącznik, który ustala ustawienie domyślne dla nowych czatów. Marinara przygotowuje strony ponownie, gdy wgrasz nową wersję pliku albo zmienisz model dla zadania **Embeddingi**.
 
 ## Pisanie dobrych opisów wpisów
 

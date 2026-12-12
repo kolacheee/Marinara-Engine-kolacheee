@@ -228,6 +228,20 @@ Embeddingi zamieniają tekst na listy liczb, dzięki czemu Marinara może znajdo
 
 Żeby używać jednego źródła embeddingów dla każdego konta bez własnych ustawień embeddingów, kliknij **Zadania ›** pod modelem Main na stronie Połączenia, a potem **Embeddingi**. **Marinara's own search** (własne wyszukiwanie aplikacji Marinara) zachowuje wbudowany model embeddingów. Własny model embeddingów konta albo jego **Embedding provider** nadal ma pierwszeństwo. Po zmianie ponownie zwektoryzuj lorebooki i wspomnienia. Zobacz [Wyszukiwanie semantyczne w lorebookach](../lorebooks/semantic-search.md).
 
+### Wbudowany model embeddingów
+
+Marinara może uruchomić model embeddingów na twoim komputerze, bez konta. Otwórz **Biblioteka → Połączenia**, a potem **Na tym urządzeniu → Embeddingi**, wybierz model w polu **Model** i pobierz go. Przycisk **Używaj do embeddingów** przypisuje go do zadania **Embeddingi**.
+
+| Model | Pobieranie | Do czego się sprawdza |
+| --- | --- | --- |
+| Qwen3-Embedding-0.6B (**Zalecane**) | 0,64 GB | Najlepsze wyniki dla tekstu, długie teksty |
+| EmbeddingGemma-300M | 0,33 GB | Mniejsze komputery, krótsze teksty |
+| Nemotron-3.5-Embed-1B | 2,06 GB | Tekst i obrazy |
+
+Nemotron-3.5-Embed-1B odczytuje też obrazy. Gdy wybierzesz go jako model dla zadania **Embeddingi**, agent [Knowledge Retrieval](../agents/knowledge-sources.md#search-files-by-page) znajduje strony PDF na podstawie tego, co przedstawiają, funkcja [Dopasuj zasoby według znaczenia](../game/game-assets.md#match-assets-by-meaning) analizuje obrazy teł, a funkcja [ponownego używania teł](../media/scene-backgrounds.md) analizuje obrazy z twojej biblioteki. Potrzebuje więcej pamięci (około 3,6 GB podczas pracy) i odczytuje obraz w około 10 do 15 sekund przy pracy na procesorze, a szybciej na karcie graficznej. Wraz z modelem pobierany jest też nowszy program llama.cpp używany przez modele decyzyjne, jeśli nie ma go jeszcze na twoim komputerze. Model nie obsługuje języka polskiego.
+
+Zmiana modeli jest bezpieczna: Marinara nigdy nie miesza wektorów z dwóch modeli, tylko tworzy je ponownie przy użyciu nowego modelu.
+
 ## Limity czasu
 
 Wolne modele mogą przekraczać limity czasu serwera dla odpowiedzi czatu i wywołań agentów. Ustawienia serwera dla tych limitów opisuje przewodnik [Konfiguracja serwera](../CONFIGURATION.md).
