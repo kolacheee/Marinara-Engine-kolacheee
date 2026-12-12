@@ -1004,7 +1004,7 @@ function JobSettingsBody({
           />
         </JobSettingsSection>
       )}
-      {job.key === "voice" && <VoiceJobSettings />}
+      {job.key === "voice" && <VoiceJobSettings onChooseModel={onPickModel} />}
       {job.key === "stt" && <DictationSettings />}
       {decision && <DecisionDefaultControl settings />}
       {decision && tile.source?.provider === "decision" && (
@@ -1110,12 +1110,24 @@ export async function closeIfClean(close: () => void) {
 }
 
 /** Voice settings in both "Voice settings" windows: the card, then the Voice job's own row. */
-export function VoiceJobSettings() {
+export function VoiceJobSettings({ onChooseModel }: { onChooseModel: () => void }) {
+  const { t } = useTranslation();
+  const connectionSaving = useUIStore((s) => s.connectionSaving);
   const connectionsList = (useConnections().data ?? []) as ConnectionRowData[];
   const { data: tts } = useTTSConfig();
   const row = voiceRowOf(connectionsList, tts?.connectionId).row;
   return (
     <>
+      {tts && !tts.enabled && (
+        <button
+          type="button"
+          className="mari-chrome-control mari-chrome-control--primary self-start !text-xs"
+          disabled={connectionSaving}
+          onClick={() => void closeIfClean(onChooseModel)}
+        >
+          {t("connections.defaults.chooseModel")}
+        </button>
+      )}
       <TTSConfigCard />
       {row?.provider === "audio" && (
         <Suspense fallback={null}>

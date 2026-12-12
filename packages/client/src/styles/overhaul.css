@@ -2764,6 +2764,11 @@
   align-items: baseline;
   gap: 1rem;
 }
+.ov-sheet__tools {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 0.5rem;
+}
 .ov-sheet__foot span {
   color: var(--ov-dim);
   font-size: 0.8125rem;
