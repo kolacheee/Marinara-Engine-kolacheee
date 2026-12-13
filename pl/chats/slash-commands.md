@@ -7,7 +7,7 @@ Komenda slash to skrót wpisywany w polu wiadomości, zaczynający się od `/`, 
 1. Wpisz komendę w polu wiadomości na dole czatu.
 2. Kliknij **Send** (wyślij) albo naciśnij <kbd>Enter</kbd>, jeśli dla twojego trybu czatu włączona jest opcja **Send on Enter** (wysyłanie klawiszem Enter). Zobacz [Wysyłanie wiadomości i streaming](sending-and-streaming.md#send-on-enter).
 
-Zaraz po wpisaniu `/` nad polem pojawia się menu pasujących komend. Każdy wiersz pokazuje format komendy i krótki opis. Kliknij wiersz, aby wstawić komendę do pola, dopisz resztę tekstu i wyślij. Tekst zastępczy pola też przypomina o komendach: **Write your response, / for commands** w trybie Roleplay i "Message @Alice, / for commands" w trybie Conversation. Na telefonie pole jest na to zbyt wąskie, więc podpowiedź brzmi tylko **Wiadomość…** lub **Napisz…**; wpisanie `/` nadal otwiera menu.
+Zaraz po wpisaniu `/` nad polem pojawia się menu pasujących komend. Każdy wiersz pokazuje format komendy i krótki opis. Kliknij wiersz, aby wstawić komendę do pola, dopisz resztę tekstu i wyślij. Wiersz pozostaje widoczny, gdy wpisujesz spację po nazwie komendy, więc nadal możesz przeczytać jej format. Pierwsze naciśnięcie <kbd>Enter</kbd> tylko zamyka wtedy menu. Tekst zastępczy pola też przypomina o komendach: **Write your response, / for commands** w trybie Roleplay i "Message @Alice, / for commands" w trybie Conversation. Na telefonie pole jest na to zbyt wąskie, więc podpowiedź brzmi tylko **Wiadomość…** lub **Napisz…**; wpisanie `/` nadal otwiera menu. Menu z plusem obok pola oferuje najczęstsze komendy, a większość otwiera formularz, który wypełnia komendę za ciebie: zobacz [Menu z plusem](sending-and-streaming.md#the-plus-menu). Obejmuje to `/hide`, `/unhide`, `/goto`, `/scene` i `/prompt` w obu trybach, a w trybie Roleplay także `/as`, `/html` i komendy `/impersonate`.
 
 W tabelach format każdej komendy podano w jej wierszu. Zastąp etykiety w nawiasach kwadratowych, takie jak `[name]` lub `[range]`, własnymi wartościami i nie wpisuj samych nawiasów. Argumenty oznaczone `(optional)` można pominąć. Znak `|` rozdziela alternatywy. Wiele komend ma krótsze aliasy, na przykład `/cont` zamiast `/continue`. Aby zobaczyć wszystkie komendy w aplikacji, wpisz:
 
@@ -15,9 +15,9 @@ W tabelach format każdej komendy podano w jej wierszu. Zastąp etykiety w nawia
 /help
 ```
 
-Część komend działa w przeglądarce i nic nie kosztuje. Inne proszą model o napisanie tekstu, co korzysta z twojego konta i może zużywać tokeny (jednostki, które usługi liczą i rozliczają).
+Część komend działa w przeglądarce i nic nie kosztuje. Inne proszą model o napisanie tekstu, co korzysta z twojego połączenia i może zużywać tokeny (jednostki, które usługi liczą i rozliczają).
 
-Komendy slash działają w polach wiadomości trybów Conversation i Roleplay. W trybie Game działa tylko samo `/illustrate` (lub `/ill`) bez zakresu i promptu, i to tylko wtedy, gdy ilustracje Game są skonfigurowane z kontem do generowania obrazów. Wszystko inne, co zaczyna się od ukośnika, zostaje wysłane jako zwykły tekst. W trybach Roleplay i Conversation komendy `/illustrate`, `/selfie` i `/video` wymagają agenta Illustrator i pojawiają się tylko wtedy, gdy jest zainstalowany.
+Komendy slash działają w polach wiadomości trybów Conversation i Roleplay. W trybie Game działa tylko samo `/illustrate` (lub `/ill`) bez zakresu i promptu, i to tylko wtedy, gdy ilustracje Game są skonfigurowane z połączeniem do generowania obrazów. Wszystko inne, co zaczyna się od ukośnika, zostaje wysłane jako zwykły tekst. W trybach Roleplay i Conversation komendy `/illustrate`, `/selfie` i `/video` wymagają agenta Illustrator i pojawiają się tylko wtedy, gdy jest zainstalowany.
 
 Kilka komend korzysta z numerów wiadomości. Marinara liczy od pierwszej wiadomości w czacie jako numeru 1. Z tych numerów korzystają `/goto`, `/hide` i `/unhide`. Opcja **Show message numbers** (pokazywanie numerów wiadomości) je wyświetla. Zobacz [Działania na wiadomości](messages.md#message-display-toggles).
 
@@ -36,7 +36,9 @@ Te komendy działają w trybach Conversation i Roleplay.
 | `/hide` | Ukrywa wiadomości przed modelem w kolejnych turach. Format: `/hide [range] [name (optional)]`. |
 | `/unhide` | Przywraca wiadomości ukryte globalnie. Format: `/unhide [range]`. |
 | `/sys` | Dodaje wiadomość systemową. Widać ją w czacie i steruje modelem, ale nie wypowiada jej żadna postać. Także `/system`. Format: `/sys [message]`. |
+| `/prompt` | Otwiera podgląd promptu tego czatu bez wysyłania wiadomości. Wpisanie `{{prompt}}` robi to samo. Zobacz [Podgląd promptu](peek-prompt.md). |
 | `/macros` | Wypisuje makra promptu, takie jak `{{user}}` i `{{char}}`. Także `/macro`. |
+| `/photo` | Otwiera **Wygeneruj obraz**, żeby utworzyć obraz i dołączyć go do następnej wiadomości. Tekst po komendzie staje się jego opisem. Wymaga agenta Illustrator. Zobacz [Generowanie obrazu](sending-and-streaming.md#generate-a-picture). Format: `/photo [what it shows (optional)]`. |
 | `/remind` | Ustawia minutnik, a potem wysyła w czacie przypomnienie. Także `/reminder`, `/timer`. Format: `/remind [time] [message]`. |
 
 Przykłady:
@@ -65,12 +67,12 @@ Komenda `/remind` przyjmuje czas z jednostką `h` (godziny), `m` (minuty) lub `s
 | Komenda | Co robi |
 | --- | --- |
 | `/guided` | Kieruje następną odpowiedzią. Także `/narrator`, `/narrate`, `/nar`. Format: `/guided [direction]`. |
-| `/as` | Wysyła wiadomość w imieniu postaci albo prosi tę postać o odpowiedź. Także `/respond`. Format: `/as [name] [message (optional)]`. |
+| `/as` | Wysyła wiadomość w imieniu postaci albo prosi tę postać o odpowiedź. Pliki dołączone w polu wiadomości trafiają do wiadomości postaci. Także `/respond`. Format: `/as [name] [message (optional)]`. |
 | `/emote` | Wypisuje wyrazy twarzy sprite'ów albo przełącza wyraz twarzy. Także `/emotion`, `/sprite`. Format: `/emote [expression]`. |
 | `/roll` | Rzuca kośćmi i wysyła wynik. Także `/r`, `/dice`. Format: `/roll [dice (optional)]`. |
 | `/random` | Prosi model o dodanie niespodziewanego wydarzenia. Także `/rand`, `/event`. |
 | `/scene` | Zaczyna scenę Roleplay, która odgałęzia się od rozmowy. Także `/rp`. Format: `/scene [description (optional)]`. |
-| `/illustrate` | Tylko Roleplay. Generuje obraz do galerii. Wymaga agenta Illustrator. Także `/ill`. Format: `/illustrate [range=N-M] [template=name] [prompt]`. |
+| `/illustrate` | Tylko Roleplay. Generuje obraz do galerii. Wymaga agenta Illustrator. Także `/ill`. Format: `/illustrate [range=N-M] [characters="Name, Name"] [template=name] [prompt]`. |
 | `/html` | Tylko Roleplay. Tworzy jeden artefakt ze świata opowieści, na przykład `a spellbook page`, na końcu najnowszej odpowiedzi. Format: `/html [what you want]`. |
 | `/video` | Tylko Roleplay. Tworzy krótki klip z najnowszej odpowiedzi lub na podstawie twojego opisu i umieszcza go pod tą odpowiedzią. Korzysta z ustawienia **First frame** (pierwsza klatka) agenta Illustrator. Wymaga agenta Illustrator. Format: `/video [description]`. |
 | `/impersonate` | Pisze odpowiedź jako twoja persona. Publikuje ją albo wpisuje szkic do pola wiadomości, jeśli **Cel wyniku** w ustawieniach czatu ma wartość **Szkic wiadomości**. Także `/imp`. Format: `/impersonate [direction (optional)]`. |
@@ -92,7 +94,7 @@ Zamiast `respond as` działają też `reply as` i `respond for`. Zobacz [Sterowa
 
 ### Wysyłanie wiadomości w imieniu postaci
 
-Pomiń wiadomość, a model napisze kolejną odpowiedź tej postaci.
+Pomiń wiadomość, a model napisze kolejną odpowiedź tej postaci. Pliki dołączone w polu są publikowane z wiadomością postaci, tak jakby to ona je wysłała. Jeśli są pliki, ale nie ma tekstu wiadomości, publikowane są same pliki. Jeśli wybierzesz wiadomość, na którą chcesz odpowiedzieć, wiadomość postaci będzie odpowiedzią na nią.
 
 ```text
 /as Dottore "The experiment begins."
@@ -127,6 +129,13 @@ Komenda `/illustrate range=12` ilustruje wiadomość 12. `/illustrate range=12-1
 
 Przy `template=` wpisany tekst, do 2 000 znaków, mówi modelowi piszącemu prompt, co pokazać, a styl nadal wynika z trybu. **Dołączaj wygląd z karty** i **Wysyłaj referencje awatarów** działają tak samo jak przy przycisku **Ilustruj** w galerii. Umieść `range=` i `template=` przed tekstem, w dowolnej kolejności. Nazwa, która nie pasuje do żadnego stylu, wyświetla listę dostępnych stylów. Jeśli dwa style mają tę samą nazwę, wpisz identyfikator pokazany w komunikacie w nawiasach.
 
+`characters=` podaje osoby na obrazie, rozdzielone przecinkami. Użyj nazwy znanej czatowi albo samego imienia, a dla swojej persony `me` (jeśli postać ma imię twojej persony, `me` jest odrzucane: podaj imię postaci albo je pomiń). Autor promptu dostaje wtedy tylko wygląd i obrazy referencyjne tych osób, a w usłudze NovelAI także opisy postaci. Bez `characters=` decyduje scena. Gdy podasz tekst i `characters=`, tekst trafia do autora promptu jako wskazówki, do 2 000 znaków, zamiast być użyty dosłownie. Najwyżej 12 nazw.
+
+```text
+/illustrate characters="Raven, Beast Boy"
+/illustrate range=12-18 characters="Raven, me" The two of them on the rooftop
+```
+
 `/html a terminal readout` nie wymaga agenta i działa niezależnie od tego, czy opcja **HTML Artifacts** (artefakty HTML) jest włączona. Narrator może poprosić o to samo znacznikiem `[html: prompt="..."]`, gdy opcja **HTML Artifacts** jest włączona w sekcji **Roleplay Commands** (komendy Roleplay). Zobacz [Artefakty na żądanie](../roleplay/getting-started.md#artifacts-on-demand).
 
 ### Pisanie własnej odpowiedzi
@@ -140,7 +149,7 @@ Te komendy działają wyłącznie w czacie Conversation.
 | Komenda | Co robi |
 | --- | --- |
 | `/games` | Otwiera wybór zainstalowanych gier. `/game` i `/play` robią to samo. |
-| `/selfie` | Generuje selfie za pomocą agenta Illustrator. Dopisz imię, aby wybrać postać. Format: `/selfie [name (optional)]`. |
+| `/selfie` | Wysyła selfie z użyciem agenta Illustrator: postaci albo twoje z `me`, wraz z opisem tego, co ma przedstawiać. Zobacz [Ręczne proszenie o selfie](../conversation/selfies.md#ask-for-a-selfie-by-hand). Dodaj `with="Name, Name"`, żeby zrobić grupowe selfie. Format: `/selfie [name or me] [with="Name, Name"] [what it should show]`. |
 | `/video` | Sprawia, że postać wysyła krótką wiadomość wideo, zgodnie z ustawieniami **Video messages** (wiadomości wideo) czatu. Zobacz [Wiadomości wideo](../conversation/selfies.md#video-messages). Format: `/video [name (optional)]`. |
 | `/uno` | Zaczyna partię UNO z postaciami z czatu. |
 | `/chess` | Zaczyna partię szachów jeden na jednego z postacią. |

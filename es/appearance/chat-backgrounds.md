@@ -55,6 +55,23 @@ Cada archivo debe ser JPG, PNG, GIF, WebP o AVIF, de hasta 20 MB. Marinara compr
 
 Haz clic en la estrella de una imagen para añadirla a tus favoritos. No cambia el fondo predeterminado.
 
+### Buscar imágenes por lo que muestran
+
+Cuando tu modelo de **Embeddings** lee imágenes, como el modelo integrado Nemotron-3.5-Embed-1B (consulta [Modelo de embeddings integrado](../connections/providers-reference.md#built-in-embedding-model)), **Biblioteca → Recursos → Fondos** encuentra imágenes por lo que muestran, no solo por su nombre y etiquetas.
+
+- Escribe unas palabras, como `rainy rooftop`. Después de las imágenes cuyo nombre o etiquetas coinciden, una línea **Pictures that look like "rainy rooftop"** (Imágenes que se parecen a "rainy rooftop") enumera las que lo muestran, aunque se llamen `IMG_2041.png`. Tus filtros de origen, carpeta, etiquetas y favoritos siguen aplicándose.
+- Para encontrar copias e imágenes parecidas a una imagen, abre su menú **⋯** y elige **Find similar** (Buscar similares). La imagen aparece primero, seguida de las que más se le parecen. Una imagen que probablemente sea la misma se marca como **Same picture?** (¿La misma imagen?). Haz clic en **Fondos** en la parte superior para volver.
+
+Marinara lee cada imagen una vez, en segundo plano, a partir de que abres la página. Esto tarda unos 10 a 15 segundos por imagen con un procesador, así que una biblioteca grande tarda un rato la primera vez. Con un modelo de Embeddings que no lee imágenes, no aparece nada de esto.
+
+La línea **Find by picture** (Buscar por imagen) debajo de la barra de herramientas muestra cuántas imágenes se han leído y te permite elegir cuándo se leen:
+
+- **Read new pictures automatically** (Leer imágenes nuevas automáticamente), el valor predeterminado, lee cada imagen que aún no se haya leído en cuanto algo las necesita. **Read pictures only when I ask** (Leer imágenes solo cuando lo pida) no lee nada por su cuenta.
+- **Read all now** (Leer todas ahora) lee cada imagen que aún no se haya leído. Para leer algunas, abre el menú **⋯** de una carpeta y elige **Read pictures in this folder** (Leer imágenes de esta carpeta), o el menú **⋯** de una imagen y elige **Read this picture now** (Leer esta imagen ahora).
+- **Pause** (Pausar) se detiene después de la imagen que se está leyendo. No se lee nada más hasta que elijas **Read all now** o leas una carpeta o imagen.
+
+Mientras se leen imágenes, la barra superior muestra **Working** (Trabajando). Haz clic para ver qué se está ejecutando y con qué modelo. La misma lista muestra otros trabajos que el Engine hace por su cuenta; consulta [Orientarte por la app](../home/welcome.md#finding-your-way-around). Desaparece cuando no se ejecuta nada.
+
 ### Organizar los fondos en carpetas
 
 Las carpetas organizan la biblioteca sin mover ni ocultar los archivos de imagen.
@@ -90,7 +107,7 @@ Etiqueta las imágenes con los lugares que muestran, como `guest bedroom` o `har
 
 ### Descargar un fondo
 
-Haz clic en el icono de descarga (**Download background**, Descargar fondo) de cualquier imagen, incluidas las integradas. En un iPhone o iPad, se abre la hoja para compartir. Si no se abre, toca **Save file** (Guardar archivo) en el mensaje que aparece.
+Haz clic en el icono de descarga (**Download background**, Descargar fondo) de cualquier imagen, incluidas las integradas. En **Biblioteca → Recursos**, es **Exportar** en el menú **⋯** de la imagen. En un iPhone o iPad, se abre la hoja para compartir. Si no se abre, toca **Save file** (Guardar archivo) en el mensaje que aparece.
 
 ### Eliminar un fondo
 

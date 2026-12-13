@@ -15,7 +15,7 @@ Todas as configurações dela ficam em **Configurações → Geral → Professor
 
 ## Criar um personagem com a Mari
 
-Antes de começar: adicione uma conta de geração de texto. Veja [Conectando a um provedor de IA](../connections/connecting-to-a-provider.md) e [Escolher uma conta para ela](#pick-an-account-for-her).
+Antes de começar: adicione uma conexão de geração de texto. Veja [Conectando a um provedor de IA](../connections/connecting-to-a-provider.md) e [Escolher uma conexão para ela](#pick-a-connection-for-her).
 
 1. Abra a janela dela (veja acima).
 2. Se o chat já tiver mensagens, clique antes em **New chat** (chat novo). O chat atual fica salvo em **Chats**.
@@ -25,7 +25,7 @@ Antes de começar: adicione uma conta de geração de texto. Veja [Conectando a 
 6. Quando ela terminar, clique em **Open** (abrir) no resultado para ver o personagem novo.
 7. Se você não gostar de uma mudança, clique em **Undo** (desfazer) no card de mudança dela.
 
-Se não funcionou: sem nenhuma conta adicionada, a lista **Connections** (Conexões) abre quando você pressiona enviar. Escolha ou adicione uma conta ali.
+Se não funcionou: sem nenhuma conexão adicionada, a lista **Connections** (Conexões) abre quando você pressiona enviar. Escolha ou adicione uma conexão ali.
 
 ## O que ela pode fazer
 
@@ -37,7 +37,7 @@ Ela lê um item antes de editá-lo e pergunta quando o seu pedido está vago.
 - Criar ou editar um tema, um agente, um preset de prompt ou um rascunho de Personal Extension. O rascunho fica desativado até você ler o código dele e aprová-lo em **Library → Extensions** (Biblioteca → Extensões).
 - Editar uma seção de um preset no próprio lugar, em vez de substituir o preset inteiro.
 - Comparar os agentes disponíveis para download e dizer quais combinam com seu objetivo. No modo Workspace, ela pode ler a visão geral de um agente e solicitar os guias de tópicos disponíveis. Pergunte sobre uma tarefa específica, como configurar um avatar. Ela encaminha você para **Biblioteca → Agentes** para instalá-los. Veja [Referência dos agentes para download](../agents/built-in-agents.md).
-- Gerar ou atribuir imagens, como avatares, sprites, planos de fundo e imagens de um tema, além de recortar, aparar, redimensionar ou remover um fundo de cor uniforme delas. Antes, você precisa de uma conta de geração de imagens. Ela não cria essa conta. Para a arte de temas, veja [Peça à Professor Mari para criar a arte](../appearance/theme-author-guide.md#ask-professor-mari-to-make-the-art). Clique em uma imagem que ela criou para abri-la em tamanho completo, ler o prompt usado, baixá-la ou editar o prompt e gerá-la novamente. A nova imagem substitui a antiga na resposta dela.
+- Gerar ou atribuir imagens, como avatares, sprites, planos de fundo e imagens de um tema, além de recortar, aparar, redimensionar ou remover um fundo de cor uniforme delas. Antes, você precisa de uma conexão de geração de imagens. Ela não cria essa conexão. Para a arte de temas, veja [Peça à Professor Mari para criar a arte](../appearance/theme-author-guide.md#ask-professor-mari-to-make-the-art). Clique em uma imagem que ela criou para abri-la em tamanho completo, ler o prompt usado, baixá-la ou editar o prompt e gerá-la novamente. A nova imagem substitui a antiga na resposta dela.
 - Consultar páginas públicas de wikis do Fandom quando você pesquisa um personagem ou um mundo.
 
 ### Comece com uma sugestão
@@ -57,15 +57,15 @@ Estes lugares abrem a Professor Mari com um rascunho editável e um pequeno chip
 
 Ela não recebe um item inteiro só porque você abriu o editor dele.
 
-## Escolher uma conta para ela
+## Escolher uma conexão para ela
 
-Antes de começar: adicione uma conta de geração de texto. Veja [Conectando a um provedor de IA](../connections/connecting-to-a-provider.md).
+Antes de começar: adicione uma conexão de geração de texto. Veja [Conectando a um provedor de IA](../connections/connecting-to-a-provider.md).
 
-1. Clique no botão de conexão ao lado do clipe de papel. Ele mostra o nome da conta dela, ou **Select connection** (selecionar conexão) quando nenhuma foi escolhida.
-2. Escolha uma conta de geração de texto na lista **Conexões**. Se você baixou o **Sidecar**, o modelo integrado, ele também aparece aqui, mas é pequeno demais para funcionar bem com ela.
-3. Clique em um modelo da lista para usá-lo. O modelo fica salvo na conta, então os seus outros chats nessa conta também passam a usá-lo. O **Sidecar** não tem lista de modelos.
+1. Clique no botão de conexão ao lado do clipe de papel. Ele mostra o nome da conexão dela, ou **Select connection** (selecionar conexão) quando nenhuma foi escolhida.
+2. Escolha uma conexão de geração de texto na lista **Conexões**. Se você baixou o **Sidecar**, o modelo integrado, ele também aparece aqui, mas é pequeno demais para funcionar bem com ela.
+3. Clique em um modelo da lista para usá-lo. O modelo fica salvo na conexão, então os seus outros chats nessa conexão também passam a usá-lo. O **Sidecar** não tem lista de modelos.
 
-No celular, toque em uma conta para usá-la, ou toque na seta no fim da linha dela para ver primeiro os modelos. Se ainda não houver nenhuma conta, a lista mostra **Add a connection** (adicionar uma conexão).
+No celular, toque em uma conexão para usá-la, ou toque na seta no fim da linha dela para ver primeiro os modelos. Se ainda não houver nenhuma conexão, a lista mostra **Add a connection** (adicionar uma conexão).
 
 ## Revisar as mudanças dela
 
@@ -88,9 +88,9 @@ Uma mudança retida espera, em vez de ser salva. Essa mudança mostra **Apply** 
 
 Quando ela cria ou atualiza um personagem, uma persona, um lorebook ou um preset, o resultado pode mostrar **Open**, que abre esse item. Um resultado atualizado também pode mostrar **Review** (revisar) enquanto há uma revisão pendente.
 
-## O menu do clipe de papel
+## O menu do botão de mais
 
-Clique no botão do clipe de papel, chamado **Attach** (anexar). O menu tem três seções.
+Clique no botão de mais, chamado **Anexar e mais**. O menu tem três seções.
 
 | Seção | Itens |
 | --- | --- |
@@ -138,7 +138,7 @@ Digite `/` no início de uma linha ou depois de um espaço para listar os comand
 | `/memories` | Abre o painel **Memories** |
 | `/context` | Mostra o que está anexado a este chat |
 | `/attach` | Escolhe arquivos ou fotos para enviar |
-| `/model` | Escolhe a conta que ela usa |
+| `/model` | Escolhe a conexão que ela usa |
 | `/permissions` | Escolhe o que ela pode alterar |
 | `/approvals` | Abre as mudanças que esperam por você (só enquanto houver uma pendente) |
 
@@ -184,7 +184,7 @@ As respostas rápidas ficam desativadas até você ligar **Quick answers in Sear
 
 - A resposta tem até três frases tiradas da documentação do Marinara, cita as páginas que usou e não altera nada. Durante cinco minutos, a mesma pergunta usa uma cópia salva.
 - Abaixo da resposta ficam **Copy** (copiar), **Answer again** (responder de novo) e **Continue with Prof. Mari** (continuar com a Professor Mari). Este último abre a janela dela em um chat novo com o nome da sua pergunta.
-- **Wait after typing** (espera depois de digitar) define quanto tempo a busca espera. **Answer with** (responder com) escolhe quem responde: um modelo que você baixou, **Same as Prof. Mari** (igual à Professor Mari) ou outra conta. Cada resposta é uma única requisição curta, então uma conta paga pode gerar custos.
+- **Wait after typing** (espera depois de digitar) define quanto tempo a busca espera. **Answer with** (responder com) escolhe quem responde: um modelo que você baixou, **Same as Prof. Mari** (igual à Professor Mari) ou outra conexão. Cada resposta é uma única requisição curta, então uma conta paga pode gerar custos.
 - Se uma resposta falhar, o card diz o motivo. **Choose a model** (escolher um modelo) só aparece quando falta uma chave ou um modelo. A mensagem do próprio serviço fica em **Details** (detalhes).
 
 ## Referência: configurações, skills e lembranças
@@ -221,7 +221,7 @@ Uma lembrança é uma preferência fixa que ela guarda, como o jeito que você p
 
 Abra **Context** no cabeçalho dela para ver o que vai junto com a sua próxima mensagem, o que fica neste chat e como ela trabalha: o modelo, o orçamento de contexto e se o terminal dela roda em ambiente isolado (sandbox). O cabeçalho também mostra as aprovações pendentes, as Skills e as Memories. **Context** não concede acesso extra.
 
-Quando um pedido falha, o chat guarda o motivo e mostra **Retry** (tentar novamente) quando você pode enviá-lo de novo. Antes, corrija o problema indicado de conta, de ambiente isolado ou de acesso. Se a sua pergunta não foi salva, ela volta para a caixa de mensagem com os arquivos dela. **Retry** e **Retry with another model** (tentar novamente com outro modelo) então enviam o que está na caixa.
+Quando um pedido falha, o chat guarda o motivo e mostra **Retry** (tentar novamente) quando você pode enviá-lo de novo. Antes, corrija o problema indicado de conexão, de ambiente isolado ou de acesso. Se a sua pergunta não foi salva, ela volta para a caixa de mensagem com os arquivos dela. **Retry** e **Retry with another model** (tentar novamente com outro modelo) então enviam o que está na caixa.
 
 ## Ler o FAQ
 
@@ -238,12 +238,12 @@ Abra **See all** (ver tudo) no widget **Things to try** (coisas para experimenta
 
 | Sintoma | Solução |
 | --- | --- |
-| Nenhuma resposta | Confira a conta mostrada em **Context** ou escolha uma com o botão de conexão. Se não houver nenhuma, adicione uma em **Connections**. |
-| A lista **Connections** abre quando você pressiona enviar | Nenhuma conta foi escolhida. Escolha uma ou clique em **Add a connection**. |
+| Nenhuma resposta | Confira a conexão mostrada em **Context** ou escolha uma com o botão de conexão. Se não houver nenhuma, adicione uma em **Connections**. |
+| A lista **Connections** abre quando você pressiona enviar | Nenhuma conexão foi escolhida. Escolha uma ou clique em **Add a connection**. |
 | Um encaminhamento trouxe o item errado | Remova o item de contexto, troque para o chat certo da Professor Mari e abra o encaminhamento de novo a partir do lugar de origem. |
 | Um resultado não aparece em um editor | Clique em **Open** no card do resultado. A lista de itens podia estar desatualizada. |
 | Um pedido falha | Leia a falha, corrija o problema indicado e clique em **Retry**. |
-| Ela não consegue ler a sua imagem | Troque para uma conta cujo modelo aceite imagens na entrada. |
+| Ela não consegue ler a sua imagem | Troque para uma conexão cujo modelo aceite imagens na entrada. |
 | As consultas ao Fandom falham | Elas precisam de conexão com a internet. |
 | Ações bloqueadas com erro de permissão | Você acessa Marinara pela rede. Configure o acesso remoto antes. |
 
@@ -257,7 +257,7 @@ Em **Runtime** (ambiente de execução), você pode escolher **Pi (experimental)
 
 **Read the handbook before the first write** (ler o guia antes da primeira alteração), também em **Runtime**, vem ativado por padrão. A primeira mudança dela em uma área com uma skill integrada é recusada até que ela leia essa skill. Isso ajuda modelos menores. Só você pode desligar essa opção.
 
-**Posição do contexto do turno**, abaixo de **Runtime**, define onde ela lê o contexto de cada turno: a hora atual, os chats anexados, os links com @ e as notas dela de turnos anteriores. O padrão, **Acima das últimas 2 mensagens**, coloca esse contexto acima da última resposta dela e da sua mensagem, para que o seu pedido venha depois dele e ela tenha menos chance de continuar uma história que lhe foi mostrada. Com **No fim, depois da sua mensagem**, ela o lê por último. A cada posição mais para trás, um pouco menos do chat é reutilizado do cache de prompts do provedor. As instruções dela sempre vêm primeiro e não mudam de lugar.
+**Onde ficam as notas dela para este turno**, abaixo de **Runtime**, define onde ela insere a hora atual, os chats anexados, os links com @ e as notas dela de turnos anteriores. O padrão, **Acima das últimas 2 mensagens**, coloca esse contexto acima da última resposta dela e da sua mensagem, para que o seu pedido venha depois dele e ela tenha menos chance de continuar uma história que lhe foi mostrada. Com **No fim, depois da sua mensagem**, ela o lê por último. A cada posição mais para trás, um pouco menos do chat é reutilizado do cache de prompts do provedor. As instruções dela sempre vêm primeiro e não mudam de lugar.
 
 ### O que ela alcança no seu computador
 

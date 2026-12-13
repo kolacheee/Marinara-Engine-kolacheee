@@ -17,7 +17,7 @@ Tu découvres les chats avec l'IA ? [Les bases de l'IA](../home/ai-basics.md) ex
 
 ## Où trouver des personnages
 
-- **Parcourir en ligne.** Ouvre **Bibliothèque**, puis **Personnages**, et clique sur **Parcourir en ligne**. Cette fonction recherche sur des sites publics de personnages depuis Marinara. **ChubAI** est la première source. **JannyAI** liste les personnages de JanitorAI : tu peux donc y trouver et importer la plupart des personnages de JanitorAI. Clique sur un personnage, puis sur **Importer**. Tu peux aussi coller un lien de personnage Chub ou JannyAI dans le champ de recherche pour ouvrir sa fiche. Si tu n'as pas encore de personnage, **Trouver des personnages** sur l'écran d'accueil ouvre la même page. Voir [Navigateur de fiches](../characters/bot-browser.md).
+- **Parcourir en ligne.** Ouvre **Bibliothèque**, puis **Personnages**, et clique sur **Parcourir en ligne**. Cette fonction recherche sur des sites publics de personnages depuis Marinara. **ChubAI** est la première source. **JannyAI** liste les personnages de JanitorAI : tu peux donc y trouver et importer la plupart des personnages de JanitorAI. Clique sur un personnage, puis sur **Importer**. Tu peux aussi coller un lien de personnage Chub ou JannyAI dans le champ de recherche pour ouvrir sa fiche. Si tu n'as pas encore de personnage, **Parcourir les personnages en ligne** sur l'écran d'accueil ouvre la même page. Voir [Navigateur de fiches](../characters/bot-browser.md).
 - **Importer un fichier de fiche.** Si tu as un fichier de fiche de personnage (`.png`, `.json` ou `.charx`), clique sur **Importer** sur la page **Personnages**. Les fiches de Chub, JannyAI, SillyTavern et d'applications similaires fonctionnent. Voir [Importer et exporter des fiches de personnage](../characters/import-export.md).
 - **Créer ton propre personnage.** Clique sur **Nouveau personnage**, ou demande à Professor Mari, l'assistante intégrée, d'en écrire un avec toi. Character.AI ne permet pas de télécharger ses personnages sous forme de fichiers de fiche : pour en transférer un, copie donc sa salutation et sa description dans un nouveau personnage. Voir [Créer et modifier des personnages](../characters/creating-and-editing-characters.md).
 
@@ -48,7 +48,7 @@ Voir [Actions sur les messages : modifier, supprimer, changer de swipe, régén�
 Chaque modèle ne peut lire qu'une quantité limitée de texte à la fois. Dans un long chat, les messages les plus anciens sortent du contexte, et le personnage les "oublie". Marinara propose plusieurs façons d'y remédier :
 
 - **Memory Recall** retrouve les anciens messages en rapport avec ce que tu viens de dire et les réintroduit. Commence par là.
-- **Chat Summary** (Roleplay) remplace les anciens messages par de courts résumés.
+- **Résumés** (dans Réglages du chat en Roleplay) remplace les anciens messages par de courts résumés.
 - Les **Lorebooks** conservent les faits que l'IA doit connaître sur ton univers ; ils sont ajoutés quand leurs mots-clés apparaissent.
 - **Notes de l'auteur** (Roleplay) contient une note que l'IA lit à chaque réponse.
 

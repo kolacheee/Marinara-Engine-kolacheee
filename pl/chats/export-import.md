@@ -23,7 +23,7 @@ Plik **JSONL** z całym czatem zachowuje też pamięć czatu: wspomnienia Memory
 2. Otwórz **Ustawienia czatu** i rozwiń sekcję **Gałęzie czatu** pod polem **Nazwa czatu**. Przyciski eksportu są w tej sekcji nawet wtedy, gdy czat ma tylko jedną gałąź.
 3. Wybierz **Eksportuj**, a potem **JSONL**, **Zwykły tekst**, **Markdown** lub **Historia**.
 
-Możesz też otworzyć menu **⋯** czatu na liście czatów i wybrać **Eksportuj…**.
+Możesz też otworzyć menu **⋯** czatu na liście czatów i wybrać **Eksportuj**, a potem format.
 
 Przeglądarka pobiera plik. Zawiera on gałąź, którą właśnie oglądasz, razem z jej wiadomościami.
 
@@ -52,7 +52,7 @@ Przeglądarka pobiera plik `.zip` z jednym zapisem JSONL na każdy czat. Eksport
 W ten sposób z pliku `.jsonl` zapisanego w aplikacji Marinara Engine lub wyeksportowanego z aplikacji SillyTavern powstaje nowy czat.
 
 1. Na pasku bocznym **Czaty** kliknij zakładkę wybranego trybu. Zaimportowany czat dostaje tryb otwartej zakładki, a nie tryb zapisany w pliku.
-2. Kliknij przycisk **Importuj** (strzałka pobierania) obok **Nowy**. Jego etykieta to **Import SillyTavern or Marinara chat JSONL**. Otwiera się okno wyboru pliku, a na początku listy czatów pojawia się pasek **Importuj czat** z opcjami importu. Przewija się razem z czatami, więc wyszukiwanie, tagi i sortowanie pozostają u góry. Kliknij **X** na pasku, żeby go zamknąć.
+2. Kliknij przycisk **Importuj** (strzałka pobierania) obok **Nowy**. Jego etykieta to **Import SillyTavern or Marinara chat JSONL**. Na początku listy czatów otwiera się pasek **Importuj czat** z opcjami importu. Przewija się razem z czatami, więc wyszukiwanie, tagi i sortowanie pozostają u góry. Kliknij **X** na pasku, żeby go zamknąć.
 3. Zostaw zaznaczone **Oznacz jako zaimportowane** i **Tag źródła**, żeby dodać czatowi tagi **Zaimportowane** i **ST** (albo **Marinara** dla czatu wyeksportowanego z aplikacji Marinara), lub je odznacz.
 4. Upuść plik `.jsonl` na pasek albo kliknij **Przeglądaj…** i go wybierz.
 

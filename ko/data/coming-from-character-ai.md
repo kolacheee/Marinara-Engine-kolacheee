@@ -17,7 +17,7 @@ AI 채팅 자체가 처음인가요? [AI 기초](../home/ai-basics.md)에서 모
 
 ## 캐릭터 구하기
 
-- **온라인에서 찾아봅니다.** **Library**(라이브러리)를 열고 **Characters**(캐릭터)에서 **Browse online**(온라인에서 찾아보기)을 클릭하세요. Marinara 안에서 공개 캐릭터 사이트를 검색합니다. 첫 소스는 **ChubAI**입니다. **JannyAI**에는 JanitorAI 캐릭터가 있으므로 대부분의 JanitorAI 봇을 찾아 가져올 수 있습니다. 캐릭터를 클릭한 다음 **Import**(가져오기)를 클릭하세요. 검색 상자에 Chub나 JannyAI 캐릭터 링크를 붙여넣어 해당 카드를 열 수도 있습니다. 아직 캐릭터가 없다면 홈 화면의 **Find characters**(캐릭터 찾기)로 같은 페이지를 열 수 있습니다. [Card Browser](../characters/bot-browser.md)를 참고하세요.
+- **온라인에서 찾아봅니다.** **Library**(라이브러리)를 열고 **Characters**(캐릭터)에서 **Browse online**(온라인에서 찾아보기)을 클릭하세요. Marinara 안에서 공개 캐릭터 사이트를 검색합니다. 첫 소스는 **ChubAI**입니다. **JannyAI**에는 JanitorAI 캐릭터가 있으므로 대부분의 JanitorAI 봇을 찾아 가져올 수 있습니다. 캐릭터를 클릭한 다음 **Import**(가져오기)를 클릭하세요. 검색 상자에 Chub나 JannyAI 캐릭터 링크를 붙여넣어 해당 카드를 열 수도 있습니다. 아직 캐릭터가 없다면 홈 화면의 **Browse online characters**(캐릭터 찾기)로 같은 페이지를 열 수 있습니다. [Card Browser](../characters/bot-browser.md)를 참고하세요.
 - **카드 파일을 가져옵니다.** 캐릭터 카드 파일(`.png`, `.json`, `.charx`)이 있다면 **Characters** 페이지에서 **Import**를 클릭하세요. Chub, JannyAI, SillyTavern과 비슷한 앱의 카드를 사용할 수 있습니다. [캐릭터 카드 가져오기와 내보내기](../characters/import-export.md)를 참고하세요.
 - **직접 만듭니다.** **New character**(새 캐릭터)를 클릭하거나 내장 어시스턴트 Professor Mari에게 함께 만들어 달라고 요청하세요. Character.AI에서는 캐릭터를 카드 파일로 다운로드할 수 없으므로, 캐릭터를 옮기려면 인사말과 설명을 복사해 새 캐릭터에 넣으세요. [캐릭터 만들기와 편집](../characters/creating-and-editing-characters.md)을 참고하세요.
 
@@ -48,7 +48,7 @@ Marinara에는 일상적으로 쓰는 채팅 모드가 두 가지 있습니다(�
 모델마다 한 번에 읽을 수 있는 텍스트 양에는 한계가 있습니다. 채팅이 길어지면 가장 오래된 메시지가 제외되어 캐릭터가 그 내용을 "잊습니다". Marinara에는 이를 돕는 몇 가지 방법이 있습니다.
 
 - **Memory Recall**(기억 회상)은 방금 한 말과 관련된 이전 메시지를 찾아 다시 추가합니다. 여기서 시작하세요.
-- **Chat Summary**(채팅 요약)(Roleplay)는 오래된 메시지를 짧은 요약으로 대체합니다.
+- **Summaries**(요약)(Roleplay Chat settings)는 오래된 메시지를 짧은 요약으로 대체합니다.
 - **Lorebooks**(로어북)에는 AI가 항상 알아야 할 세계의 정보를 담으며, 키워드가 나오면 해당 정보가 추가됩니다.
 - **Author's Notes**(작가노트)(Roleplay)는 AI가 답변할 때마다 읽는 노트입니다.
 

@@ -35,7 +35,7 @@
 | **Personas** | すべてのペルソナとグループ、およびそのアバター。 |
 | **Lorebooks** | すべてのロアブック、エントリー、フォルダー。 |
 | **Presets** | **Marinara's Universal Preset**を除く、すべてのプロンプトプリセットとプリセットのフォルダー。このプリセットは組み込みのバージョンに戻ります。 |
-| **Connections** | 保存済みのすべてのアカウント、およびそれに紐づくモデルの選択と音声の設定。 |
+| **Connections** | 保存済みのすべての接続、およびそれに紐づくモデルの選択と音声の設定。 |
 | **Automation & Addons** | すべてのエージェント設定、カスタムツール、正規表現スクリプト、同期したテーマ。Personal ExtensionsとExternal Extensionsは対象外。 |
 | **Media & Assets** | 背景、アバター、スプライト、ギャラリー、シーン動画、フォント、知識ソースのファイル。 |
 
@@ -51,7 +51,7 @@
 
 カテゴリー名の範囲を超えてファイルに及ぶものもあります。**Chats & Messages**は、**Characters**や**Personas**にチェックを入れていなくても、キャラクターとペルソナのギャラリー画像を含む`gallery`フォルダー全体を削除します。
 
-消去しても、ほかの設定、`backups/`フォルダー、`.encryption-key`ファイルには影響しません。Personal Extensions、Game Modeのアセット、カスタム絵文字とスタンプ、自分で設定した通知音、ロアブック、プリセット、エージェント、アカウントの画像、長期記憶のファイルも残ります。[Marinaraがデータを保存する場所](where-data-is-stored.md)を参照してください。
+消去しても、ほかの設定、`backups/`フォルダー、`.encryption-key`ファイルには影響しません。Personal Extensions、Game Modeのアセット、カスタム絵文字とスタンプ、自分で設定した通知音、ロアブック、プリセット、エージェント、接続の画像、長期記憶のファイルも残ります。[Marinaraがデータを保存する場所](where-data-is-stored.md)を参照してください。
 
 ## Professor Mariは残る
 

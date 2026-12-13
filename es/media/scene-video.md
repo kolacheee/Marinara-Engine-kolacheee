@@ -6,11 +6,11 @@ Los videos de escena funcionan en chats de Roleplay y de Game Mode. Los chats de
 
 Game Mode y **Animate illustration** (Animar ilustración) siempre parten de una imagen, así que genera o sube una primero. En Roleplay, `/video` y el botón **Video** de la Gallery siguen el ajuste **First frame** (Primer fotograma) de Illustrator. Sin un First frame elegido, no necesitan ninguna imagen.
 
-Los videos de escena usan un tipo de cuenta aparte, **Video Generation** (Generación de video), no la generación de imágenes normal. Los clips terminados se guardan con el chat y se muestran en la Gallery, donde puedes fijarlos, descargarlos o verlos.
+Los videos de escena usan un tipo de conexión aparte, **Video Generation** (Generación de video), no la generación de imágenes normal. Los clips terminados se guardan con el chat y se muestran en la Gallery, donde puedes fijarlos, descargarlos o verlos.
 
 ## Configurar un servicio de video
 
-1. Abre **Biblioteca → Conexiones** y haz clic en **Nueva conexión** (en un teléfono, **Nuevo**). Se abre la lista de servicios.
+1. Abre **Biblioteca → Conexiones** y haz clic en **Nueva conexión**. Se abre la lista de servicios.
 2. Abre la pestaña **Video** y elige un servicio. Los servicios se enumeran abajo.
 3. Pega la API key (clave de API) de un servicio en la nube. La versión local de ComfyUI no necesita ninguna. SwarmUI necesita un Swarm Auth Token solo si tu servidor requiere una cuenta.
 4. Haz clic en **Connect** (Conectar) y luego elige un modelo o conserva el predeterminado. NanoGPT no tiene predeterminado, así que elige uno de su lista. Para ComfyUI, deja el modelo sin configurar salvo que el flujo de trabajo use `%model%`. Para SwarmUI, el modelo es opcional.
@@ -198,7 +198,7 @@ Seedance necesita un enlace público a tu imagen. En un servidor local, activa *
 
 ### Una solicitud de video sigue fallando
 
-Comprueba que la cuenta tenga una API key válida y acceso a video. Abre la cuenta en **Connections** y confirma la clave y el modelo. Para los tiempos de espera del servidor, consulta la [Referencia de configuración del servidor](../CONFIGURATION.md).
+Comprueba que la conexión tenga una API key válida y acceso a video. Abre la conexión en **Connections** y confirma la clave y el modelo. Para los tiempos de espera del servidor, consulta la [Referencia de configuración del servidor](../CONFIGURATION.md).
 
 ## Guías relacionadas
 

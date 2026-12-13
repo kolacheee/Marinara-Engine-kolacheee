@@ -7,7 +7,7 @@ Ein Slash-Befehl ist eine Abkürzung, die du mit `/` beginnend ins Nachrichtenfe
 1. Tipp den Befehl unten im Chat ins Nachrichtenfeld.
 2. Klick auf **Send** (Senden) oder drück <kbd>Enter</kbd>, wenn **Send on Enter** (mit Enter senden) für deinen Chat-Modus an ist. Siehe [Nachrichten senden und streamen](sending-and-streaming.md#send-on-enter).
 
-Sobald du `/` tippst, erscheint über dem Feld ein Menü mit passenden Befehlen. Jede Zeile zeigt das Befehlsformat und eine kurze Beschreibung. Klick auf eine Zeile, um sie ins Feld einzusetzen, ergänze bei Bedarf weiteren Text und schick ihn ab. Auch der Platzhaltertext des Feldes weist auf die Befehle hin: **Write your response, / for commands** in Roleplay und „Message @Alice, / for commands“ in Conversation. Auf dem Telefon ist das Feld dafür zu schmal, deshalb steht dort nur **Nachricht…** oder **Schreib…**; `/` öffnet weiterhin das Menü.
+Sobald du `/` tippst, erscheint über dem Feld ein Menü mit passenden Befehlen. Jede Zeile zeigt das Befehlsformat und eine kurze Beschreibung. Klick auf eine Zeile, um sie ins Feld einzusetzen, ergänze bei Bedarf weiteren Text und schick ihn ab. Die Zeile bleibt sichtbar, während du das Leerzeichen nach einem Befehlsnamen tippst, damit du sein Format noch lesen kannst. Das erste <kbd>Enter</kbd> schließt dann nur das Menü. Auch der Platzhaltertext des Feldes weist auf die Befehle hin: **Write your response, / for commands** in Roleplay und „Message @Alice, / for commands“ in Conversation. Auf dem Telefon ist das Feld dafür zu schmal, deshalb steht dort nur **Nachricht…** oder **Schreib…**; `/` öffnet weiterhin das Menü. Das Plus-Menü neben dem Feld bietet die häufigsten Befehle als Einträge an. Die meisten öffnen ein Formular, das den Befehl für dich ausfüllt: siehe [Das Plus-Menü](sending-and-streaming.md#the-plus-menu). Dazu gehören `/hide`, `/unhide`, `/goto`, `/scene` und `/prompt` in beiden Modi sowie `/as`, `/html` und die `/impersonate`-Befehle in Roleplay.
 
 In den Tabellen steht das Format jedes Befehls in seiner Zeile. Ersetze Platzhalter in eckigen Klammern wie `[name]` oder `[range]` durch deine eigenen Werte und tippe die Klammern nicht mit. Mit `(optional)` markierte Angaben kannst du weglassen. Ein `|` trennt Alternativen. Viele Befehle haben kürzere Aliasse, etwa `/cont` für `/continue`. Um alle Befehle in der App zu sehen, tippst du:
 
@@ -15,9 +15,9 @@ In den Tabellen steht das Format jedes Befehls in seiner Zeile. Ersetze Platzhal
 /help
 ```
 
-Manche Befehle laufen in deinem Browser und kosten nichts. Andere lassen das Modell Text schreiben. Das läuft über dein Konto und verbraucht unter Umständen Tokens (die Einheiten, die Dienste zählen und abrechnen).
+Manche Befehle laufen in deinem Browser und kosten nichts. Andere lassen das Modell Text schreiben. Das läuft über deine Verbindung und verbraucht unter Umständen Tokens (die Einheiten, die Dienste zählen und abrechnen).
 
-Slash-Befehle funktionieren in den Nachrichtenfeldern von Conversation und Roleplay. In Game funktioniert nur ein bloßes `/illustrate` (oder `/ill`) ohne Bereich und ohne Prompt, und auch nur, wenn Game-Illustrationen mit einem Bildkonto eingerichtet sind. Alles andere, was mit einem Schrägstrich beginnt, wird als normaler Text gesendet. In Roleplay und Conversation brauchen die Befehle `/illustrate`, `/selfie` und `/video` den Illustrator-Agenten und erscheinen nur, wenn er installiert ist.
+Slash-Befehle funktionieren in den Nachrichtenfeldern von Conversation und Roleplay. In Game funktioniert nur ein bloßes `/illustrate` (oder `/ill`) ohne Bereich und ohne Prompt, und auch nur, wenn Game-Illustrationen mit einer Bildverbindung eingerichtet sind. Alles andere, was mit einem Schrägstrich beginnt, wird als normaler Text gesendet. In Roleplay und Conversation brauchen die Befehle `/illustrate`, `/selfie` und `/video` den Illustrator-Agenten und erscheinen nur, wenn er installiert ist.
 
 Mehrere Befehle arbeiten mit Nachrichtennummern. Marinara zählt ab der ersten Nachricht im Chat als Nummer 1. `/goto`, `/hide` und `/unhide` verwenden diese Nummern. **Show message numbers** (Nachrichtennummern anzeigen) blendet sie ein. Siehe [Aktionen für Nachrichten](messages.md#message-display-toggles).
 
@@ -36,7 +36,9 @@ Diese Befehle funktionieren in Conversation und Roleplay.
 | `/hide` | Verbirgt Nachrichten in kommenden Zügen vor dem Modell. Format: `/hide [range] [name (optional)]`. |
 | `/unhide` | Holt global verborgene Nachrichten zurück. Format: `/unhide [range]`. |
 | `/sys` | Fügt eine Systemnachricht ein. Sie erscheint im Chat und lenkt das Modell, aber kein Charakter spricht sie. Auch `/system`. Format: `/sys [message]`. |
+| `/prompt` | Öffnet die Prompt-Vorschau dieses Chats, ohne eine Nachricht zu senden. `{{prompt}}` einzugeben bewirkt dasselbe. Siehe [Blick in den Prompt](peek-prompt.md). |
 | `/macros` | Listet Prompt-Makros wie `{{user}}` und `{{char}}` auf. Auch `/macro`. |
+| `/photo` | Öffnet **Bild generieren**, um ein Bild zu erstellen und an deine nächste Nachricht anzuhängen. Der Text nach dem Befehl wird zur Beschreibung. Braucht den Illustrator-Agenten. Siehe [Ein Bild generieren](sending-and-streaming.md#generate-a-picture). Format: `/photo [what it shows (optional)]`. |
 | `/remind` | Stellt einen Timer und postet dann eine Erinnerung im Chat. Auch `/reminder`, `/timer`. Format: `/remind [time] [message]`. |
 
 Beispiele:
@@ -65,12 +67,12 @@ Setz Namen mit Leerzeichen in Anführungszeichen. Die älteren Formen mit dem Na
 | Befehl | Was er macht |
 | --- | --- |
 | `/guided` | Lenkt die nächste Antwort. Auch `/narrator`, `/narrate`, `/nar`. Format: `/guided [direction]`. |
-| `/as` | Postet eine Nachricht als Charakter oder bittet diesen Charakter um eine Antwort. Auch `/respond`. Format: `/as [name] [message (optional)]`. |
+| `/as` | Postet eine Nachricht als Charakter oder bittet diesen Charakter um eine Antwort. Im Nachrichtenfeld angehängte Dateien werden mit der Nachricht des Charakters gesendet. Auch `/respond`. Format: `/as [name] [message (optional)]`. |
 | `/emote` | Listet Gesichtsausdrücke eines Sprites auf oder wechselt sie. Auch `/emotion`, `/sprite`. Format: `/emote [expression]`. |
 | `/roll` | Würfelt und postet das Ergebnis. Auch `/r`, `/dice`. Format: `/roll [dice (optional)]`. |
 | `/random` | Bittet das Modell, ein überraschendes Ereignis einzubauen. Auch `/rand`, `/event`. |
 | `/scene` | Startet eine Roleplay-Szene, die sich von der Conversation abzweigt. Auch `/rp`. Format: `/scene [description (optional)]`. |
-| `/illustrate` | Nur Roleplay. Generiert ein Galeriebild. Braucht den Illustrator-Agenten. Auch `/ill`. Format: `/illustrate [range=N-M] [template=name] [prompt]`. |
+| `/illustrate` | Nur Roleplay. Generiert ein Galeriebild. Braucht den Illustrator-Agenten. Auch `/ill`. Format: `/illustrate [range=N-M] [characters="Name, Name"] [template=name] [prompt]`. |
 | `/html` | Nur Roleplay. Erstellt am Ende der neuesten Antwort ein Artefakt aus der Spielwelt, zum Beispiel `a spellbook page`. Format: `/html [what you want]`. |
 | `/video` | Nur Roleplay. Erstellt unter der neuesten Antwort einen kurzen Clip dieser Antwort oder deiner Beschreibung. Folgt Illustrators Einstellung **First frame** (Startbild). Braucht Illustrator. Format: `/video [description]`. |
 | `/impersonate` | Schreibt eine Antwort als deine Persona. Postet sie oder schreibt sie als Entwurf ins Nachrichtenfeld, wenn **Ergebnis senden an** in den Chat-Einstellungen auf **Nachrichtenentwurf** steht. Auch `/imp`. Format: `/impersonate [direction (optional)]`. |
@@ -92,7 +94,7 @@ Statt `respond as` funktionieren auch `reply as` und `respond for`. Siehe [Gefü
 
 ### Als Charakter posten
 
-Lässt du die Nachricht weg, schreibt das Modell die nächste Antwort dieses Charakters.
+Lässt du die Nachricht weg, schreibt das Modell die nächste Antwort dieses Charakters. Im Nachrichtenfeld angehängte Dateien werden mit der Nachricht des Charakters gepostet, als hätte er sie gesendet. Sind Dateien angehängt, aber kein Text eingegeben, werden die Dateien allein gepostet. Hast du eine Nachricht zum Antworten ausgewählt, antwortet die Nachricht des Charakters darauf.
 
 ```text
 /as Dottore "The experiment begins."
@@ -127,6 +129,13 @@ Mit `template=` zeichnest du ein einzelnes Bild in einem anderen Stil aus der Au
 
 Mit `template=` sagt dein Text dem Prompt-Schreiber, was er zeigen soll, mit bis zu 2.000 Zeichen. Der Stil kommt weiterhin aus dem Modus. **Aussehen aus der Karte anhängen** und **Avatar-Referenzen senden** funktionieren wie bei der Schaltfläche **Illustrieren** in der Galerie. Setze `range=` und `template=` vor deinen Text, in beliebiger Reihenfolge. Passt ein Name zu keinem Stil, werden die verfügbaren Stile aufgelistet. Haben zwei Stile denselben Namen, gib die ID ein, die die Meldung in Klammern zeigt.
 
+`characters=` nennt die Personen im Bild, durch Kommas getrennt. Verwende den Namen, unter dem der Chat sie kennt, oder nur den Vornamen, und `me` für deine Persona (hat ein Charakter den Namen deiner Persona, wird `me` abgelehnt: Nenne den Charakter oder lass die Angabe weg). Der Prompt-Schreiber erhält dann nur Aussehen, Referenzbilder und bei NovelAI die Figurenbeschreibungen dieser Personen. Ohne `characters=` entscheidet die Szene. Mit Text und `characters=` geht der Text mit bis zu 2.000 Zeichen als Vorgabe an den Prompt-Schreiber, statt unverändert verwendet zu werden. Höchstens 12 Namen.
+
+```text
+/illustrate characters="Raven, Beast Boy"
+/illustrate range=12-18 characters="Raven, me" The two of them on the rooftop
+```
+
 `/html a terminal readout` braucht keinen Agenten und funktioniert unabhängig davon, ob **HTML Artifacts** (HTML-Artefakte) an ist. Der Erzähler kann dasselbe mit `[html: prompt="..."]` anfordern, wenn **HTML Artifacts** unter **Roleplay Commands** an ist. Siehe [Artefakte auf Abruf](../roleplay/getting-started.md#artifacts-on-demand).
 
 ### Deine Antwort schreiben
@@ -140,7 +149,7 @@ Diese Befehle funktionieren nur in einem Conversation-Chat.
 | Befehl | Was er macht |
 | --- | --- |
 | `/games` | Öffnet die Auswahl der installierten Spiele. `/game` und `/play` machen dasselbe. |
-| `/selfie` | Generiert ein Selfie mit dem Illustrator-Agenten. Ergänze einen Namen, um einen Charakter auszuwählen. Format: `/selfie [name (optional)]`. |
+| `/selfie` | Sendet ein Selfie mit dem Illustrator-Agenten: das eines Charakters oder mit `me` dein eigenes, dazu eine Beschreibung des Motivs. Siehe [Ein Selfie von Hand anfordern](../conversation/selfies.md#ask-for-a-selfie-by-hand). Ergänze `with="Name, Name"` für ein Gruppenselfie. Format: `/selfie [name or me] [with="Name, Name"] [what it should show]`. |
 | `/video` | Lässt einen Charakter eine kurze Videonachricht schicken, mit den Einstellungen unter **Video messages** (Videonachrichten) dieses Chats. Siehe [Videonachrichten](../conversation/selfies.md#video-messages). Format: `/video [name (optional)]`. |
 | `/uno` | Startet eine Partie UNO mit den Charakteren im Chat. |
 | `/chess` | Startet eine Schachpartie zu zweit mit einem Charakter. |

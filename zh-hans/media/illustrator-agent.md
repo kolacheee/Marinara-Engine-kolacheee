@@ -146,7 +146,7 @@ Illustrator 也会绘制背景。在 **聊天设置 → 智能体** 里的 Illus
 - **Picture check**(图片检查) 会查看每张新图片、天气版本和自拍，检查是否画出了要求的内容。自拍还会与角色头像比较。**Make another if it doesn't match**(不符合要求时再生成一张) 会在不符合时重画一次。**Always make two, keep the better**(始终生成两张，保留较好的一张) 会画两张并保留更好的一张。每多画一张，就多一次图像生成。
 - **Also check**(额外检查)（在 **Picture check** 下）可以添加自己的检查项，每行一项，最多 6 项，例如 `Kaelen has short red hair`。不允许出现在图片里的内容，用 `not:` 开头，例如 `not: The picture has writing or a watermark`。
 - **Skip a picture the newest one already shows**(最新图片已展示的内容不再绘制) 会把聊天里最新的图片与即将绘制的内容比较，跳过重复内容。你主动要求的图片始终会生成。
-- **Reuse a library background that looks like the place**(复用图库中看起来符合该地点的背景) 会显示资料库里符合新地点的背景，不再绘制新图。见[复用已有图片](scene-backgrounds.md#reusing-pictures-you-already-have)。
+- **Reuse a library background that looks like the place**(复用图库中看起来符合该地点的背景) 会显示资料库里符合新地点的背景，不再绘制新图。如果 **Embeddings**(嵌入) 模型能读图，例如内置的 Nemotron-3.5-Embed-1B，就会优先提供最像该地点的 2 张背景，即使图片和地点描述没有共同词语。见[复用已有图片](scene-backgrounds.md#reusing-pictures-you-already-have)。
 
 在 Conversation 聊天里，自拍用的 **Picture check** 位于 Illustrator 卡片上。
 

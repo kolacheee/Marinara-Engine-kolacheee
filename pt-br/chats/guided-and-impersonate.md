@@ -96,7 +96,7 @@ Para escolher uma vez sem mudar a configuração:
 | `/impersonate_draft` | Escreve um rascunho. Também `/impd` e `/imp_draft`. |
 | `/impersonate_post` | Publica a mensagem. Também `/impp` e `/imp_post`. |
 
-O menu **Respostas rápidas** ao lado de **Enviar** também oferece os dois: **Personificar** segue a configuração e a segunda ação faz o contrário. Um rascunho pode começar com a caixa vazia; nesse caso, o modelo escolhe o que você diz.
+O menu **Respostas rápidas** ao lado de **Enviar** também oferece os dois: **Personificar** segue a configuração e a segunda ação faz o contrário. Ambos funcionam com a caixa vazia, como `/impersonate`: nesse caso, o modelo escolhe o que você diz. O texto na caixa é usado como direção.
 
 Com **Usar as escolhas da história como direção** ativado e **Destino do resultado** definido como **Rascunho de mensagem**, clicar em uma opção CYOA escreve um rascunho que usa a opção como direção. As opções ficam na tela até você enviar.
 

@@ -15,8 +15,8 @@
 按顺序检查下面几项。
 
 1. 留意弹出提示（屏幕底部出现的一条简短消息）。它通常会点明问题。见[连接和生成报错](#connection-and-generation-errors)。
-2. 确认聊天有账号和模型：打开 **Chat settings**(聊天设置)，查看连接。如果没有，就在 **Connections**(连接) 里添加一个账号。见[连接 AI 服务商](connections/connecting-to-a-provider.md)。
-3. 确认 API 密钥正确，账号里也还有额度。密钥填错或余额用完是常见原因。
+2. 确认聊天有连接和模型：打开 **Chat settings**(聊天设置)，查看连接。如果没有，就在 **Connections**(连接) 里添加一个连接。见[连接 AI 服务商](connections/connecting-to-a-provider.md)。
+3. 确认 API 密钥正确，连接里也还有额度。密钥填错或余额用完是常见原因。
 4. 检查模型名称；如果用的是 Ollama 或 LM Studio 这类本地服务器，确认服务器正在运行。
 5. 重新发送消息，或者换一个模型。
 
@@ -85,14 +85,14 @@ CSRF_TRUSTED_ORIGINS=http://203.0.113.10:7831,https://chat.example.com
 
 | 消息或症状 | 解决办法 |
 | --- | --- |
-| **No API connection configured for this chat** | 这个聊天没有账号。在 **Connections** 里添加一个，然后给聊天选上。见[连接 AI 服务商](connections/connecting-to-a-provider.md)。 |
+| **No API connection configured for this chat** | 这个聊天没有连接。在 **Connections** 里添加一个，然后给聊天选上。见[连接 AI 服务商](connections/connecting-to-a-provider.md)。 |
 | 模型不接受某个参数 | 打开 **聊天设置 → 高级参数**，关掉提示里点名的那个参数旁边的开关。 |
 | 模型说某个参数是必需的 | 把那个参数的开关打开。 |
 | **This model's chat template needs user and assistant messages to take turns** | 有些本地模型，比如在 llama.cpp 上运行的 Mistral 系模型，需要消息轮流交替。Marinara 会合并连续的消息并重试一次。如果问题依旧，在 **聊天设置 → 高级参数** 里把 **Post-Processing Messages**(消息后处理) 设为 **Single User Message**(单条用户消息)，或者改用没那么严格的聊天模板来运行模型。 |
-| **The AI returned an empty response. Try sending your message again.** | 重新发送。如果反复出现，换一个模型或账号试试。 |
+| **The AI returned an empty response. Try sending your message again.** | 重新发送。如果反复出现，换一个模型或连接试试。 |
 | **The model declined this request** | 模型拒绝撰写这条回复。在 Game Mode 中，见[模型拒绝生成回合](game/getting-started.md#the-model-declines-a-turn)。其他模式下先重试，再尝试换一个模型、预设或角色卡。 |
 | **A generation is already in progress for this chat** | 还有一条回复正在流式输出。等它结束，或者点击 **Stop**(停止)，然后再试。 |
-| **No connections are marked for the random pool** | 开启了随机路由，但随机池里没有任何账号。添加一个，或者关掉随机路由。 |
+| **No connections are marked for the random pool** | 开启了随机路由，但随机池里没有任何连接。添加一个，或者关掉随机路由。 |
 | 每条消息都以网络错误失败，而你的电脑只能通过代理上网 | 把这个代理告诉 Marinara。见[出站 HTTP 代理](CONFIGURATION.md#outbound-http-proxy)。 |
 
 ## 更新之后
@@ -265,7 +265,7 @@ pnpm --config.trustPolicy=off --config.confirmModulesPurge=false install --froze
 1. 打开 **Chat settings → Memory Recall**(聊天设置 → 记忆功能)，确认 **记忆** 已设为 **简单**。
 2. 打开 **Access memories for this chat**。在 **Memories for This Chat** 里查看每个记忆块的状态。
 3. **Waiting for vector** 表示这条记忆还在处理。等一会儿，再继续聊。
-4. **Embedding unavailable** 表示没有可用的嵌入来源。设置一个嵌入账号，或者等内置嵌入模型加载完成。想让所有聊天都用同一个来源，就在 **Connections** 的**任务**页面（**主模型**下的**任务 ›**）里，为 **Embeddings**(嵌入) 任务选择它。
+4. **Embedding unavailable** 表示没有可用的嵌入来源。设置一个嵌入连接，或者等内置嵌入模型加载完成。想让所有聊天都用同一个来源，就在 **Connections** 的**任务**页面（**主模型**下的**任务 ›**）里，为 **Embeddings**(嵌入) 任务选择它。
 
 至少要有 5 条新消息，才会生成一条记忆。召回只给出和你的新消息高度相关的记忆，所以即使存在记忆，也可能什么都不返回。
 
@@ -279,16 +279,16 @@ pnpm --config.trustPolicy=off --config.confirmModulesPurge=false install --froze
 2. 点击 **Fix**。它会用 Helper model(辅助模型) 修复所有能修的场景，而且绝不会改动你编辑过的摘要。
 3. 选中 **need your review**(需要你检查) 下面的每个场景编号，在 **Access memories for this chat** 里核对它的文本和角色，然后点击 **Save correction**(保存修正)。
 
-如果 **Fix** 出错停下了，检查 Helper model 的账号，然后点击 **Resume processing**(继续处理)，或者再点一次 **Fix**。见[修复记忆问题](agents/memory.md#fixing-memory-problems)。
+如果 **Fix** 出错停下了，检查 Helper model 的连接，然后点击 **Resume processing**(继续处理)，或者再点一次 **Fix**。见[修复记忆问题](agents/memory.md#fixing-memory-problems)。
 
 ### 摘要生成不出来
 
-摘要需要一个能正常工作的文本账号。
+摘要需要一个能正常工作的文本连接。
 
-- Roleplay(角色扮演)：打开 **Chat settings → Chat Summary**(聊天设置 → 聊天摘要)，确认已经设好账号，然后用 **为较早的消息生成摘要** 给较早的聊天补齐摘要。
-- Conversation(对话模式)：打开 **Automatic summarization**(自动摘要)，用 **Backfill** 重试失败的日期。
+- Roleplay(角色扮演)：打开 **Chat settings → Summaries**(聊天设置 → 摘要)，确认已经设好连接，然后用 **为较早的消息生成摘要** 给较早的聊天补齐摘要。
+- Conversation(对话模式)：打开 **Chat settings → Summaries**，用 **Backfill** 重试失败的日期。
 - 如果这个聊天要求智能体写入前先审批，AI 生成的摘要会等你审阅。
-- 一直失败的摘要（例如 API 密钥有误）会稍后重试。修好账号，然后用 **Backfill**。
+- 一直失败的摘要（例如 API 密钥有误）会稍后重试。修好连接，然后用 **Backfill**。
 
 ## 可下载智能体的问题
 
@@ -328,10 +328,10 @@ pnpm backgroundremover:install
 分镜会把完成的叙述变成关键帧图像和可选的短片。见 [Storyboard 智能体指南](game/storyboard.md)和 [Game Mode：入门](game/getting-started.md)。
 
 - 从 **Library → Agents** 安装 **Storyboard**(分镜)，然后为这个聊天开启 **Enable agents**(启用智能体) 和 **Enable storyboards**(启用分镜)。
-- 关键帧需要图像账号。短片还需要视频账号。
+- 关键帧需要图像连接。短片还需要视频连接。
 - Game Mode(游戏模式) 自动分镜：打开 **Chat settings → Agents → Storyboards**(聊天设置 → 智能体 → 分镜)，确认 **Automatic storyboard illustrations**(自动分镜插图) 已开启。要短片的话，开启 **Automatic storyboard animations**(自动分镜动画)。
 - 手动场景视频：打开 **Chat settings → Gallery**(聊天设置 → 图库)，生成或上传一张图像，然后使用 **Video**(视频) 或 **Animate**。去 **Videos**(视频) 选项卡查看。
-- Roleplay：把 **Storyboard** 智能体加进聊天。选择 **Still images** 或 **Animations**，设置 **Messages per episode**，再选好图像账号。**Manual only** 需要从 **Chat settings** 的 **Gallery** 区域里点击 **Create storyboard**(创建分镜) 来运行。
+- Roleplay：把 **Storyboard** 智能体加进聊天。选择 **Still images** 或 **Animations**，设置 **Messages per episode**，再选好图像连接。**Manual only** 需要从 **Chat settings** 的 **Gallery** 区域里点击 **Create storyboard**(创建分镜) 来运行。
 - 如果自定义提示词在所有角色合并处理时效果更好，关掉 **Use NovelAI character prompts**。
 - 服务太慢可能会超时。在 `.env` 里调大 `IMAGE_GEN_TIMEOUT_MS` 或 `VIDEO_GEN_TIMEOUT_MS`，然后重启 Marinara。
 - 如果看到 `Outbound response exceeded 31457280 bytes`，说明图像服务的响应超过了 Marinara 将响应读入内存时默认的 30 MiB 上限。ComfyUI 把工作流或参考图嵌入文件时，可能达到这个上限。在 ComfyUI 里关闭元数据，或者在 `.env` 里调大 `IMAGE_GEN_MAX_RESPONSE_BYTES` 并重启 Marinara。原生 Gemini API 以流式方式传输的 4K 图片另有上限，见[超时与图像响应限制](CONFIGURATION.md#timeouts)。
@@ -349,7 +349,7 @@ pnpm backgroundremover:install
 ## 语音、通话和 TTS
 
 - **通话中角色不出声。** 语音合成还没设置好。打开 **Connections → Text to Speech**(连接 → 语音合成)，开启它，选择来源，填入密钥，选一个声音，然后保存。没有声音的角色只会以文字显示。
-- **语音播放停下并提示“No audio after N s”。** 你的语音服务器比 Marinara 等待的时间更慢，笔记本上的本地服务器经常这样。`N` 是你当前的超时时间。在 **Connections → Text to Speech** 里，或者在消息中点名的音频账号里，调高 **Request timeout (seconds)**(请求超时，单位为秒)。见[请求超时](media/tts-setup.md#request-timeout)。
+- **语音播放停下并提示“No audio after N s”。** 你的语音服务器比 Marinara 等待的时间更慢，笔记本上的本地服务器经常这样。`N` 是你当前的超时时间。在 **Connections → Text to Speech** 里，或者在消息中点名的音频连接里，调高 **Request timeout (seconds)**(请求超时，单位为秒)。见[请求超时](media/tts-setup.md#request-timeout)。
 - **麦克风不工作。** 从 **Library → Agents** 安装 **Calls**(通话)。然后打开 **Connections → Speech to text**(连接 → 语音识别)，在 **On this device**(在你的电脑上) 下找到 **Local speech model**(本地语音模型)，选一个 Whisper 模型，然后点击 **Download Whisper**(下载 Whisper)。Firefox 需要这一步，因为它没有浏览器语音识别。卸载 Calls 会删掉它的 Whisper 模型。你也可以使用自己的服务器：见[使用你自己的语音识别服务器](conversation/calls.md#use-your-own-speech-to-text-server)。
 - **Local Whisper is disabled in Lite mode.** 精简版镜像跑不了本地语音模型。改用完整安装。
 

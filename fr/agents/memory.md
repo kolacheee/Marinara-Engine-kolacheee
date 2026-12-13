@@ -9,8 +9,8 @@ Commence par **Memory Recall**. Il fonctionne sans configuration supplémentaire
 | Fonction | Ce qu'elle fait | Disponible en |
 | --- | --- | --- |
 | **Memory Recall** | Recherche, dans les anciens messages qui ne tiennent plus dans le prompt, les passages liés à ce que tu viens de dire et les ajoute. | Tous les modes |
-| **Chat Summary** | Remplace les anciens messages par de courts récapitulatifs. | Roleplay |
-| **Résumé automatique** | Résume chaque journée, puis chaque semaine. Toujours actif. | Conversation |
+| **Summaries** (Roleplay) | Remplace les anciens messages par de courts récapitulatifs. | Roleplay |
+| **Summaries** (Conversation) | Résume chaque journée, puis chaque semaine. Toujours actif. | Conversation |
 | **Advanced Memory Recall** | Gère ensemble l'historique actuel, les résumés de scènes et les extraits rappelés. Facultatif, et utilisé à la place de Memory Recall. | Roleplay et Game Mode |
 
 Memory Recall et les résumés font des choses différentes et peuvent fonctionner ensemble. Memory Recall et Advanced Memory Recall ne peuvent pas fonctionner ensemble : ils forment donc un seul choix dans **Réglages du chat → Memory Recall**, où **Mémoire** propose **Désactivée**, **Simple** ou **Avancée**.
@@ -39,19 +39,19 @@ Si ça n'a pas marché : Memory Recall a besoin d'une source d'embeddings (secti
 
 Memory Recall a besoin d'un modèle qui fabrique les empreintes. Si tu ne définis rien, Marinara utilise la **Recherche propre à Marinara** (voir plus bas), la solution simple pour la plupart des gens. Pour utiliser plutôt un service, règle-le sur un compte, pas dans les réglages du chat.
 
-Avant de commencer : il te faut un compte qui propose des embeddings. Voir [Se connecter à un fournisseur d'IA](../connections/connecting-to-a-provider.md).
+Avant de commencer : il te faut une connexion qui propose des embeddings. Voir [Se connecter à un fournisseur d'IA](../connections/connecting-to-a-provider.md).
 
 1. Ouvre **Connexions** et clique sur le modèle pour ouvrir **Modifier le modèle**.
 2. Clique sur **Plus** et repère **Recherche sémantique (embeddings)**.
 3. Saisis un nom de modèle d'embeddings, par exemple `text-embedding-3-small`.
 4. Facultatif : renseigne **Embedding endpoint URL** (URL du point d'accès des embeddings) pour changer l'adresse.
-5. Facultatif : utilise le menu **Embedding provider** (fournisseur d'embeddings) pour emprunter la clé et l'adresse d'un autre compte. **Same as this provider** (comme ce fournisseur) garde celles de ce compte.
+5. Facultatif : utilise le menu **Embedding provider** (fournisseur d'embeddings) pour emprunter la clé et l'adresse d'une autre connexion. **Same as this provider** (comme ce fournisseur) garde celles de cette connexion.
 
-Certains services ne proposent pas d'embeddings. Marinara te demande alors de choisir un compte d'embeddings dédié, par exemple un compte compatible OpenAI, Google ou le modèle intégré.
+Certains services ne proposent pas d'embeddings. Marinara te demande alors de choisir une connexion d'embeddings dédiée, par exemple une connexion compatible OpenAI, Google ou le modèle intégré.
 
-Pour utiliser une même source partout, choisis-la pour la tâche **Embeddings** sur la page **Tâches** de **Connexions** (**Tâches ›** sous **Modèle principal**). Les comptes qui n'ont pas de modèle d'embeddings propre l'utilisent. Le réglage propre à un compte garde la priorité.
+Pour utiliser une même source partout, choisis-la pour la tâche **Embeddings** sur la page **Tâches** de **Connexions** (**Tâches ›** sous **Modèle principal**). Les connexions qui n'ont pas de modèle d'embeddings propre l'utilisent. Le réglage propre à une connexion garde la priorité.
 
-Sans compte d'embeddings ni valeur par défaut **Embeddings**, Marinara se rabat sur la **Recherche propre à Marinara** : un petit modèle qu'il télécharge une seule fois, au premier besoin, et fait tourner sur ton ordinateur, sans clé API (un code secret, un peu comme un mot de passe). Il ne fonctionne pas sur les builds Lite ni sur Android. Pour de meilleurs résultats, surtout dans d'autres langues que l'anglais, télécharge le modèle d'embeddings intégré dans **Bibliothèque → Connexions → Sur cet appareil → Embeddings**. Il utilise le programme installé par le téléchargement de [Sidecar](../connections/local-model.md).
+Sans connexion d'embeddings ni valeur par défaut **Embeddings**, Marinara se rabat sur la **Recherche propre à Marinara** : un petit modèle qu'il télécharge une seule fois, au premier besoin, et fait tourner sur ton ordinateur, sans clé API (un code secret, un peu comme un mot de passe). Il ne fonctionne pas sur les builds Lite ni sur Android. Pour de meilleurs résultats, surtout dans d'autres langues que l'anglais, télécharge le modèle d'embeddings intégré dans **Bibliothèque → Connexions → Sur cet appareil → Embeddings**. Il utilise le programme installé par le téléchargement de [Sidecar](../connections/local-model.md).
 
 Ce même réglage alimente aussi la recherche sémantique des lorebooks : tu le configures donc une seule fois pour les deux.
 
@@ -98,11 +98,11 @@ L'aperçu en direct de [Voir le prompt](../chats/peek-prompt.md) n'exécute pas 
 - Après un changement de modèle d'embeddings, les anciens blocs ne correspondent plus. Reconstruis-les.
 - Supprimer les messages d'un chat supprime aussi ses blocs.
 
-## Chat Summary (Roleplay)
+## Résumés en Roleplay
 
-Chat Summary compresse les anciens messages en courts récapitulatifs appelés entrées de résumé. Chaque entrée peut être écrite par l'IA ou par toi, et chacune peut être activée ou désactivée. Cette fonction est réservée aux chats Roleplay.
+En Roleplay, la section **Summaries** (résumés) compresse les anciens messages en courts récapitulatifs appelés entrées de résumé. Chaque entrée peut être écrite par l'IA ou par toi, et chacune peut être activée ou désactivée.
 
-Ouvre **Réglages du chat** et déplie **Chat Summary**, sous **Lorebooks**. Sur un ordinateur, tu peux l'ouvrir dans sa propre fenêtre. Voir [Vue d'ensemble des Chat Settings](../chats/chat-settings.md#popping-a-section-out-into-its-own-window).
+Ouvre **Réglages du chat** et déplie **Summaries**, sous **Lorebooks**. Sur un ordinateur, tu peux l'ouvrir dans sa propre fenêtre. Voir [Vue d'ensemble des Chat Settings](../chats/chat-settings.md#popping-a-section-out-into-its-own-window).
 
 ### Créer une entrée de résumé
 
@@ -128,7 +128,7 @@ Le panneau **Automatic Summaries** (résumés automatiques) maintient les résum
 ### Prompt, fournisseur et taille de sortie des résumés
 
 - **Summary Prompt** (prompt de résumé) : clique sur **Edit** pour changer les instructions que l'IA suit. Clique sur **Templates** (modèles) pour gérer les prompts enregistrés avec **New template** (nouveau modèle), **Duplicate** (dupliquer), **Edit** et **Delete**. Les modèles sont globaux : en choisir un dans un chat Roleplay change le prompt de tous les chats Roleplay.
-- **Summary Provider** (fournisseur de résumés) : le compte qui rédige les résumés. Il utilise d'abord ton compte d'agent par défaut, puis celui du chat.
+- **Summary Provider** (fournisseur de résumés) : la connexion qui rédige les résumés. Elle utilise d'abord ta connexion d'agent par défaut, puis celle du chat.
 - **Maximum output size** (taille de sortie maximale) : la longueur maximale d'un résumé. La valeur par défaut est 4096 tokens. La plage va de 1 à 32768.
 
 ### Options d'affichage
@@ -137,7 +137,7 @@ Le panneau **Automatic Summaries** (résumés automatiques) maintient les résum
 - **Recent message tail** (derniers messages conservés) : garde ce nombre de messages parmi les plus récents visibles, même quand le masquage est actif. La valeur par défaut est 10. Tout nombre entier à partir de 0 fonctionne. Avec 0, tout le lot résumé est masqué. Plus la valeur est élevée, plus les prompts sont longs et coûteux.
 - **Collapse hidden messages** (replier les messages masqués) : change l'apparence des messages masqués dans la transcription.
 
-Le nombre de derniers messages conservés limite les messages résumés. Un message résumé plus ancien que ces derniers messages est exclu du prompt tout de suite, avant même que le prochain résumé ne le masque. Un message plus ancien qui n'est encore couvert par aucun résumé est toujours envoyé, car l'exclure reviendrait à le perdre. Quand il y a de tels messages, Chat Summary en affiche le nombre sous **Recent message tail**. Clique sur **Résumer les anciens messages** pour les résumer.
+Le nombre de derniers messages conservés limite les messages résumés. Un message résumé plus ancien que ces derniers messages est exclu du prompt tout de suite, avant même que le prochain résumé ne le masque. Un message plus ancien qui n'est encore couvert par aucun résumé est toujours envoyé, car l'exclure reviendrait à le perdre. Quand il y a de tels messages, Summaries en affiche le nombre sous **Recent message tail**. Clique sur **Résumer les anciens messages** pour les résumer.
 
 ### Supprimer des messages
 
@@ -153,14 +153,14 @@ Les messages restants qu'une entrée supprimée masquait sont de nouveau affich�
 
 Dans un chat de groupe fusionné, une seule réponse parle pour tous les personnages. Une partie d'une entrée rédigée pour certains personnages, comme `{{#if char == "Kaito"}}…{{/if}}`, est conservée pour chaque personnage qu'elle concerne et indique qui la connaît, par exemple "known only to Kaito". Les parties que seul le **Narrator** (narrateur) d'Advanced Memory reçoit restent exclues. Dans les chats de groupe où les personnages répondent l'un après l'autre et dans les chats à un seul personnage, chaque personnage lit les entrées comme avant, et le Narrator lit toutes les parties.
 
-## Résumé automatique (Conversation)
+## Résumés en Conversation
 
 Les chats Conversation résument chaque journée du calendrier, puis regroupent les semaines terminées en un résumé de semaine. Le prompt ne contient ensuite que les résumés de semaine, les résumés de jour de la semaine en cours et les messages du jour. Ce traitement tourne tout seul et ne peut pas être désactivé.
 
 ### Modifier les résumés
 
 1. Ouvre un chat Conversation et clique sur **Réglages du chat**.
-2. Repère **Résumé automatique**.
+2. Repère **Summaries**.
 3. Clique sur **Modifier les résumés**.
 
 La fenêtre liste d'abord les semaines, puis les jours pas encore rattachés à une semaine. Déplie une entrée pour modifier son texte **Summary** (résumé) et ses lignes **Key Details** (détails clés).
@@ -194,7 +194,7 @@ Pour un chat qui a déjà un historique, clique d'abord sur **Prepare existing h
 | --- | --- | --- |
 | **Maximum allowed context before compression (tokens)** | 65 000 | Quand le prompt sortant atteint cette taille, le contexte le plus ancien est coupé et résumé pour le rappel. |
 | **Summary and recall budget (tokens)** | 6 500 | La part du contexte consacrée aux souvenirs. Au moins 10% du maximum est recommandé. |
-| **Helper model** | Compte des agents, puis compte du chat | Prend les décisions de scène, rédige les résumés et gère la continuité. |
+| **Helper model** | Connexion des agents, puis connexion du chat | Prend les décisions de scène, rédige les résumés et gère la continuité. |
 | **Maximum recalled scenes** (maximum de scènes rappelées) | 3 | Plafond du nombre de scènes rappelées par réponse. 0 désactive le rappel facultatif des scènes. |
 | **Moving context** (contexte mobile) | 3 à 5 messages | Messages de chaque extrait rappelé. 0 pour les deux donne des résumés sans extraits. |
 | **Standalone scene check interval (messages)** (intervalle de vérification de scène autonome, en messages) | 5 | Nombre de nouveaux messages entre deux vérifications de scène. |
@@ -204,7 +204,7 @@ Pour un chat qui a déjà un historique, clique d'abord sur **Prepare existing h
 
 La valeur par défaut du budget est 10% du maximum par défaut. Modifier le maximum ensuite ne la change pas. Le plafond couvre tout le prompt sortant estimé : instructions, messages, contexte rappelé, outils et pièces jointes. Les tokens de réponse et la marge de sécurité sont comptés à part. C'est une estimation, pas un décompte exact du tokenizer ni une limite de facturation.
 
-Tous les appels de résumé de la mémoire utilisent **Chat Summary → Maximum output size**, avec au moins 8 196 tokens de sortie pour laisser de la place au raisonnement.
+Tous les appels de résumé de la mémoire utilisent **Summaries → Maximum output size** (Roleplay), avec au moins 8 196 tokens de sortie pour laisser de la place au raisonnement.
 
 ### Préparer l'historique existant
 
@@ -255,13 +255,13 @@ Advanced Memory retrouve les changements de scène dans ces messages et résume 
 Un modèle de décision est un petit modèle qui répond à des questions par oui ou par non. Cette option est désactivée par défaut et enregistrée pour chaque chat Roleplay.
 
 1. Active **Use Decision model** dans Advanced Memory.
-2. Choisis un modèle dans **Memory Decision connection** (connexion de décision pour la mémoire). Sous **Built-in model** (modèle intégré), la liste propose les mêmes modèles que le **Decision model** (modèle de décision) global. Un modèle qui ne peut pas encore répondre est grisé et indique pourquoi, et un modèle arrêté démarre quand il est sollicité. Sous **Connections**, elle affiche tes comptes de décision enregistrés. Voir [Modèles de décision](../connections/decision-models.md).
+2. Choisis un modèle dans **Memory Decision connection** (connexion de décision pour la mémoire). Sous **Built-in model** (modèle intégré), la liste propose les mêmes modèles que le **Decision model** (modèle de décision) global. Un modèle qui ne peut pas encore répondre est grisé et indique pourquoi, et un modèle arrêté démarre quand il est sollicité. Sous **Connections**, elle affiche tes connexions de décision enregistrées. Voir [Modèles de décision](../connections/decision-models.md).
 
 Ce choix est distinct du réglage global de décision par défaut.
 
 Le modèle identifie les limites de scène pendant la préparation de l'historique et la vérification des scènes en cours. Avant une nouvelle réponse, il choisit les souvenirs en deux passes. Voir [Fonctionnement du rappel par décision](#how-decision-recall-works) pour les détails.
 
-Les comptes de services hébergés reçoivent le texte récent de la conversation et les récapitulatifs ou messages présélectionnés à évaluer, et peuvent facturer plusieurs requêtes pour une réponse. Le rappel filtre les accès des personnages avant d'envoyer les candidats.
+Les connexions de services hébergés reçoivent le texte récent de la conversation et les récapitulatifs ou messages présélectionnés à évaluer, et peuvent facturer plusieurs requêtes pour une réponse. Le rappel filtre les accès des personnages avant d'envoyer les candidats.
 
 ### Décider qui voit les nouveaux messages
 
@@ -336,7 +336,7 @@ Les chats Game Mode activent Advanced Memory Recall de la même façon : règle 
 | Rien ne semble lié | Le rappel n'ajoute que les souvenirs étroitement liés. Ne rien ajouter est normal. |
 | Memory Recall n'ajoute rien tant que le chat est court | C'est normal. Le rappel n'ajoute que les messages qui ne tiennent plus dans la fenêtre de contexte. Voir [Ce que Memory Recall ajoute](#what-memory-recall-adds). |
 | Le rappel s'est dégradé après un changement de modèle d'embeddings | Utilise l'icône de reconstruction dans **Memories for This Chat**. |
-| Les résumés ne se génèrent pas | Le chat a besoin d'un compte texte qui fonctionne. Chat Summary utilise **Summary Provider**. Si aucun ne fonctionne, la génération est ignorée. |
+| Les résumés ne se génèrent pas | Le chat a besoin d'une connexion texte qui fonctionne. **Summaries** en Roleplay utilise **Summary Provider**. Si aucune ne fonctionne, la génération est ignorée. |
 | Les résumés de l'IA n'apparaissent jamais | **Examiner les sorties des agents** attend peut-être ton approbation. |
 | Un résumé est bloqué | Les résumés qui échouent sont réessayés après un délai. Lance **Résumer les anciens messages** (Roleplay) ou **Backfill** (Conversation). |
 | Une scène est marquée **Check who was there** | Appuie sur **Fix**, ou ouvre-la dans **Access memories for this chat** et utilise **Edit character access** (modifier l'accès des personnages). |
@@ -403,7 +403,7 @@ Pour exclure une scène du rappel, désactive son enregistrement de mémoire. Le
 - Quand une requête échoue, dépasse le délai ou est trop volumineuse, seuls ces souvenirs reviennent au rappel habituel, après les scènes choisies par le modèle, et le reçu le signale. Une connexion manquante ou une passe sans réponse fait revenir entièrement au classement de la présélection et à la recherche textuelle. Les décisions de scène indisponibles reviennent au vérificateur de scène standard.
 - Les embeddings sont aussi créés dans ce mode. Une scène qui vient d'être résumée les reçoit tout de suite. Les scènes plus anciennes et celles créées avec un autre modèle d'embeddings les reçoivent après les réponses, quelques-unes à la fois. **Reindex** les crée toutes d'un coup.
 - **Peek Prompt → Decision diagnostics → Advanced Memory activity** (Peek Prompt → diagnostic des décisions → activité d'Advanced Memory) affiche les résultats enregistrés du dernier rappel et de la dernière vérification de scène : modèle, durée, scores, souvenirs ou débuts de scène sélectionnés, état du repli et raison pour laquelle une scène n'a pas d'extrait. Il conserve jusqu'à 128 résultats. Ils décrivent une activité passée, pas des prévisions. L'ouvrir ne relance pas les décisions. Les swipes compatibles réutilisent les sélections enregistrées. Une continuation choisit de nouveau ses souvenirs.
-- Les comptes de décision hébergés reçoivent des lots limités par leur budget de contexte. Les modèles Open-Jev gérés utilisent leur temps mesuré par question, et un compte de décision répond ensemble aux questions d'une même requête : il compte donc chaque requête une seule fois.
+- Les connexions de décision hébergées reçoivent des lots limités par leur budget de contexte. Les modèles Open-Jev gérés utilisent leur temps mesuré par question, et une connexion de décision répond ensemble aux questions d'une même requête : elle compte donc chaque requête une seule fois.
 
 ### Placement dans un preset
 

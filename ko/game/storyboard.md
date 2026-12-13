@@ -11,7 +11,7 @@ Storyboard 패키지는 계획용 프롬프트와 기본값, 채팅별 설정 �
 
 ## 에이전트 설치
 
-1. **Library → Agents**(라이브러리 → 에이전트)를 열고 **Available**(사용 가능)을 클릭하세요.
+1. **Library → Agents**(라이브러리 → 에이전트)를 열고 **All**(전체)을 클릭하세요.
 2. **Storyboard**를 찾고 **Get**(받기)을 클릭하세요.
 3. Game 채팅이나 Roleplay 채팅을 연 다음 **Chat settings → Agents**(채팅 설정 → 에이전트)를 여세요.
 4. **Enable agents**(에이전트 활성화)를 켠 다음, Storyboard 카드에서 **Enable storyboards**(스토리보드 활성화)를 켜세요.
@@ -26,7 +26,7 @@ Game Mode 스토리보드는 완료된 GM 서술 턴 정확히 하나를 이야�
 
 ### Game 스토리보드 만들기
 
-**시작하기 전에:** 게임에 이미지 계정이 있어야 합니다(Game 자체의 계정이나 전역 Storyboard 설정의 계정). [이미지 생성 제공자](../media/image-providers.md)를 참고하세요.
+**시작하기 전에:** 게임에 이미지 연결이 있어야 합니다(Game 자체의 연결이나 전역 Storyboard 설정의 연결). [이미지 생성 제공자](../media/image-providers.md)를 참고하세요.
 
 1. Storyboard를 설치하고 Game Mode 채팅을 여세요.
 2. **Chat settings → Agents**를 열고 **Enable agents**를 켠 다음 **Enable storyboards**를 켜세요.
@@ -66,7 +66,7 @@ Generation 설정에서 **Expose media prompts before sending**(전송 전에 �
 | **Storyboard illustration prompt**(스토리보드 일러스트 프롬프트) | Game Scene Illustration | 계획한 프레임을 이미지 서비스에 맞게 다듬습니다. |
 | **Storyboard video prompt**(스토리보드 동영상 프롬프트) | Cinematic Scene Video | 첫 프레임과 움직임 계획을 동영상 서비스에 맞게 다듬습니다. |
 
-이 패키지에는 NovelAI, 코믹, 만화, 애니메이션, LTX 계열 플래너도 들어 있습니다. 애니메이션 플래너를 고른다고 해서 동영상 생성이 저절로 켜지지는 않습니다. **Automatic storyboard animations**와 동영상 계정이 여전히 필요합니다.
+이 패키지에는 NovelAI, 코믹, 만화, 애니메이션, LTX 계열 플래너도 들어 있습니다. 애니메이션 플래너를 고른다고 해서 동영상 생성이 저절로 켜지지는 않습니다. **Automatic storyboard animations**와 동영상 연결이 여전히 필요합니다.
 
 채팅마다 에이전트 기본값을 재정의할 수 있습니다. Chat settings는 물려받은 값에 **Using agent default**(에이전트 기본값 사용 중) 표시를 붙이고, 값을 재정의하면 되돌리기 컨트롤을 보여 줍니다.
 
@@ -78,9 +78,9 @@ Game Mode는 정지 이미지와 애니메이션에 각각 다른 플래너를 �
 completed GM narration
   -> still or animation planner
   -> Storyboard illustration prompt
-  -> image account
+  -> image connection
   -> optional Storyboard video prompt
-  -> video account
+  -> video connection
 ```
 
 플래너는 이야기 단락을 고르고 순서를 정합니다. 일러스트 프롬프트는 서비스에 맞춰 형식을 다듬는 포맷터일 뿐, 또 하나의 플래너가 아닙니다. 애니메이션을 켜 두면 애니메이션 플래너가 정확한 첫 프레임 설명과 움직임 지시를 만들고, 동영상 프롬프트가 그 움직임 지시를 최종 요청으로 바꿉니다.
@@ -94,7 +94,7 @@ completed GM narration
 
 ### Storyboard Optimized 연출은 에이전트 스위치가 아닙니다
 
-설정 페이지의 **Storyboard Optimized**(스토리보드 최적화) 연출은 GM 서술 프롬프트를 바꿔서 턴에 영상으로 옮기기 좋은 시각적 기준점이 더 뚜렷하게 담기게 합니다. Storyboard를 설치하거나 켜지 않고, 자동 미디어를 켜지도, 이미지 계정과 동영상 계정을 고르지도 않습니다. 에이전트는 **Standard**(표준)에서도, **Storyboard Optimized**에서도 쓸 수 있습니다. 에이전트 설치와 켜기는 따로 하세요.
+설정 페이지의 **Storyboard Optimized**(스토리보드 최적화) 연출은 GM 서술 프롬프트를 바꿔서 턴에 영상으로 옮기기 좋은 시각적 기준점이 더 뚜렷하게 담기게 합니다. Storyboard를 설치하거나 켜지 않고, 자동 미디어를 켜지도, 이미지 연결과 동영상 연결을 고르지도 않습니다. 에이전트는 **Standard**(표준)에서도, **Storyboard Optimized**에서도 쓸 수 있습니다. 에이전트 설치와 켜기는 따로 하세요.
 
 ### Game Mode 설정 조합
 
@@ -107,13 +107,13 @@ completed GM narration
 Game 확인 목록:
 
 - **Illustrator**(일러스트레이터): On(설정 페이지, **More options → Features**(옵션 더 보기 → 기능))
-- 이미지 계정: Google/Nano Banana, **Image style**(이미지 스타일): Default, 설정 단계에서 만들어진 아트 스타일은 그대로 유지
+- 이미지 연결: Google/Nano Banana, **Image style**(이미지 스타일): Default, 설정 단계에서 만들어진 아트 스타일은 그대로 유지
 - **Automatic storyboard illustrations**: On
 - **Automatic storyboard animations**: Off
 - **Keyframes per turn**: 3
-- 동영상 계정: None
+- 동영상 연결: None
 
-이렇게 하면 평범한 정지 스토리보드가 만들어집니다. 저장된 Comic Page 애니메이션 체인은 나중에 동영상 계정을 고르고 **Automatic storyboard animations**를 켰을 때만 적용됩니다.
+이렇게 하면 평범한 정지 스토리보드가 만들어집니다. 저장된 Comic Page 애니메이션 체인은 나중에 동영상 연결을 고르고 **Automatic storyboard animations**를 켰을 때만 적용됩니다.
 
 #### NovelAI 태그 그대로 보내기
 
@@ -139,7 +139,7 @@ Game 확인 목록:
 
 체인: **Illustration Planner** Still Keyframes(정지 이미지만 만들 때의 대체 선택지), **Animation Planner** LTX Simple Image-to-Video, **Storyboard illustration prompt** Storyboard First Frame, **Storyboard video prompt** Narration Passthrough, **Use storyboard template** On.
 
-VRAM이 8 GB인 GPU라면 480p에서 키프레임 1개로 시작하세요. 잘 작동하면 키프레임 3개와 더 큰 크기로 늘려 가세요. ComfyUI 계정, 플레이스홀더, 전체 확인 절차는 [Game Mode의 LTX 2.3 스토리보드](ltx-2-3-storyboards.md)를 참고하세요.
+VRAM이 8 GB인 GPU라면 480p에서 키프레임 1개로 시작하세요. 잘 작동하면 키프레임 3개와 더 큰 크기로 늘려 가세요. ComfyUI 연결, 플레이스홀더, 전체 확인 절차는 [Game Mode의 LTX 2.3 스토리보드](ltx-2-3-storyboards.md)를 참고하세요.
 
 <a id="roleplay-storyboards"></a>
 
@@ -154,7 +154,7 @@ Roleplay 스토리보드는 완료된 메시지 묶음을 하나의 시각 에�
 3. **Automatic mode**(자동 모드)를 고르세요.
    - **Manual only**: 자동 에피소드를 만들지 않습니다. **Create storyboard**를 누를 때만 정지 이미지 에피소드를 만듭니다.
    - **Still images**: 삽화가 들어간 에피소드를 자동으로 만듭니다.
-   - **Animations**: 키프레임 이미지와 프레임별 클립을 자동으로 만듭니다. 동영상 계정이 필요합니다.
+   - **Animations**: 키프레임 이미지와 프레임별 클립을 자동으로 만듭니다. 동영상 연결이 필요합니다.
 4. **Messages per episode**(에피소드당 어시스턴트 메시지 수)와 **Keyframes per episode**(에피소드당 키프레임 수)를 지정하세요.
 5. 어시스턴트 응답을 새로 하나 끝내거나, **Chat settings → Gallery**를 열고 **Create storyboard**를 선택하세요.
 
@@ -189,8 +189,8 @@ Storyboard는 Illustrator와 별개이며, Illustrator를 직접 실행하는 �
 
 | 설정 | 기본값 | 용도 |
 | --- | --- | --- |
-| 에이전트 연결 | 선택해 둔 에이전트 계정 | 모델로 스토리보드를 계획합니다. |
-| **Image model** | **Use the chat image connection**(채팅 이미지 연결 사용) | 키프레임을 모두 만듭니다. 대체 경로 어딘가에 이미지 계정이 있어야 합니다. |
+| 에이전트 연결 | 선택해 둔 에이전트 연결 | 모델로 스토리보드를 계획합니다. |
+| **Image model** | **Use the chat image connection**(채팅 이미지 연결 사용) | 키프레임을 모두 만듭니다. 대체 경로 어딘가에 이미지 연결이 있어야 합니다. |
 | **Video connection**(동영상 연결) | **Use the chat video connection**(채팅 동영상 연결 사용) | 애니메이션을 켜 두면 클립을 만듭니다. |
 | **Automatic generation**(자동 생성) | Still images | 새로 활성화한 채팅의 초기 자동 동작입니다. |
 | **Keyframes per turn** | 3(1에서 200까지) | 순서가 있는 프레임의 목표 개수입니다. |
@@ -200,15 +200,15 @@ Storyboard는 Illustrator와 별개이며, Illustrator를 직접 실행하는 �
 | **Attach card appearance** | On | 이미지 프롬프트에 해당 캐릭터의 외형을 더합니다. **Image tags**(이미지 태그)를 사용 중인 카드나 페르소나는 **Appearance**(모양) 서술문 대신 그 태그를 제공합니다. |
 | **Send avatar references** | On | 이미지 서비스가 참조 이미지를 받으면 해당 캐릭터와 페르소나의 아바타를 보냅니다. |
 | **Use the final image template**(최종 이미지 템플릿 사용) | On | 계획한 프레임을 이미지 서비스에 보내기 전에 형식을 다듬습니다. Game 채팅에서는 **Use storyboard template**입니다. |
-| **Use NovelAI character prompts** | On | 지원되는 공식 NovelAI V4와 V4.5 계정에서만 쓰는 캐릭터별 자체 프롬프트 방식입니다. 다른 서비스는 공용 프롬프트 경로를 씁니다. |
+| **Use NovelAI character prompts** | On | 지원되는 공식 NovelAI V4와 V4.5 연결에서만 쓰는 캐릭터별 자체 프롬프트 방식입니다. 다른 서비스는 공용 프롬프트 경로를 씁니다. |
 
 Game Mode용 라이브러리에는 게임이 정지 이미지를 만드는지 클립을 만드는지에 따라 고르는 계획 경로가 두 가지 있습니다. **Still planner**(정지 플래너)는 기본값이 Still Keyframes이고, **Animation planner**는 기본값이 Comic Page Animation입니다. 플래너 텍스트는 전역 에이전트 설정에서 고칠 수 있고, 각 Game 채팅은 자체 설정에서 그 선택지 중 하나를 고릅니다.
 
 계획이 끝나면 공유 포맷터인 **Default image prompt**(기본 이미지 프롬프트)와 **Default video prompt**(기본 동영상 프롬프트)가 최종 요청을 만듭니다. 기본값은 각각 Game Scene Illustration과 Cinematic Scene Video입니다. 번호가 붙은 각 단계에는 접힌 **Prompt library**가 따로 있습니다. Stage 2는 이미지 포맷터, Stage 3는 이미지를 참고하는 움직임 플래너, Stage 4는 동영상 전달 포맷터용입니다. 이미지 선택지에는 **Storyboard Illustration**과 **Storyboard First Frame**도 있습니다. 동영상 선택지에는 **Anime Game Video**, **Comic Page Video**, **Narration Passthrough**가 있습니다. Game 채팅과 Roleplay 채팅은 서로 다른 포맷터를 고를 수 있습니다.
 
-Stage 3의 **Image-aware shot planning**(이미지 인식 샷 기획)은 동영상 계정의 **Video prompting instructions**(동영상 프롬프트 지시문)도 따릅니다. 계정 편집기의 이 필드에 카메라 표현, 프롬프트 길이, 소리 신호처럼 동영상 모델이 기대하는 내용을 적으세요.
+Stage 3의 **Image-aware shot planning**(이미지 인식 샷 기획)은 동영상 연결의 **Video prompting instructions**(동영상 프롬프트 지시문)도 따릅니다. 연결 편집기의 이 필드에 카메라 표현, 프롬프트 길이, 소리 신호처럼 동영상 모델이 기대하는 내용을 적으세요.
 
-계정을 고르는 방식은 모드마다 조금 다릅니다. Roleplay에는 채팅별 프롬프트, 이미지, 동영상 선택 항목이 있으며, **Use global default**를 고르면 Storyboard 설정을 물려받습니다. Game Mode는 게임 전용 계획 계정, 이미지 계정, 동영상 계정이 지정돼 있으면 그것을 쓰고, 없으면 에이전트 기본값으로 넘어갑니다. 정지 이미지에는 이미지 계정이 필요합니다. 애니메이션에는 성공한 키프레임 이미지와 동영상 계정이 필요합니다.
+연결을 고르는 방식은 모드마다 조금 다릅니다. Roleplay에는 채팅별 프롬프트, 이미지, 동영상 선택 항목이 있으며, **Use global default**를 고르면 Storyboard 설정을 물려받습니다. Game Mode는 게임 전용 계획 연결, 이미지 연결, 동영상 연결이 지정돼 있으면 그것을 쓰고, 없으면 에이전트 기본값으로 넘어갑니다. 정지 이미지에는 이미지 연결이 필요합니다. 애니메이션에는 성공한 키프레임 이미지와 동영상 연결이 필요합니다.
 
 ## 이미지 프롬프트와 캐릭터 일관성
 
@@ -238,7 +238,7 @@ Stage 3의 **Image-aware shot planning**(이미지 인식 샷 기획)은 동영�
 ### Create storyboard는 보이는데 생성이 실패할 때
 
 - 그 채팅에서 **Enable agents**와 **Enable storyboards**를 켜세요.
-- Roleplay Storyboard 카드, Game 설정, 전역 Storyboard 설정 중 한 곳에서 쓸 수 있는 이미지 생성 계정을 고르세요.
+- Roleplay Storyboard 카드, Game 설정, 전역 Storyboard 설정 중 한 곳에서 쓸 수 있는 이미지 생성 연결을 고르세요.
 - 어시스턴트나 GM의 응답이 끝날 때까지 기다린 다음 다시 시도하세요.
 
 ### Roleplay에서 자동 에피소드가 만들어지지 않을 때
@@ -251,7 +251,7 @@ Stage 3의 **Image-aware shot planning**(이미지 인식 샷 기획)은 동영�
 ### 이미지는 나오는데 동영상이 없을 때
 
 - Roleplay에서는 **Animations**를 고르세요. Game Mode에서는 **Automatic storyboard animations**를 켜세요.
-- 이미지-투-비디오 입력을 지원하는 Video Generation(동영상 생성) 계정을 고르세요.
+- 이미지-투-비디오 입력을 지원하는 Video Generation(동영상 생성) 연결을 고르세요.
 - Gallery의 **Videos** 탭을 확인하세요. 클립은 키프레임 이미지보다 늦게 완성될 수 있습니다.
 - 모델 호출이 실패해 계획이 대체 경로로 넘어갔다면, Marinara가 대체 이미지는 남기고 그 실행의 동영상은 건너뛸 수 있습니다.
 

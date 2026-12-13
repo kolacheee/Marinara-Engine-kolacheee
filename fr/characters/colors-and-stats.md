@@ -70,8 +70,19 @@ Dans la nouvelle disposition, les champs de réserves, d'attributs et de tracker
 
 L'onglet **Stats** d'un persona contient deux blocs distincts, chacun avec son propre interrupteur.
 
-- Les **Persona Status Bars** (barres d'état du persona), activées avec **Enable Persona Stats** (activer les caractéristiques du persona), suivent les besoins physiques et mentaux. Les barres de départ sont Satiety, Energy, Hygiene et Mood, chacune à 100 sur 100. Sous **Status Bars** (barres d'état), chaque barre a un nom, une valeur actuelle, un maximum et une couleur. Clique sur **Add** pour en créer une et sur le X pour en supprimer une.
+- Les **Persona Status Bars** (barres d'état du persona), activées avec **Enable Persona Stats** (activer les caractéristiques du persona), suivent les besoins physiques et mentaux. Les barres de départ sont Satiety, Energy, Hygiene et Mood, chacune à 100 sur 100. Sous **Status Bars** (barres d'état), chaque barre a une couleur, une icône, un nom et un maximum. Clique sur **Add** pour en créer une et sur le X pour en supprimer une.
 - **Enable Roleplay Stats** (Activer les Caractéristiques de Roleplay) fonctionne comme sur une fiche de personnage. Il donne à ton persona des **Pools** (au départ HP et MP à 100 sur 100) et des **Attributes** (au départ STR, DEX, CON, INT, WIS et CHA à 10).
+
+#### Copier ou coller les barres d'état en JSON
+
+JSON est un format de données en texte simple. Il te permet de copier tout un ensemble de barres d'état vers un autre persona, ou de coller un ensemble provenant d'un guide.
+
+1. Dans l'onglet **Statistiques** du persona, active **Activer Persona Stats**.
+2. À côté de **Barres de statut**, clique sur **JSON**. Les barres s'affichent sous forme de liste, chacune avec `name`, `value`, `max` et `color`. `value` est la valeur de départ de la barre dans un nouveau chat.
+3. Copie le texte, ou remplace-le par la liste souhaitée.
+4. Clique sur **Enregistrer** dans l'en-tête.
+
+Si le texte n'est pas du JSON valide, ou s'il manque l'une de ces valeurs à une barre ou que son `max` est inférieur à 1, une erreur s'affiche au-dessus de la zone et les barres restent telles quelles jusqu'à ta correction. Pour revoir les barres sous forme de lignes, clique sur **Fields** (champs).
 
 ### Choix MRPG sur une fiche
 
@@ -127,6 +138,7 @@ L'onglet **Stats** définit l'état de départ du chat. Les agents ne mettent à
 | --- | --- |
 | Les **Pools** des personnages, comme les HP | L'agent **Character Tracker**, selon les combats, les soins et les événements de l'histoire. Il ne suit pas le persona du joueur. |
 | **Persona Status Bars** | L'agent **Persona Stats**, après chaque message. |
+| Les **Réserves** du persona, comme les HP | L'agent **Persona Stats**, quand **RPG pools** (réserves RPG) est activé sous **Persona fields** (champs du persona). Chaque chat part des valeurs définies ici. |
 | Les **Roleplay Stats** (Caractéristiques de Roleplay), comme STR et DEX | Aucun agent. Elles sont envoyées avec la fiche pour le combat et le Game Mode, ainsi que pour les jets facultatifs en Roleplay ou en Game Mode. |
 
 Si tu n'actives pas l'agent correspondant, les valeurs gérées par les trackers restent aux valeurs par défaut que tu as définies. À lui seul, l'onglet **Stats** ne met rien à jour en cours de partie. Pour activer ces agents, voir [Référence des agents téléchargeables](../agents/built-in-agents.md).

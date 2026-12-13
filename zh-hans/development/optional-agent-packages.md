@@ -273,7 +273,7 @@ Capability API 1.16 允许 Experience 包声明一份简短且封闭的具名 Ga
 
 包声明的模型命令只会在包已声明 `chat-write`、完成安装且准备就绪时运行。该权限也控制通过包持久化 API 执行的写入，包括消息、聊天元数据、roleplay 事件和空间快照。`chat-read` 控制聊天、消息、游戏状态和空间快照的读取。持久化事务和聊天锁内部也会执行相同检查；写入权限不会隐式授予读取权限。引擎自身的持久化调用仍受信任。
 
-安装后，Agent Organizer(智能体管理器) 详情页会显示已安装版本声明的权限。如果目录中的版本请求了不同权限，页面会将它们分开显示。安装或更新代码仍需获得现有的批准，且批准与确切的版本和校验和绑定；模型命令不会在每个回合另行请求批准。
+安装后，Agents(智能体) 页面中的详情视图会显示已安装版本声明的权限。如果目录中的版本请求了不同权限，页面会将它们分开显示。安装或更新代码仍需获得现有的批准，且批准与确切的版本和校验和绑定；模型命令不会在每个回合另行请求批准。
 
 这些是 API 检查，并不是 JavaScript 沙箱。网络、存储和 UI 权限只是访问声明。包的浏览器端和服务器端代码仍是受信任代码，可以访问宿主环境；请只安装你信任的包。系统检查的是就绪状态，而不是能否提供文件，因此更新后若包处于 `restart-required` 状态，其命令会停止解析，直到引擎重启。
 
@@ -391,7 +391,7 @@ Engine 战斗自行决定普通敌人的行为。GM 方的每个非首领敌人�
 
 官方目录是一份带版本号、经过结构校验的 JSON 文档，通过 HTTPS 获取。每个发布条目都包含不可变的产物 URL、SHA-256 摘要、字节大小、引擎兼容性、权限，以及该包的运行时是否需要重启。 规则集条目还可以列出 `locales`，即按语言列出的语言包（Capability API 1.811），每个语言包都有自己的 URL、SHA-256 摘要和字节大小，以及翻译后的商店卡片名称和描述。Engine 在安装规则集后只获取当前语言的语言包，并在语言更改时再次获取（`POST /api/capability-packages/rulesets/language`，由页面在打开时及每次语言更改时发送），将其与已安装的版本保存在一起，并移除其他语言包；见[编写规则集](../extending/writing-rulesets.md)。
 
-更新需要用户同意：除了为升级上来的安装保留原有内置功能的一次性迁移（见[兼容性迁移](#compatibility-migration)）之外，启动时绝不会下载或安装任何包。`GET /api/capability-packages/updates/pending` 会列出每个已安装、目录版本更新且与当前 Engine 和能力 API 兼容的官方包，用户已经拒绝过的版本不在其中。客户端会在一个 **Agent updates available**(有智能体更新可用) 提示里一并显示它们。提示窗口会通过常规安装流程逐个安装选中的更新，并固定为所提供的版本和产物 SHA-256。用户未勾选的更新会像选择 **Not now**(暂不更新) 一样被拒绝。**Not now** 会把被拒绝的版本记录到 `DATA_DIR/capability-packages/update-decisions-v1.json`(`POST /api/capability-packages/updates/decline`)，这样该版本不会再被提供，更新的版本则仍会提供。无论哪种情况，**Agent Organizer(智能体管理器)** 里的 **Update**(更新) 都一直可用。失败按包隔离，互不影响。目录离线或校验失败时，已有的文件和注册表状态照常可用；服务器运行时就绪失败则走回退到上一版本的路径。
+更新需要用户同意：除了为升级上来的安装保留原有内置功能的一次性迁移（见[兼容性迁移](#compatibility-migration)）之外，启动时绝不会下载或安装任何包。`GET /api/capability-packages/updates/pending` 会列出每个已安装、目录版本更新且与当前 Engine 和能力 API 兼容的官方包，用户已经拒绝过的版本不在其中。客户端会在一个 **Agent updates available**(有智能体更新可用) 提示里一并显示它们。提示窗口会通过常规安装流程逐个安装选中的更新，并固定为所提供的版本和产物 SHA-256。用户未勾选的更新会像选择 **Not now**(暂不更新) 一样被拒绝。**Not now** 会把被拒绝的版本记录到 `DATA_DIR/capability-packages/update-decisions-v1.json`(`POST /api/capability-packages/updates/decline`)，这样该版本不会再被提供，更新的版本则仍会提供。无论哪种情况，**Agents**(智能体) 页面里的 **Update**(更新) 都一直可用。失败按包隔离，互不影响。目录离线或校验失败时，已有的文件和注册表状态照常可用；服务器运行时就绪失败则走回退到上一版本的路径。
 
 发行说明以 `notes.json` 的形式发布在它所描述的 `catalog.json` 旁边，绝不放进目录条目或清单：旧版 Engine 会丢弃带有未知键的目录条目。每个待处理的更新都带有 `releaseNotes`，内容是已安装版本之后、直到所提供版本为止每个版本的说明，最新的在前；只要其中任何一条被标记为用户会注意到的变化，`releaseHighlight` 就为 true。说明是纯文本，绝不会按 Markdown 或 HTML 渲染。
 
@@ -455,7 +455,7 @@ Engine 通过 `GET /api/capability-packages/:id/documentation?guide=overview` �
 
 ## 目录界面
 
-Agents(智能体) 面板里有一个 `Agent Organizer`(智能体管理器) 控件，与 Characters 和 Personas 面板里打开 Card Browser 的 `Download` 按钮相对应。点开是一个全屏的自适应库页面，提供搜索、包类型、兼容性信息、安装/更新状态、权限、占用空间、文档和卸载控件。
+Agents(智能体) 面板里有一个 `Browse agents`(浏览智能体) 控件，与 Characters 和 Personas 面板里打开 Card Browser 的 `Download` 按钮相对应。点开是一个全屏的自适应库页面，提供搜索、包类型、兼容性信息、安装/更新状态、权限、占用空间、文档和卸载控件。
 
 桌面端在商店页面旁显示侧边栏，里面有搜索、模式筛选和分区。移动端在页面上方显示搜索、模式筛选和分区标签；打开智能体页面后会替换列表，配明确的返回导航和适合触摸的按钮。空列表、离线、不兼容、下载损坏、安装中断、有更新、已回滚、需重启这些状态都是一等公民，各有对应界面。
 
@@ -1169,6 +1169,25 @@ for (const book of books) {
 }
 ```
 
+### Capability API 1.853：添加和修改衣橱项目
+
+包可以向角色卡或用户角色卡添加服装或形态，也可以修改单个项目。两者都需要 `character-write`，
+与编辑器对同一卡片的保存操作依次执行，不接受卡片版本参数。旧版 Engine 不提供这些方法，
+因此调用前要检查。没有删除方法：聊天会保存项目 ID。
+
+- `wardrobe.addItem(ownerId, { name, kind, summary?, description?, tags?, triggerTags?, default? })` 将项目添加到
+  末尾，并返回与 `list` 相同形式的项目，包含新 ID。`kind` 为 `"outfit"` 或 `"form"`。
+- `wardrobe.updateItem(ownerId, itemId, changes)` 修改给定字段并返回项目。`null` 会清空
+  `summary`、`description`、`tags` 或 `triggerTags`。ID 永远不变，`itemId` 必须是 ID，不能是名称。
+- `list` 也新增了 `summary`：Character Tracker 和 Persona Stats 挑选服装时看到的一行描述，
+  没有时为空（这时它们读取 `description` 的开头）。长度截到 120 个字符。
+- `default: true`（仅限服装）将项目设为默认服装，取代原有默认项；`false` 则取消默认。
+  `triggerTags` 中不在 `tags` 里的条目会被丢弃，与 `setTags` 相同。
+- 不能写入图片和立绘文件夹。项目上包看不到的字段保持原样，
+  调用没有涉及的项目也不变。
+- 遇到未知的所有者或项目、未知或格式错误的字段、缺少名称或类型（`addItem`）、形态被标为默认，
+  或衣橱已满时，两者都会抛出错误，不保存任何内容。
+
 ### Capability API 1.846：从智能体页面打开包指南
 
 每个已安装包的详情视图（`view="detail"`）都会在 `capabilityProps` 中收到 `onOpenDocs?: (guideId?: string) => void`。调用 `onOpenDocs()`，即可打开包的文档弹窗并显示概览；也可以传入已注册的主题 ID（例如 `onOpenDocs("setup")`），直接打开该主题。主题标识缺失或无效时，会回退到 `"overview"`。旧版 Engine 的 `onOpenDocs` 为 undefined，因此调用前要用 `props.onOpenDocs?.(...)` 检查，或者声明 `1.846`。
@@ -1702,7 +1721,7 @@ Engine 用 `view="widget"` 挂载包的客户端元素。除常见的 `packageId
 - `llm.withFallback(...)` 包装同一包宿主创建的服务商，保留 Engine 的准入、回退通知和服务商选择行为。
 - `images.generate(...)` 和 `videos.generate(...)` 使用当前 Engine 实现，包括取消、请求日志、网络检查和媒体队列。调用方提供 `signal` 和 UI `debugMode` 时，请转发。从 1.816 起，图像请求的 `animation` 会请求生成循环播放的 GIF(见 [Capability API 1.816](#capability-api-1816-animated-gif-images))。
 - `images.save`、`images.remove`、`images.stage` 和 `images.sweepStaged` 复用图库安全写入和暂存文件生命周期。`videos.save` 与 `videos.remove` 复用视频存储路径。`images.resolveNovelAiRequestSize` 复用宿主的 NovelAI 尺寸规范化。视频时长和公开参考上传规范化也可通过 `videos.resolveDuration` 与 `videos.resolveReferenceUpload` 使用。
-- `speech.transcribe(audio, { filename, mimeType, signal })` 把录制的音频发送到用户在 **Connections → Speech to Text**(连接 → 语音识别) 中设置的语音识别服务器，并返回转写文本；该服务器关闭时返回 `null`，包据此继续使用自己的转写。它应用宿主的 URL 策略（`STT_LOCAL_URLS_ENABLED`）以及大小和时间限制，且从不暴露已保存的密钥。`speech` 是可选的，不需要更高版本的能力 API：检查 `typeof api.runtime.integrations?.speech?.transcribe === "function"`，在旧 Engine 上回退。
+- `speech.transcribe(audio, { filename, mimeType, signal })` 把录制的音频发送到用户在 **连接** 中的 **听写** 任务设置里选定的语音识别服务器，并返回转写文本；该服务器关闭时返回 `null`，包据此继续使用自己的转写。它应用宿主的 URL 策略（`STT_LOCAL_URLS_ENABLED`）以及大小和时间限制，且从不暴露已保存的密钥。`speech` 是可选的，不需要更高版本的能力 API：检查 `typeof api.runtime.integrations?.speech?.transcribe === "function"`，在旧 Engine 上回退。
 
 共享请求和结果类型由 `@marinara-engine/shared` 导出。包专属的提示词构建和流程编排应保留在包内；服务商 I/O 请调用这些宿主入口，而不要复制 Engine 服务实现。纯辅助函数和类型仍可打包。
 

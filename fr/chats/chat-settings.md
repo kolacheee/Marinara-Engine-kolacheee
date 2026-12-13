@@ -6,7 +6,7 @@
 
 Ouvre un chat, puis clique sur **Réglages du chat** en haut à droite. Sur un téléphone ou une tablette tenue à la verticale, touche l'icône de curseurs en haut à droite. L'ouverture des sections dépend de l'écran :
 
-- **Ordinateur ou tablette à l'horizontale** : Réglages du chat s'ouvre comme un panneau à droite, à la place de la barre latérale. Clique sur le titre d'une section pour l'ouvrir, puis de nouveau pour la replier. **Modifier**, en haut, permet de réorganiser, masquer ou détacher les sections, de choisir **Ancré** ou **Flottant** pour le panneau et de choisir une configuration de chat. Clique sur **Terminé** quand tu as fini. **X** ferme le panneau.
+- **Ordinateur ou tablette à l'horizontale** : Réglages du chat s'ouvre comme un panneau à droite du chat, à côté de la barre latérale. Clique sur le titre d'une section pour l'ouvrir, puis de nouveau pour la replier. **Modifier**, en haut, permet de réorganiser, masquer ou détacher les sections, de choisir **Ancré** ou **Flottant** pour le panneau et de choisir une configuration de chat. Clique sur **Terminé** quand tu as fini. **X** ferme le panneau.
 - **Téléphone ou tablette à la verticale** : un volet s'ouvre (depuis le bas sur téléphone ; sur tablette, à droite sur toute la hauteur, en gardant sa taille lorsque tu changes de page), avec les lignes les plus utilisées (**Connexion**, **Preset de prompt**, **Persona**, **Lorebooks**), les interrupteurs **Agents**, **Trackers** et **Traduire**, et **Tous les réglages**. **Tous les réglages** liste toutes les sections par groupe : **Modèle**, **Personnes**, **Mémoire**, **Agents et outils**, **Apparence**, **Écriture** et **Ce chat**. Touche une ligne pour ouvrir cette section dans sa propre page, puis la flèche de retour pour revenir.
 
 Réglages du chat ne s'ouvre pas automatiquement quand tu crées un chat. Après la première réponse dans ton premier chat, une fois que tu as cessé de taper et de toucher l'écran pendant quelques secondes, une petite astuce pointe vers **Réglages du chat** ; clique sur **Compris**. Si tu ouvres d'abord Réglages du chat, l'astuce n'apparaît jamais. Le bouton d'aide **?** du chat ouvre une aide superposée qui numérote les parties du chat et explique les icônes sous les messages. Clique ou touche n'importe où pour la fermer. **Masquer définitivement le bouton Aide**, en bas de l'aide, retire le bouton d'aide de tes chats.
@@ -59,7 +59,7 @@ Les sections visibles dépendent du mode du chat. La section **Impersonate** est
 - **Variables du chat** : du texte nommé que tu réutilises avec `{{name}}`. Voir plus bas.
 - **Chats connectés** : relie un chat à un autre. Voir [Chats connectés](connected-chats.md).
 - **Lorebooks** : rattache des faits sur ton univers. Voir [Vue d'ensemble des lorebooks](../lorebooks/overview.md).
-- **Chat Summary** (résumé du chat) : consulte et crée des résumés. Voir [Mémoire et résumés de chat](../agents/memory.md#chat-summary-roleplay). (Là où les résumés s'appliquent.)
+- **Résumés** : consulte et crée des résumés. Voir [Mémoire et résumés de chat](../agents/memory.md#summaries-in-roleplay). (Là où les résumés s'appliquent.)
 - **Contexte actif** : montre les lorebooks et le contexte actifs dans ce chat. Voir [Budgets de tokens et récursion](../lorebooks/token-budgets.md#seeing-skipped-entries-in-active-context).
 - **Agents** : active des aides. Voir [Agents : des aides IA pour tes chats](../agents/agents-overview.md).
 - **Agent activity** (activité des agents) : montre ce que les agents ont fait. Relance les trackers, réessaie ou arrête les agents, efface les trackers. Voir [Agent activity](../roleplay/getting-started.md#agent-activity). (Roleplay, avec des agents ou Advanced Memory activés.)
@@ -82,9 +82,9 @@ La section **Connection** choisit le modèle qui répond dans ce chat. Un choix 
 1. Ouvre **Réglages du chat**, puis la section **Connexion**.
 2. Appuie sur le champ **Model** (modèle). Il affiche le modèle actuel.
 3. Regarde s'il indique que le chat suit **Main** (principal). Main est le modèle par défaut que tu définis dans **Connections** (Connexions).
-4. Choisis un modèle. Le sélecteur est le même que celui du bouton de modèle de la zone de saisie du chat. Le modèle actuel reste en haut, avec les modèles récents et favoris en dessous, classés par compte. Cherche parmi les modèles et les comptes, ou utilise **Browse** (parcourir) pour ouvrir le catalogue d'un compte.
+4. Choisis un modèle. Le sélecteur est le même que celui du bouton de modèle de la zone de saisie du chat. Le modèle actuel reste en haut, avec les modèles récents et favoris en dessous, classés par connexion. Cherche parmi les modèles et les connexions, ou utilise **Browse** (parcourir) pour ouvrir le catalogue d'une connexion.
 
-**Comme Principal** efface le choix propre au chat : le chat change alors quand tu changes Main. **Aléatoire** (mélange) choisit pour chaque réponse un modèle différent parmi ceux de ton pool. Voir [Shuffle](../connections/organizing-connections.md#shuffle). Si un compte a besoin d'une clé ou est désactivé, son modèle mène à l'action de réparation. Pour ajouter un compte, voir [Se connecter à un fournisseur d'IA](../connections/connecting-to-a-provider.md).
+**Comme Principal** efface le choix propre au chat : le chat change alors quand tu changes Main. **Aléatoire** (mélange) choisit pour chaque réponse un modèle différent parmi ceux de ton pool. Voir [Shuffle](../connections/organizing-connections.md#shuffle). Si une connexion a besoin d'une clé ou est désactivée, son modèle mène à l'action de réparation. Pour ajouter une connexion, voir [Se connecter à un fournisseur d'IA](../connections/connecting-to-a-provider.md).
 
 ## Voir ce qu'un chat a consommé
 
@@ -129,9 +129,9 @@ Sur ordinateur, Réglages du chat est d'abord **Ancré** à droite. Pour en fair
 
 - Déplacer : fais glisser sa barre de titre. Tu peux aussi donner le focus à la barre de titre et utiliser les flèches, avec <kbd>Shift</kbd> pour des déplacements plus grands.
 - Redimensionner : fais glisser un bord ou un coin. Tu peux aussi donner le focus à la poignée du coin inférieur droit et utiliser les flèches.
-- Épingler : clique sur **⋯** dans sa barre de titre, puis sur **Épingler la fenêtre**. Une fenêtre épinglée reste ouverte quand tu cliques ailleurs et se rouvre après une actualisation de la page. Une fenêtre non épinglée se ferme quand tu cliques en dehors ou appuies sur <kbd>Esc</kbd>, sauf si tu es en train d'écrire ou d'utiliser un menu ouvert.
+- Épingler : clique sur **⋯** dans sa barre de titre, puis sur **Épingler la fenêtre**. Une fenêtre épinglée reste ouverte quand tu cliques ailleurs ou appuies sur <kbd>Esc</kbd>, et se rouvre après une actualisation de la page. Une fenêtre non épinglée se ferme quand tu cliques en dehors ou appuies sur <kbd>Esc</kbd>, sauf si tu es en train d'écrire ou d'utiliser un menu ouvert.
 - Verrouiller : clique sur **⋯**, puis sur **Verrouiller la fenêtre**. La fenêtre ne peut plus être déplacée ni redimensionnée, et son bouton reste en place. Tu peux toujours l'ouvrir.
-- Fermer : clique sur **X**.
+- Fermer : clique sur **X**. Quand elle est ancrée, elle se ferme aussi quand tu appuies sur <kbd>Esc</kbd> à l'intérieur (sauf pendant la saisie dans un champ ou l'utilisation d'un menu ouvert) ; un clic ailleurs la laisse ouverte.
 
 La barre de titre de la fenêtre ne contient que **⋯** et **X**. Ses autres boutons, comme **Réinitialiser la vue**, sont des lignes du menu **⋯**, à côté des choix d'ancrage, de **Épingler la fenêtre** et de **Verrouiller la fenêtre**.
 
@@ -141,7 +141,7 @@ Les fenêtres restent dans la zone du chat. Une fenêtre ou un bouton peut se pl
 
 Ces boutons se trouvent dans la barre de titre.
 
-- **Aide** (le **?**) affiche des étiquettes qui expliquent les contrôles du chat. Sur téléphone, il ferme d'abord Réglages du chat. Pour le masquer, active **Paramètres → Général → Confirmations et aide → Masquer le bouton d'aide du chat**.
+- **Aide** (le **?**) affiche des étiquettes qui expliquent les contrôles du chat. Sur téléphone, il ferme d'abord Réglages du chat. Pour le masquer, désactive **Paramètres → Général → Confirmations et aide → Afficher le bouton d'aide dans les chats**.
 - **Réinitialiser la vue**, la flèche circulaire, demande confirmation, puis rétablit la disposition de départ de ce chat : les sections détachées reprennent leur place, et les tailles, positions, épinglages et verrouillages des fenêtres sont réinitialisés.
 - **Favorite layout** (disposition favorite), l'étoile, enregistre cette disposition pour les nouveaux chats. Voir [Choisir une disposition pour les nouveaux chats](#choosing-a-layout-for-new-chats).
 - **Panneau des trackers** (le dé) active ou désactive le panneau dans un chat Roleplay qui utilise des agents ou Advanced Memory. Il se trouve dans la barre de titre, que Réglages du chat soit ancré ou flottant. L'interrupteur **Panneau des trackers** de la vue **Rapides** (à côté de **Agents** et **Traduire**) et la ligne **Panneau des trackers** dans **Agents → Contrôle des trackers** sont le même interrupteur ; "tracker" dans **Trouver un réglage** ou **Ctrl+K** permet de le trouver. Sur ordinateur, le panneau s'ouvre à côté du chat (sur le bord du chat sur un iPad à l'horizontale). Sur téléphone ou tablette à la verticale, le bandeau de scène sous la barre supérieure l'ouvre. Il modifie aussi la préférence Panneau des trackers dans **Paramètres → Roleplay → Panneau des trackers**.

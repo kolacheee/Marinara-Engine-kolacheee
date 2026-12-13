@@ -18,7 +18,7 @@ En la parte superior de la sección, los botones de acción aparecen solo cuando
 - **Browse Images** (Explorar imágenes): abre un explorador de imágenes guardadas para insertarlas.
 - **View storyboard** (Ver storyboard): abre el último storyboard de Game Mode.
 
-Debajo de los botones está la zona **Upload Images** (Subir imágenes). Arrastra imágenes a esa zona para agregar tus propias imágenes a la Gallery de este chat.
+Debajo de los botones está la zona **Subir imágenes**. Arrastra imágenes a esa zona para agregar tus propias imágenes a la Gallery de este chat.
 
 ### Acciones por imagen
 

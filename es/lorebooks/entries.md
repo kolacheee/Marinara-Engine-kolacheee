@@ -14,7 +14,7 @@ Encima de la lista:
 - **Orden del prompt** abre el menú de ordenación: **Orden del prompt**, **Entradas**, **Nombre A→Z**, **Nombre Z→A**, **Tokens ↓**, **Claves ↓**, **Activaciones ↓**, **Más recientes** y **Más antiguos**. Las opciones ↓ ordenan de mayor a menor.
 - **Select** (Seleccionar) activa la selección múltiple, para que puedas copiar, mover o eliminar varias entradas.
 - **Nueva carpeta** crea una carpeta (consulta [Carpetas de entradas](#entry-folders)).
-- **Nueva entrada** agrega una entrada vacía y la abre.
+- **Nueva entrada** agrega una entrada vacía y la abre. Si abres otra entrada o sales del lorebook sin escribir nada en ella, la entrada vacía se elimina de nuevo.
 
 La parte superior de la página muestra el número de entradas y el total estimado de tokens del contenido de todas las entradas.
 
@@ -44,7 +44,7 @@ Por ejemplo, una entrada llamada `Silverhaven` con las palabras clave `Silverhav
 
 ### Reglas de coincidencia
 
-De forma predeterminada, una palabra clave coincide cuando aparece en cualquier parte del chat reciente, sin distinguir mayúsculas de minúsculas. Tres interruptores en **Opciones de coincidencia**, en el panel de la entrada, cambian eso. Los tres están desactivados de forma predeterminada. En un teléfono o una tableta en vertical, toca **Opciones de coincidencia** bajo **Coincidencias** para verlos.
+De forma predeterminada, una palabra clave coincide cuando aparece en cualquier parte del chat reciente, sin distinguir mayúsculas de minúsculas. Tres interruptores debajo de las palabras clave, en el panel de la entrada, cambian eso. Los tres están desactivados de forma predeterminada. En un teléfono o una tableta en vertical, están plegados: toca **Opciones de coincidencia** bajo **Coincidencias** para verlos.
 
 - **Claves regex**: trata cada palabra clave como una expresión regular, un patrón para buscar coincidencias en el texto.
 - **Palabras completas**: la palabra clave debe ser una palabra completa. `Ash` coincide con "Ash", pero no con "cash".
@@ -64,7 +64,7 @@ Abre la entrada y elige **Normal**, **Constante** o **Selectiva** en **Tipo de e
 
 Cada entrada **Constant** gasta tokens en cada mensaje, así que no uses muchas.
 
-Para una entrada **Selectiva**, agrega **Palabras clave secundarias** y elige la **Lógica secundaria** en **Opciones de coincidencia** (en el diseño clásico, un botón de **Lógica**).
+Para una entrada **Selectiva**, agrega **Palabras clave secundarias** y elige la **Lógica secundaria** debajo de las palabras clave (en un teléfono, en **Opciones de coincidencia**; en el diseño clásico, un botón de **Lógica**).
 
 | Lógica | La entrada se dispara cuando |
 | --- | --- |

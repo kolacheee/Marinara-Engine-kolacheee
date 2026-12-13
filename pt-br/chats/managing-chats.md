@@ -1,10 +1,10 @@
 # Como gerenciar a lista de chats
 
-Os seus chats ficam na barra lateral à direita, em **Chats**. Clique em **Biblioteca** no canto superior direito para mostrar ou ocultar a barra lateral e escolha **Chats** no seletor no topo dela (o outro lado é **Biblioteca**). No celular ou tablet, toque no botão de pilha no canto superior direito; a barra lateral desliza sobre a página com o mesmo seletor. Use a lista de chats para começar, encontrar, ordenar, organizar e excluir chats.
+Os seus chats ficam na barra lateral à direita, em **Chats**. Clique em **Biblioteca** no canto superior direito para mostrar a barra lateral e escolha **Chats** no seletor no topo dela (o outro lado é **Biblioteca**). Enquanto a barra lateral aparece, o botão **Biblioteca** fica iluminado; clique nele de novo para ocultá-la. No celular ou tablet, toque no botão de pilha no canto superior direito; a barra lateral desliza sobre a página com o mesmo seletor. Use a lista de chats para começar, encontrar, ordenar, organizar e excluir chats.
 
 ## A lista de chats e as abas de modo
 
-No topo ficam **Importar**, **Nova pasta**, **Selecionar chats**, **Excluídos recentemente** e **Novo**. No celular, todos menos **Novo** ficam no menu **⋯** ao lado dele. Abaixo ficam três abas de modo, cada uma com a quantidade de chats que contém. Cada aba lista apenas os chats daquele modo. Sem um chat aberto, a lista começa no modo do chat mais recente; um chat aberto mostra a aba do próprio modo. Em uma barra lateral muito estreita, as abas primeiro deixam de mostrar os ícones e as contagens, e só depois abreviam **Conversation** para **Convo**.
+No topo ficam **Importar**, **Nova pasta**, **Selecionar chats**, **Chats arquivados**, **Excluídos recentemente** e **Novo**. No celular, todos menos **Novo** ficam no menu **⋯** ao lado dele. Abaixo ficam três abas de modo, cada uma com a quantidade de chats que contém. Cada aba lista apenas os chats daquele modo. Sem um chat aberto, a lista começa no modo do chat mais recente; um chat aberto mostra a aba do próprio modo. Em uma barra lateral muito estreita, as abas primeiro deixam de mostrar os ícones e as contagens, e só depois abreviam **Conversation** para **Convo**.
 
 | Aba | Modo |
 | --- | --- |
@@ -12,20 +12,32 @@ No topo ficam **Importar**, **Nova pasta**, **Selecionar chats**, **Excluídos r
 | **Roleplay** | Roleplay: uma cena com personagens e acompanhamento do mundo. |
 | **Game** | Game: um RPG para um só jogador, conduzido pela IA. |
 
-Cada linha mostra o nome do chat e os avatares dos personagens dele. Nos chats de Conversation, um ponto colorido em um avatar mostra o status daquele personagem. Um selo vermelho é a quantidade de mensagens não lidas. Uma linha com um pequeno ícone de ramificação e um número é um chat com várias ramificações, agrupadas em uma só linha. Veja [Ramificações de chat](branches.md). No fim, cada linha mostra quando o chat foi usado pela última vez e quantas mensagens ele tem. Desative qualquer uma dessas informações em **Configurações → Aparência → Layout**. Por último na linha fica **Mais ações** (⋯). Esse botão abre o mesmo menu que clicar com o botão direito na linha: **Fixar**, **Renomear**, **Tags**, **Mover para pasta** e **Excluir**. **Mover para pasta** só aparece quando a aba tem pelo menos uma pasta. Em uma tela sensível ao toque, ele abre esse menu em um painel, o mesmo que aparece ao manter a linha pressionada. Linhas de ramificações e de pastas também têm um menu ⋯. Em uma barra lateral estreita, o ⋯ aparece quando você aponta o mouse para a linha. No computador, apontar o mouse para uma linha também mostra uma prévia do chat.
+Cada linha mostra o nome do chat e os avatares dos personagens dele. Nos chats de Conversation, um ponto colorido em um avatar mostra o status daquele personagem. Um selo vermelho é a quantidade de mensagens não lidas. Uma linha com um pequeno ícone de ramificação e um número é um chat com várias ramificações, agrupadas em uma só linha. Veja [Ramificações de chat](branches.md). No fim, cada linha mostra quando o chat foi usado pela última vez e quantas mensagens ele tem. Desative qualquer uma dessas informações em **Configurações → Aparência → Layout**. Por último na linha fica **Mais ações** (⋯). Esse botão abre o mesmo menu que clicar com o botão direito na linha: **Renomear**, **Tags**, **Mover para pasta**, **Fixar**, **Exportar**, **Arquivar** e **Excluir**, na mesma ordem do menu de uma linha da Biblioteca. **Mover para pasta** só aparece quando a aba tem pelo menos uma pasta. Em uma tela sensível ao toque, ele abre esse menu em um painel, o mesmo que aparece ao manter a linha pressionada. Linhas de ramificações e de pastas também têm um menu ⋯. Em uma barra lateral estreita, o ⋯ aparece quando você aponta o mouse para a linha. No computador, apontar o mouse para uma linha também mostra uma prévia do chat.
 
 Os chats fixados ficam no início da lista. Para fixar um, clique no ⋯ dele ou clique nele com o botão direito (ou deslize-o para a esquerda em uma tela sensível ao toque) e escolha **Fixar**.
 
+## Arquivar um chat
+
+Arquive um chat para guardá-lo sem excluir. Ele mantém todas as mensagens e configurações.
+
+1. Clique no ⋯ da linha do chat, ou clique com o botão direito na linha, e escolha **Arquivar**. Em uma tela sensível ao toque, você também pode manter a linha pressionada e tocar em **Arquivar**.
+
+O chat sai da lista de Chats e de **Chats recentes** no Início, junto com todas as ramificações dele. Uma mensagem **"…" arquivado** com **Desfazer** aparece por alguns segundos. Um chat arquivado não envia mensagens por conta própria. A busca (<kbd>Ctrl</kbd>+<kbd>K</kbd>) ainda o encontra, abaixo dos chats não arquivados, e o marca como **Arquivado**.
+
+Para ver os chats arquivados, clique em **Chats arquivados** (a caixa) no topo da lista de Chats. No celular, fica no menu **⋯** ao lado de **Novo**. A lista passa a mostrar apenas chats arquivados, com **Mostrando chats arquivados** acima deles. Clique em **Voltar a todos os chats** para sair. Se todos os chats de uma aba estiverem arquivados, a aba vazia também oferece **Mostrar chats arquivados**.
+
+Para trazer um chat de volta, abra **Chats arquivados**, clique no ⋯ da linha e escolha **Desarquivar**.
+
 ## Começar um chat
 
-Antes de começar: adicione pelo menos uma conta em **Connections** (Conexões). Veja [Conectando a um provedor de IA](../connections/connecting-to-a-provider.md).
+Antes de começar: adicione pelo menos uma conexão em **Connections** (Conexões). Veja [Conectando a um provedor de IA](../connections/connecting-to-a-provider.md).
 
 1. Clique na aba do modo que você quer.
 2. Clique em **Novo** no topo da lista. A dica do botão é **Nova conversa**, **Novo roleplay** ou **Novo jogo**, conforme a aba. Você também pode começar um em **Conversation**, **Roleplay** ou **Game** na tela inicial.
 
 Marinara cria o chat e abre sua página de configuração em uma nova aba: uma página com as escolhas principais e **Mais opções** para o restante. Veja [Conversation Mode: primeiros passos](../conversation/getting-started.md), [Roleplay Mode: primeiros passos](../roleplay/getting-started.md) e [Game Mode: primeiros passos](../game/getting-started.md). Até você terminar a configuração, o chat fica fora da lista. Se você sair da configuração e escolher mantê-la, ele aparece como **Configuração não concluída**, para você poder retomá-la. O chat começa com o nome **Nova conversa**, **Novo roleplay** ou **Novo jogo**. Assim que você escolhe os personagens, ele recebe os nomes deles, como **Luna** ou **Luna, Sam**, tanto se você o iniciou pela tela inicial quanto pela lista de Chats ou pela página de um personagem. Se outro chat já tem esse nome, o novo recebe um número: **Luna (2)**, **Luna (3)**. O modo não faz parte do nome, porque toda lista o mostra ao lado do nome. Se você salvou uma configuração de chat padrão marcada com estrela para Conversation ou Roleplay, Marinara a aplica ao novo chat. Veja [Configurações de chat](settings-profiles.md).
 
-Se não funcionou: sem nenhuma conta salva, a janela **Nova conexão** abre no lugar de um chat. Escolha um serviço, clique em **Connect** (conectar) e depois escolha um modelo. O passo a passo completo está em [Conectando a um provedor de IA](../connections/connecting-to-a-provider.md).
+Se não funcionou: sem nenhuma conexão salva, a janela **Nova conexão** abre no lugar de um chat. Escolha um serviço, clique em **Connect** (conectar) e depois escolha um modelo. O passo a passo completo está em [Conectando a um provedor de IA](../connections/connecting-to-a-provider.md).
 
 ## Importar um chat
 
@@ -67,10 +79,13 @@ A configuração geral do aplicativo **Confirm before deleting** (confirmar ante
 
 ### Excluídos recentemente
 
-Os chats excluídos ficam em **Excluídos recentemente** por 30 dias e depois são removidos definitivamente. Para abrir a lista, clique em **Excluídos recentemente** (a caixa com uma seta) no topo da lista de Chats. No celular, fica no menu **⋯** ao lado de **Novo**. Você também pode abri-la em **Configurações → Dados → Backup e restauração → Chats excluídos → Abrir Excluídos recentemente**.
+Chats, personagens, personas, lorebooks e presets excluídos ficam em **Excluídos recentemente** por 30 dias e depois são removidos definitivamente. Para abrir a lista, clique em **Excluídos recentemente** (a lixeira) no topo da lista de Chats. No celular, fica no menu **⋯** ao lado de **Novo**. A busca (<kbd>Ctrl</kbd>+<kbd>K</kbd>) também encontra essa lista. Você também pode abri-la em **Configurações → Dados → Backup e restauração → Excluídos recentemente → Abrir Excluídos recentemente**.
 
-- **Restaurar** em uma linha devolve aquele chat à lista. **Excluir agora** remove aquele chat definitivamente.
-- **Esvaziar lixeira** remove definitivamente todos os chats da lixeira. Isso não pode ser desfeito.
+O menu **Mostrar** escolhe o conteúdo da lista: **Tudo**, **Chats**, **Personagens**, **Personas**, **Lorebooks** ou **Presets**. A coluna **Tipo** indica o que é cada linha.
+
+- **Restaurar** em uma linha devolve aquele item ao lugar onde estava. Um personagem, persona, lorebook ou preset restaurado mantém todos os vínculos: os chats que o usavam, os lorebooks vinculados, o avatar, os sprites e a galeria.
+- **Excluir agora** remove aquele item definitivamente, com suas imagens.
+- **Esvaziar lixeira** remove definitivamente tudo o que a lista mostra. Isso não pode ser desfeito.
 
 ## Pastas de chats
 
@@ -103,7 +118,7 @@ Clique em **Tags** (o botão de tag ao lado da caixa de busca). Escolha uma ou m
 
 ### Encontrar uma mensagem em todos os chats
 
-Pressione <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>F</kbd> (<kbd>⌘</kbd>+<kbd>Shift</kbd>+<kbd>F</kbd> no Mac), ou procure esse recurso pelo botão de busca na barra superior. Ele busca em todos os chats e pode filtrar por modo, personagem, remetente e data.
+Pressione <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>F</kbd> (<kbd>⌘</kbd>+<kbd>Shift</kbd>+<kbd>F</kbd> no Mac), ou procure esse recurso pelo botão **+** (Busca) na barra superior. Ele busca em todos os chats e pode filtrar por modo, personagem, remetente e data.
 
 ### Ordenar
 
@@ -143,4 +158,4 @@ Para manter o aplicativo rápido, a lista de chats não recarrega o tempo todo:
 
 ## Chats recentes na tela inicial
 
-A tela inicial tem um widget **Chats recentes** com os seus chats mais recentes. Cada um mostra o nome, um selo do modo quando foi usado pela última vez e o começo da última mensagem. Clique em um chat para abri-lo. Sem nenhum chat, o widget mostra **Os seus chats vão aparecer aqui**. Veja [Widgets da tela inicial](../home/welcome.md#home-widgets).
+A tela inicial tem um widget **Chats recentes** com os seus chats mais recentes. Cada um mostra o nome, um selo do modo quando foi usado pela última vez e o começo da última mensagem. Os chats seguem a mesma ordem da opção **Recentes** na barra lateral: primeiro a mensagem mais nova. Uma resposta regenerada ou continuada conta como nova. Clique em um chat para abri-lo. Sem nenhum chat, o widget mostra **Os seus chats vão aparecer aqui**. Veja [Widgets da tela inicial](../home/welcome.md#home-widgets).

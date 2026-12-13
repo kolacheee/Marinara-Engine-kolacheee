@@ -17,7 +17,7 @@ Sind KI-Chats insgesamt neu für dich? [KI-Grundlagen](../home/ai-basics.md) erk
 
 ## Woher die Charaktere kommen
 
-- **Online suchen.** Öffne **Bibliothek**, dann **Charaktere**, und klick auf **Online suchen**. Damit durchsuchst du öffentliche Charakter-Websites direkt in Marinara. **ChubAI** ist die erste Quelle. **JannyAI** listet Charaktere von JanitorAI; die meisten JanitorAI-Bots findest du dort und kannst sie importieren. Klick auf einen Charakter und dann auf **Importieren**. Du kannst auch einen Chub- oder JannyAI-Charakterlink in das Suchfeld einfügen, um die Karte zu öffnen. Hast du noch keine Charaktere, öffnet **Charaktere finden** auf der Startseite dieselbe Seite. Siehe [Karten-Browser](../characters/bot-browser.md).
+- **Online suchen.** Öffne **Bibliothek**, dann **Charaktere**, und klick auf **Online suchen**. Damit durchsuchst du öffentliche Charakter-Websites direkt in Marinara. **ChubAI** ist die erste Quelle. **JannyAI** listet Charaktere von JanitorAI; die meisten JanitorAI-Bots findest du dort und kannst sie importieren. Klick auf einen Charakter und dann auf **Importieren**. Du kannst auch einen Chub- oder JannyAI-Charakterlink in das Suchfeld einfügen, um die Karte zu öffnen. Hast du noch keine Charaktere, öffnet **Browse online characters** auf der Startseite dieselbe Seite. Siehe [Karten-Browser](../characters/bot-browser.md).
 - **Eine Kartendatei importieren.** Hast du eine Charakterkartendatei (`.png`, `.json` oder `.charx`), klick auf der Seite **Charaktere** auf **Importieren**. Karten von Chub, JannyAI, SillyTavern und ähnlichen Apps funktionieren. Siehe [Charakterkarten importieren und exportieren](../characters/import-export.md).
 - **Einen eigenen Charakter erstellen.** Klick auf **Neuer Charakter** oder bitte Professor Mari, die eingebaute Assistentin, einen mit dir zu schreiben. Character.AI lässt dich seine Charaktere nicht als Kartendateien herunterladen. Um einen zu übernehmen, kopiere seine Begrüßung und Beschreibung in einen neuen Charakter. Siehe [Charaktere anlegen und bearbeiten](../characters/creating-and-editing-characters.md).
 
@@ -48,7 +48,7 @@ Siehe [Nachrichtenaktionen: Bearbeiten, Löschen, Swipes, Neu generieren](../cha
 Jedes Modell kann nur eine begrenzte Menge Text auf einmal lesen. In einem langen Chat fallen die ältesten Nachrichten heraus, und der Charakter „vergisst“ sie. Marinara bietet mehrere Hilfen:
 
 - **Memory Recall** findet ältere Nachrichten, die zu dem passen, was du gerade gesagt hast, und fügt sie wieder hinzu. Fang damit an.
-- **Chat-Zusammenfassung** (Roleplay) ersetzt alte Nachrichten durch kurze Zusammenfassungen.
+- **Zusammenfassungen** (in den Chat-Einstellungen von Roleplay) ersetzen alte Nachrichten durch kurze Zusammenfassungen.
 - **Lorebooks** enthalten Fakten über deine Welt, die die KI immer kennen soll. Sie werden eingefügt, wenn ihre Schlüsselwörter auftauchen.
 - **Autorennotizen** (Roleplay) sind eine Notiz, die die KI bei jeder Antwort liest.
 

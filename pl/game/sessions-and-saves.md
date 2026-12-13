@@ -102,7 +102,7 @@ Game Mode przechowuje migawkę konfiguracji użytej przy tworzeniu każdej nowej
 
 > **Ostrzeżenie:** Tekst zawiera twoje długie preferencje gracza i własne instrukcje dla GM. Pobrany plik zawiera też wytyczne dotyczące kategorii wiekowej gry i granice treści. Przeczytaj go przed publikacją. Dane logowania, adresy serwerów, klucze API i lokalne identyfikatory bazy danych nigdy się w nim nie znajdują.
 
-Karty postaci, persony, lorebooki, modele i konta są wymienione z nazwy, ale nie są dołączane, więc druga osoba potrzebuje własnych odpowiedników. Kampanie utworzone przed wprowadzeniem migawek nie odzyskają ustawień, których nigdy nie zapisano, dlatego sekcja **Initial Game Setup** pojawia się tylko wtedy, gdy istnieje wiarygodna migawka.
+Karty postaci, persony, lorebooki, modele i połączenia są wymienione z nazwy, ale nie są dołączane, więc druga osoba potrzebuje własnych odpowiedników. Kampanie utworzone przed wprowadzeniem migawek nie odzyskają ustawień, których nigdy nie zapisano, dlatego sekcja **Initial Game Setup** pojawia się tylko wtedy, gdy istnieje wiarygodna migawka.
 
 ## Ukryte notatki GM
 

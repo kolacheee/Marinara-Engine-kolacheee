@@ -31,7 +31,7 @@ No layout clássico, essas seções ficam na aba **Aparência**, atrás de quatr
 | Configuração | O que faz |
 | --- | --- |
 | **Estilo visual** | **Padrão (Marinara)** é um visual retrô Y2K, com efeitos de brilho. **SillyTavern** é um visual limpo e minimalista. Ele só muda o visual e não tem relação com a importação a partir do SillyTavern. **Stage** usa as cores ameixa, latão e carmesim do novo layout. Um estilo muda a cor de destaque, as superfícies e os efeitos; as cores dos modos de chat (ciano no Conversation, laranja no Roleplay, rosa no Game) continuam iguais em todos os estilos, assim como os widgets e emblemas da Home que as seguem. |
-| **Novo layout (prévia da reformulação da interface)** | Ativado por padrão. Desative para voltar ao layout clássico. Estes guias descrevem primeiro o novo layout. |
+| **Novo layout** | Ativado por padrão. Desative para voltar ao layout clássico. Estes guias descrevem primeiro o novo layout. |
 | **Aparência neste dispositivo** | **Igual aos meus outros dispositivos** (o padrão) compartilha o estilo visual, as cores, a fonte e o tema personalizado com todos os dispositivos. **Apenas neste dispositivo** dá a este dispositivo um visual próprio, por exemplo, claro no celular e escuro no computador. |
 | **Esquema de cores** | **Escuro** (o padrão), **Claro**, **Seguir o sistema** ou **Seguir a hora do dia**, que alterna pelo relógio deste dispositivo nos horários que você escolher. |
 | **Cursor do mouse personalizado** | Ativado por padrão. Usa o cursor do Marinara na cor de destaque. Desative para usar o cursor do sistema, ou para deixar um tema personalizado defini-lo. |
@@ -58,7 +58,7 @@ A **Cor de destaque** aceita uma cor sólida ou um gradiente, uma transição su
 | **Extra extra large** | 30 px |
 | **Maximum** | 34 px |
 
-No celular, com os tamanhos maiores, as telas abrem espaço para o texto maior. Os botões da barra superior param de crescer, e o título do chat mostra o símbolo do modo sem a sigla (**CO**, **RP** ou **GM**). Os botões **Conversation**, **Roleplay** e **Game** da Home passam a ocupar mais linhas em vez de cortar os nomes. **Continue conversando** mostra o modo de cada chat pelo símbolo, deixando espaço para o nome do chat em até duas linhas.
+No celular, com os tamanhos maiores, as telas abrem espaço para o texto maior. Os botões da barra superior param de crescer, e o título do chat mostra o símbolo do modo sem a sigla (**CO**, **RP** ou **GM**). Os botões **Conversation**, **Roleplay** e **Game** da Home passam a ocupar mais linhas em vez de cortar os nomes. **Chats recentes** mostra o modo de cada chat pelo símbolo, deixando espaço para o nome do chat em até duas linhas.
 
 - **Tamanho da fonte do chat** é um controle deslizante para o texto das mensagens do chat, de 12 px a 72 px. O padrão é 16 px. O tamanho mostrado é o do tamanho de exibição Padrão; um **Tamanho de exibição** maior ou menor redimensiona o texto do chat junto com o restante do aplicativo.
 
@@ -127,6 +127,9 @@ Temas prontos e temas que você cria ou importa. Veja [Temas de CSS personalizad
 ## Aba Conversation
 
 - **Layout do chat** (em **Layout do Conversation**) muda a aparência das mensagens do Conversation Mode, com uma prévia ao vivo. **Linear** (o padrão) mostra linhas em estilo de chat. **Balões** mostra balões em estilo de mensageiro.
+- **Custom bubble width** (desativado por padrão) define até que largura os balões podem crescer no layout **Balões** em telas largas. Desativado, um balão para em uma largura de leitura de cerca de 65 a 75 caracteres por linha. Ative para mostrar o controle deslizante **Bubble width**, de 40% a 100% da área do chat, começando em 75%; em 100%, os balões preenchem a linha ao lado do avatar. As linhas de **Linear** já usam toda a largura e não mudam.
+- **Custom message box width** (desativado por padrão) estreita a caixa de mensagem na parte inferior do chat e a centraliza. Ative para mostrar o controle deslizante **Message box width**, de 40% a 100% da área do chat, começando em 75%.
+- Celulares e janelas com menos de 768 pixels de largura mantêm as larguras padrão nas duas configurações.
 - **Formato do avatar** é **Circular** ou **Square**. O tamanho do avatar não muda.
 - **Fotos de perfil no celular** define as imagens ao lado das mensagens no celular, em todos os modos de chat. **Mini** (o padrão) põe uma imagem pequena ao lado de cada nome, antes do nome do personagem e depois do seu, para as mensagens manterem a largura toda. **Inteira** mantém a coluna de imagens, e **Desativadas** não mostra imagens. Tablets e computadores sempre mostram a imagem inteira.
 - **Tema do Conversation** (em **Plano de fundo do Conversation**) define um gradiente de duas cores atrás de todos os chats do Conversation Mode. As abas **Escuro** e **Claro** guardam cada uma o próprio gradiente. Esse é um padrão para todos os chats de Conversation, e não uma configuração por chat.

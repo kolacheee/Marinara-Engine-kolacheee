@@ -55,6 +55,23 @@ Każdy plik musi być w formacie JPG, PNG, GIF, WebP lub AVIF i mieć do 20 MB. 
 
 Kliknij gwiazdkę na obrazie, żeby dodać go do ulubionych. Nie zmienia to tła domyślnego.
 
+### Wyszukiwanie obrazów według ich zawartości
+
+Gdy model dla zadania **Embeddingi** odczytuje obrazy, tak jak wbudowany Nemotron-3.5-Embed-1B (zobacz [Wbudowany model embeddingów](../connections/providers-reference.md#built-in-embedding-model)), **Biblioteka → Zasoby → Tła** wyszukuje obrazy według tego, co przedstawiają, a nie tylko nazwy i tagów.
+
+- Wpisz kilka słów, na przykład `rainy rooftop`. Po obrazach z pasującą nazwą lub tagami wiersz **Pictures that look like "rainy rooftop"** (obrazy przypominające "dach w deszczu") wymienia obrazy, które to przedstawiają, nawet jeśli nazywają się `IMG_2041.png`. Filtry źródła, folderu, tagu i ulubionych nadal działają.
+- Aby znaleźć kopie i podobne obrazy, otwórz menu **⋯** obrazu i wybierz **Find similar** (znajdź podobne). Najpierw pojawia się ten obraz, a potem najbardziej podobne. Obraz, który najprawdopodobniej jest tym samym obrazem, ma oznaczenie **Same picture?** (ten sam obraz?). Kliknij **Tła** u góry, żeby wrócić.
+
+Marinara odczytuje każdy obraz raz, w tle, począwszy od otwarcia strony. Na procesorze zajmuje to około 10-15 sekund na obraz, więc pierwszy odczyt dużej biblioteki trochę trwa. Jeśli model embeddingów nie odczytuje obrazów, te elementy się nie pojawiają.
+
+Wiersz **Find by picture** (wyszukiwanie według obrazu) pod paskiem narzędzi pokazuje liczbę odczytanych obrazów i pozwala wybrać, kiedy je odczytywać:
+
+- **Read new pictures automatically** (automatyczny odczyt nowych obrazów) (domyślnie) odczytuje każdy nieodczytany obraz, gdy coś ich potrzebuje. **Read pictures only when I ask** (odczyt obrazów tylko na żądanie) nie odczytuje niczego samoczynnie.
+- **Read all now** (odczytaj teraz wszystkie) odczytuje każdy nieodczytany obraz. Aby odczytać tylko część, otwórz menu **⋯** folderu i wybierz **Read pictures in this folder** (odczytaj obrazy w tym folderze) albo menu **⋯** obrazu i wybierz **Read this picture now** (odczytaj teraz ten obraz).
+- **Wstrzymaj** zatrzymuje odczyt po bieżącym obrazie. Dalsze obrazy nie są odczytywane, dopóki nie wybierzesz **Read all now** albo odczytu folderu lub obrazu.
+
+Podczas odczytywania obrazów górny pasek pokazuje **Working** (praca w toku). Kliknij, żeby zobaczyć, co działa i z jakim modelem. Ta sama lista pokazuje inne zadania, które aplikacja Engine wykonuje samoczynnie; zobacz [Poruszanie się po aplikacji](../home/welcome.md#finding-your-way-around). Znika, gdy nic nie pracuje.
+
 ### Porządkowanie teł w folderach
 
 Foldery porządkują bibliotekę, ale nie przenoszą ani nie ukrywają plików graficznych.
@@ -90,7 +107,7 @@ Oznaczaj obrazy tagami nazywającymi przedstawione miejsca, na przykład `guest 
 
 ### Pobieranie tła
 
-Kliknij ikonę pobierania (**Download background**, Pobierz tło) na dowolnym obrazie, także wbudowanym. Na urządzeniu iPhone lub iPad otwiera się arkusz udostępniania. Jeśli się nie otworzy, stuknij **Save file** (Zapisz plik) w wyświetlonym komunikacie.
+Kliknij ikonę pobierania (**Download background**, Pobierz tło) na dowolnym obrazie, także wbudowanym. W **Biblioteka → Zasoby** służy do tego **Eksportuj** w menu **⋯** obrazu. Na urządzeniu iPhone lub iPad otwiera się arkusz udostępniania. Jeśli się nie otworzy, stuknij **Save file** (Zapisz plik) w wyświetlonym komunikacie.
 
 ### Usuwanie tła
 

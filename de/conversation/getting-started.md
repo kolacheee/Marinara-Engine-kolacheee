@@ -4,7 +4,7 @@ Conversation Mode ist der Chat-Modus im Messenger-Stil: ein oder mehrere Charakt
 
 ## Einen Conversation-Chat starten
 
-Bevor du anfängst: Füge unter **Connections** ein Konto hinzu (siehe [Verbindung zu einem KI-Anbieter herstellen](../connections/connecting-to-a-provider.md)) und lege mindestens einen Charakter an. Eine Persona, die Charakterkarte, die dich vertritt, ist optional (siehe [Nutzer-Personas](../characters/personas.md)).
+Bevor du anfängst: Füge unter **Connections** eine Verbindung hinzu (siehe [Verbindung zu einem KI-Anbieter herstellen](../connections/connecting-to-a-provider.md)) und lege mindestens einen Charakter an. Eine Persona, die Charakterkarte, die dich vertritt, ist optional (siehe [Nutzer-Personas](../characters/personas.md)).
 
 1. Klick auf der Startseite auf **Conversation**. Oder öffne deine Chats (**Bibliothek** oben rechts, dann **Chats** oben in der Seitenleiste), wähle den Tab **Conversation** und klick auf **Neu**.
 2. Die Seite **Neue Unterhaltung** öffnet sich in einem eigenen Tab. Klick oben auf den Titel, um dem Chat einen Namen zu geben (optional).
@@ -76,7 +76,7 @@ Dein Anwesenheitsstatus ist eine farbige Statusanzeige unten in der Chatliste. E
 
 Bleibst du auf **Active** und tust 10 Minuten lang nichts, setzt Marinara dich auf **Idle** und wieder auf **Active**, wenn du zurückkehrst. Wählst du selbst einen Status, endet diese automatische Änderung, bis du wieder **Active** wählst. **Idle** stoppt keine Check-ins.
 
-Neben der Statusanzeige steht das Statusfeld. Solange es leer ist, zeigt es „Status für Charaktere“. Trag dort deine aktuelle Tätigkeit ein (bis zu 120 Zeichen), damit die Charaktere Bescheid wissen. Letzte Einträge stehen unter **Letzter Status**, damit du sie wiederverwenden kannst. Das **×** neben einem solchen Eintrag entfernt ihn aus der Liste; dein aktueller Status bleibt erhalten.
+Neben der Statusanzeige steht das Statusfeld. Solange es leer ist, zeigt es „Your status“. Trag dort deine aktuelle Tätigkeit ein (bis zu 120 Zeichen), damit die Charaktere Bescheid wissen. Letzte Einträge stehen unter **Letzter Status**, damit du sie wiederverwenden kannst. Das **×** neben einem solchen Eintrag entfernt ihn aus der Liste; dein aktueller Status bleibt erhalten.
 
 ## Reagieren und benachrichtigt werden
 

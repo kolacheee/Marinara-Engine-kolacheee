@@ -213,6 +213,31 @@ Marinaraには、カスタムCSSを追加する方法が2つあり、両方を�
 
 テーマでは、この一覧に限らず、Marinaraが使うどのCSS変数も設定できます。専用の変数を持つ効果もあります。たとえば`--marinara-theme-accent-pulse: enabled`は、アクセントが脈打つアニメーションを要求します。
 
+## 変数と描画する面の対応
+
+表の名前から想像するより広い範囲に色を付ける変数もあり、Settingsでは2つの変数が別の変数に置き換わります。変更しても何も変わらないように見える場合は、対象の面をここで確認してください。
+
+| 面 | 色を決める変数 |
+| --- | --- |
+| サイドバーと、その隣に開くパネルや独立したウィンドウに浮かぶパネル(Settings、Chats、Characters、Personas、Lorebooks、Presets、Connections、Agents) | `--sidebar` |
+| エディターページ(キャラクター、ペルソナ、プリセット、ロアブック、接続、エージェントのエディター) | ダークモードでDefaultビジュアルテーマを使う場合は`--sidebar`、それ以外は`--background` |
+| カード、エディター内のボックス、チャット操作のパネルとボタン | `--card` |
+| ドロップダウンメニュー | `--popover` |
+| Chat Settingsとその他のチャットウィンドウ | `--mari-window-bg`。未設定なら、チャットウィジェットのスタイル独自の色(MariとDottoreのスタイルには設定済み)、次に`--card`へフォールバックします。これらのスタイルでは、`--card`だけではウィンドウの色は変わりません。`--mari-window-bg`を設定してください([チャットウィンドウとドロワーのスタイル](#styling-chat-windows-and-drawers)を参照) |
+| すべての背後にあるページ | `--background` |
+
+**Settingsの内部では**、`--background`と`--secondary`はどちらも`--sidebar`に設定されるため、`--background`を変えても反映されません。Settingsのセクションカードはその色の55%で描かれるため、透ける`--sidebar`では透過が二重にかかります。不透明度が0.65なら、カードは約0.36になります。
+
+**透ける「ガラス」テーマでは**、`--background`を不透明のままにし、その上の面を半透明にしてください。他の内容に重なるフローティングパネルは、隣に並ぶパネルより不透明度を上げないと読みにくくなります。パネルが読みにくい場合は、まず`--sidebar`、次に`--card`、最後に`--mari-window-*`の色の不透明度を上げてください。
+
+```css
+:root {
+  --background: #0b1220;
+  --sidebar: rgb(16 28 46 / 0.88);
+  --card: rgb(24 40 64 / 0.8);
+}
+```
+
 ## チャットウィンドウとドロワーの外観
 
 コンピューターでは、**Chat settings**(チャット設定)は移動できるウィンドウとして開きます。その中の折りたたみ可能なセクションは**drawers**(ドロワー)と呼ばれます。ドロワーは独立したウィンドウに切り離し、さらに**bubble**(バブル)と呼ばれる小さな移動可能なボタンに最小化できます。
@@ -308,6 +333,33 @@ Game controls、Session、Volume、Game Assets、接続したチャット、パ�
 }
 ```
 
+## フローティングパネルのスタイル
+
+コンピューターでは、Settings、Chats、Characters、Personas、Lorebooks、Presets、Connections、Agentsを独立したフローティングウィンドウにできます([作業の隣にパネルを浮かべる](../settings/settings-overview.md#float-a-panel-beside-your-work-computer)を参照)。これらはチャットウィンドウではないため、上記のクラスは適用されません。テーマでは次を使えます。
+
+| 部分 | クラスまたは属性 |
+| --- | --- |
+| フローティングパネルを載せるレイヤー | `.mari-snap-float` |
+| パネルのウィンドウ | `.mari-snap-float__panel` |
+| タイトルバー | `.mari-snap-float__header` |
+| ウィンドウの配置 | `.mari-snap-float`の`data-snap-float`: 自由配置では`"free"`、画面端にドッキングした場合は`"left"`または`"right"`、画面全体を使う場合は`"max"` |
+
+ウィンドウの背景は`--sidebar`なので、`--sidebar`を設定するテーマでは、その色がすでに反映されます。枠線、角の丸み、影、ウィンドウ背後のぼかしにはクラスを使ってください。テーマのルールは、`!important`なしでデフォルトを上書きします。
+
+```css
+.mari-snap-float__panel {
+  backdrop-filter: blur(14px);
+}
+
+.mari-snap-float[data-snap-float="free"] > .mari-snap-float__panel {
+  box-shadow:
+    0 0 0 1px rgb(120 170 255 / 0.3),
+    0 24px 48px -12px rgb(0 0 0 / 0.5);
+}
+```
+
+スタイルを変えるのはこれらのウィンドウだけにしてください。操作部品を隠したり、覆ったり、移動したりするためには使わないでください。
+
 ## メッセージ、入力欄、チャットの操作部品の外観
 
 3つの**Apply preset**スイッチを使うと、カスタムテーマでもチャットのほかの部分にウィジェットのデザインを適用できます。以下の変数で各部分を上書きできます。CSSを自分で書きたくない場合は、Professor Mariに統一感のあるチャットテーマを依頼してください。
@@ -348,6 +400,8 @@ Game controls、Session、Volume、Game Assets、接続したチャット、パ�
 
 未設定の変数は、ウィジェットの設定とプリセットに従います。組み込みのスタイルを通してこれらの変数を適用するには、対応するスイッチがオンである必要があります。**Apply preset shape**がオンでも、Conversationメッセージは元の形を保ちます。カスタムテーマでクラスを直接指定することもできます。装飾のために切り抜く場合も、フォーカスの輪郭、メニュー、メッセージの内容は切り抜かないようにしてください。
 
+Conversationの吹き出しの最大幅は、デフォルトで`32rem`です。`--mari-conversation-bubble-max-width`を設定すると、**Apply preset**(プリセットを適用)スイッチに関係なく変更できます。たとえば`:root { --mari-conversation-bubble-max-width: 100%; }`です。コンピューターでは、**Settings → Conversation → Conversation layout**(設定 → Conversation → Conversationのレイアウト)の**Custom bubble width**(吹き出しの幅をカスタマイズ)がオンの間は、そちらが優先されます。
+
 スマートフォンでは、3点メニューを開くと丸いボタンが展開されます。開閉ボタンは`[data-chat-tools-menu-button]`、開いたボタン列は`[data-chat-tools-menu]`で、各リスト項目の`data-chat-tools-menu-item`には、そのウィンドウのIDが設定されます。ツールのボタンは`.mari-window-bubble.mari-chat-tools-button`を使い、`data-chat-tools-menu-tool`にも同じIDが設定されます。ボタン列にはウィンドウの枠がありません。ボタンは丸い形を保ち、チャットのほかの部分に適用する3つのスイッチとは独立して、ウィジェットの色とボタンのサイズに従います。
 
 ## キャラクターシートのスタイル
@@ -372,10 +426,14 @@ Game controls、Session、Volume、Game Assets、接続したチャット、パ�
 次の例は、あるルールセットのランク2を星2つで表示します。変更したい各ランクに同様のルールを2つずつ追加します。点、名前、ローマ数字、数値でランクを表示する場合だけ使ってください。判定値表示では`__rank-value`に判定値が入るため、それを隠してしまいます。
 
 ```css
-.mari-ruleset-sheet[data-ruleset="local/my-rules"] .mari-ruleset-sheet__rank[data-rank="2"] .mari-ruleset-sheet__rank-value {
+.mari-ruleset-sheet[data-ruleset="local/my-rules"]
+  .mari-ruleset-sheet__rank[data-rank="2"]
+  .mari-ruleset-sheet__rank-value {
   font-size: 0;
 }
-.mari-ruleset-sheet[data-ruleset="local/my-rules"] .mari-ruleset-sheet__rank[data-rank="2"] .mari-ruleset-sheet__rank-value::after {
+.mari-ruleset-sheet[data-ruleset="local/my-rules"]
+  .mari-ruleset-sheet__rank[data-rank="2"]
+  .mari-ruleset-sheet__rank-value::after {
   content: "★★";
   font-size: 0.6875rem;
 }

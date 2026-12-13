@@ -31,7 +31,7 @@ Im klassischen Layout liegen diese Abschnitte im Tab **Appearance** hinter vier 
 | Einstellung | Was sie tut |
 | --- | --- |
 | **Visueller Stil** | **Default (Marinara)** ist ein Retro-Y2K-Look mit Leuchteffekten. **SillyTavern** ist ein aufgeräumter, minimalistischer Look. Die Wahl ändert nur das Aussehen und hat nichts mit dem Import aus SillyTavern zu tun. **Stage** nutzt die Pflaumen-, Messing- und Karmesintöne des neuen Layouts. Ein Stil ändert Akzent, Flächen und Effekte; die Farben der Chat-Modi (Cyan für Conversation, Orange für Roleplay, Pink für Game) bleiben in jedem Stil gleich, ebenso die Home-Widgets und Abzeichen, die sich danach richten. |
-| **New layout (UI overhaul preview)** (Neues Layout – Vorschau der UI-Überarbeitung) | Standardmäßig an. Schalte die Option aus, um zum klassischen Layout zurückzukehren. Diese Anleitungen beschreiben zuerst das neue Layout. |
+| **Neues Layout** | Standardmäßig an. Schalte die Option aus, um zum klassischen Layout zurückzukehren. Diese Anleitungen beschreiben zuerst das neue Layout. |
 | **Look on this device** (Aussehen auf diesem Gerät) | **Same as my other devices** (wie auf meinen anderen Geräten, der Standard) teilt deinen visuellen Stil, deine Farben, deine Schriftart und dein eigenes Theme mit allen Geräten. **Only this device** (nur dieses Gerät) gibt diesem Gerät ein eigenes Aussehen, zum Beispiel Light auf dem Handy und Dark am Computer. |
 | **Farbschema** | **Dark** (der Standard), **Light**, **Follow system** (Systemeinstellung folgen) oder **Follow time of day** (Tageszeit folgen); die letzte Option wechselt nach der Uhr dieses Geräts zu den von dir gewählten Zeiten. |
 | **Eigener Mauszeiger** | Standardmäßig an. Nutzt den Marinara-Zeiger in der Akzentfarbe. Schalte die Option aus, um deinen Systemzeiger zu nutzen oder den Zeiger von einem eigenen Theme festlegen zu lassen. |
@@ -58,7 +58,7 @@ Im klassischen Layout liegen diese Abschnitte im Tab **Appearance** hinter vier 
 | **Extra extra large** | 30 px |
 | **Maximum** | 34 px |
 
-Auf einem Handy schaffen die Ansichten bei größeren Anzeigegrößen Platz für den größeren Text. Die Schaltflächen der oberen Leiste wachsen nicht weiter, und der Chat-Titel zeigt das Symbol des Modus ohne dessen Kürzel (**CO**, **RP** oder **GM**). Die Home-Schaltflächen **Conversation**, **Roleplay** und **Game** verteilen sich auf mehr Zeilen, statt ihre Namen zu kürzen. **Weiterchatten** zeigt den Modus jedes Chats als Symbol an. Dadurch bleibt für den Chatnamen Platz auf bis zu zwei Zeilen.
+Auf einem Handy schaffen die Ansichten bei größeren Anzeigegrößen Platz für den größeren Text. Die Schaltflächen der oberen Leiste wachsen nicht weiter, und der Chat-Titel zeigt das Symbol des Modus ohne dessen Kürzel (**CO**, **RP** oder **GM**). Die Home-Schaltflächen **Conversation**, **Roleplay** und **Game** verteilen sich auf mehr Zeilen, statt ihre Namen zu kürzen. **Letzte Chats** zeigt den Modus jedes Chats als Symbol an. Dadurch bleibt für den Chatnamen Platz auf bis zu zwei Zeilen.
 
 - **Chat-Schriftgröße** ist ein Schieberegler für den Text der Chat-Nachrichten, von 12 px bis 72 px. Der Standard ist 16 px. Die angezeigte Größe gilt bei der Standard-Anzeigegröße; eine größere oder kleinere **Anzeigegröße** skaliert den Chat-Text mit dem Rest der App.
 
@@ -127,6 +127,9 @@ Fertige Themes sowie Themes, die du selbst erstellst oder importierst. Siehe [Ei
 ## Der Tab Conversation
 
 - **Chat Layout** (in **Conversation-Layout**) ändert mit einer Live-Vorschau, wie Conversation-Nachrichten aussehen. **Linear** (der Standard) zeigt Zeilen im Chat-Stil. **Bubbles** zeigt Sprechblasen wie im Messenger.
+- **Custom bubble width** (standardmäßig aus) legt fest, wie breit Nachrichtenblasen im Layout **Bubbles** auf breiten Bildschirmen werden können. Ist die Option aus, endet eine Blase bei einer Lesebreite von etwa 65 bis 75 Zeichen pro Zeile. Schalte sie ein, um den Regler **Bubble width** von 40 % bis 100 % des Chatbereichs anzuzeigen, beginnend bei 75 %; bei 100 % füllen Blasen die Zeile neben dem Avatar. **Linear**-Zeilen nutzen bereits die volle Breite und ändern sich nicht.
+- **Custom message box width** (standardmäßig aus) macht das Eingabefeld unten im Chat schmaler und zentriert es. Schalte die Option ein, um den Regler **Message box width** von 40 % bis 100 % des Chatbereichs anzuzeigen, beginnend bei 75 %.
+- Auf Handys und in Fenstern unter 768 Pixeln Breite bleiben für beide Einstellungen die Standardbreiten erhalten.
 - **Avatarform** ist **Circular** oder **Square**. Die Größe der Avatare bleibt gleich.
 - **Profilbilder auf Handys** legt für alle Chat-Modi fest, welche Bilder neben Nachrichten auf einem Handy erscheinen. **Mini** (der Standard) zeigt ein kleines Bild neben jedem Namen: vor dem Namen eines Charakters und hinter deinem. So behalten Nachrichten die volle Breite. **Vollständig** behält die Bildspalte bei, und **Aus** blendet die Bilder aus. Auf Tablets und Computern erscheint immer das vollständige Bild.
 - **Conversation Theme** (in **Conversation-Hintergrund**) legt einen zweifarbigen Verlauf hinter jeden Conversation-Chat. Die Tabs **Dark** und **Light** behalten jeweils ihren eigenen Verlauf. Das ist ein Standard für alle Conversation-Chats, keine Einstellung pro Chat.

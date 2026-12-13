@@ -9,7 +9,7 @@
 1. 复制与你的系统掷骰方式相符的示例文件：
    - [`ember-roads.json`](https://github.com/Pasta-Devs/Marinara-Engine/blob/staging/docs/examples/rulesets/ember-roads.json) 是一个有三项属性的小型 2d6 系统。它说明格式中没有任何内容预设 d20 或六项属性。
    - [`gravewatch.json`](https://github.com/Pasta-Devs/Marinara-Engine/blob/staging/docs/examples/rulesets/gravewatch.json) 是一个有三个评级和六项专业技能的小型十面骰池系统。
-   - 官方 [5e (SRD 5.1) 包](https://github.com/Pasta-Devs/Marinara-Agents/tree/staging/packages/ruleset-5e-2014)，一个完整规模的例子。Agent Organizer(智能体管理器) 安装的就是其中的 `ruleset.json` 和 `catalogs/`。
+   - 官方 [5e (SRD 5.1) 包](https://github.com/Pasta-Devs/Marinara-Agents/tree/staging/packages/ruleset-5e-2014)，一个完整规模的例子。Agents 页面安装的就是其中的 `ruleset.json` 和 `catalogs/`。
 2. 把 `id` 改成你自己的。ID 由小写字母、数字和单个连字符组成，例如 `ember-roads`。
 3. 用记事本或 VS Code 等文本编辑器打开你的副本，并以 `.json` 结尾保存。先改 `name`，再改 `sheet` 里的属性名称，然后改 `rests` 和 `gm` 文本。[文件组成](#parts-of-the-file)列出了每个键，[参考页面](#reference-pages)链接到讲解这些键的页面。
 4. 导入它（见[试用你的规则集](#try-your-ruleset)）。导入会在保存任何内容之前检查整个文件，并逐行报告问题。

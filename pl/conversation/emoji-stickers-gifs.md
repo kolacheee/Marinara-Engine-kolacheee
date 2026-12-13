@@ -94,7 +94,7 @@ Przycisk tagu pokazuje teraz tę nazwę. Obowiązują te same limity rozmiaru, a
 
 Aplikacja informuje odpowiadającą postać, których własnych emoji i naklejek może używać. Aby zmienić sposób ich wyboru, kliknij ikonę koła zębatego **Selection preferences** na górze zakładki **Custom emojis** lub **Stickers**. Obie otwierają to samo ustawienie, zapisywane dla każdego czatu osobno.
 
-- **Semantic** (domyślnie): oferuje te, które najlepiej pasują do ostatniej rozmowy. Używa małego modelu na twoim komputerze. Jeśli nie jest dostępny, wybiera losowo. Gdy odpowiada jedna postać, jej własne emoji i naklejki są oceniane razem ze wspólnymi, a przy zbliżonych wynikach wygrywają jej własne.
+- **Semantic** (domyślnie): oferuje te, które najlepiej pasują do ostatniej rozmowy. Używa małego modelu na twoim komputerze. Jeśli nie jest dostępny, wybiera losowo. Gdy odpowiada jedna postać, jej własne emoji i naklejki są oceniane razem ze wspólnymi, a przy zbliżonych wynikach wygrywają jej własne. Gdy model dla zadania **Embeddingi** odczytuje obrazy, tak jak wbudowany Nemotron-3.5-Embed-1B, analizuje też każdy obraz wraz z jego nazwą i opisem, więc emoji nazwane `img_12` jest proponowane, gdy przedstawia temat rozmowy. Każdy obraz odczytuje raz, w tle, co na procesorze zajmuje około 10-15 sekund na obraz. Do czasu odczytania obraz jest oceniany według nazwy i opisu.
 - **Random**: oferuje losowy zestaw przy każdej odpowiedzi.
 - **Tool-call**: model wybiera pasujące przy każdej odpowiedzi. Wybierz model w polu **Select a model...**. Jeśli żaden nie jest ustawiony albo wybór się nie uda, używa trybu Semantic. Jest pomijany, gdy w jednej grupowej turze odpowiada kilka postaci.
 

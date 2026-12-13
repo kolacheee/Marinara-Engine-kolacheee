@@ -135,7 +135,7 @@ node scripts/run-regressions.mjs --filter logging-
 
 ## A4. 견고성
 
-모두 기본적으로 꺼진 환경 설정이며 `docs/CONFIGURATION.md`의 견고성 표와 `.env.example`에 설명합니다. 별도 파일이라 독립 검토, 분리, 되돌리기가 가능합니다. 새 인수와 필드는 선택적이며 이 커밋은 `isRateLimitError`/`base-provider.ts`을 바꾸지 않습니다.
+모두 기본적으로 꺼진 환경 설정이며(#10574부터 켜진 `STORAGE_YIELDING_SERIALIZE`은 예외입니다) `docs/CONFIGURATION.md`의 견고성 표와 `.env.example`에 설명합니다. 별도 파일이라 독립 검토, 분리, 되돌리기가 가능합니다. 새 인수와 필드는 선택적이며 이 커밋은 `isRateLimitError`/`base-provider.ts`을 바꾸지 않습니다.
 
 <a id="a4a-storage-writes"></a>
 
@@ -146,23 +146,23 @@ node scripts/run-regressions.mjs --filter logging-
 **추가 사항.**
 
 - `STORAGE_SKIP_UNCHANGED_WRITES`은 내용이 이 프로세스의 마지막 영구 쓰기와 같고 디스크의 크기/mtime도 같으면 생략합니다. `.bak`에서 복구한 파일은 항상 다시 씁니다.
-- `STORAGE_YIELDING_SERIALIZE`은 큰 샤드를 12ms 조각으로 직렬화하며 이벤트 루프에 양보합니다. 긴 채팅 저장이 다른 요청을 막지 않으며 `serializeTableRows`과 바이트 단위로 같습니다.
+- `STORAGE_YIELDING_SERIALIZE`은 큰 샤드를 12ms 조각으로 직렬화하며 이벤트 루프에 양보합니다. 긴 채팅 저장이 다른 요청을 막지 않으며 `serializeTableRows`과 바이트 단위로 같습니다. **#10574부터 기본적으로 켜져 있으며**, 200만 자를 넘는 텍스트도 조각으로 나눠 씁니다(`textWriteSlices`, 서로게이트 쌍은 나누지 않습니다). 100MB 샤드를 한 번의 `writeFile` 호출로 인코딩하면 약 240ms 동안 다른 요청을 막았습니다. `STORAGE_YIELDING_SERIALIZE=false`로 설정하면 직렬화와 쓰기를 한 번에 호출하는 방식으로 돌아갑니다.
 
-**유지되는 점.** 둘 다 끄면 `serializeTableRows`, `beforeTableWrite`, `atomicWriteFile`이 기존대로입니다. 실제 쓰기는 항상 `atomicWriteFile`을 거칩니다.
+**유지되는 점.** `STORAGE_SKIP_UNCHANGED_WRITES`을 끄고 `STORAGE_YIELDING_SERIALIZE=false`로 설정하면 `serializeTableRows`, `beforeTableWrite`, `atomicWriteFile`이 기존대로입니다. 실제 쓰기는 항상 `atomicWriteFile`을 거칩니다.
 
 **확인 방법.** `node scripts/run-regressions.mjs --filter robustness-storage-write`
 
-**끄기 / 되돌리기.** 두 설정을 지정하지 마세요.
+**끄기 / 되돌리기.** `STORAGE_SKIP_UNCHANGED_WRITES`을 지정하지 않고 `STORAGE_YIELDING_SERIALIZE=false`로 설정하세요.
 
 <a id="a4b-windows-boot"></a>
 
 ### A4b. Windows 시작
 
-**기존 동작.** 쓰기 임대는 `file-backed-store.ts`의 `readBootId()`로 OS 부팅을 식별합니다. 매번 PowerShell(Windows에서 약 1.5~2초)과 `reg.exe` 식별 조회를 실행합니다.
+**기존 동작.** 쓰기 임대는 `platform/writer-lease.ts`의 `readBootId()`로 OS 부팅을 식별합니다. 매번 PowerShell(Windows에서 약 1.5~2초)과 `reg.exe` 식별 조회를 실행합니다.
 
 **추가 사항.**
 
-- `STORAGE_CACHE_WINDOWS_BOOT_ID`는 OS 부팅별 정확한 결과를 `DATA_DIR/.writer-boot-id.json`에 캐시합니다(`db/writer-boot-id-cache.ts`). `LOCALAPPDATA`에는 쓰지 않습니다.
+- `STORAGE_CACHE_WINDOWS_BOOT_ID`는 OS 부팅별 정확한 결과를 `DATA_DIR/.writer-boot-id.json`에 캐시합니다(`platform/writer-boot-id-cache.ts`). `LOCALAPPDATA`에는 쓰지 않습니다.
 - 항상 활성: `reg.exe`/PowerShell에 `windowsHide`를 전달하여 콘솔 없이 시작할 때 창이 깜박이지 않게 합니다. 다른 영향은 없습니다.
 
 **유지되는 점.** 임대 로직과 조회 자체는 같으며 끄면 시작마다 조회합니다.
@@ -177,7 +177,7 @@ node scripts/run-regressions.mjs --filter logging-
 
 **기존 동작.** `packages/server/src/index.ts`는 `shutdown(signal)`으로 SIGINT/SIGTERM 및 Windows 외의 SIGHUP를 처리하고, 반복은 warn과 함께 무시합니다. 8초 `armShutdownDeadline`를 설정하고 모든 런타임 정지를 기다린 뒤 `closeDB()`을 호출합니다. 순서는 유지합니다.
 
-**추가 사항.** `index.ts`/`app.ts`가 쓰는 `lib/shutdown-signals.ts`/`lib/shutdown-steps.ts`:
+**추가 사항.** `index.ts`/`app.ts`가 쓰는 `platform/shutdown-signals.ts`/`lib/shutdown-steps.ts`:
 
 - `SHUTDOWN_WINDOWS_CONSOLE_SIGNALS`: Ctrl+Break와 콘솔 닫기에도 같은 정상 종료를 수행하며 Windows의 약 5초 안에 맞춥니다.
 - `SHUTDOWN_FORCE_EXIT_ON_REPEAT`: 첫 Ctrl+C 뒤 1.5초를 넘겨 두 번째 입력이 오면 강제 종료합니다.

@@ -124,7 +124,7 @@ La copie de sécurité occupe autant d'espace qu'une sauvegarde complète. Pour 
 **Importer un profil** ne ramène jamais les clés API ni les liens de webhook, même depuis un `.zip` de **Télécharger la sauvegarde**. Une clé API est le code secret que te donne un service. Le fichier de profil et le profil dans une sauvegarde ont ces valeurs vides. Après un import sur un nouvel ordinateur, tu dois donc saisir tes clés à nouveau :
 
 1. Ouvre **Library → Connections** (Bibliothèque → Connexions).
-2. Ouvre chaque compte que tu utilises, saisis sa clé API et enregistre. Voir [Se connecter à un fournisseur d'IA](../connections/connecting-to-a-provider.md).
+2. Ouvre chaque connexion que tu utilises, saisis sa clé API et enregistre. Voir [Se connecter à un fournisseur d'IA](../connections/connecting-to-a-provider.md).
 3. Saisis à nouveau le lien de webhook sur chaque outil personnalisé qui en utilise un.
 
 Certains réglages de chat avec des adresses ou des clés (Discord, DeepL, Intiface) reviennent aussi vides. Saisis-les à nouveau dans les **Réglages du chat** de chaque chat.
@@ -132,7 +132,7 @@ Certains réglages de chat avec des adresses ou des clés (Discord, DeepL, Intif
 Certains réglages appartiennent à l'installation où tu les as définis. Un profil les exclut, et un import conserve ceux que cette installation possède déjà. Définis-les à nouveau sur un nouvel ordinateur :
 
 - les notifications push : **Envoyer des notifications push**, le **Serveur ntfy** et le **Sujet** (voir [Notifications](../settings/settings-overview.md#notifications)) ;
-- le **Mode d'autorisations**, l'**Environnement d'exécution** et **Lire le manuel avant la première modification** de Professor Mari ;
+- le **Mode d'autorisations**, le réglage **Sa façon de travailler** et **Lire le manuel avant la première modification** de Professor Mari ;
 - **Autoriser l'import d'agents personnalisés** et **Autoriser l'import d'extensions tierces** ;
 - l'adresse et la clé API de ton service de synthèse vocale et de ton serveur de reconnaissance vocale. Les voix et les autres réglages vocaux restent inclus dans le profil.
 

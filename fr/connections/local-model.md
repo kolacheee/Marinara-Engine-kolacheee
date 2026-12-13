@@ -2,7 +2,7 @@
 
 **Sidecar** est le modèle intégré : un petit modèle d'IA que Marinara télécharge et exécute sur l'ordinateur où Marinara tourne. Il n'a besoin ni de clé API ni de compte en ligne, et rien ne quitte cet ordinateur. Quand tu ouvres Marinara depuis un téléphone, Sidecar tourne toujours sur l'ordinateur, pas sur le téléphone.
 
-Comme il est petit, il convient au travail d'assistance en arrière-plan : les agents trackers (des assistants qui gardent la trace des détails de l'histoire), les effets de scène en Game Mode, les embeddings des lorebooks, ces recueils de faits sur ton univers, et les vérifications de décision. Il est trop faible pour un bon roleplay ou pour les retouches de Professor Mari. Pour ça, utilise un compte plus puissant. Voir [Se connecter à un fournisseur d'IA](connecting-to-a-provider.md).
+Comme il est petit, il convient au travail d'assistance en arrière-plan : les agents trackers (des assistants qui gardent la trace des détails de l'histoire), les effets de scène en Game Mode, les embeddings des lorebooks, ces recueils de faits sur ton univers, et les vérifications de décision. Il est trop faible pour un bon roleplay ou pour les retouches de Professor Mari. Pour ça, utilise une connexion plus puissante. Voir [Se connecter à un fournisseur d'IA](connecting-to-a-provider.md).
 
 Si **Sidecar** n'apparaît pas dans **Sur cet appareil**, tu as une installation "Lite", une build allégée sans l'environnement d'exécution local.
 

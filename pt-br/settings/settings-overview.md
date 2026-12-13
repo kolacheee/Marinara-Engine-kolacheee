@@ -71,8 +71,8 @@ Se você desativou **Novo layout** em **Configurações → Aparência → Tema*
 | --- | --- |
 | **Idioma** | O idioma da interface e o idioma destes guias. Veja [Idioma](#language). |
 | **Início** | Um botão liga/desliga por widget do Início, em **Integrados**, **Agentes** e **Pessoais**. **Widgets** no Início abre esta seção. Veja [Widgets do Início](../home/welcome.md#home-widgets). |
-| **Confirmações e ajuda** | **Confirmar antes de excluir**, **Ocultar botão de ajuda do chat**, **Dicas de recursos** (com **Mostrar dicas novamente**) e **Tutoriais**. |
-| **Extras** | **Conquistas**, **Desativar temas sazonais do Marinara** e **Player de música**. |
+| **Confirmações e ajuda** | **Confirmar antes de excluir**, **Show the Help button in chats**, **Dicas de recursos** (com **Mostrar dicas novamente**) e **Tutoriais**. |
+| **Extras** | **Conquistas**, **Seasonal themes** e **Player de música**. |
 | **Professor Mari** | Busca, respostas rápidas, o tamanho das janelas da Busca e da Professor Mari, as permissões e a aparência dela. Veja [Professor Mari](../home/professor-mari.md). |
 | **Notificações** | Posição de avisos, sons, notificações do navegador e Android e push por ntfy. Veja [Notificações](#notifications). |
 
@@ -92,10 +92,10 @@ Em **Idioma da documentação**, o inglês já vem embutido. Escolha outro idiom
 | Configuração | O que ela faz |
 | --- | --- |
 | **Confirm before deleting** | Pergunta antes de o Marinara excluir para sempre um chat, um personagem ou outro item. Padrão: ativado. |
-| **Hide chat Help button** | Esconde o botão **Help** nos chats de Conversation, Roleplay e Game. Padrão: desativado. |
+| **Show the Help button in chats** | Mostra o botão **Ajuda** nos chats de Conversation, Roleplay e Game. Desative para remover o botão. Padrão: ativado. |
 | **Tutoriais** | **Repetir o tour de boas-vindas**, repetir o tutorial deste dispositivo ou **Mostrar novamente as dicas dos modos de chat**. Veja [O tutorial de primeiro uso](../home/tutorial.md). |
 | **Achievements** | Acompanha as conquistas, mostra os avisos de desbloqueio e o widget de Conquistas. Veja [Conquistas](../home/achievements.md). Padrão: ativado. |
-| **Desativar temas sazonais do Marinara** | Desliga os visuais sazonais do Marinara. Padrão: desativado. |
+| **Seasonal themes** | Os visuais sazonais do Marinara são ativados sozinhos na época do ano correspondente. Desative para manter o seu próprio visual. Padrão: ativado. |
 | **Music Player** | Mostra o Music Player compacto. Ele precisa do agente **Music DJ**, de **Biblioteca → Agentes**, e fica esmaecido até você instalá-lo. Veja [Música](../media/music.md). Padrão: ativado. |
 
 **Mostrar barra de status do Android** e **Abrir o inicializador do Android (aplicativo ou navegador)** ficam em **Configurações → Aparência → Layout**, e só no aplicativo Android.
@@ -107,6 +107,8 @@ O Marinara toca um som embutido nas notificações. Para usar o seu próprio som
 1. Abra **Settings → General → Notifications**.
 2. Clique em **Escolher som** em **Som personalizado**: MP3, WAV, OGG, M4A, MP4 ou WebM, de até 10 MB.
 
+**Som de resposta do modo Conversation**, **Som de resposta do modo Roleplay** e **Som de resposta do modo Game** escolhem quais chats tocam um aviso quando uma resposta chega enquanto você está em outro chat. A opção **Sons só quando Marinara está fora de foco** os mantém silenciosos enquanto você está olhando para Marinara.
+
 O som toca em todos os dispositivos conectados a este servidor. Você pode ouvir, trocar ou remover o som. Se o arquivo não puder ser lido, o Marinara toca o som embutido. O arquivo faz parte dos backups e das exportações de perfil.
 
 **Background Notifications** cobrem as mensagens de Conversation que os personagens enviam por conta própria. **Generation Completion Notifications** cobrem as respostas que você mesmo inicia em Conversation, Roleplay e Game Mode. As duas funcionam enquanto o Marinara está aberto, mas sem o foco da tela. Elas nunca mostram o conteúdo das mensagens. **Posição das notificações** define onde as mensagens de erro e os outros avisos aparecem, tanto em computadores quanto em tablets e celulares. **Embaixo** (o padrão) os mostra no canto inferior direito no computador ou em um tablet na horizontal, e ao longo da borda inferior no celular ou em um tablet na vertical, sempre acima da caixa de mensagem e dos botões de uma caixa de diálogo. **Em cima** os mostra no centro da parte superior, logo abaixo da barra superior e de qualquer cabeçalho de página, barra de ferramentas ou botão de chat abaixo dela, para não cobrir esses controles. Quando você vai para outra página, os avisos sobre a página anterior desaparecem.
@@ -115,7 +117,7 @@ O som toca em todos os dispositivos conectados a este servidor. Você pode ouvir
 
 **Notificações push (ntfy)** chegam mesmo com todas as abas e a app Android fechadas. O servidor envia pelo ntfy, serviço grátis com app Android e iPhone.
 
-Instale ntfy primeiro. Abra Marinara no computador servidor ou tenha o segredo de administrador neste dispositivo. Veja [Acesso remoto](../REMOTE_ACCESS.md).
+Instale o aplicativo ntfy no celular primeiro. Abra Marinara no computador servidor ou tenha o segredo de administrador neste dispositivo. Veja [Acesso remoto](../REMOTE_ACCESS.md).
 
 1. Em **Configurações → Geral → Notificações**, ative **Enviar notificações push**. Cria um **Tópico** aleatório, canal privado dos avisos.
 2. No celular, use **Abrir no ntfy**, ou **Copiar** e assine o tópico no ntfy.
@@ -190,7 +192,7 @@ Este botão liga/desliga fica em **Configurações → Avançado → Segurança*
 
 ### Informações da mensagem
 
-Estes botões ficam em **Configurações → Conversando → Informações da mensagem**. Todos vêm desativados por padrão, exceto **Show context usage** e **Show "older messages not sent" note**.
+Estes botões ficam em **Configurações → Conversando → Informações da mensagem**. Todos vêm desativados por padrão, exceto **Show context usage**, **Show "older messages not sent" note** e **Show model switch notice**.
 
 | Botão | O que ele faz |
 | --- | --- |
@@ -200,6 +202,7 @@ Estes botões ficam em **Configurações → Conversando → Informações da me
 | **Show context usage** | Mostra o quanto a janela de contexto estava cheia na última requisição medida, nos seletores de conexão e nas configurações do chat de Game. |
 | **Show message numbers** | Mostra um número em cada mensagem. |
 | **Show "older messages not sent" note** | Mostra um aviso abaixo da resposta mais recente quando as mensagens mais antigas não couberam no prompt. Uma resposta cortada ou vazia continua mostrando o próprio aviso. |
+| **Show model switch notice** | Depois que o modelo de um chat muda, uma mensagem informa o nome do novo modelo, com **Desfazer** e **Make it my Main model**. |
 
 **Incluir o raciocínio nas exportações** e **Incluir as notas privadas nas exportações** ficam em **Configurações → Dados → Exportações de chats**. Veja [Exportando e importando chats](../chats/export-import.md).
 

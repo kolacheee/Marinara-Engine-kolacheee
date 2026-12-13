@@ -6,11 +6,11 @@ Agenci to niewielcy pomocnicy AI, którzy działają wokół głównej odpowiedz
 
 Agentów włącza się osobno w każdym czacie, a nie przy postaci. Dwa czaty z tą samą postacią mogą korzystać z różnych agentów.
 
-Świeża instalacja nie zawiera opcjonalnych agentów. Instaluje się ich przez **Biblioteka → Agenci**, czyli sklep z oficjalnymi pakietami instalowanymi jednym kliknięciem. W klasycznym układzie nosi on nazwę **Agent Organizer**. Kod źródłowy i katalog są publicznie dostępne w repozytorium [Pasta-Devs/Marinara-Agents](https://github.com/Pasta-Devs/Marinara-Agents). Instaluj przez tę stronę, żeby Marinara mogła sprawdzić zgodność, uprawnienia i sumy kontrolne plików. Co robi każdy agent, opisuje przewodnik [Agenci do pobrania: przegląd pakietów](built-in-agents.md). Jak zrobić własnego, wyjaśnia [Tworzenie własnych agentów](custom-agents.md).
+Świeża instalacja nie zawiera opcjonalnych agentów. Instaluje się ich przez **Biblioteka → Agenci**, czyli sklep z oficjalnymi pakietami instalowanymi jednym kliknięciem. W ustawieniach czatu i klasycznym układzie otwiera go przycisk **Przeglądaj agentów**, a strona nosi tytuł **Agenci**. Kod źródłowy i katalog są publicznie dostępne w repozytorium [Pasta-Devs/Marinara-Agents](https://github.com/Pasta-Devs/Marinara-Agents). Instaluj przez tę stronę, żeby Marinara mogła sprawdzić zgodność, uprawnienia i sumy kontrolne plików. Co robi każdy agent, opisuje przewodnik [Agenci do pobrania: przegląd pakietów](built-in-agents.md). Jak zrobić własnego, wyjaśnia [Tworzenie własnych agentów](custom-agents.md).
 
 ## Dodawanie agenta do czatu
 
-Zanim zaczniesz: najpierw zainstaluj agenta. Otwórz **Biblioteka → Agenci**, znajdź agenta w sekcji **Dostępne** i kliknij **Pobierz**. Zobacz [Instalowanie i aktualizowanie agentów](#install-and-update-agents).
+Zanim zaczniesz: najpierw zainstaluj agenta. Otwórz **Biblioteka → Agenci**, znajdź agenta na zakładce **Wszystkie** i kliknij **Pobierz**. Zobacz [Instalowanie i aktualizowanie agentów](#install-and-update-agents).
 
 1. Otwórz czat.
 2. Otwórz **Ustawienia czatu** i znajdź sekcję **Agents**.
@@ -87,10 +87,11 @@ Jeśli widzisz ostrzeżenie, usuń niepotrzebnych agentów albo przenieś częś
 
 Otwórz **Biblioteka → Agenci**. Działa na komputerze i na telefonie.
 
-- **Zainstalowane** pokazuje wszystko, co masz, **Dostępne** pokazuje agentów do pobrania, a **Aktualizacje** wymienia zainstalowanych agentów, dla których jest nowsza wersja.
+- **Zainstalowane** pokazuje wszystko, co masz, **Wszystkie** pokazuje wszystkich agentów w katalogu, zainstalowanych lub nie, a **Aktualizacje** wymienia zainstalowanych agentów, dla których jest nowsza wersja.
 - **Wszystkie sekcje** zawęża listę do jednej sekcji, takiej jak **Aplikacje**, **Gry na czacie**, **Pomoc w pisaniu** albo **Trackery**, a **Wszystkie tryby** do jednego trybu czatu. **Szukaj agentów**, menu sortowania oraz **Lista** / **Galeria** działają na każdej liście.
 - **Zestawy startowe** instaluje gotowy zestaw agentów naraz. **Nowy agent** rozpoczyna tworzenie [własnego agenta](custom-agents.md).
 - Wybierz agenta, żeby zobaczyć jego opis, rozmiar pliku do pobrania, uprawnienia, zgodność i **Version history** (historia wersji). Kliknij **Get**, aby go zainstalować. Menu **⋯** zawiera opcję **Uninstall** (odinstalowanie).
+- Agent przeznaczony dla nowszej wersji aplikacji Marinara pokazuje **Needs app update** (wymaga aktualizacji aplikacji) zamiast **Pobierz**. Zaktualizuj aplikację, a potem go pobierz. **Zainstaluj wszystkie** pomija takiego agenta.
 - Menu **⋯** obok tytułu zawiera opcje **Update all** (aktualizacja wszystkich), **Install all** (instalacja wszystkich), **Refresh catalog** (odświeżenie katalogu) i **Uninstall all** (odinstalowanie wszystkich).
 
 Zainstalowani agenci trafiają do grup **Apps**, **Writer Agents**, **Tracker Agents** (agenci trackerów) i **Misc Agents**, a dodatkowo jest grupa **Custom Agents** (agenci własni) na agentów, których tworzysz. **Apps** to pakiety z własną zakładką Home, takie jak Noodle i Slurp. Używa się ich osobno, zamiast dodawać je do czatu.
@@ -101,7 +102,7 @@ Odinstalowanie pakietu usuwa jego kod i ustawienia, ale zachowuje wiadomości i 
 
 ### Czytanie poradników agenta
 
-Otwórz stronę agenta w **Agent Organizer** i kliknij **Przeczytaj, jak działa ten agent**. Przegląd otworzy się w oknie dokumentacji. To samo okno możesz też otworzyć przyciskiem z książką w nagłówku strony pobranego agenta. Wybierz temat z listy, aby przeczytać więcej. Na telefonie wrócisz do listy strzałką wstecz. Zamknij okno, aby wrócić do strony agenta.
+Otwórz stronę agenta w **Biblioteka → Agenci** i kliknij **Przeczytaj, jak działa ten agent**. Przegląd otworzy się w oknie dokumentacji. To samo okno możesz też otworzyć przyciskiem z książką w nagłówku strony pobranego agenta. Wybierz temat z listy, aby przeczytać więcej. Na telefonie wrócisz do listy strzałką wstecz. Zamknij okno, aby wrócić do strony agenta.
 
 **Zobacz źródło** otwiera oryginalny poradnik. Część agentów ma na razie tylko krótkie podsumowanie lub zewnętrzny odnośnik, dopóki autorzy nie dodadzą poradników tematycznych. Jeśli poradnik się nie wczytuje, spróbuj ponownie po połączeniu z siecią. Otwierane wcześniej poradniki mogą być dostępne przez siedem dni; zapisana kopia może być nieaktualna.
 
@@ -116,7 +117,7 @@ Gdy jest dostępna nowsza zgodna wersja zainstalowanego pakietu, otwiera się ok
 3. Kliknij **Update all** (albo **Update 2 of 3** (aktualizacja 2 z 3), gdy część pól odznaczono). Każdy wiersz pokazuje **Updated** (zaktualizowano) albo **Failed** (niepowodzenie). Wiersz nieudanej aktualizacji pokazuje przyczynę i przycisk **Retry** (ponów).
 4. Jeśli aktualizacja wymaga restartu, kliknij **Restart now** (uruchom ponownie teraz) albo uruchom ponownie aplikację Marinara Engine później.
 
-Kliknij **Not now** (nie teraz), żeby zachować swoje wersje. Marinara nie pyta ponownie o pominiętą wersję. Aktualizować można w każdej chwili z zakładki **Aktualizacje** w **Biblioteka → Agenci**. Zainstalowane pakiety działają w obecnej wersji, nawet gdy katalog jest nieosiągalny. **See in Agent Organizer** (otwarcie w Agent Organizer) otwiera stronę agenta.
+Kliknij **Not now** (nie teraz), żeby zachować swoje wersje. Marinara nie pyta ponownie o pominiętą wersję. Aktualizować można w każdej chwili z zakładki **Aktualizacje** w **Biblioteka → Agenci**. Zainstalowane pakiety działają w obecnej wersji, nawet gdy katalog jest nieosiągalny. **Zobacz na stronie Agenci** otwiera stronę agenta.
 
 Aktualizacje dotyczą wyłącznie zainstalowanych pakietów. Pakiety znajdują się na serwerze Marinara, więc klienty w przeglądarce korzystają z tego, co jest zainstalowane na serwerze.
 

@@ -9,7 +9,7 @@
 1. Скопируйте пример, который подходит к тому, как бросает кости ваша система:
    - [`ember-roads.json`](https://github.com/Pasta-Devs/Marinara-Engine/blob/staging/docs/examples/rulesets/ember-roads.json) – небольшая система 2d6 с тремя характеристиками. Она показывает, что формат не предполагает ни d20, ни шести характеристик.
    - [`gravewatch.json`](https://github.com/Pasta-Devs/Marinara-Engine/blob/staging/docs/examples/rulesets/gravewatch.json) – небольшой пул десятигранных костей с тремя рейтингами и шестью профессиональными навыками.
-   - Официальный [пакет 5e (SRD 5.1)](https://github.com/Pasta-Devs/Marinara-Agents/tree/staging/packages/ruleset-5e-2014) – полноразмерный пример. Его `ruleset.json` и `catalogs/` – то, что устанавливает Agent Organizer.
+   - Официальный [пакет 5e (SRD 5.1)](https://github.com/Pasta-Devs/Marinara-Agents/tree/staging/packages/ruleset-5e-2014) – полноразмерный пример. Его `ruleset.json` и `catalogs/` – то, что устанавливает страница агентов.
 2. Замените `id` своим. Идентификатор состоит из строчных букв, цифр и одиночных дефисов, например `ember-roads`.
 3. Откройте копию в текстовом редакторе, например в Notepad или VS Code, и сохраните ее с окончанием `.json`. Сначала измените `name`, затем названия характеристик в `sheet`, затем `rests` и текст `gm`. В разделе [Части файла](#parts-of-the-file) перечислен каждый ключ, а в разделе [Справочные страницы](#reference-pages) собраны ссылки на страницы, которые их объясняют.
 4. Импортируйте файл (см. [Как опробовать набор правил](#try-your-ruleset)). Импорт проверяет весь файл и построчно сообщает, что не так, прежде чем что-либо сохранить.

@@ -2,9 +2,9 @@
 
 Ten przewodnik pokazuje, jak połączyć aplikację Marinara Engine z modelem AI, który działa na twoim komputerze albo serwerze, przez program taki jak Ollama, LM Studio, KoboldCpp, llama.cpp, TabbyAPI, vLLM czy text-generation-webui (oobabooga). Sidecar, mały model wbudowany, który Marinara uruchamia sama, bez osobnego serwera, opisuje przewodnik [Konfiguracja Sidecar](local-model.md).
 
-## Konfiguracja połączenia Custom
+## Konfiguracja połączenia zgodnego z OpenAI
 
-W aplikacji ten rodzaj konta nazywa się **OpenAI-compatible** (zgodny z OpenAI). Oznacza to, że serwer przyjmuje ten sam format żądań co API czatu OpenAI. Ollama, LM Studio, KoboldCpp, llama.cpp, TabbyAPI, vLLM i text-generation-webui go obsługują.
+W aplikacji ten rodzaj połączenia nazywa się **OpenAI-compatible** (zgodny z OpenAI). Oznacza to, że serwer przyjmuje ten sam format żądań co API czatu OpenAI. Ollama, LM Studio, KoboldCpp, llama.cpp, TabbyAPI, vLLM i text-generation-webui go obsługują.
 
 Zanim zaczniesz, zainstaluj serwer modeli, uruchom go i wczytaj w nim model. Na przykład pobierz program Ollama ze strony `ollama.com` i wykonaj jego instrukcje, żeby pobrać model. Marinara łączy się z serwerem, ale go za ciebie nie uruchamia. Serwer odpowiada na żądania pod adresem internetowym na twoim komputerze, nazywanym endpointem.
 
@@ -12,10 +12,10 @@ Zanim zaczniesz, zainstaluj serwer modeli, uruchom go i wczytaj w nim model. Na 
 2. Na początku są serwery, które Marinara wykryła na swoim komputerze, wraz z liczbą modeli każdego z nich. W sekcji **Samodzielnie hostowane** kliknij swój serwer: **Ollama**, **LM Studio**, **KoboldCpp**, **llama.cpp**, **TabbyAPI**, **vLLM** lub **text-generation-webui**. Możesz też wpisać jego nazwę w polu **Szukaj usług**: `tabby`, `vllm`, `ooba` i `oobabooga` też je znajdują. Dla innego serwera kliknij **Proxy** u góry i wpisz jego adres.
 3. Sprawdź pole **Adres serwera**. Dla wymienionych serwerów jest już wypełnione typowym adresem. Dla innego serwera wpisz jego adres. Zobacz tabelę poniżej. Działa też pełny adres czatu zakończony `/chat/completions`. Marinara używa części przed tą końcówką. Marinara sprawdza adres podczas wpisywania i pod polem informuje, czy serwer odpowiada.
 4. Większość serwerów lokalnych nie potrzebuje klucza, więc zostaw puste pole **Klucz API (opcjonalnie)**. TabbyAPI działa inaczej: tworzy klucz przy pierwszym uruchomieniu i odrzuca żądania bez niego, więc jego pole **Klucz API** znajduje się tuż pod adresem. Wklej `api_key` z pliku `api_tokens.yml` w folderze TabbyAPI (albo wyłącz sprawdzanie klucza za pomocą `disable_auth`). W sekcji **Więcej opcji** znajdziesz **Żądania na minutę** i **Równoległe żądania** (zobacz [Żądania według kolejności zadań](#requests-go-in-task-order)).
-5. Kliknij **Połącz**. Jeśli sprawdzenie się nie powiodło, przycisk ma napis **Kontynuuj mimo to** i zapisuje konto bez zaliczonego sprawdzenia.
-6. Okno pokazuje teraz "_Twoje konto_: połączono", a potem "Znalezione modele w _twoje konto_: N. Użyj ich do:" (lub "Znaleziono u dostawcy _twoje konto_ – użyj do:"). Zaznacz **Main**, żeby ten serwer odpowiadał w twoich czatach. Gdy serwer podaje więcej niż jeden model, wybierz model z listy rozwijanej pod **Main**; w przeciwnym razie wiersz pod spodem podaje model, którego użyje. Kliknij **Gotowe**. **Na razie pomiń** (albo zamknięcie panelu) dodaje konto bez przypisywania mu zadania; przydziel je później w sekcji **Model Main** u góry strony **Połączenia**.
+5. Kliknij **Połącz**. Jeśli sprawdzenie się nie powiodło, przycisk ma napis **Kontynuuj mimo to** i zapisuje połączenie bez zaliczonego sprawdzenia.
+6. Okno pokazuje teraz "_Twoje połączenie_: połączono", a potem "Znalezione modele w _twoim połączeniu_: N. Użyj ich do:" (lub "Znaleziono w _twoim połączeniu_ – użyj do:"). Zaznacz **Main**, żeby ten serwer odpowiadał w twoich czatach. Gdy serwer podaje więcej niż jeden model, wybierz model z listy rozwijanej pod **Main**; w przeciwnym razie wiersz pod spodem podaje model, którego użyje. Kliknij **Gotowe**. **Na razie pomiń** (albo zamknięcie panelu) dodaje połączenie bez przypisywania mu zadania; przydziel je później w sekcji **Model Main** u góry strony **Połączenia**.
 
-Konto jest teraz widoczne na stronie **Połączenia** wraz ze swoimi modelami. Żeby zmienić jego nazwę, kliknij tytuł.
+Połączenie jest teraz widoczne na stronie **Połączenia** wraz ze swoimi modelami. Serwer z nazwą (Ollama, LM Studio...) zachowuje ją; serwer dodany przez adres w sekcji **Proxy** dostaje nazwę od tego adresu, na przykład `192.168.1.20:5001`. Żeby zmienić jego nazwę, kliknij tytuł.
 
 Jeśli to nie zadziałało:
 
@@ -26,11 +26,11 @@ Jeśli uruchamiasz serwer mowy, taki jak Kokoro lub AllTalk, zobacz [Własny ser
 
 ## Używanie modelu aktualnie załadowanego na serwerze
 
-Serwer lokalny lub samodzielnie hostowany może odpowiadać modelem, który ma załadowany, więc jego konto może zawierać model **Domyślny**. W tabeli Połączenia ma opis "Model aktualnie załadowany na serwerze" i nie ma gwiazdki.
+Serwer lokalny lub samodzielnie hostowany może odpowiadać modelem, który ma załadowany, więc jego połączenie może zawierać model **Domyślny**. W tabeli Połączenia ma opis "Model aktualnie załadowany na serwerze" i nie ma gwiazdki.
 
 - llama.cpp i KoboldCpp uruchamiają jeden model i odpowiadają nim niezależnie od nazwy w żądaniu, więc model Domyślny nie wysyła nazwy modelu.
 - Ollama i LM Studio potrzebują nazwy. Dla nich model Domyślny pyta serwer, który model działa (`/api/ps` w Ollama, załadowany model w LM Studio), i wysyła jego nazwę. Jeśli w Ollama nie działa żaden model, odpowiedź zatrzymuje się z komunikatem "Ollama nie ma uruchomionego modelu": uruchom go przez `ollama run <model>` albo dodaj model z nazwą. Jeśli Ollama pod swoim zwykłym adresem (port 11434) nie odpowiada na to pytanie, odpowiedź zatrzymuje się z komunikatem "Ollama nie podała, który model działa", zamiast wysyłać żądanie bez nazwy.
-- Nowe konto serwera na twoim komputerze lub w twojej sieci może zaczynać z modelem **Domyślny**, zależnie od serwera. Jeśli twoje go nie ma albo chcesz dodać go później, kliknij **⋯** na koncie i wybierz **Dodaj model**. **Domyślny** jest pierwszym wierszem.
+- Nowe połączenie serwera na twoim komputerze lub w twojej sieci może zaczynać z modelem **Domyślny**, zależnie od serwera. Jeśli twoje go nie ma albo chcesz dodać go później, kliknij **⋯** na połączeniu i wybierz **Dodaj model**. **Domyślny** jest pierwszym wierszem.
 - Używaj modelu **Domyślny** tak jak każdego innego: ustaw go jako **Main** w sekcji **Model Main** albo wybierz go w **Model dla tego czatu**.
 - Kliknij **Domyślny**, żeby nadać mu własne ustawienia, takie jak parametry i preset promptu, tak samo jak modelowi z nazwą.
 
@@ -91,13 +91,13 @@ Ten sam model może odpowiadać na pytania decyzyjne, na przykład sprawdzać ak
 
 ## Żądania według kolejności zadań
 
-Przy połączeniu Custom z serwerem na twoim komputerze lub w sieci domowej Marinara wysyła dwa żądania naraz, według kolejności zadań: najpierw agenci działający przed odpowiedzią, potem odpowiedź, następnie agenci działający równolegle z nią lub po niej, a na końcu wszystko inne. Jedno z dwóch miejsc pozostaje wolne na odpowiedź, więc tracker ani pomocnik pamięci nigdy nie opóźniają jej swoim żądaniem.
+Przy połączeniu zgodnym z OpenAI z serwerem na twoim komputerze lub w sieci domowej Marinara wysyła dwa żądania naraz, według kolejności zadań: najpierw agenci działający przed odpowiedzią, potem odpowiedź, następnie agenci działający równolegle z nią lub po niej, a na końcu wszystko inne. Jedno z dwóch miejsc pozostaje wolne na odpowiedź, więc tracker ani pomocnik pamięci nigdy nie opóźniają jej swoim żądaniem.
 
-Jeśli twój serwer obsługuje jednocześnie inną liczbę żądań (na przykład przez `OLLAMA_NUM_PARALLEL` w Ollama albo ustawienie równoległości w LM Studio lub KoboldCpp), kliknij **Klucz, adres, saldo** na karcie konta, żeby otworzyć **Edytuj konto**, otwórz **Więcej opcji** i ustaw **Równoległe żądania** na tę samą liczbę (puste pole pokazuje 2). Przy limicie co najmniej dwóch żądań trackery i zadania w tle zostawiają jedno wolne miejsce na odpowiedź. Przy limicie 1 wszystkie żądania są obsługiwane ściśle po kolei, więc odpowiedź może czekać na zakończenie pracy działającego trackera.
+Jeśli twój serwer obsługuje jednocześnie inną liczbę żądań (na przykład przez `OLLAMA_NUM_PARALLEL` w Ollama albo ustawienie równoległości w LM Studio lub KoboldCpp), kliknij **Klucz, adres, saldo** na karcie połączenia, żeby otworzyć **Edytuj połączenie**, otwórz **Więcej opcji** i ustaw **Równoległe żądania** na tę samą liczbę (puste pole pokazuje 2). Przy limicie co najmniej dwóch żądań trackery i zadania w tle zostawiają jedno wolne miejsce na odpowiedź. Przy limicie 1 wszystkie żądania są obsługiwane ściśle po kolei, więc odpowiedź może czekać na zakończenie pracy działającego trackera.
 
 ## Przełącznik Treat as local/custom endpoint
 
-W oknie **Edit model** przełącznik **Treat as local/custom endpoint** (traktuj jako endpoint lokalny lub własny) znajduje się w sekcji **Local / custom endpoint**. Domyślnie jest wyłączony. Pojawia się tylko przy starszych modelach, które nie są powiązane z kontem. Modele dodawane teraz nigdy go nie pokazują.
+W oknie **Edit model** przełącznik **Treat as local/custom endpoint** (traktuj jako endpoint lokalny lub własny) znajduje się w sekcji **Local / custom endpoint**. Domyślnie jest wyłączony. Pojawia się tylko przy starszych modelach, które nie są powiązane z połączeniem. Modele dodawane teraz nigdy go nie pokazują.
 
 Włącz go dla serwera proxy albo serwera samodzielnie hostowanego, który nie jest znaną usługą. Sprawia, że Marinara zawsze próbuje wywołań narzędzi, i pozwala asystentce Professor Mari korzystać z zapasowej metody narzędziowej (protokołu narzędzi w formacie JSON) zamiast wyłącznie z natywnych wywołań narzędzi. Włącz go, jeśli Professor Mari zatrzymuje się po użyciu narzędzia albo jeśli twój serwer deklaruje zgodność z OpenAI, ale słabo obsługuje wywołania narzędzi. Jeśli model działa bez tego przełącznika, zostaw go wyłączony.
 
@@ -112,7 +112,7 @@ Marinara wysyła każde żądanie do endpointu uzupełniania czatu na serwerze (
 | Ustawienie w aplikacji Marinara | Klucz żądania | Uwagi |
 | --- | --- | --- |
 | **Temperatura**, **Top P**, **Maksymalna liczba tokenów wyjściowych** | `temperature`, `top_p`, `max_tokens` | Każdy serwer. |
-| **Częstotliwość**, **Obecność** | `frequency_penalty`, `presence_penalty` | Wysyłane, gdy wartość jest różna od 0. |
+| **Kara za częstotliwość**, **Kara za obecność** | `frequency_penalty`, `presence_penalty` | Wysyłane, gdy wartość jest różna od 0. |
 | **Top K**, **Min P** | `top_k`, `min_p` | Wysyłane do własnych endpointów, gdy wartość jest różna od 0. |
 | **Rozwlekłość** | `verbosity` | Tylko gdy identyfikator modelu wskazuje model GPT-5 lub GPT-6. Inne modele nigdy nie dostają tego parametru. |
 | **Sekwencje zatrzymania** | `stop` | Jedna na wiersz w sekcji **Parametry zaawansowane**; wpisz `\n`, żeby oznaczyć nowy wiersz. |

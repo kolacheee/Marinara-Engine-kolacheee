@@ -9,7 +9,7 @@
 1. 시스템의 굴림 방식에 맞는 예제 파일을 복사하세요.
    - [`ember-roads.json`](https://github.com/Pasta-Devs/Marinara-Engine/blob/staging/docs/examples/rulesets/ember-roads.json)은 능력치 세 개를 가진 작은 2d6 시스템입니다. 형식이 d20이나 여섯 능력치를 전제하지 않음을 보여 줍니다.
    - [`gravewatch.json`](https://github.com/Pasta-Devs/Marinara-Engine/blob/staging/docs/examples/rulesets/gravewatch.json)은 평점 셋과 전문 기술 여섯을 가진 작은 십면 주사위 풀입니다.
-   - 공식 [5e (SRD 5.1) 패키지](https://github.com/Pasta-Devs/Marinara-Agents/tree/staging/packages/ruleset-5e-2014)는 전체 규모의 예제입니다. Agent Organizer가 설치하는 것은 이 패키지의 `ruleset.json`과 `catalogs/`입니다.
+   - 공식 [5e (SRD 5.1) 패키지](https://github.com/Pasta-Devs/Marinara-Agents/tree/staging/packages/ruleset-5e-2014)는 전체 규모의 예제입니다. Agents 페이지가 설치하는 것은 이 패키지의 `ruleset.json`과 `catalogs/`입니다.
 2. `id`를 고유한 값으로 바꾸세요. ID는 `ember-roads`처럼 소문자, 숫자, 단일 하이픈으로 씁니다.
 3. 복사본을 Notepad나 VS Code 같은 텍스트 편집기로 열고 `.json` 확장자로 저장하세요. 먼저 `name`을 바꾸고, 다음으로 `sheet`의 능력치 이름을, 그다음 `rests`와 `gm` 텍스트를 바꾸세요. [파일 구성](#parts-of-the-file)에 각 키가 나와 있고, [참고 페이지](#reference-pages)에서 각 키를 설명하는 페이지로 이동할 수 있습니다.
 4. 가져오세요([규칙 집합 시험하기](#try-your-ruleset) 참고). 가져오기는 무엇이든 저장하기 전에 파일 전체를 검사하고 잘못된 부분을 줄별로 알려 줍니다.

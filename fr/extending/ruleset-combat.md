@@ -10,6 +10,7 @@ Sections de cette page :
 - [Combat : une lutte résolue par tes propres règles](#combat-a-fight-your-own-rules-resolve)
   - [Toutes les clés](#every-key)
   - [Sauvegardes contre des états, des dégâts ou la magie](#saves-against-conditions-damage-or-magic)
+  - [Quatre degrés de réussite](#four-degrees-of-success)
   - [Un combat lancé en réserves : dice-pool](#a-fight-thrown-in-pools-dice-pool)
   - [Un combat lancé avec des dés à symboles : symbol-pool](#a-fight-thrown-in-symbol-dice-symbol-pool)
   - [Dés de dégâts minimum](#minimum-damage-dice)
@@ -151,7 +152,7 @@ C'est tout le bloc Ember Roads, et ses parties l'utilisent pour combattre. Le br
 - `health` : obligatoire. Ce que retire le combat : `{ "pool": "grit" }`, une réserve qui diminue et dont le tampon temporaire absorbe les dégâts d'abord s'il existe ; ou `{ "track": "harm" }`, une piste de blessures MARQUÉE. Une piste de blessures exige `damageKinds` à côté. Ou `{ "track": "wounds" }`, qui nomme une piste ordinaire (sans `levels` ni `boxes`) qui SE REMPLIT de son `min` à son `max` (Capability API 1.383) : les dégâts ajoutent des points, les soins les retirent, et une piste à son `max` est hors de combat, comme une réserve à zéro. C'est le cas des blessures de Genesys, avec le seuil de blessures comme `max` ; un système où l'on ne tombe qu'AU-DELÀ du seuil donne à `max` un point de plus. Une piste de santé ordinaire commence à son `default` (pas à un `startFrom`), ne peut pas commencer à son `max` et n'accepte pas de `damageKinds`. Un `max` calculé par la fiche est propre à chaque personnage, comme le maximum d'une réserve. Aucune piste n'accorde de points temporaires.
 - `defense` : obligatoire, référence de valeur. Un champ saisi par le joueur ou une valeur dérivée calculée.
 - `initiative` : obligatoire. Dés lancés une fois au début et référence facultative de modificateur. Une égalité favorise le plus grand modificateur, puis l'ordre de création du combat. `"each": "round"` relance l'initiative de tout le monde au début de chaque nouveau round, avec le modificateur tel qu'il est alors (un modificateur qui lit une piste de blessures ralentit donc une fois blessé), et le round commence par celui qui est premier dans le nouvel ordre. Capability API 1.47. Un combat `dice-pool` peut plutôt la lancer comme une réserve : `pool` (une référence de valeur) indique combien de dés, et leurs réussites plus `plus` donnent le nombre, sans `dice` ni `modifier` à côté. `resource`, qui exige `pool`, conserve ce nombre et laisse les attaques le déplacer (voir "Une initiative que les attaques déplacent", ci-dessous). Capability API 1.48.
-- `attackRoll` : obligatoire sous `attack-vs-defense`, et refusé sous `dice-pool`, qui lance les réserves propres à ta résolution. Définit les dés, si l'on lance deux fois pour en garder un (`advantage`), les faces extrêmes d'un seul dé (`naturals.max` : `critical`, `hit` ou `none` ; `naturals.min` : `miss` ou `none`) et l'effet d'un critique (`critical` : `double-dice` relance les dés de dégâts ; `max-dice` ajoute une fois leurs faces maximales ; `none` donne un coup ordinaire). Les faces spéciales exigent un seul dé, comme les tests. Les sauvegardes du combat utilisent les mêmes dés. `criticalFrom` élargit la face critique : une valeur lue sur la fiche de l'attaquant qui est la plus petite face naturelle comptant comme critique, comme `{ "field": "critical_from" }` pour un Champion de 5e dont la fiche indique 19. Elle est plafonnée à la face la plus haute du dé, une valeur inférieure à 2 signifie aucune plage (la face la plus haute seulement, comme pour un personnage dont le champ reste à 0), et elle exige un seul dé avec `naturals.max` réglé sur `critical`. Capability API 1.81.
+- `attackRoll` : obligatoire sous `attack-vs-defense`, et refusé sous `dice-pool`, qui lance les réserves propres à ta résolution. Définit les dés, si l'on lance deux fois pour en garder un (`advantage`), les faces extrêmes d'un seul dé (`naturals.max` : `critical`, `hit` ou `none` ; `naturals.min` : `miss` ou `none`) et l'effet d'un critique (`critical` : `double-dice` relance les dés de dégâts ; `max-dice` ajoute une fois leurs faces maximales ; `double-total` inflige le double du résultat du jet de dégâts ; `none` donne un coup ordinaire ; voir [Quatre degrés de réussite](#four-degrees-of-success)). Les faces spéciales exigent un seul dé, comme les tests. Les sauvegardes du combat utilisent les mêmes dés. `criticalFrom` élargit la face critique : une valeur lue sur la fiche de l'attaquant qui est la plus petite face naturelle comptant comme critique, comme `{ "field": "critical_from" }` pour un Champion de 5e dont la fiche indique 19. Elle est plafonnée à la face la plus haute du dé, une valeur inférieure à 2 signifie aucune plage (la face la plus haute seulement, comme pour un personnage dont le champ reste à 0), et elle exige un seul dé avec `naturals.max` réglé sur `critical`. Capability API 1.81. `outcomes: "resolution"` fait lire aux attaques et aux sauvegardes tes tranches de résultat (voir [Quatre degrés de réussite](#four-degrees-of-success)).
 - `economy` : obligatoire. `budgets` définit le contenu d'un tour : identifiant, libellé, `per` (`turn` remplit au début du tour du porteur ; `round`, au début d'un round) et `count`. Le PREMIER budget est le principal, dépensé par les actions standard. `movement` est une référence facultative de distance parcourue par tour, dans ton unité. Les combats sur plateau la lisent ; voir Positions.
 - `attacks` : facultatif. Listes de fiche dont les lignes sont des armes. `name` est la colonne de nom ; `damage.dice`, celle des dés ; `toHit.ability`, `toHit.proficiency`, `toHit.bonus`, `damage.ability`, `damage.bonus` et `damage.type` nomment des colonnes de la même liste. Une colonne `ability` est un `enum` contenant un identifiant d'attribut ; un autre contenu n'ajoute rien. `proficiency` est `boolean` : l'activer ajoute la maîtrise. Sans dés lisibles, la ligne n'est pas une attaque ; une corde dans la même liste n'est qu'une corde. `toHit.skill` nomme une colonne `enum` contenant l'un de tes identifiants de compétence : la ligne ajoute ce qu'ajoute un test de cette compétence, avec l'`ability` propre à la ligne à la place de celui de la compétence si elle en nomme un, exactement comme le `with=` d'un test l'échange (Capability API 1.47). `abilityChoices` associe une valeur de la colonne d'attribut de la ligne à deux de tes identifiants d'attributs ou plus (Capability API 1.793) : une ligne qui la lit attaque avec l'attribut qui ajoute le plus pour toucher et inflige ses dégâts avec ce même attribut. Cela correspond à la propriété Finesse du SRD 5.1, écrite `{ "finesse": ["str", "dex"] }` avec `finesse` parmi les valeurs de la colonne. La valeur est refusée si elle est elle-même un attribut, si elle nomme un attribut absent de ta fiche ou si aucune colonne d'attribut ne la propose. `toHit.sheetBonus` (Capability API 1.800) ajoute au jet pour toucher un nombre lu sur la fiche : `value` est une référence de valeur quelconque, et `when: { "column": ..., "equals": ... }` limite cet ajout aux lignes dont la colonne contient cette valeur. Archery du SRD 5.1, "+2 aux jets d'attaque que tu effectues avec des armes à distance", lit le `listSum` d'une colonne de capacités sur les lignes dont `reach` vaut 0 ; une dague lancée ne reçoit donc rien. `strikes` est une référence de valeur facultative qui indique combien d'attaques UNE dépense du budget de cette liste achète. Choisir une ligne sans attaques disponibles dépense le budget et met les restantes en réserve. Tant qu'il en reste, toutes les lignes déclarant `strikes` sont gratuites : changer d'arme, de cible ou marcher entre les attaques découle du menu. `strikesCappedBy` nomme une colonne booléenne limitant SA ligne à une seule attaque, quel que soit le nombre acheté : cela sert aux armes tirant une fois par tour, comme la propriété Loading du SRD 5.1. Cela n'a aucun sens, et est refusé, pour une liste qui achète déjà une attaque par dépense. Les attaques disponibles appartiennent au COMBATTANT, pas à une liste : deux listes déclarant `strikes` partagent le même nombre, quelle que soit la ligne utilisée. Elles sont effacées à la fin du tour qui les a achetées. Sans déclaration, chaque dépense achète une attaque, comme auparavant.
 
@@ -325,6 +326,67 @@ Un modificateur avec `to: "saves"` peut porter `against`. Il faut au moins l'un 
 ```
 
 Brave utilise `conditions: ["frightened"]`. Magic Resistance utilise `magic: true` sans `saves`, sur un niveau dérivé de la fiche ou un niveau de piste d'une créature. Les `applies` d'une action comptent même si la sauvegarde empêche l'état ; ses dégâts incluent chaque clause `plus`. Les noms de dégâts sont comparés sans tenir compte de la casse. La magie désigne la qualité `"magical"` de 1.101 : les `mechanics.qualities` d'un catalogue (même sans dégâts), le `damage.qualities` d'une action de créature, ou les tags d'un objet arme. Un sort doit porter cette qualité ; son nom ou son catalogue seuls ne le rendent pas magique. Une sauvegarde pour mettre fin à un état, y compris `saveWhenDamaged` et `saveEnds.at: "damaged"`, ne vaut que contre cet état. Les sauvegardes de concentration et contre la mort ne valent contre rien. Hors combat, les demandes de sauvegarde du Game Master ne portent ni source ni état structurés ; `against` ne correspond jamais à ces demandes. La fiche, les détails d'objet, les détails de bataille et le résumé de fiche du Game Master affichent ces restrictions. Nécessite schemaVersion 2 et capabilityApi 1.134 ou plus récent.
+
+### Quatre degrés de réussite
+
+Certains systèmes interprètent une attaque ou une sauvegarde selon quatre résultats : réussite critique, réussite, échec ou échec critique. Règle `attackRoll.outcomes` sur `"resolution"` pour que le combat lise les tranches déclarées dans `resolution.outcomes`, au lieu d'un simple coup réussi ou raté. Déclarer les tranches ne suffit pas : sans cet interrupteur, le combat lance les dés et compare comme auparavant. Cela nécessite Capability API 1.855.
+
+L'interrupteur a cinq exigences ; l'ensemble de règles est refusé si elles ne sont pas remplies :
+
+- `resolution.kind` vaut `"dice-sum"`, car seul un jet additionné a une marge par rapport à une défense ou une difficulté.
+- `resolution.outcomes` est déclaré et lu avec `by: "margin"`, soit l'écart du jet par rapport à la défense ou à la difficulté.
+- `attackRoll.dice` est un seul dé.
+- `attackRoll.naturals` vaut `none` pour `max` et `min`. Laisse plutôt les résultats naturels déplacer les tranches avec `resolution.outcomes.naturals: "shift"`.
+- Il n'y a pas de `criticalFrom`.
+
+Chaque tranche est lue selon ses indicateurs, pas selon son nom :
+
+| Tranche | Une attaque donne | Une sauvegarde de base subit |
+| --- | --- | --- |
+| Critique et réussite | un coup critique | aucun dégât |
+| Réussite | un coup réussi | la moitié, arrondie à l'inférieur |
+| Échec | un coup raté | tous les dégâts |
+| Critique et échec | un coup raté | le double |
+
+Une sauvegarde en combat utilise le même dé que l'attaque (`attackRoll.dice`) : les mêmes tranches interprètent donc aussi les sauvegardes. Le résultat d'une sauvegarde suit sa tranche : toute règle qui vérifie sa réussite lit donc la réponse de la tranche. Une Résistance légendaire transforme un échec en réussite simple : une sauvegarde de base subit alors la moitié des dégâts. Evasion ne subit rien sur une réussite et la moitié sur un échec. Le `failedBy` d'une sauvegarde lit toujours la marge numérique, pas la tranche : un 20 naturel qui fait passer un échec dans une tranche de réussite ne change donc pas l'écart qui manquait au jet. Les modificateurs de dégâts des états s'appliquent après la part de base, comme après `half`.
+
+`onSuccess: "basic"` est la nouvelle valeur d'une sauvegarde. Elle s'ajoute à `none`, `half` et `negates` dans le `save` d'une action ou d'une entrée, et à `none` et `half` dans la sauvegarde propre d'une clause `plus`. Elle est refusée sauf si `attackRoll.outcomes` vaut `"resolution"`.
+
+`critical: "double-total"` inflige le double du résultat du jet de dégâts, dés et partie fixe compris, pour le montant initial et chaque clause `plus`. Il double le total après mise à l'échelle, là où `double-dice` relance seulement les dés sans toucher à la partie fixe. Les modificateurs de dégâts propres à l'attaquant doublent aussi, positifs comme négatifs, mais pas les réductions de dégâts de la cible. Une clause qui n'existe que sur un critique n'est pas doublée à nouveau. Cela fonctionne avec ou sans l'interrupteur.
+
+Un événement d'attaque nomme la tranche du résultat final, et le log de combat affiche cette tranche à la place de "hit", "miss" ou "critical". Quand un effet modifie le résultat après le jet, comme Adamantine qui transforme un coup critique en coup ordinaire, l'événement nomme la tranche de l'ensemble de règles correspondant au nouveau résultat, ou aucune tranche si rien ne correspond. L'`outcome` de l'événement reste `hit`, `miss` ou `critical`.
+
+Un événement de sauvegarde nomme la tranche obtenue au jet. Quand une Résistance légendaire transforme une sauvegarde ratée en réussite, l'événement garde la tranche du jet, et une ligne de Résistance légendaire le suit dans le log.
+
+Voici les degrés de réussite des règles 2e Remaster, où un 20 naturel ou un 1 naturel déplace le résultat d'une tranche :
+
+```json
+"resolution": {
+  "kind": "dice-sum",
+  "dice": { "count": 1, "sides": 20 },
+  "outcomes": {
+    "by": "margin",
+    "naturals": "shift",
+    "tiers": [
+      { "id": "critical_success", "label": "Critical success", "atLeast": 10, "success": true, "critical": true },
+      { "id": "success", "label": "Success", "atLeast": 0, "success": true },
+      { "id": "failure", "label": "Failure", "atLeast": -9 },
+      { "id": "critical_failure", "label": "Critical failure", "critical": true }
+    ]
+  }
+},
+"combat": {
+  "kind": "attack-vs-defense",
+  "attackRoll": {
+    "dice": { "count": 1, "sides": 20 },
+    "naturals": { "max": "none", "min": "none" },
+    "critical": "double-total",
+    "outcomes": "resolution"
+  }
+}
+```
+
+Une sauvegarde écrite `{ "save": "reflex", "difficulty": 20, "onSuccess": "basic" }` ne subit alors rien sur une réussite critique, la moitié sur une réussite, tous les dégâts sur un échec et le double sur un échec critique. Ce qu'une tranche applique à la cible, par exemple un état à une valeur sur un échec et à une valeur supérieure sur un échec critique, n'est pas encore lu, car les états n'ont pas de valeur à augmenter.
 
 <a id="a-fight-thrown-in-pools-dice-pool"></a>
 

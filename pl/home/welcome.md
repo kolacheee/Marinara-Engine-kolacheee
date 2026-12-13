@@ -27,12 +27,23 @@ Przy pierwszym otwarciu aplikacji Marinara Engine uruchamia się krótkie oprowa
 
 Marinara ma dwa stałe miejsca, które pozostają na swoich pozycjach niezależnie od motywu:
 
-- **Górny pasek.** Po lewej są logo Marinara, które przenosi na Stronę główną (podświetla się po najechaniu wskaźnikiem), i zakładka dla każdego otwartego czatu, postaci lub strony. Po prawej przycisk wyszukiwania (albo <kbd>Ctrl</kbd>+<kbd>K</kbd>, <kbd>⌘</kbd>+<kbd>K</kbd> na Macu) pozwala znaleźć lub otworzyć wszystko: czat, postać, ustawienie, przewodnik albo pytanie do Professor Mari. Obok są **Dokumentacja** z tymi przewodnikami, **Ustawienia czatu**, gdy czat jest otwarty, oraz **Biblioteka**, która otwiera pasek boczny w widoku Biblioteki (naciśnij ponownie, żeby ukryć pasek boczny). Żeby umieścić pasek boczny po lewej stronie, zobacz ustawienie **Strona biblioteki** w przewodniku [Ustawienia wyglądu](../appearance/appearance-settings.md); przycisk **Biblioteka** przenosi się wtedy na lewą stronę górnego paska, obok logo.
+- **Górny pasek.** Po lewej są logo Marinara, które przenosi na Stronę główną (podświetla się po najechaniu wskaźnikiem), i zakładka dla każdego otwartego czatu, postaci lub strony. Po prawej przycisk **+** (wyszukiwanie albo <kbd>Ctrl</kbd>+<kbd>K</kbd>, <kbd>⌘</kbd>+<kbd>K</kbd> na Macu) pozwala znaleźć lub otworzyć wszystko: czat, postać, skrypt regex, tło, ustawienie, przewodnik albo pytanie do Professor Mari. Dalej przycisk z naleśnikami 🥞 (**AIO**, skrót od All-in-one) pokazuje prompt wysyłany przez czat (zobacz [AIO](../prompts/prompt-viewer.md)). Następne są **Dokumentacja** z tymi przewodnikami, **Ustawienia czatu**, gdy czat jest otwarty, oraz **Biblioteka**, która otwiera pasek boczny w widoku Biblioteki. Gdy pasek boczny jest widoczny, przycisk jest podświetlony (także w widoku Czaty) i ukrywa go po ponownym naciśnięciu. Żeby umieścić pasek boczny po lewej stronie, zobacz ustawienie **Strona biblioteki** w przewodniku [Ustawienia wyglądu](../appearance/appearance-settings.md); przycisk **Biblioteka** przenosi się wtedy na lewą stronę górnego paska, obok logo.
 - **Pasek boczny** po prawej ma u góry przełącznik **Czaty | Biblioteka**. **Czaty** pokazują twoje czaty na zakładkach **Conversation**, **Roleplay** i **Game** (zobacz [Zarządzanie listą czatów](../chats/managing-chats.md)). **Biblioteka** zawiera **Postacie**, **Persony**, **Księgi wiedzy**, **Presety**, **Konfiguracje czatu**, **Skrypty regex**, **Połączenia**, **Agenci**, **Własne narzędzia** i **Zasoby**, a dalej **Ustawienia** i **Rozszerzenia**. Wybierz pozycję, żeby otworzyć jej stronę pośrodku.
+
+Gdy aplikacja Engine pracuje nad czymś, czego akurat nie oglądasz, na górnym pasku po lewej od **+** pojawia się oznaczenie **Working** (praca w toku) (na telefonie okrągły przycisk z liczbą). Kliknij je, żeby zobaczyć, co działa i z jakim modelem:
+
+- tworzone obrazy i filmy, w tym cały zestaw sprite'ów (jeden wiersz z liczbą zadań w toku i oczekujących na swoją kolej)
+- dodatki, takie jak Noodle, piszące z użyciem modelu, na przykład zaplanowane odświeżenie osi czasu
+- model wbudowany zajęty pracą poza odpowiedzią, z napisem **Your reply is waiting for it** (twoja odpowiedź czeka na zakończenie tego zadania), gdy odpowiedź czeka na zakończenie tego zadania
+- postać pisząca do ciebie z własnej inicjatywy i podsumowywanie minionych dni czatu
+- odczytywanie obrazów do wyszukiwania, przygotowywanie plików do wyszukiwania według stron, wektoryzacja lorebooków i aktualizacje pamięci po odpowiedzi
+- pobieranie modeli, automatyczne kopie zapasowe, instalowanie dodatków i aktualizacje aplikacji Marinara Engine
+
+Obrazy i filmy mają przycisk **Zatrzymaj**, a odczytywanie obrazów – **Wstrzymaj**. Wiersze dotyczące czatu mają **Otwórz**. Zadania kończące się w ciągu dwóch sekund nigdy się nie pojawiają. Oznaczenie znika, gdy nic nie pracuje.
 
 Na komputerze możesz też pokazać dwie strony obok siebie. Zobacz [Widok podzielony](tabs-and-drafts.md#split-view-two-pages-at-once).
 
-Na telefonie lub tablecie logo w lewym górnym rogu przenosi na Stronę główną, a **Biblioteka** (przycisk stosu) w prawym górnym rogu. Biblioteka wysuwa pasek boczny nad stroną w widoku Biblioteki (gdy opcja **Strona biblioteki** jest ustawiona na **Po lewej**, przycisk znajduje się obok logo, a pasek boczny wysuwa się z lewej strony), z tym samym przełącznikiem **Czaty | Biblioteka** u góry; w widoku Biblioteki na dole są **Ustawienia**, **Dokumentacja** i **Wszystkie karty**. Dotknij tytułu na górnym pasku, żeby wyszukać, albo przycisku z liczbą, żeby zobaczyć otwarte zakładki. Zobacz [Zakładki, widok podzielony i niezapisane zmiany](tabs-and-drafts.md) i [Gesty dotykowe](../chats/messages.md#touch-gestures).
+Na telefonie lub tablecie logo w lewym górnym rogu przenosi na Stronę główną, a **Biblioteka** (przycisk stosu) w prawym górnym rogu. Biblioteka wysuwa pasek boczny nad stroną w widoku Biblioteki i zamyka go po ponownym dotknięciu, także z widoku **Czaty** (gdy opcja **Strona biblioteki** jest ustawiona na **Po lewej**, przycisk znajduje się obok logo, a pasek boczny wysuwa się z lewej strony), z tym samym przełącznikiem **Czaty | Biblioteka** u góry; w widoku Biblioteki na dole są **Ustawienia**, **Dokumentacja** i **Wszystkie karty**. Dotknij tytułu na górnym pasku, żeby wyszukać, albo przycisku z liczbą, żeby zobaczyć otwarte zakładki. Zobacz [Zakładki, widok podzielony i niezapisane zmiany](tabs-and-drafts.md) i [Gesty dotykowe](../chats/messages.md#touch-gestures).
 
 ## Ekran główny w skrócie
 
@@ -64,24 +75,24 @@ Professor Mari może zrobić dla ciebie osobisty widget, jeśli ją o to poprosi
 
 ## Informacje: wbudowane widgety
 
-Nazwa pochodzi z **Ustawienia → Ogólne → Strona główna**. W nawiasie podano nazwę karty na ekranie głównym, jeśli jest inna.
+Każdy widget ma jedną nazwę: tytuł karty na ekranie głównym, który jest też nazwą jego przełącznika w **Ustawienia → Ogólne → Strona główna**. Mały wiersz nad tytułem karty tylko buduje nastrój.
 
 | Widget | Co robi | Widoczny od początku |
 | --- | --- | --- |
-| **Twoja przewodniczka** (Professor Mari) | **Zapytaj Profesor Mari** otwiera jej czat. | Tak |
-| **Kontynuuj czat** (Ostatnie czaty) | Twoje najnowsze czaty. Kliknij czat, żeby otworzyć go ponownie. Gdy nie ma czatów: **Tutaj pojawią się twoje czaty**. | Tak |
-| **Notatki z terenu** (Do wypróbowania) | Kolejne trzy drobne zadania do wypróbowania, każde dotyczące jednej funkcji. Po wypróbowaniu wszystkich albo wyłączeniu wskazówek pokazuje zamiast nich **Dokumentacja**, **Powtórz samouczek** i **Przeczytaj FAQ**. Zobacz [Do wypróbowania](#things-to-try). | Tak |
-| **Prosto z kuchni** (Co nowego) | **Zobacz, co nowego** i **Przeczytaj informacje o wydaniu**. | Tak |
-| **Społeczność** (Przy stole) | Linki do **Discord**, **Wsparcie** i **Twórcy**. | Tak |
+| **Professor Mari** | **Zapytaj Profesor Mari** otwiera jej czat. | Tak |
+| **Ostatnie czaty** | Twoje najnowsze czaty. Kliknij czat, żeby otworzyć go ponownie. Gdy nie ma czatów: **Tutaj pojawią się twoje czaty**. | Tak |
+| **Wypróbuj teraz** | Kolejne trzy drobne zadania do wypróbowania, każde dotyczące jednej funkcji. Po wypróbowaniu wszystkich albo wyłączeniu wskazówek pokazuje zamiast nich **Dokumentacja**, **Powtórz samouczek** i **Przeczytaj FAQ**. Zobacz [Do wypróbowania](#things-to-try). | Tak |
+| **Co nowego** | **Zobacz, co nowego** i **Przeczytaj informacje o wydaniu**. | Tak |
+| **Wokół stołu** | Linki do **Discord**, **Wsparcie** i **Twórcy**. | Tak |
 | **Biblioteka postaci** | Codziennie nowy wybór twoich postaci. | Nie |
-| **Biurko odkryć** | Agenci, których nie masz zainstalowanych. **Przeglądaj agentów** otwiera katalog. | Nie |
-| **Codzienne spotkanie** (Postać dnia) | Jedna postać z twojej biblioteki, z przyciskami **Rozpocznij czat** i **Zobacz postać**. | Nie |
-| **Zegar i kalendarz** (W tej chwili) | Dzisiejsza data i godzina. | Nie |
-| **Twoja półka** (Osiągnięcia) | Twoje ostatnie i najbliższe osiągnięcia. Wymaga włączonego ustawienia Osiągnięcia. | Nie |
+| **Agenci do wypróbowania** | Agenci, których nie masz zainstalowanych. **Przeglądaj agentów** otwiera katalog. | Nie |
+| **Postać dnia** | Jedna postać z twojej biblioteki, z przyciskami **Rozpocznij czat** i **Zobacz postać**. | Nie |
+| **W tej chwili** | Dzisiejsza data i godzina. | Nie |
+| **Osiągnięcia** | Twoje ostatnie i najbliższe osiągnięcia. Wymaga włączonego ustawienia Osiągnięcia. | Nie |
 
 ## Do wypróbowania
 
-Widget **Do wypróbowania** podsuwa kolejne trzy funkcje do wypróbowania. Każde zadanie korzysta z poprzedniego: obraz z galerii staje się naklejką, a naklejka trafia do czatu.
+Widget **Wypróbuj teraz** podsuwa kolejne trzy funkcje do wypróbowania. Każde zadanie korzysta z poprzedniego: obraz z galerii staje się naklejką, a naklejka trafia do czatu.
 
 Zaczyna się od ścieżki **Podstawy**, czyli pierwszych rzeczy potrzebnych nowej osobie: połączenia z dostawcą AI, znalezienia postaci (przeglądanie online albo import pliku karty), utworzenia persony, rozpoczęcia czatów Conversation i Roleplay, przełączenia na inny wariant odpowiedzi, edycji wiadomości i wyszukiwania. Jeśli przechodzisz z aplikacji SillyTavern, **Przechodzisz z SillyTavern? Zaimportuj dane** widać od początku; to opcjonalne zadanie, więc pomiń je, jeśli cię nie dotyczy. Po utworzeniu własnej postaci zadanie **Znajdź postać** nie jest już proponowane, a po rozpoczęciu czatu znika też propozycja importu z aplikacji SillyTavern; oba zadania pozostają w **Zobacz wszystkie**. Rozpoczęcie gry otwiera ścieżkę **Tryb Game**, a dodawanie widgetów ekranu głównego i zapisywanie układu Ustawień czatu są w **Twoja przestrzeń robocza**.
 
@@ -105,9 +116,9 @@ Każdy temat otwiera przewodnik przy ważnym, podświetlonym fragmencie, a pod n
 ## Gdzie szukać pomocy
 
 - Zapytaj asystentkę Professor Mari na ekranie głównym.
-- Otwórz **Zobacz wszystkie** w widgecie **Do wypróbowania**, a potem **Przeczytaj FAQ**, żeby znaleźć szybkie odpowiedzi.
+- Otwórz **Zobacz wszystkie** w widgecie **Wypróbuj teraz**, a potem **Przeczytaj FAQ**, żeby znaleźć szybkie odpowiedzi.
 - Kliknij **Docs** na górnym pasku, żeby przeczytać przewodniki w aplikacji.
-- Kliknij **Discord** w widgecie **Społeczność**, żeby trafić do społeczności, albo **Wesprzyj**, żeby wesprzeć projekt.
+- Kliknij **Discord** w widgecie **Wokół stołu**, żeby trafić do społeczności, albo **Wesprzyj**, żeby wesprzeć projekt.
 
 Jeśli coś nie działa, zajrzyj do przewodnika [Rozwiązywanie problemów w aplikacji Marinara Engine](../TROUBLESHOOTING.md).
 

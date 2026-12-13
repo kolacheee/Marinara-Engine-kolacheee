@@ -2,7 +2,7 @@
 
 **Sidecar** to model wbudowany: mały model AI, który Marinara pobiera i uruchamia na komputerze, na którym sama działa. Nie potrzebuje klucza API ani konta w internecie, a nic nie opuszcza tego komputera. Gdy otwierasz aplikację Marinara na telefonie, Sidecar nadal działa na komputerze, a nie na telefonie.
 
-Jest mały, więc nadaje się do pomocniczej pracy w tle: agentów typu tracker (pomocników, którzy śledzą szczegóły fabuły), efektów scen w trybie Game Mode, embeddingów lorebooków i sprawdzeń decyzyjnych. Na dobry roleplay czy poprawki Professor Mari jest za słaby. Do nich użyj mocniejszego konta. Zobacz [Łączenie z dostawcą AI](connecting-to-a-provider.md).
+Jest mały, więc nadaje się do pomocniczej pracy w tle: agentów typu tracker (pomocników, którzy śledzą szczegóły fabuły), efektów scen w trybie Game Mode, embeddingów lorebooków i sprawdzeń decyzyjnych. Na dobry roleplay czy poprawki Professor Mari jest za słaby. Do nich użyj mocniejszego połączenia. Zobacz [Łączenie z dostawcą AI](connecting-to-a-provider.md).
 
 Jeśli brakuje **Sidecar** w sekcji **Na tym urządzeniu**, masz instalację "Lite", czyli odchudzoną wersję bez lokalnego środowiska uruchomieniowego.
 

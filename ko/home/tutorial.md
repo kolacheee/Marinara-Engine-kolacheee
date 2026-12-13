@@ -35,7 +35,7 @@
 | 4 | **Three Ways to Chat**(세 가지 채팅 방식) | **Conversation**(대화), **Roleplay**(롤플레이), **Game**(게임) 탭과 각 모드의 용도입니다. |
 | 5 | **Connections: Set This Up First**(연결: 먼저 설정하세요) | Connections 페이지를 엽니다. 채팅을 시작하기 전에 연결을 추가하세요. |
 | 6 | **Settings (and SillyTavern Imports)**(설정, SillyTavern 가져오기 포함) | **Settings**(설정)의 **General**(일반) 탭을 열고, SillyTavern 가져오기가 **Data → SillyTavern import**(데이터 → SillyTavern 가져오기)에 있다고 설명합니다. |
-| 7 | **Tabs and Search**(탭과 검색) | 상단 바의 탭과 검색 버튼(<kbd>Ctrl</kbd>+<kbd>K</kbd>)입니다. |
+| 7 | **Tabs and Search**(탭과 검색) | 상단 바의 탭과 Search를 여는 **+** 버튼(<kbd>Ctrl</kbd>+<kbd>K</kbd>)입니다. 휴대폰이나 세로로 든 태블릿에서는 검색하려면 상단 바 가운데의 제목을 누르라고 안내합니다. 가로로 든 태블릿에서는 **+**를 누르라고 안내합니다. |
 | 8 | **The Docs, and You're Set!**(문서까지 알면 준비 완료!) | **Docs**(문서) 버튼, 가이드의 언어 목록, **Teach me the AI basics**입니다. |
 
 휴대폰이나 태블릿에서는 **Handy Gestures**(편리한 제스처) 카드가 추가됩니다(총 9단계). 마지막에 스와이프를 끄는 곳인 **Settings → Shortcuts → Touch gestures**(설정 → 단축키 → 터치 동작)를 알려 줍니다(키보드가 없는 휴대폰이나 태블릿에서는 **Touch gestures**가 **Settings → General**(설정 → 일반) 맨 아래에 있습니다).

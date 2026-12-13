@@ -58,7 +58,7 @@ A renovação semanal automática fica desativada, a menos que você ative **Ren
 
 O Marinara tenta uma renovação uma vez por chat a cada vez que a página do aplicativo carrega. Se ela falhar, ele não tenta de novo até você recarregar a página. Clique em **Generate** para tentar de novo.
 
-**Schedule generation preferences**, na mesma área **Schedules** de **Configurações do chat**, guarda uma orientação em texto livre sobre como as agendas são escritas. Ela vale para todo chat de Conversation na próxima vez que as agendas forem geradas. Exemplo:
+**Schedule generation preferences**, abaixo do fuso horário em **Configurações do chat → Mensagens autônomas**, guarda uma orientação em texto livre sobre como as agendas são escritas. Ela vale para todo chat de Conversation na próxima vez que as agendas forem geradas. Exemplo:
 
 ```text
 Make everyone go to sleep before midnight. I work 9-5 on weekdays.
@@ -83,6 +83,49 @@ Abra **Advanced timing** dentro de **Tuning** para mais três controles.
 - **Daily safety limit**: o máximo de check-ins por dia para este personagem. Deixe em **Default**, ou digite um número inteiro igual ou maior que 1. Se o chat também tem um limite numérico, vale o número menor. Caso contrário, este número substitui o número da loquacidade.
 - **Delay while you're away**: minutos extras antes de o personagem responder enquanto o status dele é **Away**. Deixe em branco para um tempo aleatório de 1 a 3 minutos. Você pode usar de 0 a 120.
 - **Delay while you're busy**: o mesmo enquanto o status dele é **Busy**. Deixe em branco para um tempo aleatório de 2 a 5 minutos. Você pode usar de 0 a 120.
+
+### Tempo compartilhado: vincule as agendas dos personagens
+
+Vincule personagens que compartilham o dia a dia, como colegas de quarto, um esquadrão ou um casal. **Schedule AI** passa a planejar a semana deste personagem em torno das agendas deles. Um vínculo nunca muda a agenda do outro personagem.
+
+1. Abra **Shared time** (tempo compartilhado) no editor de agendas.
+2. Clique em **Link characters** (vincular personagens) e escolha um ou mais personagens. Cada um recebe uma linha. Os personagens do chat aberto aparecem primeiro, em **Neste chat**.
+3. Escolha um **Link type** (tipo de vínculo) para cada linha (tabela abaixo).
+4. Opcional: descreva o que eles compartilham em **What they share** (o que compartilham), por exemplo `roommates; breakfast together at 7`.
+5. Clique em **Salvar a agenda**. Os vínculos são salvos com a agenda.
+
+| Tipo de vínculo | Resultado |
+| --- | --- |
+| **Together** (juntos) | Os dois personagens planejam em função um do outro. |
+| **Follows** (segue) | Este personagem se ajusta à agenda do outro. |
+| **Leads** (lidera) | O outro personagem se ajusta à agenda deste. |
+
+Cada par de personagens tem um vínculo. Os editores dos dois personagens o mostram, cada um do seu lado (**Follows** de um lado é **Leads** do outro), e você pode mudá-lo ou removê-lo de qualquer um dos lados. Se os vínculos **Follows** formarem um círculo com três ou mais personagens (A segue B, B segue C e C segue A), cada par diretamente vinculado planeja em função um do outro, como em **Together**.
+
+Quando você gera agendas para vários personagens de uma vez, com **Gerar** em **Configurações do chat** ou no **Gerenciador de agendas**, os personagens vinculados são planejados em grupo:
+
+1. **Schedule AI** primeiro define o que cada grupo vinculado faz junto, como treino em equipe ou jantar, com um horário único para todos. Enquanto isso, o **Gerenciador de agendas** mostra **Planning shared time** (planejando tempo compartilhado) nas linhas.
+2. A semana de cada personagem é então elaborada em torno desses planos. Os personagens que os outros seguem vêm primeiro, e os seguidores planejam em função das novas agendas.
+
+Os planos dos quais uma agenda participa aparecem no editor dela em **Shared time**, depois de **Planned with the group** (planejado com o grupo). Eles são somente leitura; gere o grupo novamente para mudá-los.
+
+O cartão **Agenda semanal** no **Character Editor** (seção **Conversation**) mostra os personagens vinculados abaixo do resumo, depois de **Shared time with** (tempo compartilhado com). As linhas em **Editar as agendas** nas **Configurações do chat** e no **Gerenciador de agendas** também os mostram.
+
+#### Agendas desatualizadas
+
+Uma agenda lembra as agendas vinculadas usadas no planejamento. Quando uma delas muda depois, a agenda recebe a marca **Out of date** (desatualizada), com o nome do personagem cuja agenda mudou:
+
+- um selo na linha dela no **Gerenciador de agendas**, que também oferece **Select out of date** (selecionar desatualizadas) para gerá-las novamente juntas,
+- uma linha na entrada desse personagem em **Shared time** no editor,
+- uma linha no cartão **Agenda semanal** no **Character Editor**.
+
+Um vínculo adicionado depois da elaboração da agenda, ou um personagem vinculado sem agenda, não marca nada como desatualizado.
+
+#### Refaça agendas vinculadas
+
+Quando você salva uma agenda alterada que outros personagens usam para planejar, o editor oferece **Redraft N linked schedules** (refazer N agendas vinculadas) antes de fechar. Ele refaz as semanas desses personagens em torno da agenda salva e as salva diretamente, como **Gerar**, mostrando o progresso de cada personagem. Clique em **Concluir** para pular. Um personagem vinculado cuja agenda ficou desatualizada por causa desta também pode ter a agenda refeita sozinho, com **Redraft** (refazer) na linha dele em **Shared time**.
+
+> **Observação:** cada vínculo **Together** ou **Follows** adiciona a agenda do outro personagem à requisição do Schedule AI, então mais vínculos usam mais tokens. Um vínculo **Leads** não adiciona nada à requisição deste personagem, a menos que os vínculos formem um círculo: um círculo conta como **Together**. Um personagem vinculado que ainda não tem agenda é descrito por **What they share** e pelo resumo do card dele (ou pelo começo da descrição). Gerar vários personagens vinculados de uma vez acrescenta uma requisição do Schedule AI por grupo, para os planos compartilhados.
 
 ### Schedule AI: refaça a semana
 

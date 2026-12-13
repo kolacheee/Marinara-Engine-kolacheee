@@ -23,7 +23,7 @@ Noodle 的活动默认关闭。在邀请角色（或者开启随机用户）并�
 
 Noodle 是一个可下载的智能体包，安装一次就行。
 
-1. 打开 **Library → Agents**(资料库 → 智能体)，进入 **Available**(可用)。
+1. 打开 **Library → Agents**(资料库 → 智能体)，进入 **All**(全部) 选项卡。
 2. 找到 **Noodle**，点击 **Get**(获取)。
 3. 按提示重启 Marinara Engine，让它的服务器代码能够加载。重启的方法是先关掉它，再按平常的方式重新启动。参见[安装指南](../INSTALLATION.md)。
 4. 打开 **Home**(主页)，点击 **Professor**(教授) 旁边的 **Noodle**。它会在单独的标签页里打开。

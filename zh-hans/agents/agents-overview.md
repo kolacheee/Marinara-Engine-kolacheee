@@ -6,11 +6,11 @@
 
 智能体按聊天开启，不按角色开启。同一个角色的两个聊天，可以运行不同的智能体。
 
-全新安装不带任何可选智能体。从 **Library → Agents**(资料库 → 智能体) 安装它们，这是官方一键安装包的商店。在经典布局中，它叫 **Agent Organizer**(智能体管理器)。源码和目录都公开在 [Pasta-Devs/Marinara-Agents](https://github.com/Pasta-Devs/Marinara-Agents)。通过这个页面安装，Marinara 才能校验兼容性、权限和文件哈希。每个智能体是做什么的，见[可下载智能体参考](built-in-agents.md)。想自己做一个，见[创建自定义智能体](custom-agents.md)。
+全新安装不带任何可选智能体。从 **Library → Agents**(资料库 → 智能体) 安装它们，这是官方一键安装包的商店。在聊天设置和经典布局中，**浏览智能体** 按钮会打开这个页面，标题为 **智能体**。源码和目录都公开在 [Pasta-Devs/Marinara-Agents](https://github.com/Pasta-Devs/Marinara-Agents)。通过这个页面安装，Marinara 才能校验兼容性、权限和文件哈希。每个智能体是做什么的，见[可下载智能体参考](built-in-agents.md)。想自己做一个，见[创建自定义智能体](custom-agents.md)。
 
 ## 把智能体加进聊天
 
-开始之前：先安装智能体。打开 **Library → Agents**，在 **Available**(可用) 下找到智能体，再点击 **Get**(获取)。见[安装和更新智能体](#install-and-update-agents)。
+开始之前：先安装智能体。打开 **Library → Agents**，在 **全部** 选项卡中找到智能体，再点击 **Get**(获取)。见[安装和更新智能体](#install-and-update-agents)。
 
 1. 打开聊天。
 2. 打开 **Chat settings**(聊天设置)，找到 **Agents** 部分。
@@ -87,10 +87,11 @@
 
 打开 **Library → Agents**。桌面端和移动端都能用。
 
-- **Installed**(已安装) 列出你拥有的全部内容，**Available** 列出可下载的智能体，**Updates**(更新) 列出有新版本的已安装智能体。
+- **Installed**(已安装) 列出你拥有的全部内容，**全部** 列出目录里的每个智能体，无论是否已安装，**Updates**(更新) 列出有新版本的已安装智能体。
 - **All sections**(所有分区) 可以把列表缩小到一个分区，比如 **Apps**(应用)、**Chat games**(聊天游戏)、**Writing help**(写作辅助) 或 **Trackers**(追踪器)；**All modes**(所有模式) 则可以筛选聊天模式。**Search agents**(搜索智能体)、排序菜单和 **List**(列表) / **Gallery**(图库) 在每份列表里都能用。
 - **Starter kits**(入门套装) 一次安装一组搭配好的智能体。**New agent**(新建智能体) 用来创建[自定义智能体](custom-agents.md)。
 - 选中一个智能体，可以看到它的说明、下载体积、权限、兼容性和 **Version history**(版本历史)。点击 **Get** 安装。**⋯** 菜单里有 **Uninstall**(卸载)。
+- 为新版 Marinara 制作的智能体会显示 **Needs app update**(需要更新应用)，而不是 **Get**。先更新应用，再获取它。**Install all**(全部安装) 会跳过它。
 - 标题旁的 **⋯** 菜单里有 **Update all**(全部更新)、**Install all**(全部安装)、**Refresh catalog**(刷新目录) 和 **Uninstall all**(全部卸载)。
 
 已安装的智能体分成 **Apps**、**Writer Agents**、**Tracker Agents**(追踪器智能体) 和 **Misc Agents** 几组，你自己做的则放在 **Custom Agents**(自定义智能体)。**Apps** 是有自己 Home 标签页的包，比如 Noodle 和 Slurp。它们单独使用，不用添加到聊天里。
@@ -101,7 +102,7 @@
 
 ### 阅读智能体指南
 
-在 **Agent Organizer** 打开智能体页面，点击 **了解此智能体的工作方式**。概述会在文档窗口中打开。也可以点击已下载智能体页面顶部的书本按钮，打开同一个窗口。从列表选择主题可继续阅读。手机上用返回箭头回到主题列表。关闭窗口即可回到智能体页面。
+在 **Library → Agents** 打开智能体页面，点击 **了解此智能体的工作方式**。概述会在文档窗口中打开。也可以点击已下载智能体页面顶部的书本按钮，打开同一个窗口。从列表选择主题可继续阅读。手机上用返回箭头回到主题列表。关闭窗口即可回到智能体页面。
 
 **查看来源** 打开原始指南。部分智能体暂时只有简短概述或外部链接，作者还在添加主题指南。指南加载失败时，联网后重试。以前打开过的指南可能保留最多七天；保存的版本可能已经过时。
 
@@ -116,7 +117,7 @@
 3. 点击 **Update all**；如果取消了部分勾选，按钮会显示 **Update 2 of 3**(更新 3 项中的 2 项)。每一行会显示 **Updated**(已更新) 或 **Failed**(失败)。失败的行会显示原因和 **Retry**(重试)。
 4. 如果某项更新需要重启，点击 **Restart now**(立即重启)，或者稍后再重启 Marinara。
 
-点击 **Not now**(暂不更新) 保留当前版本。你跳过的版本，Marinara 不会再问。你随时都可以在 **Library → Agents** 的 **Updates** 选项卡里更新。已安装的包会一直以当前版本工作，即使连不上目录也一样。**See in Agent Organizer**(在智能体管理器中查看) 会打开该智能体的页面。
+点击 **Not now**(暂不更新) 保留当前版本。你跳过的版本，Marinara 不会再问。你随时都可以在 **Library → Agents** 的 **Updates** 选项卡里更新。已安装的包会一直以当前版本工作，即使连不上目录也一样。**See on the Agents page**(在智能体页面查看) 会打开该智能体的页面。
 
 更新只针对你安装过的包。包保存在 Marinara 服务器上，所以浏览器客户端使用的是服务器上安装的包。
 

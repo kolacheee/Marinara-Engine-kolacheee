@@ -138,7 +138,7 @@ Conversation Mode는 여러 블록을 프롬프트에 자동으로 넣어 줍니
 | `{{gameStoryboardKeyframeCount}}` | Game Mode의 현재 **Keyframes per turn**(턴당 키프레임 수) 목표값. 1에서 6까지이며 기본값은 `3`입니다. |
 | `{{agent::TYPE}}` | 지정한 종류의 에이전트가 저장한 출력. |
 
-`{{reasoning}}`은 프리셋, 계정, 채팅 설정을 겹쳐 적용한 뒤 모델이 받는 수준을 나타냅니다. **Maximum**(최대)은 모델이 받아들이는 가장 높은 수준으로 표시되므로 `max`, `xhigh`, `high` 중 하나로 읽힐 수 있습니다. `off`는 거짓으로 읽히므로 `{{#if reasoning}}`은 모델이 생각하는 동안에만 블록을 남깁니다. 프리셋이나 채팅에 이미 `reasoning`이라는 이름의 자체 변수가 있다면, 그 변수가 이름을 유지합니다.
+`{{reasoning}}`은 프리셋, 연결, 채팅 설정을 겹쳐 적용한 뒤 모델이 받는 수준을 나타냅니다. **Maximum**(최대)은 모델이 받아들이는 가장 높은 수준으로 표시되므로 `max`, `xhigh`, `high` 중 하나로 읽힐 수 있습니다. `off`는 거짓으로 읽히므로 `{{#if reasoning}}`은 모델이 생각하는 동안에만 블록을 남깁니다. 프리셋이나 채팅에 이미 `reasoning`이라는 이름의 자체 변수가 있다면, 그 변수가 이름을 유지합니다.
 
 `{{lastGenerationType}}`의 값은 단순한 라벨입니다. 앱에서 볼 수 있는 값의 예로는 `normal`, `continue`, `regenerate`, `impersonate`, `guided`, `autonomous`, `turn_game`, `preview`, `game_setup`, `lorebook_scan`, `retry_agents`가 있습니다. 이 목록은 늘어날 수 있으므로 고정된 집합이 아니라 예시로 봐 주세요.
 

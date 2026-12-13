@@ -94,7 +94,7 @@ Aby wybrać jednorazowo, bez zmiany ustawienia:
 | `/impersonate_draft` | Pisze szkic. Także `/impd` i `/imp_draft`. |
 | `/impersonate_post` | Publikuje wiadomość. Także `/impp` i `/imp_post`. |
 
-Menu **Szybkie odpowiedzi** obok **Wyślij** też zawiera obie opcje: **Impersonate** stosuje ustawienie, a druga akcja robi odwrotnie. Szkic można zacząć przy pustym polu; wtedy model wybiera, co powiesz.
+Menu **Szybkie odpowiedzi** obok **Wyślij** też zawiera obie opcje: **Impersonate** stosuje ustawienie, a druga akcja robi odwrotnie. Obie działają przy pustym polu, tak jak `/impersonate`: wtedy model wybiera, co powiesz. Tekst w polu służy jako wskazówka.
 
 Gdy **Używaj wyborów fabularnych jako kierunku** jest włączone, a **Cel wyniku** ma wartość **Szkic wiadomości**, kliknięcie opcji CYOA tworzy szkic z tą opcją jako wskazówką. Opcje pozostają na ekranie do wysłania.
 

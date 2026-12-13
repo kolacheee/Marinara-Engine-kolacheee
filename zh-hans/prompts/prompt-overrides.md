@@ -6,7 +6,7 @@ Prompt Overrides(提示词覆盖) 是一组编辑器，用来修改 Marinara 给
 
 立绘是一张角色美术图，比如一个表情或一个姿势。分镜是一组插画帧，来自 Game Mode(游戏模式) 的一个回合，或一集已完成的 Roleplay(角色扮演)。
 
-开始之前：Prompt Overrides 只对会生成图像或视频的功能起作用，而这些功能需要先有一个图像或视频生成账号。没有账号，模板就永远用不上。见[图像生成服务商与设置](../media/image-providers.md)和[场景视频生成](../media/scene-video.md)。
+开始之前：Prompt Overrides 只对会生成图像或视频的功能起作用，而这些功能需要先有一个图像或视频生成连接。没有连接，模板就永远用不上。见[图像生成服务商与设置](../media/image-providers.md)和[场景视频生成](../media/scene-video.md)。
 
 ## 找到编辑器
 

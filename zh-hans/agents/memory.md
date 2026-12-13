@@ -9,8 +9,8 @@
 | 功能 | 作用 | 适用模式 |
 | --- | --- | --- |
 | **Memory Recall** | 从提示词里已放不下的较早消息中，搜索与你刚说的话相关的部分，并加回提示词。 | 所有模式 |
-| **Chat Summary**(聊天摘要) | 用简短的回顾取代旧消息。 | Roleplay(角色扮演) |
-| **Automatic summarization**(自动摘要) | 每天做一份摘要，再按周汇总。始终开启。 | Conversation(对话模式) |
+| **Summaries**(摘要)（Roleplay） | 用简短的回顾取代旧消息。 | Roleplay(角色扮演) |
+| **Summaries**（Conversation） | 每天做一份摘要，再按周汇总。始终开启。 | Conversation(对话模式) |
 | **Advanced Memory Recall**(高级记忆功能) | 统一管理当前历史、场景摘要和召回的片段。可选，用来替代 Memory Recall。 | Roleplay 和 Game Mode(游戏模式) |
 
 Memory Recall 和摘要各管各的，可以同时运行。Memory Recall 和 Advanced Memory Recall 则不能同时运行，所以在 **聊天设置 → 记忆召回** 中合为一个选项：**记忆**可以设为**关闭**、**简单**或**高级**。
@@ -39,19 +39,19 @@ Memory Recall 依靠嵌入。嵌入就是把一条消息的含义变成一串数
 
 Memory Recall 需要一个生成指纹的模型。如果你什么都不设，Marinara 会使用 **Marinara 自带的搜索**（见下文），对多数人来说这是最简单的办法。想改用某个服务，就在账号上设置，而不是在聊天设置里。
 
-开始之前：你需要一个提供嵌入的账号。见[连接 AI 服务商](../connections/connecting-to-a-provider.md)。
+开始之前：你需要一个提供嵌入的连接。见[连接 AI 服务商](../connections/connecting-to-a-provider.md)。
 
-1. 打开 **Connections**(连接)，编辑这个账号。
-2. 找到 **Semantic search (embeddings)**(语义搜索与嵌入) 一节。
+1. 打开 **连接**，点击模型，打开 **编辑模型**。
+2. 点击 **更多**，找到 **Semantic search (embeddings)**(语义搜索与嵌入)。
 3. 填入嵌入模型名称，例如 `text-embedding-3-small`。
 4. 可选：设置 **Embedding endpoint URL**(嵌入端点 URL)，更改地址。
-5. 可选：用 **Embedding provider**(嵌入服务商) 借用另一个账号的密钥和地址。**Same as this provider**(与此服务商相同) 则使用这个账号自己的密钥和地址。
+5. 可选：用 **Embedding provider**(嵌入服务商) 借用另一个连接的密钥和地址。**Same as this provider**(与此服务商相同) 则使用这个连接自己的密钥和地址。
 
-有些服务不提供嵌入。这时 Marinara 会请你另选一个专门的嵌入账号，比如 OpenAI 兼容账号、Google 或内置模型。
+有些服务不提供嵌入。这时 Marinara 会请你另选一个专门的嵌入连接，比如 OpenAI 兼容连接、Google 或内置模型。
 
-想在所有地方都用同一个来源，就在 **Connections**(连接) 的 **Jobs**(任务) 页面里，为 **Embeddings**(嵌入) 任务选它（**Main model**(主模型) 下的 **Jobs ›**(任务 ›)）。没有自己的嵌入模型的账号会使用它。账号自己的设置仍然优先。
+想在所有地方都用同一个来源，就在 **Connections**(连接) 的 **Jobs**(任务) 页面里，为 **Embeddings**(嵌入) 任务选它（**Main model**(主模型) 下的 **Jobs ›**(任务 ›)）。没有自己的嵌入模型的连接会使用它。连接自己的设置仍然优先。
 
-既没有嵌入账号、也没有 **Embeddings** 默认值时，Marinara 会退回 **Marinara 自带的搜索**：首次需要时下载一次小模型，然后在你的电脑上运行，不需要 API 密钥。它不能在 Lite 构建或 Android 上运行。想获得更好的结果，尤其是使用英语以外的语言时，可以在**资料库 → 连接 → 本设备上 → 嵌入**下下载内置嵌入模型。它依靠下载 [Sidecar](../connections/local-model.md) 时安装的程序运行。
+既没有嵌入连接、也没有 **Embeddings** 默认值时，Marinara 会退回 **Marinara 自带的搜索**：首次需要时下载一次小模型，然后在你的电脑上运行，不需要 API 密钥。它不能在 Lite 构建或 Android 上运行。想获得更好的结果，尤其是使用英语以外的语言时，可以在**资料库 → 连接 → 本设备上 → 嵌入**下下载内置嵌入模型。它依靠下载 [Sidecar](../connections/local-model.md) 时安装的程序运行。
 
 同一处设置也驱动世界书的语义搜索，所以设置一次就两边都能用。
 
@@ -98,11 +98,11 @@ Memory Recall 只会找回提示词里已放不下的消息。整个聊天都能
 - 换过嵌入模型之后，旧记忆块就对不上了，重建它们。
 - 删掉一个聊天的消息，它的记忆块也会一起删除。
 
-## Chat Summary (Roleplay)
+## Roleplay 中的摘要
 
-Chat Summary 把较早的消息压缩成简短的回顾，也就是摘要条目。每个条目既可以让 AI 写，也可以自己写，还能单独开关。它只用于 Roleplay 聊天。
+在 Roleplay 中，**Summaries** 区域把较早的消息压缩成简短的回顾，也就是摘要条目。每个条目既可以让 AI 写，也可以自己写，还能单独开关。
 
-打开 **Chat settings**，展开 **Lorebooks**(世界书) 下方的 **Chat Summary**。在电脑上可以把它弹出为独立窗口，见[聊天设置总览](../chats/chat-settings.md#popping-a-section-out-into-its-own-window)。
+打开 **Chat settings**，展开 **Lorebooks**(世界书) 下方的 **Summaries**。在电脑上可以把它弹出为独立窗口，见[聊天设置总览](../chats/chat-settings.md#popping-a-section-out-into-its-own-window)。
 
 ### 新建摘要条目
 
@@ -128,7 +128,7 @@ Chat Summary 把较早的消息压缩成简短的回顾，也就是摘要条目�
 ### 摘要提示词、服务商与输出长度
 
 - **Summary Prompt**：点击 **Edit** 修改 AI 使用的指示。点击 **Templates** 管理已保存的提示词，里面有 **New template**、**Duplicate**、**Edit** 和 **Delete**。模板是全局的：在某个 Roleplay 聊天里选用一个模板，所有 Roleplay 聊天的提示词都会跟着变。
-- **Summary Provider**(摘要服务商)：写摘要的账号。它优先使用你的默认智能体账号，其次是聊天自己的账号。
+- **Summary Provider**(摘要服务商)：写摘要的连接。它优先使用你的默认智能体连接，其次是聊天自己的连接。
 - **Maximum output size**：一条摘要最长多少。默认 4096 个 Token，范围 1 到 32768。
 
 ### 显示选项
@@ -137,7 +137,7 @@ Chat Summary 把较早的消息压缩成简短的回顾，也就是摘要条目�
 - **Recent message tail**：即使开启了隐藏，也保留这么多条最新消息可见。默认 10。从 0 起的任何整数都可以。设成 0 会隐藏整批被摘要的消息。数值越大，提示词越长，费用也越高。
 - **Collapse hidden messages**：改变被隐藏的消息在聊天记录里的样子。
 
-最新消息尾部会限制已被摘要的消息。已被摘要、且比尾部更早的消息会立刻从提示词中去掉，哪怕下一次摘要还没有把它隐藏。还没有任何摘要覆盖的较早消息仍会发送，因为去掉它就会丢失这部分内容。出现这类消息时，Chat Summary 会在 **Recent message tail** 下显示有多少条。点击 **Summarize older messages**，为它们生成摘要。
+最新消息尾部会限制已被摘要的消息。已被摘要、且比尾部更早的消息会立刻从提示词中去掉，哪怕下一次摘要还没有把它隐藏。还没有任何摘要覆盖的较早消息仍会发送，因为去掉它就会丢失这部分内容。出现这类消息时，Summaries 会在 **Recent message tail** 下显示有多少条。点击 **Summarize older messages**，为它们生成摘要。
 
 ### 删除消息
 
@@ -153,14 +153,14 @@ Chat Summary 把较早的消息压缩成简短的回顾，也就是摘要条目�
 
 在合并回复的群聊里，一条回复替所有角色发言。条目中为特定角色撰写的部分，例如 `{{#if char == "Kaito"}}…{{/if}}`，会为它适用的每个角色保留，并标明哪些角色知道，例如“known only to Kaito”。只有 Advanced Memory 的 **Narrator**(旁白) 才能看到的部分仍会排除在外。在角色逐个回复的群聊和单角色聊天里，每个角色照常读取这些条目，旁白则读取每个部分。
 
-## Automatic summarization (Conversation)
+## Conversation 中的摘要
 
 Conversation 聊天会给每个自然日做一份摘要，再把已经结束的整周合并成一份周摘要。之后提示词里只有各周的周摘要、本周的日摘要和今天的消息。这个功能自动运行，无法关闭。
 
 ### 编辑摘要
 
 1. 打开一个 Conversation 聊天，点击 **Chat settings**。
-2. 找到 **Automatic summarization**。
+2. 找到 **Summaries**。
 3. 点击 **Edit summaries**。
 
 窗口里先列出各周，再列出还没并入某一周的日期。展开一个条目，就能编辑它的 **Summary** 文本和 **Key Details** 各行。
@@ -194,7 +194,7 @@ Advanced Memory Recall 是一个可选模式，会一起管理当前历史窗口
 | --- | --- | --- |
 | **Maximum allowed context before compression (tokens)** | 65,000 | 发出的提示词达到这个大小时，较早的上下文会被截断并生成摘要，供以后召回。 |
 | **Summary and recall budget (tokens)** | 6,500 | 上下文中有多少用于记忆。建议至少设为最大值的 10%。 |
-| **Helper model** | 智能体账号，其次是聊天账号 | 负责场景判断、摘要和连续性。 |
+| **Helper model** | 智能体连接，其次是聊天连接 | 负责场景判断、摘要和连续性。 |
 | **Maximum recalled scenes**(最多召回场景数) | 3 | 每次回复最多召回的场景数。设为 0 会关闭可选的场景召回。 |
 | **Moving context**(移动上下文) | 3 到 5 条消息 | 每个召回片段里的消息数。两项都设为 0，就只用摘要、不带片段。 |
 | **Standalone scene check interval (messages)**(独立场景检查间隔) | 5 | 两次场景检查之间间隔多少条新消息。 |
@@ -204,7 +204,7 @@ Advanced Memory Recall 是一个可选模式，会一起管理当前历史窗口
 
 默认预算是默认最大值的 10%。之后再改最大值不会改变它。这个上限计算预计发出的整个提示词：指令、消息、召回的上下文、工具和附件。回复 Token 和安全余量另算。它是估算值，不是精确的分词器计数或计费上限。
 
-所有记忆摘要调用都使用 **Chat Summary → Maximum output size**，并至少预留 8,196 个输出 Token，为推理留出空间。
+所有记忆摘要调用都使用 **Summaries → Maximum output size**（Roleplay），并至少预留 8,196 个输出 Token，为推理留出空间。
 
 ### 准备现有历史
 
@@ -255,13 +255,13 @@ Advanced Memory 会在这些消息里重新查找场景变化，并为发生变�
 Decision 模型是一种回答是非题的小模型。它默认关闭，按 Roleplay 聊天保存。
 
 1. 在 Advanced Memory 中开启 **Use Decision model**。
-2. 在 **Memory Decision connection**(记忆决策连接) 中选择一个模型。**Built-in model**(内置模型) 下列出的模型与全局 **Decision model**(判定模型) 中的相同。暂时无法回答的模型会以灰色显示并说明原因；已停止的模型会在被询问时启动。**Connections** 下列出你已保存的 Decision 账号。见 [Decision 模型](../connections/decision-models.md)。
+2. 在 **Memory Decision connection**(记忆决策连接) 中选择一个模型。**Built-in model**(内置模型) 下列出的模型与全局 **Decision model**(判定模型) 中的相同。暂时无法回答的模型会以灰色显示并说明原因；已停止的模型会在被询问时启动。**Connections** 下列出你已保存的 Decision 连接。见 [Decision 模型](../connections/decision-models.md)。
 
 这里的选择独立于全局 Decision 默认值。
 
 这个模型在准备历史和检查进行中的场景时识别场景边界。新回复之前，它分两轮挑选记忆。详情见[决策回忆的工作方式](#how-decision-recall-works)。
 
-托管账号会收到最近的对话文本，以及候选名单中待评分的场景回顾或消息，一次回复可能产生多次收费请求。回忆功能在发送候选内容前，会先按角色访问权限筛选。
+托管连接会收到最近的对话文本，以及候选名单中待评分的场景回顾或消息，一次回复可能产生多次收费请求。回忆功能在发送候选内容前，会先按角色访问权限筛选。
 
 ### 决定谁能看到新消息
 
@@ -336,7 +336,7 @@ Game Mode 聊天同样这样开启 Advanced Memory Recall：在 **聊天设置 �
 | 好像没有相关内容 | 回忆只会补进密切相关的记忆。什么都不加是正常的。 |
 | 聊天较短时 Memory Recall 不添加任何内容 | 这是正常的。记忆功能只会添加上下文窗口里已放不下的消息。见 [Memory Recall 会添加什么](#what-memory-recall-adds)。 |
 | 换了嵌入模型后回忆变差了 | 在 **Memories for This Chat** 中使用重建图标。 |
-| 摘要生成不出来 | 聊天需要一个可用的文本账号。Chat Summary 使用 **Summary Provider**。一个都不可用时，生成会被跳过。 |
+| 摘要生成不出来 | 聊天需要一个可用的文本连接。Roleplay 的 **Summaries** 使用 **Summary Provider**。一个都不可用时，生成会被跳过。 |
 | AI 摘要一直不出现 | **Review agent outputs** 可能在等你批准。 |
 | 某条摘要卡住了 | 失败的摘要会在延迟后重试。运行 **Summarize older messages**(Roleplay) 或 **Backfill**(Conversation)。 |
 | 某个场景被标记为 **Check who was there** | 点击 **Fix**，或在 **Access memories for this chat** 中打开它，然后使用 **Edit character access**(编辑角色访问权限)。 |
@@ -403,7 +403,7 @@ Game Mode 聊天同样这样开启 Advanced Memory Recall：在 **聊天设置 �
 - 某个请求失败、超时或太大时，只有这些记忆会回退到普通回忆，排在模型选中的场景之后，回执也会注明这一点。连接缺失，或某一轮一个答案都没收到时，则完全回退到候选名单的排序和文本匹配。场景决策不可用时，回退到标准的场景检查。
 - 这个模式下也会生成嵌入。新生成摘要的场景会立即得到嵌入。较早的场景，以及用别的嵌入模型生成过嵌入的场景，会在之后的回复中陆续补上，每次几个。**Reindex** 会一次全部生成。
 - **Peek Prompt → Decision diagnostics → Advanced Memory activity**(查看提示词 → 决策诊断 → Advanced Memory 活动) 会显示最近一次召回和场景检查的已保存结果：模型、用时、分数、选中的记忆或场景起点、回退状态，以及场景为何没有摘录。它最多保留 128 个结果。这些是过去的活动，不是预测。打开它不会重新执行决策。兼容的备选回复会复用已保存的选择。续写会重新选择记忆。
-- 托管的 Decision 账号会在其上下文预算内收到有限的批次。受管理的 Open-Jev 模型使用实测的单题用时；Decision 账号会在一个请求里一并回答该请求的所有问题，所以每个请求只算一次。
+- 托管的 Decision 连接会在其上下文预算内收到有限的批次。受管理的 Open-Jev 模型使用实测的单题用时；Decision 连接会在一个请求里一并回答该请求的所有问题，所以每个请求只算一次。
 
 ### 预设中的位置
 

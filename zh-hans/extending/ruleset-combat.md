@@ -10,6 +10,7 @@
 - [战斗：由你自己的规则结算](#combat-a-fight-your-own-rules-resolve)
   - [各个键](#every-key)
   - [针对状态、伤害或魔法的豁免](#saves-against-conditions-damage-or-magic)
+  - [四级成功结果](#four-degrees-of-success)
   - [以骰池进行的战斗：dice-pool](#a-fight-thrown-in-pools-dice-pool)
   - [以符号骰进行的战斗：symbol-pool](#a-fight-thrown-in-symbol-dice-symbol-pool)
   - [最低伤害骰](#minimum-damage-dice)
@@ -151,7 +152,7 @@
 - `health`：必填。战斗扣除的对象。可以是 `{ "pool": "grit" }`，表示向下扣减的实时池；若有临时缓冲，伤害先扣缓冲。也可以是 `{ "track": "harm" }`，表示需要标记的伤势轨道。伤势轨道必须同时指定 `damageKinds`。还可以用 `{ "track": "wounds" }` 指定从 `min` 向上填到 `max` 的普通轨道（没有 `levels` 或 `boxes`；Capability API 1.383）：伤害增加点数，治疗扣除点数；轨道达到 `max` 就退出战斗，与池降到零相同。Genesys 的 Wounds(伤势) 就是一例，以 Wound Threshold(伤势阈值) 为 `max`；如果系统规定超过阈值才倒下，就将 `max` 设为阈值加一。普通生命轨道从其 `default` 开始（不用 `startFrom`），不能从 `max` 开始，也不接受 `damageKinds`。人物卡计算出的 `max` 属于每个角色自己，与池的最大值一样。任何轨道都不提供临时点数。
 - `defense`：必填的值引用。可以是玩家输入的字段，或由你计算的派生值。
 - `initiative`：必填。开始时投一次的骰子，以及可选的调整值引用。同值时调整值较高者优先，再按战斗建立时的顺序排列。`"each": "round"` 在每个新轮次开始时让所有人重新投先攻，使用当时的调整值（因此读取伤势轨道的调整值在受伤后会更慢），该轮从新顺序中的第一位开始。Capability API 1.47。`dice-pool` 战斗可以改为以骰池投先攻：`pool`(值引用) 是骰子数量，其成功数加上 `plus` 就是先攻数字，此时旁边不能有 `dice` 或 `modifier`。`resource` 需要 `pool`，它会保留这个数字并允许攻击改变它（见下文“会被攻击改变的先攻”）。Capability API 1.48。
-- `attackRoll`：在 `attack-vs-defense` 下必填，在 `dice-pool` 下会被拒绝，因为后者掷的是结算规则自己的骰池。指定骰子、是否投两次取其一(`advantage`)、单骰最大与最小点数的效果(`naturals.max`：`critical`、`hit` 或 `none`；`naturals.min`：`miss` 或 `none`)，以及重击对伤害的影响(`critical`：`double-dice` 再投一次伤害骰，`max-dice` 加一次最高骰面，`none` 则是普通命中)。特殊骰面和检定一样，需要单颗骰子。战斗内的豁免也投相同的骰子。`criticalFrom` 扩大重击点数：它是从攻击者人物卡读取的值，即算作重击的最低自然点数，例如对于人物卡写着 19 的 5e Champion，写 `{ "field": "critical_from" }`。它受骰子最高面的约束，低于 2 的值表示完全没有范围（只有最高面，就像该字段保持为 0 的角色），并且需要单颗骰子且 `naturals.max` 设为 `critical`。Capability API 1.81。
+- `attackRoll`：在 `attack-vs-defense` 下必填，在 `dice-pool` 下会被拒绝，因为后者掷的是结算规则自己的骰池。指定骰子、是否投两次取其一(`advantage`)、单骰最大与最小点数的效果(`naturals.max`：`critical`、`hit` 或 `none`；`naturals.min`：`miss` 或 `none`)，以及重击对伤害的影响(`critical`：`double-dice` 再投一次伤害骰，`max-dice` 加一次最高骰面，`double-total` 造成此次打击投出伤害的两倍，`none` 则是普通命中；见[四级成功结果](#four-degrees-of-success))。特殊骰面和检定一样，需要单颗骰子。战斗内的豁免也投相同的骰子。`criticalFrom` 扩大重击点数：它是从攻击者人物卡读取的值，即算作重击的最低自然点数，例如对于人物卡写着 19 的 5e Champion，写 `{ "field": "critical_from" }`。它受骰子最高面的约束，低于 2 的值表示完全没有范围（只有最高面，就像该字段保持为 0 的角色），并且需要单颗骰子且 `naturals.max` 设为 `critical`。Capability API 1.81。`outcomes: "resolution"` 会让攻击和豁免读取你定义的结果档位（见[四级成功结果](#four-degrees-of-success)）。
 - `economy`：必填。`budgets` 是一个回合可持有的行动额度，包含 ID、标签、`per`(`turn` 在持有者自己的回合开始时补充，`round` 在新轮开始时补充)和 `count`。你首先声明的额度是主额度，标准行动消耗它。`movement` 是可选的值引用，表示按你自己的距离单位，一回合可以走多远。它由棋盘上的战斗读取(见“位置”)。
 - `attacks`：可选。其行为武器的人物卡列表。`name` 是给行命名的文本列，`damage.dice` 是骰子列；`toHit.ability`、`toHit.proficiency`、`toHit.bonus`、`damage.ability`、`damage.bonus` 和 `damage.type` 各自指定同一列表中的列。`ability` 列是保存某个自定义属性 ID 的 `enum`，不属于属性 ID 的值不作任何加成。`proficiency` 列是 `boolean`，设为真时加入熟练加值。没有可读骰子的行不是攻击，所以同一列表中的绳索仍只是绳索。`toHit.skill` 指定保存某个技能 ID 的 `enum` 列：该行加上这项技能检定所加的值；如果行指定了自己的 `ability`，就用它代替技能的属性，与检定的 `with=` 替换方式完全相同（Capability API 1.47）。`abilityChoices` 将行的属性列中的某个值映射到两个或更多规则集中的属性 ID（Capability API 1.793）：读取该值的行会使用其中命中加值最高的属性攻击，并用同一属性计算伤害。它正是为了表达 SRD 5.1 的 Finesse 属性而设，写作 `{ "finesse": ["str", "dex"] }`，并将 `finesse` 列入该列的可选值。如果这个值本身就是一个属性、指定了人物卡没有的属性，或不在任何属性列的可选值中，就会被拒绝。`toHit.sheetBonus`(Capability API 1.800) 将从人物卡读取的数字加到命中上：`value` 是任意值引用，`when: { "column": ..., "equals": ... }` 则将其限制为仅作用于指定列等于该值的行。SRD 5.1 的 Archery 规定“使用远程武器所做的攻击掷骰获得 +2 加值”，它在 `reach` 为 0 的行上读取特性列的 `listSum`，因此投掷匕首不会获得此加值。`strikes` 是可选的值引用，说明消耗一次该列表额度能获得几次打击。手中没有剩余打击时选取一行，会消耗额度并将其余打击交到手中；只要手中还有，所有声明了 `strikes` 的行都不再消耗额度，因此换武器、换目标、在两次攻击间行走，都自然地由菜单支持。`strikesCappedBy` 指定一个布尔列，无论列表一次给出几次打击，该列都将自己所在的行限制为一次。这用于无论使用者攻击次数多少，每回合都只能发射一次的武器；它正是为了表达 SRD 5.1 的 Loading 属性而设。若列表本来就一次消耗只给一次打击，该设置毫无意义，会被拒绝。手中的打击属于参战者，不属于某个列表：如果角色的两个武器列表都声明 `strikes`，不论挥动哪一行，都消耗同一份剩余打击。它们在获得它们的回合结束时清除。未声明此项的列表一次消耗获得一次打击，与该功能出现前的所有战斗相同。
 
@@ -324,6 +325,67 @@
 ```
 
 Brave 使用 `conditions: ["frightened"]`。Magic Resistance 使用不带 `saves` 的 `magic: true`，写在生物由人物卡派生的等级或轨道等级上。行动的 `applies` 即使被豁免阻止也会计入；其伤害包括每个 `plus` 子项。伤害名称不区分大小写匹配。魔法是指 1.101 的 `"magical"` 性质：目录的 `mechanics.qualities`(即使没有伤害)、生物行动的 `damage.qualities`，或武器物品的标签。法术必须带有该性质；仅凭其名称或所在目录不能让它成为魔法。结束状态的豁免（包括 `saveWhenDamaged` 和 `saveEnds.at: "damaged"`）只针对该状态。专注豁免和死亡豁免不针对任何东西。在战斗外，Game Master 的豁免请求不带结构化的来源或状态；`against` 从不匹配这些请求。人物卡、物品详情、战斗详情和 Game Master 的人物卡摘要都会显示这些限制。需要 schemaVersion 2 和 capabilityApi 1.134 或更新版本。
+
+### 四级成功结果
+
+有些系统把攻击或豁免分成四种结果：大成功、成功、失败或大失败。把 `attackRoll.outcomes` 设为 `"resolution"` 后，战斗会读取 `resolution.outcomes` 中声明的档位，不再只判断命中或未命中。仅声明档位还不够：没有这个开关，战斗仍会按原来的方式掷骰和比较。需要 Capability API 1.855。
+
+这个开关有五项要求，缺少任何一项都会拒绝规则集：
+
+- `resolution.kind` 为 `"dice-sum"`，因为只有求和掷骰才有相对于防御或难度的差值。
+- 已声明 `resolution.outcomes`，并按 `by: "margin"` 读取，也就是掷骰结果超过防御或难度多少。
+- `attackRoll.dice` 为单颗骰子。
+- `attackRoll.naturals` 的 `max` 和 `min` 都是 `none`。改用 `resolution.outcomes.naturals: "shift"`，让自然点数调整档位。
+- 没有 `criticalFrom`。
+
+每个档位按标志读取，而不是按名称：
+
+| 档位 | 攻击结果 | 基础豁免受到的伤害 |
+| --- | --- | --- |
+| 同时标记为 critical 和 success | 重击 | 无伤害 |
+| 成功 | 命中 | 一半，向下取整 |
+| 失败 | 未命中 | 全额 |
+| 标记为 critical 且失败 | 未命中 | 两倍 |
+
+战斗中的豁免使用与攻击相同的骰子（`attackRoll.dice`），所以也按相同档位判断。豁免结果遵循其档位，所有询问豁免是否成功的规则都会采用档位的答案。传奇抗性会把失败变成普通成功，因此基础豁免受到一半伤害。Evasion 在任何成功时都不受伤害，任何失败时都受一半伤害。豁免的 `failedBy` 仍读取数值差，而不是档位，因此自然 20 把失败提升到成功档位时，不会改变掷骰结果距离目标值还差多少。状态带来的伤害调整值在基础伤害比例计算后应用，和 `half` 之后的处理相同。
+
+`onSuccess: "basic"` 是豁免的新取值。它可用于行动或条目的 `save`，与 `none`、`half` 和 `negates` 并列；也可用于 `plus` 子句自己的豁免，与 `none` 和 `half` 并列。除非 `attackRoll.outcomes` 为 `"resolution"`，否则会被拒绝。
+
+`critical: "double-total"` 会让首次伤害及每个 `plus` 子句都造成投出伤害的两倍，包括骰子和固定值。它把缩放后的总值翻倍；`double-dice` 则只重投骰子，不改变固定部分。攻击者自身的伤害调整值，无论加减，都会一起翻倍，但目标的伤害减免不会。仅在重击时存在的子句不会再次翻倍。无论是否开启上述开关，这个取值都有效。
+
+攻击事件会注明最终结果的档位，战斗日志也会显示该档位，代替“命中”“未命中”或“重击”。如果掷骰后有某种效果改变了结果，例如 Adamantine 把重击变成普通命中，事件会注明规则集中与新结果对应的档位；没有匹配档位时则不注明。事件的 `outcome` 仍为 `hit`、`miss` 或 `critical`。
+
+豁免事件会注明掷骰所得的档位。传奇抗性把豁免失败变成成功时，豁免事件仍保留原本掷出的档位，日志紧接着会记录一行传奇抗性。
+
+下面是 2e Remaster 规则的成功等级，自然 20 或自然 1 会让结果移动一个档位：
+
+```json
+"resolution": {
+  "kind": "dice-sum",
+  "dice": { "count": 1, "sides": 20 },
+  "outcomes": {
+    "by": "margin",
+    "naturals": "shift",
+    "tiers": [
+      { "id": "critical_success", "label": "Critical success", "atLeast": 10, "success": true, "critical": true },
+      { "id": "success", "label": "Success", "atLeast": 0, "success": true },
+      { "id": "failure", "label": "Failure", "atLeast": -9 },
+      { "id": "critical_failure", "label": "Critical failure", "critical": true }
+    ]
+  }
+},
+"combat": {
+  "kind": "attack-vs-defense",
+  "attackRoll": {
+    "dice": { "count": 1, "sides": 20 },
+    "naturals": { "max": "none", "min": "none" },
+    "critical": "double-total",
+    "outcomes": "resolution"
+  }
+}
+```
+
+随后，写成 `{ "save": "reflex", "difficulty": 20, "onSuccess": "basic" }` 的豁免会在大成功时不受伤害，成功时受一半，失败时受全额，大失败时受两倍。档位施加给目标的效果暂时不会读取，例如失败时施加某个数值的状态，大失败时施加更高数值，因为状态还没有可提高的数值。
 
 <a id="a-fight-thrown-in-pools-dice-pool"></a>
 

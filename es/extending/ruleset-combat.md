@@ -10,6 +10,7 @@ Secciones de esta página:
 - [Combate: una pelea que resuelven tus propias reglas](#combat-a-fight-your-own-rules-resolve)
   - [Todas las claves](#every-key)
   - [Salvaciones contra estados, daño o magia](#saves-against-conditions-damage-or-magic)
+  - [Cuatro grados de éxito](#four-degrees-of-success)
   - [Un combate tirado con reservas: dice-pool](#a-fight-thrown-in-pools-dice-pool)
   - [Un combate tirado con dados de símbolos: symbol-pool](#a-fight-thrown-in-symbol-dice-symbol-pool)
   - [Dados de daño mínimos](#minimum-damage-dice)
@@ -141,7 +142,7 @@ Ese es todo el bloque Ember Roads y sus partidas lo usan para combatir. El borra
 - `health`: obligatorio. Lo que quita la pelea: `{ "pool": "grit" }`, una reserva que disminuye y cuyo margen temporal absorbe primero el daño si existe; o `{ "track": "harm" }`, un contador de heridas que MARCA. Un contador de heridas necesita `damageKinds` a su lado. O bien `{ "track": "wounds" }`, que nombra un contador ordinario (sin `levels` ni `boxes`) que SE LLENA desde su `min` hasta su `max` (Capability API 1.383): el daño suma puntos, una curación los quita y un contador en su `max` queda fuera del combate, igual que una reserva a cero. Wounds (Heridas) de Genesys es uno, con Wound Threshold (Umbral de heridas) como `max`; un sistema en el que solo caes al SUPERAR el umbral fija `max` en uno más que este. Un contador de salud ordinario empieza en su `default` (no en un `startFrom`), no puede empezar en su `max` y no admite `damageKinds`. Un `max` que calcula la ficha es propio de cada personaje, igual que el máximo de una reserva. Ningún contador concede puntos temporales.
 - `defense`: obligatorio, referencia de valor. Un campo introducido por el jugador o un valor derivado que calculas.
 - `initiative`: obligatorio. Dados tirados una vez al inicio y referencia opcional de modificador. Los empates favorecen el modificador mayor y después el orden de preparación del combate. `"each": "round"` vuelve a tirar la iniciativa de todos al empezar cada ronda nueva, con el modificador tal como esté entonces (así, un modificador que lee un contador de heridas es más lento una vez herido), y la ronda empieza por quien quede primero en el nuevo orden. Capability API 1.47. Un combate `dice-pool` puede tirarla en su lugar como reserva: `pool` (una referencia de valor) es cuántos dados, y sus éxitos más `plus` son el número, sin `dice` ni `modifier` al lado. `resource`, que necesita `pool`, conserva ese número y permite que los ataques lo muevan (consulta "Iniciativa que mueven los ataques", más abajo). Capability API 1.48.
-- `attackRoll`: obligatorio en `attack-vs-defense` y rechazado en `dice-pool`, que tira las reservas propias de tu resolución. Define dados, si se tira dos veces y se conserva una (`advantage`), qué hacen las caras extremas de un dado (`naturals.max`: `critical`, `hit` o `none`; `naturals.min`: `miss` o `none`) y qué hace el crítico (`critical`: `double-dice` vuelve a tirar los dados de daño; `max-dice` añade una vez sus caras máximas; `none` es un impacto normal). Las caras especiales requieren un único dado, igual que en pruebas. Las salvaciones de combate usan estos mismos dados. `criticalFrom` amplía la cara de crítico: un valor que se lee de la ficha del atacante y que es la cara natural más baja que cuenta como crítico, como `{ "field": "critical_from" }` para un Champion de 5e cuya ficha dice 19. Se limita a la cara más alta del dado, un valor inferior a 2 significa que no hay rango (solo la cara más alta, como en un personaje cuyo campo se deja en 0), y necesita un único dado con `naturals.max` fijado en `critical`. Capability API 1.81.
+- `attackRoll`: obligatorio en `attack-vs-defense` y rechazado en `dice-pool`, que tira las reservas propias de tu resolución. Define dados, si se tira dos veces y se conserva una (`advantage`), qué hacen las caras extremas de un dado (`naturals.max`: `critical`, `hit` o `none`; `naturals.min`: `miss` o `none`) y qué hace el crítico (`critical`: `double-dice` vuelve a tirar los dados de daño; `max-dice` añade una vez sus caras máximas; `double-total` inflige el doble de lo que tiró el golpe; `none` es un impacto normal; consulta [Cuatro grados de éxito](#four-degrees-of-success)). Las caras especiales requieren un único dado, igual que en pruebas. Las salvaciones de combate usan estos mismos dados. `criticalFrom` amplía la cara de crítico: un valor que se lee de la ficha del atacante y que es la cara natural más baja que cuenta como crítico, como `{ "field": "critical_from" }` para un Champion de 5e cuya ficha dice 19. Se limita a la cara más alta del dado, un valor inferior a 2 significa que no hay rango (solo la cara más alta, como en un personaje cuyo campo se deja en 0), y necesita un único dado con `naturals.max` fijado en `critical`. Capability API 1.81. `outcomes: "resolution"` hace que los ataques y las salvaciones lean tus bandas de resultados (consulta [Cuatro grados de éxito](#four-degrees-of-success)).
 - `economy`: obligatorio. `budgets` define lo que cabe en un turno: ID, etiqueta, `per` (`turn` se repone al inicio del turno del portador; `round`, al empezar una ronda) y `count`. El PRIMER presupuesto es el principal, gastado por acciones estándar. `movement` es una referencia opcional de distancia recorrida por turno, en tu unidad. La leen combates sobre tablero; consulta Posiciones.
 - `attacks`: opcional. Listas de ficha cuyas filas son armas. `name` es la columna de nombre; `damage.dice`, la de dados; `toHit.ability`, `toHit.proficiency`, `toHit.bonus`, `damage.ability`, `damage.bonus` y `damage.type` nombran columnas de la misma lista. Una columna `ability` es un `enum` con un ID de atributo; otros valores no añaden nada. `proficiency` es `boolean`: activarlo añade competencia. Sin dados legibles, la fila no es un ataque, así que una cuerda en la misma lista solo es cuerda. `toHit.skill` nombra una columna `enum` con uno de tus IDs de habilidad: la fila suma lo que suma una prueba de esa habilidad, con el `ability` propio de la fila en lugar del de la habilidad si nombra uno, exactamente como lo cambia el `with=` de una prueba (Capability API 1.47).
   `abilityChoices` asocia un valor de la columna de atributo de la fila con dos o más de tus IDs de atributo (Capability API 1.793): una fila que lo lee ataca con el que más sume para acertar y causa su daño con ese mismo atributo. La propiedad Finesse de SRD 5.1 es la regla para la que existe, escrita como `{ "finesse": ["str", "dex"] }` con `finesse` entre los valores de la columna. El valor se rechaza si él mismo es un atributo, si nombra uno que tu ficha no tiene o si no se ofrece en una columna de atributo.
@@ -316,6 +317,67 @@ Un modificador con `to: "saves"` puede llevar `against`. Necesita al menos uno d
 ```
 
 Brave usa `conditions: ["frightened"]`. Magic Resistance usa `magic: true` sin `saves`, en un nivel derivado de la ficha o un nivel de contador de una criatura. El `applies` de una acción cuenta aunque la salvación evite el estado; su daño incluye cada cláusula `plus`. Los nombres de daño se comparan sin distinguir mayúsculas de minúsculas. La magia es la cualidad `"magical"` de 1.101: las `mechanics.qualities` de un catálogo (incluso sin daño), el `damage.qualities` de la acción de una criatura o las etiquetas de un objeto arma. Un conjuro debe llevar esa cualidad; su nombre o su catálogo por sí solos no lo hacen mágico. Una salvación para terminar un estado, incluidos `saveWhenDamaged` y `saveEnds.at: "damaged"`, es solo contra ese estado. Las salvaciones de concentración y de muerte no son contra nada. Fuera del combate, las peticiones de salvación del Game Master no llevan un origen ni un estado estructurados; `against` nunca coincide con esas peticiones. La ficha, los detalles del objeto, los detalles de la batalla y el resumen de la ficha del Game Master muestran estas restricciones. Requiere schemaVersion 2 y capabilityApi 1.134 o posterior.
+
+### Cuatro grados de éxito
+
+Algunos sistemas interpretan un ataque o una salvación como uno de cuatro resultados: éxito crítico, éxito, fallo o fallo crítico. Establece `attackRoll.outcomes` en `"resolution"` y el combate leerá las bandas que declaraste en `resolution.outcomes` en lugar de un simple impacto o fallo. Declarar las bandas por sí solo no basta: sin el interruptor, el combate tira y compara como siempre. Necesita Capability API 1.855.
+
+El interruptor tiene cinco requisitos, y el conjunto de reglas se rechaza si no los cumple:
+
+- `resolution.kind` es `"dice-sum"`, porque solo una tirada sumada tiene un margen sobre una defensa o una dificultad.
+- `resolution.outcomes` está declarado y se lee con `by: "margin"`, que es cuánto supera la tirada a la defensa o la dificultad.
+- `attackRoll.dice` es un único dado.
+- `attackRoll.naturals` es `none` tanto para `max` como para `min`. Deja que las bandas se desplacen con un resultado natural, mediante `resolution.outcomes.naturals: "shift"`.
+- No hay `criticalFrom`.
+
+Cada banda se lee por sus indicadores, no por su nombre:
+
+| Banda | Un ataque es | Una salvación básica recibe |
+| --- | --- | --- |
+| Crítico y éxito | un impacto crítico | ningún daño |
+| Éxito | un impacto | la mitad, redondeada hacia abajo |
+| Fallo | un fallo | todo el daño |
+| Crítico y fallo | un fallo | el doble |
+
+Un combate con una tirada de salvación usa el mismo dado que el ataque (`attackRoll.dice`), así que las mismas bandas también interpretan las salvaciones. El resultado de una salvación sigue su banda, por lo que toda regla que pregunta si una salvación tuvo éxito recibe la respuesta de la banda. Una Legendary Resistance convierte un fallo en un éxito normal, así que una salvación básica recibe la mitad. Evasion no recibe nada con cualquier éxito y recibe la mitad con cualquier fallo. El `failedBy` de una salvación sigue leyendo el margen numérico, no la banda, así que un 20 natural que eleva un fallo a una banda de éxito no cambia cuánto le faltó a la tirada. Los modificadores de daño de los estados se aplican después de la proporción básica, igual que después de `half`.
+
+`onSuccess: "basic"` es el nuevo valor de una salvación. Va junto a `none`, `half` y `negates` en el `save` de una acción o una entrada, y junto a `none` y `half` en la salvación propia de una cláusula `plus`. Se rechaza salvo que `attackRoll.outcomes` sea `"resolution"`.
+
+`critical: "double-total"` inflige el doble de lo que tiró el golpe, dados y parte fija juntos, para la primera cantidad y cada cláusula `plus`. Duplica el total escalado, mientras que `double-dice` solo vuelve a tirar los dados y deja intacta la parte fija. Los modificadores de daño propios del atacante se duplican con él, tanto las sumas como las restas, pero las reducciones de daño del objetivo no. Una cláusula que solo existe en un crítico no se vuelve a duplicar. Funciona con o sin el interruptor.
+
+Un evento de ataque nombra la banda en la que quedó el resultado, y el registro de combate muestra esa banda en lugar de "hit", "miss" o "critical". Cuando un efecto cambia el resultado después de la tirada, como Adamantine al convertir un impacto crítico en un impacto, el evento nombra la banda del conjunto de reglas para el nuevo resultado, o ninguna banda si no hay una que coincida. El `outcome` del evento sigue siendo `hit`, `miss` o `critical`.
+
+Un evento de salvación nombra la banda en la que cayó su tirada. Cuando una Legendary Resistance convierte una salvación fallida en un éxito, el evento de salvación conserva la banda de la tirada y le sigue una línea de Legendary Resistance en el registro.
+
+Estos son los grados de éxito de las reglas de 2e Remaster, con un 20 natural o un 1 natural que desplaza el resultado una banda:
+
+```json
+"resolution": {
+  "kind": "dice-sum",
+  "dice": { "count": 1, "sides": 20 },
+  "outcomes": {
+    "by": "margin",
+    "naturals": "shift",
+    "tiers": [
+      { "id": "critical_success", "label": "Critical success", "atLeast": 10, "success": true, "critical": true },
+      { "id": "success", "label": "Success", "atLeast": 0, "success": true },
+      { "id": "failure", "label": "Failure", "atLeast": -9 },
+      { "id": "critical_failure", "label": "Critical failure", "critical": true }
+    ]
+  }
+},
+"combat": {
+  "kind": "attack-vs-defense",
+  "attackRoll": {
+    "dice": { "count": 1, "sides": 20 },
+    "naturals": { "max": "none", "min": "none" },
+    "critical": "double-total",
+    "outcomes": "resolution"
+  }
+}
+```
+
+Una salvación escrita como `{ "save": "reflex", "difficulty": 20, "onSuccess": "basic" }` no recibe nada con un éxito crítico, la mitad con un éxito, todo con un fallo y el doble con un fallo crítico. Lo que una banda aplica al objetivo, como un estado con un valor en caso de fallo y otro mayor en caso de fallo crítico, todavía no se lee, porque los estados no tienen un valor que aumentar.
 
 ### Un combate tirado con reservas: `dice-pool`
 

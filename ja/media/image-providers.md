@@ -6,15 +6,15 @@
 
 APIキーとは、サービスが発行する秘密のコードで、Marinaraが自分のアカウントを使えるようにするものです。各サービスのWebアドレスはMarinaraが自動で入力するので、自分で入力することはほとんどありません。
 
-1. **ライブラリー → 接続**を開き、**新しい接続**(スマートフォンでは**新規**)をクリックします。サービスの一覧が開きます。
+1. **ライブラリー → 接続**を開き、**新しい接続**をクリックします。サービスの一覧が開きます。
 2. **Image**(画像)タブを開き、サービスを探します。**Search services**(サービスを検索)を使って探すこともできます。
 3. **API key**(APIキー)欄にキーを貼り付けます。無料サービスとローカルサービスにはキーは不要です。自分で動かしているサーバーの場合は、アドレスの欄に入力します。
-4. **Connect**(接続)をクリックします。Marinaraがアカウントをテストします。
+4. **Connect**(接続)をクリックします。Marinaraが接続をテストします。
 5. **Found in … — use it for:**(検出元… — 用途:)の下で**Images**(画像)にチェックを入れます。サービスにモデル一覧がない場合は、行にモデルIDを入力します。**Done**(完了)をクリックします。
 6. 画像モデルを開き、**Test image**(画像をテスト)をクリックします。Marinaraが1024×1024のテスト画像を1枚作ります。この画像も、ほかの画像と同じようにクレジットを消費します。
 7. 手順5で**画像**にチェックを入れると、**画像**の役割も設定されます。後から変更するには、**接続**ページの**メインモデル**の下にある**用途 ›**をクリックし、**画像**をクリックします。
 
-アカウントに別の画像モデルを追加するには、アカウントの行の**⋯**をクリックし、**Add model**(モデルを追加)を選びます。ウィンドウ全体については[AIプロバイダーへの接続](../connections/connecting-to-a-provider.md)を参照してください。
+接続に別の画像モデルを追加するには、接続の行の**⋯**をクリックし、**Add model**(モデルを追加)を選びます。ウィンドウ全体については[AIプロバイダーへの接続](../connections/connecting-to-a-provider.md)を参照してください。
 
 うまくいかなかった場合: キーかアドレスが間違っていると、**Test image**は失敗します。まずその両方を確認してください。**Test provider**(プロバイダーをテスト)は、Marinaraがサービスに到達できるかどうかだけを確認します。**Test image**は実際に画像を作るので、クレジットを消費することがあります。
 
@@ -22,7 +22,7 @@ APIキーとは、サービスが発行する秘密のコードで、Marinaraが
 
 画像モデルを**Images**(画像)の役割に設定したら、チャットで画像を依頼します。
 
-1. Illustratorエージェントをインストールします。**ライブラリー → エージェント**を開き、**利用可能 •**で**Illustrator**を探して、**入手**をクリックします。[Illustratorエージェント](illustrator-agent.md)を参照してください。
+1. Illustratorエージェントをインストールします。**ライブラリー → エージェント**を開き、**All**(すべて)タブで**Illustrator**を探して、**入手**をクリックします。[Illustratorエージェント](illustrator-agent.md)を参照してください。
 2. Roleplayのチャットを開き、**チャット設定**で**ギャラリー**を展開して、**イラストを描く**をクリックします。この操作のためにIllustratorをチャットに追加する必要はありません。
 3. **Generating...**の表示が終わるまで待ちます。画像がGalleryに表示されます。
 
@@ -69,7 +69,7 @@ Roleplayのチャットでは、`/illustrate`コマンドも使えます。[ス�
 - **Google Gemini**: Geminiのチャットと同じGoogleアカウントを使います。`gemini-3.1-flash-image`などの画像モデルが画像を描きます。
 - **Stability AI**: Stable DiffusionとStable Imageのモデルを利用できます。
 - **Together AI**: FLUXをはじめとするオープンな画像モデルを利用できます。
-- **OpenRouter Images**: OpenRouterのチャット用インターフェイスを経由して画像モデルを利用するため、使えるモデルはアカウントによって変わります。
+- **OpenRouter Images**: OpenRouterのチャット用インターフェイスを経由して画像モデルを利用するため、使えるモデルは接続によって変わります。
 - **xAI / Grok Imagine**: Grok Imagineを使います。
 - **NanoGPT**: 複数のサービスをまとめるアグリゲーターなので、NanoGPTのモデル一覧から選んでください。 NanoGPTがモデルごとに指定するサイズ（`1344x768`ではなく比率付き`1.5k`など）と、対応件数だけの参照画像を送ります。ネガティブプロンプトを拒否した場合は使わず生成し、サーバーに警告を記録します。
 - **LinkAPI**: 独自のキーを使うゲートウェイです。ほかのサービスと同じように、**画像**タブから設定します。LinkAPIの一覧にあるモデルIDを使ってください。
@@ -78,13 +78,13 @@ Roleplayのチャットでは、`/illustrate`コマンドも使えます。[ス�
 - **SD Web UI**と**Draw Things**: ソフトウェアは、アプリケーションインターフェイスをオンにした状態で起動してください。MarinaraはDraw ThingsをAUTOMATIC1111のサーバーと同じように扱います(このアプリはmacOSまたはiOSで動きます)。
 - **Block Entropy**: MarinaraにはBlock Entropy専用の処理がないため、OpenAI互換のリクエストを送ります。互換性は確認されていません。本格的に使う前に**Test image**(画像をテスト)で試してください。
 
-**OpenAI (DALL-E)**、**xAI / Grok Imagine**、**Together AI**、**OpenAI互換**のアカウントでは、サービスのドキュメントに示されたアドレスを入力してください。Marinaraは末尾に`/images/generations`を、参照画像を送る場合は`/images/edits`を追加し、`?api-version=…`などのクエリーは残します。`https://example.com`のようにパスがないアドレスには、`/v1/images/generations`を追加します。すでに`/images/generations`か`/images/edits`で終わるアドレスはそのまま使い、必要に応じて末尾をこの2つの間で切り替えます。例外は2つあります。`https://nano-gpt.com/api/v1`などのNanoGPTのアドレスはNanoGPTの`/v1/images/generations`へ、**OpenAI互換**アカウントのGemini画像モデルは、そのアドレスの`/chat/completions`へ送ります。
+**OpenAI (DALL-E)**、**xAI / Grok Imagine**、**Together AI**、**OpenAI互換**の接続では、サービスのドキュメントに示されたアドレスを入力してください。Marinaraは末尾に`/images/generations`を、参照画像を送る場合は`/images/edits`を追加し、`?api-version=…`などのクエリーは残します。`https://example.com`のようにパスがないアドレスには、`/v1/images/generations`を追加します。すでに`/images/generations`か`/images/edits`で終わるアドレスはそのまま使い、必要に応じて末尾をこの2つの間で切り替えます。例外は2つあります。`https://nano-gpt.com/api/v1`などのNanoGPTのアドレスはNanoGPTの`/v1/images/generations`へ、**OpenAI互換**接続のGemini画像モデルは、そのアドレスの`/chat/completions`へ送ります。
 
 ## 特別な設定が必要なサービス
 
 ### GPT Image 2.6
 
-GPT Image 2.6は**OpenAI (DALL-E)**のアカウントで動きます。**GPT Image 2.6 Flare**は速いほうのモデルです。**GPT Image 2.6 Sunburst**は品質がより高く、編集を重ねてもより安定します。どちらもGPT Image 2.5と同じサイズと透過背景に対応し、**Image quality**(画質)は**Max**(最大)まで上げられます。
+GPT Image 2.6は**OpenAI (DALL-E)**の接続で動きます。**GPT Image 2.6 Flare**は速いほうのモデルです。**GPT Image 2.6 Sunburst**は品質がより高く、編集を重ねてもより安定します。どちらもGPT Image 2.5と同じサイズと透過背景に対応し、**Image quality**(画質)は**Max**(最大)まで上げられます。
 
 このモデルは、描く前に画像ごとに計画を立てます。計画を減らすには、画像モデルの**Custom Parameters**(カスタムパラメーター)に`{"complexity": "low"}`または`{"complexity": "medium"}`を追加してください。デフォルトは`high`です。complexityが高いほど時間がかかることがあり、編集では頼んだ以上に変更されることがあります。
 
@@ -92,7 +92,7 @@ GPT Image 2.6は、短いループGIFも作れます。MarinaraがGIFを依頼�
 
 | 制限 | 値 |
 | --- | --- |
-| アカウント | APIキーを使う**OpenAI (DALL-E)** |
+| 接続 | APIキーを使う**OpenAI (DALL-E)** |
 | モデル | GPT Image 2.6 FlareまたはSunburst |
 | フレーム数 | 2から12枚、デフォルトは9枚 |
 | フレームの長さ | 20から2000 ms、デフォルトは200 ms |
@@ -100,7 +100,7 @@ GPT Image 2.6は、短いループGIFも作れます。MarinaraがGIFを依頼�
 | 送る画像 | なし。GIFはプロンプトだけから描かれます |
 | 透過背景 | 非対応 |
 
-OpenAIはもっと多くのフレームを認めていますが、1つのGIFに使えるピクセル数を公開していないため、Marinaraは小さなフレーム12枚までにとどめます。**OpenAI (ChatGPT)**、**OpenRouter Images**、**NanoGPT**、ToAPIs、その他のサービスはGIFを作れません。Marinaraはこうしたリクエストを何も送らないうちに拒否するので、料金はかかりません。**OpenAI-compatible**(OpenAI互換)のアカウントは、OpenAIと同じように試します。
+OpenAIはもっと多くのフレームを認めていますが、1つのGIFに使えるピクセル数を公開していないため、Marinaraは小さなフレーム12枚までにとどめます。**OpenAI (ChatGPT)**、**OpenRouter Images**、**NanoGPT**、ToAPIs、その他のサービスはGIFを作れません。Marinaraはこうしたリクエストを何も送らないうちに拒否するので、料金はかかりません。**OpenAI-compatible**(OpenAI互換)の接続は、OpenAIと同じように試します。
 
 失敗したGIFが静止画に置き換えられることはありません。サービスが静止画を返した場合、リクエストは失敗します。**Images**(画像)の役割の**If it fails**(失敗したとき)のモデルは、GIFを作れる場合にだけ試されます。
 
@@ -110,7 +110,7 @@ OpenAIはもっと多くのフレームを認めていますが、1つのGIFに�
 
 このサービスはAPIキーの代わりにChatGPTのプランを使うので、画像生成にOpenAIのAPIクレジットは要りません。
 
-1. Marinaraが動いているコンピューターにCodex CLIをインストールし、`codex login`を一度だけ実行します。ChatGPTのチャット用アカウントが使うのと同じサインインです。[Claude、ChatGPT、Grokのサブスクリプション接続](../connections/subscription-clis.md#openai-chatgpt)を参照してください。
+1. Marinaraが動いているコンピューターにCodex CLIをインストールし、`codex login`を一度だけ実行します。ChatGPTのチャット用接続が使うのと同じサインインです。[Claude、ChatGPT、Grokのサブスクリプション接続](../connections/subscription-clis.md#openai-chatgpt)を参照してください。
 2. **新しい接続**で**画像**タブを開き、**OpenAI (ChatGPT)**を選びます。キーやアドレスを入力する必要はありません。**…で見つかりました。用途を選択:**の**画像**の行には、Codexが画像に使うモデル`gpt-image-2`が自動で入力されます。
 
 **Test provider**(プロバイダーをテスト)は、MarinaraがCodexのログイン情報を読み取れるかどうかだけを確認します。**Test image**(画像をテスト)は実際に画像を作るので、ChatGPTの画像生成の利用上限にカウントされます。GPT Image 2.6のモデルIDを指定しても、このサービスではGIFを作れません。参照画像がある場合、Marinaraは最大16枚の参照画像を付けて編集リクエストを送ります。ChatGPTは異なるピクセルサイズで画像を返すことがあるため、Marinaraは希望するアスペクト比をプロンプトにも明記します。このサービスはOpenAIの公開APIではなく、Codexが使うChatGPTの画像エンドポイントを使うため、OpenAIによって予告なく変更される可能性があります。
@@ -145,7 +145,7 @@ Marinaraはプロンプトとサイズを送り、最初に返された画像を
 
 [SpicyAPIのコンソール](https://spicyapi.ai/console/keys)でキーを作成し、**SpicyAPI**を選びます。モデルには`alibaba/z-image-spicy-pro/text-to-image`をMarinaraが自動で入力します。`bytedance/seedream-5.0-pro/text-to-image`のように、別のIDを入力することもできます。**Test provider**(プロバイダーをテスト)はモデル一覧を読み取るだけなので、費用はかかりません。**Test image**(画像をテスト)は実際に画像を作り、残高を消費します。
 
-**SpicyAPI**のサービスを選んでください。**OpenAI (DALL-E)**や、SpicyAPIのアドレスを入れたOpenAI互換のアカウントは使わないでください。SpicyAPIのOpenAI形式のアドレスは、テキストしか扱いません。
+**SpicyAPI**のサービスを選んでください。**OpenAI (DALL-E)**や、SpicyAPIのアドレスを入れたOpenAI互換の接続は使わないでください。SpicyAPIのOpenAI形式のアドレスは、テキストしか扱いません。
 
 モデルごとに受け付ける設定が異なります。Marinaraは、モデルが受け付ける設定をSpicyAPIに問い合わせてそれだけを送り、モデルが用意している形式のうち最も近いもの(アスペクト比、幅と高さ、固定サイズ)を使います。ネガティブプロンプトの欄がないモデルでは、ネガティブプロンプトをプロンプトの末尾に追加します。`seed`、`resolution`、`loras`などのその他のオプションには、**Custom Parameters**(カスタムパラメーター)を使ってください。
 
@@ -260,13 +260,13 @@ NovelAIには、専用のタグ`transparent background, alpha transparency`を�
 
 V5では、チャットの画像(Illustrator、自撮り写真、再生成)について、各参照画像の用途をNovelAIに伝えます。アバター、キャラクターシート、変身の画像はキャラクターが誰なのかを示すため、**同じ衣装を優先**をオフにして送り、プロンプトの服装を優先します。着用中の衣装の画像はオンにして送り、衣装を維持します。ワードローブで**衣装のみ**と指定された画像は、NovelAIのOutfit referenceとして送り、顔ではなく服装を取り込みます。プロンプトに一言でも服装を書いておくと、最もうまく機能します。服装が書かれていないと、NovelAIは参照画像から衣装をコピーします。場所とロアブックの画像は従来どおり送ります。
 
-**画風を含めずにキャラクターを参照**は、これらの画像をNovelAIのCharacter & StyleではなくCharacter referenceとして送ります。画像はキャラクターの特徴と服装を伝え、プロンプトのスタイルタグが画風を決めます。デフォルトはオフで、V5だけに適用されます。
+**画風を含めずにキャラクターを参照**は、これらの画像をNovelAIのCharacter & StyleではなくCharacter referenceとして送ります。画像はキャラクターの特徴と服装を伝え、プロンプトのスタイルタグが画風を決めます。キャラクターのワードローブで衣装を生成するときに送るアバター画像や、Otome Hearthなどのエージェントパッケージが描くキャラクターにも適用されます。デフォルトはオフで、V5だけに適用されます。
 
 ## メディア生成リクエストを順番に処理
 
 **Queue media generation requests**(メディア生成リクエストを順番に処理)トグルは、**設定 → メディア → 生成のデフォルト設定**にあります。デフォルトはオンです。
 
-オンのとき、Marinaraは画像のジョブを画像のアカウントごとに1件ずつ、動画のジョブを動画のアカウントごとに1件ずつ、別々のキューで送ります。同じアカウントでも、画像と動画は同時に処理できます。これは、画像や動画を求めるすべての機能に適用されます。対象は、Illustrator、トラッカー、コマンド、Gallery、Gameのアセット、Slurpのようなダウンロードしたエージェントです。アドレスとAPIキーが同じ2つのモデルは、キューを共有します。異なるアカウントは、引き続き同時に処理されます。NovelAIでは、ジョブの間に短い間隔も空けます。NovelAIが混雑していると応答した場合、Marinaraは待ってから、さらに2回まで再試行します。
+オンのとき、Marinaraは画像のジョブを画像の接続ごとに1件ずつ、動画のジョブを動画の接続ごとに1件ずつ、別々のキューで送ります。同じ接続でも、画像と動画は同時に処理できます。これは、画像や動画を求めるすべての機能に適用されます。対象は、Illustrator、トラッカー、コマンド、Gallery、Gameのアセット、Slurpのようなダウンロードしたエージェントです。アドレスとAPIキーが同じ2つのモデルは、キューを共有します。異なる接続は、引き続き同時に処理されます。NovelAIでは、ジョブの間に短い間隔も空けます。NovelAIが混雑していると応答した場合、Marinaraは待ってから、さらに2回まで再試行します。
 
 同時に2件のリクエストを受け付けないサービスでは、オンのままにしてください。サービスが同時に多くのリクエストを処理でき、速さを優先したい場合だけオフにします。
 

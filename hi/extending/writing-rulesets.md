@@ -9,7 +9,7 @@
 1. अपने सिस्टम के रोल करने के तरीके से मेल खाती उदाहरण फ़ाइल कॉपी करें:
    - [`ember-roads.json`](https://github.com/Pasta-Devs/Marinara-Engine/blob/staging/docs/examples/rulesets/ember-roads.json) तीन स्टैट वाला छोटा 2d6 सिस्टम है। यह दिखाता है कि फ़ॉर्मैट d20 या छह एबिलिटी मानकर नहीं चलता।
    - [`gravewatch.json`](https://github.com/Pasta-Devs/Marinara-Engine/blob/staging/docs/examples/rulesets/gravewatch.json) तीन रेटिंग और छह पेशों वाला, दस फलक वाले डाइस का छोटा पूल है।
-   - आधिकारिक [5e (SRD 5.1) पैकेज](https://github.com/Pasta-Devs/Marinara-Agents/tree/staging/packages/ruleset-5e-2014), पूरे आकार का उदाहरण। Agent Organizer इसी के `ruleset.json` और `catalogs/` इंस्टॉल करता है।
+   - आधिकारिक [5e (SRD 5.1) पैकेज](https://github.com/Pasta-Devs/Marinara-Agents/tree/staging/packages/ruleset-5e-2014), पूरे आकार का उदाहरण। Agents पेज इसी के `ruleset.json` और `catalogs/` इंस्टॉल करता है।
 2. `id` बदलकर अपना रखें। ID में छोटे अक्षर, अंक और अकेले हाइफ़न होते हैं, जैसे `ember-roads`।
 3. अपनी कॉपी Notepad या VS Code जैसे टेक्स्ट एडिटर में खोलें, और उसे ऐसे नाम से सेव करें जो `.json` पर खत्म हो। सबसे पहले `name` बदलें, फिर `sheet` में एबिलिटी के नाम, फिर `rests` और `gm` टेक्स्ट। [फ़ाइल के भाग](#parts-of-the-file) में हर कुंजी दी गई है, और [रेफ़रेंस पेज](#reference-pages) में उन्हें समझाने वाले पेजों के लिंक हैं।
 4. इसे इंपोर्ट करें ([अपना नियमसेट आज़माएँ](#try-your-ruleset) देखें)। कुछ भी सेव करने से पहले इंपोर्ट पूरी फ़ाइल जाँचता है और लाइन-दर-लाइन बताता है कि क्या गलत है।

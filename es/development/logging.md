@@ -53,6 +53,16 @@ const db = await startup.phase("storage.open", () => getDB());
 
 Las fases no añaden `stage` al contexto de registro. Los servicios que inician temporizadores conservarían de otro modo esa etapa durante toda la vida del proceso.
 
+## Tiempos de almacenamiento
+
+`db/file-backed-store.ts` escribe una línea cada vez que carga los archivos de un chat en memoria y cada vez que guarda un fragmento (`logStorageStep`):
+
+- `event: "storage.load"` incluye el ID del chat como `key`, `elapsedMs`, `rows` (incluidas las filas mal ubicadas leídas de archivos de otros chats) y `bytes` (el tamaño en disco de los archivos de fragmentos del chat que el almacén conoce; un archivo cuyo tamaño no se puede leer cuenta como 0). La carga lee y analiza de forma síncrona, por lo que todas las demás solicitudes esperan. A partir de 500 ms se registra en nivel warn, que muestra el valor predeterminado `LOG_LEVEL=warn`.
+- `event: "storage.save"` incluye `table/key`, `elapsedMs` y `chars` (la longitud del JSON serializado). Con `STORAGE_SKIP_UNCHANGED_WRITES` activado, un fragmento cuyo contenido no ha cambiado no se reescribe, y su línea sigue apareciendo. Las escrituras ceden el control entre intervalos mientras `STORAGE_YIELDING_SERIALIZE` está activado, que es el valor predeterminado, así que una escritura larga es principalmente tiempo transcurrido. Serializar una fila muy grande y unir el texto terminado todavía bloquea otras solicitudes, unos 100 ms en un chat de 16.000 mensajes. A partir de 500 ms se registra en nivel info.
+- Por debajo de 500 ms, ambas son líneas de nivel debug. Por encima, cada clave se registra como máximo una vez por minuto (`takeRateLimitedSlot`), contando solo cuando el nivel muestra la línea.
+
+Quien informe de lentitud con chats largos puede enviar las líneas warn de `storage.load` tal como están. Para las escrituras, pide `LOG_LEVEL=info`.
+
 ## Una línea por fallo
 
 Cada fallo debe producir exactamente una línea, escrita por el código que decide qué ocurre después.

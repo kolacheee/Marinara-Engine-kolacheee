@@ -8,13 +8,15 @@ Ouvre **Library → Characters** (Bibliothèque → Personnages). La page affich
 
 - **Browse online** (parcourir en ligne) ouvre le [Card Browser](bot-browser.md) pour trouver des personnages sur des sites publics.
 - **Import** (importer) récupère un fichier de personnage. Voir [Importer et exporter des fiches de personnage](import-export.md).
-- **Nouveau personnage** ouvre la fenêtre **Créer un personnage**, vide ou à partir d'un modèle. La fiche **Nouveau personnage** de la grille fait la même chose.
+- **Nouveau personnage** ouvre un nouveau personnage non enregistré sous forme de page ; il est enregistré quand tu cliques sur **Enregistrer** (voir [Créer un personnage](creating-and-editing-characters.md#create-a-character)). La fiche **Nouveau personnage** de la grille fait la même chose, vide ou à partir d'un modèle.
 - **Search characters or tag:name** (rechercher des personnages ou tag:nom) filtre les fiches (voir [Recherche](#search)).
 - **Tags**, à côté du champ de recherche, limite les fiches aux tags que tu choisis (voir [Tags](#tags)).
 - **Favoris** et **Modifiés récemment** limitent les fiches affichées. Sur téléphone, ces filtres sont réunis dans une seule liste **Filtrer**.
 - Le menu de tri propose **A to Z**, **Z to A**, **Newest** (plus récents), **Oldest** (plus anciens) et **My order** (mon ordre).
 - Les trois boutons de taille affichent les fiches en petit, moyen ou grand.
-- **New folder** (nouveau dossier), l'icône de dossier, et **Select** (sélectionner), l'icône de coche, se trouvent à côté du titre de la page.
+- **New folder** (nouveau dossier), l'icône de dossier, et **Select** (sélectionner), l'icône de coche, se trouvent à côté du titre de la page. Les personnages supprimés restent dans [Recently deleted](../chats/managing-chats.md#recently-deleted) pendant 30 jours.
+
+Sur chaque page de liste de la bibliothèque, **Nouveau** ouvre un nouvel élément non enregistré sous forme de page. Rien n'est enregistré tant que tu ne cliques pas sur **Enregistrer**.
 
 Dans une fenêtre large, la page Personnages, comme l'Accueil et les autres listes de la Bibliothèque (Personas, Lorebooks, Presets, Connexions, Agents, Ressources et les autres), occupe une colonne centrée à peu près aussi large que celle de l'Accueil. Un personnage, un lorebook ou un preset ouvert dans l'éditeur utilise toujours toute la largeur.
 
@@ -40,7 +42,7 @@ Passe le pointeur sur une fiche et clique sur **⋯** dans son coin supérieur g
 - **Ajouter aux favoris** (ou **Retirer des favoris**) marque le personnage sans l'ouvrir.
 - **Export** (exporter) télécharge le personnage au format natif de Marinara.
 - **Select** lance la sélection en choisissant déjà cette fiche.
-- **Delete** (supprimer) retire le personnage après confirmation.
+- **Supprimer** déplace le personnage dans **Recently deleted** (éléments récemment supprimés) après confirmation. Un message **Moved … to Recently deleted** avec **Annuler** s'affiche pendant quelques secondes. Ensuite, tu peux le restaurer depuis [Recently deleted](../chats/managing-chats.md#recently-deleted) pendant 30 jours, avec ses chats, ses liens de lorebook, ses sprites et sa galerie.
 
 ### Ton propre ordre
 
@@ -62,7 +64,7 @@ Un dossier ouvert sans contenu indique qu'il est vide et comment le remplir. Cli
 
 **Tags**, dans la barre, liste tous les tags de ta bibliothèque : en choisir un l'ajoute à tous les personnages sélectionnés, ou le retire s'ils l'ont déjà tous. **Nouveau tag…**, en haut, ajoute le tag que tu saisis à chacun d'eux. Un nom qui correspond à un tag existant avec une casse différente utilise ce tag existant.
 
-**Export** télécharge un seul zip nommé `marinara-characters.zip`. **Delete** te demande d'abord de confirmer. Clique sur **X** dans la barre ou appuie sur <kbd>Esc</kbd> pour arrêter la sélection.
+**Export** télécharge un seul zip nommé `marinara-characters.zip`. **Supprimer** te demande d'abord de confirmer, puis déplace les personnages dans **Recently deleted** ; un seul clic sur **Annuler** les remet tous en place. Clique sur **X** dans la barre ou appuie sur <kbd>Esc</kbd> pour arrêter la sélection.
 
 Le tri **Favorites first** (favoris en premier) et la suppression d'un tag sur tous les personnages se trouvent dans le panneau Characters de la disposition classique, décrit plus bas. Passe à cette disposition avec **New layout** (nouvelle disposition) dans **Settings → Appearance → Theme** (Paramètres → Apparence → Thème), et reviens de la même manière.
 

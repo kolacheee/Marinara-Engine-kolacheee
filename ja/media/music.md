@@ -8,11 +8,11 @@ Music DJは既存の曲を再生します。Marinaraで新しい音楽や効果�
 
 **Music DJ**は、任意でダウンロードするエージェントです。エージェントとは、チャットの裏側で動くヘルパーです。Music DJは返信のたびにシーンの雰囲気を読み取り、それに合った音楽を流せます。
 
-始める前に: **Library → Agents**(ライブラリー → エージェント)を開き、**Available**(利用可能)から**Music DJ**をインストールしてください。インストール直後はオフです。ほかのエージェントと同じように、チャットごとにオンにします。Roleplayのチャットで使えるほか、Game Modeでは専用のトグルで([Game ModeでのMusic DJ](#music-dj-in-game-mode))、Conversationでは**Music**コマンドで([ConversationのMusicコマンド](#the-conversation-music-command))使えます。
+始める前に: **Library → Agents**(ライブラリー → エージェント)を開き、**All**(すべて)タブから**Music DJ**をインストールしてください。インストール直後はオフです。ほかのエージェントと同じように、チャットごとにオンにします。Roleplayのチャットで使えるほか、Game Modeでは専用のトグルで([Game ModeでのMusic DJ](#music-dj-in-game-mode))、Conversationでは**Music**コマンドで([ConversationのMusicコマンド](#the-conversation-music-command))使えます。
 
 再生するソースは3つあります。
 
-| ソース | 必要なアカウント | 費用 | 向いている用途 |
+| ソース | 必要な接続 | 費用 | 向いている用途 |
 | --- | --- | --- | --- |
 | **Spotify** | 自分のSpotifyアカウントと、再生用のSpotify Premium | 設定は無料、再生にはPremiumが必要 | 自分のデバイスで、実在の曲を曲名どおりに流す |
 | **YouTube** | 無料のGoogle APIキー | 無料 | ログインもPremiumも不要で再生する |
@@ -124,7 +124,7 @@ Music DJは、最初に見つかったフォルダーを使います。探す順
 
 ## 音楽プレイヤーの使い方
 
-**Music Player**は、デスクトップでは上部バーの小さなバッジ、モバイルではドラッグできるウィジェットです。表示と非表示を切り替えるには、**Settings → General → Extras**(設定 → 一般 → 追加機能)を開き、**Music Player**をオンまたはオフにします。デフォルトではオンです。オンの状態でMusic DJをインストールしていないと、プレイヤーの表示は**Download Music DJ Agent to configure**になり、**Agent Organizer**ボタンが表示されます。
+**Music Player**は、デスクトップでは上部バーの小さなバッジ、モバイルではドラッグできるウィジェットです。表示と非表示を切り替えるには、**Settings → General → Extras**(設定 → 一般 → 追加機能)を開き、**Music Player**をオンまたはオフにします。デフォルトではオンです。オンの状態でMusic DJをインストールしていないと、プレイヤーの表示は**Download Music DJ Agent to configure**になり、**Browse agents**(エージェントを探す)ボタンが表示されます。
 
 新しいプロファイルでは、ソースは最初**YouTube**になっています。ソースは、プレイヤーの丸いソース切り替えボタン(ツールチップは「Switch to ... player」)、編集画面の**Music Player**のボタン、チャットの**Music DJ**設定のどれかで変更できます。
 
@@ -162,7 +162,7 @@ Conversationでは、Music DJをエージェントとして追加できません
 
 ## 音楽と効果音の生成
 
-MarinaraはMusic DJなしでも、新しいインストゥルメンタル音楽や効果音を作れます。Game ModeとGacha Forgeは両方を作り、Roleplayの**サウンドキュー**は効果音を作ります。ElevenLabs、SunoAPI、または自分の互換サーバーの**音楽と効果音**アカウントが必要です。追加するには、**ライブラリー → 接続 → 新しい接続**を開いて**音楽**をクリックします。[音楽と効果音アカウントの追加](../connections/connecting-to-a-provider.md#adding-a-music--sound-effects-account)と[生成された効果音と音楽](../game/game-assets.md#generated-sound-effects-and-music)を参照してください。
+MarinaraはMusic DJなしでも、新しいインストゥルメンタル音楽や効果音を作れます。Game ModeとGacha Forgeは両方を作り、Roleplayの**サウンドキュー**は効果音を作ります。ElevenLabs、SunoAPI、または自分の互換サーバーの**音楽と効果音**接続が必要です。追加するには、**ライブラリー → 接続 → 新しい接続**を開いて**音楽**をクリックします。[音楽と効果音接続の追加](../connections/connecting-to-a-provider.md#adding-a-music--sound-effects-connection)と[生成された効果音と音楽](../game/game-assets.md#generated-sound-effects-and-music)を参照してください。
 
 ## トラブルシューティング
 

@@ -6,7 +6,7 @@
 
 Öffne einen Chat und klick oben rechts auf **Chat-Einstellungen**. Auf einem Handy oder hochkant gehaltenen Tablet tippst du oben rechts auf das Schieberegler-Symbol. Wie sich die Abschnitte öffnen, hängt vom Bildschirm ab:
 
-- **Computer oder Tablet im Querformat**: Die Chat-Einstellungen öffnen sich als Panel rechts anstelle der Seitenleiste. Klick auf den Titel eines Abschnitts, um ihn zu öffnen, und erneut darauf, um ihn einzuklappen. Über **Bearbeiten** oben kannst du Abschnitte umordnen, ausblenden oder herauslösen, **Angedockt** oder **Schwebend** für das Panel wählen und ein Chat-Setup auswählen. Klick auf **Fertig**, wenn du fertig bist. **X** schließt das Panel.
+- **Computer oder Tablet im Querformat**: Die Chat-Einstellungen öffnen sich als Panel rechts vom Chat neben der Seitenleiste. Klick auf den Titel eines Abschnitts, um ihn zu öffnen, und erneut darauf, um ihn einzuklappen. Über **Bearbeiten** oben kannst du Abschnitte umordnen, ausblenden oder herauslösen, **Angedockt** oder **Schwebend** für das Panel wählen und ein Chat-Setup auswählen. Klick auf **Fertig**, wenn du fertig bist. **X** schließt das Panel.
 - **Handy oder Tablet im Hochformat**: Es öffnet sich ein Panel (auf dem Handy von unten; auf einem Tablet rechts über die ganze Höhe, mit gleichbleibender Größe beim Seitenwechsel) mit den meistgenutzten Einträgen (**Verbindung**, **Prompt-Preset**, **Persona**, **Lorebooks**), Schaltern für **Agenten**, **Tracker** und **Übersetzen** sowie **Alle Einstellungen**. **Alle Einstellungen** listet jeden Abschnitt in Gruppen auf: **Modell**, **Personen**, **Erinnerungen**, **Agenten und Tools**, **Darstellung**, **Schreiben** und **Dieser Chat**. Tippe auf einen Eintrag, um den Abschnitt als eigene Seite zu öffnen, und auf den Zurück-Pfeil, um zurückzukehren.
 
 Die Chat-Einstellungen öffnen sich beim Erstellen eines Chats nicht von selbst. Nach der ersten Antwort in deinem ersten Chat erscheint ein kleiner Hinweis auf **Chat-Einstellungen**, sobald du einige Sekunden nicht mehr getippt oder auf etwas getappt hast; klick auf **Verstanden**. Öffnest du die Chat-Einstellungen vorher, erscheint der Hinweis nicht. Die Hilfe-Schaltfläche **?** im Chat öffnet eine Hilfe-Einblendung, die die Teile des Chats nummeriert und die Symbole unter Nachrichten erklärt. Klick oder tippe irgendwo, um sie zu schließen. **Hilfe-Schaltfläche dauerhaft ausblenden** unten in der Einblendung entfernt die Hilfe-Schaltfläche aus deinen Chats.
@@ -59,7 +59,7 @@ Welche Abschnitte du siehst, hängt vom Chat-Modus ab. Den Abschnitt **Impersona
 - **Chat-Variablen**: Benannter Text, den du mit `{{name}}` wiederverwendest. Siehe unten.
 - **Verknüpfte Chats**: Verknüpft einen Chat mit einem anderen. Siehe [Verknüpfte Chats](connected-chats.md).
 - **Lorebooks**: Hängt Weltwissen an. Siehe [Lorebooks – Überblick](../lorebooks/overview.md).
-- **Chat Summary** (Chat-Zusammenfassung): Zeigt Zusammenfassungen zur Prüfung an und erstellt neue. Siehe [Memory Recall und Chat-Zusammenfassungen](../agents/memory.md#chat-summary-roleplay). (Wo Zusammenfassungen gelten.)
+- **Summaries**: Zeigt Zusammenfassungen zur Prüfung an und erstellt neue. Siehe [Memory Recall und Chat-Zusammenfassungen](../agents/memory.md#summaries-in-roleplay). (Wo Zusammenfassungen gelten.)
 - **Aktiver Kontext**: Zeigt die Lorebooks und den Kontext, die in diesem Chat aktiv sind. Siehe [Token-Budgets und Rekursion](../lorebooks/token-budgets.md#seeing-skipped-entries-in-active-context).
 - **Agents** (Agenten): Schaltet Helfer ein. Siehe [Agenten: KI-Helfer für deine Chats](../agents/agents-overview.md).
 - **Agent activity** (Agentenaktivität): Zeigt, was Agenten getan haben. Tracker neu ausführen, Agenten erneut versuchen oder stoppen, Tracker leeren. Siehe [Agent activity](../roleplay/getting-started.md#agent-activity). (Roleplay, mit eingeschalteten Agenten oder Advanced Memory.)
@@ -82,9 +82,9 @@ Im Abschnitt **Connection** wählst du das Modell, das in diesem Chat antwortet.
 1. Öffne **Chat-Einstellungen** und den Abschnitt **Connection**.
 2. Tippe auf das Feld **Model** (Modell). Es zeigt das aktuelle Modell.
 3. Prüf, ob dort steht, dass der Chat **Main** folgt. Main ist das Standardmodell, das du unter **Connections** (Verbindungen) festlegst.
-4. Wähl ein Modell. Die Auswahl ist dieselbe wie bei der Modell-Schaltfläche im Eingabebereich des Chats. Das aktuelle Modell bleibt oben, darunter stehen zuletzt genutzte und mit Stern markierte Modelle, nach Konto gruppiert. Durchsuche Modelle und Konten oder öffne mit **Browse** (Durchsuchen) den Katalog eines Kontos.
+4. Wähl ein Modell. Die Auswahl ist dieselbe wie bei der Modell-Schaltfläche im Eingabebereich des Chats. Das aktuelle Modell bleibt oben, darunter stehen zuletzt genutzte und mit Stern markierte Modelle, nach Verbindung gruppiert. Durchsuche Modelle und Verbindungen oder öffne mit **Browse** (Durchsuchen) den Katalog einer Verbindung.
 
-**Wie Main** hebt die eigene Auswahl des Chats auf, sodass sich der Chat mitändert, wenn du Main änderst. **Shuffle** (Zufallsauswahl) wählt für jede Antwort ein anderes Modell aus deinem Pool. Siehe [Shuffle](../connections/organizing-connections.md#shuffle). Braucht ein Konto einen Key oder ist es ausgeschaltet, führt sein Modell zur passenden Reparaturaktion. Wie du ein Konto hinzufügst, steht unter [Verbindung zu einem KI-Anbieter herstellen](../connections/connecting-to-a-provider.md).
+**Wie Main** hebt die eigene Auswahl des Chats auf, sodass sich der Chat mitändert, wenn du Main änderst. **Shuffle** (Zufallsauswahl) wählt für jede Antwort ein anderes Modell aus deinem Pool. Siehe [Shuffle](../connections/organizing-connections.md#shuffle). Braucht eine Verbindung einen Key oder ist sie ausgeschaltet, führt ihr Modell zur passenden Reparaturaktion. Wie du eine Verbindung hinzufügst, steht unter [Verbindung zu einem KI-Anbieter herstellen](../connections/connecting-to-a-provider.md).
 
 ## Die Nutzung eines Chats ansehen
 
@@ -129,9 +129,9 @@ Am Computer starten die Chat-Einstellungen rechts als **Angedockt**. Soll das Pa
 
 - Verschieben: Zieh die Titelleiste. Oder fokussiere die Titelleiste und nutze die Pfeiltasten, mit <kbd>Umschalt</kbd> für größere Schritte.
 - Größe ändern: Zieh eine Kante oder Ecke. Oder fokussiere den Griff unten rechts und nutze die Pfeiltasten.
-- Anheften: Klick in seiner Titelleiste auf **⋯** und dann auf **Fenster anheften**. Ein angeheftetes Fenster bleibt offen, wenn du woanders klickst, und öffnet sich nach dem Neuladen wieder. Ein nicht angeheftetes Fenster schließt sich, wenn du außerhalb klickst oder <kbd>Esc</kbd> drückst, außer du schreibst gerade oder nutzt ein geöffnetes Menü.
+- Anheften: Klick in seiner Titelleiste auf **⋯** und dann auf **Fenster anheften**. Ein angeheftetes Fenster bleibt offen, wenn du woanders klickst oder <kbd>Esc</kbd> drückst, und öffnet sich nach dem Neuladen wieder. Ein nicht angeheftetes Fenster schließt sich, wenn du außerhalb klickst oder <kbd>Esc</kbd> drückst, außer du schreibst gerade oder nutzt ein geöffnetes Menü.
 - Sperren: Klick auf **⋯** und dann auf **Fenster sperren**. Das Fenster lässt sich weder verschieben noch in der Größe ändern, und seine Schaltfläche bleibt an ihrem Platz. Öffnen kannst du es weiterhin.
-- Schließen: Klick auf **X**.
+- Schließen: Klick auf **X**. Angedockt schließt es sich auch, wenn du darin <kbd>Esc</kbd> drückst (außer beim Tippen in einem Feld oder bei einem geöffneten Menü); ein Klick woanders lässt es offen.
 
 Die Titelleiste des Fensters enthält nur **⋯** und **X**. Seine anderen Schaltflächen, etwa **Ansicht zurücksetzen**, stehen als Einträge im **⋯**-Menü neben den Dock-Optionen, **Fenster anheften** und **Fenster sperren**.
 
@@ -141,7 +141,7 @@ Fenster bleiben im Chatbereich. Ein Fenster oder eine Schaltfläche kann neben d
 
 Diese Schaltflächen sitzen in der Titelleiste.
 
-- **Help** (das **?**) blendet Beschriftungen ein, die die Bedienelemente des Chats erklären. Am Telefon schließt es zuerst die Chat-Einstellungen. Zum Ausblenden schaltest du **Einstellungen → Allgemein → Bestätigungen & Hilfe → Chat-Hilfe-Schaltfläche ausblenden** ein.
+- **Help** (das **?**) blendet Beschriftungen ein, die die Bedienelemente des Chats erklären. Am Telefon schließt es zuerst die Chat-Einstellungen. Zum Ausblenden schaltest du **Einstellungen → Allgemein → Bestätigungen & Hilfe → Show the Help button in chats** aus.
 - **Ansicht zurücksetzen** (der kreisförmige Pfeil) fragt nach einer Bestätigung und stellt dann die Ausgangsanordnung dieses Chats wieder her: Herausgelöste Abschnitte kehren zurück, und Fenstergrößen, Positionen, Anheftungen und Sperren werden zurückgesetzt.
 - **Favorite layout** (Lieblingsanordnung, der Stern) speichert diese Anordnung für neue Chats. Siehe [Eine Anordnung für neue Chats wählen](#choosing-a-layout-for-new-chats).
 - **Tracker-Panel** (der Würfel) schaltet das Panel in einem Roleplay-Chat mit Agenten oder Advanced Memory ein und aus. Es sitzt in der Titelleiste, egal ob die Chat-Einstellungen angedockt sind oder schweben. Der Schalter **Tracker-Panel** im **Schnellzugriff** (neben **Agenten** und **Übersetzen**) und der Eintrag **Tracker-Panel** unter **Agenten → Tracker-Steuerung** sind derselbe Schalter. Über „tracker“ in **Einstellung suchen** oder **Ctrl+K** findest du ihn. Am Computer öffnet sich das Panel neben dem Chat (auf einem iPad im Querformat über dem Rand des Chats). Auf einem Handy oder Tablet im Hochformat öffnet es die Szenenleiste unter der oberen Leiste. Es ändert auch die Einstellung Tracker-Panel unter **Einstellungen → Roleplay → Tracker-Panel**.

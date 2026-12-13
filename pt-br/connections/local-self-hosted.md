@@ -2,9 +2,9 @@
 
 Este guia conecta Marinara Engine a um modelo de IA que roda no seu próprio computador ou servidor, por meio de um programa como Ollama, LM Studio, KoboldCpp, llama.cpp, TabbyAPI, vLLM ou text-generation-webui (oobabooga). Para o Sidecar, o modelo embutido pequeno que Marinara roda sozinho, sem servidor separado, veja [Como configurar o Sidecar](local-model.md).
 
-## Criar uma conexão Custom
+## Criar uma conexão compatível com OpenAI
 
-No aplicativo, esse tipo de conta se chama **Compatível com OpenAI**. Isso quer dizer que o servidor aceita o mesmo formato de requisição da API de chat da OpenAI. Ollama, LM Studio, KoboldCpp, llama.cpp, TabbyAPI, vLLM e text-generation-webui aceitam.
+No aplicativo, esse tipo de conexão se chama **Compatível com OpenAI**. Isso quer dizer que o servidor aceita o mesmo formato de requisição da API de chat da OpenAI. Ollama, LM Studio, KoboldCpp, llama.cpp, TabbyAPI, vLLM e text-generation-webui aceitam.
 
 Antes de começar, instale um servidor de modelo, inicie esse servidor e carregue um modelo nele. Por exemplo, baixe o Ollama em `ollama.com` e siga as etapas dele para baixar um modelo. Marinara se conecta ao servidor e não o inicia por você. O servidor responde às requisições em um endereço web no seu computador, chamado endpoint.
 
@@ -12,10 +12,10 @@ Antes de começar, instale um servidor de modelo, inicie esse servidor e carregu
 2. Os servidores que Marinara encontrou rodando no computador dele aparecem primeiro, com a quantidade de modelos de cada um. Em **Auto-hospedado**, clique no seu servidor: **Ollama**, **LM Studio**, **KoboldCpp**, **llama.cpp**, **TabbyAPI**, **vLLM** ou **text-generation-webui**. Você também pode digitar o nome dele em **Buscar serviços**: `tabby`, `vllm`, `ooba` e `oobabooga` também os encontram. Para qualquer outro servidor, clique em **Proxy**, no topo, e digite o endereço dele.
 3. Confira **Endereço do servidor**. Nos servidores citados, ele já vem preenchido com o endereço usual. Para outro servidor, digite o endereço dele. Veja a tabela abaixo. Um endereço de chat completo que termina em `/chat/completions` também funciona. Marinara usa a parte anterior a esse trecho. Marinara verifica o endereço enquanto você digita e informa abaixo do campo se o servidor responde.
 4. A maioria dos servidores locais não precisa de chave, então deixe **Chave de API (opcional)** vazio. O TabbyAPI é diferente: ele cria uma chave na primeira vez que inicia e recusa requisições sem ela, por isso o campo **Chave de API** fica logo abaixo do endereço. Cole a `api_key` de `api_tokens.yml`, na pasta do TabbyAPI (ou desative a verificação de chave com `disable_auth`). **Mais opções** contém **Requisições por minuto** e **Requisições paralelas** (veja [As requisições seguem a ordem das tarefas](#requests-go-in-task-order)).
-5. Clique em **Conectar**. Se a verificação falhou, o botão mostra **Continuar mesmo assim** e salva a conta sem uma verificação aprovada.
-6. A janela agora mostra "_Sua conta_ está conectado" e depois "N modelos encontrados em _sua conta_. Use para:" (ou "Encontrado em _sua conta_ – usar para:"). Marque **Principal** para responder aos seus chats com esse servidor. Quando o servidor lista mais de um modelo, escolha o modelo no menu suspenso abaixo de **Principal**; caso contrário, a linha abaixo mostra o nome do modelo que ele vai usar. Clique em **Concluir**. **Pular por enquanto** (ou fechar o painel) adiciona a conexão sem atribuir uma tarefa; atribua uma depois na caixa **Modelo principal**, no topo de **Conexões**.
+5. Clique em **Conectar**. Se a verificação falhou, o botão mostra **Continuar mesmo assim** e salva a conexão sem uma verificação aprovada.
+6. A janela agora mostra "_Sua conexão_ está conectado" e depois "N modelos encontrados em _sua conexão_. Use para:" (ou "Encontrado em _sua conexão_ – usar para:"). Marque **Principal** para responder aos seus chats com esse servidor. Quando o servidor lista mais de um modelo, escolha o modelo no menu suspenso abaixo de **Principal**; caso contrário, a linha abaixo mostra o nome do modelo que ele vai usar. Clique em **Concluir**. **Pular por enquanto** (ou fechar o painel) adiciona a conexão sem atribuir uma tarefa; atribua uma depois na caixa **Modelo principal**, no topo de **Conexões**.
 
-A conta agora aparece em **Conexões** com os modelos dela. Para renomeá-la, clique no título.
+A conexão agora aparece em **Conexões** com os modelos dela. Um servidor com nome (Ollama, LM Studio...) mantém o nome; um que você adicionou pelo endereço em **Proxy** recebe esse endereço como nome, por exemplo `192.168.1.20:5001`. Para renomeá-la, clique no título.
 
 Se não funcionou:
 
@@ -26,7 +26,7 @@ Para um servidor de fala que você roda, como Kokoro ou AllTalk, veja [Seu próp
 
 ## Usar o modelo que estiver carregado no servidor
 
-Um servidor local ou auto-hospedado pode responder com o modelo que está carregado nele, então a conta dele pode ter um modelo **Padrão**. Na tabela Conexões, ele mostra "O modelo que estiver carregado no servidor" e não tem estrela.
+Um servidor local ou auto-hospedado pode responder com o modelo que está carregado nele, então a conexão dele pode ter um modelo **Padrão**. Na tabela Conexões, ele mostra "O modelo que estiver carregado no servidor" e não tem estrela.
 
 - llama.cpp e KoboldCpp rodam um modelo e respondem com ele independentemente do nome na requisição, então Padrão não envia um nome de modelo.
 - Ollama e LM Studio precisam de um nome. Para eles, Padrão pergunta ao servidor qual modelo está rodando (`/api/ps` do Ollama, o modelo carregado do LM Studio) e envia esse nome. Se o Ollama não estiver rodando nenhum modelo, a resposta para com "Ollama has no model running": inicie um com `ollama run <model>` ou adicione um modelo com nome. Se o Ollama no endereço usual dele (porta 11434) não responder a essa pergunta, a resposta para com "Ollama did not say which model is running" em vez de enviar sem nome.
@@ -95,13 +95,13 @@ O mesmo modelo pode responder às perguntas de decisão, como as verificações 
 
 ## As requisições seguem a ordem das tarefas
 
-Uma conexão Custom com um servidor no seu próprio computador ou na sua rede doméstica recebe duas requisições por vez do Marinara, na ordem das tarefas: primeiro os agentes que rodam antes da resposta, depois a resposta, depois os agentes que rodam junto com ela ou depois dela e, por fim, todo o resto. Uma das duas vagas fica reservada para a resposta, para que um tracker ou um auxiliar de memória nunca faça a resposta esperar atrás dele.
+Uma conexão compatível com OpenAI com um servidor no seu próprio computador ou na sua rede doméstica recebe duas requisições por vez do Marinara, na ordem das tarefas: primeiro os agentes que rodam antes da resposta, depois a resposta, depois os agentes que rodam junto com ela ou depois dela e, por fim, todo o resto. Uma das duas vagas fica reservada para a resposta, para que um tracker ou um auxiliar de memória nunca faça a resposta esperar atrás dele.
 
-Se o seu servidor executa um número diferente de requisições ao mesmo tempo (por exemplo, `OLLAMA_NUM_PARALLEL` no Ollama ou a configuração de paralelismo no LM Studio ou no KoboldCpp), clique em **Chave, endereço, saldo** no card da conta para abrir **Editar conta**, abra **Mais opções** e defina **Requisições paralelas** com o mesmo número (o campo mostra 2 quando está vazio). Com duas ou mais, os trackers e as tarefas em segundo plano deixam uma vaga livre para a resposta. Com 1, tudo acontece estritamente uma requisição por vez, então uma resposta pode esperar até que um tracker em execução termine.
+Se o seu servidor executa um número diferente de requisições ao mesmo tempo (por exemplo, `OLLAMA_NUM_PARALLEL` no Ollama ou a configuração de paralelismo no LM Studio ou no KoboldCpp), clique em **Chave, endereço, saldo** no card da conexão para abrir **Editar conexão**, abra **Mais opções** e defina **Requisições paralelas** com o mesmo número (o campo mostra 2 quando está vazio). Com duas ou mais, os trackers e as tarefas em segundo plano deixam uma vaga livre para a resposta. Com 1, tudo acontece estritamente uma requisição por vez, então uma resposta pode esperar até que um tracker em execução termine.
 
 ## O botão Treat as local/custom endpoint
 
-Em **Edit model**, um botão liga/desliga chamado **Treat as local/custom endpoint** (tratar como endpoint local ou personalizado) fica em **Local / custom endpoint**. Ele vem desativado por padrão. Ele só aparece em modelos antigos que não estão ligados a uma conta. Os modelos que você adiciona agora nunca o mostram.
+Em **Edit model**, um botão liga/desliga chamado **Treat as local/custom endpoint** (tratar como endpoint local ou personalizado) fica em **Local / custom endpoint**. Ele vem desativado por padrão. Ele só aparece em modelos antigos que não estão ligados a uma conexão. Os modelos que você adiciona agora nunca o mostram.
 
 Ative para um proxy ou um servidor auto-hospedado que não é um serviço conhecido. Ele faz Marinara sempre tentar as chamadas de ferramenta e permite que a Professor Mari use um método de ferramenta reserva (um protocolo de ferramentas em JSON) em vez de depender só das chamadas de ferramenta nativas. Ative se a Professor Mari parar depois de usar uma ferramenta, ou se o seu servidor diz ser compatível com a OpenAI mas não lida bem com chamadas de ferramenta. Se o seu modelo funciona sem ele, deixe desativado.
 
@@ -116,7 +116,7 @@ Marinara envia todas as requisições ao endpoint de chat completions do servido
 | Configuração no Marinara | Chave da requisição | Observações |
 | --- | --- | --- |
 | **Temperatura**, **Top P**, **Máximo de tokens de saída** | `temperature`, `top_p`, `max_tokens` | Todos os servidores. |
-| **Frequência**, **Presença** | `frequency_penalty`, `presence_penalty` | Enviadas quando diferentes de 0. |
+| **Penalidade de frequência**, **Penalidade de presença** | `frequency_penalty`, `presence_penalty` | Enviadas quando diferentes de 0. |
 | **Top K**, **Min P** | `top_k`, `min_p` | Enviadas a endpoints personalizados quando diferentes de 0. |
 | **Verbosidade** | `verbosity` | Só quando o ID do modelo é de um modelo GPT-5 ou GPT-6. Os outros modelos nunca recebem esse parâmetro. |
 | **Sequências de parada** | `stop` | Uma por linha em **Parâmetros avançados**; escreva `\n` para uma quebra de linha. |

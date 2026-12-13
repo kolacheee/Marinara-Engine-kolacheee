@@ -138,7 +138,7 @@ Te makra opisują bieżący czat i bieżące zapytanie.
 | `{{gameStoryboardKeyframeCount}}` | Bieżąca wartość docelowa **Klatki kluczowe na turę** w trybie Game Mode, od 1 do 6. Domyślnie `3`. |
 | `{{agent::TYPE}}` | Zapisany wynik agenta danego typu. |
 
-`{{reasoning}}` podaje poziom, który dostaje model, po nałożeniu na siebie ustawień presetu, konta i czatu. **Maximum** pokazuje się jako najwyższy poziom, jaki model przyjmuje, więc może to być `max`, `xhigh` albo `high`. Ponieważ `off` czyta się jako fałsz, `{{#if reasoning}}` zachowuje blok tylko wtedy, gdy model myśli. Jeśli twój preset lub czat ma już własną zmienną o nazwie `reasoning`, to ta zmienna zachowuje nazwę.
+`{{reasoning}}` podaje poziom, który dostaje model, po nałożeniu na siebie ustawień presetu, połączenia i czatu. **Maximum** pokazuje się jako najwyższy poziom, jaki model przyjmuje, więc może to być `max`, `xhigh` albo `high`. Ponieważ `off` czyta się jako fałsz, `{{#if reasoning}}` zachowuje blok tylko wtedy, gdy model myśli. Jeśli twój preset lub czat ma już własną zmienną o nazwie `reasoning`, to ta zmienna zachowuje nazwę.
 
 Wartość `{{lastGenerationType}}` to prosta etykieta. W aplikacji pojawiają się między innymi `normal`, `continue`, `regenerate`, `impersonate`, `guided`, `autonomous`, `turn_game`, `preview`, `game_setup`, `lorebook_scan` i `retry_agents`. Ta lista może się rozrastać, więc traktuj ją jako przykłady, a nie zamknięty zbiór.
 

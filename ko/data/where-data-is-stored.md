@@ -36,7 +36,7 @@ Marinara는 내 컴퓨터에서 직접 실행되고, 캐릭터, 채팅, 설정�
 | `custom-stickers` | 사용자 지정 스티커 이미지 |
 | `notification-sounds` | 사용자 지정 알림 소리 |
 | `long-term-memory` | 장기 기억 에이전트의 데이터 |
-| `lorebooks/images`, `prompts/images`, `agents/images`, `connections/images` | 로어북, 프리셋, 에이전트, 계정에 첨부한 이미지 |
+| `lorebooks/images`, `prompts/images`, `agents/images`, `connections/images` | 로어북, 프리셋, 에이전트, 연결에 첨부한 이미지 |
 
 데이터 폴더에는 `backups/`([자동 백업](backup-and-restore.md#automatic-backups))와 암호화 키 파일도 있습니다. **Download backup**(백업 다운로드)에는 표에 있는 모든 폴더, `storage`, 키 파일이 들어갑니다.
 

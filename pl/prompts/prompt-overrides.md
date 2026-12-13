@@ -6,7 +6,7 @@ Nie zmieniają one promptu wysyłanego do modelu czatu. Do tego służy preset. 
 
 Sprite to element grafiki postaci, na przykład wyraz twarzy albo poza. Storyboard to zestaw ilustrowanych klatek z jednej tury w trybie Game Mode albo z ukończonego odcinka w trybie Roleplay.
 
-Zanim zaczniesz: Prompt Overrides mają znaczenie tylko dla funkcji, które generują obrazy lub wideo, a te wymagają najpierw konta do generowania obrazów lub wideo. Bez niego szablon nigdy nie zostanie użyty. Zobacz [Dostawcy generowania obrazów i konfiguracja](../media/image-providers.md) i [Generowanie wideo sceny](../media/scene-video.md).
+Zanim zaczniesz: Prompt Overrides mają znaczenie tylko dla funkcji, które generują obrazy lub wideo, a te wymagają najpierw połączenia do generowania obrazów lub wideo. Bez niego szablon nigdy nie zostanie użyty. Zobacz [Dostawcy generowania obrazów i konfiguracja](../media/image-providers.md) i [Generowanie wideo sceny](../media/scene-video.md).
 
 ## Gdzie znaleźć edytory
 

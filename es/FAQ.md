@@ -46,7 +46,7 @@ Para recibir respuestas instantáneas en un chat, desactiva **Conversation sched
 
 ## ¿Necesito una API key para usar Marinara?
 
-Sí, para los servicios de IA en línea. Una **API key** (clave de API) es un código secreto de un servicio de IA que permite a Marinara usar tu cuenta en ese servicio. Necesitas al menos una cuenta antes de poder empezar un chat. Abre **Biblioteca → Conexiones**, haz clic en **Nueva conexión** (en un teléfono, **Nuevo**), elige un servicio, pega tu clave y haz clic en **Connect** (Conectar). Consulta [Conectarse a un proveedor de IA](connections/connecting-to-a-provider.md).
+Sí, para los servicios de IA en línea. Una **API key** (clave de API) es un código secreto de un servicio de IA que permite a Marinara usar tu cuenta en ese servicio. Necesitas al menos una conexión antes de poder empezar un chat. Abre **Biblioteca → Conexiones**, haz clic en **Nueva conexión**, elige un servicio, pega tu clave y haz clic en **Connect** (Conectar). Consulta [Conectarse a un proveedor de IA](connections/connecting-to-a-provider.md).
 
 Algunas opciones no necesitan clave. **AI Horde** funciona sin cuenta: Marinara introduce su clave anónima. Las opciones de suscripción (Claude, ChatGPT y Grok) inician sesión mediante una herramienta de línea de comandos. **Sidecar**, el modelo integrado, se ejecuta en la computadora donde se ejecuta Marinara, pero está pensado para tareas auxiliares, no para tus chats. Consulta [Configuración de Sidecar](connections/local-model.md).
 
@@ -66,7 +66,7 @@ Marinara es gratis. El servicio de IA normalmente no lo es: pagas lo que cobre, 
 
 ## ¿Mis API keys están seguras?
 
-Sí. Cada API key se cifra con AES-256 antes de guardarse. Las exportaciones de cuentas y de perfiles dejan fuera los valores secretos, así que vuelve a ingresar tus claves después de usar **Importar perfil**, incluso con un ZIP de copia de seguridad completa. Un ZIP de copia de seguridad completa contiene los registros cifrados y el archivo de clave que los desbloquea, así que mantenlo privado. Consulta [Copia de seguridad y restauración](data/backup-and-restore.md).
+Sí. Cada API key se cifra con AES-256 antes de guardarse. Las exportaciones de conexiones y de perfiles dejan fuera los valores secretos, así que vuelve a ingresar tus claves después de usar **Importar perfil**, incluso con un ZIP de copia de seguridad completa. Un ZIP de copia de seguridad completa contiene los registros cifrados y el archivo de clave que los desbloquea, así que mantenlo privado. Consulta [Copia de seguridad y restauración](data/backup-and-restore.md).
 
 ## ¿Qué es una tarjeta de personaje?
 
@@ -92,7 +92,7 @@ Noodle es una red social ficticia y local para tus personajes. Instala **Noodle*
 
 ## ¿Por qué no responde mi personaje?
 
-Normalmente el chat no tiene cuenta ni modelo, la API key es incorrecta o la cuenta se quedó sin crédito. Consulta [Mi personaje no responde](TROUBLESHOOTING.md#my-character-does-not-reply).
+Normalmente el chat no tiene conexión ni modelo, la API key es incorrecta o la conexión se quedó sin crédito. Consulta [Mi personaje no responde](TROUBLESHOOTING.md#my-character-does-not-reply).
 
 ## ¿Por qué mi personaje no recuerda mensajes anteriores?
 
@@ -128,7 +128,7 @@ Sí, en el modo Conversation. Necesitas un modelo en la tarea **Voice** (Voz: te
 
 ## ¿Puede Marinara generar imágenes?
 
-Sí. Añade una cuenta de generación de imágenes, como **Pollinations** (no necesita clave) o un servicio de pago. Consulta [Conectarse a un proveedor de IA](connections/connecting-to-a-provider.md).
+Sí. Añade una conexión de generación de imágenes, como **Pollinations** (no necesita clave) o un servicio de pago. Consulta [Conectarse a un proveedor de IA](connections/connecting-to-a-provider.md).
 
 ## ¿Cómo leo la documentación dentro de la app?
 

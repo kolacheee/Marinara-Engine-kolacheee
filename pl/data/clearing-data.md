@@ -35,7 +35,7 @@ Każda kategoria usuwa tylko to, co wymienia jej wiersz, z wyjątkiem folderu ga
 | **Personas** (persony) | Wszystkie persony i grupy wraz z awatarami. |
 | **Lorebooks** (lorebooki) | Wszystkie lorebooki, wpisy i foldery. |
 | **Presety** | Wszystkie presety promptów i ich foldery, poza **Marinara's Universal Preset**, który wraca do wbudowanej wersji. |
-| **Connections** (połączenia) | Wszystkie zapisane konta oraz powiązane z nimi wybory modeli i ustawienia głosu. |
+| **Połączenia** | Wszystkie zapisane połączenia oraz powiązane z nimi wybory modeli i ustawienia głosu. |
 | **Automation & Addons** (automatyzacja i dodatki) | Wszystkie ustawienia agentów, własne narzędzia, skrypty regex i zsynchronizowane motywy. Nie dotyczy to Personal Extensions ani External Extensions. |
 | **Media & Assets** (multimedia i zasoby) | Pliki teł, awatarów, sprite'ów, galerii, filmów scen, czcionek i źródeł wiedzy. |
 
@@ -51,7 +51,7 @@ Więcej szczegółów:
 
 Niektóre kategorie sięgają do plików poza swoją nazwą. **Chats & Messages** usuwa cały folder `gallery`, w tym obrazy z galerii postaci i person, nawet jeśli nie zaznaczono **Characters** ani **Personas**.
 
-Czyszczenie nie rusza innych ustawień, folderu `backups/` ani pliku `.encryption-key`. Zostawia też Personal Extensions, zasoby trybu Game Mode, własne emoji i naklejki, twój dźwięk powiadomień oraz obrazy lorebooków, presetów, agentów i kont, a także pliki pamięci długoterminowej. Zobacz [Gdzie Marinara przechowuje dane](where-data-is-stored.md).
+Czyszczenie nie rusza innych ustawień, folderu `backups/` ani pliku `.encryption-key`. Zostawia też Personal Extensions, zasoby trybu Game Mode, własne emoji i naklejki, twój dźwięk powiadomień oraz obrazy lorebooków, presetów, agentów i połączeń, a także pliki pamięci długoterminowej. Zobacz [Gdzie Marinara przechowuje dane](where-data-is-stored.md).
 
 ## Professor Mari zostaje
 

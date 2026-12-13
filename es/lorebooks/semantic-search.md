@@ -12,9 +12,9 @@ Primero necesitas una fuente de embeddings, luego el interruptor **Vectors** (Ve
 
 ### Paso 1: elige una fuente de embeddings
 
-Antes de empezar: necesitas una cuenta cuyo servicio ofrezca embeddings, o el modelo integrado. No todos los servicios ofrecen embeddings. Si el tuyo no los ofrece, el editor te indica que elijas una cuenta dedicada de embeddings.
+Antes de empezar: necesitas una conexión cuyo servicio ofrezca embeddings, o el modelo integrado. No todos los servicios ofrecen embeddings. Si el tuyo no los ofrece, el editor te indica que elijas una conexión dedicada de embeddings.
 
-Opción 1: una cuenta con un modelo de embeddings.
+Opción 1: una conexión con un modelo de embeddings.
 
 1. Abre **Connections** (Conexiones) y haz clic en el modelo para abrir **Edit model** (Editar modelo).
 2. Haz clic en **More** (Más) y busca **Semantic search (embeddings)** (Búsqueda semántica: embeddings).
@@ -22,11 +22,11 @@ Opción 1: una cuenta con un modelo de embeddings.
 4. Guarda el modelo.
 5. Haz clic en **Test embedding** (Probar embedding) para comprobarlo. Marinara guarda primero, genera el embedding de una breve muestra y muestra el tamaño del vector, como "1536 dimensions" (1536 dimensiones), o el error que devolvió el servicio.
 
-Para enviar las solicitudes de embeddings mediante la clave y la dirección de otra cuenta, elige esa cuenta en **Embedding provider** (Proveedor de embeddings). El valor predeterminado es **Same as this provider** (Igual que este proveedor). Si la cuenta elegida tiene su propio modelo de embeddings, Marinara lo usa. Si no, usa el nombre de modelo que escribiste aquí.
+Para enviar las solicitudes de embeddings mediante la clave y la dirección de otra conexión, elige esa conexión en **Embedding provider** (Proveedor de embeddings). El valor predeterminado es **Same as this provider** (Igual que este proveedor). Si la conexión elegida tiene su propio modelo de embeddings, Marinara lo usa. Si no, usa el nombre de modelo que escribiste aquí.
 
 Opción 2: el modelo integrado. Se ejecuta en tu computadora sin API key (clave de API) y en el selector se llama **Built-in model** (Modelo integrado). Aparece después de que lo descargues, y está oculto en las versiones Lite. Consulta [Configuración de Sidecar](../connections/local-model.md).
 
-Para que una fuente sea la predeterminada de todas las cuentas que no definen ninguna, abre **Connections** y elígela en la tarea **Embeddings**. El ajuste propio de una cuenta sigue teniendo prioridad. La opción predeterminada, **Marinara's own search** (La búsqueda propia de Marinara), conserva el modelo integrado como respaldo.
+Para que una fuente sea la predeterminada de todas las conexiones que no definen ninguna, abre **Connections** y elígela en la tarea **Embeddings**. El ajuste propio de una conexión sigue teniendo prioridad. La opción predeterminada, **Marinara's own search** (La búsqueda propia de Marinara), conserva el modelo integrado como respaldo.
 
 ### Paso 2: activa Vectors
 
@@ -39,11 +39,11 @@ Mientras **Vectors** está desactivado, el panel dice "Semantic search is disabl
 
 ### Paso 3: vectoriza las entradas
 
-1. En el panel **Semantic search (embeddings)**, elige una fuente en el menú desplegable. La primera opción es **No semantic search** (Sin búsqueda semántica). Después viene **Built-in model**, cuando está disponible, y luego tus cuentas elegibles.
+1. En el panel **Semantic search (embeddings)**, elige una fuente en el menú desplegable. La primera opción es **No semantic search** (Sin búsqueda semántica). Después viene **Built-in model**, cuando está disponible, y luego tus conexiones elegibles.
 2. Haz clic en **Vectorize N missing** (Vectorizar N que faltan), por ejemplo "Vectorize 5 missing".
 3. Espera. Una ficha muestra el progreso, como "8/12 entries vectorized" (8/12 entradas vectorizadas), y se pone verde cuando todas están listas.
 
-Si no funcionó: si ninguna cuenta tiene un modelo de embeddings, el panel dice "No connections with an embedding model configured. Set an Embedding Model on a connection first." (No hay conexiones con un modelo de embeddings configurado. Configura primero un Embedding Model en una conexión.) Termina el paso 1 y vuelve a intentarlo.
+Si no funcionó: si ninguna conexión tiene un modelo de embeddings, el panel dice "No connections with an embedding model configured. Set an Embedding Model on a connection first." (No hay conexiones con un modelo de embeddings configurado. Configura primero un Embedding Model en una conexión.) Termina el paso 1 y vuelve a intentarlo.
 
 ## El panel Semantic search (embeddings)
 
@@ -72,7 +72,7 @@ Un **Score Threshold** bajo, como 0,2, deja entrar más entradas, pero arriesga 
 
 Los vectores guardados pertenecen al modelo que los creó. Después de cambiar de modelo, usa **Re-vectorize N entries** o **Re-vectorize all** para que todas las entradas usen el mismo modelo. Una ejecución de "solo los que faltan" que devuelve un tamaño de vector diferente se rechaza con "Embedding dimensions changed. Use Re-vectorize all entries instead of only missing entries before switching embedding models." (Las dimensiones del embedding cambiaron. Usa Re-vectorize all entries en lugar de solo las entradas que faltan antes de cambiar de modelo de embeddings.)
 
-Un fallo es silencioso. Al momento del chat, Marinara genera el embedding de tus mensajes con el modelo de embeddings de la cuenta activa, o con el modelo de su **Embedding provider**. Si la cuenta no define ninguno de los dos, usa la fuente de la tarea **Embeddings**, o el modelo integrado. Si el tamaño de vector de ese modelo difiere del de los vectores de tus entradas, Marinara omite esas entradas en la coincidencia semántica y no muestra ningún error. Vectoriza con la misma fuente que usas en el chat, y revectoriza después de cualquier cambio de modelo.
+Un fallo es silencioso. Al momento del chat, Marinara genera el embedding de tus mensajes con el modelo de embeddings de la conexión activa, o con el modelo de su **Embedding provider**. Si la conexión no define ninguno de los dos, usa la fuente de la tarea **Embeddings**, o el modelo integrado. Si el tamaño de vector de ese modelo difiere del de los vectores de tus entradas, Marinara omite esas entradas en la coincidencia semántica y no muestra ningún error. Vectoriza con la misma fuente que usas en el chat, y revectoriza después de cualquier cambio de modelo.
 
 ## La búsqueda semántica y el Knowledge Router
 

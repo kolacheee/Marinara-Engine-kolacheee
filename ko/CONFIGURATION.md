@@ -2,7 +2,7 @@
 
 이 가이드에서는 환경 변수로 바꿀 수 있는 서버 설정을 안내합니다. 환경 변수는 서버가 `.env`라는 일반 텍스트 파일에서 읽어 들이는 설정값입니다. Marinara는 아무것도 설정하지 않아도 동작합니다. 대부분은 다른 기기의 접속을 허용하거나, 여러 사람이 쓰는 서버를 보호하거나, 데이터 폴더를 옮기거나, 로그를 더 자세히 남기거나, 느린 작업에 시간을 더 줄 때만 설정이 필요합니다.
 
-AI 계정, 캐릭터, 채팅 옵션은 앱 안에서 설정합니다. AI 계정을 추가하려면 [AI 제공자에 연결하기](connections/connecting-to-a-provider.md)를 참고하세요.
+AI 연결, 캐릭터, 채팅 옵션은 앱 안에서 설정합니다. AI 연결을 추가하려면 [AI 제공자에 연결하기](connections/connecting-to-a-provider.md)를 참고하세요.
 
 ## .env 파일 편집하기
 
@@ -76,7 +76,7 @@ Marinara는 실행 중에 `.env`를 지켜봅니다. 대부분의 설정은 재�
 | `REQUIRE_AUTH_FOR_DOCKER_PROXY` | `true` | 프록시가 전달하는 Docker 트래픽에 로그인이나 허용 목록 검사를 요구합니다. 프록시 자체가 모든 방문자를 로그인시킬 때만 `false`로 설정하세요. |
 | `REQUIRE_AUTH_FOR_LOOPBACK_PROXY` | `true` | 같은 컴퓨터의 프록시나 터널이 전달하는 요청을 원격으로 취급합니다. 프록시는 `X-Forwarded-For` 같은 전달 헤더를 추가해야 합니다. [전달 헤더 추가하기](REMOTE_ACCESS.md#add-a-forwarding-header)를 참고하세요. 프록시 자체가 모든 방문자를 로그인시킬 때만 `false`로 설정하세요. |
 | `TRUSTED_AUTH_PROXY` | 비어 있음 | 모든 방문자를 로그인시키는 forward-auth 프록시(tinyauth, Authelia, Authentik, oauth2-proxy)의 IP나 CIDR입니다. 이 프록시의 요청은 로그인과 `IP_ALLOWLIST`를 건너뜁니다. 프록시가 모든 경로를 보호해야 하며, 프록시를 우회해 Marinara에 닿을 수 없어야 합니다. |
-| `TRUSTED_HOSTS` | 비어 있음 | `chat.example.com`처럼 Marinara가 응답할 공개 호스트명이나 프록시 호스트명을 추가합니다. 직접 IP, `localhost`, `.local`, `.home.arpa`, 점이 없는 LAN 이름은 이 설정 없이도 동작합니다. `CSRF_TRUSTED_ORIGINS`나 `CORS_ORIGINS`에 있는 이름도 허용됩니다. |
+| `TRUSTED_HOSTS` | 비어 있음 | `chat.example.com`처럼 Marinara가 응답할 공개 호스트명이나 프록시 호스트명을 추가합니다. 직접 IP, `localhost`, `.local`, `.home.arpa`, 점이 없는 LAN 이름은 이 설정 없이도 동작합니다. `CSRF_TRUSTED_ORIGINS`나 `CORS_ORIGINS`에 있는 이름도 허용됩니다. `IP_ALLOWLIST`에 있거나 Tailscale을 사용하거나 `ALLOW_UNAUTHENTICATED_PRIVATE_NETWORK` 또는 `ALLOW_UNAUTHENTICATED_REMOTE`로 허용된 기기가 이 컴퓨터 자체 이름이 아닌 `.local`, `.home.arpa` 또는 점이 없는 이름을 쓰면, 그 이름을 여기에 등록하지 않은 한 로그인이 필요합니다. Docker에서는 사용하는 LAN 이름을 등록하세요. |
 | `SSL_CERT` | 비어 있음 | TLS 인증서 경로입니다. `SSL_KEY`와 함께 설정하면 HTTPS를 직접 제공합니다. |
 | `SSL_KEY` | 비어 있음 | TLS 개인 키 경로입니다. |
 | `CSRF_TRUSTED_ORIGINS` | 비어 있음 | 변경 사항 저장을 허용할 브라우저 출처를 추가합니다. 공개 도메인이나 특이한 포트를 쓸 때 사용합니다. 리터럴 `null`은 Android APK의 경우를 포함해 무시됩니다. |
@@ -158,7 +158,7 @@ Marinara는 데이터를 일반 JSON 파일로 보관하므로 백업을 복사�
 ADMIN_SECRET=replace-this-with-a-long-random-secret
 ```
 
-서버가 실행 중인 컴퓨터에서는 이런 동작이 대개 시크릿 없이 됩니다. 그 컴퓨터의 프록시나 터널이 전달한 요청은 `REQUIRE_AUTH_FOR_LOOPBACK_PROXY=false`가 아닌 한 원격으로 간주합니다. 다른 기기에서 직접 보내는 요청에는 시크릿이 필요합니다. **Settings → Advanced → Security**에 같은 값을 붙여넣으면 앱이 대신 보냅니다. `.env`의 `ADMIN_SECRET`은 앱에서 만든 시크릿보다 우선합니다. 관리자 시크릿이 없으면 서버 컴퓨터를 제외한 모든 기기에서 권한이 필요한 동작이 실패하며, 오류 메시지가 시크릿을 설정하라고 안내합니다. 설치된 에이전트는 로그인한 모든 기기에서 동작하지만, 에이전트를 설치, 업데이트, 제거하려면 시크릿이 필요합니다.
+서버가 실행 중인 컴퓨터에서는 이런 동작이 대개 시크릿 없이 됩니다. 그 컴퓨터의 프록시나 터널이 전달한 요청은 `REQUIRE_AUTH_FOR_LOOPBACK_PROXY=false`가 아닌 한 원격으로 간주합니다. 다른 기기에서 직접 보내는 요청에는 시크릿이 필요합니다. **Settings → Advanced → Security**에 그 값을 저장하면 브라우저가 관리자 접근 권한을 기억합니다. `.env`의 `ADMIN_SECRET`은 앱에서 만든 시크릿보다 우선합니다. 관리자 시크릿이 없으면 서버 컴퓨터를 제외한 모든 기기에서 권한이 필요한 동작이 실패하며, 오류 메시지가 시크릿을 설정하라고 안내합니다. 설치된 에이전트는 로그인한 모든 기기에서 동작하지만, 에이전트를 설치, 업데이트, 제거하려면 시크릿이 필요합니다.
 
 | 변수 | 기본값 | 설명 |
 | --- | --- | --- |
@@ -214,7 +214,7 @@ ADMIN_SECRET=replace-this-with-a-long-random-secret
 
 ## 선택적 멀티플레이어
 
-멀티플레이어는 기본적으로 꺼져 있습니다. 멀티플레이어를 켜면 Conversation, Roleplay, Game의 비공개 방을 함께 쓸 수 있으며 참여 인원에 고정 상한이 없습니다. 각 게스트는 신뢰할 수 있는 자신의 Marinara를 사용합니다. 게스트에게는 AI 계정이 필요 없습니다. 호스트가 AI 계정을 제공하며 공유 내용을 읽고 보관할 수 있습니다. 두 관문 중 하나라도 꺼져 있는 동안 Marinara는 백그라운드 세션, 인증서, 상대 확인을 하지 않습니다.
+멀티플레이어는 기본적으로 꺼져 있습니다. 멀티플레이어를 켜면 Conversation, Roleplay, Game의 비공개 방을 함께 쓸 수 있으며 참여 인원에 고정 상한이 없습니다. 각 게스트는 신뢰할 수 있는 자신의 Marinara를 사용합니다. 게스트에게는 AI 연결이 필요 없습니다. 호스트가 AI 연결을 제공하며 공유 내용을 읽고 보관할 수 있습니다. 두 관문 중 하나라도 꺼져 있는 동안 Marinara는 백그라운드 세션, 인증서, 상대 확인을 하지 않습니다.
 
 1. 참여하는 각 Marinara의 `.env`에 `MULTIPLAYER_ENABLED=true`를 설정하고 재시작하세요. 정확히 `true`인 값만 동작하며, 즉시 반영으로는 적용되지 않습니다.
 2. **Settings → Advanced → Multiplayer**(설정 → 고급 → 멀티플레이어)를 열고 경고를 읽은 뒤 설정을 켜세요. 이것만으로 수신 대기를 시작하거나 방에 참여하지는 않습니다.
@@ -310,13 +310,13 @@ ADMIN_SECRET=replace-this-with-a-long-random-secret
 | `MARINARA_NOTICES_ENABLED` | `true` | 서버가 메인테이너 공지를 가져올지 정합니다. [Marinara 공지](#marinara-notices)를 참고하세요. |
 | `MARINARA_NOTICES_URL` | `notices` 브랜치의 `notices.json` | 포크와 미러를 위한 공지 파일 재정의입니다. 같은 방식으로 검증되며, `https://github.com/Pasta-Devs/` 밖을 가리키는 링크는 제거됩니다. 이 URL의 호스트는 hosts 파일이나 DNS에 있어야 합니다. [Marinara 공지](#marinara-notices)를 참고하세요. |
 | `MARINARA_ENV_FILE` | 프로젝트 최상위의 `.env` | `.env` 파일 경로를 재정의합니다. 시작하기 전에 설정하세요. |
-| `MARINARA_MEDIA_GENERATION_CONCURRENCY` | `4` | 서버 전체에서 동시에 보내는 이미지나 동영상 요청 수의 상한입니다. 로컬 ComfyUI나 SwarmUI의 VRAM이 부족하면 1-2로 낮추세요. `0`은 상한을 없앱니다. 잘못된 값은 경고를 남기고 무시합니다. 일괄 작업은 마지막 자리를 차지하지 않습니다. **Settings → Media → Generation defaults**(설정 → 미디어 → 생성 기본값)에 있는 **Queue media generation requests**(미디어 생성 요청 대기열 사용) 위에 추가로 적용됩니다. 이 설정은 기본적으로 켜져 있으며 계정마다 이미지와 동영상 작업을 대기열에 넣습니다. |
+| `MARINARA_MEDIA_GENERATION_CONCURRENCY` | `4` | 서버 전체에서 동시에 보내는 이미지나 동영상 요청 수의 상한입니다. 로컬 ComfyUI나 SwarmUI의 VRAM이 부족하면 1-2로 낮추세요. `0`은 상한을 없앱니다. 잘못된 값은 경고를 남기고 무시합니다. 일괄 작업은 마지막 자리를 차지하지 않습니다. **Settings → Media → Generation defaults**(설정 → 미디어 → 생성 기본값)에 있는 **Queue media generation requests**(미디어 생성 요청 대기열 사용) 위에 추가로 적용됩니다. 이 설정은 기본적으로 켜져 있으며 연결마다 이미지와 동영상 작업을 대기열에 넣습니다. |
 | `MARINARA_MEDIA_GENERATION_WAIT_TIMEOUT_MS` | `600000`(10분) | 요청이 빈 자리를 기다리다 실패하기까지의 시간입니다. `0`이면 무한정 기다립니다. |
 | `MARINARA_SHARED_GPU_HOSTS` | 비어 있음 | 로컬 모델과 로컬 이미지/동영상 백엔드가 GPU 하나를 공유할 때(llama-swap 등) 쓰는 쉼표로 구분한 `host:port` 목록입니다. 목록에 있는 호스트로 가는 텍스트 요청과 미디어 요청은 번갈아 처리되므로, 이미지가 채팅 응답 뒤에서 끝없이 기다리지 않습니다. 이미지나 클립이 기다리는 시간은 최대 `MARINARA_MEDIA_GENERATION_WAIT_TIMEOUT_MS`입니다. 임베딩은 대기시키지 않습니다. 재시작 없이 새 요청에 적용됩니다. |
 | `MARINARA_ENV_WATCH` | `1` | `.env`를 감시하는 방식입니다. 기본값은 변경 이벤트(약 250 ms 디바운스)를 쓰고 30초 간격 확인을 대체 수단으로 둡니다. `poll`은 항상 30초 간격으로 확인합니다. `0`은 감시를 끕니다. [재시작과 즉시 반영](#restart-or-hot-reload)을 참고하세요. |
 | `TZ` | 시스템 기본값 | 서버 작업에 쓰는 호스트 대체 시간대입니다(예: `Europe/Warsaw`). 호스트 시간대를 쓰려면 설정하지 않거나 비워 두세요. 스케줄에는 저장된 Conversation **Schedule timezone**(스케줄 시간대)이 우선합니다. |
-| `CORS_ORIGINS` | `http://localhost:5173,http://127.0.0.1:5173` | 교차 출처 요청을 보낼 수 있는 브라우저 출처입니다. |
-| `AUTO_CREATE_DEFAULT_CONNECTION` | `true` | 예전 방식의 플래그입니다. 현재 빌드에는 기본 제공 키가 없어서 아무것도 만들지 않습니다. 앱에서 직접 계정을 추가하세요. |
+| `CORS_ORIGINS` | 비어 있음 | 교차 출처 요청을 보낼 수 있는 다른 주소의 브라우저 출처입니다. Marinara 자체 페이지와 Vite 개발 서버는 등록할 필요가 없습니다. APK로 관리하는 Android 설치에서는 휴대폰 자체에서 제공하는 페이지는 절대 허용되지 않습니다. |
+| `AUTO_CREATE_DEFAULT_CONNECTION` | `true` | 예전 방식의 플래그입니다. 현재 빌드에는 기본 제공 키가 없어서 아무것도 만들지 않습니다. 앱에서 직접 연결을 추가하세요. |
 
 **Schedule timezone**의 기본값은 기기의 시간대입니다. Conversation을 설정할 때, Conversation의 Chat settings(채팅 설정)에서, 또는 캐릭터 스케줄 편집기에서 바꿀 수 있습니다. 모든 Conversation 채팅이 함께 쓰는 하나의 전역 설정이며, 같은 서버의 다른 클라이언트에도 동기화됩니다.
 
@@ -334,7 +334,7 @@ ADMIN_SECRET=replace-this-with-a-long-random-secret
 
 ### 장면 동영상 제공자
 
-동영상 계정은 앱에서 설정합니다. 아래 설정은 작업을 조정할 때만 씁니다. 값의 단위는 밀리초입니다.
+동영상 연결은 앱에서 설정합니다. 아래 설정은 작업을 조정할 때만 씁니다. 값의 단위는 밀리초입니다.
 
 | 변수 | 기본값 | 설명 |
 | --- | --- | --- |
@@ -358,13 +358,13 @@ ADMIN_SECRET=replace-this-with-a-long-random-secret
 
 ### 안정성
 
-모두 기본적으로 꺼져 있어 기존 동작을 유지합니다. `STORAGE_CACHE_WINDOWS_BOOT_ID`, `SHUTDOWN_WINDOWS_CONSOLE_SIGNALS`, `SHUTDOWN_FORCE_EXIT_ON_REPEAT`는 재시작이 필요합니다. 나머지는 `.env`를 바꾸면 적용됩니다. `PROVIDER_RETRY_TRANSIENT_ERRORS`를 설정하면 **Settings → Advanced → Timeouts & retries**의 **Retry failed provider calls**(실패한 프로바이더 호출 재시도) 스위치보다 우선합니다. 설정하지 않으면 스위치가 결정합니다.
+기본적으로 켜져 있는 `STORAGE_YIELDING_SERIALIZE`를 제외하면 모두 꺼져 있어 기존 동작을 유지합니다. `STORAGE_CACHE_WINDOWS_BOOT_ID`, `SHUTDOWN_WINDOWS_CONSOLE_SIGNALS`, `SHUTDOWN_FORCE_EXIT_ON_REPEAT`는 재시작이 필요합니다. 나머지는 `.env`를 바꾸면 적용됩니다. `PROVIDER_RETRY_TRANSIENT_ERRORS`를 설정하면 **Settings → Advanced → Timeouts & retries**의 **Retry failed provider calls**(실패한 프로바이더 호출 재시도) 스위치보다 우선합니다. 설정하지 않으면 스위치가 결정합니다.
 
 | 변수 | 기본값 | 설명 |
 | --- | --- | --- |
-| `PROVIDER_RETRY_TRANSIENT_ERRORS` | `false` | 거부되거나 도달할 수 없는 연결, 또는 502나 503을 텍스트가 하나도 도착하기 전에만, 최대 5초씩 기다리며 최대 두 번 재시도합니다. 504나 끊긴 연결은 재시도하지 않습니다. 계정에 폴백이 있으면 쓰지 않으며, 폴백을 바로 시도합니다. 실패가 느린 호스트는 오류 표시가 약 20초 늦어질 수 있습니다. |
+| `PROVIDER_RETRY_TRANSIENT_ERRORS` | `false` | 거부되거나 도달할 수 없는 연결, 또는 502나 503을 텍스트가 하나도 도착하기 전에만, 최대 5초씩 기다리며 최대 두 번 재시도합니다. 504나 끊긴 연결은 재시도하지 않습니다. 연결에 폴백이 있으면 쓰지 않으며, 폴백을 바로 시도합니다. 실패가 느린 호스트는 오류 표시가 약 20초 늦어질 수 있습니다. |
 | `STORAGE_SKIP_UNCHANGED_WRITES` | `false` | 채팅 파일이나 `manifest.json`의 내용이 이 서버가 마지막으로 쓴 내용과 같고 디스크의 파일도 바뀌지 않았다면, 저장할 때 다시 쓰지 않습니다. 방금 `.bak`에서 복구한 파일은 항상 다시 씁니다. |
-| `STORAGE_YIELDING_SERIALIZE` | `false` | 큰 채팅 파일의 저장 준비를 짧은 조각으로 나눠, 매우 긴 채팅을 저장할 때 다른 요청이 멈추지 않게 합니다. 기록되는 바이트는 같습니다. |
+| `STORAGE_YIELDING_SERIALIZE` | `true` | 큰 채팅 파일의 준비와 기록을 짧은 조각으로 나눠, 매우 긴 채팅을 저장할 때 다른 요청이 멈추지 않게 합니다. 기록되는 바이트는 같습니다. `false`는 2026-12 이전처럼 파일마다 한 번에 저장합니다. |
 | `STORAGE_CACHE_WINDOWS_BOOT_ID` | `false` | Windows 전용입니다. 저장소 잠금이 시작할 때마다 하는 부팅 시간 검사(약 1.5~2초의 PowerShell)를 다음 재부팅까지 `DATA_DIR`의 `.writer-boot-id.json`에 기억합니다. |
 | `SHUTDOWN_WINDOWS_CONSOLE_SIGNALS` | `false` | Windows 전용입니다. <kbd>Ctrl</kbd>+<kbd>Break</kbd>와 콘솔 닫기로도 서버를 정상 종료하고 대기 중인 저장을 기록합니다. 콘솔을 닫을 때는 Windows가 허용하는 약 5초에 맞춰 더 짧은 기한을 씁니다. |
 | `SHUTDOWN_FORCE_EXIT_ON_REPEAT` | `false` | 처음 누른 지 1.5초가 지난 뒤 <kbd>Ctrl</kbd>+<kbd>C</kbd>나 <kbd>Ctrl</kbd>+<kbd>Break</kbd>를 다시 누르면 서버가 즉시 종료됩니다. 아직 기록하지 않은 저장을 잃을 수 있습니다. 이 설정이 없으면 반복 입력을 무시하고 8초 종료 제한을 적용합니다. |
@@ -375,7 +375,7 @@ ADMIN_SECRET=replace-this-with-a-long-random-secret
 
 | 변수 | 기본값 | 설명 |
 | --- | --- | --- |
-| `CLAUDE_SUBSCRIPTION_USE_INSTALLED_CLI` | `true` | **Claude (Subscription)** 계정이 이 컴퓨터에 설치된 Claude Code를 쓸지 정합니다. 설치된 버전이 Marinara에 포함된 사본과 같거나 더 새로울 때 사용합니다. Android에는 포함된 사본이 없으므로 이 값을 켜 두어야 합니다. `false`로 설정하면 항상 포함된 사본을 씁니다. 5분 안에 적용됩니다. |
+| `CLAUDE_SUBSCRIPTION_USE_INSTALLED_CLI` | `true` | **Claude (Subscription)** 연결이 이 컴퓨터에 설치된 Claude Code를 쓸지 정합니다. 설치된 버전이 Marinara에 포함된 사본과 같거나 더 새로울 때 사용합니다. Android에는 포함된 사본이 없으므로 이 값을 켜 두어야 합니다. `false`로 설정하면 항상 포함된 사본을 씁니다. 5분 안에 적용됩니다. |
 | `DOCS_I18N_BASE_URL` | 공식 `docs-i18n` 브랜치 | 문서와 UI 언어 팩을 내려받는 위치입니다. UI 팩은 그 안의 `ui/` 하위 트리를 씁니다. 공개 `https://` 호스트여야 합니다. |
 | `GIPHY_API_KEY` | 비어 있음 | Conversation 모드에서 GIF를 검색할 때 쓰는 Giphy 키입니다. 설정하고 재시작하기 전까지 검색이 꺼져 있습니다. |
 | `INTIFACE_URL` | `ws://127.0.0.1:12345` | Intiface 햅틱 앱의 기본 주소입니다. |

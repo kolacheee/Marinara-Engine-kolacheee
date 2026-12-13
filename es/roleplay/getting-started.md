@@ -6,7 +6,7 @@ Elige Roleplay para una escena de historia. Elige [Conversation](../conversation
 
 ## Iniciar un roleplay
 
-Antes de empezar: añade una cuenta en **Conexiones**. Consulta [Conectarse a un proveedor de IA](../connections/connecting-to-a-provider.md).
+Antes de empezar: añade una conexión en **Conexiones**. Consulta [Conectarse a un proveedor de IA](../connections/connecting-to-a-provider.md).
 
 1. Haz clic en **Roleplay** en la pantalla de inicio. O abre tus chats (**Biblioteca** arriba a la derecha y luego **Chats** en la parte superior de la barra lateral), elige la pestaña **Roleplay** y haz clic en **Nuevo**.
 2. La página **Nuevo roleplay** se abre en su propia pestaña. Haz clic en el título de arriba para ponerle nombre al roleplay (opcional).
@@ -92,7 +92,7 @@ Hay otros dos ajustes junto a **Profundidad de inyección**:
 | Ajuste | Qué hace |
 | --- | --- |
 | **Cada N mensajes** | Con qué frecuencia se envía la nota. 1 (el valor predeterminado) la envía con cada respuesta y 0 la desactiva. Con 3, se envía cuando el número de tus mensajes en el chat es múltiplo de 3, como en SillyTavern. |
-| **Rol** | En nombre de quién habla la nota. **Sistema** (el valor predeterminado) la envía como una instrucción a su profundidad. **Usuario** o **Asistente** la añade al final de tu mensaje o del mensaje del personaje a esa profundidad, en lugar de enviar un mensaje aparte, porque la mayoría de los modelos esperan un único mensaje de sistema al principio y que tus turnos se alternen con los de la IA. Si el mensaje a esa profundidad tiene el otro rol, la nota se añade al mensaje anterior más cercano con el rol elegido. |
+| **Rol** | En nombre de quién habla la nota. **Sistema** (el valor predeterminado) la envía como una instrucción a su profundidad. Con **Posprocesamiento de mensajes** en **Merge same-role messages** (Aplicar, el valor predeterminado en los ajustes de generación del modelo y del preset), esa instrucción se introduce dentro del mensaje tras el que se coloca, tuyo o del personaje, así que Ver el prompt la muestra dentro de un mensaje de **Tú** o del personaje. Es intencional; **Mantener mensajes separados** la envía como un mensaje propio en su lugar. **Usuario** o **Asistente** la añade al final de tu mensaje o del mensaje del personaje a esa profundidad, en lugar de enviar un mensaje aparte, porque la mayoría de los modelos esperan un único mensaje de sistema al principio y que tus turnos se alternen con los de la IA. Si el mensaje a esa profundidad tiene el otro rol, la nota se añade al mensaje anterior más cercano con el rol elegido. |
 
 **Ver el prompt** muestra en qué mensaje se insertó la nota. Consulta [Ver el prompt](../chats/peek-prompt.md).
 
@@ -170,7 +170,7 @@ Si no funcionó: con **Solo biblioteca**, sube un sonido cuyo nombre de archivo 
 
 Activa **HTML Artifacts** para que el narrador pueda crear un objeto dentro del mundo, como una página de un libro de hechizos, un letrero, un boceto en una carta o la lectura de una terminal. El comando es `[html: prompt="..."]`. No necesita ningún agente. También puedes pedir uno tú con `/html <what you want>`.
 
-El artefacto aparece donde el narrador colocó el comando, después de que termine la respuesta. En el diseño de novela visual solo ves un marcador. Una respuesta puede crear como máximo 3 artefactos, y cada uno es una solicitud aparte al modelo. La solicitud usa la conexión del agente **Immersive HTML** si tiene una; si no, tu conexión predeterminada de agentes, y si no, la conexión del chat. El ajuste **Parallel requests** (Solicitudes en paralelo) de esa conexión (en el editor de la cuenta) fija cuántas se ejecutan a la vez. Para una página sencilla con estilo, los tipos integrados de **Documents** son gratuitos e instantáneos.
+El artefacto aparece donde el narrador colocó el comando, después de que termine la respuesta. En el diseño de novela visual solo ves un marcador. Una respuesta puede crear como máximo 3 artefactos, y cada uno es una solicitud aparte al modelo. La solicitud usa la conexión del agente **Immersive HTML** si tiene una; si no, tu conexión predeterminada de agentes, y si no, la conexión del chat. El ajuste **Parallel requests** (Solicitudes en paralelo) de esa conexión (en el editor de la conexión) fija cuántas se ejecutan a la vez. Para una página sencilla con estilo, los tipos integrados de **Documents** son gratuitos e instantáneos.
 
 El narrador no ve el HTML del artefacto. En los turnos posteriores ve una versión breve en texto plano: el texto legible del artefacto y una línea sobre su aspecto. Abre el marcador "used html command" debajo del mensaje para leer o editar ese texto, o para borrar el artefacto, lo que también lo quita de la memoria del narrador. Si una ejecución falla, el marcador indica el motivo.
 

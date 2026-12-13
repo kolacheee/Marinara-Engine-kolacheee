@@ -5,15 +5,15 @@ Une fiche de personnage est le fichier qui définit un personnage IA : qui il es
 ## Créer un personnage
 
 1. Ouvre **Bibliothèque**, puis **Personnages**.
-2. Clique sur **Nouveau personnage** en haut. La fenêtre **Créer un personnage** s'ouvre. (La tuile **Nouveau personnage** de la grille propose aussi un modèle.)
-3. Saisis un nom dans **Name \***. Le nom est obligatoire.
-4. Clique sur l'image ronde pour ajouter un avatar. Cette étape est facultative.
-5. Clique sur **Créer un personnage**.
+2. Clique sur **Nouveau personnage** en haut. Un nouveau personnage non enregistré s'ouvre comme une page, avec **Nouveau · pas encore enregistré** sous son nom. (La tuile **Nouveau personnage** de la grille propose aussi un modèle.)
+3. Saisis un **Nom**. Le nom est obligatoire.
+4. Clique sur **Choisir un avatar** pour ajouter une image. Cette étape est facultative.
+5. Écris une **Description** (qui est le personnage) et un **Premier message** (comment s'ouvre un chat Roleplay). Les deux sont facultatifs ici.
+6. Clique sur **Enregistrer** en haut. Rien n'est enregistré avant cela.
 
-La fiche est enregistrée avec des champs vides, et le Character Editor s'ouvre.
+Le personnage est enregistré, et le Character Editor complet s'ouvre à sa place pour tout le reste : salutations, lorebook, images et autres éléments. Clique de nouveau sur **Enregistrer** après toute modification.
 
-6. Sous **Fiche**, écris la **Description** : qui est le personnage. Ajoute un **Premier message** sous **Dialogues et salutations**, qui définit l'ouverture d'un chat Roleplay.
-7. Clique sur **Enregistrer** en haut.
+Si tu quittes le nouveau personnage avant de cliquer sur **Enregistrer**, l'application te demande si tu veux l'enregistrer. Dans la disposition classique, **Nouveau personnage** ouvre plutôt la fenêtre **Créer un personnage**.
 
 Si tu as déjà un fichier de fiche, clique plutôt sur **Importer**. Voir [Importer et exporter des fiches de personnage](import-export.md). Pour trouver des personnages créés par d'autres, clique sur **Parcourir en ligne**. Voir [Navigateur de fiches](bot-browser.md).
 
@@ -37,16 +37,16 @@ Le haut de la page regroupe les éléments que tu utilises le plus :
 - Le menu **⋯** (**Plus d'actions**), qui contient :
   - **Ajouter aux favoris** (ou **Retirer des favoris**). Il fonctionne comme l'étoile d'une fiche de la bibliothèque : le choix est enregistré aussitôt, ne compte pas comme une modification non enregistrée et ne change pas la version de la fiche.
   - **Demander à Professor Mari**, pour interroger Professor Mari sur cette fiche.
-  - **Exporter le personnage**. Voir [Importer et exporter des fiches de personnage](import-export.md).
+  - **Exporter**. Voir [Importer et exporter des fiches de personnage](import-export.md).
   - **Mettre à jour depuis un fichier de fiche…**. Voir [Mettre à jour un personnage que tu as déjà](import-export.md#update-a-character-you-already-have).
   - **Déplacer vers Personas**, qui classe cette même fiche parmi tes personas. Voir [Déplacer une fiche entre Personnages et Personas](personas.md#move-a-card-between-characters-and-personas).
   - **Importer le personnage comme persona**, qui copie cette fiche dans un nouveau persona, le personnage que tu incarnes. Voir [Personas](personas.md).
-  - **Dupliquer le personnage**, qui en fait une copie avec ses sprites et l'ouvre.
+  - **Dupliquer**, qui en fait une copie avec ses sprites et l'ouvre.
   - **Supprimer le personnage**.
 
-À gauche se trouvent l'avatar (**Ajouter une image** et **Téléverser**), un champ de titre ou commentaire pour un court libellé comme `Modern AU version`, une ligne avec le créateur et la version, les tags, **Demander à Professor Mari** et **Aide-moi à remplir ceci**.
+À gauche se trouvent l'avatar (**Ajouter une image** et **Téléverser**), un champ de titre ou commentaire pour un court libellé comme `Modern AU version`, une ligne avec le créateur et la version, les tags et **Demander à Professor Mari**. À côté se trouve une suggestion pour le champ sur lequel tu travailles, qui change selon le champ : par exemple **Aide-moi à remplir ceci** quand il est vide, ou **Resserrer ceci** quand il est long.
 
-En dessous, **Sur cette fiche** liste les parties de la fiche : **Fiche** (avec **Description** et **Dialogues et salutations**), **Lorebook** et **Détails**. Clique sur une partie pour la rejoindre. Celles que beaucoup de fiches laissent vides ont un **+** : **Préparation du joueur**, **Images**, **Couleurs**, **Voix**, **Profil Conversation**, **Caractéristiques de Roleplay**, **Game Mode** et **Avancé**. Clique sur l'une d'elles pour l'ajouter à la page.
+En dessous, **Sur cette fiche** liste les parties utilisées par la fiche : toujours **Fiche** (avec **Description** et **Dialogues et salutations**), **Lorebook du personnage** et **Détails**, plus toute autre partie qui contient quelque chose, comme **Images**. Clique sur une partie pour la rejoindre. Les parties que la fiche laisse vides ont un **+**, dans cet ordre : **Préparation du joueur**, **Images**, **Couleurs**, **Voix**, **Profil Conversation**, **Caractéristiques de Roleplay**, **Game Mode** et **Avancé**. Clique sur l'une d'elles pour l'ajouter à la page.
 
 Pendant que tu saisis un tag dans **+ tag**, les tags correspondants déjà utilisés dans ta bibliothèque apparaissent en dessous : clique sur l'un d'eux (ou appuie sur <kbd>↓</kbd> et <kbd>Enter</kbd>) pour l'ajouter avec son orthographe actuelle. Un tag saisi avec une casse différente de celle d'un tag existant reprend l'orthographe existante.
 
@@ -71,7 +71,7 @@ Parties qui ont leur propre guide :
 | --------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
 | **Préparation du joueur** | [Préparation du joueur](interactive-onboarding.md) |
 | **Profil Conversation** | [Profils du mode Conversation](../conversation/profiles.md) |
-| **Lorebook** | [Lier des lorebooks aux personnages](../lorebooks/linking-to-characters.md) |
+| **Lorebook du personnage** | [Lier des lorebooks aux personnages](../lorebooks/linking-to-characters.md) |
 | **Images** | [Sprites des personnages](sprites.md) et [Galeries des personnages et des personas](galleries.md). Voir [Images](#images) ci-dessous. |
 | **Couleurs** et **Caractéristiques de Roleplay** | [Couleurs des personnages et caractéristiques de Roleplay](colors-and-stats.md) |
 
@@ -212,7 +212,7 @@ Si le Text to Speech est désactivé, ou si tous les personnages partagent une s
 
 - **Prompt système**. Des instructions propres au personnage, ajoutées via le bloc de personnage du preset actif, le contexte de personnage en mode Conversation ou la fiche de personnage en Game Mode. Cela ne remplace pas le prompt système principal du chat, sauf comme dans SillyTavern : dans un chat Roleplay à un seul personnage, un prompt système contenant `{{original}}` remplace le **Prompt principal** du preset, et `{{original}}` représente le texte de ce prompt principal.
 - **Post-History Instructions**. Un texte placé après l'historique du chat, juste avant que l'IA écrive, par exemple "Stay in character".
-- **Prompt en profondeur**. Un texte inséré dans l'historique du chat. **Profondeur** indique de combien de messages on remonte : 0 place le texte juste après le dernier message. La valeur par défaut est 4. **Rôle** vaut **Système**, **Utilisateur** ou **Assistant**. La valeur par défaut est Système. Avec **Post-traitement des messages** sur **Appliquer** (par défaut), un prompt en profondeur de rôle Système est envoyé à l'intérieur du message après lequel il se place, le tien ou celui de l'IA ; voir [Voir le prompt](../chats/peek-prompt.md).
+- **Prompt en profondeur**. Un texte inséré dans l'historique du chat. **Profondeur** indique de combien de messages on remonte : 0 place le texte juste après le dernier message. La valeur par défaut est 4. **Rôle** vaut **Système**, **Utilisateur** ou **Assistant**. La valeur par défaut est Système. Avec **Post-traitement des messages** sur **Fusionner les messages de même rôle** (par défaut), un prompt en profondeur de rôle Système est envoyé à l'intérieur du message après lequel il se place, le tien ou celui de l'IA ; voir [Voir le prompt](../chats/peek-prompt.md).
 
 La section **Regex Scripts** contient les scripts de recherche-remplacement de ce seul personnage. Voir [Scripts regex](../extending/regex-scripts.md).
 
@@ -221,7 +221,7 @@ La section **Regex Scripts** contient les scripts de recherche-remplacement de c
 Un champ alternatif donne au même personnage une autre description, apparence, histoire ou autre détail dans les chats choisis, tandis que partout ailleurs l'original reste en place. Chacun des huit champs de la fiche possède **Ajouter un champ alternatif** en dessous.
 
 1. Clique sur **Ajouter un champ alternatif** sous le champ à varier. Marinara copie le texte du champ dans une nouvelle alternative.
-2. Facultatif : clique sur son titre, par exemple **Backstory alternative 1** (alternative 1 du passé), et saisis un nom comme `Young`. Un nom compte au plus 60 caractères. Laisse le nom vide pour garder le titre numéroté.
+2. Facultatif : clique sur son titre, par exemple **Alternative 1 de Passé**, et saisis un nom comme `Young`. Un nom compte au plus 60 caractères. Laisse le nom vide pour garder le titre numéroté.
 3. Modifie l'alternative. Elle a sa propre baguette, qui prend le texte de l'alternative comme point de départ et ne modifie pas le champ d'origine.
 4. Ouvre **Active in 0 chats** (actif dans 0 chats) et coche les chats qui doivent l'utiliser. Seuls les chats incluant ce personnage sont proposés.
 5. Clique sur **Save**.
@@ -255,15 +255,19 @@ Rien ne change tant qu'un chat ne choisit pas un élément : le jeu habituel res
 1. Clique sur **Ajouter une tenue** ou **Ajouter une transformation**.
 2. Facultatif : clique sur son titre, par exemple **Tenue 1**, et saisis un nom comme `Pyjamas`. Un nom compte au plus 60 caractères.
 3. Facultatif : saisis une **Description** d'une ligne, par exemple `white terry bathrobe`, de 120 caractères au plus. Elle apparaît sous le menu de l'élément dans **Réglages du chat › Garde-robe**, et Character Tracker la lit pour choisir l'élément. Le récit la voit dans le court rappel `<current_wardrobe>` tant que l'élément est porté, ou quand un tag mot-clé le fait apparaître (voir **Tags mots-clés** ci-dessous).
-4. Décris son apparence dans l'onglet **Prose**. Tu peux passer de **Tenue** à **Transformation** à tout moment.
+4. Décris son apparence dans l'onglet **Prose**, ou écris quelques mots et laisse la baguette terminer (voir **Terminer un élément avec la baguette** ci-dessous). Tu peux passer de **Tenue** à **Transformation** à tout moment ; le **?** à côté de l'interrupteur explique les deux.
 5. Facultatif : ouvre **Tags d'image** et ajoute des tags et des **Tags négatifs** pour les prompts d'image, comme dans Apparence.
 6. Facultatif : choisis un dossier de sprites sous **Sprites**, par exemple un dossier `Pyjamas`. Le menu liste les dossiers d'expressions et de sprites en pied ; un dossier de visages et un dossier de sprites en pied du même nom forment un seul choix, et un dossier qui ne contient qu'un seul type l'indique, par exemple `Beach (full-body only)`. Crée les dossiers dans l'onglet **Images**, sous **Sprites**.
-7. Facultatif : ouvre **Images de référence** et clique sur **Ajouter une image** pour ajouter jusqu'à quatre images de cette apparence, chacune avec une légende.
+7. Facultatif : ouvre **Images** et clique sur **Ajouter une image** pour ajouter jusqu'à quatre images de cette apparence, chacune avec une légende, ou sur **Générer avec l'IA** pour en dessiner une (voir **Générer une image d'un élément** ci-dessous).
 8. Facultatif : sous **Tags**, saisis des étiquettes comme `date, sportswear` et appuie sur Enter ou clique sur **Ajouter**. La liste sous le champ propose des tags des autres éléments de la fiche. Clique sur un tag pour en faire un **mot-clé** : il s'illumine et affiche une clé. Voir **Tags mots-clés** ci-dessous.
 9. Facultatif, pour les tenues seulement : clique sur l'étoile à côté du bouton de suppression pour en faire la **tenue par défaut** de la fiche. Une seule tenue peut l'être ; ajouter l'étoile à une autre déplace ce choix.
 10. Clique sur **Enregistrer**.
 
 Pour copier une garde-robe vers une autre fiche, ouvre le menu **⋯** à côté du titre **Garde-robe**. **Exporter en JSON** enregistre les tenues et transformations de cette fiche dans un fichier JSON (**Exporter le JSON avec N images** y ajoute aussi leurs images). **Importer un fichier JSON…** lit un fichier de garde-robe Marinara ou Slurp, et **Coller du JSON…** utilise le JSON que tu colles. Dans les deux cas, une liste s'ouvre directement dans la section Garde-robe pour te laisser choisir les éléments à ajouter. Clique ensuite sur **Enregistrer**.
+
+**Terminer un élément avec la baguette** : la baguette à la fin de la ligne **Prose** et **Tags d'image** d'un élément ouvert réécrit cet élément ; elle n'en crée jamais de nouveau. Crée un élément, esquisse quelques détails, comme le nom `outfit a for beach` et une ligne de prose, puis clique sur la baguette. Dans **Prose**, elle écrit le nom, la **Description** et la prose à partir du contenu actuel de l'élément, avec la **Description** et l'**Apparence** de la fiche comme référence. Une tenue ne reçoit que ce qui est porté et transporté ; une transformation reçoit toute l'apparence modifiée. Un nom qui semble déjà définitif, comme `Beach bikini set`, est conservé ; un nom provisoire est remplacé. Dans **Tags d'image**, elle écrit les tags de l'élément : des tags de vêtements pour une tenue, puisque ceux de la fiche couvrent déjà le corps, et toute l'apparence pour une transformation, dont les tags remplacent ceux de la fiche. Les tags déjà présents que le texte de l'élément n'explique pas, comme un déclencheur LoRA, restent en premier, et les **Tags négatifs** ne changent pas. Elle utilise la même connexion que la baguette de la fiche (voir [Écrire un champ de fiche avec la baguette](#write-a-card-field-with-the-wand)) et ne change que ton brouillon non enregistré. Si tu modifies ces champs pendant qu'elle travaille, ou changes de fiche, le résultat tardif n'écrase pas ton travail.
+
+**Générer une image d'un élément** : dans les **Images** d'un élément, clique sur **Générer avec l'IA**. Le générateur d'avatar s'ouvre, avec un cadrage de la tête aux pieds pour montrer toute la tenue. Son prompt est rempli comme l'enverrait un chat qui ne porte que cet élément : l'**Apparence** suivie de la tenue, ou seulement la transformation, sous forme de tags d'image quand la fiche en utilise, avec leurs tags négatifs. L'avatar de la fiche est proposé comme référence de ressemblance. Clique sur **Ajouter aux images** pour ajouter le résultat aux images de l'élément, où tu peux lui donner une légende ou cocher **Avatar quand cet élément est porté**.
 
 **La tenue par défaut** est celle que le personnage porte dans un chat où aucune tenue n'a été choisie, par exemple ses vêtements habituels. Elle fonctionne comme une tenue choisie : l'IA la lit après Apparence, et ses tags d'image, son dossier de sprites et ses images de référence s'appliquent. Elle reste toutefois discrète : une tenue choisie est aussi rappelée à l'IA après l'historique du chat pour que le narrateur ne l'oublie pas, mais pas la tenue par défaut, afin que le récit puisse changer librement les vêtements. Choisir une autre tenue dans un chat la remplace ; choisir à nouveau **Par défaut (nom)** la rétablit. **Aucune** retire complètement la tenue, y compris celle par défaut : le chat lit alors l'Apparence de la fiche telle qu'elle est écrite. Une transformation portée qui contient de la prose retire aussi la tenue par défaut, puisqu'elle apporte sa propre apparence, avec ou sans vêtements. Le menu liste aussi la tenue par défaut sous son propre nom : la choisir à cet endroit la fait porter comme une tenue à part entière, rappel compris, et elle reste portée sous n'importe quelle transformation.
 
@@ -271,7 +275,7 @@ Les **tags mots-clés** font apparaître les tenues et transformations que le pe
 
 Pour choisir ce qu'un personnage porte dans un chat, ouvre **Réglages du chat** et déplie **Garde-robe**. Chaque personnage et le persona qui possèdent des éléments de garde-robe ont un menu **Tenue**, ainsi qu'un menu **Forme** si leur fiche contient une transformation. Choisis **Aucune** pour retirer la tenue, ou **Original** pour annuler la transformation. Si la fiche a une tenue par défaut, le menu propose aussi **Par défaut (nom)**, que le chat utilise jusqu'à ce que tu choisisses autre chose, et liste cette même tenue par son nom comme un choix à part entière. Tant qu'une transformation avec de la prose est choisie, le menu commence plutôt sur **Aucune**, puisque la transformation retire la tenue par défaut discrète. Chaque menu efface uniquement son propre choix : la fiche retrouve donc son état d'origine une fois les deux choix effacés. Le choix est enregistré dans le chat, pas dans la fiche, et s'applique dès la prochaine réponse.
 
-Character Tracker peut changer la tenue et la forme à ta place. Active **Changer les tenues et les formes selon l'histoire** dans ses réglages **Garde-robe**. Quand une réponse fait changer de vêtements ou se transformer un personnage, le tracker choisit la tenue ou la forme correspondante dans sa garde-robe, et une courte note t'indique ce qui a changé. Il peut aussi retirer une tenue si aucun élément ne décrit les vêtements portés (un peignoir après une douche) : le personnage porte alors ce que le tracker écrit dans son champ **Tenue**, sans y ajouter la tenue par défaut. Nommer la tenue par défaut la remet discrètement, ou la remet comme tenue choisie par-dessus une transformation avec de la prose. Mettre fin à une transformation rétablit la forme d'origine. Le tracker ne change jamais le persona. Un nom qui ne correspond à aucun élément laisse le choix intact. Verrouille le champ **Tenue** d'un personnage dans le tracker pour conserver sa tenue, ou son champ **Apparence** pour conserver sa forme. Le narrateur voit la nouvelle tenue dès la prochaine réponse. Un swipe ou une réponse régénérée n'annule pas le changement ; choisis à nouveau la tenue dans **Garde-robe** pour la rétablir.
+Character Tracker peut changer la tenue et la forme à ta place. Active **Changer les tenues et les formes selon l'histoire** dans ses réglages **Garde-robe**. Quand une réponse fait changer de vêtements ou se transformer un personnage, le tracker choisit la tenue ou la forme correspondante dans sa garde-robe, et une courte note t'indique ce qui a changé. Il peut aussi retirer une tenue si aucun élément ne décrit les vêtements portés (un peignoir après une douche) : le personnage porte alors ce que le tracker écrit dans son champ **Tenue**, sans y ajouter la tenue par défaut. Nommer la tenue par défaut la remet discrètement, ou la remet comme tenue choisie par-dessus une transformation avec de la prose. Mettre fin à une transformation rétablit la forme d'origine. Le tracker ne change jamais le persona : pour cela, active le même réglage dans **Persona Stats**, qui change alors la tenue et la forme du persona de la même façon. Un persona qui est aussi l'un des personnages du chat reste géré par Character Tracker. Un nom qui ne correspond à aucun élément laisse le choix intact. Verrouille le champ **Tenue** d'un personnage dans le tracker pour conserver sa tenue, ou son champ **Apparence** pour conserver sa forme. Le narrateur voit la nouvelle tenue dès la prochaine réponse. Un swipe ou une réponse régénérée n'annule pas le changement ; choisis à nouveau la tenue dans **Garde-robe** pour la rétablir.
 
 Comment les prompts d'image l'utilisent :
 

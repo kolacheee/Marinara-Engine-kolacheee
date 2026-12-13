@@ -1,10 +1,10 @@
 # Die Chatliste verwalten
 
-Deine Chats liegen rechts in der Seitenleiste unter **Chats**. Klick oben rechts auf **Bibliothek**, um die Seitenleiste ein- oder auszublenden, und wähl dann oben im Umschalter **Chats** (auf der anderen Seite steht **Bibliothek**). Auf einem Handy oder Tablet tippst du oben rechts auf die Stapel-Schaltfläche; die Seitenleiste schiebt sich mit demselben Umschalter über die Seite. In der Chatliste startest, findest, sortierst, ordnest und löschst du Chats.
+Deine Chats liegen rechts in der Seitenleiste unter **Chats**. Klick oben rechts auf **Bibliothek**, um die Seitenleiste einzublenden, und wähl dann oben im Umschalter **Chats** (auf der anderen Seite steht **Bibliothek**). Solange die Seitenleiste sichtbar ist, leuchtet die Schaltfläche **Bibliothek**; klick erneut darauf, um die Seitenleiste auszublenden. Auf einem Handy oder Tablet tippst du oben rechts auf die Stapel-Schaltfläche; die Seitenleiste schiebt sich mit demselben Umschalter über die Seite. In der Chatliste startest, findest, sortierst, ordnest und löschst du Chats.
 
 ## Chatliste und Modus-Tabs
 
-Oben stehen **Importieren**, **Neuer Ordner**, **Chats auswählen**, **Kürzlich gelöscht** und **Neu**. Auf dem Telefon liegen alle außer **Neu** im Menü **⋯** daneben. Darunter sind drei Modus-Tabs, jeweils mit der Anzahl ihrer Chats. Jeder Tab listet nur Chats dieses Modus auf. Ist kein Chat geöffnet, beginnt die Liste beim Modus deines zuletzt genutzten Chats; ein geöffneter Chat zeigt den Tab seines eigenen Modus. In einer sehr schmalen Seitenleiste verschwinden zuerst die Symbole und Anzahlen der Tabs, erst danach wird **Conversation** zu **Convo** verkürzt.
+Oben stehen **Importieren**, **Neuer Ordner**, **Chats auswählen**, **Archived chats**, **Kürzlich gelöscht** und **Neu**. Auf dem Telefon liegen alle außer **Neu** im Menü **⋯** daneben. Darunter sind drei Modus-Tabs, jeweils mit der Anzahl ihrer Chats. Jeder Tab listet nur Chats dieses Modus auf. Ist kein Chat geöffnet, beginnt die Liste beim Modus deines zuletzt genutzten Chats; ein geöffneter Chat zeigt den Tab seines eigenen Modus. In einer sehr schmalen Seitenleiste verschwinden zuerst die Symbole und Anzahlen der Tabs, erst danach wird **Conversation** zu **Convo** verkürzt.
 
 | Tab | Modus |
 | --- | --- |
@@ -12,20 +12,32 @@ Oben stehen **Importieren**, **Neuer Ordner**, **Chats auswählen**, **Kürzlich
 | **Roleplay** | Roleplay: eine Szene mit Charakteren und Weltverfolgung. |
 | **Game** | Game: ein Einzelspieler-Rollenspiel, das die KI leitet. |
 
-Jede Zeile zeigt den Chatnamen und die Avatare seiner Charaktere. In Conversation-Chats zeigt ein farbiger Punkt an einem Avatar den Status dieses Charakters. Ein rotes Abzeichen nennt die Zahl der ungelesenen Nachrichten. Eine Zeile mit einem kleinen Verzweigungssymbol und einer Zahl ist ein Chat mit mehreren Verzweigungen, die zu einer Zeile zusammengefasst sind. Siehe [Chat-Verzweigungen](branches.md). Am Ende einer Zeile steht, wann der Chat zuletzt genutzt wurde und wie viele Nachrichten er enthält. Beide Angaben kannst du unter **Einstellungen → Erscheinungsbild → Layout** einzeln ausschalten. Ganz am Ende steht **Weitere Aktionen** (⋯). Es öffnet dasselbe Menü wie ein Rechtsklick auf die Zeile: **Anheften**, **Umbenennen**, **Tags**, **In Ordner verschieben** und **Löschen**. **In Ordner verschieben** erscheint erst, wenn der Tab mindestens einen Ordner enthält. Auf einem Touchscreen öffnet sich dieses Menü als eingeblendetes Panel – dasselbe wie beim Gedrückthalten der Zeile. Auch Verzweigungs- und Ordnerzeilen haben ein ⋯-Menü. In einer schmalen Seitenleiste erscheint das ⋯, wenn du auf die Zeile zeigst. Am Computer erscheint dabei außerdem eine Vorschau des Chats.
+Jede Zeile zeigt den Chatnamen und die Avatare seiner Charaktere. In Conversation-Chats zeigt ein farbiger Punkt an einem Avatar den Status dieses Charakters. Ein rotes Abzeichen nennt die Zahl der ungelesenen Nachrichten. Eine Zeile mit einem kleinen Verzweigungssymbol und einer Zahl ist ein Chat mit mehreren Verzweigungen, die zu einer Zeile zusammengefasst sind. Siehe [Chat-Verzweigungen](branches.md). Am Ende einer Zeile steht, wann der Chat zuletzt genutzt wurde und wie viele Nachrichten er enthält. Beide Angaben kannst du unter **Einstellungen → Erscheinungsbild → Layout** einzeln ausschalten. Ganz am Ende steht **Weitere Aktionen** (⋯). Es öffnet dasselbe Menü wie ein Rechtsklick auf die Zeile: **Umbenennen**, **Tags**, **In Ordner verschieben**, **Anheften**, **Exportieren**, **Archive** und **Löschen**, in derselben Reihenfolge wie im Menü einer Bibliothekszeile. **In Ordner verschieben** erscheint erst, wenn der Tab mindestens einen Ordner enthält. Auf einem Touchscreen öffnet sich dieses Menü als eingeblendetes Panel – dasselbe wie beim Gedrückthalten der Zeile. Auch Verzweigungs- und Ordnerzeilen haben ein ⋯-Menü. In einer schmalen Seitenleiste erscheint das ⋯, wenn du auf die Zeile zeigst. Am Computer erscheint dabei außerdem eine Vorschau des Chats.
 
 Angeheftete Chats stehen ganz oben. Um einen anzuheften, klick auf sein ⋯ oder mit der rechten Maustaste darauf (oder wisch ihn auf einem Touchscreen nach links) und wähl **Anheften**.
 
+## Einen Chat archivieren
+
+Archiviere einen Chat, um ihn wegzuräumen, ohne ihn zu löschen. Alle Nachrichten und Einstellungen bleiben erhalten.
+
+1. Klick auf das ⋯ der Chatzeile oder mit der rechten Maustaste auf die Zeile und wähl **Archive**. Auf einem Touchscreen kannst du die Zeile auch gedrückt halten und auf **Archive** tippen.
+
+Der Chat verschwindet samt all seinen Verzweigungen aus der Chatliste und aus **Letzte Chats** auf der Startseite. Für einige Sekunden erscheint die Meldung **Archived "…"** mit **Rückgängig**. Ein archivierter Chat sendet von sich aus keine Nachrichten. Die Suche (<kbd>Ctrl</kbd>+<kbd>K</kbd>) findet ihn weiterhin unterhalb der nicht archivierten Chats und kennzeichnet ihn als **Archived**.
+
+Um deine archivierten Chats zu sehen, klick oben in der Chatliste auf **Archived chats** (die Box). Auf einem Handy liegt es im Menü **⋯** neben **Neu**. Die Liste zeigt dann nur archivierte Chats, darüber steht **Showing archived chats**. Klick zum Verlassen auf **Back to all chats**. Sind alle Chats eines Tabs archiviert, bietet auch der leere Tab **Show archived chats** an.
+
+Um einen Chat zurückzuholen, öffne **Archived chats**, klick auf das ⋯ seiner Zeile und wähl **Unarchive**.
+
 ## Einen Chat starten
 
-Bevor du anfängst: Füge unter **Connections** (Verbindungen) mindestens ein Konto hinzu. Siehe [Verbindung zu einem KI-Anbieter herstellen](../connections/connecting-to-a-provider.md).
+Bevor du anfängst: Füge unter **Connections** (Verbindungen) mindestens eine Verbindung hinzu. Siehe [Verbindung zu einem KI-Anbieter herstellen](../connections/connecting-to-a-provider.md).
 
 1. Klick auf den Tab des gewünschten Modus.
 2. Klick oben in der Liste auf **Neu**. Der Tooltip lautet passend zum Tab **New Conversation**, **New Roleplay** oder **New Game**. Du kannst auch über **Conversation**, **Roleplay** oder **Game** auf Home einen Chat starten.
 
 Marinara erstellt den Chat und öffnet seine Einrichtungsseite in einem neuen Tab: eine Seite mit den wichtigsten Auswahlmöglichkeiten und **Weitere Optionen** für den Rest. Siehe [Conversation: Erste Schritte](../conversation/getting-started.md), [Roleplay: Erste Schritte](../roleplay/getting-started.md) und [Game Mode: Erste Schritte](../game/getting-started.md). Bis du die Einrichtung abschließt, bleibt der Chat aus der Liste ausgeblendet. Verlässt du die Einrichtung und behältst den Chat, erscheint er als **Einrichtung nicht abgeschlossen**, damit du später weitermachen kannst. Der Chat beginnt mit dem Namen **Neue Conversation**, **Neues Roleplay** oder **Neues Spiel**. Sobald du seine Charaktere wählst, übernimmt er ihre Namen, etwa **Luna** oder **Luna, Sam** – egal, ob du ihn auf der Startseite, in der Chatliste oder auf der Seite eines Charakters begonnen hast. Gibt es schon einen Chat mit diesem Namen, wird der neue nummeriert: **Luna (2)**, **Luna (3)**. Der Modus gehört nicht zum Namen, weil jede Liste ihn neben dem Namen anzeigt. Hast du für Conversation oder Roleplay ein Standard-Chat-Setup mit einem Stern markiert und gespeichert, wendet Marinara es auf den neuen Chat an. Siehe [Chat-Setups](settings-profiles.md).
 
-Wenn es nicht funktioniert hat: Ist noch kein Konto gespeichert, öffnet sich statt eines Chats das Fenster **Neue Verbindung**. Wähl einen Dienst, klick auf **Connect** (Verbinden) und wähl dann ein Modell. Die vollständigen Schritte stehen in [Verbindung zu einem KI-Anbieter herstellen](../connections/connecting-to-a-provider.md).
+Wenn es nicht funktioniert hat: Ist noch keine Verbindung gespeichert, öffnet sich statt eines Chats das Fenster **Neue Verbindung**. Wähl einen Dienst, klick auf **Connect** (Verbinden) und wähl dann ein Modell. Die vollständigen Schritte stehen in [Verbindung zu einem KI-Anbieter herstellen](../connections/connecting-to-a-provider.md).
 
 ## Einen Chat importieren
 
@@ -67,10 +79,13 @@ Die appweite Einstellung **Confirm before deleting** (Vor dem Löschen nachfrage
 
 ### Kürzlich gelöscht
 
-Gelöschte Chats bleiben 30 Tage lang unter **Kürzlich gelöscht**, danach werden sie endgültig entfernt. Zum Öffnen klickst du oben in der Chatliste auf **Kürzlich gelöscht** (die Schachtel mit einem Pfeil). Auf dem Handy findest du es im Menü **⋯** neben **Neu**. Du kannst es auch über **Einstellungen → Daten → Backup & Wiederherstellung → Gelöschte Chats → „Kürzlich gelöscht“ öffnen** öffnen.
+Gelöschte Chats, Charaktere, Personas, Lorebooks und Presets bleiben 30 Tage lang unter **Kürzlich gelöscht** und werden danach endgültig entfernt. Zum Öffnen klick oben in der Chatliste auf **Kürzlich gelöscht** (den Papierkorb). Auf einem Handy liegt es im Menü **⋯** neben **Neu**. Auch die Suche (<kbd>Ctrl</kbd>+<kbd>K</kbd>) findet es. Du kannst es außerdem über **Einstellungen → Daten → Backup & Wiederherstellung → Kürzlich gelöscht → „Kürzlich gelöscht“ öffnen** aufrufen.
 
-- **Wiederherstellen** in einer Zeile bringt diesen Chat zurück in die Liste. **Jetzt löschen** entfernt diesen einen Chat endgültig.
-- **Papierkorb leeren** entfernt alle Chats darin endgültig. Das lässt sich nicht rückgängig machen.
+Das Menü **Anzeigen** bestimmt, was die Liste enthält: **Alles**, **Chats**, **Charaktere**, **Personas**, **Lorebooks** oder **Presets**. Die Spalte **Typ** nennt die Art jedes Elements.
+
+- **Wiederherstellen** in einer Zeile bringt das Element an seinen bisherigen Platz zurück. Ein wiederhergestellter Charakter, eine Persona, ein Lorebook oder ein Preset behält alle Verknüpfungen: die Chats, die es verwendet haben, Lorebook-Verknüpfungen, Avatar, Sprites und Galerie.
+- **Jetzt löschen** entfernt dieses eine Element samt seinen Bildern endgültig.
+- **Papierkorb leeren** entfernt alles, was die Liste zeigt, endgültig. Das lässt sich nicht rückgängig machen.
 
 ## Chat-Ordner
 
@@ -103,7 +118,7 @@ Klick auf **Tags** (die Tag-Schaltfläche neben dem Suchfeld). Wähl ein oder me
 
 ### Eine Nachricht in allen Chats finden
 
-Drück <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>F</kbd> (auf einem Mac <kbd>⌘</kbd>+<kbd>Shift</kbd>+<kbd>F</kbd>), oder such über die Suchschaltfläche in der oberen Leiste danach. Die Suche läuft über jeden Chat und kann nach Modus, Charakter, Absender und Datum filtern.
+Drück <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>F</kbd> (auf einem Mac <kbd>⌘</kbd>+<kbd>Shift</kbd>+<kbd>F</kbd>), oder such über die Schaltfläche **+** (Suche) in der oberen Leiste danach. Die Suche läuft über jeden Chat und kann nach Modus, Charakter, Absender und Datum filtern.
 
 ### Sortieren
 
@@ -143,4 +158,4 @@ Damit die App schnell bleibt, lädt sich die Chatliste nicht ständig neu:
 
 ## Recent chats auf dem Home-Bildschirm
 
-Die Startseite hat ein Widget **Letzte Chats** mit deinen neuesten Chats. Jeder zeigt seinen Namen, ein Modus-Abzeichen, wann er zuletzt gespielt wurde und den Anfang seiner letzten Nachricht. Klick auf einen Chat, um ihn zu öffnen. Gibt es keine Chats, steht dort **Hier erscheinen deine Chats**. Siehe [Widgets auf der Startseite](../home/welcome.md#home-widgets).
+Die Startseite hat ein Widget **Letzte Chats** mit deinen neuesten Chats. Jeder zeigt seinen Namen, ein Modus-Abzeichen, wann er zuletzt gespielt wurde und den Anfang seiner letzten Nachricht. Die Chats stehen in derselben Reihenfolge wie bei der Sortierung **Kürzlich** in der Seitenleiste: die neueste Nachricht zuerst. Eine neu generierte oder fortgesetzte Antwort zählt als neu. Klick auf einen Chat, um ihn zu öffnen. Gibt es keine Chats, steht dort **Hier erscheinen deine Chats**. Siehe [Widgets auf der Startseite](../home/welcome.md#home-widgets).

@@ -23,7 +23,7 @@ Die Noodle-Aktivität ist standardmäßig aus. Es wird nichts generiert, bis du 
 
 Noodle ist ein herunterladbares Agentenpaket. Installiere es einmal.
 
-1. Öffne **Library → Agents** (Bibliothek → Agenten) und geh zu **Available** (verfügbar).
+1. Öffne **Library → Agents** (Bibliothek → Agenten) und geh zum Tab **Alle**.
 2. Such **Noodle** und klick auf **Get** (Herunterladen).
 3. Starte Marinara Engine neu, wenn du dazu aufgefordert wirst, damit der Servercode des Pakets geladen werden kann. Schließ Marinara dazu und starte es wieder so, wie du es normalerweise startest. Siehe [Installation](../INSTALLATION.md).
 4. Öffne **Home** und klick neben **Professor** auf **Noodle**. Es öffnet sich in einem eigenen Tab.

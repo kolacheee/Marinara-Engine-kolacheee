@@ -124,7 +124,7 @@ Marinara는 이 기능을 켠 직후에 첫 백업을 만듭니다. 실행이 �
 **Import profile**은 **Download backup** `.zip`을 고르더라도 API 키와 웹훅 주소를 복원하지 않습니다. API 키는 서비스가 발급해 주는 비밀 코드입니다. 프로필 파일과 백업 안의 프로필에서는 이런 값이 비워져 있습니다. 그래서 새 컴퓨터에서 가져온 뒤에는 이 값들을 다시 입력해야 합니다.
 
 1. **Library → Connections**(라이브러리 → 연결)를 여세요.
-2. 사용하는 계정을 하나씩 열고 API 키를 입력한 다음 저장하세요. [AI 제공자에 연결하기](../connections/connecting-to-a-provider.md)를 참고하세요.
+2. 사용하는 연결을 하나씩 열고 API 키를 입력한 다음 저장하세요. [AI 제공자에 연결하기](../connections/connecting-to-a-provider.md)를 참고하세요.
 3. 웹훅 주소를 쓰는 사용자 지정 도구마다 그 주소를 다시 입력하세요.
 
 주소나 키가 들어 있는 일부 채팅 설정(Discord, DeepL, Intiface)도 비워진 채로 들어옵니다. 각 채팅의 **Chat settings**(채팅 설정)에서 다시 입력하세요.

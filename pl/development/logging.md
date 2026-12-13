@@ -53,6 +53,16 @@ const db = await startup.phase("storage.open", () => getDB());
 
 Fazy nie dodają `stage` do kontekstu logu. Uruchomione w nich usługi zachowują timery, które inaczej nosiłyby etap przez cały czas życia procesu.
 
+## Czas operacji przechowywania
+
+`db/file-backed-store.ts` zapisuje jeden wiersz przy każdym wczytaniu plików czatu do pamięci i przy każdym zapisie fragmentu (`logStorageStep`):
+
+- `event: "storage.load"` zawiera identyfikator czatu jako `key`, `elapsedMs`, `rows` (w tym wiersze omyłkowo zapisane w plikach innych czatów) i `bytes` (rozmiar na dysku znanych magazynowi plików fragmentów czatu; plik, którego rozmiaru nie da się odczytać, liczy się jako 0). Wczytywanie odczytuje i parsuje synchronicznie, więc wszystkie inne żądania na nie czekają. Od 500 ms zapisuje wpis na poziomie warn, widocznym przy domyślnym `LOG_LEVEL=warn`.
+- `event: "storage.save"` zawiera `table/key`, `elapsedMs` i `chars` (długość zserializowanego JSON). Przy włączonym `STORAGE_SKIP_UNCHANGED_WRITES` fragment, którego treść się nie zmieniła, nie jest zapisywany ponownie, ale jego wiersz nadal się pojawia. Zapis oddaje sterowanie między odcinkami przy włączonym `STORAGE_YIELDING_SERIALIZE`, co jest ustawieniem domyślnym, więc długi zapis to głównie upływ czasu rzeczywistego. Serializacja jednego bardzo dużego wiersza i łączenie gotowego tekstu nadal blokują inne żądania, na około 100 ms przy czacie z 16 000 wiadomości. Od 500 ms wpis ma poziom info.
+- Poniżej 500 ms oba wpisy mają poziom debug. Powyżej tej wartości każdy klucz zapisuje wpis najwyżej raz na minutę (`takeRateLimitedSlot`), liczoną tylko wtedy, gdy poziom pozwala wyświetlić wiersz.
+
+Użytkownik zgłaszający opóźnienia przy długich czatach może przesłać wiersze warn `storage.load` bez zmian. Dla zapisu poproś o `LOG_LEVEL=info`.
+
 ## Jeden wpis na błąd
 
 Błąd powinien dać dokładnie jeden wpis, zapisany przez kod decydujący, co dalej.

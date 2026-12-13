@@ -54,7 +54,7 @@ L’arrière-plan change désormais seul au fil des lieux de l’histoire. L’a
 - Les **arrière-plans de galerie** des personnages et du persona du chat, d’après les lieux indiqués (comme `dorm kitchen`) et leur description.
 - Les **Lieux épinglés** du chat, d’après le nom de l’image qu’ils épinglent.
 
-Une image de bibliothèque dont le nom n’est qu’une suite aléatoire de lettres et de chiffres (comme `70c60b32-6b8c-….jpg`) et qui n’a aucun tag est exclue : rien n’indique le lieu qu’elle montre. Ajoute un tag de lieu ou un nom clair pour la rendre sélectionnable. Si rien dans la liste ne montre le lieu de la scène, l’agent garde l’image actuelle plutôt que de deviner.
+Une image de bibliothèque dont le nom n’est qu’une suite aléatoire de lettres et de chiffres (comme `70c60b32-6b8c-….jpg`) et qui n’a aucun tag est exclue : rien n’indique le lieu qu’elle montre. Ajoute un tag de lieu ou un nom clair pour la rendre sélectionnable. Quand ton modèle **Embeddings** lit les images, comme le modèle intégré Nemotron-3.5-Embed-1B, jusqu'à 40 de ces images sont tout de même répertoriées, chacune avec les deux types de lieux auxquels elle ressemble le plus (par exemple "un château, une tour"). Une image est prise en compte à partir du tour qui suit sa lecture par Marinara, ce qui prend environ 10 à 15 secondes par image sur un processeur. Si rien dans la liste ne montre le lieu de la scène, l'agent garde l'image actuelle plutôt que de deviner.
 
 **Réglages du chat → Arrière-plan** explique le choix de l'image actuelle sous son aperçu. La ligne disparaît si tu choisis toi-même une image.
 

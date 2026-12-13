@@ -159,7 +159,7 @@ Das lite-Image ist ein kleinerer Download auf Basis von Wolfi, einem minimalen L
 | Lokale Spracheingabe mit Whisper | Keine Sprache-zu-Text-Umsetzung für Conversation-Anrufe. |
 | Stimmungserkennung für Avatare | 2D- und 3D-Avatare wählen Gesichter anhand einer Wortliste statt mit dem kleinen lokalen Emotionsmodell. |
 
-Alles andere funktioniert: Chat, Roleplay, Game Mode, Agenten, Lorebooks, Charaktere und entfernte KI-Dienste. Für KI-Funktionen musst du ein Konto bei einem externen Dienst hinzufügen. Siehe [Verbindung zu einem KI-Anbieter herstellen](../connections/connecting-to-a-provider.md).
+Alles andere funktioniert: Chat, Roleplay, Game Mode, Agenten, Lorebooks, Charaktere und entfernte KI-Dienste. Für KI-Funktionen musst du eine Verbindung zu einem externen Dienst hinzufügen. Siehe [Verbindung zu einem KI-Anbieter herstellen](../connections/connecting-to-a-provider.md).
 
 ```bash
 docker run -d --name marinara-lite \

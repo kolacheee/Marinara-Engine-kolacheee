@@ -321,9 +321,9 @@ In den Plan einer Phase kommen nur Aussagen, die sie nutzen kann: aktivierte Pre
 
 #### Anfragen und Zeit
 
-Bei einem gehosteten Decision-Konto kann ein Zug mehrere berechnete Anfragen verursachen. Aussagen lassen sich bündeln, doch Lorebook-Aktivierung, neu aktivierte Eintragsinhalte, rekursive Treffer und Agentenphasen können weitere Bündel brauchen. Ein lokales Chat-Modell verursacht statt Gebühren zusätzliche Rechenzeit und beantwortet `decision_choice:` mit einer Ja/Nein-Frage pro Option.
+Bei einer gehosteten Decision-Verbindung kann ein Zug mehrere berechnete Anfragen verursachen. Aussagen lassen sich bündeln, doch Lorebook-Aktivierung, neu aktivierte Eintragsinhalte, rekursive Treffer und Agentenphasen können weitere Bündel brauchen. Ein lokales Chat-Modell verursacht statt Gebühren zusätzliche Rechenzeit und beantwortet `decision_choice:` mit einer Ja/Nein-Frage pro Option.
 
-Jede Anfrage hat ein Zeitlimit: standardmäßig 1,5 Sekunden bei einem gehosteten Decision-Konto oder 4 Sekunden bei einem Konto für ein OpenAI-kompatibles Chat-Modell oder einem lokalen Modell. Siehe [Zeitlimits](../connections/decision-models.md#time-limits). Ein lokales Modell, das zuerst nachdenkt, hält sich vor der Antwort zurück, sofern du **Also gate agents that run before the reply** (auch Agenten vor der Antwort prüfen) nicht einschaltest.
+Jede Anfrage hat ein Zeitlimit: standardmäßig 1,5 Sekunden bei einer gehosteten Decision-Verbindung oder 4 Sekunden bei einer Verbindung für ein OpenAI-kompatibles Chat-Modell oder einem lokalen Modell. Siehe [Zeitlimits](../connections/decision-models.md#time-limits). Ein lokales Modell, das zuerst nachdenkt, hält sich vor der Antwort zurück, sofern du **Also gate agents that run before the reply** (auch Agenten vor der Antwort prüfen) nicht einschaltest.
 
 <a id="answer-reuse"></a>
 
@@ -350,7 +350,7 @@ Bei einem direkten Anthropic-Konto mit eingeschaltetem **Prompt-Caching aktivier
 Die wahrscheinlichsten Ursachen, in dieser Reihenfolge:
 
 1. Es ist kein Decision-Modell ausgewählt. Jede Decision-Bedingung ist falsch. Der Editor zeigt unter jedem Feld, das eine verwendet, eine Warnung.
-2. Das Decision-Modell antwortet nicht: ein falscher Key, kein Guthaben oder ein Anfragelimit bei einem gehosteten Konto, ein gestopptes oder zu langsames lokales Modell oder ein installiertes Entscheidungsmodell, das nicht gestartet ist.
+2. Das Decision-Modell antwortet nicht: ein falscher Key, kein Guthaben oder ein Anfragelimit bei einer gehosteten Verbindung, ein gestopptes oder zu langsames lokales Modell oder ein installiertes Entscheidungsmodell, das nicht gestartet ist.
 3. Es ist ein Modell, das zuerst nachdenkt und sich vor der Antwort zurückhält.
 4. Zu viele Aussagen in der Planungsphase, mehr als das Kontingent erlaubt.
 5. Es antwortet, aber unterhalb seiner Schwelle. Meist liegt das an der Formulierung.

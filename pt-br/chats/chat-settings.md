@@ -6,7 +6,7 @@
 
 Abra um chat e clique em **Configurações do chat** no canto superior direito. No celular, ou em um tablet na vertical, toque no ícone de controles deslizantes no canto superior direito. A forma de abrir as seções depende da tela:
 
-- **Computador ou tablet na horizontal**: Configurações do chat abre como um painel à direita, no lugar da barra lateral. Clique no título de uma seção para abri-la e clique de novo para recolhê-la. **Editar**, no topo, permite reordenar, ocultar ou destacar seções, escolher **Acoplado** ou **Flutuante** para o painel e escolher uma configuração de chat. Clique em **Concluir** quando terminar. **X** fecha o painel.
+- **Computador ou tablet na horizontal**: Configurações do chat abre como um painel à direita do chat, ao lado da barra lateral. Clique no título de uma seção para abri-la e clique de novo para recolhê-la. **Editar**, no topo, permite reordenar, ocultar ou destacar seções, escolher **Acoplado** ou **Flutuante** para o painel e escolher uma configuração de chat. Clique em **Concluir** quando terminar. **X** fecha o painel.
 - **Celular ou tablet na vertical**: abre um painel (de baixo para cima no celular; no tablet, um painel à direita que ocupa toda a altura e mantém o tamanho ao navegar entre páginas) com as linhas mais usadas (**Conexão**, **Preset de prompt**, **Persona**, **Lorebooks**), botões liga/desliga para **Agentes**, **Trackers** e **Traduzir**, e **Todas as configurações**. **Todas as configurações** lista todas as seções em grupos: **Modelo**, **Pessoas**, **Memória**, **Agentes e ferramentas**, **Aparência**, **Escrita** e **Este chat**. Toque em uma linha para abrir a seção como página própria e toque na seta de voltar para retornar.
 
 Configurações do chat não abre automaticamente quando você cria um chat. Depois da primeira resposta no seu primeiro chat, quando você para de digitar e tocar por alguns segundos, uma pequena dica aponta para **Configurações do chat**; clique em **Entendi**. Se você abrir Configurações do chat antes, a dica nunca aparece. O botão de ajuda **?** no chat abre uma sobreposição de ajuda que numera as partes do chat e explica os ícones abaixo das mensagens. Clique ou toque em qualquer lugar para fechá-la. **Ocultar o botão Ajuda permanentemente**, na parte de baixo da sobreposição, remove o botão de ajuda dos seus chats.
@@ -59,7 +59,7 @@ As seções que você vê dependem do modo do chat. A seção **Impersonate** é
 - **Variáveis do chat**: texto com nome que você reutiliza com `{{name}}`. Veja abaixo.
 - **Chats conectados**: liga um chat a outro. Veja [Chats conectados](connected-chats.md).
 - **Lorebooks**: anexa informações do mundo. Veja [Visão geral dos lorebooks](../lorebooks/overview.md).
-- **Chat Summary** (resumo do chat): revisa e cria resumos. Veja [Memory Recall e resumos do chat](../agents/memory.md#chat-summary-roleplay). (Onde os resumos se aplicam.)
+- **Resumos**: revisa e cria resumos. Veja [Memory Recall e resumos do chat](../agents/memory.md#summaries-in-roleplay). (Onde os resumos se aplicam.)
 - **Contexto ativo**: mostra os lorebooks e o contexto ativos neste chat. Veja [Orçamento de tokens e recursão](../lorebooks/token-budgets.md#seeing-skipped-entries-in-active-context).
 - **Agents** (agentes): ativa os ajudantes. Veja [Agentes: ajudantes de IA para os seus chats](../agents/agents-overview.md).
 - **Agent activity** (atividade dos agentes): mostra o que os agentes fizeram. Execute os trackers de novo, repita ou pare agentes e limpe os trackers. Veja [Agent activity](../roleplay/getting-started.md#agent-activity). (Roleplay, com agentes ou Advanced Memory ativados.)
@@ -82,9 +82,9 @@ A seção **Connection** escolhe o modelo que responde neste chat. Uma escolha m
 1. Abra **Configurações do chat** e a seção **Conexão**.
 2. Toque no campo **Model** (modelo). Ele mostra o modelo atual.
 3. Confira se ele diz que o chat segue o **Main** (principal). O Main é o modelo padrão que você define em **Connections** (Conexões).
-4. Escolha um modelo. O seletor é o mesmo do botão de modelo na caixa de mensagem. O modelo atual fica no topo, com os modelos recentes e os com estrela logo abaixo, agrupados por conta. Busque entre modelos e contas, ou use **Browse** (navegar) para abrir o catálogo de uma conta.
+4. Escolha um modelo. O seletor é o mesmo do botão de modelo na caixa de mensagem. O modelo atual fica no topo, com os modelos recentes e os com estrela logo abaixo, agrupados por conexão. Busque entre modelos e conexões, ou use **Browse** (navegar) para abrir o catálogo de uma conexão.
 
-**Igual ao Main** limpa a escolha própria do chat, então o chat muda quando você muda o Main. **Shuffle** escolhe um modelo diferente do seu conjunto a cada resposta. Veja [Shuffle](../connections/organizing-connections.md#shuffle). Se uma conta precisa de chave ou está desativada, o modelo dela leva à ação de reparo. Para adicionar uma conta, veja [Conectar a um provedor de IA](../connections/connecting-to-a-provider.md).
+**Igual ao Main** limpa a escolha própria do chat, então o chat muda quando você muda o Main. **Shuffle** escolhe um modelo diferente do seu conjunto a cada resposta. Veja [Shuffle](../connections/organizing-connections.md#shuffle). Se uma conexão precisa de chave ou está desativada, o modelo dela leva à ação de reparo. Para adicionar uma conexão, veja [Conectar a um provedor de IA](../connections/connecting-to-a-provider.md).
 
 ## Veja o que um chat usou
 
@@ -129,9 +129,9 @@ No computador, Configurações do chat começa **Acoplado** à direita. Para tor
 
 - Mover: arraste a barra de título. Ou dê foco à barra de título e use as setas, com <kbd>Shift</kbd> para passos maiores.
 - Redimensionar: arraste uma borda ou um canto. Ou dê foco à alça do canto inferior direito e use as setas.
-- Fixar: clique em **⋯** na barra de título e depois em **Fixar a janela**. Uma janela fixada continua aberta quando você clica em outro lugar e reabre depois de recarregar a página. Uma janela não fixada fecha quando você clica fora dela ou pressiona <kbd>Esc</kbd>, a não ser que você esteja digitando ou usando um menu aberto.
+- Fixar: clique em **⋯** na barra de título e depois em **Fixar a janela**. Uma janela fixada continua aberta quando você clica em outro lugar ou pressiona <kbd>Esc</kbd> e reabre depois de recarregar a página. Uma janela não fixada fecha quando você clica fora dela ou pressiona <kbd>Esc</kbd>, a não ser que você esteja digitando ou usando um menu aberto.
 - Travar: clique em **⋯** e depois em **Travar a janela**. A janela não pode ser movida nem redimensionada, e o botão dela fica no lugar. Você ainda pode abri-la.
-- Fechar: clique no **X**.
+- Fechar: clique no **X**. Quando acoplada, a janela também fecha ao pressionar <kbd>Esc</kbd> dentro dela (exceto enquanto você digita em um campo ou usa um menu aberto); clicar em outro lugar a mantém aberta.
 
 A barra de título da janela contém apenas **⋯** e **X**. Os outros botões, como **Redefinir visualização**, ficam em linhas do menu **⋯**, junto das opções de encaixe, **Fixar a janela** e **Travar a janela**.
 
@@ -141,7 +141,7 @@ As janelas ficam dentro da área do chat. Uma janela ou um botão pode ficar ao 
 
 Estes botões ficam na barra de título.
 
-- **Ajuda** (o **?**) mostra etiquetas que explicam os controles do chat. No celular, ele fecha as Configurações do chat primeiro. Para ocultá-lo, ative **Configurações → Geral → Confirmações e ajuda → Ocultar botão de ajuda do chat**.
+- **Ajuda** (o **?**) mostra etiquetas que explicam os controles do chat. No celular, ele fecha as Configurações do chat primeiro. Para ocultá-lo, desative **Configurações → Geral → Confirmações e ajuda → Mostrar o botão Ajuda nos chats**.
 - **Redefinir visualização** (a seta circular) pede confirmação e depois restaura o layout inicial deste chat: as seções destacadas voltam, e os tamanhos, as posições, as fixações e as travas das janelas são redefinidos.
 - **Favorite layout** (a estrela) salva esta disposição para novos chats. Veja [Escolher um layout para novos chats](#choosing-a-layout-for-new-chats).
 - **Painel de trackers** (o dado) liga ou desliga o painel em um chat de Roleplay que usa agentes ou Advanced Memory. Ele fica na barra de título tanto com Configurações do chat acoplado quanto flutuante. O botão liga/desliga **Painel de trackers** na visualização **Acesso rápido** (ao lado de **Agentes** e **Traduzir**) e a linha **Painel de trackers** em **Agentes → Controle dos trackers** são o mesmo botão, e buscar "tracker" em **Buscar uma configuração** ou **Ctrl+K** o encontra. No computador, o painel abre ao lado do chat (sobre a borda do chat em um iPad na horizontal). No celular ou tablet na vertical, a faixa da cena abaixo da barra superior o abre. Ele também muda a preferência do Painel de trackers em **Configurações → Roleplay → Painel de trackers**.

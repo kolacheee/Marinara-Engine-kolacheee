@@ -25,7 +25,7 @@ Un archivo **JSONL** del chat completo también conserva la memoria del chat: lo
 2. Abre **Ajustes del chat** y despliega **Ramas de chat**, debajo de **Nombre del chat**. Los botones de exportación están en esta sección aunque el chat solo tenga una rama.
 3. Selecciona **Exportar** y luego elige **JSONL**, **Texto sin formato**, **Markdown** o **Historia**.
 
-También puedes abrir el menú **⋯** de un chat en la lista de chats y elegir **Exportar…**.
+También puedes abrir el menú **⋯** de un chat en la lista de chats y elegir **Exportar** y luego un formato.
 
 Tu navegador descarga el archivo. Contiene la rama que estás viendo, con sus mensajes.
 
@@ -56,7 +56,7 @@ Tu navegador descarga un archivo `.zip` con una transcripción JSONL por chat. L
 Esto crea un chat nuevo a partir de un archivo `.jsonl` guardado por Marinara o exportado desde SillyTavern.
 
 1. En la barra lateral **Chats**, haz clic en la pestaña del modo que quieras. El chat importado usa el modo de la pestaña que tienes abierta, no el modo del archivo.
-2. Haz clic en el botón **Import** (Importar; la flecha de descarga) junto a **New** (Nuevo). Su etiqueta es **Import SillyTavern or Marinara chat JSONL**. Se abre el selector de archivos, y la franja **Importar chat** se abre en la parte superior de la lista de chats con las opciones de importación. Se desplaza junto con tus chats, por lo que la búsqueda, las etiquetas y el orden permanecen en la parte superior. Haz clic en su **X** para cerrarla.
+2. Haz clic en el botón **Import** (Importar; la flecha de descarga) junto a **New** (Nuevo). Su etiqueta es **Import SillyTavern or Marinara chat JSONL**. La franja **Importar chat** se abre en la parte superior de la lista de chats con las opciones de importación. Se desplaza junto con tus chats, por lo que la búsqueda, las etiquetas y el orden permanecen en la parte superior. Haz clic en su **X** para cerrarla.
 3. Deja marcadas **Tag imported** (Etiquetar como importado) y **Tag source** (Etiquetar el origen) para etiquetar el chat con **Imported** y **ST** (o **Marinara** si es un chat exportado por Marinara), o desmárcalas.
 4. Suelta tu archivo `.jsonl` en la franja, o haz clic en **Browse…** (Examinar…) y elígelo.
 

@@ -21,7 +21,7 @@ Die Liste **Provider** (Anbieter) bietet vier Optionen.
 | **Google Translate** | Nichts | Der Standard. Kostenlos, ohne Key. Bis zu 5.000 Zeichen pro Anfrage. |
 | **DeepL API** | Ein DeepL-API-Key | Bessere Qualität. Kostenlose und kostenpflichtige Keys funktionieren beide. |
 | **DeepLX (self-hosted)** | Eine DeepLX-Server-URL | Für einen DeepLX-Server, den du selbst betreibst. |
-| **AI (via connection)** | Ein KI-Konto | Übersetzt mit einem deiner KI-Modelle. |
+| **AI (via connection)** | Eine KI-Verbindung | Übersetzt mit einem deiner KI-Modelle. |
 
 Google Translate funktioniert ohne Einrichtung. Wähl einen anderen Anbieter nur, wenn du brauchst, was er bietet.
 
@@ -40,7 +40,7 @@ Falls es nicht geklappt hat: Ein falsches Kürzel oder ein falscher Name führt 
 
 ### DeepL API
 
-Wähl **DeepL API** und füg den Key aus deinem DeepL-Konto in **DeepL-API-Key** ein. Ein Key, der auf `:fx` endet, gehört zum kostenlosen Tarif, und Marinara schickt ihn an den Gratis-Dienst von DeepL. Jeder andere Key gilt als kostenpflichtig.
+Wähl **DeepL API** und füg den Key aus deiner DeepL-Verbindung in **DeepL-API-Key** ein. Ein Key, der auf `:fx` endet, gehört zum kostenlosen Tarif, und Marinara schickt ihn an den Gratis-Dienst von DeepL. Jeder andere Key gilt als kostenpflichtig.
 
 ```text
 xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx:fx
@@ -62,7 +62,7 @@ Ein DeepLX-Server unter einer öffentlichen Internetadresse braucht diese Einste
 
 Wähl **AI (via connection)**, um eines deiner KI-Modelle zu nutzen. Dann erscheinen drei Felder.
 
-- **Connection** (Verbindung): welches KI-Konto übersetzt. Das Feld ist Pflicht. Bleibt es leer, schlägt die Übersetzung mit „Connection ID is required for AI translation“ fehl. Siehe [Verbindung zu einem KI-Anbieter herstellen](../connections/connecting-to-a-provider.md).
+- **Connection** (Verbindung): welche KI-Verbindung übersetzt. Das Feld ist Pflicht. Bleibt es leer, schlägt die Übersetzung mit „Connection ID is required for AI translation“ fehl. Siehe [Verbindung zu einem KI-Anbieter herstellen](../connections/connecting-to-a-provider.md).
 - **Prompt für ausgehende Nachrichten** und **Prompt für eingehende Antworten**: die Anweisungen, die die KI bekommt, wenn sie deine Nachrichten und ihre eigenen Antworten übersetzt. Beide beginnen mit einem eingebauten Standard, den du für diesen Chat bearbeiten kannst. `{{targetLanguage}}` wird zu **Sprache des Modells** oder **Meine Sprache**. Hast du einen Prompt geändert, setzt **Wiederherstellen** ihn zurück. Der Standard-Prompt lautet:
 
 ```text

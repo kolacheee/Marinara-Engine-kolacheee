@@ -55,6 +55,23 @@ Jede Datei muss JPG, PNG, GIF, WebP oder AVIF sein und darf bis zu 20 MB groß s
 
 Klick auf den Stern an einem Bild, um es deinen Favoriten hinzuzufügen. Am Standard-Hintergrund ändert das nichts.
 
+### Bilder anhand ihres Inhalts finden
+
+Wenn dein Modell für **Embeddings** Bilder lesen kann, etwa das integrierte Nemotron-3.5-Embed-1B (siehe [Integriertes Embedding-Modell](../connections/providers-reference.md#built-in-embedding-model)), findet **Bibliothek → Assets → Hintergründe** Bilder anhand dessen, was sie zeigen, nicht nur anhand von Namen und Tags.
+
+- Gib ein paar Wörter ein, etwa `rainy rooftop`. Nach den Bildern mit passenden Namen oder Tags listet eine Zeile **Pictures that look like "rainy rooftop"** die Bilder auf, die das Gesuchte zeigen, auch wenn sie `IMG_2041.png` heißen. Deine Filter für Quelle, Ordner, Tags und Favoriten gelten weiterhin.
+- Um Kopien und ähnliche Bilder zu finden, öffne das Menü **⋯** eines Bildes und wähle **Find similar**. Das Bild erscheint zuerst, danach die ähnlichsten Bilder. Ein Bild, das höchstwahrscheinlich dasselbe ist, ist mit **Same picture?** markiert. Klick oben auf **Hintergründe**, um zurückzukehren.
+
+Marinara liest jedes Bild einmal im Hintergrund, sobald du die Seite öffnest. Auf einem Prozessor dauert das etwa 10 bis 15 Sekunden pro Bild. Eine große Bibliothek braucht beim ersten Mal also etwas Zeit. Mit einem Embeddings-Modell, das keine Bilder liest, erscheint nichts davon.
+
+Die Zeile **Find by picture** unter der Werkzeugleiste zeigt, wie viele Bilder gelesen wurden, und lässt dich festlegen, wann sie gelesen werden:
+
+- **Read new pictures automatically** (Standard) liest jedes noch nicht gelesene Bild, sobald etwas darauf angewiesen ist. **Read pictures only when I ask** liest nichts von selbst.
+- **Read all now** liest alle noch nicht gelesenen Bilder. Um nur einige zu lesen, öffne das Menü **⋯** eines Ordners und wähle **Read pictures in this folder**, oder öffne das Menü **⋯** eines Bildes und wähle **Read this picture now**.
+- **Pause** hält nach dem gerade gelesenen Bild an. Weitere Bilder werden erst gelesen, wenn du **Read all now** wählst oder einen Ordner oder ein Bild lesen lässt.
+
+Während Bilder gelesen werden, zeigt die obere Leiste **Working**. Klick darauf, um zu sehen, was gerade läuft und mit welchem Modell. Dieselbe Liste zeigt andere Arbeiten, die die Engine selbstständig ausführt; siehe [Orientierung in der Oberfläche](../home/welcome.md#finding-your-way-around). Wenn nichts läuft, verschwindet sie.
+
 ### Hintergründe in Ordnern sortieren
 
 Ordner sortieren die Bibliothek, ohne die Bilddateien zu verschieben oder auszublenden.
@@ -90,7 +107,7 @@ Gib Bildern Tags für die dargestellten Orte, etwa `guest bedroom` oder `harbor 
 
 ### Einen Hintergrund herunterladen
 
-Klick an einem beliebigen Bild auf das Download-Symbol (**Download background**, Hintergrund herunterladen), auch bei mitgelieferten Bildern. Auf iPhone oder iPad öffnet sich das Teilen-Menü. Öffnet es sich nicht, tippe in der eingeblendeten Meldung auf **Save file** (Datei speichern).
+Klick an einem beliebigen Bild auf das Download-Symbol (**Download background**, Hintergrund herunterladen), auch bei mitgelieferten Bildern. Unter **Bibliothek → Assets** findest du dafür **Exportieren** im Menü **⋯** des Bildes. Auf iPhone oder iPad öffnet sich das Teilen-Menü. Öffnet es sich nicht, tippe in der eingeblendeten Meldung auf **Save file** (Datei speichern).
 
 ### Einen Hintergrund löschen
 

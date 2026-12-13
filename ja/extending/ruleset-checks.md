@@ -359,6 +359,8 @@ Genesysは特徴値とスキルランクからプールを組み、対立する�
 
 記録は`outcome="Critical success"`で結果帯を示し、ダイスカードは単なる成否の語の代わりにそれを表示します。GMは結果帯とその`text`を教わり、結果帯に沿って描写するよう指示されます。結果帯を宣言するパッケージ形式のルールセットにはCapability API 1.135が必要です。
 
+戦闘の攻撃やセーヴにも、`combat.attackRoll.outcomes: "resolution"`とセーヴの`onSuccess: "basic"`を指定して同じ結果帯を使えます。[4段階の成功](ruleset-combat.md#four-degrees-of-success)を参照してください。
+
 ## 独自の方法で振る判定
 
 ほとんどの判定はある方法で、いくつかは別の方法で振るゲームがあります。オールドスクールのゲームでは能力値以下をd20で振りますが、盗賊の技能はd100、Open Doorsはd6で振ります。`resolution.overrides`はそれらの判定と、代わりに使う判定のキーを指定します。Capability API 1.140です。

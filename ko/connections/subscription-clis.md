@@ -8,7 +8,7 @@
 - **OpenAI (ChatGPT)**: ChatGPT 계정. 사용량 한도는 요금제에 따라 다릅니다.
 - **Grok CLI (Subscription)**: SuperGrok 또는 X Premium+.
 
-## 구독 계정 추가하기
+## 구독 연결 추가하기
 
 시작하기 전에 알아 둘 점이 있습니다. CLI는 Marinara 서버를 실행하는 컴퓨터에 설치되어 있고 로그인되어 있어야 합니다. Marinara 화면을 보는 휴대전화나 브라우저가 아닙니다. Marinara가 다른 컴퓨터나 Docker에서 실행된다면 1단계와 2단계를 그곳에서 하세요. `npm` 명령에는 Node.js가 필요하며, 소스에서 Marinara를 설치했다면 이미 있습니다. [설치](../INSTALLATION.md)를 참고하세요.
 
@@ -83,13 +83,13 @@ Marinara는 CLI가 코딩 작업을 위해 홈 폴더에서 불러올 내용도 
 
 ## 요금제 사용량
 
-Claude (Subscription)과 OpenAI (ChatGPT) 계정은 요금제 한도를 얼마나 썼는지 보여 줄 수 있습니다.
+Claude (Subscription)과 OpenAI (ChatGPT) 연결은 요금제 한도를 얼마나 썼는지 보여 줄 수 있습니다.
 
-1. 계정 행의 **⋯**을 클릭하고 **Edit account**(계정 편집)를 고른 다음 **Usage and balance**(사용량 및 잔액)를 여세요.
+1. 연결 행의 **⋯**을 클릭하고 **Edit connection**(연결 편집)를 고른 다음 **Usage and balance**(사용량 및 잔액)를 여세요.
 2. 외부 조회가 꺼져 있으면 **Turn on**(켜기)을 클릭하세요.
 3. **Show the usage meter on the card**(카드에 사용량 미터 표시)를 켠 다음 저장하세요.
 
-한도 기간마다 사용한 비율과 초기화 시점을 보여 주는 막대가 표시됩니다. 예를 들면 `58% · resets in 2h`입니다. 이 계정이 활성 상태인 동안에는 같은 막대가 채팅의 연결 선택기와 채팅의 **Connection**(연결) 설정에도 나타납니다. **Shuffle**(셔플)에는 나타나지 않습니다.
+한도 기간마다 사용한 비율과 초기화 시점을 보여 주는 막대가 표시됩니다. 예를 들면 `58% · resets in 2h`입니다. 이 연결이 활성 상태인 동안에는 같은 막대가 채팅의 연결 선택기와 채팅의 **Connection**(연결) 설정에도 나타납니다. **Shuffle**(셔플)에는 나타나지 않습니다.
 
 - 막대는 Marinara뿐 아니라 요금제의 모든 사용량을 셉니다. Claude라면 Claude Code와 claude.ai가 포함됩니다. ChatGPT라면 Codex CLI 같은 모든 Codex 사용량이 포함됩니다. chatgpt.com의 채팅에는 별도의 한도가 있으며 포함되지 않습니다.
 - 서비스는 기간마다 비율만 보고하며 토큰 수는 보고하지 않습니다.
@@ -100,7 +100,7 @@ Claude (Subscription)과 OpenAI (ChatGPT) 계정은 요금제 한도를 얼마�
 ## 이 서비스의 제약
 
 - 유료 요금제(또는 조건을 충족하는 ChatGPT 요금제)와 Marinara 컴퓨터에 로그인된 CLI가 필요합니다.
-- 세 서비스 모두 임베딩을 제공하지 않습니다. 로어북 시맨틱 검색과 기억 회상에는 임베딩용 계정이 따로 필요합니다.
+- 세 서비스 모두 임베딩을 제공하지 않습니다. 로어북 시맨틱 검색과 기억 회상에는 임베딩용 연결이 따로 필요합니다.
 - **Send test message**(테스트 메시지 전송)는 먼저 모델을 골라야 쓸 수 있습니다. Grok CLI는 예외입니다.
 
 ## 관련 가이드

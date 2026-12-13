@@ -15,7 +15,7 @@ Wszystkie jej ustawienia są w **Ustawienia → Ogólne → Professor Mari** alb
 
 ## Tworzenie postaci z Mari
 
-Zanim zaczniesz: dodaj konto do generowania tekstu. Zobacz [Łączenie z dostawcą AI](../connections/connecting-to-a-provider.md) i [Wybór konta dla asystentki](#pick-an-account-for-her).
+Zanim zaczniesz: dodaj połączenie do generowania tekstu. Zobacz [Łączenie z dostawcą AI](../connections/connecting-to-a-provider.md) i [Wybór połączenia dla asystentki](#pick-a-connection-for-her).
 
 1. Otwórz jej okno (zobacz wyżej).
 2. Jeśli czat ma już wiadomości, najpierw kliknij **New chat** (nowy czat). Bieżący czat zostanie zapisany w **Chats** (czaty).
@@ -25,7 +25,7 @@ Zanim zaczniesz: dodaj konto do generowania tekstu. Zobacz [Łączenie z dostawc
 6. Kiedy asystentka skończy, kliknij **Open** (otwarcie) na wyniku, żeby zobaczyć nową postać.
 7. Jeśli zmiana ci się nie podoba, kliknij **Undo** (cofnięcie) na jej karcie zmiany.
 
-Jeśli to nie zadziałało: gdy nie dodano żadnego konta, po naciśnięciu przycisku wysyłania otwiera się lista **Connections** (Połączenia). Wybierz albo dodaj tam konto.
+Jeśli to nie zadziałało: gdy nie dodano żadnego połączenia, po naciśnięciu przycisku wysyłania otwiera się lista **Connections** (Połączenia). Wybierz albo dodaj tam połączenie.
 
 ## Co potrafi
 
@@ -37,7 +37,7 @@ Zanim coś edytuje, najpierw to czyta, a gdy prośba jest niejasna, dopytuje.
 - Utworzenie lub edycja motywu, agenta, presetu promptu albo szkicu rozszerzenia Personal Extension. Szkic pozostaje wyłączony, dopóki nie przeczytasz jego kodu i nie zatwierdzisz go w **Biblioteka → Rozszerzenia**.
 - Edycja jednej sekcji presetu na miejscu, bez podmieniania całego presetu.
 - Porównanie agentów do pobrania i podpowiedź, które pasują do twojego celu. W trybie Workspace asystentka może przeczytać przegląd agenta i pobrać jego poradniki tematyczne, jeśli są dostępne. Zapytaj o konkretne zadanie, na przykład konfigurację awatara. Do instalacji kieruje cię do **Biblioteka → Agenci**. Zobacz [Agenci do pobrania: przegląd pakietów](../agents/built-in-agents.md).
-- Tworzenie lub przypisywanie obrazów, takich jak awatary, sprite'y, tła i obrazy motywu, oraz kadrowanie, przycinanie, zmienianie ich rozmiaru i usuwanie z nich jednolitego tła. Najpierw potrzebne jest konto do generowania obrazów. Asystentka sama go nie utworzy. O grafice motywu przeczytasz w sekcji [Poproś Professor Mari o stworzenie grafiki](../appearance/theme-author-guide.md#ask-professor-mari-to-make-the-art). Kliknij stworzony przez nią obraz, żeby otworzyć go w pełnym rozmiarze, przeczytać użyty prompt, pobrać go albo zmienić prompt i wygenerować obraz ponownie. Nowy obraz zastępuje poprzedni w jej odpowiedzi.
+- Tworzenie lub przypisywanie obrazów, takich jak awatary, sprite'y, tła i obrazy motywu, oraz kadrowanie, przycinanie, zmienianie ich rozmiaru i usuwanie z nich jednolitego tła. Najpierw potrzebne jest połączenie do generowania obrazów. Asystentka sama go nie utworzy. O grafice motywu przeczytasz w sekcji [Poproś Professor Mari o stworzenie grafiki](../appearance/theme-author-guide.md#ask-professor-mari-to-make-the-art). Kliknij stworzony przez nią obraz, żeby otworzyć go w pełnym rozmiarze, przeczytać użyty prompt, pobrać go albo zmienić prompt i wygenerować obraz ponownie. Nowy obraz zastępuje poprzedni w jej odpowiedzi.
 - Wyszukiwanie publicznych stron wiki Fandom, gdy zbierasz informacje o postaci albo świecie.
 
 ### Zacznij od kafelka
@@ -57,15 +57,15 @@ Te miejsca otwierają asystentkę ze szkicem do edycji i małym kafelkiem **Cont
 
 Asystentka nie dostaje całego elementu tylko dlatego, że masz otwarty jego edytor.
 
-## Wybór konta dla asystentki
+## Wybór połączenia dla asystentki
 
-Zanim zaczniesz: dodaj konto do generowania tekstu. Zobacz [Łączenie z dostawcą AI](../connections/connecting-to-a-provider.md).
+Zanim zaczniesz: dodaj połączenie do generowania tekstu. Zobacz [Łączenie z dostawcą AI](../connections/connecting-to-a-provider.md).
 
-1. Kliknij przycisk połączenia obok spinacza. Pokazuje on nazwę jej konta albo **Select connection** (wybór połączenia), gdy żadne nie jest wybrane.
-2. Wybierz konto do generowania tekstu z listy **Connections**. Jeśli masz pobrany **Sidecar**, czyli model wbudowany, pojawia się on tu również, ale jest za mały, żeby dobrze sprawdzać się w jej zadaniach.
-3. Kliknij model na liście, żeby go użyć. Model zapisuje się w koncie, więc twoje inne czaty na tym koncie też się na niego przełączają. **Sidecar** nie ma listy modeli.
+1. Kliknij przycisk połączenia obok spinacza. Pokazuje on nazwę jej połączenia albo **Select connection** (wybór połączenia), gdy żadne nie jest wybrane.
+2. Wybierz połączenie do generowania tekstu z listy **Connections**. Jeśli masz pobrany **Sidecar**, czyli model wbudowany, pojawia się on tu również, ale jest za mały, żeby dobrze sprawdzać się w jej zadaniach.
+3. Kliknij model na liście, żeby go użyć. Model zapisuje się w połączeniu, więc twoje inne czaty na tym połączeniu też się na niego przełączają. **Sidecar** nie ma listy modeli.
 
-Na telefonie dotknij konta, żeby go użyć, albo dotknij strzałki na końcu jego wiersza, żeby najpierw zobaczyć jego modele. Gdy nie ma jeszcze żadnych kont, lista pokazuje **Add a connection** (dodanie połączenia).
+Na telefonie dotknij połączenia, żeby go użyć, albo dotknij strzałki na końcu jego wiersza, żeby najpierw zobaczyć jego modele. Gdy nie ma jeszcze żadnych połączeń, lista pokazuje **Add a connection** (dodanie połączenia).
 
 ## Sprawdzanie jej zmian
 
@@ -88,9 +88,9 @@ Wstrzymana zmiana czeka, zamiast zostać zapisana. Pokazuje **Apply** (zastosowa
 
 Kiedy asystentka tworzy albo aktualizuje postać, personę, lorebook lub preset, wynik może pokazywać przycisk **Open**, który otwiera ten element. Zaktualizowany wynik może też pokazywać **Review** (przejrzyj), dopóki czeka przegląd.
 
-## Menu spinacza
+## Menu plusa
 
-Kliknij przycisk spinacza, opisany jako **Attach** (dołączanie). Menu ma trzy sekcje.
+Kliknij przycisk plusa, opisany jako **Attach and more** (dołącz i więcej). Menu ma trzy sekcje.
 
 | Sekcja | Pozycje |
 | --- | --- |
@@ -138,7 +138,7 @@ Wpisz `/` na początku wiersza albo po spacji, żeby wyświetlić jej komendy. D
 | `/memories` | Otwiera panel **Memories** |
 | `/context` | Pokazuje, co jest dołączone do tego czatu |
 | `/attach` | Pozwala wybrać pliki lub zdjęcia do wysłania |
-| `/model` | Pozwala wybrać konto, którego używa asystentka |
+| `/model` | Pozwala wybrać połączenie, którego używa asystentka |
 | `/permissions` | Pozwala wybrać, co asystentka może zmieniać |
 | `/approvals` | Otwiera zmiany czekające na ciebie (tylko gdy jakaś czeka) |
 
@@ -184,7 +184,7 @@ Szybkie odpowiedzi są wyłączone, dopóki nie włączysz przełącznika **Quic
 
 - Odpowiedź ma do trzech zdań opartych na dokumentacji aplikacji Marinara Engine, wymienia strony, z których korzysta, i niczego nie zmienia. To samo pytanie przez pięć minut korzysta z zapisanej kopii.
 - Pod nią są przyciski **Copy** (kopiowanie), **Answer again** (ponowna odpowiedź) i **Continue with Prof. Mari** (kontynuacja z Professor Mari). Ostatni otwiera jej okno w nowym czacie nazwanym od twojego pytania.
-- **Wait after typing** (czas oczekiwania po wpisaniu) określa, jak długo wyszukiwarka Search czeka. **Answer with** (źródło odpowiedzi) wybiera, kto odpowiada: pobrany model, **Same as Prof. Mari** (to samo co Professor Mari) albo inne konto. Każda odpowiedź to jedno krótkie żądanie, więc płatne konto może generować koszty.
+- **Wait after typing** (czas oczekiwania po wpisaniu) określa, jak długo wyszukiwarka Search czeka. **Answer with** (źródło odpowiedzi) wybiera, kto odpowiada: pobrany model, **Same as Prof. Mari** (to samo co Professor Mari) albo inne połączenie. Każda odpowiedź to jedno krótkie żądanie, więc płatne konto może generować koszty.
 - Jeśli odpowiedź się nie uda, karta podaje przyczynę. **Choose a model** (wybór modelu) pojawia się tylko wtedy, gdy brakuje klucza albo modelu. Własny komunikat usługi znajduje się pod **Details** (szczegóły).
 
 ## Informacje: ustawienia, umiejętności i wspomnienia
@@ -221,11 +221,11 @@ Wspomnienie to stała preferencja, którą asystentka zapamiętuje, na przykład
 
 Otwórz **Context** w jej nagłówku, żeby zobaczyć, co trafi do następnej wiadomości, co zostaje w tym czacie i jak asystentka działa: jaki ma model, jaki budżet kontekstu i czy jej powłoka działa w piaskownicy. Nagłówek pokazuje też oczekujące zatwierdzenia, dokumenty Skill i wspomnienia. **Context** nie daje dodatkowego dostępu.
 
-Kiedy prośba się nie uda, czat zachowuje przyczynę i pokazuje **Retry** (ponów), jeśli prośbę da się wysłać ponownie. Najpierw usuń wskazany problem z kontem, piaskownicą albo dostępem. Jeśli twoje pytanie nie zostało zapisane, wraca do pola wiadomości razem z plikami. **Retry** i **Retry with another model** (ponów z innym modelem) wysyłają wtedy to, co jest w polu.
+Kiedy prośba się nie uda, czat zachowuje przyczynę i pokazuje **Retry** (ponów), jeśli prośbę da się wysłać ponownie. Najpierw usuń wskazany problem z połączeniem, piaskownicą albo dostępem. Jeśli twoje pytanie nie zostało zapisane, wraca do pola wiadomości razem z plikami. **Retry** i **Retry with another model** (ponów z innym modelem) wysyłają wtedy to, co jest w polu.
 
 ## Czytanie FAQ
 
-Otwórz **Zobacz wszystkie** w widgecie **Do wypróbowania** na ekranie głównym i kliknij **Przeczytaj FAQ** (albo skrót **FAQ** w klasycznym układzie), żeby otworzyć **FAQ Professor Mari**. To stała, spisana lista, a nie czat z AI, więc nie zna twojej konfiguracji. Wpisz coś w polu **Search FAQ** (szukaj w FAQ), żeby przefiltrować pytania. Każde pytanie ma tag kategorii, na przykład **Setup**, **Connections** albo **Game Mode**. Dotknij pytania, żeby przeczytać odpowiedź.
+Otwórz **Zobacz wszystkie** w widgecie **Wypróbuj teraz** na ekranie głównym i kliknij **Przeczytaj FAQ** (albo skrót **FAQ** w klasycznym układzie), żeby otworzyć **FAQ Professor Mari**. To stała, spisana lista, a nie czat z AI, więc nie zna twojej konfiguracji. Wpisz coś w polu **Search FAQ** (szukaj w FAQ), żeby przefiltrować pytania. Każde pytanie ma tag kategorii, na przykład **Setup**, **Connections** albo **Game Mode**. Dotknij pytania, żeby przeczytać odpowiedź.
 
 ## Ograniczenia i bezpieczeństwo
 
@@ -238,12 +238,12 @@ Otwórz **Zobacz wszystkie** w widgecie **Do wypróbowania** na ekranie główny
 
 | Objaw | Rozwiązanie |
 | --- | --- |
-| Brak odpowiedzi | Sprawdź konto pokazane w **Context** albo wybierz je przyciskiem połączenia. Jeśli nie masz żadnego, dodaj je w **Connections**. |
-| Po naciśnięciu przycisku wysyłania otwiera się lista **Connections** | Nie wybrano konta. Wybierz je albo kliknij **Add a connection**. |
+| Brak odpowiedzi | Sprawdź połączenie pokazane w **Context** albo wybierz je przyciskiem połączenia. Jeśli nie masz żadnego, dodaj je w **Connections**. |
+| Po naciśnięciu przycisku wysyłania otwiera się lista **Connections** | Nie wybrano połączenia. Wybierz je albo kliknij **Add a connection**. |
 | Przekazanie zawiera niewłaściwy element | Usuń element kontekstu, przełącz się na właściwy czat z Professor Mari i otwórz przekazanie ponownie z miejsca, w którym zaczęła się praca. |
 | Wynik nie pojawia się w edytorze | Kliknij **Open** na karcie wyniku. Lista elementów mogła być nieaktualna. |
 | Prośba się nie udaje | Przeczytaj opis błędu, usuń wskazany problem, a potem kliknij **Retry**. |
-| Asystentka nie odczytuje obrazu | Przełącz się na konto, którego model obsługuje obrazy na wejściu. |
+| Asystentka nie odczytuje obrazu | Przełącz się na połączenie, którego model obsługuje obrazy na wejściu. |
 | Wyszukiwanie w Fandom nie działa | Wymaga połączenia z internetem. |
 | Działania blokuje błąd uprawnień | Łączysz się z aplikacją Marinara Engine przez sieć. Najpierw skonfiguruj dostęp zdalny. |
 
@@ -257,7 +257,7 @@ W ustawieniu **Runtime** (środowisko uruchomieniowe) możesz wybrać **Pi (expe
 
 **Read the handbook before the first write** (przeczytanie podręcznika przed pierwszym zapisem), również w sekcji **Runtime**, jest domyślnie włączone. Jej pierwsza zmiana w obszarze z wbudowaną umiejętnością jest odrzucana, dopóki asystentka nie przeczyta tej umiejętności. Pomaga to mniejszym modelom. Tylko ty możesz to wyłączyć.
 
-Opcja **Pozycja kontekstu tury**, poniżej **Runtime**, określa, gdzie asystentka czyta kontekst każdej tury: aktualny czas, dołączone czaty, odnośniki @ i swoje notatki z wcześniejszych tur. Domyślne ustawienie **Nad ostatnimi 2 wiadomościami** umieszcza go nad jej ostatnią odpowiedzią i twoją wiadomością, więc twoja prośba trafia za nim i asystentka rzadziej kontynuuje pokazaną jej historię. Ustawienie **Na końcu, po twojej wiadomości** sprawia, że czyta go na końcu. Każdy krok wstecz oznacza, że nieco mniej czatu jest ponownie wykorzystywane z pamięci podręcznej promptów dostawcy. Jej instrukcje zawsze są na początku i nie zmieniają miejsca.
+Opcja **Context placement in Mari's prompt** (pozycja kontekstu w prompcie Mari), poniżej **Runtime**, określa, gdzie asystentka wstawia aktualny czas, dołączone czaty, odnośniki @ i swoje notatki z wcześniejszych tur. Domyślne ustawienie **Nad ostatnimi 2 wiadomościami** umieszcza go nad jej ostatnią odpowiedzią i twoją wiadomością, więc twoja prośba trafia za nim i asystentka rzadziej kontynuuje pokazaną jej historię. Ustawienie **Na końcu, po twojej wiadomości** sprawia, że czyta go na końcu. Każdy krok wstecz oznacza, że nieco mniej czatu jest ponownie wykorzystywane z pamięci podręcznej promptów dostawcy. Jej instrukcje zawsze są na początku i nie zmieniają miejsca.
 
 ### Do czego ma dostęp na twoim komputerze
 

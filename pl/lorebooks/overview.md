@@ -15,12 +15,11 @@ Dopasowanie po słowach kluczowych działa z każdym modelem i nie wymaga konfig
 ## Tworzenie lorebooka i dodawanie wpisu
 
 1. Otwórz **Biblioteka**, a potem **Księgi wiedzy**. Na komputerze Biblioteka jest paskiem bocznym po prawej; na telefonie lub tablecie w pionie jest pełną stroną otwieraną przyciskiem **Biblioteka** w prawym górnym rogu.
-2. Kliknij **Nowy lorebook** u góry. Otwiera się okno **Utwórz lorebook**.
+2. Kliknij **Nowy lorebook** u góry. Nowy, niezapisany lorebook otwiera się jako strona.
 3. Wpisz nazwę w polu **Name** (nazwa). To pole jest wymagane.
 4. Jeśli chcesz, dodaj opis w polu **Description** (opis).
 5. Wybierz kategorię w polu **Category** (kategoria). Domyślnie jest to **Other**. Jeśli zamierzasz podpiąć ten lorebook do postaci, wybierz **Character**, bo lista wyboru w postaci pokazuje tylko tę kategorię.
-6. Kliknij **Utwórz lorebook**. Nowy lorebook pojawia się na liście.
-7. Kliknij wiersz lorebooka. Lorebook otwiera się jako strona z listą wpisów po lewej. Nie ma zakładek: **Ustawienia lorebooka** u góry zawierają ustawienia całego lorebooka.
+6. Kliknij **Zapisz** u góry. Wcześniej nic nie jest zapisywane. Lorebook zostaje zapisany i otwiera się jako strona z listą wpisów po lewej. Nie ma zakładek: **Ustawienia lorebooka** u góry zawierają ustawienia całego lorebooka.
 8. Kliknij **Nowy wpis** nad listą wpisów. Nowy wpis o nazwie **Nowy wpis** otwiera się w edytorze wpisu. Na komputerze zajmuje prawą stronę; na telefonie lub tablecie w pionie otwiera się na całą stronę.
 9. Wpisz nazwę w polu **Nazwa**, na przykład `Eldoria`.
 10. W polu **Klucze główne** wpisz `Eldoria` i naciśnij <kbd>Enter</kbd>.
@@ -97,6 +96,7 @@ W bardzo szerokim oknie (około 2560 pikseli lub więcej) panel boczny obok list
 - **⋯** na końcu wiersza (albo kliknięcie wiersza prawym przyciskiem myszy) udostępnia opcje **Duplikuj**, **Przenieś do folderu**, **Eksportuj**, **Zaznacz** i **Usuń**. Na ekranie dotykowym naciśnij i przytrzymaj wiersz. **Duplikuj** kopiuje lorebook ze wszystkimi wpisami i otwiera kopię.
 - Przeciągnij wiersz nad inny lub pod niego, żeby ustawić własną kolejność. Menu sortowania przełączy się na **Moja kolejność**.
 - **Nowy folder** (ikona folderu obok tytułu) dodaje folder biblioteki. Przeciągnij na niego lorebook albo użyj opcji **Przenieś do folderu**. Te foldery są niezależne od folderów wpisów wewnątrz lorebooka. Kliknij folder, żeby go zwinąć, a z jego menu **⋯** zmień nazwę lub usuń go. Usunięcie folderu zachowuje jego lorebooki.
+- **Usuń** przenosi lorebook do sekcji **Ostatnio usunięte**, z przyciskiem **Cofnij** w komunikacie potwierdzającym. Przywróć go tam w ciągu 30 dni, a wróci z wpisami i powiązaniami z postaciami oraz czatami. Zobacz [Ostatnio usunięte](../chats/managing-chats.md#recently-deleted).
 - **Zaznacz** (ikona zaznaczenia obok tytułu) dodaje pole wyboru do każdego wiersza. Wybierz lorebooki, a potem użyj paska na dole: **Przenieś do folderu**, **Włączone lub wyłączone**, **Eksportuj** (jeden plik `marinara-lorebooks.zip`) lub **Usuń**.
 
 ## W klasycznym układzie: panel lorebooków
@@ -106,7 +106,7 @@ Klasyczny panel pokazuje te same foldery i kolejność w formie listy. U góry p
 Poniżej są trzy przyciski z ikonami. Ich nazwy widać po najechaniu na nie kursorem.
 
 - **New** otwiera okno **Create Lorebook**.
-- **Importuj** otwiera okno wyboru plików i pasek **Importuj lorebook** u góry strony. Zobacz [Importowanie i eksportowanie lorebooków](import-export.md).
+- **Importuj** otwiera pasek **Importuj lorebook** u góry strony, z opcjami importu i przyciskiem **Przeglądaj…**. Zobacz [Importowanie i eksportowanie lorebooków](import-export.md).
 - **Select** (wybór) włącza tryb wielokrotnego wyboru, dzięki czemu da się naraz wyeksportować lub usunąć kilka lorebooków.
 
 Pod przyciskami:

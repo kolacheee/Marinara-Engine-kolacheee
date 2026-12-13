@@ -94,7 +94,7 @@ Pour choisir une seule fois sans modifier le réglage :
 | `/impersonate_draft` | Écrit un brouillon. Aussi `/impd` et `/imp_draft`. |
 | `/impersonate_post` | Publie le message. Aussi `/impp` et `/imp_post`. |
 
-Le menu **Réponses rapides** à côté de **Envoyer** propose aussi les deux : **Incarner** suit le réglage et la seconde action fait l'inverse. Un brouillon peut partir d'une zone vide ; le modèle choisit alors ce que tu dis.
+Le menu **Réponses rapides** à côté de **Envoyer** propose aussi les deux : **Incarner** suit le réglage et la seconde action fait l'inverse. Les deux fonctionnent depuis une zone vide, comme `/impersonate` : le modèle choisit alors ce que tu dis. Le texte présent dans la zone sert de direction.
 
 Avec **Utiliser les choix de l'histoire comme direction** activé et **Destination du résultat** sur **Brouillon de message**, cliquer sur une option CYOA écrit un brouillon avec cette option comme consigne. Les options restent affichées jusqu'à l'envoi.
 

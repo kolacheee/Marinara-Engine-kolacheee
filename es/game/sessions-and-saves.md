@@ -102,7 +102,7 @@ Game Mode conserva una instantánea de la configuración usada para crear cada c
 
 > **Advertencia:** El texto incluye tus preferencias largas de jugador y las instrucciones personalizadas del GM. Un archivo descargado también contiene las pautas de clasificación y los límites de contenido del juego. Léelo antes de publicarlo. Las credenciales, las URL de servidor, las API keys (claves de API) y los ID de base de datos local nunca se incluyen.
 
-Las tarjetas de personaje, las personas, los lorebooks, los modelos y las cuentas se nombran, pero no se empaquetan, así que otro jugador necesita sus propios equivalentes. Las campañas creadas antes de que existieran las instantáneas no pueden recuperar ajustes que nunca se guardaron, así que **Initial Game Setup** aparece solo cuando existe una instantánea fiable.
+Las tarjetas de personaje, las personas, los lorebooks, los modelos y las conexiones se nombran, pero no se empaquetan, así que otro jugador necesita sus propios equivalentes. Las campañas creadas antes de que existieran las instantáneas no pueden recuperar ajustes que nunca se guardaron, así que **Initial Game Setup** aparece solo cuando existe una instantánea fiable.
 
 ## Ver las notas ocultas del GM
 

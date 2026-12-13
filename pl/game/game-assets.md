@@ -95,6 +95,10 @@ Każda ścieżka muzyczna musi leżeć w trzypoziomowej ścieżce `state/genre/i
 
 Foldery dźwięków otoczenia, efektów dźwiękowych, sprite'ów i teł nie mają takiej zasady. Ich podfoldery możesz nazywać dowolnie.
 
+### Rodzina scenerii
+
+Sceneria gry należy do rodziny: `fantasy`, `scifi`, `modern`, `wuxia`, `jazz_age` albo `wasteland`. Rodzina pochodzi z zestawu scenerii użytego przy tworzeniu gry. Gra utworzona bez zestawu przyjmuje rodzinę wskazaną przez **Gatunek** lub **Sceneria**, na przykład "High fantasy" albo "Cyberpunk city". Folder nazwany tak jak rodzina i należące do niej wbudowane tła (panorama miasta to `modern`) są używane tylko przez gry z tej rodziny, więc gra fantasy nigdy nie pokaże współczesnej panoramy. Cała reszta jest wspólna. Gatunek wskazujący dwie rodziny, jak "Urban fantasy", albo żadną, używa wszystkich folderów.
+
 ## Porządkowanie zasobów
 
 Kliknij plik lub folder prawym przyciskiem myszy na komputerze albo użyj jego menu "...", żeby zobaczyć dostępne działania.
@@ -137,7 +141,7 @@ Pasek pokazuje "All folders included" albo liczbę wykluczonych folderów. **Res
 
 Tryb Game Mode i funkcja **Sygnały dźwiękowe** w trybie Roleplay wybierają zasób według słów w nazwach folderów i plików, więc żądanie "trzaskającego ognia" pomija plik `hearth.ogg`. Opcja **Dopasuj zasoby według znaczenia** porównuje także znaczenie. Wykorzystuje embeddingi: liczby tworzone przez model na podstawie tekstu, dzięki którym teksty o tym samym mają zbliżone liczby. Działa dla muzyki, dźwięków otoczenia, efektów dźwiękowych i teł.
 
-**Zanim zaczniesz:** wybierz model dla zadania **Embeddingi** w panelu **Połączenia** albo zostaw **Brak (wbudowany model lokalny)**. Zobacz [Embeddingi](../connections/providers-reference.md#embeddings).
+**Zanim zaczniesz:** wybierz model dla zadania **Embeddingi** w panelu **Połączenia** albo zostaw **Marinara's own search**. Zobacz [Embeddingi](../connections/providers-reference.md#embeddings).
 
 1. Otwórz **Ustawienia** i przejdź do zakładki **Import**.
 2. W sekcji **Zasoby gry** włącz **Dopasuj zasoby według znaczenia**.
@@ -146,28 +150,28 @@ Ustawienie jest domyślnie wyłączone. Po jego włączeniu Marinara wektoryzuje
 
 Marinara porównuje żądanie z kategorią każdego zasobu, nazwami folderów, nazwą pliku, notatkami folderu, a w przypadku wygenerowanego dźwięku także z jego opisem. Z modelem embeddingów odczytującym obrazy, takim jak wbudowany Nemotron-3.5-Embed-1B, tło jest też porównywane na podstawie tego, co przedstawia obraz, więc niejasna nazwa pliku ma mniejsze znaczenie. Aby plik został wybrany, musi być wystarczająco bliski znaczeniowo. Jeśli żaden taki nie jest, decyduje dopasowanie według słów, tak jak przy wyłączonym ustawieniu.
 
-Jeśli to nie zadziałało: sprawdź model embeddingów przyciskiem **Testuj embedding** na jego koncie. Opcja **Brak (wbudowany model lokalny)** nie działa w wersjach Lite ani w systemie Android, więc wybierz tam model embeddingów; inaczej dopasowanie będzie korzystać wyłącznie ze słów.
+Jeśli to nie zadziałało: sprawdź model embeddingów przyciskiem **Testuj embedding** na jego połączeniu. Opcja **Marinara's own search** nie działa w wersjach Lite ani w systemie Android, więc wybierz tam model embeddingów; inaczej dopasowanie będzie korzystać wyłącznie ze słów.
 
 ## Generowane efekty dźwiękowe i muzyka
 
-Game Mode potrafi generować efekty dźwiękowe i muzykę przez konto **Music & Sound Effects** (muzyka i efekty dźwiękowe). Wybierz ElevenLabs, SunoAPI albo własny zgodny serwer. Każdy nowy dźwięk lub utwór korzysta z konta w tej usłudze. Wbudowane pliki audio są dostępne bez generowania.
+Game Mode potrafi generować efekty dźwiękowe i muzykę przez połączenie **Music & Sound Effects** (muzyka i efekty dźwiękowe). Wybierz ElevenLabs, SunoAPI albo własny zgodny serwer. Każdy nowy dźwięk lub utwór korzysta z konta w tej usłudze. Wbudowane pliki audio są dostępne bez generowania.
 
-**Zanim zaczniesz:** potrzebujesz konta **Muzyka i efekty dźwiękowe**. W **Biblioteka → Połączenia → Nowe połączenie** kliknij **Muzyka**, a potem swoją usługę. Zobacz [Dodawanie konta Muzyka i efekty dźwiękowe](../connections/connecting-to-a-provider.md#adding-a-music--sound-effects-account). Jeśli nie masz takiego konta, karta **Dźwięk gry** w kreatorze konfiguracji ma przycisk **Nowe połączenie**, który otwiera to samo okno.
+**Zanim zaczniesz:** potrzebujesz połączenia **Muzyka i efekty dźwiękowe**. W **Biblioteka → Połączenia → Nowe połączenie** kliknij **Muzyka**, a potem swoją usługę. Zobacz [Dodawanie połączenia Muzyka i efekty dźwiękowe](../connections/connecting-to-a-provider.md#adding-a-music--sound-effects-connection). Jeśli nie masz takiego połączenia, karta **Dźwięk gry** w kreatorze konfiguracji ma przycisk **Nowe połączenie**, który otwiera to samo okno.
 
-Aby później zmienić konto:
+Aby później zmienić połączenie:
 
-1. W panelu **Connections** otwórz model konta przyciskiem **Edit model** (edycja modelu).
+1. W panelu **Połączenia** otwórz model połączenia przyciskiem **Edytuj model**.
 2. Wybierz usługę, wpisz jej klucz i wybierz modele muzyki oraz efektów dźwiękowych. Muzyka SunoAPI wymaga też publicznego adresu zwrotnego HTTPS. Własny serwer potrzebuje ścieżek endpointów.
 3. Włącz **Sound-effect generation** (generowanie efektów dźwiękowych), **Music generation** (generowanie muzyki) albo oba przełączniki.
-4. Zapisz konto. Zobacz [konfigurację dostawców i limity](../connections/providers-reference.md#music--sound-effects).
+4. Zapisz połączenie. Zobacz [konfigurację dostawców i limity](../connections/providers-reference.md#music--sound-effects).
 
 Potem włącz generowanie przy tworzeniu gry:
 
 1. Na stronie konfiguracji **Nowa gra** kliknij **Więcej opcji** i znajdź **Dźwięk gry** w sekcji **Funkcje**.
-2. Przy wyborze konta wybierz swoje konto albo zostaw **Use the default Music & Sound Effects account** (użycie domyślnego konta muzyki i efektów dźwiękowych).
+2. Przy wyborze połączenia wybierz swoje połączenie albo zostaw **Użyj domyślnego połączenia muzyki i efektów dźwiękowych**.
 3. Zostaw włączone **Sound effects** (efekty dźwiękowe) i **Music** (muzyka) albo wyłącz to, czego nie chcesz.
 
-Każdy przełącznik wymaga włączenia odpowiedniej funkcji w wybranym koncie. Konto Audio obsługujące wyłącznie mowę nie jest używane do generowania.
+Każdy przełącznik wymaga włączenia odpowiedniej funkcji w wybranym połączeniu. Połączenie Audio obsługujące wyłącznie mowę nie jest używane do generowania.
 
 W trakcie gry:
 

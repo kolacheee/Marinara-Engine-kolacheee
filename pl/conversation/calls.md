@@ -11,14 +11,14 @@ Aplikacja nagrywa mikrofon lub kamerę w twojej przeglądarce. Zależnie od tryb
 ## Czego potrzebujesz
 
 - Zainstalowanego pakietu **Calls**.
-- Czatu Conversation z co najmniej jedną postacią i konta dla modelu, który pisze odpowiedzi.
+- Czatu Conversation z co najmniej jedną postacią i połączenia dla modelu, który pisze odpowiedzi.
 - Włączonych **Audio/Video Calls** i **Call Audio Pipeline** w ustawieniach czatu.
-- Opcjonalnie: konta Text to Speech, aby postacie mówiły. Bez niego odpowiadają tekstem.
+- Opcjonalnie: połączenia Text to Speech, aby postacie mówiły. Bez niego odpowiadają tekstem.
 - Opcjonalnie: domyślny tryb mikrofonu wymaga jednorazowego pobrania Local Whisper (zobacz [Pobranie modelu Local Whisper](#download-local-whisper)). Zamiast tego możesz pisać na czacie rozmowy.
 
 ## Skonfiguruj pierwszą rozmowę
 
-Zanim zaczniesz: potrzebujesz czatu Conversation z co najmniej jedną postacią i konta dla modelu, który pisze odpowiedzi (zobacz [Łączenie z dostawcą AI](../connections/connecting-to-a-provider.md)).
+Zanim zaczniesz: potrzebujesz czatu Conversation z co najmniej jedną postacią i połączenia dla modelu, który pisze odpowiedzi (zobacz [Łączenie z dostawcą AI](../connections/connecting-to-a-provider.md)).
 
 1. Opcjonalnie: skonfiguruj Text to Speech (zobacz [Konfiguracja Text to Speech](#set-up-text-to-speech)). Bez tego każda postać dołącza tylko jako tekst.
 2. Otwórz czat, a potem **Ustawienia czatu → Agents → Calls** (ustawienia czatu, agenci, rozmowy).
@@ -43,7 +43,7 @@ Główny przełącznik **Commands** w tej samej sekcji musi być włączony, aby
 Text to Speech decyduje, które postacie mogą mówić i jakim głosem. Pełny opis znajdziesz w [Konfiguracja syntezy mowy (TTS)](../media/tts-setup.md). W skrócie:
 
 1. Otwórz **Połączenia** i kliknij wiersz **Głos** na stronie **Zadania**.
-2. Wybierz model głosu lub usługę głosową. Wybranie jednego z nich włącza syntezę mowy. Konto tego modelu dostarcza klucz i adres.
+2. Wybierz model głosu lub usługę głosową. Wybranie jednego z nich włącza syntezę mowy. Połączenie tego modelu dostarcza klucz i adres.
 3. Kliknij zębatkę wiersza **Głos**, aby otworzyć **Voice settings** (ustawienia głosu).
 4. W sekcji **Who speaks** (kto mówi) wybierz **Shared voice** (wspólny głos) albo przypisz postaciom i personom własne głosy w sekcji **Character and persona voices** (głosy postaci i person). Osobne głosy postaci ułatwiają śledzenie rozmów grupowych.
 5. Kliknij **Odsłuchaj**, aby sprawdzić, czy słychać dźwięk.
@@ -98,7 +98,7 @@ Soundboard ma cztery wbudowane dźwięki, których nie można usunąć: **Soft C
 
 Ta część jest opcjonalna i zaawansowana. **Character video presence** zastępuje kafelek z nieruchomym awatarem zapętlonym klipem postaci wykonanym przez AI. Domyślnie jest wyłączona. Przełącznik leży w **Ustawienia czatu → Agents → Calls**.
 
-Zanim zaczniesz: dodaj konto Video Generation w **Connections** i oznacz jedno jako **Default for Videos** albo wybieraj je za każdym razem.
+Zanim zaczniesz: dodaj połączenie Video Generation w **Connections** i oznacz jedno jako **Default for Videos** albo wybieraj je za każdym razem.
 
 1. Otwórz edytor postaci lub persony.
 2. Otwórz zakładkę **Sprites**, a potem podzakładkę **Clips**.
@@ -192,7 +192,7 @@ Gdy rozmowa się kończy, w czacie Conversation pojawia się karta. Jej tytuł t
 | Postać pisze zamiast mówić | Sprawdź ustawienia Text to Speech i przypisania głosów. Zobacz [Konfiguracja syntezy mowy (TTS)](../media/tts-setup.md). |
 | Model źle rozumie moją mowę | Spróbuj **Whisper Base (Multilingual)**, zmniejsz hałas albo użyj **Provider-native audio/video**, jeśli twój model to obsługuje. Dla języka, z którym Whisper radzi sobie słabo, [użyj własnego serwera zamiany mowy na tekst](#use-your-own-speech-to-text-server) i ustaw jego **Language**. |
 | Przycisk kamery lub ekranu jest nieaktywny | Użyj trybu **Provider-native audio/video** i włącz **Camera and screen input**. Twój model musi też przyjmować wejście z kamery lub ekranu. |
-| Postać przestaje odpowiadać w trakcie rozmowy | Sprawdź konto modelu dla tego czatu, a potem znowu wyślij wiadomość na czacie rozmowy. |
+| Postać przestaje odpowiadać w trakcie rozmowy | Sprawdź połączenie modelu dla tego czatu, a potem znowu wyślij wiadomość na czacie rozmowy. |
 | Rozmowa nie działa na moim telefonie | Czat rozmowy otwiera się przyciskiem **Open call chat**. Aby działała mowa, sprawdź konfigurację TTS. Dla mikrofonu obowiązują te same kroki z Local Whisper i uprawnieniami. |
 
 ## Powiązane przewodniki

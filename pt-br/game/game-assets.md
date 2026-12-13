@@ -95,6 +95,10 @@ Toda trilha de música precisa ficar em um caminho de três níveis, `state/genr
 
 As pastas de ambiente, efeito sonoro, sprite e plano de fundo não têm essa regra. Dê às subpastas delas o nome que quiser.
 
+### A família de um cenário
+
+O cenário de um jogo pertence a uma família: `fantasy`, `scifi`, `modern`, `wuxia`, `jazz_age` ou `wasteland`. A família vem do kit de cenário usado para criar o jogo. Um jogo criado sem um kit usa a família indicada pelo **Gênero** ou **Cenário**, como "Alta fantasia" ou "Cidade cyberpunk". Uma pasta com o nome de uma família e os planos de fundo embutidos que pertencem a uma delas (o horizonte urbano é `modern`) só são usados por jogos dessa família, então um jogo de fantasia nunca mostra um horizonte moderno. Todo o resto é compartilhado. Um gênero que indica duas famílias, como "Fantasia urbana", ou nenhuma usa todas as pastas.
+
 ## Organizar os recursos
 
 No computador, clique com o botão direito em um arquivo ou pasta, ou use o menu "..." dele, para ver as ações.
@@ -146,28 +150,28 @@ A configuração começa desativada. Quando você a ativa, Marinara vetoriza cad
 
 Marinara compara um pedido com a categoria, os nomes das pastas, o nome do arquivo, as notas das pastas e, no caso de um som gerado, a descrição de cada recurso. Com um modelo de embeddings que leia imagens, como o Nemotron-3.5-Embed-1B embutido, um plano de fundo também é comparado pelo que sua imagem mostra, então um nome de arquivo vago importa menos. Um arquivo precisa ter significado próximo o bastante para ser escolhido. Se nenhum tiver, a correspondência por palavras decide, como acontece com a configuração desativada.
 
-Se não funcionar: teste o modelo de embeddings com **Testar embedding** na conta dele. **Nenhuma (modelo local embutido)** não funciona nas versões Lite nem no Android, então escolha um modelo de embeddings nesses casos; caso contrário, a correspondência usa apenas palavras.
+Se não funcionar: teste o modelo de embeddings com **Testar embedding** na conexão dele. **Nenhuma (modelo local embutido)** não funciona nas versões Lite nem no Android, então escolha um modelo de embeddings nesses casos; caso contrário, a correspondência usa apenas palavras.
 
 ## Efeitos sonoros e música gerados
 
-O Game Mode pode gerar efeitos sonoros e música por uma conta **Music & Sound Effects** (música e efeitos sonoros). Escolha ElevenLabs, SunoAPI ou um servidor compatível personalizado. Cada som ou trilha nova usa essa conta do serviço. O áudio incluído continua disponível sem geração.
+O Game Mode pode gerar efeitos sonoros e música por uma conexão **Music & Sound Effects** (música e efeitos sonoros). Escolha ElevenLabs, SunoAPI ou um servidor compatível personalizado. Cada som ou trilha nova usa essa conta do serviço. O áudio incluído continua disponível sem geração.
 
-**Antes de começar:** você precisa de uma conta **Música e efeitos sonoros**. Em **Biblioteca → Conexões → Nova conexão**, clique em **Música** e depois no serviço. Veja [Adicionar uma conta de Música e efeitos sonoros](../connections/connecting-to-a-provider.md#adding-a-music--sound-effects-account). Sem essa conta, o cartão **Áudio do jogo** no assistente de configuração tem um botão **Nova conexão** que abre a mesma janela.
+**Antes de começar:** você precisa de uma conexão **Música e efeitos sonoros**. Em **Biblioteca → Conexões → Nova conexão**, clique em **Música** e depois no serviço. Veja [Adicionar uma conexão de Música e efeitos sonoros](../connections/connecting-to-a-provider.md#adding-a-music--sound-effects-connection). Sem essa conexão, o cartão **Áudio do jogo** no assistente de configuração tem um botão **Nova conexão** que abre a mesma janela.
 
-Para mudar a conta depois:
+Para mudar a conexão depois:
 
-1. Em **Connections**, abra o modelo da conta com **Edit model** (editar modelo).
+1. Em **Connections**, abra o modelo da conexão com **Edit model** (editar modelo).
 2. Escolha o serviço, informe a chave dele e selecione os modelos de música e de efeitos sonoros. A música da SunoAPI também precisa de uma URL pública de callback HTTPS. Um servidor personalizado precisa dos caminhos dos endpoints dele.
 3. Ative **Sound-effect generation** (geração de efeitos sonoros), **Music generation** (geração de música) ou as duas.
-4. Salve a conta. Veja [configuração de provedores e limites](../connections/providers-reference.md#music--sound-effects).
+4. Salve a conexão. Veja [configuração de provedores e limites](../connections/providers-reference.md#music--sound-effects).
 
 Depois, ative o recurso ao criar um jogo:
 
 1. Na página de configuração **Novo jogo**, clique em **Mais opções** e encontre **Áudio do jogo** em **Recursos**.
-2. Na escolha da conta, selecione a sua conta ou mantenha **Use the default Music & Sound Effects account** (usar a conta padrão de música e efeitos sonoros).
+2. Na escolha da conexão, selecione a sua conexão ou mantenha **Use the default Music & Sound Effects connection** (usar a conexão padrão de música e efeitos sonoros).
 3. Deixe **Sound effects** (efeitos sonoros) e **Music** (música) ligados, ou desligue o que você não quiser.
 
-Cada botão liga/desliga precisa que a função correspondente esteja ativada na conta selecionada. Uma conta Audio só de fala não é usada para geração.
+Cada botão liga/desliga precisa que a função correspondente esteja ativada na conexão selecionada. Uma conexão Audio só de fala não é usada para geração.
 
 Durante o jogo:
 

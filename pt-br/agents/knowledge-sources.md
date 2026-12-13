@@ -85,8 +85,8 @@ Quando você escolhe os lorebooks de origem do roteador, um selo de cobertura ap
 O Knowledge Router também consegue encontrar entradas candidatas por significado, não só por palavra-chave. Isso usa um embedder, um modelo pequeno que transforma texto em números para que Marinara possa comparar significados. O roteador funciona sem ele.
 
 1. Abra o editor de lorebooks e encontre **Semantic search (embeddings)** (busca semântica por embeddings).
-2. Escolha uma conta que tenha um modelo de embedding. Se você definiu uma tarefa **Embeddings** na página **Tarefas** em **Conexões**, ele já vem escolhido, a não ser que você tenha escolhido outra fonte antes.
-3. Use a mesma fonte de embedding da conta do seu chat. Vetores de tamanho diferente são ignorados.
+2. Escolha uma conexão que tenha um modelo de embedding. Se você definiu uma tarefa **Embeddings** na página **Tarefas** em **Conexões**, ele já vem escolhido, a não ser que você tenha escolhido outra fonte antes.
+3. Use a mesma fonte de embedding da conexão do seu chat. Vetores de tamanho diferente são ignorados.
 4. Clique no botão de vetorizar. Ele mostra quantas entradas ainda precisam de vetores. **Re-vectorize all** refaz todas as entradas.
 
 Se um lorebook não tiver vetores, ou nenhum embedder estiver disponível, o roteador monta a lista de candidatos só com palavras-chave. Nada quebra. Veja [Busca semântica para lorebooks](../lorebooks/semantic-search.md).

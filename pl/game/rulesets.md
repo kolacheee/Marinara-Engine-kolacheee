@@ -6,7 +6,7 @@ Zestaw zasad mówi trybowi Game Mode, jak działa system stołowy: jakimi kość
 
 Żeby zainstalować oficjalny zestaw zasad, na przykład 5e (SRD 5.1):
 
-1. Otwórz **Biblioteka → Agenci** i kliknij **Dostępne**.
+1. Otwórz **Biblioteka → Agenci** i kliknij **Wszystkie**.
 2. Znajdź zestaw zasad. Zestawy zasad mają oznaczenie **Rules**.
 3. Kliknij **Pobierz**.
 

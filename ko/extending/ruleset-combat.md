@@ -10,6 +10,7 @@
 - [전투: 자체 규칙으로 해결하는 싸움](#combat-a-fight-your-own-rules-resolve)
   - [모든 키](#every-key)
   - [상태, 피해, 마법에 대한 내성](#saves-against-conditions-damage-or-magic)
+  - [네 가지 성공 단계](#four-degrees-of-success)
   - [풀로 던지는 전투: dice-pool](#a-fight-thrown-in-pools-dice-pool)
   - [기호 주사위로 던지는 전투: symbol-pool](#a-fight-thrown-in-symbol-dice-symbol-pool)
   - [최소 피해 주사위](#minimum-damage-dice)
@@ -151,7 +152,7 @@
 - `health`: 필수입니다. 전투가 깎는 대상입니다. `{ "pool": "grit" }`는 수치를 줄이는 실시간 풀이며, 임시 완충치가 있으면 피해가 그것부터 소모합니다. 또는 `{ "track": "harm" }`처럼 표시를 하는 부상 트랙입니다. 부상 트랙은 `damageKinds`를 함께 지정해야 합니다. 또는 `{ "track": "wounds" }`로 `min`부터 `max`까지 채워지는 일반 트랙(`levels`나 `boxes` 없음)을 지정합니다(Capability API 1.383). 피해는 점수를 더하고 회복은 빼며, `max`에 도달한 트랙은 풀이 0일 때처럼 전투에서 이탈합니다. Genesys의 Wounds가 그 예로, Wound Threshold를 `max`로 씁니다. 경계값을 넘어야 쓰러지는 시스템은 `max`를 그보다 하나 크게 정합니다. 일반 체력 트랙은 `startFrom`이 아닌 `default`에서 시작하며, `max`에서 시작할 수 없고 `damageKinds`를 받지 않습니다. 시트가 계산하는 `max`는 풀의 최댓값처럼 캐릭터마다 다릅니다. 어떤 트랙도 임시 점수를 주지 않습니다.
 - `defense`: 필수 값 참조입니다. 플레이어가 입력하는 필드 또는 작성자가 계산하는 파생 값입니다.
 - `initiative`: 필수입니다. 시작할 때 한 번 굴리는 주사위와 선택적 수정치 참조입니다. 동률이면 수정치가 더 높은 쪽, 그다음은 전투를 설정한 순서가 앞섭니다. `"each": "round"`는 새 라운드가 시작될 때마다 그때의 수정치로 모두의 우선권을 다시 던지며(따라서 부상 트랙을 읽는 수정치는 다치면 느려짐), 라운드는 새 순서의 첫 번째부터 시작합니다. Capability API 1.47. `dice-pool` 전투는 대신 풀로 던질 수 있습니다. `pool`(값 참조)은 주사위 수이며 그 성공 수에 `plus`를 더한 것이 우선권 수치이고, `dice`나 `modifier`를 함께 쓰지 않습니다. `pool`이 필요한 `resource`는 그 수치를 유지하며 공격이 이를 움직이게 합니다(아래 "공격이 움직이는 우선권" 참고). Capability API 1.48.
-- `attackRoll`: `attack-vs-defense`에서는 필수이고, 해결 방식 자체의 풀을 던지는 `dice-pool`에서는 거부합니다. 주사위, 두 번 굴려 하나를 고르는지(`advantage`), 단일 주사위의 최대·최소 눈이 하는 일(`naturals.max`: `critical`, `hit`, `none`; `naturals.min`: `miss`, `none`), 치명타가 피해에 하는 일(`critical`: `double-dice`는 피해 주사위를 다시 굴림, `max-dice`는 최고 눈을 한 번 더함, `none`은 일반 명중)을 정합니다. 특별한 눈에는 판정과 마찬가지로 주사위 하나가 필요합니다. 전투 안의 내성 굴림도 같은 주사위를 굴립니다. `criticalFrom`은 치명타 눈을 넓힙니다. 공격자 시트에서 읽는 값으로, 치명타로 세는 가장 낮은 자연 눈입니다. 시트에 19라고 적힌 5e Champion이라면 `{ "field": "critical_from" }`입니다. 주사위의 최고 눈으로 제한하며, 2 미만은 범위가 전혀 없다는 뜻이고(필드를 0으로 둔 캐릭터처럼 최고 눈만), 단일 주사위와 `critical`로 설정한 `naturals.max`가 필요합니다. Capability API 1.81.
+- `attackRoll`: `attack-vs-defense`에서는 필수이고, 해결 방식 자체의 풀을 던지는 `dice-pool`에서는 거부합니다. 주사위, 두 번 굴려 하나를 고르는지(`advantage`), 단일 주사위의 최대·최소 눈이 하는 일(`naturals.max`: `critical`, `hit`, `none`; `naturals.min`: `miss`, `none`), 치명타가 피해에 하는 일(`critical`: `double-dice`는 피해 주사위를 다시 굴림, `max-dice`는 최고 눈을 한 번 더함, `double-total`은 타격으로 굴린 피해의 두 배를 적용, `none`은 일반 명중; [네 가지 성공 단계](#four-degrees-of-success) 참고)을 정합니다. 특별한 눈에는 판정과 마찬가지로 주사위 하나가 필요합니다. 전투 안의 내성 굴림도 같은 주사위를 굴립니다. `criticalFrom`은 치명타 눈을 넓힙니다. 공격자 시트에서 읽는 값으로, 치명타로 세는 가장 낮은 자연 눈입니다. 시트에 19라고 적힌 5e Champion이라면 `{ "field": "critical_from" }`입니다. 주사위의 최고 눈으로 제한하며, 2 미만은 범위가 전혀 없다는 뜻이고(필드를 0으로 둔 캐릭터처럼 최고 눈만), 단일 주사위와 `critical`로 설정한 `naturals.max`가 필요합니다. Capability API 1.81. `outcomes: "resolution"`은 공격과 내성이 작성한 결과 구간을 읽도록 합니다([네 가지 성공 단계](#four-degrees-of-success) 참고).
 - `economy`: 필수입니다. `budgets`는 한 턴에 가질 수 있는 행동 예산으로 ID, 라벨, `per`(`turn`은 보유자 자신의 턴 시작 시, `round`는 새 라운드 시작 시 보충), `count`를 갖습니다. 처음 선언한 예산이 주 예산이며 표준 행동이 이를 소모합니다. `movement`는 선택적 값 참조로, 자체 거리 단위로 한 턴에 걸을 수 있는 거리입니다. 보드 위 전투에서 읽습니다('위치' 참고).
 - `attacks`: 선택 사항입니다. 행이 무기가 되는 시트 목록입니다. `name`은 행 이름을 정하는 텍스트 열, `damage.dice`는 주사위 열이며, `toHit.ability`, `toHit.proficiency`, `toHit.bonus`, `damage.ability`, `damage.bonus`, `damage.type`은 각각 같은 목록의 열을 지정합니다. `ability` 열은 자체 능력치 ID 중 하나를 담는 `enum`이며 그 밖의 값은 아무것도 더하지 않습니다. `proficiency` 열은 `boolean`이며 참일 때 숙련 보너스를 더합니다. 읽을 수 있는 주사위가 없는 행은 공격이 아니므로 같은 목록의 밧줄은 밧줄일 뿐입니다. `toHit.skill`은 기술 ID 하나를 담는 `enum` 열을 지정합니다. 행은 그 기술 판정이 더하는 값을 더하며, 행 자체의 `ability`가 능력치를 지정하면 판정의 `with=`가 바꾸는 것과 똑같이 기술의 능력치 대신 그것을 씁니다(Capability API 1.47). `abilityChoices`는 행의 능력치 열에 있는 값을 자체 능력치 ID 둘 이상에 대응시킵니다(Capability API 1.793). 이를 읽는 행은 명중에 가장 많이 더하는 능력치로 공격하고, 같은 능력치로 피해를 줍니다. SRD 5.1의 Finesse를 표현하려고 마련한 것으로, 열의 값에 `finesse`를 포함하고 `{ "finesse": ["str", "dex"] }`로 작성합니다. 그 값 자체가 능력치이거나, 시트에 없는 능력치를 지정하거나, 능력치 열에서 제공하는 값이 아니면 거부합니다. `toHit.sheetBonus`(Capability API 1.800)는 시트에서 읽은 숫자를 명중에 더합니다. `value`는 어떤 값 참조든 가능하며, `when: { "column": ..., "equals": ... }`는 해당 열에 그 값이 있는 행에만 적용하도록 제한합니다. SRD 5.1의 Archery는 "원거리 무기로 하는 공격 굴림에 +2 보너스"를 주며, `reach` 값0인 행에서 특성 열의 `listSum`을 읽으므로 투척하는 단검에는 보너스가 없습니다. `strikes`는 이 목록의 예산을 한 번 쓸 때 얻는 타격 횟수를 정하는 선택적 값 참조입니다. 보유한 타격이 없을 때 행을 선택하면 예산을 쓰고 남은 타격을 손에 넣습니다. 하나라도 보유하는 동안 `strikes`를 선언한 모든 행은 예산을 전혀 쓰지 않으므로, 다른 무기와 표적을 고르고 사이에 걷는 행동이 메뉴에서 자연스럽게 가능합니다. `strikesCappedBy`는 목록이 몇 번의 타격을 주든 해당 행 자체를 한 번으로 제한하는 불리언 열입니다. 사용자 횟수와 관계없이 턴당 한 번 발사하는 무기를 위한 것으로, SRD 5.1의 Loading 속성을 표현하려고 마련했습니다. 어차피 한 번 지불해 한 번만 타격하는 목록에서는 의미가 없어 거부합니다. 보유한 타격은 한 목록이 아닌 전투원의 것입니다. 두 무기 목록이 모두 `strikes`를 선언한 캐릭터는 어느 행으로 공격하든 같은 보유분을 소모합니다. 얻은 턴이 끝나면 지웁니다. 별도 선언이 없는 목록은 한 번 지불해 한 번 타격하며, 이 기능 이전의 모든 전투와 같습니다.
 
@@ -326,6 +327,67 @@
 ```
 
 Brave는 `conditions: ["frightened"]`를 씁니다. Magic Resistance는 생물의 시트 파생 단계나 트랙 단계에서 `saves` 없이 `magic: true`를 씁니다. 행동의 `applies`는 내성이 상태를 막아도 셈에 들며, 그 피해는 모든 `plus` 절을 포함합니다. 피해 이름은 대소문자 구분 없이 비교합니다. 마법은 1.101의 `"magical"` 성질을 뜻합니다. 카탈로그 `mechanics.qualities`(피해가 없어도), 생물 행동의 `damage.qualities`, 무기 아이템의 태그입니다. 주문은 그 성질을 지녀야 하며, 이름이나 카탈로그만으로 마법이 되지 않습니다. `saveWhenDamaged`와 `saveEnds.at: "damaged"`를 포함해 상태를 끝내는 내성은 그 상태에 대한 내성일 뿐입니다. 집중 내성과 죽음 내성은 아무것에 대한 것도 아닙니다. 전투 밖에서 Game Master의 내성 요청에는 구조화된 출처나 상태가 없으므로 `against`는 그 요청과 일치하지 않습니다. 시트, 아이템 세부 정보, 전투 세부 정보, Game Master 시트 요약이 이 제한을 보여 줍니다. schemaVersion 2와 capabilityApi 1.134 이상이 필요합니다.
+
+### 네 가지 성공 단계
+
+일부 시스템은 공격이나 내성을 대성공, 성공, 실패, 대실패라는 네 결과 중 하나로 읽습니다. `attackRoll.outcomes`를 `"resolution"`으로 설정하면 전투가 단순 명중이나 빗나감 대신 `resolution.outcomes`에 선언한 구간을 읽습니다. 구간을 선언하는 것만으로는 부족합니다. 이 설정이 없으면 전투는 기존 방식대로 굴리고 비교합니다. Capability API 1.855가 필요합니다.
+
+이 설정에는 다섯 가지 조건이 있으며, 충족하지 않으면 규칙 집합을 거부합니다.
+
+- `resolution.kind`는 `"dice-sum"`입니다. 합산한 굴림만 방어나 난이도를 얼마나 넘었는지 계산할 수 있기 때문입니다.
+- `resolution.outcomes`를 선언하고 `by: "margin"`으로 읽습니다. 이는 굴림이 방어나 난이도를 얼마나 넘었는지를 뜻합니다.
+- `attackRoll.dice`는 주사위 하나입니다.
+- `attackRoll.naturals`의 `max`와 `min`은 모두 `none`입니다. 대신 `resolution.outcomes.naturals: "shift"`로 자연 눈에 따라 구간을 옮기세요.
+- `criticalFrom`이 없습니다.
+
+각 구간은 이름이 아니라 플래그로 읽습니다.
+
+| 구간 | 공격 결과 | 기본 내성의 피해 |
+| --- | --- | --- |
+| 치명적이며 성공 | 치명타 | 피해 없음 |
+| 성공 | 명중 | 절반, 소수점 이하 버림 |
+| 실패 | 빗나감 | 전부 |
+| 치명적이며 실패 | 빗나감 | 두 배 |
+
+전투의 내성 굴림은 공격과 같은 주사위(`attackRoll.dice`)를 사용하므로 같은 구간으로 내성도 읽습니다. 내성 결과는 해당 구간을 따르므로 내성 성공 여부를 묻는 모든 규칙이 구간의 답을 사용합니다. Legendary Resistance는 실패를 일반 성공으로 바꾸므로 기본 내성은 피해를 절반 받습니다. Evasion은 어떤 성공이든 피해를 받지 않고 어떤 실패든 절반을 받습니다. 내성의 `failedBy`는 여전히 구간이 아닌 수치 차이를 읽으므로, 자연 20이 실패를 성공 구간으로 올려도 굴림이 얼마나 부족했는지는 바뀌지 않습니다. 상태의 피해 수정치는 `half`와 마찬가지로 기본 비율을 계산한 뒤 적용됩니다.
+
+`onSuccess: "basic"`은 내성의 새 값입니다. 행동이나 항목의 `save`에서 `none`, `half`, `negates`와 함께 쓸 수 있으며, `plus` 절 자체의 내성에서는 `none`, `half`와 함께 쓸 수 있습니다. `attackRoll.outcomes`가 `"resolution"`이 아니면 거부됩니다.
+
+`critical: "double-total"`은 첫 피해량과 모든 `plus` 절에서 주사위와 고정값을 합쳐 타격으로 굴린 피해의 두 배를 적용합니다. 배율을 적용한 총합을 두 배로 만드는 방식이며, `double-dice`는 주사위만 다시 굴리고 고정 부분은 그대로 둡니다. 공격자 자신의 피해 수정치도 양수와 음수 모두 함께 두 배가 되지만, 대상의 피해 감소는 두 배가 되지 않습니다. 치명타에만 존재하는 절은 다시 두 배로 만들지 않습니다. 이 값은 위 설정을 켜든 끄든 작동합니다.
+
+공격 이벤트는 최종 결과가 속한 구간을 명시하고, 전투 로그는 "hit", "miss", "critical" 대신 그 구간을 표시합니다. Adamantine이 치명타를 일반 명중으로 바꾸는 것처럼 굴림 후 효과가 결과를 바꾸면, 이벤트에는 새 결과에 해당하는 규칙 집합의 구간이 표시됩니다. 일치하는 구간이 없으면 표시하지 않습니다. 이벤트의 `outcome`은 여전히 `hit`, `miss`, `critical` 중 하나입니다.
+
+내성 이벤트는 굴림이 도달한 구간을 명시합니다. Legendary Resistance가 실패한 내성을 성공으로 바꾸면 내성 이벤트는 굴림의 구간을 유지하며, 로그에 Legendary Resistance 줄이 뒤따릅니다.
+
+다음은 자연 20이나 자연 1이 결과를 한 구간 옮기는 2e Remaster 규칙의 성공 단계입니다.
+
+```json
+"resolution": {
+  "kind": "dice-sum",
+  "dice": { "count": 1, "sides": 20 },
+  "outcomes": {
+    "by": "margin",
+    "naturals": "shift",
+    "tiers": [
+      { "id": "critical_success", "label": "Critical success", "atLeast": 10, "success": true, "critical": true },
+      { "id": "success", "label": "Success", "atLeast": 0, "success": true },
+      { "id": "failure", "label": "Failure", "atLeast": -9 },
+      { "id": "critical_failure", "label": "Critical failure", "critical": true }
+    ]
+  }
+},
+"combat": {
+  "kind": "attack-vs-defense",
+  "attackRoll": {
+    "dice": { "count": 1, "sides": 20 },
+    "naturals": { "max": "none", "min": "none" },
+    "critical": "double-total",
+    "outcomes": "resolution"
+  }
+}
+```
+
+그러면 `{ "save": "reflex", "difficulty": 20, "onSuccess": "basic" }`로 작성한 내성은 대성공에서 피해를 받지 않고, 성공에서는 절반, 실패에서는 전부, 대실패에서는 두 배를 받습니다. 실패 시 상태 값을 하나 적용하고 대실패 시 더 높은 값을 적용하는 것처럼 구간이 대상에게 주는 효과는 아직 읽지 않습니다. 상태에는 높일 수 있는 값이 없기 때문입니다.
 
 <a id="a-fight-thrown-in-pools-dice-pool"></a>
 

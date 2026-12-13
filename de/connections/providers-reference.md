@@ -1,8 +1,8 @@
 # Unterstützte KI-Anbieter
 
-Diese Seite ist ein Nachschlagewerk zu den wichtigsten Diensten, mit denen sich Marinara Engine verbinden kann: wo du den API-Key bekommst, welche Adresse standardmäßig gilt und welche Besonderheiten es gibt. Wie du ein Konto Schritt für Schritt hinzufügst, erklärt [Verbindung zu einem KI-Anbieter herstellen](connecting-to-a-provider.md) – lies das zuerst.
+Diese Seite ist ein Nachschlagewerk zu den wichtigsten Diensten, mit denen sich Marinara Engine verbinden kann: wo du den API-Key bekommst, welche Adresse standardmäßig gilt und welche Besonderheiten es gibt. Wie du eine Verbindung Schritt für Schritt hinzufügst, erklärt [Verbindung zu einem KI-Anbieter herstellen](connecting-to-a-provider.md) – lies das zuerst.
 
-Den Dienst wählst du nach **Neue Verbindung** im Tab für das, was er erzeugt: **Text**, **Bild**, **Video**, **Stimme** oder **Entscheidung**. Eine Eingabe ins Suchfeld durchsucht alle Tabs. Der Name in der Liste entspricht dem unten aufgeführten. Die Adresse ist die Webadresse, an die Marinara die Anfragen schickt. Sie gehört zum Konto: Klick auf der Kontokarte auf **Schlüssel, Adresse, Guthaben**, um **Konto bearbeiten** zu öffnen. Dort heißt sie **Adresse**. Bei bekannten Diensten trägt Marinara sie selbst ein. Ändere sie nur für einen Proxy oder einen Server, den du betreibst. Ein Modell nutzt die Adresse seines Kontos. Hat ein Proxy einen eigenen Pfad pro Anbieter, klick im Modell-Editor auf **+ Eigene Adresse**, um einem Modell einen anderen Pfad auf demselben Server zu geben.
+Den Dienst wählst du nach **Neue Verbindung** im Tab für das, was er erzeugt: **Text**, **Bild**, **Video**, **Stimme** oder **Entscheidung**. Eine Eingabe ins Suchfeld durchsucht alle Tabs. Der Name in der Liste entspricht dem unten aufgeführten. Die Adresse ist die Webadresse, an die Marinara die Anfragen schickt. Sie gehört zur Verbindung: Klick auf der Verbindungskarte auf **Schlüssel, Adresse, Guthaben**, um **Verbindung bearbeiten** zu öffnen. Dort heißt sie **Adresse**. Bei bekannten Diensten trägt Marinara sie selbst ein. Ändere sie nur für einen Proxy oder einen Server, den du betreibst. Ein Modell nutzt die Adresse seiner Verbindung. Hat ein Proxy einen eigenen Pfad pro Anbieter, klick im Modell-Editor auf **+ Eigene Adresse**, um einem Modell einen anderen Pfad auf demselben Server zu geben.
 
 Modelle ändern sich oft, deshalb listet diese Seite keine auf. Nach dem Verbinden lädt die Modellliste in der Auswahl. Klick in der Auswahl auf **Refresh model list** (Modellliste aktualisieren), um sie neu zu laden.
 
@@ -22,11 +22,11 @@ Diese Dienste nutzen einen API-Key, außer den drei Abo-Diensten, die eine Anmel
 | OpenRouter | `openrouter.ai/keys` |
 | NanoGPT | `nano-gpt.com/api` |
 | xAI / Grok | `console.x.ai` |
-| Arli AI | `www.arliai.com/account` |
+| Arli AI | `www.arliai.com/connection` |
 | Z.AI | `z.ai/manage-apikey/apikey-list` |
 | DeepSeek | `platform.deepseek.com/api_keys` |
 | AI Horde | `aihorde.net/register` (optional, siehe [AI Horde](#ai-horde)) |
-| BeaverNet | `net.beaverai.org/account` |
+| BeaverNet | `net.beaverai.org/connection` |
 | OpenAI-compatible, Claude (Subscription), OpenAI (ChatGPT), Grok CLI (Subscription) | Keine Key-Seite. Siehe die Hinweise unten. |
 
 Standardadressen, die Marinara für dich einträgt:
@@ -58,7 +58,7 @@ Ein Aggregator ist ein Dienst, bei dem ein einziger Key Modelle vieler Firmen er
 
 ### OpenAI
 
-**OpenAI** betreibt die GPT-Modelle. Für DALL-E-Bilder fügst du **OpenAI** hinzu und wählst im selben Konto Modelle vom Typ **Image** (Bild). Das gilt auch für die anderen Dienste, die mit demselben Key Bilder erzeugen.
+**OpenAI** betreibt die GPT-Modelle. Für DALL-E-Bilder fügst du **OpenAI** hinzu und wählst in derselben Verbindung Modelle vom Typ **Image** (Bild). Das gilt auch für die anderen Dienste, die mit demselben Key Bilder erzeugen.
 
 ### Anthropic
 
@@ -85,7 +85,7 @@ Ein Aggregator ist ein Dienst, bei dem ein einziger Key Modelle vieler Firmen er
 **OpenRouter** ist ein Aggregator mit zwei zusätzlichen Optionen im Modell-Editor:
 
 - **Preferred provider** (bevorzugter Anbieter) zwingt die Weiterleitung zu genau einem benannten Backend. Der Name muss dem auf der OpenRouter-Modellseite entsprechen. Lass das Feld für automatische Weiterleitung leer.
-- **Prompt-Caching aktivieren** markiert die Teile des Prompts, die das Modell für deine nächste Nachricht wiederverwenden kann, damit lange Chats weniger kosten. Für jedes Modell, das du einem OpenRouter-Konto hinzufügst, ist die Option anfangs eingeschaltet. Was markiert wird, hängt vom Modell ab:
+- **Prompt-Caching aktivieren** markiert die Teile des Prompts, die das Modell für deine nächste Nachricht wiederverwenden kann, damit lange Chats weniger kosten. Für jedes Modell, das du einer OpenRouter-Verbindung hinzufügst, ist die Option anfangs eingeschaltet. Was markiert wird, hängt vom Modell ab:
 
 | Modell | Was zwischengespeichert wird | Wie lange |
 | --- | --- | --- |
@@ -116,9 +116,9 @@ Caching spart am meisten, wenn der Anfang des Prompts zwischen Nachrichten gleic
 
 #### Abonnementverbrauch
 
-Mit einem NanoGPT-Abonnement kann das Konto dein aktuelles Kontingent anzeigen.
+Mit einem NanoGPT-Abonnement kann die Verbindung dein aktuelles Kontingent anzeigen.
 
-1. Klick in der Zeile des Kontos auf **⋯**, wähl **Edit account** (Konto bearbeiten) und öffne **Usage and balance** (Nutzung und Guthaben).
+1. Klick in der Zeile der Verbindung auf **⋯**, wähl **Verbindung bearbeiten** und öffne **Usage and balance** (Nutzung und Guthaben).
 2. Sind Abfragen von außen ausgeschaltet, klick auf **Turn on** (einschalten). Um einen Verwaltungs-Key hinzuzufügen, klick auf **Add a usage-only key** (Key nur für die Nutzung hinzufügen), füge ihn ein und klick auf **Show usage** (Nutzung anzeigen).
 3. Schalte **Show the usage meter on the card** (Nutzungsanzeige auf der Karte zeigen) ein und speichere.
 
@@ -137,7 +137,7 @@ Dieselbe Anzeige erscheint unter dem Kontextbalken in der Verbindungsauswahl ein
 
 ### Arli AI
 
-**Arli AI** ist ein gehosteter Chat-Dienst ohne eingebaute Modellliste. Nach dem Verbinden lädt die Auswahl seine Modelle. Für Bilder von Arli AI fügst du **Arli AI** hinzu und wählst im selben Konto Modelle vom Typ **Image**.
+**Arli AI** ist ein gehosteter Chat-Dienst ohne eingebaute Modellliste. Nach dem Verbinden lädt die Auswahl seine Modelle. Für Bilder von Arli AI fügst du **Arli AI** hinzu und wählst in derselben Verbindung Modelle vom Typ **Image**.
 
 ### Z.AI
 
@@ -155,7 +155,7 @@ Verbinde DeepSeek über seine eigene Kachel, statt **OpenAI** auf die Adresse vo
 
 ### AI Horde
 
-**AI Horde** ist ein kostenloses Netzwerk, in dem Freiwillige Modelle auf ihren Computern betreiben. Die Kachel richtet ein **OpenAI-compatible**-Konto mit der AI-Horde-Adresse ein.
+**AI Horde** ist ein kostenloses Netzwerk, in dem Freiwillige Modelle auf ihren Computern betreiben. Die Kachel richtet eine **OpenAI-kompatibel**-Verbindung mit der AI-Horde-Adresse ein.
 
 **API-Schlüssel** enthält anfangs den anonymen Schlüssel `0000000000`, der ohne Konto funktioniert. Anonyme Anfragen warten am längsten. Ein kostenloser Schlüssel von `aihorde.net/register` verkürzt die Wartezeit. Wenn du deinen Computer bereitstellst, verdienst du Kudos (Horde-Punkte für höhere Priorität).
 
@@ -163,7 +163,7 @@ Die Modellliste zeigt die gerade betriebenen Modelle und ändert sich oft. Antwo
 
 ### BeaverNet
 
-**BeaverNet** ist ein kostenloses Gemeinschaftsnetzwerk: Menschen mit freien Grafikkarten betreiben Modelle für alle. Die Kachel erstellt ein **OpenAI-compatible**-Konto mit seiner Adresse. Erstelle einen kostenlosen Schlüssel unter `net.beaverai.org/account`.
+**BeaverNet** ist ein kostenloses Gemeinschaftsnetzwerk: Menschen mit freien Grafikkarten betreiben Modelle für alle. Die Kachel erstellt eine **OpenAI-kompatibel**-Verbindung mit der BeaverNet-Adresse. Erstelle einen kostenlosen Schlüssel unter `net.beaverai.org/connection`.
 
 ### OpenAI-compatible
 
@@ -175,7 +175,7 @@ NovelAI ist vorerst nur ein Bilddienst: Es gibt dafür keine Chat-Kachel.
 
 Unter **Images & video** hat jede Kachel ihre eigene Adresse und ihre eigene Regel dazu, ob ein Key nötig ist. Die Kacheln sind Stability AI, Together AI, NovelAI, Venice.ai, Atlas Cloud, fal.ai, SpicyAPI, Pollinations, Stable Horde, Seedance 2.0 und lokale Server: ComfyUI, SD Web UI (AUTOMATIC1111 / Forge), SwarmUI, RunPod Serverless (ComfyUI), Draw Things und Block Entropy. Draw Things, ComfyUI, SwarmUI, SD Web UI und RunPod tragen das Kennzeichen **Self-hosted**.
 
-Bild- und Videomodelle von OpenAI, OpenRouter, xAI, NanoGPT, Arli AI, Z.AI und Google kommen aus deinem Chat-Konto für diesen Dienst. Füge das Chat-Konto hinzu und wähle darin Modelle vom Typ **Image** oder **Video**.
+Bild- und Videomodelle von OpenAI, OpenRouter, xAI, NanoGPT, Arli AI, Z.AI und Google kommen aus deiner Chat-Verbindung für diesen Dienst. Füge die Chat-Verbindung hinzu und wähle darin Modelle vom Typ **Image** oder **Video**.
 
 Siehe [Anbieter für Bildgenerierung und Einrichtung](../media/image-providers.md) und [Szenenvideos generieren](../media/scene-video.md).
 
@@ -198,11 +198,11 @@ Der Typfilter **Stimme** unter **Hinzufügen** listet **ElevenLabs**, **PocketTT
 
 Jede Quelle trägt eine Standardadresse und ein Standardmodell ein. **Default voice** (Standardstimme) ist die Stimme, die gilt, solange nichts Spezifischeres festgelegt ist, etwa eine eigene Stimme pro Charakter. **Request timeout (seconds)** legt fest, wie lange Marinara auf eine gesprochene Zeile wartet. Erhöhe den Wert bei einem langsamen Sprachserver.
 
-Um das Sprachkonto zu wählen, das Marinara standardmäßig nutzt, klick auf der Verbindungen-Seite unter dem Hauptmodell auf **Aufgaben ›** und dann auf **Stimme (Text to Speech)**. Damit Nachrichten vorgelesen werden, wähl es als **Quelle** in der Karte **Sprachausgabe**. Siehe [Text to Speech (TTS) einrichten](../media/tts-setup.md) und [Eine Audioverbindung nutzen](../media/tts-setup.md#use-a-voice-model-from-an-account).
+Um die Sprachverbindung zu wählen, die Marinara standardmäßig nutzt, klick auf der Verbindungen-Seite unter dem Hauptmodell auf **Aufgaben ›** und dann auf **Stimme (Text to Speech)**. Damit Nachrichten vorgelesen werden, wähl sie als **Quelle** in der Karte **Sprachausgabe**. Siehe [Text to Speech (TTS) einrichten](../media/tts-setup.md) und [Eine Audioverbindung nutzen](../media/tts-setup.md#use-a-voice-model-from-a-connection).
 
 ## Musik und Soundeffekte
 
-Dieser Kontotyp erzeugt Instrumentalmusik und Soundeffekte, getrennt von Sprache. Um ein Konto hinzuzufügen, klick unter **Bibliothek → Verbindungen → Neue Verbindung** auf **Musik** und dann auf **ElevenLabs**, **SunoAPI** oder **Eigener Musikserver**. Siehe [Ein Konto für Musik & Soundeffekte hinzufügen](connecting-to-a-provider.md#adding-a-music--sound-effects-account). Auch ein Upgrade (siehe unten) oder ein Import kann ein solches Konto anlegen. Du bearbeitest es mit **Modell bearbeiten**, wählst dort seinen Dienst und schaltest **Musikgenerierung**, **Soundeffektgenerierung** oder beides ein. Die Game-Einrichtung fragt unter **Verbindung für Musik & Soundeffekte** danach; standardmäßig ist **Standardverbindung für Musik & Soundeffekte verwenden** ausgewählt.
+Dieser Verbindungstyp erzeugt Instrumentalmusik und Soundeffekte, getrennt von Sprache. Um eine Verbindung hinzuzufügen, klick unter **Bibliothek → Verbindungen → Neue Verbindung** auf **Musik** und dann auf **ElevenLabs**, **SunoAPI** oder **Eigener Musikserver**. Siehe [Eine Verbindung für Musik & Soundeffekte hinzufügen](connecting-to-a-provider.md#adding-a-music--sound-effects-connection). Auch ein Upgrade (siehe unten) oder ein Import kann eine solche Verbindung anlegen. Du bearbeitest sie mit **Modell bearbeiten**, wählst dort ihren Dienst und schaltest **Musikgenerierung**, **Soundeffektgenerierung** oder beides ein. Die Game-Einrichtung fragt unter **Verbindung für Musik & Soundeffekte** danach; standardmäßig ist **Standardverbindung für Musik & Soundeffekte verwenden** ausgewählt.
 
 Die Dienste:
 
@@ -216,7 +216,7 @@ Hinweise:
 - Musikstil-Prompts dürfen bis zu 1.000 Zeichen lang sein, Soundeffekt-Prompts bis zu 500.
 - Jede Anfrage kann bei deinem Anbieter Geld kosten. Siehe die [Musik-API](https://docs.sunoapi.org/suno-api/generate-music) und die [Soundeffekt-API](https://docs.sunoapi.org/suno-api/generate-sounds). SunoAPI-Soundeffekte wurden noch nicht mit einem kostenpflichtigen Konto geprüft.
 
-Beim Upgrade bekommt jedes Audio-Konto mit eingeschalteter Generierung ein separates Konto für Music & Sound Effects. Ältere eigenständige ElevenLabs-Einstellungen für Game können ein eigenes erzeugen, sodass du mehr als eines sehen kannst. Sprachkonten und Stimmenzuweisungen bleiben unverändert, und gespeicherte Game-Konto-IDs ändern sich nicht. Die Generierung funktioniert nur, wenn das passende migrierte Konto verfügbar ist und darin die Option für Musik oder Soundeffekte eingeschaltet ist. Wähle andernfalls ein anderes geeignetes Konto. Entfernst du ein migriertes Konto, wird es beim Neustart nicht neu angelegt. Aus einem Profil wiederhergestellte Endpunkte bleiben unverfügbar, bis du sie lokal geprüft und gespeichert hast.
+Beim Upgrade bekommt jede Audio-Verbindung mit eingeschalteter Generierung eine separate Verbindung für Music & Sound Effects. Ältere eigenständige ElevenLabs-Einstellungen für Game können eine eigene erzeugen, sodass du mehr als eine sehen kannst. Sprachverbindungen und Stimmenzuweisungen bleiben unverändert, und gespeicherte Game-Konto-IDs ändern sich nicht. Die Generierung funktioniert nur, wenn die passende migrierte Verbindung verfügbar ist und darin die Option für Musik oder Soundeffekte eingeschaltet ist. Wähle andernfalls eine andere geeignete Verbindung. Entfernst du eine migrierte Verbindung, wird sie beim Neustart nicht neu angelegt. Aus einem Profil wiederhergestellte Endpunkte bleiben unverfügbar, bis du sie lokal geprüft und gespeichert hast.
 
 Schalte generiertes Audio für jedes Game einzeln ein, oder schalte **Sound effects** (Soundeffekte) in den Befehlseinstellungen von Roleplay ein, um `[sound: description]` zu verwenden. Gacha Forge hat eine eigene Einstellung für generatives Audio. Die mitgelieferten Game-Sounds bleiben verfügbar, wenn die Generierung aus ist.
 
@@ -224,9 +224,9 @@ Schalte generiertes Audio für jedes Game einzeln ein, oder schalte **Sound effe
 
 Embeddings verwandeln Text in Zahlenlisten, damit Marinara verwandten Text finden kann. Sie treiben die semantische Suche in Lorebooks und Memory Recall an. Bei den meisten Chat-Diensten kannst du im Fenster **Modell bearbeiten** des Modells unter **Mehr** → **Semantische Suche (Embeddings)** ein Embedding-Modell und optional eine **URL des Embedding-Endpunkts** angeben.
 
-**Anthropic**, **Claude (Subscription)**, **OpenAI (ChatGPT)** und **Grok CLI (Subscription)** können keine Embeddings erzeugen. Nutze dort das Dropdown-Menü **Embedding provider** (Embedding-Anbieter), um ein anderes Konto mitzuverwenden, etwa ein OpenAI-kompatibles, **Google Gemini** oder das **Built-in model** (eingebautes Modell).
+**Anthropic**, **Claude (Subscription)**, **OpenAI (ChatGPT)** und **Grok CLI (Subscription)** können keine Embeddings erzeugen. Nutze dort das Dropdown-Menü **Embedding provider** (Embedding-Anbieter), um eine andere Verbindung mitzuverwenden, etwa eine OpenAI-kompatible, **Google Gemini** oder das **Built-in model** (eingebautes Modell).
 
-Um eine Embedding-Quelle für alle Konten ohne eigene Embedding-Einstellungen zu verwenden, klick auf der Verbindungen-Seite unter dem Hauptmodell auf **Aufgaben ›** und dann auf **Embeddings**. **Keine (eingebautes lokales Modell)** behält das eingebaute Embedding-Modell. Das eigene Embedding-Modell oder der **Embedding-Verbindung** eines Kontos hat weiterhin Vorrang. Vektorisiere nach einer Änderung deine Lorebooks und Erinnerungen erneut. Siehe [Semantische Suche für Lorebooks](../lorebooks/semantic-search.md).
+Um eine Embedding-Quelle für alle Verbindungen ohne eigene Embedding-Einstellungen zu verwenden, klick auf der Verbindungen-Seite unter dem Hauptmodell auf **Aufgaben ›** und dann auf **Embeddings**. **Keine (eingebautes lokales Modell)** behält das eingebaute Embedding-Modell. Das eigene Embedding-Modell oder die **Embedding-Verbindung** eines Kontos hat weiterhin Vorrang. Vektorisiere nach einer Änderung deine Lorebooks und Erinnerungen erneut. Siehe [Semantische Suche für Lorebooks](../lorebooks/semantic-search.md).
 
 ### Integriertes Embedding-Modell
 
@@ -238,9 +238,23 @@ Marinara kann ein Embedding-Modell ohne Konto auf deinem eigenen Computer ausfü
 | EmbeddingGemma-300M | 0,33 GB | Kleinere Computer, kürzere Texte |
 | Nemotron-3.5-Embed-1B | 2,06 GB | Text und Bilder |
 
-Nemotron-3.5-Embed-1B liest auch Bilder. Wenn du es als Modell für **Embeddings** nutzt, findet [Knowledge Retrieval](../agents/knowledge-sources.md#search-files-by-page) PDF-Seiten anhand ihres Bildinhalts, [Ressourcen nach Bedeutung finden](../game/game-assets.md#match-assets-by-meaning) berücksichtigt Hintergrundbilder und die [Wiederverwendung von Hintergründen](../media/scene-backgrounds.md) berücksichtigt deine Bibliotheksbilder. Es braucht mehr Arbeitsspeicher (etwa 3,6 GB während der Arbeit) und liest ein Bild auf einem Prozessor in etwa 10 bis 15 Sekunden, auf einer Grafikkarte schneller. Beim Herunterladen wird auch das neuere llama.cpp-Programm mitgeladen, das die Decision-Modelle nutzen, falls es auf deinem Computer noch nicht vorhanden ist. Polnisch wird nicht unterstützt.
+Nemotron-3.5-Embed-1B liest auch Bilder. Wenn du es als Modell für **Embeddings** nutzt, findet [Knowledge Retrieval](../agents/knowledge-sources.md#search-files-by-page) PDF-Seiten anhand ihres Bildinhalts, [Ressourcen nach Bedeutung finden](../game/game-assets.md#match-assets-by-meaning) berücksichtigt Hintergrundbilder, die [Wiederverwendung von Hintergründen](../media/scene-backgrounds.md) berücksichtigt deine Bibliotheksbilder, der [Background-Agent](../roleplay/backgrounds.md) kann Bibliotheksbilder mit unlesbaren Namen auswählen, die [Hintergründe-Seite](../appearance/chat-backgrounds.md#find-pictures-by-what-they-show) der Bibliothek findet Bilder anhand ihres Inhalts, und [Emojis und Sticker](../conversation/emoji-stickers-gifs.md) werden anhand ihrer Bilder angeboten. Es braucht mehr Arbeitsspeicher (etwa 3,6 GB während der Arbeit) und liest ein Bild auf einem Prozessor in etwa 10 bis 15 Sekunden, auf einer Grafikkarte schneller. Beim Herunterladen wird auch das neuere llama.cpp-Programm mitgeladen, das die Decision-Modelle nutzen, falls es auf deinem Computer noch nicht vorhanden ist. Polnisch wird nicht unterstützt.
 
-Der Modellwechsel ist sicher: Marinara mischt nie Vektoren zweier Modelle, sondern erstellt sie mit dem neuen Modell erneut.
+Der Modellwechsel ist sicher: Marinara mischt nie Vektoren zweier Modelle. Vektorisiere deine Lorebooks und Erinnerungen nach dem Wechsel erneut. Dateiseiten, der Asset-Abgleich und Hintergrundbilder werden von selbst neu aufbereitet.
+
+### Integriertes Embedding-Modell
+
+Marinara kann ein Embedding-Modell ohne Konto auf deinem eigenen Computer ausführen. Öffne **Verbindungen**, geh zum Tab **Integriert** und öffne **Built-in model**. Scrolle zu **Built-in model (embeddings)**, wähle unter **Modell** ein Modell und lade es herunter. **Für Embeddings verwenden** weist es der Aufgabe **Embeddings** zu.
+
+| Modell | Download | Gut geeignet für |
+| --- | --- | --- |
+| Qwen3-Embedding-0.6B (**Empfohlen**) | 0,64 GB | Beste Ergebnisse bei Text, lange Texte |
+| EmbeddingGemma-300M | 0,33 GB | Kleinere Computer, kürzere Texte |
+| Nemotron-3.5-Embed-1B | 2,06 GB | Text und Bilder |
+
+Nemotron-3.5-Embed-1B liest auch Bilder. Wenn du es als Modell für **Embeddings** nutzt, findet [Knowledge Retrieval](../agents/knowledge-sources.md#search-files-by-page) PDF-Seiten anhand ihres Bildinhalts, [Ressourcen nach Bedeutung finden](../game/game-assets.md#match-assets-by-meaning) berücksichtigt Hintergrundbilder, die [Wiederverwendung von Hintergründen](../media/illustrator-agent.md#check-pictures-with-a-decision-model) berücksichtigt deine Bibliotheksbilder, der [Background-Agent](../roleplay/backgrounds.md) kann Bibliotheksbilder mit unlesbaren Namen auswählen, die [Hintergründe-Seite](../appearance/chat-backgrounds.md#find-pictures-by-what-they-show) der Bibliothek findet Bilder anhand ihres Inhalts, und [Emojis und Sticker](../conversation/emoji-stickers-gifs.md) werden anhand ihrer Bilder angeboten. Es braucht mehr Arbeitsspeicher (etwa 3,6 GB während der Arbeit) und liest ein Bild auf einem Prozessor in etwa 10 bis 15 Sekunden, auf einer Grafikkarte schneller. Beim Herunterladen wird auch das neuere llama.cpp-Programm mitgeladen, das die Decision-Modelle nutzen, falls es auf deinem Computer noch nicht vorhanden ist. Polnisch wird nicht unterstützt.
+
+Der Modellwechsel ist sicher: Marinara mischt nie Vektoren zweier Modelle. Vektorisiere deine Lorebooks und Erinnerungen nach dem Wechsel erneut. Dateiseiten, der Asset-Abgleich und Hintergrundbilder werden von selbst neu aufbereitet.
 
 ## Zeitlimits
 

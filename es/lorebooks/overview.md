@@ -15,12 +15,11 @@ La coincidencia por palabra clave funciona con cualquier modelo y no necesita co
 ## Crear un lorebook y agregar una entrada
 
 1. Abre **Biblioteca** y luego **Lorebooks**. En una computadora, Biblioteca es la barra lateral de la derecha; en un teléfono o una tableta en vertical, es una página completa que se abre desde **Biblioteca** en la parte superior derecha.
-2. Haz clic en **Nuevo lorebook** en la parte superior. Se abre la ventana **Crear lorebook**.
+2. Haz clic en **Nuevo lorebook** en la parte superior. Se abre un lorebook nuevo, sin guardar, como una página.
 3. Escribe un **Name** (Nombre). Este campo es obligatorio.
 4. Agrega una **Description** (Descripción) si quieres.
 5. Elige una **Category** (Categoría). La predeterminada es **Other**. Si vas a vincular este lorebook a un personaje, elige **Character**, porque el selector del personaje solo muestra esa categoría.
-6. Haz clic en **Create lorebook**. El nuevo lorebook aparece en la lista.
-7. Haz clic en la fila del lorebook. El lorebook se abre como una página, con sus entradas listadas a la izquierda. No hay pestañas: **Ajustes del libro**, en la parte superior, contiene los ajustes de todo el lorebook.
+6. Haz clic en **Guardar** en la parte superior. Antes de esto no se guarda nada. El lorebook se guarda y se abre como una página, con sus entradas a la izquierda. No hay pestañas: **Ajustes del libro**, arriba, contiene los ajustes de todo el lorebook.
 8. Haz clic en **Nueva entrada** encima de la lista de entradas. La entrada nueva, llamada **Entrada nueva**, se abre en el editor de entradas. En una computadora ocupa el lado derecho de la página; en un teléfono o una tableta en vertical, se abre como una página completa.
 9. Escribe un nombre en **Nombre**, como `Eldoria`.
 10. En **Palabras clave principales**, escribe `Eldoria` y pulsa <kbd>Enter</kbd>.
@@ -97,6 +96,7 @@ En una ventana muy ancha (unos 2560 píxeles o más), un panel lateral junto a l
 - **⋯** al final de una fila (o haz clic derecho en la fila) tiene **Duplicate** (Duplicar), **Move to folder** (Mover a carpeta), **Export** (Exportar), **Select** (Seleccionar) y **Delete** (Eliminar). En una pantalla táctil, mantén pulsada la fila. **Duplicate** copia el lorebook con todas sus entradas y abre la copia.
 - Arrastra una fila por encima o por debajo de otra para establecer tu propio orden. El menú de orden cambia a **My order**.
 - **New folder** (Nueva carpeta; el icono de carpeta junto al título) añade una carpeta de biblioteca. Arrastra un lorebook sobre ella o usa **Move to folder**. Estas carpetas son distintas de las carpetas de entradas que hay dentro de un lorebook. Haz clic en una carpeta para plegarla y usa su **⋯** para cambiarle el nombre o eliminarla. Al eliminar una carpeta, se conservan sus lorebooks.
+- **Eliminar** mueve el lorebook a **Eliminados recientemente**, con **Deshacer** en el mensaje de confirmación. Restáuralo allí en un plazo de 30 días y volverá con sus entradas y sus vínculos con personajes y chats. Consulta [Eliminados recientemente](../chats/managing-chats.md#recently-deleted).
 - **Select** (Seleccionar; el icono de marca junto al título) pone una casilla en cada fila. Elige lorebooks y luego usa la barra de la parte inferior: **Move to folder**, **On or off** (Activar o desactivar), **Export** (un archivo `marinara-lorebooks.zip`) o **Delete**.
 
 ## En el diseño clásico: el panel Lorebooks
@@ -106,7 +106,7 @@ El panel clásico muestra las mismas carpetas y el mismo orden en forma de lista
 Debajo, tres botones de icono muestran su nombre cuando pasas el cursor sobre ellos.
 
 - **New** abre la ventana **Create Lorebook**.
-- **Importar** abre tu selector de archivos y la franja **Importar lorebook** en la parte superior de la página. Consulta [Importar y exportar lorebooks](import-export.md).
+- **Importar** abre la franja **Importar lorebook** en la parte superior de la página, con las opciones de importación y un botón **Examinar…**. Consulta [Importar y exportar lorebooks](import-export.md).
 - **Select** (Seleccionar) activa la selección múltiple, para que puedas exportar o eliminar varios lorebooks a la vez.
 
 Debajo de los botones:

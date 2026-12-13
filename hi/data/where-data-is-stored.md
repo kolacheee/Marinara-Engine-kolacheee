@@ -36,7 +36,7 @@ Marinara आपके अपने कंप्यूटर पर चलता 
 | `custom-stickers` | कस्टम स्टिकर की इमेज |
 | `notification-sounds` | आपकी अपनी नोटिफ़िकेशन आवाज़ |
 | `long-term-memory` | लंबी अवधि की मेमोरी वाले एजेंट का डेटा |
-| `lorebooks/images`, `prompts/images`, `agents/images`, `connections/images` | लोरबुक, प्रीसेट, एजेंट और अकाउंट से जुड़ी इमेज |
+| `lorebooks/images`, `prompts/images`, `agents/images`, `connections/images` | लोरबुक, प्रीसेट, एजेंट और कनेक्शन से जुड़ी इमेज |
 
 डेटा फ़ोल्डर में `backups/` ([ऑटोमैटिक बैकअप](backup-and-restore.md#automatic-backups)) और एन्क्रिप्शन की फ़ाइल भी रहती है। **बैकअप डाउनलोड करें** में टेबल का हर फ़ोल्डर, `storage` और कुंजी फ़ाइल शामिल रहती है।
 

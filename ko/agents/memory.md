@@ -9,8 +9,8 @@
 | 기능 | 하는 일 | 작동하는 모드 |
 | --- | --- | --- |
 | **Memory Recall** | 프롬프트에 더 이상 들어가지 않는 이전 메시지에서 방금 한 말과 관련된 부분을 찾아 추가합니다. | 모든 모드 |
-| **Chat Summary**(채팅 요약) | 오래된 메시지를 짧은 줄거리로 바꿔 넣습니다. | Roleplay |
-| **Automatic summarization**(자동 요약) | 하루 단위로 요약한 다음, 한 주 단위로 요약합니다. 항상 켜져 있습니다. | Conversation |
+| **Summaries**(요약)(Roleplay) | 오래된 메시지를 짧은 줄거리로 바꿔 넣습니다. | Roleplay |
+| **Summaries**(Conversation) | 하루 단위로 요약한 다음, 한 주 단위로 요약합니다. 항상 켜져 있습니다. | Conversation |
 | **Advanced Memory Recall**(고급 기억 회상) | 현재 기록, 장면 요약, 회상된 발췌를 함께 관리합니다. 선택 기능이며 Memory Recall 대신 사용합니다. | Roleplay와 Game Mode |
 
 Memory Recall과 요약은 하는 일이 서로 달라서 함께 켜 둘 수 있습니다. Memory Recall과 Advanced Memory Recall은 함께 쓸 수 없으므로 **Chat settings → Memory Recall**(채팅 설정 → 기억 회상)의 **Memory**(기억)에서 **Off**(꺼짐), **Simple**(단순), **Advanced**(고급) 중 하나를 고릅니다.
@@ -39,19 +39,19 @@ Memory Recall은 임베딩을 사용합니다. 임베딩은 메시지의 의미�
 
 Memory Recall에는 지문을 만드는 모델이 필요합니다. 아무것도 설정하지 않으면 Marinara는 **Marinara's own search**(아래 참고)를 사용하며, 대부분은 이것으로 충분합니다. 대신 서비스를 사용하려면 채팅 설정이 아니라 계정에서 설정하세요.
 
-시작하기 전에: 임베딩을 제공하는 계정이 필요합니다. [AI 제공자에 연결하기](../connections/connecting-to-a-provider.md)를 참고하세요.
+시작하기 전에: 임베딩을 제공하는 연결이 필요합니다. [AI 제공자에 연결하기](../connections/connecting-to-a-provider.md)를 참고하세요.
 
 1. **Connections**(연결)를 열고 모델을 클릭해 **Edit model**(모델 편집)을 여세요.
 2. **More**(더보기)를 클릭하고 **Semantic search (embeddings)**(시맨틱 검색)를 찾으세요.
 3. 임베딩 모델 이름을 입력하세요. 예를 들면 `text-embedding-3-small`입니다.
 4. 선택 사항: 주소를 바꾸려면 **Embedding endpoint URL**(임베딩 엔드포인트 URL)을 설정하세요.
-5. 선택 사항: 다른 계정의 키와 주소를 빌려 쓰려면 **Embedding provider**(임베딩 연결)를 사용하세요. **Same as this provider**(이 연결과 동일)는 이 계정 자체의 키와 주소를 그대로 씁니다.
+5. 선택 사항: 다른 연결의 키와 주소를 빌려 쓰려면 **Embedding provider**(임베딩 연결)를 사용하세요. **Same as this provider**(이 연결과 동일)는 이 연결 자체의 키와 주소를 그대로 씁니다.
 
-임베딩을 제공하지 않는 서비스도 있습니다. 그럴 때 Marinara는 OpenAI 호환 계정, Google, 내장 모델 같은 임베딩 전용 계정을 고르라고 안내합니다.
+임베딩을 제공하지 않는 서비스도 있습니다. 그럴 때 Marinara는 OpenAI 호환 연결, Google, 내장 모델 같은 임베딩 전용 연결을 고르라고 안내합니다.
 
-어디서나 소스 하나를 쓰려면 **Connections**의 **Jobs**(작업) 페이지(**Main model**(메인 모델) 아래의 **Jobs ›**(작업 ›))에서 **Embeddings**(임베딩) 작업에 사용할 소스를 고르세요. 자체 임베딩 모델이 없는 계정은 그 소스를 사용합니다. 계정에 직접 설정한 값이 계속 우선합니다.
+어디서나 소스 하나를 쓰려면 **Connections**의 **Jobs**(작업) 페이지(**Main model**(메인 모델) 아래의 **Jobs ›**(작업 ›))에서 **Embeddings**(임베딩) 작업에 사용할 소스를 고르세요. 자체 임베딩 모델이 없는 연결은 그 소스를 사용합니다. 연결에 직접 설정한 값이 계속 우선합니다.
 
-임베딩 계정도 **Embeddings** 기본값도 없으면 Marinara는 **Marinara's own search**로 대체합니다. 처음 필요할 때 한 번 다운로드하는 작은 모델이며, API 키 없이 컴퓨터에서 실행됩니다. Lite 빌드나 Android에서는 실행되지 않습니다. 특히 영어 이외의 언어에서 더 나은 결과를 얻으려면 **Library → Connections → On this device → Embeddings**(라이브러리 → 연결 → 이 기기 → 임베딩)에서 내장 임베딩 모델을 다운로드하세요. 이 모델은 [Sidecar](../connections/local-model.md)를 다운로드할 때 설치되는 프로그램에서 실행됩니다.
+임베딩 연결도 **Embeddings** 기본값도 없으면 Marinara는 **Marinara's own search**로 대체합니다. 처음 필요할 때 한 번 다운로드하는 작은 모델이며, API 키 없이 컴퓨터에서 실행됩니다. Lite 빌드나 Android에서는 실행되지 않습니다. 특히 영어 이외의 언어에서 더 나은 결과를 얻으려면 **Library → Connections → On this device → Embeddings**(라이브러리 → 연결 → 이 기기 → 임베딩)에서 내장 임베딩 모델을 다운로드하세요. 이 모델은 [Sidecar](../connections/local-model.md)를 다운로드할 때 설치되는 프로그램에서 실행됩니다.
 
 같은 설정이 로어북 시맨틱 검색에도 쓰이므로, 한 번만 설정하면 두 기능에 모두 적용됩니다.
 
@@ -102,11 +102,11 @@ Memory Recall은 프롬프트에 더 이상 없는 메시지만 다시 가져옵
 
 <a id="chat-summary-roleplay"></a>
 
-## Chat Summary(Roleplay)
+## Roleplay의 요약
 
-Chat Summary는 오래된 메시지를 요약 항목이라고 부르는 짧은 줄거리로 압축합니다. 각 항목은 AI가 쓸 수도 있고 직접 쓸 수도 있으며, 항목마다 켜고 끌 수 있습니다. Roleplay 채팅에서만 쓸 수 있습니다.
+Roleplay의 **Summaries** 섹션은 오래된 메시지를 요약 항목이라고 부르는 짧은 줄거리로 압축합니다. 각 항목은 AI가 쓸 수도 있고 직접 쓸 수도 있으며, 항목마다 켜고 끌 수 있습니다.
 
-**Chat settings**를 열고 **Lorebooks**(로어북) 아래의 **Chat Summary**를 펼치세요. 컴퓨터에서는 별도 창으로 꺼낼 수 있습니다. [채팅 설정 개요](../chats/chat-settings.md#popping-a-section-out-into-its-own-window)를 참고하세요.
+**Chat settings**를 열고 **Lorebooks**(로어북) 아래의 **Summaries**를 펼치세요. 컴퓨터에서는 별도 창으로 꺼낼 수 있습니다. [채팅 설정 개요](../chats/chat-settings.md#popping-a-section-out-into-its-own-window)를 참고하세요.
 
 ### 요약 항목 만들기
 
@@ -132,7 +132,7 @@ Chat Summary는 오래된 메시지를 요약 항목이라고 부르는 짧은 �
 ### 요약 프롬프트, 제공자, 출력 크기
 
 - **Summary Prompt**(요약 프롬프트): AI가 사용하는 지시를 바꾸려면 **Edit**를 클릭하세요. **Templates**(템플릿)를 클릭하면 **New template**(새 템플릿), **Duplicate**(복제), **Edit**, **Delete**로 저장된 프롬프트를 관리할 수 있습니다. 템플릿은 전역 설정입니다. 한 Roleplay 채팅에서 템플릿을 고르면 모든 Roleplay 채팅의 프롬프트가 바뀝니다.
-- **Summary Provider**(요약 연결): 요약을 쓰는 계정입니다. 기본 에이전트 계정을 먼저 쓰고, 그다음으로 채팅 자체의 계정을 씁니다.
+- **Summary Provider**(요약 연결): 요약을 쓰는 연결입니다. 기본 에이전트 연결을 먼저 쓰고, 그다음으로 채팅 자체의 연결을 씁니다.
 - **Maximum output size**(최대 출력 크기): 요약의 최대 길이입니다. 기본값은 4096토큰이고, 1에서 32768까지 지정할 수 있습니다.
 
 ### 표시 옵션
@@ -141,7 +141,7 @@ Chat Summary는 오래된 메시지를 요약 항목이라고 부르는 짧은 �
 - **Recent message tail**(유지할 최근 메시지 수): 숨기기가 켜져 있어도 최신 메시지를 이 개수만큼 보이게 둡니다. 기본값은 10입니다. 0 이상의 정수라면 무엇이든 쓸 수 있습니다. 0으로 두면 요약된 묶음 전체를 숨깁니다. 값이 클수록 프롬프트가 커지고 비용도 늘어납니다.
 - **Collapse hidden messages**(숨겨진 메시지 접기): 숨겨진 메시지가 채팅 기록에 어떻게 표시될지 바꿉니다.
 
-유지할 최근 메시지 수는 요약된 메시지에 적용되는 제한입니다. 요약된 메시지가 유지할 최근 메시지보다 오래되었으면, 다음 요약이 숨기기 전이라도 바로 프롬프트에서 빠집니다. 아직 어떤 요약에도 포함되지 않은 오래된 메시지는 빼면 내용이 사라지므로 계속 전송됩니다. 이런 메시지가 있으면 Chat Summary는 **Recent message tail** 아래에 그 개수를 표시합니다. 이 메시지를 요약하려면 **Summarize older messages**를 클릭하세요.
+유지할 최근 메시지 수는 요약된 메시지에 적용되는 제한입니다. 요약된 메시지가 유지할 최근 메시지보다 오래되었으면, 다음 요약이 숨기기 전이라도 바로 프롬프트에서 빠집니다. 아직 어떤 요약에도 포함되지 않은 오래된 메시지는 빼면 내용이 사라지므로 계속 전송됩니다. 이런 메시지가 있으면 Summaries는 **Recent message tail** 아래에 그 개수를 표시합니다. 이 메시지를 요약하려면 **Summarize older messages**를 클릭하세요.
 
 ### 메시지 삭제하기
 
@@ -157,14 +157,14 @@ Chat Summary는 오래된 메시지를 요약 항목이라고 부르는 짧은 �
 
 병합된 그룹 채팅에서는 답변 하나가 모든 캐릭터를 대신해 말합니다. `{{#if char == "Kaito"}}…{{/if}}`처럼 특정 캐릭터를 위해 쓴 항목의 일부는 그 부분이 적용되는 모든 캐릭터에게 유지되며, "known only to Kaito"처럼 누가 아는지 표시됩니다. Advanced Memory의 **Narrator**(내레이터)만 받는 부분은 포함하지 않습니다. 캐릭터가 한 명씩 답하는 그룹 채팅과 캐릭터가 하나인 채팅에서는 각 캐릭터가 이전과 같이 항목을 읽으며, Narrator는 모든 부분을 읽습니다.
 
-## Automatic summarization(Conversation)
+## Conversation의 요약
 
 Conversation 채팅은 날짜별로 하루를 요약한 다음, 끝난 주를 묶어 주간 요약을 만듭니다. 그러면 프롬프트에는 주간 요약, 이번 주의 일별 요약, 오늘 메시지만 담깁니다. 이 기능은 스스로 작동하며 끌 수 없습니다.
 
 ### 요약 편집하기
 
 1. Conversation 채팅을 열고 **Chat settings**를 클릭하세요.
-2. **Automatic summarization**을 찾으세요.
+2. **Summaries**를 찾으세요.
 3. **Edit summaries**(요약 편집)를 클릭하세요.
 
 창에는 주간 항목이 먼저 나오고, 아직 주간으로 묶이지 않은 날짜가 그 뒤에 나옵니다. 항목을 펼치면 **Summary**(요약) 본문과 **Key Details**(주요 내용) 행을 편집할 수 있습니다.
@@ -200,7 +200,7 @@ Advanced Memory Recall은 현재 기록 창, 연속성 요약, 오래된 발췌�
 | --- | --- | --- |
 | **Maximum allowed context before compression (tokens)** | 65,000 | 송신 프롬프트가 이 크기에 도달하면 오래된 컨텍스트를 잘라내고 회상용으로 요약합니다. |
 | **Summary and recall budget (tokens)** | 6,500 | 컨텍스트 중 기억에 쓸 양입니다. 최대값의 10% 이상을 권장합니다. |
-| **Helper model** | 에이전트 계정, 없으면 채팅 계정 | 장면 판단, 요약, 연속성을 담당합니다. |
+| **Helper model** | 에이전트 연결, 없으면 채팅 연결 | 장면 판단, 요약, 연속성을 담당합니다. |
 | **Maximum recalled scenes**(최대 회상 장면 수) | 3 | 응답마다 회상하는 장면 수의 상한입니다. 0은 선택적 장면 회상을 끕니다. |
 | **Moving context**(이동 컨텍스트) | 메시지 3개에서 5개 | 회상된 발췌 하나에 들어가는 메시지 수입니다. 둘 다 0이면 발췌 없이 요약만 제공합니다. |
 | **Standalone scene check interval (messages)**(단독 장면 검사 주기, 메시지 수) | 5 | 장면 검사와 장면 검사 사이에 지나가는 새 메시지 수입니다. |
@@ -210,7 +210,7 @@ Advanced Memory Recall은 현재 기록 창, 연속성 요약, 오래된 발췌�
 
 기본 예산은 기본 최대값의 10%입니다. 나중에 최대값을 바꿔도 예산은 바뀌지 않습니다. 상한은 지침, 메시지, 회상된 컨텍스트, 도구, 첨부 파일을 포함한 예상 송신 프롬프트 전체에 적용됩니다. 응답 토큰과 안전 여유분은 별도입니다. 이 값은 추정치이며, 정확한 토크나이저 수치나 과금 한도가 아닙니다.
 
-모든 기억 요약 호출은 **Chat Summary → Maximum output size**를 사용하며, 추론할 공간을 남기기 위해 출력 토큰을 최소 8,196개 확보합니다.
+모든 기억 요약 호출은 **Summaries → Maximum output size**(Roleplay)를 사용하며, 추론할 공간을 남기기 위해 출력 토큰을 최소 8,196개 확보합니다.
 
 ### 기존 기록 준비하기
 
@@ -265,13 +265,13 @@ Advanced Memory는 그 메시지에서 장면 변화를 다시 찾고, 바뀐 �
 Decision 모델은 예/아니요 질문에 답하는 작은 모델입니다. 기본값은 꺼짐이며 Roleplay 채팅마다 저장됩니다.
 
 1. Advanced Memory에서 **Use Decision model**을 켜세요.
-2. **Memory Decision connection**(기억용 판단 연결)에서 모델을 고르세요. **Built-in model**(내장 모델) 아래에는 전역 **Decision model**(결정 모델)과 같은 모델이 나열됩니다. 아직 답할 수 없는 모델은 회색으로 표시되고 그 이유가 함께 나오며, 중지된 모델은 요청을 받으면 시작됩니다. **Connections** 아래에는 저장해 둔 Decision 계정이 나열됩니다. [Decision 모델](../connections/decision-models.md)을 참고하세요.
+2. **Memory Decision connection**(기억용 판단 연결)에서 모델을 고르세요. **Built-in model**(내장 모델) 아래에는 전역 **Decision model**(결정 모델)과 같은 모델이 나열됩니다. 아직 답할 수 없는 모델은 회색으로 표시되고 그 이유가 함께 나오며, 중지된 모델은 요청을 받으면 시작됩니다. **Connections** 아래에는 저장해 둔 Decision 연결이 나열됩니다. [Decision 모델](../connections/decision-models.md)을 참고하세요.
 
 이 선택은 전역 Decision 기본값과 별개입니다.
 
 이 모델은 기록을 준비할 때와 진행 중인 장면을 검사할 때 장면 경계를 찾습니다. 새 응답 전에는 두 단계에 걸쳐 기억을 고릅니다. 자세한 내용은 [Decision 회상의 작동 방식](#how-decision-recall-works)을 참고하세요.
 
-호스팅 계정에는 최근 대화 텍스트와, 평가 대상으로 추린 장면 요약이나 메시지가 전송되며, 응답 하나에 여러 요청의 요금이 청구될 수 있습니다. 회상은 후보를 보내기 전에 캐릭터 접근 권한으로 걸러 냅니다.
+호스팅 연결에는 최근 대화 텍스트와, 평가 대상으로 추린 장면 요약이나 메시지가 전송되며, 응답 하나에 여러 요청의 요금이 청구될 수 있습니다. 회상은 후보를 보내기 전에 캐릭터 접근 권한으로 걸러 냅니다.
 
 <a id="deciding-who-sees-new-messages"></a>
 
@@ -352,7 +352,7 @@ Game Mode 채팅도 같은 방식으로 Advanced Memory Recall을 켭니다. **C
 | 관련된 내용이 없는 것 같을 때 | 회상은 관련이 깊은 기억만 추가합니다. 아무것도 추가하지 않는 것은 정상입니다. |
 | 채팅이 짧을 때 Memory Recall이 아무것도 추가하지 않음 | 정상입니다. 회상은 컨텍스트 창에 더 이상 들어가지 않는 메시지만 추가합니다. [Memory Recall이 추가하는 내용](#what-memory-recall-adds)을 참고하세요. |
 | 임베딩 모델을 바꾼 뒤 회상이 나빠졌을 때 | **Memories for This Chat**에서 다시 만들기 아이콘을 사용하세요. |
-| 요약이 생성되지 않을 때 | 채팅에 작동하는 텍스트 계정이 필요합니다. Chat Summary는 **Summary Provider**를 사용합니다. 쓸 수 있는 계정이 없으면 생성을 건너뜁니다. |
+| 요약이 생성되지 않을 때 | 채팅에 작동하는 텍스트 연결이 필요합니다. Roleplay의 **Summaries**는 **Summary Provider**를 사용합니다. 쓸 수 있는 연결이 없으면 생성을 건너뜁니다. |
 | AI 요약이 나타나지 않을 때 | **Review agent outputs**가 승인을 기다리고 있을 수 있습니다. |
 | 요약이 멈춰 있을 때 | 실패한 요약은 잠시 뒤 다시 시도합니다. **Summarize older messages**(Roleplay)나 **Backfill**(Conversation)을 실행하세요. |
 | 장면에 **Check who was there** 표시가 붙었을 때 | **Fix**를 누르거나, **Access memories for this chat**에서 장면을 열고 **Edit character access**(캐릭터 접근 권한 편집)를 사용하세요. |
@@ -421,7 +421,7 @@ Game Mode 채팅도 같은 방식으로 Advanced Memory Recall을 켭니다. **C
 - 요청 하나가 실패하거나, 시간 초과되거나, 너무 크면 해당 기억만 일반 회상으로 골라 모델이 고른 장면 뒤에 두며, 회상 기록에 그렇게 표시됩니다. 연결이 없거나 한 단계에서 답이 하나도 오지 않으면 완전히 후보 목록의 순위와 텍스트 검색으로 전환합니다. 장면 판단을 사용할 수 없으면 기본 장면 검사로 전환합니다.
 - 이 모드에서도 임베딩을 만듭니다. 새로 요약된 장면은 바로 임베딩을 받습니다. 오래된 장면과 다른 임베딩 모델로 만든 장면은 응답 후에 몇 개씩 임베딩을 받습니다. **Reindex**는 한 번에 모두 만듭니다.
 - **Peek Prompt → Decision diagnostics → Advanced Memory activity**(프롬프트 미리보기 → 결정 진단 → 고급 기억 활동)에는 최근 회상과 장면 검사의 저장된 결과가 표시됩니다. 모델, 시간, 점수, 선택된 기억이나 장면 시작 지점, 대체 처리 상태, 장면에 발췌가 없는 이유를 볼 수 있습니다. 최대 128개 결과를 보관합니다. 예측이 아니라 과거 활동입니다. 열어도 판단을 다시 실행하지 않습니다. 호환되는 스와이프는 저장된 선택을 재사용합니다. 이어 쓰기는 기억을 다시 고릅니다.
-- 호스팅 Decision 계정은 컨텍스트 예산 안에서 제한된 묶음을 받습니다. 관리형 Open-Jev 모델은 측정한 질문당 시간을 사용하며, Decision 계정은 한 요청의 질문에 한꺼번에 답하므로 요청마다 한 번만 셉니다.
+- 호스팅 Decision 연결은 컨텍스트 예산 안에서 제한된 묶음을 받습니다. 관리형 Open-Jev 모델은 측정한 질문당 시간을 사용하며, Decision 연결은 한 요청의 질문에 한꺼번에 답하므로 요청마다 한 번만 셉니다.
 
 ### 프리셋 배치
 

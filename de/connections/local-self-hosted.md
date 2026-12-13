@@ -2,9 +2,9 @@
 
 In dieser Anleitung erfährst du, wie du Marinara Engine mit einem KI-Modell verbindest, das auf deinem eigenen Rechner oder Server läuft, über ein Programm wie Ollama, LM Studio, KoboldCpp, llama.cpp, TabbyAPI, vLLM oder text-generation-webui (oobabooga). Zu Sidecar, dem kleinen eingebauten Modell, das Marinara ohne separaten Server selbst ausführt, siehe [Sidecar einrichten](local-model.md).
 
-## Eine Custom-Verbindung einrichten
+## Eine OpenAI-kompatible Verbindung einrichten
 
-In der App heißt diese Art von Konto **OpenAI-kompatibel**. Das bedeutet, dass der Server dasselbe Anfrageformat akzeptiert wie die Chat-API von OpenAI. Ollama, LM Studio, KoboldCpp, llama.cpp, TabbyAPI, vLLM und text-generation-webui tun das alle.
+In der App heißt diese Art von Verbindung **OpenAI-kompatibel**. Das bedeutet, dass der Server dasselbe Anfrageformat akzeptiert wie die Chat-API von OpenAI. Ollama, LM Studio, KoboldCpp, llama.cpp, TabbyAPI, vLLM und text-generation-webui tun das alle.
 
 Bevor du anfängst, installiere einen Modellserver, starte ihn und lade ein Modell darin. Lade zum Beispiel Ollama von `ollama.com` herunter und folge seinen Schritten, um ein Modell zu holen. Marinara verbindet sich mit dem Server, startet ihn aber nicht für dich. Der Server beantwortet Anfragen unter einer Webadresse auf deinem Rechner, dem sogenannten Endpunkt.
 
@@ -12,10 +12,10 @@ Bevor du anfängst, installiere einen Modellserver, starte ihn und lade ein Mode
 2. Server, die Marinara auf seinem Rechner als laufend erkannt hat, stehen zuerst, jeweils mit der Anzahl ihrer Modelle. Klick unter **Selbst gehostet** auf deinen Server: **Ollama**, **LM Studio**, **KoboldCpp**, **llama.cpp**, **TabbyAPI**, **vLLM** oder **text-generation-webui**. Du kannst seinen Namen auch in **Dienste suchen** eingeben: `tabby`, `vllm`, `ooba` und `oobabooga` finden sie ebenfalls. Für jeden anderen Server klick oben auf **Proxy** und gib seine Adresse ein.
 3. Prüf **Serveradresse**. Bei den genannten Servern ist die übliche Adresse schon eingetragen. Bei einem anderen Server tippst du seine Adresse ein. Siehe die Tabelle unten. Eine vollständige Chat-Adresse mit `/chat/completions` am Ende funktioniert ebenfalls. Marinara nutzt den Teil davor. Marinara prüft die Adresse während der Eingabe und zeigt unter dem Feld, ob der Server antwortet.
 4. Die meisten lokalen Server brauchen keinen Key, also lass **API-Schlüssel (optional)** leer. Bei TabbyAPI ist das anders: Es erstellt beim ersten Start einen Key und lehnt Anfragen ohne ihn ab. Deshalb steht sein Feld **API-Schlüssel** direkt unter der Adresse. Füge den `api_key` aus `api_tokens.yml` im TabbyAPI-Ordner ein (oder schalte die Key-Prüfung mit `disable_auth` aus). Unter **Weitere Optionen** findest du **Anfragen pro Minute** und **Parallele Anfragen** (siehe [Anfragen kommen in Aufgabenreihenfolge dran](#requests-go-in-task-order)).
-5. Klick auf **Verbinden**. Ist die Prüfung fehlgeschlagen, heißt die Schaltfläche **Trotzdem fortfahren** und speichert das Konto ohne bestandene Prüfung.
-6. Im Fenster steht jetzt „_Dein Konto_ ist verbunden“, dann „N Modelle in _deinem Konto_ gefunden. Verwenden für:“ (oder „In _deinem Konto_ gefunden – verwenden für:“). Hak **Main** an, damit dieser Server deine Chats beantwortet. Listet der Server mehrere Modelle auf, wähl das Modell im Auswahlmenü unter **Main**; andernfalls nennt die Zeile darunter das verwendete Modell. Klick auf **Fertig**. **Vorerst überspringen** (oder das Schließen des Fensters) fügt das Konto ohne Aufgabe hinzu. Weise ihm später im Bereich **Hauptmodell** oben unter **Verbindungen** eine zu.
+5. Klick auf **Verbinden**. Ist die Prüfung fehlgeschlagen, heißt die Schaltfläche **Trotzdem fortfahren** und speichert die Verbindung ohne bestandene Prüfung.
+6. Im Fenster steht jetzt „_Deine Verbindung_ ist verbunden“, dann „N Modelle in _deiner Verbindung_ gefunden. Verwenden für:“ (oder „In _deiner Verbindung_ gefunden – verwenden für:“). Hak **Main** an, damit dieser Server deine Chats beantwortet. Listet der Server mehrere Modelle auf, wähl das Modell im Auswahlmenü unter **Main**; andernfalls nennt die Zeile darunter das verwendete Modell. Klick auf **Fertig**. **Vorerst überspringen** (oder das Schließen des Fensters) fügt die Verbindung ohne Aufgabe hinzu. Weise ihr später im Bereich **Hauptmodell** oben unter **Verbindungen** eine zu.
 
-Das Konto erscheint jetzt mit seinen Modellen unter **Verbindungen**. Zum Umbenennen klick auf seinen Titel.
+Die Verbindung erscheint jetzt mit ihren Modellen unter **Verbindungen**. Ein benannter Server (Ollama, LM Studio …) behält seinen Namen; einer, den du unter **Proxy** per Adresse hinzugefügt hast, bekommt diese Adresse als Namen, etwa `192.168.1.20:5001`. Zum Umbenennen klick auf ihren Titel.
 
 Wenn es nicht funktioniert hat:
 
@@ -26,11 +26,11 @@ Für einen selbst betriebenen Sprachserver wie Kokoro oder AllTalk siehe [Dein e
 
 ## Das jeweils geladene Servermodell nutzen
 
-Ein lokaler oder selbst gehosteter Server kann mit dem Modell antworten, das er gerade geladen hat. Deshalb kann sein Konto ein Modell **Standard** enthalten. In der Verbindungstabelle steht dazu „Das Modell, das der Server gerade geladen hat“, und es hat keinen Stern.
+Ein lokaler oder selbst gehosteter Server kann mit dem Modell antworten, das er gerade geladen hat. Deshalb kann seine Verbindung ein Modell **Standard** enthalten. In der Verbindungstabelle steht dazu „Das Modell, das der Server gerade geladen hat“, und es hat keinen Stern.
 
 - llama.cpp und KoboldCpp führen ein Modell aus und antworten damit unabhängig vom Modellnamen in der Anfrage. Deshalb sendet Standard keinen Modellnamen.
 - Ollama und LM Studio brauchen einen Namen. Bei ihnen fragt Standard den Server, welches Modell läuft (über Ollamas `/api/ps` bzw. das geladene Modell von LM Studio), und sendet diesen Namen. Läuft in Ollama kein Modell, stoppt die Antwort mit „Ollama has no model running“: Starte eines mit `ollama run <model>` oder füge ein benanntes Modell hinzu. Antwortet Ollama unter seiner üblichen Adresse (Port 11434) nicht auf diese Frage, stoppt die Antwort mit „Ollama did not say which model is running“, statt keinen Namen zu senden.
-- Ein neues Konto für einen Server auf deinem Rechner oder in deinem Netzwerk kann je nach Server mit einem Modell **Standard** beginnen. Falls deines keines hat oder du später eines hinzufügen möchtest, klick am Konto auf **⋯** und wähl **Modell hinzufügen**. **Standard** steht in der ersten Zeile.
+- Eine neue Verbindung für einen Server auf deinem Rechner oder in deinem Netzwerk kann je nach Server mit einem Modell **Standard** beginnen. Falls deine keines hat oder du später eines hinzufügen möchtest, klick an der Verbindung auf **⋯** und wähl **Modell hinzufügen**. **Standard** steht in der ersten Zeile.
 - Nutze **Standard** wie jedes andere Modell: Mach es im Bereich **Hauptmodell** zu **Main** oder wähl es unter **Modell für diesen Chat**.
 - Klick auf **Standard**, um ihm eigene Einstellungen zu geben, etwa Parameter und Prompt-Preset, genau wie einem benannten Modell.
 
@@ -91,13 +91,13 @@ Dasselbe Modell kann auch Entscheidungsfragen beantworten, etwa Aktivierungsprü
 
 ## Anfragen kommen in Aufgabenreihenfolge dran
 
-Über eine Custom-Verbindung zu einem Server auf deinem eigenen Rechner oder in deinem Heimnetzwerk schickt Marinara zwei Anfragen gleichzeitig, in dieser Aufgabenreihenfolge: zuerst Agenten, die vor der Antwort laufen, dann die Antwort, dann Agenten, die parallel dazu oder danach laufen, und schließlich alles andere. Einer der beiden Plätze bleibt für die Antwort frei. So muss die Antwort nie auf einen Tracker oder einen Helfer für Erinnerungen warten.
+Über eine OpenAI-kompatible Verbindung zu einem Server auf deinem eigenen Rechner oder in deinem Heimnetzwerk schickt Marinara zwei Anfragen gleichzeitig, in dieser Aufgabenreihenfolge: zuerst Agenten, die vor der Antwort laufen, dann die Antwort, dann Agenten, die parallel dazu oder danach laufen, und schließlich alles andere. Einer der beiden Plätze bleibt für die Antwort frei. So muss die Antwort nie auf einen Tracker oder einen Helfer für Erinnerungen warten.
 
-Verarbeitet dein Server eine andere Anzahl von Anfragen gleichzeitig (zum Beispiel über `OLLAMA_NUM_PARALLEL` in Ollama oder die Einstellung für parallele Anfragen in LM Studio oder KoboldCpp), klick auf der Kontokarte auf **Schlüssel, Adresse, Guthaben**, um **Konto bearbeiten** zu öffnen. Öffne **Weitere Optionen** und setze **Parallele Anfragen** auf dieselbe Zahl (bei leerem Feld wird 2 angezeigt). Bei zwei oder mehr lassen Tracker und Aufgaben im Hintergrund einen Platz für die Antwort frei. Bei 1 läuft alles strikt nacheinander. Eine Antwort muss dann unter Umständen warten, bis ein laufender Tracker fertig ist.
+Verarbeitet dein Server eine andere Anzahl von Anfragen gleichzeitig (zum Beispiel über `OLLAMA_NUM_PARALLEL` in Ollama oder die Einstellung für parallele Anfragen in LM Studio oder KoboldCpp), klick auf der Verbindungskarte auf **Schlüssel, Adresse, Guthaben**, um **Verbindung bearbeiten** zu öffnen. Öffne **Weitere Optionen** und setze **Parallele Anfragen** auf dieselbe Zahl (bei leerem Feld wird 2 angezeigt). Bei zwei oder mehr lassen Tracker und Aufgaben im Hintergrund einen Platz für die Antwort frei. Bei 1 läuft alles strikt nacheinander. Eine Antwort muss dann unter Umständen warten, bis ein laufender Tracker fertig ist.
 
 ## Der Schalter Treat as local/custom endpoint
 
-In **Edit model** sitzt unter **Local / custom endpoint** ein Schalter namens **Treat as local/custom endpoint** (als lokalen/eigenen Endpunkt behandeln). Er ist standardmäßig aus. Er erscheint nur bei älteren Modellen, die an kein Konto gebunden sind. Bei Modellen, die du jetzt hinzufügst, erscheint er nie.
+In **Edit model** sitzt unter **Local / custom endpoint** ein Schalter namens **Treat as local/custom endpoint** (als lokalen/eigenen Endpunkt behandeln). Er ist standardmäßig aus. Er erscheint nur bei älteren Modellen, die an keine Verbindung gebunden sind. Bei Modellen, die du jetzt hinzufügst, erscheint er nie.
 
 Schalte ihn für einen Proxy oder einen selbst gehosteten Server ein, der kein bekannter Dienst ist. Dann versucht Marinara Tool-Aufrufe immer, und Professor Mari darf statt ausschließlich nativer Tool-Aufrufe ein Ersatzverfahren für Tools nutzen (ein JSON-Tool-Protokoll). Schalte ihn ein, wenn Professor Mari nach einem Tool-Einsatz stehen bleibt oder wenn dein Server zwar OpenAI-Kompatibilität verspricht, Tool-Aufrufe aber nicht gut beherrscht. Funktioniert dein Modell ohne ihn, lass ihn aus.
 
@@ -112,7 +112,7 @@ Marinara sendet jede Anfrage als Nachrichtenliste an den Chat-Completions-Endpun
 | Einstellung in Marinara | Schlüssel in der Anfrage | Hinweise |
 | --- | --- | --- |
 | **Temperatur**, **Top P**, **Maximale Ausgabe-Tokens** | `temperature`, `top_p`, `max_tokens` | Jeder Server. |
-| **Häufigkeit**, **Anwesenheit** | `frequency_penalty`, `presence_penalty` | Werden gesendet, wenn sie nicht 0 sind. |
+| **Häufigkeitsstrafe**, **Präsenzstrafe** | `frequency_penalty`, `presence_penalty` | Werden gesendet, wenn sie nicht 0 sind. |
 | **Top K**, **Min P** | `top_k`, `min_p` | Werden an eigene Endpunkte gesendet, wenn sie nicht 0 sind. |
 | **Ausführlichkeit** | `verbosity` | Nur wenn die Modell-ID ein GPT-5- oder GPT-6-Modell bezeichnet. Andere Modelle erhalten diesen Wert nie. |
 | **Stoppsequenzen** | `stop` | Eine pro Zeile unter **Erweiterte Parameter**; schreib `\n` für einen Zeilenumbruch. |

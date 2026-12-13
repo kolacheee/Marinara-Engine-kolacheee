@@ -40,7 +40,7 @@ Ouvre **Réglages du chat → Chat de groupe**. La section n'apparaît que si le
 - Une seule réponse fait parler tous les personnages. C'est **Merged (Narrator)** (fusionné, avec narrateur) en Roleplay et **Grouped** (groupé) en Conversation. C'est la valeur par défaut. En Roleplay, le narrateur est une voix qui décrit la scène, et il fait partie de la même réponse.
 - **Individual** (individuel) donne à chaque personnage sa propre réponse.
 
-Changer de mode ne modifie que les réponses écrites ensuite. Une réponse écrite par le **Narrateur** conserve cette étiquette et ses avatars, et une réponse écrite par un personnage conserve le nom de ce personnage.
+Changer de mode ne modifie que les réponses écrites ensuite. Une réponse écrite par le **Narrateur** conserve cette étiquette et ses avatars, et une réponse écrite par un personnage conserve le nom de ce personnage. Ajouter un personnage à un chat à deux fonctionne de la même façon : les réponses précédentes conservent le nom de leur personnage, et une salutation ajoutée avec **Choisir une salutation** est présentée comme celle de ce personnage.
 
 En Conversation, passer à **Individual** affiche un avertissement, **Individual replies can use many tokens**. Chaque personnage qui répond utilise une requête distincte au modèle, et les grands groupes avec Messages autonomes consomment vite des tokens.
 

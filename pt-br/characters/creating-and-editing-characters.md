@@ -5,15 +5,15 @@ O card de personagem é o arquivo que define um personagem de IA: quem ele é, c
 ## Crie um personagem
 
 1. Abra **Biblioteca** e depois **Personagens**.
-2. Clique em **Novo personagem** no topo. A janela **Criar personagem** abre. (O bloco **Novo personagem** na grade também oferece um modelo.)
-3. Digite um nome em **Name \***. O nome é obrigatório.
-4. Clique na imagem redonda para adicionar um avatar. Essa etapa é opcional.
-5. Clique em **Criar personagem**.
+2. Clique em **Novo personagem** no topo. Um personagem novo, ainda não salvo, abre como uma página, com **New · not saved yet** (novo · ainda não salvo) abaixo do nome. (O bloco **Novo personagem** na grade também oferece um modelo.)
+3. Digite um **Nome**. O nome é obrigatório.
+4. Clique em **Escolher avatar** para adicionar uma imagem. Essa etapa é opcional.
+5. Escreva uma **Descrição** (quem o personagem é) e uma **Primeira mensagem** (como um chat de Roleplay começa). Ambas são opcionais aqui.
+6. Clique em **Salvar** no topo. Nada é salvo antes disso.
 
-O card é salvo com os campos vazios, e o Character Editor abre.
+O personagem é salvo, e o Character Editor completo abre no lugar dele para todo o resto: saudações, lorebook, imagens e mais. Clique em **Salvar** de novo depois de mudar qualquer coisa ali.
 
-6. Em **Card**, escreva a **Descrição**: quem o personagem é. Adicione uma **Primeira mensagem** em **Diálogo e saudações**. É com ela que um chat de Roleplay começa.
-7. Clique em **Salvar** no topo.
+Se você sair do personagem novo antes de clicar em **Salvar**, o aplicativo pergunta se deseja salvá-lo. No layout clássico, **Novo personagem** abre a janela **Criar personagem**.
 
 Se você já tem um arquivo de card, clique em **Importar** em vez disso. Veja [Importar e exportar cards de personagem](import-export.md). Para encontrar personagens feitos por outras pessoas, clique em **Navegar on-line**. Veja [Card Browser](bot-browser.md).
 
@@ -37,16 +37,16 @@ O topo da página reúne as partes que você mais usa:
 - O menu **⋯** (**Mais ações**), que contém:
   - **Adicionar aos favoritos** (ou **Remover dos favoritos**). Funciona como a estrela de um card da Biblioteca: a mudança é salva na hora, não conta como alteração não salva e não muda a versão do card.
   - **Perguntar à Professor Mari**, que pergunta à Professor Mari sobre este card.
-  - **Exportar personagem**. Veja [Importar e exportar cards de personagem](import-export.md).
+  - **Exportar**. Veja [Importar e exportar cards de personagem](import-export.md).
   - **Atualizar a partir de arquivo de card…**. Veja [Atualizar um personagem que você já tem](import-export.md#update-a-character-you-already-have).
   - **Mover para Personas**, que coloca este mesmo card entre suas personas. Veja [Mover um card entre Personagens e Personas](personas.md#move-a-card-between-characters-and-personas).
   - **Importar o personagem como persona**, que copia este card para uma nova persona. Veja [Personas](personas.md).
-  - **Duplicar o personagem**, que cria uma cópia com os sprites do personagem e a abre.
+  - **Duplicar**, que cria uma cópia com os sprites do personagem e a abre.
   - **Excluir o personagem**.
 
-À esquerda ficam o avatar (**Adicionar imagem** e **Enviar**), um campo de título ou comentário para uma etiqueta curta, como `Modern AU version`, uma linha com o criador e a versão, tags, **Perguntar à Professor Mari** e **Me ajude a preencher isto**.
+À esquerda ficam o avatar (**Adicionar imagem** e **Enviar**), um campo de título ou comentário para uma etiqueta curta, como `Modern AU version`, uma linha com o criador e a versão, tags e **Perguntar à Professor Mari**. Ao lado fica uma sugestão para o campo em que você está trabalhando, que muda conforme o campo: por exemplo, **Me ajude a preencher isto** quando está vazio ou **Enxugar isto** quando está longo.
 
-Abaixo deles, **Neste card** lista as partes do card: **Card** (com **Descrição** e **Diálogo e saudações**), **Lorebook** e **Detalhes**. Clique em uma para ir até ela. As partes que muitos cards deixam vazias têm um **+**: **Configuração do jogador**, **Imagens**, **Cores**, **Voz**, **Perfil de conversa**, **Status de Roleplay**, **Game Mode** e **Avançado**. Clique em uma para adicioná-la à página.
+Abaixo deles, **Neste card** lista as partes que o card usa: sempre **Card** (com **Descrição** e **Diálogo e saudações**), **Lorebook do personagem** e **Detalhes**, além de qualquer outra parte que tenha conteúdo, como **Imagens**. Clique em uma para ir até ela. As partes que o card deixa vazias têm um **+**, nesta ordem: **Configuração do jogador**, **Imagens**, **Cores**, **Voz**, **Perfil de conversa**, **Status de Roleplay**, **Game Mode** e **Avançado**. Clique em uma para adicioná-la à página.
 
 Enquanto você digita uma tag em **+ tag**, as tags correspondentes que sua biblioteca já usa aparecem abaixo: clique em uma (ou pressione <kbd>↓</kbd> e <kbd>Enter</kbd>) para adicioná-la com a mesma grafia. Uma tag digitada com maiúsculas e minúsculas diferentes de uma existente assume a grafia existente.
 
@@ -71,7 +71,7 @@ Partes que têm guia próprio:
 | --- | --- |
 | **Configuração do jogador** | [Configuração do jogador](interactive-onboarding.md) |
 | **Perfil de conversa** | [Perfis do Conversation Mode](../conversation/profiles.md) |
-| **Lorebook** | [Vincular lorebooks a personagens](../lorebooks/linking-to-characters.md) |
+| **Lorebook do personagem** | [Vincular lorebooks a personagens](../lorebooks/linking-to-characters.md) |
 | **Imagens** | [Sprites de personagem](sprites.md) e [Galerias de personagem e de persona](galleries.md). Veja [Imagens](#images) abaixo. |
 | **Cores** e **Status de Roleplay** | [Cores do personagem e Status de Roleplay](colors-and-stats.md) |
 
@@ -212,7 +212,7 @@ Se o Text to Speech estiver desligado, ou se todos os personagens compartilharem
 
 - **Prompt de sistema**. Instruções específicas do personagem, acrescentadas pelo bloco de personagem do preset ativo, pelo contexto de personagem de Conversation ou pelo card de personagem de Game. Isso não substitui o prompt de sistema principal do chat, exceto como no SillyTavern: em um chat de Roleplay com um personagem, um Prompt do sistema que contém `{{original}}` substitui o **Prompt principal** do preset, com `{{original}}` representando o texto do Prompt principal.
 - **Post-History Instructions**. Texto colocado depois do histórico do chat, logo antes de a IA escrever, como "Stay in character".
-- **Prompt de profundidade**. Texto inserido no histórico do chat. **Profundidade** é quantas mensagens para trás: 0 fica logo depois da mensagem mais recente. O padrão é 4. **Papel** é **Sistema**, **Usuário** ou **Assistente**. O padrão é Sistema. Com **Pós-processamento de mensagens** em **Aplicar** (o padrão), um prompt de profundidade de Sistema é enviado dentro da mensagem depois da qual ele fica, sua ou da IA; veja [Espiar o prompt](../chats/peek-prompt.md).
+- **Prompt de profundidade**. Texto inserido no histórico do chat. **Profundidade** é quantas mensagens para trás: 0 fica logo depois da mensagem mais recente. O padrão é 4. **Papel** é **Sistema**, **Usuário** ou **Assistente**. O padrão é Sistema. Com **Pós-processamento de mensagens** em **Mesclar mensagens do mesmo papel** (o padrão), um prompt de profundidade de Sistema é enviado dentro da mensagem depois da qual ele fica, sua ou da IA; veja [Espiar o prompt](../chats/peek-prompt.md).
 
 A seção **Regex Scripts** guarda scripts de busca e substituição só deste personagem. Veja [Scripts de regex](../extending/regex-scripts.md).
 
@@ -221,7 +221,7 @@ A seção **Regex Scripts** guarda scripts de busca e substituição só deste p
 Um campo alternativo dá ao mesmo personagem outra descrição, aparência, história ou outro detalhe nos chats escolhidos, enquanto todos os outros mantêm o original. Cada um dos oito campos do card tem **Adicionar campo alternativo** abaixo dele.
 
 1. Clique em **Adicionar campo alternativo** abaixo do campo que deseja variar. Marinara copia o texto do campo para uma nova alternativa.
-2. Opcional: clique no título dela, como **Backstory alternative 1** (Alternativa 1 de História do personagem), e digite um nome, como `Young`. Os nomes têm até 60 caracteres. Deixe o nome vazio para manter o título numerado.
+2. Opcional: clique no título dela, como **Alternativa 1 de História do personagem**, e digite um nome, como `Young`. Os nomes têm até 60 caracteres. Deixe o nome vazio para manter o título numerado.
 3. Edite a alternativa. Ela tem a própria varinha, que usa o texto da alternativa como ponto de partida e não muda o campo original.
 4. Abra **Active in 0 chats** (ativo em 0 chats) e marque os chats que devem usá-la. Só aparecem os chats que incluem este personagem.
 5. Clique em **Save**.
@@ -255,15 +255,19 @@ Nada muda até que um chat escolha um item, então o uso normal continua igual. 
 1. Clique em **Adicionar roupa** ou **Adicionar transformação**.
 2. Opcional: clique no título, como **Roupa 1**, e digite um nome, como `Pyjamas`. Os nomes têm até 60 caracteres.
 3. Opcional: digite uma **Descrição** de uma linha, como `white terry bathrobe`, com até 120 caracteres. Ela aparece abaixo do menu do item em **Configurações do chat › Guarda-roupa**, e o Character Tracker a lê para escolher o item. A história a recebe no lembrete curto `<current_wardrobe>` enquanto o item está em uso, ou quando uma tag de palavra-chave o menciona (veja **Tags de palavra-chave** abaixo).
-4. Escreva como ele é na aba **Prosa**. Alterne entre **Roupa** e **Transformação** quando quiser.
+4. Escreva como ele é na aba **Prosa**, ou esboce algumas palavras e deixe a varinha terminar (veja **Complete um item com a varinha** abaixo). Alterne entre **Roupa** e **Transformação** quando quiser; o **?** ao lado do botão explica as duas opções.
 5. Opcional: abra **Tags de imagem** e adicione tags e **Tags a evitar** para os prompts de imagem, como em Aparência.
 6. Opcional: escolha uma pasta de sprites em **Sprites**, como uma pasta `Pyjamas`. O menu lista pastas de expressões e de corpo inteiro; uma pasta de rostos e uma de corpo inteiro com o mesmo nome aparecem como uma única opção, e uma pasta com apenas um tipo indica isso, como `Beach (full-body only)`. Crie pastas na aba **Imagens**, em **Sprites**.
-7. Opcional: abra **Imagens de referência** e clique em **Adicionar imagem** para adicionar até quatro imagens do visual, cada uma com uma legenda.
+7. Opcional: abra **Imagens** e clique em **Adicionar imagem** para adicionar até quatro imagens do visual, cada uma com uma legenda, ou em **Gerar com IA** para desenhar uma (veja **Gere uma imagem de um item** abaixo).
 8. Opcional: em **Tags**, digite rótulos como `date, sportswear` e pressione Enter ou clique em **Adicionar**. A lista abaixo do campo sugere tags dos outros itens do card. Clique em uma tag para torná-la uma **palavra-chave**: ela fica iluminada e mostra uma chave. Veja **Tags de palavra-chave** abaixo.
 9. Opcional, só para roupas: clique na estrela ao lado do botão de excluir para tornar o item a **roupa padrão** do card. Só uma roupa pode ser o padrão; marcar outra com a estrela transfere o padrão para ela.
 10. Clique em **Salvar**.
 
 Para copiar um guarda-roupa para outro card, abra o menu **⋯** ao lado do título **Guarda-roupa**. **Exportar JSON** salva as roupas e transformações deste card em um arquivo JSON (**Exportar JSON com N imagens** também inclui suas imagens). **Importar arquivo JSON…** lê um arquivo de guarda-roupa do Marinara ou do Slurp, e **Colar JSON…** aceita o JSON que você colar. Nos dois casos, uma lista abre na própria seção Guarda-roupa para você escolher quais itens adicionar. Clique em **Salvar** depois.
+
+**Complete um item com a varinha**: a varinha no fim da linha **Prosa** e **Tags de imagem** de um item aberto reescreve esse item; ela nunca cria outro. Crie um item, esboce alguns detalhes, como o nome `outfit a for beach` e uma linha de prosa, e clique na varinha. Em **Prosa**, ela escreve o nome, a **Descrição** e a prosa a partir do que o item já tem, usando a **Descrição** e a **Aparência** do card como referência. Uma roupa recebe apenas o que é vestido e carregado; uma transformação recebe o visual alterado inteiro. Um nome que já parece definitivo, como `Beach bikini set`, é mantido; um nome provisório é substituído. Em **Tags de imagem**, ela escreve as tags do item: tags de vestuário para uma roupa, pois as tags do próprio card já cobrem o corpo, e o visual inteiro para uma transformação, cujas tags substituem as do card. Tags existentes que o texto do item não explica, como um gatilho de LoRA, ficam primeiro, e as **Tags a evitar** não mudam. Ela usa a mesma conexão da varinha do card (veja [Escreva um campo do card com a varinha](#write-a-card-field-with-the-wand)) e muda apenas o rascunho não salvo. Se você editar esses campos enquanto ela trabalha ou trocar de card, o resultado atrasado não sobrescreve seu trabalho.
+
+**Gere uma imagem de um item**: em **Imagens** de um item, clique em **Gerar com IA**. O gerador do avatar abre, com enquadramento da cabeça aos pés para mostrar a roupa inteira. O prompt é preenchido como seria enviado por um chat que usasse apenas esse item: **Aparência** seguida da roupa, ou apenas a transformação, como tags de imagem quando o card as usa, com suas tags a evitar. O avatar do card é oferecido como referência de semelhança. Clique em **Add to Pictures** (adicionar às imagens) para adicionar o resultado às imagens do item, onde você pode dar uma legenda a ele ou marcar **Avatar enquanto estiver em uso**.
 
 **A roupa padrão** é o que o personagem usa em um chat que não escolhe nenhuma roupa, como as roupas habituais dele. Ela funciona como uma roupa escolhida: a IA a lê depois da Aparência, e suas tags de imagem, pasta de sprites e imagens de referência são usadas. Mas ela é discreta: uma roupa escolhida também é repetida para a IA depois do histórico do chat para o narrador não esquecê-la; a padrão não, para que a história possa mudar as roupas livremente. Escolher outra roupa em um chat a substitui; escolher **Padrão (nome)** de novo a traz de volta. **Nenhuma** remove a roupa por completo, inclusive a padrão, então o chat lê a Aparência do card como está escrita. Uma transformação em uso com prosa também remove a padrão, pois traz seu próprio visual, com ou sem roupas. O menu também lista a roupa padrão pelo próprio nome: escolhê-la ali faz com que ela seja usada como uma roupa completa, com lembrete, e continue em uso sob qualquer transformação.
 
@@ -271,7 +275,7 @@ Para copiar um guarda-roupa para outro card, abra o menu **⋯** ao lado do tít
 
 Para escolher o que um personagem usa em um chat, abra **Configurações do chat** e expanda **Guarda-roupa**. Cada personagem e a persona que tenham itens no guarda-roupa recebem um menu **Roupa**, e um menu **Forma** quando o card tem uma transformação. Escolha **Nenhuma** para tirar a roupa, ou **Original** para remover a transformação. Quando o card tem uma roupa padrão, o menu também tem **Padrão (nome)**, que é o que um chat usa até você escolher outra coisa, e lista a mesma roupa pelo nome como uma escolha completa. Enquanto uma transformação com prosa estiver escolhida, o menu começa em **Nenhuma**, pois a transformação remove a roupa padrão discreta. Cada menu limpa apenas sua própria escolha, então o card volta ao que está escrito quando ambas são limpas. A escolha fica salva no chat, não no card, e vale a partir da próxima resposta.
 
-O Character Tracker pode mudar a roupa e a forma por você. Ative **Mudar roupas e formas conforme a história** nas configurações de **Guarda-roupa** dele. Quando uma resposta faz um personagem trocar de roupa ou se transformar, o tracker escolhe a roupa ou forma correspondente do guarda-roupa daquele personagem, e uma nota curta informa o que mudou. Ele também pode tirar uma roupa, para usar uma que nenhum item descreve (um roupão depois do banho): nesse caso, o personagem usa o que o tracker escreve no campo **Roupa** dele, sem usar também a roupa padrão. Mencionar a roupa padrão pelo nome a traz de volta discretamente ou, sobre uma transformação com prosa, a define como uma escolha. Encerrar uma transformação traz de volta a forma original. Ele nunca muda a persona. Um nome que não corresponde a nenhum item mantém a escolha como está. Trave o campo **Roupa** de um personagem no tracker para manter a roupa dele, ou o campo **Aparência** para manter a forma. O narrador vê a nova roupa a partir da próxima resposta. Um swipe ou uma resposta regenerada não desfaz a mudança; escolha a roupa de novo em **Guarda-roupa** se quiser recuperá-la.
+O Character Tracker pode mudar a roupa e a forma por você. Ative **Mudar roupas e formas conforme a história** nas configurações de **Guarda-roupa** dele. Quando uma resposta faz um personagem trocar de roupa ou se transformar, o tracker escolhe a roupa ou forma correspondente do guarda-roupa daquele personagem, e uma nota curta informa o que mudou. Ele também pode tirar uma roupa, para usar uma que nenhum item descreve (um roupão depois do banho): nesse caso, o personagem usa o que o tracker escreve no campo **Roupa** dele, sem usar também a roupa padrão. Mencionar a roupa padrão pelo nome a traz de volta discretamente ou, sobre uma transformação com prosa, a define como uma escolha. Encerrar uma transformação traz de volta a forma original. Ele nunca muda a persona: para isso, ative a mesma configuração em **Persona Stats**, que passa a mudar a roupa e a forma da persona da mesma maneira. Uma persona que também seja um dos personagens do chat fica a cargo do Character Tracker. Um nome que não corresponde a nenhum item mantém a escolha como está. Trave o campo **Roupa** de um personagem no tracker para manter a roupa dele, ou o campo **Aparência** para manter a forma. O narrador vê a nova roupa a partir da próxima resposta. Um swipe ou uma resposta regenerada não desfaz a mudança; escolha a roupa de novo em **Guarda-roupa** se quiser recuperá-la.
 
 Como os prompts de imagem usam os itens:
 

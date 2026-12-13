@@ -102,7 +102,7 @@ Game Mode legt für jede neue Kampagne eine Momentaufnahme des Setups ab, mit de
 
 > **Warnung:** Der Text enthält deine langen Spielerpräferenzen und eigenen GM-Anweisungen. Eine heruntergeladene Datei enthält außerdem die Richtlinien zur Inhaltseinstufung des Spiels und seine inhaltlichen Grenzen. Lies ihn, bevor du ihn postest. Zugangsdaten, Server-URLs, API-Keys und lokale Datenbank-IDs sind nie enthalten.
 
-Charakterkarten, Personas, Lorebooks, Modelle und Konten werden genannt, aber nicht mitgeliefert. Wer damit spielen will, braucht also eigene Entsprechungen. Kampagnen aus der Zeit vor den Momentaufnahmen können Einstellungen, die nie gespeichert wurden, nicht wiederherstellen. **Initial Game Setup** erscheint deshalb nur, wenn eine verlässliche Momentaufnahme vorliegt.
+Charakterkarten, Personas, Lorebooks, Modelle und Verbindungen werden genannt, aber nicht mitgeliefert. Wer damit spielen will, braucht also eigene Entsprechungen. Kampagnen aus der Zeit vor den Momentaufnahmen können Einstellungen, die nie gespeichert wurden, nicht wiederherstellen. **Initial Game Setup** erscheint deshalb nur, wenn eine verlässliche Momentaufnahme vorliegt.
 
 ## Die verborgenen Notizen des GM ansehen
 

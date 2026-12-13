@@ -23,7 +23,7 @@ La actividad de Noodle está desactivada de forma predeterminada. No se genera n
 
 Noodle es un paquete de agente descargable. Instálalo una vez.
 
-1. Abre **Library → Agents** (Biblioteca → Agentes) y ve a **Available** (Disponibles).
+1. Abre **Library → Agents** (Biblioteca → Agentes) y ve a la pestaña **Todos**.
 2. Busca **Noodle** y haz clic en **Get** (Obtener).
 3. Reinicia Marinara Engine cuando se te pida, para que se pueda cargar su código de servidor. Para reiniciarlo, ciérralo y vuelve a iniciarlo como lo haces normalmente. Consulta [Instalación](../INSTALLATION.md).
 4. Abre **Home** (Inicio) y haz clic en **Noodle**, junto a **Professor**. Se abre en su propia pestaña.

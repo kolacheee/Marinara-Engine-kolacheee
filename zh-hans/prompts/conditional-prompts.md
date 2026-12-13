@@ -321,9 +321,9 @@ Describe the new weather in a sentence.
 
 #### 请求与耗时
 
-用托管的 Decision 账号时，一个回合可能发出多个计费请求。陈述可以批量处理，但世界书激活、新激活条目的内容、递归匹配和智能体阶段可能需要更多批次。本地聊天模型增加的是处理时间而不是费用，它回答 `decision_choice:` 时，每个选项问一个是/否问题。
+用托管的 Decision 连接时，一个回合可能发出多个计费请求。陈述可以批量处理，但世界书激活、新激活条目的内容、递归匹配和智能体阶段可能需要更多批次。本地聊天模型增加的是处理时间而不是费用，它回答 `decision_choice:` 时，每个选项问一个是/否问题。
 
-每个请求都有时限：托管 Decision 账号默认 1.5 秒，兼容 OpenAI 的聊天模型账号或本地模型为 4 秒。见[时限](../connections/decision-models.md#time-limits)。本地推理模型在回复之前不作判定，除非开启 **Also gate agents that run before the reply**(也判定回复前运行的智能体)。
+每个请求都有时限：托管 Decision 连接默认 1.5 秒，兼容 OpenAI 的聊天模型连接或本地模型为 4 秒。见[时限](../connections/decision-models.md#time-limits)。本地推理模型在回复之前不作判定，除非开启 **Also gate agents that run before the reply**(也判定回复前运行的智能体)。
 
 <a id="answer-reuse"></a>
 
@@ -350,7 +350,7 @@ Marinara 通常会在同一回合、同一 Decision 模型下复用成功的答�
 可能的原因，按可能性排序：
 
 1. 没有设置 Decision 模型。所有判定条件都是假。编辑器会在使用判定的字段下面显示警告。
-2. Decision 模型没有回答：托管账号的密钥错误、没有额度或被限流，本地模型已停止或太慢，或者已安装的判定模型没有启动。
+2. Decision 模型没有回答：托管连接的密钥错误、没有额度或被限流，本地模型已停止或太慢，或者已安装的判定模型没有启动。
 3. 它是推理模型，在回复之前不作判定。
 4. 规划阶段的陈述太多，超过了额度。
 5. 它回答了，但低于阈值。这通常是措辞的问题。

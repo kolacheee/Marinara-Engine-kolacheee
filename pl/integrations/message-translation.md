@@ -21,7 +21,7 @@ Lista **Provider** (dostawca) ma cztery opcje.
 | **Google Translate** | Niczego | Opcja domyślna. Za darmo, bez klucza. Do 5000 znaków na żądanie. |
 | **DeepL API** | Klucza API DeepL | Wyższa jakość. Działają klucze darmowe i płatne. |
 | **DeepLX (self-hosted)** | Adresu serwera DeepLX | Dla serwera DeepLX uruchomionego samodzielnie. |
-| **AI (via connection)** | Konta AI | Tłumaczy jeden z twoich modeli AI. |
+| **AI (przez połączenie)** | Połączenia AI | Tłumaczy jeden z twoich modeli AI. |
 
 Usługa Google Translate działa bez żadnej konfiguracji. Inną opcję wybierz tylko wtedy, gdy potrzebujesz tego, co oferuje.
 
@@ -40,7 +40,7 @@ Jeśli się nie udało: błędny kod albo nazwa kończy się błędem albo niezm
 
 ### DeepL API
 
-Wybierz **DeepL API** i wklej klucz ze swojego konta DeepL w pole **Klucz API DeepL**. Klucz zakończony na `:fx` pochodzi z planu darmowego i Marinara wysyła go do darmowej usługi DeepL. Każdy inny klucz traktowany jest jak płatny.
+Wybierz **DeepL API** i wklej klucz ze swojego połączenia DeepL w pole **Klucz API DeepL**. Klucz zakończony na `:fx` pochodzi z planu darmowego i Marinara wysyła go do darmowej usługi DeepL. Każdy inny klucz traktowany jest jak płatny.
 
 ```text
 xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx:fx
@@ -60,9 +60,9 @@ Serwer DeepLX pod publicznym adresem internetowym nie potrzebuje tego ustawienia
 
 ### AI (via connection)
 
-Wybierz **AI (via connection)**, żeby tłumaczył jeden z twoich modeli AI. Pojawiają się trzy pola.
+Wybierz **AI (przez połączenie)**, żeby tłumaczył jeden z twoich modeli AI. Pojawiają się trzy pola.
 
-- **Connection** (połączenie): konto AI, które tłumaczy. To pole jest wymagane. Jeśli zostanie puste, tłumaczenie kończy się błędem "Connection ID is required for AI translation". Zobacz [Łączenie z dostawcą AI](../connections/connecting-to-a-provider.md).
+- **Połączenie**: połączenie AI, które tłumaczy. To pole jest wymagane. Jeśli zostanie puste, tłumaczenie kończy się błędem "Connection ID is required for AI translation". Zobacz [Łączenie z dostawcą AI](../connections/connecting-to-a-provider.md).
 - **Prompt wiadomości wychodzących** i **Prompt odpowiedzi przychodzących**: instrukcje, które AI dostaje, gdy tłumaczy twoje wiadomości i własne odpowiedzi. Oba zaczynają od wbudowanego promptu domyślnego, który da się zmienić na potrzeby tego czatu. `{{targetLanguage}}` zamienia się w wartość pola **Język modelu** albo **Mój język**. Po zmianie promptu przycisk **Przywróć** cofa go do wartości domyślnej. Domyślny prompt brzmi:
 
 ```text
@@ -102,9 +102,9 @@ Tłumaczenie zapisuje się razem z wiadomością i przetrwa odświeżenie strony
 ## Ograniczenia dostawców
 
 - **Google Translate** odrzuca tekst dłuższy niż 5000 znaków z błędem "Text too long for Google Translate (max 5000 characters). Use DeepL or AI provider for longer texts."
-- **DeepL API**, **DeepLX (self-hosted)** i **AI (via connection)** przyjmują dłuższy tekst, do serwerowego limitu 50000 znaków na żądanie.
+- **DeepL API**, **DeepLX (self-hosted)** i **AI (przez połączenie)** przyjmują dłuższy tekst, do serwerowego limitu 50000 znaków na żądanie.
 - **Google Translate**, **DeepL API** i **DeepLX (self-hosted)** przerywają pracę z błędem po 15 sekundach.
-- **AI (via connection)** korzysta z limitu czasu twojego modelu AI, a nie z limitu 15 sekund.
+- **AI (przez połączenie)** korzysta z limitu czasu twojego modelu AI, a nie z limitu 15 sekund.
 - **DeepLX (self-hosted)** pod adresem lokalnym jest zablokowany, dopóki nie ustawiono `DEEPLX_LOCAL_URLS_ENABLED=true`.
 
 ## Powiązane przewodniki

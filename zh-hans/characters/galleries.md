@@ -16,7 +16,7 @@ Gallery 下面有两个子选项卡：
 ### 添加图片
 
 1. 打开 **Images → Gallery**，选中 **Images**。
-2. 把图片文件拖到 **Upload Character Images**(上传角色图片) 上，或者点击它挑选文件。在用户角色里，这个区域叫 **Upload Persona Images**(上传用户角色图片)。
+2. 把图片文件拖到 **Upload character images**(上传角色图片) 上，或者点击它挑选文件。在用户角色里，这个区域叫 **Upload persona images**(上传用户角色图片)。
 3. 等待上传完成。新图片会出现在网格里。
 
 点击图片可以放大查看。每个图块都有一个下载控件和一个删除控件。
@@ -24,7 +24,7 @@ Gallery 下面有两个子选项卡：
 ### 添加视频
 
 1. 打开 **Images → Gallery**，选中 **Videos**。
-2. 把视频文件拖到 **Upload Character Videos**(上传角色视频) 上，或者点击它挑选文件。在用户角色里，这个区域叫 **Upload Persona Videos**(上传用户角色视频)。
+2. 把视频文件拖到 **Upload character videos**(上传角色视频) 上，或者点击它挑选文件。在用户角色里，这个区域叫 **Upload persona videos**(上传用户角色视频)。
 3. 等待上传完成。
 
 支持的格式是 MP4、WebM 和 MOV。最新的视频排在最前面。哪些场景视频和片段会列在哪个角色名下，见[会列出哪些视频](#which-videos-are-listed)。

@@ -35,7 +35,7 @@
 | **Personas**(페르소나) | 모든 페르소나와 그룹, 그리고 해당 아바타. |
 | **Lorebooks**(로어북) | 모든 로어북, 항목, 폴더. |
 | **Presets** | 모든 프롬프트 프리셋과 프리셋 폴더를 삭제합니다. 단, **Marinara's Universal Preset**은 기본 제공 버전으로 돌아갑니다. |
-| **Connections**(연결) | 저장된 모든 계정, 그리고 계정에 묶인 모델 선택과 음성 설정. |
+| **Connections**(연결) | 저장된 모든 연결, 그리고 연결에 묶인 모델 선택과 음성 설정. |
 | **Automation & Addons**(자동화 및 애드온) | 모든 에이전트 설정, 사용자 지정 도구, 정규식 스크립트, 동기화된 테마. Personal Extensions와 External Extensions는 제외합니다. |
 | **Media & Assets**(미디어 및 에셋) | 배경, 아바타, 스프라이트, 갤러리, 장면 영상, 글꼴, 지식 소스 파일. |
 
@@ -51,7 +51,7 @@
 
 일부 항목은 이름과 다른 파일까지 지웁니다. **Chats & Messages**는 **Characters**나 **Personas**를 체크하지 않았더라도 캐릭터와 페르소나의 갤러리 이미지를 포함한 `gallery` 폴더 전체를 삭제합니다.
 
-지우기는 나머지 설정, `backups/` 폴더, `.encryption-key` 파일을 건드리지 않습니다. Personal Extensions, Game Mode 에셋, 사용자 지정 이모지와 스티커, 알림 소리, 로어북, 프리셋, 에이전트, 계정의 이미지, 장기 기억 파일도 그대로 남습니다. [Marinara가 데이터를 저장하는 위치](where-data-is-stored.md)를 참고하세요.
+지우기는 나머지 설정, `backups/` 폴더, `.encryption-key` 파일을 건드리지 않습니다. Personal Extensions, Game Mode 에셋, 사용자 지정 이모지와 스티커, 알림 소리, 로어북, 프리셋, 에이전트, 연결의 이미지, 장기 기억 파일도 그대로 남습니다. [Marinara가 데이터를 저장하는 위치](where-data-is-stored.md)를 참고하세요.
 
 ## Professor Mari는 남습니다
 

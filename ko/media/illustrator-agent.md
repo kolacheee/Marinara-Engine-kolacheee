@@ -146,7 +146,7 @@ Illustrator는 배경도 그립니다. **Chat settings → Agents**(채팅 설�
 - **Picture check**(이미지 확인)는 새 그림, 날씨 버전, 셀카마다 요청한 내용이 그려졌는지 확인합니다. 셀카는 캐릭터의 아바타와도 비교합니다. **Make another if it doesn't match**(일치하지 않으면 다시 생성)는 맞지 않으면 한 번 더 그립니다. **Always make two, keep the better**(항상 2개를 만들고 더 나은 이미지 유지)는 두 장을 그려 더 나은 그림을 남깁니다. 그림을 추가할 때마다 이미지 생성이 한 번 더 필요합니다.
 - **Also check**(추가 확인 사항)(**Picture check** 아래)는 `Kaelen has short red hair`처럼 직접 정한 검사 조건을 한 줄에 하나씩 최대 6개까지 추가합니다. 그림에 나오면 안 되는 내용은 `not: The picture has writing or a watermark`처럼 줄 앞에 `not:`을 붙이세요.
 - **Skip a picture the newest one already shows**(최신 이미지에 이미 나온 내용은 생성 건너뛰기)는 채팅의 최신 그림과 곧 그릴 내용을 비교해 중복된 그림은 건너뜁니다. 직접 요청한 그림은 항상 만듭니다.
-- **Reuse a library background that looks like the place**(장소와 비슷한 라이브러리 배경 재사용)는 새 장소에 맞는 라이브러리 배경을 보여 주고 새로 그리지 않습니다. [이미 가진 그림 재사용하기](scene-backgrounds.md#reusing-pictures-you-already-have)를 참고하세요.
+- **Reuse a library background that looks like the place**(장소와 비슷한 라이브러리 배경 재사용)는 새 장소에 맞는 라이브러리 배경을 보여 주고 새로 그리지 않습니다. 내장 Nemotron-3.5-Embed-1B처럼 **Embeddings**(임베딩) 모델이 그림을 읽을 수 있으면, 장소와 공통된 단어가 없어도 그 장소와 가장 비슷하게 보이는 배경 2개를 먼저 제시합니다. [이미 가진 그림 재사용하기](scene-backgrounds.md#reusing-pictures-you-already-have)를 참고하세요.
 
 Conversation 채팅에서는 셀카용 **Picture check**가 Illustrator 카드에 있습니다.
 

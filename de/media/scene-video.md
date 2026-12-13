@@ -6,11 +6,11 @@ Szenenvideos funktionieren in Roleplay- und Game-Chats. Conversation-Chats versc
 
 Game Mode und **Animate illustration** (Illustration animieren) beginnen immer mit einem Bild. Generiere oder lade also zuerst eines hoch. In Roleplay folgen `/video` und die Schaltfläche **Video** der Galerie Illustrators Einstellung **First frame** (Startbild). Ist kein Startbild gewählt, brauchen sie kein Bild.
 
-Szenenvideos laufen über eine eigene Kontoart, **Video Generation** (Videogenerierung), nicht über die normale Bildgenerierung. Fertige Clips werden mit dem Chat gespeichert und in der Galerie angezeigt. Dort kannst du sie anheften, herunterladen oder ansehen.
+Szenenvideos laufen über eine eigene Verbindungsart, **Video Generation** (Videogenerierung), nicht über die normale Bildgenerierung. Fertige Clips werden mit dem Chat gespeichert und in der Galerie angezeigt. Dort kannst du sie anheften, herunterladen oder ansehen.
 
 ## Einen Videodienst einrichten
 
-1. Öffne **Bibliothek → Verbindungen** und klick auf **Neue Verbindung** (auf dem Handy **Neu**). Die Liste der Dienste öffnet sich.
+1. Öffne **Bibliothek → Verbindungen** und klick auf **Neue Verbindung**. Die Liste der Dienste öffnet sich.
 2. Öffne den Tab **Video** und wähle einen Dienst. Die Dienste stehen unten.
 3. Füge bei einem Cloud-Dienst den API-Key ein. Ein lokales ComfyUI braucht keinen. SwarmUI braucht ein Swarm Auth Token nur, wenn dein Server ein Konto verlangt.
 4. Klick auf **Connect** (Verbinden) und wähle dann ein Modell oder behalte den Standard. NanoGPT hat keinen Standard, wähl also eines aus seiner Liste. Bei ComfyUI lässt du das Modell leer, außer der Workflow verwendet `%model%`. Bei SwarmUI ist das Modell optional.
@@ -198,7 +198,7 @@ Seedance braucht einen öffentlichen Link zu deinem Bild. Schalte auf einem loka
 
 ### Eine Videoanfrage scheitert immer wieder
 
-Prüf, ob das Konto einen gültigen API-Key und Videozugriff hat. Öffne das Konto in **Connections** und kontrollier Key und Modell. Zu serverseitigen Zeitlimits siehe die [Referenz zur Server-Konfiguration](../CONFIGURATION.md).
+Prüf, ob die Verbindung einen gültigen API-Key und Videozugriff hat. Öffne die Verbindung in **Connections** und kontrollier Key und Modell. Zu serverseitigen Zeitlimits siehe die [Referenz zur Server-Konfiguration](../CONFIGURATION.md).
 
 ## Verwandte Anleitungen
 

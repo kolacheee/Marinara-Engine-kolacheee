@@ -14,7 +14,7 @@ Au-dessus de la liste :
 - **Ordre du prompt** ouvre le menu de tri : **Ordre du prompt**, **Entrées**, **Nom A→Z**, **Nom Z→A**, **Tokens ↓**, **Clés ↓**, **Déclenchements ↓**, **Plus récents** et **Plus anciens**. Les options ↓ trient du plus grand au plus petit.
 - **Select** (sélectionner) active la sélection multiple, pour copier, déplacer ou supprimer plusieurs entrées.
 - **Nouveau dossier** crée un dossier (voir [Les dossiers d'entrées](#entry-folders)).
-- **Nouvelle entrée** ajoute une entrée vide et l'ouvre.
+- **Nouvelle entrée** ajoute une entrée vide et l'ouvre. Si tu ouvres une autre entrée ou quittes le lorebook sans rien y saisir, l'entrée vide est supprimée.
 
 Le haut de la page affiche le nombre d'entrées et le total estimé, en tokens, du contenu de toutes les entrées.
 
@@ -44,7 +44,7 @@ Par exemple, une entrée nommée `Silverhaven`, avec les clés `Silverhaven` et 
 
 ### Règles de correspondance
 
-Par défaut, une clé correspond dès qu'elle apparaît quelque part dans le chat récent, sans distinction de majuscules ni de minuscules. Trois interrupteurs sous **Options de correspondance** dans le panneau de l'entrée modifient ce comportement. Tous trois sont désactivés par défaut. Sur un téléphone ou une tablette tenue à la verticale, touche **Options de correspondance** sous **Correspondance** pour les voir.
+Par défaut, une clé correspond dès qu'elle apparaît quelque part dans le chat récent, sans distinction de majuscules ni de minuscules. Trois interrupteurs sous les clés dans le panneau de l'entrée modifient ce comportement. Tous trois sont désactivés par défaut. Sur un téléphone ou une tablette tenue à la verticale, ils sont repliés : touche **Options de correspondance** sous **Correspondance** pour les voir.
 
 - **Clés regex** : traite chaque clé comme une expression régulière, c'est-à-dire un motif de recherche dans le texte.
 - **Mots entiers** : la clé doit être un mot entier. `Ash` correspond à "Ash", mais pas à "cash".
@@ -64,7 +64,7 @@ Ouvre l'entrée et choisis **Normal**, **Constant** ou **Selective** sous **Type
 
 Chaque entrée **Constant** coûte des tokens à chaque message : garde-en peu.
 
-Pour une entrée **Selective**, ajoute des **Clés secondaires** et choisis la **Logique secondaire** sous **Options de correspondance** (dans la disposition classique, un bouton **Logique :**).
+Pour une entrée **Selective**, ajoute des **Clés secondaires** et choisis la **Logique secondaire** sous les clés (sur un téléphone, sous **Options de correspondance** ; dans la disposition classique, un bouton **Logique :**).
 
 | Logique | L'entrée part quand |
 | --- | --- |

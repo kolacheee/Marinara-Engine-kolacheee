@@ -85,8 +85,8 @@ Cuando eliges lorebooks de origen para el enrutador, aparece una insignia de cob
 Knowledge Router también puede encontrar entradas candidatas por significado, no solo por palabra clave. Para esto usa un embedder, un modelo pequeño que convierte texto en números para que Marinara pueda comparar el significado. El enrutador funciona sin él.
 
 1. Abre el editor del lorebook y busca **Semantic search (embeddings)** (Búsqueda semántica: embeddings).
-2. Elige una cuenta que tenga un modelo de embeddings. Si estableciste una tarea **Embeddings** en la página **Tareas** de **Conexiones**, se elige por ti, salvo que antes hayas elegido otra fuente.
-3. Usa la misma fuente de embeddings que la cuenta de tu chat. Los vectores de un tamaño diferente se omiten.
+2. Elige una conexión que tenga un modelo de embeddings. Si estableciste una tarea **Embeddings** en la página **Tareas** de **Conexiones**, se elige por ti, salvo que antes hayas elegido otra fuente.
+3. Usa la misma fuente de embeddings que la conexión de tu chat. Los vectores de un tamaño diferente se omiten.
 4. Haz clic en el botón de vectorizar. Muestra cuántas entradas aún necesitan vectores. **Re-vectorize all** (Revectorizar todo) rehace todas las entradas.
 
 Si un lorebook no tiene vectores, o no hay ningún embedder disponible, el enrutador construye su lista de candidatos solo con las palabras clave. Nada se rompe. Consulta [Búsqueda semántica para lorebooks](../lorebooks/semantic-search.md).

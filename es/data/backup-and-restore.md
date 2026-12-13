@@ -124,7 +124,7 @@ La copia de seguridad ocupa tanto espacio como una copia de seguridad completa. 
 **Importar perfil** nunca recupera las API keys ni los enlaces de webhook, ni siquiera de un `.zip` de **Descargar copia de seguridad**. Una API key (clave de API) es el código secreto que te da un servicio. El archivo de perfil y el perfil dentro de una copia de seguridad tienen estos valores en blanco. Por eso, tras importar en una computadora nueva, debes escribirlos de nuevo:
 
 1. Abre **Library → Connections** (Biblioteca → Conexiones).
-2. Abre cada cuenta que uses, escribe su API key y guárdala. Consulta [Conectarse a un proveedor de IA](../connections/connecting-to-a-provider.md).
+2. Abre cada conexión que uses, escribe su API key y guárdala. Consulta [Conectarse a un proveedor de IA](../connections/connecting-to-a-provider.md).
 3. Escribe el enlace de webhook en cada herramienta personalizada que lo use.
 
 Algunos ajustes con direcciones o claves (Discord, DeepL, Intiface) también vuelven en blanco. Escríbelos de nuevo en los **Chat settings** de cada chat.
@@ -132,7 +132,7 @@ Algunos ajustes con direcciones o claves (Discord, DeepL, Intiface) también vue
 Algunos ajustes pertenecen a la instalación donde los configuraste. Un perfil los omite, y una importación conserva los que ya tiene esta instalación. Vuelve a configurarlos en una computadora nueva:
 
 - notificaciones push: **Enviar notificaciones push**, el **Servidor ntfy** y el **Tema** (consulta [Notificaciones](../settings/settings-overview.md#notifications));
-- **Modo de permisos**, **Entorno de ejecución** y **Read the handbook before the first write** (Leer el manual antes de la primera escritura) de Professor Mari;
+- **Modo de permisos**, **Cómo trabaja** y **Read the handbook before the first write** (Leer el manual antes de la primera escritura) de Professor Mari;
 - **Allow custom Agent imports** (Permitir importaciones de agentes personalizados) y **Allow third-party extension imports** (Permitir importaciones de extensiones de terceros);
 - la dirección y la API key de tu servicio de texto a voz y de tu servidor de voz a texto. Las voces y los demás ajustes de voz sí se incluyen en el perfil.
 

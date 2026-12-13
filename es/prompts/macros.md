@@ -138,7 +138,7 @@ Estas macros describen el chat actual y la solicitud actual.
 | `{{gameStoryboardKeyframeCount}}` | El objetivo actual de **Fotogramas clave por turno** de Game Mode, de 1 a 6. El valor predeterminado es `3`. |
 | `{{agent::TYPE}}` | La salida guardada de un agente del tipo indicado. |
 
-`{{reasoning}}` indica el nivel que recibe el modelo, una vez combinados tu preset, tu cuenta y los ajustes del chat. **Maximum** aparece como el nivel más alto que admite el modelo, así que puede leerse `max`, `xhigh` o `high`. Como `off` se lee como falso, `{{#if reasoning}}` conserva un bloque solo mientras el modelo piensa. Si tu preset o tu chat ya tiene una variable propia llamada `reasoning`, esa variable conserva el nombre.
+`{{reasoning}}` indica el nivel que recibe el modelo, una vez combinados tu preset, tu conexión y los ajustes del chat. **Maximum** aparece como el nivel más alto que admite el modelo, así que puede leerse `max`, `xhigh` o `high`. Como `off` se lee como falso, `{{#if reasoning}}` conserva un bloque solo mientras el modelo piensa. Si tu preset o tu chat ya tiene una variable propia llamada `reasoning`, esa variable conserva el nombre.
 
 El valor de `{{lastGenerationType}}` es una etiqueta simple. Los valores de ejemplo que se ven en la app incluyen `normal`, `continue`, `regenerate`, `impersonate`, `guided`, `autonomous`, `turn_game`, `preview`, `game_setup`, `lorebook_scan` y `retry_agents`. Esta lista puede crecer, así que trátala como ejemplos, no como un conjunto fijo.
 

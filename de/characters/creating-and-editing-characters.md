@@ -5,15 +5,15 @@ Eine Charakterkarte ist die Datei, die einen KI-Charakter definiert: wer er ist,
 ## Einen Charakter anlegen
 
 1. Öffne **Bibliothek**, dann **Charaktere**.
-2. Klick oben auf **Neuer Charakter**. Das Fenster **Charakter erstellen** öffnet sich. (Die Kachel **Neuer Charakter** im Raster bietet auch eine Vorlage an.)
-3. Gib in **Name \*** einen Namen ein. Ein Name ist Pflicht.
-4. Klick auf das runde Bild, um einen Avatar hinzuzufügen. Dieser Schritt ist optional.
-5. Klick auf **Charakter erstellen**.
+2. Klick oben auf **Neuer Charakter**. Ein neuer, ungespeicherter Charakter öffnet sich als Seite, mit **New · not saved yet** unter seinem Namen. (Die Kachel **Neuer Charakter** im Raster bietet auch eine Vorlage an.)
+3. Gib unter **Name** einen Namen ein. Ein Name ist Pflicht.
+4. Klick auf **Avatar auswählen**, um ein Bild hinzuzufügen. Dieser Schritt ist optional.
+5. Schreib eine **Beschreibung** (wer der Charakter ist) und eine **Erste Nachricht** (wie ein Roleplay-Chat beginnt). Beides ist hier optional.
+6. Klick oben auf **Speichern**. Vorher wird nichts gespeichert.
 
-Die Karte wird mit leeren Feldern gespeichert, und der Character Editor öffnet sich.
+Der Charakter wird gespeichert, und an seiner Stelle öffnet sich der vollständige Character Editor für alles Weitere: Begrüßungen, das Lorebook, Bilder und den Rest. Klick nach Änderungen dort erneut auf **Speichern**.
 
-6. Schreib unter **Karte** die **Beschreibung**: wer der Charakter ist. Füg unter **Dialog & Begrüßungen** eine **Erste Nachricht** hinzu, mit der ein Roleplay-Chat beginnt.
-7. Klick oben auf **Speichern**.
+Verlässt du den neuen Charakter vor dem **Speichern**, fragt die App, ob du ihn speichern möchtest. Im klassischen Layout öffnet **Neuer Charakter** stattdessen das Fenster **Charakter erstellen**.
 
 Wenn du schon eine Kartendatei hast, klick stattdessen auf **Importieren**. Siehe [Charakterkarten importieren und exportieren](import-export.md). Um Charaktere anderer Leute zu finden, klick auf **Online suchen**. Siehe [Card Browser](bot-browser.md).
 
@@ -37,16 +37,16 @@ Oben auf der Seite stehen die Elemente, die du am häufigsten brauchst:
 - Das Menü **⋯** (**Weitere Aktionen**) mit:
   - **Zu Favoriten hinzufügen** (oder **Aus Favoriten entfernen**). Das funktioniert wie der Stern auf einer Karte in der Bibliothek: Die Änderung wird sofort gespeichert, zählt nicht als ungespeicherte Änderung und ändert die Kartenversion nicht.
   - **Professor Mari fragen**, das Professor Mari zu dieser Karte befragt.
-  - **Charakter exportieren**. Siehe [Charakterkarten importieren und exportieren](import-export.md).
+  - **Exportieren**. Siehe [Charakterkarten importieren und exportieren](import-export.md).
   - **Aus Kartendatei aktualisieren…**. Siehe [Einen vorhandenen Charakter aktualisieren](import-export.md#update-a-character-you-already-have).
   - **Zu Personas verschieben** ordnet dieselbe Karte deinen Personas zu. Siehe [Eine Karte zwischen Charakteren und Personas verschieben](personas.md#move-a-card-between-characters-and-personas).
   - **Charakter als Persona importieren**, das diese Karte in eine neue Persona kopiert. Siehe [Personas](personas.md).
-  - **Charakter duplizieren** erstellt eine Kopie samt Sprites des Charakters und öffnet sie.
+  - **Duplizieren** erstellt eine Kopie samt Sprites des Charakters und öffnet sie.
   - **Charakter löschen**.
 
-Links stehen der Avatar (**Bild hinzufügen** und **Hochladen**), ein Feld für Titel oder Kommentar mit einer kurzen Kennzeichnung wie `Modern AU version`, eine Zeile mit Ersteller und Version, Tags, **Professor Mari fragen** und **Hilf mir, das auszufüllen**.
+Links stehen der Avatar (**Bild hinzufügen** und **Hochladen**), ein Feld für Titel oder Kommentar mit einer kurzen Kennzeichnung wie `Modern AU version`, eine Zeile mit Ersteller und Version, Tags und **Professor Mari fragen**. Daneben steht ein Vorschlag für das Feld, an dem du gerade arbeitest. Er ändert sich mit dem Feld: etwa **Hilf mir, das auszufüllen**, wenn es leer ist, oder **Das straffen**, wenn es lang ist.
 
-Darunter listet **Auf dieser Karte** die Teile der Karte auf: **Karte** (mit **Beschreibung** und **Dialog & Begrüßungen**), **Lorebook** und **Details**. Klick auf einen Eintrag, um dorthin zu springen. Die Teile, die bei vielen Karten leer bleiben, haben ein **+**: **Spielervorbereitung**, **Bilder**, **Farben**, **Stimme**, **Conversation-Profil**, **Roleplay-Werte**, **Game Mode** und **Erweitert**. Klick auf einen, um ihn zur Seite hinzuzufügen.
+Darunter listet **Auf dieser Karte** die Teile auf, die die Karte verwendet: immer **Karte** (mit **Beschreibung** und **Dialog & Begrüßungen**), **Charakter-Lorebook** und **Details**, dazu alle weiteren Teile mit Inhalt, etwa **Bilder**. Klick auf einen Eintrag, um dorthin zu springen. Die leeren Teile haben ein **+**, in dieser Reihenfolge: **Spielervorbereitung**, **Bilder**, **Farben**, **Stimme**, **Conversation-Profil**, **Roleplay-Werte**, **Game Mode** und **Erweitert**. Klick auf einen, um ihn zur Seite hinzuzufügen.
 
 Während du unter **+ tag** ein Tag eingibst, erscheinen darunter passende Tags, die deine Bibliothek bereits verwendet. Klick auf eines (oder drück <kbd>↓</kbd> und <kbd>Enter</kbd>), um es in seiner vorhandenen Schreibweise hinzuzufügen. Unterscheidet sich dein eingegebenes Tag nur in der Groß- und Kleinschreibung von einem vorhandenen, übernimmt es dessen Schreibweise.
 
@@ -71,7 +71,7 @@ Teile mit eigener Anleitung:
 | --- | --- |
 | **Spielervorbereitung** | [Spielervorbereitung](interactive-onboarding.md) |
 | **Conversation-Profil** | [Conversation-Mode-Profile](../conversation/profiles.md) |
-| **Lorebook** | [Lorebooks mit Charakteren und Personas verknüpfen](../lorebooks/linking-to-characters.md) |
+| **Charakter-Lorebook** | [Lorebooks mit Charakteren und Personas verknüpfen](../lorebooks/linking-to-characters.md) |
 | **Bilder** | [Charakter-Sprites](sprites.md) und [Galerien für Charaktere und Personas](galleries.md). Siehe unten [Bilder](#images). |
 | **Farben** und **Roleplay-Werte** | [Charakterfarben und Roleplay-Werte](colors-and-stats.md) |
 
@@ -212,7 +212,7 @@ Ist Text to Speech aus oder teilen sich alle Charaktere eine Stimme, ersetzt ein
 
 - **System-Prompt**. Charakterspezifische Anweisungen, die über den Charakterblock des aktiven Presets, den Conversation-Charakterkontext oder die Game-Charakterkarte hinzugefügt werden. Er ersetzt den Haupt-System-Prompt des Chats nicht, außer wie in SillyTavern: In einem Roleplay-Chat mit einem Charakter ersetzt ein System-Prompt mit `{{original}}` den **Main Prompt** des Presets. Dabei steht `{{original}}` für dessen Text.
 - **Post-History Instructions**. Text, der nach dem Chatverlauf steht, direkt bevor die KI schreibt, etwa „Stay in character“.
-- **Tiefen-Prompt**. Text, der in den Chatverlauf eingefügt wird. **Tiefe** gibt an, wie viele Nachrichten zurück: 0 ist direkt nach der neuesten Nachricht. Der Standard ist 4. **Rolle** ist **System**, **Nutzer** oder **Assistent**, standardmäßig System. Steht **Nachbearbeitung der Nachrichten** auf **Anwenden** (Standard), wird ein System-Tiefen-Prompt innerhalb der Nachricht gesendet, nach der er landet – deiner oder der KI-Nachricht. Siehe [Blick in den Prompt](../chats/peek-prompt.md).
+- **Tiefen-Prompt**. Text, der in den Chatverlauf eingefügt wird. **Tiefe** gibt an, wie viele Nachrichten zurück: 0 ist direkt nach der neuesten Nachricht. Der Standard ist 4. **Rolle** ist **System**, **Nutzer** oder **Assistent**, standardmäßig System. Steht **Nachbearbeitung der Nachrichten** auf **Nachrichten derselben Rolle zusammenführen** (Standard), wird ein System-Tiefen-Prompt innerhalb der Nachricht gesendet, nach der er landet – deiner oder der KI-Nachricht. Siehe [Blick in den Prompt](../chats/peek-prompt.md).
 
 Der Abschnitt **Regex Scripts** enthält Suchen-und-Ersetzen-Skripte für genau diesen einen Charakter. Siehe [Regex-Skripte](../extending/regex-scripts.md).
 
@@ -221,7 +221,7 @@ Der Abschnitt **Regex Scripts** enthält Suchen-und-Ersetzen-Skripte für genau 
 Ein alternatives Feld gibt demselben Charakter in ausgewählten Chats eine andere Beschreibung, ein anderes Aussehen, eine andere Vorgeschichte oder ein anderes Detail. Alle anderen Chats behalten das Original. Unter jedem der acht Kartenfelder steht **Alternatives Feld hinzufügen**.
 
 1. Klick unter dem Feld, das du variieren möchtest, auf **Alternatives Feld hinzufügen**. Marinara kopiert den Text des Felds in eine neue Alternative.
-2. Optional: Klick auf ihren Titel, etwa **Backstory alternative 1** (Hintergrundgeschichte – Alternative 1), und gib einen Namen wie `Young` ein. Namen dürfen bis zu 60 Zeichen lang sein. Lässt du den Namen leer, bleibt der nummerierte Titel.
+2. Optional: Klick auf ihren Titel, etwa **Hintergrundgeschichte – Alternative 1**, und gib einen Namen wie `Young` ein. Namen dürfen bis zu 60 Zeichen lang sein. Lässt du den Namen leer, bleibt der nummerierte Titel.
 3. Bearbeite die Alternative. Sie hat einen eigenen Zauberstab, der den Text der Alternative als Ausgangsdetails nimmt und das Originalfeld nicht ändert.
 4. Öffne **Active in 0 chats** (in 0 Chats aktiv) und kreuz die Chats an, die sie verwenden sollen. Aufgelistet werden nur Chats, in denen dieser Charakter vorkommt.
 5. Klick auf **Save**.
@@ -255,15 +255,19 @@ Es ändert sich nichts, bis ein Chat einen Eintrag auswählt. Das normale Spiel 
 1. Klick auf **Outfit hinzufügen** oder **Verwandlung hinzufügen**.
 2. Optional: Klick auf den Titel, etwa **Outfit 1**, und gib einen Namen wie `Pyjamas` ein. Namen dürfen bis zu 60 Zeichen lang sein.
 3. Optional: Gib eine einzeilige **Beschreibung** ein, etwa `white terry bathrobe`, mit bis zu 120 Zeichen. Sie erscheint unter dem Menü des Eintrags unter **Chat-Einstellungen › Garderobe**, und der Character Tracker liest sie, um den Eintrag auszuwählen. Die Geschichte sieht sie im kurzen Hinweis `<current_wardrobe>`, solange der Eintrag getragen wird oder ein Schlüsselwort-Tag ihn aufruft (siehe **Schlüsselwort-Tags** unten).
-4. Schreib im Tab **Prosa**, wie es aussieht. Du kannst jederzeit zwischen **Outfit** und **Verwandlung** wechseln.
+4. Schreib im Tab **Prosa**, wie es aussieht, oder skizziere ein paar Wörter und lass den Zauberstab den Rest schreiben (siehe **Einen Eintrag mit dem Zauberstab fertigstellen** unten). Du kannst jederzeit zwischen **Outfit** und **Verwandlung** wechseln; das **?** neben dem Schalter erklärt beides.
 5. Optional: Öffne **Bild-Tags** und füge wie beim Aussehen Tags und **Negative Tags** für Bild-Prompts hinzu.
 6. Optional: Wähle unter **Sprites** einen Sprite-Ordner, etwa einen Ordner `Pyjamas`. Das Menü listet Ordner für Gesichtsausdrücke und Ganzkörper-Sprites auf. Ein Gesichtsordner und ein Ganzkörperordner mit demselben Namen erscheinen als eine Auswahl. Enthält ein Ordner nur eine Art, wird das angegeben, etwa `Beach (full-body only)`. Ordner erstellst du im Tab **Bilder** unter **Sprites**.
-7. Optional: Öffne **Referenzbilder** und klick auf **Bild hinzufügen**, um bis zu vier Bilder des Erscheinungsbilds mit je einer Bildunterschrift hinzuzufügen.
+7. Optional: Öffne **Bilder** und klick auf **Bild hinzufügen**, um bis zu vier Bilder des Erscheinungsbilds mit je einer Bildunterschrift hinzuzufügen, oder auf **Mit KI generieren**, um eines zeichnen zu lassen (siehe **Ein Bild eines Eintrags generieren** unten).
 8. Optional: Gib unter **Tags** Bezeichnungen wie `date, sportswear` ein und drück Enter oder klick auf **Hinzufügen**. Die Liste unter dem Feld schlägt Tags aus den anderen Einträgen der Karte vor. Klick auf ein Tag, um es als **Schlüsselwort** zu verwenden: Es leuchtet und zeigt einen Schlüssel. Siehe **Schlüsselwort-Tags** unten.
 9. Optional, nur bei Outfits: Klick auf den Stern neben der Löschen-Schaltfläche, um es zum **Standardoutfit** der Karte zu machen. Nur ein Outfit kann der Standard sein; setzt du den Stern bei einem anderen, wechselt der Standard dorthin.
 10. Klick auf **Speichern**.
 
 Um eine Garderobe auf eine andere Karte zu kopieren, öffne das Menü **⋯** neben der Überschrift **Garderobe**. **JSON exportieren** speichert die Outfits und Verwandlungen dieser Karte als JSON-Datei (**JSON mit N Bildern exportieren** enthält auch ihre Bilder). **JSON-Datei importieren…** liest eine Garderobendatei aus Marinara oder Slurp ein, und **JSON einfügen…** nimmt eingefügtes JSON entgegen. In beiden Fällen öffnet sich direkt im Garderobenbereich eine Liste, in der du die Einträge zum Hinzufügen auswählst. Klick anschließend auf **Speichern**.
+
+**Einen Eintrag mit dem Zauberstab fertigstellen**: Der Zauberstab am Ende der Zeile **Prosa** und **Bild-Tags** eines geöffneten Eintrags schreibt diesen Eintrag um; er erstellt nie einen neuen. Leg einen Eintrag an, skizziere ein paar Dinge, etwa den Namen `outfit a for beach` und eine Zeile Prosa, und klick dann auf den Zauberstab. Unter **Prosa** schreibt er den Namen, die **Beschreibung** und die Prosa aus den bisherigen Angaben, mit **Beschreibung** und **Aussehen** der Karte als Referenz. Ein Outfit bekommt nur das, was getragen und mitgeführt wird; eine Verwandlung das gesamte veränderte Aussehen. Ein bereits fertiger Name wie `Beach bikini set` bleibt, ein vorläufiger wird ersetzt. Unter **Bild-Tags** schreibt er die Tags des Eintrags: Kleidungstags für ein Outfit, da die Tags der Karte den Körper schon abdecken, und das gesamte Aussehen für eine Verwandlung, deren Tags die der Karte ersetzen. Vorhandene Tags, die der Text des Eintrags nicht erklärt, etwa ein LoRA-Auslöser, bleiben vorne; **Negative Tags** bleiben unberührt. Er nutzt dieselbe Verbindung wie der Zauberstab der Karte (siehe [Ein Kartenfeld mit dem Zauberstab schreiben](#write-a-card-field-with-the-wand)) und ändert nur deinen ungespeicherten Entwurf. Bearbeitest du diese Felder währenddessen oder wechselst die Karte, überschreibt das später eintreffende Ergebnis deine Arbeit nicht.
+
+**Ein Bild eines Eintrags generieren**: Klick unter **Bilder** eines Eintrags auf **Mit KI generieren**. Der Avatar-Generator öffnet sich mit einem Bildausschnitt von Kopf bis Fuß, damit das ganze Outfit zu sehen ist. Sein Prompt wird so ausgefüllt, wie ihn ein Chat mit nur diesem Eintrag senden würde: **Aussehen** mit dem Outfit dahinter oder nur die Verwandlung; als Bild-Tags mit ihren negativen Tags, wenn die Karte sie verwendet. Der Avatar der Karte wird als Referenz für die Ähnlichkeit angeboten. Klick auf **Add to Pictures**, um das Ergebnis zu den Bildern des Eintrags hinzuzufügen. Dort kannst du eine Bildunterschrift ergänzen oder **Avatar beim Tragen** ankreuzen.
 
 **Das Standardoutfit** trägt der Charakter in einem Chat ohne gewähltes Outfit, etwa seine übliche Kleidung. Es funktioniert wie ein gewähltes Outfit: Die KI liest es nach dem Aussehen, und seine Bild-Tags, sein Sprite-Ordner und seine Referenzbilder gelten. Es bleibt jedoch im Hintergrund: Ein gewähltes Outfit wird der KI nach dem Chatverlauf nochmals genannt, damit der Erzähler es nicht vergisst. Beim Standard geschieht das nicht, sodass sich die Kleidung in der Geschichte frei ändern kann. Ein anderes Outfit im Chat ersetzt es; mit **Standard (Name)** holst du es zurück. **Keines** legt das Outfit vollständig ab, auch den Standard, sodass der Chat das Aussehen der Karte wie geschrieben liest. Eine aktive Verwandlung mit Prosa legt den Standard ebenfalls ab, da sie ihr eigenes Aussehen mitbringt, mit oder ohne Kleidung. Das Menü listet das Standardoutfit auch unter seinem eigenen Namen auf: Wählst du es dort, wird es als vollständiges Outfit samt Erinnerung getragen und bleibt auch bei jeder Verwandlung angelegt.
 
@@ -271,7 +275,7 @@ Um eine Garderobe auf eine andere Karte zu kopieren, öffne das Menü **⋯** ne
 
 Um auszuwählen, was ein Charakter im Chat trägt, öffne **Chat-Einstellungen** und klapp **Garderobe** auf. Jeder Charakter und die Persona mit Garderobeneinträgen erhält ein Menü **Outfit** sowie ein Menü **Gestalt**, wenn die Karte eine Verwandlung enthält. Wähle **Keines**, um das Outfit abzulegen, oder **Original**, um die Verwandlung aufzuheben. Hat die Karte ein Standardoutfit, enthält das Menü auch **Standard (Name)**. Das trägt ein Chat, bis du etwas anderes wählst. Außerdem listet das Menü dasselbe Outfit unter seinem Namen zur ausdrücklichen Auswahl auf. Ist eine Verwandlung mit Prosa gewählt, beginnt das Menü stattdessen bei **Keines**, da die Verwandlung das im Hintergrund getragene Standardoutfit ablegt. Jedes Menü hebt nur seine eigene Auswahl auf. Sobald beide geleert sind, gilt die Karte wieder wie geschrieben. Die Auswahl wird im Chat gespeichert, nicht auf der Karte, und gilt ab der nächsten Antwort.
 
-Der Character Tracker kann Outfit und Gestalt für dich wechseln. Schalte in seinen **Garderobe**-Einstellungen **Outfits und Gestalten anhand der Geschichte wechseln** ein. Wenn sich ein Charakter in einer Antwort umzieht oder verwandelt, wählt der Tracker das passende Outfit oder die passende Gestalt aus dessen Garderobe. Eine kurze Meldung zeigt, was sich geändert hat. Er kann auch ein Outfit ablegen, wenn keines die Kleidung beschreibt (etwa einen Bademantel nach dem Duschen): Der Charakter trägt dann, was der Tracker in sein Feld **Outfit** schreibt, ohne zusätzliches Standardoutfit. Nennt er das Standardoutfit, wird es wieder im Hintergrund angelegt; bei einer Verwandlung mit Prosa wird es ausdrücklich ausgewählt und darüber getragen. Endet eine Verwandlung, kehrt die ursprüngliche Gestalt zurück. Der Tracker ändert nie die Persona. Ein Name ohne passenden Eintrag lässt die Auswahl unverändert. Sperre das Feld **Outfit** eines Charakters im Tracker, um sein Outfit beizubehalten, oder **Aussehen**, um seine Gestalt beizubehalten. Der Erzähler sieht das neue Outfit ab der nächsten Antwort. Ein Swipe oder eine neu generierte Antwort macht die Änderung nicht rückgängig. Wähle das Outfit in **Garderobe** erneut, wenn du es zurückhaben möchtest.
+Der Character Tracker kann Outfit und Gestalt für dich wechseln. Schalte in seinen **Garderobe**-Einstellungen **Outfits und Gestalten anhand der Geschichte wechseln** ein. Wenn sich ein Charakter in einer Antwort umzieht oder verwandelt, wählt der Tracker das passende Outfit oder die passende Gestalt aus dessen Garderobe. Eine kurze Meldung zeigt, was sich geändert hat. Er kann auch ein Outfit ablegen, wenn keines die Kleidung beschreibt (etwa einen Bademantel nach dem Duschen): Der Charakter trägt dann, was der Tracker in sein Feld **Outfit** schreibt, ohne zusätzliches Standardoutfit. Nennt er das Standardoutfit, wird es wieder im Hintergrund angelegt; bei einer Verwandlung mit Prosa wird es ausdrücklich ausgewählt und darüber getragen. Endet eine Verwandlung, kehrt die ursprüngliche Gestalt zurück. Der Tracker ändert nie die Persona: Schalte dafür dieselbe Einstellung in **Persona Stats** ein, das dann Outfit und Gestalt der Persona auf dieselbe Weise wechselt. Eine Persona, die zugleich einer der Charaktere des Chats ist, bleibt dem Character Tracker überlassen. Ein Name ohne passenden Eintrag lässt die Auswahl unverändert. Sperre das Feld **Outfit** eines Charakters im Tracker, um sein Outfit beizubehalten, oder **Aussehen**, um seine Gestalt beizubehalten. Der Erzähler sieht das neue Outfit ab der nächsten Antwort. Ein Swipe oder eine neu generierte Antwort macht die Änderung nicht rückgängig. Wähle das Outfit in **Garderobe** erneut, wenn du es zurückhaben möchtest.
 
 So verwenden Bild-Prompts die Garderobe:
 

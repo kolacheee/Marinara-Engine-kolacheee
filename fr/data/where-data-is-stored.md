@@ -36,7 +36,7 @@ Tes images, ton audio et tes autres fichiers sont dans leurs propres dossiers, �
 | `custom-stickers` | Images de stickers personnalisés |
 | `notification-sounds` | Ton son de notification personnalisé |
 | `long-term-memory` | Données de l'agent de mémoire à long terme |
-| `lorebooks/images`, `prompts/images`, `agents/images`, `connections/images` | Images attachées aux lorebooks, presets, agents et comptes |
+| `lorebooks/images`, `prompts/images`, `agents/images`, `connections/images` | Images attachées aux lorebooks, presets, agents et connexions |
 
 Le dossier de données contient aussi `backups/` (tes [sauvegardes automatiques](backup-and-restore.md#automatic-backups)) et le fichier de clé de chiffrement. **Télécharger la sauvegarde** inclut chaque dossier du tableau, `storage` et le fichier de clé.
 

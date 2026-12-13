@@ -46,7 +46,7 @@ Für sofortige Antworten in einem einzelnen Chat schaltest du in dessen Chat-Ein
 
 ## Brauche ich einen API-Key für Marinara?
 
-Ja, für Online-KI-Dienste. Ein **API-Key** ist ein geheimer Code eines KI-Dienstes, mit dem Marinara dein Konto dort nutzen kann. Bevor du einen Chat starten kannst, brauchst du mindestens ein Konto. Öffne **Bibliothek → Verbindungen**, klick auf **Neue Verbindung** (auf dem Handy **Neu**), wähl einen Dienst, füg deinen Key ein und klick auf **Connect** (Verbinden). Siehe [Verbindung zu einem KI-Anbieter herstellen](connections/connecting-to-a-provider.md).
+Ja, für Online-KI-Dienste. Ein **API-Key** ist ein geheimer Code eines KI-Dienstes, mit dem Marinara dein Konto dort nutzen kann. Bevor du einen Chat starten kannst, brauchst du mindestens eine Verbindung. Öffne **Bibliothek → Verbindungen**, klick auf **Neue Verbindung**, wähl einen Dienst, füg deinen Key ein und klick auf **Connect** (Verbinden). Siehe [Verbindung zu einem KI-Anbieter herstellen](connections/connecting-to-a-provider.md).
 
 Manche Optionen brauchen keinen Key. **AI Horde** funktioniert ohne Konto: Marinara trägt den anonymen Key ein. Die Abo-Optionen (Claude, ChatGPT und Grok) melden sich über ein Kommandozeilenwerkzeug an. **Sidecar**, das eingebaute Modell, läuft auf dem Computer, auf dem Marinara läuft, ist aber für Hilfsaufgaben gedacht, nicht für deine Chats. Siehe [Sidecar einrichten](connections/local-model.md).
 
@@ -66,7 +66,7 @@ Marinara ist kostenlos. Der KI-Dienst ist es meist nicht: Du zahlst, was er verl
 
 ## Sind meine API-Keys sicher?
 
-Ja. Jeder API-Key wird vor dem Speichern mit AES-256 verschlüsselt. Exporte von Konten und Profilen lassen geheime Werte weg. Trag deine Keys also neu ein, nachdem du **Profil importieren** genutzt hast, auch bei einem vollständigen Backup-ZIP. Ein vollständiges Backup-ZIP enthält die verschlüsselten Datensätze und die Schlüsseldatei, die sie entsperrt, behandle es also vertraulich. Siehe [Marinara sichern und wiederherstellen](data/backup-and-restore.md).
+Ja. Jeder API-Key wird vor dem Speichern mit AES-256 verschlüsselt. Exporte von Verbindungen und Profilen lassen geheime Werte weg. Trag deine Keys also neu ein, nachdem du **Profil importieren** genutzt hast, auch bei einem vollständigen Backup-ZIP. Ein vollständiges Backup-ZIP enthält die verschlüsselten Datensätze und die Schlüsseldatei, die sie entsperrt, behandle es also vertraulich. Siehe [Marinara sichern und wiederherstellen](data/backup-and-restore.md).
 
 ## Was ist eine Charakterkarte?
 
@@ -92,7 +92,7 @@ Noodle ist ein lokales, fiktives soziales Netzwerk für deine Charaktere. Instal
 
 ## Warum antwortet mein Charakter nicht?
 
-Meist hat der Chat kein Konto oder Modell, der API-Key ist falsch, oder das Guthaben des Kontos ist aufgebraucht. Siehe [Mein Charakter antwortet nicht](TROUBLESHOOTING.md#my-character-does-not-reply).
+Meist hat der Chat keine Verbindung oder kein Modell, der API-Key ist falsch, oder das Guthaben der Verbindung ist aufgebraucht. Siehe [Mein Charakter antwortet nicht](TROUBLESHOOTING.md#my-character-does-not-reply).
 
 ## Warum erinnert sich mein Charakter nicht an frühere Nachrichten?
 
@@ -128,7 +128,7 @@ Ja, im Conversation Mode. Dafür brauchst du unter **Verbindungen** ein Modell f
 
 ## Kann Marinara Bilder generieren?
 
-Ja. Leg ein Konto für Bildgenerierung an, etwa **Pollinations** (braucht keinen Key) oder einen kostenpflichtigen Dienst. Siehe [Verbindung zu einem KI-Anbieter herstellen](connections/connecting-to-a-provider.md).
+Ja. Leg eine Verbindung für Bildgenerierung an, etwa **Pollinations** (braucht keinen Key) oder einen kostenpflichtigen Dienst. Siehe [Verbindung zu einem KI-Anbieter herstellen](connections/connecting-to-a-provider.md).
 
 ## Wie lese ich die Dokumentation innerhalb der App?
 

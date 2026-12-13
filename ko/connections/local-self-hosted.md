@@ -2,9 +2,9 @@
 
 이 가이드에서는 Ollama, LM Studio, KoboldCpp, llama.cpp, TabbyAPI, vLLM, text-generation-webui(oobabooga) 같은 프로그램을 통해 내 컴퓨터나 서버에서 돌아가는 AI 모델에 Marinara Engine을 연결하는 방법을 설명합니다. 별도의 서버 없이 Marinara가 직접 실행하는 작은 내장 모델인 Sidecar는 [Sidecar 설정](local-model.md)을 참고하세요.
 
-## Custom 연결 만들기
+## OpenAI 호환 연결 설정하기
 
-앱에서는 이런 계정을 **OpenAI-compatible**(OpenAI 호환)이라고 부릅니다. 서버가 OpenAI 채팅 API와 같은 요청 형식을 받는다는 뜻입니다. Ollama, LM Studio, KoboldCpp, llama.cpp, TabbyAPI, vLLM, text-generation-webui 모두 이 형식을 받습니다.
+앱에서는 이런 연결을 **OpenAI-compatible**(OpenAI 호환)이라고 부릅니다. 서버가 OpenAI 채팅 API와 같은 요청 형식을 받는다는 뜻입니다. Ollama, LM Studio, KoboldCpp, llama.cpp, TabbyAPI, vLLM, text-generation-webui 모두 이 형식을 받습니다.
 
 시작하기 전에 모델 서버를 설치하고, 실행하고, 모델을 불러오세요. 예를 들어 `ollama.com`에서 Ollama를 다운로드하고 안내에 따라 모델을 받으세요. Marinara는 서버에 연결할 뿐이며 서버를 대신 실행해 주지 않습니다. 서버는 내 컴퓨터의 웹 주소에서 요청에 응답하며, 이 주소를 엔드포인트라고 합니다.
 
@@ -12,10 +12,10 @@
 2. Marinara가 자신의 컴퓨터에서 실행 중인 것으로 찾은 서버가 먼저 표시되며, 각 서버의 모델 수도 함께 나옵니다. **Self-hosted**(자체 호스팅) 아래에서 사용하는 서버를 클릭하세요. **Ollama**, **LM Studio**, **KoboldCpp**, **llama.cpp**, **TabbyAPI**, **vLLM**, **text-generation-webui** 중 하나입니다. **Search services**(서비스 검색)에 이름을 입력해도 됩니다. `tabby`, `vllm`, `ooba`, `oobabooga`로도 찾을 수 있습니다. 다른 서버라면 위쪽의 **Proxy**(프록시)를 클릭하고 주소를 입력하세요.
 3. **Server address**(서버 주소)를 확인하세요. 이름이 나온 서버는 일반적으로 쓰는 주소가 미리 채워져 있습니다. 다른 서버라면 그 서버의 주소를 입력하세요. 아래 표를 참고하세요. `/chat/completions`로 끝나는 전체 채팅 주소도 사용할 수 있습니다. Marinara는 그 앞부분을 사용합니다. 주소를 입력하는 동안 Marinara가 확인하고, 서버의 응답 여부를 입력란 아래에 표시합니다.
 4. 대부분의 로컬 서버는 키가 필요 없으므로 **API key (optional)**(API 키, 선택 사항)은 비워 두세요. TabbyAPI는 다릅니다. 처음 실행할 때 키를 만들고 키 없는 요청은 거부하므로, **API key**(API 키) 필드가 주소 바로 아래에 있습니다. TabbyAPI 폴더의 `api_tokens.yml`에서 `api_key`를 복사해 붙여 넣으세요(또는 `disable_auth`로 키 검사를 끄세요). **More options**(추가 옵션)에 **Requests per minute**(분당 요청 수)와 **Parallel requests**(병렬 요청)가 있습니다([작업 순서에 따른 요청 처리](#requests-go-in-task-order) 참고).
-5. **Connect**(연결)를 클릭하세요. 확인에 실패했다면 버튼에 **Continue anyway**(계속 진행)가 표시되며, 확인을 통과하지 않은 채로 계정을 저장합니다.
-6. 창에 "_내 계정_ 연결됨"이 표시되고, 이어서 "_내 계정_에서 모델 N개를 찾았습니다. 사용할 작업:"(또는 "_내 계정_에서 찾았습니다. 사용할 용도:")이 표시됩니다. 이 서버로 채팅에 답하려면 **Main**(메인)을 체크하세요. 서버에 모델이 여러 개 있으면 **Main** 아래의 드롭다운에서 모델을 고르세요. 하나뿐이면 아래 줄에 사용할 모델 이름이 표시됩니다. **Done**(완료)을 클릭하세요. **Skip for now**(나중에 설정)를 클릭하거나 창을 닫으면 작업을 지정하지 않고 계정을 추가합니다. 나중에 **Connections** 위쪽의 **Main model**(메인 모델) 상자에서 작업을 지정하세요.
+5. **Connect**(연결)를 클릭하세요. 확인에 실패했다면 버튼에 **Continue anyway**(계속 진행)가 표시되며, 확인을 통과하지 않은 채로 연결을 저장합니다.
+6. 창에 "_내 연결_ 연결됨"이 표시되고, 이어서 "_내 연결_에서 모델 N개를 찾았습니다. 사용할 작업:"(또는 "_내 연결_에서 찾았습니다. 사용할 용도:")이 표시됩니다. 이 서버로 채팅에 답하려면 **Main**(메인)을 체크하세요. 서버에 모델이 여러 개 있으면 **Main** 아래의 드롭다운에서 모델을 고르세요. 하나뿐이면 아래 줄에 사용할 모델 이름이 표시됩니다. **Done**(완료)을 클릭하세요. **Skip for now**(나중에 설정)를 클릭하거나 창을 닫으면 작업을 지정하지 않고 연결을 추가합니다. 나중에 **Connections** 위쪽의 **Main model**(메인 모델) 상자에서 작업을 지정하세요.
 
-이제 **Connections**에 계정과 모델이 표시됩니다. 이름을 바꾸려면 계정 제목을 클릭하세요.
+이제 **Connections**에 연결과 모델이 표시됩니다. 이름이 있는 서버(Ollama, LM Studio 등)는 그 이름을 유지합니다. **Proxy**에서 주소로 추가한 서버는 `192.168.1.20:5001`처럼 해당 주소가 이름이 됩니다. 이름을 바꾸려면 제목을 클릭하세요.
 
 작동하지 않는 경우:
 
@@ -26,11 +26,11 @@ Kokoro나 AllTalk처럼 직접 운영하는 음성 서버는 [자체 음성 서�
 
 ## 서버에 불러온 모델 그대로 사용하기
 
-로컬 또는 자체 호스팅 서버는 현재 불러온 모델로 답할 수 있으므로, 계정에 **Default**(기본값) 모델을 둘 수 있습니다. Connections 표에는 "Whatever model the server has loaded"라고 표시되며 별표가 없습니다.
+로컬 또는 자체 호스팅 서버는 현재 불러온 모델로 답할 수 있으므로, 연결에 **Default**(기본값) 모델을 둘 수 있습니다. Connections 표에는 "Whatever model the server has loaded"라고 표시되며 별표가 없습니다.
 
 - llama.cpp와 KoboldCpp는 모델 하나를 실행하며, 요청에 어떤 이름이 들어 있어도 그 모델로 답하므로 Default는 모델 이름을 보내지 않습니다.
 - Ollama와 LM Studio는 이름이 필요합니다. 이 경우 Default는 서버에서 어떤 모델이 실행 중인지 확인하고(Ollama의 `/api/ps`, LM Studio의 불러온 모델) 그 이름을 보냅니다. Ollama에 실행 중인 모델이 없으면 "Ollama has no model running"과 함께 답변이 멈춥니다. `ollama run <model>`로 모델을 실행하거나 이름이 있는 모델을 추가하세요. 일반적인 주소(포트 11434)의 Ollama가 실행 중인 모델을 묻는 요청에 응답하지 않으면, 이름 없이 요청을 보내는 대신 "Ollama did not say which model is running"과 함께 답변이 멈춥니다.
-- 내 컴퓨터나 네트워크의 서버용 계정을 새로 만들면 서버에 따라 **Default** 모델이 들어 있을 수 있습니다. 없다면, 또는 나중에 추가하려면 계정의 **⋯**을 클릭하고 **Add model**(모델 추가)을 고르세요. **Default**가 첫 번째 행에 있습니다.
+- 내 컴퓨터나 네트워크의 서버용 연결을 새로 만들면 서버에 따라 **Default** 모델이 들어 있을 수 있습니다. 없다면, 또는 나중에 추가하려면 연결의 **⋯**을 클릭하고 **Add model**(모델 추가)을 고르세요. **Default**가 첫 번째 행에 있습니다.
 - **Default**도 다른 모델처럼 쓰세요. **Main model** 상자에서 **Main**으로 지정하거나, **Model for this chat**에서 고르세요.
 - **Default**를 클릭하면 이름이 있는 모델처럼 매개변수와 프롬프트 프리셋 등의 자체 설정을 지정할 수 있습니다.
 
@@ -91,13 +91,13 @@ Android에서는 이 설정을 따로 지정하지 않으면 기본적으로 켜
 
 ## 작업 순서에 따른 요청 처리
 
-내 컴퓨터나 홈 네트워크의 서버에 대한 Custom 연결은 Marinara의 요청을 한 번에 2개씩 받습니다. 처리 순서는 답변 전에 실행되는 에이전트, 답변, 답변과 함께 또는 답변 후에 실행되는 에이전트, 그 밖의 모든 작업입니다. 두 자리 중 하나는 답변용으로 비워 두므로, 트래커나 기억 보조 작업 때문에 답변이 뒤에서 기다리는 일이 없습니다.
+내 컴퓨터나 홈 네트워크의 서버에 대한 OpenAI 호환 연결은 Marinara의 요청을 한 번에 2개씩 받습니다. 처리 순서는 답변 전에 실행되는 에이전트, 답변, 답변과 함께 또는 답변 후에 실행되는 에이전트, 그 밖의 모든 작업입니다. 두 자리 중 하나는 답변용으로 비워 두므로, 트래커나 기억 보조 작업 때문에 답변이 뒤에서 기다리는 일이 없습니다.
 
-서버가 한 번에 처리하는 요청 수가 다르다면(예: Ollama의 `OLLAMA_NUM_PARALLEL` 또는 LM Studio나 KoboldCpp의 병렬 처리 설정), 계정 카드의 **Key, address, balance**(키, 주소, 잔액)를 클릭해 **Edit account**(계정 편집)를 열고, **More options**에서 **Parallel requests**를 같은 수로 설정하세요(비워 두면 2가 표시됩니다). 2개 이상이면 트래커와 백그라운드 작업은 답변용으로 한 자리를 비워 둡니다. 1이면 모든 요청을 반드시 하나씩 처리하므로, 실행 중인 트래커가 끝날 때까지 답변이 기다릴 수 있습니다.
+서버가 한 번에 처리하는 요청 수가 다르다면(예: Ollama의 `OLLAMA_NUM_PARALLEL` 또는 LM Studio나 KoboldCpp의 병렬 처리 설정), 연결 카드의 **Key, address, balance**(키, 주소, 잔액)를 클릭해 **Edit connection**(연결 편집)를 열고, **More options**에서 **Parallel requests**를 같은 수로 설정하세요(비워 두면 2가 표시됩니다). 2개 이상이면 트래커와 백그라운드 작업은 답변용으로 한 자리를 비워 둡니다. 1이면 모든 요청을 반드시 하나씩 처리하므로, 실행 중인 트래커가 끝날 때까지 답변이 기다릴 수 있습니다.
 
 ## Treat as local/custom endpoint 토글
 
-**Edit model**에서 **Local / custom endpoint**(로컬/사용자 지정 엔드포인트) 아래에 **Treat as local/custom endpoint**(로컬/사용자 지정 엔드포인트로 취급) 토글이 있습니다. 기본값은 꺼짐입니다. 계정에 묶여 있지 않은 이전 모델에만 표시됩니다. 지금 추가하는 모델에는 표시되지 않습니다.
+**Edit model**에서 **Local / custom endpoint**(로컬/사용자 지정 엔드포인트) 아래에 **Treat as local/custom endpoint**(로컬/사용자 지정 엔드포인트로 취급) 토글이 있습니다. 기본값은 꺼짐입니다. 연결에 묶여 있지 않은 이전 모델에만 표시됩니다. 지금 추가하는 모델에는 표시되지 않습니다.
 
 알려진 서비스가 아닌 프록시나 자체 호스팅 서버라면 켜세요. 켜면 Marinara가 항상 도구 호출을 시도하며, Professor Mari가 네이티브 도구 호출만 쓰는 대신 대체 도구 방식(JSON 도구 프로토콜)도 쓸 수 있게 됩니다. Professor Mari가 도구를 쓴 뒤 멈추거나, 서버가 OpenAI 호환이라고 하면서 도구 호출을 제대로 처리하지 못한다면 켜세요. 이 토글 없이도 모델이 잘 작동한다면 꺼 두세요.
 
@@ -112,7 +112,7 @@ Marinara는 모든 요청을 메시지 목록으로 서버의 채팅 완성 엔�
 | Marinara의 설정 | 요청 키 | 참고 |
 | --- | --- | --- |
 | **Temperature**(온도), **Top P**, **Max Output Tokens**(최대 출력 토큰) | `temperature`, `top_p`, `max_tokens` | 모든 서버에 보냅니다. |
-| **Frequency**(빈도 패널티), **Presence**(존재 패널티) | `frequency_penalty`, `presence_penalty` | 0이 아닐 때 보냅니다. |
+| **Frequency penalty**(빈도 패널티), **Presence penalty**(존재 패널티) | `frequency_penalty`, `presence_penalty` | 0이 아닐 때 보냅니다. |
 | **Top K**, **Min P** | `top_k`, `min_p` | 0이 아닐 때 사용자 지정 엔드포인트에 보냅니다. |
 | **Verbosity**(상세도) | `verbosity` | 모델 ID가 GPT-5 또는 GPT-6 모델일 때만 보냅니다. 다른 모델에는 보내지 않습니다. |
 | **Stop sequences**(중지 시퀀스) | `stop` | **Advanced parameters**(고급 매개변수)에 한 줄에 하나씩 입력하세요. 줄바꿈은 `\n`으로 쓰세요. |

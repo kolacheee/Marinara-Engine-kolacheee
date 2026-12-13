@@ -159,7 +159,7 @@ Obraz lite to mniejsze pobieranie, zbudowane na Wolfi, minimalnej bazie Linuksa 
 | Lokalne wejście głosowe Whisper | Brak zamiany mowy na tekst w rozmowach w trybie Conversation. |
 | Odczytywanie nastroju przez awatary | Awatary 2D i 3D wybierają miny na podstawie listy słów, a nie małego lokalnego modelu rozpoznawania emocji. |
 
-Wszystko inne działa: czat, roleplay, Game Mode, agenci, lorebooki, postacie i zdalne usługi AI. Do korzystania z funkcji AI trzeba dodać konto w zewnętrznej usłudze. Zobacz [Łączenie z dostawcą AI](../connections/connecting-to-a-provider.md).
+Wszystko inne działa: czat, roleplay, Game Mode, agenci, lorebooki, postacie i zdalne usługi AI. Do korzystania z funkcji AI trzeba dodać połączenie z zewnętrzną usługą. Zobacz [Łączenie z dostawcą AI](../connections/connecting-to-a-provider.md).
 
 ```bash
 docker run -d --name marinara-lite \

@@ -7,10 +7,10 @@ Una tarjeta de personaje es un archivo que contiene un personaje: nombre, descri
 Antes de empezar: ten un archivo de tarjeta de personaje en tu dispositivo. Si prefieres buscar tarjetas en internet, consulta [Card Browser](bot-browser.md).
 
 1. Abre **Biblioteca** y luego **Personajes**.
-2. Haz clic en **Importar** en la parte superior. Se abre el selector de archivos de tu dispositivo y la franja **Importar personaje** aparece en la parte superior de la página, encima de tus tarjetas.
-3. Elige tus archivos. Puedes elegir varios y mezclar los tipos. Para cambiar primero las opciones de importación de abajo, cancela el selector, configúralas en la franja y luego haz clic en **Examinar…**. Se aplican a cada archivo de este lote. También puedes soltar archivos sobre la franja. Para importar desde una página de Chub o JannyAI, pega su enlace en **Enlace** y haz clic en **Abrir**: la tarjeta se abre en [Explorar en línea](bot-browser.md#open-a-card-from-a-link), donde **Importar** la descarga.
+2. Haz clic en **Importar** en la parte superior. La franja **Importar personaje** aparece en la parte superior de la página, encima de tus tarjetas, con las opciones de importación.
+3. Configura las opciones de importación en la franja si quieres, luego haz clic en **Examinar…** y elige tus archivos. Puedes elegir varios y mezclar los tipos. Las opciones se aplican a cada archivo de este lote. También puedes soltar archivos sobre la franja. Para importar desde una página de Chub o JannyAI, pega su enlace en **Enlace** y haz clic en **Abrir**: la tarjeta se abre en [Explorar en línea](bot-browser.md#open-a-card-from-a-link), donde **Importar** la descarga.
 4. Espera la lista de resultados en la franja. Cada archivo muestra una marca verde, o una marca roja con un error. El texto es `Imported "Name"`, `Imported "Name" with its embedded lorebook` o `Imported "Name" without creating the embedded lorebook`.
-5. Busca el nuevo personaje en **Personajes**. Haz clic en **Cerrar** o en **×** para ocultar la franja.
+5. Cada personaje importado tiene **Abrir** (su editor) e **Iniciar un chat** debajo de su línea, y también aparece un mensaje con **Abrir** cuando se importa una sola tarjeta. O busca el nuevo personaje en **Personajes**. Haz clic en **Cerrar** o en **×** para ocultar la franja.
 
 Marinara acepta cuatro tipos de archivo:
 
@@ -71,14 +71,14 @@ Cuando quien creó una tarjeta publica una versión más reciente, puedes actual
 ### Desde la franja de importación
 
 1. Importa el archivo de la tarjeta más reciente como siempre (pasos de arriba).
-2. Si parece un personaje que ya tienes, la importación se detiene en **Already in your library** (Ya está en tu biblioteca). Marinara encuentra coincidencias con una tarjeta descargada de la misma página del Card Browser, o con una que tenga el mismo nombre y creador. El motivo aparece debajo de cada opción.
+2. Si parece un personaje que ya tienes, la importación se detiene en **Already in your library** (Ya está en tu biblioteca), y la ventana se desplaza hacia arriba hasta ese punto. Marinara encuentra coincidencias con una tarjeta descargada de la misma página del Card Browser, o con una que tenga el mismo nombre y creador. El motivo aparece debajo de cada opción.
 3. Para cada tarjeta, elige una opción:
    - **Actualizar "Nombre"**: actualiza ese personaje en su lugar. Esta es la opción predeterminada solo para una tarjeta de la misma página del Card Browser.
    - **Update another character…** (Actualizar otro personaje…): elige cualquier personaje de una lista. Úsalo para una tarjeta que llegó por otra vía, por ejemplo de un sitio web a SillyTavern y luego a Marinara, de modo que su nombre o creador ya no coincide.
    - **Agregar como personaje nuevo**: conserva ambos. Esta es la opción predeterminada cuando solo coinciden el nombre y el creador, por ejemplo una tarjeta que exportaste tú, para que nada se sobrescriba a menos que lo elijas.
    - **Skip this card** (Omitir esta tarjeta): la deja fuera.
-4. Elige si quieres **Use the new card's picture** (Usar la imagen de la nueva tarjeta) y qué ocurre con **Creator's Notes** (Notas del creador; consulta abajo).
-5. Haz clic en **Continue** (Continuar). Si la tarjeta tiene un lorebook integrado, el siguiente paso pregunta por él como siempre. El lorebook vinculado de un personaje actualizado se renueva con las entradas nuevas, en lugar de copiarse por segunda vez.
+4. Elige si quieres **Use the new card's picture** (Usar la imagen de la nueva tarjeta) y qué ocurre con **Notas del creador** (consulta abajo).
+5. Haz clic en el botón debajo de las opciones. Para una tarjeta indica lo que hará (**Update "Name"**, **Add as a new character** o **Skip this card**); para varias dice **Continuar**. **Cancelar** deja fuera las tarjetas, y el resultado indica cuántas se omitieron. Si la tarjeta tiene un lorebook integrado, el siguiente paso pregunta por él como siempre. El lorebook vinculado de un personaje actualizado se renueva con las entradas nuevas, en lugar de copiarse por segunda vez.
 6. El resultado dice `Updated "Name". Its old card is in Version history.`
 
 ### Desde el editor de personajes
@@ -91,11 +91,11 @@ Para un personaje descargado del [Card Browser](bot-browser.md), el mismo menú 
 
 ### Notas del creador
 
-Creator's Notes es el texto breve debajo de cada tarjeta en **Characters**, y algunas personas guardan ahí CSS personalizado. Elige una opción:
+Las notas del creador son el texto breve debajo de cada tarjeta en **Characters**, y algunas personas guardan ahí CSS personalizado. Elige una opción:
 
 | Opción | Qué ocurre |
 | --- | --- |
-| **Merge: keep mine, add the author's changes** (Combinar: conservar las mías y agregar los cambios del autor; predeterminado) | Tu texto y tu CSS se conservan. Las líneas que agregó quien creó la tarjeta van antes de tu primer bloque de estilos, y las que eliminó se quitan si no las habías cambiado. Si nunca editaste las notas, simplemente pasan a ser las de la tarjeta nueva. |
+| **Combinar las mías y las suyas** (predeterminado) | Tu texto y tu CSS se conservan. Las líneas que agregó quien creó la tarjeta van antes de tu primer bloque de estilos, y las que eliminó se quitan si no las habías cambiado. Si nunca editaste las notas, simplemente pasan a ser las de la tarjeta nueva. |
 | **Use the card's notes** (Usar las notas de la tarjeta) | Las notas de la tarjeta reemplazan las tuyas. |
 | **Keep mine** (Conservar las mías) | Tus notas se quedan exactamente como están. |
 
@@ -115,7 +115,9 @@ Abre el personaje, busca **Historial de versiones** en **Detalles** y restaura l
 | --- | --- | --- |
 | **Marinara Native** | Un archivo `.marinara.json` con los metadatos de Marinara, los sprites, las imágenes de la galería y los lorebooks adjuntos. | Mover un personaje entre instalaciones de Marinara con todo el detalle. |
 | **Compatible JSON** | Un archivo de tarjeta sencillo que otras apps pueden leer. Descarta los extras exclusivos de Marinara, como los sprites y las imágenes de la galería. | Otras apps que leen tarjetas JSON. |
-| **Compatible PNG Card** | Una imagen de tarjeta con los datos dentro de la imagen. Incluye tus sprites, pero no las imágenes de la galería. | Apps y sitios que esperan una tarjeta PNG, como SillyTavern, Chub y Risu. |
+| **Compatible PNG Card** | Una imagen de tarjeta con los datos dentro de la imagen. Deja fuera los sprites y las imágenes de la galería a menos que marques **Include sprites** (Incluir sprites) (consulta abajo). | Apps y sitios que esperan una tarjeta PNG, como SillyTavern, Chub y Risu. |
+
+Cuando el personaje tiene sprites, la ventana muestra una casilla **Include sprites** debajo de los formatos, con lo que añaden al tamaño del archivo (por ejemplo, "unos 7,5 MB más"). Empieza desmarcada: otras apps ignoran los sprites de Marinara, y pueden multiplicar el tamaño de una tarjeta PNG. Márcala cuando el PNG vaya a otra persona que use Marinara, que entonces recibirá los sprites al importarlo. **Marinara Native** siempre los conserva.
 
 **Compatible PNG Card** usa el avatar tal como lo recortaste en el editor, así que el encuadre es el mismo en otras apps. Si no hay recorte, se usa la imagen completa.
 

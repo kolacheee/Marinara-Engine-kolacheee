@@ -27,12 +27,23 @@ Beim ersten Öffnen von Marinara startet eine kurze geführte Tour. Siehe [Das T
 
 Marinara hat zwei feste Bereiche, die bei jedem Theme an ihrem Platz bleiben:
 
-- **Die obere Leiste.** Links stehen das Marinara-Logo, das dich zur Startseite bringt (es leuchtet auf, wenn du mit dem Mauszeiger darauf zeigst), und je ein Tab für jeden geöffneten Chat, Charakter und jede geöffnete Seite. Rechts findest oder öffnest du über die Suchschaltfläche (oder <kbd>Ctrl</kbd>+<kbd>K</kbd>, auf dem Mac <kbd>⌘</kbd>+<kbd>K</kbd>) alles: einen Chat, einen Charakter, eine Einstellung, eine Anleitung oder eine Frage an Professor Mari. Daneben stehen **Dokumentation** für diese Anleitungen, bei geöffnetem Chat die **Chat-Einstellungen** und **Bibliothek**, die die Bibliotheksansicht der Seitenleiste öffnet (drück sie erneut, um die Seitenleiste auszublenden). Um die Seitenleiste stattdessen links anzudocken, nutze **Seite der Bibliothek** unter [Darstellungseinstellungen](../appearance/appearance-settings.md); **Bibliothek** wandert dann nach links in der oberen Leiste, neben das Logo.
+- **Die obere Leiste.** Links stehen das Marinara-Logo, das dich zur Startseite bringt (es leuchtet auf, wenn du mit dem Mauszeiger darauf zeigst), und je ein Tab für jeden geöffneten Chat, Charakter und jede geöffnete Seite. Rechts findest oder öffnest du über die Schaltfläche **+** (Suche oder <kbd>Ctrl</kbd>+<kbd>K</kbd>, auf dem Mac <kbd>⌘</kbd>+<kbd>K</kbd>) alles: einen Chat, einen Charakter, ein Regex-Skript, einen Hintergrund, eine Einstellung, eine Anleitung oder eine Frage an Professor Mari. Danach zeigt die Pfannkuchen-Schaltfläche 🥞 (**AIO**, kurz für All-in-one) den Prompt, den ein Chat sendet (siehe [AIO](../prompts/prompt-viewer.md)). Anschließend stehen **Dokumentation** für diese Anleitungen, bei geöffnetem Chat die **Chat-Einstellungen** und **Bibliothek**, die die Bibliotheksansicht der Seitenleiste öffnet. Solange die Seitenleiste sichtbar ist, leuchtet die Schaltfläche (auch in der Chat-Ansicht); erneutes Drücken blendet sie aus. Um die Seitenleiste stattdessen links anzudocken, nutze **Seite der Bibliothek** unter [Darstellungseinstellungen](../appearance/appearance-settings.md); **Bibliothek** wandert dann nach links in der oberen Leiste, neben das Logo.
 - **Die Seitenleiste** rechts hat oben einen Umschalter **Chats | Bibliothek**. **Chats** listet deine Chats unter den Tabs **Conversation**, **Roleplay** und **Game** auf (siehe [Deine Chat-Liste verwalten](../chats/managing-chats.md)). **Bibliothek** listet **Charaktere**, **Personas**, **Lorebooks**, **Voreinstellungen**, **Chat-Setups**, **Regex-Skripte**, **Verbindungen**, **Agenten**, **Eigene Tools** und **Assets**, danach **Einstellungen** und **Erweiterungen**. Wähl einen Eintrag, um seine Seite in der Mitte zu öffnen.
+
+Während die Engine an etwas arbeitet, das du gerade nicht ansiehst, erscheint links von **+** in der oberen Leiste die Anzeige **Working** (auf dem Handy eine runde Schaltfläche mit einer Zahl). Klick darauf, um zu sehen, was läuft und mit welchem Modell:
+
+- Bilder und Videos, die gerade erstellt werden, auch ein ganzes Sprite-Set (eine Zeile zeigt, wie viele laufen und wie viele warten)
+- Add-ons wie Noodle, die mit einem Modell schreiben, etwa bei einer geplanten Aktualisierung der Timeline
+- das integrierte Modell bei Arbeiten neben deiner Antwort, mit **Your reply is waiting for it**, wenn eine Antwort darauf wartet
+- ein Charakter, der dir von sich aus schreibt, und Zusammenfassungen vergangener Chat-Tage
+- das Lesen von Bildern für die Suche, das Aufbereiten von Dateien für die Seitensuche, das Vektorisieren von Lorebooks und Aktualisierungen der Erinnerungen nach einer Antwort
+- Modelldownloads, automatische Backups, Add-on-Installationen und Updates von Marinara Engine
+
+Bilder und Videos haben **Stopp**, das Lesen von Bildern hat **Pause**. Zeilen zu einem Chat bieten **Öffnen**. Arbeiten, die innerhalb von zwei Sekunden enden, erscheinen nie. Wenn nichts läuft, verschwindet die Anzeige.
 
 Am Computer kannst du auch zwei Seiten nebeneinander anzeigen. Siehe [Geteilte Ansicht](tabs-and-drafts.md#split-view-two-pages-at-once).
 
-Auf dem Handy oder Tablet bringt dich das Logo oben links zur Startseite, und **Bibliothek** (die Stapel-Schaltfläche) steht oben rechts. Bibliothek schiebt die Seitenleiste mit geöffneter Bibliotheksansicht über die Seite (ist **Seite der Bibliothek** auf **Links** gestellt, sitzt die Schaltfläche neben dem Logo und die Seitenleiste gleitet von links herein), mit demselben Umschalter **Chats | Bibliothek** oben; in ihrer Bibliotheksansicht stehen unten **Einstellungen**, **Dokumentation** und **Alle Tabs**. Tipp zum Suchen auf den Titel in der oberen Leiste. Über die Schaltfläche mit der Zahl siehst du deine offenen Tabs. Siehe [Tabs, geteilte Ansicht und ungespeicherte Änderungen](tabs-and-drafts.md) und [Touch-Gesten](../chats/messages.md#touch-gestures).
+Auf dem Handy oder Tablet bringt dich das Logo oben links zur Startseite, und **Bibliothek** (die Stapel-Schaltfläche) steht oben rechts. Bibliothek schiebt die Seitenleiste mit geöffneter Bibliotheksansicht über die Seite und schließt sie beim erneuten Antippen, auch aus **Chats** heraus (ist **Seite der Bibliothek** auf **Links** gestellt, sitzt die Schaltfläche neben dem Logo und die Seitenleiste gleitet von links herein), mit demselben Umschalter **Chats | Bibliothek** oben; in ihrer Bibliotheksansicht stehen unten **Einstellungen**, **Dokumentation** und **Alle Tabs**. Tipp zum Suchen auf den Titel in der oberen Leiste. Über die Schaltfläche mit der Zahl siehst du deine offenen Tabs. Siehe [Tabs, geteilte Ansicht und ungespeicherte Änderungen](tabs-and-drafts.md) und [Touch-Gesten](../chats/messages.md#touch-gestures).
 
 ## Der Home-Bildschirm im Überblick
 
@@ -64,20 +75,20 @@ Professor Mari baut dir ein persönliches Widget, wenn du sie darum bittest. Auc
 
 ## Referenz: eingebaute Widgets
 
-Die Namen entsprechen denen unter **Einstellungen → Allgemein → Startseite**. In Klammern steht der Name der Karte auf Home, falls er davon abweicht.
+Jedes Widget hat einen Namen: den Titel seiner Karte auf der Startseite, der auch an seinem Schalter unter **Einstellungen → Allgemein → Startseite** steht. Die kleine Zeile über dem Kartentitel dient nur der Stimmung.
 
 | Widget | Was es tut | Anfangs sichtbar |
 | --- | --- | --- |
-| **Deine Begleiterin** (Professor Mari) | **Professor Mari fragen** öffnet ihren Chat. | Ja |
-| **Weiterchatten** (Letzte Chats) | Deine neuesten Chats. Klick auf einen, um ihn wieder zu öffnen. Ohne Chats: **Hier erscheinen deine Chats**. | Ja |
-| **Notizen aus der Praxis** (Zum Ausprobieren) | Die nächsten drei kleinen Aufgaben, jeweils zu einer Funktion. Wenn du alle ausprobiert oder die Tipps ausgeschaltet hast, stehen hier stattdessen **Dokumentation**, **Tutorial wiederholen** und **FAQ lesen**. Siehe [Zum Ausprobieren](#things-to-try). | Ja |
-| **Aus der Küche** (Neuigkeiten) | **Neuigkeiten ansehen** und **Versionshinweise lesen**. | Ja |
-| **Community** (Rund um den Tisch) | Links zu **Discord**, **Hilfe** und **Mitwirkende**. | Ja |
+| **Professor Mari** | **Professor Mari fragen** öffnet ihren Chat. | Ja |
+| **Letzte Chats** | Deine neuesten Chats. Klick auf einen, um ihn wieder zu öffnen. Ohne Chats: **Hier erscheinen deine Chats**. | Ja |
+| **Zum Ausprobieren** | Die nächsten drei kleinen Aufgaben, jeweils zu einer Funktion. Wenn du alle ausprobiert oder die Tipps ausgeschaltet hast, stehen hier stattdessen **Dokumentation**, **Tutorial wiederholen** und **FAQ lesen**. Siehe [Zum Ausprobieren](#things-to-try). | Ja |
+| **Neuigkeiten** | **Neuigkeiten ansehen** und **Versionshinweise lesen**. | Ja |
+| **In geselliger Runde** | Links zu **Discord**, **Hilfe** und **Mitwirkende**. | Ja |
 | **Charakterbibliothek** | Jeden Tag eine neue Auswahl deiner Charaktere. | Nein |
-| **Entdeckerecke** | Agenten, die du noch nicht installiert hast. **Agenten durchstöbern** öffnet den Katalog. | Nein |
-| **Tägliche Begegnung** (Charakter des Tages) | Ein Charakter aus deiner Bibliothek, mit **Chat starten** und **Charakter ansehen**. | Nein |
-| **Uhr & Kalender** (Gerade jetzt) | Das heutige Datum und die Uhrzeit. | Nein |
-| **Dein Regal** (Erfolge) | Deine neuesten und deine fast erreichten Errungenschaften. Die Einstellung für Erfolge muss eingeschaltet sein. | Nein |
+| **Agents to try** | Agenten, die du noch nicht installiert hast. **Agenten durchstöbern** öffnet den Katalog. | Nein |
+| **Charakter des Tages** | Ein Charakter aus deiner Bibliothek, mit **Chat starten** und **Charakter ansehen**. | Nein |
+| **Gerade jetzt** | Das heutige Datum und die Uhrzeit. | Nein |
+| **Erfolge** | Deine neuesten und deine fast erreichten Errungenschaften. Die Einstellung für Erfolge muss eingeschaltet sein. | Nein |
 
 ## Zum Ausprobieren
 
@@ -107,7 +118,7 @@ Jede Station öffnet ihre Anleitung an der passenden Stelle und hebt diese hervo
 - Frag Professor Mari auf dem Home-Bildschirm.
 - Öffne im Widget **Zum Ausprobieren** zuerst **Alle ansehen** und dann **FAQ lesen**, um schnelle Antworten zu bekommen.
 - Klick in der oberen Leiste auf **Docs**, um die Anleitungen in der App zu öffnen.
-- Klick im Widget **Community** auf **Discord**, um zur Community zu kommen, oder auf **Support**, um das Projekt zu unterstützen.
+- Klick im Widget **In geselliger Runde** auf **Discord**, um zur Community zu kommen, oder auf **Support**, um das Projekt zu unterstützen.
 
 Wenn etwas kaputt ist, siehe [Fehlerbehebung in Marinara Engine](../TROUBLESHOOTING.md).
 

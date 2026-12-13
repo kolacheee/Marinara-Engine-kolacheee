@@ -15,8 +15,8 @@ Encontre o seu sintoma e siga a solução. A maioria dos problemas some depois q
 Confira estes pontos, nesta ordem.
 
 1. Procure um aviso (uma mensagem curta na parte de baixo da tela). Ele costuma dizer qual é o problema. Veja [Erros de conexão e de geração](#connection-and-generation-errors).
-2. Confira se o chat tem uma conta e um modelo: abra **Configurações do chat** e olhe a conexão. Se não houver nenhuma, adicione uma conta em **Connections** (Conexões). Veja [Conectando a um provedor de IA](connections/connecting-to-a-provider.md).
-3. Confira se a chave de API está correta e se a conta tem crédito. Uma chave errada ou um saldo zerado são causas comuns.
+2. Confira se o chat tem uma conexão e um modelo: abra **Configurações do chat** e olhe a conexão. Se não houver nenhuma, adicione uma conexão em **Connections** (Conexões). Veja [Conectando a um provedor de IA](connections/connecting-to-a-provider.md).
+3. Confira se a chave de API está correta e se a conexão tem crédito. Uma chave errada ou um saldo zerado são causas comuns.
 4. Confira o nome do modelo e, no caso de um servidor local como o Ollama ou o LM Studio, se o servidor está rodando.
 5. Envie a mensagem de novo ou escolha outro modelo.
 
@@ -85,14 +85,14 @@ Os erros de geração aparecem como um aviso na parte de baixo da tela. Ele most
 
 | Mensagem ou sintoma | Solução |
 | --- | --- |
-| **No API connection configured for this chat** | O chat não tem conta. Adicione uma em **Connections** e depois escolha-a para o chat. Veja [Conectando a um provedor de IA](connections/connecting-to-a-provider.md). |
+| **No API connection configured for this chat** | O chat não tem conexão. Adicione uma em **Connections** e depois escolha-a para o chat. Veja [Conectando a um provedor de IA](connections/connecting-to-a-provider.md). |
 | O modelo não aceita um parâmetro | Abra **Configurações do chat → Parâmetros avançados** (configurações do chat → parâmetros avançados) e desligue o botão liga/desliga ao lado do parâmetro que o aviso indica. |
 | O modelo diz que um parâmetro é obrigatório | Ligue o botão liga/desliga desse parâmetro. |
 | **This model's chat template needs user and assistant messages to take turns** | Alguns modelos locais, como os modelos baseados no Mistral no llama.cpp, precisam de mensagens alternadas. Marinara junta as mensagens seguidas e tenta mais uma vez. Se o erro continuar, defina **Post-Processing Messages** (pós-processamento de mensagens) como **Single User Message** (uma única mensagem do usuário) em **Configurações do chat → Parâmetros avançados**, ou sirva o modelo com um template de chat menos rígido. |
-| **The AI returned an empty response. Try sending your message again.** | Envie de novo. Se continuar acontecendo, teste outro modelo ou outra conta. |
+| **The AI returned an empty response. Try sending your message again.** | Envie de novo. Se continuar acontecendo, teste outro modelo ou outra conexão. |
 | **The model declined this request** | O modelo se recusou a escrever esta resposta. No Game Mode, veja [O modelo recusa um turno](game/getting-started.md#the-model-declines-a-turn). Nos outros modos, tente de novo e depois teste outro modelo, preset ou card de personagem. |
 | **A generation is already in progress for this chat** | Uma resposta ainda está em streaming. Espere ou clique em **Stop** (parar) e depois tente de novo. |
-| **No connections are marked for the random pool** | O roteamento aleatório está ligado, mas nenhuma conta está no conjunto aleatório. Adicione uma ou desligue o roteamento aleatório. |
+| **No connections are marked for the random pool** | O roteamento aleatório está ligado, mas nenhuma conexão está no conjunto aleatório. Adicione uma ou desligue o roteamento aleatório. |
 | Toda mensagem falha com um erro de rede, e o seu computador só chega à internet por um proxy | Informe o proxy a Marinara. Veja [Proxy HTTP de saída](CONFIGURATION.md#outbound-http-proxy). |
 
 ## Depois de uma atualização
@@ -265,7 +265,7 @@ O **Memory Recall** procura mensagens anteriores que não cabem mais no prompt e
 1. Abra **Configurações do chat → Memory Recall** e confirme que **Memória** está definida como **Simples**.
 2. Abra **Access memories for this chat**. Em **Memories for This Chat**, olhe o status de cada trecho.
 3. **Waiting for vector** significa que a lembrança ainda está sendo processada. Espere e depois converse de novo.
-4. **Embedding unavailable** significa que nenhuma fonte de embedding funciona. Configure uma conta de embedding ou deixe o modelo de embeddings embutido carregar. Para usar uma mesma fonte em todos os chats, escolha-a para a tarefa **Embeddings** na página **Tarefas** de **Conexões** (**Tarefas ›** abaixo de **Modelo principal**).
+4. **Embedding unavailable** significa que nenhuma fonte de embedding funciona. Configure uma conexão de embedding ou deixe o modelo de embeddings embutido carregar. Para usar uma mesma fonte em todos os chats, escolha-a para a tarefa **Embeddings** na página **Tarefas** de **Conexões** (**Tarefas ›** abaixo de **Modelo principal**).
 
 Uma lembrança só é criada depois de pelo menos 5 mensagens novas. A recuperação mostra só as lembranças que combinam bem com a sua mensagem nova, então ela pode não retornar nada mesmo quando há lembranças.
 
@@ -279,16 +279,16 @@ Um pontinho que não pisca no botão **Configurações do chat**, ou um aviso de
 2. Clique em **Fix**. Ele conserta todas as cenas que puder com o Helper model (modelo auxiliar) e nunca altera resumos que você editou.
 3. Selecione o número de cada cena em **need your review** (precisam da sua revisão), confira o texto e os personagens dela em **Access memories for this chat** e clique em **Save correction** (salvar correção).
 
-Se o **Fix** parar com um erro, confira a conta do Helper model e depois clique em **Resume processing** (retomar o processamento) ou em **Fix** de novo. Veja [Corrigir problemas de memória](agents/memory.md#fixing-memory-problems).
+Se o **Fix** parar com um erro, confira a conexão do Helper model e depois clique em **Resume processing** (retomar o processamento) ou em **Fix** de novo. Veja [Corrigir problemas de memória](agents/memory.md#fixing-memory-problems).
 
 ### Os resumos não estão sendo gerados
 
-Os resumos precisam de uma conta de texto funcionando.
+Os resumos precisam de uma conexão de texto funcionando.
 
-- Roleplay: abra **Configurações do chat → Chat Summary**, confirme que há uma conta definida e use **Resumir mensagens antigas** para colocar um chat antigo em dia.
-- Conversation: abra **Resumo automático** e use **Backfill** para repetir os dias que falharam.
+- Roleplay: abra **Configurações do chat → Resumos**, confirme que há uma conexão definida e use **Resumir mensagens antigas** para colocar um chat antigo em dia.
+- Conversation: abra **Configurações do chat → Resumos** e use **Backfill** para repetir os dias que falharam.
 - Se o chat exige aprovação de escrita dos agentes, um resumo gerado por IA fica aguardando a sua revisão.
-- Um resumo que falha sempre, por exemplo por causa de uma chave de API inválida, é repetido mais tarde. Conserte a conta e depois use **Backfill**.
+- Um resumo que falha sempre, por exemplo por causa de uma chave de API inválida, é repetido mais tarde. Conserte a conexão e depois use **Backfill**.
 
 ## Problemas com agentes para download
 
@@ -328,10 +328,10 @@ Depois reinicie Marinara e clique em **Reapply Cleanup** na janela de geração 
 Os storyboards transformam uma narração concluída em imagens de quadro-chave e, se você quiser, em pequenos vídeos. Veja o [Guia do agente Storyboard](game/storyboard.md) e [Game Mode: primeiros passos](game/getting-started.md).
 
 - Instale o **Storyboard** em **Biblioteca → Agentes** e depois ative **Ativar agentes** e **Ativar os storyboards** para o chat.
-- Os quadros-chave precisam de uma conta de imagem. Os vídeos também precisam de uma conta de vídeo.
+- Os quadros-chave precisam de uma conexão de imagem. Os vídeos também precisam de uma conexão de vídeo.
 - Game, automático: abra **Configurações do chat → Agents → Storyboards** e confirme que **Ilustrações automáticas do storyboard** está ligado. Ligue **Animações automáticas do storyboard** para os vídeos.
 - Vídeo de cena manual: abra **Configurações do chat → Gallery**, gere ou envie uma imagem e depois use **Video** ou **Animate**. Confira a aba **Videos**.
-- Roleplay: adicione o agente **Storyboard** ao chat. Escolha **Still images** ou **Animations**, defina **Messages per episode** e escolha a conta de imagem. **Manual only** roda pelo **Create storyboard**, na seção **Gallery** de **Configurações do chat**.
+- Roleplay: adicione o agente **Storyboard** ao chat. Escolha **Still images** ou **Animations**, defina **Messages per episode** e escolha a conexão de imagem. **Manual only** roda pelo **Create storyboard**, na seção **Gallery** de **Configurações do chat**.
 - Se um prompt personalizado funciona melhor com todos os personagens juntos, desligue **Usar prompts de personagem do NovelAI**.
 - Serviços lentos podem estourar o tempo limite. Aumente `IMAGE_GEN_TIMEOUT_MS` ou `VIDEO_GEN_TIMEOUT_MS` no `.env` e depois reinicie Marinara.
 - Se aparecer `Outbound response exceeded 31457280 bytes`, a resposta do serviço de imagem ultrapassou o limite padrão de 30 MiB para respostas que Marinara lê na memória. O ComfyUI pode atingir esse limite quando embute o workflow ou as imagens de referência no arquivo. Desative os metadados no ComfyUI ou aumente `IMAGE_GEN_MAX_RESPONSE_BYTES` no `.env` e reinicie Marinara. Veja [Tempos limite e limites de resposta de imagens](CONFIGURATION.md#timeouts) para os limites separados de imagens 4K recebidas por streaming da API nativa do Gemini.
@@ -349,7 +349,7 @@ Na configuração do mundo e no encerramento de uma sessão, a janela primeiro o
 ## Voz, chamadas e TTS
 
 - **Os personagens não falam em uma chamada.** O Text to Speech não está configurado. Abra **Connections → Text to Speech**, ative-o, escolha uma fonte, informe a sua chave, escolha uma voz e salve. Um personagem sem voz aparece só em texto.
-- **A fala para com "No audio after N s".** O seu servidor de voz é mais lento do que o tempo que Marinara espera, o que é comum em um servidor local rodando num notebook. `N` é o seu tempo limite atual. Aumente **Request timeout (seconds)** (tempo limite da requisição, em segundos) em **Connections → Text to Speech** ou na conta de áudio que a mensagem indica. Veja [Tempo limite da requisição](media/tts-setup.md#request-timeout).
+- **A fala para com "No audio after N s".** O seu servidor de voz é mais lento do que o tempo que Marinara espera, o que é comum em um servidor local rodando num notebook. `N` é o seu tempo limite atual. Aumente **Request timeout (seconds)** (tempo limite da requisição, em segundos) em **Connections → Text to Speech** ou na conexão de áudio que a mensagem indica. Veja [Tempo limite da requisição](media/tts-setup.md#request-timeout).
 - **O microfone não funciona.** Instale o **Calls** em **Biblioteca → Agentes**. Depois abra **Connections → Speech to text**, encontre **Local speech model** em **On this device**, escolha um modelo Whisper e clique em **Download Whisper**. O Firefox precisa disso porque não tem reconhecimento de fala no navegador. Desinstalar o Calls exclui os modelos Whisper dele. Você também pode usar o seu próprio servidor: veja [Use o seu próprio servidor de speech-to-text](conversation/calls.md#use-your-own-speech-to-text-server).
 - **Local Whisper is disabled in Lite mode.** A imagem lite não consegue rodar o modelo de fala local. Use uma instalação completa.
 

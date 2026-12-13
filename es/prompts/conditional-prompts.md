@@ -321,9 +321,9 @@ Solo entran en el plan de una etapa las declaraciones que esa etapa puede usar: 
 
 #### Solicitudes y tiempo
 
-En una cuenta Decision alojada, un turno puede hacer varias solicitudes facturadas. Las declaraciones pueden agruparse, pero la activación de lorebooks, el contenido de entradas recién activadas, las coincidencias recursivas y las fases de agentes pueden necesitar más lotes. Un modelo de chat local añade tiempo de procesamiento en lugar de cargos, y responde a un `decision_choice:` con una pregunta de sí/no por opción.
+En una conexión Decision alojada, un turno puede hacer varias solicitudes facturadas. Las declaraciones pueden agruparse, pero la activación de lorebooks, el contenido de entradas recién activadas, las coincidencias recursivas y las fases de agentes pueden necesitar más lotes. Un modelo de chat local añade tiempo de procesamiento en lugar de cargos, y responde a un `decision_choice:` con una pregunta de sí/no por opción.
 
-Cada solicitud tiene un límite de tiempo: 1,5 segundos de forma predeterminada para una cuenta Decision alojada, o 4 segundos para una cuenta de modelo de chat compatible con OpenAI o un modelo local. Consulta [Límites de tiempo](../connections/decision-models.md#time-limits). Un modelo local de razonamiento se abstiene antes de la respuesta salvo que actives **Also gate agents that run before the reply** (evaluar también los agentes que se ejecutan antes de la respuesta).
+Cada solicitud tiene un límite de tiempo: 1,5 segundos de forma predeterminada para una conexión Decision alojada, o 4 segundos para una conexión de modelo de chat compatible con OpenAI o un modelo local. Consulta [Límites de tiempo](../connections/decision-models.md#time-limits). Un modelo local de razonamiento se abstiene antes de la respuesta salvo que actives **Also gate agents that run before the reply** (evaluar también los agentes que se ejecutan antes de la respuesta).
 
 <a id="answer-reuse"></a>
 
@@ -350,7 +350,7 @@ En una cuenta directa de Anthropic con **Activar caché de prompts** (activar ca
 Causas probables, en orden:
 
 1. No hay Decision model configurado. Toda condición de decisión es falsa. El editor muestra una advertencia debajo de cualquier campo que use una.
-2. El Decision model no responde: una clave incorrecta, sin créditos o un límite de solicitudes en una cuenta alojada, un modelo local detenido o demasiado lento, o un modelo de decisión instalado que no arrancó.
+2. El Decision model no responde: una clave incorrecta, sin créditos o un límite de solicitudes en una conexión alojada, un modelo local detenido o demasiado lento, o un modelo de decisión instalado que no arrancó.
 3. Es un modelo de razonamiento que se abstiene antes de la respuesta.
 4. Hay demasiadas declaraciones en la etapa de planificación, por encima del presupuesto.
 5. Responde, pero por debajo de su umbral. Suele deberse a la redacción.

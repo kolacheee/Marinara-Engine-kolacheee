@@ -2,13 +2,13 @@
 
 动态表情是一小段循环播放的动画，用作角色的立绘。立绘就是聊天时 Marinara 显示的那张站姿角色画。普通的表情立绘是一张静态图，比如一张笑脸。动态表情会在它的位置上播放，并存成 GIF，这是一种本身就能循环播放一小段动画的图像文件。
 
-Marinara 分两步做出一个动态表情：先让一个 **Video Generation**(视频生成) 账号生成一小段表情视频，再在你的电脑上把这段视频转成循环播放的 GIF。存好之后，它和其他立绘用起来完全一样。可下载的 **Expression Engine** 智能体会在场景需要某种情绪时显示它。见[角色立绘](../characters/sprites.md)和[可下载智能体参考](../agents/built-in-agents.md)。
+Marinara 分两步做出一个动态表情：先让一个 **Video Generation**(视频生成) 连接生成一小段表情视频，再在你的电脑上把这段视频转成循环播放的 GIF。存好之后，它和其他立绘用起来完全一样。可下载的 **Expression Engine** 智能体会在场景需要某种情绪时显示它。见[角色立绘](../characters/sprites.md)和[可下载智能体参考](../agents/built-in-agents.md)。
 
 ## 开始之前
 
 需要准备两样东西。
 
-1. 一个视频账号。添加方法见[场景视频生成](scene-video.md)。
+1. 一个视频连接。添加方法见[场景视频生成](scene-video.md)。
 2. 运行 Marinara 的那台电脑上装好 ffmpeg。ffmpeg 是一个免费的媒体工具，负责把视频片段转成 GIF。
 
 如果缺少 ffmpeg，生成会立刻失败，并给出这条提示：
@@ -27,7 +27,7 @@ Animated expression GIF conversion requires ffmpeg. Install ffmpeg and make it a
 2. 打开 **Sprites**(立绘) 选项卡，再进入 **Facial Expressions**(面部表情) 分类。
 3. 点击 **Generate Sprite**(生成立绘)，**Generate Sprites** 窗口随即打开。
 4. 勾选 **Generate animated portraits**(生成动态立绘)。窗口会切换到动态模式：图像选择器变成视频选择器，立绘表用的网格设置消失，Marinara 改为一次生成一个表情。
-5. 选择你的视频账号。
+5. 选择你的视频连接。
 6. 填写 **外貌描述**，让服务知道角色长什么样。
 7. 选择要生成的表情。
 8. 生成单个表情点击 **Generate Animated Portrait**，一次生成多个则点击 **Generate Animated Portraits**。
@@ -49,7 +49,7 @@ Animated expression GIF conversion requires ffmpeg. Install ffmpeg and make it a
 ## 故障排查
 
 - **生成失败，提示里提到 ffmpeg**：装上 ffmpeg，或者设置 `FFMPEG_PATH`。见[开始之前](#before-you-start)。
-- **选择器显示找不到视频账号**：先添加一个。见[场景视频生成](scene-video.md)。
+- **选择器显示找不到视频连接**：先添加一个。见[场景视频生成](scene-video.md)。
 - **Generate Sprite 按钮是灰的**：在某些设备上，比如部分 Android 和 Termux 安装环境，Marinara 加载不了自带的图像库。这会关闭所有立绘生成功能，动态表情也在其中。
 - **保存下来的 GIF 仍然带背景**：这是正常的。见[背景不会被去除](#backgrounds-are-not-removed)。
 

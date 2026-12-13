@@ -210,11 +210,11 @@ Suit les vêtements de chaque personnage par zone du corps, ainsi que les objets
 
 ### Persona Stats
 
-Suit les barres d'état de ton propre personnage, comme Satiety, Energy et Hygiene, plus toutes les barres personnalisées que tu ajoutes. Utilise-le pour une partie de survie ou de simulation de vie.
+Suit les barres d'état de ton propre personnage, comme Satiety, Energy et Hygiene, plus toutes les barres personnalisées que tu ajoutes, ainsi qu'une ligne de statut. Il peut aussi suivre les réserves RPG de ton persona, une tenue et des champs personnalisés. Utilise-le pour une partie de survie ou de simulation de vie.
 
 - **Phase** : Post-Processing.
 - **Où ça marche** : Roleplay.
-- **Réglages clés** : **Add as Prompt Section** (activé par défaut). Voir [Couleurs des personnages et Caractéristiques de Roleplay](../characters/colors-and-stats.md).
+- **Réglages clés** : **Add as Prompt Section** (activé par défaut). **Changer les tenues et les formes selon l'histoire** (désactivé par défaut, sous **Garde-robe**) lui permet de choisir la tenue ou la forme correspondante dans la garde-robe de ton persona quand l'histoire change ses vêtements ou le transforme, comme le fait Character Tracker pour les personnages (voir [Habiller un personnage avec la garde-robe](../characters/creating-and-editing-characters.md)). **Persona fields** (champs du persona) propose un interrupteur pour **Status** (statut), **Status bars** (barres d'état), **RPG pools** (réserves RPG), **Outfit** (tenue) et **Custom fields** (champs personnalisés). **Status** et **Status bars** sont activés par défaut, les autres désactivés. **RPG pools** suit les HP, MP et les autres réserves des Caractéristiques de Roleplay de ton persona dans chaque chat, en partant des valeurs du persona ; les attributs restent tels que tu les y as définis. **Outfit** est une courte ligne sur ce que porte ton persona, distincte de la garde-robe. **Custom fields** accepte un nom par ligne sous **Custom field names** (noms des champs personnalisés) ; un chat sans champs de persona commence avec ceux-ci, et l'agent les remplit. Un champ que tu désactives est exclu du prompt de l'agent, des trackers et de l'état des trackers envoyé aux prompts, dans tous les chats. Les valeurs déjà enregistrées sont conservées et reviennent quand tu réactives le champ. Voir [Couleurs des personnages et Caractéristiques de Roleplay](../characters/colors-and-stats.md).
 
 ### Custom Tracker
 
@@ -260,7 +260,7 @@ Après chaque réponse, une correspondance de mots ne transmet au tracker que le
 
 - **Phase** : Post-Processing.
 - **Où ça marche** : Roleplay uniquement.
-- **Réglages clés** : **Vault scan connection** (connexion d'analyse du coffre, par défaut la connexion de l'agent), **Messages per batch** (messages par lot, 20), **Maximum memories created per character** (nombre maximal de souvenirs créés par personnage, 10), **Maximum memories considered per character** (nombre maximal de souvenirs examinés par personnage, 5) et **Maximum memories injected** (nombre maximal de souvenirs injectés, 3). Utilise **Scan chat** (analyser le chat) pour le premier remplissage et **Open vault** (ouvrir le coffre) pour rechercher, ajouter, modifier, résoudre, restaurer ou supprimer des souvenirs.
+- **Réglages clés** : **Vault sca connection** (connexion d'analyse du coffre, par défaut la connexion de l'agent), **Messages per batch** (messages par lot, 20), **Maximum memories created per character** (nombre maximal de souvenirs créés par personnage, 10), **Maximum memories considered per character** (nombre maximal de souvenirs examinés par personnage, 5) et **Maximum memories injected** (nombre maximal de souvenirs injectés, 3). Utilise **Scan chat** (analyser le chat) pour le premier remplissage et **Open vault** (ouvrir le coffre) pour rechercher, ajouter, modifier, résoudre, restaurer ou supprimer des souvenirs.
 - **Placement dans le prompt** : sans marqueur de preset, les rappels choisis entrent dans la réponse suivante au sein de `<context><memory_nags>…</memory_nags></context>`. Ajoute une section Memory Nag Agent pour les placer toi-même.
 - **Données** : le coffre appartient à un seul chat et reste enregistré si le package est désactivé ou désinstallé. La suppression d'un souvenir est définitive et demande toujours confirmation.
 

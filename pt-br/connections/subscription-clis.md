@@ -8,7 +8,7 @@ O plano de que você precisa:
 - **OpenAI (ChatGPT)**: uma conta do ChatGPT. Os limites de uso dependem do plano.
 - **Grok CLI (Subscription)**: SuperGrok ou X Premium+.
 
-## Como adicionar uma conta por assinatura
+## Como adicionar uma conexão por assinatura
 
 Antes de começar, saiba que o CLI precisa estar instalado e com login feito no computador que roda o servidor do Marinara. Não é o celular nem o navegador em que você abre o Marinara. Se Marinara roda em outro computador ou no Docker, faça os passos 1 e 2 lá. Os comandos `npm` precisam do Node.js, que você já tem se instalou Marinara a partir do código-fonte. Veja [Instalação](../INSTALLATION.md).
 
@@ -83,13 +83,13 @@ Marinara também deixa de fora o que o CLI carregaria da sua pasta pessoal para 
 
 ## Uso do plano
 
-As contas Claude (Subscription) e OpenAI (ChatGPT) podem mostrar quanto dos limites do seu plano você já usou.
+As conexões Claude (Subscription) e OpenAI (ChatGPT) podem mostrar quanto dos limites do seu plano você já usou.
 
-1. Clique em **⋯** na linha da conta, escolha **Edit account** (editar conta) e abra **Usage and balance** (uso e saldo).
+1. Clique em **⋯** na linha da conexão, escolha **Editar conexão** e abra **Usage and balance** (uso e saldo).
 2. Se as leituras externas estiverem desativadas, clique em **Turn on** (ativar).
 3. Ative **Show the usage meter on the card** (mostrar o medidor de uso no card) e salve.
 
-Cada período de limite ganha uma barra com a porcentagem usada e quando ele é renovado, por exemplo `58% · resets in 2h`. As mesmas barras aparecem no seletor de conexão de um chat e nas configurações **Connection** do chat enquanto essa conta está ativa. Elas não aparecem no **Shuffle**.
+Cada período de limite ganha uma barra com a porcentagem usada e quando ele é renovado, por exemplo `58% · resets in 2h`. As mesmas barras aparecem no seletor de conexão de um chat e nas configurações **Connection** do chat enquanto essa conexão está ativa. Elas não aparecem no **Shuffle**.
 
 - As barras contam tudo no seu plano, não só o Marinara. No Claude, isso inclui o Claude Code e o claude.ai. No ChatGPT, inclui todo uso do Codex, como o CLI do Codex. Os chats no chatgpt.com têm limites próprios e não entram na conta.
 - Os serviços informam uma porcentagem para cada período, sem contagem de tokens.
@@ -100,7 +100,7 @@ Cada período de limite ganha uma barra com a porcentagem usada e quando ele é 
 ## Limitações destes serviços
 
 - Eles precisam de um plano pago (ou de um plano elegível do ChatGPT) e do CLI com login feito no computador do Marinara.
-- Nenhum deles oferece embeddings. A busca semântica dos lorebooks e o Memory Recall precisam de uma conta separada para os embeddings.
+- Nenhum deles oferece embeddings. A busca semântica dos lorebooks e o Memory Recall precisam de uma conexão separada para os embeddings.
 - **Send test message** (enviar mensagem de teste) exige um modelo escolhido antes, exceto no Grok CLI.
 
 ## Guias relacionados

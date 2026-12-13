@@ -159,7 +159,7 @@ lite 이미지는 컨테이너용 최소 Linux 기반인 Wolfi 위에서 빌드�
 | 로컬 Whisper 음성 입력 | Conversation 통화에서 음성-텍스트 변환을 쓸 수 없습니다. |
 | 아바타 감정 판독기 | 2D Avatars와 3D Avatars가 작은 로컬 감정 모델 대신 단어 목록으로 표정을 고릅니다. |
 
-나머지 기능은 모두 동작합니다. 채팅, 롤플레이, Game Mode, 에이전트, 로어북, 캐릭터, 원격 AI 서비스를 쓸 수 있습니다. AI 기능을 쓰려면 외부 서비스의 계정을 추가해야 합니다. [AI 제공자에 연결하기](../connections/connecting-to-a-provider.md)를 참고하세요.
+나머지 기능은 모두 동작합니다. 채팅, 롤플레이, Game Mode, 에이전트, 로어북, 캐릭터, 원격 AI 서비스를 쓸 수 있습니다. AI 기능을 쓰려면 외부 서비스의 연결을 추가해야 합니다. [AI 제공자에 연결하기](../connections/connecting-to-a-provider.md)를 참고하세요.
 
 ```bash
 docker run -d --name marinara-lite \

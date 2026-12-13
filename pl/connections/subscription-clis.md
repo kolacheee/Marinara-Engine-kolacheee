@@ -8,7 +8,7 @@ Potrzebny plan:
 - **OpenAI (ChatGPT)**: konto ChatGPT. Limity użycia zależą od planu.
 - **Grok CLI (Subscription)**: SuperGrok lub X Premium+.
 
-## Dodawanie konta abonamentowego
+## Dodawanie połączenia abonamentowego
 
 Zanim zaczniesz: narzędzie CLI musi być zainstalowane i zalogowane na komputerze, na którym działa serwer Marinara. To nie jest telefon ani przeglądarka, w której oglądasz aplikację Marinara Engine. Jeśli Marinara działa na innym komputerze albo w kontenerze Docker, wykonaj tam kroki 1 i 2. Polecenia `npm` wymagają środowiska Node.js, które masz, jeśli aplikacja Marinara Engine została zainstalowana ze źródeł. Zobacz [Instalacja aplikacji Marinara Engine](../INSTALLATION.md).
 
@@ -83,13 +83,13 @@ Marinara pomija też to, co CLI wczytałoby z twojego folderu domowego na potrze
 
 ## Zużycie planu
 
-Konta Claude (Subscription) i OpenAI (ChatGPT) mogą pokazywać, jaką część limitów twojego planu już zużyto.
+Połączenia Claude (Subscription) i OpenAI (ChatGPT) mogą pokazywać, jaką część limitów twojego planu już zużyto.
 
-1. Kliknij **⋯** w wierszu konta, wybierz **Edit account** (edycja konta) i otwórz **Usage and balance** (zużycie i saldo).
+1. Kliknij **⋯** w wierszu połączenia, wybierz **Edytuj połączenie** i otwórz **Zużycie i saldo**.
 2. Jeśli odczyty zewnętrzne są wyłączone, kliknij **Turn on** (włączenie).
 3. Włącz **Show the usage meter on the card** (pokazywanie wskaźnika zużycia na karcie), a potem zapisz.
 
-Każde okno limitu ma pasek z procentem zużycia i czasem resetu, na przykład `58% · resets in 2h`. Te same paski pojawiają się w selektorze połączenia czatu i w ustawieniach **Connection** (połączenie) czatu, gdy to konto jest aktywne. Nie pojawiają się przy **Shuffle** (losowanie).
+Każde okno limitu ma pasek z procentem zużycia i czasem resetu, na przykład `58% · resets in 2h`. Te same paski pojawiają się w selektorze połączenia czatu i w ustawieniach **Connection** (połączenie) czatu, gdy to połączenie jest aktywne. Nie pojawiają się przy **Shuffle** (losowanie).
 
 - Paski liczą wszystko na twoim planie, nie tylko aplikację Marinara Engine. W przypadku Claude obejmuje to Claude Code i claude.ai. W przypadku ChatGPT obejmuje całe użycie Codex, na przykład w Codex CLI. Czaty na chatgpt.com mają własne limity i nie są wliczane.
 - Usługi podają procent dla każdego okna i nie podają liczby tokenów.
@@ -100,7 +100,7 @@ Każde okno limitu ma pasek z procentem zużycia i czasem resetu, na przykład `
 ## Ograniczenia tych usług
 
 - Wymagają płatnego planu (albo kwalifikującego się planu ChatGPT) i narzędzia CLI zalogowanego na komputerze z aplikacją Marinara Engine.
-- Żadna z nich nie oferuje embeddingów. Wyszukiwanie semantyczne w lorebookach i przywoływanie pamięci wymagają osobnego konta do embeddingów.
+- Żadna z nich nie oferuje embeddingów. Wyszukiwanie semantyczne w lorebookach i przywoływanie pamięci wymagają osobnego połączenia do embeddingów.
 - **Send test message** (Wyślij wiadomość testową) wymaga wcześniejszego wybrania modelu. Wyjątkiem jest Grok CLI.
 
 ## Powiązane przewodniki

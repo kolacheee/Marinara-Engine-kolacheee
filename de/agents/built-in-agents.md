@@ -210,11 +210,11 @@ Erfasst für jeden Charakter die Kleidung nach Körperbereich, gehaltene Gegenst
 
 ### Persona Stats
 
-Führt Statusleisten für deinen eigenen Charakter mit, etwa Sättigung, Energie und Hygiene, dazu alle eigenen Leisten, die du hinzufügst. Nutze ihn für Survival- oder Lebenssimulations-Spiel.
+Führt Statusleisten für deinen eigenen Charakter mit, etwa Sättigung, Energie und Hygiene, dazu alle eigenen Leisten, die du hinzufügst, und eine Statuszeile. Er kann auch RPG-Ressourcen, ein Outfit und eigene Felder deiner Persona mitführen. Nutze ihn für Survival- oder Lebenssimulations-Spiel.
 
 - **Phase**: Post-Processing.
 - **Einsatzbereich**: Roleplay.
-- **Wichtige Einstellungen**: **Add as Prompt Section** (standardmäßig an). Siehe [Charakterfarben und Roleplay-Werte](../characters/colors-and-stats.md).
+- **Wichtige Einstellungen**: **Add as Prompt Section** (standardmäßig an). **Outfits und Gestalten anhand der Geschichte wechseln** (standardmäßig aus, unter **Garderobe**) lässt ihn das passende Outfit oder die passende Gestalt aus der Garderobe deiner Persona wählen, wenn sie in der Geschichte die Kleidung wechselt oder sich verwandelt – so wie der Character Tracker es für Charaktere tut (siehe [Einen Charakter mit der Garderobe einkleiden](../characters/creating-and-editing-characters.md)). **Persona fields** hat je einen Schalter für **Status**, **Statusleisten**, **RPG pools**, **Outfit** und **Custom fields**. **Status** und **Statusleisten** sind standardmäßig an, die anderen aus. **RPG pools** führt HP, MP und die anderen Ressourcen aus den Roleplay-Werten deiner Persona in jedem Chat mit, ausgehend von den Werten der Persona; Attribute bleiben wie dort eingestellt. **Outfit** ist eine kurze Zeile darüber, was deine Persona trägt, unabhängig von der Garderobe. Unter **Custom field names** nimmt **Custom fields** einen Namen pro Zeile an; ein Chat ohne Persona-Felder beginnt mit diesen, und der Agent füllt sie aus. Ein ausgeschaltetes Feld entfällt in jedem Chat im Prompt des Agenten, in den Trackern und im Tracker-Zustand, der an Prompts gesendet wird. Bereits gespeicherte Werte bleiben erhalten und erscheinen wieder, wenn du das Feld erneut einschaltest. Siehe [Charakterfarben und Roleplay-Werte](../characters/colors-and-stats.md).
 
 ### Custom Tracker
 
@@ -260,7 +260,7 @@ Nach jeder Antwort übergibt ein Wortabgleich dem Tracker nur die relevantesten 
 
 - **Phase**: Post-Processing.
 - **Einsatzbereich**: nur Roleplay.
-- **Wichtige Einstellungen**: **Vault scan connection** (Standard: die Agent-Verbindung), **Messages per batch** (20), **Maximum memories created per character** (10), **Maximum memories considered per character** (5) und **Maximum memories injected** (3). Nutze **Scan chat** für die erste Erfassung des bisherigen Verlaufs und **Open vault**, um Erinnerungen zu suchen, hinzuzufügen, zu bearbeiten, als erledigt zu markieren, wiederherzustellen oder zu löschen.
+- **Wichtige Einstellungen**: **Vault sca connection** (Standard: die Agent-Verbindung), **Messages per batch** (20), **Maximum memories created per character** (10), **Maximum memories considered per character** (5) und **Maximum memories injected** (3). Nutze **Scan chat** für die erste Erfassung des bisherigen Verlaufs und **Open vault**, um Erinnerungen zu suchen, hinzuzufügen, zu bearbeiten, als erledigt zu markieren, wiederherzustellen oder zu löschen.
 - **Prompt-Platzierung**: Ohne Preset-Marker landen ausgewählte Hinweise bei der nächsten Antwort in `<context><memory_nags>…</memory_nags></context>`. Füge einen Abschnitt „Memory Nag Agent“ hinzu, um sie selbst zu platzieren.
 - **Daten**: Der Tresor gehört zu genau einem Chat und bleibt erhalten, wenn das Paket ausgeschaltet oder deinstalliert wird. Das Löschen einer Erinnerung ist endgültig und fragt immer vorher nach.
 

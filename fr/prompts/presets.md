@@ -2,7 +2,7 @@
 
 Un preset est un plan enregistré du prompt, le texte que Marinara envoie au modèle pour chaque réponse. Il décide de ce qui y entre, et dans quel ordre : tes instructions, la fiche de personnage, ton persona, l'historique du chat, les entrées de lorebook et plus encore. Sers-toi du **Preset Editor** (éditeur de presets) pour en construire un, puis attribue-le à un chat.
 
-Les presets construisent le prompt dans les chats **Roleplay**. Les chats **Conversation** et **Game** utilisent plutôt un seul champ de prompt (voir [Les chats Conversation et Game](#conversation-and-game-chats)). Les presets ne demandent aucune clé API (un code secret, un peu comme un mot de passe), mais il te faut quand même un compte opérationnel pour envoyer le prompt. Voir [Se connecter à un fournisseur d'IA](../connections/connecting-to-a-provider.md).
+Les presets construisent le prompt dans les chats **Roleplay**. Les chats **Conversation** et **Game** utilisent plutôt un seul champ de prompt (voir [Les chats Conversation et Game](#conversation-and-game-chats)). Les presets ne demandent aucune clé API (un code secret, un peu comme un mot de passe), mais il te faut quand même une connexion opérationnel pour envoyer le prompt. Voir [Se connecter à un fournisseur d'IA](../connections/connecting-to-a-provider.md).
 
 ## Attribuer un preset à un chat
 
@@ -24,9 +24,9 @@ Si le preset a des variables, la fenêtre **Configure Preset Variables** (config
 ## Créer un preset
 
 1. Ouvre **Library → Presets** (Bibliothèque → Presets). La bibliothèque se trouve à droite.
-2. Clique sur **New preset** (nouveau preset). La fenêtre **Create Preset** (créer un preset) s'ouvre.
+2. Clique sur **Nouveau preset**. Un nouveau preset non enregistré s'ouvre sous forme de page.
 3. Saisis un **Name** (nom). Ce champ est obligatoire. Ajoute une **Description** si tu veux.
-4. Clique sur **Create** (créer). Le preset s'ouvre dans le **Preset Editor**.
+4. Clique sur **Enregistrer** en haut. Rien n'est enregistré avant cette étape. Le preset s'ouvre dans le **Preset Editor** avec l'ordre de prompt par défaut.
 5. Construis le prompt sous **Ordre du prompt** à gauche.
 6. Clique sur **Save** (enregistrer) en haut à droite.
 
@@ -56,6 +56,7 @@ Pour organiser les presets :
 - **⋯** au bout d'une ligne (ou un clic droit sur la ligne) propose **Duplicate** (dupliquer), **Move to folder** (déplacer vers un dossier), **Export** (exporter), **Exporter pour SillyTavern**, **Select** (sélectionner) et **Delete** (supprimer). **Duplicate** crée une copie modifiable et l'ouvre : c'est ainsi que tu personnalises un preset intégré. Le preset par défaut ne peut pas être supprimé.
 - Fais glisser une ligne au-dessus ou au-dessous d'une autre pour définir ton propre ordre. Le menu de tri passe à **My order**.
 - **New folder** (nouveau dossier), l'icône de dossier à côté du titre, regroupe des presets. Fais glisser un preset sur un dossier, ou utilise **Move to folder**.
+- **Supprimer** déplace un preset que tu as créé dans **Recently deleted** (éléments récemment supprimés), avec **Annuler** dans le message de confirmation. Restaure-le depuis cette page sous 30 jours. Supprimer un preset intégré rétablit plutôt ses valeurs par défaut. Voir [Éléments récemment supprimés](../chats/managing-chats.md#recently-deleted).
 - **Select**, l'icône de coche à côté du titre, te permet de choisir plusieurs presets, puis d'utiliser **Move to folder**, **Export** (dans un seul fichier `marinara-presets.zip`) ou **Delete** depuis la barre du bas.
 
 Les scripts regex ont leur propre page, [Bibliothèque → Scripts regex](../extending/regex-scripts.md), tout comme les outils personnalisés, [Bibliothèque → Outils personnalisés](../extending/custom-tools.md).
@@ -124,7 +125,7 @@ Supprimer le preset depuis le panneau **Presets** rétablit aussi ses valeurs pa
 
 Quand une mise à jour apporte une nouvelle version du preset, Marinara l'applique seulement si tu n'as pas modifié le preset. Sinon, tes modifications restent, et **Rétablir les valeurs par défaut** récupère la nouvelle version.
 
-Le preset fournit le texte du prompt, mais aucun paramètre de génération : sa page **Paramètres** ne contient donc aucun réglage. Ses anciens réglages enregistrés d'échantillonnage, de raisonnement, de mise en forme et de tokens sont ignorés : ce sont les réglages de ton compte, les remplacements du chat et les valeurs par défaut de l'application qui s'appliquent.
+Le preset fournit le texte du prompt, mais aucun paramètre de génération : sa page **Paramètres** ne contient donc aucun réglage. Ses anciens réglages enregistrés d'échantillonnage, de raisonnement, de mise en forme et de tokens sont ignorés : ce sont les réglages de ta connexion, les remplacements du chat et les valeurs par défaut de l'application qui s'appliquent.
 
 ## Sections et marqueurs
 
@@ -192,7 +193,7 @@ Avec **XML**, un groupe devient une seule balise parente. Avec **Markdown**, il 
 Chaque section a un réglage **Position** dans son éditeur.
 
 - **Ordered (in sequence)** place la section là où elle se trouve dans la liste. C'est le choix habituel.
-- **Profondeur (depuis la fin du chat)** la place un certain nombre de messages avant la fin du chat, selon le nombre **Profondeur** (profondeur). Une profondeur de 0 la place après le dernier message. Sers-t'en pour les rappels que le modèle doit voir près des messages les plus récents. Avec **Post-traitement des messages** sur **Appliquer** (valeur par défaut), une section System placée ainsi, ou après **Historique du chat**, est envoyée à l'intérieur du message qui la précède, que ce soit le tien ou celui de l'IA.
+- **Profondeur (depuis la fin du chat)** la place un certain nombre de messages avant la fin du chat, selon le nombre **Profondeur** (profondeur). Une profondeur de 0 la place après le dernier message. Sers-t'en pour les rappels que le modèle doit voir près des messages les plus récents. Avec **Post-traitement des messages** sur **Merge same-role messages** (fusionner les messages de même rôle) (valeur par défaut), une section System placée ainsi, ou après **Historique du chat**, est envoyée à l'intérieur du message qui la précède, que ce soit le tien ou celui de l'IA.
 
 ## Formats d'encapsulation
 

@@ -17,7 +17,7 @@ The Shattered Coast
 
 Marinara führt in dieser Hierarchie einen maßgeblichen aktuellen Ort. Der aktuelle Breadcrumb, genaue Ortsdetails, Ziele in der Nähe und infrage kommende verknüpfte Lore dienen der nächsten Antwort als Grundlage. Maps kann außerdem einer Bewegung oder Entdeckung folgen, die deine letzte Nachricht ausdrücklich festlegt. Die sichtbare KI-Erzählung darf das Ergebnis beschreiben, die Karte aber weder bewegen noch von sich aus Orte erfinden.
 
-Karten können pro Chat eigenständig sein oder mit einer gemeinsamen, kontoeigenen Welt verknüpft werden. Vorlagen erzeugen saubere Kopien, die sich danach auseinanderentwickeln dürfen. Eine gemeinsame Welt hält dagegen genau eine kanonische Hierarchie samt Grafiken bereit. Jeder verknüpfte Chat behält trotzdem den eigenen aktuellen Ort, den eigenen Reiseverlauf, eigene Snapshots und eigene Game-Bindungen.
+Karten können pro Chat eigenständig sein oder mit einer gemeinsamen, verbindungseigenen Welt verknüpft werden. Vorlagen erzeugen saubere Kopien, die sich danach auseinanderentwickeln dürfen. Eine gemeinsame Welt hält dagegen genau eine kanonische Hierarchie samt Grafiken bereit. Jeder verknüpfte Chat behält trotzdem den eigenen aktuellen Ort, den eigenen Reiseverlauf, eigene Snapshots und eigene Game-Bindungen.
 
 ## Funktionsübersicht
 
@@ -27,7 +27,7 @@ World Maps bietet dir:
 - Ansichten als Liste, als positionierte Karte und als geordnete Ebenen, Reisen zwischen über- und untergeordneten Orten, Direktverknüpfungen;
 - Reisen zu jedem verbundenen Ort, mit einer Station pro Zug oder der ganzen Route in einem Zug;
 - geprüfte Bewegung und Entdeckung, die deine letzte Nachricht festlegt;
-- kontoweite Vorlagen und gemeinsame Welten, die du über Roleplay- und Game-Chats hinweg verknüpfen kannst, mit geprüften Entwürfen pro Chat;
+- verbindungsweite Vorlagen und gemeinsame Welten, die du über Roleplay- und Game-Chats hinweg verknüpfen kannst, mit geprüften Entwürfen pro Chat;
 - KI-gestützte Kartenentwürfe und Erweiterungen, öffentliche Beschreibungen, privates Modellgedächtnis und Lore für genau einen Ort;
 - portablen Import und Export mit optional verknüpfter Lore und Grafiken;
 - Referenzbilder und Hintergründe für Orte, mit geprüfter Stapelgenerierung fehlender Grafiken; und
@@ -37,7 +37,7 @@ Die verfügbaren Ziele stehen im Kontext des Modells. Sind CYOA-Auswahlen aktiv,
 
 ## Die richtige Kartenbeziehung wählen
 
-Die Bibliothek enthält zwei wiederverwendbare, kontoeigene Ressourcen. Jeder Chat führt daneben seinen eigenen Laufzeit-Ort und seinen eigenen Verlauf. Der sprechende Name einer Ressource ist nicht ihre Identität: World Maps hängt **(copy)** oder eine Zahl an, wenn eine neu gespeicherte Ressource sonst denselben Namen hätte.
+Die Bibliothek enthält zwei wiederverwendbare, verbindungseigene Ressourcen. Jeder Chat führt daneben seinen eigenen Laufzeit-Ort und seinen eigenen Verlauf. Der sprechende Name einer Ressource ist nicht ihre Identität: World Maps hängt **(copy)** oder eine Zahl an, wenn eine neu gespeicherte Ressource sonst denselben Namen hätte.
 
 | Ressource oder Zustand | Gehört zu | Wähle das, wenn | Worauf spätere Änderungen wirken |
 | --- | --- | --- | --- |
@@ -51,7 +51,7 @@ Kopieren ist kein Verknüpfen. **Use template**, **Add to chat** und **Independe
 
 ## Schnellstart
 
-1. Öffne **Library → Agents**, such **World Maps** unter **Available** (verfügbar) und klick auf **Get** (Herunterladen). Starte Marinara neu, wenn du dazu aufgefordert wirst, denn das Paket enthält Servercode.
+1. Öffne **Library → Agents**, such **World Maps** im Tab **Alle** und klick auf **Get** (Herunterladen). Starte Marinara neu, wenn du dazu aufgefordert wirst, denn das Paket enthält Servercode.
 2. Öffne einen Roleplay- oder Game-Chat.
 3. Öffne **Agents → World Maps** (oder den Globus von World Maps, falls deine Engine einen hat) und aktiviere World Maps für den Chat. Du kannst es auch unter **Chat-Einstellungen → Agents** aktivieren.
 4. Leg die Karte mit **Use template**, **Create with AI** oder **Build manually** an. Bestehende Chats können außerdem eine Kartendatei importieren.
@@ -65,7 +65,7 @@ Hat es nicht geklappt, sieh unter [World Maps fehlt in Chat-Einstellungen](#worl
 
 ## Das Paket installieren und aktivieren
 
-Die Seite von World Maps zeigt die installierte Version und den Bereitschaftsstatus, die kontoweite Weltkarten-Bibliothek, den Chat, auf den sie sich gerade bezieht, und dessen Kartenstatus. Durch die Installation ist das Paket verfügbar. In jedem Chat eingeschaltet ist es damit noch nicht.
+Die Seite von World Maps zeigt die installierte Version und den Bereitschaftsstatus, die verbindungsweite Weltkarten-Bibliothek, den Chat, auf den sie sich gerade bezieht, und dessen Kartenstatus. Durch die Installation ist das Paket verfügbar. In jedem Chat eingeschaltet ist es damit noch nicht.
 
 ### Roleplay
 
@@ -86,8 +86,8 @@ Wähl während der Game-Einrichtung World Maps aus und danach eine seiner Einric
 
 Nach **Use template** zeigt das Auswahlfenster zuerst **Shared worlds** und danach **Independent templates**:
 
-- **Use shared world** verknüpft das neue Game mit dieser kanonischen, kontoeigenen Welt. Das Game behält trotzdem den eigenen aktuellen Ort, den eigenen Verlauf, eigene Snapshots, eigene Bindungen und unveröffentlichte Entdeckungen.
-- **Use template** legt eine Game-eigene Arbeitskopie zur Prüfung an. Die Vorlage im Konto bleibt dabei unberührt.
+- **Use shared world** verknüpft das neue Game mit dieser kanonischen, verbindungseigenen Welt. Das Game behält trotzdem den eigenen aktuellen Ort, den eigenen Verlauf, eigene Snapshots, eigene Bindungen und unveröffentlichte Entdeckungen.
+- **Use template** legt eine Game-eigene Arbeitskopie zur Prüfung an. Die Vorlage in der Verbindung bleibt dabei unberührt.
 
 Die Orte der gewählten Ressource werden zur hierarchischen Startwelt. Eine gewöhnliche Game-Karte rückt nicht ersatzweise an ihre Stelle.
 
@@ -101,7 +101,7 @@ Aus der Bibliothek heraus kannst du eine Vorlage von Hand oder mit **Create with
 
 Jede Verwendung erzeugt eine unabhängige Arbeitskopie. Spätere Änderungen an der Vorlage ändern nichts an Chats, die sie schon kopiert haben, und Änderungen im Chat ändern nichts an der Vorlage.
 
-Vorlagen behalten kontoweite Grafikverweise auf die Global Gallery. Nutzt du in einem Chat **Save as template**, stuft Maps die referenzierten Chat-Grafiken in die Global Gallery hoch und greift auf ein identisches gemeinsames Bild zurück, falls es eines gibt. Gemeinsam ist nur die Grafik. Jede angewendete Karte bleibt eine unabhängige Kopie.
+Vorlagen behalten verbindungsweite Grafikverweise auf die Global Gallery. Nutzt du in einem Chat **Save as template**, stuft Maps die referenzierten Chat-Grafiken in die Global Gallery hoch und greift auf ein identisches gemeinsames Bild zurück, falls es eines gibt. Gemeinsam ist nur die Grafik. Jede angewendete Karte bleibt eine unabhängige Kopie.
 
 ## Chats mit einer gemeinsamen Welt verknüpfen
 

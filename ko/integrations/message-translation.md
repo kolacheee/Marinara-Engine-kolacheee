@@ -21,7 +21,7 @@ Marinara Engine은 채팅 메시지를 다른 언어로 번역할 수 있습니�
 | **Google Translate** | 없음 | 기본값입니다. 무료이고 키가 필요 없습니다. 요청 하나당 5000자까지입니다. |
 | **DeepL API** | DeepL API 키 | 품질이 더 좋습니다. 무료 키와 유료 키 모두 쓸 수 있습니다. |
 | **DeepLX (self-hosted)** | DeepLX 서버 URL | 직접 돌리는 DeepLX 서버용입니다. |
-| **AI (via connection)** | AI 계정 | AI 모델 중 하나로 번역합니다. |
+| **AI (via connection)** | AI 연결 | AI 모델 중 하나로 번역합니다. |
 
 Google Translate는 따로 설정할 것이 없습니다. 다른 제공자의 기능이 필요할 때만 그 제공자를 고르세요.
 
@@ -40,7 +40,7 @@ Google Translate, DeepL API, DeepLX에는 `en`, `ja`, `es`, `de`, `fr`, `zh`, `k
 
 ### DeepL API
 
-**DeepL API**를 고르고 **DeepL API key**(DeepL API 키)에 DeepL 계정 키를 붙여넣으세요. `:fx`로 끝나는 키는 무료 등급 키이며, Marinara는 이 키를 DeepL의 무료 서비스로 보냅니다. 그 밖의 키는 유료 키로 처리합니다.
+**DeepL API**를 고르고 **DeepL API key**(DeepL API 키)에 DeepL 연결 키를 붙여넣으세요. `:fx`로 끝나는 키는 무료 등급 키이며, Marinara는 이 키를 DeepL의 무료 서비스로 보냅니다. 그 밖의 키는 유료 키로 처리합니다.
 
 ```text
 xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx:fx
@@ -62,7 +62,7 @@ DEEPLX_LOCAL_URLS_ENABLED=true
 
 AI 모델 중 하나를 쓰려면 **AI (via connection)**을 고르세요. 입력란이 세 개 나타납니다.
 
-- **Connection**(연결): 번역에 쓸 AI 계정입니다. 반드시 지정해야 합니다. 지정하지 않으면 "Connection ID is required for AI translation" 메시지와 함께 번역이 실패합니다. [AI 제공자에 연결하기](../connections/connecting-to-a-provider.md)를 참고하세요.
+- **Connection**(연결): 번역에 쓸 AI 연결입니다. 반드시 지정해야 합니다. 지정하지 않으면 "Connection ID is required for AI translation" 메시지와 함께 번역이 실패합니다. [AI 제공자에 연결하기](../connections/connecting-to-a-provider.md)를 참고하세요.
 - **Outgoing message prompt**(발신 메시지 프롬프트)와 **Incoming response prompt**(수신 응답 프롬프트): AI가 내 메시지와 자신의 답변을 번역할 때 받는 지시문입니다. 둘 다 처음에는 기본 프롬프트가 들어 있으며, 이 채팅에 한해 고칠 수 있습니다. `{{targetLanguage}}`는 **Model language** 또는 **My language**로 바뀝니다. 프롬프트를 고친 뒤에는 **Restore**(복원)로 기본 프롬프트로 되돌릴 수 있습니다. 기본 프롬프트는 다음과 같습니다.
 
 ```text

@@ -6,11 +6,11 @@ Los agentes son pequeños ayudantes de IA que se ejecutan alrededor de la respue
 
 Los agentes se activan por chat, no por personaje. Dos chats con el mismo personaje pueden ejecutar agentes distintos.
 
-Una instalación nueva no tiene agentes opcionales. Instálalos desde **Library → Agents** (Biblioteca → Agentes), la tienda de paquetes oficiales de un clic. En el diseño clásico se llama **Agent Organizer** (Organizador de agentes). El código fuente y el catálogo son públicos en [Pasta-Devs/Marinara-Agents](https://github.com/Pasta-Devs/Marinara-Agents). Instala a través de esa página, para que Marinara pueda comprobar la compatibilidad, los permisos y los hashes de los archivos. Para saber qué hace cada agente, consulta [Referencia de agentes descargables](built-in-agents.md). Para crear los tuyos, consulta [Crear agentes personalizados](custom-agents.md).
+Una instalación nueva no tiene agentes opcionales. Instálalos desde **Library → Agents** (Biblioteca → Agentes), la tienda de paquetes oficiales de un clic. En Ajustes del chat y en el diseño clásico, el botón **Explorar agentes** lo abre con el título **Agentes**. El código fuente y el catálogo son públicos en [Pasta-Devs/Marinara-Agents](https://github.com/Pasta-Devs/Marinara-Agents). Instala a través de esa página, para que Marinara pueda comprobar la compatibilidad, los permisos y los hashes de los archivos. Para saber qué hace cada agente, consulta [Referencia de agentes descargables](built-in-agents.md). Para crear los tuyos, consulta [Crear agentes personalizados](custom-agents.md).
 
 ## Añadir un agente a un chat
 
-Antes de empezar: instala primero el agente. Abre **Library → Agents**, busca el agente en **Available** (Disponibles) y haz clic en **Get** (Obtener). Consulta [Instalar y actualizar agentes](#install-and-update-agents).
+Antes de empezar: instala primero el agente. Abre **Library → Agents**, busca el agente en la pestaña **Todos** y haz clic en **Get** (Obtener). Consulta [Instalar y actualizar agentes](#install-and-update-agents).
 
 1. Abre el chat.
 2. Abre **Ajustes del chat** y busca la sección **Agents** (Agentes).
@@ -87,10 +87,11 @@ Si ves la advertencia, quita los agentes que no necesites o mueve algunos a una 
 
 Abre **Library → Agents**. Funciona en computadora y en el teléfono.
 
-- **Installed** (Instalados) enumera todo lo que tienes, **Available** enumera lo que puedes descargar y **Updates** (Actualizaciones) enumera los agentes instalados que tienen una versión más reciente.
+- **Installed** (Instalados) enumera todo lo que tienes, **Todos** enumera todos los agentes del catálogo, instalados o no y **Updates** (Actualizaciones) enumera los agentes instalados que tienen una versión más reciente.
 - **All sections** (Todas las secciones) acota la lista a una sección, como **Apps**, **Chat games** (Juegos de chat), **Writing help** (Ayuda para escribir) o **Trackers** (Agentes de seguimiento), y **All modes** (Todos) a un modo de chat. **Search agents** (Buscar agentes), el menú de orden y **List** (Lista) / **Gallery** (Galería) funcionan en todas las listas.
 - **Starter kits** (Kits de inicio) instala de una vez un conjunto de agentes listo para usar. **New agent** (Nuevo agente) inicia un [agente personalizado](custom-agents.md).
 - Selecciona un agente para ver su descripción, tamaño de descarga, permisos, compatibilidad y **Version history** (Historial de versiones). Haz clic en **Get** para instalarlo. El menú **⋯** ofrece **Uninstall** (Desinstalar).
+- Un agente creado para una versión más reciente de Marinara muestra **Needs app update** (Necesita una actualización de la app) en lugar de **Obtener**. Actualiza la app y luego obtén el agente. **Instalar todo** lo omite.
 - El menú **⋯** junto al título tiene **Update all** (Actualizar todo), **Install all** (Instalar todo), **Refresh catalog** (Refrescar catálogo) y **Uninstall all** (Desinstalar todo).
 
 Los agentes instalados se agrupan como **Apps**, **Writer Agents**, **Tracker Agents** y **Misc Agents**, además de **Custom Agents** para los que tú crees. Las **Apps** son paquetes con su propia pestaña Home, como Noodle y Slurp. Las usas de forma independiente en lugar de añadirlas a un chat.
@@ -101,7 +102,7 @@ Desinstalar un paquete elimina su código y sus ajustes, pero conserva los mensa
 
 ### Leer las guías de un agente
 
-Abre la página del agente en **Agent Organizer** y haz clic en **Leer cómo funciona este agente**. Su descripción general se abre en la ventana de documentación. También puedes abrir la misma ventana desde el botón del libro en el encabezado de la página de un agente descargado. Elige un tema de la lista para leer más. En el teléfono, usa la flecha de volver para regresar a la lista. Cierra la ventana para volver a la página del agente.
+Abre la página del agente en **Biblioteca → Agentes** y haz clic en **Leer cómo funciona este agente**. Su descripción general se abre en la ventana de documentación. También puedes abrir la misma ventana desde el botón del libro en el encabezado de la página de un agente descargado. Elige un tema de la lista para leer más. En el teléfono, usa la flecha de volver para regresar a la lista. Cierra la ventana para volver a la página del agente.
 
 **Ver fuente** abre la guía original. Algunos agentes solo tienen un resumen breve o un enlace externo mientras sus autores añaden guías temáticas. Si una guía no carga, inténtalo cuando tengas conexión. Las guías abiertas antes pueden estar disponibles hasta siete días; una guía guardada puede estar desactualizada.
 
@@ -116,7 +117,7 @@ Cuando existe una versión compatible más reciente de un paquete instalado, se 
 3. Haz clic en **Update all** (o en **Update 2 of 3**, Actualizar 2 de 3, cuando hayas desmarcado algunas). Cada fila muestra **Updated** (Actualizado) o **Failed** (Falló). Una fila fallida muestra el motivo y **Retry** (Reintentar).
 4. Si una actualización necesita un reinicio, haz clic en **Restart now** (Reiniciar ahora), o reinicia Marinara más tarde.
 
-Haz clic en **Not now** (Ahora no) para conservar tus versiones. Marinara no vuelve a preguntar por una versión que omitiste. Puedes actualizar desde la pestaña **Updates** de **Library → Agents** en cualquier momento. Los paquetes instalados siguen funcionando en su versión actual, incluso cuando no se puede llegar al catálogo. **See in Agent Organizer** (Ver en Agent Organizer) abre la página del agente.
+Haz clic en **Not now** (Ahora no) para conservar tus versiones. Marinara no vuelve a preguntar por una versión que omitiste. Puedes actualizar desde la pestaña **Updates** de **Library → Agents** en cualquier momento. Los paquetes instalados siguen funcionando en su versión actual, incluso cuando no se puede llegar al catálogo. **See on the Agents page** (Ver en Agent Organizer) abre la página del agente.
 
 Las actualizaciones solo se aplican a los paquetes que instalaste. Los paquetes viven en el servidor de Marinara, así que los clientes de navegador usan lo que el servidor tiene instalado.
 

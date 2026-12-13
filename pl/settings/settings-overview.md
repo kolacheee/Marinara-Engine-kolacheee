@@ -71,8 +71,8 @@ Po wyłączeniu opcji **Nowy układ** w **Ustawienia → Wygląd → Motyw** ust
 | --- | --- |
 | **Język** | Język interfejsu i język tych przewodników. Zobacz [Język](#language). |
 | **Strona główna** | Po jednym przełączniku na każdy widget ekranu głównego, w grupach **Wbudowane**, **Agenci** i **Osobiste**. **Widgety** na ekranie głównym otwiera tę sekcję. Zobacz [Widgety ekranu głównego](../home/welcome.md#home-widgets). |
-| **Potwierdzenia i pomoc** | **Potwierdzaj przed usunięciem**, **Ukryj przycisk Pomoc czatu**, **Wskazówki o funkcjach** (z **Pokaż wskazówki ponownie**) i **Przewodniki**. |
-| **Dodatki** | **Osiągnięcia**, **Wyłącz sezonowe motywy Marinara** i **Odtwarzacz muzyki**. |
+| **Potwierdzenia i pomoc** | **Potwierdzaj przed usunięciem**, **Pokaż przycisk Pomoc w czatach**, **Wskazówki o funkcjach** (z **Pokaż wskazówki ponownie**) i **Przewodniki**. |
+| **Dodatki** | **Osiągnięcia**, **Motywy sezonowe** i **Odtwarzacz muzyki**. |
 | **Professor Mari** | Wyszukiwanie, szybkie odpowiedzi, rozmiar okien wyszukiwania i asystentki Professor Mari, jej uprawnienia i wygląd. Zobacz [Professor Mari](../home/professor-mari.md). |
 | **Powiadomienia** | Miejsce powiadomień, dźwięki, powiadomienia przeglądarki i Androida oraz push przez ntfy. Zobacz [Powiadomienia](#notifications). |
 
@@ -92,10 +92,10 @@ W przypadku **Język dokumentacji** angielski jest wbudowany. Wybierz inny języ
 | Ustawienie | Co robi |
 | --- | --- |
 | **Confirm before deleting** (potwierdzaj przed usunięciem) | Pyta, zanim aplikacja trwale usunie czat, postać lub inny element. Domyślnie: włączone. |
-| **Hide chat Help button** (ukryj przycisk Help w czacie) | Ukrywa przycisk **Help** w czatach Conversation, Roleplay i Game. Domyślnie: wyłączone. |
+| **Pokaż przycisk Pomoc w czatach** | Pokazuje przycisk **Pomoc** w czatach Conversation, Roleplay i Game. Wyłącz, żeby usunąć przycisk. Domyślnie: włączone. |
 | **Przewodniki** | **Odtwórz ponownie powitalny samouczek**, powtórz przewodnik dla tego urządzenia albo wybierz **Pokaż ponownie wskazówki trybów czatu**. Zobacz [Samouczek pierwszego uruchomienia](../home/tutorial.md). |
 | **Osiągnięcia** | Śledzi osiągnięcia, pokazuje powiadomienia o odblokowaniu oraz widget osiągnięć. Zobacz [Osiągnięcia](../home/achievements.md). Domyślnie: włączone. |
-| **Wyłącz sezonowe motywy Marinara** | Wyłącza sezonowy wygląd aplikacji Marinara Engine. Domyślnie: wyłączone. |
+| **Motywy sezonowe** | Sezonowy wygląd aplikacji Marinara włącza się sam w odpowiedniej porze roku. Wyłącz, żeby zachować własny wygląd. Domyślnie: włączone. |
 | **Odtwarzacz muzyki** | Pokazuje kompaktowy odtwarzacz muzyki. Wymaga agenta **Music DJ** z sekcji **Biblioteka → Agenci** i pozostaje wyszarzony, dopóki go nie zainstalujesz. Zobacz [Music DJ: Spotify, YouTube i muzyka lokalna](../media/music.md). Domyślnie: włączone. |
 
 Opcje **Pokaż pasek stanu Androida** i **Otwórz program uruchamiający dla Androida (aplikacja lub przeglądarka)** są w **Ustawienia → Wygląd → Układ** i tylko w aplikacji na Androida.
@@ -106,6 +106,8 @@ Aplikacja odtwarza wbudowany sygnał powiadomień. Aby użyć własnego dźwięk
 
 1. Otwórz **Settings → General → Notifications**.
 2. Kliknij **Wybierz dźwięk** pod **Własny dźwięk**: MP3, WAV, OGG, M4A, MP4 lub WebM, do 10 MB.
+
+**Dźwięk odpowiedzi Conversation**, **Dźwięk odpowiedzi Roleplay** i **Dźwięk odpowiedzi Game** określają, które czaty wydają dźwięk, gdy odpowiedź przychodzi podczas przeglądania innego czatu. **Dźwięki tylko wtedy, gdy Marinara nie jest na pierwszym planie** wycisza je podczas korzystania z aplikacji Marinara.
 
 Dźwięk odtwarza się na każdym urządzeniu połączonym z tym serwerem. Da się go odsłuchać, podmienić albo usunąć. Jeśli nie da się odczytać pliku, aplikacja odtwarza wbudowany sygnał. Plik wchodzi w skład kopii zapasowych i eksportów profilu.
 
@@ -190,7 +192,7 @@ Ten przełącznik jest w **Ustawienia → Zaawansowane → Bezpieczeństwo**. Do
 
 ### Informacje o wiadomości
 
-Te przełączniki leżą w **Ustawienia → Czatowanie → Informacje o wiadomości**. Wszystkie są domyślnie wyłączone, z wyjątkiem **Show context usage** i **Show "older messages not sent" note**.
+Te przełączniki leżą w **Ustawienia → Czatowanie → Informacje o wiadomości**. Wszystkie są domyślnie wyłączone, z wyjątkiem **Show context usage**, **Show "older messages not sent" note** i **Pokaż powiadomienie o zmianie modelu**.
 
 | Przełącznik | Co robi |
 | --- | --- |
@@ -200,6 +202,7 @@ Te przełączniki leżą w **Ustawienia → Czatowanie → Informacje o wiadomo�
 | **Show context usage** (pokaż użycie kontekstu) | Pokazuje, jak bardzo zapełnione było okno kontekstu przy ostatnim zmierzonym żądaniu, w przełącznikach połączeń i ustawieniach czatu Game. |
 | **Show message numbers** (pokaż numery wiadomości) | Pokazuje numer przy każdej wiadomości. |
 | **Show "older messages not sent" note** (pokaż notatkę o niewysłanych starszych wiadomościach) | Pokazuje notatkę pod najnowszą odpowiedzią, gdy starsze wiadomości nie zmieściły się w prompcie. Odpowiedź urwana lub pusta nadal pokazuje własną notatkę. |
+| **Pokaż powiadomienie o zmianie modelu** | Po zmianie modelu czatu komunikat podaje nazwę nowego, z przyciskami **Cofnij** i **Ustaw jako mój model Main**. |
 
 Opcje **Dołączaj rozumowanie do eksportu** i **Dołączaj prywatne notatki do eksportu** są w **Ustawienia → Dane → Eksport czatów**. Zobacz [Eksport i import czatów](../chats/export-import.md).
 

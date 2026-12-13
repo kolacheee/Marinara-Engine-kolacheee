@@ -50,7 +50,7 @@ Conversation을 열고 Chat settings(채팅 설정)에서 **Schedule timezone**(
 
 ## Marinara를 쓰려면 API 키가 필요한가요?
 
-네, 온라인 AI 서비스를 쓰려면 필요합니다. **API 키**는 AI 서비스에서 받는 비밀 코드로, Marinara가 그 서비스의 내 계정을 쓸 수 있게 해 줍니다. 채팅을 시작하려면 계정이 하나 이상 있어야 합니다. **Library → Connections**(라이브러리 → 연결)를 열고 **New connection**(새 연결)(휴대폰에서는 **New**)을 클릭한 다음, 서비스를 고르고 키를 붙여넣고 **Connect**(연결)를 클릭하세요. [AI 제공자에 연결하기](connections/connecting-to-a-provider.md)를 참고하세요.
+네, 온라인 AI 서비스를 쓰려면 필요합니다. **API 키**는 AI 서비스에서 받는 비밀 코드로, Marinara가 그 서비스의 내 계정을 쓸 수 있게 해 줍니다. 채팅을 시작하려면 연결이 하나 이상 있어야 합니다. **Library → Connections**(라이브러리 → 연결)를 열고 **New connection**(새 연결)을 클릭한 다음, 서비스를 고르고 키를 붙여넣고 **Connect**(연결)를 클릭하세요. [AI 제공자에 연결하기](connections/connecting-to-a-provider.md)를 참고하세요.
 
 키가 필요 없는 선택지도 있습니다. **AI Horde**는 계정 없이 사용할 수 있으며, Marinara가 익명 키를 채웁니다. 구독형 옵션(Claude, ChatGPT, Grok)은 명령줄 도구로 로그인합니다. 내장 모델인 **Sidecar**는 Marinara가 실행되는 컴퓨터에서 실행되지만, 채팅이 아닌 보조 작업용으로 만들어졌습니다. [Sidecar 설정](connections/local-model.md)을 참고하세요.
 
@@ -70,7 +70,7 @@ Marinara는 무료입니다. AI 서비스는 대개 유료이므로 서비스가
 
 ## API 키는 안전한가요?
 
-네. 모든 API 키는 저장되기 전에 AES-256으로 암호화됩니다. 계정과 프로필을 내보낼 때는 비밀 값이 빠지므로, 전체 백업 ZIP에 쓸 때를 포함해 **Import profile**(프로필 가져오기)을 쓴 뒤에는 키를 다시 입력하세요. 전체 백업 ZIP에는 암호화된 기록과 그 기록을 푸는 키 파일이 함께 들어 있으므로 외부에 공개하지 마세요. [백업과 복원](data/backup-and-restore.md)을 참고하세요.
+네. 모든 API 키는 저장되기 전에 AES-256으로 암호화됩니다. 연결과 프로필을 내보낼 때는 비밀 값이 빠지므로, 전체 백업 ZIP에 쓸 때를 포함해 **Import profile**(프로필 가져오기)을 쓴 뒤에는 키를 다시 입력하세요. 전체 백업 ZIP에는 암호화된 기록과 그 기록을 푸는 키 파일이 함께 들어 있으므로 외부에 공개하지 마세요. [백업과 복원](data/backup-and-restore.md)을 참고하세요.
 
 ## 캐릭터 카드란 무엇인가요?
 
@@ -96,7 +96,7 @@ Noodle은 캐릭터들을 위한 가상의 로컬 소셜 네트워크입니다. 
 
 ## 캐릭터가 왜 답하지 않나요?
 
-대개 채팅에 계정이나 모델이 없거나, API 키가 잘못되었거나, 계정의 크레딧이 떨어진 경우입니다. [캐릭터가 답하지 않을 때](TROUBLESHOOTING.md#my-character-does-not-reply)를 참고하세요.
+대개 채팅에 연결이나 모델이 없거나, API 키가 잘못되었거나, 연결의 크레딧이 떨어진 경우입니다. [캐릭터가 답하지 않을 때](TROUBLESHOOTING.md#my-character-does-not-reply)를 참고하세요.
 
 ## 캐릭터가 왜 이전 메시지를 기억하지 못하나요?
 
@@ -132,7 +132,7 @@ Professor Mari는 홈 화면에 있는 내장 어시스턴트입니다. 앱을 �
 
 ## Marinara로 이미지를 만들 수 있나요?
 
-네. 키가 필요 없는 **Pollinations**나 유료 서비스 같은 이미지 생성 계정을 추가하세요. [AI 제공자에 연결하기](connections/connecting-to-a-provider.md)를 참고하세요.
+네. 키가 필요 없는 **Pollinations**나 유료 서비스 같은 이미지 생성 연결을 추가하세요. [AI 제공자에 연결하기](connections/connecting-to-a-provider.md)를 참고하세요.
 
 ## 앱 안에서 문서를 읽으려면 어떻게 하나요?
 

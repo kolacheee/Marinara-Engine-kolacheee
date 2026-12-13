@@ -4,7 +4,7 @@ Text to Speech (TTS) liest Chat-Nachrichten und Spielerzählungen laut vor. In d
 
 ## Schnellstart
 
-1. Öffne **Bibliothek → Verbindungen** und klick auf **Neue Verbindung** (auf dem Handy **Neu**).
+1. Öffne **Bibliothek → Verbindungen** und klick auf **Neue Verbindung**.
 2. Klick auf den Tab **Stimme**, wähle einen Dienst und füge deinen Key in **API-Schlüssel** ein. Klick auf **Verbinden**.
 3. Setz unter **Found in … — use it for:** ein Häkchen bei **Stimme** und klick auf **Fertig**. Mit der Auswahl eines Modells für die Sprachausgabe schaltest du sie ein.
 4. Klick unter **Hauptmodell** auf **Aufgaben ›**, dann auf **Stimme (Text to Speech)**, unten im Fenster auf **Voice settings** und auf **Vorschau**, um eine Hörprobe abzuspielen. Klick in einem Chat unter einer Nachricht auf **Sprechen**.
@@ -14,8 +14,8 @@ Text to Speech (TTS) liest Chat-Nachrichten und Spielerzählungen laut vor. In d
 Wählst du ein Modell für die Aufgabe **Stimme (Text to Speech)**, schaltest du Text to Speech ein. Das bringt noch nichts zum Sprechen. Es blendet die Schaltfläche **Sprechen** an jeder Nachricht und die Optionen unter **Automatisch abspielen** ein. Was wann vorgelesen wird, entscheidest weiterhin du.
 
 1. Öffne **Bibliothek → Verbindungen** und klick unter **Hauptmodell** auf **Aufgaben ›**. Klick auf der Seite **Aufgaben** auf **Stimme (Text to Speech)**. Das Fenster **Modell für Stimme (Text to Speech)** öffnet sich.
-2. Wähle ein Sprachmodell aus einem deiner Konten oder eine Sprach-Engine auf diesem Gerät wie **Lokales PocketTTS**. Die Aufgabe **Stimme (Text to Speech)** zeigt deine Auswahl.
-3. Noch kein Sprachkonto? Klick unten im Fenster auf **Neue Verbindung** oder auf der Seite Verbindungen auf **Neue Verbindung** und öffne den Tab **Stimme**.
+2. Wähle ein Sprachmodell aus einer deiner Verbindungen oder eine Sprach-Engine auf diesem Gerät wie **Lokales PocketTTS**. Die Aufgabe **Stimme (Text to Speech)** zeigt deine Auswahl.
+3. Noch keine Sprachverbindung? Klick unten im Fenster auf **Neue Verbindung** oder auf der Seite Verbindungen auf **Neue Verbindung** und öffne den Tab **Stimme**.
 4. Um Text to Speech auszuschalten, klick erneut auf **Stimme (Text to Speech)** und wähle **Turn voice off**. Solange es aus ist, wird nichts vorgelesen.
 
 Ein Sprachdienst ist der Dienst, der das Audio erzeugt. Marinara unterstützt diese:
@@ -29,22 +29,22 @@ Marinara speichert für jeden Sprachdienst ein eigenes Profil: Key, Adresse, Mod
 
 Anfragen laufen über Marinaras eigenen Server. Dein API-Key wird verschlüsselt auf dem Server gespeichert. Nach dem Speichern zeigt das Feld nur maskierte Punkte, und der echte Key geht nie an deinen Browser zurück.
 
-### Ein Sprachmodell aus einem Konto verwenden
+### Ein Sprachmodell aus einer Verbindung verwenden
 
-Hast du bereits ein **Audio**-Konto hinzugefügt (siehe [Unterstützte KI-Anbieter](../connections/providers-reference.md#audio)), musst du seine Daten nicht noch einmal eintragen. Seine Sprachmodelle erscheinen in der Auswahl **Stimme (Text to Speech)**.
+Hast du bereits eine **Audio**-Verbindung hinzugefügt (siehe [Unterstützte KI-Anbieter](../connections/providers-reference.md#audio)), musst du ihre Daten nicht noch einmal eintragen. Ihre Sprachmodelle erscheinen in der Auswahl **Stimme (Text to Speech)**.
 
 1. Klick auf der Seite **Aufgaben** auf **Stimme (Text to Speech)** und wähle das Modell.
 2. Klick unten im Fenster auf **Voice settings**. Wähle deine Stimmen und die übrigen Einstellungen.
 
-Marinara verwendet dann Adresse, Key, Modell und **Anfrage-Zeitlimit (Sekunden)** dieses Kontos, deshalb zeigen die Spracheinstellungen diese Felder nicht. Der Key bleibt im Konto. Er wird weder in die Spracheinstellungen kopiert noch an deinen Browser geschickt. Änderungen am Konto, etwa ein neuer Key, gelten sofort.
+Marinara verwendet dann Adresse, Key, Modell und **Anfrage-Zeitlimit (Sekunden)** dieser Verbindung, deshalb zeigen die Spracheinstellungen diese Felder nicht. Der Key bleibt in der Verbindung. Er wird weder in die Spracheinstellungen kopiert noch an deinen Browser geschickt. Änderungen an der Verbindung, etwa ein neuer Key, gelten sofort.
 
-Stimmen, Tempo und die übrigen Spracheinstellungen werden für jedes Konto getrennt gespeichert. Zwei Konten derselben Art teilen sie nie. Deine Einstellungen für die vier regulären Sprachdienste bleiben, wie sie waren.
+Stimmen, Tempo und die übrigen Spracheinstellungen werden für jede Verbindung getrennt gespeichert. Zwei Verbindungen derselben Art teilen sie nie. Deine Einstellungen für die vier regulären Sprachdienste bleiben, wie sie waren.
 
-Wird das gewählte Konto gelöscht oder lässt es sich nicht verwenden, zeigt die Zeile **Das Konto für die Sprachausgabe fehlt**, und es wird nichts gesprochen, bis du ein anderes Sprachmodell wählst. Marinara wechselt nie von selbst.
+Wird die gewählte Verbindung gelöscht oder lässt sie sich nicht verwenden, zeigt die Zeile **Die Verbindung für die Sprachausgabe fehlt**, und es wird nichts gesprochen, bis du ein anderes Sprachmodell wählst. Marinara wechselt nie von selbst.
 
 ## Adresse, Key und Modell festlegen
 
-Das Fenster **Neue Verbindung** fragt nur nach dem Key oder der Adresse. Um sie später zu ändern, klick unter **Verbindungen** beim Konto auf **⋯** und dann auf **Konto bearbeiten**. Überspring diesen Abschnitt, wenn du ein Audio-Konto gewählt hast. Das Konto liefert diese Angaben.
+Das Fenster **Neue Verbindung** fragt nur nach dem Key oder der Adresse. Um sie später zu ändern, klick unter **Verbindungen** bei der Verbindung auf **⋯** und dann auf **Verbindung bearbeiten**. Überspring diesen Abschnitt, wenn du eine Audio-Verbindung gewählt hast. Die Verbindung liefert diese Angaben.
 
 1. Prüf **Adresse**. Jeder Dienst trägt einen Standard ein (Tabelle unten). Ändere ihn nur für einen Proxy oder einen Server, den du selbst betreibst. Bei **OpenAI-kompatibel** kann die Adresse die `/v1`-Adresse des Servers oder seine vollständige Sprach-URL sein, die auf `/audio/speech` endet.
 2. Füge deinen Key in **API key** ein. Soll ein vorhandener Key bleiben, lass die maskierten Punkte stehen. Zum Entfernen leerst du das Feld.
@@ -81,7 +81,7 @@ Wenn es nicht funktioniert hat: Die Fehlermeldung „TTS provider unreachable“
 
 Marinara wartet bis zu 60 Sekunden auf jede gesprochene Zeile. Ein Sprachserver auf deinem eigenen Rechner, vor allem auf einem Laptop, kann für eine lange Zeile länger brauchen. Erhöhe dann **Anfrage-Zeitlimit (Sekunden)** unter **Mehr** in **Voice settings** (öffne **Stimme (Text to Speech)** auf der Seite **Aufgaben**, dann **Voice settings**). Möglich sind 10 bis 3.600 Sekunden.
 
-Ein Audio-Konto hat ein eigenes Feld **Anfrage-Zeitlimit (Sekunden)** unter **Standardstimme**, sowohl im Fenster **Modell bearbeiten** seines Modells als auch in **Voice settings**. Chats, die über ein Audio-Konto sprechen, auch über eines, das für die Aufgabe **Stimme (Text to Speech)** gewählt ist, nutzen dieses Limit. Das Limit in **Voice settings** gilt für Sprachausgabe mit diesen Einstellungen, einschließlich **Vorschau**. Dauert eine Zeile zu lange, nennt die Fehlermeldung, wie viele Sekunden Marinara gewartet hat und welche Einstellung du erhöhen solltest.
+Eine Audio-Verbindung hat ein eigenes Feld **Anfrage-Zeitlimit (Sekunden)** unter **Standardstimme**, sowohl im Fenster **Modell bearbeiten** ihres Modells als auch in **Voice settings**. Chats, die über eine Audio-Verbindung sprechen, auch über eine, die für die Aufgabe **Stimme (Text to Speech)** gewählt ist, nutzen dieses Limit. Das Limit in **Voice settings** gilt für Sprachausgabe mit diesen Einstellungen, einschließlich **Vorschau**. Dauert eine Zeile zu lange, nennt die Fehlermeldung, wie viele Sekunden Marinara gewartet hat und welche Einstellung du erhöhen solltest.
 
 ## Stimmen wählen
 
@@ -93,7 +93,7 @@ Wähle die Stimme in **Shared voice**. Um die echte Stimmenliste deines Dienstes
 
 Der offizielle PocketTTS-Server hat keinen Endpunkt für eine Stimmenliste. Marinara zeigt deshalb seine eingebauten Stimmen und daneben ein Textfeld für einen anderen eingebauten Namen oder eine unterstützte Stimmen-URL. Kompatible Wrapper-Server können eine eigene Liste liefern und eigene IDs oder Pfade annehmen.
 
-Bei **ElevenLabs** musst du eine Stimme wählen. Marinara lädt die gesamte Bibliothek des Kontos: persönliche, Workspace-, gespeicherte und Standardstimmen. Die Auswahl hat ein Suchfeld und zeigt, wie viele Stimmen geladen sind. Sie startet auf „Select an ElevenLabs voice“, und die Wiedergabe bleibt gesperrt, bis du eine echte Stimme wählst.
+Bei **ElevenLabs** musst du eine Stimme wählen. Marinara lädt die gesamte Bibliothek der Verbindung: persönliche, Workspace-, gespeicherte und Standardstimmen. Die Auswahl hat ein Suchfeld und zeigt, wie viele Stimmen geladen sind. Sie startet auf „Select an ElevenLabs voice“, und die Wiedergabe bleibt gesperrt, bis du eine echte Stimme wählst.
 
 ### Selected per character or persona
 
@@ -115,9 +115,9 @@ Erzählung ist Text, den kein einzelner Charakter spricht, etwa eine Szenenbesch
 
 Sie wird verwendet, wenn der Sprecher einer Zeile Narrator, GM, Game Master oder System ist: in Roleplay- und Conversation-Nachrichten, für den Erzähltext, den **Sprechererkennung in Roleplay** vom Dialog trennt, und für Erzähltext im Game Mode ohne benannten Sprecher. Wähle bei ElevenLabs hier eine Erzählerstimme. Lässt du das Feld leer, gibt es nur dann einen Ersatz, wenn eine globale Stimme festgelegt ist.
 
-**Erzählerquelle** listet die Sprachmodelle deiner Audio-Konten und die Sprachdienste auf, die die Auswahl **Stimme (Text to Speech)** als **Dieses Gerät** kennzeichnet, etwa **Lokales PocketTTS** und, sobald ein integriertes Sprachmodell heruntergeladen ist, **Built-in model (TTS)**. Der Erzähltext wird dann über diese Quelle mit der darunter gewählten Stimme vorgelesen, während Charaktere und Personas das Hauptsprachmodell behalten. So kann etwa das integrierte Modell den Erzähltext kostenlos vorlesen, während ElevenLabs die Dialoge liest. Lässt du die Stimme leer, nutzt die Erzählung die Standardstimme dieser Quelle. ElevenLabs hat keine eigene; wähle deshalb für ElevenLabs hier eine Stimme oder setze **Standardstimme** bei seinem Modell. Ohne eine solche Stimme fällt die Erzählung auf das Modell der Charakterstimmen zurück.
+**Erzählerquelle** listet die Sprachmodelle deiner Audio-Verbindungen und die Sprachdienste auf, die die Auswahl **Stimme (Text to Speech)** als **Dieses Gerät** kennzeichnet, etwa **Lokales PocketTTS** und, sobald ein integriertes Sprachmodell heruntergeladen ist, **Built-in model (TTS)**. Der Erzähltext wird dann über diese Quelle mit der darunter gewählten Stimme vorgelesen, während Charaktere und Personas das Hauptsprachmodell behalten. So kann etwa das integrierte Modell den Erzähltext kostenlos vorlesen, während ElevenLabs die Dialoge liest. Lässt du die Stimme leer, nutzt die Erzählung die Standardstimme dieser Quelle. ElevenLabs hat keine eigene; wähle deshalb für ElevenLabs hier eine Stimme oder setze **Standardstimme** bei seinem Modell. Ohne eine solche Stimme fällt die Erzählung auf das Modell der Charakterstimmen zurück.
 
-Wird das Konto gelöscht oder die Quelle nicht mehr angeboten, etwa nach dem Entfernen des integrierten Modells, fällt die Erzählung auf das Modell der Charakterstimmen und die Erzählerstimme zurück. **Voice settings** weist unter **Erzählerquelle** darauf hin, bis du eine andere Quelle wählst.
+Wird die Verbindung gelöscht oder die Quelle nicht mehr angeboten, etwa nach dem Entfernen des integrierten Modells, fällt die Erzählung auf das Modell der Charakterstimmen und die Erzählerstimme zurück. **Voice settings** weist unter **Erzählerquelle** darauf hin, bis du eine andere Quelle wählst.
 
 ### Zufällige NPC-Stimmen (nur im Game Mode)
 
@@ -207,7 +207,7 @@ Spricht die Stimme einen Charakter- oder Persona-Namen falsch aus, füge einen *
 ## Fehlerbehebung
 
 - **Nichts wird gesprochen**: Prüf, ob die Aufgabe **Stimme (Text to Speech)** auf der Seite **Aufgaben** nicht auf **Aus** steht. Prüf dann den passenden Schalter unter **Automatisch abspielen** oder nutze **Sprechen** an einer Nachricht.
-- **Die Zeile Stimme (Text to Speech) zeigt Das Konto für die Sprachausgabe fehlt**: Das Konto hinter dem Sprachmodell wurde gelöscht oder lässt sich nicht verwenden. Wähle ein anderes Sprachmodell. Siehe [Ein Sprachmodell aus einem Konto verwenden](#use-a-voice-model-from-an-account).
+- **Die Zeile Stimme (Text to Speech) zeigt Die Verbindung für die Sprachausgabe fehlt**: Die Verbindung hinter dem Sprachmodell wurde gelöscht oder lässt sich nicht verwenden. Wähle ein anderes Sprachmodell. Siehe [Ein Sprachmodell aus einer Verbindung verwenden](#use-a-voice-model-from-a-connection).
 - **Keine Stimmen in der Liste**: Prüf, ob die Zeile **Stimme (Text to Speech)** ein Modell und einen gültigen Key hat, und klick dann auf **Stimmen vom Anbieter aktualisieren**. Der offizielle PocketTTS-Server verwendet Marinaras eingebaute Liste. Bei einem kompatiblen PocketTTS-Wrapper prüf, ob `<Base URL>/v1/voices` antwortet.
 - **ElevenLabs spricht nicht**: Wähle eine echte Stimme, nicht den Platzhalter „ElevenLabs-Stimme auswählen“. Prüf, ob das Sprachmodell ein Modell für Sprachausgabe ist und kein Voice-Design-Modell, dessen ID `ttv` enthält.
 - **Eine Zeile bricht mit „No audio after 60 s“ ab**: Der Sprachserver braucht mehr Zeit. Erhöhe **Request timeout (seconds)** dort, wo die Meldung es angibt. Siehe [Zeitlimit für Anfragen](#request-timeout).
@@ -220,29 +220,29 @@ Diese Abschnitte sind für fortgeschrittene Setups gedacht.
 
 ### Game-Musik und Soundeffekte über einen kompatiblen Audioserver
 
-1. Klick unter **Bibliothek → Verbindungen → Neue Verbindung** auf **Musik**, dann auf **Eigener Musikserver**. Gib **Serveradresse** und Schlüssel ein und klick auf **Verbinden**. Der Modelleditor des Kontos öffnet sich. Um stattdessen ein vorhandenes Konto für **Musik & Soundeffekte** zu ändern, öffne es mit **Modell bearbeiten** und wähle **Eigener kompatibler Server**.
+1. Klick unter **Bibliothek → Verbindungen → Neue Verbindung** auf **Musik**, dann auf **Eigener Musikserver**. Gib **Serveradresse** und Schlüssel ein und klick auf **Verbinden**. Der Modelleditor der Verbindung öffnet sich. Um stattdessen eine vorhandene Verbindung für **Musik & Soundeffekte** zu ändern, öffne sie mit **Modell bearbeiten** und wähle **Eigener kompatibler Server**.
 2. Prüf Adresse und Schlüssel und gib das Modell für deinen Musik- oder Soundeffektserver ein.
 3. Lege **Generation API format** (API-Format für die Generierung) fest und trag die Endpunktpfade ein, die dein Server anbietet. Ein leerer Pfad lässt die jeweilige Funktion unverfügbar.
 4. Schalte **Music generation** (Musikgenerierung), **Sound-effect generation** (Soundeffektgenerierung) oder beides ein.
-5. Wähle dieses Konto in der Game-Einrichtung oder in den Audioeinstellungen des Games. Lass dein Sprachkonto separat in den Spracheinstellungen der Aufgabe **Stimme (Text to Speech)** ausgewählt.
+5. Wähle diese Verbindung in der Game-Einrichtung oder in den Audioeinstellungen des Games. Lass deine Sprachverbindung separat in den Spracheinstellungen der Aufgabe **Stimme (Text to Speech)** ausgewählt.
 
-Endpunktpfade werden an die Base URL des Kontos angehängt. Verwende bei `http://localhost:8002/v1` den Pfad `chat/completions`, um `/v1/chat/completions` zu erreichen. Lokale HTTP-Endpunkte brauchen `TTS_LOCAL_URLS_ENABLED=true` in `.env`.
+Endpunktpfade werden an die Base URL der Verbindung angehängt. Verwende bei `http://localhost:8002/v1` den Pfad `chat/completions`, um `/v1/chat/completions` zu erreichen. Lokale HTTP-Endpunkte brauchen `TTS_LOCAL_URLS_ENABLED=true` in `.env`.
 
 Zwei API-Formate werden unterstützt:
 
 - **Prompt JSON → MP3 audio** sendet `{ "model": "your-model", "prompt": "the requested sound", "duration": 5, "response_format": "mp3" }` und erwartet MP3-Bytes. Game-Musik verwendet die Dauer des Kontexttracks (standardmäßig 120 Sekunden). Soundeffekte fordern 5 Sekunden an.
 - **Chat Completions → inline audio (ACE-Step compatible)** sendet `model`, einen Benutzereintrag in `messages`, `stream: false` und `audio_config` mit `duration`, `instrumental: true` und `format: "mp3"`. Es nimmt Inline-MP3 aus `choices[0].message.audio` an: entweder ein ACE-Step-Array von Audio-URLs mit einer Base64-Daten-URL oder ein Objekt mit Base64-`data`. Siehe den [ACE-Step-kompatiblen API-Vertrag](https://github.com/ace-step/ACE-Step-1.5/blob/main/docs/en/Openrouter_API_DOC.md). Entfernte Ergebnis-URLs und asynchrone Job-APIs werden nicht unterstützt.
 
-Schalte nur ein, was dein Server tatsächlich umsetzt. Ein OpenAI-kompatibler Sprachendpunkt allein heißt nicht, dass er Musik oder Soundeffekte unterstützt. Ein Dienst wie Infermatic muss eines dieser Formate bereitstellen oder einen Adapter liefern. Sein tatsächlicher Musikendpunkt wurde hier nicht geprüft. Für native Generierung über ElevenLabs oder SunoAPI wählst du die entsprechende Quelle unter **Music & Sound Effects**. Siehe [die Kontoreferenz](../connections/providers-reference.md#music--sound-effects).
+Schalte nur ein, was dein Server tatsächlich umsetzt. Ein OpenAI-kompatibler Sprachendpunkt allein heißt nicht, dass er Musik oder Soundeffekte unterstützt. Ein Dienst wie Infermatic muss eines dieser Formate bereitstellen oder einen Adapter liefern. Sein tatsächlicher Musikendpunkt wurde hier nicht geprüft. Für native Generierung über ElevenLabs oder SunoAPI wählst du die entsprechende Quelle unter **Music & Sound Effects**. Siehe [die Verbindungsreferenz](../connections/providers-reference.md#music--sound-effects).
 
 Generierte Kontextmusik wird einmal pro Gebiet oder Begegnungsstufe komponiert und wiederverwendet. Wiederholte Soundeffekte nutzen den Audiocache. Nach einem Generierungsfehler bleibt der Cache für einen erneuten Versuch verfügbar.
 
 ### Dialoge und Audio in Gacha Forge
 
-Gacha Forge ab Version 1.11.0 verwendet das für die Aufgabe **Stimme (Text to Speech)** gewählte Konto und dessen Stimmenzuweisungen pro Charakter. - Schalte **Read character dialogue** (Charakterdialoge vorlesen) ein, um Dialoge importierter Charaktere mit zugewiesener Stimme vorlesen zu lassen. Die Option steht bei einer neuen Welt im Einrichtungsschritt **Lore** (Hintergrundwissen) und bei einer bestehenden Welt in den eigenen Welteinstellungen von Gacha Forge. Erzähltext, Gedanken, generierte Einheiten ohne Engine-Charakter-ID und Charaktere ohne Stimme bleiben stumm. Ein Name allein übernimmt nie die Stimme eines anderen Charakters.
+Gacha Forge ab Version 1.11.0 verwendet die für die Aufgabe **Stimme (Text to Speech)** gewählte Verbindung und deren Stimmenzuweisungen pro Charakter. - Schalte **Read character dialogue** (Charakterdialoge vorlesen) ein, um Dialoge importierter Charaktere mit zugewiesener Stimme vorlesen zu lassen. Die Option steht bei einer neuen Welt im Einrichtungsschritt **Lore** (Hintergrundwissen) und bei einer bestehenden Welt in den eigenen Welteinstellungen von Gacha Forge. Erzähltext, Gedanken, generierte Einheiten ohne Engine-Charakter-ID und Charaktere ohne Stimme bleiben stumm. Ein Name allein übernimmt nie die Stimme eines anderen Charakters.
 
-- Ein gewähltes Audio-Konto lässt sich verwenden, wenn die Aufgabe **Stimme (Text to Speech)** nicht auf **Aus** steht.
-- Die mitgelieferte Game-Musik und die Soundeffekte brauchen kein Generierungskonto. Um neue Titel zu komponieren, schalte in Gacha Forge **Generate music and sound effects** (Musik und Soundeffekte generieren) ein und wähle unter **Audio connection** (Audioverbindung) ein Konto für Music & Sound Effects. Diese Auswahl erscheint, wenn die Generierung eingeschaltet ist. Titel für Home, Kampf, Boss, Story-Szenen und Charaktergeschichten werden beim ersten Bedarf erzeugt und danach wiederverwendet. Diese Anfragen laufen über dein Konto bei dem jeweiligen Dienst.
+- Eine gewählte Audio-Verbindung lässt sich verwenden, wenn die Aufgabe **Stimme (Text to Speech)** nicht auf **Aus** steht.
+- Die mitgelieferte Game-Musik und die Soundeffekte brauchen keine Generierungsverbindung. Um neue Titel zu komponieren, schalte in Gacha Forge **Generate music and sound effects** (Musik und Soundeffekte generieren) ein und wähle unter **Audio connection** (Audioverbindung) eine Verbindung für Music & Sound Effects. Diese Auswahl erscheint, wenn die Generierung eingeschaltet ist. Titel für Home, Kampf, Boss, Story-Szenen und Charaktergeschichten werden beim ersten Bedarf erzeugt und danach wiederverwendet. Diese Anfragen laufen über dein Konto bei dem jeweiligen Dienst.
 - Die Stummschaltung oben rechts schaltet Musik, Dialoge und Soundeffekte gemeinsam stumm. Die visuellen Einstellungen von Gacha Forge haben getrennte Lautstärkeregler für alle drei, auch bis auf null, und dazu die Pause beim automatischen Weiterblättern (standardmäßig **3 Sekunden**, nach dem Einblenden des Textes und einem möglichen gesprochenen Dialog). Entscheidungen warten weiterhin auf den Spieler. Gesprochene Dialoge werden abgebrochen, wenn du eine Szene verlässt. Beim Verlassen der Welt stoppt ihr Audio.
 
 Aktualisiere neben der Engine auch das installierte Gacha-Forge-Paket, um diese Bedienelemente zu erhalten.

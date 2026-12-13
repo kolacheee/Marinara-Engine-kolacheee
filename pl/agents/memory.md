@@ -9,8 +9,8 @@ Zacznij od **Przywoływanie pamięci**. Działa bez dodatkowej konfiguracji, bo 
 | Funkcja | Co robi | Gdzie działa |
 | --- | --- | --- |
 | **Przywoływanie pamięci** | Przeszukuje starsze wiadomości, które nie mieszczą się już w prompcie, pod kątem fragmentów związanych z twoją ostatnią wiadomością i dodaje te fragmenty. | We wszystkich trybach |
-| **Chat Summary** (podsumowanie czatu) | Zastępuje stare wiadomości krótkimi streszczeniami. | Roleplay |
-| **Automatyczne podsumowywanie** | Podsumowuje każdy dzień, a potem każdy tydzień. Zawsze włączone. | Conversation |
+| **Podsumowania** (Roleplay) | Zastępuje stare wiadomości krótkimi streszczeniami. | Roleplay |
+| **Podsumowania** (Conversation) | Podsumowuje każdy dzień, a potem każdy tydzień. Zawsze włączone. | Conversation |
 | **Zaawansowane przywoływanie pamięci** | Wspólnie zarządza bieżącą historią, podsumowaniami scen i przywołanymi fragmentami. Opcjonalne, używane zamiast Memory Recall. | Roleplay i Game Mode |
 
 Memory Recall i podsumowania robią co innego i mogą działać jednocześnie. Memory Recall i Advanced Memory Recall nie mogą, dlatego wybiera się je wspólnym ustawieniem w **Ustawienia czatu → Przywoływanie pamięci**: **Pamięć** może mieć wartość **Wyłączona**, **Prosta** albo **Zaawansowana**.
@@ -33,25 +33,25 @@ Memory Recall korzysta z embeddingów. Embedding to liczbowy odcisk palca znacze
 
 Ustawienie działa osobno dla każdego czatu. Domyślnie ma wartość **Prosta** w czatach Conversation oraz w czatach Roleplay i Game, które mają aktywną scenę. W pozostałych czatach ma domyślnie wartość **Wyłączona**. **Wyłączona** zatrzymuje przywoływanie, ale nie usuwa zapisanych wspomnień.
 
-Jeśli to nie zadziałało: Memory Recall potrzebuje źródła embeddingów (następna sekcja). Jeśli żadnego nie ustawisz, Marinara korzysta z własnej wyszukiwarki (opcja **Brak (wbudowany model lokalny)**), więc większość osób może pominąć tę sekcję. Sprawdź, czy sekcja **Przywoływanie pamięci** w ogóle się pojawia. Niektóre kontenerowe wersje aplikacji Marinara Engine, znane jako Marinara Lite, całkowicie ją wyłączają.
+Jeśli to nie zadziałało: Memory Recall potrzebuje źródła embeddingów (następna sekcja). Jeśli żadnego nie ustawisz, Marinara korzysta z opcji **Własne wyszukiwanie Marinara**, więc większość osób może pominąć tę sekcję. Sprawdź, czy sekcja **Przywoływanie pamięci** w ogóle się pojawia. Niektóre kontenerowe wersje aplikacji Marinara Engine, znane jako Marinara Lite, całkowicie ją wyłączają.
 
 ### Ustawianie źródła embeddingów (opcjonalnie)
 
-Memory Recall potrzebuje modelu, który tworzy odciski palca. Jeśli nic nie ustawisz, Marinara korzysta z własnej wyszukiwarki (opcja **Brak (wbudowany model lokalny)**) (zobacz niżej), co dla większości osób jest najprostszym rozwiązaniem. Żeby zamiast tego korzystać z usługi, ustaw ją w koncie, a nie w ustawieniach czatu.
+Memory Recall potrzebuje modelu, który tworzy odciski palca. Jeśli nic nie ustawisz, Marinara korzysta z opcji **Własne wyszukiwanie Marinara** (zobacz niżej), co dla większości osób jest najprostszym rozwiązaniem. Żeby zamiast tego korzystać z usługi, ustaw ją w koncie, a nie w ustawieniach czatu.
 
-Zanim zaczniesz: potrzebujesz konta, które oferuje embeddingi. Zobacz [Łączenie z dostawcą AI](../connections/connecting-to-a-provider.md).
+Zanim zaczniesz: potrzebujesz połączenia, które oferuje embeddingi. Zobacz [Łączenie z dostawcą AI](../connections/connecting-to-a-provider.md).
 
 1. Otwórz **Connections** (Połączenia) i przejdź do edycji konta.
 2. Znajdź sekcję **Semantic search (embeddings)** (wyszukiwanie semantyczne).
 3. Wpisz nazwę modelu embeddingów, na przykład `text-embedding-3-small`.
 4. Opcjonalnie: ustaw **Embedding endpoint URL** (adres URL endpointu embeddingów), żeby zmienić adres.
-5. Opcjonalnie: użyj **Embedding provider** (dostawca embeddingów), żeby pożyczyć klucz i adres z innego konta. **Same as this provider** (ten sam dostawca) zachowuje własny klucz i adres tego konta.
+5. Opcjonalnie: użyj **Embedding provider** (dostawca embeddingów), żeby pożyczyć klucz i adres z innego połączenia. **Same as this provider** (ten sam dostawca) zachowuje własny klucz i adres tego połączenia.
 
-Część usług nie oferuje embeddingów. Marinara prosi wtedy o wybranie osobnego konta do embeddingów, na przykład konta zgodnego z OpenAI, konta Google albo wbudowanego modelu.
+Część usług nie oferuje embeddingów. Marinara prosi wtedy o wybranie osobnego połączenia do embeddingów, na przykład połączenia zgodnego z OpenAI, połączenia Google albo wbudowanego modelu.
 
-Żeby używać jednego źródła wszędzie, wybierz je dla zadania **Embeddingi** na stronie **Zadania** w **Połączenia** (**Zadania ›** pod **Model Main**). Korzystają z niego konta, które nie mają własnego modelu embeddingów. Własne ustawienie konta nadal ma pierwszeństwo.
+Żeby używać jednego źródła wszędzie, wybierz je dla zadania **Embeddingi** na stronie **Zadania** w **Połączenia** (**Zadania ›** pod **Model Main**). Korzystają z niego połączenia, które nie mają własnego modelu embeddingów. Własne ustawienie połączenia nadal ma pierwszeństwo.
 
-Gdy nie ma konta do embeddingów ani domyślnego ustawienia **Embeddingi**, Marinara korzysta z własnej wyszukiwarki (opcja **Brak (wbudowany model lokalny)**): małego modelu, który pobiera jeden raz, gdy jest po raz pierwszy potrzebny, i uruchamia na twoim komputerze bez klucza API. Nie działa on w wersjach Lite ani w systemie Android. Aby uzyskać lepsze wyniki, zwłaszcza w językach innych niż angielski, pobierz wbudowany model embeddingów w **Biblioteka → Połączenia → Na tym urządzeniu → Embeddingi**. Działa w programie instalowanym przy pobieraniu [Sidecar](../connections/local-model.md).
+Gdy nie ma połączenia do embeddingów ani domyślnego ustawienia **Embeddingi**, Marinara korzysta z opcji **Własne wyszukiwanie Marinara**: małego modelu, który pobiera jeden raz, gdy jest po raz pierwszy potrzebny, i uruchamia na twoim komputerze bez klucza API. Nie działa on w wersjach Lite ani w systemie Android. Aby uzyskać lepsze wyniki, zwłaszcza w językach innych niż angielski, pobierz wbudowany model embeddingów w **Biblioteka → Połączenia → Na tym urządzeniu → Embeddingi**. Działa w programie instalowanym przy pobieraniu [Sidecar](../connections/local-model.md).
 
 To samo ustawienie napędza wyszukiwanie semantyczne w lorebookach, więc konfigurujesz je raz dla obu funkcji.
 
@@ -98,11 +98,11 @@ Podgląd na żywo w [Podglądzie promptu](../chats/peek-prompt.md) nie uruchamia
 - Po zmianie modelu embeddingów stare fragmenty przestają pasować. Przebuduj je.
 - Usunięcie wiadomości czatu usuwa też jego fragmenty.
 
-## Chat Summary (Roleplay)
+## Podsumowania w trybie Roleplay
 
-Chat Summary ściska starsze wiadomości w krótkie streszczenia, nazywane wpisami podsumowania. Każdy wpis może napisać AI albo ty, a każdy da się włączyć i wyłączyć. Funkcja jest przeznaczona wyłącznie dla czatów Roleplay.
+W trybie Roleplay sekcja **Podsumowania** ściska starsze wiadomości w krótkie streszczenia, nazywane wpisami podsumowania. Każdy wpis może napisać AI albo ty, a każdy da się włączyć i wyłączyć.
 
-Otwórz **Ustawienia czatu** i rozwiń sekcję **Chat Summary** pod **Lorebooks**. Na komputerze możesz wydzielić ją do osobnego okna. Zobacz [Panel **Ustawienia czatu** – przegląd](../chats/chat-settings.md#popping-a-section-out-into-its-own-window).
+Otwórz **Ustawienia czatu** i rozwiń sekcję **Podsumowania** pod **Księgi wiedzy**. Na komputerze możesz wydzielić ją do osobnego okna. Zobacz [Panel **Ustawienia czatu** – przegląd](../chats/chat-settings.md#popping-a-section-out-into-its-own-window).
 
 ### Tworzenie wpisu podsumowania
 
@@ -128,7 +128,7 @@ Panel **Automatic Summaries** (automatyczne podsumowania) dba o aktualność pod
 ### Prompt podsumowania, dostawca i rozmiar wyniku
 
 - **Summary Prompt** (prompt podsumowania): kliknij **Edit**, żeby zmienić instrukcje, których używa AI. Kliknij **Templates** (szablony), żeby zarządzać zapisanymi promptami przyciskami **New template** (nowy szablon), **Duplicate** (duplikuj), **Edit** i **Delete**. Szablony są globalne: wybranie jednego w czacie Roleplay zmienia prompt we wszystkich czatach Roleplay.
-- **Summary Provider** (dostawca podsumowań): konto, które pisze podsumowania. W pierwszej kolejności używa domyślnego konta agentów, a w drugiej własnego konta czatu.
+- **Summary Provider** (dostawca podsumowań): połączenie, które pisze podsumowania. W pierwszej kolejności używa domyślnego połączenia agentów, a w drugiej własnego połączenia czatu.
 - **Maximum output size** (maksymalny rozmiar wyniku): jak długie może być podsumowanie. Domyślnie jest to 4096 tokenów, a zakres wynosi od 1 do 32768.
 
 ### Opcje wyświetlania
@@ -137,7 +137,7 @@ Panel **Automatic Summaries** (automatyczne podsumowania) dba o aktualność pod
 - **Recent message tail** (końcówka najnowszych wiadomości): określa, ile najnowszych wiadomości pozostaje widocznych nawet przy włączonym ukrywaniu. Domyślnie jest to 10. Działa każda liczba całkowita od 0 w górę. Wartość 0 ukrywa całą podsumowaną porcję. Wyższe wartości zwiększają rozmiar i koszt promptów.
 - **Collapse hidden messages** (zwijanie ukrytych wiadomości): zmienia wygląd ukrytych wiadomości w zapisie czatu.
 
-Końcówka ogranicza podsumowane wiadomości. Podsumowana wiadomość starsza niż końcówka od razu przestaje trafiać do promptu, jeszcze zanim ukryje ją następne podsumowanie. Starsza wiadomość, której nie obejmuje jeszcze żadne podsumowanie, nadal jest wysyłana, bo jej pominięcie oznaczałoby jej utratę. Gdy są takie wiadomości, Chat Summary pokazuje ich liczbę pod **Recent message tail**. Kliknij **Podsumuj starsze wiadomości**, żeby je podsumować.
+Końcówka ogranicza podsumowane wiadomości. Podsumowana wiadomość starsza niż końcówka od razu przestaje trafiać do promptu, jeszcze zanim ukryje ją następne podsumowanie. Starsza wiadomość, której nie obejmuje jeszcze żadne podsumowanie, nadal jest wysyłana, bo jej pominięcie oznaczałoby jej utratę. Gdy są takie wiadomości, sekcja Podsumowania pokazuje ich liczbę pod **Recent message tail**. Kliknij **Podsumuj starsze wiadomości**, żeby je podsumować.
 
 ### Usuwanie wiadomości
 
@@ -153,14 +153,14 @@ Pozostałe wiadomości ukryte przez usunięty wpis są ponownie pokazywane, tak 
 
 W scalonym czacie grupowym jedna odpowiedź przemawia w imieniu wszystkich postaci. Część wpisu napisana dla określonych postaci, na przykład `{{#if char == "Kaito"}}…{{/if}}`, jest zachowywana dla każdej postaci, której dotyczy, i oznaczana informacją, kto ją zna, na przykład "known only to Kaito". Części, które dostaje tylko **Narrator** (narrator) z Advanced Memory, pozostają pominięte. W czatach grupowych, w których postacie odpowiadają po kolei, oraz w czatach z jedną postacią każda postać czyta wpisy tak jak dotychczas, a Narrator czyta każdą część.
 
-## Automatyczne podsumowywanie (Conversation)
+## Podsumowania w trybie Conversation
 
 Czaty Conversation podsumowują każdy dzień kalendarzowy, a zakończone tygodnie łączą w podsumowanie tygodnia. Prompt zawiera potem tylko podsumowania tygodni, podsumowania dni z bieżącego tygodnia i dzisiejsze wiadomości. Działa to samodzielnie i nie da się tego wyłączyć.
 
 ### Edycja podsumowań
 
 1. Otwórz czat Conversation i kliknij **Ustawienia czatu**.
-2. Znajdź sekcję **Automatyczne podsumowywanie**.
+2. Znajdź sekcję **Podsumowania**.
 3. Kliknij **Edytuj podsumowania**.
 
 Okno pokazuje najpierw tygodnie, a potem dni, których jeszcze nie zwinięto w tydzień. Rozwiń wpis, żeby edytować jego tekst w polu **Summary** (podsumowanie) i wiersze **Key Details** (kluczowe szczegóły).
@@ -194,7 +194,7 @@ W czacie, który ma już historię, najpierw kliknij **Prepare existing history*
 | --- | --- | --- |
 | **Maximum allowed context before compression (tokens)** | 65 000 | Gdy wysyłany prompt osiągnie ten rozmiar, starszy kontekst zostaje odcięty i podsumowany do przywoływania. |
 | **Summary and recall budget (tokens)** | 6 500 | Jaka część kontekstu przypada na wspomnienia. Zalecane jest co najmniej 10% maksimum. |
-| **Helper model** | Konto agentów, potem konto czatu | Podejmuje decyzje o scenach, pisze podsumowania i dba o ciągłość. |
+| **Helper model** | Połączenie agentów, potem połączenie czatu | Podejmuje decyzje o scenach, pisze podsumowania i dba o ciągłość. |
 | **Maximum recalled scenes** (maksymalna liczba przywołanych scen) | 3 | Górna granica liczby scen przywoływanych przy jednej odpowiedzi. 0 wyłącza opcjonalne przywoływanie scen. |
 | **Moving context** (ruchomy kontekst) | Od 3 do 5 wiadomości | Liczba wiadomości w każdym przywołanym fragmencie. 0 dla obu wartości daje podsumowania bez fragmentów. |
 | **Standalone scene check interval (messages)** (odstęp sprawdzania scen) | 5 | Ile nowych wiadomości mija między sprawdzeniami scen. |
@@ -204,7 +204,7 @@ W czacie, który ma już historię, najpierw kliknij **Prepare existing history*
 
 Domyślny budżet to 10% domyślnego maksimum. Późniejsza zmiana maksimum go nie zmienia. Limit obejmuje cały szacowany wysyłany prompt: instrukcje, wiadomości, przywołany kontekst, narzędzia i załączniki. Tokeny odpowiedzi i zapas bezpieczeństwa są liczone osobno. To szacunek, a nie dokładny pomiar tokenizera ani limit rozliczeniowy.
 
-Wszystkie wywołania podsumowań pamięci używają **Chat Summary → Maximum output size**, z co najmniej 8 196 tokenami wyjściowymi, żeby zostawić miejsce na rozumowanie.
+Wszystkie wywołania podsumowań pamięci używają **Podsumowania → Maksymalny rozmiar wyniku** (Roleplay), z co najmniej 8 196 tokenami wyjściowymi, żeby zostawić miejsce na rozumowanie.
 
 ### Przygotowanie dotychczasowej historii
 
@@ -255,13 +255,13 @@ Advanced Memory ponownie wyszukuje zmiany scen w tych wiadomościach i podsumowu
 Model decyzyjny to mały model, który odpowiada na pytania typu tak lub nie. Jest domyślnie wyłączony i zapisywany osobno dla każdego czatu Roleplay.
 
 1. Włącz **Use Decision model** w Advanced Memory.
-2. Wybierz model w **Memory Decision connection** (połączenie decyzyjne dla pamięci). W grupie **Built-in model** (model wbudowany) lista zawiera te same modele co globalny **Decision model** (model decyzyjny). Model, który nie może jeszcze odpowiadać, jest wyszarzony wraz z przyczyną, a zatrzymany uruchamia się, gdy dostanie pytanie. W grupie **Connections** lista zawiera twoje zapisane konta decyzyjne. Zobacz [Modele decyzyjne](../connections/decision-models.md).
+2. Wybierz model w **Memory Decision connection** (połączenie decyzyjne dla pamięci). W grupie **Built-in model** (model wbudowany) lista zawiera te same modele co globalny **Decision model** (model decyzyjny). Model, który nie może jeszcze odpowiadać, jest wyszarzony wraz z przyczyną, a zatrzymany uruchamia się, gdy dostanie pytanie. W grupie **Connections** lista zawiera twoje zapisane połączenia decyzyjne. Zobacz [Modele decyzyjne](../connections/decision-models.md).
 
 Ten wybór jest niezależny od globalnego domyślnego modelu decyzyjnego.
 
 Model wykrywa granice scen podczas przygotowania historii i sprawdzania trwających scen. Przed nową odpowiedzią wybiera wspomnienia w dwóch przebiegach. Szczegóły opisuje sekcja [Jak działa przywoływanie decyzyjne](#how-decision-recall-works).
 
-Konta u zewnętrznych dostawców otrzymują niedawny tekst rozmowy oraz wstępnie wybrane podsumowania lub wiadomości do oceny i mogą naliczać opłaty za kilka żądań przy jednej odpowiedzi. Przywoływanie filtruje dostęp postaci przed wysłaniem kandydatów.
+Połączenia u zewnętrznych dostawców otrzymują niedawny tekst rozmowy oraz wstępnie wybrane podsumowania lub wiadomości do oceny i mogą naliczać opłaty za kilka żądań przy jednej odpowiedzi. Przywoływanie filtruje dostęp postaci przed wysłaniem kandydatów.
 
 ### Decydowanie, kto widzi nowe wiadomości
 
@@ -336,7 +336,7 @@ Czaty w trybie Game Mode włączają Advanced Memory Recall tak samo: ustaw **Pa
 | Nic nie wydaje się powiązane | Przywoływanie dodaje tylko blisko powiązane wspomnienia. To normalne, że nic nie dodaje. |
 | Memory Recall nic nie dodaje, gdy czat jest krótki | To oczekiwane zachowanie. Przywoływanie dodaje tylko wiadomości, które nie mieszczą się już w oknie kontekstu. Zobacz [Co dodaje Memory Recall](#what-memory-recall-adds). |
 | Przywoływanie pogorszyło się po zmianie modelu embeddingów | Użyj ikony przebudowy w oknie **Memories for This Chat**. |
-| Podsumowania nie powstają | Czat potrzebuje działającego konta tekstowego. Chat Summary używa **Summary Provider**. Jeśli żadne nie działa, generowanie zostaje pominięte. |
+| Podsumowania nie powstają | Czat potrzebuje działającego połączenia tekstowego. **Podsumowania** w trybie Roleplay używają **Summary Provider**. Jeśli żadne nie działa, generowanie zostaje pominięte. |
 | Podsumowania AI nigdy się nie pojawiają | **Przeglądaj wyniki agentów** może czekać na twoje zatwierdzenie. |
 | Podsumowanie utknęło | Nieudane podsumowania są ponawiane po chwili. Uruchom **Podsumuj starsze wiadomości** (Roleplay) albo **Backfill** (Conversation). |
 | Scena jest oznaczona **Check who was there** | Naciśnij **Fix** albo otwórz ją w **Access memories for this chat** i użyj **Edit character access** (edytuj dostęp postaci). |
@@ -364,7 +364,7 @@ Szczegóły, których większość czytelników nie potrzebuje. Powyższe ustawi
 - Główne generowanie od razu odczytuje zapisaną pamięć. Nigdy nie czeka na zadanie ciągłości.
 - Po głównej odpowiedzi Advanced Memory dodaje **Chat Summaries** dla wiadomości archiwalnych, których nie obejmuje jeszcze żadne podsumowanie. W czacie grupowym, w którym postacie odpowiadają po kolei, wszyscy, którzy czytali scenę, współdzielą jedno jej podsumowanie.
 - Gdy aktywne podsumowania czytane przez jedną postać przekroczą 70% budżetu, zadanie **Updating continuity** (aktualizowanie ciągłości) po odpowiedzi łączy je w jedno podsumowanie o mniej więcej połowie ich rozmiaru, używając modelu pomocniczego. Odpowiedź nigdy na to nie czeka. Podsumowanie, które nadal obejmuje bieżące wiadomości, czeka, aż te wiadomości opuszczą bieżące okno. Jeśli połączone podsumowanie nadal przekracza część przeznaczoną dla tej postaci, następna aktualizacja znów skraca je o połowę.
-- Każde żądanie zawiera tylko twój **Combine prompt** (prompt łączenia), jedną linię z prośbą o tekst mniej więcej o połowę krótszy oraz tekst podsumowania. Gdy tekst zawiera makra, takie jak `{{user}}`, ta linia prosi też o zachowanie ich w niezmienionej postaci. Tekst za długi na jedno żądanie jest wysyłany w częściach, a każda część jest skracana o połowę. Odpowiedź modelu pomocniczego może mieć długość tekstu plus 1 024 tokeny, najwyżej jednak 8 196 tokenów albo **Chat Summary → Maximum output size**, jeśli ta wartość jest większa.
+- Każde żądanie zawiera tylko twój **Combine prompt** (prompt łączenia), jedną linię z prośbą o tekst mniej więcej o połowę krótszy oraz tekst podsumowania. Gdy tekst zawiera makra, takie jak `{{user}}`, ta linia prosi też o zachowanie ich w niezmienionej postaci. Tekst za długi na jedno żądanie jest wysyłany w częściach, a każda część jest skracana o połowę. Odpowiedź modelu pomocniczego może mieć długość tekstu plus 1 024 tokeny, najwyżej jednak 8 196 tokenów albo **Podsumowania → Maksymalny rozmiar wyniku** (Roleplay), jeśli ta wartość jest większa.
 - Podsumowania czytane przez różne postacie są łączone w jedno, także te napisane przez ciebie. Prywatne części pozostają w swoich sekcjach `{{#if char == "Name"}}…{{/if}}`, dokładnie dla tych postaci, które je znały. Tekst czytany przez każdą grupę postaci jest skracany w osobnym żądaniu, bez swojego warunku, i wraca do wnętrza tego samego warunku. Kolejność grup odpowiada kolejności, w jakiej każda z nich pojawia się po raz pierwszy. Część krótsza niż 64 tokeny pozostaje bez zmian i nie trafia do żadnego żądania. Podsumowania używające innych makr pozostają bez zmian. Jeśli same wypełniają część przeznaczoną dla danej postaci, skróć je ręcznie albo zwiększ budżet. Zastąpione wpisy stają się nieaktywne, więc możesz je ponownie włączyć.
 - Jeśli odpowiedź modelu pomocniczego dla części lub grupy czytelników jest ucięta, pusta, nie krótsza albo dodaje makro, ta część zachowuje tekst, a skrócone części są zapisywane. Jeśli nic nie skrócono lub zmieniłoby się, kto może czytać część, podsumowania pozostają bez zmian i aktualizacja się kończy. Nie są wysyłane ponownie do zmiany któregoś z nich, modelu pomocniczego lub **Prompt łączenia**. **Wznów przetwarzanie** ponawia aktualizację zatrzymaną błędem.
 - Prompt postaci pokazuje zakres wiadomości i daty podsumowania tylko na podstawie wiadomości, które ta postać widzi. Narrator, gdy odpowiada w pojedynkę, czyta każdą część jeden raz.
@@ -403,7 +403,7 @@ Otwórz je, żeby przeszukiwać ponumerowane podsumowania scen, sprawdzać ich r
 - Gdy jedno żądanie się nie powiedzie, przekroczy limit czasu albo jest zbyt duże, tylko te wspomnienia przechodzą na zwykłe przywoływanie, za scenami wybranymi przez model, a raport to odnotowuje. Brak połączenia albo przebieg bez żadnej odpowiedzi oznacza pełny powrót do rankingu wstępnej listy i dopasowania tekstu. Niedostępne decyzje o scenach przechodzą na standardowe sprawdzanie scen.
 - W tym trybie również powstają embeddingi. Nowa podsumowana scena dostaje je od razu. Starsze sceny i te z embeddingami z innego modelu dostają je po odpowiedziach, po kilka naraz. **Reindex** tworzy wszystkie od razu.
 - **Peek Prompt → Decision diagnostics → Advanced Memory activity** (Peek Prompt, diagnostyka decyzji, aktywność Advanced Memory) pokazuje zapisane wyniki ostatniego przywołania i sprawdzenia sceny: model, czas, oceny, wybrane wspomnienia lub początki scen, stan mechanizmu zastępczego i powód, dla którego scena nie ma fragmentu. Mieści do 128 wyników. To wcześniejsza aktywność, a nie przewidywania. Otwarcie panelu nie powtarza decyzji. Zgodne swipe'y wykorzystują zapisany wybór. Kontynuacja wybiera swoje wspomnienia od nowa.
-- Konta decyzyjne u zewnętrznych dostawców dostają ograniczone partie mieszczące się w ich budżecie kontekstu. Zarządzane modele Open-Jev korzystają ze zmierzonego czasu na pytanie, a konto decyzyjne odpowiada na pytania z jednego żądania razem, więc każde żądanie liczy się raz.
+- Połączenia decyzyjne u zewnętrznych dostawców dostają ograniczone partie mieszczące się w ich budżecie kontekstu. Zarządzane modele Open-Jev korzystają ze zmierzonego czasu na pytanie, a połączenie decyzyjne odpowiada na pytania z jednego żądania razem, więc każde żądanie liczy się raz.
 
 ### Rozmieszczenie w presecie
 

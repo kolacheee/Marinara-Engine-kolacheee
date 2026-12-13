@@ -95,6 +95,10 @@ Jeder Musiktitel muss in einem dreistufigen Pfad `state/genre/intensity` liegen,
 
 Für Ambient-, Soundeffekt-, Sprite- und Hintergrund-Ordner gilt keine solche Regel. Ihre Unterordner darfst du frei benennen.
 
+### Die Familie eines Settings
+
+Das Setting eines Spiels gehört zu einer Familie: `fantasy`, `scifi`, `modern`, `wuxia`, `jazz_age` oder `wasteland`. Die Familie stammt aus dem Setting-Kit, mit dem das Spiel erstellt wurde. Ein Spiel ohne Kit übernimmt die Familie, die sein **Genre** oder **Setting** nennt, etwa „High Fantasy“ oder „Cyberpunk-Stadt“. Ein nach einer Familie benannter Ordner und die mitgelieferten Hintergründe, die zu einer Familie gehören (die Stadtsilhouette ist `modern`), werden nur von Spielen dieser Familie verwendet. Ein Fantasy-Spiel zeigt also nie eine moderne Skyline. Alles andere wird gemeinsam genutzt. Ein Genre, das zwei Familien nennt, etwa „Urban Fantasy“, oder keine, nutzt alle Ordner.
+
 ## Assets organisieren
 
 Am Computer führt ein Rechtsklick auf eine Datei oder einen Ordner zu den Aktionen, alternativ das Menü „...“.
@@ -146,28 +150,28 @@ Die Einstellung ist anfangs aus. Wenn du sie einschaltest, vektorisiert Marinara
 
 Marinara vergleicht eine Anfrage mit der Kategorie, den Ordnernamen, dem Dateinamen und den Ordnernotizen jeder Ressource sowie bei generierten Sounds mit ihrer Beschreibung. Mit einem Embedding-Modell, das Bilder lesen kann, etwa dem integrierten Nemotron-3.5-Embed-1B, wird ein Hintergrund auch anhand seines Bildinhalts verglichen. Ein ungenauer Dateiname fällt dadurch weniger ins Gewicht. Eine Datei muss inhaltlich ähnlich genug sein, um ausgewählt zu werden. Trifft das auf keine zu, entscheidet der Wortabgleich, wie bei ausgeschalteter Einstellung.
 
-Wenn es nicht klappt: Teste dein Embedding-Modell mit **Embedding testen** in seinem Konto. **Keine (eingebautes lokales Modell)** läuft weder in Lite-Versionen noch auf Android. Wähle dort ein Embedding-Modell, sonst werden nur Wörter abgeglichen.
+Wenn es nicht klappt: Teste dein Embedding-Modell mit **Embedding testen** in seiner Verbindung. **Keine (eingebautes lokales Modell)** läuft weder in Lite-Versionen noch auf Android. Wähle dort ein Embedding-Modell, sonst werden nur Wörter abgeglichen.
 
 ## Generierte Soundeffekte und Musik
 
-Der Game Mode kann Soundeffekte und Musik über ein Konto vom Typ **Music & Sound Effects** (Musik und Soundeffekte) generieren. Wähle ElevenLabs, SunoAPI oder einen eigenen kompatiblen Server. Jeder neue Sound oder Titel nutzt dieses Dienstkonto. Mitgeliefertes Audio bleibt ohne Generierung verfügbar.
+Der Game Mode kann Soundeffekte und Musik über eine Verbindung vom Typ **Music & Sound Effects** (Musik und Soundeffekte) generieren. Wähle ElevenLabs, SunoAPI oder einen eigenen kompatiblen Server. Jeder neue Sound oder Titel nutzt dieses Dienstkonto. Mitgeliefertes Audio bleibt ohne Generierung verfügbar.
 
-**Bevor du anfängst:** Du brauchst ein Konto für **Musik & Soundeffekte**. Klick unter **Bibliothek → Verbindungen → Neue Verbindung** auf **Musik** und dann auf deinen Dienst. Siehe [Ein Konto für Musik & Soundeffekte hinzufügen](../connections/connecting-to-a-provider.md#adding-a-music--sound-effects-account). Ohne ein solches Konto hat die Karte **Spiel-Audio** im Einrichtungsassistenten eine Schaltfläche **Neue Verbindung**, die dasselbe Fenster öffnet.
+**Bevor du anfängst:** Du brauchst eine Verbindung für **Musik & Soundeffekte**. Klick unter **Bibliothek → Verbindungen → Neue Verbindung** auf **Musik** und dann auf deinen Dienst. Siehe [Eine Verbindung für Musik & Soundeffekte hinzufügen](../connections/connecting-to-a-provider.md#adding-a-music--sound-effects-connection). Ohne eine solche Verbindung hat die Karte **Spiel-Audio** im Einrichtungsassistenten eine Schaltfläche **Neue Verbindung**, die dasselbe Fenster öffnet.
 
-So änderst du das Konto später:
+So änderst du die Verbindung später:
 
-1. Öffne in **Connections** das Modell des Kontos mit **Edit model** (Modell bearbeiten).
+1. Öffne in **Connections** das Modell der Verbindung mit **Edit model** (Modell bearbeiten).
 2. Wähle den Dienst, trag seinen Key ein und wähle die Modelle für Musik und Soundeffekte. SunoAPI-Musik braucht außerdem eine öffentliche HTTPS-Callback-URL. Ein eigener Server braucht seine Endpunktpfade.
 3. Schalte **Sound-effect generation** (Soundeffektgenerierung), **Music generation** (Musikgenerierung) oder beides ein.
-4. Speichere das Konto. Siehe [Anbietereinrichtung und Grenzen](../connections/providers-reference.md#music--sound-effects).
+4. Speichere die Verbindung. Siehe [Anbietereinrichtung und Grenzen](../connections/providers-reference.md#music--sound-effects).
 
 Schalte die Funktion dann beim Anlegen eines Spiels ein:
 
 1. Klick auf der Einrichtungsseite **Neues Spiel** auf **Weitere Optionen** und such unter **Funktionen** nach **Spiel-Audio**.
-2. Wähle in der Kontoauswahl dein Konto aus, oder behalte **Use the default Music & Sound Effects account** (Standardkonto für Musik und Soundeffekte verwenden).
+2. Wähle in der Verbindungsauswahl deine Verbindung aus, oder behalte **Standardverbindung für Musik & Soundeffekte verwenden**.
 3. Lass **Sound effects** (Soundeffekte) und **Music** (Musik) eingeschaltet, oder schalte aus, was du nicht möchtest.
 
-Jeder Schalter setzt voraus, dass die passende Funktion im gewählten Konto eingeschaltet ist. Ein Audio-Konto nur für Sprachausgabe wird nicht zur Generierung verwendet.
+Jeder Schalter setzt voraus, dass die passende Funktion in der gewählten Verbindung eingeschaltet ist. Eine Audio-Verbindung nur für Sprachausgabe wird nicht zur Generierung verwendet.
 
 Während des Spiels:
 

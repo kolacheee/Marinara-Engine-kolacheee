@@ -15,12 +15,11 @@ Der Abgleich über Schlüsselwörter funktioniert mit jedem Modell und braucht k
 ## Ein Lorebook anlegen und einen Eintrag hinzufügen
 
 1. Öffne **Bibliothek**, dann **Lorebooks**. Am Computer ist die Bibliothek die Seitenleiste rechts; auf einem Handy oder Tablet im Hochformat ist sie eine ganze Seite, die du über **Bibliothek** oben rechts öffnest.
-2. Klick oben auf **Neues Lorebook**. Das Fenster **Lorebook erstellen** öffnet sich.
+2. Klick oben auf **Neues Lorebook**. Ein neues, noch nicht gespeichertes Lorebook öffnet sich als Seite.
 3. Gib im Feld **Name** einen Namen ein. Dieses Feld ist Pflicht.
 4. Ergänze bei Bedarf eine **Description** (Beschreibung).
 5. Wähle eine **Category** (Kategorie). Der Standard ist **Other**. Willst du dieses Lorebook mit einem Charakter verknüpfen, wähle **Character**, denn die Auswahl beim Charakter listet nur diese Kategorie.
-6. Klick auf **Lorebook erstellen**. Das neue Lorebook erscheint in der Liste.
-7. Klick auf die Zeile des Lorebooks. Das Lorebook öffnet sich als Seite mit seinen Einträgen links. Es gibt keine Tabs: Unter **Lorebook-Einstellungen** oben findest du die Einstellungen für das ganze Lorebook.
+6. Klick oben auf **Speichern**. Vorher wird nichts gespeichert. Das Lorebook wird gespeichert und öffnet sich als Seite mit seinen Einträgen links. Es gibt keine Tabs: Unter **Lorebook-Einstellungen** oben findest du die Einstellungen für das ganze Lorebook.
 8. Klick über der Eintragsliste auf **Neuer Eintrag**. Der neue Eintrag namens **Neuer Eintrag** öffnet sich im Eintragseditor. Am Computer füllt er die rechte Seite; auf einem Handy oder Tablet im Hochformat öffnet er sich als ganze Seite.
 9. Gib unter **Name** einen Namen ein, etwa `Eldoria`.
 10. Gib in **Primäre Schlüssel** `Eldoria` ein und drück <kbd>Enter</kbd>.
@@ -97,6 +96,7 @@ In einem sehr breiten Fenster (etwa ab 2.560 Pixeln) zeigt ein Seitenpanel neben
 - **⋯** am Ende einer Zeile (oder ein Rechtsklick auf die Zeile) bietet **Duplicate** (Duplizieren), **Move to folder** (in Ordner verschieben), **Export** (Exportieren), **Select** (Auswählen) und **Delete** (Löschen). Auf einem Touchscreen hältst du die Zeile gedrückt. **Duplicate** kopiert das Lorebook mit allen Einträgen und öffnet die Kopie.
 - Zieh eine Zeile über oder unter eine andere, um deine eigene Reihenfolge festzulegen. Das Sortiermenü wechselt zu **My order**.
 - **New folder** (neuer Ordner; das Ordnersymbol neben dem Titel) fügt einen Bibliotheksordner hinzu. Zieh ein Lorebook darauf oder nutze **Move to folder**. Diese Ordner sind von den Eintragsordnern innerhalb eines Lorebooks getrennt. Klick auf einen Ordner, um ihn ein- oder auszuklappen, und nutze sein **⋯**, um ihn umzubenennen oder zu löschen. Beim Löschen eines Ordners bleiben seine Lorebooks erhalten.
+- **Löschen** verschiebt das Lorebook nach **Kürzlich gelöscht**; die Bestätigungsmeldung bietet **Rückgängig** an. Stellst du es dort innerhalb von 30 Tagen wieder her, kommen seine Einträge und Verknüpfungen mit Charakteren und Chats zurück. Siehe [Kürzlich gelöscht](../chats/managing-chats.md#recently-deleted).
 - **Select** (das Häkchensymbol neben dem Titel) versieht jede Zeile mit einem Kontrollkästchen. Wähl Lorebooks aus und nutze dann die Leiste unten: **Move to folder**, **On or off** (an oder aus), **Export** (ein `marinara-lorebooks.zip`) oder **Delete**.
 
 ## Im klassischen Layout: das Lorebooks-Panel
@@ -106,7 +106,7 @@ Das klassische Panel zeigt dieselben Ordner und dieselbe Reihenfolge als Liste. 
 Darunter sitzen drei Symbol-Schaltflächen. Zeig mit der Maus darauf, um ihren Namen einzublenden.
 
 - **New** öffnet das Fenster **Create Lorebook**.
-- **Importieren** öffnet die Dateiauswahl und die Leiste **Lorebook importieren** oben auf der Seite. Siehe [Lorebooks importieren und exportieren](import-export.md).
+- **Importieren** öffnet die Leiste **Lorebook importieren** oben auf der Seite mit den Importoptionen und einer Schaltfläche **Durchsuchen…**. Siehe [Lorebooks importieren und exportieren](import-export.md).
 - **Select** (Auswählen) schaltet die Mehrfachauswahl ein, damit du mehrere Lorebooks auf einmal exportieren oder löschen kannst.
 
 Unter den Schaltflächen:

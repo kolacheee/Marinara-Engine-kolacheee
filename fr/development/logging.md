@@ -53,6 +53,16 @@ const db = await startup.phase("storage.open", () => getDB());
 
 Les phases n'ajoutent pas `stage` au contexte de log. Les services lancés pendant une phase gardent des minuteurs, qui porteraient sinon cette étape pendant toute la vie du processus.
 
+## Durée des opérations de stockage
+
+`db/file-backed-store.ts` écrit une ligne chaque fois qu'il charge les fichiers d'un chat en mémoire et chaque fois qu'il enregistre un fragment (`logStorageStep`) :
+
+- `event: "storage.load"` contient l'identifiant du chat sous `key`, `elapsedMs`, `rows` (y compris les lignes mal classées lues dans les fichiers d'autres chats) et `bytes` (la taille sur disque des fichiers de fragments du chat connus du stockage ; un fichier dont la taille ne peut pas être lue compte pour 0). Le chargement lit et analyse de façon synchrone : toutes les autres requêtes attendent donc qu'il se termine. À partir de 500 ms, la ligne est écrite au niveau warn, visible avec le réglage par défaut `LOG_LEVEL=warn`.
+- `event: "storage.save"` contient `table/key`, `elapsedMs` et `chars` (la longueur du JSON sérialisé). Avec `STORAGE_SKIP_UNCHANGED_WRITES` activé, un fragment dont le contenu n'a pas changé n'est pas réécrit, et sa ligne apparaît quand même. L'enregistrement rend la main entre les tranches tant que `STORAGE_YIELDING_SERIALIZE` est activé, ce qui est le cas par défaut : un long enregistrement correspond donc surtout à du temps écoulé. La sérialisation d'une très grosse ligne et l'assemblage du texte final bloquent encore les autres requêtes, environ 100 ms pour un chat de 16 000 messages. À partir de 500 ms, la ligne est écrite au niveau info.
+- En dessous de 500 ms, les deux lignes sont au niveau debug. Au-dessus, chaque clé écrit au plus une ligne par minute (`takeRateLimitedSlot`), comptée uniquement quand le niveau affiche la ligne.
+
+Un utilisateur qui signale des lenteurs avec de longs chats peut envoyer les lignes warn `storage.load` telles quelles. Pour les enregistrements, demande `LOG_LEVEL=info`.
+
 ## Une ligne par échec
 
 Un échec doit produire exactement une ligne, écrite par le code qui décide de la suite.

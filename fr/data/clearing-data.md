@@ -35,7 +35,7 @@ Chaque catégorie supprime seulement ce que sa ligne indique, sauf pour le dossi
 | **Personas** | Tous les personas et groupes, avec leurs avatars. |
 | **Lorebooks** | Tous les lorebooks, entrées et dossiers. |
 | **Presets** | Tous les presets de prompt et dossiers de presets, sauf **Marinara's Universal Preset**, qui retrouve sa version intégrée. |
-| **Connections** | Tous les comptes enregistrés, et les choix de modèles et de voix liés à eux. |
+| **Connections** | Toutes les connexions enregistrées, et les choix de modèles et de voix qui leur sont liés. |
 | **Automation & Addons** | Tous les réglages d'agents, outils personnalisés, scripts regex et leurs dossiers, et thèmes synchronisés. Pas les Personal Extensions ni les External Extensions. |
 | **Media & Assets** | Arrière-plans, avatars, sprites, galerie, vidéos de scène, polices et fichiers de sources de connaissances. |
 
@@ -51,7 +51,7 @@ Plus de détails :
 
 Certaines catégories touchent des fichiers hors de leur nom. **Chats & Messages** supprime tout le dossier `gallery`, y compris les images de personnages et de galerie de personas, même si tu n'as pas coché **Characters** ou **Personas**.
 
-L'effacement ne touche pas tes autres réglages, le dossier `backups/` ni le fichier `.encryption-key`. Il laisse aussi les Personal Extensions, les ressources du Game Mode, les emojis et stickers personnalisés, ton son de notification, les images de lorebooks, de presets, d'agents et de comptes, et les fichiers de mémoire à long terme. Voir [Où Marinara enregistre tes données](where-data-is-stored.md).
+L'effacement ne touche pas tes autres réglages, le dossier `backups/` ni le fichier `.encryption-key`. Il laisse aussi les Personal Extensions, les ressources du Game Mode, les emojis et stickers personnalisés, ton son de notification, les images de lorebooks, de presets, d'agents et de connexions, et les fichiers de mémoire à long terme. Voir [Où Marinara enregistre tes données](where-data-is-stored.md).
 
 ## Professor Mari reste
 

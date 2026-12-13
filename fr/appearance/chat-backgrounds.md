@@ -55,6 +55,23 @@ Chaque fichier doit être au format JPG, PNG, GIF, WebP ou AVIF et peser au plus
 
 Clique sur l'étoile d'une image pour l'ajouter à tes favoris. Cela ne change pas l'arrière-plan par défaut.
 
+### Retrouver les images d'après ce qu'elles montrent
+
+Quand ton modèle **Embeddings** lit les images, comme le modèle intégré Nemotron-3.5-Embed-1B (voir [Modèle d'embedding intégré](../connections/providers-reference.md#built-in-embedding-model)), **Bibliothèque → Ressources → Arrière-plans** retrouve les images d'après ce qu'elles montrent, et pas seulement leur nom et leurs tags.
+
+- Saisis quelques mots, comme `rainy rooftop`. Après les images dont le nom ou les tags correspondent, une ligne **Images qui ressemblent à "rainy rooftop"** liste celles qui montrent cela, même si elles s'appellent `IMG_2041.png`. Tes filtres de source, de dossier, de tags et de favoris s'appliquent toujours.
+- Pour retrouver les copies d'une image et celles qui lui ressemblent, ouvre son menu **⋯** et choisis **Trouver des images similaires**. L'image vient en premier, suivie de celles qui lui ressemblent le plus. Une image probablement identique porte la mention **Même image ?**. Clique sur **Arrière-plans** en haut pour revenir en arrière.
+
+Marinara lit chaque image une fois, en arrière-plan, dès que tu ouvres la page. Cela prend environ 10 à 15 secondes par image sur un processeur : une grande bibliothèque demande donc du temps la première fois. Avec un modèle Embeddings qui ne lit pas les images, rien de tout cela ne s'affiche.
+
+La ligne **Rechercher par image** sous la barre d'outils indique combien d'images sont lues et te laisse choisir quand les lire :
+
+- **Lire automatiquement les nouvelles images** (par défaut) lit chaque image pas encore lue dès qu'une fonctionnalité en a besoin. **Lire les images uniquement à ma demande** ne lit rien de sa propre initiative.
+- **Tout lire maintenant** lit toutes les images pas encore lues. Pour en lire une partie, ouvre le menu **⋯** d'un dossier et choisis **Lire les images de ce dossier**, ou celui d'une image et choisis **Lire cette image maintenant**.
+- **Pause** arrête la lecture après l'image en cours. Aucune autre image n'est lue avant que tu choisisses **Tout lire maintenant** ou lances la lecture d'un dossier ou d'une image.
+
+Pendant la lecture des images, la barre supérieure affiche **Au travail**. Clique dessus pour voir ce qui s'exécute et avec quel modèle. La même liste affiche les autres tâches qu'Engine effectue de lui-même ; voir [Trouver ton chemin](../home/welcome.md#finding-your-way-around). Elle disparaît quand plus rien ne s'exécute.
+
 ### Ranger les arrière-plans dans des dossiers
 
 Les dossiers organisent la bibliothèque sans déplacer ni masquer les fichiers image.
@@ -90,7 +107,7 @@ Ajoute aux images des tags qui nomment les lieux représentés, comme `guest bed
 
 ### Télécharger un arrière-plan
 
-Clique sur l'icône de téléchargement (**Download background**, télécharger l'arrière-plan) sur n'importe quelle image, y compris les images intégrées. Sur iPhone ou iPad, la feuille de partage s'ouvre. Si elle ne s'ouvre pas, touche **Save file** (enregistrer le fichier) dans le message qui s'affiche.
+Clique sur l'icône de téléchargement (**Download background**, télécharger l'arrière-plan) sur n'importe quelle image, y compris les images intégrées. Dans **Bibliothèque → Ressources**, c'est **Exporter** dans le menu **⋯** de l'image. Sur iPhone ou iPad, la feuille de partage s'ouvre. Si elle ne s'ouvre pas, touche **Save file** (enregistrer le fichier) dans le message qui s'affiche.
 
 ### Supprimer un arrière-plan
 

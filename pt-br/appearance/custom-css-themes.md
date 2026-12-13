@@ -213,6 +213,31 @@ O editor de temas tem uma seção retrátil chamada **CSS Variable Reference**. 
 
 Um tema pode definir qualquer variável de CSS que Marinara usa, não só estas. Alguns efeitos têm variáveis próprias. Por exemplo, `--marinara-theme-accent-pulse: enabled` pede a animação de pulso do destaque.
 
+## Qual variável colore cada superfície
+
+Algumas variáveis colorem mais do que o nome na tabela sugere, e Configurações substitui duas delas por outra. Se uma mudança parece não fazer nada, procure a superfície aqui.
+
+| Superfície | Colorida por |
+| --- | --- |
+| A barra lateral e um painel aberto ao lado dela ou flutuando em uma janela própria (Configurações, Chats, Personagens, Personas, Lorebooks, Presets, Conexões, Agentes) | `--sidebar` |
+| Páginas de editores (personagens, personas, presets, lorebooks, conexões e agentes) | `--sidebar` no modo escuro com o tema visual Padrão; nos demais casos, `--background` |
+| Cartões, caixas dentro dos editores e painéis e botões dos controles do chat | `--card` |
+| Menus suspensos | `--popover` |
+| Configurações do chat e as outras janelas do chat | `--mari-window-bg`. Quando não definida, usa a cor própria do estilo de widgets do chat (os estilos Mari e Dottore definem uma) e, depois, `--card`. Com esses estilos, só `--card` não muda a cor das janelas; defina `--mari-window-bg` (veja [Estilizar janelas e painéis do chat](#styling-chat-windows-and-drawers)) |
+| A página atrás de tudo | `--background` |
+
+**Dentro de Configurações**, `--background` e `--secondary` recebem `--sidebar`, então mudar `--background` não faz nada ali. Os cartões das seções de Configurações são desenhados com 55% dessa cor, então a transparência de `--sidebar` é aplicada duas vezes: com opacidade de 0,65, os cartões ficam com cerca de 0,36.
+
+**Para um tema translúcido ("vidro")**, mantenha `--background` opaco e torne translúcidas as superfícies acima dele. Um painel que flutua sobre outro conteúdo precisa de mais opacidade para continuar legível do que um painel ao lado dele. Quando os painéis estiverem difíceis de ler, aumente primeiro a opacidade de `--sidebar`, depois de `--card` e, por fim, das cores `--mari-window-*`:
+
+```css
+:root {
+  --background: #0b1220;
+  --sidebar: rgb(16 28 46 / 0.88);
+  --card: rgb(24 40 64 / 0.8);
+}
+```
+
 ## Estilizar janelas e gavetas do chat
 
 No computador, o painel **Configurações do chat** abre como uma janela móvel. Suas seções recolhíveis são chamadas de **drawers** (gavetas). Uma gaveta pode sair para uma janela própria e depois se minimizar em um pequeno botão móvel, chamado **bubble** (bolha).
@@ -308,6 +333,33 @@ Defina uma variável em `:root` para mudar todas as janelas, ou em um seletor pa
 }
 ```
 
+## Estilizar painéis flutuantes
+
+No computador, Configurações, Chats, Personagens, Personas, Lorebooks, Presets, Conexões e Agentes podem flutuar em janelas próprias (veja [Deixar um painel flutuando ao lado do seu trabalho](../settings/settings-overview.md#float-a-panel-beside-your-work-computer)). Essas janelas não são janelas do chat, então as classes acima não as afetam. Um tema pode usar estas:
+
+| Parte | Classe ou atributo |
+| --- | --- |
+| A camada que contém um painel flutuante | `.mari-snap-float` |
+| A janela do painel | `.mari-snap-float__panel` |
+| A barra de título dela | `.mari-snap-float__header` |
+| A posição da janela | `data-snap-float` em `.mari-snap-float`: `"free"` quando colocada em qualquer lugar, `"left"` ou `"right"` quando acoplada a uma borda da tela, `"max"` quando ocupa a tela inteira |
+
+O plano de fundo da janela é `--sidebar`, então um tema que define `--sidebar` já muda a cor dela. Use as classes para bordas, cantos arredondados, sombras ou um desfoque atrás da janela. As regras do tema substituem as padrão sem `!important`:
+
+```css
+.mari-snap-float__panel {
+  backdrop-filter: blur(14px);
+}
+
+.mari-snap-float[data-snap-float="free"] > .mari-snap-float__panel {
+  box-shadow:
+    0 0 0 1px rgb(120 170 255 / 0.3),
+    0 24px 48px -12px rgb(0 0 0 / 0.5);
+}
+```
+
+Estilize apenas essas janelas. Nunca use as classes para ocultar, cobrir ou mover um controle.
+
 ## Estilizar mensagens, campos de entrada e controles do chat
 
 Os três botões **Apply preset** também permitem que um tema personalizado use o design dos widgets no restante do chat. Um tema pode substituir cada parte com as variáveis abaixo. Peça à Professor Mari um tema de chat que combine se preferir não escrever o CSS por conta própria.
@@ -348,6 +400,8 @@ Por exemplo, com **Apply preset font** e **Apply preset colors** ativados:
 
 As variáveis não definidas seguem as configurações e o preset dos widgets. O botão correspondente precisa estar ativado para essas variáveis se aplicarem pelo estilo integrado. As mensagens de Conversation mantêm sua própria forma mesmo com **Apply preset shape** ativado. Os temas personalizados também podem usar as classes diretamente; mantenha os contornos de foco, os menus e o conteúdo das mensagens fora de qualquer recorte decorativo.
 
+Os balões do Conversation têm largura máxima de `32rem` por padrão. Defina `--mari-conversation-bubble-max-width` para mudar isso, com ou sem os botões liga/desliga **Aplicar preset**, por exemplo `:root { --mari-conversation-bubble-max-width: 100%; }`. No computador, **Largura personalizada dos balões** em **Configurações → Conversation → Layout do Conversation** tem prioridade enquanto estiver ativada.
+
 No celular, o menu de três pontos se expande em botões redondos. Seu acionador é `[data-chat-tools-menu-button]`, a pilha aberta é `[data-chat-tools-menu]` e cada item da lista tem `data-chat-tools-menu-item` definido com o ID de sua janela. Os botões de ferramentas usam `.mari-window-bubble.mari-chat-tools-button` e `data-chat-tools-menu-tool` com esse mesmo ID. A pilha não tem moldura de janela; seus botões seguem as cores dos widgets e o tamanho dos botões, independentemente dos três botões liga/desliga para o restante do chat, mantendo sua forma redonda.
 
 <a id="styling-character-sheets"></a>
@@ -373,10 +427,14 @@ A ficha de um conjunto de regras tem o mesmo visual em Roleplay e Game. Estas cl
 O exemplo mostra o grau 2 de um conjunto como duas estrelas. Adicione um par de regras assim para cada grau a mudar. Use só em regras que mostram graus como pontos, nomes, algarismos romanos ou números: se mostram valores de teste, `__rank-value` contém o valor e isso o ocultaria.
 
 ```css
-.mari-ruleset-sheet[data-ruleset="local/my-rules"] .mari-ruleset-sheet__rank[data-rank="2"] .mari-ruleset-sheet__rank-value {
+.mari-ruleset-sheet[data-ruleset="local/my-rules"]
+  .mari-ruleset-sheet__rank[data-rank="2"]
+  .mari-ruleset-sheet__rank-value {
   font-size: 0;
 }
-.mari-ruleset-sheet[data-ruleset="local/my-rules"] .mari-ruleset-sheet__rank[data-rank="2"] .mari-ruleset-sheet__rank-value::after {
+.mari-ruleset-sheet[data-ruleset="local/my-rules"]
+  .mari-ruleset-sheet__rank[data-rank="2"]
+  .mari-ruleset-sheet__rank-value::after {
   content: "★★";
   font-size: 0.6875rem;
 }

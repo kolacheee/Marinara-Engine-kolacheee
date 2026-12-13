@@ -94,7 +94,7 @@ Impersonateは、次の自分のメッセージを、ペルソナの口調でモ
 | `/impersonate_draft` | 下書きを作成します。`/impd`、`/imp_draft`も使えます。 |
 | `/impersonate_post` | メッセージを投稿します。`/impp`、`/imp_post`も使えます。 |
 
-**送信**の隣の**クイック返信**メニューにも両方があります。**なりすまし**は設定に従い、もう一方の操作は逆の動作をします。欄が空でも下書きを開始でき、その場合はモデルが発言内容を選びます。
+**送信**の隣の**クイック返信**メニューにも両方があります。**なりすまし**は設定に従い、もう一方の操作は逆の動作をします。どちらも`/impersonate`と同じように欄が空でも使え、その場合はモデルが発言内容を選びます。欄にテキストがあれば、方向づけに使われます。
 
 **物語の選択肢を方向づけに使う**がオンで**結果の出力先**が**メッセージの下書き**の場合、CYOAの選択肢をクリックすると、その選択肢を指示として下書きを作成します。選択肢は送信するまで画面に残ります。
 
@@ -109,7 +109,7 @@ Impersonateは、次の自分のメッセージを、ペルソナの口調でモ
 | **Preset** | impersonateの返信にだけ使うプロンプトプリセットです。デフォルトは**Use chat default**です。[プリセット](../prompts/presets.md)を参照してください。 |
 | **Connection** | impersonateの返信に使うモデルです。より安価なモデルや速いモデルなどを選べます。デフォルトは**Use chat default**です。**Random**も選べます。[AIプロバイダーへの接続](../connections/connecting-to-a-provider.md)を参照してください。 |
 | **この返信ではエージェントをスキップ** | Impersonate中にエージェント（トラッカー、ロアブックのルーターなど）を省略します。処理を速め、世界の状態の変更を防ぎます。既定はオフです。下書きでは常に省略します。[エージェント](../agents/agents-overview.md)を参照してください。 |
-| **公開用の要約を送信** | Roleplayチャットでは、**公開用の要約**があるキャラクターは、名前と公開用の要約だけの形でimpersonateのプロンプトに入ります。そのため、こちらの返信では知り得る情報だけを使います。これは、そのカードが送るほかのすべての内容を置き換えます。対象はDescription、Personality、Backstory、Appearance、Scenario、System Prompt、会話例、RPG属性、Post-History Instructions、Depth Promptです。公開用の要約が空のキャラクターは、カード全体を保持します。impersonateのプリセットやプロンプトテンプレートに置いた`{{description}}`などのマクロは、引き続き指定された内容を送ります。**Regenerate**(再生成)は、メッセージを書いたときの設定を保持します。デフォルトはオフです。[Cardタブ](../characters/creating-and-editing-characters.md#card)を参照してください。 |
+| **公開用の要約だけを送信** | Roleplayチャットでは、**公開用の要約**があるキャラクターは、名前と公開用の要約だけの形でimpersonateのプロンプトに入ります。そのため、こちらの返信では知り得る情報だけを使います。これは、そのカードが送るほかのすべての内容を置き換えます。対象はDescription、Personality、Backstory、Appearance、Scenario、System Prompt、会話例、RPG属性、Post-History Instructions、Depth Promptです。公開用の要約が空のキャラクターは、カード全体を保持します。impersonateのプリセットやプロンプトテンプレートに置いた`{{description}}`などのマクロは、引き続き指定された内容を送ります。**Regenerate**(再生成)は、メッセージを書いたときの設定を保持します。デフォルトはオフです。[Cardタブ](../characters/creating-and-editing-characters.md#card)を参照してください。 |
 | **物語の選択肢を方向づけに使う** | CYOA(choose your own adventure、選択肢で進む形式)の選択肢をクリックしたときに、それを投稿する代わりに、impersonateの指示として使います。デフォルトではオフです。**設定 → チャットの動作 → メッセージ入力欄**で**Add CYOA choices to the message box instead of sending them**(CYOAの選択肢を送信せずメッセージ入力欄に追加する)がオンの場合、クリックしても文章がメッセージ欄に追加されるだけで、この設定は効果がありません。 |
 
 ### 1つのチャットにプロンプトを設定する

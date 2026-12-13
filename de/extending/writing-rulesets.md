@@ -9,7 +9,7 @@ Ein Regelsatz besteht aus einer JSON-Datei. Sie enthält Daten, keinen Code. Nic
 1. Kopiere die Beispieldatei, deren Würfelmechanik zu deinem System passt:
    - [`ember-roads.json`](https://github.com/Pasta-Devs/Marinara-Engine/blob/staging/docs/examples/rulesets/ember-roads.json) ist ein kleines 2d6-System mit drei Werten. Es zeigt, dass das Format weder einen d20 noch sechs Attribute voraussetzt.
    - [`gravewatch.json`](https://github.com/Pasta-Devs/Marinara-Engine/blob/staging/docs/examples/rulesets/gravewatch.json) ist ein kleiner Pool mit zehnseitigen Würfeln, drei Grundwerten und sechs Tätigkeiten.
-   - Das offizielle [Paket für 5e (SRD 5.1)](https://github.com/Pasta-Devs/Marinara-Agents/tree/staging/packages/ruleset-5e-2014) ist ein vollständiges Beispiel. Der Agent Organizer installiert dessen `ruleset.json` und `catalogs/`.
+   - Das offizielle [Paket für 5e (SRD 5.1)](https://github.com/Pasta-Devs/Marinara-Agents/tree/staging/packages/ruleset-5e-2014) ist ein vollständiges Beispiel. Die Seite **Agenten** installiert dessen `ruleset.json` und `catalogs/`.
 2. Ersetze `id` durch deine eigene ID. Sie besteht aus Kleinbuchstaben, Ziffern und einzelnen Bindestrichen, etwa `ember-roads`.
 3. Öffne deine Kopie in einem Texteditor wie Notepad oder VS Code und speichere sie mit der Endung `.json`. Ändere zuerst `name`, dann die Namen der Attribute in `sheet`, danach `rests` und den Text unter `gm`. [Bestandteile der Datei](#parts-of-the-file) führt jeden Schlüssel auf, und unter [Referenzseiten](#reference-pages) findest du die Seiten, die sie erklären.
 4. Importiere die Datei (siehe [Deinen Regelsatz ausprobieren](#try-your-ruleset)). Der Import prüft die gesamte Datei und nennt dir Zeile für Zeile die Fehler, bevor er etwas speichert.

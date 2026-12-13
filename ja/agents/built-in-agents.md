@@ -210,11 +210,11 @@ Knowledge Retrievalより費用を抑えられる代替手段です。ロアブ�
 
 ### Persona Stats
 
-満腹度、体力、清潔さなど、自分のキャラクターのステータスバーを記録します。自分で追加したバーも対象です。サバイバル物や生活シミュレーション風のプレイに向いています。
+満腹度、体力、清潔さなど、自分のキャラクターのステータスバーを記録します。自分で追加したバーとステータスの1行表示も対象です。ペルソナのRPGプール、衣装、カスタム項目も追跡できます。サバイバル物や生活シミュレーション風のプレイに向いています。
 
 - **フェーズ**: Post-Processing。
 - **使える場所**: Roleplay。
-- **主な設定**: **Add as Prompt Section**(デフォルトでオン)。[キャラクターの色とロールプレイ用ステータス](../characters/colors-and-stats.md)を参照してください。
+- **主な設定**: **Add as Prompt Section**(デフォルトでオン)。**物語に合わせて衣装や姿を変更**(**Wardrobe**の下、デフォルトでオフ)をオンにすると、物語の中でペルソナが着替えたり変身したりしたときに、ペルソナのワードローブから対応する衣装や姿に切り替えます。Character Trackerがキャラクターに対して行うのと同じです([ワードローブでキャラクターを着替えさせる](../characters/creating-and-editing-characters.md)を参照)。**Persona fields**(ペルソナの項目)には**Status**(ステータス)、**Status bars**(ステータスバー)、**RPG pools**(RPGプール)、**Outfit**(衣装)、**Custom fields**(カスタム項目)のスイッチがあります。**Status**と**Status bars**はデフォルトでオン、それ以外はオフです。**RPG pools**は、ペルソナのRoleplay StatsにあるHP、MPなどのプールを、ペルソナに設定された値から始めてチャットごとに追跡します。能力値はペルソナで設定したままです。**Outfit**は、ワードローブとは別に、ペルソナの服装を短く記す欄です。**Custom fields**は**Custom field names**(カスタム項目名)に1行に1つずつ名前を入力します。ペルソナの項目がないチャットはこれらを初期項目として使い、エージェントが内容を埋めます。オフにした項目は、すべてのチャットでエージェントのプロンプト、トラッカー、プロンプトに送るトラッカーの状態から外れます。以前保存した値は残り、項目を再びオンにすると戻ります。[キャラクターの色とロールプレイ用ステータス](../characters/colors-and-stats.md)を参照してください。
 
 ### Custom Tracker
 
@@ -260,7 +260,7 @@ Roleplayチャットごとに、短く編集可能な記憶保管庫を持ちま
 
 - **フェーズ**: Post-Processing。
 - **使える場所**: Roleplayのみ。
-- **主な設定**: **Vault scan connection**(デフォルトはAgent接続)、**Messages per batch**(20)、**Maximum memories created per character**(10)、**Maximum memories considered per character**(5)、**Maximum memories injected**(3)。最初の履歴の読み込みには**Scan chat**を使い、記憶の検索、追加、編集、解決、復元、削除には**Open vault**を使います。
+- **主な設定**: **Vault sca connection**(デフォルトはAgent接続)、**Messages per batch**(20)、**Maximum memories created per character**(10)、**Maximum memories considered per character**(5)、**Maximum memories injected**(3)。最初の履歴の読み込みには**Scan chat**を使い、記憶の検索、追加、編集、解決、復元、削除には**Open vault**を使います。
 - **プロンプト内の配置**: プリセットのマーカーがない場合、選ばれた記憶は`<context><memory_nags>…</memory_nags></context>`に入れて次の返信に渡されます。自分で配置するには、Memory Nag Agentのセクションを追加します。
 - **データ**: 保管庫は1つのチャットに属し、パッケージをオフにしたりアンインストールしたりしても残ります。記憶の削除は元に戻せず、必ず事前に確認が表示されます。
 

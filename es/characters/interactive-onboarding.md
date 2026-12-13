@@ -13,7 +13,7 @@ Una tarjeta también puede hacer preguntas de personaje, cuyas respuestas se gua
 ## Configurarlo en tu tarjeta
 
 1. Abre el personaje en el Character Editor. Consulta [Crear y editar personajes](creating-and-editing-characters.md).
-2. Abre la pestaña **Configuración del jugador**, junto a **Card** (Tarjeta).
+2. En **En esta tarjeta**, haz clic en **+ Configuración del jugador** (en la distribución clásica, abre la pestaña **Configuración del jugador** junto a **Card** (Tarjeta)).
 3. Activa **Hacer estas preguntas a los jugadores**. Debajo del interruptor aparece una breve guía, **Cómo funciona la configuración del jugador**.
 
 Desactivar el interruptor oculta los campos de configuración del jugador, pero conserva lo que escribiste.

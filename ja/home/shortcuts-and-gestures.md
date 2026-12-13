@@ -4,6 +4,8 @@ Marinaraはコンピューターのキーや、スマートフォン・タブレ
 
 Macでは、特記がない限り<kbd>Ctrl</kbd>は<kbd>⌘</kbd>、<kbd>Alt</kbd>は<kbd>⌥</kbd>（Option）です。MacやiPadでは、入力欄に入力していないときは、Search(<kbd>⌘</kbd>+<kbd>K</kbd>)とProfessor Mariのチャット(<kbd>⌘</kbd>+<kbd>J</kbd>)を<kbd>Ctrl</kbd>でも開けます。
 
+キーが割り当てられたボタンは、ツールチップにそのキーを表示します。Search(<kbd>Ctrl</kbd>+<kbd>K</kbd>)、Homeの**Ask Professor Mari**(Professor Mariに聞く)(<kbd>Ctrl</kbd>+<kbd>J</kbd>)、開いているタブの**✕**(<kbd>Alt</kbd>+<kbd>W</kbd>)、最新の返信の**再生成**(<kbd>Alt</kbd>+<kbd>R</kbd>)です。
+
 <a id="going-back-and-forward"></a>
 ## 戻る・進む
 
@@ -127,7 +129,7 @@ Safariでは左端スワイプはブラウザーの操作で、Marinaraは終了
 
 - **戻る：** ページ上の**‹**か**ホーム**。
 - **タブ切り替え：** 右上のタブボタンで**すべてのタブ**。
-- **検索：** トップバーの虫眼鏡。
+- **検索：** トップバーの**+**ボタン。
 - **チャット更新：** Chatsの**⋯**にある**一覧を更新**（コンピューターでは一覧上の円形矢印）。
 - **返信：** 最新返信の**Reply 1 of 3**で別バージョン。
 - **チャット操作：** 行を長押し。

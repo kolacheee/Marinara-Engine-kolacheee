@@ -2,13 +2,13 @@
 
 이 가이드에서는 로컬 LTX 2.3 ComfyUI 이미지-투-비디오 워크플로를 Game Mode(게임 모드) 스토리보드에 연결해, 스토리보드 프레임 하나하나를 짧은 동영상 클립으로 만드는 방법을 설명합니다. 로컬 GPU와 ComfyUI를 갖춘 플레이어를 위한 고급 설정입니다. 이 기능을 Story Mode라고 부르는 플레이어도 있습니다. Marinara에서 컨트롤 이름은 **Game Mode**와 **Storyboards**(스토리보드)입니다.
 
-이 설정은 **Krea 2** 첫 프레임 이미지와 **Z-Image Turbo Narrative** Image style을 기준으로 다듬었습니다. 서술형 자연어 장면 프롬프트를 받아들이는 이미지 계정이라면 다른 것도 동작할 것입니다. LTX 동영상은 ComfyUI에서 로컬로 렌더링됩니다. 첫 프레임 이미지가 로컬에서 만들어지는지 호스팅 서비스에서 만들어지는지는 고른 이미지 계정에 따라 달라집니다.
+이 설정은 **Krea 2** 첫 프레임 이미지와 **Z-Image Turbo Narrative** Image style을 기준으로 다듬었습니다. 서술형 자연어 장면 프롬프트를 받아들이는 이미지 연결이라면 다른 것도 동작할 것입니다. LTX 동영상은 ComfyUI에서 로컬로 렌더링됩니다. 첫 프레임 이미지가 로컬에서 만들어지는지 호스팅 서비스에서 만들어지는지는 고른 이미지 연결에 따라 달라집니다.
 
 완성된 경로는 다음 단계로 이루어집니다.
 
 1. GM이 내레이션 턴을 씁니다.
 2. Animation Planner가 `imagePrompt`와 `narrationBeat`를 돌려줍니다.
-3. `imagePrompt`는 이미지 계정으로 가서 첫 프레임 삽화가 됩니다.
+3. `imagePrompt`는 이미지 연결으로 가서 첫 프레임 삽화가 됩니다.
 4. `narrationBeat`는 **Narration Passthrough**를 거쳐 `%prompt%`가 됩니다.
 5. 첫 프레임과 프롬프트가 ComfyUI LTX 2.3 워크플로로 가고, 워크플로가 MP4 클립을 만듭니다.
 
@@ -21,10 +21,10 @@
 1. Marinara가 접근할 수 있고 제대로 동작하는 로컬 ComfyUI. [ComfyUI 워크플로 설정](../media/comfyui.md)을 참고하세요.
 2. VRAM(그래픽 카드의 메모리)이 충분한 GPU. 8 GB 카드라면 480p, 키프레임 1개로 첫 테스트를 할 수 있습니다.
 3. 편집 가능한 `ltx-director-simple` 워크플로(또는 ComfyUI에서 끝까지 실행되는 동등한 LTX 2.3 이미지-투-비디오 그래프)와 그 API 형식 내보내기 파일인 `ltx-director-simple-api`.
-4. 첫 프레임 삽화를 만들 Marinara의 이미지 계정.
+4. 첫 프레임 삽화를 만들 Marinara의 이미지 연결.
 5. **Library → Agents**(라이브러리 → 에이전트)에서 다운로드하고 **Chat settings → Agents**(채팅 설정 → 에이전트)에서 해당 게임에 켠 **Storyboard** 에이전트. [스토리보드 에이전트 가이드](storyboard.md)를 참고하세요.
 
-편집용 워크플로와 API 내보내기 파일은 서로 다른 파일입니다. ComfyUI에서 `ltx-director-simple`을 열고, ComfyUI Manager가 누락되었다고 알려 주는 사용자 지정 노드를 모두 설치한 다음, 그래프를 그 자리에서 테스트하세요. Marinara에는 `ltx-director-simple-api`를 가져오세요. 노드나 모델을 바꿀 때마다 그래프를 API 형식으로 다시 내보내고 Marinara 계정에 저장된 JSON을 교체하세요. 일반 비주얼 편집기용 워크플로를 Marinara에 붙여넣지 마세요.
+편집용 워크플로와 API 내보내기 파일은 서로 다른 파일입니다. ComfyUI에서 `ltx-director-simple`을 열고, ComfyUI Manager가 누락되었다고 알려 주는 사용자 지정 노드를 모두 설치한 다음, 그래프를 그 자리에서 테스트하세요. Marinara에는 `ltx-director-simple-api`를 가져오세요. 노드나 모델을 바꿀 때마다 그래프를 API 형식으로 다시 내보내고 Marinara 연결에 저장된 JSON을 교체하세요. 일반 비주얼 편집기용 워크플로를 Marinara에 붙여넣지 마세요.
 
 ## ComfyUI API 워크플로 준비하기
 
@@ -53,9 +53,9 @@ API 내보내기 파일에서 해당 값을 따옴표로 감싼 아래 Marinara 
 | `%duration_seconds%` | 클립 길이(초) |
 | `%length%` | Marinara의 기본값인 16 FPS 기준 프레임 수로 나타낸 길이 |
 | `%fps%` | Marinara가 쓰는 프레임 레이트 |
-| `%width%`, `%height%` | 동영상 계정의 해상도와 화면비에서 정해지는 크기 |
+| `%width%`, `%height%` | 동영상 연결의 해상도와 화면비에서 정해지는 크기 |
 | `%seed%` | 요청마다 새로 뽑는 무작위 시드 |
-| `%model%` | 워크플로가 로더 모델을 고정하지 않았을 때 계정에서 가져오는 선택적 모델 값 |
+| `%model%` | 워크플로가 로더 모델을 고정하지 않았을 때 연결에서 가져오는 선택적 모델 값 |
 
 Marinara는 `%length_s%`, `%global_prompt%`, `%local_prompts%`, `%segment_lengths%`도 채울 수 있습니다. 이 4가지는 선택 사항입니다. 간단한 경로에는 필요 없으며, 프롬프트는 `%prompt%`로 보냅니다.
 
@@ -77,19 +77,19 @@ Marinara는 `%length_s%`, `%global_prompt%`, `%local_prompts%`, `%segment_length
 1. ComfyUI에서 편집용 워크플로를 큐에 넣고 재생 가능한 MP4가 만들어지는지 확인하세요.
 2. ComfyUI 버전에 따라 **Save (API Format)**(API 형식으로 저장), **Export (API)**, **Export to API** 중 하나를 선택하세요.
 3. 새 API JSON에 플레이스홀더를 넣거나 들어 있는지 확인하세요.
-4. Marinara 계정에 저장된 워크플로를 교체하세요.
+4. Marinara 연결에 저장된 워크플로를 교체하세요.
 
 노드를 지운 뒤에도 예전 내보내기 파일을 계속 쓰면 더는 없는 노드를 가리키는 참조가 남습니다. 그러면 ComfyUI가 요청을 거부합니다.
 
-## 동영상 계정 만들기
+## 동영상 연결 만들기
 
 1. **Library → Connections**(라이브러리 → 연결)를 여세요.
-2. **New connection**(새 연결)을 클릭하고 **Video Generation**(동영상 생성) 계정을 고르세요.
+2. **New connection**(새 연결)을 클릭하고 **Video Generation**(동영상 생성) 연결을 고르세요.
 3. **ComfyUI**를 고르세요.
 4. **Base URL**(기본 URL)을 입력하세요. ComfyUI가 같은 컴퓨터에서 돌아간다면 보통 `http://127.0.0.1:8188`입니다.
 5. API 형식 워크플로 전체를 **ComfyUI workflow**(ComfyUI 워크플로)에 붙여넣으세요.
 6. 저VRAM 첫 테스트에서는 기본 길이 6초, **16:9**, 480p를 고르세요.
-7. 계정을 저장하세요.
+7. 연결을 저장하세요.
 
 텍스트만 쓰는 연결 테스트로는 `%reference_image_name%`을 확인할 수 없습니다. 저장한 뒤 Gallery 이미지나 스토리보드에서 이미지-투-비디오를 테스트하세요.
 
@@ -110,7 +110,7 @@ Game Mode 채팅을 연 다음 **Chat settings → Agents**를 여세요. 먼저
 
 Animation Planner는 이미 그 턴의 캐릭터 외형 컨텍스트를 받으므로, 같은 정보가 두 번 들어가지 않도록 **Attach card appearance**는 꺼 둡니다. **Storyboard First Frame** 역시 플래너가 완성한 첫 프레임 장면 주위에 캠페인 아트 디렉션을 반복해서 덧붙이지 않습니다.
 
-**Send avatar references**는 첫 프레임을 만드는 이미지 서비스에 보낼 참조 이미지를 제어합니다. LTX의 첫 프레임 입력은 제어하지 않습니다. LTX는 완성된 삽화를 `%reference_image_name%`으로 받습니다. 아바타 참조는 이미지 계정이 이를 지원하고 실제로 도움이 되는지 확인한 뒤에만 켜세요.
+**Send avatar references**는 첫 프레임을 만드는 이미지 서비스에 보낼 참조 이미지를 제어합니다. LTX의 첫 프레임 입력은 제어하지 않습니다. LTX는 완성된 삽화를 `%reference_image_name%`으로 받습니다. 아바타 참조는 이미지 연결이 이를 지원하고 실제로 도움이 되는지 확인한 뒤에만 켜세요.
 
 첫 프레임은 애니메이션 품질을 크게 좌우합니다. 계획된 움직임 직전의 순간을 정확히 담아야 하고, 인물, 이동 경로, 손, 문, 소품, 목표물이 또렷하게 보여야 합니다.
 
@@ -118,7 +118,7 @@ Animation Planner는 이미 그 턴의 캐릭터 외형 컨텍스트를 받으�
 
 | 설정 | 권장값 |
 | --- | --- |
-| **Video model**(비디오 연결) | 위에서 만든 LTX 2.3 ComfyUI 계정 |
+| **Video model**(비디오 연결) | 위에서 만든 LTX 2.3 ComfyUI 연결 |
 | **Game video prompt**(게임 동영상 프롬프트) | **Narration Passthrough** |
 
 **Game video prompt**는 수동으로 실행하는 Gallery와 Game Assets 애니메이션을 제어합니다. 스토리보드 클립은 그 설정을 바꾸지 않고 자체 프롬프트를 쓸 수 있습니다.
@@ -195,7 +195,7 @@ API 워크플로가 설치된 그래프와 맞지 않습니다. 삭제된 노드
 
 ### 이미지는 만들어지는데 동영상이 안 만들어집니다
 
-**Automatic storyboard animations**와 Game Mode의 **Video model**을 확인하세요. 애니메이션에는 첫 프레임 삽화와 선택된 동영상 계정이 둘 다 필요합니다.
+**Automatic storyboard animations**와 Game Mode의 **Video model**을 확인하세요. 애니메이션에는 첫 프레임 삽화와 선택된 동영상 연결이 둘 다 필요합니다.
 
 ### LTX가 시작 이미지를 받지 못합니다
 
@@ -219,7 +219,7 @@ API 워크플로가 설치된 그래프와 맞지 않습니다. 삭제된 노드
 
 ### ComfyUI에서는 되는데 Marinara에서는 실패합니다
 
-계정에 저장된 JSON을 가장 최근 API 내보내기 파일과 비교하세요. 기본 URL, 플레이스홀더 철자, 사용자 지정 노드, 모델 경로, 출력 노드, 크기, 길이 필드를 확인하세요. 편집용 그래프는 잘 돌아가는데 Marinara는 아직 예전에 내보낸 스냅샷을 들고 있을 수 있습니다.
+연결에 저장된 JSON을 가장 최근 API 내보내기 파일과 비교하세요. 기본 URL, 플레이스홀더 철자, 사용자 지정 노드, 모델 경로, 출력 노드, 크기, 길이 필드를 확인하세요. 편집용 그래프는 잘 돌아가는데 Marinara는 아직 예전에 내보낸 스냅샷을 들고 있을 수 있습니다.
 
 서버 추적 기록을 보려면 디버그 로그를 켜고 `[debug/game/storyboard-video]`와 `[video-gen/comfyui]`를 찾아보세요. 정상적인 요청에는 완성된 전역 프롬프트, 업로드된 참조 이미지 파일 이름, 길이, 프레임 수, 큐에 등록된 ComfyUI 프롬프트 ID가 보입니다.
 

@@ -11,14 +11,14 @@ Marinara graba tu micrófono o tu cámara en tu navegador. Según el modo de ent
 ## Qué necesitas
 
 - **Calls** instalado.
-- Un chat de Conversation con al menos un personaje, y una cuenta para el modelo que escribe las respuestas.
+- Un chat de Conversation con al menos un personaje, y una conexión para el modelo que escribe las respuestas.
 - **Audio/Video Calls** y **Call Audio Pipeline** activados en los ajustes del chat.
-- Opcional: una cuenta de Text to Speech, para que los personajes hablen. Sin ella responden con texto.
+- Opcional: una conexión de Text to Speech, para que los personajes hablen. Sin ella responden con texto.
 - Opcional: el modo de micrófono predeterminado necesita una descarga única de Local Whisper (consulta [Descargar Local Whisper](#download-local-whisper)). En su lugar puedes escribir en el chat de la llamada.
 
 ## Configurar tu primera llamada
 
-Antes de empezar: necesitas un chat de Conversation con al menos un personaje, y una cuenta para el modelo que escribe las respuestas (consulta [Conectarse a un proveedor de IA](../connections/connecting-to-a-provider.md)).
+Antes de empezar: necesitas un chat de Conversation con al menos un personaje, y una conexión para el modelo que escribe las respuestas (consulta [Conectarse a un proveedor de IA](../connections/connecting-to-a-provider.md)).
 
 1. Opcional: configura Text to Speech (consulta [Configurar Text to Speech](#set-up-text-to-speech)). Sin él, cada personaje se une solo con texto.
 2. Abre el chat y luego abre **Chat settings → Agents → Calls**.
@@ -45,7 +45,7 @@ El interruptor general **Commands** de la misma sección debe estar activado par
 Text to Speech decide qué personajes pueden hablar y con qué voz. Lee [Configuración de Text to Speech (TTS)](../media/tts-setup.md) para ver el recorrido completo. En resumen:
 
 1. Abre **Connections** (Conexiones) y haz clic en la fila **Voice** (Voz) de la página **Tareas**.
-2. Elige un modelo de voz o un servicio de voz. Al elegir uno, se activa Text to Speech. La cuenta de ese modelo proporciona la clave y la dirección.
+2. Elige un modelo de voz o un servicio de voz. Al elegir uno, se activa Text to Speech. La conexión de ese modelo proporciona la clave y la dirección.
 3. Haz clic en el engranaje de la fila **Voice** para abrir **Voice settings** (Ajustes de voz).
 4. En **Who speaks** (Quién habla), elige una **Shared voice** (Voz compartida), o asigna voces propias a los personajes y personas en **Character and persona voices** (Voces de personajes y personas). Las voces por personaje hacen que las llamadas grupales sean más fáciles de seguir.
 5. Haz clic en **Preview** (Probar) para confirmar que oyes audio.
@@ -100,7 +100,7 @@ El soundboard tiene cuatro sonidos integrados que no puedes borrar: **Soft Chime
 
 Esta parte es opcional y avanzada. **Character video presence** reemplaza el mosaico de un avatar fijo por un clip en bucle hecho con IA del personaje. Está desactivado de forma predeterminada. El interruptor está en **Chat settings → Agents → Calls**.
 
-Antes de empezar: añade una cuenta de Video Generation en **Connections**, y marca una como **Default for Videos** o elige una cada vez.
+Antes de empezar: añade una conexión de Video Generation en **Connections**, y marca una como **Default for Videos** o elige una cada vez.
 
 1. Abre el editor de un personaje o de una persona.
 2. Abre la pestaña **Sprites** y luego la subpestaña **Clips**.
@@ -198,7 +198,7 @@ Cuando termina una llamada, aparece una tarjeta en la Conversation. Su título e
 | Un personaje escribe en lugar de hablar | Revisa tus ajustes de Text to Speech y las asignaciones de voz. Consulta [Configuración de Text to Speech (TTS)](../media/tts-setup.md). |
 | El modelo entiende mal mi voz | Prueba **Whisper Base (Multilingual)**, reduce el ruido, o usa **Provider-native audio/video** si tu modelo lo admite. Para un idioma que Whisper maneja mal, [usa tu propio servidor de speech-to-text](#use-your-own-speech-to-text-server) y define su **Language**. |
 | El botón de cámara o de pantalla está desactivado | Usa el modo **Provider-native audio/video** y activa **Camera and screen input**. Tu modelo también debe aceptar entrada de cámara o de pantalla. |
-| Un personaje deja de responder a mitad de la llamada | Revisa la cuenta del modelo del chat y luego envía un mensaje en el chat de la llamada de nuevo. |
+| Un personaje deja de responder a mitad de la llamada | Revisa la conexión del modelo del chat y luego envía un mensaje en el chat de la llamada de nuevo. |
 | La llamada no funciona en mi teléfono | El chat de la llamada se abre con **Open call chat**. Para la voz, confirma que el TTS está configurado. Para el micrófono, se aplican los mismos pasos de Local Whisper y de permisos. |
 
 ## Guías relacionadas

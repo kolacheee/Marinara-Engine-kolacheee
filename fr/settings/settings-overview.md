@@ -71,8 +71,8 @@ Si tu as désactivé **New layout** dans **Settings → Appearance → Theme**, 
 | --- | --- |
 | **Language** | La langue de l'interface et celle de ces guides. Voir [Langue](#language). |
 | **Accueil** | Un interrupteur par widget d'accueil, sous **Intégrés**, **Agents** et **Personnels**. **Widgets** sur l'accueil ouvre cette section. Voir [Widgets d'accueil](../home/welcome.md#home-widgets). |
-| **Confirmations et aide** | **Confirmer avant de supprimer**, **Masquer le bouton d'aide du chat**, **Conseils sur les fonctionnalités** (avec **Réafficher les conseils**) et **Guides**. |
-| **Extras** | **Achievements**, **Disable seasonal Marinara themes** et **Music Player**. |
+| **Confirmations et aide** | **Confirmer avant de supprimer**, **Show the Help button in chats**, **Conseils sur les fonctionnalités** (avec **Réafficher les conseils**) et **Guides**. |
+| **Extras** | **Achievements**, **Seasonal themes** et **Music Player**. |
 | **Professor Mari** | La recherche, les réponses rapides, la taille des fenêtres de Recherche et de Professor Mari, ses autorisations et son apparence. Voir [Professor Mari](../home/professor-mari.md). |
 | **Notifications** | Position des avis, sons, notifications navigateur et Android, et push via ntfy. Voir [Notifications](#notifications). |
 
@@ -92,10 +92,10 @@ Pour **Langue de la documentation**, l'anglais est intégré. Choisis une autre 
 | Réglage | Ce qu'il fait |
 | --- | --- |
 | **Confirm before deleting** | Demande confirmation avant que Marinara supprime définitivement un chat, un personnage ou un autre élément. Par défaut : activé. |
-| **Hide chat Help button** | Masque le bouton **Help** dans les chats Conversation, Roleplay et Game. Par défaut : désactivé. |
+| **Show the Help button in chats** (afficher le bouton d'aide dans les chats) | Affiche le bouton **Aide** dans les chats Conversation, Roleplay et Game. Désactive-le pour retirer le bouton. Par défaut : activé. |
 | **Walkthroughs** | **Replay the welcome tour**, relancer le guide de cet appareil, ou **Show chat mode tips again**. Voir [Le tutoriel de première utilisation](../home/tutorial.md). |
 | **Achievements** | Suit les succès, affiche les avis de déblocage et le widget Achievements. Voir [Succès](../home/achievements.md). Par défaut : activé. |
-| **Disable seasonal Marinara themes** | Désactive les apparences saisonnières de Marinara. Par défaut : désactivé. |
+| **Seasonal themes** (thèmes saisonniers) | Les apparences saisonnières de Marinara s'activent automatiquement à la période correspondante de l'année. Désactive cette option pour conserver ta propre apparence. Par défaut : activé. |
 | **Music Player** | Affiche le lecteur de musique compact. Il a besoin de l'agent **Music DJ** de **Library → Agents**, et reste grisé tant que tu ne l'as pas installé. Voir [Musique](../media/music.md). Par défaut : activé. |
 
 **Show Android status bar** et **Open Android launcher** se trouvent dans **Settings → Appearance → Layout**, et seulement dans l'application Android.
@@ -106,6 +106,8 @@ Marinara joue une tonalité intégrée pour les notifications. Pour utiliser ton
 
 1. Ouvre **Settings → General → Notifications**.
 2. Clique sur **Choose sound** sous **Custom sound** : MP3, WAV, OGG, M4A, MP4 ou WebM, jusqu'à 10 Mo.
+
+**Conversation reply sound** (son des réponses Conversation), **Roleplay reply sound** (son des réponses Roleplay) et **Game reply sound** (son des réponses Game) déterminent quels chats émettent un son quand une réponse arrive alors que tu es dans un autre chat. **Sounds only when Marinara isn't focused** (sons uniquement quand Marinara n'est pas au premier plan) les rend silencieux pendant que tu regardes Marinara.
 
 Le son se joue sur chaque appareil connecté à ce serveur. Tu peux l'écouter, le remplacer ou le supprimer. Si Marinara ne peut pas lire le fichier, il joue la tonalité intégrée. Le fichier fait partie des sauvegardes et des exports de profil.
 
@@ -190,7 +192,7 @@ Cet interrupteur se trouve dans **Settings → Advanced → Security**. Désacti
 
 ### Informations des messages
 
-Ces interrupteurs sont dans **Réglages → En discussion → Informations des messages**. Tous sont désactivés par défaut, sauf **Show context usage** et **Show "older messages not sent" note**.
+Ces interrupteurs sont dans **Réglages → En discussion → Informations des messages**. Tous sont désactivés par défaut, sauf **Show context usage**, **Show "older messages not sent" note** et **Show model switch notice**.
 
 | Interrupteur | Ce qu'il fait |
 | --- | --- |
@@ -200,6 +202,7 @@ Ces interrupteurs sont dans **Réglages → En discussion → Informations des m
 | **Show context usage** | Indique à quel point la fenêtre de contexte était pleine lors de la dernière requête mesurée, dans les sélecteurs de connexion et les réglages des chats Game. |
 | **Show message numbers** | Affiche un numéro sur chaque message. |
 | **Show "older messages not sent" note** | Affiche une note sous la réponse la plus récente quand des messages plus anciens n'ont pas tenu dans le prompt. Une réponse coupée ou vide affiche toujours sa propre note. |
+| **Show model switch notice** (afficher un avis de changement de modèle) | Quand le modèle d'un chat change, un message nomme le nouveau, avec **Annuler** et **En faire mon modèle Main**. |
 
 **Include reasoning in exports** et **Include private notes in exports** sont dans **Réglages → Données → Exportations de chats**. Voir [Exporter et importer des chats](../chats/export-import.md).
 

@@ -4,6 +4,8 @@ Marinara responde al teclado en computadora y a gestos en teléfono o tableta. A
 
 En Mac, <kbd>Ctrl</kbd> significa <kbd>⌘</kbd> y <kbd>Alt</kbd> significa <kbd>⌥</kbd> (Option), salvo indicación contraria. La búsqueda (<kbd>⌘</kbd>+<kbd>K</kbd>) y el chat de Professor Mari (<kbd>⌘</kbd>+<kbd>J</kbd>) también se abren con <kbd>Ctrl</kbd> en un Mac o un iPad mientras no estés escribiendo en un campo.
 
+Los botones que tienen un atajo lo indican en su texto de ayuda: Buscar (<kbd>Ctrl</kbd>+<kbd>K</kbd>), **Pregúntale a Professor Mari** en Inicio (<kbd>Ctrl</kbd>+<kbd>J</kbd>), la **✕** de la pestaña abierta (<kbd>Alt</kbd>+<kbd>W</kbd>) y **Regenerar** en la respuesta más reciente (<kbd>Alt</kbd>+<kbd>R</kbd>).
+
 <a id="going-back-and-forward"></a>
 ## Ir atrás y adelante
 
@@ -127,7 +129,7 @@ Mantén pulsado un mensaje para abrir sus acciones. Cada swipe y gesto de tirar 
 
 - **Atrás:** **‹** arriba de la página, o **Inicio**.
 - **Cambiar pestañas:** el botón superior derecho muestra **Todas las pestañas**.
-- **Buscar:** la lupa de la barra.
+- **Buscar:** el botón **+** de la barra superior.
 - **Actualizar chats:** **Actualizar lista** en **⋯** de la lista (en computadora, la flecha circular superior).
 - **Respuestas:** **Reply 1 of 3** en la más nueva muestra las demás versiones.
 - **Acciones de chat:** mantén pulsada la fila.

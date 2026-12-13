@@ -146,7 +146,7 @@ Illustratorは背景も描きます。**チャット設定 → エージェン�
 - **Picture check**(画像の確認)は、新しい画像、天候別の画像、自撮り写真を1枚ずつ見て、依頼どおりに描かれているか確認します。自撮り写真はキャラクターのアバターとも比較します。**Make another if it doesn't match**(合っていなければもう1枚作る)は、合わない場合にもう1回描きます。**Always make two, keep the better**(常に2枚作り、よいほうを残す)は、2枚描いてよいほうを残します。追加の画像1枚ごとに、画像生成がもう1回行われます。
 - **Also check**(追加の確認、**Picture check**の下)では、`Kaelen has short red hair`のような独自の確認項目を、1行に1つ、最大6つまで追加できます。画像に含めてはいけないものは、`not: The picture has writing or a watermark`のように、行頭に`not:`を付けてください。
 - **Skip a picture the newest one already shows**(最新の画像と同じ内容の画像を省く)は、チャットの最新の画像とこれから描く内容を比較し、同じ内容なら省きます。明示的に依頼した画像は、必ず作られます。
-- **Reuse a library background that looks like the place**(場所に合うライブラリーの背景を再利用)は、新しい場所に合う背景をライブラリーから表示し、新たには描きません。[手持ちの画像を再利用する](scene-backgrounds.md#reusing-pictures-you-already-have)を参照してください。
+- **Reuse a library background that looks like the place**(場所に合うライブラリーの背景を再利用)は、新しい場所に合う背景をライブラリーから表示し、新たには描きません。内蔵のNemotron-3.5-Embed-1Bのように、**Embeddings**(埋め込み)のモデルが画像を読める場合は、場所の説明と共通の単語がなくても、その場所に最も似た背景2枚が先に並びます。[手持ちの画像を再利用する](scene-backgrounds.md#reusing-pictures-you-already-have)を参照してください。
 
 Conversationのチャットでは、自撮り写真用の**Picture check**がIllustratorカードにあります。
 

@@ -6,7 +6,7 @@ Nimm Roleplay für eine Szene aus einer Geschichte. Nimm [Conversation](../conve
 
 ## Eine Rollenspielrunde starten
 
-Bevor du anfängst: Füg unter **Verbindungen** ein Konto hinzu. Siehe [Mit einem KI-Anbieter verbinden](../connections/connecting-to-a-provider.md).
+Bevor du anfängst: Füg unter **Verbindungen** eine Verbindung hinzu. Siehe [Mit einem KI-Anbieter verbinden](../connections/connecting-to-a-provider.md).
 
 1. Klick auf der Startseite auf **Roleplay**. Oder öffne deine Chats (**Bibliothek** oben rechts, dann **Chats** oben in der Seitenleiste), wähle den Tab **Roleplay** und klick auf **Neu**.
 2. Die Seite **Neues Roleplay** öffnet sich in einem eigenen Tab. Klick oben auf den Titel, um dem Roleplay einen Namen zu geben (optional).
@@ -92,7 +92,7 @@ Neben **Einfügetiefe** findest du zwei weitere Einstellungen:
 | Einstellung | Funktion |
 | --- | --- |
 | **Alle N Nachrichten** | Wie oft die Notiz gesendet wird. 1 (der Standard) sendet sie bei jeder Antwort mit, 0 schaltet sie aus. Bei 3 wird sie gesendet, wenn die Anzahl deiner Nachrichten im Chat ein Vielfaches von 3 ist, wie in SillyTavern. |
-| **Rolle** | In wessen Rolle die Notiz spricht. **System** (der Standard) sendet sie als Anweisung an der eingestellten Tiefe. **Benutzer** oder **Assistent** hängt sie an deine Nachricht oder die Nachricht des Charakters an dieser Tiefe an, statt eine separate Nachricht zu senden. Die meisten Modelle erwarten nämlich eine Systemnachricht am Anfang und danach abwechselnd deine Nachrichten und die der KI. Hat die Nachricht an dieser Tiefe die andere Rolle, wird die Notiz an die nächstältere Nachricht mit der gewählten Rolle angehängt. |
+| **Rolle** | In wessen Rolle die Notiz spricht. **System** (der Standard) sendet sie als Anweisung an der eingestellten Tiefe. Steht **Nachbearbeitung der Nachrichten** auf **Nachrichten derselben Rolle zusammenführen** (Standard in den Generierungseinstellungen des Modells und des Presets), landet die Anweisung innerhalb der Nachricht, hinter der sie eingefügt wird – deiner oder der des Charakters. Deshalb zeigt die Prompt-Vorschau sie innerhalb einer Nachricht von **Du** oder dem Charakter. Das ist beabsichtigt; **Nachrichten getrennt lassen** sendet sie stattdessen als eigene Nachricht. **Benutzer** oder **Assistent** hängt sie an deine Nachricht oder die Nachricht des Charakters an dieser Tiefe an, statt eine separate Nachricht zu senden. Die meisten Modelle erwarten nämlich eine Systemnachricht am Anfang und danach abwechselnd deine Nachrichten und die der KI. Hat die Nachricht an dieser Tiefe die andere Rolle, wird die Notiz an die nächstältere Nachricht mit der gewählten Rolle angehängt. |
 
 **Prompt ansehen** zeigt, in welche Nachricht die Notiz eingefügt wurde. Siehe [Prompt ansehen](../chats/peek-prompt.md).
 
@@ -170,7 +170,7 @@ Wenn es nicht funktioniert hat: Lade bei **Nur Bibliothek** einen Sound hoch, de
 
 Schalte **HTML Artifacts** ein, damit der Erzähler ein einzelnes Objekt aus der Spielwelt erstellen kann, etwa eine Seite aus einem Zauberbuch, ein Schild, eine Skizze auf einem Brief oder eine Terminalausgabe. Der Befehl lautet `[html: prompt="..."]`. Er braucht keinen Agenten. Du kannst auch selbst ein Artefakt mit `/html <what you want>` anfordern.
 
-Das Artefakt erscheint, sobald die Antwort fertig ist, an der Stelle, an der der Erzähler den Befehl platziert hat. Im Visual-Novel-Layout siehst du nur eine Markierung. Eine Antwort kann höchstens 3 Artefakte erstellen, und jedes ist eine eigene Anfrage an das Modell. Die Anfrage nutzt die Verbindung des Agenten **Immersive HTML**, falls er eine hat, sonst deine Standardverbindung für Agenten, sonst die Verbindung des Chats. Wie viele gleichzeitig laufen, legt die Einstellung **Parallel requests** (parallele Anfragen) dieser Verbindung im Konto-Editor fest. Für eine schlicht gestaltete Seite sind die eingebauten Arten unter **Documents** kostenlos und sofort verfügbar.
+Das Artefakt erscheint, sobald die Antwort fertig ist, an der Stelle, an der der Erzähler den Befehl platziert hat. Im Visual-Novel-Layout siehst du nur eine Markierung. Eine Antwort kann höchstens 3 Artefakte erstellen, und jedes ist eine eigene Anfrage an das Modell. Die Anfrage nutzt die Verbindung des Agenten **Immersive HTML**, falls er eine hat, sonst deine Standardverbindung für Agenten, sonst die Verbindung des Chats. Wie viele gleichzeitig laufen, legt die Einstellung **Parallel requests** (parallele Anfragen) dieser Verbindung im Verbindungseditor fest. Für eine schlicht gestaltete Seite sind die eingebauten Arten unter **Documents** kostenlos und sofort verfügbar.
 
 Der Erzähler sieht das HTML des Artefakts nicht. In späteren Zügen sieht er eine kurze Fassung als reinen Text: den lesbaren Text des Artefakts und eine Zeile dazu, wie es aussieht. Öffne die Markierung „used html command“ unter der Nachricht, um diesen Text zu lesen oder zu bearbeiten oder um das Artefakt zu löschen; das entfernt es auch aus dem Gedächtnis des Erzählers. Schlägt ein Durchlauf fehl, nennt die Markierung den Grund.
 

@@ -321,9 +321,9 @@ Só entram no plano de uma etapa as declarações que ela pode usar: seções e 
 
 #### Solicitações e tempo
 
-Em uma conta Decision hospedada, um turno pode fazer várias solicitações cobradas. As declarações podem ser agrupadas, mas a ativação de lorebooks, o conteúdo de entradas recém-ativadas, as correspondências recursivas e as fases de agentes podem exigir mais lotes. Um modelo de chat local acrescenta tempo de processamento em vez de cobranças e responde a um `decision_choice:` com uma pergunta de sim ou não por opção.
+Em uma conexão Decision hospedada, um turno pode fazer várias solicitações cobradas. As declarações podem ser agrupadas, mas a ativação de lorebooks, o conteúdo de entradas recém-ativadas, as correspondências recursivas e as fases de agentes podem exigir mais lotes. Um modelo de chat local acrescenta tempo de processamento em vez de cobranças e responde a um `decision_choice:` com uma pergunta de sim ou não por opção.
 
-Cada solicitação tem um tempo limite: 1,5 segundo por padrão para uma conta Decision hospedada, ou 4 segundos para uma conta de modelo de chat compatível com OpenAI ou um modelo local. Veja [Tempos limite](../connections/decision-models.md#time-limits). Um modelo local de raciocínio se abstém antes da resposta, a menos que você ative **Also gate agents that run before the reply** (avaliar também os agentes que rodam antes da resposta).
+Cada solicitação tem um tempo limite: 1,5 segundo por padrão para uma conexão Decision hospedada, ou 4 segundos para uma conexão de modelo de chat compatível com OpenAI ou um modelo local. Veja [Tempos limite](../connections/decision-models.md#time-limits). Um modelo local de raciocínio se abstém antes da resposta, a menos que você ative **Also gate agents that run before the reply** (avaliar também os agentes que rodam antes da resposta).
 
 <a id="answer-reuse"></a>
 
@@ -350,7 +350,7 @@ Em uma conta Anthropic direta com **Ativar o cache de prompt** (ativar o cache d
 Causas prováveis, em ordem:
 
 1. Nenhum modelo de decisão foi definido. Toda condição de decisão é falsa. O editor mostra um aviso sob qualquer campo que use uma.
-2. O modelo de decisão não está respondendo: chave errada, falta de créditos ou limite de solicitações em uma conta hospedada, um modelo local parado ou lento demais, ou um modelo de decisão instalado que não iniciou.
+2. O modelo de decisão não está respondendo: chave errada, falta de créditos ou limite de solicitações em uma conexão hospedada, um modelo local parado ou lento demais, ou um modelo de decisão instalado que não iniciou.
 3. É um modelo de raciocínio que se abstém antes da resposta.
 4. Há declarações demais na etapa de planejamento, acima do orçamento.
 5. Ele responde, mas abaixo do limiar. Geralmente é a redação.

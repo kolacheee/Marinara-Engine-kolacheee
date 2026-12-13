@@ -46,7 +46,7 @@ Para receber respostas instantâneas em um chat, desligue **Conversation schedul
 
 ## Preciso de uma chave de API para usar Marinara?
 
-Sim, para os serviços de IA online. Uma **chave de API** é um código secreto de um serviço de IA que deixa Marinara usar a sua conta nesse serviço. Você precisa de pelo menos uma conta antes de iniciar um chat. Abra **Biblioteca → Conexões**, clique em **Nova conexão** (no celular, **Novo**), escolha um serviço, cole a sua chave e clique em **Conectar**. Veja [Conectando a um provedor de IA](connections/connecting-to-a-provider.md).
+Sim, para os serviços de IA online. Uma **chave de API** é um código secreto de um serviço de IA que deixa Marinara usar a sua conta nesse serviço. Você precisa de pelo menos uma conexão antes de iniciar um chat. Abra **Biblioteca → Conexões**, clique em **Nova conexão**, escolha um serviço, cole a sua chave e clique em **Conectar**. Veja [Conectando a um provedor de IA](connections/connecting-to-a-provider.md).
 
 Algumas opções não precisam de chave. **AI Horde** funciona sem conta: Marinara preenche a chave anônima. As opções por assinatura (Claude, ChatGPT e Grok) fazem login por uma ferramenta de linha de comando. **Sidecar**, o modelo embutido, roda no computador em que Marinara está em execução, mas foi feito para tarefas auxiliares, não para os seus chats. Veja [Como configurar o Sidecar](connections/local-model.md).
 
@@ -66,7 +66,7 @@ Marinara é grátis. O serviço de IA geralmente não é: você paga o que ele c
 
 ## Minhas chaves de API estão seguras?
 
-Sim. Toda chave de API é criptografada com AES-256 antes de ser salva. As exportações de conta e de perfil deixam os valores secretos de fora, então digite as suas chaves de novo depois de usar **Importar perfil**, inclusive em um ZIP de backup completo. Um ZIP de backup completo contém os registros criptografados e o arquivo de chave que os abre, então mantenha-o em sigilo. Veja [Fazer backup e restaurar](data/backup-and-restore.md).
+Sim. Toda chave de API é criptografada com AES-256 antes de ser salva. As exportações de conexão e de perfil deixam os valores secretos de fora, então digite as suas chaves de novo depois de usar **Importar perfil**, inclusive em um ZIP de backup completo. Um ZIP de backup completo contém os registros criptografados e o arquivo de chave que os abre, então mantenha-o em sigilo. Veja [Fazer backup e restaurar](data/backup-and-restore.md).
 
 ## O que é um card de personagem?
 
@@ -92,7 +92,7 @@ Noodle é uma rede social fictícia e local para os seus personagens. Instale o 
 
 ## Por que o meu personagem não responde?
 
-Normalmente, o chat não tem conta nem modelo, a chave de API está errada ou a conta está sem crédito. Veja [Meu personagem não responde](TROUBLESHOOTING.md#my-character-does-not-reply).
+Normalmente, o chat não tem conexão nem modelo, a chave de API está errada ou a conexão está sem crédito. Veja [Meu personagem não responde](TROUBLESHOOTING.md#my-character-does-not-reply).
 
 ## Por que meu personagem não lembra das mensagens antigas?
 
@@ -128,7 +128,7 @@ Sim, no modo Conversation. Você precisa do **Text to Speech** (conversão de te
 
 ## Marinara consegue gerar imagens?
 
-Sim. Adicione uma conta de geração de imagens, como o **Pollinations** (dispensa chave) ou um serviço pago. Veja [Conectando a um provedor de IA](connections/connecting-to-a-provider.md).
+Sim. Adicione uma conexão de geração de imagens, como o **Pollinations** (dispensa chave) ou um serviço pago. Veja [Conectando a um provedor de IA](connections/connecting-to-a-provider.md).
 
 ## Como leio a documentação dentro do aplicativo?
 

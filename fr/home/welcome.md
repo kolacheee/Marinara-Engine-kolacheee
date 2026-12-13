@@ -27,12 +27,23 @@ Marinara n'inclut pas d'IA en ligne. La plupart des gens se connectent à un ser
 
 Marinara a deux emplacements fixes, qui restent à leur place quel que soit le thème utilisé :
 
-- **La barre supérieure.** À gauche, le logo de Marinara, qui te ramène à l'Accueil (il s'illumine quand tu le survoles), et un onglet pour chaque chat, personnage ou page que tu ouvres. À droite, le bouton de recherche (ou <kbd>Ctrl</kbd>+<kbd>K</kbd>, <kbd>⌘</kbd>+<kbd>K</kbd> sur un Mac) trouve ou ouvre n'importe quoi : un chat, un personnage, un réglage, un guide ou une question pour Professor Mari. À côté se trouvent **Documentation** pour ces guides, **Réglages du chat** quand un chat est ouvert, et **Bibliothèque**, qui ouvre la barre latérale sur sa vue Bibliothèque (appuie de nouveau dessus pour masquer la barre latérale). Pour ancrer la barre latérale à gauche, consulte **Côté de la bibliothèque** dans [Réglages d'apparence](../appearance/appearance-settings.md) ; **Bibliothèque** se déplace alors à gauche de la barre supérieure, à côté du logo.
+- **La barre supérieure.** À gauche, le logo de Marinara, qui te ramène à l'Accueil (il s'illumine quand tu le survoles), et un onglet pour chaque chat, personnage ou page que tu ouvres. À droite, le bouton **+** (Rechercher, ou <kbd>Ctrl</kbd>+<kbd>K</kbd>, <kbd>⌘</kbd>+<kbd>K</kbd> sur un Mac) trouve ou ouvre n'importe quoi : un chat, un personnage, un script regex, un arrière-plan, un réglage, un guide ou une question pour Professor Mari. Ensuite, le bouton pancake 🥞 (**AIO**, abréviation de All-in-one) montre le prompt qu'un chat envoie (voir [AIO](../prompts/prompt-viewer.md)). Viennent ensuite **Documentation** pour ces guides, **Réglages du chat** quand un chat est ouvert, et **Bibliothèque**, qui ouvre la barre latérale sur sa vue Bibliothèque. Tant que la barre latérale est affichée, le bouton est allumé (y compris sur Chats) et la masque quand tu appuies de nouveau dessus. Pour ancrer la barre latérale à gauche, consulte **Côté de la bibliothèque** dans [Réglages d'apparence](../appearance/appearance-settings.md) ; **Bibliothèque** se déplace alors à gauche de la barre supérieure, à côté du logo.
 - **La barre latérale** à droite, avec un sélecteur **Chats | Bibliothèque** en haut. **Chats** liste tes chats sous les onglets **Conversation**, **Roleplay** et **Game Mode** (voir [Gérer ta liste de chats](../chats/managing-chats.md)). **Bibliothèque** liste **Personnages**, **Personas**, **Lorebooks**, **Presets**, **Configurations de chat**, **Scripts regex**, **Connexions**, **Agents**, **Outils personnalisés** et **Ressources**, puis **Paramètres** et **Extensions**. Choisis-en un pour ouvrir sa page au milieu.
+
+Pendant qu'Engine travaille sur quelque chose que tu ne regardes pas, une pastille **Au travail** apparaît dans la barre supérieure, à gauche de **+** (sur téléphone, un bouton rond avec un nombre). Clique dessus pour voir ce qui s'exécute et avec quel modèle :
+
+- les images et vidéos en cours de création, y compris un ensemble complet de sprites (une ligne indique combien sont en cours et combien attendent leur tour)
+- les extensions comme Noodle qui écrivent avec un modèle, par exemple lors d'une actualisation programmée du fil
+- le modèle intégré occupé par une autre tâche que ta réponse, avec **Ta réponse attend cette tâche** quand une réponse attend derrière elle
+- un personnage qui t'écrit de lui-même, et les jours passés d'un chat en cours de résumé
+- la lecture d'images pour la recherche, la préparation des fichiers pour la recherche par page, la vectorisation des lorebooks et les mises à jour de la mémoire après une réponse
+- les téléchargements de modèles, les sauvegardes automatiques, les installations d'extensions et les mises à jour de Marinara Engine
+
+Les images et vidéos ont un bouton **Arrêter**, et la lecture d'images a **Pause**. Les lignes qui concernent un chat ont **Ouvrir**. Les tâches terminées en moins de deux secondes ne s'affichent jamais. La pastille disparaît quand plus rien ne s'exécute.
 
 Sur un ordinateur, tu peux aussi afficher deux pages côte à côte. Voir [Vue partagée](tabs-and-drafts.md#split-view-two-pages-at-once).
 
-Sur un téléphone ou une tablette, le logo en haut à gauche te ramène à l'Accueil, et **Bibliothèque** (le bouton en forme de pile) se trouve en haut à droite. Bibliothèque fait glisser la barre latérale par-dessus la page sur sa vue Bibliothèque (avec **Côté de la bibliothèque** réglé sur **Gauche**, le bouton se trouve à côté du logo et la barre latérale glisse depuis la gauche), avec le même sélecteur **Chats | Bibliothèque** en haut ; sa vue Bibliothèque contient **Paramètres**, **Documentation** et **Tous les onglets** en bas. Touche le titre dans la barre supérieure pour effectuer une recherche, et le bouton numéroté pour voir tes onglets ouverts. Voir [Onglets, vue partagée et modifications non enregistrées](tabs-and-drafts.md) et [Gestes tactiles](../chats/messages.md#touch-gestures).
+Sur un téléphone ou une tablette, le logo en haut à gauche te ramène à l'Accueil, et **Bibliothèque** (le bouton en forme de pile) se trouve en haut à droite. Bibliothèque fait glisser la barre latérale par-dessus la page sur sa vue Bibliothèque, et la ferme quand tu touches de nouveau le bouton, y compris depuis **Chats** (avec **Côté de la bibliothèque** réglé sur **Gauche**, le bouton se trouve à côté du logo et la barre latérale glisse depuis la gauche), avec le même sélecteur **Chats | Bibliothèque** en haut ; sa vue Bibliothèque contient **Paramètres**, **Documentation** et **Tous les onglets** en bas. Touche le titre dans la barre supérieure pour effectuer une recherche, et le bouton numéroté pour voir tes onglets ouverts. Voir [Onglets, vue partagée et modifications non enregistrées](tabs-and-drafts.md) et [Gestes tactiles](../chats/messages.md#touch-gestures).
 
 ## L'écran d'accueil en un coup d'œil
 
@@ -64,24 +75,24 @@ Professor Mari peut te créer un widget personnel si tu le lui demandes. Les age
 
 ## Référence : les widgets intégrés
 
-Le nom est celui de **Paramètres → Général → Accueil**. Entre parenthèses figure celui de la carte sur l'accueil, quand il est différent.
+Chaque widget a un seul nom : le titre de sa carte sur l'accueil, qui est aussi celui de son interrupteur dans **Paramètres → Général → Accueil**. La petite ligne au-dessus du titre d'une carte sert seulement à donner le ton.
 
 | Widget | Ce qu'il fait | Affiché au départ |
 | --- | --- | --- |
-| **Ton guide** (Professor Mari) | **Demander à Professor Mari** ouvre son chat. | Oui |
-| **Continuer à discuter** (Chats récents) | Tes derniers chats. Clique sur l'un d'eux pour le rouvrir. Quand il est vide : **Tes chats apparaîtront ici**. | Oui |
-| **Notes de terrain** (À essayer) | Les trois prochaines petites choses à essayer, une fonctionnalité à la fois. Quand tu les as toutes essayées ou que tu désactives les conseils, le widget affiche à la place **Documentation**, **Revoir le tutoriel** et **Lire la FAQ**. Voir [À essayer](#things-to-try). | Oui |
-| **Tout droit de la cuisine** (Nouveautés) | **Voir les nouveautés** et **Lire les notes de version**. | Oui |
-| **Communauté** (Autour de la table) | Des liens vers **Discord**, **Soutenir** et **Crédits**. | Oui |
+| **Professor Mari** | **Demander à Professor Mari** ouvre son chat. | Oui |
+| **Chats récents** | Tes derniers chats. Clique sur l'un d'eux pour le rouvrir. Quand il est vide : **Tes chats apparaîtront ici**. | Oui |
+| **À essayer ensuite** | Les trois prochaines petites choses à essayer, une fonctionnalité à la fois. Quand tu les as toutes essayées ou que tu désactives les conseils, le widget affiche à la place **Documentation**, **Revoir le tutoriel** et **Lire la FAQ**. Voir [À essayer](#things-to-try). | Oui |
+| **Nouveautés** | **Voir les nouveautés** et **Lire les notes de version**. | Oui |
+| **Autour de la table** | Des liens vers **Discord**, **Soutenir** et **Crédits**. | Oui |
 | **Bibliothèque de personnages** | Une nouvelle sélection de tes personnages chaque jour. | Non |
-| **Bureau des découvertes** | Les agents que tu n'as pas installés. **Parcourir les agents** ouvre le catalogue. | Non |
-| **Rencontre du jour** (Personnage du jour) | Un personnage de ta bibliothèque, avec **Lancer un chat** et **Voir le personnage**. | Non |
-| **Horloge et calendrier** (En ce moment) | La date et l'heure du jour. | Non |
-| **Ton étagère** (Succès) | Tes derniers succès et ceux qui sont les plus proches. Le réglage Succès doit être activé. | Non |
+| **Agents à essayer** | Les agents que tu n'as pas installés. **Parcourir les agents** ouvre le catalogue. | Non |
+| **Personnage du jour** | Un personnage de ta bibliothèque, avec **Lancer un chat** et **Voir le personnage**. | Non |
+| **En ce moment** | La date et l'heure du jour. | Non |
+| **Succès** | Tes derniers succès et ceux qui sont les plus proches. Le réglage Succès doit être activé. | Non |
 
 ## À essayer
 
-Le widget **À essayer** te propose les trois prochaines fonctionnalités à essayer. Chaque tâche s'appuie sur la précédente : une image de galerie devient un sticker, puis tu envoies ce sticker dans un chat.
+Le widget **À essayer ensuite** te propose les trois prochaines fonctionnalités à essayer. Chaque tâche s'appuie sur la précédente : une image de galerie devient un sticker, puis tu envoies ce sticker dans un chat.
 
 Il commence par le parcours **Les bases : commence ici**, les premières choses dont un nouvel utilisateur a besoin : connecter un fournisseur d'IA, trouver un personnage (en ligne ou en important un fichier de fiche), créer un persona, démarrer un chat Conversation et un chat Roleplay, passer à un autre swipe, modifier un message et trouver des éléments avec la recherche. Si tu viens de SillyTavern, **Tu viens de SillyTavern ? Importe tes données** apparaît dès le départ ; c'est facultatif, alors passe cette tâche si elle ne te concerne pas. Une fois que tu as créé ton propre personnage, **Trouver un personnage** n'est plus proposé, et une fois que tu discutes, l'import SillyTavern non plus ; les deux restent dans **Tout voir**. Démarrer un Game ouvre le parcours **Game Mode**, et l'ajout de widgets à l'accueil et l'enregistrement d'une disposition de Réglages du chat se trouvent dans **Ton espace de travail**.
 
@@ -105,7 +116,7 @@ Chaque étape ouvre son guide au passage utile, mis en évidence, avec une carte
 ## Où trouver de l'aide
 
 - Pose tes questions à Professor Mari sur l'écran d'accueil.
-- Ouvre **Tout voir** dans le widget **À essayer**, puis **Lire la FAQ**, pour des réponses rapides.
+- Ouvre **Tout voir** dans le widget **À essayer ensuite**, puis **Lire la FAQ**, pour des réponses rapides.
 - Clique sur **Docs** dans la barre supérieure pour ouvrir les guides intégrés.
 - Clique sur **Discord** dans le widget **Community** pour rejoindre la communauté, ou sur **Support** pour soutenir le projet.
 

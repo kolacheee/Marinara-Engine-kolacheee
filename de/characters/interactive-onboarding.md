@@ -13,7 +13,7 @@ Eine Karte kann außerdem Charakterfragen stellen. Ihre Antworten werden im jewe
 ## Als Autor einrichten
 
 1. Öffne den Charakter im Charakter-Editor. Siehe [Charaktere anlegen und bearbeiten](creating-and-editing-characters.md).
-2. Öffne den Tab **Spielervorbereitung** neben **Karte**.
+2. Klick unter **Auf dieser Karte** auf **+ Spielervorbereitung** (im klassischen Layout öffnest du den Tab **Spielervorbereitung** neben **Karte**).
 3. Schalte **Spielern diese Fragen stellen** ein. Unter dem Schalter erscheint eine kurze Anleitung **So funktioniert die Spielereinrichtung**.
 
 Schaltest du den Schalter aus, werden die Felder der Spielervorbereitung ausgeblendet, dein Text bleibt aber erhalten.

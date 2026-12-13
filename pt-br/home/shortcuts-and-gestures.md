@@ -4,6 +4,8 @@ Marinara responde ao teclado no computador e a gestos de deslizar e puxar no cel
 
 No Mac, <kbd>Ctrl</kbd> neste guia significa <kbd>⌘</kbd> e <kbd>Alt</kbd> significa <kbd>⌥</kbd> (Option), salvo indicação contrária. A busca (<kbd>⌘</kbd>+<kbd>K</kbd>) e o chat da Professor Mari (<kbd>⌘</kbd>+<kbd>J</kbd>) também abrem com <kbd>Ctrl</kbd> no Mac ou iPad quando você não está digitando em um campo.
 
+Os botões que têm uma tecla de atalho a mostram na dica: Busca (<kbd>Ctrl</kbd>+<kbd>K</kbd>), **Falar com a Professor Mari** na Home (<kbd>Ctrl</kbd>+<kbd>J</kbd>), o **✕** da aba aberta (<kbd>Alt</kbd>+<kbd>W</kbd>) e **Regenerar** na resposta mais recente (<kbd>Alt</kbd>+<kbd>R</kbd>).
+
 ## Voltar e avançar
 
 Marinara lembra páginas como navegador: chats, personagens, lorebooks, presets, seções da Library, Docs, Professor Mari e Home. Você pode voltar e avançar.
@@ -116,7 +118,7 @@ Mantenha uma mensagem pressionada para abrir suas ações. Cada gesto de swipe e
 
 - **Voltar:** **‹** no topo da página ou **Início**.
 - **Trocar abas:** botão superior direito mostra **Todas as abas**.
-- **Busca:** lupa na barra.
+- **Busca:** o botão **+** na barra superior.
 - **Atualizar chats:** **Atualizar a lista** em **⋯** da lista (computador: seta circular superior).
 - **Respostas:** **Reply 1 of 3** na mais nova mostra outras versões.
 - **Ações do chat:** pressione e segure a linha.

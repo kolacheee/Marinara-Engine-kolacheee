@@ -71,8 +71,8 @@ Wenn du **New layout** unter **Settings → Appearance → Theme** abgeschaltet 
 | --- | --- |
 | **Language** | Die Sprache der Oberfläche und dieser Anleitungen. Siehe [Sprache](#language). |
 | **Startseite** | Ein Schalter pro Startseiten-Widget, unter **Eingebaut**, **Agenten** und **Persönlich**. **Widgets** auf der Startseite öffnet diesen Abschnitt. Siehe [Startseiten-Widgets](../home/welcome.md#home-widgets). |
-| **Bestätigungen & Hilfe** | **Vor dem Löschen bestätigen**, **Chat-Hilfe-Schaltfläche ausblenden**, **Funktionstipps** (mit **Tipps erneut anzeigen**) und **Einführungen**. |
-| **Extras** | **Achievements**, **Disable seasonal Marinara themes** und **Music Player**. |
+| **Bestätigungen & Hilfe** | **Vor dem Löschen bestätigen**, **Show the Help button in chats**, **Funktionstipps** (mit **Tipps erneut anzeigen**) und **Einführungen**. |
+| **Extras** | **Achievements**, **Seasonal themes** und **Music Player**. |
 | **Professor Mari** | Suche, kurze Antworten, die Größe der Fenster für die Suche und Professor Mari, ihre Berechtigungen und ihr Aussehen. Siehe [Professor Mari](../home/professor-mari.md). |
 | **Benachrichtigungen** | Position von Hinweisen, Benachrichtigungstönen, Browser- und Android-Benachrichtigungen sowie Push über ntfy. Siehe [Benachrichtigungen](#notifications). |
 
@@ -92,10 +92,10 @@ Bei **Dokumentationssprache** ist Englisch fest eingebaut. Wähle eine andere Sp
 | Einstellung | Was sie bewirkt |
 | --- | --- |
 | **Confirm before deleting** | Fragt nach, bevor Marinara einen Chat, einen Charakter oder ein anderes Element endgültig löscht. Standard: an. |
-| **Hide chat Help button** | Blendet die Schaltfläche **Help** in Conversation-, Roleplay- und Game-Chats aus. Standard: aus. |
+| **Show the Help button in chats** | Zeigt die Schaltfläche **Hilfe** in Conversation-, Roleplay- und Game-Chats. Schalte die Option aus, um die Schaltfläche zu entfernen. Standard: an. |
 | **Walkthroughs** | **Replay the welcome tour**, die Anleitung auf diesem Gerät wiederholen oder **Show chat mode tips again**. Siehe [Das Tutorial für den ersten Start](../home/tutorial.md). |
 | **Achievements** | Zählt Errungenschaften, zeigt Hinweise zur Freischaltung und das Achievements-Widget. Siehe [Errungenschaften](../home/achievements.md). Standard: an. |
-| **Disable seasonal Marinara themes** | Schaltet die saisonalen Erscheinungsbilder von Marinara ab. Standard: aus. |
+| **Seasonal themes** | Marinaras saisonale Erscheinungsbilder schalten sich zur passenden Jahreszeit von selbst ein. Schalte die Option aus, um dein eigenes Aussehen beizubehalten. Standard: an. |
 | **Music Player** | Zeigt den kompakten Music Player. Er braucht den Agenten **Music DJ** unter **Library → Agents** und bleibt ausgegraut, bis du ihn installierst. Siehe [Musik](../media/music.md). Standard: an. |
 
 **Show Android status bar** und **Open Android launcher** befinden sich unter **Settings → Appearance → Layout** und sind nur in der Android-App verfügbar.
@@ -106,6 +106,8 @@ Marinara spielt einen eingebauten Ton für Benachrichtigungen ab. So nutzt du de
 
 1. Öffne **Settings → General → Notifications**.
 2. Klick auf **Choose sound** unter **Custom sound**: MP3, WAV, OGG, M4A, MP4 oder WebM, bis zu 10 MB.
+
+**Conversation reply sound**, **Roleplay reply sound** und **Game reply sound** legen fest, welche Chats einen Ton abspielen, wenn eine Antwort ankommt, während du in einem anderen Chat bist. **Sounds only when Marinara isn't focused** hält sie stumm, solange du Marinara ansiehst.
 
 Der Ton spielt auf jedem Gerät, das mit diesem Server verbunden ist. Du kannst ihn anhören, ersetzen oder entfernen. Kann Marinara die Datei nicht lesen, spielt es den eingebauten Ton. Die Datei ist Teil von Backups und Profil-Exporten.
 
@@ -190,7 +192,7 @@ Dieser Schalter befindet sich unter **Settings → Advanced → Security**. Er i
 
 ### Nachrichteninfos
 
-Diese Schalter findest du unter **Einstellungen → Chatten → Nachrichteninfos**. Alle sind standardmäßig aus, außer **Show context usage** und **Show "older messages not sent" note**.
+Diese Schalter findest du unter **Einstellungen → Chatten → Nachrichteninfos**. Alle sind standardmäßig aus, außer **Show context usage**, **Show "older messages not sent" note** und **Show model switch notice**.
 
 | Schalter | Was er bewirkt |
 | --- | --- |
@@ -200,6 +202,7 @@ Diese Schalter findest du unter **Einstellungen → Chatten → Nachrichteninfos
 | **Show context usage** | Zeigt in den Verbindungswechslern und in den Chat-Einstellungen von Game, wie voll das Kontextfenster bei der zuletzt gemessenen Anfrage war. |
 | **Show message numbers** | Zeigt an jeder Nachricht eine Nummer. |
 | **Show "older messages not sent" note** | Zeigt unter der neuesten Antwort einen Hinweis, wenn ältere Nachrichten nicht mehr in den Prompt gepasst haben. Eine abgeschnittene oder leere Antwort zeigt weiterhin ihren eigenen Hinweis. |
+| **Show model switch notice** | Nachdem das Modell eines Chats gewechselt wurde, nennt eine Meldung das neue Modell und bietet **Rückgängig** und **Make it my Main model** an. |
 
 **Include reasoning in exports** und **Include private notes in exports** befinden sich unter **Einstellungen → Daten → Chat-Exporte**. Siehe [Chats exportieren und importieren](../chats/export-import.md).
 

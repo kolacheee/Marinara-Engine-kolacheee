@@ -71,8 +71,8 @@ Settings에는 탭이 10개 있습니다. 키보드가 없는 태블릿에서는
 | --- | --- |
 | **Language** | 인터페이스 언어와 이 가이드들의 언어. [Language](#language)를 참고하세요. |
 | **Home** | **Built-in**(기본 제공), **Agents**(에이전트), **Personal**(개인) 아래에 홈 위젯마다 스위치가 하나씩 있습니다. 홈의 **Widgets**(위젯)로 이 섹션을 엽니다. [홈 위젯](../home/welcome.md#home-widgets)을 참고하세요. |
-| **Confirmations & help** | **Confirm before deleting**, **Hide chat Help button**, **Feature tips**(기능 팁) 및 해당 항목의 **Show tips again**(팁 다시 표시), **Walkthroughs**. |
-| **Extras** | **Achievements**, **Disable seasonal Marinara themes**, **Music Player**. |
+| **Confirmations & help** | **Confirm before deleting**, **Show the Help button in chats**, **Feature tips**(기능 팁) 및 해당 항목의 **Show tips again**(팁 다시 표시), **Walkthroughs**. |
+| **Extras** | **Achievements**, **Seasonal themes**, **Music Player**. |
 | **Professor Mari** | 검색, 빠른 답변, Search와 Professor Mari 창의 크기, Professor Mari의 권한과 외모입니다. [Professor Mari](../home/professor-mari.md)를 참고하세요. |
 | **알림** | 알림 위치, 소리, 브라우저·Android 알림과 ntfy 푸시. [알림](#notifications) 참고. |
 
@@ -92,10 +92,10 @@ Settings에는 탭이 10개 있습니다. 키보드가 없는 태블릿에서는
 | 설정 | 하는 일 |
 | --- | --- |
 | **Confirm before deleting**(삭제 전 확인하기) | Marinara가 채팅, 캐릭터 등의 항목을 영구히 삭제하기 전에 확인합니다. 기본값: 켜짐. |
-| **Hide chat Help button**(채팅 도움말 버튼 숨기기) | Conversation, Roleplay, Game 채팅에서 **Help**(도움말) 버튼을 숨깁니다. 기본값: 꺼짐. |
+| **Show the Help button in chats** | Conversation, Roleplay, Game 채팅에서 **Help**(도움말) 버튼을 표시합니다. 버튼을 없애려면 끄세요. 기본값: 켜짐. |
 | **Walkthroughs** | **Replay the welcome tour**(환영 둘러보기 다시 보기), 이 기기의 안내 다시 보기, **Show chat mode tips again**(채팅 모드 도움말 다시 보기). [첫 실행 튜토리얼](../home/tutorial.md)을 참고하세요. |
 | **Achievements**(업적) | 업적을 기록하고, 잠금 해제 알림과 업적 위젯을 표시합니다. [업적](../home/achievements.md)을 참고하세요. 기본값: 켜짐. |
-| **Disable seasonal Marinara themes**(Marinara 시즌 테마 비활성화) | Marinara의 계절 테마를 끕니다. 기본값: 꺼짐. |
+| **Seasonal themes** | Marinara의 계절 테마가 해당 시기에 자동으로 켜집니다. 직접 설정한 모습을 유지하려면 끄세요. 기본값: 켜짐. |
 | **Music Player**(음악 플레이어) | 작은 Music Player를 표시합니다. **Library → Agents**(라이브러리 → 에이전트)에서 받는 **Music DJ** 에이전트가 필요하며, 설치하기 전까지 흐리게 표시됩니다. [음악](../media/music.md)을 참고하세요. 기본값: 켜짐. |
 
 **Show Android status bar**(Android 상태 표시줄 표시)와 **Open Android launcher**(Android 런처 열기, 앱 또는 브라우저)는 **Settings → Appearance → Layout**(설정 → 모양 → 레이아웃)에 있으며, Android 앱에서만 표시됩니다.
@@ -106,6 +106,8 @@ Marinara는 알림에 기본 내장 소리를 재생합니다. 직접 고른 소
 
 1. **Settings** → **General** → **Notifications**를 여세요.
 2. **Custom sound**(사용자 지정 소리) 아래의 **Choose sound**(소리 선택)를 클릭하세요. MP3, WAV, OGG, M4A, MP4, WebM 형식이며 10 MB까지 가능합니다.
+
+**Conversation reply sound**, **Roleplay reply sound**, **Game reply sound**는 다른 채팅을 보고 있을 때 답변이 도착하면 어느 채팅에서 소리를 낼지 정합니다. **Sounds only when Marinara isn't focused**를 켜면 Marinara를 보고 있는 동안에는 소리가 나지 않습니다.
 
 이 소리는 이 서버에 연결된 모든 기기에서 재생됩니다. 미리 듣기, 교체, 제거를 할 수 있습니다. 파일을 읽을 수 없으면 Marinara는 기본 내장 소리를 재생합니다. 이 파일은 백업과 프로필 내보내기에 포함됩니다.
 
@@ -191,7 +193,7 @@ Marinara는 알림에 기본 내장 소리를 재생합니다. 직접 고른 소
 
 ### Message info
 
-이 스위치들은 **Settings → Chatting → Message info**(설정 → 채팅 중 → 메시지 정보)에 있습니다. **Show context usage**(컨텍스트 사용량 표시)와 **Show "older messages not sent" note**("전송되지 않은 이전 메시지" 안내 표시)를 제외하면 모두 기본값이 꺼짐입니다.
+이 스위치들은 **Settings → Chatting → Message info**(설정 → 채팅 중 → 메시지 정보)에 있습니다. **Show context usage**(컨텍스트 사용량 표시), **Show "older messages not sent" note**("전송되지 않은 이전 메시지" 안내 표시), **Show model switch notice**를 제외하면 모두 기본값이 꺼짐입니다.
 
 | 스위치 | 하는 일 |
 | --- | --- |
@@ -201,6 +203,7 @@ Marinara는 알림에 기본 내장 소리를 재생합니다. 직접 고른 소
 | **Show context usage** | 마지막으로 측정한 요청에서 컨텍스트 창이 얼마나 찼는지를 연결 전환기와 Game 채팅 설정에 표시합니다. |
 | **Show message numbers**(메시지 번호 표시) | 메시지마다 번호를 표시합니다. |
 | **Show "older messages not sent" note** | 이전 메시지가 프롬프트에 다 들어가지 못했을 때 최신 응답 아래에 안내를 표시합니다. 잘리거나 비어 있는 응답에는 여전히 그 응답의 안내가 표시됩니다. |
+| **Show model switch notice** | 채팅의 모델이 바뀌면 새 모델 이름과 **Undo**(되돌리기), **Make it my Main model**(내 Main 모델로 설정)이 있는 메시지가 표시됩니다. |
 
 **Include reasoning in exports**(내보내기에 추론 포함)와 **Include private notes in exports**(내보내기에 비공개 메모 포함)는 **Settings → Data → Chat exports**(설정 → 데이터 → 채팅 내보내기)에 있습니다. [채팅 내보내기와 가져오기](../chats/export-import.md)를 참고하세요.
 

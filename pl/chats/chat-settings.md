@@ -6,7 +6,7 @@
 
 Otwórz czat, a potem kliknij **Ustawienia czatu** w prawym górnym rogu. Na telefonie lub tablecie trzymanym pionowo dotknij ikony suwaków w prawym górnym rogu. Sposób otwierania sekcji zależy od ekranu:
 
-- **Komputer lub tablet obrócony poziomo**: ustawienia czatu otwierają się jako panel po prawej, w miejscu paska bocznego. Kliknij tytuł sekcji, żeby ją rozwinąć, i kliknij ponownie, żeby ją zwinąć. **Edytuj** u góry pozwala zmieniać kolejność sekcji, ukrywać je lub wydzielać do osobnych okien, wybrać dla panelu tryb **Zadokowany** lub **Pływający** oraz wybrać konfigurację czatu. Gdy skończysz, kliknij **Gotowe**. **X** zamyka panel.
+- **Komputer lub tablet obrócony poziomo**: ustawienia czatu otwierają się jako panel po prawej stronie czatu, obok paska bocznego. Kliknij tytuł sekcji, żeby ją rozwinąć, i kliknij ponownie, żeby ją zwinąć. **Edytuj** u góry pozwala zmieniać kolejność sekcji, ukrywać je lub wydzielać do osobnych okien, wybrać dla panelu tryb **Zadokowany** lub **Pływający** oraz wybrać konfigurację czatu. Gdy skończysz, kliknij **Gotowe**. **X** zamyka panel.
 - **Telefon lub tablet trzymany pionowo**: otwiera się panel (od dołu na telefonie; na tablecie po prawej na całą wysokość, zachowując rozmiar przy przechodzeniu między stronami) z najczęściej używanymi pozycjami (**Połączenie**, **Preset promptu**, **Persona**, **Lorebooki**), przełącznikami **Agenci**, **Trackery** i **Tłumacz** oraz opcją **Wszystkie ustawienia**. **Wszystkie ustawienia** pokazuje wszystkie sekcje w grupach: **Model**, **Osoby**, **Pamięć**, **Agenci i narzędzia**, **Wygląd**, **Pisanie** i **Ten czat**. Dotknij pozycji, żeby otworzyć tę sekcję jako osobną stronę, i dotknij strzałki wstecz, żeby wrócić.
 
 Ustawienia czatu nie otwierają się same po utworzeniu czatu. Po pierwszej odpowiedzi w twoim pierwszym czacie, gdy przez kilka sekund nie piszesz ani nie dotykasz ekranu, mała wskazówka wskazuje **Ustawienia czatu**; kliknij **Rozumiem**. Jeśli najpierw otworzysz ustawienia czatu, wskazówka się nie pokaże. Przycisk pomocy **?** w czacie otwiera nakładkę pomocy, która numeruje części czatu i objaśnia ikony pod wiadomościami. Kliknij lub dotknij dowolnego miejsca, żeby ją zamknąć. **Ukryj przycisk Pomoc na stałe** u dołu nakładki usuwa przycisk pomocy z twoich czatów.
@@ -59,7 +59,7 @@ To, które sekcje widać, zależy od trybu czatu. Sekcję **Impersonate** opisuj
 - **Zmienne czatu**: nazwany tekst, którego używasz ponownie przez `{{name}}`. Opis niżej.
 - **Połączone czaty**: łączy czat z innym czatem. Zobacz [Łączenie czatu Conversation z czatem Roleplay lub Game](connected-chats.md).
 - **Lorebooks** (lorebooki): podpina informacje o świecie. Zobacz [Lorebooki – przegląd](../lorebooks/overview.md).
-- **Chat Summary** (podsumowanie czatu): przeglądanie i tworzenie podsumowań. Zobacz [Memory Recall i podsumowania czatu](../agents/memory.md#chat-summary-roleplay). (Tam, gdzie działają podsumowania.)
+- **Podsumowania**: przeglądanie i tworzenie podsumowań. Zobacz [Memory Recall i podsumowania czatu](../agents/memory.md#summaries-in-roleplay). (Tam, gdzie działają podsumowania.)
 - **Aktywny kontekst**: pokazuje lorebooki i kontekst aktywne w tym czacie. Zobacz [Limity tokenów i rekurencja w lorebookach](../lorebooks/token-budgets.md#seeing-skipped-entries-in-active-context).
 - **Agents** (agenci): włącza pomocników. Zobacz [Agenci: pomocnicy AI w czatach](../agents/agents-overview.md).
 - **Agent activity** (aktywność agentów): pokazuje, co zrobili agenci. Pozwala ponownie uruchomić trackery, ponowić lub zatrzymać agentów i wyczyścić trackery. Zobacz [Agent activity](../roleplay/getting-started.md#agent-activity). (Roleplay, z włączonymi agentami lub funkcją Advanced Memory.)
@@ -82,9 +82,9 @@ Sekcja **Connection** wybiera model, który odpowiada w tym czacie. Wybór zmien
 1. Otwórz **Ustawienia czatu** i sekcję **Połączenie**.
 2. Dotknij pola **Model**. Pokazuje ono bieżący model.
 3. Sprawdź, czy pole informuje, że czat podąża za modelem **Main** (główny). Main to domyślny model ustawiany w **Connections** (Połączenia).
-4. Wybierz model. To samo okno wyboru otwiera przycisk modelu w polu wiadomości. Bieżący model zostaje na górze, a pod nim są ostatnio używane modele i modele oznaczone gwiazdką, zgrupowane według kont. Przeszukuj modele i konta albo użyj przycisku **Browse** (przeglądanie), aby otworzyć katalog jednego konta.
+4. Wybierz model. To samo okno wyboru otwiera przycisk modelu w polu wiadomości. Bieżący model zostaje na górze, a pod nim są ostatnio używane modele i modele oznaczone gwiazdką, zgrupowane według połączeń. Przeszukuj modele i połączenia albo użyj przycisku **Browse** (przeglądanie), aby otworzyć katalog jednego połączenia.
 
-**Tak samo jak Main** usuwa własny wybór czatu, więc czat zmienia model, gdy zmieniasz model Main. **Shuffle** (losowanie) wybiera inny model z twojej puli Shuffle przy każdej odpowiedzi. Zobacz [Funkcja Shuffle](../connections/organizing-connections.md#shuffle). Jeśli konto wymaga klucza albo jest wyłączone, jego model prowadzi do działania naprawczego. Jak dodać konto, opisuje przewodnik [Łączenie z dostawcą AI](../connections/connecting-to-a-provider.md).
+**Tak samo jak Main** usuwa własny wybór czatu, więc czat zmienia model, gdy zmieniasz model Main. **Shuffle** (losowanie) wybiera inny model z twojej puli Shuffle przy każdej odpowiedzi. Zobacz [Funkcja Shuffle](../connections/organizing-connections.md#shuffle). Jeśli połączenie wymaga klucza albo jest wyłączone, jego model prowadzi do działania naprawczego. Jak dodać połączenie, opisuje przewodnik [Łączenie z dostawcą AI](../connections/connecting-to-a-provider.md).
 
 ## Sprawdzanie zużycia czatu
 
@@ -129,9 +129,9 @@ Na komputerze ustawienia czatu zaczynają w trybie **Zadokowany** po prawej. Aby
 
 - Przesuwanie: przeciągnij pasek tytułu. Możesz też zaznaczyć go klawiaturą i użyć klawiszy strzałek; z klawiszem <kbd>Shift</kbd> kroki są większe.
 - Zmiana rozmiaru: przeciągnij krawędź lub narożnik. Możesz też zaznaczyć klawiaturą uchwyt w prawym dolnym rogu i użyć strzałek.
-- Przypinanie: kliknij **⋯** na pasku tytułu, a potem **Przypnij okno**. Przypięte okno zostaje otwarte po kliknięciu gdzie indziej i otwiera się ponownie po odświeżeniu strony. Nieprzypięte okno zamyka się po kliknięciu poza nim lub naciśnięciu <kbd>Esc</kbd>, chyba że piszesz albo korzystasz z otwartego menu.
+- Przypinanie: kliknij **⋯** na pasku tytułu, a potem **Przypnij okno**. Przypięte okno zostaje otwarte po kliknięciu gdzie indziej lub naciśnięciu <kbd>Esc</kbd> i otwiera się ponownie po odświeżeniu strony. Nieprzypięte okno zamyka się po kliknięciu poza nim lub naciśnięciu <kbd>Esc</kbd>, chyba że piszesz albo korzystasz z otwartego menu.
 - Blokowanie: kliknij **⋯**, a potem **Zablokuj okno**. Okna nie da się przesunąć ani zmienić jego rozmiaru, a jego przycisk zostaje w miejscu. Nadal można je otworzyć.
-- Zamykanie: kliknij **X**.
+- Zamykanie: kliknij **X**. Zadokowany panel zamyka się też po naciśnięciu <kbd>Esc</kbd> wewnątrz niego (chyba że piszesz w polu lub korzystasz z otwartego menu); kliknięcie gdzie indziej pozostawia go otwartym.
 
 Pasek tytułu okna zawiera tylko **⋯** i **X**. Pozostałe przyciski, takie jak **Resetuj widok**, są pozycjami w menu **⋯**, obok opcji dokowania, **Przypnij okno** i **Zablokuj okno**.
 
@@ -141,7 +141,7 @@ Okna pozostają w obszarze czatu. Okno lub przycisk może stać obok pola wiadom
 
 Te przyciski są na pasku tytułu.
 
-- **Help** (**?**) pokazuje etykiety objaśniające kontrolki czatu. Na telefonie najpierw zamyka panel Ustawienia czatu. Aby go ukryć, włącz **Ustawienia → Ogólne → Potwierdzenia i pomoc → Ukryj przycisk Pomoc czatu**.
+- **Help** (**?**) pokazuje etykiety objaśniające kontrolki czatu. Na telefonie najpierw zamyka panel Ustawienia czatu. Aby go ukryć, wyłącz **Ustawienia → Ogólne → Potwierdzenia i pomoc → Show the Help button in chats** (pokazuj przycisk pomocy w czatach).
 - **Resetuj widok** (okrągła strzałka) prosi o potwierdzenie, a potem przywraca początkowy układ tego czatu: wydzielone sekcje wracają na miejsce, a rozmiary, położenia, przypięcia i blokady okien wracają do stanu początkowego.
 - **Favorite layout** (ulubiony układ, gwiazdka) zapisuje to rozmieszczenie dla nowych czatów. Zobacz [Wybieranie układu dla nowych czatów](#choosing-a-layout-for-new-chats).
 - **Panel trackerów** (kość) włącza lub wyłącza panel w czacie Roleplay korzystającym z agentów lub funkcji Advanced Memory. Jest na pasku tytułu niezależnie od tego, czy ustawienia czatu są zadokowane, czy pływające. Przełącznik **Panel trackerów** w widoku **Szybki dostęp** (obok **Agenci** i **Tłumacz**) oraz pozycja **Panel trackerów** w **Agenci → Sterowanie trackerami** to ten sam przełącznik. Znajdziesz go, wpisując "tracker" w polu **Znajdź ustawienie** lub w **Ctrl+K**. Na komputerze panel otwiera się obok czatu (nad krawędzią czatu na iPadzie trzymanym poziomo). Na telefonie lub tablecie trzymanym pionowo otwiera go pasek sceny pod górnym paskiem. Zmienia też ustawienie Panel trackerów w **Ustawienia → Roleplay → Panel trackerów**.

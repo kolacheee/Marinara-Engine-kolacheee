@@ -8,7 +8,7 @@ Le forfait qu'il te faut :
 - **OpenAI (ChatGPT)** : un compte ChatGPT. Les limites d'utilisation dépendent du forfait.
 - **Grok CLI (Subscription)** : SuperGrok ou X Premium+.
 
-## Ajouter un compte par abonnement
+## Ajouter une connexion par abonnement
 
 Avant de commencer, sache que le CLI doit être installé et connecté sur l'ordinateur qui fait tourner le serveur Marinara. Ce n'est pas le téléphone ni le navigateur depuis lequel tu consultes Marinara. Si Marinara tourne sur un autre ordinateur ou dans Docker, fais les étapes 1 et 2 là-bas. Les commandes `npm` ont besoin de Node.js, que tu as déjà si tu as installé Marinara depuis le code source. Voir [Installation](../INSTALLATION.md).
 
@@ -83,13 +83,13 @@ Marinara exclut aussi ce que le CLI chargerait depuis ton dossier personnel pour
 
 ## Consommation du forfait
 
-Les comptes Claude (Subscription) et OpenAI (ChatGPT) peuvent afficher la part des limites de ton forfait que tu as déjà utilisée.
+Les connexions Claude (Subscription) et OpenAI (ChatGPT) peuvent afficher la part des limites de ton forfait que tu as déjà utilisée.
 
-1. Clique sur **⋯** sur la ligne du compte, choisis **Edit account** (modifier le compte) et ouvre **Usage and balance** (utilisation et solde).
+1. Clique sur **⋯** sur la ligne de la connexion, choisis **Modifier la connexion** et ouvre **Usage and balance** (utilisation et solde).
 2. Si les lectures externes sont désactivées, clique sur **Turn on** (activer).
 3. Active **Show the usage meter on the card** (afficher l'indicateur de consommation sur la carte), puis enregistre.
 
-Chaque fenêtre de limite reçoit une barre avec le pourcentage utilisé et le moment de sa réinitialisation, par exemple `58% · resets in 2h`. Les mêmes barres apparaissent dans le sélecteur de connexion d'un chat et dans les réglages **Connection** (connexion) du chat tant que ce compte est actif. Elles n'apparaissent pas pour **Shuffle** (mélange).
+Chaque fenêtre de limite reçoit une barre avec le pourcentage utilisé et le moment de sa réinitialisation, par exemple `58% · resets in 2h`. Les mêmes barres apparaissent dans le sélecteur de connexion d'un chat et dans les réglages **Connection** (connexion) du chat tant que cette connexion est active. Elles n'apparaissent pas pour **Shuffle** (mélange).
 
 - Les barres comptent toute l'utilisation de ton forfait, pas seulement celle de Marinara. Pour Claude, cela inclut Claude Code et claude.ai. Pour ChatGPT, cela inclut toute l'utilisation de Codex, comme le CLI Codex. Les chats sur chatgpt.com ont leurs propres limites et ne sont pas inclus.
 - Les services indiquent un pourcentage pour chaque fenêtre, sans aucun nombre de tokens.
@@ -100,7 +100,7 @@ Chaque fenêtre de limite reçoit une barre avec le pourcentage utilisé et le m
 ## Limites de ces services
 
 - Ils demandent un forfait payant (ou un forfait ChatGPT éligible) et le CLI connecté sur l'ordinateur de Marinara.
-- Aucun d'eux ne propose d'embeddings (des représentations numériques du texte). La recherche sémantique dans les lorebooks et le rappel de mémoire ont besoin d'un compte séparé pour les embeddings.
+- Aucun d'eux ne propose d'embeddings (des représentations numériques du texte). La recherche sémantique dans les lorebooks et le rappel de mémoire ont besoin d'une connexion séparée pour les embeddings.
 - **Send test message** (envoyer un message de test) exige de choisir d'abord un modèle, sauf pour Grok CLI.
 
 ## Guides associés

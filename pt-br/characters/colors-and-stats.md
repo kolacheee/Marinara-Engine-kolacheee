@@ -70,8 +70,19 @@ No novo layout, as reservas, os atributos e os campos de tracker têm uma seçã
 
 A aba **Stats** de uma persona tem dois blocos separados, cada um com seu próprio botão liga/desliga.
 
-- **Persona Status Bars** (barras de status da persona), ativadas com **Enable Persona Stats**, acompanham necessidades físicas e mentais. As barras iniciais são Satiety, Energy, Hygiene e Mood, cada uma com 100 de 100. Em **Status Bars**, cada barra tem nome, valor atual, máximo e cor. Clique em **Add** para criar uma e no X para remover uma.
+- **Persona Status Bars** (barras de status da persona), ativadas com **Enable Persona Stats**, acompanham necessidades físicas e mentais. As barras iniciais são Satiety, Energy, Hygiene e Mood, cada uma com 100 de 100. Em **Status Bars**, cada barra tem cor, ícone, nome e máximo. Clique em **Add** para criar uma e no X para remover uma.
 - **Enable Roleplay Stats** (Ativar Status de Roleplay) funciona como em um card de personagem. Ele dá à sua persona **Pools** (começando com HP e MP em 100 de 100) e **Attributes** (começando com STR, DEX, CON, INT, WIS e CHA em 10).
+
+#### Copiar ou colar barras de status como JSON
+
+JSON é um formato de texto simples para dados. Ele permite copiar um conjunto inteiro de barras de status para outra persona ou colar um conjunto de um guia.
+
+1. Na aba **Estatísticas** da persona, ative **Ativar o Persona Stats**.
+2. Ao lado de **Barras de status**, clique em **JSON**. As barras aparecem como uma lista, cada uma com `name`, `value`, `max` e `color`. O `value` é o valor inicial da barra em um chat novo.
+3. Copie o texto ou substitua-o pela lista que quiser.
+4. Clique em **Salvar** no cabeçalho.
+
+Se o texto não for JSON válido, ou se faltar um desses valores em uma barra ou ela tiver um `max` menor que 1, um erro aparece acima da caixa e as barras ficam como estavam até você corrigir. Para ver as barras como linhas novamente, clique em **Campos**.
 
 ### Escolhas de MRPG em um card
 
@@ -127,6 +138,7 @@ A aba **Stats** define o estado inicial do chat. Os agentes atualizam só os val
 | --- | --- |
 | **Pools** do personagem, como HP | O agente **Character Tracker**, conforme o combate, a cura e os acontecimentos da história. Ele não acompanha a persona do jogador. |
 | **Persona Status Bars** | O agente **Persona Stats**, depois de cada mensagem. |
+| **Reservas** da persona, como HP | O agente **Persona Stats**, quando **RPG pools** está ativado em **Persona fields**. Cada chat começa com os valores daqui. |
 | **Roleplay Stats** (Status de Roleplay), como STR e DEX | Nenhum agente. Eles são enviados com o card para o combate e o Game Mode, e para as rolagens opcionais no Roleplay ou no Game Mode. |
 
 Se você não ativar o agente correspondente, os valores controlados pelos trackers ficam nos padrões que você definiu. A aba **Stats** sozinha não atualiza nada durante o jogo. Para ativar esses agentes, veja [Referência dos agentes para download](../agents/built-in-agents.md).

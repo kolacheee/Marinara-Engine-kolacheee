@@ -36,7 +36,7 @@ As suas imagens, áudios e outros arquivos ficam em pastas próprias, ao lado de
 | `custom-stickers` | Imagens de stickers personalizados |
 | `notification-sounds` | O seu som de notificação personalizado |
 | `long-term-memory` | Dados do agente de memória de longo prazo |
-| `lorebooks/images`, `prompts/images`, `agents/images`, `connections/images` | Imagens anexadas a lorebooks, presets, agentes e contas |
+| `lorebooks/images`, `prompts/images`, `agents/images`, `connections/images` | Imagens anexadas a lorebooks, presets, agentes e conexões |
 
 A pasta de dados também guarda `backups/` (os seus [backups automáticos](backup-and-restore.md#automatic-backups)) e o arquivo da chave de criptografia. **Baixar o backup** inclui todas as pastas da tabela, `storage` e o arquivo da chave.
 

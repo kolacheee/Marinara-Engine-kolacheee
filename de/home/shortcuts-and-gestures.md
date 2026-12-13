@@ -4,6 +4,8 @@ Marinara lässt sich am Computer per Tastatur und auf Handy oder Tablet per Wisc
 
 Auf einem Mac bedeutet <kbd>Ctrl</kbd> hier <kbd>⌘</kbd> und <kbd>Alt</kbd> bedeutet <kbd>⌥</kbd> (Option), sofern nicht anders angegeben. Die Suche (<kbd>⌘</kbd>+<kbd>K</kbd>) und der Chat mit Professor Mari (<kbd>⌘</kbd>+<kbd>J</kbd>) lassen sich auf einem Mac oder iPad auch mit <kbd>Ctrl</kbd> öffnen, solange du nicht in einem Textfeld schreibst.
 
+Schaltflächen mit einem Tastenkürzel nennen es im Tooltip: Suche (<kbd>Ctrl</kbd>+<kbd>K</kbd>), **Professor Mari fragen** auf der Startseite (<kbd>Ctrl</kbd>+<kbd>J</kbd>), **✕** am offenen Tab (<kbd>Alt</kbd>+<kbd>W</kbd>) und **Neu generieren** an der neuesten Antwort (<kbd>Alt</kbd>+<kbd>R</kbd>).
+
 ## Zurück und vorwärts
 
 Wie ein Browser merkt sich Marinara besuchte Seiten: Chats, Charaktere, Lorebooks, Presets, Library-Bereiche, Docs, Professor Mari und Home. Du kannst zurück und wieder vorwärts gehen.
@@ -116,7 +118,7 @@ Halte eine Nachricht gedrückt, um ihre Aktionen zu öffnen. Auch jede Wisch- un
 
 - **Zurück:** **‹** oben auf einer Seite oder **Startseite**.
 - **Tabs wechseln:** der Tab-Button oben rechts öffnet **Alle Tabs**.
-- **Suche:** die Lupe in der Topbar.
+- **Suche:** die Schaltfläche **+** in der oberen Leiste.
 - **Chats aktualisieren:** **Liste aktualisieren** im **⋯**-Menü der Chatliste (am Computer der Kreispfeil oben).
 - **Antworten:** **Reply 1 of 3** auf der neuesten Antwort zeigt andere Versionen.
 - **Chat-Aktionen:** Halte die Chatzeile gedrückt.

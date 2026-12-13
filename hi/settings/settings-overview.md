@@ -71,8 +71,8 @@ Personal और External Extensions, Settings में नहीं हैं�
 | --- | --- |
 | **Language** | इंटरफ़ेस की भाषा और इन गाइड की भाषा। [Language](#language) देखें। |
 | **होम** | **बिल्ट-इन**, **एजेंट** और **निजी** में हर होम विजेट के लिए एक स्विच। होम पर **विजेट** यह सेक्शन खोलता है। देखें [होम विजेट](../home/welcome.md#home-widgets)। |
-| **पुष्टि और मदद** | **Confirm before deleting**, **Hide chat Help button**, **फ़ीचर की टिप** (**टिप फिर दिखाएँ** के साथ) और **Walkthroughs**। |
-| **Extras** | **Achievements**, **Disable seasonal Marinara themes** और **Music Player**। |
+| **पुष्टि और मदद** | **Confirm before deleting**, **Show the Help button in chats**, **फ़ीचर की टिप** (**टिप फिर दिखाएँ** के साथ) और **Walkthroughs**। |
+| **Extras** | **Achievements**, **Seasonal themes** और **Music Player**। |
 | **Professor Mari** | सर्च, तुरंत जवाब, Search और Professor Mari की विंडो का आकार, उसकी परमिशन और उसका रूप। देखें [Professor Mari](../home/professor-mari.md)। |
 | **नोटिफ़िकेशन** | सूचनाओं की जगह, ध्वनियाँ, ब्राउज़र और Android सूचनाएँ तथा ntfy से पुश। [सूचनाएँ](#notifications) देखें। |
 
@@ -92,10 +92,10 @@ Personal और External Extensions, Settings में नहीं हैं�
 | सेटिंग | क्या करती है |
 | --- | --- |
 | **Confirm before deleting** | Marinara किसी चैट, कैरेक्टर या दूसरी चीज़ को हमेशा के लिए मिटाए, उससे पहले पूछती है। डिफ़ॉल्ट: चालू। |
-| **Hide chat Help button** | Conversation, Roleplay और Game चैट से **Help** बटन छिपाती है। डिफ़ॉल्ट: बंद। |
+| **Show the Help button in chats** | Conversation, Roleplay और Game चैट में **मदद** बटन दिखाती है। बटन हटाने के लिए इसे बंद करें। डिफ़ॉल्ट: चालू। |
 | **Walkthroughs** | **Replay the welcome tour**, इस डिवाइस का वॉकथ्रू दोबारा चलाएँ, या **Show chat mode tips again**। [पहली बार का ट्यूटोरियल](../home/tutorial.md) देखें। |
 | **Achievements** | अचीवमेंट गिनती है, अनलॉक की सूचनाएँ और Achievements विजेट दिखाती है। [अचीवमेंट](../home/achievements.md) देखें। डिफ़ॉल्ट: चालू। |
-| **Disable seasonal Marinara themes** | Marinara के मौसमी लुक बंद करती है। डिफ़ॉल्ट: बंद। |
+| **Seasonal themes** | Marinara के मौसमी लुक साल में अपने समय पर अपने आप चालू होते हैं। अपना लुक बनाए रखने के लिए इसे बंद करें। डिफ़ॉल्ट: चालू। |
 | **Music Player** | छोटा Music Player दिखाती है। इसके लिए **Music DJ** एजेंट चाहिए, जो **Library → Agents** से मिलता है, और उसे इंस्टॉल करने तक यह स्विच धूसर रहता है। [Music DJ: Spotify, YouTube और लोकल म्यूज़िक](../media/music.md) देखें। डिफ़ॉल्ट: चालू। |
 
 **Show Android status bar** और **Open Android launcher**, **Settings → Appearance → Layout** में हैं और सिर्फ़ Android ऐप में दिखते हैं।
@@ -106,6 +106,8 @@ Marinara नोटिफ़िकेशन के लिए एक बिल्�
 
 1. **Settings → General → Notifications** खोलें।
 2. **Choose sound** पर क्लिक करें, जो **Custom sound** के नीचे है: MP3, WAV, OGG, M4A, MP4 या WebM, 10 MB तक।
+
+**Conversation reply sound**, **Roleplay reply sound** और **Game reply sound** तय करते हैं कि आपके दूसरी चैट पर होने के दौरान किन चैट में जवाब आने पर आवाज़ बजेगी। **Sounds only when Marinara isn\'t focused** Marinara देखते समय इन्हें शांत रखता है।
 
 यह आवाज़ इस सर्वर से जुड़े हर डिवाइस पर बजती है। आप उसे सुन सकते हैं, बदल सकते हैं या हटा सकते हैं। फ़ाइल पढ़ी न जा सके तो Marinara बिल्ट-इन टोन बजाता है। यह फ़ाइल बैकअप और प्रोफ़ाइल एक्सपोर्ट का हिस्सा है।
 
@@ -190,7 +192,7 @@ Marinara नोटिफ़िकेशन के लिए एक बिल्�
 
 ### संदेश की जानकारी
 
-ये स्विच **सेटिंग्स → चैट करना → संदेश की जानकारी** में हैं। **Show context usage** और **Show "older messages not sent" note** को छोड़कर सारे स्विच डिफ़ॉल्ट रूप से बंद हैं।
+ये स्विच **सेटिंग्स → चैट करना → संदेश की जानकारी** में हैं। **Show context usage**, **Show "older messages not sent" note** और **Show model switch notice** को छोड़कर सारे स्विच डिफ़ॉल्ट रूप से बंद हैं।
 
 | स्विच | क्या करता है |
 | --- | --- |
@@ -200,6 +202,7 @@ Marinara नोटिफ़िकेशन के लिए एक बिल्�
 | **Show context usage** | कनेक्शन स्विचर और Game की चैट सेटिंग्स में दिखाता है कि आखिरी नापी गई रिक्वेस्ट में कॉन्टेक्स्ट विंडो कितनी भरी थी। |
 | **Show message numbers** | हर संदेश पर एक नंबर दिखाता है। |
 | **Show "older messages not sent" note** | पुराने संदेश प्रॉम्प्ट में न समाए हों तो सबसे नए जवाब के नीचे एक नोट दिखाता है। बीच में कटा हुआ या खाली जवाब अपना अलग नोट फिर भी दिखाता है। |
+| **Show model switch notice** | चैट का मॉडल बदलने के बाद एक संदेश नए मॉडल का नाम दिखाता है, साथ में **वापस लें** और **इसे मेरा Main मॉडल बनाएँ** होते हैं। |
 
 **Include reasoning in exports** और **Include private notes in exports**, **सेटिंग्स → डेटा → चैट एक्सपोर्ट** में हैं। [चैट का एक्सपोर्ट और इंपोर्ट](../chats/export-import.md) देखें।
 

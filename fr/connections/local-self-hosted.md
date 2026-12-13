@@ -2,9 +2,9 @@
 
 Ce guide relie Marinara Engine à un modèle d'IA qui tourne sur ton propre ordinateur ou sur ton propre serveur, via un programme comme Ollama, LM Studio, KoboldCpp, llama.cpp, TabbyAPI, vLLM ou text-generation-webui (oobabooga). Pour Sidecar, le petit modèle intégré que Marinara fait tourner sans serveur séparé, voir [Configuration de Sidecar](local-model.md).
 
-## Configurer une connexion Custom
+## Configurer une connexion compatible OpenAI
 
-Dans l'application, ce type de compte s'appelle **Compatible avec OpenAI**. Cela veut dire que le serveur accepte le même format de requêtes que l'API de chat d'OpenAI. Ollama, LM Studio, KoboldCpp, llama.cpp, TabbyAPI, vLLM et text-generation-webui l'acceptent tous.
+Dans l'application, ce type de connexion s'appelle **Compatible avec OpenAI**. Cela veut dire que le serveur accepte le même format de requêtes que l'API de chat d'OpenAI. Ollama, LM Studio, KoboldCpp, llama.cpp, TabbyAPI, vLLM et text-generation-webui l'acceptent tous.
 
 Avant de commencer, installe un serveur de modèles, démarre-le et charge un modèle dans ce serveur. Par exemple, télécharge Ollama depuis `ollama.com` et suis ses étapes pour récupérer un modèle. Marinara se connecte au serveur et ne le démarre pas à ta place. Le serveur répond aux requêtes à une adresse web sur ton ordinateur, appelée point d'accès (endpoint).
 
@@ -12,10 +12,10 @@ Avant de commencer, installe un serveur de modèles, démarre-le et charge un mo
 2. Les serveurs que Marinara a trouvés en cours d'exécution sur son ordinateur apparaissent en premier, avec leur nombre de modèles. Sous **Auto-hébergé**, clique sur ton serveur : **Ollama**, **LM Studio**, **KoboldCpp**, **llama.cpp**, **TabbyAPI**, **vLLM** ou **text-generation-webui**. Tu peux aussi taper son nom dans **Rechercher des services** : `tabby`, `vllm`, `ooba` et `oobabooga` permettent aussi de les trouver. Pour tout autre serveur, clique sur **Proxy** en haut et tape son adresse.
 3. Vérifie le champ **Adresse du serveur**. Pour les serveurs nommés, il est déjà rempli avec leur adresse habituelle. Pour un autre serveur, tape son adresse. Voir le tableau ci-dessous. Une adresse de chat complète se terminant par `/chat/completions` fonctionne aussi. Marinara utilise la partie qui précède. Marinara vérifie l'adresse pendant que tu la saisis et indique sous le champ si le serveur répond.
 4. La plupart des serveurs locaux n'ont besoin d'aucune clé : laisse donc le champ **Clé API (facultative)** vide. TabbyAPI est différent : il crée une clé au premier démarrage et refuse les requêtes sans elle, donc son champ **Clé API** se trouve juste sous l'adresse. Colle la valeur `api_key` de `api_tokens.yml`, dans le dossier de TabbyAPI (ou désactive la vérification de clé avec `disable_auth`). **Plus d'options** contient **Requêtes par minute** et **Requêtes en parallèle** (voir [Les requêtes passent dans l'ordre des tâches](#requests-go-in-task-order)).
-5. Clique sur **Connecter**. Si la vérification a échoué, le bouton indique **Continuer quand même** et enregistre le compte sans vérification réussie.
-6. La fenêtre indique maintenant "_Ton compte_ est connecté", puis "N modèles trouvés dans _ton compte_. Les utiliser pour :" (ou "Trouvé dans _ton compte_ – à utiliser pour :"). Coche **Principal** pour que ce serveur réponde à tes chats. Quand le serveur propose plusieurs modèles, choisis le modèle dans le menu déroulant sous **Principal** ; sinon, la ligne en dessous nomme le modèle qu'il utilisera. Clique sur **Terminé**. **Passer pour l'instant** (ou fermer le panneau) ajoute le compte sans lui attribuer de tâche ; attribue-lui-en une plus tard dans l'encadré **Modèle principal**, en haut de **Connexions**.
+5. Clique sur **Connecter**. Si la vérification a échoué, le bouton indique **Continuer quand même** et enregistre la connexion sans vérification réussie.
+6. La fenêtre indique maintenant "_Ta connexion_ est connectée", puis "N modèles trouvés dans _ta connexion_. Les utiliser pour :" (ou "Trouvé dans _ta connexion_ – à utiliser pour :"). Coche **Principal** pour que ce serveur réponde à tes chats. Quand le serveur propose plusieurs modèles, choisis le modèle dans le menu déroulant sous **Principal** ; sinon, la ligne en dessous nomme le modèle qu'il utilisera. Clique sur **Terminé**. **Passer pour l'instant** (ou fermer le panneau) ajoute la connexion sans lui attribuer de tâche ; attribue-lui-en une plus tard dans l'encadré **Modèle principal**, en haut de **Connexions**.
 
-Le compte apparaît maintenant dans **Connexions** avec ses modèles. Pour le renommer, clique sur son titre.
+La connexion apparaît maintenant dans **Connexions** avec ses modèles. Un serveur nommé (Ollama, LM Studio...) garde son nom ; une connexion ajoutée par adresse sous **Proxy** porte le nom de cette adresse, comme `192.168.1.20:5001`. Pour la renommer, clique sur son titre.
 
 Si ça n'a pas marché :
 
@@ -26,11 +26,11 @@ Pour un serveur vocal que tu fais tourner, comme Kokoro ou AllTalk, voir [Ton pr
 
 ## Utiliser le modèle chargé sur le serveur
 
-Un serveur local ou auto-hébergé peut répondre avec le modèle qu'il a chargé ; son compte peut donc contenir un modèle **Par défaut**. Dans le tableau des connexions, il porte la mention "Le modèle chargé par le serveur" et n'a pas d'étoile.
+Un serveur local ou auto-hébergé peut répondre avec le modèle qu'il a chargé ; sa connexion peut donc contenir un modèle **Par défaut**. Dans le tableau des connexions, il porte la mention "Le modèle chargé par le serveur" et n'a pas d'étoile.
 
 - llama.cpp et KoboldCpp exécutent un seul modèle et répondent avec lui quel que soit le nom indiqué dans la requête ; Par défaut n'envoie donc aucun nom de modèle.
 - Ollama et LM Studio ont besoin d'un nom. Pour eux, Par défaut demande au serveur quel modèle tourne (`/api/ps` pour Ollama, le modèle chargé pour LM Studio) et envoie ce nom. Si aucun modèle ne tourne dans Ollama, la réponse s'arrête avec "Aucun modèle ne tourne dans Ollama" : démarre-en un avec `ollama run <model>`, ou ajoute un modèle nommé. Si Ollama, à son adresse habituelle (port 11434), ne répond pas à cette question, la réponse s'arrête avec "Ollama did not say which model is running" au lieu d'envoyer une requête sans nom.
-- Un nouveau compte pour un serveur sur ton ordinateur ou ton réseau peut commencer avec un modèle **Par défaut**, selon le serveur. Si le tien n'en a pas, ou pour en ajouter un plus tard, clique sur **⋯** sur le compte et choisis **Ajouter un modèle**. **Par défaut** est la première ligne.
+- Une nouvelle connexion pour un serveur sur ton ordinateur ou ton réseau peut commencer avec un modèle **Par défaut**, selon le serveur. Si la tienne n'en a pas, ou pour en ajouter un plus tard, clique sur **⋯** sur la connexion et choisis **Ajouter un modèle**. **Par défaut** est la première ligne.
 - Utilise **Par défaut** comme n'importe quel autre modèle : définis-le comme **Principal** dans l'encadré **Modèle principal**, ou choisis-le dans **Modèle pour ce chat**.
 - Clique sur **Par défaut** pour lui attribuer ses propres réglages, comme ses paramètres et son preset de prompt, comme tu le ferais pour un modèle nommé.
 
@@ -91,13 +91,13 @@ Le même modèle peut répondre aux questions de décision, comme les vérificat
 
 ## Les requêtes passent dans l'ordre des tâches
 
-Une connexion Custom à un serveur sur ton propre ordinateur ou ton réseau domestique reçoit deux requêtes à la fois de Marinara, dans l'ordre des tâches : les agents qui s'exécutent avant la réponse, puis la réponse, puis les agents qui s'exécutent en parallèle ou après elle, puis tout le reste. Une des deux places reste libre pour la réponse : un tracker ou un assistant de mémoire ne fait donc jamais attendre la réponse derrière lui.
+Une connexion compatible OpenAI à un serveur sur ton propre ordinateur ou ton réseau domestique reçoit deux requêtes à la fois de Marinara, dans l'ordre des tâches : les agents qui s'exécutent avant la réponse, puis la réponse, puis les agents qui s'exécutent en parallèle ou après elle, puis tout le reste. Une des deux places reste libre pour la réponse : un tracker ou un assistant de mémoire ne fait donc jamais attendre la réponse derrière lui.
 
-Si ton serveur exécute un nombre différent de requêtes à la fois (par exemple avec `OLLAMA_NUM_PARALLEL` dans Ollama, ou le réglage de parallélisme dans LM Studio ou KoboldCpp), clique sur **Clé, adresse, solde** sur la carte du compte pour ouvrir **Modifier le compte**, ouvre **Plus d'options** et règle **Requêtes parallèles** sur le même nombre (le champ affiche 2 quand il est vide). Avec deux requêtes simultanées ou plus, les trackers et les tâches en arrière-plan laissent une place libre pour la réponse. Avec 1, tout passe strictement une requête à la fois : une réponse peut donc attendre qu'un tracker en cours termine son travail.
+Si ton serveur exécute un nombre différent de requêtes à la fois (par exemple avec `OLLAMA_NUM_PARALLEL` dans Ollama, ou le réglage de parallélisme dans LM Studio ou KoboldCpp), clique sur **Clé, adresse, solde** sur la carte de la connexion pour ouvrir **Modifier la connexion**, ouvre **Plus d'options** et règle **Requêtes parallèles** sur le même nombre (le champ affiche 2 quand il est vide). Avec deux requêtes simultanées ou plus, les trackers et les tâches en arrière-plan laissent une place libre pour la réponse. Avec 1, tout passe strictement une requête à la fois : une réponse peut donc attendre qu'un tracker en cours termine son travail.
 
 ## L'interrupteur Treat as local/custom endpoint
 
-Dans **Edit model**, un interrupteur nommé **Treat as local/custom endpoint** (traiter comme un point d'accès local ou personnalisé) se trouve sous **Local / custom endpoint** (point d'accès local ou personnalisé). Il est désactivé par défaut. Il ne s'affiche que pour les anciens modèles qui ne sont pas liés à un compte. Les modèles que tu ajoutes aujourd'hui ne l'affichent jamais.
+Dans **Edit model**, un interrupteur nommé **Treat as local/custom endpoint** (traiter comme un point d'accès local ou personnalisé) se trouve sous **Local / custom endpoint** (point d'accès local ou personnalisé). Il est désactivé par défaut. Il ne s'affiche que pour les anciens modèles qui ne sont pas liés à une connexion. Les modèles que tu ajoutes aujourd'hui ne l'affichent jamais.
 
 Active-le pour un proxy ou un serveur auto-hébergé qui n'est pas un service connu. Il pousse Marinara à toujours tenter les appels d'outils, et il permet à Professor Mari d'utiliser une méthode d'outils de secours (un protocole d'outils en JSON) au lieu des seuls appels d'outils natifs. Active-le si Professor Mari s'arrête après avoir utilisé un outil, ou si ton serveur se dit compatible OpenAI mais gère mal les appels d'outils. Si ton modèle fonctionne sans, laisse-le désactivé.
 
@@ -112,7 +112,7 @@ Marinara envoie chaque requête au point d'accès de complétion de chat du serv
 | Réglage dans Marinara | Clé de la requête | Notes |
 | --- | --- | --- |
 | **Température**, **Top P**, **Tokens de sortie maximum** | `temperature`, `top_p`, `max_tokens` | Tous les serveurs. |
-| **Fréquence**, **Présence** | `frequency_penalty`, `presence_penalty` | Envoyés quand ils ne valent pas 0. |
+| **Pénalité de fréquence**, **Pénalité de présence** | `frequency_penalty`, `presence_penalty` | Envoyés quand ils ne valent pas 0. |
 | **Top K**, **Min P** | `top_k`, `min_p` | Envoyés aux points d'accès personnalisés quand ils ne valent pas 0. |
 | **Verbosité** | `verbosity` | Uniquement quand l'identifiant du modèle correspond à un modèle GPT-5 ou GPT-6. Les autres modèles ne reçoivent jamais ce paramètre. |
 | **Séquences d'arrêt** | `stop` | Une par ligne dans **Paramètres avancés** ; écris `\n` pour un saut de ligne. |

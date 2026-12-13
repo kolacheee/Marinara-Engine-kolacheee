@@ -35,7 +35,7 @@
 | **Personas**(用户角色) | 所有用户角色和分组，连同它们的头像。 |
 | **Lorebooks**(世界书) | 所有世界书、条目和文件夹。 |
 | **Presets**(预设) | 所有提示词预设和预设文件夹，**Marinara's Universal Preset**(Marinara 通用预设) 除外；它会恢复为内置版本。 |
-| **Connections**(连接) | 所有已保存的账号，以及与之关联的模型选择和语音设置。 |
+| **Connections**(连接) | 所有已保存的连接，以及与之关联的模型选择和语音设置。 |
 | **Automation & Addons**(自动化与插件) | 所有智能体设置、自定义工具、正则脚本和已同步的主题。不包括 Personal Extensions(个人扩展) 或 External Extensions。 |
 | **Media & Assets**(媒体与素材) | 背景、头像、立绘、图库、场景视频、字体和知识源文件。 |
 
@@ -51,7 +51,7 @@
 
 有些类别会删除名称之外的文件。即使你没有勾选 **Characters** 或 **Personas**，**Chats & Messages** 也会删除整个 `gallery` 文件夹，包括角色和用户角色的图库图片。
 
-清除操作不会影响你的其他设置、`backups/` 文件夹或 `.encryption-key` 文件。Personal Extensions、Game Mode 素材、自定义 emoji 和贴纸、通知音、世界书、预设、智能体和账号的图片，以及长期记忆文件也会保留。参见[Marinara 的数据保存在哪里](where-data-is-stored.md)。
+清除操作不会影响你的其他设置、`backups/` 文件夹或 `.encryption-key` 文件。Personal Extensions、Game Mode 素材、自定义 emoji 和贴纸、通知音、世界书、预设、智能体和连接的图片，以及长期记忆文件也会保留。参见[Marinara 的数据保存在哪里](where-data-is-stored.md)。
 
 ## Professor Mari 始终保留
 

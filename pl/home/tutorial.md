@@ -7,7 +7,7 @@ Samouczek to oprowadzenie z przewodnikiem, które uruchamia się przy pierwszym 
 1. Otwórz **Ustawienia → Ogólne → Potwierdzenia i pomoc**.
 2. W sekcji **Przewodniki** kliknij **Odtwórz ponownie powitalny samouczek**.
 
-Możesz też otworzyć **Zobacz wszystkie** w widgecie **Do wypróbowania** na ekranie głównym i kliknąć **Powtórz samouczek**. Samouczek zaczyna się od nowa, od pierwszego kroku.
+Możesz też otworzyć **Zobacz wszystkie** w widgecie **Wypróbuj teraz** na ekranie głównym i kliknąć **Powtórz samouczek**. Samouczek zaczyna się od nowa, od pierwszego kroku.
 
 Sekcja **Przewodniki** ma jeszcze dwa przyciski. **Odtwórz ponownie przewodnik (komputer)** (albo tablet lub telefon) powtarza krótkie oprowadzenie dla rodzaju urządzenia, którego używasz, a **Pokaż ponownie wskazówki trybów czatu** przywraca wskazówki każdego trybu czatu. Zobacz [Oprowadzenie dla każdego urządzenia](#walkthroughs-for-each-device).
 
@@ -16,7 +16,7 @@ Sekcja **Przewodniki** ma jeszcze dwa przyciski. **Odtwórz ponownie przewodnik 
 Na każdej karcie jest przycisk pomijania. Na pierwszej karcie nosi nazwę **Skip Tutorial** (pomiń samouczek). Na kolejnych kartach nosi nazwę **Skip** (pomiń). Kliknij go, żeby od razu zakończyć samouczek.
 
 - Przyciski **Pomiń**, **Pomiń samouczek** i przycisk na ostatniej karcie oznaczają samouczek jako ukończony, więc nie uruchomi się on już sam. Tylko przycisk na ostatniej karcie, **Zaczynamy**, odblokowuje osiągnięcie **Pilna nauka**.
-- Ostatnia karta proponuje też oprowadzenie **Podstawy AI** dla osób zaczynających czatowanie z AI: kliknij **Naucz mnie podstaw AI**, żeby je rozpocząć, albo **Zaczynamy**, żeby zostawić je na później. Jeśli pominiesz samouczek, małe okno zapyta o to raz później, po skonfigurowaniu pierwszego modelu Main. W obu przypadkach oprowadzenie pozostaje dostępne w **Do wypróbowania → Zobacz wszystkie → Podstawy AI** na ekranie głównym. Zobacz [Podstawy AI](ai-basics.md).
+- Ostatnia karta proponuje też oprowadzenie **Podstawy AI** dla osób zaczynających czatowanie z AI: kliknij **Naucz mnie podstaw AI**, żeby je rozpocząć, albo **Zaczynamy**, żeby zostawić je na później. Jeśli pominiesz samouczek, małe okno zapyta o to raz później, po skonfigurowaniu pierwszego modelu Main. W obu przypadkach oprowadzenie pozostaje dostępne w **Wypróbuj teraz → Zobacz wszystkie → Podstawy AI** na ekranie głównym. Zobacz [Podstawy AI](ai-basics.md).
 - Na ostatniej karcie jest lista wyboru języka przewodników w aplikacji. Zapisuje go tylko przycisk na ostatniej karcie; **Pomiń** zostawia go bez zmian. Później możesz go zmienić w **Ustawienia → Ogólne → Język → Język dokumentacji**.
 
 ## Jak działa samouczek
@@ -35,7 +35,7 @@ Kliknij **Dalej**, żeby przejść do następnej karty. Na telefonie lub tableci
 | 4 | **Trzy sposoby prowadzenia czatu** | Zakładki **Conversation**, **Roleplay** i **Game** oraz przeznaczenie każdego trybu. |
 | 5 | **Połączenia: zacznij tutaj** | Otwiera stronę Połączenia. Dodaj połączenie, zanim zaczniesz czat. |
 | 6 | **Ustawienia (i import z SillyTavern)** | Otwiera **Ustawienia** na zakładce **Ogólne** i informuje, że import z aplikacji SillyTavern jest w **Dane → Import z SillyTavern**. |
-| 7 | **Zakładki i wyszukiwanie** | Zakładki na górnym pasku i przycisk wyszukiwania (<kbd>Ctrl</kbd>+<kbd>K</kbd>). |
+| 7 | **Zakładki i wyszukiwanie** | Zakładki na górnym pasku i przycisk **+** do wyszukiwania (<kbd>Ctrl</kbd>+<kbd>K</kbd>). Na telefonie lub tablecie w pionie instrukcja mówi, żeby stuknąć tytuł pośrodku górnego paska, aby wyszukać. Na tablecie w poziomie mówi, żeby stuknąć **+**. |
 | 8 | **Docs – i wszystko gotowe!** | Przycisk **Dokumentacja**, lista wyboru języka przewodników i **Naucz mnie podstaw AI**. |
 
 Na telefonie lub tablecie samouczek dodaje kartę **Przydatne gesty** (łącznie dziewięć kroków). Na koniec wskazuje, gdzie wyłączyć gesty przesuwania: **Ustawienia → Skróty → Gesty dotykowe** (na telefonie lub tablecie bez klawiatury sekcja **Gesty dotykowe** jest na końcu **Ustawienia → Ogólne**).

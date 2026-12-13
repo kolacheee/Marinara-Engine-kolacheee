@@ -21,7 +21,7 @@ La lista **Provider** (Proveedor) tiene cuatro opciones.
 | **Google Translate** | Nada | El predeterminado. Gratis, sin clave. Hasta 5.000 caracteres por solicitud. |
 | **DeepL API** | Una API key (clave de API) de DeepL | Mayor calidad. Funcionan tanto las claves gratuitas como las de pago. |
 | **DeepLX (self-hosted)** | La URL de un servidor DeepLX | Para un servidor DeepLX que ejecutas por tu cuenta. |
-| **AI (via connection)** | Una cuenta de IA | Usa uno de tus modelos de IA para traducir. |
+| **AI (via connection)** | Una conexión de IA | Usa uno de tus modelos de IA para traducir. |
 
 Google Translate funciona sin configuración. Elige otro solo si necesitas lo que ofrece.
 
@@ -40,7 +40,7 @@ Si no funcionó: un código o un nombre incorrecto produce un error o un texto s
 
 ### DeepL API
 
-Elige **DeepL API** y pega la clave de tu cuenta de DeepL en **API key de DeepL**. Una clave que termina en `:fx` es una clave de nivel gratuito, y Marinara la envía al servicio gratuito de DeepL. Cualquier otra clave se trata como de pago.
+Elige **DeepL API** y pega la clave de tu conexión de DeepL en **API key de DeepL**. Una clave que termina en `:fx` es una clave de nivel gratuito, y Marinara la envía al servicio gratuito de DeepL. Cualquier otra clave se trata como de pago.
 
 ```text
 xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx:fx
@@ -62,7 +62,7 @@ Un servidor DeepLX en una dirección pública de internet no necesita este ajust
 
 Elige **AI (via connection)** para usar uno de tus modelos de IA. Aparecen tres campos.
 
-- **Connection** (Conexión): qué cuenta de IA traduce. Es obligatorio. Si lo dejas sin definir, la traducción falla con "Connection ID is required for AI translation". Consulta [Conectarse a un proveedor de IA](../connections/connecting-to-a-provider.md).
+- **Connection** (Conexión): qué conexión de IA traduce. Es obligatorio. Si lo dejas sin definir, la traducción falla con "Connection ID is required for AI translation". Consulta [Conectarse a un proveedor de IA](../connections/connecting-to-a-provider.md).
 - **Outgoing message prompt** (Prompt para mensajes salientes) e **Incoming response prompt** (Prompt para respuestas entrantes): las instrucciones que recibe la IA cuando traduce tus mensajes y sus propias respuestas. Ambos empiezan con un valor predeterminado integrado que puedes editar para este chat. `{{targetLanguage}}` se convierte en **Model language** o **My language**. Después de cambiar un prompt (las instrucciones enviadas a la IA), **Restore** (Restaurar) lo restablece. El prompt predeterminado es:
 
 ```text

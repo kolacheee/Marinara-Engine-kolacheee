@@ -58,7 +58,7 @@ Le renouvellement hebdomadaire automatique est désactivé, sauf si tu actives *
 
 Marinara tente un renouvellement une fois pour chaque personnage à chaque chargement de la page de l'application. S'il échoue, il ne réessaie pas avant que tu recharges la page. Clique sur **Generate** pour réessayer.
 
-**Schedule generation preferences**, dans la même zone **Schedules** de **Réglages du chat**, contient des consignes en texte libre sur la façon d'écrire les emplois du temps. Elles s'appliquent à chaque chat Conversation la prochaine fois que des emplois du temps sont générés. Exemple :
+**Schedule generation preferences**, sous le fuseau horaire dans **Réglages du chat → Messagerie autonome**, contient des consignes en texte libre sur la façon d'écrire les emplois du temps. Elles s'appliquent à chaque chat Conversation la prochaine fois que des emplois du temps sont générés. Exemple :
 
 ```text
 Make everyone go to sleep before midnight. I work 9-5 on weekdays.
@@ -83,6 +83,49 @@ Ouvre **Advanced timing** dans **Tuning** pour trois contrôles de plus.
 - **Daily safety limit** : le maximum de check-ins par jour pour ce personnage. Laisse **Default**, ou saisis un nombre entier de 1 ou plus. Si le chat a aussi un plafond numérique, le nombre le plus bas gagne. Sinon, ce nombre remplace le nombre de sociabilité.
 - **Delay while you're away** : des minutes en plus avant que le personnage réponde quand son statut est **Away**. Laisse vide pour un délai aléatoire de 1 à 3 minutes. Tu peux utiliser de 0 à 120.
 - **Delay while you're busy** : la même chose quand son statut est **Busy**. Laisse vide pour un délai aléatoire de 2 à 5 minutes. Tu peux utiliser de 0 à 120.
+
+### Temps partagé : lier les emplois du temps des personnages
+
+Lie les personnages qui partagent leur quotidien, comme des colocataires, une escouade ou un couple. **IA de l'emploi du temps** planifie alors la semaine de ce personnage autour des leurs. Un lien ne modifie jamais l'emploi du temps de l'autre personnage.
+
+1. Ouvre **Temps partagé** dans l'éditeur d'emploi du temps.
+2. Clique sur **Lier des personnages** et choisis un ou plusieurs personnages. Chacun obtient une ligne. Les personnages du chat ouvert figurent en premier, sous **Dans ce chat**.
+3. Choisis un **Type de lien** pour chaque ligne (tableau ci-dessous).
+4. Facultatif : décris ce qu'ils partagent dans **Ce qu'ils partagent**, par exemple `roommates; breakfast together at 7`.
+5. Clique sur **Enregistrer l'emploi du temps**. Les liens sont enregistrés avec l'emploi du temps.
+
+| Type de lien | Résultat |
+| --- | --- |
+| **Ensemble** | Les deux personnages planifient leur semaine l'un en fonction de l'autre. |
+| **Suit** | Ce personnage s'adapte à l'emploi du temps de l'autre. |
+| **Mène** | L'autre personnage s'adapte à l'emploi du temps de celui-ci. |
+
+Chaque paire de personnages possède un seul lien. Les éditeurs des deux personnages l'affichent, chacun de son point de vue (**Suit** d'un côté devient **Mène** de l'autre), et tu peux le modifier ou le supprimer depuis l'un ou l'autre. Si les liens **Suit** forment une boucle de trois personnages ou plus (A suit B, B suit C et C suit A), chaque paire directement liée planifie sa semaine ensemble, comme avec **Ensemble**.
+
+Quand tu génères les emplois du temps de plusieurs personnages à la fois, avec **Générer** dans **Réglages du chat** ou dans le **Gestionnaire des emplois du temps des personnages**, ceux des personnages liés sont planifiés en groupe :
+
+1. **IA de l'emploi du temps** définit d'abord ce que chaque groupe lié fait ensemble, comme un entraînement d'équipe ou un dîner, à la même heure pour tous ses membres. Le **Gestionnaire des emplois du temps des personnages** affiche alors **Planification du temps partagé** sur les lignes.
+2. La semaine de chaque personnage est ensuite rédigée autour de ces projets. Les personnages que les autres suivent passent en premier, puis ceux qui les suivent s'adaptent aux nouveaux emplois du temps.
+
+Les projets auxquels participe un emploi du temps figurent dans son éditeur sous **Temps partagé**, après **Prévu avec le groupe**. Ils sont en lecture seule ; génère à nouveau le groupe pour les modifier.
+
+La carte **Emploi du temps hebdomadaire** de l'**Éditeur de personnage** (section **Conversation**) nomme les personnages liés sous le résumé, après **Temps partagé avec**. Les lignes sous **Modifier les emplois du temps** dans **Réglages du chat** et dans le **Gestionnaire des emplois du temps des personnages** les nomment aussi.
+
+#### Emplois du temps périmés
+
+Un emploi du temps garde en mémoire les emplois du temps liés sur lesquels il s'est basé. Quand l'un d'eux change ensuite, il est marqué **Périmé**, avec le nom du personnage dont l'emploi du temps a changé :
+
+- une étiquette sur sa ligne dans le **Gestionnaire des emplois du temps des personnages**, qui propose aussi **Sélectionner les emplois du temps périmés** pour les régénérer ensemble,
+- une ligne pour ce personnage sous **Temps partagé** dans l'éditeur,
+- une ligne sur la carte **Emploi du temps hebdomadaire** dans l'**Éditeur de personnage**.
+
+Un lien ajouté après la rédaction de l'emploi du temps, ou un personnage lié sans emploi du temps, ne marque rien comme périmé.
+
+#### Réécrire les emplois du temps liés
+
+Quand tu enregistres un emploi du temps modifié sur lequel d'autres personnages se basent, l'éditeur propose **Réécrire N emplois du temps liés** avant de se fermer. Il réécrit les semaines de ces personnages autour de celle que tu as enregistrée et les enregistre directement, comme **Générer**, en affichant la progression de chacun. Clique sur **Terminé** pour passer cette étape. Un personnage lié dont l'emploi du temps est périmé à cause de celui-ci peut aussi être réécrit seul, avec **Réécrire** sur sa ligne sous **Temps partagé**.
+
+> **Remarque :** chaque lien **Ensemble** ou **Suit** ajoute l'emploi du temps de l'autre personnage à la requête Schedule AI : plus de liens consomment donc plus de tokens. Un lien **Mène** n'ajoute rien à la requête de ce personnage, sauf si les liens forment une boucle : une boucle compte comme **Ensemble**. Un personnage lié qui n'a pas encore d'emploi du temps est décrit par **Ce qu'ils partagent** et par le résumé de sa fiche (ou le début de sa description). Générer plusieurs personnages liés à la fois ajoute une requête Schedule AI par groupe pour leurs projets communs.
 
 ### Schedule AI : réécrire la semaine
 

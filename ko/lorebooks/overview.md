@@ -15,12 +15,11 @@ Eldoria is a rainy port city ruled by a council of nine merchants.
 ## 로어북 만들고 항목 추가하기
 
 1. **Library**(라이브러리)를 연 다음 **Lorebooks**(로어북)를 여세요. 컴퓨터에서는 Library가 오른쪽 사이드바에 있습니다. 휴대폰이나 세로로 든 태블릿에서는 오른쪽 위의 **Library**로 여는 전체 페이지입니다.
-2. 위쪽의 **New lorebook**(새 로어북)을 클릭하세요. **Create lorebook**(로어북 만들기) 창이 열립니다.
+2. 위쪽의 **New lorebook**(새 로어북)을 클릭하세요. 아직 저장되지 않은 새 로어북이 페이지로 열립니다.
 3. **Name**(이름)을 입력하세요. 반드시 입력해야 하는 필드입니다.
 4. 원하면 **Description**(설명)을 추가하세요.
 5. **Category**(범주)를 고르세요. 기본값은 **Other**입니다. 이 로어북을 캐릭터에 연결할 계획이라면 **Character**를 고르세요. 캐릭터의 선택 창에는 그 범주만 나오기 때문입니다.
-6. **Create lorebook**을 클릭하세요. 새 로어북이 목록에 나타납니다.
-7. 로어북 행을 클릭하세요. 로어북이 페이지로 열리고 왼쪽에 항목이 나열됩니다. 탭은 없으며, 위쪽의 **Book settings**(로어북 설정)에 로어북 전체의 설정이 있습니다.
+6. 위쪽의 **Save**(저장)를 클릭하세요. 이 단계 전에는 아무것도 저장되지 않습니다. 로어북이 저장되고 페이지로 열리며 왼쪽에 항목이 나열됩니다. 탭은 없으며, 위쪽의 **Book settings**(로어북 설정)에 로어북 전체의 설정이 있습니다.
 8. 항목 목록 위의 **New entry**(새 항목)를 클릭하세요. **New Entry**(새 항목)라는 새 항목이 항목 편집기에 열립니다. 컴퓨터에서는 페이지 오른쪽을 채우며, 휴대폰이나 세로로 든 태블릿에서는 전체 페이지로 열립니다.
 9. **Name**에 `Eldoria` 같은 이름을 입력하세요.
 10. **Primary keys**(주요 키워드)에 `Eldoria`를 입력하고 <kbd>Enter</kbd>를 누르세요.
@@ -95,6 +94,7 @@ Eldoria is a rainy port city ruled by a council of nine merchants.
 ### 로어북 정리하기
 
 - 행 끝의 **⋯**을 누르거나 행을 오른쪽 클릭하면 **Duplicate**(복제), **Move to folder**(폴더로 이동), **Export**(내보내기), **Select**, **Delete**가 나옵니다. 터치 화면에서는 행을 길게 누르세요. **Duplicate**는 모든 항목을 포함해 로어북을 복제하고 사본을 엽니다.
+- **Delete**(삭제)는 로어북을 **Recently deleted**(최근 삭제 항목)로 옮기며, 확인 메시지에 **Undo**(되돌리기)가 표시됩니다. 30일 안에 그곳에서 복원하면 항목과 캐릭터 및 채팅 연결도 함께 돌아옵니다. [최근 삭제 항목](../chats/managing-chats.md#recently-deleted)을 참고하세요.
 - 행을 다른 행 위나 아래로 끌어 원하는 순서로 배치하세요. 정렬 메뉴가 **My order**로 바뀝니다.
 - **New folder**(새 폴더)(제목 옆의 폴더 아이콘)는 라이브러리 폴더를 추가합니다. 로어북을 폴더 위로 끌어다 놓거나 **Move to folder**를 사용하세요. 이 폴더는 로어북 안의 항목 폴더와는 별개입니다. 폴더를 클릭하면 접히며, 폴더의 **⋯**으로 이름을 바꾸거나 삭제할 수 있습니다. 폴더를 삭제해도 로어북은 유지됩니다.
 - **Select**(제목 옆의 체크 아이콘)를 누르면 행마다 체크 상자가 나타납니다. 로어북을 고른 다음 아래쪽 바에서 **Move to folder**, **On or off**(켜기 또는 끄기), **Export**(`marinara-lorebooks.zip` 파일 하나로 내보내기), **Delete**를 사용하세요.
@@ -106,7 +106,7 @@ Eldoria is a rainy port city ruled by a council of nine merchants.
 그 아래에는 아이콘 버튼이 3개 있으며, 마우스를 올리면 이름이 표시됩니다.
 
 - **New**는 **Create Lorebook** 창을 엽니다.
-- **Import**(가져오기)는 파일 선택 창과 페이지 위쪽의 **Import lorebook**(로어북 가져오기) 막대를 엽니다. [로어북 가져오기와 내보내기](import-export.md)를 참고하세요.
+- **Import**(가져오기)는 가져오기 옵션과 **Browse…**(찾아보기…) 버튼이 있는 페이지 위쪽의 **Import lorebook**(로어북 가져오기) 막대를 엽니다. [로어북 가져오기와 내보내기](import-export.md)를 참고하세요.
 - **Select**(선택)는 다중 선택을 켜서 여러 로어북을 한 번에 내보내거나 삭제할 수 있게 합니다.
 
 버튼 아래에는 다음이 있습니다.

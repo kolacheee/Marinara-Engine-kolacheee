@@ -63,6 +63,16 @@ const db = await startup.phase("storage.open", () => getDB());
 
 <a id="one-line-per-failure"></a>
 
+## 저장소 처리 시간
+
+`db/file-backed-store.ts`는 채팅 파일을 메모리로 읽어 들일 때마다, 그리고 샤드를 저장할 때마다 로그 한 줄을 기록합니다(`logStorageStep`).
+
+- `event: "storage.load"`에는 채팅 ID인 `key`, `elapsedMs`, `rows`(다른 채팅의 파일에 잘못 저장되어 읽어 온 행도 포함), `bytes`(저장소가 알고 있는 해당 채팅의 샤드 파일이 디스크에서 차지하는 크기이며, 크기를 읽을 수 없는 파일은 0으로 계산)가 들어 있습니다. 로드는 동기적으로 읽고 파싱하므로 다른 모든 요청이 기다립니다. 500ms 이상이면 warn으로 기록되며 기본값인 `LOG_LEVEL=warn`에서 표시됩니다.
+- `event: "storage.save"`에는 `table/key`, `elapsedMs`, `chars`(직렬화된 JSON의 길이)가 들어 있습니다. `STORAGE_SKIP_UNCHANGED_WRITES`가 켜져 있으면 내용이 바뀌지 않은 샤드는 다시 쓰지 않지만 로그는 계속 표시됩니다. 기본적으로 켜져 있는 `STORAGE_YIELDING_SERIALIZE`가 켜진 동안에는 저장 시 조각 사이마다 실행을 양보하므로 긴 저장 시간은 대부분 실제 경과 시간입니다. 아주 큰 행 하나를 직렬화하고 완성된 텍스트를 합치는 작업은 여전히 다른 요청을 막으며, 메시지가 16,000개인 채팅에서는 약 100ms입니다. 500ms 이상이면 info로 기록됩니다.
+- 500ms 미만이면 둘 다 debug 로그입니다. 그 이상이면 키마다 1분에 최대 한 번 기록하며(`takeRateLimitedSlot`), 해당 수준에서 로그가 표시될 때만 횟수를 셉니다.
+
+긴 채팅의 지연을 제보하는 사용자는 `storage.load` warn 로그를 그대로 보내면 됩니다. 저장 문제라면 `LOG_LEVEL=info`를 요청하세요.
+
 ## 실패당 한 줄
 
 실패는 다음 동작을 결정하는 코드가 정확히 한 줄만 기록해야 합니다.

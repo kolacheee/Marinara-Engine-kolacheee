@@ -35,7 +35,7 @@
 | 4 | **Three Ways to Chat** | **Conversation**、**Roleplay** 和 **Game** 选项卡，以及各模式的用途。 |
 | 5 | **Connections: Set This Up First** | 打开连接页面。聊天前先添加一个连接。 |
 | 6 | **设置（以及 SillyTavern 导入）** | 打开**设置**的**常规**选项卡，并说明 SillyTavern 导入功能位于**数据 → SillyTavern 导入**。 |
-| 7 | **Tabs and Search** | 顶栏里的标签页和搜索按钮（<kbd>Ctrl</kbd>+<kbd>K</kbd>）。 |
+| 7 | **Tabs and Search** | 顶栏里的标签页和用于 Search 的 **+** 按钮（<kbd>Ctrl</kbd>+<kbd>K</kbd>）。在手机或竖屏平板上，会提示点击顶栏中间的标题来搜索。在横屏平板上，会提示点击 **+**。 |
 | 8 | **文档看完，一切就绪！** | **Docs**(文档) 按钮、指南的语言列表，以及**带我了解 AI 基础知识**。 |
 
 在手机或平板上，教程会多一张 **Handy Gestures**(便捷手势) 卡片（共九步）。最后会说明在哪里关闭滑动手势：**设置 → 快捷键 → 触控手势**（手机或平板没有键盘时，**触控手势**位于**设置 → 常规**末尾）。

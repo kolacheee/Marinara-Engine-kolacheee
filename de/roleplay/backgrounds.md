@@ -54,7 +54,7 @@ Der Hintergrund ändert sich jetzt von allein, wenn die Geschichte von Ort zu Or
 - **Galerie-Hintergründe** der Charaktere und der Persona im Chat anhand ihrer Ortsmarkierungen (etwa `dorm kitchen`) und Beschreibung.
 - **Angeheftete Orte** dieses Chats anhand der Namen der zugeordneten Bilder.
 
-Ein Bibliotheksbild, dessen Dateiname nur aus zufälligen Buchstaben und Zahlen besteht (etwa `70c60b32-6b8c-….jpg`) und das keine Tags hat, wird ausgelassen: Nichts sagt, welchen Ort es zeigt. Gib ihm einen Orts-Tag oder einen eindeutigen Namen, damit es auswählbar wird. Zeigt kein Eintrag den Schauplatz, behält der Agent das aktuelle Bild, statt zu raten.
+Ein Bibliotheksbild, dessen Dateiname nur aus zufälligen Buchstaben und Zahlen besteht (etwa `70c60b32-6b8c-….jpg`) und das keine Tags hat, wird ausgelassen: Nichts sagt, welchen Ort es zeigt. Gib ihm einen Orts-Tag oder einen eindeutigen Namen, damit es auswählbar wird. Wenn dein Modell für **Embeddings** Bilder lesen kann, etwa das integrierte Nemotron-3.5-Embed-1B, werden bis zu 40 solcher Bilder doch aufgelistet, jeweils mit den beiden Ortsarten, denen sie am ähnlichsten sehen (etwa „eine Burg, ein Turm“). Ein Bild zählt ab dem Zug, nachdem Marinara es gelesen hat. Das dauert auf einem Prozessor etwa 10 bis 15 Sekunden pro Bild. Zeigt kein Eintrag den Schauplatz, behält der Agent das aktuelle Bild, statt zu raten.
 
 **Chat-Einstellungen → Hintergrund** zeigt unter der Vorschau, warum das aktuelle Bild gewählt wurde. Die Zeile verschwindet, wenn du selbst ein Bild auswählst.
 

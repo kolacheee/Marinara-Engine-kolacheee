@@ -213,6 +213,31 @@ El editor de temas tiene una sección plegable **CSS Variable Reference**. Haz c
 
 Un tema puede definir cualquier variable de CSS que use Marinara, no solo estas. Algunos efectos tienen sus propias variables. Por ejemplo, `--marinara-theme-accent-pulse: enabled` solicita la animación de pulso del acento.
 
+## Qué variable colorea cada superficie
+
+Algunas variables colorean más superficies de lo que su nombre en la tabla sugiere, y Configuración sustituye dos de ellas por otra. Si un cambio parece no hacer nada, busca aquí la superficie.
+
+| Superficie | Variable que la colorea |
+| --- | --- |
+| La barra lateral y un panel abierto junto a ella o flotando en su propia ventana (Configuración, Chats, Personajes, Personas, Lorebooks, Presets, Conexiones, Agentes) | `--sidebar` |
+| Las páginas de los editores (de personajes, personas, presets, lorebooks, conexiones y agentes) | `--sidebar` en modo oscuro con el tema visual Default; en los demás casos, `--background` |
+| Las tarjetas, los cuadros dentro de los editores y los paneles y botones de los controles del chat | `--card` |
+| Los menús desplegables | `--popover` |
+| Ajustes del chat y las demás ventanas del chat | `--mari-window-bg`. Sin configurar, usa el color propio del estilo del widget del chat (los estilos Mari y Dottore establecen uno) y luego `--card`. Con esos estilos, `--card` por sí solo no cambia el color de las ventanas; establece `--mari-window-bg` (consulta [Dar estilo a las ventanas y secciones del chat](#styling-chat-windows-and-drawers)) |
+| La página detrás de todo | `--background` |
+
+**Dentro de Configuración**, tanto `--background` como `--secondary` se establecen en `--sidebar`, así que cambiar `--background` no hace nada allí. Las tarjetas de sección de Configuración se dibujan al 55% de ese color, por lo que un `--sidebar` transparente deja ver el fondo dos veces: con una opacidad de 0,65, las tarjetas quedan en torno a 0,36.
+
+**Para un tema transparente ("de cristal")**, mantén `--background` opaco y haz translúcidas las superficies que están encima. Un panel que flota sobre otro contenido necesita más opacidad para seguir siendo legible que uno situado a su lado. Si los paneles son difíciles de leer, aumenta primero la opacidad de `--sidebar`, luego la de `--card` y después la de los colores `--mari-window-*`:
+
+```css
+:root {
+  --background: #0b1220;
+  --sidebar: rgb(16 28 46 / 0.88);
+  --card: rgb(24 40 64 / 0.8);
+}
+```
+
 ## Dar estilo a ventanas y secciones del chat
 
 En una computadora, **Ajustes del chat** se abre como ventana móvil. Sus secciones plegables se llaman **drawers**. Una sección puede salir a su propia ventana y luego minimizarse a un botón pequeño que puedes mover, llamado **bubble**.
@@ -308,6 +333,33 @@ Define una variable en `:root` para cambiar todas las ventanas, o en un selector
 }
 ```
 
+## Dar estilo a los paneles flotantes
+
+En una computadora, Configuración, Chats, Personajes, Personas, Lorebooks, Presets, Conexiones y Agentes pueden flotar en su propia ventana (consulta [Hacer flotar un panel junto a tu trabajo](../settings/settings-overview.md#float-a-panel-beside-your-work-computer)). Estas ventanas no son ventanas del chat, así que las clases anteriores no se aplican a ellas. Un tema puede usar estas:
+
+| Parte | Clase o atributo |
+| --- | --- |
+| La capa que contiene un panel flotante | `.mari-snap-float` |
+| La ventana del panel | `.mari-snap-float__panel` |
+| Su barra de título | `.mari-snap-float__header` |
+| La posición de la ventana | `data-snap-float` en `.mari-snap-float`: `"free"` cuando se coloca en cualquier lugar, `"left"` o `"right"` cuando se acopla a un borde de la pantalla, `"max"` cuando ocupa toda la pantalla |
+
+El fondo de la ventana es `--sidebar`, así que un tema que establezca `--sidebar` ya cambia su color. Usa las clases para los bordes, las esquinas redondeadas, las sombras o el desenfoque detrás de la ventana. Las reglas de tu tema anulan las predeterminadas sin `!important`:
+
+```css
+.mari-snap-float__panel {
+  backdrop-filter: blur(14px);
+}
+
+.mari-snap-float[data-snap-float="free"] > .mari-snap-float__panel {
+  box-shadow:
+    0 0 0 1px rgb(120 170 255 / 0.3),
+    0 24px 48px -12px rgb(0 0 0 / 0.5);
+}
+```
+
+Da estilo solo a estas ventanas. Nunca las uses para ocultar, cubrir o mover un control.
+
 ## Dar estilo a mensajes, campos de entrada y controles del chat
 
 Los tres interruptores **Apply preset** también permiten que un tema personalizado use el diseño de los widgets en el resto del chat. Un tema puede sustituir cada parte con las variables siguientes. Pide a Professor Mari un tema de chat a juego si prefieres no escribir el CSS tú mismo.
@@ -348,6 +400,8 @@ Por ejemplo, con **Apply preset font** y **Apply preset colors** activados:
 
 Las variables sin definir siguen los ajustes y el preset de los widgets. El interruptor correspondiente debe estar activado para que estas variables se apliquen mediante el estilo integrado. Los mensajes de Conversation conservan su propia forma incluso con **Apply preset shape** activado. Los temas personalizados también pueden apuntar directamente a las clases; mantén los contornos de foco, los menús y el contenido de los mensajes fuera de cualquier recorte decorativo.
 
+Las burbujas de Conversation tienen un ancho máximo predeterminado de `32rem`. Establece `--mari-conversation-bubble-max-width` para cambiarlo, con o sin los interruptores **Apply preset**, por ejemplo `:root { --mari-conversation-bubble-max-width: 100%; }`. En una computadora, **Ancho personalizado de burbuja** en **Configuración → Conversation → Diseño de Conversation** tiene prioridad mientras está activado.
+
 En los teléfonos, el menú de tres puntos se despliega en botones redondos. Su activador es `[data-chat-tools-menu-button]`, la columna abierta es `[data-chat-tools-menu]` y cada elemento de la lista tiene `data-chat-tools-menu-item` con el ID de su ventana. Los botones de herramientas usan `.mari-window-bubble.mari-chat-tools-button` y `data-chat-tools-menu-tool` con ese mismo ID. La columna no tiene marco de ventana; sus botones siguen los colores de los widgets y el tamaño de los botones, independientemente de los tres interruptores para el resto del chat, y conservan su forma redonda.
 
 ## Dar estilo a las hojas de personaje
@@ -372,10 +426,14 @@ La hoja de un conjunto de reglas se ve igual en Roleplay y Game. Estas clases y 
 Este ejemplo muestra el rango 2 de un conjunto como dos estrellas. Añade un par de reglas así por cada rango que quieras cambiar. Úsalo solo si muestra rangos como puntos, nombres, números romanos o números: si muestra valores de prueba, `__rank-value` contiene ese valor y esto lo ocultaría.
 
 ```css
-.mari-ruleset-sheet[data-ruleset="local/my-rules"] .mari-ruleset-sheet__rank[data-rank="2"] .mari-ruleset-sheet__rank-value {
+.mari-ruleset-sheet[data-ruleset="local/my-rules"]
+  .mari-ruleset-sheet__rank[data-rank="2"]
+  .mari-ruleset-sheet__rank-value {
   font-size: 0;
 }
-.mari-ruleset-sheet[data-ruleset="local/my-rules"] .mari-ruleset-sheet__rank[data-rank="2"] .mari-ruleset-sheet__rank-value::after {
+.mari-ruleset-sheet[data-ruleset="local/my-rules"]
+  .mari-ruleset-sheet__rank[data-rank="2"]
+  .mari-ruleset-sheet__rank-value::after {
   content: "★★";
   font-size: 0.6875rem;
 }

@@ -8,13 +8,15 @@ Die Seite **Characters** (Charaktere) in der Bibliothek rechts listet jeden Char
 
 - **Browse online** (online durchsuchen) öffnet den [Card Browser](bot-browser.md), in dem du Charaktere auf öffentlichen Seiten findest.
 - **Import** (Importieren) lädt eine Charakterdatei. Siehe [Charakterkarten importieren und exportieren](import-export.md).
-- **New character** (neuer Charakter) öffnet das Fenster **Charakter erstellen**, leer oder mit einer Vorlage. Die Karte **New character** im Raster bewirkt dasselbe.
+- **Neuer Charakter** öffnet einen neuen, ungespeicherten Charakter als Seite; er wird gespeichert, wenn du auf **Speichern** klickst (siehe [Einen Charakter erstellen](creating-and-editing-characters.md#create-a-character)). Die Karte **Neuer Charakter** im Raster bewirkt dasselbe, leer oder mit einer Vorlage.
 - **Search characters or tag:name** (Charaktere oder tag:name durchsuchen) filtert die Karten (siehe [Suche](#search)).
 - **Tags** neben dem Suchfeld grenzt die Karten auf die gewählten Tags ein (siehe [Tags](#tags)).
 - **Favoriten** und **Kürzlich bearbeitet** grenzen die Karten ein. Auf einem Handy stehen sie gemeinsam in einer Liste **Filter**.
 - Das Sortiermenü bietet **A to Z** (A bis Z), **Z to A** (Z bis A), **Newest** (Neueste), **Oldest** (Älteste) und **My order** (meine Reihenfolge).
 - Mit den drei Größenschaltflächen stellst du die Karten klein, mittel oder groß dar.
-- **New folder** (Neuer Ordner, das Ordnersymbol) und **Select** (Auswählen, das Häkchen-Symbol) stehen neben dem Seitentitel.
+- **New folder** (Neuer Ordner, das Ordnersymbol) und **Select** (Auswählen, das Häkchen-Symbol) stehen neben dem Seitentitel. Gelöschte Charaktere bleiben 30 Tage unter [Kürzlich gelöscht](../chats/managing-chats.md#recently-deleted).
+
+Auf jeder Listenseite der Bibliothek öffnet **Neu** einen neuen, ungespeicherten Eintrag als Seite. Erst wenn du auf **Speichern** klickst, wird etwas gespeichert.
 
 In einem breiten Fenster liegt die Characters-Seite wie die Startseite und die anderen Bibliothekslisten (Personas, Lorebooks, Presets, Verbindungen, Agenten, Assets und weitere) in einer zentrierten Spalte, ungefähr so breit wie die der Startseite. Ein Charakter, Lorebook oder Preset, den du zum Bearbeiten öffnest, nutzt weiterhin die volle Breite.
 
@@ -40,7 +42,7 @@ Zeig auf eine Karte und klick oben links auf **⋯**, oder klick mit der rechten
 - **Zu Favoriten hinzufügen** (oder **Aus Favoriten entfernen**) markiert den Charakter, ohne ihn zu öffnen.
 - **Export** (Exportieren) lädt den Charakter im nativen Format von Marinara herunter.
 - **Select** beginnt die Auswahl, wobei diese Karte schon ausgewählt ist.
-- **Delete** (Löschen) entfernt den Charakter, nachdem du bestätigt hast.
+- **Löschen** verschiebt den Charakter nach deiner Bestätigung nach **Recently deleted**. Für ein paar Sekunden erscheint die Meldung **Moved … to Recently deleted** mit **Rückgängig**. Danach kannst du ihn 30 Tage lang unter [Kürzlich gelöscht](../chats/managing-chats.md#recently-deleted) wiederherstellen, samt Chats, Lorebook-Verknüpfungen, Sprites und Galerie.
 
 ### Deine eigene Reihenfolge
 
@@ -62,7 +64,7 @@ Ein geöffneter Ordner ohne Inhalt zeigt an, dass er leer ist und wie du ihn fü
 
 **Tags** in der Leiste listet jedes Tag deiner Bibliothek auf: Wählst du eines, wird es allen ausgewählten Charakteren hinzugefügt oder entfernt, wenn sie es bereits alle haben. **Neuer Tag…** oben fügt allen ein Tag hinzu, dessen Namen du eingibst. Entspricht der Name bis auf die Groß- und Kleinschreibung einem vorhandenen Tag, wird dieses verwendet.
 
-**Export** lädt eine ZIP-Datei namens `marinara-characters.zip` herunter. Vor **Delete** wirst du um Bestätigung gebeten. Klick in der Leiste auf **X** oder drück <kbd>Esc</kbd>, um die Auswahl zu beenden.
+**Export** lädt eine ZIP-Datei namens `marinara-characters.zip` herunter. **Löschen** bittet zuerst um Bestätigung und verschiebt die Charaktere dann nach **Recently deleted**; einmal **Rückgängig** bringt sie alle zurück. Klick in der Leiste auf **X** oder drück <kbd>Esc</kbd>, um die Auswahl zu beenden.
 
 Die Sortierung **Favorites first** (Favoriten zuerst) und das Löschen eines Tags von allen Charakteren gibt es im Characters-Panel des klassischen Layouts, das unten beschrieben wird. Mit **New layout** (Neues Layout) unter **Settings → Appearance → Theme** (Einstellungen → Darstellung → Theme) wechselst du dorthin und auf demselben Weg wieder zurück.
 

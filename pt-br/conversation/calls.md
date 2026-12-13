@@ -11,14 +11,14 @@ O Marinara grava o seu microfone ou a sua câmera no seu navegador. Dependendo d
 ## O que você precisa
 
 - **Calls** instalado.
-- Um chat de Conversation com pelo menos um personagem e uma conta para o modelo que escreve as respostas.
+- Um chat de Conversation com pelo menos um personagem e uma conexão para o modelo que escreve as respostas.
 - **Audio/Video Calls** e **Call Audio Pipeline** ativados nas configurações do chat.
-- Opcional: uma conta de Text to Speech, para os personagens falarem. Sem ela, eles respondem em texto.
+- Opcional: uma conexão de Text to Speech, para os personagens falarem. Sem ela, eles respondem em texto.
 - Opcional: o modo de microfone padrão precisa de um download único do Local Whisper (veja [Baixe o Local Whisper](#download-local-whisper)). Você pode, em vez disso, digitar no chat da chamada.
 
 ## Configure a sua primeira chamada
 
-Antes de começar: você precisa de um chat de Conversation com pelo menos um personagem e de uma conta para o modelo que escreve as respostas (veja [Conectando a um provedor de IA](../connections/connecting-to-a-provider.md)).
+Antes de começar: você precisa de um chat de Conversation com pelo menos um personagem e de uma conexão para o modelo que escreve as respostas (veja [Conectando a um provedor de IA](../connections/connecting-to-a-provider.md)).
 
 1. Opcional: configure o Text to Speech (veja [Configure o Text to Speech](#set-up-text-to-speech)). Sem ele, todo personagem entra só em texto.
 2. Abra o chat e depois abra **Configurações do chat → Agentes → Calls**.
@@ -43,7 +43,7 @@ A chave geral **Commands** na mesma seção precisa estar ativada para os comand
 O Text to Speech decide quais personagens podem falar e com qual voz. Leia [Configuração do Text to Speech (TTS)](../media/tts-setup.md) para o passo a passo completo. Em resumo:
 
 1. Abra **Conexões** e clique na linha **Voz** da página **Tarefas**.
-2. Escolha um modelo ou serviço de voz. Escolher um deles ativa a conversão de texto em voz. A conta desse modelo fornece a chave e o endereço.
+2. Escolha um modelo ou serviço de voz. Escolher um deles ativa a conversão de texto em voz. A conexão desse modelo fornece a chave e o endereço.
 3. Clique na engrenagem da linha **Voz** para abrir **Configurações de voz**.
 4. Em **Quem fala**, escolha uma **Voz compartilhada** ou dê vozes próprias a personagens e personas em **Vozes de personagens e personas**. Vozes por personagem deixam as chamadas em grupo mais fáceis de acompanhar.
 5. Clique em **Prévia** para confirmar que você ouve áudio.
@@ -98,7 +98,7 @@ O soundboard tem quatro sons embutidos que você não pode excluir: **Soft Chime
 
 Esta parte é opcional e avançada. **Character video presence** troca um bloco de avatar parado por um clipe em loop do personagem, feito por IA. Ela vem desativada. A chave fica em **Configurações do chat → Agentes → Calls**.
 
-Antes de começar: adicione uma conta de Video Generation em **Connections** e marque uma como **Default for Videos**, ou escolha uma a cada vez.
+Antes de começar: adicione uma conexão de Video Generation em **Connections** e marque uma como **Default for Videos**, ou escolha uma a cada vez.
 
 1. Abra o editor de um personagem ou de uma persona.
 2. Abra a aba **Sprites** e depois a subaba **Clips**.
@@ -125,8 +125,8 @@ O Local Whisper transforma a sua fala em texto no computador que executa o Marin
 
 Antes de começar: instale o Calls. A seção fica escondida sem ele.
 
-1. Abra **Connections** e encontre **Speech to text** em **On this device**. Se ele não está listado, clique em **Add account** e escolha **Speech to text**.
-2. Encontre **Local speech model** nessa página.
+1. Abra **Conexões** e encontre **Modelo de fala local** no card **Neste dispositivo**.
+2. Clique em **Modelo de fala local** nesse card.
 3. Escolha um modelo:
    - **Whisper Tiny (Multilingual)**: cerca de 180 MB para baixar e 350 MB de memória. O melhor para celulares e computadores mais antigos.
    - **Whisper Base (Multilingual)**: cerca de 320 MB para baixar e 650 MB de memória. Melhor com fala confusa.
@@ -192,7 +192,7 @@ Quando uma chamada termina, um cartão aparece na Conversation. O título dele �
 | Um personagem digita em vez de falar | Confira as suas configurações de Text to Speech e as atribuições de voz. Veja [Configuração do Text to Speech (TTS)](../media/tts-setup.md). |
 | O modelo entende mal a minha fala | Tente **Whisper Base (Multilingual)**, reduza o ruído, ou use **Provider-native audio/video** se o seu modelo aceita. Para um idioma que o Whisper trata mal, [use o seu próprio servidor de speech-to-text](#use-your-own-speech-to-text-server) e defina o **Language** dele. |
 | O botão de câmera ou de tela está desativado | Use o modo **Provider-native audio/video** e ative **Camera and screen input**. O seu modelo também precisa aceitar entrada de câmera ou de tela. |
-| Um personagem para de responder no meio da chamada | Confira a conta de modelo do chat e depois envie uma mensagem no chat da chamada de novo. |
+| Um personagem para de responder no meio da chamada | Confira a conexão de modelo do chat e depois envie uma mensagem no chat da chamada de novo. |
 | A chamada não funciona no meu celular | O chat da chamada se abre com **Open call chat**. Para a fala, confirme que o TTS está configurado. Para o microfone, valem os mesmos passos do Local Whisper e de permissão. |
 
 ## Guias relacionados

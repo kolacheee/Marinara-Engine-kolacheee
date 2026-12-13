@@ -21,7 +21,7 @@ Marinara Engine 可以把聊天消息在不同语言之间互译。本指南介�
 | **Google Translate** | 什么都不用 | 默认选项。免费，不需要密钥。单次请求最多 5000 个字符。 |
 | **DeepL API** | 一个 DeepL API 密钥 | 质量更高。免费密钥和付费密钥都能用。 |
 | **DeepLX (self-hosted)** | 一个 DeepLX 服务器地址 | 用于自己运行的 DeepLX 服务器。 |
-| **AI (via connection)** | 一个 AI 账号 | 用你的某个 AI 模型来翻译。 |
+| **AI (via connection)** | 一个 AI 连接 | 用你的某个 AI 模型来翻译。 |
 
 Google Translate 不需要任何设置。只有需要别的服务商提供的能力时，才去换。
 
@@ -40,7 +40,7 @@ Google Translate、DeepL API 和 DeepLX 填简短的语言代码，例如 `en`�
 
 ### DeepL API
 
-选择 **DeepL API**，把 DeepL 账号的密钥粘贴到 **DeepL API 密钥** 里。以 `:fx` 结尾的是免费版密钥，Marinara 会把它发到 DeepL 的免费服务。其他密钥一律按付费密钥处理。
+选择 **DeepL API**，把 DeepL 连接的密钥粘贴到 **DeepL API 密钥** 里。以 `:fx` 结尾的是免费版密钥，Marinara 会把它发到 DeepL 的免费服务。其他密钥一律按付费密钥处理。
 
 ```text
 xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx:fx
@@ -62,7 +62,7 @@ DeepLX 服务器在公网地址上的话，就不需要这项设置。
 
 选择 **AI (via connection)**，用你的某个 AI 模型来翻译。此时会出现三个输入框。
 
-- **Connection**(连接)：由哪个 AI 账号负责翻译，必须选。留空的话翻译会失败，并提示“Connection ID is required for AI translation”。见[连接 AI 服务商](../connections/connecting-to-a-provider.md)。
+- **Connection**(连接)：由哪个 AI 连接负责翻译，必须选。留空的话翻译会失败，并提示“Connection ID is required for AI translation”。见[连接 AI 服务商](../connections/connecting-to-a-provider.md)。
 - **Outgoing message prompt**(传出消息提示词) 和 **Incoming response prompt**(传入回复提示词)：AI 翻译你的消息和它自己的回复时收到的指令。两者一开始都是内置的默认提示词，可以只针对当前聊天修改。`{{targetLanguage}}` 会替换成 **Model language** 或 **My language**。改动某段提示词之后，**Restore**(恢复) 可以把它恢复原样。默认提示词是：
 
 ```text

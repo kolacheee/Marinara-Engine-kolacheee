@@ -9,7 +9,7 @@ Zestaw zasad to jeden plik JSON. Zawiera dane, nie kod, więc nic się w nim nie
 1. Skopiuj przykładowy plik pasujący do sposobu rzucania w twoim systemie:
    - [`ember-roads.json`](https://github.com/Pasta-Devs/Marinara-Engine/blob/staging/docs/examples/rulesets/ember-roads.json) to niewielki system 2d6 z trzema cechami. Pokazuje, że format nie zakłada d20 ani sześciu atrybutów.
    - [`gravewatch.json`](https://github.com/Pasta-Devs/Marinara-Engine/blob/staging/docs/examples/rulesets/gravewatch.json) to niewielka pula kości dziesięciościennych z trzema cechami i sześcioma umiejętnościami zawodowymi.
-   - Oficjalny [pakiet 5e (SRD 5.1)](https://github.com/Pasta-Devs/Marinara-Agents/tree/staging/packages/ruleset-5e-2014), czyli pełnowymiarowy przykład. Jego `ruleset.json` i `catalogs/` to pliki instalowane przez Agent Organizer.
+   - Oficjalny [pakiet 5e (SRD 5.1)](https://github.com/Pasta-Devs/Marinara-Agents/tree/staging/packages/ruleset-5e-2014), czyli pełnowymiarowy przykład. Jego `ruleset.json` i `catalogs/` to pliki instalowane ze strony Agenci.
 2. Zmień `id` na własne. Identyfikator zawiera małe litery, cyfry i pojedyncze łączniki, np. `ember-roads`.
 3. Otwórz kopię w edytorze tekstu, takim jak Notatnik albo VS Code, i zapisz ją z końcówką `.json`. Najpierw zmień `name`, potem nazwy atrybutów w `sheet`, a następnie `rests` i tekst `gm`. Sekcja [Części pliku](#parts-of-the-file) wymienia każdy klucz, a sekcja [Strony referencyjne](#reference-pages) zawiera linki do stron, które je objaśniają.
 4. Zaimportuj plik (zobacz [Wypróbowanie zestawu zasad](#try-your-ruleset)). Import sprawdza cały plik i wskazuje błędy wiersz po wierszu, zanim cokolwiek zapisze.

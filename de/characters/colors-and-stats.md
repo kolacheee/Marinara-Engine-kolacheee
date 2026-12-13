@@ -70,8 +70,19 @@ Im neuen Layout haben Pools, Attribute und Tracker-Felder einen eigenen Abschnit
 
 Der Tab **Stats** einer Persona hat zwei getrennte Blöcke mit jeweils eigenem Schalter.
 
-- **Persona Status Bars** (Statusleisten der Persona), eingeschaltet über **Enable Persona Stats** (Persona-Werte aktivieren), führen körperliche und seelische Bedürfnisse mit. Die Startleisten sind Satiety, Energy, Hygiene und Mood, jeweils bei 100 von 100. Unter **Status Bars** hat jede Leiste einen Namen, einen aktuellen Wert, ein Maximum und eine Farbe. Klick auf **Add**, um eine anzulegen, und auf das X, um eine zu entfernen.
+- **Persona Status Bars** (Statusleisten der Persona), eingeschaltet über **Enable Persona Stats** (Persona-Werte aktivieren), führen körperliche und seelische Bedürfnisse mit. Die Startleisten sind Satiety, Energy, Hygiene und Mood, jeweils bei 100 von 100. Unter **Status Bars** hat jede Leiste eine Farbe, ein Symbol, einen Namen und ein Maximum. Klick auf **Add**, um eine anzulegen, und auf das X, um eine zu entfernen.
 - **Enable Roleplay Stats** (Roleplay-Werte aktivieren) funktioniert wie bei einer Charakterkarte. Die Persona bekommt **Pools** (Start: HP und MP mit 100 von 100) und **Attributes** (Start: STR, DEX, CON, INT, WIS und CHA mit 10).
+
+#### Statusleisten als JSON kopieren oder einfügen
+
+JSON ist ein Klartextformat für Daten. Damit kannst du einen ganzen Satz Statusleisten in eine andere Persona kopieren oder einen Satz aus einer Anleitung einfügen.
+
+1. Schalte im Tab **Statistik** der Persona **Persona-Werte aktivieren** ein.
+2. Klick neben **Statusleisten** auf **JSON**. Die Leisten erscheinen als Liste, jeweils mit `name`, `value`, `max` und `color`. `value` ist der Startwert der Leiste in einem neuen Chat.
+3. Kopiere den Text oder ersetze ihn durch die gewünschte Liste.
+4. Klick in der Kopfzeile auf **Speichern**.
+
+Ist der Text kein gültiges JSON, fehlt einer Leiste einer dieser Werte oder liegt ihr `max` unter 1, erscheint über dem Feld ein Fehler. Die Leisten bleiben unverändert, bis du ihn behebst. Klick auf **Felder**, um die Leisten wieder als Zeilen zu sehen.
 
 ### MRPG-Auswahl auf einer Karte
 
@@ -127,6 +138,7 @@ Der Tab **Stats** legt den Startzustand des Chats fest. Agenten aktualisieren nu
 | --- | --- |
 | **Pools** eines Charakters wie HP | Der Agent **Character Tracker**, abhängig von Kämpfen, Heilung und Ereignissen der Geschichte. Die Persona des Spielers verfolgt er nicht. |
 | **Persona Status Bars** | Der Agent **Persona Stats**, nach jeder Nachricht. |
+| **Vorräte** der Persona, etwa HP | Der Agent **Persona Stats**, wenn **RPG pools** unter seinen **Persona fields** an ist. Jeder Chat beginnt mit den Werten von hier. |
 | **Roleplay Stats** wie STR und DEX | Kein Agent. Sie werden mit der Karte für Kampf und Game Mode mitgeschickt sowie für optionale Würfe in Roleplay oder Game Mode. |
 
 Schaltest du den passenden Agenten nicht ein, bleiben die Tracker-Werte auf den Standardwerten, die du gesetzt hast. Der Tab **Stats** allein aktualisiert während des Spiels nichts. Wie du diese Agenten einschaltest, steht unter [Referenz der herunterladbaren Agenten](../agents/built-in-agents.md).

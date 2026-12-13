@@ -9,8 +9,8 @@ Empieza con **Memory Recall**. Funciona sin configuración adicional, porque la 
 | Función | Qué hace | Funciona en |
 | --- | --- | --- |
 | **Memory Recall** | Busca en los mensajes antiguos que ya no caben en el prompt (las instrucciones enviadas a la IA) las partes relacionadas con lo que acabas de decir y las agrega. | Todos los modos |
-| **Chat Summary** | Reemplaza los mensajes antiguos con recapitulaciones cortas. | Roleplay |
-| **Resumen automático** | Resume cada día y luego cada semana. Siempre activado. | Conversation |
+| **Resúmenes** (Roleplay) | Reemplaza los mensajes antiguos con recapitulaciones cortas. | Roleplay |
+| **Resúmenes** (Conversation) | Resume cada día y luego cada semana. Siempre activado. | Conversation |
 | **Advanced Memory Recall** | Gestiona conjuntamente el historial actual, los resúmenes de escenas y los fragmentos recuperados. Opcional; se usa en lugar de Memory Recall. | Roleplay y Game Mode |
 
 Memory Recall y los resúmenes hacen tareas distintas y pueden funcionar juntos. Memory Recall y Advanced Memory Recall no pueden hacerlo, así que forman una sola opción en **Ajustes del chat → Memory Recall**: **Memoria** puede estar **Desactivada**, en **Simple** o en **Avanzada**.
@@ -39,19 +39,19 @@ Si no funcionó: Memory Recall necesita una fuente de embeddings (siguiente secc
 
 Memory Recall necesita un modelo que cree las huellas. Si no configuras nada, Marinara usa la **búsqueda propia de Marinara** (consulta más abajo), que es la opción sencilla para la mayoría de las personas. Para usar un servicio en su lugar, configúralo en una cuenta, no en los ajustes del chat.
 
-Antes de empezar: necesitas una cuenta que ofrezca embeddings. Consulta [Conectarse a un proveedor de IA](../connections/connecting-to-a-provider.md).
+Antes de empezar: necesitas una conexión que ofrezca embeddings. Consulta [Conectarse a un proveedor de IA](../connections/connecting-to-a-provider.md).
 
 1. Abre **Connections** (Conexiones) y edita la cuenta.
 2. Busca la sección **Semantic search (embeddings)** (Búsqueda semántica: embeddings).
 3. Escribe el nombre de un modelo de embeddings, por ejemplo `text-embedding-3-small`.
 4. Opcional: define **Embedding endpoint URL** (URL del endpoint de embeddings) para cambiar la dirección.
-5. Opcional: usa **Embedding provider** (Proveedor de embeddings) para tomar prestadas la clave y la dirección de otra cuenta. **Same as this provider** (Igual que este proveedor) conserva las de esta cuenta.
+5. Opcional: usa **Embedding provider** (Proveedor de embeddings) para tomar prestadas la clave y la dirección de otra conexión. **Same as this provider** (Igual que este proveedor) conserva las de esta conexión.
 
-Algunos servicios no ofrecen embeddings. En ese caso, Marinara te pide elegir una cuenta de embeddings dedicada, como una compatible con OpenAI, Google o el modelo integrado.
+Algunos servicios no ofrecen embeddings. En ese caso, Marinara te pide elegir una conexión de embeddings dedicada, como una compatible con OpenAI, Google o el modelo integrado.
 
-Para usar una sola fuente en todas partes, elígela para la tarea **Embeddings** en la página **Tareas** de **Conexiones** (**Tareas ›** debajo de **Modelo principal**). Las cuentas sin un modelo de embeddings propio la usan. El ajuste propio de una cuenta sigue teniendo prioridad.
+Para usar una sola fuente en todas partes, elígela para la tarea **Embeddings** en la página **Tareas** de **Conexiones** (**Tareas ›** debajo de **Modelo principal**). Las conexiones sin un modelo de embeddings propio la usan. El ajuste propio de una conexión sigue teniendo prioridad.
 
-Sin una cuenta de embeddings ni un valor predeterminado de **Embeddings**, Marinara recurre a la **búsqueda propia de Marinara**: un modelo pequeño que descarga una sola vez, la primera vez que se necesita, y ejecuta en tu computadora sin ninguna API key (clave de API). No se ejecuta en las compilaciones Lite ni en Android. Para obtener mejores resultados, sobre todo en idiomas distintos del inglés, descarga el modelo de embeddings integrado en **Biblioteca → Conexiones → En este dispositivo → Embeddings**. Se ejecuta con el programa que instala la descarga de [Sidecar](../connections/local-model.md).
+Sin una conexión de embeddings ni un valor predeterminado de **Embeddings**, Marinara recurre a la **búsqueda propia de Marinara**: un modelo pequeño que descarga una sola vez, la primera vez que se necesita, y ejecuta en tu computadora sin ninguna API key (clave de API). No se ejecuta en las compilaciones Lite ni en Android. Para obtener mejores resultados, sobre todo en idiomas distintos del inglés, descarga el modelo de embeddings integrado en **Biblioteca → Conexiones → En este dispositivo → Embeddings**. Se ejecuta con el programa que instala la descarga de [Sidecar](../connections/local-model.md).
 
 El mismo ajuste impulsa la búsqueda semántica de los lorebooks (libros de trasfondo), así que lo configuras una sola vez para ambas funciones.
 
@@ -98,11 +98,11 @@ La vista previa en vivo de [Ver el prompt](../chats/peek-prompt.md) no ejecuta M
 - Después de cambiar el modelo de embeddings, los fragmentos antiguos dejan de coincidir. Reconstrúyelos.
 - Borrar los mensajes de un chat también borra sus fragmentos.
 
-## Chat Summary (Roleplay)
+## Resúmenes en Roleplay
 
-Chat Summary comprime los mensajes antiguos en recapitulaciones cortas llamadas entradas de resumen. Cada entrada puede escribirla la IA o tú, y cada una se puede activar o desactivar. Es solo para los chats de Roleplay.
+En Roleplay, la sección **Resúmenes** comprime los mensajes antiguos en recapitulaciones cortas llamadas entradas de resumen. Cada entrada puede escribirla la IA o tú, y cada una se puede activar o desactivar.
 
-Abre **Chat Settings** y despliega **Chat Summary**, debajo de **Lorebooks**. En una computadora puedes sacarla a una ventana propia. Consulta [Descripción general de Chat Settings](../chats/chat-settings.md#popping-a-section-out-into-its-own-window).
+Abre **Chat Settings** y despliega **Resúmenes**, debajo de **Lorebooks**. En una computadora puedes sacarla a una ventana propia. Consulta [Descripción general de Chat Settings](../chats/chat-settings.md#popping-a-section-out-into-its-own-window).
 
 ### Crear una entrada de resumen
 
@@ -128,7 +128,7 @@ El panel **Automatic Summaries** mantiene los resúmenes al día mientras chatea
 ### Prompt de resumen, proveedor y tamaño de salida
 
 - **Summary Prompt**: haz clic en **Edit** para cambiar las instrucciones que usa la IA. Haz clic en **Templates** para gestionar los prompts guardados con **New template**, **Duplicate**, **Edit** y **Delete**. Las plantillas son globales: elegir una en un chat de Roleplay cambia el prompt de todos los chats de Roleplay.
-- **Summary Provider** (Proveedor de resúmenes): la cuenta que escribe los resúmenes. Usa primero tu cuenta de agentes predeterminada y, en segundo lugar, la del propio chat.
+- **Summary Provider** (Proveedor de resúmenes): la conexión que escribe los resúmenes. Usa primero tu conexión de agentes predeterminada y, en segundo lugar, la del propio chat.
 - **Maximum output size**: qué longitud puede tener un resumen. El valor predeterminado es 4096 tokens. El rango va de 1 a 32768.
 
 ### Opciones de visualización
@@ -137,7 +137,7 @@ El panel **Automatic Summaries** mantiene los resúmenes al día mientras chatea
 - **Recent message tail**: mantiene visible esta cantidad de los mensajes más nuevos incluso cuando la ocultación está activada. El valor predeterminado es 10. Sirve cualquier número entero desde 0. Poner 0 oculta todo el lote resumido. Los valores más altos hacen los prompts más grandes y más costosos.
 - **Collapse hidden messages**: cambia cómo se ven los mensajes ocultos en la transcripción.
 
-La cola de mensajes recientes limita los mensajes resumidos. Un mensaje resumido anterior a la cola queda fuera del prompt de inmediato, incluso antes de que el siguiente resumen lo oculte. Un mensaje anterior que todavía no cubre ningún resumen se sigue enviando, porque dejarlo fuera haría que se perdiera. Cuando hay mensajes así, Chat Summary muestra cuántos hay debajo de **Recent message tail**. Haz clic en **Resumir mensajes anteriores** para resumirlos.
+La cola de mensajes recientes limita los mensajes resumidos. Un mensaje resumido anterior a la cola queda fuera del prompt de inmediato, incluso antes de que el siguiente resumen lo oculte. Un mensaje anterior que todavía no cubre ningún resumen se sigue enviando, porque dejarlo fuera haría que se perdiera. Cuando hay mensajes así, Resúmenes muestra cuántos hay debajo de **Recent message tail**. Haz clic en **Resumir mensajes anteriores** para resumirlos.
 
 ### Eliminar mensajes
 
@@ -153,14 +153,14 @@ Los mensajes restantes que ocultaba una entrada eliminada vuelven a mostrarse, i
 
 En un chat grupal combinado, una sola respuesta habla por todos los personajes. Una parte de una entrada escrita para ciertos personajes, como `{{#if char == "Kaito"}}…{{/if}}`, se conserva para todos los personajes a los que se aplica y se marca con quiénes la conocen, por ejemplo "known only to Kaito". Las partes que solo recibe el **Narrator** (Narrador) de Advanced Memory quedan fuera. En los chats grupales en los que los personajes responden de uno en uno y en los chats de un solo personaje, cada personaje lee las entradas como antes, y el Narrator lee todas las partes.
 
-## Resumen automático (Conversation)
+## Resúmenes en Conversation
 
 Los chats de Conversation resumen cada día del calendario y luego combinan las semanas terminadas en un resumen de semana. El prompt entonces lleva solo los resúmenes de semana, los resúmenes de día de la semana actual y los mensajes de hoy. Esto se ejecuta por su cuenta y no se puede desactivar.
 
 ### Editar los resúmenes
 
 1. Abre un chat de Conversation y haz clic en **Ajustes del chat**.
-2. Busca **Resumen automático**.
+2. Busca **Resúmenes**.
 3. Haz clic en **Editar resúmenes**.
 
 La ventana lista primero las semanas y luego los días que aún no se han incluido en una semana. Expande una entrada para editar su texto de **Summary** y sus filas de **Key Details**.
@@ -194,7 +194,7 @@ Para un chat que ya tiene historial, haz clic primero en **Prepare existing hist
 | --- | --- | --- |
 | **Maximum allowed context before compression (tokens)** | 65.000 | Cuando el prompt saliente alcanza este tamaño, el contexto más antiguo se recorta y se resume para la recuperación. |
 | **Summary and recall budget (tokens)** | 6.500 | Cuánto del contexto se destina a las memorias. Se recomienda al menos el 10% del máximo. |
-| **Helper model** | La cuenta de agentes y, si no, la cuenta del chat | Decide las escenas y escribe los resúmenes y la continuidad. |
+| **Helper model** | La conexión de agentes y, si no, la conexión del chat | Decide las escenas y escribe los resúmenes y la continuidad. |
 | **Maximum recalled scenes** (Máximo de escenas recuperadas) | 3 | Límite superior de escenas recuperadas por respuesta. 0 desactiva la recuperación opcional de escenas. |
 | **Moving context** (Contexto móvil) | De 3 a 5 mensajes | Mensajes de cada fragmento recuperado. 0 en ambos da resúmenes sin fragmentos. |
 | **Standalone scene check interval (messages)** | 5 | Cuántos mensajes nuevos pasan entre una comprobación de escena y otra. |
@@ -204,7 +204,7 @@ Para un chat que ya tiene historial, haz clic primero en **Prepare existing hist
 
 El presupuesto predeterminado es el 10% del máximo predeterminado. Cambiar el máximo más tarde no lo modifica. El límite cubre todo el prompt saliente estimado: instrucciones, mensajes, contexto recuperado, herramientas y adjuntos. Los tokens de respuesta y el margen de seguridad van aparte. Es una estimación, no un límite exacto del tokenizador ni de facturación.
 
-Todas las llamadas de resumen de memoria usan **Chat Summary → Maximum output size**, con al menos 8.196 tokens de salida para dejar espacio al razonamiento.
+Todas las llamadas de resumen de memoria usan **Resúmenes → Maximum output size** (Roleplay), con al menos 8.196 tokens de salida para dejar espacio al razonamiento.
 
 ### Preparar el historial existente
 
@@ -255,13 +255,13 @@ Advanced Memory vuelve a buscar los cambios de escena en esos mensajes y resume 
 Un modelo de decisión es un modelo pequeño que responde preguntas de sí o no. Está desactivado de forma predeterminada y se guarda por cada chat de Roleplay.
 
 1. Activa **Use Decision model** en Advanced Memory.
-2. Elige un modelo en **Memory Decision connection** (Conexión de decisión para la memoria). En **Built-in model** (Modelo integrado) aparecen los mismos modelos que en el **Decision model** (modelo de decisión) global. Uno que todavía no puede responder aparece atenuado con el motivo, y uno que está detenido se inicia cuando se le pregunta. En **Connections** aparecen tus cuentas de decisión guardadas. Consulta [Modelos de decisión](../connections/decision-models.md).
+2. Elige un modelo en **Memory Decision connection** (Conexión de decisión para la memoria). En **Built-in model** (Modelo integrado) aparecen los mismos modelos que en el **Decision model** (modelo de decisión) global. Uno que todavía no puede responder aparece atenuado con el motivo, y uno que está detenido se inicia cuando se le pregunta. En **Connections** aparecen tus conexiones de decisión guardadas. Consulta [Modelos de decisión](../connections/decision-models.md).
 
 Esta elección es independiente del valor predeterminado global de decisión.
 
 El modelo encuentra los límites de escena al preparar el historial y al comprobar las escenas en curso. Antes de una respuesta nueva, elige las memorias en dos pasadas. Consulta [Cómo funciona la recuperación con el modelo de decisión](#how-decision-recall-works) para ver los detalles.
 
-Las cuentas de servicios alojados reciben el texto de la conversación reciente y las recapitulaciones o los mensajes preseleccionados que se evalúan, y pueden cobrar por varias solicitudes en cada respuesta. La recuperación filtra el acceso de los personajes antes de enviar candidatos.
+Las conexiones de servicios alojados reciben el texto de la conversación reciente y las recapitulaciones o los mensajes preseleccionados que se evalúan, y pueden cobrar por varias solicitudes en cada respuesta. La recuperación filtra el acceso de los personajes antes de enviar candidatos.
 
 ### Decidir quién ve los mensajes nuevos
 
@@ -336,7 +336,7 @@ Los chats de Game Mode activan Advanced Memory Recall de la misma manera: establ
 | Nada parece relacionado | La recuperación solo agrega memorias muy relacionadas. No agregar nada es normal. |
 | Memory Recall no agrega nada mientras el chat es corto | Es lo esperado. Solo agrega mensajes que ya no caben en la ventana de contexto. Consulta [Qué agrega Memory Recall](#what-memory-recall-adds). |
 | La recuperación empeoró después de cambiar de modelo de embeddings | Usa el icono de reconstruir en **Memories for This Chat**. |
-| Los resúmenes no se generan | El chat necesita una cuenta de texto que funcione. Chat Summary usa **Summary Provider**. Si ninguna funciona, se omite la generación. |
+| Los resúmenes no se generan | El chat necesita una conexión de texto que funcione. Los **Resúmenes** de Roleplay usan **Summary Provider**. Si ninguna funciona, se omite la generación. |
 | Los resúmenes de IA nunca aparecen | Puede que **Revisar salidas de los agentes** esté esperando tu aprobación. |
 | Un resumen está atascado | Los resúmenes fallidos se reintentan tras un retardo. Ejecuta **Resumir mensajes anteriores** (Roleplay) o **Backfill** (Conversation). |
 | Una escena está marcada con **Check who was there** | Pulsa **Fix**, o ábrela en **Access memories for this chat** y usa **Edit character access** (Editar el acceso de los personajes). |
@@ -364,7 +364,7 @@ Detalles que la mayoría de las personas no necesita. Los ajustes de arriba func
 - La generación principal lee la memoria guardada de inmediato. Nunca espera una tarea de continuidad.
 - Después de la respuesta principal, Advanced Memory añade **Chat Summaries** para los mensajes archivados que todavía no cubre ningún resumen. En un chat grupal en el que los personajes responden de uno en uno, todos los que leyeron una escena comparten un único resumen de ella.
 - Cuando los resúmenes activos que lee un personaje superan el 70% del presupuesto, **Updating continuity** los combina en un solo resumen de más o menos la mitad de su tamaño después de la respuesta, con el auxiliar. La respuesta nunca espera. Un resumen que todavía cubre mensajes actuales espera hasta que salgan de la ventana actual. Si el resumen combinado sigue superando esa parte del presupuesto, la siguiente actualización vuelve a reducirlo a la mitad.
-- Cada solicitud contiene solo tu **Combine prompt** (Prompt de combinación), una línea que pide más o menos la mitad de la longitud, y el texto del resumen. Cuando el texto tiene macros como `{{user}}`, esa línea también pide conservarlas tal como están escritas. Un texto demasiado largo para una sola solicitud se envía en partes, y cada parte se reduce a la mitad. La respuesta del auxiliar puede ser tan larga como el texto más 1.024 tokens, hasta 8.196 tokens o **Chat Summary → Maximum output size** si ese valor es mayor.
+- Cada solicitud contiene solo tu **Combine prompt** (Prompt de combinación), una línea que pide más o menos la mitad de la longitud, y el texto del resumen. Cuando el texto tiene macros como `{{user}}`, esa línea también pide conservarlas tal como están escritas. Un texto demasiado largo para una sola solicitud se envía en partes, y cada parte se reduce a la mitad. La respuesta del auxiliar puede ser tan larga como el texto más 1.024 tokens, hasta 8.196 tokens o **Resúmenes → Maximum output size** si ese valor es mayor.
 - Los resúmenes que leen distintos personajes se combinan en uno solo, incluidos los que escribiste tú. Las partes privadas se quedan en sus secciones `{{#if char == "Name"}}…{{/if}}`, exactamente para los personajes que las conocían. El texto que lee cada grupo de personajes se acorta en una solicitud propia, sin su condición, y se vuelve a colocar dentro de esa misma condición. Los grupos siguen el orden en que cada uno aparece por primera vez. Una parte de menos de 64 tokens se queda como está, sin ninguna solicitud. Los resúmenes que usan otras macros se quedan como están. Si solo esos llenan la parte de un personaje, acórtalos a mano o sube el presupuesto. Las entradas reemplazadas se desactivan, así que puedes volver a activarlas.
 - Si la respuesta del modelo auxiliar para una parte o grupo de lectores llega al límite, está vacía, no acorta o añade una macro, esa parte conserva su texto y las partes acortadas sí se guardan. Si ninguna se acortó o cambiaría quién puede leer una parte, los resúmenes no cambian y la actualización termina igualmente. No se vuelven a enviar hasta que cambie uno, el modelo auxiliar o **Prompt de combinación**. **Reanudar el procesamiento** reintenta una actualización detenida por un error.
 - El prompt de un personaje muestra el rango de mensajes y las fechas de un resumen solo a partir de los mensajes que ese personaje puede ver. El Narrator, cuando responde por su cuenta, lee una sola vez cada parte.
@@ -403,7 +403,7 @@ Para mantener una escena fuera de la recuperación, desactiva su registro de mem
 - Cuando una solicitud falla, se queda sin tiempo o es demasiado grande, solo esas memorias recurren a la recuperación habitual, después de las escenas que eligió el modelo, y el recibo lo indica. Si falta la conexión o una pasada no recibe ninguna respuesta, se recurre por completo a la clasificación de la preselección y a la coincidencia de texto. Las decisiones de escena no disponibles recurren al detector de escenas estándar.
 - En este modo también se crean embeddings. Una escena recién resumida los recibe enseguida. Las escenas más antiguas y las creadas con otro modelo de embeddings los reciben después de las respuestas, unas pocas cada vez. **Reindex** los crea todos de una vez.
 - **Peek Prompt → Decision diagnostics → Advanced Memory activity** (Peek Prompt → Diagnóstico de decisiones → Actividad de Advanced Memory) muestra los resultados guardados de la última recuperación y comprobación de escena: modelo, tiempo, puntuaciones, memorias o inicios de escena seleccionados, estado del mecanismo de respaldo y por qué una escena no tiene fragmento. Conserva hasta 128 resultados. Son actividad pasada, no predicciones. Abrirlo no vuelve a ejecutar decisiones. Los swipes compatibles reutilizan las selecciones guardadas. Una continuación vuelve a elegir sus memorias.
-- Las cuentas de decisión alojadas reciben lotes limitados dentro de su presupuesto de contexto. Los modelos Open-Jev administrados usan su tiempo medido por pregunta, y una cuenta de decisión responde juntas las preguntas de una solicitud, así que cuenta cada solicitud una sola vez.
+- Las conexiones de decisión alojadas reciben lotes limitados dentro de su presupuesto de contexto. Los modelos Open-Jev administrados usan su tiempo medido por pregunta, y una conexión de decisión responde juntas las preguntas de una solicitud, así que conexión cada solicitud una sola vez.
 
 ### Ubicación en el preset
 

@@ -6,11 +6,11 @@ Wideo sceny działa w czatach w trybie Roleplay i Game Mode. Czaty w trybie Conv
 
 Tryb Game Mode i przycisk **Animate illustration** (animowanie ilustracji) zawsze zaczynają od obrazu, więc najpierw go wygeneruj lub wgraj. W trybie Roleplay komenda `/video` i przycisk **Video** (wideo) w galerii korzystają z ustawienia **First frame** (pierwsza klatka) agenta Illustrator. Bez wybranej pierwszej klatki nie potrzebują żadnego obrazu.
 
-Wideo sceny korzysta z osobnego rodzaju konta, **Video Generation** (generowanie wideo), a nie ze zwykłego generowania obrazów. Gotowe klipy zapisują się razem z czatem i pokazują się w galerii, gdzie można je przypiąć, pobrać lub obejrzeć.
+Wideo sceny korzysta z osobnego rodzaju połączenia, **Video Generation** (generowanie wideo), a nie ze zwykłego generowania obrazów. Gotowe klipy zapisują się razem z czatem i pokazują się w galerii, gdzie można je przypiąć, pobrać lub obejrzeć.
 
 ## Konfiguracja usługi wideo
 
-1. Otwórz **Biblioteka → Połączenia** i kliknij **Nowe połączenie** (na telefonie **Nowe**). Otwiera się lista usług.
+1. Otwórz **Biblioteka → Połączenia** i kliknij **Nowe połączenie**. Otwiera się lista usług.
 2. Otwórz zakładkę **Wideo** i wybierz usługę. Usługi są wymienione niżej.
 3. Wklej klucz API dla usługi w chmurze. Lokalne ComfyUI go nie potrzebuje. SwarmUI potrzebuje Swarm Auth Token (token uwierzytelniający SwarmUI) tylko wtedy, gdy twój serwer wymaga konta.
 4. Kliknij **Connect** (połącz), a potem wybierz model albo zostaw domyślny. NanoGPT nie ma modelu domyślnego, więc wybierz model z jego listy. Przy ComfyUI zostaw model nieustawiony, chyba że workflow używa `%model%`. Przy SwarmUI model jest opcjonalny.
@@ -198,7 +198,7 @@ Seedance potrzebuje publicznego linku do obrazu. Na serwerze lokalnym włącz **
 
 ### Żądania wideo ciągle kończą się błędem
 
-Sprawdź, czy konto ma poprawny klucz API i dostęp do wideo. Otwórz konto w panelu **Connections** i potwierdź klucz oraz model. Limity czasu po stronie serwera opisuje [Konfiguracja serwera](../CONFIGURATION.md).
+Sprawdź, czy połączenie ma poprawny klucz API i dostęp do wideo. Otwórz połączenie w panelu **Connections** i potwierdź klucz oraz model. Limity czasu po stronie serwera opisuje [Konfiguracja serwera](../CONFIGURATION.md).
 
 ## Powiązane przewodniki
 

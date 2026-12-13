@@ -53,6 +53,16 @@ const db = await startup.phase("storage.open", () => getDB());
 
 Phasen fügen dem Log-Kontext kein `stage` hinzu. Während einer Phase gestartete Dienste behalten Timer; diese würden die Phase sonst über die gesamte Prozesslaufzeit tragen.
 
+## Zeitmessung beim Laden und Speichern
+
+`db/file-backed-store.ts` schreibt jedes Mal eine Zeile, wenn es die Dateien eines Chats in den Arbeitsspeicher lädt oder einen Shard speichert (`logStorageStep`):
+
+- `event: "storage.load"` enthält die Chat-ID als `key`, `elapsedMs`, `rows` (einschließlich falsch abgelegter Zeilen, die aus den Dateien anderer Chats gelesen wurden) und `bytes` (die Größe der bekannten Shard-Dateien dieses Chats auf der Festplatte; eine Datei, deren Größe sich nicht lesen lässt, zählt als 0). Laden und Parsen laufen synchron, deshalb warten alle anderen Anfragen darauf. Ab 500 ms wird auf Stufe warn protokolliert, die die Standardeinstellung `LOG_LEVEL=warn` anzeigt.
+- `event: "storage.save"` enthält `table/key`, `elapsedMs` und `chars` (die Länge des serialisierten JSON). Ist `STORAGE_SKIP_UNCHANGED_WRITES` eingeschaltet, wird ein Shard mit unverändertem Inhalt nicht erneut geschrieben; seine Zeile erscheint trotzdem. Solange `STORAGE_YIELDING_SERIALIZE` eingeschaltet ist – die Standardeinstellung –, gibt das Speichern zwischen Abschnitten die Ausführung frei. Eine lange Speicherdauer besteht daher hauptsächlich aus verstrichener Echtzeit. Das Serialisieren einer einzelnen sehr großen Zeile und das Zusammenfügen des fertigen Texts blockieren andere Anfragen weiterhin, bei einem Chat mit 16.000 Nachrichten etwa 100 ms lang. Ab 500 ms wird auf Stufe info protokolliert.
+- Unter 500 ms sind beide Debug-Zeilen. Darüber wird jeder Schlüssel höchstens einmal pro Minute protokolliert (`takeRateLimitedSlot`); gezählt wird nur, wenn die Stufe die Zeile auch anzeigt.
+
+Wer Verzögerungen bei langen Chats meldet, kann die warn-Zeilen von `storage.load` unverändert schicken. Für Speichervorgänge bitte um `LOG_LEVEL=info`.
+
 ## Eine Zeile pro Fehler
 
 Ein Fehler soll genau eine Zeile erzeugen, geschrieben von dem Code, der über das weitere Vorgehen entscheidet.

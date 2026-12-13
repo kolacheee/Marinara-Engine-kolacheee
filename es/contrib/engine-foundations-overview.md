@@ -135,7 +135,7 @@ Ambas opciones están desactivadas de forma predeterminada; así, prompts y dato
 
 ## A4. Robustez
 
-Todos estos cambios dependen de variables desactivadas de forma predeterminada, documentadas en Robustez de `docs/CONFIGURATION.md` y en `.env.example`. Afectan a archivos separados y pueden revisarse, dividirse o revertirse individualmente. Parámetros y campos nuevos son opcionales; `isRateLimitError` y `base-provider.ts` no cambian en este commit.
+Todos estos cambios dependen de variables desactivadas de forma predeterminada (excepto `STORAGE_YIELDING_SERIALIZE`, activada desde #10574), documentadas en Robustez de `docs/CONFIGURATION.md` y en `.env.example`. Afectan a archivos separados y pueden revisarse, dividirse o revertirse individualmente. Parámetros y campos nuevos son opcionales; `isRateLimitError` y `base-provider.ts` no cambian en este commit.
 
 <a id="a4a-storage-writes"></a>
 
@@ -146,23 +146,23 @@ Todos estos cambios dependen de variables desactivadas de forma predeterminada, 
 **Qué se añade.**
 
 - `STORAGE_SKIP_UNCHANGED_WRITES` omite escribir si el contenido coincide con la última escritura duradera del proceso y el archivo conserva tamaño y mtime. Un archivo recuperado de `.bak` siempre se reescribe.
-- `STORAGE_YIELDING_SERIALIZE` serializa fragmentos grandes en intervalos de 12 ms que ceden al bucle de eventos. Guardar chats largos no bloquea otras solicitudes; salida idéntica byte a byte a `serializeTableRows`.
+- `STORAGE_YIELDING_SERIALIZE` serializa fragmentos grandes en intervalos de 12 ms que ceden al bucle de eventos. Guardar chats largos no bloquea otras solicitudes; salida idéntica byte a byte a `serializeTableRows`. **Activado de forma predeterminada desde #10574**, que también escribe el texto de más de 2 millones de caracteres en intervalos (`textWriteSlices`, sin dividir nunca un par sustituto): codificar un fragmento de 100 MB en una sola llamada a `writeFile` bloqueaba durante unos 240 ms. `STORAGE_YIELDING_SERIALIZE=false` restablece el serializador y la escritura de una sola llamada.
 
-**Qué no cambia.** Ambas desactivadas: `serializeTableRows`, `beforeTableWrite`, `atomicWriteFile` como antes. Toda escritura real usa `atomicWriteFile`.
+**Qué no cambia.** Con `STORAGE_SKIP_UNCHANGED_WRITES` desactivado y `STORAGE_YIELDING_SERIALIZE=false`: `serializeTableRows`, `beforeTableWrite`, `atomicWriteFile` como antes. Toda escritura real usa `atomicWriteFile`.
 
 **Cómo comprobarlo.** `node scripts/run-regressions.mjs --filter robustness-storage-write`
 
-**Cómo desactivarlo o revertirlo.** Deja ambas opciones sin definir.
+**Cómo desactivarlo o revertirlo.** Deja `STORAGE_SKIP_UNCHANGED_WRITES` sin configurar y establece `STORAGE_YIELDING_SERIALIZE=false`.
 
 <a id="a4b-windows-boot"></a>
 
 ### A4b. Arranque de Windows
 
-**Qué existe.** El bloqueo identifica el arranque del sistema mediante `readBootId()` en `file-backed-store.ts`, que ejecuta PowerShell cada vez (unos 1,5 a 2 s en Windows), además de una consulta de identidad con `reg.exe`.
+**Qué existe.** El bloqueo identifica el arranque del sistema mediante `readBootId()` en `platform/writer-lease.ts`, que ejecuta PowerShell cada vez (unos 1,5 a 2 s en Windows), además de una consulta de identidad con `reg.exe`.
 
 **Qué se añade.**
 
-- `STORAGE_CACHE_WINDOWS_BOOT_ID` guarda el resultado exacto por arranque del sistema en `DATA_DIR/.writer-boot-id.json` (`db/writer-boot-id-cache.ts`). No escribe bajo `LOCALAPPDATA`.
+- `STORAGE_CACHE_WINDOWS_BOOT_ID` guarda el resultado exacto por arranque del sistema en `DATA_DIR/.writer-boot-id.json` (`platform/writer-boot-id-cache.ts`). No escribe bajo `LOCALAPPDATA`.
 - Siempre activo: las consultas de `reg.exe` y PowerShell pasan `windowsHide`; iniciar sin consola ya no hace aparecer una ventana fugaz. Ningún otro efecto.
 
 **Qué no cambia.** Lógica del bloqueo y consulta; desactivada, consulta en cada inicio.
@@ -177,7 +177,7 @@ Todos estos cambios dependen de variables desactivadas de forma predeterminada, 
 
 **Qué existe.** `packages/server/src/index.ts` maneja SIGINT, SIGTERM y, fuera de Windows, SIGHUP con `shutdown(signal)`; ignora repeticiones con warn, activa `armShutdownDeadline` de 8 s y espera todos los cierres de runtime antes de `closeDB()`. Se mantiene ese orden.
 
-**Qué se añade.** `lib/shutdown-signals.ts` y `lib/shutdown-steps.ts`, usados por `index.ts` y `app.ts`:
+**Qué se añade.** `platform/shutdown-signals.ts` y `lib/shutdown-steps.ts`, usados por `index.ts` y `app.ts`:
 
 - `SHUTDOWN_WINDOWS_CONSOLE_SIGNALS`: Ctrl+Break y cerrar la consola ejecutan el mismo apagado ordenado, dentro de los aproximadamente 5 s permitidos por Windows.
 - `SHUTDOWN_FORCE_EXIT_ON_REPEAT`: un segundo Ctrl+C más de 1,5 s después del primero fuerza la salida.
@@ -233,7 +233,7 @@ Siguiendo CONTRIBUTING, ahora registran en warn el análisis de cabecera de chat
 
 Corrección siempre activa, no una opción.
 
-**Qué existe.** `buildApp()` en `packages/server/src/app.ts` registra rutas centrales, espera `capabilityModuleRuntime.start(app)`, que activa cada paquete mediante `activateOne()` en `services/capability-packages/capability-module-runtime.service.ts`, y después inicia `startServerAutonomousScheduler(app)`. Hay llamadas internas `app.inject()` desde paquetes mediante `runCapabilityInternalRoute()` en `capability-route-registration.service.ts`, el programador autónomo en `server-autonomous-scheduler.service.ts` y `routes/generate/prompt-preview.ts`. El primer `inject()` arranca toda la instancia Fastify; después no se añaden rutas, hooks ni plugins. Si un temporizador o worker temprano lo llamaba mientras `buildApp()` registraba, fallaban los paquetes posteriores con "Root plugin has already booted", y el siguiente `addHook` detenía el servidor. El `catch` de `activateOne()` registra el error y ejecuta `capabilityPackageManager.rollbackRuntime()` o guarda estado y disponibilidad `"error"`. Así, un paquete sano podía quedar revertido o marcado `"error"` en arranques posteriores.
+**Qué existe.** `buildApp()` en `packages/server/src/app.ts` registra rutas centrales, espera `capabilityModuleRuntime.start(app)`, que activa cada paquete mediante `activateOne()` en `services/capability-packages/capability-module-runtime.service.ts`, y después inicia `startServerAutonomousScheduler(app)`. Hay llamadas internas `app.inject()` desde paquetes mediante `runCapabilityInternalRoute()` en `capability-route-registration.service.ts`, el programador autónomo en `server-autonomous-scheduler.service.ts` y `routes/generate/prompt-preview.ts`. El primer `inject()` arranca toda la instancia Fastify; después no se añaden rutas, hooks ni plugins. Si un temporizador o worker temprano llamaba a `inject()` mientras `buildApp()` registraba, fallaban los paquetes posteriores con "Root plugin has already booted", y el siguiente `addHook` detenía el servidor. El `catch` de `activateOne()` registra el error y ejecuta `capabilityPackageManager.rollbackRuntime()` o guarda estado y disponibilidad `"error"`. Así, un paquete sano podía quedar revertido o marcado `"error"` en arranques posteriores.
 
 **Qué se añade.**
 
@@ -243,7 +243,7 @@ Corrección siempre activa, no una opción.
 - `isHostLifecycleActivationError()` en `capability-module-runtime.service.ts` reconoce `AVV_ERR_ROOT_PLG_BOOTED` ("Root plugin has already booted") y `FST_ERR_INSTANCE_ALREADY_LISTENING` ("Fastify instance is already listening"). No revierte el paquete ni persiste estado/disponibilidad `"error"`; conserva versión y estado para activar normalmente al reiniciar. Registra una vez en warn y conserva el diagnóstico. Otros fallos mantienen error, reversión y estado `"error"`.
 - Regresión: `startup-inject-gate`.
 
-**Qué no cambia.** Tras retornar `buildApp()`, `app.inject()` vuelve a ser Fastify sin wrapper. La forma encadenada sin argumentos nunca espera. Orden de registro, rutas, `runCapabilityInternalRoute()`, programador y activación/actualización posterior siguen iguales. Un caso afecta al servidor activo: un paquete activado desde la interfaz que añade una ruta nueva sigue recibiendo `FST_ERR_INSTANCE_ALREADY_LISTENING`, pero la nueva versión permanece instalada para activarse al reiniciar, sin reversión. El llamador sigue recibiendo el error.
+**Qué no cambia.** Tras retornar `buildApp()`, `app.inject()` vuelve a ser Fastify sin wrapper. La forma encadenada (`app.inject()` sin argumentos) nunca espera. Orden de registro, rutas, `runCapabilityInternalRoute()`, programador y activación/actualización posterior siguen iguales. Un caso afecta al servidor activo: un paquete activado desde la interfaz que añade una ruta nueva sigue recibiendo `FST_ERR_INSTANCE_ALREADY_LISTENING`, pero la nueva versión permanece instalada para activarse al reiniciar, sin reversión. El llamador sigue recibiendo el error.
 
 **Cómo comprobarlo.**
 

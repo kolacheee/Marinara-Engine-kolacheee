@@ -40,7 +40,7 @@ Ein deaktivierter Charakter bleibt in der Liste, wird aber bei jeder Antwort aus
 - Eine Antwort spricht für alle Charaktere. In Roleplay heißt das **Merged (Narrator)**, in Conversation **Grouped**. Das ist der Standard. In Roleplay ist der Erzähler eine Erzählstimme, die die Szene beschreibt, und er ist Teil derselben Antwort.
 - **Individual** gibt jedem Charakter eine eigene Antwort.
 
-Ein Wechsel des Modus betrifft nur die danach geschriebenen Antworten. Eine als **Erzähler** geschriebene Antwort behält diese Beschriftung und ihre Avatare, und die Antwort eines einzelnen Charakters behält dessen Namen.
+Ein Wechsel des Modus betrifft nur die danach geschriebenen Antworten. Eine als **Erzähler** geschriebene Antwort behält diese Beschriftung und ihre Avatare, und die Antwort eines einzelnen Charakters behält dessen Namen. Dasselbe gilt, wenn du einem Einzelchat einen Charakter hinzufügst: Die bisherigen Antworten behalten den Namen ihres Charakters, und eine mit **Begrüßung wählen** hinzugefügte Begrüßung wird diesem Charakter zugeordnet.
 
 In Conversation zeigt der Wechsel zu **Individual** eine Warnung: **Individual replies can use many tokens**. Jeder antwortende Charakter nutzt eine eigene Modellanfrage, und große Gruppen mit autonomen Nachrichten verbrauchen schnell Tokens.
 

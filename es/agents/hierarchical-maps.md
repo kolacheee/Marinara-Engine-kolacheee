@@ -17,7 +17,7 @@ The Shattered Coast
 
 Marinara mantiene una ubicación actual con autoridad dentro de esta jerarquía. La ruta de navegación actual, los detalles de la ubicación exacta, los destinos cercanos y el trasfondo vinculado que cumpla los requisitos pueden anclar la siguiente respuesta. Maps también puede seguir el movimiento o el descubrimiento que el último mensaje del usuario deje establecido de forma explícita. La narración visible de la IA puede describir el resultado, pero no puede mover el mapa ni inventar ubicaciones por su cuenta.
 
-Los mapas pueden ser independientes en cada chat o estar vinculados a un único mundo compartido que pertenece a tu cuenta. Las plantillas crean copias limpias que luego pueden divergir. Un mundo compartido, en cambio, mantiene una sola jerarquía canónica y un solo conjunto de ilustraciones, mientras que cada chat vinculado conserva su propia ubicación actual, su historial de viajes, sus instantáneas y sus vínculos de Game.
+Los mapas pueden ser independientes en cada chat o estar vinculados a un único mundo compartido que pertenece a tu conexión. Las plantillas crean copias limpias que luego pueden divergir. Un mundo compartido, en cambio, mantiene una sola jerarquía canónica y un solo conjunto de ilustraciones, mientras que cada chat vinculado conserva su propia ubicación actual, su historial de viajes, sus instantáneas y sus vínculos de Game.
 
 ## Descripción general de funciones
 
@@ -27,7 +27,7 @@ World Maps te ofrece:
 - vistas de lista, mapa posicionado y capas ordenadas, viajes entre padre e hijo y enlaces directos;
 - viajes a cualquier lugar conectado, una parada por turno o toda la ruta en un turno;
 - movimiento y descubrimiento validados que establece tu último mensaje;
-- plantillas para toda la cuenta y mundos compartidos que puedes vincular entre chats de Roleplay y de Game, con borradores por chat revisables;
+- plantillas para toda la conexión y mundos compartidos que puedes vincular entre chats de Roleplay y de Game, con borradores por chat revisables;
 - borradores y ampliaciones de mapa asistidos por IA, descripciones públicas, memoria privada del modelo y trasfondo de la ubicación exacta;
 - importación y exportación portátiles con trasfondo vinculado e ilustraciones opcionales;
 - imágenes de referencia y fondos para las ubicaciones, con generación por lotes revisable de las ilustraciones que falten; y
@@ -37,7 +37,7 @@ Los destinos disponibles están en el contexto del modelo. Con las opciones CYOA
 
 ## Elige la relación de mapa adecuada
 
-La biblioteca contiene dos recursos reutilizables que pertenecen a tu cuenta, mientras que cada chat conserva su propia ubicación y su propio historial en tiempo de ejecución. El nombre visible de un recurso no es su identidad: World Maps agrega **(copy)** o un número cuando un recurso recién guardado tendría el mismo nombre que otro.
+La biblioteca contiene dos recursos reutilizables que pertenecen a tu conexión, mientras que cada chat conserva su propia ubicación y su propio historial en tiempo de ejecución. El nombre visible de un recurso no es su identidad: World Maps agrega **(copy)** o un número cuando un recurso recién guardado tendría el mismo nombre que otro.
 
 | Recurso o estado | Pertenece a | Elígelo cuando | Qué afectan las ediciones posteriores |
 | --- | --- | --- | --- |
@@ -51,7 +51,7 @@ Copiar no es vincular. **Use template**, **Add to chat** e **Independent copy** 
 
 ## Inicio rápido
 
-1. Abre **Library → Agents**, busca **World Maps** en **Available** (Disponibles) y haz clic en **Get** (Obtener). Reinicia Marinara cuando se te pida, porque el paquete tiene código de servidor.
+1. Abre **Library → Agents**, busca **World Maps** en la pestaña **Todos** y haz clic en **Get** (Obtener). Reinicia Marinara cuando se te pida, porque el paquete tiene código de servidor.
 2. Abre un chat de Roleplay o de Game.
 3. Abre **Agents → World Maps** (o el globo terráqueo de World Maps si tu Engine tiene uno) y actívalo para el chat. También puedes activarlo en **Ajustes del chat → Agentes**.
 4. Crea el mapa con **Use template**, **Create with AI** o **Build manually**. Los chats existentes también pueden importar un archivo de mapa.
@@ -65,7 +65,7 @@ Si no funcionó, consulta [World Maps no aparece en Ajustes del chat](#world-map
 
 ## Instalar y activar el paquete
 
-La página de World Maps muestra la versión instalada y su estado de preparación, la biblioteca de mapas de mundo de toda la cuenta, el chat al que apunta y el estado del mapa de ese chat. Instalar el paquete lo deja disponible. No lo activa en todos los chats.
+La página de World Maps muestra la versión instalada y su estado de preparación, la biblioteca de mapas de mundo de toda la conexión, el chat al que apunta y el estado del mapa de ese chat. Instalar el paquete lo deja disponible. No lo activa en todos los chats.
 
 ### Roleplay
 
@@ -86,8 +86,8 @@ Durante la configuración de Game, elige World Maps y luego selecciona una de su
 
 Después de elegir **Use template**, el selector muestra primero **Shared worlds** y después **Independent templates**:
 
-- **Use shared world** vincula la nueva partida de Game a ese mundo canónico de tu cuenta. La partida sigue conservando su propia ubicación actual, su historial, sus instantáneas, sus vínculos y sus descubrimientos sin publicar.
-- **Use template** crea una copia de trabajo propia de la partida para que la revises. Nunca edita la plantilla de la cuenta.
+- **Use shared world** vincula la nueva partida de Game a ese mundo canónico de tu conexión. La partida sigue conservando su propia ubicación actual, su historial, sus instantáneas, sus vínculos y sus descubrimientos sin publicar.
+- **Use template** crea una copia de trabajo propia de la partida para que la revises. Nunca edita la plantilla de la conexión.
 
 Las ubicaciones del recurso que elijas se convierten en el mundo jerárquico inicial. No se promociona en su lugar ningún mapa de Game normal de reserva.
 
@@ -101,7 +101,7 @@ Desde la biblioteca puedes crear una plantilla a mano o con **Create with AI**, 
 
 Cada uso crea una copia de trabajo independiente. Las ediciones posteriores de la plantilla no cambian los chats que ya la copiaron, y las ediciones del chat no cambian la plantilla.
 
-Las plantillas conservan las referencias a ilustraciones de la Global Gallery de toda la cuenta. Cuando usas **Save as template** desde un chat, Maps promociona a la Global Gallery las ilustraciones del chat referenciadas y reutiliza una imagen compartida idéntica cuando existe. Solo se comparten las ilustraciones. Cada mapa aplicado sigue siendo una copia independiente.
+Las plantillas conservan las referencias a ilustraciones de la Global Gallery de toda la conexión. Cuando usas **Save as template** desde un chat, Maps promociona a la Global Gallery las ilustraciones del chat referenciadas y reutiliza una imagen compartida idéntica cuando existe. Solo se comparten las ilustraciones. Cada mapa aplicado sigue siendo una copia independiente.
 
 ## Vincular varios chats a un mismo mundo compartido
 

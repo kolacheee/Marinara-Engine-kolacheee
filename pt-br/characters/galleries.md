@@ -16,7 +16,7 @@ A galeria do próprio chat é outra coisa. Ela guarda as ilustrações de cena e
 ### Adicionar imagens
 
 1. Abra **Imagens → Galeria** e selecione **Imagens**.
-2. Arraste os arquivos de imagem para **Upload Character Images** (enviar imagens do personagem) ou clique nessa caixa para escolher os arquivos. Em uma persona, a caixa mostra **Upload Persona Images**.
+2. Arraste os arquivos de imagem para **Enviar imagens do personagem** ou clique nessa caixa para escolher os arquivos. Em uma persona, a caixa mostra **Enviar imagens da persona**.
 3. Espere o upload terminar. As novas imagens aparecem na grade.
 
 Clique em uma imagem para vê-la maior. Cada miniatura tem um controle de download e um de exclusão.
@@ -24,7 +24,7 @@ Clique em uma imagem para vê-la maior. Cada miniatura tem um controle de downlo
 ### Adicionar vídeos
 
 1. Abra **Imagens → Galeria** e selecione **Vídeos**.
-2. Arraste os arquivos de vídeo para **Upload Character Videos** (enviar vídeos do personagem) ou clique nessa caixa para escolher os arquivos. Em uma persona, a caixa mostra **Upload Persona Videos**.
+2. Arraste os arquivos de vídeo para **Enviar vídeos do personagem** ou clique nessa caixa para escolher os arquivos. Em uma persona, a caixa mostra **Enviar vídeos da persona**.
 3. Espere o upload terminar.
 
 Os tipos compatíveis são MP4, WebM e MOV. Os vídeos mais recentes aparecem primeiro. Para ver quais vídeos de cena e trechos aparecem para cada personagem, veja [Quais vídeos aparecem na lista](#which-videos-are-listed).

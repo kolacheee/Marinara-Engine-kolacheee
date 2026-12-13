@@ -4,7 +4,7 @@ Conversation Mode (modo Conversación) es el modo de chat estilo mensajería: un
 
 ## Empezar un chat de Conversation
 
-Antes de empezar: añade una cuenta en **Connections** (Conexiones) (consulta [Conectarse a un proveedor de IA](../connections/connecting-to-a-provider.md)) y ten al menos un personaje. Una persona, la tarjeta de personaje que te representa, es opcional (consulta [Personas de usuario](../characters/personas.md)).
+Antes de empezar: añade una conexión en **Connections** (Conexiones) (consulta [Conectarse a un proveedor de IA](../connections/connecting-to-a-provider.md)) y ten al menos un personaje. Una persona, la tarjeta de personaje que te representa, es opcional (consulta [Personas de usuario](../characters/personas.md)).
 
 1. Haz clic en **Conversation** en la pantalla de inicio. O abre tus chats (**Library**, Biblioteca, arriba a la derecha, y luego **Chats** en la parte superior de la barra lateral), elige la pestaña **Conversation** y haz clic en **New** (Nuevo).
 2. La página **Nueva conversación** se abre en su propia pestaña. Haz clic en el título de la parte superior para darle nombre al chat (opcional).
@@ -76,7 +76,7 @@ Tu presencia es una píldora de color en la parte inferior de la lista de chats.
 
 Si sigues en **Active** y no haces nada durante 10 minutos, Marinara pone **Idle** y vuelve a poner **Active** cuando regresas. Si eliges tú un estado, este cambio automático se detiene hasta que elijas **Active** de nuevo. **Idle** no detiene los mensajes de contacto.
 
-Junto a la píldora está el cuadro de estado, que muestra "Estado para los personajes" cuando está vacío. Escribe allí tu actividad actual (hasta 120 caracteres) para que los personajes lo sepan. Las entradas recientes aparecen en **Recent status** para que puedas reutilizarlas. La **×** junto a una entrada reciente la quita de la lista; tu estado actual se conserva.
+Junto a la píldora está el cuadro de estado, que muestra "Tu estado" cuando está vacío. Escribe allí tu actividad actual (hasta 120 caracteres) para que los personajes lo sepan. Las entradas recientes aparecen en **Recent status** para que puedas reutilizarlas. La **×** junto a una entrada reciente la quita de la lista; tu estado actual se conserva.
 
 ## Reaccionar y recibir avisos
 

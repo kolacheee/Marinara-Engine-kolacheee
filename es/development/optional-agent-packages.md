@@ -312,7 +312,7 @@ La tercera regla rechaza paquetes enteros deliberadamente: `conversation-calls` 
 
 Los comandos del modelo declarados por un paquete solo se ejecutan si el paquete declara `chat-write`, está instalado y está listo. Este permiso también controla las escrituras mediante la API de persistencia del paquete, incluidos mensajes, metadatos del chat, eventos de roleplay e instantáneas espaciales. `chat-read` controla las lecturas de chats, mensajes, estado del juego e instantáneas espaciales. Las mismas comprobaciones se aplican dentro de las transacciones de persistencia y los bloqueos del chat; el permiso de escritura no concede implícitamente permiso de lectura. Las llamadas de persistencia del propio motor siguen siendo de confianza.
 
-La vista de detalles de **Agent Organizer** (Organizador de agentes) muestra los permisos declarados por la versión instalada después de la instalación. Si la versión del catálogo solicita permisos diferentes, los muestra por separado. Instalar o actualizar código sigue requiriendo la aprobación existente vinculada a esa versión y suma de comprobación exactas; los comandos del modelo no solicitan una aprobación independiente en cada turno.
+La vista de detalles de la página Agents muestra los permisos declarados por la versión instalada después de la instalación. Si la versión del catálogo solicita permisos diferentes, los muestra por separado. Instalar o actualizar código sigue requiriendo la aprobación existente vinculada a esa versión y suma de comprobación exactas; los comandos del modelo no solicitan una aprobación independiente en cada turno.
 
 Son comprobaciones de la API, no un entorno aislado de JavaScript. Los permisos de red, almacenamiento e interfaz son declaraciones de acceso. El código del paquete en el navegador y el servidor sigue siendo código de confianza y puede acceder al entorno del host; instala solo paquetes en los que confíes. Se comprueba que el paquete esté listo, no solo que pueda servirse, por lo que una actualización que lo deje en `restart-required` impide resolver sus comandos hasta que se reinicie el motor.
 
@@ -430,7 +430,7 @@ La base conserva el gestor de paquetes, el cliente del catálogo, los contratos 
 
 El catálogo oficial es un documento JSON con versión y validado por esquema, obtenido por HTTPS. Cada entrada de versión incluye URLs de artefactos inmutables, resúmenes SHA-256, tamaños en bytes, compatibilidad con el motor, permisos y si su tiempo de ejecución requiere reinicio. Una entrada de conjunto de reglas también puede enumerar `locales`, sus paquetes de idioma por idioma (Capability API 1.811), cada uno con su propia URL, hash SHA-256 y tamaño en bytes y con el nombre y la descripción traducidos de la tarjeta de la tienda. El Engine obtiene solo el paquete de su idioma actual después de instalar el conjunto de reglas, y de nuevo cuando cambia su idioma (`POST /api/capability-packages/rulesets/language`, que la página envía al abrirse y en cada cambio), manteniéndolo junto con la versión instalada y eliminando los demás; consulta [Escribir conjuntos de reglas](../extending/writing-rulesets.md).
 
-Las actualizaciones necesitan el consentimiento del usuario: aparte de las migraciones únicas que conservan los antiguos elementos integrados de una instalación actualizada (consulta [Migración de compatibilidad](#compatibility-migration)), el arranque nunca descarga ni instala un paquete. `GET /api/capability-packages/updates/pending` enumera cada paquete oficial instalado cuya versión del catálogo es más nueva y compatible con el Engine y la API de capacidades en ejecución, dejando fuera una versión que el usuario ya rechazó. El cliente las muestra en un único aviso **Agent updates available** (Actualizaciones de agentes disponibles). **Update all** (Actualizar todo) instala cada una mediante el pipeline de instalación normal, fijada a la versión ofrecida y al SHA-256 del artefacto. **Not now** (Ahora no) registra las versiones rechazadas en `DATA_DIR/capability-packages/update-decisions-v1.json` (`POST /api/capability-packages/updates/decline`), de modo que esa versión no se vuelve a ofrecer, pero una más nueva sí. **Update** (Actualizar) sigue disponible en **Agent Organizer (Organizador de agentes)** en cualquier caso. Los fallos se aíslan por paquete. Los archivos existentes y el estado del registro siguen siendo utilizables cuando el catálogo está fuera de línea o la verificación falla, y los fallos de disponibilidad del tiempo de ejecución del servidor usan la ruta de reversión a la versión anterior.
+Las actualizaciones necesitan el consentimiento del usuario: aparte de las migraciones únicas que conservan los antiguos elementos integrados de una instalación actualizada (consulta [Migración de compatibilidad](#compatibility-migration)), el arranque nunca descarga ni instala un paquete. `GET /api/capability-packages/updates/pending` enumera cada paquete oficial instalado cuya versión del catálogo es más nueva y compatible con el Engine y la API de capacidades en ejecución, dejando fuera una versión que el usuario ya rechazó. El cliente las muestra en un único aviso **Agent updates available** (Actualizaciones de agentes disponibles). El aviso instala cada actualización seleccionada mediante el pipeline de instalación normal, fijada a la versión ofrecida y al SHA-256 del artefacto. Las actualizaciones que el usuario deja sin seleccionar se rechazan igual que con **Not now**. **Not now** (Ahora no) registra las versiones rechazadas en `DATA_DIR/capability-packages/update-decisions-v1.json` (`POST /api/capability-packages/updates/decline`), de modo que esa versión no se vuelve a ofrecer, pero una más nueva sí. **Update** (Actualizar) sigue disponible en la página **Agentes** en cualquier caso. Los fallos se aíslan por paquete. Los archivos existentes y el estado del registro siguen siendo utilizables cuando el catálogo está fuera de línea o la verificación falla, y los fallos de disponibilidad del tiempo de ejecución del servidor usan la ruta de reversión a la versión anterior.
 
 Las notas de la versión se publican como `notes.json` junto al `catalog.json` que describen, nunca dentro de una entrada del catálogo ni de un manifiesto: un Engine más antiguo descarta una entrada del catálogo que tenga una clave que no conoce. Cada actualización pendiente lleva, como `releaseNotes`, las notas de cada versión posterior a la instalada hasta la ofrecida, de la más reciente a la más antigua, y `releaseHighlight` es verdadero cuando alguna de ellas está marcada como un cambio que el usuario va a notar. Las notas son texto sin formato y nunca se representan como Markdown ni HTML.
 
@@ -492,7 +492,7 @@ Toda desinstalación requiere confirmación. Los chats afectados vuelven a sus s
 
 ## Interfaz del catálogo
 
-El panel de Agents contiene un control `Agent Organizer` que coincide con el botón `Download` de los paneles Characters y Personas, que abre el Card Browser. Abre una biblioteca responsiva a pantalla completa con búsqueda, tipos de paquete, información de compatibilidad, estado de instalación/actualización, permisos, costo de almacenamiento, documentación y controles de desinstalación.
+El panel de Agents contiene un control `Browse agents` que coincide con el botón `Download` de los paneles Characters y Personas, que abre el Card Browser. Abre una biblioteca responsiva a pantalla completa con búsqueda, tipos de paquete, información de compatibilidad, estado de instalación/actualización, permisos, costo de almacenamiento, documentación y controles de desinstalación.
 
 En escritorio se muestra una barra lateral con búsqueda, filtro de modo y secciones junto a las páginas de la tienda. En móvil se muestran la búsqueda, el filtro de modo y los chips de sección encima de la página; la página de un agente reemplaza la lista, con navegación de retroceso explícita y acciones de tamaño táctil. Los estados vacío, fuera de línea, incompatible, descarga corrupta, instalación interrumpida, actualización, reversión y requiere-reinicio son de primera clase.
 
@@ -1372,6 +1372,25 @@ for (const book of books) {
   const entries = book.entries.filter((entry) => !off.has((entry as { folderId?: string | null }).folderId ?? ""));
 }
 ```
+
+### Capability API 1.853: añadir y cambiar elementos del vestuario
+
+Los paquetes pueden añadir un atuendo o una forma a una tarjeta de personaje o persona, y cambiar un elemento. Ambos métodos necesitan `character-write`,
+esperan su turno con los guardados del editor de esa tarjeta y no reciben una versión de tarjeta. Los Engines anteriores no incluyen los métodos,
+así que comprueba que existan. No se pueden eliminar elementos: los chats guardan sus ID.
+
+- `wardrobe.addItem(ownerId, { name, kind, summary?, description?, tags?, triggerTags?, default? })` añade el elemento
+  al final y lo devuelve tal como lo muestra `list`, con su nuevo ID. `kind` es `"outfit"` o `"form"`.
+- `wardrobe.updateItem(ownerId, itemId, changes)` cambia los campos indicados y devuelve el elemento. `null` borra
+  `summary`, `description`, `tags` o `triggerTags`. El ID nunca cambia, y `itemId` debe ser un ID, no un nombre.
+- `summary` también es nuevo en `list`: la descripción de una línea que ven Character Tracker y Persona Stats al elegir
+  atuendos, vacía si no hay ninguna (en ese caso leen el principio de `description`). Se recorta a 120 caracteres.
+- `default: true` (solo atuendos) convierte el elemento en el atuendo predeterminado en lugar de cualquier otro; `false` hace que deje de ser
+  el predeterminado. Las entradas de `triggerTags` que no estén en `tags` se descartan, como con `setTags`.
+- No se pueden escribir imágenes ni carpetas de sprites. Los campos de un elemento que los paquetes no pueden ver se conservan tal como están guardados, igual que
+  los elementos que una llamada no toca.
+- Ambos lanzan un error si el propietario o elemento es desconocido, un campo es desconocido o tiene un formato incorrecto, falta un nombre o tipo (`addItem`), una forma
+  está marcada como predeterminada o el vestuario está lleno. En ese caso no se guarda nada.
 
 ### Capability API 1.846: abrir las guías de un paquete desde la página de un agente
 

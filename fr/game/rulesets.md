@@ -8,7 +8,7 @@ Un ensemble de règles explique à Game Mode le fonctionnement d'un système sur
 
 Pour installer un ensemble de règles officiel comme 5e (SRD 5.1) :
 
-1. Ouvre **Library → Agents** (Bibliothèque → Agents) et clique sur **Available** (disponibles).
+1. Ouvre **Library → Agents** (Bibliothèque → Agents) et clique sur **Tous**.
 2. Trouve l'ensemble de règles. Les ensembles de règles portent l'étiquette **Rules** (règles).
 3. Clique sur **Get** (obtenir).
 

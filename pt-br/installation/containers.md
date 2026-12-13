@@ -159,7 +159,7 @@ A imagem lite é um download menor, construído sobre o Wolfi, uma base Linux m�
 | Entrada de voz com o Local Whisper | Sem conversão de fala em texto nas chamadas de Conversation. |
 | Leitor de humor dos avatares | Os 2D Avatars e 3D Avatars escolhem os rostos por uma lista de palavras, e não pelo pequeno modelo local de emoções. |
 
-Todo o resto funciona: chat, roleplay, Game Mode, agentes, lorebooks, personagens e serviços de IA remotos. Para os recursos de IA, você precisa adicionar uma conta de um serviço externo. Veja [Conectando a um provedor de IA](../connections/connecting-to-a-provider.md).
+Todo o resto funciona: chat, roleplay, Game Mode, agentes, lorebooks, personagens e serviços de IA remotos. Para os recursos de IA, você precisa adicionar uma conexão de um serviço externo. Veja [Conectando a um provedor de IA](../connections/connecting-to-a-provider.md).
 
 ```bash
 docker run -d --name marinara-lite \

@@ -6,7 +6,7 @@ Ein Regelsatz erklärt Game Mode, wie ein Tischrollenspiel funktioniert: welche 
 
 So installierst du einen offiziellen Regelsatz wie 5e (SRD 5.1):
 
-1. Öffne **Library → Agents** (Bibliothek → Agenten) und klick auf **Available** (verfügbar).
+1. Öffne **Library → Agents** (Bibliothek → Agenten) und klick auf **Alle**.
 2. Such den Regelsatz. Regelsätze sind mit **Rules** gekennzeichnet.
 3. Klick auf **Get** (Installieren).
 

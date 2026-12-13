@@ -2,7 +2,7 @@
 
 このガイドでは、環境変数で変更できるサーバーの設定を一覧にします。環境変数とは、サーバーが`.env`という名前のテキストファイルから読み込む設定のことです。Marinaraは設定なしで動きます。設定が必要になるのは、たいていほかのデバイスから接続できるようにするとき、共有するサーバーを保護するとき、データフォルダーを移すとき、ログの詳しさを上げるとき、時間のかかる処理に長めの時間を与えるときだけです。
 
-AIのアカウント、キャラクター、チャットのオプションは、アプリの中で設定します。AIのアカウントを追加する方法は[AIプロバイダーへの接続](connections/connecting-to-a-provider.md)を参照してください。
+AIの接続、キャラクター、チャットのオプションは、アプリの中で設定します。AIの接続を追加する方法は[AIプロバイダーへの接続](connections/connecting-to-a-provider.md)を参照してください。
 
 ## .envファイルを編集する
 
@@ -74,9 +74,9 @@ Marinaraは実行中も`.env`を監視しています。ほとんどの設定は
 | `BYPASS_AUTH_TAILSCALE` | 自動 | 空の場合: このコンピューターのTailscaleアドレスへ直接接続したデバイスだけがログインを省略します。Tailscale Serve、Funnel、そのほかのプロキシを経由する場合は、引き続きログインが必要です。`true`: 以前の方式で、`100.64.0.0/10`全体をバイパスします。`false`: 通常のアクセス制御を使います。 |
 | `BYPASS_AUTH_DOCKER` | 自動 | 空の場合: 検出したコンテナーのインターフェイスとそのゲートウェイだけを、ログイン、`IP_ALLOWLIST`、`TRUSTED_AUTH_PROXY`のいずれも設定されていないあいだに限って信頼します。`true`: 以前の構成や独自のネットワーク向けです。`false`: 通常のアクセス制御を使います。 |
 | `REQUIRE_AUTH_FOR_DOCKER_PROXY` | `true` | プロキシが中継するDockerの通信にも、ログインまたは許可リストを求めます。プロキシ自体がすべての訪問者にログインを求める場合にだけ`false`にしてください。 |
-| `REQUIRE_AUTH_FOR_LOOPBACK_PROXY` | `true` | 同じコンピューター上のプロキシやトンネルが転送したリクエストを、nginxのデフォルトの`proxy_pass`のようなHTTP/1.0のリクエストも含めて、リモートとして扱います。プロキシ自体がすべての訪問者にログインを求める場合にだけ`false`にしてください。[転送ヘッダーの追加](REMOTE_ACCESS.md#add-a-forwarding-header)を参照してください。 |
+| `REQUIRE_AUTH_FOR_LOOPBACK_PROXY` | `true` | 同じコンピューター上のプロキシやトンネルが転送したリクエストを、リモートとして扱います。プロキシは`X-Forwarded-For`などの転送ヘッダーを追加する必要があります。[転送ヘッダーの追加](REMOTE_ACCESS.md#add-a-forwarding-header)を参照してください。プロキシ自体がすべての訪問者にログインを求める場合にだけ`false`にしてください。 |
 | `TRUSTED_AUTH_PROXY` | 空 | すべての訪問者にログインを求めるforward authプロキシ(tinyauth、Authelia、Authentik、oauth2-proxy)のIPアドレスまたはCIDR範囲。そのリクエストは、ログインと`IP_ALLOWLIST`を通らずに入れます。プロキシはすべてのパスを保護する必要があり、プロキシを迂回してMarinaraに到達できてはいけません。 |
-| `TRUSTED_HOSTS` | 空 | Marinaraが応答する、`chat.example.com`のような公開ホスト名やプロキシのホスト名を追加します。IPアドレスの直接指定、`localhost`、`.local`、`.home.arpa`、ラベルが1つだけのLAN名は、この設定がなくても使えます。`CSRF_TRUSTED_ORIGINS`や`CORS_ORIGINS`にある名前も受け付けます。 |
+| `TRUSTED_HOSTS` | 空 | Marinaraが応答する、`chat.example.com`のような公開ホスト名やプロキシのホスト名を追加します。IPアドレスの直接指定、`localhost`、`.local`、`.home.arpa`、ラベルが1つだけのLAN名は、この設定がなくても使えます。`CSRF_TRUSTED_ORIGINS`や`CORS_ORIGINS`にある名前も受け付けます。`IP_ALLOWLIST`内のデバイス、Tailscale上のデバイス、または`ALLOW_UNAUTHENTICATED_PRIVATE_NETWORK`や`ALLOW_UNAUTHENTICATED_REMOTE`で許可されたデバイスでも、このコンピューター自身の名前とは異なる`.local`、`.home.arpa`、ラベルが1つだけの名前を使う場合は、その名前をここに記載しないかぎりログインが必要です。Dockerでは、使うLAN名を記載してください。 |
 | `SSL_CERT` | 空 | TLS証明書のパス。`SSL_KEY`と合わせて設定すると、HTTPSを直接提供します。 |
 | `SSL_KEY` | 空 | TLSの秘密鍵のパス。 |
 | `CSRF_TRUSTED_ORIGINS` | 空 | 変更の保存を許可するブラウザーのオリジンを追加します。公開ドメインや通常と異なるポート向けです。リテラルの`null`は、Android APKの場合も含めて無視されます。 |
@@ -158,7 +158,7 @@ Marinaraはデータをそのままの形のJSONファイルとして保存す�
 ADMIN_SECRET=replace-this-with-a-long-random-secret
 ```
 
-サーバーが動いているコンピューター上では、これらの操作はたいてい秘密の値なしで実行できます。そのコンピューター上のプロキシやトンネルが転送したリクエストは、`REQUIRE_AUTH_FOR_LOOPBACK_PROXY=false`でないかぎりリモートとして扱われます。ほかのデバイスからの直接のリクエストには、秘密の値が必要です。同じ値を**Settings → Advanced → Security**に貼り付けると、アプリが代わりに送信します。`.env`の`ADMIN_SECRET`は、アプリで作成した秘密の値より優先されます。管理者用の秘密の値がない場合、特権操作はサーバーのコンピューター以外のすべてのデバイスから失敗し、エラーで設定するよう案内されます。インストール済みのエージェントは、ログインでサインインしたどのデバイスからでも使えますが、インストール、アップデート、削除には秘密の値が必要です。
+サーバーが動いているコンピューター上では、これらの操作はたいてい秘密の値なしで実行できます。そのコンピューター上のプロキシやトンネルが転送したリクエストは、`REQUIRE_AUTH_FOR_LOOPBACK_PROXY=false`でないかぎりリモートとして扱われます。ほかのデバイスからの直接のリクエストには、秘密の値が必要です。同じ値を**Settings → Advanced → Security**に保存すると、ブラウザーに管理者アクセスが記憶されます。`.env`の`ADMIN_SECRET`は、アプリで作成した秘密の値より優先されます。管理者用の秘密の値がない場合、特権操作はサーバーのコンピューター以外のすべてのデバイスから失敗し、エラーで設定するよう案内されます。インストール済みのエージェントは、ログインでサインインしたどのデバイスからでも使えますが、インストール、アップデート、削除には秘密の値が必要です。
 
 | 変数 | デフォルト | 説明 |
 | --- | --- | --- |
@@ -214,7 +214,7 @@ ADMIN_SECRET=replace-this-with-a-long-random-secret
 
 ## オプションのマルチプレイヤー
 
-マルチプレイヤーはデフォルトでオフです。オンにすると、Conversation、Roleplay、Gameの非公開ルームを、参加人数の固定上限なしで共有できます。各ゲストは、自分の信頼できるMarinaraを使います。ゲストにAIのアカウントは不要です。ホストがAIのアカウントを用意し、共有された内容を読んで保存できます。2つの有効化条件のどちらかがオフのあいだ、Marinaraはセッション、証明書、接続相手のバックグラウンドでの確認を行いません。
+マルチプレイヤーはデフォルトでオフです。オンにすると、Conversation、Roleplay、Gameの非公開ルームを、参加人数の固定上限なしで共有できます。各ゲストは、自分の信頼できるMarinaraを使います。ゲストにAIの接続は不要です。ホストがAIの接続を用意し、共有された内容を読んで保存できます。2つの有効化条件のどちらかがオフのあいだ、Marinaraはセッション、証明書、接続相手のバックグラウンドでの確認を行いません。
 
 1. 参加する各Marinaraの`.env`に`MULTIPLAYER_ENABLED=true`を設定し、再起動します。有効になるのは正確に`true`の値だけで、ホットリロードでは反映されません。
 2. **Settings → Advanced → Multiplayer**(設定 → 詳細設定 → マルチプレイヤー)を開き、警告を読んで設定をオンにします。これだけでは待ち受けを開始せず、ルームにも参加しません。
@@ -310,13 +310,13 @@ ADMIN_SECRET=replace-this-with-a-long-random-secret
 | `MARINARA_NOTICES_ENABLED` | `true` | サーバーがメンテナーのお知らせを取得するかどうか。[Marinaraのお知らせ](#marinara-notices)を参照してください。 |
 | `MARINARA_NOTICES_URL` | `notices`ブランチの`notices.json` | フォークやミラー向けに、お知らせファイルを上書きします。同じ方法で検証され、`https://github.com/Pasta-Devs/`以外を指すリンクは削除されます。このURLのホストは、hostsファイルかDNSに登録されている必要があります。[Marinaraのお知らせ](#marinara-notices)を参照してください。 |
 | `MARINARA_ENV_FILE` | プロジェクトルートの`.env` | `.env`ファイルのパスを変更します。起動前に設定してください。 |
-| `MARINARA_MEDIA_GENERATION_CONCURRENCY` | `4` | サーバー全体で同時に実行する画像・動画リクエストの最大数。ローカルのComfyUIやSwarmUIでVRAMが足りなくなる場合は、1-2に下げてください。`0`にすると上限をなくします。無効な値は警告を出して無視されます。一括処理が最後の枠を使うことはありません。この上限は、**Queue media generation requests**(メディア生成リクエストを順番待ちにする)に加えて適用されます。この設定は**設定 → メディア → 生成のデフォルト設定**にあってデフォルトでオンになっており、画像と動画のジョブをアカウントごとに順番待ちにします。 |
+| `MARINARA_MEDIA_GENERATION_CONCURRENCY` | `4` | サーバー全体で同時に実行する画像・動画リクエストの最大数。ローカルのComfyUIやSwarmUIでVRAMが足りなくなる場合は、1-2に下げてください。`0`にすると上限をなくします。無効な値は警告を出して無視されます。一括処理が最後の枠を使うことはありません。この上限は、**Queue media generation requests**(メディア生成リクエストを順番待ちにする)に加えて適用されます。この設定は**設定 → メディア → 生成のデフォルト設定**にあってデフォルトでオンになっており、画像と動画のジョブを接続ごとに順番待ちにします。 |
 | `MARINARA_MEDIA_GENERATION_WAIT_TIMEOUT_MS` | `600000`(10分) | リクエストが空き枠を待つ時間。これを過ぎると失敗します。`0`にすると無期限に待ちます。 |
 | `MARINARA_SHARED_GPU_HOSTS` | 空 | ローカルモデルとローカルの画像・動画バックエンドが1台のGPUを共有する場合(llama-swapなど)の、カンマ区切りの`host:port`一覧。一覧内のホストへのテキストとメディアのリクエストは交互に処理されるため、画像がチャットの返信の後ろでいつまでも待たされることはありません。画像やクリップが待つ時間は、最長で`MARINARA_MEDIA_GENERATION_WAIT_TIMEOUT_MS`です。埋め込みは待機させません。再起動しなくても新しいリクエストに適用されます。 |
 | `MARINARA_ENV_WATCH` | `1` | `.env`の監視方法。デフォルト: 変更の通知を使い(約250 msの待ち合わせ)、予備として30秒ごとに確認します。`poll`: 常に30秒ごとの確認を使います。`0`: オフ。[再起動とホットリロード](#restart-or-hot-reload)を参照してください。 |
 | `TZ` | システムのデフォルト | サーバーの処理に使う、ホストの予備のタイムゾーン(例: `Europe/Warsaw`)。ホストのタイムゾーンを使うには、未設定のままにするか空にしてください。スケジュールでは、保存したConversationの**Schedule timezone**(スケジュールのタイムゾーン)が優先されます。 |
-| `CORS_ORIGINS` | `http://localhost:5173,http://127.0.0.1:5173` | クロスオリジンのリクエストを許可するブラウザーのオリジン。 |
-| `AUTO_CREATE_DEFAULT_CONNECTION` | `true` | 古い形式のフラグ。現在のビルドには最初から使えるキーが同梱されていないため、何も作成しません。アプリで自分のアカウントを追加してください。 |
+| `CORS_ORIGINS` | 空 | 別のアドレスからのクロスオリジンリクエストを許可するブラウザーのオリジン。Marinara自身のページとVite開発サーバーは記載不要です。APKが管理するAndroidインストールでは、スマートフォン自身が配信するページは決して許可されません。 |
+| `AUTO_CREATE_DEFAULT_CONNECTION` | `true` | 古い形式のフラグ。現在のビルドには最初から使えるキーが同梱されていないため、何も作成しません。アプリで自分の接続を追加してください。 |
 
 **Schedule timezone**のデフォルトは、デバイスのタイムゾーンです。Conversationのセットアップ中、ConversationのChat Settings、キャラクターのスケジュール編集画面で変更できます。これはすべてのConversationのチャットで共有される1つのグローバルな設定で、同じサーバーのほかのクライアントにも同期されます。
 
@@ -334,7 +334,7 @@ ADMIN_SECRET=replace-this-with-a-long-random-secret
 
 ### シーン動画のプロバイダー
 
-動画のアカウントはアプリの中で設定します。ここの設定は、処理を調整するだけのものです。値の単位はミリ秒です。
+動画の接続はアプリの中で設定します。ここの設定は、処理を調整するだけのものです。値の単位はミリ秒です。
 
 | 変数 | デフォルト | 説明 |
 | --- | --- | --- |
@@ -358,13 +358,13 @@ ADMIN_SECRET=replace-this-with-a-long-random-secret
 
 ### 堅牢性
 
-どれもデフォルトでオフで、従来の動作のままになります。`STORAGE_CACHE_WINDOWS_BOOT_ID`、`SHUTDOWN_WINDOWS_CONSOLE_SIGNALS`、`SHUTDOWN_FORCE_EXIT_ON_REPEAT`の変更には再起動が必要です。それ以外は、`.env`を変更すると適用されます。`PROVIDER_RETRY_TRANSIENT_ERRORS`を設定すると、**設定 → 詳細設定 → タイムアウトと再試行**の**Retry failed provider calls**(失敗したプロバイダー呼び出しを再試行)スイッチより優先されます。設定しない場合は、スイッチで決まります。
+`STORAGE_YIELDING_SERIALIZE`だけはオンですが、それ以外はデフォルトでオフで、従来の動作のままになります。`STORAGE_CACHE_WINDOWS_BOOT_ID`、`SHUTDOWN_WINDOWS_CONSOLE_SIGNALS`、`SHUTDOWN_FORCE_EXIT_ON_REPEAT`の変更には再起動が必要です。それ以外は、`.env`を変更すると適用されます。`PROVIDER_RETRY_TRANSIENT_ERRORS`を設定すると、**設定 → 詳細設定 → タイムアウトと再試行**の**Retry failed provider calls**(失敗したプロバイダー呼び出しを再試行)スイッチより優先されます。設定しない場合は、スイッチで決まります。
 
 | 変数 | デフォルト | 説明 |
 | --- | --- | --- |
-| `PROVIDER_RETRY_TRANSIENT_ERRORS` | `false` | 接続が拒否されたか到達できなかった場合、または502か503の場合に、最大5秒の待機を挟んで最大2回再試行します。対象は、テキストが届き始める前だけです。504や途中で切れた接続は再試行しません。アカウントにフォールバックがある場合は使われず、すぐにフォールバックを試します。失敗の確定が遅いホストでは、エラーの表示が約20秒遅れることがあります。 |
+| `PROVIDER_RETRY_TRANSIENT_ERRORS` | `false` | 接続が拒否されたか到達できなかった場合、または502か503の場合に、最大5秒の待機を挟んで最大2回再試行します。対象は、テキストが届き始める前だけです。504や途中で切れた接続は再試行しません。接続にフォールバックがある場合は使われず、すぐにフォールバックを試します。失敗の確定が遅いホストでは、エラーの表示が約20秒遅れることがあります。 |
 | `STORAGE_SKIP_UNCHANGED_WRITES` | `false` | チャットファイルまたは`manifest.json`の内容が、このサーバーが最後に書き込んだものと同じで、ディスク上のファイルも変わっていない場合、保存時に書き直しを省略します。`.bak`から復元した直後のファイルは必ず書き直します。 |
-| `STORAGE_YIELDING_SERIALIZE` | `false` | 大きなチャットファイルの保存準備を短い区間に分けて行い、非常に長いチャットの保存でほかのリクエストが止まらないようにします。書き込まれるバイト列は同じです。 |
+| `STORAGE_YIELDING_SERIALIZE` | `true` | 大きなチャットファイルの保存準備と書き込みを短い区間に分けて行い、非常に長いチャットの保存でほかのリクエストが止まらないようにします。書き込まれるバイト列は同じです。`false`にすると、2026-12より前と同じように各ファイルを一度に保存します。 |
 | `STORAGE_CACHE_WINDOWS_BOOT_ID` | `false` | Windowsのみ。ストレージロックが起動のたびに行う起動時刻の確認(約1.5～2秒のPowerShell処理)の結果を、次の再起動まで`DATA_DIR`内の`.writer-boot-id.json`に記憶します。 |
 | `SHUTDOWN_WINDOWS_CONSOLE_SIGNALS` | `false` | Windowsのみ。<kbd>Ctrl</kbd>+<kbd>Break</kbd>やコンソールを閉じる操作でも、サーバーを正常に停止し、保留中の保存を書き込みます。コンソールを閉じる場合は、Windowsが許す約5秒に収まるよう、短い期限を使います。 |
 | `SHUTDOWN_FORCE_EXIT_ON_REPEAT` | `false` | 最初の<kbd>Ctrl</kbd>+<kbd>C</kbd>または<kbd>Ctrl</kbd>+<kbd>Break</kbd>から1.5秒より後にもう一度押すと、サーバーをすぐに終了します。書き込まれていない保存が失われる場合があります。この設定がない場合、繰り返しは無視され、8秒の終了期限が適用されます。 |
@@ -375,7 +375,7 @@ ADMIN_SECRET=replace-this-with-a-long-random-secret
 
 | 変数 | デフォルト | 説明 |
 | --- | --- | --- |
-| `CLAUDE_SUBSCRIPTION_USE_INSTALLED_CLI` | `true` | **Claude (Subscription)**のアカウントで、このコンピューターのClaude Codeが同梱版と同じかそれより新しい場合に、そちらを使うかどうか。Androidには同梱版がないため、オンにしておく必要があります。`false`にすると、常に同梱版を使います。5分以内に反映されます。 |
+| `CLAUDE_SUBSCRIPTION_USE_INSTALLED_CLI` | `true` | **Claude (Subscription)**の接続で、このコンピューターのClaude Codeが同梱版と同じかそれより新しい場合に、そちらを使うかどうか。Androidには同梱版がないため、オンにしておく必要があります。`false`にすると、常に同梱版を使います。5分以内に反映されます。 |
 | `DOCS_I18N_BASE_URL` | 公式の`docs-i18n`ブランチ | ドキュメントとUIの言語パックのダウンロード元。UIパックは、その`ui/`配下を使います。公開された`https://`ホストでなければなりません。 |
 | `GIPHY_API_KEY` | 空 | ConversationモードのGIF検索に使うGiphyのキー。設定して再起動するまで、検索はオフのままです。 |
 | `INTIFACE_URL` | `ws://127.0.0.1:12345` | Intifaceの触覚アプリのデフォルトのアドレス。 |

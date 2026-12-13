@@ -8,7 +8,7 @@ Marinara Engine 可以把图像和视频请求发给本地的 ComfyUI 服务器�
 
 装好 ComfyUI，把工作流需要的 checkpoint 和自定义节点都加上，然后启动它的服务器。本地地址通常是 `http://127.0.0.1:8188`。
 
-如果 ComfyUI 跑在家庭网络里的另一台电脑上，它的服务器必须监听 Marinara 能访问到的地址。图像账号还需要在 Marinara 的 `.env` 里设置 `IMAGE_LOCAL_URLS_ENABLED=true`，见[服务器配置参考](../CONFIGURATION.md)。连接还是失败的话，检查另一台电脑的防火墙。
+如果 ComfyUI 跑在家庭网络里的另一台电脑上，它的服务器必须监听 Marinara 能访问到的地址。图像连接还需要在 Marinara 的 `.env` 里设置 `IMAGE_LOCAL_URLS_ENABLED=true`，见[服务器配置参考](../CONFIGURATION.md)。连接还是失败的话，检查另一台电脑的防火墙。
 
 本地语言模型和图像模型可能没办法同时装进显存，8 GB 显卡尤其如此。Marinara 的图像队列会阻止多个图像任务同时运行，但没法让两个已加载的模型挤进同一块显存。显存不够时，可以改用云端语言模型，把 ComfyUI 挪到另一台设备上跑，或者在使用其中一个模型之前先卸载另一个。
 
@@ -24,14 +24,14 @@ Marinara Engine 可以把图像和视频请求发给本地的 ComfyUI 服务器�
 
 ## 使用需要认证的代理
 
-ComfyUI 本身没有登录功能。如果它前面的代理要求 Token 或额外的请求头，Marinara 会在每个 ComfyUI 请求里带上它们：加入队列、读取历史记录、下载图像、上传参考图和获取模型列表。Token 保存在账号上，请求头保存在图像模型或视频模型上。
+ComfyUI 本身没有登录功能。如果它前面的代理要求 Token 或额外的请求头，Marinara 会在每个 ComfyUI 请求里带上它们：加入队列、读取历史记录、下载图像、上传参考图和获取模型列表。Token 保存在连接上，请求头保存在图像模型或视频模型上。
 
-1. 如果代理会校验 Token，打开 **Connections**，编辑 ComfyUI 账号，在 **API key**(API 密钥) 里填入 Token。Marinara 会把它作为 `Authorization: Bearer` 请求头发送。如果值已经带有认证类型，例如 `Basic ...`，就会原样发送。
-2. 保存账号。
+1. 如果代理会校验 Token，打开 **Connections**，编辑 ComfyUI 连接，在 **API key**(API 密钥) 里填入 Token。Marinara 会把它作为 `Authorization: Bearer` 请求头发送。如果值已经带有认证类型，例如 `Basic ...`，就会原样发送。
+2. 保存连接。
 3. 如果代理还需要非机密的额外请求头，打开图像模型或视频模型，展开 **Local image defaults** 或 **Video defaults**(视频默认值)。在 **Custom Request Headers**(自定义请求头) 里填入一个 JSON 对象。
 4. 保存模型，然后点击 **Test image** 或 **Test video**(测试视频)。如果返回 401 或 403，说明代理拒绝了凭据。
 
-> **警告：** 绝不要把机密粘贴到 **Custom Request Headers** 里。机密要填在 **API key** 里。导出的账号文件不包含密钥。
+> **警告：** 绝不要把机密粘贴到 **Custom Request Headers** 里。机密要填在 **API key** 里。导出的连接文件不包含密钥。
 
 ## 构建并导出工作流
 
@@ -47,7 +47,7 @@ API 格式的工作流和可视化编辑器里的普通工作流不是一回事�
 
 ## ComfyUI 视频工作流
 
-在 **Images & video** 下添加一个 **ComfyUI** 账号，打开它的视频模型。把 API 格式的工作流粘进必填的 **ComfyUI workflow (optional)** 输入框。只要同一个工作流能在 ComfyUI 里跑通，并且通过核心的 **SaveVideo** 这类输出节点保存出 MP4，WAN 2.2 和其他本地视频图都可以用。
+在 **Images & video** 下添加一个 **ComfyUI** 连接，打开它的视频模型。把 API 格式的工作流粘进必填的 **ComfyUI workflow (optional)** 输入框。只要同一个工作流能在 ComfyUI 里跑通，并且通过核心的 **SaveVideo** 这类输出节点保存出 MP4，WAN 2.2 和其他本地视频图都可以用。
 
 视频工作流可以用下面这些占位符，要放在引号里：
 

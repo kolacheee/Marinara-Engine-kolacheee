@@ -6,7 +6,7 @@ No novo layout, cada chat, personagem, persona, lorebook, preset e aplicativo qu
 
 - **Computador e tablet na horizontal:** as abas ficam na barra superior. Clique em uma para voltar a ela.
 - **Celular e tablet na vertical:** toque no botão com um número no canto superior direito. **Todas as abas** mostra cada aba como um cartão. Toque em um cartão para abri-lo ou em **Concluir** para voltar.
-- **Seções da Biblioteca**, como Personagens, Presets ou Configurações, não ganham uma aba própria, pois estão a um clique na Biblioteca. Enquanto uma delas está na tela, a barra superior a mostra como uma aba de pré-visualização com o nome em itálico, no início das abas; ela desaparece quando você vai para outra aba. Para mantê-la na barra superior, clique duas vezes nessa aba de pré-visualização ou, no computador, arraste a seção da lista da Biblioteca para as abas e solte onde quiser. Ela fica ali até você fechá-la, como qualquer outra aba.
+- **Seções da Biblioteca**, como Personagens, Presets ou Configurações, não ganham uma aba própria, pois estão a um clique na Biblioteca. Enquanto uma delas está na tela, a barra superior a mostra como uma aba de pré-visualização com o nome em itálico, depois das outras abas; a próxima página ou aba que você abrir toma o lugar dela. Aponte para a aba de pré-visualização para ver um lembrete. Para mantê-la na barra superior, clique duas vezes nessa aba de pré-visualização ou, no computador, arraste a seção da lista da Biblioteca para as abas e solte onde quiser. Ela fica ali até você fechá-la, como qualquer outra aba.
 - **O botão Configurações do chat** mostra apenas o nome. Passe o mouse sobre ele para ver o modo e o modelo do chat aberto.
 - **Quando as abas não cabem** na barra superior, as abas ficam mais estreitas, até mostrarem só o símbolo e as primeiras letras do nome. As demais ficam no botão **Mais abas** (a seta com um número), no fim das abas. Abrir uma delas a mostra na última posição enquanto você estiver nela, sem mudar a ordem das abas.
 - **Deslize o dedo pela barra superior** para a esquerda ou para a direita no celular para ir à próxima aba ou à anterior.
@@ -57,8 +57,10 @@ A exibição dividida precisa de espaço para duas páginas. Celulares nunca div
 
 Quando você edita um personagem, persona, lorebook, preset, agente, conexão ou script de regex e sai sem salvar (para outra aba, um chat, Início ou uma seção da Biblioteca), as alterações ficam esperando naquela aba. Nenhuma confirmação aparece antes:
 
-- A aba mostra um pequeno **ponto** ao lado do nome, na barra superior e em **Todas as abas**, mesmo depois de recarregar a página.
+- A aba mostra um pequeno lápis ao lado do nome, na barra superior e em **Todas as abas**, mesmo depois de recarregar a página.
 - Volte à aba e as alterações estarão lá de novo, ainda sem salvar. Pressione **Salvar** para mantê-las.
+- **Scripts regex, Conexões e Agentes** abrem seus itens dentro da página da seção, então a aba da seção (como **Scripts regex**) guarda as mudanças. A aba fica na barra superior com o lápis enquanto há mudanças nela, e o script ou modelo também mostra o lápis na lista. Clique na aba para voltar ao item com as mudanças. Passar de um script para outro na lista funciona da mesma forma.
+- **Ferramentas personalizadas**, **Configurações de chat** e itens novos que você ainda não salvou (um novo personagem, script ou agente) pedem confirmação antes de você sair, pois não têm uma cópia salva onde manter as mudanças.
 - As alterações também ficam guardadas neste navegador cerca de um segundo depois que você para de digitar (com intervalos de no máximo cinco segundos enquanto digita), então um recarregamento, uma falha ou uma aba fechada faz você perder, no máximo, um instante de digitação. Depois de recarregar a página, o editor mostra uma barra com **Restaurar** e **Descartar**.
 
 Se o mesmo card foi salvo em outro dispositivo depois que você começou as alterações, **Restaurar** recupera apenas os campos que você alterou e mantém o restante da versão mais recente.

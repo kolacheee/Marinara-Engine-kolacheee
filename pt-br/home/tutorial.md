@@ -35,7 +35,7 @@ Clique em **Next** (avançar) para ir ao próximo cartão. No celular ou no tabl
 | 4 | **Três maneiras de conversar** | As abas **Conversation**, **Roleplay** e **Game** e para que serve cada modo. |
 | 5 | **Connections: Set This Up First** (Conexões: configure isto primeiro) | Abre a página de Conexões. Adicione uma conexão antes de conversar. |
 | 6 | **Configurações (e importações do SillyTavern)** | Abre **Configurações** na aba **Geral** e informa que as importações do SillyTavern ficam em **Dados → Importação do SillyTavern**. |
-| 7 | **Abas e busca** | As abas na barra superior e o botão de busca (<kbd>Ctrl</kbd>+<kbd>K</kbd>). |
+| 7 | **Abas e busca** | As abas na barra superior e o botão **+** para a Busca (<kbd>Ctrl</kbd>+<kbd>K</kbd>). No celular ou em um tablet na vertical, orienta a tocar no título no meio da barra superior para buscar. Em um tablet na horizontal, orienta a tocar em **+**. |
 | 8 | **A Documentação, e tudo pronto!** | O botão **Documentação**, a lista de idiomas dos guias e **Ensine o básico sobre IA**. |
 
 No celular ou no tablet, o tour acrescenta um cartão **Gestos úteis** (nove etapas ao todo). Ele termina indicando onde desativar os gestos de deslizar: **Configurações → Atalhos → Gestos de toque** (no celular ou tablet sem teclado, **Gestos de toque** fica no fim de **Configurações → Geral**).

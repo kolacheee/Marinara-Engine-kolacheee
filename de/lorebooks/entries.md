@@ -14,7 +14,7 @@ Bevor du anfängst: Leg ein Lorebook an und öffne es. Siehe [Lorebooks – Übe
 - **Prompt-Reihenfolge** öffnet das Sortiermenü: **Prompt-Reihenfolge**, **Einträge**, **Name A→Z**, **Name Z→A**, **Tokens ↓**, **Schlüssel ↓**, **Ausgelöst ↓**, **Neueste** und **Älteste**. Die ↓-Optionen sortieren vom höchsten zum niedrigsten Wert.
 - **Select** (Auswählen) schaltet die Mehrfachauswahl ein, damit du mehrere Einträge kopieren, verschieben oder löschen kannst.
 - **Neuer Ordner** legt einen Ordner an (siehe [Eintrags-Ordner](#entry-folders)).
-- **Neuer Eintrag** fügt einen leeren Eintrag hinzu und öffnet ihn.
+- **Neuer Eintrag** fügt einen leeren Eintrag hinzu und öffnet ihn. Öffnest du einen anderen Eintrag oder verlässt das Lorebook, ohne etwas einzugeben, wird der leere Eintrag wieder entfernt.
 
 Oben auf der Seite stehen die Anzahl der Einträge und die geschätzte Token-Summe aller Eintragsinhalte.
 
@@ -44,7 +44,7 @@ Ein Eintrag namens `Silverhaven` mit den Schlüsselwörtern `Silverhaven` und `t
 
 ### Regeln für Schlüsselwort-Treffer
 
-Standardmäßig trifft ein Schlüsselwort, sobald es irgendwo im jüngsten Chatverlauf vorkommt; Groß- und Kleinschreibung spielt dabei keine Rolle. Drei Schalter unter **Abgleichoptionen** im Eintrags-Panel ändern das. Alle drei sind standardmäßig aus. Auf einem Handy oder hochkant gehaltenen Tablet tippst du unter **Abgleich** auf **Abgleichoptionen**, um sie zu sehen.
+Standardmäßig trifft ein Schlüsselwort, sobald es irgendwo im jüngsten Chatverlauf vorkommt; Groß- und Kleinschreibung spielt dabei keine Rolle. Drei Schalter unter den Schlüsselwörtern im Eintrags-Panel ändern das. Alle drei sind standardmäßig aus. Auf einem Handy oder hochkant gehaltenen Tablet sind sie eingeklappt: Tipp unter **Abgleich** auf **Abgleichoptionen**, um sie zu sehen.
 
 - **Regex-Schlüssel**: Jedes Schlüsselwort gilt als regulärer Ausdruck, also als Muster, das Text abgleicht.
 - **Ganze Wörter**: Das Schlüsselwort muss ein ganzes Wort sein. `Ash` trifft „Ash“, aber nicht „cash“.
@@ -64,7 +64,7 @@ Nutz **Regex-Schlüssel** nur, wenn du dich mit regulären Ausdrücken auskennst
 
 Jeder **Constant**-Eintrag kostet bei jeder Nachricht Tokens, also halte ihre Zahl klein.
 
-Für einen **Selektiv**-Eintrag ergänzt du **Sekundäre Schlüssel** und wählst unter **Abgleichoptionen** die **Sekundärlogik** (im klassischen Layout eine **Logik**-Schaltfläche).
+Für einen **Selektiv**-Eintrag ergänzt du **Sekundäre Schlüssel** und wählst die **Sekundärlogik** unter den Schlüsselwörtern (auf dem Handy unter **Abgleichoptionen**, im klassischen Layout über eine **Logik**-Schaltfläche).
 
 | Logic | Wann der Eintrag auslöst |
 | --- | --- |

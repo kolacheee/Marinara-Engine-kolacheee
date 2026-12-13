@@ -8,7 +8,7 @@ Kod JSON wklejony do aplikacji Marinara Engine to migawka. Marinara nie śledzi 
 
 Zainstaluj ComfyUI, dodaj checkpointy i własne węzły, których wymaga workflow, a potem uruchom serwer. Zwykły adres lokalny to `http://127.0.0.1:8188`.
 
-Jeśli ComfyUI działa na innym komputerze w sieci domowej, jego serwer musi nasłuchiwać pod adresem osiągalnym dla aplikacji Marinara Engine. Konta do generowania obrazów wymagają dodatkowo wpisu `IMAGE_LOCAL_URLS_ENABLED=true` w pliku `.env` aplikacji Marinara Engine; zobacz [Konfiguracja serwera](../CONFIGURATION.md). Jeśli połączenie nadal się nie udaje, sprawdź zaporę sieciową na tym drugim komputerze.
+Jeśli ComfyUI działa na innym komputerze w sieci domowej, jego serwer musi nasłuchiwać pod adresem osiągalnym dla aplikacji Marinara Engine. Połączenia do generowania obrazów wymagają dodatkowo wpisu `IMAGE_LOCAL_URLS_ENABLED=true` w pliku `.env` aplikacji Marinara Engine; zobacz [Konfiguracja serwera](../CONFIGURATION.md). Jeśli połączenie nadal się nie udaje, sprawdź zaporę sieciową na tym drugim komputerze.
 
 Lokalny model językowy i model do obrazów mogą nie zmieścić się w pamięci karty graficznej jednocześnie, zwłaszcza przy 8 GB. Kolejka obrazów w aplikacji Marinara Engine pilnuje, żeby zadania graficzne nie ruszyły naraz, ale nie sprawi, że dwa załadowane modele zmieszczą się w tej samej pamięci VRAM. Gdy zabraknie pamięci, użyj modelu językowego w chmurze, uruchom ComfyUI na innym urządzeniu lub zwolnij pamięć po jednym modelu przed użyciem drugiego.
 
@@ -24,14 +24,14 @@ Jeśli się nie udało, zobacz [Rozwiązywanie problemów](#troubleshooting).
 
 ## Korzystanie z proxy wymagającego uwierzytelniania
 
-ComfyUI nie ma własnego logowania. Gdy proxy przed nim wymaga tokenu albo dodatkowych nagłówków HTTP, Marinara wysyła je z każdym żądaniem do ComfyUI: przy ustawianiu workflow w kolejce, odpytywaniu historii, pobieraniu obrazów, wgrywaniu obrazów referencyjnych i wczytywaniu listy modeli. Token zapisuje się w koncie, a nagłówki w modelu obrazów lub wideo.
+ComfyUI nie ma własnego logowania. Gdy proxy przed nim wymaga tokenu albo dodatkowych nagłówków HTTP, Marinara wysyła je z każdym żądaniem do ComfyUI: przy ustawianiu workflow w kolejce, odpytywaniu historii, pobieraniu obrazów, wgrywaniu obrazów referencyjnych i wczytywaniu listy modeli. Token zapisuje się w połączeniu, a nagłówki w modelu obrazów lub wideo.
 
-1. Jeśli proxy sprawdza token, otwórz **Connections**, edytuj konto ComfyUI i wpisz token w polu **API key** (klucz API). Marinara wysyła go jako nagłówek `Authorization: Bearer`. Wartość, która zawiera już schemat uwierzytelniania, na przykład `Basic ...`, jest wysyłana bez zmian.
-2. Zapisz konto.
+1. Jeśli proxy sprawdza token, otwórz **Połączenia**, edytuj połączenie ComfyUI i wpisz token w polu **Klucz API**. Marinara wysyła go jako nagłówek `Authorization: Bearer`. Wartość, która zawiera już schemat uwierzytelniania, na przykład `Basic ...`, jest wysyłana bez zmian.
+2. Zapisz połączenie.
 3. Jeśli proxy potrzebuje dodatkowych nagłówków HTTP, które nie zawierają sekretów, otwórz model obrazów lub wideo i rozwiń panel **Local image defaults** albo **Video defaults** (domyślne ustawienia wideo). W polu **Custom Request Headers** (własne nagłówki żądań) wpisz obiekt JSON.
 4. Zapisz model i wybierz **Test image** albo **Test video** (test wideo). Błąd 401 lub 403 oznacza, że proxy odrzuciło dane uwierzytelniające.
 
-> **Ostrzeżenie:** Nigdy nie wklejaj sekretów w polu **Custom Request Headers**. Sekrety wpisuj w polu **API key**. Eksport konta nie zawiera klucza API.
+> **Ostrzeżenie:** Nigdy nie wklejaj sekretów w polu **Custom Request Headers**. Sekrety wpisuj w polu **Klucz API**. Eksport połączenia nie zawiera klucza API.
 
 ## Tworzenie i eksport workflow
 
@@ -47,7 +47,7 @@ Workflow w formacie API różni się od zwykłego workflow z edytora wizualnego.
 
 ## Workflow wideo w ComfyUI
 
-Dodaj konto **ComfyUI** w sekcji **Images & video** i otwórz jego model wideo. Wklej workflow w formacie API do wymaganego pola **ComfyUI workflow (optional)**. WAN 2.2 i inne lokalne grafy wideo są obsługiwane, o ile ten sam workflow działa w ComfyUI i zapisuje plik MP4 przez wyjście takie jak podstawowy węzeł **SaveVideo**.
+Dodaj połączenie **ComfyUI** w sekcji **Images & video** i otwórz jego model wideo. Wklej workflow w formacie API do wymaganego pola **ComfyUI workflow (optional)**. WAN 2.2 i inne lokalne grafy wideo są obsługiwane, o ile ten sam workflow działa w ComfyUI i zapisuje plik MP4 przez wyjście takie jak podstawowy węzeł **SaveVideo**.
 
 Workflow wideo może korzystać z tych symboli zastępczych, trzymanych wewnątrz cudzysłowów:
 

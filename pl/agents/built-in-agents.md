@@ -210,11 +210,11 @@ Kiedy postać wraca po opuszczeniu sceny, tracker używa jej ostatnich zapisanyc
 
 ### Persona Stats
 
-Śledzi paski stanu twojej własnej postaci, na przykład Satiety, Energy i Hygiene, a także dowolne paski dodane samodzielnie. Przydaje się w rozgrywce survivalowej albo w symulacji życia.
+Śledzi paski stanu twojej własnej postaci, na przykład Satiety, Energy i Hygiene, a także dowolne paski dodane samodzielnie oraz wiersz statusu. Może też śledzić pule RPG persony, strój i własne pola. Przydaje się w rozgrywce survivalowej albo w symulacji życia.
 
 - **Faza**: Post-Processing.
 - **Gdzie działa**: Roleplay.
-- **Najważniejsze ustawienia**: **Add as Prompt Section** (domyślnie włączone). Zobacz [Kolory postaci i Statystyki Roleplay](../characters/colors-and-stats.md).
+- **Najważniejsze ustawienia**: **Add as Prompt Section** (domyślnie włączone). **Zmieniaj stroje i formy na podstawie fabuły** (domyślnie wyłączone, w sekcji **Garderoba**) pozwala przełączać personę na pasujący strój lub formę z jej garderoby, gdy fabuła zmienia jej ubranie lub ją przemienia, tak jak Character Tracker robi to dla postaci (zobacz [Ubieranie postaci za pomocą garderoby](../characters/creating-and-editing-characters.md)). Sekcja **Pola persony** ma przełączniki **Status**, **Paski stanu**, **Pule RPG**, **Strój** i **Własne pola**. **Status** i **Paski stanu** są domyślnie włączone, a pozostałe wyłączone. **Pule RPG** śledzą HP, MP i inne pule ze statystyk Roleplay persony w każdym czacie, zaczynając od wartości zapisanych w personie; atrybuty pozostają takie, jak tam ustawiono. **Strój** to krótki wiersz opisujący ubranie persony, niezależny od garderoby. Opcja **Własne pola** przyjmuje po jednej nazwie w wierszu w polu **Nazwy własnych pól**; czat bez pól persony zaczyna od tych pól, a agent je uzupełnia. Wyłączone pole jest pomijane w prompcie agenta, trackerach i stanie trackerów wysyłanym do promptów, w każdym czacie. Wcześniej zapisane wartości pozostają i wracają po ponownym włączeniu pola. Zobacz [Kolory postaci i Statystyki Roleplay](../characters/colors-and-stats.md).
 
 ### Custom Tracker
 
@@ -260,7 +260,7 @@ Po każdej odpowiedzi dopasowanie słów przekazuje trackerowi tylko najtrafniej
 
 - **Faza**: Post-Processing.
 - **Gdzie działa**: tylko Roleplay.
-- **Najważniejsze ustawienia**: **Vault scan connection** (domyślnie: połączenie dla agentów), **Messages per batch** (20), **Maximum memories created per character** (10), **Maximum memories considered per character** (5) oraz **Maximum memories injected** (3). Użyj **Scan chat** do pierwszego przeskanowania historii, a **Open vault**, aby wyszukiwać, dodawać, edytować, rozstrzygać, przywracać lub usuwać wspomnienia.
+- **Najważniejsze ustawienia**: **Vault sca connection** (domyślnie: połączenie dla agentów), **Messages per batch** (20), **Maximum memories created per character** (10), **Maximum memories considered per character** (5) oraz **Maximum memories injected** (3). Użyj **Scan chat** do pierwszego przeskanowania historii, a **Open vault**, aby wyszukiwać, dodawać, edytować, rozstrzygać, przywracać lub usuwać wspomnienia.
 - **Umiejscowienie w prompcie**: bez znacznika w presecie wybrane przypomnienia trafiają do następnej odpowiedzi wewnątrz `<context><memory_nags>…</memory_nags></context>`. Dodaj sekcję Memory Nag Agent, aby umieścić je samodzielnie.
 - **Dane**: skarbiec należy do jednego czatu i zostaje po wyłączeniu lub odinstalowaniu pakietu. Usunięcie wspomnienia jest trwałe i zawsze wymaga wcześniejszego potwierdzenia.
 

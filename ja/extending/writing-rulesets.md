@@ -9,7 +9,7 @@
 1. 使うシステムのダイスの振り方に合うサンプルファイルをコピーします。
    - [`ember-roads.json`](https://github.com/Pasta-Devs/Marinara-Engine/blob/staging/docs/examples/rulesets/ember-roads.json)は、三つの能力値を持つ小規模な2d6システムです。この形式がd20や六つの能力値を前提にしていないことを示します。
    - [`gravewatch.json`](https://github.com/Pasta-Devs/Marinara-Engine/blob/staging/docs/examples/rulesets/gravewatch.json)は、三つの評価値と六つの専門技能を持つ、小規模な十面ダイスプールです。
-   - 公式の[5e (SRD 5.1)パッケージ](https://github.com/Pasta-Devs/Marinara-Agents/tree/staging/packages/ruleset-5e-2014)は、大規模な例です。その`ruleset.json`と`catalogs/`が、Agent Organizerによってインストールされるものです。
+   - 公式の[5e (SRD 5.1)パッケージ](https://github.com/Pasta-Devs/Marinara-Agents/tree/staging/packages/ruleset-5e-2014)は、大規模な例です。その`ruleset.json`と`catalogs/`が、Agentsページによってインストールされるものです。
 2. `id`を自分のものに変えます。IDは`ember-roads`のように、小文字、数字、単独のハイフンで構成します。
 3. コピーしたファイルをメモ帳やVS Codeなどのテキストエディターで開き、`.json`の拡張子で保存します。まず`name`を変え、次に`sheet`の能力値の名前、それから`rests`と`gm`の文章を変えます。[ファイルの構成](#parts-of-the-file)に各キーの一覧があり、[リファレンスページ](#reference-pages)にはそれらを説明するページへのリンクがあります。
 4. インポートします([ルールセットを試す](#try-your-ruleset)を参照)。インポートは何かを保存する前にファイル全体を検査し、問題を行ごとに報告します。

@@ -4,6 +4,8 @@
 
 Mac 上，除非另有说明，这里的 <kbd>Ctrl</kbd> 指 <kbd>⌘</kbd>，<kbd>Alt</kbd> 指 <kbd>⌥</kbd>（Option）。在 Mac 或 iPad 上，如果没有在输入框里打字，也可以用 <kbd>Ctrl</kbd> 打开搜索（<kbd>⌘</kbd>+<kbd>K</kbd>）和 Professor Mari 聊天（<kbd>⌘</kbd>+<kbd>J</kbd>）。
 
+有快捷键的按钮会在悬停提示中注明：Search（<kbd>Ctrl</kbd>+<kbd>K</kbd>）、Home 上的 **问问 Professor Mari**（<kbd>Ctrl</kbd>+<kbd>J</kbd>）、当前标签页的 **✕**（<kbd>Alt</kbd>+<kbd>W</kbd>）以及最新回复上的 **重新生成**（<kbd>Alt</kbd>+<kbd>R</kbd>）。
+
 ## 后退与前进
 
 Marinara 像浏览器一样记住访问的页面：聊天、角色、世界书、预设、Library 区域、Docs、Professor Mari 和 Home。可以逐步后退或前进。
@@ -116,7 +118,7 @@ Safari 的左缘滑动由浏览器处理，Marinara 让每次只退一层而不�
 
 - **返回：** 页顶 **‹** 或 **主页**。
 - **切换标签：** 右上标签按钮显示 **所有标签页**。
-- **搜索：** 顶栏放大镜。
+- **搜索：** 顶栏的 **+** 按钮。
 - **刷新聊天：** Chats 列表 **⋯** 菜单的 **刷新列表**（电脑用列表顶端圆箭头）。
 - **回复：** 最新回复的 **Reply 1 of 3** 显示其他版本。
 - **聊天操作：** 长按该行。

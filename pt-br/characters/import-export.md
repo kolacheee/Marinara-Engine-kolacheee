@@ -7,10 +7,10 @@ Um card de personagem é um arquivo que guarda um personagem: nome, descrição,
 Antes de começar: tenha um arquivo de card de personagem no seu dispositivo. Se preferir encontrar cards na internet, veja [Card Browser](bot-browser.md).
 
 1. Abra **Biblioteca** e depois **Personagens**.
-2. Clique em **Importar** no topo. O seletor de arquivos do dispositivo abre, e a faixa **Importar personagem** aparece no topo da página, acima dos cards.
-3. Escolha os arquivos. Você pode escolher vários, inclusive de tipos diferentes. Para mudar primeiro as opções de importação abaixo, cancele o seletor, defina as opções na faixa e clique em **Procurar…**. Elas valem para todos os arquivos deste lote. Você também pode soltar arquivos na faixa. Para importar de uma página do Chub ou JannyAI, cole o link em **Link** e clique em **Abrir**: o card abre em [Navegar on-line](bot-browser.md#open-a-card-from-a-link), onde **Importar** faz o download dele.
+2. Clique em **Importar** no topo. A faixa **Importar personagem** aparece no topo da página, acima dos cards, com as opções de importação.
+3. Se quiser, defina as opções de importação na faixa, depois clique em **Procurar…** e escolha os arquivos. Você pode escolher vários, inclusive de tipos diferentes. As opções valem para todos os arquivos deste lote. Você também pode soltar arquivos na faixa. Para importar de uma página do Chub ou JannyAI, cole o link em **Link** e clique em **Abrir**: o card abre em [Navegar on-line](bot-browser.md#open-a-card-from-a-link), onde **Importar** faz o download dele.
 4. Espere a lista de resultados na faixa. Cada arquivo aparece com um visto verde ou com uma marca vermelha e um erro. O texto é `Imported "Name"`, `Imported "Name" with its embedded lorebook` ou `Imported "Name" without creating the embedded lorebook`.
-5. Encontre o novo personagem em **Personagens**. Clique em **Fechar** ou **×** para fechar a faixa.
+5. Cada personagem importado tem **Abrir** (o editor dele) e **Iniciar um chat** abaixo da linha, e uma mensagem com **Abrir** também aparece quando um único card foi importado. Ou encontre o novo personagem em **Personagens**. Clique em **Fechar** ou **×** para fechar a faixa.
 
 Marinara aceita quatro tipos de arquivo:
 
@@ -71,14 +71,14 @@ Quando o autor de um card lança uma versão mais nova, você pode atualizar a s
 ### Pela faixa de importação
 
 1. Importe o arquivo do card mais novo como de costume (passos acima).
-2. Se ele parecer um personagem que você já tem, a importação pausa em **Já está na biblioteca**. Marinara identifica um card baixado da mesma página do Card Browser, ou um com o mesmo nome e criador. O motivo aparece abaixo de cada escolha.
+2. Se ele parecer um personagem que você já tem, a importação pausa em **Já está na biblioteca**, e a janela rola para cima até essa parte. Marinara identifica um card baixado da mesma página do Card Browser, ou um com o mesmo nome e criador. O motivo aparece abaixo de cada escolha.
 3. Para cada card, escolha uma opção:
    - **Atualizar "Nome"**: atualiza aquele personagem no lugar. Essa é a opção padrão apenas para um card da mesma página do Card Browser.
    - **Atualizar outro personagem…**: escolha qualquer personagem em uma lista. Use essa opção para um card que chegou por outro caminho, por exemplo de um site para o SillyTavern e depois para o Marinara, e por isso o nome ou o criador já não corresponde.
    - **Adicionar como novo personagem**: mantém os dois. Essa é a opção padrão quando só o nome e o criador correspondem, por exemplo, um card que você exportou, para que nada seja sobrescrito sem você escolher.
    - **Pular este card**: deixa o card de fora.
 4. Escolha se quer **Usar a imagem do novo card** e o que acontece com as **Notas do criador** (veja abaixo).
-5. Clique em **Continuar**. Se o card tiver um lorebook embutido, a próxima etapa pergunta sobre ele como de costume. O lorebook vinculado a um personagem atualizado recebe as novas entradas, em vez de ser copiado de novo.
+5. Clique no botão abaixo das escolhas. Para um card, ele diz o que vai fazer (**Atualizar "Nome"**, **Adicionar como novo personagem** ou **Pular este card**); para vários, diz **Continuar**. **Cancelar** deixa os cards de fora, e o resultado diz quantos foram pulados. Se o card tiver um lorebook embutido, a próxima etapa pergunta sobre ele como de costume. O lorebook vinculado a um personagem atualizado recebe as novas entradas, em vez de ser copiado de novo.
 6. O resultado diz `Updated "Name". Its old card is in Version history.`
 
 ### Pelo editor de personagem
@@ -95,7 +95,7 @@ As Notas do criador são o texto curto abaixo de cada card em **Characters**, e 
 
 | Opção | O que acontece |
 | --- | --- |
-| **Mesclar: manter as minhas e adicionar as alterações do autor** (padrão) | O seu texto e CSS ficam. As linhas que o autor adicionou entram antes do seu primeiro bloco de estilo, e as linhas que ele removeu são retiradas se você não as tiver alterado. Se você nunca editou as notas, elas simplesmente passam a ser as do card novo. |
+| **Merge mine and theirs** (padrão) | O seu texto e CSS ficam. As linhas que o autor adicionou entram antes do seu primeiro bloco de estilo, e as linhas que ele removeu são retiradas se você não as tiver alterado. Se você nunca editou as notas, elas simplesmente passam a ser as do card novo. |
 | **Usar as notas do card** | As suas notas são substituídas pelas do card. |
 | **Manter as minhas** | As suas notas ficam exatamente como estão. |
 
@@ -115,7 +115,9 @@ Abra o personagem, localize **Histórico de versões** em **Detalhes** e restaur
 | --- | --- | --- |
 | **Marinara Native** | Um arquivo `.marinara.json` com os metadados do Marinara, os sprites, as imagens da galeria e os lorebooks anexados. | Levar um personagem de uma instalação do Marinara para outra com todos os detalhes. |
 | **Compatible JSON** | Um arquivo de card simples que outros aplicativos conseguem ler. Ele descarta os extras exclusivos do Marinara, como sprites e imagens da galeria. | Outros aplicativos que leem cards em JSON. |
-| **Compatible PNG Card** | Uma imagem de card com os dados dentro da figura. Ela leva os seus sprites, mas não as imagens da galeria. | Aplicativos e sites que esperam um card em PNG, como SillyTavern, Chub e Risu. |
+| **Compatible PNG Card** | Uma imagem de card com os dados dentro da figura. Ela deixa de fora os sprites e as imagens da galeria, a menos que você marque **Include sprites** (veja abaixo). | Aplicativos e sites que esperam um card em PNG, como SillyTavern, Chub e Risu. |
+
+Quando o personagem tem sprites, a janela mostra uma caixa de seleção **Include sprites** abaixo dos formatos, com o quanto eles acrescentam ao arquivo (por exemplo, "about 7.5 MB more"). Ela começa desmarcada: outros aplicativos ignoram os sprites do Marinara, e eles podem deixar um card em PNG muitas vezes maior. Marque quando o PNG for para outro usuário do Marinara, que receberá os sprites ao importar. **Marinara Native** sempre os mantém.
 
 **Compatible PNG Card** usa o avatar como você o recortou no editor, para que o enquadramento seja o mesmo em outros aplicativos. Sem recorte, a imagem inteira é usada.
 

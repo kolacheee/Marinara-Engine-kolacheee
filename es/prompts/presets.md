@@ -2,7 +2,7 @@
 
 Un preset (ajuste guardado) es un plano guardado del prompt, el texto que Marinara envía al modelo en cada respuesta. Decide qué entra y en qué orden: tus instrucciones, la tarjeta de personaje, tu persona, el historial del chat, las entradas de lorebook (libro de trasfondo) y más. Usa el **Preset Editor** (Editor de presets) para construir uno y después asígnalo a un chat.
 
-Los presets construyen el prompt en los chats de **Roleplay**. Los chats de **Conversation** y **Game** usan en su lugar un solo cuadro de prompt (consulta [Chats de Conversation y Game](#conversation-and-game-chats)). Los presets no necesitan una API key (clave de API), pero aún necesitas una cuenta que funcione para enviar el prompt. Consulta [Conectar con un proveedor de IA](../connections/connecting-to-a-provider.md).
+Los presets construyen el prompt en los chats de **Roleplay**. Los chats de **Conversation** y **Game** usan en su lugar un solo cuadro de prompt (consulta [Chats de Conversation y Game](#conversation-and-game-chats)). Los presets no necesitan una API key (clave de API), pero aún necesitas una conexión que funcione para enviar el prompt. Consulta [Conectar con un proveedor de IA](../connections/connecting-to-a-provider.md).
 
 ## Asignar un preset a un chat
 
@@ -24,9 +24,9 @@ Si el preset tiene variables, se abre la ventana **Configure Preset Variables** 
 ## Crear un preset
 
 1. Abre **Library → Presets** (Biblioteca → Presets). La biblioteca está a la derecha.
-2. Haz clic en **New preset** (Nuevo preset). Se abre la ventana **Create Preset** (Crear preset).
+2. Haz clic en **Nuevo preset**. Se abre un preset nuevo sin guardar como una página.
 3. Escribe un **Name** (Nombre). Es obligatorio. Agrega una **Description** (Descripción) si quieres.
-4. Haz clic en **Create** (Crear). El preset se abre en el **Preset Editor**.
+4. Haz clic en **Guardar** arriba. No se guarda nada antes de esto. El preset se abre en el **Preset Editor** con el orden de prompt predeterminado.
 5. Arma el prompt en **Orden del prompt**, a la izquierda.
 6. Haz clic en **Save** (Guardar) en la esquina superior derecha.
 
@@ -56,6 +56,7 @@ Para organizar los presets:
 - **⋯** al final de una fila (o haz clic derecho en ella) tiene **Duplicate** (Duplicar), **Move to folder** (Mover a una carpeta), **Export** (Exportar), **Exportar para SillyTavern**, **Select** (Seleccionar) y **Delete** (Eliminar). **Duplicate** crea una copia editable y la abre; así es como personalizas un preset integrado. El preset predeterminado no se puede eliminar.
 - Arrastra una fila encima o debajo de otra para establecer tu propio orden. El menú de orden cambia a **My order**.
 - **New folder** (Nueva carpeta; el icono de carpeta junto al título) agrupa presets. Arrastra un preset sobre una carpeta o usa **Move to folder**.
+- **Eliminar** mueve un preset que creaste a **Eliminados recientemente**, con **Deshacer** en el mensaje de confirmación. Restáuralo allí en un plazo de 30 días. Eliminar un preset integrado restaura sus valores predeterminados. Consulta [Eliminados recientemente](../chats/managing-chats.md#recently-deleted).
 - **Select** (el icono de marca junto al título) te permite elegir varios presets y luego **Move to folder**, **Export** (un solo `marinara-presets.zip`) o **Delete** desde la barra inferior.
 
 Los scripts regex tienen su propia página, [Library → Scripts regex](../extending/regex-scripts.md), y también las herramientas personalizadas, [Library → Herramientas personalizadas](../extending/custom-tools.md).
@@ -124,7 +125,7 @@ Eliminar el preset del panel **Presets** también restaura sus valores predeterm
 
 Cuando una actualización incluye una nueva versión del preset, Marinara la aplica solo si no has editado el preset. Si lo has editado, tus cambios se conservan, y **Restaurar valores predeterminados** carga la nueva versión.
 
-El preset aporta texto de prompt, pero ningún parámetro de generación, así que su página **Parámetros** no tiene ajustes. Sus ajustes antiguos guardados de muestreo, razonamiento, formato y tokens se ignoran, y en su lugar se aplican los ajustes de tu cuenta, las sustituciones del chat y los valores predeterminados de la app.
+El preset aporta texto de prompt, pero ningún parámetro de generación, así que su página **Parámetros** no tiene ajustes. Sus ajustes antiguos guardados de muestreo, razonamiento, formato y tokens se ignoran, y en su lugar se aplican los ajustes de tu conexión, las sustituciones del chat y los valores predeterminados de la app.
 
 ## Secciones y marcadores
 
@@ -192,7 +193,7 @@ Con **XML**, un grupo se convierte en una etiqueta padre. Con **Markdown**, se c
 Cada sección tiene un ajuste **Position** (Posición) en su editor.
 
 - **Ordered (in sequence)** (Ordenado: en secuencia) coloca la sección donde está en la lista. Esta es la opción normal.
-- **Depth (from end of chat)** (Profundidad: desde el final del chat) la coloca un número fijo de mensajes hacia arriba desde el final del chat, según el número **Depth** (Profundidad). Una profundidad de 0 va después del último mensaje. Úsalo para recordatorios que el modelo debe ver cerca de los mensajes más nuevos. Con **Posprocesamiento de mensajes** en **Aplicar** (el valor predeterminado), una sección de Sistema colocada así, o después de **Historial del chat**, se envía dentro del mensaje tras el que queda, ya sea tuyo o de la IA.
+- **Depth (from end of chat)** (Profundidad: desde el final del chat) la coloca un número fijo de mensajes hacia arriba desde el final del chat, según el número **Depth** (Profundidad). Una profundidad de 0 va después del último mensaje. Úsalo para recordatorios que el modelo debe ver cerca de los mensajes más nuevos. Con **Posprocesamiento de mensajes** en **Combinar mensajes del mismo rol** (el valor predeterminado), una sección de Sistema colocada así, o después de **Historial del chat**, se envía dentro del mensaje tras el que queda, ya sea tuyo o de la IA.
 
 ## Formatos de envoltura
 

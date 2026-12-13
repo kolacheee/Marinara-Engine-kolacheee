@@ -70,8 +70,19 @@ Roleplay 聊天和 Legacy 游戏会使用这些属性。新的 Roleplay 聊天�
 
 用户角色的 **Stats** 选项卡有两个独立区块，各有各的开关。
 
-- **Persona Status Bars**(用户角色状态条) 用 **Enable Persona Stats**(启用用户角色属性) 开启，用来追踪生理和心理需求。初始的状态条是 Satiety、Energy、Hygiene 和 Mood，数值都是 100，满值 100。在 **Status Bars**(状态条) 下，每条都有名字、当前值、最大值和颜色。点击 **Add** 新增一条，点击 X 删除一条。
+- **Persona Status Bars**(用户角色状态条) 用 **Enable Persona Stats**(启用用户角色属性) 开启，用来追踪生理和心理需求。初始的状态条是 Satiety、Energy、Hygiene 和 Mood，数值都是 100，满值 100。在 **Status Bars**(状态条) 下，每条都有颜色、图标、名字和最大值。点击 **Add** 新增一条，点击 X 删除一条。
 - **Enable Roleplay Stats**(启用角色扮演属性) 的机制和角色卡一样，给你的用户角色提供 **Pools**(初始为 HP 和 MP，数值都是 100，满值 100) 和 **Attributes**(初始为 STR、DEX、CON、INT、WIS 和 CHA，全部为 10)。
+
+#### 以 JSON 复制或粘贴状态条
+
+JSON 是一种纯文本数据格式。用它可以把整组状态条复制到另一个用户角色，也可以粘贴指南中提供的一组状态条。
+
+1. 在用户角色的 **Stats** 选项卡中，开启 **Enable Persona Stats**。
+2. 点击 **Status Bars** 旁的 **JSON**。状态条会显示为一个列表，每条都有 `name`、`value`、`max` 和 `color`。`value` 是新聊天中状态条的初始值。
+3. 复制文字，或替换成你想用的列表。
+4. 点击顶部的 **保存**。
+
+如果文字不是有效的 JSON，或某条状态条缺少上述值、`max` 小于 1，输入框上方就会显示错误。修正之前，状态条会保持原样。要恢复为逐行显示，点击 **Fields**(字段)。
 
 ### 卡片上的 MRPG 选择
 
@@ -127,6 +138,7 @@ Roleplay 聊天和 Legacy 游戏会使用这些属性。新的 Roleplay 聊天�
 | --- | --- |
 | 角色的 **Pools**，例如 HP | **Character Tracker** 智能体，根据战斗、治疗和剧情事件修改。它不追踪玩家的用户角色。 |
 | **Persona Status Bars** | **Persona Stats** 智能体，在每条消息之后修改。 |
+| 用户角色的 **Pools**，比如 HP | **Persona Stats** 智能体，需在其 **Persona fields**(用户角色字段) 下开启 **RPG pools**(RPG 状态池)。每个聊天都从这里的值开始。 |
 | **Roleplay Stats**(角色扮演属性)，例如 STR 和 DEX | 没有智能体修改。它们会随卡片一起发送，用于战斗和 Game Mode，以及 Roleplay 或 Game Mode 中的可选掷骰。 |
 
 如果不开启对应的智能体，由追踪器管理的数值就一直停在你设定的默认值上。单靠 **Stats** 选项卡，游玩时不会更新任何东西。要开启这些智能体，见[可下载智能体参考](../agents/built-in-agents.md)。

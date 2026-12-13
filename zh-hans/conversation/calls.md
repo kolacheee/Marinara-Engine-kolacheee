@@ -11,14 +11,14 @@ Marinara 在你的浏览器中录制麦克风或摄像头。根据下文的输�
 ## 所需条件
 
 - 已安装 **Calls**。
-- 一个至少有一个角色的 Conversation 聊天，以及一个用于撰写回复的模型账号。
+- 一个至少有一个角色的 Conversation 聊天，以及一个用于撰写回复的模型连接。
 - 在聊天设置中开启 **Audio/Video Calls**(音视频通话) 和 **Call Audio Pipeline**(通话音频管线)。
-- 可选：语音合成账号，让角色开口说话。没有它，角色会以文字回复。
+- 可选：语音合成连接，让角色开口说话。没有它，角色会以文字回复。
 - 可选：默认的麦克风模式需要一次性下载 Local Whisper（参见[下载 Local Whisper](#download-local-whisper)）。你也可以改为在通话聊天中打字。
 
 ## 设置你的第一次通话
 
-**开始之前：** 你需要一个至少有一个角色的 Conversation 聊天，以及一个用于撰写回复的模型账号（参见[连接 AI 服务商](../connections/connecting-to-a-provider.md)）。
+**开始之前：** 你需要一个至少有一个角色的 Conversation 聊天，以及一个用于撰写回复的模型连接（参见[连接 AI 服务商](../connections/connecting-to-a-provider.md)）。
 
 1. 可选：设置语音合成（参见[设置语音合成](#set-up-text-to-speech)）。没有它，每个角色都只能以文字参与通话。
 2. 打开聊天，然后打开 **Chat settings → Agents → Calls**。
@@ -43,7 +43,7 @@ Marinara 在你的浏览器中录制麦克风或摄像头。根据下文的输�
 语音合成决定哪些角色能开口说话，以及使用哪种声音。完整步骤请阅读 [Text to Speech (TTS) 设置](../media/tts-setup.md)。简要步骤如下：
 
 1. 打开 **Connections**(连接)，点击 **Jobs**(任务) 页面里的 **Voice**(语音) 行。
-2. 选择一个语音模型或语音服务。选中后会开启语音合成。模型所属的账号提供密钥和地址。
+2. 选择一个语音模型或语音服务。选中后会开启语音合成。模型所属的连接提供密钥和地址。
 3. 点击 **Voice** 行的齿轮，打开 **Voice settings**(语音设置)。
 4. 在 **Who speaks**(谁说话) 里选择 **Shared voice**(共用声音)，或在 **Character and persona voices**(角色和人设声音) 下为角色和用户角色分别配声。为每个角色单独配声，可以让群组通话更容易听清。
 5. 点击 **Preview**(试听)，确认能听到声音。
@@ -98,7 +98,7 @@ Marinara 在你的浏览器中录制麦克风或摄像头。根据下文的输�
 
 这一部分是可选的高级功能。**Character video presence** 会用角色的循环 AI 生成片段，替换静态头像方块。它默认关闭。开关位于 **Chat settings → Agents → Calls** 中。
 
-**开始之前：** 在 **Connections** 中添加一个视频生成账号，并将其设为 **Default for Videos**，或每次手动选择。
+**开始之前：** 在 **Connections** 中添加一个视频生成连接，并将其设为 **Default for Videos**，或每次手动选择。
 
 1. 打开角色编辑器或用户角色编辑器。
 2. 打开 **Sprites**(立绘) 选项卡，然后打开 **Clips**(片段) 子选项卡。
@@ -125,8 +125,8 @@ Local Whisper 会在运行 Marinara 的电脑上把你的语音转换为文字�
 
 **开始之前：** 安装 Calls。没有它，本节会隐藏。
 
-1. 打开 **Connections**，在 **On this device** 下找到 **Speech to text**(语音识别)。如果没有列出，请点击 **Add account**，然后选择 **Speech to text**。
-2. 在该页面找到 **Local speech model**(本地语音模型)。
+1. 打开 **连接**，在 **本设备上** 卡片中找到 **本地语音模型**。
+2. 点击该卡片中的 **本地语音模型**。
 3. 选择一个模型：
    - **Whisper Tiny (Multilingual)**：下载约 180 MB，占用约 350 MB 内存。最适合手机和较旧的电脑。
    - **Whisper Base (Multilingual)**：下载约 320 MB，占用约 650 MB 内存。对不清晰的语音效果更好。
@@ -192,7 +192,7 @@ Local Whisper 会在运行 Marinara 的电脑上把你的语音转换为文字�
 | 角色只打字不说话 | 检查语音合成设置和声音分配。参见 [Text to Speech (TTS) 设置](../media/tts-setup.md)。 |
 | 模型听错了我说的话 | 请尝试 **Whisper Base (Multilingual)**、减少噪音，或在模型支持时使用 **Provider-native audio/video**。对于 Whisper 处理不佳的语言，请[使用你自己的语音识别服务器](#use-your-own-speech-to-text-server)，并设置其 **Language**。 |
 | 摄像头或屏幕按钮是禁用的 | 请使用 **Provider-native audio/video** 模式，并开启 **Camera and screen input**。你的模型也必须接受摄像头或屏幕输入。 |
-| 角色通话中途不回复了 | 检查该聊天的模型账号，然后在通话聊天中重新发送消息。 |
+| 角色通话中途不回复了 | 检查该聊天的模型连接，然后在通话聊天中重新发送消息。 |
 | 手机上通话用不了 | 通话聊天通过 **Open call chat** 打开。要说话，请确认已设置语音合成。麦克风的 Local Whisper 和权限步骤同样适用。 |
 
 ## 相关指南

@@ -4,7 +4,7 @@ Tryb Conversation to tryb czatu w stylu komunikatora: jedna postać lub kilka, p
 
 ## Rozpocznij czat w trybie Conversation
 
-Zanim zaczniesz: dodaj konto w panelu **Connections** (połączenia; zobacz [Łączenie z dostawcą AI](../connections/connecting-to-a-provider.md)) i miej co najmniej jedną postać. Persona, czyli karta postaci, która reprezentuje ciebie, jest opcjonalna (zobacz [Persony użytkownika: tworzenie i edycja](../characters/personas.md)).
+Zanim zaczniesz: dodaj połączenie w panelu **Connections** (połączenia; zobacz [Łączenie z dostawcą AI](../connections/connecting-to-a-provider.md)) i miej co najmniej jedną postać. Persona, czyli karta postaci, która reprezentuje ciebie, jest opcjonalna (zobacz [Persony użytkownika: tworzenie i edycja](../characters/personas.md)).
 
 1. Kliknij **Conversation** na ekranie głównym. Możesz też otworzyć czaty (**Biblioteka** w prawym górnym rogu, a potem **Czaty** u góry paska bocznego), wybrać zakładkę **Conversation** i kliknąć **Nowy**.
 2. Strona **Nowa rozmowa** otwiera się w osobnej zakładce. Kliknij tytuł u góry, żeby nadać czatowi nazwę (opcjonalnie).
@@ -76,7 +76,7 @@ Twoja obecność to kolorowa plakietka na dole listy czatów. Jest taka sama w k
 
 Jeśli pozostajesz **Active** i przez 10 minut nic nie robisz, aplikacja ustawia **Idle**, a po twoim powrocie znów ustawia **Active**. Jeśli sam wybierzesz status, ta automatyczna zmiana zatrzymuje się, dopóki nie wybierzesz **Active** ponownie. Status **Idle** nie zatrzymuje odezwań postaci.
 
-Obok plakietki jest pole statusu, które gdy jest puste, pokazuje "Status dla postaci". Wpisz tam swoją bieżącą aktywność (do 120 znaków), aby postacie o niej wiedziały. Ostatnie wpisy pojawiają się w sekcji **Recent status** (ostatni status), więc możesz użyć ich ponownie. **×** obok ostatniego wpisu usuwa go z listy; bieżący status zostaje.
+Obok plakietki jest pole statusu, które gdy jest puste, pokazuje "Twój status". Wpisz tam swoją bieżącą aktywność (do 120 znaków), aby postacie o niej wiedziały. Ostatnie wpisy pojawiają się w sekcji **Recent status** (ostatni status), więc możesz użyć ich ponownie. **×** obok ostatniego wpisu usuwa go z listy; bieżący status zostaje.
 
 ## Reaguj i otrzymuj powiadomienia
 

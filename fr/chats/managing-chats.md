@@ -1,10 +1,10 @@
 # Gérer la liste des chats
 
-Tes chats se trouvent dans la barre latérale à droite, sous **Chats**. Clique sur **Bibliothèque** en haut à droite pour afficher ou masquer la barre latérale, puis choisis **Chats** dans le sélecteur en haut (l'autre côté est **Bibliothèque**). Sur un téléphone ou une tablette, touche le bouton en forme de pile en haut à droite ; la barre latérale glisse par-dessus la page avec le même sélecteur. Sers-toi de la liste des chats pour lancer, retrouver, trier, organiser et supprimer des chats.
+Tes chats se trouvent dans la barre latérale à droite, sous **Chats**. Clique sur **Bibliothèque** en haut à droite pour afficher la barre latérale, puis choisis **Chats** dans le sélecteur en haut (l'autre côté est **Bibliothèque**). Tant que la barre latérale est affichée, le bouton **Bibliothèque** est éclairé ; clique de nouveau dessus pour la masquer. Sur un téléphone ou une tablette, touche le bouton en forme de pile en haut à droite ; la barre latérale glisse par-dessus la page avec le même sélecteur. Sers-toi de la liste des chats pour lancer, retrouver, trier, organiser et supprimer des chats.
 
 ## La liste des chats et les onglets de mode
 
-En haut se trouvent **Importer**, **Nouveau dossier**, **Sélectionner des chats**, **Suppressions récentes** et **Nouveau**. Sur téléphone, tous sauf **Nouveau** sont dans le menu **⋯** à côté. En dessous, trois onglets de mode indiquent chacun le nombre de chats qu'ils contiennent. Chaque onglet ne répertorie que les chats de ce mode. Si aucun chat n'est ouvert, la liste démarre sur le mode de ton chat le plus récent ; un chat ouvert affiche l'onglet de son propre mode. Dans une barre latérale très étroite, les onglets perdent d'abord leurs icônes et leurs compteurs, puis seulement abrègent **Conversation** en **Convo**.
+En haut se trouvent **Importer**, **Nouveau dossier**, **Sélectionner des chats**, **Archived chats** (chats archivés), **Suppressions récentes** et **Nouveau**. Sur téléphone, tous sauf **Nouveau** sont dans le menu **⋯** à côté. En dessous, trois onglets de mode indiquent chacun le nombre de chats qu'ils contiennent. Chaque onglet ne répertorie que les chats de ce mode. Si aucun chat n'est ouvert, la liste démarre sur le mode de ton chat le plus récent ; un chat ouvert affiche l'onglet de son propre mode. Dans une barre latérale très étroite, les onglets perdent d'abord leurs icônes et leurs compteurs, puis seulement abrègent **Conversation** en **Convo**.
 
 | Onglet | Mode |
 | --- | --- |
@@ -12,20 +12,32 @@ En haut se trouvent **Importer**, **Nouveau dossier**, **Sélectionner des chats
 | **Roleplay** | Roleplay : une scène avec des personnages et un suivi de l'univers. |
 | **Game** | Game : un jeu de rôle solo mené par l'IA. |
 
-Chaque ligne affiche le nom du chat et les avatars de ses personnages. Dans les chats Conversation, un point de couleur sur un avatar indique le statut de ce personnage. Un badge rouge indique le nombre de messages non lus. Une ligne avec une petite icône de branche et un nombre correspond à un chat qui a plusieurs branches, regroupées sur une seule ligne. Voir [Branches de chat](branches.md). En fin de ligne, tu vois quand le chat a été utilisé pour la dernière fois et combien de messages il contient. Tu peux désactiver chacun de ces affichages dans **Paramètres → Apparence → Disposition**. Le dernier bouton de la ligne est **Plus d'actions** (⋯). Il ouvre le même menu qu'un clic droit sur la ligne : **Épingler**, **Renommer**, **Tags**, **Déplacer vers un dossier** et **Supprimer**. **Déplacer vers un dossier** n'apparaît que si l'onglet contient au moins un dossier. Sur un écran tactile, il ouvre ce menu dans un panneau, le même qu'un appui long sur la ligne. Les lignes de branches et de dossiers ont aussi un menu ⋯. Dans une barre latérale étroite, le ⋯ apparaît quand tu passes le pointeur sur la ligne. Sur un ordinateur, passer le pointeur sur une ligne affiche aussi un aperçu du chat.
+Chaque ligne affiche le nom du chat et les avatars de ses personnages. Dans les chats Conversation, un point de couleur sur un avatar indique le statut de ce personnage. Un badge rouge indique le nombre de messages non lus. Une ligne avec une petite icône de branche et un nombre correspond à un chat qui a plusieurs branches, regroupées sur une seule ligne. Voir [Branches de chat](branches.md). En fin de ligne, tu vois quand le chat a été utilisé pour la dernière fois et combien de messages il contient. Tu peux désactiver chacun de ces affichages dans **Paramètres → Apparence → Disposition**. Le dernier bouton de la ligne est **Plus d'actions** (⋯). Il ouvre le même menu qu'un clic droit sur la ligne : **Renommer**, **Tags**, **Déplacer vers un dossier**, **Épingler**, **Exporter**, **Archive** (archiver) et **Supprimer**, dans le même ordre que le menu d'une ligne de la bibliothèque. **Déplacer vers un dossier** n'apparaît que si l'onglet contient au moins un dossier. Sur un écran tactile, il ouvre ce menu dans un panneau, le même qu'un appui long sur la ligne. Les lignes de branches et de dossiers ont aussi un menu ⋯. Dans une barre latérale étroite, le ⋯ apparaît quand tu passes le pointeur sur la ligne. Sur un ordinateur, passer le pointeur sur une ligne affiche aussi un aperçu du chat.
 
 Les chats épinglés sont en tête de liste. Pour en épingler un, clique sur son ⋯ ou fais un clic droit dessus (ou balaie-le vers la gauche sur un écran tactile) et choisis **Épingler**.
 
+## Archiver un chat
+
+Archive un chat pour le mettre de côté sans le supprimer. Il conserve tous ses messages et ses réglages.
+
+1. Clique sur le ⋯ de la ligne du chat, ou fais un clic droit sur la ligne, et choisis **Archive**. Sur un écran tactile, tu peux aussi maintenir la ligne, puis toucher **Archive**.
+
+Le chat disparaît de la liste des chats et des **Chats récents** de l'accueil, avec toutes ses branches. Un message **Archived "…"** avec **Annuler** s'affiche pendant quelques secondes. Un chat archivé n'envoie aucun message de lui-même. La recherche (<kbd>Ctrl</kbd>+<kbd>K</kbd>) le trouve toujours, sous les chats non archivés, et le marque **Archived**.
+
+Pour voir tes chats archivés, clique sur **Archived chats** (la boîte) en haut de la liste des chats. Sur téléphone, ce bouton se trouve dans le menu **⋯** à côté de **Nouveau**. La liste n'affiche alors que les chats archivés, avec **Showing archived chats** au-dessus. Clique sur **Back to all chats** (revenir à tous les chats) pour quitter cette vue. Si tous les chats d'un onglet sont archivés, l'onglet vide propose aussi **Show archived chats** (afficher les chats archivés).
+
+Pour rétablir un chat, ouvre **Archived chats**, clique sur le ⋯ de la ligne et choisis **Unarchive** (désarchiver).
+
 ## Créer un chat
 
-Avant de commencer : ajoute au moins un compte dans **Connections** (Connexions). Voir [Se connecter à un fournisseur d'IA](../connections/connecting-to-a-provider.md).
+Avant de commencer : ajoute au moins une connexion dans **Connections** (Connexions). Voir [Se connecter à un fournisseur d'IA](../connections/connecting-to-a-provider.md).
 
 1. Clique sur l'onglet du mode voulu.
 2. Clique sur **Nouveau** en haut de la liste. Son infobulle est **New Conversation**, **New Roleplay** ou **New Game**, selon l'onglet. Tu peux aussi en lancer un depuis **Conversation**, **Roleplay** ou **Game** sur l'accueil.
 
 Marinara crée le chat et ouvre sa page de configuration dans un nouvel onglet : une page avec les choix principaux et **Plus d'options** pour le reste. Voir [Mode Conversation : premiers pas](../conversation/getting-started.md), [Mode Roleplay : premiers pas](../roleplay/getting-started.md) et [Game Mode : premiers pas](../game/getting-started.md). Tant que tu n'as pas terminé la configuration, le chat reste hors de la liste. Si tu quittes la configuration en choisissant de le garder, il apparaît sous **Configuration inachevée**, pour que tu puisses y revenir. Le chat commence avec le nom **Nouvelle conversation**, **Nouveau roleplay** ou **Nouvelle partie**. Une fois ses personnages choisis, il prend leurs noms, par exemple **Luna** ou **Luna, Sam**, que tu l'aies démarré depuis l'accueil, la liste Chats ou la page d'un personnage. Si un autre chat porte déjà ce nom, le nouveau est numéroté : **Luna (2)**, **Luna (3)**. Le mode ne fait pas partie du nom, car chaque liste l'affiche à côté du nom. Si tu as enregistré une configuration de chat par défaut marquée d'une étoile pour Conversation ou Roleplay, Marinara l'applique au nouveau chat. Voir [Configurations de chat](settings-profiles.md).
 
-Si ça n'a pas marché : sans compte enregistré, la fenêtre **Nouvelle connexion** s'ouvre à la place d'un chat. Choisis un service, clique sur **Connect** (connecter), puis choisis un modèle. La marche à suivre complète se trouve dans [Se connecter à un fournisseur d'IA](../connections/connecting-to-a-provider.md).
+Si ça n'a pas marché : sans connexion enregistrée, la fenêtre **Nouvelle connexion** s'ouvre à la place d'un chat. Choisis un service, clique sur **Connect** (connecter), puis choisis un modèle. La marche à suivre complète se trouve dans [Se connecter à un fournisseur d'IA](../connections/connecting-to-a-provider.md).
 
 ## Importer un chat
 
@@ -67,10 +79,13 @@ Le réglage global de l'application **Confirmer avant de supprimer** contrôle c
 
 ### Suppressions récentes
 
-Les chats supprimés restent dans **Suppressions récentes** pendant 30 jours, puis sont supprimés définitivement. Pour ouvrir cette fenêtre, clique sur **Suppressions récentes** (la boîte avec une flèche) en haut de la liste des chats. Sur téléphone, le bouton est dans le menu **⋯** à côté de **Nouveau**. Tu peux aussi l'ouvrir depuis **Paramètres → Données → Sauvegarde et restauration → Chats supprimés → Ouvrir Suppressions récentes**.
+Les chats, personnages, personas, lorebooks et presets supprimés restent dans **Suppressions récentes** pendant 30 jours, puis sont supprimés définitivement. Pour ouvrir cette fenêtre, clique sur **Suppressions récentes** (la corbeille) en haut de la liste des chats. Sur téléphone, le bouton est dans le menu **⋯** à côté de **Nouveau**. La recherche (<kbd>Ctrl</kbd>+<kbd>K</kbd>) la trouve aussi. Tu peux aussi l'ouvrir depuis **Paramètres → Données → Sauvegarde et restauration → Suppressions récentes → Ouvrir Suppressions récentes**.
 
-- **Restaurer** sur une ligne remet ce chat dans la liste. **Supprimer maintenant** supprime définitivement ce seul chat.
-- **Vider la corbeille** supprime définitivement tous les chats qui s'y trouvent. Cette action est irréversible.
+Le menu **Show** (afficher) choisit ce que contient la liste : **Everything** (tout), **Chats**, **Characters** (personnages), **Personas**, **Lorebooks** ou **Presets**. La colonne **Type** indique le type de chaque ligne.
+
+- **Restaurer** sur une ligne remet cet élément à sa place. Un personnage, persona, lorebook ou preset restauré conserve tous ses liens : les chats qui l'utilisaient, les liens de lorebooks, l'avatar, les sprites et la galerie.
+- **Supprimer maintenant** supprime définitivement cet élément et ses images.
+- **Vider la corbeille** supprime définitivement tout ce que la liste affiche. Cette action est irréversible.
 
 ## Les dossiers de chat
 
@@ -103,7 +118,7 @@ Clique sur **Tags** (le bouton en forme de tag à côté du champ de recherche).
 
 ### Retrouver un message dans tous les chats
 
-Appuie sur <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>F</kbd> (<kbd>⌘</kbd>+<kbd>Shift</kbd>+<kbd>F</kbd> sur un Mac), ou cherche cette fonction avec le bouton de recherche dans la barre supérieure. La recherche parcourt tous les chats et peut filtrer par mode, personnage, expéditeur et date.
+Appuie sur <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>F</kbd> (<kbd>⌘</kbd>+<kbd>Shift</kbd>+<kbd>F</kbd> sur un Mac), ou cherche cette fonction avec le bouton **+** (recherche) dans la barre supérieure. La recherche parcourt tous les chats et peut filtrer par mode, personnage, expéditeur et date.
 
 ### Trier
 
@@ -143,4 +158,4 @@ Pour que l'application reste rapide, la liste des chats ne se recharge pas en pe
 
 ## Les chats récents sur l'écran d'accueil
 
-L'écran d'accueil comporte un widget **Chats récents** avec tes derniers chats. Chacun affiche son nom, un badge de mode, la date de sa dernière utilisation et le début de son dernier message. Clique sur un chat pour l'ouvrir. Sans chat, il affiche **Tes chats apparaîtront ici**. Voir [Widgets de l'accueil](../home/welcome.md#home-widgets).
+L'écran d'accueil comporte un widget **Chats récents** avec tes derniers chats. Chacun affiche son nom, un badge de mode, la date de sa dernière utilisation et le début de son dernier message. Les chats suivent le même ordre que le tri **Recent** (récent) de la barre latérale : le message le plus récent en premier. Une réponse régénérée ou continuée compte comme nouvelle. Clique sur un chat pour l'ouvrir. Sans chat, il affiche **Tes chats apparaîtront ici**. Voir [Widgets de l'accueil](../home/welcome.md#home-widgets).

@@ -210,11 +210,11 @@ Knowledge Retrieval 的省钱替代方案。它读取世界书条目的简短描
 
 ### Persona Stats
 
-追踪你自己角色的状态条，比如饱食度、精力和清洁度，也包括你添加的自定义状态条。适合生存或者生活模拟类玩法。
+追踪你自己角色的状态条，比如饱食度、精力和清洁度，也包括你添加的自定义状态条，以及一行状态说明。它还可以追踪用户角色的 RPG 状态池、穿着和自定义字段。适合生存或者生活模拟类玩法。
 
 - **阶段**：Post-Processing。
 - **适用范围**：Roleplay。
-- **主要设置**：**Add as Prompt Section**(默认开启)。见[角色颜色与角色扮演属性](../characters/colors-and-stats.md)。
+- **主要设置**：**Add as Prompt Section**(默认开启)。**根据剧情更换服装和形态**（默认关闭，位于 **衣橱** 下）会在剧情中用户角色换装或变身时，从用户角色的衣橱中切换到匹配的服装或形态，和 Character Tracker 对角色的处理方式一样（见[用衣橱为角色换装](../characters/creating-and-editing-characters.md)）。**Persona fields**(用户角色字段) 为 **Status**(状态)、**Status bars**(状态条)、**RPG pools**(RPG 状态池)、**Outfit**(穿着) 和 **Custom fields**(自定义字段) 分别提供开关。**Status** 和 **Status bars** 默认开启，其余默认关闭。**RPG pools** 在每个聊天中追踪用户角色的 Roleplay Stats 里的 HP、MP 等状态池，初始值取自用户角色卡；属性则保持卡片中的设定。**Outfit** 是一句简短的穿着说明，与衣橱独立。**Custom fields** 在 **Custom field names**(自定义字段名称) 下每行填写一个名称；还没有用户角色字段的聊天会以这些字段为起点，由智能体填入内容。关闭某个字段后，所有聊天的智能体提示词、追踪器以及发送给提示词的追踪器状态都会排除该字段。之前保存的值会保留，重新开启字段后就会恢复显示。见[角色颜色与角色扮演属性](../characters/colors-and-stats.md)。
 
 ### Custom Tracker
 
@@ -260,7 +260,7 @@ Knowledge Retrieval 的省钱替代方案。它读取世界书条目的简短描
 
 - **阶段**：Post-Processing。
 - **适用范围**：仅 Roleplay。
-- **主要设置**：**Vault scan connection**(默认使用 Agent 连接)、**Messages per batch**(20)、**Maximum memories created per character**(10)、**Maximum memories considered per character**(5) 和 **Maximum memories injected**(3)。用 **Scan chat** 完成首次回填，用 **Open vault** 搜索、添加、编辑、解决、恢复或删除记忆。
+- **主要设置**：**Vault sca connection**(默认使用 Agent 连接)、**Messages per batch**(20)、**Maximum memories created per character**(10)、**Maximum memories considered per character**(5) 和 **Maximum memories injected**(3)。用 **Scan chat** 完成首次回填，用 **Open vault** 搜索、添加、编辑、解决、恢复或删除记忆。
 - **提示词位置**：没有预设标记时，选中的提醒会放在 `<context><memory_nags>…</memory_nags></context>` 里进入下一次回复。添加一个 Memory Nag Agent 段落，就能自己决定它们的位置。
 - **数据**：记忆库只属于一个聊天；停用或卸载这个包后，它仍会保留。删除记忆是永久性的，并且总会先询问。
 

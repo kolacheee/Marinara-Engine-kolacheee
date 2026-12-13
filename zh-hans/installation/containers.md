@@ -159,7 +159,7 @@ lite 镜像的下载体积更小，它基于 Wolfi 构建，那是一个为容�
 | 本地 Whisper 语音输入 | Conversation 通话没有语音转文字。 |
 | 虚拟形象情绪识别 | 2D 和 3D 虚拟形象改为根据词表挑选表情，而不是使用小型本地情绪模型。 |
 
-其余功能都照常可用：聊天、角色扮演、Game Mode、智能体、世界书、角色和远程 AI 服务。想使用 AI 功能，必须为外部服务添加一个账号。见[连接 AI 服务商](../connections/connecting-to-a-provider.md)。
+其余功能都照常可用：聊天、角色扮演、Game Mode、智能体、世界书、角色和远程 AI 服务。想使用 AI 功能，必须为外部服务添加一个连接。见[连接 AI 服务商](../connections/connecting-to-a-provider.md)。
 
 ```bash
 docker run -d --name marinara-lite \

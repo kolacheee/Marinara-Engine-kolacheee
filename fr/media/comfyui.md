@@ -8,7 +8,7 @@ Le JSON que tu colles dans Marinara n'est qu'un instantané. Marinara ne garde a
 
 Installe ComfyUI, ajoute les checkpoints et les nodes personnalisés dont le workflow a besoin, puis démarre son serveur. L'adresse locale habituelle est `http://127.0.0.1:8188`.
 
-Si ComfyUI tourne sur un autre ordinateur du réseau domestique, son serveur doit écouter sur une adresse joignable par Marinara. Les comptes d'images exigent en plus `IMAGE_LOCAL_URLS_ENABLED=true` dans le fichier `.env` de Marinara ; voir la [référence de configuration du serveur](../CONFIGURATION.md). Si la connexion échoue toujours, vérifie le pare-feu de l'autre ordinateur.
+Si ComfyUI tourne sur un autre ordinateur du réseau domestique, son serveur doit écouter sur une adresse joignable par Marinara. Les connexions d'images exigent en plus `IMAGE_LOCAL_URLS_ENABLED=true` dans le fichier `.env` de Marinara ; voir la [référence de configuration du serveur](../CONFIGURATION.md). Si la connexion échoue toujours, vérifie le pare-feu de l'autre ordinateur.
 
 Un modèle de langage local et un modèle d'image ne tiennent pas forcément en même temps dans la mémoire du GPU, surtout sur une carte de 8 Go. La file d'attente d'images de Marinara empêche les tâches d'images de s'exécuter ensemble, mais elle ne peut pas faire entrer deux modèles chargés dans la même VRAM. En cas de mémoire insuffisante, prends un modèle de langage dans le cloud, fais tourner ComfyUI sur un autre appareil, ou décharge un modèle avant d'utiliser l'autre.
 
@@ -24,14 +24,14 @@ Si ça n'a pas marché, voir [Dépannage](#troubleshooting).
 
 ## Utiliser un proxy avec authentification
 
-ComfyUI lui-même n'a pas de système d'identification. Quand un proxy placé devant lui demande un jeton ou des en-têtes supplémentaires, Marinara les envoie avec chaque requête ComfyUI : mise en file, historique, téléchargement des images, téléversement des références et liste des modèles. Le jeton est enregistré sur le compte, et les en-têtes sur le modèle d'images ou le modèle vidéo.
+ComfyUI lui-même n'a pas de système d'identification. Quand un proxy placé devant lui demande un jeton ou des en-têtes supplémentaires, Marinara les envoie avec chaque requête ComfyUI : mise en file, historique, téléchargement des images, téléversement des références et liste des modèles. Le jeton est enregistré sur la connexion, et les en-têtes sur le modèle d'images ou le modèle vidéo.
 
-1. Si le proxy vérifie un jeton, ouvre **Connections**, modifie le compte ComfyUI et saisis le jeton dans **API key** (clé API). Marinara l'envoie dans un en-tête `Authorization: Bearer`. Une valeur qui inclut déjà un schéma, comme `Basic ...`, est envoyée telle quelle.
-2. Enregistre le compte.
+1. Si le proxy vérifie un jeton, ouvre **Connections**, modifie la connexion ComfyUI et saisis le jeton dans **API key** (clé API). Marinara l'envoie dans un en-tête `Authorization: Bearer`. Une valeur qui inclut déjà un schéma, comme `Basic ...`, est envoyée telle quelle.
+2. Enregistre la connexion.
 3. Si le proxy a besoin d'en-têtes supplémentaires non secrets, ouvre le modèle d'images ou le modèle vidéo et déplie **Local image defaults** ou **Video defaults** (réglages vidéo par défaut). Saisis un objet JSON dans **Custom Request Headers** (en-têtes de requête personnalisés).
 4. Enregistre le modèle et choisis **Test image** ou **Test video** (tester la vidéo). Une erreur 401 ou 403 signifie que le proxy a refusé les identifiants.
 
-> **Avertissement :** ne colle jamais de secrets dans **Custom Request Headers**. Utilise **API key** pour les secrets. Les exports de comptes n'incluent pas la clé.
+> **Avertissement :** ne colle jamais de secrets dans **Custom Request Headers**. Utilise **API key** pour les secrets. Les exports de connexions n'incluent pas la clé.
 
 ## Construire et exporter un workflow
 
@@ -47,7 +47,7 @@ Un workflow au format API n'a rien à voir avec le workflow normal de l'éditeur
 
 ## Workflows vidéo ComfyUI
 
-Ajoute un compte **ComfyUI** sous **Images & video** et ouvre son modèle vidéo. Colle un workflow au format API dans le champ obligatoire **ComfyUI workflow (optional)**. WAN 2.2 et les autres graphes vidéo locaux fonctionnent, à condition que le même workflow s'exécute dans ComfyUI et enregistre un MP4 via une sortie comme le node **SaveVideo** du cœur de ComfyUI.
+Ajoute une connexion **ComfyUI** sous **Images & video** et ouvre son modèle vidéo. Colle un workflow au format API dans le champ obligatoire **ComfyUI workflow (optional)**. WAN 2.2 et les autres graphes vidéo locaux fonctionnent, à condition que le même workflow s'exécute dans ComfyUI et enregistre un MP4 via une sortie comme le node **SaveVideo** du cœur de ComfyUI.
 
 Les workflows vidéo acceptent ces placeholders, à garder entre guillemets :
 

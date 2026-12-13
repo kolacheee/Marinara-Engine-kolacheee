@@ -213,6 +213,31 @@ Im Theme-Editor gibt es eine ausklappbare **CSS Variable Reference** (CSS-Variab
 
 Ein Theme kann jede CSS-Variable setzen, die Marinara verwendet, nicht nur diese. Manche Effekte haben eigene Variablen. Zum Beispiel fordert `--marinara-theme-accent-pulse: enabled` die pulsierende Akzent-Animation an.
 
+## Welche Variable welche Fläche einfärbt
+
+Manche Variablen färben mehr Flächen ein, als ihr Name in der Tabelle vermuten lässt, und in den Einstellungen werden zwei davon durch eine andere ersetzt. Scheint eine Änderung nichts zu bewirken, schlag die Fläche hier nach.
+
+| Fläche | Eingefärbt durch |
+| --- | --- |
+| Die Seitenleiste und ein daneben geöffnetes oder in einem eigenen Fenster schwebendes Panel (Einstellungen, Chats, Charaktere, Personas, Lorebooks, Presets, Verbindungen, Agenten) | `--sidebar` |
+| Editor-Seiten (Charakter-, Persona-, Preset-, Lorebook-, Verbindungs- und Agenten-Editoren) | `--sidebar` im dunklen Modus mit dem visuellen Theme Default, sonst `--background` |
+| Karten, die Kästen in Editoren sowie die Panels und Schaltflächen der Chat-Bedienelemente | `--card` |
+| Dropdown-Menüs | `--popover` |
+| Chat-Einstellungen und die anderen Chat-Fenster | `--mari-window-bg`. Nicht gesetzt fällt es auf die eigene Farbe des Chat-Widget-Stils zurück (die Stile Mari und Dottore legen eine fest), danach auf `--card`. Bei diesen Stilen färbt `--card` allein die Fenster nicht um; setze `--mari-window-bg` (siehe [Chat-Fenster und aufklappbare Abschnitte gestalten](#styling-chat-windows-and-drawers)) |
+| Die Seite hinter allem | `--background` |
+
+**Innerhalb der Einstellungen** sind `--background` und `--secondary` beide auf `--sidebar` gesetzt. Eine Änderung an `--background` bewirkt dort also nichts. Die Abschnittskarten in den Einstellungen werden mit 55 % dieser Farbe gezeichnet. Ein durchscheinendes `--sidebar` wirkt dadurch zweimal: Bei einer Deckkraft von 0,65 kommen die Karten auf etwa 0,36.
+
+**Für ein durchscheinendes („Glas“-)Theme** lass `--background` undurchsichtig und mach die darüberliegenden Flächen durchscheinend. Ein Panel, das über anderen Inhalten schwebt, braucht mehr Deckkraft, um lesbar zu bleiben, als eines daneben. Sind Panels schwer zu lesen, erhöhe zuerst die Deckkraft von `--sidebar`, dann von `--card` und danach die der Farben unter `--mari-window-*`:
+
+```css
+:root {
+  --background: #0b1220;
+  --sidebar: rgb(16 28 46 / 0.88);
+  --card: rgb(24 40 64 / 0.8);
+}
+```
+
 ## Chat-Fenster und aufklappbare Abschnitte gestalten
 
 Am Computer öffnet sich **Chat-Einstellungen** als verschiebbares Fenster. Seine aufklappbaren Abschnitte heißen **drawers**. Ein Abschnitt lässt sich in ein eigenes Fenster herauslösen und anschließend zu einer kleinen verschiebbaren Schaltfläche minimieren, einer **bubble**.
@@ -308,6 +333,33 @@ Setze eine Variable in `:root`, um alle Fenster zu ändern, oder an einem Selekt
 }
 ```
 
+## Schwebende Panels gestalten
+
+Am Computer können Einstellungen, Chats, Charaktere, Personas, Lorebooks, Presets, Verbindungen und Agenten in einem eigenen Fenster schweben (siehe [Ein Panel neben deiner Arbeit schweben lassen](../settings/settings-overview.md#float-a-panel-beside-your-work-computer)). Diese Fenster sind keine Chat-Fenster, deshalb greifen die obigen Klassen hier nicht. Ein Theme kann diese verwenden:
+
+| Teil | Klasse oder Attribut |
+| --- | --- |
+| Die Ebene, die ein schwebendes Panel enthält | `.mari-snap-float` |
+| Das Fenster des Panels | `.mari-snap-float__panel` |
+| Seine Titelleiste | `.mari-snap-float__header` |
+| Wo das Fenster sitzt | `data-snap-float` auf `.mari-snap-float`: `"free"` bei freier Platzierung, `"left"` oder `"right"` beim Andocken an einen Bildschirmrand, `"max"`, wenn es den Bildschirm ausfüllt |
+
+Der Fensterhintergrund ist `--sidebar`. Ein Theme, das `--sidebar` setzt, färbt ihn daher bereits um. Nutze die Klassen für Ränder, Rundungen, Schatten oder Unschärfe hinter dem Fenster. Die Regeln deines Themes überschreiben die Standardwerte ohne `!important`:
+
+```css
+.mari-snap-float__panel {
+  backdrop-filter: blur(14px);
+}
+
+.mari-snap-float[data-snap-float="free"] > .mari-snap-float__panel {
+  box-shadow:
+    0 0 0 1px rgb(120 170 255 / 0.3),
+    0 24px 48px -12px rgb(0 0 0 / 0.5);
+}
+```
+
+Gestalte nur das Aussehen dieser Fenster. Nutze sie nie, um ein Bedienelement auszublenden, zu verdecken oder zu verschieben.
+
 ## Nachrichten, Eingabefelder und Chat-Bedienelemente gestalten
 
 Mit den drei **Apply preset**-Schaltern kann auch ein eigenes Theme das Widget-Design im restlichen Chat nutzen. Ein Theme kann jeden Teil mit den folgenden Variablen überschreiben. Bitte Professor Mari um ein passendes Chat-Theme, wenn du das CSS nicht selbst schreiben möchtest.
@@ -348,6 +400,8 @@ Ein Beispiel mit eingeschaltetem **Apply preset font** und **Apply preset colors
 
 Nicht gesetzte Variablen folgen den Widget-Einstellungen und dem Preset. Damit diese Variablen über die eingebaute Gestaltung wirken, muss der zugehörige Schalter an sein. Conversation-Nachrichten behalten ihre eigene Form, auch wenn **Apply preset shape** an ist. Eigene Themes können die Klassen auch direkt ansprechen; Fokusumrisse, Menüs und Nachrichteninhalte dürfen dabei nicht von dekorativen Formen abgeschnitten werden.
 
+Conversation-Sprechblasen sind standardmäßig höchstens `32rem` breit. Mit `--mari-conversation-bubble-max-width` änderst du das, mit oder ohne die Schalter **Apply preset**, zum Beispiel mit `:root { --mari-conversation-bubble-max-width: 100%; }`. Am Computer hat **Custom bubble width** unter **Einstellungen → Conversation → Conversation-Layout** Vorrang, solange es eingeschaltet ist.
+
 Am Telefon klappt das Drei-Punkte-Menü zu runden Schaltflächen auf. Sein Auslöser ist `[data-chat-tools-menu-button]`, die geöffnete Spalte ist `[data-chat-tools-menu]`, und bei jedem Listeneintrag enthält `data-chat-tools-menu-item` die Fenster-ID. Tool-Schaltflächen nutzen `.mari-window-bubble.mari-chat-tools-button` und `data-chat-tools-menu-tool` mit derselben ID. Die Spalte hat keinen Fensterrahmen. Ihre Schaltflächen folgen den Widget-Farben und der Schaltflächengröße unabhängig von den drei Schaltern für den restlichen Chat und behalten dabei ihre runde Form.
 
 ## Charakter-Sheets gestalten
@@ -372,10 +426,14 @@ Das Charakter-Sheet eines Regelwerks sieht in Roleplay und Game gleich aus. Mit 
 Dieses Beispiel zeigt Rang 2 eines Regelwerks als zwei Sterne. Ergänze für jeden zu ändernden Rang ein solches Regelpaar. Nutze es nur bei Punkt-, Namens-, Ziffern- oder Zahlenanzeige: Bei Probenwerten enthält `__rank-value` den Probenwert, den du damit verstecken würdest.
 
 ```css
-.mari-ruleset-sheet[data-ruleset="local/my-rules"] .mari-ruleset-sheet__rank[data-rank="2"] .mari-ruleset-sheet__rank-value {
+.mari-ruleset-sheet[data-ruleset="local/my-rules"]
+  .mari-ruleset-sheet__rank[data-rank="2"]
+  .mari-ruleset-sheet__rank-value {
   font-size: 0;
 }
-.mari-ruleset-sheet[data-ruleset="local/my-rules"] .mari-ruleset-sheet__rank[data-rank="2"] .mari-ruleset-sheet__rank-value::after {
+.mari-ruleset-sheet[data-ruleset="local/my-rules"]
+  .mari-ruleset-sheet__rank[data-rank="2"]
+  .mari-ruleset-sheet__rank-value::after {
   content: "★★";
   font-size: 0.6875rem;
 }

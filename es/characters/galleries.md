@@ -16,7 +16,7 @@ La galería propia de un chat es distinta. Contiene las ilustraciones de escena 
 ### Agregar imágenes
 
 1. Abre **Images → Gallery** y selecciona **Images**.
-2. Arrastra archivos de imagen a **Upload Character Images** (Subir imágenes del personaje), o haz clic en esa casilla para elegir archivos. En una persona, la casilla dice **Upload Persona Images** (Subir imágenes de la persona).
+2. Arrastra archivos de imagen a **Upload character images** (Subir imágenes del personaje), o haz clic en esa casilla para elegir archivos. En una persona, la casilla dice **Upload persona images** (Subir imágenes de la persona).
 3. Espera a que termine la subida. Las nuevas imágenes aparecen en la cuadrícula.
 
 Haz clic en una imagen para verla más grande. Cada miniatura tiene un control para descargar y un control para borrar.
@@ -24,7 +24,7 @@ Haz clic en una imagen para verla más grande. Cada miniatura tiene un control p
 ### Agregar videos
 
 1. Abre **Images → Gallery** y selecciona **Videos**.
-2. Arrastra archivos de video a **Upload Character Videos** (Subir videos del personaje), o haz clic en esa casilla para elegir archivos. En una persona, la casilla dice **Upload Persona Videos** (Subir videos de la persona).
+2. Arrastra archivos de video a **Upload character videos** (Subir videos del personaje), o haz clic en esa casilla para elegir archivos. En una persona, la casilla dice **Upload persona videos** (Subir videos de la persona).
 3. Espera a que termine la subida.
 
 Los tipos admitidos son MP4, WebM y MOV. Los videos más recientes aparecen primero. Para ver qué videos de escena y qué clips aparecen para cada personaje, consulta [Qué videos aparecen en la lista](#which-videos-are-listed).

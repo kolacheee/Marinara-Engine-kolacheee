@@ -124,7 +124,7 @@ A cópia de segurança ocupa o mesmo espaço que um backup completo. Para libera
 **Importar perfil** nunca traz de volta chaves de API nem links de webhook, nem mesmo de um `.zip` de **Baixar o backup**. Uma chave de API é o código secreto que um serviço dá a você. O perfil e o perfil dentro de um backup têm esses valores em branco. Por isso, depois de importar em um computador novo, você precisa informá-los de novo:
 
 1. Abra **Biblioteca → Conexões**.
-2. Abra cada conta que você usa, informe a chave de API e salve. Veja [Conectando a um provedor de IA](../connections/connecting-to-a-provider.md).
+2. Abra cada conexão que você usa, informe a chave de API e salve. Veja [Conectando a um provedor de IA](../connections/connecting-to-a-provider.md).
 3. Informe o link de webhook em cada ferramenta personalizada que usa um.
 
 Algumas configurações de chat com endereços ou chaves (Discord, DeepL, Intiface) também voltam em branco. Informe-as de novo em **Configurações do chat**, em cada chat.
@@ -132,7 +132,7 @@ Algumas configurações de chat com endereços ou chaves (Discord, DeepL, Intifa
 Algumas configurações pertencem à instalação em que você as definiu. Um perfil deixa essas configurações de fora, e uma importação mantém as que a instalação já tem. Defina-as de novo em um computador novo:
 
 - notificações push: **Enviar notificações push**, o **Servidor ntfy** e o **Tópico** (veja [Notificações](../settings/settings-overview.md#notifications));
-- **Modo de permissões**, **Ambiente de execução** e **Ler o manual antes da primeira gravação** da Professor Mari;
+- **Modo de permissões**, **Como ela trabalha** e **Ler o manual antes da primeira gravação** da Professor Mari;
 - **Permitir importações de agentes personalizados** e **Permitir a importação de extensões de terceiros**;
 - o endereço e a chave de API do serviço de texto para fala e do servidor de fala para texto. As vozes e as outras configurações de fala continuam vindo com o perfil.
 

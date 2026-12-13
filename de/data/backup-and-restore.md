@@ -124,7 +124,7 @@ Die Sicherheitskopie braucht so viel Platz wie ein vollständiges Backup. Um die
 **Profil importieren** stellt API-Keys und Webhook-Links nie wieder her, auch nicht aus einer `.zip` von **Backup herunterladen**. Ein API-Key ist ein geheimer Code, den du von einem Dienst bekommst. In der Profildatei und im Profil innerhalb eines Backups sind diese Werte entfernt. Nach dem Import auf einem neuen Rechner musst du sie erneut eingeben:
 
 1. Öffne **Library → Connections** (Bibliothek → Verbindungen).
-2. Öffne jedes Konto, das du nutzt, gib den API-Key ein und speichere. Siehe [Verbindung zu einem KI-Anbieter herstellen](../connections/connecting-to-a-provider.md).
+2. Öffne jede Verbindung, die du nutzt, gib den API-Key ein und speichere. Siehe [Verbindung zu einem KI-Anbieter herstellen](../connections/connecting-to-a-provider.md).
 3. Gib den Webhook-Link bei jedem eigenen Tool, das ihn verwendet, erneut ein.
 
 Auch manche Chat-Einstellungen mit Adressen oder Keys (Discord, DeepL, Intiface) bleiben leer. Gib sie in den **Chat-Einstellungen** jedes betroffenen Chats erneut ein.
@@ -132,7 +132,7 @@ Auch manche Chat-Einstellungen mit Adressen oder Keys (Discord, DeepL, Intiface)
 Manche Einstellungen gehören zur Installation, in der du sie festgelegt hast. Ein Profil lässt sie aus, und beim Import bleiben die vorhandenen Einstellungen dieser Installation erhalten. Richte sie auf einem neuen Rechner erneut ein:
 
 - Push-Benachrichtigungen: **Push-Benachrichtigungen senden**, **ntfy-Server** und **Thema** (siehe [Benachrichtigungen](../settings/settings-overview.md#notifications));
-- **Berechtigungsmodus**, **Laufzeit** und **Vor der ersten Änderung das Handbuch lesen** von Professor Mari;
+- **Berechtigungsmodus**, **Wie sie arbeitet** und **Vor der ersten Änderung das Handbuch lesen** von Professor Mari;
 - **Import eigener Agenten erlauben** und **Import von Erweiterungen Dritter erlauben**;
 - die Adresse und den API-Key deines Text-to-Speech-Dienstes sowie deines Speech-to-Text-Servers. Stimmen und die übrigen Spracheinstellungen werden weiterhin mit dem Profil übernommen.
 

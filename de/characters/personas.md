@@ -5,15 +5,13 @@ Eine Persona ist die Charakterkarte, die dich in einem Chat vertritt: dein Name,
 ## Eine Persona erstellen
 
 1. Öffne **Bibliothek** und dann **Personas**.
-2. Klick oben auf **Neue Persona**. Das Fenster **Persona erstellen** öffnet sich. (Die Kachel **Neue Persona** im Raster bietet auch eine Vorlage an.)
-3. Klick optional auf das runde Bild, um einen Avatar auszuwählen, wie beim Erstellen eines Charakters.
-4. Trag im Feld **Name \*** einen Namen ein. Das ist das einzige Pflichtfeld.
-5. Klick auf **Persona erstellen**.
+2. Klick oben auf **Neue Persona**. Eine neue, ungespeicherte Persona öffnet sich als Seite. (Die Kachel **Neue Persona** im Raster bietet auch eine Vorlage an.)
+3. Klick optional auf **Avatar auswählen**, um ein Bild hinzuzufügen, wie beim Erstellen eines Charakters.
+4. Trag einen **Name** ein. Das ist das einzige Pflichtfeld.
+5. Schreib deine **Beschreibung**: deinen Namen, dein Aussehen und wie du dich verhältst.
+6. Klick oben auf **Speichern**. Vorher wird nichts gespeichert.
 
-Die Persona entsteht mit leerer Beschreibung und öffnet sich im Persona-Editor.
-
-5. Schreib unter **Karte** deine **Beschreibung**: deinen Namen, dein Aussehen und wie du dich verhältst.
-6. Klick in der Kopfzeile auf **Save** (Speichern).
+Die Persona wird gespeichert und öffnet sich im Persona-Editor, wo du den Rest ausfüllen kannst. Im klassischen Layout öffnet **Neue Persona** stattdessen das Fenster **Persona erstellen**.
 
 Wähle die Persona danach in dem Chat aus, in dem du sie verwenden möchtest. Siehe [Die Persona für einen Chat auswählen](choosing-your-persona.md).
 
@@ -59,7 +57,7 @@ Links findest du den Avatar (**Bild hinzufügen** und **Hochladen**; ist eine Ve
 
 Nichts wird von selbst gespeichert. Verlässt du den Editor mit ungespeicherten Änderungen, fragt Marinara zuerst: **Speichern**, **Nicht speichern** oder **Weiter bearbeiten**.
 
-**Bei dieser Persona** listet die Teile der Persona auf: **Karte** (mit **Beschreibung**), **Lorebook** und **Details**. Klick auf einen, um dorthin zu springen. Die übrigen Teile haben ein **+**: **Bilder**, **Farben**, **Conversation-Profil**, **Roleplay-Werte** und **Game Mode**. Klick auf einen, um ihn zur Seite hinzuzufügen.
+**Bei dieser Persona** listet die Teile der Persona auf: **Karte** (mit **Beschreibung**), **Persona-Lorebook** und **Details**. Klick auf einen, um dorthin zu springen. Die übrigen Teile haben ein **+**: **Bilder**, **Farben**, **Conversation-Profil**, **Roleplay-Werte** und **Game Mode**. Klick auf einen, um ihn zur Seite hinzuzufügen.
 
 In einem sehr breiten Fenster hat der Persona-Editor denselben **Inspektor** neben den Feldern wie der Charakter-Editor (siehe [Der Inspektor in einem sehr breiten Fenster](creating-and-editing-characters.md#the-inspector-on-a-very-wide-window)). Seine **Vorschau** zeigt **Beschreibung**, **Persönlichkeit**, **Aussehen** und **Hintergrundgeschichte** der Persona, mit `{{user}}` als Persona-Namen, sowie **Chats mit dieser Persona**.
 
@@ -108,7 +106,7 @@ Diese Funktionen arbeiten wie bei Charakteren, nur mit der Persona als Gegenstan
 
 - Die Zauberstab-Schaltfläche über jedem Feld schreibt es für dich. Siehe [Ein Kartenfeld mit dem Zauberstab schreiben](creating-and-editing-characters.md#write-a-card-field-with-the-wand).
 - Die **Garderobe** unter **Aussehen** enthält Outfits und Verwandlungen, die ein Chat unter **Chat-Einstellungen → Garderobe** auswählen kann. Siehe [Einen Charakter mit der Garderobe einkleiden](creating-and-editing-characters.md#dress-a-character-with-the-wardrobe).
-- **Alternatives Feld hinzufügen** unter jedem Feld gibt ausgewählten Chats eine andere Fassung. Die Liste **Active in** zeigt nur Chats, die diese Persona verwenden, und Zuordnungen pausieren, wenn ein Chat eine andere Persona wählt. Du kannst jede Alternative benennen und unter **Chat-Einstellungen → Alternativen für Kartenfelder** zwischen ihnen wechseln. Siehe [Ein alternatives Feld in ausgewählten Chats verwenden](creating-and-editing-characters.md#use-an-alternative-field-in-selected-chats).
+- **Alternatives Feld hinzufügen** unter jedem Feld gibt ausgewählten Chats eine andere Fassung. Die Liste **Active in** zeigt nur Chats, die diese Persona verwenden, und Zuordnungen pausieren, wenn ein Chat eine andere Persona wählt. Du kannst jede Alternative benennen und unter **Chat-Einstellungen → Alternativen für Kartenfelder** zwischen ihnen wechseln. Siehe [Ein alternatives Feld in ausgewählten Chats verwenden](creating-and-editing-characters.md#use-an-alternate-field-in-selected-chats).
 - **Versionsverlauf** liegt unter **Details**. Vor deiner ersten Bearbeitung steht dort `Previous persona states will appear here after the next edit.` **Reset** (Zurücksetzen) löscht jede Momentaufnahme und setzt die Version auf 1.0. Siehe [Versionsverlauf](creating-and-editing-characters.md#version-history).
 
 ### Roleplay-Werte und Game Mode
@@ -137,7 +135,7 @@ Ein Sammelexport lädt eine ZIP-Datei mit je einer Datei pro Persona herunter.
 
 Zum Duplizieren klick in einer Zeile auf **Duplizieren** oder im Menü **⋯** des Editors auf **Persona duplizieren**. Die Kopie heißt „{original name} (Copy)“ und behält alle Kartenfelder, Farben, Werte und Convo-Felder. Kein Chat wechselt dadurch seine Persona.
 
-Zum Löschen klick in einer Zeile auf **Delete** oder im Editor auf **Delete persona** und bestätige. Das lässt sich nicht rückgängig machen. Um mehrere zu löschen, klick auf **Select**, hak die Personas ab und nutze **Delete** in der Auswahlleiste. Schlägt eine Löschung fehl, bleiben diese Personas ausgewählt, damit du es erneut versuchen kannst.
+Zum Löschen klick in einer Zeile oder im **⋯**-Menü des Editors auf **Löschen** und bestätige. Die Persona wandert nach **Recently deleted**, und die Bestätigungsmeldung bietet **Rückgängig** an. Du kannst sie 30 Tage lang unter [Kürzlich gelöscht](../chats/managing-chats.md#recently-deleted) wiederherstellen. Die Schaltfläche **Recently deleted** neben dem Titel Personas öffnet die Ansicht mit den Personas. Um mehrere zu löschen, klick auf **Auswählen**, hak die Personas ab und nutze **Löschen** in der Auswahlleiste. Schlägt eine Löschung fehl, bleiben diese Personas ausgewählt, damit du es erneut versuchen kannst.
 
 ## Eine Karte zwischen Characters und Personas verschieben
 

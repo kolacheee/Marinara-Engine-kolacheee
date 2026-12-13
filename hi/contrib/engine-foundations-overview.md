@@ -135,7 +135,7 @@ node scripts/run-regressions.mjs --filter logging-
 
 ## A4. मजबूती
 
-सभी बदलाव डिफ़ॉल्ट बंद पर्यावरण सेटिंग हैं, `docs/CONFIGURATION.md` की मजबूती तालिका और `.env.example` में दर्ज हैं। अलग फ़ाइलों के कारण स्वतंत्र समीक्षा, विभाजन और वापसी संभव है। नए पैरामीटर/फ़ील्ड वैकल्पिक हैं; यह कमिट `isRateLimitError`/`base-provider.ts` नहीं बदलता।
+सभी बदलाव डिफ़ॉल्ट बंद पर्यावरण सेटिंग हैं (`STORAGE_YIELDING_SERIALIZE` को छोड़कर, जो #10574 से चालू है), `docs/CONFIGURATION.md` की मजबूती तालिका और `.env.example` में दर्ज हैं। अलग फ़ाइलों के कारण स्वतंत्र समीक्षा, विभाजन और वापसी संभव है। नए पैरामीटर/फ़ील्ड वैकल्पिक हैं; यह कमिट `isRateLimitError`/`base-provider.ts` नहीं बदलता।
 
 <a id="a4a-storage-writes"></a>
 
@@ -146,23 +146,23 @@ node scripts/run-regressions.mjs --filter logging-
 **नई चीज़ें।**
 
 - `STORAGE_SKIP_UNCHANGED_WRITES` लेखन छोड़ता है यदि सामग्री प्रक्रिया के पिछले टिकाऊ लेखन जैसी हो और डिस्क size/mtime भी वही हों। `.bak` से बहाल फ़ाइल हमेशा दोबारा लिखी जाती है।
-- `STORAGE_YIELDING_SERIALIZE` बड़े shards को 12 ms हिस्सों में serialize करके event loop को मौका देता है। लंबी चैट सेव अन्य अनुरोध नहीं रोकती; आउटपुट `serializeTableRows` से बाइट-दर-बाइट समान है।
+- `STORAGE_YIELDING_SERIALIZE` बड़े shards को 12 ms हिस्सों में serialize करके event loop को मौका देता है। लंबी चैट सेव अन्य अनुरोध नहीं रोकती; आउटपुट `serializeTableRows` से बाइट-दर-बाइट समान है। **#10574 से डिफ़ॉल्ट रूप से चालू**, जिसमें 2M अक्षरों से लंबा टेक्स्ट भी हिस्सों में लिखा जाता है (`textWriteSlices`, कभी surrogate pair को अलग किए बिना): एक `writeFile` कॉल में 100 MB का shard एन्कोड करने से लगभग 240 ms तक रुकावट आती थी। `STORAGE_YIELDING_SERIALIZE=false` एक ही कॉल वाले सीरियलाइज़र और लेखन को वापस लाता है।
 
-**अपरिवर्तित।** दोनों बंद: `serializeTableRows`, `beforeTableWrite`, `atomicWriteFile` पहले जैसे। वास्तविक लेखन हमेशा `atomicWriteFile` से है।
+**अपरिवर्तित।** `STORAGE_SKIP_UNCHANGED_WRITES` बंद और `STORAGE_YIELDING_SERIALIZE=false` होने पर: `serializeTableRows`, `beforeTableWrite`, `atomicWriteFile` पहले जैसे। वास्तविक लेखन हमेशा `atomicWriteFile` से है।
 
 **जांच का तरीका।** `node scripts/run-regressions.mjs --filter robustness-storage-write`
 
-**बंद करना / वापस करना।** दोनों सेटिंग न तय करें।
+**बंद करना / वापस करना।** `STORAGE_SKIP_UNCHANGED_WRITES` सेट न करें और `STORAGE_YIELDING_SERIALIZE=false` सेट करें।
 
 <a id="a4b-windows-boot"></a>
 
 ### A4b. Windows शुरुआत
 
-**मौजूदा व्यवस्था।** write lease `file-backed-store.ts` के `readBootId()` से OS boot पहचानता है, हर बार PowerShell (Windows पर लगभग 1.5 से 2 सेकंड) और `reg.exe` पहचान जांच चलाता है।
+**मौजूदा व्यवस्था।** write lease `platform/writer-lease.ts` के `readBootId()` से OS boot पहचानता है, हर बार PowerShell (Windows पर लगभग 1.5 से 2 सेकंड) और `reg.exe` पहचान जांच चलाता है।
 
 **नई चीज़ें।**
 
-- `STORAGE_CACHE_WINDOWS_BOOT_ID` हर OS boot का सटीक परिणाम `DATA_DIR/.writer-boot-id.json` में cache करता है (`db/writer-boot-id-cache.ts`)। `LOCALAPPDATA` में कुछ नहीं लिखता।
+- `STORAGE_CACHE_WINDOWS_BOOT_ID` हर OS boot का सटीक परिणाम `DATA_DIR/.writer-boot-id.json` में cache करता है (`platform/writer-boot-id-cache.ts`)। `LOCALAPPDATA` में कुछ नहीं लिखता।
 - हमेशा सक्रिय: `reg.exe`/PowerShell को `windowsHide` देते हैं, इसलिए बिना कंसोल शुरू होने पर विंडो नहीं चमकती। कोई अन्य प्रभाव नहीं।
 
 **अपरिवर्तित।** lease logic और जांच समान; बंद होने पर हर शुरुआत में जांच।
@@ -177,7 +177,7 @@ node scripts/run-regressions.mjs --filter logging-
 
 **मौजूदा व्यवस्था।** `packages/server/src/index.ts`, `shutdown(signal)` से SIGINT/SIGTERM और Windows के बाहर SIGHUP संभालता है। दोहराव warn देकर अनदेखा करता है, 8 सेकंड `armShutdownDeadline` तय करता है और सभी runtime रुकने के बाद `closeDB()` करता है। क्रम बना रहता है।
 
-**नई चीज़ें।** `index.ts`/`app.ts` में उपयोग होने वाले `lib/shutdown-signals.ts`/`lib/shutdown-steps.ts`:
+**नई चीज़ें।** `index.ts`/`app.ts` में उपयोग होने वाले `platform/shutdown-signals.ts`/`lib/shutdown-steps.ts`:
 
 - `SHUTDOWN_WINDOWS_CONSOLE_SIGNALS`: Ctrl+Break और कंसोल बंद करने पर वही साफ़ shutdown, Windows के लगभग 5 सेकंड में।
 - `SHUTDOWN_FORCE_EXIT_ON_REPEAT`: पहले Ctrl+C के 1.5 सेकंड से अधिक बाद दूसरा आने पर मजबूर exit।
@@ -233,7 +233,7 @@ CONTRIBUTING के अनुसार `import.routes.ts` का SillyTavern च
 
 यह हमेशा सक्रिय सुधार है, सेटिंग नहीं।
 
-**मौजूदा व्यवस्था।** `packages/server/src/app.ts` का `buildApp()` मुख्य रूट दर्ज करता है, `capabilityModuleRuntime.start(app)` की प्रतीक्षा करता है जो `services/capability-packages/capability-module-runtime.service.ts` के `activateOne()` से हर पैकेज सक्रिय करता है, फिर `startServerAutonomousScheduler(app)` शुरू करता है। आंतरिक `app.inject()` कॉल पैकेजों के `capability-route-registration.service.ts` में `runCapabilityInternalRoute()`, `server-autonomous-scheduler.service.ts` के स्वायत्त scheduler और `routes/generate/prompt-preview.ts` से आती हैं। पहला `inject()` पूरा Fastify शुरू करता है; बाद में रूट, hook या plugin नहीं जुड़ते। `buildApp()` के दौरान जल्दी timer/worker कॉल से बाद के पैकेज "Root plugin has already booted" देते थे और अगला `addHook` सर्वर रोकता था। `activateOne()` का `catch` लॉग करके `capabilityPackageManager.rollbackRuntime()` करता या status/readiness `"error"` सहेजता है। स्वस्थ पैकेज भी अगले start पर rollback या `"error"` में रह सकता था।
+**मौजूदा व्यवस्था।** `packages/server/src/app.ts` का `buildApp()` मुख्य रूट दर्ज करता है, `capabilityModuleRuntime.start(app)` की प्रतीक्षा करता है जो `services/capability-packages/capability-module-runtime.service.ts` के `activateOne()` से हर पैकेज सक्रिय करता है, फिर `startServerAutonomousScheduler(app)` शुरू करता है। आंतरिक `app.inject()` कॉल पैकेजों के `capability-route-registration.service.ts` में `runCapabilityInternalRoute()`, `server-autonomous-scheduler.service.ts` के स्वायत्त scheduler और `routes/generate/prompt-preview.ts` से आती हैं। पहला `inject()` पूरा Fastify शुरू करता है; बाद में रूट, hook या plugin नहीं जुड़ते। `buildApp()` के दौरान जल्दी timer/worker के `inject()` कॉल से बाद के पैकेज "Root plugin has already booted" देते थे और अगला `addHook` सर्वर रोकता था। `activateOne()` का `catch` लॉग करके `capabilityPackageManager.rollbackRuntime()` करता या status/readiness `"error"` सहेजता है। स्वस्थ पैकेज भी अगले start पर rollback या `"error"` में रह सकता था।
 
 **नई चीज़ें।**
 
@@ -243,7 +243,7 @@ CONTRIBUTING के अनुसार `import.routes.ts` का SillyTavern च
 - `capability-module-runtime.service.ts` का `isHostLifecycleActivationError()`, `AVV_ERR_ROOT_PLG_BOOTED` ("Root plugin has already booted") और `FST_ERR_INSTANCE_ALREADY_LISTENING` ("Fastify instance is already listening") पहचानता है। इन पर rollback या स्थायी status/readiness `"error"` नहीं; version/status बने रहते हैं और अगला start सामान्य activation करता है। एक warn और निदान रिकॉर्ड रहता है। अन्य failures में error, rollback, `"error"` पहले जैसे।
 - regression: `startup-inject-gate`।
 
-**अपरिवर्तित।** `buildApp()` के बाद `app.inject()` बिना wrapper का असली Fastify कॉल है। बिना argument chained रूप कभी नहीं रुकता। क्रम, रूट, `runCapabilityInternalRoute()`, scheduler और start के बाद activation/update समान हैं। चल रहे सर्वर का एक मामला: UI से सक्रिय पैकेज नया रूट जोड़े तो `FST_ERR_INSTANCE_ALREADY_LISTENING` मिलता है, लेकिन नया version rollback के बजाय अगली शुरुआत के लिए installed रहता है। caller को त्रुटि अब भी मिलती है।
+**अपरिवर्तित।** `buildApp()` के बाद `app.inject()` बिना wrapper का असली Fastify कॉल है। बिना argument chained रूप (`app.inject()`) कभी नहीं रुकता। क्रम, रूट, `runCapabilityInternalRoute()`, scheduler और start के बाद activation/update समान हैं। चल रहे सर्वर का एक मामला: UI से सक्रिय पैकेज नया रूट जोड़े तो `FST_ERR_INSTANCE_ALREADY_LISTENING` मिलता है, लेकिन नया version rollback के बजाय अगली शुरुआत के लिए installed रहता है। caller को त्रुटि अब भी मिलती है।
 
 **जांच का तरीका।**
 

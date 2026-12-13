@@ -5,15 +5,13 @@ Una persona es la tarjeta de personaje que te representa en un chat: tu nombre, 
 ## Crear una persona
 
 1. Abre **Biblioteca** y luego **Personas**.
-2. Haz clic en **Nueva persona** arriba. Se abre la ventana **Crear persona**. (La tarjeta **Nueva persona** de la cuadrícula también ofrece una plantilla.)
-3. Opcionalmente, haz clic en la imagen redonda para elegir un avatar, como al crear un personaje.
-4. Escribe un nombre en **Nombre \***. Es el único campo obligatorio.
-5. Haz clic en **Crear persona**.
+2. Haz clic en **Nueva persona** arriba. Se abre una persona nueva sin guardar como una página. (La tarjeta **Nueva persona** de la cuadrícula también ofrece una plantilla.)
+3. Opcionalmente, haz clic en **Elegir avatar** para añadir una imagen, como al crear un personaje.
+4. Escribe un **Nombre**. Es el único campo obligatorio.
+5. Escribe tu **Descripción**: tu nombre, tu aspecto y cómo actúas.
+6. Haz clic en **Guardar** arriba. No se guarda nada antes de esto.
 
-La persona se crea con una descripción vacía y se abre en el Persona Editor.
-
-5. En **Tarjeta**, escribe tu **Descripción**: tu nombre, tu aspecto y cómo actúas.
-6. Haz clic en **Guardar** arriba.
+La persona se guarda y se abre en el Persona Editor, donde puedes completar el resto. En la distribución clásica, **Nueva persona** abre la ventana **Crear persona**.
 
 Después, elígela en el chat donde quieras usarla. Consulta [Elegir tu persona en un chat](choosing-your-persona.md).
 
@@ -53,13 +51,13 @@ El Persona Editor se abre como una página en su propia pestaña. La ruta de arr
 
 - **Guardar**. Indica **Guardado** cuando no hay nada que guardar, y **Cambios sin guardar** con un botón **Guardar** después de que cambies algo. <kbd>Ctrl</kbd>+<kbd>S</kbd> (<kbd>Cmd</kbd>+<kbd>S</kbd> en una Mac) también guarda. **Guardar** conserva el número de versión de la persona.
 - **Guardar versión**. La flecha junto a **Guardar** abre **Guardar** y **Guardar versión**, que aumenta el número de versión un paso (1.0 → 1.1), como en el [Character Editor](creating-and-editing-characters.md). <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd> (<kbd>Shift</kbd>+<kbd>Cmd</kbd>+<kbd>S</kbd> en una Mac) hace lo mismo.
-- El menú **⋯** (**Más acciones**), con **Pregúntale a Professor Mari**, **Exportar persona**, **Mover a Personajes**, **Añadir persona como personaje**, **Duplicar persona** y **Eliminar persona**.
+- El menú **⋯** (**Más acciones**), con **Pregúntale a Professor Mari**, **Exportar persona**, **Mover a Personajes**, **Añadir persona como personaje**, **Duplicar** y **Eliminar**.
 
 A la izquierda están el avatar (**Añadir una imagen** y **Subir**; si tienes configurada una conexión de generación de imágenes, un botón de varita también genera una), un campo de título o comentario para una etiqueta corta como `Modern AU version`, las etiquetas, **Pregúntale a Professor Mari** y **Ayúdame a rellenar esto**.
 
 Nada se guarda por sí solo. Si sales del editor con cambios sin guardar, Marinara pregunta primero: **Guardar**, **No guardar** o **Seguir editando**.
 
-**En esta persona** enumera las partes de la persona: **Tarjeta** (con **Descripción**), **Lorebook** y **Detalles**. Haz clic en una para saltar a ella. Las demás partes tienen un **+**: **Imágenes**, **Colores**, **Perfil de Conversation**, **Estadísticas de Roleplay** y **Game Mode**. Haz clic en una para añadirla a la página.
+**En esta persona** enumera las partes de la persona: **Tarjeta** (con **Descripción**), **Lorebook de la persona** y **Detalles**. Haz clic en una para saltar a ella. Las demás partes tienen un **+**: **Imágenes**, **Colores**, **Perfil de Conversation**, **Estadísticas de Roleplay** y **Game Mode**. Haz clic en una para añadirla a la página.
 
 En una ventana muy ancha, el editor de personas tiene el mismo **Inspector** junto a los campos que el Character Editor (consulta [El Inspector en una ventana muy ancha](creating-and-editing-characters.md#the-inspector-on-a-very-wide-window)). Su **Vista previa** muestra la **Descripción**, la **Personalidad**, la **Apariencia** y el **Trasfondo** de la persona, con `{{user}}` como nombre de la persona, y **Chats con esta persona**.
 
@@ -71,7 +69,7 @@ El editor de personas funciona como el [Character Editor](creating-and-editing-c
 | **Tarjeta** | Consulta [Tarjeta](#card) más abajo. |
 | **Perfil de Conversation** | Campos que solo se usan en el modo Conversation. Consulta [Perfiles de Conversation Mode](../conversation/profiles.md). |
 | **Lorebook** | Adjunta entradas de lorebook (libro de trasfondo) que se activan cuando esta persona está en el chat. Consulta [Descripción general de los lorebooks](../lorebooks/overview.md). |
-| **Images** | **Character Sheet** (Hoja de personaje), **Sprites** (arte de pie para Game y Roleplay, con **Facial Expressions** (Expresiones faciales), **Full-body** (Cuerpo completo), **Clips** y **Upload Folder** (Subir carpeta)) y **Gallery** (Galería: imágenes y videos de referencia, con **Upload Persona Images** (Subir imágenes de la persona) y **Upload Persona Videos** (Subir videos de la persona)). Consulta [Sprites de personaje](sprites.md) y [Galerías de personajes y personas](galleries.md). |
+| **Images** | **Character Sheet** (Hoja de personaje), **Sprites** (arte de pie para Game y Roleplay, con **Facial Expressions** (Expresiones faciales), **Full-body** (Cuerpo completo), **Clips** y **Upload Folder** (Subir carpeta)) y **Gallery** (Galería: imágenes y videos de referencia, con **Subir imágenes de la persona** y **Subir videos de la persona**). Consulta [Sprites de personaje](sprites.md) y [Galerías de personajes y personas](galleries.md). |
 | **Colors** (Colores) | Colores del nombre, del diálogo y del cuadro de mensaje. Consulta [Colores del personaje y Estadísticas de Roleplay](colors-and-stats.md). |
 | **Estadísticas de Roleplay** y **Game Mode** | Barras de estado, atributos RPG y bloques de Game Mode. Consulta [Estadísticas de Roleplay y Game Mode](#roleplay-stats-and-game-mode) más abajo. |
 
@@ -108,7 +106,7 @@ Estas funciones son iguales que en los personajes, pero con la persona como suje
 
 - El botón de varita encima de cada campo lo escribe por ti. Consulta [Escribir un campo de la tarjeta con la varita](creating-and-editing-characters.md#write-a-card-field-with-the-wand).
 - El **Vestuario**, en **Apariencia**, contiene atuendos y transformaciones que un chat puede elegir en **Ajustes del chat → Vestuario**. Consulta [Vestir a un personaje con el vestuario](creating-and-editing-characters.md#dress-a-character-with-the-wardrobe).
-- **Añadir campo alternativo**, debajo de cada campo, da a los chats seleccionados una versión distinta. La lista **Active in** (Activo en) solo muestra los chats que usan esta persona, y las asignaciones se pausan cuando un chat elige otra persona. Puedes poner nombre a cada alternativa y cambiar entre ellas desde **Ajustes del chat → Alternativas de campos de la tarjeta**. Consulta [Usar un campo alternativo en chats seleccionados](creating-and-editing-characters.md#use-an-alternative-field-in-selected-chats).
+- **Añadir campo alternativo**, debajo de cada campo, da a los chats seleccionados una versión distinta. La lista **Active in** (Activo en) solo muestra los chats que usan esta persona, y las asignaciones se pausan cuando un chat elige otra persona. Puedes poner nombre a cada alternativa y cambiar entre ellas desde **Ajustes del chat → Alternativas de campos de la tarjeta**. Consulta [Usar un campo alternativo en chats seleccionados](creating-and-editing-characters.md#use-an-alternate-field-in-selected-chats).
 - **Historial de versiones** está en **Detalles**. Antes de tu primera edición dice `Previous persona states will appear here after the next edit.` **Reset** (Restablecer) elimina todas las instantáneas y establece la versión en 1.0. Consulta [Historial de versiones](creating-and-editing-characters.md#version-history).
 
 ### Estadísticas de Roleplay y Game Mode
@@ -137,7 +135,7 @@ Una exportación en lote descarga un solo zip con un archivo por persona.
 
 Para duplicar, haz clic en **Duplicate** en una fila o en **Duplicate persona** en el menú **⋯** del editor. La copia se llama "{original name} (Copy)" y conserva todos los campos de tarjeta, colores, estadísticas y campos de convo. Ningún chat cambia de persona.
 
-Para eliminar, haz clic en **Delete** en una fila o en **Delete persona** en el editor, y luego confirma. No se puede deshacer. Para eliminar muchas, haz clic en **Select**, marca las personas y usa **Delete** en la barra de selección. Si una eliminación falla, esas personas siguen seleccionadas para que puedas volver a intentarlo.
+Para eliminar, haz clic en **Delete** en una fila o en el menú **⋯** del editor, y luego confirma. La persona se mueve a **Eliminados recientemente**, y el mensaje de confirmación tiene **Deshacer**. Puedes restaurarla desde [Eliminados recientemente](../chats/managing-chats.md#recently-deleted) durante 30 días. El botón **Eliminados recientemente** junto al título Personas lo abre mostrando personas. Para eliminar muchas, haz clic en **Select**, marca las personas y usa **Delete** en la barra de selección. Si una eliminación falla, esas personas siguen seleccionadas para que puedas volver a intentarlo.
 
 ## Mover una tarjeta entre Personajes y Personas
 

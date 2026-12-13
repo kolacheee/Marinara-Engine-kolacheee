@@ -71,8 +71,8 @@
 | --- | --- |
 | **Language** | 界面语言和这些指南的语言。参见[语言](#language)。 |
 | **主页** | 在**内置**、**智能体**和**个人**下，每个主页小组件各有一个开关。主页上的**小组件**会打开这一部分。见[主页小组件](../home/welcome.md#home-widgets)。 |
-| **确认提示与帮助** | **Confirm before deleting**(删除前确认)、**Hide chat Help button**(隐藏聊天帮助按钮)、**功能提示**（带有**重新显示提示**）和 **Walkthroughs**(操作指引)。 |
-| **Extras** | **Achievements**(成就)、**Disable seasonal Marinara themes**(禁用 Marinara 季节主题) 和 **Music Player**(音乐播放器)。 |
+| **确认提示与帮助** | **Confirm before deleting**(删除前确认)、**Show the Help button in chats**(显示聊天中的帮助按钮)、**功能提示**（带有**重新显示提示**）和 **Walkthroughs**(操作指引)。 |
+| **Extras** | **Achievements**(成就)、**Seasonal themes**(季节主题) 和 **Music Player**(音乐播放器)。 |
 | **Professor Mari** | 搜索、快速回答、Search 和 Professor Mari 窗口的大小，以及她的权限和外观。参见[Professor Mari](../home/professor-mari.md)。 |
 | **通知** | 提示位置、通知声音、浏览器和 Android 通知，以及 ntfy 推送。参见[通知](#notifications)。 |
 
@@ -92,10 +92,10 @@
 | 设置 | 作用 |
 | --- | --- |
 | **Confirm before deleting** | 在 Marinara 永久删除聊天、角色或其他条目之前进行询问。默认值：开启。 |
-| **Hide chat Help button** | 隐藏 Conversation、Roleplay 和 Game 聊天中的 **Help** 按钮。默认值：关闭。 |
+| **Show the Help button in chats** | 在 Conversation、Roleplay 和 Game 聊天中显示 **Help** 按钮。关闭即可移除按钮。默认值：开启。 |
 | **Walkthroughs** | **Replay the welcome tour**(重看欢迎导览)、重看此设备的操作指引，或 **Show chat mode tips again**(再次显示聊天模式提示)。参见[首次使用教程](../home/tutorial.md)。 |
 | **Achievements** | 记录成就，显示解锁提示和成就小组件。参见[成就](../home/achievements.md)。默认值：开启。 |
-| **Disable seasonal Marinara themes** | 关闭 Marinara 的季节主题。默认值：关闭。 |
+| **Seasonal themes** | Marinara 的季节外观会在一年中的对应时节自动开启。关闭后会保留你自己的外观。默认值：开启。 |
 | **Music Player** | 显示紧凑的音乐播放器。它需要先从 **Library → Agents**(资料库 → 智能体) 中安装 **Music DJ** 智能体，安装之前一直是灰显状态。参见[音乐](../media/music.md)。默认值：开启。 |
 
 **Show Android status bar**(显示 Android 状态栏) 和 **Open Android launcher**(打开 Android 启动器（应用或浏览器）) 位于 **Settings → Appearance → Layout**(设置 → 外观 → 布局)，仅在 Android 应用中出现。
@@ -106,6 +106,8 @@ Marinara 为通知播放内置提示音。想使用你自己的声音：
 
 1. 打开 **Settings → General → Notifications**。
 2. 点击 **Custom sound**(自定义声音) 下的 **Choose sound**(选择声音)：支持 MP3、WAV、OGG、M4A、MP4 或 WebM，最大 10 MB。
+
+**Conversation reply sound**(对话回复提示音)、**Roleplay reply sound**(角色扮演回复提示音) 和 **Game reply sound**(游戏回复提示音) 决定你查看其他聊天时，哪些聊天收到回复会发出提示音。**Sounds only when Marinara isn't focused**(仅在 Marinara 不在前台时播放声音) 会在你正在查看 Marinara 时保持安静。
 
 这个声音会在连接到此服务器的每台设备上播放。你可以预览、替换或删除它。如果无法读取该文件，Marinara 会播放内置提示音。该文件属于备份和档案导出的一部分。
 
@@ -190,7 +192,7 @@ Marinara 为通知播放内置提示音。想使用你自己的声音：
 
 ### 消息信息
 
-这些开关位于 **设置 → 聊天中 → 消息信息** 中。除 **Show context usage**(显示上下文用量) 和 **Show "older messages not sent" note**(显示“较早消息未发送”提示) 之外，它们默认都是关闭的。
+这些开关位于 **设置 → 聊天中 → 消息信息** 中。除 **Show context usage**(显示上下文用量)、**Show "older messages not sent" note**(显示“较早消息未发送”提示) 和 **Show model switch notice**(显示模型切换提示) 之外，它们默认都是关闭的。
 
 | 开关 | 作用 |
 | --- | --- |
@@ -200,6 +202,7 @@ Marinara 为通知播放内置提示音。想使用你自己的声音：
 | **Show context usage** | 在连接切换器和 Game 聊天设置中，显示上次测量的请求占满了多少上下文窗口。 |
 | **Show message numbers** | 在每条消息上显示编号。 |
 | **Show "older messages not sent" note** | 当较早的消息放不进提示词时，在最新回复下方显示一条提示。被截断或为空的回复仍会显示它自己的提示。 |
+| **Show model switch notice** | 聊天模型切换后，会显示提示写明新模型，并提供 **撤销** 和 **Make it my Main model**(设为我的主模型)。 |
 
 **Include reasoning in exports**(导出时包含推理内容) 和 **Include private notes in exports**(在导出中包含私人备注) 位于 **设置 → 数据 → 聊天导出**。参见[导出与导入聊天](../chats/export-import.md)。
 

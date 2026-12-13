@@ -70,8 +70,19 @@ En el diseño nuevo, las reservas, los atributos y los campos de seguimiento tie
 
 La pestaña **Stats** de una persona tiene dos bloques separados, cada uno con su propio interruptor.
 
-- **Persona Status Bars** (Barras de estado de la persona), que se activan con **Enable Persona Stats** (Activar estadísticas de la persona), siguen necesidades físicas y mentales. Las barras iniciales son Satiety, Energy, Hygiene y Mood, cada una en 100 de 100. En **Status Bars**, cada barra tiene un nombre, un valor actual, un máximo y un color. Haz clic en **Add** para crear una y en la X para quitar una.
+- **Persona Status Bars** (Barras de estado de la persona), que se activan con **Enable Persona Stats** (Activar estadísticas de la persona), siguen necesidades físicas y mentales. Las barras iniciales son Satiety, Energy, Hygiene y Mood, cada una en 100 de 100. En **Status Bars**, cada barra tiene un color, un icono, un nombre y un máximo. Haz clic en **Add** para crear una y en la X para quitar una.
 - **Enable Roleplay Stats** (Activar Estadísticas de Roleplay) funciona como en una tarjeta de personaje. Le da a tu persona **Pools** (que empiezan con HP y MP en 100 de 100) y **Attributes** (que empiezan con STR, DEX, CON, INT, WIS y CHA en 10).
+
+#### Copiar o pegar barras de estado como JSON
+
+JSON es un formato de texto sin formato para datos. Te permite copiar un conjunto completo de barras de estado a otra persona, o pegar uno de una guía.
+
+1. En la pestaña **Stats** de la persona, activa **Enable Persona Stats**.
+2. Junto a **Status Bars**, haz clic en **JSON**. Las barras aparecen como una lista, cada una con un `name`, `value`, `max` y `color`. El `value` es el valor inicial de la barra en un chat nuevo.
+3. Copia el texto o reemplázalo por la lista que quieras.
+4. Haz clic en **Guardar** en el encabezado.
+
+Si el texto no es JSON válido, o a una barra le falta uno de esos valores o tiene un `max` menor que 1, aparece un error encima del cuadro y las barras se mantienen como estaban hasta que lo corrijas. Para volver a ver las barras como filas, haz clic en **Campos**.
 
 ### Elecciones MRPG en una tarjeta
 
@@ -127,6 +138,7 @@ La pestaña **Stats** define el estado inicial del chat. Los agentes solo actual
 | --- | --- |
 | **Pools** del personaje, como HP | El agente **Character Tracker**, a partir del combate, la curación y los eventos de la historia. No sigue la persona del jugador. |
 | **Persona Status Bars** | El agente **Persona Stats**, después de cada mensaje. |
+| **Pools** de la persona, como HP | El agente **Persona Stats**, cuando **RPG pools** (Reservas RPG) está activado en sus **Persona fields** (Campos de la persona). Cada chat empieza con los valores de aquí. |
 | **Roleplay Stats** (Estadísticas de Roleplay), como STR y DEX | Ningún agente. Se envían con la tarjeta para el combate y Game Mode, y para las tiradas opcionales en Roleplay o Game Mode. |
 
 Si no activas el agente correspondiente, los valores de los trackers se quedan en los predeterminados que definiste. La pestaña **Stats** por sí sola no actualiza nada durante el juego. Para activar estos agentes, consulta [Referencia de agentes descargables](../agents/built-in-agents.md).

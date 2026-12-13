@@ -8,11 +8,11 @@ Music DJ spielt bereits vorhandene Songs. Wie Marinara neue Musik und Soundeffek
 
 **Music DJ** ist ein optionaler Agent zum Herunterladen. Ein Agent ist ein Helfer, der im Hintergrund eines Chats mitläuft. Nach jeder Antwort kann Music DJ die Stimmung der Szene lesen und passende Musik spielen.
 
-Bevor du loslegst: Öffne **Library → Agents** (Bibliothek → Agenten) und installiere **Music DJ** unter **Available** (Verfügbar). Nach der Installation ist er aus. Du schaltest ihn für einen Chat ein wie jeden anderen Agenten. Er funktioniert in Roleplay-Chats, im Game Mode über einen eigenen Schalter ([Music DJ im Game Mode](#music-dj-in-game-mode)) und in Conversation über den Befehl **Music** ([Der Music-Befehl in Conversation](#the-conversation-music-command)).
+Bevor du loslegst: Öffne **Library → Agents** (Bibliothek → Agenten) und installiere **Music DJ** aus dem Tab **Alle**. Nach der Installation ist er aus. Du schaltest ihn für einen Chat ein wie jeden anderen Agenten. Er funktioniert in Roleplay-Chats, im Game Mode über einen eigenen Schalter ([Music DJ im Game Mode](#music-dj-in-game-mode)) und in Conversation über den Befehl **Music** ([Der Music-Befehl in Conversation](#the-conversation-music-command)).
 
 Er spielt aus drei Quellen.
 
-| Quelle | Konto nötig | Kosten | Am besten für |
+| Quelle | Verbindung nötig | Kosten | Am besten für |
 | --- | --- | --- | --- |
 | **Spotify** | Eigenes Spotify-Konto, zum Abspielen außerdem Spotify Premium | Einrichtung kostenlos, Abspielen nur mit Premium | Echte, namentlich genannte Songs auf deinen eigenen Geräten |
 | **YouTube** | Ein kostenloser Google-API-Key | Kostenlos | Wiedergabe ohne Login und ohne Premium |
@@ -124,7 +124,7 @@ Dieselbe Auswahl **Anwenden auf** erscheint, wenn du Music DJ zu einem Chat hinz
 
 ## Den Musikplayer bedienen
 
-Der **Music Player** ist am Desktop eine Plakette in der oberen Leiste und auf dem Handy ein verschiebbares Widget. Zum Ein- oder Ausblenden öffnest du **Settings → General → Extras** (Einstellungen → Allgemein → Extras) und schaltest **Music Player** um. Standardmäßig ist er an. Ist er an, ohne dass Music DJ installiert ist, zeigt der Player **Download Music DJ Agent to configure** und bietet eine Schaltfläche **Agent Organizer** an.
+Der **Music Player** ist am Desktop eine Plakette in der oberen Leiste und auf dem Handy ein verschiebbares Widget. Zum Ein- oder Ausblenden öffnest du **Settings → General → Extras** (Einstellungen → Allgemein → Extras) und schaltest **Music Player** um. Standardmäßig ist er an. Ist er an, ohne dass Music DJ installiert ist, zeigt der Player **Download Music DJ Agent to configure** und bietet eine Schaltfläche **Agenten durchsuchen** an.
 
 In einem frischen Profil startet die Quelle als **YouTube**. Ändern lässt sie sich über den runden Quellen-Umschalter am Player (Tooltip „Switch to ... player“), über die Schaltflächen **Music Player** im Editor oder über die **Music DJ**-Einstellungen eines Chats.
 
@@ -162,7 +162,7 @@ Dann kann ein Charakter einen Song für Spotify nennen oder einen Titel für You
 
 ## Musik und Soundeffekte generieren
 
-Marinara kann auch neue Instrumentalmusik und Soundeffekte komponieren, ohne Music DJ. Game Mode und Gacha Forge erzeugen beides, die **Sound-Cues** in Roleplay erzeugen Soundeffekte. Dafür brauchst du ein Konto für **Musik & Soundeffekte** bei ElevenLabs, SunoAPI oder auf deinem eigenen kompatiblen Server. Um eines hinzuzufügen, öffne **Bibliothek → Verbindungen → Neue Verbindung** und klick auf **Musik**. Siehe [Ein Konto für Musik & Soundeffekte hinzufügen](../connections/connecting-to-a-provider.md#adding-a-music--sound-effects-account) und [Generierte Soundeffekte und Musik](../game/game-assets.md#generated-sound-effects-and-music).
+Marinara kann auch neue Instrumentalmusik und Soundeffekte komponieren, ohne Music DJ. Game Mode und Gacha Forge erzeugen beides, die **Sound-Cues** in Roleplay erzeugen Soundeffekte. Dafür brauchst du eine Verbindung für **Musik & Soundeffekte** bei ElevenLabs, SunoAPI oder auf deinem eigenen kompatiblen Server. Um eine hinzuzufügen, öffne **Bibliothek → Verbindungen → Neue Verbindung** und klick auf **Musik**. Siehe [Eine Verbindung für Musik & Soundeffekte hinzufügen](../connections/connecting-to-a-provider.md#adding-a-music--sound-effects-connection) und [Generierte Soundeffekte und Musik](../game/game-assets.md#generated-sound-effects-and-music).
 
 ## Fehlerbehebung
 

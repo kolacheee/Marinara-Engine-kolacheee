@@ -146,7 +146,7 @@ Mit einem eingebauten [Decision-Modell, das Bilder lesen kann](../connections/de
 - **Picture check** sieht sich jedes neue Bild, jede Wetterversion und jedes Selfie an und prüft, ob es das Gewünschte zeigt. Ein Selfie wird auch mit dem Avatar des Charakters verglichen. **Make another if it doesn't match** zeichnet bei einem Fehlschlag noch einmal. **Always make two, keep the better** zeichnet zwei Bilder und behält das bessere. Jedes zusätzliche Bild ist eine weitere Bildgenerierung.
 - **Also check** (unter **Picture check**) ergänzt eigene Prüfungen, eine pro Zeile, höchstens 6, etwa `Kaelen has short red hair`. Beginne eine Zeile mit `not:`, wenn das Bild etwas nicht zeigen darf, etwa `not: The picture has writing or a watermark`.
 - **Skip a picture the newest one already shows** vergleicht das neueste Bild im Chat mit dem geplanten Bild und überspringt eine Wiederholung. Bilder, die du anforderst, werden immer erstellt.
-- **Reuse a library background that looks like the place** zeigt einen Bibliothekshintergrund, der zu einem neuen Ort passt, statt einen zu malen. Siehe [Vorhandene Bilder wiederverwenden](scene-backgrounds.md#reusing-pictures-you-already-have).
+- **Reuse a library background that looks like the place** zeigt einen Bibliothekshintergrund, der zu einem neuen Ort passt, statt einen zu malen. Kann dein **Embeddings**-Modell Bilder lesen, etwa das eingebaute Nemotron-3.5-Embed-1B, kommen zuerst die 2 Hintergründe, die dem Ort am ähnlichsten sehen, auch wenn sie kein Wort mit ihm gemeinsam haben. Siehe [Vorhandene Bilder wiederverwenden](scene-backgrounds.md#reusing-pictures-you-already-have).
 
 In einem Conversation-Chat findest du **Picture check** für Selfies auf der Illustrator-Karte.
 

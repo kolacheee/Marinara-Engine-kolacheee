@@ -12,7 +12,7 @@ La forma más rápida es **Añadir un HUD básico**. Está en el panel de tracke
 
 Para elegir los agentes tú mismo:
 
-1. Consigue los agentes una sola vez: abre **Biblioteca → Agentes**, busca **World State** (y los que quieras de **Persona Stats**, **Character Tracker** o **Quest Tracker**) e instálalo. En Ajustes del chat, el botón **Agent Organizer** bajo **Agentes** abre el mismo lugar.
+1. Consigue los agentes una sola vez: abre **Biblioteca → Agentes**, busca **World State** (y los que quieras de **Persona Stats**, **Character Tracker** o **Quest Tracker**) e instálalo. En Ajustes del chat, el botón **Explorar agentes** bajo **Agentes** abre el mismo lugar.
 2. Abre **Ajustes del chat** (arriba a la derecha).
 3. Ve a **Agentes** y activa **Activar agentes**. En la vista **Acceso rápido**, el interruptor **Agentes** hace lo mismo.
 4. Añade los agentes desde las listas que hay debajo del interruptor. Para un HUD básico, añade primero **World State**.
@@ -32,15 +32,14 @@ El interruptor **Panel de trackers** decide dónde se muestran los trackers. Est
 - el interruptor **Panel de trackers** en la vista **Acceso rápido**, junto a **Agentes** y **Traducir**,
 - la fila **Panel de trackers** en la parte superior de **Agentes → Control de trackers**.
 
-Con el panel de trackers activado:
+En un teléfono o una tableta en vertical, una franja de escena delgada bajo la barra superior muestra dónde y cuándo transcurre la escena y quién está presente, esté activado o desactivado el panel de trackers. Tócala para abrir el panel desplegable de trackers. Este cubre el chat como un cuadro de diálogo: arrastra su tirador hacia arriba para ocupar toda la pantalla y toca fuera, pulsa **Esc** o toca **X** para cerrarlo.
 
-- En una computadora (y en un iPad en horizontal), es un panel lateral junto a tus mensajes. Consulta [El panel de trackers](#the-tracker-panel).
-- En un teléfono o una tableta en vertical, una franja de escena delgada bajo la barra superior muestra dónde y cuándo transcurre la escena y quién está presente. Tócala para abrir el panel de trackers como un panel desplegable. Este cubre el chat como un cuadro de diálogo: arrastra su tirador hacia arriba para ocupar toda la pantalla y toca fuera, pulsa **Esc** o toca **X** para cerrarlo.
+En una computadora (y en un iPad en horizontal):
 
-Con el panel de trackers desactivado:
+- Con el panel de trackers activado, es un panel lateral junto a tus mensajes. Consulta [El panel de trackers](#the-tracker-panel).
+- Con el panel de trackers desactivado, los trackers están en la ventana móvil **Trackers**. Consulta [La ventana Trackers](#the-trackers-window).
 
-- En una computadora, los trackers están en la ventana móvil **Trackers**. Consulta [La ventana Trackers](#the-trackers-window).
-- En un teléfono, los trackers son los botones **World State** y **Player & Tracker**, que puedes mover. Toca uno para abrir su panel y **X** para cerrarlo. Cuando World State tiene detalles, su botón muestra un pequeño banner con la ubicación, el día, la hora, el clima y la temperatura. Arrastra los botones a cualquier lugar. Tu chat recuerda dónde los pusiste. Siguen tu **Chat widget style** (Estilo de widgets del chat) de **Configuración → Apariencia → Botones y ventanas del chat**.
+En el diseño clásico en un teléfono, los trackers son en cambio los botones **World State** y **Player & Tracker**, que puedes mover. Toca uno para abrir su panel y **X** para cerrarlo. Cuando World State tiene detalles, su botón muestra un pequeño banner con la ubicación, el día, la hora, el clima y la temperatura. Arrastra los botones a cualquier lugar. Tu chat recuerda dónde los pusiste. Siguen tu **Chat widget style** (Estilo de widgets del chat) de **Configuración → Apariencia → Botones y ventanas del chat**.
 
 Un valor que ningún tracker ha completado todavía muestra **Aún sin configurar**. Haz clic en él para escribir uno tú mismo.
 
@@ -49,7 +48,7 @@ Un valor que ningún tracker ha completado todavía muestra **Aún sin configura
 | Widget | Necesita este agente | Muestra |
 | --- | --- | --- |
 | **World State** | World State | Ubicación, fecha, hora, clima, temperatura y tus campos personalizados del mundo |
-| **Persona Stats** | Persona Stats | Las barras de estado de tu persona y una línea de estado |
+| **Persona Stats** | Persona Stats | Las barras de estado de tu persona y una línea de estado, además de reservas de RPG, un atuendo y campos personalizados cuando están activados |
 | **Present Characters** | Character Tracker | Quién está en la escena, con ánimo, aspecto y campos personalizados |
 | **Inventory** | Persona Stats | Los objetos que llevas, con cantidades |
 | **Inventory Tracker** | Inventory Tracker | Listas separadas para monedas, equipo puesto y objetos que llevas |
@@ -70,7 +69,7 @@ Todos los campos son editables, así que puedes corregir un valor en el que la I
 2. Haz clic en el valor y escribe el nuevo.
 
 - **World State**: **Location**, **Date**, **Time**, **Weather**, **Temperature** y los campos personalizados del mundo.
-- **Persona Stats**: una línea de **Status** y barras con nombre, con un valor actual y un valor máximo. Añade o quita barras.
+- **Persona Stats**: una línea de **Status** y barras con nombre, con un valor actual y un valor máximo. Añade o quita barras. Con los **Persona fields** (Campos de persona) correspondientes activados en el agente, también muestra una línea de **Atuendo**, tus campos personalizados y tus reservas de RPG, como HP y MP, debajo de las barras. Edítalos y bloquéalos igual que las barras; las reservas y los nombres de campos personalizados provienen de la persona y de los ajustes del agente.
 - **Present Characters**: añade o quita personajes. Edita el emoji, el nombre, el **Mood**, el **Look**, el **Outfit**, los **Thinks** (pensamientos privados) y los campos personalizados de cada uno. Puedes subir un avatar para cada uno. El botón **Auto** activa o desactiva "Auto-generate avatars".
 - **Inventory**: añade o quita objetos. Edita los nombres y las cantidades.
 - **Inventory Tracker**: añade o quita entradas en **Currencies**, **Equipped** e **Inventory**. Para mover un objeto a otro grupo, quítalo y añádelo allí.
@@ -129,7 +128,7 @@ El **Panel de trackers** es un panel lateral más grande con los mismos datos. T
 2. Haz clic en el botón **Panel de trackers** (el dado) de su barra de título, o activa el interruptor **Panel de trackers** en la vista **Acceso rápido**. El dado queda resaltado mientras el panel está activado.
 3. Haz clic otra vez para ocultar el panel. En una computadora, los trackers pasan entonces a la ventana Trackers.
 
-En una computadora, el panel se acopla a la izquierda o a la derecha del chat y ocupa el espacio junto a tus mensajes, hasta el ancho que fija **Desktop size**. Su cabecera tiene **Editar trackers** (el lápiz), **Opciones de visualización** (los controles deslizantes) y **Cerrar el panel de trackers** (**X**). Al cerrarlo, el panel se pliega en una pestaña **Panel de trackers** en el mismo borde; haz clic en ella para volver a abrirlo. Cuando la ventana es demasiado estrecha para ambos, por ejemplo con la barra lateral abierta, tus mensajes y el cuadro de mensaje se estrechan un poco. En un iPad en horizontal no hay espacio junto a los mensajes, así que el panel se abre sobre el borde del chat con un ancho que permite leerlo; **X** o su pestaña del borde lo cierran. En una computadora, si el panel queda muy estrecho, se convierte en una columna delgada de fichas: el lugar, la hora y el clima de la escena, un retrato de cada personaje con su estado de ánimo y la actividad de los agentes. Haz clic en una ficha para ampliar el panel sobre el chat a la altura de ese tracker; haz clic fuera o pulsa **Esc** para volver a estrecharlo. **Editar trackers** también lo amplía hasta que hagas clic en **Listo**. En un teléfono o una tableta en vertical, activarlo añade la franja de escena bajo la barra superior. Tócala para abrir el panel y vuelve a tocarla para cerrarlo. Mientras el panel u otra pantalla cubre el chat, los botones móviles del chat se ocultan y vuelven a aparecer en los mismos lugares.
+En una computadora, el panel se acopla a la izquierda o a la derecha del chat y ocupa el espacio junto a tus mensajes, hasta el ancho que fija **Desktop size**. Su cabecera tiene **Editar trackers** (el lápiz), **Opciones de visualización** (los controles deslizantes) y **Cerrar el panel de trackers** (**X**). Al cerrarlo, el panel se pliega en una pestaña **Panel de trackers** en el mismo borde; haz clic en ella para volver a abrirlo. Cuando la ventana es demasiado estrecha para ambos, por ejemplo con la barra lateral abierta, tus mensajes y el cuadro de mensaje se estrechan un poco. En una ventana muy ancha (a partir de unos 2400 píxeles, como un monitor ultraancho), el panel es una columna de altura completa justo al lado de tus mensajes en lugar de estar en el extremo de la pantalla, y tus mensajes se desplazan para hacerle sitio, de modo que ambos quedan juntos en el centro. En un iPad en horizontal no hay espacio junto a los mensajes, así que el panel se abre sobre el borde del chat con un ancho que permite leerlo; **X** o su pestaña del borde lo cierran. En una computadora, si el panel queda muy estrecho, se convierte en una columna delgada de fichas: el lugar, la hora y el clima de la escena, un retrato de cada personaje con su estado de ánimo y la actividad de los agentes. Haz clic en una ficha para ampliar el panel sobre el chat a la altura de ese tracker; haz clic fuera o pulsa **Esc** para volver a estrecharlo. **Editar trackers** también lo amplía hasta que hagas clic en **Listo**. Mientras editas, aparece un tirador en el borde móvil del panel: arrástralo para ensanchar o estrechar el panel y, al soltarlo, se ajusta a **Compacto**, **Estándar** o **Ampliado** (el mismo **Tamaño en escritorio** de Opciones de visualización). Con el foco en el tirador, las teclas de flecha izquierda y derecha cambian entre los tamaños. Fuera del modo de edición, el borde no tiene tirador, así que no se puede cambiar de tamaño por accidente. En un teléfono o una tableta en vertical, todos los chats de Roleplay con trackers los muestran de la misma forma, independientemente de lo que use la computadora: una franja de escena bajo la barra superior con el lugar, la hora, el clima y las caras de quienes están presentes. Tócala para abrir el panel desplegable de trackers y vuelve a tocarla para cerrarlo. El ajuste Panel de trackers y la elección de panel o ventana del chat solo cambian la vista de la computadora. Mientras el panel u otra pantalla cubre el chat, los botones móviles del chat se ocultan y vuelven a aparecer en los mismos lugares.
 
 ### Opciones de visualización
 
@@ -156,7 +155,7 @@ Los agentes actualizan los valores de tus campos personalizados. Nunca borran un
 
 ### Crear un retrato nuevo
 
-La tarjeta grande puede crear un retrato cuando Character Tracker tiene conexión de imágenes. En una compacta, **Destacar tarjeta de personaje** abre la grande; la ventana Trackers siempre las muestra grandes. Pasa el cursor: el ojo usa **Aspecto**, la camisa **Aspecto** y **Atuendo**, y aparece solo si hay atuendo. También puedes subir una imagen abajo a la derecha. Para tarjetas de personaje guarda un retrato por escena sin sustituir el avatar. **Restaurar retrato de la tarjeta**, arriba a la derecha, vuelve al original. El retrato anterior queda hasta que el nuevo esté listo y se conserva si falla. Los sprites de expresión ocultan estos botones hasta desactivar **Usar sprites de expresión en los retratos de los trackers** o no haber un sprite adecuado.
+La tarjeta grande puede crear un retrato cuando Character Tracker tiene conexión de imágenes. En una compacta, **Destacar tarjeta de personaje** abre la grande; la ventana Trackers siempre las muestra grandes. Todos los botones de imagen están en el menú **⋯** de la esquina superior derecha del retrato (pasa el puntero sobre el retrato para verlo; en pantallas táctiles siempre está visible). Elige **Crear un retrato nuevo a partir del aspecto**, o **Crear un retrato nuevo a partir del aspecto y el atuendo** para **Aspecto** y **Atuendo**; esta opción solo aparece si el personaje tiene un atuendo. **Cambiar el arte del tracker** sube una imagen en su lugar. Para tarjetas de personaje guarda un retrato por escena sin sustituir el avatar, y **Restaurar retrato de la tarjeta**, en el mismo menú, vuelve al original. El mismo menú permite acercar o alejar el retrato y restablecer su vista; arrastra la imagen para mover su enfoque. El retrato anterior queda hasta que el nuevo esté listo (el ⋯ gira mientras tanto) y se conserva si falla. Los sprites de expresión ocultan estas opciones hasta desactivar **Usar sprites de expresión en los retratos de los trackers** o no haber un sprite adecuado.
 
 Activa **Reescribir prompts de retratos con IA** en Character Tracker para que el modelo de Illustrator combine **Aspecto**, **Estado de ánimo** y **Atuendo** de la parte superior del cuerpo en un prompt de retrato. Puedes ajustar sus instrucciones en el campo editable.
 
@@ -184,7 +183,7 @@ El **State Editor** muestra todos los trackers del turno actual en una sola vent
 
 - **Opciones de visualización** (los controles deslizantes) en la cabecera del panel de trackers y luego **Editar los datos sin procesar del tracker**.
 - El botón **{ }** de la barra de título de la ventana **Trackers**, o de un tracker que sacaste a su propia ventana.
-- En un teléfono, el botón **{ }** de los paneles **World State** y **Player & Tracker**.
+- En un teléfono, **Opciones de visualización** en el panel desplegable de trackers o, en el diseño clásico, el botón **{ }** de los paneles **World State** y **Player & Tracker**.
 - El enlace **Open in State Editor** debajo de **Tracker Data** en **Agent Suite**.
 
 Se abre en la sección del tracker desde el que llegaste. World State se abre en **Scene**, por ejemplo.

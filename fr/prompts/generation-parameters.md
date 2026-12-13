@@ -1,6 +1,6 @@
 # Paramètres de génération
 
-Les paramètres de génération sont les réglages qui pilotent la façon dont le modèle rédige chaque réponse, comme **Température** (température) et **Tokens de sortie maximum** (nombre maximal de tokens en sortie). Les presets (des modèles de prompt enregistrés) et les comptes fournissent les valeurs par défaut, et la section **Paramètres avancés** (paramètres avancés) de **Réglages du chat** les remplace pour un chat. Les valeurs par défaut conviennent bien au chat courant et au roleplay : ne modifie ces réglages que pour corriger un problème précis.
+Les paramètres de génération sont les réglages qui pilotent la façon dont le modèle rédige chaque réponse, comme **Température** (température) et **Tokens de sortie maximum** (nombre maximal de tokens en sortie). Les presets (des modèles de prompt enregistrés) et les connexions fournissent les valeurs par défaut, et la section **Paramètres avancés** (paramètres avancés) de **Réglages du chat** les remplace pour un chat. Les valeurs par défaut conviennent bien au chat courant et au roleplay : ne modifie ces réglages que pour corriger un problème précis.
 
 ## Où les trouver
 
@@ -33,10 +33,10 @@ Chaque paramètre numérique a un champ de saisie et un interrupteur Send (voir 
 | **Top P** | Le modèle ne puise que parmi les mots les plus probables dont la probabilité cumulée atteint cette valeur. Avec 1, il envisage tout. | 0 à 1 |
 | **Top K** | Limite le modèle aux quelques mots les plus probables à chaque étape. 0 désactive cette limite. Beaucoup de services l'ignorent. | 0 à 500 |
 | **Min P** | Écarte les mots dont la probabilité est inférieure à cette proportion de celle du mot le plus probable. 0 le désactive. Envoyé seulement au modèle intégré et aux points d'accès personnalisés comme llama.cpp ou KoboldCpp. | 0 à 1 |
-| **Frequency** | Pénalise les mots d'autant plus qu'ils sont déjà apparus souvent. Les valeurs positives réduisent les répétitions de mots. | -2 à 2 |
-| **Presence** | Pénalise les mots déjà apparus, ne serait-ce qu'une fois. Les valeurs positives poussent vers de nouveaux sujets. | -2 à 2 |
+| **Pénalité de fréquence** | Pénalise les mots d'autant plus qu'ils sont déjà apparus souvent. Les valeurs positives réduisent les répétitions de mots. | -2 à 2 |
+| **Pénalité de présence** | Pénalise les mots déjà apparus, ne serait-ce qu'une fois. Les valeurs positives poussent vers de nouveaux sujets. | -2 à 2 |
 
-**Frequency** et **Presence** sont les pénalités de répétition.
+**Pénalité de fréquence** et **Pénalité de présence** sont les pénalités de répétition.
 
 **Reasoning Effort** (effort de raisonnement) indique à un modèle capable de réflexion, c'est-à-dire un modèle qui décortique d'abord le problème par étapes cachées, à quel point raisonner avant de répondre. Les choix sont **Off**, **Low**, **Medium**, **High**, **Extra high** et **Maximum**. Si le modèle ne prend pas en charge ton niveau, Marinara le redescend au niveau le plus élevé que le modèle accepte. Une fois un modèle choisi, les boutons portent le nom du niveau que reçoit ce modèle : **Maximum** peut donc s'afficher sous la forme **Max**, **Extra high** ou **High**.
 
@@ -56,7 +56,7 @@ Change un seul réglage à la fois, pour repérer ce qui a aidé. Ce sont des r�
 | Les réponses semblent rigides ou répétitives | Monte un peu **Temperature**, entre 1,1 et 1,3. |
 | Les réponses partent dans tous les sens ou hors sujet | Baisse **Temperature**, entre 0,7 et 0,9. |
 | Les réponses sont coupées | Augmente **Max Output Tokens**. |
-| Un personnage répète les mêmes tournures | Monte un peu **Frequency** ou **Presence**, entre 0,3 et 0,6. |
+| Un personnage répète les mêmes tournures | Monte un peu **Pénalité de fréquence** ou **Pénalité de présence**, entre 0,3 et 0,6. |
 
 Pour voir quels paramètres ont été envoyés pour un message, utilise **Voir le prompt**. Pour une réponse d'un service de complétion de chat (serveurs compatibles OpenAI, OpenAI, OpenRouter et similaires), son en-tête liste chaque réglage de la requête sous sa clé de requête, et **Copier le JSON de la requête** copie le corps complet de la requête tel qu'il a été envoyé. Pour les autres services, il affiche le modèle, la température, le maximum de tokens, l'effort de raisonnement et d'autres détails.
 
@@ -69,9 +69,9 @@ Chaque paramètre numérique, ainsi que **Reasoning Effort** et **Verbosity**, a
 
 Sers-t'en quand un service indique que deux réglages ne peuvent pas être utilisés ensemble (désactive l'un des deux), ou quand une erreur signale qu'un paramètre n'est pas accepté (désactive-le) ou qu'il est obligatoire (active-le).
 
-Tant qu'un interrupteur n'a pas été modifié, un chat suit ceux de son compte et de son preset. Un nombre défini dans les **Paramètres avancés** propres au chat (Température, Tokens de sortie maximum, Top P, Top K, Min P, Fréquence, Présence) est envoyé même si l'interrupteur correspondant du modèle est désactivé, et reste envoyé quand tu passes le chat à un autre modèle. Pour arrêter de l'envoyer, désactive son interrupteur dans le chat. Un compte sans valeurs par défaut enregistrées envoie tous les réglages acceptés par son modèle : **Température**, **Top P**, **Tokens de sortie maximum** et **Effort de raisonnement**, plus **Top K**, **Min P**, **Fréquence** et **Présence** quand ils ne valent pas 0. Activer **Utiliser des valeurs par défaut personnalisées pour cette connexion** sur un modèle sans valeurs par défaut enregistrées initialise chaque réglage tel qu'il est envoyé actuellement : son interrupteur Send activé avec la valeur utilisée, ou désactivé. L'activer ne change donc rien à ce qui est envoyé tant que tu ne modifies pas un réglage.
+Tant qu'un interrupteur n'a pas été modifié, un chat suit ceux de sa connexion et de son preset. Un nombre défini dans les **Paramètres avancés** propres au chat (Température, Tokens de sortie maximum, Top P, Top K, Min P, Pénalité de fréquence, Pénalité de présence) est envoyé même si l'interrupteur correspondant du modèle est désactivé, et reste envoyé quand tu passes le chat à un autre modèle. Pour arrêter de l'envoyer, désactive son interrupteur dans le chat. Un compte sans valeurs par défaut enregistrées envoie tous les réglages acceptés par son modèle : **Température**, **Top P**, **Tokens de sortie maximum** et **Effort de raisonnement**, plus **Top K**, **Min P**, **Fréquence** et **Présence** quand ils ne valent pas 0. Activer **Utiliser des valeurs par défaut personnalisées pour cette connexion** sur un modèle sans valeurs par défaut enregistrées initialise chaque réglage tel qu'il est envoyé actuellement : son interrupteur Send activé avec la valeur utilisée, ou désactivé. L'activer ne change donc rien à ce qui est envoyé tant que tu ne modifies pas un réglage.
 
-La ligne **Utilisé** ("Utilisé : 0,95 · du preset") suit ce qui est vraiment envoyé et indique d'où vient la valeur : du preset, du compte (connexion), de ce chat ou de la valeur par défaut intégrée. Elle apparaît sur tous les appareils, y compris les pages Réglages du chat sur téléphone ou tablette. Par exemple, un point d'accès personnalisé sur ton propre serveur ne reçoit un niveau d'effort de raisonnement que pour quelques familles de modèles : pour les autres modèles, elle indique donc **non envoyé** (**Désactivé** est quand même envoyé, voir [Connecter un modèle local ou auto-hébergé](../connections/local-self-hosted.md#thinking-models)).
+La ligne **Utilisé** ("Utilisé : 0,95 · du preset") suit ce qui est vraiment envoyé et indique d'où vient la valeur : du preset, de la connexion, de ce chat ou de la valeur par défaut intégrée. Elle apparaît sur tous les appareils, y compris les pages Réglages du chat sur téléphone ou tablette. Par exemple, un point d'accès personnalisé sur ton propre serveur ne reçoit un niveau d'effort de raisonnement que pour quelques familles de modèles : pour les autres modèles, elle indique donc **non envoyé** (**Désactivé** est quand même envoyé, voir [Connecter un modèle local ou auto-hébergé](../connections/local-self-hosted.md#thinking-models)).
 
 ## Valeurs par défaut
 
@@ -96,7 +96,7 @@ Une valeur reste affichée dans le champ quand son interrupteur Send est désact
 **Assistant Prefill** (préremplissage de la réponse) est un texte facultatif ajouté au tout début de la réponse de l'IA. Laisse-le vide, sauf si un modèle le prend en charge.
 
 - C'est la dernière chose envoyée, après ton message et toutes les instructions qui le suivent.
-- Si le chat se termine sur une réponse de l'IA et que **Post-Processing Messages** (post-traitement des messages) vaut **Apply**, le préremplissage est ajouté à la fin de cette réponse.
+- Si le chat se termine sur une réponse de l'IA et que **Post-traitement des messages** vaut **Merge same-role messages** (fusionner les messages de même rôle), le préremplissage est ajouté à la fin de cette réponse.
 - Certains modèles refusent un prompt qui se termine sur les propres mots de l'IA, dont **Claude (Subscription)** avec n'importe quel modèle. Pour eux, Marinara ajoute plutôt le préremplissage au début de la dernière réponse de l'IA : la nouvelle réponse ne commence donc pas par lui.
 - Dans un chat qui n'a encore aucune réponse de l'IA, le préremplissage est envoyé à la fin, en tant que message de ta part.
 
@@ -108,8 +108,8 @@ Une valeur reste affichée dans le champ quand son interrupteur Send est désact
 
 **Custom Parameters** (paramètres personnalisés) permet d'ajouter des réglages bruts pour lesquels Marinara n'a pas de champ. Saisis un objet JSON, et Marinara le fusionne dans la requête.
 
-- Enregistrés comme valeurs par défaut du compte, ils partent avec chaque génération de texte qui utilise ce compte : Conversation, Roleplay, Game, Noodle, résumés, agents et packages d'agents installés. Cela comprend les points d'accès personnalisés sur ta propre machine.
-- Les Custom Parameters propres à un chat s'ajoutent pour ce chat et l'emportent sur les clés identiques du compte.
+- Enregistrés comme valeurs par défaut de la connexion, ils partent avec chaque génération de texte qui utilise cette connexion : Conversation, Roleplay, Game, Noodle, résumés, agents et packages d'agents installés. Cela comprend les points d'accès personnalisés sur ta propre machine.
+- Les Custom Parameters propres à un chat s'ajoutent pour ce chat et l'emportent sur les clés identiques de la connexion.
 - Une clé erronée peut faire rejeter la requête par le service. Utilise `true`, `false` et `null` en minuscules. Laisse ce champ vide, sauf si le guide d'un service te demande d'ajouter une clé.
 
 ## Paramètres de requête personnalisés
@@ -120,11 +120,11 @@ Un point d'accès personnalisé, ainsi qu'un serveur sur ton ordinateur ou ton r
 
 ## Séquences d'arrêt
 
-**Séquences d'arrêt** dans **Paramètres avancés** termine la réponse dès que le modèle écrit l'une d'elles. Écris-en une par ligne, et `\n` pour un saut de ligne : `\nUser:` arrête avant une nouvelle ligne qui commence par "User:". Les séquences d'arrêt d'un preset s'appliquent jusqu'à ce qu'un chat ou un compte définisse les siennes. Les agents ne les utilisent pas.
+**Séquences d'arrêt** dans **Paramètres avancés** termine la réponse dès que le modèle écrit l'une d'elles. Écris-en une par ligne, et `\n` pour un saut de ligne : `\nUser:` arrête avant une nouvelle ligne qui commence par "User:". Les séquences d'arrêt d'un preset s'appliquent jusqu'à ce qu'un chat ou une connexion définisse les siennes. Les agents ne les utilisent pas.
 
 ## Service Tier
 
-**Service Tier** (niveau de service) n'apparaît que si le compte du chat utilise OpenRouter ou NanoGPT. Il choisit la façon dont le service achemine ta requête. **Default** n'envoie aucun niveau. **Flex** peut coûter moins cher et être plus lent. **Priority** peut aller plus vite et coûter davantage.
+**Service Tier** (niveau de service) n'apparaît que si la connexion du chat utilise OpenRouter ou NanoGPT. Il choisit la façon dont le service achemine ta requête. **Default** n'envoie aucun niveau. **Flex** peut coûter moins cher et être plus lent. **Priority** peut aller plus vite et coûter davantage.
 
 ## Limite de messages de contexte
 
@@ -153,7 +153,7 @@ Avec des résumés automatiques masquant les messages résumés, garde **Limiter
 
 **Exclure le raisonnement passé** est activé par défaut. Il écarte des nouveaux prompts le raisonnement enregistré lors des tours précédents. Laisse-le activé, sauf raison précise de renvoyer l'ancien raisonnement au modèle.
 
-Le désactiver fait apparaître **Past reasoning blocks** (blocs de raisonnement antérieurs). La valeur par défaut est 1, qui conserve le bloc de raisonnement disponible le plus récent. Une valeur de 0 inclut tous les blocs disponibles. Cela ne supprime pas les pensées enregistrées, et seul le raisonnement que le compte actuel prend en charge peut être renvoyé.
+Le désactiver fait apparaître **Past reasoning blocks** (blocs de raisonnement antérieurs). La valeur par défaut est 1, qui conserve le bloc de raisonnement disponible le plus récent. Une valeur de 0 inclut tous les blocs disponibles. Cela ne supprime pas les pensées enregistrées, et seul le raisonnement que la connexion actuelle prend en charge peut être renvoyé.
 
 ## Image captioning
 
@@ -176,39 +176,39 @@ Dans **Bibliothèque › Connexions**, ouvre **Lecture d'images** dans **Valeurs
 
 **Instructions** et **Requête** ont un bouton de réinitialisation qui remet le texte intégré. Vide **Longueur de réponse** ou **Température** pour réutiliser sa valeur intégrée. Si un modèle local décrit bien une image quand tu le lui demandes directement, mais pas via Marinara, copie le prompt système et la question que tu utilises directement dans **Instructions** et **Requête**. La réflexion intégrée du modèle (`<think>…</think>`) est retirée de la description.
 
-Si ça n'a pas marché : quand la description échoue, parce que le compte utilisé pour les descriptions est défaillant, a été supprimé ou ne renvoie rien, la réponse s'arrête avec l'erreur **Image captioning failed**. Marinara n'envoie pas l'image à la place. Répare ou change le modèle de description, ou désactive **Image captioning**.
+Si ça n'a pas marché : quand la description échoue, parce que la connexion utilisée pour les descriptions est défaillante, a été supprimée ou ne renvoie rien, la réponse s'arrête avec l'erreur **Image captioning failed**. Marinara n'envoie pas l'image à la place. Répare ou change le modèle de description, ou désactive **Image captioning**.
 
 ## Enregistrer comme valeur par défaut de la connexion
 
-Tout en bas de **Paramètres avancés**, **Enregistrer comme valeur par défaut de la connexion** inscrit tes valeurs actuelles sur le compte. Les nouveaux chats qui utilisent ce compte partent ensuite de ces valeurs. Le bouton n'apparaît que pour un compte normal et enregistré. Il est masqué pour le pool aléatoire et pour le modèle intégré.
+Tout en bas de **Paramètres avancés**, **Enregistrer comme valeur par défaut de la connexion** inscrit tes valeurs actuelles sur la connexion. Les nouveaux chats qui utilisent cette connexion partent ensuite de ces valeurs. Le bouton n'apparaît que pour une connexion normale et enregistrée. Il est masqué pour le pool aléatoire et pour le modèle intégré.
 
-**Réinitialiser les valeurs par défaut** efface toutes les modifications propres au chat et rétablit ses réglages hérités. Les interrupteurs Send hérités suivent le compte sélectionné. Un interrupteur Send que tu as modifié toi-même reste un remplacement propre au chat jusqu'à ce que tu le réinitialises.
+**Réinitialiser les valeurs par défaut** efface toutes les modifications propres au chat et rétablit ses réglages hérités. Les interrupteurs Send hérités suivent la connexion sélectionnée. Un interrupteur Send que tu as modifié toi-même reste un remplacement propre au chat jusqu'à ce que tu le réinitialises.
 
 ## Superposition et priorité des valeurs par défaut
 
 Marinara détermine chaque paramètre en suivant cette liste. Les éléments plus bas l'emportent sur ceux du dessus.
 
-1. Les **Parameters** du preset, ou les valeurs par défaut intégrées si aucun preset n'est utilisé. La sortie commence à 4 096 tokens, car les presets ne peuvent pas fixer de limites de sortie. En Roleplay, le preset imposé par un compte l'emporte sur le preset sélectionné dans le chat.
+1. Les **Parameters** du preset, ou les valeurs par défaut intégrées si aucun preset n'est utilisé. La sortie commence à 4 096 tokens, car les presets ne peuvent pas fixer de limites de sortie. En Roleplay, le preset imposé par une connexion l'emporte sur le preset sélectionné dans le chat.
 2. Les **Paramètres de chat par défaut** du modèle.
 3. Les **Paramètres avancés** de ce chat.
-4. Les règles du mode. Un chat de scène actif fixe la sortie à 8 192, le raisonnement à **Maximum** et la verbosité à **High**. Game utilise les paramètres enregistrés du compte et du chat sans imposer l'échantillonnage, le raisonnement ni une taille minimale de sortie.
-5. Les limites de sortie. Game Mode applique la limite de sortie connue du modèle, et le **Nombre maximal de tokens en sortie (plafond)** du compte plafonne les requêtes dans tous les modes. Le contexte disponible peut encore réduire le budget.
+4. Les règles du mode. Un chat de scène actif fixe la sortie à 8 192, le raisonnement à **Maximum** et la verbosité à **High**. Game utilise les paramètres enregistrés de la connexion et du chat sans imposer l'échantillonnage, le raisonnement ni une taille minimale de sortie.
+5. Les limites de sortie. Game Mode applique la limite de sortie connue du modèle, et le **Nombre maximal de tokens en sortie (plafond)** de la connexion plafonne les requêtes dans tous les modes. Le contexte disponible peut encore réduire le budget.
 
 La ligne **Utilisé** à côté d'un paramètre affiche la valeur qui l'emporte et la couche d'où elle vient, par exemple **Utilisé : 16384 · ce chat**, ou **Utilisé : 4096 · plafond de tokens de sortie** quand un plafond du modèle s'applique. Un interrupteur Send désactivé affiche **not sent**. Les services peuvent malgré tout imposer des paramètres ou adapter des valeurs non prises en charge. Custom Parameters et l'ajustement au contexte peuvent modifier la requête finale. Réinitialiser les paramètres du chat ne supprime que le remplacement de ce chat (élément 3). La valeur vient alors des **Paramètres de chat par défaut** du modèle s'ils sont définis, sinon du preset. Les règles du mode et les limites de sortie (éléments 4 et 5) s'appliquent toujours ensuite.
 
 ## Paramètres des agents
 
-Les appels des agents utilisent les **Paramètres de chat par défaut** enregistrés sur le modèle avec lequel ils s'exécutent : le compte propre à l'agent, ou celui du chat si l'agent n'en a pas. Les interrupteurs Send et les limites des modèles s'appliquent comme pour une réponse du chat. Les règles ci-dessous expliquent quand les agents utilisent les **Paramètres avancés** d'un chat.
+Les appels des agents utilisent les **Paramètres de chat par défaut** enregistrés sur le modèle avec lequel ils s'exécutent : la connexion propre à l'agent, ou celle du chat si l'agent n'en a pas. Les interrupteurs Send et les limites des modèles s'appliquent comme pour une réponse du chat. Les règles ci-dessous expliquent quand les agents utilisent les **Paramètres avancés** d'un chat.
 
 En Roleplay, le réglage **Reasoning Effort** d'un chat et son interrupteur Send s'appliquent aussi au **Modèle rédacteur de prompts** d'Illustrator. Les illustrations automatiques, les commandes du narrateur et les illustrations manuelles utilisent ce réglage du chat quand tu le définis. Le modèle de secours utilise son propre effort enregistré s'il en a un.
 
 - **Envoyés aux agents** : Temperature, Top P, Top K, Frequency, Presence, Reasoning Effort, Verbosity, Service Tier, Custom Parameters, les en-têtes personnalisés et les paramètres supplémentaires que tu ajoutes sous **Paramètres** (Paramètres), puis **Avancé** (avancé), puis **Paramètres de requête personnalisés**, comme Top A ou une seed. Un paramètre dont l'interrupteur Send est désactivé n'est pas envoyé.
 - **Non envoyés aux agents** : Max Output Tokens, les séquences d'arrêt, les préremplissages, Thinking Tags et les autres réglages de format du prompt. Chaque agent garde son propre **Max Output Tokens**.
-- **Temperature** : un agent utilise la température du compte, ou 0,7 si aucune n'est enregistrée. Beholder utilise toujours 0, et le rédacteur de prompts d'Illustrator utilise sa propre valeur. Pendant une réponse du chat, les agents qui utilisent le compte du chat prennent la température et les interrupteurs Send résolus par le chat. Les relances utilisent les valeurs enregistrées du compte.
-- **Effort de raisonnement :** un niveau que tu choisis, ou **Désactivé**, s'applique à chaque agent de ce compte dont le modèle l'accepte, une fois son interrupteur Send activé. **Utiliser des valeurs par défaut personnalisées pour cette connexion** initialise cet interrupteur selon ce qui est envoyé actuellement. Un niveau élevé rend les agents plus lents et plus coûteux : choisis donc un niveau inférieur, ou laisse l'interrupteur désactivé, pour les faire moins réfléchir. Sans niveau enregistré, les agents qui répondent en JSON demandent de désactiver la réflexion, et les autres gardent la valeur par défaut du modèle. Gemini 4 Argon et Carbon ne peuvent pas désactiver la réflexion : sur Google AI Studio et Vertex, leurs agents envoient donc **Moyen** à la place, et ceux de Gemini 4 Hydrogen et Neon envoient **Élevé**.
-- **Place pour la réflexion** : quand le compte enregistre un Reasoning Effort, ou quand le modèle est Gemini 4 Argon, Carbon, Hydrogen ou Neon, Marinara ajoute de la place pour la réflexion en plus du **Max Output Tokens** de l'agent, dans la limite du plafond de sortie du compte, de la limite du modèle et du contexte libre. Un point d'accès personnalisé en bénéficie même quand il n'envoie pas le niveau.
+- **Temperature** : un agent utilise la température de la connexion, ou 0,7 si aucune n'est enregistrée. Beholder utilise toujours 0, et le rédacteur de prompts d'Illustrator utilise sa propre valeur. Pendant une réponse du chat, les agents qui utilisent la connexion du chat prennent la température et les interrupteurs Send résolus par le chat. Les relances utilisent les valeurs enregistrées de la connexion.
+- **Effort de raisonnement :** un niveau que tu choisis, ou **Désactivé**, s'applique à chaque agent de cette connexion dont le modèle l'accepte, une fois son interrupteur Send activé. **Utiliser des valeurs par défaut personnalisées pour cette connexion** initialise cet interrupteur selon ce qui est envoyé actuellement. Un niveau élevé rend les agents plus lents et plus coûteux : choisis donc un niveau inférieur, ou laisse l'interrupteur désactivé, pour les faire moins réfléchir. Sans niveau enregistré, les agents qui répondent en JSON demandent de désactiver la réflexion, et les autres gardent la valeur par défaut du modèle. Gemini 4 Argon et Carbon ne peuvent pas désactiver la réflexion : sur Google AI Studio et Vertex, leurs agents envoient donc **Moyen** à la place, et ceux de Gemini 4 Hydrogen et Neon envoient **Élevé**.
+- **Place pour la réflexion** : quand la connexion enregistre un Reasoning Effort, ou quand le modèle est Gemini 4 Argon, Carbon, Hydrogen ou Neon, Marinara ajoute de la place pour la réflexion en plus du **Max Output Tokens** de l'agent, dans la limite du plafond de sortie de la connexion, de la limite du modèle et du contexte libre. Un point d'accès personnalisé en bénéficie même quand il n'envoie pas le niveau.
 
-Les packages d'agents installés suivent les mêmes valeurs du compte. Une valeur que le compte enregistre et envoie remplace celle que demande le package, et tout ce qui n'est pas défini garde le réglage propre au package. Un **Reasoning Effort** ou un **Max Output Tokens** désactivé sur le compte n'est pas envoyé, même si le package le demande. Temperature et Verbosity démarrent désactivés : la valeur propre au package est donc conservée.
+Les packages d'agents installés suivent les mêmes valeurs de la connexion. Une valeur que la connexion enregistre et envoie remplace celle que demande le package, et tout ce qui n'est pas défini garde le réglage propre au package. Un **Reasoning Effort** ou un **Max Output Tokens** désactivé sur la connexion n'est pas envoyé, même si le package le demande. Temperature et Verbosity démarrent désactivés : la valeur propre au package est donc conservée.
 
 ## Certains modèles ignorent certains paramètres
 
@@ -220,7 +220,7 @@ Clique sur **Afficher les paramètres non pris en charge** pour voir quand même
 
 La liste dépend du modèle qui répondra au chat :
 
-- Un chat avec son propre modèle utilise ce modèle, y compris un modèle choisi dans la liste du compte pour ce chat uniquement.
+- Un chat avec son propre modèle utilise ce modèle, y compris un modèle choisi dans la liste de la connexion pour ce chat uniquement.
 - Un chat sans modèle propre répond avec ton modèle Main : il affiche donc les réglages de Main, et Paramètres avancés le précise (« Ce chat n’a pas de modèle propre, il utilise donc ton modèle Main… »).
 - Un chat réglé sur **Shuffle** affiche tous les réglages, car chaque réponse peut provenir d’un modèle différent. Chaque modèle ignore les réglages qu’il n’utilise pas.
   Avec un modèle à routage automatique, qui change de modèle répondant à chaque fois, les paramètres peuvent réagir différemment d'un tour à l'autre. Épingle un seul modèle pour garder un comportement stable.

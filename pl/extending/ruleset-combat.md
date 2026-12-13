@@ -10,6 +10,7 @@ Sekcje na tej stronie:
 - [Walka: starcie rozstrzygane przez twoje własne zasady](#combat-a-fight-your-own-rules-resolve)
   - [Wszystkie klucze](#every-key)
   - [Rzuty obronne przeciw stanom, obrażeniom lub magii](#saves-against-conditions-damage-or-magic)
+  - [Cztery stopnie powodzenia](#four-degrees-of-success)
   - [Walka rzucana pulami: dice-pool](#a-fight-thrown-in-pools-dice-pool)
   - [Walka rzucana kośćmi symbolicznymi: symbol-pool](#a-fight-thrown-in-symbol-dice-symbol-pool)
   - [Minimalne kości obrażeń](#minimum-damage-dice)
@@ -141,7 +142,7 @@ To cały blok Ember Roads, według którego walczy gra używająca Ember Roads. 
 - `health`: wymagane. To, co zabiera walka. Albo `{ "pool": "grit" }`, bieżąca pula pomniejszana liczbowo, której bufor tymczasowy, jeśli istnieje, pochłania obrażenia jako pierwszy; albo `{ "track": "harm" }`, tor ran, który jest ZAZNACZANY. Tor ran wymaga obok `damageKinds`. Można też podać `{ "track": "wounds" }`, wskazując zwykły tor (bez `levels` ani `boxes`), który WYPEŁNIA SIĘ od `min` do `max` (Capability API 1.383): obrażenia dodają punkty, leczenie je odejmuje, a tor przy `max` oznacza wyeliminowanie z walki, tak jak pula przy zerze. Tak działa Wounds z Genesys, z Wound Threshold jako `max`; system, w którym pada się dopiero PO przekroczeniu progu, ustawia `max` o jeden wyżej od niego. Zwykły tor zdrowia zaczyna od `default` (nie `startFrom`), nie może zaczynać przy `max` i nie przyjmuje `damageKinds`. `max` obliczane przez arkusz jest indywidualne dla każdej postaci, tak jak maksimum puli. Żaden tor nie przyznaje punktów tymczasowych.
 - `defense`: wymagane, odwołanie do wartości. Pole wypełniane przez gracza albo obliczana przez ciebie wartość pochodna.
 - `initiative`: wymagane. Kości rzucane raz na początku i opcjonalne odwołanie do modyfikatora. Remis wygrywa wyższy modyfikator, następnie kolejność tworzenia uczestników walki. `"each": "round"` ponownie rzuca inicjatywą wszystkich na początku każdej nowej rundy, z modyfikatorem w jego ówczesnej wartości (więc modyfikator odczytujący tor ran spowalnia po zranieniu), a runda zaczyna się od tego, kto jest pierwszy w nowej kolejności. Capability API 1.47. Walka `dice-pool` może zamiast tego rzucać inicjatywą jako pulą: `pool` (odwołanie do wartości) to liczba kości, a ich sukcesy plus `plus` dają wartość, bez `dice` ani `modifier` obok. `resource`, które wymaga `pool`, zachowuje tę wartość i pozwala atakom ją przesuwać (zobacz niżej "Inicjatywa przesuwana atakami"). Capability API 1.48.
-- `attackRoll`: wymagane przy `attack-vs-defense` i odrzucane przy `dice-pool`, który rzuca własnymi pulami rozstrzygania. Kości, informacja, czy system rzuca dwa razy i zachowuje jeden wynik (`advantage`), działanie skrajnych ścian pojedynczej kości (`naturals.max`: `critical`, `hit` lub `none`; `naturals.min`: `miss` lub `none`) oraz wpływ trafienia krytycznego na obrażenia (`critical`: `double-dice` ponownie rzuca kośćmi obrażeń, `max-dice` dodaje raz ich najwyższe wyniki, `none` oznacza zwykłe trafienie). Szczególne wyniki naturalne wymagają jednej kości, dokładnie jak przy testach. Rzuty obronne w walce używają tych samych kości. `criticalFrom` poszerza zakres trafienia krytycznego: to wartość odczytywana z karty atakującego, będąca najniższym naturalnym wynikiem liczonym jako trafienie krytyczne, np. `{ "field": "critical_from" }` dla Championa z 5e, którego karta podaje 19. Jest ograniczana do najwyższej ścianki kości, wartość poniżej 2 oznacza brak zakresu (tylko najwyższa ścianka, jak u postaci, której pole pozostawiono na 0) i wymaga pojedynczej kości z `naturals.max` ustawionym na `critical`. Capability API 1.81.
+- `attackRoll`: wymagane przy `attack-vs-defense` i odrzucane przy `dice-pool`, który rzuca własnymi pulami rozstrzygania. Kości, informacja, czy system rzuca dwa razy i zachowuje jeden wynik (`advantage`), działanie skrajnych ścian pojedynczej kości (`naturals.max`: `critical`, `hit` lub `none`; `naturals.min`: `miss` lub `none`) oraz wpływ trafienia krytycznego na obrażenia (`critical`: `double-dice` ponownie rzuca kośćmi obrażeń, `max-dice` dodaje raz ich najwyższe wyniki, `double-total` zadaje dwa razy tyle, ile wypadło dla ciosu, `none` oznacza zwykłe trafienie; zobacz [Cztery stopnie powodzenia](#four-degrees-of-success)). Szczególne wyniki naturalne wymagają jednej kości, dokładnie jak przy testach. Rzuty obronne w walce używają tych samych kości. `criticalFrom` poszerza zakres trafienia krytycznego: to wartość odczytywana z karty atakującego, będąca najniższym naturalnym wynikiem liczonym jako trafienie krytyczne, np. `{ "field": "critical_from" }` dla Championa z 5e, którego karta podaje 19. Jest ograniczana do najwyższej ścianki kości, wartość poniżej 2 oznacza brak zakresu (tylko najwyższa ścianka, jak u postaci, której pole pozostawiono na 0) i wymaga pojedynczej kości z `naturals.max` ustawionym na `critical`. Capability API 1.81. `outcomes: "resolution"` sprawia, że ataki i rzuty obronne odczytują twoje przedziały wyników (zobacz [Cztery stopnie powodzenia](#four-degrees-of-success)).
 - `economy`: wymagane. `budgets` określa dostępne elementy tury: identyfikator, etykietę, `per` (`turn` uzupełnia na początku własnej tury posiadacza, `round` na początku nowej rundy) i `count`. PIERWSZY zadeklarowany budżet jest główny i zużywa go akcja standardowa. `movement` to opcjonalne odwołanie do wartości: odległość ruchu w jednej turze, we własnej jednostce odległości. Odczytuje ją walka na planszy (zob. Pozycje).
 - `attacks`: opcjonalne. Listy karty, których wiersze są bronią. `name` to kolumna tekstowa nadająca wierszowi nazwę, `damage.dice` to kolumna kości, a każde z `toHit.ability`, `toHit.proficiency`, `toHit.bonus`, `damage.ability`, `damage.bonus` i `damage.type` wskazuje kolumnę tej samej listy. Kolumna `ability` to `enum` zawierające identyfikator jednej z twoich cech; inna wartość niczego nie dodaje. Kolumna `proficiency` to `boolean`; gdy jest włączona, dodaje premię z biegłości. Wiersz bez czytelnych kości nie jest atakiem, więc lina na tej samej liście pozostaje liną. `toHit.skill` wskazuje kolumnę `enum` zawierającą identyfikator jednej z twoich umiejętności: wiersz dodaje to, co dodaje test tej umiejętności, z własnym `ability` wiersza zamiast atrybutu umiejętności, jeśli go wskazuje, dokładnie tak jak podmienia go `with=` testu (Capability API 1.47). `abilityChoices` przypisuje wartości z kolumny atrybutu wiersza dwa lub więcej identyfikatorów twoich atrybutów (Capability API 1.793): wiersz, który ją odczytuje, wykonuje atak z tym atrybutem, który dodaje najwięcej do trafienia, i zadaje obrażenia z tym samym atrybutem. Służy to właściwości Finesse z SRD 5.1, zapisanej jako `{ "finesse": ["str", "dex"] }`, z `finesse` wśród wartości kolumny. Wartość jest odrzucana, jeśli sama jest atrybutem, wskazuje atrybut, którego nie ma w twoim arkuszu postaci, albo nie jest dostępna w kolumnie atrybutu. `toHit.sheetBonus` (Capability API 1.800) dodaje do trafienia liczbę z arkusza postaci: `value` to dowolne odwołanie do wartości, a `when: { "column": ..., "equals": ... }` ogranicza tę premię do wierszy, których kolumna zawiera tę wartość. Styl walki Archery z SRD 5.1, "+2 premii do rzutów ataku wykonywanych bronią dystansową", odczytuje `listSum` kolumny zdolności w wierszach, których `reach` wynosi 0, więc rzucony sztylet nie otrzymuje tej premii. `strikes` to opcjonalne odwołanie do wartości określające, ile uderzeń kupuje JEDNO zużycie budżetu listy: wybranie wiersza bez uderzeń w zapasie zużywa budżet i daje pozostałe uderzenia, a dopóki zapas istnieje, każdy wiersz deklarujący `strikes` nie kosztuje budżetu. Dzięki temu menu samo pozwala zmienić broń, cel i przejść między nimi. `strikesCappedBy` wskazuje kolumnę logiczną ograniczającą JEJ WŁASNY wiersz do jednego uderzenia, niezależnie od liczby kupowanej przez listę, dla broni strzelającej raz na turę bez względu na liczbę ataków właściciela: powstała dla właściwości Loading z SRD 5.1. Na liście kupującej i tak jedno uderzenie jest bez znaczenia i jest odrzucana. Zapas uderzeń należy do WALCZĄCEGO, nie do jednej listy: postać z dwiema listami broni deklarującymi `strikes` korzysta z tego samego zapasu niezależnie od użytego wiersza. Jest on zerowany na końcu tury, w której go kupiono. Lista bez deklaracji kupuje jedno uderzenie za zużycie budżetu, jak każda walka przed wprowadzeniem tej funkcji.
 
@@ -312,6 +313,67 @@ Modyfikator z `to: "saves"` może zawierać `against`. Wymaga co najmniej jedneg
 ```
 
 Brave używa `conditions: ["frightened"]`. Magic Resistance używa `magic: true` bez `saves`, na poziomie wywiedzionym z karty stworzenia lub na poziomie toru. `applies` akcji liczy się, nawet jeśli rzut obronny zapobiega stanowi; jej obrażenia obejmują każdą klauzulę `plus`. Nazwy obrażeń są dopasowywane bez względu na wielkość liter. Magia oznacza cechę `"magical"` z 1.101: `mechanics.qualities` katalogu (nawet bez obrażeń), `damage.qualities` akcji stworzenia albo tagi przedmiotu będącego bronią. Zaklęcie musi mieć tę cechę; sama jego nazwa lub katalog nie czyni go magicznym. Rzut obronny kończący stan, łącznie z `saveWhenDamaged` i `saveEnds.at: "damaged"`, jest rzutem tylko przeciw temu stanowi. Rzuty obronne koncentracji i przeciw śmierci nie są przeciw niczemu. Poza walką żądania rzutów obronnych od Mistrza Gry nie zawierają uporządkowanego źródła ani stanu; `against` nigdy do nich nie pasuje. Karta, szczegóły przedmiotu, szczegóły bitwy i podsumowanie karty dla Mistrza Gry pokazują te ograniczenia. Wymaga schemaVersion 2 i capabilityApi 1.134 lub nowszego.
+
+### Cztery stopnie powodzenia
+
+Niektóre systemy odczytują atak lub rzut obronny jako jeden z czterech wyników: krytyczny sukces, sukces, porażkę lub krytyczną porażkę. Ustaw `attackRoll.outcomes` na `"resolution"`, a walka odczyta przedziały zadeklarowane w `resolution.outcomes` zamiast zwykłego trafienia lub pudła. Samo zadeklarowanie przedziałów nie wystarcza: bez tego przełącznika walka rzuca i porównuje jak wcześniej. Wymaga Capability API 1.855.
+
+Przełącznik ma pięć wymagań; zestaw zasad zostaje odrzucony, jeśli ich nie spełnia:
+
+- `resolution.kind` to `"dice-sum"`, bo tylko suma rzutu ma margines względem obrony lub trudności.
+- `resolution.outcomes` jest zadeklarowane i odczytywane przez `by: "margin"`, czyli o ile rzut przekracza obronę lub trudność.
+- `attackRoll.dice` to jedna kość.
+- `attackRoll.naturals` ma wartość `none` zarówno dla `max`, jak i `min`. Zamiast tego pozwól, aby naturalny wynik przesuwał przedziały przez `resolution.outcomes.naturals: "shift"`.
+- Nie ma `criticalFrom`.
+
+Każdy przedział jest odczytywany według flag, a nie nazwy:
+
+| Przedział | Atak oznacza | Obrażenia przy podstawowym rzucie obronnym |
+| --- | --- | --- |
+| Krytyczny i sukces | trafienie krytyczne | brak obrażeń |
+| Sukces | trafienie | połowa, zaokrąglona w dół |
+| Porażka | pudło | całość |
+| Krytyczny i porażka | pudło | podwójne |
+
+Walka z rzutem obronnym używa tej samej kości co atak (`attackRoll.dice`), więc te same przedziały odczytują też rzuty obronne. Wynik rzutu obronnego wynika z jego przedziału, więc każda reguła sprawdzająca, czy rzut się powiódł, widzi odpowiedź przedziału. Legendary Resistance zamienia porażkę w zwykły sukces, więc podstawowy rzut obronny oznacza połowę obrażeń. Evasion oznacza brak obrażeń przy dowolnym sukcesie i połowę przy dowolnej porażce. `failedBy` rzutu obronnego nadal odczytuje liczbowy margines, a nie przedział, więc naturalne 20, które podnosi porażkę do przedziału sukcesu, nie zmienia tego, ile zabrakło w rzucie. Modyfikatory obrażeń wynikające ze stanów są stosowane po podstawowym podziale, tak jak po `half`.
+
+`onSuccess: "basic"` to nowa wartość rzutu obronnego. Występuje obok `none`, `half` i `negates` w `save` akcji lub wpisu oraz obok `none` i `half` we własnym rzucie obronnym klauzuli `plus`. Zostaje odrzucona, jeśli `attackRoll.outcomes` nie ma wartości `"resolution"`.
+
+`critical: "double-total"` zadaje dwa razy tyle, ile wypadło dla ciosu, łącznie z kośćmi i stałą częścią, dla pierwszej wartości i każdej klauzuli `plus`. Podwaja przeskalowaną sumę, podczas gdy `double-dice` rzuca ponownie tylko kośćmi i pozostawia stałą część bez zmian. Własne modyfikatory obrażeń atakującego też się podwajają, dodatnie i ujemne, ale redukcje obrażeń celu nie. Klauzula występująca tylko przy trafieniu krytycznym nie jest podwajana ponownie. Działa z przełącznikiem lub bez niego.
+
+Zdarzenie ataku wskazuje przedział ostatecznego wyniku, a dziennik walki wypisuje ten przedział zamiast "hit", "miss" lub "critical". Gdy efekt zmienia wynik po rzucie, na przykład Adamantine zamienia trafienie krytyczne w zwykłe, zdarzenie wskazuje przedział zestawu zasad dla nowego wyniku lub nie wskazuje żadnego, jeśli żaden nie pasuje. `outcome` zdarzenia nadal ma wartość `hit`, `miss` lub `critical`.
+
+Zdarzenie rzutu obronnego wskazuje przedział wyrzuconego wyniku. Gdy Legendary Resistance zamienia nieudany rzut obronny w sukces, zdarzenie zachowuje wyrzucony przedział, a w dzienniku pojawia się po nim wiersz Legendary Resistance.
+
+Tak wyglądają stopnie powodzenia zasad 2e Remaster, gdzie naturalne 20 lub naturalne 1 przesuwa wynik o jeden przedział:
+
+```json
+"resolution": {
+  "kind": "dice-sum",
+  "dice": { "count": 1, "sides": 20 },
+  "outcomes": {
+    "by": "margin",
+    "naturals": "shift",
+    "tiers": [
+      { "id": "critical_success", "label": "Critical success", "atLeast": 10, "success": true, "critical": true },
+      { "id": "success", "label": "Success", "atLeast": 0, "success": true },
+      { "id": "failure", "label": "Failure", "atLeast": -9 },
+      { "id": "critical_failure", "label": "Critical failure", "critical": true }
+    ]
+  }
+},
+"combat": {
+  "kind": "attack-vs-defense",
+  "attackRoll": {
+    "dice": { "count": 1, "sides": 20 },
+    "naturals": { "max": "none", "min": "none" },
+    "critical": "double-total",
+    "outcomes": "resolution"
+  }
+}
+```
+
+Rzut obronny zapisany jako `{ "save": "reflex", "difficulty": 20, "onSuccess": "basic" }` oznacza wtedy brak obrażeń przy krytycznym sukcesie, połowę przy sukcesie, całość przy porażce i podwójne obrażenia przy krytycznej porażce. Efekty nakładane na cel przez przedział, takie jak stan o jednej wartości przy porażce i wyższej przy krytycznej porażce, nie są jeszcze odczytywane, bo stany nie mają wartości, którą można zwiększyć.
 
 ### Walka rzucana pulami: `dice-pool`
 

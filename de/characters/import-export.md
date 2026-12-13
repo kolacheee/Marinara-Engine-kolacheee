@@ -7,10 +7,10 @@ Eine Charakterkarte ist eine Datei mit genau einem Charakter darin: Name, Beschr
 Bevor du anfängst: Du brauchst eine Charakterkarten-Datei auf deinem Gerät. Willst du stattdessen online nach Karten suchen, siehe [Card Browser](bot-browser.md).
 
 1. Öffne **Bibliothek**, dann **Charaktere**.
-2. Klick oben auf **Importieren**. Die Dateiauswahl deines Geräts öffnet sich, und oben auf der Seite, über deinen Karten, erscheint die Leiste **Charakter importieren**.
-3. Wähle deine Dateien. Du kannst mehrere Dateien auswählen, auch gemischte Typen. Um zuerst die Importoptionen unten zu ändern, brich die Dateiauswahl ab, stell die Optionen in der Leiste ein und klick dann auf **Durchsuchen…**. Sie gelten für jede Datei dieses Durchgangs. Du kannst Dateien auch auf der Leiste ablegen. Um stattdessen von einer Chub- oder JannyAI-Seite zu importieren, füge ihren Link unter **Link** ein und klick auf **Öffnen**: Die Karte öffnet sich unter [Online suchen](bot-browser.md#open-a-card-from-a-link), wo **Importieren** sie herunterlädt.
+2. Klick oben auf **Importieren**. Die Leiste **Charakter importieren** öffnet sich oben auf der Seite, über deinen Karten, mit den Importoptionen.
+3. Stell bei Bedarf die Importoptionen in der Leiste ein, klick dann auf **Durchsuchen…** und wähle deine Dateien. Du kannst mehrere Dateien auswählen, auch gemischte Typen. Die Optionen gelten für jede Datei dieses Durchgangs. Du kannst Dateien auch auf der Leiste ablegen. Um stattdessen von einer Chub- oder JannyAI-Seite zu importieren, füge ihren Link unter **Link** ein und klick auf **Öffnen**: Die Karte öffnet sich unter [Online suchen](bot-browser.md#open-a-card-from-a-link), wo **Importieren** sie herunterlädt.
 4. Warte die Ergebnisliste in der Leiste ab. Jede Datei zeigt einen grünen Haken oder eine rote Markierung mit einer Fehlermeldung. Der Text lautet `Imported "Name"`, `Imported "Name" with its embedded lorebook` oder `Imported "Name" without creating the embedded lorebook`.
-5. Du findest den neuen Charakter unter **Charaktere**. Klick auf **Schließen** oder **×**, um die Leiste auszublenden.
+5. Unter der Zeile jedes importierten Charakters stehen **Öffnen** (sein Editor) und **Chat starten**. Wurde eine einzelne Karte importiert, erscheint außerdem eine Meldung mit **Öffnen**. Oder such den neuen Charakter unter **Charaktere**. Klick auf **Schließen** oder **×**, um die Leiste auszublenden.
 
 Marinara nimmt vier Dateitypen an:
 
@@ -71,14 +71,14 @@ Wenn der Autor einer Karte eine neuere Version veröffentlicht, kannst du deine 
 ### Über die Importleiste
 
 1. Importiere die neuere Kartendatei wie gewohnt (Schritte oben).
-2. Passt sie zu einem vorhandenen Charakter, hält der Import bei **Bereits in deiner Bibliothek** an. Marinara erkennt Karten, die von derselben Seite im Card Browser heruntergeladen wurden oder denselben Namen und Ersteller haben. Unter jeder Auswahl steht der Grund.
+2. Passt sie zu einem vorhandenen Charakter, hält der Import bei **Bereits in deiner Bibliothek** an, und das Fenster scrollt dorthin nach oben. Marinara erkennt Karten, die von derselben Seite im Card Browser heruntergeladen wurden oder denselben Namen und Ersteller haben. Unter jeder Auswahl steht der Grund.
 3. Wähl für jede Karte eine Möglichkeit:
    - **„Name“ aktualisieren**: diesen Charakter direkt aktualisieren. Das ist nur bei einer Karte von derselben Card-Browser-Seite der Standard.
    - **Anderen Charakter aktualisieren…**: einen beliebigen Charakter aus einer Liste wählen. Nutze das für eine Karte, die auf einem anderen Weg kam, etwa von einer Website über SillyTavern nach Marinara, sodass Name oder Ersteller nicht mehr übereinstimmen.
    - **Als neuen Charakter hinzufügen**: beide behalten. Das ist der Standard, wenn nur Name und Ersteller übereinstimmen, etwa bei einer selbst exportierten Karte. So wird nichts ohne deine Entscheidung überschrieben.
    - **Diese Karte überspringen**: die Karte auslassen.
 4. Wähle, ob du **Bild der neuen Karte verwenden** möchtest und was mit den **Notizen des Erstellers** geschieht (siehe unten).
-5. Klick auf **Weiter**. Hat die Karte ein eingebautes Lorebook, fragt der nächste Schritt wie gewohnt danach. Das verknüpfte Lorebook eines aktualisierten Charakters bekommt die neuen Einträge, statt ein zweites Mal kopiert zu werden.
+5. Klick auf die Schaltfläche unter den Auswahlmöglichkeiten. Bei einer Karte benennt sie die Aktion (**„Name“ aktualisieren**, **Als neuen Charakter hinzufügen** oder **Diese Karte überspringen**); bei mehreren heißt sie **Weiter**. **Abbrechen** lässt die Karten aus, und das Ergebnis zeigt, wie viele übersprungen wurden. Hat die Karte ein eingebautes Lorebook, fragt der nächste Schritt wie gewohnt danach. Das verknüpfte Lorebook eines aktualisierten Charakters bekommt die neuen Einträge, statt ein zweites Mal kopiert zu werden.
 6. Das Ergebnis lautet `Updated "Name". Its old card is in Version history.`
 
 ### Über den Charakter-Editor
@@ -95,7 +95,7 @@ Die Notizen des Erstellers sind der kurze Text unter jeder Karte in **Charaktere
 
 | Auswahl | Was passiert |
 | --- | --- |
-| **Zusammenführen: meine behalten, Änderungen des Autors ergänzen** (Standard) | Dein Text und CSS bleiben erhalten. Vom Autor hinzugefügte Zeilen werden vor deinem ersten Style-Block eingefügt. Vom Autor entfernte Zeilen fallen weg, sofern du sie nicht geändert hast. Hast du die Notizen nie bearbeitet, werden sie einfach durch die der neuen Karte ersetzt. |
+| **Meine und fremde Notizen zusammenführen** (Standard) | Dein Text und CSS bleiben erhalten. Vom Autor hinzugefügte Zeilen werden vor deinem ersten Style-Block eingefügt. Vom Autor entfernte Zeilen fallen weg, sofern du sie nicht geändert hast. Hast du die Notizen nie bearbeitet, werden sie einfach durch die der neuen Karte ersetzt. |
 | **Anmerkungen der Karte verwenden** | Deine Notizen werden durch die der Karte ersetzt. |
 | **Meine behalten** | Deine Notizen bleiben genau so, wie sie sind. |
 
@@ -115,7 +115,9 @@ Bei Karten, die vor dieser Funktion importiert wurden, sind die ursprünglichen 
 | --- | --- | --- |
 | **Marinara Native** | Eine `.marinara.json`-Datei mit Marinara-Metadaten, Sprites, Galeriebildern und angehängten Lorebooks. | Einen Charakter mit allen Details zwischen Marinara-Installationen umziehen. |
 | **Compatible JSON** | Eine einfache Kartendatei, die andere Apps lesen können. Marinara-eigene Extras wie Sprites und Galeriebilder fehlen darin. | Andere Apps, die JSON-Karten lesen. |
-| **Compatible PNG Card** | Ein Kartenbild mit den Daten im Bild. Es enthält deine Sprites, aber keine Galeriebilder. | Apps und Seiten, die eine PNG-Karte erwarten, etwa SillyTavern, Chub und Risu. |
+| **Compatible PNG Card** | Ein Kartenbild mit den Daten im Bild. Sprites und Galeriebilder bleiben außen vor, außer du hakst **Include sprites** an (siehe unten). | Apps und Seiten, die eine PNG-Karte erwarten, etwa SillyTavern, Chub und Risu. |
+
+Hat der Charakter Sprites, zeigt das Fenster unter den Formaten ein Kontrollkästchen **Include sprites** mit deren zusätzlicher Dateigröße (zum Beispiel „etwa 7,5 MB mehr“). Es ist anfangs nicht angehakt: Andere Apps ignorieren Marinara-Sprites, und sie können eine PNG-Karte um ein Vielfaches vergrößern. Hak es an, wenn die PNG-Datei an einen anderen Marinara-Nutzer geht, der die Sprites dann beim Import erhält. **Marinara Native** behält sie immer.
 
 **Compatible PNG Card** verwendet den Avatar so, wie du ihn im Editor zugeschnitten hast. Der Bildausschnitt ist dadurch in anderen Apps derselbe. Ohne Zuschnitt wird das ganze Bild verwendet.
 

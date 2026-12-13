@@ -35,7 +35,7 @@ Klick auf **Weiter**, um zur nächsten Karte zu kommen. Auf dem Handy oder Table
 | 4 | **Drei Arten zu chatten** | Die Tabs **Conversation**, **Roleplay** und **Game** und wofür die einzelnen Modi gedacht sind. |
 | 5 | **Connections: Set This Up First** | Öffnet die Connections-Seite. Füg eine Verbindung hinzu, bevor du chattest. |
 | 6 | **Einstellungen und SillyTavern-Importe** | Öffnet **Einstellungen** im Tab **Allgemein** und erklärt, dass SillyTavern-Importe unter **Daten → SillyTavern-Import** zu finden sind. |
-| 7 | **Tabs und Suche** | Die Tabs in der oberen Leiste und die Suchschaltfläche (<kbd>Ctrl</kbd>+<kbd>K</kbd>). |
+| 7 | **Tabs und Suche** | Die Tabs in der oberen Leiste und die Schaltfläche **+** für die Suche (<kbd>Ctrl</kbd>+<kbd>K</kbd>). Auf einem Handy oder hochkant gehaltenen Tablet sollst du zum Suchen auf den Titel in der Mitte der oberen Leiste tippen. Auf einem quer gehaltenen Tablet sollst du auf **+** tippen. |
 | 8 | **Die Dokumentation – und schon kann es losgehen!** | Die Schaltfläche **Dokumentation**, die Sprachauswahl für die Anleitungen und **Erklär mir die KI-Grundlagen**. |
 
 Auf dem Handy oder Tablet fügt die Tour eine Karte **Praktische Gesten** hinzu (insgesamt neun Schritte). Zum Schluss erklärt sie, wo du die Wischgesten ausschaltest: **Einstellungen → Kürzel → Touch-Gesten** (auf einem Handy oder Tablet ohne Tastatur stehen die **Touch-Gesten** am Ende von **Einstellungen → Allgemein**).

@@ -12,9 +12,9 @@ Il te faut d'abord une source d'embeddings, puis l'interrupteur **Vectors** (vec
 
 ### Étape 1 : choisir une source d'embeddings
 
-Avant de commencer : il te faut soit un compte dont le service propose des embeddings, soit le modèle intégré. Tous les services ne proposent pas d'embeddings. Si le tien n'en propose pas, l'éditeur t'invite à choisir un compte dédié aux embeddings.
+Avant de commencer : il te faut soit une connexion dont le service propose des embeddings, soit le modèle intégré. Tous les services ne proposent pas d'embeddings. Si le tien n'en propose pas, l'éditeur t'invite à choisir une connexion dédiée aux embeddings.
 
-Option 1 : un compte doté d'un modèle d'embedding.
+Option 1 : une connexion dotée d'un modèle d'embedding.
 
 1. Ouvre **Connexions** et clique sur le modèle pour ouvrir **Modifier le modèle**.
 2. Clique sur **Plus** et repère **Recherche sémantique (embeddings)**.
@@ -22,11 +22,11 @@ Option 1 : un compte doté d'un modèle d'embedding.
 4. Enregistre le modèle.
 5. Clique sur **Test embedding** (tester l'embedding) pour vérifier. Marinara enregistre d'abord, calcule l'embedding d'un court texte d'exemple et affiche la taille du vecteur, par exemple "1536 dimensions", ou l'erreur renvoyée par le service.
 
-Pour envoyer les requêtes d'embedding avec la clé et l'adresse d'un autre compte, choisis ce compte sous **Embedding provider** (fournisseur d'embeddings). La valeur par défaut est **Same as this provider** (comme ce fournisseur). Si le compte choisi a son propre modèle d'embedding, Marinara l'utilise. Sinon, il utilise le nom de modèle saisi ici.
+Pour envoyer les requêtes d'embedding avec la clé et l'adresse d'une autre connexion, choisis cette connexion sous **Embedding provider** (fournisseur d'embeddings). La valeur par défaut est **Same as this provider** (comme ce fournisseur). Si la connexion choisie a son propre modèle d'embedding, Marinara l'utilise. Sinon, il utilise le nom de modèle saisi ici.
 
 Option 2 : le modèle intégré. Il tourne sur ton ordinateur, sans clé API (un code secret, un peu comme un mot de passe), et s'appelle **Built-in model** (modèle intégré) dans le sélecteur. Il apparaît une fois téléchargé, et il est masqué sur les builds Lite. Voir [Configuration de Sidecar](../connections/local-model.md).
 
-Pour faire d'une source la valeur par défaut de tous les comptes qui n'en définissent aucune, ouvre **Connections** et choisis-la dans la tâche **Embeddings**. Le réglage propre à un compte garde la priorité. L'entrée par défaut, **Marinara's own search** (recherche propre à Marinara), conserve le modèle intégré comme solution de repli.
+Pour faire d'une source la valeur par défaut de toutes les connexions qui n'en définissent aucune, ouvre **Connections** et choisis-la dans la tâche **Embeddings**. Le réglage propre à une connexion garde la priorité. L'entrée par défaut, **Marinara's own search** (recherche propre à Marinara), conserve le modèle intégré comme solution de repli.
 
 ### Étape 2 : activer Vectors
 
@@ -39,11 +39,11 @@ Tant que **Vectors** est désactivé, le panneau indique "Semantic search is dis
 
 ### Étape 3 : vectoriser les entrées
 
-1. Dans le panneau **Semantic search (embeddings)**, choisis une source dans le menu déroulant. La première option est **No semantic search** (pas de recherche sémantique). **Built-in model** vient ensuite, quand il est disponible, puis tes comptes éligibles.
+1. Dans le panneau **Semantic search (embeddings)**, choisis une source dans le menu déroulant. La première option est **No semantic search** (pas de recherche sémantique). **Built-in model** vient ensuite, quand il est disponible, puis tes connexions éligibles.
 2. Clique sur **Vectorize N missing**, par exemple "Vectorize 5 missing".
 3. Attends. Une pastille affiche la progression, par exemple "8/12 entries vectorized", et passe au vert quand toutes les entrées sont traitées.
 
-Si ça n'a pas marché : quand aucun compte n'a de modèle d'embedding, le panneau indique "No connections with an embedding model configured. Set an Embedding Model on a connection first." Termine l'étape 1 et réessaie.
+Si ça n'a pas marché : quand aucune connexion n'a de modèle d'embedding, le panneau indique "No connections with an embedding model configured. Set an Embedding Model on a connection first." Termine l'étape 1 et réessaie.
 
 ## Le panneau Semantic search (embeddings)
 
@@ -72,7 +72,7 @@ Une valeur basse de **Score Threshold**, comme 0,2, laisse passer plus d'entrée
 
 Les vecteurs enregistrés appartiennent au modèle qui les a produits. Après un changement de modèle, utilise **Re-vectorize N entries** ou **Re-vectorize all** pour que toutes les entrées s'appuient sur le même modèle. Un traitement limité aux entrées manquantes qui renvoie une taille de vecteur différente est refusé avec ce message : "Embedding dimensions changed. Use Re-vectorize all entries instead of only missing entries before switching embedding models."
 
-Un échec, lui, est silencieux. Au moment du chat, Marinara calcule l'embedding de tes messages avec le modèle d'embedding du compte actif, ou avec le modèle de son réglage **Embedding provider**. Si le compte ne définit ni l'un ni l'autre, Marinara utilise la source de la tâche **Embeddings**, ou le modèle intégré. Si la taille de vecteur de ce modèle diffère de celle des vecteurs de tes entrées, Marinara écarte ces entrées de la correspondance sémantique et n'affiche aucune erreur. Vectorise avec la source que tu utilises pendant le chat, et revectorise après chaque changement de modèle.
+Un échec, lui, est silencieux. Au moment du chat, Marinara calcule l'embedding de tes messages avec le modèle d'embedding de la connexion active, ou avec le modèle de son réglage **Embedding provider**. Si la connexion ne définit ni l'un ni l'autre, Marinara utilise la source de la tâche **Embeddings**, ou le modèle intégré. Si la taille de vecteur de ce modèle diffère de celle des vecteurs de tes entrées, Marinara écarte ces entrées de la correspondance sémantique et n'affiche aucune erreur. Vectorise avec la source que tu utilises pendant le chat, et revectorise après chaque changement de modèle.
 
 ## La recherche sémantique et le Knowledge Router
 

@@ -1,17 +1,17 @@
 # Selfies
 
-Un selfie est une image qu'un personnage génère de lui-même et envoie dans un chat Conversation, comme une photo partagée dans une application de messagerie. Ce guide couvre l'activation des selfies, le choix de leur apparence, la demande manuelle d'un selfie et les messages vidéo.
+Un selfie est une image qu'un personnage génère de lui-même et envoie dans un chat Conversation, comme une photo partagée dans une application de messagerie. Tu peux aussi en demander un à la main, d'un personnage ou de ton persona. Ce guide couvre l'activation des selfies, le choix de leur apparence, la demande manuelle d'un selfie et les messages vidéo.
 
 Les selfies viennent du package facultatif **Illustrator** et utilisent la génération d'images. Chaque selfie est une requête d'image au service que tu choisis, donc ils restent désactivés jusqu'à ce que tu les actives. Ils sont différents des images de scène en mode Roleplay et en Game Mode.
 
 ## Activer les selfies
 
-**Avant de commencer :** installe **Illustrator** depuis **Library → Agents** (Bibliothèque → Agents), et ajoute un compte d'image, c'est-à-dire un compte pour un service qui fait des images (voir [Fournisseurs de génération d'images et configuration](../media/image-providers.md)).
+**Avant de commencer :** installe **Illustrator** depuis **Bibliothèque → Agents**, et ajoute une connexion d'image, c'est-à-dire une clé ou une adresse enregistrée pour un service qui fait des images (voir [Fournisseurs de génération d'images et configuration](../media/image-providers.md)).
 
 1. Ouvre un chat Conversation, puis ouvre **Réglages du chat**.
 2. Trouve la section **Agents** et ouvre **Réglages d'Illustrator**.
 3. Active **Selfies générés**. Les réglages de selfie apparaissent en dessous.
-4. Dans **Selfie model**, choisis ton compte d'image.
+4. Dans **Selfie model**, choisis ta connexion d'image.
 
 Activer **Selfies générés** active aussi l'interrupteur principal **Commands** du chat.
 
@@ -23,36 +23,63 @@ Si ça n'a pas marché : **Réglages d'Illustrator** s'affiche seulement quand I
 
 Tous ces réglages sont dans **Réglages d'Illustrator** et s'appliquent seulement au chat actuel.
 
-- **Selfie model** : le compte d'image qui dessine l'image. La valeur par défaut est **None (selfies disabled)**.
+- **Selfie model** : la connexion d'image qui dessine l'image. La valeur par défaut est **None (selfies disabled)**.
 - **Modèle rédacteur de prompts** : le modèle de texte qui écrit la description de l'image. La valeur par défaut est **Agent default**.
 - **Style d'image** : un ensemble enregistré de mots de style artistique, comme "anime". La valeur par défaut est le style par défaut des Style Profiles dans Advanced settings. Voir [Profils de style d'image](../media/style-profiles.md).
 - **Images par génération** : combien de variantes faire pour chaque illustration ou selfie.
 - **Resolution** : la taille de l'image. Il s'affiche seulement après que tu as défini **Selfie model**. La valeur par défaut est 896x1152.
-- **Envoyer l'avatar en référence** : envoie l'avatar ou le sprite du personnage comme image de référence. Désactivé par défaut. Il fonctionne seulement si le service d'image accepte des images de référence.
-- **Joindre l'apparence de la fiche** : ajoute au prompt le texte **Appearance** de la fiche de chaque personnage nommé. Désactivé par défaut.
+- **Envoyer l'avatar en référence** : envoie l'avatar ou le sprite de la personne présente dans le selfie comme image de référence, y compris ceux de ton persona. Désactivé par défaut. Il fonctionne seulement si le service d'image accepte des images de référence.
+- **Joindre l'apparence de la fiche** : ajoute au prompt le texte **Apparence** de chaque personnage ou persona présent dans le selfie. Désactivé par défaut.
 
 Options de **Resolution** : 512x512, 512x768, 768x768, 768x1024, 896x1152 et 1024x1024. 896x1152 est un grand portrait qui convient à la plupart des selfies.
 
 **Envoyer l'avatar en référence** et **Joindre l'apparence de la fiche** proposent chacun **Off**, **Images only**, **Videos only** et **Images and videos**.
 
-Si la fiche ou le persona utilise des **Tags d'image** (l'onglet **Tags d'image** de **Apparence** dans l'éditeur, avec **Utiliser pour les prompts d'image** coché), Marinara les envoie à la place de la prose de **Apparence**. Une alternative d'apparence active dans le chat utilise ses propres tags ou sa propre prose. Utilise cette option quand **Apparence** est écrit pour l'histoire, pas pour les images. Quand **Joindre l'apparence de la fiche** est activé et qu'un seul personnage figure dans le selfie, ses **Tags négatifs** sont ajoutés au prompt négatif. Un selfie de groupe les omet.
+Si la fiche ou le persona utilise des **Tags d'image** (l'onglet **Tags d'image** de **Apparence** dans l'éditeur, avec **Utiliser pour les prompts d'image** coché), Marinara les envoie à la place de la prose de **Apparence**. Une alternative d'apparence active dans le chat utilise ses propres tags ou sa propre prose. Utilise cette option quand **Apparence** est écrit pour l'histoire, pas pour les images. Quand **Joindre l'apparence de la fiche** est activé et qu'un seul personnage ou persona figure dans le selfie, ses **Tags négatifs** sont ajoutés au prompt négatif. Un selfie de groupe les omet.
 
-Un selfie qu’un personnage envoie dans une réponse inclut aussi les **Images de référence** des entrées de lorebook actives pour cette réponse, si le service d’images accepte les références. Aucun réglage n’est nécessaire pour les activer. Stability AI, Arli AI, SD Web UI et Draw Things n’en reçoivent pas, car ils prendraient l’image de l’entrée comme point de départ du selfie. Le bouton **Selfie** de la Gallery n’en envoie pas non plus.
+Un selfie qu’un personnage envoie dans une réponse inclut aussi les **Images de référence** des entrées de lorebook actives pour cette réponse, si le service d’images accepte les références. Aucun réglage n’est nécessaire pour les activer. Stability AI, Arli AI, SD Web UI et Draw Things n’en reçoivent pas, car ils prendraient l’image de l’entrée comme point de départ du selfie. Un selfie que tu demandes à la main n'en envoie pas.
 
 ## Demander un selfie à la main
 
+Saisis `/selfie` dans la zone de message, ou clique sur **Selfie** dans la **Galerie** du chat. Chaque selfie utilise **Selfie model** et coûte une requête d'image.
+
+1. Saisis `/selfie`, puis qui y figure, puis ce que l'image doit montrer :
+   - `/selfie at the beach` : le premier personnage du chat, à la plage.
+   - `/selfie Emma at the beach` : le personnage Emma. Un prénom suffit quand un seul personnage le porte. Sinon, saisis le nom complet.
+   - `/selfie me in the rain` : ton persona. `myself` et le nom de ton persona fonctionnent aussi.
+   - `/selfie Emma with="James, me" at the beach` : un selfie de groupe. Emma le prend, et James et toi y figurez. `with=` vient après le nom et accepte jusqu'à 6 personnes, désignées comme un nom : un nom complet, un prénom porté par un seul personnage, ou `me`.
+2. Clique sur **Envoyer**, ou appuie sur <kbd>Enter</kbd> si **Envoyer avec Entrée** est activé pour ton mode de chat.
+3. Si **Expose media prompts before sending** est activé (dans **Paramètres → Médias → Valeurs de génération par défaut**), relis ou modifie le prompt et clique sur **Générer**. Annuler n'envoie aucune requête.
+
+Le selfie arrive comme un nouveau message de la personne qui y figure, et il est enregistré dans la galerie. Ton propre selfie est publié comme ton message et ne demande pas de réponse. Envoie un message quand tu veux que les personnages répondent. Les réponses suivantes voient une courte note sur ce que montre l'image, comme pour un selfie envoyé par un personnage.
+
+Le modèle qui écrit le prompt de l'image ajoute aussi une phrase simple sur ce qu'elle montre. Clique sur l'image pour la lire au-dessus du prompt. Les réponses suivantes lisent cette phrase à la place du prompt. Si **Description des images** est activé, elles lisent plutôt la description du modèle de description d'image. Si le modèle omet la phrase, l'image n'en a pas et les réponses suivantes lisent le début du prompt.
+
+Le modèle qui écrit la description de l'image lit les derniers messages du chat, autant qu'Illustrator en lit pour une image (son **Budget de l'agent**). Ce que tu saisis après le nom vient en dernier, et oriente donc l'image. Demande un selfie de groupe, comme `/selfie me group selfie with everyone`, pour y inclure tous les personnages. Le tien t'inclut aussi.
+
+La ligne **Selfie** du menu plus ouvre un formulaire pour la même chose. Sous **Who's in it** (qui y figure), choisis autant de personnages que tu veux et **Me** (moi). Le premier que tu choisis envoie le selfie, et les autres y figurent. Le formulaire montre la ligne qu'il exécute, comme `/selfie "Emma" with="James, me"`. Un personnage dont le nom contient une virgule ou un guillemet peut envoyer le selfie s'il est choisi en premier, mais ne peut pas faire partie des autres, car la liste `with="..."` ne pourrait pas l'écrire ; le formulaire le signale. Nommer à nouveau l'expéditeur dans `with=` n'ajoute personne.
+
+Un selfie de groupe est publié par la personne qui l'a pris. Le modèle qui écrit l'image reçoit la liste des autres personnes présentes, et chacune est dessinée à partir de sa propre apparence et de sa propre image de référence, selon les réglages **Envoyer l'avatar en référence** et **Joindre l'apparence de la fiche**. Leurs **Tags négatifs** sont exclus. Les réponses suivantes voient une note comme `[Emma sent a selfie with James and Fel: …]`.
+
+Un nom ne correspond jamais à une partie de mot. Dans `/selfie a cozy morning`, le texte entier décrit l'image. Pour être sûr qu'un nom soit lu comme un nom, mets-le entre guillemets : `/selfie "Emma Frost" waving`.
+
+Pour utiliser plutôt la galerie :
+
 1. Ouvre **Réglages du chat** et déploie la section **Galerie**.
 2. Clique sur **Selfie**. Avec plus d'un personnage, choisis celui qui le prend dans la liste à côté du bouton.
-3. Si **Expose media prompts before sending** est activé (dans **Paramètres → Médias → Valeurs de génération par défaut**), relis ou modifie le prompt et clique sur **Generate**. Annuler n'envoie aucune requête.
-4. Attends pendant que le bouton affiche **Generating...**.
+3. Attends pendant que le bouton affiche **Generating...**.
 
-Tu vois "Selfie generated." et l'image apparaît dans le chat. Une requête manuelle utilise **Selfie model** et coûte une requête d'image.
+Tu vois "Selfie generated." et l'image apparaît dans le chat.
+
+Si ça n'a pas marché : si l'image a été créée mais ne peut pas être publiée, elle reste dans la galerie et tu vois "The selfie was saved to the Gallery." `/selfie me` nécessite un persona sélectionné pour le chat.
 
 ## Comment les personnages envoient des selfies
 
 Un personnage décide seul quand envoyer un selfie. Tu n'as rien à taper. Marinara génère l'image et la publie, et les réponses suivantes voient une courte note de ce qu'elle montrait.
 
-Si ça n'a pas marché : quand tu vois le texte littéral `[selfie...]` dans un message, vérifie que le chat est en mode Conversation, que **Commands** et **Selfies** sont activés, que **Selfies générés** est activé et que **Selfie model** est défini. Si la génération démarre mais échoue, lis l'erreur à propos du compte d'image.
+Dans un chat de groupe avec **Échanges entre personnages** activé (**Réglages du chat → Messagerie autonome**), un personnage peut aussi prendre un selfie avec d'autres personnages du chat. Ils sont nommés dans la balise, et l'image les montre tous. Si **Échanges entre personnages** est désactivé, ou si un nom ne correspond à aucun personnage de ce chat, le selfie ne montre que le personnage qui l'a envoyé. Il en va de même quand un personnage demande lui-même un "selfie de groupe avec tout le monde" ; cette formulation désigne toujours le chat entier quand c'est toi qui la demandes à la main.
+
+Si ça n'a pas marché : quand tu vois le texte littéral `[selfie...]` dans un message, vérifie que le chat est en mode Conversation, que **Commandes** et **Selfies** sont activés, que **Selfies générés** est activé et que **Selfie model** est défini. Si la génération démarre mais échoue, lis l'erreur concernant la connexion d'image.
 
 ## Refaire un selfie
 
@@ -61,7 +88,7 @@ Si ça n'a pas marché : quand tu vois le texte littéral `[selfie...]` dans un 
 3. Modifie les prompts si tu le veux, y compris les **Character prompts**. Choisis un **Image model**, ou garde **Chat's image provider**.
 4. Clique sur **Generate image**.
 
-La nouvelle image remplace l'ancienne dans le message. L'ancienne reste dans la Gallery. Chaque essai est une requête d'image. Les images faites avant l'existence de cette option utilisent le compte de selfie du chat, et leurs prompts négatifs et de personnage n'ont pas été enregistrés.
+La nouvelle image remplace l'ancienne dans le message. L'ancienne reste dans la Gallery. Si tu laisses le prompt inchangé, la nouvelle image conserve la phrase sur ce qu'elle montre. Après une modification du prompt ou des **Prompts de personnage**, ou l'utilisation de **Retoucher par inpainting**, elle n'en a plus. Chaque essai est une requête d'image. Les images faites avant l'existence de cette option utilisent la connexion de selfie du chat, et leurs prompts négatifs et de personnage n'ont pas été enregistrés.
 
 ## Messages vidéo
 
@@ -77,7 +104,7 @@ Ouvre **Réglages du chat → Agents → Réglages d'Illustrator**, **Messages v
 
 - **Vidéos générées** : laisse les personnages envoyer des messages vidéo d'eux-mêmes. Désactivé par défaut dans les nouveaux chats, parce qu'un clip vidéo est une requête vidéo. Il s'affiche aussi comme **Videos** dans la liste **Commands**.
 - **Video Run Interval** : affiché une fois **Vidéos générées** activé. Combien de messages doivent passer entre deux clips. **0** l'arrête.
-- **Video model** : le compte vidéo. **Default video provider** utilise ton compte par défaut.
+- **Video model** : la connexion vidéo. **Default video provider** utilise ta connexion par défaut.
 - **First frame** : l'image de départ du clip (voir ci-dessous).
 
 `/video` et le bouton **Video** de la Gallery fonctionnent dans les deux cas et ignorent l'intervalle. Balayer une réponse qui a envoyé un clip laisse le nouveau swipe envoyer le sien. Dans un chat de groupe, chaque personnage peut envoyer un clip par réponse, jusqu'à **Videos per reply** (3 par défaut) sous **Paramètres → Médias → Génération de vidéos**.
@@ -102,6 +129,12 @@ Les personnages demandent un selfie avec un tag dans leur réponse. Tu ne le tap
 ```
 
 `[selfie: "standing beside the river"]` et `[selfie: standing beside the river]` fonctionnent aussi, quelle que soit la casse. Marinara retire le tag et publie l'image.
+
+Avec **Échanges entre personnages** activé, une balise peut nommer les autres personnes présentes, avec `context` avant ou après :
+
+```text
+[selfie: with="Starfire, Raven" context="the three of us on the rooftop"]
+```
 
 ## Guides associés
 

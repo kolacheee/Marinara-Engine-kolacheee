@@ -306,7 +306,7 @@ Wszystko to chroni regresja, łącznie z ekstraktorami. Dwa przypadki celowo poz
 
 Czasowniki działają tylko dla zainstalowanego, gotowego pakietu z `chat-write`. Uprawnienie to obejmuje też zapis przez API trwałości pakietu: wiadomości, metadane czatu, zdarzenia roleplay i migawki przestrzenne. `chat-read` ogranicza odczyty czatu, wiadomości, stanu gry i migawek przestrzennych. Te same kontrole działają w transakcjach i blokadach czatu; zapis nie daje automatycznie odczytu. Własne wywołania trwałości Engine pozostają zaufane.
 
-Widok szczegółów **Agent Organizer** (organizowanie agentów) po instalacji pokazuje uprawnienia zadeklarowane przez zainstalowaną wersję. Jeśli wersja katalogowa żąda innych, pokazuje je osobno. Instalacja i aktualizacja kodu nadal wymagają istniejącej zgody związanej z dokładną wersją i sumą kontrolną; polecenia modelu nie proszą o osobną zgodę w każdej turze.
+Widok szczegółów strony Agenci po instalacji pokazuje uprawnienia zadeklarowane przez zainstalowaną wersję. Jeśli wersja katalogowa żąda innych, pokazuje je osobno. Instalacja i aktualizacja kodu nadal wymagają istniejącej zgody związanej z dokładną wersją i sumą kontrolną; polecenia modelu nie proszą o osobną zgodę w każdej turze.
 
 To kontrole API, nie piaskownica JavaScript. Uprawnienia sieci, przechowywania i UI są deklaracjami dostępu. Kod pakietu w przeglądarce i serwerze pozostaje zaufany i ma dostęp do środowiska hosta; instaluj tylko zaufane pakiety. Sprawdzana jest gotowość, nie możliwość udostępnienia zasobów: aktualizacja pozostawiająca `restart-required` zatrzymuje rozwiązywanie czasowników do restartu Engine.
 
@@ -424,7 +424,7 @@ W podstawie zostaje menedżer pakietów, klient katalogu, ogólne kontrakty poto
 
 Oficjalny katalog to wersjonowany dokument JSON o sprawdzanym schemacie, pobierany przez HTTPS. Każdy wpis wydania zawiera niezmienne adresy URL artefaktów, skróty SHA-256, rozmiary w bajtach, informacje o zgodności z silnikiem, uprawnienia oraz to, czy dane środowisko uruchomieniowe wymaga restartu. Wpis zestawu zasad może też zawierać `locales`, czyli zestawienie jego pakietów językowych według języka (Capability API 1.811), każdego z własnym adresem URL, skrótem SHA-256 i rozmiarem w bajtach oraz przetłumaczoną nazwą i opisem na karcie w sklepie. Engine pobiera tylko pakiet w swoim bieżącym języku po zainstalowaniu zestawu zasad i ponownie po zmianie języka (`POST /api/capability-packages/rulesets/language`, wysyłane przez stronę przy jej otwarciu i przy każdej zmianie), zachowując go wraz z zainstalowaną wersją i usuwając pozostałe; zobacz [Pisanie zestawów zasad Game Mode](../extending/writing-rulesets.md).
 
-Aktualizacje wymagają zgody użytkownika: poza jednorazowymi migracjami, które zachowują dawne wbudowane elementy zaktualizowanej instalacji (zobacz [Migracja zgodności](#compatibility-migration)), start serwera nigdy nie pobiera ani nie instaluje pakietu. `GET /api/capability-packages/updates/pending` wymienia każdy zainstalowany oficjalny pakiet, którego wersja w katalogu jest nowsza i zgodna z działającym silnikiem i z API możliwości, z pominięciem wersji, którą użytkownik już odrzucił. Klient pokazuje je w jednym oknie **Agent updates available** (dostępne aktualizacje agentów). Okno instaluje każdą wybraną aktualizację zwykłym potokiem instalacyjnym, z przypięciem do oferowanej wersji i skrótu SHA-256 artefaktu. Aktualizacje pozostawione bez zaznaczenia są odrzucane tak samo jak po wybraniu **Not now** (nie teraz). **Not now** zapisuje odrzucone wersje w `DATA_DIR/capability-packages/update-decisions-v1.json` (`POST /api/capability-packages/updates/decline`), więc ta wersja nie jest proponowana ponownie, a nowsza już tak. Przycisk **Update** (aktualizacja) w obu przypadkach pozostaje dostępny w **Agent Organizer (organizowanie agentów)**. Awarie są izolowane osobno dla każdego pakietu. Gdy katalog jest niedostępny albo weryfikacja się nie powiedzie, dotychczasowe pliki i stan rejestru nadal działają, a niepowodzenie gotowości środowiska serwerowego korzysta ze ścieżki wycofania do poprzedniej wersji.
+Aktualizacje wymagają zgody użytkownika: poza jednorazowymi migracjami, które zachowują dawne wbudowane elementy zaktualizowanej instalacji (zobacz [Migracja zgodności](#compatibility-migration)), start serwera nigdy nie pobiera ani nie instaluje pakietu. `GET /api/capability-packages/updates/pending` wymienia każdy zainstalowany oficjalny pakiet, którego wersja w katalogu jest nowsza i zgodna z działającym silnikiem i z API możliwości, z pominięciem wersji, którą użytkownik już odrzucił. Klient pokazuje je w jednym oknie **Agent updates available** (dostępne aktualizacje agentów). Okno instaluje każdą wybraną aktualizację zwykłym potokiem instalacyjnym, z przypięciem do oferowanej wersji i skrótu SHA-256 artefaktu. Aktualizacje pozostawione bez zaznaczenia są odrzucane tak samo jak po wybraniu **Not now** (nie teraz). **Not now** zapisuje odrzucone wersje w `DATA_DIR/capability-packages/update-decisions-v1.json` (`POST /api/capability-packages/updates/decline`), więc ta wersja nie jest proponowana ponownie, a nowsza już tak. Przycisk **Update** (aktualizacja) w obu przypadkach pozostaje dostępny na stronie **Agenci**. Awarie są izolowane osobno dla każdego pakietu. Gdy katalog jest niedostępny albo weryfikacja się nie powiedzie, dotychczasowe pliki i stan rejestru nadal działają, a niepowodzenie gotowości środowiska serwerowego korzysta ze ścieżki wycofania do poprzedniej wersji.
 
 Informacje o wydaniu są publikowane jako `notes.json` obok opisywanego przez nie pliku `catalog.json`, nigdy wewnątrz wpisu katalogu ani manifestu: starszy Engine pomija wpis katalogu z kluczem, którego nie zna. Każda oczekująca aktualizacja zawiera w `releaseNotes` informacje o każdej wersji od wersji po zainstalowanej aż do oferowanej, od najnowszej, a `releaseHighlight` ma wartość true, gdy którakolwiek z nich jest oznaczona jako zmiana zauważalna dla użytkownika. Informacje są zwykłym tekstem i nigdy nie są renderowane jako Markdown ani HTML.
 
@@ -486,7 +486,7 @@ Każde odinstalowanie wymaga potwierdzenia. Objęte nim czaty wracają do zwykł
 
 ## Interfejs katalogu
 
-Panel **Agents** (Agenci) zawiera przycisk `Agent Organizer`, odpowiadający przyciskowi `Download` w panelach Characters i Personas, który otwiera Card Browser. Przycisk agentów otwiera pełnoekranową, responsywną bibliotekę z wyszukiwaniem, rodzajami pakietów, informacją o zgodności, stanem instalacji i aktualizacji, uprawnieniami, kosztem miejsca na dysku, dokumentacją oraz przyciskami odinstalowania.
+Panel **Agents** (Agenci) zawiera przycisk `Browse agents`, odpowiadający przyciskowi `Download` w panelach Characters i Personas, który otwiera Card Browser. Przycisk agentów otwiera pełnoekranową, responsywną bibliotekę z wyszukiwaniem, rodzajami pakietów, informacją o zgodności, stanem instalacji i aktualizacji, uprawnieniami, kosztem miejsca na dysku, dokumentacją oraz przyciskami odinstalowania.
 
 Na komputerze obok stron katalogu widać pasek boczny z wyszukiwaniem, filtrem trybu i sekcjami. Na telefonie wyszukiwanie, filtr trybu i kafelki sekcji znajdują się nad stroną; strona agenta zastępuje listę, z jawną nawigacją wstecz i akcjami wygodnymi pod palec. Stany pusty, offline, niezgodny, uszkodzone pobieranie, przerwana instalacja, aktualizacja, wycofanie i wymagany restart są obsłużone pełnoprawnie.
 
@@ -1254,6 +1254,25 @@ for (const book of books) {
   const entries = book.entries.filter((entry) => !off.has((entry as { folderId?: string | null }).folderId ?? ""));
 }
 ```
+
+### Capability API 1.853: dodawanie i zmienianie elementów garderoby
+
+Pakiety mogą dodać strój lub formę do karty postaci albo persony i zmienić jeden element. Obie operacje wymagają `character-write`,
+czekają na swoją kolej wraz z zapisami tej karty z edytora i nie tworzą wersji karty. Starsze wersje Engine nie mają tych metod,
+więc sprawdź ich obecność. Nie ma usuwania: czaty przechowują identyfikatory elementów.
+
+- `wardrobe.addItem(ownerId, { name, kind, summary?, description?, tags?, triggerTags?, default? })` dodaje element na
+  końcu i zwraca go tak jak `list`, z nowym identyfikatorem. `kind` to `"outfit"` albo `"form"`.
+- `wardrobe.updateItem(ownerId, itemId, changes)` zmienia podane pola i zwraca element. `null` czyści
+  `summary`, `description`, `tags` lub `triggerTags`. Identyfikator nigdy się nie zmienia, a `itemId` musi być identyfikatorem, nie nazwą.
+- `summary` jest też nowością w `list`: to jednowierszowy opis, który Character Tracker i Persona Stats widzą przy wyborze
+  strojów, pusty, gdy go nie ma (czytają wtedy początek `description`). Jest ucinany do 120 znaków.
+- `default: true` (tylko stroje) ustawia element jako domyślny strój zamiast dotychczasowego; `false` odbiera mu
+  ten status. Wpisy `triggerTags`, których nie ma w `tags`, są odrzucane, tak jak przy `setTags`.
+- Nie można zapisywać obrazów ani folderów sprite'ów. Pola elementu niewidoczne dla pakietów pozostają zapisane bez zmian, tak samo jak
+  elementy, których wywołanie nie dotyka.
+- Obie metody zgłaszają wyjątek przy nieznanym właścicielu lub elemencie, nieznanym lub błędnym polu, braku nazwy lub rodzaju (`addItem`), formie
+  oznaczonej jako domyślna albo pełnej garderobie. Nic wtedy nie jest zapisywane.
 
 ### Capability API 1.846: otwieranie przewodników pakietu ze strony agenta
 

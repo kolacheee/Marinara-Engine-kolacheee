@@ -6,11 +6,11 @@ Agenten sind kleine KI-Helfer, die rund um die Hauptantwort in deinem Chat mitla
 
 Agenten werden pro Chat eingeschaltet, nicht pro Charakter. Zwei Chats mit demselben Charakter können unterschiedliche Agenten nutzen.
 
-Eine frische Installation bringt keine optionalen Agenten mit. Du installierst sie über **Library → Agents** (Bibliothek → Agenten), den Store für offizielle Pakete zur Installation per Klick. Im klassischen Layout heißt er **Agent Organizer** (Agentenverwaltung). Quellcode und Katalog sind öffentlich unter [Pasta-Devs/Marinara-Agents](https://github.com/Pasta-Devs/Marinara-Agents) einsehbar. Installier über diese Seite, damit Marinara Kompatibilität, Berechtigungen und Datei-Hashes prüfen kann. Was jeder Agent macht, steht in der [Referenz der herunterladbaren Agenten](built-in-agents.md). Wie du eigene baust, zeigt [Eigene Agenten erstellen](custom-agents.md).
+Eine frische Installation bringt keine optionalen Agenten mit. Du installierst sie über **Library → Agents** (Bibliothek → Agenten), den Store für offizielle Pakete zur Installation per Klick. In den Chat-Einstellungen und im klassischen Layout öffnet ihn die Schaltfläche **Agenten durchsuchen** unter dem Titel **Agenten**. Quellcode und Katalog sind öffentlich unter [Pasta-Devs/Marinara-Agents](https://github.com/Pasta-Devs/Marinara-Agents) einsehbar. Installier über diese Seite, damit Marinara Kompatibilität, Berechtigungen und Datei-Hashes prüfen kann. Was jeder Agent macht, steht in der [Referenz der herunterladbaren Agenten](built-in-agents.md). Wie du eigene baust, zeigt [Eigene Agenten erstellen](custom-agents.md).
 
 ## Einen Agenten zu einem Chat hinzufügen
 
-Bevor du loslegst: Installier zuerst den Agenten. Öffne **Library → Agents**, such den Agenten unter **Available** (verfügbar) und klick auf **Get** (Herunterladen). Siehe [Agenten installieren und aktualisieren](#install-and-update-agents).
+Bevor du loslegst: Installier zuerst den Agenten. Öffne **Library → Agents**, such den Agenten im Tab **Alle** und klick auf **Get** (Herunterladen). Siehe [Agenten installieren und aktualisieren](#install-and-update-agents).
 
 1. Öffne den Chat.
 2. Öffne **Chat-Einstellungen** und such den Abschnitt **Agents**.
@@ -87,10 +87,11 @@ Erscheint die Warnung, entferne Agenten, die du nicht brauchst, oder verschiebe 
 
 Öffne **Library → Agents**. Das funktioniert am Rechner wie am Handy.
 
-- **Installed** (Installiert) listet alles, was du hast, **Available** (verfügbar) alles, was du herunterladen kannst, und **Updates** installierte Agenten mit einer neueren Version.
+- **Installed** (Installiert) listet alles, was du hast, **Alle** jeden Agenten im Katalog, ob installiert oder nicht, und **Updates** installierte Agenten mit einer neueren Version.
 - **All sections** (Alle Abschnitte) grenzt die Liste auf einen Bereich wie **Apps**, **Chat games** (Chat-Spiele), **Writing help** (Schreibhilfe) oder **Trackers** (Tracker) ein, **All modes** (Alle Modi) auf einen Chat-Modus. **Search agents** (Agenten durchsuchen), das Sortiermenü und **List** (Liste) / **Gallery** (Galerie) funktionieren in jeder Liste.
 - **Starter kits** (Einsteigerpakete) installiert einen fertigen Satz Agenten auf einmal. **New agent** (Neuer Agent) beginnt einen [eigenen Agenten](custom-agents.md).
 - Wähl einen Agenten aus, um Beschreibung, Download-Größe, Berechtigungen, Kompatibilität und **Version history** (Versionsverlauf) zu sehen. Klick auf **Get**, um ihn zu installieren. Das Menü **⋯** bietet **Uninstall** (Deinstallieren).
+- Ein Agent für eine neuere Marinara-Version zeigt **Needs app update** statt **Herunterladen**. Aktualisiere die App und lade ihn dann herunter. **Alle installieren** überspringt ihn.
 - Das Menü **⋯** neben dem Titel enthält **Update all** (Alle aktualisieren), **Install all** (Alle installieren), **Refresh catalog** (Katalog neu laden) und **Uninstall all** (Alle deinstallieren).
 
 Installierte Agenten sind in **Apps**, **Writer Agents**, **Tracker Agents** und **Misc Agents** gruppiert, dazu kommt **Custom Agents** für selbst gebaute. **Apps** sind Pakete mit einem eigenen Home-Tab, etwa Noodle und Slurp. Du nutzt sie eigenständig, statt sie einem Chat hinzuzufügen.
@@ -101,7 +102,7 @@ Deinstallierst du ein Paket, verschwinden sein Code und seine Einstellungen, dei
 
 ### Anleitungen eines Agenten lesen
 
-Öffne die Seite des Agenten im **Agent Organizer** und klick auf **Lies, wie dieser Agent funktioniert**. Seine Übersicht öffnet sich im Dokumentationsfenster. Dasselbe Fenster kannst du auch über die Buch-Schaltfläche in der Kopfzeile der Seite eines heruntergeladenen Agenten öffnen. Wähle ein Thema aus der Liste, um mehr zu lesen. Auf dem Handy kommst du mit dem Zurück-Pfeil zur Themenliste zurück. Schließe das Fenster, um zur Agentenseite zurückzukehren.
+Öffne die Seite des Agenten unter **Bibliothek → Agenten** und klick auf **Lies, wie dieser Agent funktioniert**. Seine Übersicht öffnet sich im Dokumentationsfenster. Dasselbe Fenster kannst du auch über die Buch-Schaltfläche in der Kopfzeile der Seite eines heruntergeladenen Agenten öffnen. Wähle ein Thema aus der Liste, um mehr zu lesen. Auf dem Handy kommst du mit dem Zurück-Pfeil zur Themenliste zurück. Schließe das Fenster, um zur Agentenseite zurückzukehren.
 
 **Quelle ansehen** öffnet die Originalanleitung. Einige Agenten haben vorerst nur eine kurze Beschreibung oder einen externen Link, während ihre Autoren Themenanleitungen ergänzen. Kann eine Anleitung nicht geladen werden, versuch es erneut, sobald du online bist. Bereits geöffnete Anleitungen können bis zu sieben Tage verfügbar bleiben; eine gespeicherte Anleitung kann veraltet sein.
 
@@ -116,7 +117,7 @@ Gibt es für ein installiertes Paket eine neuere kompatible Version, öffnet sic
 3. Klick auf **Update all** – oder auf **Update 2 of 3** (2 von 3 aktualisieren), wenn du einige Häkchen entfernt hast. Jede Zeile zeigt **Updated** oder **Failed**. Eine fehlgeschlagene Zeile nennt den Grund und zeigt **Retry** (wiederholen).
 4. Braucht ein Update einen Neustart, klick auf **Restart now** (Jetzt neu starten) oder starte Marinara später neu.
 
-Klick auf **Not now** (Jetzt nicht), um deine Versionen zu behalten. Zu einer übersprungenen Version fragt Marinara nicht noch einmal nach. Über den Tab **Updates** unter **Library → Agents** kannst du jederzeit aktualisieren. Installierte Pakete laufen in ihrer aktuellen Version weiter, auch wenn der Katalog nicht erreichbar ist. **See in Agent Organizer** (in der Agentenverwaltung ansehen) öffnet die Seite des Agenten.
+Klick auf **Not now** (Jetzt nicht), um deine Versionen zu behalten. Zu einer übersprungenen Version fragt Marinara nicht noch einmal nach. Über den Tab **Updates** unter **Library → Agents** kannst du jederzeit aktualisieren. Installierte Pakete laufen in ihrer aktuellen Version weiter, auch wenn der Katalog nicht erreichbar ist. **Auf der Seite „Agenten“ ansehen** öffnet die Seite des Agenten.
 
 Updates betreffen nur Pakete, die du installiert hast. Pakete liegen auf dem Marinara-Server, deshalb nutzen Browser-Clients, was der Server installiert hat.
 

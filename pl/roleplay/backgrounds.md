@@ -54,7 +54,7 @@ Tło zmienia się teraz samo wraz ze zmianą miejsca opowieści. Agent czyta tek
 - **Tła z galerii** postaci i persony czatu według przypisanych miejsc (np. `dorm kitchen`) i opisu.
 - **Przypięte miejsca** w tym czacie według nazw przypiętych obrazów.
 
-Obraz biblioteki z nazwą złożoną tylko z losowych liter i cyfr (np. `70c60b32-6b8c-….jpg`) i bez tagów jest pomijany, bo nic nie określa jego miejsca. Dodaj tag miejsca lub czytelną nazwę, aby można go było wybrać. Jeśli nic z listy nie przedstawia miejsca sceny, agent zachowuje bieżący obraz zamiast zgadywać.
+Obraz biblioteki z nazwą złożoną tylko z losowych liter i cyfr (np. `70c60b32-6b8c-….jpg`) i bez tagów jest pomijany, bo nic nie określa jego miejsca. Dodaj tag miejsca lub czytelną nazwę, aby można go było wybrać. Gdy model dla zadania **Embeddingi** odczytuje obrazy, tak jak wbudowany Nemotron-3.5-Embed-1B, na listę trafia jednak do 40 takich obrazów, każdy z dwoma rodzajami miejsc, które najbardziej przypomina (na przykład "zamek, wieża"). Obraz jest uwzględniany od tury po odczytaniu go przez aplikację Marinara, co na procesorze zajmuje około 10-15 sekund na obraz. Jeśli nic z listy nie przedstawia miejsca sceny, agent zachowuje bieżący obraz zamiast zgadywać.
 
 **Ustawienia czatu → Tło** pokazuje pod podglądem powód wyboru bieżącego obrazu. Wiersz znika, gdy wybierzesz obraz samodzielnie.
 

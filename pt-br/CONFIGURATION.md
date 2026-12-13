@@ -2,7 +2,7 @@
 
 Este guia lista as configurações do servidor que você pode mudar com variáveis de ambiente, que são configurações que o servidor lê de um arquivo de texto simples chamado `.env`. Marinara funciona sem nenhuma configuração. A maioria das pessoas só precisa dela para deixar outros dispositivos se conectarem, proteger um servidor compartilhado, mudar a pasta de dados de lugar, aumentar o detalhamento do log ou dar mais tempo para tarefas lentas.
 
-As suas contas de IA, os personagens e as opções de chat são definidos dentro do aplicativo. Para adicionar uma conta de IA, veja [Conectando a um provedor de IA](connections/connecting-to-a-provider.md).
+As suas conexões de IA, os personagens e as opções de chat são definidos dentro do aplicativo. Para adicionar uma conexão de IA, veja [Conectando a um provedor de IA](connections/connecting-to-a-provider.md).
 
 ## Editar o arquivo .env
 
@@ -158,7 +158,7 @@ Ações destrutivas ou arriscadas, como fazer backup, limpar os dados, aplicar a
 ADMIN_SECRET=replace-this-with-a-long-random-secret
 ```
 
-No próprio computador do servidor, essas ações costumam funcionar sem o segredo. Uma requisição que um proxy ou túnel nesse computador encaminha conta como remota, a não ser que `REQUIRE_AUTH_FOR_LOOPBACK_PROXY=false`. Requisições diretas de outro dispositivo precisam do segredo. Cole o mesmo valor em **Configurações → Avançado → Segurança**, e o aplicativo o envia por você. O `ADMIN_SECRET` do `.env` prevalece sobre um segredo criado no aplicativo. Sem segredo de administrador, as ações privilegiadas falham em todos os dispositivos, menos no próprio computador do servidor, e a mensagem de erro pede que você defina um. Os agentes instalados funcionam em qualquer dispositivo que entrou com o login; instalar, atualizar e remover agentes exige o segredo.
+No próprio computador do servidor, essas ações costumam funcionar sem o segredo. Uma requisição que um proxy ou túnel nesse computador encaminha conta como remota, a não ser que `REQUIRE_AUTH_FOR_LOOPBACK_PROXY=false`. Requisições diretas de outro dispositivo precisam do segredo. Salve esse valor em **Configurações → Avançado → Segurança** para lembrar o acesso de administrador no navegador. O `ADMIN_SECRET` do `.env` prevalece sobre um segredo criado no aplicativo. Sem segredo de administrador, as ações privilegiadas falham em todos os dispositivos, menos no próprio computador do servidor, e a mensagem de erro pede que você defina um. Os agentes instalados funcionam em qualquer dispositivo que entrou com o login; instalar, atualizar e remover agentes exige o segredo.
 
 | Variável | Padrão | O que faz |
 | --- | --- | --- |
@@ -214,7 +214,7 @@ Para encontrar o servidor de avisos, e o proxy quando um [proxy de saída](#outb
 
 ## Multijogador opcional
 
-O multijogador vem desativado por padrão. Ele permite que pessoas compartilhem uma sala privada de Conversation, Roleplay ou Game sem limite fixo de participantes. Cada convidado usa o próprio Marinara confiável. Os convidados não precisam de conta de IA. O anfitrião fornece as contas de IA e pode ler e guardar o conteúdo compartilhado. Enquanto qualquer uma das duas travas estiver desligada, Marinara não faz verificações de sessão, de certificado ou de pares em segundo plano.
+O multijogador vem desativado por padrão. Ele permite que pessoas compartilhem uma sala privada de Conversation, Roleplay ou Game sem limite fixo de participantes. Cada convidado usa o próprio Marinara confiável. Os convidados não precisam de conexão de IA. O anfitrião fornece as conexões de IA e pode ler e guardar o conteúdo compartilhado. Enquanto qualquer uma das duas travas estiver desligada, Marinara não faz verificações de sessão, de certificado ou de pares em segundo plano.
 
 1. Defina `MULTIPLAYER_ENABLED=true` no `.env` de cada Marinara participante e reinicie-o. Só o valor exato `true` funciona, e a recarga na hora não o aplica.
 2. Abra **Settings → Advanced → Multiplayer** (Configurações → Avançado → Multijogador), leia o aviso e ative a configuração. Isso não abre uma porta de escuta nem entra em uma sala.
@@ -310,13 +310,13 @@ As tabelas anteriores cobrem controle de acesso, armazenamento, log, tempos limi
 | `MARINARA_NOTICES_ENABLED` | `true` | Define se o servidor busca os avisos dos mantenedores. Veja [Avisos do Marinara](#marinara-notices). |
 | `MARINARA_NOTICES_URL` | `notices.json` na branch `notices` | Substitui o arquivo de avisos, para forks e espelhos. O arquivo é validado do mesmo jeito, e links fora de `https://github.com/Pasta-Devs/` são descartados. O host dessa URL precisa estar no arquivo hosts ou no DNS. Veja [Avisos do Marinara](#marinara-notices). |
 | `MARINARA_ENV_FILE` | o `.env` na raiz do projeto | Caminho alternativo para o arquivo `.env`. Defina antes de iniciar. |
-| `MARINARA_MEDIA_GENERATION_CONCURRENCY` | `4` | Número máximo de requisições de imagem ou vídeo ao mesmo tempo, no servidor inteiro. Diminua para 1-2 se um ComfyUI ou SwarmUI local ficar sem VRAM. `0` remove o teto. Valores inválidos são ignorados com um aviso. Tarefas em lote nunca ocupam a última vaga. Funciona além da opção **Queue media generation requests** (enfileirar requisições de geração de mídia), em **Configurações → Mídia → Padrões de geração**, ligada por padrão, que enfileira as tarefas de imagem e de vídeo por conta. |
+| `MARINARA_MEDIA_GENERATION_CONCURRENCY` | `4` | Número máximo de requisições de imagem ou vídeo ao mesmo tempo, no servidor inteiro. Diminua para 1-2 se um ComfyUI ou SwarmUI local ficar sem VRAM. `0` remove o teto. Valores inválidos são ignorados com um aviso. Tarefas em lote nunca ocupam a última vaga. Funciona além da opção **Queue media generation requests** (enfileirar requisições de geração de mídia), em **Configurações → Mídia → Padrões de geração**, ligada por padrão, que enfileira as tarefas de imagem e de vídeo por conexão. |
 | `MARINARA_MEDIA_GENERATION_WAIT_TIMEOUT_MS` | `600000` (10 min) | Quanto tempo uma requisição espera por uma vaga livre antes de falhar. `0` espera para sempre. |
 | `MARINARA_SHARED_GPU_HOSTS` | vazio | Lista de `host:port` separados por vírgula para uma GPU compartilhada por um modelo local e um backend local de imagem ou vídeo, como o llama-swap. As requisições de texto e de mídia a um host da lista se alternam, para que uma imagem não espere para sempre atrás das respostas do chat. Uma imagem ou um clipe espera no máximo `MARINARA_MEDIA_GENERATION_WAIT_TIMEOUT_MS`. Os embeddings não ficam em espera. Vale para novas requisições sem reiniciar. |
 | `MARINARA_ENV_WATCH` | `1` | Como o `.env` é observado. Padrão: eventos de mudança (com espera de cerca de 250 ms), com a checagem a cada 30 segundos como alternativa. `poll`: sempre a checagem de 30 segundos. `0`: desligado. Veja [Reiniciar ou recarregar na hora](#restart-or-hot-reload). |
 | `TZ` | padrão do sistema | Fuso horário de reserva do host para as tarefas do servidor, como `Europe/Warsaw`. Deixe sem valor ou vazio para usar o fuso horário do host. Um **Schedule timezone** (fuso horário da agenda) salvo no Conversation tem prioridade para as agendas. |
 | `CORS_ORIGINS` | vazio | Origens de navegador em outro endereço com permissão para fazer requisições entre origens diferentes. As próprias páginas do Marinara e o servidor de desenvolvimento Vite não precisam de uma entrada. Em uma instalação do Android gerenciada pelo APK, páginas servidas no próprio celular nunca são permitidas. |
-| `AUTO_CREATE_DEFAULT_CONNECTION` | `true` | Opção antiga. As versões atuais não trazem chave inicial embutida, então isso não cria nada. Adicione a sua própria conta dentro do aplicativo. |
+| `AUTO_CREATE_DEFAULT_CONNECTION` | `true` | Opção antiga. As versões atuais não trazem chave inicial embutida, então isso não cria nada. Adicione a sua própria conexão dentro do aplicativo. |
 
 O **Fuso horário da agenda** usa por padrão o fuso horário do seu dispositivo. Você pode mudá-lo durante a configuração do Conversation, nas Configurações do chat do Conversation ou no editor de agenda do personagem. É uma configuração global única, compartilhada por todos os chats de Conversation e sincronizada com os outros clientes do mesmo servidor.
 
@@ -334,7 +334,7 @@ O **Fuso horário da agenda** usa por padrão o fuso horário do seu dispositivo
 
 ### Provedores de vídeo de cena
 
-As contas de vídeo são configuradas dentro do aplicativo. Estas configurações apenas ajustam as tarefas. Os valores são em milissegundos.
+As conexões de vídeo são configuradas dentro do aplicativo. Estas configurações apenas ajustam as tarefas. Os valores são em milissegundos.
 
 | Variável | Padrão | O que faz |
 | --- | --- | --- |
@@ -358,13 +358,13 @@ Todas vêm desligadas por padrão. `LOREBOOK_STABLE_GROUP_WINNERS` e `LOREBOOK_C
 
 ### Robustez
 
-Todas vêm desligadas por padrão, o que mantém o comportamento antigo. `STORAGE_CACHE_WINDOWS_BOOT_ID`, `SHUTDOWN_WINDOWS_CONSOLE_SIGNALS` e `SHUTDOWN_FORCE_EXIT_ON_REPEAT` exigem reinício. As demais valem depois de uma mudança no `.env`. Quando `PROVIDER_RETRY_TRANSIENT_ERRORS` está definida, ela prevalece sobre a chave **Retry failed provider calls** (repetir chamadas de provedor que falharam) em **Configurações → Avançado → Tempos limite e novas tentativas**. Caso contrário, a chave decide.
+Todas vêm desligadas por padrão, o que mantém o comportamento antigo, exceto `STORAGE_YIELDING_SERIALIZE`, que vem ativada. `STORAGE_CACHE_WINDOWS_BOOT_ID`, `SHUTDOWN_WINDOWS_CONSOLE_SIGNALS` e `SHUTDOWN_FORCE_EXIT_ON_REPEAT` exigem reinício. As demais valem depois de uma mudança no `.env`. Quando `PROVIDER_RETRY_TRANSIENT_ERRORS` está definida, ela prevalece sobre a chave **Retry failed provider calls** (repetir chamadas de provedor que falharam) em **Configurações → Avançado → Tempos limite e novas tentativas**. Caso contrário, a chave decide.
 
 | Variável | Padrão | O que faz |
 | --- | --- | --- |
-| `PROVIDER_RETRY_TRANSIENT_ERRORS` | `false` | Repete uma conexão recusada ou inacessível, ou um erro 502 ou 503, até duas vezes, com espera de no máximo 5 s, e só antes de algum texto chegar até você. Um 504 ou uma conexão interrompida nunca é repetido. Não é usado quando a conta tem um fallback, que é tentado na hora. Um host que falha devagar pode atrasar o erro em cerca de 20 s. |
+| `PROVIDER_RETRY_TRANSIENT_ERRORS` | `false` | Repete uma conexão recusada ou inacessível, ou um erro 502 ou 503, até duas vezes, com espera de no máximo 5 s, e só antes de algum texto chegar até você. Um 504 ou uma conexão interrompida nunca é repetido. Não é usado quando a conexão tem um fallback, que é tentado na hora. Um host que falha devagar pode atrasar o erro em cerca de 20 s. |
 | `STORAGE_SKIP_UNCHANGED_WRITES` | `false` | Um salvamento deixa de reescrever um arquivo de chat ou `manifest.json` quando o conteúdo é igual ao último que este servidor gravou e o arquivo no disco não mudou. Um arquivo recém-restaurado do `.bak` é sempre reescrito. |
-| `STORAGE_YIELDING_SERIALIZE` | `false` | Prepara arquivos grandes de chat para salvar em fatias curtas, para que salvar um chat muito longo não pause outras requisições. Os bytes gravados são os mesmos. |
+| `STORAGE_YIELDING_SERIALIZE` | `true` | Prepara e grava arquivos grandes de chat em fatias curtas, para que salvar um chat muito longo não pause outras requisições. Os bytes gravados são os mesmos. `false` salva cada arquivo de uma vez, como antes de 2026-12. |
 | `STORAGE_CACHE_WINDOWS_BOOT_ID` | `false` | Somente Windows. Memoriza, até a próxima reinicialização do sistema, a verificação do horário de boot que o bloqueio de armazenamento faz a cada início (cerca de 1,5 a 2 s de PowerShell), em `.writer-boot-id.json` dentro de `DATA_DIR`. |
 | `SHUTDOWN_WINDOWS_CONSOLE_SIGNALS` | `false` | Somente Windows. <kbd>Ctrl</kbd>+<kbd>Break</kbd> e fechar o console também param o servidor corretamente e gravam os salvamentos pendentes. O fechamento do console usa prazos menores para caber nos cerca de 5 s que o Windows permite. |
 | `SHUTDOWN_FORCE_EXIT_ON_REPEAT` | `false` | Pressionar <kbd>Ctrl</kbd>+<kbd>C</kbd> ou <kbd>Ctrl</kbd>+<kbd>Break</kbd> de novo mais de 1,5 s depois da primeira vez encerra o servidor na hora. Salvamentos não gravados podem ser perdidos. Sem isso, as repetições são ignoradas e vale o limite de encerramento de 8 s. |
@@ -375,7 +375,7 @@ Todas vêm desligadas por padrão, o que mantém o comportamento antigo. `STORAG
 
 | Variável | Padrão | O que faz |
 | --- | --- | --- |
-| `CLAUDE_SUBSCRIPTION_USE_INSTALLED_CLI` | `true` | Define se as contas **Claude (Subscription)** usam o Claude Code deste computador quando ele é pelo menos tão novo quanto a cópia incluída. O Android não tem cópia incluída e precisa desta opção ativada. `false` usa sempre a cópia incluída. Passa a valer em até cinco minutos. |
+| `CLAUDE_SUBSCRIPTION_USE_INSTALLED_CLI` | `true` | Define se as conexões **Claude (Subscription)** usam o Claude Code deste computador quando ele é pelo menos tão novo quanto a cópia incluída. O Android não tem cópia incluída e precisa desta opção ativada. `false` usa sempre a cópia incluída. Passa a valer em até cinco minutos. |
 | `DOCS_I18N_BASE_URL` | a branch `docs-i18n` oficial | De onde os pacotes de idioma da documentação e da interface são baixados. Os pacotes da interface usam a subárvore `ui/`. Precisa ser um host público `https://`. |
 | `GIPHY_API_KEY` | vazio | Chave do Giphy para a busca de GIFs no modo Conversation. A busca fica desligada até você defini-la e reiniciar. |
 | `INTIFACE_URL` | `ws://127.0.0.1:12345` | Endereço padrão do aplicativo háptico Intiface. |

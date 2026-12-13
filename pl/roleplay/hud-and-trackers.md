@@ -12,7 +12,7 @@ Najszybszy sposób to **Dodaj podstawowy pasek HUD**. Opcja znajduje się w pust
 
 Aby samodzielnie wybrać agentów:
 
-1. Pobierz agentów jeden raz: otwórz **Biblioteka → Agenci**, znajdź **World State** (oraz dowolnych potrzebnych agentów **Persona Stats**, **Character Tracker** lub **Quest Tracker**) i zainstaluj. W ustawieniach czatu przycisk **Agent Organizer** w sekcji **Agenci** otwiera to samo miejsce.
+1. Pobierz agentów jeden raz: otwórz **Biblioteka → Agenci**, znajdź **World State** (oraz dowolnych potrzebnych agentów **Persona Stats**, **Character Tracker** lub **Quest Tracker**) i zainstaluj. W ustawieniach czatu przycisk **Przeglądaj agentów** w sekcji **Agenci** otwiera to samo miejsce.
 2. Otwórz **Ustawienia czatu** (w prawym górnym rogu).
 3. Przejdź do **Agenci** i włącz **Włącz agentów**. W widoku **Szybki dostęp** przełącznik **Agenci** robi to samo.
 4. Dodaj agentów z list pod przełącznikiem. Do podstawowego paska HUD dodaj najpierw **World State**.
@@ -32,15 +32,14 @@ Przełącznik **Panel trackerów** decyduje, gdzie pojawiają się trackery. Zna
 - przełącznik **Panel trackerów** w widoku **Szybki dostęp**, obok **Agenci** i **Tłumacz**,
 - wiersz **Panel trackerów** u góry sekcji **Agenci → Sterowanie trackerami**.
 
-Gdy panel trackerów jest włączony:
+Na telefonie lub tablecie trzymanym pionowo wąski pasek sceny pod górnym paskiem pokazuje, gdzie i kiedy rozgrywa się scena oraz kto jest obecny, niezależnie od tego, czy panel trackerów jest włączony. Dotknij go, żeby otworzyć wysuwany panel trackerów. Zasłania on czat jak okno dialogowe: przeciągnij jego uchwyt w górę, żeby wypełnił ekran, a żeby go zamknąć, dotknij obszaru poza nim, naciśnij **Esc** albo dotknij **X**.
 
-- Na komputerze (i na iPadzie trzymanym poziomo) jest to panel boczny obok wiadomości. Zobacz [Panel trackerów](#the-tracker-panel).
-- Na telefonie lub tablecie trzymanym pionowo wąski pasek sceny pod górnym paskiem pokazuje, gdzie i kiedy rozgrywa się scena oraz kto jest obecny. Dotknij go, żeby otworzyć panel trackerów jako wysuwany panel. Zasłania on czat jak okno dialogowe: przeciągnij jego uchwyt w górę, żeby wypełnił ekran, a żeby go zamknąć, dotknij obszaru poza nim, naciśnij **Esc** albo dotknij **X**.
+Na komputerze (i na iPadzie trzymanym poziomo):
 
-Gdy panel trackerów jest wyłączony:
+- Gdy panel trackerów jest włączony, jest to panel boczny obok wiadomości. Zobacz [Panel trackerów](#the-tracker-panel).
+- Gdy panel trackerów jest wyłączony, trackery znajdują się w ruchomym oknie **Trackery**. Zobacz [Okno Trackers](#the-trackers-window).
 
-- Na komputerze trackery znajdują się w ruchomym oknie **Trackery**. Zobacz [Okno Trackers](#the-trackers-window).
-- Na telefonie trackery to ruchome przyciski **Stan świata** i **Gracz i tracker**. Dotknij jednego z nich, żeby otworzyć jego panel, a **X**, żeby go zamknąć. Gdy World State ma już szczegóły, jego przycisk pokazuje mały baner z lokalizacją, dniem, godziną, pogodą i temperaturą. Przeciągnij przyciski w dowolne miejsce. Czat zapamiętuje, gdzie je ustawisz. Ich wygląd zależy od ustawienia **Styl widgetów czatu** w **Ustawienia → Wygląd → Przyciski i okna czatu**.
+W klasycznym układzie na telefonie trackery to zamiast tego ruchome przyciski **Stan świata** i **Gracz i tracker**. Dotknij jednego z nich, żeby otworzyć jego panel, a **X**, żeby go zamknąć. Gdy World State ma już szczegóły, jego przycisk pokazuje mały baner z lokalizacją, dniem, godziną, pogodą i temperaturą. Przeciągnij przyciski w dowolne miejsce. Czat zapamiętuje, gdzie je ustawisz. Ich wygląd zależy od ustawienia **Styl widgetów czatu** w **Ustawienia → Wygląd → Przyciski i okna czatu**.
 
 Wartość, której żaden tracker jeszcze nie uzupełnił, pokazuje **Jeszcze nie ustawiono**. Kliknij ją, żeby wpisać własną.
 
@@ -49,7 +48,7 @@ Wartość, której żaden tracker jeszcze nie uzupełnił, pokazuje **Jeszcze ni
 | Widget | Wymagany agent | Co pokazuje |
 | --- | --- | --- |
 | **World State** | World State | Miejsce, datę, godzinę, pogodę, temperaturę i własne pola świata |
-| **Persona Stats** | Persona Stats | Paski statusu persony (postaci, w którą się wcielasz) i linię statusu |
+| **Persona Stats** | Persona Stats | Paski statusu persony (postaci, w którą się wcielasz) i linię statusu, a po włączeniu także pule RPG, strój i własne pola |
 | **Present Characters** | Character Tracker | Kto jest w scenie, wraz z nastrojem, wyglądem i własnymi polami |
 | **Inventory** | Persona Stats | Przedmioty, które nosisz, wraz z liczbą sztuk |
 | **Inventory Tracker** | Inventory Tracker | Osobne listy walut, założonego wyposażenia i noszonych przedmiotów |
@@ -70,7 +69,7 @@ Każde pole można edytować, więc wartość źle ustawioną przez AI da się p
 2. Kliknij wartość i wpisz nową.
 
 - **World State**: pola **Location**, **Date**, **Time**, **Weather**, **Temperature** oraz własne pola świata.
-- **Persona Stats**: linia **Status** oraz nazwane paski z wartością bieżącą i maksymalną. Paski da się dodawać i usuwać.
+- **Persona Stats**: linia **Status** oraz nazwane paski z wartością bieżącą i maksymalną. Paski da się dodawać i usuwać. Po włączeniu odpowiednich **Persona fields** (pola persony) w agencie pokazuje też wiersz **Strój**, własne pola i pule RPG, takie jak HP i MP, pod paskami. Edytuj i blokuj je tak jak paski; pule i nazwy własnych pól pochodzą z persony i ustawień agenta.
 - **Present Characters**: dodawanie i usuwanie postaci. Każdej z nich da się zmienić emoji, imię, pola **Mood**, **Look**, **Outfit**, **Thinks** (prywatne myśli) i własne pola. Do każdej postaci można wgrać awatar. Przycisk **Auto** włącza i wyłącza "Auto-generate avatars".
 - **Inventory**: dodawanie i usuwanie przedmiotów oraz zmiana nazw i liczby sztuk.
 - **Inventory Tracker**: dodawanie i usuwanie wpisów w grupach **Currencies**, **Equipped** i **Inventory**. Aby przenieść przedmiot do innej grupy, usuń go i dodaj w tamtej grupie.
@@ -129,7 +128,7 @@ Aby dać jednemu trackerowi własne okno, kliknij przycisk wydzielania obok jego
 2. Kliknij przycisk **Panel trackerów** (kostka) na jego pasku tytułu albo włącz przełącznik **Panel trackerów** w widoku **Szybki dostęp**. Kostka pozostaje wyróżniona, dopóki panel jest włączony.
 3. Kliknij go ponownie, żeby ukryć panel. Na komputerze trackery pojawią się wtedy w oknie Trackers.
 
-Na komputerze panel dokuje się po lewej lub prawej stronie czatu i mieści się obok wiadomości, maksymalnie do szerokości ustawionej w **Rozmiar na komputerze**. W nagłówku są przyciski **Edytuj trackery** (ołówek), **Opcje wyświetlania** (suwaki) i **Zamknij panel trackerów** (**X**). Zamknięty panel zwija się do zakładki **Panel trackerów** przy tej samej krawędzi; kliknij zakładkę, żeby otworzyć go ponownie. Gdy okno jest za wąskie na jedno i drugie, na przykład przy otwartym pasku bocznym, wiadomości i pole wiadomości nieco się zwężają. Na iPadzie trzymanym poziomo nie ma miejsca obok wiadomości, więc panel otwiera się nad krawędzią czatu, zachowując czytelną szerokość; zamyka go **X** albo zakładka przy krawędzi. Na komputerze, gdy panel staje się bardzo wąski, zmienia się w wąską kolumnę kafelków: miejsce, czas i pogodę w scenie, portret każdej postaci z jej nastrojem oraz aktywność agentów. Kliknij kafelek, żeby poszerzyć panel nad czatem i otworzyć go na danym trackerze; kliknij poza panelem albo naciśnij **Esc**, żeby znów go zwęzić. **Edytuj trackery** też poszerza panel, dopóki nie klikniesz **Gotowe**. Na telefonie lub tablecie trzymanym pionowo włączenie panelu dodaje pasek sceny pod górnym paskiem. Dotknij go, żeby otworzyć panel, i dotknij ponownie, żeby go zamknąć. Gdy panel lub inny ekran zasłania czat, ruchome przyciski czatu są ukryte i wracają potem na te same miejsca.
+Na komputerze panel dokuje się po lewej lub prawej stronie czatu i mieści się obok wiadomości, maksymalnie do szerokości ustawionej w **Rozmiar na komputerze**. W nagłówku są przyciski **Edytuj trackery** (ołówek), **Opcje wyświetlania** (suwaki) i **Zamknij panel trackerów** (**X**). Zamknięty panel zwija się do zakładki **Panel trackerów** przy tej samej krawędzi; kliknij zakładkę, żeby otworzyć go ponownie. Gdy okno jest za wąskie na jedno i drugie, na przykład przy otwartym pasku bocznym, wiadomości i pole wiadomości nieco się zwężają. W bardzo szerokim oknie (od około 2400 pikseli, na przykład na monitorze ultrapanoramicznym) panel jest kolumną pełnej wysokości tuż obok wiadomości, zamiast przy skrajnej krawędzi ekranu, a wiadomości przesuwają się, robiąc mu miejsce, więc oba elementy są razem pośrodku. Na iPadzie trzymanym poziomo nie ma miejsca obok wiadomości, więc panel otwiera się nad krawędzią czatu, zachowując czytelną szerokość; zamyka go **X** albo zakładka przy krawędzi. Na komputerze, gdy panel staje się bardzo wąski, zmienia się w wąską kolumnę kafelków: miejsce, czas i pogodę w scenie, portret każdej postaci z jej nastrojem oraz aktywność agentów. Kliknij kafelek, żeby poszerzyć panel nad czatem i otworzyć go na danym trackerze; kliknij poza panelem albo naciśnij **Esc**, żeby znów go zwęzić. **Edytuj trackery** też poszerza panel, dopóki nie klikniesz **Gotowe**. Podczas edycji przy ruchomej krawędzi panelu pojawia się uchwyt: przeciągnij go, żeby poszerzyć lub zwęzić panel, a po puszczeniu dopasuje się do rozmiaru **Kompaktowy**, **Standardowy** lub **Rozszerzony** (to samo ustawienie **Rozmiar na komputerze** co w opcjach wyświetlania). Gdy uchwyt ma fokus, strzałki w lewo i w prawo przełączają rozmiary. Poza trybem edycji krawędź nie ma uchwytu, więc nie da się przypadkowo zmienić rozmiaru. Na telefonie lub tablecie trzymanym pionowo każdy czat Roleplay z trackerami pokazuje je tak samo, niezależnie od ustawień komputera: jako pasek sceny pod górnym paskiem z miejscem, czasem, pogodą i twarzami obecnych postaci. Dotknij go, żeby otworzyć wysuwany panel trackerów, i dotknij ponownie, żeby go zamknąć. Ustawienie panelu trackerów i wybór panelu lub okna dla czatu zmieniają tylko widok na komputerze. Gdy panel lub inny ekran zasłania czat, ruchome przyciski czatu są ukryte i wracają potem na te same miejsca.
 
 ### Opcje wyświetlania
 
@@ -156,7 +155,7 @@ Agenci aktualizują wartości twoich własnych pól. Nigdy nie usuwają utworzon
 
 ### Utwórz nowy portret
 
-Duża karta tworzy portret, gdy Character Tracker ma połączenie obrazów. Na małej użyj **Wyróżnij kartę postaci**; okno Trackers zawsze pokazuje duże. Po najechaniu oko używa **Wygląd**, koszula **Wygląd** i **Strój**; koszula pojawia się tylko przy stroju. Możesz też wgrać obraz w prawym dolnym rogu. Zapisuje portret sceny bez zmiany awatara karty. **Przywróć portret z karty** w prawym górnym rogu przywraca portret karty. Stary pozostaje do ukończenia nowego, także przy błędzie. Sprite’y mimiki ukrywają przyciski do wyłączenia **Używaj sprite’ów ekspresji w portretach trackera** lub braku pasującego sprite’a.
+Duża karta postaci może utworzyć nowy portret, gdy Character Tracker ma połączenie obrazów. Na kompaktowej karcie kliknij **Wyróżnij kartę postaci**, żeby otworzyć dużą. Okno Trackers zawsze pokazuje duże karty. Wszystkie przyciski obrazu znajdują się w menu **⋯** w prawym górnym rogu portretu (najedź na portret, żeby je zobaczyć; na ekranach dotykowych jest zawsze widoczne). Wybierz **Utwórz nowy portret na podstawie wyglądu** albo **Utwórz nowy portret na podstawie wyglądu i stroju**, żeby użyć pól **Wygląd** i **Strój**; druga opcja pojawia się tylko, gdy postać ma strój. **Zmień grafikę trackera** pozwala zamiast tego przesłać obraz. Dla kart postaci zapisuje to portret sceny bez zastępowania awatara karty, a **Przywróć portret z karty** w tym samym menu przywraca portret karty. To menu pozwala też przybliżyć lub oddalić portret i zresetować jego widok; przeciągnij sam obraz, żeby przesunąć kadr. Stary portret zostaje do ukończenia nowego (w tym czasie ⋯ się obraca); jeśli tworzenie zawiedzie, zachowujesz stary. Postacie wyświetlane jako sprite wyrazu twarzy ukrywają te opcje do czasu wyłączenia **Używaj sprite’ów ekspresji w portretach trackera** lub braku pasującego sprite'a.
 
 Włącz **Przepisuj prompty portretów przez AI** w Character Tracker, aby model Illustratora połączył **Wygląd**, **Nastrój** i górną część **Strój** w jeden prompt portretu. Instrukcje można poprawić w polu promptu.
 
@@ -184,7 +183,7 @@ Możesz go otworzyć z każdego z tych miejsc:
 
 - **Opcje wyświetlania** (suwaki) w nagłówku panelu trackerów, a potem **Edytuj surowe dane trackerów**.
 - Przycisk **{ }** na pasku tytułu okna **Trackers** albo wydzielonego trackera.
-- Na telefonie przycisk **{ }** w panelach **World State** i **Player & Tracker**.
+- Na telefonie **Opcje wyświetlania** w wysuwanym panelu trackerów albo, w klasycznym układzie, przycisk **{ }** w panelach **Stan świata** i **Gracz i tracker**.
 - Link **Open in State Editor** pod nagłówkiem **Tracker Data** w **Agent Suite**.
 
 Edytor otwiera się na sekcji trackera, z którego go otwarto. Na przykład World State otwiera go na sekcji **Scene**.

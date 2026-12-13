@@ -2,7 +2,7 @@
 
 Ein Preset ist eine gespeicherte Blaupause für den Prompt – den Text, den Marinara für jede Antwort an das Modell schickt. Es legt fest, was hineinkommt und in welcher Reihenfolge: deine Anweisungen, die Charakterkarte, deine Persona, der Chatverlauf, Lorebook-Einträge und mehr. Im **Preset Editor** (Preset-Editor) baust du eines, danach weist du es einem Chat zu.
 
-Presets bauen den Prompt in **Roleplay**-Chats. **Conversation**- und **Game**-Chats nutzen stattdessen ein einzelnes Prompt-Feld (siehe [Conversation- und Game-Chats](#conversation-and-game-chats)). Presets brauchen keinen API-Key, zum Senden des Prompts brauchst du aber trotzdem ein funktionierendes Konto. Siehe [Verbindung zu einem KI-Anbieter herstellen](../connections/connecting-to-a-provider.md).
+Presets bauen den Prompt in **Roleplay**-Chats. **Conversation**- und **Game**-Chats nutzen stattdessen ein einzelnes Prompt-Feld (siehe [Conversation- und Game-Chats](#conversation-and-game-chats)). Presets brauchen keinen API-Key, zum Senden des Prompts brauchst du aber trotzdem eine funktionierende Verbindung. Siehe [Verbindung zu einem KI-Anbieter herstellen](../connections/connecting-to-a-provider.md).
 
 ## Ein Preset einem Chat zuweisen
 
@@ -24,9 +24,9 @@ Hat das Preset Variablen, öffnet sich das Fenster **Configure Preset Variables*
 ## Ein Preset anlegen
 
 1. Öffne **Library → Presets** (Bibliothek → Presets). Die Bibliothek ist rechts.
-2. Klick auf **New preset** (Neues Preset). Das Fenster **Create Preset** (Preset erstellen) öffnet sich.
+2. Klick auf **Neues Preset**. Ein neues, ungespeichertes Preset öffnet sich als Seite.
 3. Gib einen **Name** ein. Das Feld ist Pflicht. Ergänze bei Bedarf eine **Description** (Beschreibung).
-4. Klick auf **Create**. Das Preset öffnet sich im **Preset Editor**.
+4. Klick oben auf **Speichern**. Vorher wird nichts gespeichert. Das Preset öffnet sich im **Preset Editor** mit der Standardreihenfolge des Prompts.
 5. Bau den Prompt links unter **Prompt-Reihenfolge** zusammen.
 6. Klick oben rechts auf **Save** (Speichern).
 
@@ -56,6 +56,7 @@ So organisierst du Presets:
 - **⋯** am Ende einer Zeile (oder ein Rechtsklick auf die Zeile) bietet **Duplicate** (Duplizieren), **Move to folder** (In Ordner verschieben), **Export** (Exportieren), **Für SillyTavern exportieren**, **Select** (Auswählen) und **Delete** (Löschen). **Duplicate** erstellt eine bearbeitbare Kopie und öffnet sie. So passt du ein mitgeliefertes Preset an. Das Standard-Preset lässt sich nicht löschen.
 - Zieh eine Zeile über oder unter eine andere, um deine eigene Reihenfolge festzulegen. Das Sortiermenü wechselt zu **My order**.
 - **New folder** (Neuer Ordner; das Ordnersymbol neben dem Titel) gruppiert Presets. Zieh ein Preset auf einen Ordner oder nutze **Move to folder**.
+- **Löschen** verschiebt ein selbst erstelltes Preset nach **Recently deleted**; die Bestätigungsmeldung bietet **Rückgängig** an. Stell es dort innerhalb von 30 Tagen wieder her. Beim Löschen eines eingebauten Presets werden stattdessen seine Standardwerte wiederhergestellt. Siehe [Kürzlich gelöscht](../chats/managing-chats.md#recently-deleted).
 - Mit **Select** (dem Häkchen-Symbol neben dem Titel) wählst du mehrere Presets aus. Anschließend kannst du sie über die Leiste unten mit **Move to folder** verschieben, mit **Export** (als ein `marinara-presets.zip`) exportieren oder mit **Delete** löschen.
 
 Regex-Skripte haben ihre eigene Seite unter [Library → Regex scripts](../extending/regex-scripts.md), eigene Tools ebenso unter [Library → Custom tools](../extending/custom-tools.md).
@@ -124,7 +125,7 @@ Auch das Löschen des Presets im Panel **Presets** stellt seine Standardwerte wi
 
 Bringt ein Update eine neue Version des Presets mit, übernimmt Marinara sie nur, wenn du das Preset nicht bearbeitet hast. Andernfalls bleiben deine Änderungen erhalten, und **Standardwerte wiederherstellen** übernimmt die neue Version.
 
-Das Preset liefert Prompt-Text, aber keine Generierungsparameter; seine Seite **Parameter** enthält daher keine Einstellungen. Seine älteren gespeicherten Einstellungen für Sampling, Reasoning, Formatierung und Tokens werden ignoriert; stattdessen gelten deine Kontoeinstellungen, Chat-Überschreibungen und die Standardwerte der App.
+Das Preset liefert Prompt-Text, aber keine Generierungsparameter; seine Seite **Parameter** enthält daher keine Einstellungen. Seine älteren gespeicherten Einstellungen für Sampling, Reasoning, Formatierung und Tokens werden ignoriert; stattdessen gelten deine Verbindungseinstellungen, Chat-Überschreibungen und die Standardwerte der App.
 
 ## Abschnitte und Marker
 
@@ -192,7 +193,7 @@ Bei **XML** wird eine Gruppe zu einem übergeordneten Tag. Bei **Markdown** wird
 Jeder Abschnitt hat in seinem Editor die Einstellung **Position**.
 
 - **Ordered (in sequence)** setzt den Abschnitt dorthin, wo er in der Liste steht. Das ist der Normalfall.
-- **Tiefe (ab dem Ende des Chats)** setzt ihn eine feste Anzahl Nachrichten vor das Ende des Chats; die Anzahl legt das Zahlenfeld **Tiefe** fest. Die Tiefe 0 setzt ihn hinter die letzte Nachricht. Nimm das für Hinweise, die das Modell nahe an den neuesten Nachrichten sehen soll. Steht **Nachbearbeitung der Nachrichten** auf **Anwenden** (Standard), wird ein so oder hinter **Chatverlauf** platzierter System-Abschnitt innerhalb der Nachricht gesendet, hinter der er landet – ob von dir oder der KI.
+- **Tiefe (ab dem Ende des Chats)** setzt ihn eine feste Anzahl Nachrichten vor das Ende des Chats; die Anzahl legt das Zahlenfeld **Tiefe** fest. Die Tiefe 0 setzt ihn hinter die letzte Nachricht. Nimm das für Hinweise, die das Modell nahe an den neuesten Nachrichten sehen soll. Steht **Nachbearbeitung der Nachrichten** auf **Merge same-role messages** (Standard), wird ein so oder hinter **Chatverlauf** platzierter System-Abschnitt innerhalb der Nachricht gesendet, hinter der er landet – ob von dir oder der KI.
 
 ## Wrap-Formate
 

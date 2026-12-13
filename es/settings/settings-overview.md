@@ -71,8 +71,8 @@ Si desactivaste **New layout** (Nueva distribución: vista previa de la renovaci
 | --- | --- |
 | **Language** | El idioma de la interfaz y el de estas guías. Mira [Idioma](#language). |
 | **Inicio** | Un interruptor por widget de Inicio, bajo **Integrados**, **Agentes** y **Personales**. **Widgets** en Inicio abre esta sección. Consulta [Widgets de Inicio](../home/welcome.md#home-widgets). |
-| **Confirmaciones y ayuda** | **Confirm before deleting** (Confirmar antes de eliminar), **Hide chat Help button** (Ocultar el botón de ayuda del chat), **Consejos de funciones** (con **Volver a mostrar consejos**) y **Walkthroughs**. |
-| **Extras** | **Achievements** (Logros), **Disable seasonal Marinara themes** (Desactivar temas de temporada de Marinara) y **Music Player**. |
+| **Confirmaciones y ayuda** | **Confirm before deleting** (Confirmar antes de eliminar), **Show the Help button in chats** (Mostrar el botón de ayuda en los chats), **Consejos de funciones** (con **Volver a mostrar consejos**) y **Walkthroughs**. |
+| **Extras** | **Achievements** (Logros), **Seasonal themes** (Temas de temporada) y **Music Player**. |
 | **Professor Mari** | Search, las respuestas rápidas, el tamaño de las ventanas de Search y Professor Mari, sus permisos y su apariencia. Mira [Professor Mari](../home/professor-mari.md). |
 | **Notificaciones** | Ubicación de avisos, sonidos, notificaciones de navegador y Android, y push mediante ntfy. Consulta [Notificaciones](#notifications). |
 
@@ -92,10 +92,10 @@ Para **Idioma de la documentación**, el inglés viene incluido. Elige otro idio
 | Ajuste | Qué hace |
 | --- | --- |
 | **Confirm before deleting** | Pregunta antes de que Marinara borre de forma permanente un chat, un personaje u otro elemento. Valor predeterminado: activado. |
-| **Hide chat Help button** | Oculta el botón **Help** (Ayuda) en los chats de Conversation, Roleplay y Game. Valor predeterminado: desactivado. |
+| **Show the Help button in chats** | Muestra el botón **Ayuda** en los chats de Conversation, Roleplay y Game. Desactívalo para quitar el botón. Valor predeterminado: activado. |
 | **Walkthroughs** | **Replay the welcome tour** (Repetir el recorrido de bienvenida), repite el recorrido de este dispositivo, o **Show chat mode tips again** (Volver a mostrar los consejos de los modos de chat). Mira [El tutorial inicial](../home/tutorial.md). |
 | **Achievements** | Hace el seguimiento de los logros y muestra los avisos de desbloqueo y el widget de logros. Mira [Logros](../home/achievements.md). Valor predeterminado: activado. |
-| **Disable seasonal Marinara themes** | Desactiva los aspectos de temporada de Marinara. Valor predeterminado: desactivado. |
+| **Seasonal themes** | Los aspectos de temporada de Marinara se activan solos en su época del año. Desactívalo para conservar tu propio aspecto. Valor predeterminado: activado. |
 | **Music Player** | Muestra el Music Player compacto. Necesita el agente **Music DJ** de **Library → Agents** (Biblioteca → Agentes), y permanece atenuado hasta que lo instales. Mira [Música](../media/music.md). Valor predeterminado: activado. |
 
 **Show Android status bar** (Mostrar la barra de estado de Android) y **Open Android launcher** (Abrir el lanzador de Android) están en **Settings → Appearance → Layout**, y solo aparecen en la app de Android.
@@ -106,6 +106,8 @@ Marinara reproduce un tono integrado para las notificaciones. Para usar tu propi
 
 1. Abre **Settings → General → Notifications**.
 2. Haz clic en **Choose sound** (Elegir sonido), bajo **Custom sound** (Sonido personalizado): MP3, WAV, OGG, M4A, MP4 o WebM, de hasta 10 MB.
+
+**Conversation reply sound** (Sonido de respuesta de Conversation), **Roleplay reply sound** (Sonido de respuesta de Roleplay) y **Game reply sound** (Sonido de respuesta de Game) eligen qué chats suenan cuando llega una respuesta mientras estás en otro chat. **Sonidos solo cuando Marinara no tiene el foco** los silencia mientras estás mirando Marinara.
 
 El sonido se reproduce en todos los dispositivos conectados a este servidor. Puedes escucharlo, reemplazarlo o quitarlo. Si no se puede leer el archivo, Marinara reproduce el tono integrado. El archivo forma parte de las copias de seguridad y de las exportaciones de perfil.
 
@@ -190,7 +192,7 @@ Este interruptor está en **Settings → Advanced → Security**. Está desactiv
 
 ### Información del mensaje
 
-Estos interruptores están en **Configuración → Chateando → Información del mensaje**. Todos están desactivados de forma predeterminada, excepto **Show context usage** (Mostrar el uso del contexto) y **Show "older messages not sent" note** (Mostrar la nota "mensajes antiguos no enviados").
+Estos interruptores están en **Configuración → Chateando → Información del mensaje**. Todos están desactivados de forma predeterminada, excepto **Show context usage** (Mostrar el uso del contexto), **Show "older messages not sent" note** (Mostrar la nota "mensajes antiguos no enviados") y **Show model switch notice** (Mostrar aviso de cambio de modelo).
 
 | Interruptor | Qué hace |
 | --- | --- |
@@ -200,6 +202,7 @@ Estos interruptores están en **Configuración → Chateando → Información de
 | **Show context usage** | Muestra cuánto se llenó la ventana de contexto en la última solicitud medida, en los selectores de conexión y en los ajustes del chat de Game. |
 | **Show message numbers** | Muestra un número en cada mensaje. |
 | **Show "older messages not sent" note** | Muestra una nota debajo de la respuesta más reciente cuando los mensajes antiguos no cupieron en el prompt. Una respuesta cortada o vacía sigue mostrando su propia nota. |
+| **Show model switch notice** | Después de cambiar el modelo de un chat, un mensaje nombra el nuevo, con **Deshacer** y **Establecer como mi modelo Principal**. |
 
 **Include reasoning in exports** (Incluir el razonamiento en las exportaciones) y **Include private notes in exports** (Incluir las notas privadas en las exportaciones) están en **Configuración → Datos → Exportación de chats**. Mira [Exportar e importar chats](../chats/export-import.md).
 

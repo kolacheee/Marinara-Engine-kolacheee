@@ -6,7 +6,7 @@ W nowym układzie każdy otwarty czat, postać, persona, lorebook, preset i apli
 
 - **Komputer i tablet w poziomie:** zakładki znajdują się na górnym pasku. Kliknij zakładkę, żeby do niej wrócić.
 - **Telefon i tablet w pionie:** dotknij przycisku z liczbą w prawym górnym rogu. Widok **Wszystkie karty** pokazuje każdą zakładkę jako kartę. Dotknij karty, żeby ją otworzyć, albo przycisku **Gotowe**, żeby wrócić.
-- **Sekcje Biblioteki**, takie jak Postacie, Presety czy Ustawienia, nie mają własnej zakładki, bo są dostępne jednym kliknięciem w Bibliotece. Gdy taka sekcja jest na ekranie, górny pasek pokazuje ją jako zakładkę podglądu z nazwą zapisaną kursywą, na początku zakładek; znika ona po przejściu do innej zakładki. Żeby zachować ją na górnym pasku, kliknij zakładkę podglądu dwukrotnie albo przeciągnij sekcję z listy Biblioteki na zakładki na komputerze i upuść ją w wybranym miejscu. Zostanie tam do zamknięcia, jak każda inna zakładka.
+- **Sekcje Biblioteki**, takie jak Postacie, Presety czy Ustawienia, nie mają własnej zakładki, bo są dostępne jednym kliknięciem w Bibliotece. Gdy taka sekcja jest na ekranie, górny pasek pokazuje ją jako zakładkę podglądu z nazwą zapisaną kursywą, za pozostałymi zakładkami; następna otwarta strona lub zakładka zajmuje jej miejsce. Najedź na zakładkę podglądu, żeby zobaczyć przypomnienie. Żeby zachować ją na górnym pasku, kliknij zakładkę podglądu dwukrotnie albo przeciągnij sekcję z listy Biblioteki na zakładki na komputerze i upuść ją w wybranym miejscu. Zostanie tam do zamknięcia, jak każda inna zakładka.
 - **Przycisk Ustawienia czatu** pokazuje tylko swoją nazwę. Najedź na niego wskaźnikiem, żeby zobaczyć tryb i model otwartego czatu.
 - **Gdy zakładki nie mieszczą się** na górnym pasku, zakładki zwężają się, aż zostają tylko symbol i pierwsze litery nazwy. Reszta trafia do przycisku **Więcej kart** (strzałka z liczbą) na końcu zakładek. Otwarcie jednej z nich pokazuje ją na ostatnim miejscu na czas korzystania z niej, bez zmiany kolejności zakładek.
 - **Przesuń palcem po górnym pasku** w lewo lub w prawo na telefonie, żeby przejść do następnej lub poprzedniej zakładki.
@@ -57,8 +57,10 @@ Widok podzielony wymaga miejsca na dwie strony. Na telefonach nie jest dostępny
 
 Gdy edytujesz postać, personę, lorebook, preset, agenta, połączenie lub skrypt regex i przejdziesz gdzie indziej bez zapisywania (do innej zakładki, czatu, na Stronę główną lub do sekcji Biblioteki), zmiany czekają w tej zakładce. Nie pojawia się wcześniej żadne pytanie:
 
-- Obok nazwy zakładki widać małą **kropkę**, zarówno na górnym pasku, jak i w widoku **Wszystkie karty**, nawet po ponownym wczytaniu strony.
+- Obok nazwy zakładki widać mały ołówek, zarówno na górnym pasku, jak i w widoku **Wszystkie karty**, nawet po ponownym wczytaniu strony.
 - Wróć do zakładki, a zmiany znów się pojawią, nadal niezapisane. Naciśnij **Zapisz**, żeby je zachować.
+- **Skrypty regex, Połączenia i Agenci** otwierają elementy wewnątrz strony sekcji, więc zakładka sekcji (na przykład **Skrypty regex**) przechowuje zmiany. Dopóki czekają w niej zmiany, zakładka pozostaje na górnym pasku z ołówkiem, a skrypt lub model też pokazuje ołówek na liście. Kliknij zakładkę, żeby wrócić do elementu wraz ze zmianami. Przechodzenie między skryptami na liście działa tak samo.
+- **Własne narzędzia**, **Konfiguracje czatu** i nowe, jeszcze niezapisane elementy (nowa postać, skrypt lub agent) pytają przed ich opuszczeniem, bo nie mają zapisanej kopii, przy której można zachować zmiany.
 - Zmiany są też zachowywane w tej przeglądarce około sekundy po zakończeniu pisania (podczas pisania odstępy między zapisami wynoszą najwyżej pięć sekund), więc ponowne wczytanie strony, awaria lub zamknięcie zakładki powoduje utratę najwyżej chwili pisania. Po ponownym wczytaniu strony edytor pokazuje pasek z przyciskami **Przywróć** i **Odrzuć**.
 
 Jeśli po rozpoczęciu twoich zmian ta sama karta została zapisana na innym urządzeniu, **Przywróć** przywraca tylko zmienione przez ciebie pola, a resztę zachowuje z nowszej wersji.

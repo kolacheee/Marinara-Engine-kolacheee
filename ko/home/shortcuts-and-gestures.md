@@ -4,6 +4,8 @@ Marinara는 컴퓨터에서 키보드, 휴대폰과 태블릿에서 스와이프
 
 Mac에서는 별도 안내가 없으면 <kbd>Ctrl</kbd>는 <kbd>⌘</kbd>, <kbd>Alt</kbd>는 <kbd>⌥</kbd>(Option)입니다. Mac이나 iPad에서도 입력 칸에서 쓰는 중이 아니면 <kbd>Ctrl</kbd>로 검색(<kbd>⌘</kbd>+<kbd>K</kbd>)과 Professor Mari 채팅(<kbd>⌘</kbd>+<kbd>J</kbd>)을 열 수 있습니다.
 
+단축키가 있는 버튼은 툴팁에 키를 표시합니다. Search(<kbd>Ctrl</kbd>+<kbd>K</kbd>), Home의 **Ask Professor Mari**(Mari 교수님에게 묻기)(<kbd>Ctrl</kbd>+<kbd>J</kbd>), 열린 탭의 **✕**(<kbd>Alt</kbd>+<kbd>W</kbd>), 최신 답변의 **Regenerate**(재생성)(<kbd>Alt</kbd>+<kbd>R</kbd>)가 해당됩니다.
+
 <a id="going-back-and-forward"></a>
 
 ## 뒤로 가기와 앞으로 가기
@@ -138,7 +140,7 @@ Safari의 왼쪽 가장자리 스와이프는 브라우저 소유이며 Marinara
 
 - **뒤로:** 페이지 위 **‹** 또는 **홈**.
 - **탭 전환:** 오른쪽 위 탭 버튼의 **모든 탭**.
-- **검색:** 상단 바 돋보기.
+- **검색:** 상단 바의 **+** 버튼.
 - **채팅 새로고침:** Chats의 **⋯** 안 **목록 새로고침**(컴퓨터는 목록 위 원형 화살표).
 - **답장:** 최신 답장의 **Reply 1 of 3**이 다른 버전을 표시합니다.
 - **채팅 작업:** 행을 길게 누르세요.

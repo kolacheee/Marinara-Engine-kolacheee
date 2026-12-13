@@ -6,7 +6,7 @@ Um conjunto de regras informa ao Game Mode como funciona um sistema de mesa: qua
 
 Para instalar um conjunto de regras oficial, como 5e (SRD 5.1):
 
-1. Abra **Biblioteca → Agentes** e clique em **Disponíveis**.
+1. Abra **Biblioteca → Agentes** e clique em **Todos**.
 2. Encontre o conjunto de regras. Os conjuntos de regras aparecem marcados como **Rules** (regras).
 3. Clique em **Obter**.
 

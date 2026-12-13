@@ -213,6 +213,31 @@ Edytor motywu ma rozwijaną sekcję **CSS Variable Reference**. Kliknij ją, aby
 
 Motyw może ustawić dowolną zmienną CSS używaną przez aplikację Marinara Engine, nie tylko te. Niektóre efekty mają własne zmienne. Na przykład `--marinara-theme-accent-pulse: enabled` prosi o animację pulsowania akcentu.
 
+## Która zmienna nadaje kolor danemu obszarowi
+
+Niektóre zmienne nadają kolor większej liczbie obszarów, niż sugeruje ich nazwa w tabeli, a Ustawienia zastępują dwie z nich inną. Jeśli zmiana pozornie nic nie robi, znajdź tutaj dany obszar.
+
+| Obszar | Zmienna nadająca kolor |
+| --- | --- |
+| Pasek boczny i panel otwarty obok niego lub w osobnym pływającym oknie (Ustawienia, Czaty, Postacie, Persony, Lorebooki, Presety, Połączenia, Agenci) | `--sidebar` |
+| Strony edytorów (postaci, person, presetów, lorebooków, połączeń i agentów) | `--sidebar` w trybie ciemnym z domyślnym motywem wizualnym, w pozostałych przypadkach `--background` |
+| Karty, pola wewnątrz edytorów oraz panele i przyciski kontrolek czatu | `--card` |
+| Menu rozwijane | `--popover` |
+| Ustawienia czatu i pozostałe okna czatu | `--mari-window-bg`. Gdy nie jest ustawiona, używa własnego koloru stylu widgetów czatu (style Mari i Dottore go ustawiają), a następnie `--card`. Przy tych stylach samo `--card` nie zmienia koloru okien; ustaw `--mari-window-bg` (zobacz [Styl okien i rozwijanych sekcji czatu](#styling-chat-windows-and-drawers)) |
+| Strona pod wszystkimi elementami | `--background` |
+
+**W Ustawieniach** zarówno `--background`, jak i `--secondary` mają wartość `--sidebar`, więc zmiana `--background` nic tam nie daje. Karty sekcji Ustawień używają tego koloru z kryciem 55%, więc przezroczystość `--sidebar` nakłada się dwukrotnie: przy kryciu 0,65 karty mają ostatecznie około 0,36.
+
+**W przezroczystym ("szklanym") motywie** pozostaw `--background` nieprzezroczyste, a obszary nad nim zrób półprzezroczyste. Panel unoszący się nad inną treścią wymaga większego krycia, żeby zachować czytelność, niż panel obok niej. Gdy panele są nieczytelne, najpierw zwiększ krycie `--sidebar`, potem `--card`, a następnie kolorów `--mari-window-*`:
+
+```css
+:root {
+  --background: #0b1220;
+  --sidebar: rgb(16 28 46 / 0.88);
+  --card: rgb(24 40 64 / 0.8);
+}
+```
+
 ## Styl okien i rozwijanych sekcji czatu
 
 Na komputerze **Ustawienia czatu** otwiera się jako przesuwane okno. Jego rozwijane sekcje nazywają się po angielsku **drawers**. Sekcję można wydzielić do osobnego okna, a potem zminimalizować do małego, przesuwanego przycisku, nazywanego **bubble**.
@@ -308,6 +333,33 @@ Ustaw zmienną w `:root`, aby zmienić wszystkie okna, albo na wybranym selektor
 }
 ```
 
+## Stylowanie pływających paneli
+
+Na komputerze Ustawienia, Czaty, Postacie, Persony, Lorebooki, Presety, Połączenia i Agenci mogą unosić się w osobnym oknie (zobacz [Panel obok miejsca pracy](../settings/settings-overview.md#float-a-panel-beside-your-work-computer)). To nie są okna czatu, więc powyższe klasy ich nie obejmują. Motyw może korzystać z tych selektorów:
+
+| Część | Klasa lub atrybut |
+| --- | --- |
+| Warstwa zawierająca pływający panel | `.mari-snap-float` |
+| Okno panelu | `.mari-snap-float__panel` |
+| Jego pasek tytułu | `.mari-snap-float__header` |
+| Położenie okna | `data-snap-float` na `.mari-snap-float`: `"free"` przy dowolnym położeniu, `"left"` lub `"right"` po zadokowaniu przy krawędzi ekranu, `"max"` przy wypełnieniu ekranu |
+
+Tło okna to `--sidebar`, więc motyw ustawiający `--sidebar` już zmienia jego kolor. Użyj klas do obramowań, zaokrągleń, cieni lub rozmycia za oknem. Reguły motywu nadpisują ustawienia domyślne bez `!important`:
+
+```css
+.mari-snap-float__panel {
+  backdrop-filter: blur(14px);
+}
+
+.mari-snap-float[data-snap-float="free"] > .mari-snap-float__panel {
+  box-shadow:
+    0 0 0 1px rgb(120 170 255 / 0.3),
+    0 24px 48px -12px rgb(0 0 0 / 0.5);
+}
+```
+
+Zmieniaj tylko styl tych okien. Nigdy nie używaj ich do ukrywania, zasłaniania ani przesuwania kontrolek.
+
 ## Stylowanie wiadomości, pól wpisywania i kontrolek czatu
 
 Trzy przełączniki **Apply preset** pozwalają też własnemu motywowi stosować wygląd widgetów w pozostałej części czatu. Motyw może nadpisywać poszczególne elementy za pomocą poniższych zmiennych. Jeśli nie chcesz pisać CSS, poproś asystentkę Professor Mari o pasujący motyw czatu.
@@ -348,6 +400,8 @@ Na przykład przy włączonych **Apply preset font** i **Apply preset colors**:
 
 Nieustawione zmienne korzystają z ustawień widgetów i presetu. Aby te zmienne działały przez wbudowane style, odpowiedni przełącznik musi być włączony. Wiadomości Conversation zachowują swój kształt nawet przy włączonym **Apply preset shape**. Własne motywy mogą też bezpośrednio odwoływać się do klas; ozdobne przycinanie nie powinno obejmować obrysów fokusu, menu ani treści wiadomości.
 
+Dymki Conversation domyślnie mają maksymalną szerokość `32rem`. Ustaw `--mari-conversation-bubble-max-width`, żeby ją zmienić, niezależnie od przełączników **Apply preset**, na przykład `:root { --mari-conversation-bubble-max-width: 100%; }`. Na komputerze włączone **Custom bubble width** (własna szerokość dymka) w **Ustawienia → Conversation → Układ Conversation** ma pierwszeństwo.
+
 Na telefonach menu z trzema kropkami rozwija się w okrągłe przyciski. Jego przycisk otwierający to `[data-chat-tools-menu-button]`, rozwinięta kolumna to `[data-chat-tools-menu]`, a każda pozycja listy ma `data-chat-tools-menu-item` ustawione na identyfikator swojego okna. Przyciski narzędzi używają `.mari-window-bubble.mari-chat-tools-button` i `data-chat-tools-menu-tool` z tym samym identyfikatorem. Kolumna nie ma ramki okna; jej przyciski korzystają z kolorów widgetów i ustawionego rozmiaru przycisków, niezależnie od trzech przełączników dla reszty czatu, a przy tym zachowują okrągły kształt.
 
 ## Stylowanie arkuszy postaci
@@ -372,10 +426,14 @@ Arkusz zestawu zasad wygląda tak samo w Roleplay i Game. Te klasy i atrybuty po
 Przykład pokazuje rangę 2 jednego zestawu jako dwie gwiazdki. Dodaj taką parę reguł dla każdej zmienianej rangi. Używaj tylko przy kropkach, nazwach, cyfrach rzymskich lub liczbach: przy wartościach testu `__rank-value` zawiera tę wartość i zostałaby ukryta.
 
 ```css
-.mari-ruleset-sheet[data-ruleset="local/my-rules"] .mari-ruleset-sheet__rank[data-rank="2"] .mari-ruleset-sheet__rank-value {
+.mari-ruleset-sheet[data-ruleset="local/my-rules"]
+  .mari-ruleset-sheet__rank[data-rank="2"]
+  .mari-ruleset-sheet__rank-value {
   font-size: 0;
 }
-.mari-ruleset-sheet[data-ruleset="local/my-rules"] .mari-ruleset-sheet__rank[data-rank="2"] .mari-ruleset-sheet__rank-value::after {
+.mari-ruleset-sheet[data-ruleset="local/my-rules"]
+  .mari-ruleset-sheet__rank[data-rank="2"]
+  .mari-ruleset-sheet__rank-value::after {
   content: "★★";
   font-size: 0.6875rem;
 }

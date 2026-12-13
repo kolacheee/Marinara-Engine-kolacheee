@@ -159,7 +159,7 @@ liteイメージは、コンテナー向けの最小構成のLinuxベースで�
 | ローカルのWhisper音声入力 | Conversationの通話で音声をテキストに変換できません。 |
 | アバターの気分の読み取り | 2D Avatarsと3D Avatarsは、小さなローカルの感情モデルではなく、単語の一覧から表情を選びます。 |
 
-チャット、Roleplay、Game Mode、エージェント、ロアブック、キャラクター、リモートのAIサービスなど、それ以外の機能はすべて動きます。AIの機能を使うには、外部サービスのアカウントを追加する必要があります。[AIプロバイダーへの接続](../connections/connecting-to-a-provider.md)を参照してください。
+チャット、Roleplay、Game Mode、エージェント、ロアブック、キャラクター、リモートのAIサービスなど、それ以外の機能はすべて動きます。AIの機能を使うには、外部サービスへの接続を追加する必要があります。[AIプロバイダーへの接続](../connections/connecting-to-a-provider.md)を参照してください。
 
 ```bash
 docker run -d --name marinara-lite \

@@ -2,7 +2,7 @@
 
 Um preset é uma planta salva do prompt, o texto que Marinara envia ao modelo a cada resposta. Ele decide o que entra e em que ordem: as suas instruções, o card de personagem, a sua persona, o histórico do chat, as entradas de lorebook e mais. Use o **Preset Editor** (editor de presets) para montar um e depois atribua-o a um chat.
 
-Os presets montam o prompt nos chats de **Roleplay**. Os chats de **Conversation** e **Game** usam um único campo de prompt (veja [Chats de Conversation e Game](#conversation-and-game-chats)). Os presets não precisam de chave de API, mas você ainda precisa de uma conta funcionando para enviar o prompt. Veja [Conectando a um provedor de IA](../connections/connecting-to-a-provider.md).
+Os presets montam o prompt nos chats de **Roleplay**. Os chats de **Conversation** e **Game** usam um único campo de prompt (veja [Chats de Conversation e Game](#conversation-and-game-chats)). Os presets não precisam de chave de API, mas você ainda precisa de uma conexão funcionando para enviar o prompt. Veja [Conectando a um provedor de IA](../connections/connecting-to-a-provider.md).
 
 ## Atribuir um preset a um chat
 
@@ -24,9 +24,9 @@ Se o preset tiver variáveis, a janela **Configure Preset Variables** (configura
 ## Criar um preset
 
 1. Abra **Biblioteca → Presets**. A Biblioteca fica à direita.
-2. Clique em **Novo preset**. A janela **Criar preset** abre.
+2. Clique em **Novo preset**. Um preset novo, ainda não salvo, abre como uma página.
 3. Digite um **Name** (nome). Ele é obrigatório. Acrescente uma **Description** (descrição), se quiser.
-4. Clique em **Create** (criar). O preset abre no **Preset Editor**.
+4. Clique em **Salvar** no topo. Nada é salvo antes disso. O preset abre no **Editor de presets** com a ordem padrão de prompts.
 5. Monte o prompt em **Ordem dos prompts**, à esquerda.
 6. Clique em **Save** (salvar), no canto superior direito.
 
@@ -56,6 +56,7 @@ Para organizar presets:
 - **⋯** no fim de uma linha (ou um clique com o botão direito na linha) oferece **Duplicar**, **Mover para uma pasta**, **Exportar**, **Exportar para SillyTavern**, **Selecionar** e **Excluir**. **Duplicar** cria uma cópia editável e a abre; é assim que você personaliza um preset embutido. O preset padrão não pode ser excluído.
 - Arraste uma linha para cima ou para baixo de outra para definir a sua própria ordem. O menu de ordenação muda para **Minha ordem**.
 - **Nova pasta** (o ícone de pasta ao lado do título) agrupa presets. Arraste um preset para uma pasta, ou use **Mover para uma pasta**.
+- **Excluir** move um preset que você criou para **Recently deleted**, com **Desfazer** na mensagem de confirmação. Restaure-o ali em até 30 dias. Excluir um preset embutido restaura os padrões dele. Veja [Excluídos recentemente](../chats/managing-chats.md#recently-deleted).
 - **Selecionar** (o ícone de marca de seleção ao lado do título) permite escolher vários presets e depois usar **Mover para uma pasta**, **Exportar** (um único `marinara-presets.zip`) ou **Excluir** na barra inferior.
 
 Os scripts de regex têm uma página própria, [Biblioteca → Scripts de regex](../extending/regex-scripts.md), assim como as ferramentas personalizadas, [Biblioteca → Ferramentas personalizadas](../extending/custom-tools.md).
@@ -124,7 +125,7 @@ Excluir o preset pelo painel **Presets** também restaura os padrões em vez de 
 
 Quando uma atualização traz uma nova versão do preset, Marinara só a aplica se você não tiver editado o preset. Se tiver, suas edições são mantidas, e **Restaurar padrões** traz a nova versão.
 
-O preset fornece texto de prompt, mas nenhum parâmetro de geração, então a página **Parâmetros** não tem configurações. As configurações antigas de amostragem, raciocínio, formatação e tokens salvas nele são ignoradas, e no lugar delas valem as configurações da sua conta, as substituições do chat e os padrões do aplicativo.
+O preset fornece texto de prompt, mas nenhum parâmetro de geração, então a página **Parâmetros** não tem configurações. As configurações antigas de amostragem, raciocínio, formatação e tokens salvas nele são ignoradas, e no lugar delas valem as configurações da sua conexão, as substituições do chat e os padrões do aplicativo.
 
 ## Seções e marcadores
 
@@ -192,7 +193,7 @@ Com **XML**, um grupo vira uma marcação pai. Com **Markdown**, ele vira um tí
 Cada seção tem uma **Position** (posição) no editor dela.
 
 - **Ordered (in sequence)** (em sequência) coloca a seção onde ela está na lista. Essa é a escolha normal.
-- **Depth (from end of chat)** (a partir do fim do chat) coloca a seção um número definido de mensagens acima do fim do chat, usando o número **Depth** (profundidade). Uma profundidade de 0 coloca a seção depois da última mensagem. Use para lembretes que o modelo deve ver perto das mensagens mais recentes. Com **Pós-processamento de mensagens** em **Aplicar** (o padrão), uma seção de Sistema posicionada dessa forma, ou depois de **Chat History**, é enviada dentro da mensagem que a antecede, seja ela sua ou da IA.
+- **Depth (from end of chat)** (a partir do fim do chat) coloca a seção um número definido de mensagens acima do fim do chat, usando o número **Depth** (profundidade). Uma profundidade de 0 coloca a seção depois da última mensagem. Use para lembretes que o modelo deve ver perto das mensagens mais recentes. Com **Pós-processamento de mensagens** em **Merge same-role messages** (o padrão), uma seção de Sistema posicionada dessa forma, ou depois de **Chat History**, é enviada dentro da mensagem que a antecede, seja ela sua ou da IA.
 
 ## Formatos de envelopamento
 
@@ -237,7 +238,7 @@ Para posicioná-las você mesmo, adicione um marcador **Recuperação de memóri
 
 1. Em **Ordem dos prompts**, clique **Adicionar seção**, depois **Histórico recente**. Fica logo após **Histórico do chat**.
 2. Expanda e ajuste **Mensagens recentes** (padrão 4).
-3. Arraste seções variáveis, como **Lorebook Marker** ou agentes, para o meio.
+3. Arraste as seções que mudam, como um **Lorebook Marker** ou uma seção de agente, para entre **Histórico do chat** e **Histórico recente**.
 4. Clique **Salvar**.
 
 O modelo lê detalhes perto das mensagens novas e os lembra melhor. As antigas ficam iguais e o cache reutiliza. Com Claude e cache, o ponto fica no fim das antigas.

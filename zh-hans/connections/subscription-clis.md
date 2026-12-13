@@ -8,7 +8,7 @@
 - **OpenAI (ChatGPT)**：一个 ChatGPT 账号。用量上限取决于套餐。
 - **Grok CLI (Subscription)**：SuperGrok 或 X Premium+。
 
-## 添加订阅账号
+## 添加订阅连接
 
 开始之前要知道：CLI 必须装在运行 Marinara 服务器的那台电脑上，并在那里登录好。不是你用来看 Marinara 的手机或浏览器。如果 Marinara 跑在另一台电脑上或 Docker 里，就在那边做第 1 步和第 2 步。`npm` 命令需要 Node.js；如果你是从源码安装的 Marinara，就已经有它了。见[安装指南](../INSTALLATION.md)。
 
@@ -83,13 +83,13 @@ Marinara 也会排除 CLI 原本会从主目录加载的编程内容：Claude Co
 
 ## 套餐用量
 
-Claude (Subscription) 和 OpenAI (ChatGPT) 账号可以显示你已经用掉了多少套餐限额。
+Claude (Subscription) 和 OpenAI (ChatGPT) 连接可以显示你已经用掉了多少套餐限额。
 
-1. 点击账号行上的 **⋯**，选择 **Edit account**(编辑账号)，打开 **Usage and balance**(用量与余额)。
+1. 点击连接行上的 **⋯**，选择 **Edit connection**(编辑连接)，打开 **Usage and balance**(用量与余额)。
 2. 如果外部读取处于关闭状态，点击 **Turn on**(开启)。
 3. 开启 **Show the usage meter on the card**(在卡片上显示用量条)，然后保存。
 
-每个限额窗口都有一条用量条，显示已用百分比和重置时间，例如 `58% · resets in 2h`。这个账号处于活动状态时，同样的用量条也会出现在聊天的连接选择器里，以及聊天的 **Connection**(连接) 设置中。选 **Shuffle**(随机轮换) 时不会显示。
+每个限额窗口都有一条用量条，显示已用百分比和重置时间，例如 `58% · resets in 2h`。这个连接处于活动状态时，同样的用量条也会出现在聊天的连接选择器里，以及聊天的 **Connection**(连接) 设置中。选 **Shuffle**(随机轮换) 时不会显示。
 
 - 用量条统计的是你套餐上的全部使用，而不只是 Marinara。对 Claude 来说，这包括 Claude Code 和 claude.ai。对 ChatGPT 来说，这包括所有 Codex 使用，例如 Codex CLI。chatgpt.com 上的聊天有各自的限额，不计算在内。
 - 这些服务只报告每个窗口的百分比，不提供 Token 数。
@@ -100,7 +100,7 @@ Claude (Subscription) 和 OpenAI (ChatGPT) 账号可以显示你已经用掉了�
 ## 这些服务的限制
 
 - 它们需要付费套餐（或者符合条件的 ChatGPT 套餐），并且 CLI 要在 Marinara 那台电脑上登录好。
-- 3 个都不提供嵌入。世界书语义搜索和记忆功能需要另配一个账号来做嵌入。
+- 3 个都不提供嵌入。世界书语义搜索和记忆功能需要另配一个连接来做嵌入。
 - **Send test message**(发送测试消息) 需要先选好模型，Grok CLI 除外。
 
 ## 相关指南

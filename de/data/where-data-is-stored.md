@@ -36,7 +36,7 @@ Bilder, Audio und andere Dateien liegen in eigenen Ordnern neben `storage`:
 | `custom-stickers` | Eigene Sticker-Bilder |
 | `notification-sounds` | Dein eigener Benachrichtigungston |
 | `long-term-memory` | Daten des Agenten für Langzeitgedächtnis |
-| `lorebooks/images`, `prompts/images`, `agents/images`, `connections/images` | Bilder für Lorebooks, Presets, Agenten und Konten |
+| `lorebooks/images`, `prompts/images`, `agents/images`, `connections/images` | Bilder für Lorebooks, Presets, Agenten und Verbindungen |
 
 Der Datenordner enthält außerdem `backups/` (deine [automatischen Backups](backup-and-restore.md#automatic-backups)) und die Schlüsseldatei. **Backup herunterladen** enthält alle Ordner in der Tabelle, `storage` und die Schlüsseldatei.
 

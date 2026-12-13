@@ -23,7 +23,7 @@ Un fichier **JSONL** du chat entier conserve aussi sa mémoire : les souvenirs d
 2. Ouvre **Réglages du chat** et déplie **Branches du chat**, sous **Nom du chat**. Les boutons d'export se trouvent dans cette section, même si le chat n'a qu'une seule branche.
 3. Sélectionne **Exporter**, puis choisis **JSONL**, **Texte brut**, **Markdown** ou **Histoire**.
 
-Tu peux aussi ouvrir le menu **⋯** d'un chat dans la liste des chats et choisir **Exporter…**.
+Tu peux aussi ouvrir le menu **⋯** d'un chat dans la liste des chats et choisir **Exporter**, puis un format.
 
 Ton navigateur télécharge le fichier. Il contient la branche que tu consultes, avec ses messages.
 
@@ -52,7 +52,7 @@ Ton navigateur télécharge un fichier `.zip` avec une transcription JSONL par c
 Cette méthode crée un nouveau chat à partir d'un fichier `.jsonl` enregistré par Marinara ou exporté depuis SillyTavern.
 
 1. Dans la barre latérale **Chats**, clique sur l'onglet du mode voulu. Le chat importé prend le mode de l'onglet ouvert, pas celui indiqué dans le fichier.
-2. Clique sur le bouton **Importer** (la flèche de téléchargement) à côté de **Nouveau**. Son libellé est **Importer un chat SillyTavern ou Marinara au format JSONL**. Le sélecteur de fichiers s'ouvre, et le bandeau **Importer un chat** s'ouvre en haut de la liste des chats avec les options d'import. Il défile avec tes chats, donc la recherche, les tags et le tri restent en haut. Clique sur son **X** pour le fermer.
+2. Clique sur le bouton **Importer** (la flèche de téléchargement) à côté de **Nouveau**. Son libellé est **Importer un chat SillyTavern ou Marinara au format JSONL**. Le bandeau **Importer un chat** s'ouvre en haut de la liste des chats avec les options d'import. Il défile avec tes chats, donc la recherche, les tags et le tri restent en haut. Clique sur son **X** pour le fermer.
 3. Laisse **Tag imported** (taguer comme importé) et **Tag source** (taguer l'origine) cochés pour attribuer au chat les tags **Imported** et **ST** (ou **Marinara** pour un chat exporté par Marinara), ou décoche-les.
 4. Dépose ton fichier `.jsonl` sur le bandeau, ou clique sur **Browse…** (parcourir) et choisis-le.
 

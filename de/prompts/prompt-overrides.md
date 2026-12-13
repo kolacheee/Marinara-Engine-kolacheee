@@ -6,7 +6,7 @@ Den Prompt an dein Chat-Modell ändern sie nicht. Dafür nimmst du ein Preset. S
 
 Ein Sprite ist ein Stück Charakterkunst, etwa ein Gesichtsausdruck oder eine Pose. Ein Storyboard ist eine Folge illustrierter Einzelbilder aus einem Zug im Game Mode oder aus einer abgeschlossenen Roleplay-Episode.
 
-Bevor du anfängst: Prompt Overrides spielen nur für Funktionen eine Rolle, die Bilder oder Videos generieren, und die brauchen zuerst ein Konto für die Bild- oder Videogenerierung. Ohne ein solches Konto kommt die Vorlage nie zum Einsatz. Siehe [Anbieter für Bildgenerierung und Einrichtung](../media/image-providers.md) und [Szenenvideos generieren](../media/scene-video.md).
+Bevor du anfängst: Prompt Overrides spielen nur für Funktionen eine Rolle, die Bilder oder Videos generieren, und die brauchen zuerst eine Verbindung für die Bild- oder Videogenerierung. Ohne eine solche Verbindung kommt die Vorlage nie zum Einsatz. Siehe [Anbieter für Bildgenerierung und Einrichtung](../media/image-providers.md) und [Szenenvideos generieren](../media/scene-video.md).
 
 ## Die Editoren finden
 

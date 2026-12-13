@@ -23,7 +23,7 @@ wiadomość użytkownika. Widoczna narracja AI może opisać wynik, ale sama nie
 przenosi mapy ani nie wymyśla lokalizacji.
 
 Mapy mogą działać osobno w każdym czacie albo być podpięte do jednego wspólnego
-świata zapisanego na koncie. Szablony tworzą czyste kopie, które z czasem mogą
+świata zapisanego na połączeniu. Szablony tworzą czyste kopie, które z czasem mogą
 się rozejść. Wspólny świat działa inaczej: trzyma jedną wiążącą hierarchię i jeden
 zestaw grafik, a każdy podpięty czat zachowuje własną lokalizację bieżącą,
 historię podróży, migawki i powiązania z mapami Game.
@@ -36,7 +36,7 @@ World Maps daje:
 - widok listy, mapy z pozycjami i uporządkowanych warstw, podróż w górę i w dół hierarchii, bezpośrednie przejścia;
 - podróż do dowolnego połączonego miejsca, po jednym przystanku na turę albo całą trasą w jednej turze;
 - zweryfikowany ruch i odkrycia ustalane przez twoją ostatnią wiadomość;
-- szablony i wspólne światy zapisane na koncie, które da się podpiąć do czatów Roleplay i Game, ze sprawdzanymi szkicami osobnymi dla każdego czatu;
+- szablony i wspólne światy zapisane na połączeniu, które da się podpiąć do czatów Roleplay i Game, ze sprawdzanymi szkicami osobnymi dla każdego czatu;
 - szkice i rozbudowy map tworzone przez AI, jawne opisy, prywatną pamięć modelu oraz wiedzę o świecie przypisaną do dokładnego miejsca;
 - przenośny import i eksport z opcjonalną powiązaną wiedzą o świecie i grafikami;
 - obrazy referencyjne i tła lokalizacji, ze sprawdzanym zbiorczym generowaniem brakujących grafik;
@@ -46,7 +46,7 @@ Dostępne cele podróży trafiają do kontekstu modelu. Przy włączonych wybora
 
 ## Wybór właściwego powiązania mapy
 
-Biblioteka zawiera dwa zasoby wielokrotnego użytku zapisane na koncie, a każdy
+Biblioteka zawiera dwa zasoby wielokrotnego użytku zapisane na połączeniu, a każdy
 czat trzyma własną lokalizację bieżącą i własną historię. Nazwa zasobu nie jest
 jego tożsamością: World Maps dopisuje **(copy)** albo numer, gdy nowo
 zapisany zasób miałby taką samą nazwę jak istniejący.
@@ -66,7 +66,7 @@ wiążącego wspólnego świata.
 
 ## Szybki start
 
-1. Otwórz **Biblioteka → Agenci**, znajdź **World Maps** w sekcji **Dostępne** i kliknij **Pobierz**. Uruchom aplikację Marinara Engine ponownie, gdy pojawi się prośba, bo pakiet zawiera kod serwera.
+1. Otwórz **Biblioteka → Agenci**, znajdź **World Maps** w zakładce **Wszystkie** i kliknij **Pobierz**. Uruchom aplikację Marinara Engine ponownie, gdy pojawi się prośba, bo pakiet zawiera kod serwera.
 2. Otwórz czat Roleplay lub Game.
 3. Otwórz **Agents → World Maps** (albo globus World Maps, jeśli twoja wersja Engine go ma) i włącz pakiet dla czatu. Da się go też włączyć w sekcji **Ustawienia czatu → Agents** (ustawienia czatu, agenci).
 4. Utwórz mapę przyciskiem **Use template**, **Create with AI** albo **Build manually**. Do istniejącego czatu można też zaimportować plik mapy.
@@ -80,7 +80,7 @@ Jeśli to nie zadziałało, zobacz sekcję [Brakuje pakietu World Maps w panelu 
 
 ## Instalacja i włączenie pakietu
 
-Strona World Maps pokazuje zainstalowaną wersję i gotowość pakietu, bibliotekę map świata przypisaną do konta, czat, na który jest nastawiona, oraz stan mapy w tym czacie. Instalacja pakietu tylko go udostępnia. Nie włącza go w każdym czacie.
+Strona World Maps pokazuje zainstalowaną wersję i gotowość pakietu, bibliotekę map świata przypisaną do połączenia, czat, na który jest nastawiona, oraz stan mapy w tym czacie. Instalacja pakietu tylko go udostępnia. Nie włącza go w każdym czacie.
 
 ### Roleplay
 
@@ -104,10 +104,10 @@ Po wybraniu opcji **Use template** okno wyboru pokazuje najpierw sekcję
 **Shared worlds**, a pod nią **Independent templates**:
 
 - **Use shared world** podpina nową grę do wiążącego świata zapisanego na
-  koncie. Gra i tak zachowuje własną lokalizację bieżącą, historię, migawki,
+  połączeniu. Gra i tak zachowuje własną lokalizację bieżącą, historię, migawki,
   powiązania oraz nieopublikowane odkrycia.
 - **Use template** tworzy kopię roboczą należącą do gry i przeznaczoną do
-  sprawdzenia. Szablon na koncie nigdy nie jest zmieniany.
+  sprawdzenia. Szablon na połączeniu nigdy nie jest zmieniany.
 
 Lokalizacje z wybranego zasobu stają się hierarchicznym światem początkowym.
 Zapasowa zwykła mapa Game nie jest wtedy awansowana na jej miejsce.
@@ -123,7 +123,7 @@ W bibliotece można utworzyć szablon ręcznie albo przyciskiem **Create with AI
 
 Każde użycie tworzy niezależną kopię roboczą. Późniejsze zmiany w szablonie nie zmieniają czatów, które go już skopiowały, a zmiany w czacie nie zmieniają szablonu.
 
-Szablony zachowują odwołania do grafik z Global Gallery, wspólnej dla całego konta. Po użyciu przycisku **Save as template** w czacie World Maps przenosi wskazane grafiki czatu do Global Gallery, a gdy identyczny wspólny obraz już tam jest, korzysta z niego ponownie. Wspólne są tylko grafiki. Każda zastosowana mapa nadal jest niezależną kopią.
+Szablony zachowują odwołania do grafik z Global Gallery, wspólnej dla całego połączenia. Po użyciu przycisku **Save as template** w czacie World Maps przenosi wskazane grafiki czatu do Global Gallery, a gdy identyczny wspólny obraz już tam jest, korzysta z niego ponownie. Wspólne są tylko grafiki. Każda zastosowana mapa nadal jest niezależną kopią.
 
 ## Podpięcie czatów do jednego wspólnego świata
 

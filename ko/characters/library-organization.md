@@ -8,13 +8,15 @@
 
 - **Browse online**(온라인에서 찾아보기)를 클릭하면 [Card Browser](bot-browser.md)가 열리고 공개 사이트에서 캐릭터를 찾을 수 있습니다.
 - **Import**로 캐릭터 파일을 가져옵니다. [캐릭터 카드 가져오기와 내보내기](import-export.md)를 참고하세요.
-- **New character**(새 캐릭터)를 클릭하면 빈 상태나 템플릿으로 시작하는 **Create character**(캐릭터 만들기) 창이 열립니다. 격자의 **New character** 카드도 같은 기능입니다.
+- **New character**(새 캐릭터)를 클릭하면 아직 저장되지 않은 새 캐릭터가 페이지로 열립니다. **Save**(저장)를 클릭하면 저장됩니다([캐릭터 만들기](creating-and-editing-characters.md#create-a-character) 참고). 격자의 **New character** 카드도 같은 기능이며, 빈 상태나 템플릿으로 시작할 수 있습니다.
 - **Search characters or tag:name**으로 카드를 거릅니다([검색](#search) 참고).
 - 검색란 옆의 **Tags**로 선택한 태그가 있는 카드만 표시합니다([태그](#tags) 참고).
 - **Favourites**(즐겨찾기)와 **Recently edited**(최근 편집순)로 카드를 거릅니다. 휴대폰에서는 하나의 **Filter**(필터) 목록으로 표시됩니다.
 - 정렬 메뉴에는 **A to Z**(오름차순), **Z to A**(내림차순), **Newest**(최신순), **Oldest**(오래된순), **My order**(내 순서)가 있습니다.
 - 크기 버튼 3개로 카드를 작게, 중간 크기로, 크게 표시합니다.
-- 폴더 아이콘인 **New folder**(새 폴더)와 체크 아이콘인 **Select**는 페이지 제목 옆에 있습니다.
+- **New folder**(새 폴더)(폴더 아이콘)와 **Select**(선택)(체크 아이콘)는 페이지 제목 옆에 있습니다. 삭제한 캐릭터는 [최근 삭제한 항목](../chats/managing-chats.md#recently-deleted)에 30일 동안 보관됩니다.
+
+모든 Library 목록 페이지에서 **New**(새로 만들기)를 클릭하면 아직 저장되지 않은 새 항목이 페이지로 열립니다. **Save**를 클릭하기 전에는 아무것도 저장되지 않습니다.
 
 창이 넓으면 Characters 페이지는 Home이나 다른 Library 목록(Personas, Lorebooks, Presets, Connections, Agents, Assets 등)처럼 Home과 비슷한 너비의 가운데 열에 표시됩니다. 편집하려고 연 캐릭터, 로어북, 프리셋은 계속 전체 너비를 씁니다.
 
@@ -40,7 +42,7 @@
 - **Add to favorites**(즐겨찾기에 추가) 또는 **Remove from favorites**(즐겨찾기에서 제거)는 캐릭터를 열지 않고 즐겨찾기 표시를 바꿉니다.
 - **Export**는 캐릭터를 Marinara 고유 형식으로 다운로드합니다.
 - **Select**는 이 카드를 선택한 상태로 선택 모드를 시작합니다.
-- **Delete**는 확인 후 캐릭터를 삭제합니다.
+- **Delete**는 확인 후 캐릭터를 **Recently deleted**로 이동합니다. **Undo**(되돌리기)가 있는 **Moved … to Recently deleted** 메시지가 몇 초 동안 표시됩니다. 이후에도 30일 동안 [최근 삭제한 항목](../chats/managing-chats.md#recently-deleted)에서 채팅, 로어북 연결, 스프라이트, 갤러리와 함께 복원할 수 있습니다.
 
 ### 직접 정한 순서
 
@@ -62,7 +64,7 @@
 
 막대의 **Tags**에는 라이브러리의 모든 태그가 나열됩니다. 하나를 선택하면 선택한 모든 캐릭터에 붙이며, 이미 모두 그 태그를 갖고 있으면 뗍니다. 맨 위의 **New tag…**로 입력한 태그를 모두에게 추가할 수 있습니다. 대소문자만 다른 기존 태그가 있으면 그 태그를 씁니다.
 
-**Export**는 `marinara-characters.zip`이라는 zip 파일 하나를 다운로드합니다. **Delete**는 먼저 확인을 묻습니다. 선택을 그만두려면 막대의 **X**를 클릭하거나 <kbd>Esc</kbd>를 누르세요.
+**Export**는 `marinara-characters.zip`이라는 zip 파일 하나를 다운로드합니다. **Delete**는 먼저 확인을 묻고 캐릭터를 **Recently deleted**로 이동합니다. **Undo** 한 번으로 모두 되돌릴 수 있습니다. 선택을 그만두려면 막대의 **X**를 클릭하거나 <kbd>Esc</kbd>를 누르세요.
 
 **Favorites first**(즐겨찾기 우선) 정렬과 모든 캐릭터에서 태그를 삭제하는 기능은 아래에서 설명하는 클래식 레이아웃의 Characters 패널에 있습니다. **Settings → Appearance → Theme**(설정 → 모양 → 테마)의 **New layout**으로 전환하고, 같은 방법으로 돌아오세요.
 

@@ -31,7 +31,7 @@
 | 设置 | 作用 |
 | --- | --- |
 | **Visual style**(视觉风格) | **Default (Marinara)**(默认（Marinara）) 是带辉光效果的复古 Y2K 风格。**SillyTavern** 是干净极简的风格。它只改变外观，和从 SillyTavern 导入没有任何关系。**Stage** 使用新布局的梅紫色、黄铜色和深红色。视觉风格会改变强调色、界面底色和效果；聊天模式的颜色（青色的 Conversation、橙色的 Roleplay、粉色的 Game）在所有风格里都保持一致，沿用这些颜色的 Home 组件和徽章也一样。 |
-| **New layout (UI overhaul preview)**(新布局（界面改版预览）) | 默认开启。关闭后回到经典布局。这些指南优先介绍新布局。 |
+| **新布局** | 默认开启。关闭后回到经典布局。这些指南优先介绍新布局。 |
 | **Look on this device**(本设备外观) | **Same as my other devices**(与其他设备相同)（默认）会在所有设备间共享视觉风格、颜色、字体和自定义主题。**Only this device**(仅此设备) 让这台设备使用独立的外观，例如手机用浅色，电脑用深色。 |
 | **Color scheme**(配色方案) | 可选 **Dark**(深色)（默认）、**Light**(浅色)、**Follow system**(跟随系统) 或 **Follow time of day**(跟随时段)，最后一项会根据这台设备的时钟，在指定时间切换。 |
 | **Custom mouse pointer**(自定义鼠标指针) | 默认开启，使用 Marinara 的强调色光标。关闭它就改用系统光标，也可以把光标交给自定义主题设置。 |
@@ -58,7 +58,7 @@
 | **Extra extra large**(超超大) | 30 px |
 | **Maximum**(最大) | 34 px |
 
-在手机上使用较大的显示大小时，界面会为大字腾出空间。顶栏按钮不再继续放大，聊天标题只显示模式符号，不显示缩写（**CO**、**RP** 或 **GM**）。Home 的 **Conversation**、**Roleplay** 和 **Game** 按钮会分成更多行显示，不会截短名称。**Continue chatting**(继续聊天) 用符号表示各聊天的模式，让聊天名称最多可以显示两行。
+在手机上使用较大的显示大小时，界面会为大字腾出空间。顶栏按钮不再继续放大，聊天标题只显示模式符号，不显示缩写（**CO**、**RP** 或 **GM**）。Home 的 **Conversation**、**Roleplay** 和 **Game** 按钮会分成更多行显示，不会截短名称。**最近聊天** 用符号表示各聊天的模式，让聊天名称最多可以显示两行。
 
 - **Chat font size**(聊天字号) 是一个滑块，控制聊天消息正文的大小，范围从 12 px 到 72 px，默认 16 px。显示的字号对应默认显示大小；调大或调小 **Display size** 会让聊天文字随应用其他部分一起缩放。
 
@@ -127,6 +127,9 @@ Professor Mari 可以帮你制作自定义聊天样式，在聊天里告诉她�
 ## Conversation 选项卡
 
 - **Chat Layout**(聊天布局)（在 **Conversation layout** 里）改变 Conversation 消息的样子，并带实时预览。**Linear**(线性)（默认）显示聊天记录式的逐行排列。**Bubbles**(气泡) 显示即时通讯式的气泡。
+- **Custom bubble width**(自定义气泡宽度) 默认关闭，用来设置宽屏上 **Bubbles** 布局中气泡的最大宽度。关闭时，气泡最多扩展到每行约 65 至 75 个字符的阅读宽度。开启后会显示 **Bubble width**(气泡宽度) 滑块，范围为聊天区域的 40% 至 100%，初始值为 75%；设为 100% 时，气泡会填满头像旁的整行。**Linear** 行原本就占满宽度，不受影响。
+- **Custom message box width**(自定义消息框宽度) 默认关闭，用来缩窄聊天底部的消息框并使其居中。开启后会显示 **Message box width**(消息框宽度) 滑块，范围为聊天区域的 40% 至 100%，初始值为 75%。
+- 手机上以及宽度不足 768 像素的窗口中，这两项设置都保持默认宽度。
 - **Avatar shape**(头像形状) 可选 **Circular**(圆形) 或 **Square**(方形)。头像大小不变。
 - **Profile pictures on phones**(手机上的头像) 设置手机上所有聊天模式中消息旁的头像。**Mini**(迷你)（默认）在每个名字旁放一个小头像，角色的放在名字前，你的放在名字后，让消息保持完整宽度。**Full**(完整) 保留头像栏，**Off** 则不显示头像。平板和电脑始终显示完整头像。
 - **Conversation Theme**(Conversation 主题)（在 **Conversation background** 里）为每个 Conversation 聊天设置背后的双色渐变。**Dark** 和 **Light** 两个选项卡各自保留自己的渐变。这是所有 Conversation 聊天的默认设置，不是针对单个聊天的设置。

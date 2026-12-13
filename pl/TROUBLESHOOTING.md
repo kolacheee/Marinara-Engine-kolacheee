@@ -13,8 +13,8 @@ Znajdź swój objaw i wykonaj opisaną naprawę. Większość problemów znika p
 Sprawdź po kolei poniższe punkty.
 
 1. Poszukaj powiadomienia (krótkiego komunikatu na dole ekranu). Zwykle nazywa ono problem. Zobacz [Błędy połączeń i generowania](#connection-and-generation-errors).
-2. Sprawdź, czy czat ma konto i model: otwórz **Ustawienia czatu** i spójrz na połączenie. Jeśli połączenia nie ma, dodaj konto w panelu **Connections** (Połączenia). Zobacz [Łączenie z dostawcą AI](connections/connecting-to-a-provider.md).
-3. Sprawdź, czy klucz API jest poprawny i czy na koncie są środki. Błędny klucz albo puste saldo to częsta przyczyna.
+2. Sprawdź, czy czat ma połączenie i model: otwórz **Ustawienia czatu** i spójrz na połączenie. Jeśli połączenia nie ma, dodaj połączenie w panelu **Połączenia**. Zobacz [Łączenie z dostawcą AI](connections/connecting-to-a-provider.md).
+3. Sprawdź, czy klucz API jest poprawny i czy na połączeniu są środki. Błędny klucz albo puste saldo to częsta przyczyna.
 4. Sprawdź nazwę modelu, a przy serwerze lokalnym, takim jak Ollama albo LM Studio, to, czy serwer działa.
 5. Wyślij wiadomość jeszcze raz albo wybierz inny model.
 
@@ -81,14 +81,14 @@ Błędy generowania pojawiają się jako powiadomienie na dole ekranu. Podaje on
 
 | Komunikat lub objaw | Rozwiązanie |
 | --- | --- |
-| **No API connection configured for this chat** | Czat nie ma konta. Dodaj je w panelu **Connections**, a potem wybierz je dla czatu. Zobacz [Łączenie z dostawcą AI](connections/connecting-to-a-provider.md). |
+| **No API connection configured for this chat** | Czat nie ma połączenia. Dodaj je w panelu **Połączenia**, a potem wybierz je dla czatu. Zobacz [Łączenie z dostawcą AI](connections/connecting-to-a-provider.md). |
 | Model nie przyjmuje jakiegoś parametru | Otwórz **Ustawienia czatu → Parametry zaawansowane** i wyłącz przełącznik obok parametru, który podaje powiadomienie. |
 | Model zgłasza, że parametr jest wymagany | Włącz przełącznik tego parametru. |
 | **This model's chat template needs user and assistant messages to take turns** | Niektóre modele lokalne, na przykład modele z rodziny Mistral uruchamiane przez llama.cpp, wymagają wiadomości na przemian. Marinara łączy wiadomości następujące bezpośrednio po sobie i jeden raz próbuje ponownie. Jeśli problem nie znika, ustaw **Post-Processing Messages** (przetwarzanie wiadomości) na **Single User Message** (jedna wiadomość użytkownika) w **Ustawienia czatu → Parametry zaawansowane** albo udostępnij model z mniej restrykcyjnym szablonem czatu. |
-| **The AI returned an empty response. Try sending your message again.** | Wyślij wiadomość ponownie. Jeśli to się powtarza, spróbuj innego modelu albo konta. |
+| **The AI returned an empty response. Try sending your message again.** | Wyślij wiadomość ponownie. Jeśli to się powtarza, spróbuj innego modelu albo połączenia. |
 | **The model declined this request** (model odrzucił to żądanie) | Model odmówił napisania tej odpowiedzi. W trybie Game Mode zobacz [Model odmawia rozegrania tury](game/getting-started.md#the-model-declines-a-turn). W pozostałych trybach ponów próbę, a potem spróbuj innego modelu, presetu lub karty postaci. |
 | **A generation is already in progress for this chat** | Odpowiedź wciąż się generuje. Poczekaj albo kliknij **Stop** (zatrzymaj), a potem spróbuj ponownie. |
-| **No connections are marked for the random pool** | Losowe kierowanie jest włączone, ale w puli nie ma żadnego konta. Dodaj konto albo wyłącz losowe kierowanie. |
+| **No connections are marked for the random pool** | Losowe kierowanie jest włączone, ale w puli nie ma żadnego połączenia. Dodaj połączenie albo wyłącz losowe kierowanie. |
 | Każda wiadomość kończy się błędem sieci, a komputer łączy się z internetem tylko przez proxy | Wskaż to proxy aplikacji Marinara. Zobacz [Wychodzące proxy HTTP](CONFIGURATION.md#outbound-http-proxy). |
 
 ## Po aktualizacji
@@ -251,7 +251,7 @@ pnpm --config.trustPolicy=off --config.confirmModulesPurge=false install --froze
 1. Otwórz **Ustawienia czatu → Memory Recall** i sprawdź, czy opcja **Pamięć** jest ustawiona na **Prosta**.
 2. Otwórz **Access memories for this chat** (dostęp do wspomnień tego czatu). W oknie **Memories for This Chat** (wspomnienia tego czatu) sprawdź status każdego fragmentu.
 3. **Waiting for vector** oznacza, że wspomnienie jest jeszcze przetwarzane. Poczekaj, a potem napisz kolejną wiadomość.
-4. **Embedding niedostępny** oznacza, że żadne źródło embeddingów nie działa. Skonfiguruj konto do embeddingów albo pozwól wczytać wbudowany model embeddingów. Aby używać jednego źródła we wszystkich czatach, wybierz je dla zadania **Embeddingi** na stronie **Zadania** w panelu **Połączenia** (**Zadania ›** pod **Model Main**).
+4. **Embedding niedostępny** oznacza, że żadne źródło embeddingów nie działa. Skonfiguruj połączenie do embeddingów albo pozwól wczytać wbudowany model embeddingów. Aby używać jednego źródła we wszystkich czatach, wybierz je dla zadania **Embeddingi** na stronie **Zadania** w panelu **Połączenia** (**Zadania ›** pod **Model Main**).
 
 Wspomnienie powstaje dopiero po co najmniej 5 nowych wiadomościach. Funkcja pokazuje tylko wspomnienia, które mocno pasują do nowej wiadomości, więc może nie zwrócić nic nawet wtedy, gdy wspomnienia istnieją.
 
@@ -263,16 +263,16 @@ Stale świecąca kropka na przycisku **Ustawienia czatu** albo powiadomienie o p
 2. Kliknij **Fix**. Naprawia każdą scenę, którą da się naprawić modelem pomocniczym (Helper model), i nigdy nie zmienia podsumowań edytowanych przez ciebie.
 3. Wybierz numer każdej sceny pod **need your review** (do twojego sprawdzenia), sprawdź jej tekst i postacie w **Access memories for this chat** i kliknij **Save correction** (zapisz poprawkę).
 
-Jeśli **Fix** zatrzyma się z błędem, sprawdź konto modelu pomocniczego, a potem kliknij **Resume processing** (wznów przetwarzanie) albo ponownie **Fix**. Zobacz [Naprawianie problemów z pamięcią](agents/memory.md#fixing-memory-problems).
+Jeśli **Fix** zatrzyma się z błędem, sprawdź połączenie modelu pomocniczego, a potem kliknij **Resume processing** (wznów przetwarzanie) albo ponownie **Fix**. Zobacz [Naprawianie problemów z pamięcią](agents/memory.md#fixing-memory-problems).
 
 ### Podsumowania nie powstają
 
-Podsumowania wymagają działającego konta tekstowego.
+Podsumowania wymagają działającego połączenia tekstowego.
 
-- Tryb Roleplay: otwórz **Ustawienia czatu → Podsumowanie czatu** i sprawdź, czy konto jest ustawione. Przyciskiem **Podsumuj starsze wiadomości** nadrobisz starszy czat.
-- Tryb Conversation: otwórz **Automatyczne podsumowywanie** i przyciskiem **Backfill** (uzupełnienie) ponów nieudane dni.
+- Tryb Roleplay: otwórz **Ustawienia czatu → Podsumowania** i sprawdź, czy połączenie jest ustawione. Przyciskiem **Podsumuj starsze wiadomości** nadrobisz starszy czat.
+- Tryb Conversation: otwórz **Ustawienia czatu → Podsumowania** i przyciskiem **Uzupełnij** ponów nieudane dni.
 - Jeśli czat wymaga zatwierdzania zapisów agenta, podsumowanie od AI czeka na twoje sprawdzenie.
-- Podsumowanie, które ciągle zawodzi, na przykład przez błędny klucz API, jest ponawiane później. Napraw konto, a potem użyj przycisku **Backfill**.
+- Podsumowanie, które ciągle zawodzi, na przykład przez błędny klucz API, jest ponawiane później. Napraw połączenie, a potem użyj przycisku **Uzupełnij**.
 
 ## Problemy z agentami do pobrania
 
@@ -312,10 +312,10 @@ Potem uruchom aplikację Marinara ponownie i kliknij **Reapply Cleanup** (ponown
 Storyboardy zamieniają zakończoną narrację w obrazy klatek kluczowych i opcjonalne klipy. Zobacz [Przewodnik po agencie Storyboard](game/storyboard.md) i [Game Mode: pierwsze kroki](game/getting-started.md).
 
 - Zainstaluj agenta **Storyboard** z **Biblioteka → Agenci**, a potem włącz dla czatu **Włącz agentów** i **Włącz scenorysy** (włączenie storyboardów).
-- Klatki kluczowe wymagają konta do generowania obrazów. Klipy wymagają dodatkowo konta wideo.
+- Klatki kluczowe wymagają połączenia do generowania obrazów. Klipy wymagają dodatkowo połączenia wideo.
 - Tryb Game Mode, storyboardy automatyczne: otwórz **Ustawienia czatu → Agents → Storyboards** i sprawdź, czy **Automatyczne ilustracje scenorysu** jest włączone. Jeśli mają powstawać klipy, włącz **Automatyczne animacje scenorysu**.
 - Ręczne wideo sceny: otwórz **Ustawienia czatu → Gallery** (ustawienia czatu, galeria), wygeneruj lub wgraj obraz, a potem użyj **Video** (wideo) albo **Animate** (animuj). Sprawdź zakładkę **Videos** (filmy).
-- Tryb Roleplay: dodaj do czatu agenta **Storyboard**. Wybierz **Still images** (obrazy statyczne) albo **Animations** (animacje), ustaw **Messages per episode** (wiadomości na odcinek) i wybierz konto do generowania obrazów. Opcja **Manual only** (tylko ręcznie) uruchamia storyboard przyciskiem **Create storyboard** (utworzenie storyboardu) w sekcji **Gallery** w **Ustawienia czatu**.
+- Tryb Roleplay: dodaj do czatu agenta **Storyboard**. Wybierz **Still images** (obrazy statyczne) albo **Animations** (animacje), ustaw **Messages per episode** (wiadomości na odcinek) i wybierz połączenie do generowania obrazów. Opcja **Manual only** (tylko ręcznie) uruchamia storyboard przyciskiem **Create storyboard** (utworzenie storyboardu) w sekcji **Gallery** w **Ustawienia czatu**.
 - Jeśli własny prompt działa lepiej ze wszystkimi postaciami naraz, wyłącz **Używaj promptów postaci NovelAI**.
 - Wolne usługi mogą przekroczyć limit czasu. Zwiększ `IMAGE_GEN_TIMEOUT_MS` lub `VIDEO_GEN_TIMEOUT_MS` w pliku `.env`, a potem uruchom aplikację Marinara ponownie.
 - Jeśli widzisz `Outbound response exceeded 31457280 bytes`, odpowiedź usługi obrazów przekroczyła domyślny limit 30 MiB dla odpowiedzi, które Marinara wczytuje do pamięci. ComfyUI może osiągnąć ten limit, gdy zapisuje w pliku workflow lub obrazy referencyjne. Wyłącz metadane w ComfyUI albo zwiększ `IMAGE_GEN_MAX_RESPONSE_BYTES` w pliku `.env` i uruchom aplikację Marinara ponownie. Zobacz [Limity czasu i rozmiaru odpowiedzi z obrazami](CONFIGURATION.md#timeouts), gdzie opisano osobne limity dla obrazów 4K przesyłanych strumieniowo z natywnego API Gemini.
@@ -333,7 +333,7 @@ Przy konfiguracji świata i kończeniu sesji okno najpierw proponuje **Spróbuj 
 ## Głos, rozmowy i TTS
 
 - **Postacie nie mówią podczas rozmowy.** Funkcja Text to Speech (synteza mowy) nie jest skonfigurowana. Otwórz **Połączenia → Zamiana tekstu na mowę**, włącz ją, wybierz źródło, wpisz klucz, wybierz głos i zapisz. Postać bez głosu pojawia się wyłącznie jako tekst.
-- **Mowa urywa się z komunikatem "No audio after N s".** Twój serwer głosu działa wolniej, niż Marinara na niego czeka. Lokalny serwer na laptopie często tak działa. `N` to twój obecny limit czasu. Zwiększ **Request timeout (seconds)** (limit czasu żądania w sekundach) w **Połączenia → Zamiana tekstu na mowę** albo w koncie audio wskazanym w komunikacie. Zobacz [Limit czasu żądania](media/tts-setup.md#request-timeout).
+- **Mowa urywa się z komunikatem "No audio after N s".** Twój serwer głosu działa wolniej, niż Marinara na niego czeka. Lokalny serwer na laptopie często tak działa. `N` to twój obecny limit czasu. Zwiększ **Request timeout (seconds)** (limit czasu żądania w sekundach) w **Połączenia → Zamiana tekstu na mowę** albo w połączeniu audio wskazanym w komunikacie. Zobacz [Limit czasu żądania](media/tts-setup.md#request-timeout).
 - **Mikrofon nie działa.** Zainstaluj agenta **Calls** z **Biblioteka → Agenci**. Potem otwórz **Połączenia → Zamiana mowy na tekst**, znajdź **Local speech model** (lokalny model mowy) w grupie **On this device** (na tym urządzeniu), wybierz model Whisper i kliknij **Download Whisper** (pobranie modelu Whisper). Firefox tego wymaga, bo nie ma wbudowanego w przeglądarkę rozpoznawania mowy. Odinstalowanie agenta Calls usuwa jego modele Whisper. Możesz też użyć własnego serwera: zobacz [Użyj własnego serwera zamiany mowy na tekst](conversation/calls.md#use-your-own-speech-to-text-server).
 - **Local Whisper is disabled in Lite mode.** Obraz lite nie potrafi uruchomić lokalnego modelu mowy. Użyj pełnej instalacji.
 

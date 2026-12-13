@@ -1,8 +1,8 @@
 # 支持的 AI 服务商
 
-本页是一份参考资料，列出 Marinara Engine 能连接的主要服务：每个服务去哪里拿 API 密钥、默认地址是什么，以及有哪些特殊之处。想一步步添加账号，请先读[连接 AI 服务商](connecting-to-a-provider.md)。
+本页是一份参考资料，列出 Marinara Engine 能连接的主要服务：每个服务去哪里拿 API 密钥、默认地址是什么，以及有哪些特殊之处。想一步步添加连接，请先读[连接 AI 服务商](connecting-to-a-provider.md)。
 
-点击 **New connection**(新建连接) 后，在对应生成内容的选项卡里选择服务：**Text**(文本)、**Image**(图片)、**Video**(视频)、**Voice**(语音) 或 **Decision**(决策)。在搜索框输入文字会搜索所有选项卡。列表中的名称与下文一致。地址是 Marinara 发送请求的网址，属于账号设置：点击账号卡片上的 **Key, address, balance**(密钥、地址、余额)，打开 **Edit account**(编辑账号)，其中的字段叫 **Address**(地址)。已知服务的地址由 Marinara 自动填好。只有使用代理或自己运行的服务器时才需要改。模型使用所属账号的地址；如果代理为每个服务商分配了不同路径，可以在模型编辑器里点击 **+ Own address**(+ 独立地址)，让某个模型使用同一服务器上的其他路径。
+点击 **New connection**(新建连接) 后，在对应生成内容的选项卡里选择服务：**Text**(文本)、**Image**(图片)、**Video**(视频)、**Voice**(语音) 或 **Decision**(决策)。在搜索框输入文字会搜索所有选项卡。列表中的名称与下文一致。地址是 Marinara 发送请求的网址，属于连接设置：点击连接卡片上的 **Key, address, balance**(密钥、地址、余额)，打开 **Edit connection**(编辑连接)，其中的字段叫 **Address**(地址)。已知服务的地址由 Marinara 自动填好。只有使用代理或自己运行的服务器时才需要改。模型使用所属连接的地址；如果代理为每个服务商分配了不同路径，可以在模型编辑器里点击 **+ Own address**(+ 独立地址)，让某个模型使用同一服务器上的其他路径。
 
 模型变动频繁，所以本页不列出它们。连接之后，模型列表会在选择器里载入。在选择器里点击 **Refresh model list**(刷新模型列表) 可以重新载入。
 
@@ -22,11 +22,11 @@
 | OpenRouter | `openrouter.ai/keys` |
 | NanoGPT | `nano-gpt.com/api` |
 | xAI / Grok | `console.x.ai` |
-| Arli AI | `www.arliai.com/account` |
+| Arli AI | `www.arliai.com/connection` |
 | Z.AI | `z.ai/manage-apikey/apikey-list` |
 | DeepSeek | `platform.deepseek.com/api_keys` |
 | AI Horde | `aihorde.net/register` (可选，见 [AI Horde](#ai-horde)) |
-| BeaverNet | `net.beaverai.org/account` |
+| BeaverNet | `net.beaverai.org/connection` |
 | OpenAI-compatible、Claude (Subscription)、OpenAI (ChatGPT)、Grok CLI (Subscription) | 没有密钥页面。见下面的说明。 |
 
 默认地址如下，Marinara 会自动替你填好：
@@ -58,7 +58,7 @@
 
 ### OpenAI
 
-**OpenAI** 提供 GPT 系列模型。要生成 DALL-E 图像，添加 **OpenAI**，在同一个账号上选择 **Image**(图像) 模型。其他用同一个密钥生成图像的服务也是这样。
+**OpenAI** 提供 GPT 系列模型。要生成 DALL-E 图像，添加 **OpenAI**，在同一个连接上选择 **Image**(图像) 模型。其他用同一个密钥生成图像的服务也是这样。
 
 ### Anthropic
 
@@ -70,7 +70,7 @@
 
 **Google Vertex AI** 通过一个 Google Cloud 项目运行 Gemini，需要更多配置。编辑地址，把 `YOUR_PROJECT_ID` 换成你的项目 ID。如果地区不是 `us-central1`，也要改掉。**API key** 输入框接受下面任意一种，Marinara 会识别你粘贴的是哪一种：
 
-1. 服务账号 JSON 密钥（Google Cloud 给你的、指明某个服务账号的文件）。
+1. 服务连接 JSON 密钥（Google Cloud 给你的、指明某个服务连接的文件）。
 2. OAuth 访问 Token，例如 `gcloud auth print-access-token` 的输出。
 3. Vertex API 密钥。
 
@@ -85,7 +85,7 @@
 **OpenRouter** 是聚合服务，在模型编辑器里多出两个选项：
 
 - **Preferred provider**(优先服务商) 强制把请求路由到指定的一个后端。名称必须与 OpenRouter 模型页上的一致。留空则自动路由。
-- **Enable prompt caching**(启用提示词缓存) 会标记提示词中模型可以在下一条消息时复用的部分，让长聊天更省钱。添加到 OpenRouter 账号的每个模型都默认开启它。具体标记哪些部分取决于模型：
+- **Enable prompt caching**(启用提示词缓存) 会标记提示词中模型可以在下一条消息时复用的部分，让长聊天更省钱。添加到 OpenRouter 连接的每个模型都默认开启它。具体标记哪些部分取决于模型：
 
 | 模型 | 缓存内容 | 保留时间 |
 | --- | --- | --- |
@@ -105,7 +105,7 @@ Marinara 还会要求 OpenRouter 让每个聊天始终使用同一个后端，�
 
 ### NanoGPT
 
-**NanoGPT** 是没有内置模型清单的聚合服务。连接之后，选择器会载入你账号可用的模型。它会读取 NanoGPT 的详细模型目录，并标出哪些模型包含在你的订阅里：
+**NanoGPT** 是没有内置模型清单的聚合服务。连接之后，选择器会载入你连接可用的模型。它会读取 NanoGPT 的详细模型目录，并标出哪些模型包含在你的订阅里：
 
 | 标记 | 含义 |
 | --- | --- |
@@ -116,9 +116,9 @@ Marinara 还会要求 OpenRouter 让每个聊天始终使用同一个后端，�
 
 #### 订阅用量
 
-有 NanoGPT 订阅时，账号可以显示你的实时额度。
+有 NanoGPT 订阅时，连接可以显示你的实时额度。
 
-1. 点击账号行上的 **⋯**，选择 **Edit account**(编辑账号)，打开 **Usage and balance**(用量与余额)。
+1. 点击连接行上的 **⋯**，选择 **Edit connection**(编辑连接)，打开 **Usage and balance**(用量与余额)。
 2. 如果外部读取是关闭的，点击 **Turn on**(开启)。要添加管理密钥，点击 **Add a usage-only key**(添加仅限用量的密钥)，粘贴进去，再点击 **Show usage**(显示用量)。
 3. 开启 **Show the usage meter on the card**(在卡片上显示用量条) 并保存。
 
@@ -137,7 +137,7 @@ Marinara 还会要求 OpenRouter 让每个聊天始终使用同一个后端，�
 
 ### Arli AI
 
-**Arli AI** 是一项托管聊天服务，没有内置模型清单。连接之后，选择器会载入它的模型。要用 Arli AI 生成图像，添加 **Arli AI**，在同一个账号上选择 **Image** 模型。
+**Arli AI** 是一项托管聊天服务，没有内置模型清单。连接之后，选择器会载入它的模型。要用 Arli AI 生成图像，添加 **Arli AI**，在同一个连接上选择 **Image** 模型。
 
 ### Z.AI
 
@@ -155,7 +155,7 @@ GLM 5.4 仅在 GLM Coding Plan 提供。将 **地址** 设为 `https://api.z.ai/
 
 ### AI Horde
 
-**AI Horde** 是志愿者在自己电脑运行模型的免费网络。其入口会用 AI Horde 地址创建 **OpenAI-compatible** 账号。
+**AI Horde** 是志愿者在自己电脑运行模型的免费网络。其入口会用 AI Horde 地址创建 **OpenAI-compatible** 连接。
 
 **API 密钥** 初始为匿名密钥 `0000000000`，无需账号。匿名请求排队最久。`aihorde.net/register` 的免费密钥等待更短；分享电脑资源可赚 kudos（提高请求排队优先级的 Horde 积分）。
 
@@ -163,7 +163,7 @@ GLM 5.4 仅在 GLM Coding Plan 提供。将 **地址** 设为 `https://api.z.ai/
 
 ### BeaverNet
 
-**BeaverNet** 是免费社区网络：有闲置显卡的人运行模型，其他人使用。其入口用 BeaverNet 地址创建 **OpenAI-compatible** 账号。在 `net.beaverai.org/account` 创建免费密钥。
+**BeaverNet** 是免费社区网络：有闲置显卡的人运行模型，其他人使用。其入口用 BeaverNet 地址创建 **OpenAI-compatible** 连接。在 `net.beaverai.org/connection` 创建免费密钥。
 
 ### OpenAI-compatible
 
@@ -175,7 +175,7 @@ NovelAI 目前只提供图像服务，没有聊天入口。
 
 **Images & video** 下的每个按钮都有自己的地址，以及自己那套是否需要密钥的规则。这些按钮包括 Stability AI、Together AI、NovelAI、Venice.ai、Atlas Cloud、fal.ai、SpicyAPI、Pollinations、Stable Horde、Seedance 2.0，以及本地服务器：ComfyUI、SD Web UI (AUTOMATIC1111 / Forge)、SwarmUI、RunPod Serverless (ComfyUI)、Draw Things 和 Block Entropy。Draw Things、ComfyUI、SwarmUI、SD Web UI 和 RunPod 带有 **Self-hosted**(自托管) 标签。
 
-OpenAI、OpenRouter、xAI、NanoGPT、Arli AI、Z.AI 和 Google 的图像和视频模型，来自你在该服务上的聊天账号。先添加聊天账号，再在上面选择 **Image** 或 **Video**(视频) 模型。
+OpenAI、OpenRouter、xAI、NanoGPT、Arli AI、Z.AI 和 Google 的图像和视频模型，来自你在该服务上的聊天连接。先添加聊天连接，再在上面选择 **Image** 或 **Video**(视频) 模型。
 
 见[图像生成服务商与设置](../media/image-providers.md)和[场景视频生成](../media/scene-video.md)。
 
@@ -198,11 +198,11 @@ OpenAI、OpenRouter、xAI、NanoGPT、Arli AI、Z.AI 和 Google 的图像和视�
 
 每个来源都会填好默认的地址和模型。**Default voice**(默认声音) 是在没有设置更具体的声音（比如单个角色的声音）时使用的声音。**Request timeout (seconds)**(请求超时，单位为秒) 是 Marinara 等待一句语音的时长。语音服务器较慢时调高它。
 
-要选择 Marinara 默认使用的语音账号，点击 Connections 页面主模型下方的 **Jobs ›**(任务 ›)，再点击 **Voice (Text to Speech)**(语音（文本转语音）)。要用它朗读消息，在 **Text to Speech**(文本转语音) 卡片里把它选为 **Source**(来源)。见 [Text to Speech (TTS) 设置](../media/tts-setup.md)和[使用音频连接](../media/tts-setup.md#use-a-voice-model-from-an-account)。
+要选择 Marinara 默认使用的语音连接，点击 Connections 页面主模型下方的 **Jobs ›**(任务 ›)，再点击 **Voice (Text to Speech)**(语音（文本转语音）)。要用它朗读消息，在 **Text to Speech**(文本转语音) 卡片里把它选为 **Source**(来源)。见 [Text to Speech (TTS) 设置](../media/tts-setup.md)和[使用音频连接](../media/tts-setup.md#use-a-voice-model-from-a-connection)。
 
 ## 音乐与音效
 
-这类账号用于生成纯器乐音乐和音效，与语音分开。要添加一个，进入 **Library → Connections → New connection**(资料库 → 连接 → 新建连接)，点击 **Music**(音乐)，再点击 **ElevenLabs**、**SunoAPI** 或 **Own music server**(自己的音乐服务器)。见[添加音乐与音效账号](connecting-to-a-provider.md#adding-a-music--sound-effects-account)。升级（见下文）或导入也可以创建这类账号。用 **Edit model**(编辑模型) 编辑它，在里面选择服务，并开启 **Music generation**(音乐生成)、**Sound-effect generation**(音效生成)，或同时开启两项。Game 设置会在 **Music & Sound Effects account**(音乐与音效账号) 里要求选一个，默认选项是 **Use the default Music & Sound Effects account**(使用默认的音乐与音效账号)。
+这类连接用于生成纯器乐音乐和音效，与语音分开。要添加一个，进入 **Library → Connections → New connection**(资料库 → 连接 → 新建连接)，点击 **Music**(音乐)，再点击 **ElevenLabs**、**SunoAPI** 或 **Own music server**(自己的音乐服务器)。见[添加音乐与音效连接](connecting-to-a-provider.md#adding-a-music--sound-effects-connection)。升级（见下文）或导入也可以创建这类连接。用 **Edit model**(编辑模型) 编辑它，在里面选择服务，并开启 **Music generation**(音乐生成)、**Sound-effect generation**(音效生成)，或同时开启两项。Game 设置会在 **Music & Sound Effects connection**(音乐与音效连接) 里要求选一个，默认选项是 **Use the default Music & Sound Effects connection**(使用默认的音乐与音效连接)。
 
 可用的服务：
 
@@ -216,7 +216,7 @@ OpenAI、OpenRouter、xAI、NanoGPT、Arli AI、Z.AI 和 Google 的图像和视�
 - 音乐风格提示词最多 1,000 个字符，音效提示词最多 500 个字符。
 - 每次请求都可能在服务商那里产生费用。见[音乐 API](https://docs.sunoapi.org/suno-api/generate-music) 和[音效 API](https://docs.sunoapi.org/suno-api/generate-sounds)。SunoAPI 音效尚未用付费账号验证过。
 
-升级时，每个开启了生成的 Audio 账号都会多出一个单独的 Music & Sound Effects 账号。旧版独立的 ElevenLabs Game 设置也可能创建自己的账号，所以你可能会看到不止一个。语音账号和声音分配保持不变，已保存的 Game 账号 ID 也不会变。只有对应的迁移账号可用，并且开启了音乐或音效选项时，才能生成。否则，请选另一个合适的账号。删除迁移出来的账号后，重启时不会重新创建它。从档案恢复的端点，在你本地检查并保存之前都不可用。
+升级时，每个开启了生成的 Audio 连接都会多出一个单独的 Music & Sound Effects 连接。旧版独立的 ElevenLabs Game 设置也可能创建自己的连接，所以你可能会看到不止一个。语音连接和声音分配保持不变，已保存的 Game 账号 ID 也不会变。只有对应的迁移连接可用，并且开启了音乐或音效选项时，才能生成。否则，请选另一个合适的连接。删除迁移出来的连接后，重启时不会重新创建它。从档案恢复的端点，在你本地检查并保存之前都不可用。
 
 按游戏单独开启生成音频，或者在 Roleplay 的命令设置里开启 **Sound effects**(音效)，就能使用 `[sound: description]`。Gacha Forge 有自己的生成音频设置。关闭生成时，Game 自带的音频仍然可用。
 
@@ -224,9 +224,9 @@ OpenAI、OpenRouter、xAI、NanoGPT、Arli AI、Z.AI 和 Google 的图像和视�
 
 嵌入把文本转成一串串数字，让 Marinara 能找出相关的文本。世界书的语义搜索和 Memory Recall(记忆功能) 都靠它驱动。大多数聊天服务都允许你在模型的 **Edit model** 窗口中，通过 **More**(更多) → **Semantic search (embeddings)**(语义搜索与嵌入) 设置嵌入模型，以及可选的 **Embedding endpoint URL**(嵌入端点 URL)。
 
-**Anthropic**、**Claude (Subscription)**、**OpenAI (ChatGPT)** 和 **Grok CLI (Subscription)** 无法生成嵌入。遇到这几家，就用 **Embedding provider**(嵌入服务商) 下拉菜单借用另一个账号，比如某个 OpenAI 兼容账号、**Google Gemini** 或 **Built-in model**(内置模型)。
+**Anthropic**、**Claude (Subscription)**、**OpenAI (ChatGPT)** 和 **Grok CLI (Subscription)** 无法生成嵌入。遇到这几家，就用 **Embedding provider**(嵌入服务商) 下拉菜单借用另一个连接，比如某个 OpenAI 兼容连接、**Google Gemini** 或 **Built-in model**(内置模型)。
 
-想让所有没有自己嵌入设置的账号都使用同一个嵌入来源，点击 Connections 页面主模型下方的 **Jobs ›**，再点击 **Embeddings**(嵌入)。**Marinara's own search**(Marinara 自带的搜索) 会保留内置的嵌入模型。账号自己的嵌入模型或 **Embedding provider** 仍然优先。更改之后，请重新向量化你的世界书和记忆。见[世界书的语义搜索](../lorebooks/semantic-search.md)。
+想让所有没有自己嵌入设置的连接都使用同一个嵌入来源，点击 Connections 页面主模型下方的 **Jobs ›**，再点击 **Embeddings**(嵌入)。**Marinara's own search**(Marinara 自带的搜索) 会保留内置的嵌入模型。账号自己的嵌入模型或 **Embedding provider** 仍然优先。更改之后，请重新向量化你的世界书和记忆。见[世界书的语义搜索](../lorebooks/semantic-search.md)。
 
 ### 内置嵌入模型
 
@@ -238,9 +238,23 @@ Marinara 可以在你的电脑上运行嵌入模型，无需账号。打开 **�
 | EmbeddingGemma-300M | 0.33 GB | 配置较低的电脑、较短的文本 |
 | Nemotron-3.5-Embed-1B | 2.06 GB | 文本和图片 |
 
-Nemotron-3.5-Embed-1B 也能读取图片。将它设为 **嵌入** 模型后，[知识检索](../agents/knowledge-sources.md#search-files-by-page) 会根据画面内容查找 PDF 页面，[按含义匹配资源](../game/game-assets.md#match-assets-by-meaning) 会查看背景图片，[背景复用](../media/scene-backgrounds.md) 会查看资料库里的图片。它需要更多内存（运行时约 3.6 GB），使用处理器读取一张图片约需 10 到 15 秒，使用显卡则更快。如果电脑上还没有决策模型使用的新版 llama.cpp 程序，下载时也会一并下载。它不支持波兰语。
+Nemotron-3.5-Embed-1B 也能读取图片。将它设为 **嵌入** 模型后，[知识检索](../agents/knowledge-sources.md#search-files-by-page) 会根据画面内容查找 PDF 页面，[按含义匹配资源](../game/game-assets.md#match-assets-by-meaning) 会查看背景图片，[背景复用](../media/scene-backgrounds.md) 会查看资料库里的图片，[背景智能体](../roleplay/backgrounds.md) 能选择名称难以辨认的资料库图片，资料库的[背景页面](../appearance/chat-backgrounds.md#find-pictures-by-what-they-show) 能按画面内容查找图片，[表情和贴纸](../conversation/emoji-stickers-gifs.md) 也能按图片内容提供候选项。它需要更多内存（运行时约 3.6 GB），使用处理器读取一张图片约需 10 到 15 秒，使用显卡则更快。如果电脑上还没有决策模型使用的新版 llama.cpp 程序，下载时也会一并下载。它不支持波兰语。
 
-可以安全切换模型：Marinara 不会混用两个模型的向量，而是用新模型重新生成。
+可以安全切换模型：Marinara 不会混用两个模型的向量。切换后要重新向量化世界书和记忆。文件页面、资源匹配和背景图片会自动重新处理。
+
+### 内置嵌入模型
+
+Marinara 可以在你的电脑上运行嵌入模型，无需账号。打开 **连接**，进入 **内置** 选项卡，打开 **内置模型**。向下滚动到 **内置模型（嵌入）**，在 **模型** 中选择模型并下载。点击 **用于嵌入**，就能将它设为 **嵌入** 任务使用的模型。
+
+| 模型 | 下载大小 | 适合用途 |
+| --- | --- | --- |
+| Qwen3-Embedding-0.6B(**推荐**) | 0.64 GB | 文本效果最佳，适合长文本 |
+| EmbeddingGemma-300M | 0.33 GB | 配置较低的电脑、较短的文本 |
+| Nemotron-3.5-Embed-1B | 2.06 GB | 文本和图片 |
+
+Nemotron-3.5-Embed-1B 也能读取图片。将它设为 **嵌入** 模型后，[知识检索](../agents/knowledge-sources.md#search-files-by-page) 会根据画面内容查找 PDF 页面，[按含义匹配资源](../game/game-assets.md#match-assets-by-meaning) 会查看背景图片，[背景复用](../media/illustrator-agent.md#check-pictures-with-a-decision-model) 会查看资料库里的图片，[背景智能体](../roleplay/backgrounds.md) 能选择名称难以辨认的资料库图片，资料库的[背景页面](../appearance/chat-backgrounds.md#find-pictures-by-what-they-show) 能按画面内容查找图片，[表情和贴纸](../conversation/emoji-stickers-gifs.md) 也能按图片内容提供候选项。它需要更多内存（运行时约 3.6 GB），使用处理器读取一张图片约需 10 到 15 秒，使用显卡则更快。如果电脑上还没有决策模型使用的新版 llama.cpp 程序，下载时也会一并下载。它不支持波兰语。
+
+可以安全切换模型：Marinara 不会混用两个模型的向量。切换后要重新向量化世界书和记忆。文件页面、资源匹配和背景图片会自动重新处理。
 
 ## 超时
 

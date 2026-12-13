@@ -4,6 +4,8 @@ Marinara répond au clavier sur ordinateur et aux gestes sur téléphone ou tabl
 
 Sur Mac, <kbd>Ctrl</kbd> signifie <kbd>⌘</kbd> et <kbd>Alt</kbd> signifie <kbd>⌥</kbd> (Option), sauf indication contraire. Search (<kbd>⌘</kbd>+<kbd>K</kbd>) et le chat de Professor Mari (<kbd>⌘</kbd>+<kbd>J</kbd>) s'ouvrent aussi avec <kbd>Ctrl</kbd> sur Mac ou iPad quand tu ne saisis rien dans un champ.
 
+Les boutons qui ont un raccourci l'indiquent dans leur infobulle : Search (<kbd>Ctrl</kbd>+<kbd>K</kbd>), **Demander à Professor Mari** sur l'accueil (<kbd>Ctrl</kbd>+<kbd>J</kbd>), le **✕** de l'onglet ouvert (<kbd>Alt</kbd>+<kbd>W</kbd>) et **Régénérer** sur la dernière réponse (<kbd>Alt</kbd>+<kbd>R</kbd>).
+
 ## Reculer et avancer
 
 Marinara mémorise les pages comme un navigateur : chats, personnages, lorebooks, presets, sections Library, Docs, Professor Mari et Home. Tu peux reculer puis avancer.
@@ -116,7 +118,7 @@ Maintiens un message appuyé pour ouvrir ses actions. Chaque balayage et glissem
 
 - **Retour :** **‹** en haut de page ou **Accueil**.
 - **Onglets :** le bouton en haut à droite montre **Tous les onglets**.
-- **Recherche :** la loupe de la barre.
+- **Recherche :** le bouton **+** de la barre supérieure.
 - **Actualiser :** **Actualiser la liste** dans **⋯** de Chats (sur ordinateur, flèche circulaire en haut).
 - **Réponses :** **Reply 1 of 3** sur la dernière montre les autres versions.
 - **Actions du chat :** appui long sur la ligne.

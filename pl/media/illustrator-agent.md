@@ -146,7 +146,7 @@ Przy wbudowanym [modelu decyzyjnym odczytującym obrazy](../connections/decision
 - **Sprawdzanie obrazów** ogląda każdy nowy obraz, wersję pogodową i selfie oraz sprawdza, czy przedstawia to, o co proszono. Selfie jest też porównywane z awatarem postaci. **Utwórz kolejny, jeśli nie pasuje** rysuje jeszcze raz po nietrafionym wyniku. **Zawsze twórz dwa i zachowuj lepszy** rysuje dwa obrazy i zachowuje lepszy. Każdy dodatkowy obraz to kolejne generowanie obrazu.
 - **Sprawdź też** (pod **Sprawdzanie obrazów**) dodaje twoje własne sprawdzenia, po jednym w wierszu, najwyżej 6, na przykład `Kaelen has short red hair`. Zacznij wiersz od `not:`, jeśli obraz nie może czegoś przedstawiać, na przykład `not: The picture has writing or a watermark`.
 - **Pomiń obraz, jeśli najnowszy już to przedstawia** porównuje najnowszy obraz z czatu z tym, co ma zostać narysowane, i pomija powtórkę. Obrazy, o które prosisz, powstają zawsze.
-- **Użyj ponownie tła z biblioteki, które wygląda jak to miejsce** pokazuje tło z biblioteki pasujące do nowego miejsca, zamiast je malować. Zobacz [Ponowne używanie posiadanych obrazów](scene-backgrounds.md#reusing-pictures-you-already-have).
+- **Użyj ponownie tła z biblioteki, które wygląda jak to miejsce** pokazuje tło z biblioteki pasujące do nowego miejsca, zamiast je malować. Gdy model **Embeddingi** odczytuje obrazy, jak wbudowany Nemotron-3.5-Embed-1B, pierwszeństwo mają 2 tła najbardziej przypominające to miejsce, nawet jeśli nie łączy ich z nim żadne słowo. Zobacz [Ponowne używanie posiadanych obrazów](scene-backgrounds.md#reusing-pictures-you-already-have).
 
 W czacie w trybie Conversation opcja **Sprawdzanie obrazów** znajduje się na karcie Illustrator i dotyczy selfie.
 

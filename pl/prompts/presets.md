@@ -2,7 +2,7 @@
 
 Preset to zapisany schemat promptu, czyli tekstu, który Marinara wysyła do modelu przy każdej odpowiedzi. Decyduje o tym, co trafia do promptu i w jakiej kolejności: twoje instrukcje, karta postaci, twoja persona, historia czatu, wpisy z lorebooków i inne elementy. Zbuduj go w **Preset Editor** (edytor presetów), a potem przypisz do czatu.
 
-Presety budują prompt w czatach **Roleplay**. Czaty **Conversation** i **Game** korzystają zamiast tego z jednego pola promptu (zobacz [Czaty Conversation i Game](#conversation-and-game-chats)). Presety nie wymagają klucza API, ale do wysłania promptu nadal potrzebne jest działające konto. Zobacz [Łączenie z dostawcą AI](../connections/connecting-to-a-provider.md).
+Presety budują prompt w czatach **Roleplay**. Czaty **Conversation** i **Game** korzystają zamiast tego z jednego pola promptu (zobacz [Czaty Conversation i Game](#conversation-and-game-chats)). Presety nie wymagają klucza API, ale do wysłania promptu nadal potrzebne jest działające połączenie. Zobacz [Łączenie z dostawcą AI](../connections/connecting-to-a-provider.md).
 
 ## Przypisywanie presetu do czatu
 
@@ -24,9 +24,9 @@ Jeśli preset ma zmienne, otwiera się okno **Configure Preset Variables** (konf
 ## Tworzenie presetu
 
 1. Otwórz **Biblioteka → Presety**. Biblioteka znajduje się po prawej.
-2. Kliknij **Nowy preset**. Otwiera się okno **Utwórz preset**.
+2. Kliknij **Nowy preset**. Nowy, niezapisany preset otwiera się jako strona.
 3. Wpisz nazwę w polu **Name** (nazwa). To pole jest wymagane. Jeśli chcesz, dodaj opis w polu **Description** (opis).
-4. Kliknij **Create** (utwórz). Preset otwiera się w **Preset Editor**.
+4. Kliknij **Zapisz** u góry. Wcześniej nic nie jest zapisywane. Preset otwiera się w **Edytor presetu** z domyślną kolejnością promptu.
 5. Zbuduj prompt w sekcji **Kolejność promptów** po lewej.
 6. Kliknij **Save** (zapisanie) w prawym górnym rogu.
 
@@ -56,6 +56,7 @@ Aby uporządkować presety:
 - **⋯** na końcu wiersza (albo kliknięcie wiersza prawym przyciskiem myszy) udostępnia **Duplikuj**, **Przenieś do folderu**, **Eksportuj**, **Eksportuj do aplikacji SillyTavern**, **Zaznacz** i **Usuń**. **Duplikuj** tworzy edytowalną kopię i otwiera ją – w ten sposób dostosujesz wbudowany preset. Presetu domyślnego nie można usunąć.
 - Przeciągnij wiersz nad inny lub pod niego, żeby ustawić własną kolejność. Menu sortowania przełącza się na **Moja kolejność**.
 - **Nowy folder** (ikona folderu obok tytułu) grupuje presety. Przeciągnij preset na folder albo użyj **Przenieś do folderu**.
+- **Usuń** przenosi utworzony przez ciebie preset do **Ostatnio usunięte**, z przyciskiem **Cofnij** w komunikacie potwierdzenia. Przywróć go tam w ciągu 30 dni. Usunięcie wbudowanego presetu przywraca zamiast tego jego ustawienia domyślne. Zobacz [Ostatnio usunięte](../chats/managing-chats.md#recently-deleted).
 - **Zaznacz** (ikona zaznaczenia obok tytułu) pozwala wybrać kilka presetów, a potem użyć **Przenieś do folderu**, **Eksportuj** (jeden plik `marinara-presets.zip`) albo **Usuń** na pasku u dołu.
 
 Skrypty regex mają własną stronę, [Biblioteka → Skrypty regex](../extending/regex-scripts.md), podobnie jak własne narzędzia: [Biblioteka → Własne narzędzia](../extending/custom-tools.md).
@@ -124,7 +125,7 @@ Usunięcie presetu z panelu **Presety** również przywraca jego wartości domy�
 
 Gdy aktualizacja przynosi nową wersję presetu, Marinara stosuje ją tylko wtedy, gdy preset nie był edytowany. W przeciwnym razie twoje zmiany pozostają, a **Przywróć domyślne** wczytuje nową wersję.
 
-Preset dostarcza tekst promptu, ale żadnych parametrów generowania, więc jego strona **Parametry** nie ma ustawień. Jego starsze zapisane ustawienia próbkowania, rozumowania, formatowania i tokenów są ignorowane, a zamiast nich obowiązują ustawienia twojego konta, nadpisania czatu i wartości domyślne aplikacji.
+Preset dostarcza tekst promptu, ale żadnych parametrów generowania, więc jego strona **Parametry** nie ma ustawień. Jego starsze zapisane ustawienia próbkowania, rozumowania, formatowania i tokenów są ignorowane, a zamiast nich obowiązują ustawienia twojego połączenia, nadpisania czatu i wartości domyślne aplikacji.
 
 ## Sekcje i znaczniki
 
@@ -192,7 +193,7 @@ Przy formacie **XML** grupa staje się jednym tagiem nadrzędnym. Przy **Markdow
 Każda sekcja ma w swoim edytorze ustawienie **Position** (pozycja).
 
 - **Ordered (in sequence)** (po kolei) umieszcza sekcję tam, gdzie stoi na liście. To zwykły wybór.
-- **Depth (from end of chat)** (głębokość od końca czatu) umieszcza ją określoną liczbę wiadomości przed końcem czatu, według liczby **Depth**. Głębokość 0 oznacza miejsce za ostatnią wiadomością. Używaj tego do przypomnień, które model ma widzieć blisko najnowszych wiadomości. Gdy **Przetwarzanie końcowe wiadomości** ma wartość **Zastosuj** (domyślną), sekcja System umieszczona w ten sposób albo za sekcją **Historia czatu** jest wysyłana wewnątrz wiadomości, za którą się znalazła, niezależnie od tego, czy jest to twoja wiadomość, czy wiadomość AI.
+- **Depth (from end of chat)** (głębokość od końca czatu) umieszcza ją określoną liczbę wiadomości przed końcem czatu, według liczby **Depth**. Głębokość 0 oznacza miejsce za ostatnią wiadomością. Używaj tego do przypomnień, które model ma widzieć blisko najnowszych wiadomości. Gdy **Przetwarzanie końcowe wiadomości** ma wartość **Łącz wiadomości o tej samej roli** (domyślną), sekcja System umieszczona w ten sposób albo za sekcją **Historia czatu** jest wysyłana wewnątrz wiadomości, za którą się znalazła, niezależnie od tego, czy jest to twoja wiadomość, czy wiadomość AI.
 
 ## Formaty opakowania
 

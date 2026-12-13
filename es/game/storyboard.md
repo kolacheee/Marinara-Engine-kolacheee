@@ -11,7 +11,7 @@ Los dos modos guardan las imágenes de fotogramas clave en la pestaña **Images*
 
 ## Instala el agente
 
-1. Abre **Library → Agents** (Biblioteca → Agentes) y haz clic en **Available** (Disponibles).
+1. Abre **Library → Agents** (Biblioteca → Agentes) y haz clic en **Todos**.
 2. Busca **Storyboard** y haz clic en **Get** (Obtener).
 3. Abre un chat de Game o de Roleplay, y luego abre **Ajustes del chat → Agentes**.
 4. Activa **Activar agentes** y luego activa **Activar storyboards** en la tarjeta Storyboard.
@@ -26,7 +26,7 @@ El Storyboard de Game Mode usa exactamente un turno de narración del GM ya term
 
 ### Crea un Storyboard de Game
 
-**Antes de empezar:** el juego necesita una cuenta de imagen (la propia del Game o una de la configuración global de Storyboard). Consulta [Proveedores de generación de imágenes y configuración](../media/image-providers.md).
+**Antes de empezar:** el juego necesita una conexión de imagen (la propia del Game o una de la configuración global de Storyboard). Consulta [Proveedores de generación de imágenes y configuración](../media/image-providers.md).
 
 1. Instala Storyboard y abre un chat de Game Mode.
 2. Abre **Ajustes del chat → Agentes**, activa **Activar agentes** y luego **Activar storyboards**.
@@ -66,7 +66,7 @@ Abre **Ajustes del chat → Agentes → Storyboards**.
 | **Prompt de ilustración del storyboard** | Game Scene Illustration | Da formato al fotograma planeado para el servicio de imágenes. |
 | **Prompt de video del storyboard** | Cinematic Scene Video | Da formato al primer fotograma y al plan de movimiento para el servicio de video. |
 
-El paquete también aporta planificadores de NovelAI, cómic, manga y anime, además de planificadores orientados a LTX. Elegir un planificador de animación no activa el video por sí solo. Sigues necesitando **Animaciones automáticas de storyboard** y una cuenta de video.
+El paquete también aporta planificadores de NovelAI, cómic, manga y anime, además de planificadores orientados a LTX. Elegir un planificador de animación no activa el video por sí solo. Sigues necesitando **Animaciones automáticas de storyboard** y una conexión de video.
 
 Cada chat puede anular los valores predeterminados del agente. Ajustes del chat marca los valores heredados como **Using agent default** (Se usa el predeterminado del agente) y ofrece un control para restablecerlos en cuanto anulas uno.
 
@@ -78,9 +78,9 @@ Game Mode mantiene planificadores separados para las imágenes fijas y las anima
 completed GM narration
   -> still or animation planner
   -> Storyboard illustration prompt
-  -> image account
+  -> image connection
   -> optional Storyboard video prompt
-  -> video account
+  -> video connection
 ```
 
 El planificador elige y ordena los momentos de la historia. El prompt de ilustración es un formateador para el servicio, no otro planificador. Con las animaciones activadas, el planificador de animación produce una descripción exacta del primer fotograma y una indicación de movimiento, y el prompt de video convierte esa indicación de movimiento en la solicitud final.
@@ -94,7 +94,7 @@ Para repetir, reproducir/pausar y silenciar, abre **Game controls** (Controles d
 
 ### Storyboard Optimized no es el interruptor del agente
 
-La presentación **Storyboard Optimized** de la página de configuración cambia el prompt de narración del GM para que los turnos incluyan anclas visuales más filmables. No instala ni activa Storyboard, no activa los medios automáticos y no elige las cuentas de imagen y de video. Puedes usar el agente con **Standard** o con **Storyboard Optimized**. Instala y activa el agente por separado.
+La presentación **Storyboard Optimized** de la página de configuración cambia el prompt de narración del GM para que los turnos incluyan anclas visuales más filmables. No instala ni activa Storyboard, no activa los medios automáticos y no elige las conexiones de imagen y de video. Puedes usar el agente con **Standard** o con **Storyboard Optimized**. Instala y activa el agente por separado.
 
 ### Recetas para Game Mode
 
@@ -107,13 +107,13 @@ Cadena: **Illustration Planner** Still Keyframes, **Animation Planner** Comic Pa
 Lista de comprobación del juego:
 
 - **Illustrator**: On (página de configuración, **Más opciones → Funciones**)
-- Cuenta de imagen: Google/Nano Banana, **Estilo de imagen**: Default, y conserva el estilo artístico que generó la configuración
+- Conexión de imagen: Google/Nano Banana, **Estilo de imagen**: Default, y conserva el estilo artístico que generó la configuración
 - **Ilustraciones automáticas de storyboard**: On
 - **Animaciones automáticas de storyboard**: Off
 - **Fotogramas clave por turno**: 3
-- Cuenta de video: None
+- Conexión de video: None
 
-Esto crea Storyboards fijos normales. La cadena de animación Comic Page guardada solo se aplica si más adelante eliges una cuenta de video y activas **Animaciones automáticas de storyboard**.
+Esto crea Storyboards fijos normales. La cadena de animación Comic Page guardada solo se aplica si más adelante eliges una conexión de video y activas **Animaciones automáticas de storyboard**.
 
 #### Etiquetas directas de NovelAI
 
@@ -139,7 +139,7 @@ La plantilla de paso directo envía las etiquetas compactas de NovelAI del plani
 
 Cadena: **Illustration Planner** Still Keyframes como alternativa solo para imágenes fijas, **Animation Planner** LTX Simple Image-to-Video, **Prompt de ilustración del storyboard** Storyboard First Frame, **Prompt de video del storyboard** Narration Passthrough, **Usar la plantilla del storyboard** On.
 
-Con una GPU de 8 GB de VRAM, empieza con un solo fotograma clave a 480p. Cuando funcione, pasa a tres fotogramas clave y a tamaños más grandes. Para la cuenta de ComfyUI, los marcadores de posición y la prueba completa, consulta [Storyboards de LTX 2.3 en Game Mode](ltx-2-3-storyboards.md).
+Con una GPU de 8 GB de VRAM, empieza con un solo fotograma clave a 480p. Cuando funcione, pasa a tres fotogramas clave y a tamaños más grandes. Para la conexión de ComfyUI, los marcadores de posición y la prueba completa, consulta [Storyboards de LTX 2.3 en Game Mode](ltx-2-3-storyboards.md).
 
 <a id="roleplay-storyboards"></a>
 
@@ -154,7 +154,7 @@ Los Storyboards de Roleplay agrupan los intercambios ya terminados en un episodi
 3. Elige un **Automatic mode** (Modo automático):
    - **Manual only**: no hay episodio automático. **Create storyboard** crea un episodio de imágenes fijas cuando lo pides.
    - **Still images**: crea automáticamente un episodio ilustrado.
-   - **Animations**: crea automáticamente las imágenes de fotogramas clave y un clip para cada fotograma. Hace falta una cuenta de video.
+   - **Animations**: crea automáticamente las imágenes de fotogramas clave y un clip para cada fotograma. Hace falta una conexión de video.
 4. Fija **Messages per episode** (Mensajes por episodio) y **Keyframes per episode** (Fotogramas clave por episodio).
 5. Termina una respuesta nueva del asistente, o abre **Ajustes del chat → Galería** y selecciona **Create storyboard**.
 
@@ -189,8 +189,8 @@ Abre **Library → Agents**, haz clic en **Storyboard** y abre su configuración
 
 | Ajuste | Predeterminado | Para qué sirve |
 | --- | --- | --- |
-| Conexión del agente | La cuenta de agente que hayas seleccionado | Planea el storyboard con un modelo. |
-| **Image model** | **Use the chat image connection** (Usar la conexión de imagen del chat) | Crea cada fotograma clave. Hace falta una cuenta de imagen en algún punto de la cadena de reserva. |
+| Conexión del agente | La conexión de agente que hayas seleccionado | Planea el storyboard con un modelo. |
+| **Image model** | **Use the chat image connection** (Usar la conexión de imagen del chat) | Crea cada fotograma clave. Hace falta una conexión de imagen en algún punto de la cadena de reserva. |
 | **Video connection** (Conexión de video) | **Use the chat video connection** (Usar la conexión de video del chat) | Crea los clips cuando las animaciones están activadas. |
 | **Automatic generation** (Generación automática) | Still images | El comportamiento automático inicial de los chats recién activados. |
 | **Keyframes per turn** (Fotogramas clave por turno) | 3 (de 1 a 200) | Cantidad de fotogramas ordenados que se busca. |
@@ -200,15 +200,15 @@ Abre **Library → Agents**, haz clic en **Storyboard** y abre su configuración
 | **Adjuntar la apariencia de la tarjeta** | On | Añade a los prompts de imagen la apariencia del personaje que coincide. Una tarjeta o persona con **Image tags** (Etiquetas de imagen) en uso aporta esas etiquetas en lugar de su prosa de **Appearance** (Apariencia). |
 | **Enviar referencias de avatar** | On | Envía los avatares del personaje y de la persona que coinciden cuando el servicio de imágenes acepta referencias. |
 | **Use the final image template** (Usar la plantilla de imagen final) | On | Da formato a un fotograma planeado antes de que vaya al servicio de imágenes. En un chat de Game, es **Usar la plantilla del storyboard**. |
-| **Use NovelAI character prompts** (Usar prompts de personaje de NovelAI) | On | Prompts nativos por personaje solo en cuentas oficiales compatibles de NovelAI V4 y V4.5. Los demás servicios usan el camino de prompt compartido. |
+| **Use NovelAI character prompts** (Usar prompts de personaje de NovelAI) | On | Prompts nativos por personaje solo en conexiones oficiales compatibles de NovelAI V4 y V4.5. Los demás servicios usan el camino de prompt compartido. |
 
 Para Game Mode, la biblioteca tiene dos vías de planificación, que se eligen según si el juego crea imágenes fijas o clips: **Still planner** (Planificador de imágenes fijas: Still Keyframes de forma predeterminada) y **Animation planner** (Planificador de animación: Comic Page Animation de forma predeterminada). El texto de los planificadores se puede editar en la configuración global del agente, y cada chat de Game elige entre las opciones en sus propios ajustes.
 
 Después de planificar, unos formateadores compartidos crean las solicitudes finales: **Default image prompt** (Prompt de imagen predeterminado: Game Scene Illustration) y **Default video prompt** (Prompt de video predeterminado: Cinematic Scene Video). Cada etapa numerada tiene su propia **Prompt library** contraída: Stage 2 para los formateadores de imagen, Stage 3 para los planificadores de movimiento que tienen en cuenta la imagen y Stage 4 para los formateadores de video que transmiten el prompt sin cambios. Las opciones de imagen también incluyen **Storyboard Illustration** y **Storyboard First Frame**. Las opciones de video incluyen **Anime Game Video**, **Comic Page Video** y **Narration Passthrough**. Los chats de Game y de Roleplay pueden elegir formateadores distintos.
 
-La **Image-aware shot planning** (Planificación de planos según la imagen) de Stage 3 también sigue las **Video prompting instructions** (Instrucciones para prompts de video) de la cuenta de video. Usa ese campo en el editor de cuentas para indicar lo que espera tu modelo de video, como el vocabulario de cámara, la longitud del prompt o las indicaciones de sonido.
+La **Image-aware shot planning** (Planificación de planos según la imagen) de Stage 3 también sigue las **Video prompting instructions** (Instrucciones para prompts de video) de la conexión de video. Usa ese campo en el editor de conexiones para indicar lo que espera tu modelo de video, como el vocabulario de cámara, la longitud del prompt o las indicaciones de sonido.
 
-Las cuentas se eligen de forma un poco distinta según el modo. Roleplay tiene selectores de prompt, de imagen y de video por chat, y **Use global default** hereda la configuración de Storyboard. Game Mode usa sus propias cuentas de planificación, de imagen y de video cuando están configuradas, y si no, recurre a los valores predeterminados del agente. Las imágenes fijas necesitan una cuenta de imagen. Las animaciones necesitan una imagen de fotograma clave generada con éxito y una cuenta de video.
+Las conexiones se eligen de forma un poco distinta según el modo. Roleplay tiene selectores de prompt, de imagen y de video por chat, y **Use global default** hereda la configuración de Storyboard. Game Mode usa sus propias conexiones de planificación, de imagen y de video cuando están configuradas, y si no, recurre a los valores predeterminados del agente. Las imágenes fijas necesitan una conexión de imagen. Las animaciones necesitan una imagen de fotograma clave generada con éxito y una conexión de video.
 
 ## Prompts de imagen y consistencia de los personajes
 
@@ -238,7 +238,7 @@ Los chats de Game existentes pueden conservar ajustes de la antigua interfaz de 
 ### Create storyboard está disponible, pero la generación falla
 
 - Activa **Activar agentes** y **Activar storyboards** en el chat.
-- Elige una cuenta de generación de imágenes válida en la tarjeta Storyboard de Roleplay, en los ajustes de Game o en la configuración global de Storyboard.
+- Elige una conexión de generación de imágenes válida en la tarjeta Storyboard de Roleplay, en los ajustes de Game o en la configuración global de Storyboard.
 - Espera a que termine la respuesta del asistente o del GM y vuelve a intentarlo.
 
 ### Roleplay no creó un episodio automático
@@ -251,7 +251,7 @@ Los chats de Game existentes pueden conservar ajustes de la antigua interfaz de 
 ### Aparecen imágenes, pero no videos
 
 - En Roleplay, elige **Animations**. En Game Mode, activa **Animaciones automáticas de storyboard**.
-- Elige una cuenta de Video Generation que admita entrada de imagen a video.
+- Elige una conexión de Video Generation que admita entrada de imagen a video.
 - Revisa la pestaña **Videos** de la Gallery. Un clip puede terminar después de la imagen de su fotograma clave.
 - Si la planificación recurrió a una alternativa tras un fallo del modelo, Marinara puede conservar las imágenes de reserva y omitir los videos de esa ejecución.
 

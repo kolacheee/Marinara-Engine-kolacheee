@@ -135,7 +135,7 @@ Obie opcje są domyślnie wyłączone; wtedy prompty i dane są identyczne bajt 
 
 ## A4. Odporność
 
-Wszystkie zmiany są sterowane domyślnie wyłączonymi zmiennymi, opisanymi w tabeli odporności `docs/CONFIGURATION.md` i `.env.example`. Osobne pliki pozwalają niezależnie przeglądać, wydzielać i wycofywać. Nowe parametry/pola są opcjonalne; `isRateLimitError` i `base-provider.ts` nie zmieniają się w tym commicie.
+Wszystkie zmiany są sterowane zmiennymi domyślnie wyłączonymi (z wyjątkiem `STORAGE_YIELDING_SERIALIZE`, włączonej od #10574), opisanymi w tabeli odporności `docs/CONFIGURATION.md` i `.env.example`. Osobne pliki pozwalają niezależnie przeglądać, wydzielać i wycofywać. Nowe parametry/pola są opcjonalne; `isRateLimitError` i `base-provider.ts` nie zmieniają się w tym commicie.
 
 <a id="a4a-storage-writes"></a>
 
@@ -146,23 +146,23 @@ Wszystkie zmiany są sterowane domyślnie wyłączonymi zmiennymi, opisanymi w t
 **Dodatki.**
 
 - `STORAGE_SKIP_UNCHANGED_WRITES` pomija zapis, gdy treść odpowiada ostatniemu trwałemu zapisowi procesu, a plik zachował rozmiar i mtime. Plik odzyskany z `.bak` zawsze jest nadpisywany.
-- `STORAGE_YIELDING_SERIALIZE` serializuje duże fragmenty w odcinkach 12 ms, oddając sterowanie pętli zdarzeń. Długi czat nie blokuje innych żądań; wynik bajtowo zgodny z `serializeTableRows`.
+- `STORAGE_YIELDING_SERIALIZE` serializuje duże fragmenty w odcinkach 12 ms, oddając sterowanie pętli zdarzeń. Zapis bardzo długiego czatu nie blokuje innych żądań; wynik jest bajtowo zgodny z `serializeTableRows`. **Domyślnie włączone od #10574**, które zapisuje też tekst dłuższy niż 2 miliony znaków w odcinkach (`textWriteSlices`, nigdy nie rozdzielając pary surogatów): zakodowanie fragmentu o rozmiarze 100 MB w jednym wywołaniu `writeFile` blokowało na około 240 ms. `STORAGE_YIELDING_SERIALIZE=false` przywraca serializację i zapis jednym wywołaniem.
 
-**Bez zmian.** Obie wyłączone: `serializeTableRows`, `beforeTableWrite`, `atomicWriteFile` jak wcześniej. Każdy rzeczywisty zapis używa `atomicWriteFile`.
+**Bez zmian.** Przy wyłączonym `STORAGE_SKIP_UNCHANGED_WRITES` i `STORAGE_YIELDING_SERIALIZE=false`: `serializeTableRows`, `beforeTableWrite`, `atomicWriteFile` jak wcześniej. Każdy rzeczywisty zapis używa `atomicWriteFile`.
 
 **Jak sprawdzić.** `node scripts/run-regressions.mjs --filter robustness-storage-write`
 
-**Jak wyłączyć / wycofać.** Pozostaw obie nieustawione.
+**Jak wyłączyć / wycofać.** Pozostaw `STORAGE_SKIP_UNCHANGED_WRITES` nieustawione i ustaw `STORAGE_YIELDING_SERIALIZE=false`.
 
 <a id="a4b-windows-boot"></a>
 
 ### A4b. Start Windows
 
-**Stan obecny.** Dzierżawa identyfikuje start systemu przez `readBootId()` w `file-backed-store.ts`, uruchamiające PowerShell przy każdym starcie (około 1,5–2 s w Windows) i zapytanie tożsamości `reg.exe`.
+**Stan obecny.** Dzierżawa identyfikuje start systemu przez `readBootId()` w `platform/writer-lease.ts`, uruchamiające PowerShell przy każdym starcie (około 1,5–2 s w Windows) i zapytanie tożsamości `reg.exe`.
 
 **Dodatki.**
 
-- `STORAGE_CACHE_WINDOWS_BOOT_ID` zapisuje dokładny wynik dla danego uruchomienia systemu w `DATA_DIR/.writer-boot-id.json` (`db/writer-boot-id-cache.ts`). Nic w `LOCALAPPDATA`.
+- `STORAGE_CACHE_WINDOWS_BOOT_ID` zapisuje dokładny wynik dla danego uruchomienia systemu w `DATA_DIR/.writer-boot-id.json` (`platform/writer-boot-id-cache.ts`). Nic w `LOCALAPPDATA`.
 - Zawsze aktywne: `reg.exe` i PowerShell dostają `windowsHide`; start bez konsoli nie powoduje mignięcia okna. Bez innych skutków.
 
 **Bez zmian.** Logika dzierżawy i zapytanie; po wyłączeniu odpytywanie przy każdym starcie.
@@ -177,7 +177,7 @@ Wszystkie zmiany są sterowane domyślnie wyłączonymi zmiennymi, opisanymi w t
 
 **Stan obecny.** `packages/server/src/index.ts` obsługuje SIGINT, SIGTERM i poza Windows SIGHUP przez `shutdown(signal)`, ignoruje powtórzenia z warn, ustawia 8-sekundowe `armShutdownDeadline` i czeka na wszystkie runtime przed `closeDB()`. Kolejność zostaje.
 
-**Dodatki.** `lib/shutdown-signals.ts` i `lib/shutdown-steps.ts`, używane przez `index.ts`/`app.ts`:
+**Dodatki.** `platform/shutdown-signals.ts` i `lib/shutdown-steps.ts`, używane przez `index.ts`/`app.ts`:
 
 - `SHUTDOWN_WINDOWS_CONSOLE_SIGNALS`: Ctrl+Break i zamknięcie konsoli wykonują to samo łagodne zamknięcie w około 5 s dostępnych w Windows.
 - `SHUTDOWN_FORCE_EXIT_ON_REPEAT`: drugie Ctrl+C ponad 1,5 s po pierwszym wymusza wyjście.
@@ -233,7 +233,7 @@ Zgodnie z CONTRIBUTING na warn trafiają parsowanie nagłówka czatu SillyTavern
 
 Poprawka zawsze aktywna, nie ustawienie.
 
-**Stan obecny.** `buildApp()` w `packages/server/src/app.ts` rejestruje podstawowe trasy, czeka na `capabilityModuleRuntime.start(app)`, aktywujące pakiety przez `activateOne()` w `services/capability-packages/capability-module-runtime.service.ts`, następnie uruchamia `startServerAutonomousScheduler(app)`. Wewnętrzne `app.inject()` pochodzą z pakietów przez `runCapabilityInternalRoute()` w `capability-route-registration.service.ts`, harmonogramu w `server-autonomous-scheduler.service.ts` i `routes/generate/prompt-preview.ts`. Pierwsze `inject()` uruchamia całą instancję Fastify; później nie można dodać tras, hooków ani pluginów. Wczesny timer/worker podczas `buildApp()` powodował "Root plugin has already booted" dla kolejnych pakietów, a następne `addHook` zatrzymywało serwer. `catch` w `activateOne()` loguje i wywołuje `capabilityPackageManager.rollbackRuntime()` albo zapisuje status/gotowość `"error"`. Zdrowy pakiet mógł więc pozostawać wycofany lub `"error"` przy kolejnych startach.
+**Stan obecny.** `buildApp()` w `packages/server/src/app.ts` rejestruje podstawowe trasy, czeka na `capabilityModuleRuntime.start(app)`, aktywujące pakiety przez `activateOne()` w `services/capability-packages/capability-module-runtime.service.ts`, następnie uruchamia `startServerAutonomousScheduler(app)`. Wewnętrzne `app.inject()` pochodzą z pakietów przez `runCapabilityInternalRoute()` w `capability-route-registration.service.ts`, harmonogramu w `server-autonomous-scheduler.service.ts` i `routes/generate/prompt-preview.ts`. Pierwsze `inject()` uruchamia całą instancję Fastify; później nie można dodać tras, hooków ani pluginów. Wywołanie `inject()` przez wczesny timer/worker podczas `buildApp()` powodowało "Root plugin has already booted" dla kolejnych pakietów, a następne `addHook` zatrzymywało serwer. `catch` w `activateOne()` loguje i wywołuje `capabilityPackageManager.rollbackRuntime()` albo zapisuje status/gotowość `"error"`. Zdrowy pakiet mógł więc pozostawać wycofany lub `"error"` przy kolejnych startach.
 
 **Dodatki.**
 

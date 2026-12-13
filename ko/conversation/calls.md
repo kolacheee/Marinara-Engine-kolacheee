@@ -11,14 +11,14 @@ Marinara는 브라우저에서 마이크나 카메라를 녹음합니다. 입력
 ## 필요한 것
 
 - 설치된 **Calls**.
-- 캐릭터가 한 명 이상 있는 Conversation 채팅과 응답을 쓰는 모델의 계정.
+- 캐릭터가 한 명 이상 있는 Conversation 채팅과 응답을 쓰는 모델의 연결.
 - 채팅 설정에서 켠 **Audio/Video Calls**와 **Call Audio Pipeline**.
-- 선택 사항: 캐릭터가 말하게 하려면 Text to Speech 계정. 없으면 캐릭터는 텍스트로 답합니다.
+- 선택 사항: 캐릭터가 말하게 하려면 Text to Speech 연결. 없으면 캐릭터는 텍스트로 답합니다.
 - 선택 사항: 기본 마이크 모드는 Local Whisper를 한 번 다운로드해야 합니다([Local Whisper 다운로드](#download-local-whisper) 참고). 대신 통화 채팅에 입력해도 됩니다.
 
 ## 첫 통화 설정하기
 
-**시작하기 전에:** 캐릭터가 한 명 이상 있는 Conversation 채팅과 응답을 쓰는 모델의 계정이 필요합니다([AI 제공자에 연결하기](../connections/connecting-to-a-provider.md) 참고).
+**시작하기 전에:** 캐릭터가 한 명 이상 있는 Conversation 채팅과 응답을 쓰는 모델의 연결이 필요합니다([AI 제공자에 연결하기](../connections/connecting-to-a-provider.md) 참고).
 
 1. 선택 사항: Text to Speech를 설정하세요([Text to Speech 설정](#set-up-text-to-speech) 참고). 설정하지 않으면 모든 캐릭터가 텍스트로만 참여합니다.
 2. 채팅을 연 다음 **Chat settings**(채팅 설정) → **Agents** → **Calls**를 여세요.
@@ -43,7 +43,7 @@ Marinara는 브라우저에서 마이크나 카메라를 녹음합니다. 입력
 Text to Speech는 어떤 캐릭터가 어떤 음성으로 말할 수 있는지 정합니다. 전체 안내는 [Text to Speech(TTS) 설정](../media/tts-setup.md)을 읽으세요. 간단한 절차는 다음과 같습니다.
 
 1. **Connections**(연결)를 열고 **Jobs**(작업) 페이지의 **Voice**(음성) 행을 클릭하세요.
-2. 음성 모델이나 음성 서비스를 고르세요. 하나를 고르면 Text to Speech가 켜집니다. 해당 모델의 계정에서 키와 주소를 가져옵니다.
+2. 음성 모델이나 음성 서비스를 고르세요. 하나를 고르면 Text to Speech가 켜집니다. 해당 모델의 연결에서 키와 주소를 가져옵니다.
 3. **Voice** 행의 톱니바퀴를 클릭해 **Voice settings**를 여세요.
 4. **Who speaks**에서 **Shared voice**를 고르거나, **Character and persona voices**에서 캐릭터와 페르소나마다 음성을 지정하세요. 캐릭터별 음성을 쓰면 그룹 통화에서 누가 말하는지 따라가기 쉽습니다.
 5. **Preview**(미리보기)를 클릭해 소리가 나는지 확인하세요.
@@ -98,7 +98,7 @@ Marinara가 찾을 수 있는 음성이 없는 캐릭터는 이번 통화에서 
 
 이 부분은 선택 사항이며 고급 기능입니다. **Character video presence**는 정지된 아바타 타일을 캐릭터의 AI 생성 반복 클립으로 바꿉니다. 기본값은 꺼짐입니다. 이 스위치는 **Chat settings** → **Agents** → **Calls**에 있습니다.
 
-**시작하기 전에:** **Connections**에서 Video Generation 계정을 추가하고, 하나를 **Default for Videos**로 지정하거나 매번 고르세요.
+**시작하기 전에:** **Connections**에서 Video Generation 연결을 추가하고, 하나를 **Default for Videos**로 지정하거나 매번 고르세요.
 
 1. 캐릭터 편집기나 페르소나 편집기를 여세요.
 2. **Sprites**(스프라이트) 탭을 연 다음 **Clips** 하위 탭을 여세요.
@@ -192,7 +192,7 @@ Local Whisper가 내 언어나 억양을 잘 알아듣지 못하면 음성을 �
 | 캐릭터가 말하지 않고 글자로 입력합니다 | Text to Speech 설정과 음성 지정을 확인하세요. [Text to Speech(TTS) 설정](../media/tts-setup.md)을 참고하세요. |
 | 모델이 내 말을 잘못 이해합니다 | **Whisper Base (Multilingual)**을 써 보거나, 잡음을 줄이거나, 모델이 지원한다면 **Provider-native audio/video**를 쓰세요. Whisper가 잘 처리하지 못하는 언어라면 [직접 운영하는 음성 인식 서버를 사용](#use-your-own-speech-to-text-server)하고 그 서버의 **Language**를 설정하세요. |
 | 카메라나 화면 버튼이 비활성화되어 있습니다 | **Provider-native audio/video** 모드를 쓰고 **Camera and screen input**을 켜세요. 모델도 카메라나 화면 입력을 받아야 합니다. |
-| 캐릭터가 통화 도중 응답을 멈춥니다 | 채팅의 모델 계정을 확인한 다음 통화 채팅에서 메시지를 다시 보내세요. |
+| 캐릭터가 통화 도중 응답을 멈춥니다 | 채팅의 모델 연결을 확인한 다음 통화 채팅에서 메시지를 다시 보내세요. |
 | 휴대폰에서 통화가 작동하지 않습니다 | 통화 채팅은 **Open call chat**으로 열립니다. 음성은 TTS가 설정되어 있는지 확인하세요. 마이크는 같은 Local Whisper 및 권한 단계가 적용됩니다. |
 
 ## 관련 가이드

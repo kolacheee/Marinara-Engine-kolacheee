@@ -8,26 +8,26 @@ Game Mode(게임 모드)는 Marinara Engine을 AI 게임 마스터가 진행하�
 
 ## 시작하기 전에
 
-필요한 것은 하나뿐입니다. GM이 사용할 AI 계정입니다. 아직 추가하지 않았다면 [AI 제공자에 연결하기](../connections/connecting-to-a-provider.md)를 참고하세요.
+필요한 것은 하나뿐입니다. GM이 사용할 AI 연결입니다. 아직 추가하지 않았다면 [AI 제공자에 연결하기](../connections/connecting-to-a-provider.md)를 참고하세요.
 
 나머지는 모두 선택 사항이고 기본값은 꺼짐입니다. 나중에 추가해도 됩니다.
 
-- **이미지.** **Illustrator** 에이전트가 NPC 초상화, 장소 배경, 장면 그림을 그립니다. **Library → Agents**(라이브러리 → 에이전트)에서 다운로드하세요. 이미지 계정이 필요합니다. 없어도 이야기, 상태 추적, 전투는 그대로 쓸 수 있지만 그림 영역은 비어 있습니다.
+- **이미지.** **Illustrator** 에이전트가 NPC 초상화, 장소 배경, 장면 그림을 그립니다. **Library → Agents**(라이브러리 → 에이전트)에서 다운로드하세요. 이미지 연결이 필요합니다. 없어도 이야기, 상태 추적, 전투는 그대로 쓸 수 있지만 그림 영역은 비어 있습니다.
 - **Sidecar의 장면 효과.** 내장 모델 Sidecar는 Marinara가 실행되는 컴퓨터에서 추가 비용 없이 배경과 음악을 고릅니다. 이 모델을 다운로드하면 기본 **Scene effects model**(장면 효과 연결)이 됩니다. 그 전까지 기본값은 **Skip - use inline tags from GM**(건너뛰기 - GM의 인라인 태그 사용)입니다. [Sidecar 설정](../connections/local-model.md)을 참고하세요.
 - **스토리보드.** Storyboard 에이전트를 다운로드한 다음 게임에서 켜세요. [스토리보드 에이전트 가이드](storyboard.md)를 참고하세요.
-- **동영상.** 동영상 계정은 장면 동영상이나 움직이는 스토리보드를 쓸 때만 필요합니다.
+- **동영상.** 동영상 연결은 장면 동영상이나 움직이는 스토리보드를 쓸 때만 필요합니다.
 - **음악.** **Music DJ** 에이전트가 Spotify나 로컬 음악 폴더의 음악을 재생합니다.
 
 ## 게임 시작하기
 
 1. 홈 화면에서 **Game**(게임)을 클릭하세요. 또는 오른쪽 위의 **Library**(라이브러리), 사이드바 위쪽의 **Chats**(채팅) 순서로 채팅을 열고 **Game** 탭을 고른 다음 **New**(새로 만들기)를 클릭하세요. **New Game**(새 게임) 페이지가 별도 탭에서 열립니다. [채팅 목록 관리](../chats/managing-chats.md)를 참고하세요.
-2. **Who's playing**(참여 캐릭터) 아래에서 **Your persona**(내 페르소나)를 확인하고(새 Conversation이나 Roleplay처럼 마지막으로 쓴 페르소나로 시작합니다), **Party members**(파티원)를 고른 다음 **Your goals**(내 목표)를 입력하세요.
-3. 같은 영역의 마지막에 있는 **Game Master model**(게임 마스터 모델), 즉 GM을 구동할 모델을 확인하세요. 전에 추가한 계정을 선택하세요. 목록이 비어 있으면 먼저 계정을 추가하세요. 월드 생성에는 성능 좋은 유료 모델을 고르세요([모델 고르기](#choosing-a-model) 참고).
+2. **Who's playing**(참여 캐릭터) 아래에서 **Party members**(파티원)를 고르고, **Your persona**(내 페르소나)를 확인한 다음(새 Conversation이나 Roleplay처럼 마지막으로 쓴 페르소나로 시작합니다), **Your goals**(내 목표)를 입력하세요.
+3. 같은 영역의 마지막에 있는 **Model**(모델), 즉 Game Master를 구동할 모델을 확인하세요. 전에 추가한 연결을 선택하세요. 목록이 비어 있으면 먼저 연결을 추가하세요. 월드 생성에는 성능 좋은 유료 모델을 고르세요([모델 고르기](#choosing-a-model) 참고).
 4. 나머지는 모두 **More options**(옵션 더 보기) 아래에 있으며 기본값이 있으므로 그대로 두어도 됩니다. 위쪽 제목을 클릭해 모험에 이름을 붙이세요.
 5. 아래쪽의 **Start**(시작)를 클릭하세요(클래식 레이아웃에서는 **Create world**(세계 생성)). Marinara가 세계를 만드는 동안 버튼에 **Generating World…**(세계 생성 중…)가 표시됩니다. 모델에 보내는 큰 요청 하나이므로 끝날 때까지 기다리세요.
-6. 세계가 준비되면 게임 화면에 **Start Game**(게임 시작)이 표시됩니다. 이 버튼을 클릭하세요. 그러면 GM이 첫 메시지를 씁니다.
+6. 세계가 준비되면 선택한 모델로 게임이 자동으로 시작됩니다. GM이 첫 메시지를 쓰는 동안 세계 개요가 타이핑되듯 표시됩니다. 플레이하려면 **Continue**(계속)를 클릭하세요.
 
-사용자 지정 HUD 위젯이 켜져 있으면(기본값) **Start Game** 아래에 **Review Starting Widgets**(시작 위젯 검토) 버튼이 있습니다. 건너뛰어도 되고, 이 버튼으로 시작 위젯을 먼저 바꿔도 됩니다. [Game Mode: HUD 위젯](hud-widgets.md)을 참고하세요.
+세계는 준비되었지만 아직 시작하지 않은 게임(예: 페이지를 새로 불러왔거나 다른 기기에서 설정한 게임)에는 대신 **Start Game**(게임 시작)이 표시됩니다. 클릭하면 시작합니다. 게임에 모델이 아직 없을 때만 **Game Master model**(게임 마스터 모델)을 묻습니다. 사용자 지정 HUD 위젯이 켜져 있으면(기본값) **Start Game** 아래에 **Review Starting Widgets**(시작 위젯 검토) 버튼이 있습니다. 건너뛰어도 되고, 이 버튼으로 시작 위젯을 먼저 바꿔도 됩니다. [Game Mode: HUD 위젯](hud-widgets.md)을 참고하세요.
 
 **Start**를 클릭하기 전에 페이지를 닫으면 채팅 목록에 게임이 **Setup not finished**(설정이 완료되지 않음) 상태로 남습니다. 열어서 설정을 마치세요.
 
@@ -41,15 +41,22 @@ Game Mode(게임 모드)는 Marinara Engine을 AI 게임 마스터가 진행하�
 
 | 영역 | 설정하는 항목 |
 |---|---|
-| **Who's playing** | **Your persona**(직접 연기할 캐릭터), **Party members**, 모험에서 바라는 **Your goals**, **Game Master model**입니다. 파티원마다 시작할 MRPG 트리는 카드의 **Game Mode** 섹션에서 가져옵니다([캐릭터의 트리 고르기](mrpg-classes.md#choose-a-characters-trees) 참고). |
+| **Who's playing** | **Party members**, **Your persona**(직접 연기할 캐릭터), 모험에서 바라는 **Your goals**, Game Master를 구동할 **Model**입니다. 파티원마다 시작할 MRPG 트리는 카드의 **Game Mode** 섹션에서 가져옵니다([캐릭터의 트리 고르기](mrpg-classes.md#choose-a-characters-trees) 참고). |
 | **More options: Game**(옵션 더 보기: 게임) | 선택 사항인 **Scene effects model**, **Custom parameters**(사용자 지정 매개변수), **Game Mode**입니다. 지금은 **Visual novel**(비주얼 노벨)만 있으며 선택지가 아닌 일반 텍스트로 표시됩니다. **Experiences**(경험)는 다운로드한 경험으로 게임을 플레이합니다. |
 | **More options: World**(옵션 더 보기: 세계) | **Genre**(장르), **Setting**(설정), **Tone**(분위기), **Difficulty**(난이도), **Combat**(전투)(**Turn-Based** 또는 **Tactical**(전술)), 보스와 동료 옵션, **Content rating**(콘텐츠 등급), **Story style**(이야기 스타일), **Violence**(폭력), **Content boundaries**(콘텐츠 제한), **Language**(언어)입니다. 새 게임은 모두 **MRPG**(Marinara RPG) 클래스로 플레이합니다([MRPG 클래스](mrpg-classes.md) 참고). 규칙 집합이 설치되어 있으면 **Rules**(규칙) 선택지가 나타납니다([규칙 선택](#choose-rules) 참고). |
 | **More options: Game Master**(옵션 더 보기: 게임 마스터) | **Game Master**(**Standalone GM** 또는 캐릭터 카드), **GM intro message**(GM 도입 메시지)([GM 도입 메시지](#the-gm-intro-message) 참고), 선택 사항인 **Preferences**(취향)입니다. |
 | **More options: 나머지** | GM이 정해진 사실로 다루는 **Lorebooks**(로어북)입니다(로어북은 세계의 배경 사실을 모아 둔 것입니다. [로어북](../lorebooks/overview.md) 참고). **Features**(기능): **Quick Time Events**(퀵 타임 이벤트), 다운로드한 에이전트(**Illustrator**, **Music DJ**, **Lorebook Keeper**)마다 하나씩 표시되는 카드가 있는 **Enable agents**(에이전트 활성화), **Game Audio**(게임 오디오), **Custom HUD Widgets**(커스텀 HUD 위젯), **Start Muted**(음소거 시작), **Adjust Game Assets for this Game**(이 게임의 게임 에셋 조정)입니다. **GM instructions**(GM 지시사항): **Game presentation**(게임 연출)과 **GM Prompt**(GM 프롬프트)입니다. |
 
-다운로드한 에이전트가 없으면 **Features**에 **Enable agents** 대신 **No agents downloaded yet.**(아직 다운로드한 에이전트가 없습니다.)가 표시됩니다. 에이전트를 다운로드할 수 있는 **Agent Organizer**(에이전트 오거나이저)를 여는 버튼도 있습니다.
+다운로드한 에이전트가 없으면 **Features**에는 **Enable agents** 대신 **No agents downloaded yet.**가 표시됩니다. **Browse agents** 버튼을 클릭하면 에이전트를 다운로드할 수 있는 **Agents**(에이전트) 페이지가 열립니다.
 
-아래쪽의 **Import setup**(설정 가져오기)은 저장된 설정 파일을 불러옵니다. **Download setup**(설정 다운로드)(**Start** 옆의 다운로드 아이콘)은 이 설정을 파일로 저장합니다.
+아래쪽 막대는 Conversation과 Roleplay 설정 페이지의 막대와 같은 방식으로 작동합니다.
+
+| 버튼 | 하는 일 |
+| --- | --- |
+| **Import setup**(설정 가져오기) | 저장된 설정 파일을 불러옵니다. 좁은 화면에서는 아이콘만 표시됩니다. |
+| **Export setup** | 이 설정을 파일로 저장합니다. 좁은 화면에서는 아이콘만 표시됩니다. |
+| **Save as default**(기본값으로 저장) | 이 브라우저에서 만드는 모든 새 게임이 이 선택 사항으로 시작합니다. 게임 이름은 저장되지 않습니다. 저장하면 버튼이 **Reset defaults**로 바뀝니다. 클릭하면 저장한 기본값을 지우고 이 페이지를 내장 선택 사항으로 다시 시작합니다. |
+| **Start** | 세계를 만들고 게임을 시작합니다. |
 
 **Setting**과 **Your goals** 옆의 **Ideas**(아이디어) 버튼은 페이지를 열 때마다 다른 제안을 보여 줍니다. Tactical 게임에서는 GM이 전투마다 짧은 개요를 쓰고 Marinara가 이를 바탕으로 보드를 만듭니다. [전투](combat.md#tactical-battles-and-terrain)를 참고하세요.
 
@@ -72,7 +79,7 @@ Game Mode(게임 모드)는 Marinara Engine을 AI 게임 마스터가 진행하�
 | Game Master | Standalone GM | **Character GM**(캐릭터 GM)은 내 캐릭터 카드 하나를 GM으로 씁니다. |
 | Scene effects model | Built-in model | 내장 모델을 다운로드한 뒤에만 해당합니다. 그 전까지 기본값은 **Skip - use inline tags from GM**입니다. |
 | Enable agents | Off | 에이전트를 다운로드하면 표시됩니다. 켜면 에이전트 카드가 보입니다. |
-| Illustrator | Off | Illustrator 에이전트와 이미지 계정이 필요합니다. |
+| Illustrator | Off | Illustrator 에이전트와 이미지 연결이 필요합니다. |
 | Music DJ | Off | Spotify나 로컬 음악 폴더가 필요합니다. |
 | Custom HUD Widgets | On | 모델이 새 세계에 맞는 상태 위젯을 디자인합니다. |
 | Quick Time Events | On | 스크린 리더로 플레이하거나 시간 제한 없이 플레이하려면 끄세요. |
@@ -209,11 +216,11 @@ Game Mode는 3가지 AI 요청을 보냅니다.
 
 플레이 중 **Chat settings → Function calling**(채팅 설정 → 기능 호출)을 여세요.
 
-- **Let the GM search lore**(게임 마스터의 로어 검색 허용)를 켜면 GM이 로어북의 사실을 의미로 찾아볼 수 있습니다. 먼저 해당 로어북의 벡터화를 켜고 항목을 벡터화하세요. 검색은 활성화한 로어북과 폴더, 채팅별 항목 스위치를 따릅니다. 임베딩 계정을 사용하며 모델 요청이 하나 늘어날 수 있습니다. Game 채팅에서 로어북을 찾아보려면 **Let the model use tools**(모델의 도구 사용 허용)가 켜져 있어도 이 스위치가 필요합니다. 이 스위치가 꺼져 있으면 도구 선택 목록에서 `search_lorebook`을 쓸 수 없습니다.
-- **Game tool provider**(게임 도구 연결)의 기본값은 **Same as narrator**(서술자와 동일)이며, 일반 도구 반복 흐름을 유지합니다(한 턴에 최대 4차례). 다른 계정을 고르면 서술 전에 별도의 계획 요청을 한 번 실행합니다. 그 모델이 도구를 고르고, 서술자는 그 결과를 텍스트로 받습니다. 이렇게 하면 턴마다 그 계정에 요청이 하나 더 들어갑니다. 저렴한 모델로 비용을 줄일 수 있지만 다른 도구를 고를 수도 있습니다. 계획 단계 한 번으로는 두 번째 검색을 이어서 실행할 수 없습니다.
+- **Let the GM search lore**(게임 마스터의 로어 검색 허용)를 켜면 GM이 로어북의 사실을 의미로 찾아볼 수 있습니다. 먼저 해당 로어북의 벡터화를 켜고 항목을 벡터화하세요. 검색은 활성화한 로어북과 폴더, 채팅별 항목 스위치를 따릅니다. 임베딩 연결을 사용하며 모델 요청이 하나 늘어날 수 있습니다. Game 채팅에서 로어북을 찾아보려면 **Let the model use tools**(모델의 도구 사용 허용)가 켜져 있어도 이 스위치가 필요합니다. 이 스위치가 꺼져 있으면 도구 선택 목록에서 `search_lorebook`을 쓸 수 없습니다.
+- **Game tool provider**(게임 도구 연결)의 기본값은 **Same as narrator**(서술자와 동일)이며, 일반 도구 반복 흐름을 유지합니다(한 턴에 최대 4차례). 다른 연결을 고르면 서술 전에 별도의 계획 요청을 한 번 실행합니다. 그 모델이 도구를 고르고, 서술자는 그 결과를 텍스트로 받습니다. 이렇게 하면 턴마다 그 연결에 요청이 하나 더 들어갑니다. 저렴한 모델로 비용을 줄일 수 있지만 다른 도구를 고를 수도 있습니다. 계획 단계 한 번으로는 두 번째 검색을 이어서 실행할 수 없습니다.
 - **Finish rolled turns in one request**(굴림이 포함된 턴을 한 번의 요청으로 완료)는 기본으로 켜져 있으며, 주사위를 굴리는 턴에서 요청을 하나 줄입니다. [Game Mode: 주사위와 스킬 판정](dice-and-skill-checks.md#finishing-a-rolled-turn-in-one-request)을 참고하세요.
 
-Claude와 Grok 구독 계정은 네이티브 도구 호출을 지원하지 않습니다. 관련 컨트롤에 이 내용이 설명되며, 지원되는 **Game tool provider**를 선택하지 않으면 비활성화된 채로 남습니다. 텍스트 명령과 주사위 태그는 계속 작동합니다. 별도 계정이 없거나 그 요청이 실패하면, 도구 작업 없이 서술하는 대신 해당 턴에서 실패를 알립니다.
+Claude와 Grok 구독 연결은 네이티브 도구 호출을 지원하지 않습니다. 관련 컨트롤에 이 내용이 설명되며, 지원되는 **Game tool provider**를 선택하지 않으면 비활성화된 채로 남습니다. 텍스트 명령과 주사위 태그는 계속 작동합니다. 별도 연결이 없거나 그 요청이 실패하면, 도구 작업 없이 서술하는 대신 해당 턴에서 실패를 알립니다.
 
 로컬 모델이 제한된 GPU 메모리를 공유한다면 **Chat settings → Agents**(채팅 설정 → 에이전트)를 열고 **Run Game tasks one at a time**(게임 작업을 한 번에 하나씩 실행)을 켜세요. 그러면 해당 Game 채팅 안에서 서술, 에이전트, 장면 미디어가 서로를 기다립니다. 기본값은 꺼짐이며, 다른 채팅이나 애플리케이션에 대비해 GPU를 예약해 두지는 않습니다.
 

@@ -54,7 +54,7 @@ O fundo agora muda sozinho conforme a história passa de um lugar para outro. O 
 - **Fundos de galeria** dos personagens e da persona do chat, pelos lugares marcados (como `dorm kitchen`) e pela descrição.
 - **Lugares fixados** neste chat, pelos nomes das imagens que fixam.
 
-Uma imagem da biblioteca cujo nome só contém letras e números aleatórios (como `70c60b32-6b8c-….jpg`) e que não tem tags fica de fora, pois nada diz qual lugar mostra. Dê a ela uma tag de lugar ou um nome claro para permitir a escolha. Se nada na lista mostrar o lugar da cena, o agente mantém a imagem atual em vez de adivinhar.
+Uma imagem da biblioteca cujo nome só contém letras e números aleatórios (como `70c60b32-6b8c-….jpg`) e que não tem tags fica de fora, pois nada diz qual lugar mostra. Dê a ela uma tag de lugar ou um nome claro para permitir a escolha. Quando o modelo de **Embeddings** lê imagens, como o Nemotron-3.5-Embed-1B embutido, até 40 dessas imagens passam a ser listadas, cada uma com os dois tipos de lugar com que mais se parece (por exemplo, "um castelo, uma torre"). Uma imagem passa a contar a partir do turno seguinte à leitura pelo Marinara, que leva cerca de 10 a 15 segundos por imagem em um processador. Se nada na lista mostrar o lugar da cena, o agente mantém a imagem atual em vez de adivinhar.
 
 **Configurações do chat → Plano de fundo** mostra o motivo da escolha abaixo da prévia da imagem atual. A linha desaparece quando você escolhe uma imagem.
 

@@ -71,8 +71,8 @@ Personal ExtensionsとExternal ExtensionsはSettingsにはありません。専�
 | --- | --- |
 | **Language** | 画面の表示言語と、このガイドの言語。[Language](#language)を参照してください。 |
 | **ホーム** | **内蔵**、**エージェント**、**個人用**の各分類に、ホームのウィジェットごとのスイッチがあります。ホームの**ウィジェット**からこのセクションを開けます。[ホームのウィジェット](../home/welcome.md#home-widgets)を参照してください。 |
-| **確認とヘルプ** | **削除する前に確認**、**チャットのヘルプボタンを非表示**、**機能のヒント**(**ヒントをもう一度表示**付き)、**ウォークスルー**。 |
-| **Extras** | **Achievements**、**Disable seasonal Marinara themes**、**Music Player**。 |
+| **確認とヘルプ** | **削除する前に確認**、**Show the Help button in chats**(チャットにヘルプボタンを表示)、**機能のヒント**(**ヒントをもう一度表示**付き)、**ウォークスルー**。 |
+| **Extras** | **Achievements**、**Seasonal themes**(季節のテーマ)、**Music Player**。 |
 | **Professor Mari** | 検索、クイック回答、検索とProfessor Mariのウィンドウの大きさ、Professor Mariの権限と外見を設定します。[Professor Mari](../home/professor-mari.md)を参照してください。 |
 | **通知** | 通知位置、音、ブラウザー・Android通知、ntfy経由のプッシュ。[通知](#notifications)を参照。 |
 
@@ -92,10 +92,10 @@ Personal ExtensionsとExternal ExtensionsはSettingsにはありません。専�
 | 設定 | 働き |
 | --- | --- |
 | **Confirm before deleting** | チャット、キャラクター、その他の項目を完全に削除する前に、Marinaraが確認します。デフォルトはオンです。 |
-| **Hide chat Help button** | Conversation、Roleplay、Gameのチャットから**Help**ボタンを隠します。デフォルトはオフです。 |
+| **Show the Help button in chats**(チャットにヘルプボタンを表示) | Conversation、Roleplay、Gameのチャットに**Help**ボタンを表示します。ボタンを消すにはオフにします。デフォルトはオンです。 |
 | **Walkthroughs** | **Replay the welcome tour**、このデバイスのウォークスルーの再表示、**Show chat mode tips again**を選べます。[初回チュートリアル](../home/tutorial.md)を参照してください。 |
 | **Achievements** | 実績を記録し、解除の通知とAchievementsウィジェットを表示します。[実績](../home/achievements.md)を参照してください。デフォルトはオンです。 |
-| **Disable seasonal Marinara themes** | Marinaraの季節限定の外観をオフにします。デフォルトはオフです。 |
+| **Seasonal themes**(季節のテーマ) | 季節に合わせてMarinaraの見た目が自動的に変わります。自分の見た目の設定を保つにはオフにします。デフォルトはオンです。 |
 | **Music Player** | コンパクトなMusic Playerを表示します。**Music DJ**エージェントが必要です。このエージェントは**Library → Agents**にあり、インストールするまでグレー表示のままです。[音楽](../media/music.md)を参照してください。デフォルトはオンです。 |
 
 **Show Android status bar**と**Open Android launcher**は**Settings → Appearance → Layout**にあり、Androidアプリだけに表示されます。
@@ -106,6 +106,8 @@ Marinaraは、通知に標準の音を鳴らします。自分の音を使うに
 
 1. **Settings → General → Notifications**を開きます。
 2. **Choose sound**を**Custom sound**の下でクリックします。MP3、WAV、OGG、M4A、MP4、WebMのいずれかで、10 MBまでです。
+
+**Conversation reply sound**(Conversationの返信音)、**Roleplay reply sound**(Roleplayの返信音)、**Game reply sound**(Gameの返信音)は、別のチャットを見ているときに返信が届くと音を鳴らすチャットを選びます。**Sounds only when Marinara isn't focused**(Marinaraにフォーカスがないときのみ)を使うと、Marinaraを見ている間は鳴りません。
 
 この音は、このサーバーに接続しているすべてのデバイスで鳴ります。試聴、差し替え、削除ができます。ファイルを読み込めない場合、Marinaraは標準の音を鳴らします。このファイルは、バックアップとプロファイルのエクスポートに含まれます。
 
@@ -190,7 +192,7 @@ Marinaraは、通知に標準の音を鳴らします。自分の音を使うに
 
 ### メッセージ情報
 
-これらのスイッチは**設定 → チャットの動作 → メッセージ情報**にあります。**Show context usage**と**Show "older messages not sent" note**を除いて、すべてデフォルトでオフです。
+これらのスイッチは**設定 → チャットの動作 → メッセージ情報**にあります。**Show context usage**、**Show "older messages not sent" note**、**Show model switch notice**(モデル切り替えの通知を表示)を除いて、すべてデフォルトでオフです。
 
 | スイッチ | 働き |
 | --- | --- |
@@ -200,6 +202,7 @@ Marinaraは、通知に標準の音を鳴らします。自分の音を使うに
 | **Show context usage** | 最後に計測したリクエストで、コンテキストウィンドウがどれだけ埋まっていたかを、接続の切り替えメニューとGameのチャット設定に表示します。 |
 | **Show message numbers** | メッセージごとに番号を表示します。 |
 | **Show "older messages not sent" note** | 古いメッセージがプロンプトに収まらなかったときに、最新の返信の下に注記を表示します。途中で切れた返信や空の返信には、それぞれの注記が引き続き表示されます。 |
+| **Show model switch notice**(モデル切り替えの通知を表示) | チャットのモデルを変更すると、新しいモデルの名前と**元に戻す**、**Make it my Main model**(これをメインのモデルにする)を含むメッセージが表示されます。 |
 
 **Include reasoning in exports**と**Include private notes in exports**は**設定 → データ → チャットのエクスポート**にあります。[チャットのエクスポートとインポート](../chats/export-import.md)を参照してください。
 

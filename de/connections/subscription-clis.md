@@ -8,7 +8,7 @@ Welchen Tarif du brauchst:
 - **OpenAI (ChatGPT)**: ein ChatGPT-Konto. Die Nutzungsgrenzen hängen vom Tarif ab.
 - **Grok CLI (Subscription)**: SuperGrok oder X Premium+.
 
-## Ein Abo-Konto hinzufügen
+## Eine Abo-Verbindung hinzufügen
 
 Bevor du anfängst: Die CLI muss auf dem Rechner installiert und angemeldet sein, auf dem der Marinara-Server läuft. Das ist nicht das Handy oder der Browser, mit dem du Marinara ansiehst. Läuft Marinara auf einem anderen Rechner oder in Docker, erledige die Schritte 1 und 2 dort. Die `npm`-Befehle brauchen Node.js, das du hast, wenn du Marinara aus dem Quellcode installiert hast. Siehe [Installation](../INSTALLATION.md).
 
@@ -83,13 +83,13 @@ Marinara hält außerdem fern, was die CLI für Programmierarbeit aus deinem Hom
 
 ## Tarifnutzung
 
-Konten für Claude (Subscription) und OpenAI (ChatGPT) können anzeigen, wie viel von den Limits deines Tarifs du schon verbraucht hast.
+Verbindungen für Claude (Subscription) und OpenAI (ChatGPT) können anzeigen, wie viel von den Limits deines Tarifs du schon verbraucht hast.
 
-1. Klick in der Zeile des Kontos auf **⋯**, wähl **Edit account** (Konto bearbeiten) und öffne **Usage and balance** (Nutzung und Guthaben).
+1. Klick in der Zeile der Verbindung auf **⋯**, wähl **Verbindung bearbeiten** und öffne **Usage and balance** (Nutzung und Guthaben).
 2. Sind externe Abfragen ausgeschaltet, klick auf **Turn on** (einschalten).
 3. Schalte **Show the usage meter on the card** (Nutzungsanzeige auf der Karte zeigen) ein und speichere dann.
 
-Jedes Limit-Zeitfenster bekommt einen Balken mit dem verbrauchten Prozentsatz und dem Zeitpunkt des Zurücksetzens, zum Beispiel `58% · resets in 2h`. Dieselben Balken erscheinen in der Verbindungsauswahl eines Chats und in den Einstellungen unter **Connection** (Verbindung) des Chats, solange dieses Konto aktiv ist. Bei **Shuffle** (Zufallsauswahl) erscheinen sie nicht.
+Jedes Limit-Zeitfenster bekommt einen Balken mit dem verbrauchten Prozentsatz und dem Zeitpunkt des Zurücksetzens, zum Beispiel `58% · resets in 2h`. Dieselben Balken erscheinen in der Verbindungsauswahl eines Chats und in den Einstellungen unter **Connection** (Verbindung) des Chats, solange diese Verbindung aktiv ist. Bei **Shuffle** (Zufallsauswahl) erscheinen sie nicht.
 
 - Die Balken zählen alles in deinem Tarif, nicht nur Marinara. Bei Claude gehören Claude Code und claude.ai dazu. Bei ChatGPT gehört jede Codex-Nutzung dazu, etwa die Codex CLI. Chats auf chatgpt.com haben eigene Limits und zählen nicht mit.
 - Die Dienste melden für jedes Zeitfenster einen Prozentwert und keine Token-Zahlen.
@@ -100,7 +100,7 @@ Jedes Limit-Zeitfenster bekommt einen Balken mit dem verbrauchten Prozentsatz un
 ## Grenzen dieser Dienste
 
 - Diese Dienste brauchen einen kostenpflichtigen Tarif (oder einen berechtigten ChatGPT-Tarif) und die angemeldete CLI auf dem Marinara-Rechner.
-- Keiner von ihnen bietet Embeddings. Die semantische Lorebook-Suche und Memory Recall brauchen dafür ein eigenes Konto.
+- Keiner von ihnen bietet Embeddings. Die semantische Lorebook-Suche und Memory Recall brauchen dafür eine eigene Verbindung.
 - **Send test message** (Testnachricht senden) braucht ein zuvor gewähltes Modell, außer bei der Grok CLI.
 
 ## Verwandte Anleitungen

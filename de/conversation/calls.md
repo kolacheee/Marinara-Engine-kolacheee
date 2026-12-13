@@ -11,14 +11,14 @@ Marinara nimmt dein Mikrofon oder deine Kamera in deinem Browser auf. Je nach Ei
 ## Was du brauchst
 
 - **Calls** installiert.
-- Ein Conversation-Chat mit mindestens einem Charakter und ein Konto für das Modell, das Antworten schreibt.
+- Ein Conversation-Chat mit mindestens einem Charakter und eine Verbindung für das Modell, das Antworten schreibt.
 - **Audio/Video Calls** und **Call Audio Pipeline** in den Einstellungen des Chats eingeschaltet.
-- Optional: ein Text-to-Speech-Konto, damit Charaktere sprechen. Ohne es antworten sie als Text.
+- Optional: eine Text-to-Speech-Verbindung, damit Charaktere sprechen. Ohne sie antworten sie als Text.
 - Optional: Das Standard-Mikrofon braucht einen einmaligen Download von Local Whisper (siehe [Local Whisper herunterladen](#download-local-whisper)). Du kannst stattdessen im Anruf-Chat tippen.
 
 ## Deinen ersten Anruf einrichten
 
-Bevor du anfängst: Du brauchst einen Conversation-Chat mit mindestens einem Charakter und ein Konto für das Modell, das die Antworten schreibt (siehe [Verbindung zu einem KI-Anbieter herstellen](../connections/connecting-to-a-provider.md)).
+Bevor du anfängst: Du brauchst einen Conversation-Chat mit mindestens einem Charakter und eine Verbindung für das Modell, das die Antworten schreibt (siehe [Verbindung zu einem KI-Anbieter herstellen](../connections/connecting-to-a-provider.md)).
 
 1. Optional: Richte Text to Speech ein (siehe [Text to Speech einrichten](#set-up-text-to-speech)). Ohne es treten alle Charaktere nur als Text bei.
 2. Öffne den Chat und dann **Chat-Einstellungen → Agenten → Calls**.
@@ -43,7 +43,7 @@ Der Hauptschalter **Commands** im selben Bereich muss für Befehle im Anruf an s
 Text to Speech legt fest, welche Charaktere mit welcher Stimme sprechen können. Lies [Text to Speech (TTS) einrichten](../media/tts-setup.md) für die vollständige Anleitung. Kurz gefasst:
 
 1. Öffne **Verbindungen** und klick auf der Seite **Aufgaben** auf die Zeile **Stimme**.
-2. Wähl ein Sprachmodell oder einen Sprachdienst. Damit wird Text to Speech eingeschaltet. Der Key und die Adresse kommen aus dem Konto dieses Modells.
+2. Wähl ein Sprachmodell oder einen Sprachdienst. Damit wird Text to Speech eingeschaltet. Der Key und die Adresse kommen aus der Verbindung dieses Modells.
 3. Klick auf das Zahnrad in der Zeile **Stimme (Text to Speech)**, um **Voice settings** zu öffnen.
 4. Wähl unter **Who speaks** eine **Shared voice**, oder gib Charakteren und Personas unter **Character and persona voices** eigene Stimmen. Stimmen pro Charakter machen Gruppenanrufe leichter zu verfolgen.
 5. Klick auf **Vorschau**, um zu prüfen, ob du Audio hörst.
@@ -98,7 +98,7 @@ Das Soundboard hat vier eingebaute Töne, die du nicht löschen kannst: **Soft C
 
 Dieser Teil ist optional und für Fortgeschrittene. **Character video presence** ersetzt eine statische Avatar-Kachel durch einen KI-generierten Clip des Charakters in Endlosschleife. Standardmäßig ist sie aus. Der Schalter liegt unter **Chat-Einstellungen → Agenten → Calls**.
 
-Bevor du anfängst: Füge unter **Connections** ein Konto vom Typ Video Generation hinzu und markiere es als **Default for Videos** oder wähle jedes Mal eines aus.
+Bevor du anfängst: Füge unter **Connections** eine Verbindung vom Typ Video Generation hinzu und markiere sie als **Default for Videos** oder wähle jedes Mal eine aus.
 
 1. Öffne den Editor eines Charakters oder einer Persona.
 2. Öffne den Tab **Sprites** und dann den Unter-Tab **Clips**.
@@ -192,7 +192,7 @@ Endet ein Anruf, erscheint in der Conversation eine Karte. Ihr Titel lautet **Ca
 | Ein Charakter tippt, statt zu sprechen | Prüfe deine Text-to-Speech-Einstellungen und Stimmzuweisungen. Siehe [Text to Speech (TTS) einrichten](../media/tts-setup.md). |
 | Das Modell versteht meine Sprache falsch | Probiere **Whisper Base (Multilingual)**, verringere Rauschen oder nutze **Provider-native audio/video**, wenn dein Modell es unterstützt. Bei einer Sprache, die Whisper schlecht beherrscht, [nutze einen eigenen Speech-to-Text-Server](#use-your-own-speech-to-text-server) und setze **Language**. |
 | Die Kamera- oder Bildschirm-Schaltfläche ist deaktiviert | Nutze den Modus **Provider-native audio/video** und schalte **Camera and screen input** an. Dein Modell muss außerdem Kamera- oder Bildschirmeingabe akzeptieren. |
-| Ein Charakter hört mitten im Anruf auf zu antworten | Prüfe das Modell-Konto für den Chat, sende eine Nachricht im Anruf-Chat und starte den Anruf erneut. |
+| Ein Charakter hört mitten im Anruf auf zu antworten | Prüfe die Modell-Verbindung für den Chat und sende dann erneut eine Nachricht im Anruf-Chat. |
 | Der Anruf funktioniert auf meinem Handy nicht | Der Anruf-Chat öffnet sich mit **Open call chat**. Für Sprache bestätige, dass TTS eingerichtet ist. Für das Mikrofon gelten dieselben Schritte zu Local Whisper und Berechtigungen. |
 
 ## Verwandte Anleitungen

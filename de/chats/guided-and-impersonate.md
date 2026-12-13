@@ -94,7 +94,7 @@ Für eine einmalige Auswahl, ohne die Einstellung zu ändern:
 | `/impersonate_draft` | Schreibt einen Entwurf. Auch `/impd` und `/imp_draft`. |
 | `/impersonate_post` | Postet die Nachricht. Auch `/impp` und `/imp_post`. |
 
-Das Menü **Schnell-Antworten** neben **Senden** bietet ebenfalls beides: **Verkörpern** folgt der Einstellung, die zweite Aktion macht das jeweils andere. Ein Entwurf kann mit leerem Feld beginnen; dann entscheidet das Modell, was du sagst.
+Das Menü **Schnell-Antworten** neben **Senden** bietet ebenfalls beides: **Verkörpern** folgt der Einstellung, die zweite Aktion macht das jeweils andere. Beide funktionieren wie `/impersonate` mit leerem Feld: Dann entscheidet das Modell, was du sagst. Text im Feld dient als Vorgabe.
 
 Sind **Handlungsoptionen als Anweisung verwenden** und **Ergebnis senden an** unter **Nachrichtenentwurf** gewählt, schreibt ein Klick auf eine CYOA-Option einen Entwurf mit dieser Option als Vorgabe. Die Optionen bleiben sichtbar, bis du sendest.
 

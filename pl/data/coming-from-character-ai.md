@@ -17,7 +17,7 @@ Dopiero poznajesz czaty z AI? [Podstawy AI](../home/ai-basics.md) wyjaśniają m
 
 ## Skąd wziąć postacie
 
-- **Przeglądaj online.** Otwórz **Biblioteka**, potem **Postacie** i kliknij **Przeglądaj online**. Wyszukuje postacie w publicznych serwisach bez wychodzenia z aplikacji Marinara. Pierwszym źródłem jest **ChubAI**. **JannyAI** wymienia postacie z JanitorAI, więc większość botów z JanitorAI można tam znaleźć i zaimportować. Kliknij postać, a potem **Importuj**. Możesz też wkleić link do postaci z Chub lub JannyAI w polu wyszukiwania, żeby otworzyć jej kartę. Jeśli nie masz jeszcze postaci, **Znajdź postacie** na ekranie głównym otwiera tę samą stronę. Zobacz [Przeglądarka kart](../characters/bot-browser.md).
+- **Przeglądaj online.** Otwórz **Biblioteka**, potem **Postacie** i kliknij **Przeglądaj online**. Wyszukuje postacie w publicznych serwisach bez wychodzenia z aplikacji Marinara. Pierwszym źródłem jest **ChubAI**. **JannyAI** wymienia postacie z JanitorAI, więc większość botów z JanitorAI można tam znaleźć i zaimportować. Kliknij postać, a potem **Importuj**. Możesz też wkleić link do postaci z Chub lub JannyAI w polu wyszukiwania, żeby otworzyć jej kartę. Jeśli nie masz jeszcze postaci, **Przeglądaj postacie online** na ekranie głównym otwiera tę samą stronę. Zobacz [Przeglądarka kart](../characters/bot-browser.md).
 - **Zaimportuj plik karty.** Jeśli masz plik karty postaci (`.png`, `.json` lub `.charx`), kliknij **Importuj** na stronie **Postacie**. Działają karty z Chub, JannyAI, SillyTavern i podobnych aplikacji. Zobacz [Importowanie i eksportowanie kart postaci](../characters/import-export.md).
 - **Stwórz własną postać.** Kliknij **Nowa postać** albo poproś wbudowaną asystentkę Professor Mari, żeby napisała ją razem z tobą. Character.AI nie pozwala pobierać postaci jako plików kart, więc aby przenieść postać, skopiuj jej powitanie i opis do nowej postaci. Zobacz [Tworzenie i edycja postaci](../characters/creating-and-editing-characters.md).
 
@@ -48,7 +48,7 @@ Zobacz [Działania na wiadomościach: edycja, usuwanie, swipe'y, ponowne generow
 Każdy model może przeczytać tylko określoną ilość tekstu naraz. W długim czacie najstarsze wiadomości wypadają z kontekstu, a postać o nich "zapomina". Marinara pomaga na kilka sposobów:
 
 - **Przywoływanie pamięci** znajduje starsze wiadomości związane z tym, co właśnie piszesz, i dodaje je z powrotem. Zacznij od tego.
-- **Podsumowanie czatu** (Roleplay) zastępuje stare wiadomości krótkimi streszczeniami.
+- **Podsumowania** (w ustawieniach czatu Roleplay) zastępuje stare wiadomości krótkimi streszczeniami.
 - **Lorebooki** przechowują fakty o twoim świecie, które AI powinno zawsze znać; są dodawane, gdy pojawią się ich słowa kluczowe.
 - **Notatki autora** (Roleplay) to notatka, którą AI czyta przy każdej odpowiedzi.
 

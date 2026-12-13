@@ -46,7 +46,7 @@ Android 上还可以[下载最新 APK](https://github.com/Pasta-Devs/Marinara-En
 
 ## 用 Marinara 一定要有 API 密钥吗？
 
-用在线 AI 服务就需要。**API key**(API 密钥) 是 AI 服务发的一串秘密字符，Marinara 凭它使用你在那里的账号。开始聊天前至少要有一个账号。打开 **资料库 → 连接**，点击 **新建连接**（手机上是 **新建**），选一个服务，粘贴密钥，再点击 **Connect**(连接)。见[连接 AI 服务商](connections/connecting-to-a-provider.md)。
+用在线 AI 服务就需要。**API key**(API 密钥) 是 AI 服务发的一串秘密字符，Marinara 凭它使用你在那里的账号。开始聊天前至少要有一个连接。打开 **资料库 → 连接**，点击 **新建连接**，选一个服务，粘贴密钥，再点击 **Connect**(连接)。见[连接 AI 服务商](connections/connecting-to-a-provider.md)。
 
 有些选项不需要密钥。**AI Horde** 不需要账号：Marinara 会填入匿名密钥。订阅类选项（Claude、ChatGPT 和 Grok）通过命令行工具登录。内置模型 **Sidecar** 在运行 Marinara 的电脑上运行，但它用于辅助任务，不用于聊天。见 [Sidecar 设置](connections/local-model.md)。
 
@@ -66,7 +66,7 @@ Marinara 免费。AI 服务通常收费：费用由所用服务收取，许多�
 
 ## API 密钥安全吗？
 
-安全。每个 API 密钥在保存之前都会用 AES-256 加密。导出账号和档案时，秘密字段会被剔除，所以用 **导入资料** 之后要重新填写密钥，对完整备份 ZIP 也一样。完整备份 ZIP 里既有加密后的记录，也有解锁它们的密钥文件，所以要自己保管好，别外传。见[备份与恢复](data/backup-and-restore.md)。
+安全。每个 API 密钥在保存之前都会用 AES-256 加密。导出连接和档案时，秘密字段会被剔除，所以用 **导入资料** 之后要重新填写密钥，对完整备份 ZIP 也一样。完整备份 ZIP 里既有加密后的记录，也有解锁它们的密钥文件，所以要自己保管好，别外传。见[备份与恢复](data/backup-and-restore.md)。
 
 ## 角色卡是什么？
 
@@ -92,7 +92,7 @@ Noodle 是专给你的角色用的本地虚构社交网络。从 **Library → A
 
 ## 角色为什么不回复？
 
-通常是聊天没有账号或模型、API 密钥不对，或者账号余额用完了。见[角色不回复](TROUBLESHOOTING.md#my-character-does-not-reply)。
+通常是聊天没有连接或模型、API 密钥不对，或者连接余额用完了。见[角色不回复](TROUBLESHOOTING.md#my-character-does-not-reply)。
 
 ## 角色为什么不记得前面说过的话？
 
@@ -128,7 +128,7 @@ Professor Mari 是主页上的内置助手。她能讲解这个应用，也能�
 
 ## Marinara 能生成图像吗？
 
-能。添加一个图像生成账号，比如 **Pollinations**(不需要密钥) 或者某个付费服务。见[连接 AI 服务商](connections/connecting-to-a-provider.md)。
+能。添加一个图像生成连接，比如 **Pollinations**(不需要密钥) 或者某个付费服务。见[连接 AI 服务商](connections/connecting-to-a-provider.md)。
 
 ## 在应用里怎么看文档？
 

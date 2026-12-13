@@ -6,11 +6,11 @@ Les vidéos de scène fonctionnent dans les chats Roleplay et Game Mode. Les cha
 
 Game Mode et **Animate illustration** (animer l'illustration) partent toujours d'une image : génère ou téléverse donc une image d'abord. En Roleplay, `/video` et le bouton **Video** (vidéo) de la galerie suivent le réglage **First frame** (première image) d'Illustrator. Sans première image choisie, ils n'ont besoin d'aucune image.
 
-Les vidéos de scène passent par un type de compte à part, **Video Generation** (génération de vidéos), et non par la génération d'images classique. Les clips terminés sont enregistrés avec le chat et affichés dans la galerie, où tu peux les épingler, les télécharger ou les visionner.
+Les vidéos de scène passent par un type de connexion à part, **Video Generation** (génération de vidéos), et non par la génération d'images classique. Les clips terminés sont enregistrés avec le chat et affichés dans la galerie, où tu peux les épingler, les télécharger ou les visionner.
 
 ## Configurer un service vidéo
 
-1. Ouvre **Bibliothèque → Connexions** et clique sur **Nouvelle connexion** (sur téléphone, **Nouveau**). La liste des services s'ouvre.
+1. Ouvre **Bibliothèque → Connexions** et clique sur **Nouvelle connexion**. La liste des services s'ouvre.
 2. Ouvre l'onglet **Vidéo** et choisis un service. Les services sont listés ci-dessous.
 3. Colle la clé API – un code secret, un peu comme un mot de passe – d'un service cloud. ComfyUI en local n'en a pas besoin. SwarmUI n'a besoin d'un Swarm Auth Token que si ton serveur exige un compte.
 4. Clique sur **Connect** (connecter), puis choisis un modèle ou garde celui par défaut. NanoGPT n'a pas de modèle par défaut : choisis-en un dans sa liste. Pour ComfyUI, laisse le modèle non défini, sauf si le workflow utilise `%model%`. Pour SwarmUI, le modèle est facultatif.
@@ -198,7 +198,7 @@ Seedance a besoin d'un lien public vers ton image. Sur un serveur local, active 
 
 ### Une requête vidéo échoue sans cesse
 
-Vérifie que le compte a une clé API valide et l'accès à la vidéo. Ouvre le compte dans **Connections** et confirme la clé et le modèle. Pour les délais d'expiration du serveur, voir la [Référence de configuration du serveur](../CONFIGURATION.md).
+Vérifie que la connexion a une clé API valide et l'accès à la vidéo. Ouvre la connexion dans **Connections** et confirme la clé et le modèle. Pour les délais d'expiration du serveur, voir la [Référence de configuration du serveur](../CONFIGURATION.md).
 
 ## Guides associés
 

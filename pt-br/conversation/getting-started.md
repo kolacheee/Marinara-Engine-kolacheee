@@ -4,7 +4,7 @@ O Conversation Mode é o modo de chat no estilo de mensageiro: um ou mais person
 
 ## Inicie um chat de Conversation
 
-Antes de começar: adicione uma conta em **Connections** (veja [Conectando a um provedor de IA](../connections/connecting-to-a-provider.md)) e tenha pelo menos um personagem. Uma persona, o cartão de personagem que representa você, é opcional (veja [Personas de usuário](../characters/personas.md)).
+Antes de começar: adicione uma conexão em **Connections** (veja [Conectando a um provedor de IA](../connections/connecting-to-a-provider.md)) e tenha pelo menos um personagem. Uma persona, o cartão de personagem que representa você, é opcional (veja [Personas de usuário](../characters/personas.md)).
 
 1. Clique em **Conversation** na tela inicial. Ou abra os seus chats (**Biblioteca** no canto superior direito e depois **Chats** no topo da barra lateral), escolha a aba **Conversation** e clique em **Novo**.
 2. A página **Nova conversa** se abre em uma aba própria. Clique no título no topo para dar um nome ao chat (opcional).

@@ -5,15 +5,15 @@ Karta postaci to plik, który definiuje postać AI: kim jest, jak mówi, jak wyg
 ## Tworzenie postaci
 
 1. Otwórz **Biblioteka**, a potem **Postacie**.
-2. Kliknij **Nowa postać** u góry. Otwiera się okno **Utwórz postać**. (Kafelek **Nowa postać** w siatce oferuje też szablon.)
-3. Wpisz nazwę w polu **Name \***. Nazwa jest wymagana.
-4. Kliknij okrągły obrazek, żeby dodać awatar. Ten krok jest opcjonalny.
-5. Kliknij **Utwórz postać**.
+2. Kliknij **Nowa postać** u góry. Nowa, niezapisana postać otwiera się jako strona, z napisem **New · not saved yet** (nowa, jeszcze niezapisana) pod imieniem. (Kafelek **Nowa postać** w siatce oferuje też szablon.)
+3. Wpisz nazwę w polu **Nazwa**. Nazwa jest wymagana.
+4. Kliknij **Wybierz awatar**, żeby dodać obraz. Ten krok jest opcjonalny.
+5. Napisz **Opis** (kim jest postać) i **Pierwsza wiadomość** (jak zaczyna się czat Roleplay). Oba pola są tu opcjonalne.
+6. Kliknij **Zapisz** u góry. Wcześniej nic się nie zapisuje.
 
-Karta zapisuje się z pustymi polami i otwiera się edytor **Character Editor**.
+Postać zostaje zapisana, a w tym samym miejscu otwiera się pełny edytor postaci z pozostałymi elementami: powitaniami, lorebookiem, obrazami i resztą. Po zmianach kliknij ponownie **Zapisz**.
 
-6. W sekcji **Karta** napisz **Opis**: kim jest postać. W sekcji **Dialogi i powitania** dodaj **Pierwsza wiadomość**, od której zaczyna się czat w trybie Roleplay.
-7. Kliknij **Zapisz** u góry.
+Jeśli opuścisz nową postać przed kliknięciem **Zapisz**, aplikacja zapyta, czy ją zapisać. W klasycznym układzie **Nowa postać** otwiera zamiast tego okno **Utwórz postać**.
 
 Jeśli masz już plik karty, kliknij zamiast tego **Importuj**. Zobacz [Importowanie i eksportowanie kart postaci](import-export.md). Żeby znaleźć postacie stworzone przez inne osoby, kliknij **Przeglądaj online**. Zobacz [Przeglądarka kart](bot-browser.md).
 
@@ -37,16 +37,16 @@ U góry strony są elementy używane najczęściej:
 - Menu **⋯** (**Więcej działań**), które zawiera:
   - **Dodaj do ulubionych** (albo **Usuń z ulubionych**). Działa jak gwiazdka na karcie w bibliotece: zapisuje się od razu, nie liczy się jako niezapisana zmiana i nie zmienia wersji karty.
   - **Zapytaj Professor Mari**, czyli pytanie do Professor Mari o tę kartę.
-  - **Eksportuj postać**. Zobacz [Importowanie i eksportowanie kart postaci](import-export.md).
+  - **Eksportuj**. Zobacz [Importowanie i eksportowanie kart postaci](import-export.md).
   - **Zaktualizuj z pliku karty...**. Zobacz [Aktualizowanie posiadanej postaci](import-export.md#update-a-character-you-already-have).
   - **Przenieś do person**, czyli przeniesienie tej samej karty do person. Zobacz [Przenoszenie karty między postaciami a personami](personas.md#move-a-card-between-characters-and-personas).
   - **Importuj postać jako personę**, czyli skopiowanie tej karty do nowej persony. Zobacz [Persony](personas.md).
-  - **Duplikuj postać**, czyli utworzenie i otwarcie kopii wraz ze sprite'ami postaci.
+  - **Duplikuj**, czyli utworzenie i otwarcie kopii wraz ze sprite'ami postaci.
   - **Usuń postać**.
 
-Po lewej są awatar (**Dodaj obraz** i **Prześlij**), pole tytułu lub komentarza na krótką etykietę w rodzaju `Modern AU version`, wiersz z twórcą i wersją, tagi, **Zapytaj Professor Mari** i **Pomóż mi to wypełnić**.
+Po lewej są awatar (**Dodaj obraz** i **Prześlij**), pole tytułu lub komentarza na krótką etykietę w rodzaju `Modern AU version`, wiersz z twórcą i wersją, tagi i **Zapytaj Professor Mari**. Obok jest sugestia dotycząca edytowanego pola, która zmienia się wraz z nim: na przykład **Pomóż mi to wypełnić**, gdy jest puste, albo **Skróć to**, gdy jest długie.
 
-Pod nimi sekcja **Na tej karcie** wymienia części karty: **Karta** (z polami **Opis** oraz **Dialogi i powitania**), **Lorebook** i **Szczegóły**. Kliknij jedną z nich, żeby do niej przejść. Części, które na wielu kartach pozostają puste, mają **+**: **Konfiguracja gracza**, **Obrazy**, **Kolory**, **Głos**, **Profil Conversation**, **Statystyki Roleplay**, **Tryb Game** i **Zaawansowane**. Kliknij jedną, żeby dodać ją do strony.
+Pod nimi sekcja **Na tej karcie** wymienia używane części karty: zawsze **Karta** (z polami **Opis** oraz **Dialogi i powitania**), **Lorebook postaci** i **Szczegóły**, a także inne części zawierające treść, takie jak **Obrazy**. Kliknij jedną z nich, żeby do niej przejść. Puste części karty mają **+**, w tej kolejności: **Konfiguracja gracza**, **Obrazy**, **Kolory**, **Głos**, **Profil Conversation**, **Statystyki Roleplay**, **Tryb Game** i **Zaawansowane**. Kliknij jedną, żeby dodać ją do strony.
 
 Gdy wpisujesz tag w polu **+ tag**, pod nim pojawiają się pasujące tagi używane już w bibliotece: kliknij jeden (albo naciśnij <kbd>↓</kbd> i <kbd>Enter</kbd>), żeby dodać go w istniejącej pisowni. Tag wpisany inną wielkością liter niż istniejący przyjmuje jego pisownię.
 
@@ -71,7 +71,7 @@ Części, które mają własne przewodniki:
 | --- | --- |
 | **Konfiguracja gracza** | [Konfiguracja gracza](interactive-onboarding.md) |
 | **Profil Conversation** | [Profile w trybie Conversation Mode](../conversation/profiles.md) |
-| **Lorebook** | [Podpinanie lorebooków do postaci](../lorebooks/linking-to-characters.md) |
+| **Lorebook postaci** | [Podpinanie lorebooków do postaci](../lorebooks/linking-to-characters.md) |
 | **Obrazy** | [Sprite'y postaci](sprites.md) i [Galerie postaci i person](galleries.md). Zobacz niżej [Obrazy](#images). |
 | **Kolory** i **Statystyki Roleplay** | [Kolory postaci i Statystyki Roleplay](colors-and-stats.md) |
 
@@ -212,7 +212,7 @@ Sekcja **Zaawansowane** zawiera ustawienia promptu. Dla zwykłej postaci zostaw 
 
 - **Prompt systemowy**. Instrukcje konkretnej postaci dodawane przez blok postaci aktywnego presetu, kontekst postaci w trybie Conversation albo kartę postaci w trybie Game. Nie zastępuje głównego promptu systemowego czatu, z wyjątkiem działania znanego z SillyTavern: w czacie Roleplay z jedną postacią prompt systemowy zawierający `{{original}}` zastępuje **Main Prompt** presetu, a `{{original}}` oznacza tekst Main Prompt.
 - **Post-History Instructions**. Tekst umieszczany po historii czatu, tuż przed tym, jak AI zacznie pisać, na przykład "Stay in character".
-- **Prompt na głębokości**. Tekst wstawiany do historii czatu. **Głębokość** określa, ile wiadomości wstecz: 0 oznacza miejsce tuż po najnowszej wiadomości. Domyślna wartość to 4. **Rola** to **System**, **Użytkownik** albo **Asystent**. Domyślnie System. Gdy opcja **Przetwarzanie końcowe wiadomości** ma wartość **Zastosuj** (domyślną), prompt na głębokości z rolą System jest wysyłany wewnątrz wiadomości, za którą wypada – twojej albo AI; zobacz [Podgląd promptu](../chats/peek-prompt.md).
+- **Prompt na głębokości**. Tekst wstawiany do historii czatu. **Głębokość** określa, ile wiadomości wstecz: 0 oznacza miejsce tuż po najnowszej wiadomości. Domyślna wartość to 4. **Rola** to **System**, **Użytkownik** albo **Asystent**. Domyślnie System. Gdy opcja **Przetwarzanie końcowe wiadomości** ma wartość **Łącz wiadomości o tej samej roli** (domyślną), prompt na głębokości z rolą System jest wysyłany wewnątrz wiadomości, za którą wypada – twojej albo AI; zobacz [Podgląd promptu](../chats/peek-prompt.md).
 
 Sekcja **Regex Scripts** zbiera skrypty typu znajdź i zamień, działające tylko dla tej jednej postaci. Zobacz [Skrypty regex](../extending/regex-scripts.md).
 
@@ -221,7 +221,7 @@ Sekcja **Regex Scripts** zbiera skrypty typu znajdź i zamień, działające tyl
 Wariant pola daje tej samej postaci inny opis, wygląd, historię lub inny szczegół w wybranych czatach, podczas gdy pozostałe zachowują oryginał. Każde z ośmiu pól karty ma pod sobą przycisk **Dodaj alternatywne pole**.
 
 1. Kliknij **Dodaj alternatywne pole** pod polem, dla którego chcesz utworzyć wariant. Marinara kopiuje tekst pola do nowego wariantu.
-2. Opcjonalnie: kliknij jego tytuł, na przykład **Backstory alternative 1** (Historia postaci – alternatywa 1), i wpisz nazwę, na przykład `Young`. Nazwa może mieć najwyżej 60 znaków. Zostaw nazwę pustą, żeby zachować numerowany tytuł.
+2. Opcjonalnie: kliknij jego tytuł, na przykład **Historia postaci – alternatywa 1**, i wpisz nazwę, na przykład `Young`. Nazwa może mieć najwyżej 60 znaków. Zostaw nazwę pustą, żeby zachować numerowany tytuł.
 3. Edytuj wariant. Ma własną różdżkę, która traktuje tekst wariantu jako punkt wyjścia i nie zmienia oryginalnego pola.
 4. Otwórz **Active in 0 chats** (aktywne w 0 czatach) i zaznacz czaty, które mają go używać. Lista zawiera tylko czaty z tą postacią.
 5. Kliknij **Save**.
@@ -255,15 +255,19 @@ Nic się nie zmienia, dopóki czat nie wybierze któregoś elementu, więc zwyk�
 1. Kliknij **Dodaj strój** albo **Dodaj przemianę**.
 2. Opcjonalnie: kliknij tytuł, na przykład **Strój 1**, i wpisz nazwę, taką jak `Pyjamas`. Nazwy mogą mieć najwyżej 60 znaków.
 3. Opcjonalnie: wpisz jednowierszowy **Opis**, na przykład `white terry bathrobe`, o długości do 120 znaków. Pojawia się pod menu elementu w **Ustawienia czatu › Garderoba**, a Character Tracker czyta go, żeby wybrać element. Historia widzi go w krótkim przypomnieniu `<current_wardrobe>`, gdy element jest używany albo gdy przywoła go tag będący słowem kluczowym (zobacz niżej **Tagi jako słowa kluczowe**).
-4. Opisz jego wygląd w zakładce **Proza**. W dowolnej chwili możesz przełączać między **Strój** a **Przemiana**.
+4. Opisz jego wygląd w zakładce **Proza** albo zapisz kilka słów i pozwól różdżce dokończyć opis (zobacz niżej **Uzupełnianie elementu różdżką**). W dowolnej chwili możesz przełączać między **Strój** a **Przemiana**; **?** obok przełącznika wyjaśnia oba rodzaje.
 5. Opcjonalnie: otwórz **Tagi obrazów** i dodaj tagi oraz **Tagi negatywne** do promptów obrazów, tak jak w polu Wygląd.
 6. Opcjonalnie: wybierz folder sprite'ów w sekcji **Sprite'y**, na przykład folder `Pyjamas`. Menu wymienia foldery wyrazów twarzy i całej sylwetki; folder twarzy i folder całej sylwetki o tej samej nazwie stanowią jedną opcję, a folder zawierający tylko jeden rodzaj ma odpowiednie oznaczenie, na przykład `Beach (full-body only)`. Foldery tworzysz w zakładce **Obrazy**, w sekcji **Sprite'y**.
-7. Opcjonalnie: otwórz **Obrazy referencyjne** i kliknij **Dodaj obraz**, żeby dodać do czterech obrazów wyglądu, każdy z podpisem.
+7. Opcjonalnie: otwórz **Obrazy** i kliknij **Dodaj obraz**, żeby dodać do czterech obrazów wyglądu, każdy z podpisem, albo **Wygeneruj z AI**, żeby narysować obraz (zobacz niżej **Generowanie obrazu elementu**).
 8. Opcjonalnie: w sekcji **Tagi** wpisz etykiety, takie jak `date, sportswear`, i naciśnij Enter albo kliknij **Dodaj**. Lista pod polem proponuje tagi z innych elementów karty. Kliknij tag, żeby stał się **słowem kluczowym**: podświetli się i pokaże klucz. Zobacz niżej **Tagi jako słowa kluczowe**.
 9. Opcjonalnie, tylko dla strojów: kliknij gwiazdkę obok przycisku usuwania, żeby ustawić **domyślny strój** karty. Tylko jeden strój może być domyślny; oznaczenie innego przenosi to ustawienie.
 10. Kliknij **Zapisz**.
 
 Aby skopiować garderobę do innej karty, otwórz menu **⋯** obok nagłówka **Garderoba**. **Eksportuj JSON** zapisuje stroje i przemiany tej karty w pliku JSON (**Eksportuj JSON z obrazami (N)** dołącza też ich obrazy). **Importuj plik JSON...** wczytuje plik garderoby z aplikacji Marinara lub Slurp, a **Wklej JSON...** przyjmuje wklejony JSON. W obu przypadkach lista otwiera się bezpośrednio w sekcji Garderoba, gdzie możesz wybrać elementy do dodania. Następnie kliknij **Zapisz**.
+
+**Uzupełnianie elementu różdżką**: różdżka na końcu wiersza **Proza** i **Tagi obrazów** otwartego elementu przepisuje ten element; nigdy nie tworzy nowego. Utwórz element, naszkicuj kilka szczegółów, na przykład nazwę `outfit a for beach` i wiersz prozy, a potem kliknij różdżkę. W zakładce **Proza** tworzy nazwę, **Opis** i prozę na podstawie dotychczasowej treści elementu, z polami **Opis** i **Wygląd** karty jako odniesieniem. Strój zawiera tylko to, co postać nosi i ma przy sobie; przemiana – cały zmieniony wygląd. Nazwa, która brzmi już jak ostateczna, na przykład `Beach bikini set`, zostaje; robocza jest zastępowana. W zakładce **Tagi obrazów** różdżka tworzy tagi elementu: tagi ubrań dla stroju, bo tagi samej karty opisują już ciało, albo cały wygląd dla przemiany, której tagi zastępują tagi karty. Istniejące tagi, których nie wyjaśnia tekst elementu, takie jak wyzwalacz LoRA, pozostają na początku, a **Tagi negatywne** nie zmieniają się. Różdżka używa tego samego połączenia co różdżka karty (zobacz [Pisanie pola karty różdżką](#write-a-card-field-with-the-wand)) i zmienia tylko niezapisaną kopię roboczą. Jeśli w trakcie pracy zmienisz te pola albo przełączysz kartę, spóźniony wynik nie nadpisze twojej pracy.
+
+**Generowanie obrazu elementu**: w sekcji **Obrazy** elementu kliknij **Wygeneruj z AI**. Otwiera się generator awatara z kadrem od głowy do stóp, żeby pokazać cały strój. Prompt jest wypełniany tak, jak wysłałby go czat używający tylko tego elementu: **Wygląd**, a po nim strój, albo sama przemiana, w postaci tagów obrazów, jeśli karta ich używa, wraz z tagami negatywnymi. Awatar karty jest proponowany jako referencja podobieństwa. Kliknij **Add to Pictures** (dodaj do obrazów), żeby dodać wynik do obrazów elementu, gdzie możesz dodać podpis albo zaznaczyć **Awatar podczas noszenia**.
 
 **Domyślny strój** to ubranie postaci w czacie, w którym nie wybrano stroju, na przykład jej codzienny ubiór. Działa jak wybrany strój: AI czyta go po polu Wygląd, a jego tagi obrazów, folder sprite'ów i obrazy referencyjne są używane. Działa jednak dyskretnie: wybrany strój jest dodatkowo przypominany AI po historii czatu, żeby narrator o nim nie zapomniał, a domyślny nie, więc historia może swobodnie zmieniać ubrania. Wybranie innego stroju w czacie zastępuje go; ponowne wybranie **Domyślny (nazwa)** go przywraca. **Brak** całkowicie zdejmuje strój, także domyślny, więc czat czyta pole Wygląd karty w zapisanej formie. Aktywna przemiana z prozą też zdejmuje domyślny strój, bo wprowadza własny wygląd, z ubraniem lub bez. Menu wymienia też domyślny strój pod jego własną nazwą: wybranie go w tym miejscu nakłada go jako pełny strój, razem z przypomnieniem, i pozostaje on założony pod każdą przemianą.
 
@@ -271,7 +275,7 @@ Aby skopiować garderobę do innej karty, otwórz menu **⋯** obok nagłówka *
 
 Żeby wybrać, co postać nosi w czacie, otwórz **Ustawienia czatu** i rozwiń **Garderoba**. Każda postać i persona z elementami garderoby dostaje menu **Strój**, a gdy karta ma przemianę – także menu **Forma**. Wybierz **Brak**, żeby zdjąć strój, albo **Pierwotna**, żeby zakończyć przemianę. Jeśli karta ma domyślny strój, menu zawiera też **Domyślny (nazwa)** – to strój używany przez czat, dopóki nie wybierzesz innego – oraz ten sam strój pod jego nazwą jako pełny wybór. Gdy wybrana jest przemiana z prozą, menu zaczyna zamiast tego od **Brak**, bo przemiana zdejmuje dyskretnie używany domyślny strój. Każde menu czyści tylko swój wybór, więc karta wraca do zapisanej postaci po wyczyszczeniu obu. Wybór zapisuje się w czacie, nie w karcie, i obowiązuje od następnej odpowiedzi.
 
-Character Tracker może zmieniać strój i formę za ciebie. Włącz **Zmieniaj stroje i formy na podstawie fabuły** w jego ustawieniach **Garderoba**. Gdy w odpowiedzi postać zmienia ubranie lub się przemienia, tracker wybiera pasujący strój lub formę z garderoby tej postaci, a krótki komunikat informuje o zmianie. Może też zdjąć strój, gdy ubrania nie opisuje żaden z zapisanych strojów (szlafrok po prysznicu): postać nosi wtedy to, co tracker wpisze w jej polu **Strój**, również bez domyślnego stroju. Wskazanie domyślnego stroju po nazwie przywraca go dyskretnie, a przy przemianie z prozą nakłada go jako jawny wybór. Zakończenie przemiany przywraca pierwotną formę. Tracker nigdy nie zmienia persony. Nazwa, która nie pasuje do żadnego elementu, pozostawia wybór bez zmian. Zablokuj pole **Strój** postaci w trackerze, żeby zachować jej strój, albo pole **Wygląd**, żeby zachować formę. Narrator widzi nowy strój od następnej odpowiedzi. Swipe ani ponowne wygenerowanie odpowiedzi nie cofają zmiany; wybierz strój ponownie w sekcji **Garderoba**, jeśli chcesz go przywrócić.
+Character Tracker może zmieniać strój i formę za ciebie. Włącz **Zmieniaj stroje i formy na podstawie fabuły** w jego ustawieniach **Garderoba**. Gdy w odpowiedzi postać zmienia ubranie lub się przemienia, tracker wybiera pasujący strój lub formę z garderoby tej postaci, a krótki komunikat informuje o zmianie. Może też zdjąć strój, gdy ubrania nie opisuje żaden z zapisanych strojów (szlafrok po prysznicu): postać nosi wtedy to, co tracker wpisze w jej polu **Strój**, również bez domyślnego stroju. Wskazanie domyślnego stroju po nazwie przywraca go dyskretnie, a przy przemianie z prozą nakłada go jako jawny wybór. Zakończenie przemiany przywraca pierwotną formę. Tracker nigdy nie zmienia persony: do tego włącz to samo ustawienie w **Persona Stats**, który zmienia strój i formę persony w taki sam sposób. Persona będąca też jedną z postaci czatu pozostaje pod opieką Character Tracker. Nazwa, która nie pasuje do żadnego elementu, pozostawia wybór bez zmian. Zablokuj pole **Strój** postaci w trackerze, żeby zachować jej strój, albo pole **Wygląd**, żeby zachować formę. Narrator widzi nowy strój od następnej odpowiedzi. Swipe ani ponowne wygenerowanie odpowiedzi nie cofają zmiany; wybierz strój ponownie w sekcji **Garderoba**, jeśli chcesz go przywrócić.
 
 Jak korzystają z tego prompty obrazów:
 

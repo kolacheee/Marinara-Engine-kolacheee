@@ -35,7 +35,7 @@ Cada categoría borra solo lo que indica la lista de su fila, salvo la carpeta d
 | **Personas** | Todas las personas y grupos, con sus avatares. |
 | **Lorebooks** | Todos los lorebooks, entradas y carpetas. |
 | **Presets** | Todos los presets de prompts y carpetas de presets, salvo **Marinara's Universal Preset**, que vuelve a su versión integrada. |
-| **Connections** | Todas las cuentas guardadas, y las elecciones de modelo y los ajustes de voz vinculados a ellas. |
+| **Connections** | Todas las conexiones guardadas, y las elecciones de modelo y los ajustes de voz vinculados a ellas. |
 | **Automation & Addons** | Todos los ajustes de agentes, herramientas personalizadas, scripts de regex y sus carpetas, y temas sincronizados. No las Personal Extensions ni las External Extensions. |
 | **Media & Assets** | Fondos, avatares, sprites, galería, videos de escenas, fuentes y archivos de fuentes de conocimiento. |
 
@@ -51,7 +51,7 @@ Más detalles:
 
 Algunas categorías llegan a archivos fuera de su propio nombre. **Chats & Messages** borra toda la carpeta `gallery`, incluidas las imágenes de galería de personajes y personas, aunque no hayas marcado **Characters** ni **Personas**.
 
-Borrar no toca tus otros ajustes, la carpeta `backups/` ni el archivo `.encryption-key`. También deja intactos las Personal Extensions, los recursos de Game Mode, los emoji y stickers personalizados, tu sonido de notificación, las imágenes de lorebooks, presets, agentes y cuentas, y los archivos de memoria a largo plazo. Consulta [Dónde guarda Marinara tus datos](where-data-is-stored.md).
+Borrar no toca tus otros ajustes, la carpeta `backups/` ni el archivo `.encryption-key`. También deja intactos las Personal Extensions, los recursos de Game Mode, los emoji y stickers personalizados, tu sonido de notificación, las imágenes de lorebooks, presets, agentes y conexiones, y los archivos de memoria a largo plazo. Consulta [Dónde guarda Marinara tus datos](where-data-is-stored.md).
 
 ## Professor Mari se queda
 

@@ -8,26 +8,26 @@ Du musst nicht jede Mechanik nutzen. Du kannst Kampf und Würfel weglassen und f
 
 ## Bevor du startest
 
-Du brauchst genau eine Sache: ein KI-Konto für den Game Master. Falls du noch keins hinzugefügt hast, siehe [Verbindung zu einem KI-Anbieter herstellen](../connections/connecting-to-a-provider.md).
+Du brauchst genau eine Sache: eine KI-Verbindung für den Game Master. Falls du noch keine hinzugefügt hast, siehe [Verbindung zu einem KI-Anbieter herstellen](../connections/connecting-to-a-provider.md).
 
 Alles Weitere ist optional und standardmäßig aus. Du kannst es später ergänzen:
 
-- **Bilder.** Der Agent **Illustrator** zeichnet NPC-Porträts, Hintergründe für Orte und Szenenbilder. Lade ihn unter **Library → Agents** (Bibliothek → Agenten) herunter. Er braucht ein Bildkonto. Ohne ihn bekommst du weiterhin die Geschichte, die Zustandsverfolgung und den Kampf, aber die visuellen Flächen bleiben leer.
+- **Bilder.** Der Agent **Illustrator** zeichnet NPC-Porträts, Hintergründe für Orte und Szenenbilder. Lade ihn unter **Library → Agents** (Bibliothek → Agenten) herunter. Er braucht eine Bildverbindung. Ohne ihn bekommst du weiterhin die Geschichte, die Zustandsverfolgung und den Kampf, aber die visuellen Flächen bleiben leer.
 - **Szeneneffekte von Sidecar.** Sidecar, das eingebaute Modell, läuft auf dem Computer, auf dem Marinara läuft, und wählt kostenlos Hintergründe und Musik aus. Sobald du es heruntergeladen hast, wird es zum Standard für **Verbindung für Szeneneffekte**. Bis dahin ist der Standard **Überspringen – Inline-Tags vom GM verwenden**. Siehe [Sidecar einrichten](../connections/local-model.md).
 - **Storyboards.** Lade den Storyboard-Agenten herunter und schalte ihn dann für das Spiel ein. Siehe [Anleitung zum Storyboard-Agenten](storyboard.md).
-- **Video.** Ein Videokonto brauchst du nur für Szenenvideos oder animierte Storyboards.
+- **Video.** Eine Videoverbindung brauchst du nur für Szenenvideos oder animierte Storyboards.
 - **Musik.** Der Agent **Music DJ** spielt Musik von Spotify oder aus einem lokalen Musikordner.
 
 ## Ein Spiel starten
 
 1. Klick auf dem Home-Bildschirm auf **Game**. Oder öffne deine Chats (**Bibliothek** oben rechts, dann **Chats** oben in der Seitenleiste), wähle den Tab **Game** und klick auf **Neu**. Die Seite **Neues Spiel** öffnet sich in einem eigenen Tab. Siehe [Die Chatliste verwalten](../chats/managing-chats.md).
-2. Prüfe unter **Wer spielt mit** die Auswahl **Deine Persona** (wie bei einer neuen Conversation oder einem neuen Roleplay ist die zuletzt verwendete Persona vorausgewählt), wähle **Gruppenmitglieder** und trag **Deine Ziele** ein.
-3. Prüfe am Ende desselben Abschnitts das **Game-Master-Modell**, auf dem der GM läuft. Nimm ein Konto, das du schon hinzugefügt hast. Ist die Liste leer, füge zuerst eines hinzu. Wähle für die Weltgenerierung ein starkes kostenpflichtiges Modell (siehe [Ein Modell auswählen](#choosing-a-model)).
+2. Wähle unter **Wer spielt mit** die **Gruppenmitglieder**, prüfe die Auswahl **Deine Persona** (wie bei einer neuen Conversation oder einem neuen Roleplay ist die zuletzt verwendete Persona vorausgewählt) und trag **Deine Ziele** ein.
+3. Prüfe am Ende desselben Abschnitts das **Modell**, auf dem der Game Master läuft. Nimm eine Verbindung, die du schon hinzugefügt hast. Ist die Liste leer, füge zuerst eine hinzu. Wähle für die Weltgenerierung ein starkes kostenpflichtiges Modell (siehe [Ein Modell auswählen](#choosing-a-model)).
 4. Alles Weitere steht unter **Weitere Optionen** und hat einen Standardwert, du kannst es also so lassen. Klick oben auf den Titel, um deinem Abenteuer einen Namen zu geben.
 5. Klick unten auf **Start** (**Welt erstellen** im klassischen Layout). Die Schaltfläche zeigt **Welt wird generiert…**, während Marinara deine Welt baut. Das ist eine einzige große Anfrage an dein Modell, warte also, bis sie fertig ist.
-6. Ist die Welt fertig, zeigt der Spielbildschirm **Spiel starten**. Klick darauf. Danach schreibt der GM die erste Nachricht.
+6. Ist die Welt fertig, startet das Spiel von selbst mit dem gewählten Modell: Die Weltübersicht erscheint nach und nach, während der GM die erste Nachricht schreibt. Klick auf **Weiter**, um zu spielen.
 
-Sind eigene HUD-Widgets eingeschaltet (der Standard), sitzt unter **Start Game** eine Schaltfläche **Review Starting Widgets** (Start-Widgets prüfen). Du kannst sie überspringen oder damit zuerst die Start-Widgets ändern. Siehe [Game Mode: HUD-Widgets](hud-widgets.md).
+Ein Spiel, dessen Welt fertig ist, das aber noch nicht gestartet wurde (etwa nach dem Neuladen oder nach der Einrichtung auf einem anderen Gerät), zeigt stattdessen **Spiel starten**. Klick darauf, um zu starten. Nach dem **Game-Master-Modell** wird nur gefragt, wenn das Spiel noch kein Modell hat. Sind eigene HUD-Widgets eingeschaltet (der Standard), sitzt unter **Spiel starten** eine Schaltfläche **Start-Widgets prüfen**. Du kannst sie überspringen oder damit zuerst die Start-Widgets ändern. Siehe [Game Mode: HUD-Widgets](hud-widgets.md).
 
 Schließt du die Seite, bevor du auf **Start** klickst, bleibt das Spiel als **Einrichtung nicht abgeschlossen** in deinen Chats. Öffne es, um die Einrichtung abzuschließen.
 
@@ -41,15 +41,22 @@ Die Seite beginnt mit einem kurzen Abschnitt: **Wer spielt mit**. Alles Weitere 
 
 | Abschnitt | Was du festlegst |
 | --- | --- |
-| **Wer spielt mit** | **Deine Persona** (der Charakter, den du spielst), **Gruppenmitglieder**, **Deine Ziele** für das Abenteuer und das **Game-Master-Modell**. Der MRPG-Startbaum jedes Mitglieds stammt aus dem Abschnitt **Game Mode** seiner Karte (siehe [Die Bäume eines Charakters wählen](mrpg-classes.md#choose-a-characters-trees)). |
+| **Wer spielt mit** | **Gruppenmitglieder**, **Deine Persona** (der Charakter, den du spielst), **Deine Ziele** für das Abenteuer und das **Modell**, auf dem der Game Master läuft. Der MRPG-Startbaum jedes Mitglieds stammt aus dem Abschnitt **Game Mode** seiner Karte (siehe [Die Bäume eines Charakters wählen](mrpg-classes.md#choose-a-characters-trees)). |
 | **Weitere Optionen: Game** | Optional eine **Verbindung für Szeneneffekte**, **Eigene Parameter** und der **Game Mode** (vorerst nur **Visual Novel**, als einfacher Text statt als Auswahl). Mit **Experiences** spielst du über eine heruntergeladene Experience. |
 | **Weitere Optionen: Welt** | **Genre**, **Schauplatz**, **Tonfall**, **Schwierigkeit**, **Kampf** (**Rundenbasiert** oder **Taktisch**), Optionen für Bosse und Begleiter, **Altersfreigabe**, **Erzählstil**, **Gewalt**, **Inhaltliche Grenzen** und **Sprache**. Jedes neue Spiel nutzt **MRPG**-Klassen (Marinara RPG; siehe [MRPG-Klassen](mrpg-classes.md)). Ist ein Regelsatz installiert, erscheint eine Auswahl **Regeln** (siehe [Regeln auswählen](#choose-rules)). |
 | **Weitere Optionen: Game Master** | **Game Master** (**Eigenständiger GM** oder eine Charakterkarte), **GM-Intro-Nachricht** (siehe [Die Intro-Nachricht des GM](#the-gm-intro-message)) und optional **Vorlieben**. |
 | **Weitere Optionen: der Rest** | **Lorebooks**, die der GM als verbindlich behandelt (ein Lorebook ist eine Sammlung von Hintergrundfakten zur Welt, siehe [Lorebooks](../lorebooks/overview.md)). **Funktionen**: **Quick-Time-Events**, **Agenten aktivieren** mit einer Karte für jeden heruntergeladenen Agenten (**Illustrator**, **Music DJ**, **Lorebook Keeper**), **Spiel-Audio**, **Eigene HUD-Widgets**, **Stumm starten** und **Spielressourcen für dieses Spiel anpassen**. **GM-Anweisungen**: **Game-Darstellung** und der **GM-Prompt**. |
 
-Sind keine Agenten heruntergeladen, zeigt **Funktionen** statt **Agenten aktivieren** den Text **Noch keine Agenten heruntergeladen.** und eine Schaltfläche zum **Agent Organizer**, wo du sie herunterladen kannst.
+Sind keine Agenten heruntergeladen, zeigt **Funktionen** statt **Agenten aktivieren** den Text **Noch keine Agenten heruntergeladen.** und die Schaltfläche **Agenten durchsuchen**, die die Seite **Agenten** öffnet. Dort kannst du sie herunterladen.
 
-**Einrichtung importieren** unten lädt eine gespeicherte Einrichtungsdatei. **Einrichtung herunterladen** (das Download-Symbol neben **Start**) speichert diese Einrichtung als Datei.
+Die Leiste unten funktioniert wie auf den Einrichtungsseiten für Conversation und Roleplay:
+
+| Schaltfläche | Was sie tut |
+| --- | --- |
+| **Einrichtung importieren** | Lädt eine gespeicherte Einrichtungsdatei. Auf schmalen Bildschirmen zeigt sie nur ihr Symbol. |
+| **Einrichtung herunterladen** | Speichert diese Einrichtung als Datei. Auf schmalen Bildschirmen zeigt sie nur ihr Symbol. |
+| **Als Standard speichern** | Jedes neue Spiel in diesem Browser beginnt mit dieser Auswahl. Der Name des Spiels wird nicht gespeichert. Nach dem Speichern heißt die Schaltfläche **Standardwerte zurücksetzen**: Klick darauf, um die Standardwerte zu verwerfen und diese Seite mit der eingebauten Auswahl neu zu beginnen. |
+| **Start** | Erstellt die Welt und startet das Spiel. |
 
 Die Schaltflächen **Ideen** neben **Schauplatz** und **Deine Ziele** bieten Vorschläge, die bei jedem Öffnen der Seite wechseln. In einem Tactical-Spiel schreibt der GM für jeden Kampf eine kurze Vorgabe, aus der Marinara ein Spielfeld baut. Siehe [Kampf](combat.md#tactical-battles-and-terrain).
 
@@ -72,7 +79,7 @@ Ist der Agent **Hierarchical Maps** heruntergeladen (er heißt jetzt World Maps,
 | Game Master | Standalone GM | **Character GM** nutzt eine deiner Charakterkarten als GM. |
 | Scene effects model | Built-in model | Erst, wenn du es heruntergeladen hast. Bis dahin ist der Standard **Skip - use inline tags from GM**. |
 | Agenten aktivieren | Aus | Erscheint, sobald du einen Agenten heruntergeladen hast. Einschalten, um die Agentenkarten zu sehen. |
-| Illustrator | Off | Braucht den Agenten Illustrator und ein Bildkonto. |
+| Illustrator | Off | Braucht den Agenten Illustrator und eine Bildverbindung. |
 | Music DJ | Off | Braucht Spotify oder einen lokalen Musikordner. |
 | Custom HUD Widgets | On | Das Modell entwirft Status-Widgets für die neue Welt. |
 | Quick Time Events | On | Für Screenreader oder Spiel ohne Zeitdruck ausschalten. |
@@ -199,11 +206,11 @@ Game Mode stellt drei Arten von KI-Anfragen:
 
 Öffne während des Spiels **Chat-Einstellungen → Funktionsaufrufe**.
 
-- **Let the GM search lore** (GM im Weltwissen suchen lassen) lässt den GM Lorebook-Fakten nach ihrer Bedeutung nachschlagen. Schalte zuerst die Vektorisierung für die Lorebooks ein und vektorisiere ihre Einträge. Die Suche berücksichtigt aktivierte Bücher, Ordner und die Eintragsschalter des jeweiligen Chats. Sie nutzt dein Embedding-Konto und kann eine Modellanfrage hinzufügen. Game-Chats brauchen diesen Schalter für Lorebook-Abfragen, auch wenn **Modell darf Tools nutzen** an ist. Solange er aus ist, ist `search_lorebook` in der Tool-Auswahl nicht verfügbar.
-- **Game tool provider** (Anbieter für Game-Tools) steht standardmäßig auf **Same as narrator** (wie der Erzähler), wodurch die normale Tool-Schleife (bis zu vier Tool-Runden pro Zug) erhalten bleibt. Wählst du ein anderes Konto, läuft vor der Erzählung eine separate Planungsanfrage. Dieses Modell wählt die Tools, und der Erzähler erhält ihre Ergebnisse als Text. Das kostet pro Zug eine zusätzliche Anfrage über dieses Konto. Ein günstigeres Modell kann die Kosten senken, wählt aber womöglich andere Tools. Ein einzelner Planungsdurchgang kann keine zweite Abfrage anschließen.
+- **Let the GM search lore** (GM im Weltwissen suchen lassen) lässt den GM Lorebook-Fakten nach ihrer Bedeutung nachschlagen. Schalte zuerst die Vektorisierung für die Lorebooks ein und vektorisiere ihre Einträge. Die Suche berücksichtigt aktivierte Bücher, Ordner und die Eintragsschalter des jeweiligen Chats. Sie nutzt deine Embedding-Verbindung und kann eine Modellanfrage hinzufügen. Game-Chats brauchen diesen Schalter für Lorebook-Abfragen, auch wenn **Modell darf Tools nutzen** an ist. Solange er aus ist, ist `search_lorebook` in der Tool-Auswahl nicht verfügbar.
+- **Game tool provider** (Anbieter für Game-Tools) steht standardmäßig auf **Same as narrator** (wie der Erzähler), wodurch die normale Tool-Schleife (bis zu vier Tool-Runden pro Zug) erhalten bleibt. Wählst du eine andere Verbindung, läuft vor der Erzählung eine separate Planungsanfrage. Dieses Modell wählt die Tools, und der Erzähler erhält ihre Ergebnisse als Text. Das kostet pro Zug eine zusätzliche Anfrage über diese Verbindung. Ein günstigeres Modell kann die Kosten senken, wählt aber womöglich andere Tools. Ein einzelner Planungsdurchgang kann keine zweite Abfrage anschließen.
 - **Finish rolled turns in one request** (gewürfelte Züge mit einer Anfrage abschließen) ist standardmäßig an und spart bei Zügen mit Würfelwürfen eine Anfrage. Siehe [Game Mode: Würfel und Fertigkeitsproben](dice-and-skill-checks.md#finishing-a-rolled-turn-in-one-request).
 
-Claude- und Grok-Abonnementkonten unterstützen keine nativen Tool-Aufrufe. Die Bedienelemente erklären das und bleiben deaktiviert, solange kein unterstützter **Game tool provider** ausgewählt ist. Textbefehle und Würfel-Tags funktionieren weiterhin. Fehlt ein separates Konto oder schlägt seine Anfrage fehl, meldet der Zug den Fehler, statt ohne die Tool-Arbeit zu erzählen.
+Claude- und Grok-Abonnementverbindungen unterstützen keine nativen Tool-Aufrufe. Die Bedienelemente erklären das und bleiben deaktiviert, solange kein unterstützter **Game tool provider** ausgewählt ist. Textbefehle und Würfel-Tags funktionieren weiterhin. Fehlt eine separate Verbindung oder schlägt ihre Anfrage fehl, meldet der Zug den Fehler, statt ohne die Tool-Arbeit zu erzählen.
 
 Teilen sich lokale Modelle begrenzten GPU-Speicher, öffne **Chat-Einstellungen → Agenten** und schalte **Run Game tasks one at a time** (Game-Aufgaben nacheinander ausführen) ein. Erzählung, Agenten und Szenenmedien warten dann innerhalb dieses Game-Chats aufeinander. Die Option ist standardmäßig aus und reserviert die GPU nicht gegenüber anderen Chats oder Anwendungen.
 

@@ -7,10 +7,10 @@ Une fiche de personnage est un fichier unique qui contient un personnage : son n
 Avant de commencer : il te faut un fichier de fiche de personnage sur ton appareil. Pour trouver plutôt des fiches en ligne, voir [Card Browser](bot-browser.md).
 
 1. Ouvre **Bibliothèque**, puis **Personnages**.
-2. Clique sur **Importer** en haut. Le sélecteur de fichiers de ton appareil s'ouvre, ainsi que le bandeau **Importer un personnage** en haut de la page, au-dessus de tes fiches.
-3. Choisis tes fichiers. Tu peux en choisir plusieurs et mélanger les types. Pour régler d'abord les options d'import décrites plus bas, annule le sélecteur, règle-les dans le bandeau, puis clique sur **Parcourir…**. Elles s'appliquent à tous les fichiers de ce lot. Tu peux aussi déposer des fichiers sur le bandeau. Pour importer depuis une page Chub ou JannyAI, colle plutôt son lien dans **Lien** et clique sur **Ouvrir** : la fiche s'ouvre dans [Parcourir en ligne](bot-browser.md#open-a-card-from-a-link), où **Importer** la télécharge.
+2. Clique sur **Importer** en haut. Le bandeau **Importer un personnage** s'ouvre en haut de la page, au-dessus de tes fiches, avec les options d'import.
+3. Règle les options d'import dans le bandeau si tu le souhaites, puis clique sur **Parcourir…** et choisis tes fichiers. Tu peux en choisir plusieurs et mélanger les types. Les options s'appliquent à tous les fichiers de ce lot. Tu peux aussi déposer des fichiers sur le bandeau. Pour importer depuis une page Chub ou JannyAI, colle plutôt son lien dans **Lien** et clique sur **Ouvrir** : la fiche s'ouvre dans [Parcourir en ligne](bot-browser.md#open-a-card-from-a-link), où **Importer** la télécharge.
 4. Attends la liste des résultats dans le bandeau. Chaque fichier affiche une coche verte, ou une marque rouge avec une erreur. Le texte est `Imported "Name"`, `Imported "Name" with its embedded lorebook` ou `Imported "Name" without creating the embedded lorebook`.
-5. Retrouve le nouveau personnage dans **Personnages**. Clique sur **Fermer** ou **×** pour masquer le bandeau.
+5. Chaque personnage importé propose **Ouvrir** (son éditeur) et **Start a chat** (démarrer un chat) sous sa ligne, et un message avec **Ouvrir** apparaît aussi quand une seule fiche a été importée. Tu peux aussi retrouver le nouveau personnage dans **Personnages**. Clique sur **Fermer** ou **×** pour masquer le bandeau.
 
 Marinara accepte quatre types de fichiers :
 
@@ -71,14 +71,14 @@ Quand l'auteur d'une fiche publie une nouvelle version, tu peux mettre à jour t
 ### Depuis le bandeau d'import
 
 1. Importe le nouveau fichier de fiche comme d'habitude (étapes ci-dessus).
-2. S'il ressemble à un personnage que tu as déjà, l'import s'interrompt sur **Déjà dans ta bibliothèque**. Marinara reconnaît une fiche téléchargée depuis la même page du Card Browser, ou portant le même nom et le même créateur. La raison s'affiche sous chaque choix.
+2. S'il ressemble à un personnage que tu as déjà, l'import s'interrompt sur **Déjà dans ta bibliothèque**, et la fenêtre remonte jusqu'à lui. Marinara reconnaît une fiche téléchargée depuis la même page du Card Browser, ou portant le même nom et le même créateur. La raison s'affiche sous chaque choix.
 3. Pour chaque fiche, choisis une option :
    - **Mettre à jour "Name"** : mettre à jour ce personnage sur place. C'est l'option par défaut uniquement pour une fiche provenant de la même page du navigateur de fiches.
    - **Mettre à jour un autre personnage…** : choisir n'importe quel personnage dans une liste. Utilise cette option pour une fiche arrivée par un autre chemin, par exemple d'un site web à SillyTavern puis à Marinara, et dont le nom ou le créateur ne correspond donc plus.
    - **Ajouter comme nouveau personnage** : garder les deux. C'est l'option par défaut quand seuls le nom et le créateur correspondent, par exemple pour une fiche que tu as exportée toi-même : rien n'est donc écrasé sans ton choix.
    - **Passer cette fiche** : l'ignorer.
 4. Choisis si tu veux **Utiliser l'image de la nouvelle fiche**, et ce qu'il faut faire des **Notes du créateur** (voir ci-dessous).
-5. Clique sur **Continuer**. Si la fiche contient un lorebook intégré, l'étape suivante te demande quoi en faire comme d'habitude. Le lorebook lié au personnage mis à jour reçoit les nouvelles entrées, sans être copié une deuxième fois.
+5. Clique sur le bouton sous les choix. Pour une seule fiche, il indique ce qu'il fera (**Mettre à jour "Name"**, **Ajouter comme nouveau personnage** ou **Passer cette fiche**) ; pour plusieurs, il indique **Continuer**. **Annuler** ignore les fiches, et le résultat indique combien ont été ignorées. Si la fiche contient un lorebook intégré, l'étape suivante te demande quoi en faire comme d'habitude. Le lorebook lié au personnage mis à jour reçoit les nouvelles entrées, sans être copié une deuxième fois.
 6. Le résultat indique `Updated "Name". Its old card is in Version history.`
 
 ### Depuis l'éditeur de personnage
@@ -95,7 +95,7 @@ Les notes du créateur sont le court texte sous chaque fiche dans **Personnages*
 
 | Choix | Ce qui se passe |
 | --- | --- |
-| **Fusionner : garder mes notes et ajouter les changements de l'auteur** (par défaut) | Ton texte et ton CSS restent. Les lignes ajoutées par l'auteur sont insérées avant ton premier bloc de style, et celles qu'il a retirées sont supprimées si tu ne les avais pas modifiées. Si tu n'as jamais modifié les notes, elles deviennent simplement celles de la nouvelle fiche. |
+| **Fusionner mes notes et les siennes** (par défaut) | Ton texte et ton CSS restent. Les lignes ajoutées par l'auteur sont insérées avant ton premier bloc de style, et celles qu'il a retirées sont supprimées si tu ne les avais pas modifiées. Si tu n'as jamais modifié les notes, elles deviennent simplement celles de la nouvelle fiche. |
 | **Utiliser les notes de la fiche** | Tes notes sont remplacées par celles de la fiche. |
 | **Garder mes notes** | Tes notes restent exactement telles quelles. |
 
@@ -115,7 +115,9 @@ Ouvre le personnage, trouve **Historique des versions** sous **Détails** et res
 | --- | --- | --- |
 | **Marinara Native** | Un fichier `.marinara.json` avec les métadonnées Marinara, les sprites, les images de la galerie et les lorebooks attachés. | Déplacer un personnage d'une installation Marinara à une autre en gardant tous les détails. |
 | **Compatible JSON** | Un fichier de fiche simple que les autres applications savent lire. Il abandonne les éléments propres à Marinara, comme les sprites et les images de la galerie. | Les autres applications qui lisent les fiches JSON. |
-| **Compatible PNG Card** | Une image de fiche avec les données intégrées à l'image. Elle emporte tes sprites, mais pas les images de la galerie. | Les applications et les sites qui attendent une fiche PNG, comme SillyTavern, Chub et Risu. |
+| **Compatible PNG Card** | Une image de fiche avec les données intégrées à l'image. Elle exclut les sprites et les images de la galerie, sauf si tu coches **Include sprites** (inclure les sprites, voir ci-dessous). | Les applications et les sites qui attendent une fiche PNG, comme SillyTavern, Chub et Risu. |
+
+Quand le personnage a des sprites, la fenêtre affiche une case **Include sprites** sous les formats, avec la taille qu'ils ajoutent au fichier (par exemple "environ 7,5 Mo de plus"). Elle est décochée au départ : les autres applications ignorent les sprites de Marinara, et ceux-ci peuvent multiplier la taille d'une fiche PNG. Coche-la quand le PNG est destiné à un autre utilisateur de Marinara, qui recevra alors les sprites à l'import. **Marinara Native** les conserve toujours.
 
 **Compatible PNG Card** utilise l'avatar tel que tu l'as recadré dans l'éditeur : le cadrage reste donc le même dans les autres applications. Sans recadrage, l'image entière est utilisée.
 

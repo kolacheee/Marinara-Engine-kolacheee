@@ -12,9 +12,9 @@ Du brauchst zuerst eine Embedding-Quelle, dann den Schalter **Vectors** (Vektore
 
 ### Schritt 1: Eine Embedding-Quelle wählen
 
-Bevor du anfängst: Du brauchst entweder ein Konto, dessen Dienst Embeddings anbietet, oder das eingebaute Modell. Nicht jeder Dienst bietet Embeddings an. Tut deiner das nicht, weist dich der Editor darauf hin, ein eigenes Embedding-Konto zu wählen.
+Bevor du anfängst: Du brauchst entweder eine Verbindung, deren Dienst Embeddings anbietet, oder das eingebaute Modell. Nicht jeder Dienst bietet Embeddings an. Tut deiner das nicht, weist dich der Editor darauf hin, eine eigene Embedding-Verbindung zu wählen.
 
-Weg 1: ein Konto mit Embedding-Modell.
+Weg 1: eine Verbindung mit Embedding-Modell.
 
 1. Öffne **Verbindungen** und klick auf das Modell, um **Modell bearbeiten** zu öffnen.
 2. Klick auf **Mehr** und suche **Semantische Suche (Embeddings)**.
@@ -22,11 +22,11 @@ Weg 1: ein Konto mit Embedding-Modell.
 4. Speichere das Modell.
 5. Klick zur Prüfung auf **Test embedding** (Embedding testen). Marinara speichert zuerst, bettet einen kurzen Beispieltext ein und zeigt die Vektorgröße an, etwa „1536 dimensions“, oder den Fehler, den der Dienst zurückgegeben hat.
 
-Um Embedding-Anfragen über den Key und die Adresse eines anderen Kontos zu schicken, wähle dieses Konto unter **Embedding provider** (Embedding-Anbieter). Der Standard ist **Same as this provider** (wie dieser Anbieter). Hat das gewählte Konto ein eigenes Embedding-Modell, nutzt Marinara dieses. Andernfalls nutzt es den hier eingetippten Modellnamen.
+Um Embedding-Anfragen über den Key und die Adresse einer anderen Verbindung zu schicken, wähle diese Verbindung unter **Embedding provider** (Embedding-Anbieter). Der Standard ist **Same as this provider** (wie dieser Anbieter). Hat die gewählte Verbindung ein eigenes Embedding-Modell, nutzt Marinara dieses. Andernfalls nutzt es den hier eingetippten Modellnamen.
 
 Weg 2: das eingebaute Modell. Es läuft auf deinem Rechner, braucht keinen API-Key und heißt in der Auswahl **Built-in model** (eingebautes Modell). Es erscheint, nachdem du es heruntergeladen hast, und ist in Lite-Builds ausgeblendet. Siehe [Sidecar einrichten](../connections/local-model.md).
 
-Um eine Quelle zum Standard für jedes Konto zu machen, das keine eigene festlegt, öffne **Connections** und wähle sie in der Aufgabe **Embeddings**. Die Einstellung eines Kontos hat weiterhin Vorrang. Der Standardeintrag **Marinara's own search** (Marinaras eigene Suche) behält den eingebauten Rückfall bei.
+Um eine Quelle zum Standard für jede Verbindung zu machen, die keine eigene festlegt, öffne **Connections** und wähle sie in der Aufgabe **Embeddings**. Die Einstellung einer Verbindung hat weiterhin Vorrang. Der Standardeintrag **Marinara's own search** (Marinaras eigene Suche) behält den eingebauten Rückfall bei.
 
 ### Schritt 2: Vectors einschalten
 
@@ -39,11 +39,11 @@ Solange **Vectors** aus ist, zeigt das Panel „Semantic search is disabled by t
 
 ### Schritt 3: Die Einträge vektorisieren
 
-1. Wähle im Panel **Semantic search (embeddings)** im Dropdown-Menü eine Quelle. Die erste Option ist **No semantic search** (keine semantische Suche). Danach folgt **Built-in model**, sofern verfügbar, und dann deine geeigneten Konten.
+1. Wähle im Panel **Semantic search (embeddings)** im Dropdown-Menü eine Quelle. Die erste Option ist **No semantic search** (keine semantische Suche). Danach folgt **Built-in model**, sofern verfügbar, und dann deine geeigneten Verbindungen.
 2. Klick auf **Vectorize N missing**, zum Beispiel „Vectorize 5 missing“.
 3. Warte. Ein Chip zeigt den Fortschritt, etwa „8/12 entries vectorized“, und wird grün, sobald alle fertig sind.
 
-Wenn es nicht funktioniert hat: Hat kein Konto ein Embedding-Modell, zeigt das Panel „No connections with an embedding model configured. Set an Embedding Model on a connection first.“ Schließ Schritt 1 ab und versuch es erneut.
+Wenn es nicht funktioniert hat: Hat keine Verbindung ein Embedding-Modell, zeigt das Panel „No connections with an embedding model configured. Set an Embedding Model on a connection first.“ Schließ Schritt 1 ab und versuch es erneut.
 
 ## Das Panel Semantic search (embeddings)
 
@@ -72,7 +72,7 @@ Ein niedriger **Score Threshold** wie 0.2 lässt mehr Einträge durch, riskiert 
 
 Gespeicherte Vektoren gehören zu dem Modell, das sie erzeugt hat. Nutze nach einem Modellwechsel **Re-vectorize N entries** oder **Re-vectorize all**, damit alle Einträge dasselbe Modell verwenden. Ein Durchlauf nur für fehlende Einträge, der eine andere Vektorgröße liefert, wird mit dieser Meldung abgelehnt: „Embedding dimensions changed. Use Re-vectorize all entries instead of only missing entries before switching embedding models.“
 
-Ein Fehlerfall tritt ohne Meldung auf. Im Chat bettet Marinara deine Nachrichten mit dem Embedding-Modell des aktiven Kontos ein oder mit dem Modell aus seinem **Embedding provider**. Legt das Konto keins von beiden fest, nutzt Marinara die Quelle der Aufgabe **Embeddings** oder das eingebaute Modell. Weicht die Vektorgröße dieses Modells von den Vektoren deiner Einträge ab, überspringt Marinara diese Einträge bei der semantischen Suche und zeigt keinen Fehler. Vektorisiere mit derselben Quelle, die du im Chat nutzt, und vektorisiere nach jedem Modellwechsel neu.
+Ein Fehlerfall tritt ohne Meldung auf. Im Chat bettet Marinara deine Nachrichten mit dem Embedding-Modell der aktiven Verbindung ein oder mit dem Modell aus ihrem **Embedding provider**. Legt die Verbindung keins von beiden fest, nutzt Marinara die Quelle der Aufgabe **Embeddings** oder das eingebaute Modell. Weicht die Vektorgröße dieses Modells von den Vektoren deiner Einträge ab, überspringt Marinara diese Einträge bei der semantischen Suche und zeigt keinen Fehler. Vektorisiere mit derselben Quelle, die du im Chat nutzt, und vektorisiere nach jedem Modellwechsel neu.
 
 ## Semantische Suche und der Knowledge Router
 

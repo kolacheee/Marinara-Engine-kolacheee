@@ -13,7 +13,7 @@
 ## 작성자로서 설정하기
 
 1. Character Editor에서 캐릭터를 여세요. [캐릭터 만들기와 편집](creating-and-editing-characters.md)을 참고하세요.
-2. **Card**(카드) 옆의 **Player Setup**(플레이어 설정) 탭을 여세요.
+2. **On this card**(이 카드에 적용) 아래에서 **+ Player setup**을 클릭하세요(클래식 레이아웃에서는 **Card**(카드) 옆의 **Player setup**(플레이어 설정) 탭을 여세요).
 3. **Ask players these questions**(플레이어에게 이 질문하기)를 켜세요. 스위치 아래에 짧은 **How Player Setup works**(플레이어 설정 작동 방식) 안내가 나타납니다.
 
 스위치를 끄면 Player Setup 필드가 숨겨지지만 작성한 내용은 유지됩니다.

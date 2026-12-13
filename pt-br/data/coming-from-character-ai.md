@@ -17,7 +17,7 @@ Marinara Engine (chamado de Marinara daqui em diante) faz o mesmo que Character.
 
 ## De onde vêm os personagens
 
-- **Navegue online.** Abra **Biblioteca**, depois **Personagens**, e clique em **Navegar online**. A busca pesquisa sites públicos de personagens de dentro do Marinara. **ChubAI** é a primeira fonte. **JannyAI** lista personagens do JanitorAI, então a maioria dos bots do JanitorAI pode ser encontrada e importada por ali. Clique em um personagem e depois em **Importar**. Você também pode colar um link de personagem do Chub ou JannyAI na caixa de busca para abrir aquele card. Quando ainda não há personagens, **Encontrar personagens** na tela inicial abre a mesma página. Veja [Navegador de cards](../characters/bot-browser.md).
+- **Navegue online.** Abra **Biblioteca**, depois **Personagens**, e clique em **Navegar online**. A busca pesquisa sites públicos de personagens de dentro do Marinara. **ChubAI** é a primeira fonte. **JannyAI** lista personagens do JanitorAI, então a maioria dos bots do JanitorAI pode ser encontrada e importada por ali. Clique em um personagem e depois em **Importar**. Você também pode colar um link de personagem do Chub ou JannyAI na caixa de busca para abrir aquele card. Quando ainda não há personagens, **Browse online characters** (explorar personagens online) na tela inicial abre a mesma página. Veja [Navegador de cards](../characters/bot-browser.md).
 - **Importe um arquivo de card.** Se você tem um arquivo de card de personagem (`.png`, `.json` ou `.charx`), clique em **Importar** na página **Personagens**. Cards do Chub, JannyAI, SillyTavern e aplicativos semelhantes funcionam. Veja [Importar e exportar cards de personagem](../characters/import-export.md).
 - **Crie o seu.** Clique em **Novo personagem** ou peça à Professor Mari, a assistente embutida, para escrever um com você. O Character.AI não permite baixar os personagens como arquivos de card, então, para trazer um, copie a saudação e a descrição dele para um personagem novo. Veja [Criando e editando personagens](../characters/creating-and-editing-characters.md).
 
@@ -48,7 +48,7 @@ Veja [Ações de mensagem: editar, excluir, swipe e regenerar](../chats/messages
 Cada modelo só consegue ler uma quantidade limitada de texto de uma vez. Em um chat longo, as mensagens mais antigas ficam de fora, e o personagem "esquece" delas. Marinara tem algumas formas de ajudar:
 
 - **Recuperação de memórias** encontra mensagens antigas relacionadas ao que você acabou de dizer e as inclui de novo. Comece por aqui.
-- **Resumo do chat** (Roleplay) substitui mensagens antigas por resumos curtos.
+- **Resumos** (nas Configurações do chat de Roleplay) substitui mensagens antigas por resumos curtos.
 - **Lorebooks** guardam fatos que a IA deve sempre saber sobre o seu mundo, incluídos quando as palavras-chave deles aparecem.
 - **Notas do autor** (Roleplay) é uma nota que a IA lê a cada resposta.
 

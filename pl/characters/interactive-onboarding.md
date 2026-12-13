@@ -13,7 +13,7 @@ Karta może też zadawać pytania o postać. Odpowiedzi na nie zapisują się w 
 ## Konfiguracja po stronie autora
 
 1. Otwórz postać w edytorze **Character Editor**. Zobacz [Tworzenie i edycja postaci](creating-and-editing-characters.md).
-2. Otwórz zakładkę **Konfiguracja gracza** obok zakładki **Karta**.
+2. W sekcji **Na tej karcie** kliknij **+ Konfiguracja gracza** (w klasycznym układzie otwórz zakładkę **Konfiguracja gracza** obok zakładki **Karta**).
 3. Włącz przełącznik **Zadawaj graczom te pytania**. Pod przełącznikiem pojawia się krótki poradnik **Jak działa konfiguracja gracza**.
 
 Wyłączenie przełącznika ukrywa pola konfiguracji gracza, ale zachowuje ich treść.

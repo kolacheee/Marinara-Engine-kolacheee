@@ -210,11 +210,11 @@ Registra la ropa de cada personaje por zona del cuerpo, los objetos que lleva en
 
 ### Persona Stats
 
-Registra barras de estado para tu propio personaje, como Satiety, Energy e Hygiene, además de cualquier barra personalizada que añadas. Úsalo para el juego estilo supervivencia o simulación de vida.
+Registra barras de estado para tu propio personaje, como Satiety, Energy e Hygiene, además de cualquier barra personalizada que añadas, y una línea de estado. También puede registrar las reservas RPG de tu persona, un atuendo y campos personalizados. Úsalo para el juego estilo supervivencia o simulación de vida.
 
 - **Fase**: Post-Processing.
 - **Dónde funciona**: Roleplay.
-- **Ajustes clave**: **Add as Prompt Section** (activado de forma predeterminada). Consulta [Colores del personaje y Estadísticas de Roleplay](../characters/colors-and-stats.md).
+- **Ajustes clave**: **Add as Prompt Section** (activado de forma predeterminada). **Cambiar atuendos y formas según la historia** (desactivado de forma predeterminada, en **Vestuario**) permite cambiar tu persona al atuendo o la forma correspondiente de su vestuario cuando la historia cambia su ropa o la transforma, como hace Character Tracker con los personajes (consulta [Vestir a un personaje con el vestuario](../characters/creating-and-editing-characters.md)). **Persona fields** (Campos de la persona) tiene un interruptor para **Estado**, **Barras de estado**, **RPG pools** (Reservas RPG), **Atuendo** y **Campos personalizados**. **Estado** y **Barras de estado** están activados de forma predeterminada; los demás, desactivados. **RPG pools** registra HP, MP y las demás reservas de las estadísticas de Roleplay de tu persona en cada chat, empezando por los valores de la persona; los atributos se mantienen como los configuraste allí. **Atuendo** es una línea breve sobre lo que lleva puesto tu persona, independiente del vestuario. **Campos personalizados** admite un nombre por línea en **Custom field names** (Nombres de campos personalizados); un chat sin campos de la persona empieza con estos, y el agente los completa. Un campo que desactivas queda fuera del prompt del agente, de los trackers y del estado del tracker que se envía a los prompts, en todos los chats. Los valores guardados antes se conservan y vuelven cuando activas el campo de nuevo. Consulta [Colores del personaje y Estadísticas de Roleplay](../characters/colors-and-stats.md).
 
 ### Custom Tracker
 
@@ -260,7 +260,7 @@ Después de cada respuesta, una coincidencia de palabras entrega al tracker solo
 
 - **Fase**: Post-Processing.
 - **Dónde funciona**: solo Roleplay.
-- **Ajustes clave**: **Vault scan connection** (de forma predeterminada, la conexión del Agent), **Messages per batch** (20), **Maximum memories created per character** (10), **Maximum memories considered per character** (5) y **Maximum memories injected** (3). Usa **Scan chat** para el primer escaneo del historial y **Open vault** para buscar, añadir, editar, resolver, restaurar o eliminar recuerdos.
+- **Ajustes clave**: **Vault sca connection** (de forma predeterminada, la conexión del Agent), **Messages per batch** (20), **Maximum memories created per character** (10), **Maximum memories considered per character** (5) y **Maximum memories injected** (3). Usa **Scan chat** para el primer escaneo del historial y **Open vault** para buscar, añadir, editar, resolver, restaurar o eliminar recuerdos.
 - **Colocación en el prompt**: sin un marcador del preset, los recordatorios elegidos entran en la siguiente respuesta dentro de `<context><memory_nags>…</memory_nags></context>`. Añade una sección Memory Nag Agent para colocarlos tú.
 - **Datos**: el almacén pertenece a un solo chat y se conserva si el paquete se desactiva o se desinstala. Eliminar un recuerdo es permanente y siempre pide confirmación antes.
 

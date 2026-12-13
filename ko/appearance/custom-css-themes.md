@@ -219,6 +219,31 @@ Marinara에는 사용자 지정 CSS를 넣는 방법이 두 가지 있으며, �
 
 테마는 이 목록뿐 아니라 Marinara가 쓰는 CSS 변수라면 무엇이든 정할 수 있습니다. 일부 효과에는 전용 변수가 있습니다. 예를 들어 `--marinara-theme-accent-pulse: enabled`는 강조색이 맥동하는 애니메이션을 요청합니다.
 
+## 변수별로 색상을 적용하는 영역
+
+일부 변수는 표의 이름이 가리키는 것보다 더 많은 영역에 색상을 적용하며, Settings는 두 변수의 값을 다른 변수로 바꿉니다. 변경해도 아무 효과가 없는 것 같다면 여기서 해당 영역을 확인하세요.
+
+| 영역 | 색상을 적용하는 변수 |
+| --- | --- |
+| 사이드바와 그 옆에 열리거나 별도 창으로 떠 있는 패널(Settings, Chats, Characters, Personas, Lorebooks, Presets, Connections, Agents) | `--sidebar` |
+| 편집기 페이지(캐릭터, 페르소나, 프리셋, 로어북, 연결, 에이전트 편집기) | Default 비주얼 테마의 다크 모드에서는 `--sidebar`, 그 외에는 `--background` |
+| 카드, 편집기 안의 상자, 채팅 컨트롤의 패널과 버튼 | `--card` |
+| 드롭다운 메뉴 | `--popover` |
+| Chat Settings와 다른 채팅 창 | `--mari-window-bg`. 설정하지 않으면 채팅 위젯 스타일 자체의 색상(Mari와 Dottore 스타일에 설정되어 있습니다)을 쓰고, 그것도 없으면 `--card`를 씁니다. 이 스타일에서는 `--card`만으로 창의 색상이 바뀌지 않습니다. `--mari-window-bg`를 설정하세요([채팅 창과 드로어 꾸미기](#styling-chat-windows-and-drawers) 참고) |
+| 모든 요소 뒤의 페이지 | `--background` |
+
+**Settings 안에서는** `--background`와 `--secondary`가 모두 `--sidebar`로 설정되므로 `--background`를 바꿔도 효과가 없습니다. Settings의 섹션 카드는 그 색상의 55% 불투명도로 그려지므로 반투명한 `--sidebar`가 두 번 적용됩니다. 불투명도가 0.65라면 카드의 최종 불투명도는 약 0.36입니다.
+
+**반투명한("유리") 테마에서는** `--background`를 불투명하게 유지하고 그 위의 영역을 반투명하게 만드세요. 다른 콘텐츠 위에 뜨는 패널은 옆에 놓인 패널보다 불투명도가 높아야 읽기 쉽습니다. 패널을 읽기 어려우면 먼저 `--sidebar`, 다음으로 `--card`, 그다음 `--mari-window-*` 색상의 불투명도를 높이세요.
+
+```css
+:root {
+  --background: #0b1220;
+  --sidebar: rgb(16 28 46 / 0.88);
+  --card: rgb(24 40 64 / 0.8);
+}
+```
+
 ## 채팅 창과 드로어 꾸미기
 
 컴퓨터에서 **Chat settings**(채팅 설정)는 이동 가능한 창으로 열립니다. 펼치고 접는 섹션을 **드로어**라고 합니다. 드로어를 별도 창으로 꺼낸 뒤 작은 이동 버튼으로 최소화할 수 있습니다. 이 버튼을 **버블**이라고 합니다.
@@ -314,6 +339,33 @@ Game controls, Session, Volume, Game Assets, 연결된 채팅과 패키지 컨�
 }
 ```
 
+## 떠 있는 패널 꾸미기
+
+컴퓨터에서는 Settings, Chats, Characters, Personas, Lorebooks, Presets, Connections, Agents를 별도 창으로 띄울 수 있습니다([작업 옆에 패널 띄우기](../settings/settings-overview.md#float-a-panel-beside-your-work-computer) 참고). 이 창들은 채팅 창이 아니므로 위의 클래스가 적용되지 않습니다. 테마에서 다음을 사용할 수 있습니다.
+
+| 부분 | 클래스 또는 속성 |
+| --- | --- |
+| 떠 있는 패널을 담는 레이어 | `.mari-snap-float` |
+| 패널의 창 | `.mari-snap-float__panel` |
+| 제목 표시줄 | `.mari-snap-float__header` |
+| 창이 놓인 위치 | `.mari-snap-float`의 `data-snap-float`: 자유롭게 배치하면 `"free"`, 화면 가장자리에 고정하면 `"left"` 또는 `"right"`, 화면을 채우면 `"max"` |
+
+창의 배경은 `--sidebar`이므로 테마에서 `--sidebar`를 설정하면 창에도 색상이 적용됩니다. 클래스는 테두리, 모서리 둥글기, 그림자, 창 뒤의 흐림 효과에 사용하세요. 테마 규칙은 `!important` 없이 기본값을 덮어씁니다.
+
+```css
+.mari-snap-float__panel {
+  backdrop-filter: blur(14px);
+}
+
+.mari-snap-float[data-snap-float="free"] > .mari-snap-float__panel {
+  box-shadow:
+    0 0 0 1px rgb(120 170 255 / 0.3),
+    0 24px 48px -12px rgb(0 0 0 / 0.5);
+}
+```
+
+이 창의 스타일만 바꾸세요. 컨트롤을 숨기거나, 가리거나, 옮기는 데 사용하지 마세요.
+
 <a id="styling-messages-input-boxes-and-chat-controls"></a>
 
 ## 메시지, 입력란과 채팅 컨트롤 꾸미기
@@ -356,6 +408,8 @@ Game controls, Session, Volume, Game Assets, 연결된 채팅과 패키지 컨�
 
 설정하지 않은 변수는 위젯 설정과 프리셋을 따릅니다. 내장 스타일을 통해 이 변수를 적용하려면 해당 스위치가 켜져 있어야 합니다. **Apply preset shape**가 켜져 있어도 Conversation 메시지는 원래 모양을 유지합니다. 사용자 지정 테마에서 클래스를 직접 지정할 수도 있습니다. 장식 때문에 영역을 잘라 내더라도 포커스 윤곽선, 메뉴와 메시지 내용은 잘리지 않게 하세요.
 
+Conversation 말풍선의 기본 최대 너비는 `32rem`입니다. `--mari-conversation-bubble-max-width`를 설정하면 **Apply preset** 스위치와 관계없이 바꿀 수 있습니다. 예를 들어 `:root { --mari-conversation-bubble-max-width: 100%; }`를 사용하세요. 컴퓨터에서는 **Settings → Conversation → Conversation layout**의 **Custom bubble width**가 켜져 있으면 그 값이 우선합니다.
+
 휴대폰에서 점 세 개 메뉴를 열면 둥근 버튼들이 펼쳐집니다. 여닫는 버튼은 `[data-chat-tools-menu-button]`, 펼쳐진 버튼 열은 `[data-chat-tools-menu]`이며, 각 목록 항목의 `data-chat-tools-menu-item`에는 해당 창 ID가 설정됩니다. 도구 버튼은 `.mari-window-bubble.mari-chat-tools-button`을 사용하며 `data-chat-tools-menu-tool`에도 같은 ID가 설정됩니다. 버튼 열에는 창 프레임이 없습니다. 버튼은 둥근 모양을 유지하면서 위젯 색상과 버튼 크기를 따르며, 채팅의 나머지 영역에 적용하는 세 스위치와는 독립적으로 동작합니다.
 
 <a id="styling-character-sheets"></a>
@@ -381,10 +435,14 @@ Game controls, Session, Volume, Game Assets, 연결된 채팅과 패키지 컨�
 이 예시는 한 규칙 세트의 등급 2를 별 두 개로 표시합니다. 바꿀 등급마다 이런 규칙 쌍을 추가하세요. 점, 이름, 로마 숫자나 숫자로 등급을 표시할 때만 사용하세요. 판정값 표시에서는 `__rank-value`에 판정값이 들어 있으므로 이를 숨기게 됩니다.
 
 ```css
-.mari-ruleset-sheet[data-ruleset="local/my-rules"] .mari-ruleset-sheet__rank[data-rank="2"] .mari-ruleset-sheet__rank-value {
+.mari-ruleset-sheet[data-ruleset="local/my-rules"]
+  .mari-ruleset-sheet__rank[data-rank="2"]
+  .mari-ruleset-sheet__rank-value {
   font-size: 0;
 }
-.mari-ruleset-sheet[data-ruleset="local/my-rules"] .mari-ruleset-sheet__rank[data-rank="2"] .mari-ruleset-sheet__rank-value::after {
+.mari-ruleset-sheet[data-ruleset="local/my-rules"]
+  .mari-ruleset-sheet__rank[data-rank="2"]
+  .mari-ruleset-sheet__rank-value::after {
   content: "★★";
   font-size: 0.6875rem;
 }

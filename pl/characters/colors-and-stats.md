@@ -70,8 +70,19 @@ W nowym układzie pule, atrybuty i pola trackerów mają własną sekcję **Stat
 
 Zakładka **Stats** persony ma dwa osobne bloki, każdy z własnym przełącznikiem.
 
-- **Persona Status Bars** (paski stanu persony), włączane przełącznikiem **Enable Persona Stats** (włączenie statystyk persony), śledzą potrzeby fizyczne i psychiczne. Paski startowe to Satiety, Energy, Hygiene i Mood, każdy na poziomie 100 ze 100. W sekcji **Status Bars** każdy pasek ma nazwę, wartość bieżącą, wartość maksymalną i kolor. Kliknij **Add**, aby dodać pasek, a X, aby go usunąć.
+- **Paski stanu persony**, włączane przełącznikiem **Włącz statystyki persony**, śledzą potrzeby fizyczne i psychiczne. Paski startowe to Satiety, Energy, Hygiene i Mood, każdy na poziomie 100 ze 100. W sekcji **Paski stanu** każdy pasek ma kolor, ikonę, nazwę i wartość maksymalną. Kliknij **Dodaj**, aby dodać pasek, a X, aby go usunąć.
 - **Enable Roleplay Stats** (Włącz Statystyki Roleplay) działa tak samo jak w karcie postaci. Daje personie sekcję **Pools** (na starcie HP i MP na poziomie 100 ze 100) oraz sekcję **Attributes** (na starcie STR, DEX, CON, INT, WIS i CHA o wartości 10).
+
+#### Kopiowanie i wklejanie pasków stanu jako JSON
+
+JSON to tekstowy format danych. Pozwala skopiować cały zestaw pasków stanu do innej persony albo wkleić zestaw z poradnika.
+
+1. Na zakładce **Statystyki** persony włącz **Włącz statystyki persony**.
+2. Obok **Paski stanu** kliknij **JSON**. Paski pojawią się jako lista, każdy z polami `name`, `value`, `max` i `color`. Pole `value` to początkowa wartość paska w nowym czacie.
+3. Skopiuj tekst albo zastąp go wybraną listą.
+4. Kliknij **Zapisz** w nagłówku.
+
+Jeśli tekst nie jest prawidłowym JSON albo w pasku brakuje którejś z tych wartości lub `max` jest mniejsze niż 1, nad polem pojawia się błąd, a paski pozostają bez zmian, dopóki go nie poprawisz. Żeby znów zobaczyć paski jako wiersze, kliknij **Pola**.
 
 ### Wybory MRPG na karcie
 
@@ -127,6 +138,7 @@ Zakładka **Stats** ustawia stan początkowy czatu. Agenci aktualizują tylko wa
 | --- | --- |
 | **Pools** postaci, takie jak HP | Agent **Character Tracker**, na podstawie walki, leczenia i wydarzeń fabularnych. Nie śledzi persony gracza. |
 | **Persona Status Bars** | Agent **Persona Stats**, po każdej wiadomości. |
+| **Pule** persony, takie jak HP | Agent **Persona Stats**, gdy w jego sekcji **Pola persony** włączona jest opcja **Pule RPG**. Każdy czat zaczyna od wartości zapisanych tutaj. |
 | **Roleplay Stats** (Statystyki Roleplay), takie jak STR i DEX | Żaden agent. Są wysyłane razem z kartą na potrzeby walki i trybu Game Mode oraz opcjonalnych rzutów w trybie Roleplay lub Game Mode. |
 
 Jeśli nie włączysz odpowiedniego agenta, wartości należące do trackerów pozostają na ustawionych przez ciebie wartościach domyślnych. Sama zakładka **Stats** niczego nie aktualizuje w trakcie gry. Sposób włączania tych agentów opisuje przewodnik [Agenci do pobrania: przegląd pakietów](../agents/built-in-agents.md).

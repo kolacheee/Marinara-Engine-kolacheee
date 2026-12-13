@@ -1,6 +1,6 @@
 # Conectando a um provedor de IA
 
-Para conversar, Marinara Engine precisa de um modelo de IA. Você pode adicionar uma conta de um serviço de IA, colar a chave de API dela e escolher um modelo. A chave de API é um código secreto do serviço que deixa Marinara usar a sua conta naquele serviço. Trate a chave como uma senha. Marinara também oferece o **Sidecar**, o modelo embutido que roda no computador em que Marinara roda. Ele não precisa de chave, mas foi feito para tarefas auxiliares, não para os seus chats. Veja [Como configurar o Sidecar](local-model.md).
+Para conversar, Marinara Engine precisa de um modelo de IA. Você pode adicionar uma conexão de um serviço de IA, colar a chave de API dela e escolher um modelo. A chave de API é um código secreto do serviço que deixa Marinara usar a sua conta naquele serviço. Trate a chave como uma senha. Marinara também oferece o **Sidecar**, o modelo embutido que roda no computador em que Marinara roda. Ele não precisa de chave, mas foi feito para tarefas auxiliares, não para os seus chats. Veja [Como configurar o Sidecar](local-model.md).
 
 > **É gratuito?** Marinara é gratuito. O serviço de IA geralmente não é: a maioria dos serviços cobra pelo uso ou pede que você adicione crédito antes de a chave funcionar. Para começar de graça:
 >
@@ -8,7 +8,7 @@ Para conversar, Marinara Engine precisa de um modelo de IA. Você pode adicionar
 > - **OpenRouter** tem modelos gratuitos (marcados como **Modelos gratuitos** na lista). Você precisa de uma conta e uma chave gratuitas, e o OpenRouter limita quantas requisições os modelos gratuitos recebem por minuto e por dia. Veja [Os limites do OpenRouter](https://openrouter.ai/docs/api-reference/limits).
 > - **Sidecar** não custa nada, mas é pequeno demais para bons chats ou roleplay. Ele serve para tarefas auxiliares, como trackers e efeitos de cena.
 
-## Como adicionar uma conta
+## Como adicionar uma conexão
 
 Antes de começar, consiga uma chave de API de um serviço que você quer usar. Depois de escolher um serviço, a etapa da chave tem um link **Onde encontro a minha chave?**. Estas são as páginas que ele abre para os serviços mais comuns.
 
@@ -23,19 +23,19 @@ Antes de começar, consiga uma chave de API de um serviço que você quer usar. 
 A maioria dos serviços pede que você se cadastre, e alguns pedem que você adicione crédito, antes de a chave funcionar. Para outros serviços, veja [Provedores de IA compatíveis](providers-reference.md). Para usar um modelo no seu próprio computador, veja [Conectar um modelo local ou auto-hospedado](local-self-hosted.md).
 
 1. Abra **Biblioteca → Conexões**. (Clique em **Biblioteca** no canto superior direito e depois em **Conexões**. Ou pressione <kbd>Ctrl</kbd>+<kbd>K</kbd> e digite `connections`. No celular ou tablet, toque no título da barra superior para buscar.)
-2. Clique em **Nova conexão** (no celular, **Novo**). No topo, escolha onde o modelo é executado:
+2. Clique em **Nova conexão**. No topo, escolha onde o modelo é executado:
    - **Serviço online**: um serviço hospedado, como OpenAI, Anthropic, Google ou OpenRouter, com sua chave. Este guia segue essa opção.
    - **Proxy**: um endereço compatível com OpenAI, como um proxy que alguém compartilhou com você. Veja [Adicionar um proxy](#adding-a-proxy).
    - **Neste computador**: um servidor que você executa, como Ollama ou LM Studio. Veja [Conectar um modelo local ou auto-hospedado](local-self-hosted.md).
 
-   Marinara lembra sua escolha neste dispositivo. Na primeira vez, abre em **Proxy**, ou em **Serviço online** se você ainda não tem uma conta de chat.
-3. Em **Serviço online**, a lista mostra **Recomendado**, depois **Assinaturas** e **Serviços A–Z**. As abas abaixo do campo de busca (**Texto**, **Imagem**, **Vídeo**, **Voz**, **Decisão** e **Música**) restringem a lista. **Texto** reúne os serviços de chat. Clique no serviço que você quer ou digite em **Buscar serviços ou colar uma chave**. Você também pode colar sua chave nesse campo: uma chave que começa com `sk-ant-` (Anthropic), `sk-or-` (OpenRouter), `sk-proj-` (OpenAI), `AIza` (Google) ou `pst-` (NovelAI) abre o serviço correspondente com a chave preenchida. Marinara lê apenas o começo da chave e não a envia a lugar nenhum para identificar o serviço. Outras chaves, incluindo as que começam apenas com `sk-`, usadas por muitos serviços, exigem que você escolha o serviço. Até você ter uma conta de chat, a aba **Texto** lista apenas os serviços **Recomendado**. Clique em **Mostrar todos os serviços** para ver os demais.
+   Marinara lembra sua escolha neste dispositivo. Na primeira vez, abre em **Proxy**, ou em **Serviço online** se você ainda não tem uma conexão de chat.
+3. Em **Serviço online**, a lista mostra **Recomendado**, depois **Assinaturas** e **Serviços A–Z**. As abas abaixo do campo de busca (**Texto**, **Imagem**, **Vídeo**, **Voz**, **Decisão** e **Música**) restringem a lista. **Texto** reúne os serviços de chat. Clique no serviço que você quer ou digite em **Buscar serviços ou colar uma chave**. Você também pode colar sua chave nesse campo: uma chave que começa com `sk-ant-` (Anthropic), `sk-or-` (OpenRouter), `sk-proj-` (OpenAI), `AIza` (Google) ou `pst-` (NovelAI) abre o serviço correspondente com a chave preenchida. Marinara lê apenas o começo da chave e não a envia a lugar nenhum para identificar o serviço. Outras chaves, incluindo as que começam apenas com `sk-`, usadas por muitos serviços, exigem que você escolha o serviço. Até você ter uma conexão de chat, a aba **Texto** lista apenas os serviços **Recomendado**. Clique em **Mostrar todos os serviços** para ver os demais.
 4. Cole a sua chave em **Chave de API**, a menos que ela já esteja lá. Clique no botão de olho para conferir se você colou a chave inteira. No **AI Horde**, a chave anônima já vem preenchida.
 5. Clique em **Conectar**. Marinara testa a chave e lê os modelos do serviço.
 6. Um cartão diz **… está conectado**. Em **Encontrado em … – usar para:**, cada linha é uma tarefa, como **Principal** ou **Imagens**. Principal é a tarefa de escrever as respostas dos seus chats. Marque as tarefas que devem usar o modelo que Marinara encontrou. Se o serviço não tiver uma lista de modelos, digite o ID do modelo na linha.
-7. Clique em **Concluir**. Uma mensagem diz quais tarefas a conta agora executa, com a opção **Desfazer**. Ou clique em **Pular por enquanto** para manter a conta sem atribuir uma tarefa.
+7. Clique em **Concluir**. Uma mensagem diz quais tarefas a conexão agora executa, com a opção **Desfazer**. Ou clique em **Pular por enquanto** para manter a conexão sem atribuir uma tarefa.
 
-O que você vê: a página Conexões mostra o card da conta, e **Modelo principal**, no topo, mostra o modelo que escreve as suas respostas. Comece um chat e envie uma mensagem: uma resposta quer dizer que tudo funciona.
+O que você vê: a página Conexões mostra o card da conexão, e **Modelo principal**, no topo, mostra o modelo que escreve as suas respostas. Comece um chat e envie uma mensagem: uma resposta quer dizer que tudo funciona.
 
 Dois outros lugares abrem a mesma janela e terminam de formas diferentes:
 
@@ -59,49 +59,49 @@ Um proxy é um servidor que encaminha suas requisições a um modelo, como um pr
 
 Um proxy que só usa o formato do Claude ou do Gemini é configurado em **Serviço online**: escolha **Anthropic** ou **Google Gemini** e digite o endereço do proxy em **Mais opções → Endereço**.
 
-**Editar conta** mostra a opção à qual uma conta pertence (**Serviço online**, **Proxy** ou **Neste computador**) antes do nome do serviço.
+**Editar conexão** indica onde o modelo da conexão é executado (**Serviço online**, **Proxy** ou **Neste computador**) antes do nome do serviço. Isso depende do endereço, não da aba usada: um endereço neste computador, como `http://127.0.0.1:5001/v1`, mostra **Neste computador** mesmo que você o tenha adicionado em **Proxy**.
 
-### Campos opcionais da conta
+### Campos opcionais da conexão
 
 Clique em **Mais opções** na etapa da chave para ver estes campos. Deixe-os vazios, a não ser que você precise deles.
 
-- **Name (optional)** (nome, opcional): o nome mostrado na página Conexões. Vazio, fica o nome do serviço. Uma segunda conta do mesmo serviço recebe os 4 últimos caracteres da chave, como `OpenAI · …a1b2`.
+- **Name (optional)** (nome, opcional): o nome mostrado na página Conexões. Vazio, fica o nome do serviço ou, para um endereço compatível com OpenAI em **Proxy**, o próprio endereço (como `127.0.0.1:5001`). Uma segunda conexão do mesmo serviço recebe os 4 últimos caracteres da chave, como `OpenAI · …a1b2`.
 - **Endereço**: para onde Marinara envia as requisições. Quando ele está vazio, Marinara usa o endereço do próprio serviço. Preencha só para um proxy, um gateway ou um servidor que você roda. Os serviços que fazem login no seu computador não mostram esse campo. Para um serviço que usa o formato de chat da OpenAI, um endereço completo que termina em `/chat/completions` também funciona. Marinara usa a parte anterior a esse trecho em todas as requisições.
-- **Requests per minute** (requisições por minuto): reduz o ritmo do Marinara nesta conta. Vazio quer dizer sem limite. Os valores permitidos vão de 1 a 600.
-- **Parallel jobs** (tarefas em paralelo): quantas requisições rodam ao mesmo tempo. Vazio quer dizer sem limite, exceto para uma conta Custom no seu próprio computador ou na sua rede doméstica (ou marcada como auto-hospedada), em que vazio quer dizer duas por vez. Os valores permitidos vão de 1 a 16. Em **Edit account** (editar conta), a mesma configuração se chama **Parallel requests** (requisições em paralelo). Quando as requisições esperam por uma vaga, elas seguem a ordem das tarefas: primeiro os agentes que rodam antes da resposta, depois a resposta, depois os agentes que rodam junto com ela ou depois dela e, por fim, todo o resto. Com duas ou mais requisições por vez, a resposta sempre encontra uma vaga livre.
+- **Requests per minute** (requisições por minuto): reduz o ritmo do Marinara nesta conexão. Vazio quer dizer sem limite. Os valores permitidos vão de 1 a 600.
+- **Parallel jobs** (tarefas em paralelo): quantas requisições rodam ao mesmo tempo. Vazio quer dizer sem limite, exceto para uma conexão compatível com OpenAI no seu próprio computador ou na sua rede doméstica (ou marcada como auto-hospedada), em que vazio quer dizer duas por vez. Os valores permitidos vão de 1 a 16. Em **Editar conexão**, a mesma configuração se chama **Parallel requests** (requisições em paralelo). Quando as requisições esperam por uma vaga, elas seguem a ordem das tarefas: primeiro os agentes que rodam antes da resposta, depois a resposta, depois os agentes que rodam junto com ela ou depois dela e, por fim, todo o resto. Com duas ou mais requisições por vez, a resposta sempre encontra uma vaga livre.
 
-Alguns serviços usam um login no seu computador no lugar da chave. Eles mostram a etiqueta **Sign in** (entrar) e não têm campo de chave. Veja [Conexões por assinatura do Claude, do ChatGPT e do Grok](subscription-clis.md). Para um servidor no seu próprio computador, veja [Conectar um modelo local ou auto-hospedado](local-self-hosted.md). Depois de um teste que falhou, aparece **Continue anyway** (continuar mesmo assim). Ele salva a conta sem um teste aprovado.
+Alguns serviços usam um login no seu computador no lugar da chave. Eles mostram a etiqueta **Sign in** (entrar) e não têm campo de chave. Veja [Conexões por assinatura do Claude, do ChatGPT e do Grok](subscription-clis.md). Para um servidor no seu próprio computador, veja [Conectar um modelo local ou auto-hospedado](local-self-hosted.md). Depois de um teste que falhou, aparece **Continue anyway** (continuar mesmo assim). Ele salva a conexão sem um teste aprovado.
 
-### Como adicionar uma conta de Música e efeitos sonoros
+### Como adicionar uma conexão de Música e efeitos sonoros
 
-Uma conta de **Música e efeitos sonoros** compõe música e efeitos sonoros para o Game Mode, os **Deixas sonoras** do Roleplay e agentes como o Gacha Forge. Ela é separada das contas de fala que leem mensagens em voz alta.
+Uma conexão de **Música e efeitos sonoros** compõe música e efeitos sonoros para o Game Mode, os **Deixas sonoras** do Roleplay e agentes como o Gacha Forge. Ela é separada das conexões de fala que leem mensagens em voz alta.
 
 1. Em **Biblioteca → Conexões**, clique em **Nova conexão** e depois na aba **Música**. A lista mostra **ElevenLabs**, **SunoAPI** e **Servidor de música próprio**.
 2. Clique no seu serviço.
 3. Cole a chave de API dele. Para **Servidor de música próprio**, digite primeiro o **Endereço do servidor**. A chave é opcional.
-4. Clique em **Conectar**. Marinara salva a conta sem testar a chave. Os efeitos sonoros ficam ativados. A música fica ativada para **ElevenLabs** e **Servidor de música próprio**. A música do SunoAPI fica desativada até você adicionar a URL de callback no próximo passo. Com **ElevenLabs**, a janela fecha e a conta fica pronta.
-5. Com **SunoAPI** ou **Servidor de música próprio**, abre o editor de modelo da conta. Para SunoAPI, informe a **URL de callback de música do SunoAPI** e ative **Geração de música**. Para o seu próprio servidor, escolha o **Formato da API de geração** e informe os caminhos dos endpoints. Depois salve.
+4. Clique em **Conectar**. Marinara salva a conexão sem testar a chave. Os efeitos sonoros ficam ativados. A música fica ativada para **ElevenLabs** e **Servidor de música próprio**. A música do SunoAPI fica desativada até você adicionar a URL de callback no próximo passo. Com **ElevenLabs**, a janela fecha e a conexão fica pronta.
+5. Com **SunoAPI** ou **Servidor de música próprio**, abre o editor de modelo da conexão. Para SunoAPI, informe a **URL de callback de música do SunoAPI** e ative **Geração de música**. Para o seu próprio servidor, escolha o **Formato da API de geração** e informe os caminhos dos endpoints. Depois salve.
 
-A sua primeira conta de Música e efeitos sonoros se torna o padrão, usado por **Usar a conexão padrão de música e efeitos sonoros** na configuração do Game. Para conferir a chave, abra o modelo da conta com **Editar modelo** e clique em **Gerar música de teste**. Cada faixa de teste pode gerar uma cobrança no serviço. Para os detalhes de cada serviço, veja [Música e efeitos sonoros](providers-reference.md#music--sound-effects).
+A sua primeira conexão de Música e efeitos sonoros se torna o padrão, usado por **Usar a conexão padrão de música e efeitos sonoros** na configuração do Game. Para conferir a chave, abra o modelo da conexão com **Editar modelo** e clique em **Gerar música de teste**. Cada faixa de teste pode gerar uma cobrança no serviço. Para os detalhes de cada serviço, veja [Música e efeitos sonoros](providers-reference.md#music--sound-effects).
 
-### Como começar um chat sem conta
+### Como começar um chat sem conexão
 
 Se você começar um chat antes de ter um modelo, Marinara abre primeiro a janela **Nova conexão**. Depois do **Connect**, clique em um modelo e depois em **Start chatting**.
 
 ## A página Conexões
 
-Você gerencia as contas na página **Conexões** (**Biblioteca → Conexões**). O título mostra quantas contas e modelos você tem. De cima para baixo, ela mostra:
+Você gerencia as conexões na página **Conexões** (**Biblioteca → Conexões**). O título mostra quantas conexões e modelos você tem. De cima para baixo, ela mostra:
 
-- **Importar** (carregar um arquivo de conta), o botão de exportação e **Nova conexão** (no celular, **Novo**).
+- **Importar** (carregar um arquivo de conexão), o botão de exportação e **Nova conexão**.
 - **Modelo principal**: o modelo que escreve as suas respostas. Clique nele para escolher outro. Abaixo dele, uma frase diz quais tarefas usam o Principal e quais têm um modelo próprio, com **Tarefas ›**. **Tarefas ›** abre a página **Tarefas** (veja [Como escolher o modelo de cada tarefa](#choosing-the-model-for-each-job)). Se uma tarefa precisa de modelo, a linha diz quantas **precisam de atenção**.
-- Um card por conta. O card lista os modelos que você marcou com estrela, com as tarefas que cada um executa (como **Principal** ou **Agentes**). **Explorar todos os … modelos**, na parte de baixo do card, abre a lista completa da conta. **Chave, endereço, saldo ›** (ou **Corrigir chave**, quando a chave está faltando) abre a página da conta. Um card só mostra **Precisa de chave** ou **Desativada** quando algo está errado.
+- Um card por conexão. O card lista os modelos que você marcou com estrela, com as tarefas que cada um executa (como **Principal** ou **Agentes**). **Explorar todos os … modelos**, na parte de baixo do card, abre a lista completa da conexão. **Chave, endereço, saldo ›** (ou **Corrigir chave**, quando a chave está faltando) abre a página da conexão. Um card só mostra **Precisa de chave** ou **Desativada** quando algo está errado.
 - **Neste dispositivo**: [Sidecar](local-model.md) e as outras partes que Marinara pode executar no próprio computador, como um modelo de voz. As partes que você ainda não configurou ficam em **Mais … neste dispositivo**.
 
-Mais ferramentas aparecem conforme a lista cresce. **Buscar contas e modelos** aparece quando você tem cerca de oito modelos ou três contas. **Todos os tipos** (**Chat**, **Imagens**, **Vídeo** ou **Voz**) aparece quando você tem mais de um tipo de conta. **Por conta** / **Por pasta** aparece quando você cria uma pasta.
+Mais ferramentas aparecem conforme a lista cresce. **Buscar conexões e modelos** aparece quando você tem cerca de oito modelos ou três conexões. **Todos os tipos** (**Chat**, **Imagens**, **Vídeo** ou **Voz**) aparece quando você tem mais de um tipo de conexão. **Por conexão** / **Por pasta** aparece quando você cria uma pasta.
 
-Cada conta tem um botão **⋯** com **Editar conta**, **Substituir chave** e **Adicionar modelo**. **Editar conta** também contém **Testar conta**, **Usar esta conta** (desativar sem excluir) e os [campos opcionais](#optional-account-fields). Para agrupar modelos em pastas, veja [Organizando as conexões](organizing-connections.md).
+Cada conexão tem um botão **⋯** com **Editar conexão**, **Substituir chave** e **Adicionar modelo**. **Editar conexão** também contém **Usar esta conexão** (desativar sem excluir), os [campos opcionais](#optional-connection-fields) e, no menu **⋯**, **Excluir conexão**. Para agrupar modelos em pastas, veja [Organizando as conexões](organizing-connections.md).
 
-Uma **conta** é uma chave, um login ou um endereço salvo para um serviço. Se você usa duas chaves do mesmo serviço, tem duas contas. Um **modelo** é um modelo de IA que você salvou a partir de uma conta. Cada modelo salvo guarda as próprias configurações.
+Uma **conexão** é uma chave, um login ou um endereço salvo para um serviço. Se você usa duas chaves do mesmo serviço, tem duas conexões. Um **modelo** é um modelo de IA que você salvou a partir de uma conexão. Cada modelo salvo guarda as próprias configurações.
 
 ## Como escolher o modelo de cada tarefa
 
@@ -127,7 +127,7 @@ Para trocar o modelo de uma tarefa, clique nela na página **Tarefas**. Abre **M
 Em **Model for**:
 
 1. Olhe a lista.
-2. Clique em um modelo. A lista mostra esse modelo em **Now** (agora), depois os seus modelos em **Starred** (com estrela) e depois os seus modelos salvos por conta. **All models** (todos os modelos), abaixo de uma conta, abre a lista completa dela. Digite em **Search all models or paste a model ID** (buscar em todos os modelos ou colar o ID de um modelo) para buscar em todas as contas ao mesmo tempo. Não é preciso salvar um modelo antes.
+2. Clique em um modelo. A lista mostra esse modelo em **Now** (agora), depois os seus modelos em **Starred** (com estrela) e depois os seus modelos salvos por conexão. **All models** (todos os modelos), abaixo de uma conexão, abre a lista completa dela. Digite em **Search all models or paste a model ID** (buscar em todos os modelos ou colar o ID de um modelo) para buscar em todas as contas ao mesmo tempo. Não é preciso salvar um modelo antes.
 
 **Se falhar**, no topo da janela, escolhe um segundo modelo, que responde quando o primeiro falha. **Nova conexão**, embaixo, abre a janela **Nova conexão**.
 
@@ -135,27 +135,27 @@ Em **Model for**:
 
 Um recurso que não funciona sem um certo tipo de modelo mostra o rótulo **Precisa de um modelo de imagem** (ou o equivalente para vídeo, áudio, decisão ou chat). Você vê o rótulo no card do agente na página **Agentes**, em **Configurações do chat**, no editor de agente e nas janelas de imagem e de vídeo. Clique em **Configurar** ao lado dele e escolha um modelo ou clique em **Nova conexão**. O rótulo some quando a tarefa ganha um modelo.
 
-## Como testar uma conta
+## Como testar uma conexão
 
-O **Conectar** já testa a chave. Para testar de novo depois, clique em **⋯** na conta, escolha **Editar conta** e clique em **Testar conta**. Ele verifica a chave e o endereço do jeito que você digitou, antes de salvar.
+O **Conectar** já testa a chave. Para testar de novo depois, clique em **⋯** na conexão e escolha **Editar conexão**. A chave e o endereço são verificados de novo enquanto você digita, antes de salvar. As conexões que não podem ser verificadas assim, como serviços com login e de mídia, têm um botão **Testar conexão** ali.
 
 ## Como escolher um modelo para um chat
 
 Um chat novo usa o seu modelo **Principal**. Para dar a um chat um modelo diferente, clique no botão de modelo na caixa de mensagem (o ícone de link, com o nome do modelo atual), ou use o campo **Modelo** em **Configurações do chat → Conexão**. Os dois abrem **Modelo deste chat**:
 
 - **Agora** mostra o modelo que o chat usa. **Somente este chat** quer dizer que o chat tem uma escolha própria. **igual ao Main** quer dizer que ele usa o Main.
-- **Recent** (recentes) e **Starred** listam os seus modelos por conta.
-- **Search models or paste an ID…** (buscar modelos ou colar um ID) busca em todas as contas. **Browse** (navegar) abre a lista completa de uma conta.
+- **Recent** (recentes) e **Starred** listam os seus modelos por conexão.
+- **Search models or paste an ID…** (buscar modelos ou colar um ID) busca em todas as conexões. **Browse** (navegar) abre a lista completa de uma conexão.
 - **Igual ao Main** desfaz a escolha própria do chat. **Shuffle** escolhe um modelo diferente a cada vez.
 
-Uma escolha muda só aquele chat. A mensagem que aparece depois de uma escolha oferece **Make it my Main model** (tornar este o meu modelo principal) e **Undo** (desfazer). No Game Mode, o campo aparece como **Game Master model**.
+Uma escolha muda só aquele chat. Um modelo escolhido na lista completa de uma conexão (**Todos os modelos**) não é adicionado aos seus modelos: o chat apenas o usa. Marque-o com estrela para adicioná-lo aos seus modelos. A mensagem que aparece depois de uma escolha oferece **Make it my Main model** (tornar este o meu modelo principal) e **Undo** (desfazer). Para desativar esse aviso, desative **Configurações → Conversando → Informações da mensagem → Mostrar aviso de troca de modelo**. No Game Mode, o campo aparece como **Game Master model**.
 
 ## Erros comuns
 
 Se um teste ou uma mensagem falhar, comece verificando estes pontos:
 
-- Uma chave errada ou vencida. Clique em **⋯** na conta, escolha **Substituir chave** e cole a chave de novo. Uma conta sem chave mostra **Precisa de chave**.
-- Uma conta desligada. Ela mostra **Desativada**. Clique em **⋯**, escolha **Editar conta** e ative **Usar esta conta**.
+- Uma chave errada ou vencida. Clique em **⋯** na conexão, escolha **Substituir chave** e cole a chave de novo. Uma conexão sem chave mostra **Precisa de chave**.
+- Uma conexão desligada. Ela mostra **Desativada**. Clique em **⋯**, escolha **Editar conexão** e ative **Usar esta conexão**.
 - Uma chave de outro serviço. Cada serviço precisa da própria chave.
 - Um **Address** bloqueado. Vazio, o campo usa o endereço do próprio serviço.
 

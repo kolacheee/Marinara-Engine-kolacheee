@@ -1,6 +1,6 @@
 # Verbindung zu einem KI-Anbieter herstellen
 
-Zum Chatten braucht Marinara Engine ein KI-Modell. Du kannst ein Konto für einen KI-Dienst hinzufügen, seinen API-Key einfügen und ein Modell wählen. Ein API-Key ist ein geheimer Code des Dienstes, mit dem Marinara dein Konto dort nutzen kann. Behandle ihn wie ein Passwort. Marinara bietet außerdem **Sidecar**, das eingebaute Modell, das auf dem Rechner läuft, auf dem Marinara läuft. Es braucht keinen Key, ist aber für Hilfsaufgaben gedacht, nicht für deine Chats. Siehe [Sidecar einrichten](local-model.md).
+Zum Chatten braucht Marinara Engine ein KI-Modell. Du kannst eine Verbindung für einen KI-Dienst hinzufügen, seinen API-Key einfügen und ein Modell wählen. Ein API-Key ist ein geheimer Code des Dienstes, mit dem Marinara dein Konto dort nutzen kann. Behandle ihn wie ein Passwort. Marinara bietet außerdem **Sidecar**, das eingebaute Modell, das auf dem Rechner läuft, auf dem Marinara läuft. Es braucht keinen Key, ist aber für Hilfsaufgaben gedacht, nicht für deine Chats. Siehe [Sidecar einrichten](local-model.md).
 
 > **Ist das kostenlos?** Marinara ist kostenlos. Der KI-Dienst ist es meist nicht: Die meisten Dienste rechnen nach Nutzung ab oder verlangen Guthaben, bevor ein Key funktioniert. So startest du kostenlos:
 >
@@ -8,7 +8,7 @@ Zum Chatten braucht Marinara Engine ein KI-Modell. Du kannst ein Konto für eine
 > - **OpenRouter** hat kostenlose Modelle (in der Liste mit **Kostenlose Modelle** markiert). Du brauchst ein kostenloses Konto und einen Key. OpenRouter begrenzt, wie viele Anfragen kostenlose Modelle pro Minute und pro Tag annehmen. Siehe [Die Limits von OpenRouter](https://openrouter.ai/docs/api-reference/limits).
 > - **Sidecar** kostet nichts, ist aber für gute Chats oder Roleplay zu klein. Es ist für Hilfsaufgaben wie Tracker und Szeneneffekte gedacht.
 
-## Ein Konto hinzufügen
+## Eine Verbindung hinzufügen
 
 Bevor du anfängst, hol dir einen API-Key von dem Dienst, den du nutzen willst. Nachdem du einen Dienst gewählt hast, hat der Schritt für den Key einen Link **Where do I find my key?** (Wo finde ich meinen Key?). Für die gängigen Dienste öffnet er diese Seiten.
 
@@ -23,19 +23,19 @@ Bevor du anfängst, hol dir einen API-Key von dem Dienst, den du nutzen willst. 
 Bei den meisten Diensten musst du dich erst registrieren, bei manchen auch Guthaben aufladen, bevor ein Key funktioniert. Andere Dienste findest du unter [Unterstützte KI-Anbieter](providers-reference.md). Wie du ein Modell auf deinem eigenen Rechner nutzt, steht unter [Ein lokales oder selbst gehostetes Modell verbinden](local-self-hosted.md).
 
 1. Öffne **Bibliothek → Verbindungen**. (Klick oben rechts auf **Bibliothek** und dann auf **Verbindungen**. Oder drück <kbd>Ctrl</kbd>+<kbd>K</kbd> und tipp `connections` ein. Auf einem Handy oder Tablet tippst du zum Suchen auf den Titel in der oberen Leiste.)
-2. Klick auf **Neue Verbindung** (auf einem Handy auf **Neu**). Wähl oben, wo das Modell läuft:
+2. Klick auf **Neue Verbindung**. Wähl oben, wo das Modell läuft:
    - **Onlinedienst**: ein gehosteter Dienst wie OpenAI, Anthropic, Google oder OpenRouter mit seinem Schlüssel. Diese Anleitung folgt dieser Auswahl.
    - **Proxy**: eine OpenAI-kompatible Adresse, etwa ein Proxy, den jemand mit dir geteilt hat. Siehe [Einen Proxy hinzufügen](#adding-a-proxy).
    - **Auf diesem Rechner**: ein Server, den du selbst betreibst, etwa Ollama oder LM Studio. Siehe [Ein lokales oder selbst gehostetes Modell verbinden](local-self-hosted.md).
 
-   Marinara merkt sich deine Auswahl auf diesem Gerät. Beim ersten Mal öffnet sich **Proxy**, oder **Onlinedienst**, wenn du noch kein Chat-Konto hast.
-3. Unter **Onlinedienst** zeigt die Liste **Empfohlen**, dann **Abonnements** und **Dienste A–Z**. Die Tabs unter dem Suchfeld (**Text**, **Bild**, **Video**, **Stimme**, **Entscheidung** und **Musik**) grenzen die Liste ein. Unter **Text** findest du die Chat-Dienste. Klick auf den gewünschten Dienst oder tipp in **Dienste suchen oder Schlüssel einfügen**. Du kannst deinen Schlüssel auch dort einfügen: Beginnt er mit `sk-ant-` (Anthropic), `sk-or-` (OpenRouter), `sk-proj-` (OpenAI), `AIza` (Google) oder `pst-` (NovelAI), öffnet sich der zugehörige Dienst mit dem eingetragenen Schlüssel. Marinara liest nur den Anfang des Schlüssels und sendet ihn zur Erkennung nirgendwohin. Bei anderen Schlüsseln, darunter die einfachen `sk-`-Schlüssel vieler Dienste, musst du den Dienst selbst auswählen. Solange du noch kein Chat-Konto hast, zeigt der Tab **Text** nur die Dienste unter **Empfohlen**. Klick auf **Alle Dienste anzeigen**, um die übrigen zu sehen.
+   Marinara merkt sich deine Auswahl auf diesem Gerät. Beim ersten Mal öffnet sich **Proxy**, oder **Onlinedienst**, wenn du noch keine Chat-Verbindung hast.
+3. Unter **Onlinedienst** zeigt die Liste **Empfohlen**, dann **Abonnements** und **Dienste A–Z**. Die Tabs unter dem Suchfeld (**Text**, **Bild**, **Video**, **Stimme**, **Entscheidung** und **Musik**) grenzen die Liste ein. Unter **Text** findest du die Chat-Dienste. Klick auf den gewünschten Dienst oder tipp in **Dienste suchen oder Schlüssel einfügen**. Du kannst deinen Schlüssel auch dort einfügen: Beginnt er mit `sk-ant-` (Anthropic), `sk-or-` (OpenRouter), `sk-proj-` (OpenAI), `AIza` (Google) oder `pst-` (NovelAI), öffnet sich der zugehörige Dienst mit dem eingetragenen Schlüssel. Marinara liest nur den Anfang des Schlüssels und sendet ihn zur Erkennung nirgendwohin. Bei anderen Schlüsseln, darunter die einfachen `sk-`-Schlüssel vieler Dienste, musst du den Dienst selbst auswählen. Solange du noch keine Chat-Verbindung hast, zeigt der Tab **Text** nur die Dienste unter **Empfohlen**. Klick auf **Alle Dienste anzeigen**, um die übrigen zu sehen.
 4. Füge deinen Key unter **API-Schlüssel** ein, falls er noch nicht dort steht. Klick auf die Schaltfläche mit dem Auge, um zu prüfen, ob du den Key vollständig eingefügt hast. Bei **AI Horde** ist der anonyme Key bereits eingetragen.
 5. Klick auf **Verbinden**. Marinara testet den Key und liest die Modelle des Dienstes ein.
 6. Eine Karte meldet **… ist verbunden**. Unter **In … gefunden – verwenden für:** steht jede Zeile für eine Aufgabe, etwa **Main** oder **Bilder**. Main ist die Aufgabe, deine Chat-Antworten zu schreiben. Hak die Aufgaben an, die das von Marinara gefundene Modell nutzen sollen. Hat der Dienst keine Modellliste, gib die Modell-ID in der Zeile ein.
-7. Klick auf **Fertig**. Eine Meldung zeigt, welche Aufgaben das Konto jetzt übernimmt, und bietet **Rückgängig** an. Oder klick auf **Vorerst überspringen**, um das Konto ohne Aufgabenzuweisung zu behalten.
+7. Klick auf **Fertig**. Eine Meldung zeigt, welche Aufgaben die Verbindung jetzt übernimmt, und bietet **Rückgängig** an. Oder klick auf **Vorerst überspringen**, um die Verbindung ohne Aufgabenzuweisung zu behalten.
 
-Das siehst du jetzt: Die Verbindungsseite zeigt die Karte des Kontos, und oben unter **Hauptmodell** steht das Modell, das deine Antworten schreibt. Starte einen Chat und schick eine Nachricht: Kommt eine Antwort, funktioniert alles.
+Das siehst du jetzt: Die Verbindungsseite zeigt die Karte der Verbindung, und oben unter **Hauptmodell** steht das Modell, das deine Antworten schreibt. Starte einen Chat und schick eine Nachricht: Kommt eine Antwort, funktioniert alles.
 
 An zwei anderen Stellen öffnet sich dasselbe Fenster, aber der Abschluss ist anders:
 
@@ -59,49 +59,49 @@ Ein Proxy ist ein Server, der deine Anfragen an ein Modell weiterleitet, etwa ei
 
 Einen Proxy, der nur das Format von Claude oder Gemini versteht, richtest du unter **Onlinedienst** ein: Wähl **Anthropic** oder **Google Gemini** und gib dann unter **Weitere Optionen → Adresse** die Adresse des Proxys ein.
 
-**Konto bearbeiten** nennt vor dem Dienstnamen die Auswahl, zu der ein Konto gehört (**Onlinedienst**, **Proxy** oder **Auf diesem Rechner**).
+**Verbindung bearbeiten** nennt vor dem Dienstnamen, wo das Modell der Verbindung läuft (**Onlinedienst**, **Proxy** oder **Auf diesem Rechner**). Das richtet sich nach der Adresse, nicht nach dem Tab, den du verwendet hast: Eine Adresse auf diesem Rechner wie `http://127.0.0.1:5001/v1` zeigt **Auf diesem Rechner**, auch wenn du sie unter **Proxy** hinzugefügt hast.
 
-### Optionale Kontofelder
+### Optionale Verbindungsfelder
 
 Klick beim Schritt für den Key auf **More options** (Weitere Optionen), um diese Felder zu sehen. Lass sie leer, solange du sie nicht brauchst.
 
-- **Name (optional)**: der Name, den die Connections-Seite anzeigt. Leer bedeutet: der Name des Dienstes. Ein zweites Konto für denselben Dienst bekommt die letzten 4 Zeichen seines Keys, etwa `OpenAI · …a1b2`.
+- **Name (optional)**: der Name, den die Connections-Seite anzeigt. Leer bedeutet: der Name des Dienstes oder bei einer OpenAI-kompatiblen Adresse unter **Proxy** die Adresse selbst (etwa `127.0.0.1:5001`). Eine zweite Verbindung für denselben Dienst bekommt die letzten 4 Zeichen ihres Keys, etwa `OpenAI · …a1b2`.
 - **Adresse**: wohin Marinara die Anfragen schickt. Ist das Feld leer, nutzt Marinara die eigene Adresse des Dienstes. Füll es nur für einen Proxy, ein Gateway oder einen Server aus, den du selbst betreibst. Dienste mit Anmeldung auf deinem Rechner zeigen es nicht an. Bei einem Dienst, der das OpenAI-Chat-Format nutzt, funktioniert auch eine vollständige Adresse mit `/chat/completions` am Ende. Marinara nutzt für jede Anfrage den Teil davor.
-- **Requests per minute** (Anfragen pro Minute): bremst Marinara bei diesem Konto. Leer bedeutet kein Limit. Erlaubt sind Werte von 1 bis 600.
-- **Parallel jobs** (parallele Aufgaben): wie viele Anfragen gleichzeitig laufen. Leer bedeutet kein Limit – außer bei einem Custom-Konto auf deinem eigenen Rechner oder in deinem Heimnetzwerk (oder einem als selbst gehostet markierten Konto). Dort bedeutet leer: zwei Anfragen gleichzeitig. Erlaubt sind Werte von 1 bis 16. In **Edit account** (Konto bearbeiten) heißt dieselbe Einstellung **Parallel requests** (parallele Anfragen). Warten Anfragen auf einen freien Platz, kommen sie in dieser Aufgabenreihenfolge dran: zuerst Agenten, die vor der Antwort laufen, dann die Antwort, dann Agenten, die parallel dazu oder danach laufen, und schließlich alles andere. Bei zwei oder mehr parallelen Anfragen bleibt immer ein Platz für die Antwort frei.
+- **Requests per minute** (Anfragen pro Minute): bremst Marinara bei dieser Verbindung. Leer bedeutet kein Limit. Erlaubt sind Werte von 1 bis 600.
+- **Parallel jobs** (parallele Aufgaben): wie viele Anfragen gleichzeitig laufen. Leer bedeutet kein Limit – außer bei einer OpenAI-kompatiblen Verbindung auf deinem eigenen Rechner oder in deinem Heimnetzwerk (oder einer als selbst gehostet markierten Verbindung). Dort bedeutet leer: zwei Anfragen gleichzeitig. Erlaubt sind Werte von 1 bis 16. In **Verbindung bearbeiten** heißt dieselbe Einstellung **Parallel requests** (parallele Anfragen). Warten Anfragen auf einen freien Platz, kommen sie in dieser Aufgabenreihenfolge dran: zuerst Agenten, die vor der Antwort laufen, dann die Antwort, dann Agenten, die parallel dazu oder danach laufen, und schließlich alles andere. Bei zwei oder mehr parallelen Anfragen bleibt immer ein Platz für die Antwort frei.
 
-Manche Dienste nutzen statt eines Keys eine Anmeldung auf deinem Rechner. Sie tragen die Markierung **Sign in** und haben kein Key-Feld. Siehe [Abo-Verbindungen für Claude, ChatGPT und Grok](subscription-clis.md). Für einen Server auf deinem eigenen Rechner siehe [Ein lokales oder selbst gehostetes Modell verbinden](local-self-hosted.md). Nach einem fehlgeschlagenen Test erscheint **Continue anyway** (trotzdem fortfahren). Damit speicherst du das Konto ohne bestandenen Test.
+Manche Dienste nutzen statt eines Keys eine Anmeldung auf deinem Rechner. Sie tragen die Markierung **Sign in** und haben kein Key-Feld. Siehe [Abo-Verbindungen für Claude, ChatGPT und Grok](subscription-clis.md). Für einen Server auf deinem eigenen Rechner siehe [Ein lokales oder selbst gehostetes Modell verbinden](local-self-hosted.md). Nach einem fehlgeschlagenen Test erscheint **Continue anyway** (trotzdem fortfahren). Damit speicherst du die Verbindung ohne bestandenen Test.
 
-### Ein Konto für Musik & Soundeffekte hinzufügen
+### Eine Verbindung für Musik & Soundeffekte hinzufügen
 
-Ein Konto für **Musik & Soundeffekte** komponiert Musik und Soundeffekte für Game Mode, die **Sound-Cues** in Roleplay und Agenten wie Gacha Forge. Es ist unabhängig von den Sprachkonten, die Nachrichten vorlesen.
+Eine Verbindung für **Musik & Soundeffekte** komponiert Musik und Soundeffekte für Game Mode, die **Sound-Cues** in Roleplay und Agenten wie Gacha Forge. Sie ist unabhängig von den Sprachverbindungen, die Nachrichten vorlesen.
 
 1. Klick unter **Bibliothek → Verbindungen** auf **Neue Verbindung** und dann auf den Tab **Musik**. Die Liste zeigt **ElevenLabs**, **SunoAPI** und **Eigener Musikserver**.
 2. Klick auf deinen Dienst.
 3. Füge seinen API-Key ein. Bei **Eigener Musikserver** gib zuerst die **Serveradresse** ein. Der Key ist optional.
-4. Klick auf **Verbinden**. Marinara speichert das Konto, ohne den Key zu testen. Soundeffekte sind an. Musik ist bei **ElevenLabs** und **Eigener Musikserver** an. Bei SunoAPI bleibt Musik aus, bis du im nächsten Schritt die Callback-URL ergänzt. Bei **ElevenLabs** schließt sich das Fenster, und das Konto ist bereit.
-5. Bei **SunoAPI** oder **Eigener Musikserver** öffnet sich der Modell-Editor des Kontos. Gib für SunoAPI die **Callback-URL für SunoAPI-Musik** ein und schalte **Musikgenerierung** ein. Für deinen eigenen Server wählst du das **API-Format der Generierung** und gibst die Endpunktpfade ein. Speichere anschließend.
+4. Klick auf **Verbinden**. Marinara speichert die Verbindung, ohne den Key zu testen. Soundeffekte sind an. Musik ist bei **ElevenLabs** und **Eigener Musikserver** an. Bei SunoAPI bleibt Musik aus, bis du im nächsten Schritt die Callback-URL ergänzt. Bei **ElevenLabs** schließt sich das Fenster, und die Verbindung ist bereit.
+5. Bei **SunoAPI** oder **Eigener Musikserver** öffnet sich der Modell-Editor der Verbindung. Gib für SunoAPI die **Callback-URL für SunoAPI-Musik** ein und schalte **Musikgenerierung** ein. Für deinen eigenen Server wählst du das **API-Format der Generierung** und gibst die Endpunktpfade ein. Speichere anschließend.
 
-Dein erstes Konto für Musik & Soundeffekte wird zum Standard. Die Game-Einrichtung nutzt es über **Standardverbindung für Musik & Soundeffekte verwenden**. Um den Key zu prüfen, öffne das Modell des Kontos mit **Modell bearbeiten** und klick auf **Testmusik generieren**. Jeder Testtitel kann bei deinem Dienst Geld kosten. Einzelheiten zu den Diensten stehen unter [Musik & Soundeffekte](providers-reference.md#music--sound-effects).
+Deine erste Verbindung für Musik & Soundeffekte wird zum Standard. Die Game-Einrichtung nutzt sie über **Standardverbindung für Musik & Soundeffekte verwenden**. Um den Key zu prüfen, öffne das Modell der Verbindung mit **Modell bearbeiten** und klick auf **Testmusik generieren**. Jeder Testtitel kann bei deinem Dienst Geld kosten. Einzelheiten zu den Diensten stehen unter [Musik & Soundeffekte](providers-reference.md#music--sound-effects).
 
-### Einen Chat ohne Konto starten
+### Einen Chat ohne Verbindung starten
 
 Startest du einen Chat, bevor du ein Modell hast, öffnet Marinara zuerst das Fenster **Neue Verbindung**. Klick nach **Connect** auf ein Modell und dann auf **Start chatting**.
 
 ## Die Connections-Seite
 
-Konten verwaltest du auf der Seite **Verbindungen** (**Bibliothek → Verbindungen**). Der Titel zeigt, wie viele Konten und Modelle du hast. Von oben nach unten zeigt sie:
+Verbindungen verwaltest du auf der Seite **Verbindungen** (**Bibliothek → Verbindungen**). Der Titel zeigt, wie viele Verbindungen und Modelle du hast. Von oben nach unten zeigt sie:
 
-- **Importieren** (eine Kontodatei laden), die Export-Schaltfläche und **Neue Verbindung** (auf einem Handy **Neu**).
+- **Importieren** (eine Verbindungsdatei laden), die Export-Schaltfläche und **Neue Verbindung**.
 - **Hauptmodell**: das Modell, das deine Antworten schreibt. Klick darauf, um ein anderes zu wählen. Darunter steht, welche Aufgaben Main nutzen und welche ein eigenes Modell haben, mit **Aufgaben ›**. **Aufgaben ›** öffnet die Seite **Aufgaben** (siehe [Das Modell für jede Aufgabe wählen](#choosing-the-model-for-each-job)). Braucht eine Aufgabe ein Modell, zeigt die Zeile, wie viele Aufgaben den Hinweis **erfordern Aufmerksamkeit** tragen.
-- Eine Karte pro Konto. Sie listet die Modelle auf, die du mit einem Stern markiert hast, und deren Aufgaben (etwa **Main** oder **Agenten**). **Alle … Modelle durchsuchen** unten auf der Karte öffnet die vollständige Liste des Kontos. **Schlüssel, Adresse, Guthaben ›** (oder **Schlüssel korrigieren**, wenn der Key fehlt) öffnet die Kontoseite. **Schlüssel erforderlich** oder **Aus** zeigt eine Karte nur, wenn etwas nicht stimmt.
+- Eine Karte pro Verbindung. Sie listet die Modelle auf, die du mit einem Stern markiert hast, und deren Aufgaben (etwa **Main** oder **Agenten**). **Alle … Modelle durchsuchen** unten auf der Karte öffnet die vollständige Liste der Verbindung. **Schlüssel, Adresse, Guthaben ›** (oder **Schlüssel korrigieren**, wenn der Key fehlt) öffnet die Verbindungsseite. **Schlüssel erforderlich** oder **Aus** zeigt eine Karte nur, wenn etwas nicht stimmt.
 - **Auf diesem Gerät**: [Sidecar](local-model.md) und die anderen Komponenten, die Marinara auf seinem eigenen Rechner ausführen kann, etwa ein Sprachmodell. Noch nicht eingerichtete Komponenten findest du unter **… weitere auf diesem Gerät**.
 
-Mit wachsender Liste erscheinen weitere Werkzeuge. **Konten und Modelle suchen** erscheint ab etwa acht Modellen oder drei Konten. **Alle Arten** (**Chat**, **Bilder**, **Video** oder **Stimme**) erscheint, sobald du mehr als eine Kontoart hast. **Nach Konto** / **Nach Ordner** erscheint, sobald du einen Ordner anlegst.
+Mit wachsender Liste erscheinen weitere Werkzeuge. **Verbindungen und Modelle suchen** erscheint ab etwa acht Modellen oder drei Verbindungen. **Alle Arten** (**Chat**, **Bilder**, **Video** oder **Stimme**) erscheint, sobald du mehr als eine Verbindungsart hast. **Nach Verbindung** / **Nach Ordner** erscheint, sobald du einen Ordner anlegst.
 
-Jedes Konto hat eine Schaltfläche **⋯** mit **Konto bearbeiten**, **Schlüssel ersetzen** und **Modell hinzufügen**. Unter **Konto bearbeiten** findest du außerdem **Konto testen**, **Dieses Konto verwenden** und die [optionalen Felder](#optional-account-fields). Mit **Dieses Konto verwenden** kannst du das Konto ausschalten, ohne es zu löschen. Wie du Modelle in Ordner gruppierst, steht unter [Verbindungen organisieren](organizing-connections.md).
+Jede Verbindung hat eine Schaltfläche **⋯** mit **Verbindung bearbeiten**, **Schlüssel ersetzen** und **Modell hinzufügen**. Unter **Verbindung bearbeiten** findest du außerdem **Diese Verbindung verwenden** (ausschalten, ohne sie zu löschen), die [optionalen Felder](#optional-connection-fields) und im Menü **⋯** den Eintrag **Verbindung löschen**. Wie du Modelle in Ordner gruppierst, steht unter [Verbindungen organisieren](organizing-connections.md).
 
-Ein **Konto** ist ein gespeicherter Key, eine gespeicherte Anmeldung oder eine gespeicherte Adresse für einen Dienst. Nutzt du zwei Keys für denselben Dienst, hast du zwei Konten. Ein **Modell** ist ein einzelnes KI-Modell, das du aus einem Konto gespeichert hast. Jedes gespeicherte Modell behält seine eigenen Einstellungen.
+Eine **Verbindung** ist ein gespeicherter Key, eine gespeicherte Anmeldung oder eine gespeicherte Adresse für einen Dienst. Nutzt du zwei Keys für denselben Dienst, hast du zwei Verbindungen. Ein **Modell** ist ein einzelnes KI-Modell, das du aus einer Verbindung gespeichert hast. Jedes gespeicherte Modell behält seine eigenen Einstellungen.
 
 ## Das Modell für jede Aufgabe wählen
 
@@ -127,7 +127,7 @@ Um das Modell für eine Aufgabe zu ändern, klick auf der Seite **Aufgaben** auf
 In **Model for**:
 
 1. Sieh dir die Liste an.
-2. Klick auf ein Modell. Die Liste zeigt es unter **Now** (jetzt), danach deine Modelle unter **Starred** (mit Stern markiert) und dann deine gespeicherten Modelle nach Konto. **All models** (alle Modelle) unter einem Konto öffnet dessen vollständige Liste. Tipp in **Search all models or paste a model ID** (alle Modelle durchsuchen oder Modell-ID einfügen), um alle Konten auf einmal zu durchsuchen. Speichern musst du ein Modell vorher nicht.
+2. Klick auf ein Modell. Die Liste zeigt es unter **Now** (jetzt), danach deine Modelle unter **Starred** (mit Stern markiert) und dann deine gespeicherten Modelle nach Verbindung. **All models** (alle Modelle) unter einer Verbindung öffnet deren vollständige Liste. Tipp in **Search all models or paste a model ID** (alle Modelle durchsuchen oder Modell-ID einfügen), um alle Konten auf einmal zu durchsuchen. Speichern musst du ein Modell vorher nicht.
 
 **Falls es fehlschlägt** oben im Fenster wählt ein zweites Modell, das antwortet, wenn das erste fehlschlägt. **Neue Verbindung** unten öffnet das Fenster **Neue Verbindung**.
 
@@ -135,27 +135,27 @@ In **Model for**:
 
 Eine Funktion, die ohne eine bestimmte Art von Modell nicht arbeiten kann, zeigt den Hinweis **Needs an image model** (oder entsprechend für Video, Audio, Decision oder Chat). Du siehst ihn auf der Karte des Agenten auf der Seite **Agents**, in den **Chat Settings** (Chat-Einstellungen), im Agenten-Editor sowie in den Fenstern für Bilder und Videos. Klick daneben auf **Set up** (Einrichten) und wähl dann ein Modell oder klick auf **Neue Verbindung**. Der Hinweis verschwindet, sobald die Aufgabe ein Modell hat.
 
-## Ein Konto testen
+## Eine Verbindung testen
 
-**Connect** testet den Key bereits. Um später erneut zu testen, klick am Konto auf **⋯**, wähl **Edit account** und klick auf **Test account**. Das prüft Key und Adresse so, wie du sie eingetippt hast, noch vor dem Speichern.
+**Connect** testet den Key bereits. Um später erneut zu testen, klick an der Verbindung auf **⋯** und wähl **Verbindung bearbeiten**. Key und Adresse werden beim Tippen erneut geprüft, noch vor dem Speichern. Verbindungen, die sich so nicht prüfen lassen, etwa Anmelde- und Mediendienste, haben dort stattdessen eine Schaltfläche **Verbindung testen**.
 
 ## Ein Modell für einen einzelnen Chat wählen
 
 Ein neuer Chat nutzt dein **Main**-Modell. Um einem einzelnen Chat ein anderes Modell zu geben, klick im Eingabebereich des Chats auf die Modell-Schaltfläche (das Link-Symbol, beschriftet mit dem aktuellen Modell) oder nutze das Feld **Model** (Modell) unter **Chat Settings → Connection** (Chat-Einstellungen → Verbindung). Beide öffnen **Model for this chat** (Modell für diesen Chat):
 
 - **Jetzt** zeigt das Modell, das der Chat nutzt. **Nur dieser Chat** bedeutet, dass der Chat eine eigene Auswahl hat. **Wie Main** bedeutet, dass er Main nutzt.
-- **Recent** (zuletzt genutzt) und **Starred** listen deine Modelle nach Konto.
-- **Search models or paste an ID…** (Modelle suchen oder ID einfügen) durchsucht alle Konten. **Browse** (Durchsuchen) öffnet die vollständige Liste eines Kontos.
+- **Recent** (zuletzt genutzt) und **Starred** listen deine Modelle nach Verbindung.
+- **Search models or paste an ID…** (Modelle suchen oder ID einfügen) durchsucht alle Verbindungen. **Browse** (Durchsuchen) öffnet die vollständige Liste einer Verbindung.
 - **Wie Main** hebt die eigene Auswahl des Chats auf. **Shuffle** wählt jedes Mal ein anderes Modell.
 
-Eine Auswahl ändert nur diesen Chat. Die Meldung nach einer Auswahl bietet **Make it my Main model** (zu meinem Main-Modell machen) und **Undo** (rückgängig) an. Im Game Mode heißt das Feld **Game Master model**.
+Eine Auswahl ändert nur diesen Chat. Ein Modell, das du aus der vollständigen Liste einer Verbindung (**Alle Modelle**) auswählst, wird nicht zu deinen Modellen hinzugefügt: Der Chat nutzt es nur. Markier es mit einem Stern, um es zu deinen Modellen hinzuzufügen. Die Meldung nach einer Auswahl bietet **Make it my Main model** (zu meinem Main-Modell machen) und **Undo** (rückgängig) an. Um sie abzuschalten, schalte **Einstellungen → Chatten → Nachrichteninfos → Show model switch notice** aus. Im Game Mode heißt das Feld **Game Master model**.
 
 ## Häufige Fehler
 
 Schlägt ein Test oder eine Nachricht fehl, prüf zuerst diese Punkte:
 
-- Ein falscher oder abgelaufener Key. Klick am Konto auf **⋯**, wähl **Schlüssel ersetzen** und füge den Key erneut ein. Ein Konto ohne Key zeigt **Schlüssel erforderlich**.
-- Ein ausgeschaltetes Konto. Es zeigt **Off**. Klick auf **⋯**, wähl **Edit account** und schalte **Use this account** ein.
+- Ein falscher oder abgelaufener Key. Klick an der Verbindung auf **⋯**, wähl **Schlüssel ersetzen** und füge den Key erneut ein. Eine Verbindung ohne Key zeigt **Schlüssel erforderlich**.
+- Eine ausgeschaltete Verbindung. Sie zeigt **Off**. Klick auf **⋯**, wähl **Verbindung bearbeiten** und schalte **Diese Verbindung verwenden** ein.
 - Ein Key von einem anderen Dienst. Jeder Dienst braucht seinen eigenen Key.
 - Eine blockierte **Address**. Bleibt das Feld leer, gilt die eigene Adresse des Dienstes.
 

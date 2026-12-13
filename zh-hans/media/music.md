@@ -8,11 +8,11 @@ Music DJ 播放的是已有歌曲。要让 Marinara 创作新的音乐和音效�
 
 **Music DJ** 是一个可选的可下载智能体。智能体是在聊天后台运行的帮手。每条回复之后，它可以读出场景的情绪，播放相配的音乐。
 
-开始之前：打开 **Library → Agents**(资料库 → 智能体)，从 **Available**(可用) 安装 **Music DJ**。装好后它默认是关闭的，要像其他智能体一样为聊天开启。它可以用在 Roleplay(角色扮演) 聊天里，在 Game Mode 里通过一个单独的开关使用（[Music DJ 在 Game Mode 中的用法](#music-dj-in-game-mode)），在 Conversation 里则通过 **Music**(音乐) 命令使用（[Conversation 的 Music 命令](#the-conversation-music-command)）。
+开始之前：打开 **Library → Agents**(资料库 → 智能体)，从 **All**(全部) 选项卡安装 **Music DJ**。装好后它默认是关闭的，要像其他智能体一样为聊天开启。它可以用在 Roleplay(角色扮演) 聊天里，在 Game Mode 里通过一个单独的开关使用（[Music DJ 在 Game Mode 中的用法](#music-dj-in-game-mode)），在 Conversation 里则通过 **Music**(音乐) 命令使用（[Conversation 的 Music 命令](#the-conversation-music-command)）。
 
 它可以从三种来源播放。
 
-| 来源 | 需要的账号 | 费用 | 适合 |
+| 来源 | 需要的连接 | 费用 | 适合 |
 |---|---|---|---|
 | **Spotify** | 自己的 Spotify 账号，播放还需要 Spotify Premium | 设置免费，播放需要 Premium | 在自己的设备上播放真实的指定曲目 |
 | **YouTube** | 一个免费的 Google API 密钥 | 免费 | 不用登录、不用 Premium 就能播放 |
@@ -124,7 +124,7 @@ Music DJ 使用它找到的第一个文件夹：先是这个聊天的文件夹�
 
 ## 使用音乐播放器
 
-**Music Player** 在电脑上是顶栏里的一个小胶囊，在手机上是可以拖动的小组件。要显示或隐藏它，打开 **Settings → General → Extras**(设置 → 常规 → 附加功能)，切换 **Music Player**。它默认开启。开着但没装 Music DJ 时，播放器会显示 **Download Music DJ Agent to configure**，并提供一个 **Agent Organizer** 按钮。
+**Music Player** 在电脑上是顶栏里的一个小胶囊，在手机上是可以拖动的小组件。要显示或隐藏它，打开 **Settings → General → Extras**(设置 → 常规 → 附加功能)，切换 **Music Player**。它默认开启。开着但没装 Music DJ 时，播放器会显示 **Download Music DJ Agent to configure**，并提供一个 **Browse agents**(浏览智能体) 按钮。
 
 在全新的配置里，来源一开始是 **YouTube**。可以用播放器上的圆形来源切换按钮（提示文字为“Switch to ... player”）、编辑器里的 **Music Player** 按钮，或某个聊天的 **Music DJ** 设置来更换。
 
@@ -162,7 +162,7 @@ Game Mode 有自己来自 Game Assets 的背景音乐。想改用 Music DJ，就
 
 ## 生成音乐和音效
 
-Marinara 也能创作新的纯音乐和音效，不需要 Music DJ。Game Mode 和 Gacha Forge 两种都能生成，Roleplay 的 **音效提示** 则生成音效。这需要 ElevenLabs、SunoAPI 或自建兼容服务器的 **音乐与音效** 账号。要添加账号，打开 **资料库 → 连接 → 新建连接**，点击 **音乐**。见[添加音乐与音效账号](../connections/connecting-to-a-provider.md#adding-a-music--sound-effects-account)和[生成的音效与音乐](../game/game-assets.md#generated-sound-effects-and-music)。
+Marinara 也能创作新的纯音乐和音效，不需要 Music DJ。Game Mode 和 Gacha Forge 两种都能生成，Roleplay 的 **音效提示** 则生成音效。这需要 ElevenLabs、SunoAPI 或自建兼容服务器的 **音乐与音效** 连接。要添加连接，打开 **资料库 → 连接 → 新建连接**，点击 **音乐**。见[添加音乐与音效连接](../connections/connecting-to-a-provider.md#adding-a-music--sound-effects-connection)和[生成的音效与音乐](../game/game-assets.md#generated-sound-effects-and-music)。
 
 ## 故障排查
 

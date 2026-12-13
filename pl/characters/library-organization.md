@@ -8,13 +8,15 @@ Otwórz **Biblioteka → Postacie**. Strona pokazuje postacie jako karty z portr
 
 - **Przeglądaj online** otwiera [Przeglądarkę kart](bot-browser.md), w której znajdziesz postacie z publicznych witryn.
 - **Importuj** wczytuje plik postaci. Zobacz [Importowanie i eksportowanie kart postaci](import-export.md).
-- **Nowa postać** otwiera okno **Utwórz postać**, w którym utworzysz pustą postać lub skorzystasz z szablonu. Karta **Nowa postać** w siatce robi to samo.
+- **Nowa postać** otwiera nową, niezapisaną postać jako stronę; zostaje zapisana po kliknięciu **Zapisz** (zobacz [Tworzenie postaci](creating-and-editing-characters.md#create-a-character)). Karta **Nowa postać** w siatce robi to samo, z pustą postacią albo z szablonem.
 - **Search characters or tag:name** filtruje karty (zobacz [Wyszukiwanie](#search)).
 - Przycisk **Tagi** obok pola wyszukiwania ogranicza widok do kart z wybranymi tagami (zobacz [Tagi](#tags)).
 - **Ulubione** i **Ostatnio edytowane** ograniczają widoczne karty. Na telefonie tworzą jedną listę **Filtr**.
 - Menu sortowania zawiera **Od A do Z**, **Od Z do A**, **Najnowsze**, **Najstarsze** i **Moja kolejność**.
 - Trzy przyciski rozmiaru ustawiają małe, średnie lub duże karty.
-- **Nowy folder** (ikona folderu) i **Zaznacz** (ikona zaznaczenia) znajdują się obok tytułu strony.
+- **Nowy folder** (ikona folderu) i **Zaznacz** (ikona zaznaczenia) znajdują się obok tytułu strony. Usunięte postacie czekają w sekcji [Ostatnio usunięte](../chats/managing-chats.md#recently-deleted) przez 30 dni.
+
+Na każdej stronie z listą w bibliotece **Nowy** otwiera nowy, niezapisany element jako stronę. Nic nie jest zapisywane, dopóki nie klikniesz **Zapisz**.
 
 W szerokim oknie strona Postacie, podobnie jak Strona główna i pozostałe listy biblioteki (Persony, Lorebooki, Presety, Połączenia, Agenci, Zasoby i inne), mieści się w wyśrodkowanej kolumnie o szerokości zbliżonej do Strony głównej. Postać, lorebook lub preset otwarty do edycji nadal zajmuje całą szerokość.
 
@@ -40,7 +42,7 @@ Najedź kursorem na kartę i kliknij **⋯** w jej lewym górnym rogu albo klikn
 - **Dodaj do ulubionych** (lub **Usuń z ulubionych**) oznacza postać bez jej otwierania.
 - **Eksportuj** pobiera postać w natywnym formacie aplikacji Marinara.
 - **Zaznacz** rozpoczyna zaznaczanie od tej karty.
-- **Usuń** usuwa postać po potwierdzeniu.
+- **Usuń** po potwierdzeniu przenosi postać do **Ostatnio usunięte**. Przez kilka sekund pojawia się komunikat **Przeniesiono … do Ostatnio usunięte** z przyciskiem **Cofnij**. Potem przez 30 dni możesz przywrócić ją z sekcji [Ostatnio usunięte](../chats/managing-chats.md#recently-deleted), razem z czatami, powiązaniami lorebooków, sprite'ami i galerią.
 
 ### Własna kolejność
 
@@ -62,7 +64,7 @@ Otwarty pusty folder informuje, że jest pusty i jak go wypełnić. Kliknij nazw
 
 **Tagi** na pasku pokazuje wszystkie tagi w bibliotece: wybranie tagu dodaje go do każdej zaznaczonej postaci albo usuwa, jeśli wszystkie już go mają. **Nowy tag…** u góry dodaje wpisany tag do wszystkich tych postaci. Nazwa różniąca się od istniejącego tagu tylko wielkością liter korzysta z istniejącego tagu.
 
-**Eksportuj** pobiera jeden plik zip o nazwie `marinara-characters.zip`. **Usuń** najpierw prosi o potwierdzenie. Kliknij **X** na pasku albo naciśnij <kbd>Esc</kbd>, żeby zakończyć zaznaczanie.
+**Eksportuj** pobiera jeden plik zip o nazwie `marinara-characters.zip`. **Usuń** najpierw prosi o potwierdzenie, a potem przenosi postacie do **Ostatnio usunięte**; jedno kliknięcie **Cofnij** przywraca je wszystkie. Kliknij **X** na pasku albo naciśnij <kbd>Esc</kbd>, żeby zakończyć zaznaczanie.
 
 Sortowanie **Najpierw ulubione** i usuwanie tagu ze wszystkich postaci są dostępne w panelu postaci klasycznego układu, opisanym poniżej. Przełącz się na niego opcją **Nowy układ (podgląd przebudowy interfejsu)** w **Ustawienia → Wygląd → Motyw** i wróć w ten sam sposób.
 

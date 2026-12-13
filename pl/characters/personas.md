@@ -5,15 +5,13 @@ Persona to karta postaci, która reprezentuje cię w czacie: twoje imię, twój 
 ## Tworzenie persony
 
 1. Otwórz **Biblioteka**, a potem **Persony**.
-2. Kliknij **Nowa persona** u góry. Otwiera się okno **Utwórz personę**. (Kafelek **Nowa persona** w siatce oferuje też szablon.)
-3. Opcjonalnie kliknij okrągły obraz, żeby wybrać awatar, tak jak przy tworzeniu postaci.
-4. Wpisz nazwę w polu **Nazwa \***. To jedyne wymagane pole.
-5. Kliknij **Utwórz personę**.
+2. Kliknij **Nowa persona** u góry. Nowa, niezapisana persona otwiera się jako strona. (Kafelek **Nowa persona** w siatce oferuje też szablon.)
+3. Opcjonalnie kliknij **Wybierz awatar**, żeby dodać obraz, tak jak przy tworzeniu postaci.
+4. Wpisz nazwę w polu **Nazwa**. To jedyne wymagane pole.
+5. Napisz **Opis**: swoje imię, wygląd i sposób zachowania.
+6. Kliknij **Zapisz** u góry. Wcześniej nic nie jest zapisywane.
 
-Persona powstaje z pustym opisem i otwiera się w edytorze **Persona Editor** (edytor persony).
-
-5. W sekcji **Karta** napisz **Opis**: swoje imię, wygląd i sposób zachowania.
-6. Kliknij **Zapisz** u góry.
+Persona zostaje zapisana i otwiera się w edytorze persony, gdzie możesz uzupełnić resztę. W klasycznym układzie **Nowa persona** otwiera zamiast tego okno **Utwórz personę**.
 
 Potem wybierz ją w czacie, w którym chcesz jej używać. Zobacz [Wybór persony w czacie](choosing-your-persona.md).
 
@@ -59,7 +57,7 @@ Po lewej są awatar (**Dodaj obraz** i **Prześlij**; przy skonfigurowanym poł�
 
 Nic nie zapisuje się samo. Jeśli opuszczasz edytor z niezapisanymi zmianami, Marinara najpierw pyta: **Zapisz**, **Nie zapisuj** albo **Edytuj dalej**.
 
-**W tej personie** pokazuje części persony: **Karta** (z polem **Opis**), **Lorebook** i **Szczegóły**. Kliknij część, żeby do niej przejść. Pozostałe części mają **+**: **Obrazy**, **Kolory**, **Profil Conversation**, **Statystyki Roleplay** i **Game Mode**. Kliknij część, żeby dodać ją do strony.
+**W tej personie** pokazuje części persony: **Karta** (z polem **Opis**), **Lorebook persony** i **Szczegóły**. Kliknij część, żeby do niej przejść. Pozostałe części mają **+**: **Obrazy**, **Kolory**, **Profil Conversation**, **Statystyki Roleplay** i **Game Mode**. Kliknij część, żeby dodać ją do strony.
 
 W bardzo szerokim oknie edytor persony ma obok pól taki sam panel **Inspektor** jak edytor postaci (zobacz [Inspektor w bardzo szerokim oknie](creating-and-editing-characters.md#the-inspector-on-a-very-wide-window)). Jego **Podgląd** pokazuje pola **Opis**, **Osobowość**, **Wygląd** i **Historia postaci** persony, z `{{user}}` jako jej nazwą, oraz **Czaty z tą personą**.
 
@@ -108,7 +106,7 @@ Te funkcje działają tak samo jak u postaci, tylko ich przedmiotem jest persona
 
 - Przycisk z różdżką nad każdym polem pisze je za ciebie. Zobacz [Generowanie pola karty różdżką](creating-and-editing-characters.md#write-a-card-field-with-the-wand).
 - **Garderoba** w sekcji **Wygląd** zawiera stroje i przemiany, które można wybrać w czacie w **Ustawienia czatu → Garderoba**. Zobacz [Ubieranie postaci za pomocą garderoby](creating-and-editing-characters.md#dress-a-character-with-the-wardrobe).
-- **Dodaj alternatywne pole** pod każdym polem daje wybranym czatom inną wersję tego pola. Lista **Active in** (aktywne w) pokazuje tylko czaty, które używają tej persony, a przypisania są wstrzymywane, gdy czat wybierze inną personę. Każdy wariant można nazwać, a między wariantami przełączać się w **Ustawienia czatu → Warianty pól karty**. Zobacz [Alternatywne pola w wybranych czatach](creating-and-editing-characters.md#use-an-alternative-field-in-selected-chats).
+- **Dodaj alternatywne pole** pod każdym polem daje wybranym czatom inną wersję tego pola. Lista **Active in** (aktywne w) pokazuje tylko czaty, które używają tej persony, a przypisania są wstrzymywane, gdy czat wybierze inną personę. Każdy wariant można nazwać, a między wariantami przełączać się w **Ustawienia czatu → Warianty pól karty**. Zobacz [Alternatywne pola w wybranych czatach](creating-and-editing-characters.md#use-an-alternate-field-in-selected-chats).
 - **Historia wersji** jest w sekcji **Szczegóły**. Przed pierwszą edycją wyświetla `Previous persona states will appear here after the next edit.` **Reset** usuwa wszystkie migawki i ustawia wersję na 1.0. Zobacz [Historia wersji](creating-and-editing-characters.md#version-history).
 
 ### Statystyki Roleplay i Game Mode
@@ -137,7 +135,7 @@ Eksport zbiorczy pobiera jeden plik zip z osobnym plikiem dla każdej persony.
 
 Aby utworzyć kopię, kliknij **Duplikuj** w wierszu albo **Duplikuj personę** w menu **⋯** edytora. Kopia nosi nazwę "{oryginalna nazwa} (Copy)" i zachowuje wszystkie pola karty, kolory, statystyki i pola zakładki Convo. Żaden czat nie zmienia swojej persony.
 
-Aby usunąć personę, kliknij **Delete** w wierszu albo **Delete persona** w menu **…** edytora, a potem potwierdź. Tego nie da się cofnąć. Aby usunąć wiele person, kliknij **Select**, zaznacz persony i użyj **Delete** na pasku zaznaczenia. Jeśli usunięcie się nie powiedzie, te persony pozostają zaznaczone, więc da się spróbować ponownie.
+Aby usunąć personę, kliknij **Usuń** w wierszu albo w menu **⋯** edytora, a potem potwierdź. Persona trafia do **Ostatnio usunięte**, a komunikat potwierdzenia ma przycisk **Cofnij**. Przez 30 dni możesz przywrócić ją z sekcji [Ostatnio usunięte](../chats/managing-chats.md#recently-deleted). Przycisk **Ostatnio usunięte** obok tytułu Persony otwiera tę sekcję z widokiem person. Aby usunąć wiele person, kliknij **Zaznacz**, zaznacz persony i użyj **Usuń** na pasku zaznaczenia. Jeśli usunięcie się nie powiedzie, te persony pozostają zaznaczone, więc da się spróbować ponownie.
 
 ## Przenoszenie karty między Postaciami a Personami
 

@@ -23,7 +23,7 @@ Aktywność w zakładce Noodle jest domyślnie wyłączona. Nic się nie generuj
 
 Noodle to pakiet agenta do pobrania. Wystarczy zainstalować go raz.
 
-1. Otwórz **Biblioteka → Agenci** i przejdź do **Dostępne**.
+1. Otwórz **Biblioteka → Agenci** i przejdź do zakładki **Wszystkie**.
 2. Znajdź **Noodle** i kliknij **Get** (pobranie).
 3. Gdy pojawi się prośba, uruchom aplikację Marinara Engine ponownie, żeby wczytał się kod serwerowy pakietu. Aby to zrobić, zamknij aplikację i uruchom ją tak jak zwykle. Zobacz [Instalacja aplikacji Marinara Engine](../INSTALLATION.md).
 4. Otwórz ekran **Strona główna** i kliknij **Noodle** obok **Professor**. Otworzy się w osobnej zakładce.

@@ -6,15 +6,15 @@ La génération d'images alimente les illustrations de scène, les selfies, les 
 
 Une clé API est un code secret qu'un service te donne pour que Marinara puisse utiliser ton compte. Marinara remplit pour toi l'adresse web de chaque service : tu en saisis donc rarement une.
 
-1. Ouvre **Bibliothèque → Connexions** et clique sur **Nouvelle connexion** (sur téléphone, **Nouveau**). La liste des services s'ouvre.
+1. Ouvre **Bibliothèque → Connexions** et clique sur **Nouvelle connexion**. La liste des services s'ouvre.
 2. Ouvre l'onglet **Image** et trouve le service. **Rechercher des services** t'aide à en trouver un.
 3. Colle ta clé dans le champ **API key** (clé API). Les services gratuits et locaux n'en ont pas besoin. Pour un serveur que tu fais tourner toi-même, remplis le champ d'adresse.
-4. Clique sur **Connect** (connecter). Marinara teste le compte.
+4. Clique sur **Connect** (connecter). Marinara teste la connexion.
 5. Sous **Trouvé dans … – utiliser pour :**, coche **Images**. Si le service n'a pas de liste de modèles, saisis l'identifiant du modèle sur la ligne. Clique sur **Terminé**.
 6. Ouvre le modèle d'images et clique sur **Image de test**. Marinara génère une image de test de 1024 par 1024, qui consomme des crédits comme toute autre image.
 7. Cocher **Images** à l'étape 5 définit aussi la tâche **Images**. Pour la changer plus tard, clique sur **Tâches ›** sous **Modèle principal** sur la page **Connexions**, puis sur **Images**.
 
-Pour ajouter un autre modèle d'images à un compte, clique sur **⋯** sur la ligne du compte et choisis **Ajouter un modèle**. La fenêtre complète est décrite dans [Se connecter à un fournisseur d'IA](../connections/connecting-to-a-provider.md).
+Pour ajouter un autre modèle d'images à une connexion, clique sur **⋯** sur la ligne de la connexion et choisis **Ajouter un modèle**. La fenêtre complète est décrite dans [Se connecter à un fournisseur d'IA](../connections/connecting-to-a-provider.md).
 
 Si ça n'a pas marché : **Test image** échoue quand la clé ou l'adresse est fausse. Vérifie d'abord les deux. **Test provider** (tester le fournisseur) vérifie seulement que Marinara peut joindre le service. **Test image** génère une vraie image et peut consommer du crédit.
 
@@ -22,7 +22,7 @@ Si ça n'a pas marché : **Test image** échoue quand la clé ou l'adresse est f
 
 Une fois qu'un modèle d'images est défini pour la tâche **Images**, demande une image dans un chat.
 
-1. Installe l'agent Illustrator : ouvre **Bibliothèque → Agents**, trouve **Illustrator** sous **disponibles** et clique sur **Obtenir**. Voir [Agent Illustrator](illustrator-agent.md).
+1. Installe l'agent Illustrator : ouvre **Bibliothèque → Agents**, trouve **Illustrator** dans l'onglet **Tous** et clique sur **Obtenir**. Voir [Agent Illustrator](illustrator-agent.md).
 2. Ouvre un chat Roleplay, ouvre **Réglages du chat**, déplie **Galerie** et clique sur **Illustrer**. Tu n'as pas besoin d'ajouter Illustrator au chat pour cela.
 3. Attends la fin de **Generating...**. L'image apparaît dans la galerie.
 
@@ -69,7 +69,7 @@ Remarques sur les services simples :
 - **Google Gemini** : le même compte Google que pour le chat Gemini. Ses modèles d'images, comme `gemini-3.1-flash-image`, dessinent les images.
 - **Stability AI** : modèles Stable Diffusion et Stable Image.
 - **Together AI** : FLUX et d'autres modèles d'image ouverts.
-- **OpenRouter Images** : atteint les modèles d'image via l'interface de chat d'OpenRouter ; les modèles varient donc d'un compte à l'autre.
+- **OpenRouter Images** : atteint les modèles d'image via l'interface de chat d'OpenRouter ; les modèles varient donc d'une connexion à l'autre.
 - **xAI / Grok Imagine** : utilise Grok Imagine.
 - **NanoGPT** : un agrégateur ; utilise donc sa liste de modèles. Marinara utilise les tailles listées par NanoGPT pour le modèle, comme `1.5k` avec un ratio plutôt que `1344x768`, et seulement le nombre de références accepté. S’il refuse un prompt négatif, l’image est créée sans lui et un avertissement est journalisé.
 - **LinkAPI** : une passerelle avec sa propre clé, à configurer depuis l'onglet **Image** comme les autres. Utilise un ID de modèle de la liste de LinkAPI.
@@ -78,13 +78,13 @@ Remarques sur les services simples :
 - **SD Web UI** et **Draw Things** : démarre le logiciel avec son interface applicative activée. Marinara traite Draw Things comme un serveur AUTOMATIC1111 (l'application tourne sur macOS ou iOS).
 - **Block Entropy** : Marinara n'a pas de gestionnaire dédié et envoie donc des requêtes compatibles OpenAI. La compatibilité n'est pas confirmée. Teste-le avec **Test image** avant de compter dessus.
 
-Pour les comptes **OpenAI (DALL-E)**, **xAI / Grok Imagine**, **Together AI** et **Compatible OpenAI**, saisis l'adresse indiquée par la documentation du service. Marinara ajoute `/images/generations` à la fin, ou `/images/edits` quand il envoie des images de référence, et conserve une chaîne de requête comme `?api-version=…`. Une adresse sans chemin, comme `https://example.com`, reçoit `/v1/images/generations`. Une adresse qui se termine déjà par `/images/generations` ou `/images/edits` est utilisée telle quelle, en remplaçant la dernière partie par l'autre selon les besoins. Deux exceptions : une adresse NanoGPT comme `https://nano-gpt.com/api/v1` mène à `/v1/images/generations` de NanoGPT, et un modèle d'image Gemini sur un compte **Compatible OpenAI** utilise plutôt `/chat/completions` sur cette adresse.
+Pour les connexions **OpenAI (DALL-E)**, **xAI / Grok Imagine**, **Together AI** et **Compatible OpenAI**, saisis l'adresse indiquée par la documentation du service. Marinara ajoute `/images/generations` à la fin, ou `/images/edits` quand il envoie des images de référence, et conserve une chaîne de requête comme `?api-version=…`. Une adresse sans chemin, comme `https://example.com`, reçoit `/v1/images/generations`. Une adresse qui se termine déjà par `/images/generations` ou `/images/edits` est utilisée telle quelle, en remplaçant la dernière partie par l'autre selon les besoins. Deux exceptions : une adresse NanoGPT comme `https://nano-gpt.com/api/v1` mène à `/v1/images/generations` de NanoGPT, et un modèle d'image Gemini sur une connexion **Compatible OpenAI** utilise plutôt `/chat/completions` sur cette adresse.
 
 ## Services à configuration particulière
 
 ### GPT Image 2.6
 
-GPT Image 2.6 fonctionne avec un compte **OpenAI (DALL-E)**. **GPT Image 2.6 Flare** est le modèle le plus rapide. **GPT Image 2.6 Sunburst** offre une meilleure qualité et reste plus stable d'une édition à l'autre. Les deux acceptent les mêmes tailles et les mêmes arrière-plans transparents que GPT Image 2.5, et **Image quality** (qualité d'image) monte jusqu'à **Max**.
+GPT Image 2.6 fonctionne avec une connexion **OpenAI (DALL-E)**. **GPT Image 2.6 Flare** est le modèle le plus rapide. **GPT Image 2.6 Sunburst** offre une meilleure qualité et reste plus stable d'une édition à l'autre. Les deux acceptent les mêmes tailles et les mêmes arrière-plans transparents que GPT Image 2.5, et **Image quality** (qualité d'image) monte jusqu'à **Max**.
 
 Le modèle planifie chaque image avant de la dessiner. Pour qu'il planifie moins, ajoute `{"complexity": "low"}` ou `{"complexity": "medium"}` dans les **Custom Parameters** (paramètres personnalisés) du modèle d'images. La valeur par défaut est `high`. Une complexité plus élevée peut prendre plus de temps et, lors d'une édition, changer davantage que ce que tu as demandé.
 
@@ -92,7 +92,7 @@ GPT Image 2.6 peut aussi générer un court GIF en boucle. Marinara n'en demande
 
 | Limite | Valeur |
 | --- | --- |
-| Compte | **OpenAI (DALL-E)** avec une clé API |
+| Connexion | **OpenAI (DALL-E)** avec une clé API |
 | Modèles | GPT Image 2.6 Flare ou Sunburst |
 | Images du GIF | De 2 à 12, 9 par défaut |
 | Durée d'une image | De 20 à 2 000 ms, 200 ms par défaut |
@@ -100,7 +100,7 @@ GPT Image 2.6 peut aussi générer un court GIF en boucle. Marinara n'en demande
 | Images envoyées | Aucune. Un GIF est dessiné à partir du seul prompt |
 | Arrière-plan transparent | Non |
 
-OpenAI autorise davantage d'images, mais ne publie pas le nombre de pixels qu'un GIF peut contenir : Marinara s'en tient donc à 12 petites images. **OpenAI (ChatGPT)**, **OpenRouter Images**, **NanoGPT**, ToAPIs et les autres services ne peuvent pas générer de GIF. Marinara refuse ces requêtes avant d'envoyer quoi que ce soit : tu ne paies donc rien. Un compte **OpenAI-compatible** (compatible OpenAI) est essayé comme un compte OpenAI.
+OpenAI autorise davantage d'images, mais ne publie pas le nombre de pixels qu'un GIF peut contenir : Marinara s'en tient donc à 12 petites images. **OpenAI (ChatGPT)**, **OpenRouter Images**, **NanoGPT**, ToAPIs et les autres services ne peuvent pas générer de GIF. Marinara refuse ces requêtes avant d'envoyer quoi que ce soit : tu ne paies donc rien. Une connexion **OpenAI-compatible** (compatible OpenAI) est essayée comme une connexion OpenAI.
 
 Un GIF qui échoue n'est jamais remplacé par une image fixe. Si le service répond avec une image fixe, la requête échoue. Le modèle **If it fails** (en cas d'échec) de la tâche **Images** n'est essayé que s'il peut générer des GIF.
 
@@ -110,7 +110,7 @@ Un GIF qui échoue n'est jamais remplacé par une image fixe. Si le service rép
 
 Ce service utilise ton forfait ChatGPT au lieu d'une clé API : les images ne demandent donc aucun crédit de l'API OpenAI.
 
-1. Sur l'ordinateur qui fait tourner Marinara, installe le CLI Codex et lance `codex login` une fois. C'est la même identification que celle du compte de chat ChatGPT. Voir [Connexions par abonnement Claude, ChatGPT et Grok](../connections/subscription-clis.md#openai-chatgpt).
+1. Sur l'ordinateur qui fait tourner Marinara, installe le CLI Codex et lance `codex login` une fois. C'est la même identification que celle de la connexion de chat ChatGPT. Voir [Connexions par abonnement Claude, ChatGPT et Grok](../connections/subscription-clis.md#openai-chatgpt).
 2. Dans **Nouvelle connexion**, ouvre l'onglet **Image** et choisis **OpenAI (ChatGPT)**. Il n'y a ni clé ni adresse à remplir. Sous **Trouvé dans … – à utiliser pour :**, la ligne **Images** est remplie avec le modèle `gpt-image-2`, celui que Codex utilise pour les images.
 
 **Test provider** vérifie seulement que Marinara peut lire ton identification Codex. **Test image** génère une vraie image, qui compte dans tes limites d'images ChatGPT. Ce service ne peut pas générer de GIF, même avec un identifiant de modèle GPT Image 2.6. Avec des images de référence, Marinara envoie une requête d'édition qui en contient jusqu'à 16. ChatGPT peut renvoyer une taille en pixels différente : Marinara indique donc aussi le rapport d'aspect voulu dans le prompt. Ce service passe par le point d'accès image de ChatGPT qu'utilise Codex, et non par l'API publique d'OpenAI : OpenAI peut donc le modifier sans prévenir.
@@ -145,7 +145,7 @@ Marinara envoie le prompt et les dimensions, puis télécharge la première imag
 
 Crée une clé dans la [console SpicyAPI](https://spicyapi.ai/console/keys) et choisis **SpicyAPI**. Marinara remplit le modèle `alibaba/z-image-spicy-pro/text-to-image`. Tu peux saisir un autre identifiant, comme `bytedance/seedream-5.0-pro/text-to-image`. **Test provider** lit la liste des modèles : cela ne coûte donc rien. **Test image** crée une vraie image et consomme ton solde.
 
-Choisis le service **SpicyAPI**. N'utilise ni **OpenAI (DALL-E)** ni un compte compatible OpenAI avec une adresse SpicyAPI. L'adresse de style OpenAI de SpicyAPI ne gère que le texte.
+Choisis le service **SpicyAPI**. N'utilise ni **OpenAI (DALL-E)** ni une connexion compatible OpenAI avec une adresse SpicyAPI. L'adresse de style OpenAI de SpicyAPI ne gère que le texte.
 
 Chaque modèle prend ses propres paramètres. Marinara demande à SpicyAPI lesquels le modèle accepte et n'envoie que ceux-là, sous la forme la plus proche qu'il propose (rapport d'aspect, largeur et hauteur, ou taille fixe). Si un modèle n'a pas de champ de prompt négatif, le prompt négatif est ajouté à la fin du prompt. Utilise **Custom Parameters** pour les autres options, comme `seed`, `resolution` ou `loras`.
 
@@ -260,13 +260,13 @@ Pour plafonner ce coût, règle **Images de référence par image** dans les ré
 
 Sur V5, les images de chat (Illustrator, selfies, Régénérer) indiquent à NovelAI le rôle de chaque référence. Un avatar, une Character Sheet ou une image de transformation montre qui est le personnage : **Préférer la même tenue** est donc désactivé pour cette image, et les vêtements du prompt l'emportent. L'image d'une tenue portée active ce réglage pour conserver la tenue. Une image marquée **Uniquement la tenue** dans la garde-robe est envoyée comme référence Outfit de NovelAI, qui reprend les vêtements et pas le visage. Cela fonctionne mieux quand le prompt nomme les vêtements, même en un ou deux mots : sans vêtements dans le prompt, NovelAI copie quand même la tenue des références. Les images de lieu et de lorebook sont envoyées comme avant.
 
-**Références de personnage sans leur style artistique** envoie ces images comme références Character de NovelAI au lieu de Character & Style : les images transmettent donc l'identité du personnage et ce qu'il porte, tandis que les tags de style de ton prompt définissent le rendu. Ce réglage est désactivé par défaut et ne s'applique qu'à V5.
+**Références de personnage sans leur style artistique** envoie ces images comme références Character de NovelAI au lieu de Character & Style : les images transmettent donc l'identité du personnage et ce qu'il porte, tandis que les tags de style de ton prompt définissent le rendu. Cela couvre aussi les avatars envoyés quand tu génères une tenue dans la garde-robe d'un personnage, et les personnages dessinés par des packages d'agents comme Otome Hearth. Ce réglage est désactivé par défaut et ne s'applique qu'à V5.
 
 ## Mettre les requêtes de génération de médias en file d'attente
 
 L'interrupteur **Queue media generation requests** (mettre les requêtes de génération de médias en file d'attente) se trouve dans **Paramètres → Médias → Valeurs de génération par défaut**. Il est activé par défaut.
 
-Quand il est activé, Marinara envoie les tâches d'image à chaque compte d'images une par une, et les tâches de vidéo à chaque compte de vidéos une par une, dans des files séparées. Une image et une vidéo pour le même compte peuvent s'exécuter en même temps. Cela vaut pour toutes les fonctionnalités qui les demandent : l'Illustrator, les trackers, les commandes, la galerie, les ressources de Game Mode et les agents téléchargés comme Slurp. Deux modèles qui ont la même adresse et la même clé API partagent une file. Des comptes différents s'exécutent toujours en même temps. NovelAI bénéficie aussi d'une courte pause entre deux tâches, et quand il répond qu'il est occupé, Marinara attend et réessaie deux fois.
+Quand il est activé, Marinara envoie les tâches d'image à chaque connexion d'images une par une, et les tâches de vidéo à chaque connexion de vidéos une par une, dans des files séparées. Une image et une vidéo pour la même connexion peuvent s'exécuter en même temps. Cela vaut pour toutes les fonctionnalités qui les demandent : l'Illustrator, les trackers, les commandes, la galerie, les ressources de Game Mode et les agents téléchargés comme Slurp. Deux modèles qui ont la même adresse et la même clé API partagent une file. Des connexions différentes s'exécutent toujours en même temps. NovelAI bénéficie aussi d'une courte pause entre deux tâches, et quand il répond qu'il est occupé, Marinara attend et réessaie deux fois.
 
 Garde-le activé pour les services qui refusent deux requêtes simultanées. Désactive-le seulement si ton service gère beaucoup de requêtes à la fois et que tu veux aller plus vite.
 

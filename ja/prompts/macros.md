@@ -138,7 +138,7 @@ Conversation Modeは、いくつかのブロックを自動でプロンプトに
 | `{{gameStoryboardKeyframeCount}}` | Game Modeの現在の**ターンごとのキーフレーム数**の目標値。1から6までで、デフォルトは`3`です。 |
 | `{{agent::TYPE}}` | 指定した種類のエージェントの保存済み出力。 |
 
-`{{reasoning}}`は、プリセット、アカウント、チャットの設定を重ねたあとに、モデルに送られるレベルを表します。**Maximum**は、そのモデルが受け付ける最も高いレベルとして表示されるため、`max`、`xhigh`、`high`のいずれかになりえます。`off`は偽として扱われるので、`{{#if reasoning}}`はモデルが考えている間だけブロックを残します。プリセットやチャットに`reasoning`という名前の独自の変数がすでにある場合は、その変数が名前を優先します。
+`{{reasoning}}`は、プリセット、接続、チャットの設定を重ねたあとに、モデルに送られるレベルを表します。**Maximum**は、そのモデルが受け付ける最も高いレベルとして表示されるため、`max`、`xhigh`、`high`のいずれかになりえます。`off`は偽として扱われるので、`{{#if reasoning}}`はモデルが考えている間だけブロックを残します。プリセットやチャットに`reasoning`という名前の独自の変数がすでにある場合は、その変数が名前を優先します。
 
 `{{lastGenerationType}}`の値は単純なラベルです。アプリで実際に見られる値には`normal`、`continue`、`regenerate`、`impersonate`、`guided`、`autonomous`、`turn_game`、`preview`、`game_setup`、`lorebook_scan`、`retry_agents`などがあります。今後増える可能性があるので、固定の一覧ではなく例として考えてください。
 

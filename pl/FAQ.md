@@ -46,7 +46,7 @@ Nie. Harmonogram należy do postaci, więc używa go każdy czat w trybie Conver
 
 ## Czy do korzystania z aplikacji Marinara Engine potrzebny jest klucz API?
 
-Tak, w przypadku usług AI online. **Klucz API** to tajny kod od usługi AI, dzięki któremu Marinara może korzystać z twojego konta w tej usłudze. Przed rozpoczęciem czatu potrzebujesz co najmniej jednego konta. Otwórz **Biblioteka → Połączenia**, kliknij **Nowe połączenie** (na telefonie **Nowe**), wybierz usługę, wklej klucz i kliknij **Połącz**. Zobacz [Łączenie z dostawcą AI](connections/connecting-to-a-provider.md).
+Tak, w przypadku usług AI online. **Klucz API** to tajny kod od usługi AI, dzięki któremu Marinara może korzystać z twojego konta w tej usłudze. Przed rozpoczęciem czatu potrzebujesz co najmniej jednego połączenia. Otwórz **Biblioteka → Połączenia**, kliknij **Nowe połączenie**, wybierz usługę, wklej klucz i kliknij **Połącz**. Zobacz [Łączenie z dostawcą AI](connections/connecting-to-a-provider.md).
 
 Niektóre opcje nie wymagają klucza. **AI Horde** działa bez konta: Marinara wpisuje anonimowy klucz tej usługi. Opcje subskrypcyjne (Claude, ChatGPT i Grok) logują się przez narzędzie wiersza poleceń. **Sidecar**, model wbudowany, działa na komputerze, na którym działa Marinara, ale służy do zadań pomocniczych, a nie do prowadzenia czatów. Zobacz [Konfiguracja Sidecar](connections/local-model.md).
 
@@ -66,7 +66,7 @@ Marinara jest darmowa. Usługa AI zwykle nie: płacisz tyle, ile nalicza, a wiel
 
 ## Czy klucze API są bezpieczne?
 
-Tak. Każdy klucz API jest szyfrowany algorytmem AES-256, zanim zostanie zapisany. Eksport kont i profilu pomija tajne wartości, więc po użyciu funkcji **Importuj profil** (import profilu) wpisz klucze ponownie, także przy imporcie pliku ZIP z pełną kopią zapasową. Plik ZIP z pełną kopią zapasową zawiera zaszyfrowane rekordy i plik klucza, który je odblokowuje, więc trzymaj go prywatnie. Zobacz [Kopia zapasowa i przywracanie danych aplikacji Marinara](data/backup-and-restore.md).
+Tak. Każdy klucz API jest szyfrowany algorytmem AES-256, zanim zostanie zapisany. Eksport połączeń i profilu pomija tajne wartości, więc po użyciu funkcji **Importuj profil** (import profilu) wpisz klucze ponownie, także przy imporcie pliku ZIP z pełną kopią zapasową. Plik ZIP z pełną kopią zapasową zawiera zaszyfrowane rekordy i plik klucza, który je odblokowuje, więc trzymaj go prywatnie. Zobacz [Kopia zapasowa i przywracanie danych aplikacji Marinara](data/backup-and-restore.md).
 
 ## Czym jest karta postaci?
 
@@ -92,7 +92,7 @@ Noodle to lokalna, fikcyjna sieć społecznościowa dla twoich postaci. Zainstal
 
 ## Dlaczego postać nie odpowiada?
 
-Zwykle czat nie ma konta ani modelu, klucz API jest błędny albo na koncie skończyły się środki. Zobacz [Postać nie odpowiada](TROUBLESHOOTING.md#my-character-does-not-reply).
+Zwykle czat nie ma połączenia ani modelu, klucz API jest błędny albo na połączeniu skończyły się środki. Zobacz [Postać nie odpowiada](TROUBLESHOOTING.md#my-character-does-not-reply).
 
 ## Dlaczego postać nie pamięta wcześniejszych wiadomości?
 
@@ -128,7 +128,7 @@ Tak, w trybie Conversation. Potrzebna jest skonfigurowana funkcja **Text to Spee
 
 ## Czy Marinara potrafi generować obrazy?
 
-Tak. Dodaj konto do generowania obrazów, na przykład **Pollinations** (bez klucza) albo płatną usługę. Zobacz [Łączenie z dostawcą AI](connections/connecting-to-a-provider.md).
+Tak. Dodaj połączenie do generowania obrazów, na przykład **Pollinations** (bez klucza) albo płatną usługę. Zobacz [Łączenie z dostawcą AI](connections/connecting-to-a-provider.md).
 
 ## Jak czytać dokumentację w aplikacji?
 

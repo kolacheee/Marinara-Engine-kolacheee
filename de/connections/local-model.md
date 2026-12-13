@@ -2,7 +2,7 @@
 
 **Sidecar** ist das eingebaute Modell: ein kleines KI-Modell, das Marinara herunterlädt und auf dem Rechner ausführt, auf dem Marinara läuft. Es braucht weder einen API-Key noch ein Online-Konto, und nichts verlässt diesen Rechner. Wenn du Marinara auf einem Handy öffnest, läuft Sidecar weiterhin auf dem Rechner, nicht auf dem Handy.
 
-Weil es klein ist, eignet es sich für Hilfsaufgaben im Hintergrund: Tracker-Agenten (Helfer, die Details der Geschichte festhalten), Szeneneffekte im Game Mode, Lorebook-Embeddings und Decision-Prüfungen. Für gutes Roleplay oder Bearbeitungen durch Professor Mari ist es zu schwach. Nimm dafür ein stärkeres Konto. Siehe [Verbindung zu einem KI-Anbieter herstellen](connecting-to-a-provider.md).
+Weil es klein ist, eignet es sich für Hilfsaufgaben im Hintergrund: Tracker-Agenten (Helfer, die Details der Geschichte festhalten), Szeneneffekte im Game Mode, Lorebook-Embeddings und Decision-Prüfungen. Für gutes Roleplay oder Bearbeitungen durch Professor Mari ist es zu schwach. Nimm dafür eine stärkere Verbindung. Siehe [Verbindung zu einem KI-Anbieter herstellen](connecting-to-a-provider.md).
 
 Fehlt **Sidecar** unter **Auf diesem Gerät**, hast du eine „Lite“-Installation, eine abgespeckte Version ohne die lokale Runtime.
 

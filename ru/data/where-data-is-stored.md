@@ -36,7 +36,7 @@ Marinara работает на вашем компьютере и сохраня
 | `custom-stickers` | Собственные изображения стикеров |
 | `notification-sounds` | Ваш собственный звук уведомления |
 | `long-term-memory` | Данные агента долговременной памяти |
-| `lorebooks/images`, `prompts/images`, `agents/images`, `connections/images` | Изображения, прикрепленные к лорбукам, пресетам, агентам и аккаунтам |
+| `lorebooks/images`, `prompts/images`, `agents/images`, `connections/images` | Изображения, прикрепленные к лорбукам, пресетам, агентам и подключениям |
 
 В папке данных также лежат `backups/` (ваши [автоматические резервные копии](backup-and-restore.md#automatic-backups)) и файл ключа шифрования. **Скачать резервную копию** включает каждую папку из таблицы, `storage` и файл ключа.
 

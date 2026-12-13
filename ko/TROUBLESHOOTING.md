@@ -15,8 +15,8 @@
 다음을 순서대로 확인하세요.
 
 1. 토스트(화면 아래쪽에 표시되는 짧은 메시지)가 있는지 보세요. 대개 문제를 알려 줍니다. [연결과 생성 오류](#connection-and-generation-errors)를 참고하세요.
-2. 채팅에 계정과 모델이 있는지 확인하세요. **Chat settings**(채팅 설정)를 열고 연결을 확인하세요. 연결이 없다면 **Connections**(연결)에서 계정을 추가하세요. [AI 제공자에 연결하기](connections/connecting-to-a-provider.md)를 참고하세요.
-3. API 키가 올바른지, 계정에 크레딧이 남아 있는지 확인하세요. 잘못된 키나 바닥난 잔액이 흔한 원인입니다.
+2. 채팅에 연결과 모델이 있는지 확인하세요. **Chat settings**(채팅 설정)를 열고 연결을 확인하세요. 연결이 없다면 **Connections**(연결)에서 연결을 추가하세요. [AI 제공자에 연결하기](connections/connecting-to-a-provider.md)를 참고하세요.
+3. API 키가 올바른지, 연결에 크레딧이 남아 있는지 확인하세요. 잘못된 키나 바닥난 잔액이 흔한 원인입니다.
 4. 모델 이름을 확인하고, Ollama나 LM Studio 같은 로컬 서버라면 서버가 실행 중인지 확인하세요.
 5. 메시지를 다시 보내거나 다른 모델을 고르세요.
 
@@ -85,14 +85,14 @@ CSRF_TRUSTED_ORIGINS=http://203.0.113.10:7831,https://chat.example.com
 
 | 메시지 또는 증상 | 해결 방법 |
 | --- | --- |
-| **No API connection configured for this chat** | 채팅에 계정이 없습니다. **Connections**에서 계정을 추가한 다음 채팅에 지정하세요. [AI 제공자에 연결하기](connections/connecting-to-a-provider.md)를 참고하세요. |
+| **No API connection configured for this chat** | 채팅에 연결이 없습니다. **Connections**에서 연결을 추가한 다음 채팅에 지정하세요. [AI 제공자에 연결하기](connections/connecting-to-a-provider.md)를 참고하세요. |
 | 모델이 파라미터를 받지 않는 경우 | **Chat settings → Advanced parameters**(채팅 설정 → 고급 매개변수)를 열고 토스트에 나온 파라미터 옆의 스위치를 끄세요. |
 | 모델이 파라미터가 필요하다고 하는 경우 | 그 파라미터의 스위치를 켜세요. |
 | **This model's chat template needs user and assistant messages to take turns** | llama.cpp에서 실행하는 Mistral 기반 모델 같은 일부 로컬 모델은 메시지가 번갈아 와야 합니다. Marinara는 연달아 이어진 메시지를 합친 뒤 한 번 다시 시도합니다. 그래도 계속되면 **Chat settings → Advanced parameters**에서 **Post-Processing Messages**(메시지 후처리)를 **Single User Message**(단일 사용자 메시지)로 설정하거나, 덜 엄격한 채팅 템플릿으로 모델을 실행하세요. |
-| **The AI returned an empty response. Try sending your message again.** | 다시 보내세요. 같은 문제가 반복되면 다른 모델이나 계정을 써 보세요. |
+| **The AI returned an empty response. Try sending your message again.** | 다시 보내세요. 같은 문제가 반복되면 다른 모델이나 연결을 써 보세요. |
 | **The model declined this request** | 모델이 이 답변 작성을 거부했습니다. Game Mode에서는 [모델이 턴을 거부할 때](game/getting-started.md#the-model-declines-a-turn)를 참고하세요. 다른 모드에서는 다시 시도한 뒤 다른 모델, 프리셋이나 캐릭터 카드를 사용하세요. |
 | **A generation is already in progress for this chat** | 답변이 아직 스트리밍 중입니다. 기다리거나 **Stop**(중지)을 클릭한 다음 다시 시도하세요. |
-| **No connections are marked for the random pool** | 무작위 라우팅이 켜져 있지만 풀에 계정이 없습니다. 계정을 하나 추가하거나 무작위 라우팅을 끄세요. |
+| **No connections are marked for the random pool** | 무작위 라우팅이 켜져 있지만 풀에 연결이 없습니다. 연결을 하나 추가하거나 무작위 라우팅을 끄세요. |
 | 모든 메시지가 네트워크 오류로 실패하고, 컴퓨터가 프록시를 거쳐야만 인터넷에 접속할 수 있는 경우 | Marinara에 프록시를 알려 주세요. [아웃바운드 HTTP 프록시](CONFIGURATION.md#outbound-http-proxy)를 참고하세요. |
 
 ## 업데이트 후
@@ -265,7 +265,7 @@ pnpm --config.trustPolicy=off --config.confirmModulesPurge=false install --froze
 1. **Chat settings → Memory Recall**(채팅 설정 → 기억 회상)을 열고 **Memory**(기억)가 **Simple**(단순)로 설정되어 있는지 확인하세요.
 2. **Access memories for this chat**(이 채팅의 기억에 접근)을 여세요. **Memories for This Chat**(이 채팅의 기억)에서 각 조각의 상태를 확인하세요.
 3. **Waiting for vector**는 기억을 아직 처리하는 중이라는 뜻입니다. 기다렸다가 다시 채팅하세요.
-4. **Embedding unavailable**은 동작하는 임베딩 소스가 없다는 뜻입니다. 임베딩 계정을 설정하거나 내장 임베딩 모델이 로드되게 두세요. 모든 채팅에 소스 하나를 쓰려면 **Connections**의 **Jobs**(작업) 페이지에서 **Embeddings**(임베딩) 작업에 사용할 소스를 고르세요(**Main model**(메인 모델) 아래의 **Jobs ›**(작업 ›)).
+4. **Embedding unavailable**은 동작하는 임베딩 소스가 없다는 뜻입니다. 임베딩 연결을 설정하거나 내장 임베딩 모델이 로드되게 두세요. 모든 채팅에 소스 하나를 쓰려면 **Connections**의 **Jobs**(작업) 페이지에서 **Embeddings**(임베딩) 작업에 사용할 소스를 고르세요(**Main model**(메인 모델) 아래의 **Jobs ›**(작업 ›)).
 
 기억은 새 메시지가 5개 이상 쌓여야 만들어집니다. 회상은 새 메시지와 많이 비슷한 기억만 보여 주므로, 기억이 있어도 아무것도 나오지 않을 수 있습니다.
 
@@ -279,16 +279,16 @@ pnpm --config.trustPolicy=off --config.confirmModulesPurge=false install --froze
 2. **Fix**를 클릭하세요. Helper model(보조 모델)로 고칠 수 있는 장면을 모두 고치며, 직접 편집한 요약은 절대 바꾸지 않습니다.
 3. **need your review**(검토 필요) 아래의 각 장면 번호를 선택하고, **Access memories for this chat**에서 텍스트와 캐릭터를 확인한 다음 **Save correction**(수정사항 저장)을 클릭하세요.
 
-**Fix**가 오류로 멈추면 Helper model의 계정을 확인한 다음 **Resume processing**(처리 재개)이나 **Fix**를 다시 클릭하세요. [기억 문제 해결하기](agents/memory.md#fixing-memory-problems)를 참고하세요.
+**Fix**가 오류로 멈추면 Helper model의 연결을 확인한 다음 **Resume processing**(처리 재개)이나 **Fix**를 다시 클릭하세요. [기억 문제 해결하기](agents/memory.md#fixing-memory-problems)를 참고하세요.
 
 ### 요약이 생성되지 않을 때
 
-요약을 만들려면 동작하는 텍스트 계정이 필요합니다.
+요약을 만들려면 동작하는 텍스트 연결이 필요합니다.
 
-- Roleplay: **Chat settings → Chat Summary**(채팅 설정 → 채팅 요약)를 열고 계정이 지정되어 있는지 확인하세요. 오래된 채팅을 따라잡으려면 **Summarize older messages**(이전 메시지 요약)를 쓰세요.
-- Conversation: **Automatic summarization**(자동 요약)을 열고 **Backfill**(백필)로 실패한 날짜를 다시 시도하세요.
+- Roleplay: **Chat settings → Summaries**(채팅 설정 → 요약)를 열고 연결이 지정되어 있는지 확인하세요. 오래된 채팅을 따라잡으려면 **Summarize older messages**(이전 메시지 요약)를 쓰세요.
+- Conversation: **Chat settings → Summaries**을 열고 **Backfill**(백필)로 실패한 날짜를 다시 시도하세요.
 - 채팅에서 에이전트 쓰기 승인을 요구한다면 AI 요약은 내 검토를 기다립니다.
-- 잘못된 API 키처럼 요약이 계속 실패하면 나중에 다시 시도합니다. 계정을 고친 다음 **Backfill**을 쓰세요.
+- 잘못된 API 키처럼 요약이 계속 실패하면 나중에 다시 시도합니다. 연결을 고친 다음 **Backfill**을 쓰세요.
 
 ## 다운로드 에이전트 문제
 
@@ -328,10 +328,10 @@ pnpm backgroundremover:install
 스토리보드는 완성된 서술을 키프레임 이미지와 선택 사항인 클립으로 만들어 줍니다. [스토리보드 에이전트 가이드](game/storyboard.md)와 [Game Mode: 시작하기](game/getting-started.md)를 참고하세요.
 
 - **Library → Agents**에서 **Storyboard**(스토리보드)를 설치한 다음, 채팅에서 **Enable agents**(에이전트 활성화)와 **Enable storyboards**(스토리보드 활성화)를 켜세요.
-- 키프레임에는 이미지 계정이 필요합니다. 클립에는 동영상 계정도 필요합니다.
+- 키프레임에는 이미지 연결이 필요합니다. 클립에는 동영상 연결도 필요합니다.
 - Game 자동 생성: **Chat settings → Agents → Storyboards**(채팅 설정 → 에이전트 → 스토리보드)를 열고 **Automatic storyboard illustrations**(자동 스토리보드 일러스트)가 켜져 있는지 확인하세요. 클립을 원하면 **Automatic storyboard animations**(자동 스토리보드 애니메이션)를 켜세요.
 - 장면 동영상 수동 생성: **Chat settings → Gallery**(채팅 설정 → 갤러리)를 열고 이미지를 생성하거나 업로드한 다음 **Video**(비디오)나 **Animate**를 쓰세요. **Videos**(동영상) 탭을 확인하세요.
-- Roleplay: 채팅에 **Storyboard** 에이전트를 추가하세요. **Still images**(정지 이미지)나 **Animations**(애니메이션)를 고르고 **Messages per episode**(에피소드당 어시스턴트 메시지 수)를 설정한 다음 이미지 계정을 고르세요. **Manual only**(수동 전용)는 **Chat settings**의 **Gallery** 섹션에 있는 **Create storyboard**(스토리보드 만들기)에서 실행합니다.
+- Roleplay: 채팅에 **Storyboard** 에이전트를 추가하세요. **Still images**(정지 이미지)나 **Animations**(애니메이션)를 고르고 **Messages per episode**(에피소드당 어시스턴트 메시지 수)를 설정한 다음 이미지 연결을 고르세요. **Manual only**(수동 전용)는 **Chat settings**의 **Gallery** 섹션에 있는 **Create storyboard**(스토리보드 만들기)에서 실행합니다.
 - 모든 캐릭터를 한데 묶은 사용자 지정 프롬프트가 더 잘 맞는다면 **Use NovelAI character prompts**(NovelAI 캐릭터 프롬프트 사용)를 끄세요.
 - 느린 서비스에서는 시간 초과가 날 수 있습니다. `.env`의 `IMAGE_GEN_TIMEOUT_MS`나 `VIDEO_GEN_TIMEOUT_MS` 값을 늘린 다음 Marinara를 다시 시작하세요.
 - `Outbound response exceeded 31457280 bytes`가 표시되면 이미지 서비스의 응답이 Marinara가 메모리로 읽어 들이는 응답의 기본 제한인 30 MiB를 넘은 것입니다. ComfyUI가 파일에 워크플로 또는 참조 이미지를 포함하면 이 제한에 이를 수 있습니다. ComfyUI에서 메타데이터를 끄거나, `.env`의 `IMAGE_GEN_MAX_RESPONSE_BYTES` 값을 늘리고 Marinara를 다시 시작하세요. 네이티브 Gemini API에서 스트리밍하는 4K 이미지의 별도 제한은 [타임아웃과 이미지 응답 제한](CONFIGURATION.md#timeouts)을 참고하세요.
@@ -349,7 +349,7 @@ pnpm backgroundremover:install
 ## 음성, 통화, TTS
 
 - **통화 중에 캐릭터가 말하지 않음.** Text to Speech(음성 합성)가 설정되지 않은 것입니다. **Connections → Text to Speech**(연결 → TTS)를 열어 켜고, 소스를 고르고, 키를 입력하고, 음성을 고른 다음 저장하세요. 음성이 없는 캐릭터는 텍스트로만 표시됩니다.
-- **음성이 "No audio after N s"와 함께 멈춤.** 음성 서버가 Marinara가 기다리는 시간보다 느린 것입니다. 노트북에서 돌리는 로컬 서버라면 흔한 일입니다. `N`은 현재 타임아웃 값입니다. **Connections → Text to Speech**에서, 또는 메시지에 나온 오디오 계정에서 **Request timeout (seconds)**(요청 제한 시간, 초)를 늘리세요. [요청 타임아웃](media/tts-setup.md#request-timeout)을 참고하세요.
+- **음성이 "No audio after N s"와 함께 멈춤.** 음성 서버가 Marinara가 기다리는 시간보다 느린 것입니다. 노트북에서 돌리는 로컬 서버라면 흔한 일입니다. `N`은 현재 타임아웃 값입니다. **Connections → Text to Speech**에서, 또는 메시지에 나온 오디오 연결에서 **Request timeout (seconds)**(요청 제한 시간, 초)를 늘리세요. [요청 타임아웃](media/tts-setup.md#request-timeout)을 참고하세요.
 - **마이크가 동작하지 않음.** **Library → Agents**에서 **Calls**를 설치하세요. 그런 다음 **Connections → Speech to text**(연결 → 음성 인식)를 열고 **On this device**(이 기기) 아래에서 **Local speech model**(로컬 음성 모델)을 찾아 Whisper 모델을 고른 다음 **Download Whisper**(Whisper 다운로드)를 클릭하세요. Firefox는 브라우저 음성 인식이 없어서 이 과정이 필요합니다. Calls를 제거하면 Whisper 모델도 삭제됩니다. 직접 운영하는 서버를 쓸 수도 있습니다. [직접 운영하는 음성 인식 서버 사용하기](conversation/calls.md#use-your-own-speech-to-text-server)를 참고하세요.
 - **Local Whisper is disabled in Lite mode.** lite 이미지로는 로컬 음성 모델을 실행할 수 없습니다. 일반 설치를 쓰세요.
 

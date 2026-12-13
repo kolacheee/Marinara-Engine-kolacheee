@@ -15,12 +15,11 @@ La correspondance par mots-clés fonctionne avec n'importe quel modèle, sans au
 ## Créer un lorebook et ajouter une entrée
 
 1. Ouvre **Bibliothèque**, puis **Lorebooks**. Sur ordinateur, la Bibliothèque est la barre latérale à droite ; sur téléphone ou tablette à la verticale, c'est une page entière qui s'ouvre depuis **Bibliothèque** en haut à droite.
-2. Clique sur **Nouveau lorebook** en haut. La fenêtre **Créer un lorebook** s'ouvre.
+2. Clique sur **Nouveau lorebook** en haut. Un nouveau lorebook non enregistré s'ouvre sous forme de page.
 3. Saisis un nom dans le champ **Name** (nom). Ce champ est obligatoire.
 4. Ajoute une **Description** si tu veux.
 5. Choisis une catégorie dans le menu **Category** (catégorie). La valeur par défaut est **Other**. Si tu comptes lier ce lorebook à un personnage, choisis **Character**, car le sélecteur du personnage n'affiche que cette catégorie.
-6. Clique sur **Créer un lorebook**. Le nouveau lorebook apparaît dans la liste.
-7. Clique sur la ligne du lorebook. Le lorebook s'ouvre sous forme de page, avec ses entrées listées à gauche. Il n'y a pas d'onglets : **Réglages du lorebook**, en haut, contient les réglages du lorebook entier.
+6. Clique sur **Enregistrer** en haut. Rien n'est enregistré avant cette étape. Le lorebook est enregistré et s'ouvre sous forme de page, avec ses entrées listées à gauche. Il n'y a pas d'onglets : **Réglages du lorebook**, en haut, contient les réglages du lorebook entier.
 8. Clique sur **Nouvelle entrée** au-dessus de la liste des entrées. La nouvelle entrée, nommée **Nouvelle entrée**, s'ouvre dans l'éditeur d'entrée. Sur ordinateur, elle remplit le côté droit de la page ; sur téléphone ou tablette à la verticale, elle s'ouvre en pleine page.
 9. Saisis un nom dans **Nom**, par exemple `Eldoria`.
 10. Dans **Clés principales**, tape `Eldoria` et appuie sur <kbd>Enter</kbd>.
@@ -97,6 +96,7 @@ Dans une fenêtre très large (environ 2 560 pixels ou plus), un panneau latéra
 - Le bouton **⋯** à la fin d'une ligne (ou un clic droit sur la ligne) propose **Duplicate** (dupliquer), **Move to folder** (déplacer vers un dossier), **Export**, **Select** et **Delete**. Sur un écran tactile, maintiens la ligne appuyée. **Duplicate** copie le lorebook avec toutes ses entrées et ouvre la copie.
 - Fais glisser une ligne au-dessus ou en dessous d'une autre pour définir ton propre ordre. Le menu de tri passe à **My order**.
 - **New folder** (nouveau dossier, l'icône de dossier à côté du titre) ajoute un dossier de bibliothèque. Fais glisser un lorebook dessus, ou utilise **Move to folder**. Ces dossiers sont distincts des dossiers d'entrées à l'intérieur d'un lorebook. Clique sur un dossier pour le replier, et utilise son bouton **⋯** pour le renommer ou le supprimer. Supprimer un dossier conserve ses lorebooks.
+- **Supprimer** déplace le lorebook dans **Suppressions récentes**, avec **Annuler** dans le message de confirmation. Restaure-le dans les 30 jours pour le retrouver avec ses entrées et ses liens aux personnages et aux chats. Voir [Suppressions récentes](../chats/managing-chats.md#recently-deleted).
 - **Select** (l'icône de coche à côté du titre) ajoute une case à cocher sur chaque ligne. Choisis des lorebooks, puis utilise la barre du bas : **Move to folder**, **On or off** (activé ou désactivé), **Export** (un fichier `marinara-lorebooks.zip`) ou **Delete**.
 
 ## Dans la disposition classique : le panneau Lorebooks
@@ -106,7 +106,7 @@ Le panneau classique affiche les mêmes dossiers et le même ordre sous forme de
 En dessous, trois boutons-icônes affichent leur nom quand tu passes le pointeur dessus.
 
 - **New** ouvre la fenêtre **Create Lorebook**.
-- **Importer** ouvre ton sélecteur de fichiers et le bandeau **Importer un lorebook** en haut de la page. Voir [Importer et exporter des lorebooks](import-export.md).
+- **Importer** ouvre le bandeau **Importer le lorebook** en haut de la page, avec les options d'import et un bouton **Parcourir…**. Voir [Importer et exporter des lorebooks](import-export.md).
 - **Select** (sélectionner) active la sélection multiple, pour exporter ou supprimer plusieurs lorebooks d'un coup.
 
 Sous les boutons :

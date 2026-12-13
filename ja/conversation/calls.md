@@ -11,14 +11,14 @@ Marinaraは、ブラウザーでマイクまたはカメラを録音します。
 ## 必要なもの
 
 - **Calls**がインストールされている。
-- キャラクターが1人以上いるConversationのチャットと、返信を書くモデルのアカウント。
+- キャラクターが1人以上いるConversationのチャットと、返信を書くモデルの接続。
 - チャットの設定で、**Audio/Video Calls**と**Call Audio Pipeline**がオンになっている。
-- 任意: Text to Speechのアカウント。これでキャラクターが話せます。ないと、文字で返信します。
+- 任意: Text to Speechの接続。これでキャラクターが話せます。ないと、文字で返信します。
 - 任意: デフォルトのマイクモードには、一度だけLocal Whisperのダウンロードが必要です([Local Whisperのダウンロード](#download-local-whisper)を参照)。代わりに、通話チャットで文字を入力することもできます。
 
 ## 最初の通話の準備
 
-始める前に: キャラクターが1人以上いるConversationのチャットと、返信を書くモデルのアカウントが必要です([AIプロバイダーへの接続](../connections/connecting-to-a-provider.md)を参照)。
+始める前に: キャラクターが1人以上いるConversationのチャットと、返信を書くモデルの接続が必要です([AIプロバイダーへの接続](../connections/connecting-to-a-provider.md)を参照)。
 
 1. 任意: Text to Speechを設定します([Text to Speechの設定](#set-up-text-to-speech)を参照)。設定しないと、キャラクターは全員、文字だけで参加します。
 2. チャットを開き、**Chat settings → Agents → Calls**を開きます。
@@ -43,7 +43,7 @@ Marinaraは、ブラウザーでマイクまたはカメラを録音します。
 Text to Speechは、どのキャラクターが、どの声で話せるかを決めます。全体の手順は[Text to Speech(TTS)のセットアップ](../media/tts-setup.md)を読んでください。要点は次のとおりです。
 
 1. **Connections**(接続)を開き、**Jobs**(用途)ページの**Voice**(音声)の行をクリックします。
-2. 音声モデルまたは音声サービスを選びます。選ぶとText to Speechがオンになります。そのモデルのアカウントからキーとアドレスが使われます。
+2. 音声モデルまたは音声サービスを選びます。選ぶとText to Speechがオンになります。そのモデルの接続からキーとアドレスが使われます。
 3. **Voice**の行の歯車をクリックして、**Voice settings**(音声の設定)を開きます。
 4. **Who speaks**(話すキャラクター)で**Shared voice**(共通の声)を選ぶか、**Character and persona voices**(キャラクターとペルソナの声)でそれぞれに声を設定します。キャラクターごとに声を決めると、グループ通話が聞き分けやすくなります。
 5. **Preview**(プレビュー)をクリックして、音声が聞こえることを確認します。
@@ -98,7 +98,7 @@ Text to Speechは、どのキャラクターが、どの声で話せるかを決
 
 この部分は、任意で、上級者向けです。**Character video presence**は、静止したアバターのタイルを、キャラクターのAI生成のループ動画クリップに置き換えます。デフォルトではオフです。スイッチは、**Chat settings → Agents → Calls**にあります。
 
-始める前に: **Connections**でVideo Generationのアカウントを追加し、**Default for Videos**にするか、毎回選んでください。
+始める前に: **Connections**でVideo Generationの接続を追加し、**Default for Videos**にするか、毎回選んでください。
 
 1. キャラクターまたはペルソナのエディターを開きます。
 2. **Sprites**タブを開き、**Clips**サブタブに進みます。
@@ -192,7 +192,7 @@ Local Whisperが、自分の言語やアクセントで苦戦する場合は、�
 | キャラクターが話さずに文字を入力する | Text to Speechの設定と声の割り当てを確認してください。[Text to Speech(TTS)のセットアップ](../media/tts-setup.md)を参照してください。 |
 | モデルが話した内容を取り違える | **Whisper Base (Multilingual)**を試すか、雑音を減らすか、モデルが対応していれば**Provider-native audio/video**を使ってください。Whisperが苦手な言語では、[自分の音声認識サーバーを使い](#use-your-own-speech-to-text-server)、その**Language**を設定してください。 |
 | カメラまたは画面のボタンが無効になっている | **Provider-native audio/video**モードを使い、**Camera and screen input**をオンにしてください。モデルもカメラや画面の入力に対応している必要があります。 |
-| キャラクターが通話の途中で返信しなくなった | そのチャットのモデルのアカウントを確認して、通話チャットでもう一度メッセージを送ってください。 |
+| キャラクターが通話の途中で返信しなくなった | そのチャットのモデルの接続を確認して、通話チャットでもう一度メッセージを送ってください。 |
 | スマートフォンで通話がうまく動かない | 通話チャットは**Open call chat**で開きます。音声については、TTSが設定されていることを確認してください。マイクについては、同じLocal Whisperと、許可の手順が当てはまります。 |
 
 ## 関連ガイド

@@ -27,12 +27,23 @@ Marinara를 처음 열면 짧은 안내 투어가 시작됩니다. [첫 실행 �
 
 Marinara에는 어떤 테마를 쓰든 위치가 바뀌지 않는 두 영역이 있습니다.
 
-- **상단 바.** 왼쪽에는 Home(홈)으로 이동하는 Marinara 로고(포인터를 올리면 밝아집니다)와 열어 둔 채팅, 캐릭터, 페이지마다 하나씩 생기는 탭이 있습니다. 오른쪽의 검색 버튼(또는 <kbd>Ctrl</kbd>+<kbd>K</kbd>, Mac에서는 <kbd>⌘</kbd>+<kbd>K</kbd>)으로 채팅, 캐릭터, 설정, 가이드를 찾거나 열고 Professor Mari에게 질문할 수 있습니다. 그 옆에는 이 가이드를 여는 **Docs**(문서), 채팅이 열려 있을 때 표시되는 **Chat settings**(채팅 설정), 사이드바의 Library 화면을 여는 **Library**가 있습니다(다시 누르면 사이드바를 숨깁니다). 사이드바를 왼쪽에 고정하려면 [모양 설정](../appearance/appearance-settings.md)의 **Library side**(라이브러리 위치)를 참고하세요. 그러면 **Library**가 상단 바 왼쪽의 로고 옆으로 이동합니다.
+- **상단 바.** 왼쪽에는 Home(홈)으로 이동하는 Marinara 로고(포인터를 올리면 밝아집니다)와 열어 둔 채팅, 캐릭터, 페이지마다 하나씩 생기는 탭이 있습니다. 오른쪽의 **+** 버튼(Search, 또는 <kbd>Ctrl</kbd>+<kbd>K</kbd>, Mac에서는 <kbd>⌘</kbd>+<kbd>K</kbd>)으로 채팅, 캐릭터, 정규식 스크립트, 배경, 설정, 가이드를 찾거나 열고 Professor Mari에게 질문할 수 있습니다. 그다음의 팬케이크 버튼 🥞(**AIO**, All-in-one의 줄임말)은 채팅이 보내는 프롬프트를 보여 줍니다([AIO](../prompts/prompt-viewer.md) 참고). 이어서 이 가이드를 여는 **Docs**(문서), 채팅이 열려 있을 때 표시되는 **Chat settings**(채팅 설정), 사이드바의 Library 화면을 여는 **Library**가 있습니다. 사이드바가 표시되는 동안에는 Chats 화면에서도 버튼에 불이 켜지며, 다시 누르면 사이드바를 숨깁니다. 사이드바를 왼쪽에 고정하려면 [모양 설정](../appearance/appearance-settings.md)의 **Library side**(라이브러리 위치)를 참고하세요. 그러면 **Library**가 상단 바 왼쪽의 로고 옆으로 이동합니다.
 - 오른쪽의 **사이드바** 위쪽에는 **Chats | Library**(채팅 | 라이브러리) 전환 버튼이 있습니다. **Chats**는 **Conversation**, **Roleplay**, **Game** 탭에 채팅을 나열합니다([채팅 목록 관리하기](../chats/managing-chats.md) 참고). **Library**에는 **Characters**(캐릭터), **Personas**(페르소나), **Lorebooks**(로어북), **Presets**(프리셋), **Chat setups**(채팅 구성), **Regex scripts**(정규식 스크립트), **Connections**(연결), **Agents**, **Custom tools**(사용자 지정 도구), **Assets**(에셋), 그리고 **Settings**(설정)와 **Extensions**(확장)가 있습니다. 하나를 고르면 가운데에 해당 페이지가 열립니다.
+
+Engine이 현재 보고 있지 않은 작업을 하는 동안 상단 바의 **+** 왼쪽에 **Working** 칩이 나타납니다(휴대폰에서는 숫자가 있는 둥근 버튼). 클릭하면 실행 중인 작업과 사용하는 모델을 볼 수 있습니다.
+
+- 생성 중인 그림과 동영상. 스프라이트 세트 전체도 포함하며, 실행 중인 수와 차례를 기다리는 수가 한 행에 표시됩니다.
+- 예약된 타임라인 새로고침 등 Noodle 같은 부가 기능이 모델을 사용해 글을 쓰는 작업
+- 내장 모델이 답변 외의 작업을 처리 중인 상태. 그 작업 뒤에서 답변이 기다리면 **Your reply is waiting for it**가 표시됩니다.
+- 캐릭터가 먼저 메시지를 쓰는 작업과 지난 채팅을 날짜별로 요약하는 작업
+- 검색을 위한 그림 읽기, 파일의 페이지별 검색 준비, 로어북 벡터화와 답변 후 기억 갱신
+- 모델 다운로드, 자동 백업, 부가 기능 설치와 Marinara Engine 업데이트
+
+그림과 동영상에는 **Stop**(중지)이, 그림 읽기에는 **Pause**(일시 정지)가 있습니다. 채팅 관련 행에는 **Open**(열기)이 있습니다. 2초 안에 끝나는 작업은 표시되지 않습니다. 실행 중인 작업이 없으면 칩이 사라집니다.
 
 컴퓨터에서는 두 페이지를 나란히 표시할 수도 있습니다. [분할 보기](tabs-and-drafts.md#split-view-two-pages-at-once)를 참고하세요.
 
-휴대폰이나 태블릿에서는 왼쪽 위의 로고를 누르면 Home으로 이동하며, **Library**(겹친 모양 버튼)는 오른쪽 위에 있습니다. Library를 누르면 페이지 위로 사이드바의 Library 화면이 펼쳐지며(**Library side**를 **Left**(왼쪽)로 설정하면 버튼이 로고 옆에 놓이고 사이드바가 왼쪽에서 밀려 들어옵니다), 위쪽에 같은 **Chats | Library** 전환 버튼이 있습니다. Library 화면 아래쪽에는 **Settings**, **Docs**, **All tabs**(모든 탭)가 있습니다. 검색하려면 상단 바의 제목을 탭하고, 열려 있는 탭을 보려면 숫자 버튼을 탭하세요. [탭, 분할 보기와 저장하지 않은 변경 사항](tabs-and-drafts.md)과 [터치 제스처](../chats/messages.md#touch-gestures)를 참고하세요.
+휴대폰이나 태블릿에서는 왼쪽 위의 로고를 누르면 Home으로 이동하며, **Library**(겹친 모양 버튼)는 오른쪽 위에 있습니다. Library를 누르면 페이지 위로 사이드바의 Library 화면이 펼쳐지며, **Chats** 화면에서도 다시 탭하면 닫힙니다(**Library side**를 **Left**(왼쪽)로 설정하면 버튼이 로고 옆에 놓이고 사이드바가 왼쪽에서 밀려 들어옵니다), 위쪽에 같은 **Chats | Library** 전환 버튼이 있습니다. Library 화면 아래쪽에는 **Settings**, **Docs**, **All tabs**(모든 탭)가 있습니다. 검색하려면 상단 바의 제목을 탭하고, 열려 있는 탭을 보려면 숫자 버튼을 탭하세요. [탭, 분할 보기와 저장하지 않은 변경 사항](tabs-and-drafts.md)과 [터치 제스처](../chats/messages.md#touch-gestures)를 참고하세요.
 
 ## 홈 화면 한눈에 보기
 
@@ -64,20 +75,20 @@ Professor Mari에게 부탁하면 개인 위젯을 만들어 줍니다. 설치�
 
 ## 참고: 기본 제공 위젯
 
-이름은 **Settings → General → Home**에 표시되는 이름입니다. 홈 카드의 이름이 다르면 괄호 안에 적었습니다.
+각 위젯에는 이름이 하나 있습니다. 홈 카드의 제목과 **Settings → General → Home**의 스위치 이름이 같습니다. 카드 제목 위의 작은 줄은 분위기를 더하는 문구입니다.
 
 | 위젯 | 하는 일 | 처음부터 표시 |
 | --- | --- | --- |
-| **Your guide**(내 가이드)(Professor Mari) | **Ask Professor Mari**(Professor Mari에게 묻기)는 Professor Mari와의 채팅을 엽니다. | 예 |
-| **Continue chatting**(이어서 채팅하기)(최근 채팅) | 최근 채팅입니다. 하나를 클릭하면 다시 열립니다. 비어 있으면 **Your chats will show here**(채팅이 여기에 표시됩니다)라고 표시됩니다. | 예 |
-| **Field notes**(참고 노트)(시도해 볼 것) | 기능 하나씩을 다루는 다음 세 가지 작은 시도를 제안합니다. 모두 해 보거나 팁을 끄면 대신 **Documentation**, **Replay tutorial**(튜토리얼 다시 보기), **Read FAQ**(FAQ 보기)를 표시합니다. [시도해 볼 것](#things-to-try)을 참고하세요. | 예 |
-| **From the kitchen**(주방 소식)(새 소식) | **See what's new**(새로운 기능 보기)와 **Read release notes**(릴리스 노트 보기)입니다. | 예 |
-| **Community**(커뮤니티)(다 같이 식탁에) | **Discord**, **Support**, **Credits**로 가는 링크입니다. | 예 |
-| **Character Library**(캐릭터 라이브러리) | 날마다 새로 고른 내 캐릭터입니다. | 아니요 |
-| **Discovery desk**(탐색 데스크) | 아직 설치하지 않은 에이전트입니다. **Browse agents**(에이전트 둘러보기)는 카탈로그를 엽니다. | 아니요 |
-| **Daily encounter**(오늘의 만남)(오늘의 캐릭터) | 라이브러리의 캐릭터 하나를 **Start a chat**(채팅 시작), **View character**(캐릭터 보기)와 함께 보여 줍니다. | 아니요 |
-| **Clock & calendar**(시계 및 달력)(지금 시각) | 오늘 날짜와 시간입니다. | 아니요 |
-| **Your shelf**(내 업적 선반)(업적) | 최근 업적과 가장 가까운 다음 업적입니다. Achievements 설정이 켜져 있어야 합니다. | 아니요 |
+| **Professor Mari** | **Ask Professor Mari**(Professor Mari에게 묻기)는 Professor Mari와의 채팅을 엽니다. | 예 |
+| **Recent chats**(최근 채팅) | 최근 채팅입니다. 하나를 클릭하면 다시 열립니다. 비어 있으면 **Your chats will show here**(채팅이 여기에 표시됩니다)라고 표시됩니다. | 예 |
+| **Things to try**(시도해 볼 것) | 기능 하나씩을 다루는 다음 세 가지 작은 시도를 제안합니다. 모두 해 보거나 팁을 끄면 대신 **Documentation**, **Replay tutorial**(튜토리얼 다시 보기), **Read FAQ**(FAQ 보기)를 표시합니다. [시도해 볼 것](#things-to-try)을 참고하세요. | 예 |
+| **What's new**(새 소식) | **See what's new**(새로운 기능 보기)와 **Read release notes**(릴리스 노트 보기)입니다. | 예 |
+| **Community**(커뮤니티) | **Discord**, **Support**, **Credits**로 가는 링크입니다. | 예 |
+| **Character library**(캐릭터 라이브러리) | 날마다 새로 고른 내 캐릭터입니다. | 아니요 |
+| **Agents to try** | 아직 설치하지 않은 에이전트입니다. **Browse agents**(에이전트 둘러보기)는 카탈로그를 엽니다. | 아니요 |
+| **Character of the day**(오늘의 캐릭터) | 라이브러리의 캐릭터 하나를 **Start a chat**(채팅 시작), **View character**(캐릭터 보기)와 함께 보여 줍니다. | 아니요 |
+| **Clock & calendar**(시계 및 달력) | 오늘 날짜와 시간입니다. | 아니요 |
+| **Achievements** | 최근 업적과 가장 가까운 다음 업적입니다. Achievements 설정이 켜져 있어야 합니다. | 아니요 |
 
 ## 시도해 볼 것
 

@@ -35,7 +35,7 @@ Jede Kategorie löscht nur, was in ihrer Zeile steht, mit Ausnahme des Galerieor
 | **Personas** | Alle Personas und Gruppen samt ihren Avataren. |
 | **Lorebooks** | Alle Lorebooks, Einträge und Ordner. |
 | **Voreinstellungen** | Alle Prompt-Presets und Preset-Ordner außer **Marinara's Universal Preset**, das auf seine eingebaute Version zurückgesetzt wird. |
-| **Connections** | Alle gespeicherten Konten sowie die damit verbundenen Modellauswahlen und Spracheinstellungen. |
+| **Connections** | Alle gespeicherten Verbindungen sowie die damit verbundenen Modellauswahlen und Spracheinstellungen. |
 | **Automation & Addons** | Alle Agenten-Einstellungen, eigene Tools, Regex-Skripte samt ihren Ordnern und synchronisierte Themes. Nicht Personal Extensions oder External Extensions. |
 | **Media & Assets** | Hintergründe, Avatare, Sprites, Galerie, Szenenvideos, Schriftarten und Dateien von Wissensquellen. |
 
@@ -51,7 +51,7 @@ Mehr Details:
 
 Manche Kategorien greifen auf Dateien außerhalb ihres Namens zu. **Chats & Messages** löscht den ganzen Ordner `gallery`, auch die Galeriebilder von Charakteren und Personas, selbst wenn du **Characters** oder **Personas** nicht angekreuzt hast.
 
-Das Löschen berührt deine übrigen Einstellungen nicht, den Ordner `backups/` und die Datei `.encryption-key`. Es lässt außerdem Personal Extensions, Assets von Game Mode, eigene Emojis und Sticker, deinen Benachrichtigungston, Bilder von Lorebooks, Presets, Agenten und Konten sowie Daten des Langzeitgedächtnisses unberührt. Siehe [Wo Marinara deine Daten speichert](where-data-is-stored.md).
+Das Löschen berührt deine übrigen Einstellungen nicht, den Ordner `backups/` und die Datei `.encryption-key`. Es lässt außerdem Personal Extensions, Assets von Game Mode, eigene Emojis und Sticker, deinen Benachrichtigungston, Bilder von Lorebooks, Presets, Agenten und Verbindungen sowie Daten des Langzeitgedächtnisses unberührt. Siehe [Wo Marinara deine Daten speichert](where-data-is-stored.md).
 
 ## Professor Mari bleibt erhalten
 

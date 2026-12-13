@@ -13,7 +13,7 @@ Um card também pode fazer perguntas do personagem, cujas respostas são salvas 
 ## Configurar o recurso como autor
 
 1. Abra o personagem no Character Editor. Veja [Criando e editando personagens](creating-and-editing-characters.md).
-2. Abra a aba **Configuração do jogador**, ao lado de **Card**.
+2. Em **Neste card**, clique em **+ Configuração do jogador** (no layout clássico, abra a aba **Configuração do jogador** ao lado de **Card**).
 3. Ative **Fazer estas perguntas aos jogadores**. Um guia curto, **Como a Configuração do jogador funciona**, aparece abaixo do botão liga/desliga.
 
 Desativar o botão esconde os campos da Configuração do jogador, mas mantém o que você escreveu.

@@ -31,7 +31,7 @@ W klasycznym układzie te sekcje znajdują się w zakładce **Wygląd** pod czte
 | Ustawienie | Do czego służy |
 | --- | --- |
 | **Styl wizualny** | **Default (Marinara)** to retrowy wygląd w stylu Y2K z efektami poświaty. **SillyTavern** to czysty, minimalistyczny wygląd. To ustawienie zmienia wyłącznie wygląd i nie ma nic wspólnego z importem z aplikacji SillyTavern. **Stage** używa śliwkowych, mosiężnych i karmazynowych barw nowego układu. Styl zmienia akcent, powierzchnie i efekty; kolory trybów czatu (cyjan dla Conversation, pomarańcz dla Roleplay, róż dla Game) pozostają takie same w każdym stylu, podobnie jak korzystające z nich widgety i plakietki strony głównej. |
-| **Nowy układ (podgląd przebudowy interfejsu)** | Domyślnie włączony. Wyłącz go, żeby wrócić do klasycznego układu. Te przewodniki opisują najpierw nowy układ. |
+| **Nowy układ** | Domyślnie włączony. Wyłącz go, żeby wrócić do klasycznego układu. Te przewodniki opisują najpierw nowy układ. |
 | **Wygląd na tym urządzeniu** | **Tak samo jak na innych urządzeniach** (domyślnie) współdzieli styl wizualny, kolory, czcionkę i własny motyw ze wszystkimi urządzeniami. **Tylko to urządzenie** nadaje temu urządzeniu osobny wygląd, na przykład jasny na telefonie, a ciemny na komputerze. |
 | **Schemat kolorów** | **Ciemny** (domyślnie), **Jasny**, **Zgodnie z systemem** lub **Zgodnie z porą dnia** – ta ostatnia opcja przełącza schemat według zegara tego urządzenia o wybranych godzinach. |
 | **Własny kursor myszy** | Domyślnie włączony. Wyświetla kursor aplikacji Marinara Engine w kolorze akcentu. Wyłącz go, żeby korzystać z kursora systemowego albo żeby o kursorze decydował własny motyw. |
@@ -58,7 +58,7 @@ W klasycznym układzie te sekcje znajdują się w zakładce **Wygląd** pod czte
 | **Extra extra large** | 30 px |
 | **Maximum** | 34 px |
 
-Na telefonie przy większych rozmiarach ekrany robią miejsce na większy tekst. Przyciski górnego paska przestają rosnąć, a tytuł czatu pokazuje symbol trybu bez jego skrótu (**CO**, **RP** lub **GM**). Przyciski **Conversation**, **Roleplay** i **Game** na stronie głównej przechodzą do kolejnych wierszy zamiast ucinać nazwy. Sekcja **Kontynuuj czat** pokazuje tryb każdego czatu jako symbol, zostawiając na nazwę czatu do dwóch wierszy.
+Na telefonie przy większych rozmiarach ekrany robią miejsce na większy tekst. Przyciski górnego paska przestają rosnąć, a tytuł czatu pokazuje symbol trybu bez jego skrótu (**CO**, **RP** lub **GM**). Przyciski **Conversation**, **Roleplay** i **Game** na stronie głównej przechodzą do kolejnych wierszy zamiast ucinać nazwy. Sekcja **Ostatnie czaty** pokazuje tryb każdego czatu jako symbol, zostawiając na nazwę czatu do dwóch wierszy.
 
 - **Rozmiar czcionki czatu** to suwak rozmiaru tekstu wiadomości w czacie, od 12 px do 72 px. Domyślnie jest to 16 px. Pokazany rozmiar odpowiada domyślnemu rozmiarowi wyświetlania; większy lub mniejszy **Rozmiar wyświetlania** skaluje tekst czatu wraz z resztą aplikacji.
 
@@ -78,7 +78,7 @@ Na telefonie przy większych rozmiarach ekrany robią miejsce na większy tekst.
 
 - **Chat Text Color** (kolor tekstu czatu) to główny kolor tekstu wiadomości. Domyślnie jest to `#d4d4d4` w trybie Dark i `#1a1025` w trybie Light.
 - **Domyślny kolor dialogu** koloruje wypowiedzi w cudzysłowie, gdy postać lub persona nie ma własnego koloru wyróżnienia dialogu. Kolory z karty mają pierwszeństwo. Gdy przełącznik **Zastosuj kolory presetu** jest włączony w sekcji **Przyciski i okna czatu**, wypowiedzi przyjmują kolor tekstu z tego stylu.
-- **Kolor tekstu obramowania czatu** ustawia tekst kontrolek wokół czatu: widgetów trackerów, etykiet folderów, opisów ustawień i okien otwieranych przyciskami czatu. Ma te same wartości domyślne co **Kolor tekstu czatu**.
+- **Kolor tekstu interfejsu czatu** ustawia tekst kontrolek wokół czatu: widgetów trackerów, etykiet folderów, opisów ustawień i okien otwieranych przyciskami czatu. Ma te same wartości domyślne co **Kolor tekstu czatu**.
 - **Obrys tekstu** dodaje obwódkę, dzięki której tekst pozostaje czytelny na niespokojnym tle. Ustaw kolor i szerokość **Width** od 0 do 5 px. Domyślnie jest to 0,5 px, a 0 wyłącza obrys. W schemacie **Jasny** domyślny czarny obrys nie jest rysowany (sprawiał, że ciemny tekst wyglądał na pogrubiony); wybierz kolor obrysu dla jasnego schematu, żeby go używać.
 
 ## Układ
@@ -127,6 +127,9 @@ Gotowe motywy oraz motywy, które tworzysz lub importujesz. Zobacz [Własne moty
 ## Zakładka Conversation
 
 - **Układ czatu** (w sekcji **Układ Conversation**) zmienia wygląd wiadomości w trybie Conversation i pokazuje podgląd na żywo. **Linear** (domyślnie) wyświetla wiersze w stylu czatu. **Bubbles** wyświetla dymki w stylu komunikatora.
+- **Własna szerokość dymków** (domyślnie wyłączone) ustala, jak szerokie mogą być dymki w układzie **Dymki** na szerokich ekranach. Gdy opcja jest wyłączona, dymek kończy się na szerokości wygodnej do czytania, około 65-75 znaków w wierszu. Włącz ją, żeby wyświetlić suwak **Szerokość dymków** od 40% do 100% obszaru czatu, początkowo 75%; przy 100% dymki wypełniają wiersz obok awatara. Wiersze układu **Liniowy** już używają pełnej szerokości i nie zmieniają się.
+- **Własna szerokość pola wiadomości** (domyślnie wyłączone) zwęża pole wiadomości na dole czatu i je wyśrodkowuje. Włącz ją, żeby wyświetlić suwak **Szerokość pola wiadomości** od 40% do 100% obszaru czatu, początkowo 75%.
+- Telefony i okna o szerokości poniżej 768 pikseli zachowują domyślne szerokości dla obu ustawień.
 - **Kształt awatara** to **Circular** (okrągły) albo **Square** (kwadratowy). Rozmiar awatara się nie zmienia.
 - **Zdjęcia profilowe na telefonach** ustawia zdjęcia obok wiadomości na telefonie w każdym trybie czatu. **Mini** (domyślnie) umieszcza małe zdjęcie przy każdym imieniu: przed imieniem postaci i za twoim, dzięki czemu wiadomości zachowują pełną szerokość. **Pełne** zachowuje kolumnę ze zdjęciem, a **Wyłączone** ukrywa zdjęcia. Na tabletach i komputerach zawsze widać pełne zdjęcie.
 - **Motyw rozmowy** (w sekcji **Tło Conversation**) ustawia dwukolorowy gradient za każdym czatem w trybie Conversation. Zakładki **Ciemny** i **Jasny** mają każda własny gradient. To ustawienie domyślne dla wszystkich czatów w trybie Conversation, a nie dla pojedynczego czatu.

@@ -13,8 +13,8 @@
 次の項目を順に確認してください。
 
 1. トースト(画面下部に出る短いメッセージ)が出ていないか確認します。たいていは、そこに問題が示されています。[接続と生成のエラー](#connection-and-generation-errors)を参照してください。
-2. チャットにアカウントとモデルが設定されているか確認します。**チャット設定**を開いて、接続を見てください。設定されていない場合は、**Connections**(接続)でアカウントを追加します。[AIプロバイダーへの接続](connections/connecting-to-a-provider.md)を参照してください。
-3. APIキーが正しいか、アカウントにクレジットが残っているかを確認します。キーの誤りや残高切れは、よくある原因です。
+2. チャットに接続とモデルが設定されているか確認します。**チャット設定**を開いて、接続を見てください。設定されていない場合は、**Connections**(接続)で接続を追加します。[AIプロバイダーへの接続](connections/connecting-to-a-provider.md)を参照してください。
+3. APIキーが正しいか、接続にクレジットが残っているかを確認します。キーの誤りや残高切れは、よくある原因です。
 4. モデル名を確認します。OllamaやLM Studioなどのローカルサーバーを使っている場合は、そのサーバーが動いているかも確認します。
 5. メッセージをもう一度送るか、別のモデルを選びます。
 
@@ -81,14 +81,14 @@ CSRF_TRUSTED_ORIGINS=http://203.0.113.10:7831,https://chat.example.com
 
 | メッセージまたは症状 | 対処法 |
 | --- | --- |
-| **No API connection configured for this chat** | チャットにアカウントがありません。**Connections**(接続)でアカウントを追加してから、そのチャットで選んでください。[AIプロバイダーへの接続](connections/connecting-to-a-provider.md)を参照してください。 |
+| **No API connection configured for this chat** | チャットに接続がありません。**Connections**(接続)で接続を追加してから、そのチャットで選んでください。[AIプロバイダーへの接続](connections/connecting-to-a-provider.md)を参照してください。 |
 | モデルがパラメーターを受け付けない | **チャット設定 → 詳細パラメーター**を開き、トーストに示されたパラメーターの横にあるスイッチをオフにします。 |
 | モデルがパラメーターを必須だと言う | そのパラメーターのスイッチをオンにします。 |
 | **This model's chat template needs user and assistant messages to take turns** | llama.cppで動かすMistral系のモデルなど、一部のローカルモデルでは、メッセージが交互に並んでいる必要があります。Marinaraは連続したメッセージをまとめて、1回だけ再試行します。それでも続く場合は、**チャット設定 → 詳細パラメーター**で**Post-Processing Messages**(メッセージの後処理)を**Single User Message**(1つのユーザーメッセージ)に設定するか、制約の緩いチャットテンプレートでモデルを動かしてください。 |
-| **The AI returned an empty response. Try sending your message again.** | もう一度送ってください。繰り返し起きる場合は、別のモデルかアカウントを試します。 |
+| **The AI returned an empty response. Try sending your message again.** | もう一度送ってください。繰り返し起きる場合は、別のモデルか接続を試します。 |
 | **The model declined this request** | モデルがこの返信の作成を拒否しました。Game Modeでは、[モデルがターンを拒否する](game/getting-started.md#the-model-declines-a-turn)を参照してください。それ以外では、再試行してから、別のモデル、プリセット、キャラクターカードを試してください。 |
 | **A generation is already in progress for this chat** | 返信がまだストリーミング中です。待つか、**Stop**(停止)をクリックしてから、もう一度試します。 |
-| **No connections are marked for the random pool** | ランダム振り分けがオンなのに、プールにアカウントが1つもありません。アカウントを追加するか、ランダム振り分けをオフにしてください。 |
+| **No connections are marked for the random pool** | ランダム振り分けがオンなのに、プールに接続が1つもありません。接続を追加するか、ランダム振り分けをオフにしてください。 |
 | どのメッセージもネットワークエラーで失敗し、コンピューターがプロキシ経由でしかインターネットに出られない | Marinaraにプロキシを設定してください。[外向きのHTTPプロキシ](CONFIGURATION.md#outbound-http-proxy)を参照してください。 |
 
 ## アップデートの後
@@ -251,7 +251,7 @@ pnpm --config.trustPolicy=off --config.confirmModulesPurge=false install --froze
 1. **チャット設定 → Memory Recall**を開き、**記憶**が**シンプル**に設定されているか確かめます。
 2. **Access memories for this chat**を開きます。**Memories for This Chat**で、各チャンクの状態を確認します。
 3. **Waiting for vector**は、その記憶がまだ処理中であることを示します。少し待ってから、もう一度チャットしてください。
-4. **埋め込みを利用できません**は、動作する埋め込みソースがないことを意味します。埋め込み用のアカウントを設定するか、内蔵の埋め込みモデルの読み込みを待ってください。すべてのチャットで同じソースを使うには、**接続**の**用途**ページ(**メインモデル**の下にある**用途 ›**)で、**埋め込み**の役割に選びます。
+4. **埋め込みを利用できません**は、動作する埋め込みソースがないことを意味します。埋め込み用の接続を設定するか、内蔵の埋め込みモデルの読み込みを待ってください。すべてのチャットで同じソースを使うには、**接続**の**用途**ページ(**メインモデル**の下にある**用途 ›**)で、**埋め込み**の役割に選びます。
 
 記憶が作られるには、新しいメッセージが5件以上必要です。呼び出しでは新しいメッセージと強く一致する記憶だけが表示されるため、記憶があっても何も返らないことがあります。
 
@@ -263,16 +263,16 @@ pnpm --config.trustPolicy=off --config.confirmModulesPurge=false install --froze
 2. **Fix**をクリックします。補助モデルを使って、直せるシーンをすべて修復します。自分で編集した要約が変更されることはありません。
 3. **need your review**の下にある各シーン番号を選び、**Access memories for this chat**で本文とキャラクターを確認してから、**Save correction**(修正を保存)をクリックします。
 
-**Fix**がエラーで止まった場合は、補助モデルのアカウントを確認してから、**Resume processing**(処理を再開)か、もう一度**Fix**をクリックしてください。[記憶の問題を直す](agents/memory.md#fixing-memory-problems)を参照してください。
+**Fix**がエラーで止まった場合は、補助モデルの接続を確認してから、**Resume processing**(処理を再開)か、もう一度**Fix**をクリックしてください。[記憶の問題を直す](agents/memory.md#fixing-memory-problems)を参照してください。
 
 ### 要約が生成されない
 
-要約には、動作するテキスト用のアカウントが必要です。
+要約には、動作するテキスト用の接続が必要です。
 
-- Roleplay: **チャット設定 → チャットの要約**を開いてアカウントが設定されているか確かめ、古いチャットに追いつかせるには**古いメッセージを要約**を使います。
-- Conversation: **自動要約**を開き、失敗した日を**Backfill**で再試行します。
+- Roleplay: **チャット設定 → 要約**を開いて接続が設定されているか確かめ、古いチャットに追いつかせるには**古いメッセージを要約**を使います。
+- Conversation: **チャット設定 → 要約**を開き、失敗した日を**Backfill**で再試行します。
 - チャットでエージェントの書き込み承認を必須にしている場合、AIによる要約はレビュー待ちになります。
-- 失敗が続く要約(たとえばAPIキーの誤りによるもの)は、あとで再試行されます。アカウントを直してから、**Backfill**を使ってください。
+- 失敗が続く要約(たとえばAPIキーの誤りによるもの)は、あとで再試行されます。接続を直してから、**Backfill**を使ってください。
 
 ## ダウンロードできるエージェントの問題
 
@@ -312,10 +312,10 @@ pnpm backgroundremover:install
 絵コンテは、書き終わった語りをキーフレーム画像と、任意の短い動画に変換します。[Storyboardエージェントガイド](game/storyboard.md)と[Game Mode: はじめに](game/getting-started.md)を参照してください。
 
 - **Library → Agents**から**Storyboard**をインストールし、そのチャットで**エージェントを有効にする**と**ストーリーボードを有効にする**をオンにします。
-- キーフレームには、画像用のアカウントが必要です。動画には、さらに動画用のアカウントも必要です。
+- キーフレームには、画像用の接続が必要です。動画には、さらに動画用の接続も必要です。
 - Game(自動): **チャット設定 → エージェント → ストーリーボード**を開き、**ストーリーボードのイラストを自動作成**がオンになっているか確かめます。短い動画も作るには、**ストーリーボードのアニメーションを自動作成**をオンにします。
 - 手動のシーン動画: **チャット設定 → ギャラリー**を開き、画像を生成またはアップロードしてから、**Video**か**Animate**を使います。**Videos**タブを確認してください。
-- Roleplay: **Storyboard**エージェントをチャットに追加します。**Still images**か**Animations**を選び、**Messages per episode**を設定して、画像用のアカウントを選びます。**Manual only**の場合は、**チャット設定**の**Gallery**セクションにある**Create storyboard**から実行します。
+- Roleplay: **Storyboard**エージェントをチャットに追加します。**Still images**か**Animations**を選び、**Messages per episode**を設定して、画像用の接続を選びます。**Manual only**の場合は、**チャット設定**の**Gallery**セクションにある**Create storyboard**から実行します。
 - すべてのキャラクターをまとめたカスタムのプロンプトのほうがうまくいく場合は、**NovelAIのキャラクタープロンプトを使う**をオフにします。
 - 応答の遅いサービスでは、タイムアウトすることがあります。`.env`の`IMAGE_GEN_TIMEOUT_MS`または`VIDEO_GEN_TIMEOUT_MS`を大きくしてから、Marinaraを再起動してください。
 - `Outbound response exceeded 31457280 bytes`と表示された場合は、画像サービスの応答が、Marinaraがメモリーに読み込む応答のデフォルトの上限である30 MiBを超えています。ComfyUIでワークフローや参照画像をファイルに埋め込むと、この上限に達することがあります。ComfyUIでメタデータをオフにするか、`.env`の`IMAGE_GEN_MAX_RESPONSE_BYTES`を大きくしてMarinaraを再起動してください。ネイティブのGemini APIからストリーミングする4K画像には別の上限があります。[タイムアウトと画像応答の上限](CONFIGURATION.md#timeouts)を参照してください。
@@ -333,7 +333,7 @@ pnpm backgroundremover:install
 ## 音声、通話、TTS
 
 - **通話中にキャラクターが話さない。** 音声合成が設定されていません。**Connections → Text to Speech**(接続 → 音声合成)を開いてオンにし、生成元を選び、キーを入力し、声を選んで保存します。声のないキャラクターは、テキストだけで表示されます。
-- **音声が「No audio after N s」で止まる。** 音声サーバーの応答が、Marinaraの待ち時間より遅くなっています。ノートパソコン上のローカルサーバーでは、よくあることです。`N`は、現在のタイムアウトの値です。**Connections → Text to Speech**、またはメッセージに示された音声のアカウントで、**Request timeout (seconds)**(リクエストのタイムアウト、秒単位)を大きくしてください。[リクエストのタイムアウト](media/tts-setup.md#request-timeout)を参照してください。
+- **音声が「No audio after N s」で止まる。** 音声サーバーの応答が、Marinaraの待ち時間より遅くなっています。ノートパソコン上のローカルサーバーでは、よくあることです。`N`は、現在のタイムアウトの値です。**Connections → Text to Speech**、またはメッセージに示された音声の接続で、**Request timeout (seconds)**(リクエストのタイムアウト、秒単位)を大きくしてください。[リクエストのタイムアウト](media/tts-setup.md#request-timeout)を参照してください。
 - **マイクが動かない。** **Library → Agents**から**Calls**をインストールします。次に**Connections → Speech to text**(接続 → 音声認識)を開き、**On this device**(このデバイス上)の下にある**Local speech model**(ローカル音声モデル)を探して、Whisperのモデルを選び、**Download Whisper**(Whisperをダウンロード)をクリックします。Firefoxにはブラウザーの音声認識がないため、この手順が必要です。Callsをアンインストールすると、そのWhisperのモデルも削除されます。自分のサーバーを使うこともできます。[自分の音声認識サーバーを使う](conversation/calls.md#use-your-own-speech-to-text-server)を参照してください。
 - **Local Whisper is disabled in Lite mode**と表示される。liteイメージでは、ローカルの音声認識モデルを動かせません。通常のインストールを使ってください。
 

@@ -8,13 +8,15 @@ Abre **Library → Characters** (Biblioteca → Personajes). La página muestra 
 
 - **Browse online** (Explorar en línea) abre el [Card Browser](bot-browser.md) para buscar personajes en sitios públicos.
 - **Import** (Importar) trae un archivo de personaje. Consulta [Importar y exportar tarjetas de personaje](import-export.md).
-- **Nuevo personaje** abre la ventana **Crear personaje**, en blanco o a partir de una plantilla. La tarjeta **Nuevo personaje** de la cuadrícula hace lo mismo.
+- **Nuevo personaje** abre un personaje nuevo sin guardar como una página; se guarda cuando haces clic en **Guardar** (consulta [Crear un personaje](creating-and-editing-characters.md#create-a-character)). La tarjeta **Nuevo personaje** de la cuadrícula hace lo mismo, en blanco o a partir de una plantilla.
 - **Search characters or tag:name** (Buscar personajes o tag:nombre) filtra las tarjetas (consulta [Búsqueda](#search)).
 - **Tags** (Etiquetas), junto al cuadro de búsqueda, restringe las tarjetas a las etiquetas que elijas (consulta [Etiquetas](#tags)).
 - **Favourites** (Favoritos) y **Recently edited** (Editados recientemente) restringen las tarjetas. En un teléfono, están en una sola lista **Filter** (Filtrar).
 - El menú de orden ofrece **A to Z** (De la A a la Z), **Z to A** (De la Z a la A), **Newest** (Más recientes), **Oldest** (Más antiguos) y **My order** (Mi orden).
 - Los tres botones de tamaño hacen que las tarjetas sean pequeñas, medianas o grandes.
-- **New folder** (Nueva carpeta; el icono de carpeta) y **Select** (Seleccionar; el icono de marca de verificación) están junto al título de la página.
+- **New folder** (Nueva carpeta; el icono de carpeta) y **Select** (Seleccionar; el icono de marca de verificación) están junto al título de la página. Los personajes eliminados permanecen en [Eliminados recientemente](../chats/managing-chats.md#recently-deleted) durante 30 días.
+
+En cada página de listas de la Biblioteca, **Nuevo** abre un elemento nuevo sin guardar como una página. No se guarda nada hasta que haces clic en **Guardar**.
 
 En una ventana ancha, la página Personajes, como Inicio y las demás listas de la Biblioteca (Personas, Lorebooks, Presets, Conexiones, Agentes, Recursos y el resto), queda en una columna centrada de un ancho similar al de Inicio. Un personaje, lorebook o preset que abras para editar sigue usando todo el ancho.
 
@@ -40,7 +42,7 @@ Pasa el cursor sobre una tarjeta y haz clic en **⋯** en la esquina superior iz
 - **Añadir a favoritos** (o **Quitar de favoritos**) marca el personaje sin abrirlo.
 - **Export** (Exportar) descarga el personaje en el formato nativo de Marinara.
 - **Select** inicia la selección con esta tarjeta ya elegida.
-- **Delete** (Eliminar) elimina el personaje después de que lo confirmes.
+- **Delete** (Eliminar) mueve el personaje a **Eliminados recientemente** después de que lo confirmes. Aparece un mensaje **Se movió … a Eliminados recientemente** con **Deshacer** durante unos segundos. Después, puedes restaurarlo desde [Eliminados recientemente](../chats/managing-chats.md#recently-deleted) durante 30 días, con sus chats, vínculos a lorebooks, sprites y galería.
 
 ### Tu propio orden
 
@@ -62,7 +64,7 @@ Una carpeta abierta sin contenido indica que está vacía y cómo llenarla. Haz 
 
 **Etiquetas** en la barra enumera todas las etiquetas de tu biblioteca: elegir una la añade a todos los personajes seleccionados, o la quita si todos ya la tienen. **Nueva etiqueta…**, arriba, añade una etiqueta que escribas a todos ellos. Si el nombre coincide con una etiqueta existente salvo en mayúsculas y minúsculas, se usa la existente.
 
-**Export** descarga un único zip llamado `marinara-characters.zip`. **Delete** te pide que confirmes primero. Haz clic en **X** en la barra o pulsa <kbd>Esc</kbd> para detener la selección.
+**Export** descarga un único zip llamado `marinara-characters.zip`. **Delete** te pide que confirmes primero y luego mueve los personajes a **Eliminados recientemente**; una sola acción de **Deshacer** los devuelve a todos. Haz clic en **X** en la barra o pulsa <kbd>Esc</kbd> para detener la selección.
 
 El orden **Favorites first** (Favoritos primero) y la eliminación de una etiqueta de todos los personajes están en el panel Characters del diseño clásico, descrito a continuación. Cambia a él con **New layout** (Diseño nuevo) en **Settings → Appearance → Theme** (Configuración → Apariencia → Tema), y vuelve de la misma forma.
 

@@ -16,7 +16,7 @@ Galeria samego czatu działa inaczej. Trzyma ilustracje scen i wygenerowane zał
 ### Dodawanie obrazów
 
 1. Otwórz **Obrazy → Galeria** i wybierz **Obrazy**.
-2. Przeciągnij pliki obrazów na pole **Upload Character Images** albo kliknij je, żeby wybrać pliki. W personie to pole nosi nazwę **Upload Persona Images**.
+2. Przeciągnij pliki obrazów na pole **Prześlij obrazy postaci** albo kliknij je, żeby wybrać pliki. W personie to pole nosi nazwę **Prześlij obrazy persony**.
 3. Poczekaj na koniec wgrywania. Nowe obrazy pojawiają się w siatce.
 
 Kliknij obraz, żeby zobaczyć go w powiększeniu. Każdy kafelek ma przycisk pobierania i przycisk usuwania.
@@ -24,7 +24,7 @@ Kliknij obraz, żeby zobaczyć go w powiększeniu. Każdy kafelek ma przycisk po
 ### Dodawanie wideo
 
 1. Otwórz **Obrazy → Galeria** i wybierz **Filmy**.
-2. Przeciągnij pliki wideo na pole **Upload Character Videos** albo kliknij je, żeby wybrać pliki. W personie to pole nosi nazwę **Upload Persona Videos**.
+2. Przeciągnij pliki wideo na pole **Prześlij wideo postaci** albo kliknij je, żeby wybrać pliki. W personie to pole nosi nazwę **Prześlij wideo persony**.
 3. Poczekaj na koniec wgrywania.
 
 Obsługiwane formaty to MP4, WebM i MOV. Najnowsze wideo są na początku listy. To, które wideo ze scen i klipy pojawiają się u której postaci, opisuje sekcja [Które wideo są wymieniane](#which-videos-are-listed).

@@ -16,7 +16,7 @@ Die Galerie eines Chats ist etwas anderes. Sie enthält Szenenillustrationen und
 ### Bilder hinzufügen
 
 1. Öffne **Bilder → Galerie** und wähle **Bilder**.
-2. Zieh Bilddateien auf **Upload Character Images** (Charakterbilder hochladen) oder klick darauf, um Dateien auszuwählen. Bei einer Persona heißt das Feld **Upload Persona Images**.
+2. Zieh Bilddateien auf **Charakterbilder hochladen** oder klick darauf, um Dateien auszuwählen. Bei einer Persona heißt das Feld **Persona-Bilder hochladen**.
 3. Warte, bis der Upload abgeschlossen ist. Die neuen Bilder erscheinen im Raster.
 
 Klick auf ein Bild, um es größer zu sehen. Jede Kachel hat ein Bedienelement zum Herunterladen und eines zum Löschen.
@@ -24,7 +24,7 @@ Klick auf ein Bild, um es größer zu sehen. Jede Kachel hat ein Bedienelement z
 ### Videos hinzufügen
 
 1. Öffne **Bilder → Galerie** und wähle **Videos**.
-2. Zieh Videodateien auf **Upload Character Videos** (Charaktervideos hochladen) oder klick darauf, um Dateien auszuwählen. Bei einer Persona heißt das Feld **Upload Persona Videos**.
+2. Zieh Videodateien auf **Charaktervideos hochladen** oder klick darauf, um Dateien auszuwählen. Bei einer Persona heißt das Feld **Persona-Videos hochladen**.
 3. Warte, bis der Upload abgeschlossen ist.
 
 Unterstützt werden MP4, WebM und MOV. Die neuesten Videos stehen oben. Welche Szenenvideos und Clips bei welchem Charakter erscheinen, steht unter [Welche Videos aufgelistet werden](#which-videos-are-listed).

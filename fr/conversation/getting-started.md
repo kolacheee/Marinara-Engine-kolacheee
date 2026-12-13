@@ -4,7 +4,7 @@ Le mode Conversation est le chat de style messagerie : un ou plusieurs personnag
 
 ## Démarrer un chat Conversation
 
-**Avant de commencer :** ajoute un compte dans **Connections** (connexions) (voir [Se connecter à un fournisseur d'IA](../connections/connecting-to-a-provider.md)) et aie au moins un personnage. Une persona, la fiche de personnage qui te représente, est facultative (voir [Personas utilisateur](../characters/personas.md)).
+**Avant de commencer :** ajoute une connexion dans **Connections** (connexions) (voir [Se connecter à un fournisseur d'IA](../connections/connecting-to-a-provider.md)) et aie au moins un personnage. Une persona, la fiche de personnage qui te représente, est facultative (voir [Personas utilisateur](../characters/personas.md)).
 
 1. Clique sur **Conversation** sur l'écran d'accueil. Ou ouvre tes chats (**Bibliothèque** en haut à droite, puis **Chats** en haut de la barre latérale), choisis l'onglet **Conversation** et clique sur **Nouveau**.
 2. La page **Nouvelle conversation** s'ouvre dans son propre onglet. Clique sur le titre en haut pour nommer le chat (facultatif).
@@ -76,7 +76,7 @@ Ta présence est une pastille colorée en bas de la liste des chats. Elle est la
 
 Si tu restes **Active** et ne fais rien pendant 10 minutes, Marinara passe à **Idle** et repasse à **Active** quand tu reviens. Si tu choisis toi-même un statut, ce changement automatique s'arrête jusqu'à ce que tu choisisses à nouveau **Active**. **Idle** n'arrête pas les check-ins.
 
-À côté de la pastille, le champ de statut affiche "Statut pour les personnages" quand il est vide. Saisis ton activité actuelle (jusqu'à 120 caractères) pour que les personnages la connaissent. Les entrées récentes apparaissent sous **Statut récent** pour que tu puisses les réutiliser. Le **×** à côté d'une entrée récente la retire de la liste ; ton statut actuel reste en place.
+À côté de la pastille, le champ de statut affiche "Ton statut" quand il est vide. Saisis ton activité actuelle (jusqu'à 120 caractères) pour que les personnages la connaissent. Les entrées récentes apparaissent sous **Statut récent** pour que tu puisses les réutiliser. Le **×** à côté d'une entrée récente la retire de la liste ; ton statut actuel reste en place.
 
 ## Réagir et être notifié
 

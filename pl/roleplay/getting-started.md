@@ -6,7 +6,7 @@ Wybierz tryb Roleplay do sceny z opowieści. Do zwykłego pisania wiadomości wy
 
 ## Rozpocznij roleplay
 
-Zanim zaczniesz: dodaj konto w **Połączenia**. Zobacz [Łączenie z dostawcą AI](../connections/connecting-to-a-provider.md).
+Zanim zaczniesz: dodaj połączenie w **Połączenia**. Zobacz [Łączenie z dostawcą AI](../connections/connecting-to-a-provider.md).
 
 1. Kliknij **Roleplay** na ekranie głównym. Możesz też otworzyć czaty (**Biblioteka** w prawym górnym rogu, a potem **Czaty** u góry paska bocznego), wybrać zakładkę **Roleplay** i kliknąć **Nowy**.
 2. Strona **Nowy roleplay** otwiera się we własnej karcie. Kliknij tytuł u góry, aby nadać nazwę historii (opcjonalnie).
@@ -92,7 +92,7 @@ Obok **Głębokość wstawienia** są jeszcze dwa ustawienia:
 | Ustawienie | Do czego służy |
 | --- | --- |
 | **Co N wiadomości** | Jak często notatka jest wysyłana. 1 (domyślnie) wysyła ją przy każdej odpowiedzi, a 0 ją wyłącza. Przy wartości 3 jest wysyłana, gdy liczba twoich wiadomości w czacie jest wielokrotnością 3, tak jak w aplikacji SillyTavern. |
-| **Rola** | W czyim imieniu przemawia notatka. **System** (domyślnie) wysyła ją jako instrukcję na ustawionej głębokości. **Użytkownik** lub **Asystent** dodaje ją na końcu twojej wiadomości albo wiadomości postaci na tej głębokości, zamiast wysyłać osobną wiadomość, ponieważ większość modeli oczekuje jednej wiadomości systemowej na początku oraz naprzemiennych tur twoich i AI. Jeśli wiadomość na tej głębokości ma inną rolę, notatka trafia do najbliższej starszej wiadomości z wybraną rolą. |
+| **Rola** | W czyim imieniu przemawia notatka. **System** (domyślnie) wysyła ją jako instrukcję na ustawionej głębokości. Gdy **Przetwarzanie końcowe wiadomości** ma wartość **Łącz wiadomości o tej samej roli** (domyślną w ustawieniach generowania modelu i presetu), instrukcja trafia do wnętrza wiadomości, po której się znalazła, twojej lub postaci, więc podgląd promptu pokazuje ją w wiadomości **Ty** lub postaci. To zamierzone działanie; **Zachowaj osobne wiadomości** wysyła ją jako osobną wiadomość. **Użytkownik** lub **Asystent** dodaje ją na końcu twojej wiadomości albo wiadomości postaci na tej głębokości, zamiast wysyłać osobną wiadomość, ponieważ większość modeli oczekuje jednej wiadomości systemowej na początku oraz naprzemiennych tur twoich i AI. Jeśli wiadomość na tej głębokości ma inną rolę, notatka trafia do najbliższej starszej wiadomości z wybraną rolą. |
 
 **Podejrzyj prompt** pokazuje, do której wiadomości trafiła notatka. Zobacz [Podgląd promptu](../chats/peek-prompt.md).
 
@@ -170,7 +170,7 @@ Jeśli to nie zadziałało: przy opcji **Tylko biblioteka** prześlij dźwięk z
 
 Włącz **HTML Artifacts**, aby narrator mógł utworzyć jeden przedmiot ze świata opowieści, na przykład stronę księgi zaklęć, szyld, szkic na kartce listu albo odczyt z terminala. Komenda to `[html: prompt="..."]`. Nie wymaga agenta. O artefakt możesz też poprosić samodzielnie komendą `/html <what you want>`.
 
-Artefakt pojawia się w miejscu, w którym narrator umieścił komendę, gdy odpowiedź jest już ukończona. W układzie Visual Novel widać tylko znacznik. Jedna odpowiedź może utworzyć najwyżej 3 artefakty, a każdy z nich to osobne żądanie do modelu. Żądanie korzysta z połączenia agenta **Immersive HTML**, jeśli ten agent je ma, w przeciwnym razie z twojego domyślnego połączenia agentów, a w ostatniej kolejności z połączenia czatu. Ustawienie **Parallel requests** (równoległe żądania) tego połączenia (w edytorze konta) określa, ile żądań działa naraz. Do zwykłej ostylowanej strony wystarczą wbudowane rodzaje **Documents**, które są darmowe i działają natychmiast.
+Artefakt pojawia się w miejscu, w którym narrator umieścił komendę, gdy odpowiedź jest już ukończona. W układzie Visual Novel widać tylko znacznik. Jedna odpowiedź może utworzyć najwyżej 3 artefakty, a każdy z nich to osobne żądanie do modelu. Żądanie korzysta z połączenia agenta **Immersive HTML**, jeśli ten agent je ma, w przeciwnym razie z twojego domyślnego połączenia agentów, a w ostatniej kolejności z połączenia czatu. Ustawienie **Równoległe żądania** tego połączenia (w edytorze połączenia) określa, ile żądań działa naraz. Do zwykłej ostylowanej strony wystarczą wbudowane rodzaje **Documents**, które są darmowe i działają natychmiast.
 
 Narrator nie widzi kodu HTML artefaktu. W kolejnych turach widzi jego krótką wersję w postaci zwykłego tekstu: czytelny tekst artefaktu i jedną linijkę o tym, jak wygląda. Otwórz znacznik "used html command" pod wiadomością, żeby przeczytać lub edytować ten tekst albo usunąć artefakt, co usuwa go też z pamięci narratora. Jeśli przebieg się nie uda, znacznik podaje przyczynę.
 

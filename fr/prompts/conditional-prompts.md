@@ -269,7 +269,7 @@ Un modèle de décision intégré capable de lire les images (Liquid d1, Valen, 
 - Les images sont les fichiers téléversés, les selfies de la galerie et les illustrations ; les clips sont les vidéos de scène générées. Leur taille est d'abord réduite.
 - Chaque image ou clip ralentit l'énoncé. Les détails du modèle indiquent le temps nécessaire sur ton ordinateur une fois qu'il y a fonctionné.
 - `media_within:N` ne pose l'énoncé que si l'un des N derniers messages contient une image (ou un clip, avec `clips:`). Aux autres tours, il vaut non et n'est pas posé.
-- Les énoncés qui demandent les mêmes images partagent une seule requête. Un modèle qui ne lit que le texte, ou une connexion Decision hébergée, n'en reçoit jamais.
+- Les énoncés qui demandent les mêmes images partagent une seule requête. Un modèle qui ne lit que le texte, ou une connexion Decision hébergéee, n'en reçoit jamais.
 
 Tu peux combiner tous les modificateurs dans n'importe quel ordre : `decision:"..." priority:high sticky:3 cooldown:5 every:2`.
 
@@ -321,9 +321,9 @@ Seuls les énoncés qu'une étape peut utiliser entrent dans son plan : sections
 
 #### Requêtes et durée
 
-Sur un compte Decision hébergé, un tour peut produire plusieurs requêtes facturées. Les énoncés peuvent être regroupés, mais l'activation des lorebooks, le contenu des entrées nouvellement activées, les correspondances récursives et les phases des agents peuvent nécessiter d'autres lots. Un modèle de chat local ajoute du temps de calcul plutôt que des frais, et répond à un `decision_choice:` par une question oui/non par option.
+Sur une connexion Decision hébergée, un tour peut produire plusieurs requêtes facturées. Les énoncés peuvent être regroupés, mais l'activation des lorebooks, le contenu des entrées nouvellement activées, les correspondances récursives et les phases des agents peuvent nécessiter d'autres lots. Un modèle de chat local ajoute du temps de calcul plutôt que des frais, et répond à un `decision_choice:` par une question oui/non par option.
 
-Chaque requête a un délai : 1,5 seconde par défaut pour un compte Decision hébergé, ou 4 secondes pour un compte de modèle de chat compatible OpenAI ou pour un modèle local. Voir [Délais](../connections/decision-models.md#time-limits). Un modèle local de raisonnement s'abstient avant la réponse, sauf si tu actives **Also gate agents that run before the reply** (évaluer aussi les agents exécutés avant la réponse).
+Chaque requête a un délai : 1,5 seconde par défaut pour une connexion Decision hébergée, ou 4 secondes pour une connexion de modèle de chat compatible OpenAI ou pour un modèle local. Voir [Délais](../connections/decision-models.md#time-limits). Un modèle local de raisonnement s'abstient avant la réponse, sauf si tu actives **Also gate agents that run before the reply** (évaluer aussi les agents exécutés avant la réponse).
 
 <a id="answer-reuse"></a>
 
@@ -350,7 +350,7 @@ Sur un compte Anthropic direct avec **Activer la mise en cache du prompt** (acti
 Causes probables, dans l'ordre :
 
 1. Aucun modèle de décision n'est défini. Toutes les conditions de décision sont fausses. L'éditeur affiche un avertissement sous chaque champ qui en utilise une.
-2. Le modèle de décision ne répond pas : clé incorrecte, plus de crédits ou limite de requêtes sur un compte hébergé, modèle local arrêté ou trop lent, ou modèle de décision installé qui n'a pas démarré.
+2. Le modèle de décision ne répond pas : clé incorrecte, plus de crédits ou limite de requêtes sur une connexion hébergée, modèle local arrêté ou trop lent, ou modèle de décision installé qui n'a pas démarré.
 3. C'est un modèle de raisonnement qui s'abstient avant la réponse.
 4. Trop d'énoncés à l'étape de planification, au-delà du budget.
 5. Il répond, mais sous son seuil. C'est généralement une question de formulation.

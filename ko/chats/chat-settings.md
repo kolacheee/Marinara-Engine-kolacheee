@@ -6,7 +6,7 @@
 
 채팅을 연 다음 오른쪽 위의 **Chat settings**를 클릭하세요. 휴대폰이나 세로로 든 태블릿에서는 오른쪽 위의 슬라이더 아이콘을 탭하세요. 화면에 따라 섹션이 열리는 방식이 다릅니다.
 
-- **컴퓨터나 가로로 든 태블릿**: Chat settings가 사이드바를 대신해 오른쪽 패널로 열립니다. 섹션 제목을 클릭하면 열리고, 다시 클릭하면 접힙니다. 위쪽의 **Edit**(편집)에서 섹션 순서를 바꾸거나, 숨기거나, 별도 창으로 꺼내고, 패널을 **Docked**(고정)나 **Floating**(이동 가능)으로 설정하고, 채팅 구성을 고를 수 있습니다. 마치면 **Done**(완료)을 클릭하세요. **X**는 패널을 닫습니다.
+- **컴퓨터나 가로로 든 태블릿**: Chat settings가 사이드바 옆, 채팅 오른쪽에 패널로 열립니다. 섹션 제목을 클릭하면 열리고, 다시 클릭하면 접힙니다. 위쪽의 **Edit**(편집)에서 섹션 순서를 바꾸거나, 숨기거나, 별도 창으로 꺼내고, 패널을 **Docked**(고정)나 **Floating**(이동 가능)으로 설정하고, 채팅 구성을 고를 수 있습니다. 마치면 **Done**(완료)을 클릭하세요. **X**는 패널을 닫습니다.
 - **휴대폰이나 세로로 든 태블릿**: 시트가 열립니다. 휴대폰에서는 아래에서 올라오고, 태블릿에서는 페이지를 옮겨도 크기가 유지되는 전체 높이의 시트가 오른쪽에 열립니다. 자주 쓰는 행(**Connection**(연결), **Prompt preset**(프롬프트 프리셋), **Persona**(페르소나), **Lorebooks**(로어북)), **Agents**(에이전트), **Trackers**(트래커), **Translate**(번역) 스위치와 **All settings**(모든 설정)가 있습니다. **All settings**에는 모든 섹션이 **Model**(모델), **People**(참여자), **Memory**(기억), **Agents and tools**(에이전트 및 도구), **Appearance**(모양), **Writing**(글쓰기), **This chat**(이 채팅)으로 묶여 나열됩니다. 행을 탭하면 해당 섹션이 자체 페이지로 열리고, 뒤로 화살표를 탭하면 돌아옵니다.
 
 채팅을 만들어도 Chat settings가 자동으로 열리지는 않습니다. 첫 채팅에서 첫 답변을 받은 뒤 몇 초간 입력이나 탭을 멈추면 작은 팁이 **Chat settings**를 가리킵니다. **Got it**(확인)을 클릭하세요. 먼저 Chat settings를 열면 이 팁은 표시되지 않습니다. 채팅의 **?** Help 버튼은 채팅의 각 부분에 번호를 붙이고 메시지 아래 아이콘을 설명하는 도움말을 화면 위에 표시합니다. 아무 곳이나 클릭하거나 탭하면 닫힙니다. 도움말 아래의 **Hide Help button permanently**(도움말 버튼 영구 숨기기)를 누르면 채팅에서 Help 버튼이 사라집니다.
@@ -59,7 +59,7 @@ Chat settings 위쪽의 **Find a setting**(설정 찾기)에 입력하세요. �
 - **Chat variables**(채팅 변수): `{{name}}`으로 다시 쓰는 이름 붙은 텍스트입니다. 아래를 참고하세요.
 - **Connected chats**(연결된 채팅): 채팅을 다른 채팅과 연결합니다. [Conversation을 Roleplay나 Game에 연결하기](connected-chats.md)를 참고하세요.
 - **Lorebooks**(로어북): 세계 설정을 붙입니다. [로어북 개요](../lorebooks/overview.md)를 참고하세요.
-- **Chat Summary**(채팅 요약): 요약을 검토하고 만듭니다. [Memory Recall과 채팅 요약](../agents/memory.md#chat-summary-roleplay)을 참고하세요. 요약이 적용되는 채팅에 있습니다.
+- **Summaries**(요약): 요약을 검토하고 만듭니다. [Memory Recall과 채팅 요약](../agents/memory.md#summaries-in-roleplay)을 참고하세요. 요약이 적용되는 채팅에 있습니다.
 - **Active context**(활성 컨텍스트): 이 채팅에서 활성화된 로어북과 컨텍스트를 보여 줍니다. [토큰 예산과 재귀](../lorebooks/token-budgets.md#seeing-skipped-entries-in-active-context)를 참고하세요.
 - **Agents**(에이전트): 도우미를 켭니다. [에이전트: 채팅을 도와주는 AI](../agents/agents-overview.md)를 참고하세요.
 - **Agent activity**(에이전트 활동): 에이전트가 한 일을 보여 줍니다. 트래커를 다시 실행하고, 에이전트를 재시도하거나 중지하고, 트래커를 비울 수 있습니다. [에이전트 활동](../roleplay/getting-started.md#agent-activity)을 참고하세요. 에이전트나 Advanced Memory를 켠 Roleplay 채팅에 있습니다.
@@ -82,9 +82,9 @@ Conversation 채팅에는 캐릭터가 먼저 메시지를 보내는 Autonomous 
 1. **Chat settings**를 열고 **Connection** 섹션을 여세요.
 2. **Model**(모델) 필드를 탭하세요. 현재 모델이 표시됩니다.
 3. 채팅이 **Main**(메인)을 따른다고 표시되는지 확인하세요. Main은 **Connections**(연결)에서 정한 기본 모델입니다.
-4. 모델을 고르세요. 선택 창은 채팅 입력란의 모델 버튼과 같습니다. 현재 모델이 맨 위에 있고, 그 아래에 최근 모델과 별표한 모델이 계정별로 묶여 있습니다. 모델과 계정을 한꺼번에 검색하거나, **Browse**(찾아보기)로 한 계정의 카탈로그를 여세요.
+4. 모델을 고르세요. 선택 창은 채팅 입력란의 모델 버튼과 같습니다. 현재 모델이 맨 위에 있고, 그 아래에 최근 모델과 별표한 모델이 연결별로 묶여 있습니다. 모델과 연결을 한꺼번에 검색하거나, **Browse**(찾아보기)로 한 연결의 카탈로그를 여세요.
 
-**Same as Main**(Main과 동일)은 채팅에 따로 고른 모델을 지우므로, Main을 바꾸면 이 채팅도 함께 바뀝니다. **Shuffle**(셔플)은 풀에서 답변마다 다른 모델을 고릅니다. [Shuffle](../connections/organizing-connections.md#shuffle)을 참고하세요. 계정에 키가 필요하거나 계정이 꺼져 있으면, 그 계정의 모델을 고를 때 복구 작업으로 이어집니다. 계정을 추가하려면 [AI 제공자에 연결하기](../connections/connecting-to-a-provider.md)를 참고하세요.
+**Same as Main**(Main과 동일)은 채팅에 따로 고른 모델을 지우므로, Main을 바꾸면 이 채팅도 함께 바뀝니다. **Shuffle**(셔플)은 풀에서 답변마다 다른 모델을 고릅니다. [Shuffle](../connections/organizing-connections.md#shuffle)을 참고하세요. 연결에 키가 필요하거나 연결이 꺼져 있으면, 그 연결의 모델을 고를 때 복구 작업으로 이어집니다. 연결을 추가하려면 [AI 제공자에 연결하기](../connections/connecting-to-a-provider.md)를 참고하세요.
 
 ## 채팅 사용량 확인하기
 
@@ -131,9 +131,9 @@ Chat settings 맨 끝의 **Usage** 섹션은 이 채팅에서 사용한 토큰�
 
 - 이동: 제목 표시줄을 끌어 옮기세요. 제목 표시줄에 포커스를 맞추고 방향키를 써도 됩니다. <kbd>Shift</kbd>를 함께 누르면 더 크게 움직입니다.
 - 크기 변경: 가장자리나 모서리를 끌어당기세요. 오른쪽 아래 손잡이에 포커스를 맞추고 방향키를 써도 됩니다.
-- 고정: 제목 표시줄의 **⋯**를 클릭한 다음 **Pin window**(창 고정)를 클릭하세요. 고정한 창은 다른 곳을 클릭해도 열려 있고, 새로고침한 뒤에도 다시 열립니다. 고정하지 않은 창은 창 밖을 클릭하거나 <kbd>Esc</kbd>를 누르면 닫힙니다. 단, 입력 중이거나 열린 메뉴를 쓰는 중에는 닫히지 않습니다.
+- 고정: 제목 표시줄의 **⋯**를 클릭한 다음 **Pin window**(창 고정)를 클릭하세요. 고정한 창은 다른 곳을 클릭하거나 <kbd>Esc</kbd>를 눌러도 열려 있고, 새로고침한 뒤에도 다시 열립니다. 고정하지 않은 창은 창 밖을 클릭하거나 <kbd>Esc</kbd>를 누르면 닫힙니다. 단, 입력 중이거나 열린 메뉴를 쓰는 중에는 닫히지 않습니다.
 - 잠금: **⋯**를 클릭한 다음 **Lock window**(창 잠그기)를 클릭하세요. 창을 옮기거나 크기를 바꿀 수 없고, 버튼도 제자리에 머뭅니다. 창을 여는 것은 여전히 가능합니다.
-- 닫기: **X**를 클릭하세요.
+- 닫기: **X**를 클릭하세요. 고정된 패널은 그 안에서 <kbd>Esc</kbd>를 눌러도 닫힙니다(입력란에 입력하거나 열린 메뉴를 쓰는 중에는 닫히지 않습니다). 다른 곳을 클릭하면 열린 채로 유지됩니다.
 
 창의 제목 표시줄에는 **⋯**와 **X**만 있습니다. **Reset view** 같은 다른 버튼은 **⋯** 메뉴에서 고정 위치 선택지, **Pin window**, **Lock window** 옆의 행으로 표시됩니다.
 
@@ -143,7 +143,7 @@ Chat settings 맨 끝의 **Usage** 섹션은 이 채팅에서 사용한 토큰�
 
 제목 표시줄에는 다음 버튼이 있습니다.
 
-- **Help**(**?**)는 채팅의 컨트롤을 설명하는 라벨을 보여 줍니다. 휴대폰에서는 먼저 Chat settings를 닫습니다. 숨기려면 **Settings → General → Confirmations & help → Hide chat Help button**(설정 → 일반 → 확인 및 도움말 → 채팅 도움말 버튼 숨기기)을 켜세요.
+- **Help**(**?**)는 채팅의 컨트롤을 설명하는 라벨을 보여 줍니다. 휴대폰에서는 먼저 Chat settings를 닫습니다. 숨기려면 **Settings → General → Confirmations & help → Show the Help button in chats**를 끄세요.
 - **Reset view**(보기 초기화, 원형 화살표)는 확인을 받은 뒤 이 채팅의 처음 배치를 복원합니다. 꺼낸 섹션은 제자리로 돌아가고, 창 크기와 위치, 고정, 잠금이 초기화됩니다.
 - **Favorite layout**(즐겨찾는 레이아웃, 별)은 이 배치를 새 채팅용으로 저장합니다. [새 채팅의 배치 고르기](#choosing-a-layout-for-new-chats)를 참고하세요.
 - **Tracker panel**(주사위 아이콘)은 에이전트나 Advanced Memory를 쓰는 Roleplay 채팅에서 패널을 켜고 끕니다. Chat settings가 고정되어 있거나 떠 있는 창이거나 모두 제목 표시줄에 있습니다. **Quick** 보기의 **Tracker panel** 스위치(**Agents**, **Translate** 옆)와 **Agents → Trackers control**(에이전트 → 트래커 제어)의 **Tracker panel** 행도 같은 스위치이며, **Find a setting**이나 **Ctrl+K**에서 "트래커"를 검색하면 찾을 수 있습니다. 컴퓨터에서는 채팅 옆에 패널이 열립니다(가로로 든 iPad에서는 채팅 가장자리 위에 열립니다). 휴대폰이나 세로로 든 태블릿에서는 상단 바 아래의 장면 표시줄로 엽니다. **Settings → Roleplay → Tracker panel**(설정 → 롤플레이 → 트래커 패널)의 Tracker panel 환경설정도 함께 바뀝니다.

@@ -213,6 +213,31 @@ L'éditeur de thème contient une section dépliable **CSS Variable Reference** 
 
 Un thème peut définir n'importe quelle variable CSS utilisée par Marinara, pas seulement celles-ci. Certains effets ont leurs propres variables. Par exemple, `--marinara-theme-accent-pulse: enabled` demande l'animation de pulsation de l'accentuation.
 
+## Quelle variable colore quelle surface
+
+Certaines variables colorent plus de surfaces que leur nom dans le tableau ne le laisse penser, et les Paramètres en remplacent deux par une autre. Si une modification semble sans effet, cherche la surface ici.
+
+| Surface | Variable utilisée |
+| --- | --- |
+| La barre latérale et un panneau ouvert à côté ou flottant dans sa propre fenêtre (Paramètres, Chats, Personnages, Personas, Lorebooks, Presets, Connexions, Agents) | `--sidebar` |
+| Les pages d'édition (éditeurs de personnage, de persona, de preset, de lorebook, de connexion et d'agent) | `--sidebar` en mode sombre avec le thème visuel Default, sinon `--background` |
+| Les cartes, les encarts dans les éditeurs et les panneaux et boutons des contrôles du chat | `--card` |
+| Les menus déroulants | `--popover` |
+| Réglages du chat et les autres fenêtres du chat | `--mari-window-bg`. Si elle n'est pas définie, la couleur propre au style des widgets du chat est utilisée (les styles Mari et Dottore en définissent une), puis `--card`. Avec ces styles, `--card` seule ne recolore pas les fenêtres ; définis `--mari-window-bg` (voir [Styliser les fenêtres et tiroirs du chat](#styling-chat-windows-and-drawers)) |
+| La page derrière tout le reste | `--background` |
+
+**Dans les Paramètres**, `--background` et `--secondary` sont toutes deux réglées sur `--sidebar` : modifier `--background` n'y a donc aucun effet. Les cartes des sections des Paramètres utilisent cette couleur à 55 % : une couleur `--sidebar` translucide s'applique donc deux fois. Avec une opacité de 0,65, celle des cartes atteint environ 0,36.
+
+**Pour un thème translucide ("verre")**, garde `--background` opaque et rends translucides les surfaces par-dessus. Un panneau flottant au-dessus d'un autre contenu a besoin de plus d'opacité pour rester lisible qu'un panneau placé à côté. Si les panneaux sont difficiles à lire, augmente d'abord l'opacité de `--sidebar`, puis de `--card`, puis des couleurs `--mari-window-*` :
+
+```css
+:root {
+  --background: #0b1220;
+  --sidebar: rgb(16 28 46 / 0.88);
+  --card: rgb(24 40 64 / 0.8);
+}
+```
+
 ## Habiller les fenêtres et tiroirs du chat
 
 Sur ordinateur, **Réglages du chat** s'ouvre dans une fenêtre déplaçable. Ses sections repliables sont appelées **drawers** (tiroirs). Un tiroir peut se détacher dans sa propre fenêtre, puis se réduire à un petit bouton déplaçable, appelé **bubble** (bulle).
@@ -308,6 +333,33 @@ Définis une variable dans `:root` pour changer toutes les fenêtres, ou sur un 
 }
 ```
 
+## Styliser les panneaux flottants
+
+Sur ordinateur, Paramètres, Chats, Personnages, Personas, Lorebooks, Presets, Connexions et Agents peuvent flotter dans leur propre fenêtre (voir [Faire flotter un panneau à côté de ton travail](../settings/settings-overview.md#float-a-panel-beside-your-work-computer)). Ces fenêtres ne sont pas des fenêtres du chat : les classes ci-dessus ne les ciblent donc pas. Un thème peut utiliser celles-ci :
+
+| Partie | Classe ou attribut |
+| --- | --- |
+| La couche qui contient un panneau flottant | `.mari-snap-float` |
+| La fenêtre du panneau | `.mari-snap-float__panel` |
+| Sa barre de titre | `.mari-snap-float__header` |
+| La position de la fenêtre | `data-snap-float` sur `.mari-snap-float` : `"free"` quand elle est placée librement, `"left"` ou `"right"` quand elle est ancrée à un bord de l'écran, `"max"` quand elle remplit l'écran |
+
+Le fond de la fenêtre est `--sidebar` : un thème qui définit `--sidebar` le recolore donc déjà. Utilise les classes pour les bordures, les arrondis, les ombres ou le flou derrière la fenêtre. Les règles de ton thème remplacent celles par défaut sans `!important` :
+
+```css
+.mari-snap-float__panel {
+  backdrop-filter: blur(14px);
+}
+
+.mari-snap-float[data-snap-float="free"] > .mari-snap-float__panel {
+  box-shadow:
+    0 0 0 1px rgb(120 170 255 / 0.3),
+    0 24px 48px -12px rgb(0 0 0 / 0.5);
+}
+```
+
+Modifie seulement l'apparence de ces fenêtres. N'utilise jamais ces classes pour masquer, recouvrir ou déplacer un contrôle.
+
 ## Habiller les messages, les champs de saisie et les contrôles du chat
 
 Les trois interrupteurs **Apply preset** permettent aussi à un thème personnalisé d'utiliser le design des widgets dans le reste du chat. Un thème peut remplacer chaque partie avec les variables ci-dessous. Demande à Professor Mari un thème de chat assorti si tu préfères ne pas écrire le CSS toi-même.
@@ -348,6 +400,8 @@ Par exemple, avec **Apply preset font** et **Apply preset colors** activés :
 
 Les variables non définies suivent les réglages et le preset des widgets. L'interrupteur correspondant doit être activé pour que ces variables s'appliquent via le style intégré. Les messages Conversation gardent leur propre forme même quand **Apply preset shape** est activé. Les thèmes personnalisés peuvent aussi cibler directement les classes ; garde les contours de focus, les menus et le contenu des messages hors de tout découpage décoratif.
 
+Les bulles de Conversation s'arrêtent à `32rem` par défaut. Définis `--mari-conversation-bubble-max-width` pour changer cette limite, avec ou sans les interrupteurs **Appliquer le preset**, par exemple `:root { --mari-conversation-bubble-max-width: 100%; }`. Sur ordinateur, **Custom bubble width** (largeur personnalisée des bulles) dans **Paramètres → Conversation → Disposition Conversation** garde la priorité tant que ce réglage est activé.
+
 Sur téléphone, le menu à trois points se déploie en boutons ronds. Son déclencheur est `[data-chat-tools-menu-button]`, la pile ouverte est `[data-chat-tools-menu]`, et chaque élément de liste porte `data-chat-tools-menu-item` avec l'ID de sa fenêtre. Les boutons d'outils utilisent `.mari-window-bubble.mari-chat-tools-button` et `data-chat-tools-menu-tool` avec ce même ID. La pile n'a pas de cadre de fenêtre ; ses boutons suivent les couleurs des widgets et la taille des boutons, indépendamment des trois interrupteurs pour le reste du chat, tout en gardant leur forme ronde.
 
 ## Styliser les fiches de personnage
@@ -372,10 +426,14 @@ La fiche d’un système de règles a le même aspect dans Roleplay et Game. Ces
 Cet exemple affiche le rang 2 d’un système par deux étoiles. Ajoute une paire de règles pour chaque rang à changer. Réserve-le aux rangs affichés en points, noms, chiffres romains ou nombres : avec des valeurs de test, `__rank-value` contient cette valeur et la masquerait.
 
 ```css
-.mari-ruleset-sheet[data-ruleset="local/my-rules"] .mari-ruleset-sheet__rank[data-rank="2"] .mari-ruleset-sheet__rank-value {
+.mari-ruleset-sheet[data-ruleset="local/my-rules"]
+  .mari-ruleset-sheet__rank[data-rank="2"]
+  .mari-ruleset-sheet__rank-value {
   font-size: 0;
 }
-.mari-ruleset-sheet[data-ruleset="local/my-rules"] .mari-ruleset-sheet__rank[data-rank="2"] .mari-ruleset-sheet__rank-value::after {
+.mari-ruleset-sheet[data-ruleset="local/my-rules"]
+  .mari-ruleset-sheet__rank[data-rank="2"]
+  .mari-ruleset-sheet__rank-value::after {
   content: "★★";
   font-size: 0.6875rem;
 }

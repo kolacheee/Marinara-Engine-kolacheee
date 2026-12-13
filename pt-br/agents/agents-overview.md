@@ -6,11 +6,11 @@ Os agentes são pequenos ajudantes de IA que rodam em volta da resposta principa
 
 Os agentes são ativados por chat, não por personagem. Dois chats com o mesmo personagem podem rodar agentes diferentes.
 
-Uma instalação nova não tem nenhum agente opcional. Instale-os pela **Biblioteca → Agentes**, a loja dos pacotes oficiais instalados com um clique. No layout clássico, ela se chama **Agent Organizer**. O código-fonte e o catálogo são públicos em [Pasta-Devs/Marinara-Agents](https://github.com/Pasta-Devs/Marinara-Agents). Instale por essa página, para que Marinara possa verificar a compatibilidade, as permissões e os hashes dos arquivos. Para saber o que cada agente faz, veja [Referência dos agentes para download](built-in-agents.md). Para criar o seu, veja [Como criar agentes personalizados](custom-agents.md).
+Uma instalação nova não tem nenhum agente opcional. Instale-os pela **Biblioteca → Agentes**, a loja dos pacotes oficiais instalados com um clique. Nas Configurações do chat e no layout clássico, o botão **Explorar agentes** a abre, com o título **Agentes**. O código-fonte e o catálogo são públicos em [Pasta-Devs/Marinara-Agents](https://github.com/Pasta-Devs/Marinara-Agents). Instale por essa página, para que Marinara possa verificar a compatibilidade, as permissões e os hashes dos arquivos. Para saber o que cada agente faz, veja [Referência dos agentes para download](built-in-agents.md). Para criar o seu, veja [Como criar agentes personalizados](custom-agents.md).
 
 ## Adicionar um agente a um chat
 
-Antes de começar: instale o agente primeiro. Abra **Biblioteca → Agentes**, encontre o agente em **Disponíveis** e clique em **Obter**. Veja [Instalar e atualizar agentes](#install-and-update-agents).
+Antes de começar: instale o agente primeiro. Abra **Biblioteca → Agentes**, encontre o agente na aba **Todos** e clique em **Obter**. Veja [Instalar e atualizar agentes](#install-and-update-agents).
 
 1. Abra o chat.
 2. Abra **Configurações do chat** e encontre a seção **Agents**.
@@ -87,10 +87,11 @@ Se você vir o aviso, remova os agentes de que não precisa ou mova alguns para 
 
 Abra **Biblioteca → Agentes**. A página funciona no computador e no celular.
 
-- **Instalados** lista tudo o que você tem, **Disponíveis** lista o que você pode baixar, e **Atualizações** lista os agentes instalados que têm uma versão mais nova.
+- **Instalados** lista tudo o que você tem, **Todos** lista todos os agentes do catálogo, instalados ou não, e **Atualizações** lista os agentes instalados que têm uma versão mais nova.
 - **Todas as seções** restringe a lista a uma seção, como **Aplicativos**, **Jogos de chat**, **Ajuda com a escrita** ou **Trackers**, e **Todos os modos** restringe a um modo de chat. **Buscar agentes**, o menu de ordenação e **Lista** / **Galeria** funcionam em todas as listas.
 - **Kits iniciais** instala um conjunto pronto de agentes de uma só vez. **Novo agente** inicia um [agente personalizado](custom-agents.md).
 - Selecione um agente para ver a descrição, o tamanho do download, as permissões, a compatibilidade e o **Version history** (histórico de versões). Clique em **Get** para instalá-lo. O menu **⋯** traz **Uninstall**.
+- Um agente feito para uma versão mais recente do Marinara mostra **Needs app update** (precisa atualizar o aplicativo) em vez de **Obter**. Atualize o aplicativo e depois obtenha o agente. **Instalar todos** pula esse agente.
 - O menu **⋯** ao lado do título traz **Update all** (atualizar tudo), **Install all**, **Refresh catalog** e **Uninstall all**.
 
 Os agentes instalados ficam agrupados em **Apps**, **Writer Agents**, **Tracker Agents** e **Misc Agents**, mais **Custom Agents** para os que você cria. Os **Apps** são pacotes com uma aba própria da Home, como Noodle e Slurp. Você os usa de forma independente, em vez de adicioná-los a um chat.
@@ -101,7 +102,7 @@ Desinstalar um pacote remove o código e as configurações dele, mas preserva a
 
 ### Ler os guias de um agente
 
-Abra a página do agente no **Agent Organizer** e clique em **Ler como este agente funciona**. A visão geral abre na janela de documentação. Você também pode abrir a mesma janela pelo botão de livro no cabeçalho da página de um agente baixado. Escolha um tópico da lista para ler mais. No celular, use a seta de voltar para retornar à lista. Feche a janela para voltar à página do agente.
+Abra a página do agente em **Biblioteca → Agentes** e clique em **Ler como este agente funciona**. A visão geral abre na janela de documentação. Você também pode abrir a mesma janela pelo botão de livro no cabeçalho da página de um agente baixado. Escolha um tópico da lista para ler mais. No celular, use a seta de voltar para retornar à lista. Feche a janela para voltar à página do agente.
 
 **Ver fonte** abre o guia original. Alguns agentes ainda têm só um resumo curto ou link externo enquanto os autores adicionam guias de tópicos. Se um guia não carregar, tente quando estiver online. Guias já abertos podem ficar disponíveis por até sete dias; uma cópia salva pode estar desatualizada.
 
@@ -116,7 +117,7 @@ Quando existe uma versão compatível mais nova de um pacote instalado, a janela
 3. Clique em **Update all** (ou **Update 2 of 3**, quando você desmarcou algumas). Cada linha mostra **Updated** (atualizado) ou **Failed** (falhou). Uma linha com falha mostra o motivo e **Retry** (tentar novamente).
 4. Se uma atualização precisa de reinício, clique em **Restart now** (reiniciar agora) ou reinicie o Marinara depois.
 
-Clique em **Not now** (agora não) para manter as suas versões. Marinara não pergunta de novo sobre uma versão que você pulou. Você pode atualizar pela aba **Atualizações** de **Biblioteca → Agentes** a qualquer momento. Os pacotes instalados continuam funcionando na versão atual, mesmo quando o catálogo está inacessível. **See in Agent Organizer** (ver no organizador de agentes) abre a página do agente.
+Clique em **Not now** (agora não) para manter as suas versões. Marinara não pergunta de novo sobre uma versão que você pulou. Você pode atualizar pela aba **Atualizações** de **Biblioteca → Agentes** a qualquer momento. Os pacotes instalados continuam funcionando na versão atual, mesmo quando o catálogo está inacessível. **Ver na página Agentes** abre a página do agente.
 
 As atualizações valem só para os pacotes que você instalou. Os pacotes ficam no servidor Marinara, então os clientes de navegador usam o que o servidor tem instalado.
 

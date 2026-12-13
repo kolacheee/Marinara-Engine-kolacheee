@@ -135,7 +135,7 @@ node scripts/run-regressions.mjs --filter logging-
 
 ## A4. Надежность
 
-Все изменения управляются выключенными по умолчанию переменными, описанными в таблице надежности `docs/CONFIGURATION.md` и `.env.example`. Отдельные файлы позволяют независимо проверять, выделять и откатывать. Новые параметры/поля необязательны; `isRateLimitError` и `base-provider.ts` этот коммит не меняет.
+Все изменения управляются выключенными по умолчанию переменными (кроме `STORAGE_YIELDING_SERIALIZE`, включенной с #10574), описанными в таблице надежности `docs/CONFIGURATION.md` и `.env.example`. Отдельные файлы позволяют независимо проверять, выделять и откатывать. Новые параметры/поля необязательны; `isRateLimitError` и `base-provider.ts` этот коммит не меняет.
 
 <a id="a4a-storage-writes"></a>
 
@@ -146,23 +146,23 @@ node scripts/run-regressions.mjs --filter logging-
 **Дополнения.**
 
 - `STORAGE_SKIP_UNCHANGED_WRITES` пропускает запись при совпадении содержимого с последней устойчивой записью процесса, если файл сохранил размер и mtime. Восстановленный из `.bak` файл всегда перезаписывается.
-- `STORAGE_YIELDING_SERIALIZE` сериализует большие фрагменты интервалами по 12 мс, уступая циклу событий. Длинный чат не блокирует другие запросы; результат побайтово совпадает с `serializeTableRows`.
+- `STORAGE_YIELDING_SERIALIZE` сериализует большие фрагменты интервалами по 12 мс, уступая циклу событий. Длинный чат не блокирует другие запросы; результат побайтово совпадает с `serializeTableRows`. **Включено по умолчанию с #10574**, где текст длиннее 2 млн символов тоже записывается порциями (`textWriteSlices`, без разрыва суррогатных пар): кодирование фрагмента в 100 МБ одним вызовом `writeFile` блокировало выполнение примерно на 240 мс. `STORAGE_YIELDING_SERIALIZE=false` возвращает сериализацию и запись одним вызовом.
 
-**Без изменений.** Обе выключены: `serializeTableRows`, `beforeTableWrite`, `atomicWriteFile` как прежде. Любая реальная запись через `atomicWriteFile`.
+**Без изменений.** При выключенном `STORAGE_SKIP_UNCHANGED_WRITES` и `STORAGE_YIELDING_SERIALIZE=false`: `serializeTableRows`, `beforeTableWrite`, `atomicWriteFile` как прежде. Любая реальная запись через `atomicWriteFile`.
 
 **Как проверить.** `node scripts/run-regressions.mjs --filter robustness-storage-write`
 
-**Как отключить / откатить.** Не задавайте обе настройки.
+**Как отключить / откатить.** Не задавайте `STORAGE_SKIP_UNCHANGED_WRITES` и установите `STORAGE_YIELDING_SERIALIZE=false`.
 
 <a id="a4b-windows-boot"></a>
 
 ### A4b. Запуск Windows
 
-**Текущее состояние.** Аренда определяет загрузку ОС через `readBootId()` в `file-backed-store.ts`, запускающий PowerShell каждый раз (около 1,5–2 с в Windows), плюс запрос идентичности `reg.exe`.
+**Текущее состояние.** Аренда определяет загрузку ОС через `readBootId()` в `platform/writer-lease.ts`, запускающий PowerShell каждый раз (около 1,5–2 с в Windows), плюс запрос идентичности `reg.exe`.
 
 **Дополнения.**
 
-- `STORAGE_CACHE_WINDOWS_BOOT_ID` кеширует точный результат на одну загрузку ОС в `DATA_DIR/.writer-boot-id.json` (`db/writer-boot-id-cache.ts`). Ничего в `LOCALAPPDATA`.
+- `STORAGE_CACHE_WINDOWS_BOOT_ID` кеширует точный результат на одну загрузку ОС в `DATA_DIR/.writer-boot-id.json` (`platform/writer-boot-id-cache.ts`). Ничего в `LOCALAPPDATA`.
 - Всегда активно: `reg.exe` и PowerShell получают `windowsHide`; запуск без консоли больше не вызывает мигание окна. Других эффектов нет.
 
 **Без изменений.** Логика аренды и проверка; при отключении проверка при каждом запуске.
@@ -177,7 +177,7 @@ node scripts/run-regressions.mjs --filter logging-
 
 **Текущее состояние.** `packages/server/src/index.ts` обрабатывает SIGINT, SIGTERM и вне Windows SIGHUP через `shutdown(signal)`, игнорирует повторы с warn, включает 8-секундный `armShutdownDeadline` и ждет все среды выполнения перед `closeDB()`. Порядок сохраняется.
 
-**Дополнения.** `lib/shutdown-signals.ts` и `lib/shutdown-steps.ts`, используемые `index.ts`/`app.ts`:
+**Дополнения.** `platform/shutdown-signals.ts` и `lib/shutdown-steps.ts`, используемые `index.ts`/`app.ts`:
 
 - `SHUTDOWN_WINDOWS_CONSOLE_SIGNALS`: Ctrl+Break и закрытие консоли выполняют то же корректное завершение в пределах примерно 5 с Windows.
 - `SHUTDOWN_FORCE_EXIT_ON_REPEAT`: второе Ctrl+C позднее 1,5 с после первого принудительно завершает процесс.

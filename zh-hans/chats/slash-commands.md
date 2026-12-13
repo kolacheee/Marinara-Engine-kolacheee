@@ -7,7 +7,7 @@
 1. 在聊天底部的消息框里输入命令。
 2. 点击 **Send**(发送)；如果当前聊天模式开启了 **Send on Enter**(按 Enter 发送)，也可以按 <kbd>Enter</kbd>。见[发送与流式输出](sending-and-streaming.md#send-on-enter)。
 
-一输入 `/`，输入框上方就会弹出匹配命令的菜单。每一行显示命令格式和一句简短说明。点击某一行，命令就会填进输入框，补上额外的文字后发送即可。输入框的提示文字也会提到命令：Roleplay(角色扮演) 中是 **Write your response, / for commands**，Conversation(对话模式) 中是“Message @Alice, / for commands”。 手机上的输入框太窄，放不下这些提示，因此只显示 **输入消息…** 或 **开始写作…**；输入 `/` 仍会打开菜单。
+一输入 `/`，输入框上方就会弹出匹配命令的菜单。每一行显示命令格式和一句简短说明。点击某一行，命令就会填进输入框，补上额外的文字后发送即可。输入命令名后面的空格时，该行仍会保留，让你继续查看格式。这时第一次按 <kbd>Enter</kbd> 只会关闭菜单。输入框的提示文字也会提到命令：Roleplay(角色扮演) 中是 **Write your response, / for commands**，Conversation(对话模式) 中是“Message @Alice, / for commands”。 手机上的输入框太窄，放不下这些提示，因此只显示 **输入消息…** 或 **开始写作…**；输入 `/` 仍会打开菜单。输入框旁的加号菜单会列出最常用的命令，多数会打开一个表单，帮你填好命令：见[加号菜单](sending-and-streaming.md#the-plus-menu)。两个模式中都包括 `/hide`、`/unhide`、`/goto`、`/scene` 和 `/prompt`，Roleplay 还包括 `/as`、`/html` 和 `/impersonate` 系列命令。
 
 表格里每一行都写着该命令的格式。把 `[name]` 或 `[range]` 这样的方括号标签换成自己的值，不要输入方括号。标有 `(optional)` 的输入可以省略。`|` 用来分隔可选项。不少命令还有更短的别名，比如 `/cont` 就是 `/continue`。想在应用里查看全部命令，输入：
 
@@ -15,9 +15,9 @@
 /help
 ```
 
-有些命令在浏览器里运行，不产生任何费用。另一些会让模型写文本，这会用到你的账号，可能消耗 Token(服务商计数和计费的单位)。
+有些命令在浏览器里运行，不产生任何费用。另一些会让模型写文本，这会用到你的连接，可能消耗 Token(服务商计数和计费的单位)。
 
-斜杠命令可以在 Conversation 和 Roleplay 的消息框里使用。在 Game(游戏模式) 中，只有不带范围或提示词的单独 `/illustrate`(或 `/ill`) 可用，而且要用图像账号设置好 Game 插图才行。其他以斜杠开头的输入都按普通文本发送。在 Roleplay 和 Conversation 中，`/illustrate`、`/selfie` 和 `/video` 命令需要 Illustrator 智能体，只有安装了它才会出现。
+斜杠命令可以在 Conversation 和 Roleplay 的消息框里使用。在 Game(游戏模式) 中，只有不带范围或提示词的单独 `/illustrate`(或 `/ill`) 可用，而且要用图像连接设置好 Game 插图才行。其他以斜杠开头的输入都按普通文本发送。在 Roleplay 和 Conversation 中，`/illustrate`、`/selfie` 和 `/video` 命令需要 Illustrator 智能体，只有安装了它才会出现。
 
 有几条命令要用到消息编号。Marinara 把聊天里的第一条消息记为 1 号。`/goto`、`/hide` 和 `/unhide` 用的就是这套编号。**Show message numbers**(显示消息编号) 会把编号显示出来。见[消息操作](messages.md#message-display-toggles)。
 
@@ -36,7 +36,9 @@
 | `/hide` | 在之后的回合里对模型隐藏消息。格式：`/hide [range] [name (optional)]`。 |
 | `/unhide` | 恢复全局隐藏的消息。格式：`/unhide [range]`。 |
 | `/sys` | 添加一条系统消息。它会显示在聊天里并影响模型，但不属于任何角色的发言。也可以用 `/system`。格式：`/sys [message]`。 |
+| `/prompt` | 打开此聊天的提示词预览，不发送消息。输入 `{{prompt}}` 效果相同。见[查看提示词](peek-prompt.md)。 |
 | `/macros` | 列出 `{{user}}`、`{{char}}` 这类提示词宏。也可以用 `/macro`。 |
+| `/photo` | 打开 **生成图片**，制作一张图片并附加到下一条消息。命令后输入的文字会成为图片描述。需要 Illustrator 智能体。见[生成图片](sending-and-streaming.md#generate-a-picture)。格式：`/photo [what it shows (optional)]`。 |
 | `/remind` | 设一个定时器，到点在聊天里发出提醒。也可以用 `/reminder`、`/timer`。格式：`/remind [time] [message]`。 |
 
 示例：
@@ -65,12 +67,12 @@
 | 命令 | 作用 |
 |---|---|
 | `/guided` | 引导下一条回复。也可以用 `/narrator`、`/narrate`、`/nar`。格式：`/guided [direction]`。 |
-| `/as` | 以某个角色的身份发一条消息，或者请那个角色回复。也可以用 `/respond`。格式：`/as [name] [message (optional)]`。 |
+| `/as` | 以某个角色的身份发一条消息，或者请那个角色回复。输入框里附加的文件会随该角色的消息一起发送。也可以用 `/respond`。格式：`/as [name] [message (optional)]`。 |
 | `/emote` | 列出或切换立绘表情。也可以用 `/emotion`、`/sprite`。格式：`/emote [expression]`。 |
 | `/roll` | 掷骰子并把结果发出来。也可以用 `/r`、`/dice`。格式：`/roll [dice (optional)]`。 |
 | `/random` | 让模型加一个意外事件。也可以用 `/rand`、`/event`。 |
 | `/scene` | 从这段对话分支出一个 Roleplay 场景。也可以用 `/rp`。格式：`/scene [description (optional)]`。 |
-| `/illustrate` | 仅限 Roleplay。生成一张图库图像，需要 Illustrator 智能体。也可以用 `/ill`。格式：`/illustrate [range=N-M] [template=name] [prompt]`。 |
+| `/illustrate` | 仅限 Roleplay。生成一张图库图像，需要 Illustrator 智能体。也可以用 `/ill`。格式：`/illustrate [range=N-M] [characters="Name, Name"] [template=name] [prompt]`。 |
 | `/html` | 仅限 Roleplay。在最新回复的末尾生成一件世界观内的物件，例如 `a spellbook page`。格式：`/html [what you want]`。 |
 | `/video` | 仅限 Roleplay。为最新回复或你的描述生成一段短片，显示在这条回复下方。遵循 Illustrator 的 **First frame**(首帧) 设置，需要 Illustrator。格式：`/video [description]`。 |
 | `/impersonate` | 以用户角色的身份撰写回复。通常会发布；若聊天设置中 **结果去向** 为 **消息草稿**，则写入消息框成为草稿。也可用 `/imp`。格式：`/impersonate [direction (optional)]`。 |
@@ -92,7 +94,7 @@
 
 ### 以角色身份发消息
 
-省略消息内容时，模型会写出该角色的下一条回复。
+省略消息内容时，模型会写出该角色的下一条回复。输入框里附加的文件会随角色消息一起发布，就像是该角色发送的。有文件但没有文字时，会单独发布文件。如果选中了要回复的消息，角色消息就会回复它。
 
 ```text
 /as Dottore "The experiment begins."
@@ -127,6 +129,13 @@
 
 带上 `template=` 时，输入的文字会告诉写提示词的模型要画什么，最多 2,000 个字符，画风仍由模式决定。**Attach card appearance**(附加卡片外观) 和 **Send avatar references**(发送头像参考图) 的行为与 Gallery 的 **Illustrate**(生成插图) 按钮相同。把 `range=` 和 `template=` 放在文字前面，两者顺序不限。名称不匹配任何画风时，会列出可用的画风。如果两种画风同名，输入消息括号里显示的 ID。
 
+`characters=` 指定图片里有哪些人，用逗号分隔。使用聊天中采用的名字，也可以只写名、不写姓，用 `me` 表示用户角色（如果有角色和用户角色同名，就不能使用 `me`：请写明角色名或省略）。提示词编写模型随后只会收到这些人的外貌、参考图片，以及使用 NovelAI 时的角色说明。不带 `characters=` 时，由场景决定。文字与 `characters=` 一起使用时，文字会作为最多 2,000 个字符的指导发给提示词编写模型，而不是原样使用。最多 12 个名字。
+
+```text
+/illustrate characters="Raven, Beast Boy"
+/illustrate range=12-18 characters="Raven, me" The two of them on the rooftop
+```
+
 `/html a terminal readout` 不需要智能体，无论 **HTML Artifacts**(HTML 物件) 是否开启都能用。在 **Roleplay Commands**(Roleplay 命令) 下开启 **HTML Artifacts** 后，旁白也可以用 `[html: prompt="..."]` 发出同样的请求。见[按需生成物件](../roleplay/getting-started.md#artifacts-on-demand)。
 
 ### 代写你的回复
@@ -140,7 +149,7 @@
 | 命令 | 作用 |
 |---|---|
 | `/games` | 打开已安装游戏的选择器。`/game` 和 `/play` 的作用相同。 |
-| `/selfie` | 用 Illustrator 智能体生成一张自拍。加上名字即可选择角色。格式：`/selfie [name (optional)]`。 |
+| `/selfie` | 用 Illustrator 智能体发送自拍：可以是角色的，或用 `me` 指定自己的，再补上画面描述。见[手动请求自拍](../conversation/selfies.md#ask-for-a-selfie-by-hand)。加上 `with="Name, Name"` 可生成合照。格式：`/selfie [name or me] [with="Name, Name"] [what it should show]`。 |
 | `/video` | 让角色发一条短视频消息，使用这个聊天的 **Video messages**(视频消息) 设置。见[视频消息](../conversation/selfies.md#video-messages)。格式：`/video [name (optional)]`。 |
 | `/uno` | 和聊天里的角色开一局 UNO。 |
 | `/chess` | 和一个角色单挑国际象棋。 |

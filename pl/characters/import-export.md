@@ -7,10 +7,10 @@ Karta postaci to jeden plik z jedną postacią: jej nazwą, opisem, osobowości�
 Zanim zaczniesz: przygotuj plik karty postaci na swoim urządzeniu. Jeśli wolisz poszukać kart w internecie, zobacz [Card Browser](bot-browser.md).
 
 1. Otwórz **Biblioteka**, a potem **Postacie**.
-2. Kliknij **Importuj** u góry. Otwiera się okno wyboru plików na urządzeniu, a u góry strony, nad kartami, pojawia się pasek **Importuj postać**.
-3. Wybierz pliki. Możesz wybrać kilka, także różnych typów. Aby najpierw zmienić opisane niżej opcje importu, anuluj wybór plików, ustaw opcje na pasku, a potem kliknij **Przeglądaj…**. Obowiązują dla każdego pliku w tej partii. Możesz też upuścić pliki na pasek. Żeby zamiast tego zaimportować kartę ze strony Chub albo JannyAI, wklej jej link w polu **Link** i kliknij **Otwórz**: karta otworzy się w widoku [Przeglądaj online](bot-browser.md#open-a-card-from-a-link), gdzie przycisk **Importuj** ją pobiera.
+2. Kliknij **Importuj** u góry. Na początku strony, nad kartami, otwiera się pasek **Importuj postać** z opcjami importu.
+3. Jeśli chcesz, ustaw opcje importu na pasku, a potem kliknij **Przeglądaj…** i wybierz pliki. Możesz wybrać kilka, także różnych typów. Opcje obowiązują dla każdego pliku w tej partii. Możesz też upuścić pliki na pasek. Żeby zamiast tego zaimportować kartę ze strony Chub albo JannyAI, wklej jej link w polu **Link** i kliknij **Otwórz**: karta otworzy się w widoku [Przeglądaj online](bot-browser.md#open-a-card-from-a-link), gdzie przycisk **Importuj** ją pobiera.
 4. Poczekaj na listę wyników na pasku. Przy każdym pliku widać zielony znak zaznaczenia albo czerwony znak z błędem. Tekst brzmi `Imported "Name"`, `Imported "Name" with its embedded lorebook` albo `Imported "Name" without creating the embedded lorebook`.
-5. Nową postać znajdziesz w panelu **Postacie**. Kliknij **Zamknij** albo **×**, żeby schować pasek.
+5. Pod wierszem każdej zaimportowanej postaci są przyciski **Otwórz** (edytor postaci) i **Rozpocznij czat**, a po zaimportowaniu jednej karty pojawia się też komunikat z przyciskiem **Otwórz**. Nową postać znajdziesz również w panelu **Postacie**. Kliknij **Zamknij** albo **×**, żeby schować pasek.
 
 Marinara przyjmuje cztery typy plików:
 
@@ -71,14 +71,14 @@ Gdy autor karty opublikuje nowszą wersję, możesz zaktualizować swoją kopię
 ### Z paska importu
 
 1. Zaimportuj nowszy plik karty jak zwykle (kroki powyżej).
-2. Jeśli przypomina posiadaną postać, import zatrzymuje się na ekranie **Już w twojej bibliotece**. Marinara dopasowuje kartę pobraną z tej samej strony przeglądarki kart albo o tym samym imieniu i twórcy. Powód widać pod każdą opcją.
+2. Jeśli przypomina posiadaną postać, import zatrzymuje się na ekranie **Już w twojej bibliotece**, a okno przewija się do niego. Marinara dopasowuje kartę pobraną z tej samej strony przeglądarki kart albo o tym samym imieniu i twórcy. Powód widać pod każdą opcją.
 3. Dla każdej karty wybierz jedną opcję:
    - **Zaktualizuj "Name"**: zaktualizuj tę postać na miejscu. To opcja domyślna tylko dla karty z tej samej strony w przeglądarce kart.
    - **Zaktualizuj inną postać...**: wybierz dowolną postać z listy. Użyj tej opcji dla karty pozyskanej inną drogą, na przykład ze strony internetowej do aplikacji SillyTavern, a potem do aplikacji Marinara, przez co jej imię lub twórca już się nie zgadzają.
    - **Dodaj jako nową postać**: zachowaj obie. To opcja domyślna, gdy pasuje tylko imię i twórca, na przykład dla samodzielnie wyeksportowanej karty, więc nic nie zostaje nadpisane bez twojej decyzji.
    - **Pomiń tę kartę**: pomiń ją.
 4. Wybierz, czy włączyć **Użyj obrazu z nowej karty**, i co zrobić z polem **Notatki twórcy** (zobacz niżej).
-5. Kliknij **Kontynuuj**. Jeśli karta ma wbudowany lorebook, następny krok pyta o niego jak zwykle. Powiązany lorebook aktualizowanej postaci otrzymuje nowe wpisy, zamiast tworzyć drugą kopię.
+5. Kliknij przycisk pod opcjami. Dla jednej karty mówi, co zrobi (**Zaktualizuj "Nazwa"**, **Dodaj jako nową postać** albo **Pomiń tę kartę**); dla kilku ma etykietę **Kontynuuj**. **Anuluj** pomija karty, a wynik pokazuje liczbę pominiętych. Jeśli karta ma wbudowany lorebook, następny krok pyta o niego jak zwykle. Powiązany lorebook aktualizowanej postaci otrzymuje nowe wpisy, zamiast tworzyć drugą kopię.
 6. Wynik brzmi `Updated "Name". Its old card is in Version history.`
 
 ### Z edytora postaci
@@ -95,7 +95,7 @@ Notatki twórcy to krótki tekst pod każdą kartą w sekcji **Postacie**. Niekt
 
 | Opcja | Co się dzieje |
 | --- | --- |
-| **Połącz: zachowaj moje i dodaj zmiany autora** (domyślna) | Twój tekst i CSS zostają. Wiersze dodane przez autora trafiają przed pierwszy blok stylów, a usunięte przez autora znikają, o ile nie zostały przez ciebie zmienione. Jeśli notatki nigdy nie były edytowane, zostają po prostu zastąpione notatkami z nowej karty. |
+| **Połącz moje i autora** (domyślna) | Twój tekst i CSS zostają. Wiersze dodane przez autora trafiają przed pierwszy blok stylów, a usunięte przez autora znikają, o ile nie zostały przez ciebie zmienione. Jeśli notatki nigdy nie były edytowane, zostają po prostu zastąpione notatkami z nowej karty. |
 | **Użyj notatek z karty** | Twoje notatki zostają zastąpione notatkami z karty. |
 | **Zachowaj moje** | Twoje notatki pozostają dokładnie takie, jakie są. |
 
@@ -115,7 +115,9 @@ Otwórz postać, znajdź **Historia wersji** w sekcji **Szczegóły** i przywró
 | --- | --- | --- |
 | **Marinara Native** | Plik `.marinara.json` z metadanymi aplikacji Marinara Engine, sprite'ami, obrazami z galerii i dołączonymi lorebookami. | Przenoszenia postaci między instalacjami aplikacji Marinara Engine z pełnią szczegółów. |
 | **Compatible JSON** | Zwykły plik karty, który odczytają inne aplikacje. Pomija dodatki dostępne tylko w aplikacji Marinara Engine, takie jak sprite'y i obrazy z galerii. | Innych aplikacji, które czytają karty JSON. |
-| **Compatible PNG Card** | Obrazek karty z danymi wewnątrz obrazu. Zawiera twoje sprite'y, ale nie obrazy z galerii. | Aplikacji i stron, które oczekują karty PNG, takich jak SillyTavern, Chub i Risu. |
+| **Compatible PNG Card** | Obrazek karty z danymi wewnątrz obrazu. Pomija sprite'y i obrazy z galerii, chyba że zaznaczysz **Dołącz sprite'y** (zobacz niżej). | Aplikacji i stron, które oczekują karty PNG, takich jak SillyTavern, Chub i Risu. |
+
+Gdy postać ma sprite'y, pod formatami w oknie pojawia się pole wyboru **Dołącz sprite'y** z informacją, o ile zwiększą plik (na przykład "około 7,5 MB więcej"). Domyślnie jest niezaznaczone: inne aplikacje ignorują sprite'y aplikacji Marinara, a mogą one wielokrotnie zwiększyć rozmiar karty PNG. Zaznacz je, gdy plik PNG trafi do innego użytkownika aplikacji Marinara, który otrzyma wtedy sprite'y przy imporcie. **Marinara Native** zawsze je zachowuje.
 
 Format **Compatible PNG Card** używa awatara przyciętego w edytorze, więc kadr jest taki sam w innych aplikacjach. Bez przycięcia używany jest cały obraz.
 

@@ -10,6 +10,7 @@ Abschnitte auf dieser Seite:
 - [Kampfregeln: Ein Kampf, den deine eigenen Regeln auflösen](#combat-a-fight-your-own-rules-resolve)
   - [Alle Schlüssel](#every-key)
   - [Rettungswürfe gegen Zustände, Schaden oder Magie](#saves-against-conditions-damage-or-magic)
+  - [Vier Erfolgsgrade](#four-degrees-of-success)
   - [Ein Kampf mit Würfelpools: dice-pool](#a-fight-thrown-in-pools-dice-pool)
   - [Ein Kampf mit Symbolwürfeln: symbol-pool](#a-fight-thrown-in-symbol-dice-symbol-pool)
   - [Mindestschadenswürfel](#minimum-damage-dice)
@@ -141,7 +142,7 @@ Das ist der vollständige Ember-Roads-Block, nach dem ein Spiel mit Ember Roads 
 - `health`: Erforderlich. Was der Kampf abzieht. Entweder `{ "pool": "grit" }`, ein laufender Pool, den er verringert und dessen etwaiger temporärer Puffer zuerst Schaden aufnimmt, oder `{ "track": "harm" }`, eine Wundleiste, die er MARKIERT. Eine Wundleiste braucht daneben `damageKinds`. Oder `{ "track": "wounds" }` für eine einfache Leiste (ohne `levels` oder `boxes`), die sich von ihrem `min` bis zu ihrem `max` FÜLLT (Capability API 1.383): Schaden addiert die Punkte, Heilung zieht sie ab, und eine Leiste auf ihrem `max` bedeutet das Aus im Kampf, wie ein Pool auf null. Wounds in Genesys ist eine solche Leiste, mit dem Wound Threshold als `max`; geht man in einem System erst JENSEITS der Schwelle zu Boden, liegt das `max` um eins darüber. Eine einfache Gesundheitsleiste beginnt auf ihrem `default` (nicht auf einem `startFrom`), darf nicht auf ihrem `max` beginnen und nimmt kein `damageKinds` an. Ein vom Bogen berechnetes `max` gehört jeweils dem Charakter selbst, wie das Maximum eines Pools. Keine Leiste gewährt temporäre Punkte.
 - `defense`: Erforderlicher Wertverweis. Ein vom Spieler eingegebenes Feld oder ein von dir berechneter abgeleiteter Wert.
 - `initiative`: Erforderlich. Die zu Beginn einmal gewürfelten Würfel und ein optionaler Modifikatorverweis. Bei Gleichstand gewinnt der höhere Modifikator, danach die Reihenfolge beim Aufstellen des Kampfes. `"each": "round"` würfelt die Initiative aller zu Beginn jeder neuen Runde erneut, mit dem Modifikator, wie er dann steht (ein Modifikator, der eine Wundleiste liest, ist bei Verwundung also langsamer), und die Runde beginnt bei dem, der in der neuen Reihenfolge vorn liegt. Capability API 1.47. Ein `dice-pool`-Kampf kann die Initiative stattdessen als Pool werfen: `pool` (ein Wertverweis) gibt die Zahl der Würfel an, und deren Erfolge plus `plus` ergeben die Zahl, ohne `dice` oder `modifier` daneben. `resource`, das `pool` braucht, behält diese Zahl und lässt Angriffe sie verschieben (siehe unten „Initiative, die Angriffe verschieben“). Capability API 1.48.
-- `attackRoll`: Erforderlich bei `attack-vs-defense` und abgelehnt bei `dice-pool`, das die eigenen Pools deiner Auflösung wirft. Die Würfel; ob zweimal gewürfelt und ein Wurf behalten wird (`advantage`); die Wirkung der äußersten Seiten eines einzelnen Würfels (`naturals.max`: `critical`, `hit` oder `none`; `naturals.min`: `miss` oder `none`); und die Wirkung eines kritischen Treffers auf den Schaden (`critical`: `double-dice` würfelt die Schadenswürfel erneut, `max-dice` addiert ihre höchsten Augenzahlen einmal, `none` ist ein gewöhnlicher Treffer). Besondere Augenzahlen setzen wie bei Proben einen einzelnen Würfel voraus. Rettungswürfe im Kampf verwenden dieselben Würfel. `criticalFrom` erweitert den Bereich kritischer Augenzahlen: ein vom Bogen des Angreifers gelesener Wert, der die niedrigste natürliche Augenzahl angibt, die als kritischer Treffer zählt, etwa `{ "field": "critical_from" }` für einen Champion in 5e, auf dessen Bogen 19 steht. Er wird auf die höchste Seite des Würfels begrenzt, ein Wert unter 2 bedeutet überhaupt keinen Bereich (nur die höchste Seite, wie bei einem Charakter, dessen Feld auf 0 belassen ist), und er braucht einen einzelnen Würfel mit `naturals.max` auf `critical`. Capability API 1.81.
+- `attackRoll`: Erforderlich bei `attack-vs-defense` und abgelehnt bei `dice-pool`, das die eigenen Pools deiner Auflösung wirft. Die Würfel; ob zweimal gewürfelt und ein Wurf behalten wird (`advantage`); die Wirkung der äußersten Seiten eines einzelnen Würfels (`naturals.max`: `critical`, `hit` oder `none`; `naturals.min`: `miss` oder `none`); und die Wirkung eines kritischen Treffers auf den Schaden (`critical`: `double-dice` würfelt die Schadenswürfel erneut, `max-dice` addiert ihre höchsten Augenzahlen einmal, `double-total` verursacht das Doppelte des gewürfelten Schlags, `none` ist ein gewöhnlicher Treffer; siehe [Vier Erfolgsgrade](#four-degrees-of-success)). Besondere Augenzahlen setzen wie bei Proben einen einzelnen Würfel voraus. Rettungswürfe im Kampf verwenden dieselben Würfel. `criticalFrom` erweitert den Bereich kritischer Augenzahlen: ein vom Bogen des Angreifers gelesener Wert, der die niedrigste natürliche Augenzahl angibt, die als kritischer Treffer zählt, etwa `{ "field": "critical_from" }` für einen Champion in 5e, auf dessen Bogen 19 steht. Er wird auf die höchste Seite des Würfels begrenzt, ein Wert unter 2 bedeutet überhaupt keinen Bereich (nur die höchste Seite, wie bei einem Charakter, dessen Feld auf 0 belassen ist), und er braucht einen einzelnen Würfel mit `naturals.max` auf `critical`. Capability API 1.81. Mit `outcomes: "resolution"` lesen Angriffe und Rettungswürfe deine Ergebnisstufen (siehe [Vier Erfolgsgrade](#four-degrees-of-success)).
 - `economy`: Erforderlich. `budgets` beschreibt, was ein Zug enthalten darf: ID, Beschriftung, `per` (`turn` füllt zu Beginn des eigenen Zuges auf, `round` zu Beginn einer neuen Runde) und `count`. Das ZUERST deklarierte Budget ist das Hauptbudget; es bezahlt Standardaktionen. `movement` ist ein optionaler Wertverweis für die Bewegungsweite eines Zuges in deiner eigenen Entfernungseinheit. Er wird bei Kämpfen auf einem Brett gelesen; siehe Positionen.
 - `attacks`: Optional. Bogenlisten, deren Zeilen Waffen sind. `name` nennt die Textspalte für den Zeilennamen, `damage.dice` die Würfelspalte. `toHit.ability`, `toHit.proficiency`, `toHit.bonus`, `damage.ability`, `damage.bonus` und `damage.type` nennen jeweils eine Spalte derselben Liste. Eine `ability`-Spalte ist ein `enum` mit einer deiner Attributs-IDs; andere Werte addieren nichts. Eine `proficiency`-Spalte ist ein `boolean`; ist sie gesetzt, wird dein Übungsbonus addiert. Eine Zeile ohne lesbare Würfel ist kein Angriff. Ein Seil in derselben Liste bleibt also nur ein Seil. `toHit.skill` nennt eine `enum`-Spalte mit einer deiner Fertigkeits-IDs: Die Zeile addiert, was eine Probe dieser Fertigkeit addiert, und nennt die Zeile ein eigenes `ability`, tritt dieses an die Stelle des Attributs der Fertigkeit, genau wie `with=` es bei einer Probe austauscht (Capability API 1.47). `abilityChoices` ordnet einem Wert der Attributsspalte der Zeile zwei oder mehr deiner Attributs-IDs zu (Capability API 1.793): Eine Zeile, die diesen Wert liest, greift mit dem Attribut an, das den höchsten Bonus zum Treffen liefert, und verursacht ihren Schaden mit demselben Attribut. Dafür steht Finesse aus SRD 5.1, geschrieben als `{ "finesse": ["str", "dex"] }` mit `finesse` unter den Werten der Spalte. Der Wert wird abgelehnt, wenn er selbst ein Attribut ist, eines nennt, das deinem Charakterbogen fehlt, oder von keiner Attributsspalte angeboten wird. `toHit.sheetBonus` (Capability API 1.800) addiert eine Zahl vom Bogen zum Treffen: `value` ist ein beliebiger Wertverweis, und `when: { "column": ..., "equals": ... }` beschränkt ihn auf die Zeilen, deren Spalte diesen Wert enthält. Archery aus SRD 5.1, „+2 Bonus auf Angriffswürfe mit Fernkampfwaffen“, liest das `listSum` einer Merkmalsspalte bei Zeilen, deren `reach` 0 ist; ein geworfener Dolch erhält also keinen Bonus. `strikes` ist ein optionaler Wertverweis, der angibt, wie viele Angriffe EIN Verbrauch des Listenbudgets kauft. Wählt der Charakter eine Zeile, während er keine Angriffe in Reserve hat, wird das Budget verbraucht und der Rest vorgemerkt. Solange Angriffe vorgemerkt sind, kostet jede Zeile mit `strikes` überhaupt kein Budget. Andere Waffen, andere Ziele und Bewegung dazwischen ergeben sich so von selbst aus dem Menü. `strikesCappedBy` nennt eine boolesche Spalte, die IHRE EIGENE Zeile auf einen einzelnen Angriff begrenzt, egal wie viele die Liste kauft. Das ist für Waffen gedacht, die pro Zug nur einmal schießen, unabhängig von der Angriffsanzahl ihres Trägers; dafür steht die Loading-Eigenschaft von SRD 5.1. Bei einer Liste, die ohnehin nur einen Angriff pro Budgetverbrauch kauft, wäre das bedeutungslos und wird abgelehnt. Die vorgemerkten Angriffe gehören dem KÄMPFER, nicht einer Liste. Deklarieren zwei Waffenlisten eines Charakters beide `strikes`, greifen ihre Zeilen auf denselben Vorrat zu. Er wird am Ende des Zuges gelöscht, der ihn gekauft hat. Ohne Angabe kauft die Liste einen Angriff pro Budgetverbrauch, wie alle Kämpfe vor dieser Erweiterung.
 
@@ -314,6 +315,67 @@ Ein Modifikator mit `to: "saves"` kann `against` tragen. Es braucht mindestens e
 ```
 
 Brave verwendet `conditions: ["frightened"]`. Magic Resistance verwendet `magic: true` ohne `saves`, an einer aus dem Bogen abgeleiteten Stufe oder einer Leistenstufe einer Kreatur. Das `applies` einer Aktion zählt, auch wenn der Rettungswurf den Zustand verhindert; ihr Schaden umfasst jeden `plus`-Bestandteil. Schadensnamen werden ohne Beachtung der Groß- und Kleinschreibung abgeglichen. Magie bedeutet die Qualität `"magical"` aus 1.101: `mechanics.qualities` eines Katalogeintrags (auch ohne Schaden), `damage.qualities` einer Kreaturenaktion oder die Tags einer Gegenstandswaffe. Ein Zauber muss diese Qualität tragen; sein Name oder sein Katalog allein macht ihn nicht magisch. Ein Rettungswurf zum Beenden eines Zustands, einschließlich `saveWhenDamaged` und `saveEnds.at: "damaged"`, richtet sich nur gegen diesen Zustand. Konzentrations- und Todesrettungswürfe richten sich gegen nichts. Außerhalb eines Kampfes tragen Rettungswurfanforderungen des Game Master weder eine strukturierte Quelle noch einen Zustand; `against` passt nie auf solche Anforderungen. Bogen, Gegenstandsdetails, Kampfdetails und die Bogenzusammenfassung des Game Master zeigen diese Einschränkungen. Erfordert schemaVersion 2 und capabilityApi 1.134 oder neuer.
+
+### Vier Erfolgsgrade
+
+Manche Systeme lesen einen Angriff oder Rettungswurf als eines von vier Ergebnissen: kritischer Erfolg, Erfolg, Misserfolg oder kritischer Misserfolg. Setze `attackRoll.outcomes` auf `"resolution"`, damit der Kampf die in `resolution.outcomes` deklarierten Stufen statt eines einfachen Treffers oder Fehlschlags liest. Die Stufen allein zu deklarieren reicht nicht: Ohne den Schalter würfelt und vergleicht ein Kampf wie bisher. Dafür ist Capability API 1.855 nötig.
+
+Der Schalter hat fünf Voraussetzungen. Fehlen sie, wird der Regelsatz abgelehnt:
+
+- `resolution.kind` ist `"dice-sum"`, denn nur ein addierter Wurf hat einen Abstand zur Verteidigung oder Schwierigkeit.
+- `resolution.outcomes` ist deklariert und wird mit `by: "margin"` gelesen, also danach, wie weit der Wurf über der Verteidigung oder Schwierigkeit liegt.
+- `attackRoll.dice` ist ein einzelner Würfel.
+- `attackRoll.naturals` ist sowohl für `max` als auch für `min` auf `none` gesetzt. Lass stattdessen besondere Augenzahlen mit `resolution.outcomes.naturals: "shift"` die Stufe verschieben.
+- Es gibt kein `criticalFrom`.
+
+Jede Stufe wird anhand ihrer Flags gelesen, nicht anhand ihres Namens:
+
+| Stufe | Ein Angriff ist | Schaden bei einem einfachen Rettungswurf |
+| --- | --- | --- |
+| Kritisch und Erfolg | ein kritischer Treffer | kein Schaden |
+| Erfolg | ein Treffer | die Hälfte, abgerundet |
+| Misserfolg | ein Fehlschlag | der volle Schaden |
+| Kritisch und Misserfolg | ein Fehlschlag | das Doppelte |
+
+Ein Kampf mit Rettungswurf verwendet denselben Würfel wie der Angriff (`attackRoll.dice`), deshalb gelten dieselben Stufen auch für Rettungswürfe. Das Ergebnis eines Rettungswurfs folgt seiner Stufe. Jede Regel, die nach einem gelungenen Rettungswurf fragt, erhält daher die Antwort der Stufe. Eine Legendary Resistance macht aus einem Misserfolg einen gewöhnlichen Erfolg; ein einfacher Rettungswurf nimmt damit die Hälfte des Schadens. Evasion nimmt bei jedem Erfolg keinen und bei jedem Misserfolg den halben Schaden. `failedBy` eines Rettungswurfs liest weiterhin den Zahlenabstand, nicht die Stufe. Eine natürliche 20, die einen Misserfolg auf eine Erfolgsstufe hebt, ändert daher nichts daran, wie weit der Wurf zu niedrig lag. Schadensmodifikatoren durch Zustände greifen nach dem grundlegenden Anteil, wie nach `half`.
+
+`onSuccess: "basic"` ist der neue Wert für einen Rettungswurf. Er steht neben `none`, `half` und `negates` im `save` einer Aktion oder eines Eintrags und neben `none` und `half` im eigenen Rettungswurf einer `plus`-Klausel. Er wird abgelehnt, wenn `attackRoll.outcomes` nicht `"resolution"` ist.
+
+`critical: "double-total"` verursacht das Doppelte des gewürfelten Schlags, Würfel und fester Anteil zusammen, sowohl für den ersten Betrag als auch für jede `plus`-Klausel. Es verdoppelt die skalierte Summe, während `double-dice` nur die Würfel erneut wirft und den festen Anteil unverändert lässt. Die eigenen Schadensmodifikatoren des Angreifers werden mitverdoppelt, positive wie negative, die Schadensreduktionen des Ziels dagegen nicht. Eine Klausel, die nur bei einem kritischen Treffer gilt, wird nicht erneut verdoppelt. Das funktioniert mit und ohne den Schalter.
+
+Ein Angriffsereignis nennt die Stufe, in der das Ergebnis schließlich liegt. Das Kampfprotokoll gibt diese Stufe statt „Treffer“, „Fehlschlag“ oder „kritisch“ aus. Ändert ein Effekt das Ergebnis nach dem Wurf, etwa wenn Adamantine einen kritischen Treffer in einen Treffer verwandelt, nennt das Ereignis die Stufe des Regelsatzes für das neue Ergebnis, oder keine Stufe, wenn keine passt. Das `outcome` des Ereignisses bleibt `hit`, `miss` oder `critical`.
+
+Ein Rettungswurfereignis nennt die Stufe, in der sein Wurf gelandet ist. Macht eine Legendary Resistance aus einem misslungenen Rettungswurf einen Erfolg, behält das Rettungswurfereignis seine gewürfelte Stufe. Im Protokoll folgt darauf eine Zeile für Legendary Resistance.
+
+Das sind die Erfolgsgrade der 2e-Remaster-Regeln, bei denen eine natürliche 20 oder eine natürliche 1 das Ergebnis um eine Stufe verschiebt:
+
+```json
+"resolution": {
+  "kind": "dice-sum",
+  "dice": { "count": 1, "sides": 20 },
+  "outcomes": {
+    "by": "margin",
+    "naturals": "shift",
+    "tiers": [
+      { "id": "critical_success", "label": "Critical success", "atLeast": 10, "success": true, "critical": true },
+      { "id": "success", "label": "Success", "atLeast": 0, "success": true },
+      { "id": "failure", "label": "Failure", "atLeast": -9 },
+      { "id": "critical_failure", "label": "Critical failure", "critical": true }
+    ]
+  }
+},
+"combat": {
+  "kind": "attack-vs-defense",
+  "attackRoll": {
+    "dice": { "count": 1, "sides": 20 },
+    "naturals": { "max": "none", "min": "none" },
+    "critical": "double-total",
+    "outcomes": "resolution"
+  }
+}
+```
+
+Ein Rettungswurf mit `{ "save": "reflex", "difficulty": 20, "onSuccess": "basic" }` nimmt dann bei einem kritischen Erfolg keinen Schaden, bei einem Erfolg die Hälfte, bei einem Misserfolg den vollen und bei einem kritischen Misserfolg den doppelten Schaden. Was eine Stufe auf das Ziel anwendet, etwa einen Zustand mit einem Wert bei Misserfolg und einem höheren bei kritischem Misserfolg, wird noch nicht gelesen, weil Zustände keinen erhöhbaren Wert haben.
 
 ### Ein Kampf mit Würfelpools: `dice-pool`
 

@@ -16,7 +16,7 @@ La galerie propre à un chat est différente. Elle contient les illustrations de
 ### Ajouter des images
 
 1. Ouvre **Images → Galerie** et sélectionne **Images**.
-2. Fais glisser des fichiers image sur **Upload Character Images** (téléverser des images de personnage), ou clique dessus pour choisir des fichiers. Dans un persona, la zone s'appelle **Upload Persona Images** (téléverser des images de persona).
+2. Fais glisser des fichiers image sur **Téléverser des images du personnage**, ou clique dessus pour choisir des fichiers. Dans un persona, la zone s'appelle **Téléverser des images de persona**.
 3. Attends la fin du téléversement. Les nouvelles images apparaissent dans la grille.
 
 Clique sur une image pour la voir en plus grand. Chaque vignette a une commande de téléchargement et une commande de suppression.
@@ -24,7 +24,7 @@ Clique sur une image pour la voir en plus grand. Chaque vignette a une commande 
 ### Ajouter des vidéos
 
 1. Ouvre **Images → Galerie** et sélectionne **Vidéos**.
-2. Fais glisser des fichiers vidéo sur **Upload Character Videos** (téléverser des vidéos de personnage), ou clique dessus pour choisir des fichiers. Dans un persona, la zone s'appelle **Upload Persona Videos** (téléverser des vidéos de persona).
+2. Fais glisser des fichiers vidéo sur **Téléverser des vidéos du personnage**, ou clique dessus pour choisir des fichiers. Dans un persona, la zone s'appelle **Téléverser des vidéos de persona**.
 3. Attends la fin du téléversement.
 
 Les formats pris en charge sont MP4, WebM et MOV. Les vidéos les plus récentes sont listées en premier. Pour savoir quelles vidéos de scène et quels extraits apparaissent pour quel personnage, voir [Quelles vidéos sont listées](#which-videos-are-listed).

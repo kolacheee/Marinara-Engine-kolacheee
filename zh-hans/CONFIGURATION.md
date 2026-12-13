@@ -2,7 +2,7 @@
 
 本指南列出可以用环境变量修改的服务器设置。环境变量就是服务器从一个名为 `.env` 的纯文本文件里读取的设置项。Marinara 不做任何配置也能用。大多数人只在这几种情况下才需要配置：让其他设备连上来、保护共用的服务器、搬动数据文件夹、调高日志级别，或者给慢任务留出更多时间。
 
-AI 账号、角色和聊天选项都在应用里设置。要添加 AI 账号，见[连接 AI 服务商](connections/connecting-to-a-provider.md)。
+AI 连接、角色和聊天选项都在应用里设置。要添加 AI 连接，见[连接 AI 服务商](connections/connecting-to-a-provider.md)。
 
 ## 编辑 .env 文件
 
@@ -76,7 +76,7 @@ Marinara 运行期间会监视 `.env`。大部分设置几乎立即生效，无�
 | `REQUIRE_AUTH_FOR_DOCKER_PROXY` | `true` | 对代理转发的 Docker 流量要求登录或允许列表。只有在代理本身让每位访客登录时，才设为 `false`。 |
 | `REQUIRE_AUTH_FOR_LOOPBACK_PROXY` | `true` | 把同一台机器上的代理或隧道转发过来的请求当作远程请求处理。代理必须添加 `X-Forwarded-For` 这样的转发请求头，见[添加转发请求头](REMOTE_ACCESS.md#add-a-forwarding-header)。只有在代理本身让每位访客登录时，才设为 `false`。 |
 | `TRUSTED_AUTH_PROXY` | 空 | 让每位访客登录的转发认证代理（tinyauth、Authelia、Authentik、oauth2-proxy）的 IP 或 CIDR 段。来自它的请求会跳过登录和 `IP_ALLOWLIST`。它必须保护每一条路径，而且 Marinara 不能被绕过它访问到。 |
-| `TRUSTED_HOSTS` | 空 | Marinara 额外响应的公网或代理主机名，例如 `chat.example.com`。直连 IP、`localhost`、`.local`、`.home.arpa` 和单段局域网名称不用写进来也能用。`CSRF_TRUSTED_ORIGINS` 或 `CORS_ORIGINS` 里的名称同样会被接受。 |
+| `TRUSTED_HOSTS` | 空 | Marinara 额外响应的公网或代理主机名，例如 `chat.example.com`。直连 IP、`localhost`、`.local`、`.home.arpa` 和单段局域网名称不用写进来也能用。`CSRF_TRUSTED_ORIGINS` 或 `CORS_ORIGINS` 里的名称同样会被接受。设备位于 `IP_ALLOWLIST` 中、使用 Tailscale，或由 `ALLOW_UNAUTHENTICATED_PRIVATE_NETWORK` 或 `ALLOW_UNAUTHENTICATED_REMOTE` 放行时，如果使用的 `.local`、`.home.arpa` 或单段名称不是这台电脑自身的名称，就需要登录，除非该名称已列在这里。在 Docker 中，要列出你使用的局域网名称。 |
 | `SSL_CERT` | 空 | TLS 证书的路径。与 `SSL_KEY` 一起设置，即可直接提供 HTTPS 服务。 |
 | `SSL_KEY` | 空 | TLS 私钥的路径。 |
 | `CSRF_TRUSTED_ORIGINS` | 空 | 额外允许保存修改的浏览器源，用于公网域名或非常规端口。字面值 `null` 会被忽略，对 Android APK 也是如此。 |
@@ -158,7 +158,7 @@ Marinara 把数据保存为普通的 JSON 文件，所以备份可以直接复�
 ADMIN_SECRET=replace-this-with-a-long-random-secret
 ```
 
-在服务器所在的电脑上，这些操作通常不用密钥也能完成。这台电脑上的代理或隧道转发过来的请求算作远程请求，除非设置了 `REQUIRE_AUTH_FOR_LOOPBACK_PROXY=false`。从其他设备直接发出的请求需要密钥。把同一个值粘贴到 **Settings → Advanced → Security**，应用就会替你带上它。`.env` 里的 `ADMIN_SECRET` 优先于在应用里生成的密钥。如果没有管理员密钥，那么除服务器本机外，任何设备执行高权限操作都会失败，错误提示会让你设置一个。已安装的智能体在任何用登录信息登录过的设备上都能使用；安装、更新和移除智能体则需要密钥。
+在服务器所在的电脑上，这些操作通常不用密钥也能完成。这台电脑上的代理或隧道转发过来的请求算作远程请求，除非设置了 `REQUIRE_AUTH_FOR_LOOPBACK_PROXY=false`。从其他设备直接发出的请求需要密钥。在 **Settings → Advanced → Security** 中保存这个值，让浏览器记住管理员访问权限。`.env` 里的 `ADMIN_SECRET` 优先于在应用里生成的密钥。如果没有管理员密钥，那么除服务器本机外，任何设备执行高权限操作都会失败，错误提示会让你设置一个。已安装的智能体在任何用登录信息登录过的设备上都能使用；安装、更新和移除智能体则需要密钥。
 
 | 变量 | 默认值 | 作用 |
 | --- | --- | --- |
@@ -214,7 +214,7 @@ Fork 可以让 `MARINARA_NOTICES_URL` 指向自己的文件。
 
 ## 可选多人模式
 
-多人模式默认关闭。它让多人共享一个私人的 Conversation、Roleplay 或 Game 房间，没有固定的人数上限。每位访客使用自己信任的 Marinara。访客不需要 AI 账号。房主提供 AI 账号，并能阅读和保留共享内容。两道开关中只要有一道关闭，Marinara 就不会在后台检查会话、证书或对端。
+多人模式默认关闭。它让多人共享一个私人的 Conversation、Roleplay 或 Game 房间，没有固定的人数上限。每位访客使用自己信任的 Marinara。访客不需要 AI 连接。房主提供 AI 连接，并能阅读和保留共享内容。两道开关中只要有一道关闭，Marinara 就不会在后台检查会话、证书或对端。
 
 1. 在每个参与的 Marinara 的 `.env` 里设置 `MULTIPLAYER_ENABLED=true`，然后重启。只有精确值 `true` 才有效，热重载不会应用它。
 2. 打开 **Settings → Advanced → Multiplayer**(设置 → 高级 → 多人模式)，阅读警告并打开这项设置。这不会启动监听，也不会加入房间。
@@ -310,13 +310,13 @@ Fork 可以让 `MARINARA_NOTICES_URL` 指向自己的文件。
 | `MARINARA_NOTICES_ENABLED` | `true` | 服务器是否获取维护者通知。见 [Marinara 通知](#marinara-notices)。 |
 | `MARINARA_NOTICES_URL` | `notices` 分支上的 `notices.json` | 覆盖通知文件，用于 fork 和镜像。该文件的验证方式相同，指向 `https://github.com/Pasta-Devs/` 之外的链接会被丢弃。该 URL 的主机必须能在 hosts 文件或 DNS 中找到。见 [Marinara 通知](#marinara-notices)。 |
 | `MARINARA_ENV_FILE` | 项目根目录的 `.env` | 覆盖 `.env` 文件的路径。要在启动前设置。 |
-| `MARINARA_MEDIA_GENERATION_CONCURRENCY` | `4` | 整个服务器同时进行的图像或视频请求上限。本地 ComfyUI 或 SwarmUI 显存不足时，降到 1-2。`0` 取消这个上限。无效值会被忽略，并记录一条警告。批量任务永远不会占用最后一个名额。这个上限叠加在 **Queue media generation requests**(媒体生成请求排队) 之上（位于 **Settings → Media → Generation defaults**(设置 → 媒体 → 生成默认设置)，默认开启），后者会按账号排队图像和视频任务。 |
+| `MARINARA_MEDIA_GENERATION_CONCURRENCY` | `4` | 整个服务器同时进行的图像或视频请求上限。本地 ComfyUI 或 SwarmUI 显存不足时，降到 1-2。`0` 取消这个上限。无效值会被忽略，并记录一条警告。批量任务永远不会占用最后一个名额。这个上限叠加在 **Queue media generation requests**(媒体生成请求排队) 之上（位于 **Settings → Media → Generation defaults**(设置 → 媒体 → 生成默认设置)，默认开启），后者会按连接排队图像和视频任务。 |
 | `MARINARA_MEDIA_GENERATION_WAIT_TIMEOUT_MS` | `600000`(10 分钟) | 请求在失败之前等待空闲名额的最长时间。`0` 表示一直等待。 |
 | `MARINARA_SHARED_GPU_HOSTS` | 空 | 以逗号分隔的 `host:port` 列表，用于本地模型与本地图像或视频后端共享同一块 GPU 的情况，例如 llama-swap。发往列表中主机的文本和媒体请求会轮流执行，这样图片不会一直排在聊天回复后面。图片或片段最多等待 `MARINARA_MEDIA_GENERATION_WAIT_TIMEOUT_MS`。嵌入请求不会被阻塞。无需重启，对新请求生效。 |
 | `MARINARA_ENV_WATCH` | `1` | `.env` 的监视方式。默认：使用变更事件（约 250 ms 防抖），并以 30 秒检查作为后备。`poll`：始终使用 30 秒检查。`0`：关闭。见[重启还是热重载](#restart-or-hot-reload)。 |
 | `TZ` | 系统默认 | 服务器任务使用的宿主机后备时区，例如 `Europe/Warsaw`。不设或留空即使用宿主机时区。对日程而言，已保存的 Conversation **Schedule timezone**(日程时区) 优先。 |
-| `CORS_ORIGINS` | `http://localhost:5173,http://127.0.0.1:5173` | 允许发起跨源请求的浏览器源。 |
-| `AUTO_CREATE_DEFAULT_CONNECTION` | `true` | 遗留开关。当前版本不再内置任何入门密钥，所以它什么也不会创建。请在应用里自行添加账号。 |
+| `CORS_ORIGINS` | 空 | 允许从其他地址发起跨源请求的浏览器源。Marinara 自己的页面和 Vite 开发服务器无需列出。在由 APK 管理的 Android 安装中，始终不允许手机本机提供的页面。 |
+| `AUTO_CREATE_DEFAULT_CONNECTION` | `true` | 遗留开关。当前版本不再内置任何入门密钥，所以它什么也不会创建。请在应用里自行添加连接。 |
 
 **Schedule timezone** 默认使用你设备的时区。你可以在 Conversation 的设置流程中、Conversation 的 Chat settings(聊天设置) 里，或者角色日程编辑器里修改它。它是一项全局设置，所有 Conversation 聊天共用，并会同步到同一服务器上的其他客户端。
 
@@ -334,7 +334,7 @@ Fork 可以让 `MARINARA_NOTICES_URL` 指向自己的文件。
 
 ### 场景视频服务商
 
-视频账号在应用里设置。下面这些设置只用来微调任务。取值单位都是毫秒。
+视频连接在应用里设置。下面这些设置只用来微调任务。取值单位都是毫秒。
 
 | 变量 | 默认值 | 作用 |
 | --- | --- | --- |
@@ -358,13 +358,13 @@ Fork 可以让 `MARINARA_NOTICES_URL` 指向自己的文件。
 
 ### 稳健性
 
-这里的设置默认全部关闭，保持原有行为。`STORAGE_CACHE_WINDOWS_BOOT_ID`、`SHUTDOWN_WINDOWS_CONSOLE_SIGNALS` 和 `SHUTDOWN_FORCE_EXIT_ON_REPEAT` 需要重启。其余各项在 `.env` 变更后生效。设置了 `PROVIDER_RETRY_TRANSIENT_ERRORS` 时，它优先于 **Settings → Advanced → Timeouts & retries** 中的 **Retry failed provider calls**(重试失败的服务商调用) 开关。否则由开关决定。
+除默认开启的 `STORAGE_YIELDING_SERIALIZE` 外，这里的设置默认全部关闭，保持原有行为。`STORAGE_CACHE_WINDOWS_BOOT_ID`、`SHUTDOWN_WINDOWS_CONSOLE_SIGNALS` 和 `SHUTDOWN_FORCE_EXIT_ON_REPEAT` 需要重启。其余各项在 `.env` 变更后生效。设置了 `PROVIDER_RETRY_TRANSIENT_ERRORS` 时，它优先于 **Settings → Advanced → Timeouts & retries** 中的 **Retry failed provider calls**(重试失败的服务商调用) 开关。否则由开关决定。
 
 | 变量 | 默认值 | 作用 |
 | --- | --- | --- |
-| `PROVIDER_RETRY_TRANSIENT_ERRORS` | `false` | 连接被拒绝或不可达，或者遇到 502 或 503 时，最多重试两次，每次最多等 5 秒，而且只在任何文本到达你之前重试。504 和中断的连接绝不重试。账号设有后备时不使用此机制，而是立即尝试后备。缓慢失败的主机可能让错误晚约 20 秒才显示。 |
+| `PROVIDER_RETRY_TRANSIENT_ERRORS` | `false` | 连接被拒绝或不可达，或者遇到 502 或 503 时，最多重试两次，每次最多等 5 秒，而且只在任何文本到达你之前重试。504 和中断的连接绝不重试。连接设有后备时不使用此机制，而是立即尝试后备。缓慢失败的主机可能让错误晚约 20 秒才显示。 |
 | `STORAGE_SKIP_UNCHANGED_WRITES` | `false` | 如果聊天文件或 `manifest.json` 的内容与本服务器上次写入的相同，且磁盘上的文件未变，保存时就跳过重写。刚从 `.bak` 恢复的文件始终会重写。 |
-| `STORAGE_YIELDING_SERIALIZE` | `false` | 把大型聊天文件的保存准备拆成短时间片进行，这样保存很长的聊天时不会让其他请求停顿。写入的字节相同。 |
+| `STORAGE_YIELDING_SERIALIZE` | `true` | 把大型聊天文件的准备和写入拆成短时间片进行，这样保存很长的聊天时不会让其他请求停顿。写入的字节相同。设为 `false` 则像 2026-12 之前一样，一次完成每个文件的保存。 |
 | `STORAGE_CACHE_WINDOWS_BOOT_ID` | `false` | 仅限 Windows。把存储锁每次启动都要执行的系统启动时间检查（约 1.5 到 2 秒的 PowerShell）记在 `DATA_DIR` 里的 `.writer-boot-id.json` 中，直到下次重启系统。 |
 | `SHUTDOWN_WINDOWS_CONSOLE_SIGNALS` | `false` | 仅限 Windows。<kbd>Ctrl</kbd>+<kbd>Break</kbd> 和关闭控制台也会正常停止服务器，并写入待保存的内容。关闭控制台时期限更短，以适应 Windows 允许的约 5 秒。 |
 | `SHUTDOWN_FORCE_EXIT_ON_REPEAT` | `false` | 第一次按下后超过 1.5 秒再按 <kbd>Ctrl</kbd>+<kbd>C</kbd> 或 <kbd>Ctrl</kbd>+<kbd>Break</kbd>，会立即终止服务器。尚未写入的保存可能丢失。不开启时，重复按键会被忽略，适用 8 秒的关闭期限。 |
@@ -375,7 +375,7 @@ Fork 可以让 `MARINARA_NOTICES_URL` 指向自己的文件。
 
 | 变量 | 默认值 | 作用 |
 | --- | --- | --- |
-| `CLAUDE_SUBSCRIPTION_USE_INSTALLED_CLI` | `true` | **Claude (Subscription)** 账号是否使用这台电脑上的 Claude Code，前提是它的版本不低于自带的那份。Android 上没有自带的版本，需要保持开启。设为 `false` 则始终使用自带的版本。5 分钟内生效。 |
+| `CLAUDE_SUBSCRIPTION_USE_INSTALLED_CLI` | `true` | **Claude (Subscription)** 连接是否使用这台电脑上的 Claude Code，前提是它的版本不低于自带的那份。Android 上没有自带的版本，需要保持开启。设为 `false` 则始终使用自带的版本。5 分钟内生效。 |
 | `DOCS_I18N_BASE_URL` | 官方 `docs-i18n` 分支 | 文档和界面语言包的下载来源。界面语言包使用其中的 `ui/` 子树。必须是公开的 `https://` 主机。 |
 | `GIPHY_API_KEY` | 空 | 用于 Conversation 模式里 GIF 搜索的 Giphy 密钥。设置它并重启之前，搜索一直关闭。 |
 | `INTIFACE_URL` | `ws://127.0.0.1:12345` | Intiface 触感应用的默认地址。 |

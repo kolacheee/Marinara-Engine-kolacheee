@@ -5,15 +5,13 @@ Un persona est la fiche de personnage qui te représente dans un chat : ton nom,
 ## Créer un persona
 
 1. Ouvre **Bibliothèque**, puis **Personas**.
-2. Clique sur **Nouveau persona** en haut. La fenêtre **Créer un persona** s'ouvre. (La tuile **Nouveau persona** de la grille propose aussi un modèle.)
-3. Si tu le souhaites, clique sur l'image ronde pour choisir un avatar, comme lorsque tu crées un personnage.
-4. Saisis un nom dans **Nom \***. C'est le seul champ obligatoire.
-5. Clique sur **Créer un persona**.
+2. Clique sur **Nouveau persona** en haut. Un nouveau persona non enregistré s'ouvre sous forme de page. (La tuile **Nouveau persona** de la grille propose aussi un modèle.)
+3. Si tu le souhaites, clique sur **Choisir un avatar** pour ajouter une image, comme lorsque tu crées un personnage.
+4. Saisis un **Nom**. C'est le seul champ obligatoire.
+5. Écris ta **Description** : ton nom, ton apparence et ta façon d'agir.
+6. Clique sur **Enregistrer** en haut. Rien n'est enregistré avant cette étape.
 
-Le persona est créé avec une description vide et s'ouvre dans le Persona Editor (éditeur de persona).
-
-5. Sous **Fiche**, écris ta **Description** : ton nom, ton apparence et ta façon d'agir.
-6. Clique sur **Enregistrer** en haut.
+Le persona est enregistré et s'ouvre dans le Persona Editor (éditeur de persona), où tu peux remplir le reste. Dans la disposition classique, **Nouveau persona** ouvre plutôt la fenêtre **Créer un persona**.
 
 Sélectionne-le ensuite dans le chat où tu veux l'utiliser. Voir [Choisir ton persona dans un chat](choosing-your-persona.md).
 
@@ -59,7 +57,7 @@ Le Persona Editor s'ouvre sous forme de page dans son propre onglet. Le chemin e
 
 Rien ne s'enregistre automatiquement. Si tu quittes l'éditeur avec des modifications non enregistrées, Marinara te demande d'abord de choisir : **Enregistrer**, **Ne pas enregistrer** ou **Continuer à modifier**.
 
-**Sur ce persona** liste les parties du persona : **Fiche** (avec **Description**), **Lorebook** et **Détails**. Clique sur l'une d'elles pour y accéder. Les autres parties ont un **+** : **Images**, **Couleurs**, **Profil Conversation**, **Caractéristiques de Roleplay** et **Game Mode**. Clique sur l'une d'elles pour l'ajouter à la page.
+**Sur ce persona** liste les parties du persona : **Fiche** (avec **Description**), **Lorebook du persona** et **Détails**. Clique sur l'une d'elles pour y accéder. Les autres parties ont un **+** : **Images**, **Couleurs**, **Profil Conversation**, **Caractéristiques de Roleplay** et **Game Mode**. Clique sur l'une d'elles pour l'ajouter à la page.
 
 Dans une fenêtre très large, l'éditeur de persona affiche le même **Inspecteur** à côté des champs que le Character Editor (voir [L'inspecteur dans une fenêtre très large](creating-and-editing-characters.md#the-inspector-on-a-very-wide-window)). Son **Aperçu** montre les champs **Description**, **Personnalité**, **Apparence** et **Passé** du persona, avec `{{user}}` remplacé par le nom du persona, ainsi que **Chats avec ce persona**.
 
@@ -108,7 +106,7 @@ Ces fonctions marchent comme sur les personnages, avec le persona pour sujet :
 
 - Le bouton baguette au-dessus de chaque champ l'écrit pour toi. Voir [Écrire un champ de la fiche avec la baguette](creating-and-editing-characters.md#write-a-card-field-with-the-wand).
 - La **Garde-robe** sous **Apparence** contient les tenues et transformations qu'un chat peut choisir dans **Réglages du chat → Garde-robe**. Voir [Habiller un personnage avec la garde-robe](creating-and-editing-characters.md#dress-a-character-with-the-wardrobe).
-- **Ajouter un champ alternatif**, sous chaque champ, donne une autre version du champ à certains chats. La liste **Actif dans** ne montre que les chats qui utilisent ce persona, et les affectations sont suspendues quand un chat choisit un autre persona. Tu peux nommer chaque alternative et passer de l'une à l'autre depuis **Réglages du chat → Alternatives des champs de la fiche**. Voir [Utiliser un champ alternatif dans certains chats](creating-and-editing-characters.md#use-an-alternative-field-in-selected-chats).
+- **Ajouter un champ alternatif**, sous chaque champ, donne une autre version du champ à certains chats. La liste **Actif dans** ne montre que les chats qui utilisent ce persona, et les affectations sont suspendues quand un chat choisit un autre persona. Tu peux nommer chaque alternative et passer de l'une à l'autre depuis **Réglages du chat → Alternatives des champs de la fiche**. Voir [Utiliser un champ alternatif dans certains chats](creating-and-editing-characters.md#use-an-alternate-field-in-selected-chats).
 - **Historique des versions** se trouve sous **Détails**. Avant ta première modification, il affiche `Previous persona states will appear here after the next edit.` **Réinitialiser** supprime tous les instantanés et remet la version à 1.0. Voir [Historique des versions](creating-and-editing-characters.md#version-history).
 
 ### Caractéristiques de Roleplay et Game Mode
@@ -137,7 +135,7 @@ Un export groupé télécharge un seul zip, avec un fichier par persona.
 
 Pour dupliquer, clique sur **Dupliquer** dans une ligne ou sur **Dupliquer le persona** dans le menu **⋯** de l'éditeur. La copie s'appelle "{original name} (Copy)" et garde tous les champs de fiche, les couleurs, les caractéristiques et les champs Convo. Aucun chat ne change de persona.
 
-Pour supprimer, clique sur **Delete** dans une ligne ou sur **Delete persona** dans l'éditeur, puis confirme. Tu ne peux pas annuler la suppression. Pour en supprimer plusieurs, clique sur **Select**, coche les personas et utilise **Delete** dans la barre de sélection. Si une suppression échoue, ces personas restent sélectionnés pour que tu puisses réessayer.
+Pour supprimer, clique sur **Supprimer** dans une ligne ou dans le menu **⋯** de l'éditeur, puis confirme. Le persona passe dans **Recently deleted** (éléments récemment supprimés), et le message de confirmation propose **Annuler**. Tu peux le restaurer depuis [Recently deleted](../chats/managing-chats.md#recently-deleted) pendant 30 jours. Le bouton **Recently deleted** à côté du titre Personas ouvre cette page en affichant les personas. Pour en supprimer plusieurs, clique sur **Sélectionner**, coche les personas et utilise **Supprimer** dans la barre de sélection. Si une suppression échoue, ces personas restent sélectionnés pour que tu puisses réessayer.
 
 ## Déplacer une fiche entre Personnages et Personas
 

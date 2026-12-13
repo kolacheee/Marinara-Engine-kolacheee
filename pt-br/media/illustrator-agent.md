@@ -146,7 +146,7 @@ Com um [modelo de decisão embutido que lê imagens](../connections/decision-mod
 - **Verificação de imagens** analisa cada nova imagem, versão de clima e selfie e verifica se ela mostra o que foi pedido. Uma selfie também é comparada com o avatar do personagem. **Criar outra se não corresponder** desenha mais uma vez após uma falha. **Sempre criar duas e manter a melhor** desenha duas e mantém a melhor. Cada imagem extra é outra geração de imagem.
 - **Verificar também** (abaixo de **Verificação de imagens**) acrescenta as suas próprias verificações, uma por linha, até 6, como `Kaelen has short red hair`. Comece uma linha com `not:` para algo que a imagem não deve mostrar, como `not: The picture has writing or a watermark`.
 - **Pular uma imagem se a mais recente já mostra o mesmo** compara a imagem mais recente do chat com o que está prestes a ser desenhado e pula uma repetição. As imagens que você pede sempre são criadas.
-- **Reutilizar um plano de fundo da biblioteca parecido com o local** mostra um plano de fundo da biblioteca que corresponda a um lugar novo em vez de pintar um. Veja [Reutilizar as imagens que você já tem](scene-backgrounds.md#reusing-pictures-you-already-have).
+- **Reutilizar um plano de fundo da biblioteca parecido com o local** mostra um plano de fundo da biblioteca que corresponda a um lugar novo em vez de pintar um. Quando o modelo de **Embeddings** lê imagens, como o Nemotron-3.5-Embed-1B embutido, os 2 planos de fundo mais parecidos com o lugar vêm primeiro, mesmo sem nenhuma palavra em comum com ele. Veja [Reutilizar as imagens que você já tem](scene-backgrounds.md#reusing-pictures-you-already-have).
 
 Em um chat de Conversation, **Verificação de imagens** fica no cartão do Illustrator para selfies.
 

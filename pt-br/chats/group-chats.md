@@ -40,7 +40,7 @@ Abra **Configurações do chat → Chat em grupo**. A seção só aparece quando
 - Uma resposta dá voz a todos os personagens. É **Merged (Narrator)** (mesclado: narrador) em Roleplay e **Grouped** (agrupado) em Conversation. Esse é o padrão. Em Roleplay, o narrador é uma voz que descreve a cena, e ele faz parte da mesma resposta.
 - **Individual** dá a cada personagem a própria resposta.
 
-Mudar o modo afeta apenas as respostas escritas depois da mudança. Uma resposta escrita como **Narrador** mantém esse rótulo e seus avatares, e uma resposta escrita por um personagem mantém o nome desse personagem.
+Mudar o modo afeta apenas as respostas escritas depois da mudança. Uma resposta escrita como **Narrador** mantém esse rótulo e seus avatares, e uma resposta escrita por um personagem mantém o nome desse personagem. Adicionar um personagem a um chat individual funciona da mesma forma: as respostas anteriores mantêm o nome do personagem, e uma saudação adicionada com **Escolha uma saudação** aparece como sendo desse personagem.
 
 Em Conversation, mudar para **Individual** mostra um aviso, **Individual replies can use many tokens**. Cada personagem que responde usa uma requisição separada ao modelo, e grupos grandes com Mensagens autônomas consomem tokens rápido.
 

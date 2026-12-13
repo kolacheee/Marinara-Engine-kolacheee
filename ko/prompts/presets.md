@@ -2,7 +2,7 @@
 
 프리셋은 프롬프트의 설계도를 저장해 둔 것입니다. 프롬프트는 Marinara가 답변마다 모델에 보내는 글입니다. 프리셋은 무엇을 어떤 순서로 넣을지 정합니다. 직접 작성한 지시, 캐릭터 카드, 페르소나, 채팅 기록, 로어북 항목 등이 여기에 들어갑니다. **Preset Editor**(프리셋 편집기)로 프리셋을 만든 다음 채팅에 지정하세요.
 
-프리셋은 **Roleplay**(롤플레이) 채팅의 프롬프트를 구성합니다. **Conversation**(대화) 채팅과 **Game** 채팅은 대신 프롬프트 입력란 하나를 씁니다([Conversation 채팅과 Game 채팅](#conversation-and-game-chats) 참고). 프리셋에는 API 키가 필요하지 않지만, 프롬프트를 보내려면 정상 작동하는 계정이 있어야 합니다. [AI 제공자에 연결하기](../connections/connecting-to-a-provider.md)를 참고하세요.
+프리셋은 **Roleplay**(롤플레이) 채팅의 프롬프트를 구성합니다. **Conversation**(대화) 채팅과 **Game** 채팅은 대신 프롬프트 입력란 하나를 씁니다([Conversation 채팅과 Game 채팅](#conversation-and-game-chats) 참고). 프리셋에는 API 키가 필요하지 않지만, 프롬프트를 보내려면 정상 작동하는 연결이 있어야 합니다. [AI 제공자에 연결하기](../connections/connecting-to-a-provider.md)를 참고하세요.
 
 ## 채팅에 프리셋 지정하기
 
@@ -24,9 +24,9 @@
 ## 프리셋 만들기
 
 1. **Library → Presets**(라이브러리 → 프리셋)를 여세요. Library는 오른쪽에 있습니다.
-2. **New preset**(새 프리셋)을 클릭하세요. **Create Preset**(프리셋 만들기) 창이 열립니다.
+2. **New preset**(새 프리셋)을 클릭하세요. 아직 저장되지 않은 새 프리셋이 페이지로 열립니다.
 3. **Name**(이름)을 입력하세요. 필수 입력란입니다. 원하면 **Description**(설명)도 추가하세요.
-4. **Create**(만들기)를 클릭하세요. 프리셋이 **Preset Editor**에서 열립니다.
+4. 위쪽의 **Save**(저장)를 클릭하세요. 이 전에는 아무것도 저장되지 않습니다. 프리셋이 기본 프롬프트 순서로 **Preset Editor**에서 열립니다.
 5. 왼쪽의 **Prompt order**(프롬프트 순서) 아래에서 프롬프트를 구성하세요.
 6. 오른쪽 위의 **Save**(저장)를 클릭하세요.
 
@@ -56,6 +56,7 @@ Chat Summary, Memory Recall, 에이전트 데이터처럼 SillyTavern에서 지�
 - 행 끝의 **⋯** 버튼을 클릭하거나 행을 오른쪽 클릭하면 **Duplicate**(복제), **Move to folder**(폴더로 이동), **Export**(내보내기), **Export for SillyTavern**, **Select**(선택), **Delete**(삭제)가 나타납니다. **Duplicate**는 수정 가능한 사본을 만들어 엽니다. 기본 제공 프리셋을 사용자 지정하려면 이 방법을 쓰세요. 기본 프리셋은 삭제할 수 없습니다.
 - 행을 다른 행 위나 아래로 끌어 순서를 직접 정하세요. 정렬 메뉴가 **My order**로 바뀝니다.
 - **New folder**(새 폴더)(제목 옆의 폴더 아이콘)로 프리셋을 묶습니다. 프리셋을 폴더 위로 끌어다 놓거나 **Move to folder**를 쓰세요.
+- **Delete**는 직접 만든 프리셋을 **Recently deleted**로 이동하며, 확인 메시지에 **Undo**(되돌리기)가 표시됩니다. 30일 이내에 그곳에서 복원하세요. 내장 프리셋을 삭제하면 대신 기본값으로 복원됩니다. [최근 삭제한 항목](../chats/managing-chats.md#recently-deleted)을 참고하세요.
 - **Select**(제목 옆의 체크 아이콘)로 프리셋을 여러 개 고른 다음, 아래쪽 막대에서 **Move to folder**, **Export**(`marinara-presets.zip` 하나로 내보내기), **Delete**를 사용할 수 있습니다.
 
 정규식 스크립트에는 [라이브러리 → 정규식 스크립트](../extending/regex-scripts.md)라는 별도 페이지가 있고, 사용자 지정 도구에도 [라이브러리 → 사용자 지정 도구](../extending/custom-tools.md)라는 별도 페이지가 있습니다.
@@ -124,7 +125,7 @@ Chat Summary, Memory Recall, 에이전트 데이터처럼 SillyTavern에서 지�
 
 업데이트에 새 프리셋 버전이 포함되어 있으면 Marinara는 프리셋을 편집하지 않은 경우에만 적용합니다. 편집했다면 편집한 내용이 유지되며, **Restore defaults**로 새 버전을 가져올 수 있습니다.
 
-이 프리셋은 프롬프트 텍스트는 제공하지만 생성 파라미터는 제공하지 않으므로 **Parameters** 페이지에 설정이 없습니다. 예전에 저장된 샘플링, 추론, 서식, 토큰 설정은 무시되고, 대신 계정 설정, 채팅별 덮어쓰기, 앱 기본값이 적용됩니다.
+이 프리셋은 프롬프트 텍스트는 제공하지만 생성 파라미터는 제공하지 않으므로 **Parameters** 페이지에 설정이 없습니다. 예전에 저장된 샘플링, 추론, 서식, 토큰 설정은 무시되고, 대신 연결 설정, 채팅별 덮어쓰기, 앱 기본값이 적용됩니다.
 
 ## 섹션과 마커
 
@@ -192,7 +193,7 @@ Chat Summary, Memory Recall, 에이전트 데이터처럼 SillyTavern에서 지�
 각 섹션의 편집기에는 **Position**(위치)이 있습니다.
 
 - **Ordered (in sequence)**(순서대로)는 섹션을 목록에 놓인 자리에 그대로 넣습니다. 보통은 이 방식을 씁니다.
-- **Depth (from end of chat)**(깊이, 채팅 끝 기준)은 **Depth**(깊이) 숫자를 써서, 채팅 끝에서 지정한 메시지 수만큼 위쪽에 섹션을 넣습니다. 깊이가 0이면 마지막 메시지 뒤에 들어갑니다. 모델이 최신 메시지 가까이에서 봐야 하는 당부에 쓰세요. **Post-processing messages**(메시지 후처리)가 **Apply**(적용)(기본값)로 설정되어 있으면, 이 방식으로 배치하거나 **Chat History** 뒤에 배치한 System 섹션은 사용자 메시지든 AI 메시지든 해당 섹션 바로 앞의 메시지 안에 담아 전송합니다.
+- **Depth (from end of chat)**(깊이, 채팅 끝 기준)은 **Depth**(깊이) 숫자를 써서, 채팅 끝에서 지정한 메시지 수만큼 위쪽에 섹션을 넣습니다. 깊이가 0이면 마지막 메시지 뒤에 들어갑니다. 모델이 최신 메시지 가까이에서 봐야 하는 당부에 쓰세요. **Post-processing messages**(메시지 후처리)가 **Merge same-role messages**(기본값)로 설정되어 있으면, 이 방식으로 배치하거나 **Chat History** 뒤에 배치한 System 섹션은 사용자 메시지든 AI 메시지든 해당 섹션 바로 앞의 메시지 안에 담아 전송합니다.
 
 ## 래핑 형식
 

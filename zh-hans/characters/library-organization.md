@@ -8,13 +8,15 @@
 
 - **Browse online**(在线浏览) 打开 [Card Browser](bot-browser.md)，在公开网站上查找角色。
 - **Import**(导入) 导入角色文件。见[导入和导出角色卡](import-export.md)。
-- **New character**(新建角色) 打开 **Create character**(创建角色) 窗口，可以从空白卡片或模板开始。网格里的 **New character** 卡片作用相同。
+- **新建角色** 会以页面形式打开一个尚未保存的新角色；点击 **保存** 后才会保存（见[创建角色](creating-and-editing-characters.md#create-a-character)）。网格里的 **New character** 卡片作用相同，可以从空白卡片或模板开始。
 - **Search characters or tag:name**(搜索角色或 tag:name) 用于筛选卡片（见[搜索](#search)）。
 - 搜索框旁的 **Tags**(标签) 按所选标签筛选卡片（见[标签](#tags)）。
 - **Favourites**(收藏) 和 **Recently edited**(最近编辑) 用于筛选卡片。在手机上，它们合并为一个 **Filter**(筛选) 列表。
 - 排序菜单提供 **A to Z**(A 到 Z)、**Z to A**(Z 到 A)、**Newest**(最新)、**Oldest**(最早) 和 **My order**(我的顺序)。
 - 三个尺寸按钮把卡片设为小、中或大。
-- **New folder**(新建文件夹)（文件夹图标）和 **Select**(选择)（对勾图标）位于页面标题旁边。
+- **New folder**(新建文件夹)（文件夹图标）和 **Select**(选择)（对勾图标）位于页面标题旁边。 删除的角色会在[最近删除](../chats/managing-chats.md#recently-deleted)中保留 30 天。
+
+在资料库的每个列表页面中，**新建** 都会以页面形式打开一个尚未保存的新项目。点击 **保存** 前不会保存任何内容。
 
 在宽窗口中，角色页面和主页以及其他资料库列表（用户角色、世界书、预设、连接、智能体、资源等）一样，位于居中的一栏里，宽度与主页差不多。打开角色、世界书或预设进行编辑时，仍会占满整个宽度。
 
@@ -40,7 +42,7 @@
 - **添加到收藏**（或 **从收藏中移除**）无需打开角色就能标记收藏。
 - **Export**(导出) 以 Marinara 原生格式下载角色。
 - **Select** 开始选择，当前卡片已选中。
-- **Delete**(删除) 在确认后删除角色。
+- **删除** 在确认后会把角色移到 **Recently deleted**(最近删除)。屏幕会显示几秒钟的 **Moved … to Recently deleted** 提示，其中有 **撤销** 按钮。此后仍可在 30 天内从[最近删除](../chats/managing-chats.md#recently-deleted)恢复角色，包括其聊天、世界书关联、立绘和图库。
 
 ### 自定义顺序
 
@@ -62,7 +64,7 @@
 
 操作栏里的 **标签** 会列出资料库中的所有标签：点选一个标签会把它加到所有选中的角色上；如果这些角色已经全都带有它，则会移除。顶部的 **新标签…** 会把输入的标签添加到所有选中的角色上。如果名称与已有标签仅大小写不同，就会使用已有的标签。
 
-**Export** 会下载一个名为 `marinara-characters.zip` 的 zip 文件。**Delete** 会先要求确认。点击操作栏里的 **X** 或按 <kbd>Esc</kbd> 结束选择。
+**Export** 会下载一个名为 `marinara-characters.zip` 的 zip 文件。**Delete** 会先要求确认，然后把角色移到 **Recently deleted**；点击一次 **撤销** 就能全部恢复。点击操作栏里的 **X** 或按 <kbd>Esc</kbd> 结束选择。
 
 **Favorites first**(收藏优先) 排序和从所有角色上删除某个标签的功能，位于下文介绍的经典布局 Characters 面板中。用 **Settings → Appearance → Theme**(设置 → 外观 → 主题) 里的 **New layout**(新布局) 切换过去，也用同样的方式切回来。
 

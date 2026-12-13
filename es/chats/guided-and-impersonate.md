@@ -94,7 +94,7 @@ Para elegir una sola vez sin cambiar el ajuste:
 | `/impersonate_draft` | Escribe un borrador. También `/impd` y `/imp_draft`. |
 | `/impersonate_post` | Publica el mensaje. También `/impp` y `/imp_post`. |
 
-El menú **Respuestas rápidas** junto a **Enviar** también ofrece ambas opciones: **Suplantar** sigue el ajuste y la segunda acción hace lo contrario. Se puede iniciar un borrador con el cuadro vacío; en ese caso, el modelo elige lo que dices.
+El menú **Respuestas rápidas** junto a **Enviar** también ofrece ambas opciones: **Suplantar** sigue el ajuste y la segunda acción hace lo contrario. Ambas funcionan con el cuadro vacío, como `/impersonate`: en ese caso, el modelo elige lo que dices. El texto del cuadro se usa como orientación.
 
 Con **Usar las elecciones de la historia como dirección** activado y **Destino del resultado** en **Borrador de mensaje**, hacer clic en una opción CYOA escribe un borrador que usa esa opción como dirección. Las opciones permanecen visibles hasta que lo envíes.
 

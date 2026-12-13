@@ -27,12 +27,23 @@ Na primeira vez que você abre Marinara, começa um tour guiado curto. Veja [O t
 
 Marinara tem dois lugares fixos, que ficam na mesma posição seja qual for o tema que você use:
 
-- **A barra superior.** À esquerda, o logo do Marinara, que leva você ao Início (ele acende quando você aponta para ele), e uma aba para cada chat, personagem ou página que você abre. À direita, o botão de busca (ou <kbd>Ctrl</kbd>+<kbd>K</kbd>, <kbd>⌘</kbd>+<kbd>K</kbd> no Mac) encontra ou abre qualquer coisa: um chat, um personagem, uma configuração, um guia ou uma pergunta para a Professor Mari. Ao lado ficam **Documentação** para estes guias, **Configurações do chat** enquanto um chat está aberto e **Biblioteca**, que abre a barra lateral na visualização Biblioteca (pressione de novo para esconder a barra lateral). Para encaixar a barra lateral à esquerda, veja **Lado da Biblioteca** em [Configurações de aparência](../appearance/appearance-settings.md); **Biblioteca** então passa para a esquerda da barra superior, ao lado do logo.
+- **A barra superior.** À esquerda, o logo do Marinara, que leva você ao Início (ele acende quando você aponta para ele), e uma aba para cada chat, personagem ou página que você abre. À direita, o botão **+** (Busca, ou <kbd>Ctrl</kbd>+<kbd>K</kbd>, <kbd>⌘</kbd>+<kbd>K</kbd> no Mac) encontra ou abre qualquer coisa: um chat, um personagem, um script regex, um plano de fundo, uma configuração, um guia ou uma pergunta para a Professor Mari. Depois dele, o botão de panqueca 🥞 (**AIO**, abreviação de All-in-one) mostra o prompt que um chat envia (veja [AIO](../prompts/prompt-viewer.md)). Em seguida ficam **Documentação** para estes guias, **Configurações do chat** enquanto um chat está aberto e **Biblioteca**, que abre a barra lateral na visualização Biblioteca. Enquanto a barra lateral está visível, o botão fica aceso (também em Chats) e a esconde quando você o pressiona de novo. Para encaixar a barra lateral à esquerda, veja **Lado da Biblioteca** em [Configurações de aparência](../appearance/appearance-settings.md); **Biblioteca** então passa para a esquerda da barra superior, ao lado do logo.
 - **A barra lateral** à direita, com um seletor **Chats | Biblioteca** no topo. **Chats** lista seus chats nas abas **Conversation**, **Roleplay** e **Game** (veja [Como gerenciar a lista de chats](../chats/managing-chats.md)). **Biblioteca** lista **Personagens**, **Personas**, **Lorebooks**, **Presets**, **Configurações de chat**, **Scripts de regex**, **Conexões**, **Agentes**, **Ferramentas personalizadas** e **Recursos**, seguidos de **Configurações** e **Extensões**. Escolha um item para abrir a página no meio.
+
+Enquanto o Engine trabalha em algo que você não está vendo, um selo **Trabalhando** aparece na barra superior, à esquerda de **+** (no celular, um botão redondo com um número). Clique para ver o que está em execução e com qual modelo:
+
+- imagens e vídeos sendo criados, inclusive um conjunto inteiro de sprites (uma linha com quantos estão em execução e quantos esperam a vez)
+- complementos como Noodle escrevendo com um modelo, por exemplo uma atualização programada da linha do tempo
+- o modelo embutido ocupado com trabalho além da sua resposta, com **Your reply is waiting for it** (sua resposta está esperando por ele) quando uma resposta espera esse trabalho terminar
+- um personagem escrevendo para você por conta própria e dias anteriores de um chat sendo resumidos
+- leitura de imagens para busca, arquivos preparados para busca por página, vetorização de lorebooks e atualizações de memória depois de uma resposta
+- downloads de modelos, backups automáticos, instalações de complementos e atualizações do Marinara Engine
+
+Imagens e vídeos têm **Parar**, e a leitura de imagens tem **Pausar**. Linhas sobre um chat têm **Abrir**. Trabalhos que terminam em até dois segundos nunca aparecem. O selo desaparece quando nada está em execução.
 
 No computador, você também pode mostrar duas páginas lado a lado. Veja [Visualização dividida](tabs-and-drafts.md#split-view-two-pages-at-once).
 
-No celular ou tablet, o logo no canto superior esquerdo leva você ao Início, e **Biblioteca** (o botão de pilha) fica no canto superior direito. Biblioteca desliza a barra lateral sobre a página na visualização Biblioteca (com **Lado da Biblioteca** definido como **Esquerda**, o botão fica ao lado do logo e a barra lateral desliza da esquerda para dentro da tela), com o mesmo seletor **Chats | Biblioteca** no topo; a visualização Biblioteca tem **Configurações**, **Documentação** e **Todas as abas** na parte inferior. Toque no título da barra superior para buscar e no botão com um número para ver as abas abertas. Veja [Abas, exibição dividida e alterações não salvas](tabs-and-drafts.md) e [Gestos de toque](../chats/messages.md#touch-gestures).
+No celular ou tablet, o logo no canto superior esquerdo leva você ao Início, e **Biblioteca** (o botão de pilha) fica no canto superior direito. Biblioteca desliza a barra lateral sobre a página na visualização Biblioteca e a fecha quando você toca de novo, também a partir de **Chats** (com **Lado da Biblioteca** definido como **Esquerda**, o botão fica ao lado do logo e a barra lateral desliza da esquerda para dentro da tela), com o mesmo seletor **Chats | Biblioteca** no topo; a visualização Biblioteca tem **Configurações**, **Documentação** e **Todas as abas** na parte inferior. Toque no título da barra superior para buscar e no botão com um número para ver as abas abertas. Veja [Abas, exibição dividida e alterações não salvas](tabs-and-drafts.md) e [Gestos de toque](../chats/messages.md#touch-gestures).
 
 ## A tela inicial em resumo
 
@@ -64,20 +75,20 @@ A Professor Mari pode criar um widget pessoal para você, se você pedir. Os age
 
 ## Referência: widgets integrados
 
-O nome é o que aparece em **Configurações → Geral → Início**. Entre parênteses fica o nome do cartão na tela inicial, quando ele é diferente.
+Cada widget tem um nome: o título do cartão na tela inicial, que também é o nome do botão liga/desliga em **Configurações → Geral → Início**. A linha pequena acima do título de um cartão só dá o tom.
 
 | Widget | O que faz | Visível no início |
 | --- | --- | --- |
-| **A sua guia** (Professor Mari) | **Falar com a Professor Mari** abre o chat dela. | Sim |
-| **Continue conversando** (Chats recentes) | Seus chats mais recentes. Clique em um para reabri-lo. Vazio: **Os seus chats vão aparecer aqui**. | Sim |
-| **Notas de campo** (Coisas para experimentar) | As próximas três pequenas tarefas para experimentar, um recurso por tarefa. Depois que você experimenta todas ou desliga as dicas, mostra **Documentação**, **Repetir o tutorial** e **Ler o FAQ**. Veja [Coisas para experimentar](#things-to-try). | Sim |
-| **Direto da cozinha** (Novidades) | **Ver as novidades** e **Ler as notas de versão**. | Sim |
-| **Comunidade** (Em volta da mesa) | Links para **Discord**, **Apoiar** e **Créditos**. | Sim |
+| **Professor Mari** | **Falar com a Professor Mari** abre o chat dela. | Sim |
+| **Chats recentes** | Seus chats mais recentes. Clique em um para reabri-lo. Vazio: **Os seus chats vão aparecer aqui**. | Sim |
+| **Coisas para experimentar** | As próximas três pequenas tarefas para experimentar, um recurso por tarefa. Depois que você experimenta todas ou desliga as dicas, mostra **Documentação**, **Repetir o tutorial** e **Ler o FAQ**. Veja [Coisas para experimentar](#things-to-try). | Sim |
+| **Novidades** | **Ver as novidades** e **Ler as notas de versão**. | Sim |
+| **Comunidade** | Links para **Discord**, **Apoiar** e **Créditos**. | Sim |
 | **Biblioteca de personagens** | Uma nova seleção dos seus personagens a cada dia. | Não |
-| **Mesa de descobertas** | Agentes que você não instalou. **Explorar agentes** abre o catálogo. | Não |
-| **Encontro diário** (Personagem do dia) | Um personagem da biblioteca, com **Começar um chat** e **Ver o personagem**. | Não |
-| **Relógio e calendário** (Agora) | A data e a hora de hoje. | Não |
-| **A sua estante** (Conquistas) | Suas conquistas mais recentes e as mais próximas de completar. Precisa da configuração Conquistas ativada. | Não |
+| **Agents to try** (agentes para experimentar) | Agentes que você não instalou. **Explorar agentes** abre o catálogo. | Não |
+| **Personagem do dia** | Um personagem da biblioteca, com **Começar um chat** e **Ver o personagem**. | Não |
+| **Relógio e calendário** | A data e a hora de hoje. | Não |
+| **Conquistas** | Suas conquistas mais recentes e as mais próximas de completar. Precisa da configuração Conquistas ativada. | Não |
 
 ## Coisas para experimentar
 

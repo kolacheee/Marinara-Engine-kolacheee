@@ -321,9 +321,9 @@ Do planu danego etapu wchodzą tylko stwierdzenia, których ten etap może uży�
 
 #### Żądania i czas
 
-Przy hostowanym koncie Decision jedna tura może wysłać kilka płatnych żądań. Stwierdzenia można grupować, ale aktywacja lorebooka, treść nowo aktywowanych wpisów, dopasowania rekurencyjne i fazy agentów mogą wymagać kolejnych grup. Lokalny model czatu zamiast opłat dodaje czas przetwarzania i odpowiada na `decision_choice:` osobnym pytaniem tak/nie dla każdej opcji.
+Przy hostowanym połączeniu Decision jedna tura może wysłać kilka płatnych żądań. Stwierdzenia można grupować, ale aktywacja lorebooka, treść nowo aktywowanych wpisów, dopasowania rekurencyjne i fazy agentów mogą wymagać kolejnych grup. Lokalny model czatu zamiast opłat dodaje czas przetwarzania i odpowiada na `decision_choice:` osobnym pytaniem tak/nie dla każdej opcji.
 
-Każde żądanie ma limit czasu: domyślnie 1,5 sekundy dla hostowanego konta Decision albo 4 sekundy dla konta z modelem czatu zgodnym z OpenAI lub dla modelu lokalnego. Zobacz [Limity czasu](../connections/decision-models.md#time-limits). Lokalny model rozumujący wstrzymuje się przed odpowiedzią, chyba że włączysz **Also gate agents that run before the reply** (sprawdzaj także agentów działających przed odpowiedzią).
+Każde żądanie ma limit czasu: domyślnie 1,5 sekundy dla hostowanego połączenia Decision albo 4 sekundy dla połączenia z modelem czatu zgodnym z OpenAI lub dla modelu lokalnego. Zobacz [Limity czasu](../connections/decision-models.md#time-limits). Lokalny model rozumujący wstrzymuje się przed odpowiedzią, chyba że włączysz **Also gate agents that run before the reply** (sprawdzaj także agentów działających przed odpowiedzią).
 
 <a id="answer-reuse"></a>
 
@@ -350,7 +350,7 @@ Przy bezpośrednim koncie Anthropic z włączonym **Włącz zapis promptu w pami
 Najbardziej prawdopodobne przyczyny, w kolejności:
 
 1. Nie wybrano modelu decyzyjnego. Każdy warunek decyzyjny jest fałszywy. Edytor pokazuje ostrzeżenie pod każdym polem, które go używa.
-2. Model decyzyjny nie odpowiada: błędny klucz, brak środków lub limit żądań na koncie hostowanym, model lokalny zatrzymany lub zbyt wolny albo zainstalowany model decyzyjny, który nie wystartował.
+2. Model decyzyjny nie odpowiada: błędny klucz, brak środków lub limit żądań na połączeniu hostowanym, model lokalny zatrzymany lub zbyt wolny albo zainstalowany model decyzyjny, który nie wystartował.
 3. To model rozumujący, który wstrzymuje się przed odpowiedzią.
 4. Zbyt wiele stwierdzeń na etapie planowania, ponad limit.
 5. Odpowiada, ale poniżej swojego progu. Zwykle chodzi o sformułowanie.

@@ -2,13 +2,13 @@
 
 Les expressions animées sont de courtes animations en boucle qui servent de sprites de portrait à un personnage. Le sprite, c'est l'image du personnage que Marinara affiche pendant un chat. Un sprite d'expression classique est une image fixe, comme un visage joyeux. Une expression animée se joue à sa place et est enregistrée en GIF, un fichier image qui joue une courte animation en boucle, tout seul.
 
-La création se fait en deux temps. Marinara demande à un compte **Video Generation** (génération de vidéos) un court clip de l'expression, puis convertit ce clip en GIF en boucle sur ton ordinateur. Une fois enregistrée, l'expression animée fonctionne comme n'importe quel autre sprite. L'agent téléchargeable **Expression Engine** l'affiche quand la scène appelle cette émotion. Voir [Sprites de personnage](../characters/sprites.md) et [Référence des agents téléchargeables](../agents/built-in-agents.md).
+La création se fait en deux temps. Marinara demande à une connexion **Video Generation** (génération de vidéos) un court clip de l'expression, puis convertit ce clip en GIF en boucle sur ton ordinateur. Une fois enregistrée, l'expression animée fonctionne comme n'importe quel autre sprite. L'agent téléchargeable **Expression Engine** l'affiche quand la scène appelle cette émotion. Voir [Sprites de personnage](../characters/sprites.md) et [Référence des agents téléchargeables](../agents/built-in-agents.md).
 
 ## Avant de commencer
 
 Il te faut deux choses.
 
-1. Un compte vidéo. Voir [Génération de vidéos de scène](scene-video.md) pour en ajouter un.
+1. Une connexion vidéo. Voir [Génération de vidéos de scène](scene-video.md) pour en ajouter une.
 2. ffmpeg sur l'ordinateur qui fait tourner Marinara. ffmpeg est un outil média gratuit qui convertit le clip en GIF.
 
 Si ffmpeg manque, la génération échoue immédiatement avec ce message :
@@ -27,7 +27,7 @@ Tu utilises la même fenêtre que pour les sprites fixes.
 2. Ouvre l'onglet **Sprites**, puis la catégorie **Facial Expressions** (expressions du visage).
 3. Clique sur **Generate Sprite** (générer un sprite). La fenêtre **Generate Sprites** s'ouvre.
 4. Coche **Generate animated portraits** (générer des portraits animés). La fenêtre passe en mode animé. Le sélecteur d'images devient un sélecteur de vidéos, les réglages de grille des planches de sprites disparaissent, et Marinara crée une expression à la fois.
-5. Choisis ton compte vidéo.
+5. Choisis ta connexion vidéo.
 6. Remplis le champ **Description de l'apparence** pour que le service sache à quoi ressemble le personnage.
 7. Choisis les expressions à générer.
 8. Clique sur **Generate Animated Portrait** pour une seule expression, ou sur **Generate Animated Portraits** pour plusieurs.
@@ -49,7 +49,7 @@ Les sprites fixes peuvent être détourés de leur arrière-plan, pour que le pe
 ## Dépannage
 
 - **La génération échoue avec un message au sujet de ffmpeg** : installe ffmpeg ou définis `FFMPEG_PATH`. Voir [Avant de commencer](#before-you-start).
-- **Le sélecteur indique qu'aucun compte vidéo n'a été trouvé** : ajoutes-en un d'abord. Voir [Génération de vidéos de scène](scene-video.md).
+- **Le sélecteur indique qu'aucune connexion vidéo n'a été trouvée** : ajoutes-en une d'abord. Voir [Génération de vidéos de scène](scene-video.md).
 - **Le bouton Generate Sprite est désactivé** : sur certains appareils, comme certaines installations Android et Termux, Marinara ne parvient pas à charger sa bibliothèque d'images. Cela désactive toute génération de sprites, expressions animées comprises.
 - **Le GIF enregistré affiche toujours un arrière-plan** : c'est normal. Voir [L'arrière-plan n'est pas retiré](#backgrounds-are-not-removed).
 

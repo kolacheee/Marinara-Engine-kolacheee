@@ -6,7 +6,7 @@ Os modelos Live2D não têm suporte. A licença do Live2D exige um acordo separa
 
 ## Instalar os agentes de avatar
 
-Os dois agentes estão em **Biblioteca → Agentes**, em **Disponíveis**, para todas as instalações, nos filtros **Roleplay** e **Game**. Eles exigem Marinara Engine 2.5.1 ou mais recente. Um Engine mais antigo recusa a instalação. São downloads separados, então instale só o que você quiser. Os dois funcionam para personagens e personas em chats de Roleplay e de Game e não enviam nenhuma solicitação extra aos seus modelos de IA durante o chat.
+Os dois agentes estão em **Biblioteca → Agentes**, na aba **Todos**, para todas as instalações, nos filtros **Roleplay** e **Game**. Eles exigem Marinara Engine 2.5.1 ou mais recente. Um Engine mais antigo recusa a instalação. São downloads separados, então instale só o que você quiser. Os dois funcionam para personagens e personas em chats de Roleplay e de Game e não enviam nenhuma solicitação extra aos seus modelos de IA durante o chat.
 
 1. Abra **Biblioteca → Agentes** e instale **2D Avatars**, **3D Avatars** ou os dois. Nenhum deles exige reiniciar.
 2. Configure cada avatar na página do agente (veja [Configurar um avatar](#set-up-an-avatar)).
@@ -229,7 +229,7 @@ Na página **2D Avatars**, escolha um personagem ou uma persona e depois use **M
 
 ### Rostos a partir do avatar
 
-**Make faces from the avatar** (criar rostos a partir do avatar) cria rostos sem fundo, inclusive para um personagem ou uma persona que ainda não tem sprites. É preciso ter um avatar e uma conta de geração de imagens. Ele abre a mesma geração de sprites dos editores de personagem e de persona, com o avatar como referência.
+**Make faces from the avatar** (criar rostos a partir do avatar) cria rostos sem fundo, inclusive para um personagem ou uma persona que ainda não tem sprites. É preciso ter um avatar e uma conexão de geração de imagens. Ele abre a mesma geração de sprites dos editores de personagem e de persona, com o avatar como referência.
 
 1. Escolha **Todos os rostos** (todos os 29 sentimentos), **Rostos principais** (os seis) ou escolha os rostos você mesmo. Cada sentimento extra fica na linha do rosto principal dele até ter um rosto próprio. **Rostos ausentes** escolhe os rostos ainda não salvos.
 2. Os rostos são desenhados em lotes, primeiro os principais. Os modelos GPT Image mais antigos desenham um rosto por imagem. Uma imagem que falha é tentada mais uma vez. Se falhar de novo, a execução para com **Tentar a imagem novamente** (tentar a imagem novamente). **Cancelar** (cancelar) mantém os rostos já criados. **Revisar prompt** mostra o prompt e o motivo da falha. Edite e use **Tentar a imagem novamente**; só essa imagem muda.
@@ -248,27 +248,27 @@ Cada rosto que o avatar mostra para um sentimento é uma linha, com as imagens *
 
 A linha sob o título conta todas as imagens, como `Pictures saved: 40 of 58. Still to make: 8. Waiting for a missing face: 10.` Rosto não feito não tem linha porque as imagens derivam dele; sprite apagado também as deixa esperando. Rosto próprio sob outro nome, como `scared` para fear, usa suas imagens e não fica pendente. O último card lista os rostos com **Criar rostos ausentes**. Salvá-los adiciona linhas e mantém imagens existentes.
 
-1. Confira **Image model** (modelo de imagem); a sua conta de imagem padrão já vem escolhida.
+1. Confira **Image model** (modelo de imagem); a sua conexão de imagem padrão já vem escolhida.
 2. Clique em **Make** (criar) para uma imagem que falta, ou no botão **Make N pictures** (criar N imagens) para todas. Cada imagem é uma solicitação de imagem. Com **Expose media prompts before sending** ligado (nas configurações), você vê e edita cada prompt antes.
 3. As imagens novas aparecem uma de cada vez. Selecione **Keep** (manter) nas que ficaram boas e **Try again** (tentar de novo) nas outras. **Try again** também redesenha uma imagem que você já tem. A imagem que está sendo redesenhada fica esmaecida, com um indicador de carregamento. **Cancel** interrompe a criação, também no servidor. Se **Try again** falhar, a imagem antiga fica. Para refazer uma imagem mantida, selecione **Kept** (mantida) para liberá-la antes.
 4. Selecione **Save kept pictures** (salvar as imagens mantidas). Elas viram as imagens de piscada e de fala do avatar, ao lado de uma cópia do sprite a partir do qual foram desenhadas, para ficarem sempre alinhadas. Se você substituir um sprite antes de salvar, crie as imagens dele de novo.
 
-Com uma conta de imagem que aceita uma imagem de referência, o seu sprite é a única referência, no tamanho e no formato que o modelo aceita, com um prompt que pede para mudar só os olhos ou a boca. Os modelos movem, redimensionam ou acrescentam margens à imagem que devolvem, então ela primeiro é alinhada com o seu sprite. Só os olhos (para a piscada) ou a boca (para a fala) são aproveitados dela. Todo o resto continua com os pixels do próprio sprite, então o avatar não dá um salto. Se os olhos não fecharam, a boca não abriu ou a imagem ficou deslocada demais para ser alinhada, a imagem falha com uma mensagem. Tente de novo.
+Com uma conexão de imagem que aceita uma imagem de referência, o seu sprite é a única referência, no tamanho e no formato que o modelo aceita, com um prompt que pede para mudar só os olhos ou a boca. Os modelos movem, redimensionam ou acrescentam margens à imagem que devolvem, então ela primeiro é alinhada com o seu sprite. Só os olhos (para a piscada) ou a boca (para a fala) são aproveitados dela. Todo o resto continua com os pixels do próprio sprite, então o avatar não dá um salto. Se os olhos não fecharam, a boca não abriu ou a imagem ficou deslocada demais para ser alinhada, a imagem falha com uma mensagem. Tente de novo.
 
-Algumas contas não conseguem editar imagens, como Pollinations, Together AI, Horde, DALL-E ou um fluxo de trabalho do ComfyUI sem espaço para referência. Com uma delas, **Make** desenha um rosto novo junto com as imagens de piscada e de fala dele em uma única imagem, para que as três combinem, como faz [Rostos a partir do avatar](#faces-from-the-avatar). A linha mostra **New face** (rosto novo). **Keep** mantém o rosto e as duas imagens juntos, e ao salvar, o rosto novo vira o rosto daquele sentimento. O seu sprite não muda. Isso exige uma aparência ou uma descrição no personagem ou na persona.
+Algumas conexões não conseguem editar imagens, como Pollinations, Together AI, Horde, DALL-E ou um fluxo de trabalho do ComfyUI sem espaço para referência. Com uma delas, **Make** desenha um rosto novo junto com as imagens de piscada e de fala dele em uma única imagem, para que as três combinem, como faz [Rostos a partir do avatar](#faces-from-the-avatar). A linha mostra **New face** (rosto novo). **Keep** mantém o rosto e as duas imagens juntos, e ao salvar, o rosto novo vira o rosto daquele sentimento. O seu sprite não muda. Isso exige uma aparência ou uma descrição no personagem ou na persona.
 
 <a id="mesh-avatar"></a>
 
 ### Avatar de malha
 
 1. Escolha um **Sprite to use** (sprite a usar). O sprite neutro de corpo inteiro já vem escolhido quando existe. Um sprite de frente, de corpo inteiro ou de busto, funciona melhor.
-2. Escolha o **Chat provider that can see pictures** (provedor de chat que enxerga imagens). **The agent's provider** (o provedor do agente) usa o que está definido na página do 2D Avatars e, se não houver, a sua conta padrão de agentes. O modelo dele precisa aceitar imagens.
+2. Escolha o **Chat provider that can see pictures** (provedor de chat que enxerga imagens). **The agent's provider** (o provedor do agente) usa o que está definido na página do 2D Avatars e, se não houver, a sua conexão padrão de agentes. O modelo dele precisa aceitar imagens.
 3. Selecione **Make mesh avatar** (criar avatar de malha). O modelo de chat encontra o rosto, e Marinara monta o avatar a partir do seu sprite como ele é. **Cancel** interrompe a criação.
 4. Confira a pré-visualização: os contornos devem ficar sobre os olhos, as sobrancelhas e a boca. Selecione **Save as mesh avatar** (salvar como avatar de malha), ou **Discard** (descartar) e tente outro sprite ou outro modelo.
 
 Um avatar de malha gerado mexe a cabeça, os olhos, as sobrancelhas e a boca, e pisca e fala com as próprias pálpebras e a própria boca. O cabelo se mexe junto com a cabeça. As mãos, as mechas soltas de cabelo e os acessórios pendurados não são articulados. Os sprites pequenos são montados a partir de uma cópia maior, para que a boca se encaixe no rosto. Quando o rosto ocupa a maior parte de um sprite grande, uma cópia menor é usada para a criação continuar rápida.
 
-O seu sprite vai para a conta de imagem para as imagens de piscada e de fala (e para a conta de imagem de reserva dela, se houver uma definida e se ela aceitar uma referência), e para o modelo de chat para um avatar de malha. Uma conta que não consegue editar imagens recebe só o prompt, que inclui a aparência. Os prompts vêm com o agente 2D Avatars. Com **Expose media prompts before sending** ligado, você pode ler e mudar cada prompt. Com o modo de depuração ligado, todo prompt é gravado no log do servidor.
+O seu sprite vai para a conexão de imagem para as imagens de piscada e de fala (e para a conexão de imagem de reserva dela, se houver uma definida e se ela aceitar uma referência), e para o modelo de chat para um avatar de malha. Uma conexão que não consegue editar imagens recebe só o prompt, que inclui a aparência. Os prompts vêm com o agente 2D Avatars. Com **Expose media prompts before sending** ligado, você pode ler e mudar cada prompt. Com o modo de depuração ligado, todo prompt é gravado no log do servidor.
 
 ## Faça o seu próprio modelo
 

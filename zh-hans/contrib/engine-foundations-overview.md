@@ -135,7 +135,7 @@ node scripts/run-regressions.mjs --filter logging-
 
 ## A4. 稳健性
 
-以下变化均由默认关闭的环境设置控制，见 `docs/CONFIGURATION.md` 的稳健性表及 `.env.example`。涉及不同文件，可单独审核、拆分或撤销。新参数和字段可选；本提交不动 `isRateLimitError`/`base-provider.ts`。
+以下变化均由默认关闭的环境设置控制（`STORAGE_YIELDING_SERIALIZE` 除外，自 #10574 起默认开启），见 `docs/CONFIGURATION.md` 的稳健性表及 `.env.example`。涉及不同文件，可单独审核、拆分或撤销。新参数和字段可选；本提交不动 `isRateLimitError`/`base-provider.ts`。
 
 <a id="a4a-storage-writes"></a>
 
@@ -146,23 +146,23 @@ node scripts/run-regressions.mjs --filter logging-
 **新增内容。**
 
 - `STORAGE_SKIP_UNCHANGED_WRITES`：内容与本进程最后一次持久写入相同，且磁盘大小、mtime 一致时跳过。由 `.bak` 恢复的文件总会重写。
-- `STORAGE_YIELDING_SERIALIZE`：大分片分成 12 毫秒片段序列化，向事件循环让出控制权。长聊天保存不阻塞其他请求，输出与 `serializeTableRows` 逐字节一致。
+- `STORAGE_YIELDING_SERIALIZE`：大分片分成 12 毫秒片段序列化，向事件循环让出控制权。长聊天保存不阻塞其他请求，输出与 `serializeTableRows` 逐字节一致。**自 #10574 起默认开启**；该改动还会分片写入超过 2M 字符的文本（`textWriteSlices`，绝不拆开代理对）：在一次 `writeFile` 调用中编码一个 100 MB 分片，会阻塞约 240 ms。`STORAGE_YIELDING_SERIALIZE=false` 可恢复单次调用的序列化和写入。
 
-**保持不变。** 两项关闭时仍用 `serializeTableRows`、`beforeTableWrite`、`atomicWriteFile`。所有实际写入仍经 `atomicWriteFile`。
+**保持不变。** `STORAGE_SKIP_UNCHANGED_WRITES` 关闭且 `STORAGE_YIELDING_SERIALIZE=false` 时仍用 `serializeTableRows`、`beforeTableWrite`、`atomicWriteFile`。所有实际写入仍经 `atomicWriteFile`。
 
 **验证方式。** `node scripts/run-regressions.mjs --filter robustness-storage-write`
 
-**关闭／撤销方式。** 两项均不设置。
+**关闭／撤销方式。** 不设置 `STORAGE_SKIP_UNCHANGED_WRITES`，并设为 `STORAGE_YIELDING_SERIALIZE=false`。
 
 <a id="a4b-windows-boot"></a>
 
 ### A4b. Windows 启动
 
-**现有实现。** 写入租约通过 `file-backed-store.ts` 的 `readBootId()` 识别 OS 启动，每次运行 PowerShell（Windows 约 1.5 至 2 秒）及 `reg.exe` 身份探测。
+**现有实现。** 写入租约通过 `platform/writer-lease.ts` 的 `readBootId()` 识别 OS 启动，每次运行 PowerShell（Windows 约 1.5 至 2 秒）及 `reg.exe` 身份探测。
 
 **新增内容。**
 
-- `STORAGE_CACHE_WINDOWS_BOOT_ID` 按 OS 启动在 `DATA_DIR/.writer-boot-id.json` 缓存精确结果（`db/writer-boot-id-cache.ts`），不写入 `LOCALAPPDATA`。
+- `STORAGE_CACHE_WINDOWS_BOOT_ID` 按 OS 启动在 `DATA_DIR/.writer-boot-id.json` 缓存精确结果（`platform/writer-boot-id-cache.ts`），不写入 `LOCALAPPDATA`。
 - 始终启用：`reg.exe`/PowerShell 传入 `windowsHide`，无控制台启动不再闪现窗口，无其他影响。
 
 **保持不变。** 租约逻辑和探测本身不变；关闭时每次启动探测。
@@ -177,7 +177,7 @@ node scripts/run-regressions.mjs --filter logging-
 
 **现有实现。** `packages/server/src/index.ts` 用 `shutdown(signal)` 处理 SIGINT、SIGTERM 及非 Windows 的 SIGHUP；重复信号记 warn 后忽略，设置 8 秒 `armShutdownDeadline`，等待全部运行时停止再 `closeDB()`。保留此顺序。
 
-**新增内容。** `index.ts`/`app.ts` 使用 `lib/shutdown-signals.ts`/`lib/shutdown-steps.ts`：
+**新增内容。** `index.ts`/`app.ts` 使用 `platform/shutdown-signals.ts`/`lib/shutdown-steps.ts`：
 
 - `SHUTDOWN_WINDOWS_CONSOLE_SIGNALS`：Ctrl+Break 和关闭控制台进行相同的正常退出，期限适配 Windows 约 5 秒限制。
 - `SHUTDOWN_FORCE_EXIT_ON_REPEAT`：首次 Ctrl+C 后超过 1.5 秒的第二次按键强制退出。

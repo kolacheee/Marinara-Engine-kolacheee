@@ -23,7 +23,7 @@ Eine **JSONL**-Datei des gesamten Chats bewahrt auch dessen Gedächtnis: die Eri
 2. Öffne **Chat-Einstellungen** und klapp **Chat-Verzweigungen** unter **Chatname** auf. Die Export-Schaltflächen liegen in diesem Abschnitt, auch wenn der Chat nur eine Verzweigung hat.
 3. Wähle **Exportieren** und dann **JSONL**, **Klartext**, **Markdown** oder **Geschichte**.
 
-Du kannst auch das **⋯**-Menü eines Chats in der Chatliste öffnen und **Exportieren…** wählen.
+Du kannst auch das **⋯**-Menü eines Chats in der Chatliste öffnen und **Exportieren** wählen, dann ein Format.
 
 Der Browser lädt die Datei herunter. Sie enthält die Verzweigung, die du gerade ansiehst, samt ihrer Nachrichten.
 
@@ -52,7 +52,7 @@ Der Browser lädt eine `.zip`-Datei mit einem JSONL-Transkript pro Chat herunter
 So entsteht ein neuer Chat aus einer `.jsonl`-Datei, die Marinara gespeichert oder SillyTavern exportiert hat.
 
 1. Klick in der Seitenleiste **Chats** auf den Tab des gewünschten Modus. Der importierte Chat übernimmt den Modus des geöffneten Tabs, nicht den Modus aus der Datei.
-2. Klick neben **Neu** auf die Schaltfläche **Import** (Importieren, der Download-Pfeil). Ihre Beschriftung lautet **Import SillyTavern or Marinara chat JSONL**. Die Dateiauswahl öffnet sich, und oben in der Chatliste erscheint die Leiste **Chat importieren** mit den Importoptionen. Sie scrollt mit deinen Chats mit, sodass Suche, Tags und Sortierung oben bleiben. Klick auf ihr **X**, um sie zu schließen.
+2. Klick neben **Neu** auf die Schaltfläche **Import** (Importieren, der Download-Pfeil). Ihre Beschriftung lautet **Import SillyTavern or Marinara chat JSONL**. Oben in der Chatliste erscheint die Leiste **Chat importieren** mit den Importoptionen. Sie scrollt mit deinen Chats mit, sodass Suche, Tags und Sortierung oben bleiben. Klick auf ihr **X**, um sie zu schließen.
 3. Lass **Tag imported** (als importiert markieren) und **Tag source** (Quelle markieren) angehakt, um den Chat mit **Imported** und **ST** (oder bei einem von Marinara exportierten Chat mit **Marinara**) zu taggen, oder entferne die Haken.
 4. Leg deine `.jsonl`-Datei auf der Leiste ab oder klick auf **Browse…** (Durchsuchen…) und wähl sie aus.
 

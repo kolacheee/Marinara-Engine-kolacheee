@@ -43,7 +43,7 @@ Kaelen speaks normally.
 
 ### 图片和视频片段
 
-能读取图片的内置判定模型可以针对聊天里的图片回答同类问题，例如 `The picture shows the character at the beach`。Liquid d1、Valen 和 Winnow 能读取图片，Valen 完整版还能读取短视频片段。其他模型，以及所有托管或服务器账号，都只读取文本，从不会收到图片。
+能读取图片的内置判定模型可以针对聊天里的图片回答同类问题，例如 `The picture shows the character at the beach`。Liquid d1、Valen 和 Winnow 能读取图片，Valen 完整版还能读取短视频片段。其他模型，以及所有托管或服务器连接，都只读取文本，从不会收到图片。
 
 只有明确要求时才会发送图片，因为每张图片都会让回答更慢：
 
@@ -68,10 +68,10 @@ Kaelen speaks normally.
 3. 选一个模型。列表分三组：
    - **None (decisions off)**(无，关闭判定) 是默认选项。不会发出任何询问，智能体编辑器里的激活问题字段保持禁用。
    - **Built-in model**(内置模型) 列出 Marinara 在你电脑上运行的模型：**Built-in model**、**Built-in model (utility)**(内置模型，辅助) 和 **Built-in model (decisions)**(内置模型，判定)。所有内容都不会离开你的电脑。
-   - **Connections** 列出能回答判定的账号：托管服务，或者你已在运行的服务器上的聊天模型。
+   - **Connections** 列出能回答判定的连接：托管服务，或者你已在运行的服务器上的聊天模型。
 
-   点击左侧账号即可浏览它的模型。NanoGPT、OpenRouter 或 Google Gemini 账号会先在 **Decision models**(判定模型) 下列出自己的判定模型，再在 **Chat models**(聊天模型) 下列出聊天模型。Google Gemini 账号只列出判定模型，因为它的聊天模型无法回答判定。之前选过的判定模型会显示在 **Starred**(星标) 上方，下面带着账号名。
-4. 要测试它，点击这一行上的 **Decision settings**(判定设置) 齿轮，再点击 **Test**(测试)。这个按钮出现在内置模型的条目上。TypeSafe、OpenRouter、NanoGPT 或 Google Gemini 判定模型要打开 **Edit model**(编辑模型)，点击 **Test provider**(测试服务商)。**Own decision server**(自有判定服务器) 账号则用账号 **⋯** 菜单里的 **Test**。
+   点击左侧连接即可浏览它的模型。NanoGPT、OpenRouter 或 Google Gemini 连接会先在 **Decision models**(判定模型) 下列出自己的判定模型，再在 **Chat models**(聊天模型) 下列出聊天模型。Google Gemini 账号只列出判定模型，因为它的聊天模型无法回答判定。之前选过的判定模型会显示在 **Starred**(星标) 上方，下面带着连接名。
+4. 要测试它，点击这一行上的 **Decision settings**(判定设置) 齿轮，再点击 **Test**(测试)。这个按钮出现在内置模型的条目上。TypeSafe、OpenRouter、NanoGPT 或 Google Gemini 判定模型要打开 **Edit model**(编辑模型)，点击 **Test provider**(测试服务商)。**Own decision server**(自有判定服务器) 连接则用连接 **⋯** 菜单里的 **Test**。
 
 测试通过时，会显示“是”的概率和回答耗时。如果是你电脑上的模型，还会说明能否拿到对数概率，以及模型是否直接作答。对数概率是模型对它可能写出的每个词给出的置信度数值。测试发送的是固定样本，不是你的聊天。
 
@@ -90,9 +90,9 @@ Kaelen speaks normally.
 
 Jev 和 Open-Jev 是不同的模型。Jev 是 TypeSafe 的托管模型，可以直接使用，也可以通过 OpenRouter 使用。[Open-Jev](https://huggingface.co/ZefanCai/Open-Jev-2B) 是基于 Qwen 单独发布的模型，Marinara 可以在本地运行它。Open-Jev 的测试没有测量托管的 Jev。
 
-在 Android(Termux) 上，**Built-in decision model** 只提供 JevK5 和 Liquid d1，而手机处理器运行它们可能太慢。实用的选择是托管账号，例如通过 OpenRouter 使用 Jev。见[设置 Decision 账号](#set-up-a-decision-account)。
+在 Android(Termux) 上，**Built-in decision model** 只提供 JevK5 和 Liquid d1，而手机处理器运行它们可能太慢。实用的选择是托管连接，例如通过 OpenRouter 使用 Jev。见[设置 Decision 连接](#set-up-a-decision-connection)。
 
-编写预设、角色卡和智能体时，应面向“一个判定模型”，不要写成“必须使用 Jev”。要求查看图片的陈述也能配合只读文本的模型使用：模型只会收到文本。所有模型使用相同的陈述语法，但可能给出不同答案。导入使用判定的内容时，包括自定义智能体和通过 Agent Organizer 安装的内容，Marinara 会显示一条链接到这里的通知。恢复整个档案 ZIP 时不会显示。
+编写预设、角色卡和智能体时，应面向“一个判定模型”，不要写成“必须使用 Jev”。要求查看图片的陈述也能配合只读文本的模型使用：模型只会收到文本。所有模型使用相同的陈述语法，但可能给出不同答案。导入使用判定的内容时，包括自定义智能体和通过 Agents 页面安装的内容，Marinara 会显示一条链接到这里的通知。恢复整个档案 ZIP 时不会显示。
 
 ## 使用 Sidecar
 
@@ -124,21 +124,21 @@ Marinara 向模型提一个是或否的问题，让它只写一个 Token，再�
 2. 选择模型，然后点击 **Test decision**(测试判定)。测试通过时，会说明服务器是否返回了对数概率，以及模型是否必须先推理。点击 **Done**(完成)。
 3. 在 **任务** 页面点击 **决策**，选择新模型。
 
-也可以自己创建一个。使用来源为 **OpenAI-compatible chat model (Ollama, LM Studio, llama.cpp)**(OpenAI 兼容聊天模型) 的 Decision 账号，填写与聊天账号相同的地址（例如 Ollama 的 `http://localhost:11434/v1`），以及服务器使用的模型名称。
+也可以自己创建一个。使用来源为 **OpenAI-compatible chat model (Ollama, LM Studio, llama.cpp)**(OpenAI 兼容聊天模型) 的 Decision 连接，填写与聊天连接相同的地址（例如 Ollama 的 `http://localhost:11434/v1`），以及服务器使用的模型名称。
 
 询问方式与 Sidecar 相同：每条陈述要一个表示是或否的词。陈述逐条发送，因为 Marinara 无法知道你的服务器一次能处理多少请求。对账号来说，**Thinking** 始终是 **Auto**(自动)。另一台电脑上的服务器需要 `PROVIDER_LOCAL_URLS_ENABLED`。见[连接本地或自托管模型](local-self-hosted.md)。
 
 ## 设置 Decision 连接
 
-托管的 Decision 账号会把选定的最近消息和陈述发给该服务，可能产生费用。Smart 回复顺序还会发送[角色名单](#what-the-model-sees)。
+托管的 Decision 连接会把选定的最近消息和陈述发给该服务，可能产生费用。Smart 回复顺序还会发送[角色名单](#what-the-model-sees)。
 
 1. 打开 **Library → Connections**，点击 **新建连接**。
 2. 在 **Decision** 选项卡里点击 **TypeSafe** 或 **Own decision server**。如果用 NanoGPT，见[通过 NanoGPT](#through-nanogpt)。如果用 OpenRouter 或 Google Gemini，见[通过 OpenRouter 或 Google Gemini](#through-openrouter-or-google-gemini)。
-3. 填写 **API key**(API 密钥)；如果是 **Own decision server**，则填写 **Server address**(服务器地址)。点击 **Connect**(连接)。窗口关闭，Connections 页面里会出现新账号。
+3. 填写 **API key**(API 密钥)；如果是 **Own decision server**，则填写 **Server address**(服务器地址)。点击 **Connect**(连接)。窗口关闭，Connections 页面里会出现新连接。
 4. 在 **任务** 页面点击 **决策**，选择新模型。
-5. 要测试它，在 Connections 页面里点击该模型打开 **Edit model**，然后点击 **Provider tests**(服务商测试) 卡片里的 **Test provider**。**Own decision server** 模型在那里没有 **Test provider** 按钮。改为点击账号的 **⋯**，选择 **Edit account**(编辑账号)，再点击 **Test account**(测试账号)。
+5. 要测试它，在 Connections 页面里点击该模型打开 **Edit model**，然后点击 **Provider tests**(服务商测试) 卡片里的 **Test provider**。**Own decision server** 模型在那里没有 **Test provider** 按钮。改为点击连接的 **⋯**，选择 **Edit connection**(编辑连接)，再点击 **Test connection**(测试连接)。
 
-**Test provider** 通过时，会显示概率、回答耗时和账号的时限。**Test account** 只说明是否成功以及耗时多久。测试至少等待 10 秒；时限更长时，等待时限再加 5 秒。如果回答耗时超过时限，结果会注明：在聊天中，这样的回答会算作没有答案。
+**Test provider** 通过时，会显示概率、回答耗时和连接的时限。**Test connection** 只说明是否成功以及耗时多久。测试至少等待 10 秒；时限更长时，等待时限再加 5 秒。如果回答耗时超过时限，结果会注明：在聊天中，这样的回答会算作没有答案。
 
 没有成功时，见[故障排查](#troubleshooting)。
 
@@ -147,7 +147,7 @@ Decision 模型有这些字段。在面板里点击模型打开 **Edit model**�
 | 字段 | 作用 |
 | --- | --- |
 | **Decision source**(判定来源) | **TypeSafe**、**OpenRouter**、**NanoGPT**、**Google Gemini**、**Custom System One endpoint**(自定义 System One 端点) 或 **OpenAI-compatible chat model (Ollama, LM Studio, llama.cpp)**。创建模型时即固定。 |
-| **API key source**(API 密钥来源) | **Enter a separate key (optional for local servers)**(输入单独的密钥，本地服务器可不填)，或者用 **Use key from …**(使用……的密钥) 借用另一个账号的密钥。关联的密钥会跟随之后的密钥更改。自定义 System One 或 OpenAI 兼容模型只有在两个地址的协议、主机和端口都相同时，才能借用自定义聊天账号的密钥。 |
+| **API key source**(API 密钥来源) | **Enter a separate key (optional for local servers)**(输入单独的密钥，本地服务器可不填)，或者用 **Use key from …**(使用……的密钥) 借用另一个连接的密钥。关联的密钥会跟随之后的密钥更改。自定义 System One 或 OpenAI 兼容模型只有在两个地址的协议、主机和端口都相同时，才能借用自定义聊天连接的密钥。 |
 | **Recent-message token budget**(最近消息 Token 预算) | 发送多少估算 Token 的聊天内容。范围 1 到 30,000。TypeSafe、OpenRouter、NanoGPT 和 Google Gemini 默认 30,000，自定义服务器默认 3,500。来自 NanoGPT、OpenRouter 或 Google Gemini 账号的判定模型如果输入上限更低，则改用该上限的四分之三。Marinara 先丢弃较旧的消息，再裁掉最新消息里最旧的部分。请求被拒绝或超出预算时，不会得到答案。 |
 | **Time limit (seconds)**(时限，秒) | 聊天中每条陈述等待多久。范围 0.5 到 30。默认 1.5，NanoGPT 和 OpenAI 兼容聊天模型默认 4。见[时限](#time-limits)。 |
 | **Custom Request Headers**(自定义请求头) | 每次判定请求附带的额外请求头，以 JSON 对象填写，例如 `{"x-billing-mode": "paygo"}`。不能用来填写密钥：认证请求头会被拒绝。 |
@@ -160,7 +160,7 @@ NanoGPT 列出自己的判定模型，例如 Jev Latest，并通过它的 Decisi
 
 1. 照常连接 NanoGPT。**新建连接** 里的 **决策** 选项卡也列出了它。
 2. 在 **Found in NanoGPT — use it for:**(在 NanoGPT 中发现，可用于：) 下勾选 **Decision**。Marinara 会选择套餐包含的判定模型，优先选 Jev Latest。
-3. 要选其他模型，点击 NanoGPT 账号的 **⋯**，点击 **Add model**(添加模型)，再打开 **Decision** 选项卡。这里只列出判定模型。订阅包含的模型带有 **Plan**(套餐) 标签。选中一个，点击 **Test decision**。
+3. 要选其他模型，点击 NanoGPT 连接的 **⋯**，点击 **Add model**(添加模型)，再打开 **Decision** 选项卡。这里只列出判定模型。订阅包含的模型带有 **Plan**(套餐) 标签。选中一个，点击 **Test decision**。
 
 判定模型无法聊天，所以不会出现在任何聊天模型列表里。
 
@@ -168,21 +168,21 @@ NanoGPT 列出自己的判定模型，例如 Jev Latest，并通过它的 Decisi
 
 ### 通过 OpenRouter 或 Google Gemini
 
-OpenRouter 和 Google Gemini 账号也会列出自己的判定模型，Marinara 使用该账号的密钥向服务的判定 API 提问。OpenRouter 列出了许多模型，其中部分免费（名称以 `:free` 结尾）。Google Gemini 列出一个：**Gemini Decision 1**。
+OpenRouter 和 Google Gemini 连接也会列出自己的判定模型，Marinara 使用该连接的密钥向服务的判定 API 提问。OpenRouter 列出了许多模型，其中部分免费（名称以 `:free` 结尾）。Google Gemini 列出一个：**Gemini Decision 1**。
 
 1. 照常连接 OpenRouter 或 Google Gemini。
-2. 点击 **Jobs**(分工) 框中 **Behind the scenes**(幕后) 下的 **Decision** 行，再点击左侧账号。从 **Decision models** 下选择模型。
+2. 点击 **Jobs**(分工) 框中 **Behind the scenes**(幕后) 下的 **Decision** 行，再点击左侧连接。从 **Decision models** 下选择模型。
 3. 要测试它，打开它的 **Edit model**，点击 **Test provider**。
 
-在 OpenRouter 账号里，能返回对数概率的聊天模型接着列在 **Chat models** 下，也可以使用。Google Gemini 账号只提供它的判定模型。
+在 OpenRouter 连接里，能返回对数概率的聊天模型接着列在 **Chat models** 下，也可以使用。Google Gemini 连接只提供它的判定模型。
 
-此版本之前添加的账号，起初可能没有 **Decision models**，因为保存的模型列表早于这些模型。点击选择器里的刷新按钮，或者等一等：Marinara 每天刷新一次已保存的模型列表。
+此版本之前添加的连接，起初可能没有 **Decision models**，因为保存的模型列表早于这些模型。点击选择器里的刷新按钮，或者等一等：Marinara 每天刷新一次已保存的模型列表。
 
-在 **新建连接** 里创建的独立 **OpenRouter** 判定账号仍然可用。它用自己的密钥请求同一个 API。
+在 **新建连接** 里创建的独立 **OpenRouter** 判定连接仍然可用。它用自己的密钥请求同一个 API。
 
 有些托管服务有时回答慢于 1.5 秒，让判定看起来像是随机失灵。多测试几次，把时限设在最慢那次回答的耗时以上。回复之前询问的陈述，例如预设里的判定，或者回复前运行的智能体的激活问题，每条都可能让回复最多多等这么久。
 
-删除一个密钥被用于判定的账号时，会显示警告。之后需要重新关联 Decision 账号，在此之前判定不会给出答案。导入的连接文件从不包含 API 密钥或借用账号的关联，所以要手动恢复它们。
+删除一个密钥被用于判定的连接时，会显示警告。之后需要重新关联 Decision 连接，在此之前判定不会给出答案。导入的连接文件从不包含 API 密钥或借用连接的关联，所以要手动恢复它们。
 
 ## Marinara 在哪里使用它
 
@@ -235,21 +235,21 @@ OpenRouter 和 Google Gemini 账号也会列出自己的判定模型，Marinara 
 
 不同模型的概率没法直接比较。同一个例子在一个模型上可能得 0.99，在另一个模型上只有 0.2。默认的是或否阈值取决于模型：
 
-- **内置模型，或 OpenAI 兼容聊天模型账号：** 0.5
-- **TypeSafe、OpenRouter、NanoGPT、Google Gemini 或 Custom System One 账号：** 0.5
+- **内置模型，或 OpenAI 兼容聊天模型连接：** 0.5
+- **TypeSafe、OpenRouter、NanoGPT、Google Gemini 或 Custom System One 连接：** 0.5
 - **内置判定模型：** 模型自己的建议值，能测的都在角色扮演回合中做了测试：JevK5、Liquid d1 和 Valen-Decision 1.5 4B 为 0.3；Valen 完整版和 Winnow 为 0.5（尚未测试）；Open-Jev 2B 和 9B 为 0.1
 
 智能体的 **Run when probability is at least**(运行所需的最低概率) 会覆盖这个值。保存的值与模型建议值不同时，编辑器会提供恢复建议值的选项。每次换模型都要检查它。提示词陈述和世界书 Decision 字段使用模型的默认值，智能体的阈值不会改变它们的阈值。
 
-通过 Custom System One 账号接入的自托管 Open-Jev 仍然使用 0.5，因为 Marinara 无法校准任意的自定义端点。它的结果可能与内置的 Open-Jev 不同，包括把低于 0.5 的肯定结果读作否。
+通过 Custom System One 连接接入的自托管 Open-Jev 仍然使用 0.5，因为 Marinara 无法校准任意的自定义端点。它的结果可能与内置的 Open-Jev 不同，包括把低于 0.5 的肯定结果读作否。
 
 ## 时限
 
 没有及时返回的判定算作没有答案，生成会按该功能的备用行为继续（见 [Marinara 在哪里使用它](#where-marinara-uses-it)）。所有时限都按陈述计算。一次请求里有多条陈述时，每条都获得这段时限；每个 Choice 答案也算一条陈述。本地模型一次只处理少量请求，所以陈述要排队，每条陈述的计时从模型开始处理它时算起。
 
-- **TypeSafe、OpenRouter、Google Gemini 或 Custom System One 账号：** 1.5 秒，或你设置的 **Time limit**。实测 OpenRouter 和 Google Gemini 的回答耗时为 0.2 到 0.5 秒。
+- **TypeSafe、OpenRouter、Google Gemini 或 Custom System One 连接：** 1.5 秒，或你设置的 **Time limit**。实测 OpenRouter 和 Google Gemini 的回答耗时为 0.2 到 0.5 秒。
 - **NanoGPT 判定模型：** 4 秒，或你设置的 **Time limit**。实测回答耗时为 0.4 到 2.5 秒。
-- **OpenAI 兼容聊天模型账号：** 4 秒，或你设置的 **Time limit**。必须先推理的模型至少获得 20 秒。
+- **OpenAI 兼容聊天模型连接：** 4 秒，或你设置的 **Time limit**。必须先推理的模型至少获得 20 秒。
 - **内置模型：** 4 秒。必须先推理的模型获得 20 秒。
 - **内置判定模型：** Open-Jev 的第一条陈述获得 4 秒，之后每条使用实测时间：2B 为 0.35 秒，9B 为 0.8 秒。其他模型每次启动时都会测量读取速度，时限随之调整，所以较慢的处理器会获得更多时间。陈述要求的每张图片或每段视频都会额外增加时限。模型首次启动前，每条陈述获得 4 秒，每张图片 30 秒，每段视频 60 秒。
 
@@ -274,7 +274,7 @@ OpenRouter 和 Google Gemini 账号也会列出自己的判定模型，Marinara 
 ## 故障排查
 
 - **测试失败。** 消息会说明原因：密钥被拒绝、服务正在限制请求、内置模型没有运行、判定模型没有安装、模型没有回答是或否，或者超时。
-- **选择器里某个账号没有 Decision models。** 它保存的模型列表早于其判定模型。点击选择器里账号名旁的刷新按钮。
+- **选择器里某个连接没有 Decision models。** 它保存的模型列表早于其判定模型。点击选择器里连接名旁的刷新按钮。
 - **服务器没有该端点。** Decision 来源与服务器不匹配。Ollama、LM Studio 等聊天模型服务器需要 **OpenAI-compatible chat model**。**Custom System One endpoint** 只用于 Open-Jev 等 System One 服务器。
 - **回答超过了时限，或者判定只是偶尔有效。** 该服务有时比 **Time limit** 慢。多测试几次，把时限提高到最慢那次回答以上。
 - **带激活问题的智能体每回合都运行。** 没有设置 Decision 模型，或者它没有回答，所以智能体就像没有问题一样运行。运行一次测试。
@@ -344,8 +344,8 @@ OpenRouter 和 Google Gemini 账号也会列出自己的判定模型，Marinara 
 
    检测到 NVIDIA GPU 或 Apple silicon 时会使用它们，否则在处理器上运行，速度较慢。首次启动会下载模型和约 4.6 GB 的基础权重，它的 Python 包约占 5.5 GB。服务器没有密码，因此要让它保持在 `127.0.0.1` 上。
 
-2. 添加一个 **Own decision server** 账号，**Server address** 填 `http://127.0.0.1:8000`。模型名称随便填都行。
-3. 在 **Decision** 行上选中它，然后用账号 **⋯** 菜单里的 **Test** 测试。它启动后的第一次回答约需 2 秒，比默认时限更长，所以开始聊天前先测试一次。
+2. 添加一个 **Own decision server** 连接，**Server address** 填 `http://127.0.0.1:8000`。模型名称随便填都行。
+3. 在 **Decision** 行上选中它，然后用连接 **⋯** 菜单里的 **Test** 测试。它启动后的第一次回答约需 2 秒，比默认时限更长，所以开始聊天前先测试一次。
 
 它的概率经过校准，所以默认的 0.5 阈值适合它，这一点和自托管的 Open-Jev 不同（见[阈值](#thresholds)）。它的回答受措辞影响，所以请按照[编写陈述](../prompts/conditional-prompts.md#writing-statements)来写。
 

@@ -99,6 +99,10 @@ Marinara는 모든 업로드를 [파일 형식과 크기](#file-types-and-sizes)
 
 앰비언트, 효과음, 스프라이트, 배경 폴더에는 이런 규칙이 없습니다. 하위 폴더 이름은 자유롭게 지으세요.
 
+### 세계관의 계열
+
+게임의 세계관은 `fantasy`, `scifi`, `modern`, `wuxia`, `jazz_age`, `wasteland` 중 한 계열에 속합니다. 계열은 게임을 만들 때 쓴 세계관 키트에서 가져옵니다. 키트 없이 만든 게임은 "High fantasy"나 "Cyberpunk city"처럼 **Genre**(장르)나 **Setting**(설정)에 적힌 계열을 씁니다. 계열 이름의 폴더와 특정 계열에 속한 기본 제공 배경(도시 스카이라인은 `modern`)은 해당 계열의 게임에서만 쓰이므로, 판타지 게임에 현대 도시 스카이라인이 나오지 않습니다. 나머지는 모두 공유합니다. "Urban fantasy"처럼 두 계열을 가리키거나 어느 계열도 가리키지 않는 장르는 모든 폴더를 씁니다.
+
 ## 에셋 정리하기
 
 컴퓨터에서 파일이나 폴더를 오른쪽 클릭하거나 "..." 메뉴를 열면 사용할 수 있는 작업이 나옵니다.
@@ -152,28 +156,28 @@ Game Mode와 Roleplay의 **Sound Cues**(사운드 큐)는 폴더와 파일 이�
 
 Marinara는 요청을 각 에셋의 분류, 폴더 이름, 파일 이름, 폴더 메모와 비교하며, 생성된 소리는 설명도 비교합니다. 내장 Nemotron-3.5-Embed-1B처럼 이미지를 읽는 임베딩 모델을 쓰면 배경 이미지에 담긴 내용도 비교하므로, 파일 이름이 모호해도 영향을 덜 받습니다. 의미가 충분히 가까운 파일만 선택됩니다. 그런 파일이 없으면 이 설정을 껐을 때처럼 단어로 찾아 결정합니다.
 
-작동하지 않는 경우: 해당 계정의 **Test embedding**(임베딩 테스트)으로 임베딩 모델을 테스트하세요. **Marinara's own search**는 Lite 빌드와 Android에서는 실행되지 않으므로, 해당 환경에서는 임베딩 모델을 고르세요. 고르지 않으면 단어로만 찾습니다.
+작동하지 않는 경우: 해당 연결의 **Test embedding**(임베딩 테스트)으로 임베딩 모델을 테스트하세요. **Marinara's own search**는 Lite 빌드와 Android에서는 실행되지 않으므로, 해당 환경에서는 임베딩 모델을 고르세요. 고르지 않으면 단어로만 찾습니다.
 
 ## 효과음과 음악 생성
 
-Game Mode는 **Music & Sound Effects**(음악 및 효과음) 계정으로 효과음과 음악을 생성할 수 있습니다. ElevenLabs, SunoAPI, 또는 사용자 지정 호환 서버를 고르세요. 새 소리나 트랙을 만들 때마다 그 서비스 계정을 사용합니다. 기본 제공 오디오는 생성 없이도 계속 쓸 수 있습니다.
+Game Mode는 **Music & Sound Effects**(음악 및 효과음) 연결로 효과음과 음악을 생성할 수 있습니다. ElevenLabs, SunoAPI, 또는 사용자 지정 호환 서버를 고르세요. 새 소리나 트랙을 만들 때마다 그 서비스 계정을 사용합니다. 기본 제공 오디오는 생성 없이도 계속 쓸 수 있습니다.
 
-**시작하기 전에:** **Music & Sound Effects** 계정이 필요합니다. **Library → Connections → New connection**(라이브러리 → 연결 → 새 연결)에서 **Music**(음악)을 클릭한 다음 사용할 서비스를 클릭하세요. [Music & Sound Effects 계정 추가하기](../connections/connecting-to-a-provider.md#adding-a-music--sound-effects-account)를 참고하세요. 해당 계정이 없으면 설정 마법사의 **Game Audio**(게임 오디오) 카드에 같은 창을 여는 **New connection**(새 연결) 버튼이 표시됩니다.
+**시작하기 전에:** **Music & Sound Effects** 연결이 필요합니다. **Library → Connections → New connection**(라이브러리 → 연결 → 새 연결)에서 **Music**(음악)을 클릭한 다음 사용할 서비스를 클릭하세요. [Music & Sound Effects 연결 추가하기](../connections/connecting-to-a-provider.md#adding-a-music--sound-effects-connection)를 참고하세요. 해당 연결이 없으면 설정 마법사의 **Game Audio**(게임 오디오) 카드에 같은 창을 여는 **New connection**(새 연결) 버튼이 표시됩니다.
 
-나중에 계정을 바꾸려면 다음과 같이 하세요:
+나중에 연결을 바꾸려면 다음과 같이 하세요:
 
-1. **Connections**에서 **Edit model**(모델 편집)로 계정의 모델을 여세요.
+1. **Connections**에서 **Edit model**(모델 편집)로 연결의 모델을 여세요.
 2. 서비스를 고르고 키를 입력한 다음 음악 모델과 효과음 모델을 선택하세요. SunoAPI 음악에는 공개 HTTPS 콜백 URL도 필요합니다. 사용자 지정 서버에는 엔드포인트 경로가 필요합니다.
 3. **Sound-effect generation**(효과음 생성), **Music generation**(음악 생성), 또는 둘 다 켜세요.
-4. 계정을 저장하세요. [제공자 설정과 제한](../connections/providers-reference.md#music--sound-effects)을 참고하세요.
+4. 연결을 저장하세요. [제공자 설정과 제한](../connections/providers-reference.md#music--sound-effects)을 참고하세요.
 
 그다음 게임을 만들 때 켜세요.
 
 1. **New Game**(새 게임) 설정 페이지에서 **More options**(옵션 더 보기)를 클릭하고 **Features**(기능) 아래의 **Game Audio**를 찾으세요.
-2. 계정 선택에서 내 계정을 고르거나 **Use the default Music & Sound Effects account**(기본 음악 및 효과음 연결 사용)를 그대로 두세요.
+2. 연결 선택에서 내 연결을 고르거나 **Use the default Music & Sound Effects connection**(기본 음악 및 효과음 연결 사용)를 그대로 두세요.
 3. **Sound effects**(효과음)와 **Music**을 켠 채로 두거나, 원하지 않는 쪽을 끄세요.
 
-각 스위치를 쓰려면 선택한 계정에서 해당 기능이 켜져 있어야 합니다. 음성 전용 Audio 계정은 생성에 쓰이지 않습니다.
+각 스위치를 쓰려면 선택한 연결에서 해당 기능이 켜져 있어야 합니다. 음성 전용 Audio 연결은 생성에 쓰이지 않습니다.
 
 플레이 중에는 다음과 같이 작동합니다.
 

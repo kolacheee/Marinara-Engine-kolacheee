@@ -15,12 +15,11 @@ A correspondência por palavra-chave funciona com qualquer modelo e não exige c
 ## Como criar um lorebook e adicionar uma entrada
 
 1. Abra **Biblioteca** e depois **Lorebooks**. No computador, a Biblioteca é a barra lateral à direita; no celular ou tablet na vertical, é uma página inteira que abre pelo botão **Biblioteca** no canto superior direito.
-2. Clique em **Novo lorebook** no topo. A janela **Criar lorebook** abre.
+2. Clique em **Novo lorebook** no topo. Um lorebook novo, ainda não salvo, abre como uma página.
 3. Digite um **Name** (nome). Esse campo é obrigatório.
 4. Acrescente uma **Description** (descrição), se quiser.
 5. Escolha uma **Category** (categoria). O padrão é **Other**. Se você vai vincular este lorebook a um personagem, escolha **Character**, porque o seletor do personagem lista só essa categoria.
-6. Clique em **Criar lorebook**. O novo lorebook aparece na lista.
-7. Clique na linha do lorebook. O lorebook abre como uma página, com as entradas à esquerda. Não há abas: **Configurações do lorebook**, no topo, reúne as configurações do lorebook inteiro.
+6. Clique em **Salvar** no topo. Nada é salvo antes disso. O lorebook é salvo e abre como uma página, com as entradas à esquerda. Não há abas: **Configurações do lorebook**, no topo, reúne as configurações do lorebook inteiro.
 8. Clique em **Nova entrada** acima da lista de entradas. A nova entrada, chamada **Nova entrada**, abre no editor de entradas. No computador, ela ocupa o lado direito da página; no celular ou tablet na vertical, abre como uma página inteira.
 9. Digite um nome em **Nome**, como `Eldoria`.
 10. Em **Palavras-chave primárias**, digite `Eldoria` e pressione <kbd>Enter</kbd>.
@@ -97,6 +96,7 @@ Em uma janela muito larga (cerca de 2560 pixels ou mais), um painel lateral ao l
 - **⋯** no fim de uma linha (ou um clique com o botão direito na linha) oferece **Duplicate** (duplicar), **Move to folder** (mover para uma pasta), **Export**, **Select** e **Delete**. Em uma tela sensível ao toque, pressione e segure a linha. **Duplicate** copia o lorebook com todas as entradas e abre a cópia.
 - Arraste uma linha para cima ou para baixo de outra para definir a sua própria ordem. O menu de ordenação muda para **My order**.
 - **New folder** (nova pasta, o ícone de pasta ao lado do título) adiciona uma pasta de biblioteca. Arraste um lorebook para cima dela ou use **Move to folder**. Essas pastas são diferentes das pastas de entradas dentro de um lorebook. Clique em uma pasta para recolhê-la e use o **⋯** dela para renomeá-la ou excluí-la. Excluir uma pasta mantém os lorebooks dela.
+- **Excluir** move o lorebook para **Excluídos recentemente**, com **Desfazer** na mensagem de confirmação. Restaure-o ali em até 30 dias para recuperar as entradas e os vínculos com personagens e chats. Veja [Excluídos recentemente](../chats/managing-chats.md#recently-deleted).
 - **Select** (o ícone de marca de seleção ao lado do título) coloca uma caixa de seleção em cada linha. Escolha os lorebooks e use a barra na parte de baixo: **Move to folder**, **On or off** (ativado ou desativado), **Export** (um `marinara-lorebooks.zip`) ou **Delete**.
 
 ## No layout clássico: o painel Lorebooks
@@ -106,7 +106,7 @@ O painel clássico mostra as mesmas pastas e a mesma ordem em uma lista. No topo
 Abaixo deles, três botões de ícone mostram o nome quando você passa o mouse sobre eles.
 
 - **New** abre a janela **Create Lorebook**.
-- **Importar** abre o seletor de arquivos e a faixa **Importar lorebook** no topo da página. Veja [Importar e exportar lorebooks](import-export.md).
+- **Importar** abre a faixa **Importar lorebook** no topo da página, com as opções de importação e um botão **Procurar…**. Veja [Importar e exportar lorebooks](import-export.md).
 - **Select** (selecionar) liga a seleção múltipla, para você exportar ou excluir vários lorebooks de uma vez.
 
 Abaixo dos botões:

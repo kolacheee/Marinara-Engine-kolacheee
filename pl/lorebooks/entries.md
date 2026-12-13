@@ -14,7 +14,7 @@ Nad listą:
 - **Kolejność promptów** otwiera menu sortowania: **Kolejność promptów**, **Entries**, **Name A→Z**, **Name Z→A**, **Tokens ↓**, **Keys ↓**, **Fired ↓**, **Newest** i **Oldest**. Opcje ze strzałką ↓ sortują od najwyższej do najniższej wartości.
 - **Select** (zaznaczanie) włącza wielokrotny wybór, dzięki czemu można skopiować, przenieść lub usunąć kilka wpisów.
 - **Nowy folder** tworzy folder (zobacz [Foldery wpisów](#entry-folders)).
-- **Nowy wpis** dodaje pusty wpis i go otwiera.
+- **Nowy wpis** dodaje pusty wpis i go otwiera. Jeśli otworzysz inny wpis lub opuścisz lorebook bez wpisania czegokolwiek, pusty wpis zostanie usunięty.
 
 Góra strony pokazuje liczbę wpisów i szacowaną łączną liczbę tokenów w treści wszystkich wpisów (token to mały kawałek tekstu).
 
@@ -44,7 +44,7 @@ Na przykład wpis o nazwie `Silverhaven` ze słowami kluczowymi `Silverhaven` i 
 
 ### Reguły dopasowania
 
-Domyślnie słowo kluczowe pasuje, gdy pojawia się gdziekolwiek w niedawnej części czatu, niezależnie od wielkości liter. Zmieniają to trzy przełączniki w sekcji **Opcje dopasowania** w panelu wpisu. Wszystkie trzy są domyślnie wyłączone. Na telefonie lub tablecie trzymanym pionowo dotknij **Opcje dopasowania** w sekcji **Dopasowanie**, żeby je zobaczyć.
+Domyślnie słowo kluczowe pasuje, gdy pojawia się gdziekolwiek w niedawnej części czatu, niezależnie od wielkości liter. Zmieniają to trzy przełączniki pod słowami kluczowymi w panelu wpisu. Wszystkie trzy są domyślnie wyłączone. Na telefonie lub tablecie trzymanym pionowo są zwinięte: dotknij **Opcje dopasowania** w sekcji **Dopasowanie**, żeby je zobaczyć.
 
 - **Słowa kluczowe regex**: traktuje każde słowo kluczowe jak wyrażenie regularne, czyli wzorzec dopasowania tekstu.
 - **Całe słowa**: słowo kluczowe musi być pełnym wyrazem. `Ash` pasuje do "Ash", ale nie do "cash".
@@ -64,7 +64,7 @@ Otwórz wpis i wybierz **Zwykły**, **Stały** lub **Selektywny** w polu **Typ w
 
 Każdy wpis typu **Constant** kosztuje tokeny przy każdej wiadomości, więc rób ich mało.
 
-We wpisie typu **Selektywny** dodaj **Klucze dodatkowe** i wybierz opcję **Logika dodatkowa** w sekcji **Opcje dopasowania** (w klasycznym układzie służy do tego przycisk **Logika**).
+We wpisie typu **Selektywny** dodaj **Klucze dodatkowe** i wybierz opcję **Logika dodatkowa** pod słowami kluczowymi (na telefonie w sekcji **Opcje dopasowania**; w klasycznym układzie służy do tego przycisk **Logika**).
 
 | Logika | Wpis uruchamia się, gdy |
 | --- | --- |

@@ -135,7 +135,7 @@ node scripts/run-regressions.mjs --filter logging-
 
 ## A4. 堅牢性
 
-すべて既定で無効な環境設定で、`docs/CONFIGURATION.md`の堅牢性表と`.env.example`に記載します。別ファイルなので個別レビュー・分割・取り消しが可能です。追加引数とフィールドは任意で、このコミットは`isRateLimitError`と`base-provider.ts`を変更しません。
+ここでの動作変更はすべて、デフォルトでオフの環境設定です(#10574以降オンの`STORAGE_YIELDING_SERIALIZE`を除く)。`docs/CONFIGURATION.md`の堅牢性表と`.env.example`に記載します。別ファイルなので個別レビュー・分割・取り消しが可能です。追加引数とフィールドは任意で、このコミットは`isRateLimitError`と`base-provider.ts`を変更しません。
 
 <a id="a4a-storage-writes"></a>
 
@@ -146,23 +146,23 @@ node scripts/run-regressions.mjs --filter logging-
 **追加内容。**
 
 - `STORAGE_SKIP_UNCHANGED_WRITES`は、プロセスの最後の永続書き込みと内容が同じで、ディスクのサイズとmtimeも一致すれば省略します。`.bak`から復旧したファイルは必ず再書き込みします。
-- `STORAGE_YIELDING_SERIALIZE`は大きなシャードを12ミリ秒単位でシリアライズし、イベントループへ制御を戻します。長いチャット保存でも他の要求を止めず、出力は`serializeTableRows`とバイト単位で一致します。
+- `STORAGE_YIELDING_SERIALIZE`は大きなシャードを12ミリ秒単位でシリアライズし、イベントループへ制御を戻します。長いチャット保存でも他の要求を止めず、出力は`serializeTableRows`とバイト単位で一致します。 **#10574以降はデフォルトでオン**で、200万文字を超えるテキストの書き込みも分割します(`textWriteSlices`。サロゲートペアは分割しません)。100 MBのシャードを1回の`writeFile`呼び出しでエンコードすると、約240ミリ秒ブロックしていました。`STORAGE_YIELDING_SERIALIZE=false`にすると、シリアライズと書き込みを1回で行う方式に戻ります。
 
-**変わらない点。** 両方無効なら`serializeTableRows`、`beforeTableWrite`、`atomicWriteFile`は従来どおりです。実書き込みは常に`atomicWriteFile`経由です。
+**変わらない点。** `STORAGE_SKIP_UNCHANGED_WRITES`がオフで`STORAGE_YIELDING_SERIALIZE=false`なら`serializeTableRows`、`beforeTableWrite`、`atomicWriteFile`は従来どおりです。実書き込みは常に`atomicWriteFile`経由です。
 
 **確認方法。** `node scripts/run-regressions.mjs --filter robustness-storage-write`
 
-**無効化／取り消し。** 両方未設定にします。
+**無効化／取り消し。** `STORAGE_SKIP_UNCHANGED_WRITES`を未設定にし、`STORAGE_YIELDING_SERIALIZE=false`を設定します。
 
 <a id="a4b-windows-boot"></a>
 
 ### A4b. Windows起動
 
-**既存の仕組み。** 書き込みリースは`file-backed-store.ts`の`readBootId()`でOS起動を識別し、毎回PowerShell（Windowsで約1.5～2秒）と`reg.exe`による識別照会を実行します。
+**既存の仕組み。** 書き込みリースは`platform/writer-lease.ts`の`readBootId()`でOS起動を識別し、毎回PowerShell（Windowsで約1.5～2秒）と`reg.exe`による識別照会を実行します。
 
 **追加内容。**
 
-- `STORAGE_CACHE_WINDOWS_BOOT_ID`は正確な結果をOS起動ごとに`DATA_DIR/.writer-boot-id.json`へキャッシュします（`db/writer-boot-id-cache.ts`）。`LOCALAPPDATA`には書きません。
+- `STORAGE_CACHE_WINDOWS_BOOT_ID`は正確な結果をOS起動ごとに`DATA_DIR/.writer-boot-id.json`へキャッシュします（`platform/writer-boot-id-cache.ts`）。`LOCALAPPDATA`には書きません。
 - 常時有効：`reg.exe`とPowerShellに`windowsHide`を渡し、コンソールなしの起動でウィンドウが一瞬表示されるのを防ぎます。他の影響はありません。
 
 **変わらない点。** リース処理と照会自体は同じで、無効なら毎回照会します。
@@ -177,7 +177,7 @@ node scripts/run-regressions.mjs --filter logging-
 
 **既存の仕組み。** `packages/server/src/index.ts`は`shutdown(signal)`でSIGINT、SIGTERM、Windows以外のSIGHUPを処理し、重複をwarn付きで無視します。8秒の`armShutdownDeadline`を設定し、全ランタイム停止を待ってから`closeDB()`を呼びます。この順序は維持します。
 
-**追加内容。** `index.ts`と`app.ts`で使う`lib/shutdown-signals.ts`、`lib/shutdown-steps.ts`：
+**追加内容。** `index.ts`と`app.ts`で使う`platform/shutdown-signals.ts`、`lib/shutdown-steps.ts`：
 
 - `SHUTDOWN_WINDOWS_CONSOLE_SIGNALS`：Ctrl+Breakとコンソール閉鎖でも同じ正常終了を実行し、Windowsの約5秒に収まる期限を使います。
 - `SHUTDOWN_FORCE_EXIT_ON_REPEAT`：最初から1.5秒超の2回目のCtrl+Cで強制終了します。

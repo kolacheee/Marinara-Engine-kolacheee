@@ -23,7 +23,7 @@ Um arquivo **JSONL** do chat inteiro também mantém a memória do chat: as mem�
 2. Abra **Configurações do chat** e expanda **Ramificações do chat**, abaixo de **Nome do chat**. Os botões de exportação ficam nesta seção mesmo que o chat tenha só uma ramificação.
 3. Selecione **Exportar** e escolha **JSONL**, **Texto simples**, **Markdown** ou **História**.
 
-Você também pode abrir o menu **⋯** de um chat na lista de chats e escolher **Exportar…**.
+Você também pode abrir o menu **⋯** de um chat na lista de chats e escolher **Exportar** e depois um formato.
 
 O navegador baixa o arquivo. Ele contém a ramificação que você está vendo, com as mensagens dela.
 
@@ -52,7 +52,7 @@ O navegador baixa um arquivo `.zip` com uma transcrição em JSONL por chat. A e
 Isso cria um chat novo a partir de um arquivo `.jsonl` salvo pelo Marinara ou exportado do SillyTavern.
 
 1. Na barra lateral **Chats**, clique na aba do modo que você quer. O chat importado usa o modo da aba aberta, não o modo do arquivo.
-2. Clique no botão **Importar** (a seta de download) ao lado de **Novo**. O rótulo é **Importar JSONL de chat do SillyTavern ou do Marinara**. O seletor de arquivos abre, e a faixa **Importar chat** aparece no topo da lista de chats com as opções de importação. Ela rola junto com os chats, então a busca, as tags e a ordenação ficam no topo. Clique no **X** da faixa para fechá-la.
+2. Clique no botão **Importar** (a seta de download) ao lado de **Novo**. O rótulo é **Importar JSONL de chat do SillyTavern ou do Marinara**. A faixa **Importar chat** aparece no topo da lista de chats com as opções de importação. Ela rola junto com os chats, então a busca, as tags e a ordenação ficam no topo. Clique no **X** da faixa para fechá-la.
 3. Deixe **Tag de importado** e **Tag de origem** marcadas para adicionar ao chat as tags **Imported** e **ST** (ou **Marinara** para um chat exportado pelo Marinara), ou desmarque-as.
 4. Solte o arquivo `.jsonl` na faixa ou clique em **Procurar…** e escolha o arquivo.
 

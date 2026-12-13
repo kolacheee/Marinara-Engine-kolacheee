@@ -85,8 +85,8 @@ Wählst du Quell-Lorebooks für den Router, erscheint neben **Fixed source overr
 Knowledge Router kann infrage kommende Einträge auch nach Bedeutung finden, nicht nur nach Schlüsselwort. Dafür nutzt er einen Embedder, ein kleines Modell, das Text in Zahlen umwandelt, damit Marinara Bedeutungen vergleichen kann. Der Router funktioniert auch ohne ihn.
 
 1. Öffne den Lorebook-Editor und such **Semantic search (embeddings)** (semantische Suche).
-2. Wähl ein Konto mit einem Embedding-Modell. Hast du auf der Seite **Aufgaben** unter **Verbindungen** die Aufgabe **Embeddings** festgelegt, ist diese Quelle bereits ausgewählt, sofern du nicht vorher eine andere gewählt hast.
-3. Nutze dieselbe Embedding-Quelle wie dein Chat-Konto. Vektoren mit einer anderen Größe werden übersprungen.
+2. Wähl eine Verbindung mit einem Embedding-Modell. Hast du auf der Seite **Aufgaben** unter **Verbindungen** die Aufgabe **Embeddings** festgelegt, ist diese Quelle bereits ausgewählt, sofern du nicht vorher eine andere gewählt hast.
+3. Nutze dieselbe Embedding-Quelle wie deine Chat-Verbindung. Vektoren mit einer anderen Größe werden übersprungen.
 4. Klick auf die Schaltfläche zum Vektorisieren. Sie zeigt, wie vielen Einträgen noch Vektoren fehlen. **Re-vectorize all** (alle neu vektorisieren) berechnet jeden Eintrag neu.
 
 Hat ein Lorebook keine Vektoren oder ist kein Embedder verfügbar, stellt der Router seine Kandidatenliste allein aus Schlüsselwörtern zusammen. Kaputt geht dabei nichts. Siehe [Semantische Suche für Lorebooks](../lorebooks/semantic-search.md).

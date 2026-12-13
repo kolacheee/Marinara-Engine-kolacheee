@@ -10,6 +10,7 @@
 - [Combat: 独自のルールで解決する戦闘](#combat-a-fight-your-own-rules-resolve)
   - [各キー](#every-key)
   - [状態、ダメージ、魔法に対するセーヴ](#saves-against-conditions-damage-or-magic)
+  - [4段階の成功度](#four-degrees-of-success)
   - [プールで振る戦闘: dice-pool](#a-fight-thrown-in-pools-dice-pool)
   - [シンボルダイスで振る戦闘: symbol-pool](#a-fight-thrown-in-symbol-dice-symbol-pool)
   - [最低ダメージダイス](#minimum-damage-dice)
@@ -151,7 +152,7 @@
 - `health`: 必須です。戦闘で減るものです。`{ "pool": "grit" }`なら減算するライブプールで、一時的なバッファがある場合はダメージで先にそれを消費します。`{ "track": "harm" }`なら印を付ける負傷トラックで、`damageKinds`の併記が必要です。または、`{ "track": "wounds" }`で、`min`から`max`へ向かって埋まる通常のトラック(`levels`も`boxes`もないもの)を指定できます(Capability API 1.383)。ダメージでポイントが増え、回復で減り、`max`に達すると、プールがゼロになったときと同じく戦闘不能になります。GenesysのWoundsがその一例で、Wound Thresholdが`max`です。しきい値を超えたときにだけ倒れるシステムでは、`max`をしきい値より一つ大きくします。通常の体力トラックは`default`から始まり(`startFrom`ではありません)、`max`から始めることはできず、`damageKinds`も持てません。シートが計算する`max`は、プールの最大値と同じく各キャラクター自身の値です。どのトラックも一時ポイントは与えません。
 - `defense`: 必須の値参照です。プレイヤーが入力するフィールドか、作者が計算する派生値です。
 - `initiative`: 必須です。開始時に一度振るダイスと、任意の修正値参照です。同値なら修正値が高い方が先で、それも同じなら戦闘の設定時の順序に従います。`"each": "round"`は、新しいラウンドの開始ごとに、その時点の修正値で全員のイニシアチブを振り直し(そのため負傷トラックを読む修正値なら、負傷後は遅くなります)、ラウンドは新しい順序の先頭から始まります。Capability API 1.47です。`dice-pool`の戦闘では、代わりにプールとして振れます。`pool`(値参照)はダイスの個数で、その成功数に`plus`を加えた値が数値になり、`dice`や`modifier`は併記しません。`pool`が必要な`resource`は、その数値を保持して攻撃で動かせるようにします(後述の「攻撃で動くイニシアチブ」を参照)。Capability API 1.48です。
-- `attackRoll`: `attack-vs-defense`では必須で、解決方式自身のプールを振る`dice-pool`では拒否されます。ダイス、二回振って片方を使うか(`advantage`)、単一ダイスの最大・最小の目の効果(`naturals.max`: `critical`、`hit`、`none`、`naturals.min`: `miss`、`none`)、クリティカルヒットがダメージに与える効果(`critical`: `double-dice`はダメージダイスをもう一度振り、`max-dice`はその最大の目を一度加え、`none`は通常の命中)を指定します。判定と同じく、特別な出目には単一のダイスが必要です。戦闘内のセーヴも同じダイスを振ります。`criticalFrom`はクリティカルの面を広げます。攻撃者のシートから読む、クリティカルと数える最小のナチュラルの面の値で、5eのChampionでシートの値が「19」なら`{ "field": "critical_from" }`です。ダイスの最大の面に収められ、2未満の値は範囲がないことを意味し(フィールドを「0」のままにしたキャラクターと同じく、最大の面だけです)、`naturals.max`を`critical`にした単一のダイスが必要です。Capability API 1.81です。
+- `attackRoll`: `attack-vs-defense`では必須で、解決方式自身のプールを振る`dice-pool`では拒否されます。ダイス、二回振って片方を使うか(`advantage`)、単一ダイスの最大・最小の目の効果(`naturals.max`: `critical`、`hit`、`none`、`naturals.min`: `miss`、`none`)、クリティカルヒットがダメージに与える効果(`critical`: `double-dice`はダメージダイスをもう一度振り、`max-dice`はその最大の目を一度加え、`double-total`は打撃のロール結果の2倍を与え、`none`は通常の命中。[4段階の成功度](#four-degrees-of-success)を参照)を指定します。判定と同じく、特別な出目には単一のダイスが必要です。戦闘内のセーヴも同じダイスを振ります。`criticalFrom`はクリティカルの面を広げます。攻撃者のシートから読む、クリティカルと数える最小のナチュラルの面の値で、5eのChampionでシートの値が「19」なら`{ "field": "critical_from" }`です。ダイスの最大の面に収められ、2未満の値は範囲がないことを意味し(フィールドを「0」のままにしたキャラクターと同じく、最大の面だけです)、`naturals.max`を`critical`にした単一のダイスが必要です。Capability API 1.81です。`outcomes: "resolution"`は、攻撃とセーヴに結果の段階を読み取らせます([4段階の成功度](#four-degrees-of-success)を参照)。
 - `economy`: 必須です。`budgets`は一ターンに使える行動枠で、ID、ラベル、`per`(`turn`は所有者自身のターン開始時に、`round`は新しいラウンドの開始時に補充)、`count`を持ちます。最初に宣言した行動枠が主枠で、標準アクションはこれを消費します。`movement`は任意の値参照で、独自の距離単位による一ターンの歩行距離です。盤面上の戦闘が読み取ります(「位置」を参照)。
 - `attacks`: 任意です。行が武器になるシートのリストです。`name`は行の名前にするテキスト列、`damage.dice`はダイス列で、`toHit.ability`、`toHit.proficiency`、`toHit.bonus`、`damage.ability`、`damage.bonus`、`damage.type`はそれぞれ同じリストの列を指定します。`ability`列は独自の能力値IDのいずれかを持つ`enum`です。それ以外の値は何も加算しません。`proficiency`列は`boolean`で、オンなら習熟ボーナスを加算します。読み取れるダイスがない行は攻撃にならないため、同じリストのロープは単なるロープのままです。`toHit.skill`は、スキルIDのいずれかを持つ`enum`列を指定します。行はそのスキルの判定が加える値を加え、行自身の`ability`が能力値を指定する場合は、判定の`with=`による入れ替えとまったく同じく、スキルの能力値の代わりにそれを使います(Capability API 1.47)。`abilityChoices`は、行の能力値列の値を、ルールセットで定義した二つ以上の能力値IDに対応付けます(Capability API 1.793)。その値を読む行は、命中に最も多く加算する能力値で攻撃し、ダメージにも同じ能力値を使います。SRD 5.1のFinesseを表現するためのもので、列の値に`finesse`を含め、`{ "finesse": ["str", "dex"] }`と記述します。その値自体が能力値である場合、シートにない能力値を指定する場合、または能力値列の選択肢にない場合は拒否されます。`toHit.sheetBonus`(Capability API 1.800)は、シートから読み取った数値を命中に加えます。`value`には任意の値参照を指定でき、`when: { "column": ..., "equals": ... }`は、その列にその値が入っている行だけに適用を限定します。SRD 5.1のArcheryにある「遠隔武器で行う攻撃ロールに+2のボーナス」は、`reach`の値が「0」の行で特性列の`listSum`を読み取るため、投げたダガーには加算されません。`strikes`は任意の値参照で、このリストの行動枠を一回消費すると何回の打撃を得るかを示します。手持ちの打撃がない状態で行を選ぶと行動枠を消費し、残りを手持ちにします。手持ちがある間、`strikes`を宣言したすべての行は行動枠を消費しません。そのため、別の武器、別の標的、合間の歩行が自然にメニューから選べます。`strikesCappedBy`は、その行自身をリストの打撃回数に関係なく一回に制限するブール列を指定します。使い手の回数にかかわらず一ターンに一回しか撃てない武器のためのもので、SRD 5.1のLoading特性を表現するために用意されています。もともと一回の消費で一打撃しか得ないリストでは意味がなく、拒否されます。手持ちの打撃は一つのリストではなく戦闘者に属します。二つの武器リストが両方とも`strikes`を宣言しているキャラクターは、どちらの行を振るっても同じ手持ちを消費します。獲得したターンの終了時に消去されます。何も指定しないリストは、一回の消費で一打撃を得ます。この機能以前のすべての戦闘と同じです。
 
@@ -326,6 +327,67 @@
 ```
 
 Braveは`conditions: ["frightened"]`を使います。Magic Resistanceは、クリーチャーのシート由来の段階かトラックの段階で、`saves`なしで`magic: true`を使います。アクションの`applies`は、セーヴが状態を防いでも数えられ、そのダメージはすべての`plus`の条項を含みます。ダメージの名前は大文字と小文字を区別せずに照合します。魔法とは1.101の`"magical"`の性質のことで、カタログの`mechanics.qualities`(ダメージがなくても)、クリーチャーのアクションの`damage.qualities`、武器のアイテムのタグです。呪文はその性質を持つ必要があり、名前やカタログだけでは魔法になりません。`saveWhenDamaged`や`saveEnds.at: "damaged"`を含め、状態を終わらせるセーヴは、その状態だけに対するものです。集中と死亡のセーヴは何に対するものでもありません。戦闘外では、GMのセーヴの要求は構造化された出所や状態を持たないため、`against`がそれらの要求に一致することはありません。シート、アイテムの詳細、戦闘の詳細、GMのシートの要約は、これらの制限を示します。schemaVersion 2とcapabilityApi 1.134以降が必要です。
+
+### 4段階の成功度
+
+攻撃やセーヴを、大成功、成功、失敗、大失敗の4つの結果で判定するシステムもあります。`attackRoll.outcomes`を`"resolution"`にすると、戦闘は単なる命中か失敗ではなく、`resolution.outcomes`で宣言した結果の段階を読み取ります。段階を宣言するだけでは不十分です。この切り替えがなければ、戦闘は従来どおりロールして比較します。Capability API 1.855が必要です。
+
+この切り替えには5つの要件があり、満たさないルールセットは拒否されます。
+
+- `resolution.kind`が`"dice-sum"`であること。防御値や難易度との差を持つのは、合計値を使うロールだけだからです。
+- `resolution.outcomes`が宣言され、`by: "margin"`で判定すること。これはロールが防御値や難易度をどれだけ上回ったかを表します。
+- `attackRoll.dice`が単一のダイスであること。
+- `attackRoll.naturals`の`max`と`min`がどちらも`none`であること。代わりに`resolution.outcomes.naturals: "shift"`で、出目によって段階を移動させます。
+- `criticalFrom`がないこと。
+
+各段階は名前ではなく、フラグによって判定されます。
+
+| 段階 | 攻撃の結果 | basicセーヴで受けるダメージ |
+| --- | --- | --- |
+| クリティカルかつ成功 | クリティカルヒット | なし |
+| 成功 | 命中 | 半分、端数切り捨て |
+| 失敗 | 外れ | 全量 |
+| クリティカルかつ失敗 | 外れ | 2倍 |
+
+戦闘中のセーヴィングスローは攻撃と同じダイス(`attackRoll.dice`)を使うため、セーヴにも同じ段階が適用されます。セーヴの結果は段階に従い、成功したかどうかを調べるすべてのルールが、その段階の判定を使います。Legendary Resistanceは失敗を通常の成功に変えるため、basicセーヴのダメージは半分になります。Evasionは、どの成功でもダメージなし、どの失敗でも半分になります。セーヴの`failedBy`は段階ではなく数値の差を読み取るため、出目20によって失敗から成功の段階に上がっても、ロールの不足分は変わりません。状態によるダメージ修正は、`half`のときと同じく、基本の割合を適用した後に反映されます。
+
+`onSuccess: "basic"`はセーヴの新しい値です。アクションや項目の`save`では`none`、`half`、`negates`と並ぶ選択肢になり、`plus`句独自のセーヴでは`none`、`half`と並びます。`attackRoll.outcomes`が`"resolution"`でなければ拒否されます。
+
+`critical: "double-total"`は、最初のダメージ量とすべての`plus`句について、ダイスと固定値を合わせた打撃のロール結果の2倍を与えます。倍率適用後の合計を2倍にする方式です。一方、`double-dice`はダイスだけをもう一度振り、固定値は変えません。攻撃者自身のダメージ修正は、加算も減算も一緒に2倍になりますが、標的のダメージ軽減は2倍になりません。クリティカル時だけ存在する句は、さらに2倍にはなりません。この機能は切り替えの有無にかかわらず使えます。
+
+攻撃イベントには最終結果の段階名が入り、戦闘ログには「hit」「miss」「critical」の代わりにその段階が表示されます。Adamantineがクリティカルヒットを命中に変える場合など、ロール後に効果で結果が変わると、イベントには新しい結果に対応するルールセットの段階名が入ります。一致する段階がなければ、段階名は入りません。イベントの`outcome`は引き続き`hit`、`miss`、`critical`です。
+
+セーヴイベントにはロールが到達した段階名が入ります。Legendary Resistanceがセーヴの失敗を成功に変えても、セーヴイベントには元のロールの段階が残り、ログではその後にLegendary Resistanceの行が続きます。
+
+次は2e Remasterルールの成功度です。出目20または出目1で結果が1段階移動します。
+
+```json
+"resolution": {
+  "kind": "dice-sum",
+  "dice": { "count": 1, "sides": 20 },
+  "outcomes": {
+    "by": "margin",
+    "naturals": "shift",
+    "tiers": [
+      { "id": "critical_success", "label": "Critical success", "atLeast": 10, "success": true, "critical": true },
+      { "id": "success", "label": "Success", "atLeast": 0, "success": true },
+      { "id": "failure", "label": "Failure", "atLeast": -9 },
+      { "id": "critical_failure", "label": "Critical failure", "critical": true }
+    ]
+  }
+},
+"combat": {
+  "kind": "attack-vs-defense",
+  "attackRoll": {
+    "dice": { "count": 1, "sides": 20 },
+    "naturals": { "max": "none", "min": "none" },
+    "critical": "double-total",
+    "outcomes": "resolution"
+  }
+}
+```
+
+この場合、`{ "save": "reflex", "difficulty": 20, "onSuccess": "basic" }`というセーヴは、大成功ならダメージなし、成功なら半分、失敗なら全量、大失敗なら2倍を受けます。失敗時と大失敗時で状態の値を変えるといった、段階ごとに標的へ適用する内容は、まだ読み取りません。状態には引き上げられる値がないためです。
 
 <a id="a-fight-thrown-in-pools-dice-pool"></a>
 

@@ -10,6 +10,7 @@ Seções desta página:
 - [Combate: uma luta resolvida pelas suas próprias regras](#combat-a-fight-your-own-rules-resolve)
   - [Todas as chaves](#every-key)
   - [Salvaguardas contra condições, dano ou magia](#saves-against-conditions-damage-or-magic)
+  - [Quatro graus de sucesso](#four-degrees-of-success)
   - [Uma luta em reservas de dados: dice-pool](#a-fight-thrown-in-pools-dice-pool)
   - [Uma luta com dados de símbolos: symbol-pool](#a-fight-thrown-in-symbol-dice-symbol-pool)
   - [Dados mínimos de dano](#minimum-damage-dice)
@@ -151,7 +152,7 @@ Esse é o bloco inteiro de Ember Roads, e suas partidas o usam para lutar. O ras
 - `health`: obrigatório. O que a luta retira: `{ "pool": "grit" }`, uma reserva que diminui e cujo buffer temporário absorve o dano primeiro, se existir; ou `{ "track": "harm" }`, uma trilha de ferimentos que recebe MARCAS. Uma trilha de ferimentos exige `damageKinds` ao lado. Ou `{ "track": "wounds" }`, que nomeia uma trilha simples (sem `levels` nem `boxes`) que se PREENCHE de `min` até `max` (Capability API 1.383): o dano soma os pontos, uma cura os retira, e uma trilha em `max` está fora da luta, como uma reserva em zero. Wounds de Genesys é uma delas, com Wound Threshold como `max`; um sistema em que você só cai DEPOIS do limiar define `max` como um a mais que ele. Uma trilha de saúde simples começa em `default` (não em `startFrom`), não pode começar em `max` e não aceita `damageKinds`. Um `max` calculado pela ficha é próprio de cada personagem, como o máximo de uma reserva. Nenhuma trilha concede pontos temporários.
 - `defense`: obrigatório, referência de valor. Um campo digitado pelo jogador ou um valor derivado calculado.
 - `initiative`: obrigatório. Dados rolados uma vez no início e referência opcional de modificador. Empates favorecem o maior modificador e depois a ordem de preparação da luta. `"each": "round"` rola de novo a iniciativa de todos no início de cada nova rodada, com o modificador como estiver naquele momento (então um modificador que lê uma trilha de ferimentos fica mais lento depois de ferido), e a rodada começa por quem estiver primeiro na nova ordem. Capability API 1.47. Uma luta `dice-pool` pode rolá-la como reserva: `pool` (uma referência de valor) é quantos dados, e os sucessos deles mais `plus` são o número, sem `dice` nem `modifier` ao lado. `resource`, que exige `pool`, mantém esse número e deixa os ataques movê-lo (veja "Iniciativa que os ataques movem", abaixo). Capability API 1.48.
-- `attackRoll`: obrigatório em `attack-vs-defense` e recusado em `dice-pool`, que rola as próprias reservas da sua resolução. Define dados, se rola duas vezes e mantém uma (`advantage`), efeitos das faces extremas de um dado (`naturals.max`: `critical`, `hit` ou `none`; `naturals.min`: `miss` ou `none`) e efeito do crítico (`critical`: `double-dice` rola novamente os dados de dano; `max-dice` adiciona uma vez suas faces máximas; `none` é um acerto comum). Faces especiais exigem um único dado, como nos testes. Salvaguardas durante a luta usam esses mesmos dados. `criticalFrom` amplia a face crítica: um valor lido da ficha do atacante que é a menor face natural que conta como crítico, como `{ "field": "critical_from" }` para um Champion de 5e cuja ficha diz 19. Ele fica limitado à face máxima do dado, um valor abaixo de 2 significa nenhuma faixa (só a face máxima, como para um personagem cujo campo ficou em 0), e exige um único dado com `naturals.max` definido como `critical`. Capability API 1.81.
+- `attackRoll`: obrigatório em `attack-vs-defense` e recusado em `dice-pool`, que rola as próprias reservas da sua resolução. Define dados, se rola duas vezes e mantém uma (`advantage`), efeitos das faces extremas de um dado (`naturals.max`: `critical`, `hit` ou `none`; `naturals.min`: `miss` ou `none`) e efeito do crítico (`critical`: `double-dice` rola novamente os dados de dano; `max-dice` adiciona uma vez suas faces máximas; `double-total` causa o dobro do resultado rolado para o golpe; `none` é um acerto comum; veja [Quatro graus de sucesso](#four-degrees-of-success)). Faces especiais exigem um único dado, como nos testes. Salvaguardas durante a luta usam esses mesmos dados. `criticalFrom` amplia a face crítica: um valor lido da ficha do atacante que é a menor face natural que conta como crítico, como `{ "field": "critical_from" }` para um Champion de 5e cuja ficha diz 19. Ele fica limitado à face máxima do dado, um valor abaixo de 2 significa nenhuma faixa (só a face máxima, como para um personagem cujo campo ficou em 0), e exige um único dado com `naturals.max` definido como `critical`. Capability API 1.81. `outcomes: "resolution"` faz ataques e salvaguardas lerem as faixas de resultado (veja [Quatro graus de sucesso](#four-degrees-of-success)).
 - `economy`: obrigatório. `budgets` define o que cabe num turno: ID, rótulo, `per` (`turn` recarrega no início do turno do portador; `round`, no início da rodada) e `count`. O PRIMEIRO orçamento é o principal, gasto por ações padrão. `movement` é uma referência opcional de distância percorrida por turno, na sua unidade. Lutas em tabuleiro a leem; veja Posições.
 - `attacks`: opcional. Listas da ficha cujas linhas são armas. `name` é a coluna de nome; `damage.dice`, a de dados; `toHit.ability`, `toHit.proficiency`, `toHit.bonus`, `damage.ability`, `damage.bonus` e `damage.type` nomeiam colunas da mesma lista. Uma coluna `ability` é um `enum` com um ID de atributo; outros valores não acrescentam nada. `proficiency` é `boolean`: ativar adiciona o bônus de proficiência. Uma linha sem dados legíveis não é um ataque, então uma corda na mesma lista é só corda. `toHit.skill` nomeia uma coluna `enum` com um dos seus IDs de perícia: a linha soma o que um teste daquela perícia soma, com o `ability` da própria linha no lugar do da perícia quando ela nomeia um, exatamente como o `with=` de um teste faz a troca (Capability API 1.47). `abilityChoices` mapeia um valor da coluna de atributo da linha para dois ou mais dos seus IDs de atributo (Capability API 1.793): uma linha que o lê ataca com o que mais soma para acertar e causa dano com esse mesmo atributo. Ele existe para representar a propriedade Finesse do SRD 5.1, escrita como `{ "finesse": ["str", "dex"] }`, com `finesse` entre os valores da coluna. O valor é recusado quando ele próprio é um atributo, nomeia um atributo que a ficha não tem ou não é oferecido por uma coluna de atributo. `toHit.sheetBonus` (Capability API 1.800) soma um número lido da ficha para acertar: `value` é qualquer referência de valor, e `when: { "column": ..., "equals": ... }` o restringe às linhas cuja coluna contém esse valor. Archery do SRD 5.1, "+2 de bônus nas rolagens de ataque que você faz com armas à distância", lê o `listSum` de uma coluna de habilidades nas linhas cujo `reach` é 0, então uma adaga arremessada não recebe esse bônus. `strikes` referencia quantos ataques UM gasto do orçamento compra. Escolher uma linha sem ataques disponíveis gasta o orçamento e deixa os restantes disponíveis. Enquanto houver algum, todas as linhas que declaram `strikes` são gratuitas: trocar de arma, alvo ou andar entre ataques decorre do próprio menu. `strikesCappedBy` nomeia uma coluna booleana que limita SUA linha a um único ataque, independentemente de quantos a lista compra: serve para armas que disparam uma vez por turno, como a propriedade Loading do SRD 5.1. Não faz sentido, e é recusado, numa lista que já compra um ataque por gasto. Os ataques disponíveis pertencem ao COMBATENTE, não a uma lista: duas listas com `strikes` compartilham a mesma quantidade, qualquer que seja a linha usada. São removidos ao terminar o turno que os comprou. Sem declaração, cada gasto compra um ataque, como antes.
 
@@ -325,6 +326,67 @@ Um modificador com `to: "saves"` pode ter `against`. Ele precisa de pelo menos u
 ```
 
 Brave usa `conditions: ["frightened"]`. Magic Resistance usa `magic: true` sem `saves`, num nível derivado da ficha de uma criatura ou num nível de trilha. O `applies` de uma ação conta mesmo que a salvaguarda impeça a condição; o dano dela inclui todas as cláusulas `plus`. Os nomes de dano são comparados sem distinguir maiúsculas. Magia significa a qualidade `"magical"` da 1.101: o `mechanics.qualities` de um catálogo (mesmo sem dano), o `damage.qualities` de uma ação de criatura ou as tags de um item de arma. Uma magia precisa ter essa qualidade; o nome ou o catálogo dela, sozinhos, não a tornam mágica. Uma salvaguarda para encerrar uma condição, inclusive `saveWhenDamaged` e `saveEnds.at: "damaged"`, é só contra essa condição. As salvaguardas de concentração e contra a morte não são contra nada. Fora do combate, os pedidos de salvaguarda do Game Master não levam origem nem condição estruturadas; `against` nunca coincide com esses pedidos. A ficha, os detalhes do item, os detalhes da batalha e o resumo de ficha do Game Master mostram essas restrições. Exige schemaVersion 2 e capabilityApi 1.134 ou mais recente.
+
+### Quatro graus de sucesso
+
+Alguns sistemas interpretam um ataque ou uma salvaguarda como um de quatro resultados: sucesso crítico, sucesso, falha ou falha crítica. Defina `attackRoll.outcomes` como `"resolution"` para o combate ler as faixas declaradas em `resolution.outcomes`, em vez de um simples acerto ou erro. Só declarar as faixas não basta: sem essa opção, o combate rola e compara como sempre fez. Exige Capability API 1.855.
+
+A opção tem cinco requisitos, e o conjunto de regras é recusado sem eles:
+
+- `resolution.kind` é `"dice-sum"`, porque só uma rolagem somada tem uma margem em relação a uma defesa ou dificuldade.
+- `resolution.outcomes` é declarado e lido com `by: "margin"`, que indica quanto a rolagem ultrapassa a defesa ou a dificuldade.
+- `attackRoll.dice` é um único dado.
+- `attackRoll.naturals` é `none` tanto para `max` quanto para `min`. Deixe que os resultados naturais mudem as faixas, com `resolution.outcomes.naturals: "shift"`.
+- Não há `criticalFrom`.
+
+Cada faixa é lida pelos indicadores, não pelo nome:
+
+| Faixa | Um ataque é | Uma salvaguarda básica sofre |
+| --- | --- | --- |
+| Crítico e sucesso | um acerto crítico | nenhum dano |
+| Sucesso | um acerto | metade, arredondada para baixo |
+| Falha | um erro | todo o dano |
+| Crítico e falha | um erro | o dobro |
+
+Um combate com salvaguarda usa o mesmo dado do ataque (`attackRoll.dice`), então as mesmas faixas também interpretam as salvaguardas. O resultado de uma salvaguarda segue a faixa dela, então toda regra que verifica se uma salvaguarda teve sucesso recebe a resposta da faixa. Uma Resistência Lendária transforma uma falha em um sucesso comum, então uma salvaguarda básica sofre metade do dano. Evasão não sofre dano em qualquer sucesso e sofre metade em qualquer falha. O `failedBy` de uma salvaguarda ainda lê a margem numérica, não a faixa, então um 20 natural que eleva uma falha à faixa de sucesso não muda quanto faltou para atingir o valor necessário. Os modificadores de dano de condições são aplicados depois da parcela básica, como acontece depois de `half`.
+
+`onSuccess: "basic"` é o novo valor para uma salvaguarda. Fica ao lado de `none`, `half` e `negates` no `save` de uma ação ou entrada, e ao lado de `none` e `half` na salvaguarda própria de uma cláusula `plus`. É recusado a menos que `attackRoll.outcomes` seja `"resolution"`.
+
+`critical: "double-total"` causa o dobro do que o golpe rolou, somando dados e valor fixo, tanto para a primeira quantidade quanto para cada cláusula `plus`. Ele dobra o total ajustado, enquanto `double-dice` rola apenas os dados de novo e mantém a parte fixa. Os modificadores de dano do próprio atacante também dobram, positivos e negativos, mas as reduções de dano do alvo não. Uma cláusula que só existe em um crítico não é dobrada de novo. Funciona com ou sem a opção.
+
+Um evento de ataque informa a faixa em que o resultado final ficou, e o log de combate mostra essa faixa em vez de "hit", "miss" ou "critical". Quando um efeito muda o resultado depois da rolagem, como Adamantine transformando um acerto crítico em um acerto, o evento informa a faixa do conjunto de regras para o novo resultado, ou nenhuma faixa se não houver uma correspondente. O `outcome` do evento continua sendo `hit`, `miss` ou `critical`.
+
+Um evento de salvaguarda informa a faixa em que a rolagem caiu. Quando uma Resistência Lendária transforma uma salvaguarda que falhou em um sucesso, o evento mantém a faixa rolada, e uma linha de Resistência Lendária aparece depois dele no log.
+
+Estes são os graus de sucesso das regras de 2e Remaster, em que um 20 natural ou um 1 natural move o resultado em uma faixa:
+
+```json
+"resolution": {
+  "kind": "dice-sum",
+  "dice": { "count": 1, "sides": 20 },
+  "outcomes": {
+    "by": "margin",
+    "naturals": "shift",
+    "tiers": [
+      { "id": "critical_success", "label": "Critical success", "atLeast": 10, "success": true, "critical": true },
+      { "id": "success", "label": "Success", "atLeast": 0, "success": true },
+      { "id": "failure", "label": "Failure", "atLeast": -9 },
+      { "id": "critical_failure", "label": "Critical failure", "critical": true }
+    ]
+  }
+},
+"combat": {
+  "kind": "attack-vs-defense",
+  "attackRoll": {
+    "dice": { "count": 1, "sides": 20 },
+    "naturals": { "max": "none", "min": "none" },
+    "critical": "double-total",
+    "outcomes": "resolution"
+  }
+}
+```
+
+Uma salvaguarda escrita como `{ "save": "reflex", "difficulty": 20, "onSuccess": "basic" }` não sofre dano em um sucesso crítico, sofre metade em um sucesso, todo o dano em uma falha e o dobro em uma falha crítica. O que uma faixa aplica ao alvo, como uma condição com um valor em uma falha e um valor maior em uma falha crítica, ainda não é lido, porque as condições não têm um valor que possa aumentar.
 
 <a id="a-fight-thrown-in-pools-dice-pool"></a>
 

@@ -15,7 +15,7 @@ Tous ses réglages se trouvent dans **Paramètres → Général → Professor Ma
 
 ## Créer un personnage avec Mari
 
-Avant de commencer : ajoute un compte de génération de texte. Voir [Se connecter à un fournisseur d'IA](../connections/connecting-to-a-provider.md) et [Choisir un compte pour elle](#pick-an-account-for-her).
+Avant de commencer : ajoute une connexion de génération de texte. Voir [Se connecter à un fournisseur d'IA](../connections/connecting-to-a-provider.md) et [Choisir une connexion pour elle](#pick-a-connection-for-her).
 
 1. Ouvre sa fenêtre (voir plus haut).
 2. Si le chat contient déjà des messages, clique d'abord sur **New chat** (nouveau chat). Le chat en cours est enregistré dans **Chats**.
@@ -25,7 +25,7 @@ Avant de commencer : ajoute un compte de génération de texte. Voir [Se connect
 6. Quand elle a terminé, clique sur **Open** (ouvrir) sur le résultat pour voir le nouveau personnage.
 7. Si une modification ne te plaît pas, clique sur **Undo** (annuler) sur son encart de modification.
 
-Si ça n'a pas marché : sans compte ajouté, la liste **Connections** (Connexions) s'ouvre quand tu appuies sur envoyer. Choisis ou ajoute un compte dans cette liste.
+Si ça n'a pas marché : sans connexion ajoutée, la liste **Connections** (Connexions) s'ouvre quand tu appuies sur envoyer. Choisis ou ajoute une connexion dans cette liste.
 
 ## Ce qu'elle sait faire
 
@@ -37,7 +37,7 @@ Elle lit un élément avant de le modifier, et elle pose des questions quand ta 
 - Créer ou modifier un thème, un agent, un preset de prompt ou un brouillon de Personal Extension. Un brouillon reste désactivé tant que tu n'as pas lu son code et ne l'as pas approuvé dans **Library → Extensions** (Bibliothèque → Extensions).
 - Modifier une seule section d'un preset sur place, au lieu de remplacer le preset entier.
 - Comparer les agents à télécharger et te dire lesquels correspondent à ton objectif. En mode Workspace, elle peut lire la présentation d’un agent et demander ses guides thématiques s’ils sont disponibles. Pose une question sur une tâche précise, comme configurer un avatar. Pour les installer, elle t’oriente vers **Bibliothèque → Agents**. Voir la [Référence des agents téléchargeables](../agents/built-in-agents.md).
-- Générer ou attribuer des images, comme des avatars, des sprites, des arrière-plans et les images d'un thème, et les recadrer, rogner, redimensionner ou en retirer un fond uni. Il te faut d'abord un compte de génération d'images. Elle n'en crée pas à ta place. Pour les illustrations d'un thème, voir [Demander à Professor Mari de créer les illustrations](../appearance/theme-author-guide.md#ask-professor-mari-to-make-the-art). Clique sur une image qu'elle a créée pour l'ouvrir en taille réelle, lire son prompt, la télécharger, ou modifier le prompt et la régénérer. La nouvelle image remplace l'ancienne dans sa réponse.
+- Générer ou attribuer des images, comme des avatars, des sprites, des arrière-plans et les images d'un thème, et les recadrer, rogner, redimensionner ou en retirer un fond uni. Il te faut d'abord une connexion de génération d'images. Elle n'en crée pas à ta place. Pour les illustrations d'un thème, voir [Demander à Professor Mari de créer les illustrations](../appearance/theme-author-guide.md#ask-professor-mari-to-make-the-art). Clique sur une image qu'elle a créée pour l'ouvrir en taille réelle, lire son prompt, la télécharger, ou modifier le prompt et la régénérer. La nouvelle image remplace l'ancienne dans sa réponse.
 - Consulter les pages publiques des wikis Fandom quand tu te documentes sur un personnage ou un univers.
 
 ### Commencer par une pastille
@@ -57,15 +57,15 @@ Ces endroits l'ouvrent avec un brouillon modifiable et une petite pastille **Con
 
 Elle ne reçoit pas un élément entier simplement parce que tu as ouvert son éditeur.
 
-## Choisir un compte pour elle
+## Choisir une connexion pour elle
 
-Avant de commencer : ajoute un compte de génération de texte. Voir [Se connecter à un fournisseur d'IA](../connections/connecting-to-a-provider.md).
+Avant de commencer : ajoute une connexion de génération de texte. Voir [Se connecter à un fournisseur d'IA](../connections/connecting-to-a-provider.md).
 
-1. Clique sur le bouton de connexion à côté du trombone. Il affiche le nom de son compte, ou **Select connection** (choisir une connexion) quand aucun n'est choisi.
-2. Choisis un compte de génération de texte dans la liste **Connexions**. Si tu as téléchargé **Sidecar**, le modèle intégré, il s'affiche ici aussi, mais il est trop petit pour bien répondre à ses besoins.
-3. Clique sur un modèle de la liste pour l'utiliser. Le modèle est enregistré dans le compte : tes autres chats qui utilisent ce compte changent donc aussi de modèle. **Sidecar** n'a pas de liste de modèles.
+1. Clique sur le bouton de connexion à côté du trombone. Il affiche le nom de sa connexion, ou **Select connection** (choisir une connexion) quand aucune n'est choisie.
+2. Choisis une connexion de génération de texte dans la liste **Connexions**. Si tu as téléchargé **Sidecar**, le modèle intégré, il s'affiche ici aussi, mais il est trop petit pour bien répondre à ses besoins.
+3. Clique sur un modèle de la liste pour l'utiliser. Le modèle est enregistré dans la connexion : tes autres chats qui utilisent cette connexion changent donc aussi de modèle. **Sidecar** n'a pas de liste de modèles.
 
-Sur téléphone, touche un compte pour l'utiliser, ou touche la flèche au bout de sa ligne pour voir d'abord ses modèles. Tant que tu n'as aucun compte, la liste affiche **Add a connection** (ajouter une connexion).
+Sur téléphone, touche une connexion pour l'utiliser, ou touche la flèche au bout de sa ligne pour voir d'abord ses modèles. Tant que tu n'as aucune connexion, la liste affiche **Add a connection** (ajouter une connexion).
 
 ## Réviser ses modifications
 
@@ -88,9 +88,9 @@ Une modification retenue attend au lieu d'être enregistrée. Elle affiche **App
 
 Quand elle crée ou met à jour un personnage, un persona, un lorebook ou un preset, le résultat peut afficher **Open**, qui ouvre cet élément. Un résultat mis à jour peut aussi afficher **Review** (examiner) tant qu'une révision est en attente.
 
-## Le menu du trombone
+## Le menu plus
 
-Clique sur le bouton trombone, intitulé **Attach** (joindre). Il a trois sections.
+Clique sur le bouton plus, intitulé **Attach and more** (joindre et plus). Il a trois sections.
 
 | Section | Éléments |
 | --- | --- |
@@ -138,7 +138,7 @@ Saisis `/` au début d'une ligne ou après un espace pour lister ses commandes :
 | `/memories` | Ouvre le panneau **Memories** |
 | `/context` | Affiche ce qui est joint à ce chat |
 | `/attach` | Choisit des fichiers ou des photos à envoyer |
-| `/model` | Choisit le compte qu'elle utilise |
+| `/model` | Choisit la connexion qu'elle utilise |
 | `/permissions` | Choisit ce qu'elle a le droit de modifier |
 | `/approvals` | Ouvre les modifications qui t'attendent (seulement tant qu'une est en attente) |
 
@@ -184,7 +184,7 @@ Les réponses rapides sont désactivées tant que tu n'actives pas **Quick answe
 
 - La réponse compte au plus trois phrases, issues de la documentation de Marinara, nomme les pages utilisées et ne modifie rien. Pendant cinq minutes, la même question réutilise une copie enregistrée.
 - En dessous : **Copy** (copier), **Answer again** (répondre à nouveau) et **Continue with Prof. Mari** (continuer avec Prof. Mari). Ce dernier ouvre sa fenêtre dans un nouveau chat qui porte le nom de ta question.
-- **Wait after typing** (attendre après la saisie) règle le délai d'attente de Search. **Answer with** (répondre avec) choisit qui répond : un modèle que tu as téléchargé, **Same as Prof. Mari** (la même connexion que Prof. Mari), ou un autre compte. Chaque réponse est une seule requête courte : un compte payant peut donc coûter de l'argent.
+- **Wait after typing** (attendre après la saisie) règle le délai d'attente de Search. **Answer with** (répondre avec) choisit qui répond : un modèle que tu as téléchargé, **Same as Prof. Mari** (la même connexion que Prof. Mari), ou une autre connexion. Chaque réponse est une seule requête courte : un compte payant peut donc coûter de l'argent.
 - Si une réponse échoue, l'encart en donne la raison. **Choose a model** (choisir un modèle) n'apparaît que si une clé ou un modèle manque. Le message propre au service se trouve sous **Details** (détails).
 
 ## Référence : réglages, Skills et souvenirs
@@ -221,11 +221,11 @@ Un souvenir est une préférence durable qu'elle garde, par exemple les mots-cl�
 
 Ouvre **Context** dans son en-tête pour voir ce qui accompagne ton prochain message, ce qui reste dans ce chat et comment elle travaille : le modèle, le budget de contexte et si son shell s'exécute dans un bac à sable. L'en-tête affiche aussi les approbations en attente, les Skills et les souvenirs. **Context** n'accorde aucun accès supplémentaire.
 
-Quand une demande échoue, le chat conserve la raison et affiche **Retry** (réessayer) quand tu peux la renvoyer. Corrige d'abord le problème indiqué : compte, bac à sable ou accès. Si ta question n'a pas été enregistrée, elle revient dans le champ de message avec ses fichiers. **Retry** et **Retry with another model** (réessayer avec un autre modèle) envoient alors ce qui se trouve dans le champ.
+Quand une demande échoue, le chat conserve la raison et affiche **Retry** (réessayer) quand tu peux la renvoyer. Corrige d'abord le problème indiqué : connexion, bac à sable ou accès. Si ta question n'a pas été enregistrée, elle revient dans le champ de message avec ses fichiers. **Retry** et **Retry with another model** (réessayer avec un autre modèle) envoient alors ce qui se trouve dans le champ.
 
 ## Lire la FAQ
 
-Ouvre **Tout voir** dans le widget **À essayer** de l'accueil et clique sur **Read FAQ** (lire la FAQ), ou sur le marque-page **FAQ** dans la disposition classique, pour ouvrir **Professor Mari's FAQ** (la FAQ de Professor Mari). C'est une liste fixe, rédigée à l'avance, pas le chat avec l'IA : elle ne connaît donc pas ta configuration. Saisis du texte dans **Search FAQ** (rechercher dans la FAQ) pour filtrer. Chaque question porte un tag de catégorie, par exemple **Setup**, **Connections** ou **Game Mode**. Touche une question pour lire la réponse.
+Ouvre **Tout voir** dans le widget **À essayer ensuite** de l'accueil et clique sur **Read FAQ** (lire la FAQ), ou sur le marque-page **FAQ** dans la disposition classique, pour ouvrir **Professor Mari's FAQ** (la FAQ de Professor Mari). C'est une liste fixe, rédigée à l'avance, pas le chat avec l'IA : elle ne connaît donc pas ta configuration. Saisis du texte dans **Search FAQ** (rechercher dans la FAQ) pour filtrer. Chaque question porte un tag de catégorie, par exemple **Setup**, **Connections** ou **Game Mode**. Touche une question pour lire la réponse.
 
 ## Limites et sécurité
 
@@ -238,12 +238,12 @@ Ouvre **Tout voir** dans le widget **À essayer** de l'accueil et clique sur **R
 
 | Symptôme | Solution |
 | --- | --- |
-| Aucune réponse | Vérifie le compte affiché dans **Context**, ou choisis-en un avec le bouton de connexion. S'il n'y en a aucun, ajoutes-en un dans **Connections**. |
-| La liste **Connections** s'ouvre quand tu appuies sur envoyer | Aucun compte n'est choisi. Choisis-en un, ou clique sur **Add a connection**. |
+| Aucune réponse | Vérifie la connexion affichée dans **Context**, ou choisis-en une avec le bouton de connexion. S'il n'y en a aucune, ajoutes-en une dans **Connections**. |
+| La liste **Connections** s'ouvre quand tu appuies sur envoyer | Aucune connexion n'est choisie. Choisis-en une, ou clique sur **Add a connection**. |
 | Un transfert contient le mauvais élément | Retire l'élément de contexte, passe au bon chat Professor Mari, puis relance le transfert depuis l'endroit où tu as commencé. |
 | Un résultat n'apparaît pas dans un éditeur | Clique sur **Open** sur l'encart du résultat. La liste des éléments n'était peut-être pas à jour. |
 | Une demande échoue | Lis l'échec, corrige le problème indiqué, puis clique sur **Retry**. |
-| Elle n'arrive pas à lire ton image | Passe à un compte dont le modèle prend en charge les images en entrée. |
+| Elle n'arrive pas à lire ton image | Passe à une connexion dont le modèle prend en charge les images en entrée. |
 | Les recherches Fandom échouent | Elles ont besoin d'une connexion internet. |
 | Actions bloquées par une erreur de permission | Tu rejoins Marinara par le réseau. Commence par configurer l'accès à distance. |
 
@@ -257,7 +257,7 @@ Sous **Runtime** (environnement d'exécution), tu peux choisir **Pi (experimenta
 
 **Read the handbook before the first write** (lire le manuel avant la première écriture), également sous **Runtime**, est activé par défaut. Sa première modification dans un domaine couvert par une Skill intégrée est refusée tant qu'elle n'a pas lu cette Skill. Cela aide les petits modèles. Toi seul peux le désactiver.
 
-**Emplacement du contexte du tour**, sous **Environnement d'exécution**, définit où elle lit le contexte de chaque tour : l'heure actuelle, les chats joints, les liens @ et ses notes des tours précédents. Le choix par défaut, **Au-dessus des 2 derniers messages**, le place au-dessus de sa dernière réponse et de ton message : ta demande vient donc après, et elle risque moins de poursuivre une histoire qu'on lui a montrée. Avec **À la fin, après ton message**, elle le lit en dernier. Chaque cran vers le haut réduit un peu la part du chat réutilisée depuis le cache de prompt de ton fournisseur. Ses instructions restent toujours en premier et ne bougent pas.
+**Context placement in Mari's prompt** (emplacement du contexte dans le prompt de Mari), sous **Sa façon de travailler**, définit où elle insère l'heure actuelle, les chats joints, les liens @ et ses notes des tours précédents. Le choix par défaut, **Au-dessus des 2 derniers messages**, le place au-dessus de sa dernière réponse et de ton message : ta demande vient donc après, et elle risque moins de poursuivre une histoire qu'on lui a montrée. Avec **À la fin, après ton message**, elle le lit en dernier. Chaque cran vers le haut réduit un peu la part du chat réutilisée depuis le cache de prompt de ton fournisseur. Ses instructions restent toujours en premier et ne bougent pas.
 
 ### Ce qu'elle peut atteindre sur ton ordinateur
 

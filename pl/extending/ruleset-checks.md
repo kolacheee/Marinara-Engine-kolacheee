@@ -357,6 +357,8 @@ Pula odczytywana `by: "total"` to sposób, w jaki system o stałej trudności po
 
 Zapis nazywa przedział przez `outcome="Critical success"`, karta rzutu pokazuje go zamiast zwykłego słowa, a Game Master poznaje przedziały i ich `text`, a instrukcje nakazują mu opisać przedział w narracji. Zestaw dostarczany jako pakiet, który deklaruje przedziały, wymaga Capability API 1.135.
 
+Walka może odczytywać te same przedziały dla ataków i rzutów obronnych, z `combat.attackRoll.outcomes: "resolution"` oraz `onSuccess: "basic"` przy rzucie obronnym. Zobacz [Cztery stopnie sukcesu](ruleset-combat.md#four-degrees-of-success).
+
 ## Testy rzucane na własny sposób
 
 Niektóre gry rzucają większość testów w jeden sposób, a kilka w inny: gra w starym stylu rzuca d20 poniżej wartości atrybutu, ale umiejętności złodzieja na d100, a Open Doors na d6. `resolution.overrides` wskazuje te testy i klucze rozstrzygania, którymi są rzucane zamiast domyślnych. Capability API 1.140.

@@ -55,6 +55,23 @@ Cada arquivo precisa ser JPG, PNG, GIF, WebP ou AVIF, com até 20 MB. Marinara v
 
 Clique na estrela de uma imagem para adicioná-la aos favoritos. Isso não muda o plano de fundo padrão.
 
+### Encontre imagens pelo que mostram
+
+Quando o modelo de **Embeddings** lê imagens, como o Nemotron-3.5-Embed-1B embutido (veja [Modelo de embeddings embutido](../connections/providers-reference.md#built-in-embedding-model)), **Biblioteca → Recursos → Planos de fundo** encontra imagens pelo que mostram, não apenas pelo nome e pelas tags.
+
+- Digite algumas palavras, como `rainy rooftop`. Depois das imagens cujo nome ou tags correspondem, a linha **Pictures that look like "rainy rooftop"** (imagens parecidas com "rainy rooftop") lista as que mostram isso, mesmo quando se chamam `IMG_2041.png`. Os filtros de origem, pasta, tag e favoritos continuam valendo.
+- Para encontrar cópias e imagens parecidas com uma imagem, abra o menu **⋯** dela e escolha **Find similar** (encontrar semelhantes). A imagem vem primeiro, seguida das mais parecidas. Uma imagem que provavelmente é a mesma recebe a marca **Same picture?** (mesma imagem?). Clique em **Planos de fundo** no topo para voltar.
+
+Marinara lê cada imagem uma vez, em segundo plano, a partir do momento em que você abre a página. Isso leva cerca de 10 a 15 segundos por imagem em um processador, então uma biblioteca grande demora na primeira vez. Com um modelo de Embeddings que não leia imagens, nada disso aparece.
+
+A linha **Find by picture** (buscar por imagem) abaixo da barra de ferramentas mostra quantas imagens foram lidas e permite escolher quando a leitura acontece:
+
+- **Read new pictures automatically** (ler imagens novas automaticamente) (o padrão) lê todas as imagens ainda não lidas assim que algum recurso precisa delas. **Read pictures only when I ask** (ler imagens só quando eu pedir) não lê nada por conta própria.
+- **Read all now** (ler todas agora) lê todas as imagens ainda não lidas. Para ler algumas delas, abra o menu **⋯** de uma pasta e escolha **Read pictures in this folder** (ler imagens desta pasta), ou o menu **⋯** de uma imagem e escolha **Read this picture now** (ler esta imagem agora).
+- **Pausar** para depois da imagem em leitura. Nada mais é lido até você escolher **Read all now** ou ler uma pasta ou imagem.
+
+Durante a leitura das imagens, a barra superior mostra **Trabalhando**. Clique para ver o que está em execução e com qual modelo. A mesma lista mostra outros trabalhos que o Engine faz por conta própria; veja [Como se orientar](../home/welcome.md#finding-your-way-around). Ela desaparece quando nada está em execução.
+
 ### Organizar os planos de fundo em pastas
 
 As pastas organizam a biblioteca sem mover nem esconder os arquivos de imagem.
@@ -90,7 +107,7 @@ Marque as imagens com tags dos lugares que elas mostram, como `guest bedroom` ou
 
 ### Baixar um plano de fundo
 
-Clique no ícone de download (**Download background**) de qualquer imagem, inclusive as embutidas. No iPhone ou iPad, a folha de compartilhamento se abre. Se ela não abrir, toque em **Save file** (salvar arquivo) na mensagem que aparece.
+Clique no ícone de download (**Download background**) de qualquer imagem, inclusive as embutidas. Em **Biblioteca → Recursos**, a opção é **Exportar** no menu **⋯** da imagem. No iPhone ou iPad, a folha de compartilhamento se abre. Se ela não abrir, toque em **Save file** (salvar arquivo) na mensagem que aparece.
 
 ### Excluir um plano de fundo
 

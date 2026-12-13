@@ -1,8 +1,8 @@
 # Fournisseurs d'IA pris en charge
 
-Cette page est une référence pour les principaux services auxquels Marinara Engine peut se connecter : où obtenir leur clé API, leur adresse par défaut et leurs particularités. Pour ajouter un compte pas à pas, lis d'abord [Se connecter à un fournisseur d'IA](connecting-to-a-provider.md).
+Cette page est une référence pour les principaux services auxquels Marinara Engine peut se connecter : où obtenir leur clé API, leur adresse par défaut et leurs particularités. Pour ajouter une connexion pas à pas, lis d'abord [Se connecter à un fournisseur d'IA](connecting-to-a-provider.md).
 
-Tu choisis un service après **Nouvelle connexion**, dans l'onglet qui correspond à ce qu'il produit : **Texte**, **Image**, **Vidéo**, **Voix** ou **Décision**. Le champ de recherche parcourt tous les onglets. La liste porte le nom indiqué ci-dessous. L'adresse est l'adresse web à laquelle Marinara envoie les requêtes. Elle appartient au compte : clique sur **Clé, adresse, solde** sur la carte du compte pour ouvrir **Modifier le compte**, où elle s'appelle **Adresse**. Marinara la remplit pour les services connus. Ne la change que pour un proxy ou un serveur que tu fais tourner. Un modèle utilise l'adresse de son compte ; pour un proxy avec un chemin par fournisseur, clique sur **+ Adresse propre** dans l'éditeur du modèle pour donner à un modèle un autre chemin sur le même serveur.
+Tu choisis un service après **Nouvelle connexion**, dans l'onglet qui correspond à ce qu'il produit : **Texte**, **Image**, **Vidéo**, **Voix** ou **Décision**. Le champ de recherche parcourt tous les onglets. La liste porte le nom indiqué ci-dessous. L'adresse est l'adresse web à laquelle Marinara envoie les requêtes. Elle appartient à la connexion : clique sur **Clé, adresse, solde** sur la carte de la connexion pour ouvrir **Modifier la connexion**, où elle s'appelle **Adresse**. Marinara la remplit pour les services connus. Ne la change que pour un proxy ou un serveur que tu fais tourner. Un modèle utilise l'adresse de sa connexion ; pour un proxy avec un chemin par fournisseur, clique sur **+ Adresse propre** dans l'éditeur du modèle pour donner à un modèle un autre chemin sur le même serveur.
 
 Les modèles changent souvent, cette page ne les liste donc pas. Une fois le compte connecté, la liste des modèles se charge dans le sélecteur. Clique sur **Refresh model list** (actualiser la liste des modèles) dans le sélecteur pour la recharger.
 
@@ -22,11 +22,11 @@ Ces services utilisent une clé API, sauf les trois services par abonnement, qui
 | OpenRouter | `openrouter.ai/keys` |
 | NanoGPT | `nano-gpt.com/api` |
 | xAI / Grok | `console.x.ai` |
-| Arli AI | `www.arliai.com/account` |
+| Arli AI | `www.arliai.com/connection` |
 | Z.AI | `z.ai/manage-apikey/apikey-list` |
 | DeepSeek | `platform.deepseek.com/api_keys` |
 | AI Horde | `aihorde.net/register` (facultatif, voir [AI Horde](#ai-horde)) |
-| BeaverNet | `net.beaverai.org/account` |
+| BeaverNet | `net.beaverai.org/connection` |
 | OpenAI-compatible, Claude (Subscription), OpenAI (ChatGPT), Grok CLI (Subscription) | Pas de page de clé. Voir les notes ci-dessous. |
 
 Adresses par défaut, que Marinara remplit pour toi :
@@ -58,7 +58,7 @@ Un agrégateur est un service où une seule clé donne accès aux modèles de no
 
 ### OpenAI
 
-**OpenAI** fait tourner les modèles GPT. Pour les images DALL-E, ajoute **OpenAI** et choisis des modèles **Image** sur le même compte. Il en va de même pour les autres services qui génèrent des images avec la même clé.
+**OpenAI** fait tourner les modèles GPT. Pour les images DALL-E, ajoute **OpenAI** et choisis des modèles **Image** sur la même connexion. Il en va de même pour les autres services qui génèrent des images avec la même clé.
 
 ### Anthropic
 
@@ -85,7 +85,7 @@ Un agrégateur est un service où une seule clé donne accès aux modèles de no
 **OpenRouter** est un agrégateur qui ajoute deux options dans l'éditeur du modèle :
 
 - Le champ **Preferred provider** (fournisseur préféré) force le routage vers un backend nommé. Le nom doit correspondre à celui de la page des modèles d'OpenRouter. Laisse-le vide pour un routage automatique.
-- **Activer la mise en cache du prompt** marque les parties du prompt que le modèle peut réutiliser pour ton prochain message, afin de réduire le coût des longs chats. Ce réglage est activé au départ pour chaque modèle que tu ajoutes à un compte OpenRouter. Les parties marquées dépendent du modèle :
+- **Activer la mise en cache du prompt** marque les parties du prompt que le modèle peut réutiliser pour ton prochain message, afin de réduire le coût des longs chats. Ce réglage est activé au départ pour chaque modèle que tu ajoutes à une connexion OpenRouter. Les parties marquées dépendent du modèle :
 
 | Modèle | Ce qui est mis en cache | Durée |
 | --- | --- | --- |
@@ -116,9 +116,9 @@ La mise en cache économise le plus quand le début du prompt reste identique en
 
 #### Consommation de l'abonnement
 
-Avec un abonnement NanoGPT, le compte peut afficher ton quota en temps réel.
+Avec un abonnement NanoGPT, la connexion peut afficher ton quota en temps réel.
 
-1. Clique sur **⋯** sur la ligne du compte, choisis **Edit account** (modifier le compte) et ouvre **Usage and balance** (utilisation et solde).
+1. Clique sur **⋯** sur la ligne de la connexion, choisis **Modifier la connexion** et ouvre **Usage and balance** (utilisation et solde).
 2. Si les lectures externes sont désactivées, clique sur **Turn on** (activer). Pour ajouter une clé de gestion, clique sur **Add a usage-only key** (ajouter une clé réservée à la consommation), colle-la, puis clique sur **Show usage** (afficher la consommation).
 3. Active **Show the usage meter on the card** (afficher l'indicateur de consommation sur la carte) et enregistre.
 
@@ -137,7 +137,7 @@ Le même indicateur apparaît sous la barre de contexte dans le sélecteur de co
 
 ### Arli AI
 
-**Arli AI** est un service de chat hébergé sans liste de modèles intégrée. Une fois le compte connecté, le sélecteur charge ses modèles. Pour les images Arli AI, ajoute **Arli AI** et choisis des modèles **Image** sur le même compte.
+**Arli AI** est un service de chat hébergé sans liste de modèles intégrée. Une fois la connexion connectée, le sélecteur charge ses modèles. Pour les images Arli AI, ajoute **Arli AI** et choisis des modèles **Image** sur la même connexion.
 
 ### Z.AI
 
@@ -155,7 +155,7 @@ Connecte DeepSeek avec sa propre tuile, plutôt que de diriger **OpenAI** vers l
 
 ### AI Horde
 
-**AI Horde** est un réseau gratuit où des bénévoles font tourner des modèles sur leurs ordinateurs. Sa tuile crée un compte **OpenAI-compatible** avec son adresse.
+**AI Horde** est un réseau gratuit où des bénévoles font tourner des modèles sur leurs ordinateurs. Sa tuile crée une connexion **OpenAI-compatible** avec son adresse.
 
 **Clé API** contient d’abord `0000000000`, clé anonyme sans compte. Les requêtes anonymes attendent le plus. Une clé gratuite de `aihorde.net/register` réduit l’attente. Partager ton ordinateur rapporte des kudos (points Horde qui font avancer tes demandes).
 
@@ -163,7 +163,7 @@ La liste des modèles actifs change souvent. La file détermine l’attente, de 
 
 ### BeaverNet
 
-**BeaverNet** est un réseau communautaire gratuit : des personnes prêtent leurs cartes graphiques pour exécuter des modèles accessibles à tous. Sa tuile crée un compte **OpenAI-compatible** avec son adresse. Crée une clé gratuite sur `net.beaverai.org/account`.
+**BeaverNet** est un réseau communautaire gratuit : des personnes prêtent leurs cartes graphiques pour exécuter des modèles accessibles à tous. Sa tuile crée une connexion **OpenAI-compatible** avec son adresse. Crée une clé gratuite sur `net.beaverai.org/connection`.
 
 ### OpenAI-compatible
 
@@ -175,7 +175,7 @@ NovelAI est uniquement un service d'images pour le moment : il n'a pas de tuile 
 
 Sous **Images & video**, chaque tuile a sa propre adresse et sa propre règle sur la nécessité d'une clé. Les tuiles sont Stability AI, Together AI, NovelAI, Venice.ai, Atlas Cloud, fal.ai, SpicyAPI, Pollinations, Stable Horde, Seedance 2.0 et des serveurs locaux : ComfyUI, SD Web UI (AUTOMATIC1111 / Forge), SwarmUI, RunPod Serverless (ComfyUI), Draw Things et Block Entropy. Draw Things, ComfyUI, SwarmUI, SD Web UI et RunPod portent l'étiquette **Self-hosted** (auto-hébergé).
 
-Les modèles d'images et de vidéo d'OpenAI, OpenRouter, xAI, NanoGPT, Arli AI, Z.AI et Google proviennent de ton compte de chat pour ce service. Ajoute le compte de chat, puis choisis des modèles **Image** ou **Video** (vidéo) sur ce compte.
+Les modèles d'images et de vidéo d'OpenAI, OpenRouter, xAI, NanoGPT, Arli AI, Z.AI et Google proviennent de ta connexion de chat pour ce service. Ajoute la connexion de chat, puis choisis des modèles **Image** ou **Video** (vidéo) sur cette connexion.
 
 Consulte [Fournisseurs de génération d'images et configuration](../media/image-providers.md) et [Génération de vidéos de scène](../media/scene-video.md).
 
@@ -198,11 +198,11 @@ La pastille de type **Voix** dans **Ajouter** liste **ElevenLabs**, **PocketTTS*
 
 Chaque source remplit une adresse et un modèle par défaut. Le réglage **Default voice** (voix par défaut) désigne la voix utilisée quand rien de plus précis, comme une voix propre à un personnage, n'est défini. Le réglage **Request timeout (seconds)** (délai d'attente de la requête, en secondes) fixe le temps pendant lequel Marinara attend une réplique parlée. Augmente-le pour un serveur vocal lent.
 
-Pour choisir le compte vocal que Marinara utilise par défaut, clique sur **Tâches ›** sous le modèle principal sur la page Connexions, puis sur **Voix (synthèse vocale)**. Pour lire les messages à voix haute avec un compte, choisis-le comme **Source** dans la carte **Synthèse vocale**. Voir [Configurer la synthèse vocale (TTS)](../media/tts-setup.md) et [Utiliser une connexion audio](../media/tts-setup.md#use-a-voice-model-from-an-account).
+Pour choisir la connexion vocale que Marinara utilise par défaut, clique sur **Tâches ›** sous le modèle principal sur la page Connexions, puis sur **Voix (synthèse vocale)**. Pour lire les messages à voix haute avec une connexion, choisis-la comme **Source** dans la carte **Synthèse vocale**. Voir [Configurer la synthèse vocale (TTS)](../media/tts-setup.md) et [Utiliser une connexion audio](../media/tts-setup.md#use-a-voice-model-from-a-connection).
 
 ## Musique et effets sonores
 
-Ce type de compte produit de la musique instrumentale et des effets sonores, séparément de la voix. Pour en ajouter un, clique sur **Musique** dans **Bibliothèque → Connexions → Nouvelle connexion**, puis sur **ElevenLabs**, **SunoAPI** ou **Serveur de musique personnel**. Voir [Ajouter un compte de musique et d'effets sonores](connecting-to-a-provider.md#adding-a-music--sound-effects-account). Une mise à jour (voir ci-dessous) ou une importation peut aussi en créer un. Tu le modifies avec **Modifier le modèle**, où tu choisis son service et actives **Génération de musique**, **Génération d'effets sonores**, ou les deux. La configuration de partie en demande un dans **Connexion Musique et effets sonores**, avec le choix par défaut **Utiliser la connexion Musique et effets sonores par défaut**.
+Ce type de connexion produit de la musique instrumentale et des effets sonores, séparément de la voix. Pour en ajouter une, clique sur **Musique** dans **Bibliothèque → Connexions → Nouvelle connexion**, puis sur **ElevenLabs**, **SunoAPI** ou **Serveur de musique personnel**. Voir [Ajouter une connexion de musique et d'effets sonores](connecting-to-a-provider.md#adding-a-music--sound-effects-connection). Une mise à jour (voir ci-dessous) ou une importation peut aussi en créer une. Tu la modifies avec **Modifier le modèle**, où tu choisis son service et actives **Génération de musique**, **Génération d'effets sonores**, ou les deux. La configuration de partie en demande une dans **Connexion Musique et effets sonores**, avec le choix par défaut **Utiliser la connexion Musique et effets sonores par défaut**.
 
 Les services :
 
@@ -216,7 +216,7 @@ Les services :
 - Les prompts de style musical peuvent compter jusqu'à 1 000 caractères. Ceux des effets sonores, jusqu'à 500.
 - Chaque requête peut être facturée par ton fournisseur. Consulte l'[API de musique](https://docs.sunoapi.org/suno-api/generate-music) et l'[API d'effets sonores](https://docs.sunoapi.org/suno-api/generate-sounds). Les effets sonores SunoAPI n'ont pas été vérifiés avec un compte payant.
 
-Lors de la mise à jour, chaque compte Audio dont la génération est activée reçoit un compte Music & Sound Effects distinct. Les anciens réglages ElevenLabs autonomes de Game peuvent créer le leur : tu peux donc en voir plusieurs. Les comptes de voix et les voix attribuées ne changent pas, et les identifiants de compte enregistrés pour Game non plus. La génération ne fonctionne que si le compte migré correspondant est disponible et que l'option de musique ou d'effets sonores y est activée. Sinon, choisis un autre compte adapté. Supprimer un compte migré ne le recrée pas au redémarrage. Les points d'accès restaurés depuis un profil restent indisponibles tant que tu ne les as pas vérifiés et enregistrés localement.
+Lors de la mise à jour, chaque connexion Audio dont la génération est activée reçoit une connexion Music & Sound Effects distincte. Les anciens réglages ElevenLabs autonomes de Game peuvent créer la leur : tu peux donc en voir plusieurs. Les connexions de voix et les voix attribuées ne changent pas, et les identifiants de compte enregistrés pour Game non plus. La génération ne fonctionne que si la connexion migrée correspondante est disponible et que l'option de musique ou d'effets sonores y est activée. Sinon, choisis une autre connexion adaptée. Supprimer une connexion migrée ne la recrée pas au redémarrage. Les points d'accès restaurés depuis un profil restent indisponibles tant que tu ne les as pas vérifiés et enregistrés localement.
 
 Active l'audio généré pour chaque Game, ou active **Sound effects** (effets sonores) dans les réglages des commandes de Roleplay pour utiliser `[sound: description]`. Gacha Forge possède son propre réglage d'audio génératif. L'audio fourni avec Game reste disponible quand la génération est désactivée.
 
@@ -224,9 +224,9 @@ Active l'audio généré pour chaque Game, ou active **Sound effects** (effets s
 
 Les embeddings transforment le texte en listes de nombres pour que Marinara puisse retrouver du texte apparenté. Ils font tourner la recherche sémantique des lorebooks et Memory Recall. La plupart des services de chat te permettent de définir un modèle d'embedding et, en option, une **Embedding endpoint URL** (URL du point d'accès d'embeddings) sous **Plus** → **Recherche sémantique (embeddings)** dans la fenêtre **Modifier le modèle** du modèle.
 
-**Anthropic**, **Claude (Subscription)**, **OpenAI (ChatGPT)** et **Grok CLI (Subscription)** ne savent pas produire d'embeddings. Pour ceux-là, utilise le menu déroulant **Embedding provider** (fournisseur d'embeddings) pour emprunter un autre compte, comme un compte compatible OpenAI, **Google Gemini** ou le **Built-in model** (modèle intégré).
+**Anthropic**, **Claude (Subscription)**, **OpenAI (ChatGPT)** et **Grok CLI (Subscription)** ne savent pas produire d'embeddings. Pour ceux-là, utilise le menu déroulant **Embedding provider** (fournisseur d'embeddings) pour emprunter une autre connexion, comme une connexion compatible OpenAI, **Google Gemini** ou le **Built-in model** (modèle intégré).
 
-Pour utiliser une seule source d'embeddings pour tous les comptes sans réglages d'embeddings propres, clique sur **Tâches ›** sous le modèle principal sur la page Connexions, puis sur **Embeddings**. **Aucun (modèle local intégré)** garde le modèle d'embeddings intégré. Le modèle d'embeddings propre à un compte ou son **Connexion d'embedding** reste prioritaire. Vectorise à nouveau tes lorebooks et tes souvenirs après ce changement. Voir [Recherche sémantique pour les lorebooks](../lorebooks/semantic-search.md).
+Pour utiliser une seule source d'embeddings pour toutes les connexions sans réglages d'embeddings propres, clique sur **Tâches ›** sous le modèle principal sur la page Connexions, puis sur **Embeddings**. **Aucun (modèle local intégré)** garde le modèle d'embeddings intégré. Le modèle d'embeddings propre à un compte ou son **Connexion d'embedding** reste prioritaire. Vectorise à nouveau tes lorebooks et tes souvenirs après ce changement. Voir [Recherche sémantique pour les lorebooks](../lorebooks/semantic-search.md).
 
 ### Modèle d'embedding intégré
 
@@ -238,9 +238,23 @@ Marinara peut exécuter un modèle d'embedding sur ton ordinateur, sans compte. 
 | EmbeddingGemma-300M | 0,33 Go | Ordinateurs moins puissants, textes courts |
 | Nemotron-3.5-Embed-1B | 2,06 Go | Texte et images |
 
-Nemotron-3.5-Embed-1B lit aussi les images. Avec ce modèle pour **Embeddings**, [Knowledge Retrieval](../agents/knowledge-sources.md#search-files-by-page) retrouve les pages de PDF d'après ce qu'elles montrent, [Rechercher les ressources par le sens](../game/game-assets.md#match-assets-by-meaning) examine les images des arrière-plans, et la [réutilisation des arrière-plans](../media/scene-backgrounds.md) examine les images de ta bibliothèque. Il a besoin de plus de mémoire (environ 3,6 Go pendant son fonctionnement) et lit une image en environ 10 à 15 secondes sur un processeur, plus vite sur une carte graphique. Son téléchargement inclut aussi la version plus récente du programme llama.cpp utilisée par les modèles de décision, si ton ordinateur ne l'a pas encore. Il ne prend pas en charge le polonais.
+Nemotron-3.5-Embed-1B lit aussi les images. Avec ce modèle pour **Embeddings**, [Knowledge Retrieval](../agents/knowledge-sources.md#search-files-by-page) retrouve les pages de PDF d'après ce qu'elles montrent, [Rechercher les ressources par le sens](../game/game-assets.md#match-assets-by-meaning) examine les images des arrière-plans, la [réutilisation des arrière-plans](../media/scene-backgrounds.md) examine les images de ta bibliothèque, l'[agent Background](../roleplay/backgrounds.md) peut choisir des images de bibliothèque aux noms illisibles, la [page Arrière-plans](../appearance/chat-backgrounds.md#find-pictures-by-what-they-show) de la bibliothèque retrouve les images d'après ce qu'elles montrent, et les [emojis et stickers](../conversation/emoji-stickers-gifs.md) sont proposés d'après leur image. Il a besoin de plus de mémoire (environ 3,6 Go pendant son fonctionnement) et lit une image en environ 10 à 15 secondes sur un processeur, plus vite sur une carte graphique. Son téléchargement inclut aussi la version plus récente du programme llama.cpp utilisée par les modèles de décision, si ton ordinateur ne l'a pas encore. Il ne prend pas en charge le polonais.
 
-Tu peux changer de modèle sans risque : Marinara ne mélange jamais les vecteurs de deux modèles, il les recrée avec le nouveau.
+Tu peux changer de modèle sans risque : Marinara ne mélange jamais les vecteurs de deux modèles. Vectorise à nouveau tes lorebooks et tes souvenirs après le changement. Les pages de fichiers, la recherche de ressources et les images d'arrière-plan sont préparées à nouveau automatiquement.
+
+### Modèle d'embedding intégré
+
+Marinara peut exécuter un modèle d'embedding sur ton ordinateur, sans compte. Ouvre **Connexions**, va dans l'onglet **Intégré** et ouvre **Modèle intégré**. Descends jusqu'à **Modèle intégré (embeddings)**, choisis un modèle dans **Modèle** et télécharge-le. **Utiliser pour les embeddings** l'affecte à la tâche **Embeddings**.
+
+| Modèle | Téléchargement | Idéal pour |
+| --- | --- | --- |
+| Qwen3-Embedding-0.6B (**Recommandé**) | 0,64 Go | Meilleurs résultats sur le texte, textes longs |
+| EmbeddingGemma-300M | 0,33 Go | Ordinateurs moins puissants, textes courts |
+| Nemotron-3.5-Embed-1B | 2,06 Go | Texte et images |
+
+Nemotron-3.5-Embed-1B lit aussi les images. Avec ce modèle pour **Embeddings**, [Knowledge Retrieval](../agents/knowledge-sources.md#search-files-by-page) retrouve les pages de PDF d'après ce qu'elles montrent, [Rechercher les ressources par le sens](../game/game-assets.md#match-assets-by-meaning) examine les images des arrière-plans, la [réutilisation des arrière-plans](../media/illustrator-agent.md#check-pictures-with-a-decision-model) examine les images de ta bibliothèque, l'[agent Background](../roleplay/backgrounds.md) peut choisir des images de bibliothèque aux noms illisibles, la [page Arrière-plans](../appearance/chat-backgrounds.md#find-pictures-by-what-they-show) de la bibliothèque retrouve les images d'après ce qu'elles montrent, et les [emojis et stickers](../conversation/emoji-stickers-gifs.md) sont proposés d'après leur image. Il a besoin de plus de mémoire (environ 3,6 Go pendant son fonctionnement) et lit une image en environ 10 à 15 secondes sur un processeur, plus vite sur une carte graphique. Son téléchargement inclut aussi la version plus récente du programme llama.cpp utilisée par les modèles de décision, si ton ordinateur ne l'a pas encore. Il ne prend pas en charge le polonais.
+
+Tu peux changer de modèle sans risque : Marinara ne mélange jamais les vecteurs de deux modèles. Vectorise à nouveau tes lorebooks et tes souvenirs après le changement. Les pages de fichiers, la recherche de ressources et les images d'arrière-plan sont préparées à nouveau automatiquement.
 
 ## Délais d'expiration
 

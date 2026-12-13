@@ -11,14 +11,14 @@ Marinara enregistre ton microphone ou ta caméra dans ton navigateur. Selon le m
 ## Ce dont tu as besoin
 
 - **Calls** installé.
-- Un chat Conversation avec au moins un personnage, et un compte pour le modèle qui écrit les réponses.
+- Un chat Conversation avec au moins un personnage, et une connexion pour le modèle qui écrit les réponses.
 - **Audio/Video Calls** et **Call Audio Pipeline** activés dans les réglages du chat.
-- Facultatif : un compte Text to Speech, pour que les personnages parlent. Sans lui, ils répondent en texte.
+- Facultatif : une connexion Text to Speech, pour que les personnages parlent. Sans elle, ils répondent en texte.
 - Facultatif : le mode microphone par défaut a besoin d'un téléchargement unique de Local Whisper (voir [Télécharger Local Whisper](#download-local-whisper)). Tu peux plutôt taper dans le chat de l'appel.
 
 ## Configurer ton premier appel
 
-**Avant de commencer :** tu as besoin d'un chat Conversation avec au moins un personnage, et d'un compte pour le modèle qui écrit les réponses (voir [Se connecter à un fournisseur d'IA](../connections/connecting-to-a-provider.md)).
+**Avant de commencer :** tu as besoin d'un chat Conversation avec au moins un personnage, et d'une connexion pour le modèle qui écrit les réponses (voir [Se connecter à un fournisseur d'IA](../connections/connecting-to-a-provider.md)).
 
 1. Facultatif : configure Text to Speech (voir [Configurer Text to Speech](#set-up-text-to-speech)). Sans lui, chaque personnage rejoint en texte seulement.
 2. Ouvre le chat, puis ouvre **Réglages du chat → Agents → Calls**.
@@ -43,7 +43,7 @@ L'interrupteur principal **Commands** dans la même section doit être activé p
 Text to Speech décide quels personnages peuvent parler et avec quelle voix. Lis [Configuration de Text to Speech (TTS)](../media/tts-setup.md) pour le guide complet. En bref :
 
 1. Ouvre **Connexions** et clique sur la ligne **Voix** sur la page **Tâches**.
-2. Choisis un modèle vocal ou un service vocal. Ce choix active la synthèse vocale. Le compte de ce modèle fournit la clé et l'adresse.
+2. Choisis un modèle vocal ou un service vocal. Ce choix active la synthèse vocale. La connexion de ce modèle fournit la clé et l'adresse.
 3. Clique sur l'engrenage de la ligne **Voix** pour ouvrir **Réglages de Voix**.
 4. Dans **Qui parle**, choisis une **Voix partagée**, ou attribue aux personnages et aux personas leurs propres voix sous **Voix des personnages et des personas**. Des voix par personnage rendent les appels de groupe plus faciles à suivre.
 5. Clique sur **Écouter** pour confirmer que tu entends l'audio.
@@ -98,7 +98,7 @@ La soundboard a quatre sons intégrés que tu ne peux pas supprimer : **Soft Chi
 
 Cette partie est facultative et avancée. **Character video presence** remplace une tuile d'avatar fixe par un clip en boucle du personnage fait par IA. Elle est désactivée par défaut. L'interrupteur est dans **Réglages du chat → Agents → Calls**.
 
-**Avant de commencer :** ajoute un compte Video Generation dans **Connections**, et marque-en un comme **Default for Videos** ou choisis-en un à chaque fois.
+**Avant de commencer :** ajoute une connexion Video Generation dans **Connections**, et marque-en une comme **Default for Videos** ou choisis-en une à chaque fois.
 
 1. Ouvre un éditeur de personnage ou de persona.
 2. Ouvre l'onglet **Sprites**, puis le sous-onglet **Clips**.
@@ -192,7 +192,7 @@ Quand un appel se termine, une fiche apparaît dans la Conversation. Son titre e
 | Un personnage tape au lieu de parler | Vérifie tes réglages Text to Speech et les voix attribuées. Voir [Configuration de Text to Speech (TTS)](../media/tts-setup.md). |
 | Le modèle comprend mal ma voix | Essaie **Whisper Base (Multilingual)**, réduis le bruit, ou utilise **Provider-native audio/video** si ton modèle le prend en charge. Pour une langue que Whisper gère mal, [utilise ton propre serveur de reconnaissance vocale](#use-your-own-speech-to-text-server) et règle sa **Language**. |
 | Le bouton caméra ou écran est désactivé | Utilise le mode **Provider-native audio/video** et active **Camera and screen input**. Ton modèle doit aussi accepter l'entrée caméra ou écran. |
-| Un personnage arrête de répondre en plein appel | Vérifie le compte du modèle pour le chat, puis envoie à nouveau un message dans le chat de l'appel. |
+| Un personnage arrête de répondre en plein appel | Vérifie la connexion du modèle pour le chat, puis envoie à nouveau un message dans le chat de l'appel. |
 | L'appel ne fonctionne pas sur mon téléphone | Le chat de l'appel s'ouvre avec **Open call chat**. Pour la voix, confirme que TTS est configuré. Pour le microphone, les mêmes étapes de Local Whisper et d'autorisation s'appliquent. |
 
 ## Guides associés

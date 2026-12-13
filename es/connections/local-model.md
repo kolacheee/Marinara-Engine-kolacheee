@@ -2,7 +2,7 @@
 
 **Sidecar** es el modelo integrado: un pequeño modelo de IA que Marinara descarga y ejecuta en la computadora donde se ejecuta Marinara. No necesita ninguna API key (clave de API) ni una cuenta en línea, y nada sale de esa computadora. Cuando abres Marinara desde un teléfono, Sidecar sigue ejecutándose en la computadora, no en el teléfono.
 
-Es pequeño, así que sirve para el trabajo de ayudante en segundo plano: los agentes de seguimiento (ayudantes que llevan la cuenta de los detalles de la historia), los efectos de escena del Game Mode, los embeddings de los lorebooks (libros de trasfondo) y las comprobaciones de decisión. Es demasiado débil para un buen roleplay o para las ediciones de Professor Mari. Para eso, usa una cuenta más potente. Consulta [Conectarse a un proveedor de IA](connecting-to-a-provider.md).
+Es pequeño, así que sirve para el trabajo de ayudante en segundo plano: los agentes de seguimiento (ayudantes que llevan la cuenta de los detalles de la historia), los efectos de escena del Game Mode, los embeddings de los lorebooks (libros de trasfondo) y las comprobaciones de decisión. Es demasiado débil para un buen roleplay o para las ediciones de Professor Mari. Para eso, usa una conexión más potente. Consulta [Conectarse a un proveedor de IA](connecting-to-a-provider.md).
 
 Si falta **Sidecar** en **En este dispositivo**, tienes una instalación "Lite", una versión reducida sin el runtime local.
 

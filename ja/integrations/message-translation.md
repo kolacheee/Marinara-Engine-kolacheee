@@ -21,7 +21,7 @@ Marinara Engineには、チャットのメッセージを別の言語に翻訳�
 | **Google Translate** | なし | デフォルト。無料で、キーも不要。1回のリクエストにつき5000文字まで。 |
 | **DeepL API** | DeepLのAPIキー | 品質が高い。無料キーと有料キーのどちらでも使えます。 |
 | **DeepLX (self-hosted)** | DeepLXサーバーのURL | 自分で動かしているDeepLXサーバー向け。 |
-| **AI (via connection)** | AIのアカウント | 手持ちのAIモデルの1つに翻訳させます。 |
+| **AI (via connection)** | AIの接続 | 手持ちのAIモデルの1つに翻訳させます。 |
 
 Google Translateは、準備なしで使えます。ほかのプロバイダーは、それが提供するものが必要な場合にだけ選んでください。
 
@@ -40,7 +40,7 @@ Google Translate、DeepL API、DeepLXでは、`en`、`ja`、`es`、`de`、`fr`�
 
 ### DeepL API
 
-**DeepL API**を選び、DeepLアカウントのキーを**DeepLのAPIキー**に貼り付けます。`:fx`で終わるキーは無料プランのキーで、MarinaraはDeepLの無料サービスに送信します。それ以外のキーは有料として扱います。
+**DeepL API**を選び、DeepL接続のキーを**DeepLのAPIキー**に貼り付けます。`:fx`で終わるキーは無料プランのキーで、MarinaraはDeepLの無料サービスに送信します。それ以外のキーは有料として扱います。
 
 ```text
 xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx:fx
@@ -62,7 +62,7 @@ DEEPLX_LOCAL_URLS_ENABLED=true
 
 **AI (via connection)**を選ぶと、手持ちのAIモデルの1つに翻訳させます。3つの欄が表示されます。
 
-- **Connection**(接続): どのAIアカウントに翻訳させるかを選びます。必須です。未設定のままだと、翻訳は「Connection ID is required for AI translation」というメッセージで失敗します。[AIプロバイダーへの接続](../connections/connecting-to-a-provider.md)を参照してください。
+- **Connection**(接続): どのAI接続に翻訳させるかを選びます。必須です。未設定のままだと、翻訳は「Connection ID is required for AI translation」というメッセージで失敗します。[AIプロバイダーへの接続](../connections/connecting-to-a-provider.md)を参照してください。
 - **送信するメッセージのプロンプト**と**受信した返信のプロンプト**: 自分のメッセージとAI自身の返信を翻訳するときに、AIが受け取る指示です。どちらにも組み込みのデフォルトが入っていて、このチャット用に書き換えられます。`{{targetLanguage}}`は、**モデルの言語**または**自分の言語**に置き換わります。プロンプトを変更したあとは、**Restore**(復元)で元に戻せます。デフォルトのプロンプトは次のとおりです。
 
 ```text

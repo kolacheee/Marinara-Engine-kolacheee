@@ -135,7 +135,7 @@ Beide Optionen sind standardmäßig aus; dann bleiben Prompt und gespeicherte Da
 
 ## A4. Robustheit
 
-Alle Verhaltensänderungen hier sind standardmäßig deaktivierte Umgebungsoptionen, dokumentiert in der Robustheitstabelle von `docs/CONFIGURATION.md` und in `.env.example`. Getrennte Dateien erlauben einzelne Prüfung, Aufteilung und Rücknahme. Neue Parameter und Felder sind optional; `isRateLimitError` und `base-provider.ts` bleiben in diesem Commit unverändert.
+Alle Verhaltensänderungen hier sind standardmäßig deaktivierte Umgebungsoptionen (außer `STORAGE_YIELDING_SERIALIZE`, seit #10574 eingeschaltet), dokumentiert in der Robustheitstabelle von `docs/CONFIGURATION.md` und in `.env.example`. Getrennte Dateien erlauben einzelne Prüfung, Aufteilung und Rücknahme. Neue Parameter und Felder sind optional; `isRateLimitError` und `base-provider.ts` bleiben in diesem Commit unverändert.
 
 <a id="a4a-storage-writes"></a>
 
@@ -146,23 +146,23 @@ Alle Verhaltensänderungen hier sind standardmäßig deaktivierte Umgebungsoptio
 **Ergänzungen.**
 
 - `STORAGE_SKIP_UNCHANGED_WRITES`: Kein erneutes Schreiben, wenn Inhalt, Dateigröße und mtime dem letzten dauerhaft gespeicherten Stand dieses Prozesses entsprechen. Aus `.bak` wiederhergestellte Dateien werden immer neu geschrieben.
-- `STORAGE_YIELDING_SERIALIZE`: Große Shards werden in 12-ms-Abschnitten serialisiert, die die Ereignisschleife freigeben. Lange Chats blockieren andere Anfragen beim Speichern nicht; Ausgabe bytegleich zu `serializeTableRows`.
+- `STORAGE_YIELDING_SERIALIZE`: Große Shards werden in 12-ms-Abschnitten serialisiert, die die Ereignisschleife freigeben. Lange Chats blockieren andere Anfragen beim Speichern nicht; Ausgabe bytegleich zu `serializeTableRows`. **Seit #10574 standardmäßig eingeschaltet**. Seitdem werden auch Texte über 2 Millionen Zeichen in Abschnitten geschrieben (`textWriteSlices`, ohne jemals ein Surrogatpaar zu trennen): Einen 100-MB-Shard in einem einzigen `writeFile`-Aufruf zu kodieren, blockierte etwa 240 ms lang. `STORAGE_YIELDING_SERIALIZE=false` stellt Serialisierung und Schreiben in einem einzigen Aufruf wieder her.
 
-**Unverändert.** Beide aus: weiterhin `serializeTableRows`, `beforeTableWrite`, `atomicWriteFile`. Jeder echte Schreibvorgang nutzt `atomicWriteFile`.
+**Unverändert.** Mit ausgeschaltetem `STORAGE_SKIP_UNCHANGED_WRITES` und `STORAGE_YIELDING_SERIALIZE=false`: weiterhin `serializeTableRows`, `beforeTableWrite`, `atomicWriteFile`. Jeder echte Schreibvorgang nutzt `atomicWriteFile`.
 
 **Selbst prüfen.** `node scripts/run-regressions.mjs --filter robustness-storage-write`
 
-**Abschalten / zurücknehmen.** Beide Einstellungen ungesetzt lassen.
+**Abschalten / zurücknehmen.** `STORAGE_SKIP_UNCHANGED_WRITES` nicht setzen und `STORAGE_YIELDING_SERIALIZE=false` setzen.
 
 <a id="a4b-windows-boot"></a>
 
 ### A4b. Windows-Start
 
-**Bisheriger Stand.** Die Schreibsperre erkennt den Betriebssystemstart mit `readBootId()` in `file-backed-store.ts`: PowerShell bei jedem Start (etwa 1,5 bis 2 s unter Windows) plus Identitätsabfrage mit `reg.exe`.
+**Bisheriger Stand.** Die Schreibsperre erkennt den Betriebssystemstart mit `readBootId()` in `platform/writer-lease.ts`: PowerShell bei jedem Start (etwa 1,5 bis 2 s unter Windows) plus Identitätsabfrage mit `reg.exe`.
 
 **Ergänzungen.**
 
-- `STORAGE_CACHE_WINDOWS_BOOT_ID`: Exaktes Abfrageergebnis pro Betriebssystemstart in `DATA_DIR/.writer-boot-id.json` zwischenspeichern (`db/writer-boot-id-cache.ts`). Keine Daten unter `LOCALAPPDATA`.
+- `STORAGE_CACHE_WINDOWS_BOOT_ID`: Exaktes Abfrageergebnis pro Betriebssystemstart in `DATA_DIR/.writer-boot-id.json` zwischenspeichern (`platform/writer-boot-id-cache.ts`). Keine Daten unter `LOCALAPPDATA`.
 - Immer aktiv: `reg.exe` und PowerShell erhalten `windowsHide`. Serverstarts ohne Konsole lassen kein Fenster mehr aufblitzen; sonst keine Änderung.
 
 **Unverändert.** Sperrlogik und Abfrage selbst; ohne Einstellung weiterhin Abfrage bei jedem Start.
@@ -177,7 +177,7 @@ Alle Verhaltensänderungen hier sind standardmäßig deaktivierte Umgebungsoptio
 
 **Bisheriger Stand.** `packages/server/src/index.ts` behandelt SIGINT, SIGTERM und außerhalb Windows SIGHUP mit `shutdown(signal)`, ignoriert Wiederholungen mit Warnung, aktiviert die 8-s-Frist `armShutdownDeadline` und wartet vor `closeDB()` auf alle Laufzeitstopps. Diese Reihenfolge bleibt.
 
-**Ergänzungen.** `lib/shutdown-signals.ts` und `lib/shutdown-steps.ts`, genutzt von `index.ts` und `app.ts`:
+**Ergänzungen.** `platform/shutdown-signals.ts` und `lib/shutdown-steps.ts`, genutzt von `index.ts` und `app.ts`:
 
 - `SHUTDOWN_WINDOWS_CONSOLE_SIGNALS`: Ctrl+Break und Schließen der Konsole führen dieselbe geordnete Beendigung aus, innerhalb der etwa 5 s von Windows.
 - `SHUTDOWN_FORCE_EXIT_ON_REPEAT`: Ein zweites Ctrl+C mehr als 1,5 s nach dem ersten erzwingt das Beenden.

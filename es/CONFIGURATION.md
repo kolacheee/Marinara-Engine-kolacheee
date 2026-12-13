@@ -2,7 +2,7 @@
 
 Esta guía lista los ajustes del servidor que puedes cambiar con variables de entorno, que son ajustes que el servidor lee de un archivo de texto plano llamado `.env`. Marinara funciona sin ninguna configuración. La mayoría de las personas solo la necesitan para dejar que otros dispositivos se conecten, proteger un servidor compartido, mover la carpeta de datos, subir el nivel de registro o dar más tiempo a los trabajos lentos.
 
-Tus cuentas de IA, personajes y opciones de chat se configuran dentro de la app. Para añadir una cuenta de IA, consulta [Conectarse a un proveedor de IA](connections/connecting-to-a-provider.md).
+Tus conexiones de IA, personajes y opciones de chat se configuran dentro de la app. Para añadir una conexión de IA, consulta [Conectarse a un proveedor de IA](connections/connecting-to-a-provider.md).
 
 ## Editar el archivo .env
 
@@ -74,9 +74,9 @@ Sin inicio de sesión configurado, el servidor acepta solo fuentes de confianza:
 | `BYPASS_AUTH_TAILSCALE` | automático | Vacío: un dispositivo se salta el inicio de sesión solo cuando se conecta directamente a la dirección de Tailscale de esta computadora. Tailscale Serve, Funnel u otro proxy siguen necesitando inicio de sesión. `true`: bypass heredado de todo `100.64.0.0/10`. `false`: control de acceso normal. |
 | `BYPASS_AUTH_DOCKER` | automático | Vacío: confía solo en una interfaz de contenedor detectada y su puerta de enlace, y solo mientras no haya inicio de sesión, `IP_ALLOWLIST` ni `TRUSTED_AUTH_PROXY` configurados. `true`: redes heredadas o personalizadas. `false`: control de acceso normal. |
 | `REQUIRE_AUTH_FOR_DOCKER_PROXY` | `true` | Exige el inicio de sesión o la lista de permitidos para el tráfico de Docker que reenvía un proxy. Ponlo en `false` solo cuando el propio proxy haga iniciar sesión a cada visitante. |
-| `REQUIRE_AUTH_FOR_LOOPBACK_PROXY` | `true` | Trata como remotas las solicitudes que reenvía un proxy o un túnel en la misma máquina, incluidas las HTTP/1.0 como el `proxy_pass` predeterminado de nginx. Consulta [Añadir un encabezado de reenvío](REMOTE_ACCESS.md#add-a-forwarding-header). Ponlo en `false` solo cuando el propio proxy haga iniciar sesión a cada visitante. |
+| `REQUIRE_AUTH_FOR_LOOPBACK_PROXY` | `true` | Trata como remotas las solicitudes que reenvía un proxy o un túnel en la misma máquina. El proxy debe añadir un encabezado de reenvío como `X-Forwarded-For`; consulta [Añadir un encabezado de reenvío](REMOTE_ACCESS.md#add-a-forwarding-header). Ponlo en `false` solo cuando el propio proxy haga iniciar sesión a cada visitante. |
 | `TRUSTED_AUTH_PROXY` | vacío | IPs o CIDRs de un proxy de forward auth (tinyauth, Authelia, Authentik, oauth2-proxy) que hace iniciar sesión a cada visitante. Sus solicitudes se saltan el inicio de sesión y `IP_ALLOWLIST`. Debe proteger cada ruta, y Marinara no debe ser accesible sin pasar por él. |
-| `TRUSTED_HOSTS` | vacío | Nombres de host públicos o de proxy adicionales a los que Marinara responde, como `chat.example.com`. Las IP directas, `localhost`, `.local`, `.home.arpa` y los nombres de LAN de una sola etiqueta funcionan sin él. Los nombres de `CSRF_TRUSTED_ORIGINS` o `CORS_ORIGINS` también se aceptan. |
+| `TRUSTED_HOSTS` | vacío | Nombres de host públicos o de proxy adicionales a los que Marinara responde, como `chat.example.com`. Las IP directas, `localhost`, `.local`, `.home.arpa` y los nombres de LAN de una sola etiqueta funcionan sin él. Los nombres de `CSRF_TRUSTED_ORIGINS` o `CORS_ORIGINS` también se aceptan. Un dispositivo incluido en `IP_ALLOWLIST`, en Tailscale o al que se permite entrar mediante `ALLOW_UNAUTHENTICATED_PRIVATE_NETWORK` o `ALLOW_UNAUTHENTICATED_REMOTE`, que usa un nombre `.local`, `.home.arpa` o de una sola etiqueta distinto del nombre de esta computadora, necesita el inicio de sesión salvo que el nombre figure aquí. En Docker, enumera el nombre de LAN que uses. |
 | `SSL_CERT` | vacío | Ruta a un certificado TLS. Configúralo con `SSL_KEY` para servir HTTPS directamente. |
 | `SSL_KEY` | vacío | Ruta a la clave privada TLS. |
 | `CSRF_TRUSTED_ORIGINS` | vacío | Orígenes de navegador adicionales con permiso para guardar cambios, para un dominio público o un puerto inusual. El valor literal `null` se ignora, también para el APK de Android. |
@@ -158,7 +158,7 @@ Las acciones destructivas o de riesgo, como las copias de seguridad, borrar dato
 ADMIN_SECRET=replace-this-with-a-long-random-secret
 ```
 
-En la propia computadora del servidor, estas acciones suelen funcionar sin el secreto. Una solicitud que reenvía un proxy o un túnel en esa computadora cuenta como remota a menos que `REQUIRE_AUTH_FOR_LOOPBACK_PROXY=false`. Las solicitudes directas desde otro dispositivo necesitan el secreto. Pega el mismo valor en **Settings → Advanced → Security**, y la app lo envía por ti. `ADMIN_SECRET` en `.env` tiene prioridad sobre un secreto creado en la app. Sin secreto de administrador, las acciones privilegiadas fallan desde todos los dispositivos excepto la propia computadora del servidor, y el error te indica que establezcas uno. Los agentes instalados funcionan desde cualquier dispositivo que haya entrado con el inicio de sesión; instalarlos, actualizarlos y quitarlos necesitan el secreto.
+En la propia computadora del servidor, estas acciones suelen funcionar sin el secreto. Una solicitud que reenvía un proxy o un túnel en esa computadora cuenta como remota a menos que `REQUIRE_AUTH_FOR_LOOPBACK_PROXY=false`. Las solicitudes directas desde otro dispositivo necesitan el secreto. Guarda ese valor en **Configuración → Avanzado → Seguridad** para recordar el acceso de administrador en tu navegador. `ADMIN_SECRET` en `.env` tiene prioridad sobre un secreto creado en la app. Sin secreto de administrador, las acciones privilegiadas fallan desde todos los dispositivos excepto la propia computadora del servidor, y el error te indica que establezcas uno. Los agentes instalados funcionan desde cualquier dispositivo que haya entrado con el inicio de sesión; instalarlos, actualizarlos y quitarlos necesitan el secreto.
 
 | Variable | Predeterminado | Qué hace |
 | --- | --- | --- |
@@ -214,7 +214,7 @@ Para encontrar el servidor de avisos, y también el proxy cuando hay un [proxy s
 
 ## Multijugador opcional
 
-El multijugador está desactivado de forma predeterminada. Permite compartir una sala privada de Conversation, Roleplay o Game sin un límite fijo de participantes. Cada invitado usa su propia instalación de Marinara de confianza. Los invitados no necesitan cuenta de IA. El anfitrión proporciona las cuentas de IA y puede leer y conservar el contenido compartido. Mientras cualquiera de las dos condiciones de activación esté desactivada, Marinara no hace comprobaciones de sesiones, certificados ni pares en segundo plano.
+El multijugador está desactivado de forma predeterminada. Permite compartir una sala privada de Conversation, Roleplay o Game sin un límite fijo de participantes. Cada invitado usa su propia instalación de Marinara de confianza. Los invitados no necesitan conexión de IA. El anfitrión proporciona las conexiones de IA y puede leer y conservar el contenido compartido. Mientras cualquiera de las dos condiciones de activación esté desactivada, Marinara no hace comprobaciones de sesiones, certificados ni pares en segundo plano.
 
 1. Establece `MULTIPLAYER_ENABLED=true` en el `.env` de cada Marinara participante y reinícialo. Solo funciona el valor exacto `true`, y la recarga en caliente no lo aplica.
 2. Abre **Settings → Advanced → Multiplayer** (Configuración → Avanzado → Multijugador), lee la advertencia y activa el ajuste. Esto no inicia un puerto de escucha ni se une a una sala.
@@ -310,13 +310,13 @@ Las tablas de arriba cubren el control de acceso, el almacenamiento, el registro
 | `MARINARA_NOTICES_ENABLED` | `true` | Si el servidor descarga los avisos de los mantenedores. Consulta [Avisos de Marinara](#marinara-notices). |
 | `MARINARA_NOTICES_URL` | `notices.json` en la rama `notices` | Sustituye el archivo de avisos, para bifurcaciones y réplicas. Se valida igual, y los enlaces que no apuntan a `https://github.com/Pasta-Devs/` se quitan. El nombre de host de la URL debe estar en el archivo hosts o en el DNS. Consulta [Avisos de Marinara](#marinara-notices). |
 | `MARINARA_ENV_FILE` | `.env` en la raíz del proyecto | Anula la ruta del archivo `.env`. Establécela antes del arranque. |
-| `MARINARA_MEDIA_GENERATION_CONCURRENCY` | `4` | Máximo de solicitudes de imagen o video a la vez, en todo el servidor. Bájalo a 1-2 si un ComfyUI o SwarmUI local se queda sin VRAM. `0` quita el límite. Los valores no válidos se ignoran con una advertencia. El trabajo por lotes nunca ocupa el último hueco. Se aplica además de **Queue media generation requests** (Poner en cola las solicitudes de generación de medios), en **Configuración → Medios → Valores predeterminados de generación** y activado de forma predeterminada, que pone en cola los trabajos de imagen y video por cuenta. |
+| `MARINARA_MEDIA_GENERATION_CONCURRENCY` | `4` | Máximo de solicitudes de imagen o video a la vez, en todo el servidor. Bájalo a 1-2 si un ComfyUI o SwarmUI local se queda sin VRAM. `0` quita el límite. Los valores no válidos se ignoran con una advertencia. El trabajo por lotes nunca ocupa el último hueco. Se aplica además de **Queue media generation requests** (Poner en cola las solicitudes de generación de medios), en **Configuración → Medios → Valores predeterminados de generación** y activado de forma predeterminada, que pone en cola los trabajos de imagen y video por conexión. |
 | `MARINARA_MEDIA_GENERATION_WAIT_TIMEOUT_MS` | `600000` (10 min) | Cuánto espera una solicitud a que quede libre un hueco antes de fallar. `0` espera indefinidamente. |
 | `MARINARA_SHARED_GPU_HOSTS` | vacío | Lista de `host:port` separados por comas para una GPU compartida por un modelo local y un backend local de imagen o video, como llama-swap. Las solicitudes de texto y de medios a un host de la lista se turnan, para que una imagen no espere indefinidamente detrás de las respuestas del chat. Una imagen o un clip espera como máximo `MARINARA_MEDIA_GENERATION_WAIT_TIMEOUT_MS`. Los embeddings no se retienen. Se aplica a las solicitudes nuevas sin reiniciar. |
 | `MARINARA_ENV_WATCH` | `1` | Cómo se vigila `.env`. Predeterminado: eventos de cambio (con una espera de unos 250 ms) y una comprobación cada 30 segundos como respaldo. `poll`: siempre la comprobación cada 30 segundos. `0`: desactivado. Consulta [Reinicio o recarga en caliente](#restart-or-hot-reload). |
 | `TZ` | predeterminado del sistema | Zona horaria de reserva del host para los trabajos del servidor, como `Europe/Warsaw`. Déjala sin configurar o vacía para usar la zona horaria del host. Una **Schedule timezone** (Zona horaria del horario) guardada en Conversation tiene prioridad para los horarios. |
-| `CORS_ORIGINS` | `http://localhost:5173,http://127.0.0.1:5173` | Orígenes de navegador con permiso para hacer solicitudes de origen cruzado. |
-| `AUTO_CREATE_DEFAULT_CONNECTION` | `true` | Indicador heredado. Las compilaciones actuales no incluyen ninguna clave inicial, así que no crea nada. Añade tu propia cuenta en la app. |
+| `CORS_ORIGINS` | vacío | Orígenes de navegador en otra dirección con permiso para hacer solicitudes de origen cruzado. Las páginas propias de Marinara y el servidor de desarrollo de Vite no necesitan una entrada. En una instalación de Android gestionada por APK, nunca se permiten las páginas servidas en el propio teléfono. |
+| `AUTO_CREATE_DEFAULT_CONNECTION` | `true` | Indicador heredado. Las compilaciones actuales no incluyen ninguna clave inicial, así que no crea nada. Añade tu propia conexión en la app. |
 
 **Schedule timezone** usa de forma predeterminada la zona horaria de tu dispositivo. Puedes cambiarla durante la configuración de Conversation, en Conversation Ajustes del chat o en el editor de horario del personaje. Es un único ajuste global que comparten todos los chats de Conversation y que se sincroniza con otros clientes del mismo servidor.
 
@@ -334,7 +334,7 @@ Las tablas de arriba cubren el control de acceso, el almacenamiento, el registro
 
 ### Proveedores de video de escena
 
-Las cuentas de video se configuran en la app. Estos ajustes solo afinan los trabajos. Los valores están en milisegundos.
+Las conexiones de video se configuran en la app. Estos ajustes solo afinan los trabajos. Los valores están en milisegundos.
 
 | Variable | Predeterminado | Qué hace |
 | --- | --- | --- |
@@ -358,13 +358,13 @@ Todos están desactivados de forma predeterminada. `LOREBOOK_STABLE_GROUP_WINNER
 
 ### Robustez
 
-Todos están desactivados de forma predeterminada, lo que mantiene el comportamiento anterior. `STORAGE_CACHE_WINDOWS_BOOT_ID`, `SHUTDOWN_WINDOWS_CONSOLE_SIGNALS` y `SHUTDOWN_FORCE_EXIT_ON_REPEAT` necesitan un reinicio. Los demás se aplican tras un cambio en `.env`. Cuando `PROVIDER_RETRY_TRANSIENT_ERRORS` está definida, tiene prioridad sobre el interruptor **Retry failed provider calls** (Reintentar llamadas fallidas al proveedor) de **Configuración → Avanzado → Tiempos de espera y reintentos**. Si no, decide el interruptor.
+Todos están desactivados de forma predeterminada, lo que mantiene el comportamiento anterior, excepto `STORAGE_YIELDING_SERIALIZE`, que está activado. `STORAGE_CACHE_WINDOWS_BOOT_ID`, `SHUTDOWN_WINDOWS_CONSOLE_SIGNALS` y `SHUTDOWN_FORCE_EXIT_ON_REPEAT` necesitan un reinicio. Los demás se aplican tras un cambio en `.env`. Cuando `PROVIDER_RETRY_TRANSIENT_ERRORS` está definida, tiene prioridad sobre el interruptor **Retry failed provider calls** (Reintentar llamadas fallidas al proveedor) de **Configuración → Avanzado → Tiempos de espera y reintentos**. Si no, decide el interruptor.
 
 | Variable | Predeterminado | Qué hace |
 | --- | --- | --- |
-| `PROVIDER_RETRY_TRANSIENT_ERRORS` | `false` | Reintenta una conexión rechazada o inalcanzable, o un 502 o 503, hasta dos veces con una espera de como máximo 5 s, y solo antes de que te llegue cualquier texto. Nunca se reintenta un 504 ni una conexión interrumpida. No se usa cuando la cuenta tiene un respaldo, que se prueba de inmediato. Un host que falla lentamente puede retrasar el error unos 20 s. |
+| `PROVIDER_RETRY_TRANSIENT_ERRORS` | `false` | Reintenta una conexión rechazada o inalcanzable, o un 502 o 503, hasta dos veces con una espera de como máximo 5 s, y solo antes de que te llegue cualquier texto. Nunca se reintenta un 504 ni una conexión interrumpida. No se usa cuando la conexión tiene un respaldo, que se prueba de inmediato. Un host que falla lentamente puede retrasar el error unos 20 s. |
 | `STORAGE_SKIP_UNCHANGED_WRITES` | `false` | Un guardado omite reescribir un archivo de chat o `manifest.json` cuando su contenido coincide con lo último que escribió este servidor y el archivo en disco no ha cambiado. Un archivo recién restaurado desde su `.bak` siempre se reescribe. |
-| `STORAGE_YIELDING_SERIALIZE` | `false` | Prepara los archivos de chat grandes para guardarlos en fragmentos breves, para que guardar un chat muy largo no pause otras solicitudes. Los bytes escritos son los mismos. |
+| `STORAGE_YIELDING_SERIALIZE` | `true` | Prepara y escribe los archivos de chat grandes en fragmentos breves, para que guardar un chat muy largo no pause otras solicitudes. Los bytes escritos son los mismos. `false` guarda cada archivo en un solo paso, como antes de 2026-12. |
 | `STORAGE_CACHE_WINDOWS_BOOT_ID` | `false` | Solo Windows. Recuerda, hasta el siguiente reinicio del sistema, la comprobación de la hora de arranque que hace el bloqueo de almacenamiento en cada inicio (unos 1,5 a 2 s de PowerShell), en `.writer-boot-id.json` dentro de `DATA_DIR`. |
 | `SHUTDOWN_WINDOWS_CONSOLE_SIGNALS` | `false` | Solo Windows. <kbd>Ctrl</kbd>+<kbd>Break</kbd> y cerrar la consola también detienen el servidor limpiamente y escriben los guardados pendientes. Al cerrar la consola, los plazos son más breves para caber en los aproximadamente 5 s que permite Windows. |
 | `SHUTDOWN_FORCE_EXIT_ON_REPEAT` | `false` | Pulsar <kbd>Ctrl</kbd>+<kbd>C</kbd> o <kbd>Ctrl</kbd>+<kbd>Break</kbd> otra vez más de 1,5 s después de la primera vez termina el servidor de inmediato. Pueden perderse los guardados no escritos. Sin este ajuste, las repeticiones se ignoran y se aplica el límite de cierre de 8 s. |
@@ -375,7 +375,7 @@ Todos están desactivados de forma predeterminada, lo que mantiene el comportami
 
 | Variable | Predeterminado | Qué hace |
 | --- | --- | --- |
-| `CLAUDE_SUBSCRIPTION_USE_INSTALLED_CLI` | `true` | Si las cuentas **Claude (Subscription)** usan el Claude Code de esta computadora cuando es al menos tan reciente como la copia incluida. Android no tiene copia incluida y necesita que esté activado. `false` usa siempre la copia incluida. Se aplica en un máximo de cinco minutos. |
+| `CLAUDE_SUBSCRIPTION_USE_INSTALLED_CLI` | `true` | Si las conexiones **Claude (Subscription)** usan el Claude Code de esta computadora cuando es al menos tan reciente como la copia incluida. Android no tiene copia incluida y necesita que esté activado. `false` usa siempre la copia incluida. Se aplica en un máximo de cinco minutos. |
 | `DOCS_I18N_BASE_URL` | rama `docs-i18n` oficial | Origen de las descargas de los paquetes de idioma de la documentación y la interfaz. Los paquetes de interfaz usan su subárbol `ui/`. Debe ser un host público `https://`. |
 | `GIPHY_API_KEY` | vacío | Clave de Giphy para la búsqueda de GIFs en el modo Conversation. La búsqueda sigue desactivada hasta que la establezcas y reinicies. |
 | `INTIFACE_URL` | `ws://127.0.0.1:12345` | Dirección predeterminada de la app háptica Intiface. |

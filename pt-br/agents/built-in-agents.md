@@ -212,11 +212,11 @@ Acompanha a roupa de cada personagem por parte do corpo, os itens que ele segura
 
 ### Persona Stats
 
-Acompanha as barras de status da persona (o personagem que você interpreta), como Satiety, Energy e Hygiene, além das barras personalizadas que você criar. Use em partidas estilo sobrevivência ou simulação de vida.
+Acompanha as barras de status da persona (o personagem que você interpreta), como Satiety, Energy e Hygiene, além das barras personalizadas que você criar, e uma linha de status. Também pode acompanhar as reservas de RPG da persona, uma roupa e campos personalizados. Use em partidas estilo sobrevivência ou simulação de vida.
 
 - **Fase**: Post-Processing.
 - **Onde funciona**: Roleplay.
-- **Configurações principais**: **Add as Prompt Section** (ativado por padrão). Veja [Cores do personagem e Status de Roleplay](../characters/colors-and-stats.md).
+- **Configurações principais**: **Add as Prompt Section** (ativado por padrão). **Mudar roupas e formas conforme a história** (desativado por padrão, em **Guarda-roupa**) permite trocar a persona pela roupa ou forma correspondente do guarda-roupa dela quando a história muda suas roupas ou a transforma, como o Character Tracker faz com os personagens (veja [Vestir um personagem com o guarda-roupa](../characters/creating-and-editing-characters.md)). **Persona fields** tem um botão liga/desliga para **Status**, **Status bars**, **RPG pools**, **Outfit** e **Custom fields**. **Status** e **Status bars** ficam ativados por padrão; os outros, desativados. **RPG pools** acompanha HP, MP e as outras reservas dos Status de Roleplay da persona em cada chat, começando pelos valores da persona; os atributos ficam como definidos nela. **Outfit** é uma linha curta sobre o que a persona veste, separada do guarda-roupa. **Custom fields** aceita um nome por linha em **Custom field names**; um chat sem campos de persona começa com esses, e o agente os preenche. Um campo que você desativa fica fora do prompt do agente, dos trackers e do estado dos trackers enviado aos prompts, em todos os chats. Os valores salvos antes são mantidos e voltam quando você ativa o campo novamente. Veja [Cores do personagem e Status de Roleplay](../characters/colors-and-stats.md).
 
 ### Custom Tracker
 
@@ -262,7 +262,7 @@ Depois de cada resposta, uma correspondência de palavras entrega ao tracker só
 
 - **Fase**: Post-Processing.
 - **Onde funciona**: só em Roleplay.
-- **Configurações principais**: **Vault scan connection** (padrão: a conexão do Agent), **Messages per batch** (20), **Maximum memories created per character** (10), **Maximum memories considered per character** (5) e **Maximum memories injected** (3). Use **Scan chat** para o primeiro preenchimento e **Open vault** para pesquisar, adicionar, editar, resolver, restaurar ou excluir memórias.
+- **Configurações principais**: **Vault sca connection** (padrão: a conexão do Agent), **Messages per batch** (20), **Maximum memories created per character** (10), **Maximum memories considered per character** (5) e **Maximum memories injected** (3). Use **Scan chat** para o primeiro preenchimento e **Open vault** para pesquisar, adicionar, editar, resolver, restaurar ou excluir memórias.
 - **Posição no prompt**: sem um marcador do preset, os lembretes escolhidos entram na próxima resposta dentro de `<context><memory_nags>…</memory_nags></context>`. Adicione uma seção Memory Nag Agent para posicioná-los você mesmo.
 - **Dados**: o cofre pertence a um único chat e continua salvo se o pacote for desativado ou desinstalado. Excluir uma memória é permanente e sempre pede confirmação antes.
 
@@ -314,7 +314,7 @@ Cria e atualiza entradas de lorebook a partir dos fatos importantes do seu chat,
 - **Onde funciona**: Roleplay. No Game Mode, uma variante de fim de sessão chamada **Game Session Keeper** faz o mesmo trabalho.
 - **Configurações principais**: por padrão, roda uma vez a cada 8 mensagens do usuário e do assistente. **Lorebook de destino** define para onde vão as entradas, com uma opção de escolha automática. Prompts avançados podem retornar o nome de um lorebook gravável ou um alias, como `world`, `npc`, `scene` ou `player`. Os destinos de alias ausentes são criados e vinculados ao chat. Sem destino, continua valendo o comportamento de um único lorebook.
 - **Excluir mensagens armazenadas do histórico do chat** (no card do Lorebook Keeper do chat): as mensagens até a última execução bem-sucedida do Keeper saem do histórico do chat, mantendo as mais recentes (10 por padrão). Elas continuam no chat, e seus fatos chegam ao prompt pelo lorebook. Com **Descartar mensagens antigas em blocos** ativado, elas saem um bloco inteiro por vez.
-- **Executar com resumos**: com resumos automáticos, executa na mesma resposta em vez do contador. Entradas e exclusões mudam o prompt no turno do resumo e quebram cache uma vez. Sem resumos usa seu contador.
+- **Executar com resumos** (no card Lorebook Keeper do chat): com resumos automáticos, executa na mesma resposta em vez do contador. As novas entradas e as mensagens que ficam fora do Histórico do chat mudam o prompt no turno do resumo e quebram cache uma vez. Sem resumos usa seu contador.
 
 ### Combat
 

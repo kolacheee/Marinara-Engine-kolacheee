@@ -23,7 +23,7 @@ L'activité Noodle est désactivée par défaut. Rien n'est généré tant que t
 
 Noodle est un package d'agent téléchargeable. Installe-le une fois.
 
-1. Ouvre **Library → Agents** (Bibliothèque → Agents) et va dans **Available** (disponibles).
+1. Ouvre **Library → Agents** (Bibliothèque → Agents) et va dans l'onglet **Tous**.
 2. Trouve **Noodle** et clique sur **Get** (obtenir).
 3. Redémarre Marinara Engine quand l'application te le demande, pour que son code serveur puisse se charger. Pour redémarrer, ferme Marinara Engine et démarre-le à nouveau comme tu le fais d'habitude. Voir [Installation](../INSTALLATION.md).
 4. Ouvre **Home** (accueil) et clique sur **Noodle** à côté de **Professor**. Il s'ouvre dans son propre onglet.

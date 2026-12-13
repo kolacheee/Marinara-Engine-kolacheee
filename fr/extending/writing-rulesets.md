@@ -9,7 +9,7 @@ Un ensemble de règles est un fichier JSON. Ce sont des données, pas du code : 
 1. Copie le fichier d'exemple qui correspond à la façon dont ton système lance les dés :
    - [`ember-roads.json`](https://github.com/Pasta-Devs/Marinara-Engine/blob/staging/docs/examples/rulesets/ember-roads.json) est un petit système à 2d6 avec trois attributs. Il montre que rien dans le format ne suppose un d20 ou six caractéristiques.
    - [`gravewatch.json`](https://github.com/Pasta-Devs/Marinara-Engine/blob/staging/docs/examples/rulesets/gravewatch.json) est une petite réserve de dés à dix faces avec trois valeurs et six métiers.
-   - Le [package officiel 5e (SRD 5.1)](https://github.com/Pasta-Devs/Marinara-Agents/tree/staging/packages/ruleset-5e-2014), un exemple complet. Son `ruleset.json` et son dossier `catalogs/` sont ce qu'Agent Organizer installe.
+   - Le [package officiel 5e (SRD 5.1)](https://github.com/Pasta-Devs/Marinara-Agents/tree/staging/packages/ruleset-5e-2014), un exemple complet. Son `ruleset.json` et son dossier `catalogs/` sont ce que la page Agents installe.
 2. Remplace `id` par le tien. Un identifiant se compose de minuscules, de chiffres et de tirets simples, comme `ember-roads`.
 3. Ouvre ta copie dans un éditeur de texte comme le Bloc-notes ou VS Code, et enregistre-la avec l'extension `.json`. Change d'abord `name`, puis les noms des attributs dans `sheet`, puis `rests` et le texte `gm`. [Parties du fichier](#parts-of-the-file) liste chaque clé, et [Pages de référence](#reference-pages) donne les liens vers les pages qui les expliquent.
 4. Importe-le (voir [Essayer ton ensemble de règles](#try-your-ruleset)). L'importation vérifie tout le fichier et signale les erreurs, ligne par ligne, avant d'enregistrer quoi que ce soit.

@@ -35,7 +35,7 @@ Haz clic en **Next** (Siguiente) para pasar a la siguiente tarjeta. En un teléf
 | 4 | **Three Ways to Chat** (Tres maneras de chatear) | Las pestañas **Conversation**, **Roleplay** y **Game**, y para qué sirve cada modo. |
 | 5 | **Connections: Set This Up First** (Conexiones: configura esto primero) | Abre la página Connections. Añade una conexión antes de chatear. |
 | 6 | **Ajustes (e importaciones de SillyTavern)** | Abre **Configuración** en la pestaña **General** e indica que las importaciones de SillyTavern están en **Datos → Importar de SillyTavern**. |
-| 7 | **Tabs and Search** (Pestañas y Search) | Las pestañas de la barra superior y el botón de búsqueda (<kbd>Ctrl</kbd>+<kbd>K</kbd>). |
+| 7 | **Tabs and Search** (Pestañas y Search) | Las pestañas de la barra superior y el botón **+** para buscar (<kbd>Ctrl</kbd>+<kbd>K</kbd>). En un teléfono o una tableta en vertical, indica que toques el título en el centro de la barra superior para buscar. En una tableta en horizontal, indica que toques **+**. |
 | 8 | **The Docs, and You're Set!** (La documentación, ¡y listo!) | El botón **Docs** (Documentación) la lista de idiomas de las guías y **Enséñame lo básico de la IA**. |
 
 En un teléfono o una tableta, el recorrido añade una tarjeta **Gestos útiles** (nueve pasos en total). Termina indicando dónde desactivar los gestos de deslizamiento: **Configuración → Atajos → Gestos táctiles** (en un teléfono o una tableta sin teclado, **Gestos táctiles** está al final de **Configuración → General**).

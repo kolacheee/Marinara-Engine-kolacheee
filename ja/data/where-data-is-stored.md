@@ -36,7 +36,7 @@ Marinara Engine(以下Marinara)は手元のコンピューターで動き、キ�
 | `custom-stickers` | カスタムスタンプの画像 |
 | `notification-sounds` | 自分で設定した通知音 |
 | `long-term-memory` | 長期記憶エージェント用のデータ |
-| `lorebooks/images`、`prompts/images`、`agents/images`、`connections/images` | ロアブック、プリセット、エージェント、アカウントに付けた画像 |
+| `lorebooks/images`、`prompts/images`、`agents/images`、`connections/images` | ロアブック、プリセット、エージェント、接続に付けた画像 |
 
 データフォルダーには、`backups/`([自動バックアップ](backup-and-restore.md#automatic-backups))と、暗号化キーのファイルも入っています。**バックアップをダウンロード**には、表のすべてのフォルダー、`storage`、キーのファイルが含まれます。
 

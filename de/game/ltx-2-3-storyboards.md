@@ -2,13 +2,13 @@
 
 In dieser Anleitung erfährst du, wie du einen lokalen LTX-2.3-Workflow für Bild-zu-Video in ComfyUI mit den Storyboards im Game Mode verbindest, sodass aus jedem Bild des Storyboards ein kurzer Videoclip wird. Das ist ein Setup für Fortgeschrittene, für Spieler mit eigener GPU und ComfyUI. Manche Spieler nennen das Story Mode. In Marinara heißen die Bedienelemente **Game Mode** und **Storyboards**.
 
-Das Setup entstand mit Erstbildern von **Krea 2** und dem Bildstil **Z-Image Turbo Narrative**. Andere Bildkonten sollten ebenfalls funktionieren, wenn sie beschreibende Szenen-Prompts in natürlicher Sprache annehmen. Das LTX-Video rendert lokal in ComfyUI. Ob das erste Bild lokal oder bei einem gehosteten Dienst entsteht, hängt von dem Bildkonto ab, das du wählst.
+Das Setup entstand mit Erstbildern von **Krea 2** und dem Bildstil **Z-Image Turbo Narrative**. Andere Bildverbindungen sollten ebenfalls funktionieren, wenn sie beschreibende Szenen-Prompts in natürlicher Sprache annehmen. Das LTX-Video rendert lokal in ComfyUI. Ob das erste Bild lokal oder bei einem gehosteten Dienst entsteht, hängt von der Bildverbindung ab, die du wählst.
 
 Der fertige Ablauf hat diese Schritte:
 
 1. Der GM schreibt einen Zug mit Erzähltext.
 2. Der Animation Planner liefert einen `imagePrompt` und einen `narrationBeat`.
-3. Der `imagePrompt` geht an das Bildkonto und wird zur Erstbild-Illustration.
+3. Der `imagePrompt` geht an die Bildverbindung und wird zur Erstbild-Illustration.
 4. Der `narrationBeat` läuft durch **Narration Passthrough** und wird zu `%prompt%`.
 5. Erstes Bild und Prompt gehen an den LTX-2.3-Workflow in ComfyUI, der daraus einen MP4-Clip macht.
 
@@ -21,10 +21,10 @@ Du brauchst:
 1. Ein funktionierendes lokales ComfyUI, das Marinara erreichen kann. Siehe [ComfyUI-Workflow einrichten](../media/comfyui.md).
 2. Eine GPU mit genug VRAM (dem Speicher auf deiner Grafikkarte). Für einen ersten Test mit 480p und einem Keyframe kann eine Karte mit 8 GB reichen.
 3. Den bearbeitbaren Workflow `ltx-director-simple` oder einen gleichwertigen LTX-2.3-Graphen für Bild-zu-Video, der in ComfyUI durchläuft, und dazu seinen Export im API-Format, `ltx-director-simple-api`.
-4. Ein Bildkonto in Marinara für die Erstbild-Illustrationen.
+4. Eine Bildverbindung in Marinara für die Erstbild-Illustrationen.
 5. Den Agenten **Storyboard**, heruntergeladen über **Library → Agents** (Bibliothek → Agenten) und für das Spiel unter **Chat-Einstellungen → Agenten** eingeschaltet. Siehe [Anleitung zum Storyboard-Agenten](storyboard.md).
 
-Der bearbeitbare Workflow und sein API-Export sind zwei verschiedene Dateien. Öffne `ltx-director-simple` in ComfyUI, installiere jede Custom Node, die der ComfyUI Manager als fehlend meldet, und teste den Graphen dort. Importiere `ltx-director-simple-api` in Marinara. Nach jeder Änderung an Nodes oder Modellen exportierst du den Graphen erneut im API-Format und ersetzt das JSON im Konto in Marinara. Füge nicht den normalen Workflow aus dem visuellen Editor in Marinara ein.
+Der bearbeitbare Workflow und sein API-Export sind zwei verschiedene Dateien. Öffne `ltx-director-simple` in ComfyUI, installiere jede Custom Node, die der ComfyUI Manager als fehlend meldet, und teste den Graphen dort. Importiere `ltx-director-simple-api` in Marinara. Nach jeder Änderung an Nodes oder Modellen exportierst du den Graphen erneut im API-Format und ersetzt das JSON in der Verbindung in Marinara. Füge nicht den normalen Workflow aus dem visuellen Editor in Marinara ein.
 
 ## Den ComfyUI-API-Workflow vorbereiten
 
@@ -53,9 +53,9 @@ Ersetze im API-Export die passenden Werte durch diese Marinara-Platzhalter in An
 | `%duration_seconds%` | Die Clip-Dauer in Sekunden |
 | `%length%` | Die Dauer als Anzahl Frames bei Marinaras Standard von 16 FPS |
 | `%fps%` | Die Bildrate, die Marinara verwendet |
-| `%width%`, `%height%` | Maße aus Auflösung und Seitenverhältnis des Videokontos |
+| `%width%`, `%height%` | Maße aus Auflösung und Seitenverhältnis der Videoverbindung |
 | `%seed%` | Ein neuer Zufalls-Seed für jede Anfrage |
-| `%model%` | Optionaler Modellwert aus dem Konto, falls der Workflow sein Loader-Modell nicht festlegt |
+| `%model%` | Optionaler Modellwert aus der Verbindung, falls der Workflow sein Loader-Modell nicht festlegt |
 
 Marinara kann außerdem `%length_s%`, `%global_prompt%`, `%local_prompts%` und `%segment_lengths%` füllen. Diese vier sind optional. Der einfache Pfad braucht sie nicht und schickt seinen Prompt über `%prompt%`.
 
@@ -77,11 +77,11 @@ Das Referenzbild gehört in das Array `segments` in `timeline_data` des LTX Dire
 1. Stell den bearbeitbaren Workflow in ComfyUI in die Warteschlange und prüf, dass er eine abspielbare MP4-Datei erzeugt.
 2. Wähle je nach ComfyUI-Version **Save (API Format)**, **Export (API)** oder **Export to API**.
 3. Ergänze oder kontrollier die Platzhalter im neuen API-JSON.
-4. Ersetze den Workflow, der im Konto in Marinara gespeichert ist.
+4. Ersetze den Workflow, der in der Verbindung in Marinara gespeichert ist.
 
 Löschst du eine Node und nutzt weiter einen älteren Export, bleiben Verweise auf eine Node zurück, die es nicht mehr gibt. ComfyUI weist die Anfrage dann ab.
 
-## Das Videokonto anlegen
+## Die Videoverbindung anlegen
 
 1. Öffne **Library → Connections** (Bibliothek → Verbindungen).
 2. Klick auf **Neue Verbindung** und wähl eine Verbindung vom Typ **Videogenerierung**.
@@ -89,7 +89,7 @@ Löschst du eine Node und nutzt weiter einen älteren Export, bleiben Verweise a
 4. Trag die **Base URL** ein, normalerweise `http://127.0.0.1:8188`, wenn ComfyUI auf demselben Rechner läuft.
 5. Füge den vollständigen Workflow im API-Format in **ComfyUI workflow** ein.
 6. Wähle für den ersten Test mit wenig VRAM sechs Sekunden Standarddauer, **16:9** und 480p.
-7. Speichere das Konto.
+7. Speichere die Verbindung.
 
 Ein reiner Text-Verbindungstest kann `%reference_image_name%` nicht prüfen. Teste Bild-zu-Video nach dem Speichern mit einem Bild aus der Galerie oder mit einem Storyboard.
 
@@ -110,7 +110,7 @@ Ein reiner Text-Verbindungstest kann `%reference_image_name%` nicht prüfen. Tes
 
 Der Animation Planner bekommt das Aussehen der Charaktere aus dem Zug ohnehin mitgeliefert. Deshalb bleibt **Aussehen aus der Karte anhängen** aus, damit es nicht doppelt im Prompt landet. Auch **Storyboard First Frame** verzichtet darauf, den Kunststil der Kampagne rund um die fertige Erstbild-Szene des Planners zu wiederholen.
 
-**Avatar-Referenzen senden** steuert die Referenzbilder, die an den Bilddienst für das erste Bild gehen. Das Eingangsbild von LTX steuert es nicht: LTX bekommt die fertige Illustration über `%reference_image_name%`. Schalte Avatar-Referenzen erst ein, wenn du geprüft hast, dass dein Bildkonto sie unterstützt und dass sie helfen.
+**Avatar-Referenzen senden** steuert die Referenzbilder, die an den Bilddienst für das erste Bild gehen. Das Eingangsbild von LTX steuert es nicht: LTX bekommt die fertige Illustration über `%reference_image_name%`. Schalte Avatar-Referenzen erst ein, wenn du geprüft hast, dass deine Bildverbindung sie unterstützt und dass sie helfen.
 
 Das erste Bild beeinflusst die Animationsqualität stark. Es sollte genau den Moment vor der geplanten Bewegung zeigen, mit klar erkennbarem Motiv, Weg, Händen, Tür, Requisite oder Ziel.
 
@@ -118,7 +118,7 @@ Das erste Bild beeinflusst die Animationsqualität stark. Es sollte genau den Mo
 
 | Einstellung | Empfohlener Wert |
 | --- | --- |
-| **Video model** | Das LTX-2.3-Konto für ComfyUI, das du angelegt hast |
+| **Video model** | Die LTX-2.3-Verbindung für ComfyUI, die du angelegt hast |
 | **Game-Video-Prompt** | **Narration Passthrough** |
 
 **Game-Video-Prompt** steuert manuelle Animationen in der Galerie und in Game Assets. Storyboard-Clips können einen eigenen Prompt nutzen, ohne diese zu verändern.
@@ -193,7 +193,7 @@ Der API-Workflow passt nicht zum installierten Graphen. Such nach einer gelösch
 
 ### Bilder entstehen, Videos nicht
 
-Prüf **Automatische Storyboard-Animationen** und das **Video model** im Game Mode. Animationen brauchen beides: die Erstbild-Illustration und ein ausgewähltes Videokonto.
+Prüf **Automatische Storyboard-Animationen** und das **Video model** im Game Mode. Animationen brauchen beides: die Erstbild-Illustration und eine ausgewählte Videoverbindung.
 
 ### LTX bekommt kein Startbild
 
@@ -217,7 +217,7 @@ Wird die Browser-Anfrage geschlossen oder bricht die Verbindung ab, kann Marinar
 
 ### Der Workflow läuft in ComfyUI, scheitert aber aus Marinara heraus
 
-Vergleich das im Konto gespeicherte JSON mit deinem neuesten API-Export. Kontrollier Base URL, Schreibweise der Platzhalter, Custom Nodes, Modellpfade, Ausgabe-Node, Maße und Dauerfelder. Der bearbeitbare Graph kann funktionieren, während Marinara noch eine ältere exportierte Momentaufnahme hält.
+Vergleich die in der Verbindung gespeicherte JSON mit deinem neuesten API-Export. Kontrollier Base URL, Schreibweise der Platzhalter, Custom Nodes, Modellpfade, Ausgabe-Node, Maße und Dauerfelder. Der bearbeitbare Graph kann funktionieren, während Marinara noch eine ältere exportierte Momentaufnahme hält.
 
 Für Server-Traces schaltest du das Debug-Logging ein und achtest auf `[debug/game/storyboard-video]` und `[video-gen/comfyui]`. Eine fehlerfreie Anfrage zeigt den fertigen globalen Prompt, den Dateinamen eines hochgeladenen Referenzbilds, die Dauer, die Frame-Anzahl und eine eingereihte ComfyUI-Prompt-ID.
 

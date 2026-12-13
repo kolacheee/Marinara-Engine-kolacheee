@@ -14,7 +14,7 @@ Acima da lista:
 - **Ordem dos prompts** abre o menu de ordenação: **Ordem dos prompts**, **Entries**, **Name A→Z**, **Name Z→A**, **Tokens ↓**, **Keys ↓**, **Fired ↓**, **Newest** e **Oldest**. As opções com ↓ ordenam do maior para o menor.
 - **Select** (selecionar) liga a seleção múltipla, para você copiar, mover ou excluir várias entradas.
 - **Nova pasta** cria uma pasta (veja [Pastas de entradas](#entry-folders)).
-- **Nova entrada** adiciona uma entrada em branco e a abre.
+- **Nova entrada** adiciona uma entrada em branco e a abre. Se você abrir outra entrada ou sair do lorebook sem digitar nada nela, a entrada em branco será removida.
 
 O topo da página mostra o número de entradas e o total estimado de tokens do conteúdo de todas as entradas.
 
@@ -44,7 +44,7 @@ Por exemplo, uma entrada chamada `Silverhaven`, com as chaves `Silverhaven` e `t
 
 ### Regras de correspondência
 
-Por padrão, uma chave corresponde quando aparece em qualquer lugar do chat recente, sem diferenciar maiúsculas de minúsculas. Três botões liga/desliga em **Opções de correspondência**, no painel da entrada, mudam isso. Os três vêm desativados por padrão. No celular, ou em um tablet na vertical, toque em **Opções de correspondência**, em **Correspondência**, para vê-los.
+Por padrão, uma chave corresponde quando aparece em qualquer lugar do chat recente, sem diferenciar maiúsculas de minúsculas. Três botões liga/desliga abaixo das palavras-chave, no painel da entrada, mudam isso. Os três vêm desativados por padrão. No celular, ou em um tablet na vertical, eles ficam recolhidos: toque em **Opções de correspondência**, em **Correspondência**, para vê-los.
 
 - **Chaves de regex**: trata cada chave como uma expressão regular, um padrão de busca em texto.
 - **Palavras inteiras**: a chave precisa ser uma palavra completa. `Ash` corresponde a "Ash", mas não a "cash".
@@ -64,7 +64,7 @@ Abra a entrada e escolha **Normal**, **Constante** ou **Seletiva** em **Tipo de 
 
 Cada entrada **Constant** gasta tokens em todas as mensagens, então use poucas.
 
-Em uma entrada **Seletiva**, acrescente **Palavras-chave secundárias** e escolha a **Lógica secundária** em **Opções de correspondência** (no layout clássico, um botão de **Lógica**).
+Em uma entrada **Seletiva**, acrescente **Palavras-chave secundárias** e escolha a **Lógica secundária** abaixo das palavras-chave (no celular, em **Opções de correspondência**; no layout clássico, um botão de **Lógica**).
 
 | Lógica | A entrada é acionada quando |
 | --- | --- |

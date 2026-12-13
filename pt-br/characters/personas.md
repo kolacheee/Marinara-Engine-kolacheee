@@ -5,15 +5,13 @@ A persona é o card de personagem que representa você em um chat: o seu nome, a
 ## Criar uma persona
 
 1. Abra **Biblioteca** e depois **Personas**.
-2. Clique em **Nova persona** no topo. A janela **Criar persona** abre. (O cartão **Nova persona** na grade também oferece um modelo.)
-3. Se quiser, clique na imagem redonda para escolher um avatar, como ao criar um personagem.
-4. Digite um nome em **Nome \***. É o único campo obrigatório.
-5. Clique em **Criar persona**.
+2. Clique em **Nova persona** no topo. Uma persona nova, ainda não salva, abre como uma página. (O cartão **Nova persona** na grade também oferece um modelo.)
+3. Se quiser, clique em **Escolher avatar** para adicionar uma imagem, como ao criar um personagem.
+4. Digite um **Nome**. É o único campo obrigatório.
+5. Escreva a sua **Descrição**: seu nome, aparência e como você age.
+6. Clique em **Salvar** no topo. Nada é salvo antes disso.
 
-A persona é criada com a descrição vazia e abre no Persona Editor (editor de persona).
-
-5. Em **Card**, escreva a sua **Descrição**: seu nome, aparência e como você age.
-6. Clique em **Salvar** no topo.
+A persona é salva e abre no Persona Editor (editor de persona), onde você pode preencher o restante. No layout clássico, **Nova persona** abre a janela **Criar persona**.
 
 Depois, escolha a persona no chat em que quiser usá-la. Veja [Escolhendo a persona de um chat](choosing-your-persona.md).
 
@@ -59,7 +57,7 @@ O Persona Editor abre como uma página em sua própria aba. O caminho no topo mo
 
 Nada é salvo automaticamente. Se você sair do editor com alterações não salvas, Marinara pergunta antes: **Salvar**, **Não salvar** ou **Continuar editando**.
 
-**Nesta persona** lista as partes da persona: **Card** (com **Descrição**), **Lorebook** e **Detalhes**. Clique em uma para ir até ela. As outras partes têm um **+**: **Imagens**, **Cores**, **Perfil de conversa**, **Status de Roleplay** e **Game Mode**. Clique em uma para adicioná-la à página.
+**Nesta persona** lista as partes da persona: **Card** (com **Descrição**), **Lorebook da persona** e **Detalhes**. Clique em uma para ir até ela. As outras partes têm um **+**: **Imagens**, **Cores**, **Perfil de conversa**, **Status de Roleplay** e **Game Mode**. Clique em uma para adicioná-la à página.
 
 Em uma janela muito larga, o editor de persona tem o mesmo **Inspetor** ao lado dos campos que o Character Editor (veja [O Inspetor em uma janela muito larga](creating-and-editing-characters.md#the-inspector-on-a-very-wide-window)). A **Preview** dele mostra **Descrição**, **Personalidade**, **Aparência** e **História do personagem** da persona, com `{{user}}` como o nome da persona, e **Chats com esta persona**.
 
@@ -108,7 +106,7 @@ Estes recursos funcionam como nos personagens, com a persona como assunto:
 
 - O botão de varinha acima de cada campo escreve o campo para você. Veja [Escreva um campo do card com a varinha](creating-and-editing-characters.md#write-a-card-field-with-the-wand).
 - O **Guarda-roupa**, em **Aparência**, contém roupas e transformações que um chat pode escolher em **Configurações do chat → Guarda-roupa**. Veja [Vista um personagem com o guarda-roupa](creating-and-editing-characters.md#dress-a-character-with-the-wardrobe).
-- **Adicionar campo alternativo**, abaixo de cada campo, dá uma versão diferente a chats selecionados. A lista **Ativo em** mostra apenas chats que usam esta persona, e as atribuições pausam quando um chat seleciona outra persona. Você pode dar um nome a cada alternativa e trocar entre elas em **Configurações do chat → Alternativas dos campos do card**. Veja [Usar um campo alternativo em chats selecionados](creating-and-editing-characters.md#use-an-alternative-field-in-selected-chats).
+- **Adicionar campo alternativo**, abaixo de cada campo, dá uma versão diferente a chats selecionados. A lista **Ativo em** mostra apenas chats que usam esta persona, e as atribuições pausam quando um chat seleciona outra persona. Você pode dar um nome a cada alternativa e trocar entre elas em **Configurações do chat → Alternativas dos campos do card**. Veja [Usar um campo alternativo em chats selecionados](creating-and-editing-characters.md#use-an-alternate-field-in-selected-chats).
 - **Histórico de versões** fica em **Detalhes**. Antes da primeira edição, mostra `Previous persona states will appear here after the next edit.` **Redefinir** exclui todos os snapshots e define a versão como 1.0. Veja [Histórico de versões](creating-and-editing-characters.md#version-history).
 
 ### Status de Roleplay e Game Mode
@@ -137,7 +135,7 @@ A exportação em massa baixa um único zip, com um arquivo por persona.
 
 Para duplicar, clique em **Duplicar** em uma linha ou em **Duplicar a persona** no menu **⋯** do editor. A cópia recebe o nome "{nome original} (Cópia)" e mantém todos os campos do card, cores, estatísticas e campos de conversa. Nenhum chat muda de persona.
 
-Para excluir, clique em **Delete** em uma linha ou em **Delete persona** no menu **…** do editor e confirme. Não é possível desfazer. Para excluir várias, clique em **Select**, marque as personas e use **Delete** na barra de seleção. Se uma exclusão falhar, essas personas continuam selecionadas para você tentar de novo.
+Para excluir, clique em **Excluir** em uma linha ou no menu **⋯** do editor e confirme. A persona vai para **Recently deleted**, e a mensagem de confirmação tem **Desfazer**. Você pode restaurá-la em [Excluídos recentemente](../chats/managing-chats.md#recently-deleted) por 30 dias. O botão **Recently deleted** ao lado do título Personas abre essa área mostrando personas. Para excluir várias, clique em **Selecionar**, marque as personas e use **Excluir** na barra de seleção. Se uma exclusão falhar, essas personas continuam selecionadas para você tentar de novo.
 
 ## Mover um card entre Personagens e Personas
 

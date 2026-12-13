@@ -36,7 +36,7 @@ Marinara 运行在你自己的电脑上，角色、聊天和设置都保存在�
 | `custom-stickers` | 自定义贴纸图片 |
 | `notification-sounds` | 你自定义的通知音 |
 | `long-term-memory` | 长期记忆智能体的数据 |
-| `lorebooks/images`、`prompts/images`、`agents/images`、`connections/images` | 附加在世界书、预设、智能体和账号上的图片 |
+| `lorebooks/images`、`prompts/images`、`agents/images`、`connections/images` | 附加在世界书、预设、智能体和连接上的图片 |
 
 数据文件夹里还有 `backups/`（你的[自动备份](backup-and-restore.md#automatic-backups)）和加密密钥文件。**Download backup** 会包含表格中的所有文件夹、`storage` 以及密钥文件。
 

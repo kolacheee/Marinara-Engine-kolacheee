@@ -166,7 +166,7 @@ mari-protected, mari-theme-important, theme, base, components, utilities, mari-a
 | `--mari-home-widget-font`, `--mari-home-widget-title-font`, `--mari-home-widget-title-size`, `--mari-home-widget-title-color`, `--mari-home-widget-eyebrow-size`, `--mari-home-widget-text-size`, `--mari-home-widget-muted` | Homeウィジェットの文字のスタイル。文字に必要な領域が増えると、切り取らずにウィジェットの高さが増します |
 | `--mari-home-widget-eyebrow-color`, `--mari-home-widget-action-size`, `--mari-professor-sprite-scale` | ウィジェットのタイトル上の小ラベル、Professor MariのAskボタンの文字、Mariの画像の大きさ(1 = 標準) |
 | `--mari-home-wash` | Homeが背景画像に重ねる色(標準はカードの色の65%)。`transparent`ならアートを薄めずに表示します |
-| `--mari-home-art` | `none`でHomeのカードの標準画像を隠します。遅延読み込みのため、隠した画像はダウンロードされません。これは個々のカード(What's new、Around the table)の中の小さな画像で、Homeの背景ではありません。Homeの背後のアートはアプリの背景です |
+| `--mari-home-art` | `none`でHomeのカードの標準画像を隠します。遅延読み込みのため、隠した画像はダウンロードされません。これは個々のカード(What's new、Community)の中の小さな画像で、Homeの背景ではありません。Homeの背後のアートはアプリの背景です |
 | `--mari-ambient` (および`-opacity`、`-blend`、`-animation`) | 環境オーバーレイ。「環境オーバーレイ」を参照してください |
 | `--mari-icon-send`, `--mari-icon-stop`, `--mari-icon-attach`, `--mari-icon-emoji` | メッセージ入力欄のアイコンの代わりに使う画像(`background-image`値) |
 | `--mari-cursor`, `--mari-cursor-pointer` | 画像のポインター(完全な`cursor`値)。テーマがオンの間は、カスタムマウスポインターより優先されます |

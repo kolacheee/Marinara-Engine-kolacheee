@@ -6,11 +6,11 @@ Os vídeos de cena funcionam nos chats de Roleplay e de Game Mode. Já os chats 
 
 O Game Mode e **Animate illustration** (animar a ilustração) sempre partem de uma imagem, então gere ou faça upload de uma antes. Em Roleplay, `/video` e o botão **Video** da galeria seguem a configuração **First frame** (primeiro quadro) do Illustrator. Sem um First frame escolhido, eles não precisam de imagem.
 
-Os vídeos de cena usam um tipo de conta à parte, **Video Generation** (geração de vídeo), e não a geração de imagens comum. Os clipes prontos são salvos com o chat e aparecem na galeria, onde você pode fixar, baixar ou assistir a cada um.
+Os vídeos de cena usam um tipo de conexão à parte, **Video Generation** (geração de vídeo), e não a geração de imagens comum. Os clipes prontos são salvos com o chat e aparecem na galeria, onde você pode fixar, baixar ou assistir a cada um.
 
 ## Configure um serviço de vídeo
 
-1. Abra **Biblioteca → Conexões** e clique em **Nova conexão** (no celular, **Novo**). A lista de serviços se abre.
+1. Abra **Biblioteca → Conexões** e clique em **Nova conexão**. A lista de serviços se abre.
 2. Abra a aba **Vídeo** e escolha um serviço. Os serviços estão listados abaixo.
 3. Cole a chave de API de um serviço em nuvem. O ComfyUI local não precisa de chave. O SwarmUI só precisa de um Swarm Auth Token se o seu servidor exigir uma conta.
 4. Clique em **Connect** (conectar) e depois escolha um modelo ou mantenha o padrão. O NanoGPT não tem padrão, então escolha um na lista dele. No ComfyUI, deixe o modelo sem definir, a menos que o fluxo de trabalho use `%model%`. No SwarmUI, o modelo é opcional.
@@ -198,7 +198,7 @@ O Seedance precisa de um link público para a sua imagem. Em um servidor local, 
 
 ### Uma requisição de vídeo falha sempre
 
-Confira se a conta tem uma chave de API válida e acesso a vídeo. Abra a conta em **Connections** e confirme a chave e o modelo. Para os tempos limite do servidor, veja a [Referência de configuração do servidor](../CONFIGURATION.md).
+Confira se a conexão tem uma chave de API válida e acesso a vídeo. Abra a conexão em **Connections** e confirme a chave e o modelo. Para os tempos limite do servidor, veja a [Referência de configuração do servidor](../CONFIGURATION.md).
 
 ## Guias relacionados
 

@@ -212,11 +212,11 @@ Tracker 에이전트는 장면, 캐릭터, 내 스탯을 계속 기록합니다.
 
 ### Persona Stats
 
-포만도, 기력, 청결도처럼 내 캐릭터의 상태 바를 기록하며, 직접 추가한 상태 바도 함께 관리합니다. 생존물이나 생활 시뮬레이션 스타일 플레이에 어울립니다.
+포만도, 기력, 청결도처럼 내 캐릭터의 상태 바를 기록하며, 직접 추가한 상태 바와 상태 설명 한 줄도 함께 관리합니다. 페르소나의 RPG 풀, 의상, 사용자 지정 필드도 추적할 수 있습니다. 생존물이나 생활 시뮬레이션 스타일 플레이에 어울립니다.
 
 - **단계**: Post-Processing.
 - **사용 가능한 곳**: Roleplay.
-- **주요 설정**: **Add as Prompt Section**(기본 켜짐). [캐릭터 색상과 롤플레이 스탯](../characters/colors-and-stats.md)을 참고하세요.
+- **주요 설정**: **Add as Prompt Section**(기본 켜짐). **Wardrobe** 아래의 **Change outfits and forms from the story**(이야기에 따라 의상과 모습 변경)는 기본적으로 꺼져 있습니다. 켜면 이야기에서 페르소나가 옷을 갈아입거나 변신할 때 페르소나의 옷장에서 일치하는 의상이나 모습으로 전환합니다. Character Tracker가 캐릭터에 적용하는 것과 같은 방식입니다([옷장으로 캐릭터 옷 입히기](../characters/creating-and-editing-characters.md) 참고). **Persona fields**에는 **Status**(상태), **Status bars**(상태바), **RPG pools**, **Outfit**(의상), **Custom fields** 스위치가 있습니다. **Status**와 **Status bars**는 기본적으로 켜져 있고 나머지는 꺼져 있습니다. **RPG pools**는 각 채팅에서 페르소나의 Roleplay Stats에 설정된 HP, MP 등의 풀을 추적합니다. 페르소나에 설정된 값에서 시작하며, 속성은 설정된 값 그대로 유지됩니다. **Outfit**은 옷장과 별개로 페르소나가 입은 옷을 짧게 설명하는 한 줄입니다. **Custom fields**는 **Custom field names** 아래에 한 줄에 하나씩 이름을 입력합니다. 페르소나 필드가 없는 채팅은 이 필드들로 시작하며 에이전트가 내용을 채웁니다. 필드를 끄면 모든 채팅에서 에이전트의 프롬프트, 트래커, 프롬프트에 보내는 트래커 상태에서 해당 필드가 제외됩니다. 이전에 저장된 값은 유지되며 필드를 다시 켜면 돌아옵니다. [캐릭터 색상과 롤플레이 스탯](../characters/colors-and-stats.md)을 참고하세요.
 
 ### Custom Tracker
 
@@ -262,7 +262,7 @@ Roleplay 채팅마다 짧고 편집 가능한 기억 보관함을 유지합니�
 
 - **단계**: Post-Processing.
 - **사용 가능한 곳**: Roleplay 전용.
-- **주요 설정**: **Vault scan connection**(기본값: Agent 연결), **Messages per batch**(20), **Maximum memories created per character**(10), **Maximum memories considered per character**(5), **Maximum memories injected**(3). 첫 백필에는 **Scan chat**을 쓰고, 기억을 검색, 추가, 편집, 해결, 복원, 삭제하려면 **Open vault**를 쓰세요.
+- **주요 설정**: **Vault sca connection**(기본값: Agent 연결), **Messages per batch**(20), **Maximum memories created per character**(10), **Maximum memories considered per character**(5), **Maximum memories injected**(3). 첫 백필에는 **Scan chat**을 쓰고, 기억을 검색, 추가, 편집, 해결, 복원, 삭제하려면 **Open vault**를 쓰세요.
 - **프롬프트 배치**: 프리셋 마커가 없으면 선택된 상기 내용은 다음 답변의 `<context><memory_nags>…</memory_nags></context>` 안에 들어갑니다. 직접 배치하려면 Memory Nag Agent 섹션을 추가하세요.
 - **데이터**: 보관함은 채팅 하나에 속하며, 패키지를 끄거나 제거해도 남아 있습니다. 기억 삭제는 영구적이며 항상 먼저 확인을 요청합니다.
 

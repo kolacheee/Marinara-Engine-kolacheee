@@ -1,10 +1,10 @@
 # Zarządzanie listą czatów
 
-Twoje czaty znajdują się na pasku bocznym po prawej stronie, w sekcji **Czaty**. Kliknij **Biblioteka** w prawym górnym rogu, żeby pokazać lub ukryć pasek boczny, a potem wybierz **Czaty** w przełączniku u góry paska (druga opcja to **Biblioteka**). Na telefonie lub tablecie dotknij przycisku ze stosem w prawym górnym rogu; pasek boczny wysunie się nad stroną z tym samym przełącznikiem. Lista czatów służy do zakładania, wyszukiwania, sortowania, porządkowania i usuwania czatów.
+Twoje czaty znajdują się na pasku bocznym po prawej stronie, w sekcji **Czaty**. Kliknij **Biblioteka** w prawym górnym rogu, żeby pokazać pasek boczny, a potem wybierz **Czaty** w przełączniku u góry paska (druga opcja to **Biblioteka**). Gdy pasek boczny jest widoczny, przycisk **Biblioteka** jest podświetlony; kliknij go ponownie, żeby ukryć pasek. Na telefonie lub tablecie dotknij przycisku ze stosem w prawym górnym rogu; pasek boczny wysunie się nad stroną z tym samym przełącznikiem. Lista czatów służy do zakładania, wyszukiwania, sortowania, porządkowania i usuwania czatów.
 
 ## Lista czatów i zakładki trybów
 
-U góry są przyciski **Importuj**, **Nowy folder**, **Zaznacz czaty**, **Ostatnio usunięte** i **Nowy**. Na telefonie wszystkie oprócz **Nowy** znajdują się w menu **⋯** obok niego. Pod nimi są trzy zakładki trybów, każda z liczbą swoich czatów. Każda zakładka pokazuje tylko czaty z danego trybu. Gdy żaden czat nie jest otwarty, lista zaczyna od trybu ostatniego czatu; otwarty czat pokazuje zakładkę swojego trybu. W bardzo wąskim pasku bocznym zakładki najpierw ukrywają ikony i liczby, a dopiero potem skracają **Conversation** do **Convo**.
+U góry są przyciski **Importuj**, **Nowy folder**, **Zaznacz czaty**, **Archived chats** (zarchiwizowane czaty), **Ostatnio usunięte** i **Nowy**. Na telefonie wszystkie oprócz **Nowy** znajdują się w menu **⋯** obok niego. Pod nimi są trzy zakładki trybów, każda z liczbą swoich czatów. Każda zakładka pokazuje tylko czaty z danego trybu. Gdy żaden czat nie jest otwarty, lista zaczyna od trybu ostatniego czatu; otwarty czat pokazuje zakładkę swojego trybu. W bardzo wąskim pasku bocznym zakładki najpierw ukrywają ikony i liczby, a dopiero potem skracają **Conversation** do **Convo**.
 
 | Zakładka | Tryb |
 | --- | --- |
@@ -12,20 +12,32 @@ U góry są przyciski **Importuj**, **Nowy folder**, **Zaznacz czaty**, **Ostatn
 | **Roleplay** | Roleplay: scena z postaciami i śledzeniem stanu świata. |
 | **Game** | Game: gra RPG dla jednego gracza prowadzona przez AI. |
 
-Każdy wiersz pokazuje nazwę czatu i awatary jego postaci. W czatach w trybie Conversation kolorowa kropka na awatarze pokazuje status postaci. Czerwona plakietka to liczba nieprzeczytanych wiadomości. Wiersz z małą ikoną gałęzi i liczbą to czat z kilkoma gałęziami, zebranymi w jednym wierszu. Zobacz [Gałęzie czatu](branches.md). Na końcu wiersza widać, kiedy czat był ostatnio używany i ile ma wiadomości. Obie informacje można osobno wyłączyć w **Ustawienia → Wygląd → Układ**. Ostatni w wierszu jest przycisk **Więcej działań** (⋯). Otwiera to samo menu co kliknięcie wiersza prawym przyciskiem myszy: **Przypnij**, **Zmień nazwę**, **Tagi**, **Przenieś do folderu** i **Usuń**. Opcja **Przenieś do folderu** pojawia się dopiero wtedy, gdy zakładka ma co najmniej jeden folder. Na ekranie dotykowym otwiera to menu jako panel, taki sam jak po naciśnięciu i przytrzymaniu wiersza. Wiersze gałęzi i folderów też mają menu ⋯. W wąskim pasku bocznym ⋯ pojawia się po najechaniu kursorem na wiersz. Na komputerze najechanie kursorem na wiersz pokazuje też podgląd czatu.
+Każdy wiersz pokazuje nazwę czatu i awatary jego postaci. W czatach w trybie Conversation kolorowa kropka na awatarze pokazuje status postaci. Czerwona plakietka to liczba nieprzeczytanych wiadomości. Wiersz z małą ikoną gałęzi i liczbą to czat z kilkoma gałęziami, zebranymi w jednym wierszu. Zobacz [Gałęzie czatu](branches.md). Na końcu wiersza widać, kiedy czat był ostatnio używany i ile ma wiadomości. Obie informacje można osobno wyłączyć w **Ustawienia → Wygląd → Układ**. Ostatni w wierszu jest przycisk **Więcej działań** (⋯). Otwiera to samo menu co kliknięcie wiersza prawym przyciskiem myszy: **Zmień nazwę**, **Tagi**, **Przenieś do folderu**, **Przypnij**, **Eksportuj**, **Archive** (archiwizuj) i **Usuń**, w tej samej kolejności co w menu wiersza Biblioteki. Opcja **Przenieś do folderu** pojawia się dopiero wtedy, gdy zakładka ma co najmniej jeden folder. Na ekranie dotykowym otwiera to menu jako panel, taki sam jak po naciśnięciu i przytrzymaniu wiersza. Wiersze gałęzi i folderów też mają menu ⋯. W wąskim pasku bocznym ⋯ pojawia się po najechaniu kursorem na wiersz. Na komputerze najechanie kursorem na wiersz pokazuje też podgląd czatu.
 
 Przypięte czaty są na początku listy. Żeby przypiąć czat, kliknij jego ⋯ albo kliknij go prawym przyciskiem myszy (albo przesuń w lewo na ekranie dotykowym) i wybierz **Przypnij**.
 
+## Archiwizowanie czatu
+
+Zarchiwizuj czat, żeby odłożyć go bez usuwania. Zachowa wszystkie wiadomości i ustawienia.
+
+1. Kliknij ⋯ w wierszu czatu albo kliknij wiersz prawym przyciskiem myszy i wybierz **Archive**. Na ekranie dotykowym możesz też nacisnąć i przytrzymać wiersz, a potem dotknąć **Archive**.
+
+Czat znika z listy Czaty i widgetu **Ostatnie czaty** na ekranie głównym razem ze wszystkimi gałęziami. Na kilka sekund pojawia się komunikat **Archived "…"** z przyciskiem **Cofnij**. Zarchiwizowany czat nie wysyła sam wiadomości. Wyszukiwanie (<kbd>Ctrl</kbd>+<kbd>K</kbd>) nadal go znajduje, poniżej niezarchiwizowanych czatów, i oznacza jako **Archived** (zarchiwizowany).
+
+Żeby zobaczyć zarchiwizowane czaty, kliknij **Archived chats** (pudełko) u góry listy Czaty. Na telefonie ta opcja znajduje się w menu **⋯** obok **Nowy**. Lista pokazuje wtedy tylko zarchiwizowane czaty z napisem **Showing archived chats** (wyświetlanie zarchiwizowanych czatów) nad nimi. Kliknij **Back to all chats** (powrót do wszystkich czatów), żeby wyjść. Jeśli wszystkie czaty w zakładce są zarchiwizowane, pusta zakładka też oferuje **Show archived chats** (pokaż zarchiwizowane czaty).
+
+Żeby przywrócić czat, otwórz **Archived chats**, kliknij ⋯ w jego wierszu i wybierz **Unarchive** (cofnij archiwizację).
+
 ## Zakładanie czatu
 
-Zanim zaczniesz: dodaj co najmniej jedno konto w **Connections** (Połączenia). Zobacz [Łączenie z dostawcą AI](../connections/connecting-to-a-provider.md).
+Zanim zaczniesz: dodaj co najmniej jedno połączenie w **Connections** (Połączenia). Zobacz [Łączenie z dostawcą AI](../connections/connecting-to-a-provider.md).
 
 1. Kliknij zakładkę wybranego trybu.
 2. Kliknij **Nowy** u góry listy. Podpowiedź to **Nowa rozmowa**, **Nowe odgrywanie roli** albo **Nowa gra**, zgodnie z zakładką. Możesz też rozpocząć czat, wybierając **Conversation**, **Roleplay** albo **Game** na ekranie głównym.
 
 Marinara tworzy czat i otwiera jego stronę konfiguracji w nowej karcie: jedną stronę z głównymi wyborami i przyciskiem **Więcej opcji** dla pozostałych. Zobacz [Tryb Conversation: pierwsze kroki](../conversation/getting-started.md), [Tryb Roleplay: pierwsze kroki](../roleplay/getting-started.md) i [Tryb Game Mode: pierwsze kroki](../game/getting-started.md). Dopóki nie ukończysz konfiguracji, czat nie pojawia się na liście. Jeśli opuścisz konfigurację i wybierzesz zachowanie czatu, pojawi się on jako **Konfiguracja nieukończona**, żeby można było do niego wrócić. Czat startuje z nazwą **Nowa rozmowa**, **Nowe odgrywanie roli** albo **Nowa gra**. Po wybraniu postaci przyjmuje ich imiona, na przykład **Luna** lub **Luna, Sam**, niezależnie od tego, czy zaczynasz z ekranu głównego, listy czatów czy strony postaci. Jeśli inny czat ma już tę nazwę, nowy dostaje numer: **Luna (2)**, **Luna (3)**. Tryb nie jest częścią nazwy, bo każda lista pokazuje go obok nazwy. Jeśli dla trybu Conversation lub Roleplay zapisano domyślną konfigurację czatu oznaczoną gwiazdką, Marinara stosuje ją do nowego czatu. Zobacz [Konfiguracje czatu](settings-profiles.md).
 
-Jeśli to nie zadziałało: gdy nie ma zapisanego konta, zamiast czatu otwiera się okno **Nowe połączenie**. Wybierz usługę, kliknij **Connect** (połącz), a potem wybierz model. Pełny opis krok po kroku znajdziesz w przewodniku [Łączenie z dostawcą AI](../connections/connecting-to-a-provider.md).
+Jeśli to nie zadziałało: gdy nie ma zapisanego połączenia, zamiast czatu otwiera się okno **Nowe połączenie**. Wybierz usługę, kliknij **Connect** (połącz), a potem wybierz model. Pełny opis krok po kroku znajdziesz w przewodniku [Łączenie z dostawcą AI](../connections/connecting-to-a-provider.md).
 
 ## Importowanie czatu
 
@@ -67,10 +79,13 @@ O tych oknach decyduje ustawienie całej aplikacji **Confirm before deleting** (
 
 ### Ostatnio usunięte
 
-Usunięte czaty czekają w sekcji **Ostatnio usunięte** przez 30 dni, a potem są trwale usuwane. Żeby ją otworzyć, kliknij **Ostatnio usunięte** (pudełko ze strzałką) u góry listy czatów. Na telefonie ta opcja znajduje się w menu **⋯** obok **Nowy**. Możesz ją też otworzyć przez **Ustawienia → Dane → Kopie zapasowe i przywracanie → Usunięte czaty → Otwórz Ostatnio usunięte**.
+Usunięte czaty, postacie, persony, lorebooki i presety czekają w sekcji **Ostatnio usunięte** przez 30 dni, a potem są trwale usuwane. Żeby ją otworzyć, kliknij **Ostatnio usunięte** (kosz) u góry listy czatów. Na telefonie ta opcja znajduje się w menu **⋯** obok **Nowy**. Znajdziesz ją też przez wyszukiwanie (<kbd>Ctrl</kbd>+<kbd>K</kbd>). Możesz ją też otworzyć przez **Ustawienia → Dane → Kopie zapasowe i przywracanie → Ostatnio usunięte → Otwórz Ostatnio usunięte**.
 
-- **Przywróć** w wierszu przywraca dany czat na listę. **Usuń teraz** trwale usuwa ten jeden czat.
-- **Opróżnij kosz** trwale usuwa wszystkie znajdujące się w nim czaty. Nie da się tego cofnąć.
+Menu **Pokaż** wybiera zawartość listy: **Wszystko**, **Czaty**, **Postacie**, **Persony**, **Lorebooki** albo **Presety**. Kolumna **Typ** wskazuje rodzaj każdego wiersza.
+
+- **Przywróć** w wierszu przywraca dany element na poprzednie miejsce. Przywrócona postać, persona, lorebook lub preset zachowuje wszystkie powiązania: czaty, które z niego korzystały, powiązania z lorebookami, awatar, sprite'y i galerię.
+- **Usuń teraz** trwale usuwa ten jeden element wraz z obrazami.
+- **Opróżnij kosz** trwale usuwa wszystko, co pokazuje lista. Nie da się tego cofnąć.
 
 ## Foldery czatów
 
@@ -103,7 +118,7 @@ Kliknij **Tagi** (przycisk z tagiem obok pola wyszukiwania). Wybierz co najmniej
 
 ### Wyszukiwanie wiadomości we wszystkich czatach
 
-Naciśnij <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>F</kbd> (<kbd>⌘</kbd>+<kbd>Shift</kbd>+<kbd>F</kbd> na komputerze Mac) albo znajdź tę funkcję przyciskiem wyszukiwania na górnym pasku. Wyszukiwanie obejmuje każdy czat i może filtrować po trybie, postaci, nadawcy i dacie.
+Naciśnij <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>F</kbd> (<kbd>⌘</kbd>+<kbd>Shift</kbd>+<kbd>F</kbd> na komputerze Mac) albo znajdź tę funkcję przyciskiem **+** (wyszukiwanie) na górnym pasku. Wyszukiwanie obejmuje każdy czat i może filtrować po trybie, postaci, nadawcy i dacie.
 
 ### Sortowanie
 
@@ -143,4 +158,4 @@ Lista początkowo pokazuje 40 czatów i dodaje kolejne 40, gdy przewiniesz ją p
 
 ## Ostatnie czaty na ekranie startowym
 
-Ekran startowy ma widget **Recent chats** (ostatnie czaty) z twoimi najnowszymi czatami. Każdy czat pokazuje swoją nazwę, plakietkę trybu, czas ostatniej gry i początek ostatniej wiadomości. Kliknij czat, żeby go otworzyć. Gdy nie ma czatów, widget pokazuje napis **Your chats will show here**. Zobacz [Widgety ekranu głównego](../home/welcome.md#home-widgets).
+Ekran startowy ma widget **Recent chats** (ostatnie czaty) z twoimi najnowszymi czatami. Każdy czat pokazuje swoją nazwę, plakietkę trybu, czas ostatniej gry i początek ostatniej wiadomości. Czaty mają tę samą kolejność co przy sortowaniu **Ostatnie** na pasku bocznym: najnowsza wiadomość jest pierwsza. Ponownie wygenerowana lub kontynuowana odpowiedź liczy się jako nowa. Kliknij czat, żeby go otworzyć. Gdy nie ma czatów, widget pokazuje napis **Your chats will show here**. Zobacz [Widgety ekranu głównego](../home/welcome.md#home-widgets).

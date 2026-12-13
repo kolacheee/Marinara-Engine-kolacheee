@@ -7,7 +7,7 @@
 1. 채팅 아래쪽 메시지 입력란에 명령어를 입력하세요.
 2. **Send**(전송)를 클릭하세요. 사용 중인 채팅 모드에 **Send on Enter**(엔터 키로 전송)가 켜져 있으면 <kbd>Enter</kbd>를 눌러도 됩니다. [메시지 보내기와 스트리밍](sending-and-streaming.md#send-on-enter)을 참고하세요.
 
-`/`를 입력하는 순간 입력란 위에 일치하는 명령어 목록이 나타납니다. 각 줄에는 명령어 형식과 짧은 설명이 표시됩니다. 줄을 클릭해 입력란에 채우고, 필요한 텍스트를 덧붙인 다음 보내세요. 입력란의 안내 문구도 명령어를 알려 줍니다. Roleplay(롤플레이)에서는 **Write your response, / for commands**(응답을 입력, / 입력 시 명령어), Conversation(대화)에서는 "Message @Alice, / for commands"입니다. 휴대폰에서는 입력란이 좁아 안내 문구가 **Message…**(메시지…) 또는 **Write…**(작성…)로만 표시됩니다. 그래도 `/`를 입력하면 메뉴가 열립니다.
+`/`를 입력하는 순간 입력란 위에 일치하는 명령어 목록이 나타납니다. 각 줄에는 명령어 형식과 짧은 설명이 표시됩니다. 줄을 클릭해 입력란에 채우고, 필요한 텍스트를 덧붙인 다음 보내세요. 명령어 이름 뒤에 공백을 입력해도 줄이 남아 있어 형식을 계속 볼 수 있습니다. 이때 처음 누르는 <kbd>Enter</kbd>는 메뉴만 닫습니다. 입력란의 안내 문구도 명령어를 알려 줍니다. Roleplay(롤플레이)에서는 **Write your response, / for commands**(응답을 입력, / 입력 시 명령어), Conversation(대화)에서는 "Message @Alice, / for commands"입니다. 휴대폰에서는 입력란이 좁아 안내 문구가 **Message…**(메시지…) 또는 **Write…**(작성…)로만 표시됩니다. 그래도 `/`를 입력하면 메뉴가 열립니다. 입력란 옆의 더하기 메뉴에는 자주 쓰는 명령어가 나열되며, 대부분은 명령어를 대신 채워 주는 양식을 엽니다. [더하기 메뉴](sending-and-streaming.md#the-plus-menu)를 참고하세요. 두 모드 모두 `/hide`, `/unhide`, `/goto`, `/scene`, `/prompt`가 있고, Roleplay에는 `/as`, `/html`, `/impersonate` 명령어도 있습니다.
 
 표에는 명령어마다 형식이 해당 줄에 적혀 있습니다. `[name]`이나 `[range]`처럼 대괄호로 묶인 이름은 실제 값으로 바꾸고, 대괄호는 입력하지 마세요. `(optional)`로 표시된 입력은 생략할 수 있습니다. `|`는 선택지를 구분합니다. 명령어 상당수에는 `/continue`의 `/cont`처럼 더 짧은 별칭이 있습니다. 앱의 모든 명령어를 보려면 다음을 입력하세요.
 
@@ -15,9 +15,9 @@
 /help
 ```
 
-일부 명령어는 브라우저에서 실행되며 비용이 들지 않습니다. 다른 명령어는 모델에게 글을 쓰게 하므로 내 계정을 사용하며, 토큰(서비스가 세고 요금을 매기는 단위)을 쓸 수 있습니다.
+일부 명령어는 브라우저에서 실행되며 비용이 들지 않습니다. 다른 명령어는 모델에게 글을 쓰게 하므로 내 연결을 사용하며, 토큰(서비스가 세고 요금을 매기는 단위)을 쓸 수 있습니다.
 
-슬래시 명령어는 Conversation과 Roleplay 메시지 입력란에서 동작합니다. Game에서는 범위나 프롬프트 없이 입력한 `/illustrate`(또는 `/ill`)만 동작하며, 이것도 Game 일러스트가 이미지 계정으로 설정되어 있을 때만 동작합니다. 그 밖에 슬래시로 시작하는 입력은 모두 일반 텍스트로 전송됩니다. Roleplay와 Conversation에서 `/illustrate`, `/selfie`, `/video` 명령어는 Illustrator 에이전트가 필요하며, 이 에이전트를 설치했을 때만 나타납니다.
+슬래시 명령어는 Conversation과 Roleplay 메시지 입력란에서 동작합니다. Game에서는 범위나 프롬프트 없이 입력한 `/illustrate`(또는 `/ill`)만 동작하며, 이것도 Game 일러스트가 이미지 연결로 설정되어 있을 때만 동작합니다. 그 밖에 슬래시로 시작하는 입력은 모두 일반 텍스트로 전송됩니다. Roleplay와 Conversation에서 `/illustrate`, `/selfie`, `/video` 명령어는 Illustrator 에이전트가 필요하며, 이 에이전트를 설치했을 때만 나타납니다.
 
 여러 명령어가 메시지 번호를 사용합니다. Marinara는 채팅의 첫 메시지를 1번으로 셉니다. `/goto`, `/hide`, `/unhide`가 이 번호를 사용합니다. **Show message numbers**(메시지 번호 표시)로 번호를 표시할 수 있습니다. [메시지 조작](messages.md#message-display-toggles)을 참고하세요.
 
@@ -36,7 +36,9 @@
 | `/hide` | 이후 턴에서 모델이 메시지를 보지 못하게 숨깁니다. 형식은 `/hide [range] [name (optional)]`입니다. |
 | `/unhide` | 전체 숨김 처리한 메시지를 되돌립니다. 형식은 `/unhide [range]`입니다. |
 | `/sys` | 시스템 메시지를 추가합니다. 채팅에 표시되어 모델을 이끌지만, 어떤 캐릭터도 이 메시지를 말하지 않습니다. 별칭은 `/system`입니다. 형식은 `/sys [message]`입니다. |
+| `/prompt` | 메시지를 보내지 않고 이 채팅의 프롬프트 미리보기를 엽니다. `{{prompt}}`를 입력해도 같습니다. [Peek Prompt](peek-prompt.md)를 참고하세요. |
 | `/macros` | `{{user}}`, `{{char}}` 같은 프롬프트 매크로를 보여 줍니다. 별칭은 `/macro`입니다. |
+| `/photo` | **Generate a picture**를 열어 그림을 만들고 다음 메시지에 첨부합니다. 명령어 뒤에 입력한 내용이 그림의 설명이 됩니다. Illustrator 에이전트가 필요합니다. [그림 생성하기](sending-and-streaming.md#generate-a-picture)를 참고하세요. 형식은 `/photo [what it shows (optional)]`입니다. |
 | `/remind` | 타이머를 설정한 다음 채팅에 알림을 게시합니다. 별칭은 `/reminder`, `/timer`입니다. 형식은 `/remind [time] [message]`입니다. |
 
 예시:
@@ -65,12 +67,12 @@ Roleplay에서는 범위 뒤에 캐릭터 이름을 붙이면 그 캐릭터에�
 | 명령어 | 동작 |
 |---|---|
 | `/guided` | 다음 답변을 이끕니다. 별칭은 `/narrator`, `/narrate`, `/nar`입니다. 형식은 `/guided [direction]`입니다. |
-| `/as` | 캐릭터로 메시지를 게시하거나, 그 캐릭터에게 답변을 요청합니다. 별칭은 `/respond`입니다. 형식은 `/as [name] [message (optional)]`입니다. |
+| `/as` | 캐릭터로 메시지를 게시하거나, 그 캐릭터에게 답변을 요청합니다. 입력란에 첨부한 파일은 캐릭터의 메시지와 함께 전송됩니다. 별칭은 `/respond`입니다. 형식은 `/as [name] [message (optional)]`입니다. |
 | `/emote` | 스프라이트 표정을 나열하거나 바꿉니다. 별칭은 `/emotion`, `/sprite`입니다. 형식은 `/emote [expression]`입니다. |
 | `/roll` | 주사위를 굴리고 결과를 게시합니다. 별칭은 `/r`, `/dice`입니다. 형식은 `/roll [dice (optional)]`입니다. |
 | `/random` | 모델에게 뜻밖의 사건을 넣도록 요청합니다. 별칭은 `/rand`, `/event`입니다. |
 | `/scene` | 대화에서 갈라져 나오는 Roleplay 장면을 시작합니다. 별칭은 `/rp`입니다. 형식은 `/scene [description (optional)]`입니다. |
-| `/illustrate` | Roleplay 전용입니다. 갤러리 이미지를 생성합니다. Illustrator 에이전트가 필요합니다. 별칭은 `/ill`입니다. 형식은 `/illustrate [range=N-M] [template=name] [prompt]`입니다. |
+| `/illustrate` | Roleplay 전용입니다. 갤러리 이미지를 생성합니다. Illustrator 에이전트가 필요합니다. 별칭은 `/ill`입니다. 형식은 `/illustrate [range=N-M] [characters="Name, Name"] [template=name] [prompt]`입니다. |
 | `/html` | Roleplay 전용입니다. 최근 답변 끝에 `a spellbook page` 같은 이야기 속 아티팩트를 하나 만듭니다. 형식은 `/html [what you want]`입니다. |
 | `/video` | Roleplay 전용입니다. 최근 답변이나 직접 설명한 내용으로 짧은 클립을 만들어 그 답변 아래에 둡니다. Illustrator의 **First frame**(첫 프레임) 설정을 따릅니다. Illustrator가 필요합니다. 형식은 `/video [description]`입니다. |
 | `/impersonate` | 페르소나로 답변을 작성합니다. 게시하거나, 채팅 설정의 **결과를 보낼 곳**가 **메시지 초안**이면 입력창에 초안을 작성합니다. `/imp`도 가능합니다. 형식: `/impersonate [direction (optional)]`. |
@@ -92,7 +94,7 @@ Roleplay에서는 범위 뒤에 캐릭터 이름을 붙이면 그 캐릭터에�
 
 ### 캐릭터로 게시하기
 
-메시지를 생략하면 모델이 그 캐릭터의 다음 응답을 씁니다.
+메시지를 생략하면 모델이 그 캐릭터의 다음 응답을 씁니다. 입력란에 첨부한 파일은 캐릭터가 보낸 것처럼 그 캐릭터의 메시지에 함께 게시됩니다. 파일만 있고 메시지가 없으면 파일만 게시됩니다. 답장할 메시지를 골랐다면 캐릭터의 메시지가 그 메시지에 답장합니다.
 
 ```text
 /as Dottore "The experiment begins."
@@ -127,6 +129,13 @@ Roleplay에서는 범위 뒤에 캐릭터 이름을 붙이면 그 캐릭터에�
 
 `template=`를 쓰면 입력한 텍스트는 프롬프트 작성기에 무엇을 그릴지 알려 줍니다. 최대 2,000자까지 입력할 수 있으며, 스타일은 여전히 모드가 정합니다. **Attach card appearance**(카드 외형 첨부)와 **Send avatar references**(아바타 참조 전송)는 Gallery의 **Illustrate** 버튼과 같은 방식으로 작동합니다. `range=`와 `template=`는 텍스트 앞에 두세요. 둘의 순서는 상관없습니다. 어느 스타일과도 일치하지 않는 이름을 입력하면 쓸 수 있는 스타일 목록이 표시됩니다. 이름이 같은 스타일이 두 개라면 메시지의 괄호 안에 표시된 ID를 입력하세요.
 
+`characters=`는 그림에 나올 인물을 쉼표로 구분해 지정합니다. 채팅에서 쓰는 이름이나 이름의 첫 부분을 쓰고, 페르소나는 `me`로 지정하세요(캐릭터 이름이 페르소나와 같으면 `me`는 거부됩니다. 캐릭터 이름을 쓰거나 생략하세요). 그러면 프롬프트 작성기는 지정한 인물의 외형, 참조 이미지와 NovelAI의 경우 캐릭터별 설명만 받습니다. `characters=`가 없으면 장면에 따라 정합니다. 텍스트와 `characters=`를 함께 쓰면 텍스트를 그대로 사용하지 않고 최대 2,000자의 지침으로 프롬프트 작성기에 전달합니다. 이름은 최대 12개입니다.
+
+```text
+/illustrate characters="Raven, Beast Boy"
+/illustrate range=12-18 characters="Raven, me" The two of them on the rooftop
+```
+
 `/html a terminal readout`은 에이전트가 필요 없으며, **HTML Artifacts**(HTML 아티팩트)가 켜져 있든 꺼져 있든 동작합니다. **Roleplay Commands**(Roleplay 명령) 아래에서 **HTML Artifacts**를 켜 두면 내레이터도 `[html: prompt="..."]`로 같은 것을 요청할 수 있습니다. [요청형 아티팩트](../roleplay/getting-started.md#artifacts-on-demand)를 참고하세요.
 
 ### 내 답변 쓰기
@@ -140,7 +149,7 @@ Roleplay에서는 범위 뒤에 캐릭터 이름을 붙이면 그 캐릭터에�
 | 명령어 | 동작 |
 |---|---|
 | `/games` | 설치된 게임 선택기를 엽니다. `/game`과 `/play`도 같은 동작을 합니다. |
-| `/selfie` | Illustrator 에이전트로 셀카를 생성합니다. 이름을 붙이면 캐릭터를 고를 수 있습니다. 형식은 `/selfie [name (optional)]`입니다. |
+| `/selfie` | Illustrator 에이전트로 캐릭터의 셀카를 보내거나 `me`로 내 셀카를 보내며, 담을 내용도 지정합니다. [직접 셀카 요청하기](../conversation/selfies.md#ask-for-a-selfie-by-hand)를 참고하세요. 단체 셀카는 `with="Name, Name"`을 추가하세요. 형식은 `/selfie [name or me] [with="Name, Name"] [what it should show]`입니다. |
 | `/video` | 채팅의 **Video messages**(동영상 메시지) 설정에 따라 캐릭터가 짧은 동영상 메시지를 보내게 합니다. [동영상 메시지](../conversation/selfies.md#video-messages)를 참고하세요. 형식은 `/video [name (optional)]`입니다. |
 | `/uno` | 채팅에 있는 캐릭터들과 UNO를 시작합니다. |
 | `/chess` | 캐릭터 한 명과 일대일 체스 게임을 시작합니다. |

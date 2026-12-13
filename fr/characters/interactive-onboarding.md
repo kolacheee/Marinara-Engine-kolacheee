@@ -13,7 +13,7 @@ Une fiche peut aussi poser des questions sur le personnage, dont les réponses s
 ## Le configurer en tant qu'auteur
 
 1. Ouvre le personnage dans le Character Editor. Voir [Créer et modifier des personnages](creating-and-editing-characters.md).
-2. Ouvre l'onglet **Préparation du joueur**, à côté de **Fiche**.
+2. Sous **Sur cette fiche**, clique sur **+ Préparation du joueur** (dans la disposition classique, ouvre l'onglet **Préparation du joueur** à côté de **Fiche**).
 3. Active **Poser ces questions aux joueurs**. Un court guide **Fonctionnement de la configuration du joueur** apparaît sous l'interrupteur.
 
 Désactiver l'interrupteur masque les champs de la préparation du joueur, mais conserve ce que tu as écrit.

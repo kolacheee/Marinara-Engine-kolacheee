@@ -9,7 +9,7 @@ Un conjunto de reglas es un archivo JSON. Son datos, no código, así que nada d
 1. Copia el archivo de ejemplo que coincida con la forma de tirar de tu sistema:
    - [`ember-roads.json`](https://github.com/Pasta-Devs/Marinara-Engine/blob/staging/docs/examples/rulesets/ember-roads.json) es un sistema pequeño de 2d6 con tres atributos. Demuestra que nada en el formato presupone un d20 ni seis atributos.
    - [`gravewatch.json`](https://github.com/Pasta-Devs/Marinara-Engine/blob/staging/docs/examples/rulesets/gravewatch.json) es una reserva pequeña de dados de diez caras con tres puntuaciones y seis oficios.
-   - El [paquete oficial de 5e (SRD 5.1)](https://github.com/Pasta-Devs/Marinara-Agents/tree/staging/packages/ruleset-5e-2014), un ejemplo de tamaño completo. Su archivo `ruleset.json` y su carpeta `catalogs/` son lo que instala Agent Organizer.
+   - El [paquete oficial de 5e (SRD 5.1)](https://github.com/Pasta-Devs/Marinara-Agents/tree/staging/packages/ruleset-5e-2014), un ejemplo de tamaño completo. Su archivo `ruleset.json` y su carpeta `catalogs/` son lo que instala la página Agentes.
 2. Cambia `id` por el tuyo. Un ID se compone de minúsculas, dígitos y guiones simples, como `ember-roads`.
 3. Abre tu copia en un editor de texto como Notepad o VS Code, y guárdala con la terminación `.json`. Cambia primero `name`, después los nombres de los atributos en `sheet` y luego `rests` y el texto de `gm`. [Partes del archivo](#parts-of-the-file) enumera cada clave, y [Páginas de referencia](#reference-pages) enlaza las páginas que las explican.
 4. Impórtalo (consulta [Probar tu conjunto de reglas](#try-your-ruleset)). La importación comprueba todo el archivo e indica los errores, línea por línea, antes de guardar nada.

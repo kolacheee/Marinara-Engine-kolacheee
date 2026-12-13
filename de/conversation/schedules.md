@@ -58,7 +58,7 @@ Die automatische wöchentliche Erneuerung ist aus, solange du nicht **Renew week
 
 Marinara versucht bei jedem Laden der App einmal pro Chat eine Erneuerung. Schlägt sie fehl, versucht es Marinara erst nach einem Neuladen der Seite wieder. Klicke auf **Generate**, um es erneut zu versuchen.
 
-**Vorgaben für die Zeitplan-Generierung** im selben Bereich **Zeitpläne** der **Chat-Einstellungen** enthält frei formulierte Anweisungen dafür, wie Zeitpläne geschrieben werden. Sie gelten für jeden Conversation-Chat, wenn das nächste Mal Zeitpläne generiert werden. Beispiel:
+**Vorgaben für die Zeitplan-Generierung** unter der Zeitzone in **Chat-Einstellungen → Autonome Nachrichten** enthält frei formulierte Anweisungen dafür, wie Zeitpläne geschrieben werden. Sie gelten für jeden Conversation-Chat, wenn das nächste Mal Zeitpläne generiert werden. Beispiel:
 
 ```text
 Make everyone go to sleep before midnight. I work 9-5 on weekdays.
@@ -83,6 +83,49 @@ Oben zeigt **Routine profile** eine Zusammenfassung der Woche in einfacher Sprac
 - **Daily safety limit**: die meisten Check-ins pro Tag für diesen Charakter. Lass es auf **Default**, oder gib eine ganze Zahl ab 1 ein. Hat auch der Chat ein Zahlenlimit, gilt die niedrigere Zahl. Sonst ersetzt dieses Limit die Zahl der Gesprächigkeit.
 - **Delay while you're away**: zusätzliche Minuten, bevor der Charakter antwortet, während sein Status **Away** ist. Lass es leer für zufällige 1 bis 3 Minuten. Du kannst 0 bis 120 nutzen.
 - **Delay while you're busy**: dasselbe, während sein Status **Busy** ist. Lass es leer für zufällige 2 bis 5 Minuten. Du kannst 0 bis 120 nutzen.
+
+### Gemeinsame Zeit: Zeitpläne von Charakteren verknüpfen
+
+Verknüpfe Charaktere, die ihren Alltag teilen, etwa Mitbewohner, ein Team oder ein Paar. **Zeitplan-KI** plant die Woche dieses Charakters dann um ihre Zeitpläne herum. Eine Verknüpfung ändert nie den Zeitplan des anderen Charakters.
+
+1. Öffne **Shared time** im Zeitplan-Editor.
+2. Klick auf **Link characters** und wähle einen oder mehrere Charaktere. Jeder bekommt eine Zeile. Die Charaktere des geöffneten Chats stehen unter **In this chat** zuerst.
+3. Wähle für jede Zeile einen **Link type** (siehe Tabelle).
+4. Optional: Beschreibe unter **What they share**, was sie gemeinsam haben, etwa `roommates; breakfast together at 7`.
+5. Klick auf **Zeitplan speichern**. Die Verknüpfungen werden mit dem Zeitplan gespeichert.
+
+| Verknüpfungstyp | Ergebnis |
+| --- | --- |
+| **Together** | Beide Charaktere richten ihre Planung aneinander aus. |
+| **Follows** | Dieser Charakter richtet sich nach dem Zeitplan des anderen. |
+| **Leads** | Der andere Charakter richtet sich nach dem Zeitplan dieses Charakters. |
+
+Jedes Charakterpaar hat eine Verknüpfung. Beide Charakter-Editoren zeigen sie aus ihrer jeweiligen Sicht (**Follows** auf der einen Seite ist **Leads** auf der anderen). Du kannst sie von beiden Seiten ändern oder entfernen. Bilden **Follows**-Verknüpfungen einen Kreis aus mindestens drei Charakteren (A folgt B, B folgt C und C folgt A), richtet jedes direkt verknüpfte Paar seine Planung aneinander aus, wie bei **Together**.
+
+Wenn du über **Generieren** in den **Chat-Einstellungen** oder im **Zeitplan-Manager für Charaktere** Zeitpläne für mehrere Charaktere zugleich generierst, werden verknüpfte Charaktere als Gruppe geplant:
+
+1. **Zeitplan-KI** legt zunächst fest, was jede verknüpfte Gruppe gemeinsam macht, etwa Mannschaftstraining oder Abendessen, mit einer Uhrzeit für alle Beteiligten. Der **Zeitplan-Manager für Charaktere** zeigt währenddessen in den Zeilen **Planning shared time**.
+2. Danach wird die Woche jedes Charakters um diese Pläne herum entworfen. Charaktere, nach denen sich andere richten, kommen zuerst; die folgenden Charaktere planen um die neuen Zeitpläne herum.
+
+Die Pläne, an denen ein Zeitplan beteiligt ist, stehen in seinem Editor unter **Shared time** nach **Planned with the group**. Sie lassen sich nur lesen; generiere die Gruppe erneut, um sie zu ändern.
+
+Die Karte **Wochenplan** im **Charakter-Editor** (Abschnitt **Conversation**) nennt die verknüpften Charaktere unter der Zusammenfassung nach **Shared time with**. Die Zeilen unter **Zeitpläne bearbeiten** in den **Chat-Einstellungen** und im **Zeitplan-Manager für Charaktere** nennen sie ebenfalls.
+
+#### Veraltete Zeitpläne
+
+Ein Zeitplan merkt sich die verknüpften Zeitpläne, an denen er ausgerichtet wurde. Ändert sich einer davon später, wird er mit **Out of date** markiert, zusammen mit dem Namen des Charakters, dessen Zeitplan sich geändert hat:
+
+- als Badge in seiner Zeile im **Zeitplan-Manager für Charaktere**, wo **Select out of date** sie zur gemeinsamen Neugenerierung auswählt,
+- als Zeile beim betreffenden Charakter unter **Shared time** im Editor,
+- als Zeile auf der Karte **Wochenplan** im **Charakter-Editor**.
+
+Eine erst nach dem Entwurf hinzugefügte Verknüpfung oder ein verknüpfter Charakter ohne Zeitplan markiert nichts als veraltet.
+
+#### Verknüpfte Zeitpläne neu entwerfen
+
+Speicherst du einen geänderten Zeitplan, an dem sich andere Charaktere orientieren, bietet der Editor vor dem Schließen **Redraft N linked schedules** an. Damit werden die Wochen dieser Charaktere um den gespeicherten Zeitplan herum neu entworfen und wie bei **Generieren** direkt gespeichert, mit einer Fortschrittsanzeige pro Charakter. Klick auf **Fertig**, um das zu überspringen. Ein verknüpfter Charakter, dessen Zeitplan wegen dieses Zeitplans veraltet ist, kann auch einzeln neu geplant werden: mit **Redraft** in seiner Zeile unter **Shared time**.
+
+> **Hinweis:** Jede Verknüpfung vom Typ **Together** oder **Follows** ergänzt den Zeitplan des anderen Charakters in der Anfrage an die Zeitplan-KI. Mehr Verknüpfungen verbrauchen also mehr Tokens. **Leads** ergänzt nichts in der Anfrage dieses Charakters, außer die Verknüpfungen bilden einen Kreis: Ein Kreis zählt als **Together**. Ein verknüpfter Charakter ohne Zeitplan wird durch **What they share** und die Zusammenfassung seiner Karte (oder den Anfang seiner Beschreibung) beschrieben. Beim gemeinsamen Generieren mehrerer verknüpfter Charaktere kommt pro Gruppe eine weitere Anfrage an die Zeitplan-KI für ihre gemeinsamen Pläne hinzu.
 
 ### Schedule AI: die Woche neu entwerfen
 

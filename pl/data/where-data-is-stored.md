@@ -36,7 +36,7 @@ Twoje obrazy, dźwięki i inne pliki leżą we własnych folderach obok folderu 
 | `custom-stickers` | Własne obrazki naklejek |
 | `notification-sounds` | Twój własny dźwięk powiadomień |
 | `long-term-memory` | Dane agenta pamięci długoterminowej |
-| `lorebooks/images`, `prompts/images`, `agents/images`, `connections/images` | Obrazy dołączone do lorebooków, presetów, agentów i kont |
+| `lorebooks/images`, `prompts/images`, `agents/images`, `connections/images` | Obrazy dołączone do lorebooków, presetów, agentów i połączeń |
 
 W folderze danych leżą też folder `backups/` (twoje [automatyczne kopie zapasowe](backup-and-restore.md#automatic-backups)) oraz plik z kluczem szyfrowania. Przycisk **Pobierz kopię zapasową** obejmuje każdy folder z tabeli, folder `storage` i plik z kluczem.
 

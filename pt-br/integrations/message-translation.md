@@ -21,7 +21,7 @@ A lista **Provider** (provedor) tem quatro opções.
 | **Google Translate** | Nada | O padrão. Gratuito, sem chave. Até 5000 caracteres por requisição. |
 | **DeepL API** | Uma chave de API do DeepL | Qualidade melhor. Funciona com chave gratuita ou paga. |
 | **DeepLX (self-hosted)** | A URL de um servidor DeepLX | Para um servidor DeepLX que você mesmo roda. |
-| **AI (via connection)** | Uma conta de IA | Usa um dos seus modelos de IA para traduzir. |
+| **AI (via connection)** | Uma conexão de IA | Usa um dos seus modelos de IA para traduzir. |
 
 O Google Translate funciona sem configuração. Escolha outro só se precisar do que ele oferece.
 
@@ -40,7 +40,7 @@ Se não funcionou: um código ou nome errado gera um erro ou deixa o texto sem m
 
 ### DeepL API
 
-Escolha **DeepL API** e cole a chave da sua conta DeepL em **Chave de API do DeepL**. Uma chave terminada em `:fx` é do plano gratuito, e Marinara a envia para o serviço gratuito do DeepL. Qualquer outra chave é tratada como paga.
+Escolha **DeepL API** e cole a chave da sua conexão DeepL em **Chave de API do DeepL**. Uma chave terminada em `:fx` é do plano gratuito, e Marinara a envia para o serviço gratuito do DeepL. Qualquer outra chave é tratada como paga.
 
 ```text
 xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx:fx
@@ -62,7 +62,7 @@ Um servidor DeepLX em um endereço público da internet não precisa dessa confi
 
 Escolha **AI (via connection)** para usar um dos seus modelos de IA. Aparecem três campos.
 
-- **Connection** (conexão): qual conta de IA faz a tradução. É obrigatório. Se ficar sem definir, a tradução falha com "Connection ID is required for AI translation". Veja [Conectando a um provedor de IA](../connections/connecting-to-a-provider.md).
+- **Connection** (conexão): qual conexão de IA faz a tradução. É obrigatório. Se ficar sem definir, a tradução falha com "Connection ID is required for AI translation". Veja [Conectando a um provedor de IA](../connections/connecting-to-a-provider.md).
 - **Prompt das mensagens enviadas** e **Prompt das respostas recebidas**: as instruções que a IA recebe quando traduz as suas mensagens e as próprias respostas. Os dois começam com um texto padrão embutido, que você pode editar para este chat. `{{targetLanguage}}` vira **Idioma do modelo** ou **Meu idioma**. Depois que você muda um prompt, **Restore** (restaurar) o devolve ao padrão. O prompt padrão é:
 
 ```text

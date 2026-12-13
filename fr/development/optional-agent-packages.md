@@ -308,7 +308,7 @@ Tout cela est fixé par des régressions, extracteurs compris. Deux choses reste
 
 Les verbes ne s'exécutent que pour un package qui déclare `chat-write`, est installé et prêt. Cette permission contrôle aussi les écritures via l'API de persistance du package : messages, métadonnées du chat, événements de roleplay et instantanés spatiaux. `chat-read` contrôle la lecture des chats, messages, états du jeu et instantanés spatiaux. Les mêmes contrôles s'appliquent dans les transactions de persistance et les verrous de chat ; le droit d'écriture ne donne pas implicitement le droit de lecture. Les appels de persistance propres à Engine restent de confiance.
 
-Après installation, la vue détaillée de **Agent Organizer** (organisateur d’agents) affiche les permissions déclarées par la version installée. Si la version du catalogue demande d'autres permissions, elle les affiche séparément. Installer ou mettre à jour du code exige toujours l'approbation existante liée à cette version et à cette somme de contrôle exactes ; les commandes du modèle ne demandent pas une approbation séparée à chaque tour.
+Après installation, la vue détaillée de la page Agents affiche les permissions déclarées par la version installée. Si la version du catalogue demande d'autres permissions, elle les affiche séparément. Installer ou mettre à jour du code exige toujours l'approbation existante liée à cette version et à cette somme de contrôle exactes ; les commandes du modèle ne demandent pas une approbation séparée à chaque tour.
 
 Ce sont des contrôles d'API, pas un environnement JavaScript isolé. Les permissions de réseau, de stockage et d'interface sont des déclarations d'accès. Le code du package côté navigateur et serveur reste du code de confiance et peut accéder à son environnement hôte ; installe uniquement des packages auxquels tu fais confiance. Le contrôle porte sur l'état prêt plutôt que sur la possibilité de servir les fichiers : une mise à jour laissant le package en `restart-required` suspend la résolution de ses verbes jusqu'au redémarrage d'Engine.
 
@@ -426,7 +426,7 @@ La base conserve le gestionnaire de packages, le client de catalogue, les contra
 
 Le catalogue officiel est un document JSON versionné, validé par schéma et récupéré en HTTPS. Chaque entrée de version contient des URL d'artefacts immuables, des empreintes SHA-256, des tailles en octets, la compatibilité moteur, les permissions et l'indication d'un redémarrage nécessaire à son exécution. Une entrée d'ensemble de règles peut aussi lister `locales`, ses packs de langue par langue (Capability API 1.811), chacun avec sa propre URL, son empreinte SHA-256 et sa taille en octets, ainsi que le nom et la description traduits de la fiche de la boutique. Le moteur ne récupère que le pack dans sa langue actuelle après l'installation de l'ensemble de règles, puis à chaque changement de langue (`POST /api/capability-packages/rulesets/language`, envoyé par la page à son ouverture et à chaque changement), en le conservant avec la version installée et en supprimant les autres ; consulte [Écrire des ensembles de règles](../extending/writing-rulesets.md).
 
-Les mises à jour exigent le consentement de l'utilisateur : à part les migrations ponctuelles qui conservent les anciens éléments intégrés d'une installation mise à jour (voir [Migration de compatibilité](#compatibility-migration)), le démarrage ne télécharge ni n'installe jamais de package. `GET /api/capability-packages/updates/pending` liste chaque package officiel installé dont la version du catalogue est plus récente et compatible avec le moteur et l'API de capacités en cours d'exécution, en laissant de côté une version que l'utilisateur a déjà refusée. Le client les affiche dans une seule invite **Agent updates available** (mises à jour d'agents disponibles). Cette invite installe chaque mise à jour sélectionnée par le pipeline d'installation habituel, épinglée à la version proposée et au SHA-256 de l'artefact. Les mises à jour que l'utilisateur laisse désélectionnées sont refusées comme avec **Not now**. **Not now** (pas maintenant) enregistre les versions refusées dans `DATA_DIR/capability-packages/update-decisions-v1.json` (`POST /api/capability-packages/updates/decline`) : cette version n'est plus proposée, mais une version plus récente le sera. **Update** reste disponible dans **Agent Organizer (organisateur d’agents)** dans tous les cas. Les échecs sont isolés package par package. Les fichiers existants et l'état du registre restent utilisables lorsque le catalogue est hors ligne ou que la vérification échoue, et les échecs de disponibilité du runtime serveur empruntent le chemin de rollback vers la version précédente.
+Les mises à jour exigent le consentement de l'utilisateur : à part les migrations ponctuelles qui conservent les anciens éléments intégrés d'une installation mise à jour (voir [Migration de compatibilité](#compatibility-migration)), le démarrage ne télécharge ni n'installe jamais de package. `GET /api/capability-packages/updates/pending` liste chaque package officiel installé dont la version du catalogue est plus récente et compatible avec le moteur et l'API de capacités en cours d'exécution, en laissant de côté une version que l'utilisateur a déjà refusée. Le client les affiche dans une seule invite **Agent updates available** (mises à jour d'agents disponibles). Cette invite installe chaque mise à jour sélectionnée par le pipeline d'installation habituel, épinglée à la version proposée et au SHA-256 de l'artefact. Les mises à jour que l'utilisateur laisse désélectionnées sont refusées comme avec **Not now**. **Not now** (pas maintenant) enregistre les versions refusées dans `DATA_DIR/capability-packages/update-decisions-v1.json` (`POST /api/capability-packages/updates/decline`) : cette version n'est plus proposée, mais une version plus récente le sera. **Update** reste disponible sur la page **Agents** dans tous les cas. Les échecs sont isolés package par package. Les fichiers existants et l'état du registre restent utilisables lorsque le catalogue est hors ligne ou que la vérification échoue, et les échecs de disponibilité du runtime serveur empruntent le chemin de rollback vers la version précédente.
 
 Les notes de version sont publiées dans un fichier `notes.json` à côté du `catalog.json` qu'elles décrivent, jamais dans une entrée de catalogue ni dans un manifeste : un moteur plus ancien écarte une entrée de catalogue qui contient une clé qu'il ne connaît pas. Chaque mise à jour en attente transporte, dans `releaseNotes`, les notes de chaque version postérieure à celle installée jusqu'à celle proposée, de la plus récente à la plus ancienne, et `releaseHighlight` vaut true quand l'une d'elles est marquée comme un changement que l'utilisateur remarquera. Les notes sont du texte brut et ne sont jamais affichées comme du Markdown ou du HTML.
 
@@ -490,7 +490,7 @@ Chaque désinstallation demande une confirmation. Les chats concernés reviennen
 
 ## Interface du catalogue
 
-Le panneau **Agents** contient un contrôle `Agent Organizer` qui reprend le bouton `Download` des panneaux Characters et Personas, lequel ouvre le Card Browser. Il ouvre une bibliothèque plein écran et responsive, avec recherche, types de packages, informations de compatibilité, état d'installation ou de mise à jour, permissions, coût de stockage, documentation et contrôles de désinstallation.
+Le panneau **Agents** contient un contrôle `Browse agents` qui reprend le bouton `Download` des panneaux Characters et Personas, lequel ouvre le Card Browser. Il ouvre une bibliothèque plein écran et responsive, avec recherche, types de packages, informations de compatibilité, état d'installation ou de mise à jour, permissions, coût de stockage, documentation et contrôles de désinstallation.
 
 Sur ordinateur, une barre latérale avec la recherche, le filtre de mode et les sections s'affiche à côté des pages de la boutique. Sur mobile, la recherche, le filtre de mode et les pastilles de section s'affichent au-dessus de la page ; la page d'un agent remplace la liste, avec un retour explicite et des actions dimensionnées pour le tactile. Les états vide, hors ligne, incompatible, téléchargement corrompu, installation interrompue, mise à jour, rollback et redémarrage requis sont traités comme des cas de premier plan.
 
@@ -1447,6 +1447,25 @@ for (const book of books) {
   const entries = book.entries.filter((entry) => !off.has((entry as { folderId?: string | null }).folderId ?? ""));
 }
 ```
+
+### Capability API 1.853 : ajouter et modifier des éléments de garde-robe
+
+Les packages peuvent ajouter une tenue ou une forme à une fiche de personnage ou de persona, et modifier un élément. Les deux méthodes exigent `character-write`,
+attendent leur tour avec les enregistrements de cette fiche par l'éditeur et ne prennent pas de version de fiche. Les anciennes versions d'Engine omettent ces méthodes :
+vérifie donc leur présence. Il n'y a pas de suppression : les chats enregistrent les identifiants des éléments.
+
+- `wardrobe.addItem(ownerId, { name, kind, summary?, description?, tags?, triggerTags?, default? })` ajoute l'élément à
+  la fin et renvoie celui-ci tel que `list` l'affiche, avec son nouvel identifiant. `kind` vaut `"outfit"` ou `"form"`.
+- `wardrobe.updateItem(ownerId, itemId, changes)` modifie les champs fournis et renvoie l'élément. `null` efface
+  `summary`, `description`, `tags` ou `triggerTags`. L'identifiant ne change jamais, et `itemId` doit être un identifiant, pas un nom.
+- `summary` est aussi nouveau dans `list` : la description d'une ligne que Character Tracker et Persona Stats lisent pour choisir
+  les tenues, vide s'il n'y en a pas (ils lisent alors le début de `description`). Elle est limitée à 120 caractères.
+- `default: true` (tenues uniquement) fait de l'élément la tenue par défaut à la place de toute autre ; `false` lui retire
+  ce statut. Les entrées de `triggerTags` absentes de `tags` sont écartées, comme avec `setTags`.
+- Les images et les dossiers de sprites ne peuvent pas être écrits. Les champs d'un élément que les packages ne peuvent pas voir restent tels qu'ils sont enregistrés, tout comme
+  les éléments qu'un appel ne touche pas.
+- Les deux méthodes lèvent une erreur en cas de propriétaire ou d'élément inconnu, de champ inconnu ou mal formé, de nom ou de type manquant (`addItem`), de forme
+  définie par défaut ou de garde-robe pleine. Rien n'est alors enregistré.
 
 ### Capability API 1.846 : ouvrir les guides d'un package depuis une page d'agent
 

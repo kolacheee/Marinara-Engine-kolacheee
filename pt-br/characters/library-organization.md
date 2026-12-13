@@ -8,13 +8,15 @@ Abra **Biblioteca → Personagens**. A página mostra os personagens como cartõ
 
 - **Navegar on-line** abre o [Navegador de cards](bot-browser.md) para encontrar personagens em sites públicos.
 - **Importar** importa um arquivo de personagem. Veja [Importar e exportar cards de personagem](import-export.md).
-- **Novo personagem** abre a janela **Criar personagem**, em branco ou a partir de um modelo. O cartão **Novo personagem** na grade faz o mesmo.
+- **Novo personagem** abre um personagem novo, ainda não salvo, como uma página; ele é salvo quando você clica em **Salvar** (veja [Criar um personagem](creating-and-editing-characters.md#create-a-character)). O cartão **Novo personagem** na grade faz o mesmo, em branco ou a partir de um modelo.
 - **Buscar personagens ou tag:name** filtra os cartões (veja [Busca](#search)).
 - **Tags**, ao lado da caixa de busca, filtra os cartões pelas tags que você escolher (veja [Tags](#tags)).
 - **Favoritos** e **Editados recentemente** filtram os cartões. No celular, eles ficam em uma única lista **Filtrar**.
 - O menu de ordenação oferece **A a Z**, **Z a A**, **Mais novos**, **Mais antigos** e **Minha ordem**.
 - Os três botões de tamanho deixam os cartões pequenos, médios ou grandes.
-- **Nova pasta** (o ícone de pasta) e **Selecionar** (o ícone de marca de seleção) ficam ao lado do título da página.
+- **Nova pasta** (o ícone de pasta) e **Selecionar** (o ícone de marca de seleção) ficam ao lado do título da página. Os personagens excluídos ficam em [Excluídos recentemente](../chats/managing-chats.md#recently-deleted) por 30 dias.
+
+Em toda página de lista da Biblioteca, **Novo** abre um item novo, ainda não salvo, como uma página. Nada é salvo até você clicar em **Salvar**.
 
 Em uma janela larga, a página Personagens, assim como a Tela inicial e as outras listas da Biblioteca (Personas, Lorebooks, Presets, Conexões, Agentes, Recursos e as demais), fica em uma coluna centralizada com largura próxima à da Tela inicial. Um personagem, lorebook ou preset que você abre para editar continua usando toda a largura.
 
@@ -40,7 +42,7 @@ Passe o mouse sobre um cartão e clique em **⋯** no canto superior esquerdo, o
 - **Adicionar aos favoritos** (ou **Remover dos favoritos**) marca o personagem sem abri-lo.
 - **Exportar** baixa o personagem no formato nativo do Marinara.
 - **Selecionar** inicia a seleção, com esse cartão já selecionado.
-- **Excluir** remove o personagem depois que você confirma.
+- **Excluir** move o personagem para **Recently deleted** depois que você confirma. Uma mensagem **Moved … to Recently deleted** com **Desfazer** aparece por alguns segundos. Depois disso, você pode restaurá-lo em [Excluídos recentemente](../chats/managing-chats.md#recently-deleted) por 30 dias, com seus chats, vínculos de lorebooks, sprites e galeria.
 
 ### A sua própria ordem
 
@@ -62,7 +64,7 @@ Uma pasta aberta sem nada dentro informa que está vazia e como preenchê-la. Cl
 
 **Tags** na barra lista todas as tags da biblioteca: escolher uma a adiciona a todos os personagens selecionados, ou a remove quando todos já a têm. **Nova tag…**, no topo, adiciona a todos eles uma tag que você digitar. Um nome que corresponde a uma tag existente, mas com maiúsculas e minúsculas diferentes, usa a tag existente.
 
-**Exportar** baixa um único zip chamado `marinara-characters.zip`. **Excluir** pede confirmação antes. Clique em **X** na barra ou pressione <kbd>Esc</kbd> para encerrar a seleção.
+**Exportar** baixa um único zip chamado `marinara-characters.zip`. **Excluir** pede confirmação antes e depois move os personagens para **Recently deleted**; um único **Desfazer** traz todos de volta. Clique em **X** na barra ou pressione <kbd>Esc</kbd> para encerrar a seleção.
 
 A ordenação **Favoritos primeiro** e a exclusão de uma tag de todos os personagens ficam no painel Personagens do layout clássico, descrito abaixo. Mude para ele com **Novo layout** em **Configurações → Aparência → Tema**, e volte pelo mesmo caminho.
 

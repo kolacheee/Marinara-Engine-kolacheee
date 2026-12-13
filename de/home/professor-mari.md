@@ -15,7 +15,7 @@ Alle ihre Einstellungen findest du unter **Einstellungen → Allgemein → Profe
 
 ## Mit Mari einen Charakter erstellen
 
-Bevor du anfängst: Leg ein Konto für Textgenerierung an. Siehe [Verbindung zu einem KI-Anbieter herstellen](../connections/connecting-to-a-provider.md) und [Ein Konto für sie auswählen](#pick-an-account-for-her).
+Bevor du anfängst: Leg eine Verbindung für Textgenerierung an. Siehe [Verbindung zu einem KI-Anbieter herstellen](../connections/connecting-to-a-provider.md) und [Eine Verbindung für sie auswählen](#pick-a-connection-for-her).
 
 1. Öffne ihr Fenster (siehe oben).
 2. Hat der Chat schon Nachrichten, klick zuerst auf **New chat** (neuer Chat). Der aktuelle Chat wird unter **Chats** gespeichert.
@@ -25,7 +25,7 @@ Bevor du anfängst: Leg ein Konto für Textgenerierung an. Siehe [Verbindung zu 
 6. Ist sie fertig, klick im Ergebnis auf **Open** (öffnen), um den neuen Charakter zu sehen.
 7. Gefällt dir eine Änderung nicht, klick auf ihrer Änderungskarte auf **Undo** (rückgängig).
 
-Wenn es nicht funktioniert hat: Hast du noch kein Konto angelegt, öffnet sich beim Absenden die Liste **Connections** (Verbindungen). Wähl dort ein Konto aus oder leg eines an.
+Wenn es nicht funktioniert hat: Hast du noch keine Verbindung angelegt, öffnet sich beim Absenden die Liste **Connections** (Verbindungen). Wähl dort eine Verbindung aus oder leg eine an.
 
 ## Was sie kann
 
@@ -37,7 +37,7 @@ Bevor sie ein Objekt bearbeitet, liest sie es, und bei vagen Anfragen fragt sie 
 - Ein Theme, einen Agenten, ein Prompt-Preset oder einen Entwurf für eine Personal Extension (persönliche Erweiterung) anlegen oder bearbeiten. Ein Entwurf bleibt ausgeschaltet, bis du seinen Code gelesen und ihn unter **Library → Extensions** (Bibliothek → Erweiterungen) freigegeben hast.
 - Einen einzelnen Abschnitt eines Presets an Ort und Stelle bearbeiten, statt das ganze Preset zu ersetzen.
 - Die herunterladbaren Agenten vergleichen und dir sagen, welche zu deinem Ziel passen. Im Workspace-Modus kann sie die Übersicht eines Agenten lesen und, falls vorhanden, seine Themenanleitungen abrufen. Frag nach einer konkreten Aufgabe, etwa dem Einrichten eines Avatars. Zum Installieren schickt sie dich zu **Bibliothek → Agenten**. Siehe [Referenz der herunterladbaren Agenten](../agents/built-in-agents.md).
-- Bilder wie Avatare, Sprites, Hintergründe und die Bilder eines Themes erzeugen oder zuweisen und sie zuschneiden, ihre Ränder entfernen, ihre Größe ändern oder einen einfarbigen Hintergrund entfernen. Dafür brauchst du vorher ein Konto für Bildgenerierung. Das legt sie nicht für dich an. Für Theme-Bilder siehe [Professor Mari um die Bilder bitten](../appearance/theme-author-guide.md#ask-professor-mari-to-make-the-art). Klick auf ein von ihr erzeugtes Bild, um es in voller Größe zu öffnen, den zugehörigen Prompt zu lesen, es herunterzuladen oder den Prompt zu bearbeiten und das Bild neu zu generieren. Das neue Bild ersetzt das alte in ihrer Antwort.
+- Bilder wie Avatare, Sprites, Hintergründe und die Bilder eines Themes erzeugen oder zuweisen und sie zuschneiden, ihre Ränder entfernen, ihre Größe ändern oder einen einfarbigen Hintergrund entfernen. Dafür brauchst du vorher eine Verbindung für Bildgenerierung. Die legt sie nicht für dich an. Für Theme-Bilder siehe [Professor Mari um die Bilder bitten](../appearance/theme-author-guide.md#ask-professor-mari-to-make-the-art). Klick auf ein von ihr erzeugtes Bild, um es in voller Größe zu öffnen, den zugehörigen Prompt zu lesen, es herunterzuladen oder den Prompt zu bearbeiten und das Bild neu zu generieren. Das neue Bild ersetzt das alte in ihrer Antwort.
 - Öffentliche Fandom-Wiki-Seiten nachschlagen, wenn du zu einem Charakter oder einer Welt recherchierst.
 
 ### Mit einem Chip anfangen
@@ -57,15 +57,15 @@ Diese Stellen öffnen sie mit einem bearbeitbaren Entwurf und einem kleinen Chip
 
 Ein vollständiges Objekt bekommt sie nicht schon deshalb, weil du seinen Editor geöffnet hast.
 
-## Ein Konto für sie auswählen
+## Eine Verbindung für sie auswählen
 
-Bevor du anfängst: Leg ein Konto für Textgenerierung an. Siehe [Verbindung zu einem KI-Anbieter herstellen](../connections/connecting-to-a-provider.md).
+Bevor du anfängst: Leg eine Verbindung für Textgenerierung an. Siehe [Verbindung zu einem KI-Anbieter herstellen](../connections/connecting-to-a-provider.md).
 
-1. Klick auf die Verbindungsschaltfläche neben der Büroklammer. Sie zeigt den Namen ihres Kontos oder **Select connection** (Verbindung auswählen), wenn keines gewählt ist.
-2. Wähl in der Liste **Verbindungen** ein Konto für Textgenerierung. Hast du **Sidecar**, das eingebaute Modell, heruntergeladen, erscheint es hier ebenfalls. Es ist aber zu klein, um für sie gut zu funktionieren.
-3. Klick auf ein Modell in der Liste, um es zu nutzen. Das Modell wird im Konto gespeichert, deshalb wechseln deine anderen Chats mit diesem Konto ebenfalls darauf. **Sidecar** hat keine Modellliste.
+1. Klick auf die Verbindungsschaltfläche neben der Büroklammer. Sie zeigt den Namen ihrer Verbindung oder **Select connection** (Verbindung auswählen), wenn keine gewählt ist.
+2. Wähl in der Liste **Verbindungen** eine Verbindung für Textgenerierung. Hast du **Sidecar**, das eingebaute Modell, heruntergeladen, erscheint es hier ebenfalls. Es ist aber zu klein, um für sie gut zu funktionieren.
+3. Klick auf ein Modell in der Liste, um es zu nutzen. Das Modell wird in der Verbindung gespeichert, deshalb wechseln deine anderen Chats mit dieser Verbindung ebenfalls darauf. **Sidecar** hat keine Modellliste.
 
-Auf dem Handy tippst du auf ein Konto, um es zu nutzen, oder auf den Pfeil am Ende seiner Zeile, um zuerst seine Modelle zu sehen. Gibt es noch keine Konten, zeigt die Liste **Add a connection** (Verbindung hinzufügen).
+Auf dem Handy tippst du auf eine Verbindung, um sie zu nutzen, oder auf den Pfeil am Ende ihrer Zeile, um zuerst ihre Modelle zu sehen. Gibt es noch keine Verbindungen, zeigt die Liste **Add a connection** (Verbindung hinzufügen).
 
 ## Ihre Änderungen prüfen
 
@@ -88,9 +88,9 @@ Eine zurückgehaltene Änderung wartet, statt gespeichert zu werden. Sie zeigt *
 
 Erstellt oder aktualisiert sie einen Charakter, eine Persona, ein Lorebook oder ein Preset, kann das Ergebnis **Open** zeigen. Damit öffnest du genau dieses Objekt. Ein aktualisiertes Ergebnis kann außerdem **Review** (prüfen) zeigen, solange eine Prüfung aussteht.
 
-## Das Büroklammer-Menü
+## Das Plus-Menü
 
-Klick auf die Büroklammer-Schaltfläche mit der Beschriftung **Attach** (anhängen). Das Menü hat drei Abschnitte.
+Klick auf die Plus-Schaltfläche mit der Beschriftung **Attach and more**. Das Menü hat drei Abschnitte.
 
 | Abschnitt | Einträge |
 | --- | --- |
@@ -138,7 +138,7 @@ Tipp `/` am Zeilenanfang oder nach einem Leerzeichen, um ihre Befehle aufzuliste
 | `/memories` | Öffnet das Panel **Memories** |
 | `/context` | Zeigt, was an diesen Chat angehängt ist |
 | `/attach` | Wählt Dateien oder Fotos zum Senden aus |
-| `/model` | Wählt das Konto, das sie nutzt |
+| `/model` | Wählt die Verbindung, die sie nutzt |
 | `/permissions` | Legt fest, was sie ändern darf |
 | `/approvals` | Öffnet Änderungen, die auf dich warten (nur solange eine aussteht) |
 
@@ -184,7 +184,7 @@ Schnelle Antworten sind aus, bis du unter **Search and Professor Mari settings**
 
 - Sie umfasst bis zu drei Sätze aus den Marinara-Anleitungen, nennt die Seiten, auf die sie sich stützt, und ändert nichts. Dieselbe Frage nutzt fünf Minuten lang eine gespeicherte Kopie.
 - Darunter stehen **Copy** (kopieren), **Answer again** (erneut antworten) und **Continue with Prof. Mari** (mit Prof. Mari weitermachen). Letzteres öffnet ihr Fenster in einem neuen Chat, der nach deiner Frage benannt ist.
-- **Wait after typing** (nach dem Tippen warten) legt fest, wie lange die Suche wartet. **Answer with** (antworten mit) bestimmt, wer antwortet: ein Modell, das du heruntergeladen hast, **Same as Prof. Mari** (dieselbe Verbindung wie Prof. Mari) oder ein anderes Konto. Jede Antwort ist eine kurze Anfrage, über ein kostenpflichtiges Konto kann das also Geld kosten.
+- **Wait after typing** (nach dem Tippen warten) legt fest, wie lange die Suche wartet. **Answer with** (antworten mit) bestimmt, wer antwortet: ein Modell, das du heruntergeladen hast, **Same as Prof. Mari** (dieselbe Verbindung wie Prof. Mari) oder eine andere Verbindung. Jede Antwort ist eine kurze Anfrage, über ein kostenpflichtiges Konto kann das also Geld kosten.
 - Schlägt eine Antwort fehl, nennt die Karte den Grund. **Choose a model** (Modell wählen) erscheint nur, wenn ein Key oder ein Modell fehlt. Die eigene Meldung des Dienstes findest du unter **Details**.
 
 ## Referenz: Einstellungen, Skills und Erinnerungen
@@ -221,7 +221,7 @@ Eine Erinnerung ist eine dauerhafte Vorliebe, die sie sich merkt, etwa über wel
 
 Öffne in ihrer Kopfzeile **Context**, um zu sehen, was mit deiner nächsten Nachricht mitgeht, was in diesem Chat bleibt und wie sie arbeitet: das Modell, das Kontextbudget und ob ihre Shell in einer Sandbox läuft. Die Kopfzeile zeigt außerdem ausstehende Freigaben, Skills und Memories. **Context** gewährt keinen zusätzlichen Zugriff.
 
-Schlägt eine Anfrage fehl, behält der Chat den Grund und zeigt **Retry** (wiederholen), wenn sich die Anfrage erneut senden lässt. Behebe zuerst das genannte Problem mit Konto, Sandbox oder Zugriff. Wurde deine Frage nicht gespeichert, kommt sie samt ihren Dateien zurück ins Nachrichtenfeld. **Retry** und **Retry with another model** (mit einem anderen Modell wiederholen) senden dann, was im Feld steht.
+Schlägt eine Anfrage fehl, behält der Chat den Grund und zeigt **Retry** (wiederholen), wenn sich die Anfrage erneut senden lässt. Behebe zuerst das genannte Problem mit Verbindung, Sandbox oder Zugriff. Wurde deine Frage nicht gespeichert, kommt sie samt ihren Dateien zurück ins Nachrichtenfeld. **Retry** und **Retry with another model** (mit einem anderen Modell wiederholen) senden dann, was im Feld steht.
 
 ## Die FAQ lesen
 
@@ -238,12 +238,12 @@ Schlägt eine Anfrage fehl, behält der Chat den Grund und zeigt **Retry** (wied
 
 | Symptom | Lösung |
 | --- | --- |
-| Keine Antwort | Prüf das Konto, das unter **Context** angezeigt wird, oder wähl mit der Verbindungsschaltfläche eines aus. Gibt es keines, leg unter **Connections** eines an. |
-| Beim Absenden öffnet sich die Liste **Connections** | Es ist kein Konto gewählt. Wähl eines aus oder klick auf **Add a connection**. |
+| Keine Antwort | Prüf die Verbindung, die unter **Context** angezeigt wird, oder wähl mit der Verbindungsschaltfläche eine aus. Gibt es keine, leg unter **Connections** eine an. |
+| Beim Absenden öffnet sich die Liste **Connections** | Es ist keine Verbindung gewählt. Wähl eine aus oder klick auf **Add a connection**. |
 | Eine Übergabe enthält das falsche Objekt | Entferne das Kontextelement, wechsle in den richtigen Professor-Mari-Chat und öffne die Übergabe erneut an der Stelle, an der du angefangen hast. |
 | Ein Ergebnis erscheint nicht in einem Editor | Klick auf der Ergebniskarte auf **Open**. Möglicherweise war die Objektliste veraltet. |
 | Eine Anfrage schlägt fehl | Lies den Fehler, behebe das genannte Problem und klick dann auf **Retry**. |
-| Sie kann dein Bild nicht lesen | Wechsle zu einem Konto, dessen Modell Bilder als Eingabe unterstützt. |
+| Sie kann dein Bild nicht lesen | Wechsle zu einer Verbindung, deren Modell Bilder als Eingabe unterstützt. |
 | Fandom-Abfragen schlagen fehl | Dafür braucht es eine Internetverbindung. |
 | Aktionen scheitern mit einem Berechtigungsfehler | Du erreichst Marinara über ein Netzwerk. Richte zuerst den Fernzugriff ein. |
 
@@ -257,7 +257,7 @@ Unter **Runtime** (Laufzeit) wählst du **Pi (experimental)**, die Standardeinst
 
 **Read the handbook before the first write** (Handbuch vor der ersten Änderung lesen), ebenfalls unter **Runtime**, ist standardmäßig an. Ihre erste Änderung in einem Bereich mit integriertem Skill wird zurückgewiesen, bis sie diesen Skill gelesen hat. Das hilft kleineren Modellen. Ausschalten kannst nur du die Einstellung.
 
-**Position des Zugkontexts** unter **Laufzeit** legt fest, wo sie den Kontext jedes Zugs liest: die aktuelle Uhrzeit, angehängte Chats, @-Links und ihre Notizen aus früheren Zügen. Die Standardeinstellung **Oberhalb der letzten 2 Nachrichten** platziert ihn über ihrer letzten Antwort und deiner Nachricht. So steht deine Anfrage danach, und sie setzt seltener eine Geschichte fort, die ihr gezeigt wurde. Bei **Am Ende, nach deiner Nachricht** liest sie ihn zuletzt. Mit jedem Schritt weiter zurück wird etwas weniger vom Chat aus dem Prompt-Cache deines Anbieters wiederverwendet. Ihre Anweisungen stehen immer zuerst und werden nicht verschoben.
+**Context placement in Mari’s prompt** unter **Wie sie arbeitet** legt fest, wo sie die aktuelle Uhrzeit, angehängte Chats, @-Links und ihre Notizen aus früheren Zügen einfügt. Die Standardeinstellung **Oberhalb der letzten 2 Nachrichten** platziert ihn über ihrer letzten Antwort und deiner Nachricht. So steht deine Anfrage danach, und sie setzt seltener eine Geschichte fort, die ihr gezeigt wurde. Bei **Am Ende, nach deiner Nachricht** liest sie ihn zuletzt. Mit jedem Schritt weiter zurück wird etwas weniger vom Chat aus dem Prompt-Cache deines Anbieters wiederverwendet. Ihre Anweisungen stehen immer zuerst und werden nicht verschoben.
 
 ### Worauf sie auf deinem Computer zugreifen kann
 

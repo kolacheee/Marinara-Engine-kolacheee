@@ -4,6 +4,8 @@ Marinara obsługuje klawisze na komputerze i gesty na telefonie lub tablecie. Tu
 
 Na Macu <kbd>Ctrl</kbd> oznacza <kbd>⌘</kbd>, a <kbd>Alt</kbd> oznacza <kbd>⌥</kbd> (Option), chyba że podano inaczej. Wyszukiwarkę Search (<kbd>⌘</kbd>+<kbd>K</kbd>) i czat z Professor Mari (<kbd>⌘</kbd>+<kbd>J</kbd>) otworzysz też klawiszem <kbd>Ctrl</kbd> na Macu lub iPadzie, gdy nie piszesz w polu.
 
+Przyciski ze skrótem klawiaturowym pokazują go w podpowiedzi: Wyszukiwanie (<kbd>Ctrl</kbd>+<kbd>K</kbd>), **Zapytaj Professor Mari** na stronie głównej (<kbd>Ctrl</kbd>+<kbd>J</kbd>), **✕** otwartej zakładki (<kbd>Alt</kbd>+<kbd>W</kbd>) i **Wygeneruj ponownie** przy najnowszej odpowiedzi (<kbd>Alt</kbd>+<kbd>R</kbd>).
+
 ## Wstecz i dalej
 
 Marinara pamięta strony jak przeglądarka: czaty, postacie, lorebooki, presety, sekcje Library, Docs, Professor Mari i Home. Możesz wracać i iść dalej.
@@ -116,7 +118,7 @@ Przytrzymaj wiadomość, żeby otworzyć jej działania. Każde przesunięcie i 
 
 - **Wstecz:** **‹** u góry strony lub **Strona główna**.
 - **Zmiana kart:** przycisk u góry po prawej otwiera **Wszystkie karty**.
-- **Wyszukiwanie:** lupa na pasku.
+- **Wyszukiwanie:** przycisk **+** na górnym pasku.
 - **Odświeżanie:** **Odśwież listę** w **⋯** listy Chats (komputer: okrągła strzałka u góry).
 - **Odpowiedzi:** **Reply 1 of 3** na najnowszej pokazuje inne wersje.
 - **Akcje czatu:** przytrzymaj wiersz.

@@ -6,7 +6,7 @@ Escolha o Roleplay para uma cena de história. Escolha o [Conversation](../conve
 
 ## Começar um roleplay
 
-Antes de começar: adicione uma conta em **Conexões**. Veja [Conectando a um provedor de IA](../connections/connecting-to-a-provider.md).
+Antes de começar: adicione uma conexão em **Conexões**. Veja [Conectando a um provedor de IA](../connections/connecting-to-a-provider.md).
 
 1. Clique em **Roleplay** na tela inicial. Ou abra os seus chats (**Biblioteca** no canto superior direito, depois **Chats** no topo da barra lateral), escolha a aba **Roleplay** e clique em **Novo**.
 2. A página **Novo roleplay** abre em uma aba própria. Clique no título no topo para dar um nome ao roleplay (opcional).
@@ -77,7 +77,7 @@ Se não funcionou: os sprites precisam de uma biblioteca de sprites enviada no p
 
 ## As ferramentas do chat
 
-As ferramentas do chat (busca, ramificações, resumo, contexto ativo, Agent activity, Author's Notes, Gallery) são seções de **Configurações do chat**. Abra (no canto superior direito). Veja [Visão geral do painel Configurações do chat](../chats/chat-settings.md) para saber o que cada uma faz, e [Destacar uma seção em uma janela própria](../chats/chat-settings.md#popping-a-section-out-into-its-own-window).
+As ferramentas do chat (busca, ramificações, resumo, contexto ativo, Agent activity, Author's Notes, Gallery) são seções de **Configurações do chat**. Abra pelo botão **Configurações do chat** no canto superior direito (no celular, o ícone de controles deslizantes). Veja [Visão geral do painel Configurações do chat](../chats/chat-settings.md) para saber o que cada uma faz, e [Destacar uma seção em uma janela própria](../chats/chat-settings.md#popping-a-section-out-into-its-own-window).
 
 ### Author's Notes
 
@@ -92,7 +92,7 @@ Mais duas configurações ficam ao lado de **Profundidade de inserção**:
 | Configuração | O que faz |
 | --- | --- |
 | **A cada N mensagens** | A frequência de envio da nota. 1 (o padrão) envia a nota com toda resposta, e 0 desativa o envio. Com 3, ela é enviada quando o número de mensagens suas no chat é múltiplo de 3, como no SillyTavern. |
-| **Papel** | O papel de quem fala na nota. **Sistema** (o padrão) envia a nota como uma instrução na profundidade definida. **Usuário** ou **Assistente** acrescenta a nota ao fim da sua mensagem ou da mensagem do personagem nessa profundidade, em vez de enviar uma mensagem separada, porque a maioria dos modelos espera uma mensagem de sistema no topo e uma alternância entre os seus turnos e os da IA. Se a mensagem nessa profundidade tiver o outro papel, a nota vai para a mensagem anterior mais próxima com o papel escolhido. |
+| **Papel** | O papel de quem fala na nota. **Sistema** (o padrão) envia a nota como uma instrução na profundidade definida. Com **Pós-processamento de mensagens** definido como **Mesclar mensagens do mesmo papel** (o padrão nas configurações de geração do Modelo e do preset), essa instrução entra na mensagem depois da qual ela fica, sua ou do personagem, então Espiar o prompt a mostra dentro de uma mensagem de **Você** ou do personagem. Esse comportamento é intencional; **Manter mensagens separadas** a envia como uma mensagem separada. **Usuário** ou **Assistente** acrescenta a nota ao fim da sua mensagem ou da mensagem do personagem nessa profundidade, em vez de enviar uma mensagem separada, porque a maioria dos modelos espera uma mensagem de sistema no topo e uma alternância entre os seus turnos e os da IA. Se a mensagem nessa profundidade tiver o outro papel, a nota vai para a mensagem anterior mais próxima com o papel escolhido. |
 
 **Espiar o prompt** mostra em qual mensagem a nota entrou. Veja [Espiar o prompt](../chats/peek-prompt.md).
 
@@ -170,7 +170,7 @@ Se não funcionou: com **Somente biblioteca**, envie um som cujo nome de arquivo
 
 Ative **HTML Artifacts** (artefatos HTML) para deixar o narrador criar um objeto do mundo da história, como uma página de grimório, uma placa, um esboço em uma carta ou a leitura de um terminal. O comando é `[html: prompt="..."]`. Ele não precisa de agente. Você também pode pedir um por conta própria com `/html <what you want>`.
 
-O artefato aparece no ponto em que o narrador colocou o comando, depois que a resposta termina. No layout Visual Novel, você vê só um marcador. Uma resposta pode criar no máximo 3 artefatos, e cada um é uma requisição separada ao modelo. A requisição usa a conexão do agente **Immersive HTML**, se ele tiver uma; senão, a sua conexão padrão de agentes; senão, a conexão do chat. A configuração **Parallel requests** (requisições em paralelo) dessa conexão, no editor da conta, define quantas rodam ao mesmo tempo. Para uma página estilizada simples, os tipos prontos de **Documents** são gratuitos e instantâneos.
+O artefato aparece no ponto em que o narrador colocou o comando, depois que a resposta termina. No layout Visual Novel, você vê só um marcador. Uma resposta pode criar no máximo 3 artefatos, e cada um é uma requisição separada ao modelo. A requisição usa a conexão do agente **Immersive HTML**, se ele tiver uma; senão, a sua conexão padrão de agentes; senão, a conexão do chat. A configuração **Parallel requests** (requisições em paralelo) dessa conexão, no editor da conexão, define quantas rodam ao mesmo tempo. Para uma página estilizada simples, os tipos prontos de **Documents** são gratuitos e instantâneos.
 
 O narrador não vê o HTML do artefato. Nos turnos seguintes, ele vê uma versão curta em texto simples: o texto legível do artefato e uma linha sobre a aparência dele. Abra o marcador "used html command" abaixo da mensagem para ler ou editar esse texto, ou para excluir o artefato, o que também o remove da memória do narrador. Se uma execução falhar, o marcador diz por quê.
 

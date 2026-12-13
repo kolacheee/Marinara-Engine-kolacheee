@@ -13,8 +13,8 @@ Such dir dein Symptom heraus und folge dann der Lösung. Die meisten Probleme ve
 Prüf diese Punkte der Reihe nach.
 
 1. Achte auf eine Toast-Meldung (eine kurze Nachricht am unteren Bildschirmrand). Sie nennt meist das Problem. Siehe [Fehler bei Verbindung und Generierung](#connection-and-generation-errors).
-2. Prüf, ob der Chat ein Konto und ein Modell hat: Öffne **Chat-Einstellungen** und sieh dir die Verbindung an. Ist keine eingetragen, füg unter **Connections** (Verbindungen) ein Konto hinzu. Siehe [Verbindung zu einem KI-Anbieter herstellen](connections/connecting-to-a-provider.md).
-3. Prüf, ob der API-Key stimmt und das Konto Guthaben hat. Ein falscher Key oder ein leeres Guthaben ist eine häufige Ursache.
+2. Prüf, ob der Chat eine Verbindung und ein Modell hat: Öffne **Chat-Einstellungen** und sieh dir die Verbindung an. Ist keine eingetragen, füg unter **Connections** (Verbindungen) eine Verbindung hinzu. Siehe [Verbindung zu einem KI-Anbieter herstellen](connections/connecting-to-a-provider.md).
+3. Prüf, ob der API-Key stimmt und die Verbindung Guthaben hat. Ein falscher Key oder ein leeres Guthaben ist eine häufige Ursache.
 4. Prüf den Modellnamen und, bei einem lokalen Server wie Ollama oder LM Studio, ob der Server läuft.
 5. Schick deine Nachricht noch einmal ab oder wähl ein anderes Modell.
 
@@ -81,14 +81,14 @@ Fehler bei der Generierung erscheinen als Toast-Meldung am unteren Bildschirmran
 
 | Meldung oder Symptom | Lösung |
 | --- | --- |
-| **No API connection configured for this chat** | Der Chat hat kein Konto. Füg unter **Connections** eines hinzu und wähl es dann für den Chat aus. Siehe [Verbindung zu einem KI-Anbieter herstellen](connections/connecting-to-a-provider.md). |
+| **No API connection configured for this chat** | Der Chat hat keine Verbindung. Füg unter **Connections** eine hinzu und wähl sie dann für den Chat aus. Siehe [Verbindung zu einem KI-Anbieter herstellen](connections/connecting-to-a-provider.md). |
 | Das Modell akzeptiert einen Parameter nicht | Öffne **Chat-Einstellungen → Erweiterte Parameter** und schalte den Schalter neben dem Parameter aus, den die Toast-Meldung nennt. |
 | Das Modell verlangt einen Parameter | Schalte den Schalter dieses Parameters ein. |
 | **This model's chat template needs user and assistant messages to take turns** | Manche lokalen Modelle, etwa Mistral-basierte Modelle unter llama.cpp, brauchen abwechselnde Nachrichten. Marinara führt aufeinanderfolgende Nachrichten zusammen und versucht es einmal erneut. Bleibt der Fehler, stell **Post-Processing Messages** (Nachbearbeitung der Nachrichten) unter **Chat-Einstellungen → Erweiterte Parameter** auf **Single User Message** (eine einzige Nutzernachricht) oder betreib das Modell mit einer weniger strengen Chat-Vorlage. |
-| **The AI returned an empty response. Try sending your message again.** | Schick die Nachricht noch einmal ab. Passiert das wieder, probier ein anderes Modell oder Konto. |
+| **The AI returned an empty response. Try sending your message again.** | Schick die Nachricht noch einmal ab. Passiert das wieder, probier ein anderes Modell oder eine andere Verbindung. |
 | **The model declined this request** | Das Modell hat sich geweigert, diese Antwort zu schreiben. Siehe in Game Mode [Das Modell lehnt einen Zug ab](game/getting-started.md#the-model-declines-a-turn). Versuch es andernorts erneut und probier dann ein anderes Modell, Preset oder eine andere Charakterkarte. |
 | **A generation is already in progress for this chat** | Eine Antwort wird noch gestreamt. Warte oder klick auf **Stop** und versuch es dann erneut. |
-| **No connections are marked for the random pool** | Das zufällige Routing ist eingeschaltet, aber kein Konto ist im Pool. Füg eines hinzu oder schalte das zufällige Routing aus. |
+| **No connections are marked for the random pool** | Das zufällige Routing ist eingeschaltet, aber keine Verbindung ist im Pool. Füg eine hinzu oder schalte das zufällige Routing aus. |
 | Jede Nachricht scheitert mit einem Netzwerkfehler, und dein Computer erreicht das Internet nur über einen Proxy | Teile Marinara den Proxy mit. Siehe [Ausgehender HTTP-Proxy](CONFIGURATION.md#outbound-http-proxy). |
 
 ## Nach einem Update
@@ -251,7 +251,7 @@ pnpm --config.trustPolicy=off --config.confirmModulesPurge=false install --froze
 1. Öffne **Chat-Einstellungen → Memory Recall** und prüf, ob **Erinnerungen** auf **Einfach** steht.
 2. Öffne **Access memories for this chat**. Sieh dir unter **Memories for This Chat** den Status jedes Abschnitts an.
 3. **Waiting for vector** bedeutet, dass die Erinnerung noch verarbeitet wird. Warte und schreib dann weiter.
-4. **Embedding nicht verfügbar** bedeutet, dass keine Embedding-Quelle funktioniert. Richte ein Embedding-Konto ein oder lass das eingebaute Embedding-Modell laden. Soll eine Quelle für jeden Chat gelten, wähl sie für die Aufgabe **Embeddings** auf der Seite **Aufgaben** unter **Verbindungen** aus (**Aufgaben ›** unter **Hauptmodell**).
+4. **Embedding nicht verfügbar** bedeutet, dass keine Embedding-Quelle funktioniert. Richte eine Embedding-Verbindung ein oder lass das eingebaute Embedding-Modell laden. Soll eine Quelle für jeden Chat gelten, wähl sie für die Aufgabe **Embeddings** auf der Seite **Aufgaben** unter **Verbindungen** aus (**Aufgaben ›** unter **Hauptmodell**).
 
 Eine Erinnerung entsteht erst nach mindestens 5 neuen Nachrichten. Recall zeigt nur Erinnerungen, die eng zu deiner neuen Nachricht passen, und kann deshalb nichts liefern, obwohl Erinnerungen vorhanden sind.
 
@@ -263,16 +263,16 @@ Ein ruhig leuchtender Punkt auf der Schaltfläche **Chat-Einstellungen** oder ei
 2. Klick auf **Fix**. Fix repariert mit dem Hilfsmodell jede Szene, die sich reparieren lässt, und ändert nie Zusammenfassungen, die du bearbeitet hast.
 3. Wähl jede Szenennummer unter **need your review** aus, prüf ihren Text und ihre Charaktere in **Access memories for this chat** und klick auf **Save correction** (Korrektur speichern).
 
-Bricht **Fix** mit einem Fehler ab, prüf das Konto des Hilfsmodells und klick dann auf **Resume processing** (Verarbeitung fortsetzen) oder erneut auf **Fix**. Siehe [Gedächtnisprobleme beheben](agents/memory.md#fixing-memory-problems).
+Bricht **Fix** mit einem Fehler ab, prüf die Verbindung des Hilfsmodells und klick dann auf **Resume processing** (Verarbeitung fortsetzen) oder erneut auf **Fix**. Siehe [Gedächtnisprobleme beheben](agents/memory.md#fixing-memory-problems).
 
 ### Es entstehen keine Zusammenfassungen
 
-Zusammenfassungen brauchen ein funktionierendes Konto für Text.
+Zusammenfassungen brauchen eine funktionierende Verbindung für Text.
 
-- Roleplay: Öffne **Chat-Einstellungen → Chat-Zusammenfassung**, prüf, ob ein Konto eingetragen ist, und hol mit **Ältere Nachrichten zusammenfassen** einen älteren Chat nach.
-- Conversation: Öffne **Automatische Zusammenfassung** und wiederhol mit **Backfill** die fehlgeschlagenen Tage.
+- Roleplay: Öffne **Chat-Einstellungen → Summaries**, prüf, ob eine Verbindung eingetragen ist, und hol mit **Ältere Nachrichten zusammenfassen** einen älteren Chat nach.
+- Conversation: Öffne **Chat-Einstellungen → Summaries** und wiederhol mit **Backfill** die fehlgeschlagenen Tage.
 - Verlangt dein Chat eine Freigabe für Schreibzugriffe von Agenten, wartet eine KI-Zusammenfassung auf deine Prüfung.
-- Eine Zusammenfassung, die immer wieder scheitert, etwa wegen eines falschen API-Keys, wird später erneut versucht. Reparier das Konto und nutz dann **Backfill**.
+- Eine Zusammenfassung, die immer wieder scheitert, etwa wegen eines falschen API-Keys, wird später erneut versucht. Reparier die Verbindung und nutz dann **Backfill**.
 
 ## Probleme mit herunterladbaren Agenten
 
@@ -312,10 +312,10 @@ Starte Marinara danach neu und klick im Fenster für die Sprite-Generierung auf 
 Storyboards machen aus fertiger Erzählung Keyframe-Bilder und optional Clips. Siehe die [Anleitung zum Storyboard-Agenten](game/storyboard.md) und [Game Mode: Erste Schritte](game/getting-started.md).
 
 - Installier **Storyboard** über **Library → Agents** und schalte dann **Agenten aktivieren** und **Storyboards aktivieren** für den Chat ein.
-- Keyframes brauchen ein Bildkonto. Clips brauchen zusätzlich ein Videokonto.
+- Keyframes brauchen eine Bildverbindung. Clips brauchen zusätzlich eine Videoverbindung.
 - Game, automatisch: Öffne **Chat-Einstellungen → Agenten → Storyboards** und prüf, ob **Automatische Storyboard-Illustrationen** eingeschaltet ist. Für Clips schaltest du **Automatische Storyboard-Animationen** ein.
 - Manuelles Szenenvideo: Öffne **Chat-Einstellungen → Galerie**, generier ein Bild oder lade eines hoch und nutz dann **Video** oder **Animate**. Sieh im Tab **Videos** nach.
-- Roleplay: Füg den Agenten **Storyboard** zum Chat hinzu. Wähl **Still images** oder **Animations**, leg **Messages per episode** fest und wähl das Bildkonto. **Manual only** startet über **Create storyboard** im Bereich **Gallery** der **Chat-Einstellungen**.
+- Roleplay: Füg den Agenten **Storyboard** zum Chat hinzu. Wähl **Still images** oder **Animations**, leg **Messages per episode** fest und wähl die Bildverbindung. **Manual only** startet über **Create storyboard** im Bereich **Gallery** der **Chat-Einstellungen**.
 - Funktioniert ein eigener Prompt besser, wenn alle Charaktere zusammengefasst sind, schalte **NovelAI-Charakter-Prompts verwenden** aus.
 - Langsame Dienste können in ein Zeitlimit laufen. Erhöh `IMAGE_GEN_TIMEOUT_MS` oder `VIDEO_GEN_TIMEOUT_MS` in der `.env` und starte Marinara dann neu.
 - Wenn du `Outbound response exceeded 31457280 bytes` siehst, hat die Antwort des Bilddienstes das Standardlimit von 30 MiB für Antworten überschritten, die Marinara in den Arbeitsspeicher lädt. ComfyUI kann dieses Limit erreichen, wenn es den Workflow oder Referenzbilder in die Datei einbettet. Schalte die Metadaten in ComfyUI aus oder erhöh `IMAGE_GEN_MAX_RESPONSE_BYTES` in der `.env` und starte Marinara neu. Die gesonderten Limits für 4K-Bilder, die von der nativen Gemini-API gestreamt werden, stehen unter [Zeitlimits und Größenlimits für Bildantworten](CONFIGURATION.md#timeouts).
@@ -333,7 +333,7 @@ Bei der Welteinrichtung und beim Beenden einer Sitzung bietet das Fenster zuerst
 ## Stimme, Anrufe und TTS
 
 - **Charaktere sprechen in einem Anruf nicht.** Text to Speech (Sprachausgabe) ist nicht eingerichtet. Öffne **Connections → Text to Speech**, schalte es ein, wähl eine Quelle, trag deinen Key ein, such eine Stimme aus und speichere. Ein Charakter ohne Stimme erscheint nur als Text.
-- **Die Sprachausgabe bricht mit „No audio after N s“ ab.** Dein Sprachserver ist langsamer, als Marinara wartet, was bei einem lokalen Server auf einem Laptop häufig vorkommt. `N` ist dein aktuelles Zeitlimit. Erhöh **Request timeout (seconds)** unter **Connections → Text to Speech** oder in dem Audio-Konto, das die Meldung nennt. Siehe [Zeitlimit für Anfragen](media/tts-setup.md#request-timeout).
+- **Die Sprachausgabe bricht mit „No audio after N s“ ab.** Dein Sprachserver ist langsamer, als Marinara wartet, was bei einem lokalen Server auf einem Laptop häufig vorkommt. `N` ist dein aktuelles Zeitlimit. Erhöh **Request timeout (seconds)** unter **Connections → Text to Speech** oder in der Audio-Verbindung, die die Meldung nennt. Siehe [Zeitlimit für Anfragen](media/tts-setup.md#request-timeout).
 - **Das Mikrofon funktioniert nicht.** Installier **Calls** über **Library → Agents**. Öffne dann **Connections → Speech to text**, such unter **On this device** (auf diesem Gerät) nach **Local speech model**, wähl ein Whisper-Modell und klick auf **Download Whisper**. Firefox braucht das, weil ihm die Spracherkennung im Browser fehlt. Wenn du Calls deinstallierst, werden seine Whisper-Modelle gelöscht. Du kannst auch einen eigenen Server nutzen: Siehe [Einen eigenen Speech-to-Text-Server nutzen](conversation/calls.md#use-your-own-speech-to-text-server).
 - **Local Whisper is disabled in Lite mode.** Das Lite-Image kann das lokale Sprachmodell nicht ausführen. Nutz eine vollständige Installation.
 

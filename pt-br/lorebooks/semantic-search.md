@@ -12,9 +12,9 @@ Você precisa primeiro de uma fonte de embeddings, depois do botão liga/desliga
 
 ### Passo 1: escolha uma fonte de embeddings
 
-Antes de começar: você precisa de uma conta cujo serviço ofereça embeddings ou do modelo embutido. Nem todo serviço oferece embeddings. Se o seu não oferecer, o editor pede que você escolha uma conta dedicada a embeddings.
+Antes de começar: você precisa de uma conexão cujo serviço ofereça embeddings ou do modelo embutido. Nem todo serviço oferece embeddings. Se o seu não oferecer, o editor pede que você escolha uma conexão dedicada a embeddings.
 
-Opção 1: uma conta com um modelo de embeddings.
+Opção 1: uma conexão com um modelo de embeddings.
 
 1. Abra **Connections** (Conexões) e clique no modelo para abrir **Edit model** (editar modelo).
 2. Clique em **More** (mais) e localize **Semantic search (embeddings)** (busca semântica por embeddings).
@@ -22,11 +22,11 @@ Opção 1: uma conta com um modelo de embeddings.
 4. Salve o modelo.
 5. Clique em **Test embedding** (testar embedding) para conferir. Marinara salva primeiro, gera o embedding de um exemplo curto e mostra o tamanho do vetor, como "1536 dimensions", ou o erro que o serviço devolveu.
 
-Para enviar as requisições de embeddings pela chave e pelo endereço de outra conta, escolha essa conta em **Embedding provider** (provedor de embeddings). O padrão é **Same as this provider** (o mesmo deste provedor). Se a conta escolhida tiver um modelo de embeddings próprio, Marinara o usa. Caso contrário, usa o nome de modelo digitado aqui.
+Para enviar as requisições de embeddings pela chave e pelo endereço de outra conexão, escolha essa conexão em **Embedding provider** (provedor de embeddings). O padrão é **Same as this provider** (o mesmo deste provedor). Se a conexão escolhida tiver um modelo de embeddings próprio, Marinara o usa. Caso contrário, usa o nome de modelo digitado aqui.
 
 Opção 2: o modelo embutido. Ele roda no seu computador, sem chave de API, e se chama **Built-in model** (modelo embutido) no seletor. Ele aparece depois que você o baixa e fica oculto nas versões Lite. Veja [Configuração do Sidecar](../connections/local-model.md).
 
-Para tornar uma fonte o padrão de todas as contas que não definem nenhuma, abra **Connections** e escolha-a na tarefa **Embeddings**. A configuração própria de uma conta continua tendo prioridade. A opção padrão, **Marinara's own search** (a busca do próprio Marinara), mantém o modelo embutido como alternativa.
+Para tornar uma fonte o padrão de todas as conexões que não definem nenhuma, abra **Connections** e escolha-a na tarefa **Embeddings**. A configuração própria de uma conexão continua tendo prioridade. A opção padrão, **Marinara's own search** (a busca do próprio Marinara), mantém o modelo embutido como alternativa.
 
 ### Passo 2: ative Vectors
 
@@ -39,11 +39,11 @@ Com **Vectors** desativado, o painel diz "Semantic search is disabled by the lor
 
 ### Passo 3: vetorize as entradas
 
-1. No painel **Semantic search (embeddings)**, escolha uma fonte no menu suspenso. A primeira opção é **No semantic search**. Em seguida vem **Built-in model**, quando disponível, e depois as suas contas elegíveis.
+1. No painel **Semantic search (embeddings)**, escolha uma fonte no menu suspenso. A primeira opção é **No semantic search**. Em seguida vem **Built-in model**, quando disponível, e depois as suas conexões elegíveis.
 2. Clique em **Vectorize N missing**, por exemplo "Vectorize 5 missing".
 3. Espere. Um chip mostra o progresso, como "8/12 entries vectorized", e fica verde quando todas terminam.
 
-Se não funcionou: sem modelo de embeddings em nenhuma conta, o painel diz "No connections with an embedding model configured. Set an Embedding Model on a connection first." Conclua o passo 1 e tente de novo.
+Se não funcionou: sem modelo de embeddings em nenhuma conexão, o painel diz "No connections with an embedding model configured. Set an Embedding Model on a connection first." Conclua o passo 1 e tente de novo.
 
 ## O painel Semantic search (embeddings)
 
@@ -72,7 +72,7 @@ Um **Score Threshold** baixo, como 0.2, deixa passar mais entradas, mas corre o 
 
 Os vetores salvos pertencem ao modelo que os criou. Depois de trocar de modelo, use **Re-vectorize N entries** ou **Re-vectorize all** para que todas as entradas usem o mesmo modelo. Uma execução "missing only" que devolve um tamanho de vetor diferente é recusada com "Embedding dimensions changed. Use Re-vectorize all entries instead of only missing entries before switching embedding models."
 
-Uma falha é silenciosa. Durante o chat, Marinara gera o embedding das suas mensagens com o modelo de embeddings da conta ativa, ou com o modelo do **Embedding provider** dela. Se a conta não definir nenhum dos dois, usa a fonte da tarefa **Embeddings** ou o modelo embutido. Se o tamanho de vetor desse modelo for diferente do dos vetores das suas entradas, Marinara pula essas entradas na correspondência semântica e não mostra nenhum erro. Vetorize com a mesma fonte que você usa no chat, e vetorize de novo depois de qualquer troca de modelo.
+Uma falha é silenciosa. Durante o chat, Marinara gera o embedding das suas mensagens com o modelo de embeddings da conexão ativa, ou com o modelo do **Embedding provider** dela. Se a conexão não definir nenhum dos dois, usa a fonte da tarefa **Embeddings** ou o modelo embutido. Se o tamanho de vetor desse modelo for diferente do dos vetores das suas entradas, Marinara pula essas entradas na correspondência semântica e não mostra nenhum erro. Vetorize com a mesma fonte que você usa no chat, e vetorize de novo depois de qualquer troca de modelo.
 
 ## A busca semântica e o Knowledge Router
 

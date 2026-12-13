@@ -1,10 +1,10 @@
 # Cómo gestionar tu lista de chats
 
-Tus chats están en la barra lateral de la derecha, en **Chats**. Haz clic en **Library** (Biblioteca) arriba a la derecha para mostrar u ocultar la barra lateral y luego elige **Chats** en el selector de su parte superior (el otro lado es **Library**). En un teléfono o una tableta, toca el botón de la pila arriba a la derecha; la barra lateral se desliza sobre la página con el mismo selector. Usa la lista de Chats para empezar, encontrar, ordenar, organizar y eliminar chats.
+Tus chats están en la barra lateral de la derecha, en **Chats**. Haz clic en **Library** (Biblioteca) arriba a la derecha para mostrar la barra lateral y luego elige **Chats** en el selector de su parte superior (el otro lado es **Library**). Mientras se muestra la barra lateral, el botón **Library** está iluminado; haz clic de nuevo para ocultar la barra lateral. En un teléfono o una tableta, toca el botón de la pila arriba a la derecha; la barra lateral se desliza sobre la página con el mismo selector. Usa la lista de Chats para empezar, encontrar, ordenar, organizar y eliminar chats.
 
 ## La lista de chats y las pestañas de modo
 
-En la parte superior están **Importar**, **Nueva carpeta**, **Seleccionar chats**, **Eliminados recientemente** y **Nuevo**. En un teléfono, todos salvo **Nuevo** están en el menú **⋯** de al lado. Debajo hay tres pestañas de modo, cada una con la cantidad de chats que contiene. Cada pestaña solo muestra los chats de ese modo. Si no hay ningún chat abierto, la lista empieza en el modo de tu chat más reciente; un chat abierto muestra la pestaña de su propio modo. En una barra lateral muy estrecha, las pestañas primero ocultan sus iconos y recuentos, y solo después abrevian **Conversation** como **Convo**.
+En la parte superior están **Importar**, **Nueva carpeta**, **Seleccionar chats**, **Archived chats** (Chats archivados), **Eliminados recientemente** y **Nuevo**. En un teléfono, todos salvo **Nuevo** están en el menú **⋯** de al lado. Debajo hay tres pestañas de modo, cada una con la cantidad de chats que contiene. Cada pestaña solo muestra los chats de ese modo. Si no hay ningún chat abierto, la lista empieza en el modo de tu chat más reciente; un chat abierto muestra la pestaña de su propio modo. En una barra lateral muy estrecha, las pestañas primero ocultan sus iconos y recuentos, y solo después abrevian **Conversation** como **Convo**.
 
 | Pestaña | Modo |
 | --- | --- |
@@ -12,20 +12,32 @@ En la parte superior están **Importar**, **Nueva carpeta**, **Seleccionar chats
 | **Roleplay** | Roleplay: una escena con personajes y seguimiento del mundo. |
 | **Game** | Game (Juego): un RPG para un solo jugador dirigido por la IA. |
 
-Cada fila muestra el nombre del chat y los avatares de sus personajes. En los chats de Conversation, un punto de color sobre un avatar muestra el estado de ese personaje. Una insignia roja es el número de mensajes sin leer. Una fila con un pequeño icono de rama y un número es un chat con varias ramas, agrupadas en una sola fila. Consulta [Ramas de chat](branches.md). Al final de cada fila se muestra cuándo se usó el chat por última vez y cuántos mensajes tiene. Desactiva cualquiera de los dos en **Configuración → Apariencia → Distribución**. Lo último de la fila es **Más acciones** (⋯). Abre el mismo menú que al hacer clic derecho en la fila: **Fijar**, **Cambiar nombre**, **Etiquetas**, **Mover a carpeta** y **Eliminar**. **Mover a carpeta** solo aparece cuando la pestaña tiene al menos una carpeta. En una pantalla táctil abre ese menú como un panel, el mismo que aparece al mantener pulsada la fila. Las filas de ramas y carpetas también tienen un menú ⋯. En una barra lateral estrecha, el ⋯ aparece al pasar el cursor sobre la fila. En una computadora, al pasar el cursor sobre una fila también se muestra una vista previa del chat.
+Cada fila muestra el nombre del chat y los avatares de sus personajes. En los chats de Conversation, un punto de color sobre un avatar muestra el estado de ese personaje. Una insignia roja es el número de mensajes sin leer. Una fila con un pequeño icono de rama y un número es un chat con varias ramas, agrupadas en una sola fila. Consulta [Ramas de chat](branches.md). Al final de cada fila se muestra cuándo se usó el chat por última vez y cuántos mensajes tiene. Desactiva cualquiera de los dos en **Configuración → Apariencia → Distribución**. Lo último de la fila es **Más acciones** (⋯). Abre el mismo menú que al hacer clic derecho en la fila: **Cambiar nombre**, **Etiquetas**, **Mover a carpeta**, **Fijar**, **Exportar**, **Archive** (Archivar) y **Eliminar**, en el mismo orden que el menú de una fila de Biblioteca. **Mover a carpeta** solo aparece cuando la pestaña tiene al menos una carpeta. En una pantalla táctil abre ese menú como un panel, el mismo que aparece al mantener pulsada la fila. Las filas de ramas y carpetas también tienen un menú ⋯. En una barra lateral estrecha, el ⋯ aparece al pasar el cursor sobre la fila. En una computadora, al pasar el cursor sobre una fila también se muestra una vista previa del chat.
 
 Los chats fijados encabezan la lista. Para fijar uno, haz clic en su ⋯ o haz clic derecho sobre él (o deslízalo hacia la izquierda en una pantalla táctil) y elige **Pin** (Fijar).
 
+## Archivar un chat
+
+Archiva un chat para apartarlo sin eliminarlo. Conserva todos sus mensajes y ajustes.
+
+1. Haz clic en el ⋯ de la fila del chat, o haz clic derecho en la fila, y elige **Archive**. En una pantalla táctil, también puedes mantener pulsada la fila y tocar **Archive**.
+
+El chat desaparece de la lista de Chats y de **Chats recientes** en Inicio, junto con todas sus ramas. Aparece durante unos segundos un mensaje **Archived "…"** (Se archivó "…") con **Deshacer**. Un chat archivado no envía mensajes por su cuenta. Search (<kbd>Ctrl</kbd>+<kbd>K</kbd>) sigue encontrándolo, debajo de los chats que no están archivados, y lo marca como **Archived** (Archivado).
+
+Para ver tus chats archivados, haz clic en **Archived chats** (la caja) en la parte superior de la lista de Chats. En un teléfono está en el menú **⋯** junto a **Nuevo**. La lista muestra entonces solo los chats archivados, con **Showing archived chats** (Mostrando chats archivados) encima. Haz clic en **Back to all chats** (Volver a todos los chats) para salir. Si todos los chats de una pestaña están archivados, la pestaña vacía también ofrece **Show archived chats** (Mostrar chats archivados).
+
+Para recuperar un chat, abre **Archived chats**, haz clic en el ⋯ de la fila y elige **Unarchive** (Desarchivar).
+
 ## Cómo empezar un chat
 
-Antes de empezar: añade al menos una cuenta en **Connections** (Conexiones). Consulta [Cómo conectarte a un proveedor de IA](../connections/connecting-to-a-provider.md).
+Antes de empezar: añade al menos una conexión en **Connections** (Conexiones). Consulta [Cómo conectarte a un proveedor de IA](../connections/connecting-to-a-provider.md).
 
 1. Haz clic en la pestaña del modo que quieras.
 2. Haz clic en **New** (Nuevo) en la parte superior de la lista. Su tooltip es **New Conversation**, **New Roleplay** o **New Game**, según la pestaña. También puedes iniciar uno desde **Conversation**, **Roleplay** o **Game** en Home.
 
 Marinara crea el chat y abre su página de configuración en una pestaña nueva: una página con las opciones principales y **Más opciones** para el resto. Consulta [Modo Conversation: primeros pasos](../conversation/getting-started.md), [Modo Roleplay: primeros pasos](../roleplay/getting-started.md) y [Game Mode: primeros pasos](../game/getting-started.md). Hasta que termines la configuración, el chat no aparece en la lista. Si sales de la configuración y eliges conservarlo, aparece como **Configuración sin terminar**, para que puedas volver a él. El chat empieza con el nombre **Nueva conversación**, **Nuevo roleplay** o **Nueva partida**. Una vez que eliges sus personajes, toma sus nombres, como **Luna** o **Luna, Sam**, tanto si lo iniciaste desde la pantalla de inicio como desde la lista de Chats o la página de un personaje. Si otro chat ya tiene ese nombre, el nuevo se numera: **Luna (2)**, **Luna (3)**. El modo no forma parte del nombre, porque todas las listas lo muestran al lado. Si guardaste una configuración de chat predeterminada marcada con una estrella para Conversation o Roleplay, Marinara la aplica al chat nuevo. Consulta [Configuraciones de chat](settings-profiles.md).
 
-Si no funcionó: si no tienes ninguna cuenta guardada, se abre la ventana **Nueva conexión** en lugar de un chat. Elige un servicio, haz clic en **Connect** (Conectar) y luego elige un modelo. Los pasos completos están en [Cómo conectarte a un proveedor de IA](../connections/connecting-to-a-provider.md).
+Si no funcionó: si no tienes ninguna conexión guardada, se abre la ventana **Nueva conexión** en lugar de un chat. Elige un servicio, haz clic en **Connect** (Conectar) y luego elige un modelo. Los pasos completos están en [Cómo conectarte a un proveedor de IA](../connections/connecting-to-a-provider.md).
 
 ## Cómo importar un chat
 
@@ -67,10 +79,13 @@ El ajuste de toda la app **Confirm before deleting** (Confirmar antes de elimina
 
 ### Eliminados recientemente
 
-Los chats eliminados permanecen en **Eliminados recientemente** durante 30 días y luego se eliminan definitivamente. Para abrirlo, haz clic en **Eliminados recientemente** (la caja con una flecha) en la parte superior de la lista de Chats. En un teléfono está en el menú **⋯** junto a **Nuevo**. También puedes abrirlo desde **Configuración → Datos → Copias de seguridad y restauración → Chats eliminados → Abrir Eliminados recientemente**.
+Los chats, personajes, personas, lorebooks y presets eliminados permanecen en **Eliminados recientemente** durante 30 días y luego se eliminan definitivamente. Para abrirlo, haz clic en **Eliminados recientemente** (la papelera) en la parte superior de la lista de Chats. En un teléfono está en el menú **⋯** junto a **Nuevo**. Search (<kbd>Ctrl</kbd>+<kbd>K</kbd>) también lo encuentra. También puedes abrirlo desde **Configuración → Datos → Copias de seguridad y restauración → Eliminados recientemente → Abrir Eliminados recientemente**.
 
-- **Restaurar** en una fila devuelve ese chat a la lista. **Eliminar ahora** elimina ese chat definitivamente.
-- **Vaciar la papelera** elimina todos los chats que contiene definitivamente. Esta acción no se puede deshacer.
+El menú **Mostrar** elige qué contiene la lista: **Todo**, **Chats**, **Personajes**, **Personas**, **Lorebooks** o **Presets**. La columna **Tipo** indica qué es cada fila.
+
+- **Restaurar** en una fila devuelve ese elemento a su lugar. Un personaje, una persona, un lorebook o un preset restaurado conserva todo lo que tenía vinculado: los chats que lo usaban, los enlaces a lorebooks, el avatar, los sprites y la galería.
+- **Eliminar ahora** elimina ese elemento definitivamente, con sus imágenes.
+- **Vaciar la papelera** elimina definitivamente todo lo que muestra la lista. Esta acción no se puede deshacer.
 
 ## Carpetas de chat
 
@@ -103,7 +118,7 @@ Haz clic en **Tags** (Etiquetas; el botón de etiqueta junto al cuadro de búsqu
 
 ### Encontrar un mensaje en todos los chats
 
-Pulsa <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>F</kbd> (<kbd>⌘</kbd>+<kbd>Shift</kbd>+<kbd>F</kbd> en Mac), o búscalo con el botón de búsqueda de la barra superior. Busca en todos los chats y puede filtrar por modo, personaje, remitente y fecha.
+Pulsa <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>F</kbd> (<kbd>⌘</kbd>+<kbd>Shift</kbd>+<kbd>F</kbd> en Mac), o búscalo con el botón **+** (Search) de la barra superior. Busca en todos los chats y puede filtrar por modo, personaje, remitente y fecha.
 
 ### Ordenar
 
@@ -143,4 +158,4 @@ Para mantener la app rápida, la lista de Chats no se recarga constantemente:
 
 ## Chats recientes en la pantalla de inicio
 
-La pantalla de inicio tiene un widget **Recent chats** (Chats recientes) con tus chats más recientes. Cada uno muestra su nombre, una insignia de modo, cuándo se jugó por última vez y el inicio de su último mensaje. Haz clic en un chat para abrirlo. Si no tienes chats, dice **Your chats will show here** (Tus chats aparecerán aquí). Consulta [Widgets de inicio](../home/welcome.md#home-widgets).
+La pantalla de inicio tiene un widget **Recent chats** (Chats recientes) con tus chats más recientes. Cada uno muestra su nombre, una insignia de modo, cuándo se jugó por última vez y el inicio de su último mensaje. Los chats siguen el mismo orden que **Recientes** en la barra lateral: primero el mensaje más nuevo. Una respuesta regenerada o continuada cuenta como nueva. Haz clic en un chat para abrirlo. Si no tienes chats, dice **Your chats will show here** (Tus chats aparecerán aquí). Consulta [Widgets de inicio](../home/welcome.md#home-widgets).

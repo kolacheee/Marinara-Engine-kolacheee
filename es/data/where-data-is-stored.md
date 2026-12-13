@@ -36,7 +36,7 @@ Tus imágenes, audio y otros archivos están en sus propias carpetas junto a `st
 | `custom-stickers` | Imágenes de stickers personalizados |
 | `notification-sounds` | Tu sonido de notificación personalizado |
 | `long-term-memory` | Datos del agente de memoria a largo plazo |
-| `lorebooks/images`, `prompts/images`, `agents/images`, `connections/images` | Imágenes adjuntas a lorebooks, presets, agentes y cuentas |
+| `lorebooks/images`, `prompts/images`, `agents/images`, `connections/images` | Imágenes adjuntas a lorebooks, presets, agentes y conexiones |
 
 La carpeta de datos también contiene `backups/` (tus [copias de seguridad automáticas](backup-and-restore.md#automatic-backups)) y el archivo de la clave de cifrado. **Descargar copia de seguridad** incluye todas las carpetas de la tabla, `storage` y el archivo de la clave.
 

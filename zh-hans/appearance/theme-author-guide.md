@@ -166,7 +166,7 @@ mari-protected, mari-theme-important, theme, base, components, utilities, mari-a
 | `--mari-home-widget-font`, `--mari-home-widget-title-font`, `--mari-home-widget-title-size`, `--mari-home-widget-title-color`, `--mari-home-widget-eyebrow-size`, `--mari-home-widget-text-size`, `--mari-home-widget-muted` | 首页组件的字体样式。文字需要更多空间时，组件会增高，不会裁掉文字。 |
 | `--mari-home-widget-eyebrow-color`, `--mari-home-widget-action-size`, `--mari-professor-sprite-scale` | 组件标题上方的小标签、Professor Mari 的 Ask(询问) 按钮文字，以及 Mari 图片的大小（1 = 默认） |
 | `--mari-home-wash` | 首页叠加在背景图上的色调（默认：卡片颜色的 65%）；`transparent` 会完整显示图片。 |
-| `--mari-home-art` | `none` 隐藏首页卡片上的默认图片；这些图片按需加载，隐藏时不会下载。它们是单张卡片里的小图（What's new、Around the table），不是首页背景：首页后面的图片是应用背景图。 |
+| `--mari-home-art` | `none` 隐藏首页卡片上的默认图片；这些图片按需加载，隐藏时不会下载。它们是单张卡片里的小图（What's new、Community），不是首页背景：首页后面的图片是应用背景图。 |
 | `--mari-ambient` （以及 `-opacity`, `-blend`, `-animation`） | 环境叠加层：见“环境叠加层” |
 | `--mari-icon-send`, `--mari-icon-stop`, `--mari-icon-attach`, `--mari-icon-emoji` | 用图片替换消息框图标（`background-image` 值） |
 | `--mari-cursor`, `--mari-cursor-pointer` | 图片鼠标指针（完整的 `cursor` 值）。主题启用时优先于 Custom Mouse Pointer(自定义鼠标指针)。 |

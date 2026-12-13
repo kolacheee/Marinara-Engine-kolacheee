@@ -124,7 +124,7 @@ Kopia zabezpieczająca zajmuje tyle samo miejsca co pełna kopia zapasowa. Żeby
 **Importuj profil** nigdy nie przywraca kluczy API ani adresów webhooków, nawet z pliku `.zip` utworzonego przez **Pobierz kopię zapasową**. Klucz API to tajny kod otrzymany od usługi. Te wartości są wyczyszczone w pliku profilu oraz w profilu wewnątrz kopii zapasowej. Po imporcie na nowym komputerze wpisz je ponownie:
 
 1. Otwórz **Biblioteka → Połączenia**.
-2. Otwórz każde używane konto, wpisz klucz API i zapisz. Zobacz [Łączenie z dostawcą AI](../connections/connecting-to-a-provider.md).
+2. Otwórz każde używane połączenie, wpisz klucz API i zapisz. Zobacz [Łączenie z dostawcą AI](../connections/connecting-to-a-provider.md).
 3. Wpisz ponownie adres webhooka w każdym własnym narzędziu, które go używa.
 
 Niektóre ustawienia czatu z adresami lub kluczami (Discord, DeepL, Intiface) też są puste po imporcie. Wpisz je ponownie w **Ustawienia czatu** każdego czatu.
@@ -132,7 +132,7 @@ Niektóre ustawienia czatu z adresami lub kluczami (Discord, DeepL, Intiface) te
 Niektóre ustawienia należą do instalacji, w której je ustawisz. Profil je pomija, a import zachowuje wartości już obecne w tej instalacji. Ustaw je ponownie na nowym komputerze:
 
 - powiadomienia push: **Wysyłaj powiadomienia push**, **Serwer ntfy** i **Temat** (zobacz [Powiadomienia](../settings/settings-overview.md#notifications));
-- ustawienia asystentki Professor Mari: **Tryb uprawnień**, **Silnik** i **Przeczytaj podręcznik przed pierwszym zapisem**;
+- ustawienia asystentki Professor Mari: **Tryb uprawnień**, **Jak pracuje** i **Przeczytaj podręcznik przed pierwszym zapisem**;
 - **Zezwalaj na import własnych agentów** i **Zezwalaj na import rozszerzeń innych firm**;
 - adres i klucz API usługi syntezy mowy oraz serwera rozpoznawania mowy. Głosy i pozostałe ustawienia mowy nadal są przenoszone z profilem.
 

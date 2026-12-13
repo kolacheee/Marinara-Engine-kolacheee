@@ -5,15 +5,13 @@
 ## 페르소나 만들기
 
 1. **Library**(라이브러리)를 열고 **Personas**(페르소나)를 여세요.
-2. 위쪽의 **New persona**(새 페르소나)를 클릭하세요. **Create persona**(페르소나 만들기) 창이 열립니다. (격자의 **New persona** 타일에서는 템플릿도 고를 수 있습니다.)
-3. 원하면 캐릭터를 만들 때처럼 둥근 그림을 클릭해 아바타를 고르세요.
-4. **Name \***(이름 \*)에 이름을 입력하세요. 필수 항목은 이것 하나뿐입니다.
-5. **Create persona**를 클릭하세요.
+2. 위쪽의 **New persona**(새 페르소나)를 클릭하세요. 아직 저장되지 않은 새 페르소나가 페이지로 열립니다. (격자의 **New persona** 타일에서는 템플릿도 고를 수 있습니다.)
+3. 원하면 캐릭터를 만들 때처럼 **Choose avatar**(아바타 선택)를 클릭해 사진을 추가하세요.
+4. **Name**(이름)을 입력하세요. 유일한 필수 필드입니다.
+5. **Description**(설명)에 이름, 외모, 행동 방식을 적으세요.
+6. 위쪽의 **Save**(저장)를 클릭하세요. 이 전에는 아무것도 저장되지 않습니다.
 
-페르소나는 설명이 빈 상태로 만들어지고 Persona Editor(페르소나 편집기)에서 열립니다.
-
-5. **Card**(카드) 아래에서 **Description**(설명)에 내 이름, 외모, 행동 방식을 적으세요.
-6. 위쪽의 **Save**(저장)를 클릭하세요.
+페르소나가 저장되고 Persona Editor에서 열리면 나머지를 채울 수 있습니다. 클래식 레이아웃에서는 **New persona**를 클릭하면 **Create persona**(페르소나 만들기) 창이 열립니다.
 
 그런 다음 사용할 채팅에서 이 페르소나를 고르세요. [채팅에서 페르소나 선택하기](choosing-your-persona.md)를 참고하세요.
 
@@ -59,7 +57,7 @@ Persona Editor는 자체 탭의 페이지로 열립니다. 위쪽 경로에는 *
 
 자동으로 저장되는 내용은 없습니다. 저장하지 않은 변경 사항이 있는 상태로 편집기를 나가면 Marinara가 먼저 **Save**, **Don't save**(저장 안 함), **Keep editing**(계속 편집) 중 하나를 고르도록 묻습니다.
 
-**On this persona**(이 페르소나에 적용)에는 페르소나의 구성 요소인 **Card**(**Description** 포함), **Lorebook**(로어북), **Details**(세부 정보)가 나열됩니다. 클릭하면 해당 부분으로 이동합니다. 나머지 요소에는 **+**가 붙어 있습니다. **Images**(이미지), **Colors**(색상), **Conversation profile**(대화 프로필), **Roleplay stats**(롤플레이 스탯), **Game Mode**(게임 모드)를 클릭하면 페이지에 추가됩니다.
+**On this persona**(이 페르소나에 적용)에는 페르소나의 구성 요소인 **Card**(**Description** 포함), **Persona lorebook**(페르소나 로어북), **Details**(세부 정보)가 나열됩니다. 클릭하면 해당 부분으로 이동합니다. 나머지 요소에는 **+**가 붙어 있습니다. **Images**(이미지), **Colors**(색상), **Conversation profile**(대화 프로필), **Roleplay stats**(롤플레이 스탯), **Game Mode**(게임 모드)를 클릭하면 페이지에 추가됩니다.
 
 창이 매우 넓으면 페르소나 편집기에도 Character Editor와 같은 **Inspector**(검사기)가 필드 옆에 표시됩니다([매우 넓은 창의 Inspector](creating-and-editing-characters.md#the-inspector-on-a-very-wide-window) 참고). **Preview**(미리보기)에는 페르소나의 **Description**, **Personality**(성격), **Appearance**(모양), **Backstory**(배경 이야기)가 표시되고 `{{user}}`는 페르소나 이름으로 표시됩니다. **Chats with this persona**(이 페르소나로 하는 채팅)도 있습니다.
 
@@ -71,7 +69,7 @@ Persona Editor는 [캐릭터 편집기](creating-and-editing-characters.md)와 �
 | **Card** | 아래 [Card](#card)을 참고하세요. |
 | **Conversation profile** | Conversation(대화) 모드에서만 쓰이는 필드. [Conversation Mode 프로필](../conversation/profiles.md)을 참고하세요. |
 | **Lorebook** | 이 페르소나가 채팅에 있을 때 작동하는 로어북 항목을 연결합니다. [로어북 개요](../lorebooks/overview.md)를 참고하세요. |
-| **Images** | **Character Sheet**(캐릭터 시트), **Sprites**(스프라이트)(Game과 Roleplay에서 쓰는 캐릭터 그림. **Facial Expressions**, **Full-body**, **Clips**, **Upload Folder**(폴더 업로드) 포함), **Gallery**(갤러리)(참고 이미지와 동영상. **Upload Persona Images**(페르소나 이미지 업로드), **Upload Persona Videos**(페르소나 동영상 업로드) 포함)가 있습니다. [캐릭터 스프라이트](sprites.md)와 [캐릭터와 페르소나 갤러리](galleries.md)를 참고하세요. |
+| **Images** | **Character Sheet**(캐릭터 시트), **Sprites**(스프라이트)(Game과 Roleplay에서 쓰는 캐릭터 그림. **Facial Expressions**, **Full-body**, **Clips**, **Upload Folder**(폴더 업로드) 포함), **Gallery**(갤러리)(참고 이미지와 동영상. **Upload persona images**(페르소나 이미지 업로드), **Upload persona videos**(페르소나 동영상 업로드) 포함)가 있습니다. [캐릭터 스프라이트](sprites.md)와 [캐릭터와 페르소나 갤러리](galleries.md)를 참고하세요. |
 | **Colors** | 이름, 대사, 메시지 말풍선 색상. [캐릭터 색상과 롤플레이 스탯](colors-and-stats.md)을 참고하세요. |
 | **Roleplay stats**와 **Game Mode** | 상태 막대, RPG 속성, Game Mode 블록. 아래 [Roleplay stats와 Game Mode](#roleplay-stats-and-game-mode)를 참고하세요. |
 
@@ -110,7 +108,7 @@ Persona Editor는 [캐릭터 편집기](creating-and-editing-characters.md)와 �
 
 - 각 필드 위의 마법봉 버튼으로 필드를 대신 작성할 수 있습니다. [마법봉으로 카드 필드 생성](creating-and-editing-characters.md#write-a-card-field-with-the-wand)을 참고하세요.
 - **Appearance** 아래의 **Wardrobe**(옷장)에는 채팅에서 **Chat settings → Wardrobe**(채팅 설정 → 옷장)로 고를 수 있는 의상과 변신이 들어 있습니다. [옷장으로 캐릭터 꾸미기](creating-and-editing-characters.md#dress-a-character-with-the-wardrobe)를 참고하세요.
-- 각 필드 아래의 **Add alternative field**(대체 필드 추가)로 선택한 채팅에 다른 버전을 줄 수 있습니다. **Active in** 목록에는 이 페르소나를 쓰는 채팅만 표시되며, 채팅에서 다른 페르소나를 선택하면 할당이 일시 중지됩니다. 각 대체 필드에 이름을 붙일 수 있고, **Chat settings → Card field alternatives**(채팅 설정 → 카드 대체 필드)에서 서로 전환할 수 있습니다. [선택한 채팅에서 대체 필드 사용](creating-and-editing-characters.md#use-an-alternative-field-in-selected-chats)을 참고하세요.
+- 각 필드 아래의 **Add alternate field**(대체 필드 추가)로 선택한 채팅에 다른 버전을 줄 수 있습니다. **Active in** 목록에는 이 페르소나를 쓰는 채팅만 표시되며, 채팅에서 다른 페르소나를 선택하면 할당이 일시 중지됩니다. 각 대체 필드에 이름을 붙일 수 있고, **Chat settings → Card field alternates**(채팅 설정 → 카드 대체 필드)에서 서로 전환할 수 있습니다. [선택한 채팅에서 대체 필드 사용](creating-and-editing-characters.md#use-an-alternate-field-in-selected-chats)을 참고하세요.
 - **Version history**(버전 히스토리)는 **Details** 아래에 있습니다. 처음 편집하기 전에는 `Previous persona states will appear here after the next edit.`이 표시됩니다. **Reset**(초기화)은 모든 스냅샷을 삭제하고 버전을 1.0으로 설정합니다. [버전 히스토리](creating-and-editing-characters.md#version-history)를 참고하세요.
 
 <a id="stats-tab"></a>
@@ -141,7 +139,7 @@ Persona Editor는 [캐릭터 편집기](creating-and-editing-characters.md)와 �
 
 복제하려면 행에서 **Duplicate**를 클릭하거나 편집기의 **⋯** 메뉴에서 **Duplicate persona**를 클릭하세요. 복사본의 이름은 "{original name} (Copy)"이며, 카드 필드, 색상, 스탯, Convo 필드가 모두 유지됩니다. 어느 채팅의 페르소나도 바뀌지 않습니다.
 
-삭제하려면 행에서 **Delete**를 클릭하거나 편집기의 **…** 메뉴에서 **Delete persona**를 클릭한 다음 확인하세요. 삭제는 되돌릴 수 없습니다. 여러 개를 삭제하려면 **Select**를 클릭하고 페르소나를 체크한 다음 선택 막대에서 **Delete**를 사용하세요. 삭제에 실패하면 해당 페르소나가 선택된 채로 남으므로 다시 시도할 수 있습니다.
+삭제하려면 행이나 편집기의 **⋯** 메뉴에서 **Delete**를 클릭한 다음 확인하세요. 페르소나가 **Recently deleted**로 이동하며, 확인 메시지에 **Undo**(되돌리기)가 있습니다. 30일 동안 [최근 삭제한 항목](../chats/managing-chats.md#recently-deleted)에서 복원할 수 있습니다. Personas 제목 옆의 **Recently deleted** 버튼을 클릭하면 페르소나가 표시된 상태로 열립니다. 여러 개를 삭제하려면 **Select**를 클릭하고 페르소나를 체크한 다음 선택 막대에서 **Delete**를 사용하세요. 삭제에 실패하면 해당 페르소나가 선택된 채로 남으므로 다시 시도할 수 있습니다.
 
 ## Characters와 Personas 사이에서 카드 옮기기
 
