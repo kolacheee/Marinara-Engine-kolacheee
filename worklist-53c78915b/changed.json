@@ -1,0 +1,778 @@
+{
+ "chat.activeContext.budgetHint.chat": {
+  "old": "Skipped by this chat's Lorebook Token Budget: raise it or set it to 0 in Chat settings → Lorebooks.",
+  "new": "Skipped by this chat's Lorebook Token Budget: raise it or set it to 0 in Chat settings › Lorebooks."
+ },
+ "chat.delete.restoreHint": {
+  "old": "Restore it there within 30 days.",
+  "new": "Restore it within 30 days in Recently deleted: the bin icon above your chats, or Settings › Data."
+ },
+ "chat.help.settings.favoriteLayout": {
+  "old": "Favorite layout: use this arrangement for new chats of the same mode. A chat setup with its own layout takes priority. Tap a filled star to remove the favorite.",
+  "new": "Favorite layout: use this arrangement for new chats of the same mode. A chat setup with its own layout takes priority. Tap a filled pin to remove the favorite."
+ },
+ "chat.roleplayVn.changeAnytime": {
+  "old": "Change this anytime in Settings → Appearance → Roleplay.",
+  "new": "Change this anytime in Settings › Appearance › Roleplay."
+ },
+ "chat.settings.favoriteLayout.hint": {
+  "old": "Use the star beside Reset View to save this arrangement for new chats of this type. A chat setup with its own saved layout takes priority. Click the filled star to stop using this favorite.",
+  "new": "Use the pin beside Reset View to save this arrangement for new chats of this type. A chat setup with its own saved layout takes priority. Click the filled pin to stop using this favorite."
+ },
+ "chat.settings.ruleset.removeMessage": {
+  "old": "{{name}} will have no sheet in this chat, and Add missing sheets will leave them out. Their library sheet is not touched. You can give them a new sheet later from Chat settings → Ruleset.",
+  "new": "{{name}} will have no sheet in this chat, and Add missing sheets will leave them out. Their library sheet is not touched. You can give them a new sheet later from Chat settings › Ruleset."
+ },
+ "chat.settingsProfile.description.conversation": {
+  "old": "A chat setup saves this chat's provider, prompt, agents, tools, translation, memory, and other settings so you can reuse them. It never changes your characters, sprites, summary, tags, or scene prompt. A persona, lorebooks, and background in the chat setup are copied into a chat when you apply it. Star a chat setup to use it for new chats in this mode.",
+  "new": "A chat setup saves this chat's provider, prompt, agents, tools, translation, memory, and other settings so you can reuse them. It never changes your characters, sprites, summary, tags, or scene prompt. A persona, lorebooks, and background in the chat setup are copied into a chat when you apply it. Pin a chat setup to use it for new chats in this mode."
+ },
+ "chat.settingsProfile.description.roleplay": {
+  "old": "A chat setup saves this chat's provider, prompt preset, agents, tools, translation, memory, and other settings so you can reuse them. It never changes your characters, sprites, summary, tags, or scene prompt. A persona, lorebooks, and background in the chat setup are copied into a chat when you apply it. Star a chat setup to use it for new chats in this mode.",
+  "new": "A chat setup saves this chat's provider, prompt preset, agents, tools, translation, memory, and other settings so you can reuse them. It never changes your characters, sprites, summary, tags, or scene prompt. A persona, lorebooks, and background in the chat setup are copied into a chat when you apply it. Pin a chat setup to use it for new chats in this mode."
+ },
+ "chatWindowIntro.description": {
+  "old": "The chat area is fully customizable! You may drag and drop all the buttons and pull out chat settings from their drawers, resize them, pin them, and arrange them however you want. You can reset the layout whenever you want and save your favorite ones for later use in different chats by either favoriting them or saving them in a chat setup. You may even change their appearance; either with custom themes or with the premade setups we've prepared in Settings > Appearance > App.",
+  "new": "The chat area is fully customizable! You may drag and drop all the buttons and pull out chat settings from their drawers, resize them, pin them, and arrange them however you want. You can reset the layout whenever you want and save your favorite ones for later use in different chats by either favoriting them or saving them in a chat setup. You may even change their appearance; either with custom themes or with the premade setups we've prepared in Settings › Appearance › App."
+ },
+ "connections.add.error.unreachable": {
+  "old": "Marinara could not reach {{host}}. Check the address or try again.",
+  "new": "Marinara couldn't reach {{host}}. Check the address, and that the server is running."
+ },
+ "connections.check.noAnswer": {
+  "old": "No answer at this address. Is the server running?",
+  "new": "Marinara couldn't reach the server at this address. Check the address, and that the server is running."
+ },
+ "connections.home.chipHint": {
+  "old": "Tap a job to give it its own model or turn it on.",
+  "new": "Pick a job to give it its own model or turn it on."
+ },
+ "connections.home.mainHelp": {
+  "old": "Main is the model that writes the replies in your chats. Every other job (pictures, summaries, quick answers and more) uses it too, unless you give that job its own model under Jobs.",
+  "new": "Main is the model that writes the replies in your chats. Every other text job (summaries, agents and more) uses it too, unless you give that job its own model under Jobs. Pictures and voice need their own service."
+ },
+ "connections.unreachable.refused": {
+  "old": "The server refused the connection. It may be off.",
+  "new": "The server refused the connection. It may be off, or the port may be wrong."
+ },
+ "connections.unreachable.unreachable": {
+  "old": "The server did not answer.",
+  "new": "Marinara couldn't reach the server. Check the address, and that the server is running."
+ },
+ "editor.avatar.character.cardHint": {
+  "old": "Uploading a character-card PNG? You'll be asked whether to use it as a picture only or also update this card, the same as ⋯ → Update from card file…",
+  "new": "Uploading a character-card PNG? You'll be asked whether to use it as a picture only or also update this card, the same as ⋯ › Update from card file…"
+ },
+ "featureFinder.cardBrowser.summary": {
+  "old": "The Card browser finds and imports character cards from ChubAI, JannyAI, Pygmalion and more: Library > Characters > Browse online.",
+  "new": "The Card browser finds and imports character cards from ChubAI, JannyAI, Pygmalion and more: Library › Characters › Browse online."
+ },
+ "featureFinder.exportChat.summary": {
+  "old": "A chat's ⋯ menu in the chat list has Export…, and so does Chat settings > Chat branches: JSONL, Text, Markdown or Story. Export a range saves only some messages.",
+  "new": "A chat's ⋯ menu in the chat list has Export…, and so does Chat settings › Chat branches: JSONL, Text, Markdown or Story. Export a range saves only some messages."
+ },
+ "featureFinder.presets.summary": {
+  "old": "The prompt the AI gets, as sections in order, plus starting sampler settings such as temperature. Library > Presets.",
+  "new": "The prompt the AI gets, as sections in order, plus starting sampler settings such as temperature. Library › Presets."
+ },
+ "featureFinder.replyLength.summary": {
+  "old": "In Roleplay, Chat settings > Prompt preset > Story choices > Reply length sets how long replies are, from One Sentence to Chapter. Max Output Tokens only cuts a reply off.",
+  "new": "In Roleplay, Chat settings › Prompt preset › Story choices › Reply length sets how long replies are, from One Sentence to Chapter. Max Output Tokens only cuts a reply off."
+ },
+ "featureFinder.sprites.summary": {
+  "old": "Pictures of a character for each mood or pose, shown over Roleplay and Game chats. Open the character, then Images > Sprites.",
+  "new": "Pictures of a character for each mood or pose, shown over Roleplay and Game chats. Open the character, then Images › Sprites."
+ },
+ "featureFinder.walkthroughs.summary": {
+  "old": "Settings > General > Confirmations & help > Walkthroughs replays the welcome tour, this device's walkthrough or a chat mode's help.",
+  "new": "Settings › General › Confirmations & help › Walkthroughs replays the welcome tour or this device's walkthrough, and resets the one-time chat tips."
+ },
+ "featureTips.dismissHint": {
+  "old": "Dismiss this tip. Turn tips off in Settings > General > Confirmations & help.",
+  "new": "Dismiss this tip. Turn tips off in Settings › General › Confirmations & help."
+ },
+ "game.setup.translation.help": {
+  "old": "Translate narration from the first response using Google Translate. Enter a language code, such as en or pl. You can change the provider in Chat settings → Translation.",
+  "new": "Translate narration from the first response using Google Translate. Enter a language code, such as en or pl. You can change the provider in Chat settings › Translation."
+ },
+ "generation.errors.cantReachHost": {
+  "old": "Couldn't reach {{host}}. Check your internet connection, or the address in this Connection.",
+  "new": "Marinara couldn't reach {{host}}. Check the address, and that the server is running."
+ },
+ "generation.errors.connectionRefused": {
+  "old": "{{host}} refused the connection. Is that server running?",
+  "new": "{{host}} refused the connection. It may be off, or the port may be wrong."
+ },
+ "guideQuests.ab1.more": {
+  "old": "Think of a very well-read improv partner. It doesn't check a book mid-scene; it keeps the scene going from what it already knows and what you just said.",
+  "new": "A very well-read improv partner. It doesn't check a book mid-scene; it keeps the scene going from what it already knows and what you just said."
+ },
+ "guideQuests.ab1.note": {
+  "old": "An AI model is a program that has read a huge amount of text and writes by guessing what comes next, one small piece at a time. It doesn't look things up while it writes: it only knows what it read before, plus what Marinara sends it with your message.",
+  "new": "In short: it guesses the next piece of text, again and again. It can't look anything up, so a character knows only its card, the chat and the lore Marinara sends with your message."
+ },
+ "guideQuests.ab10.note": {
+  "old": "Temperature is how adventurous the model is. Low plays it safe and can repeat itself; high surprises you and sometimes goes off the rails. Most people never need the other dials; the defaults are fine.",
+  "new": "Temperature is how adventurous the model is. Low plays it safe and can repeat itself; high surprises you and sometimes goes off the rails. Most people never need the other dials; the defaults are fine. In a chat, the dials are in Chat settings › Advanced parameters."
+ },
+ "guideQuests.ab11.more": {
+  "old": "Hiring your actor. You can do it now, or later from Library, Connections.",
+  "new": "Hiring your actor. You can do it now, or later from Library › Connections."
+ },
+ "guideQuests.ab11.note": {
+  "old": "Pick a service, paste its key, and test it. No key yet? AI Horde needs no account, and OpenRouter has free models. Not ready? That's fine: choose Not now, and everything else still works except chatting.",
+  "new": "Pick a service, paste its key, and test it. Have an OpenAI-compatible address (a custom URL) instead? It goes under Proxy. No key yet? AI Horde needs no account, and OpenRouter has free models. Not ready? That's fine: choose Not now, and everything else still works except chatting."
+ },
+ "guideQuests.ab7.note": {
+  "old": "An embedding model turns text into a list of numbers that stands for its meaning. Marinara uses it to find lore and memories by meaning, so \"blade\" can find an entry about a \"sword\". It never writes anything.",
+  "new": "In short: it lets Marinara find lore and memories by meaning, so \"blade\" can find an entry about a \"sword\". An embedding model never writes anything."
+ },
+ "guideQuests.ab9.note": {
+  "old": "Every reply, Marinara hands the model a script: the rules, the character sheet, the story so far, then \"your line\". That script is the prompt, and a preset decides what goes in it and in what order. Peek prompt in a chat shows it.",
+  "new": "Every reply, Marinara hands the model a script: the rules, the character sheet, the story so far, then \"your line\". That script is the prompt, and a preset decides what goes in it and in what order. Peek prompt in a chat shows it, and AIO, the all-in-one prompt viewer (🥞 in the top bar), shows it before you send and lets you edit each piece."
+ },
+ "guideQuests.basicsIntro": {
+  "old": "New to AI? Twelve short stops through the guides: what a model is, the kinds Marinara uses, tokens and context, and setting one up (optional). Each opens the guide at the passage that matters, with a plain-words note. It ends with Professor Mari.",
+  "new": "New to AI? Thirteen short stops through the guides: what a model is, the kinds Marinara uses, tokens and context, characters and lorebooks, and setting one up (optional). Each opens the guide at the passage that matters, with a plain-words note. It ends with Professor Mari."
+ },
+ "guideQuests.card.addConnection": {
+  "old": "Add a connection",
+  "new": "New connection"
+ },
+ "guideQuests.da1.more": {
+  "old": "Save one parameter as a connection default.",
+  "new": "In a chat with its own model (not Same as Main), save one parameter as a connection default."
+ },
+ "guideQuests.dc2.note": {
+  "old": "Characters can text first. The check-in limit sets how often; the schedule decides when they're busy, asleep or free, which is why a character stays quiet at night.",
+  "new": "Characters can text first. The Chat check-in cap sets how often; the schedule decides when they're busy, asleep or free, which is why a character stays quiet at night."
+ },
+ "guideQuests.dc7.more": {
+  "old": "Open Schedules and try Vary on one character.",
+  "new": "Open Character schedules (the calendar button at the bottom of the chat list) and try Vary on one character."
+ },
+ "guideQuests.dc8.more": {
+  "old": "Upload a sound to the soundboard, or generate an Idle clip for a character.",
+  "new": "Upload a sound to the soundboard, or generate an Idle clip for a character (needs the Calls agent, from Library › Agents)."
+ },
+ "guideQuests.dc9.more": {
+  "old": "Check which games your characters may start in a Conversation's Commands.",
+  "new": "Check which games your characters may start in a Conversation's Commands (needs a game agent, from Library › Agents)."
+ },
+ "guideQuests.deepIntro": {
+  "old": "For when you know the basics: settings where the choice isn't obvious, and features almost nobody finds. Nothing here is needed for anything else. They join Things to try on Home once you finish its Core trail, favouring what you use most.",
+  "new": "For when you know the basics: settings where the choice isn't obvious, and features almost nobody finds. Nothing here is needed for anything else. A deep dive is ticked when you press Got it on its card. They join Things to try on Home once you finish its Core trail, favouring what you use most."
+ },
+ "guideQuests.dk1.more": {
+  "old": "Give a character a coloured name in Creator's Notes and turn on Exclusive.",
+  "new": "Give a character a coloured name in Creator notes and turn on Exclusive."
+ },
+ "guideQuests.dk1.note": {
+  "old": "A style block in a card's Creator's Notes restyles that character's messages: name colour, bubble, font, even the background. It's off until you pick a Card theming mode in Chat settings, Characters (Party in Game): Exclusive (each character's CSS touches only their own messages, best for groups) or Chat (reaches the whole chat area, best for one-on-one). @chat-mode rules aim at one mode. Scripts and anything outside the chat are stripped.",
+  "new": "A style block in a card's Creator notes restyles that character's messages: name colour, bubble, font, even the background. It's off until you pick a Card theming mode in Chat settings, Characters (Party in Game): Exclusive (each character's CSS touches only their own messages, best for groups) or Chat (reaches the whole chat area, best for one-on-one). @chat-mode rules aim at one mode. Scripts and anything outside the chat are stripped."
+ },
+ "guideQuests.dk1.title": {
+  "old": "Card CSS in Creator's Notes",
+  "new": "Card CSS in Creator notes"
+ },
+ "guideQuests.dk2.more": {
+  "old": "Add an alternate backstory and use it in one chat.",
+  "new": "Add an alternate backstory and use it in one chat. No Backstory yet? Click + Backstory at the end of the Card section first."
+ },
+ "guideQuests.dk3.more": {
+  "old": "Add a one-line Post-History Instruction to a character.",
+  "new": "Add a one-line Post-history instruction to a character."
+ },
+ "guideQuests.dk3.note": {
+  "old": "Three places to steer one character. System Prompt sits with the character's block. Post-History Instructions land right before the model writes, the strongest spot. A Depth Prompt slips a reminder a few messages back (4 by default): quieter, but hard to forget.",
+  "new": "Three places to steer one character. System prompt sits with the character's block. Post-history instructions land right before the model writes, the strongest spot. A Depth prompt slips a reminder a few messages back (4 by default): quieter, but hard to forget."
+ },
+ "guideQuests.dl4.more": {
+  "old": "Open a lorebook, then Book settings > Scanning > Recursive. Turn off Prevent recursion (under Behavior) on the entry that should pull in others.",
+  "new": "Open a lorebook, then Book settings › Scanning › Recursive. Turn off Prevent recursion (under Behavior) on the entry that should pull in others."
+ },
+ "guideQuests.dm3.note": {
+  "old": "In a Roleplay group, Hide from AI lets you pick which characters can't see a message (a crossed-eye marker). /hide does ranges.",
+  "new": "In a Roleplay group, the item reads Choose who to hide this from: pick which characters can't see a message (a crossed-eye marker). /hide does ranges."
+ },
+ "guideQuests.dm8.more": {
+  "old": "Turn it on before your next big cleanup.",
+  "new": "It's on by default: delete a message, then press Undo."
+ },
+ "guideQuests.dr1.note": {
+  "old": "Chat Summary is sticky notes: cheap, and you control them. Memory Recall finds old messages by meaning. In Chat settings › Memory Recall, Memory is one choice: Off, Simple or Advanced. Simple recalls related older messages and works with no setup. Advanced (Roleplay and Game) builds and refreshes memories by scene, per character, for very long stories, with more setup.",
+  "new": "Summaries are sticky notes: cheap, and you control them. Memory Recall finds old messages by meaning. In Chat settings › Memory Recall, Memory is one choice: Off, Simple or Advanced. Simple recalls related older messages and works with no setup. Advanced (Roleplay and Game) builds and refreshes memories by scene, per character, for very long stories, with more setup."
+ },
+ "guideQuests.dr7.note": {
+  "old": "Lock a tracker value that keeps drifting, and the next automatic run leaves it alone. The State Editor edits the whole state by hand.",
+  "new": "Lock a tracker value that keeps drifting, and the next automatic run leaves it alone. On a phone or upright tablet, open the Tracker sheet and use Edit trackers › Lock. The State Editor edits the whole state by hand."
+ },
+ "guideQuests.dv4.more": {
+  "old": "Queue two pictures at once.",
+  "new": "Check it in Settings › Media › Generation defaults; turn it off only if your service handles many requests at once."
+ },
+ "guideQuests.dv4.note": {
+  "old": "Queue several picture or video requests instead of waiting for each. Prompt overrides let you edit the templates behind them.",
+  "new": "On by default: picture and video requests wait their turn, one at a time for each connection, so a service that rejects two at once doesn't fail. Different connections still run together."
+ },
+ "home.connectModel.cta": {
+  "old": "Connect a model to start chatting",
+  "new": "New connection"
+ },
+ "home.learn.tutorialTitle": {
+  "old": "Replay tutorial",
+  "new": "Replay the welcome tour"
+ },
+ "home.newChat.conversationDescription": {
+  "old": "Conversational chatting with the characters via DMs or group chats.",
+  "new": "Texting, like DMs or a group chat. Characters have lives of their own and may message you first."
+ },
+ "home.newChat.gameDescription": {
+  "old": "A cross between a Visual Novel and an RPG, with a Game Master hosting a game for you to play.",
+  "new": "An RPG run by an AI Game Master, with a party, dice, maps, journals and combat."
+ },
+ "home.newChat.roleplayDescription": {
+  "old": "Classic roleplay scenarios, supporting trackers for your adventures and various story-driving elements.",
+  "new": "Long-form scenes and stories, with narration, lorebooks, memory and trackers."
+ },
+ "home.whatsNew.title": {
+  "old": "What's new in v{{version}}",
+  "new": "What's new"
+ },
+ "imageSettings.defaults.generationsNote": {
+  "old": "Queueing, prompt review and WebP stay in Settings > Media, because video uses them too.",
+  "new": "Queueing, prompt review and WebP stay in Settings › Media, because video uses them too."
+ },
+ "imageSettings.defaults.imagesJobHint": {
+  "old": "The model that draws pictures when a chat or agent has not picked one, and the one to try if it fails. The same setting as Connections > Jobs > Images.",
+  "new": "The model that draws pictures when a chat or agent has not picked one, and the one to try if it fails. The same setting as Connections › Jobs › Images."
+ },
+ "imageSettings.generations.intro": {
+  "old": "Styles, picture sizes and prompt templates are set in Library > Chat setups > Image settings. Pick a line to change it there.",
+  "new": "Styles, picture sizes and prompt templates are set in Library › Chat setups › Image settings. Pick a line to change it there."
+ },
+ "imageSettings.generations.promptOverrides": {
+  "old": "Reusable video prompt templates. Image templates are in Library > Chat setups > Image settings.",
+  "new": "Reusable video prompt templates. Image templates are in Library › Chat setups › Image settings."
+ },
+ "imageSettings.prompts.intro": {
+  "old": "Templates that build a prompt without a writer, or tell the writer what to do. Video templates stay in Settings > Media.",
+  "new": "Templates that build a prompt without a writer, or tell the writer what to do. Video templates stay in Settings › Media."
+ },
+ "multiplayer.host.retryLimitReached": {
+  "old": "No AI generations are left: raise Maximum AI generations this session in Chat settings → Multiplayer and save, then try the round again.",
+  "new": "No AI generations are left: raise Maximum AI generations this session in Chat settings › Multiplayer and save, then try the round again."
+ },
+ "multiplayer.settingDisabled": {
+  "old": "Turn on multiplayer in Settings → Advanced → Multiplayer to open this shared chat.",
+  "new": "Turn on multiplayer in Settings › Advanced › Multiplayer to open this shared chat."
+ },
+ "navigation.sidebarHelp.presets": {
+  "old": "Here you manage your presets, the templates that decide what the AI receives and in what order. If you're new, just keep the default one. The plus button creates a new preset, and the buttons next to it let you import one from SillyTavern or Marinara, or select several to export or delete. You may also search for them, sort them into folders, star one as your default for new chats, and add one to the active Roleplay or Game chat. The Regexes tab holds find-and-replace rules for AI replies or your messages. The Presets tab also holds Functions, the custom tools the AI can use.",
+  "new": "Here you manage your presets, the templates that decide what the AI receives and in what order. If you're new, just keep the default one. The plus button creates a new preset, and the buttons next to it let you import one from SillyTavern or Marinara, or select several to export or delete. You may also search for them, sort them into folders, pin one as your default for new chats, and add one to the active Roleplay or Game chat. The Regexes tab holds find-and-replace rules for AI replies or your messages. The Presets tab also holds Functions, the custom tools the AI can use."
+ },
+ "onboarding.device.desktop.body": {
+  "old": "Welcome back! On a computer, Marinara spreads out: your chats and the Library share one sidebar on the right, and your open tabs run across the top. Here's a quick look at where everything is.",
+  "new": "On a computer, Marinara spreads out: your chats and the Library share one sidebar on the right, and your open tabs run across the top. Here's a quick look at where everything is, and at what only a computer has."
+ },
+ "onboarding.device.desktop.title": {
+  "old": "Marinara on a Computer",
+  "new": "Marinara on a computer"
+ },
+ "onboarding.device.done.body": {
+  "old": "The **Docs** button holds guides for every mode and feature. Each chat mode also shows its own quick tips the first time you open it on this device. Want any of this again? It's in Settings > General > Confirmations & help > Walkthroughs.",
+  "new": "The **Docs** button holds guides for every mode and feature. In a chat, **Chat settings › ⋯ › What's on this screen?** names each part of that chat mode's screen. Want any of this again? It's in Settings › General › Confirmations & help › Walkthroughs."
+ },
+ "onboarding.device.done.phoneBody": {
+  "old": "The Docs are in the Library and hold guides for every mode and feature. Each chat mode also shows its own quick tips the first time you open it on this device. Want any of this again? It's in Settings > General > Confirmations & help > Walkthroughs.",
+  "new": "The Docs are in the Library and hold guides for every mode and feature. In a chat, **Chat settings › All settings › What's on this screen?** names each part of that chat mode's screen. Want any of this again? It's in Settings › General › Confirmations & help › Walkthroughs."
+ },
+ "onboarding.device.done.title": {
+  "old": "You're All Set Here",
+  "new": "You're all set here"
+ },
+ "onboarding.device.gestures.body": {
+  "old": "**Swipe in from the left edge** to go back.\n**Swipe the title** in the top bar to move between your open tabs.\n**Swipe the newest reply** left or right to flip between its versions. Swiping past the last one asks before writing a new one.\n**Swipe a chat** in the list to the left for Pin, Rename, Tags and Delete.\n**Long-press a message** for Regenerate, Edit, Copy, Branch and more. Long-pressing a chat or a tab shows its actions too.\nThey're all listed in **Settings › Touch gestures**, where you can turn the swipes off.",
+  "new": "**Swipe in from the left edge** to go back.\n**Swipe the title** in the top bar to move between your open tabs.\n**Swipe the newest reply** left or right to flip between its versions. Swiping past the last one asks before writing a new one.\n**Swipe a chat** in the list to the left for Pin, Rename, Tags, Archive and more.\n**Long-press a message** for Regenerate, Edit, Copy, Branch and more. Long-pressing a chat or a tab shows its actions too.\nThey're all listed in **Settings › Touch gestures**, where you can turn the swipes off."
+ },
+ "onboarding.device.gestures.title": {
+  "old": "Handy Gestures",
+  "new": "Handy gestures"
+ },
+ "onboarding.device.gestures.wideBody": {
+  "old": "**Swipe in from the left edge** to go back.\n**Swipe the newest reply** left or right to flip between its versions. Swiping past the last one asks before writing a new one.\n**Swipe a chat** in the list to the left for Pin, Rename, Tags and Delete.\n**Long-press a message** for Regenerate, Edit, Copy, Branch and more. Long-pressing a chat or a tab shows its actions too.\nHold the tablet upright for the touch layout, where swiping the title in the top bar moves between tabs.\nThey're all listed in **Settings › Touch gestures**, where you can turn the swipes off.",
+  "new": "**Swipe in from the left edge** to go back.\n**Swipe the newest reply** left or right to flip between its versions. Swiping past the last one asks before writing a new one.\n**Swipe a chat** in the list to the left for Pin, Rename, Tags, Archive and more.\n**Long-press a message** for Regenerate, Edit, Copy, Branch and more. Long-pressing a chat or a tab shows its actions too.\nHold the tablet upright for the touch layout, where swiping the title in the top bar moves between tabs.\nThey're all listed at the end of **Settings › General**, where you can turn the swipes off."
+ },
+ "onboarding.device.phone.body": {
+  "old": "Welcome back! Marinara is laid out a little differently on a phone, so let me show you where everything went, plus a few gestures that save taps.",
+  "new": "Marinara is laid out a little differently on a phone, so let me show you where everything went, plus a few gestures that save taps."
+ },
+ "onboarding.device.phone.title": {
+  "old": "Marinara on a Phone",
+  "new": "Marinara on a phone"
+ },
+ "onboarding.device.tablet.body": {
+  "old": "Welcome back! Held upright, your tablet uses the touch layout: the phone's top bar and Library button, with roomier pages. Turned sideways, it gets the computer layout with side panes. Let me show you where everything is, plus a few gestures that save taps.",
+  "new": "Held upright, your tablet uses the touch layout: the phone's top bar and Library button, with roomier pages. Turned sideways, it gets the computer layout with side panes. Let me show you where everything is, plus a few gestures that save taps."
+ },
+ "onboarding.device.tablet.title": {
+  "old": "Marinara on a Tablet",
+  "new": "Marinara on a tablet"
+ },
+ "onboarding.finish.title": {
+  "old": "You're All Set!",
+  "new": "You're all set!"
+ },
+ "onboarding.overhaul.chats.phoneBody": {
+  "old": "Your chats live behind the same Library button: tap it, then **Chats** at the top of the page. Inside a chat, the sliders button next to the Library picks the character, persona, preset and connection for that chat.",
+  "new": "Your chats live behind the same Library button: tap it, then **Chats** at the top of the page. Inside a chat, the sliders button at the top picks the character, persona, preset and connection for that chat."
+ },
+ "onboarding.overhaul.connections.body": {
+  "old": "Connections link Marinara to an AI model. Add one with your provider and API key (or a local server), and you're ready to chat. You can also pick which connection handles images, voice and other jobs.",
+  "new": "Connections link Marinara to an AI model. Press **New connection**, add your provider and API key (or a local server), and you're ready to chat. You can also pick which connection handles images, voice and other jobs."
+ },
+ "onboarding.overhaul.library.body": {
+  "old": "Everything you build lives in the Library, in the sidebar on the right. The **Library** button in the top bar opens that sidebar on the Library, and hides it when you press it again. Start with three: **Characters** are who the AI plays, **Personas** are who you are, and **Connections** link Marinara to an AI model. The rest of the list is for later, and each page explains itself.",
+  "new": "Everything you build lives in the Library, in the sidebar on the right. The **Library** button in the top bar opens that sidebar on the Library, and hides it when you press it again. Start with three: **Characters** are who the AI plays, **Personas** are who you are, and **Connections** link Marinara to an AI model. The rest of the list is for later, and each page explains itself. **Settings** is at the bottom of the Library."
+ },
+ "onboarding.overhaul.search.body": {
+  "old": "Chats, characters and guides you open become tabs up here. Click **+** or press **{{mod}}+K** anywhere to find or open anything, change a setting, run a command, or ask me a question.",
+  "new": "Chats, characters and pages you open become tabs up here; a page you only look at shows in italics until you keep it. Click **+** or press **{{mod}}+K** anywhere to find or open anything, change a setting, run a command, or ask me a question."
+ },
+ "onboarding.overhaul.search.phoneBody": {
+  "old": "**Tap the title** in the middle of the top bar (it names the page you're on) to search: find or open anything, change a setting, run a command, or ask me a question. Your open tabs are behind the number button next to the Library.",
+  "new": "**Tap the title** in the middle of the top bar (it names the page you're on) to search: find or open anything, change a setting, run a command, or ask me a question. Your open tabs are behind the number button at the top."
+ },
+ "onboarding.overhaul.search.phoneBodyKeyboard": {
+  "old": "**Tap the title** in the middle of the top bar (it names the page you're on) to search: find or open anything, change a setting, run a command, or ask me a question. With a keyboard, **{{mod}}+K** does the same. Your open tabs are behind the number button next to the Library.",
+  "new": "**Tap the title** in the middle of the top bar (it names the page you're on) to search: find or open anything, change a setting, run a command, or ask me a question. With a keyboard, **{{mod}}+K** does the same. Your open tabs are behind the number button at the top."
+ },
+ "onboarding.overhaul.search.tabletWideBody": {
+  "old": "Chats, characters and guides you open become tabs up here. **Tap +** to search: find or open anything, change a setting, run a command, or ask me a question. Held upright, you **tap the title** in the top bar instead. With a keyboard, **{{mod}}+K** works anywhere.",
+  "new": "Chats, characters and pages you open become tabs up here; a page you only look at shows in italics until you keep it. **Tap +** to search: find or open anything, change a setting, run a command, or ask me a question. Held upright, you **tap the title** in the top bar instead. With a keyboard, **{{mod}}+K** works anywhere."
+ },
+ "roleplay.commands.whisper.description": {
+  "old": "Hide part of a message from everyone but one character (and the narrator). Good for secrets, visions, and asides. Type it yourself as [whisper: character=\"name\" text=\"...\"]. The text can span several lines and keep its quotes, like text=\"\"I love you.\"\". Your persona can receive whispers too.",
+  "new": "Hide part of a message from everyone but one character (and the narrator). Good for secrets, visions, and asides. Type it yourself as [whisper: character=\"name\" text=\"...\"]. The text can span several lines, like text=\"I love you.\". Your persona can receive whispers too."
+ },
+ "seasonalThemes.halloween.greetingDetails": {
+  "old": "The costume comes off by itself on November 1 at noon. You can turn seasonal themes off anytime in Settings → General.",
+  "new": "The costume comes off by itself on November 1 at noon. You can turn seasonal themes off anytime in Settings › General."
+ },
+ "seasonalThemes.newyearsday.greetingDetails": {
+  "old": "The lights come back on January 2 at noon. You can turn seasonal themes off anytime in Settings → General.",
+  "new": "The lights come back on January 2 at noon. You can turn seasonal themes off anytime in Settings › General."
+ },
+ "seasonalThemes.newyearseve.greetingDetails": {
+  "old": "The party ends at 4 AM. You can turn seasonal themes off anytime in Settings → General.",
+  "new": "The party ends at 4 AM. You can turn seasonal themes off anytime in Settings › General."
+ },
+ "settings.access.privilegedActionHint": {
+  "old": "This action needs loopback access or admin access. Open the app through localhost, or make the admin secret in Settings → Advanced → Security on the server's own computer (or set ADMIN_SECRET to your secret in the server .env file), then save it in Admin Access on this device to remember admin access in this browser.",
+  "new": "This action needs loopback access or admin access. Open the app through localhost, or make the admin secret in Settings › Advanced › Security on the server's own computer (or set ADMIN_SECRET to your secret in the server .env file), then save it in Admin Access on this device to remember admin access in this browser."
+ },
+ "settings.accessStatus.ownerOnly": {
+  "old": "To see this, open Marinara on its own computer or enter the admin secret in Settings > Advanced > Security.",
+  "new": "To see this, open Marinara on its own computer or enter the admin secret in Settings › Advanced › Security."
+ },
+ "settings.accessStatus.secretNotSet": {
+  "old": "To see this from another device, make the admin secret in Settings > Advanced > Security on the server's own computer, or set ADMIN_SECRET in the server .env. Then enter it in Admin Access on this device.",
+  "new": "To see this from another device, make the admin secret in Settings › Advanced › Security on the server's own computer, or set ADMIN_SECRET in the server .env. Then enter it in Admin Access on this device."
+ },
+ "settings.agentImports.enableFirst": {
+  "old": "Enable \"Allow custom Agent imports\" in Settings → Advanced → Security first.",
+  "new": "Enable \"Allow custom Agent imports\" in Settings › Advanced › Security first."
+ },
+ "settings.controls.confirmBeforeDelete.help": {
+  "old": "Shows a confirmation dialog before permanently deleting chats, characters, or other items. Recommended to keep on.",
+  "new": "Asks before a chat, character, persona, lorebook or preset goes to Recently deleted. Off by default: Undo, and Restore in Recently deleted for 30 days, bring it back. Deleting for good always asks."
+ },
+ "settings.controls.confirmBeforeDelete.label": {
+  "old": "Confirm before deleting",
+  "new": "Confirm deletes you can undo"
+ },
+ "settings.controls.disableInlineNameGradients.help": {
+  "old": "When enabled, gradient name colors are replaced with the brightest solid color from the gradient array for inline name coloring. This improves readability of colored names in prose text. Inline name coloring itself is turned on per chat in Chat settings → Characters.",
+  "new": "When enabled, gradient name colors are replaced with the brightest solid color from the gradient array for inline name coloring. This improves readability of colored names in prose text. Inline name coloring itself is turned on per chat in Chat settings › Characters."
+ },
+ "settings.controls.hideChatHelpButton.help": {
+  "old": "The ? Help button in Conversation, Roleplay, and Game chats. Turn it off to remove the button.",
+  "new": "The ? Help button in Chat settings for Conversation, Roleplay and Game chats. Turn it off to remove the button."
+ },
+ "settings.controls.hideChatHelpButton.label": {
+  "old": "Show the Help button in chats",
+  "new": "Show chat help in Chat settings"
+ },
+ "settings.controls.replayWalkthroughs.help": {
+  "old": "Each walkthrough shows once per kind of device (computer, tablet, phone). These replay them on this {{device}}. Chat mode tips show again in your next new chat of each mode.",
+  "new": "Each walkthrough shows once per kind of device (computer, tablet, phone). These replay them on this {{device}}. Reset chat tips brings back the one-time tips shown in chats. Each chat mode's own help is in Chat settings, under What's on this screen?"
+ },
+ "settings.search.confirmBeforeDelete.description": {
+  "old": "Ask before permanently deleting chats, characters, or other items.",
+  "new": "Ask before chats and Library items go to Recently deleted. Deleting for good always asks."
+ },
+ "settings.search.hideChatHelpButton.description": {
+  "old": "The Help button in Conversation, Roleplay, and Game chats.",
+  "new": "Chat help (What's on this screen?) in Chat settings for Conversation, Roleplay and Game chats."
+ },
+ "settings.search.replayWalkthroughs.description": {
+  "old": "Replay the welcome tour, this device's walkthrough, or each chat mode's help.",
+  "new": "Replay the welcome tour or this device's walkthrough, or reset the one-time chat tips."
+ },
+ "settings.sections.adminAccess.elsewhere": {
+  "old": "To make or change the admin secret, open Settings > Advanced > Security on the computer that runs Marinara, or set ADMIN_SECRET in the server .env. With Docker, use .env.",
+  "new": "To make or change the admin secret, open Settings › Advanced › Security on the computer that runs Marinara, or set ADMIN_SECRET in the server .env. With Docker, use .env."
+ },
+ "settings.sections.adminAccess.madeHint": {
+  "old": "This browser saved the secret. Type it in Settings > Advanced > Security on your other devices. Marinara shows it only once.",
+  "new": "This browser saved the secret. Type it in Settings › Advanced › Security on your other devices. Marinara shows it only once."
+ },
+ "settings.sections.backgrounds.componentDescription": {
+  "old": "Chat background images, blur, and default Roleplay background.",
+  "new": "Blur and overlays for every chat, and the picture behind the open chat. The pin on a picture in Browse library makes it the default for new Roleplay chats."
+ },
+ "settings.transfer.automaticBackup.location": {
+  "old": "Stored on the device running Marinara in DATA_DIR/backups. The newest archive is marinara-automatic-backup.zip; retained older automatic archives are timestamped. The startup log shows the active DATA_DIR; Docker defaults to /app/data. On Android, app storage is usually inaccessible, so use Download Backup to save a copy you can reach.",
+  "new": "Stored on the device running Marinara in DATA_DIR/backups. The newest archive is marinara-automatic-backup.zip; retained older automatic archives are timestamped. The startup log shows the active DATA_DIR; Docker defaults to /app/data. On Android, app storage is usually inaccessible, so use Download backup to save a copy you can reach."
+ },
+ "settings.walkthroughs.modesReset": {
+  "old": "Each chat mode will show its tips the next time you open it.",
+  "new": "Chat tips reset: the “Hold a message” tip shows again after a reply in your next chat."
+ },
+ "settings.walkthroughs.modesResetDesktop": {
+  "old": "Each chat mode will show its tips again in your next new chat of that mode.",
+  "new": "Chat tips reset: the Enter tip shows again the next time Enter adds a line in a Roleplay chat."
+ },
+ "settings.walkthroughs.replayModes": {
+  "old": "Show chat mode tips again",
+  "new": "Reset chat tips"
+ },
+ "shortcuts.messages.firstLast": {
+  "old": "Go to the first message (press again to load earlier ones) or the latest one (while a message has focus)",
+  "new": "While a message has focus: go to the first message, or the latest one. Press again at the top to load earlier ones."
+ },
+ "theming.chat.sourceApp": {
+  "old": "From the app's theme in Settings > Appearance.",
+  "new": "From the app's theme in Settings › Appearance."
+ },
+ "theming.import.issue.a11y": {
+  "old": "It tries to change your accessibility settings ({{what}}). Your choices in Appearance > Accessibility still win.",
+  "new": "It tries to change your accessibility settings ({{what}}). Your choices in Appearance › Accessibility still win."
+ },
+ "thingsToTry.intro": {
+  "old": "Small things to try, one feature each. Most tick themselves when Marinara sees them done; tick the rest yourself. Finish a trail for an Explorer achievement.",
+  "new": "Small things to try, one feature each. Most tick themselves when Marinara sees them done; tick the rest yourself. Finish a trail for an Explorer achievement. The Docs cover everything else."
+ },
+ "thingsToTry.seeAllCore": {
+  "old": "See all ({{done}}/{{total}} to start)",
+  "new": "See all ({{done}} of {{total}} to start)"
+ },
+ "thingsToTry.seeAllCount": {
+  "old": "See all ({{done}}/{{total}})",
+  "new": "See all ({{done}} of {{total}})"
+ },
+ "thingsToTry.task.c1": {
+  "old": "Connect an AI provider",
+  "new": "Add an AI model with New connection"
+ },
+ "thingsToTry.task.c12": {
+  "old": "Coming from SillyTavern? Import your data",
+  "new": "Coming from SillyTavern or Character.AI? Bring your data"
+ },
+ "thingsToTry.task.m3": {
+  "old": "Star a chat setup as the default for its mode",
+  "new": "Pin a chat setup as the default for its mode"
+ },
+ "thingsToTry.trail.themes": {
+  "old": "Themes",
+  "new": "Themes, backgrounds and weather"
+ },
+ "tts.errors.timeout": {
+  "old": "No audio after {{seconds}} s. To wait longer, raise Request timeout in Connections > Text to Speech.",
+  "new": "No audio after {{seconds}} s. To wait longer, raise Request timeout in Connections › Text to Speech."
+ },
+ "ui.agents.agentcatalogview.uninstallAll": {
+  "old": "Uninstall All",
+  "new": "Uninstall all"
+ },
+ "ui.agents.agenteditor.credentialsCreateCredentialsApiKey": {
+  "old": "Credentials → Create credentials → API key",
+  "new": "Credentials › Create credentials › API key"
+ },
+ "ui.agents.agenteditor.toolUseMustAlsoBeEnabledPerChatVia": {
+  "old": "Tool-use must also be enabled per chat via Chat settings → Function calling → \"Enable Tool Use\".",
+  "new": "Tool-use must also be enabled per chat via Chat settings › Function calling › \"Enable Tool Use\"."
+ },
+ "ui.agents.organizer.steps.agent.step1": {
+  "old": "Tap Get to add {{name}}.",
+  "new": "Choose Get to add {{name}}."
+ },
+ "ui.agents.organizer.steps.app.step1": {
+  "old": "Tap Get. {{name}} installs in a few seconds.",
+  "new": "Choose Get. {{name}} installs in a few seconds."
+ },
+ "ui.agents.organizer.steps.game.step1": {
+  "old": "Tap Get to add {{name}}.",
+  "new": "Choose Get to add {{name}}."
+ },
+ "ui.cardFields.publicFace.personaHelp": {
+  "old": "Leave out secrets, inner thoughts and private history. Public summary is not sent with your persona unless a Roleplay chat's Send Public summary switch is on, under Chat settings → Persona. Then it replaces the rest of this card. The Public summary macros, and agents whose Persona source is set to Public summary, read it too.",
+  "new": "Leave out secrets, inner thoughts and private history. Public summary is not sent with your persona unless a Roleplay chat's Send Public summary switch is on, under Chat settings › Persona. Then it replaces the rest of this card. The Public summary macros, and agents whose Persona source is set to Public summary, read it too."
+ },
+ "ui.cards.otherNames.helpCharacter": {
+  "old": "Nicknames, full names or titles this character also goes by, such as Clark Kent, Kal-El or Mr. Kent. The main name always counts. Chats paint them in the name color when Color Character Names in Text is on (Chat settings → Characters).",
+  "new": "Nicknames, full names or titles this character also goes by, such as Clark Kent, Kal-El or Mr. Kent. The main name always counts. Chats paint them in the name color when Color Character Names in Text is on (Chat settings › Characters)."
+ },
+ "ui.cards.otherNames.helpPersona": {
+  "old": "Nicknames, full names or titles this persona also goes by, such as Clark Kent, Kal-El or Mr. Kent. The main name always counts. Chats paint them in the name color when Color Persona Name in Text is on (Chat settings → Persona).",
+  "new": "Nicknames, full names or titles this persona also goes by, such as Clark Kent, Kal-El or Mr. Kent. The main name always counts. Chats paint them in the name color when Color Persona Name in Text is on (Chat settings › Persona)."
+ },
+ "ui.characters.characterregexsection.findReplacePatternsScopedToThisCharacterTheyStay": {
+  "old": "Find-and-replace rules for this character only. They also show in Library → Regex scripts under Scoped to characters, and they run only in chats whose Scoped regex scripts setting includes this character.",
+  "new": "Find-and-replace rules for this character only. They also show in Library › Regex scripts under Scoped to characters, and they run only in chats whose Scoped regex scripts setting includes this character."
+ },
+ "ui.characters.convoprofilefields.convoBehavior": {
+  "old": "Convo behavior",
+  "new": "Behavior"
+ },
+ "ui.characters.convoprofilefields.convoDisplayName": {
+  "old": "Convo display name",
+  "new": "Display name"
+ },
+ "ui.characters.convoprofilefields.shownAsThisPersonSNameInConversationMode": {
+  "old": "Shown as this person's name in Conversation mode. Leave blank to use their card name. Only affects Convo mode.",
+  "new": "Shown as this person's name in Conversation mode. Leave blank to use their card name."
+ },
+ "ui.characters.voice.help": {
+  "old": "Voice changes save right away and also show up in Connections → Text to Speech.",
+  "new": "Voice changes save right away and also show up in Connections › Text to Speech."
+ },
+ "ui.chat.characterscheduleeditormodal.randomConnection": {
+  "old": "Random pool",
+  "new": "Shuffle"
+ },
+ "ui.chat.characterscheduleeditormodal.randomConnectionHint": {
+  "old": "Each request uses a language provider from your random pool.",
+  "new": "Each request uses a model from Shuffle."
+ },
+ "ui.chat.chatsettingsdrawer.illustratorDecisionChecksNoModel": {
+  "old": "Pick a Decision model under Connections > Defaults to have it check every reply for a new place, new weather or a new time of day.",
+  "new": "Pick a Decision model under Connections › Defaults to have it check every reply for a new place, new weather or a new time of day."
+ },
+ "ui.chat.chatsettingsdrawer.openSettingsGenerations": {
+  "old": "Open Settings, Media",
+  "new": "Open Settings › Media"
+ },
+ "ui.chat.chatsettingsdrawer.sendPersonaPublicFaceOff": {
+  "old": "Each turn sends your full persona.",
+  "new": "Turn on to send your persona's Public summary in place of its full card. Off now: each turn sends your full persona."
+ },
+ "ui.chat.chatsettingsdrawer.usesTheBackgroundResolutionFromSettingsGenerationsTrackerLocations": {
+  "old": "Uses the Backgrounds size from Library → Chat setups → Image settings. Picks the place from your location tracker, or from recent messages if there isn't one.",
+  "new": "Uses the Backgrounds size from Library › Chat setups › Image settings. Picks the place from your location tracker, or from recent messages if there isn't one."
+ },
+ "ui.chat.homeprofessormarichat.professorMariWorkspaceToolsNeedAdminAccess": {
+  "old": "Add the admin secret in Settings → Advanced → Security to load Professor Mari's status, skills, and memories.",
+  "new": "Add the admin secret in Settings › Advanced › Security to load Professor Mari's status, skills, and memories."
+ },
+ "ui.chat.quickconnectionswitcher.clickToAddToRandomPool": {
+  "old": "Click to add to random pool",
+  "new": "Click to add to Shuffle"
+ },
+ "ui.chat.quickconnectionswitcher.inRandomPoolClickToRemove": {
+  "old": "In random pool — click to remove",
+  "new": "In Shuffle — click to take it out"
+ },
+ "ui.chat.quickconnectionswitcher.randomPoolActiveClickToDisable": {
+  "old": "Random pool active — click to disable",
+  "new": "Shuffle is on — click to turn it off"
+ },
+ "ui.chatSettings.connectionsection.eachGenerationWillRandomlyPickFromConnectionsMarkedFor": {
+  "old": "Each generation will randomly pick from connections marked for the random pool.",
+  "new": "Each reply picks one of the models in Shuffle."
+ },
+ "ui.chatSettings.connectionsection.whichAiProviderAndModelToUseForThis": {
+  "old": "Which model this chat uses. A pick here changes only this chat. 'Use default' uses your Main model, and 'Random' picks a different model each time from your random pool.",
+  "new": "Which model this chat uses. A pick here changes only this chat. Same as Main uses your Main model, and Shuffle picks a different model each time from the models in Shuffle."
+ },
+ "ui.chatSettings.impersonatesection.enableQuickSendInSettingsGeneralInputEditingQuick": {
+  "old": "Enable Quick replies in Settings > Chatting > Message box > Quick replies.",
+  "new": "Enable Quick replies in Settings › Chatting › Message box › Quick replies."
+ },
+ "ui.chatSettings.impersonatesection.quickRepliesOnChangeInSettings": {
+  "old": "Quick replies are on. Change them in Settings > Chatting > Message box > Quick replies.",
+  "new": "Quick replies are on. Change them in Settings › Chatting › Message box › Quick replies."
+ },
+ "ui.colors.messageBoxHelp": {
+  "old": "Set Roleplay message transparency in Settings → Appearance → Roleplay.",
+  "new": "Set Roleplay message transparency in Settings › Appearance › Roleplay."
+ },
+ "ui.connections.connectioneditor.windowsSecurityFirewallNetworkProtectionAllowAnAppThrough": {
+  "old": "Windows Security → Firewall & network protection → Allow an app through firewall",
+  "new": "Windows Security › Firewall & network protection › Allow an app through firewall"
+ },
+ "ui.game.gamesurfacecomponent.backgroundsNeedAnImageModel": {
+  "old": "Backgrounds need an image model. Pick one on the Illustrator card in Chat settings > Agents.",
+  "new": "Backgrounds need an image model. Pick one on the Illustrator card in Chat settings › Agents."
+ },
+ "ui.game.gamesurfacecomponent.backgroundsNeedGameIllustrator": {
+  "old": "Backgrounds need Game Illustrator. Turn it on in Chat settings > Agents.",
+  "new": "Backgrounds need Game Illustrator. Turn it on in Chat settings › Agents."
+ },
+ "ui.import.streport.chatLorebookMissing": {
+  "old": "Its chat lorebook \"{{name}}\" isn't here yet. Import that lorebook, then add it in Chat settings > Lorebooks.",
+  "new": "Its chat lorebook \"{{name}}\" isn't here yet. Import that lorebook, then add it in Chat settings › Lorebooks."
+ },
+ "ui.import.streport.impersonationTemplate": {
+  "old": "Impersonation prompt saved as the template \"{{name}}\"; pick it in Chat settings > Impersonate.",
+  "new": "Impersonation prompt saved as the template \"{{name}}\"; pick it in Chat settings › Impersonate."
+ },
+ "ui.import.streport.preset": {
+  "old": "It uses your default prompt preset, {{name}}, like a new chat. Pick another in Chat settings > Prompt preset.",
+  "new": "It uses your default prompt preset, {{name}}, like a new chat. Pick another in Chat settings › Prompt preset."
+ },
+ "ui.import.streport.presetNone": {
+  "old": "It has no prompt preset, because none is set as the default. Pick one in Chat settings > Prompt preset.",
+  "new": "It has no prompt preset, because none is set as the default. Pick one in Chat settings › Prompt preset."
+ },
+ "ui.lorebooks.lorebookeditor.folderViewPausedClearSearchAndSortByOrder": {
+  "old": "Folder view paused (clear search and sort by Order)",
+  "new": "Folder view paused (clear search and sort by Prompt order)"
+ },
+ "ui.modals.createlorebookmodal.vectorsHelp": {
+  "old": "When on, entries can also be found by meaning once vectorized. When off, keywords still work. New lorebooks start the way Settings > Advanced > Lorebooks > \"Vectors on for new lorebooks\" says.",
+  "new": "When on, entries can also be found by meaning once vectorized. When off, keywords still work. New lorebooks start the way Settings › Advanced › Lorebooks › \"Vectors on for new lorebooks\" says."
+ },
+ "ui.modals.importcharactermodal.scopeGlobalHint": {
+  "old": "Add to Library → Regex scripts for every chat.",
+  "new": "Add to Library › Regex scripts for every chat."
+ },
+ "ui.modals.whatsnewmodal.release244.paragraphs.helpOverlay": {
+  "old": "New to Marinara? Every chat mode now includes a Help button that opens a guided overlay explaining what each section and control does. Experienced pasta chefs can hide it permanently under <strong>Settings → General → App Behavior → Hide Chat Help Button</strong>.",
+  "new": "New to Marinara? Every chat mode now has a guided Help overlay explaining what each section and control does. Open it from <strong>Chat settings › What's on this screen?</strong>, or search for Chat help. Experienced pasta chefs can hide it under <strong>Settings › General › Confirmations & help</strong>."
+ },
+ "ui.modals.whatsnewmodal.release244.paragraphs.memoryNagSetup": {
+  "old": "After adding Memory Nag to a chat, open <strong>Chat settings → Agents → Memory Nag</strong>, configure its connection, and press <strong>Create Memories</strong> to scan the existing conversation.",
+  "new": "After adding Memory Nag to a chat, open <strong>Chat settings › Agents › Memory Nag</strong>, configure its connection, and press <strong>Create Memories</strong> to scan the existing conversation."
+ },
+ "ui.modals.whatsnewmodal.release244.paragraphs.thinkingInMessages": {
+  "old": "Roleplay messages can now display provider-supplied thinking directly above the response in a collapsible field. Thinking begins expanded while streaming and can collapse automatically when the final response starts or remain open until you close it yourself. This feature is disabled by default and can be configured under <strong>Settings → Appearance → Roleplay Messages → Show Thinking In Messages.</strong>",
+  "new": "Roleplay messages can now display provider-supplied thinking directly above the response in a collapsible field. Thinking begins expanded while streaming and can collapse automatically when the final response starts or remain open until you close it yourself. This feature is disabled by default and can be configured under <strong>Settings › Appearance › Roleplay Messages › Show Thinking In Messages.</strong>"
+ },
+ "ui.modals.whatsnewmodal.release246.paragraphs.roleplayCommands": {
+  "old": "<strong>Roleplay Commands</strong> give characters more ways to participate in the story. Depending on what you enable, they can request illustrations, present letters and journals, keep private notes and plans, roll dice, and call for sound or soundtrack changes. Choose their permissions under <strong>Chat settings → Agents → Commands</strong>. Commands are opt-in, and illustrations and music need their corresponding Agents. I would advise reading the permissions before handing your cast the keys.",
+  "new": "<strong>Roleplay Commands</strong> give characters more ways to participate in the story. Depending on what you enable, they can request illustrations, present letters and journals, keep private notes and plans, roll dice, and call for sound or soundtrack changes. Choose their permissions under <strong>Chat settings › Agents › Commands</strong>. Commands are opt-in, and illustrations and music need their corresponding Agents. I would advise reading the permissions before handing your cast the keys."
+ },
+ "ui.modals.whatsnewmodal.release246.paragraphs.visualNovel": {
+  "old": "For a different reading experience, try <strong>Visual Novel</strong> display in Roleplay. Follow a response one paragraph at a time with <strong>Previous paragraph</strong> and <strong>Next paragraph</strong>, alongside your portraits, sprites, and illustrations. The full message history stays within reach. Choose the display during setup or under <strong>Settings → Appearance → Roleplay</strong>, and give those carefully arranged characters their moment on stage.",
+  "new": "For a different reading experience, try <strong>Visual Novel</strong> display in Roleplay. Follow a response one paragraph at a time with <strong>Previous paragraph</strong> and <strong>Next paragraph</strong>, alongside your portraits, sprites, and illustrations. The full message history stays within reach. Choose the display during setup or under <strong>Settings › Appearance › Roleplay</strong>, and give those carefully arranged characters their moment on stage."
+ },
+ "ui.modals.whatsnewmodal.release250.paragraphs.advancedMemorySetup": {
+  "old": "Turn it on in a Roleplay chat under <strong>Chat settings → Memory Recall</strong>. When you see Advanced Recall in Agent activity, that's me in the hamster wheel. For an older story, press <strong>Prepare existing history</strong> once. In <strong>Scene memories</strong> you can fix a scene's timeframe, change who can recall it, or redo one summary. A decision model can help spot scene endings.",
+  "new": "Turn it on in a Roleplay chat under <strong>Chat settings › Memory Recall</strong>. When you see Advanced Recall in Agent activity, that's me in the hamster wheel. For an older story, press <strong>Prepare existing history</strong> once. In <strong>Scene memories</strong> you can fix a scene's timeframe, change who can recall it, or redo one summary. A decision model can help spot scene endings."
+ },
+ "ui.modals.whatsnewmodal.release250.paragraphs.agentsSetup": {
+  "old": "All three live in <strong>Agents → Download Agents</strong>, with Gacha Forge under Apps. Install, restart when asked, and Gacha Forge gets its own tab on Home (on a phone, turn it sideways). Add the trackers to a Roleplay chat under <strong>Chat settings → Agents → Tracker Agents</strong>. Relationship Tracker starts drawing once you pick <strong>All relationships</strong> or <strong>Scene-only relationships</strong> in the Tracker panel. Quartermaster's dock opens from a button above the Tracker panel.",
+  "new": "All three live in <strong>Agents › Download Agents</strong>, with Gacha Forge under Apps. Install, restart when asked, and Gacha Forge gets its own tab on Home (on a phone, turn it sideways). Add the trackers to a Roleplay chat under <strong>Chat settings › Agents › Tracker Agents</strong>. Relationship Tracker starts drawing once you pick <strong>All relationships</strong> or <strong>Scene-only relationships</strong> in the Tracker panel. Quartermaster's dock opens from a button above the Tracker panel."
+ },
+ "ui.modals.whatsnewmodal.release250.paragraphs.bookmarks": {
+  "old": "Messages have a new <strong>Bookmark, pin or note</strong> menu. Bookmark a moment to find it later, pin up to ten messages so the model keeps them past the history limit, or leave a private note it never reads. If you delete in a hurry, turn on <strong>Settings → Advanced → Features → Recover deleted chat messages</strong> and deleted messages wait in a Trash for 30 days.",
+  "new": "Messages have a new <strong>Bookmark, pin or note</strong> menu. Bookmark a moment to find it later, pin up to ten messages so the model keeps them past the history limit, or leave a private note it never reads. If you delete in a hurry, turn on <strong>Settings › Advanced › Features › Recover deleted chat messages</strong> and deleted messages wait in a Trash for 30 days."
+ },
+ "ui.modals.whatsnewmodal.release250.paragraphs.decisionSetup": {
+  "old": "If you already run a local model, try that first. It costs nothing extra. On a phone, Jev from TypeSafe is the easy pick, directly or through an OpenRouter connection's <strong>Use this key for decisions</strong> (hosted requests are billed). A chat model in Ollama, LM Studio or llama.cpp works as well. Choose one under <strong>Connections → Defaults → Decision model</strong> and press <strong>Test</strong>.",
+  "new": "If you already run a local model, try that first. It costs nothing extra. On a phone, Jev from TypeSafe is the easy pick, directly or through an OpenRouter connection's <strong>Use this key for decisions</strong> (hosted requests are billed). A chat model in Ollama, LM Studio or llama.cpp works as well. Choose one under <strong>Connections › Defaults › Decision model</strong> and press <strong>Test</strong>."
+ },
+ "ui.modals.whatsnewmodal.release250.paragraphs.widgetStyles": {
+  "old": "To restyle all of this, pick a <strong>Chat widget style</strong> under <strong>Settings → Appearance → App → App Style</strong>. Mine is the Professor Mari style, with gold-trimmed storybook frames. Dottore is icy blue and pale metal with cut corners, and I had nothing to do with that one. (I had everything to do with that one.) Both work in light and dark mode.",
+  "new": "To restyle all of this, pick a <strong>Chat widget style</strong> under <strong>Settings › Appearance › App › App Style</strong>. Mine is the Professor Mari style, with gold-trimmed storybook frames. Dottore is icy blue and pale metal with cut corners, and I had nothing to do with that one. (I had everything to do with that one.) Both work in light and dark mode."
+ },
+ "ui.modals.whatsnewmodal.release251.paragraphs.avatars2d": {
+  "old": "<strong>2D Avatars</strong> gives a character or your persona a talking head in Roleplay chats (Visual Novel display included) and Game chats. It blinks, and it only moves its mouth when its character is talking, never during narration. As the reply comes in, its face changes sentence by sentence. It can be a set of PNGTuber pictures or a mesh avatar, a drawing whose head, eyes and mouth move smoothly. To make an avatar bigger or smaller in one chat, use <strong>Chat settings → Agents → Avatars</strong>.",
+  "new": "<strong>2D Avatars</strong> gives a character or your persona a talking head in Roleplay chats (Visual Novel display included) and Game chats. It blinks, and it only moves its mouth when its character is talking, never during narration. As the reply comes in, its face changes sentence by sentence. It can be a set of PNGTuber pictures or a mesh avatar, a drawing whose head, eyes and mouth move smoothly. To make an avatar bigger or smaller in one chat, use <strong>Chat settings › Agents › Avatars</strong>."
+ },
+ "ui.modals.whatsnewmodal.release251.paragraphs.avatars2dSetup": {
+  "old": "Get it from <strong>Agents → Download Agents</strong>, pick a character under <strong>Avatars</strong>, then add it to a chat under <strong>Chat settings → Agents → Misc Agents</strong>. If all you have is one avatar picture, press <strong>Make faces from the avatar</strong>. It uses your image connection to draw the six main faces, or all 29, from Amusement to Grief. <strong>Blink and talk pictures</strong> then changes only the eyes or the mouth, so the hair stays put. Nothing is saved until you say so. Already have a PNGTuber Plus save or a .mavatar file from Mesh Avatar Studio? Import it instead.",
+  "new": "Get it from <strong>Agents › Download Agents</strong>, pick a character under <strong>Avatars</strong>, then add it to a chat under <strong>Chat settings › Agents › Misc Agents</strong>. If all you have is one avatar picture, press <strong>Make faces from the avatar</strong>. It uses your image connection to draw the six main faces, or all 29, from Amusement to Grief. <strong>Blink and talk pictures</strong> then changes only the eyes or the mouth, so the hair stays put. Nothing is saved until you say so. Already have a PNGTuber Plus save or a .mavatar file from Mesh Avatar Studio? Import it instead."
+ },
+ "ui.modals.whatsnewmodal.release251.paragraphs.avatars3d": {
+  "old": "<strong>3D Avatars</strong> does the same with a VRM model. In a chat it breathes, looks at you and nods along while it talks. Set up a voice in <strong>Connections → Text to Speech</strong> and turn on <strong>Auto-play</strong> for Roleplay messages, and it waits for the voice and changes its face sentence by sentence as it speaks. 2D avatars do that too. You can resize it in the same drawer and frame it as <strong>Portrait</strong>, <strong>Half body</strong> or <strong>Full body</strong>.",
+  "new": "<strong>3D Avatars</strong> does the same with a VRM model. In a chat it breathes, looks at you and nods along while it talks. Set up a voice in <strong>Connections › Text to Speech</strong> and turn on <strong>Auto-play</strong> for Roleplay messages, and it waits for the voice and changes its face sentence by sentence as it speaks. 2D avatars do that too. You can resize it in the same drawer and frame it as <strong>Portrait</strong>, <strong>Half body</strong> or <strong>Full body</strong>."
+ },
+ "ui.modals.whatsnewmodal.release251.paragraphs.memory": {
+  "old": "Advanced Memory Recall learned some new habits. <strong>Character recollections</strong> gives each character in a scene a short memory of it in their own words, so the same evening can be remembered very differently by the two people who argued through it. In group chats where characters reply one by one, <strong>Decide who sees new messages</strong> hides new lines from anyone who has left the scene, so you don't have to press <strong>Hide from AI</strong> on each one. Both are off until you turn them on in <strong>Chat settings → Memory Recall</strong>.",
+  "new": "Advanced Memory Recall learned some new habits. <strong>Character recollections</strong> gives each character in a scene a short memory of it in their own words, so the same evening can be remembered very differently by the two people who argued through it. In group chats where characters reply one by one, <strong>Decide who sees new messages</strong> hides new lines from anyone who has left the scene, so you don't have to press <strong>Hide from AI</strong> on each one. Both are off until you turn them on in <strong>Chat settings › Memory Recall</strong>."
+ },
+ "ui.modals.whatsnewmodal.release251.paragraphs.smallerImprovements": {
+  "old": "A few smaller things. A minimized World State is a banner again, and you can drag it anywhere. In a Roleplay chat with the Illustrator agent, <strong>Render in-line</strong> under <strong>Chat settings → Agents → Commands</strong> puts [illustrate] pictures right where the character placed them. Wherever you see <strong>Macro reference</strong>, macros now finish as you type. Pictures from other websites wait behind <strong>Load image</strong> until you say yes, and stay approved after that. Style Profiles have no limit any more, and <strong>See what's new</strong> on Home brings this window back. I checked.",
+  "new": "A few smaller things. A minimized World State is a banner again, and you can drag it anywhere. In a Roleplay chat with the Illustrator agent, <strong>Render in-line</strong> under <strong>Chat settings › Agents › Commands</strong> puts [illustrate] pictures right where the character placed them. Wherever you see <strong>Macro reference</strong>, macros now finish as you type. Pictures from other websites wait behind <strong>Load image</strong> until you say yes, and stay approved after that. Style Profiles have no limit any more, and <strong>See what's new</strong> on Home brings this window back. I checked."
+ },
+ "ui.modals.whatsnewmodal.release252.paragraphs.otomeHearth": {
+  "old": "<strong>Otome Hearth</strong> is a single-player otome game made from your own characters, in its own <strong>Home → Otome Hearth</strong> tab. Its love interests remember what you chose and change because of it. They wait for you on Home, message you and go on dates with you. <strong>Wish</strong> brings their side stories and looks, paid for only with Starlight you earn by playing: there's no real money, banners never expire and nothing runs on stamina. Install it from the <strong>Agent Organizer</strong> and restart when it asks. It needs one text connection. Pictures, generated music and voices are optional, and it tells you what each paid one costs before it spends anything.",
+  "new": "<strong>Otome Hearth</strong> is a single-player otome game made from your own characters, in its own <strong>Home › Otome Hearth</strong> tab. Its love interests remember what you chose and change because of it. They wait for you on Home, message you and go on dates with you. <strong>Wish</strong> brings their side stories and looks, paid for only with Starlight you earn by playing: there's no real money, banners never expire and nothing runs on stamina. Install it from the <strong>Agent Organizer</strong> and restart when it asks. It needs one text connection. Pictures, generated music and voices are optional, and it tells you what each paid one costs before it spends anything."
+ },
+ "ui.modals.whatsnewmodal.release252.paragraphs.saucelings": {
+  "old": "<strong>Saucelings</strong> is a Tamagotchi-style pet in <strong>Home → Saucelings</strong> and on the Home widget grid. Install it from the <strong>Agent Organizer</strong>, restart when asked, and pick one of your characters to look after an egg. The caretaker brings an egg that suits their personality, then feeds, plays with and cuddles the sauceling on their own schedule. When you open Home, they tell you in their own words what they did, and you cover the gaps they missed. A hungry sauceling stops growing, so no pressure. Promansis made it, and I check on mine between lectures.",
+  "new": "<strong>Saucelings</strong> is a Tamagotchi-style pet in <strong>Home › Saucelings</strong> and on the Home widget grid. Install it from the <strong>Agent Organizer</strong>, restart when asked, and pick one of your characters to look after an egg. The caretaker brings an egg that suits their personality, then feeds, plays with and cuddles the sauceling on their own schedule. When you open Home, they tell you in their own words what they did, and you cover the gaps they missed. A hungry sauceling stops growing, so no pressure. Promansis made it, and I check on mine between lectures."
+ },
+ "ui.modals.whatsnewmodal.release252.paragraphs.signIn": {
+  "old": "With a login set, browsers now sign in on Marinara's own sign-in page, once per device, and <strong>Sign out</strong> works. You can set the login from the browser too, under <strong>Remote login</strong> in <strong>Settings → Advanced → Access</strong> on the computer that runs Marinara. The same page lists <strong>Signed-in devices</strong> and shows who can open Marinara without a password, and <strong>Add a device</strong> makes a one-time pairing code, so your phone can sign in without the password. If you reach Marinara through a proxy or a tunnel, visitors may now see the setup page until you set a login. That's on purpose, and the Remote Access guide has the details. Another one from Gunterlie.",
+  "new": "With a login set, browsers now sign in on Marinara's own sign-in page, once per device, and <strong>Sign out</strong> works. You can set the login from the browser too, under <strong>Remote login</strong> in <strong>Settings › Advanced › Access</strong> on the computer that runs Marinara. The same page lists <strong>Signed-in devices</strong> and shows who can open Marinara without a password, and <strong>Add a device</strong> makes a one-time pairing code, so your phone can sign in without the password. If you reach Marinara through a proxy or a tunnel, visitors may now see the setup page until you set a login. That's on purpose, and the Remote Access guide has the details. Another one from Gunterlie."
+ },
+ "ui.modals.whatsnewmodal.release252.paragraphs.storyWriter": {
+  "old": "<strong>Story Writer</strong> is a co-writing book for long stories and fanfiction. Install it from the <strong>Agent Organizer</strong>, restart when asked, and open <strong>Home → Story Writer</strong>. Pick a connection, your characters, personas and lorebooks, describe the story, and <strong>Write next chapter</strong> writes it onto the page. That page is an open antique book on a wooden desk that turns its pages, or an e-book reader if you prefer. Click anywhere to edit, and <strong>Write</strong> carries on from there. A sticky <strong>Author's note</strong> holds your instructions for the next chapter, the sidebar keeps chapter summaries and a timeline, and you can download the whole thing as Markdown or plain text.",
+  "new": "<strong>Story Writer</strong> is a co-writing book for long stories and fanfiction. Install it from the <strong>Agent Organizer</strong>, restart when asked, and open <strong>Home › Story Writer</strong>. Pick a connection, your characters, personas and lorebooks, describe the story, and <strong>Write next chapter</strong> writes it onto the page. That page is an open antique book on a wooden desk that turns its pages, or an e-book reader if you prefer. Click anywhere to edit, and <strong>Write</strong> carries on from there. A sticky <strong>Author's note</strong> holds your instructions for the next chapter, the sidebar keeps chapter summaries and a timeline, and you can download the whole thing as Markdown or plain text."
+ },
+ "ui.modals.whatsnewmodal.release253.paragraphs.lorebooks": {
+  "old": "Lorebooks have pictures now. Give one a cover in its editor, uploaded or made with <strong>Generate with AI</strong> and <strong>Library → Lorebooks</strong> shows them all as a shelf of covers you can search and sort. For lorebooks you always use together, the <strong>Sets</strong> tab on that page keeps them as one set, and <strong>Use a saved set</strong> attaches it in one pick when you start a roleplay or choose an agent's lorebooks. ylli made the library. I made the mistake of reading every cover.",
+  "new": "Lorebooks have pictures now. Give one a cover in its editor, uploaded or made with <strong>Generate with AI</strong> and <strong>Library › Lorebooks</strong> shows them all as a shelf of covers you can search and sort. For lorebooks you always use together, the <strong>Sets</strong> tab on that page keeps them as one set, and <strong>Use a saved set</strong> attaches it in one pick when you start a roleplay or choose an agent's lorebooks. ylli made the library. I made the mistake of reading every cover."
+ },
+ "ui.modals.whatsnewmodal.release253.paragraphs.oneSidebar": {
+  "old": "On a computer, <strong>Chats</strong> now lives in the same sidebar as <strong>Characters</strong>, <strong>Personas</strong>, <strong>Lorebooks</strong>, <strong>Presets</strong>, <strong>Connections</strong>, <strong>Agents</strong> and <strong>Settings</strong>, so opening one replaces the other, just as on a phone. Its button is the first of the panel buttons in the top bar. If you'd rather have it on the other side, <strong>Desktop sidebar side</strong> in <strong>Settings → Appearance → App</strong> docks it on the <strong>Left</strong>, and the top bar mirrors to match. On phones, dialogs and menus now slide up from the bottom as sheets you can pull down to close. Gunterlie built the sheets.",
+  "new": "On a computer, <strong>Chats</strong> now lives in the same sidebar as <strong>Characters</strong>, <strong>Personas</strong>, <strong>Lorebooks</strong>, <strong>Presets</strong>, <strong>Connections</strong>, <strong>Agents</strong> and <strong>Settings</strong>, so opening one replaces the other, just as on a phone. Its button is the first of the panel buttons in the top bar. If you'd rather have it on the other side, <strong>Desktop sidebar side</strong> in <strong>Settings › Appearance › App</strong> docks it on the <strong>Left</strong>, and the top bar mirrors to match. On phones, dialogs and menus now slide up from the bottom as sheets you can pull down to close. Gunterlie built the sheets."
+ },
+ "ui.modals.whatsnewmodal.release253.paragraphs.rulesets": {
+  "old": "Roleplay chats can play by a ruleset now, the same kind Game Mode uses. Pick one in <strong>Chat settings → Ruleset</strong> and every member gets a sheet, your persona first. When something uncertain happens, the narrator asks for a check, Marinara rolls it from the sheet, and a dice card shows what the roll decided. If no ruleset fits your story, <strong>New ruleset…</strong> builds one from a form: how checks roll, the skills, the pools. Rulesets learned new tricks too, like dice pools with a push, a plot die, checks with no dice at all, pools drawn as bars or dots, and a practice meter on skills. Most of this is stonebystone's work, so the next natural 20 is dedicated to them.",
+  "new": "Roleplay chats can play by a ruleset now, the same kind Game Mode uses. Pick one in <strong>Chat settings › Ruleset</strong> and every member gets a sheet, your persona first. When something uncertain happens, the narrator asks for a check, Marinara rolls it from the sheet, and a dice card shows what the roll decided. If no ruleset fits your story, <strong>New ruleset…</strong> builds one from a form: how checks roll, the skills, the pools. Rulesets learned new tricks too, like dice pools with a push, a plot die, checks with no dice at all, pools drawn as bars or dots, and a practice meter on skills. Most of this is stonebystone's work, so the next natural 20 is dedicated to them."
+ },
+ "ui.modals.whatsnewmodal.release253.paragraphs.smallerThings": {
+  "old": "A few smaller things. <strong>Push notifications (ntfy)</strong> in <strong>Settings → General → Notifications</strong> sends replies to your phone while Marinara is closed. Click a message's swipe counter for a list of every swipe, with greeting titles and tags. Messages have a one-tap <strong>Speak</strong> button, and <strong>Show Dice Rolls as Text</strong> turns dice into one short line. Regexes can sit in folders, and libraries can sort by token size. Galleries make backgrounds, sticker sheets and emoji sheets with AI, and sprites can have transparent backgrounds. Gunterlie, DSBwizzard and kolacheee are behind many of these.",
+  "new": "A few smaller things. <strong>Push notifications (ntfy)</strong> in <strong>Settings › General › Notifications</strong> sends replies to your phone while Marinara is closed. Click a message's swipe counter for a list of every swipe, with greeting titles and tags. Messages have a one-tap <strong>Speak</strong> button, and <strong>Show Dice Rolls as Text</strong> turns dice into one short line. Regexes can sit in folders, and libraries can sort by token size. Galleries make backgrounds, sticker sheets and emoji sheets with AI, and sprites can have transparent backgrounds. Gunterlie, DSBwizzard and kolacheee are behind many of these."
+ },
+ "ui.modals.whatsnewmodal.release253.paragraphs.uiEditor": {
+  "old": "The new <strong>UI Editor</strong> in <strong>Settings → Appearance → App Style</strong> changes how almost anything looks, no CSS needed. Choose <strong>Pick on screen</strong> and click the part you mean, or find it in <strong>Choose what to change…</strong>. A small card next to it changes its background, border, corners, text size, opacity and blur while you watch. <strong>What you've changed</strong> lists every edit with its own reset, <strong>Copy a look from…</strong> borrows a style you already made, and <strong>Presets</strong> keeps whole looks to switch between. Promansis made it, and I've already given my window a nicer border.",
+  "new": "The new <strong>UI Editor</strong> in <strong>Settings › Appearance › App Style</strong> changes how almost anything looks, no CSS needed. Choose <strong>Pick on screen</strong> and click the part you mean, or find it in <strong>Choose what to change…</strong>. A small card next to it changes its background, border, corners, text size, opacity and blur while you watch. <strong>What you've changed</strong> lists every edit with its own reset, <strong>Copy a look from…</strong> borrows a style you already made, and <strong>Presets</strong> keeps whole looks to switch between. Promansis made it, and I've already given my window a nicer border."
+ },
+ "ui.noodle.noodlehome.extraInstructionsPassedIntoTheNoodlePostImagePrompt": {
+  "old": "Instructions for the timeline model to follow when it writes each post's image description. Write them as directions, not as image tags. For raw style tokens sent straight to the image model, use an image style profile instead. The full template is in Library > Chat setups > Image settings > Prompts.",
+  "new": "Instructions for the timeline model to follow when it writes each post's image description. Write them as directions, not as image tags. For raw style tokens sent straight to the image model, use an image style profile instead. The full template is in Library › Chat setups › Image settings › Prompts."
+ },
+ "ui.noodle.noodlehome.whenOnEachAccountSVoiceIsGroundedMore": {
+  "old": "When on: each account's voice is grounded more strongly in its own personality instead of a default upbeat tone, accounts are encouraged to react to each other's posts in the same refresh, and older-post recall happens more often and favors posts relevant to currently active accounts. When off, refreshes use the original tone and recall behavior. The Noodle Timeline Voice & Tone prompt override (Library > Chat setups > Image settings > Prompts) still lets you rewrite the tone text directly regardless of this toggle.",
+  "new": "When on: each account's voice is grounded more strongly in its own personality instead of a default upbeat tone, accounts are encouraged to react to each other's posts in the same refresh, and older-post recall happens more often and favors posts relevant to currently active accounts. When off, refreshes use the original tone and recall behavior. The Noodle Timeline Voice & Tone prompt override (Library › Chat setups › Image settings › Prompts) still lets you rewrite the tone text directly regardless of this toggle."
+ },
+ "ui.overhaul.extensions.extensionsWrittenByOtherPeopleStayLockedUntil": {
+  "old": "Extensions written by other people stay locked until you allow them, in two steps. First, on the computer that runs Marinara, set ENABLE_EXTERNAL_EXTENSIONS=true in the .env file and restart Marinara. Then turn on Allow third-party extension imports in Settings > Advanced > Security.",
+  "new": "Extensions written by other people stay locked until you allow them, in two steps. First, on the computer that runs Marinara, set ENABLE_EXTERNAL_EXTENSIONS=true in the .env file and restart Marinara. Then turn on Allow third-party extension imports in Settings › Advanced › Security."
+ },
+ "ui.overhaul.extensions.extensionsWrittenByOtherPeopleStayLockedUntil2": {
+  "old": "Extensions written by other people stay locked until you allow them. Turn on Allow third-party extension imports in Settings > Advanced > Security, then come back here to import.",
+  "new": "Extensions written by other people stay locked until you allow them. Turn on Allow third-party extension imports in Settings › Advanced › Security, then come back here to import."
+ },
+ "ui.overhaul.extensions.managingExtensionsNeedsThisComputerOrTheAdmin": {
+  "old": "Managing extensions needs this computer, or the admin secret saved under Settings > Advanced > Security.",
+  "new": "Managing extensions needs this computer, or the admin secret saved under Settings › Advanced › Security."
+ },
+ "ui.overhaul.text.noAgentsInstalledHelpKits": {
+  "old": "Agents are add-ons that work beside the AI in your chats: they track stats, draw pictures, pick music and more. Starter kits, at the top of this page or in its ⋯ menu, get a set that works well together.",
+  "new": "Agents are add-ons that work beside the AI in your chats: they track stats, draw pictures, pick music and more. Starter kits, at the top of this page, get a set that works well together. When the window is narrow, Starter kits moves into the ⋯ menu next to New agent."
+ },
+ "ui.panels.generalsettings.deleteConfirmationsAndTheChatHelpButton": {
+  "old": "Delete confirmations and the chat Help button.",
+  "new": "Delete confirmations, chat help and walkthroughs."
+ },
+ "ui.ui.generationparametersfields.theMaximumNumberOfTokensTheModelCanGenerate": {
+  "old": "The longest reply to ask the model for, in tokens. Higher values allow longer replies. The model's Max output tokens (ceiling) caps it. A low value cuts replies off mid-sentence: for shorter replies in Roleplay, pick a shorter Reply length in Chat settings > Prompt preset > Story choices.",
+  "new": "The longest reply to ask the model for, in tokens. Higher values allow longer replies. The model's Max output tokens (ceiling) caps it. A low value cuts replies off mid-sentence: for shorter replies in Roleplay, pick a shorter Reply length in Chat settings › Prompt preset › Story choices."
+ }
+}
