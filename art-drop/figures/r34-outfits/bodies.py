@@ -13,7 +13,7 @@ def classify(rgb):
     n = len(rgb); mat = np.zeros(n, int); tone = np.zeros(n, int)
     hsv = np.array([colorsys.rgb_to_hsv(*(c/255.)) for c in rgb]) if n else np.zeros((0, 3))
     h, s, v = hsv[:, 0]*360, hsv[:, 1], hsv[:, 2]; lum = rgb.mean(1)
-    dark = lum < 50
+    dark = (v < .22) | ((lum < 50) & (s < .4))
     grey = (s < .13) & ~dark
     skin = (h >= 10) & (h < 40) & (s < .72) & (s >= .13) & (v > .22)
     mat[:] = 3
@@ -61,7 +61,7 @@ def load_sheet(path, name):
             mat[m] = 1; tone[m] = 0
         far = FAR.get(f'{name}/{i}')
         if far is not None:
-            for part, mats in ((1, (1, 3, 4, 8)), (2, (1, 4, 6))):
+            for part, mats in ((1, (1, 3, 4)), (2, (1, 4, 6))):
                 fm = far == part; g = fm.copy()
                 for sy, sx in ((0, 1), (0, -1), (1, 0), (-1, 0)): g |= np.roll(fm, (sy, sx), (0, 1))
                 g &= np.isin(mat, mats)
