@@ -197,6 +197,8 @@ def figure(cell, npx, head, d, pal, eye, sway=0, breath=0, blink=False):
     m = sub[..., 3] > 0
     if head.get('_behind') and d != 'back':     # hair drawn complete (no body in the guide): below the jaw it hangs BEHIND the body
         rows = (np.arange(ys0, ys0+sub.shape[0]) > heads.AY+S)[:, None]
+        if d == 'side':                          # seen from the side, hair down the back lies over the back of neck and shoulder
+            rows = rows & (np.arange(xs0, xs0+sub.shape[1]) >= heads.AX-3*S)[None, :]
         m = m & ~(rows & (reg[..., 3] > 0))
     reg[m] = sub[m]
     # the chin casts a 2 px shadow on the neck, so head and neck read as one form instead of two pasted parts

@@ -14,7 +14,7 @@ def trim(h, cut=True):
         if len(cols):
             ok = np.zeros(heads.WW, bool); ok[cols.min():cols.max()+1] = True
             near = (np.arange(heads.WH)[:,None] >= heads.AY-1) & ~ok[None,:]
-            cls[near & ~np.isin(cls,(2,5))] = 0
+            cls[near & np.isin(cls,(1,10,11,12))] = 0     # never dark: hair outlines and deep hair shadow live there
         # dark below the pivot stays only if it touches hair/accessory
         keep = ndi.binary_dilation(np.isin(cls,(2,5)), np.ones((3,3)), iterations=2)
         if cut: cls[below & (cls==9) & ~keep] = 0; cls[below & np.isin(cls,(10,11,12))] = 0
