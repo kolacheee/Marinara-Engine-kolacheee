@@ -131,11 +131,12 @@ def load_sheet(path, name):
             base = int(np.median(ends))
             for r in range(p-4*S, max(ends)):
                 sh = max(0, int(round((base-r)*.22)))
-                for c in range(a-1, b+2):
-                    cc = c+sh
-                    if r >= ends[c-(a-1)] and sh == 0: continue
+                # back edge stays put, front edge leans: no row can open a gap against the drawn collar
+                for cc in range(a-1, b+sh+2):
+                    e = ends[min(max(cc, a-1), b+1)-(a-1)]
+                    if r >= e and cc <= b+1: continue
                     if not (0 <= cc < WW) or mat[r, cc] != 0: continue
-                    if a <= c <= b: mat[r, cc] = 1; tone[r, cc] = max(1, tn-1) if c >= b-S+1 else tn
+                    if a <= cc <= b+sh: mat[r, cc] = 1; tone[r, cc] = max(1, tn-1) if cc >= b+sh-S+1 else tn
                     else: mat[r, cc] = 9
         else:
           for c in range(a-1, b+2):
@@ -237,4 +238,12 @@ def figure(cell, npx, head, d, pal, eye, sway=0, breath=0, blink=False):
         sz = ndi.sum(al, lab, range(1, n+1)); big = 1+int(np.argmax(sz))
         for j in range(1, n+1):
             if j != big and sz[j-1] < 40: img[lab == j] = 0
+    # dead pixels: enclosed empty spots of up to 4 px take a neighbour's colour (gaps between arm and body are far bigger)
+    al = img[..., 3] > 0; hl, hn = ndi.label(ndi.binary_fill_holes(al) & ~al)
+    for j in range(1, hn+1):
+        ys, xs = np.nonzero(hl == j)
+        if len(ys) > 4: continue
+        for y, x in zip(ys, xs):
+            for dy, dx in ((0, -1), (0, 1), (-1, 0), (1, 0)):
+                if img[y+dy, x+dx, 3] > 0 and hl[y+dy, x+dx] == 0: img[y, x] = img[y+dy, x+dx]; break
     return img

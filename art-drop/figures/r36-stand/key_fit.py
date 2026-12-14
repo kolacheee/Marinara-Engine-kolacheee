@@ -17,7 +17,8 @@ def trim(h, cut=True):
             cls[near & np.isin(cls,(1,10,11,12))] = 0     # never dark: hair outlines and deep hair shadow live there
         # dark below the pivot stays only if it touches hair/accessory
         keep = ndi.binary_dilation(np.isin(cls,(2,5)), np.ones((3,3)), iterations=2)
-        if cut: cls[below & (cls==9) & ~keep] = 0; cls[below & np.isin(cls,(10,11,12))] = 0
+        cls[below & (cls==9) & ~keep] = 0      # neck-marker outline redrawn dark: not hair, goes
+        if cut: cls[below & np.isin(cls,(10,11,12))] = 0
         # neck-marker blends: lips never sit below the pivot or on the back view; no skin under the hair in back view
         cls[below & (cls==12)] = 0
         if v == 'back': cls[cls==12] = 0; cls[below & np.isin(cls,(1,10,11))] = 0
