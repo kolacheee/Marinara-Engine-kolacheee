@@ -35,3 +35,7 @@ tone darker; lifted feet stay attached to the leg.
 Check every result yourself (same design across views and frames, mannequins exactly on the guide positions,
 heads bald on outfit sheets, clearly children not small adults, no speckle). Redo once if it fails. Raw results
 only. Rejected attempts in out/rejected/. Write out/NOTES-children.md with honest weaknesses.
+
+## Addendum: kh3
+Use `head-guide-shirt.png` (the same mannequin wearing a plain red shirt) as the edit target for kh3 "bowl".
+Leave the red shirt exactly as it is; draw only the hair and face. Everything else as above.
