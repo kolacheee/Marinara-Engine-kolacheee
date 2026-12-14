@@ -18,7 +18,7 @@ Les widgets du chat ont leur propre réglage **Font**, sous **Boutons et fenêtr
 
 Avant de commencer : les polices se placent dans un dossier sur le serveur. Le serveur, c'est l'ordinateur qui exécute Marinara. Si tu fais tourner Marinara sur ton propre ordinateur, c'est lui le serveur, et le dossier de données est l'endroit où Marinara garde tes données.
 
-1. Clique sur **Ouvrir le dossier des polices**, à côté du menu déroulant **Font**, pour ouvrir `data/fonts/` sur le serveur. Ou repère toi-même le dossier `data/fonts/` dans le dossier de données de Marinara.
+1. Clique sur **Ouvrir le dossier des polices**, sous le menu déroulant **Font**, pour ouvrir `data/fonts/` sur le serveur. Ou repère toi-même le dossier `data/fonts/` dans le dossier de données de Marinara.
 2. Copie ton fichier de police dedans.
 3. Va dans **Paramètres → Apparence → Polices et taille du texte**.
 4. Ouvre le menu déroulant **Font**. Ta police figure dans la liste.
@@ -50,7 +50,7 @@ Si ça n'a pas marché, lis le message d'erreur.
 
 ## Open Fonts Folder
 
-Le bouton **Ouvrir le dossier des polices**, à côté du menu déroulant **Font**, ouvre `data/fonts/` dans l'explorateur de fichiers de l'ordinateur serveur, pas sur l'appareil que tu utilises. Si tu fais tourner Marinara sur ton propre ordinateur, il t'ouvre le dossier. Depuis un téléphone ou un second ordinateur, copie toi-même tes fichiers de police dans le dossier `data/fonts/` du serveur.
+Le bouton **Ouvrir le dossier des polices**, sous le menu déroulant **Font**, ouvre `data/fonts/` dans l'explorateur de fichiers de l'ordinateur serveur, pas sur l'appareil que tu utilises. Si tu fais tourner Marinara sur ton propre ordinateur, il t'ouvre le dossier. Depuis un téléphone ou un second ordinateur, copie toi-même tes fichiers de police dans le dossier `data/fonts/` du serveur.
 
 Tant que la police par défaut est sélectionnée, les champs de prompt de l'éditeur de presets et le champ Example Dialogue d'un personnage utilisent une police à chasse fixe. Toute autre police s'applique aussi à eux. Les autres champs de prompt, comme le modèle de prompt d'un agent, restent en chasse fixe.
 

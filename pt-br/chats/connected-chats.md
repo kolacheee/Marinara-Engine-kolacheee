@@ -50,7 +50,7 @@ Os fatos salvos com `<note>` aparecem em uma seção **Notas da conversa**, no p
 
 ## Alternar entre chats conectados
 
-Com uma ligação feita, aparece nos dois chats um botão **Connected chat** (chat conectado), que é um ícone de seta dupla. No computador, ele começa no canto superior direito, e você pode arrastá-lo. No celular, abra o menu de três pontos **Chat tools** (ferramentas do chat), abra **Connected chat** e escolha **Switch to** (alternar para) e o nome do outro chat.
+Com uma ligação feita, aparece nos dois chats um botão **Connected chat** (chat conectado), que é um ícone de seta dupla. No computador, ele começa no canto superior direito, e você pode arrastá-lo. No layout clássico no celular, abra o menu de três pontos **Chat tools** (ferramentas do chat), abra **Connected chat** e escolha **Switch to** (alternar para) e o nome do outro chat.
 
 Para manter o controle dentro de Configurações do chat, escolha **Devolver para Configurações do chat**. Ele passa a aparecer como uma seção própria, **Chat conectado**. Use o botão de destacar dessa seção para transformá-lo de novo em uma janela separada.
 

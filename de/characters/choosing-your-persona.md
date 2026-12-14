@@ -23,7 +23,7 @@ Wechselst du mitten im Chat die Persona, ändert das frühere Nachrichten nicht.
 
 1. Öffne **Chat-Einstellungen** über die Schaltfläche oben rechts im Chat, sofern du sie nicht verschoben hast.
 2. Such den Abschnitt **Persona**. Sein Hilfetext beginnt mit „Your persona defines who you are in this chat.“
-3. Klick auf **Choose Persona** (Persona wählen). Sobald eine Persona gesetzt ist, heißt die Schaltfläche **Change Persona**. Bis dahin steht im Abschnitt „No persona selected.“
+3. Klick auf **Persona wählen**. Sobald eine Persona gesetzt ist, heißt die Schaltfläche **Persona ändern**. Bis dahin steht im Abschnitt „No persona selected.“
 4. Such im Auswahlfenster (Platzhalter **Search personas**) und klick auf eine Persona.
 
 Zum Entfernen der Persona klick auf das X daneben oder wähle im Auswahlfenster **None**.

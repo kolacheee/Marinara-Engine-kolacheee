@@ -36,7 +36,7 @@ Das klassische Panel **Personas** zeigt dieselben Ordner und dieselbe Reihenfolg
 | **Download** (Herunterladen) | Öffnet den [Card Browser](bot-browser.md), in dem du auf PlotLight auch Personas findest. |
 | **Open Library** (Bibliothek öffnen) | Öffnet die ganzseitige Persona-Bibliothek mit demselben Raster und derselben Vorschau wie die Charakter-Bibliothek. |
 | **New** | Erstellt eine Persona. |
-| **Import** | Öffnet das Fenster **Import Persona**. |
+| **Import** | Öffnet das Fenster **Persona importieren**. |
 | **Select** | Schaltet den Auswahlmodus ein, um mehrere Personas auf einmal zu löschen oder zu exportieren. |
 | Suchfeld | Platzhaltertext **Search personas/tags** (Personas/Tags durchsuchen). Es durchsucht Name, Beschreibung, Kommentar und Tags. Zur Suche nach Tags siehe [Suche](library-organization.md#search). |
 | Sortier-Dropdown | **Manual order** (manuelle Reihenfolge), **A-Z**, **Z-A**, **Newest**, **Oldest**, **Meiste Tokens** oder **Wenigste Tokens** (geschätzte Größe, die auch in jeder Zeile steht). |
@@ -73,17 +73,17 @@ Der Persona-Editor funktioniert wie der [Charakter-Editor](creating-and-editing-
 | **Colors** | Farben für Name, Dialog und Nachrichtenbox. Siehe [Charakterfarben und Roleplay-Werte](colors-and-stats.md). |
 | **Roleplay-Werte** und **Game Mode** | Statusbalken, RPG-Attribute und Game-Mode-Blöcke. Siehe [Roleplay-Werte und Game Mode](#roleplay-stats-and-game-mode) unten. |
 
-**Details** (der Abschnitt trägt den Titel **Metadaten**) zeigt:
+**Details** zeigt:
 
 - **Persona ID** mit **Copy** (Kopieren).
 - Den Zuschnitt des Avatars.
 - **Name** und **Creator**.
 - **Other names** (weitere Namen), Spitznamen, vollständige Namen oder Titel, unter denen die Persona ebenfalls bekannt ist. Roleplay-Chats können sie in der Namensfarbe darstellen, siehe [Deinen Namen in Nachrichten einfärben](choosing-your-persona.md#color-your-name-in-messages).
 - **Phonetic name**, das nur verwendet wird, wenn Text to Speech deinen Namen vorliest.
-- **Title / Comment**, eine kurze Bezeichnung.
+- **Titel / Kommentar**, eine kurze Bezeichnung.
 - **Version**, standardmäßig `1.0`, mit dem Schalter **Versionsverlauf**.
 - **Tags**.
-- **Creator Notes**, die nie an die KI gehen.
+- **Notizen des Erstellers**, die nie an die KI gehen.
 
 ### Karte
 
@@ -113,14 +113,14 @@ Diese Funktionen arbeiten wie bei Charakteren, nur mit der Persona als Gegenstan
 
 **Roleplay-Werte** hat zwei getrennte Blöcke. Beide speisen das HUD, die Werteanzeige, die während eines Chats auf dem Bildschirm erscheint.
 
-- **Enable Persona Stats** (Persona-Werte aktivieren) schaltet Statusbalken ein, also Anzeigen für Bedürfnisse wie Hunger und Stimmung. Neu eingeschaltet beginnt der Block mit Satiety, Energy, Hygiene und Mood, jeweils bei 100 von 100. Der Agent **Persona Stats** passt sie im Lauf der Geschichte an.
-- **Enable Roleplay Stats** (Roleplay-Werte aktivieren) schaltet Pools (Balken wie HP und MP) und Attribute (Zahlen wie Stärke) ein. Beides erklärt [Charakterfarben und Roleplay-Werte](colors-and-stats.md). Neu eingeschaltet beginnt der Block mit HP und MP bei 100 von 100 sowie STR, DEX, CON, INT, WIS und CHA bei 10. Diese Werte werden für Kampf und Game Mode sowie für optionale Würfe mit der Persona gesendet. Agenten aktualisieren sie nicht.
+- **Persona-Werte aktivieren** schaltet Statusbalken ein, also Anzeigen für Bedürfnisse wie Hunger und Stimmung. Neu eingeschaltet beginnt der Block mit Satiety, Energy, Hygiene und Mood, jeweils bei 100 von 100. Der Agent **Persona Stats** passt sie im Lauf der Geschichte an.
+- **Roleplay-Werte aktivieren** schaltet Pools (Balken wie HP und MP) und Attribute (Zahlen wie Stärke) ein. Beides erklärt [Charakterfarben und Roleplay-Werte](colors-and-stats.md). Neu eingeschaltet beginnt der Block mit HP und MP bei 100 von 100 sowie STR, DEX, CON, INT, WIS und CHA bei 10. Diese Werte werden für Kampf und Game Mode sowie für optionale Würfe mit der Persona gesendet. Agenten aktualisieren sie nicht.
 
 Unter **Game Mode** legt der Block **Game-Mode-Symbol** das Bild auf deinem Token bei einem Kampf in Game Mode fest. Siehe [Symbol für Game Mode](colors-and-stats.md#game-mode-icon). Ist ein Game-Mode-Regelsatz (ein Regelwerk für Spiele im Tabletop-Stil) installiert, enthält der Block **Ruleset sheets** (Regelsatzbögen) deine Startkonfiguration dafür. Siehe [Regelsatzbögen](colors-and-stats.md#ruleset-sheets). Die Werte, die du hier setzt, sind die Startvorgaben für neue Chats.
 
 ## Personas importieren und exportieren
 
-Zum Importieren klick auf der Seite **Personas** auf **Importieren**. Das Fenster **Import Persona** nimmt `.marinara`- und `.json`-Dateien an, auch mehrere auf einmal. Eine Marinara-Datei stellt alle Details, Sprites und die Struktur der Galerie wieder her. Eine allgemeine JSON-Datei aus einem anderen Werkzeug wird Feld für Feld einer neuen Persona zugeordnet. Ein Name ist Pflicht. Jede Datei zeigt ein Zeichen für Erfolg oder Fehlschlag.
+Zum Importieren klick auf der Seite **Personas** auf **Importieren**. Das Fenster **Persona importieren** nimmt `.marinara`- und `.json`-Dateien an, auch mehrere auf einmal. Eine Marinara-Datei stellt alle Details, Sprites und die Struktur der Galerie wieder her. Eine allgemeine JSON-Datei aus einem anderen Werkzeug wird Feld für Feld einer neuen Persona zugeordnet. Ein Name ist Pflicht. Jede Datei zeigt ein Zeichen für Erfolg oder Fehlschlag.
 
 Zum Exportieren klick im Editor auf **⋯** und dann auf **Persona exportieren** oder nutze im Auswahlmodus **Exportieren**. Das Fenster **Persona exportieren** bietet zwei Formate:
 
@@ -135,7 +135,7 @@ Ein Sammelexport lädt eine ZIP-Datei mit je einer Datei pro Persona herunter.
 
 Zum Duplizieren klick in einer Zeile auf **Duplizieren** oder im Menü **⋯** des Editors auf **Persona duplizieren**. Die Kopie heißt „{original name} (Copy)“ und behält alle Kartenfelder, Farben, Werte und Convo-Felder. Kein Chat wechselt dadurch seine Persona.
 
-Zum Löschen klick in einer Zeile oder im **⋯**-Menü des Editors auf **Löschen** und bestätige. Die Persona wandert nach **Recently deleted**, und die Bestätigungsmeldung bietet **Rückgängig** an. Du kannst sie 30 Tage lang unter [Kürzlich gelöscht](../chats/managing-chats.md#recently-deleted) wiederherstellen. Die Schaltfläche **Recently deleted** neben dem Titel Personas öffnet die Ansicht mit den Personas. Um mehrere zu löschen, klick auf **Auswählen**, hak die Personas ab und nutze **Löschen** in der Auswahlleiste. Schlägt eine Löschung fehl, bleiben diese Personas ausgewählt, damit du es erneut versuchen kannst.
+Zum Löschen klick in einer Zeile oder im **⋯**-Menü des Editors auf **Löschen** und bestätige. Die Persona wandert nach **Recently deleted**, und die Bestätigungsmeldung bietet **Rückgängig** an. Du kannst sie 30 Tage lang unter [Kürzlich gelöscht](../chats/managing-chats.md#recently-deleted) wiederherstellen. Zum Öffnen klick oben in der Chatliste auf **Kürzlich gelöscht** (den Papierkorb mit Wiederherstellungspfeil) oder geh zu **Einstellungen → Daten → Kürzlich gelöscht** und wähl im Menü **Anzeigen** den Eintrag **Personas**. Um mehrere zu löschen, klick auf **Auswählen**, hak die Personas ab und nutze **Löschen** in der Auswahlleiste. Schlägt eine Löschung fehl, bleiben diese Personas ausgewählt, damit du es erneut versuchen kannst.
 
 ## Eine Karte zwischen Characters und Personas verschieben
 

@@ -16,22 +16,23 @@ Para voltar a um momento anterior, veja [Como o jogo salva](#how-your-game-saves
 
 ## Abrir Session
 
-Em **Session**, você encerra sessões, inicia novas e lê o histórico.
+A aba **Sessões** do painel do jogo é onde você encerra sessões, inicia novas e lê o histórico.
 
 1. Abra um chat de Game Mode.
-2. Clique ou toque no botão **Session** (a pena), perto do canto superior direito do chat. Você pode arrastá-lo para outro lugar (veja [Janelas de controles e seus botões](../chats/chat-settings.md#control-windows-and-their-buttons)).
-3. **Session** abre como janela no computador ou como painel de largura total no celular. A primeira linha mostra o número e o status da sessão atual.
-4. Ele tem duas abas: **Session History** (histórico de sessões) e **Journal** (diário). Fique em **Session History** para os controles de sessão.
+2. Se o painel do jogo estiver oculto, clique ou toque no botão de controle de videogame na barra superior (**Mostrar painel do jogo**).
+3. Abra a aba **Sessões**. A sessão atual fica no topo, identificada como **Session N (Current)**, com seus botões. As sessões concluídas vêm em seguida.
 
-Se você usou **Devolver para Configurações do chat** para mover essa janela, abra a seção **Session** em Configurações do chat.
+A seção **Sessão** de **Configurações do chat** mostra o número e o status da sessão, com **Encerrar a sessão** (ou **Nova sessão**) e **Pontos de controle**. O diário fica na aba **Diário** do painel do jogo.
+
+No layout clássico, clique ou toque no botão **Sessão** (o ícone de pena), perto do canto superior direito do chat; no celular, ele fica no menu **Ferramentas do chat**. Ele abre como uma janela com duas abas, **Histórico de sessões** e **Diário**. Fique em **Histórico de sessões** para os passos abaixo.
 
 ## Encerrar uma sessão
 
 Encerre uma sessão quando quiser fechar um capítulo e deixar o GM resumi-lo.
 
-1. Abra **Session** e fique em **Session History**.
+1. Abra a aba **Sessões** do painel do jogo (no layout clássico, **Histórico de sessões**).
 2. Encontre a sessão atual no topo, com o rótulo **Session N (Current)**.
-3. Nessa linha, clique no botão **End Session** (encerrar sessão), o ícone quadrado pequeno. A linha tem vários botões pequenos de ícone, então passe o ponteiro sobre eles para ler as dicas. Uma janela chamada **End Session** pede confirmação.
+3. Nessa linha, clique no botão **Encerrar a sessão** (o ícone quadrado pequeno). A linha tem vários botões pequenos de ícone, então passe o ponteiro sobre eles para ler as dicas. **Encerrar a sessão**, na seção **Sessão** de **Configurações do chat**, faz o mesmo. Uma janela chamada **Encerrar a sessão** pede confirmação.
 4. Opcional: escreva uma nota em **What do you want to happen in the next session (optional)?** (até 5.000 caracteres). Deixe a caixa vazia para que o GM conduza a história.
 5. Clique em **End Session** na janela. Clique em **Cancel** (cancelar) para desistir.
 
@@ -43,7 +44,7 @@ Se não funcionou, confira se o modelo do GM está acessível. O resumo é uma r
 
 Depois que uma sessão é concluída, o mesmo botão na linha dela vira **New Session** (nova sessão).
 
-1. Abra **Session** e vá para **Session History**.
+1. Abra a aba **Sessões** do painel do jogo (no layout clássico, **Histórico de sessões**).
 2. Na linha da sessão atual, clique em **New Session** (o ícone de play).
 
 O GM retoma a história a partir do último resumo e de qualquer nota que você escreveu ao encerrar a sessão.
@@ -95,8 +96,8 @@ Uma sessão expandida traz outros dois botões:
 
 Game Mode guarda um instantâneo da configuração usada para criar cada campanha nova. Jogue primeiro e compartilhe a combinação depois, se ela funcionar bem.
 
-1. Abra a campanha e abra **Session**.
-2. Em **Session History**, expanda **Initial Game Setup** (configuração inicial do jogo).
+1. Abra a campanha e a aba **Sessões** do painel do jogo (no layout clássico, **Histórico de sessões**).
+2. Expanda **Configuração inicial do jogo**.
 3. Confira a aventura, o elenco, o modelo, o prompt, os parâmetros de geração, o visual, o storyboard e as configurações das ferramentas de mundo que ficaram salvos.
 4. Clique em **Copy setup** (copiar a configuração) para copiar o texto, ou em **Download setup** (baixar a configuração) para salvar um arquivo de texto.
 
@@ -108,7 +109,7 @@ Cards de personagem, personas, lorebooks, modelos e conexões aparecem citados, 
 
 **Show Spoilers** (mostrar spoilers), o ícone de olho na linha da sessão atual, revela as anotações privadas do GM para a sessão atual. Lê-las pode estragar as reviravoltas.
 
-1. Abra **Session** e vá para **Session History**.
+1. Abra a aba **Sessões** do painel do jogo (no layout clássico, **Histórico de sessões**).
 2. Na linha da sessão atual, clique em **Show Spoilers** (o ícone de olho).
 
 A visualização pode mostrar **World Overview**, **Story Arc**, **Plot Twists**, **Party Arcs** e os **Maps**, **NPCs** e **Character Cards** salvos. Clique no mesmo botão, que agora mostra **Hide Spoilers** (esconder spoilers), para escondê-las.
@@ -119,7 +120,7 @@ Para mudar essas anotações, clique em **Edit Spoilers**, edite o texto e cliqu
 
 Quando o GM erra alguma coisa, como a reputação de um NPC ou uma missão que continua aberta, você mesmo pode corrigir os dados salvos.
 
-1. Abra **Game controls** (controles do jogo) e escolha **Edit game data** (editar dados do jogo). No celular, **Game controls** fica no menu de três pontos **Chat tools** (ferramentas do chat).
+1. Abra **Configurações do chat → Ferramentas do jogo** e escolha **Editar dados do jogo**. No layout clássico, a opção fica em **Controles do jogo**, que no celular fica no menu de três pontos **Ferramentas do chat**.
 2. A janela **Game Data** (dados do jogo) se abre. Um aviso diz: "Hand edits can break a game. Every change is checked before it saves, and names can't change here."
 3. Escolha uma seção na lista (uma fileira de chips no celular). A caixa de busca acha um valor em todas as seções de uma vez.
 4. Altere os valores em **Fields** (campos) ou mude para **JSON** para ver os dados brutos.
@@ -149,12 +150,12 @@ Marinara também registra checkpoints automáticos no início da sessão, no fim
 
 Para voltar:
 
-1. Abra **Game controls → Checkpoints** (controles do jogo → checkpoints). Eles aparecem do mais recente para o mais antigo.
+1. Abra **Configurações do chat → Sessão** e clique em **Pontos de controle** (no layout clássico, **Controles do jogo → Pontos de controle**). Eles aparecem do mais recente para o mais antigo.
 2. Clique em **Load** (carregar) no momento que você quer.
 
 **Load** leva o jogo de volta àquele momento. O tracker, o mapa, as **World Edits**, a história, os cards e as fichas da equipe, os NPCs, o diário, as suas anotações, o inventário, os resumos de sessão, os planos de história do GM, os widgets do HUD, o tempo, o clima e o moral voltam todos. Uma mensagem de sistema marca o ponto em que o jogo voltou. As suas configurações continuam como estão. **Delete** (excluir) remove um checkpoint de vez.
 
-Para desfazer só um turno ruim, use **Retry turn** (repetir o turno) em **Game controls**, ou dê swipe para outra versão da resposta.
+Para desfazer só um turno ruim, use **Repetir o turno** em **Configurações do chat → Ferramentas do jogo** (**Controles do jogo** no layout clássico), ou dê swipe para outra versão da resposta.
 
 Para manter a sua própria cópia dos dados, veja [Fazer backup e restaurar o Marinara](../data/backup-and-restore.md).
 

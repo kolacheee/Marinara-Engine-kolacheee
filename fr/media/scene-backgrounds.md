@@ -29,7 +29,7 @@ Si ça n'a pas marché : "Choose an image generation connection for the Illustra
 
 Avec ce réglage activé, Illustrator peint un arrière-plan quand l'histoire arrive dans un lieu qui n'en a pas, l'enregistre dans ta bibliothèque et l'affiche.
 
-1. Ajoute **Illustrator** au chat : ouvre **Réglages du chat → Agents**, active **Activer les agents**, puis ajoute **Illustrator** depuis **Agents divers**.
+1. Ajoute **Illustrator** au chat : ouvre **Réglages du chat → Agents**, active **Activer les agents**, puis ajoute **Illustrator** depuis **Images et son**.
 2. Sur la carte **Illustrator**, active **Générer les arrière-plans de scène**.
 
 Illustrator examine la scène selon son **Intervalle de génération d'images** (tous les 5 messages, sauf si tu le modifies). Pour qu'il vérifie chaque réponse, utilise les [vérifications par un modèle de décision](#check-every-reply-with-a-decision-model). En Game Mode, l'interrupteur **Illustrator de Game** couvre aussi les arrière-plans.
@@ -128,7 +128,7 @@ Si ça n'a pas marché : sans modèle de décision choisi, la liste est grisée 
 ## Relire le prompt avant son envoi
 
 1. Ouvre **Paramètres → Médias → Valeurs de génération par défaut**.
-2. Active **Expose media prompts before sending** (afficher les prompts médias avant l'envoi).
+2. Active **Vérifier les prompts avant l'envoi**.
 
 Une fenêtre **Examiner le prompt image** s'ouvre alors avant chaque requête d'image, y compris pour les arrière-plans peints. Modifie le prompt et le prompt négatif, puis clique sur **Générer** pour envoyer ou sur **Annuler** pour arrêter. Le texte que tu saisis est envoyé exactement tel quel.
 

@@ -7,7 +7,7 @@ Professor Mari 是主页上的内置助手。她能讲解这个应用、帮你�
 1. 打开主页。没有打开任何聊天时显示的就是主页。
 2. 点击 **Professor Mari** 小组件里的 **Ask Professor Mari**(问问 Professor Mari)，或者点击主页顶部的 **Professor**(教授)。
 
-她会在自己的标签页里打开。在任何界面也都能找到她：按 <kbd>Ctrl</kbd>+<kbd>K</kbd>，输入问题并选择 **问问 Professor Mari：“…”**（这一行会重复你输入的内容），按 <kbd>Ctrl</kbd>+<kbd>J</kbd>(Mac 上是 <kbd>⌘</kbd>+<kbd>J</kbd>) 打开她的标签页（在 Windows 和 Linux 上，正在输入框里打字时无效），或者在手机上点击顶栏里的标题。她空闲时，标题栏显示 **Ready to help**(随时待命)，干活时显示 **Working on it...**。
+她会在自己的标签页里打开。在任何界面也都能找到她：按 <kbd>Ctrl</kbd>+<kbd>K</kbd>，输入问题并选择 **问问 Professor Mari：“…”**（这一行会重复你输入的内容），按 <kbd>Ctrl</kbd>+<kbd>J</kbd>(Mac 上是 <kbd>⌘</kbd>+<kbd>J</kbd>) 打开她的标签页（在 Windows 和 Linux 上，正在输入框里打字时无效），或者在手机上点击顶栏里的标题。她空闲时，标题栏显示 **Ready to help**(随时待命)，干活时显示 **Working on it...**。在她的页面上，回复和输入框在所有屏幕上都居中显示，阅读宽度保持在约 800 像素。
 
 用日常语言写好消息，按 <kbd>Enter</kbd> 发送。<kbd>Shift</kbd>+<kbd>Enter</kbd> 换行。如果在她的设置里关掉 **Enter sends to Professor Mari**(按 Enter 发送给 Professor Mari)，<kbd>Enter</kbd> 就变成换行，按 <kbd>Ctrl</kbd>+<kbd>Enter</kbd> 或点击发送按钮才发送。这个开关按设备保存，所以可以在手机上关闭，在电脑上保持开启。你的第一条消息会解锁 **Hello World** 成就。
 
@@ -42,7 +42,7 @@ Professor Mari 是主页上的内置助手。她能讲解这个应用、帮你�
 
 ### 从小标签开始
 
-在空白的 Professor Mari 聊天里，起步小标签帮你开个头：**Create a character**、**Create a lorebook**(创建世界书) 和 **Create a persona**(创建用户角色)。点击一个小标签会填好输入框，发送前可以修改文字。在引导式任务中，小标签会随下一步变化。小标签只在 Professor Mari 聊天里显示。
+在空白的 Professor Mari 聊天里，起步小标签帮你开个头：**Create a character**、**Create a lorebook**(创建世界书)、**Create a persona**(创建用户角色)、**What can you do?**(你能做什么？) 和 **Surprise me**(给我个惊喜)。点击一个小标签会填好输入框，发送前可以修改文字。在引导式任务中，小标签会随下一步变化。小标签只在 Professor Mari 聊天里显示。
 
 当你的请求里还有真正需要拿主意的地方，她可以在回复下方的问题卡片上提问：最多四个问题，一次一个，附带选项，她推荐的选项会做上标记。选一个选项或自己输入，然后点击 **Submit**。你的回答会作为你的下一条消息发出。你也可以不理会卡片，直接输入一条消息。她随问题一起提出的内容，在你回答之前都不会执行。
 
@@ -71,7 +71,7 @@ Professor Mari 是主页上的内置助手。她能讲解这个应用、帮你�
 
 她改动某样东西时，会立刻保存，并在回答下方给出一张改动卡片。卡片会列出每个改动过的字段。文字编辑会同时显示原来的和新的文字。**Show all**(全部显示) 显示所有字段，**Technical details**(技术细节) 显示原始命令。
 
-卡片上只有一个操作：**Undo**。它会把上一个保存的版本放回去。只要撤销副本还在，无论哪种权限模式，每次改动都可以撤销。权限模式只决定她会不会先征求你的同意。
+卡片上只有一个操作：**Undo**。它会把上一个保存的版本放回去。只要撤销副本还在，无论哪种权限模式，每次改动都可以撤销。权限模式只决定她会不会先征求你的同意。模式显示在输入框下方的 **Changes: …**(更改：…) 按钮上（例如 **Changes: Always ask first**(更改：始终先询问)）；点击它可以为这个聊天选择其他模式。
 
 - 显示 **Not saved**(未保存) 并附上原因，说明改动失败了。**Try again** 会再请她做一次。
 - **Undo until**(可撤销至) 只在最后 24 小时里显示。撤销副本最多保留 14 天，而且只保留最新的 50 份。超过之后，卡片显示 **Undo closed**(已无法撤销)，改动会保留下来。

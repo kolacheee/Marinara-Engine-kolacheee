@@ -127,7 +127,7 @@ Um zum Standard zurückzukehren, tipp `/impersonate_prompt reset`. Der Alias ist
 
 Quick replies ergänzen **Send** um Alternativen mit einem Klick, sodass du keinen Slash-Befehl tippen musst.
 
-Schnellantworten sind standardmäßig mit allen drei Aktionen eingeschaltet. So änderst du sie:
+Schnellantworten sind standardmäßig eingeschaltet, mit allen drei Aktionen, die du in den Einstellungen auswählen kannst. In einem Roleplay-Chat zeigt das Menü vier, weil **Verkörpern** die zugehörige zweite Aktion mitbringt (**Impersonate als Entwurf** oder **Impersonate und senden**). So änderst du sie:
 
 1. Öffne **Einstellungen → Chatten → Nachrichtenbox**.
 2. Schalte **Schnell-Antworten** aus, um die Schaltfläche auszublenden, oder klapp den Bereich auf, um zu wählen, welche Aktionen erscheinen.

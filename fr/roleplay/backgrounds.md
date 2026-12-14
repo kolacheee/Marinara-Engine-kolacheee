@@ -8,7 +8,7 @@ La génération d'images n'est nécessaire pour aucune de ces fonctions. Sans mo
 
 | Tu veux | Utilise | Guide |
 | --- | --- | --- |
-| Une image derrière ce chat | **Fond du chat** | [Fixer un arrière-plan pour un seul chat](#set-a-background-for-one-chat) |
+| Une image derrière ce chat | **Réglages du chat → Arrière-plan** | [Fixer un arrière-plan pour un seul chat](#set-a-background-for-one-chat) |
 | Que l'image change avec la scène | L'agent **Background** | [Laisser l'agent Background choisir](#let-the-background-agent-pick) |
 | Qu'un lieu ait toujours la même apparence | Un lieu épinglé | [Épingler un arrière-plan à un lieu](#pin-a-background-to-a-place) |
 | La chambre d'un personnage dans chaque chat où il figure | Un arrière-plan de galerie | [Des arrière-plans qui suivent un personnage](#backgrounds-that-follow-a-character) |
@@ -19,10 +19,10 @@ Quand l’histoire arrive quelque part, Marinara choisit dans cet ordre : un arr
 
 ## Fixer un arrière-plan pour un seul chat
 
-1. Ouvre le chat. Ouvre ensuite **Settings → Appearance → Backgrounds** (Paramètres → Apparence → Arrière-plans).
-2. Sous **Fond du chat**, clique sur **Parcourir la bibliothèque** et choisis une image.
+1. Ouvre le chat. Ouvre ensuite **Réglages du chat → Arrière-plan**.
+2. Clique sur une image dans **Récents**, ou clique sur **Parcourir la bibliothèque** et choisis une image.
 
-Cela ne modifie que ce chat. Pour revenir à l'arrière-plan par défaut, clique sur **Retirer** à côté de **Fond du chat**. Tu peux aussi en choisir un dans **Réglages du chat → Arrière-plan** dans le chat. Pas encore d'image ? Voir [Importer un arrière-plan](../appearance/chat-backgrounds.md#import-a-background).
+Cela ne modifie que ce chat. Pour revenir à l'arrière-plan par défaut, clique sur le X (**Effacer la sélection**) de l'aperçu. Le sélecteur à la fin de **Paramètres → Apparence → Arrière-plans** fait la même chose pour le chat ouvert. Pas encore d'image ? Voir [Importer un arrière-plan](../appearance/chat-backgrounds.md#import-a-background).
 
 ## Créer soi-même une version météo ou horaire
 

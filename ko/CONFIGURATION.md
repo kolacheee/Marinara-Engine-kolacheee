@@ -136,6 +136,7 @@ Marinara는 데이터를 일반 JSON 파일로 보관하므로 백업을 복사�
 | 변수 | 기본값 | 설명 |
 | --- | --- | --- |
 | `CHAT_GENERATION_TIMEOUT_MS` | `300000`(5분) | Conversation, Roleplay, Game 응답에서 첫 토큰까지의 시간과 청크 사이의 간격입니다. 자체 타임아웃이 없는 백그라운드 작업(Professor Mari, Noodle 새로고침, Slurp 답장)의 시간 예산으로도 쓰입니다. 범위는 `10000`-`3600000`입니다. 에이전트, 미디어, 임베딩, 도구 타임아웃은 바꾸지 않습니다. |
+| `FALLBACK_FIRST_OUTPUT_TIMEOUT_MS` | `90000`(90초) | **If it fails**(실패할 경우) 모델이 있는 모델에만 적용됩니다. 첫 출력을 내기 전까지 허용하는 무응답 시간이며, 이 시간이 지나면 **If it fails** 모델이 대신 답합니다. 모델이 스트리밍하는 추론도 출력으로 봅니다. 범위는 `10000`-`3600000`입니다. **If it fails** 모델이 없는 모델은 계속 `CHAT_GENERATION_TIMEOUT_MS`를 사용합니다. |
 | `AGENT_CALL_TIMEOUT_MS` | `300000`(5분) | 다운로드한 에이전트를 포함해 에이전트 모델 호출 한 번이 시작되기 전이나 실행 중에 허용하는 최장 무응답 시간입니다. 데이터가 들어오면 다시 시작됩니다. 범위는 `10000`-`3600000`입니다. Illustrator에는 내장된 30분 유휴 시간이 최소한 보장됩니다. |
 | `GAME_DYNAMIC_IMAGE_PROMPT_TIMEOUT_MS` | `45000`(45초) | Game 장면을 이미지 프롬프트로 바꾸는 모델 호출의 전체 시간 상한입니다. 범위는 `10000`-`3600000`입니다. |
 | `EMBEDDING_TIMEOUT_MS` | `300000`(5분) | 임베딩 요청 한 번에 허용하는 시간입니다. |
@@ -192,7 +193,7 @@ ADMIN_SECRET=replace-this-with-a-long-random-secret
 
 ## 기능 스위치
 
-실패한 제공자 호출 재시도(**Settings → Advanced → Timeouts & retries**)나 로어북 그룹 선택 고정(**Settings → Advanced → Lorebooks**(설정 → 고급 → 로어북)) 같은 선택적 서버 동작은 Settings의 스위치로 설정합니다. 모두 기본적으로 꺼져 있습니다. 몇몇은 변수가 있어서, 설정하면 스위치보다 우선합니다. [기능 스위치](configuration/features.md)를 참고하세요.
+실패한 제공자 호출 재시도(**Settings → Advanced → Timeouts & retries**)나 로어북 그룹 선택 고정(**Settings → Advanced → Lorebooks**(설정 → 고급 → 로어북)) 같은 선택적 서버 동작은 Settings의 스위치로 설정합니다. 기본적으로 켜져 있는 **Recover deleted chat messages**(삭제된 채팅 메시지 복구)를 제외하면 모두 처음에는 꺼져 있습니다. 몇몇은 변수가 있어서, 설정하면 스위치보다 우선합니다. [기능 스위치](configuration/features.md#overview)의 표 하나에 모든 스위치의 기본값, Settings에서의 위치, 변수, 변경 후 재시작 필요 여부가 정리되어 있습니다. 스크립트, 타사 확장, 에이전트 저장소, 멀티플레이어의 `.env` 전용 스위치도 나와 있습니다.
 
 ## Marinara 공지
 

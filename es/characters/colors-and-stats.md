@@ -20,17 +20,17 @@ Define cada uno con el campo de color, o escribe un valor:
 
 | Campo | Qué colorea | Valor de ejemplo |
 | --- | --- | --- |
-| **Name Display Color** (Color del nombre) | El nombre. También admite un gradiente; consulta más abajo. | `#f59e0b` |
-| **Dialogue Highlight Color** (Color de resalte del diálogo) | El texto dentro de las comillas de diálogo. | `#ffd700` |
-| **Message Box Color** (Color del cuadro del mensaje) | El fondo de la burbuja de mensaje de Roleplay. | `#123456` |
+| **Color del nombre** | El nombre. También admite un gradiente; consulta más abajo. | `#f59e0b` |
+| **Color de resalte del diálogo** | El texto dentro de las comillas de diálogo. | `#ffd700` |
+| **Color del cuadro del mensaje** | El fondo de la burbuja de mensaje de Roleplay. | `#123456` |
 
-**Name Display Color** también admite un gradiente CSS, una mezcla suave entre colores:
+**Color del nombre** también admite un gradiente CSS, una mezcla suave entre colores:
 
 ```text
 linear-gradient(90deg, #f59e0b, #ef4444)
 ```
 
-Los **Otros nombres**, apodos, nombres completos o títulos, como `Clark Kent, Kal-El, Mr. Kent`, están en la pestaña **Metadatos**, en **Nombre**. En los chats de Roleplay reciben el color del nombre en los mensajes, igual que el nombre principal. Actívalo por chat: **Colorear los nombres de personajes en el texto** en **Ajustes del chat → Personajes**, y **Colorear el nombre de la persona en el texto** en **Ajustes del chat → Persona**.
+Los **Otros nombres**, apodos, nombres completos o títulos, como `Clark Kent, Kal-El, Mr. Kent`, están en la sección **Detalles**, en **Nombre**. En los chats de Roleplay reciben el color del nombre en los mensajes, igual que el nombre principal. Actívalo por chat: **Colorear los nombres de personajes en el texto** en **Ajustes del chat → Personajes**, y **Colorear el nombre de la persona en el texto** en **Ajustes del chat → Persona**.
 
 Para cambiar la transparencia, usa **Configuración → Roleplay → Mensajes de Roleplay → Opacidad del fondo de los mensajes de Roleplay**.
 
@@ -55,7 +55,7 @@ Las pestañas **Stats** del personaje y de la persona tienen diseños distintos.
 
 ### Estadísticas del personaje
 
-Un personaje tiene un interruptor, **Enable Roleplay Stats** (Activar Estadísticas de Roleplay). Si está desactivado, no se muestra ni se envía nada de lo que hay debajo. Si está activado, aparecen dos secciones:
+Un personaje tiene un interruptor, **Activar estadísticas de Roleplay**. Si está desactivado, no se muestra ni se envía nada de lo que hay debajo. Si está activado, aparecen dos secciones:
 
 - **Pools** (Reservas) son barras con nombre, con un valor actual, un máximo y un color. Los personajes nuevos empiezan con HP y MP, cada uno en 100 de 100.
 - **Attributes** (Atributos) son números con nombre. Los personajes nuevos empiezan con STR, DEX, CON, INT, WIS y CHA, cada uno en 10.
@@ -70,15 +70,15 @@ En el diseño nuevo, las reservas, los atributos y los campos de seguimiento tie
 
 La pestaña **Stats** de una persona tiene dos bloques separados, cada uno con su propio interruptor.
 
-- **Persona Status Bars** (Barras de estado de la persona), que se activan con **Enable Persona Stats** (Activar estadísticas de la persona), siguen necesidades físicas y mentales. Las barras iniciales son Satiety, Energy, Hygiene y Mood, cada una en 100 de 100. En **Status Bars**, cada barra tiene un color, un icono, un nombre y un máximo. Haz clic en **Add** para crear una y en la X para quitar una.
-- **Enable Roleplay Stats** (Activar Estadísticas de Roleplay) funciona como en una tarjeta de personaje. Le da a tu persona **Pools** (que empiezan con HP y MP en 100 de 100) y **Attributes** (que empiezan con STR, DEX, CON, INT, WIS y CHA en 10).
+- **Barras de estado de la persona**, que se activan con **Activar estadísticas de la persona**, siguen necesidades físicas y mentales. Las barras iniciales son Satiety, Energy, Hygiene y Mood, cada una en 100 de 100. En **Barras de estado**, cada barra tiene un color, un icono, un nombre y un máximo. Haz clic en **Add** para crear una y en la X para quitar una.
+- **Activar estadísticas de Roleplay** funciona como en una tarjeta de personaje. Le da a tu persona **Pools** (que empiezan con HP y MP en 100 de 100) y **Attributes** (que empiezan con STR, DEX, CON, INT, WIS y CHA en 10).
 
 #### Copiar o pegar barras de estado como JSON
 
 JSON es un formato de texto sin formato para datos. Te permite copiar un conjunto completo de barras de estado a otra persona, o pegar uno de una guía.
 
-1. En la pestaña **Stats** de la persona, activa **Enable Persona Stats**.
-2. Junto a **Status Bars**, haz clic en **JSON**. Las barras aparecen como una lista, cada una con un `name`, `value`, `max` y `color`. El `value` es el valor inicial de la barra en un chat nuevo.
+1. En la pestaña **Stats** de la persona, activa **Activar estadísticas de la persona**.
+2. Junto a **Barras de estado**, haz clic en **JSON**. Las barras aparecen como una lista, cada una con un `name`, `value`, `max` y `color`. El `value` es el valor inicial de la barra en un chat nuevo.
 3. Copia el texto o reemplázalo por la lista que quieras.
 4. Haz clic en **Guardar** en el encabezado.
 
@@ -101,7 +101,7 @@ Las **Roleplay Stats** (Estadísticas de Roleplay) debajo del bloque son las res
 
 ### Icono de Game Mode
 
-Ambas pestañas **Stats** tienen un bloque **Game Mode Icon** (Icono de Game Mode). Define la imagen de la ficha redonda de este personaje o persona en el tablero durante un combate de Game Mode. Una ficha pequeña junto a las opciones muestra lo que dibujará el tablero.
+Ambas pestañas **Stats** tienen un bloque **Icono de Game Mode**. Define la imagen de la ficha redonda de este personaje o persona en el tablero durante un combate de Game Mode. Una ficha pequeña junto a las opciones muestra lo que dibujará el tablero.
 
 - **Avatar** es la opción predeterminada. Usa el avatar, o las iniciales cuando no hay avatar.
 - **Custom image** (Imagen personalizada) usa una imagen de la galería de la propia tarjeta. Elige una de las que se muestran ahí, o sube una nueva, que se añade a la galería. Guarda la tarjeta una vez antes de usar esta opción.
@@ -128,7 +128,7 @@ Algunos conjuntos de reglas incluyen conjuros, ataques y rasgos ya preparados. L
 
 Una ficha de un conjunto de reglas que no tienes instalado se conserva. Se muestra como una sola línea con un botón **Remove** (Quitar), nunca se envía a la IA, vuelve a ser editable cuando instalas ese conjunto de reglas y viaja con la tarjeta cuando la exportas. Una ficha de un conjunto de reglas instalado que esta versión no puede leer, como una guardada por una versión más reciente, también se conserva tal cual. Su entrada solo ofrece **Remove this sheet** (Quitar esta ficha), así que una ficha nueva nunca puede sobrescribirla por accidente. Cada ficha tiene un límite de 64 KB.
 
-Las fichas de conjuntos de reglas son independientes de **Enable Roleplay Stats** (Activar Estadísticas de Roleplay). Una partida con las reglas propias de Marinara las ignora. Una partida con un conjunto de reglas usa la ficha en lugar de los Attributes de arriba para sus pruebas.
+Las fichas de conjuntos de reglas son independientes de **Activar estadísticas de Roleplay**. Una partida con las reglas propias de Marinara las ignora. Una partida con un conjunto de reglas usa la ficha en lugar de los Attributes de arriba para sus pruebas.
 
 ## Cómo los agentes actualizan tus estadísticas
 
@@ -137,7 +137,7 @@ La pestaña **Stats** define el estado inicial del chat. Los agentes solo actual
 | Valor | Quién lo cambia |
 | --- | --- |
 | **Pools** del personaje, como HP | El agente **Character Tracker**, a partir del combate, la curación y los eventos de la historia. No sigue la persona del jugador. |
-| **Persona Status Bars** | El agente **Persona Stats**, después de cada mensaje. |
+| **Barras de estado de la persona** | El agente **Persona Stats**, después de cada mensaje. |
 | **Pools** de la persona, como HP | El agente **Persona Stats**, cuando **RPG pools** (Reservas RPG) está activado en sus **Persona fields** (Campos de la persona). Cada chat empieza con los valores de aquí. |
 | **Roleplay Stats** (Estadísticas de Roleplay), como STR y DEX | Ningún agente. Se envían con la tarjeta para el combate y Game Mode, y para las tiradas opcionales en Roleplay o Game Mode. |
 

@@ -6,8 +6,9 @@ Toutes les branches d'un même chat sont regroupées. Dans la liste des chats, l
 
 ## Créer une branche avec Branch from here
 
-1. Touche le message (sur un ordinateur, passe le pointeur dessus) pour afficher la barre d'actions du message.
-2. Clique sur **Branch from here** (créer une branche ici), la petite icône de branche.
+1. Sur un ordinateur, passe le pointeur sur le message pour afficher ses boutons. Sur un téléphone ou une tablette, appuie longuement sur le message.
+2. Clique sur **Créer une branche ici**, la petite icône de branche. Si elle n'est pas sur le message, elle se trouve dans **⋯** (**Plus d'actions**).
+3. Dans la boîte de dialogue **Créer une nouvelle branche ?**, clique sur **Créer la branche**.
 
 Marinara copie le chat jusqu'à ce message inclus dans une nouvelle branche. Tant que tu ne la renommes pas, elle affiche le nom du chat suivi d'un numéro de branche, par exemple **Wren · branche 3**. Ce numéro reste associé à la branche : supprimer une autre branche ne renumérote pas celles qui restent, et une nouvelle branche ne réutilise jamais le numéro d'une branche supprimée.
 
@@ -30,21 +31,20 @@ Ouvre **Réglages du chat** et déplie **Branches du chat**, sous **Nom du chat*
 
 La section liste toutes les branches du chat, en commençant par celle que tu consultes. Chaque ligne indique le nom d'affichage et l'heure de la dernière modification. Clique sur une ligne pour passer à cette branche.
 
-Boutons au-dessus de la liste :
+Boutons au-dessus de la liste. Chacun a une icône et un nom court. Dans un panneau Réglages du chat étroit, seules les icônes s'affichent ; passe le pointeur sur l'une d'elles pour voir son nom.
 
 | Bouton | Ce qu'il fait |
 | --- | --- |
-| **Branch graph** (graphe des branches) | Ouvre la fenêtre du graphe. Voir plus bas. |
-| **JSONL**, **Text**, **Markdown**, **Story** | Exportent la branche que tu consultes. Voir [Exporter et importer des chats](export-import.md). |
-| **Export a range** (exporter une plage) | Exporte une partie du chat. Non disponible en Game Mode. Voir [Exporter et importer des chats](export-import.md#export-part-of-a-chat). |
+| **Graphe des branches** (icône de lignes qui se séparent) | Ouvre la fenêtre du graphe. Voir plus bas. |
 | **Import** (importer) | Ajoute un fichier `.jsonl` comme nouvelle branche. Voir plus bas. |
-| **Stats** (statistiques) | Ouvre les statistiques du chat pour la branche que tu consultes. |
+| **Exporter** | Ouvre un menu : **JSONL**, **Texte brut**, **Markdown** et **Histoire** exportent la branche que tu consultes. Voir [Exporter et importer des chats](export-import.md). **Exporter une plage…** exporte une partie du chat (non disponible en Game Mode). Voir [Exporter et importer des chats](export-import.md#export-part-of-a-chat). |
+| **Statistiques** (icône de graphique à barres) | Ouvre les statistiques du chat pour la branche que tu consultes. |
 
 ### Voir le graphe des branches
 
 Le graphe montre où chaque branche s'est séparée, ce que la liste ne peut pas montrer.
 
-1. Ouvre **Branches du chat** et clique sur **Branch graph**. Clique de nouveau dessus pour fermer le graphe.
+1. Ouvre **Branches du chat** et clique sur **Graphe des branches** (l'icône de lignes qui se séparent, "Ouvrir le graphe des branches"). Clique de nouveau dessus pour fermer le graphe.
 
 Le graphe s'ouvre dans sa propre fenêtre, que tu peux déplacer et redimensionner. Sur un téléphone, il s'ouvre dans un panneau. Chaque chat du groupe a une ligne, dans le même ordre que la liste des chats. Les messages vont de gauche à droite, un point par message.
 
@@ -68,11 +68,11 @@ Un nom vide ou inchangé est ignoré.
 ### Supprimer une branche
 
 1. Dans **Branches du chat**, clique sur le bouton en forme de corbeille sur la ligne de la branche.
-2. Dans la boîte de dialogue **Delete Branch** ("Delete this branch? Messages will be lost."), clique sur **Delete** (supprimer).
+2. Dans la boîte de dialogue **Supprimer la branche** ("Supprimer cette branche ? Elle va dans Suppressions récentes, où tu peux la restaurer pendant 30 jours."), clique sur **Delete** (supprimer).
 
 Cela retire uniquement cette branche et ses messages. Les autres branches restent en place.
 
-Avec deux branches ou plus, **Delete All Branches** (supprimer toutes les branches) apparaît en bas de la section. Il demande "Delete all N branches? This cannot be undone." Confirme avec **Delete All** (tout supprimer). Tu peux aussi partir de la liste des chats : supprimer un chat qui a des branches propose **Delete This Branch Only** (supprimer seulement cette branche) et **Delete All N branches** (supprimer les N branches). Voir [Gérer la liste des chats](managing-chats.md#delete-a-chat).
+Avec deux branches ou plus, **Delete All Branches** (supprimer toutes les branches) apparaît en bas de la section. Il demande "Supprimer les N branches ? Elles vont dans Suppressions récentes, où tu peux les restaurer pendant 30 jours." Confirme avec **Tout supprimer**. Tu peux aussi partir de la liste des chats : supprimer un chat qui a des branches propose **Delete This Branch Only** (supprimer seulement cette branche) et **Delete All N branches** (supprimer les N branches). Voir [Gérer la liste des chats](managing-chats.md#delete-a-chat).
 
 ### Importer un fichier comme nouvelle branche
 

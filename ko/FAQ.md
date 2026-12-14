@@ -44,9 +44,9 @@ Conversation을 열고 Chat settings(채팅 설정)에서 **Schedule timezone**(
 
 ## 각 Conversation 채팅마다 스케줄이 따로 있나요?
 
-아니요. 스케줄은 캐릭터에 속하므로 그 캐릭터와 나누는 모든 Conversation 채팅이 같은 스케줄을 씁니다. **Character Editor → Convo → Weekly schedule**(캐릭터 편집기 → 대화(콘보) → 주간 일정)에서 편집하세요.
+아니요. 스케줄은 캐릭터에 속하므로 그 캐릭터와 나누는 모든 Conversation 채팅이 같은 스케줄을 씁니다. 캐릭터 편집기의 **Conversation profile → Weekly schedule**(대화 프로필 → 주간 일정)에서 편집하세요.
 
-한 채팅에서만 즉시 답장을 받으려면 그 채팅의 Chat settings에서 **Conversation schedules**(Conversation 스케줄)를 끄세요. **dnd** 같은 수동 상태 지정은 여전히 적용되며, 이 지정도 캐릭터에 속하므로 모든 채팅에 적용됩니다. 지정을 해제하려면 **clear**를 사용하세요.
+한 채팅에서 즉시 답장을 받으려면 그 채팅의 **Chat settings → Autonomous messaging**(채팅 설정 → 자율 메시지)에서 **Schedules**(스케줄)를 끄세요. `/status dnd`(**Busy**(다른 용무 중))처럼 수동으로 지정한 상태는 여전히 적용되며, 모든 채팅에서 그 캐릭터에 속합니다. 해제하려면 `/status clear`를 쓰세요.
 
 ## Marinara를 쓰려면 API 키가 필요한가요?
 
@@ -128,7 +128,7 @@ Professor Mari는 홈 화면에 있는 내장 어시스턴트입니다. 앱을 �
 
 ## 통화에서 캐릭터가 소리 내어 말할 수 있나요?
 
-네, Conversation 모드에서 됩니다. **Connections**에 **Text to Speech**(TTS)가 설정되어 있어야 합니다. 마이크 음성 인식을 포함한 단계는 [Conversation 음성 통화와 영상 통화](conversation/calls.md)를 참고하세요.
+네, Conversation 모드에서 됩니다. **Connections**의 **Voice**(음성) 작업에 모델이 설정되어 있어야 합니다. 마이크 음성 인식을 포함한 단계는 [Conversation 음성 통화와 영상 통화](conversation/calls.md)를 참고하세요.
 
 ## Marinara로 이미지를 만들 수 있나요?
 
@@ -140,8 +140,9 @@ Professor Mari는 홈 화면에 있는 내장 어시스턴트입니다. 앱을 �
 
 - 문서 페이지 위쪽의 **Search all guides**(모든 가이드 검색)는 모든 가이드를 검색하고 가이드마다 일치하는 줄을 보여 줍니다. 연 가이드에서는 일치하는 부분이 모두 강조되며, <kbd>Enter</kbd>나 화살표로 차례로 이동할 수 있습니다.
 - **On this page**(이 페이지에서)에는 열린 가이드의 섹션이 나옵니다. 하나를 클릭하면 그곳으로 이동합니다.
+- 아주 넓은 화면(약 2560픽셀 이상)에서 가이드를 열면 왼쪽에는 **Search all guides**가 있는 가이드 목록이, 오른쪽에는 **On this page**가 가이드 옆에 함께 표시됩니다. **On this page**는 읽고 있는 절을 표시합니다. 어느 목록이든 아래의 **Hide panel**(패널 숨기기)을 누르면 둘 다 숨겨지고, 검색창 옆의 **Show panel**(패널 표시)을 누르면 다시 나타납니다.
 - **All guides**(모든 가이드)에는 모든 가이드가 주제별로 나옵니다. 가이드 끝의 **Previous**(이전)와 **Next**(다음)는 이웃 가이드로 이동합니다.
-- 가이드를 다른 언어로 읽으려면 **Settings → General → Language → Documentation Language**(설정 → 일반 → 언어 → 문서 언어)에서 고르세요.
+- 가이드를 다른 언어로 읽으려면 **Settings → General → Language → Documentation language**(설정 → 일반 → 언어 → 문서 언어)에서 고르세요.
 
 ## 예전 레이아웃으로 돌아갈 수 있나요?
 

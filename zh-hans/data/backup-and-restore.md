@@ -13,7 +13,7 @@
 
 **开始之前：** 在运行 Marinara 的电脑上，这些工具可以直接使用。从手机、平板或其他任何设备访问时，请先在服务器上设置管理员密钥，然后把同样的值填入 **Settings → Advanced → Security**(设置 → 高级 → 安全)。管理员密钥是服务器 `.env` 文件中的一个密码，对应的设置项是 `ADMIN_SECRET`。参见 [服务器配置参考](../CONFIGURATION.md) 中的“授权 API(ADMIN_SECRET)”一节，以及 [远程访问](../REMOTE_ACCESS.md)。
 
-## Download Backup
+## Download backup
 
 1. 打开 **Settings → Data**(设置 → 数据)。
 2. 在 **备份与恢复** 中点击 **下载备份**。按钮会显示 **Creating backup…**。
@@ -88,7 +88,7 @@ Marinara 可以在运行它的电脑上按计划自动创建完整备份。
 
 ### 只添加缺失的内容
 
-想找回删掉的内容，又不丢失后来做的改动，可以开启 **导入资料（JSON/ZIP）** 上方的 **Keep my current versions, only add what's missing**(保留当前版本，只添加缺失的内容)，然后按上述步骤导入。Marinara 里已有的每个项目和文件都保持原样，只添加缺失的内容。这会找回文件保存后删除的所有内容，例如单条消息或世界书条目，而不只是你想找回的那一项。长期记忆算作一个项目：如果 Marinara 里已有长期记忆，文件中的就不会添加。
+想找回删掉的内容，又不丢失后来做的改动，可以开启 **导入资料（JSON/ZIP）** 下方的 **Keep my current versions, only add what's missing**(保留当前版本，只添加缺失的内容)，然后按上述步骤导入。Marinara 里已有的每个项目和文件都保持原样，只添加缺失的内容。这会找回文件保存后删除的所有内容，例如单条消息或世界书条目，而不只是你想找回的那一项。长期记忆算作一个项目：如果 Marinara 里已有长期记忆，文件中的就不会添加。
 
 由于不会替换任何内容，Marinara 不会保存安全副本，**撤销上次导入** 撤销的仍是这次之前的那次导入。
 
@@ -107,7 +107,7 @@ Marinara 可以在运行它的电脑上按计划自动创建完整备份。
 撤销不会重新开启导入时出于安全考虑而关闭的功能。以下内容需要手动重新开启：
 
 - 原来启用的主题；
-- Personal Extensions（在 **Settings → Addons**(设置 → 插件) 中重新审阅）；
+- Personal Extensions（在 **Library → Extensions**(资料库 → 扩展) 中重新审阅）；
 - 运行脚本或 webhook 的自定义工具；
 - Professor Mari 的记忆。
 

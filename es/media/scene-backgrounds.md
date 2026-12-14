@@ -29,7 +29,7 @@ Si no funcionó: "Choose an image generation connection for the Illustrator agen
 
 Con esta opción activada, Illustrator dibuja un fondo cuando la historia llega a un lugar que no tiene ninguno, lo guarda en tu biblioteca y lo muestra.
 
-1. Agrega **Illustrator** al chat: en **Ajustes del chat → Agentes**, activa **Activar agentes** y luego agrega **Illustrator** desde **Misc Agents** (Agentes varios).
+1. Agrega **Illustrator** al chat: en **Ajustes del chat → Agentes**, activa **Activar agentes** y luego agrega **Illustrator** desde **Imágenes y sonido**.
 2. En la tarjeta **Illustrator**, activa **Generar fondos de escena**.
 
 Illustrator revisa la escena según su **Image Run Interval** (Intervalo de generación de imágenes), cada 5 mensajes salvo que lo cambies. Para que revise cada respuesta, usa las [comprobaciones con un modelo de decisión](#check-every-reply-with-a-decision-model). En Game Mode, el interruptor **Game Illustrator** también abarca los fondos.
@@ -128,7 +128,7 @@ Si no funcionó: sin un modelo de decisión elegido, la lista aparece desactivad
 ## Revisar el prompt antes de enviarlo
 
 1. Abre **Configuración → Medios → Valores predeterminados de generación**.
-2. Activa **Expose media prompts before sending**.
+2. Activa **Revisar los prompts antes de enviarlos**.
 
 Entonces se abre una ventana **Review Image Prompt** (Revisar prompt de imagen) antes de cada solicitud de imagen, incluidos los fondos dibujados. Edita el prompt y el prompt negativo y luego haz clic en **Generate** (Generar) para enviar o en **Cancel** (Cancelar) para detener. El texto que escribes se envía exactamente como está escrito.
 

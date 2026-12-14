@@ -9,7 +9,7 @@ Esta guía es para quienes crean o comparten sus propios temas. La primera parte
 Un tema es una lista breve de ajustes escritos en CSS, el lenguaje que usan las páginas web para los colores y las fuentes. No necesitas saber CSS para empezar. Cada línea tiene la forma `--name: value;`: un **token** (un ajuste con nombre que empieza por `--`), dos puntos, el valor y un punto y coma.
 
 1. Abre **Library → Settings → Appearance** (Biblioteca → Ajustes → Apariencia) y haz clic en **Temas CSS** en la fila de secciones.
-2. Para cambiar un tema inicial, descarga uno que te guste de **Browse the theme gallery** (Explorar la galería de temas), búscalo en **Starter themes** (Temas iniciales) y haz clic en **Clonar y editar** (el icono de copiar). Marinara crea tu propia copia, con un nombre como "Petal OS (mi copia)", y la abre en el editor. Los temas iniciales siguen siendo de solo lectura, así que el original siempre está ahí. Para empezar desde cero, haz clic en **Create Theme** (Tema nuevo). Su plantilla tiene líneas entre `/*` y `*/`, que están desactivadas. Borra esas marcas alrededor de una línea para activarla.
+2. Para cambiar un tema inicial, descarga uno que te guste de **Browse the theme gallery** (Explorar la galería de temas), búscalo en **Starter themes** (Temas iniciales) y haz clic en **Clonar y editar** (el icono de copiar). Marinara crea tu propia copia, con un nombre como "Petal OS (mi copia)", y la abre en el editor. Los temas iniciales siguen siendo de solo lectura, así que el original siempre está ahí. Para empezar desde cero, haz clic en **Tema nuevo**. Su plantilla tiene líneas entre `/*` y `*/`, que están desactivadas. Borra esas marcas alrededor de una línea para activarla.
 3. Escribe un nombre en el cuadro del nombre.
 4. Cambia un color. Busca una línea como `--primary: #3fae7a;` y reemplaza el color. `#3fae7a` es un código de color hexadecimal. Cualquier selector de color en la web te da uno. También funcionan nombres como `teal`.
 5. Deja **Preview** (Vista previa) activado. La app cambia mientras escribes, así que ves cada cambio al instante.
@@ -71,7 +71,7 @@ Cada imagen tarda lo que necesite tu modelo de imágenes, normalmente entre medi
 1. En **Pictures and sharing details**, completa **Author** (Autor), **Version** (Versión, como `1.0`), **Description** (Descripción) y **Thumbnail** (Miniatura), y elige **Made for** (Creado para: Oscuro, Claro o ambos). Para sugerir tus colores y fuente junto con el tema, haz clic en **Use my current Appearance** (Usar mi Apariencia actual) en **Settings** (Ajustes). Guarda.
 2. Haz clic en **Export** (Exportar el tema, el icono de subir) en la fila de tu tema. Marinara guarda un archivo `.json` con el CSS, las imágenes y las fuentes dentro.
 3. Si usaste arte o fuentes de otra persona, abre el archivo en un editor de texto y agrega los créditos y una licencia. Consulta [Archivos de tema](#theme-files).
-4. Envía ese archivo. La otra persona lo importa con **Import File** (Importar archivo) y ve tu nombre, los créditos y una lista de todo lo que cambia el tema antes de instalarlo.
+4. Envía ese archivo. La otra persona lo importa con **Importar archivo** y ve tu nombre, los créditos y una lista de todo lo que cambia el tema antes de instalarlo.
 
 ### Si algo sale mal
 
@@ -610,7 +610,7 @@ del chat; los usuarios no necesitan los interruptores "Aplicar … del preset" p
 
 ## Día y noche
 
-Ajustes > Apariencia > Esquema de colores puede seguir al sistema o la hora del día (Claro desde las 07:00,
+**Configuración → Apariencia → Esquema de colores** puede seguir al sistema o la hora del día (Claro desde las 07:00,
 Oscuro desde las 19:00 de forma predeterminada, ambos ajustables). En ambos casos solo cambia `data-theme` en `<html>`,
 así que un tema obtiene un aspecto diurno y otro nocturno al aplicar estilos a ambos:
 

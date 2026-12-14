@@ -15,7 +15,7 @@ Antes de empezar: instala primero el agente. Abre **Library → Agents**, busca 
 1. Abre el chat.
 2. Abre **Ajustes del chat** y busca la sección **Agents** (Agentes).
 3. Activa **Activar agentes**. Este es el interruptor maestro: cuando está desactivado, no se ejecuta ningún agente en este chat.
-4. Haz clic en **Add Agent** (Añadir agente), abre el grupo al que pertenece el agente (como **Writer Agents** o **Misc Agents**) y elígelo.
+4. Haz clic en **Add Agent** (Añadir agente), abre el grupo al que pertenece el agente (como **Ayuda para escribir** o **Imágenes y sonido**, las mismas secciones que en la página Agentes) y elígelo.
 
 Los agentes que añadiste aparecen como activos, cada uno con un pequeño botón para quitarlo. Puedes añadir o quitar agentes en cualquier momento.
 
@@ -25,10 +25,10 @@ Si un agente no se ejecutó, comprueba que **Activar agentes** esté activado, q
 
 ### Más controles en la sección Agents
 
-Estos controles están en la misma sección **Agents**.
+Estos controles están en la misma sección **Agents**. La tarjeta de ajustes de un agente, como **Control de trackers** o **Illustrator**, empieza contraída en una sola línea: su nombre y lo que hace. Haz clic en ella para abrirla. Solo hay una tarjeta abierta a la vez, así que abrir otra contrae la primera, y los grupos para añadir agentes siguen a la vista. Cada chat recuerda qué tarjeta dejaste abierta.
 
-- **Menús de agentes** (solo en Roleplay): haz clic en el nombre de un agente para ir directamente a sus ajustes.
-- **Control de trackers** (solo en Roleplay): una tarjeta cerrada con las opciones de los trackers (agentes de seguimiento) que se indican abajo.
+- **Menús de agentes** (solo en Roleplay): haz clic en el nombre de un agente para abrir su tarjeta de ajustes e ir directamente a ella.
+- **Control de trackers** (solo en Roleplay): una tarjeta contraída con las opciones de los trackers (agentes de seguimiento) que se indican abajo.
 - **Agent Suite**: abre un visor donde lees y editas lo que los agentes guardaron para este chat.
 - **Revisar salidas de los agentes**: hace que los cambios en el lorebook (libro de trasfondo), el resumen y la tarjeta de personaje esperen tu aprobación. En Roleplay está dentro de **Control de trackers**. Consulta [Aprobaciones de agentes y el Agent Suite](approvals-and-agent-suite.md).
 
@@ -65,7 +65,9 @@ Cada agente se ejecuta en un punto alrededor de tu respuesta, llamado su **pipel
 
 ## Ver qué modelo usa cada agente
 
-Cada agente del panel **Agentes** muestra el modelo que usa al ejecutarse, para que puedas comprobarlos todos sin abrir sus editores. Con un chat abierto, el grupo **En este chat** muestra los agentes de ese chat.
+En el nuevo diseño, abre un agente desde **Biblioteca → Agentes**. **Model override** (Modelo específico) en su editor muestra el modelo propio del agente. Si lo dejas vacío, el agente usa el modelo de la tarea **Agentes** (**Biblioteca → Conexiones → Tareas ›**), o el modelo del chat. La propia lista **Agentes** no muestra los modelos.
+
+El panel **Agents** del diseño clásico muestra el modelo en la fila de cada agente, para que puedas revisar todos los agentes sin abrir sus editores. Con un chat abierto, su grupo **In this chat** muestra los agentes de ese chat. Cada fila tiene:
 
 - La etiqueta anterior al modelo indica de dónde viene. **Valor propio** es el **Model override** (Modelo alternativo) del propio agente. **Heredado** es el modelo con la tarea **Agentes** en **Conexiones**, o el modelo del chat. **Valor propio del chat** es un modelo elegido para este agente en los ajustes de este chat.
 - **Si falla** indica el modelo configurado para tomar el relevo cuando falla el modelo del agente, o **ninguno**. Muestra lo que configuraste, que puede ser distinto del modelo que respondió la última vez.
@@ -94,7 +96,7 @@ Abre **Library → Agents**. Funciona en computadora y en el teléfono.
 - Un agente creado para una versión más reciente de Marinara muestra **Needs app update** (Necesita una actualización de la app) en lugar de **Obtener**. Actualiza la app y luego obtén el agente. **Instalar todo** lo omite.
 - El menú **⋯** junto al título tiene **Update all** (Actualizar todo), **Install all** (Instalar todo), **Refresh catalog** (Refrescar catálogo) y **Uninstall all** (Desinstalar todo).
 
-Los agentes instalados se agrupan como **Apps**, **Writer Agents**, **Tracker Agents** y **Misc Agents**, además de **Custom Agents** para los que tú crees. Las **Apps** son paquetes con su propia pestaña Home, como Noodle y Slurp. Las usas de forma independiente en lugar de añadirlas a un chat.
+El formulario de chat nuevo y **Ajustes del chat → Agentes** agrupan los agentes instalados en estas mismas secciones, además de **Agentes personalizados** para los que tú crees. Las **Apps** son paquetes con su propia pestaña Home, como Noodle y Slurp. Las usas de forma independiente en lugar de añadirlas a un chat.
 
 Un paquete marcado **Rules** no es un agente. Añade un conjunto de reglas de Game Mode, como 5e (SRD 5.1), que eliges en **Rules** al crear una partida. Consulta [Jugar con un conjunto de reglas](../game/rulesets.md). El paquete 5e está en vista previa, así que solo lo muestra un Engine en la rama `staging`.
 

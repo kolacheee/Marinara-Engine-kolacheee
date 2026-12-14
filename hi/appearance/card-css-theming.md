@@ -209,7 +209,7 @@ Conversation मोड में अवतार पर क्लिक कर�
 | `[data-card-css] .mari-about-me-avatar` | बड़े अवतार का रैपर। गोले के लिए `... > div` इस्तेमाल करें। |
 | `[data-card-css] .mari-about-me-status` | प्रेज़ेंस स्टेटस वाली बिंदी (सिर्फ़ कैरेक्टर के लिए)। |
 | `[data-card-css] .mari-about-me-name` | दिखने वाले नाम का शीर्षक। |
-| `[data-card-css] .mari-about-me-handle` | दूसरी पंक्ति वाला @name, जो तब दिखता है जब Convo का दिखने वाला नाम अलग हो। |
+| `[data-card-css] .mari-about-me-handle` | दूसरी पंक्ति वाला @name, जो तब दिखता है जब Conversation का दिखने वाला नाम अलग हो। |
 | `[data-card-css] .mari-about-me-presence` | स्टेटस या गतिविधि वाली पंक्ति (सिर्फ़ कैरेक्टर के लिए)। |
 | `[data-card-css] .mari-about-me-box` | About Me का कंटेनर बॉक्स। |
 | `[data-card-css] .mari-about-me-label` | "ABOUT ME" वाला कैप्शन। |

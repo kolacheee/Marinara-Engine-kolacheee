@@ -29,7 +29,7 @@ Zanim zaczniesz: zainstaluj agenta z sekcji **Biblioteka → Agenci**. Zobacz [A
 1. W czacie Roleplay otwórz **Ustawienia czatu**.
 2. Znajdź sekcję **Agents** i włącz **Włącz agentów**.
 3. Kliknij **Add Agent**.
-4. Rozwiń grupę **Writer Agents** i wybierz **Knowledge Retrieval** albo **Knowledge Router**.
+4. Rozwiń grupę **Pamięć i wiedza o świecie** i wybierz **Knowledge Retrieval** albo **Knowledge Router**.
 5. W oknie konfiguracji wybierz źródła (opis niżej).
 
 Karta ustawień agenta pojawia się wtedy w sekcji **Agents**, a agent uruchamia się w każdej nowej turze. Kiedy pracuje Knowledge Retrieval, wskaźnik postępu może pokazywać **Retrieving knowledge...**.

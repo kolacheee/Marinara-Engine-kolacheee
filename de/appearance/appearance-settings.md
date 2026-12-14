@@ -2,6 +2,8 @@
 
 Der Tab **Appearance** (Darstellung) bestimmt, wie Marinara aussieht: Farben, Textgröße, Abstände, Hintergründe sowie die Schaltflächen und Fenster des Chats. Mit den danebenliegenden Tabs **Conversation**, **Roleplay** und **Game** gestaltest du den jeweiligen Chat-Modus.
 
+Vier Auswahllisten bestimmen das Aussehen. Die Zeile unter **Theme** erklärt ihre Aufgaben: **Visueller Stil** legt das grundlegende Aussehen fest, ein **CSS-Theme** gestaltet darauf aufbauend die ganze App um, **Chat-Widget-Stil** (**Chat-Schaltflächen & Fenster**) ändert nur die Schaltflächen und Fenster im Chat, und das eigene **Theme** eines Chats in den **Chat-Einstellungen** hat für diesen Chat Vorrang. Tippe auf dem Handy auf **?** neben **Erscheinungsbild**, um die Erklärung zu lesen.
+
 Suchst du etwas anderes?
 
 - Ein fertiges Aussehen oder ein eigenes Theme: [Eigene CSS-Themes](custom-css-themes.md).
@@ -15,14 +17,16 @@ Suchst du etwas anderes?
 2. Klick auf den Tab **Appearance**.
 3. Klick in der Zeile unterhalb der Tabs auf einen Abschnittsnamen, um dorthin zu springen, oder scrolle.
 
+Auf dem Handy zeigt **Einstellungen → Erscheinungsbild** eine Liste der Abschnitte. Tippe auf einen, um ihn zu öffnen. **Layout** erscheint auf einem Handy oder Tablet nur in der Android-App.
+
 | Tab | Abschnitte |
 | --- | --- |
-| **Appearance** | **Theme** (Theme), **Schriftarten & Textgröße**, **Accessibility** (Barrierefreiheit), **Textfarben**, **Layout**, **Effects** (Effekte), **Backgrounds** (Hintergründe), **Chat-Schaltflächen & Fenster**, **CSS-Themes** |
-| **Conversation** | **Conversation-Layout**, **Conversation-Hintergrund** |
+| **Appearance** | **Theme** (Theme), **CSS-Themes**, **Schriftarten & Textgröße**, **Accessibility** (Barrierefreiheit), **Textfarben**, **Layout**, **Effects** (Effekte), **Backgrounds** (Hintergründe), **Chat-Schaltflächen & Fenster** |
+| **Conversation** | **Conversation-Layout**, **Zeitpläne & Zeitzone**, **Conversation-Hintergrund** |
 | **Roleplay** | **Tracker-Panel**, **Roleplay-Nachrichten**, **Avatars** (Avatare), **Visual Novel** |
 | **Game** | **Game-Text**, **Game-Grafiken**, **Spielressourcen** |
 
-Um neu anzufangen, klick oben in **Theme** auf **Erscheinungsbild zurücksetzen**. Das setzt das Aussehen auf die Marinara-Standardwerte zurück, entfernt den Hintergrund des aktuellen Chats und deaktiviert jedes eigene Theme.
+Um neu anzufangen, klick unten in **Theme** auf **Erscheinungsbild zurücksetzen**. Das setzt das Aussehen auf die Marinara-Standardwerte zurück, entfernt den Hintergrund des aktuellen Chats und deaktiviert jedes eigene Theme.
 
 Im klassischen Layout liegen diese Abschnitte im Tab **Appearance** hinter vier Schaltflächen: **App**, **Conversation**, **Roleplay** und **Game**.
 
@@ -30,7 +34,7 @@ Im klassischen Layout liegen diese Abschnitte im Tab **Appearance** hinter vier 
 
 | Einstellung | Was sie tut |
 | --- | --- |
-| **Visueller Stil** | **Default (Marinara)** ist ein Retro-Y2K-Look mit Leuchteffekten. **SillyTavern** ist ein aufgeräumter, minimalistischer Look. Die Wahl ändert nur das Aussehen und hat nichts mit dem Import aus SillyTavern zu tun. **Stage** nutzt die Pflaumen-, Messing- und Karmesintöne des neuen Layouts. Ein Stil ändert Akzent, Flächen und Effekte; die Farben der Chat-Modi (Cyan für Conversation, Orange für Roleplay, Pink für Game) bleiben in jedem Stil gleich, ebenso die Home-Widgets und Abzeichen, die sich danach richten. |
+| **Visueller Stil** | Ein Dropdown-Menü mit der Beschreibung des gewählten Stils darunter. **Default (Marinara)** nutzt Pflaumen- und Pinktöne mit einem Sternenhintergrund. **SillyTavern** ist aufgeräumt und minimalistisch wie das ursprüngliche SillyTavern. Die Wahl ändert nur das Aussehen und hat nichts mit dem Import aus SillyTavern zu tun. **Stage** nutzt die Pflaumen-, Messing- und Karmesintöne des neuen Layouts. Ein Stil ändert Akzent, Flächen und Effekte; die Farben der Chat-Modi (Cyan für Conversation, Orange für Roleplay, Pink für Game) bleiben in jedem Stil gleich, ebenso die Home-Widgets und Abzeichen, die sich danach richten. |
 | **Neues Layout** | Standardmäßig an. Schalte die Option aus, um zum klassischen Layout zurückzukehren. Diese Anleitungen beschreiben zuerst das neue Layout. |
 | **Look on this device** (Aussehen auf diesem Gerät) | **Same as my other devices** (wie auf meinen anderen Geräten, der Standard) teilt deinen visuellen Stil, deine Farben, deine Schriftart und dein eigenes Theme mit allen Geräten. **Only this device** (nur dieses Gerät) gibt diesem Gerät ein eigenes Aussehen, zum Beispiel Light auf dem Handy und Dark am Computer. |
 | **Farbschema** | **Dark** (der Standard), **Light**, **Follow system** (Systemeinstellung folgen) oder **Follow time of day** (Tageszeit folgen); die letzte Option wechselt nach der Uhr dieses Geräts zu den von dir gewählten Zeiten. |
@@ -72,13 +76,15 @@ Auf einem Handy schaffen die Ansichten bei größeren Anzeigegrößen Platz für
 | **Strong focus rings** (starke Fokusrahmen) | Eine dicke Umrandung für das Element, auf dem sich die Tastatur gerade befindet. <kbd>Tab</kbd> bietet außerdem Links zum **Skip to content** (zum Inhalt springen) an. |
 | **Reduce motion** (Bewegung reduzieren) | Stoppt Animationen, Übergänge, **Akzentpuls** und Theme-Effekte. Die Option schaltet sich von selbst ein, wenn dein Gerät weniger Bewegung anfordert. |
 | **Theme art strength** (Stärke der Theme-Grafik) | Bestimmt, wie deutlich das Hintergrundbild und die Overlays eines eigenen Themes (Regen, Blätter, Scanlines) zu sehen sind. Senke den Wert, wenn die Grafik eines Themes Text schwer lesbar macht. |
-| **Colour-blind-safe colours** (farbenblindheitsfreundliche Farben) | Nutzt Blau und Orange statt Grün und Rot für Statuspunkte, Anzeigen und Delete-Schaltflächen. |
+| **Farben für Farbsehschwäche** | Nutzt Blau und Orange statt Grün und Rot für Statuspunkte, Anzeigen und Delete-Schaltflächen. |
 
 ## Textfarben
 
-- **Chat Text Color** (Chat-Textfarbe) ist die Hauptfarbe des Nachrichtentexts. Der Standard ist `#d4d4d4` in Dark und `#1a1025` in Light.
+Jede Farbe hat einen eigenen Wert für Dunkel und Hell. Ihr Name endet je nach verwendetem Farbschema mit **(Dunkel)** oder **(Hell)**.
+
+- **Chat-Textfarbe** ist die Hauptfarbe des Nachrichtentexts. Der Standard ist `#d4d4d4` in Dark und `#1a1025` in Light.
 - **Standard-Dialogfarbe** färbt wörtliche Rede, wenn ein Charakter oder eine Persona keine eigene Dialogue Highlight Color hat. Die Farben der Karte haben Vorrang. Solange **Apply preset colors** (Preset-Farben anwenden) unter **Chat-Schaltflächen & Fenster** an ist, nutzt wörtliche Rede die Textfarbe dieses Stils.
-- **Textfarbe der Chat-Oberfläche** legt den Text der Bedienelemente rund um den Chat fest: Tracker-Widgets, Ordnerbeschriftungen, Beschreibungen in den Einstellungen und Fenster, die über Chat-Schaltflächen geöffnet wurden. Es gelten dieselben Standardwerte wie bei **Chat Text Color**.
+- **Textfarbe der Chat-Oberfläche** legt den Text der Bedienelemente rund um den Chat fest: Tracker-Widgets, Ordnerbeschriftungen, Beschreibungen in den Einstellungen und Fenster, die über Chat-Schaltflächen geöffnet wurden. Es gelten dieselben Standardwerte wie bei **Chat-Textfarbe**.
 - **Text-Umriss / Kontur** legt eine Kontur um den Text, damit er vor unruhigen Hintergründen lesbar bleibt. Stell die Farbe und eine **Width** (Breite) von 0 bis 5 px ein. Der Standard ist 0,5 px, und 0 schaltet die Kontur aus. In **Hell** wird die schwarze Standardkontur nicht gezeichnet (sie ließ dunklen Text fett wirken); wähl eine Konturfarbe für den hellen Modus, um dort eine Kontur zu nutzen.
 
 ## Layout
@@ -92,30 +98,34 @@ Auf einem Handy schaffen die Ansichten bei größeren Anzeigegrößen Platz für
 ## Effekte
 
 - **Dynamic weather effects (rain, snow, fog, etc.)** (dynamische Wettereffekte wie Regen, Schnee, Nebel usw.) ist standardmäßig an. Die Option zeigt Wetter passend zu Wetter und Tageszeit der Geschichte und benötigt für den Chat den aktivierten Agenten **World State**. Siehe [Agenten: KI-Helfer für deine Chats](../agents/agents-overview.md).
-- **Reduce Ambient Animations & Effects** (Umgebungsanimationen & -effekte reduzieren) stoppt dekorative Animationen, Partikel, rotierende Vorschauen und das schrittweise Einblenden von Text.
+- **Umgebungseffekte reduzieren** stoppt dekorative Animationen, Partikel, rotierende Vorschauen und das schrittweise Einblenden von Text.
 - **Würfelwürfe als Text anzeigen** (standardmäßig aus) zeigt jeden Wurf als kurze Textzeile mit Würfeln, Ergebnissen und Summe statt als animierte Würfel. Gewürfelt wird weiterhin, und Modell und Spiel erhalten die Ergebnisse. Das gilt in allen Chat-Modi, auch für Würfel in Fertigkeitsproben.
 - **Reduced paint effects** (reduzierte Paint-Effekte) vereinfacht aufwendige durchsichtige Panels und Schatten, damit langsamere Geräte flüssig bleiben.
 
 ## Hintergründe
 
-Dieser Abschnitt enthält die Auswahl **Chat Background** (Chat-Hintergrund) und **Hintergrundunschärfe**. Die Auswahl zeigt den Hintergrund des aktuellen Chats (oder **Default background**) und deine zuletzt gewählten Hintergründe. Klick auf das Bild oder auf **Browse library** (Bibliothek durchstöbern), um einen anderen zu wählen. Außerdem gibt es:
+Der Abschnitt beginnt mit der Bezeichnung **Hintergrund des geöffneten Chats**; die Bildauswahl steht ganz am Ende. Die Einstellungen dazwischen gelten für alle Chats:
 
+- **Hintergrundunschärfe**: zeichnet den Hintergrund hinter dem Chat weich, von **Aus** bis 24 px.
+- **Theme-Überlagerungen**: bestimmt, wie stark die Tönung, das Raster und die Randabschattung eines Themes über dem Hintergrundbild liegen: **Vollständig**, **Sanft** oder **Aus**.
 - **Conversation background image opacity** (Deckkraft des Hintergrundbilds in Conversation): bestimmt, wie deutlich der Chat-Hintergrund im Conversation-Modus zu sehen ist.
 - **Chat background behind side panels** (Chat-Hintergrund hinter Seitenpanels): verteilt den Hintergrund des offenen Chats weichgezeichnet hinter den Seitenleisten und der oberen Leiste.
-- **Hintergründe der Chatliste**: zeigt den Hintergrund jedes Chats als gedämpftes Banner hinter seiner Zeile in der Chat-Liste. Wähle **Active & Hovered**, **Every Row** oder **Off**.
+- **Hintergründe der Chatliste**: zeigt den Hintergrund jedes Chats als gedämpftes Banner hinter seiner Zeile in der Chat-Liste. Wähle **Active & hovered**, **Every row** oder **Aus**.
+
+Die Auswahl am Ende des Abschnitts zeigt den Hintergrund des geöffneten Chats (oder **Standardhintergrund**) und bis zu drei Bilder unter **Zuletzt verwendet**. Klick auf ein Bild, um es in diesem Chat zu verwenden, oder auf **Bibliothek durchstöbern**, um ein anderes zu wählen. Im Chat hat **Chat-Einstellungen → Hintergrund** dieselbe Funktion.
 
 Siehe [Hintergrundbibliothek](chat-backgrounds.md).
 
 ## Chat-Schaltflächen & Fenster
 
-**Chat widget style** (Chat-Widget-Stil) bestimmt das Aussehen der verschiebbaren Schaltflächen, Fenster und Abschnitte des Chats. Wähle **Default**, **Dottore** (Eisblau, blasses Metall und abgeschrägte Ecken) oder **Prof. Mari** (goldverzierte Märchenbuchrahmen). Die Auswahl setzt die darunterliegenden Bedienelemente zurück.
+**Chat widget style** (Chat-Widget-Stil) bestimmt das Aussehen der verschiebbaren Schaltflächen, Fenster und Abschnitte des Chats. Wähle **Default**, **Dottore** (Eisblau, blasses Metall und abgeschrägte Ecken) oder **Professor Mari** (goldverzierte Märchenbuchrahmen und edelsteinblaue Töne). Die Auswahl setzt die darunterliegenden Bedienelemente zurück.
 
 | Bedienelement | Was es tut |
 | --- | --- |
 | **Font** | **Preset font** (Preset-Schrift), **App font** (App-Schrift), **Sans serif** (serifenlos), **Storybook serif** (Buchschrift mit Serifen) oder **Technical monospace** (technische Festbreitenschrift). |
 | **Shape** (Form) | **Preset shape** (Preset-Form), **Rounded** (abgerundet), **Square** (eckig), **Cut corners** (abgeschrägte Ecken) oder **Arched** (bogenförmig). |
 | **Button size (px)** (Schaltflächengröße in px) | Ändert die Größe verschiebbarer Chat-Schaltflächen und ihrer Symbole. Gib 32 bis 96 ein oder lass das Feld für den Standard leer. |
-| **Rahmen- und Schaltflächenfarbe**, **Hintergrundfarbe**, **Text Color** (Textfarbe) | Die drei Hauptfarben. Setze eine zurück, damit sie wieder dem Preset und Dark oder Light folgt. |
+| **Rahmen- und Schaltflächenfarbe**, **Hintergrundfarbe**, **Textfarbe** | Die drei Hauptfarben. Setze eine zurück, damit sie wieder dem Preset und Dark oder Light folgt. |
 | **Apply preset font** (Preset-Schrift anwenden), **Apply preset shape** (Preset-Form anwenden), **Apply preset colors** | Übertragen den Stil auch auf Nachrichten, Eingabefelder und Chat-Bedienelemente. Standardmäßig aus. |
 
 Professor Mari kann einen eigenen Chat-Stil für dich erstellen. Bitte sie im Chat darum.
@@ -182,7 +192,7 @@ Der Abschnitt **Spielressourcen** wird unter [Game-Ressourcen](../game/game-asse
 
 ## Einstellungen, die nur auf diesem Gerät gelten
 
-Die meisten Appearance-Einstellungen werden mit deinen anderen Geräten synchronisiert. **Anzeigegröße**, **Chat-Schriftgröße**, der Avatar-Stil und **Skalierung der Nachrichten-Avatare** nicht. Sie werden im Browser gespeichert, den du gerade nutzt. Um einem Gerät ein völlig anderes Aussehen zu geben, nutze unter **Theme** die Option **Look on this device**. Was synchronisiert wird, steht unter [Überblick über die Einstellungen](../settings/settings-overview.md).
+Die meisten Appearance-Einstellungen werden mit deinen anderen Geräten synchronisiert. Die mit **Nur auf diesem Gerät** markierten Einstellungen nicht. Sie werden im Browser gespeichert, den du gerade nutzt: **Neues Layout**, **Akzentpuls**, **RGB-Modus**, **Anzeigegröße**, **Chat-Schriftgröße**, **Breite der Desktop-Seitenleiste**, **Reduzierte Paint-Effekte**, der Avatar-Stil und **Skalierung der Nachrichten-Avatare**. Um einem Gerät ein völlig anderes Aussehen zu geben, nutze unter **Theme** die Option **Look on this device**. Was synchronisiert wird, steht unter [Überblick über die Einstellungen](../settings/settings-overview.md).
 
 ## Verwandte Anleitungen
 

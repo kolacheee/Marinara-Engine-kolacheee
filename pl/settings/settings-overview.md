@@ -8,7 +8,7 @@ Otwórz **Biblioteka → Ustawienia**: kliknij **Biblioteka** w prawym górnym r
 
 Pole **Szukaj we wszystkich ustawieniach** na górze strony znajduje ustawienie po nazwie. Wpisz słowo, na przykład `delete`, `streaming` lub `quotes`, a aplikacja przeskoczy do pasującej sekcji. Każde wpisane słowo musi pasować, w dowolnej kolejności. Dopasowuje nazwy w języku interfejsu i po angielsku. Gdy nic nie pasuje, informuje o tym. Dla słów takich jak `temperature`, `max tokens` lub `stop` pod wynikami podaje, gdzie je znaleźć: ustawia się je osobno dla czatu w **Ustawienia czatu → Parametry zaawansowane** i osobno dla połączenia.
 
-Ustawienia mają dziesięć zakładek. Na tablecie bez klawiatury jest ich dziewięć: nie ma zakładki **Skróty**, a **Gesty dotykowe** znajdują się na końcu **Ogólne**. Pod zakładkami jest rząd przycisków, które przenoszą do poszczególnych sekcji otwartej zakładki. Na komputerze sekcje są w dwóch kolumnach, czytanych od góry do dołu najpierw po lewej, a potem po prawej. Sekcja nigdy nie jest dzielona między kolumny. Na bardzo szerokim ekranie (od około 2560 pikseli, mierzonych na samej stronie, więc każda strona widoku podzielonego liczy się osobno) kolumny zachowują czytelną szerokość, a od około 3440 pikseli dołącza trzecia kolumna. Ustawienia są wtedy wyśrodkowane na stronie, z miejscem na Podgląd na żywo (poniżej) w każdej zakładce, więc tytuł i zakładki pozostają na miejscu podczas przełączania zakładek.
+Ustawienia mają dziesięć zakładek. Na tablecie **Gesty dotykowe** znajdują się na końcu **Ogólne**, a zakładka **Skróty** ma nazwę **Skróty klawiszowe** i pojawia się dopiero po podłączeniu klawiatury, więc bez klawiatury jest dziewięć zakładek. Na telefonie Ustawienia są listą: **Gesty dotykowe** mają własny wiersz, a wiersz **Skróty klawiszowe** pojawia się po podłączeniu klawiatury. Pod zakładkami jest rząd przycisków, które przenoszą do poszczególnych sekcji otwartej zakładki. Na komputerze sekcje są w dwóch kolumnach, czytanych od góry do dołu najpierw po lewej, a potem po prawej. Sekcja nigdy nie jest dzielona między kolumny. Na bardzo szerokim ekranie (od około 2560 pikseli, mierzonych na samej stronie, więc każda strona widoku podzielonego liczy się osobno) dwie kolumny zachowują zwykłą szerokość strony, około 1300 pikseli, a tuż obok znajduje się Podgląd na żywo (poniżej). Ustawienia i podgląd są razem wyśrodkowane na stronie, a miejsce na podgląd pozostaje na każdej zakładce, więc tytuł i zakładki nie zmieniają położenia podczas przełączania. Po ukryciu panelu same Ustawienia są wyśrodkowane.
 
 **Podgląd na żywo (bardzo szerokie ekrany).** W zakładkach **Wygląd**, **Czatowanie**, **Conversation** i **Roleplay** obok kolumn znajduje się panel **Podgląd na żywo**: ostatni czat danego rodzaju, wyświetlany z bieżącymi ustawieniami, więc zmianę widać od razu. U góry wybierz **Roleplay** lub **Conversation**. Jeśli nie ma jeszcze czatu, zobaczysz krótki przykład. W podglądzie nie można niczego wysyłać ani edytować. **Ukryj panel** chowa go na wszystkich używanych urządzeniach; **Pokaż panel** obok pola wyszukiwania przywraca go. Poniżej tej szerokości lub przy podzielonej stronie panelu nie ma, a Ustawienia wyglądają tak jak dotąd. W tych przewodnikach ścieżka taka jak **Ustawienia → Czatowanie → Pole wiadomości** oznacza zakładkę **Czatowanie** i sekcję **Pole wiadomości**.
 
@@ -21,12 +21,12 @@ Ustawienia mają dziesięć zakładek. Na tablecie bez klawiatury jest ich dziew
 | Powiększyć tekst | **Ustawienia → Wygląd → Czcionki i rozmiar tekstu** |
 | Zmienić motyw lub kolory | **Ustawienia → Wygląd → Motyw** albo gotowy wygląd w **Ustawienia → Wygląd → Motywy CSS** |
 | Ustawić dźwięk powiadomień | **Settings → General → Notifications** |
-| Wyłączyć potwierdzenie usuwania | **Ustawienia → Ogólne → Potwierdzenia i pomoc** |
+| Pytać przed każdym usunięciem | **Ustawienia → Ogólne → Potwierdzenia i pomoc** |
 | Powtórzyć samouczek | **Ustawienia → Ogólne → Potwierdzenia i pomoc → Przewodniki** |
 | Dodać szybkie odpowiedzi | **Ustawienia → Czatowanie → Pole wiadomości** |
 | Wybrać przyciski przy każdej wiadomości | **Ustawienia → Czatowanie → Przyciski wiadomości** |
-| Zobaczyć wszystkie skróty klawiszowe | **Ustawienia → Skróty → Skróty klawiszowe** |
-| Wyłączyć swipe'y dotykowe | **Ustawienia → Skróty → Gesty dotykowe** |
+| Zobaczyć wszystkie skróty klawiszowe | **Ustawienia → Skróty → Skróty klawiszowe** (na telefonie lub tablecie z klawiaturą **Ustawienia → Skróty klawiszowe**) |
+| Wyłączyć swipe'y dotykowe | **Ustawienia → Gesty dotykowe** (na tablecie na końcu **Ustawienia → Ogólne**) |
 | Zaimportować dane z SillyTavern | **Ustawienia → Dane → Import z SillyTavern** |
 | Zrobić kopię zapasową | **Ustawienia → Dane → Kopie zapasowe i przywracanie** |
 | Usunąć moje dane | **Ustawienia → Dane → Usuń dane** |
@@ -42,12 +42,12 @@ Ustawienia mają dziesięć zakładek. Na tablecie bez klawiatury jest ich dziew
 | **Ogólne** | **Język**, **Strona główna**, **Potwierdzenia i pomoc**, **Dodatki**, **Professor Mari**, **Powiadomienia** |
 | **Czatowanie** | **Odpowiedzi**, **Pole wiadomości**, **Edycja i swipe'y**, **Myślenie**, **Formatowanie tekstu**, **Informacje o wiadomości**, **Przyciski wiadomości** |
 | **Skróty** | **Skróty klawiszowe**, **Gesty dotykowe**. Zobacz [Skróty klawiszowe i gesty dotykowe](../home/shortcuts-and-gestures.md). |
-| **Wygląd** | **Motyw**, **Czcionki i rozmiar tekstu**, **Accessibility**, **Kolory tekstu**, **Układ**, **Efekty**, **Tła**, **Przyciski i okna czatu**, **Motywy CSS**. Zobacz [Ustawienia wyglądu](../appearance/appearance-settings.md). |
-| **Conversation** | **Układ Conversation**, **Tło Conversation** |
+| **Wygląd** | **Motyw**, **Motywy CSS**, **Czcionki i rozmiar tekstu**, **Accessibility**, **Kolory tekstu**, **Układ**, **Efekty**, **Tła**, **Przyciski i okna czatu**. Zobacz [Ustawienia wyglądu](../appearance/appearance-settings.md). |
+| **Conversation** | **Układ Conversation**, **Harmonogramy i strefa czasowa** (strefa czasowa obowiązująca harmonogramy wszystkich postaci oraz **Harmonogramy postaci**), **Tło Conversation**. Zobacz [Harmonogramy](../conversation/schedules.md). |
 | **Roleplay** | **Panel trackerów**, **Wiadomości Roleplay**, **Awatary**, **Visual Novel** |
 | **Game** | **Tekst gry**, **Grafika gry**, **Zasoby gry**. Zobacz [Zasoby gry](../game/game-assets.md). |
-| **Multimedia** | **Domyślne ustawienia generowania**, **Generowanie obrazów**, **Generowanie wideo**, **Nadpisania promptów**. Rozmiary obrazów (kanwy), style i szablony promptów obrazów są w **Biblioteka → Konfiguracje czatu → Ustawienia obrazów**; sekcja **Generowanie obrazów** tutaj pokazuje bieżące ustawienia i otwiera tę stronę. Dopóki nie zainstalujesz agenta Illustrator, ta zakładka oferuje tylko jego pobranie. Zobacz [Profile stylu obrazów](../media/style-profiles.md) i [Nadpisania promptów](../prompts/prompt-overrides.md). |
-| **Dane** | **Import z SillyTavern**, **Kopie zapasowe i przywracanie**, **Eksport czatów**, **Czyszczenie danych**, **Usuń dane**. Zobacz [Kopia zapasowa i przywracanie danych aplikacji Marinara](../data/backup-and-restore.md) i [Czyszczenie i resetowanie danych](../data/clearing-data.md). |
+| **Multimedia** | **Domyślne ustawienia generowania**, **Generowanie obrazów**, **Generowanie wideo**, **Nadpisania promptów**. Rozmiary obrazów (kanwy), style i szablony promptów obrazów są w **Biblioteka → Konfiguracje czatu → Ustawienia obrazów**; sekcja **Generowanie obrazów** tutaj pokazuje bieżące ustawienia i otwiera tę stronę. Dopóki nie zainstalujesz agenta Illustrator, ta zakładka pokazuje tylko **Pobierz agenta Illustrator**: jej pozostałe sekcje (domyślne ustawienia generowania, kolejka mediów, nadpisania promptów) pojawiają się po zainstalowaniu agenta. Tworzenie obrazów z czatu lub galerii działa bez niego. Zobacz [Profile stylu obrazów](../media/style-profiles.md) i [Nadpisania promptów](../prompts/prompt-overrides.md). |
+| **Dane** | **Import z SillyTavern**, **Kopie zapasowe i przywracanie**, **Ostatnio usunięte**, **Eksport czatów**, **Czyszczenie danych**, **Usuń dane**. Zobacz [Kopia zapasowa i przywracanie danych aplikacji Marinara](../data/backup-and-restore.md) i [Czyszczenie i resetowanie danych](../data/clearing-data.md). |
 | **Zaawansowane** | **Aktualizacje**, **Serwer**, **Limity czasu i ponawianie**, **Własne parametry żądań**, **Księgi wiedzy**, **Bezpieczeństwo**, **Dostęp**, **Multiplayer**, **Rozwiązywanie problemów**. Zobacz [Zakładka Advanced](#the-advanced-tab). |
 
 Rozszerzenia osobiste i zewnętrzne nie znajdują się w ustawieniach. Mają własną stronę: **Biblioteka → Rozszerzenia**. Zobacz [Rozszerzenia osobiste](../extending/personal-extensions.md).
@@ -63,7 +63,7 @@ Po wyłączeniu opcji **Nowy układ** w **Ustawienia → Wygląd → Motyw** ust
 | **Generowanie** | Zakładkę Multimedia |
 | **Dodatki** | **Motywy CSS** i rozszerzenia osobiste |
 | **Import** | **Import z SillyTavern**, **Zasoby gry** i import profilu |
-| **Zaawansowane** | Zakładkę Zaawansowane oraz **Informacje o wiadomości**, **Kopie zapasowe i przywracanie**, **Eksport czatów**, **Czyszczenie danych** i **Usuń dane** |
+| **Zaawansowane** | Zakładkę Zaawansowane oraz **Informacje o wiadomości**, **Kopie zapasowe i przywracanie**, **Ostatnio usunięte**, **Eksport czatów**, **Czyszczenie danych** i **Usuń dane** |
 
 ## Zakładka General
 
@@ -71,7 +71,7 @@ Po wyłączeniu opcji **Nowy układ** w **Ustawienia → Wygląd → Motyw** ust
 | --- | --- |
 | **Język** | Język interfejsu i język tych przewodników. Zobacz [Język](#language). |
 | **Strona główna** | Po jednym przełączniku na każdy widget ekranu głównego, w grupach **Wbudowane**, **Agenci** i **Osobiste**. **Widgety** na ekranie głównym otwiera tę sekcję. Zobacz [Widgety ekranu głównego](../home/welcome.md#home-widgets). |
-| **Potwierdzenia i pomoc** | **Potwierdzaj przed usunięciem**, **Pokaż przycisk Pomoc w czatach**, **Wskazówki o funkcjach** (z **Pokaż wskazówki ponownie**) i **Przewodniki**. |
+| **Potwierdzenia i pomoc** | **Potwierdzaj usunięcia, które można cofnąć**, **Pokaż pomoc czatu w Ustawieniach czatu**, **Wskazówki o funkcjach** (z **Pokaż wskazówki ponownie**) i **Przewodniki**. |
 | **Dodatki** | **Osiągnięcia**, **Motywy sezonowe** i **Odtwarzacz muzyki**. |
 | **Professor Mari** | Wyszukiwanie, szybkie odpowiedzi, rozmiar okien wyszukiwania i asystentki Professor Mari, jej uprawnienia i wygląd. Zobacz [Professor Mari](../home/professor-mari.md). |
 | **Powiadomienia** | Miejsce powiadomień, dźwięki, powiadomienia przeglądarki i Androida oraz push przez ntfy. Zobacz [Powiadomienia](#notifications). |
@@ -85,15 +85,15 @@ Po wyłączeniu opcji **Nowy układ** w **Ustawienia → Wygląd → Motyw** ust
 
 Języki interfejsu to arabski, chiński uproszczony, angielski, francuski, niemiecki, hindi, japoński, koreański, polski, portugalski brazylijski, rosyjski i hiszpański. Aby ulepszyć tłumaczenie albo dodać język, zobacz [Lokalizacja interfejsu](../development/localization.md).
 
-W przypadku **Język dokumentacji** angielski jest wbudowany. Wybierz inny język i kliknij **Download & Replace** (pobierz i zastąp). Aplikacja pobiera ten pakiet językowy jeden raz i usuwa poprzedni, więc przechowuje jeden pobrany język. Przewodniki, które nie zostały jeszcze przetłumaczone, otwierają się po angielsku z małą plakietką `EN`. Wyszukiwanie w dokumentacji działa w aktywnym języku. Twój wybór przetrwa aktualizacje, a pakiet odświeża się po aktualizacji, jeśli zmieniły się jego tłumaczenia. Jeśli pobrane przewodniki znikną lub przestaną działać, pojawia się przycisk **Fix documentation** (napraw dokumentację). Pobiera on pakiet ponownie albo przywraca przewodniki po angielsku, jeśli nie da się połączyć ze źródłem pobierania.
+W przypadku **Język dokumentacji** angielski jest wbudowany. Wybierz inny język i kliknij **Pobierz i zastąp**. Aplikacja pobiera ten pakiet językowy jeden raz i usuwa poprzedni, więc przechowuje jeden pobrany język. Przewodniki, które nie zostały jeszcze przetłumaczone, otwierają się po angielsku z małą plakietką `EN`. Wyszukiwanie w dokumentacji działa w aktywnym języku. Twój wybór przetrwa aktualizacje, a pakiet odświeża się po aktualizacji, jeśli zmieniły się jego tłumaczenia. Jeśli pobrane przewodniki znikną lub przestaną działać, pojawia się przycisk **Fix documentation** (napraw dokumentację). Pobiera on pakiet ponownie albo przywraca przewodniki po angielsku, jeśli nie da się połączyć ze źródłem pobierania.
 
 ### Potwierdzenia, pomoc i dodatki
 
 | Ustawienie | Co robi |
 | --- | --- |
-| **Confirm before deleting** (potwierdzaj przed usunięciem) | Pyta, zanim aplikacja trwale usunie czat, postać lub inny element. Domyślnie: włączone. |
-| **Pokaż przycisk Pomoc w czatach** | Pokazuje przycisk **Pomoc** w czatach Conversation, Roleplay i Game. Wyłącz, żeby usunąć przycisk. Domyślnie: włączone. |
-| **Przewodniki** | **Odtwórz ponownie powitalny samouczek**, powtórz przewodnik dla tego urządzenia albo wybierz **Pokaż ponownie wskazówki trybów czatu**. Zobacz [Samouczek pierwszego uruchomienia](../home/tutorial.md). |
+| **Potwierdzaj usunięcia, które można cofnąć** | Pyta, zanim czat, postać, persona, lorebook lub preset trafi do sekcji Ostatnio usunięte. Domyślnie: wyłączone, bo Cofnij i Ostatnio usunięte pozwalają go przywrócić. Usuwanie na stałe zawsze wymaga potwierdzenia. |
+| **Pokaż pomoc czatu w Ustawieniach czatu** | Pokazuje **Co jest na tym ekranie?** w Ustawieniach czatu dla czatów Conversation, Roleplay i Game (przycisk **?** w klasycznym układzie). Wyłącz, żeby usunąć tę opcję. Domyślnie: włączone. |
+| **Przewodniki** | **Odtwórz ponownie powitalny samouczek**, powtórz przewodnik dla tego urządzenia albo wybierz **Zresetuj wskazówki czatu**. Zobacz [Samouczek pierwszego uruchomienia](../home/tutorial.md). |
 | **Osiągnięcia** | Śledzi osiągnięcia, pokazuje powiadomienia o odblokowaniu oraz widget osiągnięć. Zobacz [Osiągnięcia](../home/achievements.md). Domyślnie: włączone. |
 | **Motywy sezonowe** | Sezonowy wygląd aplikacji Marinara włącza się sam w odpowiedniej porze roku. Wyłącz, żeby zachować własny wygląd. Domyślnie: włączone. |
 | **Odtwarzacz muzyki** | Pokazuje kompaktowy odtwarzacz muzyki. Wymaga agenta **Music DJ** z sekcji **Biblioteka → Agenci** i pozostaje wyszarzony, dopóki go nie zainstalujesz. Zobacz [Music DJ: Spotify, YouTube i muzyka lokalna](../media/music.md). Domyślnie: włączone. |
@@ -154,7 +154,7 @@ Błąd testu ma wyjaśnienie. Najczęściej serwer Marinara nie może połączy�
 | **Pokazuj strzałki swipe'ów od pierwszej odpowiedzi (Conversation)** / **(Roleplay)** | Edycja i swipe'y | Pokazuje strzałki swipe'ów i licznik od pierwszej odpowiedzi. Po wyłączeniu pojawiają się dopiero po ponownym wygenerowaniu odpowiedzi. |
 | **Pytaj przed regenerowaniem na ekranach dotykowych** | Edycja i swipe'y | Na telefonie lub tablecie następne ponowne generowanie lub nowy swipe jednorazowo pyta "Wygenerować nową odpowiedź?". Wybranie **Generuj** ponownie wyłącza tę opcję. |
 
-**Gesty przesuwania na ekranach dotykowych** są w **Ustawienia → Skróty → Gesty dotykowe**. Zobacz [Zakładka Skróty](#the-shortcuts-tab).
+**Gesty przesuwania na ekranach dotykowych** są w **Ustawienia → Gesty dotykowe** na telefonie, a na tablecie na końcu **Ustawienia → Ogólne**. Zobacz [Zakładka Skróty](#the-shortcuts-tab).
 
 ### Przyciski wiadomości
 
@@ -211,6 +211,8 @@ Opcje **Dołączaj rozumowanie do eksportu** i **Dołączaj prywatne notatki do 
 - **Skróty klawiszowe** zawiera wszystkie klawisze, na które reaguje aplikacja Marinara, pogrupowane według miejsca działania, z opcją **Przeczytaj poradnik**. Naciśnij <kbd>?</kbd>, gdy nie piszesz, aby otworzyć tę sekcję.
 - **Gesty dotykowe** zawiera przesunięcia i pociągnięcia na telefonach i tabletach oraz opcję **Gesty przesuwania na ekranach dotykowych** (domyślnie włączoną). Przytrzymaj wiadomość, aby otworzyć jej działania.
 
+Na telefonie lub tablecie te dwie sekcje są rozdzielone: **Gesty dotykowe** mają własny wiersz na telefonie i są na końcu **Ogólne** na tablecie, a klawisze są w wierszu lub zakładce **Skróty klawiszowe**, która pojawia się po podłączeniu klawiatury.
+
 Zobacz [Skróty klawiszowe i gesty dotykowe](../home/shortcuts-and-gestures.md) i [Gesty dotykowe](../chats/messages.md#touch-gestures).
 
 ## Zakładka Advanced
@@ -251,7 +253,7 @@ Ustawienie z oznaczeniem **Tylko na tym urządzeniu** obok nazwy jest zapisywane
 | **Ograniczone efekty renderowania**                                  | **Ustawienia → Wygląd → Efekty**               |
 | **Awatary w trybie Roleplay** (styl awatara), **Skala awatarów wiadomości** | **Ustawienia → Wygląd → Awatary** |
 | **Wysyłaj klawiszem Enter**                                          | **Ustawienia → Czatowanie → Pole wiadomości**  |
-| **Gesty przesuwania na ekranach dotykowych**                          | **Ustawienia → Skróty**                        |
+| **Gesty przesuwania na ekranach dotykowych** | **Ustawienia → Skróty** (telefon lub tablet: **Gesty dotykowe**) |
 | **Tryb debugowania**, **Pokazuj czasy dotknięć**                      | **Ustawienia → Zaawansowane → Rozwiązywanie problemów** |
 
 Układ danego urządzenia też na nim pozostaje: otwarte zakładki i grupy zakładek, widok podzielony, otwarte panele, rozmiary okien, niewysłane szkice, dźwięk gry i historia wyszukiwania. Urządzenie z własnym wyglądem (**Ustawienia → Wygląd → Motyw**) zachowuje ten wygląd.

@@ -36,11 +36,11 @@ Lorebook zasila AI tylko wtedy, gdy jest aktywny w otwartym czacie. Są trzy spo
 
 | Sposób | Gdzie go ustawić | Aktywny w |
 | --- | --- | --- |
-| Globalnie | Przełącznik **Powiązano z:** w **Ustawienia lorebooka**, ustawiony na **Globalnie, w każdym czacie** | Każdym czacie |
+| Globalnie | Przełącznik **Aktywny w każdym czacie (globalny)** w **Ustawienia lorebooka**, włączony | Każdym czacie |
 | Przez powiązanie | **Powiązane postacie** i **Powiązane persony** w **Ustawienia lorebooka** albo edytor postaci lub persony | Czatach z tą postacią lub personą |
 | Dodany do jednego czatu | **Ustawienia czatu → Księgi wiedzy** | Tylko tym czacie |
 
-Lorebook nie może być jednocześnie globalny i powiązany. Przy opcji **Tylko powiązane** pole **Zakres** pokazuje, gdzie jest aktywny. Zmiana na **Globalnie, w każdym czacie** kasuje przy zapisie jego powiązania z postaciami i personami.
+Lorebook nie może być jednocześnie globalny i powiązany. Przy wyłączonym przełączniku (**Wyłączone: tylko tam, gdzie jest powiązany poniżej**) tekst obok przełącznika mówi, gdzie lorebook jest aktywny, na przykład **Jeszcze nigdzie nieaktywny**. Włączenie przełącznika kasuje przy zapisie powiązania z postaciami i personami.
 
 Aktywny lorebook nadal musi mieć włączony przełącznik **Enabled**. Powiązania opisuje przewodnik [Podpinanie lorebooków do postaci i person](linking-to-characters.md).
 
@@ -53,14 +53,14 @@ Otwórz lorebook i kliknij **Ustawienia lorebooka** u góry, żeby ustawić zach
 | **Głębokość skanowania** | Ile ostatnich wiadomości Marinara sprawdza pod kątem słów kluczowych. 0 przeszukuje cały czat. | 2 |
 | **Budżet tokenów** | Największa liczba tokenów, jaką ten lorebook może dodać do jednej odpowiedzi. 0 oznacza brak limitu. | 2048 |
 | **Limit wpisów** | Największa liczba wpisów, jaką ten lorebook może dodać do jednej odpowiedzi. Zakres od 1 do 1000. | 100 |
-| **Max Depth** | Dodatkowe przebiegi rekurencji. Widoczne tylko przy włączonym przełączniku **Recursive**. Zakres od 1 do 10. | 3 |
+| **Maksymalna głębokość** | Dodatkowe przebiegi rekurencji. Widoczne tylko przy włączonym przełączniku **Recursive**. Zakres od 1 do 10. | 3 |
 
 Tokeny to małe kawałki tekstu, które liczą modele; w języku angielskim token to mniej więcej trzy czwarte słowa. Działanie każdego limitu i znaczenie rekurencji opisuje przewodnik [Limity tokenów i rekurencja w lorebookach](token-budgets.md).
 
-Sekcja **Ustawienia lorebooka** ma też takie przełączniki.
+Sekcja **Ustawienia lorebooka** ma też takie przełączniki. **Włączone** i **Aktywny w każdym czacie (globalny)** zajmują pełną szerokość wierszy pod **Tagi**, z przełącznikiem po prawej, tak jak w ustawieniach.
 
-- **Enabled** włącza i wyłącza cały lorebook. Domyślnie jest włączony.
-- **Powiązano z:** ustawione na **Globalnie, w każdym czacie** sprawia, że lorebook jest aktywny w każdym czacie.
+- **Włączone** (**Wpisy mogą się aktywować**) włącza i wyłącza cały lorebook. Domyślnie jest włączony.
+- **Aktywny w każdym czacie (globalny)** sprawia, że lorebook jest aktywny w każdym czacie.
 - **Recursive** pozwala, żeby tekst aktywowanego wpisu wyzwalał kolejne wpisy. Domyślnie jest wyłączony.
 - **Vectors** pozwala dopasowywać wpisy także po znaczeniu. Domyślnie jest wyłączony, a słowa kluczowe działają w obu przypadkach.
 
@@ -70,7 +70,7 @@ Panel **Semantic search (embeddings)** pod przełącznikami opisuje przewodnik [
 
 Obraz jest widoczny na stronie **Księgi wiedzy** (w tabeli i na kafelkach galerii) oraz na listach wyboru lorebooków.
 
-1. Otwórz lorebook i kliknij **Book settings** (ustawienia lorebooka). Pole **Obraz** znajduje się obok **Włączone**.
+1. Otwórz lorebook i kliknij **Ustawienia lorebooka**. Pole **Obraz** znajduje się obok **Nazwa** i **Kategoria** (w wąskim oknie pod nimi).
 2. Kliknij **Prześlij** (lub **Zastąp**) i wybierz plik albo kliknij **Wygeneruj z AI**, żeby utworzyć okładkę przy użyciu połączenia do generowania obrazów. Przycisk **Wygeneruj z AI** pojawia się po skonfigurowaniu takiego połączenia.
 3. Kliknij **Dostosuj kadrowanie** (albo mały obraz). Przeciągnij kwadrat na obrazie, żeby wybrać widoczną część, i przeciągnij jego rogi, żeby zmienić rozmiar.
 4. Kliknij **Zapisz**.
@@ -93,7 +93,7 @@ W bardzo szerokim oknie (około 2560 pikseli lub więcej) panel boczny obok list
 
 ### Organizowanie lorebooków
 
-- **⋯** na końcu wiersza (albo kliknięcie wiersza prawym przyciskiem myszy) udostępnia opcje **Duplikuj**, **Przenieś do folderu**, **Eksportuj**, **Zaznacz** i **Usuń**. Na ekranie dotykowym naciśnij i przytrzymaj wiersz. **Duplikuj** kopiuje lorebook ze wszystkimi wpisami i otwiera kopię.
+- **⋯** na końcu wiersza (albo kliknięcie wiersza prawym przyciskiem myszy) udostępnia opcje **Tagi**, **Duplikuj**, **Przenieś do folderu**, **Eksportuj**, **Zaznacz** i **Usuń**. Na ekranie dotykowym naciśnij i przytrzymaj wiersz. **Duplikuj** kopiuje lorebook ze wszystkimi wpisami i otwiera kopię. **Tagi** dodaje do lorebooka jeden z tagów strony albo go zdejmuje, a **Nowy tag…** tworzy nowy.
 - Przeciągnij wiersz nad inny lub pod niego, żeby ustawić własną kolejność. Menu sortowania przełączy się na **Moja kolejność**.
 - **Nowy folder** (ikona folderu obok tytułu) dodaje folder biblioteki. Przeciągnij na niego lorebook albo użyj opcji **Przenieś do folderu**. Te foldery są niezależne od folderów wpisów wewnątrz lorebooka. Kliknij folder, żeby go zwinąć, a z jego menu **⋯** zmień nazwę lub usuń go. Usunięcie folderu zachowuje jego lorebooki.
 - **Usuń** przenosi lorebook do sekcji **Ostatnio usunięte**, z przyciskiem **Cofnij** w komunikacie potwierdzającym. Przywróć go tam w ciągu 30 dni, a wróci z wpisami i powiązaniami z postaciami oraz czatami. Zobacz [Ostatnio usunięte](../chats/managing-chats.md#recently-deleted).
@@ -105,7 +105,7 @@ Klasyczny panel pokazuje te same foldery i kolejność w formie listy. U góry p
 
 Poniżej są trzy przyciski z ikonami. Ich nazwy widać po najechaniu na nie kursorem.
 
-- **New** otwiera okno **Create Lorebook**.
+- **New** otwiera okno **Utwórz lorebook**.
 - **Importuj** otwiera pasek **Importuj lorebook** u góry strony, z opcjami importu i przyciskiem **Przeglądaj…**. Zobacz [Importowanie i eksportowanie lorebooków](import-export.md).
 - **Select** (wybór) włącza tryb wielokrotnego wyboru, dzięki czemu da się naraz wyeksportować lub usunąć kilka lorebooków.
 

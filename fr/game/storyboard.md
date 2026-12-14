@@ -46,7 +46,7 @@ La carte Storyboard a deux interrupteurs :
 
 La génération automatique ne fonctionne que tant que l'agent est actif pour cette partie, et ne recrée pas de storyboard pour un tour qui en a déjà un. Utilise l'action manuelle de la galerie quand tu en veux un autre pour le dernier tour.
 
-Si **Expose media prompts before sending** (afficher les prompts médias avant l'envoi) est activé dans les réglages de génération, un storyboard de jeu créé à la main peut afficher ses prompts d'image compilés pour relecture. Les storyboards automatiques sautent la relecture pour ne pas interrompre la partie.
+Si **Vérifier les prompts avant l'envoi** est activé dans **Paramètres → Médias → Valeurs de génération par défaut**, un storyboard de jeu créé à la main peut afficher ses prompts d'image compilés pour relecture. Les storyboards automatiques sautent la relecture pour ne pas interrompre la partie.
 
 ### Réglages de la partie
 
@@ -90,7 +90,7 @@ Le planificateur choisit les moments de l'histoire et les met en ordre. Le promp
 - **Floating viewer** (visionneuse flottante) est un panneau déplaçable et redimensionnable posé au-dessus du jeu. Il suit la position de lecture dans la narration et affiche l'image correspondante. Une vidéo se lit quand elle est prête ; sinon, c'est l'image qui s'affiche. Fermer ce panneau le masque pour le tour en cours. Utilise **Gallery → View storyboard** pour le rouvrir.
 - **Game background** (arrière-plan du jeu) place l'image active derrière le reste de l'écran. Tant qu'il est activé, il remplace l'arrière-plan de scène généré, donc **Generate background** (générer un arrière-plan) n'est pas disponible. Les clips d'arrière-plan se lisent une fois et restent sur leur dernière image.
 
-Pour relire, lire/mettre en pause et couper le son, ouvre **Game controls** (contrôles du jeu, le bouton manette près du coin supérieur droit du chat). Il s'ouvre en fenêtre sur ordinateur et en panneau sur téléphone. Si tu l'as déplacé dans Réglages du chat, ouvre la section **Game controls** à cet endroit.
+Pour relire, lire/mettre en pause et couper le son, ouvre la section **Session** de **Réglages du chat**. Dans la disposition classique, ouvre **Game controls** (contrôles du jeu, le bouton manette près du coin supérieur droit du chat). Il s'ouvre en fenêtre sur ordinateur et en panneau sur téléphone. Si tu l'as déplacé dans Réglages du chat, ouvre la section **Game controls** à cet endroit.
 
 ### Storyboard Optimized n'est pas l'interrupteur de l'agent
 

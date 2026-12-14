@@ -21,12 +21,12 @@ Animated expression GIF conversion requires ffmpeg. Install ffmpeg and make it a
 
 ## 生成动态表情
 
-用的窗口和生成静态立绘时是同一个。
+使用的立绘生成器和生成静态立绘时相同。
 
 1. 打开角色的 **Character Editor**(角色编辑器)，或者用户角色的 **Persona Editor**(用户角色编辑器)。
-2. 打开 **Sprites**(立绘) 选项卡，再进入 **Facial Expressions**(面部表情) 分类。
-3. 点击 **Generate Sprite**(生成立绘)，**Generate Sprites** 窗口随即打开。
-4. 勾选 **Generate animated portraits**(生成动态立绘)。窗口会切换到动态模式：图像选择器变成视频选择器，立绘表用的网格设置消失，Marinara 改为一次生成一个表情。
+2. 点击 **Images**(图片) 选项卡，再点击顶部的 **Sprites**(立绘)。在 **Character sprites**(角色立绘) 中选择 **Facial Expressions**(面部表情) 分类。
+3. 点击 **Add sprites**(添加立绘)，再点击 **Generate sprite**(生成立绘)。生成器会替换立绘列表，在原处打开。
+4. 勾选 **Generate animated portraits**(生成动态立绘)。生成器会切换到动态模式：图像选择器变成视频选择器，Marinara 一次生成一个表情，每个表情都是独立的短片。
 5. 选择你的视频连接。
 6. 填写 **外貌描述**，让服务知道角色长什么样。
 7. 选择要生成的表情。
@@ -36,7 +36,7 @@ Animated expression GIF conversion requires ffmpeg. Install ffmpeg and make it a
 
 动态表情一次只生成一个，所以比静态立绘慢。先从少量开始。
 
-在 **设置 → 媒体 → 生成默认设置** 里开启 **Expose media prompts before sending**(发送前显示媒体提示词) 后，Marinara 会暂停，让你在每条提示词发给服务之前先读一遍、改一改。
+在 **设置 → 媒体 → 生成默认设置** 里开启 **Review prompts before sending**(发送前检查提示词) 后，Marinara 会暂停，让你在每条提示词发给服务之前先读一遍、改一改。
 
 ## 时长与画面比例
 

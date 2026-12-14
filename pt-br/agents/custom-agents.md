@@ -16,7 +16,7 @@ Antes de começar: leia [Agentes: ajudantes de IA para os seus chats](agents-ove
 8. Escreva as instruções do agente em **Prompt Template** (modelo de prompt).
 9. Clique em **Salvar** no topo do editor ou pressione <kbd>Ctrl</kbd>+<kbd>S</kbd>.
 
-O agente passa a aparecer em **Seus agentes** na página **Agentes**. Para usar o agente, abra um chat, vá em **Configurações do chat**, ative **Ativar agentes** e adicione o agente pela seção **Custom Agents**.
+O agente passa a aparecer em **Seus agentes** na página **Agentes**. Para usar o agente, abra um chat, vá em **Configurações do chat**, ative **Ativar agentes** e adicione o agente pela seção **Agentes personalizados**.
 
 ## Pipeline Phase
 
@@ -88,7 +88,7 @@ Outros tipos, cada um com a própria habilidade:
 
 ### Controles por chat para agentes de imagem
 
-Um agente com a habilidade **Image generation** ganha dois controles extras em **Configurações do chat → Agents → Custom Agents**.
+Um agente com a habilidade **Image generation** ganha dois controles extras em **Configurações do chat → Agentes → Agentes personalizados**.
 
 - **Image model** (modelo de imagem): substitui a conexão de imagem deste agente apenas neste chat. Deixe em **Agent default** (padrão do agente) para manter a configuração do próprio agente. A opção **Estilo da imagem** do chat também vale para as imagens de agentes personalizados.
 - **Camera button** (botão da câmera): cria uma imagem na hora, sem esperar pelas palavras-chave de ativação. Se o modelo de prompt do agente se recusar a escrever um prompt, você recebe uma notificação de erro em vez de uma imagem.
@@ -97,7 +97,7 @@ Um agente com a habilidade **Image generation** ganha dois controles extras em *
 
 Por padrão, um agente roda na cadência normal dele (a frequência com que ele roda). As **Activation Keywords** (palavras-chave de ativação) pulam o agente quando a cena não é relevante, o que economiza tokens.
 
-1. Em **Activation Keywords**, digite uma palavra-chave ou frase por linha, como `tavern` ou `secret door`.
+1. Em **Activation Keywords**, digite palavras-chave ou frases separadas por vírgulas, como `tavern, secret door`. Uma por linha também funciona.
 2. Ajuste **Scan Depth** para o número de mensagens recentes a pesquisar. O padrão é 5 e o máximo é 200.
 
 A partir daí, o agente só roda quando uma palavra-chave aparece nessas mensagens. Deixe a caixa vazia para desativar o filtro. A cadência e qualquer pergunta de ativação continuam valendo.
@@ -151,7 +151,7 @@ Este agente reescreve cada resposta em inglês britânico.
    ```
 
 5. Clique em **Save**.
-6. Abra um chat de Roleplay, ative **Ativar agentes** em **Configurações do chat** e adicione o agente pela seção **Custom Agents**.
+6. Abra um chat de Roleplay, ative **Ativar agentes** em **Configurações do chat** e adicione o agente pela seção **Agentes personalizados**.
 
 Depois de cada resposta, o agente devolve um JSON como este:
 
@@ -163,7 +163,7 @@ Marinara coloca o `editedText` no lugar da resposta. As anotações de `changes`
 
 ## Como importar e exportar agentes
 
-Para exportar um agente, clique em **Exportar agente** (o ícone de upload) na barra superior do editor ou escolha **Exportar** no menu **⋯** dele em **Seus agentes**, em **Biblioteca → Agentes**. O arquivo guarda o prompt e as configurações do agente, nunca definições de ferramentas personalizadas. Para exportar vários de uma vez, clique em **Selecionar** (o ícone de marca de seleção ao lado do título **Agentes**), escolha os agentes em **Seus agentes** e clique em **Exportar** na barra inferior. O mesmo menu **⋯** também tem **Duplicar** e **Excluir**.
+Para exportar um agente, escolha **Exportar** no menu **⋯** no topo do editor ou escolha **Exportar** no menu **⋯** dele em **Seus agentes**, em **Biblioteca → Agentes**. O arquivo guarda o prompt e as configurações do agente, nunca definições de ferramentas personalizadas. Para exportar vários de uma vez, clique em **Selecionar** (o ícone de marca de seleção ao lado do título **Agentes**), escolha os agentes em **Seus agentes** e clique em **Exportar** na barra inferior. O mesmo menu **⋯** também tem **Duplicar** e **Excluir**.
 
 As importações externas vêm bloqueadas por padrão.
 

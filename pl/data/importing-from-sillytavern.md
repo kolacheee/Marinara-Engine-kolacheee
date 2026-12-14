@@ -2,6 +2,8 @@
 
 Przenieś dane z aplikacji SillyTavern do aplikacji Marinara Engine. Możesz zaimportować jeden plik naraz albo przeskanować cały folder SillyTavern i zaimportować wszystko od razu.
 
+Przechodzisz z Character.AI albo JanitorAI? Zobacz [Przejście z Character.AI lub JanitorAI](coming-from-character-ai.md).
+
 ## Co można przenieść
 
 | Dane z SillyTavern | W aplikacji Marinara Engine |
@@ -37,7 +39,7 @@ Po zaimportowaniu karty jej wiersz podaje, co z nią przeniesiono: skrypty regex
 
 Pojedynczy plik World Info nie ma własnej głębokości skanowania ani ustawienia rekurencji, bo SillyTavern przechowuje je w ustawieniach globalnych. Otrzymuje głębokość skanowania 2 z wyłączonym skanowaniem rekurencyjnym, chyba że jego wpisy używają przełączników rekurencji (wtedy rekurencja jest włączona), a import podaje, które ustawienie wybrano. Zmień je w ustawieniach lorebooka.
 
-Przycisk **Importuj czat (JSONL)** tworzy czat w trybie Roleplay, chyba że plik zapisuje inny tryb, i od razu go otwiera. Krótki komunikat podaje, co przeniesiono: notatkę autora, personę, zmienne czatu i wiadomości, które pozostają ukryte przed AI.
+Przycisk **Importuj czat (JSONL)** tworzy czat w trybie Roleplay, chyba że plik zapisuje inny tryb, i od razu go otwiera. Raport podaje, co przeniesiono: notatkę autora, personę, zmienne czatu i wiadomości, które pozostają ukryte przed AI. Pozostaje widoczny, dopóki nie klikniesz **Zamknij**. Jeśli żadna persona nie ma imienia użytkownika czatu, raport oferuje **Utwórz personę "name"**, co tworzy tę personę i przypisuje ją do czatu.
 
 ### Import skryptów regex z pliku JSON
 

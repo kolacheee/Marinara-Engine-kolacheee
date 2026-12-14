@@ -10,7 +10,7 @@ Beide Agenten stehen bei jeder Installation unter **Library → Agents** (Biblio
 
 1. Öffne **Library → Agents** und installiere **2D Avatars**, **3D Avatars** oder beide. Keiner der beiden braucht einen Neustart.
 2. Richte jeden Avatar auf der Seite des Agenten ein (siehe [Einen Avatar einrichten](#set-up-an-avatar)).
-3. Öffne in einem Roleplay- oder Game-Chat **Chat-Einstellungen → Agents → Misc Agents** (Chat-Einstellungen → Agenten → sonstige Agenten) und füge den Agenten hinzu.
+3. Öffne in einem Roleplay- oder Game-Chat **Chat-Einstellungen → Agenten → Charaktere werden lebendig** und füge den Agenten hinzu.
 
 Ein Avatar erscheint in einem Roleplay-, Visual-Novel- oder Game-Chat, wenn die Agenten eingeschaltet sind und der passende Agent hinzugefügt ist. Er funktioniert mit und ohne Expression Engine. Der Avatar blendet das Ganzkörper-Sprite nicht aus. Schalte es also selbst aus, wenn der Avatar es ersetzt. Avatare stehen dort, wo das Ganzkörper-Sprite stehen würde, und haben dieselbe Größe.
 
@@ -41,7 +41,7 @@ Die Anordnung wird für diesen Chat auf diesem Gerät gespeichert. Mit anderen G
 
 ### Wo Avatar-Dateien liegen
 
-Importierte Dateien werden geprüft, bevor sie gespeichert werden. Das einzige Größenlimit ist das normale Upload-Limit des Servers. Die Dateien liegen im Datenordner unter `avatar-models/<character or persona>/<id>/`, neben einer `avatar.json` mit den Einstellungen. Backups und Profil-Exporte enthalten diesen Ordner. Löschst du einen Charakter oder eine Persona, wird auch der Avatar gelöscht, und dasselbe gilt, wenn du unter **Einstellungen → Daten → Daten löschen** alle **Characters** (Charaktere), **Personas** oder **Media & Assets** leerst. Charakterkarten-Exporte enthalten nie Avatare.
+Importierte Dateien werden geprüft, bevor sie gespeichert werden. Das einzige Größenlimit ist das normale Upload-Limit des Servers. Die Dateien liegen im Datenordner unter `avatar-models/<character or persona>/<id>/`, neben einer `avatar.json` mit den Einstellungen. Backups und Profil-Exporte enthalten diesen Ordner. Löschst du einen Charakter oder eine Persona, wird auch der Avatar gelöscht, und dasselbe gilt, wenn du unter **Einstellungen → Daten → Daten löschen** alle **Characters** (Charaktere), **Personas** oder **Media & assets** leerst. Charakterkarten-Exporte enthalten nie Avatare.
 
 ### Gruppenchats
 
@@ -213,7 +213,7 @@ Wähle auf der Seite **2D Avatars** einen Charakter oder eine Persona und nutze 
 
 1. Wähle **Alle Gesichter** (alle Gesichter) für alle 29 Gefühle, **Hauptgesichter** (Hauptgesichter) für die sechs oder such dir selbst Gesichter aus. Jedes zusätzliche Gefühl steht in der Zeile seines Hauptgesichts, bis es ein eigenes Gesicht hat. **Fehlende Gesichter** wählt die noch nicht gespeicherten Gesichter.
 2. Die Gesichter werden in Gruppen gezeichnet, Hauptgesichter zuerst. Ältere GPT-Image-Modelle zeichnen ein Gesicht pro Bild. Ein fehlgeschlagenes Bild wird einmal erneut versucht. Schlägt es wieder fehl, hält der Durchgang mit **Bild wiederholen** (Bild wiederholen) an. **Abbrechen** (Abbrechen) behält die bereits erstellten Gesichter. **Prompt prüfen** zeigt den Prompt des fehlgeschlagenen Bildes und den Grund. Bearbeite ihn und klick auf **Bild wiederholen**. Die Änderung gilt nur für dieses Bild.
-3. Ist **Expose media prompts before sending** (Medien-Prompts vor dem Senden anzeigen) eingeschaltet, prüfst du alle Prompts auf einmal, bevor der erste gesendet wird. Jedes Gesicht wird mit offenen Augen und geschlossenem Mund gezeichnet, damit die Bilder zum Blinzeln und Sprechen etwas zum Schließen und Öffnen haben.
+3. Ist **Prompts vor dem Senden prüfen** eingeschaltet, prüfst du alle Prompts auf einmal, bevor der erste gesendet wird. Jedes Gesicht wird mit offenen Augen und geschlossenem Mund gezeichnet, damit die Bilder zum Blinzeln und Sprechen etwas zum Schließen und Öffnen haben.
 4. Marinara zeichnet die Gesichter auf einer einfarbigen Fläche, entfernt diese Farbe wieder und speichert die Gesichter als Sprites des Charakters oder der Persona. Ein neues Sprite ersetzt das gleichnamige, benenne es also im letzten Schritt um, wenn du das alte behalten willst.
 
 Unter **Gesichter aus dem Avatar erstellen** zählt etwa `Faces saved: 24 of 29. Missing: Love, Relief, Confusion, Fear, Realization.` deine gespeicherten Sprites und stimmt auch beim späteren Zurückkehren. Ein Gesicht zählt bei passendem Sprite-Namen in irgendeinem Ordner, etwa `happy`, `Happy` oder `happy_2`. Ein anderer Name wie `joy` lässt happy weiterhin fehlen. Nach einem vorzeitigen Abbruch öffnet **Fehlende Gesichter erstellen** den Ersteller mit nur den fehlenden Gesichtern. **Fehlende Gesichter** wählt nie bereits gespeicherte.
@@ -227,7 +227,7 @@ Jedes Gesicht, das der Avatar für ein Gefühl zeigt, ist eine Zeile, mit seinen
 Die Zeile unter dem Titel zählt alle Bilder, etwa `Pictures saved: 40 of 58. Still to make: 8. Waiting for a missing face: 10.` Ein noch nicht erstelltes Gesicht hat keine Zeile, weil seine Bilder daraus gezeichnet werden. Auch nach Löschen des Gesicht-Sprites müssen seine Bilder warten. Ein eigenes Gesicht unter anderem Namen, etwa `scared` für fear, nutzt seine Bilder und zählt nicht als wartend. Die letzte Karte nennt fehlende Gesichter und bietet **Fehlende Gesichter erstellen**. Speichern ergänzt ihre Zeilen und behält vorhandene Bilder.
 
 1. Prüf **Image model** (Bildmodell). Deine Standard-Bildverbindung ist schon für dich ausgewählt.
-2. Klick auf **Make** (Erstellen), um ein fehlendes Bild zu zeichnen, oder auf die Schaltfläche **Make N pictures** (N Bilder erstellen) für alle. Jedes Bild ist eine Bildanfrage. Ist **Expose media prompts before sending** (in den Einstellungen) eingeschaltet, siehst du jeden Prompt vorher und kannst ihn bearbeiten.
+2. Klick auf **Make** (Erstellen), um ein fehlendes Bild zu zeichnen, oder auf die Schaltfläche **Make N pictures** (N Bilder erstellen) für alle. Jedes Bild ist eine Bildanfrage. Ist **Prompts vor dem Senden prüfen** (in den Einstellungen) eingeschaltet, siehst du jeden Prompt vorher und kannst ihn bearbeiten.
 3. Die neuen Bilder erscheinen nacheinander. Wähle **Keep** (Behalten) bei denen, die passen, und **Try again** (erneut versuchen) bei den anderen. **Try again** zeichnet auch ein Bild neu, das du schon hast. Das Bild, das neu gezeichnet wird, bleibt abgedunkelt und zeigt eine Ladeanzeige. **Cancel** stoppt es, auch auf dem Server. Wenn **Try again** scheitert, bleibt das alte Bild. Um ein behaltenes Bild neu zu erstellen, wähle zuerst **Kept**, um es freizugeben.
 4. Wähle **Save kept pictures** (behaltene Bilder speichern). Sie werden zu den Bildern zum Blinzeln und Sprechen des Avatars, neben einer Kopie des Sprites, aus dem sie gezeichnet wurden, damit sie immer deckungsgleich sind. Ersetzt du ein Sprite vor dem Speichern, erstelle seine Bilder neu.
 
@@ -244,7 +244,7 @@ Manche Verbindungen können keine Bilder bearbeiten, etwa Pollinations, Together
 
 Ein erstellter Mesh-Avatar bewegt Kopf, Augen, Brauen und Mund und blinzelt und spricht mit seinen eigenen Lidern und seinem eigenen Mund. Die Haare bewegen sich mit dem Kopf. Hände, einzelne Haarsträhnen und herabhängende Accessoires werden nicht geriggt. Kleine Sprites werden aus einer vergrößerten Kopie gebaut, damit der Mund zum Gesicht passt. Füllt das Gesicht den größten Teil eines großen Sprites aus, wird eine kleinere Kopie verwendet, damit es schnell bleibt.
 
-Dein Sprite geht für Bilder zum Blinzeln und Sprechen an die Bildverbindung (und an deren Fallback-Bildverbindung, falls eine eingestellt ist und sie eine Referenz annimmt), für einen Mesh-Avatar an das Chat-Modell. Eine Verbindung, die keine Bilder bearbeiten kann, bekommt nur den Prompt, der das Aussehen enthält. Die Prompts bringt der Agent 2D Avatars mit. Ist **Expose media prompts before sending** eingeschaltet, kannst du jeden Prompt lesen und ändern. Im Debug-Modus wird jeder Prompt ins Server-Log geschrieben.
+Dein Sprite geht für Bilder zum Blinzeln und Sprechen an die Bildverbindung (und an deren Fallback-Bildverbindung, falls eine eingestellt ist und sie eine Referenz annimmt), für einen Mesh-Avatar an das Chat-Modell. Eine Verbindung, die keine Bilder bearbeiten kann, bekommt nur den Prompt, der das Aussehen enthält. Die Prompts bringt der Agent 2D Avatars mit. Ist **Prompts vor dem Senden prüfen** eingeschaltet, kannst du jeden Prompt lesen und ändern. Im Debug-Modus wird jeder Prompt ins Server-Log geschrieben.
 
 ## Ein eigenes Modell erstellen
 

@@ -1,6 +1,6 @@
 # Conceptos básicos de IA: modelos, tokens y contexto
 
-¿Estás empezando con los chats de IA? Esta página explica los pocos términos que usan las demás guías. No necesitas una cuenta para leerla. El recorrido **Conceptos básicos de IA** de la pantalla de inicio te los explica en 12 paradas breves, unos 7 minutos, y te ayuda a configurar un modelo durante el recorrido.
+¿Estás empezando con los chats de IA? Esta página explica los pocos términos que usan las demás guías. No necesitas una cuenta para leerla. El recorrido **Conceptos básicos de IA** de la pantalla de inicio te los explica en 13 paradas breves, unos 7 minutos, y te ayuda a configurar un modelo durante el recorrido.
 
 ## Qué es un modelo de IA
 
@@ -18,7 +18,7 @@ Marinara es la app en la que chateas. No contiene un modelo grande. Envía tu ch
 
 Para chatear gratis, usa **AI Horde** (no necesitas cuenta; los modelos los ejecutan voluntarios, así que una respuesta puede tardar) o un modelo gratuito de **OpenRouter** (una cuenta y una clave gratuitas; elige un modelo marcado como gratuito). Los servicios de pago suelen ser más rápidos y escribir mejor.
 
-Consulta [Conectarse a un proveedor de IA](../connections/connecting-to-a-provider.md) para añadir uno.
+Consulta [Conectarse a un proveedor de IA](../connections/connecting-to-a-provider.md) para añadir uno. Una dirección compatible con OpenAI (una URL personalizada, como un proxy o un servicio que no está en la lista) va en la pestaña **Proxy** de **Nueva conexión**.
 
 ## Tokens
 

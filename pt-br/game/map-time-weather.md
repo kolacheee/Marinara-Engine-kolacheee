@@ -6,6 +6,8 @@ Use o painel de mapa para ver onde a sua equipe está e para movê-la. Este guia
 
 Game Mode mostra um painel de mapa na tela do jogo. Ele traz o nome do mapa atual, o dia de jogo e um ícone de céu que indica a hora do dia.
 
+No novo layout, o mapa fica na aba **Mapa** do painel do jogo em todos os dispositivos. As duas linhas abaixo descrevem o layout clássico.
+
 - **No computador**, o mapa é um painel embutido, fácil de consultar num relance. Você pode arrastá-lo e travá-lo no lugar. Para entender como funcionam os painéis arrastáveis, veja [Game Mode: widgets do HUD](hud-widgets.md).
 - **No celular**, toque em **Map** (mapa) para abrir o painel. O botão dele começa perto do canto superior esquerdo e pode ser arrastado pelo chat. Use **Lock window** (travar janela) para manter o botão no lugar e **Close** (fechar) para voltar a ele. A posição fica salva com o chat. O mapa do celular usa o estilo de widget do chat definido em **Configurações → Aparência → Botões e janelas do chat**, e o botão dele fica separado do menu de três pontos **Chat tools** (ferramentas do chat).
 

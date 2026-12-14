@@ -204,7 +204,7 @@ Tracker 에이전트는 장면, 캐릭터, 내 스탯을 계속 기록합니다.
 
 - **단계**: Post-Processing.
 - **사용 가능한 곳**: Roleplay 전용.
-- **주요 설정**: **Chat settings → Agents → Tracker Agents**(채팅 설정 → 에이전트 → 추적 에이전트)에서 추가한 다음, **Configure Beholder**(Beholder 설정)를 열어 연결, 모델, 프롬프트, 컨텍스트, 출력 제한을 고르세요. **Add as Prompt Section**은 기본으로 켜져 있습니다.
+- **주요 설정**: **Chat settings → Agents → Trackers**(채팅 설정 → 에이전트 → 트래커)에서 추가한 다음, **Configure Beholder**(Beholder 설정)를 열어 연결, 모델, 프롬프트, 컨텍스트, 출력 제한을 고르세요. **Add as Prompt Section**은 기본으로 켜져 있습니다.
 - **프롬프트 템플릿**: Beholder 연결 뒤에 있는 모델에 맞는 템플릿을 고르세요. Marinara는 모델을 감지할 수 없으므로 직접 골라야 합니다. 잘못 골라도 치명적이지는 않지만 결과가 나빠집니다.
   - **SOTA model — one prompt**(고성능 모델용 단일 프롬프트, 기본값): 추적하는 모든 필드를 한 번의 호출로 처리합니다. 강력한 범용 모델을 쓰세요.
   - **Beholder local model — five passes**(Beholder 로컬 모델용 5회 처리): 내 컴퓨터에서 실행하는, 목적에 맞게 훈련된 [Beholder](https://huggingface.co/GetBeholder/Beholder-GGUF) 추출기(예: koboldcpp나 llama.cpp 뒤의 `Beholder-Q8_0.gguf`)용으로, 추적 영역마다 하나씩 좁은 호출 5개를 사용합니다. 이 모델은 한 번에 한 영역씩 답하므로 단일 프롬프트 템플릿으로는 일부 상태만 반환합니다. 오프라인에서 무료로 실행됩니다.
@@ -241,7 +241,7 @@ Tracker 에이전트는 장면, 캐릭터, 내 스탯을 계속 기록합니다.
 - **단계**: Post-Processing이며, 이후 답변에 인벤토리 컨텍스트를 제공합니다.
 - **사용 가능한 곳**: Roleplay. 파티원이나 NPC가 아닌 활성 페르소나를 추적합니다.
 - **제공 범위**: Engine **2.4.6+**가 필요합니다.
-- **설정 방법**: 설치하고 안내가 나오면 다시 시작하세요. 각 Roleplay 채팅의 **Chat settings → Agents**에서 에이전트를 켜고, **Tracker Agents**에 Quartermaster를 추가한 다음 모델 연결을 고르세요. Tracker panel 위의 실행 버튼으로 플로팅 패널을 여세요.
+- **설정 방법**: 설치하고 안내가 나오면 다시 시작하세요. 각 Roleplay 채팅의 **Chat settings → Agents**에서 에이전트를 켜고, **Trackers**에 Quartermaster를 추가한 다음 모델 연결을 고르세요. Tracker panel 위의 실행 버튼으로 플로팅 패널을 여세요.
 - **주요 기능**: 아이템 장착과 보관, 의상 저장, 인벤토리 복원이나 최근 트래커 변경 되돌리기, 채팅 설정 내보내기와 가져오기. 이미지 생성은 전용 이미지 연결을 사용합니다. 외모 매크로나 아바타 교체를 켜기 전에 [Quartermaster 패키지 가이드](https://github.com/Pasta-Devs/Marinara-Agents/blob/main/packages/quartermaster/README.md)를 확인하세요.
 
 ### Relationship Tracker
@@ -251,7 +251,7 @@ Roleplay 그룹 채팅에 있는 캐릭터 카드 사이의 관계와, 각 캐�
 - **단계**: Post-Processing이며, 이후 답변에 관계 컨텍스트를 제공합니다.
 - **사용 가능한 곳**: Roleplay 그룹 채팅.
 - **제공 범위**: Engine **2.4.4+**(4.0.0 미만)가 필요합니다.
-- **설정 방법**: 설치하고 안내가 나오면 다시 시작하세요. 각 Roleplay 채팅의 **Chat settings → Agents**에서 에이전트를 켜고, **Tracker Agents**에 추가한 다음 모델 연결을 고르세요. 관계망은 Tracker panel에 표시됩니다. 그곳에서 **All relationships**(모든 관계) 또는 **Scene-only relationships**(현재 장면의 관계만)를 한 번 선택해 채팅을 시작하세요.
+- **설정 방법**: 설치하고 안내가 나오면 다시 시작하세요. 각 Roleplay 채팅의 **Chat settings → Agents**에서 에이전트를 켜고, **Trackers**에 추가한 다음 모델 연결을 고르세요. 관계망은 Tracker panel에 표시됩니다. 그곳에서 **All relationships**(모든 관계) 또는 **Scene-only relationships**(현재 장면의 관계만)를 한 번 선택해 채팅을 시작하세요.
 - **주요 기능**: 프롬프트 컨텍스트용 **All relationships** 또는 **Scene-only relationships**, 최근 메시지를 분석하는 **Update from History**(기록에서 업데이트), 수동 편집과 잠금, **Resume automatic updates**(자동 업데이트 재개). **Chat history**(채팅 히스토리, 기본 5개 메시지), **Presence lookback**(등장 여부 확인 범위, 기본 15), 기록 분석의 메시지 수는 각각 별도 설정입니다. [Relationship Tracker 패키지 가이드](https://github.com/Pasta-Devs/Marinara-Agents/blob/main/packages/relationship-tracker/README.md)를 참고하세요.
 
 ### Memory Nag

@@ -21,12 +21,12 @@ Instale o ffmpeg de um jeito que o sistema consiga encontrá-lo, ou defina a var
 
 ## Gere expressões animadas
 
-Você usa a mesma janela dos sprites parados.
+Você usa o mesmo gerador de sprites dos sprites parados.
 
 1. Abra o **Character Editor** (editor de personagem) de um personagem, ou o **Persona Editor** (editor de persona) de uma persona.
-2. Abra a aba **Sprites** e depois a categoria **Facial Expressions** (expressões faciais).
-3. Clique em **Generate Sprite**. A janela **Generate Sprites** abre.
-4. Marque **Generate animated portraits** (gerar retratos animados). A janela muda para o modo animado. O seletor de imagem vira um seletor de vídeo, os controles de grade das folhas de sprites somem e Marinara cria uma expressão por vez.
+2. Clique na aba **Imagens** e depois em **Sprites**, no topo dela. Em **Sprites do personagem**, escolha a categoria **Expressões faciais**.
+3. Clique em **Adicionar sprites** e depois em **Gerar sprite**. O gerador abre no lugar da lista de sprites.
+4. Marque **Gerar retratos animados**. O gerador muda para o modo animado. O seletor de imagem vira um seletor de vídeo, e Marinara cria uma expressão por vez, cada uma como um clipe separado.
 5. Escolha a sua conexão de vídeo.
 6. Preencha **Descrição da aparência** para que o serviço saiba como o personagem é.
 7. Escolha as expressões que quer gerar.
@@ -36,7 +36,7 @@ Durante o processo, aparece "Generating animated portrait GIFs...". Ao terminar,
 
 As expressões animadas demoram mais do que os sprites parados, porque são criadas uma por vez. Comece com poucas.
 
-Com **Expose media prompts before sending** (mostrar os prompts de mídia antes de enviar) ativado em **Configurações → Mídia → Padrões de geração**, Marinara faz uma pausa para você ler e editar cada prompt antes que ele vá para o serviço.
+Com **Revisar prompts antes de enviar** ativado em **Configurações → Mídia → Padrões de geração**, Marinara faz uma pausa para você ler e editar cada prompt antes que ele vá para o serviço.
 
 ## Duração e formato
 

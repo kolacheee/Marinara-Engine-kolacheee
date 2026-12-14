@@ -40,9 +40,9 @@ Abre una Conversation y elige **Schedule timezone** (Zona horaria del horario) e
 
 ## ¿Cada chat de Conversation tiene su propio horario?
 
-No. Un horario pertenece al personaje, así que todos los chats de Conversation con ese personaje lo usan. Edítalo en **Character Editor → Convo → Weekly schedule** (Editor de personajes → Convo → Horario semanal).
+No. Un horario pertenece al personaje, así que todos los chats de Conversation con ese personaje lo usan. Edítalo en el editor del personaje, en **Perfil de Conversation → Horario semanal**.
 
-Para recibir respuestas instantáneas en un chat, desactiva **Conversation schedules** (Horarios de Conversation) en el Ajustes del chat de ese chat. Una anulación manual de estado, como **dnd** (no molestar), se sigue aplicando, y pertenece al personaje en todos los chats. Usa **clear** (borrar) para quitarla.
+Para recibir respuestas instantáneas en un chat, desactiva **Horarios** en **Ajustes del chat → Mensajería autónoma** de ese chat. Una anulación manual de estado, como `/status dnd` (**Ocupado**), se sigue aplicando, y pertenece al personaje en todos los chats. Usa `/status clear` para quitarla.
 
 ## ¿Necesito una API key para usar Marinara?
 
@@ -136,8 +136,9 @@ Haz clic en **Docs** (Documentación) en la barra superior. En un teléfono, la 
 
 - **Search all guides** (Buscar en todas las guías), en la parte superior de la página de documentación, busca en todas las guías y muestra la línea que coincide en cada una. En la guía que abres, cada coincidencia queda resaltada: pulsa <kbd>Enter</kbd> o las flechas para pasar de una a otra.
 - **On this page** (En esta página) muestra las secciones de la guía abierta. Haz clic en una para ir allí.
+- En una pantalla muy ancha (unos 2.560 píxeles o más), una guía abierta muestra la lista de guías, con **Buscar en todas las guías**, a su izquierda y **En esta página** a su derecha, ambas abiertas junto a la guía; **En esta página** marca la sección que estás leyendo. **Ocultar panel**, debajo de cualquiera de las listas, oculta ambas; **Mostrar panel**, junto al cuadro de búsqueda, las vuelve a mostrar.
 - **All guides** (Todas las guías) muestra todas las guías por tema. **Previous** (Anterior) y **Next** (Siguiente), al final de una guía, llevan a las guías vecinas.
-- Para leer las guías en otro idioma, elígelo en **Settings → General → Language → Documentation Language** (Configuración → General → Idioma → Idioma de la documentación).
+- Para leer las guías en otro idioma, elígelo en **Configuración → General → Idioma → Idioma de la documentación**.
 
 ## ¿Puedo volver al diseño anterior?
 

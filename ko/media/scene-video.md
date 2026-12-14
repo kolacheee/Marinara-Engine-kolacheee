@@ -79,7 +79,7 @@ Gallery 위쪽 동작 줄의 **Video**는 `/video`와 마찬가지로 가장 최
 
 - **First frame**: Illustrator의 **First frame** 설정을 따릅니다. 가장 최근 답변을 그린 새 Illustrator 그림(먼저 그린 다음 움직이게 만듭니다), 캐릭터의 아바타나 스프라이트, 또는 그림 없음 중 하나입니다. 아무것도 고르지 않으면 이야기만으로 클립을 만듭니다.
 - **아바타**: 클립은 페르소나를 포함해 설명에서 처음 이름이 나온 사람에서 시작합니다. 다른 사람과 겹치지 않는 이름 일부를 대문자로 시작해 적으면 충분합니다("Dr. Lena Kowalski"의 "Lena"처럼). 아무도 이름을 대지 않으면 채팅의 캐릭터에서 시작합니다.
-- **검토**: **Expose media prompts before sending**(전송 전에 미디어 프롬프트 표시)이 켜져 있으면 클립의 프롬프트를 먼저 검토하고 수정할 수 있습니다.
+- **검토**: **Review prompts before sending**(전송 전 프롬프트 검토)가 켜져 있으면 클립의 프롬프트를 먼저 검토하고 수정할 수 있습니다.
 - **맥락**: AI는 Illustrator가 그림을 만들 때와 같은 수의 최근 메시지를 읽습니다(Illustrator 설정 화면의 **Agent Budget**(에이전트 예산) 아래에 있는 Illustrator의 **Chat history**(채팅 히스토리)).
 - **그림 없음**: 그림 없이 또는 아바타에서 시작하는 클립은 AI가 장면을 직접 묘사합니다. 그 지시문은 **Settings → Media → Prompt overrides**(설정 → 미디어 → 프롬프트 재정의) 아래의 **Roleplay Clip Director**입니다.
 
@@ -89,7 +89,7 @@ Gallery 위쪽 동작 줄의 **Video**는 `/video`와 마찬가지로 가장 최
 
 1. **Images**에 그림이 하나 이상 있는지 확인하세요. **Illustrate**(이미지 생성)를 쓰거나 그림을 업로드하세요.
 2. Gallery 위쪽 동작 줄에서 **Video**를 클릭하세요.
-3. **Expose media prompts before sending**이 켜져 있다면(**Settings → Media → Generation defaults**(설정 → 미디어 → 생성 기본값)) 프롬프트를 확인하거나 수정한 뒤 **Generate**(생성)를 클릭하세요. 취소하면 요청이 시작되지 않습니다.
+3. **Review prompts before sending**이 켜져 있다면(**Settings → Media → Generation defaults**(설정 → 미디어 → 생성 기본값)) 프롬프트를 확인하거나 수정한 뒤 **Generate**(생성)를 클릭하세요. 취소하면 요청이 시작되지 않습니다.
 4. 버튼에 **Generating...**(생성 중...)이 표시되고, 동영상 생성이 진행 중이라는 배너가 나타납니다.
 5. 완료되면 클립이 **Videos**에 나타납니다.
 

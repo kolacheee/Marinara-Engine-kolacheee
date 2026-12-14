@@ -16,7 +16,7 @@ Zanim zaczniesz: przeczytaj przewodnik [Agenci: pomocnicy AI w czatach](agents-o
 8. Napisz instrukcje agenta w sekcji **Prompt Template** (szablon promptu).
 9. Kliknij **Zapisz** u góry edytora albo naciśnij <kbd>Ctrl</kbd>+<kbd>S</kbd>.
 
-Agent pojawia się teraz w sekcji **Twoi agenci** na stronie **Agenci**. Żeby go użyć, otwórz czat, przejdź do **Ustawienia czatu**, włącz **Włącz agentów** i dodaj agenta z sekcji **Custom Agents**.
+Agent pojawia się teraz w sekcji **Twoi agenci** na stronie **Agenci**. Żeby go użyć, otwórz czat, przejdź do **Ustawienia czatu**, włącz **Włącz agentów** i dodaj agenta z sekcji **Własni agenci**.
 
 ## Pipeline Phase
 
@@ -88,7 +88,7 @@ Pozostałe typy, każdy z własnym uprawnieniem:
 
 ### Ustawienia agentów obrazowych w czacie
 
-Agent z uprawnieniem **Image generation** dostaje dwie dodatkowe kontrolki w **Ustawienia czatu → Agents → Custom Agents**.
+Agent z uprawnieniem **Image generation** dostaje dwie dodatkowe kontrolki w **Ustawienia czatu → Agenci → Własni agenci**.
 
 - **Image model** (model obrazów): zastępuje połączenie obrazowe tego agenta tylko w tym czacie. Zostaw **Agent default** (ustawienie domyślne agenta), żeby zachować własne ustawienie agenta. Ustawienie **Styl obrazów** (styl obrazu) czatu dotyczy też obrazów własnych agentów.
 - **Camera button** (przycisk aparatu): od razu tworzy obraz, bez czekania na słowa kluczowe, które aktywują agenta. Jeśli szablon agenta odmówi napisania promptu, zamiast obrazu pojawi się powiadomienie o błędzie.
@@ -97,7 +97,7 @@ Agent z uprawnieniem **Image generation** dostaje dwie dodatkowe kontrolki w **U
 
 Domyślnie agent działa w swoim zwykłym rytmie (czyli tak często, jak zwykle się uruchamia). Sekcja **Activation Keywords** (słowa wyzwalające) pozwala go pomijać, dopóki scena nie jest istotna, co oszczędza tokeny.
 
-1. W sekcji **Activation Keywords** wpisz jedno słowo kluczowe lub wyrażenie w każdej linii, na przykład `tavern` albo `secret door`.
+1. W sekcji **Słowa kluczowe aktywacji** wpisz słowa kluczowe lub wyrażenia oddzielone przecinkami, na przykład `tavern, secret door`. Możesz też wpisywać po jednym w każdej linii.
 2. W polu **Scan Depth** (głębokość skanowania) ustaw liczbę ostatnich wiadomości do przeszukania. Domyślnie jest to 5, a maksymalnie 200.
 
 Agent uruchamia się wtedy tylko, gdy w tych wiadomościach pojawi się słowo kluczowe. Zostaw pole puste, żeby wyłączyć filtr. Częstotliwość i ewentualne pytanie aktywacyjne nadal obowiązują.
@@ -151,7 +151,7 @@ Ten agent przepisuje każdą odpowiedź na brytyjską odmianę angielskiego.
    ```
 
 5. Kliknij **Save**.
-6. Otwórz czat w trybie Roleplay, włącz **Włącz agentów** w **Ustawienia czatu** i dodaj agenta z sekcji **Custom Agents**.
+6. Otwórz czat w trybie Roleplay, włącz **Włącz agentów** w **Ustawienia czatu** i dodaj agenta z sekcji **Własni agenci**.
 
 Po każdej odpowiedzi agent zwraca JSON w takiej postaci:
 
@@ -163,7 +163,7 @@ Marinara podstawia `editedText` w odpowiedzi. Notatki z `changes` są widoczne j
 
 ## Import i eksport agentów
 
-Żeby wyeksportować jednego agenta, kliknij **Eksportuj agenta** (ikona wgrywania) na górnym pasku edytora albo wybierz **Eksportuj** w jego menu **⋯** w sekcji **Twoi agenci** na stronie **Biblioteka → Agenci**. Plik zawiera prompt i ustawienia agenta, ale nigdy definicji własnych narzędzi. Żeby wyeksportować kilku naraz, kliknij **Zaznacz** (ikona zaznaczenia obok tytułu **Agenci**), wybierz agentów w sekcji **Twoi agenci** i kliknij **Eksportuj** na dolnym pasku. To samo menu **⋯** zawiera też opcje **Duplikuj** i **Usuń**.
+Żeby wyeksportować jednego agenta, wybierz **Eksportuj** w menu **⋯** u góry edytora albo wybierz **Eksportuj** w jego menu **⋯** w sekcji **Twoi agenci** na stronie **Biblioteka → Agenci**. Plik zawiera prompt i ustawienia agenta, ale nigdy definicji własnych narzędzi. Żeby wyeksportować kilku naraz, kliknij **Zaznacz** (ikona zaznaczenia obok tytułu **Agenci**), wybierz agentów w sekcji **Twoi agenci** i kliknij **Eksportuj** na dolnym pasku. To samo menu **⋯** zawiera też opcje **Duplikuj** i **Usuń**.
 
 Import z zewnątrz jest domyślnie zablokowany.
 

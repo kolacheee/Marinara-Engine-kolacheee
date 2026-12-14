@@ -22,6 +22,8 @@ Zrób kopię zapasową przed każdym większym skokiem między wersjami i zawsze
 4. Kliknij przycisk **Pobierz kopię zapasową**.
 5. Zapisz plik `.zip` w bezpiecznym miejscu.
 
+Na telefonie lub tablecie: **Biblioteka → Ustawienia → Dane → Kopie zapasowe i przywracanie**, a potem **Pobierz kopię zapasową**.
+
 Na czas pracy przycisk pokazuje **Creating backup…**. Po zakończeniu przeglądarka zapisuje archiwum `.zip` z danymi. Przywracanie opisuje przewodnik [Kopia zapasowa i przywracanie danych aplikacji Marinara](data/backup-and-restore.md).
 
 ## Aktualizacja według platformy
@@ -132,9 +134,9 @@ Marinara potrafi sprawdzić w serwisie GitHub, czy jest nowsza wersja. Część 
 
 Lista rozwijana **Kanał wydań** określa, które wersje śledzisz.
 
-- **Latest Stable**: wydania oznaczone tagiem `vX.Y.Z`. To normalny wybór.
+- **Latest stable**: wydania oznaczone tagiem `vX.Y.Z`. To normalny wybór.
 - **Staging/UAT**: przedpremierowe wersje testowe, które mogą być niedokończone. Wybór tej opcji wyświetla ostrzeżenie "Staging builds are pre-release tester builds. Back up your app data before applying them."
-- **ui/kolacheee (UI overhaul playtest):** gałąź `ui/kolacheee` z nowym układem, przeznaczona dla testerów. Bazuje na staging. Najpierw zrób kopię zapasową danych aplikacji: gdy zaktualizuje dane, **Latest Stable** może nie odczytać ich aż do następnego wydania. Instalacje oparte na Git (Windows, macOS, Linux i Termux) mogą się na nią tutaj przełączyć. Nie ma dla niej obrazu Docker, więc w kontenerze kanał pokazuje tylko wskazówkę.
+- **ui/kolacheee:** test przebudowanego interfejsu, gałąź `ui/kolacheee` z nowym układem, przeznaczona dla testerów. Bazuje na staging. Najpierw zrób kopię zapasową danych aplikacji: gdy zaktualizuje dane, **Latest stable** może nie odczytać ich aż do następnego wydania. Instalacje oparte na Git (Windows, macOS, Linux i Termux) mogą się na nią tutaj przełączyć. Nie ma dla niej obrazu Docker, więc w kontenerze kanał pokazuje tylko wskazówkę.
 
 Gdy wybierzesz inny kanał w przeglądarce na komputerze, na którym działa serwer, przycisk aktualizacji zmienia napis na **Switch to** (przełącz na) z nazwą kanału. Działa nawet wtedy, gdy zwykłe aktualizacje w aplikacji są wyłączone, a na czas pracy pokazuje **Switching…**. Urządzenia zdalne nie mogą tego zrobić, chyba że spełniają opisane niżej warunki przycisku **Wgraj aktualizację**.
 

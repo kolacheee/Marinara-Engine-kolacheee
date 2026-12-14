@@ -1,4 +1,4 @@
-# AIO
+# AIO: visor de prompts todo en uno
 
 AIO pone un preset, lorebooks, personajes y una persona lado a lado y muestra el prompt que forman, en el orden en que Marinara lo envía. Haz clic en cualquier parte para editarla allí mismo. Las ediciones se guardan en el preset, lorebook, tarjeta o persona real, así que los otros editores las muestran enseguida.
 

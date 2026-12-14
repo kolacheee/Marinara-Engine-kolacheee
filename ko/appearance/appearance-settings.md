@@ -2,6 +2,8 @@
 
 이 가이드에서는 Marinara의 색상, 글자 크기, 간격, 배경, 채팅 버튼과 창을 바꾸는 **Appearance**(모양) 탭을 설명합니다. 옆에 있는 **Conversation**(대화), **Roleplay**(롤플레이), **Game**(게임) 탭에서는 각 채팅 모드의 스타일을 정합니다.
 
+모습을 바꾸는 선택기는 네 가지입니다. **Theme** 아래 설명에서 각각의 역할을 안내합니다. **Visual style**은 기본 모습을 정하고, **CSS theme**(CSS 테마)는 그 위에 앱 전체의 스타일을 바꾸며, **Chat widget style**(**Chat buttons & windows**)은 채팅 버튼과 창만 바꿉니다. **Chat settings**에 있는 채팅 자체의 **Theme**이 해당 채팅에서는 우선합니다. 휴대폰에서는 **Appearance** 옆의 **?**를 탭해 설명을 읽으세요.
+
 다른 내용을 찾고 있다면 아래 가이드를 참고하세요.
 
 - 미리 만들어진 스타일이나 나만의 테마: [사용자 지정 CSS 테마](custom-css-themes.md)
@@ -15,14 +17,16 @@
 2. **Appearance** 탭을 클릭하세요.
 3. 탭 아래 줄에서 섹션 이름을 클릭해 바로 이동하거나 스크롤하세요.
 
+휴대폰에서는 **Settings → Appearance**(설정 → 모양)에 섹션 목록이 표시됩니다. 섹션을 탭해 여세요. 휴대폰이나 태블릿에서 **Layout**은 Android 앱에만 표시됩니다.
+
 | 탭 | 섹션 |
 | --- | --- |
-| **Appearance** | **Theme**(테마), **Fonts & text size**(글꼴 및 텍스트 크기), **Accessibility**(접근성), **Text colors**(텍스트 색상), **Layout**(레이아웃), **Effects**(효과), **Backgrounds**(배경), **Chat buttons & windows**(채팅 버튼 및 창), **CSS themes**(CSS 테마) |
-| **Conversation** | **Conversation layout**(대화 레이아웃), **Conversation background**(대화 배경) |
+| **Appearance** | **Theme**(테마), **CSS themes**(CSS 테마), **Fonts & text size**(글꼴 및 텍스트 크기), **Accessibility**(접근성), **Text colors**(텍스트 색상), **Layout**(레이아웃), **Effects**(효과), **Backgrounds**(배경), **Chat buttons & windows**(채팅 버튼 및 창) |
+| **Conversation** | **Conversation layout**(대화 레이아웃), **Schedules & time zone**(스케줄 및 시간대), **Conversation background**(대화 배경) |
 | **Roleplay** | **Tracker panel**(트래커 패널), **Roleplay messages**(롤플레이 메시지), **Avatars**(아바타), **Visual Novel**(비주얼 노벨) |
 | **Game** | **Game text**(게임 텍스트), **Game art**(게임 아트), **Game assets**(게임 에셋) |
 
-처음부터 다시 시작하려면 **Theme** 맨 위의 **Reset appearance**(외형 초기화)를 클릭하세요. 겉모습이 Marinara 기본값으로 돌아가고, 현재 채팅의 배경이 지워지며, 사용자 지정 테마도 꺼집니다.
+처음부터 다시 시작하려면 **Theme** 맨 아래의 **Reset appearance**(외형 초기화)를 클릭하세요. 겉모습이 Marinara 기본값으로 돌아가고, 현재 채팅의 배경이 지워지며, 사용자 지정 테마도 꺼집니다.
 
 클래식 레이아웃에서는 이 섹션들이 **Appearance** 탭의 **App**(앱), **Conversation**, **Roleplay**, **Game** 버튼 네 개 안에 있습니다.
 
@@ -30,7 +34,7 @@
 
 | 설정 | 하는 일 |
 | --- | --- |
-| **Visual style**(비주얼 스타일) | **Default (Marinara)**는 글로우 효과가 있는 레트로 Y2K 스타일입니다. **SillyTavern**은 깔끔하고 미니멀한 스타일입니다. 겉모습만 바꾸며, SillyTavern에서 데이터를 가져오는 기능과는 아무 관계가 없습니다. **Stage**는 새 레이아웃의 자두색, 황동색, 진홍색을 사용합니다. 스타일은 강조 색상, 표면, 효과를 바꿉니다. 채팅 모드 색상(Conversation은 청록색, Roleplay는 주황색, Game은 분홍색)은 모든 스타일에서 같으며, 그 색상을 따르는 Home 위젯과 배지도 마찬가지입니다. |
+| **Visual style**(비주얼 스타일) | 드롭다운이며, 선택한 스타일의 설명이 아래에 표시됩니다. **Default (Marinara)**는 자두색과 분홍색에 별이 빛나는 배경을 사용합니다. **SillyTavern**은 원래 SillyTavern처럼 깔끔하고 미니멀합니다. 겉모습만 바꾸며, SillyTavern에서 데이터를 가져오는 기능과는 아무 관계가 없습니다. **Stage**는 새 레이아웃의 자두색, 황동색, 진홍색을 사용합니다. 스타일은 강조 색상, 표면, 효과를 바꿉니다. 채팅 모드 색상(Conversation은 청록색, Roleplay는 주황색, Game은 분홍색)은 모든 스타일에서 같으며, 그 색상을 따르는 Home 위젯과 배지도 마찬가지입니다. |
 | **New layout**(새 레이아웃) | 기본값은 켜짐입니다. 클래식 레이아웃으로 돌아가려면 끄세요. 이 가이드들은 새 레이아웃을 먼저 설명합니다. |
 | **Look on this device**(이 기기의 모양) | 기본값인 **Same as my other devices**(다른 기기와 동일)는 비주얼 스타일, 색상, 폰트, 사용자 지정 테마를 모든 기기에서 공유합니다. **Only this device**(이 기기만)를 고르면 휴대폰은 밝게, 컴퓨터는 어둡게 쓰는 것처럼 이 기기만 다른 모습으로 설정할 수 있습니다. |
 | **Color scheme**(색상 구성) | **Dark**(어둡게, 기본값), **Light**(라이트), **Follow system**(시스템 설정 따르기), **Follow time of day**(시간대 따르기) 중에서 고릅니다. 마지막 옵션은 이 기기의 시계를 기준으로 지정한 시간에 전환합니다. |
@@ -72,13 +76,15 @@
 | **Strong focus rings**(강한 포커스 링) | 키보드로 선택한 항목에 굵은 윤곽선을 표시합니다. <kbd>Tab</kbd>을 누르면 **Skip to content**(콘텐츠로 건너뛰기) 링크도 표시됩니다. |
 | **Reduce motion**(동작 줄이기) | 애니메이션, 전환, **Accent pulse**, 테마 효과를 멈춥니다. 기기에서 동작 줄이기를 요청하면 자동으로 켜집니다. |
 | **Theme art strength**(테마 아트 강도) | 사용자 지정 테마의 배경 그림과 오버레이(비, 낙엽, 주사선)가 얼마나 진하게 보일지 정합니다. 테마의 그림 때문에 글을 읽기 어렵다면 낮추세요. |
-| **Colour-blind-safe colours**(색각 이상 친화 색상) | 상태 점, 게이지, 삭제 버튼에 초록색과 빨간색 대신 파란색과 주황색을 사용합니다. |
+| **Color-blind-safe colors**(색각 이상 친화 색상) | 상태 점, 게이지, 삭제 버튼에 초록색과 빨간색 대신 파란색과 주황색을 사용합니다. |
 
 ## 텍스트 색상
 
-- **Chat Text Color**(채팅 글자색)는 메시지 본문의 기본 글자 색입니다. 기본값은 Dark에서 `#d4d4d4`, Light에서 `#1a1025`입니다.
+색상마다 Dark와 Light 값이 따로 있으며, 사용 중인 색상 구성에 따라 이름 끝에 **(Dark)** 또는 **(Light)**가 붙습니다.
+
+- **Chat text color**(채팅 글자색)는 메시지 본문의 기본 글자 색입니다. 기본값은 Dark에서 `#d4d4d4`, Light에서 `#1a1025`입니다.
 - **Default dialogue color**(기본 대사 색상)는 캐릭터나 페르소나에 자체 Dialogue Highlight Color가 없을 때 따옴표 안의 대사에 쓰입니다. 카드에 지정된 색상이 우선합니다. **Chat buttons & windows**에서 **Apply preset colors**(프리셋 색상 적용)가 켜져 있는 동안에는 대사에 그 스타일의 글자 색상이 쓰입니다.
-- **Chat chrome text color**(채팅 UI 텍스트 색상)는 트래커 위젯, 폴더 라벨, 설정 설명문, 채팅 버튼으로 여는 창처럼 채팅 주변 컨트롤의 글자 색을 정합니다. 기본값은 **Chat Text Color**와 같습니다.
+- **Chat interface text color**(채팅 UI 텍스트 색상)는 트래커 위젯, 폴더 라벨, 설정 설명문, 채팅 버튼으로 여는 창처럼 채팅 주변 컨트롤의 글자 색을 정합니다. 기본값은 **Chat text color**와 같습니다.
 - **Text outline / stroke**(텍스트 윤곽선 / 스트로크)는 글자에 윤곽선을 넣어 복잡한 배경 위에서도 읽기 쉽게 합니다. 색상을 정하고 **Width**(굵기)를 0에서 5 px 사이로 지정하세요. 기본값은 0.5 px이고, 0으로 두면 윤곽선이 꺼집니다. **Light**에서는 어두운 글자가 굵어 보이는 것을 막기 위해 기본 검은색 윤곽선을 그리지 않습니다. 윤곽선을 쓰려면 Light용 윤곽선 색상을 고르세요.
 
 ## 레이아웃
@@ -92,30 +98,34 @@
 ## 효과
 
 - **Dynamic weather effects (rain, snow, fog, etc.)**(동적 날씨 효과(비, 눈, 안개 등))는 기본값이 켜짐입니다. 이야기 속 날씨와 시간대에 맞춰 날씨를 보여 주며, 해당 채팅에서 **World State**(월드 트래커) 에이전트가 켜져 있어야 합니다. [에이전트: 채팅을 도와주는 AI](../agents/agents-overview.md)를 참고하세요.
-- **Reduce Ambient Animations & Effects**(앰비언트 애니메이션 및 효과 줄이기)는 장식용 애니메이션, 파티클, 회전하는 미리보기, 텍스트가 서서히 나타나는 효과를 멈춥니다.
+- **Reduce ambient effects**(앰비언트 효과 줄이기)는 장식용 애니메이션, 파티클, 회전하는 미리보기, 텍스트가 서서히 나타나는 효과를 멈춥니다.
 - **주사위 굴림을 텍스트로 표시**(기본값 꺼짐)는 주사위 애니메이션 대신 주사위와 각 결과, 합계를 짧은 텍스트로 보여 줍니다. 주사위는 계속 굴러가며 모델과 게임도 결과를 받습니다. 기술 판정의 주사위를 포함해 모든 채팅 모드에 적용됩니다.
 - **Reduced paint effects**(렌더링 효과 간소화)는 부담이 큰 반투명 패널과 그림자를 단순하게 바꿔 느린 기기에서도 매끄럽게 작동하도록 합니다.
 
 ## 배경
 
-이 섹션에는 **Chat Background**(채팅 배경화면) 선택기와 **Background blur**(배경 흐림)가 있습니다. 선택기에는 현재 채팅의 배경(또는 **Default background**(기본 배경))과 최근에 고른 배경이 표시됩니다. 다른 배경을 고르려면 그림이나 **Browse library**(라이브러리 찾아보기)를 클릭하세요. 다음 설정도 있습니다.
+이 섹션은 **Open chat's background**(현재 열린 채팅 배경화면)라는 이름으로 시작하며, 선택기는 맨 끝에 있습니다. 그 사이의 설정은 모든 채팅에 적용됩니다.
 
+- **Background blur**(배경 흐림): 채팅 뒤의 배경을 부드럽게 처리합니다. **Off**부터 24 px까지 정할 수 있습니다.
+- **Theme overlays**(테마 덮개 효과): 배경 그림 위에 테마의 색조, 격자, 가장자리 음영을 얼마나 덮을지 **Full**(전체), **Soft**(약하게), **Off** 중에서 정합니다.
 - **Conversation background image opacity**(대화 배경 이미지 불투명도): Conversation 모드에서 채팅 배경이 얼마나 진하게 보일지 정합니다.
 - **Chat background behind side panels**(사이드 패널 뒤에 채팅 배경 표시): 열린 채팅의 배경을 부드럽게 처리해 사이드바와 상단 표시줄 뒤까지 펼칩니다.
-- **Chat list backgrounds**(채팅 목록 배경): 채팅 목록에서 각 채팅의 배경을 행 뒤에 은은한 배너로 보여 줍니다. **Active & Hovered**, **Every Row**, **Off** 중에서 고르세요.
+- **Chat list backgrounds**(채팅 목록 배경): 채팅 목록에서 각 채팅의 배경을 행 뒤에 은은한 배너로 보여 줍니다. **Active & hovered**, **Every row**, **Off** 중에서 고르세요.
+
+섹션 끝의 선택기에는 열린 채팅의 배경(또는 **Default background**(기본 배경))과 최대 3개의 **Recent**(최근 항목) 배경이 표시됩니다. 그림을 클릭하면 이 채팅에 적용되며, 다른 배경을 고르려면 **Browse library**(라이브러리 찾아보기)를 클릭하세요. 채팅 안의 **Chat settings → Background**(채팅 설정 → 배경)도 같은 기능입니다.
 
 [배경 라이브러리](chat-backgrounds.md)를 참고하세요.
 
 ## 채팅 버튼 및 창
 
-**Chat widget style**(채팅 위젯 스타일)은 이동 가능한 채팅 버튼, 창, 섹션의 모습을 정합니다. **Default**, **Dottore**(차가운 파란색, 옅은 금속, 잘린 모서리), **Prof. Mari**(금색 테두리의 동화책 프레임) 중에서 고르세요. 하나를 고르면 아래 컨트롤이 초기화됩니다.
+**Chat widget style**(채팅 위젯 스타일)은 이동 가능한 채팅 버튼, 창, 섹션의 모습을 정합니다. **Default**, **Dottore**(차가운 파란색, 옅은 금속, 잘린 모서리), **Professor Mari**(금색 테두리의 동화책 프레임과 보석 같은 파란색) 중에서 고르세요. 하나를 고르면 아래 컨트롤이 초기화됩니다.
 
 | 컨트롤 | 하는 일 |
 | --- | --- |
 | **Font** | **Preset font**(프리셋 폰트), **App font**(앱 폰트), **Sans serif**(산세리프), **Storybook serif**(동화책 세리프), **Technical monospace**(기술용 고정폭) 중에서 고릅니다. |
 | **Shape**(모양) | **Preset shape**(프리셋 모양), **Rounded**(둥근 모서리), **Square**, **Cut corners**(잘린 모서리), **Arched**(아치형) 중에서 고릅니다. |
 | **Button size (px)**(버튼 크기(px)) | 이동 가능한 채팅 버튼과 아이콘의 크기를 바꿉니다. 32에서 96 사이의 값을 입력하거나, 비워 두면 기본값을 씁니다. |
-| **Border & buttons color**(테두리 및 버튼 색상), **Background color**(배경 색상), **Text Color**(텍스트 색상) | 세 가지 주요 색상입니다. 하나를 초기화하면 프리셋과 Dark 또는 Light 모드를 따릅니다. |
+| **Border & buttons color**(테두리 및 버튼 색상), **Background color**(배경 색상), **Text color**(텍스트 색상) | 세 가지 주요 색상입니다. 하나를 초기화하면 프리셋과 Dark 또는 Light 모드를 따릅니다. |
 | **Apply preset font**(프리셋 폰트 적용), **Apply preset shape**(프리셋 모양 적용), **Apply preset colors** | 그 스타일을 메시지, 입력란, 채팅 컨트롤에도 적용합니다. 기본값은 꺼짐입니다. |
 
 Professor Mari에게 사용자 지정 채팅 스타일을 만들어 달라고 할 수 있습니다. 채팅에서 요청하세요.
@@ -182,7 +192,7 @@ Professor Mari에게 사용자 지정 채팅 스타일을 만들어 달라고 �
 
 ## 이 기기에만 저장되는 설정
 
-Appearance 설정 대부분은 다른 기기와 동기화됩니다. **Display size**, **Chat font size**, 아바타 스타일과 **Message avatar scale**은 동기화되지 않으며, 지금 쓰는 브라우저에 저장됩니다. 한 기기만 완전히 다른 모습으로 쓰려면 **Theme**의 **Look on this device**를 사용하세요. 무엇이 동기화되는지는 [설정 개요](../settings/settings-overview.md)를 참고하세요.
+Appearance 설정 대부분은 다른 기기와 동기화됩니다. **This device only**(이 기기에만 적용) 표시가 있는 설정은 동기화되지 않으며, 지금 쓰는 브라우저에 저장됩니다. **New layout**, **Accent pulse**, **RGB mode**, **Display size**, **Chat font size**, **Desktop sidebar width**, **Reduced paint effects**, 아바타 스타일과 **Message avatar scale**이 해당합니다. 한 기기만 완전히 다른 모습으로 쓰려면 **Theme**의 **Look on this device**를 사용하세요. 무엇이 동기화되는지는 [설정 개요](../settings/settings-overview.md)를 참고하세요.
 
 ## 관련 가이드
 

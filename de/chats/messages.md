@@ -24,8 +24,8 @@ Die Schaltflächen sind Symbole. Ihre Beschriftungen stehen unten. Manche ersche
 | **Delete** | Löscht die Nachricht. |
 | **Translate** / **Hide translation** (Übersetzen / Übersetzung ausblenden) | Übersetzt die Nachricht in deine Sprache und blendet die Übersetzung danach wieder aus. |
 | **Add reaction** (Reaktion hinzufügen) | Öffnet eine Emoji-Auswahl. Nur in Conversation. |
-| **Hide from AI** / **Unhide from AI** (vor der KI verbergen / wieder für die KI sichtbar machen) | Schickt diese Nachricht nicht mehr an das Modell oder wieder mit. In einem Roleplay-Gruppenchat öffnet sich eine Charakterauswahl. |
-| **Bookmark, pin or note** (Lesezeichen, anheften oder Notiz) | Setzt ein Lesezeichen auf die Nachricht, heftet sie an, damit sie auch jenseits des Verlaufslimits im Prompt bleibt (bis zu 10 pro Chat), oder fügt eine **Private note** (private Notiz) hinzu. Das Modell sieht eine Notiz nie, es sei denn, du schaltest **Show the note to the narrator character** (Notiz dem Erzählercharakter zeigen) ein. Das funktioniert in Chats mit einem Charakter und in Gruppenchats mit einzelnen Antworten. |
+| **Hide from AI** / **Unhide from AI** (vor der KI verbergen / wieder für die KI sichtbar machen) | Schickt diese Nachricht nicht mehr an das Modell oder wieder mit. In einem Roleplay-Gruppenchat heißt der Eintrag **Wähle, vor wem dies verborgen wird** und öffnet eine Charakterauswahl. |
+| **Bookmark, pin or note** (Lesezeichen, anheften oder Notiz) | Setzt ein Lesezeichen auf die Nachricht, heftet sie an, damit sie auch jenseits des Verlaufslimits im Prompt bleibt (bis zu 10 pro Chat), oder fügt eine **Private note** (private Notiz) hinzu. Das Modell sieht eine Notiz nie, es sei denn, du schaltest **Erzähler sieht die Notiz** ein. Das funktioniert in Chats mit einem Charakter und in Gruppenchats mit einzelnen Antworten. |
 | **Branch from here** (ab hier verzweigen) | Kopiert den Chat bis zu dieser Nachricht in eine neue Verzweigung. Nicht in Szenen-Chats. |
 | **Clone from here** (ab hier klonen) | Kopiert einen Szenen-Chat bis zu dieser Nachricht in ein neues Roleplay. Nur in Szenen-Chats. |
 | **Peek prompt** (Prompt einsehen) | Zeigt genau den Prompt für diese Antwort. Nur bei der neuesten KI-Nachricht. |
@@ -91,9 +91,9 @@ Im neuen Layout auf einem Handy oder Tablet ersetzen Swipes und langes Drücken 
 - **Drück lange auf eine Nachricht**, um ihre Aktionen aufzurufen: Regenerate, Edit, Copy, Branch und die übrigen. Dabei wird kein Text markiert. Um einen Teil einer Nachricht zu kopieren, öffne **Edit** und markiere die Wörter dort. Bei der neuesten Antwort öffnet **⋯** darunter dieselben Aktionen mit einem Tippen.
 - **Drück lange auf einen Chat** in der Chat-Liste, um dieselben Aktionen aufzurufen.
 
-Schalte die Wischgesten mit **Wischgesten auf Touchscreens** unter **Einstellungen › Kürzel › Touch-Gesten** aus. Langes Drücken funktioniert in beiden Fällen weiter. Siehe [Tastenkürzel und Gesten](../home/shortcuts-and-gestures.md#turning-swipes-off).
+Schalte die Wischgesten mit **Wischgesten auf Touchscreens** auf einem Handy unter **Einstellungen › Touch-Gesten** oder auf einem Tablet am Ende von **Einstellungen › Allgemein** aus. Langes Drücken funktioniert in beiden Fällen weiter. Siehe [Tastenkürzel und Gesten](../home/shortcuts-and-gestures.md#turning-swipes-off).
 
-Beim ersten Öffnen von Marinara auf einem Telefon, Tablet oder Computer zeigt eine kurze Tour, wo du auf diesem Gerät was findest, einschließlich der Gesten auf Touchscreens. Nach der ersten Antwort eines Chats kann ein kleiner Tipp erscheinen; pro Besuch zeigt ein Chat höchstens einen. Die Hilfe des jeweiligen Chat-Modus öffnest du über die Schaltfläche **?** im Chat. Unter **Einstellungen › Allgemein › Bestätigungen & Hilfe › Einführungen** kannst du jede Tour erneut starten.
+Beim ersten Öffnen von Marinara auf einem Telefon, Tablet oder Computer zeigt eine kurze Tour, wo du auf diesem Gerät was findest, einschließlich der Gesten auf Touchscreens. Nach der ersten Antwort eines Chats kann ein kleiner Tipp erscheinen; pro Besuch zeigt ein Chat höchstens einen. Die Hilfe des jeweiligen Chat-Modus öffnest du über **What's on this screen?** in den Chat-Einstellungen (siehe [Hilfe für jeden Chat-Modus](../home/tutorial.md#help-for-each-chat-mode)). Unter **Einstellungen › Allgemein › Bestätigungen & Hilfe › Einführungen** kannst du die Tour erneut starten oder die Tipps zurücksetzen.
 
 ## Neu generieren, fortsetzen und erneut versuchen
 
@@ -127,7 +127,7 @@ Ist die letzte Nachricht von dir und das Eingabefeld leer, versucht **Send** es 
 
 Klick auf **Hide from AI**, um eine Nachricht in späteren Zügen aus dem Prompt herauszuhalten. Für dich bleibt sie sichtbar, mit der Markierung **Hidden from AI**. Klick auf **Unhide from AI**, um sie wieder mitzuschicken.
 
-In einem Roleplay-Gruppenchat öffnet **Hide from AI** eine Avatar-Auswahl. Wähl den Gruppen-Avatar, um die Nachricht vor allen zu verbergen, oder einen oder mehrere Charaktere, um sie nur vor diesen zu verbergen. Eine durchgestrichene Augenmarkierung an der Nachricht zeigt, wer sie nicht sehen kann. In einem Chat mit nur einem Charakter verbirgt die Schaltfläche die Nachricht direkt oder macht sie wieder sichtbar.
+In einem Roleplay-Gruppenchat heißt der Eintrag **Wähle, vor wem dies verborgen wird** (oder **Ändern, vor wem dies verborgen ist**, wenn die Nachricht bereits verborgen ist) und öffnet eine Avatar-Auswahl. Wähl den Gruppen-Avatar, um die Nachricht vor allen zu verbergen, oder einen oder mehrere Charaktere, um sie nur vor diesen zu verbergen. Eine durchgestrichene Augenmarkierung an der Nachricht zeigt, wer sie nicht sehen kann. In einem Chat mit nur einem Charakter verbirgt die Schaltfläche die Nachricht direkt oder macht sie wieder sichtbar.
 
 Verbirgst du eine Nachricht vor einem Charakter, erhält er eine Flüsternachricht darin trotzdem, aber nichts vom Rest. Verbirgst du sie vor allen, entfallen auch die Flüsternachrichten. Siehe [Flüstern und Geheimnisse](../roleplay/getting-started.md#whispers-and-secrets).
 

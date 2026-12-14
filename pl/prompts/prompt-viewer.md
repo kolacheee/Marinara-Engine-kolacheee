@@ -1,4 +1,4 @@
-# AIO
+# AIO: przeglądarka całego promptu
 
 AIO zestawia preset, lorebooki, postacie i personę oraz pokazuje zbudowany prompt w kolejności wysyłania. Kliknij część, by edytować ją na miejscu. Zmiany zapisują się w rzeczywistym presecie, lorebooku, karcie lub personie i od razu pojawiają się w innych edytorach.
 

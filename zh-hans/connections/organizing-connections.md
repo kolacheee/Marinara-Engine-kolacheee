@@ -85,7 +85,7 @@ Shuffle 让聊天每写一条回复就换一个模型。用它可以把请求分
 
 池中的每个模型默认都有相同的选中概率，也可以为模型设置权重。想让一个模型负责大多数回复，其他模型偶尔换换口味时，就可以使用权重。
 
-1. 打开 **Settings → Advanced → Features**(设置 → 高级 → 功能)，开启 **Weighted Shuffle**(加权 Shuffle)。
+1. 打开 **Settings → Advanced → Timeouts & retries**(设置 → 高级 → 超时与重试)，开启 **Weighted Shuffle**(加权 Shuffle)。也可以在设置中搜索 `weighted`。
 2. 在聊天里打开 **Model for this chat**，选择 **Shuffle**。
 3. 在池中每个模型旁的输入框里填写权重，然后按 <kbd>Enter</kbd> 或点击输入框外部。
 

@@ -24,11 +24,11 @@ Frag [Professor Mari](../home/professor-mari.md), zum Beispiel: „Schreib eine 
 
 ### Persona-Fragen hinzufügen
 
-Klick unter **Persona Questions** (Persona-Fragen) auf **Add Question** (Frage hinzufügen). Jede Frage funktioniert wie eine Preset-Variable, also wie eine benannte Lücke, die eine Antwort füllt. Siehe [Presets](../prompts/presets.md). Eine Karte kann bis zu 100 Fragen haben.
+Klick unter **Persona-Fragen** auf **Frage hinzufügen**. Jede Frage funktioniert wie eine Preset-Variable, also wie eine benannte Lücke, die eine Antwort füllt. Siehe [Presets](../prompts/presets.md). Eine Karte kann bis zu 100 Fragen haben.
 
 | Feld | Was es bewirkt |
 | --- | --- |
-| **Variable Name** (Variablenname) | Der Name, den du in den Feldern verwendest, etwa `faction`. Verwende Buchstaben, Ziffern und Unterstriche, beginnend mit einem Buchstaben oder einem Unterstrich. Groß- und Kleinschreibung zählt: `Gender` und `gender` sind verschieden. |
+| **Variablenname** | Der Name, den du in den Feldern verwendest, etwa `faction`. Verwende Buchstaben, Ziffern und Unterstriche, beginnend mit einem Buchstaben oder einem Unterstrich. Groß- und Kleinschreibung zählt: `Gender` und `gender` sind verschieden. |
 | **Question (shown to user)** | Das, was der Spieler liest. Die Frage kann frühere Antworten verwenden, etwa `What does {{player}} look like?`. `{{char}}` ist der Name der Karte und `{{user}}` der Name des Spielers. |
 | **Options** (Optionen) | Machen aus der Frage eine Auswahl. Die erste Option ist vorausgewählt. Ohne Optionen tippt der Spieler eine freie Antwort. |
 | **Value** (Wert) | Das, was in die Persona eingesetzt wird. Groß- und Kleinschreibung bleiben so, wie du sie tippst, und Makros darin werden ausgefüllt. Lässt du das Feld leer, wird die Beschriftung der Option verwendet. Verwende einen kleingeschriebenen Wert wie `ranger`, wenn die Antwort mitten im Satz steht. |
@@ -62,7 +62,7 @@ Die **Rendered preview** (gerenderte Vorschau) ganz unten zeigt die Persona, die
 
 ### Charakterfragen
 
-Derselbe Tab hat eine zweite Liste, **Character Questions** (Charakterfragen). Sie funktionieren wie Persona-Fragen, aber die Antworten werden im Chat gespeichert, nicht in einer Persona. Setz den Namen in eines der eigenen Felder der Karte ein (**Description**, **Personality**, **Backstory**, **Appearance** oder **Scenario**), denn diese Felder liest das Modell. In Conversation-Chats liest das Modell außerdem **Über mich** und **Verhalten in Conversation** der Karte im Tab **Gespräch**. Ein Name dort funktioniert also ebenfalls, und der Tab Gespräch bietet dieselben **Verfügbare Variablen**.
+Derselbe Tab hat eine zweite Liste, **Charakterfragen**. Sie funktionieren wie Persona-Fragen, aber die Antworten werden im Chat gespeichert, nicht in einer Persona. Setz den Namen in eines der eigenen Felder der Karte ein (**Description**, **Personality**, **Backstory**, **Appearance** oder **Scenario**), denn diese Felder liest das Modell. In Conversation-Chats liest das Modell außerdem **Über mich** und **Verhalten in Conversation** der Karte im Tab **Gespräch**. Ein Name dort funktioniert also ebenfalls, und der Tab Gespräch bietet dieselben **Verfügbare Variablen**.
 
 ```text
 {{char}} treats {{relationshipToUser}} with open warmth.

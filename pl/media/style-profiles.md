@@ -38,8 +38,8 @@ Oto profile wbudowane:
 Profil domyślny obowiązuje dla każdego obrazu, chyba że nadpisze go czat albo model obrazów.
 
 1. Otwórz **Biblioteka → Konfiguracje czatu → Ustawienia obrazów → Style**.
-2. Rozwiń listę **Default style** (styl domyślny).
-3. Wybierz profil.
+2. Wybierz profil na liście **Profile**. Na telefonie wybierz go z listy rozwijanej **Profile**.
+3. Kliknij **Ustaw jako domyślny**. Profil ma na liście oznaczenie **Domyślny**, a przycisk ma nazwę **Styl domyślny**.
 
 Wybór zapisuje się od razu, a nowe obrazy już z niego korzystają.
 
@@ -47,14 +47,14 @@ Wybór zapisuje się od razu, a nowe obrazy już z niego korzystają.
 
 Profil wbudowany da się edytować na miejscu albo użyć przycisku **Clone**, żeby zachować oryginał i zbudować własny.
 
-1. Rozwiń listę rozwijaną **Editing** i wskaż profil najbliższy temu, o co ci chodzi.
-2. Kliknij przycisk **Clone**. Marinara tworzy kopię, otwiera ją do edycji i od razu ustawia ją jako domyślny styl całej aplikacji.
+1. Na liście **Profile** wybierz profil najbliższy temu, o co ci chodzi.
+2. Kliknij **Sklonuj**. Marinara tworzy kopię z nazwą oryginału i dopiskiem "Własny", wybiera ją do edycji i od razu ustawia jako domyślny styl całej aplikacji.
 3. W polu **Name** wpisz nazwę, którą łatwo rozpoznasz.
 4. Wybierz opcję w polu **Prompt grammar** (opisujemy je w następnej sekcji).
 5. Wypełnij pole **Style text** zwykłym opisem wyglądu, o który ci chodzi. Gdy AI pisze prompt obrazu, jak w przypadku agenta Illustrator, selfie i Noodle, kieruje się treścią pola Style text, zamiast ją kopiować. Do innych obrazów, na przykład awatarów, treść pola Style text może zostać dodana dosłownie.
 6. Dodaj **Positive tags** (tagi do uwzględnienia) i **Negative tags** (tagi do uniknięcia).
-7. Rozwiń sekcję **Per-image tags**, żeby dodać osobne tagi dla każdego rodzaju obrazu (awatar, portret, selfie, tło, ilustracja, sprite).
-8. W kroku 2 kopia stała się profilem domyślnym całej aplikacji. Żeby oddać tę rolę innemu profilowi, rozwiń listę **Default style** i wskaż właściwy profil.
+7. Otwórz zakładkę **Tagi dla poszczególnych obrazów**, żeby dodać osobne tagi dla każdego rodzaju obrazu (awatar, portret, selfie, tło, ilustracja, sprite).
+8. W kroku 2 kopia stała się profilem domyślnym całej aplikacji. Żeby oddać tę rolę innemu profilowi, wybierz go na liście **Profile** i kliknij **Ustaw jako domyślny**.
 
 W zarządzaniu profilami pomagają dwa przyciski:
 
@@ -134,13 +134,13 @@ Marinara może wziąć profil stylu z trzech miejsc. Wygrywa wybór najbardziej 
 
 1. Profil wybrany dla bieżącego czatu albo bieżącej gry.
 2. Profil stylu ustawiony w modelu obrazów, w sekcji **Local image defaults** (domyślne ustawienia obrazów lokalnych) jego edytora.
-3. Globalne ustawienie **Default style** w **Settings**.
+3. Styl domyślny, oznaczony jako **Domyślny** w **Ustawienia obrazów → Style**.
 
-Sekcja **Local image defaults** pojawia się wyłącznie przy usługach AUTOMATIC1111 / SD Web UI, ComfyUI i NovelAI. Przy każdej innej usłudze wybór spada do globalnego ustawienia **Default style**. Żeby ustawić profil dla konkretnego modelu, otwórz model obrazów, rozwiń sekcję **Local image defaults** i wybierz profil na liście profili stylu. Zostaw na niej **Use global default** (użyj ustawienia globalnego), żeby trzymać się wyboru globalnego. Kiedy Marinara potrafi zgadnąć dobry profil na podstawie nazwy modelu, pokazuje przycisk "Use ...", który stosuje go jednym kliknięciem.
+Sekcja **Lokalne ustawienia domyślne obrazów** pojawia się wyłącznie przy usługach wymienionych w przewodniku [Dostawcy i konfiguracja generowania obrazów](image-providers.md#local-image-defaults-per-connection): **SD Web UI (AUTOMATIC1111 / Forge)**, **ComfyUI**, **NovelAI**, **Draw Things**, **Arli AI**, **SwarmUI** i **RunPod Serverless (ComfyUI)**. Przy każdej innej usłudze wybór przechodzi do stylu domyślnego. Żeby ustawić profil dla konkretnego modelu, otwórz model obrazów, rozwiń sekcję **Lokalne ustawienia domyślne obrazów** i wybierz profil na liście profili stylu. Zostaw na niej **Użyj globalnego ustawienia domyślnego**, żeby trzymać się wyboru globalnego. Kiedy Marinara potrafi zgadnąć dobry profil na podstawie nazwy modelu, pokazuje przycisk "Użyj ...", który stosuje go jednym kliknięciem.
 
 ## Styl jednego obrazka
 
-Generatory obrazów, które otwierasz samodzielnie, pokazują pod modelem obrazów wiersz **Styl: <name> · Zmień**. Są to generator awatara w edytorach postaci i persony, **Utwórz z AI** (arkusze postaci, tła, naklejki, emoji i okładki lorebooków) oraz generator sprite'ów. Wiersz początkowo pokazuje styl otwartego czatu albo styl wybrany przez jego konfigurację czatu lub gry. Gdy nie ma otwartego czatu albo czat nie ma stylu, pokazuje styl modelu obrazów, a następnie globalny **Domyślny styl**, w opisanej wyżej kolejności.
+Generatory obrazów, które otwierasz samodzielnie, pokazują pod modelem obrazów wiersz **Styl: <name> · Zmień**. Są to generator awatara w edytorach postaci i persony, **Utwórz z AI** (arkusze postaci, tła, naklejki, emoji i okładki lorebooków) oraz generator sprite'ów. Wiersz początkowo pokazuje styl otwartego czatu albo styl wybrany przez jego konfigurację czatu lub gry. Gdy nie ma otwartego czatu albo czat nie ma stylu, pokazuje styl modelu obrazów, a następnie styl domyślny, w opisanej wyżej kolejności.
 
 Wybierz **Zmień**, aby wybrać inny profil z tej samej listy co **Styl obrazów** czatu. Wybór dotyczy obrazów tworzonych, dopóki to okno pozostaje otwarte. Nie zmienia czatu, modelu obrazów ani globalnego ustawienia domyślnego. **Użyj domyślnego** przywraca początkowy styl. Animowane ekspresje są filmami, więc generator sprite'ów ukrywa dla nich ten wiersz.
 

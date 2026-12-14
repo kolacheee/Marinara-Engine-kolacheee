@@ -18,14 +18,15 @@ Pour revenir à un moment antérieur, voir [Comment ta partie s'enregistre](#how
 
 ## Ouvrir Session
 
-Dans **Session**, tu termines des sessions, en démarres de nouvelles et consultes ton historique.
+L'onglet **Sessions** du volet de jeu te permet de terminer des sessions, d'en démarrer de nouvelles et de consulter ton historique.
 
 1. Ouvre un chat Game Mode.
-2. Clique ou appuie sur le bouton **Session** (la plume), près du coin supérieur droit du chat. Tu peux le déplacer ailleurs (voir [Fenêtres de contrôles et leurs boutons](../chats/chat-settings.md#control-windows-and-their-buttons)).
-3. **Session** s'ouvre dans une fenêtre sur ordinateur ou dans un panneau sur toute la largeur sur téléphone. Sa première ligne affiche le numéro et le statut de la session en cours.
-4. Il contient deux onglets : **Session History** (historique des sessions) et **Journal**. Reste sur **Session History** pour les contrôles de session.
+2. Si le volet de jeu est masqué, clique ou appuie sur le bouton de manette dans la barre du haut (**Afficher le volet de jeu**).
+3. Ouvre l'onglet **Sessions**. La session en cours se trouve en haut, avec la mention **Session N (en cours)** et ses boutons. Les sessions conclues suivent.
 
-Si tu as utilisé **Remettre dans les réglages du chat** (remettre dans Réglages du chat) pour déplacer cette fenêtre, ouvre plutôt la section **Session** dans Réglages du chat.
+La section **Session** de **Réglages du chat** affiche le numéro et le statut de la session, avec **Terminer la session** (ou **Nouvelle session**) et **Points de contrôle**. Le journal se trouve dans l'onglet **Journal** du volet de jeu.
+
+Dans la disposition classique, clique ou appuie sur le bouton **Session** (la plume), près du coin supérieur droit du chat ; sur téléphone, il est dans le menu **Outils du chat**. Il ouvre une fenêtre avec deux onglets, **Historique des sessions** et **Journal**. Reste sur **Historique des sessions** pour les étapes ci-dessous.
 
 <a id="end-a-session"></a>
 
@@ -33,9 +34,9 @@ Si tu as utilisé **Remettre dans les réglages du chat** (remettre dans Réglag
 
 Termine une session quand tu veux clore un chapitre et laisser le GM le résumer.
 
-1. Ouvre **Session** et reste sur **Session History**.
+1. Ouvre l'onglet **Sessions** du volet de jeu (dans la disposition classique, **Historique des sessions**).
 2. Trouve en haut la session en cours, avec la mention **Session N (Current)**.
-3. Sur cette ligne, clique sur le bouton **End Session** (terminer la session), la petite icône carrée. La ligne compte plusieurs petits boutons à icône : passe le pointeur dessus pour lire leurs infobulles. Une boîte de dialogue intitulée **End Session** te demande de confirmer.
+3. Sur cette ligne, clique sur le bouton **Terminer la session** (la petite icône carrée). La ligne compte plusieurs petits boutons à icône : passe le pointeur dessus pour lire leurs infobulles. **Terminer la session** dans la section **Session** de **Réglages du chat** fait la même chose. Une boîte de dialogue intitulée **Terminer la session** te demande de confirmer.
 4. Facultatif : écris une note dans le champ **What do you want to happen in the next session (optional)?** (jusqu'à 5 000 caractères). Laisse-le vide pour laisser le GM mener l'histoire.
 5. Clique sur **End Session** dans la boîte de dialogue. Clique sur **Cancel** (annuler) pour renoncer.
 
@@ -47,7 +48,7 @@ Si ça n'a pas marché, vérifie que ton modèle de GM est joignable. Le résum�
 
 Une fois une session conclue, le même bouton de sa ligne devient **New Session** (nouvelle session).
 
-1. Ouvre **Session** et va sur **Session History**.
+1. Ouvre l'onglet **Sessions** du volet de jeu (dans la disposition classique, **Historique des sessions**).
 2. Sur la ligne de la session en cours, clique sur **New Session** (l'icône de lecture).
 
 Le GM reprend l'histoire à partir du dernier résumé et de la note que tu as éventuellement écrite en terminant la session.
@@ -99,8 +100,8 @@ Deux autres boutons apparaissent sur une session dépliée :
 
 Game Mode conserve un instantané de la configuration utilisée pour créer chaque nouvelle campagne. Joue d'abord, puis partage la combinaison si elle fonctionne bien.
 
-1. Ouvre la campagne, puis ouvre **Session**.
-2. Dans **Session History**, déplie **Initial Game Setup** (configuration initiale de la partie).
+1. Ouvre la campagne et l'onglet **Sessions** du volet de jeu (dans la disposition classique, **Historique des sessions**).
+2. Déplie **Configuration initiale du jeu**.
 3. Passe en revue les réglages enregistrés : aventure, distribution des personnages, modèle, prompt (le texte que Marinara envoie à l'IA), paramètres de génération, visuel, storyboard et outils de monde.
 4. Clique sur **Copy setup** (copier la configuration) pour copier le texte, ou sur **Download setup** (télécharger la configuration) pour enregistrer un fichier texte.
 
@@ -112,7 +113,7 @@ Les fiches de personnage, les personas, les lorebooks, les modèles et les conne
 
 **Show Spoilers** (l'icône en forme d'œil sur la ligne de la session en cours) dévoile les notes privées du GM pour la session en cours. Les lire peut gâcher des retournements de situation.
 
-1. Ouvre **Session** et va sur **Session History**.
+1. Ouvre l'onglet **Sessions** du volet de jeu (dans la disposition classique, **Historique des sessions**).
 2. Sur la ligne de la session en cours, clique sur **Show Spoilers** (l'icône en forme d'œil).
 
 La vue peut afficher **World Overview**, **Story Arc**, **Plot Twists**, **Party Arcs**, ainsi que les données enregistrées **Maps**, **NPCs** et **Character Cards**. Clique sur le même bouton, qui affiche désormais **Hide Spoilers** (masquer les spoilers), pour les masquer.
@@ -125,7 +126,7 @@ Pour modifier ces notes, clique sur **Edit Spoilers** (modifier les spoilers), m
 
 Quand le GM se trompe, par exemple sur la réputation d'un PNJ ou sur une quête qui reste ouverte, tu peux corriger toi-même les données enregistrées.
 
-1. Ouvre **Game controls** (contrôles du jeu) et choisis **Edit game data** (modifier les données de jeu). Sur téléphone, **Game controls** se trouve dans le menu à trois points **Chat tools** (outils du chat).
+1. Ouvre **Réglages du chat → Outils de jeu** et choisis **Modifier les données de jeu**. Dans la disposition classique, cette commande se trouve dans **Contrôles du jeu**, lui-même dans le menu à trois points **Outils du chat** sur téléphone.
 2. La fenêtre **Game Data** (données de jeu) s'ouvre. Un avertissement indique : "Hand edits can break a game. Every change is checked before it saves, and names can't change here."
 3. Choisis une section dans la liste (une rangée de pastilles sur téléphone). Le champ de recherche trouve une valeur dans toutes les sections à la fois.
 4. Modifie les valeurs dans **Fields** (champs), ou passe en **JSON** pour les données brutes.
@@ -157,12 +158,12 @@ Marinara enregistre aussi des points de contrôle automatiques au début et à l
 
 Pour revenir en arrière :
 
-1. Ouvre **Game controls → Checkpoints** (contrôles du jeu → points de contrôle). Ils sont listés du plus récent au plus ancien.
+1. Ouvre **Réglages du chat → Session** et clique sur **Points de contrôle** (dans la disposition classique, **Contrôles du jeu → Points de contrôle**). Ils sont classés du plus récent au plus ancien.
 2. Clique sur **Load** (charger) sur le moment voulu.
 
 **Load** ramène la partie à ce moment-là. Le tracker, la carte, les **World Edits**, l'histoire, les fiches et les feuilles de l'équipe, les PNJ, le journal, tes notes, l'inventaire, les résumés de session, les plans du GM pour l'histoire, les widgets du HUD, le temps, la météo et le moral reviennent tous en arrière. Un message système indique où la partie a été ramenée en arrière. Tes réglages restent tels quels. **Delete** (supprimer) supprime définitivement un point de contrôle.
 
-Pour annuler un seul mauvais tour, utilise **Retry turn** (relancer le tour) dans **Game controls**, ou passe à une autre version de la réponse avec un swipe.
+Pour annuler un seul mauvais tour, utilise **Relancer le tour** dans **Réglages du chat → Outils de jeu** (**Contrôles du jeu** dans la disposition classique), ou passe à une autre version de la réponse par un swipe.
 
 Pour conserver ta propre copie de tes données, voir [Sauvegarde et restauration](../data/backup-and-restore.md).
 

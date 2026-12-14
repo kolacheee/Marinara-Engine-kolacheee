@@ -85,7 +85,7 @@ Entonces cada respuesta elige un modelo al azar de tu grupo de Shuffle.
 
 Todos los modelos del grupo tienen la misma probabilidad, salvo que les asignes pesos. Usa pesos cuando quieras que un modelo escriba la mayoría de las respuestas y los demás aporten variedad.
 
-1. Abre **Configuración → Avanzado → Funciones** y activa **Shuffle ponderado**.
+1. Abre **Configuración → Avanzado → Tiempos de espera y reintentos** y activa **Shuffle ponderado**. También puedes buscar `weighted` en Configuración.
 2. En un chat, abre **Modelo para este chat** y elige **Aleatorio**.
 3. Escribe un peso en el cuadro junto a cada modelo del grupo y luego pulsa <kbd>Enter</kbd> o haz clic fuera del cuadro.
 

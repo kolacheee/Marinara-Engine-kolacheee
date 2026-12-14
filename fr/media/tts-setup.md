@@ -7,7 +7,7 @@ Le Text to Speech (TTS), ou synthèse vocale, lit à voix haute les messages du 
 1. Ouvre **Bibliothèque → Connexions** et clique sur **Nouvelle connexion**.
 2. Clique sur l'onglet **Voix**, choisis un service et colle ta clé dans **Clé API**. Clique sur **Connecter**.
 3. Sous **Found in … — use it for:** (trouvé dans … – à utiliser pour :), coche **Voix**, puis clique sur **Terminé**. Choisir un modèle vocal active la synthèse vocale.
-4. Clique sur **Tâches ›** sous **Modèle principal**, clique sur **Voix**, puis sur **Réglages de voix** en bas de la fenêtre et sur **Aperçu** pour écouter un extrait. Dans un chat, clique sur **Lire à voix haute** sous un message.
+4. Clique sur **Tâches ›** sous **Modèle principal**. Clique sur l'icône de curseurs au bout de la ligne **Voix** pour ouvrir **Réglages de voix**, puis sur **Aperçu** pour écouter un extrait. Dans un chat, clique sur **Lire à voix haute** sous un message. Sur téléphone ou tablette, maintiens le message appuyé et touche **Lire à voix haute**.
 
 ## Activer la synthèse vocale
 
@@ -17,6 +17,8 @@ Choisir un modèle pour la tâche **Voix (synthèse vocale)** active la synthès
 2. Choisis un modèle vocal d'une de tes connexions, ou un moteur vocal sur cet appareil comme **PocketTTS local**. La tâche **Voix** affiche ton choix.
 3. Tu n'as pas encore de connexion vocale ? Clique sur **Nouvelle connexion** en bas de la fenêtre, ou sur **Nouvelle connexion** sur la page Connexions, puis ouvre l'onglet **Voix**.
 4. Pour désactiver la synthèse vocale, clique de nouveau sur **Voix (synthèse vocale)** et choisis **Turn voice off** (désactiver la voix). Tant qu'elle est désactivée, rien n'est lu à voix haute.
+
+Pour ouvrir **Réglages de voix**, clique sur l'icône de curseurs au bout de la ligne **Voix** sur la page **Tâches**. Pour un moteur vocal sur cet appareil, comme **Local PocketTTS**, tu peux aussi ouvrir **Bibliothèque → Connexions**, cliquer dessus sous **Sur cet appareil**, puis sur **Ouvrir ses réglages**.
 
 Un service vocal est le service qui produit l'audio. Marinara prend en charge les suivants :
 
@@ -34,7 +36,7 @@ Les requêtes passent par le propre serveur de Marinara. Ta clé API est stocké
 Si tu as déjà ajouté une connexion **Audio** (voir [Fournisseurs d'IA pris en charge](../connections/providers-reference.md#audio)), tu n'as pas besoin de saisir de nouveau ses informations. Ses modèles vocaux apparaissent dans le sélecteur **Voix (synthèse vocale)**.
 
 1. Clique sur **Voix** sur la page **Tâches** et choisis le modèle.
-2. Clique sur **Réglages de voix** en bas de la fenêtre. Choisis tes voix et les autres réglages.
+2. Clique sur l'icône de curseurs au bout de la ligne **Voix** pour ouvrir **Réglages de voix**. Choisis tes voix et les autres réglages.
 
 Marinara utilise alors l'adresse, la clé, le modèle et le **Délai d'attente des requêtes (secondes)** de cette connexion : les réglages vocaux n'affichent donc pas ces champs. La clé reste dans la connexion : elle n'est jamais copiée dans les réglages vocaux ni envoyée à ton navigateur. Les modifications de la connexion, comme une nouvelle clé, s'appliquent tout de suite.
 
@@ -67,7 +69,7 @@ PocketTTS n'est pas intégré à Marinara. Installe [le serveur officiel de Pock
 
 Utilise **Serveur vocal personnel** pour un serveur vocal que tu gères et qui accepte le format de synthèse vocale d'OpenAI, comme Kokoro ou AllTalk. Marinara ne l'installe pas et ne le démarre pas.
 
-1. Clique sur **Connexions** dans la barre du haut, puis sur **Ajouter**.
+1. Ouvre **Bibliothèque → Connexions** et clique sur **Nouvelle connexion**.
 2. Clique sur **Voix** dans les pastilles de type, puis sur **Serveur vocal personnel**. Il porte le tag **Auto-hébergé**.
 3. Saisis l'adresse dans **Adresse du serveur**. Il peut s'agir de l'adresse `/v1` du serveur, comme `http://localhost:8880/v1`, ou de son URL complète de synthèse vocale se terminant par `/audio/speech`.
 4. Si le serveur exige une clé, colle-la dans **Clé API (facultative)**. Clique sur **Connecter**.
@@ -79,7 +81,7 @@ Si ça n'a pas marché : une erreur indiquant "TTS provider unreachable" signifi
 
 ### Délai d'attente des requêtes
 
-Marinara attend jusqu'à 60 secondes pour chaque réplique lue. Un serveur vocal sur ton ordinateur, surtout un portable, peut avoir besoin de plus de temps pour une longue réplique. Augmente **Délai d'attente des requêtes (secondes)** sous **Plus** dans **Réglages de voix** (ouvre **Voix** sur la page **Tâches**, puis **Réglages de voix**). La plage va de 10 à 3 600 secondes.
+Marinara attend jusqu'à 60 secondes pour chaque réplique lue. Un serveur vocal sur ton ordinateur, surtout un portable, peut avoir besoin de plus de temps pour une longue réplique. Augmente **Délai d'attente des requêtes (secondes)** sous **Plus** dans **Réglages de voix** (sur la page **Tâches**, clique sur l'icône de curseurs au bout de la ligne **Voix**). La plage va de 10 à 3 600 secondes.
 
 Une connexion Audio a son propre **Délai d'attente des requêtes (secondes)**, sous **Voix par défaut** dans la fenêtre **Modifier le modèle** de son modèle et dans **Voice settings**. Les chats qui parlent par une connexion Audio, y compris une connexion choisie pour la tâche **Voix (synthèse vocale)**, utilisent cette limite. La limite dans **Voice settings** couvre la parole produite avec ces réglages, y compris **Preview**. Si une réplique prend trop de temps, l'erreur indique combien de secondes Marinara a attendu et quel réglage augmenter.
 
@@ -179,7 +181,7 @@ Active **Roleplay speaker extractor** (identification des locuteurs en Roleplay)
 
 ## Lire un message
 
-Une fois un modèle défini pour la tâche **Voix (synthèse vocale)**, un bouton **Lire à voix haute** (une icône de microphone) apparaît dans la barre d'outils sous chaque message de personnage ou de narrateur.
+Une fois un modèle défini pour la tâche **Voix**, un bouton **Lire à voix haute** (une icône de haut-parleur) apparaît dans la barre d'outils sous chaque message de personnage ou de narrateur. Sur téléphone ou tablette, maintiens le message appuyé et touche **Lire à voix haute** dans les actions qui s'ouvrent.
 
 - Clique sur **Speak** pour le lire. Le bouton affiche un état de chargement pendant la récupération de l'audio.
 - Avec **Extracteur des interlocuteurs du roleplay** activé, **Lire à voix haute** sur une réponse Roleplay demande d'abord à l'extracteur qui dit chaque réplique, sauf si la lecture automatique l'a déjà fait. Cela ajoute une requête, et l'état de chargement couvre l'attente.

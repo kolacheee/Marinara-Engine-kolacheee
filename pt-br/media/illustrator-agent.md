@@ -28,7 +28,7 @@ Antes de começar: instale o **Illustrator** por **Library → Agents** (Bibliot
 1. Abra o chat de Roleplay que você quer ilustrar.
 2. Abra **Configurações do chat** e encontre **Agents**.
 3. Ative **Ativar agentes**.
-4. No grupo **Misc Agents**, encontre o **Illustrator** e adicione-o com o botão de mais.
+4. No grupo **Imagens e som**, encontre o **Illustrator** e adicione-o com o botão de mais.
 
 Aparece um cartão do **Illustrator** com opções próprias. Os agentes consomem tokens extras e podem acrescentar chamadas ao modelo a cada turno. As estimativas de tokens cobrem só as instruções dos agentes.
 
@@ -162,7 +162,7 @@ Os traços fixos vêm do campo **Appearance**. Se ele já contém tags Danbooru,
 
 Com **Anexar a aparência do card** ativado, esse modelo também recebe o texto completo de Appearance de cada card e persona do chat, para que cards longos ou com vários personagens não sejam cortados. Cards com vários personagens descritos no formato `[NAME] tags | [NAME] tags` são listados por personagem. O modelo copia os traços fixos para a descrição correspondente, trata as tags de roupas do card como um padrão que o tracker ou a cena substitui e ignora personagens que não estão na cena. Quando as descrições voltam, Marinara só acrescenta uma linha de aparência ao prompt principal para um personagem visível que o redator deixou sem descrição. Quando o redator não fornece nenhuma descrição, Marinara acrescenta a linha só para os personagens que ele listou como visíveis e deixa de fora quem já tem suas tags no prompt principal.
 
-Não é preciso configurar nada. As descrições só aparecem com a NovelAI no próprio servidor dela, então um proxy ou outro serviço não é afetado. Com **Expose media prompts before sending** (mostrar os prompts de mídia antes de enviar) ativado, a janela de revisão lista as descrições abaixo do prompt principal, somente leitura. Edite o prompt principal como de costume.
+Não é preciso configurar nada. As descrições só aparecem com a NovelAI no próprio servidor dela, então um proxy ou outro serviço não é afetado. Com **Revisar prompts antes de enviar** ativado, a janela de revisão lista as descrições abaixo do prompt principal, somente leitura. Edite o prompt principal como de costume.
 
 ## Salvar nas galerias e inspecionar o prompt
 

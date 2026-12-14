@@ -8,15 +8,17 @@
 
 ## 배경 설정 위치
 
-**Settings → Appearance**(설정 → 모양)를 열고 **Backgrounds**(배경) 섹션을 찾으세요. 이 섹션에는 **Chat Background**(채팅 배경화면) 선택기, **Background blur** 슬라이더, **Conversation background image opacity**와 **Chat list backgrounds**(채팅 목록 배경) 컨트롤이 있습니다.
+Roleplay나 Game 채팅에서 **Chat settings → Background**(채팅 설정 → 배경)를 여세요. 이 선택기로 해당 채팅의 배경을 정하며, 휴대폰에서도 사용할 수 있습니다.
 
-선택기에는 현재 배경의 미리보기가 표시되고, 고른 배경이 없으면 **Default background**(기본 배경)가 표시됩니다. 그 아래에는 **Recent**(최근 항목) 배경이 최대 3개 있어 한 번만 탭하면 바로 고를 수 있습니다. **Browse library**(라이브러리 찾아보기)를 클릭하면 **Background Library**(배경 라이브러리) 창이 열립니다. 채팅에서 **Chat settings → Background**(채팅 설정 → 배경)를 열면 해당 채팅에 쓸 같은 라이브러리가 열립니다.
+**Settings → Appearance**(설정 → 모양)를 열고 **Backgrounds**(배경) 섹션을 찾아도 됩니다. **Open chat's background**(현재 열린 채팅 배경화면)로 시작해 선택기로 끝납니다. 그 사이에는 **Background blur**(배경 흐림), **Theme overlays**(테마 덮개 효과), **Conversation background image opacity**(대화 배경 이미지 불투명도), **Chat background behind side panels**(사이드 패널 뒤에 채팅 배경 표시), **Chat list backgrounds**(채팅 목록 배경)가 있습니다.
+
+선택기에는 열린 채팅의 배경 미리보기가 표시되며, 선택한 배경이 없으면 **Default background**(기본 배경)가 표시됩니다. 그 아래에서 최대 3개의 **Recent**(최근 항목) 배경을 한 번의 탭으로 고를 수 있습니다. **Browse library**(라이브러리 찾아보기)는 **Background Library**(배경 라이브러리) 창을 엽니다. 버튼에는 보유한 배경 개수가 표시됩니다. 휴대폰에는 별도의 버튼이 없습니다. **Browse library**와 개수가 표시된 그림을 탭해 라이브러리를 여세요.
 
 ## 채팅 배경 고르기
 
 시작하기 전에: 배경을 바꿀 채팅을 여세요. 고른 그림은 그 채팅에만 적용됩니다.
 
-1. **Settings → Appearance → Backgrounds**(설정 → 모양 → 배경)를 열고 **Browse library**를 클릭하세요.
+1. **Chat settings → Background**를 열거나 **Settings → Appearance → Backgrounds**(설정 → 모양 → 배경)에서 **Browse library**를 클릭하세요.
 2. 그림을 클릭하세요. 체크 표시가 나타나고, 그 그림이 이 채팅의 배경이 되며, 창이 닫힙니다.
 3. 기본값으로 되돌리려면 선택된 그림을 다시 클릭하거나, 미리보기의 X(**Clear selection**(선택 해제))를 클릭하세요.
 
@@ -70,7 +72,7 @@ Marinara는 페이지를 열 때부터 백그라운드에서 각 그림을 한 �
 
 - **Read new pictures automatically**(기본값)는 그림이 필요한 기능을 쓰면 아직 읽지 않은 그림을 모두 읽습니다. **Read pictures only when I ask**는 자동으로 읽지 않습니다.
 - **Read all now**는 아직 읽지 않은 그림을 모두 읽습니다. 일부만 읽으려면 폴더의 **⋯** 메뉴에서 **Read pictures in this folder**를 고르거나 그림의 **⋯** 메뉴에서 **Read this picture now**를 고르세요.
-- **Pause**(일시 정지)는 현재 읽는 그림을 마친 뒤 멈춥니다. **Read all now**를 고르거나 폴더 또는 그림을 읽도록 지정하기 전까지 더 읽지 않습니다.
+- **Pause**(일시 정지)는 현재 읽는 그림을 마친 뒤 멈춥니다. 읽기가 끝날 때까지 이 줄에 "이 그림 분석 후 일시 정지"가 표시되고, 끝나면 "일시 정지됨"으로 바뀝니다. **Resume**(재개)을 고르면 나머지를 계속 읽습니다. 폴더나 그림의 **⋯** 메뉴에서 읽기를 선택해도 계속 읽습니다.
 
 그림을 읽는 동안 상단 바에 **Working**이 표시됩니다. 클릭하면 실행 중인 작업과 사용하는 모델을 볼 수 있습니다. 같은 목록에 Engine이 자동으로 하는 다른 작업도 표시됩니다. [화면 구성과 탐색](../home/welcome.md#finding-your-way-around)을 참고하세요. 실행 중인 작업이 없으면 사라집니다.
 
@@ -144,7 +146,7 @@ Roleplay 기본 배경은 모든 새 Roleplay 채팅이 처음 쓰는 이미지�
 
 | 설정 | 저장 위치 |
 | --- | --- |
-| 채팅의 **Chat Background** | 해당 채팅과 함께 서버에 저장됩니다. 어느 기기에서든 그 채팅을 따라갑니다. |
+| 채팅의 배경 | 해당 채팅과 함께 서버에 저장됩니다. 어느 기기에서든 그 채팅을 따라갑니다. |
 | 폴더와 폴더 배정 정보 | 서버에 라이브러리와 함께 저장됩니다. |
 | Roleplay 기본 배경과 **Background blur** | 기기별로 저장됩니다. 브라우저나 기기 사이에서 동기화되지 않습니다. |
 

@@ -29,7 +29,7 @@ Wenn es nicht funktioniert hat: „Choose an image generation connection for the
 
 Ist diese Option eingeschaltet, malt Illustrator einen Hintergrund, wenn die Geschichte einen Ort ohne Hintergrund erreicht, speichert ihn in deiner Bibliothek und zeigt ihn an.
 
-1. Füge **Illustrator** zum Chat hinzu: Öffne **Chat-Einstellungen → Agenten**, schalte **Agenten aktivieren** ein und füge **Illustrator** aus **Sonstige Agenten** hinzu.
+1. Füge **Illustrator** zum Chat hinzu: Öffne **Chat-Einstellungen → Agenten**, schalte **Agenten aktivieren** ein und füge **Illustrator** aus **Bild & Ton** hinzu.
 2. Schalte auf der Karte **Illustrator** die Option **Szenenhintergründe generieren** ein.
 
 Illustrator prüft die Szene im **Bild-Ausführungsintervall** (alle 5 Nachrichten, sofern du es nicht änderst). Soll er stattdessen jede Antwort prüfen, nutze [Prüfungen mit einem Decision-Modell](#check-every-reply-with-a-decision-model). Im Game Mode umfasst der Schalter **Game Illustrator** auch Hintergründe.
@@ -128,7 +128,7 @@ Wenn es nicht funktioniert hat: Ist kein Decision-Modell gewählt, ist die Liste
 ## Den Prompt vor dem Senden prüfen
 
 1. Öffne **Einstellungen → Medien → Generierungsstandards**.
-2. Schalte **Expose media prompts before sending** (Medien-Prompts vor dem Senden anzeigen) ein.
+2. Schalte **Prompts vor dem Senden prüfen** ein.
 
 Dann öffnet sich vor jeder Bildanfrage das Fenster **Bild-Prompt prüfen**, auch bei gemalten Hintergründen. Bearbeite den Prompt und den negativen Prompt und klick auf **Generieren**, um die Anfrage zu senden, oder auf **Abbrechen**, um abzubrechen. Der eingetippte Text wird genau so gesendet, wie du ihn schreibst.
 

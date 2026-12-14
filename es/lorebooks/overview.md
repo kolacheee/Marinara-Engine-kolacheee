@@ -36,11 +36,11 @@ Un lorebook solo alimenta a la IA cuando está activo en el chat abierto. Hay tr
 
 | Manera | Dónde se configura | Activo en |
 | --- | --- | --- |
-| Global | El interruptor **Vinculado a:** de **Ajustes del libro**, en **Global, todos los chats** | Todos los chats |
+| Global | El interruptor **Activo en todos los chats (global)** de **Ajustes del libro**, activado | Todos los chats |
 | Vinculado | **Personajes vinculados** y **Personas vinculadas** en **Ajustes del libro**, o el editor de personajes o personas | Chats con ese personaje o persona |
 | Agregado a un chat | **Chat settings → Lorebooks** (Ajustes del chat → Lorebooks) | Solo ese chat |
 
-Un lorebook no puede ser global y estar vinculado a la vez. Con el interruptor en **Solo vinculados**, **Alcance** indica dónde está activo. Al cambiarlo a **Global, todos los chats**, se borran sus vínculos con personajes y personas cuando guardas.
+Un lorebook no puede ser global y estar vinculado a la vez. Con el interruptor desactivado (**Desactivado: solo donde esté vinculado abajo**), el texto junto al interruptor indica dónde está activo, por ejemplo, **Not active anywhere yet** (Todavía no está activo en ningún lugar). Al activarlo, se borran sus vínculos con personajes y personas cuando guardas.
 
 Un lorebook activo también necesita tener activado su interruptor **Enabled**. Para los vínculos, consulta [Vincular lorebooks a personajes y personas](linking-to-characters.md).
 
@@ -53,14 +53,14 @@ Abre un lorebook y haz clic en **Ajustes del libro** en la parte superior para c
 | **Scan depth** | Cuántos mensajes recientes revisa Marinara en busca de palabras clave. 0 revisa el chat completo. | 2 |
 | **Token budget** (Presupuesto de tokens) | La mayor cantidad de tokens que este lorebook puede agregar a una respuesta. 0 significa sin límite. | 2048 |
 | **Entry limit** (Límite de entradas) | La mayor cantidad de entradas que este lorebook puede agregar a una respuesta. Rango de 1 a 1000. | 100 |
-| **Max Depth** (Profundidad máxima) | Pasadas extra para la recursión. Solo se muestra cuando **Recursive** (Recursivo) está activado. Rango de 1 a 10. | 3 |
+| **Profundidad máxima** | Pasadas extra para la recursión. Solo se muestra cuando **Recursive** (Recursivo) está activado. Rango de 1 a 10. | 3 |
 
 Los tokens son pequeños fragmentos de texto que cuentan los modelos; en inglés, más o menos tres cuartos de una palabra. Para saber qué hace cada límite y qué significa la recursión, consulta [Presupuestos de tokens y recursión en lorebooks](token-budgets.md).
 
-**Ajustes del libro** también tiene estos interruptores.
+**Ajustes del libro** también tiene estos interruptores. **Activado** y **Activo en todos los chats (global)** son filas de ancho completo debajo de **Etiquetas**, con el interruptor a la derecha, como en Settings.
 
-- **Enabled** activa o desactiva el lorebook completo. Está activado de forma predeterminada.
-- **Vinculado a:** en **Global, todos los chats** activa el lorebook en todos los chats.
+- **Activado** (**Entries can activate** (Las entradas pueden activarse)) activa o desactiva el lorebook completo. Está activado de forma predeterminada.
+- **Activo en todos los chats (global)** activa el lorebook en todos los chats.
 - **Recursive** permite que el texto de una entrada activada dispare más entradas. Está desactivado de forma predeterminada.
 - **Vectors** (Vectores) permite que las entradas también coincidan por significado. Está desactivado de forma predeterminada, y las palabras clave funcionan de todos modos.
 
@@ -70,7 +70,7 @@ El panel **Semantic search (embeddings)** (Búsqueda semántica: embeddings), de
 
 La imagen aparece en la página **Lorebooks** (en la tabla y en las fichas de la galería) y en los selectores de lorebooks.
 
-1. Abre el lorebook y haz clic en **Book settings** (Ajustes del libro). **Picture** (Imagen) está junto a **Enabled**.
+1. Abre el lorebook y haz clic en **Book settings** (Ajustes del libro). **Imagen** está junto a **Nombre** y **Categoría** (debajo en una ventana estrecha).
 2. Haz clic en **Upload** (Subir) o **Replace** (Reemplazar) y elige un archivo, o haz clic en **Generate with AI** (Generar con IA) para crear una portada con tu conexión de generación de imágenes. **Generate with AI** aparece cuando configuras una.
 3. Haz clic en **Adjust crop** (Ajustar recorte) o en la imagen pequeña. Arrastra el cuadrado sobre la imagen para elegir la parte que se muestra y arrastra sus esquinas para cambiar su tamaño.
 4. Haz clic en **Save** (Guardar).
@@ -93,7 +93,7 @@ En una ventana muy ancha (unos 2560 píxeles o más), un panel lateral junto a l
 
 ### Organizar tus lorebooks
 
-- **⋯** al final de una fila (o haz clic derecho en la fila) tiene **Duplicate** (Duplicar), **Move to folder** (Mover a carpeta), **Export** (Exportar), **Select** (Seleccionar) y **Delete** (Eliminar). En una pantalla táctil, mantén pulsada la fila. **Duplicate** copia el lorebook con todas sus entradas y abre la copia.
+- **⋯** al final de una fila (o haz clic derecho en la fila) tiene **Etiquetas**, **Duplicate** (Duplicar), **Move to folder** (Mover a carpeta), **Export** (Exportar), **Select** (Seleccionar) y **Delete** (Eliminar). En una pantalla táctil, mantén pulsada la fila. **Duplicate** copia el lorebook con todas sus entradas y abre la copia. **Etiquetas** pone o quita una de las etiquetas de la página en el lorebook, y **Nueva etiqueta…** crea una nueva.
 - Arrastra una fila por encima o por debajo de otra para establecer tu propio orden. El menú de orden cambia a **My order**.
 - **New folder** (Nueva carpeta; el icono de carpeta junto al título) añade una carpeta de biblioteca. Arrastra un lorebook sobre ella o usa **Move to folder**. Estas carpetas son distintas de las carpetas de entradas que hay dentro de un lorebook. Haz clic en una carpeta para plegarla y usa su **⋯** para cambiarle el nombre o eliminarla. Al eliminar una carpeta, se conservan sus lorebooks.
 - **Eliminar** mueve el lorebook a **Eliminados recientemente**, con **Deshacer** en el mensaje de confirmación. Restáuralo allí en un plazo de 30 días y volverá con sus entradas y sus vínculos con personajes y chats. Consulta [Eliminados recientemente](../chats/managing-chats.md#recently-deleted).
@@ -101,11 +101,11 @@ En una ventana muy ancha (unos 2560 píxeles o más), un panel lateral junto a l
 
 ## En el diseño clásico: el panel Lorebooks
 
-El panel clásico muestra las mismas carpetas y el mismo orden en forma de lista. En la parte superior del panel, **Download** (Descargar) abre el Card Browser con los lorebooks descargables, y **Open Library** (Abrir biblioteca) abre la Lorebook Library, una vista de página completa de tus lorebooks con sus imágenes, descripciones y recuentos de entradas. Haz clic en un lorebook allí para verlo más grande; **Edit Lorebook** (Editar lorebook) abre el editor, y **Active** (Activo) activa o desactiva el lorebook para todos los chats.
+El panel clásico muestra las mismas carpetas y el mismo orden en forma de lista. En la parte superior del panel, **Download** (Descargar) abre el Card Browser con los lorebooks descargables, y **Open Library** (Abrir biblioteca) abre la Lorebook Library, una vista de página completa de tus lorebooks con sus imágenes, descripciones y recuentos de entradas. Haz clic en un lorebook allí para verlo más grande; **Editar lorebook** abre el editor, y **Active** (Activo) activa o desactiva el lorebook para todos los chats.
 
 Debajo, tres botones de icono muestran su nombre cuando pasas el cursor sobre ellos.
 
-- **New** abre la ventana **Create Lorebook**.
+- **New** abre la ventana **Crear lorebook**.
 - **Importar** abre la franja **Importar lorebook** en la parte superior de la página, con las opciones de importación y un botón **Examinar…**. Consulta [Importar y exportar lorebooks](import-export.md).
 - **Select** (Seleccionar) activa la selección múltiple, para que puedas exportar o eliminar varios lorebooks a la vez.
 

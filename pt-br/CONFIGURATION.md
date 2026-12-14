@@ -136,6 +136,7 @@ Os valores são em milissegundos, salvo quando o nome diz outra coisa. Valores i
 | Variável | Padrão | O que faz |
 | --- | --- | --- |
 | `CHAT_GENERATION_TIMEOUT_MS` | `300000` (5 min) | Tempo até o primeiro token e intervalo entre pedaços da resposta nas respostas de Conversation, Roleplay e Game. Também é o prazo das tarefas em segundo plano sem tempo limite próprio (Professor Mari, atualização do Noodle, respostas do Slurp). Faixa `10000`-`3600000`. Não altera os tempos limite de agentes, mídia, embeddings ou ferramentas. |
+| `FALLBACK_FIRST_OUTPUT_TIMEOUT_MS` | `90000` (90 s) | Só para modelos com um modelo **Se falhar**: por quanto tempo podem ficar em silêncio antes das primeiras palavras. Depois disso, o modelo **Se falhar** responde no lugar deles. O raciocínio que um modelo transmite conta como palavras. Intervalo `10000`-`3600000`. Modelos sem um modelo **Se falhar** continuam usando `CHAT_GENERATION_TIMEOUT_MS`. |
 | `AGENT_CALL_TIMEOUT_MS` | `300000` (5 min) | Tempo máximo sem dados antes ou durante uma chamada de modelo feita por um agente, inclusive agentes para download. Os dados recebidos renovam esse prazo. Faixa `10000`-`3600000`. O Illustrator mantém pelo menos o seu prazo interno de 30 minutos de inatividade. |
 | `GAME_DYNAMIC_IMAGE_PROMPT_TIMEOUT_MS` | `45000` (45 s) | Limite de tempo total da chamada ao modelo que transforma uma cena do Game em um prompt de imagem. Faixa `10000`-`3600000`. |
 | `EMBEDDING_TIMEOUT_MS` | `300000` (5 min) | Tempo para uma requisição de embedding. |
@@ -192,7 +193,7 @@ Para conectar um modelo local ou auto-hospedado, veja [Conectar um modelo local 
 
 ## Chaves de recursos
 
-Comportamentos opcionais do servidor, como repetir chamadas de provedor que falharam (**Configurações → Avançado → Tempos limite e novas tentativas**) ou manter estáveis as seleções de grupos do lorebook (**Configurações → Avançado → Lorebooks**), são opções nas Configurações. Todos vêm desligados por padrão. Alguns têm uma variável que, quando definida, prevalece sobre a chave. Veja [Chaves de recursos](configuration/features.md).
+Comportamentos opcionais do servidor, como repetir chamadas de provedor que falharam (**Configurações → Avançado → Tempos limite e novas tentativas**) ou manter estáveis as seleções de grupos do lorebook (**Configurações → Avançado → Lorebooks**), são opções nas Configurações. Todos começam desligados, exceto **Recuperar mensagens de chat excluídas**, que começa ligada. Alguns têm uma variável que, quando definida, prevalece sobre a chave. [Chaves de recursos](configuration/features.md#overview) reúne em uma única tabela todas as opções: o padrão, onde ficam nas Configurações, a variável e se uma mudança exige reiniciar. Também lista as opções exclusivas do `.env` para scripts, extensões de terceiros, repositórios de agentes e multijogador.
 
 ## Avisos do Marinara
 

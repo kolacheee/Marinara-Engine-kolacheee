@@ -20,9 +20,9 @@ Marinara wendet jedes Mal, wenn es einen Prompt baut, zwei Budgets an. Würde ei
 | Einstellung | Standard | Wirkung |
 | --- | --- | --- |
 | **Token Budget** | 2048 | Die Höchstzahl an Tokens, die dieses Lorebook zu einer Antwort beisteuert. 0 bedeutet unbegrenzt. |
-| **Entry Limit** | 100 | Die Höchstzahl an Einträgen, die dieses Lorebook zu einer Antwort beisteuert. Möglich sind Werte von 1 bis 1000. |
+| **Eintragslimit** | 100 | Die Höchstzahl an Einträgen, die dieses Lorebook zu einer Antwort beisteuert. Möglich sind Werte von 1 bis 1000. |
 
-Das **Entry Limit** zählt Einträge, nicht Tokens. Ein Lorebook fügt keine weiteren Einträge mehr hinzu, sobald es eine der beiden Grenzen erreicht.
+Das **Eintragslimit** zählt Einträge, nicht Tokens. Ein Lorebook fügt keine weiteren Einträge mehr hinzu, sobald es eine der beiden Grenzen erreicht.
 
 Ein Beispiel: Bei einem **Token Budget** von 2048 kann ein einzelner Eintrag mit 3000 Tokens nie hinzukommen. Senke ein Budget, wenn ein Lorebook zu viel Platz belegt. Erhöhe es, wenn wichtige Einträge immer wieder übersprungen werden.
 

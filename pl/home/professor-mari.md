@@ -7,7 +7,7 @@ Professor Mari to wbudowana asystentka na ekranie głównym. Wyjaśnia działani
 1. Przejdź na ekran główny. Pojawia się on wtedy, gdy żaden czat nie jest otwarty.
 2. Kliknij **Zapytaj Professor Mari** w widgecie **Professor Mari** albo kliknij **Profesor** u góry ekranu głównego.
 
-Otworzy się w osobnej zakładce. Możesz do niej dotrzeć też z każdego ekranu: naciśnij <kbd>Ctrl</kbd>+<kbd>K</kbd>, wpisz pytanie i wybierz **Zapytaj Professor Mari: "…"** (wiersz powtarza wpisany tekst), naciśnij <kbd>Ctrl</kbd>+<kbd>J</kbd> (<kbd>⌘</kbd>+<kbd>J</kbd> na Macu), żeby otworzyć jej zakładkę (w systemach Windows i Linux skrót nie działa podczas pisania w polu tekstowym), albo na telefonie dotknij tytułu na górnym pasku. Jej nagłówek pokazuje **Gotowa do pomocy**, kiedy czeka, i **Pracuję nad tym...**, kiedy pracuje.
+Otworzy się w osobnej zakładce. Możesz do niej dotrzeć też z każdego ekranu: naciśnij <kbd>Ctrl</kbd>+<kbd>K</kbd>, wpisz pytanie i wybierz **Zapytaj Professor Mari: "…"** (wiersz powtarza wpisany tekst), naciśnij <kbd>Ctrl</kbd>+<kbd>J</kbd> (<kbd>⌘</kbd>+<kbd>J</kbd> na Macu), żeby otworzyć jej zakładkę (w systemach Windows i Linux skrót nie działa podczas pisania w polu tekstowym), albo na telefonie dotknij tytułu na górnym pasku. Jej nagłówek pokazuje **Gotowa do pomocy**, kiedy czeka, i **Pracuję nad tym...**, kiedy pracuje. Na jej stronie odpowiedzi i pole wiadomości zachowują na każdym ekranie wyśrodkowaną szerokość około 800 pikseli, wygodną do czytania.
 
 Wpisz wiadomość zwykłym językiem i naciśnij <kbd>Enter</kbd>. <kbd>Shift</kbd>+<kbd>Enter</kbd> dodaje nową linię. Jeśli w jej ustawieniach wyłączysz **Enter sends to Professor Mari** (wysyłanie do Professor Mari klawiszem Enter), <kbd>Enter</kbd> doda nową linię, a wiadomość wyśle <kbd>Ctrl</kbd>+<kbd>Enter</kbd> albo przycisk Wyślij. Przełącznik jest zapisywany osobno na każdym urządzeniu, więc możesz go wyłączyć na telefonie i zostawić włączony na komputerze. Pierwsza wiadomość odblokowuje osiągnięcie **Hello World**.
 
@@ -42,7 +42,7 @@ Zanim coś edytuje, najpierw to czyta, a gdy prośba jest niejasna, dopytuje.
 
 ### Zacznij od kafelka
 
-W pustym czacie z Professor Mari kafelki startowe pomagają zacząć: **Create a character**, **Create a lorebook** (utworzenie lorebooka) i **Create a persona** (utworzenie persony). Kliknij kafelek, żeby wypełnić pole wiadomości, a potem popraw tekst przed wysłaniem. W trakcie prowadzonego zadania kafelki zmieniają się zgodnie z kolejnym krokiem. Kafelki pojawiają się tylko w czatach z Professor Mari.
+W pustym czacie z Professor Mari kafelki startowe pomagają zacząć: **Create a character**, **Create a lorebook** (utworzenie lorebooka), **Create a persona** (utworzenie persony), **What can you do?** (co potrafisz?) i **Surprise me** (zaskocz mnie). Kliknij kafelek, żeby wypełnić pole wiadomości, a potem popraw tekst przed wysłaniem. W trakcie prowadzonego zadania kafelki zmieniają się zgodnie z kolejnym krokiem. Kafelki pojawiają się tylko w czatach z Professor Mari.
 
 Kiedy prośba zostawia otwarte prawdziwe decyzje, asystentka może zapytać na karcie pytań pod swoją odpowiedzią: maksymalnie cztery pytania, jedno po drugim, z opcjami i oznaczoną opcją, którą poleca. Wybierz opcję albo wpisz własną, a potem kliknij **Submit**. Twoje odpowiedzi trafiają do niej jako twoja następna wiadomość. Możesz też zignorować kartę i zamiast tego napisać wiadomość. Nic z tego, co zaproponowała razem z pytaniem, nie zostanie wykonane, dopóki nie odpowiesz.
 
@@ -71,7 +71,7 @@ Na telefonie dotknij połączenia, żeby go użyć, albo dotknij strzałki na ko
 
 Kiedy asystentka coś zmienia, od razu to zapisuje i pokazuje pod swoją odpowiedzią kartę zmiany. Karta wymienia każde zmienione pole. Edycja tekstu pokazuje stare i nowe słowa. **Show all** (pokaż wszystko) pokazuje każde pole, a **Technical details** (szczegóły techniczne) – surowe polecenie.
 
-Karta ma jedną akcję: **Undo**. Przywraca ona poprzednią zapisaną wersję. Dopóki kopia do cofnięcia jest przechowywana, każdą zmianę da się cofnąć w każdym trybie uprawnień. Tryb uprawnień decyduje tylko o tym, czy asystentka najpierw pyta.
+Karta ma jedną akcję: **Undo**. Przywraca ona poprzednią zapisaną wersję. Dopóki kopia do cofnięcia jest przechowywana, każdą zmianę da się cofnąć w każdym trybie uprawnień. Tryb uprawnień decyduje tylko o tym, czy asystentka najpierw pyta. Widać go na przycisku pod jej polem wiadomości z napisem **Zmiany: …** (na przykład **Zmiany: Zawsze najpierw pytaj**); kliknij go, żeby wybrać inny tryb dla tego czatu.
 
 - **Not saved** (nie zapisano) z podaną przyczyną oznacza, że zmiana się nie udała. **Try again** prosi asystentkę o ponowną próbę.
 - **Undo until** (cofnięcie możliwe do) pojawia się tylko w ostatnich 24 godzinach. Kopia do cofnięcia zostaje maksymalnie przez 14 dni i przechowywanych jest tylko 50 najnowszych. Potem karta pokazuje **Undo closed** (cofnięcie niedostępne), a zmiana zostaje.

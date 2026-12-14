@@ -125,7 +125,7 @@ Qualquer imagem da galeria de um personagem pode aparecer dentro do texto do cha
 
 Funciona em:
 
-- **First Message**, **Alternate Greetings** e **Example Dialogue** no card de personagem. A pré-visualização de Markdown do campo mostra a imagem enquanto você edita.
+- **First Message**, **Saudações alternativas** e **Example Dialogue** no card de personagem. A pré-visualização de Markdown do campo mostra a imagem enquanto você edita.
 - Qualquer mensagem que um personagem envia, no Roleplay e no modo Conversation.
 - Chats em grupo. Em uma resposta com vários falantes, `self` é resolvido para cada falante. Se a galeria do falante não tiver o arquivo, Marinara procura nos outros personagens do chat, na ordem do chat. Se dois personagens tiverem o mesmo nome de arquivo, a imagem do próprio falante prevalece.
 
@@ -141,9 +141,9 @@ Um link completo contém o id interno do personagem, e os ids são gerados de no
 
 ### Salvar imagens da web das saudações
 
-Muitos cards mostram imagens de outros sites nas saudações, e esses links podem quebrar. Quando **First Message** ou **Alternate Greetings** mostram imagens da web, **Dialogue & Greetings** tem um botão **Save images locally** (salvar imagens localmente).
+Muitos cards mostram imagens de outros sites nas saudações, e esses links podem quebrar. Quando **First Message** ou **Saudações alternativas** mostram imagens da web, **Diálogo e saudações** tem um botão **Save images locally** (salvar imagens localmente).
 
-1. Abra a aba **Card** e encontre **Dialogue & Greetings**.
+1. Abra a aba **Card** e encontre **Diálogo e saudações**.
 2. Clique em **Save images locally**. Marinara baixa as imagens para a galeria e troca cada link por uma referência `card://self/gallery/...`.
 3. Clique em **Save** (salvar) para manter os novos links.
 

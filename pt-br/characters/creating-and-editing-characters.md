@@ -50,7 +50,7 @@ Abaixo deles, **Neste card** lista as partes que o card usa: sempre **Card** (co
 
 Enquanto você digita uma tag em **+ tag**, as tags correspondentes que sua biblioteca já usa aparecem abaixo: clique em uma (ou pressione <kbd>↓</kbd> e <kbd>Enter</kbd>) para adicioná-la com a mesma grafia. Uma tag digitada com maiúsculas e minúsculas diferentes de uma existente assume a grafia existente.
 
-No tablet ou em uma janela estreita, a imagem fica pequena, ao lado do comentário, da linha do criador e das tags, com **Recortar**, **Gerar** e **Substituir** abaixo dela. No celular, toque na imagem para mostrar **Recortar**, **Gerar** e **Substituir**; eles também ficam no menu **⋯** como **Recortar imagem**, **Gerar imagem** e **Substituir imagem**. As partes do card ficam em uma fileira de botões que você pode rolar para os lados, e as partes com **+** em outra, para que o primeiro campo fique perto do topo da tela.
+No tablet ou em uma janela estreita, a imagem fica pequena, ao lado do comentário, da linha do criador e das tags, com **Recortar**, **Gerar** e **Substituir** abaixo dela. No celular, **Recortar**, **Gerar** e **Substituir** são pequenos botões de ícone abaixo da imagem (aponte para um deles ou mantenha-o pressionado para ver o nome); eles também ficam no menu **⋯** no canto superior direito como **Recortar imagem**, **Gerar imagem** e **Substituir imagem**. As partes do card ficam em uma fileira de botões que você pode rolar para os lados, e as partes com **+** em outra, para que o primeiro campo fique perto do topo da tela.
 
 ### O Inspetor em uma janela muito larga
 
@@ -90,7 +90,7 @@ As seções abaixo explicam **Detalhes**, **Card**, **Imagens**, **Voz** e **Ava
 
 ## Detalhes
 
-**Detalhes** (a seção se chama **Metadados**) guarda os dados de identidade e organização. Eles ajudam a ordenar, compartilhar e acompanhar um card. A maioria deles não é enviada para a IA.
+**Detalhes** guarda os dados de identidade e organização. Eles ajudam a ordenar, compartilhar e acompanhar um card. A maioria deles não é enviada para a IA.
 
 - **Character ID**. Somente leitura. Aparece depois que o card é salvo. Clique em **Copy** para copiá-lo.
 - **Name**. O nome exibido. Nos prompts, ele é `{{char}}`, um marcador que Marinara substitui pelo nome do personagem.
@@ -98,8 +98,8 @@ As seções abaixo explicam **Detalhes**, **Card**, **Imagens**, **Voz** e **Ava
 - **Creator**. Quem fez o card, para dar os créditos quando você compartilhar.
 - **Versão**. O número de versão do card, como `1.0`, que acompanha os cards exportados (o Chub o mostra). Um card novo começa em `1.0`. Você pode digitar um número quando quiser. Com o botão liga/desliga **Histórico de versões** ativado, o número aumenta um passo (1.0 → 1.1) somente quando você usa **Salvar versão** no topo do editor. **Salvar** mantém o número. Nada mais o altera: nem criar o card ou definir sua primeira imagem, nem edições salvas pelo editor de card de um chat, nem agentes, Professor Mari, importações ou exportações. O histórico de versões guarda versões anteriores somente enquanto esse botão estiver ativado. Com o botão desligado, o número fica como está e **Salvar versão** fica oculto.
 - **Talkativeness**. Um controle deslizante de 0 a 100 por cento. Ele define com que frequência este personagem fala nos chats em grupo. O padrão é 50 por cento.
-- **Tags**. Digite as tags no campo de adicionar tag e pressione <kbd>Enter</kbd> ou clique em **Add**. Separe várias tags com vírgulas. O campo sugere as tags que a sua biblioteca já usa, das mais usadas para as menos usadas. Remova uma tag pelo X dela, ou todas com **Remove All**.
-- **Creator Notes**. Anotações privadas que nunca são enviadas para a IA.
+- **Tags**. Digite as tags no campo de adicionar tag e pressione <kbd>Enter</kbd> ou clique em **Add**. Separe várias tags com vírgulas. O campo sugere as tags que a sua biblioteca já usa, das mais usadas para as menos usadas. Remova uma tag pelo X dela, ou todas com **Remover tudo**.
+- **Notas do criador**. Anotações privadas que nunca são enviadas para a IA.
 
 **Dividir a descrição em campos** é um botão abaixo de **Versão**. Ele tira de **Descrição** o texto marcado com rótulos (personalidade, aparência, história, cenário, regras, diálogo de exemplo) e o coloca nos campos próprios. Primeiro você vê um resumo curto, e aplicar a divisão salva o card, mantendo o card sem a divisão no histórico de versões. O botão fica desligado enquanto **Descrição** estiver vazio.
 
@@ -107,7 +107,7 @@ O painel **Histórico de versões** também fica aqui. Veja [Histórico de vers�
 
 ## Card
 
-**Card** é o espaço principal de escrita. **Descrição** e **Diálogo e saudações** aparecem sempre. Os outros campos começam como botões **+** abaixo deles (**Resumo**, **Personalidade**, **História do personagem**, **Aparência**, **Cenário**, **Resumo público** e **Diálogo de exemplo**); clique em um para adicionar o campo. Cada campo mostra uma estimativa de tokens.
+**Card** é o espaço principal de escrita. **Descrição** e **Diálogo e saudações** aparecem sempre. Os outros campos começam como botões **+** em uma fileira no fim da seção **Card**, abaixo do último campo: **+ Resumo**, **+ Personalidade**, **+ História do personagem**, **+ Aparência**, **+ Guarda-roupa**, **+ Cenário**, **+ Resumo público** e **+ Diálogo de exemplo**. Um campo que já contém texto aparece como campo. Clique em um para adicionar o campo. Cada campo mostra uma estimativa de tokens.
 
 | Campo | O que escrever | Enviado para a IA |
 | --- | --- | --- |
@@ -194,7 +194,7 @@ Antes de começar: adicione uma conexão de geração de imagens. O botão de av
 5. Clique em **Generate**. Para tentar de novo, clique em **Regenerate**.
 6. Clique em **Use Avatar** quando gostar do resultado.
 
-O tamanho da imagem vem da tela **Retratos** em **Biblioteca → Configurações de chat → Configurações de imagem → Telas**. O padrão é 1024 por 1024. Se **Expose media prompts before sending** estiver ativado, uma etapa de revisão do prompt aparece antes de cada pedido.
+O tamanho da imagem vem da tela **Retratos** em **Biblioteca → Configurações de chat → Configurações de imagem → Telas**. O padrão é 1024 por 1024. Se **Revisar prompts antes de enviar** estiver ativado, uma etapa de revisão do prompt aparece antes de cada pedido.
 
 ## Voz
 
@@ -208,17 +208,17 @@ Se o Text to Speech estiver desligado, ou se todos os personagens compartilharem
 
 ## Avançado
 
-**Avançado** reúne controles de prompt. Deixe-os vazios em um personagem comum. Eles valem nos modos Conversation, Roleplay e Game. Um preset de Conversation ou de Game muda o prompt ao redor, mas não desativa as Instruções pós-histórico nem o Prompt de profundidade do personagem.
+**Avançado** reúne controles de prompt. Deixe-os vazios em um personagem comum. Eles valem nos modos Conversation, Roleplay e Game. No Conversation e no Game, o preset fornece só o prompt do modo (o prompt de Conversation ou de Game). Ele não desativa as Instruções pós-histórico nem o Prompt de profundidade do personagem.
 
 - **Prompt de sistema**. Instruções específicas do personagem, acrescentadas pelo bloco de personagem do preset ativo, pelo contexto de personagem de Conversation ou pelo card de personagem de Game. Isso não substitui o prompt de sistema principal do chat, exceto como no SillyTavern: em um chat de Roleplay com um personagem, um Prompt do sistema que contém `{{original}}` substitui o **Prompt principal** do preset, com `{{original}}` representando o texto do Prompt principal.
 - **Post-History Instructions**. Texto colocado depois do histórico do chat, logo antes de a IA escrever, como "Stay in character".
 - **Prompt de profundidade**. Texto inserido no histórico do chat. **Profundidade** é quantas mensagens para trás: 0 fica logo depois da mensagem mais recente. O padrão é 4. **Papel** é **Sistema**, **Usuário** ou **Assistente**. O padrão é Sistema. Com **Pós-processamento de mensagens** em **Mesclar mensagens do mesmo papel** (o padrão), um prompt de profundidade de Sistema é enviado dentro da mensagem depois da qual ele fica, sua ou da IA; veja [Espiar o prompt](../chats/peek-prompt.md).
 
-A seção **Regex Scripts** guarda scripts de busca e substituição só deste personagem. Veja [Scripts de regex](../extending/regex-scripts.md).
+A seção **Scripts de regex** guarda scripts de busca e substituição só deste personagem. Veja [Scripts de regex](../extending/regex-scripts.md).
 
 ## Use um campo alternativo em chats selecionados
 
-Um campo alternativo dá ao mesmo personagem outra descrição, aparência, história ou outro detalhe nos chats escolhidos, enquanto todos os outros mantêm o original. Cada um dos oito campos do card tem **Adicionar campo alternativo** abaixo dele.
+Um campo alternativo dá ao mesmo personagem outra descrição, aparência, história ou outro detalhe nos chats escolhidos, enquanto todos os outros mantêm o original. Cada um dos oito campos do card tem **Adicionar campo alternativo** abaixo dele. Um campo que você ainda não adicionou não tem esse botão: primeiro clique no botão **+** dele no fim da seção **Card** (por exemplo, **+ História do personagem**).
 
 1. Clique em **Adicionar campo alternativo** abaixo do campo que deseja variar. Marinara copia o texto do campo para uma nova alternativa.
 2. Opcional: clique no título dela, como **Alternativa 1 de História do personagem**, e digite um nome, como `Young`. Os nomes têm até 60 caracteres. Deixe o nome vazio para manter o título numerado.

@@ -2,15 +2,16 @@
 
 Konfiguracja czatu to nazwany zestaw ustawień czatu wielokrotnego użytku: połączenia, presetu promptu, agentów, narzędzi, tłumaczenia, przywoływania pamięci, parametrów zaawansowanych i innych. Zastosuj ją w innym czacie, zamiast ustawiać te opcje od nowa.
 
-Konfiguracje czatu znajdują się na górze panelu **Ustawienia czatu**. Działają w trybach Conversation i Roleplay. Czaty Game nie pokazują kontrolek konfiguracji czatu.
+Konfiguracje czatu znajdują się na górze panelu **Ustawienia czatu**: kliknij **Edytuj** u góry ustawień czatu, żeby pokazać wiersz **Konfiguracja czatu**. Działają w trybach Conversation i Roleplay. Czaty Game nie pokazują kontrolek konfiguracji czatu.
 
 Czym innym jest **preset promptu**. Decyduje on o strukturze promptu systemowego (tekstu, który Marinara wysyła do AI) i o wartościach generowania, a edytuje się go na stronie **Biblioteka → Presety**. Zobacz [Edytor presetów i menedżer promptów](../prompts/presets.md). Konfiguracja czatu to szerszy zestaw, który może zawierać preset promptu jako jeden z elementów.
 
 ## Zastosowanie konfiguracji czatu
 
 1. Otwórz czat, który chcesz zmienić, a potem otwórz **Ustawienia czatu**. Zobacz [Ustawienia czatu](chat-settings.md).
-2. Rozwiń listę **Konfiguracja czatu** z etykietą **Zastosuj konfigurację czatu do tego czatu**.
-3. Wybierz konfigurację czatu po nazwie.
+2. Kliknij **Edytuj** u góry ustawień czatu (na telefonie lub tablecie ikonę ołówka).
+3. Rozwiń listę **Konfiguracja czatu** u góry (z etykietą **Zastosuj konfigurację czatu do tego czatu**) i wybierz konfigurację czatu po nazwie. Wpisanie `chat setup` w polu **Znajdź ustawienie** też cię tam przeniesie.
+4. Kliknij **Gotowe**.
 
 Czat zmienia się od razu. Jeśli konfiguracja czatu włącza albo wyłącza **Hide summarised messages** (ukrywanie podsumowanych wiadomości), podsumowane wiadomości czatu w tej samej chwili zostają ukryte przed modelem albo znów stają się dla niego widoczne.
 
@@ -44,11 +45,11 @@ Na stronie konfiguracji **Nowe odgrywanie roli** przycisk **Użyj konfiguracji c
 
 ## Zakładka Konfiguracje czatu
 
-Żeby zarządzać konfiguracjami czatu poza czatem, otwórz panel **Presety** i wybierz zakładkę **Konfiguracje czatu**. Zawiera wszystkie konfiguracje czatu trybów Conversation i Roleplay, z pozycją **Domyślna konfiguracja czatu** każdego trybu na początku. Przyciski nad listą (**Wszystkie**, **Conversation**, **Roleplay**) filtrują ją według trybu, a **Szukaj konfiguracji czatu** filtruje ją według nazwy. Gwiazdka oznacza konfigurację domyślną dla nowych czatów w danym trybie.
+Żeby zarządzać konfiguracjami czatu poza czatem, otwórz panel **Presety** i wybierz zakładkę **Konfiguracje czatu**. Zawiera wszystkie konfiguracje czatu trybów Conversation i Roleplay, z pozycją **Domyślna konfiguracja czatu** każdego trybu na początku. Przyciski nad listą (**Wszystkie**, **Conversation**, **Roleplay**) filtrują ją według trybu, a **Szukaj konfiguracji czatu** filtruje ją według nazwy. Pinezka oznacza konfigurację domyślną dla nowych czatów w danym trybie.
 
 - Kliknij konfigurację czatu, żeby otworzyć ją w edytorze konfiguracji czatu na środku ekranu. **Wstecz** zapisuje zmiany, a **Anuluj** je odrzuca. Domyślnych konfiguracji czatu nie można edytować, więc się nie otwierają.
 - **Utwórz konfigurację czatu** otwiera pustą konfigurację czatu. Wybierz jej tryb przyciskami **Conversation** i **Roleplay**; zapisana konfiguracja czatu zachowuje swój tryb.
-- Najedź na wiersz, żeby oznaczyć go gwiazdką jako domyślny, zduplikować, wyeksportować lub usunąć. Na telefonie te przyciski są zawsze widoczne przy prawej krawędzi wiersza.
+- Najedź na wiersz, żeby przypiąć go jako domyślny, zduplikować, wyeksportować lub usunąć. Na telefonie te przyciski są zawsze widoczne przy prawej krawędzi wiersza.
 - **Zaznacz konfiguracje czatu** pozwala wyeksportować lub usunąć kilka naraz. **Zaznacz wszystkie konfiguracje czatu** pomija domyślne konfiguracje czatu, których nie można usunąć. Każda konfiguracja czatu eksportuje się do osobnego pliku.
 - **Importuj konfigurację czatu (.json)** wczytuje plik `.marinara-settings-profile.json`.
 
@@ -77,7 +78,7 @@ Gdy z konfiguracji czatu nie korzysta żaden inny czat, **Zapisz** działa bez p
 
 ## Wybór domyślnej konfiguracji czatu
 
-Gwiazdka obok listy rozwijanej oznacza konfigurację czatu używaną automatycznie w nowych czatach w danym trybie. Domyślna może być tylko jedna konfiguracja czatu na tryb. Jej etykiety to **Ustaw tę konfigurację czatu jako domyślną dla nowych czatów w tym trybie**, **Ta konfiguracja czatu jest domyślna dla nowych czatów w tym trybie** i **Wybierz konfigurację czatu, aby ustawić ją jako domyślną**. W kreatorze możesz też zaznaczyć **Ustaw jako domyślny**.
+Pinezka obok listy rozwijanej oznacza konfigurację czatu używaną automatycznie w nowych czatach w danym trybie. Domyślna może być tylko jedna konfiguracja czatu na tryb. Jej etykiety to **Ustaw tę konfigurację czatu jako domyślną dla nowych czatów w tym trybie**, **Ta konfiguracja czatu jest domyślna dla nowych czatów w tym trybie** i **Wybierz konfigurację czatu, aby ustawić ją jako domyślną**. W kreatorze możesz też zaznaczyć **Ustaw jako domyślny**.
 
 ## Import i eksport konfiguracji czatu
 
@@ -91,7 +92,7 @@ Tryby Conversation i Roleplay mają własną wbudowaną konfigurację **Domyśln
 
 ## Ulubione układy okien
 
-Gwiazdka obok **Resetuj widok** na pasku tytułu ustawień czatu zapisuje ulubiony układ okien dla nowych czatów. Gwiazdka obok listy **Konfiguracja czatu** wybiera natomiast domyślną konfigurację czatu. Kolejne kroki opisuje sekcja [Wybieranie układu dla nowych czatów](chat-settings.md#choosing-a-layout-for-new-chats).
+Pinezka obok **Resetuj widok** na pasku tytułu ustawień czatu zapisuje ulubiony układ okien dla nowych czatów. Pinezka obok listy **Konfiguracja czatu** wybiera natomiast domyślną konfigurację czatu. Kolejne kroki opisuje sekcja [Wybieranie układu dla nowych czatów](chat-settings.md#choosing-a-layout-for-new-chats).
 
 Gdy nowy czat korzysta z domyślnej konfiguracji czatu z zapisanym układem, ten układ ma pierwszeństwo przed ulubionym układem. Konfiguracja czatu bez zapisanego układu zachowuje rozmieszczenie czatu, także to pochodzące z ulubionego układu. Konfiguracja czatu nadal stosuje własne ustawienie wskazówek dotyczących układu (starsze konfiguracje czatu bez tego ustawienia pokazują wskazówki) i własny tryb Skrypty regex z zakresem, a jeśli go nie ma, ustawienie domyślne presetu promptu.
 

@@ -16,22 +16,23 @@ Powrót do wcześniejszego momentu opisuje sekcja [Jak gra zapisuje postępy](#h
 
 ## Otwieranie Session
 
-W **Session** (sesja) kończy się sesje, zaczyna nowe i czyta historię.
+W zakładce **Sesje** panelu gry kończy się sesje, zaczyna nowe i czyta historię.
 
 1. Otwórz czat w trybie Game Mode.
-2. Kliknij lub dotknij przycisk **Session** (ikona pióra) blisko prawego górnego rogu czatu. Możesz przeciągnąć go w inne miejsce (zobacz [Okna narzędzi i ich przyciski](../chats/chat-settings.md#control-windows-and-their-buttons)).
-3. **Session** otwiera się w oknie na komputerze albo w panelu na całą szerokość ekranu na telefonie. Pierwszy wiersz pokazuje numer bieżącej sesji i jej status.
-4. Do wyboru są dwie zakładki: **Session History** (historia sesji) i **Journal** (dziennik). Do sterowania sesjami zostań w zakładce **Session History**.
+2. Jeśli panel gry jest ukryty, kliknij lub dotknij przycisk z kontrolerem gry na górnym pasku (**Pokaż panel gry**).
+3. Otwórz zakładkę **Sesje**. Bieżąca sesja jest na górze, oznaczona **Session N (Current)**, wraz z przyciskami. Pod nią są zakończone sesje.
 
-Jeśli okno zostało przeniesione przyciskiem **Przenieś z powrotem do ustawień czatu**, otwórz zamiast niego sekcję **Session** w panelu Ustawienia czatu.
+Sekcja **Sesja** w **Ustawienia czatu** pokazuje numer i status sesji oraz przyciski **Zakończ sesję** (albo **Nowa sesja**) i **Punkty kontrolne**. Dziennik znajduje się w zakładce **Dziennik** panelu gry.
+
+W klasycznym układzie kliknij lub dotknij przycisk **Sesja** (ikona pióra) blisko prawego górnego rogu czatu; na telefonie jest w menu **Narzędzia czatu**. Otwiera okno z dwiema zakładkami, **Historia sesji** i **Dziennik**. W poniższych krokach zostań w zakładce **Historia sesji**.
 
 ## Kończenie sesji
 
 Zakończ sesję, kiedy chcesz zamknąć rozdział i pozwolić GM go podsumować.
 
-1. Otwórz **Session** i zostań w zakładce **Session History**.
+1. Otwórz zakładkę **Sesje** panelu gry (w klasycznym układzie **Historia sesji**).
 2. Znajdź na górze bieżącą sesję, opisaną jako **Session N (Current)**.
-3. W tym wierszu kliknij przycisk **End Session** (zakończenie sesji) – małą kwadratową ikonę. Wiersz ma kilka małych przycisków z ikonami, więc najedź na nie kursorem, żeby przeczytać ich podpowiedzi. Okno o tytule **End Session** prosi o potwierdzenie.
+3. W tym wierszu kliknij przycisk **Zakończ sesję** – małą kwadratową ikonę. Wiersz ma kilka małych przycisków z ikonami, więc najedź na nie kursorem, żeby przeczytać ich podpowiedzi. **Zakończ sesję** w sekcji **Sesja** w **Ustawienia czatu** robi to samo. Okno o tytule **Zakończ sesję** prosi o potwierdzenie.
 4. Opcjonalnie wpisz notatkę w polu **What do you want to happen in the next session (optional)?** (do 5000 znaków). Zostaw je puste, żeby GM poprowadził historię po swojemu.
 5. Kliknij **End Session** w oknie. Kliknij **Cancel**, żeby się wycofać.
 
@@ -43,7 +44,7 @@ Jeśli to nie zadziałało, sprawdź, czy model GM jest osiągalny. Podsumowanie
 
 Gdy sesja jest już zamknięta, ten sam przycisk w jej wierszu zmienia się w **New Session** (nowa sesja).
 
-1. Otwórz **Session** i przejdź do zakładki **Session History**.
+1. Otwórz zakładkę **Sesje** panelu gry (w klasycznym układzie **Historia sesji**).
 2. W wierszu bieżącej sesji kliknij **New Session** (ikona odtwarzania).
 
 GM wznawia opowieść od ostatniego podsumowania i od notatki, jeśli została wpisana przy kończeniu sesji.
@@ -95,8 +96,8 @@ Przycisk **Regenerate Lorebook** pojawia się tylko przy ostatniej zamkniętej s
 
 Game Mode przechowuje migawkę konfiguracji użytej przy tworzeniu każdej nowej kampanii. Najpierw zagraj, a potem udostępnij zestawienie, jeśli dobrze się sprawdza.
 
-1. Otwórz kampanię i otwórz **Session**.
-2. W zakładce **Session History** rozwiń sekcję **Initial Game Setup** (początkowa konfiguracja gry).
+1. Otwórz kampanię i zakładkę **Sesje** panelu gry (w klasycznym układzie **Historia sesji**).
+2. Rozwiń sekcję **Początkowa konfiguracja gry**.
 3. Przejrzyj zapisaną przygodę, obsadę, model, prompt (tekst, który Marinara wysyła do AI), parametry generowania oraz ustawienia wizualne, storyboardu i narzędzi świata.
 4. Kliknij **Copy setup** (kopiowanie konfiguracji), żeby skopiować tekst, albo **Download setup** (pobranie konfiguracji), żeby zapisać plik tekstowy.
 
@@ -108,7 +109,7 @@ Karty postaci, persony, lorebooki, modele i połączenia są wymienione z nazwy,
 
 **Show Spoilers** (ikona oka w wierszu bieżącej sesji) odsłania prywatne notatki GM dotyczące bieżącej sesji. Ich lektura może zepsuć niespodzianki fabularne.
 
-1. Otwórz **Session** i przejdź do zakładki **Session History**.
+1. Otwórz zakładkę **Sesje** panelu gry (w klasycznym układzie **Historia sesji**).
 2. W wierszu bieżącej sesji kliknij **Show Spoilers** (ikona oka).
 
 Widok może pokazywać **World Overview**, **Story Arc**, **Plot Twists**, **Party Arcs** oraz zapisane **Maps**, **NPCs** i **Character Cards**. Kliknij ten sam przycisk, teraz opisany jako **Hide Spoilers**, żeby je ukryć.
@@ -119,7 +120,7 @@ Widok może pokazywać **World Overview**, **Story Arc**, **Plot Twists**, **Par
 
 Gdy GM coś pomyli, na przykład reputację postaci NPC albo zadanie, które wciąż pozostaje otwarte, możesz samodzielnie poprawić zapisane dane.
 
-1. Otwórz **Game controls** (Kontrolki gry) i wybierz **Edit game data** (edycja danych gry). Na telefonie **Game controls** jest w menu **Chat tools** (narzędzia czatu) z trzema kropkami.
+1. Otwórz **Ustawienia czatu → Narzędzia gry** i wybierz **Edytuj dane gry**. W klasycznym układzie ta opcja jest w panelu **Kontrolki gry**, który na telefonie znajduje się w menu **Narzędzia czatu** z trzema kropkami.
 2. Otwiera się okno **Game Data** (dane gry). Widnieje w nim ostrzeżenie: "Hand edits can break a game. Every change is checked before it saves, and names can't change here."
 3. Wybierz sekcję z listy (na telefonie z rzędu kafelków). Pole wyszukiwania znajduje wartość we wszystkich sekcjach naraz.
 4. Zmień wartości w widoku **Fields** (pola) albo przełącz się na **JSON**, żeby zobaczyć surowe dane.
@@ -149,12 +150,12 @@ Marinara odnotowuje też automatyczne punkty kontrolne: na początku sesji, na j
 
 Aby wrócić:
 
-1. Otwórz **Game controls → Checkpoints** (Kontrolki gry, punkty kontrolne). Są wymienione od najnowszego.
+1. Otwórz **Ustawienia czatu → Sesja** i kliknij **Punkty kontrolne** (w klasycznym układzie **Kontrolki gry → Punkty kontrolne**). Są wymienione od najnowszego.
 2. Kliknij **Load** (wczytanie) przy wybranym momencie.
 
 **Load** cofa grę do tamtej chwili. Tracker, mapa, **World Edits**, opowieść, karty i arkusze drużyny, postacie NPC, dziennik, twoje notatki, ekwipunek, podsumowania sesji, plany fabularne GM, widgety paska HUD, czas, pogoda i morale – wszystko to wraca do ówczesnego stanu. Komunikat systemowy oznacza miejsce, w którym grę cofnięto. Twoje ustawienia zostają bez zmian. **Delete** (usunięcie) usuwa punkt kontrolny na dobre.
 
-Aby cofnąć tylko jedną nieudaną turę, użyj **Retry turn** (ponowienie tury) w **Game controls** albo swipe'em przejdź do innego wariantu odpowiedzi.
+Aby cofnąć tylko jedną nieudaną turę, użyj **Ponów turę** w **Ustawienia czatu → Narzędzia gry** (**Kontrolki gry** w klasycznym układzie) albo swipe'em przejdź do innego wariantu odpowiedzi.
 
 Aby mieć własną kopię danych, zobacz [Kopia zapasowa i przywracanie danych aplikacji Marinara](../data/backup-and-restore.md).
 

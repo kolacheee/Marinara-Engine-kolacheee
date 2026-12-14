@@ -47,7 +47,7 @@ Um modelo só consegue ver uma imagem se tiver suporte a visão. Para um modelo 
 2. Opcional: em **Quem aparece**, marque os personagens da imagem e **Eu** para a sua persona. A aparência deles é adicionada à descrição.
 3. Opcional: ative **Escrever o prompt para mim**. O Modelo de prompt do chat transforma a descrição e a aparência das pessoas escolhidas no prompt da imagem, em vez de enviar suas palavras como foram escritas. Ele lê apenas esses dados, não o chat. A opção é lembrada para todos os chats. Se o chat não tiver um Modelo de prompt, ou o modelo falhar, o formulário mostra o motivo e nada é desenhado.
 4. Escolha um **Formato**: **Quadrado**, **Largo** ou **Alto**. Eles usam os tamanhos de **Retratos**, **Planos de fundo** e **Ilustrações** das configurações de **Geração de imagem**, mantendo esse formato.
-5. Escolha **Gerar**. Uma imagem pode levar um minuto. Com **Expor prompts de mídia antes de enviar** ativado em Configurações, você primeiro vê o prompt e pode editá-lo.
+5. Escolha **Gerar**. Uma imagem pode levar um minuto. Com **Revisar prompts antes de enviar** ativado em Configurações, você primeiro vê o prompt e pode editá-lo.
 6. Em **Como é enviada**, escolha como o modelo lê a imagem: **Enviada no chat** (o modelo lê que você a enviou) ou **Referência para o narrador** (o modelo a lê como uma imagem de referência sua, fora da história). Sempre que o formulário abre, Conversation começa em **Enviada no chat** e Roleplay em **Referência para o narrador**. A descrição é o que o modelo lê sobre a imagem.
 7. Escolha **Anexar**. A imagem aparece como uma etiqueta acima da caixa de entrada, como um arquivo anexado, e vai com a próxima mensagem.
 
@@ -145,7 +145,7 @@ Se o status de um personagem for ocupado ou ausente, um indicador de espera apar
 
 Alguns modelos devolvem um rastro de raciocínio oculto, chamado de "thinking". Quando uma resposta tem um, aparece na mensagem um ícone de cérebro, **View model thoughts** (ver o raciocínio do modelo). Clique nele para ler o raciocínio.
 
-Para isso funcionar, o modelo precisa devolver o raciocínio. Alguns modelos o envolvem em marcações de texto simples. Para esses, defina **Thinking Tags** (marcações de raciocínio) nas configurações de geração, para que Marinara consiga separar o raciocínio da resposta. Veja [Parâmetros de geração](../prompts/generation-parameters.md).
+Para isso funcionar, o modelo precisa devolver o raciocínio. Alguns modelos o envolvem em marcações de texto simples. Para esses, defina **Tags de raciocínio** (marcações de raciocínio) nas configurações de geração, para que Marinara consiga separar o raciocínio da resposta. Veja [Parâmetros de geração](../prompts/generation-parameters.md).
 
 ## Parar uma resposta
 

@@ -4,7 +4,7 @@
 
 ## Gallery 찾기
 
-캐릭터와 페르소나마다 갤러리가 있습니다. Character Editor(캐릭터 편집기)에서 캐릭터를 열거나 Persona Editor(페르소나 편집기)에서 페르소나를 연 다음 **Images** 탭을 클릭하고 탭 맨 위의 **Gallery**를 클릭하세요. 캐릭터 갤러리의 제목은 **Character Gallery**(캐릭터 갤러리), 페르소나 갤러리의 제목은 **Persona Gallery**(페르소나 갤러리)입니다. 사용 방법은 같습니다.
+캐릭터와 페르소나마다 갤러리가 있습니다. Character Editor(캐릭터 편집기)에서 캐릭터를 열거나 Persona Editor(페르소나 편집기)에서 페르소나를 연 다음 **Images** 탭을 클릭하고 탭 맨 위의 **Gallery**를 클릭하세요. 캐릭터 갤러리의 제목은 **Character gallery**(캐릭터 갤러리), 페르소나 갤러리의 제목은 **Persona gallery**(페르소나 갤러리)입니다. 사용 방법은 같습니다.
 
 Gallery에는 하위 탭이 두 개 있습니다.
 
@@ -125,7 +125,7 @@ Gallery의 **Create with AI**(AI로 만들기)는 이미지 생성 연결로 이
 
 작동하는 곳은 다음과 같습니다.
 
-- 캐릭터 카드의 **First Message**(첫 메시지), **Alternate Greetings**, **Example Dialogue**(예시 대화). 편집하는 동안 해당 필드의 Markdown 미리보기에 이미지가 표시됩니다.
+- 캐릭터 카드의 **First Message**(첫 메시지), **Alternate greetings**, **Example Dialogue**(예시 대화). 편집하는 동안 해당 필드의 Markdown 미리보기에 이미지가 표시됩니다.
 - Roleplay(롤플레이)와 Conversation 모드에서 캐릭터가 보내는 모든 메시지.
 - 그룹 채팅. 여러 화자가 포함된 답변에서는 `self`를 화자마다 해석합니다. 화자의 갤러리에 파일이 없으면 Marinara가 채팅에 있는 다른 캐릭터를 채팅 순서대로 확인합니다. 두 캐릭터가 같은 파일 이름을 가지고 있으면 화자 자신의 이미지가 우선합니다.
 
@@ -141,9 +141,9 @@ Gallery의 **Create with AI**(AI로 만들기)는 이미지 생성 연결로 이
 
 ### 인사말의 웹 이미지 저장하기
 
-많은 카드가 인사말에 다른 웹사이트의 이미지를 표시하는데, 이런 링크는 깨질 수 있습니다. **First Message**나 **Alternate Greetings**에 웹 이미지가 있으면 **Dialogue & Greetings**(대화 & 그리팅)에 **Save images locally**(이미지를 로컬에 저장) 버튼이 있습니다.
+많은 카드가 인사말에 다른 웹사이트의 이미지를 표시하는데, 이런 링크는 깨질 수 있습니다. **First Message**나 **Alternate greetings**에 웹 이미지가 있으면 **Dialogue & greetings**(대화 & 그리팅)에 **Save images locally**(이미지를 로컬에 저장) 버튼이 있습니다.
 
-1. **Card**(카드) 탭을 열고 **Dialogue & Greetings**를 찾으세요.
+1. **Card**(카드) 탭을 열고 **Dialogue & greetings**를 찾으세요.
 2. **Save images locally**를 클릭하세요. Marinara가 이미지를 Gallery로 다운로드하고 각 링크를 `card://self/gallery/...` 참조로 바꿉니다.
 3. 새 링크를 유지하려면 **Save**(저장)를 클릭하세요.
 

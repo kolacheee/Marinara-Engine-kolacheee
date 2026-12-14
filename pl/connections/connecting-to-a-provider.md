@@ -25,7 +25,7 @@ Większość usług wymaga rejestracji, a niektóre także doładowania środkó
 1. Otwórz **Biblioteka → Połączenia**. (Kliknij **Biblioteka** w prawym górnym rogu, a potem **Połączenia**. Możesz też nacisnąć <kbd>Ctrl</kbd>+<kbd>K</kbd> i wpisać `connections`. Na telefonie lub tablecie dotknij tytułu na górnym pasku, żeby wyszukać.)
 2. Kliknij **Nowe połączenie**. U góry wybierz, gdzie działa model:
    - **Usługa online**: hostowana usługa, taka jak OpenAI, Anthropic, Google lub OpenRouter, z jej kluczem. Ten przewodnik opisuje tę opcję.
-   - **Proxy**: adres zgodny z OpenAI, na przykład proxy udostępnione przez kogoś. Zobacz [Dodawanie proxy](#adding-a-proxy).
+   - **Proxy**: dowolny adres zgodny z OpenAI (własny URL), na przykład proxy udostępnione przez kogoś albo usługa, której nie ma na liście. Własny adres zgodny z OpenAI wpisz tutaj, nawet jeśli nie jest tak naprawdę serwerem proxy. Zobacz [Dodawanie proxy](#adding-a-proxy).
    - **Na tym komputerze**: serwer uruchamiany przez ciebie, taki jak Ollama lub LM Studio. Zobacz [Podłączanie modelu lokalnego lub samodzielnie hostowanego](local-self-hosted.md).
 
    Marinara zapamiętuje twój wybór na tym urządzeniu. Za pierwszym razem otwiera się opcja **Proxy**, albo **Usługa online**, jeśli nie masz jeszcze połączenia czatu.
@@ -50,7 +50,7 @@ Jeśli to nie zadziałało:
 
 ### Dodawanie proxy
 
-Proxy to serwer przekazujący twoje żądania do modelu, na przykład reverse proxy prowadzone przez społeczność. Większość serwerów proxy przyjmuje żądania w formacie OpenAI.
+Proxy to serwer przekazujący twoje żądania do modelu, na przykład reverse proxy prowadzone przez społeczność. Większość serwerów proxy przyjmuje żądania w formacie OpenAI. Zakładki **Proxy** użyj też dla dowolnego adresu zgodnego z OpenAI: pośrednika, usługi hostowanej, której nie ma na liście, albo własnego adresu URL otrzymanego od kogoś.
 
 1. W **Biblioteka → Połączenia** kliknij **Nowe połączenie**, a potem **Proxy**.
 2. Wpisz adres proxy w polu **Adres serwera**, na przykład `https://proxy.example.com/v1`.
@@ -63,12 +63,12 @@ Proxy obsługujące wyłącznie format Claude lub Gemini skonfiguruj w sekcji **
 
 ### Opcjonalne pola połączenia
 
-Kliknij **Więcej opcji** na kroku z kluczem, żeby zobaczyć te pola. Zostaw je puste, chyba że ich potrzebujesz.
+Zostaw je puste, chyba że ich potrzebujesz. Nazwa jest tytułem okna na kroku z kluczem: kliknij ją, żeby ją zmienić. Pozostałe pola są pod **Więcej opcji** na kroku z kluczem.
 
-- **Name (optional)** (nazwa, opcjonalnie): nazwa widoczna na stronie Połączenia. Puste pole oznacza nazwę usługi, a dla adresu zgodnego z OpenAI w **Proxy** – sam adres (na przykład `127.0.0.1:5001`). Drugie połączenie w tej samej usłudze dostaje ostatnie 4 znaki swojego klucza, na przykład `OpenAI · …a1b2`.
-- **Address** (adres): miejsce, do którego Marinara wysyła żądania. Gdy pole jest puste, Marinara używa własnego adresu usługi. Wypełnij je tylko dla serwera proxy, pośrednika (gateway) albo serwera, który uruchamiasz samodzielnie. Usługi, w których logujesz się na swoim komputerze, nie pokazują tego pola. Dla usługi używającej formatu czatu OpenAI działa też pełny adres zakończony `/chat/completions`. Marinara używa części przed tą końcówką do każdego żądania.
+- **Nazwa (opcjonalnie)**: nazwa widoczna na stronie Połączenia. To tytuł u góry okna; wpisz w jego miejsce własny. Puste pole oznacza nazwę usługi, a dla adresu zgodnego z OpenAI w **Proxy** – sam adres (na przykład `127.0.0.1:5001`). Drugie połączenie w tej samej usłudze dostaje ostatnie 4 znaki swojego klucza, na przykład `OpenAI · …a1b2`.
+- **Adres**: miejsce, do którego Marinara wysyła żądania. Tylko usługa wybrana w **Usługa online** ma je pod **Więcej opcji**; w **Proxy** i **Na tym komputerze** jest to pole **Adres serwera** u góry. Gdy pole jest puste, Marinara używa własnego adresu usługi. Wypełnij je tylko dla serwera proxy, pośrednika (gateway) albo serwera, który uruchamiasz samodzielnie. Usługi, w których logujesz się na swoim komputerze, nie pokazują tego pola. Dla usługi używającej formatu czatu OpenAI działa też pełny adres zakończony `/chat/completions`. Marinara używa części przed tą końcówką do każdego żądania.
 - **Requests per minute** (żądania na minutę): ogranicza tempo żądań aplikacji Marinara Engine na tym połączeniu. Puste pole oznacza brak limitu. Dozwolone wartości to od 1 do 600.
-- **Parallel jobs** (zadania równoległe): ile żądań działa jednocześnie. Puste pole oznacza brak limitu, z wyjątkiem połączenia zgodnego z OpenAI na twoim komputerze lub w sieci domowej (albo oznaczonego jako samodzielnie hostowane) – wtedy oznacza dwa żądania naraz. Dozwolone wartości to od 1 do 16. W oknie **Edytuj** to samo ustawienie nazywa się **Parallel requests** (żądania równoległe). Gdy żądania czekają na wolne miejsce, są obsługiwane według kolejności zadań: najpierw agenci działający przed odpowiedzią, potem odpowiedź, następnie agenci działający równolegle z nią lub po niej, a na końcu wszystko inne. Przy limicie co najmniej dwóch żądań zawsze jest wolne miejsce na odpowiedź.
+- **Równoległe żądania**: ile żądań działa jednocześnie. Puste pole oznacza brak limitu, z wyjątkiem połączenia zgodnego z OpenAI na twoim komputerze lub w sieci domowej (albo oznaczonego jako samodzielnie hostowane) – wtedy oznacza dwa żądania naraz. Dozwolone wartości to od 1 do 16. Gdy żądania czekają na wolne miejsce, są obsługiwane według kolejności zadań: najpierw agenci działający przed odpowiedzią, potem odpowiedź, następnie agenci działający równolegle z nią lub po niej, a na końcu wszystko inne. Przy limicie co najmniej dwóch żądań zawsze jest wolne miejsce na odpowiedź.
 
 Niektóre usługi zamiast klucza używają logowania na twoim komputerze. Mają etykietę **Sign in** (logowanie) i nie mają pola klucza. Zobacz [Połączenia abonamentowe z Claude, ChatGPT i Grok](subscription-clis.md). Serwer na twoim komputerze opisuje przewodnik [Podłączanie modelu lokalnego lub samodzielnie hostowanego](local-self-hosted.md). Po nieudanym teście pojawia się **Continue anyway** (kontynuuj mimo to). Ta opcja zapisuje połączenie bez zaliczonego testu.
 
@@ -90,7 +90,7 @@ Jeśli zaczniesz czat, zanim będziesz mieć jakikolwiek model, Marinara najpier
 
 ## Strona Połączenia
 
-Połączeniami zarządzasz na stronie **Połączenia** (**Biblioteka → Połączenia**). Tytuł pokazuje liczbę połączeń i modeli. Od góry do dołu pokazuje ona:
+Połączeniami zarządzasz na stronie **Połączenia** (**Biblioteka → Połączenia**). Pozycja **Połączenia** na liście Biblioteki pokazuje liczbę połączeń. Od góry do dołu strona pokazuje:
 
 - **Importuj** (wczytanie pliku połączenia), przycisk eksportu i **Nowe połączenie**.
 - **Model Main**: model, który pisze twoje odpowiedzi. Kliknij go, żeby wybrać inny. Poniżej zdanie informuje, które zadania używają Main, a które mają własny model, z linkiem **Zadania ›**. **Zadania ›** otwiera stronę **Zadania** (zobacz [Wybór modelu do każdego zadania](#choosing-the-model-for-each-job)). Jeśli zadanie potrzebuje modelu, wiersz podaje, ile zadań **Wymaga uwagi**.
@@ -141,14 +141,14 @@ Funkcja, która nie może działać bez określonego rodzaju modelu, pokazuje et
 
 ## Wybór modelu dla jednego czatu
 
-Nowy czat używa twojego modelu **Main**. Żeby dać jednemu czatowi inny model, kliknij przycisk modelu w polu wiadomości (ikona linku z nazwą bieżącego modelu) albo użyj pola **Model** (model) w **Ustawienia czatu → Połączenie**. Oba otwierają okno **Model for this chat** (model dla tego czatu):
+Nowy czat używa twojego modelu **Main**. Żeby dać jednemu czatowi inny model, kliknij przycisk modelu w polu wiadomości (ikona układu scalonego; najedź na nią, żeby zobaczyć bieżący model) albo użyj pola **Model** (model) w **Ustawienia czatu → Połączenie**. Oba otwierają okno **Model for this chat** (model dla tego czatu):
 
-- **Now** pokazuje model, którego używa czat. **This chat only** oznacza, że czat ma własny wybór. **Tak samo jak Main** oznacza, że używa modelu Main.
+- **Teraz** pokazuje model, którego używa czat. **Teraz · tylko ten czat** oznacza, że czat ma własny wybór. **Teraz · tak samo jak Main** oznacza, że używa modelu Main.
 - **Recent** (ostatnie) i **Starred** wymieniają twoje modele według połączeń.
-- **Search models or paste an ID…** (wyszukiwanie modeli lub wklejenie identyfikatora) przeszukuje wszystkie połączenia. **Browse** (przeglądanie) otwiera pełną listę jednego połączenia.
+- **Szukaj we wszystkich połączeniach lub wklej identyfikator modelu...** przeszukuje wszystkie połączenia. **Przeglądaj** otwiera pełną listę jednego połączenia.
 - **Tak samo jak Main** usuwa własny wybór czatu. **Shuffle** (losowanie) za każdym razem wybiera inny model.
 
-Wybór zmienia tylko ten czat. Model wybrany z pełnej listy połączenia (**Wszystkie modele**) nie jest dodawany do twoich modeli: czat po prostu go używa. Oznacz go gwiazdką, żeby dodać go do swoich modeli. Komunikat po wyborze proponuje **Make it my Main model** (ustaw jako mój model główny) i **Undo** (cofnięcie). Żeby wyłączyć ten komunikat, wyłącz **Ustawienia → Czatowanie → Informacje o wiadomości → Show model switch notice** (pokazuj powiadomienie o zmianie modelu). W trybie Game Mode pole ma etykietę **Game Master model** (model mistrza gry).
+Wybór zmienia tylko ten czat. Model wybrany z pełnej listy połączenia (**Wszystkie modele**) nie jest dodawany do twoich modeli: czat tylko go testuje. Na urządzeniu, na którym go wybierzesz, nad polem wiadomości pojawi się informacja **Testowanie** z nazwą modelu oraz przyciskami **Oznacz gwiazdką** (dodaje go do twoich modeli), **Dostrój** (dodaje go i otwiera jego ustawienia) i **Cofnij**. Informacja znika po następnej odpowiedzi w czacie albo gdy ją zamkniesz. Po wyborze jednego z twoich własnych modeli komunikat proponuje **Ustaw jako mój model Main** i **Cofnij**. Żeby wyłączyć ten komunikat, wyłącz **Ustawienia → Czatowanie → Informacje o wiadomości → Show model switch notice** (pokazuj powiadomienie o zmianie modelu). W trybie Game Mode pole ma etykietę **Game Master model** (model mistrza gry).
 
 ## Częste błędy
 

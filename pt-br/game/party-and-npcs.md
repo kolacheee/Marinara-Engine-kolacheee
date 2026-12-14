@@ -11,6 +11,8 @@ Os detalhes dos dois vêm a seguir.
 
 ## Character Profiles
 
+No novo layout, a aba **Grupo** do painel do jogo mostra quem viaja com você: escolha um membro para ver o card dele, e **Abrir ficha ›** abre a ficha completa. O restante desta seção descreve o layout clássico.
+
 **Character Profiles** é um botão de retrato que mostra quem viaja com você. Ele fica fora do menu **Chat tools** (ferramentas do chat; veja [Os controles do jogo](getting-started.md#the-games-controls)). Com vários integrantes na equipe, ele alterna entre os retratos deles e mostra um contador. Antes de a história acrescentar alguém, a equipe é só a sua persona.
 
 1. Clique ou toque no botão **Character Profiles**.

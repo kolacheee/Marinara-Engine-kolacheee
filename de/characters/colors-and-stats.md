@@ -20,17 +20,17 @@ Stell jede Farbe über das Farbfeld ein oder tippe einen Wert ein:
 
 | Feld | Was es einfärbt | Beispielwert |
 | --- | --- | --- |
-| **Name Display Color** (Namensfarbe) | Den Namen. Das Feld akzeptiert auch einen Verlauf, siehe unten. | `#f59e0b` |
-| **Dialogue Highlight Color** (Hervorhebung für Dialoge) | Text innerhalb von Dialog-Anführungszeichen. | `#ffd700` |
-| **Message Box Color** (Farbe der Nachrichtenbox) | Den Hintergrund der Sprechblase im Roleplay-Chat. | `#123456` |
+| **Anzeigefarbe des Namens** | Den Namen. Das Feld akzeptiert auch einen Verlauf, siehe unten. | `#f59e0b` |
+| **Hervorhebungsfarbe für Dialoge** | Text innerhalb von Dialog-Anführungszeichen. | `#ffd700` |
+| **Farbe der Nachrichtenbox** | Den Hintergrund der Sprechblase im Roleplay-Chat. | `#123456` |
 
-**Name Display Color** akzeptiert auch einen CSS-Verlauf, also einen weichen Übergang zwischen Farben:
+**Anzeigefarbe des Namens** akzeptiert auch einen CSS-Verlauf, also einen weichen Übergang zwischen Farben:
 
 ```text
 linear-gradient(90deg, #f59e0b, #ef4444)
 ```
 
-**Other names** (weitere Namen) – Spitznamen, vollständige Namen oder Titel wie `Clark Kent, Kal-El, Mr. Kent` – stehen im Tab **Metadata** unter **Name**. In Roleplay-Chats erhalten sie in Nachrichten wie der Hauptname die Namensfarbe. Schalte das pro Chat ein: mit **Charakternamen im Text einfärben** unter **Chat-Einstellungen → Charaktere** und mit **Persona-Namen im Text einfärben** unter **Chat-Einstellungen → Persona**.
+**Other names** (weitere Namen) – Spitznamen, vollständige Namen oder Titel wie `Clark Kent, Kal-El, Mr. Kent` – stehen im Abschnitt **Details** unter **Name**. In Roleplay-Chats erhalten sie in Nachrichten wie der Hauptname die Namensfarbe. Schalte das pro Chat ein: mit **Charakternamen im Text einfärben** unter **Chat-Einstellungen → Charaktere** und mit **Persona-Namen im Text einfärben** unter **Chat-Einstellungen → Persona**.
 
 Die Transparenz änderst du unter **Einstellungen → Roleplay → Roleplay-Nachrichten → Hintergrunddeckkraft der Roleplay-Nachrichten**.
 
@@ -55,7 +55,7 @@ Der Tab **Stats** ist bei Charakteren und Personas unterschiedlich aufgebaut.
 
 ### Charakterwerte
 
-Ein Charakter hat einen einzigen Schalter, **Enable Roleplay Stats** (Roleplay-Werte aktivieren). Ist er aus, wird darunter nichts angezeigt und nichts gesendet. Ist er an, erscheinen zwei Bereiche:
+Ein Charakter hat einen einzigen Schalter, **Roleplay-Werte aktivieren**. Ist er aus, wird darunter nichts angezeigt und nichts gesendet. Ist er an, erscheinen zwei Bereiche:
 
 - **Pools** sind benannte Balken mit aktuellem Wert, Maximum und Farbe. Neue Charaktere starten mit HP und MP, jeweils bei 100 von 100.
 - **Attributes** sind benannte Zahlen. Neue Charaktere starten mit STR, DEX, CON, INT, WIS und CHA, jeweils bei 10.
@@ -70,8 +70,8 @@ Im neuen Layout haben Pools, Attribute und Tracker-Felder einen eigenen Abschnit
 
 Der Tab **Stats** einer Persona hat zwei getrennte Blöcke mit jeweils eigenem Schalter.
 
-- **Persona Status Bars** (Statusleisten der Persona), eingeschaltet über **Enable Persona Stats** (Persona-Werte aktivieren), führen körperliche und seelische Bedürfnisse mit. Die Startleisten sind Satiety, Energy, Hygiene und Mood, jeweils bei 100 von 100. Unter **Status Bars** hat jede Leiste eine Farbe, ein Symbol, einen Namen und ein Maximum. Klick auf **Add**, um eine anzulegen, und auf das X, um eine zu entfernen.
-- **Enable Roleplay Stats** (Roleplay-Werte aktivieren) funktioniert wie bei einer Charakterkarte. Die Persona bekommt **Pools** (Start: HP und MP mit 100 von 100) und **Attributes** (Start: STR, DEX, CON, INT, WIS und CHA mit 10).
+- **Statusleisten der Persona**, eingeschaltet über **Persona-Werte aktivieren**, führen körperliche und seelische Bedürfnisse mit. Die Startleisten sind Satiety, Energy, Hygiene und Mood, jeweils bei 100 von 100. Unter **Statusleisten** hat jede Leiste eine Farbe, ein Symbol, einen Namen und ein Maximum. Klick auf **Add**, um eine anzulegen, und auf das X, um eine zu entfernen.
+- **Roleplay-Werte aktivieren** funktioniert wie bei einer Charakterkarte. Die Persona bekommt **Pools** (Start: HP und MP mit 100 von 100) und **Attributes** (Start: STR, DEX, CON, INT, WIS und CHA mit 10).
 
 #### Statusleisten als JSON kopieren oder einfügen
 
@@ -101,7 +101,7 @@ Die **Roleplay-Werte** unter dem Block sind die oben beschriebenen Ressourcen un
 
 ### Symbol für Game Mode
 
-Beide **Stats**-Tabs haben einen Block **Game Mode Icon** (Symbol für Game Mode). Er legt das Bild auf dem runden Token dieses Charakters oder dieser Persona fest, das bei einem Kampf in Game Mode auf dem Spielfeld erscheint. Ein kleines Token neben den Optionen zeigt, was das Spielfeld darstellen wird.
+Beide **Stats**-Tabs haben einen Block **Game-Mode-Symbol**. Er legt das Bild auf dem runden Token dieses Charakters oder dieser Persona fest, das bei einem Kampf in Game Mode auf dem Spielfeld erscheint. Ein kleines Token neben den Optionen zeigt, was das Spielfeld darstellen wird.
 
 - **Avatar** ist der Standard. Es verwendet den Avatar oder, wenn keiner vorhanden ist, die Initialen.
 - **Custom image** (eigenes Bild) verwendet ein Bild aus der Galerie der Karte. Wähle eines der dort angezeigten Bilder oder lade ein neues hoch, das der Galerie hinzugefügt wird. Speichere die Karte einmal, bevor du diese Option nutzt.
@@ -128,7 +128,7 @@ Manche Regelsätze bringen fertige Zauber, Angriffe und Merkmale mit. Listen, di
 
 Ein Bogen für einen Regelsatz, den du nicht installiert hast, bleibt erhalten. Er erscheint als eine Zeile mit der Schaltfläche **Remove** (Entfernen), wird nie an die KI geschickt, lässt sich wieder bearbeiten, sobald du den Regelsatz installierst, und reist beim Export mit der Karte mit. Ein Bogen für einen installierten Regelsatz, den diese Version nicht lesen kann, etwa einer, den eine neuere Version gespeichert hat, bleibt ebenfalls unverändert erhalten. Sein Eintrag bietet nur **Remove this sheet** (diesen Bogen entfernen) an, damit ein neuer Bogen ihn nie versehentlich überschreibt. Jeder Bogen darf höchstens 64 KB groß sein.
 
-Regelsatzbögen sind unabhängig von **Enable Roleplay Stats**. Ein Spiel mit den eigenen Regeln von Marinara ignoriert sie. Ein Spiel mit Regelsatz nutzt für seine Proben den Bogen statt der Attribute oben.
+Regelsatzbögen sind unabhängig von **Roleplay-Werte aktivieren**. Ein Spiel mit den eigenen Regeln von Marinara ignoriert sie. Ein Spiel mit Regelsatz nutzt für seine Proben den Bogen statt der Attribute oben.
 
 ## Wie Agenten die Werte aktualisieren
 
@@ -137,7 +137,7 @@ Der Tab **Stats** legt den Startzustand des Chats fest. Agenten aktualisieren nu
 | Wert | Wer ihn ändert |
 | --- | --- |
 | **Pools** eines Charakters wie HP | Der Agent **Character Tracker**, abhängig von Kämpfen, Heilung und Ereignissen der Geschichte. Die Persona des Spielers verfolgt er nicht. |
-| **Persona Status Bars** | Der Agent **Persona Stats**, nach jeder Nachricht. |
+| **Statusleisten der Persona** | Der Agent **Persona Stats**, nach jeder Nachricht. |
 | **Vorräte** der Persona, etwa HP | Der Agent **Persona Stats**, wenn **RPG pools** unter seinen **Persona fields** an ist. Jeder Chat beginnt mit den Werten von hier. |
 | **Roleplay Stats** wie STR und DEX | Kein Agent. Sie werden mit der Karte für Kampf und Game Mode mitgeschickt sowie für optionale Würfe in Roleplay oder Game Mode. |
 

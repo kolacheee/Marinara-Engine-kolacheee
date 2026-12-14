@@ -24,11 +24,11 @@ Peça à [Professor Mari](../home/professor-mari.md), por exemplo: "Escreva uma 
 
 ### Adicionar perguntas da persona
 
-Em **Persona Questions** (perguntas da persona), clique em **Add Question** (adicionar pergunta). Cada pergunta funciona como uma variável de preset, uma lacuna com nome que uma resposta preenche. Veja [Editor de presets e gerenciador de prompts](../prompts/presets.md). Um card pode ter até 100 perguntas.
+Em **Perguntas da persona**, clique em **Adicionar pergunta**. Cada pergunta funciona como uma variável de preset, uma lacuna com nome que uma resposta preenche. Veja [Editor de presets e gerenciador de prompts](../prompts/presets.md). Um card pode ter até 100 perguntas.
 
 | Campo | O que faz |
 | --- | --- |
-| **Variable Name** (nome da variável) | O nome que você usa nos campos, como `faction`. Use letras, números e sublinhados, começando com uma letra ou um sublinhado. Os nomes diferenciam maiúsculas de minúsculas: `Gender` e `gender` são diferentes. |
+| **Nome da variável** | O nome que você usa nos campos, como `faction`. Use letras, números e sublinhados, começando com uma letra ou um sublinhado. Os nomes diferenciam maiúsculas de minúsculas: `Gender` e `gender` são diferentes. |
 | **Question (shown to user)** (a pergunta mostrada ao usuário) | O que o jogador lê. Pode usar respostas anteriores, como `What does {{player}} look like?`. `{{char}}` é o nome do card e `{{user}}`, o nome do jogador. |
 | **Options** (opções) | Transforma a pergunta em uma escolha. A primeira opção vem selecionada por padrão. Sem opções, o jogador digita uma resposta livre. |
 | **Value** (valor) | O que entra na persona. As maiúsculas e minúsculas ficam do jeito que você digitar, e as macros dentro dele são preenchidas. Deixe em branco para usar o rótulo da opção. Use um valor em minúsculas, como `ranger`, se a resposta entrar no meio de uma frase. |

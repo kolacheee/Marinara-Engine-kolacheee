@@ -40,9 +40,9 @@ Abra um chat Conversation e escolha **Fuso horário da agenda** em Configuraçõ
 
 ## Cada chat Conversation tem a própria agenda?
 
-Não. A agenda pertence ao personagem, então todo chat Conversation com esse personagem a usa. Edite-a em **Character Editor → Convo → Weekly schedule** (editor de personagem → Convo → agenda semanal).
+Não. A agenda pertence ao personagem, então todo chat Conversation com esse personagem a usa. Edite-a no editor do personagem, em **Perfil de conversa → Agenda semanal**.
 
-Para receber respostas instantâneas em um chat, desligue **Conversation schedules** (agendas do Conversation) nas Configurações do chat desse chat. Uma substituição manual de status, como **dnd**, continua valendo, e ela pertence ao personagem em todos os chats. Use **clear** para removê-la.
+Para receber respostas instantâneas em um chat, desligue **Agendas** em **Configurações do chat → Mensagens autônomas** desse chat. Uma substituição manual de status, como `/status dnd` (**Ocupado**), continua valendo, e ela pertence ao personagem em todos os chats. Use `/status clear` para removê-la.
 
 ## Preciso de uma chave de API para usar Marinara?
 
@@ -136,8 +136,9 @@ Clique em **Documentação** na barra superior. No celular, a Documentação fic
 
 - **Buscar em todos os guias**, no topo da página de documentação, busca em todos os guias e mostra a linha correspondente de cada um. No guia que você abre, cada resultado fica destacado: pressione <kbd>Enter</kbd> ou as setas para passar de um a outro.
 - **Nesta página** lista as seções do guia aberto. Clique em uma para ir até ela.
+- Em uma tela muito larga (cerca de 2560 pixels ou mais), um guia aberto mostra a lista de guias, com **Buscar em todos os guias**, à esquerda e **Nesta página** à direita, ambas abertas ao lado do guia; **Nesta página** marca a seção que você está lendo. **Ocultar painel**, abaixo de qualquer uma das listas, oculta as duas; **Mostrar painel**, ao lado da caixa de busca, as traz de volta.
 - **Todos os guias** lista todos os guias por assunto. **Anterior** e **Avançar**, no fim de um guia, levam aos guias vizinhos.
-- Para ler os guias em outro idioma, escolha-o em **Settings → General → Language → Documentation Language** (Configurações → Geral → Idioma → Idioma da documentação).
+- Para ler os guias em outro idioma, escolha-o em **Configurações → Geral → Idioma → Idioma da documentação**.
 
 ## Posso voltar ao layout antigo?
 

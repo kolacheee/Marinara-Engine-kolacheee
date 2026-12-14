@@ -11,6 +11,8 @@ Einzelheiten zu beidem folgen unten.
 
 ## Character Profiles
 
+Im neuen Layout zeigt der Tab **Gruppe** im Game-Bereich, wer mit dir reist: Wähle ein Mitglied, um seine Karte zu sehen; **Bogen öffnen ›** öffnet seinen vollständigen Bogen. Der Rest dieses Abschnitts beschreibt das klassische Layout.
+
 **Character Profiles** ist eine Porträt-Schaltfläche, die zeigt, wer mit dir reist. Sie bleibt außerhalb des Menüs **Chat tools** (Chat-Tools), siehe [Die Bedienelemente des Spiels](getting-started.md#the-games-controls). Bei mehreren Partymitgliedern wechselt sie durch ihre Porträts und zeigt ein Abzeichen mit der Anzahl. Bevor die Geschichte jemanden hinzufügt, besteht die Party nur aus deiner Persona.
 
 1. Klick oder tipp auf die Schaltfläche **Character Profiles**.

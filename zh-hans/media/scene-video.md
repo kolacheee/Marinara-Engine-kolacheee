@@ -79,7 +79,7 @@ Gallery 顶部操作行里的 **Video** 会为最新回复生成一段短片，�
 
 - **First frame**：遵循 Illustrator 的 **First frame** 设置。可以是为最新回复新画的一张 Illustrator 图片（先画图，再做动画）、角色的头像或立绘，或者不用图片。没有选择时，短片只根据故事生成。
 - **头像**：短片从你的描述中最先点名的人开始，也包括你的用户角色。只要写出其他人不共用的一部分名字，并以大写字母开头即可（例如用“Lena”指代“Dr. Lena Kowalski”）。没有点名任何人时，从聊天的角色开始。
-- **检查**：开启 **Expose media prompts before sending**(发送前显示媒体提示词) 后，可以先检查和修改短片的提示词。
+- **检查**：开启 **Review prompts before sending**(发送前检查提示词) 后，可以先检查和修改短片的提示词。
 - **上下文**：AI 读取的近期消息数量与 Illustrator 生成图片时相同（Illustrator 的 **聊天历史**，在它设置界面的 **Agent Budget**(智能体预算) 下）。
 - **无图片时**：短片从头像开始或不使用图片时，AI 会自己描述场景。它的指令是 **设置 → 媒体 → 提示词覆盖** 下的 **Roleplay Clip Director**(Roleplay 短片导演)。
 
@@ -89,7 +89,7 @@ Gallery 顶部操作行里的 **Video** 会为最新回复生成一段短片，�
 
 1. 确认 **Images** 下至少有一张图片。用 **Illustrate**(生成插图) 生成，或上传一张。
 2. 点击 Gallery 顶部操作行里的 **Video**。
-3. 如果在 **设置 → 媒体 → 生成默认设置** 下开启了 **Expose media prompts before sending**，先查看或修改提示词，再点击 **Generate**(生成)。取消不会发出请求。
+3. 如果在 **设置 → 媒体 → 生成默认设置** 下开启了 **Review prompts before sending**，先查看或修改提示词，再点击 **Generate**(生成)。取消不会发出请求。
 4. 按钮会显示 **Generating...**，同时有一条横幅提示视频正在生成。
 5. 完成后，短片会出现在 **Videos** 下。
 

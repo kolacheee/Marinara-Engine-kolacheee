@@ -20,17 +20,17 @@ Defina cada uma pelo campo de cor ou digite um valor:
 
 | Campo | O que ele colore | Exemplo de valor |
 | --- | --- | --- |
-| **Name Display Color** | O nome. Também aceita um gradiente, veja abaixo. | `#f59e0b` |
-| **Dialogue Highlight Color** | O texto dentro das aspas de diálogo. | `#ffd700` |
-| **Message Box Color** | O fundo do balão de mensagem do Roleplay. | `#123456` |
+| **Cor de exibição do nome** | O nome. Também aceita um gradiente, veja abaixo. | `#f59e0b` |
+| **Cor de destaque do diálogo** | O texto dentro das aspas de diálogo. | `#ffd700` |
+| **Cor da caixa de mensagem** | O fundo do balão de mensagem do Roleplay. | `#123456` |
 
-**Name Display Color** também aceita um gradiente CSS, uma transição suave entre cores:
+**Cor de exibição do nome** também aceita um gradiente CSS, uma transição suave entre cores:
 
 ```text
 linear-gradient(90deg, #f59e0b, #ef4444)
 ```
 
-**Outros nomes**, como apelidos, nomes completos ou títulos, por exemplo `Clark Kent, Kal-El, Mr. Kent`, fica na aba **Metadados**, abaixo de **Nome**. Nas mensagens dos chats de Roleplay, esses nomes recebem a mesma cor do nome principal. Ative o recurso por chat com **Colorir os nomes dos personagens no texto** em **Configurações do chat → Personagens** e **Colorir nome da persona no texto** em **Configurações do chat → Persona**.
+**Outros nomes**, como apelidos, nomes completos ou títulos, por exemplo `Clark Kent, Kal-El, Mr. Kent`, fica na seção **Detalhes**, abaixo de **Nome**. Nas mensagens dos chats de Roleplay, esses nomes recebem a mesma cor do nome principal. Ative o recurso por chat com **Colorir os nomes dos personagens no texto** em **Configurações do chat → Personagens** e **Colorir nome da persona no texto** em **Configurações do chat → Persona**.
 
 Para mudar a transparência, use **Configurações → Roleplay → Mensagens de Roleplay → Opacidade do fundo das mensagens do Roleplay**.
 
@@ -55,7 +55,7 @@ As abas **Stats** do personagem e da persona são organizadas de formas diferent
 
 ### Status do personagem
 
-O personagem tem um botão liga/desliga, **Enable Roleplay Stats** (Ativar Status de Roleplay). Desligado, nada do que vem abaixo aparece nem é enviado. Ligado, surgem duas seções:
+O personagem tem um botão liga/desliga, **Ativar Status de Roleplay**. Desligado, nada do que vem abaixo aparece nem é enviado. Ligado, surgem duas seções:
 
 - **Pools** são barras com nome, valor atual, máximo e cor. Personagens novos começam com HP e MP, cada um com 100 de 100.
 - **Attributes** são números com nome. Personagens novos começam com STR, DEX, CON, INT, WIS e CHA, cada um em 10.
@@ -70,8 +70,8 @@ No novo layout, as reservas, os atributos e os campos de tracker têm uma seçã
 
 A aba **Stats** de uma persona tem dois blocos separados, cada um com seu próprio botão liga/desliga.
 
-- **Persona Status Bars** (barras de status da persona), ativadas com **Enable Persona Stats**, acompanham necessidades físicas e mentais. As barras iniciais são Satiety, Energy, Hygiene e Mood, cada uma com 100 de 100. Em **Status Bars**, cada barra tem cor, ícone, nome e máximo. Clique em **Add** para criar uma e no X para remover uma.
-- **Enable Roleplay Stats** (Ativar Status de Roleplay) funciona como em um card de personagem. Ele dá à sua persona **Pools** (começando com HP e MP em 100 de 100) e **Attributes** (começando com STR, DEX, CON, INT, WIS e CHA em 10).
+- **Barras de status da persona**, ativadas com **Ativar o Persona Stats**, acompanham necessidades físicas e mentais. As barras iniciais são Satiety, Energy, Hygiene e Mood, cada uma com 100 de 100. Em **Barras de status**, cada barra tem cor, ícone, nome e máximo. Clique em **Add** para criar uma e no X para remover uma.
+- **Ativar Status de Roleplay** funciona como em um card de personagem. Ele dá à sua persona **Pools** (começando com HP e MP em 100 de 100) e **Attributes** (começando com STR, DEX, CON, INT, WIS e CHA em 10).
 
 #### Copiar ou colar barras de status como JSON
 
@@ -101,7 +101,7 @@ Os **Status de Roleplay** abaixo do bloco são os pools e os atributos descritos
 
 ### Ícone de Game Mode
 
-As duas abas **Stats** têm um bloco **Game Mode Icon** (ícone de Game Mode). Ele define a imagem no token redondo deste personagem ou desta persona no tabuleiro durante um combate em Game Mode. Um pequeno token ao lado das opções mostra o que o tabuleiro vai desenhar.
+As duas abas **Stats** têm um bloco **Ícone de Game Mode**. Ele define a imagem no token redondo deste personagem ou desta persona no tabuleiro durante um combate em Game Mode. Um pequeno token ao lado das opções mostra o que o tabuleiro vai desenhar.
 
 - **Avatar** é o padrão. Usa o avatar ou, quando não há avatar, as iniciais.
 - **Custom image** (imagem personalizada) usa uma imagem da própria galeria do card. Escolha uma das imagens exibidas ali ou envie uma nova, que é adicionada à galeria. Salve o card uma vez antes de usar esta opção.
@@ -128,7 +128,7 @@ Alguns conjuntos trazem magias, ataques e características prontas. As listas qu
 
 Uma ficha de um conjunto que você não tem instalado é mantida. Ela aparece como uma linha com um botão **Remove** (remover), nunca é enviada à IA, volta a ser editável quando você instala esse conjunto e vai junto com o card quando você o exporta. Uma ficha de um conjunto instalado que esta versão não consegue ler, por exemplo uma salva por uma versão mais nova, também é mantida como está. A entrada dela só oferece **Remove this sheet** (remover esta ficha), para que uma ficha nova nunca a sobrescreva por acidente. Cada ficha tem um limite de 64 KB.
 
-As fichas de conjuntos de regras são independentes de **Enable Roleplay Stats**. Uma partida com as regras próprias do Marinara as ignora. Uma partida com um conjunto de regras usa a ficha no lugar dos Attributes acima para os testes.
+As fichas de conjuntos de regras são independentes de **Ativar Status de Roleplay**. Uma partida com as regras próprias do Marinara as ignora. Uma partida com um conjunto de regras usa a ficha no lugar dos Attributes acima para os testes.
 
 ## Como os agentes atualizam os status
 
@@ -137,7 +137,7 @@ A aba **Stats** define o estado inicial do chat. Os agentes atualizam só os val
 | Valor | Quem muda |
 | --- | --- |
 | **Pools** do personagem, como HP | O agente **Character Tracker**, conforme o combate, a cura e os acontecimentos da história. Ele não acompanha a persona do jogador. |
-| **Persona Status Bars** | O agente **Persona Stats**, depois de cada mensagem. |
+| **Barras de status da persona** | O agente **Persona Stats**, depois de cada mensagem. |
 | **Reservas** da persona, como HP | O agente **Persona Stats**, quando **RPG pools** está ativado em **Persona fields**. Cada chat começa com os valores daqui. |
 | **Roleplay Stats** (Status de Roleplay), como STR e DEX | Nenhum agente. Eles são enviados com o card para o combate e o Game Mode, e para as rolagens opcionais no Roleplay ou no Game Mode. |
 

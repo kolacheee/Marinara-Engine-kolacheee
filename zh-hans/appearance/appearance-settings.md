@@ -2,6 +2,8 @@
 
 **Appearance**(外观) 选项卡决定 Marinara 的外观：颜色、文字大小、间距、背景，以及聊天按钮和窗口。旁边的 **Conversation**(对话)、**Roleplay**(角色扮演) 和 **Game**(游戏) 选项卡分别设置各聊天模式的样式。
 
+有四种选择器可以改变外观。**Theme** 下方的说明介绍了各自的作用：**Visual style** 是基础外观，**CSS theme**(CSS 主题) 在此基础上改变整个应用的样式，**Chat widget style**（**Chat buttons & windows**）只改变聊天按钮和窗口，而 **Chat settings**(聊天设置) 中聊天自己的 **Theme** 对该聊天优先。在手机上，点击 **Appearance** 旁的 **?** 即可阅读说明。
+
 想找别的内容？
 
 - 现成的外观或自己的主题：[自定义 CSS 主题](custom-css-themes.md)。
@@ -15,14 +17,16 @@
 2. 点击 **Appearance** 选项卡。
 3. 点击选项卡下方一行里的板块名称跳转，也可以滚动浏览。
 
+在手机上，**Settings → Appearance**(设置 → 外观) 显示为板块列表，点击某个板块即可打开。手机或平板上只有 Android 应用会显示 **Layout**。
+
 | 选项卡 | 板块 |
 | --- | --- |
-| **Appearance** | **Theme**(主题)、**Fonts & text size**(字体与文字大小)、**Accessibility**(无障碍)、**Text colors**(文字颜色)、**Layout**(布局)、**Effects**(效果)、**Backgrounds**(背景)、**Chat buttons & windows**(聊天按钮与窗口)、**CSS themes**(CSS 主题) |
-| **Conversation** | **Conversation layout**(对话布局)、**Conversation background**(对话背景) |
+| **Appearance** | **Theme**(主题)、**CSS themes**(CSS 主题)、**Fonts & text size**(字体与文字大小)、**Accessibility**(无障碍)、**Text colors**(文字颜色)、**Layout**(布局)、**Effects**(效果)、**Backgrounds**(背景)、**Chat buttons & windows**(聊天按钮与窗口) |
+| **Conversation** | **Conversation layout**(对话布局)、**Schedules & time zone**(日程与时区)、**Conversation background**(对话背景) |
 | **Roleplay** | **Tracker panel**(追踪器面板)、**Roleplay messages**(角色扮演消息)、**Avatars**(头像)、**Visual Novel**(视觉小说) |
 | **Game** | **Game text**(游戏文本)、**Game art**(游戏美术)、**Game assets**(游戏素材) |
 
-想从头再来，就点击 **Theme** 顶部的 **Reset appearance**(重置外观)。它会把外观恢复成 Marinara 的默认设置，清除当前聊天的背景，并关闭自定义主题。
+想从头再来，就点击 **Theme** 底部的 **Reset appearance**(重置外观)。它会把外观恢复成 Marinara 的默认设置，清除当前聊天的背景，并关闭自定义主题。
 
 在经典布局里，这些板块位于 **Appearance** 选项卡下，通过四个按钮切换：**App**(应用)、**Conversation**、**Roleplay** 和 **Game**。
 
@@ -30,7 +34,7 @@
 
 | 设置 | 作用 |
 | --- | --- |
-| **Visual style**(视觉风格) | **Default (Marinara)**(默认（Marinara）) 是带辉光效果的复古 Y2K 风格。**SillyTavern** 是干净极简的风格。它只改变外观，和从 SillyTavern 导入没有任何关系。**Stage** 使用新布局的梅紫色、黄铜色和深红色。视觉风格会改变强调色、界面底色和效果；聊天模式的颜色（青色的 Conversation、橙色的 Roleplay、粉色的 Game）在所有风格里都保持一致，沿用这些颜色的 Home 组件和徽章也一样。 |
+| **Visual style**(视觉风格) | 这是一个下拉菜单，下方显示所选风格的说明。**Default (Marinara)**(默认（Marinara）) 使用梅紫色和粉色，配上星空背景。**SillyTavern** 干净极简，与原版 SillyTavern 相似。它只改变外观，和从 SillyTavern 导入没有任何关系。**Stage** 使用新布局的梅紫色、黄铜色和深红色。视觉风格会改变强调色、界面底色和效果；聊天模式的颜色（青色的 Conversation、橙色的 Roleplay、粉色的 Game）在所有风格里都保持一致，沿用这些颜色的 Home 组件和徽章也一样。 |
 | **新布局** | 默认开启。关闭后回到经典布局。这些指南优先介绍新布局。 |
 | **Look on this device**(本设备外观) | **Same as my other devices**(与其他设备相同)（默认）会在所有设备间共享视觉风格、颜色、字体和自定义主题。**Only this device**(仅此设备) 让这台设备使用独立的外观，例如手机用浅色，电脑用深色。 |
 | **Color scheme**(配色方案) | 可选 **Dark**(深色)（默认）、**Light**(浅色)、**Follow system**(跟随系统) 或 **Follow time of day**(跟随时段)，最后一项会根据这台设备的时钟，在指定时间切换。 |
@@ -72,13 +76,15 @@
 | **Strong focus rings**(醒目焦点环) | 为键盘当前聚焦的项目加上粗描边。按 <kbd>Tab</kbd> 还会显示 **Skip to content**(跳到内容) 链接。 |
 | **Reduce motion**(减少动态效果) | 停止动画、过渡、**Accent pulse** 和主题特效。设备要求减少动态效果时会自动开启。 |
 | **Theme art strength**(主题图画强度) | 控制自定义主题的背景图片和叠加效果（雨、落叶、扫描线）显示得有多明显。主题图画影响文字阅读时，可以调低。 |
-| **Colour-blind-safe colours**(色盲友好配色) | 状态圆点、仪表和删除按钮用蓝色与橙色代替绿色与红色。 |
+| **Color-blind-safe colors**(色盲友好配色) | 状态圆点、仪表和删除按钮用蓝色与橙色代替绿色与红色。 |
 
 ## 文字颜色
 
-- **Chat Text Color**(聊天文字颜色) 是消息正文的主色。默认值在 Dark 下是 `#d4d4d4`，在 Light 下是 `#1a1025`。
+每种颜色在 Dark 和 Light 下各有自己的值，名称末尾会根据当前配色方案显示 **(Dark)**(深色) 或 **(Light)**(浅色)。
+
+- **Chat text color**(聊天文字颜色) 是消息正文的主色。默认值在 Dark 下是 `#d4d4d4`，在 Light 下是 `#1a1025`。
 - **Default dialogue color**(默认对话颜色) 决定引号内对白的颜色，前提是角色或用户角色没有自己的 Dialogue Highlight Color(对话高亮颜色)。卡片上的颜色优先。开启 **Chat buttons & windows** 里的 **Apply preset colors**(应用预设颜色) 时，对白使用该样式的文字颜色。
-- **Chat chrome text color**(聊天界面文字颜色) 决定聊天周围各控件的文字：追踪器小组件、文件夹标签、设置项说明，以及通过聊天按钮打开的窗口。它的默认值与 **Chat Text Color** 相同。
+- **Chat interface text color**(聊天界面文字颜色) 决定聊天周围各控件的文字：追踪器小组件、文件夹标签、设置项说明，以及通过聊天按钮打开的窗口。它的默认值与 **Chat text color** 相同。
 - **Text outline / stroke**(文字描边) 会加一圈描边，背景再花也能看清文字。可以设置颜色和 **Width**(宽度)，范围 0 到 5 px。默认 0.5 px，设为 0 就是关闭描边。在 **Light** 模式里，默认的黑色描边不会绘制（它会让深色文字显得加粗）；想使用描边，可以为浅色模式选择一种描边颜色。
 
 ## 布局
@@ -92,30 +98,34 @@
 ## 效果
 
 - **Dynamic weather effects (rain, snow, fog, etc.)**(动态天气效果（雨、雪、雾等）) 默认开启。它会根据故事里的天气和时段显示天气效果，需要为这个聊天开启 **World State**(世界状态) 智能体。见[智能体：聊天里的 AI 帮手](../agents/agents-overview.md)。
-- **Reduce Ambient Animations & Effects**(减少环境动画和特效) 会停止装饰性动画、粒子、轮换预览和文字逐渐显现的效果。
+- **Reduce ambient effects**(减少环境特效) 会停止装饰性动画、粒子、轮换预览和文字逐渐显现的效果。
 - **以文本显示掷骰**（默认关闭）把每次掷骰显示为一行简短文字，包含骰子、各次结果和总数，替代骰子动画。掷骰仍会进行，模型和游戏也照常收到结果。适用于所有聊天模式，包括技能检定中的骰子。
 - **Reduced paint effects**(降低绘制特效) 会简化开销大的半透明面板和阴影，让性能较弱的设备也能保持流畅。
 
 ## 背景
 
-这个板块里有 **Chat Background**(聊天背景) 选择器和 **Background blur**(背景模糊)。选择器显示当前聊天的背景（或 **Default background**(默认背景)）以及最近选过的背景。点击图片或 **Browse library**(浏览背景库) 就能换一张。这里还有：
+这个板块以 **Open chat's background**(当前聊天的背景) 标题开头，选择器位于末尾。中间的设置对所有聊天生效：
 
+- **Background blur**(背景模糊)：柔化聊天背后的背景，范围从 **Off**(关闭) 到 24 px。
+- **Theme overlays**(主题叠加效果)：控制背景图上主题色调、网格和边缘阴影的强度：**Full**(完整)、**Soft**(柔和) 或 **Off**。
 - **Conversation background image opacity**(对话背景图片不透明度)：决定 Conversation 模式下聊天背景显示得有多明显。
 - **Chat background behind side panels**(侧面板后的聊天背景)：把当前聊天的背景柔化后延伸到侧边栏和顶栏后面。
-- **Chat list backgrounds**(聊天列表背景)：在聊天列表里，把每个聊天的背景作为一条淡化的横幅显示在该行后面。可选 **Active & Hovered**(当前和悬停的行)、**Every Row**(每一行) 或 **Off**(关闭)。
+- **Chat list backgrounds**(聊天列表背景)：在聊天列表里，把每个聊天的背景作为一条淡化的横幅显示在该行后面。可选 **Active & hovered**(当前和悬停的行)、**Every row**(每一行) 或 **Off**(关闭)。
+
+板块末尾的选择器显示当前打开聊天的背景（或 **Default background**(默认背景)），以及最多三张 **Recent**(最近使用) 的背景。点击图片即可在当前聊天中使用，或点击 **Browse library**(浏览背景库) 另选一张。在聊天中，**Chat settings → Background**(聊天设置 → 背景) 的作用相同。
 
 见[背景库](chat-backgrounds.md)。
 
 ## 聊天按钮与窗口
 
-**Chat widget style**(聊天小组件样式) 设置可移动聊天按钮、窗口和区域的外观。可选 **Default**、**Dottore**(冰蓝、浅色金属和切角) 或 **Prof. Mari**(金边故事书边框)。选择一种样式后，会重置下方的控件。
+**Chat widget style**(聊天小组件样式) 设置可移动聊天按钮、窗口和区域的外观。可选 **Default**、**Dottore**(冰蓝、浅色金属和切角) 或 **Professor Mari**(金边故事书边框和宝石蓝)。选择一种样式后，会重置下方的控件。
 
 | 控件 | 作用 |
 | --- | --- |
 | **Font** | **Preset font**(预设字体)、**App font**(应用字体)、**Sans serif**(无衬线字体)、**Storybook serif**(故事书衬线字体) 或 **Technical monospace**(技术等宽字体)。 |
 | **Shape**(形状) | **Preset shape**(预设形状)、**Rounded**(圆角)、**Square**(方形)、**Cut corners**(切角) 或 **Arched**(拱形)。 |
 | **Button size (px)**(按钮大小（px）) | 调整可移动聊天按钮及其图标的大小。输入 32 到 96 之间的值，或者留空使用默认值。 |
-| **Border & buttons color**(边框和按钮颜色)、**Background color**(背景颜色)、**Text Color**(文字颜色) | 三种主要颜色。重置某项颜色，就会跟随预设和深色或浅色模式。 |
+| **Border & buttons color**(边框和按钮颜色)、**Background color**(背景颜色)、**Text color**(文字颜色) | 三种主要颜色。重置某项颜色，就会跟随预设和深色或浅色模式。 |
 | **Apply preset font**(应用预设字体)、**Apply preset shape**(应用预设形状)、**Apply preset colors** | 也把这种样式带到消息、输入框和聊天控件里。默认关闭。 |
 
 Professor Mari 可以帮你制作自定义聊天样式，在聊天里告诉她就行。
@@ -182,7 +192,7 @@ Professor Mari 可以帮你制作自定义聊天样式，在聊天里告诉她�
 
 ## 只保存在本设备的设置
 
-大多数外观设置会同步到你的其他设备，**Display size**、**Chat font size**、头像样式和 **Message avatar scale** 不会。它们保存在你使用的浏览器里。想让某台设备使用完全不同的外观，可以使用 **Theme** 里的 **Look on this device**。哪些设置会同步，见[设置总览](../settings/settings-overview.md)。
+大多数外观设置会同步到你的其他设备。标为 **This device only**(仅此设备) 的设置不会同步，而是保存在你使用的浏览器里：**New layout**(新布局)、**Accent pulse**、**RGB mode**、**Display size**、**Chat font size**、**Desktop sidebar width**、**Reduced paint effects**、头像样式和 **Message avatar scale**。想让某台设备使用完全不同的外观，可以使用 **Theme** 里的 **Look on this device**。哪些设置会同步，见[设置总览](../settings/settings-overview.md)。
 
 ## 相关指南
 

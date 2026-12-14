@@ -101,10 +101,10 @@ Estas quatro macros só funcionam no Conversation Mode. Em qualquer outro modo, 
 
 | Macro | Resultado |
 | --- | --- |
-| `{{convo_display}}` | O campo **Convo Display Name** do personagem, ou o nome do card quando ele está vazio. |
-| `{{char_about}}` | O texto **About Me** atual do personagem (a substituição feita naquele chat, se houver; caso contrário, o padrão do card). |
+| `{{convo_display}}` | O campo **Nome de exibição no Convo** do personagem, ou o nome do card quando ele está vazio. |
+| `{{char_about}}` | O texto **Sobre mim** atual do personagem (a substituição feita naquele chat, se houver; caso contrário, o padrão do card). |
 | `{{persona_about}}` | O texto About Me atual da persona. |
-| `{{convo_behavior}}` | O texto **Convo Behavior** do personagem, mas só quando a opção de inserção está configurada para colocá-lo nesta macro. |
+| `{{convo_behavior}}` | O texto **Comportamento no Convo** do personagem, mas só quando a opção de inserção está configurada para colocá-lo nesta macro. |
 
 Você edita esses campos na parte **Perfil de conversa** do **Character Editor** e do **Persona Editor**. Para a configuração completa, veja [Perfis do Conversation Mode](../conversation/profiles.md).
 
@@ -144,7 +144,7 @@ O valor de `{{lastGenerationType}}` é uma etiqueta simples. Entre os valores qu
 
 A macro `{{gameStoryboardKeyframeCount}}` é fornecida aos prompts de GM do Game Mode, incluindo o **Storyboard Game Prompt** embutido. É um alvo narrativo, não uma exigência de ter exatamente aquela quantidade de parágrafos. O planejador do storyboard continua devolvendo menos tomadas quando o turno não tem momentos visuais distintos suficientes.
 
-A macro `{{agent::TYPE}}` insere a saída salva de um agente (um ajudante que roda em segundo plano e preenche coisas como o tracker de cena). O jeito mais fácil de adicioná-la é pelo **Preset Editor**: clique em **Add Section**, abra o grupo **Agent Sections** e escolha um agente. Marinara cria uma seção que já contém a etiqueta `{{agent::TYPE}}` certa. Esta macro é resolvida por último, então o texto do agente não consegue inserir mais macros no prompt.
+A macro `{{agent::TYPE}}` insere a saída salva de um agente (um ajudante que roda em segundo plano e preenche coisas como o tracker de cena). O jeito mais fácil de adicioná-la é pelo **Preset Editor**: clique em **Adicionar seção**, abra o grupo **Seções de agentes** e escolha um agente. Marinara cria uma seção que já contém a etiqueta `{{agent::TYPE}}` certa. Esta macro é resolvida por último, então o texto do agente não consegue inserir mais macros no prompt.
 
 No **Modelo de prompt** de um agente, `{{agent::TYPE}}` insere o estado salvo de um tracker ativo no chat: `world-state`, `character-tracker`, `persona-stats`, `quest`, `custom-tracker`, `inventory-tracker` ou `beholder`. É o texto que a seção desse tracker adiciona ao preset, exceto que, com Markdown, omite a linha para o narrador não descrever o estado de novo. Numa resposta normal, o agente vê o estado anterior. Ao reexecutar um agente de pós-processamento numa mensagem, vê o estado salvo nela.
 

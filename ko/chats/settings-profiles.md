@@ -2,15 +2,16 @@
 
 채팅 구성은 다시 쓸 수 있는 채팅 설정을 이름 붙여 묶어 둔 것입니다. 연결, 프롬프트 프리셋, 에이전트, 도구, 번역, 기억 회상, 고급 매개변수 등을 담습니다. 같은 옵션을 다시 설정하는 대신 채팅 구성을 다른 채팅에 적용하세요.
 
-채팅 구성은 **Chat settings**(채팅 설정) 맨 위에 있습니다. Conversation(대화)과 Roleplay(롤플레이)에서 쓸 수 있습니다. Game 채팅에는 채팅 구성 컨트롤이 표시되지 않습니다.
+채팅 구성은 **Chat settings**(채팅 설정) 맨 위에 있습니다. Chat settings 위쪽의 **Edit**를 클릭하면 **Chat setup** 행이 표시됩니다. Conversation(대화)과 Roleplay(롤플레이)에서 쓸 수 있습니다. Game 채팅에는 채팅 구성 컨트롤이 표시되지 않습니다.
 
 **프롬프트 프리셋**은 다릅니다. 프롬프트 프리셋은 시스템 프롬프트의 구조와 생성 값을 정하며, **Library → Presets**(라이브러리 → 프리셋) 페이지에서 편집합니다. [Preset Editor와 프롬프트 관리](../prompts/presets.md)를 참고하세요. 채팅 구성은 그보다 넓은 묶음이며, 프롬프트 프리셋을 항목 하나로 담을 수 있습니다.
 
 ## 채팅 구성 적용하기
 
 1. 바꾸려는 채팅을 연 다음 **Chat settings**를 여세요. [채팅 설정 개요](chat-settings.md)를 참고하세요.
-2. **Chat setup**(채팅 구성) 드롭다운을 여세요. 라벨은 **Apply a chat setup to this chat**(이 채팅에 채팅 구성 적용)입니다.
-3. 이름을 보고 채팅 구성을 고르세요.
+2. Chat settings 위쪽의 **Edit**(휴대폰이나 태블릿에서는 연필)를 클릭하세요.
+3. 위쪽의 **Chat setup**(채팅 구성) 드롭다운(**Apply a chat setup to this chat**(이 채팅에 채팅 구성 적용)으로 표시됨)을 열고 이름으로 채팅 구성을 고르세요. **Find a setting**(설정 찾기)에 `chat setup`을 입력해도 이동할 수 있습니다.
+4. **Done**(완료)을 클릭하세요.
 
 채팅이 곧바로 바뀝니다. 채팅 구성이 **Hide summarised messages**(요약된 메시지 숨기기)를 켜거나 끄면, 채팅의 요약된 메시지도 그 순간 모델에게서 숨겨지거나 다시 보입니다.
 
@@ -44,11 +45,11 @@
 
 ## 채팅 구성 탭
 
-채팅 밖에서 채팅 구성을 관리하려면 **Presets**(프리셋) 패널을 열고 **Chat setups**(채팅 구성) 탭을 고르세요. 모든 Conversation 및 Roleplay 채팅 구성이 표시되며, 각 모드의 **Default**(기본값)가 먼저 나옵니다. 목록 위의 버튼(**All**(전체), **Conversation**(대화), **Roleplay**(롤플레이))은 모드별로 필터링하고, **Search chat setups**(채팅 구성 검색)는 이름으로 필터링합니다. 별은 각 모드에서 새 채팅에 쓰는 기본 채팅 구성을 나타냅니다.
+채팅 밖에서 채팅 구성을 관리하려면 **Presets**(프리셋) 패널을 열고 **Chat setups**(채팅 구성) 탭을 고르세요. 모든 Conversation 및 Roleplay 채팅 구성이 표시되며, 각 모드의 **Default**(기본값)가 먼저 나옵니다. 목록 위의 버튼(**All**(전체), **Conversation**(대화), **Roleplay**(롤플레이))은 모드별로 필터링하고, **Search chat setups**(채팅 구성 검색)는 이름으로 필터링합니다. 핀은 각 모드에서 새 채팅에 쓰는 기본 채팅 구성을 나타냅니다.
 
 - 채팅 구성을 클릭하면 화면 가운데의 채팅 구성 편집기에서 열립니다. **Back**은 변경 내용을 저장하고, **Cancel**(취소)은 버립니다. **Default** 채팅 구성은 편집할 수 없으므로 열리지 않습니다.
 - **Create chat setup**(채팅 구성 만들기)은 빈 채팅 구성을 엽니다. **Conversation**과 **Roleplay** 버튼으로 모드를 고르세요. 저장된 채팅 구성은 모드가 유지됩니다.
-- 행에 마우스를 올리면 별을 눌러 기본 프로필로 지정하거나 복제, 내보내기, 삭제를 할 수 있습니다. 휴대폰에서는 이 버튼들이 항상 행 오른쪽 끝에 표시됩니다.
+- 행에 마우스를 올리면 핀을 눌러 기본 프로필로 지정하거나 복제, 내보내기, 삭제를 할 수 있습니다. 휴대폰에서는 이 버튼들이 항상 행 오른쪽 끝에 표시됩니다.
 - **Select chat setups**(채팅 구성 선택)는 여러 채팅 구성을 한 번에 내보내거나 삭제합니다. **Select all chat setups**(모든 채팅 구성 선택)는 삭제할 수 없는 Default 채팅 구성을 건너뜁니다. 각 채팅 구성은 별도 파일로 내보내집니다.
 - **Import chat setup (.json)**(채팅 구성 가져오기, .json)은 `.marinara-settings-profile.json` 파일을 불러옵니다.
 
@@ -77,7 +78,7 @@ Chat settings의 **Edit**는 여전히 채팅 위의 창으로 빌더를 엽니�
 
 ## 기본 채팅 구성 정하기
 
-드롭다운 옆의 별은 그 모드의 새 채팅에 자동으로 쓰일 채팅 구성을 표시합니다. 기본 채팅 구성은 모드마다 하나만 지정할 수 있습니다. 라벨은 **Mark this chat setup as default for new chats in this mode**(이 모드의 새 채팅에서 이 채팅 구성을 기본 채팅 구성으로 지정), **This chat setup is the default for new chats in this mode**(이 채팅 구성은 이 모드의 새 채팅에서 기본값으로 사용됩니다), **Select a chat setup to mark it as default**(기본 채팅 구성으로 지정할 채팅 구성을 선택하세요)입니다. 빌더에서 **Make this the default**를 체크해도 됩니다.
+드롭다운 옆의 핀은 그 모드의 새 채팅에 자동으로 쓰일 채팅 구성을 표시합니다. 기본 채팅 구성은 모드마다 하나만 지정할 수 있습니다. 라벨은 **Mark this chat setup as default for new chats in this mode**(이 모드의 새 채팅에서 이 채팅 구성을 기본 채팅 구성으로 지정), **This chat setup is the default for new chats in this mode**(이 채팅 구성은 이 모드의 새 채팅에서 기본값으로 사용됩니다), **Select a chat setup to mark it as default**(기본 채팅 구성으로 지정할 채팅 구성을 선택하세요)입니다. 빌더에서 **Make this the default**를 체크해도 됩니다.
 
 ## 채팅 구성 가져오기와 내보내기
 
@@ -91,7 +92,7 @@ Conversation과 Roleplay에는 각각 기본 제공 **Default** 채팅 구성이
 
 ## 즐겨찾는 창 배치
 
-Chat settings 제목 표시줄의 **Reset view**(보기 초기화) 옆 별은 새 채팅에 쓸 즐겨찾는 창 배치를 저장합니다. **Chat setup** 드롭다운 옆의 별은 그와 달리 기본 채팅 구성을 고릅니다. 사용 순서는 [새 채팅의 배치 고르기](chat-settings.md#choosing-a-layout-for-new-chats)를 참고하세요.
+Chat settings 제목 표시줄의 **Reset view**(보기 초기화) 옆 핀은 새 채팅에 쓸 즐겨찾는 창 배치를 저장합니다. **Chat setup** 드롭다운 옆의 핀은 그와 달리 기본 채팅 구성을 고릅니다. 사용 순서는 [새 채팅의 배치 고르기](chat-settings.md#choosing-a-layout-for-new-chats)를 참고하세요.
 
 새 채팅이 저장된 배치가 있는 기본 채팅 구성을 쓰면, 그 배치가 즐겨찾는 배치보다 우선합니다. 저장된 배치가 없는 채팅 구성은 즐겨찾는 배치에서 온 배치를 포함해 채팅의 배치를 유지합니다. 그래도 채팅 구성은 자체 배치 안내 설정(이 설정이 없는 예전 채팅 구성은 안내를 표시합니다)과 자체 Scoped regex scripts 방식을 적용하며, 방식이 없으면 프롬프트 프리셋의 기본값을 사용합니다.
 

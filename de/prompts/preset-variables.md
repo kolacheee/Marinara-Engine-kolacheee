@@ -12,16 +12,16 @@ Eine Variable mit mehreren Optionen ist standardmäßig eine Einfachauswahl. Gew
 
 | Art | So bekommst du sie | Verhalten |
 | --- | --- | --- |
-| **Boolean Toggle** | Gib der Variable genau eine Option. | Ein Ein-/Aus-Schalter. An fügt den Wert der Option ein. Aus fügt nichts ein. |
+| **Ein/Aus-Schalter** | Gib der Variable genau eine Option. | Ein Ein-/Aus-Schalter. An fügt den Wert der Option ein. Aus fügt nichts ein. |
 | **Multi-Select** (Mehrfachauswahl) | Schalte **Multi-Select** ein. | Es lassen sich mehrere Optionen wählen. Die Werte werden mit einem Trennzeichen verbunden, standardmäßig `, `. Aus Romance, Fantasy und Action wird „Romance, Fantasy, Action“. |
-| **Random Pick** (Zufallsauswahl) | Schalte **Random Pick** ein. | Bei einer Variable mit Einfachauswahl wählt Marinara für jeden neuen Chat zufällig eine Option vor, und die Wahl bleibt fest, bis du sie änderst. Ist **Multi-Select** an, wird ein Pool aus Optionen gewählt, und jede Antwort zieht eine Option daraus. |
+| **Zufallsauswahl** | Schalte **Zufallsauswahl** ein. | Bei einer Variable mit Einfachauswahl wählt Marinara für jeden neuen Chat zufällig eine Option vor, und die Wahl bleibt fest, bis du sie änderst. Ist **Multi-Select** an, wird ein Pool aus Optionen gewählt, und jede Antwort zieht eine Option daraus. |
 
 ## Eine Preset-Variable anlegen
 
 1. Öffne **Bibliothek → Presets** und klick auf ein Preset, um den **Preset-Editor** zu öffnen.
 2. Klick in der linken Spalte des Editors auf **Variablen**. Im klassischen Layout wechselst du zum Tab **Abschnitte** und scrollst zum Panel **Preset-Variablen** ganz unten.
 3. Klick auf **Variable hinzufügen**. Eine neue Variablen-Karte erscheint. Klick darauf, um sie aufzuklappen.
-4. Leg den **Variable Name** (Variablenname) fest. Das Feld behält nur Buchstaben, Ziffern und Unterstriche. Diesen Namen schreibst du in die Klammern.
+4. Leg im Feld **Variablenname** den Namen fest. Das Feld behält nur Buchstaben, Ziffern und Unterstriche. Diesen Namen schreibst du in die Klammern.
 5. Fülle **Question (shown to user)** aus. Diesen Text liest, wer die Auswahl trifft.
 6. Bearbeite die Liste **Options** (Optionen). Jede Option hat ein **Label** (Beschriftung), das angezeigt wird, und einen **Value** (Wert), also den Text, der in den Prompt eingefügt wird. Ein leerer Wert fügt nichts ein.
 7. Wähle unter **Presentation** (Darstellung) **Auto**, eine Schaltflächen-Variante (**Radios** oder **Checkboxes**) oder eine kompakte Variante (**Dropdown** oder **Listbox**). Schalte **Alphabetical option display** ein, um die Optionen nach Beschriftung zu sortieren.
@@ -33,19 +33,19 @@ Eine Variable behält immer mindestens eine Option. Versuchst du, die letzte zu 
 
 ## Die Variablen beantworten
 
-Weist du einem Chat ein Preset mit Variablen zu, öffnet sich das Fenster **Configure Preset Variables** (Preset-Variablen konfigurieren). Darin steht: „This preset has configurable variables. Select option(s) for each to customize your experience.“
+Weist du einem Chat ein Preset mit Variablen zu, öffnet sich das Fenster **Preset-Variablen einrichten**. Darin steht: „This preset has configurable variables. Select option(s) for each to customize your experience.“
 
 Jede Variable zeigt ihre Frage, ihren Platzhalter, etwa `{{tone}}`, und gegebenenfalls ein Abzeichen (**Boolean toggle**, **Multi-select** oder **Random pick**).
 
 1. Wähle für jede Variable einen Wert.
-2. Klick auf **Confirm Choices** (Auswahl bestätigen).
+2. Klick auf **Auswahl bestätigen**.
 
 Die anderen Schaltflächen:
 
 - **Save as default** (als Standard speichern) speichert deine Auswahl im Preset, sodass sie beim nächsten Mal schon eingetragen ist.
 - **Skip** (überspringen) schließt das Fenster, ohne zu speichern.
 
-**Confirm Choices** bleibt gesperrt, bis jede Variable mit Einfachauswahl einen Wert hat. Variablen vom Typ **Boolean toggle** und **Multi-select** blockieren die Schaltfläche nicht, auch wenn dort nichts gewählt ist. Wechselst du zu einem anderen Preset, verwirft Marinara deine Auswahl für das bisherige.
+**Auswahl bestätigen** bleibt gesperrt, bis jede Variable mit Einfachauswahl einen Wert hat. Variablen vom Typ **Boolean toggle** und **Multi-select** blockieren die Schaltfläche nicht, auch wenn dort nichts gewählt ist. Wechselst du zu einem anderen Preset, verwirft Marinara deine Auswahl für das bisherige.
 
 ## Antworten nachträglich ändern
 
@@ -57,7 +57,7 @@ Marinara löst zuerst eingebaute Makros wie `{{user}}` und `{{char}}` auf. Danac
 
 ## Decision-Blöcke in Optionen
 
-Der Wert einer Option kann wie jeder andere Prompt-Text einen Decision-Block `{{#if decision:"..."}}` enthalten. Nur die Optionen, die im Chat ausgewählt sind, werden abgefragt, und sie zählen zu **Decision statements per turn** (Decision-Aussagen pro Zug). Bei einer Variable vom Typ **Random Pick** wird jede Option im Pool abgefragt, weil jede gezogen werden könnte. Siehe [Das Decision-Modell fragen](conditional-prompts.md#asking-the-decision-model).
+Der Wert einer Option kann wie jeder andere Prompt-Text einen Decision-Block `{{#if decision:"..."}}` enthalten. Nur die Optionen, die im Chat ausgewählt sind, werden abgefragt, und sie zählen zu **Decision statements per turn** (Decision-Aussagen pro Zug). Bei einer Variable vom Typ **Zufallsauswahl** wird jede Option im Pool abgefragt, weil jede gezogen werden könnte. Siehe [Das Decision-Modell fragen](conditional-prompts.md#asking-the-decision-model).
 
 Der Wert einer Variable landet dort, wo ihr `{{name}}` steht. Ändert eine Decision diesen Wert weit oben in einem Preset, kann viel von der Prompt-Cache-Wiederverwendung des Dienstes verloren gehen. Setz häufig wechselnde Inhalte weiter nach hinten. Siehe [Decision-Blöcke und Prompt-Caching](presets.md#decision-blocks-and-prompt-caching).
 

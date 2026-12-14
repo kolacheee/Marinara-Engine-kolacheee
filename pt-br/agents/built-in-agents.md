@@ -204,7 +204,7 @@ Acompanha a roupa de cada personagem por parte do corpo, os itens que ele segura
 
 - **Fase**: Post-Processing.
 - **Onde funciona**: só em Roleplay.
-- **Configurações principais**: adicione em **Configurações do chat → Agents → Tracker Agents** (configurações do chat → agentes → agentes de acompanhamento) e depois abra **Configure Beholder** para escolher a conexão, o modelo, o prompt, o contexto e os limites de saída. **Add as Prompt Section** vem ativado por padrão.
+- **Configurações principais**: adicione em **Configurações do chat → Agentes → Trackers** e depois abra **Configure Beholder** para escolher a conexão, o modelo, o prompt, o contexto e os limites de saída. **Add as Prompt Section** vem ativado por padrão.
 - **Modelo de prompt**: escolha o modelo de prompt que corresponde ao modelo por trás da conexão do Beholder. Marinara não consegue detectar o modelo, então essa escolha é manual. Uma escolha errada não é fatal, mas dá resultados piores.
   - **SOTA model — one prompt** (modelo SOTA – um prompt, padrão): uma chamada que abrange todos os campos acompanhados. Use um modelo geral forte.
   - **Beholder local model — five passes** (modelo local Beholder – cinco passagens): cinco chamadas específicas, uma por categoria acompanhada, para o extrator [Beholder](https://huggingface.co/GetBeholder/Beholder-GGUF) treinado para essa tarefa e servido no seu computador (por exemplo, `Beholder-Q8_0.gguf` por koboldcpp ou llama.cpp). Esse modelo responde uma categoria de cada vez, então o modelo de prompt único retorna um estado parcial. Ele roda offline e sem custo.
@@ -241,7 +241,7 @@ Gerencia o inventário da persona ativa, os espaços de equipamento, as quantida
 - **Fase**: Post-Processing, com o contexto do inventário enviado às respostas seguintes.
 - **Onde funciona**: Roleplay. Ele acompanha a persona ativa, não os membros do grupo nem os NPCs.
 - **Disponibilidade**: requer Engine **2.4.6+**.
-- **Configuração inicial**: instale e reinicie quando solicitado. Em cada chat de Roleplay, ative os agentes em **Configurações do chat → Agents**, adicione Quartermaster em **Tracker Agents** e escolha a conexão de modelo dele. Abra o painel flutuante pelo botão acima do Painel de trackers.
+- **Configuração inicial**: instale e reinicie quando solicitado. Em cada chat de Roleplay, ative os agentes em **Configurações do chat → Agents**, adicione Quartermaster em **Trackers** e escolha a conexão de modelo dele. Abra o painel flutuante pelo botão acima do Painel de trackers.
 - **Controles principais**: equipar e guardar itens, salvar trajes, restaurar o inventário ou reverter mudanças recentes do tracker e exportar ou importar a configuração de um chat. A geração de imagens usa uma conexão de imagem própria. Leia o [guia do pacote Quartermaster](https://github.com/Pasta-Devs/Marinara-Agents/blob/main/packages/quartermaster/README.md) antes de ativar a macro de aparência ou a substituição do avatar.
 
 ### Relationship Tracker
@@ -251,7 +251,7 @@ Mantém uma rede editável de relações entre os cards de personagem de um chat
 - **Fase**: Post-Processing, com o contexto das relações enviado às respostas seguintes.
 - **Onde funciona**: chats de Roleplay em grupo.
 - **Disponibilidade**: requer Engine **2.4.4+** (abaixo de 4.0.0).
-- **Configuração inicial**: instale e reinicie quando solicitado. Em cada chat de Roleplay, ative os agentes em **Configurações do chat → Agents**, adicione-o em **Tracker Agents** e escolha a conexão de modelo dele. A rede aparece no Painel de trackers. Selecione ali **All relationships** (todas as relações) ou **Scene-only relationships** (somente relações da cena) uma vez para iniciar o chat.
+- **Configuração inicial**: instale e reinicie quando solicitado. Em cada chat de Roleplay, ative os agentes em **Configurações do chat → Agents**, adicione-o em **Trackers** e escolha a conexão de modelo dele. A rede aparece no Painel de trackers. Selecione ali **All relationships** (todas as relações) ou **Scene-only relationships** (somente relações da cena) uma vez para iniciar o chat.
 - **Controles principais**: **All relationships** ou **Scene-only relationships** para o contexto do prompt, **Update from History** (atualizar pelo histórico) para analisar as mensagens recentes, edição e bloqueio manuais e **Resume automatic updates** (retomar atualizações automáticas). **Histórico do chat** (padrão de 5 mensagens), **Presence lookback** (histórico de presença; padrão de 15) e a quantidade de mensagens da análise do histórico são controles separados. Consulte o [guia do pacote Relationship Tracker](https://github.com/Pasta-Devs/Marinara-Agents/blob/main/packages/relationship-tracker/README.md).
 
 ### Memory Nag

@@ -5,7 +5,7 @@ Such dir dein Symptom heraus und folge dann der Lösung. Die meisten Probleme ve
 ## Erste Versuche
 
 1. Lade die Seite vollständig neu, also ohne Cache: <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>R</kbd> unter Windows oder Linux, <kbd>⌘</kbd>+<kbd>Shift</kbd>+<kbd>R</kbd> auf dem Mac.
-2. Such in der Server-Konsole (dem Terminal-Fenster, in dem Marinara läuft) nach roten Fehlerzeilen. Sie nennen meist das eigentliche Problem. Läuft der Server woanders (auf einem NAS, einem VPS oder in Docker), öffne **Einstellungen → Erweitert → Konsole öffnen**, um dieselben Zeilen in der App zu lesen.
+2. Such in der Server-Konsole (dem Terminal-Fenster, in dem Marinara läuft) nach roten Fehlerzeilen. Sie nennen meist das eigentliche Problem. Läuft der Server woanders (auf einem NAS, einem VPS oder in Docker), öffne **Einstellungen → Erweitert → Fehlerbehebung → Konsole öffnen**, um dieselben Zeilen in der App zu lesen.
 3. Willst du um Hilfe bitten, schalte zuerst den **Debug mode** (Debug-Modus) ein. Siehe [Weitere Hilfe bekommen](#get-more-help).
 
 ## Mein Charakter antwortet nicht
@@ -48,20 +48,20 @@ Wenn du eine Seite zum ersten Mal öffnest, kann es einen Moment dauern, bis die
 
 1. Öffne **Einstellungen → Erweitert → Fehlerbehebung** und schalte **Show tap timings** ein. Die Einstellung gilt nur für dieses Gerät.
 2. Nutze die App wie gewohnt. Ein kleines dunkles Feld unten links listet deine letzten Tippaktionen auf.
-3. Jede Zeile zeigt zuerst, worauf du getippt hast, dann `shown · smooth · longest frame · server`, alles in Millisekunden (ms, Tausendstelsekunden).
+3. Jede Zeile zeigt zuerst, worauf du getippt hast, dann `shown · smooth · longest frame · loads`, alles in Millisekunden (ms, Tausendstelsekunden).
 
 | Messwert | Bedeutung |
 | --- | --- |
 | **shown** | Zeit bis zur ersten Änderung auf dem Bildschirm nach dem Tippen. |
 | **smooth** | Zeit, bis sich der Bildschirm nicht mehr verändert hat. Grün heißt, alles ist in Ordnung; über 400 wird der Wert rot, und du bemerkst die Wartezeit. |
 | **longest frame** | Der längste einzelne Ruckler währenddessen. |
-| **server** | Wie viele Anfragen das Tippen ausgelöst hat und wann die letzte fertig war. Ein Strich bedeutet, dass es keine gab. |
+| **loads** | Wie viele Anfragen das Tippen ausgelöst hat und wann die letzte fertig war. Ein Strich bedeutet, dass es keine gab. |
 
 Das kannst du versuchen:
 
-- Macht **server** den größten Teil von **smooth** aus, liegt die Wartezeit am Server oder Netzwerk, nicht an der Anzeige. Ein Server im selben WLAN ist schneller als einer, den du über das Internet erreichst.
-- Ist **smooth** hoch und steht bei **server** ein Strich, ist die Anzeige langsam. Schalte das Theme kurz aus (dreimal <kbd>Esc</kbd> oder `?safe` am Ende der Adresse) und tippe noch einmal auf dasselbe. Geht es deutlich schneller, ist das Theme die Ursache. Sag seinem Autor Bescheid oder lies [Ein Theme schnell halten](appearance/theme-author-guide.md#keeping-a-theme-fast).
-- Unter **Einstellungen → Erscheinungsbild → Effekte** findest du **Umgebungsanimationen & -effekte reduzieren** und **Reduzierte Paint-Effekte**. Beide sorgen auf langsameren Geräten für eine flüssigere Anzeige.
+- Macht **loads** den größten Teil von **smooth** aus, liegt die Wartezeit am Server oder Netzwerk, nicht an der Anzeige. Ein Server im selben WLAN ist schneller als einer, den du über das Internet erreichst.
+- Ist **smooth** hoch und steht bei **loads** ein Strich, ist die Anzeige langsam. Schalte das Theme kurz aus (dreimal <kbd>Esc</kbd> oder `?safe` am Ende der Adresse) und tippe noch einmal auf dasselbe. Geht es deutlich schneller, ist das Theme die Ursache. Sag seinem Autor Bescheid oder lies [Ein Theme schnell halten](appearance/theme-author-guide.md#keeping-a-theme-fast).
+- Unter **Einstellungen → Erscheinungsbild → Effekte** findest du **Umgebungseffekte reduzieren** und **Reduzierte Paint-Effekte**. Beide sorgen auf langsameren Geräten für eine flüssigere Anzeige.
 
 Wenn du eine langsame Stelle meldest, füge die zugehörige Messzeile hinzu. Schalte **Show tap timings** danach wieder aus.
 
@@ -84,11 +84,18 @@ Fehler bei der Generierung erscheinen als Toast-Meldung am unteren Bildschirmran
 | **No API connection configured for this chat** | Der Chat hat keine Verbindung. Füg unter **Connections** eine hinzu und wähl sie dann für den Chat aus. Siehe [Verbindung zu einem KI-Anbieter herstellen](connections/connecting-to-a-provider.md). |
 | Das Modell akzeptiert einen Parameter nicht | Öffne **Chat-Einstellungen → Erweiterte Parameter** und schalte den Schalter neben dem Parameter aus, den die Toast-Meldung nennt. |
 | Das Modell verlangt einen Parameter | Schalte den Schalter dieses Parameters ein. |
-| **This model's chat template needs user and assistant messages to take turns** | Manche lokalen Modelle, etwa Mistral-basierte Modelle unter llama.cpp, brauchen abwechselnde Nachrichten. Marinara führt aufeinanderfolgende Nachrichten zusammen und versucht es einmal erneut. Bleibt der Fehler, stell **Post-Processing Messages** (Nachbearbeitung der Nachrichten) unter **Chat-Einstellungen → Erweiterte Parameter** auf **Single User Message** (eine einzige Nutzernachricht) oder betreib das Modell mit einer weniger strengen Chat-Vorlage. |
+| **This model's chat template needs user and assistant messages to take turns** | Manche lokalen Modelle, etwa Mistral-basierte Modelle unter llama.cpp, brauchen abwechselnde Nachrichten. Marinara führt aufeinanderfolgende Nachrichten zusammen und versucht es einmal erneut. Bleibt der Fehler, stell **Nachbearbeitung der Nachrichten** unter **Chat-Einstellungen → Erweiterte Parameter** auf **Verlauf als eine Nachricht senden** oder betreib das Modell mit einer weniger strengen Chat-Vorlage. |
 | **The AI returned an empty response. Try sending your message again.** | Schick die Nachricht noch einmal ab. Passiert das wieder, probier ein anderes Modell oder eine andere Verbindung. |
 | **The model declined this request** | Das Modell hat sich geweigert, diese Antwort zu schreiben. Siehe in Game Mode [Das Modell lehnt einen Zug ab](game/getting-started.md#the-model-declines-a-turn). Versuch es andernorts erneut und probier dann ein anderes Modell, Preset oder eine andere Charakterkarte. |
 | **A generation is already in progress for this chat** | Eine Antwort wird noch gestreamt. Warte oder klick auf **Stop** und versuch es dann erneut. |
 | **No connections are marked for the random pool** | Das zufällige Routing ist eingeschaltet, aber keine Verbindung ist im Pool. Füg eine hinzu oder schalte das zufällige Routing aus. |
+| **The server refused the connection. It may be off, or the port may be wrong.**, **... hat die Verbindung abgelehnt. Läuft der Server?**, **Der Server hat die Verbindung abgelehnt. Er ist möglicherweise ausgeschaltet.** | Unter dieser Adresse lauscht nichts. Starte den Server (Ollama, LM Studio, KoboldCpp und so weiter) und prüfe den Port in der Adresse der Verbindung. Siehe [Ein lokales oder selbst gehostetes Modell verbinden](connections/local-self-hosted.md#test-the-connection). |
+| **Marinara couldn't reach the server. Check the address, and that the server is running.**, **... konnte nicht erreicht werden. Prüf deine Internetverbindung oder die Adresse in dieser Verbindung.**, **Marinara konnte ... nicht erreichen. Prüfe die Adresse oder versuche es erneut.**, **Keine Antwort unter dieser Adresse. Läuft der Server?**, **Keine Antwort erhalten: Deine KI-Verbindung war nicht erreichbar.** | Marinara hat keine Antwort erhalten. Prüfe die Adresse auf Tippfehler und deine Internetverbindung. Für einen Server auf einem anderen Computer in deinem Netzwerk siehe [Einen Server auf einem anderen Computer erreichen](connections/local-self-hosted.md#reach-a-server-on-another-computer). Ist die Adresse ein Tunnel, kann er abgelaufen sein: Füge seine neue Adresse ein. |
+| **Der Server konnte nicht erreicht werden. Prüfe deine Verbindung und wähle dann „Wiederholen“ an der Antwort.**, **Server nicht erreichbar** | Dein Browser hat die Verbindung zu Marinara selbst verloren, nicht zum KI-Dienst. Prüfe, ob Marinara noch läuft, und nutze dann **Wiederholen** an der Antwort. Unter Android siehe [Marinara reagiert erst wieder, wenn Termux im Vordergrund ist](#marinara-stops-responding-until-termux-is-in-the-foreground). |
+| **The service turned the key down (401). Check the key, or sign in again.**, **Schlüssel nicht akzeptiert (401). Prüfe, ob du ihn vollständig kopiert hast.**, **Keine Antwort erhalten: Deine KI-Verbindung hat die Anfrage abgelehnt. Prüfe ihren API-Key oder ihr Konto.** | Der Dienst hat den Schlüssel nicht akzeptiert (401 oder 403). Füge ihn ohne Leerzeichen erneut in der Verbindung ein und prüfe, ob das Konto aktiv ist und Guthaben hat. |
+| **Nothing was found at this address or model ID (404). Check both.**, **Der Server hat mit 404 geantwortet. Prüfe die Adresse.**, **Adresse nicht gefunden.** | Die Adresse ist erreichbar, aber falsch. Eine OpenAI-kompatible Adresse endet meist auf `/v1` (zum Beispiel `http://localhost:1234/v1`). Prüfe auch den Modellnamen. Siehe [Adressen gängiger lokaler Server](connections/local-self-hosted.md#addresses-of-common-local-servers). |
+| **This model or its server doesn't accept tool calls. Pick a model that does.**, **One of Professor Mari's tools could not run.** | Professor Maris Verbindung unterstützt möglicherweise keine Tool-Aufrufe, wie es bei manchen lokalen Servern und Proxys der Fall ist. Wähle eine andere Verbindung für sie oder ein Modell, das Tool-Aufrufe unterstützt. Siehe [Eine Verbindung für sie wählen](home/professor-mari.md#pick-a-connection-for-her). |
+| **The server took too long to answer. It may be busy; try again in a moment.** | Der Server hat nicht rechtzeitig geantwortet. Ein lokaler Server lädt vielleicht noch das Modell, oder ein Online-Dienst ist ausgelastet. Warte einen Moment und sende erneut. Eine Testnachricht gibt nach 120 Sekunden auf; **Abbrechen** stoppt sie früher. |
 | Jede Nachricht scheitert mit einem Netzwerkfehler, und dein Computer erreicht das Internet nur über einen Proxy | Teile Marinara den Proxy mit. Siehe [Ausgehender HTTP-Proxy](CONFIGURATION.md#outbound-http-proxy). |
 
 ## Nach einem Update
@@ -285,7 +292,7 @@ Zusammenfassungen brauchen eine funktionierende Verbindung für Text.
 
 ## Probleme mit dem Card Browser
 
-Der **Card Browser** durchsucht öffentliche Charakterseiten. Öffne ihn mit der Schaltfläche **Download** (Herunterladen) oben im Panel **Characters** (Charaktere) oder **Personas**.
+Der **Card Browser** durchsucht öffentliche Charakterseiten. Öffne ihn über **Online suchen** oben unter **Bibliothek → Charaktere** oder **Bibliothek → Personas**. (Im klassischen Layout ist es die Schaltfläche **Download** oben im Panel **Charaktere** oder **Personas**.)
 
 - **JannyAI zeigt eine Cloudflare-Sperre.** Besuch die JannyAI-Seite einmal im selben Browser, um die Prüfung zu bestehen, und versuch es dann erneut.
 - **Der Pygmalion-Login funktioniert nach einem Neustart nicht mehr.** Das ist normal. Dieser Login liegt nur im Arbeitsspeicher des Servers. Öffne das Login-Fenster und füg dein Token erneut ein.

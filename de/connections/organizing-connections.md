@@ -85,7 +85,7 @@ Jede Antwort greift dann auf ein zufälliges Modell aus deinem Shuffle-Pool zur�
 
 Jedes Modell im Pool hat dieselbe Chance, solange du den Modellen keine Gewichtungen gibst. Nutze Gewichtungen, wenn ein Modell die meisten Antworten schreiben soll und die anderen für Abwechslung sorgen sollen.
 
-1. Öffne **Einstellungen → Erweitert → Funktionen** und schalte **Gewichtetes Shuffle** ein.
+1. Öffne **Einstellungen → Erweitert → Zeitlimits & Wiederholungen** und schalte **Gewichtetes Shuffle** ein. Du kannst in den Einstellungen auch nach `weighted` suchen.
 2. Öffne in einem Chat **Modell für diesen Chat** und wähl **Shuffle**.
 3. Gib in das Feld neben jedem Modell im Pool eine Gewichtung ein. Drück dann <kbd>Enter</kbd> oder klick außerhalb des Felds.
 

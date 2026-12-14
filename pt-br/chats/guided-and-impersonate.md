@@ -129,7 +129,7 @@ Para voltar ao padrão, digite `/impersonate_prompt reset`. O apelido é `/imp_p
 
 Os Quick replies acrescentam alternativas de um clique ao **Send**, para você não precisar digitar um comando de barra.
 
-As respostas rápidas vêm ativadas por padrão, com as três ações. Para mudá-las:
+As respostas rápidas vêm ativadas por padrão, com as três ações que você pode escolher em Configurações. Em um chat de Roleplay, o menu mostra quatro, porque **Personificar** traz sua opção complementar (**Personificar como rascunho** ou **Personificar e publicar**). Para mudá-las:
 
 1. Abra **Configurações → Conversando → Caixa de mensagem**.
 2. Desative **Respostas rápidas** para ocultar o botão, ou expanda a opção para escolher quais ações aparecem.

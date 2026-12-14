@@ -13,7 +13,7 @@ Un `.zip` est un seul fichier qui en contient beaucoup d'autres. Les deux option
 
 **Avant de commencer :** sur l'ordinateur qui exécute Marinara, ces outils fonctionnent tout de suite. Depuis un téléphone, une tablette ou tout autre appareil, définis le secret d'administration sur le serveur et saisis la même valeur dans **Settings → Advanced → Security** (Paramètres → Avancé → Sécurité). Le secret d'administration est un mot de passe dans le fichier `.env` du serveur, sous le nom `ADMIN_SECRET`. Voir la section "Privileged APIs (ADMIN_SECRET)" de la [référence de configuration du serveur](../CONFIGURATION.md) et l'[accès à distance](../REMOTE_ACCESS.md).
 
-## Download Backup
+## Télécharger la sauvegarde
 
 1. Ouvre **Settings → Data**.
 2. Dans **Sauvegarde et restauration**, clique sur **Télécharger la sauvegarde**. Le bouton affiche **Creating backup…**.
@@ -88,7 +88,7 @@ Si tu importes deux fois le même profil, Marinara met à jour tes éléments et
 
 ### Ajouter seulement ce qui manque
 
-Pour récupérer quelque chose que tu as supprimé sans perdre les modifications faites depuis, active **Keep my current versions, only add what's missing** (garder mes versions actuelles, ajouter seulement ce qui manque) au-dessus de **Importer un profil (JSON/ZIP)**, puis importe comme indiqué plus haut. Chaque élément et chaque fichier déjà présent dans Marinara reste tel quel, et seul ce que Marinara n'a pas est ajouté. Cela comprend tout ce que tu as supprimé depuis l'enregistrement du fichier, comme des messages individuels ou des entrées de lorebook, pas seulement l'élément que tu voulais récupérer. La mémoire à long terme compte comme un seul élément : si Marinara en a déjà, celle du fichier n'est pas ajoutée.
+Pour récupérer quelque chose que tu as supprimé sans perdre les modifications faites depuis, active **Keep my current versions, only add what's missing** (garder mes versions actuelles, ajouter seulement ce qui manque) sous **Importer un profil (JSON/ZIP)**, puis importe comme indiqué plus haut. Chaque élément et chaque fichier déjà présent dans Marinara reste tel quel, et seul ce que Marinara n'a pas est ajouté. Cela comprend tout ce que tu as supprimé depuis l'enregistrement du fichier, comme des messages individuels ou des entrées de lorebook, pas seulement l'élément que tu voulais récupérer. La mémoire à long terme compte comme un seul élément : si Marinara en a déjà, celle du fichier n'est pas ajoutée.
 
 Rien n'est remplacé, donc Marinara n'enregistre aucune copie de sécurité, et **Annuler le dernier import** annule toujours l'import précédent.
 
@@ -107,7 +107,7 @@ L'annulation remet tes versions des éléments et des fichiers remplacés par le
 L'annulation ne réactive pas ce que l'import a désactivé par sécurité. Réactive ces éléments à la main :
 
 - ton thème actif ;
-- les extensions personnelles (examine-les à nouveau dans **Réglages → Modules**) ;
+- les extensions personnelles (examine-les à nouveau dans **Bibliothèque → Extensions**) ;
 - les outils personnalisés qui exécutent un script ou un webhook ;
 - les souvenirs de Professor Mari.
 

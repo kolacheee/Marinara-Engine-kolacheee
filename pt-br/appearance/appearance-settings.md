@@ -2,6 +2,8 @@
 
 A aba **Aparência** muda o visual do Marinara: cores, tamanho do texto, espaçamento, planos de fundo e os botões e janelas do chat. As abas **Conversation**, **Roleplay** e **Game** ao lado dela definem o estilo de cada modo de chat.
 
+Quatro seletores mudam o visual. A linha abaixo de **Tema** explica o que cada um faz: **Estilo visual** é o visual de base, um **Tema CSS** muda o estilo do aplicativo inteiro por cima dele, **Estilo dos widgets do chat** (**Botões e janelas do chat**) muda só os botões e as janelas do chat, e o **Tema** próprio de um chat em **Configurações do chat** prevalece naquele chat. No celular, toque em **?** ao lado de **Aparência** para ler a explicação.
+
 Procurando outra coisa?
 
 - Um visual pronto ou um tema próprio: [Temas de CSS personalizados](custom-css-themes.md).
@@ -15,14 +17,16 @@ Procurando outra coisa?
 2. Clique na aba **Aparência**.
 3. Clique no nome de uma seção na linha abaixo das abas para ir até ela, ou role a página.
 
+No celular, **Configurações → Aparência** é uma lista de seções. Toque em uma para abri-la. **Layout** só aparece no celular ou tablet no aplicativo para Android.
+
 | Aba | Seções |
 | --- | --- |
-| **Aparência** | **Tema**, **Fontes e tamanho do texto**, **Acessibilidade**, **Cores do texto**, **Layout**, **Efeitos**, **Planos de fundo**, **Botões e janelas do chat**, **Temas CSS** |
-| **Conversation** | **Layout do Conversation**, **Plano de fundo do Conversation** |
+| **Aparência** | **Tema**, **Temas CSS**, **Fontes e tamanho do texto**, **Acessibilidade**, **Cores do texto**, **Layout**, **Efeitos**, **Planos de fundo**, **Botões e janelas do chat** |
+| **Conversation** | **Layout do Conversation**, **Agendas e fuso horário**, **Plano de fundo do Conversation** |
 | **Roleplay** | **Painel de trackers**, **Mensagens de Roleplay**, **Avatares**, **Visual Novel** |
 | **Game** | **Texto do jogo**, **Arte do jogo**, **Recursos do jogo** |
 
-Para recomeçar do zero, clique em **Restaurar a aparência** no topo de **Tema**. Isso devolve o visual aos padrões do Marinara, limpa o plano de fundo do chat atual e desativa qualquer tema personalizado.
+Para recomeçar do zero, clique em **Restaurar a aparência** no fim de **Tema**. Isso devolve o visual aos padrões do Marinara, limpa o plano de fundo do chat atual e desativa qualquer tema personalizado.
 
 No layout clássico, essas seções ficam na aba **Aparência**, atrás de quatro botões: **Aplicativo**, **Conversation**, **Roleplay** e **Game**.
 
@@ -30,7 +34,7 @@ No layout clássico, essas seções ficam na aba **Aparência**, atrás de quatr
 
 | Configuração | O que faz |
 | --- | --- |
-| **Estilo visual** | **Padrão (Marinara)** é um visual retrô Y2K, com efeitos de brilho. **SillyTavern** é um visual limpo e minimalista. Ele só muda o visual e não tem relação com a importação a partir do SillyTavern. **Stage** usa as cores ameixa, latão e carmesim do novo layout. Um estilo muda a cor de destaque, as superfícies e os efeitos; as cores dos modos de chat (ciano no Conversation, laranja no Roleplay, rosa no Game) continuam iguais em todos os estilos, assim como os widgets e emblemas da Home que as seguem. |
+| **Estilo visual** | Um menu suspenso, com a descrição do estilo escolhido abaixo dele. **Padrão (Marinara)** usa ameixa e rosa, com um fundo estrelado. **SillyTavern** é limpo e minimalista, como o SillyTavern original. Ele só muda o visual e não tem relação com a importação a partir do SillyTavern. **Stage** usa as cores ameixa, latão e carmesim do novo layout. Um estilo muda a cor de destaque, as superfícies e os efeitos; as cores dos modos de chat (ciano no Conversation, laranja no Roleplay, rosa no Game) continuam iguais em todos os estilos, assim como os widgets e emblemas da Home que as seguem. |
 | **Novo layout** | Ativado por padrão. Desative para voltar ao layout clássico. Estes guias descrevem primeiro o novo layout. |
 | **Aparência neste dispositivo** | **Igual aos meus outros dispositivos** (o padrão) compartilha o estilo visual, as cores, a fonte e o tema personalizado com todos os dispositivos. **Apenas neste dispositivo** dá a este dispositivo um visual próprio, por exemplo, claro no celular e escuro no computador. |
 | **Esquema de cores** | **Escuro** (o padrão), **Claro**, **Seguir o sistema** ou **Seguir a hora do dia**, que alterna pelo relógio deste dispositivo nos horários que você escolher. |
@@ -76,7 +80,9 @@ No celular, com os tamanhos maiores, as telas abrem espaço para o texto maior. 
 
 ## Cores do texto
 
-- **Chat Text Color** (cor do texto do chat) é a cor principal do texto das mensagens. O padrão é `#d4d4d4` no Dark e `#1a1025` no Light.
+Cada cor tem um valor próprio para Escuro e Claro, e seu nome termina em **(Escuro)** ou **(Claro)**, conforme o esquema que você usa.
+
+- **Cor do texto do chat** é a cor principal do texto das mensagens. O padrão é `#d4d4d4` no Dark e `#1a1025` no Light.
 - **Cor padrão do diálogo** colore as falas entre aspas quando um personagem ou uma persona não tem uma Cor de destaque do diálogo própria. As cores do card têm prioridade. Com **Aplicar as cores do preset** ativado em **Botões e janelas do chat**, as falas usam a cor de texto desse estilo.
 - **Cor do texto da interface do chat** define o texto dos controles ao redor do chat: widgets de tracker, nomes das pastas, descrições das configurações e janelas abertas pelos botões do chat. Tem os mesmos padrões da **Cor do texto do chat**.
 - **Contorno do texto** acrescenta um contorno para o texto continuar legível sobre planos de fundo carregados. Defina a cor e a espessura em **Width**, de 0 a 5 px. O padrão é 0.5 px, e 0 desativa o contorno. No modo **Claro**, o contorno preto padrão não é desenhado (ele deixava o texto escuro com aparência de negrito); escolha uma cor de contorno para o modo Claro para usar um.
@@ -92,23 +98,27 @@ No celular, com os tamanhos maiores, as telas abrem espaço para o texto maior. 
 ## Efeitos
 
 - **Efeitos de clima dinâmicos (chuva, neve, neblina etc.)** vem ativado por padrão. Mostra o clima de acordo com o clima e a hora do dia na história, e precisa do agente **World State** ativado no chat. Veja [Agentes: ajudantes de IA para os seus chats](../agents/agents-overview.md).
-- **Reduzir animações e efeitos de ambiente** interrompe animações decorativas, partículas, prévias giratórias e a revelação gradual do texto.
+- **Reduzir efeitos de ambiente** interrompe animações decorativas, partículas, prévias giratórias e a revelação gradual do texto.
 - **Mostrar rolagens como texto** (desativado por padrão) mostra cada rolagem como uma linha curta com os dados, os resultados e o total, em vez de dados animados. As rolagens continuam acontecendo, e o modelo e o jogo recebem os resultados. Vale em todos os modos de chat, inclusive nos dados de testes de perícia.
 - **Efeitos de pintura reduzidos** simplifica painéis transparentes e sombras pesados para manter a fluidez em dispositivos mais lentos.
 
 ## Planos de fundo
 
-Esta seção reúne o seletor **Plano de fundo do chat** e o **Desfoque do plano de fundo**. O seletor mostra o plano de fundo do chat atual (ou **Plano de fundo padrão**) e as escolhas recentes. Clique na imagem ou em **Navegar pela biblioteca** para escolher outra. Também tem:
+A seção começa com o nome **Plano de fundo do chat aberto**; o seletor fica no fim. As configurações entre eles valem para todos os chats:
 
+- **Desfoque do plano de fundo**: suaviza o plano de fundo atrás do chat, de **Desativado** a 24 px.
+- **Sobreposições do tema**: quanto da tonalidade, da grade e do sombreado nas bordas do tema fica sobre a imagem de fundo: **Completo**, **Leve** ou **Desativado**.
 - **Opacidade da imagem de fundo do Conversation**: com que intensidade o plano de fundo do chat aparece no Conversation Mode.
 - **Fundo do chat atrás dos painéis laterais**: estende o plano de fundo suavizado do chat aberto para trás das barras laterais e da barra superior.
 - **Planos de fundo na lista de chats**: mostra o plano de fundo de cada chat como um banner esmaecido atrás da linha dele na lista de chats. Escolha **Ativos e sob o cursor**, **Todas as linhas** ou **Desativado**.
+
+O seletor no fim da seção mostra o plano de fundo do chat aberto (ou **Plano de fundo padrão**) e até três escolhas **Recentes**. Clique em uma imagem para usá-la neste chat ou clique em **Navegar pela biblioteca** para escolher outra. Em um chat, **Configurações do chat → Plano de fundo** faz o mesmo.
 
 Veja [Biblioteca de planos de fundo](chat-backgrounds.md).
 
 ## Botões e janelas do chat
 
-**Estilo dos widgets do chat** define o visual dos botões, das janelas e das seções móveis do chat. Escolha **Padrão**, **Dottore** (azul gelo, metal claro e cantos cortados) ou **Professor Mari** (molduras de livro de histórias com detalhes dourados). Escolher um deles redefine os controles abaixo.
+**Estilo dos widgets do chat** define o visual dos botões, das janelas e das seções móveis do chat. Escolha **Padrão**, **Dottore** (azul gelo, metal claro e cantos cortados) ou **Professor Mari** (molduras de livro de histórias com detalhes dourados e azuis de pedras preciosas). Escolher um deles redefine os controles abaixo.
 
 | Controle | O que faz |
 | --- | --- |
@@ -182,7 +192,7 @@ Os botões liga/desliga do menu de swipe ficam em **Configurações → Conversa
 
 ## Configurações que ficam só neste dispositivo
 
-A maior parte das configurações de Aparência sincroniza com os seus outros dispositivos. **Tamanho de exibição**, **Tamanho da fonte do chat**, o estilo do avatar e **Escala do avatar das mensagens** não. Elas ficam salvas no navegador que você usa. Para dar um visual totalmente diferente a um dispositivo, use **Aparência neste dispositivo** em **Tema**. Veja em [Visão geral das configurações](../settings/settings-overview.md) o que sincroniza.
+A maior parte das configurações de Aparência sincroniza com os seus outros dispositivos. As marcadas como **Somente neste dispositivo** não. Elas ficam salvas no navegador que você usa: **Novo layout**, **Pulsação do destaque**, **Modo RGB**, **Tamanho de exibição**, **Tamanho da fonte do chat**, **Largura da barra lateral no computador**, **Efeitos de pintura reduzidos**, o estilo do avatar e **Escala do avatar das mensagens**. Para dar um visual totalmente diferente a um dispositivo, use **Aparência neste dispositivo** em **Tema**. Veja em [Visão geral das configurações](../settings/settings-overview.md) o que sincroniza.
 
 ## Guias relacionados
 

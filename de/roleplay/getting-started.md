@@ -43,7 +43,7 @@ Hake **Auswahl für dieses Preset merken** an, um das nächste Mal mit denselben
 
 **Hintergrund** legt das Hintergrundbild des Chats fest. Klick für den Rest auf **Weitere Optionen**: **Lorebooks** (Sammlungen von Weltwissen, die die KI liest, wenn ihre Schlüsselwörter auftauchen), **Agenten**, **Parameter** und **Anzeigestil** (**Klassisch** oder **Visual Novel**). Agenten erscheinen hier erst, nachdem du sie unter **Bibliothek → Agenten** heruntergeladen hast.
 
-Sobald das Roleplay startet, öffnet die Hilfe-Schaltfläche **?** im Chat eine kurze Hilfeansicht, die die Teile des Chats nummeriert. Klick irgendwo, um sie zu schließen. Schreib deine erste Nachricht ins Nachrichtenfeld und drück <kbd>Ctrl</kbd>+<kbd>Enter</kbd> (<kbd>Cmd</kbd>+<kbd>Enter</kbd> auf einem Mac) oder die Senden-Schaltfläche. In Roleplay beginnt <kbd>Enter</kbd> eine neue Zeile.
+Sobald das Roleplay startet, öffnet **Chat-Einstellungen → ⋯ → What's on this screen?** eine kurze Hilfeansicht, die die Teile des Chats nummeriert (auf einem Handy oder Tablet steht sie am Ende von **Chat-Einstellungen → Alle Einstellungen**); klick irgendwo, um sie zu schließen. Schreib deine erste Nachricht ins Nachrichtenfeld und drück <kbd>Ctrl</kbd>+<kbd>Enter</kbd> (<kbd>Cmd</kbd>+<kbd>Enter</kbd> auf einem Mac) oder die Senden-Schaltfläche. In Roleplay beginnt <kbd>Enter</kbd> eine neue Zeile.
 
 ## Die Bühne: Hintergrund, Sprites und HUD
 
@@ -180,7 +180,7 @@ Schalte **Flüstern** für private Bemerkungen, Geheimnisse und Visionen innerha
 
 - **Reveal a secret** (Geheimnis aufdecken) zeigt eine Flüsternachricht auf deinem Bildschirm. Das ändert nur, was du siehst, nicht, was Charaktere wissen. Flüsternachrichten an deine Persona sind sofort sichtbar.
 - Mit **Edit whisper** (Flüsternachricht bearbeiten) änderst du den Text; danach wählst du **Save** (Speichern). Um eine Flüsternachricht zu entfernen, leere ihren Text und wähle **Save**. **Cancel** (Abbrechen) lässt sie, wie sie war.
-- Du kannst eine Flüsternachricht in deine eigene Nachricht schreiben, um einem Charakter etwas zuzuflüstern. Dieselbe Klammer funktioniert, wenn du die Nachricht eines Charakters oder des Erzählers bearbeitest. Der Text darf sich über mehrere Zeilen ziehen und Anführungszeichen behalten, etwa `text=""I love you.""`.
+- Du kannst eine Flüsternachricht in deine eigene Nachricht schreiben, um einem Charakter etwas zuzuflüstern. Dieselbe Klammer funktioniert, wenn du die Nachricht eines Charakters oder des Erzählers bearbeitest. Der Text darf sich über mehrere Zeilen ziehen, etwa `text="I love you."`.
 - Eine Nachricht, die nur eine Flüsternachricht enthält, bleibt vor den Charakteren verborgen, die sie nicht erreicht.
 - Verbirgst du eine Nachricht mit **Hide from AI** (vor der KI verbergen) vor einigen Charakteren, erhält der Empfänger der Flüsternachricht sie trotzdem, aber nichts vom Rest der Nachricht.
 
@@ -197,9 +197,9 @@ Schalte **Personal Notes** ein und schreib dann `[notes: content="your private n
 
 Du kannst auch eine Notiz zu einer einzelnen Nachricht speichern:
 
-1. Wähle unter der Nachricht **Bookmark, pin or note** (Lesezeichen, anheften oder Notiz).
+1. Klick an der Nachricht auf **⋯** (**Weitere Aktionen**) und wähl **Lesezeichen, Anheften oder Notiz**. Halte auf einem Handy oder Tablet stattdessen die Nachricht gedrückt.
 2. Schreib eine **Private note** (private Notiz). Standardmäßig bleibt sie privat und wird nicht an das Modell gesendet.
-3. Um sie mit dem Modell zu teilen, schalte **Show the note to the narrator character** (Notiz dem Erzählercharakter zeigen) ein und wähle einen Charakter. Nur dieser Charakter erhält die Notiz, und zwar direkt bei dieser Nachricht. Zum Teilen brauchst du einen Einzelchat oder die Gruppengenerierung **Individual**.
+3. Um sie mit dem Modell zu teilen, schalte **Erzähler sieht die Notiz** ein. Wähl in einer Gruppe den Charakter in der Liste darunter. Nur dieser Charakter erhält die Notiz, und zwar direkt bei dieser Nachricht. Zum Teilen brauchst du einen Einzelchat oder die Gruppengenerierung **Individual**.
 
 **Remove note** (Notiz entfernen) beendet auch das Teilen.
 

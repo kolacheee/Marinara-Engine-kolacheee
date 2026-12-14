@@ -3,10 +3,10 @@
 Alguns comportamentos do servidor são opcionais. Todas as chaves começam desligadas, exceto **Recuperar mensagens de chat excluídas**, que começa ligada para que uma mensagem excluída possa ser recuperada com **Desfazer**. Elas ficam em lugares diferentes nas **Configurações**:
 
 - **Seleções estáveis de lorebook**, **Estatísticas de ativação de lorebook** e **Vetores ativados para novos lorebooks**: **Configurações → Avançado → Lorebooks**.
-- **Repetir chamadas de provedor que falharam**: **Configurações → Avançado → Tempos limite e novas tentativas**.
-- **Recuperar mensagens de chat excluídas**: **Configurações → Dados → Backup e restauração**.
+- **Repetir chamadas de provedor que falharam** e **Shuffle com pesos**: **Configurações → Avançado → Tempos limite e novas tentativas**.
+- **Recuperar mensagens de chat excluídas**: **Configurações → Dados → Excluídos recentemente**.
 
-No layout clássico, busque o nome da chave nas Configurações.
+Ou busque o nome da chave nas Configurações: cada chave tem seu próprio resultado.
 
 As alterações valem imediatamente, sem reiniciar o servidor nem recarregar a página.
 
@@ -14,16 +14,31 @@ As alterações valem imediatamente, sem reiniciar o servidor nem recarregar a p
 
 ## Visão geral
 
-| Chave | Identificador da configuração | Padrão | Variável de ambiente |
-| --- | --- | --- | --- |
-| **Stable lorebook picks** (seleções estáveis de lorebook) | `stableLorebookGroupPicks` | Desligada | `LOREBOOK_STABLE_GROUP_WINNERS` |
-| **Retry failed provider calls** (repetir chamadas de provedor que falharam) | `providerRetry` | Desligada | `PROVIDER_RETRY_TRANSIENT_ERRORS` |
-| **Lorebook activation stats** (estatísticas de ativação de lorebook) | `usageAndActivationStats` | Desligada | nenhuma |
-| **Recuperar mensagens de chat excluídas** | `messageTrash` | Ligada | nenhuma |
-| **Vetores ativados para novos lorebooks** | `newLorebookVectors` | Desligado | `LOREBOOK_NEW_BOOK_VECTORS` |
-| **Shuffle com pesos** | `weightedShuffle` | Desligada | nenhuma |
+Esta é a lista única de chaves. Os outros guias apontam para ela.
 
-Pesquisar o nome de uma chave nas configurações leva até ela.
+| Chave | Padrão | Onde fica nas Configurações | Variável de ambiente | Precisa reiniciar |
+| --- | --- | --- | --- | --- |
+| **Seleções estáveis de lorebook** | Desligada | **Configurações → Avançado → Lorebooks** | `LOREBOOK_STABLE_GROUP_WINNERS` | Não |
+| **Repetir chamadas de provedor que falharam** | Desligada | **Configurações → Avançado → Tempos limite e novas tentativas** | `PROVIDER_RETRY_TRANSIENT_ERRORS` | Não |
+| **Estatísticas de ativação de lorebook** | Desligada | **Configurações → Avançado → Lorebooks** | nenhuma | Não |
+| **Recuperar mensagens de chat excluídas** | Ligada | **Configurações → Dados → Excluídos recentemente** | nenhuma | Não |
+| **Vetores ativados para novos lorebooks** | Desligada | **Configurações → Avançado → Lorebooks** | `LOREBOOK_NEW_BOOK_VECTORS` | Não |
+| **Shuffle com pesos** | Desligada | **Configurações → Avançado → Tempos limite e novas tentativas** | nenhuma | Não |
+
+"Precisa reiniciar" vale tanto para a chave quanto para a variável: uma mudança nas Configurações vale imediatamente, e uma mudança na variável no `.env` vale assim que Marinara lê o arquivo (veja [Reiniciar ou recarregar sem reinício](../CONFIGURATION.md#restart-or-hot-reload)). Os identificadores das configurações estão listados em [Chaves](#switches).
+
+## Chaves do servidor no .env
+
+Estas não são chaves de recursos, mas ativam código de outras pessoas ou um recurso do servidor, por isso costumam gerar dúvidas junto com elas. Cada uma vem desligada por padrão e só pode ser definida no `.env`.
+
+| Variável | O que libera | Precisa reiniciar |
+| --- | --- | --- |
+| `CUSTOM_TOOL_SCRIPT_ENABLED` | O tipo **Script** no editor de Ferramentas personalizadas. Veja [Ferramentas personalizadas](../extending/custom-tools.md#script). | Não |
+| `ENABLE_EXTERNAL_EXTENSIONS` | O botão liga/desliga **Permitir a importação de extensões de terceiros** em **Configurações → Avançado → Segurança**. Veja [Extensões pessoais](../extending/personal-extensions.md#allow-third-party-imports). | Não |
+| `ENABLE_CUSTOM_AGENT_REPOS` | Repositórios de agentes do GitHub em **Biblioteca → Agentes → Fontes personalizadas**, com **Permitir importações de agentes personalizados** ativado. | Não |
+| `MULTIPLAYER_ENABLED` | Salas multijogador. Veja [Multijogador opcional](../CONFIGURATION.md#optional-multiplayer). | Sim |
+
+"Não" significa que Marinara detecta a mudança no `.env` sozinho. Recarregue a página depois para que o aplicativo a reconheça. Se o monitoramento do `.env` estiver desligado (`MARINARA_ENV_WATCH=0`), reinicie.
 
 <a id="where-the-settings-are-stored"></a>
 
@@ -102,7 +117,7 @@ Desligada: todos os modelos do grupo têm a mesma chance, como antes. Os pesos s
 ## Precedência
 
 1. **Variável de ambiente.** Quando definida, prevalece sobre a chave salva, tanto para ligar quanto desligar. Settings mostra a chave bloqueada com o nome da variável. Um valor vazio conta como não definido.
-2. **Chave salva.** O valor salvo em Configurações > Avançado > Lorebooks.
+2. **Chave salva.** O valor salvo nas Configurações, no lugar indicado na tabela de [Visão geral](#overview).
 3. **Padrão.** Desligada, exceto **Recuperar mensagens de chat excluídas**, que fica ligada.
 
 | Variável | Controla | Valores |

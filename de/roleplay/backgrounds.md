@@ -8,7 +8,7 @@ Bildgenerierung brauchst du für nichts davon. Ohne Bildmodell wählst du aus se
 
 | Du möchtest | Nutze | Anleitung |
 | --- | --- | --- |
-| Ein Bild hinter diesem Chat | **Chat-Hintergrund** | [Einen Hintergrund für einen einzelnen Chat festlegen](#set-a-background-for-one-chat) |
+| Ein Bild hinter diesem Chat | **Chat-Einstellungen → Hintergrund** | [Einen Hintergrund für einen einzelnen Chat festlegen](#set-a-background-for-one-chat) |
 | Ein Bild, das sich mit der Szene ändert | Den Agenten **Background** | [Den Agenten Background wählen lassen](#let-the-background-agent-pick) |
 | Einen Ort, der immer gleich aussieht | Einen Ort mit festgelegtem Hintergrund | [Einen Hintergrund an einen Ort binden](#pin-a-background-to-a-place) |
 | Das Zimmer eines Charakters in jedem Chat, an dem er teilnimmt | Einen Galerie-Hintergrund | [Hintergründe, die einen Charakter begleiten](#backgrounds-that-follow-a-character) |
@@ -19,10 +19,10 @@ Wenn die Geschichte einen Ort erreicht, entscheidet Marinara in dieser Reihenfol
 
 ## Einen Hintergrund für einen einzelnen Chat festlegen
 
-1. Öffne den Chat. Öffne dann **Settings → Appearance → Backgrounds** (Einstellungen → Darstellung → Hintergründe).
-2. Klick unter **Chat-Hintergrund** auf **Bibliothek durchstöbern** und wähle ein Bild.
+1. Öffne den Chat. Öffne dann **Chat-Einstellungen → Hintergrund**.
+2. Klick auf ein Bild unter **Zuletzt verwendet** oder auf **Bibliothek durchstöbern** und wähle ein Bild.
 
-Das ändert nur diesen Chat. Um zum Standard zurückzukehren, klick auf **Entfernen** neben **Chat-Hintergrund**. Du kannst auch im Chat unter **Chat-Einstellungen → Hintergrund** ein Bild auswählen. Noch keine Bilder? Siehe [Einen Hintergrund importieren](../appearance/chat-backgrounds.md#import-a-background).
+Das ändert nur diesen Chat. Um zum Standard zurückzukehren, klick in der Vorschau auf das X (**Auswahl aufheben**). Die Auswahl am Ende von **Einstellungen → Erscheinungsbild → Hintergründe** hat dieselbe Funktion für den geöffneten Chat. Noch keine Bilder? Siehe [Einen Hintergrund importieren](../appearance/chat-backgrounds.md#import-a-background).
 
 ## Eine Wetter- oder Tageszeitvariante selbst erstellen
 

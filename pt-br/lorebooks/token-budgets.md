@@ -1,6 +1,6 @@
 # Orçamento de tokens e recursão em lorebooks
 
-Os orçamentos limitam quanto texto de lorebook chega à IA, para que os lorebooks não espremam o chat. Este guia cobre o **Token Budget** (orçamento de tokens) e o **Entry Limit** (limite de entradas) de cada lorebook e o **Orçamento de tokens do lorebook** do chat. Também mostra como Marinara corta as entradas e como funciona a varredura **Recursive** (recursiva).
+Os orçamentos limitam quanto texto de lorebook chega à IA, para que os lorebooks não espremam o chat. Este guia cobre o **Token Budget** (orçamento de tokens) e o **Limite de entradas** de cada lorebook e o **Orçamento de tokens do lorebook** do chat. Também mostra como Marinara corta as entradas e como funciona a varredura **Recursive** (recursiva).
 
 Tokens são pedacinhos de texto que os modelos contam. A janela de contexto de um modelo é quanto texto ele consegue ler de uma vez, contado em tokens. O texto dos lorebooks divide essa janela com o resto do prompt.
 
@@ -20,9 +20,9 @@ Marinara aplica dois orçamentos sempre que monta um prompt. Uma entrada é pula
 | Configuração | Padrão | O que faz |
 | --- | --- | --- |
 | **Token Budget** | 2048 | O máximo de tokens que este lorebook acrescenta em uma resposta. 0 significa sem limite. |
-| **Entry Limit** | 100 | O máximo de entradas que este lorebook acrescenta em uma resposta. Vai de 1 a 1000. |
+| **Limite de entradas** | 100 | O máximo de entradas que este lorebook acrescenta em uma resposta. Vai de 1 a 1000. |
 
-O **Entry Limit** conta entradas, não tokens. Um lorebook para de acrescentar entradas quando chega a qualquer um dos dois limites.
+O **Limite de entradas** conta entradas, não tokens. Um lorebook para de acrescentar entradas quando chega a qualquer um dos dois limites.
 
 Por exemplo, com um **Token Budget** de 2048, uma única entrada de 3000 tokens nunca consegue entrar. Diminua um orçamento se um lorebook ocupar espaço demais. Aumente-o se entradas importantes continuarem sendo puladas.
 
@@ -83,7 +83,7 @@ Cada entrada também tem três botões liga/desliga em **Comportamento** no pain
 
 Assim, com **Varredura recursiva** ativada, nada se encadeia até você desativar **Impedir recursão** em pelo menos uma entrada. Entradas importadas do SillyTavern mantêm as configurações de recursão que tinham lá. No layout clássico, cada entrada tem apenas um botão liga/desliga **Recursão**, desativado por padrão, que é o oposto de **Impedir recursão**. Veja [Entradas de lorebook: chaves, posição e momento de acionar](entries.md#groups-filters-and-other-options).
 
-A recursão não escapa dos orçamentos. As entradas encontradas em uma passagem recursiva contam no **Token Budget**, no **Entry Limit** e no **Orçamento de tokens do lorebook** do chat.
+A recursão não escapa dos orçamentos. As entradas encontradas em uma passagem recursiva contam no **Token Budget**, no **Limite de entradas** e no **Orçamento de tokens do lorebook** do chat.
 
 ## Guias relacionados
 

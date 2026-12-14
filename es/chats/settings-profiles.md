@@ -2,15 +2,16 @@
 
 Una configuración de chat es un paquete con nombre de ajustes de chat reutilizables: la conexión, el preset de prompt, los agentes, las herramientas, la traducción, Memory Recall, Parámetros avanzados y más. Aplícala a otro chat en lugar de volver a configurar esas opciones.
 
-Las configuraciones de chat están en la parte superior de **Ajustes del chat**. Funcionan en Conversation y Roleplay. Los chats de Game no muestran los controles de configuración de chat.
+Las configuraciones de chat están en la parte superior de **Ajustes del chat**: haz clic en **Editar** en la parte superior de Ajustes del chat para mostrar la fila **Configuración de chat**. Funcionan en Conversation y Roleplay. Los chats de Game no muestran los controles de configuración de chat.
 
 Un **preset de prompt** es algo distinto. Controla la estructura del system prompt y los valores de generación, y se edita en la página **Library → Presets** (Biblioteca → Presets). Consulta [Editor de presets y gestor de prompts](../prompts/presets.md). Una configuración de chat es el paquete más amplio, y puede incluir un preset de prompt como uno de sus elementos.
 
 ## Aplicar una configuración de chat
 
 1. Abre el chat que quieres cambiar y luego abre **Ajustes del chat**. Consulta [Ajustes del chat](chat-settings.md).
-2. Abre el menú desplegable **Configuración de chat**, con la etiqueta **Aplicar una configuración de chat a este chat**.
-3. Elige una configuración de chat por su nombre.
+2. Haz clic en **Editar** en la parte superior de Ajustes del chat (en un teléfono o una tableta, el lápiz).
+3. Abre el menú desplegable **Configuración de chat** en la parte superior (con la etiqueta **Aplicar una configuración de chat a este chat**) y elige una configuración de chat por su nombre. Escribir `chat setup` en **Buscar un ajuste** también te lleva allí.
+4. Haz clic en **Listo**.
 
 El chat se actualiza de inmediato. Si la configuración de chat activa o desactiva **Hide summarised messages** (Ocultar los mensajes resumidos), los mensajes resumidos del chat se ocultan al modelo, o vuelven a mostrársele, en ese mismo momento.
 
@@ -44,11 +45,11 @@ En la página de configuración de **Nuevo roleplay**, **Usar una configuración
 
 ## La pestaña Configuraciones de chat
 
-Para gestionar configuraciones de chat fuera de un chat, abre el panel **Presets** y elige la pestaña **Configuraciones de chat**. Incluye todas las configuraciones de chat de Conversation y Roleplay, con la **Default** (Predeterminado) de cada modo primero. Los botones sobre la lista (**All** (Todos), **Conversation**, **Roleplay**) la filtran por modo, y **Buscar configuraciones de chat** la filtra por nombre. Una estrella marca la configuración de chat predeterminada de cada modo para los chats nuevos.
+Para gestionar configuraciones de chat fuera de un chat, abre el panel **Presets** y elige la pestaña **Configuraciones de chat**. Incluye todas las configuraciones de chat de Conversation y Roleplay, con la **Default** (Predeterminado) de cada modo primero. Los botones sobre la lista (**All** (Todos), **Conversation**, **Roleplay**) la filtran por modo, y **Buscar configuraciones de chat** la filtra por nombre. Una chincheta marca la configuración de chat predeterminada de cada modo para los chats nuevos.
 
 - Haz clic en una configuración de chat para abrirla en el editor de configuraciones de chat en el centro de la pantalla. **Back** (Atrás) guarda los cambios; **Cancel** (Cancelar) los descarta. Las configuraciones de chat **Default** no se pueden editar, así que no se abren.
 - **Crear configuración de chat** abre una configuración de chat vacía. Elige su modo con los botones **Conversation** y **Roleplay**; una configuración de chat guardada conserva su modo.
-- Pasa el cursor por una fila para marcarla con una estrella como predeterminada, duplicarla, exportarla o eliminarla. En un teléfono, estos botones siempre aparecen en el extremo derecho de la fila.
+- Pasa el cursor por una fila para fijarla como predeterminada, duplicarla, exportarla o eliminarla. En un teléfono, estos botones siempre aparecen en el extremo derecho de la fila.
 - **Seleccionar configuraciones de chat** exporta o elimina varias a la vez. **Seleccionar todas las configuraciones de chat** omite las configuraciones de chat Default, que no se pueden eliminar. Cada configuración de chat se exporta como un archivo independiente.
 - **Importar configuración de chat (.json)** carga un archivo `.marinara-settings-profile.json`.
 
@@ -77,7 +78,7 @@ Cuando ningún otro chat usa la configuración de chat, **Save** funciona sin pr
 
 ## Elegir la configuración de chat predeterminada
 
-La estrella junto al menú desplegable marca la configuración de chat que se usa automáticamente en los chats nuevos de ese modo. Solo una configuración de chat por modo puede ser la predeterminada. Las etiquetas son **Marcar esta configuración de chat como predeterminada para los chats nuevos de este modo**, **Esta configuración de chat es la predeterminada para los chats nuevos de este modo** y **Selecciona una configuración de chat para marcarla como predeterminada**. También puedes marcar **Make this the default** en el creador.
+La chincheta junto al menú desplegable marca la configuración de chat que se usa automáticamente en los chats nuevos de ese modo. Solo una configuración de chat por modo puede ser la predeterminada. Las etiquetas son **Marcar esta configuración de chat como predeterminada para los chats nuevos de este modo**, **Esta configuración de chat es la predeterminada para los chats nuevos de este modo** y **Selecciona una configuración de chat para marcarla como predeterminada**. También puedes marcar **Make this the default** en el creador.
 
 ## Importar y exportar una configuración de chat
 
@@ -91,7 +92,7 @@ Conversation y Roleplay tienen cada uno una configuración de chat integrada **D
 
 ## Diseños de ventanas favoritos
 
-La estrella junto a **Restablecer vista** en la barra de título de Ajustes del chat guarda un diseño de ventanas favorito para los chats nuevos. La estrella junto al menú desplegable **Configuración de chat**, en cambio, elige la configuración de chat predeterminada. Consulta los pasos en [Elegir un diseño para chats nuevos](chat-settings.md#choosing-a-layout-for-new-chats).
+La chincheta junto a **Restablecer vista** en la barra de título de Ajustes del chat guarda un diseño de ventanas favorito para los chats nuevos. La chincheta junto al menú desplegable **Configuración de chat**, en cambio, elige la configuración de chat predeterminada. Consulta los pasos en [Elegir un diseño para chats nuevos](chat-settings.md#choosing-a-layout-for-new-chats).
 
 Cuando un chat nuevo usa una configuración de chat predeterminada que tiene un diseño guardado, ese diseño tiene prioridad sobre el diseño favorito. Una configuración de chat sin diseño guardado conserva la disposición del chat, incluida la que procede de un favorito. Una configuración de chat sigue aplicando su propio ajuste de consejos de diseño (las configuraciones de chat antiguas sin ese ajuste muestran los consejos) y su propio modo de Scripts regex limitados, o el valor predeterminado del preset de prompt cuando no tiene uno.
 

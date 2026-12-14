@@ -23,7 +23,7 @@
 
 1. **Chat settings**를 여세요. 버튼은 직접 옮기지 않았다면 채팅 오른쪽 위에 있습니다.
 2. **Persona**(페르소나) 섹션을 찾으세요. 안내 문구는 "Your persona defines who you are in this chat."로 시작합니다.
-3. **Choose Persona**(페르소나 선택)를 클릭하세요. 페르소나를 지정한 뒤에는 이 버튼이 **Change Persona**로 바뀝니다. 그 전에는 섹션에 "No persona selected."가 표시됩니다.
+3. **Choose persona**(페르소나 선택)를 클릭하세요. 페르소나를 지정한 뒤에는 이 버튼이 **Change persona**로 바뀝니다. 그 전에는 섹션에 "No persona selected."가 표시됩니다.
 4. 선택 창에서 검색해(플레이스홀더는 **Search personas**) 페르소나를 클릭하세요.
 
 페르소나를 해제하려면 옆에 있는 X를 클릭하거나 선택 창에서 **None**을 고르세요.

@@ -7,7 +7,7 @@ Professor Mari ist die eingebaute Assistentin auf dem Home-Bildschirm. Sie erkl�
 1. Geh auf den Home-Bildschirm. Er erscheint, solange kein Chat geöffnet ist.
 2. Klick im Widget **Professor Mari** auf **Ask Professor Mari** (Professor Mari fragen) oder oben auf Home auf **Professor** (Professor Mari).
 
-Sie öffnet sich in ihrem eigenen Tab. Du erreichst sie auch von jedem anderen Bildschirm aus: Drück <kbd>Ctrl</kbd>+<kbd>K</kbd>, tipp deine Frage ein und wähl **Professor Mari fragen: „…“** (die Zeile wiederholt deine Eingabe), drück <kbd>Ctrl</kbd>+<kbd>J</kbd> (<kbd>⌘</kbd>+<kbd>J</kbd> auf dem Mac) zum Öffnen ihres Tabs (unter Windows und Linux nicht, während du in ein Feld schreibst) oder tipp auf dem Handy auf den Titel in der oberen Leiste. Ihre Kopfzeile zeigt **Bereit zu helfen**, wenn sie nichts zu tun hat, und **Wird bearbeitet…**, während sie arbeitet.
+Sie öffnet sich in ihrem eigenen Tab. Du erreichst sie auch von jedem anderen Bildschirm aus: Drück <kbd>Ctrl</kbd>+<kbd>K</kbd>, tipp deine Frage ein und wähl **Professor Mari fragen: „…“** (die Zeile wiederholt deine Eingabe), drück <kbd>Ctrl</kbd>+<kbd>J</kbd> (<kbd>⌘</kbd>+<kbd>J</kbd> auf dem Mac) zum Öffnen ihres Tabs (unter Windows und Linux nicht, während du in ein Feld schreibst) oder tipp auf dem Handy auf den Titel in der oberen Leiste. Ihre Kopfzeile zeigt **Bereit zu helfen**, wenn sie nichts zu tun hat, und **Wird bearbeitet…**, während sie arbeitet. Auf ihrer Seite bleiben ihre Antworten und dein Eingabefeld auf jedem Bildschirm mittig mit einer Lesebreite von etwa 800 Pixeln.
 
 Tipp deine Nachricht in ganz normaler Sprache und drück <kbd>Enter</kbd>. <kbd>Shift</kbd>+<kbd>Enter</kbd> fügt eine neue Zeile ein. Schaltest du in ihren Einstellungen **Enter sends to Professor Mari** (Enter sendet an Professor Mari) aus, fügt <kbd>Enter</kbd> eine neue Zeile ein, und <kbd>Strg</kbd>+<kbd>Enter</kbd> oder die Senden-Schaltfläche sendet. Die Schalterstellung wird pro Gerät gespeichert, sodass du sie auf dem Handy ausschalten und am Computer eingeschaltet lassen kannst. Deine erste Nachricht schaltet die Errungenschaft **Hello World** frei.
 
@@ -42,7 +42,7 @@ Bevor sie ein Objekt bearbeitet, liest sie es, und bei vagen Anfragen fragt sie 
 
 ### Mit einem Chip anfangen
 
-In einem leeren Professor-Mari-Chat helfen dir Start-Chips beim Einstieg: **Create a character**, **Create a lorebook** (ein Lorebook erstellen) und **Create a persona** (eine Persona erstellen). Ein Klick auf einen Chip füllt das Nachrichtenfeld. Bearbeite den Text dann vor dem Absenden. Während einer geführten Aufgabe passen sich die Chips dem nächsten Schritt an. Chips erscheinen nur in Professor-Mari-Chats.
+In einem leeren Professor-Mari-Chat helfen dir Start-Chips beim Einstieg: **Charakter erstellen**, **Lorebook erstellen**, **Persona erstellen**, **What can you do?** und **Überrasch mich**. Ein Klick auf einen Chip füllt das Nachrichtenfeld. Bearbeite den Text dann vor dem Absenden. Während einer geführten Aufgabe passen sich die Chips dem nächsten Schritt an. Chips erscheinen nur in Professor-Mari-Chats.
 
 Lässt deine Anfrage echte Entscheidungen offen, kann sie auf einer Fragekarte unter ihrer Antwort nachfragen: bis zu vier Fragen, eine nach der anderen, mit Optionen, wobei ihre Empfehlung markiert ist. Wähl eine Option oder tipp eine eigene Antwort und klick dann auf **Submit**. Deine Antworten gehen als deine nächste Nachricht raus. Du kannst die Karte auch ignorieren und stattdessen eine Nachricht tippen. Nichts, was sie zusammen mit der Frage vorgeschlagen hat, wird ausgeführt, bevor du antwortest.
 
@@ -71,7 +71,7 @@ Auf dem Handy tippst du auf eine Verbindung, um sie zu nutzen, oder auf den Pfei
 
 Ändert sie etwas, speichert sie die Änderung sofort und zeigt unter ihrer Antwort eine Änderungskarte. Die Karte listet jedes geänderte Feld auf. Bei einer Textänderung siehst du die alten und die neuen Wörter. **Show all** (alle anzeigen) zeigt jedes Feld, **Technical details** (technische Details) den rohen Befehl.
 
-Die Karte hat eine einzige Aktion: **Undo**. Sie holt die zuvor gespeicherte Fassung zurück. Solange die Kopie zum Rückgängigmachen aufbewahrt wird, lässt sich jede Änderung in jedem Berechtigungsmodus rückgängig machen. Der Berechtigungsmodus entscheidet nur, ob sie vorher fragt.
+Die Karte hat eine einzige Aktion: **Undo**. Sie holt die zuvor gespeicherte Fassung zurück. Solange die Kopie zum Rückgängigmachen aufbewahrt wird, lässt sich jede Änderung in jedem Berechtigungsmodus rückgängig machen. Der Berechtigungsmodus entscheidet nur, ob sie vorher fragt. Du siehst ihn auf der Schaltfläche unter ihrem Nachrichtenfeld mit der Beschriftung **Änderungen: …** (zum Beispiel **Änderungen: Immer zuerst fragen**); klick darauf, um für diesen Chat einen anderen Modus zu wählen.
 
 - **Not saved** mit einem Grund bedeutet, dass die Änderung fehlgeschlagen ist. **Try again** bittet sie erneut darum.
 - **Undo until** erscheint nur in den letzten 24 Stunden. Eine Kopie zum Rückgängigmachen hält bis zu 14 Tage, und nur die neuesten 50 werden aufbewahrt. Danach steht auf der Karte **Undo closed**, und die Änderung bleibt bestehen.

@@ -1,6 +1,6 @@
 # Como gerenciar a lista de chats
 
-Os seus chats ficam na barra lateral à direita, em **Chats**. Clique em **Biblioteca** no canto superior direito para mostrar a barra lateral e escolha **Chats** no seletor no topo dela (o outro lado é **Biblioteca**). Enquanto a barra lateral aparece, o botão **Biblioteca** fica iluminado; clique nele de novo para ocultá-la. No celular ou tablet, toque no botão de pilha no canto superior direito; a barra lateral desliza sobre a página com o mesmo seletor. Use a lista de chats para começar, encontrar, ordenar, organizar e excluir chats.
+Os seus chats ficam na barra lateral à direita, em **Chats**. Clique em **Biblioteca** no canto superior direito para mostrar a barra lateral e escolha **Chats** no seletor no topo dela (o outro lado é **Biblioteca**). Enquanto a barra lateral mostra a Biblioteca, o botão **Biblioteca** fica iluminado; clique nele de novo para ocultá-la. Enquanto ela mostra **Chats**, o botão muda para a Biblioteca. No celular ou tablet, toque no botão de pilha no canto superior direito; a barra lateral desliza sobre a página com o mesmo seletor. Use a lista de chats para começar, encontrar, ordenar, organizar e excluir chats.
 
 ## A lista de chats e as abas de modo
 
@@ -12,7 +12,7 @@ No topo ficam **Importar**, **Nova pasta**, **Selecionar chats**, **Chats arquiv
 | **Roleplay** | Roleplay: uma cena com personagens e acompanhamento do mundo. |
 | **Game** | Game: um RPG para um só jogador, conduzido pela IA. |
 
-Cada linha mostra o nome do chat e os avatares dos personagens dele. Nos chats de Conversation, um ponto colorido em um avatar mostra o status daquele personagem. Um selo vermelho é a quantidade de mensagens não lidas. Uma linha com um pequeno ícone de ramificação e um número é um chat com várias ramificações, agrupadas em uma só linha. Veja [Ramificações de chat](branches.md). No fim, cada linha mostra quando o chat foi usado pela última vez e quantas mensagens ele tem. Desative qualquer uma dessas informações em **Configurações → Aparência → Layout**. Por último na linha fica **Mais ações** (⋯). Esse botão abre o mesmo menu que clicar com o botão direito na linha: **Renomear**, **Tags**, **Mover para pasta**, **Fixar**, **Exportar**, **Arquivar** e **Excluir**, na mesma ordem do menu de uma linha da Biblioteca. **Mover para pasta** só aparece quando a aba tem pelo menos uma pasta. Em uma tela sensível ao toque, ele abre esse menu em um painel, o mesmo que aparece ao manter a linha pressionada. Linhas de ramificações e de pastas também têm um menu ⋯. Em uma barra lateral estreita, o ⋯ aparece quando você aponta o mouse para a linha. No computador, apontar o mouse para uma linha também mostra uma prévia do chat.
+Cada linha mostra o nome do chat e os avatares dos personagens dele. Nos chats de Conversation, um ponto colorido em um avatar mostra o status daquele personagem. Um selo vermelho é a quantidade de mensagens não lidas. Uma linha com um pequeno ícone de ramificação e um número é um chat com várias ramificações, agrupadas em uma só linha. Veja [Ramificações de chat](branches.md). No fim, cada linha mostra quando o chat foi usado pela última vez e quantas mensagens ele tem. Desative qualquer uma dessas informações em **Configurações → Aparência → Layout**. No celular com tamanho de texto grande, essas informações são omitidas para dar espaço ao nome. Por último na linha fica **Mais ações** (⋯). Esse botão abre o mesmo menu que clicar com o botão direito na linha: **Renomear**, **Tags**, **Mover para pasta**, **Fixar**, **Exportar**, **Arquivar** e **Excluir**, na mesma ordem do menu de uma linha da Biblioteca. **Mover para pasta** só aparece quando a aba tem pelo menos uma pasta. Em uma tela sensível ao toque, ele abre esse menu em um painel, o mesmo que aparece ao manter a linha pressionada. Linhas de ramificações e de pastas também têm um menu ⋯. Em uma barra lateral estreita, o ⋯ aparece quando você aponta o mouse para a linha. No computador, apontar o mouse para uma linha também mostra uma prévia do chat.
 
 Os chats fixados ficam no início da lista. Para fixar um, clique no ⋯ dele ou clique nele com o botão direito (ou deslize-o para a esquerda em uma tela sensível ao toque) e escolha **Fixar**.
 
@@ -35,7 +35,7 @@ Antes de começar: adicione pelo menos uma conexão em **Connections** (Conexõe
 1. Clique na aba do modo que você quer.
 2. Clique em **Novo** no topo da lista. A dica do botão é **Nova conversa**, **Novo roleplay** ou **Novo jogo**, conforme a aba. Você também pode começar um em **Conversation**, **Roleplay** ou **Game** na tela inicial.
 
-Marinara cria o chat e abre sua página de configuração em uma nova aba: uma página com as escolhas principais e **Mais opções** para o restante. Veja [Conversation Mode: primeiros passos](../conversation/getting-started.md), [Roleplay Mode: primeiros passos](../roleplay/getting-started.md) e [Game Mode: primeiros passos](../game/getting-started.md). Até você terminar a configuração, o chat fica fora da lista. Se você sair da configuração e escolher mantê-la, ele aparece como **Configuração não concluída**, para você poder retomá-la. O chat começa com o nome **Nova conversa**, **Novo roleplay** ou **Novo jogo**. Assim que você escolhe os personagens, ele recebe os nomes deles, como **Luna** ou **Luna, Sam**, tanto se você o iniciou pela tela inicial quanto pela lista de Chats ou pela página de um personagem. Se outro chat já tem esse nome, o novo recebe um número: **Luna (2)**, **Luna (3)**. O modo não faz parte do nome, porque toda lista o mostra ao lado do nome. Se você salvou uma configuração de chat padrão marcada com estrela para Conversation ou Roleplay, Marinara a aplica ao novo chat. Veja [Configurações de chat](settings-profiles.md).
+Marinara cria o chat e abre sua página de configuração em uma nova aba: uma página com as escolhas principais e **Mais opções** para o restante. Veja [Conversation Mode: primeiros passos](../conversation/getting-started.md), [Roleplay Mode: primeiros passos](../roleplay/getting-started.md) e [Game Mode: primeiros passos](../game/getting-started.md). Até você terminar a configuração, o chat fica fora da lista. Se você sair da configuração e escolher mantê-la, ele aparece como **Configuração não concluída**, para você poder retomá-la. O chat começa com o nome **Nova conversa**, **Novo roleplay** ou **Novo jogo**. Assim que você escolhe os personagens, ele recebe os nomes deles, como **Luna** ou **Luna, Sam**, tanto se você o iniciou pela tela inicial quanto pela lista de Chats ou pela página de um personagem. Se outro chat já tem esse nome, o novo recebe um número: **Luna (2)**, **Luna (3)**. O modo não faz parte do nome, porque toda lista o mostra ao lado do nome. Se você fixou uma configuração de chat padrão para Conversation ou Roleplay, Marinara a aplica ao novo chat. Veja [Configurações de chat](settings-profiles.md).
 
 Se não funcionou: sem nenhuma conexão salva, a janela **Nova conexão** abre no lugar de um chat. Escolha um serviço, clique em **Connect** (conectar) e depois escolha um modelo. O passo a passo completo está em [Conectando a um provedor de IA](../connections/connecting-to-a-provider.md).
 
@@ -64,22 +64,22 @@ Veja [Configurações do chat](chat-settings.md) para saber como abrir o painel.
 ## Excluir um chat
 
 1. Clique no ⋯ da linha do chat, ou clique com o botão direito na linha, e escolha **Excluir**. Em uma tela sensível ao toque, você também pode deslizar a linha para a esquerda, ou mantê-la pressionada, e tocar em **Excluir**.
-2. Na caixa de diálogo **Delete Chat** (excluir chat), clique em **Delete** (excluir).
+2. O chat vai para Excluídos recentemente na hora. Se você ativou **Confirmar antes de excluir**, a caixa de diálogo **Excluir "nome do chat"?** pergunta antes: clique em **Excluir**.
 
 O chat sai da lista na hora, e uma mensagem **… movido para Excluídos recentemente** com **Desfazer** aparece por alguns segundos. **Desfazer** restaura o chat como estava (e o abre de novo se ele estava aberto). Quando a mensagem fecha, você ainda pode recuperar o chat por 30 dias: veja [Excluídos recentemente](#recently-deleted). A exclusão também interrompe qualquer resposta que ainda esteja sendo escrita para aquele chat. Para excluir vários de uma vez, veja [Selecionar vários chats](#selecting-multiple-chats); a exclusão de vários chats tem um único **Desfazer** para todos eles.
 
-Se o chat tiver várias ramificações, a caixa de diálogo diz quantas são e oferece duas opções:
+Se o chat tiver várias ramificações, uma caixa de diálogo diz quantas são e oferece duas opções:
 
 - **Delete This Branch Only** (excluir só esta ramificação) remove a ramificação em que você clicou.
 - **Delete All N branches** (excluir todas as N ramificações) remove todas as ramificações do grupo.
 
 Para gerenciar as ramificações sem excluir o chat, veja [Ramificações de chat](branches.md).
 
-A configuração geral do aplicativo **Confirm before deleting** (confirmar antes de excluir) controla essas caixas de diálogo. Ela vem ativada por padrão e fica em **Configurações → Geral → Confirmações e ajuda**.
+A configuração geral do aplicativo **Confirmar antes de excluir** decide se Marinara pergunta antes de um chat, personagem, persona, lorebook ou preset ir para Excluídos recentemente. Ela vem desativada por padrão, porque **Desfazer** e **Excluídos recentemente** trazem o item de volta. Encontre-a em **Configurações → Geral → Confirmações e ajuda**. A exclusão definitiva (**Excluir agora** ou **Esvaziar lixeira** em Excluídos recentemente) sempre pede confirmação.
 
 ### Excluídos recentemente
 
-Chats, personagens, personas, lorebooks e presets excluídos ficam em **Excluídos recentemente** por 30 dias e depois são removidos definitivamente. Para abrir a lista, clique em **Excluídos recentemente** (a lixeira) no topo da lista de Chats. No celular, fica no menu **⋯** ao lado de **Novo**. A busca (<kbd>Ctrl</kbd>+<kbd>K</kbd>) também encontra essa lista. Você também pode abri-la em **Configurações → Dados → Backup e restauração → Excluídos recentemente → Abrir Excluídos recentemente**.
+Chats, personagens, personas, lorebooks e presets excluídos ficam em **Excluídos recentemente** por 30 dias e depois são removidos definitivamente. Para abrir a lista, clique em **Excluídos recentemente** (a lixeira com uma seta de restauração) no topo da lista de Chats. No celular, fica no menu **⋯** ao lado de **Novo**. A busca (<kbd>Ctrl</kbd>+<kbd>K</kbd>) também encontra essa lista. Você também pode abri-la em **Configurações → Dados → Excluídos recentemente → Abrir Excluídos recentemente**.
 
 O menu **Mostrar** escolhe o conteúdo da lista: **Tudo**, **Chats**, **Personagens**, **Personas**, **Lorebooks** ou **Presets**. A coluna **Tipo** indica o que é cada linha.
 
@@ -154,7 +154,7 @@ Para manter o aplicativo rápido, a lista de chats não recarrega o tempo todo:
 2. Clique em cada chat que você quer. As linhas mostram uma caixa de seleção em vez de abrir o chat.
 3. Use a barra na parte de baixo, que mostra quantos chats estão selecionados.
 
-**Exportar** baixa os chats selecionados como um arquivo `.zip` de arquivos `.jsonl`. **Excluir** pede confirmação em uma janela **Excluir chats**, depois os remove, e uma mensagem **N chats movidos para Excluídos recentemente** com **Desfazer** aparece por alguns segundos. **Desfazer** restaura todos eles; depois disso, restaure-os em [Excluídos recentemente](#recently-deleted) em até 30 dias. Clique de novo no botão de marca de seleção para sair do modo de seleção. Trocar de aba também limpa a seleção.
+**Exportar** baixa os chats selecionados como um arquivo `.zip` de arquivos `.jsonl`. **Excluir** remove os chats (se **Confirmar antes de excluir** estiver ativado, uma caixa de diálogo **Excluir N chats?** pede confirmação antes), e uma mensagem **N chats movidos para Excluídos recentemente** com **Desfazer** aparece por alguns segundos. **Desfazer** restaura todos eles; depois disso, restaure-os em [Excluídos recentemente](#recently-deleted) em até 30 dias. Clique de novo no botão de marca de seleção para sair do modo de seleção. Trocar de aba também limpa a seleção.
 
 ## Chats recentes na tela inicial
 

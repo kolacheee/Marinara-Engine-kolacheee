@@ -14,7 +14,7 @@ Abra **Biblioteca → Personagens**. A página mostra os personagens como cartõ
 - **Favoritos** e **Editados recentemente** filtram os cartões. No celular, eles ficam em uma única lista **Filtrar**.
 - O menu de ordenação oferece **A a Z**, **Z a A**, **Mais novos**, **Mais antigos** e **Minha ordem**.
 - Os três botões de tamanho deixam os cartões pequenos, médios ou grandes.
-- **Nova pasta** (o ícone de pasta) e **Selecionar** (o ícone de marca de seleção) ficam ao lado do título da página. Os personagens excluídos ficam em [Excluídos recentemente](../chats/managing-chats.md#recently-deleted) por 30 dias.
+- **Nova pasta** (o ícone de pasta) e **Selecionar** (o ícone de marca de seleção) ficam ao lado do título da página. Os personagens excluídos ficam em [Excluídos recentemente](../chats/managing-chats.md#recently-deleted) por 30 dias. Abra essa lista pelo botão **Excluídos recentemente** (uma lixeira com uma seta de restauração) no topo da lista de Chats, ou por **Configurações → Dados → Excluídos recentemente**.
 
 Em toda página de lista da Biblioteca, **Novo** abre um item novo, ainda não salvo, como uma página. Nada é salvo até você clicar em **Salvar**.
 
@@ -24,7 +24,7 @@ Clique em um cartão para abrir o personagem. O botão **Chat** dele inicia um c
 
 ### Janelas muito largas: o painel lateral
 
-Quando a própria página é muito larga (cerca de 2560 pixels ou mais com a barra lateral aberta, como em um monitor ultrawide), Personagens, Personas, Lorebooks e Presets mostram um **painel lateral** ao lado da lista, e a lista e o painel preenchem a página juntos. Janelas mais estreitas, incluindo as de 1920 e 1440 pixels, não mudam. As páginas sem painel lateral (os editores, Conexões, Configurações de chat, Scripts de regex, a página da Professor Mari e os chats de Conversation) ficam centralizadas com uma largura de cerca de 1300 pixels, em vez de se estenderem pela tela.
+Quando a própria página é muito larga (cerca de 2560 pixels ou mais com a barra lateral aberta, como em um monitor ultrawide), Personagens, Personas, Lorebooks e Presets mostram um **painel lateral** ao lado da lista. A lista mantém a largura habitual de cerca de 1300 pixels, o painel fica logo ao lado, e os dois ficam centralizados juntos na página. Documentação, Configurações, Início e um chat com janelas acopladas ao lado seguem a mesma regra. Janelas mais estreitas, incluindo as de 1920 e 1440 pixels, não mudam. As páginas sem painel lateral (os editores, Conexões, Configurações de chat, Scripts de regex e os chats de Conversation) ficam centralizadas nessa mesma largura, em vez de se estenderem pela tela. Na página da Professor Mari, as respostas dela e a caixa onde você escreve mantêm uma largura de leitura de cerca de 800 pixels, centralizada, em todas as telas.
 
 - Um **clique** abre um cartão ou linha como página inteira, como em qualquer outra tela. O painel mostra o cartão ou linha sobre o qual o ponteiro do mouse está, ou aquele ao qual você chega com <kbd>Tab</kbd> ou as teclas de seta; <kbd>Enter</kbd> abre o item.
 - Para um personagem, o painel mostra a imagem, a descrição, a primeira mensagem, seus chats com ele, os lorebooks dele e o orçamento de tokens por campo, com **Chat**, **Editar** e **Abrir ao lado**. Uma persona mostra o mesmo tipo de informação e os chats em que você a interpreta.
@@ -34,7 +34,7 @@ Quando a própria página é muito larga (cerca de 2560 pixels ou mais com a bar
 
 ### Ações de um cartão
 
-Passe o mouse sobre um cartão e clique em **⋯** no canto superior esquerdo, ou clique com o botão direito no cartão. Em uma tela sensível ao toque, mantenha o cartão pressionado. O menu tem:
+Passe o mouse sobre um cartão e clique em **⋯** no canto superior esquerdo, ou clique com o botão direito no cartão. Em uma tela sensível ao toque, toque em **⋯** no canto superior direito do cartão ou mantenha o cartão pressionado. O menu tem:
 
 - **Duplicar** faz uma cópia do personagem.
 - **Mover para uma pasta** coloca o personagem em uma pasta ou o tira dela com **Sem pasta**.
@@ -74,7 +74,7 @@ No topo do painel, você pode:
 
 - Clicar em **Download** (baixar) para abrir o [Card Browser](bot-browser.md) e encontrar personagens em sites públicos.
 - Clicar em **Open Library** (abrir a biblioteca) para abrir uma grade maior, em página inteira, com os mesmos personagens.
-- Clicar em **New** (o ícone de mais) para abrir a janela **Create Character**.
+- Clicar em **New** (o ícone de mais) para abrir a janela **Criar personagem**.
 - Clicar em **Import** (o ícone de download) para importar um arquivo de personagem. Veja [Importar e exportar cards de personagem](import-export.md).
 - Clicar em **Select** (o ícone de check) para ligar o modo de seleção e agir em lote.
 

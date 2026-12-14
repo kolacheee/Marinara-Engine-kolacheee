@@ -87,7 +87,7 @@ Tu peux aussi choisir Sidecar comme modèle de décision. Voir [Modèles de déc
 
 Pour discuter avec Sidecar :
 
-1. Ouvre un chat et clique sur le bouton du modèle dans la zone de saisie du chat (l'icône de lien).
+1. Ouvre un chat et clique sur le bouton du modèle dans la zone de saisie du chat (l'icône de puce).
 2. Dans **Modèle pour ce chat**, choisis **Sidecar (sur l'appareil)**. Il se trouve en bas de la liste et apparaît une fois le modèle téléchargé.
 3. Envoie un message. Un avertissement indique que le modèle est petit : les réponses peuvent donc être lentes, courtes ou de qualité médiocre.
 

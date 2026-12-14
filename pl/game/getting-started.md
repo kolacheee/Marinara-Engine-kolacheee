@@ -165,7 +165,25 @@ Pod polem narracji znajdują się **Logi** (wszystko, co dotąd opowiedział GM)
 
 Na telefonie lub tablecie trzymanym pionowo zastępuje je jeden przycisk **Działania**. Otwiera panel od dołu ekranu z pozycjami **Logi**, **Ekwipunek**, **Walka**, **Mapa**, **Drużyna**, **Dziennik**, **Rzuć kośćmi** i **Zwiń narrację**, każdą z krótkim opisem działania. **Mapa**, **Drużyna** i **Dziennik** otwierają odpowiednią zakładkę panelu gry, a **Rzuć kośćmi** otwiera ten sam selektor kości co przycisk kości w polu wiadomości (jest dostępny, gdy nadejdzie twoja kolej na pisanie). Na notatce lub książce pokazywanej przez GM nie ma opcji **Ekwipunek** ani **Walka**. Dotknij obszaru poza panelem, dotknij **Zamknij** albo przesuń wstecz, żeby go zamknąć.
 
+Przyciski do poprawiania tekstu (**Edytuj**, **Kopiuj**, **Przetłumacz** i **Utwórz gałąź przed tą decyzją**) są na komputerze w rogu pola narracji. Na telefonie zamiast tego przytrzymaj pole narracji: otworzy się panel z opcjami **Edytuj**, **Kopiuj**, **Gałąź** i **Przetłumacz**, tak jak po przytrzymaniu wiadomości czatu.
+
 ## Kontrolki gry
+
+Gra ma kontrolki w dwóch miejscach.
+
+**Panel gry** znajduje się po prawej stronie gry. Ma zakładki **Drużyna**, **Ekwipunek**, **Dziennik**, **Mapa** i **Sesje**. Przycisk z kontrolerem do gier na górnym pasku pokazuje lub ukrywa panel (**Pokaż panel gry**, **Ukryj panel gry**). Gdy okno jest zbyt wąskie, żeby panel zmieścił się obok sceny, otwiera się nad nią. **Drużyna** pokazuje kartę każdego uczestnika, z przyciskiem **Otwórz arkusz ›** prowadzącym do pełnego arkusza. **Sesje** zawierają historię sesji i przyciski bieżącej sesji (zobacz [Game Mode: sesje i zapisy](sessions-and-saves.md)).
+
+**Ustawienia czatu** zawierają rzadziej potrzebne narzędzia, w trzech sekcjach u góry. Na telefonie lub tablecie trzymanym pionowo otwórz Ustawienia czatu, a potem **Wszystkie ustawienia**.
+
+| Sekcja | Co zawiera |
+| --- | --- |
+| **Sesja** | Numer i stan sesji. **Punkty kontrolne** pozwalają wrócić do wcześniejszego momentu (zobacz [Jak zapisuje się gra](sessions-and-saves.md#how-your-game-saves)). **Zakończ sesję** albo **Nowa sesja** po zakończeniu sesji. Dla tła storyboardu także ponowne odtwarzanie, odtwarzanie/pauzę i wyciszenie. Przy otwartej mapie **Pokaż mapę** lub **Pokaż mapę świata** przełącza widok. |
+| **Głośność** | Głośność **Główna**, **Muzyka**, **Efekty dźwiękowe**, **TTS** i **Otoczenie**. |
+| **Narzędzia gry** | **Zasoby gry** (media scen i przeglądarka zasobów, zobacz [Zasoby gry](game-assets.md)), **Edytuj dane gry** (zobacz [Ręczna edycja danych gry](sessions-and-saves.md#editing-game-data-by-hand)) i **Ustawienia narracji i odtwarzania**, które otwierają **Ustawienia → Gra**. Dalej **Ponów turę**, **Ponów analizę sceny**, **Ponów Music DJ** (gdy muzykę odtwarza Music DJ) i **Ponów generowanie obrazów zasobów**. |
+
+Gdy gra jest połączona z czatem Conversation, kontrolka **Połączony czat** przełącza między nimi. Zobacz [Połączone czaty](../chats/connected-chats.md#switching-between-connected-chats).
+
+### W klasycznym układzie
 
 Na komputerze kontrolki otwierają się przyciskami blisko prawego górnego rogu czatu. Na telefonie znajdziesz je w ruchomym menu **Chat tools** (narzędzia czatu) z trzema kropkami. Układ na tablecie zależy od tego, jak go trzymasz: poziomo używa układu komputerowego i jego przycisków, a pionowo układu telefonu i menu **Narzędzia czatu**.
 

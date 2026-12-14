@@ -6,11 +6,11 @@ Aplikacja Marinara Engine działa na twoim własnym komputerze i zapisuje tam po
 
 ## Znajdź folder danych
 
-Wszystko, co tworzysz, leży w jednym folderze na komputerze, na którym działa serwer. To jest folder danych. Wskazuje na niego ustawienie `DATA_DIR`, czyli wartość, którą podajesz serwerowi przed startem (zmienna środowiskowa). Nie ma jej w panelu **Settings** (ustawienia).
+Wszystko, co tworzysz, leży w jednym folderze na komputerze, na którym działa serwer. To jest folder danych. Wskazuje na niego ustawienie `DATA_DIR`, czyli wartość, którą podajesz serwerowi przed startem (zmienna środowiskowa). Nie możesz zmienić jej w **Ustawienia**, ale możesz ją tam zobaczyć.
 
 - Domyślnie jest to folder o nazwie `data`, który leży obok plików serwera.
 - W oficjalnym kontenerze Docker jest to `/app/data`.
-- Aby zobaczyć dokładną ścieżkę, spójrz na okno, w którym uruchomiono aplikację Marinara Engine (terminal lub konsolę). Przy starcie aplikacja wypisuje tam linię zaczynającą się od `[storage] DATA_DIR=`, a po niej ścieżkę. Jeśli nie możesz znaleźć tego okna, poszukaj folderu `data` wewnątrz folderu aplikacji Marinara Engine.
+- Aby zobaczyć dokładną ścieżkę, otwórz **Ustawienia → Dane → Kopie zapasowe i przywracanie**: pokazuje ją wiersz **Folder danych:** pod ustawieniami automatycznych kopii zapasowych. Możesz też wyszukać `data folder` w ustawieniach. Albo spójrz na okno, w którym uruchomiono aplikację Marinara Engine (terminal lub konsolę). Przy starcie aplikacja wypisuje tam linię zaczynającą się od `[storage] DATA_DIR=`, a po niej ścieżkę. Jeśli nie możesz znaleźć tego okna, poszukaj folderu `data` wewnątrz folderu aplikacji Marinara Engine.
 
 Aby przenieść ten folder, ustaw `DATA_DIR` i uruchom aplikację Marinara Engine ponownie. Zobacz [Konfiguracja serwera](../CONFIGURATION.md).
 

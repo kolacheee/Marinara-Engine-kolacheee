@@ -39,8 +39,8 @@ Un lorebook importado funciona con palabras clave de inmediato. Si usas la búsq
 ## Exportar un lorebook
 
 1. En **Biblioteca → Lorebooks**, haz clic en un lorebook para abrirlo.
-2. Haz clic en **Exportar** en la parte superior de la página del lorebook.
-3. En la ventana **Export Lorebook**, elige un formato. Tu navegador descarga el archivo.
+2. Haz clic en **⋯** en la parte superior de la página del lorebook y luego en **Exportar**.
+3. En la ventana **Exportar lorebook**, elige un formato. Tu navegador descarga el archivo.
 
 | Formato | Qué obtienes | Úsalo para |
 | --- | --- | --- |

@@ -87,7 +87,7 @@ También puedes elegir Sidecar como tu Decision model (modelo de decisión). Con
 
 Para chatear con Sidecar:
 
-1. Abre un chat y haz clic en el botón de modelo de la entrada del chat (el icono de enlace).
+1. Abre un chat y haz clic en el botón de modelo de la entrada del chat (el icono de chip).
 2. En **Model for this chat** (Modelo para este chat), elige **Sidecar (en el dispositivo)**. Está al final de la lista y aparece cuando el modelo ya está descargado.
 3. Envía un mensaje. Un aviso dice que el modelo es pequeño, así que las respuestas pueden ser lentas, cortas o de baja calidad.
 

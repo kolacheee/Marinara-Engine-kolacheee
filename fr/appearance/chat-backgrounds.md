@@ -8,15 +8,17 @@ Un arrière-plan de chat s'affiche dans tous les modes de chat. Dans les chats C
 
 ## Où la trouver
 
-Ouvre **Paramètres → Apparence** et repère la section **Arrière-plans**. Elle contient le sélecteur **Fond du chat**, le curseur **Flou de l'arrière-plan**, ainsi que les contrôles **Opacité de l'image d'arrière-plan en Conversation** et **Fonds dans la liste des chats**.
+Dans un chat Roleplay ou Game, ouvre **Réglages du chat → Arrière-plan**. Son sélecteur définit l'arrière-plan de ce chat, sur téléphone aussi.
 
-Le sélecteur affiche un aperçu de l'arrière-plan actuel, ou **Fond par défaut** quand aucun n'est choisi. En dessous, jusqu'à trois arrière-plans **Récents** sont accessibles d'une seule touche. **Parcourir la bibliothèque** ouvre la fenêtre **Bibliothèque de fonds**. Dans un chat, **Réglages du chat → Arrière-plan** ouvre la même bibliothèque pour ce chat.
+Tu peux aussi ouvrir **Paramètres → Apparence** et repérer la section **Arrière-plans**. Elle commence par **Fond du chat ouvert** et se termine par ce sélecteur. Entre les deux se trouvent **Flou de l'arrière-plan**, **Surcouches du thème**, **Opacité de l'image d'arrière-plan en Conversation**, **Arrière-plan du chat derrière les panneaux latéraux** et **Fonds dans la liste des chats**.
+
+Le sélecteur affiche un aperçu de l'arrière-plan du chat ouvert, ou **Fond par défaut** quand aucun n'est choisi. En dessous, jusqu'à trois arrière-plans **Récents** sont accessibles d'une seule touche. **Parcourir la bibliothèque** ouvre la fenêtre **Bibliothèque de fonds**. Son bouton indique combien d'arrière-plans tu possèdes. Sur téléphone, il n'y a pas de bouton séparé : touche l'image, qui affiche **Parcourir la bibliothèque** et le nombre, pour ouvrir la bibliothèque.
 
 ## Choisir un arrière-plan pour un chat
 
 Avant de commencer : ouvre le chat que tu veux modifier. L'image que tu choisis s'applique uniquement à ce chat.
 
-1. Ouvre **Paramètres → Apparence → Arrière-plans** et clique sur **Parcourir la bibliothèque**.
+1. Ouvre **Réglages du chat → Arrière-plan**, ou clique sur **Parcourir la bibliothèque** dans **Paramètres → Apparence → Arrière-plans**.
 2. Clique sur une image. Une coche apparaît, l'image devient l'arrière-plan de ce chat, et la fenêtre se ferme.
 3. Pour revenir à l'arrière-plan par défaut, clique de nouveau sur l'image sélectionnée, ou clique sur la croix (**Effacer la sélection**) sur l'aperçu.
 
@@ -68,7 +70,7 @@ La ligne **Rechercher par image** sous la barre d'outils indique combien d'image
 
 - **Lire automatiquement les nouvelles images** (par défaut) lit chaque image pas encore lue dès qu'une fonctionnalité en a besoin. **Lire les images uniquement à ma demande** ne lit rien de sa propre initiative.
 - **Tout lire maintenant** lit toutes les images pas encore lues. Pour en lire une partie, ouvre le menu **⋯** d'un dossier et choisis **Lire les images de ce dossier**, ou celui d'une image et choisis **Lire cette image maintenant**.
-- **Pause** arrête la lecture après l'image en cours. Aucune autre image n'est lue avant que tu choisisses **Tout lire maintenant** ou lances la lecture d'un dossier ou d'une image.
+- **Pause** arrête la lecture après l'image en cours : la ligne affiche "mise en pause après cette image" jusqu'à la fin de sa lecture, puis "en pause". **Reprendre** poursuit la lecture des images restantes. Lancer la lecture d'un dossier ou d'une image depuis son menu **⋯** la reprend aussi.
 
 Pendant la lecture des images, la barre supérieure affiche **Au travail**. Clique dessus pour voir ce qui s'exécute et avec quel modèle. La même liste affiche les autres tâches qu'Engine effectue de lui-même ; voir [Trouver ton chemin](../home/welcome.md#finding-your-way-around). Elle disparaît quand plus rien ne s'exécute.
 
@@ -140,7 +142,7 @@ Le réglage **Flou de l'arrière-plan** adoucit l'arrière-plan derrière le cha
 
 | Réglage | Enregistrement |
 | --- | --- |
-| L'arrière-plan **Chat Background** d'un chat | Avec ce chat, sur le serveur. Il suit le chat sur tous les appareils. |
+| L'arrière-plan d'un chat | Avec ce chat, sur le serveur. Il suit le chat sur tous les appareils. |
 | Les dossiers et leurs affectations | Sur le serveur, avec la bibliothèque. |
 | L'arrière-plan Roleplay par défaut et **Flou de l'arrière-plan** | Par appareil. Ils ne se synchronisent pas entre navigateurs ni entre appareils. |
 

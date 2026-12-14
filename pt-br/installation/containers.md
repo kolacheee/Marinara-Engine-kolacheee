@@ -124,7 +124,7 @@ Os contêineres não se atualizam sozinhos. Faça um backup antes (veja [Fazer b
 docker compose pull && docker compose up -d
 ```
 
-No Podman, use `podman compose` no lugar. No aplicativo, **Settings → Advanced → Updates → Check for Updates** mostra a tag da imagem e esse comando. O aplicativo não consegue aplicar a atualização sozinho em um contêiner.
+No Podman, use `podman compose` no lugar. No aplicativo, **Configurações → Avançado → Atualizações → Verificar atualizações** mostra a tag da imagem e esse comando. O aplicativo não consegue aplicar a atualização sozinho em um contêiner.
 
 Para voltar a uma versão mais antiga, coloque a tag dela na linha `image:` do `docker-compose.yml` e depois execute `docker compose up -d`. Antes, veja [Como voltar para uma versão anterior](../UPGRADING.md#downgrading-to-an-older-version). As compilações mais antigas não conseguem abrir dados que as compilações mais novas salvaram.
 

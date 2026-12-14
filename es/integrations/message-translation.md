@@ -12,11 +12,11 @@ La traducción se configura por chat. Cada chat guarda su propio servicio, idiom
 
 Todos los ajustes que siguen están en esa sección.
 
-## Elegir un proveedor
+## Elegir un servicio
 
-La lista **Provider** (Proveedor) tiene cuatro opciones.
+La lista **Servicio** tiene cuatro opciones.
 
-| Proveedor | Qué necesita | Notas |
+| Servicio | Qué necesita | Notas |
 | --- | --- | --- |
 | **Google Translate** | Nada | El predeterminado. Gratis, sin clave. Hasta 5.000 caracteres por solicitud. |
 | **DeepL API** | Una API key (clave de API) de DeepL | Mayor calidad. Funcionan tanto las claves gratuitas como las de pago. |
@@ -36,7 +36,7 @@ Por ejemplo, si escribes en español y la IA funciona mejor en inglés, pon **Mo
 
 Para Google Translate, DeepL API y DeepLX, escribe un código corto como `en`, `ja`, `es`, `de`, `fr`, `zh` o `ko`. Para AI (via connection), escribe un nombre de idioma como `English`, `Japanese` o `Spanish`.
 
-Si no funcionó: un código o un nombre incorrecto produce un error o un texto sin cambios. Comprueba el formato de tu proveedor.
+Si no funcionó: un código o un nombre incorrecto produce un error o un texto sin cambios. Comprueba el formato de tu servicio.
 
 ### DeepL API
 
@@ -73,7 +73,7 @@ Output ONLY the translated text, nothing else -- no explanations, no extra comme
 
 ## Activar la traducción automática
 
-Debajo de los ajustes del proveedor hay cuatro interruptores. Todos empiezan desactivados.
+Debajo de los ajustes del servicio hay cuatro interruptores. Todos empiezan desactivados.
 
 - **Auto-translate responses**: traduce cada respuesta de la IA justo después de generarse. En el modo Game, Marinara primero elimina de la narración las etiquetas exclusivas del game master.
 - **Translate my messages**: traduce tu mensaje a **Model language** justo antes de que llegue a la IA, y reemplaza el texto que escribiste. Si la traducción falla, Marinara envía tu texto original y muestra un error.
@@ -90,16 +90,16 @@ La API key de DeepL y la URL de DeepLX se quedan en esta instalación de Marinar
 
 ## Traducir un mensaje
 
-Cada mensaje, tuyo o de la IA, tiene un botón **Translate** (un icono de idiomas) en su barra de acciones. Funciona sin ninguno de los interruptores de arriba.
+Cada mensaje, tuyo o de la IA, tiene una acción **Translate** (un icono de idiomas). Funciona sin ninguno de los interruptores de arriba.
 
-1. Mueve el puntero sobre el mensaje, o tócalo en un teléfono, para mostrar su barra de acciones.
-2. Haz clic en **Translate**.
+1. En una computadora, apunta al mensaje y haz clic en **⋯** (**Más acciones**). En un teléfono o una tableta, mantén pulsado el mensaje.
+2. Elige **Traducir**. Si pusiste **Traducir** en el mensaje desde **Configuración → Chateando → Botones de mensajes**, haz clic allí.
 3. La traducción aparece debajo del mensaje, o en su lugar si **Show only translation** está activado.
-4. Haz clic de nuevo en el botón para ocultarla. Su etiqueta pasa a decir **Hide translation** (Ocultar traducción).
+4. Vuelve a elegir la acción para ocultar la traducción. Su etiqueta pasa a decir **Hide translation** (Ocultar traducción).
 
-La traducción se guarda con el mensaje y sobrevive a un refresco de página y a los cambios de chat. Usa el mismo proveedor y el mismo **My language** que la sección de arriba.
+La traducción se guarda con el mensaje y sobrevive a un refresco de página y a los cambios de chat. Usa el mismo servicio y el mismo **My language** que la sección de arriba.
 
-## Límites de los proveedores
+## Límites de los servicios
 
 - **Google Translate** rechaza el texto de más de 5.000 caracteres con "Text too long for Google Translate (max 5000 characters). Use DeepL or AI provider for longer texts."
 - **DeepL API**, **DeepLX (self-hosted)** y **AI (via connection)** aceptan texto más largo, hasta un límite del servidor de 50.000 caracteres por solicitud.

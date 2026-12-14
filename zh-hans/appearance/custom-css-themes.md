@@ -14,9 +14,10 @@
 
 这个区块包含：
 
-- 顶部的 **Create Theme**(新建主题) 和 **Import File**(导入文件)。
+- 顶部的 **New theme**(新主题) 和 **Import file**(导入文件)。
 - **Allow themes with HTML (I accept the risk)**(允许含 HTML 的主题（我接受风险）)，默认关闭。见[含 HTML 的主题](#themes-with-html)。
-- **已安装主题**：先是 **Default Theme**(默认主题)，接着是自己的主题，最后是下载的入门主题。
+- **已安装主题**：先是 **Default theme**(默认主题)，接着是自己的主题。
+- **Starter themes**(入门主题)：下载的入门主题，在 **已安装主题** 下方单独列出。
 - **Browse the theme gallery**(浏览主题图库)：可供下载的入门主题。
 
 ## 入门主题
@@ -25,7 +26,7 @@
 
 1. 点击 **已安装主题** 下方的 **Browse the theme gallery**。这一步需要 Marinara 能连接互联网。
 2. 每个主题都会显示预览、简短说明、大小和标签。
-3. 点击喜欢的主题旁边的 **Download**(下载)。下载后，它们会出现在 **已安装主题** 的 **Starter themes**(入门主题) 下，可以直接启用。
+3. 点击喜欢的主题旁边的 **Download**(下载)。下载后，它们会出现在 **已安装主题** 下方的 **Starter themes** 中，可以直接启用。
 
 | 主题 | 外观 |
 | --- | --- |
@@ -58,15 +59,15 @@
 - **Export**(导出)（上传图标）：把主题保存为文件。
 - **Remove**(移除)（垃圾桶图标）：从当前安装中移除主题。之后随时可以从图库重新下载。
 
-不用应用也能获取主题文件：它们位于 GitHub 主题图库的 `themes` 文件夹中（[kolacheee-themes 分支](https://github.com/kolacheee/Marinara-Engine-kolacheee/tree/kolacheee-themes/themes)）。下载其中的 `.json` 文件，再使用 **Import File** 导入。
+不用应用也能获取主题文件：它们位于 GitHub 主题图库的 `themes` 文件夹中（[kolacheee-themes 分支](https://github.com/kolacheee/Marinara-Engine-kolacheee/tree/kolacheee-themes/themes)）。下载其中的 `.json` 文件，再使用 **Import file** 导入。
 
 ## 启用主题
 
-1. 点击 **已安装主题** 中的主题名称。主题会在当前浏览器标签页中启用。
+1. 点击 **已安装主题** 或 **Starter themes** 中的主题名称。主题会在当前浏览器标签页中启用。
 2. 一条提示栏会询问 **要保留此主题吗？**，并从 30 秒开始倒计时。把鼠标移到提示栏上，或操作应用查看主题效果，都会暂停倒计时。
 3. 点击 **Keep theme**(保留主题) 即可保留，其他设备也会显示这个主题。点击 **Go back**(返回)，或等倒计时结束，就会恢复之前的外观。
 
-点击 **Default Theme** 可以关闭自定义主题。**Settings → Appearance → Theme**(设置 → 外观 → 主题) 顶部的 **重置外观** 也会关闭主题。
+点击 **Default theme** 可以关闭自定义主题。**Settings → Appearance → Theme**(设置 → 外观 → 主题) 底部的 **重置外观** 也会关闭主题。
 
 如果只想在一台设备上使用不同的主题，先在 **Settings → Appearance → Theme** 中把 **Look on this device**(本设备外观) 设为 **Only this device**(仅此设备)。
 
@@ -82,7 +83,7 @@ Marinara 还会保护顶栏、侧边栏、<kbd>Ctrl</kbd>+<kbd>K</kbd> 和消息
 
 ## 导入主题
 
-1. 点击 **Import File**。
+1. 点击 **Import file**。
 2. 选择一个 `.json` 或 `.css` 主题文件。
 3. 预览会显示主题的名称、作者、版本、图片、大小，以及鸣谢和许可证。还会列出安装前需要了解的事项，例如动态图片、主题添加的文字或无法生效的部分。
 4. 选择要一并导入的内容。预览会提供主题建议的设置，例如配色方案、强调色和字体，其中大部分默认勾选。也可以把主题的背景添加到聊天背景图库。
@@ -98,7 +99,7 @@ Marinara 还会保护顶栏、侧边栏、<kbd>Ctrl</kbd>+<kbd>K</kbd> 和消息
 
 ## 创建主题
 
-点击 **Create Theme**，或点击某个入门主题上的 **复制并编辑**，从已有的好看设计开始。编辑器包含名称输入框、大 CSS 文本框、**Preview**(预览) 和 **Save**(保存)。新主题保存后会启用，并询问 **Keep this theme?**
+点击 **New theme**，或点击某个入门主题上的 **复制并编辑**，从已有的好看设计开始。编辑器包含名称输入框、大 CSS 文本框、**Preview**(预览) 和 **Save**(保存)。新主题保存后会启用，并询问 **Keep this theme?**
 
 [主题创作指南](theme-author-guide.md#your-first-theme-step-by-step)会一步步带你制作第一个主题。
 
@@ -254,7 +255,7 @@ Marinara 用到的任何 CSS 变量，主题都可以设置，不限于这些。
 | 标题栏 | `.mari-window__header` |
 | 标题及其图标 | `.mari-window__title-row` |
 | 标题 | `.mari-window__title` |
-| 标题栏按钮（Reset view、收藏布局星标、追踪器面板、固定、锁定、关闭、Put back） | `.mari-window__controls`(每个按钮是 `.mari-window__control`) |
+| 标题栏按钮（Reset view、收藏布局图钉、追踪器面板、固定、锁定、关闭、Put back） | `.mari-window__controls`(每个按钮是 `.mari-window__control`) |
 | 窗口内容 | `.mari-window__body` |
 | 调整大小的边缘和角落 | `.mari-window__resize-handle` |
 | 鼠标或焦点位于窗口内时显示的角标 | `.mari-window__resize-grip` |
@@ -277,7 +278,7 @@ Marinara 用到的任何 CSS 变量，主题都可以设置，不限于这些。
 - `data-presentation` 在电脑窗口上是 `"window"`，在手机面板上是 `"sheet"`。
 - 窗口固定或锁定时，`data-pinned` 和 `data-locked` 为 `"true"`。
 - `data-window-control` 标识每个标题栏按钮：`"pin"`、`"lock"`、`"close"` 或 `"put-back"`。处于按下状态的固定或锁定按钮还带有 `aria-pressed="true"`。
-- `data-chat-settings-control` 标识 Chat settings 的额外标题栏按钮：`"reset-view"`、`"favorite-layout"` 和 `"tracker-panel"`。当前布局与收藏一致时，星标带有 `aria-pressed="true"`，图标会填满。
+- `data-chat-settings-control` 标识 Chat settings 的额外标题栏按钮：`"reset-view"`、`"favorite-layout"` 和 `"tracker-panel"`。当前布局与收藏一致时，收藏图钉带有 `aria-pressed="true"`，图标会填满。
 - 每个调整手柄的 `data-edge` 为 `"n"`、`"s"`、`"e"`、`"w"`、`"ne"`、`"nw"`、`"se"` 或 `"sw"`。
 - 已展开抽屉在 `.mari-drawer__header` 内的开关按钮带有 `aria-expanded="true"`。
 - `data-drawer-control="pop-out"` 标记抽屉的弹出按钮。

@@ -8,7 +8,7 @@ Czat w trybie Roleplay pokazuje za wiadomościami obraz na całą scenę. Może 
 
 | Czego chcesz | Czego użyć | Przewodnik |
 | --- | --- | --- |
-| Jednego obrazu za tym czatem | **Tło czatu** | [Ustaw tło dla jednego czatu](#set-a-background-for-one-chat) |
+| Jednego obrazu za tym czatem | **Ustawienia czatu → Tło** | [Ustaw tło dla jednego czatu](#set-a-background-for-one-chat) |
 | Obrazu zmieniającego się wraz ze sceną | Agenta **Background** | [Pozwól agentowi Background wybierać tło](#let-the-background-agent-pick) |
 | Miejsca, które zawsze wygląda tak samo | Przypiętego miejsca | [Przypnij tło do miejsca](#pin-a-background-to-a-place) |
 | Pokoju postaci w każdym czacie z jej udziałem | Tła z galerii | [Tła podążające za postacią](#backgrounds-that-follow-a-character) |
@@ -19,10 +19,10 @@ Gdy opowieść dociera do miejsca, Marinara wybiera w tej kolejności: tło przy
 
 ## Ustaw tło dla jednego czatu
 
-1. Otwórz czat. Potem otwórz **Ustawienia → Wygląd → Tła**.
-2. W sekcji **Tło czatu** kliknij **Przeglądaj bibliotekę** i wybierz obraz.
+1. Otwórz czat. Potem otwórz **Ustawienia czatu → Tło**.
+2. Kliknij obraz w **Ostatnie** albo kliknij **Przeglądaj bibliotekę** i wybierz obraz.
 
-Zmienia to tylko ten czat. Aby wrócić do domyślnego tła, kliknij **Usuń** obok pola **Tło czatu**. Możesz też wybrać obraz w sekcji **Ustawienia czatu → Tło** w czacie. Nie masz jeszcze żadnych obrazów? Zobacz [Import tła](../appearance/chat-backgrounds.md#import-a-background).
+Zmienia to tylko ten czat. Aby wrócić do domyślnego tła, kliknij X (**Wyczyść zaznaczenie**) na podglądzie. Selektor na końcu **Ustawienia → Wygląd → Tła** robi to samo dla otwartego czatu. Nie masz jeszcze żadnych obrazów? Zobacz [Import tła](../appearance/chat-backgrounds.md#import-a-background).
 
 ## Samodzielne tworzenie wersji pogody lub pory dnia
 

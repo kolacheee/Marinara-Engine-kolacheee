@@ -209,7 +209,7 @@ La carte du panneau contextuel est l'élément de portée. Vise-la avec `[data-c
 | `[data-card-css] .mari-about-me-avatar` | Le conteneur de l'avatar agrandi. Utilise `... > div` pour le cercle. |
 | `[data-card-css] .mari-about-me-status` | Le point du statut de présence (personnages uniquement). |
 | `[data-card-css] .mari-about-me-name` | Le titre du nom affiché. |
-| `[data-card-css] .mari-about-me-handle` | La ligne secondaire en @nom, affichée quand un nom affiché Convo diffère. |
+| `[data-card-css] .mari-about-me-handle` | La ligne secondaire en @nom, affichée quand un nom affiché Conversation diffère. |
 | `[data-card-css] .mari-about-me-presence` | La ligne de statut ou d'activité (personnages uniquement). |
 | `[data-card-css] .mari-about-me-box` | Le cadre conteneur du About Me. |
 | `[data-card-css] .mari-about-me-label` | La légende "ABOUT ME". |

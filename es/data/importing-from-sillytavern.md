@@ -2,6 +2,8 @@
 
 Trae tus datos de SillyTavern a Marinara Engine. Importa un archivo a la vez, o escanea una carpeta completa de SillyTavern e importa todo de una vez.
 
+¿Vienes de Character.AI o JanitorAI? Consulta [Venir de Character.AI o JanitorAI](coming-from-character-ai.md).
+
 ## Qué puedes traer
 
 | Datos de SillyTavern | En Marinara |
@@ -37,7 +39,7 @@ Después de importar una tarjeta, su fila indica qué se incluyó: sus scripts d
 
 Un archivo World Info individual no tiene ajustes propios de profundidad de escaneo ni de recursión, ya que SillyTavern los guarda en sus ajustes globales. Recibe una profundidad de escaneo de 2 con el escaneo recursivo desactivado, salvo que sus entradas usen los interruptores de recursión (en ese caso se activa), y la importación indica cuál se aplica. Cámbialos en los ajustes del lorebook.
 
-**Importar chat (JSONL)** crea un chat Roleplay, a menos que el archivo registre otro modo, y lo abre. Un mensaje breve indica qué se importó: la nota del autor, la persona, las variables del chat y los mensajes que permanecen ocultos para la IA.
+**Importar chat (JSONL)** crea un chat Roleplay, a menos que el archivo registre otro modo, y lo abre. Un informe indica qué se importó: la nota del autor, la persona, las variables del chat y los mensajes que permanecen ocultos para la IA. Permanece abierto hasta que haces clic en **Cerrar**. Cuando ninguna persona tiene el nombre del usuario del chat, ofrece **Crear persona "nombre"**, que crea esa persona y la asigna al chat.
 
 ### Importar scripts de regex desde un archivo JSON
 

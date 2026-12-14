@@ -11,6 +11,8 @@
 
 ## Character Profiles
 
+在新布局里，游戏面板的 **Party**(队伍) 选项卡显示同行成员：选中成员可查看卡片，点击 **Open sheet ›**(打开人物卡 ›) 可打开完整人物卡。本节其余内容介绍经典布局。
+
 **Character Profiles** 是一个头像按钮，显示与你同行的角色。它不在 **Chat tools**(聊天工具) 菜单里（见[游戏控件](getting-started.md#the-games-controls)）。队伍不止一人时，按钮会轮流显示他们的头像，并带一个数字角标。在故事加入其他人之前，队伍里只有你的用户角色。
 
 1. 点击或轻触 **Character Profiles** 按钮。

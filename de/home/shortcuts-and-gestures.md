@@ -1,6 +1,6 @@
 # Tastenkürzel und Touch-Gesten
 
-Marinara lässt sich am Computer per Tastatur und auf Handy oder Tablet per Wischen und Ziehen bedienen. Hier findest du alle Gesten und Kürzel, ebenso unter **Einstellungen › Kürzel**. Mit <kbd>?</kbd> öffnest du die Seite überall, solange du nicht in einem Textfeld schreibst. Auf einem Tablet erscheint der Tab „Kürzel“, sobald eine Tastatur (oder ein Trackpad oder eine Maus) angeschlossen ist. Bis dahin stehen die Touch-Gesten am Ende von **Einstellungen › Allgemein**.
+Marinara lässt sich am Computer per Tastatur und auf Handy oder Tablet per Wischen und Ziehen bedienen. Hier findest du alle Gesten und Kürzel. Am Computer stehen dieselben Listen unter **Einstellungen › Kürzel**. Mit <kbd>?</kbd> öffnest du die Seite überall, solange du nicht in einem Textfeld schreibst. Auf einem Handy oder Tablet stehen die Touch-Gesten unter **Einstellungen › Touch-Gesten**. Ein Tablet zeigt auch die Tastenkürzel, sobald eine Tastatur (oder ein Trackpad oder eine Maus) angeschlossen ist.
 
 Auf einem Mac bedeutet <kbd>Ctrl</kbd> hier <kbd>⌘</kbd> und <kbd>Alt</kbd> bedeutet <kbd>⌥</kbd> (Option), sofern nicht anders angegeben. Die Suche (<kbd>⌘</kbd>+<kbd>K</kbd>) und der Chat mit Professor Mari (<kbd>⌘</kbd>+<kbd>J</kbd>) lassen sich auf einem Mac oder iPad auch mit <kbd>Ctrl</kbd> öffnen, solange du nicht in einem Textfeld schreibst.
 
@@ -39,6 +39,7 @@ Diese funktionieren am Computer oder auf einem Tablet mit angeschlossener Tastat
 | <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>9</kbd>                                        | Zum letzten Tab |
 | <kbd>Alt</kbd>+<kbd>W</kbd>                                                         | Aktuellen Tab schließen |
 | <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>T</kbd>                                       | Zuletzt geschlossenen Tab an derselben Stelle wieder öffnen |
+| <kbd>F6</kbd>, <kbd>Shift</kbd>+<kbd>F6</kbd> | In der geteilten Ansicht: zwischen der oberen Leiste und den beiden Seiten vorwärts oder rückwärts wechseln |
 
 Tab-Kürzel verwenden <kbd>Alt</kbd>+<kbd>Shift</kbd>, weil Browser <kbd>Ctrl</kbd>+<kbd>Tab</kbd>, <kbd>Ctrl</kbd>+<kbd>W</kbd> und <kbd>Ctrl</kbd>+<kbd>1</kbd> bis <kbd>9</kbd> für ihre Tabs beanspruchen. Unter Linux gilt das in Chrome und Firefox auch für <kbd>Alt</kbd>+<kbd>1</kbd> bis <kbd>9</kbd>. <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>T</kbd> erreicht Marinara nur in Firefox oder als installierte App; sonst nutze **Geschlossenen Tab erneut öffnen** im Kontextmenü eines Tabs.
 
@@ -51,6 +52,7 @@ Tab-Kürzel verwenden <kbd>Alt</kbd>+<kbd>Shift</kbd>, weil Browser <kbd>Ctrl</k
 | <kbd>↑</kbd> <kbd>↓</kbd> <kbd>Enter</kbd> | Suchergebnisse durchgehen und öffnen (ein Schalter wird nie für dich vorausgewählt) |
 | <kbd>Tab</kbd>                             | Vorgeschlagene Suchergänzung annehmen |
 | <kbd>Alt</kbd>+<kbd>M</kbd>                | Modellwahl im Nachrichtenfeld öffnen |
+| <kbd>Alt</kbd>+<kbd>V</kbd> | Die **Entscheidungen zur Geschichte** des Presets in den Chat-Einstellungen öffnen (Roleplay-Chats, deren Preset solche enthält) |
 | <kbd>?</kbd>                               | **Einstellungen › Kürzel** öffnen (nicht beim Tippen) |
 | <kbd>Esc</kbd>                             | Menü, Popover oder Dialog schließen |
 
@@ -71,7 +73,7 @@ Tab-Kürzel verwenden <kbd>Alt</kbd>+<kbd>Shift</kbd>, weil Browser <kbd>Ctrl</k
 | Tastenkürzel | Wirkung |
 | -------------------------------- | ----------------------------------------------------------------------------------- |
 | <kbd>↑</kbd> <kbd>↓</kbd>        | Zur vorigen oder nächsten Nachricht wechseln, während eine Nachricht oder eine ihrer Schaltflächen den Fokus hat |
-| <kbd>Home</kbd> <kbd>End</kbd>   | Zur ersten oder neuesten Nachricht springen, während eine Nachricht den Fokus hat |
+| <kbd>Home</kbd> <kbd>End</kbd>   | Zur ersten Nachricht (drück <kbd>Home</kbd> erneut, um frühere zu laden) oder zur neuesten springen, während eine Nachricht den Fokus hat |
 | <kbd>Alt</kbd>+<kbd>R</kbd>      | Letzte Antwort neu generieren (nicht in Game Mode; am Mac nicht während der Eingabe in einem Feld) |
 | <kbd>←</kbd> <kbd>→</kbd>        | Vorige/nächste Antwort der neuesten Nachricht (braucht **Mit Pfeil links/rechts zwischen Swipes wechseln**) |
 | <kbd>Ctrl</kbd>+<kbd>Enter</kbd> | Nachrichtenänderung speichern |
@@ -118,11 +120,11 @@ Halte eine Nachricht gedrückt, um ihre Aktionen zu öffnen. Auch jede Wisch- un
 
 - **Zurück:** **‹** oben auf einer Seite oder **Startseite**.
 - **Tabs wechseln:** der Tab-Button oben rechts öffnet **Alle Tabs**.
-- **Suche:** die Schaltfläche **+** in der oberen Leiste.
+- **Suche:** Tipp auf einem Handy oder einem hochkant gehaltenen Tablet auf den Titel in der oberen Leiste, am Computer oder auf einem quer gehaltenen Tablet auf die Schaltfläche **+**.
 - **Chats aktualisieren:** **Liste aktualisieren** im **⋯**-Menü der Chatliste (am Computer der Kreispfeil oben).
-- **Antworten:** **Reply 1 of 3** auf der neuesten Antwort zeigt andere Versionen.
+- **Antworten:** Auf einem Handy zeigt **‹ 2 / 3 ›** unter der neuesten Antwort, welche Version gerade zu sehen ist. Tipp darauf oder halte die Nachricht gedrückt, um ihre Aktionen zu öffnen, die auch die anderen Versionen auflisten. Am Computer wechseln die Pfeile **‹ 2 / 3 ›** unter der Antwort zwischen den Versionen. Ein Klick auf die Zahl zeigt sie alle.
 - **Chat-Aktionen:** Halte die Chatzeile gedrückt.
 
 ### Wischen ausschalten
 
-Unter **Einstellungen › Kürzel › Touch-Gesten** (auf einem Tablet ohne Tastatur **Einstellungen › Allgemein › Touch-Gesten**) gibt es **Wischgesten auf Touchscreens**. Ausgeschaltet stoppt es Wischen auf Titel, Antworten und Chatzeilen; seitliches Ziehen scrollt nur. Randwischen, Herunterziehen und Gedrückthalten funktionieren weiter.
+Unter **Einstellungen › Touch-Gesten** auf einem Handy (am Ende von **Einstellungen › Allgemein** auf einem Tablet) gibt es **Wischgesten auf Touchscreens**. Ausgeschaltet stoppt es Wischen auf Titel, Antworten und Chatzeilen; seitliches Ziehen scrollt nur. Randwischen, Herunterziehen und Gedrückthalten funktionieren weiter.

@@ -42,7 +42,7 @@ CharacterTavern이 사이트를 개편하면서 Marinara가 쓰던 연결을 더
 
 1. 안내에서 **Open CharacterTavern**(CharacterTavern 열기)을 클릭하세요. 새 탭에서 사이트가 열립니다.
 2. character-tavern.com에서 카드 파일을 다운로드하세요.
-3. 안내에서 **Import Character**(캐릭터 가져오기)를 클릭하고 파일을 고르세요. [캐릭터 카드 가져오기와 내보내기](import-export.md)를 참고하세요.
+3. 안내에서 **Import character**(캐릭터 가져오기)를 클릭하고 파일을 고르세요. [캐릭터 카드 가져오기와 내보내기](import-export.md)를 참고하세요.
 
 이미 CharacterTavern에서 가져온 캐릭터는 라이브러리에 그대로 남아 있습니다.
 
@@ -90,7 +90,7 @@ PlotLight는 앱이 요청을 보낼 수 있는 빈도를 제한합니다. 너�
 
 결과를 클릭하면 상세 화면이 열립니다. **Back to results**(뒤로 돌아가기)를 클릭하면 목록으로 돌아갑니다.
 
-상세 화면에는 아바타, 이름, 제작자, 짧은 소개 문구, 최대 20개의 태그 칩, 원본 페이지로 가는 **View on** 링크가 표시됩니다. 그 아래에는 소스가 제공하는 경우 **Creator's Notes**, **Personality**, **Scenario**, **First Message**, **Alternate Greetings** 같은 제목 아래에 전체 상세 정보가 표시됩니다. 카드에 로어북이 들어 있으면 호박색 **Has embedded lorebook**(로어북이 내장되어 있음) 배지가 표시됩니다. 소스가 상세 정보를 돌려주지 않으면, 기본 정보만으로도 가져올 수 있다는 안내가 표시됩니다.
+상세 화면에는 아바타, 이름, 제작자, 짧은 소개 문구, 최대 20개의 태그 칩, 원본 페이지로 가는 **View on** 링크가 표시됩니다. 그 아래에는 소스가 제공하는 경우 **Creator's Notes**, **Personality**, **Scenario**, **First Message**, **Alternate greetings** 같은 제목 아래에 전체 상세 정보가 표시됩니다. 카드에 로어북이 들어 있으면 호박색 **Has embedded lorebook**(로어북이 내장되어 있음) 배지가 표시됩니다. 소스가 상세 정보를 돌려주지 않으면, 기본 정보만으로도 가져올 수 있다는 안내가 표시됩니다.
 
 ## 캐릭터 가져오기
 
@@ -101,7 +101,7 @@ PlotLight는 앱이 요청을 보낼 수 있는 빈도를 제한합니다. 너�
 3. **Import**(가져오기)를 클릭하세요. **Import Card**(카드 가져오기) 창이 열리고 **Where should this card live?**(이 카드를 어디에 저장할까요?)라고 묻습니다.
 4. 필요하면 **Split description into fields**(설명을 필드별로 분할)를 체크하세요. [가져오기 옵션](import-export.md#import-options)을 참고하세요.
 5. **Characters**에 추가하려면 **Import as Character**(캐릭터로 가져오기)를, **Personas**에 추가하려면 **Import as Persona**(페르소나로 가져오기)를 클릭하세요.
-6. 카드에 내장 로어북이 있으면 **Embedded lorebook found**(내장 로어북을 찾음) 패널에 항목 수가 표시됩니다. 독립 로어북도 만들려면 **Import Lorebook**(로어북 가져오기)을, 카드 안에만 두려면 **No Import**(가져오지 않음)를 클릭하세요. **Back**(뒤로)을 누르면 5단계로 돌아갑니다.
+6. 카드에 내장 로어북이 있으면 **Embedded lorebook found**(내장 로어북을 찾음) 패널에 항목 수가 표시됩니다. 독립 로어북도 만들려면 **Import lorebook**(로어북 가져오기)을, 카드 안에만 두려면 **No Import**(가져오지 않음)를 클릭하세요. **Back**(뒤로)을 누르면 5단계로 돌아갑니다.
 7. 버튼에 **Importing...**(가져오는 중...)이 표시되는 동안 기다리세요. `Imported "Name" successfully!`라는 메시지가 표시됩니다.
 8. **Characters**(또는 **Personas**)를 열어 가져온 캐릭터를 찾으세요.
 

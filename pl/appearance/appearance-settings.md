@@ -2,6 +2,8 @@
 
 Zakładka **Wygląd** zmienia wygląd aplikacji Marinara Engine: kolory, rozmiar tekstu, odstępy, tła oraz przyciski i okna czatu. Sąsiednie zakładki **Conversation**, **Roleplay** i **Game** odpowiadają za styl poszczególnych trybów czatu.
 
+Wygląd zmieniasz czterema selektorami. Wiersz pod **Motyw** wyjaśnia ich działanie: **Styl wizualny** to wygląd bazowy, **Motyw CSS** zmienia na nim wygląd całej aplikacji, **Styl widgetów czatu** (**Przyciski i okna czatu**) zmienia tylko przyciski i okna czatu, a własny **Motyw** w **Ustawienia czatu** ma pierwszeństwo w tym czacie. Na telefonie dotknij **?** obok **Wygląd**, żeby przeczytać ten opis.
+
 Szukasz czegoś innego?
 
 - Gotowy wygląd albo własny motyw: [Własne motywy CSS](custom-css-themes.md).
@@ -15,14 +17,16 @@ Szukasz czegoś innego?
 2. Kliknij zakładkę **Wygląd**.
 3. Kliknij nazwę sekcji w wierszu pod zakładkami, żeby do niej przejść, albo przewiń.
 
+Na telefonie **Ustawienia → Wygląd** pokazuje listę sekcji. Dotknij wybranej, żeby ją otworzyć. Sekcja **Układ** pojawia się na telefonie lub tablecie tylko w aplikacji na Androida.
+
 | Zakładka | Sekcje |
 | --- | --- |
-| **Wygląd** | **Motyw**, **Czcionki i rozmiar tekstu**, **Ułatwienia dostępu**, **Kolory tekstu**, **Układ**, **Efekty**, **Tła**, **Przyciski i okna czatu**, **Motywy CSS** |
-| **Conversation** | **Układ Conversation**, **Tło Conversation** |
+| **Wygląd** | **Motyw**, **Motywy CSS**, **Czcionki i rozmiar tekstu**, **Ułatwienia dostępu**, **Kolory tekstu**, **Układ**, **Efekty**, **Tła**, **Przyciski i okna czatu** |
+| **Conversation** | **Układ Conversation**, **Harmonogramy i strefa czasowa**, **Tło Conversation** |
 | **Roleplay** | **Panel trackerów**, **Wiadomości Roleplay**, **Awatary**, **Visual Novel** |
 | **Game** | **Tekst gry**, **Grafika gry**, **Zasoby gry** |
 
-Żeby zacząć od nowa, kliknij **Resetuj wygląd** na górze sekcji **Motyw**. Przycisk przywraca domyślny wygląd aplikacji Marinara Engine, czyści tło bieżącego czatu i wyłącza własny motyw.
+Żeby zacząć od nowa, kliknij **Resetuj wygląd** na dole sekcji **Motyw**. Przycisk przywraca domyślny wygląd aplikacji Marinara Engine, czyści tło bieżącego czatu i wyłącza własny motyw.
 
 W klasycznym układzie te sekcje znajdują się w zakładce **Wygląd** pod czterema przyciskami: **Aplikacja**, **Conversation**, **Roleplay** i **Game**.
 
@@ -30,7 +34,7 @@ W klasycznym układzie te sekcje znajdują się w zakładce **Wygląd** pod czte
 
 | Ustawienie | Do czego służy |
 | --- | --- |
-| **Styl wizualny** | **Default (Marinara)** to retrowy wygląd w stylu Y2K z efektami poświaty. **SillyTavern** to czysty, minimalistyczny wygląd. To ustawienie zmienia wyłącznie wygląd i nie ma nic wspólnego z importem z aplikacji SillyTavern. **Stage** używa śliwkowych, mosiężnych i karmazynowych barw nowego układu. Styl zmienia akcent, powierzchnie i efekty; kolory trybów czatu (cyjan dla Conversation, pomarańcz dla Roleplay, róż dla Game) pozostają takie same w każdym stylu, podobnie jak korzystające z nich widgety i plakietki strony głównej. |
+| **Styl wizualny** | Lista rozwijana z opisem wybranego stylu pod spodem. **Default (Marinara)** to śliwka i róż z gwiaździstym tłem. **SillyTavern** to czysty, minimalistyczny wygląd, jak w oryginalnej aplikacji SillyTavern. To ustawienie zmienia wyłącznie wygląd i nie ma nic wspólnego z importem z aplikacji SillyTavern. **Stage** używa śliwkowych, mosiężnych i karmazynowych barw nowego układu. Styl zmienia akcent, powierzchnie i efekty; kolory trybów czatu (cyjan dla Conversation, pomarańcz dla Roleplay, róż dla Game) pozostają takie same w każdym stylu, podobnie jak korzystające z nich widgety i plakietki strony głównej. |
 | **Nowy układ** | Domyślnie włączony. Wyłącz go, żeby wrócić do klasycznego układu. Te przewodniki opisują najpierw nowy układ. |
 | **Wygląd na tym urządzeniu** | **Tak samo jak na innych urządzeniach** (domyślnie) współdzieli styl wizualny, kolory, czcionkę i własny motyw ze wszystkimi urządzeniami. **Tylko to urządzenie** nadaje temu urządzeniu osobny wygląd, na przykład jasny na telefonie, a ciemny na komputerze. |
 | **Schemat kolorów** | **Ciemny** (domyślnie), **Jasny**, **Zgodnie z systemem** lub **Zgodnie z porą dnia** – ta ostatnia opcja przełącza schemat według zegara tego urządzenia o wybranych godzinach. |
@@ -76,7 +80,9 @@ Na telefonie przy większych rozmiarach ekrany robią miejsce na większy tekst.
 
 ## Kolory tekstu
 
-- **Chat Text Color** (kolor tekstu czatu) to główny kolor tekstu wiadomości. Domyślnie jest to `#d4d4d4` w trybie Dark i `#1a1025` w trybie Light.
+Każdy kolor ma osobną wartość dla ciemnego i jasnego schematu, a jego nazwa kończy się dopiskiem **(Ciemny)** albo **(Jasny)** zależnie od używanego schematu.
+
+- **Kolor tekstu czatu** to główny kolor tekstu wiadomości. Domyślnie jest to `#d4d4d4` w trybie Dark i `#1a1025` w trybie Light.
 - **Domyślny kolor dialogu** koloruje wypowiedzi w cudzysłowie, gdy postać lub persona nie ma własnego koloru wyróżnienia dialogu. Kolory z karty mają pierwszeństwo. Gdy przełącznik **Zastosuj kolory presetu** jest włączony w sekcji **Przyciski i okna czatu**, wypowiedzi przyjmują kolor tekstu z tego stylu.
 - **Kolor tekstu interfejsu czatu** ustawia tekst kontrolek wokół czatu: widgetów trackerów, etykiet folderów, opisów ustawień i okien otwieranych przyciskami czatu. Ma te same wartości domyślne co **Kolor tekstu czatu**.
 - **Obrys tekstu** dodaje obwódkę, dzięki której tekst pozostaje czytelny na niespokojnym tle. Ustaw kolor i szerokość **Width** od 0 do 5 px. Domyślnie jest to 0,5 px, a 0 wyłącza obrys. W schemacie **Jasny** domyślny czarny obrys nie jest rysowany (sprawiał, że ciemny tekst wyglądał na pogrubiony); wybierz kolor obrysu dla jasnego schematu, żeby go używać.
@@ -92,23 +98,27 @@ Na telefonie przy większych rozmiarach ekrany robią miejsce na większy tekst.
 ## Efekty
 
 - **Dynamiczne efekty pogody (deszcz, śnieg, mgła itd.)** są domyślnie włączone. Pokazują pogodę zgodnie z pogodą i porą dnia w historii oraz wymagają włączonego agenta **World State** dla czatu. Zobacz [Agenci: pomocnicy AI w czatach](../agents/agents-overview.md).
-- **Ogranicz animacje i efekty otoczenia** zatrzymuje ozdobne animacje, cząsteczki, obracające się podglądy i stopniowe odsłanianie tekstu.
+- **Ogranicz efekty otoczenia** zatrzymuje ozdobne animacje, cząsteczki, obracające się podglądy i stopniowe odsłanianie tekstu.
 - **Pokazuj rzuty kośćmi jako tekst** (domyślnie wyłączone) pokazuje każdy rzut jako krótki wiersz z kośćmi, wynikami i sumą zamiast animowanych kości. Rzuty nadal się odbywają, a model i gra otrzymują wyniki. Dotyczy to wszystkich trybów czatu, także kości w testach umiejętności.
 - **Ograniczone efekty renderowania** spłaszcza kosztowne półprzezroczyste panele i cienie, żeby słabsze urządzenia działały płynnie.
 
 ## Tła
 
-Ta sekcja zawiera selektor **Tło czatu** i ustawienie **Rozmycie tła**. Selektor pokazuje tło bieżącego czatu (albo **Domyślne tło**) i ostatnio wybrane obrazy. Kliknij obraz lub **Przeglądaj bibliotekę**, żeby wybrać inny. Są tu też:
+Sekcja zaczyna się nazwą **Tło otwartego czatu**, a jej selektor znajduje się na końcu. Ustawienia pomiędzy nimi dotyczą wszystkich czatów:
 
+- **Rozmycie tła**: zmiękcza tło za czatem, od **Wył.** do 24 px.
+- **Nakładki motywu**: określa, ile odcienia, siatki i cieniowania krawędzi motywu nakłada się na obraz tła: **Pełne**, **Lekkie** albo **Wył.**.
 - **Przezroczystość obrazu tła w trybie Conversation**: określa, jak mocno widać tło czatu w trybie Conversation.
 - **Tło czatu za panelami bocznymi**: rozciąga złagodzone tło otwartego czatu za paskami bocznymi i górnym paskiem.
-- **Tła na liście czatów**: pokazuje tło każdego czatu jako przygaszony baner za jego wierszem na liście czatów. Wybierz **Active & Hovered**, **Every Row** albo **Off**.
+- **Tła na liście czatów**: pokazuje tło każdego czatu jako przygaszony baner za jego wierszem na liście czatów. Wybierz **Active & hovered**, **Every row** albo **Wył.**.
+
+Selektor na końcu sekcji pokazuje tło otwartego czatu (albo **Domyślne tło**) i do trzech ostatnich wyborów w **Ostatnie**. Kliknij obraz, żeby użyć go w tym czacie, albo **Przeglądaj bibliotekę**, żeby wybrać inny. W czacie **Ustawienia czatu → Tło** działa tak samo.
 
 Zobacz [Biblioteka teł](chat-backgrounds.md).
 
 ## Przyciski i okna czatu
 
-**Styl widgetów czatu** ustawia wygląd przesuwanych przycisków, okien i sekcji czatu. Wybierz **Domyślny**, **Dottore** (lodowy błękit, blady metal i ścięte narożniki) lub **Professor Mari** (bajkowe ramki ze złotymi wykończeniami). Wybór resetuje kontrolki poniżej.
+**Styl widgetów czatu** ustawia wygląd przesuwanych przycisków, okien i sekcji czatu. Wybierz **Domyślny**, **Dottore** (lodowy błękit, blady metal i ścięte narożniki) lub **Professor Mari** (bajkowe ramki ze złotymi wykończeniami i błękitami kamieni szlachetnych). Wybór resetuje kontrolki poniżej.
 
 | Kontrolka | Do czego służy |
 | --- | --- |
@@ -182,7 +192,7 @@ Sekcję **Zasoby gry** opisuje przewodnik [Zasoby gry](../game/game-assets.md).
 
 ## Ustawienia, które zostają na tym urządzeniu
 
-Większość ustawień wyglądu synchronizuje się z pozostałymi urządzeniami. **Rozmiar wyświetlania**, **Rozmiar czcionki czatu**, styl awatara i **Skala awatarów wiadomości** nie. Zapisują się w przeglądarce, której używasz. Żeby nadać urządzeniu całkiem inny wygląd, użyj **Wygląd na tym urządzeniu** w sekcji **Motyw**. Co się synchronizuje, opisuje [Przegląd ustawień](../settings/settings-overview.md).
+Większość ustawień wyglądu synchronizuje się z pozostałymi urządzeniami. Te oznaczone **Tylko na tym urządzeniu** nie. Zapisują się w przeglądarce, której używasz: **Nowy układ**, **Pulsowanie akcentu**, **Tryb RGB**, **Rozmiar wyświetlania**, **Rozmiar czcionki czatu**, **Szerokość paska bocznego na komputerze**, **Ograniczone efekty renderowania**, styl awatara i **Skala awatarów wiadomości**. Żeby nadać urządzeniu całkiem inny wygląd, użyj **Wygląd na tym urządzeniu** w sekcji **Motyw**. Co się synchronizuje, opisuje [Przegląd ustawień](../settings/settings-overview.md).
 
 ## Powiązane przewodniki
 

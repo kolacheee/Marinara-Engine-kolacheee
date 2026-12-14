@@ -21,12 +21,12 @@ Zainstaluj ffmpeg tak, żeby system go znajdował, albo ustaw zmienną środowis
 
 ## Generowanie animowanych wyrazów twarzy
 
-Używasz tego samego okna co przy nieruchomych sprite'ach.
+Używasz tego samego generatora sprite'ów co przy nieruchomych sprite'ach.
 
 1. Otwórz **Character Editor** (edytor postaci) dla postaci albo **Persona Editor** (edytor persony) dla persony.
-2. Otwórz zakładkę **Sprites**, a potem kategorię **Facial Expressions**.
-3. Kliknij **Generate Sprite** (generowanie sprite'a). Otwiera się okno **Generate Sprites**.
-4. Zaznacz **Generate animated portraits** (generowanie animowanych portretów). Okno przełącza się w tryb animowany. Selektor obrazów zmienia się w selektor wideo, znikają ustawienia siatki dla arkuszy sprite'ów, a Marinara tworzy po jednym wyrazie twarzy naraz.
+2. Kliknij zakładkę **Obrazy**, a potem **Sprite'y** u jej góry. W sekcji **Sprite'y postaci** wybierz kategorię **Wyrazy twarzy**.
+3. Kliknij **Dodaj sprite'y**, a potem **Wygeneruj sprite**. Generator otwiera się w miejscu listy sprite'ów.
+4. Zaznacz **Generuj animowane portrety**. Generator przełącza się w tryb animowany. Selektor obrazów zmienia się w selektor wideo, a Marinara tworzy po jednym wyrazie twarzy naraz, każdy jako osobny klip.
 5. Wybierz połączenie wideo.
 6. Wypełnij pole **Opis wyglądu**, żeby usługa wiedziała, jak wygląda postać.
 7. Wybierz wyrazy twarzy do wygenerowania.
@@ -36,7 +36,7 @@ W trakcie pracy widać komunikat "Generating animated portrait GIFs...". Po zako
 
 Animowane wyrazy twarzy powstają dłużej niż nieruchome sprite'y, bo Marinara tworzy je po jednym. Zacznij od kilku.
 
-Gdy włączona jest opcja **Expose media prompts before sending** (pokazywanie promptów mediów przed wysłaniem) w **Ustawienia → Media → Domyślne ustawienia generowania**, Marinara zatrzymuje się, żeby każdy prompt dało się przeczytać i poprawić, zanim trafi do usługi.
+Gdy włączona jest opcja **Przeglądaj prompty przed wysłaniem** w **Ustawienia → Multimedia → Domyślne ustawienia generowania**, Marinara zatrzymuje się, żeby każdy prompt dało się przeczytać i poprawić, zanim trafi do usługi.
 
 ## Długość i proporcje
 

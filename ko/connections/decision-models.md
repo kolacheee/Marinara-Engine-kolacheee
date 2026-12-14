@@ -150,7 +150,7 @@ Decision 모델에는 다음 필드가 있습니다. 패널에서 모델을 클�
 | **API key source**(API 키 소스) | **Enter a separate key (optional for local servers)**(별도의 키를 입력하세요, 로컬 서버는 선택 사항) 또는 다른 연결의 **Use key from …**(…의 키 사용)입니다. 연결된 키는 이후의 키 변경을 따라갑니다. 사용자 지정 System One 모델이나 OpenAI 호환 모델은 두 주소의 스킴, 호스트, 포트가 같을 때만 사용자 지정 채팅 연결의 키를 빌릴 수 있습니다. |
 | **Recent-message token budget**(최근 메시지 토큰 예산) | 보낼 채팅의 추정 토큰 수입니다. 1부터 30,000까지입니다. 기본값은 TypeSafe, OpenRouter, NanoGPT, Google Gemini가 30,000, 사용자 지정 서버가 3,500입니다. NanoGPT, OpenRouter, Google Gemini 계정의 Decision 모델에 더 작은 입력 제한이 있으면 대신 그 제한의 4분의 3을 사용합니다. Marinara는 오래된 메시지부터 버린 다음 가장 최신 메시지의 앞부분을 잘라 냅니다. 거부되거나 예산을 넘긴 요청은 답 없음이 됩니다. |
 | **Time limit (seconds)**(제한 시간, 초) | 채팅 중 판정문 하나마다 기다리는 시간입니다. 0.5부터 30까지입니다. 기본값은 1.5이며, NanoGPT와 OpenAI 호환 채팅 모델은 4입니다. [시간 제한](#time-limits)을 참고하세요. |
-| **Custom Request Headers**(사용자 지정 요청 헤더) | 모든 판정 요청과 함께 보내는 추가 헤더이며, `{"x-billing-mode": "paygo"}` 같은 JSON 객체입니다. 키를 넣는 용도가 아니며 인증 헤더는 거부됩니다. |
+| **Custom request headers**(사용자 지정 요청 헤더) | 모든 판정 요청과 함께 보내는 추가 헤더이며, `{"x-billing-mode": "paygo"}` 같은 JSON 객체입니다. 키를 넣는 용도가 아니며 인증 헤더는 거부됩니다. |
 
 TypeSafe는 `https://api.typesafe.ai`로 요청을 보냅니다. **Base URL**(기본 URL)을 TypeSafe의 API를 실행하는 다른 서버로 바꿀 수 있으며, 이때 `/v1/systemone`은 빼고 입력합니다. 이 경우에도 TypeSafe 키가 필요하며 키는 그 서버로 전송됩니다. **Custom System One endpoint**는 Open-Jev나 [Strands decider](#run-strands-decider-yourself)처럼 직접 실행하는 System One 서버를 받습니다. 주소는 `/v1/systemone` 없이 입력하세요. Ollama 같은 채팅 모델 서버는 System One을 사용하지 않습니다. 이런 서버에는 **OpenAI-compatible chat model**을 사용하세요.
 
@@ -164,7 +164,7 @@ NanoGPT는 Jev Latest 같은 자체 Decision 모델을 나열하며, NanoGPT 키
 
 Decision 모델은 채팅할 수 없으므로 모든 채팅 모델 목록에서 제외됩니다.
 
-기본적으로 NanoGPT가 요청에 구독을 사용할지 잔액을 사용할지 정합니다. 항상 잔액을 사용하려면 Decision 모델의 **Edit model**을 열고 **Custom Request Headers**에 `{"x-billing-mode": "paygo"}`를 입력하세요.
+기본적으로 NanoGPT가 요청에 구독을 사용할지 잔액을 사용할지 정합니다. 항상 잔액을 사용하려면 Decision 모델의 **Edit model**을 열고 **Custom request headers**에 `{"x-billing-mode": "paygo"}`를 입력하세요.
 
 ### OpenRouter나 Google Gemini를 통해 사용하기
 

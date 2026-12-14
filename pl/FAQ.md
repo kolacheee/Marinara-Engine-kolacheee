@@ -40,9 +40,9 @@ Otwórz czat w trybie Conversation i wybierz opcję **Strefa czasowa harmonogram
 
 ## Czy każdy czat w trybie Conversation ma własny harmonogram?
 
-Nie. Harmonogram należy do postaci, więc używa go każdy czat w trybie Conversation z tą postacią. Edytuj go w **Character Editor → Convo → Weekly schedule** (edytor postaci, Convo, harmonogram tygodniowy).
+Nie. Harmonogram należy do postaci, więc używa go każdy czat w trybie Conversation z tą postacią. Edytuj go w edytorze postaci, w sekcji **Profil Conversation → Harmonogram tygodniowy**.
 
-Żeby w jednym czacie dostawać odpowiedzi od razu, wyłącz **Conversation schedules** (harmonogramy w trybie Conversation) w panelu Ustawienia czatu tego czatu. Ręczne nadpisanie statusu, takie jak **dnd**, nadal obowiązuje i należy do postaci we wszystkich czatach. Użyj **clear**, żeby je usunąć.
+Żeby w jednym czacie dostawać odpowiedzi od razu, wyłącz **Harmonogramy** w **Ustawienia czatu → Autonomiczne wiadomości** tego czatu. Ręczne nadpisanie statusu, takie jak `/status dnd` (**Zajęty**), nadal obowiązuje i należy do postaci we wszystkich czatach. Użyj `/status clear`, żeby je usunąć.
 
 ## Czy do korzystania z aplikacji Marinara Engine potrzebny jest klucz API?
 
@@ -136,6 +136,7 @@ Kliknij **Docs** na górnym pasku. Na telefonie dokumentacja znajduje się na do
 
 - **Szukaj we wszystkich poradnikach**, na górze strony dokumentacji, przeszukuje wszystkie poradniki i pokazuje pasujący wiersz każdego z nich. W otwartym poradniku każde trafienie jest podświetlone: naciśnij <kbd>Enter</kbd> lub strzałki, aby przechodzić między nimi.
 - **Na tej stronie** wyświetla sekcje otwartego poradnika. Kliknij jedną, aby do niej przejść.
+- Na bardzo szerokim ekranie (od około 2560 pikseli) otwarty poradnik pokazuje listę poradników z polem **Szukaj we wszystkich poradnikach** po lewej i **Na tej stronie** po prawej, oba panele otwarte obok poradnika; **Na tej stronie** zaznacza czytaną sekcję. **Ukryj panel** pod dowolną z list ukrywa oba panele; **Pokaż panel** obok pola wyszukiwania przywraca je.
 - **Wszystkie poradniki** wyświetla wszystkie poradniki według tematu. **Wstecz** i **Dalej** na końcu poradnika prowadzą do sąsiednich poradników.
 - Aby czytać poradniki w innym języku, wybierz go w **Ustawienia → Ogólne → Język → Język dokumentacji**.
 

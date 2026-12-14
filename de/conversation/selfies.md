@@ -49,7 +49,7 @@ Tipp `/selfie` ins Nachrichtenfeld oder klick in der **Galerie** des Chats auf *
    - `/selfie me in the rain`: deine Persona. `myself` und der Name deiner Persona funktionieren auch.
    - `/selfie Emma with="James, me" at the beach`: ein Gruppen-Selfie. Emma macht es, und James und du seid darauf. `with=` steht nach dem Namen und nimmt bis zu 6 Personen an, geschrieben wie ein Name: ein vollständiger Name, ein eindeutiger Vorname oder `me`.
 2. Klick auf **Senden** oder drück <kbd>Enter</kbd>, wenn **Mit Enter senden** für deinen Chat-Modus an ist.
-3. Ist **Medien-Prompts vor dem Senden aussetzen** an (**Einstellungen → Medien → Generierungsstandards**), prüfe oder bearbeite den Prompt und klick auf **Generieren**. Beim Abbrechen wird keine Anfrage gesendet.
+3. Ist **Prompts vor dem Senden prüfen** an (**Einstellungen → Medien → Generierungsstandards**), prüfe oder bearbeite den Prompt und klick auf **Generieren**. Beim Abbrechen wird keine Anfrage gesendet.
 
 Das Selfie erscheint als neue Nachricht der Person darauf und wird in der Galerie gespeichert. Dein eigenes Selfie wird als deine Nachricht gepostet und fordert keine Antwort an. Sende eine Nachricht, wenn die Charaktere antworten sollen. Spätere Antworten sehen eine kurze Notiz dazu, was das Bild zeigt, wie bei einem Selfie, das ein Charakter sendet.
 
@@ -116,7 +116,7 @@ Optionen für **First frame**:
 - **Avatar or sprite**: der Avatar, oder ein Ganzkörper-Sprite, wenn es keinen Avatar gibt.
 - **Nur Prompt (kein Bild)**: kein Bild. Manche ComfyUI-Workflows schlagen ohne eines fehl. Schließt **Avatar-Referenzen senden** Videos ein, heißt diese Option **Nur Prompt (Avatar aus „Avatar-Referenzen senden“)** und beginnt vom Avatar aus.
 
-Ist **Expose media prompts before sending** an, prüfst du den Selfie-Prompt zusammen mit dem Clip-Prompt.
+Ist **Prompts vor dem Senden prüfen** an, prüfst du den Selfie-Prompt zusammen mit dem Clip-Prompt.
 
 Bilder in anderen Formaten, etwa WebP, werden für den Videodienst umgewandelt. Eine Videonachricht ist eine Videoanfrage, plus eine Bildanfrage, wenn sie mit einem neuen Selfie beginnt. Dein **Prompt-Modell** schreibt den Videoprompt, und **Einstellungen → Medien → Prompt-Überschreibungen → Conversation Video Message** enthält seine Anweisungen.
 

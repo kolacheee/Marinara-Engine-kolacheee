@@ -9,7 +9,7 @@ Professor Mari는 홈 화면에 있는 내장 어시스턴트입니다. 앱을 �
 1. 홈 화면으로 이동하세요. 홈 화면은 채팅을 하나도 열지 않았을 때 보입니다.
 2. **Professor Mari** 위젯에서 **Ask Professor Mari**(Professor Mari에게 묻기)를 클릭하거나 홈 위쪽의 **Professor**(교수님)를 클릭하세요.
 
-Professor Mari가 별도 탭에서 열립니다. 어느 화면에서든 부를 수도 있습니다. <kbd>Ctrl</kbd>+<kbd>K</kbd>를 누르고 질문을 입력한 다음 **Ask Professor Mari: "…"**(Mari 교수님에게 묻기: "…")를 고르세요(입력한 내용이 그 행에 다시 표시됩니다). 탭을 열려면 <kbd>Ctrl</kbd>+<kbd>J</kbd>(Mac에서는 <kbd>⌘</kbd>+<kbd>J</kbd>)를 누르세요(Windows와 Linux에서는 입력란에 글을 쓰는 중에는 작동하지 않습니다). 휴대폰에서는 상단 바의 제목을 탭하세요. 창 머리글에는 대기 중일 때 **Ready to help**(도움말 준비됨), 작업 중일 때 **Working on it...**(처리 중...)이라고 표시됩니다.
+Professor Mari가 별도 탭에서 열립니다. 어느 화면에서든 부를 수도 있습니다. <kbd>Ctrl</kbd>+<kbd>K</kbd>를 누르고 질문을 입력한 다음 **Ask Professor Mari: "…"**(Mari 교수님에게 묻기: "…")를 고르세요(입력한 내용이 그 행에 다시 표시됩니다). 탭을 열려면 <kbd>Ctrl</kbd>+<kbd>J</kbd>(Mac에서는 <kbd>⌘</kbd>+<kbd>J</kbd>)를 누르세요(Windows와 Linux에서는 입력란에 글을 쓰는 중에는 작동하지 않습니다). 휴대폰에서는 상단 바의 제목을 탭하세요. 창 머리글에는 대기 중일 때 **Ready to help**(도움말 준비됨), 작업 중일 때 **Working on it...**(처리 중...)이라고 표시됩니다. Professor Mari 페이지에서는 모든 화면에서 답변과 입력란이 약 800픽셀의 읽기 편한 너비를 유지하며 가운데 정렬됩니다.
 
 평소 쓰는 말로 메시지를 입력하고 <kbd>Enter</kbd>를 누르세요. <kbd>Shift</kbd>+<kbd>Enter</kbd>는 줄바꿈을 넣습니다. Professor Mari 설정에서 **Enter sends to Professor Mari**(Enter로 Professor Mari에게 전송)를 끄면 <kbd>Enter</kbd>는 줄바꿈을 넣고 <kbd>Ctrl</kbd>+<kbd>Enter</kbd>나 Send 버튼으로 보냅니다. 토글은 기기별로 저장되므로 휴대폰에서는 끄고 컴퓨터에서는 켜 둘 수 있습니다. 첫 메시지를 보내면 **Hello World** 업적이 열립니다.
 
@@ -44,7 +44,7 @@ Professor Mari는 항목을 편집하기 전에 먼저 읽고, 요청이 모호�
 
 ### 칩으로 시작하기
 
-비어 있는 Professor Mari 채팅에서는 **Create a character**, **Create a lorebook**, **Create a persona** 시작 칩으로 바로 시작할 수 있습니다. 칩을 클릭해 메시지 상자를 채운 다음, 보내기 전에 텍스트를 고치세요. 안내에 따라 작업하는 동안에는 칩이 다음 단계에 맞게 바뀝니다. 칩은 Professor Mari 채팅에서만 표시됩니다.
+비어 있는 Professor Mari 채팅에서는 **Create a character**, **Create a lorebook**, **Create a persona**, **What can you do?**, **Surprise me** 시작 칩으로 바로 시작할 수 있습니다. 칩을 클릭해 메시지 상자를 채운 다음, 보내기 전에 텍스트를 고치세요. 안내에 따라 작업하는 동안에는 칩이 다음 단계에 맞게 바뀝니다. 칩은 Professor Mari 채팅에서만 표시됩니다.
 
 요청에 정해야 할 사항이 실제로 남아 있으면 Professor Mari는 답변 아래의 질문 카드로 물어볼 수 있습니다. 질문은 최대 네 개이며 한 번에 하나씩 나오고, 선택지가 함께 있으며 Professor Mari가 추천하는 선택지에는 표시가 붙습니다. 선택지를 고르거나 직접 입력한 다음 **Submit**을 클릭하세요. 답은 다음 메시지로 전송됩니다. 카드를 무시하고 대신 메시지를 입력해도 됩니다. 질문과 함께 제안한 작업은 답하기 전까지 실행되지 않습니다.
 
@@ -77,7 +77,7 @@ Professor Mari는 항목을 편집하기 전에 먼저 읽고, 요청이 모호�
 
 Professor Mari는 무언가를 바꾸면 곧바로 저장하고 답변 아래에 변경 카드를 보여 줍니다. 카드에는 바뀐 필드가 하나씩 나열됩니다. 텍스트 편집은 이전 문구와 새 문구를 보여 줍니다. **Show all**(모두 보기)은 모든 필드를, **Technical details**(기술 세부 정보)는 원본 명령을 보여 줍니다.
 
-카드의 동작은 **Undo** 하나입니다. **Undo**는 직전에 저장된 버전으로 되돌립니다. 되돌리기용 사본이 남아 있는 동안에는 모든 권한 모드에서 모든 변경을 되돌릴 수 있습니다. 권한 모드는 Professor Mari가 먼저 물어볼지만 정합니다.
+카드의 동작은 **Undo** 하나입니다. **Undo**는 직전에 저장된 버전으로 되돌립니다. 되돌리기용 사본이 남아 있는 동안에는 모든 권한 모드에서 모든 변경을 되돌릴 수 있습니다. 권한 모드는 Professor Mari가 먼저 물어볼지만 정합니다. 권한 모드는 메시지 입력란 아래의 **Changes: …**(변경: …) 버튼(예: **Changes: Always ask first**(변경: 항상 먼저 묻기))에 표시됩니다. 클릭하면 이 채팅의 모드를 바꿀 수 있습니다.
 
 - **Not saved**(저장되지 않음)가 이유와 함께 표시되면 변경이 실패한 것입니다. **Try again**을 누르면 Professor Mari에게 다시 요청합니다.
 - **Undo until**(되돌리기 기한)은 마지막 24시간 동안에만 표시됩니다. 되돌리기용 사본은 최대 14일 동안 남고, 가장 최근 것 50개만 보관합니다. 그 뒤에는 카드에 **Undo closed**(되돌리기 기간 종료)가 표시되고 변경 내용은 그대로 유지됩니다.

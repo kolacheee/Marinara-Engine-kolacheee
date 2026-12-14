@@ -71,7 +71,7 @@ A página do World Maps mostra a versão instalada e se está tudo pronto, a bib
 
 1. Abra o chat de Roleplay e clique em **Configurações do chat**.
 2. Ative **Ativar agentes**.
-3. Em **Tracker Agents**, ative **World Maps**.
+3. Em **Ferramentas de aventura**, ative **World Maps**.
 4. Abra **Edit world map** (editar o mapa do mundo) ou a **World map library** (biblioteca de mapas do mundo). Em versões compatíveis do Engine, o globo da barra superior do computador abre essa mesma biblioteca. No celular, use o globo do painel lateral Chats.
 
 A biblioteca funciona igual, onde quer que você a abra. Use **Add to chat** (adicionar ao chat) para uma cópia independente do modelo, ou **Link to chat** (vincular ao chat) para um mundo compartilhado duradouro.
@@ -457,7 +457,7 @@ A exclusão permanente tira o local do rascunho de trabalho e limpa as referênc
 
 ### World Maps não aparece nas Configurações do chat
 
-Instale o pacote e reinicie Marinara. O chat precisa ser de Roleplay ou Game. Ative **Ativar agentes** e depois ative **World Maps** em **Tracker Agents**.
+Instale o pacote e reinicie Marinara. O chat precisa ser de Roleplay ou Game. Ative **Ativar agentes** e depois ative **World Maps** em **Ferramentas de aventura**.
 
 ### As opções Add to chat e Link to chat não aparecem na biblioteca de mundos
 

@@ -3,25 +3,40 @@
 일부 서버 동작은 선택 사항입니다. **Recover deleted chat messages**(삭제된 채팅 메시지 복구)를 제외한 모든 스위치는 처음에 꺼져 있습니다. 이 스위치는 삭제한 메시지를 **Undo**(되돌리기)로 되살릴 수 있도록 처음부터 켜져 있습니다. 스위치는 **Settings**(설정)의 여러 위치에 있습니다.
 
 - **Stable lorebook picks**, **Lorebook activation stats**, **Vectors on for new lorebooks**(새 로어북의 벡터 켜기): **Settings → Advanced → Lorebooks**(설정 → 고급 → 로어북).
-- **Retry failed provider calls**: **Settings → Advanced → Timeouts & retries**(설정 → 고급 → 타임아웃 및 재시도).
-- **Recover deleted chat messages**: **Settings → Data → Backup & restore**(설정 → 데이터 → 백업 및 복원).
+- **Retry failed provider calls**와 **Weighted Shuffle**(가중치 셔플): **Settings → Advanced → Timeouts & retries**(설정 → 고급 → 타임아웃 및 재시도).
+- **Recover deleted chat messages**: **Settings → Data → Recently deleted**(설정 → 데이터 → 최근 삭제 항목).
 
-클래식 레이아웃에서는 Settings에서 스위치 이름을 검색하세요.
+또는 Settings에서 스위치 이름을 검색하세요. 각 스위치가 별도의 결과로 표시됩니다.
 
 변경은 즉시 적용됩니다. 서버 재시작이나 페이지 새로고침은 필요 없습니다.
 
 ## 개요
 
-| 스위치 | 설정 키 | 기본값 | 환경 변수 |
-| --- | --- | --- | --- |
-| **Stable lorebook picks**(로어북 선택 고정) | `stableLorebookGroupPicks` | 꺼짐 | `LOREBOOK_STABLE_GROUP_WINNERS` |
-| **Retry failed provider calls**(실패한 제공자 호출 재시도) | `providerRetry` | 꺼짐 | `PROVIDER_RETRY_TRANSIENT_ERRORS` |
-| **Lorebook activation stats**(로어북 활성화 통계) | `usageAndActivationStats` | 꺼짐 | 없음 |
-| **Recover deleted chat messages**(삭제된 채팅 메시지 복구) | `messageTrash` | 켜짐 | 없음 |
-| **Vectors on for new lorebooks** | `newLorebookVectors` | 꺼짐 | `LOREBOOK_NEW_BOOK_VECTORS` |
-| **Weighted Shuffle**(가중치 셔플) | `weightedShuffle` | 꺼짐 | 없음 |
+스위치 목록은 이곳에 모여 있습니다. 다른 가이드에서도 이 목록으로 연결됩니다.
 
-설정에서 스위치 이름을 검색하면 해당 스위치로 이동합니다.
+| 스위치 | 기본값 | Settings에서의 위치 | 환경 변수 | 재시작 필요 |
+| --- | --- | --- | --- | --- |
+| **Stable lorebook picks**(안정적인 로어북 선택) | 꺼짐 | **Settings → Advanced → Lorebooks** | `LOREBOOK_STABLE_GROUP_WINNERS` | 아니요 |
+| **Retry failed provider calls**(실패한 프로바이더 호출 재시도) | 꺼짐 | **Settings → Advanced → Timeouts & retries** | `PROVIDER_RETRY_TRANSIENT_ERRORS` | 아니요 |
+| **Lorebook activation stats**(로어북 활성화 통계) | 꺼짐 | **Settings → Advanced → Lorebooks** | 없음 | 아니요 |
+| **Recover deleted chat messages**(삭제된 채팅 메시지 복구) | 켜짐 | **Settings → Data → Recently deleted** | 없음 | 아니요 |
+| **Vectors on for new lorebooks** | 꺼짐 | **Settings → Advanced → Lorebooks** | `LOREBOOK_NEW_BOOK_VECTORS` | 아니요 |
+| **Weighted Shuffle** | 꺼짐 | **Settings → Advanced → Timeouts & retries** | 없음 | 아니요 |
+
+"재시작 필요"는 스위치와 환경 변수 모두에 해당합니다. Settings에서 바꾼 내용은 즉시 적용되며, `.env`의 변수를 바꾸면 Marinara가 파일을 읽는 즉시 적용됩니다([재시작과 즉시 반영](../CONFIGURATION.md#restart-or-hot-reload) 참고). 설정 키는 [스위치](#switches)에 나와 있습니다.
+
+## .env의 서버 스위치
+
+기능 스위치는 아니지만 다른 사람이 작성한 코드나 서버 기능을 켜므로 함께 질문하는 경우가 많습니다. 모두 기본값은 꺼짐이며 `.env`에서만 설정합니다.
+
+| 변수 | 허용하는 기능 | 재시작 필요 |
+| --- | --- | --- |
+| `CUSTOM_TOOL_SCRIPT_ENABLED` | Custom tools 편집기의 **Script** 유형입니다. [사용자 지정 도구](../extending/custom-tools.md#script)를 참고하세요. | 아니요 |
+| `ENABLE_EXTERNAL_EXTENSIONS` | **Settings → Advanced → Security**(설정 → 고급 → 보안)의 **Allow third-party extension imports**(서드파티 확장 가져오기 허용) 스위치입니다. [개인 확장](../extending/personal-extensions.md#allow-third-party-imports)을 참고하세요. | 아니요 |
+| `ENABLE_CUSTOM_AGENT_REPOS` | **Allow custom Agent imports**(사용자 지정 에이전트 가져오기 허용)가 켜져 있을 때 **Library → Agents → Custom Sources**(라이브러리 → 에이전트 → 사용자 지정 소스)의 GitHub 에이전트 저장소입니다. | 아니요 |
+| `MULTIPLAYER_ENABLED` | 멀티플레이어 방입니다. [선택적 멀티플레이어](../CONFIGURATION.md#optional-multiplayer)를 참고하세요. | 예 |
+
+"아니요"는 Marinara가 `.env`의 변경을 자동으로 감지한다는 뜻입니다. 이후 페이지를 새로 고쳐 앱에 반영하세요. `.env` 감시 기능이 꺼져 있으면(`MARINARA_ENV_WATCH=0`) 대신 다시 시작하세요.
 
 ## 설정 저장 위치
 
@@ -86,7 +101,7 @@ API는 `GET`과 `PUT /api/app-settings/features`입니다. `PUT`은 전체 객�
 ## 우선순위
 
 1. **환경 변수.** 설정되어 있으면 켜짐과 꺼짐 모두 저장된 스위치보다 우선합니다. Settings는 변수 이름과 함께 잠긴 스위치로 표시합니다. 빈 값은 미설정으로 봅니다.
-2. **저장된 스위치.** Settings > Advanced > Lorebooks에 저장한 값입니다.
+2. **저장된 스위치.** [개요](#overview) 표에 나온 Settings의 해당 위치에 저장한 값입니다.
 3. **기본값.** 꺼짐입니다. 단, **Recover deleted chat messages**는 켜짐입니다.
 
 | 변수 | 제어 대상 | 값 |

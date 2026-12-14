@@ -39,8 +39,8 @@ Ein importiertes Lorebook funktioniert sofort mit Schlüsselwörtern. Nutzt du d
 ## Ein Lorebook exportieren
 
 1. Klick unter **Bibliothek → Lorebooks** auf ein Lorebook, um es zu öffnen.
-2. Klick oben auf der Lorebook-Seite auf **Exportieren**.
-3. Wähle im Fenster **Export Lorebook** ein Format. Dein Browser lädt die Datei herunter.
+2. Klick oben auf der Lorebook-Seite auf **⋯** und dann auf **Exportieren**.
+3. Wähle im Fenster **Lorebook exportieren** ein Format. Dein Browser lädt die Datei herunter.
 
 | Format | Was du bekommst | Wofür |
 | --- | --- | --- |

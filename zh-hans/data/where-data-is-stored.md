@@ -6,11 +6,11 @@ Marinara 运行在你自己的电脑上，角色、聊天和设置都保存在�
 
 ## 查找数据文件夹
 
-你创建的所有内容都保存在运行服务器的那台电脑上的同一个文件夹里。这就是数据文件夹。它由 `DATA_DIR` 设置，这是一个在服务器启动前提供的值（环境变量）。它不在 **Settings**(设置) 里。
+你创建的所有内容都保存在运行服务器的那台电脑上的同一个文件夹里。这就是数据文件夹。它由 `DATA_DIR` 设置，这是一个在服务器启动前提供的值（环境变量）。可以在 **Settings**(设置) 里查看，但不能在那里修改。
 
 - 默认情况下，它是服务器文件旁边一个名为 `data` 的文件夹。
 - 在官方 Docker 容器中，它是 `/app/data`。
-- 要查看确切路径，请查看你启动 Marinara 时所用的窗口（终端或控制台）。Marinara 启动时会打印一行以 `[storage] DATA_DIR=` 开头、后面跟着路径的内容。如果找不到那个窗口，请在 Marinara 文件夹里查找名为 `data` 的文件夹。
+- 要查看确切路径，打开 **设置 → 数据 → 备份与恢复**：自动备份设置下方的 **数据文件夹：** 一行会显示路径。也可以在设置中搜索 `data folder`。或者查看你启动 Marinara 时所用的窗口（终端或控制台）。Marinara 启动时会打印一行以 `[storage] DATA_DIR=` 开头、后面跟着路径的内容。如果找不到那个窗口，请在 Marinara 文件夹里查找名为 `data` 的文件夹。
 
 要搬移该文件夹，请设置 `DATA_DIR` 并重启 Marinara。参见[服务器配置参考](../CONFIGURATION.md)。
 
@@ -61,7 +61,7 @@ Marinara 会加密你保存的 API 密钥。用于加密的密钥是数据文件
 
 ## 从 Android 复制数据
 
-在 Android 上，数据文件夹位于应用存储空间中，没有 root 权限就无法访问，因此无法直接复制。请使用 **Settings → Data → Backup & restore → Download Backup**(设置 → 数据 → 备份与恢复 → 下载备份)。`.zip` 中会包含 `.encryption-key` 文件（如果存在）。参见[备份与恢复 Marinara](backup-and-restore.md)。
+在 Android 上，数据文件夹位于应用存储空间中，没有 root 权限就无法访问，因此无法直接复制。请使用 **Settings → Data → Backup & restore → Download backup**(设置 → 数据 → 备份与恢复 → 下载备份)。`.zip` 中会包含 `.encryption-key` 文件（如果存在）。参见[备份与恢复 Marinara](backup-and-restore.md)。
 
 自动备份也保存在同一个应用存储空间中。卸载或重置应用时，它们可能会和实时数据一起被删除，因此请在别处另存一份。
 

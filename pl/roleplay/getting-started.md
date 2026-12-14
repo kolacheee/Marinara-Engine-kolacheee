@@ -43,7 +43,7 @@ Zaznacz **Zapamiętaj te wybory dla tego presetu**, aby następnym razem zaczą�
 
 **Tło** ustawia obraz tła czatu. Kliknij **Więcej opcji**, aby zobaczyć resztę: **Lorebooki** (zbiory faktów o świecie, które AI czyta, gdy pojawią się ich słowa kluczowe), **Agenci**, **Parametry** i **Styl wyświetlania** (**Klasyczny** lub **Visual Novel**). Agenci pojawiają się tutaj dopiero po pobraniu ich z **Biblioteka → Agenci**.
 
-Po rozpoczęciu historii przycisk pomocy **?** w czacie otwiera krótką nakładkę pomocy z ponumerowanymi częściami czatu; kliknij w dowolnym miejscu, aby ją zamknąć. Wpisz pierwszą wiadomość w polu wiadomości i naciśnij <kbd>Ctrl</kbd>+<kbd>Enter</kbd> (<kbd>Cmd</kbd>+<kbd>Enter</kbd> na komputerze Mac) lub przycisk wysyłania. W trybie Roleplay <kbd>Enter</kbd> zaczyna nowy wiersz.
+Po rozpoczęciu historii **Ustawienia czatu → ⋯ → Co jest na tym ekranie?** otwiera krótką nakładkę pomocy z ponumerowanymi częściami czatu (na telefonie lub tablecie jest na końcu **Ustawienia czatu → Wszystkie ustawienia**); kliknij w dowolnym miejscu, aby ją zamknąć. Wpisz pierwszą wiadomość w polu wiadomości i naciśnij <kbd>Ctrl</kbd>+<kbd>Enter</kbd> (<kbd>Cmd</kbd>+<kbd>Enter</kbd> na komputerze Mac) lub przycisk wysyłania. W trybie Roleplay <kbd>Enter</kbd> zaczyna nowy wiersz.
 
 ## Obszar sceny: tło, sprite'y i HUD
 
@@ -180,7 +180,7 @@ Włącz **Whisper**, aby w odpowiedzi mogły pojawiać się prywatne uwagi, sekr
 
 - **Reveal a secret** (ujawnij sekret) pokazuje szept na twoim ekranie. Zmienia tylko to, co widzisz, a nie to, co wiedzą postacie. Szepty do twojej persony widać od razu.
 - **Edit whisper** (edytuj szept) pozwala zmienić tekst, a potem wybrać **Save** (zapisz). Aby usunąć szept, wyczyść jego tekst i wybierz **Save**. **Cancel** (anuluj) pozostawia go bez zmian.
-- Szept możesz wpisać we własnej wiadomości, aby wyszeptać coś jednej postaci. Ten sam nawias działa, gdy edytujesz wiadomość postaci albo narratora. Tekst może zajmować kilka wierszy i zachowywać cudzysłowy, na przykład `text=""I love you.""`.
+- Szept możesz wpisać we własnej wiadomości, aby wyszeptać coś jednej postaci. Ten sam nawias działa, gdy edytujesz wiadomość postaci albo narratora. Tekst może zajmować kilka wierszy, na przykład `text="I love you."`.
 - Wiadomość, która zawiera wyłącznie szept, jest ukryta przed postaciami, do których szept nie dociera.
 - Jeśli za pomocą **Hide from AI** (ukrycie przed AI) ukryjesz wiadomość przed niektórymi postaciami, odbiorca szeptu nadal dostaje szept, ale nic z reszty wiadomości.
 
@@ -197,9 +197,9 @@ Włącz **Personal Notes**, a potem wpisz `[notes: content="your private note"]`
 
 Notatkę możesz też zapisać przy pojedynczej wiadomości:
 
-1. Wybierz **Bookmark, pin or note** (dodaj zakładkę, przypnij lub dodaj notatkę) pod wiadomością.
+1. Kliknij **⋯** (**Więcej działań**) przy wiadomości i wybierz **Zakładka, przypięcie lub notatka**. Na telefonie lub tablecie zamiast tego przytrzymaj wiadomość.
 2. Napisz **Private note** (prywatna notatka). Domyślnie pozostaje prywatna i nie trafia do modelu.
-3. Aby udostępnić ją modelowi, włącz **Show the note to the narrator character** (pokaż notatkę postaci narratora) i wybierz postać. Notatkę dostaje tylko ta postać, obok tej wiadomości. Udostępnianie wymaga czatu z jedną postacią albo grupowego generowania **Individual**.
+3. Aby udostępnić ją modelowi, włącz **Narrator widzi notatkę**. W grupie wybierz postać z listy poniżej. Notatkę dostaje tylko ta postać, obok tej wiadomości. Udostępnianie wymaga czatu z jedną postacią albo grupowego generowania **Individual**.
 
 **Remove note** (usuń notatkę) również kończy jej udostępnianie.
 

@@ -1,6 +1,6 @@
 # Atajos de teclado y gestos táctiles
 
-Marinara responde al teclado en computadora y a gestos en teléfono o tableta. Aquí están todos; también en **Settings › Atajos**. Pulsar <kbd>?</kbd> en cualquier lugar, sin escribir en un campo, abre esa página. En una tableta, la pestaña Atajos aparece cuando conectas un teclado (o un panel táctil o ratón); hasta entonces, los gestos táctiles están al final de **Configuración › General**.
+Marinara responde al teclado en computadora y a deslizamientos y gestos de tirar en teléfono o tableta. Esta guía los enumera todos. En una computadora, las mismas listas están en **Configuración › Atajos**, y pulsar <kbd>?</kbd> en cualquier lugar, sin escribir en un campo, abre esa página. En un teléfono o una tableta, los gestos táctiles están en **Configuración › Gestos táctiles**. Una tableta también muestra los atajos de teclado cuando conectas un teclado (o un panel táctil o ratón).
 
 En Mac, <kbd>Ctrl</kbd> significa <kbd>⌘</kbd> y <kbd>Alt</kbd> significa <kbd>⌥</kbd> (Option), salvo indicación contraria. La búsqueda (<kbd>⌘</kbd>+<kbd>K</kbd>) y el chat de Professor Mari (<kbd>⌘</kbd>+<kbd>J</kbd>) también se abren con <kbd>Ctrl</kbd> en un Mac o un iPad mientras no estés escribiendo en un campo.
 
@@ -42,6 +42,7 @@ Cuando abres un chat o Professor Mari con el teclado (búsqueda, atajos de pesta
 | <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>9</kbd>                                        | Ir a la última pestaña |
 | <kbd>Alt</kbd>+<kbd>W</kbd>                                                         | Cerrar la pestaña visible |
 | <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>T</kbd>                                       | Reabrir la última pestaña cerrada en su lugar |
+| <kbd>F6</kbd>, <kbd>Shift</kbd>+<kbd>F6</kbd> | En vista dividida: pasar a la zona siguiente o anterior entre la barra superior y los dos lados |
 
 Usan <kbd>Alt</kbd>+<kbd>Shift</kbd> porque los navegadores reservan <kbd>Ctrl</kbd>+<kbd>Tab</kbd>, <kbd>Ctrl</kbd>+<kbd>W</kbd> y <kbd>Ctrl</kbd>+<kbd>1</kbd> a <kbd>9</kbd> para sus pestañas; Chrome y Firefox en Linux también reservan <kbd>Alt</kbd>+<kbd>1</kbd> a <kbd>9</kbd>. <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>T</kbd> solo llega a Marinara en Firefox o instalada como app; en otros casos usa **Volver a abrir la pestaña cerrada** en el menú contextual.
 
@@ -55,6 +56,7 @@ Usan <kbd>Alt</kbd>+<kbd>Shift</kbd> porque los navegadores reservan <kbd>Ctrl</
 | <kbd>↑</kbd> <kbd>↓</kbd> <kbd>Enter</kbd> | Recorrer y abrir resultados de Search (nunca se selecciona un interruptor por ti) |
 | <kbd>Tab</kbd>                             | Aceptar la sugerencia de Search |
 | <kbd>Alt</kbd>+<kbd>M</kbd>                | Abrir selector de modelo del mensaje |
+| <kbd>Alt</kbd>+<kbd>V</kbd> | Abrir las **Elecciones de la historia** del preset en Ajustes del chat (chats de Roleplay cuyo preset las tenga) |
 | <kbd>?</kbd>                               | Abrir **Settings › Atajos** (sin escribir) |
 | <kbd>Esc</kbd>                             | Cerrar menú, popover o diálogo |
 
@@ -77,7 +79,7 @@ Usan <kbd>Alt</kbd>+<kbd>Shift</kbd> porque los navegadores reservan <kbd>Ctrl</
 | Atajo | Qué hace |
 | -------------------------------- | ----------------------------------------------------------------------------------- |
 | <kbd>↑</kbd> <kbd>↓</kbd>        | Ir al mensaje anterior o siguiente mientras un mensaje o uno de sus botones tiene el foco |
-| <kbd>Home</kbd> <kbd>End</kbd>   | Ir al primer o al último mensaje mientras un mensaje tiene el foco |
+| <kbd>Home</kbd> <kbd>End</kbd>   | Ir al primer mensaje (pulsa <kbd>Home</kbd> otra vez para cargar los anteriores) o al último mientras un mensaje tiene el foco |
 | <kbd>Alt</kbd>+<kbd>R</kbd>      | Regenerar la última respuesta (no en Game Mode; en Mac, no mientras escribes en un campo) |
 | <kbd>←</kbd> <kbd>→</kbd>        | Respuesta anterior/siguiente del último mensaje (requiere **Las flechas izquierda y derecha cambian entre swipes**) |
 | <kbd>Ctrl</kbd>+<kbd>Enter</kbd> | Guardar edición de mensaje |
@@ -129,12 +131,12 @@ Mantén pulsado un mensaje para abrir sus acciones. Cada swipe y gesto de tirar 
 
 - **Atrás:** **‹** arriba de la página, o **Inicio**.
 - **Cambiar pestañas:** el botón superior derecho muestra **Todas las pestañas**.
-- **Buscar:** el botón **+** de la barra superior.
+- **Buscar:** toca el título de la barra superior en un teléfono o una tableta en posición vertical, o el botón **+** en una computadora o una tableta en posición horizontal.
 - **Actualizar chats:** **Actualizar lista** en **⋯** de la lista (en computadora, la flecha circular superior).
-- **Respuestas:** **Reply 1 of 3** en la más nueva muestra las demás versiones.
+- **Respuestas:** en un teléfono, **‹ 2 / 3 ›** debajo de la respuesta más reciente muestra qué versión está en pantalla. Tócala, o mantén pulsado el mensaje, para abrir sus acciones, que enumeran las otras versiones. En una computadora, las flechas **‹ 2 / 3 ›** debajo de la respuesta cambian de versión, y hacer clic en el recuento las muestra todas.
 - **Acciones de chat:** mantén pulsada la fila.
 
 <a id="turning-swipes-off"></a>
 ### Desactivar deslizamientos
 
-**Configuración › Atajos › Gestos táctiles** (en una tableta sin teclado, **Configuración › General › Gestos táctiles**) tiene **Gestos de swipe en pantallas táctiles**. Desactivarlo detiene gestos del título, respuestas y filas; arrastrar lateralmente solo desplaza. El borde, tirar hacia abajo y mantener pulsado siguen funcionando.
+**Configuración › Gestos táctiles** en un teléfono (al final de **Configuración › General** en una tableta) tiene el interruptor **Gestos de swipe en pantallas táctiles**. Desactivarlo detiene gestos del título, respuestas y filas; arrastrar lateralmente solo desplaza. El borde, tirar hacia abajo y mantener pulsado siguen funcionando.

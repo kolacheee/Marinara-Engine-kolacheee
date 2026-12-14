@@ -38,15 +38,17 @@ http://127.0.0.1:7860
 
 `127.0.0.1` steht für dieses Gerät. `7860` ist der Standard-Port, also die Nummer, auf der die App lauscht. Die Launcher (die Skripte, die Marinara starten) machen es auch für andere Geräte in deinem Netzwerk erreichbar, doch diese bleiben blockiert, bis du eine Anmeldung einrichtest. Eine Docker- oder Podman-Installation antwortet nur auf diesem Gerät, bis du ihre Port-Zeile änderst; siehe die [Container-Anleitung](installation/containers.md#open-marinara-from-another-device).
 
-## Marinara auf dem Handy öffnen
+## Marinara auf dem Handy öffnen (im selben WLAN)
 
-1. Installiere und starte Marinara auf einem Computer, einem Heimserver oder einem Android-Handy.
-   Folge bei Docker oder Podman zuerst [Marinara von einem anderen Gerät öffnen](installation/containers.md#open-marinara-from-another-device).
-2. Richte dort eine Anmeldung ein. Siehe [Fernzugriff](REMOTE_ACCESS.md#option-1-login-recommended).
-3. Finde die IP-Adresse dieses Geräts heraus. Wie das geht, zeigen die [FAQ](FAQ.md#how-do-i-access-marinara-engine-from-my-phone-or-another-device).
-4. Öffne auf deinem Handy `http://`, gefolgt von der IP-Adresse und `:7860`.
+Das ist der häufigste Fall: Marinara läuft zu Hause auf einem Computer, und du möchtest es auf einem Handy oder Tablet im selben WLAN nutzen.
 
-Für ein iPhone siehe [iOS und iPadOS](installation/ios-pwa.md).
+1. Starte Marinara auf dem Computer mit seinem Launcher: `start.bat`, `start.sh`, `start-termux.sh` oder dem Windows-Installer. Die Launcher lassen Verbindungen von anderen Geräten zu. Wenn du stattdessen `pnpm start` nutzt, füge zuerst `HOST=0.0.0.0` in die Datei `.env` ein. Folge bei Docker oder Podman zuerst [Marinara von einem anderen Gerät öffnen](installation/containers.md#open-marinara-from-another-device).
+2. Richte eine Anmeldung ein. Öffne auf dem Computer `http://localhost:7860`, geh zu **Einstellungen → Erweitert → Zugriff** und leg unter **Fernanmeldung** einen Benutzernamen und ein Passwort fest. (Oder öffne Marinara auf dem Handy: Die Seite, die den Zugriff blockiert, nimmt den einmaligen Einrichtungscode aus dem Server-Log an.)
+3. Finde die lokale IP-Adresse des Computers heraus. Führe unter Windows `ipconfig` aus und lies **IPv4-Adresse** ab. Führe unter macOS oder Linux `hostname -I` aus. Die Adresse sieht etwa so aus: `192.168.1.50`.
+4. Öffne auf dem Handy, das mit demselben WLAN verbunden ist, `http://192.168.1.50:7860` in einem Browser. Verwende deine eigene Adresse und deinen `PORT`, falls du ihn geändert hast.
+5. Melde dich mit deinem Benutzernamen und Passwort an. Der Browser bleibt angemeldet.
+
+Unterwegs oder in einem anderen Netzwerk? Nutze Tailscale: siehe [Mit Tailscale von überall verbinden](REMOTE_ACCESS.md#connect-from-anywhere-with-tailscale). Für ein iPhone siehe [iOS und iPadOS](installation/ios-pwa.md). Wenn die Seite nicht lädt, siehe [Fehlerbehebung](TROUBLESHOOTING.md).
 
 ## Nach der Installation
 

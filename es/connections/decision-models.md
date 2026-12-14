@@ -150,7 +150,7 @@ Un modelo de decisión tiene estos campos. Haz clic en el modelo del panel para 
 | **API key source** (origen de la clave de API) | **Enter a separate key (optional for local servers)** (introducir una clave aparte: opcional para servidores locales) o **Use key from …** (usar la clave de …) otra conexión. Las claves vinculadas siguen los cambios posteriores de la clave. Un modelo System One personalizado o compatible con OpenAI puede tomar prestada la clave de una conexión de chat personalizada solo cuando ambas direcciones tienen el mismo esquema, host y puerto. |
 | **Recent-message token budget** (presupuesto de tokens de mensajes recientes) | Cuántos tokens estimados del chat se envían. De 1 a 30.000. 30.000 de forma predeterminada para TypeSafe, OpenRouter, NanoGPT y Google Gemini, y 3.500 para servidores personalizados. Un modelo de decisión de una cuenta de NanoGPT, OpenRouter o Google Gemini con un límite de entrada menor recibe, en cambio, tres cuartas partes de ese límite. Marinara descarta primero los mensajes más antiguos y después recorta la parte más antigua del mensaje más reciente. Una solicitud rechazada o que supera el presupuesto no da respuesta. |
 | **Time limit (seconds)** (límite de tiempo en segundos) | Cuánto se espera cada declaración durante los chats. De 0,5 a 30. 1,5 de forma predeterminada, o 4 para NanoGPT y para un modelo de chat compatible con OpenAI. Consulta [Límites de tiempo](#time-limits). |
-| **Custom Request Headers** (Encabezados de solicitud personalizados) | Encabezados adicionales que se envían con cada solicitud de decisión, como un objeto JSON, por ejemplo `{"x-billing-mode": "paygo"}`. No es para claves: se rechazan los encabezados de autenticación. |
+| **Encabezados de solicitud personalizados** | Encabezados adicionales que se envían con cada solicitud de decisión, como un objeto JSON, por ejemplo `{"x-billing-mode": "paygo"}`. No es para claves: se rechazan los encabezados de autenticación. |
 
 TypeSafe envía las solicitudes a `https://api.typesafe.ai`. Puedes reemplazar su **Base URL** (URL base) por otro servidor que ejecute la API de TypeSafe, sin `/v1/systemone`. Sigue necesitando tu clave de TypeSafe, que se envía a ese servidor. **Custom System One endpoint** acepta un servidor System One que ejecutes tú, como Open-Jev o [Strands decider](#run-strands-decider-yourself). Introduce su dirección sin `/v1/systemone`. Un servidor de modelos de chat como Ollama no habla System One. Usa **OpenAI-compatible chat model** para él.
 
@@ -164,7 +164,7 @@ NanoGPT enumera sus propios modelos de decisión, como Jev Latest, y los consult
 
 Los modelos de decisión se omiten de todas las listas de modelos de chat, ya que no pueden chatear.
 
-De forma predeterminada, NanoGPT decide si una solicitud usa tu suscripción o tu saldo. Para usar siempre el saldo, abre **Edit model** en el modelo de decisión e introduce `{"x-billing-mode": "paygo"}` en **Custom Request Headers**.
+De forma predeterminada, NanoGPT decide si una solicitud usa tu suscripción o tu saldo. Para usar siempre el saldo, abre **Edit model** en el modelo de decisión e introduce `{"x-billing-mode": "paygo"}` en **Encabezados de solicitud personalizados**.
 
 ### Mediante OpenRouter o Google Gemini
 

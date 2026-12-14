@@ -38,15 +38,17 @@ http://127.0.0.1:7860
 
 `127.0.0.1` significa este dispositivo. `7860` es el puerto predeterminado, el número en el que escucha la app. Los lanzadores (los scripts que inician Marinara) también permiten que otros dispositivos de tu red lleguen a Marinara, pero esos dispositivos siguen bloqueados hasta que definas un inicio de sesión. Una instalación con Docker o Podman solo responde en este dispositivo hasta que cambies su línea de puerto; consulta [Contenedores](installation/containers.md#open-marinara-from-another-device).
 
-## Abrir Marinara en tu teléfono
+## Abrir Marinara en tu teléfono (misma red Wi-Fi)
 
-1. Instala e inicia Marinara en una computadora, un servidor doméstico o un teléfono Android.
-   Con Docker o Podman, sigue primero [Abrir Marinara desde otro dispositivo](installation/containers.md#open-marinara-from-another-device).
-2. Define allí un inicio de sesión. Consulta [Acceso remoto](REMOTE_ACCESS.md#option-1-login-recommended).
-3. Busca la dirección IP de ese dispositivo. Las [preguntas frecuentes](FAQ.md#how-do-i-access-marinara-engine-from-my-phone-or-another-device) muestran cómo.
-4. En tu teléfono, abre `http://` seguido de la dirección IP y `:7860`.
+Este es el caso habitual: Marinara se ejecuta en una computadora en casa y quieres usarlo en un teléfono o tableta en la misma red Wi-Fi.
 
-Para un iPhone, consulta [iOS e iPadOS](installation/ios-pwa.md).
+1. Inicia Marinara en la computadora con su lanzador: `start.bat`, `start.sh`, `start-termux.sh` o el instalador de Windows. Los lanzadores permiten conectar otros dispositivos. Si ejecutas `pnpm start` en su lugar, agrega primero `HOST=0.0.0.0` al archivo `.env`. Con Docker o Podman, sigue primero [Abrir Marinara desde otro dispositivo](installation/containers.md#open-marinara-from-another-device).
+2. Define un inicio de sesión. En la computadora, abre `http://localhost:7860`, ve a **Configuración → Avanzado → Acceso** y define un nombre de usuario y una contraseña en **Inicio de sesión remoto**. (O abre Marinara en el teléfono: la página que bloquea el acceso acepta el código de configuración de un solo uso del registro del servidor).
+3. Busca la dirección IP local de la computadora. En Windows, ejecuta `ipconfig` y lee **IPv4 Address** (Dirección IPv4). En macOS o Linux, ejecuta `hostname -I`. Se parece a `192.168.1.50`.
+4. En el teléfono, conectado a la misma red Wi-Fi, abre `http://192.168.1.50:7860` en un navegador. Usa tu propia dirección y tu `PORT` si lo cambiaste.
+5. Inicia sesión con tu nombre de usuario y contraseña. El navegador mantiene la sesión iniciada.
+
+¿Estás fuera de casa o en otra red? Usa Tailscale: consulta [Conectarte desde cualquier lugar con Tailscale](REMOTE_ACCESS.md#connect-from-anywhere-with-tailscale). Para un iPhone, consulta [iOS e iPadOS](installation/ios-pwa.md). Si la página no carga, consulta [Solución de problemas](TROUBLESHOOTING.md).
 
 ## Después de instalar
 

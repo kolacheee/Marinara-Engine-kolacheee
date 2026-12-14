@@ -14,7 +14,7 @@ Ouvre **Library → Characters** (Bibliothèque → Personnages). La page affich
 - **Favoris** et **Modifiés récemment** limitent les fiches affichées. Sur téléphone, ces filtres sont réunis dans une seule liste **Filtrer**.
 - Le menu de tri propose **A to Z**, **Z to A**, **Newest** (plus récents), **Oldest** (plus anciens) et **My order** (mon ordre).
 - Les trois boutons de taille affichent les fiches en petit, moyen ou grand.
-- **New folder** (nouveau dossier), l'icône de dossier, et **Select** (sélectionner), l'icône de coche, se trouvent à côté du titre de la page. Les personnages supprimés restent dans [Recently deleted](../chats/managing-chats.md#recently-deleted) pendant 30 jours.
+- **New folder** (nouveau dossier), l'icône de dossier, et **Select** (sélectionner), l'icône de coche, se trouvent à côté du titre de la page. Les personnages supprimés restent dans [Recently deleted](../chats/managing-chats.md#recently-deleted) pendant 30 jours. Ouvre cette liste avec le bouton **Suppressions récentes** (une corbeille avec une flèche de restauration) en haut de la liste des chats, ou depuis **Paramètres → Données → Suppressions récentes**.
 
 Sur chaque page de liste de la bibliothèque, **Nouveau** ouvre un nouvel élément non enregistré sous forme de page. Rien n'est enregistré tant que tu ne cliques pas sur **Enregistrer**.
 
@@ -24,7 +24,7 @@ Clique sur une fiche pour ouvrir le personnage. Son bouton **Chat** lance un cha
 
 ### Fenêtres très larges : le panneau latéral
 
-Quand la page elle-même est très large (environ 2 560 pixels ou plus avec la barre latérale ouverte, par exemple sur un écran ultralarge), Personnages, Personas, Lorebooks et Presets affichent un **panneau latéral** à côté de la liste. La liste et le panneau remplissent ensemble la page. Les fenêtres plus étroites, notamment celles de 1 920 et 1 440 pixels, ne changent pas. Les pages sans panneau latéral (les éditeurs, Connexions, Configurations de chat, Scripts regex, la page de Professor Mari, les chats Conversation) sont centrées sur une largeur d'environ 1 300 pixels au lieu de s'étirer sur tout l'écran.
+Quand la page elle-même est très large (environ 2 560 pixels et plus avec la barre latérale ouverte, par exemple sur un écran ultralarge), Personnages, Personas, Lorebooks et Presets affichent un **panneau latéral** à côté de la liste. La liste garde sa largeur habituelle d'environ 1 300 pixels, le panneau se place juste à côté et les deux sont centrés ensemble sur la page. La documentation, les paramètres, l'accueil et les chats avec des fenêtres ancrées à côté suivent la même règle. Les fenêtres plus étroites, notamment celles de 1 920 et 1 440 pixels, ne changent pas. Les pages sans panneau latéral (les éditeurs, Connexions, Configurations de chat, Scripts regex, les chats Conversation) sont centrées sur cette même largeur au lieu de s'étirer sur l'écran. Sur la page de Professor Mari, ses réponses et le champ où tu écris gardent une largeur de lecture d'environ 800 pixels, centrée, sur tous les écrans.
 
 - Un **clic** ouvre une fiche ou une ligne en pleine page, comme sur les autres écrans. Le panneau affiche la fiche ou la ligne sous le pointeur de ta souris, ou celle que tu atteins avec <kbd>Tab</kbd> ou les flèches ; <kbd>Enter</kbd> l'ouvre.
 - Pour un personnage, le panneau montre l'image, la description, le premier message, tes chats avec lui, ses lorebooks et le budget de tokens par champ, avec **Chat**, **Modifier** et **Ouvrir à côté**. Un persona présente le même type d'informations et les chats où tu l'incarnes.
@@ -34,7 +34,7 @@ Quand la page elle-même est très large (environ 2 560 pixels ou plus avec la b
 
 ### Actions d'une fiche
 
-Passe le pointeur sur une fiche et clique sur **⋯** dans son coin supérieur gauche, ou fais un clic droit sur la fiche. Sur un écran tactile, appuie longuement sur la fiche. Le menu propose :
+Passe le pointeur sur une fiche et clique sur **⋯** dans son coin supérieur gauche, ou fais un clic droit sur la fiche. Sur écran tactile, appuie sur **⋯** dans le coin supérieur droit de la fiche, ou fais un appui long dessus. Le menu propose :
 
 - **Duplicate** (dupliquer) crée une copie du personnage.
 - **Move to folder** (déplacer vers un dossier) range le personnage dans un dossier, ou l'en retire avec **No folder** (aucun dossier).

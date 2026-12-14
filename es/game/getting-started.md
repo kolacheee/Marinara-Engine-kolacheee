@@ -165,7 +165,25 @@ Debajo del cuadro de narración están **Registros** (todo lo que ha narrado el 
 
 En un teléfono, o una tableta en vertical, se agrupan en un solo botón **Acciones**. Abre un panel desde la parte inferior de la pantalla con **Registros**, **Inventario**, **Combate**, **Mapa**, **Grupo**, **Diario**, **Tirar dados** y **Contraer la narración**, cada uno con una línea que explica qué hace. **Mapa**, **Grupo** y **Diario** abren el panel del juego en esa pestaña, y **Tirar dados** abre el mismo selector de dados que el botón de dados del cuadro de mensaje (está disponible cuando te toca escribir). En una nota o un libro que te muestra el GM, no se ofrecen **Inventario** ni **Combate**. Toca fuera del panel, toca **Cerrar** o desliza para volver atrás y cerrarlo.
 
+Los botones para corregir una línea (**Editar**, **Copiar**, **Traducir** y **Ramificar antes de esta decisión**) están en la esquina del cuadro de narración en una computadora. En un teléfono, mantén pulsado el cuadro de narración: se abre un panel con **Editar**, **Copiar**, **Rama** y **Traducir**, como cuando mantienes pulsado un mensaje del chat.
+
 ## Los controles del juego
+
+Una partida tiene sus controles en dos lugares.
+
+**El panel de juego** está a la derecha de la partida. Sus pestañas son **Grupo**, **Inventario**, **Diario**, **Mapa** y **Sesiones**. El botón del mando de juego de la barra superior lo muestra u oculta (**Mostrar panel de juego**, **Ocultar panel de juego**). Cuando la ventana es demasiado estrecha para poner el panel junto a la escena, se abre sobre ella. **Grupo** muestra la tarjeta de cada miembro, con **Abrir ficha ›** para ver su ficha completa. **Sesiones** contiene el historial de sesiones y los botones de la sesión actual (consulta [Game Mode: sesiones y guardados](sessions-and-saves.md)).
+
+**Ajustes del chat** contiene las herramientas que necesitas con menos frecuencia, en tres secciones en la parte superior. En un teléfono o una tableta en vertical, abre Ajustes del chat y luego **Todos los ajustes**.
+
+| Sección | Qué contiene |
+| --- | --- |
+| **Sesión** | El número y el estado de la sesión. **Puntos de control** vuelve a un momento anterior (consulta [Cómo se guarda tu partida](sessions-and-saves.md#how-your-game-saves)). **Finalizar sesión**, o **Nueva sesión** cuando la sesión ha terminado. Para un fondo de storyboard, también repetir, reproducir/pausar y silenciar. Con un mapa abierto, **Mostrar el mapa** o **Mostrar el mapa del mundo** cambia la vista. |
+| **Volumen** | Volumen **General**, de **Música**, de **Efectos de sonido**, de **TTS** y de **Ambiente**. |
+| **Herramientas del juego** | **Recursos del juego** (medios de escena y el Asset Browser, consulta [Game Assets](game-assets.md)), **Editar datos del juego** (consulta [Editar los datos del juego a mano](sessions-and-saves.md#editing-game-data-by-hand)) y **Ajustes de narración y reproducción**, que abre **Configuración → Juego**. Después, **Reintentar turno**, **Reintentar el análisis de escena**, **Reintentar Music DJ** (cuando Music DJ reproduce la música) y **Reintentar las imágenes de los recursos**. |
+
+Cuando la partida está vinculada a un chat de Conversation, un control **Chat conectado** permite cambiar entre ambos. Consulta [Chats conectados](../chats/connected-chats.md#switching-between-connected-chats).
+
+### En la distribución clásica
 
 En una computadora, los controles se abren con botones cerca de la esquina superior derecha del chat. En un teléfono, búscalos en el menú móvil de tres puntos **Chat tools** (Herramientas del chat). Una tableta se adapta a cómo la sostienes: en horizontal usa el diseño de computadora y sus botones, y en vertical usa el diseño de teléfono y el menú **Herramientas del chat**.
 

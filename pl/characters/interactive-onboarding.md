@@ -24,11 +24,11 @@ Poproś asystentkę [Professor Mari](../home/professor-mari.md), na przykład: "
 
 ### Dodawanie pytań o personę
 
-W sekcji **Persona Questions** (pytania o personę) kliknij **Add Question** (dodanie pytania). Każde pytanie działa jak zmienna presetu, czyli nazwana luka, którą wypełnia odpowiedź. Zobacz [Edytor presetów i menedżer promptów](../prompts/presets.md). Karta może mieć do 100 pytań.
+W sekcji **Pytania o personę** kliknij **Dodaj pytanie**. Każde pytanie działa jak zmienna presetu, czyli nazwana luka, którą wypełnia odpowiedź. Zobacz [Edytor presetów i menedżer promptów](../prompts/presets.md). Karta może mieć do 100 pytań.
 
 | Pole | Do czego służy |
 | --- | --- |
-| **Variable Name** (nazwa zmiennej) | Nazwa, której używasz w polach, na przykład `faction`. Użyj liter, cyfr i podkreśleń; nazwa musi zaczynać się od litery albo podkreślenia. Wielkość liter w nazwach ma znaczenie: `Gender` i `gender` to różne nazwy. |
+| **Nazwa zmiennej** | Nazwa, której używasz w polach, na przykład `faction`. Użyj liter, cyfr i podkreśleń; nazwa musi zaczynać się od litery albo podkreślenia. Wielkość liter w nazwach ma znaczenie: `Gender` i `gender` to różne nazwy. |
 | **Question (shown to user)** (pytanie widoczne dla użytkownika) | Tekst, który czyta gracz. Może korzystać z wcześniejszych odpowiedzi, na przykład `What does {{player}} look like?`. `{{char}}` to nazwa karty, a `{{user}}` to imię gracza. |
 | **Options** (opcje) | Zamieniają pytanie w wybór. Domyślnie zaznaczona jest pierwsza opcja. Bez opcji gracz wpisuje dowolną odpowiedź tekstową. |
 | **Value** (wartość) | Tekst, który trafia do persony. Wielkie i małe litery zostają takie, jak je wpiszesz, a makra w tym polu zostają wypełnione. Zostaw je puste, żeby użyć etykiety opcji. Jeśli odpowiedź trafia do środka zdania, użyj wartości zapisanej małymi literami, na przykład `ranger`. |
@@ -62,7 +62,7 @@ Pytanie, które występuje tylko wewnątrz `{{#if}}`, pada tylko wtedy, gdy waru
 
 ### Pytania o postać
 
-Ta sama zakładka ma drugą listę, **Character Questions** (pytania o postać). Działają one jak pytania o personę, ale odpowiedzi zapisują się w czacie, a nie w personie. Wstaw nazwę do jednego z własnych pól karty (**Description**, **Personality**, **Backstory**, **Appearance** lub **Scenario**), bo to właśnie te pola czyta model. W czatach Conversation model czyta też pola **O mnie** i **Zachowanie w trybie Convo** na zakładce **Rozmowa**, więc nazwa w tych polach też działa, a zakładka Rozmowa udostępnia tę samą listę **Dostępne zmienne**.
+Ta sama zakładka ma drugą listę, **Pytania o postać**. Działają one jak pytania o personę, ale odpowiedzi zapisują się w czacie, a nie w personie. Wstaw nazwę do jednego z własnych pól karty (**Description**, **Personality**, **Backstory**, **Appearance** lub **Scenario**), bo to właśnie te pola czyta model. W czatach Conversation model czyta też pola **O mnie** i **Zachowanie w trybie Convo** na zakładce **Rozmowa**, więc nazwa w tych polach też działa, a zakładka Rozmowa udostępnia tę samą listę **Dostępne zmienne**.
 
 ```text
 {{char}} treats {{relationshipToUser}} with open warmth.

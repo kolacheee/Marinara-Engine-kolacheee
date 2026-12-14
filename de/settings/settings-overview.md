@@ -8,7 +8,7 @@ Finde heraus, welcher Teil von **Settings** (Einstellungen) welche Steuerung ent
 
 **Alle Einstellungen durchsuchen** oben auf der Seite findet eine Einstellung anhand ihres Namens. Gib ein Wort wie `delete`, `streaming` oder `quotes` ein, und Marinara springt zum passenden Abschnitt. Jedes eingegebene Wort muss passen, die Reihenfolge ist egal. Die Suche findet Namen in deiner Oberflächensprache und auf Englisch. Gibt es keine Treffer, zeigt sie das an. Bei Wörtern wie `temperature`, `max tokens` oder `stop` steht unter den Ergebnissen, wo du sie findest: Sie werden pro Chat unter **Chat-Einstellungen → Erweiterte Parameter** und pro Verbindung eingestellt.
 
-Die Einstellungen haben zehn Tabs. Auf einem Tablet ohne Tastatur sind es neun: Der Tab **Kürzel** fehlt, und **Touch-Gesten** steht am Ende von **Allgemein**. Unter den Tabs führt eine Reihe von Schaltflächen zu den Abschnitten des geöffneten Tabs. Am Computer stehen die Abschnitte in zwei Spalten. Lies sie erst links von oben nach unten, dann rechts. Ein Abschnitt wird nie auf beide Spalten verteilt. Auf einem sehr breiten Bildschirm (ab etwa 2.560 Pixeln, gemessen auf der Seite selbst, sodass bei geteilter Ansicht jede Seite einzeln zählt) behalten die Spalten eine gut lesbare Breite. Ab etwa 3.440 Pixeln kommt eine dritte Spalte hinzu. Die Einstellungen sind dann mittig auf der Seite ausgerichtet, mit Platz für die Live-Vorschau (siehe unten) auf jedem Tab. So bleiben Titel und Tabs beim Wechseln an derselben Stelle.
+Die Einstellungen haben zehn Tabs. Auf einem Tablet steht **Touch-Gesten** am Ende von **Allgemein**, und der Tab **Kürzel** heißt **Tastenkürzel** und erscheint erst, wenn eine Tastatur angeschlossen ist. Ohne Tastatur sind es also neun Tabs. Auf einem Handy sind die Einstellungen eine Liste: **Touch-Gesten** hat eine eigene Zeile, und eine Zeile **Tastenkürzel** erscheint, sobald eine Tastatur angeschlossen ist. Unter den Tabs führt eine Reihe von Schaltflächen zu den Abschnitten des geöffneten Tabs. Am Computer stehen die Abschnitte in zwei Spalten. Lies sie erst links von oben nach unten, dann rechts. Ein Abschnitt wird nie auf beide Spalten verteilt. Auf einem sehr breiten Bildschirm (ab etwa 2.560 Pixeln, gemessen auf der Seite selbst, sodass bei geteilter Ansicht jede Seite einzeln zählt) behalten die beiden Spalten die übliche Seitenbreite von etwa 1.300 Pixeln, und die Live-Vorschau (siehe unten) steht direkt daneben. Einstellungen und Vorschau sind gemeinsam mittig auf der Seite ausgerichtet. Der Platz für die Vorschau bleibt auf jedem Tab frei, damit Titel und Tabs beim Wechseln an derselben Stelle bleiben. Ist das Panel ausgeblendet, sind die Einstellungen allein mittig ausgerichtet.
 
 **Live-Vorschau (sehr breite Bildschirme).** Unter **Erscheinungsbild**, **Chatten**, **Conversation** und **Roleplay** steht neben den Spalten ein Panel **Live-Vorschau**: dein letzter Chat dieser Art, dargestellt mit deinen aktuellen Einstellungen, sodass du Änderungen sofort siehst. Wähle oben **Roleplay** oder **Conversation**. Gibt es noch keinen Chat, erscheint ein kurzes Beispiel. In der Vorschau lässt sich nichts senden oder bearbeiten. **Panel ausblenden** blendet sie auf allen deinen Geräten aus; **Panel anzeigen** neben dem Suchfeld holt sie zurück. Unterhalb dieser Breite oder bei geteilter Seite gibt es kein Panel, und die Einstellungen sehen aus wie bisher. In diesen Anleitungen bedeutet ein Pfad wie **Einstellungen → Chatten → Nachrichtenbox**: Tab **Chatten**, Abschnitt **Nachrichtenbox**.
 
@@ -21,12 +21,12 @@ Die Einstellungen haben zehn Tabs. Auf einem Tablet ohne Tastatur sind es neun: 
 | Den Text vergrößern | **Einstellungen → Erscheinungsbild → Schriftarten & Textgröße** |
 | Theme oder Farben ändern | **Settings → Appearance → Theme** oder ein fertiges Erscheinungsbild unter **Einstellungen → Erscheinungsbild → CSS-Themes** |
 | Einen Benachrichtigungston festlegen | **Settings → General → Notifications** |
-| Die Löschbestätigung abschalten | **Einstellungen → Allgemein → Bestätigungen & Hilfe** |
+| Vor jedem Löschen nachfragen | **Einstellungen → Allgemein → Bestätigungen & Hilfe** |
 | Die Tour wiederholen | **Einstellungen → Allgemein → Bestätigungen & Hilfe → Einführungen** |
 | Schnelle Antworten hinzufügen | **Einstellungen → Chatten → Nachrichtenbox** |
 | Die Schaltflächen an jeder Nachricht auswählen | **Einstellungen → Chatten → Nachrichtenschaltflächen** |
-| Alle Tastenkürzel ansehen | **Einstellungen → Kürzel → Tastenkürzel** |
-| Wischgesten ausschalten | **Einstellungen → Kürzel → Touch-Gesten** |
+| Alle Tastenkürzel ansehen | **Einstellungen → Kürzel → Tastenkürzel** (auf einem Handy oder Tablet mit Tastatur: **Einstellungen → Tastenkürzel**) |
+| Wischgesten ausschalten | **Einstellungen → Touch-Gesten** (auf einem Tablet am Ende von **Einstellungen → Allgemein**) |
 | Aus SillyTavern importieren | **Einstellungen → Daten → SillyTavern-Import** |
 | Ein Backup erstellen | **Einstellungen → Daten → Backup & Wiederherstellung** |
 | Meine Daten löschen | **Einstellungen → Daten → Daten löschen** |
@@ -42,12 +42,12 @@ Die Einstellungen haben zehn Tabs. Auf einem Tablet ohne Tastatur sind es neun: 
 | **Allgemein** | **Sprache**, **Startseite**, **Bestätigungen & Hilfe**, **Extras**, **Professor Mari**, **Benachrichtigungen** |
 | **Chatten** | **Antworten**, **Nachrichtenbox**, **Bearbeiten & Swipes**, **Nachdenken**, **Textformatierung**, **Nachrichteninfos**, **Nachrichtenschaltflächen** |
 | **Kürzel** | **Tastenkürzel**, **Touch-Gesten**. Siehe [Tastenkürzel und Touch-Gesten](../home/shortcuts-and-gestures.md). |
-| **Appearance** | **Theme**, **Schriftarten & Textgröße**, **Accessibility**, **Textfarben**, **Layout**, **Effects**, **Backgrounds**, **Chat-Schaltflächen & Fenster**, **CSS-Themes**. Siehe [Darstellungseinstellungen](../appearance/appearance-settings.md). |
-| **Conversation** | **Conversation-Layout**, **Conversation-Hintergrund** |
+| **Appearance** | **Theme**, **CSS-Themes**, **Schriftarten & Textgröße**, **Accessibility**, **Textfarben**, **Layout**, **Effects**, **Backgrounds**, **Chat-Schaltflächen & Fenster**. Siehe [Darstellungseinstellungen](../appearance/appearance-settings.md). |
+| **Conversation** | **Conversation-Layout**, **Zeitpläne & Zeitzone** (die Zeitzone, nach der sich die Zeitpläne aller Charaktere richten, sowie **Charakterzeitpläne**), **Conversation-Hintergrund**. Siehe [Zeitpläne](../conversation/schedules.md). |
 | **Roleplay** | **Tracker-Panel**, **Roleplay-Nachrichten**, **Avatars**, **Visual Novel** |
 | **Game** | **Game-Text**, **Game-Grafiken**, **Spielressourcen**. Siehe [Game Assets](../game/game-assets.md). |
-| **Media** | **Generierungsstandards**, **Bildgenerierung**, **Videogenerierung**, **Prompt-Überschreibungen**. Bildgrößen (Leinwände), Stile und Vorlagen für Bild-Prompts findest du unter **Bibliothek → Chat-Setups → Bildeinstellungen**; **Bildgenerierung** zeigt hier die aktuellen Einstellungen an und öffnet sie. Bis du den Agenten Illustrator installierst, bietet dieser Tab nur an, ihn herunterzuladen. Siehe [Stilprofile](../media/style-profiles.md) und [Prompt Overrides](../prompts/prompt-overrides.md). |
-| **Data** | **SillyTavern-Import**, **Backup & Wiederherstellung**, **Chat-Exporte**, **Speicher bereinigen**, **Daten löschen**. Siehe [Marinara sichern und wiederherstellen](../data/backup-and-restore.md) und [Daten löschen oder zurücksetzen](../data/clearing-data.md). |
+| **Media** | **Generierungsstandards**, **Bildgenerierung**, **Videogenerierung**, **Prompt-Überschreibungen**. Bildgrößen (Leinwände), Stile und Vorlagen für Bild-Prompts findest du unter **Bibliothek → Chat-Setups → Bildeinstellungen**; **Bildgenerierung** zeigt hier die aktuellen Einstellungen an und öffnet sie. Bis du den Agenten Illustrator installierst, zeigt dieser Tab nur **Illustrator-Agent herunterladen**: Seine weiteren Abschnitte (Generierungsstandards, Medienwarteschlange, Prompt-Überschreibungen) erscheinen, sobald der Agent installiert ist. Bilder aus einem Chat oder einer Galerie zu erstellen funktioniert auch ohne ihn. Siehe [Stilprofile](../media/style-profiles.md) und [Prompt Overrides](../prompts/prompt-overrides.md). |
+| **Data** | **SillyTavern-Import**, **Backup & Wiederherstellung**, **Kürzlich gelöscht**, **Chat-Exporte**, **Speicher bereinigen**, **Daten löschen**. Siehe [Marinara sichern und wiederherstellen](../data/backup-and-restore.md) und [Daten löschen oder zurücksetzen](../data/clearing-data.md). |
 | **Advanced** | **Updates**, **Server**, **Zeitlimits & Wiederholungen**, **Eigene Anfrageparameter**, **Lorebooks**, **Security**, **Access**, **Multiplayer**, **Troubleshooting**. Siehe [Der Tab Advanced](#the-advanced-tab). |
 
 Personal und External Extensions befinden sich nicht in Settings. Sie haben eine eigene Seite, **Library → Extensions**. Siehe [Personal Extensions](../extending/personal-extensions.md).
@@ -71,8 +71,8 @@ Wenn du **New layout** unter **Settings → Appearance → Theme** abgeschaltet 
 | --- | --- |
 | **Language** | Die Sprache der Oberfläche und dieser Anleitungen. Siehe [Sprache](#language). |
 | **Startseite** | Ein Schalter pro Startseiten-Widget, unter **Eingebaut**, **Agenten** und **Persönlich**. **Widgets** auf der Startseite öffnet diesen Abschnitt. Siehe [Startseiten-Widgets](../home/welcome.md#home-widgets). |
-| **Bestätigungen & Hilfe** | **Vor dem Löschen bestätigen**, **Show the Help button in chats**, **Funktionstipps** (mit **Tipps erneut anzeigen**) und **Einführungen**. |
-| **Extras** | **Achievements**, **Seasonal themes** und **Music Player**. |
+| **Bestätigungen & Hilfe** | **Vor dem Löschen bestätigen**, **Hilfe-Schaltfläche in Chats anzeigen**, **Funktionstipps** (mit **Tipps erneut anzeigen**) und **Einführungen**. |
+| **Extras** | **Achievements**, **Seasonal themes** und **Musikplayer**. |
 | **Professor Mari** | Suche, kurze Antworten, die Größe der Fenster für die Suche und Professor Mari, ihre Berechtigungen und ihr Aussehen. Siehe [Professor Mari](../home/professor-mari.md). |
 | **Benachrichtigungen** | Position von Hinweisen, Benachrichtigungstönen, Browser- und Android-Benachrichtigungen sowie Push über ntfy. Siehe [Benachrichtigungen](#notifications). |
 
@@ -85,18 +85,18 @@ Wenn du **New layout** unter **Settings → Appearance → Theme** abgeschaltet 
 
 Die Oberfläche gibt es auf Arabisch, in vereinfachtem Chinesisch, auf Englisch, Französisch, Deutsch, Hindi, Japanisch, Koreanisch, Polnisch, in brasilianischem Portugiesisch, auf Russisch und Spanisch. Wenn du eine Übersetzung verbessern oder eine Sprache hinzufügen willst, siehe [UI-Lokalisierung](../development/localization.md).
 
-Bei **Dokumentationssprache** ist Englisch fest eingebaut. Wähle eine andere Sprache und klicke auf **Download & Replace** (Herunterladen & Ersetzen). Marinara lädt dieses Sprachpaket einmal herunter und entfernt das vorherige, sodass immer nur eine heruntergeladene Sprache gespeichert ist. Anleitungen, die noch nicht übersetzt sind, öffnen sich auf Englisch mit einem kleinen `EN`-Badge. Die Doku-Suche arbeitet in der aktiven Sprache. Deine Wahl bleibt bei Updates erhalten, und das Paket wird nach einem Update aufgefrischt, wenn sich seine Übersetzungen geändert haben. Fehlen die heruntergeladenen Anleitungen oder sind sie beschädigt, erscheint die Schaltfläche **Fix documentation** (Dokumentation reparieren). Sie lädt das Paket erneut herunter oder setzt die Anleitungen auf Englisch zurück, wenn die Download-Quelle nicht erreichbar ist.
+Bei **Dokumentationssprache** ist Englisch fest eingebaut. Wähle eine andere Sprache und klicke auf **Herunterladen & ersetzen**. Marinara lädt dieses Sprachpaket einmal herunter und entfernt das vorherige, sodass immer nur eine heruntergeladene Sprache gespeichert ist. Anleitungen, die noch nicht übersetzt sind, öffnen sich auf Englisch mit einem kleinen `EN`-Badge. Die Doku-Suche arbeitet in der aktiven Sprache. Deine Wahl bleibt bei Updates erhalten, und das Paket wird nach einem Update aufgefrischt, wenn sich seine Übersetzungen geändert haben. Fehlen die heruntergeladenen Anleitungen oder sind sie beschädigt, erscheint die Schaltfläche **Fix documentation** (Dokumentation reparieren). Sie lädt das Paket erneut herunter oder setzt die Anleitungen auf Englisch zurück, wenn die Download-Quelle nicht erreichbar ist.
 
 ### Bestätigungen, Hilfe und Extras
 
 | Einstellung | Was sie bewirkt |
 | --- | --- |
-| **Confirm before deleting** | Fragt nach, bevor Marinara einen Chat, einen Charakter oder ein anderes Element endgültig löscht. Standard: an. |
-| **Show the Help button in chats** | Zeigt die Schaltfläche **Hilfe** in Conversation-, Roleplay- und Game-Chats. Schalte die Option aus, um die Schaltfläche zu entfernen. Standard: an. |
-| **Walkthroughs** | **Replay the welcome tour**, die Anleitung auf diesem Gerät wiederholen oder **Show chat mode tips again**. Siehe [Das Tutorial für den ersten Start](../home/tutorial.md). |
+| **Vor dem Löschen bestätigen** | Fragt nach, bevor ein Chat, Charakter, eine Persona, ein Lorebook oder Preset nach Kürzlich gelöscht verschoben wird. Standard: aus, weil Rückgängig und Kürzlich gelöscht es zurückholen. Endgültiges Löschen fragt immer nach. |
+| **Hilfe-Schaltfläche in Chats anzeigen** | Zeigt **What's on this screen?** in den Chat-Einstellungen für Conversation-, Roleplay- und Game-Chats (die Schaltfläche **?** im klassischen Layout). Schalte die Option aus, um sie zu entfernen. Standard: an. |
+| **Einführungen** | **Willkommenstour erneut abspielen**, die Anleitung auf diesem Gerät wiederholen oder **Tipps zu Chat-Modi erneut anzeigen**. Siehe [Das Tutorial für den ersten Start](../home/tutorial.md). |
 | **Achievements** | Zählt Errungenschaften, zeigt Hinweise zur Freischaltung und das Achievements-Widget. Siehe [Errungenschaften](../home/achievements.md). Standard: an. |
 | **Seasonal themes** | Marinaras saisonale Erscheinungsbilder schalten sich zur passenden Jahreszeit von selbst ein. Schalte die Option aus, um dein eigenes Aussehen beizubehalten. Standard: an. |
-| **Music Player** | Zeigt den kompakten Music Player. Er braucht den Agenten **Music DJ** unter **Library → Agents** und bleibt ausgegraut, bis du ihn installierst. Siehe [Musik](../media/music.md). Standard: an. |
+| **Musikplayer** | Zeigt den kompakten Music Player. Er braucht den Agenten **Music DJ** unter **Library → Agents** und bleibt ausgegraut, bis du ihn installierst. Siehe [Musik](../media/music.md). Standard: an. |
 
 **Show Android status bar** und **Open Android launcher** befinden sich unter **Settings → Appearance → Layout** und sind nur in der Android-App verfügbar.
 
@@ -154,7 +154,7 @@ Bei fehlgeschlagenem Test erklärt Marinara den Grund. Meist ist **ntfy-Server**
 | **Swipe-Pfeile ab der ersten Antwort anzeigen (Conversation)** / **(Roleplay)** | Bearbeiten & Swipes | Zeigt die Swipe-Pfeile und den Zähler ab der ersten Antwort. Ist die Einstellung aus, erscheinen sie erst nach einer Neugenerierung. |
 | **Vor Neugenerierung auf Touchscreens nachfragen** | Bearbeiten & Swipes | Auf einem Handy oder Tablet fragt die nächste Neugenerierung oder der nächste neue Swipe einmalig „Neue Antwort generieren?“. Mit **Generieren** wird diese Nachfrage wieder ausgeschaltet. |
 
-**Wischgesten auf Touchscreens** findest du unter **Einstellungen → Kürzel → Touch-Gesten**. Siehe [Der Tab „Kürzel“](#the-shortcuts-tab).
+**Wischgesten auf Touchscreens** findest du auf einem Handy unter **Einstellungen → Touch-Gesten** und auf einem Tablet am Ende von **Einstellungen → Allgemein**. Siehe [Der Tab „Kürzel“](#the-shortcuts-tab).
 
 ### Nachrichtenschaltflächen
 
@@ -211,6 +211,8 @@ Diese Schalter findest du unter **Einstellungen → Chatten → Nachrichteninfos
 - **Tastenkürzel** listet alle Tasten auf, auf die Marinara reagiert, gruppiert nach ihrem Einsatzort, mit **Anleitung lesen**. Drück <kbd>?</kbd>, während du nicht tippst, um die Liste zu öffnen.
 - **Touch-Gesten** listet die Wisch- und Ziehgesten auf Handys und Tablets auf und enthält **Wischgesten auf Touchscreens** (standardmäßig an). Halte eine Nachricht gedrückt, um ihre Aktionen zu öffnen.
 
+Auf einem Handy oder Tablet sind beide getrennt: **Touch-Gesten** ist auf einem Handy eine eigene Zeile und steht auf einem Tablet am Ende von **Allgemein**. Die Tasten stehen in einer Zeile oder einem Tab **Tastenkürzel**, die erst erscheinen, wenn eine Tastatur angeschlossen ist.
+
 Siehe [Tastenkürzel und Touch-Gesten](../home/shortcuts-and-gestures.md) und [Touch-Gesten](../chats/messages.md#touch-gestures).
 
 ## Der Tab Advanced
@@ -251,7 +253,7 @@ Eine Einstellung mit dem Hinweis **Nur auf diesem Gerät** neben ihrem Namen wir
 | **Reduzierte Paint-Effekte** | **Einstellungen → Erscheinungsbild → Effekte** |
 | **Roleplay-Avatare** (Avatarstil), **Skalierung der Nachrichten-Avatare** | **Einstellungen → Erscheinungsbild → Avatare** |
 | **Sende auf Enter** | **Einstellungen → Chatten → Nachrichtenbox** |
-| **Wischgesten auf Touchscreens** | **Einstellungen → Kürzel** |
+| **Wischgesten auf Touchscreens** | **Einstellungen → Kürzel** (Handy oder Tablet: **Touch-Gesten**) |
 | **Debug-Modus**, **Reaktionszeiten anzeigen** | **Einstellungen → Erweitert → Fehlerbehebung** |
 
 Auch das Layout deines Geräts bleibt dort: offene Tabs und Tab-Gruppen, die geteilte Ansicht, welche Panels geöffnet sind, Fenstergrößen, ungesendete Entwürfe, der Spielton und dein Suchverlauf. Ein Gerät mit eigenem Aussehen (**Einstellungen → Erscheinungsbild → Theme**) behält dieses Aussehen.

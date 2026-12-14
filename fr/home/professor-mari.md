@@ -7,7 +7,7 @@ Professor Mari est l'assistante intégrée de l'écran d'accueil. Elle explique 
 1. Va sur l'écran d'accueil. Il s'affiche quand aucun chat n'est ouvert.
 2. Clique sur **Ask Professor Mari** (demander à Professor Mari) dans le widget **Professor Mari**, ou clique sur **Professor** en haut de l'accueil.
 
-Elle s'ouvre dans son propre onglet. Tu peux aussi la joindre depuis n'importe quel écran : appuie sur <kbd>Ctrl</kbd>+<kbd>K</kbd>, saisis ta question et choisis **Demander à Professor Mari : "…"** (la ligne reprend ce que tu as saisi), appuie sur <kbd>Ctrl</kbd>+<kbd>J</kbd> (<kbd>⌘</kbd>+<kbd>J</kbd> sur un Mac) pour ouvrir son onglet (sur Windows et Linux, sauf quand tu saisis du texte dans un champ), ou touche le titre dans la barre supérieure sur un téléphone. Son en-tête affiche **Ready to help** quand elle est disponible et **Working on it...** pendant qu'elle travaille.
+Elle s'ouvre dans son propre onglet. Tu peux aussi la joindre depuis n'importe quel écran : appuie sur <kbd>Ctrl</kbd>+<kbd>K</kbd>, saisis ta question et choisis **Demander à Professor Mari : "…"** (la ligne reprend ce que tu as saisi), appuie sur <kbd>Ctrl</kbd>+<kbd>J</kbd> (<kbd>⌘</kbd>+<kbd>J</kbd> sur un Mac) pour ouvrir son onglet (sur Windows et Linux, sauf quand tu saisis du texte dans un champ), ou touche le titre dans la barre supérieure sur un téléphone. Son en-tête affiche **Ready to help** quand elle est disponible et **Working on it...** pendant qu'elle travaille. Sur sa page, ses réponses et la zone où tu écris gardent une largeur de lecture d'environ 800 pixels, centrée, sur tous les écrans.
 
 Écris ton message en langage courant et appuie sur <kbd>Enter</kbd>. <kbd>Shift</kbd>+<kbd>Enter</kbd> ajoute une nouvelle ligne. Si tu désactives **Enter sends to Professor Mari** (Enter envoie à Professor Mari) dans ses réglages, <kbd>Enter</kbd> ajoute une nouvelle ligne et <kbd>Ctrl</kbd>+<kbd>Enter</kbd> ou le bouton Envoyer envoie. L'interrupteur est enregistré par appareil : tu peux donc le désactiver sur ton téléphone et le garder activé sur ton ordinateur. Ton premier message débloque le succès **Hello World**.
 
@@ -42,7 +42,7 @@ Elle lit un élément avant de le modifier, et elle pose des questions quand ta 
 
 ### Commencer par une pastille
 
-Dans un chat Professor Mari vide, des pastilles de démarrage t'aident à commencer : **Create a character**, **Create a lorebook** (créer un lorebook) et **Create a persona** (créer un persona). Clique sur une pastille pour remplir le champ de message, puis retouche le texte avant de l'envoyer. Pendant une tâche guidée, les pastilles changent pour coller à l'étape suivante. Les pastilles ne s'affichent que dans les chats Professor Mari.
+Dans un chat Professor Mari vide, des pastilles de démarrage t'aident à commencer : **Créer un personnage**, **Créer un lorebook**, **Créer un persona**, **Que peux-tu faire ?** et **Surprends-moi**. Clique sur une pastille pour remplir le champ de message, puis retouche le texte avant de l'envoyer. Pendant une tâche guidée, les pastilles changent pour coller à l'étape suivante. Les pastilles ne s'affichent que dans les chats Professor Mari.
 
 Quand ta demande laisse de vrais choix ouverts, elle peut poser ses questions sur une carte de questions sous sa réponse : jusqu'à quatre questions, une à la fois, avec des options et sa recommandation signalée. Choisis une option ou écris la tienne, puis clique sur **Submit**. Tes réponses partent comme ton message suivant. Tu peux aussi ignorer la carte et écrire un message à la place. Rien de ce qu'elle a proposé en même temps que la question ne s'exécute avant que tu aies répondu.
 
@@ -71,7 +71,7 @@ Sur téléphone, touche une connexion pour l'utiliser, ou touche la flèche au b
 
 Quand elle modifie quelque chose, elle l'enregistre aussitôt et affiche un encart de modification sous sa réponse. L'encart liste chaque champ modifié. Une modification de texte montre les anciens et les nouveaux mots. **Show all** (tout afficher) montre tous les champs, et **Technical details** (détails techniques) affiche la commande brute.
 
-L'encart propose une seule action : **Undo**. Elle remet en place la version enregistrée précédente. Tant que sa copie d'annulation est conservée, toute modification peut être annulée, quel que soit le mode de permissions. Le mode de permissions décide seulement si elle demande d'abord.
+L'encart propose une seule action : **Undo**. Elle remet en place la version enregistrée précédente. Tant que sa copie d'annulation est conservée, toute modification peut être annulée, quel que soit le mode de permissions. Le mode de permissions décide seulement si elle demande d'abord. Il apparaît sur le bouton sous sa zone de message, intitulé **Modifications : …** (par exemple **Modifications : Toujours demander d'abord**) ; clique dessus pour choisir un autre mode pour ce chat.
 
 - **Not saved** suivi d'une raison signifie que la modification a échoué. **Try again** lui renvoie la demande.
 - La date limite d'annulation, **Undo until**, ne s'affiche que pendant les dernières 24 heures. Une copie d'annulation dure jusqu'à 14 jours, et seules les 50 plus récentes sont conservées. Passé ce délai, l'encart indique **Undo closed** et la modification reste en place.

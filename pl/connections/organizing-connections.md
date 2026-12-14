@@ -85,7 +85,7 @@ Każda odpowiedź losuje wtedy model z twojej puli Shuffle.
 
 Każdy model w puli ma taką samą szansę, dopóki nie nadasz modelom wag. Użyj wag, gdy jeden model ma pisać większość odpowiedzi, a pozostałe mają je urozmaicać.
 
-1. Otwórz **Ustawienia → Zaawansowane → Funkcje** i włącz **Shuffle z wagami**.
+1. Otwórz **Ustawienia → Zaawansowane → Limity czasu i ponawianie** i włącz **Shuffle z wagami**. Możesz też wyszukać `weighted` w ustawieniach.
 2. W czacie otwórz **Model dla tego czatu** i wybierz **Shuffle**.
 3. Wpisz wagę w polu obok każdego modelu w puli, a potem naciśnij <kbd>Enter</kbd> albo kliknij poza polem.
 

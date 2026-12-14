@@ -16,7 +16,7 @@ Antes de empezar: lee [Agentes: ayudantes de IA para tus chats](agents-overview.
 8. Escribe sus instrucciones en **Prompt Template** (Plantilla de prompt).
 9. Haz clic en **Save** (Guardar) en la parte superior del editor, o pulsa <kbd>Ctrl</kbd>+<kbd>S</kbd>.
 
-El agente aparece ahora en **Your agents** (Tus agentes) en la página **Agents**. Para usarlo, abre un chat, ve a **Ajustes del chat**, activa **Activar agentes** y añade el agente desde **Custom Agents**.
+El agente aparece ahora en **Your agents** (Tus agentes) en la página **Agents**. Para usarlo, abre un chat, ve a **Ajustes del chat**, activa **Activar agentes** y añade el agente desde **Agentes personalizados**.
 
 ## Pipeline Phase
 
@@ -97,7 +97,7 @@ Un agente con la habilidad **Image generation** recibe dos controles adicionales
 
 De forma predeterminada, un agente se ejecuta con su cadencia normal (la frecuencia con la que se ejecuta). Las **Activation Keywords** (Palabras clave de activación) omiten el agente a menos que la escena sea relevante, lo que ahorra tokens (fragmentos de texto).
 
-1. En **Activation Keywords**, escribe una palabra clave o frase por línea, como `tavern` o `secret door`.
+1. En **Palabras clave de activación**, escribe palabras clave o frases separadas por comas, como `tavern, secret door`. También funciona una por línea.
 2. Establece **Scan Depth** en el número de mensajes recientes que se buscan. El valor predeterminado es 5 y el máximo es 200.
 
 Entonces el agente solo se ejecuta cuando una palabra clave aparece en esos mensajes. Deja el cuadro vacío para desactivar el filtro. La cadencia y cualquier pregunta de activación siguen aplicándose.
@@ -151,7 +151,7 @@ Este agente reescribe cada respuesta en inglés británico.
    ```
 
 5. Haz clic en **Save**.
-6. Abre un chat de Roleplay, activa **Activar agentes** en **Ajustes del chat** y añade el agente desde **Custom Agents**.
+6. Abre un chat de Roleplay, activa **Activar agentes** en **Ajustes del chat** y añade el agente desde **Agentes personalizados**.
 
 Después de cada respuesta, el agente devuelve JSON como este:
 
@@ -163,7 +163,7 @@ Marinara sustituye la respuesta por `editedText`. Las notas de `changes` aparece
 
 ## Importar y exportar agentes
 
-Para exportar un agente, haz clic en **Export agent** (Exportar agente, el icono de subir) en la barra superior del editor, o elige **Export** (Exportar) en su menú **⋯** en **Your agents** dentro de **Library → Agents**. El archivo contiene el prompt y los ajustes del agente, nunca definiciones de herramientas personalizadas. Para exportar varios a la vez, haz clic en **Select** (Seleccionar), el icono de verificación junto al título **Agents**, elige agentes en **Your agents** y haz clic en **Export** en la barra de la parte inferior. El mismo menú **⋯** también tiene **Duplicate** (Duplicar) y **Delete** (Eliminar).
+Para exportar un agente, elige **Exportar** en el menú **⋯** de la parte superior de su editor, o elige **Exportar** en su menú **⋯** en **Your agents** dentro de **Library → Agents**. El archivo contiene el prompt y los ajustes del agente, nunca definiciones de herramientas personalizadas. Para exportar varios a la vez, haz clic en **Select** (Seleccionar), el icono de verificación junto al título **Agents**, elige agentes en **Your agents** y haz clic en **Export** en la barra de la parte inferior. El mismo menú **⋯** también tiene **Duplicate** (Duplicar) y **Delete** (Eliminar).
 
 Las importaciones externas están bloqueadas de forma predeterminada.
 

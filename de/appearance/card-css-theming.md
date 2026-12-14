@@ -209,7 +209,7 @@ Die Popout-Karte ist das Scope-Element. Sprich sie mit `[data-card-css].mari-abo
 | `[data-card-css] .mari-about-me-avatar` | Der Wrapper des vergrößerten Avatars. Für den Kreis nimm `... > div`. |
 | `[data-card-css] .mari-about-me-status` | Der Punkt für den Anwesenheitsstatus (nur Charaktere). |
 | `[data-card-css] .mari-about-me-name` | Die Überschrift mit dem angezeigten Namen. |
-| `[data-card-css] .mari-about-me-handle` | Die zweite Zeile mit @Name, die erscheint, wenn ein Convo-Anzeigename abweicht. |
+| `[data-card-css] .mari-about-me-handle` | Die zweite Zeile mit @Name, die erscheint, wenn ein Conversation-Anzeigename abweicht. |
 | `[data-card-css] .mari-about-me-presence` | Die Zeile mit Status oder Aktivität (nur Charaktere). |
 | `[data-card-css] .mari-about-me-box` | Der Container-Kasten von About Me. |
 | `[data-card-css] .mari-about-me-label` | Die Beschriftung „ABOUT ME“. |

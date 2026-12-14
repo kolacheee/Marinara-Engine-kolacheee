@@ -3,25 +3,40 @@
 Manche Serververhaltensweisen sind optional. Jeder Schalter ist anfangs aus, außer **Gelöschte Chat-Nachrichten wiederherstellen**. Diese Option ist an, damit du eine gelöschte Nachricht mit **Rückgängig** zurückholen kannst. Du findest sie an verschiedenen Stellen in **Einstellungen**:
 
 - **Stabile Lorebook-Auswahl**, **Lorebook-Aktivierungsstatistik** und **Vektoren für neue Lorebooks einschalten**: **Einstellungen → Erweitert → Lorebooks**.
-- **Retry failed provider calls** (fehlgeschlagene Anbieteraufrufe wiederholen): **Einstellungen → Erweitert → Zeitlimits & Wiederholungen**.
-- **Recover deleted chat messages** (gelöschte Chat-Nachrichten wiederherstellen): **Einstellungen → Daten → Backup & Wiederherstellung**.
+- **Fehlgeschlagene Anbieteraufrufe wiederholen** und **Gewichtetes Shuffle**: **Einstellungen → Erweitert → Zeitlimits & Wiederholungen**.
+- **Recover deleted chat messages** (gelöschte Chat-Nachrichten wiederherstellen): **Einstellungen → Daten → Kürzlich gelöscht**.
 
-Im klassischen Layout suchst du in Settings nach dem Namen des Schalters.
+Oder such in den Einstellungen nach dem Namen des Schalters: Jeder Schalter hat einen eigenen Treffer.
 
 Änderungen gelten sofort. Weder Serverneustart noch Neuladen der Seite ist nötig.
 
 ## Überblick
 
-| Schalter | Einstellungsschlüssel | Standard | Umgebungsvariable |
-| --- | --- | --- | --- |
-| **Stable lorebook picks** | `stableLorebookGroupPicks` | Aus | `LOREBOOK_STABLE_GROUP_WINNERS` |
-| **Retry failed provider calls** | `providerRetry` | Aus | `PROVIDER_RETRY_TRANSIENT_ERRORS` |
-| **Lorebook activation stats** | `usageAndActivationStats` | Aus | keine |
-| **Gelöschte Chat-Nachrichten wiederherstellen** | `messageTrash` | An | keine |
-| **Vektoren für neue Lorebooks einschalten** | `newLorebookVectors` | Aus | `LOREBOOK_NEW_BOOK_VECTORS` |
-| **Gewichtetes Shuffle** | `weightedShuffle` | Aus | keine |
+Hier findest du die vollständige Liste der Schalter. Andere Anleitungen verlinken hierher.
 
-Die Einstellungssuche nach dem Namen eines Schalters führt zu ihm.
+| Schalter | Standard | Wo in den Einstellungen | Umgebungsvariable | Neustart nötig |
+| --- | --- | --- | --- | --- |
+| **Stabile Lorebook-Auswahl** | Aus | **Einstellungen → Erweitert → Lorebooks** | `LOREBOOK_STABLE_GROUP_WINNERS` | Nein |
+| **Fehlgeschlagene Anbieteraufrufe wiederholen** | Aus | **Einstellungen → Erweitert → Zeitlimits & Wiederholungen** | `PROVIDER_RETRY_TRANSIENT_ERRORS` | Nein |
+| **Lorebook-Aktivierungsstatistik** | Aus | **Einstellungen → Erweitert → Lorebooks** | keine | Nein |
+| **Gelöschte Chat-Nachrichten wiederherstellen** | An | **Einstellungen → Daten → Kürzlich gelöscht** | keine | Nein |
+| **Vektoren für neue Lorebooks einschalten** | Aus | **Einstellungen → Erweitert → Lorebooks** | `LOREBOOK_NEW_BOOK_VECTORS` | Nein |
+| **Gewichtetes Shuffle** | Aus | **Einstellungen → Erweitert → Zeitlimits & Wiederholungen** | keine | Nein |
+
+„Neustart nötig“ gilt für den Schalter und seine Variable: Eine Änderung in den Einstellungen gilt sofort, eine Änderung der Variable in `.env`, sobald Marinara die Datei liest (siehe [Neustart oder Hot Reload](../CONFIGURATION.md#restart-or-hot-reload)). Die Einstellungsschlüssel stehen unter [Schalter](#switches).
+
+## Server-Schalter in .env
+
+Das sind keine Funktionsschalter, aber sie schalten Code von anderen oder eine Serverfunktion frei. Deshalb wird oft zusammen mit den Funktionsschaltern nach ihnen gefragt. Alle sind standardmäßig aus und werden nur in `.env` gesetzt.
+
+| Variable | Was sie freischaltet | Neustart nötig |
+| --- | --- | --- |
+| `CUSTOM_TOOL_SCRIPT_ENABLED` | Den Typ **Skript** im Editor für eigene Tools. Siehe [Eigene Tools](../extending/custom-tools.md#script). | Nein |
+| `ENABLE_EXTERNAL_EXTENSIONS` | Den Schalter **Import von Erweiterungen Dritter erlauben** unter **Einstellungen → Erweitert → Sicherheit**. Siehe [Personal Extensions](../extending/personal-extensions.md#allow-third-party-imports). | Nein |
+| `ENABLE_CUSTOM_AGENT_REPOS` | GitHub-Agenten-Repositories unter **Bibliothek → Agenten → Eigene Quellen**, wenn **Import eigener Agenten erlauben** eingeschaltet ist. | Nein |
+| `MULTIPLAYER_ENABLED` | Räume im Mehrspielermodus. Siehe [Optionaler Mehrspielermodus](../CONFIGURATION.md#optional-multiplayer). | Ja |
+
+„Nein“ bedeutet, dass Marinara die Änderung in `.env` selbst übernimmt. Lade danach die Seite neu, damit die App sie erkennt. Ist die Überwachung von `.env` ausgeschaltet (`MARINARA_ENV_WATCH=0`), starte stattdessen neu.
 
 ## Speicherort der Einstellungen
 
@@ -86,7 +101,7 @@ Aus: Jedes Modell im Pool hat wie bisher dieselbe Chance. Gespeicherte Gewichtun
 ## Vorrang
 
 1. **Umgebungsvariable.** Ist sie gesetzt, überschreibt sie den gespeicherten Schalter sowohl beim Ein- als auch beim Ausschalten. Settings zeigt den Schalter mit dem Variablennamen gesperrt. Ein leerer Wert gilt als nicht gesetzt.
-2. **Gespeicherter Schalter.** Der Wert unter Settings > Advanced > Lorebooks.
+2. **Gespeicherter Schalter.** Der in den Einstellungen gespeicherte Wert an der Stelle, die in der Tabelle unter [Übersicht](#overview) steht.
 3. **Standard.** Aus, außer **Gelöschte Chat-Nachrichten wiederherstellen** – diese Option ist an.
 
 | Variable | Steuert | Werte |

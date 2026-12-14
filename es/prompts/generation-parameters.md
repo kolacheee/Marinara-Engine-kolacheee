@@ -7,7 +7,7 @@ Los parámetros de generación son los ajustes que controlan cómo escribe el mo
 | Qué | Dónde |
 | --- | --- |
 | Valores iniciales de un preset | **Presets**, abre un preset, pestaña **Parameters** (Parámetros) |
-| Valores guardados en un modelo | **Biblioteca → Conexiones**, abre el modelo, sección **Parámetros de chat predeterminados**, y activa **Use custom defaults for this model** (Usar valores predeterminados personalizados para este modelo) |
+| Valores guardados en un modelo | **Biblioteca → Conexiones**, abre el modelo, **Parámetros de chat predeterminados** en **Parámetros**, y activa **Use custom defaults for this model** (Usar valores predeterminados personalizados para este modelo) |
 | Sustituciones para un chat | **Ajustes del chat**, sección **Parámetros avanzados** |
 
 Los presets no fijan límites de tokens de contexto ni de salida. Configura la ventana de contexto en **Connections**, y los límites de salida en **Connections** o en **Parámetros avanzados**. Los archivos de preset antiguos siguen cargándose, pero se ignoran sus límites de tokens guardados. El **Marinara's Universal Preset** integrado no aporta ningún parámetro de generación.
@@ -16,7 +16,7 @@ Para sustituir los parámetros de un chat:
 
 1. Abre el chat.
 2. Abre **Ajustes del chat**.
-3. Busca **Parámetros avanzados** y haz clic para desplegarlo.
+3. Busca **Parámetros avanzados** y haz clic para desplegarlo. En un teléfono o una tableta, toca **Todos los ajustes** y luego **Parámetros avanzados**, que se abre como página propia.
 4. Busca el parámetro, por ejemplo **Temperature**, y escribe un valor nuevo.
 5. Revisa el pequeño interruptor junto a su nombre. Si está desactivado, actívalo. Un parámetro con el interruptor desactivado no se envía, así que tu cambio no hace nada (consulta [El interruptor de envío](#the-send-switch)).
 
@@ -102,7 +102,7 @@ Un valor sigue mostrándose en la casilla cuando su interruptor de envío está 
 
 **Assistant Reasoning Prefill** (Prellenado del razonamiento del asistente) es un texto oculto opcional que se agrega al comienzo del razonamiento de la IA, antes de la respuesta visible. Úsalo solo con modelos que admitan un prefill de razonamiento independiente, como Kimi K3. Se puede usar junto con **Assistant Prefill**.
 
-**Thinking Tags** (Etiquetas de pensamiento) le dicen a Marinara cómo marca un modelo su razonamiento oculto en el texto plano, para que pueda ocultar ese razonamiento tras **View model thoughts** (Ver los pensamientos del modelo). Escribe una envoltura por línea, con un hueco en el medio para el texto oculto. Las envolturas comunes como think, thinking, thought, pipe, channel y los pares de corchetes ya se reconocen. Solo necesitas esto para una envoltura poco habitual.
+**Etiquetas de pensamiento** le dicen a Marinara cómo marca un modelo su razonamiento oculto en el texto plano, para que pueda ocultar ese razonamiento tras **View model thoughts** (Ver los pensamientos del modelo). Escribe una envoltura por línea, con un hueco en el medio para el texto oculto. Las envolturas comunes como think, thinking, thought, pipe, channel y los pares de corchetes ya se reconocen. Solo necesitas esto para una envoltura poco habitual.
 
 ## Custom Parameters
 
@@ -124,7 +124,7 @@ Un endpoint personalizado y un servidor en tu computadora o red también muestra
 
 ## Service Tier
 
-**Service Tier** (Nivel de servicio) solo aparece cuando la conexión del chat usa OpenRouter o NanoGPT. Elige cómo enruta el proveedor tu solicitud. **Default** no envía ningún nivel. **Flex** puede ser más barato y más lento. **Priority** puede ser más rápido y costar más.
+**Nivel de servicio** solo aparece cuando la conexión del chat usa OpenRouter o NanoGPT. Elige cómo enruta el proveedor tu solicitud. **Default** no envía ningún nivel. **Flex** puede ser más barato y más lento. **Priority** puede ser más rápido y costar más.
 
 ## Límite de mensajes de contexto
 
@@ -180,7 +180,7 @@ Si no funcionó: cuando la descripción falla, porque la conexión que genera la
 
 ## Guardar como predeterminado de la conexión
 
-En la parte inferior de **Parámetros avanzados**, **Guardar como predeterminado de la conexión** escribe tus valores actuales en la conexión. Los chats nuevos que usan esa conexión parten entonces de ellos. Solo aparece para una conexión normal y guardada. Está oculto para el grupo aleatorio y para el modelo integrado.
+En la parte inferior de **Parámetros avanzados**, **Guardar como predeterminado de la conexión** escribe tus valores actuales en la conexión. Los chats nuevos que usan esa conexión parten entonces de ellos. Solo aparece cuando el chat tiene su propio modelo en una conexión normal y guardada. Está oculto cuando el chat usa **Igual que el principal** (establece el valor predeterminado en el modelo principal en **Conexiones**), para el grupo aleatorio y para el modelo integrado.
 
 **Restablecer valores predeterminados** borra todos los cambios por chat y devuelve el chat a sus ajustes heredados. Los interruptores de envío heredados siguen la conexión seleccionada. Un interruptor de envío que cambiaste tú sigue siendo una sustitución del chat hasta que lo restablezcas.
 
@@ -194,7 +194,7 @@ Marinara resuelve cada parámetro recorriendo esta lista. Los elementos posterio
 4. Reglas del modo. Un chat de escena activo fija la salida en 8192, el razonamiento en **Maximum** y la verbosidad en **High**. Game usa los parámetros guardados de la conexión y del chat sin forzar el muestreo, el razonamiento ni un tamaño mínimo de salida.
 5. Límites de salida. Game aplica el límite de salida conocido del modelo, y el **Máximo de tokens de salida (límite)** de la conexión limita las solicitudes en todos los modos. El contexto disponible puede reducir aún más el presupuesto.
 
-La línea **En uso** junto a un parámetro muestra el valor que gana y de qué capa viene, por ejemplo **En uso: 16384 · este chat**, o **En uso: 4096 · límite de tokens de salida** cuando se aplica un límite del modelo. Un interruptor de envío desactivado muestra **not sent**. Los proveedores todavía pueden exigir parámetros o ajustar valores no compatibles. Custom Parameters y el ajuste al contexto pueden cambiar la solicitud final. Restablecer los parámetros del chat solo quita la sustitución de este chat (elemento 3). El valor viene entonces de los **Parámetros de chat predeterminados** del modelo, si están configurados, o si no, del preset. Las reglas del modo y los límites de salida (elementos 4 y 5) se siguen aplicando después.
+La línea **En uso** junto a un parámetro muestra el valor que gana y de qué capa viene, por ejemplo **En uso: 16384 · este chat**, o **En uso: 4096 · límite de tokens de salida** cuando se aplica un límite del modelo. Un interruptor de envío desactivado muestra **not sent**. Cuando la conexión fija un máximo de tokens de salida inferior al del campo, la línea muestra **Limitado por la conexión (400)**, con el valor de la conexión. Top K, Min P y las dos penalizaciones en 0 se omiten de la solicitud, así que su línea muestra **Enviado: desactivado (0)**. Los proveedores todavía pueden exigir parámetros o ajustar valores no compatibles. Custom Parameters y el ajuste al contexto pueden cambiar la solicitud final. Restablecer los parámetros del chat solo quita la sustitución de este chat (elemento 3). El valor viene entonces de los **Parámetros de chat predeterminados** del modelo, si están configurados, o si no, del preset. Las reglas del modo y los límites de salida (elementos 4 y 5) se siguen aplicando después.
 
 ## Parámetros para agentes
 

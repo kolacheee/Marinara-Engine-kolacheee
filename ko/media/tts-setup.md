@@ -7,7 +7,7 @@
 1. **Library → Connections**(라이브러리 → 연결)를 열고 **New connection**(새 연결)을 클릭하세요.
 2. **Voice**(음성) 탭을 클릭하고 서비스를 고른 다음 **API key**(API 키)에 키를 붙여넣으세요. **Connect**(연결)를 클릭하세요.
 3. **Found in … — use it for:** 아래에서 **Voice**에 체크한 다음 **Done**(완료)을 클릭하세요. Voice 모델을 고르는 것이 켜기 스위치입니다.
-4. **Main model**(메인 모델) 아래에서 **Jobs ›**(작업 ›)를 클릭하고 **Voice**를 클릭한 다음, 창 맨 아래의 **Voice settings**를 클릭하고 **Preview**(미리 듣기)를 클릭해 예시 음성을 들어 보세요. 채팅에서는 메시지 아래의 **Speak**(말하기)를 클릭하세요.
+4. **Main model**(메인 모델) 아래에서 **Jobs ›**(작업 ›)를 클릭하세요. **Voice** 행 끝의 슬라이더 아이콘을 클릭해 **Voice settings**를 연 다음 **Preview**(미리 듣기)를 클릭해 예시 음성을 들어 보세요. 채팅에서는 메시지 아래의 **Speak**(말하기)를 클릭하세요. 휴대폰이나 태블릿에서는 메시지를 길게 누른 다음 **Speak**를 탭하세요.
 
 ## 음성 합성 켜기
 
@@ -17,6 +17,8 @@
 2. 연결에 있는 음성 모델이나 **Local PocketTTS** 같은 이 기기의 음성 엔진을 고르세요. **Voice** 작업에 선택한 항목이 표시됩니다.
 3. 아직 음성 연결이 없다면 창 아래의 **New connection**(새 연결)을 클릭하거나 Connections 페이지의 **New connection**을 클릭하고 **Voice** 탭을 여세요.
 4. 음성 합성을 끄려면 **Voice**를 다시 클릭하고 **Turn voice off**를 고르세요. 꺼져 있는 동안에는 아무것도 소리 내어 읽지 않습니다.
+
+**Voice settings**를 열려면 **Jobs** 페이지에서 **Voice** 행 끝의 슬라이더 아이콘을 클릭하세요. **Local PocketTTS**처럼 이 기기에서 실행되는 음성 엔진은 **Library → Connections**를 열고 **On this device** 아래에서 해당 엔진을 클릭한 다음 **Open its settings**를 클릭해도 됩니다.
 
 음성 서비스는 오디오를 만드는 서비스입니다. Marinara는 다음을 지원합니다.
 
@@ -34,7 +36,7 @@ Marinara는 음성 서비스마다 키, 주소, 모델, 목소리, 파라미터�
 **Audio**(오디오) 연결을 이미 추가했다면([지원하는 AI 제공자](../connections/providers-reference.md#audio) 참고) 그 정보를 다시 입력할 필요가 없습니다. 그 연결의 음성 모델이 **Voice** 선택 창에 표시됩니다.
 
 1. **Jobs** 페이지에서 **Voice**를 클릭하고 모델을 고르세요.
-2. 창 맨 아래의 **Voice settings**를 클릭하세요. 목소리와 나머지 설정을 고르세요.
+2. **Voice** 행 끝의 슬라이더 아이콘을 클릭해 **Voice settings**를 여세요. 목소리와 나머지 설정을 고르세요.
 
 그러면 Marinara는 그 연결의 주소, 키, 모델, **Request timeout (seconds)**(요청 제한 시간, 초)를 사용하므로 음성 설정에서는 이 입력란들이 숨겨집니다. 키는 연결 안에 머물며, 음성 설정으로 복사되거나 브라우저로 보내지지 않습니다. 새 키처럼 연결에서 바꾼 내용은 바로 반영됩니다.
 
@@ -67,7 +69,7 @@ PocketTTS는 Marinara에 내장되어 있지 않습니다. [공식 PocketTTS 서
 
 Kokoro나 AllTalk처럼 OpenAI 음성 형식을 받는 서버를 직접 운영한다면 **Own speech server**(자체 음성 서버)를 쓰세요. Marinara가 서버를 설치하거나 시작하지는 않습니다.
 
-1. 상단 바에서 **Connections**(연결)를 클릭한 다음 **Add**(추가)를 클릭하세요.
+1. **Library → Connections**를 열고 **New connection**을 클릭하세요.
 2. 유형 칩에서 **Voice**를 클릭한 다음 **Own speech server**를 클릭하세요. **Self-hosted**(자체 호스팅) 태그가 붙어 있습니다.
 3. **Server address**(서버 주소)에 주소를 입력하세요. `http://localhost:8880/v1` 같은 서버의 `/v1` 주소나 `/audio/speech`로 끝나는 전체 음성 URL을 쓸 수 있습니다.
 4. 서버에 키가 필요하면 **API key (optional)**(API 키, 선택 사항)에 붙여넣으세요. **Connect**를 클릭하세요.
@@ -79,7 +81,7 @@ Kokoro나 AllTalk처럼 OpenAI 음성 형식을 받는 서버를 직접 운영�
 
 ### 요청 타임아웃
 
-Marinara는 대사 한 줄마다 최대 60초를 기다립니다. 내 컴퓨터, 특히 노트북에서 돌아가는 음성 서버는 긴 대사에 시간이 더 필요할 수 있습니다. **Voice settings**의 **More**(더 보기) 아래에서 **Request timeout (seconds)**(요청 제한 시간(초))를 늘리세요(**Jobs** 페이지에서 **Voice**를 연 다음 **Voice settings**를 여세요). 범위는 10초에서 3,600초입니다.
+Marinara는 대사 한 줄마다 최대 60초를 기다립니다. 내 컴퓨터, 특히 노트북에서 돌아가는 음성 서버는 긴 대사에 시간이 더 필요할 수 있습니다. **Voice settings**의 **More**(더 보기) 아래에서 **Request timeout (seconds)**(요청 제한 시간(초))를 늘리세요(**Jobs** 페이지에서 **Voice** 행 끝의 슬라이더 아이콘을 클릭하세요). 범위는 10초에서 3,600초입니다.
 
 Audio 연결에는 모델의 **Edit model**(모델 편집) 창과 **Voice settings**의 **Default voice**(기본 음성) 아래에 자체 **Request timeout (seconds)**가 있습니다. **Voice** 작업에 고른 연결을 포함해, Audio 연결을 통해 말하는 채팅은 그 한도를 사용합니다. **Voice settings**의 한도는 **Preview**를 포함해 해당 설정으로 만드는 음성에 적용됩니다. 대사 한 줄이 너무 오래 걸리면 오류 메시지에 Marinara가 몇 초를 기다렸는지와 어떤 설정을 늘려야 하는지가 나옵니다.
 
@@ -179,7 +181,7 @@ Auto-play나 **Speak**가 Roleplay 답변을 읽을 때 **Sound Cues**(사운드
 
 ## 메시지 하나 읽기
 
-**Voice** 작업에 모델을 지정하면 각 캐릭터 메시지와 서술 메시지 아래 도구 모음에 **Speak** 버튼(마이크 아이콘)이 나타납니다.
+**Voice** 작업에 모델을 지정하면 각 캐릭터 메시지와 서술 메시지 아래 도구 모음에 **Speak** 버튼(스피커 아이콘)이 나타납니다. 휴대폰이나 태블릿에서는 메시지를 길게 누른 다음 열린 동작 목록에서 **Speak**를 탭하세요.
 
 - **Speak**를 클릭하면 메시지를 읽습니다. 음성을 받아 오는 동안 버튼이 로딩 상태로 표시됩니다.
 - **Roleplay speaker extractor**가 켜져 있으면 Roleplay 답변의 **Speak**는 Auto-play가 이미 확인한 경우를 제외하고 먼저 추출기에 각 줄의 화자를 묻습니다. 요청이 하나 더 발생하며, 기다리는 동안 로딩 상태가 표시됩니다.

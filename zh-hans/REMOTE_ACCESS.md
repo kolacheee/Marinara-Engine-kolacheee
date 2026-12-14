@@ -1,12 +1,24 @@
 # 远程访问：登录与 IP 允许列表
 
-本指南介绍怎样从另一台设备访问 Marinara Engine，比如手机、笔记本电脑或者 Docker 容器。主要办法是登录。此外还会讲到 IP 允许列表、登录代理、HTTPS、管理员密钥 以及“保存被拦截”的 CSRF 提示。这里几乎所有设置都写在服务器的 `.env` 文件里，不在应用界面中。
+本指南介绍怎样从另一台设备访问 Marinara Engine，比如手机、笔记本电脑或者 Docker 容器。要在家里 Wi-Fi 下用手机打开它，只需下面五步。后面的内容介绍主要方案——登录，以及 IP 允许列表、HTTPS 和管理员密钥。反向代理、登录代理和“保存被拦截”的 CSRF 提示在文末的[参考](#reference)中。
 
 先明确几个贯穿全文的说法：
 
 - `.env` 文件：Marinara Engine 文件夹里的一个纯文本设置文件，和 `package.json` 放在一起。
 - 环回（Loopback）：真正运行服务器的那台机器，地址是 `127.0.0.1` 或 `localhost`。
 - 远程访问：在运行服务器的那台机器以外的任何设备上打开 Marinara。
+
+## 在手机上打开 Marinara（同一 Wi-Fi）
+
+最常见的情况是：Marinara 运行在家里的电脑上，你想在连着同一 Wi-Fi 的手机或平板上使用它。
+
+1. 在电脑上用启动脚本启动 Marinara：`start.bat`、`start.sh`、`start-termux.sh` 或 Windows 安装程序。这些启动方式允许其他设备连接。如果改用 `pnpm start`，先在 `.env` 文件中加上 `HOST=0.0.0.0`。Docker 或 Podman 用户先按[从另一台设备打开 Marinara](installation/containers.md#open-marinara-from-another-device)操作。
+2. 设置登录。在电脑上打开 `http://localhost:7860`，进入 **Settings → Advanced → Access**(设置 → 高级 → 访问)，在 **Remote login**(远程登录) 下设置用户名和密码。（也可以在手机上打开 Marinara：拦截页面可以接受服务器日志里的一次性设置码。）
+3. 找到电脑的局域网 IP 地址。Windows 上运行 `ipconfig`，查看 **IPv4 Address**(IPv4 地址)。macOS 或 Linux 上运行 `hostname -I`。地址形如 `192.168.1.50`。
+4. 手机连接同一 Wi-Fi 后，在浏览器里打开 `http://192.168.1.50:7860`。换成你自己的地址；改过 `PORT` 的话，端口也换成你的。
+5. 用用户名和密码登录。浏览器会保持登录。
+
+不在家，或连着其他网络？使用 Tailscale，见[用 Tailscale 从任何地方连接](REMOTE_ACCESS.md#connect-from-anywhere-with-tailscale)。iPhone 用户见 [iOS 和 iPadOS](installation/ios-pwa.md)。页面无法载入时，见[故障排查](TROUBLESHOOTING.md)。
 
 <a id="connect-from-anywhere-with-tailscale"></a>
 
@@ -142,9 +154,10 @@ IP_ALLOWLIST=192.168.1.0/24,203.0.113.42
 IP 允许列表的行为如下：
 
 - 不在列表里的地址一律以 **403 Forbidden** 拒绝。受信任的 Tailscale 和 Docker 对端以及 `TRUSTED_AUTH_PROXY` 仍然放行，和环回地址一样。
+- 列表中的设备只有通过 IP 地址、`localhost`、这台电脑自己的名称（如 `mypc` 或 `mypc.local`），或 `TRUSTED_HOSTS` 中的名称打开 Marinara 时，才会跳过密码。网络上的任何设备都能响应其他 `.local`、`.home.arpa` 和单段名称，因此使用这些名称时需要登录。Docker 容器的名称不是电脑的名称，所以要把使用的局域网名称加进 `TRUSTED_HOSTS`。
 - 环回地址始终放行，所以不会因为配错而把自己关在本机之外。同一台机器上的反向代理或隧道转发过来的访客不算环回，所以会被允许列表拦下。在代理后面请使用 Basic Auth。
 - 在 Docker Desktop、OrbStack 和 rootless Docker 上，每台设备都从同一个网关地址访问容器，允许列表无法区分它们。这种情况下请使用 Basic Auth。
-- 直连的 Tailscale 流量也会跳过这个列表，除非把它的放行开关关掉。Docker 网桥/网关流量只有在没有设置登录、允许列表或有效的 `TRUSTED_AUTH_PROXY` 时才会跳过（见 [Tailscale 与 Docker 放行](#tailscale-and-docker-bypass)）。
+- 直连的 Tailscale 流量也会跳过这个列表。Docker 网桥/网关流量只有在没有设置登录、允许列表或有效的 `TRUSTED_AUTH_PROXY` 时才会跳过（见 [Tailscale 与 Docker 放行](#tailscale-and-docker-bypass)）。
 - 无效条目会被忽略并记进日志，不会让服务器崩溃。
 - 就算开着 Basic Auth，允许列表一样严格：列表内的地址跳过密码提示，其余地址依旧以 **403 Forbidden** 拦下，连登录框都不会出现。
 
@@ -155,92 +168,6 @@ IP 允许列表的行为如下：
 ```env
 IP_ALLOWLIST_ENABLED=false
 ```
-
-## 私有网络放行（参考）
-
-有几个开关可以为可信的私有网络解除封锁。它们适用于特殊场景。登录是更好的选择。这些开关及其风险见[访问控制](CONFIGURATION.md#access-control)。
-
-<a id="tailscale-and-docker-bypass"></a>
-
-## Tailscale 与 Docker 放行
-
-默认情况下，Marinara 信任直连这台电脑的 Tailscale 网络的设备。它也信任 Docker 容器自己的主机。登录、IP 允许列表或 `TRUSTED_AUTH_PROXY` 会让自动的 Docker 信任失效，这样每台设备都需要自己的登录或在允许列表里的位置。想了解改变这一点的开关，见[访问控制](CONFIGURATION.md#access-control)。
-
-Docker Desktop、OrbStack 和 rootless Docker 会让每台使用已发布端口的设备都显示为 Docker 网关地址。如果你把端口发布在所有接口上（`-p 7860:7860`）又没有设置登录，你网络里的任何人都能进来。请让端口只监听 `127.0.0.1`，或者先设置登录。服务器日志在启动时会就此给出警告。
-
-<a id="reverse-proxies-and-tunnels-on-the-same-computer"></a>
-
-## 同一台电脑上的反向代理和隧道
-
-运行 Marinara 的那台机器上的反向代理或隧道，例如 nginx、Caddy、Traefik、Cloudflare Tunnel、Tailscale Serve 或 Funnel、ngrok，是从环回地址连接 Marinara 的。Marinara 会根据代理添加的转发请求头识别出这种情况：`Forwarded`、`X-Forwarded-For`、`X-Real-IP`、`X-Forwarded-Host`、`X-Forwarded-Proto`、`CF-Connecting-IP`、`True-Client-IP`、Tailscale 的身份请求头，或者 `Via`。Marinara 也会识别以 HTTP/1.0 到达的请求，因为浏览器从不使用它，而 nginx 的默认 `proxy_pass` 会使用。即使代理没有添加任何请求头，Marinara 也会识别 Host 指向另一台计算机（例如域名或局域网地址）的请求。之后它会把每个请求当作真正的远程访客对待：
-
-- 登录生效（见[方案 1](#option-1-login-recommended)）。没有登录时，访客看到的是设置页面。在这台电脑上的 **Settings** 里，或者在 `.env` 里设置登录。
-- `IP_ALLOWLIST` 会拦下转发过来的访客，因为代理隐藏了他们的真实地址。
-- 高权限操作需要管理员密钥，只限环回使用的功能仍然不可用。
-
-你自己在这台机器上用 `http://127.0.0.1:7860` 或 `http://localhost:7860` 打开的浏览器，仍然不需要密码。
-
-Caddy、Traefik、Cloudflare Tunnel、Tailscale 和 ngrok 默认会添加转发请求头。nginx 仍然建议在 `location` 块里加上这一行：
-
-```nginx
-proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-```
-
-转发原始连接的工具，例如 `socat` 或 `ssh -R`，不会添加任何请求头，所以它们的流量看起来就像本地流量。不要用它们来公开 Marinara。
-
-如果你的代理在转发之前已经要求每位访客登录，见[登录代理（转发认证）](#login-proxies-forward-auth)。
-
-<a id="login-proxies-forward-auth"></a>
-
-## 登录代理（转发认证）
-
-转发认证代理，例如 [tinyauth](https://tinyauth.app)、[Authelia](https://www.authelia.com)、[Authentik](https://goauthentik.io) 或 oauth2-proxy，会在转发请求之前要求每位访客登录。如果这样的代理是访问 Marinara 的唯一途径，你可以跳过第二道 Marinara 登录。没有这样的代理时不要设置它。
-
-把代理的地址写进 `.env`：
-
-```env
-TRUSTED_AUTH_PROXY=192.168.1.5
-```
-
-这样，Marinara 会让每个连接来自该地址的请求直接进入。Marinara 不会再要求它自己的登录，也不会打印设置码。Marinara 只检查连接本身的地址。做这个判断时，它会忽略 `X-Forwarded-For` 之类的转发请求头。来自代理的请求也会跳过 `IP_ALLOWLIST`，因为由代理决定谁能进来。它们不算本地，所以高权限操作仍然需要管理员密钥。**Settings → Advanced → Access** 在设置生效期间会显示 **Trusted login proxy: Set**。
-
-设置之前：
-
-- **代理必须在每条路径上都要求登录。**这包括 `/api/`、WebSocket 连接和静态文件。代理不经登录就放行的路径，对所有人开放。
-- **Marinara 不能被绕过代理访问到。**把 Marinara 绑定到只有代理能访问的地址，或者用防火墙拦住它的端口。在 Docker 里，把代理和 Marinara 放在同一个 Docker 网络上，给代理一个固定地址，并且不要发布 Marinara 的端口。如果代理运行在 Docker 主机上，只在环回地址上发布端口（`127.0.0.1:7860:7860`）：Docker Desktop 和 OrbStack 会让已发布端口的每个局域网客户端都显示为 Docker 网关地址，也就是和代理相同的地址。如果另一台设备能直接连上 Marinara，它就会跳过代理的登录。
-- **只列出代理自己的地址。**范围必须限定在私有地址空间内；Marinara 会忽略其他范围。它会为每个范围记一条警告，因为范围内的每台设备都会跳过登录。
-- **像对待其他代理一样加上公网名称。**把主机名放进 `TRUSTED_HOSTS`，把来源放进 `CSRF_TRUSTED_ORIGINS`（见[保存为什么被拦截（CSRF）](#why-is-my-save-blocked-csrf)）。
-
-设置了 `TRUSTED_AUTH_PROXY` 时，Marinara 也会让自动的 Docker 信任失效。不是代理的直连访客需要 Marinara 登录或 IP 允许列表。Marinara 随后也不会再显示“尚无登录”横幅。
-
-如果代理和 Marinara 运行在同一台电脑上，请使用 `TRUSTED_AUTH_PROXY=127.0.0.1`，并让代理指向 `127.0.0.1:7860`，而不是 `localhost:7860`。拨号 `localhost` 的代理可能从 `::1` 连接，它和 `127.0.0.1` 不匹配。这样，这台电脑上的其他每个代理或隧道也都被信任，所以只有当登录代理是唯一的代理时才用它。这不会让被代理的访客获得本机的访问权限。
-
-Caddy 示例，Marinara 在 `192.168.1.20:7860`：
-
-```caddy
-marinara.example.com {
-  forward_auth tinyauth:3000 {
-    uri /api/auth/caddy
-  }
-  reverse_proxy 192.168.1.20:7860
-}
-```
-
-对于 Authelia，用 `forward_auth authelia:9091`，加上 `uri /api/authz/forward-auth`。Authentik 还会通过代理提供它自己的登录页面。把这些放进 `route` 块里，这样 Caddy 会保持它们的顺序，而且 outpost 路径不会再经过转发认证：
-
-```caddy
-marinara.example.com {
-  route {
-    reverse_proxy /outpost.goauthentik.io/* authentik-server:9000
-    forward_auth authentik-server:9000 {
-      uri /outpost.goauthentik.io/auth/caddy
-    }
-    reverse_proxy 192.168.1.20:7860
-  }
-}
-```
-
-对于 Traefik，请遵循你的代理的转发认证指南。Marinara 需要的不只是代理的地址。
 
 <a id="serving-over-https"></a>
 
@@ -302,13 +229,147 @@ ADMIN_SECRET=some-long-random-string
 - 每个浏览器各自保存一份，不会在设备之间同步。
 - 输入框留空时点击 **Save** 会清除它，并显示 **Admin secret cleared**。
 - 服务器管理者如果设了 `MARINARA_REQUIRE_ADMIN_SECRET_ON_LOOPBACK=true`，那么在环回机器上也要输密钥。这时在应用里生成、更换或移除密钥都需要当前的密钥，所以第一个密钥要在 `.env` 里设置。
+- 15 分钟内输入 10 个不同的错误管理员密钥后，Marinara 会以 **429 Too Many Requests** 拒绝来自该地址的管理员访问，直到这 15 分钟过去，即使密钥正确也不行。重启服务器也会清零。
 - 它和 Basic Auth 是两回事，两者可以同时用。Basic Auth 守着整个应用，管理员密钥守着这些危险操作。
 
 远程设备上高权限操作失败时，Marinara 会给出一条错误提示，里面写着两种解决办法：一是改从 localhost 打开应用，二是按上面说的方法设置管理员密钥。
 
+## 关于本地服务商被拦截
+
+假设把 Marinara 连到本地的 AI 服务商，比如跑在自己机器上的那种。请求可能被拒绝，提示里提到“private, loopback, metadata, or reserved IP range”。这是另一套安全检查，叫 SSRF 防护。SSRF 指服务器端请求伪造，作用是阻止服务器在未获许可的情况下访问私有地址。运行 Marinara 的电脑上的地址（`localhost`、`127.0.0.1`）和 `.local` 名称始终允许访问；本地网络上的其他地址则会被拒绝，直到设置 `PROVIDER_LOCAL_URLS_ENABLED=true`（图像服务用 `IMAGE_LOCAL_URLS_ENABLED`）。错误提示和连接编辑器中的地址检查都会写明变量名。完整清单见[连接本地或自托管模型](connections/local-self-hosted.md#reach-a-server-on-another-computer)和[服务器配置参考](CONFIGURATION.md)。
+
+<a id="locked-out-after-updating"></a>
+
+## 更新后被锁在外面
+
+较新的版本在访问经由反向代理、隧道、Tailscale Serve 或 Tailscale Funnel 到达时，会要求登录。旧版本会不要密码就放行这些访问。如果你现在看到登录页、设置页或 **403**，原因就在这里。
+
+**升级说明：**如果你用 Tailscale Serve，或者同一台电脑上的其他代理，而且从没设置过密码，那么更新之后你的其他设备就被锁在外面了。同一台电脑上的代理通常是连接一个只在环回地址上监听的服务器，所以服务器不会打印设置码。请改在运行 Marinara 的那台电脑上设置登录。
+
+重新进入的方法：
+
+1. 在运行 Marinara 的那台电脑上，打开 `http://localhost:7860`（或你自己的 `PORT`）。本机使用不需要密码。在无头服务器上，先在你自己的电脑上运行 `ssh -L 7860:127.0.0.1:7860 user@server`，然后在那里打开 `http://localhost:7860`。在 Docker 中，只有在没有设置登录也没有设置 `IP_ALLOWLIST` 时才是这样。否则，在拦下你的页面上或 **Settings → Advanced → Access** 里输入服务器日志里的设置码（`docker logs <container> 2>&1 | grep "setup code"`），或者使用仍处于登录状态的浏览器。
+2. 到 **Settings → Advanced → Access**，在 **Remote login** 下设置用户名和密码。或者在那台电脑上打开 `.env` 文件，设置 `BASIC_AUTH_USER` 和 `BASIC_AUTH_PASS`。如果设置了 `IP_ALLOWLIST`，请把你另一台设备的地址加进去，或者删掉该设置，因为不在列表里的设备即使登录也会收到 **403**。
+3. 在你的另一台设备上用该用户名和密码登录。
+
+## 搜索引擎
+
+Marinara 会请求搜索引擎不要索引其页面（`X-Robots-Tag: noindex, nofollow`）。这不能保护你的安装，也不会移除已经被索引的页面。请使用上面的访问控制来保持你的安装私密。
+
+## 参考
+
+下面的细节适用于超出家庭网络的配置：受信任的网络、反向代理或隧道、登录代理，以及保存被拦截（CSRF）的提示。
+
+### 私有网络放行（参考）
+
+有几个开关可以为可信的私有网络解除封锁。它们适用于特殊场景。登录是更好的选择。和 IP 允许列表一样，它们要求地址栏中使用 IP 地址、`localhost`、本机名称或 `TRUSTED_HOSTS` 中的名称（见[方案 2](#option-2-ip-allowlist)）。这些开关及其风险见[访问控制](CONFIGURATION.md#access-control)。
+
+<a id="tailscale-and-docker-bypass"></a>
+
+### Tailscale 与 Docker 放行
+
+默认情况下，Marinara 信任直连这台电脑的 Tailscale 网络的设备。它也信任 Docker 容器自己的主机。和 IP 允许列表一样，这种信任要求地址栏中使用 IP 地址、`localhost`、本机名称或 `TRUSTED_HOSTS` 中的名称（见[方案 2](#option-2-ip-allowlist)）。登录、IP 允许列表或 `TRUSTED_AUTH_PROXY` 会让自动的 Docker 信任失效，这样每台设备都需要自己的登录或在允许列表里的位置。想了解改变这一点的开关，见[访问控制](CONFIGURATION.md#access-control)。
+
+Docker Desktop、OrbStack 和 rootless Docker 会让每台使用已发布端口的设备都显示为 Docker 网关地址。如果你把端口发布在所有接口上（`-p 7860:7860`）又没有设置登录，你网络里的任何人都能进来。请让端口只监听 `127.0.0.1`，或者先设置登录。服务器日志在启动时会就此给出警告。
+
+<a id="reverse-proxies-and-tunnels-on-the-same-computer"></a>
+
+### 同一台电脑上的反向代理和隧道
+
+运行 Marinara 的那台机器上的反向代理或隧道，例如 nginx、Caddy、Traefik、HAProxy、Cloudflare Tunnel、Tailscale Serve 或 Funnel、ngrok，是从环回地址连接 Marinara 的。Marinara 会根据代理添加的转发请求头，把这些访客和你区分开：`Forwarded`、`X-Forwarded-For`、`X-Real-IP`、`X-Forwarded-Host`、`X-Forwarded-Proto`、`CF-Connecting-IP`、`True-Client-IP`、Tailscale 的身份请求头，或者 `Via`。之后它会把每个请求当作真正的远程访客对待：
+
+- 登录生效（见[方案 1](#option-1-login-recommended)）。没有登录时，访客看到的是设置页面。在这台电脑上的 **Settings** 里，或者在 `.env` 里设置登录。
+- `IP_ALLOWLIST` 会拦下转发过来的访客，因为代理隐藏了他们的真实地址。
+- 高权限操作需要管理员密钥，只限环回使用的功能仍然不可用。
+
+你自己在这台机器上用 `http://127.0.0.1:7860` 或 `http://localhost:7860` 打开的浏览器，仍然不需要密码。
+
+#### 添加转发请求头
+
+代理必须添加转发请求头。Caddy、Traefik、Cloudflare Tunnel、Tailscale 和 ngrok 默认会添加，nginx 和 HAProxy 不会。
+
+nginx 需要在 `location` 块里加上这一行：
+
+```nginx
+proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+```
+
+HAProxy 需要在 `defaults` 或 `backend` 一节加上这一行：
+
+```text
+option forwardfor
+```
+
+没有转发请求头时，Marinara 只能通过指向另一台电脑的 Host（域名或局域网地址）、位于另一地址的浏览器页面，或 nginx 1.29.7 之前默认使用的 HTTP/1.0，来区分访客和你。其余请求都算作本机访问，跳过登录。nginx 1.29.7 及以后使用 HTTP/1.1，并发送 `Host: 127.0.0.1:7860`，因此调用代理的脚本看起来就像你自己的浏览器。如果代理原样传递访客的 Host，访客就能发送 `Host: localhost`。Marinara 发现代理转发了没有转发请求头的访客时，会在服务器日志里发出警告，**Settings → Advanced → Access** 也会在 **These can open Marinara without a password:**(这些设备无需密码即可打开 Marinara：) 下列出代理的访客。
+
+转发原始连接的工具，例如 `socat` 或 `ssh -R`，不会添加任何请求头，所以它们的流量看起来就像本地流量。不要用它们来公开 Marinara。
+
+其他人能访问代理时，还要在 `.env` 中保留这两项设置：
+
+```env
+REQUIRE_AUTH_FOR_LOOPBACK_PROXY=true
+MARINARA_REQUIRE_ADMIN_SECRET_ON_LOOPBACK=true
+```
+
+`REQUIRE_AUTH_FOR_LOOPBACK_PROXY=true` 是默认值：代理的访客需要登录。`MARINARA_REQUIRE_ADMIN_SECRET_ON_LOOPBACK=true` 让本机上的高风险操作也要求管理员密钥，这样即使请求没带请求头而漏过检查，也无法执行这些操作。先在 `.env` 中设置管理员密钥（见[在 .env 里设置管理员密钥](#set-the-admin-secret-in-env)）。
+
+如果你的代理在转发之前已经要求每位访客登录，见[登录代理（转发认证）](#login-proxies-forward-auth)。
+
+<a id="login-proxies-forward-auth"></a>
+
+### 登录代理（转发认证）
+
+转发认证代理，例如 [tinyauth](https://tinyauth.app)、[Authelia](https://www.authelia.com)、[Authentik](https://goauthentik.io) 或 oauth2-proxy，会在转发请求之前要求每位访客登录。如果这样的代理是访问 Marinara 的唯一途径，你可以跳过第二道 Marinara 登录。没有这样的代理时不要设置它。
+
+把代理的地址写进 `.env`：
+
+```env
+TRUSTED_AUTH_PROXY=192.168.1.5
+```
+
+这样，Marinara 会让每个连接来自该地址的请求直接进入。Marinara 不会再要求它自己的登录，也不会打印设置码。Marinara 只检查连接本身的地址。做这个判断时，它会忽略 `X-Forwarded-For` 之类的转发请求头。来自代理的请求也会跳过 `IP_ALLOWLIST`，因为由代理决定谁能进来。它们不算本地，所以高权限操作仍然需要管理员密钥。**Settings → Advanced → Access** 在设置生效期间会显示 **Trusted login proxy: Set**。
+
+设置之前：
+
+- **代理必须在每条路径上都要求登录。**这包括 `/api/`、WebSocket 连接和静态文件。代理不经登录就放行的路径，对所有人开放。
+- **Marinara 不能被绕过代理访问到。**把 Marinara 绑定到只有代理能访问的地址，或者用防火墙拦住它的端口。在 Docker 里，把代理和 Marinara 放在同一个 Docker 网络上，给代理一个固定地址，并且不要发布 Marinara 的端口。如果代理运行在 Docker 主机上，只在环回地址上发布端口（`127.0.0.1:7860:7860`）：Docker Desktop 和 OrbStack 会让已发布端口的每个局域网客户端都显示为 Docker 网关地址，也就是和代理相同的地址。如果另一台设备能直接连上 Marinara，它就会跳过代理的登录。
+- **只列出代理自己的地址。**范围必须限定在私有地址空间内；Marinara 会忽略其他范围。它会为每个范围记一条警告，因为范围内的每台设备都会跳过登录。
+- **像对待其他代理一样加上公网名称。**把主机名放进 `TRUSTED_HOSTS`，把来源放进 `CSRF_TRUSTED_ORIGINS`（见[保存为什么被拦截（CSRF）](#why-is-my-save-blocked-csrf)）。
+
+设置了 `TRUSTED_AUTH_PROXY` 时，Marinara 也会让自动的 Docker 信任失效。不是代理的直连访客需要 Marinara 登录或 IP 允许列表。Marinara 随后也不会再显示“尚无登录”横幅。
+
+如果代理和 Marinara 运行在同一台电脑上，请使用 `TRUSTED_AUTH_PROXY=127.0.0.1`，并让代理指向 `127.0.0.1:7860`，而不是 `localhost:7860`。拨号 `localhost` 的代理可能从 `::1` 连接，它和 `127.0.0.1` 不匹配。这样，这台电脑上的其他每个代理或隧道也都被信任，所以只有当登录代理是唯一的代理时才用它。这不会让被代理的访客获得本机的访问权限。
+
+Caddy 示例，Marinara 在 `192.168.1.20:7860`：
+
+```caddy
+marinara.example.com {
+  forward_auth tinyauth:3000 {
+    uri /api/auth/caddy
+  }
+  reverse_proxy 192.168.1.20:7860
+}
+```
+
+对于 Authelia，用 `forward_auth authelia:9091`，加上 `uri /api/authz/forward-auth`。Authentik 还会通过代理提供它自己的登录页面。把这些放进 `route` 块里，这样 Caddy 会保持它们的顺序，而且 outpost 路径不会再经过转发认证：
+
+```caddy
+marinara.example.com {
+  route {
+    reverse_proxy /outpost.goauthentik.io/* authentik-server:9000
+    forward_auth authentik-server:9000 {
+      uri /outpost.goauthentik.io/auth/caddy
+    }
+    reverse_proxy 192.168.1.20:7860
+  }
+}
+```
+
+对于 Traefik 和 nginx，请遵循你的代理的转发认证指南。Marinara 只需要代理的地址，不需要其他设置。
+
 <a id="why-is-my-save-blocked-csrf"></a>
 
-## 保存为什么被拦截（CSRF）
+### 保存为什么被拦截（CSRF）
 
 CSRF 指跨站请求伪造，是一种防护机制，用来阻止你同时开着的其他网站在你不知情的情况下悄悄改动 Marinara。它自动运行，没有开启它的设置项。
 
@@ -329,43 +390,9 @@ CSRF_TRUSTED_ORIGINS=https://chat.example.com,http://203.0.113.10:7831
 TRUSTED_HOSTS=chat.example.com
 ```
 
-直连的局域网、Tailscale、IPv4 和 IPv6 地址不需要 `TRUSTED_HOSTS`。本地的 `.local`/`.home.arpa` 名称和单段机器名会自动放行。已经写在 `CSRF_TRUSTED_ORIGINS` 里的完整主机名同样有效。
+直连的局域网、Tailscale、IPv4 和 IPv6 地址不需要 `TRUSTED_HOSTS`。本地的 `.local`/`.home.arpa` 名称和单段机器名会自动放行。已经写在 `CSRF_TRUSTED_ORIGINS` 里的完整主机名同样有效。如果设备因地址或[私有网络放行](#private-network-bypass-reference)开关而跳过密码，那么使用非本机名称的本地名称时，需要把它加进 `TRUSTED_HOSTS`（见[方案 2](#option-2-ip-allowlist)）。
 
 环回地址、普通局域网地址、Tailscale(`100.64.0.0/10`) 和 Docker 网桥（`172.16.0.0/12`）来源都自动受信任，只需要把公网 IP 地址和域名列出来。改动几秒内生效，不用重启。
-
-## 关于本地服务商被拦截
-
-假设把 Marinara 连到本地的 AI 服务商，比如跑在自己机器上的那种。请求可能被拒绝，提示里提到“private, loopback, metadata, or reserved IP range”。这是另一套安全检查，叫 SSRF 防护。SSRF 指服务器端请求伪造，作用是阻止服务器在未获许可的情况下访问私有地址。运行 Marinara 的电脑上的地址（`localhost`、`127.0.0.1`）和 `.local` 名称始终允许访问；本地网络上的其他地址则会被拒绝，直到设置 `PROVIDER_LOCAL_URLS_ENABLED=true`（图像服务用 `IMAGE_LOCAL_URLS_ENABLED`）。错误提示和连接编辑器中的地址检查都会写明变量名。完整清单见[连接本地或自托管模型](connections/local-self-hosted.md#reach-a-server-on-another-computer)和[服务器配置参考](CONFIGURATION.md)。
-
-## 从手机或平板访问
-
-要在同一网络下用手机或平板打开 Marinara：
-
-1. 确认 `.env` 里设了 `HOST=0.0.0.0`，让服务器在所有接口上监听。
-2. 设置登录（上面的方案 1）。在手机上，可以用服务器日志里的设置码，在拦下手机的页面上设置。
-3. 找到服务器所在机器的局域网 IP 地址（例如 `192.168.1.50`）。
-4. 在手机浏览器里打开 `http://192.168.1.50:7860`。默认端口是 `7860`。
-5. 用你的用户名和密码登录。
-
-页面完全打不开，说明多半连不上服务器，检查 `HOST=0.0.0.0` 和 `PORT` 的值。如果收到的是 403，那说明设备能连上，只是还没被放行，回头再看一遍选定的方案。
-
-<a id="locked-out-after-updating"></a>
-
-## 更新后被锁在外面
-
-较新的版本在访问经由反向代理、隧道、Tailscale Serve 或 Tailscale Funnel 到达时，会要求登录。旧版本会不要密码就放行这些访问。如果你现在看到登录页、设置页或 **403**，原因就在这里。
-
-**升级说明：**如果你用 Tailscale Serve，或者同一台电脑上的其他代理，而且从没设置过密码，那么更新之后你的其他设备就被锁在外面了。同一台电脑上的代理通常是连接一个只在环回地址上监听的服务器，所以服务器不会打印设置码。请改在运行 Marinara 的那台电脑上设置登录。
-
-重新进入的方法：
-
-1. 在运行 Marinara 的那台电脑上，打开 `http://localhost:7860`（或你自己的 `PORT`）。本机使用不需要密码。在无头服务器上，先在你自己的电脑上运行 `ssh -L 7860:127.0.0.1:7860 user@server`，然后在那里打开 `http://localhost:7860`。在 Docker 中，只有在没有设置登录也没有设置 `IP_ALLOWLIST` 时才是这样。否则，在拦下你的页面上或 **Settings → Advanced → Access** 里输入服务器日志里的设置码（`docker logs <container> 2>&1 | grep "setup code"`），或者使用仍处于登录状态的浏览器。
-2. 到 **Settings → Advanced → Access**，在 **Remote login** 下设置用户名和密码。或者在那台电脑上打开 `.env` 文件，设置 `BASIC_AUTH_USER` 和 `BASIC_AUTH_PASS`。如果设置了 `IP_ALLOWLIST`，请把你另一台设备的地址加进去，或者删掉该设置，因为不在列表里的设备即使登录也会收到 **403**。
-3. 在你的另一台设备上用该用户名和密码登录。
-
-## 搜索引擎
-
-Marinara 会请求搜索引擎不要索引其页面（`X-Robots-Tag: noindex, nofollow`）。这不能保护你的安装，也不会移除已经被索引的页面。请使用上面的访问控制来保持你的安装私密。
 
 ## 相关指南
 

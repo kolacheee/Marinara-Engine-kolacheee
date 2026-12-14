@@ -12,11 +12,11 @@ Tłumaczenie ustawia się osobno dla każdego czatu. Każdy czat ma własną us�
 
 Wszystkie opisane niżej ustawienia znajdują się w tej sekcji.
 
-## Wybór dostawcy
+## Wybór usługi
 
-Lista **Provider** (dostawca) ma cztery opcje.
+Lista **Usługa** ma cztery opcje.
 
-| Dostawca | Czego wymaga | Uwagi |
+| Usługa | Czego wymaga | Uwagi |
 | --- | --- | --- |
 | **Google Translate** | Niczego | Opcja domyślna. Za darmo, bez klucza. Do 5000 znaków na żądanie. |
 | **DeepL API** | Klucza API DeepL | Wyższa jakość. Działają klucze darmowe i płatne. |
@@ -36,7 +36,7 @@ Na przykład jeśli piszesz po hiszpańsku, a AI najlepiej radzi sobie po angiel
 
 Dla Google Translate, DeepL API i DeepLX wpisz krótki kod, na przykład `en`, `ja`, `es`, `de`, `fr`, `zh` albo `ko`. Dla AI (via connection) wpisz nazwę języka, na przykład `English`, `Japanese` albo `Spanish`.
 
-Jeśli się nie udało: błędny kod albo nazwa kończy się błędem albo niezmienionym tekstem. Sprawdź format właściwy dla wybranego dostawcy.
+Jeśli się nie udało: błędny kod albo nazwa kończy się błędem albo niezmienionym tekstem. Sprawdź format właściwy dla wybranej usługi.
 
 ### DeepL API
 
@@ -73,7 +73,7 @@ Output ONLY the translated text, nothing else -- no explanations, no extra comme
 
 ## Włączanie tłumaczenia automatycznego
 
-Pod ustawieniami dostawcy są cztery przełączniki. Wszystkie są domyślnie wyłączone.
+Pod ustawieniami usługi są cztery przełączniki. Wszystkie są domyślnie wyłączone.
 
 - **Automatyczne tłumaczenie odpowiedzi**: tłumaczy każdą odpowiedź AI zaraz po jej wygenerowaniu. W trybie Game Mode Marinara najpierw usuwa z narracji znaczniki przeznaczone wyłącznie dla mistrza gry.
 - **Tłumacz moje wiadomości**: tłumaczy twoją wiadomość na język z pola **Język modelu** tuż przed wysłaniem jej do AI i zastępuje wpisany tekst. Kiedy tłumaczenie się nie uda, Marinara wysyła oryginalny tekst i pokazuje błąd.
@@ -90,16 +90,16 @@ Klucz API DeepL i adres DeepLX zostają w tej instalacji aplikacji Marinara Engi
 
 ## Tłumaczenie pojedynczej wiadomości
 
-Każda wiadomość, twoja i ta od AI, ma na pasku akcji przycisk **Translate** (tłumaczenie, ikona języków). Działa bez żadnego z powyższych przełączników.
+Każda wiadomość, twoja i ta od AI, ma akcję **Tłumacz** (ikona języków). Działa bez żadnego z powyższych przełączników.
 
-1. Najedź kursorem na wiadomość albo dotknij jej na telefonie, żeby pokazał się jej pasek akcji.
-2. Kliknij **Translate**.
+1. Na komputerze najedź kursorem na wiadomość i kliknij **⋯** (**Więcej działań**). Na telefonie lub tablecie przytrzymaj wiadomość.
+2. Wybierz **Tłumacz**. Jeśli umieścisz **Tłumacz** na wiadomości w **Ustawienia → Czatowanie → Przyciski wiadomości**, kliknij ten przycisk bezpośrednio.
 3. Tłumaczenie pojawia się pod wiadomością albo, przy włączonym **Pokazuj tylko tłumaczenie**, w jej miejscu.
-4. Kliknij przycisk ponownie, żeby ukryć tłumaczenie. Jego etykieta brzmi wtedy **Hide translation**.
+4. Wybierz tę akcję ponownie, żeby ukryć tłumaczenie. Jej etykieta brzmi wtedy **Ukryj tłumaczenie**.
 
-Tłumaczenie zapisuje się razem z wiadomością i przetrwa odświeżenie strony oraz przejście do innego czatu. Korzysta z tego samego dostawcy i języka z pola **Mój język** co sekcja opisana wyżej.
+Tłumaczenie zapisuje się razem z wiadomością i przetrwa odświeżenie strony oraz przejście do innego czatu. Korzysta z tej samej usługi i języka z pola **Mój język** co sekcja opisana wyżej.
 
-## Ograniczenia dostawców
+## Ograniczenia usług
 
 - **Google Translate** odrzuca tekst dłuższy niż 5000 znaków z błędem "Text too long for Google Translate (max 5000 characters). Use DeepL or AI provider for longer texts."
 - **DeepL API**, **DeepLX (self-hosted)** i **AI (przez połączenie)** przyjmują dłuższy tekst, do serwerowego limitu 50000 znaków na żądanie.

@@ -124,7 +124,7 @@ Docker Desktop、OrbStack、rootless Dockerでは、このコンピューター�
 docker compose pull && docker compose up -d
 ```
 
-Podmanでは、代わりに`podman compose`を使います。アプリでは、**Settings → Advanced → Updates → Check for Updates**(設定 → 詳細設定 → アップデート → アップデートの確認)にイメージのタグとこのコマンドが表示されます。コンテナーの場合、アプリ自身がアップデートを適用することはできません。
+Podmanでは、代わりに`podman compose`を使います。アプリでは、**設定 → 詳細設定 → アップデート → アップデートを確認**にイメージのタグとこのコマンドが表示されます。コンテナーの場合、アプリ自身がアップデートを適用することはできません。
 
 古いリリースに戻すには、`docker-compose.yml`の`image:`行にそのタグを指定してから、`docker compose up -d`を実行します。先に[古いバージョンに戻す](../UPGRADING.md#downgrading-to-an-older-version)を参照してください。古いビルドは、新しいビルドが保存したデータを開けません。
 

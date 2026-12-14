@@ -13,7 +13,7 @@ Plik `.zip` mieści wiele plików. Obie opcje i przywracanie danych są w sekcji
 
 **Zanim zaczniesz:** na komputerze, na którym działa aplikacja Marinara Engine, te narzędzia działają od razu. Aby użyć ich z telefonu, tabletu lub innego urządzenia, ustaw sekret administratora na serwerze i wpisz tę samą wartość w **Ustawienia → Zaawansowane → Bezpieczeństwo**. Sekret administratora to hasło w pliku `.env` serwera, zapisane jako `ADMIN_SECRET`. Zobacz sekcję "Privileged APIs (ADMIN_SECRET)" w dokumencie [Konfiguracja serwera](../CONFIGURATION.md) oraz przewodnik [Dostęp zdalny](../REMOTE_ACCESS.md).
 
-## Download Backup
+## Pobierz kopię zapasową
 
 1. Otwórz **Ustawienia → Dane**.
 2. W sekcji **Kopie zapasowe i przywracanie** kliknij **Pobierz kopię zapasową**. Przycisk wyświetli **Creating backup…** (tworzenie kopii zapasowej).
@@ -88,7 +88,7 @@ Jeśli zaimportujesz ten sam profil dwukrotnie, Marinara zaktualizuje istniejąc
 
 ### Dodawanie tylko brakujących elementów
 
-Żeby odzyskać coś usuniętego bez utraty późniejszych zmian, włącz **Keep my current versions, only add what's missing** (zachowaj moje bieżące wersje, dodaj tylko brakujące elementy) nad przyciskiem **Importuj profil (JSON/ZIP)**, a potem wykonaj import jak powyżej. Każdy element i plik już obecny w aplikacji Marinara pozostaje bez zmian, a dodawane jest tylko to, czego w niej brakuje. Obejmuje to wszystko, co usunięto od zapisania pliku, na przykład pojedyncze wiadomości lub wpisy lorebooków, a nie tylko element, który chcesz odzyskać. Pamięć długoterminowa liczy się jako jeden element: jeśli Marinara już jakąś ma, pamięć z pliku nie jest dodawana.
+Żeby odzyskać coś usuniętego bez utraty późniejszych zmian, włącz **Keep my current versions, only add what's missing** (zachowaj moje bieżące wersje, dodaj tylko brakujące elementy) pod przyciskiem **Importuj profil (JSON/ZIP)**, a potem wykonaj import jak powyżej. Każdy element i plik już obecny w aplikacji Marinara pozostaje bez zmian, a dodawane jest tylko to, czego w niej brakuje. Obejmuje to wszystko, co usunięto od zapisania pliku, na przykład pojedyncze wiadomości lub wpisy lorebooków, a nie tylko element, który chcesz odzyskać. Pamięć długoterminowa liczy się jako jeden element: jeśli Marinara już jakąś ma, pamięć z pliku nie jest dodawana.
 
 Nic nie jest zastępowane, więc Marinara nie zapisuje kopii zabezpieczającej, a **Cofnij ostatni import** nadal cofa import poprzedzający ten.
 
@@ -107,7 +107,7 @@ Cofnięcie przywraca twoje wersje elementów i plików zastąpionych przez ostat
 Cofnięcie nie włącza ponownie tego, co import wyłączył ze względów bezpieczeństwa. Włącz ręcznie ponownie:
 
 - swój aktywny motyw;
-- rozszerzenia osobiste (przejrzyj je ponownie w **Ustawienia → Dodatki**);
+- rozszerzenia osobiste (przejrzyj je ponownie w **Biblioteka → Rozszerzenia**);
 - własne narzędzia uruchamiające skrypt lub webhook;
 - wspomnienia asystentki Professor Mari.
 

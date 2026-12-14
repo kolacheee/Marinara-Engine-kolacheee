@@ -71,7 +71,7 @@ La page World Maps affiche la version installée et son état de disponibilité,
 
 1. Ouvre le chat Roleplay et clique sur **Réglages du chat**.
 2. Active **Activer les agents**.
-3. Sous **Tracker Agents** (agents de suivi), active **World Maps**.
+3. Sous **Outils d'aventure**, active **World Maps**.
 4. Ouvre **Edit world map** (modifier la carte du monde) ou la **World map library** (bibliothèque de cartes du monde). Sur les versions de Marinara Engine compatibles, le globe de la barre supérieure sur ordinateur ouvre la même bibliothèque. Sur mobile, sers-toi du globe dans le panneau latéral Chats.
 
 La bibliothèque se comporte de la même façon, où que tu l'ouvres. Utilise **Add to chat** pour obtenir une copie de modèle indépendante, ou **Link to chat** pour un monde partagé durable.
@@ -456,7 +456,7 @@ La suppression définitive retire le lieu du brouillon de travail et nettoie ses
 
 ### World Maps n'apparaît pas dans Réglages du chat
 
-Installe le package et redémarre Marinara. Le chat doit être un chat Roleplay ou Game. Active **Activer les agents**, puis active **World Maps** sous **Tracker Agents**.
+Installe le package et redémarre Marinara. Le chat doit être un chat Roleplay ou Game. Active **Activer les agents**, puis active **World Maps** sous **Outils d'aventure**.
 
 ### Add to chat ou Link to chat n'apparaît pas dans la bibliothèque de mondes
 

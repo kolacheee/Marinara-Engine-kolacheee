@@ -36,7 +36,7 @@ Klasyczny panel **Persony** pokazuje te same foldery i kolejność w formie list
 | **Download** (pobranie) | Otwiera [Card Browser](bot-browser.md), w którym znajdziesz też persony z serwisu PlotLight. |
 | **Open Library** (otwarcie biblioteki) | Otwiera pełnoekranową bibliotekę Persona Library, z tą samą siatką i podglądem co biblioteka Character Library. |
 | **New** | Tworzy personę. |
-| **Import** (import) | Otwiera okno **Import Persona** (import persony). |
+| **Import** (import) | Otwiera okno **Importuj personę**. |
 | **Select** (zaznaczanie) | Włącza tryb zaznaczania do zbiorczego usuwania i eksportu. |
 | Pole wyszukiwania | Tekst zastępczy **Search personas/tags** (szukaj person/tagów). Przeszukuje nazwę, opis, komentarz i tagi. Wyszukiwanie po tagach opisuje sekcja [Wyszukiwanie](library-organization.md#search). |
 | Lista rozwijana sortowania | **Manual order** (kolejność ręczna), **A-Z**, **Z-A**, **Newest** (najnowsze), **Oldest** (najstarsze), **Najwięcej tokenów** albo **Najmniej tokenów** (szacowany rozmiar, widoczny też w każdym wierszu). |
@@ -73,17 +73,17 @@ Edytor persony działa jak edytor postaci opisany w przewodniku [Tworzenie i edy
 | **Colors** | Kolory nazwy, dialogu i pola wiadomości. Zobacz [Kolory postaci i Statystyki Roleplay](colors-and-stats.md). |
 | **Statystyki Roleplay** i **Game Mode** | Paski stanu, atrybuty RPG i bloki Game Mode. Zobacz niżej [Statystyki Roleplay i Game Mode](#roleplay-stats-and-game-mode). |
 
-**Szczegóły** (sekcja ma tytuł **Metadane**) pokazuje:
+**Szczegóły** pokazuje:
 
 - **Persona ID** z przyciskiem **Copy** (kopiowanie).
 - Kadrowanie awatara.
 - **Name** i **Creator** (autor).
 - **Other names** (inne nazwy), czyli przezwiska, pełne imiona i nazwiska lub tytuły, których używa persona. W czatach Roleplay mogą przybierać kolor imienia. Zobacz [Kolor imienia w wiadomościach](choosing-your-persona.md#color-your-name-in-messages).
 - **Phonetic name** (nazwa fonetyczna), używany tylko wtedy, gdy synteza mowy (text-to-speech) czyta twoje imię.
-- **Title / Comment** (tytuł / komentarz), krótka etykieta.
+- **Tytuł / komentarz**, krótka etykieta.
 - **Version** (wersja), domyślnie `1.0`, z przełącznikiem **Historia wersji**.
 - **Tags**.
-- **Creator Notes** (notatki autora), nigdy niewysyłane do AI.
+- **Notatki twórcy**, nigdy niewysyłane do AI.
 
 ### Karta
 
@@ -113,14 +113,14 @@ Te funkcje działają tak samo jak u postaci, tylko ich przedmiotem jest persona
 
 Sekcja **Statystyki Roleplay** ma dwa osobne bloki. Oba zasilają pasek HUD, czyli panel statystyk widoczny na ekranie w trakcie czatu.
 
-- **Enable Persona Stats** (włączenie statystyk persony) włącza paski stanu, czyli wskaźniki potrzeb takich jak głód i nastrój. Świeżo włączony blok ma na starcie paski Satiety, Energy, Hygiene i Mood, każdy z wartością 100 na 100. Agent **Persona Stats** dostosowuje je w miarę rozwoju historii.
-- **Enable Roleplay Stats** (Włącz Statystyki Roleplay) włącza pule (Pools), czyli paski takie jak HP i MP, oraz atrybuty (Attributes), czyli liczby takie jak siła. Oba wyjaśnia przewodnik [Kolory postaci i Statystyki Roleplay](colors-and-stats.md). Świeżo włączony blok ma na starcie HP i MP z wartością 100 na 100 oraz STR, DEX, CON, INT, WIS i CHA z wartością 10. Te wartości są wysyłane razem z personą na potrzeby walki i trybu Game Mode oraz opcjonalnych rzutów. Agenci ich nie aktualizują.
+- **Włącz statystyki persony** włącza paski stanu, czyli wskaźniki potrzeb takich jak głód i nastrój. Świeżo włączony blok ma na starcie paski Satiety, Energy, Hygiene i Mood, każdy z wartością 100 na 100. Agent **Persona Stats** dostosowuje je w miarę rozwoju historii.
+- **Włącz statystyki Roleplay** włącza pule (Pools), czyli paski takie jak HP i MP, oraz atrybuty (Attributes), czyli liczby takie jak siła. Oba wyjaśnia przewodnik [Kolory postaci i Statystyki Roleplay](colors-and-stats.md). Świeżo włączony blok ma na starcie HP i MP z wartością 100 na 100 oraz STR, DEX, CON, INT, WIS i CHA z wartością 10. Te wartości są wysyłane razem z personą na potrzeby walki i trybu Game Mode oraz opcjonalnych rzutów. Agenci ich nie aktualizują.
 
 W sekcji **Game Mode** blok **Ikona trybu Game Mode** ustawia obraz twojego tokenu podczas walki w trybie Game Mode. Zobacz [Ikona trybu Game Mode](colors-and-stats.md#game-mode-icon). Gdy jest zainstalowany zestaw zasad Game Mode (zbiór reguł do gier w stylu stołowych RPG), blok **Ruleset sheets** (arkusze zestawów zasad) przechowuje twoją konfigurację początkową dla tego zestawu. Zobacz [Arkusze zestawów zasad](colors-and-stats.md#ruleset-sheets). Ustawione tu wartości są domyślnymi wartościami startowymi dla nowych czatów.
 
 ## Import i eksport person
 
-Aby zaimportować personę, kliknij **Importuj** na stronie **Persony**. Okno **Import Persona** przyjmuje pliki `.marinara` i `.json`, także kilka naraz. Plik z aplikacji Marinara Engine odtwarza pełne szczegóły, sprite'y i strukturę galerii. Zwykły plik JSON z innego narzędzia jest mapowany pole po polu na nową personę. Nazwa jest wymagana. Przy każdym pliku widać oznaczenie powodzenia albo niepowodzenia.
+Aby zaimportować personę, kliknij **Importuj** na stronie **Persony**. Okno **Importuj personę** przyjmuje pliki `.marinara` i `.json`, także kilka naraz. Plik z aplikacji Marinara Engine odtwarza pełne szczegóły, sprite'y i strukturę galerii. Zwykły plik JSON z innego narzędzia jest mapowany pole po polu na nową personę. Nazwa jest wymagana. Przy każdym pliku widać oznaczenie powodzenia albo niepowodzenia.
 
 Aby wyeksportować personę, kliknij **⋯**, a potem **Eksportuj personę** w edytorze albo użyj **Eksportuj** w trybie zaznaczania. Okno **Export Persona** oferuje dwa formaty:
 
@@ -135,7 +135,7 @@ Eksport zbiorczy pobiera jeden plik zip z osobnym plikiem dla każdej persony.
 
 Aby utworzyć kopię, kliknij **Duplikuj** w wierszu albo **Duplikuj personę** w menu **⋯** edytora. Kopia nosi nazwę "{oryginalna nazwa} (Copy)" i zachowuje wszystkie pola karty, kolory, statystyki i pola zakładki Convo. Żaden czat nie zmienia swojej persony.
 
-Aby usunąć personę, kliknij **Usuń** w wierszu albo w menu **⋯** edytora, a potem potwierdź. Persona trafia do **Ostatnio usunięte**, a komunikat potwierdzenia ma przycisk **Cofnij**. Przez 30 dni możesz przywrócić ją z sekcji [Ostatnio usunięte](../chats/managing-chats.md#recently-deleted). Przycisk **Ostatnio usunięte** obok tytułu Persony otwiera tę sekcję z widokiem person. Aby usunąć wiele person, kliknij **Zaznacz**, zaznacz persony i użyj **Usuń** na pasku zaznaczenia. Jeśli usunięcie się nie powiedzie, te persony pozostają zaznaczone, więc da się spróbować ponownie.
+Aby usunąć personę, kliknij **Usuń** w wierszu albo w menu **⋯** edytora, a potem potwierdź. Persona trafia do **Ostatnio usunięte**, a komunikat potwierdzenia ma przycisk **Cofnij**. Przez 30 dni możesz przywrócić ją z sekcji [Ostatnio usunięte](../chats/managing-chats.md#recently-deleted). Aby ją otworzyć, kliknij **Ostatnio usunięte** (kosz ze strzałką przywracania) u góry listy czatów albo przejdź do **Ustawienia → Dane → Ostatnio usunięte**, a potem wybierz **Persony** w menu **Pokaż**. Aby usunąć wiele person, kliknij **Zaznacz**, zaznacz persony i użyj **Usuń** na pasku zaznaczenia. Jeśli usunięcie się nie powiedzie, te persony pozostają zaznaczone, więc da się spróbować ponownie.
 
 ## Przenoszenie karty między Postaciami a Personami
 

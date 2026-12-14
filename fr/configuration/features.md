@@ -3,25 +3,40 @@
 Certains comportements du serveur sont facultatifs. Tous les interrupteurs sont initialement désactivés sauf **Récupérer les messages de chat supprimés**, activé par défaut pour pouvoir récupérer un message supprimé avec **Annuler**. Ils se trouvent à différents endroits dans **Paramètres** :
 
 - **Sélections stables du lorebook**, **Statistiques d'activation du lorebook** et **Activer Vecteurs pour les nouveaux lorebooks** : **Paramètres → Avancé → Lorebooks**.
-- **Retry failed provider calls** (réessayer les appels fournisseur échoués) : **Paramètres → Avancé → Délais et nouvelles tentatives**.
-- **Recover deleted chat messages** (récupérer les messages de chat supprimés) : **Paramètres → Données → Sauvegarde et restauration**.
+- **Réessayer les appels fournisseur échoués** et **Shuffle pondéré** : **Paramètres → Avancé → Délais et nouvelles tentatives**.
+- **Récupérer les messages de chat supprimés** : **Paramètres → Données → Suppressions récentes**.
 
-Dans la disposition classique, recherche le nom de l'interrupteur dans Settings.
+Ou recherche le nom de l'interrupteur dans les réglages : chaque interrupteur a son propre résultat.
 
 Les changements s'appliquent immédiatement, sans redémarrage du serveur ni rechargement de la page.
 
 ## Vue d'ensemble
 
-| Interrupteur | Clé du réglage | Valeur par défaut | Variable d'environnement |
-| --- | --- | --- | --- |
-| **Stable lorebook picks** (sélections stables du lorebook) | `stableLorebookGroupPicks` | Désactivé | `LOREBOOK_STABLE_GROUP_WINNERS` |
-| **Retry failed provider calls** (réessayer les appels fournisseur échoués) | `providerRetry` | Désactivé | `PROVIDER_RETRY_TRANSIENT_ERRORS` |
-| **Lorebook activation stats** (statistiques d'activation du lorebook) | `usageAndActivationStats` | Désactivé | aucune |
-| **Récupérer les messages de chat supprimés** | `messageTrash` | Activé | aucune |
-| **Activer Vecteurs pour les nouveaux lorebooks** | `newLorebookVectors` | Désactivé | `LOREBOOK_NEW_BOOK_VECTORS` |
-| **Shuffle pondéré** | `weightedShuffle` | Désactivé | aucune |
+Voici la liste unique des interrupteurs. Les autres guides renvoient ici.
 
-Recherche le nom d'un interrupteur dans les réglages pour l'ouvrir.
+| Interrupteur | Valeur par défaut | Emplacement dans les réglages | Variable d'environnement | Redémarrage nécessaire |
+| --------------------------------- | ------- | -------------------------------------------- | --------------------------------- | -------------- |
+| **Sélections stables du lorebook** | Désactivé | **Paramètres → Avancé → Lorebooks** | `LOREBOOK_STABLE_GROUP_WINNERS` | Non |
+| **Réessayer les appels fournisseur échoués** | Désactivé | **Paramètres → Avancé → Délais et nouvelles tentatives** | `PROVIDER_RETRY_TRANSIENT_ERRORS` | Non |
+| **Statistiques d'activation du lorebook** | Désactivé | **Paramètres → Avancé → Lorebooks** | aucune | Non |
+| **Récupérer les messages de chat supprimés** | Activé | **Paramètres → Données → Suppressions récentes** | aucune | Non |
+| **Activer Vecteurs pour les nouveaux lorebooks** | Désactivé | **Paramètres → Avancé → Lorebooks** | `LOREBOOK_NEW_BOOK_VECTORS` | Non |
+| **Shuffle pondéré** | Désactivé | **Paramètres → Avancé → Délais et nouvelles tentatives** | aucune | Non |
+
+"Redémarrage nécessaire" concerne à la fois l'interrupteur et sa variable : une modification dans les réglages s'applique immédiatement, et une modification de la variable dans `.env` s'applique dès que Marinara lit le fichier (voir [Redémarrage ou rechargement à chaud](../CONFIGURATION.md#restart-or-hot-reload)). Les clés des réglages sont listées sous [Interrupteurs](#switches).
+
+## Interrupteurs du serveur dans .env
+
+Ce ne sont pas des interrupteurs de fonctionnalités, mais ils activent du code d'autres personnes ou une fonction du serveur, et les questions à leur sujet reviennent souvent ensemble. Chacun est désactivé par défaut et se règle uniquement dans `.env`.
+
+| Variable | Ce qu'elle débloque | Redémarrage nécessaire |
+| ---------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------- |
+| `CUSTOM_TOOL_SCRIPT_ENABLED` | Le type **Script** dans l'éditeur d'outils personnalisés. Voir [Outils personnalisés](../extending/custom-tools.md#script). | Non |
+| `ENABLE_EXTERNAL_EXTENSIONS` | L'interrupteur **Autoriser les imports d'extensions tierces** dans **Paramètres → Avancé → Sécurité**. Voir [Extensions personnelles](../extending/personal-extensions.md#allow-third-party-imports). | Non |
+| `ENABLE_CUSTOM_AGENT_REPOS` | Les dépôts d'agents GitHub sous **Bibliothèque → Agents → Sources personnalisées**, avec **Autoriser les imports d'agents personnalisés** activé. | Non |
+| `MULTIPLAYER_ENABLED` | Les salons multijoueurs. Voir [Multijoueur facultatif](../CONFIGURATION.md#optional-multiplayer). | Oui |
+
+"Non" signifie que Marinara prend en compte tout seul la modification de `.env`. Recharge ensuite la page pour que l'application la voie. Si la surveillance de `.env` est désactivée (`MARINARA_ENV_WATCH=0`), redémarre plutôt.
 
 ## Stockage des réglages
 
@@ -86,7 +101,7 @@ Désactivé : chaque modèle de la sélection a la même chance, comme avant. Le
 ## Priorité
 
 1. **Variable d'environnement.** Si elle est définie, elle l'emporte sur le réglage enregistré, pour activer comme désactiver. Settings affiche l'interrupteur verrouillé avec le nom de la variable. Une valeur vide compte comme non définie.
-2. **Interrupteur enregistré.** La valeur enregistrée dans Settings > Advanced > Lorebooks.
+2. **Interrupteur enregistré.** La valeur enregistrée dans les réglages, à l'endroit indiqué dans le tableau de la [vue d'ensemble](#overview).
 3. **Défaut.** Désactivé, sauf **Récupérer les messages de chat supprimés**, qui est activé.
 
 | Variable | Contrôle | Valeurs |

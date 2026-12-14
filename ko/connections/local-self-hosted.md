@@ -168,7 +168,7 @@ Professor Mari는 질문 앞에 약 15,000토큰(자신의 지침과 도구)을 
 
 ### 추론 모델
 
-Marinara는 모델의 추론이 `reasoning_content`, `<think>`, `<thinking>`, `<thought>` 태그 또는 Gemma의 채널 마커로 전달되면 **View model thoughts**(모델의 생각 보기) 안에 숨깁니다. 다른 래퍼는 **Advanced parameters**의 **Thinking Tags**(추론 태그)에 추가하세요. **Reasoning Effort: Off**(추론 강도: 꺼짐)는 `reasoning_effort: "none"`과 `chat_template_kwargs: {"enable_thinking": false}`를 보내 Qwen 3와 비슷한 채팅 템플릿의 추론을 끕니다. 어디서 실행하든 추론 강도를 받는 일부 모델 계열(Kimi K3, OpenAI의 GPT-5 이상 등)을 제외하면 다른 단계는 자체 서버의 모델에 전송되지 않으므로, **Advanced parameters**에 Reasoning Effort가 전송되지 않는 것으로 표시됩니다.
+Marinara는 모델의 추론이 `reasoning_content`, `<think>`, `<thinking>`, `<thought>` 태그 또는 Gemma의 채널 마커로 전달되면 **View model thoughts**(모델의 생각 보기) 안에 숨깁니다. 다른 래퍼는 **Advanced parameters**의 **Thinking tags**(추론 태그)에 추가하세요. **Reasoning Effort: Off**(추론 강도: 꺼짐)는 `reasoning_effort: "none"`과 `chat_template_kwargs: {"enable_thinking": false}`를 보내 Qwen 3와 비슷한 채팅 템플릿의 추론을 끕니다. 어디서 실행하든 추론 강도를 받는 일부 모델 계열(Kimi K3, OpenAI의 GPT-5 이상 등)을 제외하면 다른 단계는 자체 서버의 모델에 전송되지 않으므로, **Advanced parameters**에 Reasoning Effort가 전송되지 않는 것으로 표시됩니다.
 
 ### Docker에서 Marinara 사용하기
 

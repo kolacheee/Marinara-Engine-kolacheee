@@ -24,8 +24,8 @@ Przyciski są ikonami. Ich etykiety podaje tabela poniżej. Niektóre pojawiają
 | **Delete** | Usuwa wiadomość. |
 | **Translate** (tłumaczenie) / **Hide translation** (ukrycie tłumaczenia) | Tłumaczy wiadomość na twój język, a potem chowa tłumaczenie. |
 | **Add reaction** (dodanie reakcji) | Otwiera wybór emoji. Tylko w trybie Conversation. |
-| **Hide from AI** (ukrycie przed AI) / **Unhide from AI** (odkrycie przed AI) | Wstrzymuje lub wznawia wysyłanie tej wiadomości do modelu. W czacie grupowym w trybie Roleplay otwiera wybór postaci. |
-| **Bookmark, pin or note** (dodaj zakładkę, przypnij lub dodaj notatkę) | Dodaje wiadomość do zakładek, przypina ją, żeby zostawała w prompcie także poza limitem historii (do 10 na czat), albo dodaje **Private note** (prywatną notatkę). Model nigdy nie widzi notatki, chyba że włączysz **Show the note to the narrator character** (pokaż notatkę postaci narratora). Działa to w czatach z jedną postacią i w czatach grupowych, w których postacie odpowiadają osobno. |
+| **Hide from AI** (ukrycie przed AI) / **Unhide from AI** (odkrycie przed AI) | Wstrzymuje lub wznawia wysyłanie tej wiadomości do modelu. W czacie grupowym w trybie Roleplay ma nazwę **Wybierz, przed kim to ukryć** i otwiera wybór postaci. |
+| **Bookmark, pin or note** (dodaj zakładkę, przypnij lub dodaj notatkę) | Dodaje wiadomość do zakładek, przypina ją, żeby zostawała w prompcie także poza limitem historii (do 10 na czat), albo dodaje **Private note** (prywatną notatkę). Model nigdy nie widzi notatki, chyba że włączysz **Narrator widzi notatkę**. Działa to w czatach z jedną postacią i w czatach grupowych, w których postacie odpowiadają osobno. |
 | **Branch from here** (utworzenie gałęzi stąd) | Kopiuje czat aż do tej wiadomości do nowej gałęzi. Niedostępne w czatach sceny. |
 | **Clone from here** (klonowanie od tego miejsca) | Kopiuje czat sceny aż do tej wiadomości do nowego czatu w trybie Roleplay. Tylko w czatach sceny. |
 | **Peek prompt** (podejrzenie promptu) | Pokazuje dokładny prompt tej odpowiedzi. Tylko na najnowszej wiadomości AI. |
@@ -91,9 +91,9 @@ W nowym układzie na telefonie lub tablecie przesunięcia i długie naciśnięci
 - **Naciśnij i przytrzymaj wiadomość**, żeby zobaczyć jej działania: Wygeneruj ponownie, Edytuj, Kopiuj, Utwórz gałąź i pozostałe. Przytrzymanie wiadomości nie zaznacza jej tekstu. Aby skopiować część wiadomości, otwórz **Edytuj** i zaznacz tam słowa. Przy najnowszej odpowiedzi **⋯** pod nią otwiera te same działania jednym dotknięciem.
 - **Naciśnij i przytrzymaj czat** na liście czatów, żeby zobaczyć te same działania.
 
-Wyłącz gesty przesuwania opcją **Gesty przesuwania na ekranach dotykowych** w **Ustawienia › Skróty › Gesty dotykowe**. Przytrzymanie działa niezależnie od tego ustawienia. Zobacz [Skróty i gesty](../home/shortcuts-and-gestures.md#turning-swipes-off).
+Wyłącz gesty przesuwania opcją **Gesty przesuwania na ekranach dotykowych** w **Ustawienia › Gesty dotykowe** na telefonie albo na końcu **Ustawienia › Ogólne** na tablecie. Przytrzymanie działa niezależnie od tego ustawienia. Zobacz [Skróty i gesty](../home/shortcuts-and-gestures.md#turning-swipes-off).
 
-Przy pierwszym uruchomieniu aplikacji Marinara Engine na telefonie, tablecie lub komputerze krótkie oprowadzenie pokazuje, gdzie co jest na danym urządzeniu, w tym gesty na ekranach dotykowych. Po pierwszej odpowiedzi czatu może pojawić się krótka wskazówka; czat pokazuje najwyżej jedną podczas wizyty. Pomoc dla każdego trybu otwiera się przyciskiem **?** w czacie. Każde oprowadzenie możesz uruchomić ponownie w **Ustawienia › Ogólne › Potwierdzenia i pomoc › Przewodniki**.
+Przy pierwszym uruchomieniu aplikacji Marinara Engine na telefonie, tablecie lub komputerze krótkie oprowadzenie pokazuje, gdzie co jest na danym urządzeniu, w tym gesty na ekranach dotykowych. Po pierwszej odpowiedzi czatu może pojawić się krótka wskazówka; czat pokazuje najwyżej jedną podczas wizyty. Pomoc dla każdego trybu otwiera się przez **Co jest na tym ekranie?** w Ustawieniach czatu (zobacz [Pomoc dla każdego trybu czatu](../home/tutorial.md#help-for-each-chat-mode)). Oprowadzenie możesz uruchomić ponownie, a wskazówki zresetować w **Ustawienia › Ogólne › Potwierdzenia i pomoc › Przewodniki**.
 
 ## Ponowne generowanie, kontynuacja i ponowna próba
 
@@ -127,7 +127,7 @@ Jeśli ostatnia wiadomość jest twoja, a pole wpisywania jest puste, przycisk *
 
 Kliknij **Hide from AI**, żeby w kolejnych turach wiadomość nie trafiała do promptu. Nadal ją widzisz, z etykietą **Hidden from AI** (ukryte przed AI). Kliknij **Unhide from AI**, żeby znów ją wysyłać.
 
-W czacie grupowym w trybie Roleplay przycisk **Hide from AI** otwiera wybór awatarów. Wybierz awatar grupy, żeby ukryć wiadomość przed wszystkimi, albo jedną lub kilka postaci, żeby ukryć ją tylko przed nimi. Znacznik z przekreślonym okiem na wiadomości pokazuje, kto jej nie widzi. W czacie z jedną postacią przycisk od razu ukrywa albo odkrywa wiadomość.
+W czacie grupowym w trybie Roleplay ta opcja ma nazwę **Wybierz, przed kim to ukryć** (albo **Zmień, przed kim to jest ukryte**, gdy wiadomość jest już ukryta) i otwiera wybór awatarów. Wybierz awatar grupy, żeby ukryć wiadomość przed wszystkimi, albo jedną lub kilka postaci, żeby ukryć ją tylko przed nimi. Znacznik z przekreślonym okiem na wiadomości pokazuje, kto jej nie widzi. W czacie z jedną postacią przycisk od razu ukrywa albo odkrywa wiadomość.
 
 Jeśli ukryjesz wiadomość przed jedną postacią, ta postać nadal dostaje zawarty w niej szept, ale nic z reszty wiadomości. Ukrycie przed wszystkimi usuwa też szepty. Zobacz [Szepty i sekrety](../roleplay/getting-started.md#whispers-and-secrets).
 

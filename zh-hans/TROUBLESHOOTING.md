@@ -5,7 +5,7 @@
 ## 先试这几步
 
 1. 强制刷新页面：Windows 或 Linux 上按 <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>R</kbd>，Mac 上按 <kbd>⌘</kbd>+<kbd>Shift</kbd>+<kbd>R</kbd>。
-2. 看服务器控制台（运行 Marinara 的那个终端窗口）里有没有红色报错行。这些行通常会点明真正的问题。如果服务器运行在别处（NAS、VPS、Docker），打开 **Settings → Advanced → Open Console**(设置 → 高级 → 打开控制台)，就能在应用里读到同样的内容。
+2. 看服务器控制台（运行 Marinara 的那个终端窗口）里有没有红色报错行。这些行通常会点明真正的问题。如果服务器运行在别处（NAS、VPS、Docker），打开 **Settings → Advanced → Troubleshooting → Open console**(设置 → 高级 → 故障排查 → 打开控制台)，就能在应用里读到同样的内容。
 3. 要求助的话，先打开 **Debug mode**(调试模式)。见[获取更多帮助](#get-more-help)。
 
 <a id="my-character-does-not-reply"></a>
@@ -50,20 +50,20 @@
 
 1. 打开 **Settings → Advanced → Troubleshooting**(设置 → 高级 → 故障排查)，开启 **Show tap timings**(显示点击耗时)。这只对当前设备生效。
 2. 照常使用应用。左下角附近会出现一个深色小框，列出最近几次点击。
-3. 每行先显示点了什么，再显示 `shown · smooth · longest frame · server`，单位都是毫秒（ms，即千分之一秒）。
+3. 每行先显示点了什么，再显示 `shown · smooth · longest frame · loads`，单位都是毫秒（ms，即千分之一秒）。
 
 | 读数 | 含义 |
 | --- | --- |
 | **shown** | 从点击到屏幕首次发生变化的时间。 |
 | **smooth** | 从点击到屏幕完成变化的时间。绿色表示正常；超过 400 就会变红，这时会感觉到等待。 |
 | **longest frame** | 过程中最长的一次卡顿。 |
-| **server** | 这次点击发出了多少个请求，以及最后一个请求何时完成。短横线表示没有请求。 |
+| **loads** | 这次点击发出了多少个请求，以及最后一个请求何时完成。短横线表示没有请求。 |
 
 可以试试这些办法：
 
-- 如果 **server** 占了 **smooth** 的大部分时间，等待来自服务器或网络，而不是界面。同一 Wi-Fi 下的服务器比通过互联网访问的服务器更快。
-- 如果 **smooth** 很高，而 **server** 是短横线，慢的是界面。暂时关闭主题（连按三次 <kbd>Esc</kbd>，或在地址末尾加上 `?safe`），再点一次同样的地方。如果快了很多，原因就是主题。告诉主题作者，或者参阅[让主题保持流畅](appearance/theme-author-guide.md#keeping-a-theme-fast)。
-- **Settings → Appearance → Effects**(设置 → 外观 → 效果) 里有 **Reduce Ambient Animations & Effects**(减少环境动画和特效) 和 **Reduced paint effects**(降低绘制特效)。两项都能让较慢的设备更流畅。
+- 如果 **loads** 占了 **smooth** 的大部分时间，等待来自服务器或网络，而不是界面。同一 Wi-Fi 下的服务器比通过互联网访问的服务器更快。
+- 如果 **smooth** 很高，而 **loads** 是短横线，慢的是界面。暂时关闭主题（连按三次 <kbd>Esc</kbd>，或在地址末尾加上 `?safe`），再点一次同样的地方。如果快了很多，原因就是主题。告诉主题作者，或者参阅[让主题保持流畅](appearance/theme-author-guide.md#keeping-a-theme-fast)。
+- **Settings → Appearance → Effects**(设置 → 外观 → 效果) 里有 **Reduce ambient effects**(减少环境特效) 和 **Reduced paint effects**(降低绘制特效)。两项都能让较慢的设备更流畅。
 
 报告某处运行缓慢时，附上对应的点击耗时记录。用完后再关掉 **Show tap timings**。
 
@@ -88,11 +88,18 @@ CSRF_TRUSTED_ORIGINS=http://203.0.113.10:7831,https://chat.example.com
 | **No API connection configured for this chat** | 这个聊天没有连接。在 **Connections** 里添加一个，然后给聊天选上。见[连接 AI 服务商](connections/connecting-to-a-provider.md)。 |
 | 模型不接受某个参数 | 打开 **聊天设置 → 高级参数**，关掉提示里点名的那个参数旁边的开关。 |
 | 模型说某个参数是必需的 | 把那个参数的开关打开。 |
-| **This model's chat template needs user and assistant messages to take turns** | 有些本地模型，比如在 llama.cpp 上运行的 Mistral 系模型，需要消息轮流交替。Marinara 会合并连续的消息并重试一次。如果问题依旧，在 **聊天设置 → 高级参数** 里把 **Post-Processing Messages**(消息后处理) 设为 **Single User Message**(单条用户消息)，或者改用没那么严格的聊天模板来运行模型。 |
+| **This model's chat template needs user and assistant messages to take turns** | 有些本地模型，比如在 llama.cpp 上运行的 Mistral 系模型，需要消息轮流交替。Marinara 会合并连续的消息并重试一次。如果问题依旧，在 **聊天设置 → 高级参数** 里把 **Post-processing messages**(消息后处理) 设为 **Send history as one message**(将历史作为一条消息发送)，或者改用没那么严格的聊天模板来运行模型。 |
 | **The AI returned an empty response. Try sending your message again.** | 重新发送。如果反复出现，换一个模型或连接试试。 |
 | **The model declined this request** | 模型拒绝撰写这条回复。在 Game Mode 中，见[模型拒绝生成回合](game/getting-started.md#the-model-declines-a-turn)。其他模式下先重试，再尝试换一个模型、预设或角色卡。 |
 | **A generation is already in progress for this chat** | 还有一条回复正在流式输出。等它结束，或者点击 **Stop**(停止)，然后再试。 |
 | **No connections are marked for the random pool** | 开启了随机路由，但随机池里没有任何连接。添加一个，或者关掉随机路由。 |
+| **The server refused the connection. It may be off, or the port may be wrong.**, **... refused the connection. Is that server running?**, **The server refused the connection. It may be off.** | 该地址没有服务器在监听。启动服务器（Ollama、LM Studio、KoboldCpp 等），检查连接地址中的端口。见[连接本地或自托管模型](connections/local-self-hosted.md#test-the-connection)。 |
+| **Marinara couldn't reach the server. Check the address, and that the server is running.**, **Couldn't reach ...**, **Marinara could not reach ...**, **No answer at this address. Is the server running?**, **Couldn't get a reply: your AI connection couldn't be reached.** | Marinara 没有收到响应。检查地址是否写错，以及网络是否正常。如果服务器在局域网的另一台电脑上，见[连接另一台电脑上的服务器](connections/local-self-hosted.md#reach-a-server-on-another-computer)。如果地址是隧道地址，它可能已经过期：粘贴新的地址。 |
+| **Couldn't reach the server. Check your connection, then use Retry on the reply.**, **Server unreachable** | 浏览器与 Marinara 本身断开了连接，而不是 AI 服务。检查 Marinara 是否仍在运行，再点击回复上的 **Retry**(重试)。Android 用户见[只有把 Termux 切到前台，Marinara 才会恢复响应](#marinara-stops-responding-until-termux-is-in-the-foreground)。 |
+| **The service turned the key down (401). Check the key, or sign in again.**, **Key not accepted (401). Check that you copied all of it.**, **Couldn't get a reply: your AI connection turned the request down. Check its key or account.** | 服务没有接受密钥（401 或 403）。在连接中重新粘贴密钥，不要带空格，并检查账号是否有效、是否还有额度。 |
+| **Nothing was found at this address or model ID (404). Check both.**, **The server answered 404. Check the address.**, **Address not found.** | 地址可以访问，但地址不对。OpenAI 兼容地址通常以 `/v1` 结尾（例如 `http://localhost:1234/v1`）。也要检查模型名称。见[常见本地服务器的地址](connections/local-self-hosted.md#addresses-of-common-local-servers)。 |
+| **This model or its server doesn't accept tool calls. Pick a model that does.**, **One of Professor Mari's tools could not run.** | Professor Mari 的连接可能不接受工具调用，有些本地服务器和代理就不支持。给她换一个连接，或选择支持工具调用的模型。见[为她选择连接](home/professor-mari.md#pick-a-connection-for-her)。 |
+| **The server took too long to answer. It may be busy; try again in a moment.** | 服务器没有及时响应。本地服务器可能还在载入模型，在线服务则可能正忙。稍等再发送。测试消息会在 120 秒后停止等待；点击 **Cancel**(取消) 可以提前停止。 |
 | 每条消息都以网络错误失败，而你的电脑只能通过代理上网 | 把这个代理告诉 Marinara。见[出站 HTTP 代理](CONFIGURATION.md#outbound-http-proxy)。 |
 
 ## 更新之后
@@ -301,7 +308,7 @@ pnpm --config.trustPolicy=off --config.confirmModulesPurge=false install --froze
 
 ## Card Browser 相关问题
 
-**Card Browser**(角色卡浏览器) 用来搜索公开的角色站点。用 **Characters**(角色) 或 **Personas**(用户角色) 面板顶部的 **Download**(下载) 按钮打开它。
+**Card Browser**(角色卡浏览器) 用来搜索公开角色网站。点击 **Library → Characters**(资料库 → 角色) 或 **Library → Personas**(资料库 → 用户角色) 顶部的 **Browse online**(在线浏览) 即可打开。（经典布局中，它是 **Characters**(角色) 或 **Personas**(用户角色) 面板顶部的 **Download**(下载) 按钮。）
 
 - **JannyAI 显示 Cloudflare 拦截。** 用同一个浏览器访问一次 JannyAI 网站，通过验证后再重试。
 - **重启后 Pygmalion 登录失效。** 这是正常现象。这个登录只保存在服务器内存里。打开登录窗口，重新粘贴你的 Token。

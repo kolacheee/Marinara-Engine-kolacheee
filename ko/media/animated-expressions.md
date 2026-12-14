@@ -23,12 +23,12 @@ Animated expression GIF conversion requires ffmpeg. Install ffmpeg and make it a
 
 ## 애니메이션 표정 생성하기
 
-정지 스프라이트를 만들 때와 같은 창을 사용합니다.
+정지 스프라이트를 만들 때와 같은 스프라이트 생성기를 사용합니다.
 
 1. 캐릭터는 **Character Editor**(캐릭터 편집기)를, 페르소나는 **Persona Editor**(페르소나 편집기)를 여세요.
-2. **Sprites**(스프라이트) 탭을 열고 **Facial Expressions**(표정) 카테고리를 여세요.
-3. **Generate Sprite**(스프라이트 생성)를 클릭하세요. **Generate Sprites**(스프라이트 생성) 창이 열립니다.
-4. **Generate animated portraits**(애니메이션 초상화 생성)를 체크하세요. 창이 애니메이션 모드로 바뀝니다. 이미지 선택기가 동영상 선택기로 바뀌고, 스프라이트 시트용 격자 컨트롤이 사라지며, Marinara가 표정을 하나씩 만듭니다.
+2. **Images**(이미지) 탭을 클릭한 다음 그 위쪽의 **Sprites**(스프라이트)를 클릭하세요. **Character sprites**(캐릭터 스프라이트)에서 **Facial Expressions**(표정) 카테고리를 고르세요.
+3. **Add sprites**(스프라이트 추가)를 클릭한 다음 **Generate sprite**(스프라이트 생성)를 클릭하세요. 스프라이트 목록 대신 생성기가 열립니다.
+4. **Generate animated portraits**(애니메이션 초상화 생성)를 체크하세요. 생성기가 애니메이션 모드로 바뀝니다. 이미지 선택기가 동영상 선택기로 바뀌고, Marinara가 표정을 하나씩 별도의 클립으로 만듭니다.
 5. 동영상 연결을 고르세요.
 6. 서비스가 캐릭터의 생김새를 알 수 있도록 **Appearance description**(외형 설명)을 채우세요.
 7. 생성할 표정을 고르세요.
@@ -38,7 +38,7 @@ Animated expression GIF conversion requires ffmpeg. Install ffmpeg and make it a
 
 애니메이션 표정은 하나씩 만들어지므로 정지 스프라이트보다 오래 걸립니다. 처음에는 몇 개만 만들어 보세요.
 
-**Expose media prompts before sending**(전송 전에 미디어 프롬프트 표시)이 켜져 있으면(**Settings → Media → Generation defaults**(설정 → 미디어 → 생성 기본값)) Marinara가 잠시 멈추므로, 각 프롬프트가 서비스로 가기 전에 읽고 고칠 수 있습니다.
+**Review prompts before sending**(전송 전 프롬프트 검토)이 켜져 있으면(**Settings → Media → Generation defaults**(설정 → 미디어 → 생성 기본값)) Marinara가 잠시 멈추므로, 각 프롬프트가 서비스로 가기 전에 읽고 고칠 수 있습니다.
 
 ## 길이와 형태
 

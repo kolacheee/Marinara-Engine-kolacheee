@@ -24,12 +24,15 @@ SillyTavern에서 쓰던 기능은 대부분 Marinara Engine(이하 Marinara)에
 | Data Bank | [지식 소스](../agents/knowledge-sources.md) | Library → **Agents** → **Knowledge Retrieval**(지식 검색) 또는 **Knowledge Router**(지식 라우터), 그다음 채팅별로 켜기(Roleplay) | [위치 보기](#show-knowledgeSources) |
 | API Connections, Connection Profiles | [연결](../connections/connecting-to-a-provider.md) | Library → **Connections**(연결) | [위치 보기](#show-connections) |
 | Prompt Itemization | [Peek Prompt](../chats/peek-prompt.md) | 가장 최근 AI 답변 → **⋯** → **Peek prompt**(프롬프트 미리보기) | [위치 보기](#show-peekPrompt) |
+| AIO Prompt Viewer 확장 | [AIO](../prompts/prompt-viewer.md) | 상단 표시줄의 **AIO** 버튼(🥞), 또는 `aio` 검색 | |
 | 체크포인트, 분기 | [분기](../chats/branches.md) | 메시지 → **Branch from here**(여기서 분기) | [위치 보기](#show-branches) |
 | 스와이프, 다시 굴리기 | [스와이프](../chats/messages.md) | 답변 아래 화살표, 또는 터치스크린에서 스와이프 | [위치 보기](#show-swipes) |
 | Persona Management | [페르소나](../characters/personas.md) | Library → **Personas**(페르소나) | [위치 보기](#show-personas) |
 | UI 테마, 사용자 지정 CSS | [테마와 CSS 테마](../appearance/custom-css-themes.md) | Settings(설정) → **Appearance**(모양) | [위치 보기](#show-themes) |
 
 **Show me**는 가능하면 페이지를 열거나 해당 단계를 시작합니다. Peek Prompt나 기억처럼 채팅 안에 있는 기능은 먼저 채팅을 여세요. 그렇지 않으면 가이드가 열립니다. Author's Note는 Chat settings에서 찾을 수 있는 위치를 설명하는 가이드를 엽니다.
+
+아무것도 보내기 전에 전체 프롬프트를 보고 원하는 부분을 그 자리에서 편집하려면 **AIO**(상단 표시줄의 🥞 버튼)를 여세요. [AIO: 올인원 프롬프트 뷰어](../prompts/prompt-viewer.md)를 참고하세요.
 
 ## 다르게 작동하는 기능
 
@@ -39,7 +42,7 @@ SillyTavern에서 쓰던 기능은 대부분 Marinara Engine(이하 Marinara)에
 - **작가 노트.** SillyTavern의 메시지 계산 방식에 따라 N개 메시지마다 채팅의 지정한 깊이에 들어갑니다. 역할이 **System**(시스템)이고 **Post-processing messages**(메시지 후처리)가 기본값인 **Merge same-role messages**(적용)이면, 그 깊이에 있는 내 메시지나 AI 메시지 안에 들어갑니다. 역할이 **User**(유저)나 **Assistant**(어시스턴트)이면 별도 메시지 대신 해당 깊이의 내 메시지나 캐릭터 메시지에 추가됩니다. **Peek prompt**에 들어간 위치가 표시됩니다.
 - **그룹 채팅.** Roleplay에서는 기본적으로 내레이터 한 명이 모든 캐릭터를 연기하여 토큰을 덜 사용합니다. SillyTavern처럼 캐릭터마다 차례로 답하게 하려면 Chat settings → **Group chat**(그룹 채팅)을 열고 모드를 바꾸세요. SillyTavern에서 가져온 그룹은 이미 **Individual**(개별) 모드를 사용합니다.
 - **키.** Roleplay에서 Enter는 새 줄을 추가하고 **Ctrl+Enter**는 전송합니다. Conversation과 Game에서는 Enter로 전송합니다. 모드마다 바꾸려면 Settings → **Chatting** → **Message box**의 **Send on Enter**(엔터 키로 전송)를 사용하세요. 화살표 키로 스와이프 사이를 이동하려면 같은 탭의 **Editing & swipes**(편집 및 스와이프) 아래에서 **Left/Right Arrow move between swipes**(왼쪽/오른쪽 화살표로 스와이프 전환)를 켜야 합니다. 한 번의 클릭으로 SillyTavern의 키 설정을 쓰려면 Settings → **Chatting** → **Message box**의 **Use SillyTavern keys**(SillyTavern 키 사용)를 켜세요(설정이나 **Ctrl+K**에서 "SillyTavern keys"를 검색해도 됩니다). 두 설정이 모두 켜지며, 끄면 둘 다 기본값으로 돌아갑니다. 폴더 가져오기에서도 같은 옵션을 제공합니다([SillyTavern 폴더 가져오기](importing-from-sillytavern.md#import-a-sillytavern-folder) 참고).
-- **Quick Replies.** 여기서는 **Send**(전송) 옆에서 한 번 클릭하는 동작인 **Post only**(단순 작성), **Guide reply**(지시 작성), **Impersonate**(유저 사칭)를 뜻합니다. 처음부터 켜져 있으며 **Send** 옆의 점 세 개 버튼 안에 있습니다. 숨기거나 표시할 항목을 고르려면 Settings → **Chatting** → **Message box**의 **Quick replies**를 사용하세요. **Custom quick replies**(사용자 지정 퀵 리플라이) 아래의 **Add**(추가)로 고정 메시지, 매크로 또는 슬래시 명령을 보내는 버튼을 직접 만들 수 있습니다. SillyTavern의 Quick Reply 세트는 가져오지 않습니다.
+- **Quick Replies.** 여기서는 **Send**(전송) 옆에서 한 번 클릭하는 동작인 **Post only**(단순 작성), **Guide reply**(지시 작성), **Impersonate**(유저 사칭)를 뜻합니다. Roleplay에는 네 번째로 **Impersonate as draft**(Impersonate 초안 작성)도 있습니다(또는 **Impersonate and post**(Impersonate 후 게시), **Impersonate**가 하지 않는 쪽). 처음부터 켜져 있으며 **Send** 옆의 점 세 개 버튼 안에 있습니다. 숨기거나 표시할 항목을 고르려면 Settings → **Chatting** → **Message box**의 **Quick replies**를 사용하세요. **Custom quick replies**(사용자 지정 퀵 리플라이) 아래의 **Add**(추가)로 고정 메시지, 매크로 또는 슬래시 명령을 보내는 버튼을 직접 만들 수 있습니다. SillyTavern의 Quick Reply 세트는 가져오지 않습니다.
 - **World Info 설정.** SillyTavern은 스캔 깊이, 재귀 스캔과 예산을 전역 World Info 설정에 저장합니다. 여기서는 로어북마다 자체 설정이 있습니다. 폴더를 가져오면 SillyTavern의 설정이 가져온 로어북에 복사됩니다. World Info 파일 하나를 가져오면 스캔 깊이는 2, 재귀 스캔은 꺼짐으로 설정됩니다. 단, 항목에서 재귀 스캔 스위치를 쓰는 경우는 예외이며, 가져오기 결과에 어떤 설정이 적용되었는지 표시됩니다.
 - **캐릭터 정규식.** 카드의 정규식 스크립트는 해당 캐릭터에만 적용됩니다. 그 캐릭터가 있는 채팅은 프리셋이나 저장된 채팅 레이아웃에서 다른 모드를 지정하지 않았다면 **Scoped regex scripts**(범위 지정 정규식 스크립트)가 **Exclusive**(단독)로 설정되어 시작합니다. 따라서 SillyTavern처럼 스크립트가 그 캐릭터의 메시지를 바꿉니다. [정규식 스크립트](../extending/regex-scripts.md#the-per-chat-scoped-regex-scripts-setting)를 참고하세요.
 - **기본 정규식.** 모든 설치본에는 AI로 보내는 내용에서 HTML을 제거하는 전역 스크립트 **Clean HTML (Outgoing Prompt)**가 있습니다. 메시지에는 HTML이 계속 표시됩니다. Chub에서 흔히 볼 수 있는 HTML로 서식을 지정한 카드는 그 서식 없이 텍스트를 보냅니다. AI가 HTML을 봐야 하는 카드라면 Library → **Regex scripts**에서 이 스크립트를 끄세요.

@@ -71,7 +71,7 @@ World Maps 页面会显示已安装的版本和就绪状态、连接级的世界
 
 1. 打开 Roleplay 聊天，点击 **Chat settings**。
 2. 开启 **Enable agents**。
-3. 在 **Tracker Agents** 下面启用 **World Maps**。
+3. 在 **Adventure tools**(冒险工具) 下面启用 **World Maps**。
 4. 打开 **Edit world map** 或 **World map library**。在支持的 Engine 上，桌面端顶栏的地球仪按钮打开的是同一个资源库。手机端则用 Chats 抽屉里的地球仪按钮。
 
 不管从哪里打开，资源库的行为都一样。要一份独立的模板副本就用 **Add to chat**，要一个长期共享的世界就用 **Link to chat**。
@@ -318,8 +318,7 @@ Game 里可以同时存在两套地图系统：
 
 当一张符合条件的地点参考图被附上时，图像流程会加上这条指令：
 
-> Location handling: an attached location reference image is available. Use it
-> to set the scene location.
+> Location handling: an attached location reference image is available. Use it to set the scene location.
 
 各家服务商对参考图数量各有上限。请求里明确指定的参考图和角色参考图，都会挤占自动参考图的位置。
 
@@ -457,7 +456,7 @@ World Maps 用到世界设定的地方有两处：
 
 ### Chat settings 里找不到 World Maps
 
-安装这个包，然后重启 Marinara。聊天必须是 Roleplay 或 Game。开启 **Enable agents**，然后在 **Tracker Agents** 下面启用 **World Maps**。
+安装这个包，然后重启 Marinara。聊天必须是 Roleplay 或 Game。开启 **Enable agents**，然后在 **Adventure tools** 下面启用 **World Maps**。
 
 ### 世界资源库里没有 Add to chat 或 Link to chat
 

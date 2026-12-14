@@ -168,7 +168,7 @@ Professor Mariは質問の前に約15,000トークン(自身の指示とツー�
 
 ### 推論モデル
 
-モデルの推論が`reasoning_content`、`<think>`、`<thinking>`、`<thought>`タグの中、またはGemmaのチャンネルマーカーで届く場合、Marinaraは**View model thoughts**(モデルの思考を表示)の中に隠します。ほかの囲みは、**詳細パラメーター**の**Thinking Tags**(思考のタグ)に追加してください。**Reasoning Effort: Off**(推論の度合い: オフ)では、`reasoning_effort: "none"`と`chat_template_kwargs: {"enable_thinking": false}`を送信し、Qwen 3などのチャットテンプレートで推論をオフにします。それ以外のレベルは、どこで動かしていても受け付ける一部のモデル系統(Kimi K3、OpenAIのGPT-5以降など)を除き、自分のサーバー上のモデルには送信しません。そのため、**詳細パラメーター**ではReasoning Effortが送信されないと表示されます。
+モデルの推論が`reasoning_content`、`<think>`、`<thinking>`、`<thought>`タグの中、またはGemmaのチャンネルマーカーで届く場合、Marinaraは**View model thoughts**(モデルの思考を表示)の中に隠します。ほかの囲みは、**詳細パラメーター**の**思考のタグ**に追加してください。**Reasoning Effort: Off**(推論の度合い: オフ)では、`reasoning_effort: "none"`と`chat_template_kwargs: {"enable_thinking": false}`を送信し、Qwen 3などのチャットテンプレートで推論をオフにします。それ以外のレベルは、どこで動かしていても受け付ける一部のモデル系統(Kimi K3、OpenAIのGPT-5以降など)を除き、自分のサーバー上のモデルには送信しません。そのため、**詳細パラメーター**ではReasoning Effortが送信されないと表示されます。
 
 ### Docker内のMarinara
 

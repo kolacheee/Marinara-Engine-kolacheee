@@ -202,7 +202,7 @@ Knowledge Retrievalより費用を抑えられる代替手段です。ロアブ�
 
 - **フェーズ**: Post-Processing。
 - **使える場所**: Roleplayのみ。
-- **主な設定**: **Chat settings → Agents → Tracker Agents**(チャット設定 → エージェント → トラッカーエージェント)で追加し、**Configure Beholder**を開いて、接続、モデル、プロンプト、コンテキスト、出力上限を選びます。**Add as Prompt Section**はデフォルトでオンです。
+- **主な設定**: **チャット設定 → エージェント → トラッカー**で追加し、**Configure Beholder**を開いて、接続、モデル、プロンプト、コンテキスト、出力上限を選びます。**Add as Prompt Section**はデフォルトでオンです。
 - **プロンプトテンプレート**: Beholderの接続先のモデルに合うテンプレートを選んでください。Marinaraはモデルを検出できないため、手動で選びます。選択を誤っても致命的ではありませんが、結果が悪くなります。
   - **SOTA model — one prompt**(高性能モデル用、1プロンプト、デフォルト): すべての追跡項目を1回の呼び出しで処理します。高性能な汎用モデルを使ってください。
   - **Beholder local model — five passes**(Beholderローカルモデル用、5回処理): 追跡レーンごとに1回ずつ、範囲を絞った呼び出しを5回行います。自分のコンピューターで動かす、目的別に訓練した[Beholder](https://huggingface.co/GetBeholder/Beholder-GGUF)抽出モデル向けです(例: koboldcppやllama.cppの背後で動かす`Beholder-Q8_0.gguf`)。このモデルは1レーンずつ回答するため、単一プロンプトのテンプレートでは状態の一部しか返しません。オフラインで動き、料金はかかりません。
@@ -239,7 +239,7 @@ Knowledge Retrievalより費用を抑えられる代替手段です。ロアブ�
 - **フェーズ**: Post-Processing。インベントリーのコンテキストは後続の返信に渡されます。
 - **使える場所**: Roleplay。追跡するのは有効なペルソナで、パーティーメンバーやNPCではありません。
 - **提供状況**: Engine **2.4.6+**が必要です。
-- **セットアップ**: インストールし、案内が表示されたら再起動します。各Roleplayチャットで、**Chat settings → Agents**(チャット設定 → エージェント)でエージェントをオンにし、**Tracker Agents**(トラッカーエージェント)にQuartermasterを追加して、モデル接続を選びます。ドックは、Tracker panelの上にある起動ボタンから開きます。
+- **セットアップ**: インストールし、案内が表示されたら再起動します。各Roleplayチャットで、**Chat settings → Agents**(チャット設定 → エージェント)でエージェントをオンにし、**トラッカー**にQuartermasterを追加して、モデル接続を選びます。ドックは、Tracker panelの上にある起動ボタンから開きます。
 - **主な操作**: アイテムの装備と保管、衣装の保存、インベントリーの復元や最近のトラッカー変更の取り消し、チャットの設定のエクスポートとインポートができます。画像生成には専用の画像接続を使います。外見マクロやアバターの置き換えをオンにする前に、[Quartermasterパッケージガイド](https://github.com/Pasta-Devs/Marinara-Agents/blob/main/packages/quartermaster/README.md)を確認してください。
 
 ### Relationship Tracker
@@ -249,7 +249,7 @@ Roleplayグループチャットのキャラクターカード間の関係と、
 - **フェーズ**: Post-Processing。関係のコンテキストは後続の返信に渡されます。
 - **使える場所**: Roleplayグループチャット。
 - **提供状況**: Engine **2.4.4+**(4.0.0未満)が必要です。
-- **セットアップ**: インストールし、案内が表示されたら再起動します。各Roleplayチャットで、**Chat settings → Agents**(チャット設定 → エージェント)でエージェントをオンにし、**Tracker Agents**(トラッカーエージェント)に追加して、モデル接続を選びます。ネットワークはTracker panelに表示されます。そこで**All relationships**(すべての関係)か**Scene-only relationships**(シーン内の関係のみ)を一度選ぶと、そのチャットで使い始められます。
+- **セットアップ**: インストールし、案内が表示されたら再起動します。各Roleplayチャットで、**Chat settings → Agents**(チャット設定 → エージェント)でエージェントをオンにし、**トラッカー**に追加して、モデル接続を選びます。ネットワークはTracker panelに表示されます。そこで**All relationships**(すべての関係)か**Scene-only relationships**(シーン内の関係のみ)を一度選ぶと、そのチャットで使い始められます。
 - **主な操作**: プロンプトのコンテキストに使う**All relationships**か**Scene-only relationships**、最近のメッセージを解析する**Update from History**(履歴から更新)、手動の編集とロック、**Resume automatic updates**(自動更新を再開)です。**チャット履歴**(デフォルト5メッセージ)、**Presence lookback**(登場確認の遡及件数、デフォルト15)、履歴解析のメッセージ数は別々の設定です。[Relationship Trackerパッケージガイド](https://github.com/Pasta-Devs/Marinara-Agents/blob/main/packages/relationship-tracker/README.md)を参照してください。
 
 ### Memory Nag

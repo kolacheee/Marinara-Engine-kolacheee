@@ -127,7 +127,7 @@ Aby wrócić do domyślnego promptu, wpisz `/impersonate_prompt reset`. Odpowied
 
 Quick replies dodają obok **Send** alternatywy dostępne jednym kliknięciem, więc nie trzeba wpisywać komendy slash.
 
-Szybkie odpowiedzi są domyślnie włączone wraz ze wszystkimi trzema akcjami. Aby je zmienić:
+Szybkie odpowiedzi są domyślnie włączone wraz ze wszystkimi trzema akcjami, które możesz wybrać w ustawieniach. W czacie Roleplay menu pokazuje cztery, bo **Impersonate** dodaje akcję towarzyszącą (**Impersonate jako szkic** lub **Impersonate i wyślij**). Aby je zmienić:
 
 1. Otwórz **Ustawienia → Czatowanie → Pole wiadomości**.
 2. Wyłącz **Szybkie odpowiedzi**, żeby ukryć przycisk, albo rozwiń tę pozycję, żeby wybrać akcje, które mają się pojawić.

@@ -4,15 +4,16 @@ Usuń na stałe wszystkie dane albo ich część za pomocą sekcji **Usuń dane*
 
 Aby usunąć jeden czat albo jedną postać, użyj ich własnych przycisków usuwania. Zobacz [Zarządzanie listą czatów](../chats/managing-chats.md) i [Tworzenie i edycja postaci](../characters/creating-and-editing-characters.md).
 
-**Zanim zaczniesz:** zrób kopię zapasową. Nie ma kosza ani żadnego odzysku. Zobacz [Kopia zapasowa i przywracanie danych aplikacji Marinara](backup-and-restore.md). Jeśli korzystasz z aplikacji Marinara Engine z innego urządzenia, potrzebujesz też sekretu administratora. Zobacz [Dostęp zdalny](../REMOTE_ACCESS.md).
+**Zanim zaczniesz:** zrób kopię zapasową. **Usuń dane** nie korzysta z sekcji [Ostatnio usunięte](../chats/managing-chats.md#recently-deleted): dane usuwa na stałe. Ostatnio usunięte przechowuje tylko elementy usuwane pojedynczo, przez 30 dni. Krok z ostrzeżeniem zawiera pole **Najpierw zapisz kopię zapasową**, które kopiuje wszystko do folderu `backups` przed usunięciem. Zobacz [Kopia zapasowa i przywracanie danych aplikacji Marinara](backup-and-restore.md). Jeśli korzystasz z aplikacji Marinara Engine z innego urządzenia, potrzebujesz też sekretu administratora. Zobacz [Dostęp zdalny](../REMOTE_ACCESS.md).
 
 ## Wyczyść wybrane kategorie
 
 1. Otwórz **Ustawienia → Dane** i przejdź do sekcji **Usuń dane**.
-2. Zaznacz każdą kategorię, którą chcesz usunąć. Przycisk **Select All** (zaznacz wszystko) zaznacza wszystkie pola. Gdy zaznaczone są już wszystkie, ten sam przycisk zmienia nazwę na **Clear Selection** (wyczyść zaznaczenie) i odznacza je.
+2. Zaznacz każdą kategorię, którą chcesz usunąć. Przycisk **Zaznacz wszystko** zaznacza wszystkie pola. Gdy zaznaczone są już wszystkie, ten sam przycisk zmienia nazwę na **Wyczyść zaznaczenie** i odznacza je.
 3. Kliknij **Wyczyść wybrane dane**. Przycisk jest nieaktywny, dopóki nie zaznaczysz kategorii.
 4. Przeczytaj ostrzeżenie. Pokazuje, ile kategorii wybrano.
-5. Kliknij **Confirm Delete** (potwierdź usunięcie) albo **Cancel** (anuluj), aby przerwać. Nic nie zostanie usunięte, dopóki nie potwierdzisz.
+5. Opcjonalnie: zaznacz **Najpierw zapisz kopię zapasową**. Trwa to dłużej i wymaga wolnego miejsca mniej więcej równego rozmiarowi danych. Jeśli tworzenie kopii się nie uda, nic nie zostanie usunięte.
+6. Kliknij **Potwierdź usunięcie** albo **Anuluj**, aby przerwać. Nic nie zostanie usunięte, dopóki nie potwierdzisz.
 
 Gdy operacja się uda, pojawia się komunikat, że wybrane dane zostały wyczyszczone. Jeśli żądanie się nie powiedzie, pojawia się komunikat o błędzie ("Failed to clear selected data."). Część danych mogła już zostać wyczyszczona, więc sprawdź, co zostało. Sprawdź też, czy masz dostęp administratora.
 
@@ -20,7 +21,8 @@ Gdy operacja się uda, pojawia się komunikat, że wybrane dane zostały wyczysz
 
 1. W sekcji **Usuń dane** kliknij **Wyczyść wszystkie dane**. Nie musisz zaznaczać żadnego pola.
 2. Ostrzeżenie pyta: "Delete all supported data categories except Professor Mari? There is no undo."
-3. Kliknij **Confirm Delete** albo **Cancel**, aby przerwać.
+3. Opcjonalnie: zaznacz **Najpierw zapisz kopię zapasową**.
+4. Kliknij **Potwierdź usunięcie** albo **Anuluj**, aby przerwać.
 
 Efekt jest taki sam, jak po zaznaczeniu wszystkich ośmiu pól.
 
@@ -30,26 +32,26 @@ Każda kategoria usuwa tylko to, co wymienia jej wiersz, z wyjątkiem folderu ga
 
 | Kategoria | Co usuwa |
 | --- | --- |
-| **Chats & Messages** (czaty i wiadomości) | Wszystkie czaty wraz z zawartością oraz cały folder `gallery` i filmy scen gry. |
+| **Czaty i wiadomości** | Wszystkie czaty wraz z zawartością oraz cały folder `gallery` i filmy scen gry. |
 | **Characters** (postacie) | Wszystkie postacie i grupy wraz z awatarami, oprócz Professor Mari. |
 | **Personas** (persony) | Wszystkie persony i grupy wraz z awatarami. |
 | **Lorebooks** (lorebooki) | Wszystkie lorebooki, wpisy i foldery. |
 | **Presety** | Wszystkie presety promptów i ich foldery, poza **Marinara's Universal Preset**, który wraca do wbudowanej wersji. |
 | **Połączenia** | Wszystkie zapisane połączenia oraz powiązane z nimi wybory modeli i ustawienia głosu. |
-| **Automation & Addons** (automatyzacja i dodatki) | Wszystkie ustawienia agentów, własne narzędzia, skrypty regex i zsynchronizowane motywy. Nie dotyczy to Personal Extensions ani External Extensions. |
-| **Media & Assets** (multimedia i zasoby) | Pliki teł, awatarów, sprite'ów, galerii, filmów scen, czcionek i źródeł wiedzy. |
+| **Automatyzacja i dodatki** | Wszystkie ustawienia agentów, własne narzędzia, skrypty regex i ich foldery oraz zsynchronizowane motywy. Nie dotyczy to Personal Extensions ani External Extensions. |
+| **Multimedia i zasoby** | Pliki teł, awatarów, sprite'ów, galerii, filmów scen, czcionek i źródeł wiedzy. |
 
 Więcej szczegółów:
 
-- **Chats & Messages** usuwa też swipe'y (kilka odpowiedzi zachowanych w jednej wiadomości), wspomnienia, wyniki agentów, stan gry i obrazy czatów.
+- **Czaty i wiadomości** usuwa też swipe'y (kilka odpowiedzi zachowanych w jednej wiadomości), wspomnienia, wyniki agentów, stan gry i obrazy czatów.
 - **Characters** i **Personas** usuwają też modele awatarów 2D i 3D.
 - **Presety** usuwa też ich grupy, sekcje i zmienne. **Marinara's Universal Preset** zostaje i staje się domyślny, jeśli wcześniej domyślny był inny preset. Twoje zmiany w nim są zastępowane wbudowaną wersją.
 - **Connections** czyści też ustawienia zamiany tekstu na mowę i mowy na tekst, modele wybrane dla funkcji oraz klucz API Tripo zapisany na stronie **3D Avatars**.
-- **Automation & Addons** usuwa też wyniki agentów, pamięć agentów, foldery agentów i widgety agentów na ekranie głównym.
-- **Media & Assets** usuwa też listę zasobów i obrazy czatów.
+- **Automatyzacja i dodatki** usuwa też wyniki agentów, pamięć agentów, foldery agentów i widgety agentów na ekranie głównym.
+- **Multimedia i zasoby** usuwa też listę zasobów i obrazy czatów.
 - Pliki źródeł wiedzy to pliki, które wgrano dla agentów wiedzy. Zsynchronizowane motywy to twoje własne motywy zapisane w aplikacji Marinara Engine, w tym pobrane motywy startowe. Motywy startowe możesz pobrać ponownie z galerii motywów.
 
-Niektóre kategorie sięgają do plików poza swoją nazwą. **Chats & Messages** usuwa cały folder `gallery`, w tym obrazy z galerii postaci i person, nawet jeśli nie zaznaczono **Characters** ani **Personas**.
+Niektóre kategorie sięgają do plików poza swoją nazwą. **Czaty i wiadomości** usuwa cały folder `gallery`, w tym obrazy z galerii postaci i person, nawet jeśli nie zaznaczono **Characters** ani **Personas**.
 
 Czyszczenie nie rusza innych ustawień, folderu `backups/` ani pliku `.encryption-key`. Zostawia też Personal Extensions, zasoby trybu Game Mode, własne emoji i naklejki, twój dźwięk powiadomień oraz obrazy lorebooków, presetów, agentów i połączeń, a także pliki pamięci długoterminowej. Zobacz [Gdzie Marinara przechowuje dane](where-data-is-stored.md).
 

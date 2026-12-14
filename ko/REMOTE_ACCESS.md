@@ -1,12 +1,24 @@
 # 원격 접근: 로그인과 IP 허용 목록
 
-이 가이드에서는 휴대폰, 노트북, Docker 컨테이너처럼 다른 기기에서 Marinara Engine에 접근하는 방법을 설명합니다. 주된 선택지는 로그인입니다. IP 허용 목록, 로그인 프록시, HTTPS, 관리자 시크릿, "save blocked" CSRF 메시지도 함께 다룹니다. 여기 나오는 설정은 거의 전부 앱이 아니라 서버의 `.env` 파일에 있습니다.
+이 가이드에서는 휴대폰, 노트북, Docker 컨테이너처럼 다른 기기에서 Marinara Engine에 접근하는 방법을 설명합니다. 집 Wi-Fi에 연결된 휴대폰에서 열려면 바로 아래의 5단계만 따르면 됩니다. 나머지에서는 주된 선택지인 로그인과 IP 허용 목록, HTTPS, 관리자 시크릿을 다룹니다. 리버스 프록시, 로그인 프록시, "save blocked" CSRF 메시지는 끝의 [참고](#reference)에 있습니다.
 
 이 가이드에서 반복해서 쓰는 용어를 먼저 정리합니다.
 
 - `.env` 파일: Marinara Engine 폴더 안, `package.json` 옆에 있는 일반 텍스트 설정 파일입니다.
 - 루프백: 서버를 실제로 실행하고 있는 컴퓨터입니다. 주소는 `127.0.0.1` 또는 `localhost`입니다.
 - 원격 접근: 서버를 실행하는 컴퓨터가 아닌 다른 기기에서 Marinara를 여는 것입니다.
+
+## 휴대폰에서 Marinara 열기(같은 Wi-Fi)
+
+가장 흔한 경우입니다. 집 컴퓨터에서 Marinara를 실행하고, 같은 Wi-Fi의 휴대폰이나 태블릿에서 열려고 합니다.
+
+1. 컴퓨터에서 `start.bat`, `start.sh`, `start-termux.sh` 또는 Windows 설치 프로그램인 런처로 Marinara를 시작하세요. 런처는 다른 기기의 접속을 허용합니다. 대신 `pnpm start`로 실행한다면 먼저 `.env` 파일에 `HOST=0.0.0.0`을 추가하세요. Docker나 Podman에서는 먼저 [다른 기기에서 Marinara 열기](installation/containers.md#open-marinara-from-another-device)를 따르세요.
+2. 로그인을 설정하세요. 컴퓨터에서 `http://localhost:7860`을 열고 **Settings → Advanced → Access**(설정 → 고급 → 접근)로 이동해 **Remote login**(원격 로그인)에서 사용자 이름과 비밀번호를 설정하세요. (또는 휴대폰에서 Marinara를 여세요. 접근을 차단하는 페이지에 서버 로그의 1회용 설정 코드를 입력할 수 있습니다.)
+3. 컴퓨터의 로컬 IP 주소를 확인하세요. Windows에서는 `ipconfig`를 실행하고 **IPv4 Address**(IPv4 주소)를 확인하세요. macOS나 Linux에서는 `hostname -I`를 실행하세요. 주소는 `192.168.1.50` 같은 형태입니다.
+4. 같은 Wi-Fi에 연결된 휴대폰에서 브라우저로 `http://192.168.1.50:7860`을 여세요. 내 주소로 바꾸고, `PORT`를 바꿨다면 바꾼 포트를 쓰세요.
+5. 사용자 이름과 비밀번호로 로그인하세요. 브라우저는 로그인된 상태를 유지합니다.
+
+집 밖이나 다른 네트워크에서는 Tailscale을 쓰세요. [Tailscale로 어디서나 접속하기](REMOTE_ACCESS.md#connect-from-anywhere-with-tailscale)를 참고하세요. iPhone은 [iOS와 iPadOS](installation/ios-pwa.md)를 참고하세요. 페이지가 열리지 않으면 [문제 해결](TROUBLESHOOTING.md)을 참고하세요.
 
 <a id="connect-from-anywhere-with-tailscale"></a>
 
@@ -127,6 +139,8 @@ Basic Auth를 켜 두어도 비밀번호를 건너뛰는 클라이언트가 있�
 
 중요: Basic Auth는 비밀번호를 인코딩할 뿐 암호화하지는 않습니다. 암호화되지 않은 통신을 들여다보는 사람은 비밀번호를 그대로 읽을 수 있습니다. Marinara를 공용 인터넷에 공개한다면 Basic Auth와 HTTPS를 함께 쓰세요(아래 참고).
 
+<a id="option-2-ip-allowlist"></a>
+
 ## 선택지 2: IP 허용 목록
 
 IP 허용 목록은 지정한 주소를 비밀번호 없이 통과시킵니다. 기기의 IP 주소가 잘 바뀌지 않을 때 잘 맞습니다. 주소나 범위를 쉼표로 구분해 적으세요.
@@ -142,9 +156,10 @@ IP_ALLOWLIST=192.168.1.0/24,203.0.113.42
 IP 허용 목록의 동작 방식입니다.
 
 - 목록에 없는 주소는 **403 Forbidden**으로 거부됩니다. 신뢰하는 Tailscale 및 Docker 피어와 `TRUSTED_AUTH_PROXY`는 루프백처럼 계속 통과합니다.
+- 목록에 있는 기기는 IP 주소, `localhost`, 이 컴퓨터의 이름(예: `mypc` 또는 `mypc.local`), `TRUSTED_HOSTS`에 있는 이름으로 Marinara를 열 때만 비밀번호를 건너뜁니다. 다른 `.local`, `.home.arpa` 이름이나 점이 없는 단일 이름에는 네트워크의 어느 기기나 응답할 수 있으므로, 이런 이름을 쓰면 로그인해야 합니다. Docker에서는 컨테이너 이름이 컴퓨터 이름과 다르므로 사용하는 LAN 이름을 `TRUSTED_HOSTS`에 추가하세요.
 - 루프백은 항상 허용되므로, 로컬 접근까지 막혀 스스로 갇히는 일은 없습니다. 같은 컴퓨터의 리버스 프록시나 터널이 전달한 방문자는 루프백이 아니므로 허용 목록이 차단합니다. 프록시 뒤에서는 Basic Auth를 쓰세요.
 - Docker Desktop, OrbStack, rootless Docker에서는 모든 기기가 같은 게이트웨이 주소에서 컨테이너에 접근하므로 허용 목록으로 기기를 구분할 수 없습니다. 이런 환경에서는 Basic Auth를 쓰세요.
-- 직접 들어오는 Tailscale 트래픽도 목록을 건너뜁니다. 우회를 끄지 않는 한 그렇습니다. Docker 브리지/게이트웨이 트래픽은 로그인, 허용 목록 또는 유효한 `TRUSTED_AUTH_PROXY`가 설정되어 있지 않은 동안에만 목록을 건너뜁니다([Tailscale과 Docker 우회](#tailscale-and-docker-bypass) 참고).
+- 직접 들어오는 Tailscale 트래픽도 목록을 건너뜁니다. Docker 브리지/게이트웨이 트래픽은 로그인, 허용 목록 또는 유효한 `TRUSTED_AUTH_PROXY`가 설정되어 있지 않은 동안에만 목록을 건너뜁니다([Tailscale과 Docker 우회](#tailscale-and-docker-bypass) 참고).
 - 잘못된 항목은 무시하고 로그에 남깁니다. 서버가 멈추지는 않습니다.
 - Basic Auth를 켜도 허용 목록은 그대로 엄격하게 동작합니다. 목록에 있는 주소는 비밀번호 입력을 건너뜁니다. 나머지 주소는 여전히 **403 Forbidden**으로 차단되며 로그인 입력창조차 뜨지 않습니다.
 
@@ -156,23 +171,120 @@ IP 허용 목록의 동작 방식입니다.
 IP_ALLOWLIST_ENABLED=false
 ```
 
-## 사설 네트워크 우회(참고)
+<a id="serving-over-https"></a>
 
-신뢰하는 사설 네트워크에서 차단을 푸는 플래그가 몇 가지 있습니다. 특수한 구성을 위한 것입니다. 로그인이 더 나은 선택입니다. 플래그와 위험은 [접근 제어](CONFIGURATION.md#access-control)를 참고하세요.
+## HTTPS로 서비스하기
+
+HTTPS는 TLS로 통신을 암호화합니다. TLS는 평범한 `http` 주소를 안전한 `https` 주소로 만들어 주는 암호화 기술입니다. 완전히 신뢰할 수 있는 사설 네트워크 바깥에서 접근할 수 있는 설치본에는 항상 HTTPS를 쓰세요. Basic Auth를 함께 쓸 때는 특히 그렇습니다.
+
+적용 방법은 2가지입니다.
+
+1. 내장 TLS입니다. 인증서 파일과 개인 키 파일의 위치를 서버에 알려 주세요.
+
+```env
+SSL_CERT=/path/to/cert.pem
+SSL_KEY=/path/to/key.pem
+```
+
+2. 리버스 프록시입니다. nginx, Caddy, Traefik, Cloudflare Tunnel 뒤에 Marinara를 둡니다. 프록시가 HTTPS를 처리하고, 같은 컴퓨터 안에서 일반 HTTP로 Marinara에 전달합니다. 먼저 [같은 컴퓨터의 리버스 프록시와 터널](#reverse-proxies-and-tunnels-on-the-same-computer)을 읽어 보세요.
+
+`SSL_CERT`와 `SSL_KEY`를 설정하려면 먼저 인증서와 키가 있어야 합니다. 로컬에서 쓸 때는 `mkcert`, 공개 도메인에는 `certbot` 같은 도구로 만들 수 있습니다. 파일이 없거나 읽을 수 없으면 서버가 시작하다가 멈추고, 어떤 경로를 찾아봤는지 정확히 알려 줍니다.
+
+<a id="the-admin-secret-and-privileged-actions"></a>
+
+## 관리자 시크릿과 권한이 필요한 작업
+
+특히 민감한 작업이 있습니다. 데이터 삭제, 백업 생성과 다운로드, 프로필 가져오기와 내보내기, 테마와 에이전트 설치, Local Model 런타임 설치가 그렇습니다. 이런 작업에는 위에서 고른 접근 방식과 별개로, 관리자 시크릿이라고 부르는 공유 비밀 문자열이 따로 필요합니다.
+
+루프백 컴퓨터에서는 관리자 시크릿 없이도 대체로 동작합니다. 원격 기기에서는 시크릿을 설정해야 합니다. 시크릿은 앱에서 만들거나 `.env`에 설정할 수 있습니다.
+
+홈 화면의 에이전트처럼 설치된 에이전트에는 관리자 시크릿이 필요하지 않습니다. 로그인한 기기라면 쓸 수 있습니다. 에이전트를 설치, 업데이트, 제거할 때는 여전히 시크릿이 필요합니다.
+
+### 앱에서 관리자 시크릿 만들기
+
+1. Marinara를 실행하는 컴퓨터에서 **Settings**(설정)를 열고 **Advanced**(고급) 탭을 연 다음 **Security**(보안) 항목으로 이동하세요.
+2. **Make admin secret**(관리자 시크릿 만들기)을 클릭하세요. Marinara는 새 시크릿을 한 번만 보여 주고 이 브라우저에 저장합니다.
+3. 각 원격 기기에서 **Settings** → **Advanced** → **Security**를 열고 입력란에 시크릿을 입력한 다음 **Save**(저장)를 클릭하세요. 대소문자, 공백, 대시는 상관없습니다.
+
+이미 시크릿이 있는 기기도 시크릿을 만들 수 있습니다. 로그인만 한 기기는 만들 수 없습니다. 이렇게 하면 로그인을 도용당하더라도 위험한 작업까지 빼앗기지 않습니다.
+
+Docker에서는 브라우저가 Docker 네트워크를 거쳐 Marinara에 접속하므로, Marinara는 이를 같은 컴퓨터로 취급하지 않습니다. 첫 시크릿은 대신 `.env`에 설정하세요(아래 참고).
+
+시크릿을 바꾸려면 **Replace admin secret**(관리자 시크릿 교체)을 클릭하세요. 이전 시크릿은 모든 기기에서 더 이상 동작하지 않습니다. 시크릿을 끄려면 **Remove admin secret**(관리자 시크릿 제거)을 클릭하세요. Marinara는 시크릿의 지문만 데이터 폴더의 `.admin-secret.json`에 보관합니다. 이 파일을 삭제해도 시크릿이 제거됩니다.
+
+<a id="set-the-admin-secret-in-env"></a>
+
+### .env에서 관리자 시크릿 설정하기
+
+1. `.env`에 길고 무작위한 값을 넣고 저장하세요. 재시작 없이 몇 초 안에 적용됩니다.
+
+```env
+ADMIN_SECRET=some-long-random-string
+```
+
+2. 원격 기기에서 **Settings** → **Advanced** → **Security**를 여세요.
+3. 같은 값을 입력란(플레이스홀더에 **ADMIN_SECRET**이 표시됩니다)에 붙여넣고 **Save**를 클릭하세요.
+4. **Admin secret saved for this browser** 메시지가 표시됩니다.
+
+`.env`의 `ADMIN_SECRET`은 앱에서 만든 시크릿보다 우선합니다. 이 값이 설정되어 있는 동안에는 **Security**에 그 사실이 표시되며, 시크릿은 `.env`에서만 바꿀 수 있습니다.
+
+### 알아 둘 점
+
+- 브라우저마다 자기 사본을 따로 보관합니다. 기기 사이에 동기화되지 않습니다.
+- 입력란을 비운 채 **Save**를 클릭하면 값이 지워지고 **Admin secret cleared**가 표시됩니다.
+- 서버 운영자가 `MARINARA_REQUIRE_ADMIN_SECRET_ON_LOOPBACK=true`로 설정하면 루프백 컴퓨터에서도 시크릿이 필요합니다. 이때는 앱에서 시크릿을 만들거나 교체하거나 제거하려면 현재 시크릿이 필요하므로, 첫 시크릿은 `.env`에 설정하세요.
+- 15분 안에 서로 다른 잘못된 관리자 시크릿을 10번 입력하면, Marinara는 올바른 시크릿을 입력해도 15분이 지날 때까지 그 주소의 관리자 접근을 **429 Too Many Requests**로 거부합니다. 서버를 재시작해도 초기화됩니다.
+- 이것은 Basic Auth와 별개입니다. 둘을 함께 쓸 수 있습니다. Basic Auth는 앱 전체를 막고, 관리자 시크릿은 위험한 작업을 막습니다.
+
+원격 기기에서 권한이 필요한 작업이 실패하면 Marinara는 해결 방법 2가지를 담은 오류 메시지를 표시합니다. 하나는 localhost로 앱을 여는 것이고, 다른 하나는 위에서 설명한 대로 관리자 시크릿을 설정하는 것입니다.
+
+## 로컬 제공자가 차단될 때
+
+직접 쓰는 컴퓨터에서 돌아가는 로컬 AI 제공자에 Marinara를 연결한다고 해 보겠습니다. "private, loopback, metadata, or reserved IP range"를 언급하는 메시지와 함께 요청이 거부될 수 있습니다. 이것은 SSRF 보호라는 또 다른 안전 장치입니다. SSRF는 server-side request forgery, 즉 서버 측 요청 위조를 뜻합니다. 허용하기 전까지 서버가 사설 주소로 요청을 보내지 못하게 막습니다. Marinara를 실행하는 컴퓨터의 주소(`localhost`, `127.0.0.1`)와 `.local` 이름은 항상 허용됩니다. 로컬 네트워크의 다른 주소는 `PROVIDER_LOCAL_URLS_ENABLED=true`를 설정하기 전까지 거부됩니다(이미지 서비스: `IMAGE_LOCAL_URLS_ENABLED`). 오류 메시지와 연결 편집기의 주소 확인에 변수 이름이 표시됩니다. [로컬 또는 자체 호스팅 모델 연결하기](connections/local-self-hosted.md#reach-a-server-on-another-computer)와 전체 목록이 있는 [서버 설정 참고 문서](CONFIGURATION.md)를 참고하세요.
+
+<a id="locked-out-after-updating"></a>
+
+## 업데이트 후 접속이 막혔을 때
+
+새 버전은 리버스 프록시, 터널, Tailscale Serve, Tailscale Funnel을 거쳐 들어오는 접속에 로그인을 요구합니다. 이전 버전은 이런 접속을 비밀번호 없이 들여보냈습니다. 이제 로그인 페이지, 설정 페이지 또는 **403**이 보인다면 이 때문입니다.
+
+**업그레이드 안내:** Tailscale Serve나 같은 컴퓨터의 다른 프록시를 쓰면서 비밀번호를 설정한 적이 없다면, 업데이트 후 다른 기기가 접속할 수 없게 됩니다. 같은 컴퓨터의 프록시는 보통 루프백에서만 요청을 받는 서버에 접속하므로 서버가 설정 코드를 출력하지 않습니다. 대신 Marinara를 실행하는 컴퓨터에서 로그인을 설정하세요.
+
+다시 들어가려면:
+
+1. Marinara를 실행하는 컴퓨터에서 `http://localhost:7860`(또는 직접 정한 `PORT`)으로 Marinara를 여세요. 로컬 사용에는 비밀번호가 필요 없습니다. 헤드리스 서버에서는 먼저 내 컴퓨터에서 `ssh -L 7860:127.0.0.1:7860 user@server`를 실행한 다음 거기서 `http://localhost:7860`을 여세요. Docker에서는 로그인과 `IP_ALLOWLIST`가 모두 설정되지 않은 동안에만 이 방법이 동작합니다. 그렇지 않으면 서버 로그의 설정 코드(`docker logs <container> 2>&1 | grep "setup code"`)를 막힌 페이지나 **Settings → Advanced → Access**에 입력하거나, 아직 로그인된 브라우저를 쓰세요.
+2. **Settings → Advanced → Access**로 이동해 **Remote login**에서 사용자 이름과 비밀번호를 설정하세요. 또는 그 컴퓨터에서 `.env` 파일을 열고 `BASIC_AUTH_USER`와 `BASIC_AUTH_PASS`를 설정하세요. `IP_ALLOWLIST`가 설정되어 있다면 다른 기기의 주소를 추가하거나 설정을 지우세요. 목록에 없는 기기는 로그인해도 **403**을 받습니다.
+3. 다른 기기에서 그 사용자 이름과 비밀번호로 로그인하세요.
+
+## 검색 엔진
+
+Marinara는 검색 엔진에 페이지를 색인하지 말아 달라고 요청합니다(`X-Robots-Tag: noindex, nofollow`). 이것으로 설치본이 보호되지는 않으며, 이미 색인된 페이지가 제거되지도 않습니다. 설치본을 비공개로 유지하려면 위의 접근 제어를 사용하세요.
+
+<a id="reference"></a>
+
+## 참고
+
+아래 내용은 홈 네트워크를 넘어서는 구성인 신뢰하는 네트워크, 리버스 프록시나 터널, 로그인 프록시와 저장 차단(CSRF) 메시지를 다룹니다.
+
+<a id="private-network-bypass-reference"></a>
+
+### 사설 네트워크 우회(참고)
+
+신뢰하는 사설 네트워크에서 차단을 푸는 플래그가 몇 가지 있습니다. 특수한 구성을 위한 것입니다. 로그인이 더 나은 선택입니다. IP 허용 목록과 마찬가지로 주소 표시줄에 IP 주소, `localhost`, 이 컴퓨터의 이름 또는 `TRUSTED_HOSTS`에 있는 이름이 필요합니다([선택지 2](#option-2-ip-allowlist) 참고). 플래그와 위험은 [접근 제어](CONFIGURATION.md#access-control)를 참고하세요.
 
 <a id="tailscale-and-docker-bypass"></a>
 
-## Tailscale과 Docker 우회
+### Tailscale과 Docker 우회
 
-기본적으로 Marinara는 내 Tailscale 네트워크에서 직접 연결하는 기기를 신뢰합니다. Docker 컨테이너 자신의 호스트도 신뢰합니다. 로그인, IP 허용 목록 또는 `TRUSTED_AUTH_PROXY`를 설정하면 Docker 자동 신뢰가 중단되므로, 그때부터는 모든 기기가 로그인하거나 허용 목록에 있어야 합니다. 이를 바꾸는 플래그는 [접근 제어](CONFIGURATION.md#access-control)를 참고하세요.
+기본적으로 Marinara는 내 Tailscale 네트워크에서 직접 연결하는 기기를 신뢰합니다. Docker 컨테이너 자신의 호스트도 신뢰합니다. IP 허용 목록과 마찬가지로 이 신뢰에는 주소 표시줄의 IP 주소, `localhost`, 이 컴퓨터의 이름 또는 `TRUSTED_HOSTS`에 있는 이름이 필요합니다([선택지 2](#option-2-ip-allowlist) 참고). 로그인, IP 허용 목록 또는 `TRUSTED_AUTH_PROXY`를 설정하면 Docker 자동 신뢰가 중단되므로, 그때부터는 모든 기기가 로그인하거나 허용 목록에 있어야 합니다. 이를 바꾸는 플래그는 [접근 제어](CONFIGURATION.md#access-control)를 참고하세요.
 
 Docker Desktop, OrbStack, rootless Docker에서는 공개한 포트를 쓰는 모든 기기가 Docker 게이트웨이 주소에서 접속한 것으로 보입니다. 포트를 모든 인터페이스에 공개하고(`-p 7860:7860`) 로그인을 설정하지 않으면 네트워크의 누구나 들어올 수 있습니다. 포트를 `127.0.0.1`에 두거나 먼저 로그인을 설정하세요. 서버 로그는 시작할 때 이를 경고합니다.
 
 <a id="reverse-proxies-and-tunnels-on-the-same-computer"></a>
 
-## 같은 컴퓨터의 리버스 프록시와 터널
+### 같은 컴퓨터의 리버스 프록시와 터널
 
-nginx, Caddy, Traefik, Cloudflare Tunnel, Tailscale Serve 또는 Funnel, ngrok처럼 Marinara를 실행하는 컴퓨터에 있는 리버스 프록시나 터널은 루프백에서 Marinara에 연결합니다. Marinara는 프록시가 추가하는 전달 헤더를 보고 이를 알아봅니다. 이런 헤더에는 `Forwarded`, `X-Forwarded-For`, `X-Real-IP`, `X-Forwarded-Host`, `X-Forwarded-Proto`, `CF-Connecting-IP`, `True-Client-IP`, Tailscale 신원 헤더, `Via`가 있습니다. Marinara는 HTTP/1.0으로 들어오는 요청도 알아봅니다. 브라우저는 HTTP/1.0을 쓰지 않지만 기본 nginx `proxy_pass`는 쓰기 때문입니다. Marinara는 프록시가 헤더를 추가하지 않더라도, Host가 도메인이나 LAN 주소처럼 다른 컴퓨터를 가리키는 요청을 인식합니다. 그러면 Marinara는 각 요청을 실제 그대로 원격 방문자로 취급합니다.
+nginx, Caddy, Traefik, HAProxy, Cloudflare Tunnel, Tailscale Serve 또는 Funnel, ngrok처럼 Marinara를 실행하는 컴퓨터에 있는 리버스 프록시나 터널은 루프백에서 Marinara에 연결합니다. Marinara는 프록시가 추가하는 전달 헤더로 프록시 방문자와 사용자를 구별합니다. 이런 헤더에는 `Forwarded`, `X-Forwarded-For`, `X-Real-IP`, `X-Forwarded-Host`, `X-Forwarded-Proto`, `CF-Connecting-IP`, `True-Client-IP`, Tailscale 신원 헤더, `Via`가 있습니다. 그러면 Marinara는 각 요청을 실제 그대로 원격 방문자로 취급합니다.
 
 - 로그인이 적용됩니다([선택지 1](#option-1-login-recommended) 참고). 로그인이 없으면 방문자에게 설정 페이지가 표시됩니다. 이 컴퓨터의 **Settings**나 `.env`에서 로그인을 설정하세요.
 - 프록시가 실제 주소를 가리므로 `IP_ALLOWLIST`는 전달된 방문자를 차단합니다.
@@ -180,19 +292,40 @@ nginx, Caddy, Traefik, Cloudflare Tunnel, Tailscale Serve 또는 Funnel, ngrok�
 
 그 컴퓨터에서 `http://127.0.0.1:7860`이나 `http://localhost:7860`으로 연 내 브라우저는 계속 비밀번호 없이 쓸 수 있습니다.
 
-Caddy, Traefik, Cloudflare Tunnel, Tailscale, ngrok은 기본적으로 전달 헤더를 추가합니다. nginx에서는 `location` 블록에 다음 줄을 두는 것을 계속 권장합니다.
+#### 전달 헤더 추가하기
+
+프록시는 반드시 전달 헤더를 추가해야 합니다. Caddy, Traefik, Cloudflare Tunnel, Tailscale, ngrok은 기본적으로 추가하지만, nginx와 HAProxy는 그렇지 않습니다.
+
+nginx에서는 `location` 블록에 다음 줄을 추가하세요.
 
 ```nginx
 proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
 ```
 
+HAProxy에서는 `defaults` 또는 `backend` 섹션에 다음 줄을 추가하세요.
+
+```text
+option forwardfor
+```
+
+전달 헤더가 없으면 Marinara는 다른 컴퓨터를 가리키는 Host(도메인이나 LAN 주소), 다른 주소의 브라우저 페이지, 또는 nginx 1.29.7 이전 버전이 기본적으로 쓰는 HTTP/1.0으로만 방문자를 구별할 수 있습니다. 그 외에는 모두 이 컴퓨터로 취급되어 로그인을 건너뜁니다. nginx 1.29.7 이상은 HTTP/1.1을 쓰고 `Host: 127.0.0.1:7860`을 보내므로, 프록시를 호출하는 스크립트가 내 브라우저처럼 보입니다. 방문자의 Host를 그대로 전달하는 프록시는 방문자가 `Host: localhost`를 보내도록 허용합니다. Marinara가 전달 헤더 없이 프록시를 거친 방문자를 발견하면 서버 로그에 경고하고, **Settings → Advanced → Access**의 **These can open Marinara without a password:**(다음 대상은 비밀번호 없이 Marinara를 열 수 있습니다:) 아래에 프록시의 방문자를 나열합니다.
+
 `socat`이나 `ssh -R`처럼 연결을 그대로 전달하는 도구는 헤더를 추가하지 않으므로 그 트래픽이 로컬처럼 보입니다. 이런 도구로 Marinara를 공개하지 마세요.
+
+다른 사람이 프록시에 접근할 수 있다면 `.env`에 다음 두 설정도 유지하세요.
+
+```env
+REQUIRE_AUTH_FOR_LOOPBACK_PROXY=true
+MARINARA_REQUIRE_ADMIN_SECRET_ON_LOOPBACK=true
+```
+
+`REQUIRE_AUTH_FOR_LOOPBACK_PROXY=true`는 기본값입니다. 프록시의 방문자는 로그인해야 합니다. `MARINARA_REQUIRE_ADMIN_SECRET_ON_LOOPBACK=true`는 이 컴퓨터에서도 위험한 작업에 관리자 시크릿을 요구하므로, 헤더 없이 통과한 요청도 이런 작업을 사용할 수 없습니다. 먼저 `.env`에 관리자 시크릿을 설정하세요([.env에서 관리자 시크릿 설정하기](#set-the-admin-secret-in-env) 참고).
 
 프록시가 전달하기 전에 이미 모든 방문자에게 로그인을 요구한다면 [로그인 프록시(forward auth)](#login-proxies-forward-auth)를 참고하세요.
 
 <a id="login-proxies-forward-auth"></a>
 
-## 로그인 프록시(forward auth)
+### 로그인 프록시(forward auth)
 
 [tinyauth](https://tinyauth.app), [Authelia](https://www.authelia.com), [Authentik](https://goauthentik.io), oauth2-proxy 같은 forward-auth 프록시는 요청을 전달하기 전에 모든 방문자에게 로그인을 요구합니다. 이런 프록시가 Marinara에 닿는 유일한 경로라면 Marinara의 두 번째 로그인은 건너뛸 수 있습니다. 그런 프록시가 없다면 설정하지 마세요.
 
@@ -242,73 +375,9 @@ marinara.example.com {
 
 Traefik과 nginx는 해당 프록시의 forward-auth 가이드를 따르세요. Marinara에는 프록시의 주소 외에 필요한 것이 없습니다.
 
-<a id="serving-over-https"></a>
-
-## HTTPS로 서비스하기
-
-HTTPS는 TLS로 통신을 암호화합니다. TLS는 평범한 `http` 주소를 안전한 `https` 주소로 만들어 주는 암호화 기술입니다. 완전히 신뢰할 수 있는 사설 네트워크 바깥에서 접근할 수 있는 설치본에는 항상 HTTPS를 쓰세요. Basic Auth를 함께 쓸 때는 특히 그렇습니다.
-
-적용 방법은 2가지입니다.
-
-1. 내장 TLS입니다. 인증서 파일과 개인 키 파일의 위치를 서버에 알려 주세요.
-
-```env
-SSL_CERT=/path/to/cert.pem
-SSL_KEY=/path/to/key.pem
-```
-
-2. 리버스 프록시입니다. nginx, Caddy, Traefik, Cloudflare Tunnel 뒤에 Marinara를 둡니다. 프록시가 HTTPS를 처리하고, 같은 컴퓨터 안에서 일반 HTTP로 Marinara에 전달합니다. 먼저 [같은 컴퓨터의 리버스 프록시와 터널](#reverse-proxies-and-tunnels-on-the-same-computer)을 읽어 보세요.
-
-`SSL_CERT`와 `SSL_KEY`를 설정하려면 먼저 인증서와 키가 있어야 합니다. 로컬에서 쓸 때는 `mkcert`, 공개 도메인에는 `certbot` 같은 도구로 만들 수 있습니다. 파일이 없거나 읽을 수 없으면 서버가 시작하다가 멈추고, 어떤 경로를 찾아봤는지 정확히 알려 줍니다.
-
-<a id="the-admin-secret-and-privileged-actions"></a>
-
-## 관리자 시크릿과 권한이 필요한 작업
-
-특히 민감한 작업이 있습니다. 데이터 삭제, 백업 생성과 다운로드, 프로필 가져오기와 내보내기, 테마와 에이전트 설치, Local Model 런타임 설치가 그렇습니다. 이런 작업에는 위에서 고른 접근 방식과 별개로, 관리자 시크릿이라고 부르는 공유 비밀 문자열이 따로 필요합니다.
-
-루프백 컴퓨터에서는 관리자 시크릿 없이도 대체로 동작합니다. 원격 기기에서는 시크릿을 설정해야 합니다. 시크릿은 앱에서 만들거나 `.env`에 설정할 수 있습니다.
-
-홈 화면의 에이전트처럼 설치된 에이전트에는 관리자 시크릿이 필요하지 않습니다. 로그인한 기기라면 쓸 수 있습니다. 에이전트를 설치, 업데이트, 제거할 때는 여전히 시크릿이 필요합니다.
-
-### 앱에서 관리자 시크릿 만들기
-
-1. Marinara를 실행하는 컴퓨터에서 **Settings**(설정)를 열고 **Advanced**(고급) 탭을 연 다음 **Security**(보안) 항목으로 이동하세요.
-2. **Make admin secret**(관리자 시크릿 만들기)을 클릭하세요. Marinara는 새 시크릿을 한 번만 보여 주고 이 브라우저에 저장합니다.
-3. 각 원격 기기에서 **Settings** → **Advanced** → **Security**를 열고 입력란에 시크릿을 입력한 다음 **Save**(저장)를 클릭하세요. 대소문자, 공백, 대시는 상관없습니다.
-
-이미 시크릿이 있는 기기도 시크릿을 만들 수 있습니다. 로그인만 한 기기는 만들 수 없습니다. 이렇게 하면 로그인을 도용당하더라도 위험한 작업까지 빼앗기지 않습니다.
-
-Docker에서는 브라우저가 Docker 네트워크를 거쳐 Marinara에 접속하므로, Marinara는 이를 같은 컴퓨터로 취급하지 않습니다. 첫 시크릿은 대신 `.env`에 설정하세요(아래 참고).
-
-시크릿을 바꾸려면 **Replace admin secret**(관리자 시크릿 교체)을 클릭하세요. 이전 시크릿은 모든 기기에서 더 이상 동작하지 않습니다. 시크릿을 끄려면 **Remove admin secret**(관리자 시크릿 제거)을 클릭하세요. Marinara는 시크릿의 지문만 데이터 폴더의 `.admin-secret.json`에 보관합니다. 이 파일을 삭제해도 시크릿이 제거됩니다.
-
-### .env에서 관리자 시크릿 설정하기
-
-1. `.env`에 길고 무작위한 값을 넣고 저장하세요. 재시작 없이 몇 초 안에 적용됩니다.
-
-```env
-ADMIN_SECRET=some-long-random-string
-```
-
-2. 원격 기기에서 **Settings** → **Advanced** → **Security**를 여세요.
-3. 같은 값을 입력란(플레이스홀더에 **ADMIN_SECRET**이 표시됩니다)에 붙여넣고 **Save**를 클릭하세요.
-4. **Admin secret saved for this browser** 메시지가 표시됩니다.
-
-`.env`의 `ADMIN_SECRET`은 앱에서 만든 시크릿보다 우선합니다. 이 값이 설정되어 있는 동안에는 **Security**에 그 사실이 표시되며, 시크릿은 `.env`에서만 바꿀 수 있습니다.
-
-### 알아 둘 점
-
-- 브라우저마다 자기 사본을 따로 보관합니다. 기기 사이에 동기화되지 않습니다.
-- 입력란을 비운 채 **Save**를 클릭하면 값이 지워지고 **Admin secret cleared**가 표시됩니다.
-- 서버 운영자가 `MARINARA_REQUIRE_ADMIN_SECRET_ON_LOOPBACK=true`로 설정하면 루프백 컴퓨터에서도 시크릿이 필요합니다. 이때는 앱에서 시크릿을 만들거나 교체하거나 제거하려면 현재 시크릿이 필요하므로, 첫 시크릿은 `.env`에 설정하세요.
-- 이것은 Basic Auth와 별개입니다. 둘을 함께 쓸 수 있습니다. Basic Auth는 앱 전체를 막고, 관리자 시크릿은 위험한 작업을 막습니다.
-
-원격 기기에서 권한이 필요한 작업이 실패하면 Marinara는 해결 방법 2가지를 담은 오류 메시지를 표시합니다. 하나는 localhost로 앱을 여는 것이고, 다른 하나는 위에서 설명한 대로 관리자 시크릿을 설정하는 것입니다.
-
 <a id="why-is-my-save-blocked-csrf"></a>
 
-## 저장이 차단되는 이유(CSRF)
+### 저장이 차단되는 이유(CSRF)
 
 CSRF는 cross-site request forgery, 즉 사이트 간 요청 위조를 뜻합니다. 함께 열어 둔 다른 웹사이트가 허락 없이 몰래 Marinara의 내용을 바꾸지 못하게 막는 보호 장치입니다. 자동으로 동작하며, 켜는 설정은 따로 없습니다.
 
@@ -329,43 +398,9 @@ CSRF_TRUSTED_ORIGINS=https://chat.example.com,http://203.0.113.10:7831
 TRUSTED_HOSTS=chat.example.com
 ```
 
-직접 접속하는 LAN, Tailscale, IPv4, IPv6 주소에는 `TRUSTED_HOSTS`가 필요 없습니다. 로컬의 `.local`/`.home.arpa` 이름과 점이 없는 단일 컴퓨터 이름은 자동으로 허용됩니다. `CSRF_TRUSTED_ORIGINS`에 이미 적어 둔 호스트 이름도 그대로 허용됩니다.
+직접 접속하는 LAN, Tailscale, IPv4, IPv6 주소에는 `TRUSTED_HOSTS`가 필요 없습니다. 로컬의 `.local`/`.home.arpa` 이름과 점이 없는 단일 컴퓨터 이름은 자동으로 허용됩니다. `CSRF_TRUSTED_ORIGINS`에 이미 적어 둔 정확한 호스트 이름도 허용됩니다. 주소나 [사설 네트워크 우회](#private-network-bypass-reference) 플래그 때문에 비밀번호를 건너뛰는 기기는 이 컴퓨터 자신의 이름이 아닌 로컬 이름을 쓰려면 `TRUSTED_HOSTS`가 필요합니다([선택지 2](#option-2-ip-allowlist) 참고).
 
 루프백, 일반적인 LAN 주소, Tailscale(`100.64.0.0/10`), Docker 브리지(`172.16.0.0/12`) 출처는 자동으로 신뢰합니다. 목록에 적어야 하는 것은 공인 IP 주소와 도메인 이름뿐입니다. 변경은 재시작 없이 몇 초 안에 적용됩니다.
-
-## 로컬 제공자가 차단될 때
-
-직접 쓰는 컴퓨터에서 돌아가는 로컬 AI 제공자에 Marinara를 연결한다고 해 보겠습니다. "private, loopback, metadata, or reserved IP range"를 언급하는 메시지와 함께 요청이 거부될 수 있습니다. 이것은 SSRF 보호라는 또 다른 안전 장치입니다. SSRF는 server-side request forgery, 즉 서버 측 요청 위조를 뜻합니다. 허용하기 전까지 서버가 사설 주소로 요청을 보내지 못하게 막습니다. Marinara를 실행하는 컴퓨터의 주소(`localhost`, `127.0.0.1`)와 `.local` 이름은 항상 허용됩니다. 로컬 네트워크의 다른 주소는 `PROVIDER_LOCAL_URLS_ENABLED=true`를 설정하기 전까지 거부됩니다(이미지 서비스: `IMAGE_LOCAL_URLS_ENABLED`). 오류 메시지와 연결 편집기의 주소 확인에 변수 이름이 표시됩니다. [로컬 또는 자체 호스팅 모델 연결하기](connections/local-self-hosted.md#reach-a-server-on-another-computer)와 전체 목록이 있는 [서버 설정 참고 문서](CONFIGURATION.md)를 참고하세요.
-
-## 휴대폰이나 태블릿에서 접근하기
-
-같은 네트워크의 휴대폰이나 태블릿에서 Marinara를 열려면 다음과 같이 하세요.
-
-1. `.env`에 `HOST=0.0.0.0`을 넣어 서버가 모든 인터페이스에서 요청을 받는지 확인하세요.
-2. 로그인을 설정하세요(위 선택지 1). 휴대폰에서는 서버 로그의 설정 코드를 써서, 막힌 페이지에서 바로 설정할 수 있습니다.
-3. 서버 컴퓨터의 로컬 IP 주소를 확인하세요(예: `192.168.1.50`).
-4. 휴대폰 브라우저에서 `http://192.168.1.50:7860`을 여세요. 기본 포트는 `7860`입니다.
-5. 사용자 이름과 비밀번호로 로그인하세요.
-
-페이지가 아예 열리지 않으면 서버에 닿지 못하는 상태일 수 있습니다. `HOST=0.0.0.0`과 `PORT` 값을 확인하세요. 대신 403이 나온다면 서버에는 닿았지만 아직 허용되지 않은 것입니다. 위에서 고른 방식을 다시 확인하세요.
-
-<a id="locked-out-after-updating"></a>
-
-## 업데이트 후 접속이 막혔을 때
-
-새 버전은 리버스 프록시, 터널, Tailscale Serve, Tailscale Funnel을 거쳐 들어오는 접속에 로그인을 요구합니다. 이전 버전은 이런 접속을 비밀번호 없이 들여보냈습니다. 이제 로그인 페이지, 설정 페이지 또는 **403**이 보인다면 이 때문입니다.
-
-**업그레이드 안내:** Tailscale Serve나 같은 컴퓨터의 다른 프록시를 쓰면서 비밀번호를 설정한 적이 없다면, 업데이트 후 다른 기기가 접속할 수 없게 됩니다. 같은 컴퓨터의 프록시는 보통 루프백에서만 요청을 받는 서버에 접속하므로 서버가 설정 코드를 출력하지 않습니다. 대신 Marinara를 실행하는 컴퓨터에서 로그인을 설정하세요.
-
-다시 들어가려면:
-
-1. Marinara를 실행하는 컴퓨터에서 `http://localhost:7860`(또는 직접 정한 `PORT`)으로 Marinara를 여세요. 로컬 사용에는 비밀번호가 필요 없습니다. 헤드리스 서버에서는 먼저 내 컴퓨터에서 `ssh -L 7860:127.0.0.1:7860 user@server`를 실행한 다음 거기서 `http://localhost:7860`을 여세요. Docker에서는 로그인과 `IP_ALLOWLIST`가 모두 설정되지 않은 동안에만 이 방법이 동작합니다. 그렇지 않으면 서버 로그의 설정 코드(`docker logs <container> 2>&1 | grep "setup code"`)를 막힌 페이지나 **Settings → Advanced → Access**에 입력하거나, 아직 로그인된 브라우저를 쓰세요.
-2. **Settings → Advanced → Access**로 이동해 **Remote login**에서 사용자 이름과 비밀번호를 설정하세요. 또는 그 컴퓨터에서 `.env` 파일을 열고 `BASIC_AUTH_USER`와 `BASIC_AUTH_PASS`를 설정하세요. `IP_ALLOWLIST`가 설정되어 있다면 다른 기기의 주소를 추가하거나 설정을 지우세요. 목록에 없는 기기는 로그인해도 **403**을 받습니다.
-3. 다른 기기에서 그 사용자 이름과 비밀번호로 로그인하세요.
-
-## 검색 엔진
-
-Marinara는 검색 엔진에 페이지를 색인하지 말아 달라고 요청합니다(`X-Robots-Tag: noindex, nofollow`). 이것으로 설치본이 보호되지는 않으며, 이미 색인된 페이지가 제거되지도 않습니다. 설치본을 비공개로 유지하려면 위의 접근 제어를 사용하세요.
 
 ## 관련 가이드
 

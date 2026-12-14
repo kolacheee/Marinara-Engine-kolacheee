@@ -24,8 +24,8 @@ Los botones son iconos. Sus etiquetas están abajo. Algunos solo aparecen en cie
 | **Delete** | Borra el mensaje. |
 | **Translate** (Traducir) / **Hide translation** (Ocultar traducción) | Traduce el mensaje a tu idioma y luego oculta la traducción. |
 | **Add reaction** (Añadir reacción) | Abre un selector de emojis. Solo en Conversation. |
-| **Hide from AI** (Ocultar a la IA) / **Unhide from AI** (Mostrar a la IA) | Deja de enviar o vuelve a enviar este mensaje al modelo. En un chat grupal de Roleplay, abre un selector de personajes. |
-| **Bookmark, pin or note** (Marcar, fijar o añadir una nota) | Añade el mensaje a los marcadores, lo fija para que se quede en el prompt (las instrucciones enviadas a la IA) más allá del límite del historial (hasta 10 por chat) o añade una **Private note** (Nota privada). El modelo nunca ve una nota a menos que actives **Show the note to the narrator character** (Mostrar la nota al personaje narrador), que funciona en los chats de un solo personaje y en los chats grupales con respuestas individuales. |
+| **Hide from AI** (Ocultar a la IA) / **Unhide from AI** (Mostrar a la IA) | Deja de enviar o vuelve a enviar este mensaje al modelo. En un chat grupal de Roleplay, dice **Elige a quién ocultarle esto** y abre un selector de personajes. |
+| **Bookmark, pin or note** (Marcar, fijar o añadir una nota) | Añade el mensaje a los marcadores, lo fija para que se quede en el prompt (las instrucciones enviadas a la IA) más allá del límite del historial (hasta 10 por chat) o añade una **Private note** (Nota privada). El modelo nunca ve una nota a menos que actives **El narrador ve la nota**, que funciona en los chats de un solo personaje y en los chats grupales con respuestas individuales. |
 | **Branch from here** (Ramificar desde aquí) | Copia el chat hasta este mensaje en una nueva rama. No está en los chats de escena. |
 | **Clone from here** (Clonar desde aquí) | Copia un chat de escena hasta este mensaje en un nuevo Roleplay. Solo en los chats de escena. |
 | **Peek prompt** (Ver el prompt) | Muestra el prompt exacto de esta respuesta. Solo en el mensaje más reciente de la IA. |
@@ -91,9 +91,9 @@ En la nueva distribución de un teléfono o una tableta, los swipes y las pulsac
 - **Mantén pulsado un mensaje** para ver sus acciones: Regenerate, Edit, Copy, Branch y las demás. Mantener pulsado un mensaje no selecciona su texto. Para copiar parte de un mensaje, abre **Edit** y selecciona allí las palabras. En la respuesta más reciente, **⋯** debajo de ella abre las mismas acciones con un toque.
 - **Mantén pulsado un chat** de la lista de chats para ver las mismas acciones.
 
-Desactiva los swipes con **Gestos de swipe en pantallas táctiles** en **Configuración › Atajos › Gestos táctiles**. La pulsación larga sigue funcionando en cualquier caso. Consulta [Atajos y gestos](../home/shortcuts-and-gestures.md#turning-swipes-off).
+Desactiva los swipes con **Gestos de swipe en pantallas táctiles** en **Configuración › Gestos táctiles** en un teléfono, o al final de **Configuración › General** en una tableta. La pulsación larga sigue funcionando en cualquier caso. Consulta [Atajos y gestos](../home/shortcuts-and-gestures.md#turning-swipes-off).
 
-La primera vez que Marinara se abre en un teléfono, una tableta o una computadora, un breve recorrido muestra dónde están las cosas en ese tipo de dispositivo, incluidos estos gestos en las pantallas táctiles. Después de la primera respuesta de un chat, puede aparecer un pequeño consejo; un chat muestra como máximo uno por visita. La ayuda de cada modo de chat se abre desde el botón **?** del chat. Puedes repetir cualquiera desde **Configuración › General › Confirmaciones y ayuda › Recorridos**.
+La primera vez que Marinara se abre en un teléfono, una tableta o una computadora, un breve recorrido muestra dónde están las cosas en ese tipo de dispositivo, incluidos estos gestos en las pantallas táctiles. Después de la primera respuesta de un chat, puede aparecer un pequeño consejo; un chat muestra como máximo uno por visita. La ayuda de cada modo de chat se abre desde **What's on this screen?** (¿Qué hay en esta pantalla?) en Ajustes del chat (consulta [Ayuda para cada modo de chat](../home/tutorial.md#help-for-each-chat-mode)). Repite el recorrido o restablece los consejos desde **Configuración › General › Confirmaciones y ayuda › Recorridos**.
 
 ## Regenerar, continuar y reintentar
 
@@ -127,7 +127,7 @@ Si el último mensaje es tuyo y la caja de entrada está vacía, **Send** reinte
 
 Haz clic en **Hide from AI** para mantener un mensaje fuera del prompt en los turnos siguientes. El mensaje sigue visible para ti con una etiqueta **Hidden from AI** (Oculto a la IA). Haz clic en **Unhide from AI** para volver a enviarlo.
 
-En un chat grupal de Roleplay, **Hide from AI** abre un selector de avatares. Elige el avatar del grupo para ocultar el mensaje a todos, o elige uno o más personajes para ocultarlo solo a ellos. Una marca de ojo tachado en el mensaje muestra quién no puede verlo. En un chat de un solo personaje, el botón oculta o muestra el mensaje directamente.
+En un chat grupal de Roleplay, la opción dice **Elige a quién ocultarle esto** (o **Cambiar a quién se le oculta esto** cuando ya está oculto) y abre un selector de avatares. Elige el avatar del grupo para ocultar el mensaje a todos, o elige uno o más personajes para ocultarlo solo a ellos. Una marca de ojo tachado en el mensaje muestra quién no puede verlo. En un chat de un solo personaje, el botón oculta o muestra el mensaje directamente.
 
 Si ocultas un mensaje a un personaje, ese personaje sigue recibiendo un susurro que haya en él, pero nada del resto. Ocultarlo a todos también quita los susurros. Consulta [Susurros y secretos](../roleplay/getting-started.md#whispers-and-secrets).
 

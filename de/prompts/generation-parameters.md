@@ -7,7 +7,7 @@ Generierungsparameter sind die Einstellungen, die steuern, wie das Modell jede A
 | Was | Wo |
 | --- | --- |
 | Startwerte für ein Preset | **Presets**, ein Preset öffnen, Tab **Parameters** (Parameter) |
-| Werte, die in einem Modell gespeichert sind | **Bibliothek → Verbindungen**, das Modell öffnen, Bereich **Standard-Chatparameter**, dann **Eigene Standardwerte für diese Verbindung verwenden** einschalten |
+| Werte, die in einem Modell gespeichert sind | **Bibliothek → Verbindungen**, das Modell öffnen, Bereich **Standard-Chatparameter** unter **Parameter**, dann **Eigene Standardwerte für diese Verbindung verwenden** einschalten |
 | Überschreibungen für einen Chat | **Chat-Einstellungen**, Bereich **Erweiterte Parameter** |
 
 Presets legen keine Kontext- oder Ausgabe-Token-Limits fest. Das Kontextfenster stellst du unter **Connections** ein, Ausgabelimits unter **Connections** oder **Erweiterte Parameter**. Ältere Preset-Dateien werden weiterhin geladen, ihre gespeicherten Token-Limits aber ignoriert. Das integrierte **Marinara's Universal Preset** steuert keine Generierungsparameter bei.
@@ -16,7 +16,7 @@ So überschreibst du Parameter für einen einzelnen Chat:
 
 1. Öffne den Chat.
 2. Öffne **Chat-Einstellungen**.
-3. Such **Erweiterte Parameter** und klick darauf, um den Bereich aufzuklappen.
+3. Such **Erweiterte Parameter** und klick darauf, um den Bereich aufzuklappen. Tippe auf einem Handy oder Tablet auf **Alle Einstellungen** und dann auf **Erweiterte Parameter**; der Bereich öffnet sich als eigene Seite.
 4. Such den Parameter, zum Beispiel **Temperature**, und gib einen neuen Wert ein.
 5. Prüf den kleinen Schalter neben seinem Namen. Ist er aus, schalte ihn ein. Ein Parameter mit ausgeschaltetem Schalter wird nicht gesendet, deine Änderung bewirkt dann also nichts (siehe [Der Send-Schalter](#the-send-switch)).
 
@@ -102,7 +102,7 @@ Ein Wert bleibt im Feld sichtbar, auch wenn sein Send-Schalter aus ist. Gesendet
 
 **Assistant Reasoning Prefill** (vorgegebener Anfang des Denkprozesses) ist optionaler verborgener Text, der an den Anfang des Reasonings der KI gesetzt wird, vor der sichtbaren Antwort. Nutz es nur bei Modellen, die ein separates Reasoning-Prefill unterstützen, etwa Kimi K3. Du kannst es zusammen mit **Assistant Prefill** verwenden.
 
-**Thinking Tags** (Denk-Tags) sagen Marinara, wie ein Modell sein verborgenes Reasoning im normalen Text markiert, damit Marinara dieses Reasoning hinter **View model thoughts** verstecken kann. Trag pro Zeile eine Klammerung ein, mit einer Lücke in der Mitte für den verborgenen Text. Gängige Klammerungen wie think, thinking, thought, Pipe, Channel und Klammerpaare erkennt Marinara bereits. Das Feld brauchst du nur für eine ungewöhnliche Klammerung.
+**Thinking-Tags** sagen Marinara, wie ein Modell sein verborgenes Reasoning im normalen Text markiert, damit Marinara dieses Reasoning hinter **View model thoughts** verstecken kann. Trag pro Zeile eine Klammerung ein, mit einer Lücke in der Mitte für den verborgenen Text. Gängige Klammerungen wie think, thinking, thought, Pipe, Channel und Klammerpaare erkennt Marinara bereits. Das Feld brauchst du nur für eine ungewöhnliche Klammerung.
 
 ## Custom Parameters
 
@@ -124,7 +124,7 @@ Bei einem eigenen Endpunkt und einem Server auf deinem Rechner oder in deinem Ne
 
 ## Service Tier
 
-**Service Tier** erscheint nur, wenn die Verbindung des Chats OpenRouter oder NanoGPT nutzt. Damit legst du fest, wie der Dienst deine Anfrage weiterleitet. **Default** schickt keine Stufe mit. **Flex** kann günstiger und langsamer sein. **Priority** kann schneller sein und mehr kosten.
+**Service-Stufe** erscheint nur, wenn die Verbindung des Chats OpenRouter oder NanoGPT nutzt. Damit legst du fest, wie der Dienst deine Anfrage weiterleitet. **Default** schickt keine Stufe mit. **Flex** kann günstiger und langsamer sein. **Priority** kann schneller sein und mehr kosten.
 
 ## Grenze für Kontextnachrichten
 
@@ -180,7 +180,7 @@ Wenn es nicht funktioniert hat: Schlägt die Bildbeschreibung fehl, weil die Ver
 
 ## Als Verbindungsstandard speichern
 
-Ganz unten in **Erweiterte Parameter** schreibt **Als Verbindungsstandard speichern** deine aktuellen Werte in die Verbindung. Neue Chats mit dieser Verbindung starten danach mit diesen Werten. Die Schaltfläche erscheint nur bei einer gespeicherten, normalen Verbindung. Beim Zufallspool und beim eingebauten Modell bleibt sie ausgeblendet.
+Ganz unten in **Erweiterte Parameter** schreibt **Als Verbindungsstandard speichern** deine aktuellen Werte in die Verbindung. Neue Chats mit dieser Verbindung starten danach mit diesen Werten. Die Schaltfläche erscheint nur, wenn der Chat ein eigenes Modell über eine gespeicherte, normale Verbindung nutzt. Nutzt der Chat **Wie Main**, bleibt sie ausgeblendet (leg den Standard stattdessen unter **Verbindungen** am Main-Modell fest), ebenso beim Zufallspool und beim eingebauten Modell.
 
 **Auf Standard zurücksetzen** verwirft jede Änderung dieses Chats und stellt seine geerbten Einstellungen wieder her. Geerbte Send-Schalter folgen der gewählten Verbindung. Ein Send-Schalter, den du selbst geändert hast, bleibt bis zum Zurücksetzen eine Chat-Überschreibung.
 
@@ -194,7 +194,7 @@ Marinara löst jeden Parameter über diese Liste auf. Spätere Punkte überschre
 4. Modusregeln. Ein aktiver Szenen-Chat setzt die Ausgabe auf 8.192, Reasoning auf **Maximum** und Verbosity auf **High**. Game nutzt die gespeicherten Verbindungs- und Chat-Parameter, ohne Sampling, Reasoning oder eine Mindestgröße für die Ausgabe zu erzwingen.
 5. Ausgabelimits. Game wendet das bekannte Ausgabelimit des Modells an, und **Maximale Ausgabe-Tokens (Obergrenze)** der Verbindung begrenzt Anfragen in jedem Modus. Der verfügbare Kontext kann das Budget weiter verringern.
 
-Die Zeile **Verwendet** neben einem Parameter zeigt den Wert, der sich durchsetzt, und aus welcher Schicht er stammt, zum Beispiel **Verwendet: 16384 · dieser Chat** oder **Verwendet: 4096 · Obergrenze für Ausgabe-Tokens**, wenn ein Limit des Modells greift. Ein ausgeschalteter Send-Schalter erscheint als **not sent**. Dienste können trotzdem Parameter verlangen oder nicht unterstützte Werte anpassen. Custom Parameters und die Anpassung an den Kontext können die endgültige Anfrage verändern. Das Zurücksetzen der Chat-Parameter entfernt nur die Überschreibung dieses Chats (Punkt 3). Der Wert kommt dann aus dem Abschnitt **Standard-Chatparameter** des Modells, falls gesetzt, sonst aus dem Preset. Modusregeln und Ausgabelimits (Punkte 4 und 5) gelten danach weiterhin.
+Die Zeile **Verwendet** neben einem Parameter zeigt den Wert, der sich durchsetzt, und aus welcher Schicht er stammt, zum Beispiel **Verwendet: 16384 · dieser Chat** oder **Verwendet: 4096 · Obergrenze für Ausgabe-Tokens**, wenn ein Limit des Modells greift. Ein ausgeschalteter Send-Schalter erscheint als **not sent**. Legt die Verbindung einen niedrigeren Wert für Max Output Tokens fest als das Feld, steht in der Zeile **Capped by connection (400)** mit dem Wert der Verbindung. Top K, Min P und die beiden Penalties werden bei 0 nicht mitgeschickt, deshalb steht dort **Sent: off (0)**. Dienste können trotzdem Parameter verlangen oder nicht unterstützte Werte anpassen. Custom Parameters und die Anpassung an den Kontext können die endgültige Anfrage verändern. Das Zurücksetzen der Chat-Parameter entfernt nur die Überschreibung dieses Chats (Punkt 3). Der Wert kommt dann aus dem Abschnitt **Standard-Chatparameter** des Modells, falls gesetzt, sonst aus dem Preset. Modusregeln und Ausgabelimits (Punkte 4 und 5) gelten danach weiterhin.
 
 ## Parameter für Agenten
 

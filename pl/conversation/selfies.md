@@ -49,7 +49,7 @@ Wpisz `/selfie` w polu wiadomości albo kliknij **Selfie** w sekcji **Galeria** 
    - `/selfie me in the rain`: twoja persona. Działają też `myself` i imię persony.
    - `/selfie Emma with="James, me" at the beach`: grupowe selfie. Emma je robi, a James i ty jesteście na nim. `with=` występuje po imieniu i przyjmuje do 6 osób zapisanych tak jak imię: pełne imię i nazwisko, imię należące tylko do jednej postaci albo `me`.
 2. Kliknij **Wyślij** albo naciśnij <kbd>Enter</kbd>, jeśli **Wysyłaj klawiszem Enter** jest włączone dla twojego trybu czatu.
-3. Jeśli **Pokazuj polecenia mediów przed wysłaniem** jest włączone (**Ustawienia → Multimedia → Domyślne ustawienia generowania**), przejrzyj lub edytuj prompt i kliknij **Generuj**. Anulowanie nie wysyła żadnego żądania.
+3. Jeśli **Przeglądaj prompty przed wysłaniem** jest włączone (**Ustawienia → Multimedia → Domyślne ustawienia generowania**), przejrzyj lub edytuj prompt i kliknij **Generuj**. Anulowanie nie wysyła żadnego żądania.
 
 Selfie przychodzi jako nowa wiadomość od osoby, która na nim jest, i zostaje zapisane w galerii. Twoje własne selfie jest publikowane jako twoja wiadomość i nie wywołuje odpowiedzi. Wyślij wiadomość, gdy chcesz, żeby postacie odpowiedziały. Późniejsze odpowiedzi widzą krótką notatkę o tym, co przedstawia obraz, tak jak przy selfie wysłanym przez postać.
 
@@ -116,7 +116,7 @@ Opcje **First frame**:
 - **Avatar or sprite**: awatar albo sprite całej postaci, jeśli nie ma awatara.
 - **Tylko prompt (bez obrazu)**: bez obrazu. Niektóre przepływy ComfyUI nie działają bez obrazu. Jeśli **Wysyłaj referencje awatarów** obejmuje wideo, ta opcja ma nazwę **Tylko prompt (awatar z opcji Wysyłaj referencje awatarów)** i zaczyna od awatara.
 
-Gdy **Expose media prompts before sending** jest włączone, przeglądasz prompt selfie razem z promptem klipu.
+Gdy **Przeglądaj prompty przed wysłaniem** jest włączone, przeglądasz prompt selfie razem z promptem klipu.
 
 Obrazy w innych formatach, takich jak WebP, są konwertowane dla usługi wideo. Jedna wiadomość wideo to jedno żądanie wideo, plus żądanie obrazu, gdy zaczyna się od nowego selfie. Twój **Model promptów** pisze prompt wideo, a **Ustawienia → Multimedia → Nadpisania promptów → Conversation Video Message** zawiera jego instrukcje.
 

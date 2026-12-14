@@ -6,8 +6,9 @@ Todas as ramificações de um chat ficam agrupadas. Na lista de chats, o chat ma
 
 ## Ramificar a partir daqui
 
-1. Toque na mensagem (no computador, aponte o mouse para ela) para mostrar a barra de ações da mensagem.
-2. Clique em **Branch from here** (ramificar a partir daqui), o pequeno ícone de ramificação.
+1. No computador, aponte o mouse para a mensagem para mostrar os botões dela. No celular ou tablet, mantenha a mensagem pressionada.
+2. Clique em **Ramificar a partir daqui**, o pequeno ícone de ramificação. Se ele não estiver na mensagem, estará em **⋯** (**Mais ações**).
+3. Na caixa de diálogo **Criar uma nova ramificação?**, clique em **Criar ramificação**.
 
 Marinara copia o chat até essa mensagem, inclusive, para uma nova ramificação. Até você renomeá-la, ela aparece com o nome do chat e um número de ramificação, como **Wren · ramificação 3**. O número acompanha essa ramificação: excluir outra ramificação não renumera as que restam, e uma nova ramificação nunca reutiliza o número de uma ramificação excluída.
 
@@ -30,21 +31,20 @@ Abra **Configurações do chat** e expanda **Ramificações do chat**, abaixo de
 
 A seção lista todas as ramificações do chat, com a que você está vendo em primeiro lugar. Cada linha mostra o nome de exibição e a hora da última atualização. Clique em uma linha para trocar para aquela ramificação.
 
-Botões acima da lista:
+Botões acima da lista. Cada um tem um ícone e um nome curto. Quando o painel Configurações do chat é estreito, só os ícones aparecem; aponte o mouse para um deles para ver o nome.
 
 | Botão | O que faz |
 | --- | --- |
-| **Branch graph** (gráfico de ramificações) | Abre a janela do gráfico. Veja abaixo. |
-| **JSONL**, **Text** (texto), **Markdown**, **Story** (história) | Exportam a ramificação que você está vendo. Veja [Exportar e importar chats](export-import.md). |
-| **Export a range** (exportar um intervalo) | Exporta uma parte do chat. Não aparece no Game. Veja [Exportar e importar chats](export-import.md#export-part-of-a-chat). |
+| **Gráfico de ramificações** (ícone de linhas ramificadas) | Abre a janela do gráfico. Veja abaixo. |
 | **Import** (importar) | Adiciona um arquivo `.jsonl` como nova ramificação. Veja abaixo. |
-| **Stats** (estatísticas) | Abre as estatísticas do chat para a ramificação que você está vendo. |
+| **Exportar** | Abre um menu: **JSONL**, **Texto simples**, **Markdown** e **História** exportam a ramificação que você está vendo. Veja [Exportar e importar chats](export-import.md). **Exportar um intervalo…** exporta parte do chat (exceto no Game). Veja [Exportar e importar chats](export-import.md#export-part-of-a-chat). |
+| **Estatísticas** (ícone de gráfico de barras) | Abre as estatísticas do chat para a ramificação que você está vendo. |
 
 ### Ver o gráfico de ramificações
 
 O gráfico mostra onde cada ramificação se separou, algo que a lista não mostra.
 
-1. Abra **Ramificações do chat** e clique em **Branch graph**. Clique nele de novo para fechar o gráfico.
+1. Abra **Ramificações do chat** e clique em **Gráfico de ramificações** (o ícone de linhas ramificadas, "Abrir o gráfico de ramificações"). Clique nele de novo para fechar o gráfico.
 
 O gráfico abre em uma janela própria, que você pode mover e redimensionar. No celular, ele abre como um painel. Cada chat do grupo ganha uma linha, na mesma ordem da lista de chats. As mensagens seguem da esquerda para a direita, um ponto por mensagem.
 
@@ -68,11 +68,11 @@ Um nome vazio ou não alterado é ignorado.
 ### Excluir uma ramificação
 
 1. Em **Ramificações do chat**, clique no botão de lixeira na linha da ramificação.
-2. Na caixa de diálogo **Delete Branch** (excluir ramificação), que pergunta "Delete this branch? Messages will be lost.", clique em **Delete** (excluir).
+2. Na caixa de diálogo **Excluir ramificação** ("Excluir esta ramificação? Ela vai para Excluídos recentemente, onde você pode restaurá-la por 30 dias."), clique em **Excluir**.
 
 Isso remove apenas essa ramificação e as mensagens dela. As outras ramificações continuam lá.
 
-Com duas ou mais ramificações, **Delete All Branches** (excluir todas as ramificações) aparece na parte de baixo da seção. Ele pergunta "Delete all N branches? This cannot be undone." Confirme com **Delete All** (excluir tudo). Você também pode começar pela lista de chats, em que excluir um chat com ramificações oferece **Delete This Branch Only** (excluir só esta ramificação) e **Delete All N branches** (excluir todas as N ramificações). Veja [Como gerenciar a lista de chats](managing-chats.md#delete-a-chat).
+Com duas ou mais ramificações, **Delete All Branches** (excluir todas as ramificações) aparece na parte de baixo da seção. Ele pergunta "Excluir todas as N ramificações? Elas vão para Excluídos recentemente, onde você pode restaurá-las por 30 dias." Confirme com **Excluir tudo**. Você também pode começar pela lista de chats, em que excluir um chat com ramificações oferece **Delete This Branch Only** (excluir só esta ramificação) e **Delete All N branches** (excluir todas as N ramificações). Veja [Como gerenciar a lista de chats](managing-chats.md#delete-a-chat).
 
 ### Importar um arquivo como nova ramificação
 

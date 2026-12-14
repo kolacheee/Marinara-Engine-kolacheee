@@ -38,15 +38,17 @@ http://127.0.0.1:7860
 
 `127.0.0.1`はこのデバイスを指します。`7860`はデフォルトのポートで、アプリが待ち受ける番号です。ランチャー(Marinaraを起動するスクリプト)は、同じネットワーク上のほかのデバイスからもMarinaraに届くようにしますが、ログインを設定するまでそれらのデバイスはブロックされたままです。DockerまたはPodmanでインストールした場合は、ポートの行を変更するまで、このデバイスからの接続にしか応答しません。[コンテナー](installation/containers.md#open-marinara-from-another-device)を参照してください。
 
-## スマートフォンでMarinaraを開く
+## スマートフォンでMarinaraを開く(同じWi-Fi)
 
-1. コンピューター、家庭内のサーバー、AndroidスマートフォンのいずれかにMarinaraをインストールして起動します。
-   DockerまたはPodmanの場合は、先に[別のデバイスからMarinaraを開く](installation/containers.md#open-marinara-from-another-device)の手順に従ってください。
-2. そのデバイスでログインを設定します。[リモートアクセス](REMOTE_ACCESS.md#option-1-login-recommended)を参照してください。
-3. そのデバイスのIPアドレスを調べます。方法は[よくある質問](FAQ.md#how-do-i-access-marinara-engine-from-my-phone-or-another-device)で説明しています。
-4. スマートフォンで、`http://`の後にIPアドレスと`:7860`を続けたアドレスを開きます。
+よくある使い方として、自宅のコンピューターで動かしているMarinaraを、同じWi-Fiにつながったスマートフォンやタブレットから使う手順です。
 
-iPhoneの場合は、[iOS / iPadOS](installation/ios-pwa.md)を参照してください。
+1. コンピューターで、`start.bat`、`start.sh`、`start-termux.sh`、Windowsインストーラーのいずれかのランチャーを使ってMarinaraを起動します。ランチャーを使うと、ほかのデバイスから接続できます。代わりに`pnpm start`を使う場合は、先に`.env`ファイルへ`HOST=0.0.0.0`を追加してください。DockerまたはPodmanの場合は、先に[別のデバイスからMarinaraを開く](installation/containers.md#open-marinara-from-another-device)の手順に従ってください。
+2. ログインを設定します。コンピューターで`http://localhost:7860`を開き、**設定 → 詳細設定 → アクセス**の**リモートログイン**でユーザー名とパスワードを設定してください。(スマートフォンからMarinaraを開くこともできます。アクセスを制限するページで、サーバーログにある1回限りのセットアップコードを入力します。)
+3. コンピューターのローカルIPアドレスを調べます。Windowsでは`ipconfig`を実行し、**IPv4 Address**を確認します。macOSまたはLinuxでは`hostname -I`を実行します。`192.168.1.50`のような形式です。
+4. 同じWi-Fiにつながったスマートフォンで、ブラウザーから`http://192.168.1.50:7860`を開きます。自分のアドレスに置き換え、`PORT`を変更していれば、その値を使ってください。
+5. ユーザー名とパスワードでログインします。ブラウザーはログインした状態を保ちます。
+
+外出先や別のネットワークから使う場合は、Tailscaleを使ってください。[Tailscaleでどこからでも接続](REMOTE_ACCESS.md#connect-from-anywhere-with-tailscale)を参照してください。iPhoneの場合は、[iOS / iPadOS](installation/ios-pwa.md)を参照してください。ページが読み込まれない場合は、[トラブルシューティング](TROUBLESHOOTING.md)を参照してください。
 
 ## インストールが終わったら
 

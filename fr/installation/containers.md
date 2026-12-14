@@ -124,7 +124,7 @@ Les conteneurs ne se mettent pas à jour tout seuls. Fais d'abord une sauvegarde
 docker compose pull && docker compose up -d
 ```
 
-Avec Podman, utilise plutôt `podman compose`. Dans l'application, **Settings → Advanced → Updates → Check for Updates** (Paramètres → Avancé → Mises à jour → Vérifier les mises à jour) affiche le tag de l'image et cette commande. L'application ne peut pas appliquer elle-même la mise à jour d'un conteneur.
+Avec Podman, utilise plutôt `podman compose`. Dans l'application, **Paramètres → Avancé → Mises à jour → Vérifier les mises à jour** affiche le tag de l'image et cette commande. L'application ne peut pas appliquer elle-même la mise à jour d'un conteneur.
 
 Pour revenir à une version antérieure, indique son tag sur la ligne `image:` de `docker-compose.yml`, puis lance `docker compose up -d`. Lis d'abord [Revenir à une ancienne version](../UPGRADING.md#downgrading-to-an-older-version). Les builds plus anciennes ne peuvent pas ouvrir les données enregistrées par des builds plus récentes.
 

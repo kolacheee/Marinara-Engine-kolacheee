@@ -14,9 +14,10 @@ Abre **Library → Settings → Appearance** (Biblioteca → Configuración → 
 
 La sección contiene:
 
-- **Create Theme** (Crear tema) e **Import File** (Importar archivo) en la parte superior.
+- **Tema nuevo** e **Importar archivo** en la parte superior.
 - **Allow themes with HTML (I accept the risk)** (Permitir temas con HTML [acepto el riesgo]), desactivado de forma predeterminada. Consulta [Temas con HTML](#themes-with-html).
-- **Temas instalados**: **Default Theme** (Tema predeterminado), luego tus propios temas y después los temas iniciales que hayas descargado.
+- **Temas instalados**: **Tema predeterminado** y luego tus propios temas.
+- **Temas iniciales**: los temas iniciales que hayas descargado, bajo su propio encabezado debajo de **Temas instalados**.
 - **Browse the theme gallery** (Explorar la galería de temas): los temas iniciales que puedes descargar.
 
 ## Temas iniciales
@@ -25,7 +26,7 @@ Los temas iniciales no forman parte de la instalación, así que no ocupan espac
 
 1. Haz clic en **Browse the theme gallery** debajo de **Temas instalados**. Marinara necesita una conexión a Internet para hacerlo.
 2. Cada tema muestra una vista previa, una descripción breve, su tamaño y sus etiquetas.
-3. Haz clic en **Download** (Descargar) junto a los que te gusten. Aparecen bajo **Starter themes** (Temas iniciales) en **Temas instalados**, listos para activarse.
+3. Haz clic en **Download** (Descargar) junto a los que te gusten. Aparecen bajo **Temas iniciales**, debajo de **Temas instalados**, listos para activarse.
 
 | Tema | Aspecto |
 | --- | --- |
@@ -58,15 +59,15 @@ Los temas iniciales descargados son de solo lectura, por lo que siempre se manti
 - **Export** (Exportar, el icono de subir): guarda el tema como archivo.
 - **Remove** (Quitar, el icono de papelera): quita el tema de esta instalación. Puedes volver a descargarlo de la galería en cualquier momento.
 
-También puedes obtener los archivos de los temas sin usar la app: están en la carpeta `themes` de la galería de temas en GitHub ([rama kolacheee-themes](https://github.com/kolacheee/Marinara-Engine-kolacheee/tree/kolacheee-themes/themes)). Descarga allí un archivo `.json` y usa **Import File**.
+También puedes obtener los archivos de los temas sin usar la app: están en la carpeta `themes` de la galería de temas en GitHub ([rama kolacheee-themes](https://github.com/kolacheee/Marinara-Engine-kolacheee/tree/kolacheee-themes/themes)). Descarga allí un archivo `.json` y usa **Importar archivo**.
 
 ## Activar un tema
 
-1. Haz clic en el nombre de un tema en **Temas instalados**. El tema se activa en esta pestaña del navegador.
+1. Haz clic en el nombre de un tema en **Temas instalados** o **Temas iniciales**. El tema se activa en esta pestaña del navegador.
 2. Una barra pregunta **Keep this theme?** (¿Conservar este tema?) y hace una cuenta regresiva de 30 segundos. Al colocar el puntero sobre la barra, o al usar la app para ver cómo queda el tema, la cuenta se pausa.
 3. Haz clic en **Keep theme** (Conservar el tema) para conservarlo. Ahora también aparece en tus otros dispositivos. Haz clic en **Go back** (Volver), o deja que termine la cuenta regresiva, para volver a tu aspecto anterior.
 
-Haz clic en **Default Theme** para desactivar los temas personalizados. **Restablecer apariencia**, en la parte superior de **Settings → Appearance → Theme** (Configuración → Apariencia → Tema), también desactiva el tema.
+Haz clic en **Tema predeterminado** para desactivar los temas personalizados. **Restablecer apariencia**, en la parte inferior de **Settings → Appearance → Theme** (Configuración → Apariencia → Tema), también desactiva el tema.
 
 Para usar un tema distinto solo en un dispositivo, primero establece **Look on this device** (Aspecto en este dispositivo) en **Only this device** (Solo este dispositivo) dentro de **Settings → Appearance → Theme**.
 
@@ -82,7 +83,7 @@ Marinara también protege la barra superior, las barras laterales, <kbd>Ctrl</kb
 
 ## Importar un tema
 
-1. Haz clic en **Import File**.
+1. Haz clic en **Importar archivo**.
 2. Elige un archivo de tema `.json` o `.css`.
 3. Una vista previa muestra el nombre, el autor, la versión, las imágenes y el tamaño del tema, además de sus créditos y licencia. Enumera todo lo que debas saber antes de instalarlo, como imágenes en movimiento, texto agregado por el tema o partes que no funcionarán.
 4. Elige qué elementos incluir. La vista previa ofrece los ajustes sugeridos por el tema, como su esquema de colores, color de acento y fuente, con la mayoría marcados. También puede agregar los fondos del tema a tu galería de fondos del chat.
@@ -98,7 +99,7 @@ Algunos temas agregan un pequeño cuadro HTML a cada mensaje, llamado plantilla 
 
 ## Crear un tema
 
-Haz clic en **Create Theme**, o en **Clonar y editar** sobre un tema inicial para partir de algo que ya se vea bien. El editor tiene un cuadro para el nombre, un cuadro grande para el CSS, **Preview** (Vista previa) y **Save** (Guardar). Un tema nuevo se activa cuando lo guardas y pregunta **Keep this theme?**
+Haz clic en **Tema nuevo**, o en **Clonar y editar** sobre un tema inicial para partir de algo que ya se vea bien. El editor tiene un cuadro para el nombre, un cuadro grande para el CSS, **Preview** (Vista previa) y **Save** (Guardar). Un tema nuevo se activa cuando lo guardas y pregunta **Keep this theme?**
 
 La [Guía para autores de temas](theme-author-guide.md#your-first-theme-step-by-step) contiene un recorrido paso a paso para crear tu primer tema.
 
@@ -254,7 +255,7 @@ Las clases, los atributos de datos y las variables siguientes permiten dar estil
 | Barra de título | `.mari-window__header` |
 | Título y su icono | `.mari-window__title-row` |
 | Título | `.mari-window__title` |
-| Botones de la barra de título (Restablecer vista, estrella de diseño favorito, Panel de trackers, fijar, bloquear, cerrar, Put back) | `.mari-window__controls` (cada botón es `.mari-window__control`) |
+| Botones de la barra de título (Restablecer vista, chincheta de diseño favorito, Panel de trackers, fijar, bloquear, cerrar, Put back) | `.mari-window__controls` (cada botón es `.mari-window__control`) |
 | Contenido de la ventana | `.mari-window__body` |
 | Bordes y esquinas para redimensionar | `.mari-window__resize-handle` |
 | Marca de esquina visible al tener el puntero o el foco en una ventana | `.mari-window__resize-grip` |
@@ -277,7 +278,7 @@ Las clases, los atributos de datos y las variables siguientes permiten dar estil
 - `data-presentation` es `"window"` en una ventana de computadora o `"sheet"` en un panel de teléfono.
 - `data-pinned` y `data-locked` valen `"true"` mientras la ventana está fijada o bloqueada.
 - `data-window-control` identifica cada botón de la barra de título: `"pin"`, `"lock"`, `"close"` o `"put-back"`. Un botón de fijar o bloquear pulsado también tiene `aria-pressed="true"`.
-- `data-chat-settings-control` identifica los botones adicionales de la barra de título de Ajustes del chat: `"reset-view"`, `"favorite-layout"` y `"tracker-panel"`. La estrella favorita tiene `aria-pressed="true"` y un icono relleno cuando el diseño actual coincide con el favorito guardado.
+- `data-chat-settings-control` identifica los botones adicionales de la barra de título de Ajustes del chat: `"reset-view"`, `"favorite-layout"` y `"tracker-panel"`. La chincheta del favorito tiene `aria-pressed="true"` y un icono relleno cuando el diseño actual coincide con el favorito guardado.
 - `data-edge` vale `"n"`, `"s"`, `"e"`, `"w"`, `"ne"`, `"nw"`, `"se"` o `"sw"` en cada tirador de redimensionado.
 - El botón de una sección abierta dentro de `.mari-drawer__header` tiene `aria-expanded="true"`.
 - `data-drawer-control="pop-out"` marca el botón para sacar una sección.

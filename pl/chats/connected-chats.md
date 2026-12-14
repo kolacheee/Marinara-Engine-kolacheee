@@ -50,7 +50,7 @@ Fakty zapisane tagiem `<note>` pojawiają się w sekcji **Notatki z rozmowy** w 
 
 ## Przeskakiwanie między połączonymi czatami
 
-Gdy połączenie istnieje, w obu czatach pojawia się przycisk **Connected chat** (połączony czat, ikona podwójnej strzałki). Na komputerze zaczyna w prawym górnym rogu i można go przeciągać. Na telefonie otwórz menu **Chat tools** (narzędzia czatu) z trzema kropkami, otwórz **Connected chat** i wybierz **Switch to** (przełącz na) z nazwą drugiego czatu.
+Gdy połączenie istnieje, w obu czatach pojawia się przycisk **Połączony czat** (ikona podwójnej strzałki). Na komputerze zaczyna w prawym górnym rogu i można go przeciągać. W klasycznym układzie na telefonie otwórz menu **Narzędzia czatu** z trzema kropkami, otwórz **Połączony czat** i wybierz **Przełącz na** z nazwą drugiego czatu.
 
 Żeby trzymać tę kontrolkę wewnątrz panelu Ustawienia czatu, wybierz **Przywróć w: Ustawienia czatu**. Pojawia się wtedy jako osobna sekcja **Connected chat**. Użyj przycisku wydzielania w tej sekcji, żeby znów zrobić z niej osobne okno.
 

@@ -209,7 +209,7 @@ Marinara переписывает ваш код CSS так, чтобы он до
 | `[data-card-css] .mari-about-me-avatar` | Обертка увеличенного аватара. Для круга используйте `... > div`. |
 | `[data-card-css] .mari-about-me-status` | Точка статуса присутствия (только у персонажей). |
 | `[data-card-css] .mari-about-me-name` | Заголовок с отображаемым именем. |
-| `[data-card-css] .mari-about-me-handle` | Вторая строка с @именем, которая показывается, когда отображаемое имя для Convo отличается. |
+| `[data-card-css] .mari-about-me-handle` | Вторая строка с @именем, которая показывается, когда отображаемое имя для Conversation отличается. |
 | `[data-card-css] .mari-about-me-presence` | Строка статуса или активности (только у персонажей). |
 | `[data-card-css] .mari-about-me-box` | Блок-контейнер раздела About Me. |
 | `[data-card-css] .mari-about-me-label` | Подпись "ABOUT ME". |

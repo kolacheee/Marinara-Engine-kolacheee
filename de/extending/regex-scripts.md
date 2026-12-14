@@ -38,7 +38,7 @@ Wenn es nicht funktioniert hat: Ein roter Fehler unter **Find Pattern (Regex)** 
 
 ### Deine Skripte verwalten
 
-Auf der Seite **Regex scripts** zeigt jedes Skript in der Liste seine Ausführungsnummer, seinen Namen, sein Muster und einen Ein-/Aus-Schalter. **Import** oben lädt Skripte aus einer Datei, und **Export** im Editor speichert das ausgewählte Skript.
+Auf der Seite **Regex scripts** zeigt jedes Skript in der Liste seine Ausführungsnummer, seinen Namen, sein Muster und einen Ein-/Aus-Schalter. **Import** oben lädt Skripte aus einer Datei, und **Exportieren** im Menü **⋯** des Editors speichert das ausgewählte Skript.
 
 - Zieh ein Skript in der Liste nach oben oder unten, um seine Ausführungsreihenfolge zu ändern.
 - **⋯** an einem Skript (oder ein Rechtsklick darauf) bietet **Duplicate** (duplizieren), **Export**, **Für SillyTavern exportieren**, **Select** (auswählen) und **Delete** (löschen). Halte das Skript auf einem Touchscreen gedrückt. **Für SillyTavern exportieren** speichert das Skript in dem Format, das die Regex-Erweiterung von SillyTavern importiert. Die Option gibt es auch im **⋯**-Menü des Skript-Editors. Die Charakter- und Preset-Beschränkungen eines Skripts bleiben in Marinara.
@@ -160,9 +160,9 @@ Ein Skript kann zu bestimmten Charakteren gehören, statt überall zu laufen. Da
 
 Öffnest du von dieser Karte aus den vollständigen Editor, verlässt du den Character Editor. Hat der Charakter ungespeicherte Änderungen, warnt dich die App vorher.
 
-### Die Chat-Einstellung Zugeordnete Regex-Skripte
-
 Wenn du einen Charakter löschst, werden auch die Skripte gelöscht, die nur an ihn gebunden sind. Ein Skript, das mehreren Charakteren zugeordnet ist, bleibt an die übrigen gebunden.
+
+### Die Chat-Einstellung Zugeordnete Regex-Skripte
 
 Gebundene Skripte laufen nicht von selbst in jedem Chat. Eine Einstellung pro Chat steuert sie. Öffne **Chat-Einstellungen**. Der Abschnitt **Zugeordnete Regex-Skripte** erscheint nur, wenn mindestens ein Charakter in diesem Chat gebundene Skripte hat.
 

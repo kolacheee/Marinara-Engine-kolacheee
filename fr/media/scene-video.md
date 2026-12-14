@@ -79,7 +79,7 @@ Le bouton **Video**, dans la rangée d'actions en haut de la galerie, crée un c
 
 - **First frame** : suit le réglage **First frame** d'Illustrator. Il s'agit d'une nouvelle image d'Illustrator de la dernière réponse (dessinée d'abord, puis animée), de l'avatar ou du sprite du personnage, ou d'aucune image. Si aucune n'est choisie, le clip est créé à partir du récit seul.
 - **Avatar** : le clip part de la première personne que ta description nomme, y compris ton persona. Une partie de nom que personne d'autre ne partage suffit, avec une majuscule ("Lena" pour "Dr. Lena Kowalski"). Si personne n'est nommé, il part du personnage du chat.
-- **Relecture** : si **Expose media prompts before sending** (afficher les prompts médias avant l'envoi) est activé, tu peux d'abord relire et modifier le prompt du clip.
+- **Relecture** : si **Vérifier les prompts avant l'envoi** est activé, tu peux d'abord relire et modifier le prompt du clip.
 - **Contexte** : l'IA lit autant de messages récents qu'Illustrator pour une image (le réglage **Historique du chat** d'Illustrator, sous **Agent Budget** (budget de l'agent) sur son écran de configuration).
 - **Sans image** : quand le clip part d'aucune image ou d'un avatar, l'IA décrit elle-même la scène. Ses instructions sont **Roleplay Clip Director** (réalisation des clips Roleplay), sous **Paramètres → Médias → Remplacements de prompt**.
 
@@ -89,7 +89,7 @@ Le clip terminé se lit directement sous la dernière réponse, même si l'image
 
 1. Vérifie qu'au moins une image se trouve sous **Images**. Utilise **Illustrate** (illustrer) ou téléverse une image.
 2. Clique sur **Video** dans la rangée d'actions en haut de la galerie.
-3. Si **Expose media prompts before sending** est activé (**Paramètres → Médias → Valeurs de génération par défaut**), relis ou modifie le prompt et clique sur **Generate** (générer). Annuler ne lance aucune requête.
+3. Si **Vérifier les prompts avant l'envoi** est activé (**Paramètres → Médias → Valeurs de génération par défaut**), relis ou modifie le prompt et clique sur **Generate** (générer). Annuler ne lance aucune requête.
 4. Le bouton affiche **Generating...** et une bannière indique que la génération de vidéo est en cours.
 5. Une fois terminé, le clip apparaît sous **Videos**.
 

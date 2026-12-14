@@ -18,7 +18,7 @@ Los widgets del chat tienen una opción **Font** aparte en **Botones y ventanas 
 
 Antes de empezar: las fuentes van en una carpeta del servidor. El servidor es la computadora que ejecuta Marinara. Si ejecutas Marinara en tu propia computadora, esa es el servidor, y la carpeta de datos es donde Marinara guarda tus datos.
 
-1. Haz clic en **Abrir carpeta de fuentes**, junto al menú desplegable **Font**, para abrir `data/fonts/` en el servidor. O busca tú mismo la carpeta `data/fonts/` en la carpeta de datos de Marinara.
+1. Haz clic en **Abrir carpeta de fuentes**, debajo del menú desplegable **Font**, para abrir `data/fonts/` en el servidor. O busca tú mismo la carpeta `data/fonts/` en la carpeta de datos de Marinara.
 2. Copia tu archivo de fuente en ella.
 3. Ve a **Configuración → Apariencia → Fuentes y tamaño del texto**.
 4. Abre el menú desplegable **Font**. Tu fuente está en la lista.
@@ -48,7 +48,7 @@ Si no funcionó, lee el mensaje de error.
 
 ## Open Fonts Folder
 
-El botón **Abrir carpeta de fuentes** junto al menú desplegable **Font** abre `data/fonts/` en el explorador de archivos de la computadora del servidor, no en el dispositivo que estás usando. Si ejecutas Marinara en tu propia computadora, te abre la carpeta. Desde un teléfono o una segunda computadora, copia tú mismo tus archivos de fuente en la carpeta `data/fonts/` del servidor.
+El botón **Abrir carpeta de fuentes** debajo del menú desplegable **Font** abre `data/fonts/` en el explorador de archivos de la computadora del servidor, no en el dispositivo que estás usando. Si ejecutas Marinara en tu propia computadora, te abre la carpeta. Desde un teléfono o una segunda computadora, copia tú mismo tus archivos de fuente en la carpeta `data/fonts/` del servidor.
 
 Mientras está seleccionada la fuente predeterminada, los campos de prompt del editor de presets y el Example Dialogue de un personaje usan una fuente monoespaciada. Cualquier otra fuente también se aplica a ellos. Otros campos de prompt, como la plantilla de prompt de un agente, siguen siendo monoespaciados.
 

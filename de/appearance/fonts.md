@@ -18,7 +18,7 @@ Chat-Widgets haben unter **Chat-Schaltflächen & Fenster** eine eigene Auswahl *
 
 Bevor du anfängst: Schriftarten kommen in einen Ordner auf dem Server. Der Server ist der Rechner, auf dem Marinara läuft. Läuft Marinara auf deinem eigenen Rechner, ist das der Server, und der Datenordner ist der Ort, an dem Marinara deine Daten ablegt.
 
-1. Klick neben dem Dropdown-Menü **Font** auf **Schriftenordner öffnen**, um `data/fonts/` auf dem Server zu öffnen. Oder such den Ordner `data/fonts/` selbst im Datenordner von Marinara.
+1. Klick unter dem Dropdown-Menü **Font** auf **Schriftenordner öffnen**, um `data/fonts/` auf dem Server zu öffnen. Oder such den Ordner `data/fonts/` selbst im Datenordner von Marinara.
 2. Kopiere deine Schriftdatei hinein.
 3. Geh zu **Einstellungen → Darstellung → Schriftarten & Textgröße**.
 4. Öffne das Dropdown-Menü **Font**. Deine Schriftart steht in der Liste.
@@ -48,7 +48,7 @@ Wenn es nicht funktioniert hat, lies die Fehlermeldung.
 
 ## Open Fonts Folder
 
-Die Schaltfläche **Schriftenordner öffnen** neben dem Dropdown-Menü **Font** öffnet `data/fonts/` im Dateimanager des Server-Rechners, nicht auf dem Gerät, das du gerade benutzt. Läuft Marinara auf deinem eigenen Rechner, öffnet sich der Ordner direkt bei dir. Vom Handy oder von einem zweiten Rechner aus kopierst du deine Schriftdateien selbst in den Ordner `data/fonts/` des Servers.
+Die Schaltfläche **Schriftenordner öffnen** unter dem Dropdown-Menü **Font** öffnet `data/fonts/` im Dateimanager des Server-Rechners, nicht auf dem Gerät, das du gerade benutzt. Läuft Marinara auf deinem eigenen Rechner, öffnet sich der Ordner direkt bei dir. Vom Handy oder von einem zweiten Rechner aus kopierst du deine Schriftdateien selbst in den Ordner `data/fonts/` des Servers.
 
 Solange die Standardschriftart eingestellt ist, verwenden die Prompt-Felder im Preset-Editor und das Feld Example Dialogue eines Charakters eine Monospace-Schriftart. Jede andere Schriftart gilt auch für sie. Andere Prompt-Felder, etwa die Prompt-Vorlage eines Agenten, bleiben bei Monospace.
 

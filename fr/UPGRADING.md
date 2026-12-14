@@ -22,6 +22,8 @@ Fais une sauvegarde avant tout grand saut de version, et toujours avant un éven
 4. Clique sur **Télécharger la sauvegarde**.
 5. Enregistre le fichier `.zip` dans un endroit sûr.
 
+Sur téléphone ou tablette : **Bibliothèque → Paramètres → Données → Sauvegarde et restauration**, puis **Télécharger la sauvegarde**.
+
 Le bouton affiche **Creating backup…** pendant le traitement. À la fin, ton navigateur enregistre un `.zip` de tes données. Pour la restauration, voir [Sauvegarder et restaurer Marinara](data/backup-and-restore.md).
 
 ## Mise à jour selon la plateforme
@@ -37,7 +39,7 @@ Le lanceur met Marinara à jour à chaque démarrage.
 
 Le lanceur récupère le code le plus récent, réinstalle ce qui a changé, reconstruit et démarre la nouvelle version. Si tu as modifié le code toi-même, il met tes modifications de côté et les remet en place après la mise à jour. S'il n'y arrive pas, il garde ta version actuelle et affiche une note. Il copie tes données avant la mise à jour, et il saute une mise à jour qui mènerait à une version plus ancienne que tes données (voir [Revenir à une ancienne version](#downgrading-to-an-older-version)). La copie exclut tes sauvegardes automatiques (les fichiers zip `marinara-automatic-backup` du dossier `backups/` dans le dossier de données). Les autres sauvegardes de ce dossier sont toujours copiées.
 
-Pour sauter la mise à jour une seule fois, lance `start.bat --skip-update`. Pour garder ta version installée d'un démarrage à l'autre, mets `AUTO_UPDATE_ENABLED=false` dans le fichier `.env` du projet. Cela désactive seulement les mises à jour automatiques. Les commandes manuelles et **Settings → Advanced → Updates → Check for Updates** (Paramètres → Avancé → Mises à jour → Vérifier les mises à jour) fonctionnent toujours.
+Pour sauter la mise à jour une seule fois, lance `start.bat --skip-update`. Pour garder ta version installée d'un démarrage à l'autre, mets `AUTO_UPDATE_ENABLED=false` dans le fichier `.env` du projet. Cela désactive seulement les mises à jour automatiques. Les commandes manuelles et **Paramètres → Avancé → Mises à jour → Rechercher des mises à jour** fonctionnent toujours.
 
 Si le lanceur indique que Node.js est trop ancien, installe Node.js 24 LTS (Long Term Support, la version stable recommandée), puis relance Marinara. Tu peux aussi télécharger le tout dernier installateur depuis la page GitHub Releases et l'exécuter.
 
@@ -132,9 +134,9 @@ Marinara peut interroger GitHub pour repérer une version plus récente. Certain
 
 Le menu déroulant **Canal de publication** détermine les builds que tu suis.
 
-- **Latest Stable** : les versions taguées `vX.Y.Z`. C'est le choix normal.
+- **Latest stable** : les versions taguées `vX.Y.Z`. C'est le choix normal.
 - **Staging/UAT** : les builds de test pré-publication, qui peuvent être inachevées. Le choisir affiche l'avertissement "Staging builds are pre-release tester builds. Back up your app data before applying them."
-- **ui/kolacheee (UI overhaul playtest) :** la branche `ui/kolacheee` avec la nouvelle disposition, destinée aux testeurs. Elle suit staging. Sauvegarde d'abord les données de ton application : une fois les données mises à niveau, **Latest Stable** risque de ne plus pouvoir les lire jusqu'à la prochaine version. Les installations Git (Windows, macOS, Linux et Termux) peuvent passer à ce canal ici. Docker n'a pas d'image pour ce canal ; dans un conteneur, il n'affiche donc qu'une indication.
+- **ui/kolacheee :** le test de la refonte de l'interface, la branche `ui/kolacheee` avec la nouvelle disposition, destinée aux testeurs. Elle suit staging. Sauvegarde d'abord les données de ton application : une fois les données mises à niveau, **Latest stable** risque de ne plus pouvoir les lire jusqu'à la prochaine version. Les installations Git (Windows, macOS, Linux et Termux) peuvent passer à ce canal ici. Docker n'a pas d'image pour ce canal ; dans un conteneur, il n'affiche donc qu'une indication.
 
 Quand tu choisis un autre canal dans un navigateur situé sur l'ordinateur même du serveur, le bouton de mise à jour affiche **Switch to** (passer à) suivi du nom du canal. Il fonctionne même quand les mises à jour ordinaires depuis l'application sont désactivées, et affiche **Switching…** pendant l'opération. Les appareils distants ne peuvent pas le faire, sauf s'ils remplissent les conditions décrites plus bas pour **Appliquer la mise à jour**.
 
@@ -191,7 +193,7 @@ Utilise-le quand l'application semble ancienne ou reste blanche alors que le ser
 Une mise à jour remplace le code de l'application, pas ton dossier de données ni le volume `marinara-data`. Tes chats, personnages, personas, lorebooks, presets, connexions et réglages restent en place. Pour savoir où se trouvent les données, lis [Sauvegarder et restaurer Marinara](data/backup-and-restore.md).
 
 - **Packages optionnels.** Quand tu mets à jour depuis une version qui embarquait les agents, cartes, appels ou jeux Conversation d'origine, le premier démarrage télécharge les packages optionnels correspondants. Tes sélections, tes réglages et ton historique restent. Garde le serveur connecté pour ce premier démarrage. Si la source de téléchargement est injoignable, Marinara réessaie au démarrage suivant et ne supprime rien.
-- **Langue des guides.** Si tu utilises une langue de documentation téléchargée, choisie dans **Settings → General → Language → Documentation Language** (Paramètres → Général → Langue → Langue de la documentation), le premier démarrage après une mise à jour l'actualise. Si elle est injoignable, Marinara garde ton pack installé, affiche en anglais les guides manquants et réessaie au démarrage suivant.
+- **Langue des guides.** Si tu utilises une langue de documentation téléchargée, choisie dans **Paramètres → Général → Langue → Langue de la documentation**, le premier démarrage après une mise à jour l'actualise. Si elle est injoignable, Marinara garde ton pack installé, affiche en anglais les guides manquants et réessaie au démarrage suivant.
 - **Langue de l'interface.** Les packs de langue de l'interface sont un téléchargement séparé et manuel. Lors de la première mise à jour depuis une version qui incluait les traductions, l'interface revient à l'anglais. Choisis de nouveau ta langue dans **Settings → General → Language** (Paramètres → Général → Langue). Les mises à jour suivantes conservent les packs téléchargés. Utilise **Refresh language pack** (actualiser le pack de langue) pour obtenir les nouvelles traductions. Les traductions manquantes s'affichent en anglais.
 
 ## Mettre à jour depuis la version 2.5.0

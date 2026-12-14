@@ -124,7 +124,7 @@ Docker Desktop, OrbStack, rootless Docker에서는 이 컴퓨터에서 `http://l
 docker compose pull && docker compose up -d
 ```
 
-Podman에서는 대신 `podman compose`를 쓰세요. 앱에서는 **Settings → Advanced → Updates → Check for Updates**(설정 → 고급 → 업데이트 → 업데이트 확인)에 이미지 태그와 이 명령이 표시됩니다. 컨테이너에서는 앱이 직접 업데이트를 적용할 수 없습니다.
+Podman에서는 대신 `podman compose`를 쓰세요. 앱에서는 **Settings → Advanced → Updates → Check for updates**(설정 → 고급 → 업데이트 → 업데이트 확인)에 이미지 태그와 이 명령이 표시됩니다. 컨테이너에서는 앱이 직접 업데이트를 적용할 수 없습니다.
 
 예전 릴리스로 돌아가려면 `docker-compose.yml`의 `image:` 줄에 그 태그를 지정한 뒤 `docker compose up -d`를 실행하세요. 그 전에 [이전 버전으로 다운그레이드하기](../UPGRADING.md#downgrading-to-an-older-version)를 먼저 읽어 보세요. 이전 빌드는 새 빌드가 저장한 데이터를 열 수 없습니다.
 

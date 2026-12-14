@@ -8,15 +8,17 @@ Tło czatu widać we wszystkich trybach czatu. W czatach w trybie Conversation g
 
 ## Gdzie znaleźć bibliotekę
 
-Otwórz **Ustawienia → Wygląd** i znajdź sekcję **Tła**. Zawiera selektor **Tło czatu**, suwak **Rozmycie tła** oraz kontrolki **Przezroczystość obrazu tła w trybie Conversation** i **Tła na liście czatów**.
+W czacie Roleplay albo Game otwórz **Ustawienia czatu → Tło**. Selektor ustawia tło tego czatu, także na telefonie.
 
-Selektor pokazuje podgląd bieżącego tła albo napis **Domyślne tło**, gdy żadnego nie wybrano. Pod nim masz na jedno dotknięcie do trzech ostatnio używanych teł **Ostatnie**. Przycisk **Przeglądaj bibliotekę** otwiera okno **Biblioteka teł**. W czacie **Ustawienia czatu → Tło** otwiera tę samą bibliotekę dla tego czatu.
+Możesz też otworzyć **Ustawienia → Wygląd** i znaleźć sekcję **Tła**. Zaczyna się od **Tło otwartego czatu**, a kończy tym selektorem. Pomiędzy nimi są **Rozmycie tła**, **Nakładki motywu**, **Przezroczystość obrazu tła w trybie Conversation**, **Tło czatu za panelami bocznymi** i **Tła na liście czatów**.
+
+Selektor pokazuje podgląd tła otwartego czatu albo napis **Domyślne tło**, gdy żadnego nie wybrano. Pod nim masz na jedno dotknięcie do trzech ostatnio używanych teł **Ostatnie**. Przycisk **Przeglądaj bibliotekę** otwiera okno **Biblioteka teł**. Pokazuje też liczbę posiadanych teł. Na telefonie nie ma osobnego przycisku: dotknij obrazu z napisem **Przeglądaj bibliotekę** i liczbą, żeby otworzyć bibliotekę.
 
 ## Wybór tła dla czatu
 
 Zanim zaczniesz: otwórz czat, który chcesz zmienić. Wybrany obraz dotyczy tylko tego czatu.
 
-1. Otwórz **Ustawienia → Wygląd → Tła** i kliknij **Przeglądaj bibliotekę**.
+1. Otwórz **Ustawienia czatu → Tło** albo kliknij **Przeglądaj bibliotekę** w **Ustawienia → Wygląd → Tła**.
 2. Kliknij obraz. Pojawia się znacznik wyboru, obraz staje się tłem tego czatu, a okno się zamyka.
 3. Żeby wrócić do ustawienia domyślnego, kliknij wybrany obraz ponownie albo kliknij X (**Wyczyść zaznaczenie**) na podglądzie.
 
@@ -68,7 +70,7 @@ Wiersz **Find by picture** (wyszukiwanie według obrazu) pod paskiem narzędzi p
 
 - **Read new pictures automatically** (automatyczny odczyt nowych obrazów) (domyślnie) odczytuje każdy nieodczytany obraz, gdy coś ich potrzebuje. **Read pictures only when I ask** (odczyt obrazów tylko na żądanie) nie odczytuje niczego samoczynnie.
 - **Read all now** (odczytaj teraz wszystkie) odczytuje każdy nieodczytany obraz. Aby odczytać tylko część, otwórz menu **⋯** folderu i wybierz **Read pictures in this folder** (odczytaj obrazy w tym folderze) albo menu **⋯** obrazu i wybierz **Read this picture now** (odczytaj teraz ten obraz).
-- **Wstrzymaj** zatrzymuje odczyt po bieżącym obrazie. Dalsze obrazy nie są odczytywane, dopóki nie wybierzesz **Read all now** albo odczytu folderu lub obrazu.
+- **Wstrzymaj** zatrzymuje odczyt po bieżącym obrazie: do zakończenia jego odczytu wiersz pokazuje "wstrzymanie po odczytaniu tego obrazu", a potem "wstrzymano". **Wznów** kontynuuje odczyt pozostałych obrazów. Odczyt folderu lub obrazu z jego menu **⋯** również wznawia pracę.
 
 Podczas odczytywania obrazów górny pasek pokazuje **Working** (praca w toku). Kliknij, żeby zobaczyć, co działa i z jakim modelem. Ta sama lista pokazuje inne zadania, które aplikacja Engine wykonuje samoczynnie; zobacz [Poruszanie się po aplikacji](../home/welcome.md#finding-your-way-around). Znika, gdy nic nie pracuje.
 
@@ -140,7 +142,7 @@ Przy 0 wartość wyświetla się jako **Off**, a tła pozostają ostre. Domyśln
 
 | Ustawienie | Gdzie się zapisuje |
 | --- | --- |
-| Tło **Chat Background** wybrane dla czatu | Razem z tym czatem na serwerze. Towarzyszy czatowi na każdym urządzeniu. |
+| Tło czatu | Razem z tym czatem na serwerze. Towarzyszy czatowi na każdym urządzeniu. |
 | Foldery i przypisania do nich | Na serwerze, razem z biblioteką. |
 | Domyślne tło trybu Roleplay i **Rozmycie tła** | Osobno na każdym urządzeniu. Nie synchronizują się między przeglądarkami ani urządzeniami. |
 

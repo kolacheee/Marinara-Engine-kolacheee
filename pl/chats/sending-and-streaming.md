@@ -47,7 +47,7 @@ Opcja **Wygeneruj obraz** w sekcji **Załączniki i więcej** menu plusa tworzy 
 2. Opcjonalnie: w **Who's in it** (kto jest na obrazie) zaznacz postacie na obrazie i **Ja**, jeśli ma być na nim twoja persona. Ich wygląd zostaje dodany do opisu.
 3. Opcjonalnie: włącz **Write the prompt for me** (napisz prompt za mnie). Model Prompt Model czatu zamienia wtedy opis i wygląd wybranych osób w prompt obrazu, zamiast wysyłać twoje słowa bez zmian. Czyta tylko te informacje, bez czatu. Ustawienie przełącznika jest zapamiętywane dla wszystkich czatów. Jeśli czat nie ma modelu Prompt Model lub model zawiedzie, formularz wyjaśnia przyczynę i nic nie powstaje.
 4. Wybierz **Kształt**: **Square** (kwadratowy), **Wide** (szeroki) lub **Tall** (wysoki). Korzystają z rozmiarów **Portrety**, **Tła** i **Ilustracje** w ustawieniach **Generowanie obrazów**, z zachowaniem danego kształtu.
-5. Wybierz **Generuj**. Utworzenie obrazu może potrwać minutę. Jeśli w ustawieniach włączono **Pokazuj polecenia mediów przed wysłaniem**, najpierw zobaczysz prompt i możesz go edytować.
+5. Wybierz **Generuj**. Utworzenie obrazu może potrwać minutę. Jeśli w ustawieniach włączono **Przeglądaj prompty przed wysłaniem**, najpierw zobaczysz prompt i możesz go edytować.
 6. W **How it's sent** (sposób wysłania) wybierz, jak model odczytuje obraz: **Sent in the chat** (wysłany na czacie – model dowiaduje się, że go wysyłasz) lub **Reference for the narrator** (referencja dla narratora – model odczytuje go jako obraz referencyjny od ciebie, poza fabułą). Przy każdym otwarciu formularza tryb Conversation zaczyna od **Sent in the chat**, a Roleplay od **Reference for the narrator**. Model czyta twój opis obrazu.
 7. Wybierz **Dołącz**. Obraz pojawia się jako plakietka nad polem wpisywania, tak jak załączony plik, i zostanie wysłany z następną wiadomością.
 
@@ -145,7 +145,7 @@ Jeśli postać ma status zajęty albo nieobecny, zamiast kropek pojawia się wsk
 
 Niektóre modele zwracają ukryty zapis rozumowania, nazywany "myśleniem". Gdy odpowiedź go ma, na wiadomości pojawia się ikona mózgu **View model thoughts** (podgląd myśli modelu). Kliknij ją, żeby przeczytać rozumowanie.
 
-Działa to tylko wtedy, gdy model zwraca rozumowanie. Niektóre modele opakowują je w zwykłe znaczniki tekstowe. Dla takich modeli ustaw **Thinking Tags** (znaczniki myślenia) w ustawieniach generowania, żeby Marinara umiała oddzielić rozumowanie od odpowiedzi. Zobacz [Parametry generowania](../prompts/generation-parameters.md).
+Działa to tylko wtedy, gdy model zwraca rozumowanie. Niektóre modele opakowują je w zwykłe znaczniki tekstowe. Dla takich modeli ustaw **Tagi myślenia** w ustawieniach generowania, żeby Marinara umiała oddzielić rozumowanie od odpowiedzi. Zobacz [Parametry generowania](../prompts/generation-parameters.md).
 
 ## Zatrzymywanie odpowiedzi
 

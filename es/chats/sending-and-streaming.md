@@ -47,7 +47,7 @@ Un modelo solo puede ver una imagen si admite visión. Para un modelo de solo te
 2. Opcional: en **Who's in it** (Quién aparece), marca los personajes de la imagen y **Yo** para tu persona. Sus aspectos se agregan a la descripción.
 3. Opcional: activa **Write the prompt for me** (Escribir el prompt por mí). El Prompt Model del chat convierte entonces tu descripción y los aspectos de quienes elegiste en el prompt de imagen, en lugar de enviar tus palabras tal como están. Solo lee esos datos, no el chat. El interruptor se recuerda para todos los chats. Si el chat no tiene Prompt Model, o el modelo falla, el formulario muestra el motivo y no se dibuja nada.
 4. Elige una **Forma**: **Cuadrada**, **Horizontal** o **Vertical**. Usan los tamaños de **Retratos**, **Fondos** e **Ilustraciones** de los ajustes de **Generación de imágenes**, manteniendo esa forma.
-5. Elige **Generar**. Una imagen puede tardar un minuto. Con **Mostrar prompts de medios antes de enviar** activado en Configuración, primero ves el prompt y puedes editarlo.
+5. Elige **Generar**. Una imagen puede tardar un minuto. Con **Revisar los prompts antes de enviarlos** activado en Configuración, primero ves el prompt y puedes editarlo.
 6. En **How it's sent** (Cómo se envía), elige cómo lee el modelo la imagen: **Sent in the chat** (Enviada en el chat) (el modelo lee que la enviaste) o **Reference for the narrator** (Referencia para el narrador) (el modelo la lee como una imagen de referencia tuya, no como parte de la historia). Cada vez que se abre el formulario, Conversation empieza con **Sent in the chat** y Roleplay con **Reference for the narrator**. Tu descripción es lo que el modelo lee sobre la imagen.
 7. Elige **Adjuntar**. La imagen aparece como una ficha encima del área de entrada, igual que un archivo adjunto, y acompaña a tu próximo mensaje.
 
@@ -145,7 +145,7 @@ Si el estado de un personaje es ocupado o ausente, aparece un indicador de esper
 
 Algunos modelos devuelven un rastro de razonamiento oculto, llamado "pensamiento". Cuando una respuesta tiene uno, aparece en el mensaje un icono de cerebro (**View model thoughts**, Ver los pensamientos del modelo). Haz clic en él para leer el razonamiento.
 
-Para que esto funcione, el modelo debe devolver su razonamiento. Algunos modelos lo envuelven en etiquetas de texto plano. Para esos, configura **Thinking Tags** (Etiquetas de pensamiento) en los ajustes de generación para que Marinara pueda separar el razonamiento de la respuesta. Consulta [Parámetros de generación](../prompts/generation-parameters.md).
+Para que esto funcione, el modelo debe devolver su razonamiento. Algunos modelos lo envuelven en etiquetas de texto plano. Para esos, configura **Etiquetas de pensamiento** en los ajustes de generación para que Marinara pueda separar el razonamiento de la respuesta. Consulta [Parámetros de generación](../prompts/generation-parameters.md).
 
 ## Detener una respuesta
 

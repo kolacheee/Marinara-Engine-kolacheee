@@ -87,7 +87,7 @@ Sidecar możesz też wybrać jako swój model decyzyjny. Zobacz [Modele decyzyjn
 
 Żeby czatować z Sidecar:
 
-1. Otwórz czat i kliknij przycisk modelu w polu wiadomości (ikona linku).
+1. Otwórz czat i kliknij przycisk modelu w polu wiadomości (ikona układu scalonego).
 2. W oknie **Model for this chat** (model dla tego czatu) wybierz **Sidecar (na urządzeniu)**. Ta pozycja jest na dole listy i pojawia się, gdy model jest już pobrany.
 3. Wyślij wiadomość. Ostrzeżenie informuje, że model jest mały, więc odpowiedzi mogą być wolne, krótkie albo słabej jakości.
 

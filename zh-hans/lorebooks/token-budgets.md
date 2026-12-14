@@ -1,6 +1,6 @@
 # 世界书的 Token 预算与递归扫描
 
-预算限制送进 AI 的世界书文字量，免得世界书把聊天内容挤出去。本指南涵盖每本世界书的 **Token Budget**(Token 预算) 和 **Entry Limit**(条目上限)、聊天的 **Lorebook token budget**(世界书 Token 预算)、Marinara 怎么裁剪条目，以及 **Recursive**(递归) 扫描。
+预算限制送进 AI 的世界书文字量，免得世界书把聊天内容挤出去。本指南涵盖每本世界书的 **Token Budget**(Token 预算) 和 **Entry limit**(条目上限)、聊天的 **Lorebook token budget**(世界书 Token 预算)、Marinara 怎么裁剪条目，以及 **Recursive**(递归) 扫描。
 
 Token 是模型计数用的一小段文本。模型的上下文窗口是它一次能读进去的文字量，以 Token 计。世界书文字和提示词的其余部分共用这个窗口。
 
@@ -20,9 +20,9 @@ Marinara 每次组装提示词时都会套用两种预算。只要某个条目�
 | 设置 | 默认值 | 作用 |
 | --- | --- | --- |
 | **Token Budget** | 2048 | 这本世界书在单次回复里最多加入的 Token 数。0 表示不限。 |
-| **Entry Limit** | 100 | 这本世界书在单次回复里最多加入的条目数。范围是 1 到 1000。 |
+| **Entry limit** | 100 | 这本世界书在单次回复里最多加入的条目数。范围是 1 到 1000。 |
 
-**Entry Limit** 算的是条目数，不是 Token 数。世界书达到其中任意一个上限，就不再加入条目。
+**Entry limit** 算的是条目数，不是 Token 数。世界书达到其中任意一个上限，就不再加入条目。
 
 举个例子，**Token Budget** 是 2048 时，单个 3000 Token 的条目永远加不进去。某本世界书占的位置太多，就调低预算；重要条目老是被跳过，就把预算调高。
 
@@ -83,7 +83,7 @@ Marinara 把还放得下的条目逐个加进去。某个条目放不下时，�
 
 所以，即使开启 **递归**，也要至少关闭一个条目的 **阻止递归**，才会发生连锁。从 SillyTavern 导入的条目会保留原来的递归设置。经典布局中，每个条目只有一个 **Recursion**(递归) 开关，默认关闭，与 **阻止递归** 的含义相反。见[世界书条目：关键词、位置与时机](entries.md#groups-filters-and-other-options)。
 
-递归不会绕开预算。递归扫描找出来的条目，同样计入 **Token Budget**、**Entry Limit** 和聊天的 **Lorebook token budget**。
+递归不会绕开预算。递归扫描找出来的条目，同样计入 **Token Budget**、**Entry limit** 和聊天的 **Lorebook token budget**。
 
 ## 相关指南
 

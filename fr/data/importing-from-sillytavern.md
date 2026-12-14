@@ -2,6 +2,8 @@
 
 Amène tes données SillyTavern dans Marinara Engine. Importe un fichier à la fois, ou analyse un dossier SillyTavern complet et importe tout d'un coup.
 
+Tu viens plutôt de Character.AI ou de JanitorAI ? Voir [Venir de Character.AI ou de JanitorAI](coming-from-character-ai.md).
+
 ## Ce que tu peux amener
 
 | Données SillyTavern | Dans Marinara |
@@ -37,7 +39,7 @@ Après l'import d'une fiche, sa ligne indique ce qui l'accompagne : ses scripts 
 
 Un fichier World Info seul n'a pas de réglage propre de profondeur d'analyse ou de récursion, puisque SillyTavern les garde dans ses réglages globaux. Il reçoit une profondeur d'analyse de 2, sans analyse récursive, sauf si ses entrées utilisent les interrupteurs de récursion (la récursion est alors activée), et l'import indique le choix appliqué. Modifie-les dans les réglages du lorebook.
 
-**Importer un chat (JSONL)** crée un chat Roleplay, sauf si le fichier enregistre un autre mode, et l'ouvre. Un court message indique ce qui a été conservé : la note d'auteur, le persona, les variables du chat et les messages qui restent masqués à l'IA.
+**Importer un chat (JSONL)** crée un chat Roleplay, sauf si le fichier indique un autre mode, et l'ouvre. Un rapport indique ce qui a été importé : l'Author's Note, le persona, les variables du chat et les messages qui restent masqués à l'IA. Il reste affiché jusqu'à ce que tu cliques sur **Fermer**. Quand aucun persona ne porte le nom de l'utilisateur du chat, il propose **Créer le persona "name"**, qui crée ce persona et l'attribue au chat.
 
 ### Importer des scripts regex depuis un fichier JSON
 

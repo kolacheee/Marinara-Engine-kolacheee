@@ -1,6 +1,6 @@
 # Les bases de l'IA : modèles, tokens et contexte
 
-Tu découvres le chat avec l'IA ? Cette page explique les quelques termes utilisés dans les autres guides. Tu n'as pas besoin de compte pour la lire. La visite **Les bases de l'IA**, sur l'écran d'accueil, te les présente en 12 courtes étapes, soit environ 7 minutes, et t'aide à configurer un modèle au passage.
+Tu découvres le chat avec l'IA ? Cette page explique les quelques termes utilisés dans les autres guides. Tu n'as pas besoin de compte pour la lire. La visite **Les bases de l'IA**, sur l'écran d'accueil, te les présente en 13 courtes étapes, soit environ 7 minutes, et t'aide à configurer un modèle au passage.
 
 ## Qu'est-ce qu'un modèle d'IA ?
 
@@ -18,7 +18,7 @@ Marinara est l'application dans laquelle tu discutes. Elle ne contient pas elle-
 
 Pour discuter gratuitement, utilise **AI Horde** (sans compte ; des bénévoles font tourner les modèles, donc une réponse peut prendre du temps) ou un modèle gratuit sur **OpenRouter** (un compte et une clé gratuits ; choisis un modèle indiqué comme gratuit). Les services payants sont généralement plus rapides et écrivent mieux.
 
-Voir [Se connecter à un fournisseur d'IA](../connections/connecting-to-a-provider.md) pour ajouter un modèle.
+Voir [Se connecter à un fournisseur d'IA](../connections/connecting-to-a-provider.md) pour ajouter un modèle. Une adresse compatible OpenAI (une URL personnalisée, comme un proxy ou un service absent de la liste) se saisit dans l'onglet **Proxy** de **Nouvelle connexion**.
 
 ## Les tokens
 

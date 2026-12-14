@@ -7,21 +7,24 @@
 1. **Settings → General → Confirmations & help**(설정 → 일반 → 확인 및 도움말)를 여세요.
 2. **Walkthroughs**(안내)에서 **Replay the welcome tour**(환영 둘러보기 다시 보기)를 클릭하세요.
 
-홈의 **Things to try**(시도해 볼 것) 위젯에서 **See all**(모두 보기)을 열고 **Replay tutorial**(튜토리얼 다시 보기)을 클릭해도 됩니다. 투어가 첫 단계부터 다시 시작합니다.
+홈의 **Things to try**(시도해 볼 것) 위젯에서 **See all**(모두 보기)을 열고 **Replay the welcome tour**을 클릭해도 됩니다. 투어가 첫 단계부터 다시 시작합니다.
 
-**Walkthroughs**에는 버튼이 두 개 더 있습니다. **Replay the computer walkthrough**(컴퓨터 안내 다시 보기)(또는 태블릿, 휴대폰)는 현재 기기 종류에 맞는 짧은 안내를 다시 보여 주고, **Show chat mode tips again**(채팅 모드 도움말 다시 보기)은 각 채팅 모드의 도움말을 다시 표시합니다. [기기별 안내](#walkthroughs-for-each-device)를 참고하세요.
+**Walkthroughs**에는 버튼이 두 개 더 있습니다. **Replay the computer walkthrough**(컴퓨터 안내 다시 보기)(또는 태블릿, 휴대폰)는 현재 기기 종류에 맞는 짧은 안내를 다시 보여 주고, **Reset chat tips**(채팅 모드 도움말 다시 보기)는 채팅에서 한 번만 표시되는 팁을 다시 표시합니다. [기기별 안내](#walkthroughs-for-each-device)를 참고하세요.
+
+다시 보는 투어를 **Skip**이나 **Get started**로 끝내면 Settings처럼 투어를 시작한 곳으로 돌아갑니다.
 
 ## 튜토리얼 건너뛰기
 
-카드마다 건너뛰기 버튼이 있습니다. 첫 카드에서는 **Skip Tutorial**(튜토리얼 건너뛰기)이라고 표시됩니다. 그다음 카드부터는 **Skip**(건너뛰기)이라고 표시됩니다. 이 버튼을 클릭하면 투어가 곧바로 끝납니다.
+마지막 카드를 제외한 모든 카드에는 **Skip**(건너뛰기) 버튼이 있고, 모든 카드의 위쪽 모서리에는 **X**(**Close the tour**(투어 닫기))가 있습니다. 둘 중 하나를 클릭하면 투어가 곧바로 끝납니다.
 
-- **Skip**, **Skip Tutorial**, 마지막 카드의 버튼은 모두 투어를 마친 것으로 기록하므로, 투어가 다시 저절로 시작하지 않습니다. 마지막 카드의 **Get Started**(시작하기) 버튼만 **Diligent Student**(성실한 학생) 업적을 엽니다.
-- 마지막 카드에서는 AI 채팅이 처음인 사람을 위한 **AI basics**(AI 기초) 투어도 제안합니다. **Teach me the AI basics**(AI 기초 배우기)를 클릭해 시작하거나 **Get Started**를 클릭해 나중으로 미루세요. 튜토리얼을 건너뛰면 첫 Main 모델을 설정한 뒤 작은 창에서 한 번 묻습니다. 어느 쪽이든 홈의 **Things to try → See all → AI basics**(시도해 볼 것 → 모두 보기 → AI 기초)에서 투어를 계속 찾을 수 있습니다. [AI 기초](ai-basics.md)를 참고하세요.
-- 마지막 카드에는 앱 안 가이드의 언어를 고르는 목록이 있습니다. 마지막 카드의 버튼만 선택한 언어를 저장하며, **Skip**은 언어를 그대로 둡니다. 나중에 **Settings → General → Language → Documentation Language**(설정 → 일반 → 언어 → 문서 언어)에서 바꿀 수 있습니다.
+- **Skip**과 마지막 카드의 버튼은 모두 투어를 마친 것으로 기록하므로, 투어가 다시 저절로 시작하지 않습니다.
+- 마지막 카드에서 마치는 방법은 **Get started**(시작하기) 하나입니다. **X**도 같은 동작을 합니다. **Get started**, 마지막 카드의 **X**, **Teach me the AI basics**는 **Diligent Student**(성실한 학생) 업적을 엽니다. **Skip**은 업적을 열지 않습니다.
+- 마지막 카드에서는 AI 채팅이 처음인 사람을 위한 **AI basics**(AI 기초) 투어도 제안합니다. **Teach me the AI basics**(AI 기초 배우기)를 클릭해 시작하거나 **Get started**를 클릭해 나중으로 미루세요. 튜토리얼을 건너뛰면 첫 Main 모델을 설정한 뒤 작은 창에서 한 번 묻습니다. 어느 쪽이든 홈의 **Things to try → See all → AI basics**(시도해 볼 것 → 모두 보기 → AI 기초)에서 투어를 계속 찾을 수 있습니다. [AI 기초](ai-basics.md)를 참고하세요.
+- 마지막 카드에는 앱 안 가이드의 언어를 고르는 목록이 있습니다. **Get started**, **Teach me the AI basics**, 마지막 카드의 **X**는 선택한 언어를 저장하며, **Skip**은 언어를 그대로 둡니다. 나중에 **Settings → General → Language → Documentation Language**(설정 → 일반 → 언어 → 문서 언어)에서 바꿀 수 있습니다.
 
 ## 투어 작동 방식
 
-투어는 홈에서 시작하며 카드를 한 장씩 보여 줍니다. 카드마다 제목, 짧은 설명, 진행 상황을 나타내는 점이 있습니다. 카드가 설명하는 화면 부분을 고리로 강조하며, 일부 단계에서는 그 부분을 열어 줍니다. Library 단계에서는 사이드바의 **Library**(라이브러리) 화면과 Characters(캐릭터) 페이지를 열고, Chats 단계에서는 사이드바를 **Chats**(채팅)로 전환하며, Connections 단계와 Settings 단계에서는 해당 페이지를 엽니다. 브라우저가 전체 화면이어도 투어를 보는 동안에는 상단 바가 표시됩니다.
+투어는 홈에서 시작하며 카드를 한 장씩 보여 줍니다. 카드마다 제목, 짧은 설명, 진행 상황을 나타내는 점이 있습니다. 카드가 설명하는 화면 부분을 고리로 강조하며, 일부 단계에서는 그 부분을 열어 줍니다. Library 단계에서는 사이드바의 **Library**(라이브러리) 화면과 Characters(캐릭터) 페이지를 열고, Chats 단계에서는 사이드바를 **Chats**(채팅)로 전환하며, Connections 단계에서는 Connections 페이지를 열고 **New connection**(새 연결)을 고리로 강조하며, Settings 단계에서는 **Settings**(설정)의 **Data → SillyTavern import**(데이터 → SillyTavern 가져오기)를 엽니다. 브라우저가 전체 화면이어도 투어를 보는 동안에는 상단 바가 표시됩니다.
 
 다음 카드로 넘어가려면 **Next**(다음)를 클릭하세요. 휴대폰이나 태블릿에서도 카드와 강조 표시는 같은 방식으로 동작하며, 터치 화면에서 각 기능이 어디에 있는지 알려 줍니다.
 
@@ -30,21 +33,33 @@
 | # | 카드 제목 | 다루는 내용 |
 | --- | --- | --- |
 | 1 | **Welcome to Marinara Engine!**(Marinara Engine에 오신 것을 환영합니다!) | Professor Mari가 앱을 둘러보자고 제안합니다. |
-| 2 | **The Library**(라이브러리) | Characters 페이지를 엽니다. 오른쪽 사이드바와 **Library** 화면을 설명하며, 먼저 알아야 할 캐릭터, 페르소나, 연결 세 가지부터 시작합니다. 상단 바의 **Library** 버튼은 사이드바의 Library 화면을 열고, 다시 누르면 사이드바를 숨깁니다. |
-| 3 | **Your Chats**(내 채팅) | 같은 사이드바의 **Chats** 화면과 채팅 안의 **Chat settings**(채팅 설정)입니다. |
-| 4 | **Three Ways to Chat**(세 가지 채팅 방식) | **Conversation**(대화), **Roleplay**(롤플레이), **Game**(게임) 탭과 각 모드의 용도입니다. |
-| 5 | **Connections: Set This Up First**(연결: 먼저 설정하세요) | Connections 페이지를 엽니다. 채팅을 시작하기 전에 연결을 추가하세요. |
-| 6 | **Settings (and SillyTavern Imports)**(설정, SillyTavern 가져오기 포함) | **Settings**(설정)의 **General**(일반) 탭을 열고, SillyTavern 가져오기가 **Data → SillyTavern import**(데이터 → SillyTavern 가져오기)에 있다고 설명합니다. |
-| 7 | **Tabs and Search**(탭과 검색) | 상단 바의 탭과 Search를 여는 **+** 버튼(<kbd>Ctrl</kbd>+<kbd>K</kbd>)입니다. 휴대폰이나 세로로 든 태블릿에서는 검색하려면 상단 바 가운데의 제목을 누르라고 안내합니다. 가로로 든 태블릿에서는 **+**를 누르라고 안내합니다. |
-| 8 | **The Docs, and You're Set!**(문서까지 알면 준비 완료!) | **Docs**(문서) 버튼, 가이드의 언어 목록, **Teach me the AI basics**입니다. |
+| 2 | **The Library**(라이브러리) | Characters 페이지를 엽니다. 오른쪽 사이드바와 **Library** 화면을 설명하며, 먼저 알아야 할 캐릭터, 페르소나, 연결 세 가지부터 시작합니다. 상단 바의 **Library** 버튼은 사이드바의 Library 화면을 열고, 다시 누르면 사이드바를 숨깁니다. **Settings**는 Library 맨 아래에 있습니다. |
+| 3 | **Your chats**(내 채팅) | 같은 사이드바의 **Chats** 화면과 채팅 안의 **Chat settings**(채팅 설정)입니다. |
+| 4 | **Three ways to chat**(세 가지 채팅 방식) | **Conversation**(대화), **Roleplay**(롤플레이), **Game**(게임) 탭과 각 모드의 용도입니다. |
+| 5 | **Connections: set this up first**(연결: 먼저 설정하세요) | Connections 페이지를 열고 **New connection**을 고리로 강조합니다. 채팅을 시작하기 전에 연결을 추가하세요. |
+| 6 | **Settings (and SillyTavern imports)**(설정(SillyTavern 가져오기 포함)) | **Settings**의 **Data → SillyTavern import**를 엽니다. 여기서 SillyTavern의 캐릭터, 채팅, 프리셋을 가져옵니다. |
+| 7 | **Tabs and search**(탭과 검색) | 상단 바의 탭(보기만 한 페이지는 유지하기 전까지 기울임꼴로 표시됨)과 Search를 여는 **+** 버튼(<kbd>Ctrl</kbd>+<kbd>K</kbd>)입니다. 휴대폰이나 세로로 든 태블릿에서는 검색하려면 상단 바 가운데의 제목을 누르라고 안내합니다. 가로로 든 태블릿에서는 **+**를 누르라고 안내합니다. |
+| 8 | **The Docs, and you're set!**(문서까지 알면 준비 완료!) | **Docs**(문서) 버튼, 가이드의 언어 목록, **Teach me the AI basics**입니다. |
 
-휴대폰이나 태블릿에서는 **Handy Gestures**(편리한 제스처) 카드가 추가됩니다(총 9단계). 마지막에 스와이프를 끄는 곳인 **Settings → Shortcuts → Touch gestures**(설정 → 단축키 → 터치 동작)를 알려 줍니다(키보드가 없는 휴대폰이나 태블릿에서는 **Touch gestures**가 **Settings → General**(설정 → 일반) 맨 아래에 있습니다).
+휴대폰이나 태블릿에서는 마지막 카드 앞에 **Handy gestures**(편리한 제스처) 카드가 추가됩니다(총 9단계). 마지막에 스와이프를 끄는 곳을 알려 줍니다. 휴대폰에서는 **Settings → Touch gestures**(설정 → 터치 동작), 태블릿에서는 **Settings → General**(설정 → 일반) 맨 아래입니다.
 
 휴대폰과 세로로 든 태블릿은 휴대폰 레이아웃을 사용합니다. 오른쪽 위의 겹친 모양 버튼으로 Library를 열고, 같은 페이지 위쪽에서 Chats를 찾을 수 있습니다. 제목을 누르면 검색이 열리고(키보드가 있으면 <kbd>⌘</kbd>/<kbd>Ctrl</kbd>+<kbd>K</kbd>로도 열립니다), Docs는 Library 안에 있습니다. 가로로 돌린 태블릿은 컴퓨터 레이아웃을 사용하며, 상단 바에 **Docs** 버튼과 검색이 있습니다. 투어는 현재 들고 있는 방향의 레이아웃을 보여 줍니다.
 
 ## 기기별 안내
 
-각 기기 종류(컴퓨터, 태블릿, 휴대폰)에서 Marinara를 처음 사용하면 짧은 안내가 표시됩니다. 다른 기기에서 전체 투어를 마쳤어도 표시됩니다. 한 컴퓨터에서 안내를 봤다면 다른 컴퓨터에서는 건너뜁니다. 그 기기에서 채팅, Library, 검색이 어디에 있는지 보여 주며, 터치 화면에서는 **Handy Gestures** 카드도 표시됩니다. 카드마다 **Skip** 버튼이 있습니다. 시트, 페이지, 창이 열려 있으면 안내가 기다립니다. 첫 카드를 지나 다른 작업을 하면 안내가 사라졌다가 그 기기에서 Marinara를 다음에 열 때 다시 표시됩니다. 채팅의 첫 답변 뒤에는 작은 팁이 하나 나올 수 있습니다(컴퓨터에서는 **Chat settings**의 위치, 휴대폰이나 태블릿에서는 메시지를 길게 누르면 추가 기능이 나온다는 안내). 채팅에 한 번 들어갈 때 팁은 최대 하나만 표시되며, 메뉴나 창이 열려 있을 때는 표시되지 않습니다. 나머지 팁은 다른 채팅에서 표시됩니다. 각 채팅 모드의 도움말은 채팅의 **?** 버튼으로 열며, 더 이상 자동으로 열리지 않습니다. **Settings → General → Confirmations & help → Walkthroughs**(설정 → 일반 → 확인 및 도움말 → 안내)에서 팁을 다시 볼 수 있습니다.
+각 기기 종류(컴퓨터, 태블릿, 휴대폰)에서 Marinara를 처음 사용하면 짧은 안내가 표시됩니다. 다른 기기에서 전체 투어를 마쳤어도 표시됩니다. 한 컴퓨터에서 안내를 봤다면 다른 컴퓨터에서는 건너뜁니다. 그 기기에서 채팅, Library, 검색이 어디에 있는지 보여 주며, 터치 화면에서는 **Handy gestures** 카드도 표시됩니다. 컴퓨터에서는 컴퓨터에만 있는 탭 메뉴, 분할 보기, 채팅 옆에 고정된 창도 보여 줍니다. Settings에서 컴퓨터 안내를 다시 보면 환영 투어에서 나머지 내용을 이미 보여 줬으므로 이 기능들만 표시됩니다. 카드마다 **Skip** 버튼이 있습니다. 시트, 페이지, 창이 열려 있으면 안내가 기다립니다. 첫 카드를 지나 다른 작업을 하면 안내가 사라졌다가 그 기기에서 Marinara를 다음에 열 때 다시 표시됩니다. 채팅의 첫 답변 뒤에는 작은 팁이 하나 나올 수 있습니다(컴퓨터에서는 **Chat settings**의 위치, 휴대폰이나 태블릿에서는 메시지를 길게 누르면 추가 기능이 나온다는 안내). 채팅에 한 번 들어갈 때 팁은 최대 하나만 표시되며, 메뉴나 창이 열려 있을 때는 표시되지 않습니다. 나머지 팁은 다른 채팅에서 표시됩니다. **Settings → General → Confirmations & help → Walkthroughs**(설정 → 일반 → 확인 및 도움말 → 안내)의 **Reset chat tips**로 이 팁을 다시 볼 수 있습니다.
+
+<a id="help-for-each-chat-mode"></a>
+
+## 채팅 모드별 도움말
+
+각 채팅 모드에는 화면의 각 부분 이름과 메시지 아래 아이콘을 설명하는 도움말 오버레이가 있습니다. 직접 요청할 때만 열립니다.
+
+- **컴퓨터:** 채팅에서 **Chat settings**를 열고 **⋯**를 클릭한 다음 **What's on this screen?**을 고르세요.
+- **휴대폰이나 태블릿:** 채팅에서 **Chat settings**를 열고 **All settings**(모든 설정)를 탭한 다음 목록 끝의 **What's on this screen?**을 고르세요.
+- **검색:** 채팅에서 <kbd>Ctrl</kbd>+<kbd>K</kbd>를 누르고(휴대폰에서는 상단 바의 제목을 탭하세요) **help**를 입력한 다음 **Chat help: what's on this screen**을 고르세요.
+
+Chat settings에서 **What's on this screen?**을 제거하려면 **Settings → General → Confirmations & help → Show chat help in Chat settings**를 끄세요. 검색으로는 계속 찾을 수 있습니다.
 
 ## 관련 가이드
 

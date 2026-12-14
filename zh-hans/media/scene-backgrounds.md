@@ -29,7 +29,7 @@ Marinara 根据场景构建提示词：在游戏里，这包括题材、设定�
 
 开启后，故事来到没有背景的地点时，Illustrator 就会绘制背景，保存到背景库并显示。
 
-1. 将 **Illustrator** 添加到聊天：打开 **聊天设置 → 智能体**，开启 **启用智能体**，再从 **Misc Agents**(其他智能体) 添加 **Illustrator**。
+1. 将 **Illustrator** 添加到聊天：打开 **聊天设置 → 智能体**，开启 **启用智能体**，再从 **Pictures & sound**(画面与声音) 添加 **Illustrator**。
 2. 在 **Illustrator** 卡片上开启 **生成场景背景**。
 
 Illustrator 按 **Image Run Interval**(图片运行间隔) 检查场景，默认每 5 条消息一次。想在每次回复后检查，使用 [Decision 模型检查](#check-every-reply-with-a-decision-model)。在 Game Mode(游戏模式) 中，**Game Illustrator**(游戏插画师) 开关也涵盖背景。
@@ -128,7 +128,7 @@ Illustrator 通常只按运行间隔检查场景，所以到新地点后，可�
 ## 在提示词发出前先检查一遍
 
 1. 打开 **设置 → 媒体 → 生成默认设置**。
-2. 开启 **Expose media prompts before sending**(发送前显示媒体提示词)。
+2. 开启 **Review prompts before sending**(发送前检查提示词)。
 
 之后每次图像请求发出前都会打开 **Review Image Prompt**(检查图像提示词) 窗口，包括生成背景。修改提示词和负面提示词，再点击 **Generate**(生成) 发送，或点击 **Cancel**(取消) 停止。输入的文字会原样发送。
 

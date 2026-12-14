@@ -24,11 +24,11 @@ Demande-le à [Professor Mari](../home/professor-mari.md), par exemple : "Écris
 
 ### Ajouter des questions de persona
 
-Sous **Persona Questions** (questions du persona), clique sur **Add Question** (ajouter une question). Chaque question fonctionne comme une variable de preset, un blanc nommé qu'une réponse vient remplir. Voir [Presets](../prompts/presets.md). Une fiche peut compter jusqu'à 100 questions.
+Sous **Questions du persona**, clique sur **Ajouter une question**. Chaque question fonctionne comme une variable de preset, un blanc nommé qu'une réponse vient remplir. Voir [Presets](../prompts/presets.md). Une fiche peut compter jusqu'à 100 questions.
 
 | Champ | Ce qu'il fait |
 | --- | --- |
-| **Variable Name** (nom de variable) | Le nom que tu utilises dans les champs, par exemple `faction`. Utilise des lettres, des chiffres et des tirets bas, en commençant par une lettre ou un tiret bas. Les noms sont sensibles à la casse : `Gender` et `gender` sont différents. |
+| **Nom de la variable** | Le nom que tu utilises dans les champs, par exemple `faction`. Utilise des lettres, des chiffres et des tirets bas, en commençant par une lettre ou un tiret bas. Les noms sont sensibles à la casse : `Gender` et `gender` sont différents. |
 | **Question (shown to user)** | Le texte que lit le joueur. Il peut reprendre des réponses précédentes, par exemple `What does {{player}} look like?`. `{{char}}` est le nom de la fiche et `{{user}}` celui du joueur. |
 | **Options** | Transforme la question en choix. La première option est sélectionnée par défaut. Sans option, le joueur saisit une réponse libre. |
 | **Value** (valeur) | Ce qui entre dans le persona. Les majuscules et les minuscules sont conservées telles que tu les tapes, et les macros qu'il contient sont remplacées. Laisse-le vide pour utiliser le libellé de l'option. Utilise une valeur en minuscules, par exemple `ranger`, si la réponse s'insère au milieu d'une phrase. |

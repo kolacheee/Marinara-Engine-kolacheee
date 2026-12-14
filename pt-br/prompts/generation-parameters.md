@@ -7,7 +7,7 @@ Os parâmetros de geração são as configurações que controlam como o modelo 
 | O quê | Onde |
 | --- | --- |
 | Valores iniciais de um preset | **Presets**, abra um preset, aba **Parameters** (parâmetros) |
-| Valores salvos em um modelo | **Biblioteca → Conexões**, abra o modelo, seção **Parâmetros padrão de chat**, depois ative **Usar padrões personalizados nesta conexão** |
+| Valores salvos em um modelo | **Biblioteca → Conexões**, abra o modelo, **Parâmetros padrão de chat** em **Parâmetros**, depois ative **Usar padrões personalizados nesta conexão** |
 | Substituições para um chat | **Configurações do chat**, seção **Parâmetros avançados** |
 
 Os presets não definem limites de tokens de contexto nem de saída. Defina a janela de contexto em **Connections** e os limites de saída em **Connections** ou em **Parâmetros avançados**. Arquivos de preset antigos continuam carregando, mas os limites de tokens salvos neles são ignorados. O **Marinara's Universal Preset** integrado não fornece nenhum parâmetro de geração.
@@ -16,7 +16,7 @@ Para substituir os parâmetros em um chat:
 
 1. Abra o chat.
 2. Abra **Configurações do chat**.
-3. Encontre **Parâmetros avançados** e clique para expandir.
+3. Encontre **Parâmetros avançados** e clique para expandir. No celular ou tablet, toque em **Todas as configurações** e depois em **Parâmetros avançados**, que abre como uma página própria.
 4. Encontre o parâmetro, por exemplo **Temperature**, e digite um novo valor.
 5. Confira o pequeno botão liga/desliga ao lado do nome. Se estiver desativado, ative-o. Um parâmetro com o botão desativado não é enviado, então a sua mudança não tem efeito (veja [O botão de envio](#the-send-switch)).
 
@@ -104,7 +104,7 @@ Um valor continua aparecendo na caixa quando o botão de envio dele está deslig
 
 **Assistant Reasoning Prefill** (preenchimento inicial do raciocínio do assistente) é um texto oculto opcional acrescentado no começo do raciocínio da IA, antes da resposta visível. Use só com modelos que aceitam um prefill de raciocínio separado, como o Kimi K3. Ele pode ser usado junto com **Assistant Prefill**.
 
-**Thinking Tags** (marcações de raciocínio) informam a Marinara como um modelo marca o raciocínio oculto em texto comum, para que ele possa esconder esse raciocínio atrás de **View model thoughts** (ver o raciocínio do modelo). Escreva um invólucro por linha, com um espaço no meio para o texto oculto. Invólucros comuns, como think, thinking, thought, barra vertical, channel e pares de colchetes, já são reconhecidos. Você só precisa disso para um invólucro fora do comum.
+**Tags de raciocínio** informam a Marinara como um modelo marca o raciocínio oculto em texto comum, para que ele possa esconder esse raciocínio atrás de **View model thoughts** (ver o raciocínio do modelo). Escreva um invólucro por linha, com um espaço no meio para o texto oculto. Invólucros comuns, como think, thinking, thought, barra vertical, channel e pares de colchetes, já são reconhecidos. Você só precisa disso para um invólucro fora do comum.
 
 ## Custom Parameters
 
@@ -126,7 +126,7 @@ Um endpoint personalizado e um servidor no seu computador ou na sua rede também
 
 ## Service Tier
 
-**Service Tier** (nível de serviço) só aparece quando a conexão do chat usa OpenRouter ou NanoGPT. Ele escolhe como o serviço encaminha a sua requisição. **Default** (padrão) não envia nível nenhum. **Flex** pode sair mais barato e mais lento. **Priority** pode ser mais rápido e custar mais.
+**Nível de serviço** só aparece quando a conexão do chat usa OpenRouter ou NanoGPT. Ele escolhe como o serviço encaminha a sua requisição. **Default** (padrão) não envia nível nenhum. **Flex** pode sair mais barato e mais lento. **Priority** pode ser mais rápido e custar mais.
 
 ## Limite de mensagens de contexto
 
@@ -183,7 +183,7 @@ Se não funcionou: quando a descrição falha, porque a conexão usada nas descr
 
 ## Salvar como padrão da conexão
 
-No fim de **Parâmetros avançados**, **Salvar como padrão da conexão** grava os seus valores atuais na conexão. Os chats novos que usam aquela conexão passam a partir deles. O botão só aparece para uma conexão normal e salva. Ele fica escondido para o conjunto aleatório e para o modelo embutido.
+No fim de **Parâmetros avançados**, **Salvar como padrão da conexão** grava os seus valores atuais na conexão. Os chats novos que usam aquela conexão passam a partir deles. O botão só aparece quando o chat tem um modelo próprio em uma conexão normal e salva. Ele fica escondido quando o chat usa **Igual ao Main** (defina o padrão no modelo Principal em **Conexões**), para o conjunto aleatório e para o modelo embutido.
 
 **Redefinir para os padrões** desfaz toda mudança feita neste chat e devolve o chat às configurações herdadas. Os botões de envio herdados seguem a conexão selecionada. Um botão de envio que você mesmo mudou continua como substituição do chat até você redefini-lo.
 
@@ -197,7 +197,7 @@ Marinara resolve cada parâmetro por esta lista. Os itens posteriores substituem
 4. Regras do modo. Um chat de cena ativo define a saída como 8192, o raciocínio como **Maximum** e a verbosidade como **High**. Game usa os parâmetros salvos da conexão e do chat sem impor amostragem, raciocínio nem tamanho mínimo de saída.
 5. Limites de saída. O Game aplica o limite de saída conhecido do modelo, e **Máximo de tokens de saída (teto)** da conexão limita as requisições em todos os modos. O contexto disponível pode reduzir ainda mais o orçamento.
 
-A linha **Em uso** ao lado de um parâmetro mostra o valor que prevalece e de qual camada ele veio, por exemplo **Em uso: 16384 · este chat**, ou **Em uso: 4096 · limite de tokens de saída** quando um limite do modelo se aplica. Um botão de envio desligado mostra **not sent**. Os serviços ainda podem exigir parâmetros ou ajustar valores não aceitos. Custom Parameters e o ajuste ao contexto podem mudar a requisição final. Redefinir os parâmetros do chat remove só a substituição deste chat (item 3). O valor passa então a vir dos **Parâmetros padrão de chat** do modelo, se estiverem definidos, ou do preset. As regras do modo e os limites de saída (itens 4 e 5) continuam valendo depois disso.
+A linha **Em uso** ao lado de um parâmetro mostra o valor que prevalece e de qual camada ele veio, por exemplo **Em uso: 16384 · este chat**, ou **Em uso: 4096 · limite de tokens de saída** quando um limite do modelo se aplica. Um botão de envio desligado mostra **not sent**. Quando a conexão define um limite de tokens de saída menor que o campo, a linha mostra **Limitado pela conexão (400)**, com o valor da conexão. Top K, Min P e as duas penalidades em 0 ficam fora da requisição, então a linha mostra **Enviado: desativado (0)**. Os serviços ainda podem exigir parâmetros ou ajustar valores não aceitos. Custom Parameters e o ajuste ao contexto podem mudar a requisição final. Redefinir os parâmetros do chat remove só a substituição deste chat (item 3). O valor passa então a vir dos **Parâmetros padrão de chat** do modelo, se estiverem definidos, ou do preset. As regras do modo e os limites de saída (itens 4 e 5) continuam valendo depois disso.
 
 <a id="parameters-for-agents"></a>
 

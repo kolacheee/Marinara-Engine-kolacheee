@@ -46,7 +46,7 @@ La tarjeta Storyboard tiene dos interruptores:
 
 La generación automática solo se ejecuta mientras el agente está activo en ese juego, y no vuelve a crear un Storyboard para un turno que ya tiene uno. Usa la acción manual de la Gallery cuando quieras otro para el último turno.
 
-Si **Expose media prompts before sending** (Mostrar los prompts de medios antes de enviar) está activado en la configuración de Generation, un Storyboard manual de Game puede mostrar sus prompts de imagen compilados para que los revises. Los Storyboards automáticos se saltan la revisión para que la partida no se detenga.
+Si **Revisar los prompts antes de enviarlos** está activado en **Configuración → Medios → Valores predeterminados de generación**, un Storyboard manual de Game puede mostrar sus prompts de imagen compilados para que los revises. Los Storyboards automáticos se saltan la revisión para que la partida no se detenga.
 
 ### Ajustes de Game
 
@@ -90,7 +90,7 @@ El planificador elige y ordena los momentos de la historia. El prompt de ilustra
 - **Floating viewer** (Visor flotante) es un panel arrastrable y redimensionable que se coloca sobre el juego. Sigue la posición del lector en la narración y muestra el fotograma que le corresponde. Un video se reproduce cuando está listo; si no, se muestra la imagen del fotograma. Cerrarlo lo oculta durante el turno actual. Usa **Gallery → View storyboard** para volver a abrirlo.
 - **Game background** (Fondo del juego) coloca el fotograma activo detrás del resto de la pantalla. Mientras está activo, reemplaza el fondo de escena generado, así que **Generate background** (Generar fondo) no está disponible. Los clips de fondo se reproducen una vez y quedan en su fotograma final.
 
-Para repetir, reproducir/pausar y silenciar, abre **Game controls** (Controles del juego: el botón del mando de juego, cerca de la parte superior derecha del chat). Se abre como una ventana en una computadora o como un panel en un teléfono. Si lo moviste a Ajustes del chat, abre allí la sección **Game controls**.
+Para repetir, reproducir/pausar y silenciar, abre la sección **Sesión** de **Ajustes del chat**. En la distribución clásica, abre **Game controls** (Controles del juego: el botón del mando de juego, cerca de la parte superior derecha del chat). Se abre como una ventana en una computadora o como un panel en un teléfono. Si lo moviste a Ajustes del chat, abre allí la sección **Game controls**.
 
 ### Storyboard Optimized no es el interruptor del agente
 

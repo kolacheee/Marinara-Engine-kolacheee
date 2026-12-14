@@ -5,30 +5,30 @@ As conquistas são medalhas decorativas que você desbloqueia conforme usa Marin
 ## Como abrir a janela de conquistas
 
 1. Vá para a tela inicial.
-2. Clique em **Widgets** e ative o widget **Achievements** (conquistas).
+2. Clique em **Widgets** e ative **Conquistas**.
 3. Clique no widget.
 
 No layout clássico, a tela inicial também tem um favorito **Achievements** (ícone de troféu). No celular, toque antes no botão de favoritos à esquerda das abas.
 
-A janela **Achievements** se abre. No topo fica um resumo, como **12 of 24 achievements unlocked in this profile.** O perfil é o seu conjunto salvo de dados do Marinara. Abaixo dele fica uma grade de cartões.
+A janela **Achievements** se abre. No topo fica um resumo, como **12 de 52 conquistas desbloqueadas neste perfil.** O perfil é o seu conjunto salvo de dados do Marinara. Abaixo dele fica uma grade de cartões.
 
 - Um cartão bloqueado mostra **?????** e um ícone de cadeado. Você não consegue lê-lo antes de desbloqueá-lo.
 - Um cartão desbloqueado mostra a marca **unlocked** (desbloqueado).
 - Um cartão com meta também mostra uma linha **Progress** (progresso) e uma barra.
 
-O widget **Achievements** mostra uma contagem como **12 of 24 unlocked**, a sua conquista **Last obtained** (última obtida) e a **Closest next** (próxima mais perto). Enquanto carrega, ele mostra **Checking the collection...**. Clique nele para abrir a janela. Veja [Widgets da tela inicial](welcome.md#home-widgets).
+O widget **Achievements** mostra uma contagem como **12 de 52 desbloqueadas**, a sua conquista **Last obtained** (última obtida) e a **Closest next** (próxima mais perto). Enquanto carrega, ele mostra **Checking the collection...**. Clique nele para abrir a janela. Veja [Widgets da tela inicial](welcome.md#home-widgets).
 
 Se não funcionou: o favorito, o widget e a janela só aparecem quando a configuração **Achievements** está ativada. Veja [Ativar ou desativar as conquistas](#turn-achievements-on-or-off).
 
 O seu progresso fica salvo no perfil que você usa. Outro perfil, ou uma instalação nova, começa sem nada desbloqueado. Os desbloqueios ficam salvos em um backup completo.
 
-## As 24 conquistas
+## As conquistas incluídas
 
-São 24, em quatro categorias: **Milestone**, **Community**, **Creation** e **Collection**. As conquistas de **Creation** e **Collection** têm três níveis, **I**, **II** e **III**, que abrem em 5, 25 e 100. O título de uma medalha pode aparecer como **Hoarder II** quando você chega ao segundo nível.
+Marinara tem 52 conquistas incluídas: 24 na tabela abaixo, em quatro categorias (**Marco**, **Comunidade**, **Criação** e **Coleção**; cada linha de **Criação** e **Coleção** conta uma vez por nível), e 28 na categoria **Explorador** (veja [Conquistas de explorador](#explorer-achievements)). As conquistas de agentes instalados são adicionais. As conquistas de **Creation** e **Collection** têm três níveis, **I**, **II** e **III**, que abrem em 5, 25 e 100. O título de uma medalha pode aparecer como **Hoarder II** quando você chega ao segundo nível.
 
 | Conquista | Categoria | Como desbloquear |
 | --- | --- | --- |
-| **Diligent Student** | Milestone | Termine ou pule o tutorial da primeira vez. |
+| **Aluno dedicado** | Marco | Conclua o tutorial da primeira vez com **Começar** (ou o **X** do último cartão, ou **Ensine o básico sobre IA**). **Pular** não conta. Veja [O tutorial da primeira vez](tutorial.md#skip-the-tutorial). |
 | **Hello World** | Milestone | Envie a primeira mensagem para a Professor Mari. |
 | **Please Handle With Care** | Milestone | Arraste a imagem da Professor Mari pela tela. |
 | **One Of Us** | Community | Clique no favorito **Discord** ou no link **Discord** do widget **Community** (comunidade). |
@@ -47,7 +47,7 @@ São 24, em quatro categorias: **Milestone**, **Community**, **Creation** e **Co
 
 ## Conquistas de Explorador
 
-Concluir todas as tarefas de uma trilha de **Coisas para experimentar** desbloqueia a conquista daquela trilha, na categoria **Explorador**. Há uma por trilha: **Saindo do forno** para Essencial, depois **Elenco de peso**, **De olho no clique**, **Sempre online**, **Mestre dos cenários**, **Guardião das histórias**, **Protegido pelo roteiro**, **Role a iniciativa**, **Encantador de prompts**, **Decorador de interiores** e **Com tudo a que tem direito**. No novo layout, também **Colecionador de abas**, **Cada coisa em seu lugar**, **Caçador de tempestades** e **Na estica**. Tarefas puladas não contam, então marque uma tarefa como concluída se já a fez. Veja [Primeiros passos](welcome.md#things-to-try).
+Concluir todas as tarefas de uma trilha de **Coisas para experimentar** desbloqueia a conquista daquela trilha, na categoria **Explorador**. Há uma por trilha: **Saindo do forno** para Essencial, depois **Elenco de peso**, **De olho no clique**, **Sempre online**, **Mestre dos cenários**, **Guardião das histórias**, **Protegido pelo roteiro**, **Role a iniciativa**, **Encantador de prompts**, **Decorador de interiores** e **Com tudo a que tem direito**. No novo layout, também **Colecionador de abas** e **Na estica**. **Cada coisa em seu lugar** e **Caçador de tempestades** pertenciam a trilhas incorporadas a Seu espaço de trabalho e Temas: se você as conquistou, elas continuam, mas não podem mais ser conquistadas. Tarefas puladas não contam, então marque uma tarefa como concluída se já a fez. Veja [Primeiros passos](welcome.md#things-to-try).
 
 O tour **Noções básicas de IA** e cada grupo de **Aprofundamentos** também têm uma conquista: **Sem rodinhas** para Noções básicas de IA, depois **Visualizado** (Conversation), **Ator de método** (Roleplay), **Advogado das regras** (Game), **Rei dos ajustes** (Qualquer modo), **Ás dos cards** (Personagens e cards), **Fã de notas de rodapé** (Truques de lorebook), **Mago das macros** (Truques de prompts e macros), **Guardião dos segredos** (Truques de mensagens), **Mestre das marionetes** (Agentes e conexões), **Som e visão** (Voz, imagens e música) e **Debaixo do capô** (Temas e extensões). Concluir todos os aprofundamentos de todos os grupos desbloqueia **Mergulho sem volta**.
 

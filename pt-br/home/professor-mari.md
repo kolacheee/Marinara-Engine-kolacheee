@@ -7,7 +7,7 @@ Professor Mari é a assistente integrada da tela inicial. Ela explica o aplicati
 1. Vá para a tela inicial. Ela aparece quando nenhum chat está aberto.
 2. Clique em **Ask Professor Mari** (falar com a Professor Mari) no widget **Professor Mari**, ou clique em **Professor** no topo da tela inicial.
 
-Ela abre em uma aba própria. Você também chega até ela de qualquer tela: pressione <kbd>Ctrl</kbd>+<kbd>K</kbd>, digite a sua pergunta e escolha **Perguntar à Professor Mari: "…"** (a linha repete o que você digitou), pressione <kbd>Ctrl</kbd>+<kbd>J</kbd> (<kbd>⌘</kbd>+<kbd>J</kbd> no Mac) para abrir a aba dela (no Windows e no Linux, exceto enquanto você digita em um campo) ou, no celular, toque no título na barra superior. O cabeçalho dela mostra **Ready to help** quando ela está parada e **Working on it...** enquanto ela trabalha.
+Ela abre em uma aba própria. Você também chega até ela de qualquer tela: pressione <kbd>Ctrl</kbd>+<kbd>K</kbd>, digite a sua pergunta e escolha **Perguntar à Professor Mari: "…"** (a linha repete o que você digitou), pressione <kbd>Ctrl</kbd>+<kbd>J</kbd> (<kbd>⌘</kbd>+<kbd>J</kbd> no Mac) para abrir a aba dela (no Windows e no Linux, exceto enquanto você digita em um campo) ou, no celular, toque no título na barra superior. O cabeçalho dela mostra **Ready to help** quando ela está parada e **Working on it...** enquanto ela trabalha. Na página dela, as respostas e a caixa em que você escreve mantêm uma largura de leitura de cerca de 800 pixels, centralizada, em todas as telas.
 
 Digite a sua mensagem em linguagem comum e pressione <kbd>Enter</kbd>. <kbd>Shift</kbd>+<kbd>Enter</kbd> quebra a linha. Se você desligar **Enter sends to Professor Mari** (Enter envia para a Professor Mari) nas configurações dela, <kbd>Enter</kbd> quebra a linha e <kbd>Ctrl</kbd>+<kbd>Enter</kbd> ou o botão Send envia. O botão liga/desliga fica salvo por dispositivo, então você pode desligá-lo no celular e mantê-lo ligado no computador. A sua primeira mensagem desbloqueia a conquista **Hello World**.
 
@@ -42,7 +42,7 @@ Ela lê um item antes de editá-lo e pergunta quando o seu pedido está vago.
 
 ### Comece com uma sugestão
 
-Em um chat vazio da Professor Mari, sugestões iniciais ajudam a começar: **Create a character**, **Create a lorebook** (criar um lorebook) e **Create a persona** (criar uma persona). Clique em uma sugestão para preencher a caixa de mensagem e edite o texto antes de enviar. Durante uma tarefa guiada, as sugestões mudam de acordo com a próxima etapa. As sugestões só aparecem nos chats da Professor Mari.
+Em um chat vazio da Professor Mari, sugestões iniciais ajudam a começar: **Create a character**, **Create a lorebook** (criar um lorebook), **Create a persona** (criar uma persona), **O que você pode fazer?** e **Surpreenda-me**. Clique em uma sugestão para preencher a caixa de mensagem e edite o texto antes de enviar. Durante uma tarefa guiada, as sugestões mudam de acordo com a próxima etapa. As sugestões só aparecem nos chats da Professor Mari.
 
 Quando o seu pedido deixa decisões reais em aberto, ela pode perguntar em um card de perguntas abaixo da resposta dela: até quatro perguntas, uma de cada vez, com opções e a recomendação dela marcada. Escolha uma opção ou digite a sua e clique em **Submit**. As suas respostas vão como a sua próxima mensagem. Você também pode ignorar o card e digitar uma mensagem. Nada do que ela propôs junto com a pergunta é executado até você responder.
 
@@ -71,7 +71,7 @@ No celular, toque em uma conexão para usá-la, ou toque na seta no fim da linha
 
 Quando ela muda alguma coisa, salva a mudança na hora e mostra um card de mudança abaixo da resposta. O card lista cada campo que mudou. Uma edição de texto mostra as palavras antigas e as novas. **Show all** (mostrar tudo) mostra todos os campos, e **Technical details** (detalhes técnicos) mostra o comando bruto.
 
-O card tem uma ação: **Undo**. Essa ação traz de volta a versão salva anterior. Enquanto a cópia para desfazer for mantida, toda mudança pode ser desfeita, em qualquer modo de permissões. O modo de permissões só decide se ela pergunta antes.
+O card tem uma ação: **Undo**. Essa ação traz de volta a versão salva anterior. Enquanto a cópia para desfazer for mantida, toda mudança pode ser desfeita, em qualquer modo de permissões. O modo de permissões só decide se ela pergunta antes. Ele aparece no botão abaixo da caixa de mensagem dela com o texto **Alterações: …** (por exemplo, **Alterações: Sempre perguntar antes**); clique nele para escolher outro modo para este chat.
 
 - **Not saved** (não salva) com um motivo quer dizer que a mudança falhou. **Try again** pede a ela de novo.
 - **Undo until** (desfazer até) só aparece nas últimas 24 horas. Uma cópia para desfazer dura até 14 dias, e só as 50 mais recentes são mantidas. Depois disso, o card mostra **Undo closed** (não dá mais para desfazer) e a mudança fica.

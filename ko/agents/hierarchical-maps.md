@@ -73,7 +73,7 @@ World Maps 페이지에는 설치된 버전과 준비 상태, 연결 전체 세�
 
 1. Roleplay 채팅을 열고 **Chat settings**를 클릭하세요.
 2. **Enable agents**(에이전트 활성화)를 켜세요.
-3. **Tracker Agents**(추적 에이전트) 아래에서 **World Maps**를 활성화하세요.
+3. **Adventure tools**(모험 도구) 아래에서 **World Maps**를 활성화하세요.
 4. **Edit world map** 또는 **World map library**를 여세요. 지원되는 Engine에서는 데스크톱 상단 막대의 지구본 아이콘이 같은 라이브러리를 엽니다. 모바일에서는 Chats 패널의 지구본 아이콘을 쓰세요.
 
 라이브러리는 어디에서 열든 똑같이 동작합니다. 독립된 템플릿 사본을 만들려면 **Add to chat**을, 계속 유지되는 공유 세계에 붙이려면 **Link to chat**을 쓰세요.
@@ -461,7 +461,7 @@ World Maps는 로어를 두 가지 방식으로 씁니다.
 
 ### Chat settings에 World Maps가 없습니다
 
-패키지를 설치하고 Marinara를 다시 시작하세요. 채팅은 Roleplay나 Game이어야 합니다. **Enable agents**를 켠 다음 **Tracker Agents** 아래에서 **World Maps**를 활성화하세요.
+패키지를 설치하고 Marinara를 다시 시작하세요. 채팅은 Roleplay나 Game이어야 합니다. **Enable agents**를 켠 다음 **Adventure tools** 아래에서 **World Maps**를 활성화하세요.
 
 ### 세계 라이브러리에 Add to chat이나 Link to chat이 없습니다
 

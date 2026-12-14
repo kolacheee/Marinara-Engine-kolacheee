@@ -32,14 +32,14 @@ Tu peux téléverser des images PNG, JPEG, GIF, WebP, AVIF et SVG. Les fichiers 
 
 Chaque nom de fichier devient le nom du sprite (son libellé). Le nom du personnage placé au début est retiré : `wren-happy.png` ou `Wren_happy.png` pour Wren devient donc `happy`, selon une convention fréquente dans les packs de sprites. **Importer des images** liste chaque fichier avec le nom qu'il recevra, pour que tu puisses annuler avant d'importer un mauvais nom. Ouvre un sprite pour le renommer plus tard. Les nouveaux sprites apparaissent dans la grille, hors de tout dossier. Les sous-dossiers ne sont pas parcourus. Utilise **Nouveau dossier** pour organiser les sprites importés.
 
-Dans l'éditeur de persona, utilise le champ de nom **Add Sprite** (ajouter un sprite) et le bouton **Upload** (téléverser) pour un seul sprite.
+Dans l'éditeur de persona, utilise le champ de nom **Ajouter un sprite** et le bouton **Upload** (téléverser) pour un seul sprite.
 
 ### Téléverser un dossier entier
 
 Le téléversement d'un dossier entier est disponible dans l'éditeur de persona. Pour les personnages, utilise **Upload images** ci-dessus et sélectionne les images qui se trouvent dans ton dossier.
 
 1. Ouvre l'onglet **Images** du persona et clique sur **Sprites**.
-2. Dans l'encadré **Add Sprite**, clique sur **Upload Folder** (téléverser un dossier).
+2. Dans l'encadré **Ajouter un sprite**, clique sur **Téléverser un dossier**.
 3. Choisis le dossier qui contient tes images.
 
 Chaque nom de fichier, sans son extension ni le nom du persona placé au début, devient le nom du sprite. Une ligne de progression indique "Uploading X/Y sprites". Les sous-dossiers deviennent des dossiers de sprites facultatifs. Un `catalog.json` issu d'un export restaure aussi les dossiers et les libellés modifiés. Une entrée de dossier défectueuse est signalée, et les images utilisables sont tout de même importées.
@@ -101,7 +101,7 @@ Quatre curseurs règlent la taille et la transparence. **Taille des expressions*
 
 Avant de commencer : ajoute une connexion de génération d'images. Pour les sprites animés, il te faut aussi une connexion vidéo. Voir [Se connecter à un fournisseur d'IA](../connections/connecting-to-a-provider.md).
 
-1. Ouvre **Add sprites** et clique sur **Generate Sprite** (générer un sprite). Dans l'éditeur de persona, le bouton se trouve dans **Add Sprite**. La fenêtre **Generate Sprites** s'ouvre.
+1. Ouvre **Add sprites** et clique sur **Générer un sprite**. Dans l'éditeur de persona, le bouton se trouve dans **Ajouter un sprite**. La fenêtre **Generate Sprites** s'ouvre.
 2. En haut, choisis une source : **Expressions (Portrait)** ou **Full-body**.
 3. Choisis une connexion dans **Image Generation Connection** (connexion de génération d'images).
 4. Si tu veux, ajoute jusqu'à quatre **Images de référence**, ou coche une case pour utiliser l'avatar actuel ou la fiche de personnage comme référence. Quand le personnage a déjà des sprites, **Use a saved sprite as a reference image** (utiliser un sprite enregistré comme image de référence) est activé : son visage au repos (neutre s'il en existe un) accompagne la requête, pour que les nouveaux sprites ressemblent à ceux que tu as.
@@ -125,7 +125,7 @@ Dans la source **Expressions (Portrait)**, **Generate animated portraits** (gén
 
 Un sprite rend mieux quand seul le personnage apparaît. Les sprites générés utilisent la transparence native quand le modèle la prend en charge. Sinon, Marinara retire une couleur de fond unie et adaptative avec un bord adouci, et efface cette couleur des cheveux, des tissus et des autres pixels partiellement transparents. Les anciens sprites sur fond blanc fonctionnent toujours.
 
-Une image qui a déjà un arrière-plan transparent n'est jamais nettoyée à nouveau : la suppression de l'arrière-plan ne ferait qu'adoucir des contours déjà nets. Quand un modèle qui dessine des images transparentes renvoie tout de même une image sur fond uni, Marinara la laisse telle quelle et le signale à l'étape de vérification. Clique sur **Apply cleanup** (appliquer le nettoyage) pour supprimer ce fond, ou garde les images telles quelles.
+Une image qui a déjà un arrière-plan transparent n'est jamais nettoyée à nouveau : la suppression de l'arrière-plan ne ferait qu'adoucir des contours déjà nets. Quand un modèle qui dessine des images transparentes renvoie tout de même une image sur fond uni, Marinara la laisse telle quelle et le signale à l'étape de vérification. Clique sur **Appliquer le nettoyage** pour supprimer ce fond, ou garde les images telles quelles.
 
 ### Nettoyer un sprite à la main
 
@@ -134,11 +134,11 @@ Ouvre l'aperçu du sprite de personnage et utilise son action de nettoyage (la b
 ### Nettoyer plusieurs sprites d'un coup
 
 1. Dans l'éditeur de personnage, clique sur **Select** (sélectionner) et choisis des sprites. Dans l'éditeur de persona, le bouton de nettoyage s'applique aux sprites sélectionnés, ou à la catégorie affichée si rien n'est sélectionné.
-2. Clique sur **Clean Backgrounds** (nettoyer les arrière-plans).
+2. Clique sur **Nettoyer les arrière-plans**.
 3. Règle le curseur **Cleanup strength** (intensité du nettoyage), de **Soft** à **Aggressive**, sur une échelle de 0 à 100. Il démarre à 35. Une valeur élevée retire davantage d'arrière-plan, mais risque de mordre sur le personnage.
 4. Confirme.
 
-Marinara conserve une copie de sécurité. Une ligne indique "Last cleanup has a restore point", avec **Undo Cleanup** (annuler le nettoyage). Clique dessus pour remettre chaque sprite concerné dans son état d'avant.
+Marinara conserve une copie de sécurité. Une ligne indique "Last cleanup has a restore point", avec **Annuler le nettoyage**. Clique dessus pour remettre chaque sprite concerné dans son état d'avant.
 
 Le nettoyage fonctionne sur les formats PNG, JPG, JPEG, WEBP et AVIF. Il ne fonctionne pas sur GIF ni SVG.
 
@@ -153,7 +153,7 @@ Ouvre un sprite de personnage pour l'afficher en aperçu et voir ses actions. Le
 - **Replace** (remplacer) téléverse une nouvelle image sous le même nom.
 - **Rename** (renommer ; aperçu du personnage) modifie son libellé, jusqu'à 160 caractères, et conserve son identifiant de fichier et son URL : les références existantes à l'image continuent donc de fonctionner.
 - **Folder** (dossier ; aperçu du personnage) ou **Move sprite** (déplacer le sprite ; vignette de persona) choisit un dossier, ou **No folder** (aucun dossier), sans glisser.
-- **Delete** (supprimer) supprime ce sprite après confirmation. Dans l'éditeur de persona, **Delete All** (tout supprimer) suivi du nom de la catégorie supprime toute la catégorie, même quand une recherche est active.
+- **Delete** (supprimer) supprime ce sprite après confirmation. Dans l'éditeur de persona, **Tout supprimer** suivi du nom de la catégorie supprime toute la catégorie, même quand une recherche est active.
 
 ### Dossiers et sélection
 
@@ -170,7 +170,7 @@ La **Fiche de personnage** se trouve en haut de l'onglet **Images**, au-dessus d
 ## Exporter des sprites
 
 1. Ouvre **Images → Sprites**.
-2. Clique sur **Export** (exporter) au-dessus de la grille du personnage, ou dans l'encadré **Add Sprite** du persona.
+2. Clique sur **Export** (exporter) au-dessus de la grille du personnage, ou dans l'encadré **Ajouter un sprite** du persona.
 3. Choisis **Expressions only** ou **Full-body only** pour exporter la catégorie en cours, ou **All sprites** pour tout exporter.
 
 Tu obtiens un zip avec les fichiers des sprites et un `catalog.json` pour les libellés et les dossiers. Les exports natifs de personnages et de personas, ainsi que les sauvegardes de profil, conservent aussi ces données.

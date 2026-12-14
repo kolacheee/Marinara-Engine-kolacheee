@@ -72,7 +72,7 @@ cd Marinara-Engine
 
 每次运行 `./start-termux.sh`，启动脚本都会去 GitHub 查有没有新版本，有就先更新再启动。想不更新直接启动，就加上 `--skip-update`。使用测试分支时，例如 UI 改版的试玩分支，启动脚本会跟随 GitHub 上的该分支。如果远端分支被重写，只要你没有自己的提交，本地副本就会自动跟上新版。更多选项和 APK 的更新步骤见[升级 Marinara Engine](../UPGRADING.md#android-termux)。
 
-要试用 UI 改版：在 Marinara 里打开 **Settings → Advanced → Updates → Release Channel → ui/kolacheee**(设置 → 高级 → 更新 → 发布通道 → ui/kolacheee)，然后点击 **Switch to ui/kolacheee**(切换到 ui/kolacheee)。也可以在 Termux 中运行：
+要试用 UI 改版：在 Marinara 里打开 **Settings → Advanced → Updates → Release channel → ui/kolacheee**(设置 → 高级 → 更新 → 发布通道 → ui/kolacheee)，然后点击 **Switch to ui/kolacheee**(切换到 ui/kolacheee)。也可以在 Termux 中运行：
 
 ```bash
 cd ~/Marinara-Engine

@@ -8,15 +8,17 @@
 
 ## 在哪里打开
 
-打开 **Settings → Appearance**(设置 → 外观)，找到 **Backgrounds**(背景) 板块。这里有 **Chat Background**(聊天背景) 选择器、**背景模糊** 滑块，以及 **Conversation background image opacity** 和 **聊天列表背景** 两项控件。
+在 Roleplay 或 Game 聊天里，打开 **Chat settings → Background**(聊天设置 → 背景)。其中的选择器用于设置该聊天的背景，手机上也一样。
 
-选择器会显示当前背景的预览，还没选背景时显示 **Default background**(默认背景)。它下方有最多三张 **Recent**(最近使用) 背景，点一下就能选。**Browse library**(浏览背景库) 会打开 **Background Library**(背景库) 窗口。在聊天里，**Chat settings → Background**(聊天设置 → 背景) 会为这个聊天打开同一个背景库。
+也可以打开 **Settings → Appearance**(设置 → 外观)，找到 **Backgrounds**(背景) 板块。它以 **Open chat's background**(当前聊天的背景) 开头，以这个选择器结尾。中间是 **Background blur**(背景模糊)、**Theme overlays**(主题叠加效果)、**Conversation background image opacity**、**Chat background behind side panels**(侧面板后的聊天背景) 和 **Chat list backgrounds**(聊天列表背景)。
+
+选择器会显示当前打开聊天的背景预览，还没选背景时显示 **Default background**(默认背景)。它下方有最多三张 **Recent**(最近使用) 背景，点一下就能选。**Browse library**(浏览背景库) 会打开 **Background Library**(背景库) 窗口，按钮上显示背景数量。手机上没有单独的按钮：点击标有 **Browse library** 和数量的图片即可打开背景库。
 
 ## 为聊天挑一张背景
 
 开始之前：先打开想更换背景的聊天。挑选的图片只会应用到这个聊天。
 
-1. 打开 **Settings → Appearance → Backgrounds**(设置 → 外观 → 背景)，点击 **Browse library**。
+1. 打开 **Chat settings → Background**，或点击 **Settings → Appearance → Backgrounds**(设置 → 外观 → 背景) 中的 **Browse library**。
 2. 点击一张图片。上面会出现一个对勾，这张图成为这个聊天的背景，窗口随即关闭。
 3. 想恢复默认，就再点一次选中的图片，或者点击预览上的 X(**Clear selection**(清除选择))。
 
@@ -68,7 +70,7 @@
 
 - **Read new pictures automatically**(自动读取新图片)（默认）会在有功能需要时读取所有尚未读取的图片。**Read pictures only when I ask**(仅在我要求时读取图片) 不会自行读取。
 - **Read all now**(立即读取全部) 会读取所有尚未读取的图片。要只读取部分图片，打开文件夹的 **⋯** 菜单，选择 **Read pictures in this folder**(读取此文件夹中的图片)，或打开图片的 **⋯** 菜单，选择 **Read this picture now**(立即读取此图片)。
-- **暂停** 会在当前图片读取完后停止。之后不再读取，直到你选择 **Read all now** 或主动读取某个文件夹或图片。
+- **暂停** 会在当前图片读取完后停止：读取完成前，这一行显示“读取完这张图片后暂停”，完成后显示“已暂停”。**继续** 会接着读取剩余图片。从文件夹或图片的 **⋯** 菜单启动读取，也会继续。
 
 读取图片时，顶栏会显示 **Working**(处理中)。点击可查看正在运行的任务及其模型。同一列表也会显示 Engine 自行执行的其他任务；见[熟悉界面](../home/welcome.md#finding-your-way-around)。没有任务运行时，它就会消失。
 
@@ -140,7 +142,7 @@
 
 | 设置 | 保存方式 |
 | --- | --- |
-| 某个聊天的 **Chat Background** | 随该聊天保存在服务器上，在任何设备上都跟着这个聊天走。 |
+| 某个聊天背景 | 随该聊天保存在服务器上，在任何设备上都跟着这个聊天走。 |
 | 文件夹和归属关系 | 保存在服务器上，与背景库放在一起。 |
 | 默认 Roleplay 背景和 **背景模糊** | 按设备保存，不会在不同浏览器或设备之间同步。 |
 

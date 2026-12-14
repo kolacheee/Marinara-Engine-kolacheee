@@ -16,7 +16,8 @@ A seção tem:
 
 - **Novo tema** e **Importar arquivo** no topo.
 - **Permitir temas com HTML (aceito o risco)**, desativado por padrão. Veja [Temas com HTML](#themes-with-html).
-- **Temas instalados**: **Tema padrão**, depois os seus próprios temas e, por fim, os temas iniciais que você baixou.
+- **Temas instalados**: **Tema padrão**, depois os seus próprios temas.
+- **Temas iniciais**: os temas iniciais que você baixou, com um título próprio abaixo de **Temas instalados**.
 - **Explorar a galeria de temas**: os temas iniciais que você pode baixar.
 
 ## Temas iniciais
@@ -25,7 +26,7 @@ Os temas iniciais não fazem parte da instalação, então não ocupam espaço a
 
 1. Clique em **Explorar a galeria de temas** abaixo de **Temas instalados**. Marinara precisa de uma conexão com a internet para isso.
 2. Cada tema mostra uma prévia, uma descrição curta, seu tamanho e suas tags.
-3. Clique em **Baixar** ao lado dos que você gostar. Eles aparecem em **Temas iniciais**, dentro de **Temas instalados**, prontos para ativar.
+3. Clique em **Baixar** ao lado dos que você gostar. Eles aparecem em **Temas iniciais**, abaixo de **Temas instalados**, prontos para ativar.
 
 | Tema | Visual |
 | --- | --- |
@@ -62,11 +63,11 @@ Você também pode obter os arquivos de tema sem o aplicativo: eles ficam na pas
 
 ## Ativar um tema
 
-1. Clique no nome de um tema em **Temas instalados**. O tema é ativado nesta aba do navegador.
+1. Clique no nome de um tema em **Temas instalados** ou **Temas iniciais**. O tema é ativado nesta aba do navegador.
 2. Uma barra pergunta **Manter este tema?** e inicia uma contagem regressiva de 30 segundos. Deixar o ponteiro sobre a barra, ou usar o aplicativo para ver como o tema fica, pausa a contagem.
 3. Clique em **Manter tema** para mantê-lo. Ele passa a aparecer nos outros dispositivos também. Clique em **Voltar**, ou deixe a contagem terminar, para voltar ao visual anterior.
 
-Clique em **Tema padrão** para desativar os temas personalizados. **Restaurar a aparência**, no topo de **Configurações → Aparência → Tema**, também desativa o tema.
+Clique em **Tema padrão** para desativar os temas personalizados. **Restaurar a aparência**, no fim de **Configurações → Aparência → Tema**, também desativa o tema.
 
 Para usar um tema diferente em apenas um dispositivo, primeiro defina **Aparência neste dispositivo** como **Apenas neste dispositivo** em **Configurações → Aparência → Tema**.
 
@@ -254,7 +255,7 @@ As classes, os atributos de dados e as variáveis abaixo permitem que um tema es
 | Barra de título | `.mari-window__header` |
 | Título e seu ícone | `.mari-window__title-row` |
 | Título | `.mari-window__title` |
-| Botões da barra de título (Redefinir visualização, estrela de layout favorito, Painel de trackers, fixar, travar, fechar, Put back) | `.mari-window__controls` (cada botão é `.mari-window__control`) |
+| Botões da barra de título (Redefinir visualização, alfinete de layout favorito, Painel de trackers, fixar, travar, fechar, Put back) | `.mari-window__controls` (cada botão é `.mari-window__control`) |
 | Conteúdo da janela | `.mari-window__body` |
 | Bordas e cantos de redimensionamento | `.mari-window__resize-handle` |
 | Marca no canto exibida quando o ponteiro ou o foco está na janela | `.mari-window__resize-grip` |
@@ -277,7 +278,7 @@ As classes, os atributos de dados e as variáveis abaixo permitem que um tema es
 - `data-presentation` vale `"window"` em uma janela de computador ou `"sheet"` em um painel de celular.
 - `data-pinned` e `data-locked` valem `"true"` enquanto a janela está fixada ou travada.
 - `data-window-control` identifica cada botão da barra de título: `"pin"`, `"lock"`, `"close"` ou `"put-back"`. Um botão de fixar ou travar ativado também tem `aria-pressed="true"`.
-- `data-chat-settings-control` identifica os botões extras da barra de título de Configurações do chat: `"reset-view"`, `"favorite-layout"` e `"tracker-panel"`. A estrela favorita tem `aria-pressed="true"` e um ícone preenchido quando o layout atual corresponde ao favorito salvo.
+- `data-chat-settings-control` identifica os botões extras da barra de título de Configurações do chat: `"reset-view"`, `"favorite-layout"` e `"tracker-panel"`. O alfinete de favorito tem `aria-pressed="true"` e um ícone preenchido quando o layout atual corresponde ao favorito salvo.
 - `data-edge` vale `"n"`, `"s"`, `"e"`, `"w"`, `"ne"`, `"nw"`, `"se"` ou `"sw"` em cada alça de redimensionamento.
 - O botão de abrir e fechar de uma gaveta aberta, dentro de `.mari-drawer__header`, tem `aria-expanded="true"`.
 - `data-drawer-control="pop-out"` marca o botão para destacar uma gaveta.

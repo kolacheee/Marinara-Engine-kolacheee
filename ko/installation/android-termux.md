@@ -72,7 +72,7 @@ cd Marinara-Engine
 
 `./start-termux.sh`를 실행할 때마다 런처는 GitHub에서 새 버전을 확인하고, 시작하기 전에 업데이트합니다. 업데이트 없이 시작하려면 `--skip-update`를 붙이세요. UI 개편 플레이테스트 같은 테스트 브랜치에서는 런처가 GitHub의 해당 브랜치를 따릅니다. GitHub에서 그 브랜치의 이력이 다시 작성되면, 직접 만든 커밋이 없는 한 로컬 사본도 자동으로 새 버전으로 이동합니다. 다른 옵션과 APK 업데이트 단계는 [Marinara Engine 업데이트](../UPGRADING.md#android-termux)를 참고하세요.
 
-UI 개편 플레이테스트를 사용하려면 Marinara에서 **Settings → Advanced → Updates → Release Channel → ui/kolacheee**(설정 → 고급 → 업데이트 → 릴리스 채널 → ui/kolacheee)를 열고 **Switch to ui/kolacheee**(ui/kolacheee 채널로 전환)를 선택하세요. 또는 Termux에서 다음을 실행하세요.
+UI 개편 플레이테스트를 사용하려면 Marinara에서 **Settings → Advanced → Updates → Release channel → ui/kolacheee**(설정 → 고급 → 업데이트 → 릴리스 채널 → ui/kolacheee)를 열고 **Switch to ui/kolacheee**(ui/kolacheee 채널로 전환)를 선택하세요. 또는 Termux에서 다음을 실행하세요.
 
 ```bash
 cd ~/Marinara-Engine

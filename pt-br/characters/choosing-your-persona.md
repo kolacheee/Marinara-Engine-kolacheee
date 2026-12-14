@@ -23,7 +23,7 @@ Trocar de persona no meio de um chat não reescreve as mensagens anteriores. Cad
 
 1. Abra **Configurações do chat** pelo botão no canto superior direito do chat, a menos que você o tenha movido.
 2. Localize a seção **Persona**. O texto de ajuda começa com "Your persona defines who you are in this chat."
-3. Clique em **Choose Persona** (escolher a persona). O botão passa a mostrar **Change Persona** (trocar a persona) depois que uma persona é definida. Antes disso, a seção diz "No persona selected."
+3. Clique em **Escolher persona**. O botão passa a mostrar **Mudar persona** depois que uma persona é definida. Antes disso, a seção diz "No persona selected."
 4. Pesquise no seletor (texto de exemplo **Search personas**) e clique em uma persona.
 
 Para remover a persona, clique no X ao lado dela ou escolha **None** no seletor.

@@ -46,7 +46,7 @@ Karta agenta Storyboard ma dwa przełączniki:
 
 Generowanie automatyczne działa tylko wtedy, gdy agent jest aktywny w danej grze, i nie tworzy ponownie storyboardu dla tury, która już go ma. Jeśli chcesz kolejny storyboard dla ostatniej tury, użyj ręcznego działania w panelu Gallery.
 
-Jeśli w ustawieniach generowania włączona jest opcja **Expose media prompts before sending** (pokazywanie promptów mediów przed wysłaniem), ręczny storyboard w grze może pokazać gotowe prompty obrazów do sprawdzenia. Storyboardy automatyczne pomijają to sprawdzenie, żeby rozgrywka się nie zatrzymywała.
+Jeśli w **Ustawienia → Multimedia → Domyślne ustawienia generowania** włączona jest opcja **Przeglądaj prompty przed wysłaniem**, ręczny storyboard w grze może pokazać gotowe prompty obrazów do sprawdzenia. Storyboardy automatyczne pomijają to sprawdzenie, żeby rozgrywka się nie zatrzymywała.
 
 ### Ustawienia gry
 
@@ -90,7 +90,7 @@ Planer wybiera momenty fabularne i układa je w kolejności. Prompt ilustracji t
 - **Floating viewer** (pływający podgląd) to przeciągany panel o zmiennym rozmiarze, wyświetlany nad grą. Podąża za miejscem czytania w narracji i pokazuje odpowiadającą mu klatkę. Wideo odtwarza się, gdy jest gotowe, a w przeciwnym razie widać obraz klatki. Zamknięcie podglądu ukrywa go na czas bieżącej tury. Do ponownego otwarcia służy **Gallery → View storyboard**.
 - **Game background** (tło gry) umieszcza aktywną klatkę za resztą ekranu. Gdy jest włączone, zastępuje generowane tło sceny, więc przycisk **Generate background** (generowanie tła) jest niedostępny. Klipy w tle odtwarzają się raz i zostają na ostatniej klatce.
 
-Żeby odtworzyć klip ponownie, odtworzyć go lub wstrzymać albo wyciszyć, otwórz **Game controls** (sterowanie grą), czyli przycisk z kontrolerem do gier blisko prawego górnego rogu czatu. Na komputerze otwiera się w oknie, a na telefonie jako panel. Jeśli przeniesiono go do panelu Ustawienia czatu, otwórz tam sekcję **Game controls**.
+Żeby odtworzyć klip ponownie, odtworzyć go lub wstrzymać albo wyciszyć, otwórz sekcję **Sesja** w **Ustawienia czatu**. W klasycznym układzie otwórz **Sterowanie grą**, czyli przycisk z kontrolerem do gier blisko prawego górnego rogu czatu. Na komputerze otwiera się w oknie, a na telefonie jako panel. Jeśli przeniesiono go do panelu Ustawienia czatu, otwórz tam sekcję **Game controls**.
 
 ### Prezentacja Storyboard Optimized to nie przełącznik agenta
 

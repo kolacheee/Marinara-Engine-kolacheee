@@ -42,7 +42,7 @@ CharacterTavern a refait son site et ne propose plus la connexion que Marinara u
 
 1. Clique sur **Open CharacterTavern** (ouvrir CharacterTavern) dans l'avis. Le site s'ouvre dans un nouvel onglet.
 2. Télécharge le fichier de la fiche depuis character-tavern.com.
-3. Clique sur **Import Character** (importer un personnage) dans l'avis et choisis le fichier. Voir [Importer et exporter des fiches de personnage](import-export.md).
+3. Clique sur **Importer un personnage** dans l'avis et choisis le fichier. Voir [Importer et exporter des fiches de personnage](import-export.md).
 
 Les personnages que tu as déjà importés depuis CharacterTavern restent dans ta bibliothèque.
 
@@ -90,7 +90,7 @@ Sur **Wyvern**, les cases **Lorebook** et **Alt Greetings** et les champs de tok
 
 Clique sur un résultat pour ouvrir sa vue détaillée. **Back to results** (retour aux résultats) ramène à la liste.
 
-La vue détaillée affiche l'avatar, le nom, le créateur, une courte accroche, jusqu'à vingt pastilles de tags et un lien **View on** vers la page d'origine. En dessous se trouvent tous les détails quand la source les fournit, sous des titres comme **Creator's Notes**, **Personality**, **Scenario**, **First Message** et **Alternate Greetings**. Un badge ambre **Has embedded lorebook** apparaît quand la fiche transporte un lorebook. Si une source ne renvoie aucun détail, la vue indique que tu peux quand même importer avec les informations de base.
+La vue détaillée affiche l'avatar, le nom, le créateur, une courte accroche, jusqu'à vingt pastilles de tags et un lien **View on** vers la page d'origine. En dessous se trouvent tous les détails quand la source les fournit, sous des titres comme **Creator's Notes**, **Personality**, **Scenario**, **First Message** et **Salutations alternatives**. Un badge ambre **Has embedded lorebook** apparaît quand la fiche transporte un lorebook. Si une source ne renvoie aucun détail, la vue indique que tu peux quand même importer avec les informations de base.
 
 ## Importer un personnage
 
@@ -101,7 +101,7 @@ Avant de commencer : pour discuter avec le personnage, il te faudra une connexio
 3. Clique sur **Import** (importer). Une fenêtre **Import Card** s'ouvre et demande **Where should this card live?**
 4. Si tu veux, coche **Split description into fields** (répartir la description en champs). Voir [Options d'import](import-export.md#import-options).
 5. Clique sur **Import as Character** (importer comme personnage) pour l'ajouter à **Characters**, ou sur **Import as Persona** (importer comme persona) pour l'ajouter à **Personas**.
-6. Si la fiche contient un lorebook intégré, un panneau **Embedded lorebook found** indique son nombre d'entrées. Clique sur **Import Lorebook** (importer le lorebook) pour créer aussi un lorebook indépendant, ou sur **No Import** (ne pas importer) pour le garder uniquement dans la fiche. **Back** (retour) ramène à l'étape 5.
+6. Si la fiche contient un lorebook intégré, un panneau **Embedded lorebook found** indique son nombre d'entrées. Clique sur **Importer le lorebook** pour créer aussi un lorebook indépendant, ou sur **No Import** (ne pas importer) pour le garder uniquement dans la fiche. **Back** (retour) ramène à l'étape 5.
 7. Patiente pendant que le bouton affiche **Importing...**. Un message indique `Imported "Name" successfully!`
 8. Ouvre **Characters** (ou **Personas**) pour le retrouver.
 

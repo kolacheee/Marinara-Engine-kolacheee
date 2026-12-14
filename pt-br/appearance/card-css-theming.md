@@ -209,7 +209,7 @@ O cartão da janelinha é o elemento de escopo. Mire nele com `[data-card-css].m
 | `[data-card-css] .mari-about-me-avatar` | O invólucro do avatar ampliado. Use `... > div` para o círculo. |
 | `[data-card-css] .mari-about-me-status` | O pontinho de status de presença (só personagens). |
 | `[data-card-css] .mari-about-me-name` | O título com o nome de exibição. |
-| `[data-card-css] .mari-about-me-handle` | A linha secundária com @nome, que aparece quando o nome de exibição no Convo é diferente. |
+| `[data-card-css] .mari-about-me-handle` | A linha secundária com @nome, que aparece quando o nome de exibição no Conversation é diferente. |
 | `[data-card-css] .mari-about-me-presence` | A linha de status ou de atividade (só personagens). |
 | `[data-card-css] .mari-about-me-box` | A caixa que contém o About Me. |
 | `[data-card-css] .mari-about-me-label` | A legenda "ABOUT ME". |

@@ -24,11 +24,11 @@ Pídeselo a [Professor Mari](../home/professor-mari.md), por ejemplo: "Escribe u
 
 ### Añadir preguntas de persona
 
-En **Persona Questions** (Preguntas de persona), haz clic en **Add Question** (Añadir pregunta). Cada pregunta funciona como una variable de preset (ajuste guardado), un espacio en blanco con nombre que rellena una respuesta. Consulta [Presets](../prompts/presets.md). Una tarjeta puede tener hasta 100 preguntas.
+En **Preguntas de persona**, haz clic en **Añadir pregunta**. Cada pregunta funciona como una variable de preset (ajuste guardado), un espacio en blanco con nombre que rellena una respuesta. Consulta [Presets](../prompts/presets.md). Una tarjeta puede tener hasta 100 preguntas.
 
 | Campo | Qué hace |
 | --- | --- |
-| **Variable Name** | El nombre que usas en los campos, como `faction`. Usa letras, números y guiones bajos, y empieza por una letra o un guion bajo. Los nombres distinguen mayúsculas de minúsculas: `Gender` y `gender` son distintos. |
+| **Nombre de la variable** | El nombre que usas en los campos, como `faction`. Usa letras, números y guiones bajos, y empieza por una letra o un guion bajo. Los nombres distinguen mayúsculas de minúsculas: `Gender` y `gender` son distintos. |
 | **Question (shown to user)** | Lo que lee el jugador. Puede usar respuestas anteriores, como `What does {{player}} look like?`. `{{char}}` es el nombre de la tarjeta y `{{user}}`, el nombre del jugador. |
 | **Options** | Convierten la pregunta en una elección. La primera opción está seleccionada de forma predeterminada. Sin opciones, el jugador escribe una respuesta libre. |
 | **Value** | Lo que entra en la persona. Las mayúsculas y minúsculas se mantienen tal como las escribes, y las macros que contenga se rellenan. Déjalo en blanco para usar la etiqueta de la opción. Usa un valor en minúsculas, como `ranger`, si la respuesta va en mitad de una frase. |
@@ -64,7 +64,7 @@ El cuadro **Rendered preview** (Vista previa procesada) de la parte inferior mue
 
 ### Preguntas de personaje
 
-La misma pestaña tiene una segunda lista, **Character Questions** (Preguntas de personaje). Funcionan como las preguntas de persona, pero las respuestas se guardan en el chat, no en una persona. Pon el nombre en uno de los campos propios de la tarjeta (**Description**, **Personality**, **Backstory**, **Appearance** o **Scenario**), porque esos son los campos que lee el modelo. En los chats de Conversation, el modelo también lee **Acerca de mí** y **Comportamiento en Convo** de la tarjeta en la pestaña **Conversación**, así que un nombre ahí también funciona, y la pestaña Conversación ofrece las mismas **Variables disponibles**.
+La misma pestaña tiene una segunda lista, **Preguntas de personaje**. Funcionan como las preguntas de persona, pero las respuestas se guardan en el chat, no en una persona. Pon el nombre en uno de los campos propios de la tarjeta (**Description**, **Personality**, **Backstory**, **Appearance** o **Scenario**), porque esos son los campos que lee el modelo. En los chats de Conversation, el modelo también lee **Acerca de mí** y **Comportamiento en Convo** de la tarjeta en la pestaña **Conversación**, así que un nombre ahí también funciona, y la pestaña Conversación ofrece las mismas **Variables disponibles**.
 
 ```text
 {{char}} treats {{relationshipToUser}} with open warmth.

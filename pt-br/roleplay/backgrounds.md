@@ -8,7 +8,7 @@ Nada disso exige geração de imagens. Sem um modelo de imagens, você escolhe e
 
 | Você quer | Use | Guia |
 | --- | --- | --- |
-| Uma imagem atrás deste chat | **Plano de fundo do chat** | [Definir um plano de fundo para um chat só](#set-a-background-for-one-chat) |
+| Uma imagem atrás deste chat | **Configurações do chat → Plano de fundo** | [Definir um plano de fundo para um chat só](#set-a-background-for-one-chat) |
 | Que a imagem mude com a cena | O agente **Background** | [Deixar o agente Background escolher](#let-the-background-agent-pick) |
 | Que um local tenha sempre a mesma aparência | Um local fixado | [Fixar um plano de fundo para um local](#pin-a-background-to-a-place) |
 | O quarto de um personagem em todos os chats em que ele está | Um plano de fundo da galeria | [Planos de fundo que acompanham um personagem](#backgrounds-that-follow-a-character) |
@@ -19,10 +19,10 @@ Quando a história chega a um lugar, Marinara decide nesta ordem: um fundo fixad
 
 ## Definir um plano de fundo para um chat só
 
-1. Abra o chat. Depois abra **Configurações → Aparência → Planos de fundo**.
-2. Em **Plano de fundo do chat**, clique em **Navegar pela biblioteca** e escolha uma imagem.
+1. Abra o chat. Depois abra **Configurações do chat → Plano de fundo**.
+2. Clique em uma imagem de **Recentes**, ou clique em **Navegar pela biblioteca** e escolha uma imagem.
 
-A mudança vale só para esse chat. Para voltar ao padrão, clique em **Remover** ao lado de **Plano de fundo do chat**. Você também pode escolher uma em **Configurações do chat → Plano de fundo** no chat. Ainda não tem imagens? Veja [Importar um plano de fundo](../appearance/chat-backgrounds.md#import-a-background).
+A mudança vale só para esse chat. Para voltar ao padrão, clique no X (**Limpar a seleção**) da prévia. O seletor no fim de **Configurações → Aparência → Planos de fundo** faz o mesmo para o chat aberto. Ainda não tem imagens? Veja [Importar um plano de fundo](../appearance/chat-backgrounds.md#import-a-background).
 
 ## Criar você mesmo uma versão de clima ou hora do dia
 

@@ -6,11 +6,11 @@ Marinara se ejecuta en tu propia computadora y guarda allí tus personajes, chat
 
 ## Encontrar la carpeta de datos
 
-Todo lo que creas vive en una sola carpeta de la computadora que ejecuta el servidor. Esta es la carpeta de datos. Su ajuste es `DATA_DIR`, un valor que le das al servidor antes de que arranque (una variable de entorno). No está en **Settings** (Configuración).
+Todo lo que creas vive en una sola carpeta de la computadora que ejecuta el servidor. Esta es la carpeta de datos. Su ajuste es `DATA_DIR`, un valor que le das al servidor antes de que arranque (una variable de entorno). No puedes cambiarlo en **Settings** (Configuración), pero sí verlo allí.
 
 - De forma predeterminada es una carpeta llamada `data` junto a los archivos del servidor.
 - En el contenedor oficial de Docker es `/app/data`.
-- Para ver la ruta exacta, mira la ventana donde iniciaste Marinara (la terminal o la consola). Al arrancar, imprime una línea que empieza con `[storage] DATA_DIR=` seguida de la ruta. Si no encuentras esa ventana, busca una carpeta llamada `data` dentro de la carpeta de Marinara.
+- Para ver la ruta exacta, abre **Configuración → Datos → Copias de seguridad y restauración**: la línea **Carpeta de datos:** debajo de los ajustes de copia de seguridad automática la muestra. También puedes buscar `data folder` en Settings. O mira la ventana donde iniciaste Marinara (la terminal o la consola). Al arrancar, imprime una línea que empieza con `[storage] DATA_DIR=` seguida de la ruta. Si no encuentras esa ventana, busca una carpeta llamada `data` dentro de la carpeta de Marinara.
 
 Para mover la carpeta, define `DATA_DIR` y reinicia Marinara. Consulta la [Referencia de configuración del servidor](../CONFIGURATION.md).
 

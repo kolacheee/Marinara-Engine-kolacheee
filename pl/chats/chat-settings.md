@@ -6,10 +6,10 @@
 
 Otwórz czat, a potem kliknij **Ustawienia czatu** w prawym górnym rogu. Na telefonie lub tablecie trzymanym pionowo dotknij ikony suwaków w prawym górnym rogu. Sposób otwierania sekcji zależy od ekranu:
 
-- **Komputer lub tablet obrócony poziomo**: ustawienia czatu otwierają się jako panel po prawej stronie czatu, obok paska bocznego. Kliknij tytuł sekcji, żeby ją rozwinąć, i kliknij ponownie, żeby ją zwinąć. **Edytuj** u góry pozwala zmieniać kolejność sekcji, ukrywać je lub wydzielać do osobnych okien, wybrać dla panelu tryb **Zadokowany** lub **Pływający** oraz wybrać konfigurację czatu. Gdy skończysz, kliknij **Gotowe**. **X** zamyka panel.
-- **Telefon lub tablet trzymany pionowo**: otwiera się panel (od dołu na telefonie; na tablecie po prawej na całą wysokość, zachowując rozmiar przy przechodzeniu między stronami) z najczęściej używanymi pozycjami (**Połączenie**, **Preset promptu**, **Persona**, **Lorebooki**), przełącznikami **Agenci**, **Trackery** i **Tłumacz** oraz opcją **Wszystkie ustawienia**. **Wszystkie ustawienia** pokazuje wszystkie sekcje w grupach: **Model**, **Osoby**, **Pamięć**, **Agenci i narzędzia**, **Wygląd**, **Pisanie** i **Ten czat**. Dotknij pozycji, żeby otworzyć tę sekcję jako osobną stronę, i dotknij strzałki wstecz, żeby wrócić.
+- **Komputer lub tablet obrócony poziomo**: ustawienia czatu otwierają się jako panel po prawej stronie czatu, obok paska bocznego. W mniejszym oknie, gdzie na wiadomości zostałoby mniej niż 560 pikseli (na przykład przy szerokości 1280 pikseli i zwykłej szerokości paska bocznego), pasek boczny ustępuje miejsca otwartym ustawieniom czatu. Wraca, gdy zamkniesz ustawienia czatu, zmienisz je w okno albo poszerzysz okno. Naciśnij **Biblioteka**, żeby przywrócić go wcześniej. Kliknij tytuł sekcji, żeby ją rozwinąć, i kliknij ponownie, żeby ją zwinąć. **Edytuj** u góry pozwala zmieniać kolejność sekcji, ukrywać je lub wydzielać do osobnych okien oraz wybrać konfigurację czatu. Gdy skończysz, kliknij **Gotowe**. **X** zamyka panel.
+- **Telefon lub tablet trzymany pionowo**: otwiera się panel (od dołu na telefonie; na tablecie po prawej na całą wysokość, zachowując rozmiar przy przechodzeniu między stronami) z najczęściej używanymi pozycjami (**Połączenie**, **Preset promptu**, **Persona**, **Lorebooki**), przełącznikami **Agenci**, **Panel trackerów** i **Tłumacz** oraz opcją **Wszystkie ustawienia**. **Wszystkie ustawienia** pokazuje wszystkie sekcje w grupach: **Model**, **Osoby**, **Pamięć**, **Agenci i narzędzia**, **Wygląd**, **Pisanie** i **Ten czat**. Dotknij pozycji, żeby otworzyć tę sekcję jako osobną stronę, i dotknij strzałki wstecz, żeby wrócić.
 
-Ustawienia czatu nie otwierają się same po utworzeniu czatu. Po pierwszej odpowiedzi w twoim pierwszym czacie, gdy przez kilka sekund nie piszesz ani nie dotykasz ekranu, mała wskazówka wskazuje **Ustawienia czatu**; kliknij **Rozumiem**. Jeśli najpierw otworzysz ustawienia czatu, wskazówka się nie pokaże. Przycisk pomocy **?** w czacie otwiera nakładkę pomocy, która numeruje części czatu i objaśnia ikony pod wiadomościami. Kliknij lub dotknij dowolnego miejsca, żeby ją zamknąć. **Ukryj przycisk Pomoc na stałe** u dołu nakładki usuwa przycisk pomocy z twoich czatów.
+Ustawienia czatu nie otwierają się same po utworzeniu czatu. Po pierwszej odpowiedzi w twoim pierwszym czacie, gdy przez kilka sekund nie piszesz ani nie dotykasz ekranu, mała wskazówka wskazuje **Ustawienia czatu**; kliknij **Rozumiem**. Jeśli najpierw otworzysz ustawienia czatu, wskazówka się nie pokaże. Każdy tryb czatu ma nakładkę pomocy, która numeruje części czatu i objaśnia ikony pod wiadomościami. Otwórz ją z ustawień czatu: na komputerze kliknij **⋯**, a potem **What's on this screen?** (co jest na tym ekranie?); na telefonie lub tablecie dotknij **Wszystkie ustawienia**, a potem **What's on this screen?** na końcu listy. Kliknij lub dotknij dowolnego miejsca, żeby ją zamknąć. **Remove from Chat settings** (usuń z ustawień czatu) u dołu nakładki usuwa **What's on this screen?** z ustawień czatu. Zobacz [Pomoc dla każdego trybu czatu](../home/tutorial.md#help-for-each-chat-mode).
 
 W klasycznym układzie ustawienia czatu otwierają się przyciskiem z suwakami wewnątrz czatu. Możesz przeciągnąć ten przycisk w wygodniejsze miejsce, a każdy czat zapamiętuje jego położenie. Mała kropka na nim oznacza, że agenci pracują. W czacie Roleplay z funkcją Advanced Memory Recall stała kropka w drugim rogu oznacza, że niektóre wspomnienia scen wymagają uwagi. Zobacz [Naprawianie problemów z pamięcią](../agents/memory.md#fixing-memory-problems).
 
@@ -125,7 +125,7 @@ Konfiguracja czatu to zapisany zestaw ustawień czatu, który da się zastosowa�
 
 ## Przesuwanie, przypinanie i blokowanie okna
 
-Na komputerze ustawienia czatu zaczynają w trybie **Zadokowany** po prawej. Aby zmienić je w okno unoszące się nad czatem, kliknij **Edytuj** i wybierz **Pływający**. Zadokowany panel rozszerza się lub zwęża przy przeciąganiu uchwytu na jego lewej krawędzi, tak jak Biblioteka. Ma tę samą szerokość co Biblioteka. Kliknij uchwyt dwukrotnie albo kliknij **Domyślna szerokość** w trybie **Edytuj**, żeby ją zresetować. Zawartość pływającego okna dopasowuje się do jego rozmiaru, a okno otwiera się w zapisanym położeniu.
+Na komputerze ustawienia czatu zaczynają w trybie **Zadokowany** po prawej. Aby zmienić je w okno unoszące się nad czatem, kliknij **⋯** na pasku tytułu, a potem **Zmień z powrotem w okno**. **Zadokuj po lewej** lub **Zadokuj po prawej** w tym samym menu ponownie je zadokuje. W widoku podzielonym to menu nie ma opcji dokowania, więc kliknij **Edytuj** i wybierz **Pływający** lub **Zadokowany**. Zadokowany panel rozszerza się lub zwęża przy przeciąganiu uchwytu na jego lewej krawędzi, tak jak Biblioteka. Ma tę samą szerokość co Biblioteka. Kliknij uchwyt dwukrotnie albo kliknij **Domyślna szerokość** w trybie **Edytuj**, żeby ją zresetować. Zawartość pływającego okna dopasowuje się do jego rozmiaru, a okno otwiera się w zapisanym położeniu.
 
 - Przesuwanie: przeciągnij pasek tytułu. Możesz też zaznaczyć go klawiaturą i użyć klawiszy strzałek; z klawiszem <kbd>Shift</kbd> kroki są większe.
 - Zmiana rozmiaru: przeciągnij krawędź lub narożnik. Możesz też zaznaczyć klawiaturą uchwyt w prawym dolnym rogu i użyć strzałek.
@@ -141,10 +141,10 @@ Okna pozostają w obszarze czatu. Okno lub przycisk może stać obok pola wiadom
 
 Te przyciski są na pasku tytułu.
 
-- **Help** (**?**) pokazuje etykiety objaśniające kontrolki czatu. Na telefonie najpierw zamyka panel Ustawienia czatu. Aby go ukryć, wyłącz **Ustawienia → Ogólne → Potwierdzenia i pomoc → Show the Help button in chats** (pokazuj przycisk pomocy w czatach).
+- **What's on this screen?** (w menu **⋯**; na telefonie lub tablecie na końcu **Wszystkie ustawienia**) pokazuje etykiety objaśniające kontrolki czatu. Na telefonie lub tablecie najpierw zamyka panel Ustawienia czatu. Aby usunąć tę opcję, wyłącz **Ustawienia → Ogólne → Potwierdzenia i pomoc → Show chat help in Chat settings** (pokazuj pomoc czatu w ustawieniach czatu). W klasycznym układzie jest to przycisk **?** na pasku tytułu.
 - **Resetuj widok** (okrągła strzałka) prosi o potwierdzenie, a potem przywraca początkowy układ tego czatu: wydzielone sekcje wracają na miejsce, a rozmiary, położenia, przypięcia i blokady okien wracają do stanu początkowego.
-- **Favorite layout** (ulubiony układ, gwiazdka) zapisuje to rozmieszczenie dla nowych czatów. Zobacz [Wybieranie układu dla nowych czatów](#choosing-a-layout-for-new-chats).
-- **Panel trackerów** (kość) włącza lub wyłącza panel w czacie Roleplay korzystającym z agentów lub funkcji Advanced Memory. Jest na pasku tytułu niezależnie od tego, czy ustawienia czatu są zadokowane, czy pływające. Przełącznik **Panel trackerów** w widoku **Szybki dostęp** (obok **Agenci** i **Tłumacz**) oraz pozycja **Panel trackerów** w **Agenci → Sterowanie trackerami** to ten sam przełącznik. Znajdziesz go, wpisując "tracker" w polu **Znajdź ustawienie** lub w **Ctrl+K**. Na komputerze panel otwiera się obok czatu (nad krawędzią czatu na iPadzie trzymanym poziomo). Na telefonie lub tablecie trzymanym pionowo otwiera go pasek sceny pod górnym paskiem. Zmienia też ustawienie Panel trackerów w **Ustawienia → Roleplay → Panel trackerów**.
+- **Favorite layout** (ulubiony układ, pinezka) zapisuje to rozmieszczenie dla nowych czatów. Zobacz [Wybieranie układu dla nowych czatów](#choosing-a-layout-for-new-chats).
+- **Panel trackerów** (kość) włącza lub wyłącza panel w czacie Roleplay korzystającym z agentów lub funkcji Advanced Memory. Jest na pasku tytułu niezależnie od tego, czy ustawienia czatu są zadokowane, czy pływające. Przełącznik **Panel trackerów** w widoku **Szybki dostęp** (obok **Agenci** i **Tłumacz**) oraz pozycja **Panel trackerów** w **Agenci → Sterowanie trackerami** to ten sam przełącznik. Znajdziesz go, wpisując "tracker" w polu **Znajdź ustawienie** lub w **Ctrl+K**. Na komputerze panel otwiera się obok czatu (nad krawędzią czatu na iPadzie trzymanym poziomo). Na telefonie lub tablecie trzymanym w dowolnej orientacji otwiera go pasek sceny pod górnym paskiem. Zmienia też ustawienie Panel trackerów w **Ustawienia → Roleplay → Panel trackerów**.
 
 Gdy panel trackerów nie jest widoczny, trackery na komputerze korzystają z [okna Trackers](../roleplay/hud-and-trackers.md#the-trackers-window). Jeśli obok wiadomości jest mało miejsca, okno zaczyna jako mały przycisk **Trackers**. Użyj kości, aby znów pokazać panel trackerów.
 
@@ -158,7 +158,7 @@ Wydziel sekcję, aby dostała własne okno.
 
 **X** zmniejsza sekcję do małego przycisku z jej ikoną. Przeciągnij przycisk w wybrane miejsce i kliknij go, aby ponownie otworzyć okno. Trackery wydziela się z okna Trackers tak samo, a ich przycisk powrotu to **Put back in Trackers** (przeniesienie do Trackers).
 
-Na telefonie wydzielenie zamyka panel Ustawienia czatu i dodaje sekcję do menu **Chat tools** (narzędzia czatu) z trzema kropkami. Dotknij kropek, a potem okrągłej ikony sekcji. Dotknij **Przywróć w: Ustawienia czatu**, aby ją przywrócić.
+W klasycznym układzie na telefonie wydzielenie zamyka panel Ustawienia czatu i dodaje sekcję do menu **Narzędzia czatu** z trzema kropkami. Dotknij kropek, a potem okrągłej ikony sekcji. Dotknij **Przywróć w: Ustawienia czatu**, aby ją przywrócić.
 
 ## Dokowanie okien obok czatu
 
@@ -173,21 +173,21 @@ Na komputerze lub iPadzie trzymanym poziomo okno można zadokować w kolumnie ob
 
 Po każdej stronie mieszczą się najwyżej trzy kolumny. Czat zawsze zachowuje co najmniej 480 pikseli na ekranach o szerokości co najmniej 1280 pikseli (352 piksele na mniejszych). Gdy nowa kolumna się nie mieści, okno trafia pod najbliższe zadokowane okno, o czym informuje komunikat. Gdy okno aplikacji się zwęża, kolumny łączą się z sąsiednimi. Wracają, gdy znów jest miejsce.
 
-Na ekranie dotykowym przytrzymaj zakładkę przez chwilę, zanim zaczniesz ją przeciągać, dzięki czemu szybkie przesunięcie nadal przewija zakładki. Przytrzymaj ją nieco dłużej, żeby otworzyć jej menu. Na ultraszerokich ekranach kolumny są tuż obok czatu, zamiast przy odległych krawędziach ekranu.
+Na ekranie dotykowym przytrzymaj zakładkę przez chwilę, zanim zaczniesz ją przeciągać, dzięki czemu szybkie przesunięcie nadal przewija zakładki. Przytrzymaj ją nieco dłużej, żeby otworzyć jej menu. Na bardzo szerokich ekranach (od około 2560 pikseli, mierzonych na samej stronie) czat zachowuje zwykłą szerokość strony około 1300 pikseli, kolumny są tuż obok niego, a cała grupa jest wyśrodkowana, na przykład trackery, wiadomości i ustawienia czatu obok siebie.
 
-Zadokowane ustawienia czatu dostają własną kolumnę po prawej, gdy obok czatu jest na nią miejsce. W przeciwnym razie są dokowane jako panel przy prawej krawędzi, tak jak wcześniej. Układ dokowania zapisuje się na tym urządzeniu. Zadokowane okna zachowują twój styl widgetów czatu, taki jak Dottore lub Professor Mari: zakładki znajdują się wewnątrz ramki okna, z jego kolorami i czcionką. Przyciski zadokowanego okna są w menu **⋯** na końcu wiersza zakładek. Telefony i tablety trzymane pionowo nie obsługują dokowania; ich okna otwierają się jako panele na całą szerokość.
+Zadokowane ustawienia czatu dostają własną kolumnę po prawej, obok paska bocznego, gdy obok czatu jest na nią miejsce. Jeśli kolumna pozostawiłaby na wiadomości mniej niż 560 pikseli, pasek boczny ustępuje miejsca na czas zadokowania ustawień czatu (zobacz wyżej). Gdy w ogóle nie ma miejsca na kolumnę, ustawienia czatu zajmują miejsce paska bocznego przy prawej krawędzi. Układ dokowania zapisuje się na tym urządzeniu. Zadokowane okna zachowują twój styl widgetów czatu, taki jak Dottore lub Professor Mari: zakładki znajdują się wewnątrz ramki okna, z jego kolorami i czcionką. Przyciski zadokowanego okna są w menu **⋯** na końcu wiersza zakładek. Telefony i tablety trzymane pionowo nie obsługują dokowania; ich okna otwierają się jako panele na całą szerokość.
 
 ## Menu Chat tools na telefonie
 
-Przesuwany przycisk z trzema kropkami zbiera narzędzia wyjęte z panelu Ustawienia czatu. Dotknij go, aby rozwinąć okrągłe przyciski z ikonami, a potem dotknij narzędzia. Ponownie dotknij kropek, aby je zwinąć. Przyciski trackerów, przycisk mapy Game i Character Profiles pozostają osobno.
+To menu należy do klasycznego układu. Przesuwany przycisk z trzema kropkami zbiera narzędzia wyjęte z panelu Ustawienia czatu. Dotknij go, aby rozwinąć okrągłe przyciski z ikonami, a potem dotknij narzędzia. Ponownie dotknij kropek, aby je zwinąć. Przyciski trackerów, przycisk mapy Game i Character Profiles pozostają osobno.
 
 Przeciągnij przycisk z trzema kropkami, aby przesunąć menu. Otwórz je i użyj blokady u góry, aby je unieruchomić. Gdy menu jest odblokowane, przeciągnij narzędzie w górę lub w dół, aby zmienić jego miejsce, albo zaznacz je klawiaturą i użyj strzałek. Blokada uniemożliwia zarówno przesuwanie, jak i zmianę kolejności. Menu korzysta z twojego stylu widgetów czatu.
 
 ## Okna narzędzi i ich przyciski
 
-Niektóre narzędzia otwierają własne małe okna: **Game controls** (sterowanie grą), **Session** (sesja), **Volume** (głośność) i **Game Assets** (zasoby gry) w trybie Game, a także **Connected chat** (połączony czat) i kontrolki zainstalowanych pakietów.
+Niektóre narzędzia otwierają własne małe okna: **Połączony czat** i kontrolki zainstalowanych pakietów. W grze nowy układ trzyma narzędzia w sekcjach **Sesja**, **Głośność** i **Narzędzia gry** ustawień czatu (zobacz [Sterowanie grą](../game/getting-started.md#the-games-controls)). W klasycznym układzie **Sterowanie grą**, **Sesja**, **Głośność** i **Zasoby gry** także są oknami sterowania.
 
-Na komputerze te przyciski początkowo stoją w pobliżu prawego górnego rogu czatu. Kliknij przycisk, aby otworzyć jego okno. Zamknięcie okna przywraca przycisk. Na telefonie są w menu **Chat tools** i otwierają się jako panele na całą szerokość.
+Na komputerze te przyciski początkowo stoją w pobliżu prawego górnego rogu czatu. Kliknij przycisk, aby otworzyć jego okno. Zamknięcie okna przywraca przycisk. W klasycznym układzie na telefonie są w menu **Narzędzia czatu** i otwierają się jako panele na całą szerokość.
 
 Aby trzymać takie narzędzie wewnątrz panelu Ustawienia czatu, otwórz jego okno i wybierz **Przywróć w: Ustawienia czatu**. Przycisk wydzielenia sekcji znów je oddziela. **Resetuj widok** przywraca początkowe rozmieszczenie.
 
@@ -199,19 +199,19 @@ Każdy czat zapamiętuje rozmiary i położenia okien, przypięcia i blokady, wy
 
 ## Wybieranie układu dla nowych czatów
 
-Gwiazdka obok **Resetuj widok** sprawia, że bieżące rozmieszczenie staje się początkowym układem nowych czatów w tym samym trybie. Tryby Conversation, Roleplay i Game mają osobne ulubione układy.
+Pinezka obok **Resetuj widok** sprawia, że bieżące rozmieszczenie staje się początkowym układem nowych czatów w tym samym trybie. Tryby Conversation, Roleplay i Game mają osobne ulubione układy.
 
 1. Rozmieść okna i przyciski. Umieść narzędzia w panelu Ustawienia czatu lub wydziel je do osobnych okien.
 2. Ukryj wskazówki dotyczące układu, jeśli mają być ukryte również w nowych czatach.
-3. Kliknij gwiazdkę. Wypełnia się, gdy bieżący układ, wskazówki i tryb Skrypty regex z zakresem odpowiadają zapisanemu ulubionemu układowi.
+3. Kliknij pinezkę. Wypełnia się, gdy bieżący układ, wskazówki i tryb Skrypty regex z zakresem odpowiadają zapisanemu ulubionemu układowi.
 
 Ulubiony układ zapisuje położenia, rozmiary, przypięcia, blokady, narzędzia wydzielone lub umieszczone w Chat Settings, wybór dotyczący wskazówek oraz tryb [Skrypty regex z zakresem](../extending/regex-scripts.md#the-per-chat-scoped-regex-scripts-setting) czatu. Czat z opcją **Use preset default** (użyj ustawienia domyślnego presetu) nie zapisuje trybu, więc nowe czaty przejmują go ze swojego presetu promptu. Postacie, model, ustawienia AI i wiadomości pozostają przypisane do czatu.
 
-Aby zastąpić ulubiony układ, zmień rozmieszczenie i ponownie kliknij gwiazdkę. Aby przestać z niego korzystać, kliknij wypełnioną gwiazdkę. Dotyczy to tylko czatów utworzonych później.
+Aby zastąpić ulubiony układ, zmień rozmieszczenie i ponownie kliknij pinezkę. Aby przestać z niego korzystać, kliknij wypełnioną pinezkę. Dotyczy to tylko czatów utworzonych później.
 
 Zastosowana konfiguracja czatu z własnym zapisanym układem ma pierwszeństwo przed ulubionym układem. Konfiguracja czatu bez zapisanego układu pozostawia ulubione rozmieszczenie bez zmian. Konfiguracje czatu nadal stosują własne ustawienie wskazówek i własny tryb Skrypty regex z zakresem. Zobacz [Konfiguracje czatu](settings-profiles.md#favorite-window-layouts).
 
-Po aktualizacji ze starszej wersji dotychczasowy układ przycisków narzędzi jest już oznaczony gwiazdką we wszystkich trzech trybach, dopóki go nie zastąpisz lub nie usuniesz. Nowa instalacja ma narzędzia wewnątrz panelu Ustawienia czatu i nie ma ulubionego układu.
+Po aktualizacji ze starszej wersji dotychczasowy układ przycisków narzędzi jest już ulubionym układem we wszystkich trzech trybach, dopóki go nie zastąpisz lub nie usuniesz. Nowa instalacja ma narzędzia wewnątrz panelu Ustawienia czatu i nie ma ulubionego układu.
 
 ## Zmiana wyglądu okien czatu
 

@@ -202,7 +202,7 @@ Knowledge Retrieval 的省钱替代方案。它读取世界书条目的简短描
 
 - **阶段**：Post-Processing。
 - **适用范围**：仅 Roleplay。
-- **主要设置**：在 **Chat settings → Agents → Tracker Agents**(聊天设置 → 智能体 → 追踪类智能体) 下添加它，然后打开 **Configure Beholder**，选择它的连接、模型、提示词、上下文和输出限制。**Add as Prompt Section** 默认开启。
+- **主要设置**：在 **Chat settings → Agents → Trackers**(聊天设置 → 智能体 → 追踪器) 下添加它，然后打开 **Configure Beholder**，选择它的连接、模型、提示词、上下文和输出限制。**Add as Prompt Section** 默认开启。
 - **提示词模板**：选择与 Beholder 连接背后的模型相匹配的模板。Marinara 无法检测是哪种模型，所以只能手动选择。选错不会造成致命问题，但效果会变差。
   - **SOTA model — one prompt**(高性能模型，单次提示词)（默认）：一次调用覆盖所有追踪字段。请使用强大的通用模型。
   - **Beholder local model — five passes**(Beholder 本地模型，五次处理)：五次范围较窄的调用，每个追踪类别一次，供在你的电脑上运行、专门训练过的 [Beholder](https://huggingface.co/GetBeholder/Beholder-GGUF) 提取模型使用（例如通过 koboldcpp 或 llama.cpp 运行的 `Beholder-Q8_0.gguf`）。该模型一次只回答一个类别，所以单提示词模板只会返回部分状态。它离线运行，不产生费用。
@@ -239,7 +239,7 @@ Knowledge Retrieval 的省钱替代方案。它读取世界书条目的简短描
 - **阶段**：Post-Processing，并为后续回复提供物品栏上下文。
 - **适用范围**：Roleplay。它追踪当前用户角色，不追踪队友或 NPC。
 - **可用性**：需要 Engine **2.4.6+**。
-- **设置步骤**：安装后在提示时重启。在每个 Roleplay 聊天里，先在 **Chat settings → Agents**(聊天设置 → 智能体) 中开启智能体，再在 **Tracker Agents** 下添加 Quartermaster，并选择它的模型连接。用 Tracker panel 上方的启动按钮打开浮动面板。
+- **设置步骤**：安装后在提示时重启。在每个 Roleplay 聊天里，先在 **Chat settings → Agents**(聊天设置 → 智能体) 中开启智能体，再在 **Trackers** 下添加 Quartermaster，并选择它的模型连接。用 Tracker panel 上方的启动按钮打开浮动面板。
 - **主要操作**：装备和存放物品、保存服装搭配、恢复物品栏或撤销最近的追踪器改动，以及导出或导入一个聊天的配置。图像生成使用它自己的图像连接。开启外观宏或头像替换之前，先看 [Quartermaster 包指南](https://github.com/Pasta-Devs/Marinara-Agents/blob/main/packages/quartermaster/README.md)。
 
 ### Relationship Tracker
@@ -249,7 +249,7 @@ Knowledge Retrieval 的省钱替代方案。它读取世界书条目的简短描
 - **阶段**：Post-Processing，并为后续回复提供关系上下文。
 - **适用范围**：Roleplay 群聊。
 - **可用性**：需要 Engine **2.4.4+**(低于 4.0.0)。
-- **设置步骤**：安装后在提示时重启。在每个 Roleplay 聊天里，先在 **Chat settings → Agents** 中开启智能体，再在 **Tracker Agents** 下添加它，并选择它的模型连接。关系网显示在 Tracker panel 里。在那里选择一次 **All relationships**(所有关系) 或 **Scene-only relationships**(仅场景内关系)，为这个聊天完成初始化。
+- **设置步骤**：安装后在提示时重启。在每个 Roleplay 聊天里，先在 **Chat settings → Agents** 中开启智能体，再在 **Trackers** 下添加它，并选择它的模型连接。关系网显示在 Tracker panel 里。在那里选择一次 **All relationships**(所有关系) 或 **Scene-only relationships**(仅场景内关系)，为这个聊天完成初始化。
 - **主要操作**：用 **All relationships** 或 **Scene-only relationships** 选择提示词上下文，用 **Update from History**(从历史更新) 扫描最近的消息，还可以手动编辑和锁定，以及使用 **Resume automatic updates**(恢复自动更新)。**聊天历史**（默认 5 条消息）、**Presence lookback**(出场回溯范围，默认 15) 和历史扫描的消息数量是各自独立的设置。见 [Relationship Tracker 包指南](https://github.com/Pasta-Devs/Marinara-Agents/blob/main/packages/relationship-tracker/README.md)。
 
 ### Memory Nag

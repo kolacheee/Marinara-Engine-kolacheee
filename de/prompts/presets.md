@@ -2,7 +2,7 @@
 
 Ein Preset ist eine gespeicherte Blaupause für den Prompt – den Text, den Marinara für jede Antwort an das Modell schickt. Es legt fest, was hineinkommt und in welcher Reihenfolge: deine Anweisungen, die Charakterkarte, deine Persona, der Chatverlauf, Lorebook-Einträge und mehr. Im **Preset Editor** (Preset-Editor) baust du eines, danach weist du es einem Chat zu.
 
-Presets bauen den Prompt in **Roleplay**-Chats. **Conversation**- und **Game**-Chats nutzen stattdessen ein einzelnes Prompt-Feld (siehe [Conversation- und Game-Chats](#conversation-and-game-chats)). Presets brauchen keinen API-Key, zum Senden des Prompts brauchst du aber trotzdem eine funktionierende Verbindung. Siehe [Verbindung zu einem KI-Anbieter herstellen](../connections/connecting-to-a-provider.md).
+Presets bauen in **Roleplay**-Chats den gesamten Prompt aus Abschnitten auf. **Conversation**- und **Game**-Chats nutzen ebenfalls ein Preset, aber nur für einen Prompt-Text: seinen Conversation- oder Game-Prompt (die Felder **Conversation Mode** und **Game Mode** im Editor) sowie seine **Parameter**. Das ist das **Preset**, das du beim Start einer Conversation auswählst. Siehe [Conversation- und Game-Chats](#conversation-and-game-chats). Presets brauchen keinen API-Key, zum Senden des Prompts brauchst du aber trotzdem eine funktionierende Verbindung. Siehe [Verbindung zu einem KI-Anbieter herstellen](../connections/connecting-to-a-provider.md).
 
 ## Ein Preset einem Chat zuweisen
 
@@ -19,7 +19,7 @@ Ein Preset bewirkt nichts, bis ein Chat es nutzt. In einem **Roleplay**-Chat geh
 1. Öffne den Chat und dann **Chat-Einstellungen**.
 2. Such **Prompt-Preset** und wähl im Dropdown-Menü ein Preset.
 
-Hat das Preset Variablen, öffnet sich das Fenster **Configure Preset Variables** (Preset-Variablen konfigurieren). Siehe [Preset-Variablen](preset-variables.md). Wechselst du das Preset, gehen frühere Variablen-Auswahlen verloren.
+Hat das Preset Variablen, öffnet sich das Fenster **Preset-Variablen einrichten**. Siehe [Preset-Variablen](preset-variables.md). Wechselst du das Preset, gehen frühere Variablen-Auswahlen verloren.
 
 ## Ein Preset anlegen
 
@@ -32,7 +32,7 @@ Hat das Preset Variablen, öffnet sich das Fenster **Configure Preset Variables*
 
 Der Editor speichert nicht von selbst. Klick nach jeder Änderung auf **Save**. Verlässt du ihn mit ungespeicherten Änderungen, bietet eine Warnung **Keep editing**, **Discard** und **Save & close** an.
 
-Zum Exportieren klickst du oben auf **Exportieren**. Bei ungespeicherten Änderungen bittet Marinara dich, zuerst zu speichern. Für eine Datei, die SillyTavern importieren kann, öffne oben das Menü **⋯** und wähl **Für SillyTavern exportieren**. Siehe [Für SillyTavern exportieren](#export-for-sillytavern). Zum Löschen öffnest du oben das Menü **⋯** und wählst **Preset löschen**. Im klassischen Layout exportierst du über das Symbol mit dem Pfeil nach oben (Tooltip **Preset exportieren**) und löschst über das Papierkorb-Symbol.
+Zum Exportieren öffnest du oben das Menü **⋯** und wählst **Exportieren**. Bei ungespeicherten Änderungen bittet Marinara dich, zuerst zu speichern. Für eine Datei, die SillyTavern importieren kann, wähl im selben Menü **Für SillyTavern exportieren**. Siehe [Für SillyTavern exportieren](#export-for-sillytavern). Zum Löschen öffnest du oben das Menü **⋯** und wählst **Preset löschen**. Im klassischen Layout exportierst du über das Symbol mit dem Pfeil nach oben (Tooltip **Preset exportieren**) und löschst über das Papierkorb-Symbol.
 
 ### Für SillyTavern exportieren
 
@@ -69,7 +69,7 @@ Das Panel hat vier Tabs: **Prompts**, **Regex-Skripte**, **Tools** und **Chat-Se
 - Das Sortiermenü bietet **Manual order** (manuelle Reihenfolge), **A-Z**, **Z-A**, **Newest**, **Oldest**, **Meiste Tokens** und **Wenigste Tokens**. Die Größe zählt den eigenen Text der aktivierten Abschnitte, also die Anweisungen, die ein Preset immer sendet. Marker-Abschnitte wie Charakter, Lorebook und Chatverlauf werden pro Chat gefüllt und nicht mitgezählt. Jede Zeile zeigt die Schätzung. Bei **Manual order** ziehst du eine Zeile oder drückst auf einer fokussierten Zeile <kbd>Alt</kbd>+<kbd>Up</kbd> oder <kbd>Alt</kbd>+<kbd>Down</kbd>. Auf einem Touchscreen hältst du eine Zeile gedrückt, um sie aufzunehmen.
 - **New Folder** (Neuer Ordner) gruppiert Presets. Zieh ein Preset auf einen Ordner; ein Doppelklick oder Doppeltipp auf einen Ordner benennt ihn um. Ordner können Ordner enthalten: siehe [Ordner in Ordnern](../characters/library-organization.md#folders-inside-folders).
 
-Jede Zeile zeigt Name, Wrap-Format, Anzahl der Abschnitte und Autor. Das Abzeichen **DEFAULT** kennzeichnet den mit Stern markierten Standard. Ein Klick auf eine Zeile öffnet das Preset.
+Jede Zeile zeigt Name, Wrap-Format, Anzahl der Abschnitte und Autor. Das Abzeichen **DEFAULT** kennzeichnet den Standard. Ein Klick auf eine Zeile öffnet das Preset.
 
 ## Die Seiten im Preset-Editor
 
@@ -88,7 +88,7 @@ In der linken Spalte des Editors stehen unter **Preset** die Seiten des Presets 
 
 - **Name** ist der Titel im Panel **Presets**.
 - **Description** ist eine kurze Zusammenfassung.
-- **Wrap Format** steuert, wie Abschnitte formatiert werden (siehe [Wrap-Formate](#wrap-formats)).
+- **Umschließungsformat** steuert, wie Abschnitte formatiert werden (siehe [Wrap-Formate](#wrap-formats)).
 - **Author** ist ein optionaler Name der erstellenden Person, praktisch, wenn du ein Preset weitergibst.
 - **Tags** ordnen Presets für den Filter **Tags** auf der Presets-Seite. Gib einen Tag ein und drück Enter oder klick auf das **×** eines Tags, um ihn zu entfernen.
 
@@ -156,13 +156,13 @@ Fünf seltenere Marker:
 - **Current Scene Summary** und **Recalled Scenes** platzieren die Zusammenfassungen, die Advanced Memory Recall erstellt. Ohne einen Marker **Recalled Scenes** erscheinen sie vor dem Chatverlauf. Siehe [Memory Recall und Chat-Zusammenfassungen](../agents/memory.md).
 - **Öffentliche Zusammenfassungen der anderen** platziert die öffentlichen Zusammenfassungen der anderen Charaktere in einem Roleplay-Gruppenchat im Modus „Einzeln“, wenn **Öffentliche Zusammenfassungen der anderen** eingeschaltet ist. Setze den Marker neben **Character Info** oder **Persona**, damit die Angaben zu allen Beteiligten zusammenstehen. Ohne diesen Marker oder wenn er ausgeblendet ist, stehen die Zusammenfassungen direkt nach der ersten Systemnachricht. Siehe [Gruppenchats](../chats/group-chats.md).
 - **Aktuelle Garderobe** platziert den Hinweis darauf, was alle Beteiligten in diesem Chat tragen. Ohne diesen Marker steht der Hinweis direkt nach dem Chatverlauf. Blende den Marker aus, um den Hinweis wegzulassen. Siehe [Charaktere erstellen und bearbeiten](../characters/creating-and-editing-characters.md).
-- **ID Macro Cards** platziert Charakterkarten, die du in einen Prompt holst, indem du die Karten-ID eines Charakters in doppelte geschweifte Klammern schreibst. Ohne diesen Marker landen sie an der Standardstelle. Siehe [Prompt-Makros](macros.md).
+- **ID-Makro-Karten** platziert Charakterkarten, die du in einen Prompt holst, indem du die Karten-ID eines Charakters in doppelte geschweifte Klammern schreibst. Ohne diesen Marker landen sie an der Standardstelle. Siehe [Prompt-Makros](macros.md).
 
 Ohne aktivierten Marker **Dialogue Examples** hängt Marinara vorhandene Beispieldialoge hinter dem Szenario an **Character Info** an, im Wrap-Format des Presets. Füg den Marker hinzu, um die Platzierung selbst zu wählen. Doppelt fügt Marinara die Beispiele nie ein.
 
 Hat dein Chat aktive Lorebooks, das Preset aber keinen Lorebook-Marker, erscheint die Warnung: „Add a lorebook marker when this preset should receive active lorebook entries.“ Füg einen hinzu, damit die Einträge beim Modell ankommen. Siehe [Lorebooks – Überblick](../lorebooks/overview.md).
 
-Hast du eigene Agenten mit eingeschaltetem „inject as section“, zeigt das Menü zum Hinzufügen **Agent Sections**. Jeder davon fügt die jüngste Ausgabe des jeweiligen Agenten ein, und du kannst eigene Anweisungen darum herum ergänzen.
+Hast du eigene Agenten mit eingeschaltetem „inject as section“, zeigt das Menü zum Hinzufügen **Agenten-Abschnitte**. Jeder davon fügt die jüngste Ausgabe des jeweiligen Agenten ein, und du kannst eigene Anweisungen darum herum ergänzen.
 
 ### Einen Abschnitt bearbeiten
 
@@ -211,7 +211,7 @@ Soll ein einzelner **Prompt Block** ohne sein Tag oder seine Überschrift gesend
 
 ## Conversation- und Game-Chats
 
-Diese Chats bauen den Prompt nicht aus Sections, sondern nutzen einen einzelnen Modus-Prompt. In **Chat-Einstellungen** hat der Bereich **Prompt-Preset** ein Dropdown-Menü **Prompt-Quelle** mit deinen Presets. Es steht anfangs auf **Standard-Prompt für Conversation** oder **Standard-Prompt für Game** oder zeigt **Keine Presets verfügbar**, wenn du keine hast. Im Panel **Presets** zeigt die Schaltfläche zum Zuweisen „Prompt presets are not available in conversation mode.“
+Diese Chats bauen den Prompt nicht aus Sections, sondern nutzen einen einzelnen Modus-Prompt aus dem Feld **Conversation Mode** oder **Game Mode** des Presets. Ist das Feld leer, nutzen sie den integrierten Prompt. Du wählst ihn über **Preset** beim Start einer neuen Conversation und kannst ihn später in den Chat-Einstellungen ändern. In **Chat-Einstellungen** hat der Bereich **Prompt-Preset** ein Dropdown-Menü **Prompt-Quelle** mit deinen Presets. Es steht anfangs auf **Standard-Prompt für Conversation** oder **Standard-Prompt für Game** oder zeigt **Keine Presets verfügbar**, wenn du keine hast. Im Panel **Presets** zeigt die Schaltfläche zum Zuweisen „Prompt presets are not available in conversation mode.“
 
 Unter dem Dropdown-Menü zeigt ein Abzeichen, woher der Prompt stammt.
 

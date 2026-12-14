@@ -511,7 +511,7 @@ Ustawienie dowolnej zmiennej `--mari-chat-*` (na przykład `--mari-chat-bg`, `--
 
 ## Dzień i noc
 
-Ustawienia → Wygląd → Schemat kolorów może dostosowywać się do systemu lub pory dnia (domyślnie Jasny od 07:00, Ciemny od 19:00; obie godziny można zmienić). W obu przypadkach przełącza tylko `data-theme` na `<html>`, więc motyw uzyskuje wygląd dzienny i nocny, określając styl obu:
+**Ustawienia → Wygląd → Schemat kolorów** może dostosowywać się do systemu lub pory dnia (domyślnie Jasny od 07:00, Ciemny od 19:00; obie godziny można zmienić). W obu przypadkach przełącza tylko `data-theme` na `<html>`, więc motyw uzyskuje wygląd dzienny i nocny, określając styl obu:
 
 ```css
 :root[data-theme="light"] {

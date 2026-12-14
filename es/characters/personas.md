@@ -36,7 +36,7 @@ El panel clásico **Personas** muestra las mismas carpetas y el mismo orden en f
 | **Download** (Descargar) | Abre el [Card Browser](bot-browser.md), donde también puedes encontrar personas en PlotLight. |
 | **Open Library** (Abrir biblioteca) | Abre la Persona Library a página completa, con la misma cuadrícula y vista previa que la Character Library. |
 | **New** | Crea una persona. |
-| **Import** (Importar) | Abre la ventana **Import Persona** (Importar persona). |
+| **Import** (Importar) | Abre la ventana **Importar persona**. |
 | **Select** (Seleccionar) | Activa el modo de selección para eliminar y exportar en lote. |
 | Cuadro de búsqueda | Texto de marcador de posición **Search personas/tags** (Buscar personas/etiquetas). Coincide con el nombre, la descripción, el comentario y las etiquetas. Para las búsquedas por etiquetas, consulta [Búsqueda](library-organization.md#search). |
 | Menú desplegable de orden | **Manual order** (Orden manual), **A-Z**, **Z-A**, **Newest** (Más recientes), **Oldest** (Más antiguas), **Most tokens** (Más tokens) o **Fewest tokens** (Menos tokens), por tamaño estimado, que también se muestra en cada fila. |
@@ -69,21 +69,21 @@ El editor de personas funciona como el [Character Editor](creating-and-editing-c
 | **Tarjeta** | Consulta [Tarjeta](#card) más abajo. |
 | **Perfil de Conversation** | Campos que solo se usan en el modo Conversation. Consulta [Perfiles de Conversation Mode](../conversation/profiles.md). |
 | **Lorebook** | Adjunta entradas de lorebook (libro de trasfondo) que se activan cuando esta persona está en el chat. Consulta [Descripción general de los lorebooks](../lorebooks/overview.md). |
-| **Images** | **Character Sheet** (Hoja de personaje), **Sprites** (arte de pie para Game y Roleplay, con **Facial Expressions** (Expresiones faciales), **Full-body** (Cuerpo completo), **Clips** y **Upload Folder** (Subir carpeta)) y **Gallery** (Galería: imágenes y videos de referencia, con **Subir imágenes de la persona** y **Subir videos de la persona**). Consulta [Sprites de personaje](sprites.md) y [Galerías de personajes y personas](galleries.md). |
+| **Images** | **Character Sheet** (Hoja de personaje), **Sprites** (arte de pie para Game y Roleplay, con **Facial Expressions** (Expresiones faciales), **Full-body** (Cuerpo completo), **Clips** y **Subir carpeta**) y **Gallery** (Galería: imágenes y videos de referencia, con **Subir imágenes de la persona** y **Subir videos de la persona**). Consulta [Sprites de personaje](sprites.md) y [Galerías de personajes y personas](galleries.md). |
 | **Colors** (Colores) | Colores del nombre, del diálogo y del cuadro de mensaje. Consulta [Colores del personaje y Estadísticas de Roleplay](colors-and-stats.md). |
 | **Estadísticas de Roleplay** y **Game Mode** | Barras de estado, atributos RPG y bloques de Game Mode. Consulta [Estadísticas de Roleplay y Game Mode](#roleplay-stats-and-game-mode) más abajo. |
 
-**Detalles** (su sección se titula **Metadatos**) muestra:
+**Detalles** muestra:
 
 - **Persona ID** (ID de persona), con **Copy** (Copiar).
 - El recorte del avatar.
 - **Name** y **Creator** (Creador).
 - **Other names** (Otros nombres), apodos, nombres completos o títulos que también usa la persona. Los chats de Roleplay pueden colorearlos con el color del nombre; consulta [Colorear tu nombre en los mensajes](choosing-your-persona.md#color-your-name-in-messages).
 - **Phonetic name** (Nombre fonético), que solo se usa cuando el texto a voz (text-to-speech) lee tu nombre.
-- **Title / Comment** (Título / Comentario), una etiqueta corta.
+- **Título / comentario**, una etiqueta corta.
 - **Version** (Versión), con `1.0` como valor predeterminado y un interruptor **Historial de versiones**.
 - **Tags**.
-- **Creator Notes** (Notas del creador), que nunca se envían a la IA.
+- **Notas del creador**, que nunca se envían a la IA.
 
 ### Tarjeta
 
@@ -113,14 +113,14 @@ Estas funciones son iguales que en los personajes, pero con la persona como suje
 
 **Estadísticas de Roleplay** tiene dos bloques separados. Ambos alimentan el HUD, el panel de estadísticas que se muestra en pantalla durante un chat.
 
-- **Enable Persona Stats** (Activar estadísticas de la persona) activa las barras de estado, indicadores de necesidades como el hambre y el ánimo. Un bloque recién activado empieza con Satiety, Energy, Hygiene y Mood, cada una en 100 de 100. El agente **Persona Stats** las ajusta a medida que avanza la historia.
-- **Enable Roleplay Stats** (Activar Estadísticas de Roleplay) activa los Pools (barras como HP y MP) y los Attributes (números como la fuerza). Ambos se explican en [Colores del personaje y Estadísticas de Roleplay](colors-and-stats.md). Un bloque recién activado empieza con HP y MP en 100 de 100 y STR, DEX, CON, INT, WIS y CHA en 10. Se envían con la persona para el combate y Game Mode, y para las tiradas opcionales. Los agentes no los actualizan.
+- **Activar estadísticas de la persona** activa las barras de estado, indicadores de necesidades como el hambre y el ánimo. Un bloque recién activado empieza con Satiety, Energy, Hygiene y Mood, cada una en 100 de 100. El agente **Persona Stats** las ajusta a medida que avanza la historia.
+- **Activar estadísticas de Roleplay** activa los Pools (barras como HP y MP) y los Attributes (números como la fuerza). Ambos se explican en [Colores del personaje y Estadísticas de Roleplay](colors-and-stats.md). Un bloque recién activado empieza con HP y MP en 100 de 100 y STR, DEX, CON, INT, WIS y CHA en 10. Se envían con la persona para el combate y Game Mode, y para las tiradas opcionales. Los agentes no los actualizan.
 
 En **Game Mode**, un bloque **Icono de Game Mode** define la imagen de tu ficha en un combate de Game Mode. Consulta [Icono de Game Mode](colors-and-stats.md#game-mode-icon). Cuando hay instalado un conjunto de reglas de Game Mode (un conjunto de reglas para juegos de estilo de mesa), un bloque **Ruleset sheets** (Fichas de conjuntos de reglas) contiene tu configuración inicial para él. Consulta [Fichas de conjuntos de reglas](colors-and-stats.md#ruleset-sheets). Los valores que estableces son los predeterminados de inicio para los chats nuevos.
 
 ## Importar y exportar personas
 
-Para importar, haz clic en **Importar** en la página **Personas**. La ventana **Import Persona** acepta archivos `.marinara` y `.json`, y varios a la vez. Un archivo de Marinara restaura todos los datos, los sprites y la estructura de la galería. Un archivo JSON genérico de otra herramienta se mapea campo por campo en una persona nueva. El nombre es obligatorio. Cada archivo muestra una marca de éxito o de fallo.
+Para importar, haz clic en **Importar** en la página **Personas**. La ventana **Importar persona** acepta archivos `.marinara` y `.json`, y varios a la vez. Un archivo de Marinara restaura todos los datos, los sprites y la estructura de la galería. Un archivo JSON genérico de otra herramienta se mapea campo por campo en una persona nueva. El nombre es obligatorio. Cada archivo muestra una marca de éxito o de fallo.
 
 Para exportar, haz clic en **⋯** y luego en **Exportar persona** en el editor, o usa **Exportar** en el modo de selección. La ventana **Export Persona** (Exportar persona) ofrece dos formatos:
 
@@ -135,7 +135,7 @@ Una exportación en lote descarga un solo zip con un archivo por persona.
 
 Para duplicar, haz clic en **Duplicate** en una fila o en **Duplicate persona** en el menú **⋯** del editor. La copia se llama "{original name} (Copy)" y conserva todos los campos de tarjeta, colores, estadísticas y campos de convo. Ningún chat cambia de persona.
 
-Para eliminar, haz clic en **Delete** en una fila o en el menú **⋯** del editor, y luego confirma. La persona se mueve a **Eliminados recientemente**, y el mensaje de confirmación tiene **Deshacer**. Puedes restaurarla desde [Eliminados recientemente](../chats/managing-chats.md#recently-deleted) durante 30 días. El botón **Eliminados recientemente** junto al título Personas lo abre mostrando personas. Para eliminar muchas, haz clic en **Select**, marca las personas y usa **Delete** en la barra de selección. Si una eliminación falla, esas personas siguen seleccionadas para que puedas volver a intentarlo.
+Para eliminar, haz clic en **Delete** en una fila o en el menú **⋯** del editor, y luego confirma. La persona se mueve a **Eliminados recientemente**, y el mensaje de confirmación tiene **Deshacer**. Puedes restaurarla desde [Eliminados recientemente](../chats/managing-chats.md#recently-deleted) durante 30 días. Para abrirlo, haz clic en **Eliminados recientemente** (la papelera con una flecha de restauración) en la parte superior de la lista de chats, o ve a **Configuración → Datos → Eliminados recientemente** y elige **Personas** en su menú **Mostrar**. Para eliminar muchas, haz clic en **Select**, marca las personas y usa **Delete** en la barra de selección. Si una eliminación falla, esas personas siguen seleccionadas para que puedas volver a intentarlo.
 
 ## Mover una tarjeta entre Personajes y Personas
 

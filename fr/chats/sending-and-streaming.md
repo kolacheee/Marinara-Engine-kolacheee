@@ -47,7 +47,7 @@ Un modèle ne peut voir une image que s'il prend en charge la vision. Pour un mo
 2. Facultatif : sous **Who's in it** (qui y figure), coche les personnages présents dans l'image, et **Me** (moi) pour ton persona. Leur apparence est ajoutée à la description.
 3. Facultatif : active **Write the prompt for me** (rédiger le prompt pour moi). Le modèle rédacteur de prompts du chat transforme alors ta description et l'apparence des personnes choisies en prompt d'image, au lieu d'envoyer tes mots tels quels. Il ne lit que ces éléments, pas le chat. L'interrupteur est mémorisé pour tous les chats. Si le chat n'a pas de modèle rédacteur de prompts, ou si ce modèle échoue, le formulaire en indique la raison et aucune image n'est dessinée.
 4. Choisis une **Shape** (forme) : **Square** (carrée), **Wide** (large) ou **Tall** (haute). Elles utilisent les tailles **Portraits**, **Arrière-plans** et **Illustrations** des réglages de **Génération d'images**, en conservant cette forme.
-5. Choisis **Générer**. Une image peut prendre une minute. Si **Afficher les prompts médias avant l'envoi** est activé dans les Paramètres, tu vois d'abord le prompt et peux le modifier.
+5. Choisis **Générer**. Une image peut prendre une minute. Si **Vérifier les prompts avant l'envoi** est activé dans les Paramètres, tu vois d'abord le prompt et peux le modifier.
 6. Sous **How it's sent** (mode d'envoi), choisis comment le modèle lit l'image : **Sent in the chat** (envoyée dans le chat, le modèle lit que tu l'as envoyée) ou **Reference for the narrator** (référence pour le narrateur, le modèle la lit comme une image de référence de ta part, pas comme un élément de l'histoire). À chaque ouverture du formulaire, Conversation démarre sur **Sent in the chat**, et Roleplay sur **Reference for the narrator**. Ta description est ce que le modèle lit à propos de l'image.
 7. Choisis **Joindre**. L'image apparaît dans une pastille au-dessus de la saisie, comme un fichier joint, et accompagne ton prochain message.
 
@@ -145,7 +145,7 @@ Si le statut d'un personnage indique qu'il est occupé ou absent, un indicateur 
 
 Certains modèles renvoient une trace de raisonnement cachée, appelée "thinking". Quand une réponse en comporte une, une icône de cerveau, **View model thoughts** (voir les pensées du modèle), apparaît sur le message. Clique dessus pour lire le raisonnement.
 
-Pour que cela fonctionne, le modèle doit renvoyer son raisonnement. Certains modèles l'encadrent de balises en texte brut. Pour ceux-là, définis **Thinking Tags** (balises de réflexion) dans les paramètres de génération, pour que Marinara puisse séparer le raisonnement de la réponse. Voir [Paramètres de génération](../prompts/generation-parameters.md).
+Pour que cela fonctionne, le modèle doit renvoyer son raisonnement. Certains modèles l'encadrent de balises en texte brut. Pour ceux-là, définis **Balises de réflexion** dans les paramètres de génération, pour que Marinara puisse séparer le raisonnement de la réponse. Voir [Paramètres de génération](../prompts/generation-parameters.md).
 
 ## Arrêter une réponse
 

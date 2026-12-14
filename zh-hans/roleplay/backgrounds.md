@@ -8,7 +8,7 @@ Roleplay(角色扮演) 聊天会在消息后面铺一整张场景图。背景可
 
 | 想做什么 | 使用什么 | 指南 |
 | --- | --- | --- |
-| 给这个聊天放一张背景图 | **Chat Background**(聊天背景) | [给单个聊天指定背景](#set-a-background-for-one-chat) |
+| 给这个聊天放一张背景图 | **Chat settings → Background**(聊天设置 → 背景) | [给单个聊天指定背景](#set-a-background-for-one-chat) |
 | 让背景随场景变化 | **Background** 智能体 | [让 Background 智能体挑选背景](#let-the-background-agent-pick) |
 | 让一个地点始终保持同样的样子 | 为地点固定背景 | [为地点固定背景](#pin-a-background-to-a-place) |
 | 让角色的房间出现在角色参与的每个聊天里 | 图库背景 | [跟随角色的背景](#backgrounds-that-follow-a-character) |
@@ -19,10 +19,10 @@ Roleplay(角色扮演) 聊天会在消息后面铺一整张场景图。背景可
 
 ## 给单个聊天指定背景
 
-1. 打开这个聊天，再打开 **Settings → Appearance → Backgrounds**(设置 → 外观 → 背景)。
-2. 在 **Chat Background** 下面，点击 **Browse library**(浏览背景库)，选一张图片。
+1. 打开这个聊天，再打开 **Chat settings → Background**。
+2. 点击一张 **Recent**(最近使用) 图片，或点击 **Browse library**(浏览背景库)，选一张图片。
 
-它只改变这一个聊天。想换回默认背景，点击 **Chat Background** 旁边的 **Remove**(移除)。也可以在聊天里的 **Chat settings → Background**(聊天设置 → 背景) 中挑选。还没有图片？见[导入背景](../appearance/chat-backgrounds.md#import-a-background)。
+它只改变这一个聊天。想换回默认背景，点击预览上的 X（**Clear selection**(清除选择)）。**Settings → Appearance → Backgrounds**(设置 → 外观 → 背景) 末尾的选择器也会对当前打开的聊天执行同样的操作。还没有图片？见[导入背景](../appearance/chat-backgrounds.md#import-a-background)。
 
 ## 自己制作天气或时段版本
 

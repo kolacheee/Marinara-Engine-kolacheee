@@ -18,15 +18,15 @@ Meistens ist Verknüpfen die richtige Wahl. Bette nur ein, wenn du die Karte mit
 Sowohl der Charakter-Editor als auch der Persona-Editor haben einen Tab **Lorebook**.
 
 1. Öffne einen Charakter oder eine Persona zum Bearbeiten.
-2. Klick auf den Tab **Lorebook**. Der Bereich **Lorebooks** hat zwei Schaltflächen: **New** (Neu) und **Assign Lorebook** (Lorebook zuweisen).
+2. Klick auf den Tab **Lorebook**. Der Bereich **Lorebooks** hat zwei Schaltflächen: **New** (Neu) und **Lorebook zuweisen**.
 
-**New** legt ein Lorebook an, das bereits mit diesem Charakter oder dieser Persona verknüpft ist und dessen Kategorie auf **Character** steht. **Assign Lorebook** verknüpft ein Lorebook, das du schon hast.
+**New** legt ein Lorebook an, das bereits mit diesem Charakter oder dieser Persona verknüpft ist und dessen Kategorie auf **Character** steht. **Lorebook zuweisen** verknüpft ein Lorebook, das du schon hast.
 
 ## Ein vorhandenes Lorebook zuweisen
 
 Bevor du anfängst: Die Auswahl zeigt nur Lorebooks, deren **Kategorie** **Charakter** ist, auch bei Personas. Fehlt ein Lorebook, öffne es, setz in den **Lorebook-Einstellungen** (im klassischen Layout im Tab **Übersicht**) die **Kategorie** auf **Charakter**, speichere und versuch es erneut.
 
-1. Klick im Tab **Lorebook** auf **Assign Lorebook**.
+1. Klick im Tab **Lorebook** auf **Lorebook zuweisen**.
 2. Tipp einen Teil des Namens ins Suchfeld.
 3. Klick auf das Lorebook. Ein Häkchen erscheint.
 4. Lass **Scope** (Geltungsbereich) auf **All chats with** mit dem Namen stehen oder ändere ihn (siehe unten).
@@ -70,7 +70,7 @@ Hat eine Karte ein eingebettetes Lorebook, erscheinen unter der Liste der zugewi
 - Eine Zeile unter den Schaltflächen erklärt, in welche Richtung jede davon kopiert.
 - **Remove from card** (aus Karte entfernen) löscht die eingebettete Kopie. Ein separat verknüpftes Lorebook bleibt unangetastet.
 
-Viele Karten aus anderen Tools bringen ein eingebettetes Lorebook mit. Klick auf **Import Embedded Lorebook**, um eine bearbeitbare Fassung zu bekommen.
+Viele Karten aus anderen Tools bringen ein eingebettetes Lorebook mit. Klick auf **Eingebettetes Lorebook importieren**, um eine bearbeitbare Fassung zu bekommen.
 
 ## Der Bereich Lorebooks in den Chat-Einstellungen
 

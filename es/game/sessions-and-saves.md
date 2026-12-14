@@ -16,22 +16,23 @@ Para volver a un momento anterior, consulta [Cómo se guarda tu juego](#how-your
 
 ## Abrir Session
 
-En **Session** terminas sesiones, empiezas otras nuevas y lees tu historial.
+La pestaña **Sesiones** del panel de juego es donde terminas sesiones, empiezas otras nuevas y lees tu historial.
 
 1. Abre un chat de Game Mode.
-2. Haz clic o toca el botón **Session** (la pluma) cerca de la esquina superior derecha del chat. Puedes arrastrarlo a otro sitio (consulta [Ventanas de controles y sus botones](../chats/chat-settings.md#control-windows-and-their-buttons)).
-3. **Session** se abre como ventana en una computadora o como panel de ancho completo en un teléfono. Su primera línea muestra el número y el estado de la sesión actual.
-4. Tiene dos pestañas: **Session History** (Historial de sesiones) y **Journal** (Diario). Quédate en **Session History** para los controles de sesión.
+2. Si el panel de juego está oculto, haz clic o toca el botón con el mando de juego de la barra superior (**Mostrar panel de juego**).
+3. Abre la pestaña **Sesiones**. La sesión actual está arriba, con la etiqueta **Sesión N (actual)** y sus botones. Las sesiones concluidas aparecen después.
 
-Si usaste **Devolver a Ajustes del chat** para mover esta ventana, abre en su lugar la sección **Session** de Ajustes del chat.
+La sección **Sesión** de **Ajustes del chat** muestra el número y el estado de la sesión, con **Terminar sesión** (o **Nueva sesión**) y **Puntos de control**. El diario está en la pestaña **Diario** del panel de juego.
+
+En el diseño clásico, haz clic o toca el botón **Session** (el icono de pluma) cerca de la esquina superior derecha del chat; en un teléfono está en el menú **Herramientas del chat**. Se abre como una ventana con dos pestañas, **Session History** y **Journal**. Quédate en **Session History** para los pasos siguientes.
 
 ## Terminar una sesión
 
 Termina una sesión cuando quieras cerrar un capítulo y dejar que el GM lo resuma.
 
-1. Abre **Session** y quédate en **Session History**.
+1. Abre la pestaña **Sesiones** del panel de juego (en el diseño clásico, **Historial de sesiones**).
 2. Busca arriba la sesión actual, etiquetada como **Session N (Current)**.
-3. En esa fila, haz clic en el botón **End Session** (Terminar sesión), el pequeño icono de cuadrado. La fila tiene varios botones pequeños de icono, así que pasa el cursor por encima para leer sus tooltips. Un cuadro de diálogo titulado **End Session** te pide que confirmes.
+3. En esa fila, haz clic en el botón **End Session** (Terminar sesión), el pequeño icono de cuadrado. La fila tiene varios botones pequeños de icono, así que pasa el cursor por encima para leer sus tooltips. **Terminar sesión** en la sección **Sesión** de **Ajustes del chat** hace lo mismo. Un cuadro de diálogo titulado **End Session** te pide que confirmes.
 4. Opcional: en **What do you want to happen in the next session (optional)?** (¿Qué quieres que pase en la próxima sesión?, opcional), escribe una nota de hasta 5.000 caracteres. Déjalo vacío para que el GM guíe la historia.
 5. Haz clic en **End Session** en el cuadro de diálogo. Haz clic en **Cancel** (Cancelar) para retroceder.
 
@@ -43,7 +44,7 @@ Si no funcionó, comprueba que tu modelo del GM esté accesible. El resumen es u
 
 Cuando una sesión está concluida, el mismo botón de su fila cambia a **New Session** (Nueva sesión).
 
-1. Abre **Session** y ve a **Session History**.
+1. Abre la pestaña **Sesiones** del panel de juego (en el diseño clásico, **Historial de sesiones**).
 2. En la fila de la sesión actual, haz clic en **New Session** (el icono de reproducir).
 
 El GM reanuda la historia a partir del último resumen y de cualquier nota que hayas escrito al terminar la sesión.
@@ -95,8 +96,8 @@ Aparecen dos botones más en una sesión desplegada:
 
 Game Mode conserva una instantánea de la configuración usada para crear cada campaña nueva. Juega primero y luego comparte la combinación si funciona bien.
 
-1. Abre la campaña y abre **Session**.
-2. En **Session History**, despliega **Initial Game Setup** (Configuración inicial del juego).
+1. Abre la campaña y la pestaña **Sesiones** del panel de juego (en el diseño clásico, **Historial de sesiones**).
+2. Despliega **Configuración inicial del juego**.
 3. Revisa la aventura guardada, el reparto, el modelo, el prompt (las instrucciones enviadas a la IA), los parámetros de generación, y los ajustes visuales, de storyboard (secuencia de viñetas) y de herramientas de mundo.
 4. Haz clic en **Copy setup** (Copiar configuración) para copiar el texto, o en **Download setup** (Descargar configuración) para guardar un archivo de texto.
 
@@ -108,7 +109,7 @@ Las tarjetas de personaje, las personas, los lorebooks, los modelos y las conexi
 
 **Show Spoilers** (el icono de ojo en la fila de la sesión actual) revela las notas privadas del GM para la sesión actual. Leerlas puede arruinar giros argumentales.
 
-1. Abre **Session** y ve a **Session History**.
+1. Abre la pestaña **Sesiones** del panel de juego (en el diseño clásico, **Historial de sesiones**).
 2. En la fila de la sesión actual, haz clic en **Show Spoilers** (el icono de ojo).
 
 La vista puede mostrar **World Overview** (Visión general del mundo), **Story Arc**, **Plot Twists**, **Party Arcs**, y los **Maps** (Mapas), **NPCs** y **Character Cards** (Tarjetas de personaje) guardados. Haz clic en el mismo botón, que ahora dice **Hide Spoilers** (Ocultar spoilers), para ocultarlas.
@@ -119,7 +120,7 @@ Para cambiar estas notas, haz clic en **Edit Spoilers** (Editar spoilers), edita
 
 Cuando el GM se equivoca en algo, como la reputación de un NPC o una misión que sigue abierta, puedes corregir tú mismo los datos guardados.
 
-1. Abre **Game controls** (Controles del juego) y elige **Edit game data** (Editar datos del juego). En un teléfono, **Game controls** está en el menú de tres puntos **Chat tools** (Herramientas del chat).
+1. Abre **Ajustes del chat → Herramientas del juego** y elige **Editar datos del juego**. En el diseño clásico está en **Controles del juego**, que en un teléfono está dentro del menú de tres puntos **Herramientas del chat**.
 2. Se abre la ventana **Game Data** (Datos del juego). Un aviso dice: "Hand edits can break a game. Every change is checked before it saves, and names can't change here." (Las ediciones a mano pueden romper una partida. Cada cambio se comprueba antes de guardarse y aquí no se pueden cambiar los nombres.)
 3. Elige una sección de la lista (una fila de chips en un teléfono). El cuadro de búsqueda encuentra un valor en todas las secciones a la vez.
 4. Cambia los valores en **Fields** (Campos), o cambia a **JSON** para los datos sin procesar.
@@ -149,12 +150,12 @@ Marinara también registra puntos de control automáticos al inicio de la sesió
 
 Para volver atrás:
 
-1. Abre **Game controls → Checkpoints** (Controles del juego → Puntos de control). Aparecen del más reciente al más antiguo.
+1. Abre **Ajustes del chat → Sesión** y haz clic en **Puntos de control** (en el diseño clásico, **Controles del juego → Puntos de control**). Aparecen del más reciente al más antiguo.
 2. Haz clic en **Load** (Cargar) en el momento que quieras.
 
 **Load** devuelve el juego a ese momento. El tracker, el mapa, las **World Edits**, la historia, las tarjetas y las fichas del grupo, los NPC, el diario, tus notas, el inventario, los resúmenes de sesión, los planes de historia del GM, los widgets del HUD, la hora, el clima y la moral vuelven todos atrás. Un mensaje del sistema marca el punto en que el juego retrocedió. Tus ajustes se quedan como están. **Delete** (Eliminar) borra un punto de control para siempre.
 
-Para deshacer solo un turno malo, usa **Retry turn** (Reintentar turno) en **Game controls**, o usa un swipe (respuesta alternativa) para pasar a otra versión de la respuesta.
+Para deshacer solo un turno malo, usa **Reintentar turno** en **Ajustes del chat → Herramientas del juego** (**Controles del juego** en el diseño clásico), o usa un swipe (respuesta alternativa) para pasar a otra versión de la respuesta.
 
 Para conservar tu propia copia de tus datos, consulta [Copia de seguridad y restauración](../data/backup-and-restore.md).
 

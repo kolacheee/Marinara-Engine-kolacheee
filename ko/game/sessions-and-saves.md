@@ -18,14 +18,15 @@ Game Mode(게임 모드)는 TRPG 모임 하루하루처럼 모험을 번호가 �
 
 ## Session 열기
 
-**Session**(세션)에서 세션을 끝내고, 새 세션을 시작하고, 지난 기록을 읽습니다.
+게임 패널의 **Sessions**(세션) 탭에서 세션을 끝내고, 새 세션을 시작하고, 지난 기록을 읽습니다.
 
 1. Game Mode 채팅을 여세요.
-2. 채팅 오른쪽 위 근처에 있는 **Session** 버튼(깃펜 아이콘)을 클릭하거나 탭하세요. 버튼은 다른 곳으로 끌어 옮길 수 있습니다([컨트롤 창과 버튼](../chats/chat-settings.md#control-windows-and-their-buttons) 참고).
-3. **Session**이 컴퓨터에서는 창으로, 휴대폰에서는 화면 너비의 패널로 열립니다. 첫 줄에는 현재 세션 번호와 상태가 표시됩니다.
-4. **Session History**(세션 기록)와 **Journal**(일지) 두 개의 탭이 있습니다. 세션 조작은 **Session History** 탭에서 합니다.
+2. 게임 패널이 숨겨져 있다면 상단 표시줄의 게임 컨트롤러 버튼(**Show game pane**(게임 패널 표시))을 클릭하거나 탭하세요.
+3. **Sessions** 탭을 여세요. 맨 위에는 **Session N (Current)**로 표시된 현재 세션과 버튼들이 있습니다. 그 아래에는 종료된 세션이 나열됩니다.
 
-**Put back in Chat settings**(채팅 설정에 되돌려 놓기)로 이 창을 옮겼다면 대신 Chat settings 안의 **Session** 섹션을 여세요.
+**Chat settings**(채팅 설정)의 **Session**(세션) 섹션에는 세션 번호와 상태, **End Session**(세션 종료)(또는 **New Session**(새 세션 시작)), **Checkpoints**(체크포인트)가 표시됩니다. 일지는 게임 패널의 **Journal**(일지) 탭입니다.
+
+클래식 레이아웃에서는 채팅 오른쪽 위 근처의 **Session** 버튼(깃펜 아이콘)을 클릭하거나 탭하세요. 휴대폰에서는 **Chat tools**(채팅 도구) 메뉴에 있습니다. **Session History**(세션 기록)와 **Journal** 두 탭이 있는 창이 열립니다. 아래 단계는 **Session History** 탭에서 진행하세요.
 
 <a id="end-a-session"></a>
 
@@ -33,9 +34,9 @@ Game Mode(게임 모드)는 TRPG 모임 하루하루처럼 모험을 번호가 �
 
 한 챕터를 마무리하고 GM에게 요약을 맡기고 싶을 때 세션을 끝내세요.
 
-1. **Session**을 열고 **Session History**에 머무르세요.
+1. 게임 패널의 **Sessions** 탭(클래식 레이아웃에서는 **Session History**)을 여세요.
 2. 맨 위에서 **Session N (Current)**로 표시된 현재 세션을 찾으세요.
-3. 그 줄에서 **End Session**(세션 종료) 버튼(작은 사각형 아이콘)을 클릭하세요. 그 줄에는 작은 아이콘 버튼이 여러 개 있으므로 포인터를 올려 툴팁을 확인하세요. **End Session**이라는 제목의 팝업 창이 확인을 요청합니다.
+3. 그 줄에서 **End Session** 버튼(작은 사각형 아이콘)을 클릭하세요. 그 줄에는 작은 아이콘 버튼이 여러 개 있으므로 포인터를 올려 툴팁을 확인하세요. **Chat settings**의 **Session** 섹션에 있는 **End Session**도 같은 동작을 합니다. **End Session**이라는 제목의 팝업 창이 확인을 요청합니다.
 4. 선택 사항: **What do you want to happen in the next session (optional)?**(다음 세션에서 어떤 일이 일어나길 원하나요(선택 사항)?)에 메모를 입력하세요(최대 5,000자). GM이 이야기를 이끌게 하려면 비워 두세요.
 5. 팝업 창에서 **End Session**을 클릭하세요. 그만두려면 **Cancel**(취소)을 클릭하세요.
 
@@ -47,7 +48,7 @@ GM이 요약을 쓰는 동안 팝업 창 제목이 **Ending Session**(세션 종
 
 세션이 종료되면 그 줄의 같은 버튼이 **New Session**(새 세션 시작)으로 바뀝니다.
 
-1. **Session**을 열고 **Session History**로 이동하세요.
+1. 게임 패널의 **Sessions** 탭(클래식 레이아웃에서는 **Session History**)을 여세요.
 2. 현재 세션 줄에서 **New Session** 버튼(재생 아이콘)을 클릭하세요.
 
 GM은 직전 요약과 세션을 끝낼 때 적어 둔 메모를 바탕으로 이야기를 이어 갑니다.
@@ -99,8 +100,8 @@ GM은 직전 요약과 세션을 끝낼 때 적어 둔 메모를 바탕으로 �
 
 Game Mode는 새 캠페인을 만들 때 사용한 설정의 스냅샷을 보관합니다. 먼저 플레이해 보고, 조합이 괜찮으면 공유하세요.
 
-1. 캠페인을 열고 **Session**을 여세요.
-2. **Session History**에서 **Initial Game Setup**(초기 게임 설정)을 펼치세요.
+1. 캠페인을 열고 게임 패널의 **Sessions** 탭(클래식 레이아웃에서는 **Session History**)을 여세요.
+2. **Initial Game Setup**(초기 게임 설정)을 펼치세요.
 3. 저장된 모험, 출연 캐릭터, 모델, 프롬프트, 생성 파라미터, 비주얼, 스토리보드, 월드 도구 설정을 확인하세요.
 4. **Copy setup**(설정 복사)을 클릭하면 텍스트가 복사되고, **Download setup**(설정 다운로드)을 클릭하면 텍스트 파일로 저장됩니다.
 
@@ -112,7 +113,7 @@ Game Mode는 새 캠페인을 만들 때 사용한 설정의 스냅샷을 보관
 
 현재 세션 줄의 눈 아이콘인 **Show Spoilers**는 현재 세션에 대한 GM의 비공개 기록을 보여 줍니다. 읽으면 이야기의 반전이 미리 밝혀질 수 있습니다.
 
-1. **Session**을 열고 **Session History**로 이동하세요.
+1. 게임 패널의 **Sessions** 탭(클래식 레이아웃에서는 **Session History**)을 여세요.
 2. 현재 세션 줄에서 **Show Spoilers** 버튼(눈 아이콘)을 클릭하세요.
 
 이 화면에는 **World Overview**(세계 개요), **Story Arc**, **Plot Twists**, **Party Arcs**, 그리고 저장된 **Maps**(지도), **NPCs**, **Character Cards**(캐릭터 카드)가 표시될 수 있습니다. 다시 숨기려면 같은 버튼을 클릭하세요. 이때 버튼 이름은 **Hide Spoilers**(스포일러 가리기)로 바뀌어 있습니다.
@@ -125,7 +126,7 @@ Game Mode는 새 캠페인을 만들 때 사용한 설정의 스냅샷을 보관
 
 GM이 NPC의 평판을 잘못 매기거나 퀘스트를 계속 열어 두는 등 무언가를 잘못 처리했다면, 저장된 데이터를 직접 고칠 수 있습니다.
 
-1. **Game controls**(게임 컨트롤)를 열고 **Edit game data**(게임 데이터 편집)를 선택하세요. 휴대폰에서는 **Game controls**가 점 세 개짜리 **Chat tools**(채팅 도구) 메뉴 안에 있습니다.
+1. **Chat settings → Game tools**(채팅 설정 → 게임 도구)를 열고 **Edit game data**(게임 데이터 편집)를 고르세요. 클래식 레이아웃에서는 **Game controls**(게임 컨트롤)에 있으며, 휴대폰에서는 점 세 개로 된 **Chat tools** 메뉴 안에 있습니다.
 2. **Game Data**(게임 데이터) 창이 열립니다. 경고에는 "Hand edits can break a game. Every change is checked before it saves, and names can't change here."라고 적혀 있습니다.
 3. 목록에서 섹션을 고르세요(휴대폰에서는 칩 한 줄). 검색창은 모든 섹션에서 값을 한꺼번에 찾습니다.
 4. **Fields**(필드)에서 값을 바꾸거나, 원본 데이터를 보려면 **JSON**으로 전환하세요.
@@ -157,12 +158,12 @@ Marinara는 세션 시작 시점, 세션 종료 시점, 전투가 시작되거�
 
 되돌아가려면 다음과 같이 하세요.
 
-1. **Game controls → Checkpoints**(게임 컨트롤 → 체크포인트)를 여세요. 최신순으로 나열됩니다.
+1. **Chat settings → Session**(채팅 설정 → 세션)을 열고 **Checkpoints**를 클릭하세요(클래식 레이아웃에서는 **Game controls → Checkpoints**(게임 컨트롤 → 체크포인트)). 최신 항목부터 나열됩니다.
 2. 원하는 시점의 **Load**(불러오기)를 클릭하세요.
 
 **Load**는 게임을 그 시점으로 되돌립니다. 트래커, 지도, **World Edits**, 이야기, 파티 카드와 시트, NPC, 일지, 내 메모, 인벤토리, 세션 요약, GM의 이야기 계획, HUD 위젯, 시간, 날씨, 사기가 모두 되돌아갑니다. 게임이 되돌아간 지점에는 시스템 메시지가 표시됩니다. 설정은 그대로 유지됩니다. **Delete**(삭제)는 체크포인트를 영구히 지웁니다.
 
-잘못된 턴 하나만 되돌리려면 **Game controls**의 **Retry turn**(턴 재시도)을 사용하거나, 스와이프해 답변의 다른 버전으로 넘기세요.
+잘못된 턴 하나만 되돌리려면 **Chat settings → Game tools**(클래식 레이아웃에서는 **Game controls**)의 **Retry turn**(턴 재시도)을 쓰거나, 스와이프로 답변의 다른 버전으로 바꾸세요.
 
 데이터 사본을 직접 보관하려면 [Marinara 백업과 복원](../data/backup-and-restore.md)을 참고하세요.
 

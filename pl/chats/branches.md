@@ -6,8 +6,9 @@ Wszystkie gałęzie jednego czatu są zgrupowane. Na liście czatów czat zachow
 
 ## Przycisk Branch from here
 
-1. Dotknij wiadomości (na komputerze najedź na nią kursorem), żeby pokazać pasek akcji wiadomości.
-2. Kliknij **Branch from here** (utworzenie gałęzi stąd), małą ikonę rozgałęzienia.
+1. Na komputerze najedź kursorem na wiadomość, żeby pokazać jej przyciski. Na telefonie lub tablecie przytrzymaj wiadomość.
+2. Kliknij **Utwórz gałąź od tego miejsca**, małą ikonę rozgałęzienia. Jeśli nie ma jej przy wiadomości, znajdziesz ją w **⋯** (**Więcej działań**).
+3. W oknie **Utworzyć nową gałąź?** kliknij **Utwórz gałąź**.
 
 Marinara kopiuje czat do tej wiadomości włącznie i zapisuje go jako nową gałąź. Dopóki nie zmienisz jej nazwy, pokazuje nazwę czatu z numerem gałęzi, na przykład **Wren · gałąź 3**. Numer pozostaje przypisany do tej gałęzi: usunięcie innej gałęzi nie zmienia numerów pozostałych, a nowa gałąź nigdy nie używa ponownie numeru usuniętej gałęzi.
 
@@ -30,21 +31,20 @@ Otwórz **Ustawienia czatu** i rozwiń sekcję **Gałęzie czatu** pod **Nazwa c
 
 Sekcja wypisuje wszystkie gałęzie czatu, a oglądana gałąź jest na pierwszym miejscu. Każdy wiersz pokazuje nazwę wyświetlaną i czas ostatniej aktualizacji. Kliknij wiersz, żeby przełączyć się na tę gałąź.
 
-Przyciski nad listą:
+Przyciski nad listą. Każdy ma ikonę i krótką nazwę. W wąskim panelu Ustawienia czatu widać tylko ikony; najedź na jedną z nich, żeby zobaczyć nazwę.
 
 | Przycisk | Do czego służy |
 | --- | --- |
-| **Branch graph** (graf gałęzi) | Otwiera okno grafu. Opis poniżej. |
-| **JSONL**, **Text**, **Markdown**, **Story** | Eksportują oglądaną gałąź. Zobacz [Eksport i import czatów](export-import.md). |
-| **Export a range** (eksport zakresu) | Eksportuje część czatu. Niedostępne w trybie Game. Zobacz [Eksport i import czatów](export-import.md#export-part-of-a-chat). |
+| **Graf gałęzi** (ikona rozgałęziających się linii) | Otwiera okno grafu. Opis poniżej. |
 | **Import** (import) | Dodaje plik `.jsonl` jako nową gałąź. Opis poniżej. |
-| **Stats** (statystyki) | Otwiera statystyki czatu dla oglądanej gałęzi. |
+| **Eksportuj** | Otwiera menu: **JSONL**, **Zwykły tekst**, **Markdown** i **Historia** eksportują oglądaną gałąź. Zobacz [Eksport i import czatów](export-import.md). **Eksportuj zakres** eksportuje część czatu (niedostępne w trybie Game). Zobacz [Eksport i import czatów](export-import.md#export-part-of-a-chat). |
+| **Statystyki** (ikona wykresu słupkowego) | Otwiera statystyki czatu dla oglądanej gałęzi. |
 
 ### Wyświetlanie grafu gałęzi
 
 Graf pokazuje, w którym miejscu oddzieliła się każda gałąź, czego lista nie potrafi pokazać.
 
-1. Otwórz sekcję **Gałęzie czatu** i kliknij **Branch graph**. Kliknij go ponownie, aby zamknąć graf.
+1. Otwórz sekcję **Gałęzie czatu** i kliknij **Graf gałęzi** (ikona rozgałęziających się linii, "Otwórz graf gałęzi"). Kliknij go ponownie, aby zamknąć graf.
 
 Graf otwiera się we własnym oknie, które można przenosić i skalować. Na telefonie otwiera się jako wysuwany panel. Każdy czat w grupie ma jeden wiersz, w tej samej kolejności co lista czatów. Wiadomości biegną od lewej do prawej, po jednej kropce na wiadomość.
 
@@ -68,11 +68,11 @@ Pusta albo niezmieniona nazwa jest ignorowana.
 ### Usuwanie gałęzi
 
 1. W sekcji **Gałęzie czatu** kliknij przycisk z koszem w wierszu gałęzi.
-2. W oknie **Delete Branch** (usunięcie gałęzi) z pytaniem "Delete this branch? Messages will be lost." kliknij **Delete** (usuń).
+2. W oknie **Usuń gałąź** z pytaniem "Usunąć tę gałąź? Trafi do sekcji Ostatnio usunięte, skąd możesz ją przywrócić przez 30 dni." kliknij **Usuń**.
 
 Usuwa to tylko tę gałąź i jej wiadomości. Pozostałe gałęzie zostają.
 
-Przy co najmniej dwóch gałęziach na dole sekcji pojawia się przycisk **Delete All Branches** (usunięcie wszystkich gałęzi). Pyta on "Delete all N branches? This cannot be undone." Potwierdź przyciskiem **Delete All** (usuń wszystkie). Możesz też zacząć od listy czatów: przy usuwaniu czatu z gałęziami są tam do wyboru **Delete This Branch Only** (usunięcie tylko tej gałęzi) i **Delete All N branches** (usunięcie wszystkich N gałęzi). Zobacz [Zarządzanie listą czatów](managing-chats.md#delete-a-chat).
+Przy co najmniej dwóch gałęziach na dole sekcji pojawia się przycisk **Usuń wszystkie gałęzie**. Pyta on "Usunąć wszystkie gałęzie (N)? Trafią do sekcji Ostatnio usunięte, gdzie możesz je przywrócić przez 30 dni." Potwierdź przyciskiem **Usuń wszystkie**. Możesz też zacząć od listy czatów: przy usuwaniu czatu z gałęziami są tam do wyboru **Usuń tylko tę gałąź** i **Usuń wszystkie gałęzie (N)**. Zobacz [Zarządzanie listą czatów](managing-chats.md#delete-a-chat).
 
 ### Importowanie pliku jako nowej gałęzi
 

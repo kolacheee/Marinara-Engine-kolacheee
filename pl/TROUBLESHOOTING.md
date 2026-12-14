@@ -5,7 +5,7 @@ Znajdź swój objaw i wykonaj opisaną naprawę. Większość problemów znika p
 ## Od czego zacząć
 
 1. Odśwież stronę z pominięciem pamięci podręcznej: <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>R</kbd> w systemie Windows lub Linux, <kbd>⌘</kbd>+<kbd>Shift</kbd>+<kbd>R</kbd> na komputerze Mac.
-2. Zajrzyj do konsoli serwera (okna terminala, w którym działa Marinara) i poszukaj czerwonych linii z błędami. Zwykle nazywają one prawdziwy problem. Jeśli serwer działa gdzie indziej (na NAS, VPS lub w kontenerze Docker), otwórz **Ustawienia → Zaawansowane → Otwórz konsolę**, żeby przeczytać te same linie w aplikacji.
+2. Zajrzyj do konsoli serwera (okna terminala, w którym działa Marinara) i poszukaj czerwonych linii z błędami. Zwykle nazywają one prawdziwy problem. Jeśli serwer działa gdzie indziej (na NAS, VPS lub w kontenerze Docker), otwórz **Ustawienia → Zaawansowane → Rozwiązywanie problemów → Otwórz konsolę**, żeby przeczytać te same linie w aplikacji.
 3. Jeśli chcesz poprosić o pomoc, najpierw włącz **Debug mode** (tryb diagnostyczny). Zobacz [Uzyskiwanie dalszej pomocy](#get-more-help).
 
 ## Postać nie odpowiada
@@ -48,20 +48,20 @@ Pierwsze otwarcie strony może chwilę potrwać, bo wczytują się obrazy i sama
 
 1. Otwórz **Ustawienia → Zaawansowane → Rozwiązywanie problemów** i włącz **Show tap timings**. To ustawienie dotyczy tylko tego urządzenia.
 2. Korzystaj z aplikacji jak zwykle. Małe ciemne pole przy lewym dolnym rogu pokazuje ostatnie dotknięcia.
-3. Każdy wiersz podaje dotknięty element, a potem `shown · smooth · longest frame · server`, wszystko w milisekundach (ms, tysięcznych częściach sekundy).
+3. Każdy wiersz podaje dotknięty element, a potem `shown · smooth · longest frame · loads`, wszystko w milisekundach (ms, tysięcznych częściach sekundy).
 
 | Odczyt | Co oznacza |
 | --- | --- |
 | **shown** | Czas do pierwszej zmiany na ekranie po dotknięciu. |
 | **smooth** | Czas do zakończenia zmian na ekranie. Zielony oznacza dobry wynik; powyżej 400 zmienia się na czerwony, a oczekiwanie jest zauważalne. |
 | **longest frame** | Najdłuższe pojedyncze zacięcie po drodze. |
-| **server** | Ile żądań wywołało dotknięcie i kiedy zakończyło się ostatnie z nich. Kreska oznacza brak żądań. |
+| **wczytywanie** | Ile żądań wywołało dotknięcie i kiedy zakończyło się ostatnie z nich. Kreska oznacza brak żądań. |
 
 Co możesz wypróbować:
 
-- Jeśli **server** stanowi większość czasu **smooth**, czekasz na serwer lub sieć, a nie na ekran. Serwer w tej samej sieci Wi-Fi działa szybciej niż serwer dostępny przez internet.
-- Jeśli **smooth** jest wysokie, a **server** pokazuje kreskę, opóźnienie powstaje na ekranie. Wyłącz na chwilę motyw (trzykrotnie naciśnij <kbd>Esc</kbd> albo dodaj `?safe` na końcu adresu) i ponownie dotknij tego samego elementu. Jeśli działa znacznie szybciej, przyczyną jest motyw. Powiadom jego autora albo zobacz [Jak zadbać o szybkość motywu](appearance/theme-author-guide.md#keeping-a-theme-fast).
-- W **Ustawienia → Wygląd → Efekty** znajdziesz **Ogranicz animacje i efekty otoczenia** i **Ograniczone efekty renderowania**. Obie opcje poprawiają płynność na wolniejszych urządzeniach.
+- Jeśli **wczytywanie** stanowi większość czasu **smooth**, czekasz na serwer lub sieć, a nie na ekran. Serwer w tej samej sieci Wi-Fi działa szybciej niż serwer dostępny przez internet.
+- Jeśli **smooth** jest wysokie, a **wczytywanie** pokazuje kreskę, opóźnienie powstaje na ekranie. Wyłącz na chwilę motyw (trzykrotnie naciśnij <kbd>Esc</kbd> albo dodaj `?safe` na końcu adresu) i ponownie dotknij tego samego elementu. Jeśli działa znacznie szybciej, przyczyną jest motyw. Powiadom jego autora albo zobacz [Jak zadbać o szybkość motywu](appearance/theme-author-guide.md#keeping-a-theme-fast).
+- W **Ustawienia → Wygląd → Efekty** znajdziesz **Ogranicz efekty otoczenia** i **Ograniczone efekty renderowania**. Obie opcje poprawiają płynność na wolniejszych urządzeniach.
 
 Zgłaszając powolne działanie, dołącz odpowiedni wiersz z pomiarem czasu dotknięcia. Po zakończeniu wyłącz **Show tap timings**.
 
@@ -84,11 +84,18 @@ Błędy generowania pojawiają się jako powiadomienie na dole ekranu. Podaje on
 | **No API connection configured for this chat** | Czat nie ma połączenia. Dodaj je w panelu **Połączenia**, a potem wybierz je dla czatu. Zobacz [Łączenie z dostawcą AI](connections/connecting-to-a-provider.md). |
 | Model nie przyjmuje jakiegoś parametru | Otwórz **Ustawienia czatu → Parametry zaawansowane** i wyłącz przełącznik obok parametru, który podaje powiadomienie. |
 | Model zgłasza, że parametr jest wymagany | Włącz przełącznik tego parametru. |
-| **This model's chat template needs user and assistant messages to take turns** | Niektóre modele lokalne, na przykład modele z rodziny Mistral uruchamiane przez llama.cpp, wymagają wiadomości na przemian. Marinara łączy wiadomości następujące bezpośrednio po sobie i jeden raz próbuje ponownie. Jeśli problem nie znika, ustaw **Post-Processing Messages** (przetwarzanie wiadomości) na **Single User Message** (jedna wiadomość użytkownika) w **Ustawienia czatu → Parametry zaawansowane** albo udostępnij model z mniej restrykcyjnym szablonem czatu. |
+| **This model's chat template needs user and assistant messages to take turns** | Niektóre modele lokalne, na przykład modele z rodziny Mistral uruchamiane przez llama.cpp, wymagają wiadomości na przemian. Marinara łączy wiadomości następujące bezpośrednio po sobie i jeden raz próbuje ponownie. Jeśli problem nie znika, ustaw **Przetwarzanie końcowe wiadomości** na **Wyślij historię jako jedną wiadomość** w **Ustawienia czatu → Parametry zaawansowane** albo udostępnij model z mniej restrykcyjnym szablonem czatu. |
 | **The AI returned an empty response. Try sending your message again.** | Wyślij wiadomość ponownie. Jeśli to się powtarza, spróbuj innego modelu albo połączenia. |
 | **The model declined this request** (model odrzucił to żądanie) | Model odmówił napisania tej odpowiedzi. W trybie Game Mode zobacz [Model odmawia rozegrania tury](game/getting-started.md#the-model-declines-a-turn). W pozostałych trybach ponów próbę, a potem spróbuj innego modelu, presetu lub karty postaci. |
 | **A generation is already in progress for this chat** | Odpowiedź wciąż się generuje. Poczekaj albo kliknij **Stop** (zatrzymaj), a potem spróbuj ponownie. |
 | **No connections are marked for the random pool** | Losowe kierowanie jest włączone, ale w puli nie ma żadnego połączenia. Dodaj połączenie albo wyłącz losowe kierowanie. |
+| **Serwer odmówił połączenia. Może być wyłączony albo port może być błędny.**, **... odrzucił połączenie. Czy ten serwer jest uruchomiony?**, **Serwer odmówił połączenia. Może być wyłączony.** | Pod tym adresem nic nie nasłuchuje. Uruchom serwer (Ollama, LM Studio, KoboldCpp i podobne) i sprawdź port w adresie połączenia. Zobacz [Łączenie z modelem lokalnym lub na własnym serwerze](connections/local-self-hosted.md#test-the-connection). |
+| **Marinara nie mogła połączyć się z serwerem. Sprawdź adres i to, czy serwer działa.**, **Nie udało się połączyć z ...**, **Aplikacja Marinara nie mogła połączyć się z ...**, **Brak odpowiedzi pod tym adresem. Czy serwer jest uruchomiony?**, **Nie udało się uzyskać odpowiedzi: nie można nawiązać połączenia AI.** | Marinara nie otrzymała odpowiedzi. Sprawdź adres pod kątem literówek oraz połączenie z internetem. Dla serwera na innym komputerze w twojej sieci zobacz [Połączenie z serwerem na innym komputerze](connections/local-self-hosted.md#reach-a-server-on-another-computer). Jeśli adres prowadzi do tunelu, mógł on wygasnąć: wklej jego nowy adres. |
+| **Nie udało się połączyć z serwerem. Sprawdź połączenie, a następnie wybierz Ponów przy odpowiedzi.**, **Serwer nieosiągalny** | Przeglądarka straciła połączenie z samą aplikacją Marinara, a nie z usługą AI. Sprawdź, czy Marinara nadal działa, a potem użyj **Ponów** przy odpowiedzi. W systemie Android zobacz [Marinara przestaje odpowiadać, dopóki Termux nie jest na pierwszym planie](#marinara-stops-responding-until-termux-is-in-the-foreground). |
+| **Usługa odrzuciła klucz (401). Sprawdź klucz albo zaloguj się ponownie.**, **Klucz nie został przyjęty (401). Sprawdź, czy został skopiowany w całości.**, **Nie udało się uzyskać odpowiedzi: połączenie AI odrzuciło żądanie. Sprawdź jego klucz lub konto.** | Usługa nie przyjęła klucza (401 albo 403). Wklej klucz ponownie w połączeniu, bez spacji, i sprawdź, czy konto jest aktywne i ma środki. |
+| **Nie znaleziono nic pod tym adresem lub identyfikatorem modelu (404). Sprawdź oba.**, **Serwer odpowiedział kodem 404. Sprawdź adres.**, **Nie znaleziono adresu.** | Adres jest osiągalny, ale błędny. Adres zgodny z OpenAI zwykle kończy się na `/v1` (na przykład `http://localhost:1234/v1`). Sprawdź też nazwę modelu. Zobacz [Adresy popularnych serwerów lokalnych](connections/local-self-hosted.md#addresses-of-common-local-servers). |
+| **Ten model lub jego serwer nie obsługuje wywołań narzędzi. Wybierz model, który je obsługuje.**, **Nie udało się uruchomić jednego z narzędzi Professor Mari.** | Połączenie asystentki Professor Mari może nie obsługiwać wywołań narzędzi, jak niektóre lokalne serwery i proxy. Wybierz dla niej inne połączenie albo model obsługujący wywołania narzędzi. Zobacz [Wybór połączenia dla asystentki](home/professor-mari.md#pick-a-connection-for-her). |
+| **Serwer zbyt długo nie odpowiadał. Może być zajęty; spróbuj ponownie za chwilę.** | Serwer nie odpowiedział na czas. Lokalny serwer może nadal wczytywać model, a usługa online może być zajęta. Zaczekaj chwilę i wyślij ponownie. Wiadomość testowa przestaje czekać po 120 sekundach; **Anuluj** zatrzymuje ją wcześniej. |
 | Każda wiadomość kończy się błędem sieci, a komputer łączy się z internetem tylko przez proxy | Wskaż to proxy aplikacji Marinara. Zobacz [Wychodzące proxy HTTP](CONFIGURATION.md#outbound-http-proxy). |
 
 ## Po aktualizacji
@@ -285,7 +292,7 @@ Podsumowania wymagają działającego połączenia tekstowego.
 
 ## Problemy z panelem Card Browser
 
-Panel **Card Browser** (przeglądarka kart) przeszukuje publiczne serwisy z postaciami. Otwórz go przyciskiem **Download** (pobranie) u góry panelu **Characters** (postacie) albo **Personas** (persony).
+Panel **Card Browser** (przeglądarka kart) przeszukuje publiczne serwisy z postaciami. Otwórz go przez **Przeglądaj online** u góry **Biblioteka → Postacie** albo **Biblioteka → Persony**. (W klasycznym układzie to przycisk **Download** (pobranie) u góry panelu **Characters** (postacie) albo **Personas** (persony).)
 
 - **Serwis JannyAI pokazuje blokadę Cloudflare.** Odwiedź raz stronę JannyAI w tej samej przeglądarce, żeby przejść weryfikację, a potem spróbuj ponownie.
 - **Logowanie do serwisu Pygmalion przestaje działać po restarcie.** Tak ma być. Te dane logowania żyją wyłącznie w pamięci serwera. Otwórz okno logowania i wklej token jeszcze raz.

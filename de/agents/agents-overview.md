@@ -15,7 +15,7 @@ Bevor du loslegst: Installier zuerst den Agenten. Öffne **Library → Agents**,
 1. Öffne den Chat.
 2. Öffne **Chat-Einstellungen** und such den Abschnitt **Agents**.
 3. Schalte **Agenten aktivieren** ein. Das ist der Hauptschalter: Steht er aus, läuft in diesem Chat kein Agent.
-4. Klick auf **Add Agent** (Agent hinzufügen), öffne die Gruppe, zu der der Agent gehört (etwa **Writer Agents** oder **Misc Agents**), und wähl ihn aus.
+4. Klick auf **Agent hinzufügen**, öffne die Gruppe, zu der der Agent gehört (etwa **Schreibhilfe** oder **Bild & Ton**, dieselben Bereiche wie auf der Agenten-Seite), und wähl ihn aus.
 
 Die hinzugefügten Agenten erscheinen als aktiv, jeweils mit einer kleinen Schaltfläche zum Entfernen. Du kannst Agenten jederzeit hinzufügen oder entfernen.
 
@@ -25,9 +25,9 @@ Ist ein Agent nicht gelaufen, prüf, ob **Agenten aktivieren** an ist, ob der Ag
 
 ### Weitere Bedienelemente im Abschnitt Agents
 
-Diese Bedienelemente stehen im selben Abschnitt **Agents**.
+Diese Bedienelemente stehen im selben Abschnitt **Agenten**. Die Einstellungskarte eines Agenten, etwa **Tracker-Steuerung** oder **Illustrator**, ist anfangs auf eine Zeile mit dem Namen und der Aufgabe des Agenten zugeklappt. Klick darauf, um sie zu öffnen. Es ist immer nur eine Karte geöffnet. Öffnest du eine andere, klappt die erste zu, und die Gruppen zum Hinzufügen von Agenten bleiben sichtbar. Jeder Chat merkt sich, welche Karte du offen gelassen hast.
 
-- **Agentenmenüs** (nur in Roleplay): Ein Klick auf den Namen eines Agenten bringt dich zu seinen Einstellungen.
+- **Agentenmenüs** (nur in Roleplay): Ein Klick auf den Namen eines Agenten öffnet seine Einstellungskarte und bringt dich dorthin.
 - **Tracker-Steuerung** (nur in Roleplay): eine zugeklappte Karte mit den unten aufgeführten Tracker-Optionen.
 - **Agent Suite**: öffnet eine Ansicht, in der du liest und bearbeitest, was die Agenten für diesen Chat gespeichert haben.
 - **Agentenausgaben prüfen**: Änderungen an Lorebook, Zusammenfassung und Charakterkarte warten auf deine Freigabe. In Roleplay steckt die Option in **Tracker-Steuerung**. Siehe [Agent-Freigaben und die Agent Suite](approvals-and-agent-suite.md).
@@ -65,7 +65,9 @@ Jeder Agent läuft an einem bestimmten Punkt rund um die Antwort, seiner **pipel
 
 ## Nachsehen, welches Modell jeder Agent nutzt
 
-Jeder Agent im Panel **Agenten** zeigt das Modell an, das er bei seinen Durchläufen nutzt. So kannst du alle Agenten prüfen, ohne ihre Editoren zu öffnen. Ist ein Chat geöffnet, zeigt die Gruppe **In diesem Chat** dessen Agenten.
+Im neuen Layout öffnest du einen Agenten unter **Bibliothek → Agenten**. **Model override** in seinem Editor zeigt das eigene Modell des Agenten. Bleibt das Feld leer, nutzt der Agent das Modell der Aufgabe **Agenten** (**Bibliothek → Verbindungen → Aufgaben ›**) oder das Modell des Chats. Die Liste **Agenten** selbst zeigt keine Modelle.
+
+Im klassischen Layout zeigt das Panel **Agenten** das Modell in der Zeile jedes Agenten an. So kannst du alle Agenten prüfen, ohne ihre Editoren zu öffnen. Ist ein Chat geöffnet, zeigt die Gruppe **In diesem Chat** dessen Agenten. Jede Zeile enthält:
 
 - Das Label vor dem Modell zeigt, woher die Auswahl stammt. **Überschreibung** ist das unter **Verbindung überschreiben** gewählte eigene Modell des Agenten. **Geerbt** ist das Modell mit der Aufgabe **Agenten** unter **Verbindungen** oder das Modell des Chats. **Chat-Überschreibung** ist ein Modell, das in den Einstellungen dieses Chats für diesen Agenten ausgewählt wurde.
 - **Falls es fehlschlägt** nennt das Modell, das bei einem Fehler des Agentenmodells übernehmen soll, oder **keines**. Angezeigt wird deine Einstellung; das kann ein anderes Modell sein als das, das zuletzt geantwortet hat.
@@ -94,7 +96,7 @@ Erscheint die Warnung, entferne Agenten, die du nicht brauchst, oder verschiebe 
 - Ein Agent für eine neuere Marinara-Version zeigt **Needs app update** statt **Herunterladen**. Aktualisiere die App und lade ihn dann herunter. **Alle installieren** überspringt ihn.
 - Das Menü **⋯** neben dem Titel enthält **Update all** (Alle aktualisieren), **Install all** (Alle installieren), **Refresh catalog** (Katalog neu laden) und **Uninstall all** (Alle deinstallieren).
 
-Installierte Agenten sind in **Apps**, **Writer Agents**, **Tracker Agents** und **Misc Agents** gruppiert, dazu kommt **Custom Agents** für selbst gebaute. **Apps** sind Pakete mit einem eigenen Home-Tab, etwa Noodle und Slurp. Du nutzt sie eigenständig, statt sie einem Chat hinzuzufügen.
+Das Formular für einen neuen Chat und **Chat-Einstellungen → Agenten** gruppieren installierte Agenten in denselben Bereichen, dazu kommt **Eigene Agenten** für selbst gebaute. **Apps** sind Pakete mit einem eigenen Home-Tab, etwa Noodle und Slurp. Du nutzt sie eigenständig, statt sie einem Chat hinzuzufügen.
 
 Ein mit **Rules** gekennzeichnetes Paket ist kein Agent. Es liefert einen Game-Mode-Regelsatz wie 5e (SRD 5.1), den du beim Anlegen eines Spiels unter **Rules** wählst. Siehe [Mit einem Regelsatz spielen](../game/rulesets.md). Das 5e-Paket ist eine Vorschau, deshalb listet es nur eine Engine aus dem Branch `staging`.
 

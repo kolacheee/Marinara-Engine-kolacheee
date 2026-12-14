@@ -20,17 +20,17 @@ Règle chaque couleur avec le champ de couleur, ou saisis une valeur :
 
 | Champ | Ce qu'il colore | Exemple de valeur |
 | --- | --- | --- |
-| **Name Display Color** (couleur d'affichage du nom) | Le nom. Il accepte aussi un dégradé, voir plus bas. | `#f59e0b` |
-| **Dialogue Highlight Color** (couleur de surbrillance des dialogues) | Le texte placé entre guillemets de dialogue. | `#ffd700` |
-| **Message Box Color** (couleur de la bulle de message) | Le fond de la bulle de message en Roleplay. | `#123456` |
+| **Couleur d'affichage du nom** | Le nom. Il accepte aussi un dégradé, voir plus bas. | `#f59e0b` |
+| **Couleur de surbrillance des dialogues** | Le texte placé entre guillemets de dialogue. | `#ffd700` |
+| **Couleur de la bulle de message** | Le fond de la bulle de message en Roleplay. | `#123456` |
 
-**Name Display Color** accepte aussi un dégradé CSS, un fondu progressif entre plusieurs couleurs :
+**Couleur d'affichage du nom** accepte aussi un dégradé CSS, un fondu progressif entre plusieurs couleurs :
 
 ```text
 linear-gradient(90deg, #f59e0b, #ef4444)
 ```
 
-Les **Autres noms** (surnoms, noms complets ou titres, par exemple `Clark Kent, Kal-El, Mr. Kent`) se trouvent dans l'onglet **Métadonnées**, sous **Nom**. Dans les chats Roleplay, ils prennent la couleur du nom dans les messages, comme le nom principal. Active cette option chat par chat : **Colorer les noms des personnages dans le texte** dans **Réglages du chat → Personnages**, et **Colorer le nom du persona dans le texte** dans **Réglages du chat → Persona**.
+Les **Autres noms** (surnoms, noms complets ou titres, par exemple `Clark Kent, Kal-El, Mr. Kent`) se trouvent dans la section **Détails**, sous **Nom**. Dans les chats Roleplay, ils prennent la couleur du nom dans les messages, comme le nom principal. Active cette option chat par chat : **Colorer les noms des personnages dans le texte** dans **Réglages du chat → Personnages**, et **Colorer le nom du persona dans le texte** dans **Réglages du chat → Persona**.
 
 Pour changer la transparence, utilise **Paramètres → Roleplay → Messages Roleplay → Opacité du fond des messages de roleplay**.
 
@@ -55,7 +55,7 @@ Les onglets **Stats** d'un personnage et d'un persona sont organisés différemm
 
 ### Caractéristiques d'un personnage
 
-Un personnage a un seul interrupteur, **Enable Roleplay Stats** (Activer les Caractéristiques de Roleplay). Désactivé, rien de ce qui suit n'est affiché ni envoyé. Activé, deux sections apparaissent :
+Un personnage a un seul interrupteur, **Activer les caractéristiques de Roleplay**. Désactivé, rien de ce qui suit n'est affiché ni envoyé. Activé, deux sections apparaissent :
 
 - Les **Pools** sont des barres nommées avec une valeur actuelle, un maximum et une couleur. Les nouveaux personnages démarrent avec HP et MP, chacune à 100 sur 100.
 - Les **Attributes** sont des nombres nommés. Les nouveaux personnages démarrent avec STR, DEX, CON, INT, WIS et CHA, chacun à 10.
@@ -70,8 +70,8 @@ Dans la nouvelle disposition, les champs de réserves, d'attributs et de tracker
 
 L'onglet **Stats** d'un persona contient deux blocs distincts, chacun avec son propre interrupteur.
 
-- Les **Persona Status Bars** (barres d'état du persona), activées avec **Enable Persona Stats** (activer les caractéristiques du persona), suivent les besoins physiques et mentaux. Les barres de départ sont Satiety, Energy, Hygiene et Mood, chacune à 100 sur 100. Sous **Status Bars** (barres d'état), chaque barre a une couleur, une icône, un nom et un maximum. Clique sur **Add** pour en créer une et sur le X pour en supprimer une.
-- **Enable Roleplay Stats** (Activer les Caractéristiques de Roleplay) fonctionne comme sur une fiche de personnage. Il donne à ton persona des **Pools** (au départ HP et MP à 100 sur 100) et des **Attributes** (au départ STR, DEX, CON, INT, WIS et CHA à 10).
+- Les **Barres de statut du persona**, activées avec **Activer Persona Stats**, suivent les besoins physiques et mentaux. Les barres de départ sont Satiety, Energy, Hygiene et Mood, chacune à 100 sur 100. Sous **Barres de statut**, chaque barre a une couleur, une icône, un nom et un maximum. Clique sur **Add** pour en créer une et sur le X pour en supprimer une.
+- **Activer les statistiques Roleplay** fonctionne comme sur une fiche de personnage. Il donne à ton persona des **Pools** (au départ HP et MP à 100 sur 100) et des **Attributes** (au départ STR, DEX, CON, INT, WIS et CHA à 10).
 
 #### Copier ou coller les barres d'état en JSON
 
@@ -101,7 +101,7 @@ Les **Caractéristiques de Roleplay** sous le bloc sont les réserves et les att
 
 ### Icône de Game Mode
 
-Les deux onglets **Stats** ont un bloc **Game Mode Icon** (icône de Game Mode). Il définit l'image du pion rond de ce personnage ou de ce persona sur le plateau lors d'un combat en Game Mode. Un petit pion à côté des choix montre ce que le plateau affichera.
+Les deux onglets **Stats** ont un bloc **Icône de Game Mode**. Il définit l'image du pion rond de ce personnage ou de ce persona sur le plateau lors d'un combat en Game Mode. Un petit pion à côté des choix montre ce que le plateau affichera.
 
 - **Avatar** : c'est l'option par défaut. Elle utilise l'avatar, ou les initiales quand il n'y a pas d'avatar.
 - **Custom image** : utilise une image de la galerie de la fiche elle-même. Choisis l'une de celles qui y sont affichées, ou téléverses-en une nouvelle, qui est ajoutée à la galerie. Enregistre la fiche une fois avant d'utiliser cette option.
@@ -128,7 +128,7 @@ Certains ensembles de règles fournissent des sorts, des attaques et des capacit
 
 Une fiche pour un ensemble de règles que tu n'as pas installé est conservée. Elle s'affiche sur une seule ligne avec un bouton **Remove** (retirer), n'est jamais envoyée à l'IA, redevient modifiable quand tu installes cet ensemble de règles et accompagne la fiche de personnage quand tu l'exportes. Une fiche pour un ensemble de règles installé que cette version ne sait pas lire, par exemple une fiche enregistrée par une version plus récente, est elle aussi conservée telle quelle. Son entrée ne propose que **Remove this sheet** (retirer cette fiche) : une nouvelle fiche ne peut donc jamais l'écraser par accident. Chaque fiche est limitée à 64 Ko.
 
-Les fiches d'ensembles de règles sont indépendantes de **Enable Roleplay Stats** (Activer les Caractéristiques de Roleplay). Une partie sur les règles propres à Marinara les ignore. Une partie sur un ensemble de règles utilise la fiche à la place des Attributes ci-dessus pour ses tests.
+Les fiches d'ensembles de règles sont indépendantes de **Activer les caractéristiques de Roleplay**. Une partie sur les règles propres à Marinara les ignore. Une partie sur un ensemble de règles utilise la fiche à la place des Attributes ci-dessus pour ses tests.
 
 ## Comment les agents mettent à jour tes caractéristiques
 
@@ -137,7 +137,7 @@ L'onglet **Stats** définit l'état de départ du chat. Les agents ne mettent à
 | Valeur | Qui la modifie |
 | --- | --- |
 | Les **Pools** des personnages, comme les HP | L'agent **Character Tracker**, selon les combats, les soins et les événements de l'histoire. Il ne suit pas le persona du joueur. |
-| **Persona Status Bars** | L'agent **Persona Stats**, après chaque message. |
+| **Barres de statut du persona** | L'agent **Persona Stats**, après chaque message. |
 | Les **Réserves** du persona, comme les HP | L'agent **Persona Stats**, quand **RPG pools** (réserves RPG) est activé sous **Persona fields** (champs du persona). Chaque chat part des valeurs définies ici. |
 | Les **Roleplay Stats** (Caractéristiques de Roleplay), comme STR et DEX | Aucun agent. Elles sont envoyées avec la fiche pour le combat et le Game Mode, ainsi que pour les jets facultatifs en Roleplay ou en Game Mode. |
 

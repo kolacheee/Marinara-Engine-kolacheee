@@ -1,6 +1,6 @@
 # Skróty klawiaturowe i gesty dotykowe
 
-Marinara obsługuje klawisze na komputerze i gesty na telefonie lub tablecie. Tutaj są wszystkie; te same listy znajdziesz w **Ustawienia › Skróty**. <kbd>?</kbd> otwiera tę stronę wszędzie poza pisaniem w polu. Na tablecie zakładka Skróty pojawia się po podłączeniu klawiatury (lub gładzika albo myszy); do tego czasu gesty dotykowe są na końcu sekcji **Ustawienia › Ogólne**.
+Marinara obsługuje klawisze na komputerze i gesty na telefonie lub tablecie. Ten przewodnik wymienia je wszystkie. Na komputerze te same listy są w **Ustawienia › Skróty**, a naciśnięcie <kbd>?</kbd> w dowolnym miejscu (poza pisaniem w polu) otwiera tę stronę. Na telefonie lub tablecie gesty dotykowe są w **Ustawienia › Gesty dotykowe**. Tablet pokazuje też skróty klawiaturowe po podłączeniu klawiatury (lub gładzika albo myszy).
 
 Na Macu <kbd>Ctrl</kbd> oznacza <kbd>⌘</kbd>, a <kbd>Alt</kbd> oznacza <kbd>⌥</kbd> (Option), chyba że podano inaczej. Wyszukiwarkę Search (<kbd>⌘</kbd>+<kbd>K</kbd>) i czat z Professor Mari (<kbd>⌘</kbd>+<kbd>J</kbd>) otworzysz też klawiszem <kbd>Ctrl</kbd> na Macu lub iPadzie, gdy nie piszesz w polu.
 
@@ -39,6 +39,7 @@ Gdy czat lub Professor Mari otwiera się z klawiatury (przez wyszukiwarkę Searc
 | <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>9</kbd>                                        | Ostatnia karta |
 | <kbd>Alt</kbd>+<kbd>W</kbd>                                                         | Zamknij widoczną kartę |
 | <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>T</kbd>                                       | Otwórz ostatnio zamkniętą kartę w jej wcześniejszym miejscu |
+| <kbd>F6</kbd>, <kbd>Shift</kbd>+<kbd>F6</kbd> | W widoku podzielonym: przejdź do następnego lub poprzedniego obszaru spośród górnego paska i obu stron |
 
 Karty używają <kbd>Alt</kbd>+<kbd>Shift</kbd>, bo przeglądarki rezerwują <kbd>Ctrl</kbd>+<kbd>Tab</kbd>, <kbd>Ctrl</kbd>+<kbd>W</kbd> i <kbd>Ctrl</kbd>+<kbd>1</kbd> do <kbd>9</kbd>. Chrome i Firefox na Linuxie także <kbd>Alt</kbd>+<kbd>1</kbd> do <kbd>9</kbd>. <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>T</kbd> dociera do Marinara tylko w Firefoksie lub zainstalowanej aplikacji; gdzie indziej użyj **Otwórz ponownie zamkniętą kartę** w menu karty.
 
@@ -51,6 +52,7 @@ Karty używają <kbd>Alt</kbd>+<kbd>Shift</kbd>, bo przeglądarki rezerwują <kb
 | <kbd>↑</kbd> <kbd>↓</kbd> <kbd>Enter</kbd> | Wybieraj i otwieraj wyniki Search (przełącznik nigdy nie jest wybierany za ciebie) |
 | <kbd>Tab</kbd>                             | Przyjmij podpowiedź Search |
 | <kbd>Alt</kbd>+<kbd>M</kbd>                | Otwórz wybór modelu w polu |
+| <kbd>Alt</kbd>+<kbd>V</kbd> | Otwórz **Wybory dotyczące historii** presetu w Ustawieniach czatu (czaty Roleplay, których preset je zawiera) |
 | <kbd>?</kbd>                               | Otwórz **Ustawienia › Skróty** (poza pisaniem) |
 | <kbd>Esc</kbd>                             | Zamknij menu, popover lub dialog |
 
@@ -71,7 +73,7 @@ Karty używają <kbd>Alt</kbd>+<kbd>Shift</kbd>, bo przeglądarki rezerwują <kb
 | Skrót | Działanie |
 | -------------------------------- | ----------------------------------------------------------------------------------- |
 | <kbd>↑</kbd> <kbd>↓</kbd> | Przejdź do poprzedniej lub następnej wiadomości, gdy fokus jest na wiadomości lub jednym z jej przycisków |
-| <kbd>Home</kbd> <kbd>End</kbd> | Przejdź do pierwszej lub ostatniej wiadomości, gdy fokus jest na wiadomości |
+| <kbd>Home</kbd> <kbd>End</kbd> | Przejdź do pierwszej wiadomości (naciśnij <kbd>Home</kbd> ponownie, żeby wczytać wcześniejsze) albo do najnowszej, gdy wiadomość ma fokus |
 | <kbd>Alt</kbd>+<kbd>R</kbd> | Wygeneruj ostatnią odpowiedź ponownie (poza trybem Game Mode; na Macu poza pisaniem w polu) |
 | <kbd>←</kbd> <kbd>→</kbd>        | Poprzednia/następna odpowiedź najnowszej wiadomości (wymaga **Strzałki lewo/prawo przełączają swipe'y**) |
 | <kbd>Ctrl</kbd>+<kbd>Enter</kbd> | Zapisz edycję wiadomości |
@@ -118,11 +120,11 @@ Przytrzymaj wiadomość, żeby otworzyć jej działania. Każde przesunięcie i 
 
 - **Wstecz:** **‹** u góry strony lub **Strona główna**.
 - **Zmiana kart:** przycisk u góry po prawej otwiera **Wszystkie karty**.
-- **Wyszukiwanie:** przycisk **+** na górnym pasku.
+- **Wyszukiwanie:** stuknij tytuł na górnym pasku na telefonie lub tablecie trzymanym pionowo albo przycisk **+** na komputerze lub tablecie trzymanym poziomo.
 - **Odświeżanie:** **Odśwież listę** w **⋯** listy Chats (komputer: okrągła strzałka u góry).
-- **Odpowiedzi:** **Reply 1 of 3** na najnowszej pokazuje inne wersje.
+- **Odpowiedzi:** na telefonie **‹ 2 / 3 ›** pod najnowszą odpowiedzią pokazuje, która wersja jest na ekranie. Stuknij ten licznik albo przytrzymaj wiadomość, żeby otworzyć jej działania z listą pozostałych wersji. Na komputerze strzałki **‹ 2 / 3 ›** pod odpowiedzią przełączają wersje, a kliknięcie licznika pokazuje je wszystkie.
 - **Akcje czatu:** przytrzymaj wiersz.
 
 ### Wyłączanie gestów
 
-**Ustawienia › Skróty › Gesty dotykowe** (na tablecie bez klawiatury **Ustawienia › Ogólne › Gesty dotykowe**) zawiera **Gesty przesuwania na ekranach dotykowych**. Wyłączenie blokuje gesty tytułu, odpowiedzi i wierszy; poziome ciągnięcie tylko przewija. Powrót od krawędzi, ciągnięcie w dół i przytrzymanie nadal działają.
+W **Ustawienia › Gesty dotykowe** na telefonie (na końcu **Ustawienia › Ogólne** na tablecie) znajdziesz przełącznik **Gesty przesuwania na ekranach dotykowych**. Wyłączenie blokuje gesty tytułu, odpowiedzi i wierszy; poziome ciągnięcie tylko przewija. Powrót od krawędzi, ciągnięcie w dół i przytrzymanie nadal działają.

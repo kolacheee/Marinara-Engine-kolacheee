@@ -25,7 +25,7 @@ La plupart des services te demandent de créer un compte, et certains d'ajouter 
 1. Ouvre **Bibliothèque → Connexions**. (Clique sur **Bibliothèque** en haut à droite, puis sur **Connexions**. Ou appuie sur <kbd>Ctrl</kbd>+<kbd>K</kbd> et tape `connections`. Sur un téléphone ou une tablette, touche le titre dans la barre du haut pour chercher.)
 2. Clique sur **Nouvelle connexion**. En haut, choisis où le modèle s'exécute :
    - **Service en ligne** : un service hébergé comme OpenAI, Anthropic, Google ou OpenRouter, avec sa clé. Ce guide suit ce choix.
-   - **Proxy** : une adresse compatible avec OpenAI, par exemple un proxy que quelqu'un a partagé avec toi. Voir [Ajouter un proxy](#adding-a-proxy).
+   - **Proxy** : toute adresse compatible avec OpenAI (une URL personnalisée), par exemple un proxy que quelqu'un a partagé avec toi ou un service absent de la liste. Ta propre adresse compatible avec OpenAI va aussi ici, même s'il ne s'agit pas vraiment d'un proxy. Voir [Ajouter un proxy](#adding-a-proxy).
    - **Sur cet ordinateur** : un serveur que tu exécutes, comme Ollama ou LM Studio. Voir [Connecter un modèle local ou auto-hébergé](local-self-hosted.md).
 
    Marinara mémorise ton choix sur cet appareil. La première fois, la fenêtre s'ouvre sur **Proxy**, ou sur **Service en ligne** si tu n'as pas encore de connexion de chat.
@@ -50,7 +50,7 @@ Si ça n'a pas marché :
 
 ### Ajouter un proxy
 
-Un proxy est un serveur qui transmet tes requêtes à un modèle, par exemple un proxy inverse géré par une communauté. La plupart des proxies acceptent le format de requête d'OpenAI.
+Un proxy est un serveur qui transmet tes requêtes à un modèle, par exemple un proxy inverse géré par une communauté. La plupart des proxies acceptent le format de requête d'OpenAI. Utilise aussi l'onglet **Proxy** pour toute adresse compatible avec OpenAI : une passerelle, un service hébergé absent de la liste ou une URL personnalisée que quelqu'un t'a donnée.
 
 1. Dans **Bibliothèque → Connexions**, clique sur **Nouvelle connexion**, puis sur **Proxy**.
 2. Saisis l'adresse du proxy dans **Adresse du serveur**, par exemple `https://proxy.example.com/v1`.
@@ -63,12 +63,12 @@ Un proxy qui ne comprend que le format de Claude ou de Gemini se configure sous 
 
 ### Champs facultatifs de la connexion
 
-Clique sur **More options** (plus d'options) à l'étape de la clé pour afficher ces champs. Laisse-les vides, sauf si tu en as besoin.
+Laisse ces champs vides, sauf si tu en as besoin. Le nom est le titre de la fenêtre à l'étape de la clé : clique dessus pour le changer. Les autres champs se trouvent sous **Plus d'options** à cette étape.
 
-- **Nom** : le nom affiché sur la page Connexions. Vide, c'est le nom du service ou, pour une adresse compatible OpenAI sous **Proxy**, l'adresse elle-même (par exemple `127.0.0.1:5001`). Une deuxième connexion pour le même service reçoit les 4 derniers caractères de sa clé, par exemple `OpenAI · …a1b2`.
-- **Adresse** : l'endroit où Marinara envoie les requêtes. Quand ce champ est vide, Marinara utilise l'adresse propre au service. Ne le remplis que pour un proxy, une passerelle ou un serveur que tu fais tourner toi-même. Les services qui passent par une identification sur ton ordinateur ne l'affichent pas. Pour un service qui utilise le format de chat d'OpenAI, une adresse complète se terminant par `/chat/completions` fonctionne aussi. Marinara utilise la partie qui précède pour chaque requête.
+- **Nom (facultatif)** : le nom affiché sur la page Connexions. C'est le titre en haut de la fenêtre ; remplace-le en tapant. Vide, c'est le nom du service ou, pour une adresse compatible OpenAI sous **Proxy**, l'adresse elle-même (par exemple `127.0.0.1:5001`). Une deuxième connexion pour le même service reçoit les 4 derniers caractères de sa clé, par exemple `OpenAI · …a1b2`.
+- **Adresse** : l'endroit où Marinara envoie les requêtes. Seul un service choisi sous **Service en ligne** propose ce champ sous **Plus d'options** ; sous **Proxy** et **Sur cet ordinateur**, c'est le champ **Adresse du serveur** en haut. Quand ce champ est vide, Marinara utilise l'adresse propre au service. Ne le remplis que pour un proxy, une passerelle ou un serveur que tu fais tourner toi-même. Les services qui passent par une identification sur ton ordinateur ne l'affichent pas. Pour un service qui utilise le format de chat d'OpenAI, une adresse complète se terminant par `/chat/completions` fonctionne aussi. Marinara utilise la partie qui précède pour chaque requête.
 - **Requests per minute** (requêtes par minute) : ralentit Marinara sur cette connexion. Vide veut dire sans limite. Les valeurs autorisées vont de 1 à 600.
-- **Parallel jobs** (tâches en parallèle) : le nombre de requêtes exécutées en même temps. Vide veut dire sans limite, sauf pour une connexion compatible OpenAI sur ton propre ordinateur ou ton réseau domestique (ou une connexion marquée comme auto-hébergée), où un champ vide signifie deux requêtes à la fois. Les valeurs autorisées vont de 1 à 16. Dans **Modifier**, ce même réglage s'appelle **Parallel requests** (requêtes en parallèle). Quand des requêtes attendent une place, elles passent dans l'ordre des tâches : les agents qui s'exécutent avant la réponse, puis la réponse, puis les agents qui s'exécutent en parallèle ou après elle, puis tout le reste. Avec deux requêtes simultanées ou plus, la réponse trouve toujours une place libre.
+- **Requêtes en parallèle** : le nombre de requêtes exécutées en même temps. Vide veut dire sans limite, sauf pour une connexion compatible OpenAI sur ton propre ordinateur ou ton réseau domestique (ou une connexion marquée comme auto-hébergée), où un champ vide signifie deux requêtes à la fois. Les valeurs autorisées vont de 1 à 16. Quand des requêtes attendent une place, elles passent dans l'ordre des tâches : les agents qui s'exécutent avant la réponse, puis la réponse, puis les agents qui s'exécutent en parallèle ou après elle, puis tout le reste. Avec deux requêtes simultanées ou plus, la réponse trouve toujours une place libre.
 
 Certains services utilisent une identification sur ton ordinateur au lieu d'une clé. Ils affichent l'étiquette **Sign in** (se connecter) et n'ont pas de champ de clé. Voir [Connexions par abonnement Claude, ChatGPT et Grok](subscription-clis.md). Pour un serveur sur ton propre ordinateur, voir [Connecter un modèle local ou auto-hébergé](local-self-hosted.md). Après un test raté, **Continue anyway** (continuer quand même) apparaît. Ce bouton enregistre la connexion sans test réussi.
 
@@ -90,7 +90,7 @@ Si tu démarres un chat avant d'avoir un modèle, Marinara ouvre d'abord la fen�
 
 ## La page Connections
 
-Les connexions se gèrent sur la page **Connexions** (**Bibliothèque → Connexions**). Le titre indique combien de connexions et de modèles tu as. De haut en bas, elle affiche :
+Les connexions se gèrent sur la page **Connexions** (**Bibliothèque → Connexions**). L'entrée **Connexions** dans la liste de la Bibliothèque indique combien de connexions tu as. De haut en bas, la page affiche :
 
 - **Importer** (charger un fichier de connexion), le bouton d'export et **Nouvelle connexion**.
 - **Modèle principal** : le modèle qui écrit tes réponses. Clique dessus pour en choisir un autre. En dessous, une phrase indique les tâches qui utilisent Principal et celles qui ont leur propre modèle, avec **Tâches ›**. **Tâches ›** ouvre la page **Tâches** (voir [Choisir le modèle de chaque tâche](#choosing-the-model-for-each-job)). Si une tâche a besoin d'un modèle, la ligne indique combien **nécessitent ton attention**.
@@ -141,14 +141,14 @@ Une fonction qui ne peut pas marcher sans un certain type de modèle affiche une
 
 ## Choisir un modèle pour un seul chat
 
-Un nouveau chat utilise ton modèle **Principal**. Pour donner un autre modèle à un chat, clique sur le bouton du modèle dans la zone de saisie du chat (l'icône de lien, qui porte le nom du modèle actuel), ou utilise le champ **Modèle** dans **Réglages du chat → Connexion**. Les deux ouvrent **Modèle pour ce chat** :
+Un nouveau chat utilise ton modèle **Principal**. Pour donner un autre modèle à un chat, clique sur le bouton du modèle dans la zone de saisie du chat (l'icône de puce ; passe le pointeur dessus pour voir le modèle actuel), ou utilise le champ **Modèle** dans **Réglages du chat → Connexion**. Les deux ouvrent **Modèle pour ce chat** :
 
-- **Actuel** indique le modèle qu'utilise le chat. **Ce chat uniquement** veut dire que le chat a son propre choix. **comme Main** veut dire qu'il utilise Main.
+- **Actuel** indique le modèle qu'utilise le chat. **Actuel · ce chat uniquement** veut dire que le chat a son propre choix. **Actuel · comme Principal** veut dire qu'il utilise le modèle Principal.
 - **Recent** (récents) et **Starred** listent tes modèles par connexion.
-- **Search models or paste an ID…** (rechercher des modèles ou coller un ID) cherche dans toutes les connexions. **Browse** (parcourir) ouvre la liste complète d'une connexion.
+- **Rechercher dans toutes les connexions ou coller un ID de modèle…** cherche dans toutes les connexions. **Parcourir** ouvre la liste complète d'une connexion.
 - **Comme Main** efface le choix propre au chat. **Shuffle** choisit un modèle différent à chaque fois.
 
-Un choix ne change que ce chat. Un modèle choisi dans la liste complète d'une connexion (**Tous les modèles**) n'est pas ajouté à tes modèles : le chat se contente de l'utiliser. Ajoute-le aux favoris pour l'ajouter à tes modèles. Le message qui suit un choix propose **En faire mon modèle Principal** et **Annuler**. Pour le désactiver, désactive **Settings → Chatting → Message info → Show model switch notice** (Paramètres → En discussion → Informations des messages → afficher l'avis de changement de modèle). En Game Mode, le champ s'intitule **Modèle du Game Master**.
+Un choix ne change que ce chat. Un modèle choisi dans la liste complète d'une connexion (**Tous les modèles**) n'est pas ajouté à tes modèles : le chat se contente de l'essayer. Une note au-dessus de la zone de message, sur l'appareil où tu l'as choisi, indique **Essai de** et le modèle, avec **Étoiler** (l'ajouter à tes modèles), **Ajuster** (l'ajouter et ouvrir ses réglages) et **Annuler**. La note disparaît après la prochaine réponse du chat ou quand tu la fermes. Après le choix d'un de tes propres modèles, un message propose **En faire mon modèle Principal** et **Annuler**. Pour le désactiver, désactive **Paramètres → En discussion → Informations des messages → Afficher l'avis de changement de modèle**. En Game Mode, le champ s'intitule **Modèle du Game Master**.
 
 ## Erreurs fréquentes
 

@@ -38,7 +38,7 @@ Si ça n'a pas marché : une erreur rouge sous **Find Pattern (Regex)** bloque l
 
 ### Gérer tes scripts
 
-Sur la page **Regex scripts**, chaque script de la liste affiche son numéro d'exécution, son nom, son motif et un interrupteur marche/arrêt. **Import** (importer), en haut, charge des scripts depuis un fichier, et **Export** (exporter), dans l'éditeur, enregistre le script sélectionné.
+Sur la page **Regex scripts**, chaque script de la liste affiche son numéro d'exécution, son nom, son motif et un interrupteur marche/arrêt. **Import** (importer), en haut, charge des scripts depuis un fichier, et **Exporter**, dans le menu **⋯** de l'éditeur, enregistre le script sélectionné.
 
 - Fais glisser un script vers le haut ou le bas de la liste pour modifier son ordre d'exécution.
 - Le bouton **⋯** d'un script, ou un clic droit dessus, propose **Duplicate** (dupliquer), **Export**, **Exporter pour SillyTavern**, **Select** (sélectionner) et **Delete** (supprimer). Sur un écran tactile, appuie longuement sur le script. **Exporter pour SillyTavern** enregistre le script dans le format importé par l'extension Regex de SillyTavern. Le menu **⋯** de l'éditeur de scripts le propose aussi. Les restrictions d'un script à des personnages et à des presets restent dans Marinara.
@@ -160,9 +160,9 @@ Un script peut appartenir à des personnages précis au lieu de s'appliquer part
 
 Ouvrir l'éditeur complet depuis cet encadré fait quitter le Character Editor (éditeur de personnage). Si le personnage comporte des modifications non enregistrées, l'application t'avertit d'abord.
 
-### Le réglage Scripts regex ciblés, chat par chat
-
 Supprimer un personnage supprime aussi les scripts limités à lui seul. Un script limité à plusieurs personnages reste, avec les autres personnages comme portée.
+
+### Le réglage Scripts regex ciblés, chat par chat
 
 Les scripts limités à un personnage ne s'exécutent pas d'eux-mêmes dans tous les chats. Un réglage propre à chaque chat les commande. Ouvre **Réglages du chat**. La section **Scripts regex ciblés** n'apparaît que si au moins un personnage de ce chat possède des scripts limités.
 

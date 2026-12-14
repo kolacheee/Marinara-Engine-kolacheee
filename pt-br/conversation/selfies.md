@@ -49,7 +49,7 @@ Digite `/selfie` na caixa de mensagem ou clique em **Selfie** na **Galeria** do 
    - `/selfie me in the rain`: a sua persona. `myself` e o nome da persona também funcionam.
    - `/selfie Emma with="James, me" at the beach`: uma selfie em grupo. Emma tira a foto, e James e você aparecem nela. `with=` vem depois do nome e aceita até 6 pessoas, escritas como um nome: o nome completo, um primeiro nome que só um personagem tem ou `me`.
 2. Clique em **Enviar** ou pressione <kbd>Enter</kbd> se **Enviar com Enter** estiver ativado para o modo do chat.
-3. Se **Mostrar os prompts de mídia antes de enviar** estiver ativado (**Configurações → Mídia → Padrões de geração**), revise ou edite o prompt e clique em **Gerar**. Cancelar não envia nenhuma requisição.
+3. Se **Revisar prompts antes de enviar** estiver ativado (**Configurações → Mídia → Padrões de geração**), revise ou edite o prompt e clique em **Gerar**. Cancelar não envia nenhuma requisição.
 
 A selfie chega como uma nova mensagem de quem aparece nela e é salva na Galeria. A sua própria selfie é publicada como uma mensagem sua e não pede uma resposta. Envie uma mensagem quando quiser que os personagens respondam. As respostas posteriores veem uma nota curta sobre o que a imagem mostra, como acontece com uma selfie enviada por um personagem.
 
@@ -116,7 +116,7 @@ Opções de **First frame**:
 - **Avatar or sprite**: o avatar, ou um sprite de corpo inteiro se não houver avatar.
 - **Prompt only (no picture)**: nenhuma imagem. Alguns fluxos do ComfyUI falham sem uma. Se **Enviar referências de avatar** inclui vídeos, a opção passa a mostrar **Só o prompt (avatar de Enviar referências de avatar)** e parte do avatar.
 
-Com **Expose media prompts before sending** ativada, você revisa o prompt da selfie junto com o prompt do clipe.
+Com **Revisar prompts antes de enviar** ativada, você revisa o prompt da selfie junto com o prompt do clipe.
 
 As imagens em outros formatos, como WebP, são convertidas para o serviço de vídeo. Uma mensagem em vídeo é uma requisição de vídeo, mais uma requisição de imagem quando ela começa de uma selfie nova. O seu **Modelo de prompt** escreve o prompt do vídeo, e **Configurações → Mídia → Substituições de prompt → Mensagem de vídeo do Conversation** guarda as instruções dele.
 

@@ -6,8 +6,9 @@ Alle Verzweigungen eines Chats sind gruppiert. In der Chatliste behält der Chat
 
 ## Die Schaltfläche „Branch from here“
 
-1. Tipp auf die Nachricht (am Computer zeigst du darauf), damit die Aktionsleiste der Nachricht erscheint.
-2. Klick auf **Branch from here** (ab hier verzweigen), das kleine Verzweigungssymbol.
+1. Zeig am Computer auf die Nachricht, damit ihre Schaltflächen erscheinen. Halte auf einem Handy oder Tablet die Nachricht gedrückt.
+2. Klick auf **Ab hier verzweigen**, das kleine Verzweigungssymbol. Wenn es nicht an der Nachricht steht, findest du es unter **⋯** (**Weitere Aktionen**).
+3. Klick im Dialog **Neue Verzweigung erstellen?** auf **Verzweigung erstellen**.
 
 Marinara kopiert den Chat bis einschließlich dieser Nachricht in eine neue Verzweigung. Bis du sie umbenennst, trägt sie den Chatnamen mit einer Verzweigungsnummer, etwa **Wren · Verzweigung 3**. Die Nummer bleibt bei dieser Verzweigung: Löschst du eine andere, werden die verbleibenden nicht neu nummeriert, und eine neue Verzweigung verwendet nie die Nummer einer gelöschten erneut.
 
@@ -30,21 +31,20 @@ Wenn es nicht funktioniert hat: In einem Szenen-Chat erscheint **Branch from her
 
 Der Abschnitt listet alle Verzweigungen des Chats auf, die gerade geöffnete zuerst. Jede Zeile zeigt den Anzeigenamen und den Zeitpunkt der letzten Änderung. Klick auf eine Zeile, um zu dieser Verzweigung zu wechseln.
 
-Schaltflächen über der Liste:
+Schaltflächen über der Liste. Jede hat ein Symbol und einen kurzen Namen. In einem schmalen Panel der Chat-Einstellungen erscheinen nur die Symbole; zeig auf eines, um seinen Namen zu sehen.
 
 | Schaltfläche | Funktion |
 | --- | --- |
-| **Branch graph** (Verzweigungsgraph) | Öffnet das Fenster mit dem Graphen. Siehe unten. |
-| **JSONL**, **Text**, **Markdown**, **Story** | Exportieren die Verzweigung, die du gerade siehst. Siehe [Chats exportieren und importieren](export-import.md). |
-| **Export a range** (Bereich exportieren) | Exportiert einen Teil des Chats. Nicht in Game. Siehe [Chats exportieren und importieren](export-import.md#export-part-of-a-chat). |
+| **Verzweigungsgraph** (Symbol mit verzweigten Linien) | Öffnet das Fenster mit dem Graphen. Siehe unten. |
 | **Import** (Importieren) | Fügt eine `.jsonl`-Datei als neue Verzweigung hinzu. Siehe unten. |
-| **Stats** (Statistik) | Öffnet die Chat-Statistik für die Verzweigung, die du gerade siehst. |
+| **Exportieren** | Öffnet ein Menü: **JSONL**, **Klartext**, **Markdown** und **Story** exportieren die Verzweigung, die du gerade siehst. Siehe [Chats exportieren und importieren](export-import.md). **Bereich exportieren** exportiert einen Teil des Chats (nicht in Game Mode). Siehe [Chats exportieren und importieren](export-import.md#export-part-of-a-chat). |
+| **Statistik** (Balkendiagramm-Symbol) | Öffnet die Chat-Statistik für die Verzweigung, die du gerade siehst. |
 
 ### Den Verzweigungsgraphen ansehen
 
 Der Graph zeigt, wo jede Verzweigung abgezweigt ist – das kann die Liste nicht.
 
-1. Öffne **Chat-Verzweigungen** und klick auf **Branch graph**. Ein erneuter Klick schließt den Graphen.
+1. Öffne **Chat-Verzweigungen** und klick auf **Verzweigungsgraph** (das Symbol mit verzweigten Linien, „Verzweigungsgraph öffnen“). Ein erneuter Klick schließt den Graphen.
 
 Der Graph öffnet sich in einem eigenen Fenster, das du verschieben und in der Größe ändern kannst. Auf dem Handy öffnet er sich als Panel. Jeder Chat der Gruppe bekommt eine Zeile, in derselben Reihenfolge wie in der Chatliste. Nachrichten laufen von links nach rechts, ein Punkt pro Nachricht.
 
@@ -68,11 +68,11 @@ Ein leerer oder unveränderter Name wird ignoriert.
 ### Eine Verzweigung löschen
 
 1. Klick in **Chat-Verzweigungen** in der Zeile der Verzweigung auf die Papierkorb-Schaltfläche.
-2. Klick im Dialogfenster **Delete Branch** („Delete this branch? Messages will be lost.“) auf **Delete** (Löschen).
+2. Klick im Dialogfenster **Verzweigung löschen** („Diese Verzweigung löschen? Sie landet unter ‚Kürzlich gelöscht‘, wo du sie 30 Tage lang wiederherstellen kannst.“) auf **Löschen**.
 
 Das entfernt nur diese Verzweigung und ihre Nachrichten. Die anderen Verzweigungen bleiben erhalten.
 
-Ab zwei Verzweigungen erscheint unten im Abschnitt **Delete All Branches** (Alle Verzweigungen löschen). Es fragt „Delete all N branches? This cannot be undone.“ Bestätige mit **Delete All** (Alle löschen). Du kannst auch in der Chatliste beginnen: Löschst du dort einen Chat mit Verzweigungen, bietet das Dialogfenster **Delete This Branch Only** (Nur diese Verzweigung löschen) und **Delete All N branches** (Alle N Verzweigungen löschen) an. Siehe [Die Chatliste verwalten](managing-chats.md#delete-a-chat).
+Ab zwei Verzweigungen erscheint unten im Abschnitt **Delete All Branches** (Alle Verzweigungen löschen). Es fragt „Alle N Verzweigungen löschen? Sie landen unter ‚Kürzlich gelöscht‘, wo du sie 30 Tage lang wiederherstellen kannst.“ Bestätige mit **Alle löschen**. Du kannst auch in der Chatliste beginnen: Löschst du dort einen Chat mit Verzweigungen, bietet das Dialogfenster **Delete This Branch Only** (Nur diese Verzweigung löschen) und **Delete All N branches** (Alle N Verzweigungen löschen) an. Siehe [Die Chatliste verwalten](managing-chats.md#delete-a-chat).
 
 ### Eine Datei als neue Verzweigung importieren
 

@@ -12,16 +12,16 @@ Par défaut, une variable qui a plusieurs options est un choix unique. L'utilisa
 
 | Type | Comment l'obtenir | Comportement |
 | --- | --- | --- |
-| **Boolean Toggle** | Donne à la variable exactement une option. | Un interrupteur oui/non. Activé, il insère la valeur de l'option. Désactivé, il n'insère rien. |
+| **Interrupteur booléen** | Donne à la variable exactement une option. | Un interrupteur oui/non. Activé, il insère la valeur de l'option. Désactivé, il n'insère rien. |
 | **Multi-Select** (sélection multiple) | Active **Multi-Select**. | L'utilisateur choisit plusieurs options. Les valeurs sont assemblées avec un séparateur, `, ` par défaut. Romance, Fantasy et Action deviennent "Romance, Fantasy, Action". |
-| **Random Pick** (tirage aléatoire) | Active **Random Pick**. | Sur une variable à choix unique, Marinara présélectionne une option au hasard pour chaque nouveau chat, et le choix reste fixe jusqu'à ce que tu le changes. Avec **Multi-Select** activé, l'utilisateur choisit un vivier d'options, et chaque réponse en tire une. |
+| **Choix aléatoire** | Active **Choix aléatoire**. | Sur une variable à choix unique, Marinara présélectionne une option au hasard pour chaque nouveau chat, et le choix reste fixe jusqu'à ce que tu le changes. Avec **Multi-Select** activé, l'utilisateur choisit un vivier d'options, et chaque réponse en tire une. |
 
 ## Ajouter une variable de preset
 
 1. Ouvre **Bibliothèque → Presets** et clique sur un preset pour ouvrir l'**Éditeur de preset**.
 2. Clique sur **Variables** dans la colonne de gauche de l'éditeur. Dans la disposition classique, va dans l'onglet **Sections** et descends jusqu'au panneau **Variables du preset**, tout en bas.
 3. Clique sur **Ajouter une variable**. Une nouvelle carte de variable apparaît. Clique dessus pour la déplier.
-4. Renseigne le champ **Variable Name** (nom de la variable). Il ne garde que les lettres, les chiffres et les tirets bas. C'est le nom que tu saisis entre accolades.
+4. Renseigne le champ **Nom de la variable**. Il ne garde que les lettres, les chiffres et les tirets bas. C'est le nom que tu saisis entre accolades.
 5. Remplis **Question (shown to user)**. C'est ce que l'utilisateur lit au moment de choisir.
 6. Modifie la liste **Options**. Chaque option a un champ **Label** (libellé), ce que l'utilisateur voit, et un champ **Value** (valeur), le texte inséré dans le prompt. Une valeur vide n'insère rien.
 7. Sous **Presentation** (présentation), choisis **Auto**, un style bouton (**Radios** ou **Checkboxes**) ou un style compact (**Dropdown** ou **Listbox**). Active **Alphabetical option display** (affichage alphabétique des options) pour trier les options par libellé.
@@ -33,19 +33,19 @@ Une variable garde toujours au moins une option. Si tu essaies de supprimer la d
 
 ## Répondre aux variables
 
-Quand tu assignes à un chat un preset qui a des variables, la fenêtre **Configure Preset Variables** (configurer les variables de preset) s'ouvre. Elle indique : "This preset has configurable variables. Select option(s) for each to customize your experience."
+Quand tu assignes à un chat un preset qui a des variables, la fenêtre **Configurer les variables du preset** s'ouvre. Elle indique : "This preset has configurable variables. Select option(s) for each to customize your experience."
 
 Chaque variable affiche sa question, son espace réservé, par exemple `{{tone}}`, et, le cas échéant, un badge (**Boolean toggle**, **Multi-select** ou **Random pick**).
 
 1. Choisis une valeur pour chaque variable.
-2. Clique sur **Confirm Choices** (confirmer les choix).
+2. Clique sur **Confirmer les choix**.
 
 Les autres boutons :
 
 - **Save as default** (enregistrer par défaut) enregistre tes choix sur le preset, pour qu'ils soient pré-remplis la prochaine fois.
 - **Skip** (passer) ferme la fenêtre sans enregistrer.
 
-Le bouton **Confirm Choices** reste désactivé tant qu'une variable à choix unique n'a pas de valeur. Les variables **Boolean toggle** et **Multi-select** ne le bloquent pas, même si rien n'est choisi. Passer à un autre preset efface tes choix pour l'ancien.
+Le bouton **Confirmer les choix** reste désactivé tant qu'une variable à choix unique n'a pas de valeur. Les variables **Boolean toggle** et **Multi-select** ne le bloquent pas, même si rien n'est choisi. Passer à un autre preset efface tes choix pour l'ancien.
 
 ## Modifier tes réponses plus tard
 
@@ -57,7 +57,7 @@ Marinara résout d'abord les macros intégrées, comme `{{user}}` et `{{char}}`.
 
 ## Blocs de décision dans les options
 
-La valeur d'une option peut contenir un bloc de décision, `{{#if decision:"..."}}`, comme tout autre texte de prompt. Seules les options sélectionnées dans le chat sont interrogées, et elles comptent dans **Decision statements per turn** (énoncés de décision par tour). Pour une variable **Random Pick**, toutes les options du vivier sont interrogées, car chacune peut être tirée. Voir [Interroger le Decision model](conditional-prompts.md#asking-the-decision-model).
+La valeur d'une option peut contenir un bloc de décision, `{{#if decision:"..."}}`, comme tout autre texte de prompt. Seules les options sélectionnées dans le chat sont interrogées, et elles comptent dans **Decision statements per turn** (énoncés de décision par tour). Pour une variable **Choix aléatoire**, toutes les options du vivier sont interrogées, car chacune peut être tirée. Voir [Interroger le Decision model](conditional-prompts.md#asking-the-decision-model).
 
 La valeur d'une variable arrive là où se trouve son `{{name}}`. Si une décision change cette valeur près du début d'un preset, tu peux perdre une grande part de la réutilisation du cache de prompts du service. Place plus loin le contenu qui change souvent. Voir [Blocs de décision et cache de prompts](presets.md#decision-blocks-and-prompt-caching).
 

@@ -23,7 +23,7 @@ Changer de persona en cours de chat ne réécrit pas les messages précédents. 
 
 1. Ouvre **Réglages du chat** avec le bouton en haut à droite du chat, sauf si tu l'as déplacé.
 2. Repère la section **Persona**. Son texte d'aide commence par "Your persona defines who you are in this chat."
-3. Clique sur **Choose Persona** (choisir un persona). Le bouton devient **Change Persona** (changer de persona) une fois un persona défini. Avant cela, la section indique "No persona selected."
+3. Clique sur **Choisir un persona**. Le bouton devient **Changer de persona** une fois un persona défini. Avant cela, la section indique "Aucun persona sélectionné."
 4. Cherche dans le sélecteur (texte indicatif **Search personas**) puis clique sur un persona.
 
 Pour retirer le persona, clique sur le X à côté, ou choisis **None** dans le sélecteur.

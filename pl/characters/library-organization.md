@@ -14,7 +14,7 @@ Otwórz **Biblioteka → Postacie**. Strona pokazuje postacie jako karty z portr
 - **Ulubione** i **Ostatnio edytowane** ograniczają widoczne karty. Na telefonie tworzą jedną listę **Filtr**.
 - Menu sortowania zawiera **Od A do Z**, **Od Z do A**, **Najnowsze**, **Najstarsze** i **Moja kolejność**.
 - Trzy przyciski rozmiaru ustawiają małe, średnie lub duże karty.
-- **Nowy folder** (ikona folderu) i **Zaznacz** (ikona zaznaczenia) znajdują się obok tytułu strony. Usunięte postacie czekają w sekcji [Ostatnio usunięte](../chats/managing-chats.md#recently-deleted) przez 30 dni.
+- **Nowy folder** (ikona folderu) i **Zaznacz** (ikona zaznaczenia) znajdują się obok tytułu strony. Usunięte postacie czekają w sekcji [Ostatnio usunięte](../chats/managing-chats.md#recently-deleted) przez 30 dni. Otwórz ją przyciskiem **Ostatnio usunięte** (kosz ze strzałką przywracania) u góry listy czatów albo przez **Ustawienia → Dane → Ostatnio usunięte**.
 
 Na każdej stronie z listą w bibliotece **Nowy** otwiera nowy, niezapisany element jako stronę. Nic nie jest zapisywane, dopóki nie klikniesz **Zapisz**.
 
@@ -24,7 +24,7 @@ Kliknij kartę, żeby otworzyć postać. Jej przycisk **Czat** rozpoczyna czat z
 
 ### Bardzo szerokie okna: panel boczny
 
-Gdy sama strona jest bardzo szeroka (około 2560 pikseli i więcej przy otwartym pasku bocznym, na przykład na monitorze ultraszerokim), strony Postacie, Persony, Lorebooki i Presety pokazują **panel boczny** obok listy, a lista i panel wspólnie wypełniają stronę. Węższe okna, w tym o szerokości 1920 i 1440 pikseli, pozostają bez zmian. Strony bez panelu bocznego (edytory, Połączenia, Konfiguracje czatu, Skrypty regex, strona asystentki Professor Mari, czaty Conversation) są wyśrodkowane i mają jedną szerokość około 1300 pikseli, zamiast rozciągać się na cały ekran.
+Gdy sama strona jest bardzo szeroka (około 2560 pikseli i więcej przy otwartym pasku bocznym, na przykład na monitorze ultraszerokim), strony Postacie, Persony, Lorebooki i Presety pokazują **panel boczny** obok listy. Lista zachowuje zwykłą szerokość około 1300 pikseli, panel znajduje się tuż obok, a oba elementy są wspólnie wyśrodkowane na stronie. Dokumentacja, Ustawienia, Strona główna i czat z zadokowanymi obok oknami działają tak samo. Węższe okna, w tym o szerokości 1920 i 1440 pikseli, pozostają bez zmian. Strony bez panelu bocznego (edytory, Połączenia, Konfiguracje czatu, Skrypty regex, czaty Conversation) są wyśrodkowane i mają tę samą szerokość, zamiast rozciągać się na cały ekran. Na stronie asystentki Professor Mari jej odpowiedzi i pole do pisania zachowują na każdym ekranie wyśrodkowaną szerokość około 800 pikseli, wygodną do czytania.
 
 - **Kliknięcie** otwiera kartę lub wiersz jako pełną stronę, tak jak na każdym innym ekranie. Panel pokazuje kartę lub wiersz pod wskaźnikiem myszy albo element wybrany klawiszem <kbd>Tab</kbd> lub strzałkami; <kbd>Enter</kbd> go otwiera.
 - Dla postaci panel pokazuje obraz, opis, pierwszą wiadomość, twoje czaty z nią, jej lorebooki i budżet tokenów każdego pola, z przyciskami **Czat**, **Edytuj** i **Otwórz obok**. Persona pokazuje podobne informacje oraz czaty, w których się w nią wcielasz.
@@ -34,7 +34,7 @@ Gdy sama strona jest bardzo szeroka (około 2560 pikseli i więcej przy otwartym
 
 ### Działania na karcie
 
-Najedź kursorem na kartę i kliknij **⋯** w jej lewym górnym rogu albo kliknij kartę prawym przyciskiem myszy. Na ekranie dotykowym naciśnij i przytrzymaj kartę. Menu zawiera:
+Najedź kursorem na kartę i kliknij **⋯** w jej lewym górnym rogu albo kliknij kartę prawym przyciskiem myszy. Na ekranie dotykowym stuknij **⋯** w prawym górnym rogu karty albo naciśnij i przytrzymaj kartę. Menu zawiera:
 
 - **Duplikuj** tworzy kopię postaci.
 - **Przenieś do folderu** umieszcza postać w folderze albo wyjmuje ją z niego po wybraniu **Bez folderu**.
@@ -74,7 +74,7 @@ Z górnej części panelu możesz:
 
 - Kliknąć **Download** (pobranie), żeby otworzyć [Card Browser](bot-browser.md) i znaleźć postacie w publicznych serwisach.
 - Kliknąć **Open Library** (otwarcie biblioteki), żeby otworzyć większą, pełnoekranową siatkę tych samych postaci.
-- Kliknąć **New** (nowa, ikona plusa), żeby otworzyć okno **Create Character** (tworzenie postaci).
+- Kliknąć **New** (nowa, ikona plusa), żeby otworzyć okno **Utwórz postać**.
 - Kliknąć **Import** (import, ikona pobierania), żeby zaimportować plik postaci. Zobacz [Importowanie i eksportowanie kart postaci](import-export.md).
 - Kliknąć **Select** (zaznaczanie, ikona ptaszka), żeby włączyć tryb zaznaczania do działań zbiorczych.
 

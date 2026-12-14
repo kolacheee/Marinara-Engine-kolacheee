@@ -24,12 +24,15 @@ SillyTavernでの呼び方を検索(**Ctrl+K**、スマートフォンではタ�
 | Data Bank | [知識ソース](../agents/knowledge-sources.md) | ライブラリー → **エージェント** → **知識の検索**または**Knowledge Router**、続けてチャットごとにオン(Roleplay) | [案内する](#show-knowledgeSources) |
 | API接続、接続プロファイル | [接続](../connections/connecting-to-a-provider.md) | Library → **Connections**(接続) | [案内する](#show-connections) |
 | プロンプトの内訳 | [プロンプトをのぞく](../chats/peek-prompt.md) | 最新のAIの返信 → **⋯** → **Peek prompt**(プロンプトをのぞく) | [案内する](#show-peekPrompt) |
+| AIO Prompt Viewer拡張機能 | [AIO](../prompts/prompt-viewer.md) | トップバーの**AIO**ボタン(🥞)、または`aio`を検索 | |
 | チェックポイント、分岐 | [分岐](../chats/branches.md) | メッセージ → **Branch from here**(ここから分岐) | [案内する](#show-branches) |
 | スワイプ、再生成 | [スワイプ](../chats/messages.md) | 返信の下の矢印、またはタッチ画面でスワイプ | [案内する](#show-swipes) |
 | ペルソナ管理 | [ペルソナ](../characters/personas.md) | Library → **Personas**(ペルソナ) | [案内する](#show-personas) |
 | UIテーマ、カスタムCSS | [テーマとCSSテーマ](../appearance/custom-css-themes.md) | Settings → **Appearance**(外観) | [案内する](#show-themes) |
 
 **Show me**は、可能な場合はページを開くか、その手順を開始します。チャット内にある機能(Peek promptや記憶機能)では、先にチャットを開いてください。開いていない場合はガイドが開きます。作者のメモではガイドが開き、チャット設定内の場所を確認できます。
+
+送信前にプロンプト全体を確認し、どの部分でもその場で編集するには、**AIO**(トップバーの🥞ボタン)を開いてください。[AIO: オールインワンのプロンプトビューアー](../prompts/prompt-viewer.md)を参照してください。
 
 ## 使い方が異なる機能
 
@@ -39,7 +42,7 @@ SillyTavernでの呼び方を検索(**Ctrl+K**、スマートフォンではタ�
 - **作者のメモ。** SillyTavernと同じ数え方でN件のメッセージごとに、指定した深さでチャットに挿入されます。ロールが**システム**で、**メッセージの後処理**が**Merge same-role messages**(同じロールのメッセージを結合)(デフォルト)の場合、挿入位置の直前にあるメッセージの中に入れて送られます。自分のメッセージでもAIのメッセージでも同じです。ロールが**ユーザー**または**アシスタント**の場合、独立したメッセージにはせず、その深さにある自分またはキャラクターのメッセージに追加します。**プロンプトをのぞく**で挿入位置を確認できます。
 - **グループチャット。** Roleplayでは、デフォルトで1人のナレーターが全キャラクターを演じるため、トークンを節約できます。SillyTavernのようにキャラクターが順番に返信するようにするには、Chat settings → **グループチャット**を開いてモードを切り替えてください。SillyTavernからインポートしたグループは、最初から**Individual**(個別)モードを使います。
 - **キー操作。** RoleplayではEnterで改行し、**Ctrl+Enter**で送信します。ConversationとGameではEnterで送信します。モードごとに変更するには、Settings → **Chatting**(チャットの動作) → **Message box**(メッセージ入力欄)の**Send on Enter**(Enterで送信)を使ってください。矢印キーでスワイプを切り替えるには、同じタブの**編集とスワイプ**にある**Left/Right Arrow move between swipes**(左右の矢印キーでスワイプを切り替え)をオンにする必要があります。SillyTavernのキー操作にワンクリックで切り替えるには、**設定 → チャットの動作 → メッセージ入力欄**で**SillyTavernのキー操作を使う**をオンにしてください(設定か**Ctrl+K**で「SillyTavernのキー操作」を検索することもできます)。両方がオンになり、オフにすると両方がデフォルトに戻ります。フォルダーのインポートにも同じ選択肢があります([SillyTavernのフォルダーをインポートする](importing-from-sillytavern.md#import-a-sillytavern-folder)を参照)。
-- **クイック返信。** Marinaraでは、**Send**(送信)の隣にある、1クリックで使える**Post only**(投稿のみ)、**Guide reply**(返信を方向づける)、**Impersonate**(なりきり)を指します。最初はオンで、**送信**の隣の3点ボタンにあります。非表示にするか、表示する項目を選ぶには、設定 → **チャットの動作** → **メッセージ入力欄**の**クイック返信**を使ってください。**Custom quick replies**(カスタムクイック返信)の**Add**(追加)で、決まったメッセージ、マクロ、スラッシュコマンドを送る独自のボタンを作れます。SillyTavernのQuick Replyセットはインポートされません。
+- **クイック返信。** Marinaraでは、**Send**(送信)の隣にある、1クリックで使える**Post only**(投稿のみ)、**Guide reply**(返信を方向づける)、**Impersonate**(なりきり)を指します。Roleplayでは4つ目として**なりすましを下書きに**(または**なりすまして投稿**のうち、**Impersonate**が行わないほう)もあります。最初はオンで、**送信**の隣の3点ボタンにあります。非表示にするか、表示する項目を選ぶには、設定 → **チャットの動作** → **メッセージ入力欄**の**クイック返信**を使ってください。**Custom quick replies**(カスタムクイック返信)の**Add**(追加)で、決まったメッセージ、マクロ、スラッシュコマンドを送る独自のボタンを作れます。SillyTavernのQuick Replyセットはインポートされません。
 - **World Infoの設定。** SillyTavernでは、スキャン深度、再帰、予算をグローバルなWorld Info設定で管理します。Marinaraではロアブックごとに設定します。フォルダーをインポートすると、SillyTavernの設定が取り込まれるロアブックにコピーされます。World Infoファイルを単独でインポートすると、スキャン深度は2、再帰スキャンはオフになります。ただし、エントリーで再帰のスイッチを使っている場合は異なり、インポート時にどちらの設定になるか表示されます。
 - **キャラクターの正規表現。** カードの正規表現スクリプトは、そのキャラクターだけを対象としたままです。そのキャラクターのいるチャットでは、プリセットや保存済みのチャットレイアウトで別のモードを選んでいない限り、**範囲限定の正規表現スクリプト**が**Exclusive**(排他)で始まります。そのため、SillyTavernと同じように、そのキャラクターのメッセージが変更されます。[正規表現スクリプト](../extending/regex-scripts.md#the-per-chat-scoped-regex-scripts-setting)を参照してください。
 - **デフォルトの正規表現。** どのインストールにも、AIに送る内容からHTMLを取り除くグローバルスクリプト**Clean HTML (Outgoing Prompt)**があります。メッセージの表示にはHTMLが残ります。Chubでよく見られるような、HTMLで書式を設定しているカードでは、HTMLを除いたテキストを送ります。AIにHTMLを見せる必要があるカードでは、Library → **Regex scripts**(正規表現スクリプト)でこのスクリプトをオフにしてください。

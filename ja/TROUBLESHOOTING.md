@@ -5,7 +5,7 @@
 ## 最初に試すこと
 
 1. ページをハードリフレッシュします。WindowsやLinuxでは<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>R</kbd>、Macでは<kbd>⌘</kbd>+<kbd>Shift</kbd>+<kbd>R</kbd>を押します。
-2. サーバーコンソール(Marinaraを動かしているターミナルウィンドウ)に赤いエラー行が出ていないか確認します。たいていは、その行に本当の原因が書かれています。サーバーが別の場所(NAS、VPS、Docker)で動いている場合は、**Settings → Advanced → Open Console**(設定 → 詳細設定 → コンソールを開く)を開くと、同じ行をアプリ内で読めます。
+2. サーバーコンソール(Marinaraを動かしているターミナルウィンドウ)に赤いエラー行が出ていないか確認します。たいていは、その行に本当の原因が書かれています。サーバーが別の場所(NAS、VPS、Docker)で動いている場合は、**Settings → Advanced → Troubleshooting → Open console**(設定 → 詳細設定 → トラブルシューティング → コンソールを開く)を開くと、同じ行をアプリ内で読めます。
 3. 助けを求めるときは、先に**Debug mode**(デバッグモード)をオンにしてください。[さらに助けを求める](#get-more-help)を参照してください。
 
 ## キャラクターが返信しない
@@ -48,20 +48,20 @@
 
 1. **Settings → Advanced → Troubleshooting**(設定 → 詳細設定 → トラブルシューティング)を開き、**Show tap timings**(タップの所要時間を表示)をオンにします。このデバイスだけに適用されます。
 2. 普段どおりにアプリを使います。左下付近の小さな暗いボックスに、最近のタップが一覧表示されます。
-3. 各行には、タップした対象に続いて`shown · smooth · longest frame · server`が表示されます。時間の単位はすべてミリ秒(ms、1秒の1,000分の1)です。
+3. 各行には、タップした対象に続いて`shown · smooth · longest frame · loads`が表示されます。時間の単位はすべてミリ秒(ms、1秒の1,000分の1)です。
 
 | 表示 | 意味 |
 | --- | --- |
 | **shown** | タップしてから画面が最初に変わるまでの時間です。 |
 | **smooth** | 画面の変化が終わるまでの時間です。緑なら問題ありません。400を超えると赤になり、待ち時間が気になるようになります。 |
 | **longest frame** | 途中で画面が止まった時間のうち、最も長いものです。 |
-| **server** | タップで発生したリクエストの数と、最後のリクエストが終わるまでの時間です。ダッシュはリクエストがないことを示します。 |
+| **loads** | タップで発生したリクエストの数と、最後のリクエストが終わるまでの時間です。ダッシュはリクエストがないことを示します。 |
 
 試せることは次のとおりです。
 
-- **smooth**の大部分を**server**が占める場合、待ち時間の原因は画面ではなく、サーバーかネットワークです。同じWi-Fi上のサーバーのほうが、インターネット経由で接続するサーバーより速くなります。
-- **smooth**が大きく、**server**がダッシュなら、画面の処理が遅くなっています。テーマを一時的にオフにして(<kbd>Esc</kbd>を3回押すか、アドレスの末尾に`?safe`を付けます)、同じ対象をもう一度タップしてください。大幅に速くなれば、テーマが原因です。作成者に伝えるか、[テーマの動作を軽く保つ](appearance/theme-author-guide.md#keeping-a-theme-fast)を参照してください。
-- **Settings → Appearance → Effects**(設定 → 外観 → エフェクト)には、**Reduce Ambient Animations & Effects**(環境アニメーションとエフェクトを減らす)と**Reduced paint effects**(描画エフェクトを減らす)があります。どちらも、処理の遅いデバイスで動作を滑らかにします。
+- **smooth**の大部分を**loads**が占める場合、待ち時間の原因は画面ではなく、サーバーかネットワークです。同じWi-Fi上のサーバーのほうが、インターネット経由で接続するサーバーより速くなります。
+- **smooth**が大きく、**loads**がダッシュなら、画面の処理が遅くなっています。テーマを一時的にオフにして(<kbd>Esc</kbd>を3回押すか、アドレスの末尾に`?safe`を付けます)、同じ対象をもう一度タップしてください。大幅に速くなれば、テーマが原因です。作成者に伝えるか、[テーマの動作を軽く保つ](appearance/theme-author-guide.md#keeping-a-theme-fast)を参照してください。
+- **Settings → Appearance → Effects**(設定 → 外観 → エフェクト)には、**Reduce ambient effects**(環境エフェクトを減らす)と**Reduced paint effects**(描画エフェクトを減らす)があります。どちらも、処理の遅いデバイスで動作を滑らかにします。
 
 動作が遅い箇所を報告するときは、その操作の所要時間の行を添えてください。確認が終わったら、**Show tap timings**を再びオフにしてください。
 
@@ -84,11 +84,18 @@ CSRF_TRUSTED_ORIGINS=http://203.0.113.10:7831,https://chat.example.com
 | **No API connection configured for this chat** | チャットに接続がありません。**Connections**(接続)で接続を追加してから、そのチャットで選んでください。[AIプロバイダーへの接続](connections/connecting-to-a-provider.md)を参照してください。 |
 | モデルがパラメーターを受け付けない | **チャット設定 → 詳細パラメーター**を開き、トーストに示されたパラメーターの横にあるスイッチをオフにします。 |
 | モデルがパラメーターを必須だと言う | そのパラメーターのスイッチをオンにします。 |
-| **This model's chat template needs user and assistant messages to take turns** | llama.cppで動かすMistral系のモデルなど、一部のローカルモデルでは、メッセージが交互に並んでいる必要があります。Marinaraは連続したメッセージをまとめて、1回だけ再試行します。それでも続く場合は、**チャット設定 → 詳細パラメーター**で**Post-Processing Messages**(メッセージの後処理)を**Single User Message**(1つのユーザーメッセージ)に設定するか、制約の緩いチャットテンプレートでモデルを動かしてください。 |
+| **This model's chat template needs user and assistant messages to take turns** | llama.cppで動かすMistral系のモデルなど、一部のローカルモデルでは、メッセージが交互に並んでいる必要があります。Marinaraは連続したメッセージをまとめて、1回だけ再試行します。それでも続く場合は、**チャット設定 → 詳細パラメーター**で**Post-processing messages**(メッセージの後処理)を**Send history as one message**(履歴を1つのメッセージとして送信)に設定するか、制約の緩いチャットテンプレートでモデルを動かしてください。 |
 | **The AI returned an empty response. Try sending your message again.** | もう一度送ってください。繰り返し起きる場合は、別のモデルか接続を試します。 |
 | **The model declined this request** | モデルがこの返信の作成を拒否しました。Game Modeでは、[モデルがターンを拒否する](game/getting-started.md#the-model-declines-a-turn)を参照してください。それ以外では、再試行してから、別のモデル、プリセット、キャラクターカードを試してください。 |
 | **A generation is already in progress for this chat** | 返信がまだストリーミング中です。待つか、**Stop**(停止)をクリックしてから、もう一度試します。 |
 | **No connections are marked for the random pool** | ランダム振り分けがオンなのに、プールに接続が1つもありません。接続を追加するか、ランダム振り分けをオフにしてください。 |
+| **The server refused the connection. It may be off, or the port may be wrong.**, **... refused the connection. Is that server running?**, **The server refused the connection. It may be off.** | そのアドレスで待ち受けているサーバーがありません。サーバー(Ollama、LM Studio、KoboldCppなど)を起動し、接続のアドレスにあるポートを確認してください。[ローカルまたはセルフホストのモデルへの接続](connections/local-self-hosted.md#test-the-connection)を参照してください。 |
+| **Marinara couldn't reach the server. Check the address, and that the server is running.**, **Couldn't reach ...**, **Marinara could not reach ...**, **No answer at this address. Is the server running?**, **Couldn't get a reply: your AI connection couldn't be reached.** | Marinaraに応答が届きませんでした。アドレスの入力間違いとインターネット接続を確認してください。ネットワーク上の別のコンピューターのサーバーについては、[別のコンピューターのサーバーに接続する](connections/local-self-hosted.md#reach-a-server-on-another-computer)を参照してください。トンネルのアドレスは期限切れの場合があるため、新しいアドレスを貼り付けてください。 |
+| **Couldn't reach the server. Check your connection, then use Retry on the reply.**, **Server unreachable** | ブラウザーが接続を失った相手は、AIサービスではなくMarinara自身です。Marinaraが動いていることを確認し、返信の**再試行**を使ってください。Androidでは[Termuxを前面に出すまでMarinaraが応答しなくなる](#marinara-stops-responding-until-termux-is-in-the-foreground)を参照してください。 |
+| **The service turned the key down (401). Check the key, or sign in again.**, **Key not accepted (401). Check that you copied all of it.**, **Couldn't get a reply: your AI connection turned the request down. Check its key or account.** | サービスがキーを受け付けませんでした(401または403)。接続にキーを空白なしで貼り付け直し、アカウントが有効で残高があることを確認してください。 |
+| **Nothing was found at this address or model ID (404). Check both.**, **The server answered 404. Check the address.**, **Address not found.** | アドレスには接続できましたが、正しい場所ではありません。OpenAI互換のアドレスは通常`/v1`で終わります(例: `http://localhost:1234/v1`)。モデル名も確認してください。[よく使うローカルサーバーのアドレス](connections/local-self-hosted.md#addresses-of-common-local-servers)を参照してください。 |
+| **This model or its server doesn't accept tool calls. Pick a model that does.**, **One of Professor Mari's tools could not run.** | Professor Mariの接続がツール呼び出しを受け付けない可能性があります。一部のローカルサーバーやプロキシでは対応していません。Professor Mari用に別の接続か、ツール呼び出しに対応したモデルを選んでください。[Professor Mari用の接続を選ぶ](home/professor-mari.md#pick-a-connection-for-her)を参照してください。 |
+| **The server took too long to answer. It may be busy; try again in a moment.** | サーバーが時間内に応答しませんでした。ローカルサーバーがまだモデルを読み込み中か、オンラインサービスが混み合っている可能性があります。少し待ってから送り直してください。テストメッセージは120秒で待機を打ち切り、**キャンセル**ならそれより早く止められます。 |
 | どのメッセージもネットワークエラーで失敗し、コンピューターがプロキシ経由でしかインターネットに出られない | Marinaraにプロキシを設定してください。[外向きのHTTPプロキシ](CONFIGURATION.md#outbound-http-proxy)を参照してください。 |
 
 ## アップデートの後
@@ -285,7 +292,7 @@ pnpm --config.trustPolicy=off --config.confirmModulesPurge=false install --froze
 
 ## Card Browserの問題
 
-**Card Browser**(カードブラウザー)は、公開されているキャラクターサイトを検索します。**Characters**(キャラクター)パネルか**Personas**(ペルソナ)パネルの上部にある**Download**(ダウンロード)ボタンから開きます。
+**Card Browser**(カードブラウザー)は、公開されているキャラクターサイトを検索します。**ライブラリー → キャラクター**または**ライブラリー → ペルソナ**の上部にある**オンラインで探す**から開きます。(クラシックレイアウトでは、**Characters**(キャラクター)パネルか**Personas**(ペルソナ)パネルの上部にある**Download**(ダウンロード)ボタンです。)
 
 - **JannyAIでCloudflareのブロックが表示される。** 同じブラウザーでJannyAIのサイトを一度開いてチャレンジを解除してから、もう一度試してください。
 - **再起動後にPygmalionのログインが切れる。** 仕様どおりです。このログイン情報は、サーバーのメモリー上にだけ存在します。ログインのウィンドウを開いて、トークンを貼り付け直してください。

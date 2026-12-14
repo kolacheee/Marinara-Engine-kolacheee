@@ -127,7 +127,7 @@ Para volver al predeterminado, escribe `/impersonate_prompt reset`. El alias es 
 
 Las Quick replies añaden alternativas a **Send** con un solo clic, así que no necesitas escribir un comando slash.
 
-Las respuestas rápidas están activadas de forma predeterminada, con las tres acciones. Para cambiarlas:
+Las respuestas rápidas están activadas de forma predeterminada, con las tres acciones que puedes elegir en Configuración. En un chat de Roleplay, el menú muestra cuatro, porque **Suplantar** trae su opción complementaria (**Suplantar como borrador** o **Suplantar y publicar**). Para cambiarlas:
 
 1. Abre **Configuración → Chateando → Cuadro de mensaje**.
 2. Desactiva **Respuestas rápidas** para ocultar el botón, o despliégalo para elegir qué acciones aparecen.

@@ -6,8 +6,9 @@ Todas las ramas de un chat se agrupan. En la lista de chats, el chat conserva un
 
 ## Ramificar desde aquí
 
-1. Toca el mensaje (en una computadora, pasa el cursor sobre él) para mostrar la barra de acciones del mensaje.
-2. Haz clic en **Branch from here** (Ramificar desde aquí), el pequeño icono de ramificación.
+1. En una computadora, pasa el cursor sobre el mensaje para mostrar sus botones. En un teléfono o tableta, mantén pulsado el mensaje.
+2. Haz clic en **Branch from here** (Ramificar desde aquí), el pequeño icono de ramificación. Si no está en el mensaje, está en **⋯** (**Más acciones**).
+3. En el cuadro de diálogo **¿Crear una rama nueva?**, haz clic en **Crear rama**.
 
 Marinara copia el chat hasta ese mensaje, incluido, en una rama nueva. Hasta que la renombres, se muestra con el nombre del chat y un número de rama, como **Wren · rama 3**. El número se queda con esa rama: eliminar otra rama no cambia la numeración de las restantes, y una rama nueva nunca reutiliza el número de una rama eliminada.
 
@@ -30,21 +31,20 @@ Abre **Ajustes del chat** y despliega **Ramas de chat**, debajo de **Nombre del 
 
 La sección lista todas las ramas del chat y muestra primero la que estás viendo. Cada fila muestra el nombre para mostrar y la hora de la última actualización. Haz clic en una fila para cambiar a esa rama.
 
-Botones encima de la lista:
+Botones encima de la lista. Cada uno tiene un icono y un nombre corto. En un panel estrecho de Ajustes del chat solo se muestran los iconos; pasa el cursor sobre uno para ver su nombre.
 
 | Botón | Qué hace |
 | --- | --- |
-| **Branch graph** (Gráfico de ramas) | Abre la ventana del gráfico. Ver más abajo. |
-| **JSONL**, **Text**, **Markdown**, **Story** | Exportan la rama que estás viendo. Consulta [Exportar e importar chats](export-import.md). |
-| **Export a range** (Exportar un intervalo) | Exporta parte del chat. No está en Game. Consulta [Exportar e importar chats](export-import.md#export-part-of-a-chat). |
+| **Gráfico de ramas** (icono de líneas ramificadas) | Abre la ventana del gráfico. Ver más abajo. |
 | **Import** (Importar) | Añade un archivo `.jsonl` como una rama nueva. Ver más abajo. |
-| **Stats** (Estadísticas) | Abre las estadísticas del chat de la rama que estás viendo. |
+| **Exportar** | Abre un menú: **JSONL**, **Texto sin formato**, **Markdown** y **Historia** exportan la rama que estás viendo. Consulta [Exportar e importar chats](export-import.md). **Exportar un intervalo…** exporta parte del chat (no en Game). Consulta [Exportar e importar chats](export-import.md#export-part-of-a-chat). |
+| **Stats** (Estadísticas, icono de gráfico de barras) | Abre las estadísticas del chat de la rama que estás viendo. |
 
 ### Ver el gráfico de ramas
 
 El gráfico muestra dónde se separó cada rama, algo que la lista no puede mostrar.
 
-1. Abre **Ramas de chat** y haz clic en **Branch graph**. Haz clic otra vez para cerrar el gráfico.
+1. Abre **Ramas de chat** y haz clic en **Gráfico de ramas** (el icono de líneas ramificadas, "Abrir el gráfico de ramas"). Haz clic otra vez para cerrar el gráfico.
 
 El gráfico se abre en una ventana propia que puedes mover y redimensionar. En un teléfono, se abre como un panel. Cada chat del grupo tiene una fila, en el mismo orden que la lista de chats. Los mensajes van de izquierda a derecha, un punto por mensaje.
 
@@ -68,11 +68,11 @@ Un nombre vacío o sin cambios se ignora.
 ### Eliminar una rama
 
 1. En **Ramas de chat**, haz clic en el botón de la papelera de la fila de la rama.
-2. En el cuadro de diálogo **Delete Branch** (Eliminar rama) ("Delete this branch? Messages will be lost."), haz clic en **Delete** (Eliminar).
+2. En el cuadro de diálogo **Delete Branch** (Eliminar rama) ("¿Eliminar esta rama? Irá a Eliminados recientemente, donde podrás restaurarla durante 30 días."), haz clic en **Delete** (Eliminar).
 
 Esto quita solo esa rama y sus mensajes. Las demás ramas se quedan.
 
-Con dos ramas o más, aparece **Delete All Branches** (Eliminar todas las ramas) en la parte inferior de la sección. Pregunta "Delete all N branches? This cannot be undone." Confirma con **Delete All** (Eliminar todas). También puedes empezar desde la lista de chats: al eliminar un chat con ramas, se ofrecen **Delete This Branch Only** (Eliminar solo esta rama) y **Delete All N branches** (Eliminar las N ramas). Consulta [Gestionar tu lista de chats](managing-chats.md#delete-a-chat).
+Con dos ramas o más, aparece **Delete All Branches** (Eliminar todas las ramas) en la parte inferior de la sección. Pregunta "¿Eliminar las N ramas? Irán a Eliminados recientemente, donde podrás restaurarlas durante 30 días." Confirma con **Eliminar todos**. También puedes empezar desde la lista de chats: al eliminar un chat con ramas, se ofrecen **Delete This Branch Only** (Eliminar solo esta rama) y **Delete All N branches** (Eliminar las N ramas). Consulta [Gestionar tu lista de chats](managing-chats.md#delete-a-chat).
 
 ### Importar un archivo como rama nueva
 

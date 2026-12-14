@@ -18,7 +18,7 @@ Na pierwszą próbę wybierz **Static Result** (stały wynik): nie potrzebuje ni
 2. Wpisz nazwę małymi literami w formacie snake_case, np. `check_weather`. Dokładnie tej nazwy AI używa do wywołania narzędzia. Nazwa zaczyna się od małej litery, a dalej zawiera małe litery, cyfry i podkreślenia.
 3. Wypełnij pole **Description** (opis). Napisz je jak instrukcję dla AI, bo AI czyta je, żeby zdecydować, kiedy wywołać narzędzie. Przykład: `Get the current weather for a city the user names.`
 4. Dodaj parametry, których narzędzie potrzebuje (zobacz [Dodawanie parametrów](#add-parameters)).
-5. Wybierz **Execution Type** (typ wykonania): **Static Result**, **Webhook** albo **Script** (skrypt).
+5. Wybierz typ z listy rozwijanej **Typ wykonania**: **Stały wynik**, **Webhook** albo **Skrypt**. Opis typu pojawia się pod listą.
 6. Wypełnij pole właściwe dla tego typu (zobacz [Wybór typu wykonania](#choose-an-execution-type)).
 7. Kliknij **Save** (zapis). Obok przycisku mignie zielony napis **Saved**.
 
@@ -37,7 +37,7 @@ Na stronie **Własne narzędzia** każde narzędzie na liście pokazuje nazwę, 
 - **⋯** przy narzędziu (lub kliknięcie go prawym przyciskiem myszy) udostępnia **Eksportuj**, **Zaznacz** i **Usuń**.
 - **Zaznacz** nad listą pozwala wybrać kilka narzędzi, a potem użyć **Eksportuj** lub **Usuń** na pasku pod listą.
 
-W klasycznym układzie nagłówek **Funkcje** zawiera **Utwórz funkcję**, **Importuj funkcje z ZIP lub JSON** i **Eksportuj funkcje do ZIP**, a każdy wiersz ma **Edytuj funkcję** i **Usuń funkcję**.
+W klasycznym układzie nagłówek **Narzędzia** zawiera **Create tool** (utwórz narzędzie), **Import tools from ZIP or JSON** i **Export tools to ZIP**, a każdy wiersz ma **Edit tool** (edytuj narzędzie) i **Usuń narzędzie**.
 
 ## Dodawanie parametrów
 
@@ -57,7 +57,7 @@ Jeśli AI nigdy nie wywołuje zaimportowanego narzędzia, jego parametry mogą b
 
 ### Static Result
 
-Narzędzie typu **Static Result** za każdym razem zwraca ten sam tekst. Nie potrzebuje żadnej zewnętrznej usługi. Na jego kafelku widnieje napis **Returns a fixed string when called.**
+Narzędzie typu **Static Result** za każdym razem zwraca ten sam tekst. Nie potrzebuje żadnej zewnętrznej usługi. Jego opis brzmi **Returns a fixed string when called.**
 
 Jedyne pole to **Static Result**, wieloliniowe pole tekstowe. Jeśli zostawisz je puste, narzędzie zwraca `OK`.
 
@@ -71,7 +71,7 @@ Gdy AI wywoła `store_hours`, otrzymuje ten tekst razem z nazwą narzędzia i pr
 
 ### Webhook
 
-Narzędzie typu **Webhook** wysyła wywołanie pod adres internetowy i zwraca AI odpowiedź tej usługi. Webhook to adres, który przyjmuje dane i odsyła dane z powrotem. Na jego kafelku widnieje napis **Sends a POST request to an external URL.**
+Narzędzie typu **Webhook** wysyła wywołanie pod adres internetowy i zwraca AI odpowiedź tej usługi. Webhook to adres, który przyjmuje dane i odsyła dane z powrotem. Jego opis brzmi **Sends a POST request to an external URL.**
 
 Jedyne pole to **Webhook URL** (adres webhooka). Aplikacja wysyła żądanie POST, czyli przesyła dane do usługi internetowej. Treść żądania to JSON, prosty tekstowy format zapisu uporządkowanych danych, o takim kształcie:
 
@@ -102,9 +102,9 @@ Jeśli to nie zadziałało: sprawdź, czy adres zaczyna się od `https://` i czy
 
 ### Script
 
-Narzędzie typu **Script** uruchamia krótki fragment kodu JavaScript na serwerze i zwraca wynik. JavaScript to popularny język programowania. Na jego kafelku widnieje napis **Runs a JavaScript expression server-side.**
+Narzędzie typu **Script** uruchamia krótki fragment kodu JavaScript na serwerze i zwraca wynik. JavaScript to popularny język programowania. Jego opis brzmi **Runs a JavaScript expression server-side.**
 
-Narzędzia skryptowe są domyślnie wyłączone. Jeśli serwer ich nie włączył, kafelek **Script** jest wyszarzony i pojawia się bursztynowa plakietka **Script disabled**. Żeby je włączyć, administrator serwera dopisuje tę linię do pliku `.env` serwera i uruchamia ponownie aplikację Marinara:
+Narzędzia skryptowe są domyślnie wyłączone. Jeśli serwer ich nie włączył, **Skrypt** jest wyszarzony na liście rozwijanej **Typ wykonania**, a bursztynowy baner informuje: **Narzędzia typu Script są wyłączone na tym serwerze.** Żeby je włączyć, administrator serwera dopisuje tę linię do pliku `.env` serwera. Marinara sama wykrywa zmianę, więc restart nie jest potrzebny (zobacz [Przełączniki funkcji](../configuration/features.md#server-switches-in-env)); potem odśwież stronę.
 
 ```text
 CUSTOM_TOOL_SCRIPT_ENABLED=true
@@ -129,7 +129,7 @@ Skrypt uruchamia prawdziwy kod na twoim serwerze, wewnątrz piaskownicy (odgrodz
 
 Piaskownica nie jest pełną izolacją na poziomie systemu operacyjnego. Ktoś, kto może tworzyć narzędzia, nadal może napisać skrypt marnujący procesor albo pamięć. Włączaj narzędzia skryptowe tylko na serwerach, którym ufasz, i zachowaj ostrożność przy skryptach napisanych przez inne osoby.
 
-Jeśli to nie zadziałało: gdy kafelek **Script** jest wyszarzony, poproś administratora o ustawienie `CUSTOM_TOOL_SCRIPT_ENABLED=true` i ponowne uruchomienie.
+Jeśli to nie zadziałało: gdy **Skrypt** jest wyszarzony, poproś administratora o ustawienie `CUSTOM_TOOL_SCRIPT_ENABLED=true`, a potem odśwież stronę.
 
 ### Dołączanie ukrytego kontekstu czatu
 
@@ -161,7 +161,7 @@ Aby ograniczyć czat do wybranego zestawu:
 2. Zaznacz narzędzia, które chcesz. Lista łączy narzędzia wbudowane i własne.
 3. Kliknij **Dodaj wybrane**.
 
-Po dodaniu choćby jednego narzędzia w tym czacie działają tylko dodane narzędzia. Przycisk **Nowa własna funkcja** w oknie wyboru przenosi do edytora narzędzia.
+Po dodaniu choćby jednego narzędzia w tym czacie działają tylko dodane narzędzia. **Nowa własna funkcja**, przycisk pod **Dodaj funkcje**, otwiera edytor nowego narzędzia.
 
 Czaty Game mogą używać osobnego połączenia do planowania narzędzi. Jego koszt i działanie opisuje sekcja [Opcjonalne planowanie narzędzi i wyszukiwanie w lorebookach](../game/getting-started.md#optional-tool-planning-and-lore-searches).
 
@@ -179,9 +179,11 @@ Nadal trzeba włączyć **Pozwól modelowi używać narzędzi** w sekcji **Wywo�
 
 ## Eksport i import narzędzi
 
-- Żeby wyeksportować jedno narzędzie, otwórz je i kliknij **Eksportuj funkcję**. Zapisuje się plik `.json`.
-- Żeby wyeksportować wszystkie narzędzia, kliknij **Eksportuj funkcje do ZIP**.
-- Żeby zaimportować, kliknij **Importuj funkcje z ZIP lub JSON** i wskaż plik `.json` albo `.zip`. Komunikat podaje, ile narzędzi zaimportowano.
+- Żeby wyeksportować jedno narzędzie, otwórz je i wybierz **Eksportuj** w menu **⋯** u góry edytora albo wybierz **Eksportuj** w menu **⋯** narzędzia na liście. Zapisuje się plik `.json`.
+- Żeby wyeksportować wszystkie narzędzia, kliknij **Eksportuj wszystko** nad listą.
+- Żeby zaimportować, kliknij **Importuj** nad listą i wskaż plik `.json` albo `.zip`. Komunikat podaje, ile narzędzi zaimportowano.
+
+W klasycznym układzie są to **Export tool**, **Export tools to ZIP** i **Import tools from ZIP or JSON**.
 
 Eksport pomija każdy zapisany **Webhook URL**. Po zaimportowaniu narzędzia Webhook wpisz jego adres ponownie.
 

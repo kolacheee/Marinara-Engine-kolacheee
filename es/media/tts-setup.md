@@ -7,7 +7,7 @@ Text to Speech (TTS, texto a voz) lee en voz alta los mensajes del chat y la nar
 1. Abre **Biblioteca → Conexiones** y haz clic en **Nueva conexión**.
 2. Haz clic en la pestaña **Voz**, elige un servicio y pega tu clave en **API key**. Haz clic en **Conectar**.
 3. En **Found in … — use it for:** (Encontrado en … — usar para:), marca **Voice** y luego haz clic en **Done** (Listo). Elegir un modelo de voz es lo que activa la función.
-4. Haz clic en **Tareas ›** debajo de **Modelo principal**, haz clic en **Voz**, luego en **Ajustes de voz** al final de la ventana y en **Probar** para oír una muestra. En un chat, haz clic en **Hablar** debajo de un mensaje.
+4. Haz clic en **Tareas ›** debajo de **Modelo principal**. Haz clic en el icono de controles deslizantes al final de la fila **Voz** para abrir **Ajustes de voz** y luego en **Probar** para oír una muestra. En un chat, haz clic en **Hablar** debajo de un mensaje. En un teléfono o una tableta, mantén pulsado el mensaje y toca **Hablar**.
 
 ## Activar Text to Speech
 
@@ -17,6 +17,8 @@ Elegir un modelo para la tarea **Voice** activa Text to Speech. No hace que nada
 2. Elige un modelo de voz de una de tus conexiones, o un motor de voz en este dispositivo, como **Local PocketTTS** (PocketTTS local). La tarea **Voz** muestra tu elección.
 3. ¿Aún no tienes una conexión de voz? Haz clic en **Nueva conexión** al pie de la ventana, o en **Nueva conexión** en la página Connections y abre la pestaña **Voice**.
 4. Para desactivar Text to Speech, vuelve a hacer clic en **Voice** y elige **Turn voice off** (Desactivar la voz). Mientras está desactivado, no se lee nada en voz alta.
+
+Para abrir **Ajustes de voz**, haz clic en el icono de controles deslizantes al final de la fila **Voz** en la página **Tareas**. Para un motor de voz en este dispositivo, como **PocketTTS local**, también puedes abrir **Biblioteca → Conexiones**, hacer clic en él en **En este dispositivo** y luego en **Abrir sus ajustes**.
 
 Un servicio de voz es el servicio que produce el audio. Marinara admite estos:
 
@@ -34,7 +36,7 @@ Las solicitudes pasan por el propio servidor de Marinara. Tu API key se guarda c
 Si ya añadiste una conexión de **Audio** (consulta [Proveedores de IA compatibles](../connections/providers-reference.md#audio)), no necesitas volver a introducir sus datos. Sus modelos de voz aparecen en el selector **Voice**.
 
 1. Haz clic en **Voz** en la página **Tareas** y elige el modelo.
-2. Haz clic en **Ajustes de voz** al final de la ventana. Elige tus voces y los demás ajustes.
+2. Haz clic en el icono de controles deslizantes al final de la fila **Voz** para abrir **Ajustes de voz**. Elige tus voces y los demás ajustes.
 
 Marinara entonces usa la dirección, la clave, el modelo y el **Request timeout (seconds)** (Tiempo de espera de la solicitud: segundos) de esa conexión, así que los ajustes de voz no muestran esos campos. La clave se queda en la conexión y nunca se copia en los ajustes de voz ni se envía a tu navegador. Los cambios en la conexión, como una clave nueva, se aplican de inmediato.
 
@@ -67,7 +69,7 @@ PocketTTS no está integrado en Marinara. Instala [el servidor oficial de Pocket
 
 Usa **Servidor de voz propio** para un servidor de voz que ejecutes tú y que acepte el formato de voz de OpenAI, como Kokoro o AllTalk. Marinara no lo instala ni lo inicia.
 
-1. Haz clic en **Conexiones** en la barra superior y luego en **Añadir**.
+1. Abre **Biblioteca → Conexiones** y haz clic en **Nueva conexión**.
 2. Haz clic en **Voz** en las fichas de tipo y luego en **Servidor de voz propio**. Tiene la etiqueta **Autoalojado**.
 3. Escribe la dirección en **Dirección del servidor**. Puede ser la dirección `/v1` del servidor, como `http://localhost:8880/v1`, o su URL completa de voz terminada en `/audio/speech`.
 4. Si el servidor necesita una clave, pégala en **API key (opcional)**. Haz clic en **Conectar**.
@@ -79,7 +81,7 @@ Si no funcionó: un error que dice "TTS provider unreachable" significa que Mari
 
 ### Tiempo de espera de la solicitud
 
-Marinara espera hasta 60 segundos por cada línea hablada. Un servidor de voz en tu propia computadora, sobre todo en una laptop, puede necesitar más tiempo para una línea larga. Sube **Tiempo de espera de la solicitud (segundos)** en **Más**, dentro de **Ajustes de voz** (abre **Voz** en la página **Tareas** y luego **Ajustes de voz**). El rango es de 10 a 3.600 segundos.
+Marinara espera hasta 60 segundos por cada línea hablada. Un servidor de voz en tu propia computadora, sobre todo en una laptop, puede necesitar más tiempo para una línea larga. Sube **Tiempo de espera de la solicitud (segundos)** en **Más**, dentro de **Ajustes de voz** (en la página **Tareas**, haz clic en el icono de controles deslizantes al final de la fila **Voz**). El rango es de 10 a 3.600 segundos.
 
 Una conexión de Audio tiene su propio **Request timeout (seconds)**, debajo de **Default voice** (Voz predeterminada) en la ventana **Edit model** (Editar modelo) de su modelo y en **Voice settings**. Los chats que hablan mediante una conexión de Audio, incluida una elegida para la tarea **Voice**, usan ese límite. El límite de **Voice settings** cubre la voz que usa esos ajustes, incluido **Preview**. Si una línea tarda demasiado, el error indica cuántos segundos esperó Marinara y qué ajuste debes subir.
 
@@ -179,7 +181,7 @@ Activa **Roleplay speaker extractor** (Identificación de hablantes en Roleplay)
 
 ## Hablar un solo mensaje
 
-Una vez que hay un modelo en la tarea **Voice**, aparece un botón **Speak** (un icono de micrófono) en la barra de herramientas debajo de cada mensaje de personaje o de narrador.
+Una vez que hay un modelo en la tarea **Voice**, aparece un botón **Speak** (un icono de altavoz) en la barra de herramientas debajo de cada mensaje de personaje o de narrador. En un teléfono o una tableta, mantén pulsado el mensaje y toca **Hablar** en las acciones que se abren.
 
 - Haz clic en **Speak** para leerlo. El botón muestra un estado de carga mientras obtiene el audio.
 - Con **Identificación de hablantes en Roleplay** activado, **Hablar** en una respuesta de Roleplay primero pregunta al identificador quién dice cada línea, salvo que la reproducción automática ya lo haya hecho. Es una solicitud adicional, y el estado de carga incluye la espera.

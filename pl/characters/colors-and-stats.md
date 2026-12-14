@@ -20,17 +20,17 @@ Każdy z nich ustaw w polu wyboru koloru albo wpisz wartość:
 
 | Pole | Co koloruje | Przykładowa wartość |
 | --- | --- | --- |
-| **Name Display Color** | Imię. Przyjmuje też gradient, zobacz niżej. | `#f59e0b` |
-| **Dialogue Highlight Color** | Tekst w cudzysłowach dialogowych. | `#ffd700` |
-| **Message Box Color** | Tło dymka wiadomości w trybie Roleplay. | `#123456` |
+| **Kolor wyświetlanego imienia** | Imię. Przyjmuje też gradient, zobacz niżej. | `#f59e0b` |
+| **Kolor wyróżnienia dialogów** | Tekst w cudzysłowach dialogowych. | `#ffd700` |
+| **Kolor pola wiadomości** | Tło dymka wiadomości w trybie Roleplay. | `#123456` |
 
-**Name Display Color** przyjmuje też gradient CSS, czyli płynne przejście między kolorami:
+**Kolor wyświetlanego imienia** przyjmuje też gradient CSS, czyli płynne przejście między kolorami:
 
 ```text
 linear-gradient(90deg, #f59e0b, #ef4444)
 ```
 
-**Inne imiona** (przezwiska, pełne imiona i nazwiska lub tytuły, takie jak `Clark Kent, Kal-El, Mr. Kent`) są w zakładce **Metadane**, pod polem **Imię**. W czatach Roleplay przybierają w wiadomościach kolor imienia, tak jak główne imię. Włącz to osobno dla czatu: **Koloruj imiona postaci w tekście** w **Ustawienia czatu → Postacie** oraz **Koloruj imię persony w tekście** w **Ustawienia czatu → Persona**.
+**Inne imiona** (przezwiska, pełne imiona i nazwiska lub tytuły, takie jak `Clark Kent, Kal-El, Mr. Kent`) są w sekcji **Szczegóły**, pod polem **Imię**. W czatach Roleplay przybierają w wiadomościach kolor imienia, tak jak główne imię. Włącz to osobno dla czatu: **Koloruj imiona postaci w tekście** w **Ustawienia czatu → Postacie** oraz **Koloruj imię persony w tekście** w **Ustawienia czatu → Persona**.
 
 Aby zmienić przezroczystość, użyj **Ustawienia → Roleplay → Wiadomości Roleplay → Nieprzezroczystość tła wiadomości w trybie Roleplay**.
 
@@ -55,7 +55,7 @@ Zakładki **Stats** postaci i persony mają różny układ.
 
 ### Statystyki postaci
 
-Postać ma jeden przełącznik, **Enable Roleplay Stats** (Włącz Statystyki Roleplay). Gdy jest wyłączony, nic poniżej nie jest widoczne ani wysyłane. Po włączeniu pojawiają się dwie sekcje:
+Postać ma jeden przełącznik, **Włącz statystyki Roleplay**. Gdy jest wyłączony, nic poniżej nie jest widoczne ani wysyłane. Po włączeniu pojawiają się dwie sekcje:
 
 - **Pools** (pule) to nazwane paski z wartością bieżącą, wartością maksymalną i kolorem. Nowe postacie mają na starcie HP i MP, każde na poziomie 100 ze 100.
 - **Attributes** (atrybuty) to nazwane liczby. Nowe postacie mają na starcie STR, DEX, CON, INT, WIS i CHA, każdy o wartości 10.
@@ -71,7 +71,7 @@ W nowym układzie pule, atrybuty i pola trackerów mają własną sekcję **Stat
 Zakładka **Stats** persony ma dwa osobne bloki, każdy z własnym przełącznikiem.
 
 - **Paski stanu persony**, włączane przełącznikiem **Włącz statystyki persony**, śledzą potrzeby fizyczne i psychiczne. Paski startowe to Satiety, Energy, Hygiene i Mood, każdy na poziomie 100 ze 100. W sekcji **Paski stanu** każdy pasek ma kolor, ikonę, nazwę i wartość maksymalną. Kliknij **Dodaj**, aby dodać pasek, a X, aby go usunąć.
-- **Enable Roleplay Stats** (Włącz Statystyki Roleplay) działa tak samo jak w karcie postaci. Daje personie sekcję **Pools** (na starcie HP i MP na poziomie 100 ze 100) oraz sekcję **Attributes** (na starcie STR, DEX, CON, INT, WIS i CHA o wartości 10).
+- **Włącz statystyki Roleplay** działa tak samo jak w karcie postaci. Daje personie sekcję **Pools** (na starcie HP i MP na poziomie 100 ze 100) oraz sekcję **Attributes** (na starcie STR, DEX, CON, INT, WIS i CHA o wartości 10).
 
 #### Kopiowanie i wklejanie pasków stanu jako JSON
 
@@ -101,7 +101,7 @@ Znajdująca się pod blokiem sekcja **Roleplay Stats** (Statystyki Roleplay) zaw
 
 ### Ikona trybu Game Mode
 
-Obie zakładki **Stats** mają blok **Game Mode Icon** (ikona trybu Game Mode). Ustawia on obraz na okrągłym tokenie tej postaci lub persony na planszy podczas walki w trybie Game Mode. Mały token obok opcji pokazuje, co pojawi się na planszy.
+Obie zakładki **Stats** mają blok **Ikona trybu Game Mode**. Ustawia on obraz na okrągłym tokenie tej postaci lub persony na planszy podczas walki w trybie Game Mode. Mały token obok opcji pokazuje, co pojawi się na planszy.
 
 - **Avatar** (awatar) to opcja domyślna. Używa awatara, a gdy go nie ma, inicjałów.
 - **Custom image** (własny obraz) używa obrazu z galerii danej karty. Wybierz jeden z pokazanych tam obrazów albo prześlij nowy, który zostanie dodany do galerii. Zanim z tego skorzystasz, zapisz kartę co najmniej raz.
@@ -128,7 +128,7 @@ Niektóre zestawy zasad zawierają gotowe zaklęcia, ataki i zdolności. Listy, 
 
 Arkusz zestawu zasad, którego nie masz zainstalowanego, zostaje zachowany. Wyświetla się jako jedna linia z przyciskiem **Remove** (usuń), nigdy nie trafia do AI, znów da się go edytować po zainstalowaniu tego zestawu i przenosi się razem z kartą przy eksporcie. Arkusz zainstalowanego zestawu zasad, którego ta wersja aplikacji nie potrafi odczytać, na przykład zapisany przez nowszą wersję, również zostaje zachowany bez zmian. Jego wpis oferuje tylko **Remove this sheet** (usuń ten arkusz), więc nowy arkusz nigdy go przypadkiem nie nadpisze. Każdy arkusz może mieć najwyżej 64 KB.
 
-Arkusze zestawów zasad są niezależne od **Enable Roleplay Stats** (Włącz Statystyki Roleplay). Gra na własnych zasadach aplikacji Marinara Engine je pomija. Gra na zestawie zasad używa do testów arkusza zamiast opisanych wyżej atrybutów (Attributes).
+Arkusze zestawów zasad są niezależne od **Włącz statystyki Roleplay**. Gra na własnych zasadach aplikacji Marinara Engine je pomija. Gra na zestawie zasad używa do testów arkusza zamiast opisanych wyżej atrybutów (Attributes).
 
 ## Jak agenci aktualizują statystyki
 
@@ -137,7 +137,7 @@ Zakładka **Stats** ustawia stan początkowy czatu. Agenci aktualizują tylko wa
 | Wartość | Kto ją zmienia |
 | --- | --- |
 | **Pools** postaci, takie jak HP | Agent **Character Tracker**, na podstawie walki, leczenia i wydarzeń fabularnych. Nie śledzi persony gracza. |
-| **Persona Status Bars** | Agent **Persona Stats**, po każdej wiadomości. |
+| **Paski stanu persony** | Agent **Persona Stats**, po każdej wiadomości. |
 | **Pule** persony, takie jak HP | Agent **Persona Stats**, gdy w jego sekcji **Pola persony** włączona jest opcja **Pule RPG**. Każdy czat zaczyna od wartości zapisanych tutaj. |
 | **Roleplay Stats** (Statystyki Roleplay), takie jak STR i DEX | Żaden agent. Są wysyłane razem z kartą na potrzeby walki i trybu Game Mode oraz opcjonalnych rzutów w trybie Roleplay lub Game Mode. |
 

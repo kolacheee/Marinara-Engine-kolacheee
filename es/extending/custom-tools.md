@@ -18,7 +18,7 @@ Para una primera prueba, elige **Static Result**: no necesita nada más.
 2. Escribe un nombre en snake_case en minúsculas, como `check_weather`. Es el nombre exacto que usa la IA para llamarla. Empieza con una letra minúscula y luego usa letras minúsculas, números y guiones bajos.
 3. Rellena **Description** (Descripción). Escríbela como una instrucción para la IA, porque la IA la lee para decidir cuándo llamar a la herramienta. Ejemplo: `Get the current weather for a city the user names.`
 4. Añade los parámetros que necesite la herramienta (consulta [Añadir parámetros](#add-parameters)).
-5. Elige un **Execution Type** (Tipo de ejecución): **Static Result**, **Webhook** o **Script**.
+5. Elige un tipo en el menú desplegable **Tipo de ejecución**: **Static Result**, **Webhook** o **Script**. La descripción del tipo aparece debajo del menú desplegable.
 6. Rellena el campo de ese tipo (consulta [Elegir un tipo de ejecución](#choose-an-execution-type)).
 7. Haz clic en **Save** (Guardar). Aparece un destello verde **Saved** cerca del botón.
 
@@ -37,7 +37,7 @@ En la página **Custom tools**, cada herramienta de la lista muestra su nombre, 
 - **⋯** en una herramienta (o haz clic en ella con el botón derecho) contiene **Export** (Exportar), **Select** (Seleccionar) y **Delete** (Eliminar).
 - **Select**, encima de la lista, te permite elegir varias herramientas y luego **Export** o **Delete** desde la barra que hay debajo de la lista.
 
-En el diseño clásico, el encabezado de **Functions** tiene **Create function**, **Import functions from ZIP or JSON** y **Export functions to ZIP**, y cada fila tiene **Edit function** y **Delete Function**.
+En el diseño clásico, el encabezado **Herramientas** tiene **Crear función**, **Importar funciones desde ZIP o JSON** y **Exportar funciones a ZIP**, y cada fila tiene **Editar la función** y **Eliminar herramienta**.
 
 ## Añadir parámetros
 
@@ -57,7 +57,7 @@ Si parece que la IA nunca llama a una herramienta importada, puede que sus pará
 
 ### Static Result
 
-Una herramienta **Static Result** devuelve el mismo texto cada vez. No necesita ningún servicio externo. Su tarjeta dice **Returns a fixed string when called.**
+Una herramienta **Static Result** devuelve el mismo texto cada vez. No necesita ningún servicio externo. Su descripción dice **Returns a fixed string when called.**
 
 El único campo es **Static Result**, un cuadro de varias líneas. Si lo dejas vacío, la herramienta devuelve `OK`.
 
@@ -71,7 +71,7 @@ Cuando la IA llama a `store_hours`, recibe ese texto junto con el nombre de la h
 
 ### Webhook
 
-Una herramienta **Webhook** envía la llamada a una dirección web y devuelve a la IA la respuesta de ese servicio. Un webhook es una dirección que acepta datos y devuelve datos. Su tarjeta dice **Sends a POST request to an external URL.**
+Una herramienta **Webhook** envía la llamada a una dirección web y devuelve a la IA la respuesta de ese servicio. Un webhook es una dirección que acepta datos y devuelve datos. Su descripción dice **Sends a POST request to an external URL.**
 
 El único campo es **Webhook URL**. La app envía una solicitud POST, que es una forma de enviar datos a un servicio web. El cuerpo es JSON, un formato de texto plano para datos estructurados, con esta forma:
 
@@ -102,9 +102,9 @@ Si no funcionó: comprueba que la dirección empieza con `https://` y es accesib
 
 ### Script
 
-Una herramienta **Script** ejecuta un fragmento corto de JavaScript en el servidor y devuelve el resultado. JavaScript es un lenguaje de programación común. Su tarjeta dice **Runs a JavaScript expression server-side.**
+Una herramienta **Script** ejecuta un fragmento corto de JavaScript en el servidor y devuelve el resultado. JavaScript es un lenguaje de programación común. Su descripción dice **Runs a JavaScript expression server-side.**
 
-Las herramientas de tipo script están desactivadas de forma predeterminada. Si tu servidor no las ha activado, la tarjeta **Script** aparece atenuada y se muestra una etiqueta ámbar **Script disabled**. Para activarlas, el administrador del servidor añade esta línea al archivo `.env` del servidor y reinicia Marinara:
+Las herramientas de tipo script están desactivadas de forma predeterminada. Si tu servidor no las ha activado, **Script** aparece atenuado en el menú desplegable **Tipo de ejecución**, y un aviso ámbar dice **Las herramientas Script están desactivadas en este servidor.** Para activarlas, el administrador del servidor añade esta línea al archivo `.env` del servidor. Marinara detecta el cambio por sí solo, así que no hace falta reiniciar (consulta [Interruptores de funciones](../configuration/features.md#server-switches-in-env)); después, recarga la página.
 
 ```text
 CUSTOM_TOOL_SCRIPT_ENABLED=true
@@ -129,7 +129,7 @@ Un script ejecuta código real en tu servidor, dentro de un sandbox (un área ai
 
 El sandbox no es un aislamiento completo del sistema operativo. Alguien que pueda crear herramientas todavía podría escribir un script que desperdicie CPU o memoria. Activa las herramientas de tipo script solo en servidores en los que confíes, y ten cuidado con los scripts escritos por otras personas.
 
-Si no funcionó: cuando la tarjeta **Script** esté atenuada, pide al administrador que ponga `CUSTOM_TOOL_SCRIPT_ENABLED=true` y reinicie.
+Si no funcionó: cuando **Script** esté atenuado, pide al administrador que ponga `CUSTOM_TOOL_SCRIPT_ENABLED=true` y luego recarga la página.
 
 ### Incluir contexto oculto del chat
 
@@ -161,7 +161,7 @@ Para limitar un chat a un conjunto elegido:
 2. Marca las herramientas que quieras. La lista mezcla herramientas integradas y personalizadas.
 3. Haz clic en **Añadir seleccionadas**.
 
-Una vez que añades herramientas, solo esas herramientas funcionan en ese chat. **Nueva función personalizada** en el selector lleva al editor de herramientas.
+Una vez que añades herramientas, solo esas herramientas funcionan en ese chat. **Nueva función personalizada**, el botón debajo de **Añadir funciones**, abre el editor para una herramienta nueva.
 
 Los chats de Game pueden usar una conexión independiente para planificar herramientas. Consulta [Planificación opcional de herramientas y búsquedas de trasfondo](../game/getting-started.md#optional-tool-planning-and-lore-searches) para conocer su coste y funcionamiento.
 
@@ -179,9 +179,11 @@ Sigues teniendo que activar **Permitir que el modelo use herramientas** en la se
 
 ## Exportar e importar herramientas
 
-- Para exportar una herramienta, ábrela y haz clic en **Export tool** (Exportar herramienta). Esto guarda un archivo `.json`.
-- Para exportar todas las herramientas, haz clic en **Export tools to ZIP** (Exportar herramientas a ZIP).
-- Para importar, haz clic en **Import tools from ZIP or JSON** (Importar herramientas desde ZIP o JSON) y elige un archivo `.json` o `.zip`. Un mensaje informa cuántas herramientas se importaron.
+- Para exportar una herramienta, ábrela y elige **Exportar** en el menú **⋯** de la parte superior del editor, o elige **Exportar** en el menú **⋯** de la herramienta en la lista. Esto guarda un archivo `.json`.
+- Para exportar todas las herramientas, haz clic en **Exportar todo** encima de la lista.
+- Para importar, haz clic en **Importar** encima de la lista y elige un archivo `.json` o `.zip`. Un mensaje informa cuántas herramientas se importaron.
+
+En el diseño clásico son **Exportar herramienta**, **Exportar funciones a ZIP** e **Importar funciones desde ZIP o JSON**.
 
 Una exportación omite cada **Webhook URL** guardada. Después de importar una herramienta webhook, introduce su dirección de nuevo.
 

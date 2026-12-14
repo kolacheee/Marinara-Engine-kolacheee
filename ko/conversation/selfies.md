@@ -49,7 +49,7 @@
    - `/selfie me in the rain`: 내 페르소나입니다. `myself`나 페르소나 이름을 써도 됩니다.
    - `/selfie Emma with="James, me" at the beach`: 단체 셀카입니다. Emma가 찍고 James와 내가 함께 나옵니다. `with=`는 이름 뒤에 쓰며 최대 6명을 지정할 수 있습니다. 전체 이름, 한 캐릭터만 가진 이름, `me`처럼 이름을 지정할 때와 같은 방식으로 적습니다.
 2. **Send**(전송)를 클릭하거나, 현재 채팅 모드에서 **Send on Enter**(엔터 키로 전송)가 켜져 있으면 <kbd>Enter</kbd>를 누르세요.
-3. **Expose media prompts before sending**(전송 전에 미디어 프롬프트 표시)이 켜져 있으면(**Settings → Media → Generation defaults**(설정 → 미디어 → 생성 기본값)) 프롬프트를 검토하거나 고친 다음 **Generate**를 클릭하세요. 취소하면 요청이 전송되지 않습니다.
+3. **Review prompts before sending**(전송 전 프롬프트 검토)이 켜져 있으면(**Settings → Media → Generation defaults**(설정 → 미디어 → 생성 기본값)) 프롬프트를 검토하거나 고친 다음 **Generate**를 클릭하세요. 취소하면 요청이 전송되지 않습니다.
 
 셀카는 사진 속 인물이 보내는 새 메시지로 도착하며 Gallery에 저장됩니다. 내 셀카는 내 메시지로 게시되며 답변을 요청하지 않습니다. 캐릭터가 답하기를 원하면 메시지를 보내세요. 이후 답변에서는 캐릭터가 보낸 셀카와 마찬가지로 그림에 무엇이 나오는지 짧은 설명을 읽습니다.
 
@@ -116,7 +116,7 @@
 - **Avatar or sprite**(아바타 또는 스프라이트): 아바타, 아바타가 없으면 전신 스프라이트.
 - **Prompt only (no picture)**(프롬프트만(그림 없음)): 그림이 없습니다. 일부 ComfyUI 워크플로는 그림 없이는 실패합니다. **Send avatar references**에 동영상이 포함되어 있으면 이 옵션은 **Prompt only**(아바타 참조에서 가져옴)를 읽고 아바타에서 시작합니다.
 
-**Expose media prompts before sending**을 켜면 클립 프롬프트와 함께 셀카 프롬프트도 검토합니다.
+**Review prompts before sending**을 켜면 클립 프롬프트와 함께 셀카 프롬프트도 검토합니다.
 
 WebP 같은 다른 형식의 그림은 동영상 서비스용으로 변환됩니다. 동영상 메시지 하나는 동영상 요청 1번이며, 새 셀카에서 시작하면 이미지 요청 1번이 더 듭니다. **Prompt model**이 동영상 프롬프트를 쓰고, **Settings → Media → Prompt overrides → Conversation Video Message**(설정 → 미디어 → 프롬프트 재정의 → 대화 동영상 메시지)에 그 지침이 들어 있습니다.
 

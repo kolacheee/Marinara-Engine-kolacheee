@@ -18,15 +18,15 @@ Casi siempre, vincula. Incrusta solo cuando planees compartir la tarjeta con su 
 Tanto el editor de personajes como el editor de personas tienen una pestaña **Lorebook**.
 
 1. Abre un personaje o una persona para editar.
-2. Haz clic en la pestaña **Lorebook**. La sección **Lorebooks** tiene dos botones, **New** (Nuevo) y **Assign Lorebook** (Asignar lorebook).
+2. Haz clic en la pestaña **Lorebook**. La sección **Lorebooks** tiene dos botones, **New** (Nuevo) y **Asignar lorebook**.
 
-**New** crea un lorebook ya vinculado a este personaje o persona, con su categoría establecida en **Character** (Personaje). **Assign Lorebook** vincula un lorebook que ya tienes.
+**New** crea un lorebook ya vinculado a este personaje o persona, con su categoría establecida en **Character** (Personaje). **Asignar lorebook** vincula un lorebook que ya tienes.
 
 ## Asignar un lorebook existente
 
 Antes de empezar: el selector solo muestra los lorebooks cuya **Category** (Categoría) es **Character**, también para las personas. Si falta un lorebook, ábrelo, establece **Category** en **Character** en **Ajustes del libro** (la pestaña **Overview** en el diseño clásico), guarda y vuelve a intentarlo.
 
-1. En la pestaña **Lorebook**, haz clic en **Assign Lorebook**.
+1. En la pestaña **Lorebook**, haz clic en **Asignar lorebook**.
 2. Escribe parte del nombre en el cuadro de búsqueda.
 3. Haz clic en el lorebook. Aparece una marca de verificación.
 4. Deja **Scope** (Alcance) en **All chats with** (Todos los chats con) seguido del nombre, o cámbialo (consulta abajo).
@@ -65,12 +65,12 @@ Los cambios que guardas en el lorebook vinculado llegan solos a la copia de la t
 
 Cuando una tarjeta tiene un lorebook incrustado, estos controles aparecen debajo de la lista de asignados, junto con una lista de solo lectura de sus entradas.
 
-- **Import Embedded Lorebook** (Importar lorebook incrustado) convierte las entradas de la tarjeta en un lorebook normal de tu biblioteca, vinculado de vuelta al personaje. Una vez que existe una copia vinculada, el botón dice **Sobrescribir la copia de la biblioteca con la de la tarjeta**: reemplaza las entradas del lorebook de la biblioteca por las de la tarjeta.
+- **Importar lorebook incrustado** convierte las entradas de la tarjeta en un lorebook normal de tu biblioteca, vinculado de vuelta al personaje. Una vez que existe una copia vinculada, el botón dice **Sobrescribir la copia de la biblioteca con la de la tarjeta**: reemplaza las entradas del lorebook de la biblioteca por las de la tarjeta.
 - **Editar lorebook** abre ese lorebook vinculado. Tus cambios se sincronizan con la copia de la tarjeta.
 - Una línea debajo de los botones indica en qué dirección copia cada uno.
 - **Remove from card** (Quitar de la tarjeta) elimina la copia incrustada. Un lorebook vinculado por separado queda intacto.
 
-Muchas tarjetas importadas de otras herramientas llegan con un lorebook incrustado. Haz clic en **Import Embedded Lorebook** para obtener una versión editable.
+Muchas tarjetas importadas de otras herramientas llegan con un lorebook incrustado. Haz clic en **Importar lorebook incrustado** para obtener una versión editable.
 
 ## La sección Lorebooks de Chat Settings
 

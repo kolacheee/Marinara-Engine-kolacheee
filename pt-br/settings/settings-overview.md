@@ -8,7 +8,7 @@ Abra **Biblioteca → Configurações**: clique em **Biblioteca** no canto super
 
 **Buscar em todas as configurações** no topo da página encontra uma configuração pelo nome. Digite uma palavra como `delete`, `streaming` ou `quotes`, e o Marinara leva você direto para a seção correspondente. Todas as palavras que você digitar precisam corresponder, em qualquer ordem. A busca encontra nomes no idioma da sua interface e em inglês. Quando nada corresponde, ela avisa. Para palavras como `temperature`, `max tokens` ou `stop`, ela indica abaixo dos resultados onde essas opções ficam: são definidas por chat em **Configurações do chat → Parâmetros avançados**, e por conexão.
 
-Configurações tem dez abas. Em um tablet sem teclado, tem nove: não há aba **Atalhos**, e **Gestos de toque** fica no fim de **Geral**. Abaixo das abas, uma fileira de botões leva a cada seção da aba aberta. No computador, as seções ficam em duas colunas, lidas de cima para baixo à esquerda e depois à direita. Uma seção nunca é dividida entre as colunas. Em uma tela muito larga (a partir de cerca de 2.560 pixels, medidos na própria página, então cada lado de uma visualização dividida conta separadamente), as colunas mantêm uma largura confortável para leitura, e uma terceira coluna aparece a partir de cerca de 3.440 pixels. Configurações fica então centralizada na página, com espaço para a Prévia ao vivo (abaixo) em todas as abas, para que o título e as abas fiquem no mesmo lugar quando você troca de aba.
+Configurações tem dez abas. No tablet, **Gestos de toque** fica no fim de **Geral**, e a aba **Atalhos** se chama **Atalhos de teclado** e só aparece quando um teclado está conectado; sem teclado, são nove abas. No celular, Configurações é uma lista: **Gestos de toque** tem uma linha própria, e uma linha **Atalhos de teclado** aparece quando um teclado está conectado. Abaixo das abas, uma fileira de botões leva a cada seção da aba aberta. No computador, as seções ficam em duas colunas, lidas de cima para baixo à esquerda e depois à direita. Uma seção nunca é dividida entre as colunas. Em uma tela muito larga (a partir de cerca de 2.560 pixels, medidos na própria página, então cada lado de uma visualização dividida conta separadamente), as duas colunas mantêm a largura habitual da página de cerca de 1.300 pixels, e a Prévia ao vivo (abaixo) fica logo ao lado. Configurações e a prévia ficam centralizadas juntas na página, com o espaço da prévia reservado em todas as abas, para que o título e as abas fiquem no mesmo lugar quando você troca de aba. Com o painel oculto, Configurações fica centralizada sozinha.
 
 **Prévia ao vivo (telas muito largas).** Em **Aparência**, **Conversando**, **Conversation** e **Roleplay**, um painel **Prévia ao vivo** fica ao lado das colunas: o seu último chat desse tipo, exibido com as configurações atuais, para que uma mudança apareça na hora. Escolha **Roleplay** ou **Conversation** no topo dele. Se ainda não há chat, ele mostra uma pequena amostra. Nada na prévia pode ser enviado ou editado. **Ocultar painel** o esconde em todos os dispositivos que você usa; **Mostrar painel**, ao lado da caixa de busca, o traz de volta. Abaixo dessa largura, ou quando a página está dividida, não há painel e Configurações mantém a aparência de sempre. Nestes guias, um caminho como **Configurações → Conversando → Caixa de mensagem** significa: a aba **Conversando**, a seção **Caixa de mensagem**.
 
@@ -21,12 +21,12 @@ Configurações tem dez abas. Em um tablet sem teclado, tem nove: não há aba *
 | Deixar o texto maior | **Configurações → Aparência → Fontes e tamanho do texto** |
 | Mudar o tema ou as cores | **Configurações → Aparência → Tema**, ou um visual pronto em **Configurações → Aparência → Temas CSS** |
 | Definir um som de notificação | **Settings → General → Notifications** |
-| Parar a confirmação de exclusão | **Configurações → Geral → Confirmações e ajuda** |
+| Perguntar antes de cada exclusão | **Configurações → Geral → Confirmações e ajuda** |
 | Repetir o tour | **Configurações → Geral → Confirmações e ajuda → Tutoriais** |
 | Adicionar respostas rápidas | **Configurações → Conversando → Caixa de mensagem** |
 | Escolher os botões de cada mensagem | **Configurações → Conversando → Botões de mensagem** |
-| Ver todos os atalhos de teclado | **Configurações → Atalhos → Atalhos de teclado** |
-| Desativar swipes por toque | **Configurações → Atalhos → Gestos de toque** |
+| Ver todos os atalhos de teclado | **Configurações → Atalhos → Atalhos de teclado** (no celular ou tablet com teclado, **Configurações → Atalhos de teclado**) |
+| Desativar swipes por toque | **Configurações → Gestos de toque** (no tablet, no final de **Configurações → Geral**) |
 | Importar do SillyTavern | **Configurações → Dados → Importação do SillyTavern** |
 | Fazer um backup | **Configurações → Dados → Backup e restauração** |
 | Excluir os meus dados | **Configurações → Dados → Excluir dados** |
@@ -42,12 +42,12 @@ Configurações tem dez abas. Em um tablet sem teclado, tem nove: não há aba *
 | **Geral** | **Idioma**, **Início**, **Confirmações e ajuda**, **Extras**, **Professor Mari**, **Notificações** |
 | **Conversando** | **Respostas**, **Caixa de mensagem**, **Edição e swipes**, **Raciocínio**, **Formatação de texto**, **Informações da mensagem**, **Botões de mensagem** |
 | **Atalhos** | **Atalhos de teclado**, **Gestos de toque**. Veja [Atalhos de teclado e gestos de toque](../home/shortcuts-and-gestures.md). |
-| **Aparência** | **Tema**, **Fontes e tamanho do texto**, **Acessibilidade**, **Cores do texto**, **Layout**, **Efeitos**, **Planos de fundo**, **Botões e janelas do chat**, **Temas CSS**. Veja [Configurações de aparência](../appearance/appearance-settings.md). |
-| **Conversation** | **Layout do Conversation**, **Plano de fundo do Conversation** |
+| **Aparência** | **Tema**, **Temas CSS**, **Fontes e tamanho do texto**, **Acessibilidade**, **Cores do texto**, **Layout**, **Efeitos**, **Planos de fundo**, **Botões e janelas do chat**. Veja [Configurações de aparência](../appearance/appearance-settings.md). |
+| **Conversation** | **Layout do Conversation**, **Agendas e fuso horário** (o fuso horário seguido pela agenda de todos os personagens e **Agendas dos personagens**), **Plano de fundo do Conversation**. Veja [Agendas](../conversation/schedules.md). |
 | **Roleplay** | **Painel de trackers**, **Mensagens de Roleplay**, **Avatares**, **Visual Novel** |
 | **Game** | **Texto do jogo**, **Arte do jogo**, **Recursos do jogo**. Veja [Recursos do jogo](../game/game-assets.md). |
-| **Mídia** | **Padrões de geração**, **Geração de imagens**, **Geração de vídeos**, **Substituições de prompt**. Os tamanhos de imagem (telas), estilos e modelos de prompt de imagem ficam em **Biblioteca → Configurações de chat → Configurações de imagem**; **Geração de imagens** aqui mostra o que está definido e abre essa página. Até você instalar o agente Illustrator, essa aba só oferece a opção de baixá-lo. Veja [Perfis de estilo](../media/style-profiles.md) e [Substituições de prompt](../prompts/prompt-overrides.md). |
-| **Dados** | **Importação do SillyTavern**, **Backup e restauração**, **Exportações de chats**, **Limpeza do armazenamento**, **Excluir dados**. Veja [Fazer backup e restaurar o Marinara](../data/backup-and-restore.md) e [Limpar ou redefinir os seus dados](../data/clearing-data.md). |
+| **Mídia** | **Padrões de geração**, **Geração de imagens**, **Geração de vídeos**, **Substituições de prompt**. Os tamanhos de imagem (telas), estilos e modelos de prompt de imagem ficam em **Biblioteca → Configurações de chat → Configurações de imagem**; **Geração de imagens** aqui mostra o que está definido e abre essa página. Até você instalar o agente Illustrator, essa aba mostra apenas **Baixar o agente Illustrator**: as outras seções (padrões de geração, fila de mídia, substituições de prompt) aparecem depois da instalação do agente. Criar imagens a partir de um chat ou de uma galeria funciona sem ele. Veja [Perfis de estilo](../media/style-profiles.md) e [Substituições de prompt](../prompts/prompt-overrides.md). |
+| **Dados** | **Importação do SillyTavern**, **Backup e restauração**, **Excluídos recentemente**, **Exportações de chats**, **Limpeza do armazenamento**, **Excluir dados**. Veja [Fazer backup e restaurar o Marinara](../data/backup-and-restore.md) e [Limpar ou redefinir os seus dados](../data/clearing-data.md). |
 | **Avançado** | **Atualizações**, **Servidor**, **Tempos limite e novas tentativas**, **Parâmetros de requisição personalizados**, **Lorebooks**, **Segurança**, **Acesso**, **Multijogador**, **Solução de problemas**. Veja [A aba Advanced](#the-advanced-tab). |
 
 As Extensões pessoais e as Extensões externas não ficam em Configurações. Elas têm uma página própria, **Biblioteca → Extensões**. Veja [Extensões pessoais](../extending/personal-extensions.md).
@@ -71,7 +71,7 @@ Se você desativou **Novo layout** em **Configurações → Aparência → Tema*
 | --- | --- |
 | **Idioma** | O idioma da interface e o idioma destes guias. Veja [Idioma](#language). |
 | **Início** | Um botão liga/desliga por widget do Início, em **Integrados**, **Agentes** e **Pessoais**. **Widgets** no Início abre esta seção. Veja [Widgets do Início](../home/welcome.md#home-widgets). |
-| **Confirmações e ajuda** | **Confirmar antes de excluir**, **Show the Help button in chats**, **Dicas de recursos** (com **Mostrar dicas novamente**) e **Tutoriais**. |
+| **Confirmações e ajuda** | **Confirmar antes de excluir**, **Mostrar o botão Ajuda nos chats**, **Dicas de recursos** (com **Mostrar dicas novamente**) e **Tutoriais**. |
 | **Extras** | **Conquistas**, **Seasonal themes** e **Player de música**. |
 | **Professor Mari** | Busca, respostas rápidas, o tamanho das janelas da Busca e da Professor Mari, as permissões e a aparência dela. Veja [Professor Mari](../home/professor-mari.md). |
 | **Notificações** | Posição de avisos, sons, notificações do navegador e Android e push por ntfy. Veja [Notificações](#notifications). |
@@ -85,18 +85,18 @@ Se você desativou **Novo layout** em **Configurações → Aparência → Tema*
 
 Os idiomas da interface são árabe, chinês simplificado, inglês, francês, alemão, hindi, japonês, coreano, polonês, português do Brasil, russo e espanhol. Para melhorar uma tradução ou adicionar um idioma, veja [Localização da interface](../development/localization.md).
 
-Em **Idioma da documentação**, o inglês já vem embutido. Escolha outro idioma e clique em **Download & Replace**. O Marinara baixa esse pacote de idioma uma vez e remove o anterior, então guarda um só idioma baixado. Os guias ainda não traduzidos abrem em inglês, com um pequeno selo `EN`. A busca da documentação funciona no idioma ativo. A sua escolha continua valendo depois das atualizações, e o pacote se renova depois de uma atualização quando as traduções dele mudaram. Se os guias baixados sumirem ou ficarem danificados, aparece o botão **Fix documentation**. Ele baixa o pacote de novo, ou devolve os guias ao inglês se a fonte do download não puder ser acessada.
+Em **Idioma da documentação**, o inglês já vem embutido. Escolha outro idioma e clique em **Baixar e substituir**. O Marinara baixa esse pacote de idioma uma vez e remove o anterior, então guarda um só idioma baixado. Os guias ainda não traduzidos abrem em inglês, com um pequeno selo `EN`. A busca da documentação funciona no idioma ativo. A sua escolha continua valendo depois das atualizações, e o pacote se renova depois de uma atualização quando as traduções dele mudaram. Se os guias baixados sumirem ou ficarem danificados, aparece o botão **Fix documentation**. Ele baixa o pacote de novo, ou devolve os guias ao inglês se a fonte do download não puder ser acessada.
 
 ### Confirmações, ajuda e extras
 
 | Configuração | O que ela faz |
 | --- | --- |
-| **Confirm before deleting** | Pergunta antes de o Marinara excluir para sempre um chat, um personagem ou outro item. Padrão: ativado. |
-| **Show the Help button in chats** | Mostra o botão **Ajuda** nos chats de Conversation, Roleplay e Game. Desative para remover o botão. Padrão: ativado. |
+| **Confirmar antes de excluir** | Pergunta antes de um chat, personagem, persona, lorebook ou preset ir para Excluídos recentemente. Padrão: desativado, porque Desfazer e Excluídos recentemente permitem recuperá-lo. A exclusão definitiva sempre pede confirmação. |
+| **Mostrar o botão Ajuda nos chats** | Mostra **What's on this screen?** nas Configurações do chat de Conversation, Roleplay e Game (o botão **?** no layout clássico). Desative para remover a opção. Padrão: ativado. |
 | **Tutoriais** | **Repetir o tour de boas-vindas**, repetir o tutorial deste dispositivo ou **Mostrar novamente as dicas dos modos de chat**. Veja [O tutorial de primeiro uso](../home/tutorial.md). |
 | **Achievements** | Acompanha as conquistas, mostra os avisos de desbloqueio e o widget de Conquistas. Veja [Conquistas](../home/achievements.md). Padrão: ativado. |
 | **Seasonal themes** | Os visuais sazonais do Marinara são ativados sozinhos na época do ano correspondente. Desative para manter o seu próprio visual. Padrão: ativado. |
-| **Music Player** | Mostra o Music Player compacto. Ele precisa do agente **Music DJ**, de **Biblioteca → Agentes**, e fica esmaecido até você instalá-lo. Veja [Música](../media/music.md). Padrão: ativado. |
+| **Player de música** | Mostra o Music Player compacto. Ele precisa do agente **Music DJ**, de **Biblioteca → Agentes**, e fica esmaecido até você instalá-lo. Veja [Música](../media/music.md). Padrão: ativado. |
 
 **Mostrar barra de status do Android** e **Abrir o inicializador do Android (aplicativo ou navegador)** ficam em **Configurações → Aparência → Layout**, e só no aplicativo Android.
 
@@ -111,7 +111,7 @@ O Marinara toca um som embutido nas notificações. Para usar o seu próprio som
 
 O som toca em todos os dispositivos conectados a este servidor. Você pode ouvir, trocar ou remover o som. Se o arquivo não puder ser lido, o Marinara toca o som embutido. O arquivo faz parte dos backups e das exportações de perfil.
 
-**Background Notifications** cobrem as mensagens de Conversation que os personagens enviam por conta própria. **Generation Completion Notifications** cobrem as respostas que você mesmo inicia em Conversation, Roleplay e Game Mode. As duas funcionam enquanto o Marinara está aberto, mas sem o foco da tela. Elas nunca mostram o conteúdo das mensagens. **Posição das notificações** define onde as mensagens de erro e os outros avisos aparecem, tanto em computadores quanto em tablets e celulares. **Embaixo** (o padrão) os mostra no canto inferior direito no computador ou em um tablet na horizontal, e ao longo da borda inferior no celular ou em um tablet na vertical, sempre acima da caixa de mensagem e dos botões de uma caixa de diálogo. **Em cima** os mostra no centro da parte superior, logo abaixo da barra superior e de qualquer cabeçalho de página, barra de ferramentas ou botão de chat abaixo dela, para não cobrir esses controles. Quando você vai para outra página, os avisos sobre a página anterior desaparecem.
+**Notificações em segundo plano** cobrem as mensagens de Conversation que os personagens enviam por conta própria. **Notificações de geração concluída** cobrem as respostas que você mesmo inicia em Conversation, Roleplay e Game Mode. As duas funcionam enquanto o Marinara está aberto, mas sem o foco da tela. Elas nunca mostram o conteúdo das mensagens. **Posição das notificações** define onde as mensagens de erro e os outros avisos aparecem, tanto em computadores quanto em tablets e celulares. **Embaixo** (o padrão) os mostra no canto inferior direito no computador ou em um tablet na horizontal, e ao longo da borda inferior no celular ou em um tablet na vertical, sempre acima da caixa de mensagem e dos botões de uma caixa de diálogo. **Em cima** os mostra no centro da parte superior, logo abaixo da barra superior e de qualquer cabeçalho de página, barra de ferramentas ou botão de chat abaixo dela, para não cobrir esses controles. Quando você vai para outra página, os avisos sobre a página anterior desaparecem.
 
 #### Receber notificações com Marinara fechado
 
@@ -154,7 +154,7 @@ Se o teste falhar, Marinara explica. O mais comum é o servidor não alcançar *
 | **Mostrar setas de swipe desde a primeira resposta (Conversation)** / **(Roleplay)** | Edição e swipes | Mostra as setas de swipe e o contador desde a primeira resposta. Quando desativado, eles só aparecem depois de você regenerar. |
 | **Perguntar antes de Regenerar em telas sensíveis ao toque** | Edição e swipes | No celular ou tablet, a próxima ação Regenerar ou novo swipe pergunta "Gerar uma nova resposta?" uma vez. Escolher **Gerar** desativa isso de novo. |
 
-**Gestos de swipe em telas sensíveis ao toque** fica em **Configurações → Atalhos → Gestos de toque**. Veja [A aba Atalhos](#the-shortcuts-tab).
+**Gestos de swipe em telas sensíveis ao toque** fica em **Configurações → Gestos de toque** no celular, e no final de **Configurações → Geral** no tablet. Veja [A aba Atalhos](#the-shortcuts-tab).
 
 ### Botões de mensagem
 
@@ -211,6 +211,8 @@ Estes botões ficam em **Configurações → Conversando → Informações da me
 - **Atalhos de teclado** lista todas as teclas às quais Marinara responde, agrupadas por onde funcionam, com **Ler o guia**. Pressione <kbd>?</kbd> enquanto não estiver digitando para abrir a lista.
 - **Gestos de toque** lista os swipes e movimentos de puxar no celular e no tablet e contém **Gestos de swipe em telas sensíveis ao toque** (ativado por padrão). Mantenha uma mensagem pressionada para abrir suas ações.
 
+No celular ou tablet, os dois ficam separados: **Gestos de toque** é uma linha própria no celular e fica no fim de **Geral** no tablet, e as teclas ficam em uma linha ou aba **Atalhos de teclado** que aparece quando um teclado está conectado.
+
 Veja [Atalhos de teclado e gestos de toque](../home/shortcuts-and-gestures.md) e [Gestos por toque](../chats/messages.md#touch-gestures).
 
 ## A aba Advanced
@@ -251,7 +253,7 @@ Uma configuração com a indicação **Somente neste dispositivo** ao lado do no
 | **Efeitos de pintura reduzidos** | **Configurações → Aparência → Efeitos** |
 | **Avatares do Roleplay** (estilo do avatar), **Escala do avatar das mensagens** | **Configurações → Aparência → Avatares** |
 | **Enviar com Enter** | **Configurações → Conversando → Caixa de mensagem** |
-| **Gestos de swipe em telas sensíveis ao toque** | **Configurações → Atalhos** |
+| **Gestos de swipe em telas sensíveis ao toque** | **Configurações → Atalhos** (celular ou tablet: **Gestos de toque**) |
 | **Modo de depuração**, **Mostrar tempos dos toques** | **Configurações → Avançado → Solução de problemas** |
 
 O layout próprio do dispositivo também fica nele: abas e grupos de abas abertos, visualização dividida, quais painéis estão abertos, tamanhos de janela, rascunhos não enviados, o som do jogo e o histórico de busca. Um dispositivo com visual próprio (**Configurações → Aparência → Tema**) mantém esse visual.

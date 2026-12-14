@@ -136,6 +136,7 @@ Die Werte sind in Millisekunden angegeben, sofern der Name nichts anderes sagt. 
 | Variable | Standard | Wirkung |
 | --- | --- | --- |
 | `CHAT_GENERATION_TIMEOUT_MS` | `300000` (5 Minuten) | Zeit bis zum ersten Token und Pause zwischen zwei Chunks bei Antworten in Conversation, Roleplay und Game. Auch das Zeitbudget für Hintergrundaufträge ohne eigenes Zeitlimit (Professor Mari, Noodle-Aktualisierung, Slurp-Antworten). Bereich `10000`–`3600000`. Ändert keine Zeitlimits für Agenten, Medien, Embeddings oder Tools. |
+| `FALLBACK_FIRST_OUTPUT_TIMEOUT_MS` | `90000` (90 s) | Nur für Modelle, bei denen unter **Falls es fehlschlägt** ein Ersatzmodell gewählt ist: wie lange sie vor ihren ersten Worten schweigen dürfen. Danach antwortet stattdessen das Modell unter **Falls es fehlschlägt**. Gestreamte Denkprozesse zählen als Worte. Bereich `10000`-`3600000`. Für Modelle ohne Ersatzmodell unter **Falls es fehlschlägt** gilt weiterhin `CHAT_GENERATION_TIMEOUT_MS`. |
 | `AGENT_CALL_TIMEOUT_MS` | `300000` (5 Minuten) | Längste Stille vor oder während eines einzelnen Modellaufrufs eines Agenten, auch bei herunterladbaren Agenten. Eingehende Daten setzen das Limit zurück. Bereich `10000`–`3600000`. Der Illustrator behält mindestens sein eingebautes Zeitbudget von 30 Minuten ohne Aktivität. |
 | `GAME_DYNAMIC_IMAGE_PROMPT_TIMEOUT_MS` | `45000` (45 Sekunden) | Obergrenze für die Gesamtdauer des Modellaufrufs, der eine Game-Szene in einen Bild-Prompt übersetzt. Bereich `10000`–`3600000`. |
 | `EMBEDDING_TIMEOUT_MS` | `300000` (5 Minuten) | Zeit für eine Embedding-Anfrage. |
@@ -192,7 +193,7 @@ Wie du ein lokales oder selbst gehostetes Modell anbindest, steht unter [Ein lok
 
 ## Funktionsschalter
 
-Optionale Serverfunktionen, etwa das Wiederholen fehlgeschlagener Anbieteraufrufe (**Einstellungen → Erweitert → Zeitlimits & Wiederholungen**) oder stabile Lorebook-Gruppenauswahlen (**Settings → Advanced → Lorebooks**), sind Schalter in den Einstellungen. Alle sind standardmäßig aus. Einige haben eine Variable, die Vorrang vor dem Schalter hat, wenn sie gesetzt ist. Siehe [Funktionsschalter](configuration/features.md).
+Optionale Serverfunktionen, etwa das Wiederholen fehlgeschlagener Anbieteraufrufe (**Einstellungen → Erweitert → Zeitlimits & Wiederholungen**) oder stabile Lorebook-Gruppenauswahlen (**Einstellungen → Erweitert → Lorebooks**), sind Schalter in den Einstellungen. Alle sind anfangs aus, außer **Gelöschte Chat-Nachrichten wiederherstellen**, das anfangs an ist. Einige haben eine Variable, die Vorrang vor dem Schalter hat, wenn sie gesetzt ist. Unter [Funktionsschalter](configuration/features.md#overview) findest du eine gemeinsame Tabelle aller Schalter: ihren Standardwert, ihren Ort in den Einstellungen, ihre Variable und ob eine Änderung einen Neustart braucht. Dort stehen auch die Schalter für Skripte, Erweiterungen von Drittanbietern, Agenten-Repositories und den Mehrspielermodus, die nur in `.env` verfügbar sind.
 
 ## Marinara-Hinweise
 

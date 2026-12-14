@@ -1,12 +1,24 @@
 # Fernzugriff: Anmeldung und IP-Allowlist
 
-In dieser Anleitung erfährst du, wie du Marinara Engine von einem anderen Gerät aus erreichst – vom Handy, vom Laptop oder von einem Docker-Container. Sie behandelt die wichtigste Option, eine Anmeldung. Dazu kommen die IP-Allowlist, Login-Proxys, HTTPS, das Admin-Secret und die Meldung „save blocked“ zum Thema CSRF. Fast alles dazu steht in der `.env`-Datei des Servers, nicht in der App.
+In dieser Anleitung erfährst du, wie du Marinara Engine von einem anderen Gerät aus erreichst – vom Handy, vom Laptop oder von einem Docker-Container. Um Marinara auf einem Handy im heimischen WLAN zu öffnen, brauchst du nur die fünf Schritte direkt unten. Der Rest behandelt die wichtigste Option, eine Anmeldung, dann die IP-Allowlist, HTTPS und das Admin-Secret. Reverse-Proxys, Login-Proxys und die CSRF-Meldung „save blocked“ stehen in der [Referenz](#reference) am Ende.
 
 Ein paar Begriffe, die durchgehend vorkommen:
 
 - `.env`-Datei: eine einfache Textdatei mit Einstellungen, die im Marinara-Engine-Ordner neben `package.json` liegt.
 - Loopback: der Rechner, auf dem der Server tatsächlich läuft. Seine Adresse lautet `127.0.0.1` oder `localhost`.
 - Fernzugriff: Marinara von einem Gerät aus öffnen, das NICHT der Rechner mit dem Server ist.
+
+## Marinara auf dem Handy öffnen (im selben WLAN)
+
+Das ist der häufigste Fall: Marinara läuft auf einem Computer zu Hause, und du möchtest es auf einem Handy oder Tablet im selben WLAN nutzen.
+
+1. Starte Marinara auf dem Computer mit seinem Launcher: `start.bat`, `start.sh`, `start-termux.sh` oder dem Windows-Installer. Die Launcher lassen Verbindungen von anderen Geräten zu. Startest du stattdessen mit `pnpm start`, füge zuerst `HOST=0.0.0.0` in die `.env`-Datei ein. Für Docker oder Podman folge zuerst [Marinara von einem anderen Gerät öffnen](installation/containers.md#open-marinara-from-another-device).
+2. Richte eine Anmeldung ein. Öffne auf dem Computer `http://localhost:7860`, geh zu **Einstellungen → Erweitert → Zugriff** und lege unter **Fernanmeldung** Benutzername und Passwort fest. (Oder öffne Marinara auf dem Handy: Die Seite, die es blockiert, nimmt den einmaligen Einrichtungscode aus dem Server-Log an.)
+3. Ermittle die lokale IP-Adresse des Computers. Unter Windows führst du `ipconfig` aus und liest **IPv4-Adresse** ab. Unter macOS oder Linux führst du `hostname -I` aus. Die Adresse sieht etwa so aus: `192.168.1.50`.
+4. Öffne auf dem Handy, das mit demselben WLAN verbunden ist, `http://192.168.1.50:7860` in einem Browser. Nimm deine eigene Adresse und deinen `PORT`, falls du ihn geändert hast.
+5. Melde dich mit Benutzername und Passwort an. Der Browser bleibt angemeldet.
+
+Unterwegs oder in einem anderen Netzwerk? Nutze Tailscale: siehe [Mit Tailscale von überall aus verbinden](REMOTE_ACCESS.md#connect-from-anywhere-with-tailscale). Für ein iPhone siehe [iOS und iPadOS](installation/ios-pwa.md). Lädt die Seite nicht, siehe [Fehlerbehebung](TROUBLESHOOTING.md).
 
 <a id="connect-from-anywhere-with-tailscale"></a>
 
@@ -142,107 +154,20 @@ Ein breiter öffentlicher Bereich wie `0.0.0.0/0` kann Internet-Clients ohne Anm
 So verhält sich die IP-Allowlist:
 
 - Jede Adresse außerhalb der Liste wird mit **403 Forbidden** abgewiesen. Vertrauenswürdige Tailscale- und Docker-Peers sowie ein `TRUSTED_AUTH_PROXY` kommen wie Loopback weiterhin durch.
+- Ein gelistetes Gerät überspringt das Passwort nur, wenn es Marinara über eine IP-Adresse, `localhost`, den eigenen Namen dieses Computers (etwa `mypc` oder `mypc.local`) oder einen Namen in `TRUSTED_HOSTS` öffnet. Für andere `.local`-, `.home.arpa`- und einteilige Namen kann jedes Gerät im Netzwerk antworten, deshalb muss sich das Gerät bei solchen Namen anmelden. Unter Docker ist der Containername nicht der Name deines Computers. Trage daher den verwendeten LAN-Namen in `TRUSTED_HOSTS` ein.
 - Loopback ist immer erlaubt, du kannst dich also nicht vom lokalen Zugriff aussperren. Besucher, die ein Reverse-Proxy oder Tunnel auf demselben Rechner weiterreicht, sind kein Loopback, die Allowlist blockiert sie also. Nutze hinter einem Proxy Basic Auth.
 - Unter Docker Desktop, OrbStack und rootless Docker erreicht jedes Gerät den Container über dieselbe Gateway-Adresse, die Allowlist kann die Geräte also nicht unterscheiden. Nutze dort Basic Auth.
 - Auch direkter Tailscale-Verkehr überspringt die Liste. Docker-Bridge- und Gateway-Verkehr überspringt sie nur, solange weder Anmeldung noch Allowlist noch ein gültiger `TRUSTED_AUTH_PROXY` gesetzt ist (siehe [Ausnahme für Tailscale und Docker](#tailscale-and-docker-bypass)).
 - Ungültige Einträge werden ignoriert und protokolliert. Der Server stürzt deswegen nicht ab.
 - Die Allowlist bleibt auch mit aktivem Basic Auth strikt. Gelistete Adressen überspringen die Passwortabfrage. Jede andere Adresse bleibt mit **403 Forbidden** blockiert und bekommt nie einen Anmeldedialog zu sehen.
 
-Ein gemischter Aufbau ist damit nicht möglich, bei dem gelistete Geräte das Passwort überspringen und alle anderen sich anmelden. Sollen sich andere Geräte per Passwort anmelden, lass `IP_ALLOWLIST` leer und nutze allein Basic Auth.
+Ein gemischter Aufbau ist damit nicht möglich, bei dem gelistete Geräte das Passwort überspringen und alle anderen sich anmelden. Sollen sich andere Geräte per Passwort anmelden, lass `IP_ALLOWLIST` nicht gesetzt und nutze allein Basic Auth.
 
 Du kannst die Prüfung vorübergehend abschalten, ohne die Liste zu löschen. Praktisch, wenn du von einer neuen IP-Adresse aus Fehler suchst. Setze den Schalter auf false:
 
 ```env
 IP_ALLOWLIST_ENABLED=false
 ```
-
-<a id="private-network-bypass-reference"></a>
-
-## Ausnahme für private Netzwerke (Referenz)
-
-Einige Schalter heben die Sperre für ein vertrauenswürdiges privates Netzwerk auf. Sie sind für Sonderfälle gedacht. Eine Anmeldung ist die bessere Wahl. Die Schalter und ihre Risiken findest du unter [Zugriffskontrolle](CONFIGURATION.md#access-control).
-
-<a id="tailscale-and-docker-bypass"></a>
-
-## Ausnahme für Tailscale und Docker
-
-Standardmäßig vertraut Marinara einem Gerät, das sich direkt über dein Tailscale-Netzwerk verbindet. Es vertraut außerdem dem eigenen Host eines Docker-Containers. Eine Anmeldung, eine IP-Allowlist oder `TRUSTED_AUTH_PROXY` beendet das automatische Docker-Vertrauen, sodass dann jedes Gerät seine Anmeldung oder seinen Platz auf der Allowlist braucht. Die Schalter, die das ändern, stehen unter [Zugriffskontrolle](CONFIGURATION.md#access-control).
-
-Docker Desktop, OrbStack und rootless Docker zeigen jedes Gerät, das einen veröffentlichten Port nutzt, unter der Adresse des Docker-Gateways. Wenn du den Port auf allen Schnittstellen veröffentlichst (`-p 7860:7860`) und keine Anmeldung setzt, kommt jeder in deinem Netzwerk hinein. Lass den Port auf `127.0.0.1` oder richte zuerst eine Anmeldung ein. Das Serverprotokoll warnt beim Start davor.
-
-<a id="reverse-proxies-and-tunnels-on-the-same-computer"></a>
-
-## Reverse-Proxys und Tunnel auf demselben Rechner
-
-Ein Reverse-Proxy oder Tunnel auf dem Rechner, auf dem Marinara läuft – etwa nginx, Caddy, Traefik, Cloudflare Tunnel, Tailscale Serve oder Funnel oder ngrok –, verbindet sich über Loopback mit Marinara. Marinara erkennt das an den Weiterleitungs-Headern, die der Proxy hinzufügt: `Forwarded`, `X-Forwarded-For`, `X-Real-IP`, `X-Forwarded-Host`, `X-Forwarded-Proto`, `CF-Connecting-IP`, `True-Client-IP`, die Identitäts-Header von Tailscale oder `Via`. Marinara erkennt außerdem eine Anfrage, die über HTTP/1.0 eintrifft, weil Browser das nie verwenden, das Standard-`proxy_pass` von nginx aber schon. Marinara erkennt außerdem eine Anfrage, deren Host einen anderen Rechner angibt, etwa eine Domain oder eine LAN-Adresse, auch wenn der Proxy keine Header hinzufügt. Dann behandelt es jede Anfrage als das, was sie ist: ein entfernter Besucher.
-
-- Die Anmeldung greift (siehe [Option 1](#option-1-login-recommended)). Ohne sie sehen Besucher die Einrichtungsseite. Richte die Anmeldung in **Settings** auf diesem Computer oder in `.env` ein.
-- `IP_ALLOWLIST` blockiert die weitergeleiteten Besucher, weil der Proxy ihre echten Adressen verbirgt.
-- Privilegierte Aktionen brauchen das Admin-Secret, und Funktionen, die nur über Loopback gehen, bleiben gesperrt.
-
-Dein eigener Browser auf diesem Rechner, geöffnet unter `http://127.0.0.1:7860` oder `http://localhost:7860`, bleibt ohne Passwort.
-
-Caddy, Traefik, Cloudflare Tunnel, Tailscale und ngrok fügen Weiterleitungs-Header von sich aus hinzu. Bei nginx empfiehlt sich diese Zeile weiterhin im `location`-Block:
-
-```nginx
-proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-```
-
-Werkzeuge, die rohe Verbindungen weiterleiten, etwa `socat` oder `ssh -R`, fügen keine Header hinzu, ihr Verkehr sieht also lokal aus. Veröffentliche Marinara nicht damit.
-
-Wenn dein Proxy schon jeden Besucher sich anmelden lässt, bevor er etwas weiterleitet, siehe [Login-Proxys (Forward-Auth)](#login-proxies-forward-auth).
-
-<a id="login-proxies-forward-auth"></a>
-
-## Login-Proxys (Forward-Auth)
-
-Ein Forward-Auth-Proxy, etwa [tinyauth](https://tinyauth.app), [Authelia](https://www.authelia.com), [Authentik](https://goauthentik.io) oder oauth2-proxy, lässt jeden Besucher sich anmelden, bevor er die Anfrage weiterleitet. Ist ein solcher Proxy der einzige Weg zu Marinara, kannst du die zweite Marinara-Anmeldung überspringen. Setze das nicht ohne einen solchen Proxy.
-
-Trage die Adresse des Proxys in `.env` ein:
-
-```env
-TRUSTED_AUTH_PROXY=192.168.1.5
-```
-
-Marinara lässt dann jede Anfrage durch, deren Verbindung von dieser Adresse kommt. Marinara fragt dafür nicht nach einer eigenen Anmeldung und gibt keinen Einrichtungscode aus. Marinara prüft die Adresse der Verbindung selbst. Weiterleitungs-Header wie `X-Forwarded-For` ignoriert es dafür. Anfragen vom Proxy überspringen auch `IP_ALLOWLIST`, weil der Proxy entscheidet, wer hineinkommt. Sie zählen nicht als lokal, privilegierte Aktionen brauchen also weiterhin das Admin-Secret. **Settings → Advanced → Access** zeigt **Trusted login proxy: Set**, solange die Einstellung aktiv ist.
-
-Bevor du sie setzt:
-
-- **Der Proxy muss auf jedem Pfad nach einer Anmeldung fragen.** Dazu gehören `/api/`, WebSocket-Verbindungen und statische Dateien. Ein Pfad, den der Proxy ohne Anmeldung durchlässt, steht jedem offen.
-- **Marinara darf nicht am Proxy vorbei erreichbar sein.** Binde Marinara an eine Adresse, die nur der Proxy erreicht, oder sperre den Port per Firewall. Unter Docker stellst du Proxy und Marinara in dasselbe Docker-Netzwerk, gibst dem Proxy eine feste Adresse darin und veröffentlichst den Port von Marinara nicht. Läuft der Proxy stattdessen auf dem Docker-Host, veröffentliche den Port nur auf Loopback (`127.0.0.1:7860:7860`): Docker Desktop und OrbStack zeigen jeden LAN-Client eines veröffentlichten Ports an der Docker-Gateway-Adresse, derselben Adresse wie der Proxy. Kann ein anderes Gerät Marinara direkt erreichen, überspringt es die Anmeldung des Proxys.
-- **Trage nur die eigene Adresse des Proxys ein.** Ein Bereich muss innerhalb privater Adressen liegen; Marinara ignoriert andere Bereiche. Es protokolliert für jeden Bereich eine Warnung, weil jedes Gerät in einem Bereich die Anmeldung überspringt.
-- **Füge den öffentlichen Namen hinzu wie bei jedem anderen Proxy.** Trage den Hostnamen in `TRUSTED_HOSTS` und den Origin in `CSRF_TRUSTED_ORIGINS` ein (siehe [Warum wird mein Speichern blockiert (CSRF)](#why-is-my-save-blocked-csrf)).
-
-Ist `TRUSTED_AUTH_PROXY` gesetzt, beendet Marinara auch das automatische Docker-Vertrauen. Direkte Besucher, die nicht der Proxy sind, brauchen die Marinara-Anmeldung oder die IP-Allowlist. Marinara zeigt dann auch kein Banner „no login yet“.
-
-Läuft der Proxy auf demselben Rechner wie Marinara, nutze `TRUSTED_AUTH_PROXY=127.0.0.1` und richte den Proxy auf `127.0.0.1:7860`, nicht auf `localhost:7860`. Ein Proxy, der `localhost` anwählt, kann sich von `::1` aus verbinden, was nicht zu `127.0.0.1` passt. Dann wird jeder andere Proxy oder Tunnel auf diesem Computer ebenfalls vertraut, nutze es also nur, wenn der Login-Proxy der einzige ist. Das gibt weitergeleiteten Besuchern nicht den Zugriff des lokalen Rechners.
-
-Ein Caddy-Beispiel mit Marinara unter `192.168.1.20:7860`:
-
-```caddy
-marinara.example.com {
-  forward_auth tinyauth:3000 {
-    uri /api/auth/caddy
-  }
-  reverse_proxy 192.168.1.20:7860
-}
-```
-
-Für Authelia nutzt du `forward_auth authelia:9091` mit `uri /api/authz/forward-auth`. Authentik liefert außerdem eigene Anmeldeseiten über den Proxy aus. Lege seine Zeilen in einen `route`-Block, damit Caddy ihre Reihenfolge einhält und der Outpost-Pfad nicht selbst durch Forward-Auth läuft:
-
-```caddy
-marinara.example.com {
-  route {
-    reverse_proxy /outpost.goauthentik.io/* authentik-server:9000
-    forward_auth authentik-server:9000 {
-      uri /outpost.goauthentik.io/auth/caddy
-    }
-    reverse_proxy 192.168.1.20:7860
-  }
-}
-```
-
-Für Traefik und nginx folge der Forward-Auth-Anleitung deines Proxys. Marinara braucht nicht mehr als die Adresse des Proxys.
 
 <a id="serving-over-https"></a>
 
@@ -304,13 +229,149 @@ ADMIN_SECRET=some-long-random-string
 - Jeder Browser hat seine eigene Kopie. Sie wird nicht zwischen Geräten synchronisiert.
 - Ein Klick auf **Save** bei leerem Feld löscht den Wert und zeigt **Admin secret cleared**.
 - Setzt der Serverbetreiber `MARINARA_REQUIRE_ADMIN_SECRET_ON_LOOPBACK=true`, braucht sogar der Loopback-Rechner das Geheimnis. Dann brauchst du das aktuelle Geheimnis, um es in der App zu erstellen, zu ersetzen oder zu entfernen. Setz das erste deshalb in der `.env`.
+- Nach 10 verschiedenen falschen Admin-Secrets innerhalb von 15 Minuten verweigert Marinara den Admin-Zugriff von dieser Adresse mit **429 Too Many Requests**, bis die 15 Minuten vorbei sind – auch mit dem richtigen Geheimnis. Ein Neustart des Servers hebt die Sperre ebenfalls auf.
 - Das Admin-Secret ist unabhängig von Basic Auth, beides lässt sich kombinieren. Basic Auth sichert die gesamte App ab, das Admin-Secret die gefährlichen Aktionen.
 
 Schlägt eine heikle Aktion auf einem entfernten Gerät fehl, zeigt Marinara eine Fehlermeldung mit zwei Lösungswegen. Entweder du öffnest die App über localhost. Oder du richtest das Admin-Secret wie oben beschrieben ein.
 
+## Hinweis zu blockierten lokalen Anbietern
+
+Angenommen, du verbindest Marinara mit einem lokalen KI-Anbieter, der etwa auf dem eigenen Rechner läuft. Dann wird die Anfrage womöglich abgelehnt, mit einem Hinweis auf einen „private, loopback, metadata, or reserved IP range“. Dahinter steckt eine andere Sicherheitsprüfung namens SSRF-Schutz. SSRF steht für Server-Side Request Forgery und verhindert, dass der Server private Adressen aufruft, solange du es nicht erlaubst. Adressen auf dem Computer, auf dem Marinara läuft (`localhost`, `127.0.0.1`), und `.local`-Namen sind immer erlaubt; andere Adressen in deinem lokalen Netzwerk werden abgelehnt, bis du `PROVIDER_LOCAL_URLS_ENABLED=true` setzt (Bilddienste: `IMAGE_LOCAL_URLS_ENABLED`). Die Fehlermeldung und die Adressprüfung im Verbindungseditor nennen die Variable. Siehe [Ein lokales oder selbst gehostetes Modell verbinden](connections/local-self-hosted.md#reach-a-server-on-another-computer) und die [Referenz zur Server-Konfiguration](CONFIGURATION.md) für die vollständige Liste.
+
+<a id="locked-out-after-updating"></a>
+
+## Ausgesperrt nach dem Update
+
+Neuere Versionen verlangen eine Anmeldung, wenn ein Besuch über einen Reverse-Proxy, einen Tunnel, Tailscale Serve oder Tailscale Funnel kommt. Ältere Versionen ließen diese Besuche ohne Passwort herein. Siehst du jetzt eine Anmeldeseite, eine Einrichtungsseite oder einen **403**, liegt es daran.
+
+**Hinweis zum Update:** Wenn du Tailscale Serve oder einen anderen Proxy auf demselben Rechner nutzt und nie ein Passwort gesetzt hast, sind deine anderen Geräte nach dem Update ausgesperrt. Ein Proxy auf demselben Rechner spricht meist mit einem Server, der nur auf Loopback lauscht, deshalb gibt der Server keinen Einrichtungscode aus. Richte stattdessen die Anmeldung auf dem Computer ein, auf dem Marinara läuft.
+
+So kommst du wieder hinein:
+
+1. Öffne Marinara auf dem Computer, auf dem es läuft, unter `http://localhost:7860` (oder deinem eigenen `PORT`). Lokal brauchst du kein Passwort. Auf einem Headless-Server führst du zuerst `ssh -L 7860:127.0.0.1:7860 user@server` auf deinem eigenen Computer aus und öffnest dort `http://localhost:7860`. Unter Docker gilt das nur, solange weder eine Anmeldung noch `IP_ALLOWLIST` gesetzt ist. Sonst gib den Einrichtungscode aus dem Server-Log (`docker logs <container> 2>&1 | grep "setup code"`) auf der Seite ein, die dich blockiert, oder in **Settings → Advanced → Access**, oder nutze einen Browser, der noch angemeldet ist.
+2. Gehe zu **Settings → Advanced → Access** und lege unter **Remote login** Benutzername und Passwort fest. Oder öffne die `.env`-Datei auf diesem Computer und setze `BASIC_AUTH_USER` und `BASIC_AUTH_PASS`. Ist `IP_ALLOWLIST` gesetzt, trage die Adresse deines anderen Geräts dort ein oder entferne die Einstellung, denn ein Gerät, das nicht auf der Liste steht, bekommt auch mit Anmeldung einen **403**.
+3. Melde dich von deinem anderen Gerät aus mit diesem Benutzernamen und Passwort an.
+
+## Suchmaschinen
+
+Marinara bittet Suchmaschinen, seine Seiten nicht zu indexieren (`X-Robots-Tag: noindex, nofollow`). Das schützt deine Installation nicht und entfernt Seiten, die bereits indexiert sind, nicht aus den Suchergebnissen. Nutze die Zugriffskontrollen oben, um deine Installation privat zu halten.
+
+## Referenz
+
+Die folgenden Details sind für Einrichtungen jenseits eines Heimnetzwerks gedacht: vertrauenswürdige Netzwerke, ein Reverse-Proxy oder Tunnel, ein Login-Proxy und die CSRF-Meldung zum blockierten Speichern.
+
+<a id="private-network-bypass-reference"></a>
+
+### Ausnahme für private Netzwerke (Referenz)
+
+Einige Schalter heben die Sperre für ein vertrauenswürdiges privates Netzwerk auf. Sie sind für Sonderfälle gedacht. Eine Anmeldung ist die bessere Wahl. Wie die IP-Allowlist brauchen sie eine IP-Adresse, `localhost`, den eigenen Namen dieses Computers oder einen Namen in `TRUSTED_HOSTS` in der Adressleiste (siehe [Option 2](#option-2-ip-allowlist)). Die Schalter und ihre Risiken findest du unter [Zugriffskontrolle](CONFIGURATION.md#access-control).
+
+<a id="tailscale-and-docker-bypass"></a>
+
+### Ausnahme für Tailscale und Docker
+
+Standardmäßig vertraut Marinara einem Gerät, das sich direkt über dein Tailscale-Netzwerk verbindet. Es vertraut außerdem dem eigenen Host eines Docker-Containers. Wie die IP-Allowlist braucht dieses Vertrauen eine IP-Adresse, `localhost`, den eigenen Namen dieses Computers oder einen Namen in `TRUSTED_HOSTS` in der Adressleiste (siehe [Option 2](#option-2-ip-allowlist)). Eine Anmeldung, eine IP-Allowlist oder `TRUSTED_AUTH_PROXY` beendet das automatische Docker-Vertrauen, sodass dann jedes Gerät seine Anmeldung oder seinen Platz auf der Allowlist braucht. Die Schalter, die das ändern, stehen unter [Zugriffskontrolle](CONFIGURATION.md#access-control).
+
+Docker Desktop, OrbStack und rootless Docker zeigen jedes Gerät, das einen veröffentlichten Port nutzt, unter der Adresse des Docker-Gateways. Wenn du den Port auf allen Schnittstellen veröffentlichst (`-p 7860:7860`) und keine Anmeldung setzt, kommt jeder in deinem Netzwerk hinein. Lass den Port auf `127.0.0.1` oder richte zuerst eine Anmeldung ein. Das Serverprotokoll warnt beim Start davor.
+
+<a id="reverse-proxies-and-tunnels-on-the-same-computer"></a>
+
+### Reverse-Proxys und Tunnel auf demselben Rechner
+
+Ein Reverse-Proxy oder Tunnel auf dem Rechner, auf dem Marinara läuft – etwa nginx, Caddy, Traefik, HAProxy, Cloudflare Tunnel, Tailscale Serve oder Funnel oder ngrok –, verbindet sich über Loopback mit Marinara. Marinara unterscheidet seine Besucher von dir anhand des Weiterleitungs-Headers, den der Proxy hinzufügt: `Forwarded`, `X-Forwarded-For`, `X-Real-IP`, `X-Forwarded-Host`, `X-Forwarded-Proto`, `CF-Connecting-IP`, `True-Client-IP`, die Identitäts-Header von Tailscale oder `Via`. Dann behandelt es jede Anfrage als das, was sie ist: ein entfernter Besucher:
+
+- Die Anmeldung greift (siehe [Option 1](#option-1-login-recommended)). Ohne sie sehen Besucher die Einrichtungsseite. Richte die Anmeldung in **Settings** auf diesem Computer oder in `.env` ein.
+- `IP_ALLOWLIST` blockiert die weitergeleiteten Besucher, weil der Proxy ihre echten Adressen verbirgt.
+- Privilegierte Aktionen brauchen das Admin-Secret, und Funktionen, die nur über Loopback gehen, bleiben gesperrt.
+
+Dein eigener Browser auf diesem Rechner, geöffnet unter `http://127.0.0.1:7860` oder `http://localhost:7860`, bleibt ohne Passwort.
+
+#### Einen Weiterleitungs-Header hinzufügen
+
+Der Proxy muss einen Weiterleitungs-Header hinzufügen. Caddy, Traefik, Cloudflare Tunnel, Tailscale und ngrok tun das standardmäßig. nginx und HAProxy tun es nicht.
+
+Füge für nginx diese Zeile in den `location`-Block ein:
+
+```nginx
+proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+```
+
+Füge für HAProxy diese Zeile in den Abschnitt `defaults` oder `backend` ein:
+
+```text
+option forwardfor
+```
+
+Ohne Weiterleitungs-Header kann Marinara einen Besucher nur anhand eines Hosts, der einen anderen Computer nennt (eine Domain oder eine LAN-Adresse), einer Browserseite unter einer anderen Adresse oder anhand von HTTP/1.0 von dir unterscheiden. nginx vor 1.29.7 nutzt standardmäßig HTTP/1.0. Alles andere zählt als dieser Computer und überspringt die Anmeldung. nginx ab 1.29.7 nutzt HTTP/1.1 und sendet `Host: 127.0.0.1:7860`, sodass ein Skript, das den Proxy aufruft, wie dein eigener Browser aussieht. Ein Proxy, der den Host des Besuchers weiterreicht, lässt den Besucher `Host: localhost` senden. Erkennt Marinara einen Besucher, den ein Proxy ohne Weiterleitungs-Header weitergereicht hat, warnt das Server-Log davor. **Einstellungen → Erweitert → Zugriff** listet die Besucher des Proxys unter **Diese können Marinara ohne Passwort öffnen:** auf.
+
+Werkzeuge, die rohe Verbindungen weiterleiten, etwa `socat` oder `ssh -R`, können keine Header hinzufügen, ihr Verkehr sieht also lokal aus. Veröffentliche Marinara nicht damit.
+
+Wenn andere Leute den Proxy erreichen können, behalte außerdem diese beiden Einstellungen in `.env`:
+
+```env
+REQUIRE_AUTH_FOR_LOOPBACK_PROXY=true
+MARINARA_REQUIRE_ADMIN_SECRET_ON_LOOPBACK=true
+```
+
+`REQUIRE_AUTH_FOR_LOOPBACK_PROXY=true` ist der Standard: Die Besucher des Proxys brauchen die Anmeldung. Mit `MARINARA_REQUIRE_ADMIN_SECRET_ON_LOOPBACK=true` verlangen heikle Aktionen auch auf diesem Computer das Admin-Secret. Eine Anfrage, die ohne Header durchkommt, kann sie dann trotzdem nicht nutzen. Lege das Admin-Secret zuerst in `.env` fest (siehe [Das Admin-Secret in der .env setzen](#set-the-admin-secret-in-env)).
+
+Wenn dein Proxy schon jeden Besucher sich anmelden lässt, bevor er etwas weiterleitet, siehe [Login-Proxys (Forward-Auth)](#login-proxies-forward-auth).
+
+<a id="login-proxies-forward-auth"></a>
+
+### Login-Proxys (Forward-Auth)
+
+Ein Forward-Auth-Proxy, etwa [tinyauth](https://tinyauth.app), [Authelia](https://www.authelia.com), [Authentik](https://goauthentik.io) oder oauth2-proxy, lässt jeden Besucher sich anmelden, bevor er die Anfrage weiterleitet. Ist ein solcher Proxy der einzige Weg zu Marinara, kannst du die zweite Marinara-Anmeldung überspringen. Setze das nicht ohne einen solchen Proxy.
+
+Trage die Adresse des Proxys in `.env` ein:
+
+```env
+TRUSTED_AUTH_PROXY=192.168.1.5
+```
+
+Marinara lässt dann jede Anfrage durch, deren Verbindung von dieser Adresse kommt. Marinara fragt dafür nicht nach einer eigenen Anmeldung und gibt keinen Einrichtungscode aus. Marinara prüft die Adresse der Verbindung selbst. Weiterleitungs-Header wie `X-Forwarded-For` ignoriert es dafür. Anfragen vom Proxy überspringen auch `IP_ALLOWLIST`, weil der Proxy entscheidet, wer hineinkommt. Sie zählen nicht als lokal, privilegierte Aktionen brauchen also weiterhin das Admin-Secret. **Settings → Advanced → Access** zeigt **Trusted login proxy: Set**, solange die Einstellung aktiv ist.
+
+Bevor du sie setzt:
+
+- **Der Proxy muss auf jedem Pfad nach einer Anmeldung fragen.** Dazu gehören `/api/`, WebSocket-Verbindungen und statische Dateien. Ein Pfad, den der Proxy ohne Anmeldung durchlässt, steht jedem offen.
+- **Marinara darf nicht am Proxy vorbei erreichbar sein.** Binde Marinara an eine Adresse, die nur der Proxy erreicht, oder sperre den Port per Firewall. Unter Docker stellst du Proxy und Marinara in dasselbe Docker-Netzwerk, gibst dem Proxy eine feste Adresse darin und veröffentlichst den Port von Marinara nicht. Läuft der Proxy stattdessen auf dem Docker-Host, veröffentliche den Port nur auf Loopback (`127.0.0.1:7860:7860`): Docker Desktop und OrbStack zeigen jeden LAN-Client eines veröffentlichten Ports an der Docker-Gateway-Adresse, derselben Adresse wie der Proxy. Kann ein anderes Gerät Marinara direkt erreichen, überspringt es die Anmeldung des Proxys.
+- **Trage nur die eigene Adresse des Proxys ein.** Ein Bereich muss innerhalb privater Adressen liegen; Marinara ignoriert andere Bereiche. Es protokolliert für jeden Bereich eine Warnung, weil jedes Gerät in einem Bereich die Anmeldung überspringt.
+- **Füge den öffentlichen Namen hinzu wie bei jedem anderen Proxy.** Trage den Hostnamen in `TRUSTED_HOSTS` und den Origin in `CSRF_TRUSTED_ORIGINS` ein (siehe [Warum wird mein Speichern blockiert (CSRF)](#why-is-my-save-blocked-csrf)).
+
+Ist `TRUSTED_AUTH_PROXY` gesetzt, beendet Marinara auch das automatische Docker-Vertrauen. Direkte Besucher, die nicht der Proxy sind, brauchen die Marinara-Anmeldung oder die IP-Allowlist. Marinara zeigt dann auch kein Banner „no login yet“.
+
+Läuft der Proxy auf demselben Rechner wie Marinara, nutze `TRUSTED_AUTH_PROXY=127.0.0.1` und richte den Proxy auf `127.0.0.1:7860`, nicht auf `localhost:7860`. Ein Proxy, der `localhost` anwählt, kann sich von `::1` aus verbinden, was nicht zu `127.0.0.1` passt. Dann wird jeder andere Proxy oder Tunnel auf diesem Computer ebenfalls vertraut, nutze es also nur, wenn der Login-Proxy der einzige ist. Das gibt weitergeleiteten Besuchern nicht den Zugriff des lokalen Rechners.
+
+Ein Caddy-Beispiel mit Marinara unter `192.168.1.20:7860`:
+
+```caddy
+marinara.example.com {
+  forward_auth tinyauth:3000 {
+    uri /api/auth/caddy
+  }
+  reverse_proxy 192.168.1.20:7860
+}
+```
+
+Für Authelia nutzt du `forward_auth authelia:9091` mit `uri /api/authz/forward-auth`. Authentik liefert außerdem eigene Anmeldeseiten über den Proxy aus. Lege seine Zeilen in einen `route`-Block, damit Caddy ihre Reihenfolge einhält und der Outpost-Pfad nicht selbst durch Forward-Auth läuft:
+
+```caddy
+marinara.example.com {
+  route {
+    reverse_proxy /outpost.goauthentik.io/* authentik-server:9000
+    forward_auth authentik-server:9000 {
+      uri /outpost.goauthentik.io/auth/caddy
+    }
+    reverse_proxy 192.168.1.20:7860
+  }
+}
+```
+
+Für Traefik und nginx folge der Forward-Auth-Anleitung deines Proxys. Marinara braucht nicht mehr als die Adresse des Proxys.
+
 <a id="why-is-my-save-blocked-csrf"></a>
 
-## Warum wird mein Speichern blockiert (CSRF)
+### Warum wird mein Speichern blockiert (CSRF)
 
 CSRF steht für Cross-Site Request Forgery. Es ist ein Schutz, der verhindert, dass eine andere geöffnete Website unbemerkt Änderungen in Marinara vornimmt. Er läuft automatisch, eine Einstellung zum Einschalten gibt es nicht.
 
@@ -331,43 +392,9 @@ Bei einer öffentlichen Domain oder einer Reverse-Proxy-Domain erlaube zusätzli
 TRUSTED_HOSTS=chat.example.com
 ```
 
-Direkte LAN-, Tailscale-, IPv4- und IPv6-Adressen brauchen kein `TRUSTED_HOSTS`. Lokale `.local`-/`.home.arpa`-Namen und einteilige Rechnernamen werden automatisch akzeptiert. Ein exakter Hostname, der bereits in `CSRF_TRUSTED_ORIGINS` steht, wird ebenfalls akzeptiert.
+Direkte LAN-, Tailscale-, IPv4- und IPv6-Adressen brauchen kein `TRUSTED_HOSTS`. Lokale `.local`-/`.home.arpa`-Namen und einteilige Rechnernamen werden automatisch akzeptiert. Ein exakter Hostname, der bereits in `CSRF_TRUSTED_ORIGINS` steht, wird ebenfalls akzeptiert. Ein Gerät, das wegen seiner Adresse oder eines Schalters für eine [Ausnahme für private Netzwerke](#private-network-bypass-reference) das Passwort überspringt, braucht für einen lokalen Namen, der nicht der eigene Name dieses Computers ist, `TRUSTED_HOSTS` (siehe [Option 2](#option-2-ip-allowlist)).
 
 Loopback, normale LAN-Adressen, Tailscale (`100.64.0.0/10`) und die Docker-Bridge (`172.16.0.0/12`) gelten automatisch als vertrauenswürdige Herkunft. Eintragen musst du nur öffentliche IP-Adressen und Domainnamen. Die Änderung greift innerhalb weniger Sekunden, ein Neustart ist nicht nötig.
-
-## Hinweis zu blockierten lokalen Anbietern
-
-Angenommen, du verbindest Marinara mit einem lokalen KI-Anbieter, der etwa auf dem eigenen Rechner läuft. Dann wird die Anfrage womöglich abgelehnt, mit einem Hinweis auf einen „private, loopback, metadata, or reserved IP range“. Dahinter steckt eine andere Sicherheitsprüfung namens SSRF-Schutz. SSRF steht für Server-Side Request Forgery und verhindert, dass der Server private Adressen aufruft, solange du es nicht erlaubst. Adressen auf dem Computer, auf dem Marinara läuft (`localhost`, `127.0.0.1`), und `.local`-Namen sind immer erlaubt; andere Adressen in deinem lokalen Netzwerk werden abgelehnt, bis du `PROVIDER_LOCAL_URLS_ENABLED=true` setzt (Bilddienste: `IMAGE_LOCAL_URLS_ENABLED`). Die Fehlermeldung und die Adressprüfung im Verbindungseditor nennen die Variable. Siehe [Ein lokales oder selbst gehostetes Modell verbinden](connections/local-self-hosted.md#reach-a-server-on-another-computer) und die [Referenz zur Server-Konfiguration](CONFIGURATION.md) für die vollständige Liste.
-
-## Zugriff vom Handy oder Tablet
-
-So öffnest du Marinara vom Handy oder Tablet im selben Netzwerk:
-
-1. Achte darauf, dass der Server mit `HOST=0.0.0.0` in der `.env` auf allen Schnittstellen lauscht.
-2. Richte eine Anmeldung ein (Option 1 oben). Vom Handy aus kannst du das auf der Seite tun, die dich blockiert, mit dem Einrichtungscode aus dem Server-Log.
-3. Ermittle die lokale IP-Adresse des Server-Rechners (zum Beispiel `192.168.1.50`).
-4. Öffne auf dem Handy `http://192.168.1.50:7860` im Browser. Der Standard-Port ist `7860`.
-5. Melde dich mit Benutzername und Passwort an.
-
-Lädt die Seite gar nicht, ist der Server vermutlich nicht erreichbar. Prüfe `HOST=0.0.0.0` und den Wert von `PORT`. Kommt stattdessen ein 403, ist dein Gerät zwar erreichbar, aber noch nicht zugelassen. Sieh die gewählte Option oben noch einmal durch.
-
-<a id="locked-out-after-updating"></a>
-
-## Ausgesperrt nach dem Update
-
-Neuere Versionen verlangen eine Anmeldung, wenn ein Besuch über einen Reverse-Proxy, einen Tunnel, Tailscale Serve oder Tailscale Funnel kommt. Ältere Versionen ließen diese Besuche ohne Passwort herein. Siehst du jetzt eine Anmeldeseite, eine Einrichtungsseite oder einen **403**, liegt es daran.
-
-**Hinweis zum Update:** Wenn du Tailscale Serve oder einen anderen Proxy auf demselben Rechner nutzt und nie ein Passwort gesetzt hast, sind deine anderen Geräte nach dem Update ausgesperrt. Ein Proxy auf demselben Rechner spricht meist mit einem Server, der nur auf Loopback lauscht, deshalb gibt der Server keinen Einrichtungscode aus. Richte stattdessen die Anmeldung auf dem Computer ein, auf dem Marinara läuft.
-
-So kommst du wieder hinein:
-
-1. Öffne Marinara auf dem Computer, auf dem es läuft, unter `http://localhost:7860` (oder deinem eigenen `PORT`). Lokal brauchst du kein Passwort. Auf einem Headless-Server führst du zuerst `ssh -L 7860:127.0.0.1:7860 user@server` auf deinem eigenen Computer aus und öffnest dort `http://localhost:7860`. Unter Docker gilt das nur, solange weder eine Anmeldung noch `IP_ALLOWLIST` gesetzt ist. Sonst gib den Einrichtungscode aus dem Server-Log (`docker logs <container> 2>&1 | grep "setup code"`) auf der Seite ein, die dich blockiert, oder in **Settings → Advanced → Access**, oder nutze einen Browser, der noch angemeldet ist.
-2. Gehe zu **Settings → Advanced → Access** und lege unter **Remote login** Benutzername und Passwort fest. Oder öffne die `.env`-Datei auf diesem Computer und setze `BASIC_AUTH_USER` und `BASIC_AUTH_PASS`. Ist `IP_ALLOWLIST` gesetzt, trage die Adresse deines anderen Geräts dort ein oder entferne die Einstellung, denn ein Gerät, das nicht auf der Liste steht, bekommt auch mit Anmeldung einen **403**.
-3. Melde dich von deinem anderen Gerät aus mit diesem Benutzernamen und Passwort an.
-
-## Suchmaschinen
-
-Marinara bittet Suchmaschinen, seine Seiten nicht zu indexieren (`X-Robots-Tag: noindex, nofollow`). Das schützt deine Installation nicht und entfernt Seiten, die bereits indexiert sind, nicht aus den Suchergebnissen. Nutze die Zugriffskontrollen oben, um deine Installation privat zu halten.
 
 ## Verwandte Anleitungen
 

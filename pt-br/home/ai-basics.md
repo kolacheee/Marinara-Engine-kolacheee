@@ -1,6 +1,6 @@
 # Noções básicas de IA: modelos, tokens e contexto
 
-Está começando a conversar com IA? Esta página explica os poucos termos que os outros guias usam. Você não precisa de uma conta para lê-la. O tour **Noções básicas de IA**, na tela Início, apresenta tudo em 12 paradas curtas, cerca de 7 minutos, e ajuda você a configurar um modelo ao longo do caminho.
+Está começando a conversar com IA? Esta página explica os poucos termos que os outros guias usam. Você não precisa de uma conta para lê-la. O tour **Noções básicas de IA**, na tela Início, apresenta tudo em 13 paradas curtas, cerca de 7 minutos, e ajuda você a configurar um modelo ao longo do caminho.
 
 ## O que é um modelo de IA
 
@@ -18,7 +18,7 @@ Marinara é o aplicativo em que você conversa. Ele não traz um modelo grande d
 
 Para conversar de graça, use **AI Horde** (não precisa de conta; voluntários executam os modelos, então uma resposta pode demorar) ou um modelo gratuito no **OpenRouter** (conta e chave gratuitas; escolha um modelo marcado como gratuito). Os serviços pagos costumam ser mais rápidos e escrever melhor.
 
-Veja [Conectando a um provedor de IA](../connections/connecting-to-a-provider.md) para adicionar uma opção.
+Veja [Conectando a um provedor de IA](../connections/connecting-to-a-provider.md) para adicionar uma opção. Um endereço compatível com OpenAI (uma URL personalizada, como um proxy ou um serviço que não está na lista) vai na aba **Proxy** de **Nova conexão**.
 
 ## Tokens
 

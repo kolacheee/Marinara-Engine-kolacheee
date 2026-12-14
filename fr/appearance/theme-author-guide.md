@@ -610,7 +610,7 @@ du chat ; l'utilisateur n'a pas besoin des interrupteurs "Appliquer … du prese
 
 ## Jour et nuit
 
-Réglages > Apparence > Jeu de couleurs peut suivre le système ou l'heure de la journée (Clair à partir de 07:00,
+**Paramètres → Apparence → Jeu de couleurs** peut suivre le système ou l'heure (Light à partir de 07:00,
 Sombre à partir de 19:00 par défaut, les deux étant réglables). Dans les deux cas, seul `data-theme` sur `<html>` change,
 donc un thème obtient une apparence de jour et de nuit en personnalisant les deux :
 

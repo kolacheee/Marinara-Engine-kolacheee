@@ -50,7 +50,7 @@ En dessous, **Sur cette fiche** liste les parties utilisées par la fiche : touj
 
 Pendant que tu saisis un tag dans **+ tag**, les tags correspondants déjà utilisés dans ta bibliothèque apparaissent en dessous : clique sur l'un d'eux (ou appuie sur <kbd>↓</kbd> et <kbd>Enter</kbd>) pour l'ajouter avec son orthographe actuelle. Un tag saisi avec une casse différente de celle d'un tag existant reprend l'orthographe existante.
 
-Sur une tablette ou dans une fenêtre étroite, l'image est petite et se trouve à côté du commentaire, de la ligne du créateur et des tags, avec **Recadrer**, **Générer** et **Remplacer** en dessous. Sur un téléphone, appuie sur l'image pour afficher **Recadrer**, **Générer** et **Remplacer** ; ces actions se trouvent aussi dans le menu **⋯**, sous les noms **Recadrer l'image**, **Générer une image** et **Remplacer l'image**. Les parties de la fiche forment une rangée de boutons que tu peux faire défiler horizontalement, et les parties **+** une autre : le premier champ reste ainsi près du haut de l'écran.
+Sur une tablette ou dans une fenêtre étroite, l'image est petite et se place à côté du commentaire, de la ligne du créateur et des tags, avec **Recadrer**, **Générer** et **Remplacer** dessous. Sur téléphone, **Recadrer**, **Générer** et **Remplacer** sont de petits boutons à icône sous l'image (passe le pointeur dessus ou fais un appui long pour lire leur nom) ; ils sont aussi dans le menu **⋯** en haut à droite, sous les noms **Recadrer l'image**, **Générer une image** et **Remplacer l'image**. Les parties de la fiche forment une rangée de boutons qui défile horizontalement, et les parties **+** une autre, pour garder le premier champ près du haut de l'écran.
 
 ### L'inspecteur dans une fenêtre très large
 
@@ -90,7 +90,7 @@ La partie **Images** d'un persona contient les mêmes éléments, sauf **Instruc
 
 ## Détails
 
-**Détails** (sa section s'intitule **Métadonnées**) regroupe les informations d'identité et d'organisation. Elles t'aident à trier, partager et suivre une fiche. La plupart ne sont pas envoyées à l'IA.
+**Détails** contient les informations d'identité et d'organisation. Elles t'aident à trier, partager et suivre une fiche. La plupart ne sont pas envoyées à l'IA.
 
 - **Character ID**. En lecture seule. Il apparaît après l'enregistrement de la fiche. Clique sur **Copy** (copier) pour le copier.
 - **Name**. Le nom affiché. Dans les prompts, le texte que Marinara envoie à l'IA, il correspond à `{{char}}` : un espace réservé que Marinara remplace par le nom du personnage.
@@ -98,8 +98,8 @@ La partie **Images** d'un persona contient les mêmes éléments, sauf **Instruc
 - **Creator**. La personne qui a créé la fiche, pour la créditer lors du partage.
 - **Version**. Le numéro de version de la fiche, par exemple `1.0`, qui accompagne les fiches exportées (Chub l'affiche). Une nouvelle fiche commence à `1.0`. Tu peux saisir toi-même un numéro à tout moment. Avec l'interrupteur **Historique des versions** activé, le numéro augmente d'un cran (1.0 → 1.1) uniquement quand tu utilises **Enregistrer la version** en haut de l'éditeur. **Enregistrer** conserve le numéro. Rien d'autre ne le change : ni la création de la fiche ou l'ajout de sa première image, ni les modifications enregistrées depuis l'éditeur de fiche d'un chat, ni les agents, Professor Mari, les imports ou les exports. L'historique des versions ne conserve les versions précédentes que si cet interrupteur est activé. Quand l'interrupteur est désactivé, le numéro reste tel quel et **Enregistrer la version** est masqué.
 - **Talkativeness**. Un curseur de 0 à 100 pour cent. Il règle la fréquence à laquelle ce personnage prend la parole dans les chats de groupe. La valeur par défaut est 50 pour cent.
-- **Tags**. Saisis des tags dans le champ d'ajout, puis appuie sur <kbd>Enter</kbd> ou clique sur **Add** (ajouter). Sépare plusieurs tags par des virgules. Le champ propose les tags que ta bibliothèque utilise déjà, les plus utilisés en premier. Retire un tag avec son X, ou retire-les tous avec **Remove All** (tout retirer).
-- **Creator Notes**. Des notes privées qui ne sont jamais envoyées à l'IA.
+- **Tags**. Saisis des tags dans le champ d'ajout, puis appuie sur <kbd>Enter</kbd> ou clique sur **Add** (ajouter). Sépare plusieurs tags par des virgules. Le champ propose les tags que ta bibliothèque utilise déjà, les plus utilisés en premier. Retire un tag avec son X, ou retire-les tous avec **Tout supprimer**.
+- **Notes du créateur**. Des notes privées qui ne sont jamais envoyées à l'IA.
 
 **Répartir la description dans les champs** est un bouton situé sous **Version**. Il sort de **Description** les passages annoncés par un intitulé (personnalité, apparence, histoire, scénario, règles, exemple de dialogue) et place chacun dans son propre champ. Tu vois d'abord un court résumé, et l'appliquer enregistre la fiche en conservant la fiche non répartie dans l'historique des versions. Le bouton est inactif tant que **Description** est vide.
 
@@ -107,7 +107,7 @@ Le panneau **Historique des versions** se trouve lui aussi ici. Voir [Historique
 
 ## Fiche
 
-**Fiche** est l'espace principal de rédaction. **Description** et **Dialogues et salutations** sont toujours affichés. Les autres champs apparaissent d'abord comme des boutons **+** en dessous (**Résumé**, **Personnalité**, **Passé**, **Apparence**, **Scénario**, **Résumé public** et **Exemple de dialogue**) ; clique sur l'un d'eux pour ajouter le champ. Chaque champ affiche une estimation du nombre de tokens.
+**Fiche** est l'espace principal de rédaction. **Description** et **Dialogue et salutations** sont toujours affichés. Les autres champs apparaissent d'abord comme des boutons **+** sur une rangée à la fin de la section **Fiche**, sous le dernier champ : **+ Résumé**, **+ Personnalité**, **+ Passé**, **+ Apparence**, **+ Garde-robe**, **+ Scénario**, **+ Résumé public** et **+ Exemple de dialogue**. Un champ contenant déjà du texte s'affiche directement comme un champ. Clique sur un bouton pour ajouter le champ. Chaque champ affiche une estimation du nombre de tokens.
 
 | Champ | Quoi écrire | Envoyé à l'IA |
 | ------------------ | ---------------------------------------------------------------- | ----------------------------------------- |
@@ -194,7 +194,7 @@ Avant de commencer : ajoute une connexion de génération d'images. Le bouton d'
 5. Clique sur **Generate** (générer). Pour un nouvel essai, clique sur **Regenerate** (régénérer).
 6. Quand le résultat te convient, clique sur **Use Avatar** (utiliser l'avatar).
 
-La taille de l'image vient du format **Portraits** dans **Bibliothèque → Configurations de chat → Réglages des images → Formats**. Elle vaut 1024 par 1024 par défaut. Si **Expose media prompts before sending** (afficher les prompts médias avant l'envoi) est activé, une étape de relecture du prompt s'intercale avant chaque requête.
+La taille de l'image vient du format **Portraits** dans **Bibliothèque → Configurations de chat → Réglages des images → Formats**. Elle vaut 1024 par 1024 par défaut. Si **Vérifier les prompts avant l'envoi** est activé, une étape de relecture du prompt s'intercale avant chaque requête.
 
 ## Voix
 
@@ -208,17 +208,17 @@ Si le Text to Speech est désactivé, ou si tous les personnages partagent une s
 
 ## Avancé
 
-**Avancé** regroupe des réglages de prompt. Pour un personnage classique, laisse-les vides. Ils s'appliquent aux modes Conversation, Roleplay et Game. Un preset Conversation ou Game – un modèle de prompt enregistré – modifie le prompt qui l'entoure, mais ne désactive ni les Post-History Instructions ni le Depth Prompt du personnage.
+**Avancé** contient les contrôles du prompt. Laisse-les vides pour un personnage ordinaire. Ils s'appliquent aux modes Conversation, Roleplay et Game. En Conversation et Game, le preset fournit uniquement le prompt du mode (son prompt Conversation ou Game). Il ne désactive pas les Post-History Instructions ni le Depth Prompt du personnage.
 
 - **Prompt système**. Des instructions propres au personnage, ajoutées via le bloc de personnage du preset actif, le contexte de personnage en mode Conversation ou la fiche de personnage en Game Mode. Cela ne remplace pas le prompt système principal du chat, sauf comme dans SillyTavern : dans un chat Roleplay à un seul personnage, un prompt système contenant `{{original}}` remplace le **Prompt principal** du preset, et `{{original}}` représente le texte de ce prompt principal.
 - **Post-History Instructions**. Un texte placé après l'historique du chat, juste avant que l'IA écrive, par exemple "Stay in character".
 - **Prompt en profondeur**. Un texte inséré dans l'historique du chat. **Profondeur** indique de combien de messages on remonte : 0 place le texte juste après le dernier message. La valeur par défaut est 4. **Rôle** vaut **Système**, **Utilisateur** ou **Assistant**. La valeur par défaut est Système. Avec **Post-traitement des messages** sur **Fusionner les messages de même rôle** (par défaut), un prompt en profondeur de rôle Système est envoyé à l'intérieur du message après lequel il se place, le tien ou celui de l'IA ; voir [Voir le prompt](../chats/peek-prompt.md).
 
-La section **Regex Scripts** contient les scripts de recherche-remplacement de ce seul personnage. Voir [Scripts regex](../extending/regex-scripts.md).
+La section **Scripts regex** contient les scripts de recherche-remplacement de ce seul personnage. Voir [Scripts regex](../extending/regex-scripts.md).
 
 ## Utiliser un champ alternatif dans certains chats
 
-Un champ alternatif donne au même personnage une autre description, apparence, histoire ou autre détail dans les chats choisis, tandis que partout ailleurs l'original reste en place. Chacun des huit champs de la fiche possède **Ajouter un champ alternatif** en dessous.
+Un champ alternatif donne au même personnage une autre description, apparence, histoire ou autre détail dans les chats choisis, tandis que partout ailleurs l'original reste en place. Chacun des huit champs de la fiche possède **Ajouter un champ alternatif** en dessous. Un champ que tu n'as pas encore ajouté n'en a pas : clique d'abord sur son bouton **+** à la fin de la section **Fiche** (par exemple **+ Passé**).
 
 1. Clique sur **Ajouter un champ alternatif** sous le champ à varier. Marinara copie le texte du champ dans une nouvelle alternative.
 2. Facultatif : clique sur son titre, par exemple **Alternative 1 de Passé**, et saisis un nom comme `Young`. Un nom compte au plus 60 caractères. Laisse le nom vide pour garder le titre numéroté.

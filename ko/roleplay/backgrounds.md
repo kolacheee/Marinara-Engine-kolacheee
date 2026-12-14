@@ -8,7 +8,7 @@ Roleplay(롤플레이) 채팅은 메시지 뒤에 장면 전체를 채우는 그
 
 | 원하는 것 | 사용할 기능 | 가이드 |
 | --- | --- | --- |
-| 이 채팅 뒤에 그림 하나 표시 | **Chat Background**(채팅 배경화면) | [채팅 하나에만 배경 지정하기](#set-a-background-for-one-chat) |
+| 이 채팅 뒤에 그림 하나 표시 | **Chat settings → Background**(채팅 설정 → 배경) | [채팅 하나에만 배경 지정하기](#set-a-background-for-one-chat) |
 | 장면에 따라 그림 바꾸기 | **Background** 에이전트 | [Background 에이전트에게 배경 맡기기](#let-the-background-agent-pick) |
 | 한 장소를 항상 같은 모습으로 표시 | 고정한 장소 | [장소에 배경 고정하기](#pin-a-background-to-a-place) |
 | 캐릭터가 있는 모든 채팅에 그 캐릭터의 방 표시 | 갤러리 배경 | [캐릭터를 따라가는 배경](#backgrounds-that-follow-a-character) |
@@ -19,10 +19,10 @@ Roleplay(롤플레이) 채팅은 메시지 뒤에 장면 전체를 채우는 그
 
 ## 채팅 하나에만 배경 지정하기
 
-1. 채팅을 여세요. 그다음 **Settings → Appearance → Backgrounds**(설정 → 모양 → 배경)를 여세요.
-2. **Chat Background** 아래에서 **Browse library**(라이브러리 찾아보기)를 클릭하고 그림을 고르세요.
+1. 채팅을 여세요. 그다음 **Chat settings → Background**를 여세요.
+2. **Recent**(최근 항목) 그림을 클릭하거나, **Browse library**(라이브러리 찾아보기)를 클릭해 그림을 고르세요.
 
-그 채팅만 바뀝니다. 기본값으로 되돌리려면 **Chat Background** 옆의 **Remove**(제거)를 클릭하세요. 채팅 안의 **Chat settings → Background**(채팅 설정 → 배경)에서도 고를 수 있습니다. 아직 그림이 없다면 [배경 가져오기](../appearance/chat-backgrounds.md#import-a-background)를 참고하세요.
+그 채팅만 바뀝니다. 기본값으로 되돌리려면 미리보기의 X(**Clear selection**(선택 해제))를 클릭하세요. **Settings → Appearance → Backgrounds**(설정 → 모양 → 배경) 끝의 선택기도 열린 채팅에 같은 기능을 합니다. 아직 그림이 없다면 [배경 가져오기](../appearance/chat-backgrounds.md#import-a-background)를 참고하세요.
 
 ## 날씨나 시간대 버전을 직접 만들기
 

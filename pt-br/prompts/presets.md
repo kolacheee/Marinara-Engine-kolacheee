@@ -2,7 +2,7 @@
 
 Um preset é uma planta salva do prompt, o texto que Marinara envia ao modelo a cada resposta. Ele decide o que entra e em que ordem: as suas instruções, o card de personagem, a sua persona, o histórico do chat, as entradas de lorebook e mais. Use o **Preset Editor** (editor de presets) para montar um e depois atribua-o a um chat.
 
-Os presets montam o prompt nos chats de **Roleplay**. Os chats de **Conversation** e **Game** usam um único campo de prompt (veja [Chats de Conversation e Game](#conversation-and-game-chats)). Os presets não precisam de chave de API, mas você ainda precisa de uma conexão funcionando para enviar o prompt. Veja [Conectando a um provedor de IA](../connections/connecting-to-a-provider.md).
+Os presets montam o prompt inteiro a partir das Sections nos chats de **Roleplay**. Os chats de **Conversation** e **Game** também usam um preset, mas só para um texto de prompt: o prompt de Conversation ou de Game (os campos **Conversation Mode** e **Game Mode** no editor), mais os **Parâmetros**. Esse é o **Preset** que você escolhe ao iniciar um Conversation. Veja [Chats de Conversation e Game](#conversation-and-game-chats). Os presets não precisam de chave de API, mas você ainda precisa de uma conexão funcionando para enviar o prompt. Veja [Conectando a um provedor de IA](../connections/connecting-to-a-provider.md).
 
 ## Atribuir um preset a um chat
 
@@ -19,7 +19,7 @@ Por **Configurações do chat**:
 1. Abra o chat e depois **Configurações do chat**.
 2. Encontre **Preset de prompt** e escolha um preset no menu suspenso.
 
-Se o preset tiver variáveis, a janela **Configure Preset Variables** (configurar as variáveis do preset) abre. Veja [Variáveis de preset](preset-variables.md). Trocar de preset limpa as escolhas de variáveis feitas antes.
+Se o preset tiver variáveis, a janela **Configurar as variáveis do preset** abre. Veja [Variáveis de preset](preset-variables.md). Trocar de preset limpa as escolhas de variáveis feitas antes.
 
 ## Criar um preset
 
@@ -32,7 +32,7 @@ Se o preset tiver variáveis, a janela **Configure Preset Variables** (configura
 
 O editor não salva sozinho. Clique em **Save** depois de cada mudança. Se você sair com edições não salvas, um aviso oferece **Keep editing** (continuar editando), **Discard** (descartar) e **Save & close** (salvar e fechar).
 
-Para exportar um preset, clique em **Exportar** no topo. Marinara pede para você salvar antes, se houver edições não salvas. Para gerar um arquivo que o SillyTavern possa importar, abra o menu **⋯** no topo e escolha **Exportar para SillyTavern**. Veja [Exportar para SillyTavern](#export-for-sillytavern). Para excluí-lo, abra o menu **⋯** no topo e escolha **Excluir preset**. No layout clássico, a exportação é o ícone de seta para cima (dica **Exportar o preset**) e a exclusão é o ícone de lixeira.
+Para exportar um preset, abra o menu **⋯** no topo e escolha **Exportar**. Marinara pede para você salvar antes, se houver edições não salvas. Para gerar um arquivo que o SillyTavern possa importar, escolha **Exportar para SillyTavern** no mesmo menu. Veja [Exportar para SillyTavern](#export-for-sillytavern). Para excluí-lo, abra o menu **⋯** no topo e escolha **Excluir preset**. No layout clássico, a exportação é o ícone de seta para cima (dica **Exportar o preset**) e a exclusão é o ícone de lixeira.
 
 ### Exportar para SillyTavern
 
@@ -69,7 +69,7 @@ O painel tem quatro abas: **Prompts**, **Regexes**, **Ferramentas** e **Configur
 - O menu de ordenação oferece **Manual order** (ordem manual), **A-Z**, **Z-A**, **Newest**, **Oldest**, **Most tokens** (mais tokens) e **Fewest tokens** (menos tokens). O tamanho conta o texto próprio das seções ativadas, as instruções que um preset sempre envia. As seções de marcador, como personagem, lorebook e histórico do chat, são preenchidas por chat e não entram na contagem. Cada linha mostra a estimativa. Com **Manual order**, arraste uma linha, ou pressione <kbd>Alt</kbd>+<kbd>Up</kbd> ou <kbd>Alt</kbd>+<kbd>Down</kbd> em uma linha selecionada. Em uma tela sensível ao toque, mantenha uma linha pressionada para pegá-la.
 - **New Folder** (nova pasta) agrupa os presets. Arraste um preset para uma pasta, e dê um duplo clique ou um toque duplo em uma pasta para renomeá-la. Pastas podem conter pastas: veja [Pastas dentro de pastas](../characters/library-organization.md#folders-inside-folders).
 
-Cada linha mostra o nome, o formato de envelopamento, a quantidade de seções e o autor. O selo **DEFAULT** marca o preset padrão marcado com estrela. Clique em uma linha para abri-la.
+Cada linha mostra o nome, o formato de envelopamento, a quantidade de seções e o autor. O selo **DEFAULT** marca o preset padrão. Clique em uma linha para abri-la.
 
 ## As páginas do Preset Editor
 
@@ -88,7 +88,7 @@ A coluna esquerda do editor lista as páginas do preset em **Preset** e, abaixo 
 
 - **Name** é o título no painel **Presets**.
 - **Description** é um resumo curto.
-- **Wrap Format** (formato de envelopamento) controla como as seções são formatadas (veja [Formatos de envelopamento](#wrap-formats)).
+- **Formato de envelopamento** controla como as seções são formatadas (veja [Formatos de envelopamento](#wrap-formats)).
 - **Author** (autor) é um nome opcional de quem criou o preset, útil quando você compartilha um preset.
 - **Tags** organiza os presets para o filtro **Tags** na página Presets. Digite uma tag e pressione Enter, ou clique no **×** de uma tag para removê-la.
 
@@ -156,13 +156,13 @@ Cinco marcadores mais raros:
 - **Current Scene Summary** e **Recalled Scenes** posicionam os resumos que o Advanced Memory Recall cria. Sem um marcador **Recalled Scenes**, eles aparecem antes do histórico do chat. Veja [Memory Recall](../agents/memory.md).
 - **Resumos públicos dos outros** posiciona os Resumos públicos dos outros personagens em um chat de Roleplay em grupo no modo Individual com **Resumos públicos dos outros** ativado. Coloque-o ao lado de **Character Info** ou **Persona** para manter o elenco junto. Sem esse marcador, ou com ele oculto, os resumos ficam logo depois da primeira mensagem de sistema. Veja [Chats em grupo](../chats/group-chats.md).
 - **Guarda-roupa atual** posiciona a nota sobre o que todos usam neste chat. Sem esse marcador, ela fica logo depois do histórico do chat. Oculte o marcador para deixar a nota de fora. Veja [Criar e editar personagens](../characters/creating-and-editing-characters.md).
-- **ID Macro Cards** posiciona os cards de personagem que você puxa para um prompt digitando o ID do card de um personagem entre chaves duplas. Sem esse marcador, eles vão para o lugar padrão. Veja [Macros de prompt](macros.md).
+- **Cards por macro de ID** posiciona os cards de personagem que você puxa para um prompt digitando o ID do card de um personagem entre chaves duplas. Sem esse marcador, eles vão para o lugar padrão. Veja [Macros de prompt](macros.md).
 
 Sem um marcador **Dialogue Examples** ativado, os diálogos de exemplo preenchidos são acrescentados ao **Character Info** depois do cenário, no formato de envelopamento do preset. Acrescente o marcador para escolher a posição. Marinara nunca os inclui duas vezes.
 
 Se o seu chat tiver lorebooks ativos, mas o preset não tiver marcador de lorebook, um aviso diz: "Add a lorebook marker when this preset should receive active lorebook entries." Acrescente um marcador para que as entradas cheguem ao modelo. Veja [Visão geral dos lorebooks](../lorebooks/overview.md).
 
-Se você tem agentes personalizados com "inject as section" ativado, o menu de adição mostra **Agent Sections** (seções de agente). Cada uma insere a saída mais recente daquele agente, e você pode acrescentar as suas próprias instruções em volta dela.
+Se você tem agentes personalizados com "inject as section" ativado, o menu de adição mostra **Seções de agentes**. Cada uma insere a saída mais recente daquele agente, e você pode acrescentar as suas próprias instruções em volta dela.
 
 ### Editar uma seção
 
@@ -197,7 +197,7 @@ Cada seção tem uma **Position** (posição) no editor dela.
 
 ## Formatos de envelopamento
 
-**Wrap Format**, na página **Overview**, define como cada seção é envelopada.
+**Formato de envelopamento**, na página **Overview**, define como cada seção é envelopada.
 
 | Formato | Resultado |
 | --- | --- |
@@ -211,7 +211,7 @@ Para enviar um único **Prompt Block** sem a marcação ou o título dele, expan
 
 ## Chats de Conversation e Game
 
-Esses chats não montam o prompt a partir das Sections. Eles usam um único prompt de modo. Em **Configurações do chat**, a seção **Preset de prompt** tem um menu suspenso **Prompt source** (origem do prompt) com os seus presets. Ele começa em **Default conversation prompt** ou **Default game prompt**, ou mostra **No presets available** quando você não tem nenhum. No painel **Presets**, o botão de atribuir mostra "Prompt presets are not available in conversation mode."
+Esses chats não montam o prompt a partir das Sections. Eles usam um único prompt de modo, tirado do campo **Conversation Mode** ou **Game Mode** do preset, ou o prompt embutido quando esse campo está vazio. O seletor **Preset** na tela Novo Conversation faz essa escolha, e você pode mudá-la depois nas Configurações do chat. Em **Configurações do chat**, a seção **Preset de prompt** tem um menu suspenso **Prompt source** (origem do prompt) com os seus presets. Ele começa em **Default conversation prompt** ou **Default game prompt**, ou mostra **No presets available** quando você não tem nenhum. No painel **Presets**, o botão de atribuir mostra "Prompt presets are not available in conversation mode."
 
 Abaixo do menu suspenso, um selo mostra de onde vem o prompt.
 

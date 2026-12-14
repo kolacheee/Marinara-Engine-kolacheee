@@ -7,7 +7,7 @@
 | 항목 | 위치 |
 | --- | --- |
 | 프리셋의 시작 값 | **Presets**(프리셋)에서 프리셋을 열고 **Parameters**(파라미터) 탭 |
-| 모델에 저장된 값 | **Library → Connections**(라이브러리 → 연결)에서 모델을 열고 **Default chat parameters**(기본 채팅 파라미터) 섹션에서 **Use custom defaults for this model**(이 연결에 사용자 지정 기본값 사용)을 켜기 |
+| 모델에 저장된 값 | **Library → Connections**(라이브러리 → 연결)에서 모델을 열고 **Parameters**(파라미터) 아래의 **Default chat parameters**(기본 채팅 파라미터) 섹션에서 **Use custom defaults for this model**(이 연결에 사용자 지정 기본값 사용)을 켜기 |
 | 채팅 하나의 덮어쓰기 | **Chat settings**의 **Advanced parameters** 섹션 |
 
 프리셋은 컨텍스트나 출력 토큰 한도를 설정하지 않습니다. 컨텍스트 창은 **Connections**에서, 출력 한도는 **Connections**나 **Advanced parameters**에서 설정하세요. 이전 프리셋 파일도 계속 불러올 수 있지만, 저장된 토큰 한도는 무시됩니다. 기본 제공 **Marinara's Universal Preset**(Marinara 범용 프리셋)은 생성 파라미터를 제공하지 않습니다.
@@ -16,7 +16,7 @@
 
 1. 채팅을 여세요.
 2. **Chat settings**를 여세요.
-3. **Advanced parameters**를 찾아 클릭해서 펼치세요.
+3. **Advanced parameters**를 찾아 클릭해서 펼치세요. 휴대폰이나 태블릿에서는 **All settings**(모든 설정)를 탭한 다음 **Advanced parameters**를 탭하면 별도 페이지로 열립니다.
 4. **Temperature** 같은 파라미터를 찾아 새 값을 입력하세요.
 5. 이름 옆의 작은 스위치를 확인하세요. 꺼져 있으면 켜세요. 스위치가 꺼진 파라미터는 전송되지 않으므로 값을 바꿔도 아무 효과가 없습니다([전송 스위치](#the-send-switch) 참고).
 
@@ -102,7 +102,7 @@ NanoGPT의 MiniMax M3.1 Flash는 항상 추론합니다. **Low**부터 **Max**�
 
 **Assistant Reasoning Prefill**(어시스턴트 추론 프리필)은 화면에 보이는 답변보다 앞서, AI 추론의 맨 앞에 덧붙이는 선택 사항인 숨겨진 텍스트입니다. Kimi K3처럼 별도의 추론 프리필을 지원하는 모델에만 쓰세요. **Assistant Prefill**과 함께 쓸 수 있습니다.
 
-**Thinking Tags**(추론 태그)는 모델이 일반 텍스트 안에서 감춰진 추론을 어떻게 표시하는지 Marinara에 알려 주어, 그 추론을 **View model thoughts**(모델의 생각 보기) 뒤에 숨길 수 있게 합니다. 한 줄에 감싸개 하나씩 적고, 가운데에 숨겨진 텍스트가 들어갈 자리를 두세요. think, thinking, thought, 파이프, 채널, 대괄호 쌍처럼 흔한 감싸개는 이미 인식합니다. 특이한 감싸개를 쓸 때만 필요합니다.
+**Thinking tags**(추론 태그)는 모델이 일반 텍스트 안에서 감춰진 추론을 어떻게 표시하는지 Marinara에 알려 주어, 그 추론을 **View model thoughts**(모델의 생각 보기) 뒤에 숨길 수 있게 합니다. 한 줄에 감싸개 하나씩 적고, 가운데에 숨겨진 텍스트가 들어갈 자리를 두세요. think, thinking, thought, 파이프, 채널, 대괄호 쌍처럼 흔한 감싸개는 이미 인식합니다. 특이한 감싸개를 쓸 때만 필요합니다.
 
 ## Custom Parameters
 
@@ -124,7 +124,7 @@ NanoGPT의 MiniMax M3.1 Flash는 항상 추론합니다. **Low**부터 **Max**�
 
 ## Service Tier
 
-**Service Tier**(서비스 티어)는 채팅의 연결이 OpenRouter나 NanoGPT를 쓸 때만 나타납니다. 서비스가 요청을 어떤 경로로 처리할지 고릅니다. **Default**(기본값)는 티어를 보내지 않습니다. **Flex**는 더 저렴하지만 느릴 수 있습니다. **Priority**는 더 빠르지만 비용이 더 들 수 있습니다.
+**Service tier**(서비스 티어)는 채팅의 연결이 OpenRouter나 NanoGPT를 쓸 때만 나타납니다. 서비스가 요청을 어떤 경로로 처리할지 고릅니다. **Default**(기본값)는 티어를 보내지 않습니다. **Flex**는 더 저렴하지만 느릴 수 있습니다. **Priority**는 더 빠르지만 비용이 더 들 수 있습니다.
 
 ## 컨텍스트 메시지 제한
 
@@ -180,7 +180,7 @@ NanoGPT의 MiniMax M3.1 Flash는 항상 추론합니다. **Low**부터 **Max**�
 
 ## Save as connection default
 
-**Advanced parameters** 맨 아래의 **Save as connection default**는 현재 값을 연결에 기록합니다. 그 뒤로 그 연결을 쓰는 새 채팅은 이 값에서 시작합니다. 이 버튼은 저장된 일반 연결에만 나타납니다. 무작위 풀과 내장 모델에서는 보이지 않습니다.
+**Advanced parameters** 맨 아래의 **Save as connection default**는 현재 값을 연결에 기록합니다. 그 뒤로 그 연결을 쓰는 새 채팅은 이 값에서 시작합니다. 이 버튼은 저장된 일반 연결에서 채팅이 자체 모델을 쓰는 경우에만 나타납니다. 채팅이 **Same as Main**을 쓰는 경우(대신 **Connections**에서 Main 모델의 기본값을 설정하세요), 무작위 풀, 내장 모델에서는 보이지 않습니다.
 
 **Reset to defaults**(기본값으로 초기화)는 채팅별 변경을 모두 지우고 채팅을 상속된 설정으로 되돌립니다. 상속된 전송 스위치는 선택한 연결을 따릅니다. 직접 바꾼 전송 스위치는 초기화할 때까지 채팅별 덮어쓰기로 남습니다.
 
@@ -194,7 +194,7 @@ Marinara는 각 파라미터를 다음 목록 순서로 결정합니다. 뒤의 
 4. 모드 규칙. 활성 장면 채팅은 출력을 8192, 추론을 **Maximum**, 상세도를 **High**로 설정합니다. Game은 저장된 연결 및 채팅 파라미터를 쓰며, 샘플링, 추론, 최소 출력 크기를 강제하지 않습니다.
 5. 출력 한도. Game은 모델의 알려진 출력 한도를 적용하고, 연결의 **Max output tokens (ceiling)**은 모든 모드에서 요청을 제한합니다. 사용 가능한 컨텍스트에 따라 예산이 더 줄어들 수 있습니다.
 
-파라미터 옆의 **In use** 줄에는 최종적으로 적용되는 값과 그 값이 나온 계층이 표시됩니다. 예를 들어 **In use: 16384 · this chat**으로 표시되거나, 모델 상한이 적용되면 **In use: 4096 · output token cap**으로 표시됩니다. 전송 스위치를 끄면 **not sent**(전송되지 않음)로 표시됩니다. 그래도 서비스는 파라미터를 요구하거나 지원하지 않는 값을 조정할 수 있습니다. Custom Parameters와 컨텍스트 맞춤 과정에서 최종 요청이 바뀔 수도 있습니다. 채팅 파라미터를 초기화하면 이 채팅의 덮어쓰기(3번 항목)만 지워집니다. 그러면 값은 모델의 **Default chat parameters**가 설정되어 있으면 거기서, 아니면 프리셋에서 옵니다. 모드 규칙과 출력 한도(4번과 5번 항목)는 그 뒤에도 적용됩니다.
+파라미터 옆의 **In use** 줄에는 최종적으로 적용되는 값과 그 값이 나온 계층이 표시됩니다. 예를 들어 **In use: 16384 · this chat**으로 표시되거나, 모델 상한이 적용되면 **In use: 4096 · output token cap**으로 표시됩니다. 전송 스위치를 끄면 **not sent**(전송되지 않음)로 표시됩니다. 연결에 설정된 Max Output Tokens가 필드의 값보다 낮으면 **Capped by connection (400)**으로 표시되며, 연결의 값이 함께 나옵니다. Top K, Min P와 두 페널티는 0일 때 요청에서 빠지므로 **Sent: off (0)**으로 표시됩니다. 그래도 서비스는 파라미터를 요구하거나 지원하지 않는 값을 조정할 수 있습니다. Custom Parameters와 컨텍스트 맞춤 과정에서 최종 요청이 바뀔 수도 있습니다. 채팅 파라미터를 초기화하면 이 채팅의 덮어쓰기(3번 항목)만 지워집니다. 그러면 값은 모델의 **Default chat parameters**가 설정되어 있으면 거기서, 아니면 프리셋에서 옵니다. 모드 규칙과 출력 한도(4번과 5번 항목)는 그 뒤에도 적용됩니다.
 
 ## 에이전트용 파라미터
 

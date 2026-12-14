@@ -24,8 +24,8 @@ Les boutons sont des icônes. Leurs libellés sont listés ci-dessous. Certains 
 | **Delete** | Supprime le message. |
 | **Translate** / **Hide translation** (traduire / masquer la traduction) | Traduit le message dans ta langue, puis masque la traduction. |
 | **Add reaction** (ajouter une réaction) | Ouvre un sélecteur d'émojis. En mode Conversation uniquement. |
-| **Hide from AI** / **Unhide from AI** (masquer à l'IA / rendre visible à l'IA) | Arrête ou reprend l'envoi de ce message au modèle. Dans un chat de groupe Roleplay, ouvre un sélecteur de personnages. |
-| **Bookmark, pin or note** (ajouter un signet, épingler ou annoter) | Ajoute un signet au message, l'épingle pour qu'il reste dans le prompt au-delà de la limite d'historique (jusqu'à 10 par chat), ou ajoute une **Private note** (note privée). Le modèle ne voit jamais une note, sauf si tu actives **Show the note to the narrator character** (montrer la note au personnage narrateur), ce qui fonctionne dans les chats à un seul personnage et dans les chats de groupe à réponses individuelles. |
+| **Hide from AI** / **Unhide from AI** (masquer à l'IA / rendre visible à l'IA) | Arrête ou reprend l'envoi de ce message au modèle. Dans un chat de groupe Roleplay, le libellé devient **Choisis à qui masquer ceci** et ouvre un sélecteur de personnages. |
+| **Bookmark, pin or note** (ajouter un signet, épingler ou annoter) | Ajoute un signet au message, l'épingle pour qu'il reste dans le prompt au-delà de la limite d'historique (jusqu'à 10 par chat), ou ajoute une **Private note** (note privée). Le modèle ne voit jamais une note, sauf si tu actives **Le narrateur voit la note**, ce qui fonctionne dans les chats à un seul personnage et dans les chats de groupe à réponses individuelles. |
 | **Branch from here** (créer une branche ici) | Copie le chat jusqu'à ce message dans une nouvelle branche. Absent des chats de scène. |
 | **Clone from here** (cloner à partir d'ici) | Copie un chat de scène jusqu'à ce message dans un nouveau Roleplay. Chats de scène uniquement. |
 | **Peek prompt** (voir le prompt) | Affiche le prompt exact de cette réponse. Dernier message de l'IA uniquement. |
@@ -91,9 +91,9 @@ Dans la nouvelle disposition sur un téléphone ou une tablette, les swipes et l
 - **Appuie longuement sur un message** pour afficher ses actions : Regenerate, Edit, Copy, Branch et les autres. Maintenir un message ne sélectionne pas son texte. Pour copier une partie d'un message, ouvre **Modifier** et sélectionne les mots à cet endroit. Sur la réponse la plus récente, **⋯** en dessous ouvre les mêmes actions d'un toucher.
 - **Appuie longuement sur un chat** dans la liste des chats pour afficher les mêmes actions.
 
-Désactive les swipes avec **Gestes de balayage sur écran tactile** dans **Paramètres › Raccourcis › Gestes tactiles**. L'appui long continue de fonctionner dans tous les cas. Voir [Raccourcis et gestes](../home/shortcuts-and-gestures.md#turning-swipes-off).
+Désactive les swipes avec **Gestes de balayage sur écran tactile** dans **Paramètres › Gestes tactiles** sur un téléphone, ou à la fin de **Paramètres › Général** sur une tablette. L'appui long continue de fonctionner dans tous les cas. Voir [Raccourcis et gestes](../home/shortcuts-and-gestures.md#turning-swipes-off).
 
-La première fois que Marinara s'ouvre sur un téléphone, une tablette ou un ordinateur, une courte visite montre où se trouvent les éléments sur ce type d'appareil, y compris ces gestes sur écran tactile. Après la première réponse d'un chat, un petit conseil peut apparaître ; un chat en affiche au plus un par visite. L'aide de chaque mode s'ouvre depuis le bouton **?** du chat. Relance ces visites depuis **Paramètres › Général › Confirmations et aide › Visites guidées**.
+La première fois que Marinara s'ouvre sur un téléphone, une tablette ou un ordinateur, une courte visite montre où se trouvent les éléments sur ce type d'appareil, y compris ces gestes sur écran tactile. Après la première réponse d'un chat, un petit conseil peut apparaître ; un chat en affiche au plus un par visite. L'aide de chaque mode s'ouvre depuis **Qu'y a-t-il sur cet écran ?** dans les réglages du chat (voir [Aide pour chaque mode de chat](../home/tutorial.md#help-for-each-chat-mode)). Relance la visite, ou réinitialise les conseils, depuis **Paramètres › Général › Confirmations et aide › Visites guidées**.
 
 ## Régénérer, continuer et relancer
 
@@ -127,7 +127,7 @@ Si le dernier message est le tien et que la zone de saisie est vide, **Send** re
 
 Clique sur **Hide from AI** pour garder un message hors du prompt lors des tours suivants. Le message reste visible pour toi, avec une étiquette **Hidden from AI**. Clique sur **Unhide from AI** pour l'envoyer de nouveau.
 
-Dans un chat de groupe Roleplay, **Hide from AI** ouvre un sélecteur d'avatars. Choisis l'avatar du groupe pour masquer le message à tout le monde, ou choisis un ou plusieurs personnages pour ne le masquer qu'à eux. Un marqueur en forme d'œil barré sur le message montre qui ne peut pas le voir. Dans un chat à un seul personnage, le bouton masque ou réaffiche directement.
+Dans un chat de groupe Roleplay, la commande s'appelle **Choisis à qui masquer ceci** (ou **Changer à qui ceci est masqué** une fois le message masqué) et ouvre un sélecteur d'avatars. Choisis l'avatar du groupe pour masquer le message à tout le monde, ou choisis un ou plusieurs personnages pour ne le masquer qu'à eux. Un marqueur en forme d'œil barré sur le message montre qui ne peut pas le voir. Dans un chat à un seul personnage, le bouton masque ou réaffiche directement.
 
 Si tu masques un message à un seul personnage, ce personnage reçoit quand même le murmure qui s'y trouve, mais rien du reste. Masquer le message à tout le monde retire aussi les murmures. Voir [Murmures et secrets](../roleplay/getting-started.md#whispers-and-secrets).
 

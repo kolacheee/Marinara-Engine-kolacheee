@@ -18,7 +18,7 @@ Für einen ersten Versuch wähle **Static Result**: Dieser Typ braucht sonst nic
 2. Gib einen Namen in Kleinbuchstaben und snake_case ein, etwa `check_weather`. Genau unter diesem Namen ruft die KI das Tool auf. Er beginnt mit einem Kleinbuchstaben und besteht danach aus Kleinbuchstaben, Ziffern und Unterstrichen.
 3. Fülle **Description** (Beschreibung) aus. Formuliere sie als Anweisung an die KI, denn die KI entscheidet anhand dieses Textes, wann sie das Tool aufruft. Beispiel: `Get the current weather for a city the user names.`
 4. Ergänze die Parameter, die das Tool braucht (siehe [Parameter hinzufügen](#add-parameters)).
-5. Wähle einen **Execution Type** (Ausführungstyp): **Static Result**, **Webhook** oder **Script**.
+5. Wähle im Dropdown-Menü **Ausführungsart** einen Typ: **Statisches Ergebnis**, **Webhook** oder **Skript**. Die Beschreibung des Typs erscheint unter dem Dropdown-Menü.
 6. Fülle das Feld für diesen Typ aus (siehe [Einen Ausführungstyp wählen](#choose-an-execution-type)).
 7. Klick auf **Save** (Speichern). Neben der Schaltfläche blitzt kurz ein grünes **Saved** auf.
 
@@ -37,7 +37,7 @@ Auf der Seite **Custom tools** zeigt jedes Tool in der Liste seinen Namen, seine
 - **⋯** an einem Tool (oder ein Rechtsklick darauf) bietet **Export**, **Select** (auswählen) und **Delete** (löschen).
 - Mit **Select** über der Liste kannst du mehrere Tools auswählen und sie dann über die Leiste unter der Liste **Export** oder **Delete**.
 
-Im klassischen Layout hat die Überschrift des Bereichs **Functions** die Schaltflächen **Create function**, **Import functions from ZIP or JSON** und **Export functions to ZIP**, und jede Zeile enthält **Edit function** (Funktion bearbeiten) und **Delete Function** (Funktion löschen).
+Im klassischen Layout hat die Überschrift des Bereichs **Funktionen** die Schaltflächen **Funktion erstellen**, **Funktionen aus ZIP oder JSON importieren** und **Funktionen als ZIP exportieren**, und jede Zeile enthält **Funktion bearbeiten** und **Funktion löschen**.
 
 ## Parameter hinzufügen
 
@@ -57,7 +57,7 @@ Scheint die KI ein importiertes Tool nie aufzurufen, sind seine Parameter womög
 
 ### Static Result
 
-Ein **Static Result**-Tool gibt bei jedem Aufruf denselben Text zurück. Es braucht keinen externen Dienst. Auf seiner Karte steht **Returns a fixed string when called.**
+Ein **Static Result**-Tool gibt bei jedem Aufruf denselben Text zurück. Es braucht keinen externen Dienst. Seine Beschreibung lautet **Returns a fixed string when called.**
 
 Das einzige Feld ist **Static Result**, ein mehrzeiliges Textfeld. Lässt du es leer, gibt das Tool `OK` zurück.
 
@@ -71,7 +71,7 @@ Ruft die KI `store_hours` auf, bekommt sie diesen Text zusammen mit dem Tool-Nam
 
 ### Webhook
 
-Ein **Webhook**-Tool schickt den Aufruf an eine Webadresse und gibt die Antwort dieses Dienstes an die KI zurück. Ein Webhook ist eine Adresse, die Daten annimmt und Daten zurückschickt. Auf seiner Karte steht **Sends a POST request to an external URL.**
+Ein **Webhook**-Tool schickt den Aufruf an eine Webadresse und gibt die Antwort dieses Dienstes an die KI zurück. Ein Webhook ist eine Adresse, die Daten annimmt und Daten zurückschickt. Seine Beschreibung lautet **Sends a POST request to an external URL.**
 
 Das einzige Feld ist **Webhook URL**. Die App schickt eine POST-Anfrage, eine Art, Daten an einen Webdienst zu senden. Der Anfragerumpf ist JSON, ein reines Textformat für strukturierte Daten, und sieht so aus:
 
@@ -102,9 +102,9 @@ Wenn es nicht funktioniert hat: Prüfe, ob die Adresse mit `https://` beginnt un
 
 ### Script
 
-Ein **Script**-Tool führt ein kurzes Stück JavaScript auf dem Server aus und gibt das Ergebnis zurück. JavaScript ist eine weit verbreitete Programmiersprache. Auf seiner Karte steht **Runs a JavaScript expression server-side.**
+Ein **Script**-Tool führt ein kurzes Stück JavaScript auf dem Server aus und gibt das Ergebnis zurück. JavaScript ist eine weit verbreitete Programmiersprache. Seine Beschreibung lautet **Runs a JavaScript expression server-side.**
 
-Script-Tools sind standardmäßig aus. Hat dein Server sie nicht eingeschaltet, ist die Karte **Script** ausgegraut und es erscheint die bernsteinfarbene Pille **Script disabled**. Zum Einschalten trägt der Admin des Servers diese Zeile in die `.env`-Datei des Servers ein und startet Marinara neu:
+Script-Tools sind standardmäßig aus. Hat dein Server sie nicht eingeschaltet, ist **Skript** im Dropdown-Menü **Ausführungsart** ausgegraut, und ein bernsteinfarbenes Banner zeigt **Script-Tools sind auf diesem Server deaktiviert.** Zum Einschalten trägt der Admin des Servers diese Zeile in die `.env`-Datei des Servers ein. Marinara übernimmt die Änderung von selbst, ein Neustart ist also nicht nötig (siehe [Funktionsschalter](../configuration/features.md#server-switches-in-env)). Lade danach die Seite neu.
 
 ```text
 CUSTOM_TOOL_SCRIPT_ENABLED=true
@@ -129,7 +129,7 @@ Ein Skript führt echten Code auf deinem Server aus, und zwar in einer Sandbox (
 
 Die Sandbox ist keine vollständige Abschottung auf Betriebssystemebene. Wer Tools anlegen darf, kann trotzdem ein Skript schreiben, das CPU oder Arbeitsspeicher verschwendet. Schalte Script-Tools nur auf Servern ein, denen du vertraust, und sei vorsichtig mit Skripten, die andere geschrieben haben.
 
-Wenn es nicht funktioniert hat: Ist die Karte **Script** ausgegraut, bitte den Admin, `CUSTOM_TOOL_SCRIPT_ENABLED=true` zu setzen und neu zu starten.
+Wenn es nicht funktioniert hat: Ist **Skript** ausgegraut, bitte den Admin, `CUSTOM_TOOL_SCRIPT_ENABLED=true` zu setzen, und lade dann die Seite neu.
 
 ### Verborgenen Chat-Kontext mitgeben
 
@@ -161,7 +161,7 @@ So begrenzt du einen Chat auf eine Auswahl:
 2. Hake die gewünschten Tools an. Die Liste mischt eingebaute und eigene Tools.
 3. Klick auf **Auswahl hinzufügen**.
 
-Sobald du Tools hinzugefügt hast, funktionieren in diesem Chat nur noch diese. **Neue eigene Funktion** in der Auswahl springt in den Tool-Editor.
+Sobald du Tools hinzugefügt hast, funktionieren in diesem Chat nur noch diese. **Neue eigene Funktion**, die Schaltfläche unter **Funktionen hinzufügen**, öffnet den Tool-Editor für ein neues Tool.
 
 Game-Chats können eine separate Verbindung für die Tool-Planung verwenden. Kosten und Verhalten erklärt [Optionale Tool-Planung und Lorebook-Suche](../game/getting-started.md#optional-tool-planning-and-lore-searches).
 
@@ -179,9 +179,11 @@ Du kannst ein Tool auch einem Agenten statt einem Chat geben.
 
 ## Tools exportieren und importieren
 
-- Um ein einzelnes Tool zu exportieren, öffne es und klick auf **Funktion exportieren**. Das speichert eine `.json`-Datei.
-- Um alle Tools zu exportieren, klick auf **Funktionen als ZIP exportieren**.
-- Zum Importieren klick auf **Funktionen aus ZIP oder JSON importieren** und wähle eine `.json`- oder `.zip`-Datei. Eine Meldung nennt die Anzahl der importierten Tools.
+- Um ein einzelnes Tool zu exportieren, öffne es und wähle **Exportieren** im Menü **⋯** oben im Editor oder **Exportieren** im Menü **⋯** des Tools in der Liste. Das speichert eine `.json`-Datei.
+- Um alle Tools zu exportieren, klick über der Liste auf **Alle exportieren**.
+- Zum Importieren klick über der Liste auf **Importieren** und wähle eine `.json`- oder `.zip`-Datei. Eine Meldung nennt die Anzahl der importierten Tools.
+
+Im klassischen Layout heißen diese **Funktion exportieren**, **Funktionen als ZIP exportieren** und **Funktionen aus ZIP oder JSON importieren**.
 
 Ein Export lässt jede gespeicherte **Webhook-URL** weg. Trag die Adresse nach dem Import eines Webhook-Tools erneut ein.
 

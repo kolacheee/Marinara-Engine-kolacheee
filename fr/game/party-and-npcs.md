@@ -11,6 +11,8 @@ Les détails des deux suivent.
 
 ## Character Profiles
 
+Dans la nouvelle disposition, l'onglet **Équipe** du panneau de jeu montre qui voyage avec toi : choisis un membre pour voir sa carte, et **Ouvrir la fiche ›** ouvre sa fiche complète. Le reste de cette section décrit la disposition classique.
+
 **Character Profiles** est un bouton portrait qui montre qui voyage avec toi. Il reste en dehors du menu **Chat tools** (outils du chat). Voir [Les contrôles du jeu](getting-started.md#the-games-controls). Quand l'équipe compte plusieurs membres, il fait défiler leurs portraits et affiche un badge avec leur nombre. Tant que l'histoire n'a ajouté personne, l'équipe se limite à ton persona.
 
 1. Clique ou touche le bouton **Character Profiles**.

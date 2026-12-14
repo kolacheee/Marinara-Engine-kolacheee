@@ -2,7 +2,7 @@
 
 프리셋은 프롬프트의 설계도를 저장해 둔 것입니다. 프롬프트는 Marinara가 답변마다 모델에 보내는 글입니다. 프리셋은 무엇을 어떤 순서로 넣을지 정합니다. 직접 작성한 지시, 캐릭터 카드, 페르소나, 채팅 기록, 로어북 항목 등이 여기에 들어갑니다. **Preset Editor**(프리셋 편집기)로 프리셋을 만든 다음 채팅에 지정하세요.
 
-프리셋은 **Roleplay**(롤플레이) 채팅의 프롬프트를 구성합니다. **Conversation**(대화) 채팅과 **Game** 채팅은 대신 프롬프트 입력란 하나를 씁니다([Conversation 채팅과 Game 채팅](#conversation-and-game-chats) 참고). 프리셋에는 API 키가 필요하지 않지만, 프롬프트를 보내려면 정상 작동하는 연결이 있어야 합니다. [AI 제공자에 연결하기](../connections/connecting-to-a-provider.md)를 참고하세요.
+프리셋은 **Roleplay**(롤플레이) 채팅에서 Sections로 전체 프롬프트를 조립합니다. **Conversation**(대화)과 **Game**(게임) 채팅도 프리셋을 쓰지만, Conversation 프롬프트나 Game 프롬프트 하나(편집기의 **Conversation Mode**(대화 모드)와 **Game Mode**(게임 모드) 입력란)와 **Parameters**(파라미터)만 사용합니다. 이것이 Conversation을 시작할 때 고르는 **Preset**(프리셋)입니다. [Conversation과 Game 채팅](#conversation-and-game-chats)을 참고하세요. 프리셋에는 API 키가 필요 없지만, 프롬프트를 보내려면 동작하는 연결이 있어야 합니다. [AI 제공자에 연결하기](../connections/connecting-to-a-provider.md)를 참고하세요.
 
 ## 채팅에 프리셋 지정하기
 
@@ -19,7 +19,7 @@
 1. 채팅을 연 다음 **Chat settings**를 여세요.
 2. **Prompt preset**(프롬프트 프리셋)을 찾아 드롭다운에서 프리셋을 고르세요.
 
-프리셋에 변수가 있으면 **Configure Preset Variables**(프리셋 변수 구성) 창이 열립니다. [프리셋 변수](preset-variables.md)를 참고하세요. 프리셋을 바꾸면 앞서 고른 변수 값은 지워집니다.
+프리셋에 변수가 있으면 **Configure preset variables**(프리셋 변수 구성) 창이 열립니다. [프리셋 변수](preset-variables.md)를 참고하세요. 프리셋을 바꾸면 앞서 고른 변수 값은 지워집니다.
 
 ## 프리셋 만들기
 
@@ -32,7 +32,7 @@
 
 편집기는 저절로 저장하지 않습니다. 바꿀 때마다 **Save**를 클릭하세요. 저장하지 않은 편집 내용이 있는 채로 나가면 **Keep editing**(계속 편집), **Discard**(변경 취소), **Save & close**(저장 & 닫기) 버튼이 있는 경고가 나타납니다.
 
-프리셋을 내보내려면 위쪽의 **Export**(내보내기)를 클릭하세요. 저장하지 않은 편집 내용이 있으면 Marinara가 먼저 저장하라고 요청합니다. SillyTavern에서 가져올 수 있는 파일로 저장하려면 위쪽의 **⋯** 메뉴를 열고 **Export for SillyTavern**(SillyTavern용으로 내보내기)을 고르세요. [SillyTavern용으로 내보내기](#export-for-sillytavern)를 참고하세요. 삭제하려면 위쪽의 **⋯** 메뉴를 열고 **Delete preset**(프리셋 삭제)을 고르세요. 클래식 레이아웃에서는 내보내기가 위쪽 화살표 아이콘(툴팁 **Export preset**(프리셋 내보내기))이고, 삭제가 휴지통 아이콘입니다.
+프리셋을 내보내려면 위쪽의 **⋯** 메뉴를 열고 **Export**(내보내기)를 고르세요. 저장하지 않은 편집 내용이 있으면 Marinara가 먼저 저장하라고 요청합니다. SillyTavern에서 가져올 수 있는 파일로 저장하려면 같은 메뉴에서 **Export for SillyTavern**(SillyTavern용으로 내보내기)을 고르세요. [SillyTavern용으로 내보내기](#export-for-sillytavern)를 참고하세요. 삭제하려면 위쪽의 **⋯** 메뉴를 열고 **Delete preset**(프리셋 삭제)을 고르세요. 클래식 레이아웃에서는 내보내기가 위쪽 화살표 아이콘(툴팁 **Export preset**(프리셋 내보내기))이고, 삭제가 휴지통 아이콘입니다.
 
 ### SillyTavern용으로 내보내기
 
@@ -69,7 +69,7 @@ Chat Summary, Memory Recall, 에이전트 데이터처럼 SillyTavern에서 지�
 - 정렬 메뉴에서는 **Manual order**(수동 정렬), **A-Z**, **Z-A**, **Newest**, **Oldest**, **Most tokens**(토큰 많은 순), **Fewest tokens**(토큰 적은 순) 중에서 고릅니다. 크기는 활성화된 섹션 자체의 텍스트, 즉 프리셋이 항상 보내는 지시를 셉니다. 캐릭터, 로어북, 채팅 기록 같은 마커 섹션은 채팅마다 채워지므로 세지 않습니다. 각 행에 추정치가 표시됩니다. **Manual order**에서는 행을 끌거나, 포커스가 있는 행에서 <kbd>Alt</kbd>+<kbd>Up</kbd> 또는 <kbd>Alt</kbd>+<kbd>Down</kbd>을 누르세요. 터치스크린에서는 행을 길게 눌러 집어 드세요.
 - **New Folder**(새 폴더)로 프리셋을 폴더로 묶을 수 있습니다. 프리셋을 폴더 위로 끌어다 놓고, 폴더 이름은 더블 클릭하거나 두 번 탭해서 바꾸세요. 폴더 안에 폴더를 넣을 수 있습니다. [폴더 안의 폴더](../characters/library-organization.md#folders-inside-folders)를 참고하세요.
 
-각 행에는 이름, 래핑 형식, 섹션 개수, 작성자가 표시됩니다. 별표로 지정한 기본 프리셋에는 **DEFAULT**(기본) 배지가 붙습니다. 행을 클릭하면 프리셋이 열립니다.
+각 행에는 이름, 래핑 형식, 섹션 개수, 작성자가 표시됩니다. 기본 프리셋에는 **DEFAULT**(기본) 배지가 붙습니다. 행을 클릭하면 프리셋이 열립니다.
 
 ## Preset Editor의 페이지
 
@@ -88,7 +88,7 @@ Chat Summary, Memory Recall, 에이전트 데이터처럼 SillyTavern에서 지�
 
 - **Name**은 **Presets** 패널에 표시되는 제목입니다.
 - **Description**은 짧은 요약입니다.
-- **Wrap Format**(감싸기 형식)은 섹션을 어떤 형식으로 만들지 정합니다([래핑 형식](#wrap-formats) 참고).
+- **Wrap format**(감싸기 형식)은 섹션을 어떤 형식으로 만들지 정합니다([래핑 형식](#wrap-formats) 참고).
 - **Author**(작성자)는 선택 사항인 제작자 이름으로, 프리셋을 공유할 때 쓸모가 있습니다.
 - **Tags**는 Presets 페이지의 **Tags** 필터에 쓰도록 프리셋을 분류합니다. 태그를 입력하고 Enter를 누르거나, 태그의 **×**를 클릭해 제거하세요.
 
@@ -156,13 +156,13 @@ Chat Summary, Memory Recall, 에이전트 데이터처럼 SillyTavern에서 지�
 - **Current Scene Summary**(현재 장면 요약)와 **Recalled Scenes**(회상된 장면)는 Advanced Memory Recall이 만든 요약을 배치합니다. **Recalled Scenes** 마커가 없으면 요약은 채팅 기록 앞에 나타납니다. [Memory Recall과 채팅 요약](../agents/memory.md)을 참고하세요.
 - **Others' Public summaries**(다른 캐릭터의 공개 요약)는 **Others' Public summaries**가 켜진 Individual 모드의 그룹 Roleplay 채팅에서 다른 캐릭터의 공개 요약을 배치합니다. 등장인물 정보를 한데 모으려면 **Character Info**나 **Persona** 옆에 놓으세요. 이 마커가 없거나 숨겨져 있으면 첫 시스템 메시지 바로 뒤에 들어갑니다. [그룹 채팅](../chats/group-chats.md)을 참고하세요.
 - **Current Wardrobe**(현재 옷장)는 이 채팅에서 모두가 입는 의상에 관한 메모를 배치합니다. 이 마커가 없으면 채팅 기록 바로 뒤에 들어갑니다. 메모를 제외하려면 마커를 숨기세요. [캐릭터 만들기와 편집하기](../characters/creating-and-editing-characters.md)를 참고하세요.
-- **ID Macro Cards**(ID 매크로 카드)는 캐릭터의 카드 ID를 이중 중괄호 안에 입력해 프롬프트로 불러온 캐릭터 카드를 배치합니다. 이 마커가 없으면 기본 위치에 들어갑니다. [프롬프트 매크로](macros.md)를 참고하세요.
+- **ID macro cards**(ID 매크로 카드)는 캐릭터의 카드 ID를 이중 중괄호 안에 입력해 프롬프트로 불러온 캐릭터 카드를 배치합니다. 이 마커가 없으면 기본 위치에 들어갑니다. [프롬프트 매크로](macros.md)를 참고하세요.
 
 활성화된 **Dialogue Examples** 마커가 없으면, 비어 있지 않은 예시 대화가 프리셋의 래핑 형식에 맞춰 **Character Info**의 시나리오 뒤에 덧붙습니다. 위치를 직접 정하려면 이 마커를 추가하세요. Marinara가 예시 대화를 두 번 넣는 일은 없습니다.
 
 채팅에 활성 로어북이 있는데 프리셋에 로어북 마커가 없으면 "Add a lorebook marker when this preset should receive active lorebook entries."라는 경고가 나타납니다. 항목이 모델에 전달되도록 로어북 마커를 추가하세요. [로어북 개요](../lorebooks/overview.md)를 참고하세요.
 
-"inject as section"을 켠 사용자 지정 에이전트가 있으면 추가 메뉴에 **Agent Sections**(에이전트 섹션)가 나타납니다. 각 섹션은 해당 에이전트의 최신 출력을 넣으며, 그 앞뒤로 직접 지시를 덧붙일 수 있습니다.
+"inject as section"을 켠 사용자 지정 에이전트가 있으면 추가 메뉴에 **Agent sections**(에이전트 섹션)가 나타납니다. 각 섹션은 해당 에이전트의 최신 출력을 넣으며, 그 앞뒤로 직접 지시를 덧붙일 수 있습니다.
 
 ### 섹션 편집하기
 
@@ -197,7 +197,7 @@ Chat Summary, Memory Recall, 에이전트 데이터처럼 SillyTavern에서 지�
 
 ## 래핑 형식
 
-**Overview** 페이지의 **Wrap Format**은 각 섹션을 어떻게 감쌀지 정합니다.
+**Overview** 페이지의 **Wrap format**은 각 섹션을 어떻게 감쌀지 정합니다.
 
 | 형식 | 결과 |
 | --- | --- |
@@ -211,7 +211,7 @@ Chat Summary, Memory Recall, 에이전트 데이터처럼 SillyTavern에서 지�
 
 ## Conversation 채팅과 Game 채팅
 
-이 채팅들은 Sections로 프롬프트를 조립하지 않습니다. 모드 프롬프트 하나를 씁니다. **Chat settings**의 **Prompt preset** 섹션에는 저장된 프리셋이 나열된 **Prompt source**(프롬프트 소스) 드롭다운이 있습니다. 처음에는 **Default conversation prompt**(기본 대화(콘보) 프롬프트) 또는 **Default game prompt**(기본 게임 프롬프트)로 시작하며, 프리셋이 하나도 없으면 **No presets available**(사용 가능한 프리셋 없음)이라고 표시됩니다. **Presets** 패널에서는 지정 버튼에 "Prompt presets are not available in conversation mode."가 표시됩니다.
+이 채팅들은 Sections로 프롬프트를 조립하지 않습니다. 프리셋의 **Conversation Mode**나 **Game Mode** 입력란에 있는 모드 프롬프트 하나를 쓰며, 입력란이 비어 있으면 내장 프롬프트를 씁니다. New Conversation 화면의 **Preset** 선택기에서 고르고, 나중에 Chat settings에서 바꿀 수 있습니다. **Chat settings**의 **Prompt preset** 섹션에는 저장된 프리셋이 나열된 **Prompt source**(프롬프트 소스) 드롭다운이 있습니다. 처음에는 **Default conversation prompt**(기본 대화(콘보) 프롬프트) 또는 **Default game prompt**(기본 게임 프롬프트)로 시작하며, 프리셋이 하나도 없으면 **No presets available**(사용 가능한 프리셋 없음)이라고 표시됩니다. **Presets** 패널에서는 지정 버튼에 "Prompt presets are not available in conversation mode."가 표시됩니다.
 
 드롭다운 아래의 배지는 프롬프트를 어디서 가져오는지 보여 줍니다.
 

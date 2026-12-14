@@ -79,7 +79,7 @@ Los chats de Roleplay y de Game Mode pueden crear videos de escena desde la Gall
 
 - **First frame**: sigue el ajuste **First frame** de Illustrator. Puede ser una imagen nueva de Illustrator de la respuesta más reciente (dibujada primero y luego animada), el avatar o sprite del personaje, o ninguna imagen. Sin ninguno elegido, el clip se crea solo a partir de la historia.
 - **Avatar**: el clip empieza desde quien tu descripción nombra primero, incluida tu persona. Basta con una parte del nombre que nadie más comparta, escrita con mayúscula ("Lena" para "Dr. Lena Kowalski"). Si no se nombra a nadie, empieza desde el personaje del chat.
-- **Revisión**: con **Expose media prompts before sending** (Mostrar los prompts de medios antes de enviar) activado, puedes revisar y editar primero el prompt del clip.
+- **Revisión**: con **Revisar los prompts antes de enviarlos** activado, puedes revisar y editar primero el prompt del clip.
 - **Contexto**: la IA lee tantos mensajes recientes como Illustrator para una imagen —el **Historial del chat** de Illustrator, en **Agent Budget** (Presupuesto del agente), en su pantalla de configuración—.
 - **Sin imagen**: cuando el clip parte sin imagen o desde un avatar, la IA describe la escena por sí misma. Sus instrucciones son **Roleplay Clip Director** (Director de clips de Roleplay), en **Configuración → Medios → Anulaciones de prompts**.
 
@@ -89,7 +89,7 @@ El clip terminado se reproduce en línea debajo de la respuesta más reciente, i
 
 1. Asegúrate de que haya al menos una imagen en **Images**. Usa **Illustrate** (Ilustrar) o sube una.
 2. Haz clic en **Video** en la fila de acciones de la parte superior de la Gallery.
-3. Si **Expose media prompts before sending** está activado (**Configuración → Medios → Valores predeterminados de generación**), revisa o edita el prompt y haz clic en **Generate** (Generar). Cancelar no inicia una solicitud.
+3. Si **Revisar los prompts antes de enviarlos** está activado (**Configuración → Medios → Valores predeterminados de generación**), revisa o edita el prompt y haz clic en **Generate** (Generar). Cancelar no inicia una solicitud.
 4. El botón muestra **Generating...** (Generando...) y un aviso indica que la generación de video está en curso.
 5. Cuando termina, el clip aparece en **Videos**.
 

@@ -49,7 +49,7 @@ Escribe `/selfie` en el cuadro de mensaje o haz clic en **Selfie** en la **Galle
    - `/selfie me in the rain`: tu persona. `myself` y el nombre de tu persona también funcionan.
    - `/selfie Emma with="James, me" at the beach`: una selfie grupal. Emma la toma, y James y tú aparecen en ella. `with=` va después del nombre y admite hasta 6 participantes, escritos como un nombre: un nombre completo, un nombre de pila que tenga solo un personaje, o `me`.
 2. Haz clic en **Enviar** o pulsa <kbd>Enter</kbd> si **Enviar con Enter** está activado para tu modo de chat.
-3. Si **Expose media prompts before sending** está activado (**Configuración → Medios → Valores predeterminados de generación**), revisa o edita el prompt y haz clic en **Generar**. Cancelar no envía ninguna solicitud.
+3. Si **Revisar los prompts antes de enviarlos** está activado (**Configuración → Medios → Valores predeterminados de generación**), revisa o edita el prompt y haz clic en **Generar**. Cancelar no envía ninguna solicitud.
 
 La selfie llega como un mensaje nuevo de quien aparece en ella y se guarda en la Gallery. Tu propia selfie se publica como un mensaje tuyo y no pide una respuesta. Envía un mensaje cuando quieras que los personajes respondan. Las respuestas posteriores ven una nota breve de lo que muestra la imagen, como con una selfie que envía un personaje.
 
@@ -116,7 +116,7 @@ Opciones de **First frame**:
 - **Avatar or sprite**: el avatar, o un sprite de cuerpo completo si no hay avatar.
 - **Prompt only (no picture)**: sin imagen. Algunos flujos de trabajo de ComfyUI fallan sin una. Si **Enviar referencias de avatar** incluye videos, esto lee **Solo prompt (avatar de Enviar referencias de avatar)** y empieza desde el avatar.
 
-Con **Expose media prompts before sending** activado, revisas el prompt de la selfie junto con el prompt del clip.
+Con **Revisar los prompts antes de enviarlos** activado, revisas el prompt de la selfie junto con el prompt del clip.
 
 Las imágenes en otros formatos, como WebP, se convierten para el servicio de video. Un mensaje de video es una solicitud de video, más una solicitud de imagen cuando empieza desde una selfie nueva. Tu **Modelo de prompts** escribe el prompt del video, y **Configuración → Medios → Anulaciones de prompts → Mensaje de video de Conversation** contiene sus instrucciones.
 

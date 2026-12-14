@@ -14,9 +14,10 @@ Ein Theme besteht aus einem CSS-Block – also dem Code, mit dem Webseiten Farbe
 
 Der Bereich enthält:
 
-- Oben **Create Theme** (Theme erstellen) und **Import File** (Datei importieren).
+- Oben **Neues Theme** und **Datei importieren**.
 - **Allow themes with HTML (I accept the risk)** (Themes mit HTML erlauben (ich akzeptiere das Risiko)), standardmäßig ausgeschaltet. Siehe [Themes mit HTML](#themes-with-html).
-- **Installierte Themes**: zuerst **Default Theme** (Standard-Theme), dann deine eigenen Themes und danach die heruntergeladenen Starter-Themes.
+- **Installierte Themes**: zuerst **Standard-Theme**, dann deine eigenen Themes.
+- **Starter-Themes**: die heruntergeladenen Starter-Themes unter einer eigenen Überschrift unterhalb von **Installierte Themes**.
 - **Browse the theme gallery** (Theme-Galerie durchsuchen): die Starter-Themes, die du herunterladen kannst.
 
 ## Starter-Themes
@@ -25,7 +26,7 @@ Starter-Themes sind nicht Teil der Installation und belegen daher erst Speicherp
 
 1. Klick auf **Browse the theme gallery** unter **Installierte Themes**. Dafür braucht Marinara eine Internetverbindung.
 2. Jedes Theme zeigt eine Vorschau, eine kurze Beschreibung, seine Größe und seine Tags.
-3. Klick neben den gewünschten Themes auf **Download** (Herunterladen). Sie erscheinen unter **Starter themes** (Starter-Themes) in **Installierte Themes** und können direkt eingeschaltet werden.
+3. Klick neben den gewünschten Themes auf **Download** (Herunterladen). Sie erscheinen unter **Starter-Themes** unterhalb von **Installierte Themes** und können direkt eingeschaltet werden.
 
 | Theme | Aussehen |
 | --- | --- |
@@ -58,15 +59,15 @@ Heruntergeladene Starter-Themes sind schreibgeschützt und bleiben deshalb immer
 - **Export** (Exportieren; das Upload-Symbol): Speichert das Theme als Datei.
 - **Remove** (Entfernen; das Papierkorb-Symbol): Entfernt das Theme aus dieser Installation. Du kannst es jederzeit wieder aus der Galerie herunterladen.
 
-Du kannst die Theme-Dateien auch ohne die App herunterladen: Sie liegen im Ordner `themes` der Theme-Galerie auf GitHub ([Branch kolacheee-themes](https://github.com/kolacheee/Marinara-Engine-kolacheee/tree/kolacheee-themes/themes)). Lade dort eine `.json`-Datei herunter und nutze **Import File**.
+Du kannst die Theme-Dateien auch ohne die App herunterladen: Sie liegen im Ordner `themes` der Theme-Galerie auf GitHub ([Branch kolacheee-themes](https://github.com/kolacheee/Marinara-Engine-kolacheee/tree/kolacheee-themes/themes)). Lade dort eine `.json`-Datei herunter und nutze **Datei importieren**.
 
 ## Ein Theme aktivieren
 
-1. Klick unter **Installierte Themes** auf den Namen eines Themes. Das Theme wird in diesem Browser-Tab eingeschaltet.
+1. Klick unter **Installierte Themes** oder **Starter-Themes** auf den Namen eines Themes. Das Theme wird in diesem Browser-Tab eingeschaltet.
 2. Eine Leiste fragt **Keep this theme?** und zählt 30 Sekunden herunter. Zeigst du auf die Leiste oder nutzt die App, um dir das Theme anzusehen, pausiert der Countdown.
 3. Klick auf **Keep theme** (Theme behalten), um es zu behalten. Jetzt erscheint es auch auf deinen anderen Geräten. Klick auf **Go back** (Zurück), oder lass den Countdown ablaufen, um zu deinem vorherigen Aussehen zurückzukehren.
 
-Klick auf **Default Theme**, um eigene Themes auszuschalten. **Erscheinungsbild zurücksetzen** oben unter **Settings → Appearance → Theme** (Einstellungen → Darstellung → Theme) schaltet das Theme ebenfalls aus.
+Klick auf **Standard-Theme**, um eigene Themes auszuschalten. **Erscheinungsbild zurücksetzen** unten unter **Settings → Appearance → Theme** (Einstellungen → Darstellung → Theme) schaltet das Theme ebenfalls aus.
 
 Wenn du nur auf einem Gerät ein anderes Theme verwenden möchtest, stell zuerst **Look on this device** (Aussehen auf diesem Gerät) auf **Only this device** (nur dieses Gerät), und zwar unter **Settings → Appearance → Theme**.
 
@@ -82,7 +83,7 @@ Marinara schützt außerdem die obere Leiste, die Seitenleisten, <kbd>Ctrl</kbd>
 
 ## Ein Theme importieren
 
-1. Klick auf **Import File**.
+1. Klick auf **Datei importieren**.
 2. Wähle eine `.json`- oder `.css`-Theme-Datei.
 3. Eine Vorschau zeigt Name, Autor, Version, Bilder und Größe des Themes sowie seine Credits und Lizenz. Sie führt alles auf, was du vor der Installation wissen solltest, etwa bewegte Bilder, vom Theme hinzugefügten Text oder Teile, die nicht funktionieren werden.
 4. Wähle aus, was übernommen werden soll. Die Vorschau bietet die empfohlenen Einstellungen des Themes an, etwa Farbschema, Akzentfarbe und Schrift; die meisten davon sind angehakt. Sie kann auch die Hintergründe des Themes zu deiner Galerie für Chat-Hintergründe hinzufügen.
@@ -98,7 +99,7 @@ Manche Themes fügen jeder Nachricht ein kleines HTML-Feld hinzu, das Nachrichte
 
 ## Ein Theme anlegen
 
-Klick auf **Create Theme** oder bei einem Starter-Theme auf **Klonen + bearbeiten**, um mit etwas zu beginnen, das bereits gut aussieht. Der Editor hat ein Namensfeld, ein großes CSS-Feld, **Preview** (Vorschau) und **Save** (Speichern). Ein neues Theme wird beim Speichern eingeschaltet und fragt **Keep this theme?**
+Klick auf **Neues Theme** oder bei einem Starter-Theme auf **Klonen + bearbeiten**, um mit etwas zu beginnen, das bereits gut aussieht. Der Editor hat ein Namensfeld, ein großes CSS-Feld, **Preview** (Vorschau) und **Save** (Speichern). Ein neues Theme wird beim Speichern eingeschaltet und fragt **Keep this theme?**
 
 Die [Anleitung für Theme-Autoren](theme-author-guide.md#your-first-theme-step-by-step) führt dich Schritt für Schritt durch dein erstes Theme.
 
@@ -254,7 +255,7 @@ Mit den folgenden Klassen, Datenattributen und Variablen gestaltet ein Theme die
 | Titelleiste | `.mari-window__header` |
 | Titel und sein Symbol | `.mari-window__title-row` |
 | Titel | `.mari-window__title` |
-| Schaltflächen der Titelleiste (Reset View, Favoritenstern, Tracker-Panel, Anheften, Sperren, Schließen, Put back) | `.mari-window__controls` (jede Schaltfläche hat `.mari-window__control`) |
+| Schaltflächen der Titelleiste (Ansicht zurücksetzen, Lieblingsanordnung anheften, Tracker-Panel, Anheften, Sperren, Schließen, Put back) | `.mari-window__controls` (jede Schaltfläche hat `.mari-window__control`) |
 | Fensterinhalt | `.mari-window__body` |
 | Kanten und Ecken zur Größenänderung | `.mari-window__resize-handle` |
 | Eckmarkierung, wenn Mauszeiger oder Tastaturfokus im Fenster liegen | `.mari-window__resize-grip` |
@@ -277,7 +278,7 @@ Mit den folgenden Klassen, Datenattributen und Variablen gestaltet ein Theme die
 - `data-presentation` ist bei einem Computerfenster `"window"` und bei einem Telefon-Panel `"sheet"`.
 - `data-pinned` und `data-locked` sind `"true"`, solange das Fenster angeheftet oder gesperrt ist.
 - `data-window-control` benennt jede Schaltfläche der Titelleiste: `"pin"`, `"lock"`, `"close"` oder `"put-back"`. Eine aktivierte Anheft- oder Sperrschaltfläche hat außerdem `aria-pressed="true"`.
-- `data-chat-settings-control` kennzeichnet die zusätzlichen Schaltflächen in der Titelleiste von Chat-Einstellungen: `"reset-view"`, `"favorite-layout"` und `"tracker-panel"`. Der Favoritenstern hat `aria-pressed="true"` und ein ausgefülltes Symbol, wenn die aktuelle Anordnung zum gespeicherten Favoriten passt.
+- `data-chat-settings-control` kennzeichnet die zusätzlichen Schaltflächen in der Titelleiste von Chat-Einstellungen: `"reset-view"`, `"favorite-layout"` und `"tracker-panel"`. Die Favoriten-Stecknadel hat `aria-pressed="true"` und ein ausgefülltes Symbol, wenn die aktuelle Anordnung zum gespeicherten Favoriten passt.
 - `data-edge` ist an den jeweiligen Größenänderungsgriffen `"n"`, `"s"`, `"e"`, `"w"`, `"ne"`, `"nw"`, `"se"` oder `"sw"`.
 - Die Schaltfläche eines offenen Abschnitts innerhalb von `.mari-drawer__header` hat `aria-expanded="true"`.
 - `data-drawer-control="pop-out"` kennzeichnet die Schaltfläche zum Herauslösen eines Abschnitts.

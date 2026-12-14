@@ -14,22 +14,22 @@ Eine **Personal Extension** (persönliche Erweiterung) ist ein kleines Stück Co
 
 ## Eine geteilte Erweiterung installieren
 
-Bevor du anfängst: Erledige die beiden Schritte unter [Importe von Fremdanbietern erlauben](#allow-third-party-imports). Ohne sie sind die Import-Schaltflächen ausgeblendet.
+Bevor du anfängst: Erledige die beiden Schritte unter [Importe von Fremdanbietern erlauben](#allow-third-party-imports). Solange nicht beide erledigt sind, erklärt **Importieren** auf der Seite Erweiterungen diese Schritte, statt eine Dateiauswahl zu öffnen.
 
-1. Öffne **Library → Extensions**. Wähle unter **External Extensions** (externe Erweiterungen) für eine `.zip`-, `.json`-, `.css`- oder `.js`-Datei **Import Extension File** (Erweiterungsdatei importieren) oder für einen Ordner **Import Extension Folder** (Erweiterungsordner importieren).
+1. Öffne **Bibliothek → Erweiterungen**. Klick für eine `.zip`-, `.json`-, `.css`- oder `.js`-Datei auf **Importieren**, für einen Ordner auf **Ordner importieren**. Im klassischen Layout heißen diese Schaltflächen **Erweiterungsdatei importieren** und **Erweiterungsordner importieren** unter **External Extensions**.
 2. Öffne den neuen Entwurf. Er ist deaktiviert und zeigt seinen Code und einen Hash, einen kurzen Fingerabdruck genau dieses Codes (Marinara verwendet SHA-256).
 3. Lies den Code und die Liste **Requested access** (angeforderter Zugriff).
 4. Wähle **Review and Run** (prüfen und ausführen) nur, wenn du genau diese Version akzeptierst. Danach wird die Erweiterung als aktiviert angezeigt.
 
-Wenn es nicht funktioniert hat: Fehlen die Import-Schaltflächen, ist einer der beiden Schritte nicht erledigt. Denk daran, Marinara neu zu starten, nachdem du `.env` geändert hast.
+Wenn es nicht funktioniert hat: Öffnet **Importieren** statt einer Dateiauswahl **Importe von Dritten sind deaktiviert**, ist einer der beiden Schritte noch nicht erledigt. Die Schaltfläche **Einstellungen für Sicherheit öffnen** führt dich zum zweiten Schritt. Lade nach einer Änderung an `.env` die Seite neu. Unter [Funktionsschalter](../configuration/features.md#server-switches-in-env) steht, wann ein Neustart nötig ist.
 
 ## Eine Erweiterung von Professor Mari prüfen
 
 Bevor du anfängst: Bitte [Professor Mari](../home/professor-mari.md), eine Erweiterung zu erstellen. Sie kann den Code speichern, ihn aber weder freigeben noch aktivieren. In diesem Bereich gibt es keine Schaltfläche **New Draft** (neuer Entwurf) und kein Bedienelement zum Importieren.
 
-1. Öffne **Library → Extensions**. Ohne Entwürfe steht dort: „Ask Professor Mari to create an extension for you. Nothing runs until you enable it and approve the exact code hash.“
-2. Öffne den Entwurf und lies den Code. Prüf den Hash und die Liste **Requested access**.
-3. Wähle **Review and Run** nur, wenn du genau diese Version akzeptierst.
+1. Öffne **Bibliothek → Erweiterungen**. Ohne Erweiterungen steht dort: „Bitte Professor Mari, eine für dich zu schreiben. Nichts läuft, bevor du die Erweiterung aktivierst und ihren exakten Code freigibst.“
+2. Öffne den Entwurf und lies den Code. Prüf den Hash und die Liste **Zugriff** (**Angeforderter Zugriff** im klassischen Layout).
+3. Schalte **An** oben in der Erweiterung nur ein, wenn du genau diese Version akzeptierst. Du gibst sie in der Prüfung frei, die sich öffnet. Im klassischen Layout heißt die Schaltfläche **Prüfen und ausführen**.
 
 Jeder Entwurf ist zunächst deaktiviert. Jede Änderung am Code, jede geänderte Berechtigung und jede wiederhergestellte Fassung deaktiviert die Erweiterung und verlangt eine neue Freigabe.
 
@@ -77,10 +77,10 @@ Unter Windows und Android gibt es keine unterstützte Prozess-Sandbox, deshalb s
 
 Importe von Fremdanbietern sind standardmäßig gesperrt und ausgeblendet, weil sie Code ausführen, den andere geschrieben haben. Zwei Schritte geben sie frei:
 
-1. Setze auf dem Rechner, auf dem Marinara läuft, `ENABLE_EXTERNAL_EXTENSIONS=true` in der Datei `.env` und starte Marinara danach neu. Siehe die [Referenz zur Server-Konfiguration](../CONFIGURATION.md).
+1. Setze auf dem Rechner, auf dem Marinara läuft, `ENABLE_EXTERNAL_EXTENSIONS=true` in der Datei `.env`. Marinara übernimmt die Änderung selbst; lade die Seite neu. Siehe [Funktionsschalter](../configuration/features.md#server-switches-in-env).
 2. Öffne **Settings → Advanced → Security** (Einstellungen → Erweitert → Sicherheit), lies die Warnung und schalte **Allow third-party extension imports** (Importe von Fremdanbietern erlauben) ein.
 
-Danach zeigt **Library → Extensions** den Bereich **External Extensions** mit Bedienelementen für den Import von Dateien und Ordnern. Unterstützte Formate:
+**Importieren** und **Ordner importieren** unter **Bibliothek → Erweiterungen** öffnen dann eine Datei- oder Ordnerauswahl. Unterstützte Formate:
 
 - `.personal-extension.zip` und kompatible `.zip`-Pakete
 - `.json`-Manifeste
@@ -99,15 +99,15 @@ Als extern gelten außerdem alte Einträge, aus einem Profil importierte, von Ha
 
 Schaltest du einen der beiden Schritte wieder aus, werden alle importierten Erweiterungen deaktiviert. Schaltest du ihn wieder ein, laufen sie dadurch nicht erneut. Lade die Seite neu, falls eine Erweiterung mit Vollzugriff auf die Seite Änderungen hinterlassen hat.
 
-Wenn es nicht funktioniert hat: Erscheinen die Bedienelemente zum Importieren nicht, prüf, ob beide Schritte erledigt sind und ob du am Server-Rechner arbeitest oder das Admin-Secret unter **Settings → Advanced → Security** gespeichert hast.
+Wenn es nicht funktioniert hat: Öffnet **Importieren** weiterhin **Importe von Dritten sind deaktiviert**, prüf, ob beide Schritte erledigt sind und ob du am Server-Rechner arbeitest oder das Admin-Secret unter **Settings → Advanced → Security** gespeichert hast.
 
 ## Export, Fassungen und Notfallhilfe
 
 Über die Export-Aktion einer Erweiterung lädst du ein portables Paket herunter. Exportierte und wiederhergestellte Pakete bleiben deaktiviert. Stellst du eine frühere Fassung wieder her, wird daraus ebenfalls wieder ein deaktivierter Entwurf.
 
-**Library → Extensions → Extension revision history** (Bibliothek → Erweiterungen → Versionsverlauf für Erweiterungen) legt für jede Personal Extension und jede externe Erweiterung fest, wie viele frühere Code-Fassungen erhalten bleiben. Der Standard ist **10**. Wähle **0** bis **10**; **0** schaltet den Verlauf ab. Senkst du das Limit, wirst du um Bestätigung gebeten, bevor ältere Fassungen endgültig gelöscht werden. Aktueller Code, Freigaben, der Aktivierungszustand und gespeicherte Erweiterungsdaten bleiben erhalten. Änderungen über Professor Mari halten sich an dasselbe Limit.
+Auf der Seite jeder Erweiterung stehen die gespeicherten Versionen unter **Revisionen**, jeweils mit **Wiederherstellen**. Im klassischen Layout legt **Einstellungen → Add-ons → Versionsverlauf für Erweiterungen** für jede Personal Extension und jede externe Erweiterung fest, wie viele frühere Code-Fassungen erhalten bleiben; im neuen Layout gibt es kein Bedienelement für dieses Limit. Der dort eingestellte Wert (standardmäßig 10) gilt weiterhin. Der Standard ist **10**. Wähle **0** bis **10**; **0** schaltet den Verlauf ab. Senkst du das Limit, wirst du um Bestätigung gebeten, bevor ältere Fassungen endgültig gelöscht werden. Aktueller Code, Freigaben, der Aktivierungszustand und gespeicherte Erweiterungsdaten bleiben erhalten. Änderungen über Professor Mari halten sich an dasselbe Limit.
 
-Verhält sich eine Erweiterung daneben, wähle **Disable** (deaktivieren). Ist die Oberfläche nicht erreichbar, beende Marinara und setze im passenden `installed_extensions`-Eintrag den Wert `enabled` auf `"false"`. Setze `approvedHash` niemals von Hand.
+Verhält sich eine Erweiterung daneben, schalte ihren Schalter **An** aus (**Deaktivieren** im klassischen Layout). Ist die Oberfläche nicht erreichbar, beende Marinara und setze im passenden `installed_extensions`-Eintrag den Wert `enabled` auf `"false"`. Setze `approvedHash` niemals von Hand.
 
 ## Verwandte Anleitungen
 

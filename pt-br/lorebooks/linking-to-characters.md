@@ -18,15 +18,15 @@ Na maioria das vezes, vincule. Embuta só quando você pretende compartilhar o c
 O editor de personagem e o editor de persona têm, os dois, uma aba **Lorebook**.
 
 1. Abra um personagem ou uma persona para editar.
-2. Clique na aba **Lorebook**. A seção **Lorebooks** tem dois botões, **New** (novo) e **Assign Lorebook** (atribuir um lorebook).
+2. Clique na aba **Lorebook**. A seção **Lorebooks** tem dois botões, **New** (novo) e **Atribuir um lorebook**.
 
-**New** cria um lorebook já vinculado a este personagem ou a esta persona, com a categoria definida como **Character**. **Assign Lorebook** vincula um lorebook que você já tem.
+**New** cria um lorebook já vinculado a este personagem ou a esta persona, com a categoria definida como **Character**. **Atribuir um lorebook** vincula um lorebook que você já tem.
 
 ## Atribuir um lorebook existente
 
 Antes de começar: o seletor lista apenas lorebooks cuja **Categoria** é **Personagem**, inclusive para personas. Se um lorebook não aparecer, abra-o, defina **Categoria** como **Personagem** em **Configurações do lorebook** (a aba **Visão geral** no layout clássico), salve e tente de novo.
 
-1. Na aba **Lorebook**, clique em **Assign Lorebook**.
+1. Na aba **Lorebook**, clique em **Atribuir um lorebook**.
 2. Digite parte do nome na caixa de busca.
 3. Clique no lorebook. Aparece uma marca de seleção.
 4. Deixe **Scope** (escopo) em **All chats with** e o nome, ou mude (veja abaixo).
@@ -70,7 +70,7 @@ Quando um card tem um lorebook embutido, estes controles aparecem abaixo da list
 - Uma linha abaixo dos botões informa em qual direção cada um copia.
 - **Remove from card** (remover do card) exclui a cópia embutida. Um lorebook vinculado à parte continua intacto.
 
-Muitos cards importados de outras ferramentas chegam com um lorebook embutido. Clique em **Import Embedded Lorebook** para ter uma versão editável.
+Muitos cards importados de outras ferramentas chegam com um lorebook embutido. Clique em **Importar o lorebook embutido** para ter uma versão editável.
 
 ## A seção Lorebooks em Configurações do chat
 

@@ -262,7 +262,7 @@ Defina `--mari-app-backdrop` em `:root` para desenhar arte atrás do aplicativo:
 }
 ```
 
-Ela é desenhada uma vez, em uma camada fixa própria abaixo de todo o aplicativo (`[data-mari-part="app-backdrop"]`, para que as decorações do Início e o esquema claro nunca a ocultem), e também aparece atrás dos chats: as superfícies de Roleplay, Conversation e Game ficam transparentes e o fundo padrão do chat sai de cena. Um plano de fundo que o usuário escolheu para um chat continua aparecendo por cima. Os painéis mantêm `--card` e `--sidebar`, então deixe-os translúcidos se quiser que a arte apareça atrás deles, e use `--mari-page-veil` para tingir páginas inteiras. Para dar às páginas um painel próprio, estilize `[data-mari-part="page"]` (veja Pontos de personalização): ele contém cada página da Biblioteca, editor, Configurações e Documentação, então Lorebooks recebe o mesmo painel que Personagens. Sobre um plano de fundo, cada página inteira também fica sobre uma camada quase opaca do seu `--background` (`--mari-page-floor`, 94% por padrão), para que listas longas e editores continuem legíveis. Defina `--mari-page-floor` com outra cor, ou como `transparent` para mostrar mais da arte. Um tema que estiliza esse ponto de personalização com `!important` troca essa camada pelo próprio painel.
+Ela é desenhada uma vez, em uma camada fixa própria abaixo de todo o aplicativo (`[data-mari-part="app-backdrop"]`, para que as decorações do Início e o esquema claro nunca a ocultem), e também aparece atrás dos chats: as superfícies de Roleplay, Conversation e Game ficam transparentes e o fundo padrão do chat sai de cena. Um plano de fundo que o usuário escolheu para um chat continua aparecendo por cima. Os painéis mantêm `--card` e `--sidebar`, então deixe-os translúcidos se quiser que a arte apareça atrás deles, e use `--mari-page-veil` para tingir páginas inteiras. Sobre um plano de fundo, cada página inteira também fica sobre uma camada quase opaca do seu `--background` (`--mari-page-floor`, 94% por padrão), para que listas longas e editores continuem legíveis. Defina `--mari-page-floor` com outra cor, ou como `transparent` para mostrar mais da arte. Para dar às páginas um painel próprio, estilize `[data-mari-part="page"]` (veja Pontos de personalização): ele contém cada página da Biblioteca, editor, Configurações e Documentação, então Lorebooks recebe o mesmo painel que Personagens. Um tema que estiliza esse ponto de personalização com `!important` troca essa camada pelo próprio painel.
 
 | Token | Padrão |
 | --- | --- |
@@ -514,7 +514,7 @@ Definir qualquer variável `--mari-chat-*` (por exemplo `--mari-chat-bg`, `--mar
 
 ## Dia e noite
 
-Configurações > Aparência > Esquema de cores pode seguir o sistema ou a hora do dia (Claro a partir das 07:00, Escuro a partir das 19:00 por padrão, ambos ajustáveis). De qualquer forma, só alterna `data-theme` em `<html>`, então um tema ganha um visual diurno e um noturno ao estilizar os dois:
+**Configurações → Aparência → Esquema de cores** pode seguir o sistema ou a hora do dia (Claro a partir das 07:00, Escuro a partir das 19:00 por padrão, ambos ajustáveis). De qualquer forma, só alterna `data-theme` em `<html>`, então um tema ganha um visual diurno e um noturno ao estilizar os dois:
 
 ```css
 :root[data-theme="light"] {

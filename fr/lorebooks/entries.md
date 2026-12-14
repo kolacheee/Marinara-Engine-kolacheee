@@ -12,8 +12,8 @@ Au-dessus de la liste :
 
 - **Search entries…** filtre par nom, par clés ou par contenu.
 - **Ordre du prompt** ouvre le menu de tri : **Ordre du prompt**, **Entrées**, **Nom A→Z**, **Nom Z→A**, **Tokens ↓**, **Clés ↓**, **Déclenchements ↓**, **Plus récents** et **Plus anciens**. Les options ↓ trient du plus grand au plus petit.
-- **Select** (sélectionner) active la sélection multiple, pour copier, déplacer ou supprimer plusieurs entrées.
-- **Nouveau dossier** crée un dossier (voir [Les dossiers d'entrées](#entry-folders)).
+- **Nouveau dossier** (l'icône de dossier) crée un dossier (voir [Les dossiers d'entrées](#entry-folders)).
+- **Sélectionner** (l'icône de coche) active la sélection multiple, pour copier, déplacer ou supprimer plusieurs entrées.
 - **Nouvelle entrée** ajoute une entrée vide et l'ouvre. Si tu ouvres une autre entrée ou quittes le lorebook sans rien y saisir, l'entrée vide est supprimée.
 
 Le haut de la page affiche le nombre d'entrées et le total estimé, en tokens, du contenu de toutes les entrées.
@@ -22,7 +22,7 @@ Le haut de la page affiche le nombre d'entrées et le total estimé, en tokens, 
 
 1. Clique sur **Nouvelle entrée**. Une nouvelle entrée nommée **Nouvelle entrée** s'ouvre dans l'éditeur d'entrée.
 2. Saisis un nom dans **Nom**. Chaque entrée doit en avoir un. Le nom te sert à toi et à la recherche, pas à l'IA.
-3. Saisis une clé dans **Clés principales** et appuie sur <kbd>Enter</kbd>. Écris ensuite le texte destiné à l'IA dans **Contenu**. Voir [Contenu et clés](#content-and-keys).
+3. Saisis une clé dans **Clés principales**, juste sous **Nom**, et appuie sur <kbd>Enter</kbd>. Écris ensuite le texte destiné à l'IA dans **Contenu**, sous les clés. Voir [Contenu et clés](#content-and-keys).
 4. Clique sur **Enregistrer** en haut. Tant que tu ne le fais pas, le haut affiche **Modifications non enregistrées**. Si tu pars sans enregistrer, Marinara te demande d'abord de choisir : **Enregistrer**, **Ne pas enregistrer** ou **Continuer à modifier**.
 
 Pour copier une entrée, clique sur **Dupliquer l'entrée** en bas de l'éditeur d'entrée. Pour la supprimer, clique sur **Supprimer** au même endroit et confirme.
@@ -33,7 +33,7 @@ Dans la disposition classique, les entrées sont des lignes dans l'onglet **Entr
 
 | Champ | Ce que c'est |
 | --- | --- |
-| **Primary Keys** | Les mots qui déclenchent l'entrée. Saisis une clé et appuie sur <kbd>Enter</kbd> pour l'ajouter. Une seule correspondance suffit à activer une entrée **Normal**. |
+| **Clés principales** | Les mots qui déclenchent l'entrée. Saisis une clé et appuie sur <kbd>Enter</kbd> pour l'ajouter. Une seule correspondance suffit à activer une entrée **Normal**. |
 | **Content** | Le texte envoyé à l'IA. Écris un simple fait. Il peut utiliser des [macros](../prompts/macros.md), des espaces réservés que Marinara remplace par du vrai texte, et une estimation en tokens s'affiche sous le champ. |
 | **Secondary Keys** (clés secondaires) | Des clés supplémentaires, utilisées seulement par les entrées **Selective**. |
 | **Description** | Un court résumé que seul l'agent **Knowledge Router** lit. Il n'est jamais envoyé au modèle principal. Voir [Sources de connaissances](../agents/knowledge-sources.md). |
@@ -79,7 +79,7 @@ Si ça n'a pas marché : une entrée **Normal** sans clé n'a rien à faire corr
 
 ## Position, Depth et Order
 
-Ces contrôles décident de l'endroit où une entrée activée atterrit dans le prompt. Ils se trouvent en haut de la colonne latérale du panneau de l'entrée (sur un téléphone ou une tablette tenue à la verticale, sous **Placement**). Dans la liste des entrées, chaque ligne indique où son entrée est placée, par exemple **Avant**, **Après** ou **Profondeur 4**, puis son **Ordre**. Avec le tri **Ordre du prompt**, une liste qui mélange plusieurs emplacements affiche un titre au-dessus de chacun, par exemple **Avant les définitions du personnage** ou **Dans le chat, les plus profondes d'abord**. Dans la disposition classique, les contrôles se trouvent sur la ligne compacte (sur un écran étroit, derrière **Commandes rapides de l'entrée**), avec les libellés **↑Perso**, **↓Perso** et **@Profondeur**.
+Ces contrôles décident de l'endroit où une entrée activée atterrit dans le prompt. Ils se trouvent près du haut du panneau de l'entrée, dans sa colonne latérale quand la fenêtre est assez large (sur un téléphone ou une tablette tenue à la verticale, sous **Placement**). Dans la liste des entrées, chaque ligne indique où son entrée est placée, par exemple **Avant**, **Après** ou **Profondeur 4**, puis son **Ordre**. Avec le tri **Ordre du prompt**, une liste qui mélange plusieurs emplacements affiche un titre au-dessus de chacun, par exemple **Avant les définitions du personnage** ou **Dans le chat, les plus profondes d'abord**. Dans la disposition classique, les contrôles se trouvent sur la ligne compacte (sur un écran étroit, derrière **Commandes rapides de l'entrée**), avec les libellés **↑Perso**, **↓Perso** et **@Profondeur**.
 
 | Contrôle | Ce qu'il fait |
 | --- | --- |
@@ -105,7 +105,7 @@ Une entrée **Outlet** n'apparaît qu'à l'endroit où tu places une macro.
 2. Saisis un nom exact, sensible à la casse, par exemple `character_rules`.
 3. Place `{{outlet::character_rules}}` dans une section de prompt de ton [preset](../prompts/presets.md), un modèle de prompt enregistré.
 
-Les entrées qui partagent un même nom sont réunies dans l'ordre défini par **Order**, séparées par des sauts de ligne. Les macros outlet fonctionnent dans les sections de prompt des chats Conversation, Roleplay et Game. Seules les entrées activées pour cette réponse apparaissent. Elles suivent toujours les clés, la probabilité, les filtres, le déclenchement, **Entry Limit** (limite d'entrées) et **Token Budget** (budget de tokens). Sans entrée active, la macro n'ajoute rien. Une entrée Outlet ne peut pas appeler une autre macro outlet. Pour la macro, voir [les macros](../prompts/macros.md).
+Les entrées qui partagent un même nom sont réunies dans l'ordre défini par **Order**, séparées par des sauts de ligne. Les macros outlet fonctionnent dans les sections de prompt des chats Conversation, Roleplay et Game. Seules les entrées activées pour cette réponse apparaissent. Elles suivent toujours les clés, la probabilité, les filtres, le déclenchement, **Limite d'entrées** et **Token Budget** (budget de tokens). Sans entrée active, la macro n'ajoute rien. Une entrée Outlet ne peut pas appeler une autre macro outlet. Pour la macro, voir [les macros](../prompts/macros.md).
 
 ## Probabilité et déclenchement
 
@@ -164,11 +164,12 @@ Sans modèle capable de lire les images, ces réglages sont grisés, avec un ⓘ
 
 ## Groupes, filtres et autres options
 
-Le panneau de l'entrée contient d'autres champs. **Groupe** et **Tag** se trouvent sous **Groupe et tag**. Les interrupteurs se trouvent sous **Comportement**.
+Le panneau de l'entrée contient d'autres champs. **Groupe**, **Poids** et **Tag** se trouvent sous **Groupe et tag**. Les interrupteurs se trouvent sous **Comportement**.
 
 | Champ | Ce qu'il fait |
 | --- | --- |
-| **Group** (groupe) | Les entrées d'un même groupe s'excluent mutuellement. Une seule s'active par réponse. Utilise-le pour des variantes, comme trois entrées "météo du jour". Associe-le à une **Probability** basse pour que les rumeurs restent occasionnelles. |
+| **Group** (groupe) | Les entrées d'un même groupe s'excluent mutuellement. Une seule s'active par réponse. Utilise-le pour des variantes, comme trois entrées "météo du jour". Associe-le à une **Probability** basse pour que les rumeurs restent occasionnelles. Par défaut, le gagnant est tiré à nouveau à chaque réponse ; pour garder le même gagnant dans un chat tant que les mêmes entrées correspondent, active **Sélections stables du lorebook** dans **Paramètres → Avancé → Lorebooks** (voir [Sélections stables du lorebook](../configuration/features.md#stable-lorebook-picks)). |
+| **Poids** | La fréquence à laquelle cette entrée gagne dans son groupe par rapport aux autres. Vide signifie 100. Une entrée de poids 200 gagne environ deux fois plus souvent qu'une entrée de poids 100. |
 | **Tag** | Une étiquette libre, pour ton propre classement. Elle n'influence pas l'activation. |
 | **Locked** (verrouillé) | Empêche l'agent **Lorebook Keeper** de modifier cette entrée. Voir [Référence des agents téléchargeables](../agents/built-in-agents.md). |
 | **Empêcher la récursion** | Le contenu de cette entrée ne peut pas déclencher d'autres entrées. Activé pour une nouvelle entrée. |
@@ -188,7 +189,7 @@ Demande-toi quand l'IA doit voir le fait, puis sers-toi de ce tableau.
 | --- | --- |
 | Toujours vrai | **Constant**. Garde-en peu. |
 | Ne compte que lorsqu'il est nommé | **Normal** avec des clés précises, comme `Castle Dracul`, `the castle`, `the fortress`. |
-| Sa clé est un mot courant, comme `king` ou `home` | **Whole Words**, ou **Selective** avec des clés secondaires. |
+| Sa clé est un mot courant, comme `king` ou `home` | **Mots entiers**, ou **Selective** avec des clés secondaires. |
 | Important mais rarement nommé | **Normal** avec la [recherche sémantique](semantic-search.md), ou des clés plus larges. |
 | Plusieurs versions qui ne doivent pas apparaître ensemble | Le même **Group**. |
 | Une règle que le modèle oublie en pleine scène | **@ Depth**, entre 1 et 4 environ. |
@@ -200,7 +201,7 @@ Les habitudes qui gardent un lorebook léger :
 - Construis les grands univers en arbre. Ajoute une entrée pivot pour un ensemble, par exemple une entrée The Empire qui liste ses membres, à côté d'une entrée pour chaque membre.
 - Garde **Empêcher la récursion** activé sur les pivots. Sinon, nommer l'ensemble tire d'un coup l'entrée complète de chaque membre dans le prompt.
 
-Prends par exemple la règle qui dit comment le méchant peut être tué, un fait que l'IA a tendance à oublier. Passe l'entrée en **Selective** avec **AND Any**, **Whole Words** activé et **Order** 10. Utilise les clés principales `weakness`, `kill`, `destroy`, `stake` et les clés secondaires `Vlad`, `the count`. Les clés secondaires la gardent muette quand l'équipe tue un loup. **Whole Words** empêche `stake` de correspondre à "mistake". L'ordre bas lui évite d'être coupée dans une scène chargée.
+Prends par exemple la règle qui dit comment le méchant peut être tué, un fait que l'IA a tendance à oublier. Passe l'entrée en **Selective** avec **AND Any**, **Mots entiers** activé et **Order** 10. Utilise les clés principales `weakness`, `kill`, `destroy`, `stake` et les clés secondaires `Vlad`, `the count`. Les clés secondaires la gardent muette quand l'équipe tue un loup. **Mots entiers** empêche `stake` de correspondre à "mistake". L'ordre bas lui évite d'être coupée dans une scène chargée.
 
 L'endroit où vit un lorebook décide quels chats le voient. Pour les lorebooks globaux, liés et intégrés, voir [Vue d'ensemble des lorebooks](overview.md) et [Lier des lorebooks à des personnages et à des personas](linking-to-characters.md).
 
@@ -220,10 +221,11 @@ Quand **Récursif** est activé dans **Réglages du lorebook**, Marinara réanal
 
 ## L'outil Keyword test
 
-Le panneau **Test de mots-clés** vérifie tes clés sans chat. Ouvre-le avec **Test de mots-clés** au-dessus de la liste des entrées (dans la disposition classique, en haut de l'onglet **Entrées**).
+Le panneau **Test de mots-clés** vérifie tes clés sans chat. Sur ordinateur, clique sur **Test de mots-clés** sous **Lorebook** en haut de la colonne de gauche ; le panneau s'ouvre à droite. Sur téléphone, ou sur une tablette tenue à la verticale, ouvre **⋯** en haut du lorebook et choisis **Test de mots-clés** ; il s'ouvre sur sa propre page. Dans la disposition classique, il se trouve en haut de l'onglet **Entrées**.
 
 1. Déplie **Keyword test**.
 2. Colle un paragraphe d'exemple ou quelques messages dans le champ.
+3. Pour tester comme lors d'une vraie réponse, choisis **Texte collé** ou **Chat actuel** et clique sur **Lancer l'analyse**. L'outil liste les entrées qui se déclencheraient et pourquoi, ainsi que celles qui correspondent mais n'ont pas été retenues.
 
 Les entrées qui correspondraient reçoivent un liseré vert et une pastille **Would activate**. Les entrées **Constant** reçoivent une pastille **Always active**. Une ligne de décompte indique combien d'entrées activées se déclencheraient. L'interrupteur **Include other lorebooks** (inclure les autres lorebooks) vérifie aussi les entrées activées de tes autres lorebooks.
 
@@ -233,14 +235,14 @@ Le test ignore le déclenchement, la probabilité, les filtres de personnage et 
 
 Les dossiers regroupent des entrées à l'intérieur d'un même lorebook. Ils sont distincts des dossiers de bibliothèque du panneau **Lorebooks**.
 
-- Clique sur **Nouveau dossier** au-dessus de la liste des entrées, puis renomme le dossier sur place.
+- Clique sur **Nouveau dossier** (l'icône de dossier) au-dessus de la liste des entrées, puis renomme le dossier sur place.
 - Fais glisser une entrée sur un dossier, ou utilise le sélecteur **Folder** (dossier) de l'entrée (il fonctionne au toucher).
 - Fais glisser un dossier sur un autre pour l'imbriquer, ou sur la bande du haut pour le sortir de son parent.
 - Chaque dossier a un interrupteur d'activation (infobulle "Folder enabled"). Quand il est désactivé, toutes les entrées qu'il contient cessent de s'activer.
 - **Clone folder** (cloner le dossier) copie le dossier avec toutes ses entrées et ses sous-dossiers.
 - **Delete folder** (supprimer le dossier) ne supprime que le dossier. Son contenu remonte au niveau supérieur.
 
-Les dossiers ne s'affichent comme des groupes que si la liste est triée par **Ordre du prompt** (par défaut) sans recherche. Sinon, tu vois une liste à plat et la note **Vue par dossiers en pause (efface la recherche et trie par Ordre)**.
+Les dossiers ne s'affichent comme des groupes que si la liste est triée par **Ordre du prompt** (par défaut) sans recherche. Sinon, tu vois une liste à plat et la note **Vue par dossiers en pause (efface la recherche et trie par Ordre du prompt)**.
 
 ## Dépannage
 
@@ -248,7 +250,7 @@ Les dossiers ne s'affichent comme des groupes que si la liste est triée par **O
 | --- | --- |
 | Une entrée ne part jamais. | Donne-lui des clés ou passe-la en **Constant**. Vérifie que le lorebook est activé et actif dans le chat. |
 | Une clé fonctionnait, puis a cessé. | Marinara n'analyse que les derniers messages (**Scan Depth**, profondeur d'analyse, 2 par défaut). Augmente **Scan Depth**, ajoute du **Sticky**, ou passe l'entrée en **Constant**. |
-| Une entrée part dans les mauvaises scènes. | Utilise **Whole Words**, des clés secondaires **Selective**, ou un filtre de personnage. |
+| Une entrée part dans les mauvaises scènes. | Utilise **Mots entiers**, des clés secondaires **Selective**, ou un filtre de personnage. |
 | Du lore important est écarté. | Donne-lui un **Ordre** plus bas ou augmente le **Budget de tokens**. **Contexte actif**, dans **Réglages du chat**, montre ce qui a été écarté, et pourquoi. Voir [Budgets de tokens et récursivité des lorebooks](token-budgets.md). |
 | L'IA ignore une entrée. | Vérifie dans **Contexte actif** qu'elle s'est bien activée. Un fait loin du dernier message pèse moins qu'un fait placé près du dernier message avec **@ Depth**. |
 

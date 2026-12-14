@@ -124,7 +124,7 @@ Kontenery nie aktualizują się same. Najpierw zrób kopię zapasową (zobacz [K
 docker compose pull && docker compose up -d
 ```
 
-W przypadku narzędzia Podman użyj zamiast tego `podman compose`. W aplikacji **Settings → Advanced → Updates → Check for Updates** (ustawienia, zaawansowane, aktualizacje, sprawdzenie aktualizacji) pokazuje tag obrazu i to polecenie. W kontenerze aplikacja nie potrafi sama wgrać aktualizacji.
+W przypadku narzędzia Podman użyj zamiast tego `podman compose`. W aplikacji **Ustawienia → Zaawansowane → Aktualizacje → Sprawdź aktualizacje** pokazuje tag obrazu i to polecenie. W kontenerze aplikacja nie potrafi sama wgrać aktualizacji.
 
 Żeby wrócić do starszego wydania, wpisz jego tag w wierszu `image:` pliku `docker-compose.yml`, a potem uruchom `docker compose up -d`. Najpierw przeczytaj [Powrót do starszej wersji](../UPGRADING.md#downgrading-to-an-older-version). Starsze kompilacje nie otwierają danych zapisanych przez nowsze.
 

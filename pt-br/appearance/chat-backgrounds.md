@@ -8,15 +8,17 @@ O plano de fundo do chat aparece em todos os modos de chat. Nos chats de Convers
 
 ## Onde encontrar
 
-Abra **Configurações → Aparência** e localize a seção **Planos de fundo**. Ela tem o seletor **Plano de fundo do chat**, o controle deslizante **Desfoque do plano de fundo** e os controles **Opacidade da imagem de fundo do Conversation** e **Planos de fundo na lista de chats**.
+Em um chat de Roleplay ou Game, abra **Configurações do chat → Plano de fundo**. O seletor define o plano de fundo daquele chat, inclusive no celular.
 
-O seletor mostra uma prévia do plano de fundo atual, ou **Plano de fundo padrão** quando nenhum foi escolhido. Abaixo dele, até três planos de fundo **Recentes** ficam a um toque de distância. **Navegar pela biblioteca** abre a janela **Biblioteca de planos de fundo**. Em um chat, **Configurações do chat → Plano de fundo** abre a mesma biblioteca para esse chat.
+Você também pode abrir **Configurações → Aparência** e localizar a seção **Planos de fundo**. Ela começa com **Plano de fundo do chat aberto** e termina com esse seletor. Entre eles ficam **Desfoque do plano de fundo**, **Sobreposições do tema**, **Opacidade da imagem de fundo do Conversation**, **Fundo do chat atrás dos painéis laterais** e **Planos de fundo na lista de chats**.
+
+O seletor mostra uma prévia do plano de fundo do chat aberto, ou **Plano de fundo padrão** quando nenhum foi escolhido. Abaixo dele, até três planos de fundo **Recentes** ficam a um toque de distância. **Navegar pela biblioteca** abre a janela **Biblioteca de planos de fundo**. O botão mostra quantos planos de fundo você tem. No celular, não há botão separado: toque na imagem, que mostra **Navegar pela biblioteca** e a contagem, para abrir a biblioteca.
 
 ## Escolher um plano de fundo para um chat
 
 Antes de começar: abra o chat que você quer mudar. A imagem escolhida vale só para esse chat.
 
-1. Abra **Configurações → Aparência → Planos de fundo** e clique em **Navegar pela biblioteca**.
+1. Abra **Configurações do chat → Plano de fundo**, ou clique em **Navegar pela biblioteca** em **Configurações → Aparência → Planos de fundo**.
 2. Clique em uma imagem. Aparece um sinal de confirmação, ela vira o plano de fundo deste chat e a janela se fecha.
 3. Para voltar ao padrão, clique de novo na imagem escolhida ou clique no X (**Limpar a seleção**) da prévia.
 
@@ -68,7 +70,7 @@ A linha **Find by picture** (buscar por imagem) abaixo da barra de ferramentas m
 
 - **Read new pictures automatically** (ler imagens novas automaticamente) (o padrão) lê todas as imagens ainda não lidas assim que algum recurso precisa delas. **Read pictures only when I ask** (ler imagens só quando eu pedir) não lê nada por conta própria.
 - **Read all now** (ler todas agora) lê todas as imagens ainda não lidas. Para ler algumas delas, abra o menu **⋯** de uma pasta e escolha **Read pictures in this folder** (ler imagens desta pasta), ou o menu **⋯** de uma imagem e escolha **Read this picture now** (ler esta imagem agora).
-- **Pausar** para depois da imagem em leitura. Nada mais é lido até você escolher **Read all now** ou ler uma pasta ou imagem.
+- **Pausar** para depois da imagem em leitura: a linha mostra "pausando após esta imagem" até a leitura terminar, depois "pausado". **Retomar** continua a leitura das demais. Ler uma pasta ou uma imagem pelo menu **⋯** dela também retoma a leitura.
 
 Durante a leitura das imagens, a barra superior mostra **Trabalhando**. Clique para ver o que está em execução e com qual modelo. A mesma lista mostra outros trabalhos que o Engine faz por conta própria; veja [Como se orientar](../home/welcome.md#finding-your-way-around). Ela desaparece quando nada está em execução.
 
@@ -140,7 +142,7 @@ Em 0, o valor aparece como **Off**, e os planos de fundo ficam nítidos. O padr�
 
 | Configuração | Onde fica salva |
 | --- | --- |
-| O **Chat Background** de um chat | Com aquele chat, no servidor. Ele acompanha o chat em qualquer dispositivo. |
+| O plano de fundo de um chat | Com aquele chat, no servidor. Ele acompanha o chat em qualquer dispositivo. |
 | As pastas e as atribuições delas | No servidor, junto com a biblioteca. |
 | O plano de fundo padrão do Roleplay e o **Desfoque do plano de fundo** | Por dispositivo. Eles não sincronizam entre navegadores nem entre dispositivos. |
 

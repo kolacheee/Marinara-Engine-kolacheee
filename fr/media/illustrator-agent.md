@@ -28,7 +28,7 @@ Avant de commencer : installe **Illustrator** depuis **Library → Agents** (Bib
 1. Ouvre le chat Roleplay que tu veux illustrer.
 2. Ouvre **Réglages du chat** et repère **Agents**.
 3. Active **Activer les agents**.
-4. Dans le groupe **Misc Agents** (agents divers), repère **Illustrator** et ajoute-le avec le bouton plus.
+4. Dans le groupe **Images et son**, repère **Illustrator** et ajoute-le avec le bouton plus.
 
 Une carte **Illustrator** avec ses propres options apparaît. Les agents consomment des tokens supplémentaires et peuvent ajouter des appels au modèle à chaque tour. Les estimations de tokens ne portent que sur les instructions des agents.
 
@@ -162,7 +162,7 @@ Les traits fixes viennent du champ **Appearance**. S'il contient déjà des tags
 
 Avec **Joindre l'apparence de la fiche** activé, ce modèle reçoit aussi le texte d'apparence complet de chaque fiche et de chaque persona du chat, pour que les fiches longues ou regroupant plusieurs personnages ne soient pas tronquées. Les fiches de groupe qui décrivent plusieurs personnages sous la forme `[NAME] tags | [NAME] tags` sont listées personnage par personnage. Le modèle copie les traits fixes dans la description correspondante, considère les tags de vêtements de la fiche comme une valeur par défaut que le tracker ou la scène remplace, et ignore les personnages absents de la scène. Quand des descriptions reviennent, Marinara ajoute une ligne d'apparence au prompt principal seulement pour un personnage visible que le rédacteur a laissé sans description. Quand le rédacteur omet toutes les descriptions, Marinara n'ajoute cette ligne que pour les personnages qu'il a indiqués comme visibles, et laisse de côté ceux dont les tags sont déjà dans le prompt principal.
 
-Aucun réglage n'est nécessaire. Les descriptions n'apparaissent qu'avec NovelAI sur son propre serveur : un proxy ou un autre service n'est donc pas concerné. Avec **Expose media prompts before sending** (afficher les prompts médias avant l'envoi) activé, la fenêtre de vérification liste les descriptions sous le prompt principal, en lecture seule. Modifie le prompt principal comme d'habitude.
+Aucun réglage n'est nécessaire. Les descriptions n'apparaissent qu'avec NovelAI sur son propre serveur : un proxy ou un autre service n'est donc pas concerné. Avec **Vérifier les prompts avant l'envoi** activé, la fenêtre de vérification liste les descriptions sous le prompt principal, en lecture seule. Modifie le prompt principal comme d'habitude.
 
 ## Enregistrement dans les galeries et inspection du prompt
 

@@ -1,4 +1,4 @@
-# AIO
+# AIO: All-in-one-Prompt-Viewer
 
 AIO stellt Preset, Lorebooks, Charaktere und Persona nebeneinander und zeigt ihren gemeinsamen Prompt in der Reihenfolge, in der Marinara ihn sendet. Klick auf einen Teil, um ihn direkt zu bearbeiten. Änderungen werden im tatsächlichen Preset, Lorebook, der Karte oder Persona gespeichert und erscheinen sofort in den anderen Editoren.
 

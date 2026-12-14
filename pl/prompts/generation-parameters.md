@@ -7,7 +7,7 @@ Parametry generowania to ustawienia, które decydują o tym, jak model pisze ka�
 | Co | Gdzie |
 | --- | --- |
 | Wartości początkowe presetu | **Presets** (presety), otwórz preset, zakładka **Parameters** (parametry) |
-| Wartości zapisane w modelu | **Biblioteka → Połączenia**, otwórz model, sekcja **Domyślne parametry czatu**, a potem włącz **Używaj własnych ustawień domyślnych dla tego połączenia** |
+| Wartości zapisane w modelu | **Biblioteka → Połączenia**, otwórz model, **Domyślne parametry czatu** w sekcji **Parametry**, a potem włącz **Używaj własnych ustawień domyślnych dla tego połączenia** |
 | Nadpisania dla jednego czatu | **Ustawienia czatu**, sekcja **Parametry zaawansowane** |
 
 Presety nie ustawiają limitów tokenów kontekstu ani odpowiedzi. Okno kontekstu ustaw w **Connections**, a limity odpowiedzi w **Connections** albo w **Parametry zaawansowane**. Starsze pliki presetów nadal się wczytują, ale ich zapisane limity tokenów są ignorowane. Wbudowany **Marinara's Universal Preset** nie wnosi żadnych parametrów generowania.
@@ -16,7 +16,7 @@ Aby nadpisać parametry dla jednego czatu:
 
 1. Otwórz czat.
 2. Otwórz **Ustawienia czatu**.
-3. Znajdź **Parametry zaawansowane** i kliknij, żeby rozwinąć tę sekcję.
+3. Znajdź **Parametry zaawansowane** i kliknij, żeby rozwinąć tę sekcję. Na telefonie lub tablecie dotknij **Wszystkie ustawienia**, a potem **Parametry zaawansowane**, które otworzą się jako osobna strona.
 4. Znajdź parametr, na przykład **Temperature**, i wpisz nową wartość.
 5. Sprawdź mały przełącznik obok jego nazwy. Jeśli jest wyłączony, włącz go. Parametr z wyłączonym przełącznikiem nie jest wysyłany, więc twoja zmiana nic nie da (zobacz [Przełącznik Send](#the-send-switch)).
 
@@ -102,7 +102,7 @@ Wartość nadal widnieje w polu, gdy przełącznik Send jest wyłączony. Nie je
 
 **Assistant Reasoning Prefill** (wstępne rozumowanie asystenta) to opcjonalny ukryty tekst dodawany na początku rozumowania AI, przed widoczną odpowiedzią. Używaj go tylko z modelami, które obsługują osobny prefill rozumowania, takimi jak Kimi K3. Można go używać razem z **Assistant Prefill**.
 
-Pole **Thinking Tags** (znaczniki myślenia) mówi aplikacji Marinara Engine, jak model oznacza ukryte rozumowanie w zwykłym tekście, dzięki czemu Marinara może schować to rozumowanie pod **View model thoughts** (podgląd myśli modelu). Wpisz jedno opakowanie w każdej linii, z miejscem na ukryty tekst pośrodku. Popularne opakowania, takie jak think, thinking, thought, pipe, channel i pary nawiasów, są już rozpoznawane. To pole jest potrzebne tylko przy nietypowym opakowaniu.
+Pole **Tagi myślenia** mówi aplikacji Marinara Engine, jak model oznacza ukryte rozumowanie w zwykłym tekście, dzięki czemu Marinara może schować to rozumowanie pod **View model thoughts** (podgląd myśli modelu). Wpisz jedno opakowanie w każdej linii, z miejscem na ukryty tekst pośrodku. Popularne opakowania, takie jak think, thinking, thought, pipe, channel i pary nawiasów, są już rozpoznawane. To pole jest potrzebne tylko przy nietypowym opakowaniu.
 
 ## Custom Parameters
 
@@ -124,7 +124,7 @@ Własny endpoint i serwer na twoim komputerze lub w sieci pokazuje też **Sample
 
 ## Service Tier
 
-Ustawienie **Service Tier** (poziom usługi) pojawia się tylko wtedy, gdy połączenie czatu korzysta z usługi OpenRouter lub NanoGPT. Decyduje o tym, jak usługa kieruje twoje żądanie. **Default** nie wysyła żadnego poziomu. **Flex** bywa tańsze i wolniejsze. **Priority** bywa szybsze i droższe.
+Ustawienie **Poziom usługi** pojawia się tylko wtedy, gdy połączenie czatu korzysta z usługi OpenRouter lub NanoGPT. Decyduje o tym, jak usługa kieruje twoje żądanie. **Default** nie wysyła żadnego poziomu. **Flex** bywa tańsze i wolniejsze. **Priority** bywa szybsze i droższe.
 
 ## Limit wiadomości w kontekście
 
@@ -180,7 +180,7 @@ Jeśli to nie zadziałało: gdy opisywanie się nie uda, bo połączenie używan
 
 ## Zapisz jako domyślne dla połączenia
 
-Na dole sekcji **Parametry zaawansowane** przycisk **Zapisz jako domyślne dla połączenia** zapisuje bieżące wartości w połączeniu. Nowe czaty korzystające z tego połączenia zaczynają wtedy od tych wartości. Przycisk pojawia się tylko przy zapisanym, zwykłym połączeniu. Jest ukryty przy losowej puli i przy wbudowanym modelu.
+Na dole sekcji **Parametry zaawansowane** przycisk **Zapisz jako domyślne dla połączenia** zapisuje bieżące wartości w połączeniu. Nowe czaty korzystające z tego połączenia zaczynają wtedy od tych wartości. Przycisk pojawia się tylko wtedy, gdy czat ma własny model w zapisanym, zwykłym połączeniu. Jest ukryty, gdy czat używa **Tak samo jak Main** (ustaw wtedy wartość domyślną w modelu Main w **Połączenia**), przy losowej puli i przy wbudowanym modelu.
 
 **Przywróć domyślne** kasuje wszystkie zmiany wprowadzone w tym czacie i przywraca czatowi odziedziczone ustawienia. Odziedziczone przełączniki Send podążają za wybranym połączeniem. Przełącznik Send zmieniony samodzielnie pozostaje nadpisaniem czatu, dopóki go nie zresetujesz.
 
@@ -194,7 +194,7 @@ Marinara ustala każdy parametr według tej listy. Późniejsze pozycje nadpisuj
 4. Reguły trybu. Aktywny czat sceny ustawia limit odpowiedzi na 8192, rozumowanie na **Maximum**, a szczegółowość na **High**. Tryb Game używa zapisanych parametrów połączenia i czatu bez wymuszania próbkowania, rozumowania ani minimalnej długości odpowiedzi.
 5. Limity odpowiedzi. Tryb Game stosuje znany limit odpowiedzi modelu, a ustawienie **Maks. liczba tokenów odpowiedzi (górny limit)** połączenia ogranicza żądania w każdym trybie. Dostępny kontekst może dodatkowo zmniejszyć budżet.
 
-Wiersz **Obowiązuje** obok parametru pokazuje wartość, która wygrywa, i warstwę, z której pochodzi, na przykład **Obowiązuje: 16384 · ten czat** albo **Obowiązuje: 4096 · limit tokenów wyjściowych**, gdy obowiązuje limit modelu. Wyłączony przełącznik Send pokazuje **nie jest wysyłane**. Usługi nadal mogą wymagać parametrów lub dostosowywać nieobsługiwane wartości. Custom Parameters i dopasowanie do kontekstu mogą zmienić ostateczne żądanie. Zresetowanie parametrów czatu usuwa tylko nadpisanie tego czatu (pozycja 3). Wartość pochodzi wtedy z sekcji **Domyślne parametry czatu** modelu, jeśli są ustawione, a w przeciwnym razie z presetu. Reguły trybu i limity odpowiedzi (pozycje 4 i 5) nadal obowiązują potem.
+Wiersz **Obowiązuje** obok parametru pokazuje wartość, która wygrywa, i warstwę, z której pochodzi, na przykład **Obowiązuje: 16384 · ten czat** albo **Obowiązuje: 4096 · limit tokenów wyjściowych**, gdy obowiązuje limit modelu. Wyłączony przełącznik Send pokazuje **nie jest wysyłane**. Gdy połączenie ustawia niższą maksymalną liczbę tokenów odpowiedzi niż pole, wiersz pokazuje **Capped by connection (400)** (ograniczone przez połączenie) z wartością połączenia. Top K, Min P i obie kary ustawione na 0 są pomijane w żądaniu, więc ich wiersz pokazuje **Sent: off (0)** (wysyłanie wyłączone). Usługi nadal mogą wymagać parametrów lub dostosowywać nieobsługiwane wartości. Custom Parameters i dopasowanie do kontekstu mogą zmienić ostateczne żądanie. Zresetowanie parametrów czatu usuwa tylko nadpisanie tego czatu (pozycja 3). Wartość pochodzi wtedy z sekcji **Domyślne parametry czatu** modelu, jeśli są ustawione, a w przeciwnym razie z presetu. Reguły trybu i limity odpowiedzi (pozycje 4 i 5) nadal obowiązują potem.
 
 ## Parametry agentów
 

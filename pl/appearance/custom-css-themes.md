@@ -16,7 +16,8 @@ Sekcja zawiera:
 
 - **Nowy motyw** i **Importuj plik** na górze.
 - **Zezwalaj na motywy z HTML (akceptuję ryzyko)**, domyślnie wyłączone. Zobacz [Motywy z HTML](#themes-with-html).
-- **Zainstalowane motywy**: **Domyślny motyw**, następnie twoje własne motywy, a potem pobrane motywy startowe.
+- **Zainstalowane motywy**: **Domyślny motyw**, następnie twoje własne motywy.
+- **Motywy startowe**: pobrane motywy startowe, pod własnym nagłówkiem poniżej **Zainstalowane motywy**.
 - **Przeglądaj galerię motywów**: motywy startowe do pobrania.
 
 ## Motywy startowe
@@ -25,7 +26,7 @@ Motywy startowe nie są częścią instalacji, więc nie zajmują miejsca, dopó
 
 1. Kliknij **Przeglądaj galerię motywów** pod sekcją **Zainstalowane motywy**. Marinara potrzebuje do tego połączenia z internetem.
 2. Przy każdym motywie widać podgląd, krótki opis, rozmiar i tagi.
-3. Kliknij **Pobierz** obok tych, które ci się podobają. Pojawią się w grupie **Motywy startowe** w sekcji **Zainstalowane motywy**, gotowe do włączenia.
+3. Kliknij **Pobierz** obok tych, które ci się podobają. Pojawią się w grupie **Motywy startowe**, poniżej **Zainstalowane motywy**, gotowe do włączenia.
 
 | Motyw | Wygląd |
 | --- | --- |
@@ -62,11 +63,11 @@ Pliki motywów możesz też pobrać bez aplikacji: są w folderze `themes` galer
 
 ## Włączanie motywu
 
-1. Kliknij nazwę motywu w sekcji **Zainstalowane motywy**. Motyw włączy się w tej karcie przeglądarki.
+1. Kliknij nazwę motywu w sekcji **Zainstalowane motywy** albo **Motywy startowe**. Motyw włączy się w tej karcie przeglądarki.
 2. Pasek pyta **Zachować ten motyw?** i odlicza 30 sekund. Najechanie wskaźnikiem na pasek lub korzystanie z aplikacji, żeby zobaczyć wygląd motywu, wstrzymuje odliczanie.
 3. Kliknij **Zachowaj motyw**, aby go zachować. Od tej pory pojawi się też na twoich innych urządzeniach. Kliknij **Wróć** lub poczekaj do końca odliczania, aby przywrócić poprzedni wygląd.
 
-Kliknij **Domyślny motyw**, aby wyłączyć własne motywy. Przycisk **Resetuj wygląd** na górze sekcji **Ustawienia → Wygląd → Motyw** także wyłącza motyw.
+Kliknij **Domyślny motyw**, aby wyłączyć własne motywy. Przycisk **Resetuj wygląd** na dole sekcji **Ustawienia → Wygląd → Motyw** także wyłącza motyw.
 
 Aby używać innego motywu tylko na jednym urządzeniu, najpierw ustaw **Wygląd na tym urządzeniu** na **Tylko to urządzenie** w sekcji **Ustawienia → Wygląd → Motyw**.
 
@@ -254,7 +255,7 @@ Poniższe klasy, atrybuty i zmienne pozwalają nadać tym elementom wspólny sty
 | Pasek tytułu | `.mari-window__header` |
 | Tytuł z ikoną | `.mari-window__title-row` |
 | Tytuł | `.mari-window__title` |
-| Przyciski paska tytułu (**Resetuj widok**, gwiazdka ulubionego układu, **Panel trackerów**, przypięcie, blokada, zamknięcie, **Put back**) | `.mari-window__controls` (każdy przycisk ma klasę `.mari-window__control`) |
+| Przyciski paska tytułu (**Resetuj widok**, pinezka ulubionego układu, **Panel trackerów**, przypięcie, blokada, zamknięcie, **Put back**) | `.mari-window__controls` (każdy przycisk ma klasę `.mari-window__control`) |
 | Zawartość okna | `.mari-window__body` |
 | Krawędzie i narożniki do zmiany rozmiaru | `.mari-window__resize-handle` |
 | Znacznik w narożniku widoczny, gdy wskaźnik lub fokus klawiatury znajduje się w oknie | `.mari-window__resize-grip` |
@@ -277,7 +278,7 @@ Poniższe klasy, atrybuty i zmienne pozwalają nadać tym elementom wspólny sty
 - `data-presentation` ma wartość `"window"` w oknie na komputerze albo `"sheet"` w panelu na telefonie.
 - `data-pinned` i `data-locked` mają wartość `"true"`, gdy okno jest przypięte lub zablokowane.
 - `data-window-control` określa przycisk paska tytułu: `"pin"`, `"lock"`, `"close"` lub `"put-back"`. Włączony przycisk przypięcia lub blokady ma też `aria-pressed="true"`.
-- `data-chat-settings-control` oznacza dodatkowe przyciski paska tytułu **Ustawienia czatu**: `"reset-view"`, `"favorite-layout"` i `"tracker-panel"`. Gwiazdka ulubionego układu ma `aria-pressed="true"` i wypełnioną ikonę, gdy bieżący układ odpowiada zapisanemu ulubionemu.
+- `data-chat-settings-control` oznacza dodatkowe przyciski paska tytułu **Ustawienia czatu**: `"reset-view"`, `"favorite-layout"` i `"tracker-panel"`. Pinezka ulubionego układu ma `aria-pressed="true"` i wypełnioną ikonę, gdy bieżący układ odpowiada zapisanemu ulubionemu.
 - `data-edge` ma wartość `"n"`, `"s"`, `"e"`, `"w"`, `"ne"`, `"nw"`, `"se"` lub `"sw"` na odpowiednim uchwycie zmiany rozmiaru.
 - Przycisk otwartej sekcji wewnątrz `.mari-drawer__header` ma `aria-expanded="true"`.
 - `data-drawer-control="pop-out"` oznacza przycisk wydzielenia sekcji do osobnego okna.

@@ -7,7 +7,7 @@ Professor Mari es el asistente integrado de la pantalla de inicio. Explica la ap
 1. Ve a la pantalla de inicio. Aparece cuando no hay ningún chat abierto.
 2. Haz clic en **Ask Professor Mari** (Pregúntale a Professor Mari) en el widget **Professor Mari**, o haz clic en **Professor** en la parte superior de Inicio.
 
-Se abre en su propia pestaña. También puedes llegar a ella desde cualquier pantalla: pulsa <kbd>Ctrl</kbd>+<kbd>K</kbd>, escribe tu pregunta y elige **Pregúntale a Professor Mari: “…”** (la fila repite lo que escribiste), pulsa <kbd>Ctrl</kbd>+<kbd>J</kbd> (<kbd>⌘</kbd>+<kbd>J</kbd> en un Mac) para abrir su pestaña (en Windows y Linux, no mientras escribes en un cuadro), o en un teléfono toca el título de la barra superior. Su cabecera muestra **Ready to help** (Lista para ayudar) cuando está inactiva y **Working on it...** (Trabajando en ello...) mientras trabaja.
+Se abre en su propia pestaña. También puedes llegar a ella desde cualquier pantalla: pulsa <kbd>Ctrl</kbd>+<kbd>K</kbd>, escribe tu pregunta y elige **Pregúntale a Professor Mari: “…”** (la fila repite lo que escribiste), pulsa <kbd>Ctrl</kbd>+<kbd>J</kbd> (<kbd>⌘</kbd>+<kbd>J</kbd> en un Mac) para abrir su pestaña (en Windows y Linux, no mientras escribes en un cuadro), o en un teléfono toca el título de la barra superior. Su cabecera muestra **Ready to help** (Lista para ayudar) cuando está inactiva y **Working on it...** (Trabajando en ello...) mientras trabaja. En su página, sus respuestas y el cuadro donde escribes conservan un ancho de lectura de unos 800 píxeles, centrado, en todas las pantallas.
 
 Escribe tu mensaje en lenguaje sencillo y pulsa <kbd>Enter</kbd>. <kbd>Shift</kbd>+<kbd>Enter</kbd> añade una línea nueva. Si desactivas **Enter sends to Professor Mari** (Enter envía a Professor Mari) en sus ajustes, <kbd>Enter</kbd> añade una línea nueva y <kbd>Ctrl</kbd>+<kbd>Enter</kbd> o el botón Send (Enviar) envía. El interruptor se guarda por dispositivo, así que puedes desactivarlo en tu teléfono y mantenerlo activado en tu computadora. Tu primer mensaje desbloquea el logro **Hello World**.
 
@@ -42,7 +42,7 @@ Lee un elemento antes de editarlo, y pregunta cuando tu solicitud es vaga.
 
 ### Empezar con un chip
 
-En un chat vacío de Professor Mari, los chips iniciales te ayudan a empezar: **Create a character**, **Create a lorebook** (Crear un lorebook) y **Create a persona** (Crear una persona). Haz clic en un chip para rellenar el cuadro de mensaje y luego edita el texto antes de enviarlo. Durante una tarea guiada, los chips cambian para encajar con el siguiente paso. Los chips solo aparecen en los chats de Professor Mari.
+En un chat vacío de Professor Mari, los chips iniciales te ayudan a empezar: **Create a character**, **Create a lorebook** (Crear un lorebook), **Create a persona** (Crear una persona), **¿Qué puedes hacer?** y **Sorpréndeme**. Haz clic en un chip para rellenar el cuadro de mensaje y luego edita el texto antes de enviarlo. Durante una tarea guiada, los chips cambian para encajar con el siguiente paso. Los chips solo aparecen en los chats de Professor Mari.
 
 Cuando tu solicitud deja decisiones reales sin resolver, puede preguntar en una tarjeta de preguntas bajo su respuesta: hasta cuatro preguntas, una a la vez, con opciones y con su recomendación marcada. Elige una opción o escribe la tuya, y luego haz clic en **Submit**. Tus respuestas se envían como tu siguiente mensaje. También puedes ignorar la tarjeta y escribir un mensaje. Nada de lo que propuso junto con la pregunta se ejecuta hasta que respondas.
 
@@ -71,7 +71,7 @@ En un teléfono, toca una conexión para usarla, o toca la flecha del final de s
 
 Cuando cambia algo, lo guarda de inmediato y muestra una tarjeta de cambios debajo de su respuesta. La tarjeta enumera cada campo que cambió. Una edición de texto muestra las palabras antiguas y las nuevas. **Show all** (Mostrar todo) muestra todos los campos, y **Technical details** (Detalles técnicos) muestra el comando sin procesar.
 
-La tarjeta tiene una sola acción: **Undo**. Vuelve a poner la versión guardada anterior. Mientras se conserve su copia para deshacer, todos los cambios se pueden deshacer en cualquier modo de permisos. El modo de permisos solo decide si ella pregunta primero.
+La tarjeta tiene una sola acción: **Undo**. Vuelve a poner la versión guardada anterior. Mientras se conserve su copia para deshacer, todos los cambios se pueden deshacer en cualquier modo de permisos. El modo de permisos solo decide si ella pregunta primero. Se muestra en el botón debajo de su cuadro de mensaje que dice **Cambios: …** (por ejemplo, **Cambios: Preguntar siempre primero**); haz clic en él para elegir otro modo para este chat.
 
 - **Not saved** (No guardado) con un motivo significa que el cambio falló. **Try again** se lo vuelve a pedir.
 - **Undo until** (Deshacer hasta) solo aparece durante las últimas 24 horas. Una copia para deshacer dura hasta 14 días, y solo se conservan las 50 más recientes. Después, la tarjeta dice **Undo closed** (Ya no se puede deshacer) y el cambio se mantiene.

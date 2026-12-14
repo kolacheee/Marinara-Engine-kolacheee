@@ -50,7 +50,7 @@ Pod nimi sekcja **Na tej karcie** wymienia używane części karty: zawsze **Kar
 
 Gdy wpisujesz tag w polu **+ tag**, pod nim pojawiają się pasujące tagi używane już w bibliotece: kliknij jeden (albo naciśnij <kbd>↓</kbd> i <kbd>Enter</kbd>), żeby dodać go w istniejącej pisowni. Tag wpisany inną wielkością liter niż istniejący przyjmuje jego pisownię.
 
-Na tablecie albo w wąskim oknie obrazek jest mały i znajduje się obok komentarza, wiersza twórcy i tagów, a pod nim są przyciski **Przytnij**, **Generuj** i **Zastąp**. Na telefonie stuknij obrazek, aby wyświetlić **Przytnij**, **Generuj** i **Zastąp**; są też w menu **⋯** jako **Przytnij obraz**, **Wygeneruj obraz** i **Zastąp obraz**. Części karty tworzą jeden rząd przycisków przewijany w poziomie, a części z **+** drugi, więc pierwsze pole jest blisko góry ekranu.
+Na tablecie albo w wąskim oknie obrazek jest mały i znajduje się obok komentarza, wiersza twórcy i tagów, a pod nim są przyciski **Przytnij**, **Generuj** i **Zastąp**. Na telefonie **Przytnij**, **Generuj** i **Zastąp** to małe przyciski z ikonami pod obrazkiem (najedź na przycisk lub przytrzymaj go, żeby zobaczyć jego nazwę); są też w menu **⋯** w prawym górnym rogu jako **Przytnij obraz**, **Wygeneruj obraz** i **Zastąp obraz**. Części karty tworzą jeden rząd przycisków przewijany w poziomie, a części z **+** drugi, więc pierwsze pole jest blisko góry ekranu.
 
 ### Inspektor w bardzo szerokim oknie
 
@@ -90,7 +90,7 @@ Sekcja **Obrazy** persony ma te same części z wyjątkiem pola **Instrukcje sel
 
 ## Szczegóły
 
-**Szczegóły** (sekcja ma tytuł **Metadane**) zbierają dane o tożsamości karty i jej porządkowaniu. Pomagają sortować, udostępniać i śledzić kartę. Większość z nich nie trafia do AI.
+**Szczegóły** zbierają dane o tożsamości karty i jej porządkowaniu. Pomagają sortować, udostępniać i śledzić kartę. Większość z nich nie trafia do AI.
 
 - **Character ID**. Wartość tylko do odczytu. Pojawia się po zapisaniu karty. Kliknij **Copy** (kopiowanie), żeby ją skopiować.
 - **Name**. Wyświetlana nazwa. W promptach to `{{char}}`, symbol zastępczy, który Marinara zamienia na nazwę postaci.
@@ -98,8 +98,8 @@ Sekcja **Obrazy** persony ma te same części z wyjątkiem pola **Instrukcje sel
 - **Creator**. Osoba, która stworzyła kartę, podawana jako autor przy udostępnianiu.
 - **Wersja**. Numer wersji karty, na przykład `1.0`, który trafia do eksportowanych kart (Chub go pokazuje). Nowa karta zaczyna od `1.0`. W dowolnej chwili możesz samodzielnie wpisać numer. Przy włączonym przełączniku **Historia wersji** numer rośnie o jeden krok (1.0 → 1.1) tylko wtedy, gdy użyjesz **Zapisz wersję** u góry edytora. **Zapisz** zachowuje numer. Nic innego go nie zmienia: ani utworzenie karty czy ustawienie pierwszego obrazka, ani zmiany zapisane w edytorze karty w czacie, ani agenci, Professor Mari, importy czy eksporty. Historia wersji zachowuje wcześniejsze wersje tylko przy włączonym przełączniku. Przy wyłączonym przełączniku numer pozostaje bez zmian, a **Zapisz wersję** jest ukryte.
 - **Talkativeness**. Suwak od 0 do 100 procent. Decyduje o tym, jak często ta postać odzywa się na czatach grupowych. Domyślnie 50 procent.
-- **Tags**. Wpisz tagi w polu dodawania tagu i naciśnij <kbd>Enter</kbd> albo kliknij **Add** (dodaj). Kilka tagów rozdziel przecinkami. Pole proponuje tagi używane już w bibliotece, od najczęściej używanych. Pojedynczy tag usuwa jego X, a wszystkie naraz przycisk **Remove All** (usunięcie wszystkich).
-- **Creator Notes**. Prywatne notatki, które nigdy nie trafiają do AI.
+- **Tags**. Wpisz tagi w polu dodawania tagu i naciśnij <kbd>Enter</kbd> albo kliknij **Add** (dodaj). Kilka tagów rozdziel przecinkami. Pole proponuje tagi używane już w bibliotece, od najczęściej używanych. Pojedynczy tag usuwa jego X, a wszystkie naraz przycisk **Usuń wszystkie**.
+- **Notatki twórcy**. Prywatne notatki, które nigdy nie trafiają do AI.
 
 **Podziel opis na pola** to przycisk pod polem **Wersja**. Przenosi oznaczone etykietami fragmenty tekstu (osobowość, wygląd, historia postaci, scenariusz, zasady, przykładowy dialog) z pola **Opis** do ich własnych pól. Najpierw widzisz krótkie podsumowanie, a jego zastosowanie zapisuje kartę, zachowując niepodzieloną kartę w historii wersji. Przycisk jest nieaktywny, gdy pole **Opis** jest puste.
 
@@ -107,7 +107,7 @@ Tutaj znajduje się też panel **Historia wersji**. Zobacz [Historia wersji](#ve
 
 ## Karta
 
-**Karta** to główne miejsce pisania. **Opis** oraz **Dialogi i powitania** są zawsze widoczne. Pozostałe pola początkowo mają postać przycisków **+** pod nimi (**Podsumowanie**, **Osobowość**, **Historia postaci**, **Wygląd**, **Scenariusz**, **Publiczne podsumowanie** i **Przykładowy dialog**); kliknij jeden, żeby dodać pole. Każde pole pokazuje szacowaną liczbę tokenów.
+**Karta** to główne miejsce pisania. **Opis** oraz **Dialogi i powitania** są zawsze widoczne. Pozostałe pola początkowo mają postać przycisków **+** w jednym rzędzie na końcu sekcji **Karta**, pod ostatnim polem: **+ Podsumowanie**, **+ Osobowość**, **+ Historia postaci**, **+ Wygląd**, **+ Garderoba**, **+ Scenariusz**, **+ Publiczne podsumowanie** i **+ Przykładowy dialog**. Pole, które zawiera już tekst, jest od razu widoczne jako pole. Kliknij jeden z przycisków, żeby dodać pole. Każde pole pokazuje szacowaną liczbę tokenów.
 
 | Pole | Co wpisać | Trafia do AI |
 | --- | --- | --- |
@@ -194,7 +194,7 @@ Zanim zaczniesz: dodaj połączenie do generowania obrazów. Przycisk awatara AI
 5. Kliknij **Generate** (generuj). Żeby spróbować ponownie, kliknij **Regenerate**.
 6. Kiedy wynik ci się podoba, kliknij **Use Avatar** (użycie awatara).
 
-Rozmiar obrazka pochodzi z kanwy **Portrety** w **Biblioteka → Konfiguracje czatu → Ustawienia obrazów → Kanwy**. Domyślnie wynosi 1024 na 1024. Jeśli opcja **Expose media prompts before sending** jest włączona, przed każdym żądaniem pojawia się krok przeglądu promptu.
+Rozmiar obrazka pochodzi z kanwy **Portrety** w **Biblioteka → Konfiguracje czatu → Ustawienia obrazów → Kanwy**. Domyślnie wynosi 1024 na 1024. Jeśli opcja **Przeglądaj prompty przed wysłaniem** jest włączona, przed każdym żądaniem pojawia się krok przeglądu promptu.
 
 ## Głos
 
@@ -208,17 +208,17 @@ Kiedy funkcja Text to Speech jest wyłączona albo wszystkie postacie mają jede
 
 ## Zaawansowane
 
-Sekcja **Zaawansowane** zawiera ustawienia promptu. Dla zwykłej postaci zostaw je puste. Działają w trybach Conversation, Roleplay i Game. Preset Conversation albo Game zmienia otaczający prompt, ale nie wyłącza instrukcji po historii ani promptu na głębokości danej postaci.
+Sekcja **Zaawansowane** zawiera ustawienia promptu. Dla zwykłej postaci zostaw je puste. Działają w trybach Conversation, Roleplay i Game. W trybach Conversation i Game preset dostarcza tylko prompt trybu (swój prompt Conversation albo Game). Nie wyłącza instrukcji po historii ani promptu na głębokości danej postaci.
 
 - **Prompt systemowy**. Instrukcje konkretnej postaci dodawane przez blok postaci aktywnego presetu, kontekst postaci w trybie Conversation albo kartę postaci w trybie Game. Nie zastępuje głównego promptu systemowego czatu, z wyjątkiem działania znanego z SillyTavern: w czacie Roleplay z jedną postacią prompt systemowy zawierający `{{original}}` zastępuje **Main Prompt** presetu, a `{{original}}` oznacza tekst Main Prompt.
 - **Post-History Instructions**. Tekst umieszczany po historii czatu, tuż przed tym, jak AI zacznie pisać, na przykład "Stay in character".
 - **Prompt na głębokości**. Tekst wstawiany do historii czatu. **Głębokość** określa, ile wiadomości wstecz: 0 oznacza miejsce tuż po najnowszej wiadomości. Domyślna wartość to 4. **Rola** to **System**, **Użytkownik** albo **Asystent**. Domyślnie System. Gdy opcja **Przetwarzanie końcowe wiadomości** ma wartość **Łącz wiadomości o tej samej roli** (domyślną), prompt na głębokości z rolą System jest wysyłany wewnątrz wiadomości, za którą wypada – twojej albo AI; zobacz [Podgląd promptu](../chats/peek-prompt.md).
 
-Sekcja **Regex Scripts** zbiera skrypty typu znajdź i zamień, działające tylko dla tej jednej postaci. Zobacz [Skrypty regex](../extending/regex-scripts.md).
+Sekcja **Skrypty regex** zbiera skrypty typu znajdź i zamień, działające tylko dla tej jednej postaci. Zobacz [Skrypty regex](../extending/regex-scripts.md).
 
 ## Alternatywne pola w wybranych czatach
 
-Wariant pola daje tej samej postaci inny opis, wygląd, historię lub inny szczegół w wybranych czatach, podczas gdy pozostałe zachowują oryginał. Każde z ośmiu pól karty ma pod sobą przycisk **Dodaj alternatywne pole**.
+Wariant pola daje tej samej postaci inny opis, wygląd, historię lub inny szczegół w wybranych czatach, podczas gdy pozostałe zachowują oryginał. Każde z ośmiu pól karty ma pod sobą przycisk **Dodaj alternatywne pole**. Pole, którego jeszcze nie dodano, nie ma tego przycisku: najpierw kliknij jego przycisk **+** na końcu sekcji **Karta** (na przykład **+ Historia postaci**).
 
 1. Kliknij **Dodaj alternatywne pole** pod polem, dla którego chcesz utworzyć wariant. Marinara kopiuje tekst pola do nowego wariantu.
 2. Opcjonalnie: kliknij jego tytuł, na przykład **Historia postaci – alternatywa 1**, i wpisz nazwę, na przykład `Young`. Nazwa może mieć najwyżej 60 znaków. Zostaw nazwę pustą, żeby zachować numerowany tytuł.

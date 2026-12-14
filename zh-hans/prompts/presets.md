@@ -2,7 +2,7 @@
 
 预设是一份保存下来的提示词蓝图。提示词就是 Marinara 每次回复时发给模型的那段文字。预设决定里面放哪些内容、按什么顺序放：你的指令、角色卡、用户角色、聊天记录、世界书条目等等。用 **Preset Editor**(预设编辑器) 做一个预设，然后把它指派给聊天。
 
-预设负责组装 **Roleplay**(角色扮演) 聊天的提示词。**Conversation**(对话模式) 和 **Game**(游戏模式) 聊天则改用单独一个提示词输入框（见 [Conversation 和 Game 聊天](#conversation-and-game-chats)）。预设本身不需要 API 密钥，但要把提示词发出去，仍然需要一个能用的连接。见[连接 AI 服务商](../connections/connecting-to-a-provider.md)。
+预设在 **Roleplay**(角色扮演) 聊天中从 Sections 组装完整提示词。**Conversation**(对话模式) 和 **Game**(游戏模式) 聊天也使用预设，但只用其中一段提示词文字：Conversation 提示词或 Game 提示词（编辑器中的 **Conversation Mode**(对话模式) 和 **Game Mode**(游戏模式) 输入框），以及 **Parameters**(参数)。开始 Conversation 时选择的 **Preset**(预设) 就是它。见 [Conversation 和 Game 聊天](#conversation-and-game-chats)。预设本身不需要 API 密钥，但要把提示词发出去，仍然需要一个能用的连接。见[连接 AI 服务商](../connections/connecting-to-a-provider.md)。
 
 ## 把预设指派给聊天
 
@@ -19,7 +19,7 @@
 1. 打开聊天，再打开 **聊天设置**。
 2. 找到 **提示词预设**，从下拉菜单里选一个预设。
 
-如果预设带变量，会弹出 **Configure Preset Variables**(配置预设变量) 窗口。见[预设变量](preset-variables.md)。换成另一个预设，之前的变量选择会被清空。
+如果预设带变量，会弹出 **Configure preset variables**(配置预设变量) 窗口。见[预设变量](preset-variables.md)。换成另一个预设，之前的变量选择会被清空。
 
 ## 新建预设
 
@@ -32,7 +32,7 @@
 
 编辑器不会自动保存。每次改动后都要点 **Save**。如果带着未保存的改动离开，会弹出一条警告，上面有 **Keep editing**(继续编辑)、**Discard**(放弃) 和 **Save & close**(保存并关闭)。
 
-要导出预设，点击顶部的 **导出**。如果有未保存的改动，Marinara 会先让你保存。要生成 SillyTavern 能导入的文件，打开顶部的 **⋯** 菜单，选择 **导出为 SillyTavern 格式**。见[导出为 SillyTavern 格式](#export-for-sillytavern)。要删除预设，打开顶部的 **⋯** 菜单，选择 **删除预设**。经典布局中，导出是向上箭头图标（提示文字是 **导出预设**），删除是垃圾桶图标。
+要导出预设，打开顶部的 **⋯** 菜单，选择 **导出**。如果有未保存的改动，Marinara 会先让你保存。要生成 SillyTavern 能导入的文件，在同一菜单中选择 **导出为 SillyTavern 格式**。见[导出为 SillyTavern 格式](#export-for-sillytavern)。要删除预设，打开顶部的 **⋯** 菜单，选择 **删除预设**。经典布局中，导出是向上箭头图标（提示文字是 **导出预设**），删除是垃圾桶图标。
 
 ### 导出为 SillyTavern 格式
 
@@ -69,7 +69,7 @@ SillyTavern 没有对应位置的标记会被省略，比如聊天摘要、记�
 - 排序菜单的选项有 **Manual order**(手动排序)、**A-Z**、**Z-A**、**Newest**、**Oldest**、**Most tokens**(Token 最多) 和 **Fewest tokens**(Token 最少)。大小统计的是已启用小节自身的文本，也就是预设每次都会发送的指令。角色、世界书和聊天记录等标记小节按聊天填入，不计在内。每行都会显示估算值。选 **Manual order** 时，可以拖动一行，或者在获得焦点的行上按 <kbd>Alt</kbd>+<kbd>Up</kbd> 或 <kbd>Alt</kbd>+<kbd>Down</kbd>。在触屏上，长按一行就能把它拿起来。
 - **New Folder**(新建文件夹) 用来给预设分组。把预设拖到文件夹上就能移进去，双击文件夹或在触屏上连点两下可以给它改名。文件夹里还可以放文件夹：见[文件夹内的文件夹](../characters/library-organization.md#folders-inside-folders)。
 
-每一行显示名称、包装格式、小节数量和作者。加了星标的默认预设会带一个 **DEFAULT** 标记。点击一行就能打开它。
+每一行显示名称、包装格式、小节数量和作者。默认预设会带一个 **DEFAULT** 标记。点击一行就能打开它。
 
 ## Preset Editor 的页面
 
@@ -88,7 +88,7 @@ SillyTavern 没有对应位置的标记会被省略，比如聊天摘要、记�
 
 - **Name** 是显示在 **Presets** 面板里的标题。
 - **Description** 是简短的说明。
-- **Wrap Format**(包装格式) 决定各个小节怎么格式化（见[包装格式](#wrap-formats)）。
+- **Wrap format**(包裹格式) 决定各个小节怎么格式化（见[包装格式](#wrap-formats)）。
 - **Author**(作者) 是可选的创作者名字，分享预设时很有用。
 - **Tags** 用来给预设分类，供 Presets 页面的 **Tags** 筛选器使用。输入标签后按 Enter 添加，点击标签上的 **×** 可以移除。
 
@@ -156,13 +156,13 @@ SillyTavern 没有对应位置的标记会被省略，比如聊天摘要、记�
 - **Current Scene Summary**(当前场景摘要) 和 **Recalled Scenes**(召回的场景) 用来放置 Advanced Memory Recall(高级记忆功能) 生成的摘要。没有 **Recalled Scenes** 标记时，它们会出现在聊天记录之前。见[记忆功能](../agents/memory.md)。
 - **其他角色的公开摘要** 用来放置其他角色的公开摘要，仅在 Individual 模式的 Roleplay 群聊开启 **其他角色的公开摘要** 时生效。放在 **角色信息** 或 **人设** 旁边，可以把出场角色的信息放在一起。没有此标记或标记被隐藏时，摘要会放在第一条系统消息之后。见[群聊](../chats/group-chats.md)。
 - **当前衣橱** 用来放置这个聊天中所有角色的穿着说明。没有此标记时，说明会放在聊天记录之后。隐藏标记则不发送说明。见[创建和编辑角色](../characters/creating-and-editing-characters.md)。
-- **ID Macro Cards**(ID 宏卡片) 用来放置你在双大括号里写上角色卡 ID、引入提示词的那些角色卡。没有这个标记时，它们会放在默认位置。见[提示词宏](macros.md)。
+- **ID macro cards**(ID 宏卡片) 用来放置你在双大括号里写上角色卡 ID、引入提示词的那些角色卡。没有这个标记时，它们会放在默认位置。见[提示词宏](macros.md)。
 
 如果没有启用的 **Dialogue Examples** 标记，非空的对话示例会以预设的包装格式，接在 **Character Info** 里场景设定的后面。想自己决定放在哪里，就加上这个标记。Marinara 永远不会把它放两遍。
 
 如果聊天里有生效的世界书，预设却没有世界书标记，就会出现一条警告：“Add a lorebook marker when this preset should receive active lorebook entries.”加一个世界书标记，条目才能送到模型那里。见[世界书总览](../lorebooks/overview.md)。
 
-如果有自定义智能体开启了“inject as section”，添加菜单里会出现 **Agent Sections**(智能体小节)。每个智能体小节都会插入该智能体最近一次的输出，你还可以在它周围加上自己的指令。
+如果有自定义智能体开启了“inject as section”，添加菜单里会出现 **Agent sections**(智能体分区)。每个智能体小节都会插入该智能体最近一次的输出，你还可以在它周围加上自己的指令。
 
 ### 编辑小节
 
@@ -197,7 +197,7 @@ SillyTavern 没有对应位置的标记会被省略，比如聊天摘要、记�
 
 ## 包装格式
 
-**Overview** 页面上的 **Wrap Format** 决定每个小节怎么包装。
+**Overview** 页面上的 **Wrap format** 决定每个小节怎么包装。
 
 | 格式 | 结果 |
 | --- | --- |
@@ -211,7 +211,7 @@ XML 适合大多数模型。只有某个模型在没有标签时回答得更好�
 
 ## Conversation 和 Game 聊天
 
-这些聊天不从 Sections 组装提示词，而是用一条模式提示词。在 **聊天设置** 里，**提示词预设** 一节有一个 **Prompt source**(提示词来源) 下拉菜单，列出你的预设。它初始显示 **Default conversation prompt**(默认对话提示词) 或 **Default game prompt**(默认游戏提示词)；一个预设都没有时，显示 **No presets available**。在 **Presets** 面板里，指派按钮会显示“Prompt presets are not available in conversation mode.”
+这些聊天不从 Sections 组装提示词，而是用一条模式提示词，取自预设的 **Conversation Mode** 或 **Game Mode** 输入框；输入框为空时使用内置提示词。新建 Conversation 页面上的 **Preset** 选择器决定使用哪个预设，之后可以在聊天设置中更改。在 **聊天设置** 里，**提示词预设** 一节有一个 **Prompt source**(提示词来源) 下拉菜单，列出你的预设。它初始显示 **Default conversation prompt**(默认对话提示词) 或 **Default game prompt**(默认游戏提示词)；一个预设都没有时，显示 **No presets available**。在 **Presets** 面板里，指派按钮会显示“Prompt presets are not available in conversation mode.”
 
 下拉菜单下方有一个标记，显示提示词来自哪里。
 

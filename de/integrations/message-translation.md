@@ -12,11 +12,11 @@ Die Übersetzung wird pro Chat eingestellt. Jeder Chat behält seinen eigenen Di
 
 Alle unten beschriebenen Einstellungen liegen in diesem Abschnitt.
 
-## Einen Anbieter auswählen
+## Einen Dienst auswählen
 
-Die Liste **Provider** (Anbieter) bietet vier Optionen.
+Die Liste **Dienst** bietet vier Optionen.
 
-| Anbieter | Was nötig ist | Hinweise |
+| Dienst | Was nötig ist | Hinweise |
 | --- | --- | --- |
 | **Google Translate** | Nichts | Der Standard. Kostenlos, ohne Key. Bis zu 5.000 Zeichen pro Anfrage. |
 | **DeepL API** | Ein DeepL-API-Key | Bessere Qualität. Kostenlose und kostenpflichtige Keys funktionieren beide. |
@@ -36,7 +36,7 @@ Ein Beispiel: Schreibst du auf Spanisch und arbeitet die KI am besten auf Englis
 
 Bei Google Translate, DeepL API und DeepLX trägst du ein kurzes Kürzel ein, etwa `en`, `ja`, `es`, `de`, `fr`, `zh` oder `ko`. Bei AI (via connection) trägst du den Namen einer Sprache ein, etwa `English`, `Japanese` oder `Spanish`.
 
-Falls es nicht geklappt hat: Ein falsches Kürzel oder ein falscher Name führt zu einem Fehler oder zu unverändertem Text. Prüf das Format für deinen Anbieter.
+Falls es nicht geklappt hat: Ein falsches Kürzel oder ein falscher Name führt zu einem Fehler oder zu unverändertem Text. Prüf das Format für deinen Dienst.
 
 ### DeepL API
 
@@ -73,7 +73,7 @@ Output ONLY the translated text, nothing else -- no explanations, no extra comme
 
 ## Automatische Übersetzung einschalten
 
-Unter den Anbieter-Einstellungen sitzen vier Schalter. Alle sind anfangs aus.
+Unter den Dienst-Einstellungen sitzen vier Schalter. Alle sind anfangs aus.
 
 - **Antworten automatisch übersetzen**: übersetzt jede KI-Antwort direkt nach der Generierung. Im Game Mode entfernt Marinara vorher die Tags aus der Erzählung, die nur für den Game Master bestimmt sind.
 - **Meine Nachrichten übersetzen**: übersetzt deine Nachricht in die **Sprache des Modells**, kurz bevor sie an die KI geht, und ersetzt dabei deinen getippten Text. Scheitert die Übersetzung, schickt Marinara deinen Originaltext und zeigt einen Fehler.
@@ -90,16 +90,16 @@ Der DeepL-API-Key und die DeepLX-URL bleiben in dieser Marinara-Installation. Ch
 
 ## Eine einzelne Nachricht übersetzen
 
-Jede Nachricht, ob von dir oder von der KI, hat in ihrer Aktionsleiste eine Schaltfläche **Translate** mit einem Sprachen-Symbol. Sie funktioniert ohne einen der Schalter von oben.
+Jede Nachricht, ob von dir oder von der KI, hat eine Aktion **Übersetzen** (ein Sprachen-Symbol). Sie funktioniert ohne einen der Schalter von oben.
 
-1. Zeig mit dem Mauszeiger auf die Nachricht oder tipp sie auf dem Handy an, damit ihre Aktionsleiste erscheint.
-2. Klick auf **Translate**.
+1. Zeig am Computer auf die Nachricht und klick auf **⋯** (**Weitere Aktionen**). Halte auf einem Handy oder Tablet die Nachricht gedrückt.
+2. Wähle **Übersetzen**. Hast du **Übersetzen** unter **Einstellungen → Chatten → Nachrichtenschaltflächen** auf die Nachricht gelegt, klick stattdessen dort darauf.
 3. Die Übersetzung erscheint unter der Nachricht oder, mit eingeschaltetem **Nur Übersetzung anzeigen**, an ihrer Stelle.
-4. Klick erneut auf die Schaltfläche, um die Übersetzung auszublenden. Ihre Beschriftung lautet dann **Hide translation**.
+4. Wähle die Aktion erneut, um die Übersetzung auszublenden. Ihre Beschriftung lautet dann **Übersetzung ausblenden**.
 
-Die Übersetzung wird mit der Nachricht gespeichert und übersteht ein Neuladen der Seite und einen Chatwechsel. Sie nutzt denselben Anbieter und dieselbe **Meine Sprache** wie der Abschnitt oben.
+Die Übersetzung wird mit der Nachricht gespeichert und übersteht ein Neuladen der Seite und einen Chatwechsel. Sie nutzt denselben Dienst und dieselbe **Meine Sprache** wie der Abschnitt oben.
 
-## Grenzen der Anbieter
+## Grenzen der Dienste
 
 - **Google Translate** lehnt Text über 5.000 Zeichen mit „Text too long for Google Translate (max 5000 characters). Use DeepL or AI provider for longer texts.“ ab.
 - **DeepL API**, **DeepLX (self-hosted)** und **AI (via connection)** nehmen längeren Text an, bis zu einem Serverlimit von 50.000 Zeichen pro Anfrage.

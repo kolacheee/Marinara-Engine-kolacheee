@@ -1,4 +1,4 @@
-# AIO
+# AIO: visualizador de prompt completo
 
 O AIO coloca preset, lorebooks, personagens e persona lado a lado e mostra o prompt que formam na ordem de envio. Clique em uma parte para editá-la ali mesmo. As edições salvam no preset, lorebook, card ou persona real e aparecem imediatamente nos outros editores.
 

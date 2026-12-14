@@ -18,15 +18,15 @@ Najczęściej wystarczy podpięcie. Osadzaj tylko wtedy, gdy zamierzasz udostęp
 Zakładkę **Lorebook** ma zarówno edytor postaci, jak i edytor persony.
 
 1. Otwórz postać albo personę do edycji.
-2. Kliknij zakładkę **Lorebook**. Sekcja **Lorebooks** (lorebooki) ma dwa przyciski: **New** (nowy) i **Assign Lorebook** (podpięcie lorebooka).
+2. Kliknij zakładkę **Lorebook**. Sekcja **Lorebooks** (lorebooki) ma dwa przyciski: **New** (nowy) i **Przypisz lorebook**.
 
-**New** tworzy lorebook od razu podpięty do tej postaci lub persony, z kategorią ustawioną na **Character**. **Assign Lorebook** podpina lorebook, który już masz.
+**New** tworzy lorebook od razu podpięty do tej postaci lub persony, z kategorią ustawioną na **Character**. **Przypisz lorebook** podpina lorebook, który już masz.
 
 ## Podpięcie istniejącego lorebooka
 
 Zanim zaczniesz: lista wyboru pokazuje tylko lorebooki, których pole **Kategoria** ma wartość **Postać**, także przy edycji persony. Jeśli jakiegoś lorebooka brakuje, otwórz go, ustaw **Kategoria** na **Postać** w **Ustawienia lorebooka** (zakładka **Przegląd** w klasycznym układzie), zapisz i spróbuj ponownie.
 
-1. W zakładce **Lorebook** kliknij **Assign Lorebook**.
+1. W zakładce **Lorebook** kliknij **Przypisz lorebook**.
 2. Wpisz fragment nazwy w polu wyszukiwania.
 3. Kliknij lorebook. Pojawia się znacznik wyboru.
 4. Zostaw **Scope** (zasięg) na opcji **All chats with** z nazwą albo zmień to ustawienie (zobacz niżej).
@@ -70,7 +70,7 @@ Kiedy karta ma osadzony lorebook, pod listą podpiętych pojawiają się te kont
 - Wiersz pod przyciskami wyjaśnia, w którą stronę każdy z nich kopiuje.
 - **Remove from card** usuwa osadzoną kopię. Osobno podpięty lorebook zostaje nietknięty.
 
-Wiele kart zaimportowanych z innych narzędzi przychodzi z osadzonym lorebookiem. Kliknij **Import Embedded Lorebook**, żeby dostać wersję do edycji.
+Wiele kart zaimportowanych z innych narzędzi przychodzi z osadzonym lorebookiem. Kliknij **Importuj osadzony lorebook**, żeby dostać wersję do edycji.
 
 ## Sekcja Księgi wiedzy w Ustawieniach czatu
 

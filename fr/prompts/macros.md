@@ -101,10 +101,10 @@ Ces quatre macros ne fonctionnent que dans le mode Conversation. Dans tous les a
 
 | Macro | Valeur obtenue |
 | --- | --- |
-| `{{convo_display}}` | Le champ **Convo Display Name** du personnage, ou le nom de la fiche s'il est vide. |
-| `{{char_about}}` | Le texte **About Me** actuel du personnage (la valeur propre au chat si elle existe, sinon celle de la fiche). |
+| `{{convo_display}}` | Le champ **Nom affiché en Conversation** du personnage, ou le nom de la fiche s'il est vide. |
+| `{{char_about}}` | Le texte **À propos de moi** actuel du personnage (la valeur propre au chat si elle existe, sinon celle de la fiche). |
 | `{{persona_about}}` | Le texte About Me actuel de ton persona. |
-| `{{convo_behavior}}` | Le texte **Convo Behavior** du personnage, mais seulement si son réglage d'insertion le place à cette macro. |
+| `{{convo_behavior}}` | Le texte **Comportement en Conversation** du personnage, mais seulement si son réglage d'insertion le place à cette macro. |
 
 Ces champs se modifient dans la partie **Profil Conversation** des éditeurs **Character Editor** et **Persona Editor**. Pour la configuration complète, voir [Profils du mode Conversation](../conversation/profiles.md).
 
@@ -144,7 +144,7 @@ La valeur de `{{lastGenerationType}}` est une simple étiquette. Parmi les valeu
 
 `{{gameStoryboardKeyframeCount}}` est fourni aux prompts du GM en Game Mode, dont le **Storyboard Game Prompt** intégré. C'est un objectif narratif, pas une exigence d'un nombre exact de paragraphes. Le planificateur de storyboard renvoie quand même moins de plans quand un tour ne contient pas assez de moments visuels distincts.
 
-La macro `{{agent::TYPE}}` insère le résultat enregistré d'un agent, c'est-à-dire d'une aide qui travaille en arrière-plan et remplit par exemple un tracker de scène. Le plus simple est de passer par l'éditeur **Preset Editor** : clique sur **Add Section** (ajouter une section), ouvre le groupe **Agent Sections** (sections d'agent) et choisis un agent. Marinara crée une section qui contient déjà la bonne balise `{{agent::TYPE}}`. Cette macro est résolue en dernier, si bien que le texte d'un agent ne peut pas insérer d'autres macros dans ton prompt.
+La macro `{{agent::TYPE}}` insère le résultat enregistré d'un agent, c'est-à-dire d'une aide qui travaille en arrière-plan et remplit par exemple un tracker de scène. Le plus simple est de passer par l'éditeur **Preset Editor** : clique sur **Ajouter une section**, ouvre le groupe **Sections d'agents** et choisis un agent. Marinara crée une section qui contient déjà la bonne balise `{{agent::TYPE}}`. Cette macro est résolue en dernier, si bien que le texte d'un agent ne peut pas insérer d'autres macros dans ton prompt.
 
 Dans le **Modèle de prompt** d’un agent, `{{agent::TYPE}}` insère l’état enregistré d’un tracker actif dans le chat : `world-state`, `character-tracker`, `persona-stats`, `quest`, `custom-tracker`, `inventory-tracker` ou `beholder`. C’est le texte ajouté au preset par sa section, sans la ligne demandant au narrateur de ne pas redécrire l’état si le preset est en Markdown. Pour une réponse normale, l’agent voit l’état d’avant la réponse. Lorsqu’un agent de post-traitement est relancé sur un message, il voit l’état enregistré sur ce message.
 

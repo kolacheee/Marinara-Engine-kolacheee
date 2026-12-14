@@ -42,7 +42,7 @@ CharacterTavernはサイトを作り直し、Marinaraが使っていた接続を
 
 1. 案内にある**Open CharacterTavern**(CharacterTavernを開く)をクリックします。サイトが新しいタブで開きます。
 2. character-tavern.comからカードのファイルをダウンロードします。
-3. 案内にある**Import Character**(キャラクターをインポート)をクリックし、ファイルを選びます。[キャラクターカードのインポートとエクスポート](import-export.md)を参照してください。
+3. 案内にある**Import character**(キャラクターをインポート)をクリックし、ファイルを選びます。[キャラクターカードのインポートとエクスポート](import-export.md)を参照してください。
 
 CharacterTavernからインポート済みのキャラクターは、そのままライブラリーに残ります。
 
@@ -90,7 +90,7 @@ PlotLightは、アプリからの問い合わせの速さを制限していま�
 
 結果をクリックすると詳細画面が開きます。**Back to results**で一覧に戻ります。
 
-詳細画面には、アバター、名前、作者、短い紹介文、最大20個のタグチップ、元のページを開く**View on**リンクが表示されます。その下には、配信元が提供している場合に限り、**Creator's Notes**、**Personality**、**Scenario**、**First Message**、**Alternate Greetings**などの見出しの下に詳しい内容が表示されます。カードがロアブックを持っている場合は、**Has embedded lorebook**という琥珀色のバッジが表示されます。配信元が詳しい内容を返さない場合は、基本情報だけでもインポートできる旨が表示されます。
+詳細画面には、アバター、名前、作者、短い紹介文、最大20個のタグチップ、元のページを開く**View on**リンクが表示されます。その下には、配信元が提供している場合に限り、**Creator's Notes**、**Personality**、**Scenario**、**First Message**、**Alternate greetings**などの見出しの下に詳しい内容が表示されます。カードがロアブックを持っている場合は、**Has embedded lorebook**という琥珀色のバッジが表示されます。配信元が詳しい内容を返さない場合は、基本情報だけでもインポートできる旨が表示されます。
 
 ## キャラクターをインポートする
 
@@ -101,7 +101,7 @@ PlotLightは、アプリからの問い合わせの速さを制限していま�
 3. **Import**(インポート)をクリックします。**Import Card**ウィンドウが開き、**Where should this card live?**と尋ねられます。
 4. 必要に応じて**Split description into fields**(説明を各欄に分割)にチェックを入れます。[インポートの設定](import-export.md#import-options)を参照してください。
 5. **Characters**に追加するなら**Import as Character**(キャラクターとしてインポート)を、**Personas**に追加するなら**Import as Persona**(ペルソナとしてインポート)をクリックします。
-6. カードにロアブックが埋め込まれている場合は、**Embedded lorebook found**パネルにエントリーの数が表示されます。独立したロアブックも作るなら**Import Lorebook**(ロアブックをインポート)を、カードの中だけに残すなら**No Import**(インポートしない)をクリックします。**Back**(戻る)を押すと手順5に戻ります。
+6. カードにロアブックが埋め込まれている場合は、**Embedded lorebook found**パネルにエントリーの数が表示されます。独立したロアブックも作るなら**Import lorebook**(ロアブックをインポート)を、カードの中だけに残すなら**No Import**(インポートしない)をクリックします。**Back**(戻る)を押すと手順5に戻ります。
 7. ボタンの表示が**Importing...**のあいだは待ちます。`Imported "Name" successfully!`というメッセージが表示されます。
 8. **Characters**(または**Personas**)を開くと、インポートしたキャラクターがあります。
 

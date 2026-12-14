@@ -14,9 +14,10 @@
 
 이 섹션에는 다음 항목이 있습니다.
 
-- 맨 위의 **Create Theme**(새 테마)와 **Import File**(테마 가져오기).
+- 맨 위의 **New theme**(새 테마)와 **Import file**(테마 가져오기).
 - 기본으로 꺼져 있는 **Allow themes with HTML (I accept the risk)**(HTML이 포함된 테마 허용, 위험을 감수합니다). [HTML이 포함된 테마](#themes-with-html)를 참고하세요.
-- **Installed themes**(등록된 테마): **Default Theme**(기본 테마), 직접 만든 테마, 다운로드한 시작용 테마 순서로 표시됩니다.
+- **Installed themes**(등록된 테마): **Default theme**(기본 테마) 다음에 직접 만든 테마가 표시됩니다.
+- **Starter themes**(시작용 테마): 다운로드한 시작용 테마가 **Installed themes** 아래 별도 제목 밑에 표시됩니다.
 - **Browse the theme gallery**(테마 갤러리 찾아보기): 다운로드할 수 있는 시작용 테마입니다.
 
 ## 시작용 테마
@@ -25,7 +26,7 @@
 
 1. **Installed themes** 아래의 **Browse the theme gallery**를 클릭하세요. 이때 Marinara가 인터넷에 연결되어 있어야 합니다.
 2. 각 테마에는 미리보기, 짧은 설명, 크기, 태그가 표시됩니다.
-3. 마음에 드는 테마 옆의 **Download**(다운로드)를 클릭하세요. **Installed themes**의 **Starter themes**(시작용 테마)에 표시되며 바로 켤 수 있습니다.
+3. 마음에 드는 테마 옆의 **Download**(다운로드)를 클릭하세요. **Installed themes** 아래의 **Starter themes**에 표시되며 바로 켤 수 있습니다.
 
 | 테마 | 모습 |
 | --- | --- |
@@ -58,17 +59,17 @@
 - **Export**(내보내기)(업로드 아이콘): 테마를 파일로 저장합니다.
 - **Remove**(제거)(휴지통 아이콘): 이 설치에서 테마를 제거합니다. 언제든 갤러리에서 다시 다운로드할 수 있습니다.
 
-앱 없이도 테마 파일을 받을 수 있습니다. GitHub 테마 갤러리의 `themes` 폴더([kolacheee-themes 브랜치](https://github.com/kolacheee/Marinara-Engine-kolacheee/tree/kolacheee-themes/themes))에 있습니다. 그곳에서 `.json` 파일을 다운로드한 뒤 **Import File**을 사용하세요.
+앱 없이도 테마 파일을 받을 수 있습니다. GitHub 테마 갤러리의 `themes` 폴더([kolacheee-themes 브랜치](https://github.com/kolacheee/Marinara-Engine-kolacheee/tree/kolacheee-themes/themes))에 있습니다. 그곳에서 `.json` 파일을 다운로드한 뒤 **Import file**을 사용하세요.
 
 <a id="activating-a-theme"></a>
 
 ## 테마 활성화하기
 
-1. **Installed themes**에서 테마 이름을 클릭하세요. 현재 브라우저 탭에서 테마가 켜집니다.
+1. **Installed themes**나 **Starter themes**에서 테마 이름을 클릭하세요. 현재 브라우저 탭에서 테마가 켜집니다.
 2. **Keep this theme?**(이 테마를 유지할까요?) 표시줄이 나타나고 30초부터 카운트다운합니다. 표시줄에 포인터를 올리거나 앱을 사용하며 테마의 모습을 살펴보는 동안에는 카운트다운이 멈춥니다.
 3. 계속 사용하려면 **Keep theme**(테마 유지)을 클릭하세요. 이제 다른 기기에도 표시됩니다. 이전 모습으로 돌아가려면 **Go back**(돌아가기)을 클릭하거나 카운트다운이 끝날 때까지 기다리세요.
 
-**Default Theme**를 클릭하면 사용자 지정 테마가 꺼집니다. **Settings → Appearance → Theme**(설정 → 모양 → 테마) 맨 위의 **Reset appearance**(외형 초기화)도 테마를 끕니다.
+**Default theme**를 클릭하면 사용자 지정 테마가 꺼집니다. **Settings → Appearance → Theme**(설정 → 모양 → 테마) 맨 아래의 **Reset appearance**(외형 초기화)도 테마를 끕니다.
 
 한 기기에서만 다른 테마를 쓰려면 먼저 **Settings → Appearance → Theme**에서 **Look on this device**(이 기기의 모양)를 **Only this device**(이 기기만)로 설정하세요.
 
@@ -84,7 +85,7 @@ Marinara는 상단 바, 사이드바, <kbd>Ctrl</kbd>+<kbd>K</kbd>, 메시지 �
 
 ## 테마 가져오기
 
-1. **Import File**을 클릭하세요.
+1. **Import file**을 클릭하세요.
 2. `.json` 또는 `.css` 테마 파일을 고르세요.
 3. 미리보기에 테마 이름, 작성자, 버전, 그림, 크기와 크레딧, 라이선스가 표시됩니다. 움직이는 그림, 테마가 추가하는 텍스트, 작동하지 않는 부분 등 설치 전에 알아야 할 내용도 나옵니다.
 4. 함께 가져올 항목을 고르세요. 미리보기에는 색상 구성, 강조색, 글꼴 등 테마의 권장 설정이 표시되며 대부분 체크되어 있습니다. 테마의 배경을 채팅 배경 갤러리에 추가할 수도 있습니다.
@@ -100,7 +101,7 @@ Marinara는 상단 바, 사이드바, <kbd>Ctrl</kbd>+<kbd>K</kbd>, 메시지 �
 
 ## 테마 만들기
 
-**Create Theme**를 클릭하거나, 이미 잘 꾸며진 시작용 테마에서 출발하려면 **Clone + edit**을 클릭하세요. 편집기에는 이름 입력란, 큰 CSS 입력란, **Preview**(미리보기), **Save**(저장)가 있습니다. 새 테마는 저장하면 켜지고 **Keep this theme?**가 표시됩니다.
+**New theme**를 클릭하거나, 이미 잘 꾸며진 시작용 테마에서 출발하려면 **Clone + edit**을 클릭하세요. 편집기에는 이름 입력란, 큰 CSS 입력란, **Preview**(미리보기), **Save**(저장)가 있습니다. 새 테마는 저장하면 켜지고 **Keep this theme?**가 표시됩니다.
 
 [테마 제작 가이드](theme-author-guide.md#your-first-theme-step-by-step)에서 첫 테마를 만드는 단계별 안내를 확인할 수 있습니다.
 
@@ -260,7 +261,7 @@ Game controls, Session, Volume, Game Assets, 연결된 채팅과 패키지 컨�
 | 제목 표시줄 | `.mari-window__header` |
 | 제목과 아이콘 | `.mari-window__title-row` |
 | 제목 | `.mari-window__title` |
-| 제목 표시줄 버튼(Reset view, 즐겨찾는 배치의 별, Tracker panel, 고정, 잠금, 닫기, 되돌려 놓기) | `.mari-window__controls`(각 버튼은 `.mari-window__control`) |
+| 제목 표시줄 버튼(Reset view, 즐겨찾는 배치의 핀, Tracker panel, 고정, 잠금, 닫기, 되돌려 놓기) | `.mari-window__controls`(각 버튼은 `.mari-window__control`) |
 | 창 내용 | `.mari-window__body` |
 | 크기 조절 가장자리와 모서리 | `.mari-window__resize-handle` |
 | 포인터나 포커스가 창 안에 있을 때 보이는 모서리 표시 | `.mari-window__resize-grip` |
@@ -283,7 +284,7 @@ Game controls, Session, Volume, Game Assets, 연결된 채팅과 패키지 컨�
 - `data-presentation`은 컴퓨터 창에서 `"window"`, 휴대폰 패널에서 `"sheet"`입니다.
 - 창이 고정되거나 잠겨 있으면 `data-pinned`와 `data-locked`는 `"true"`입니다.
 - `data-window-control`은 제목 표시줄 버튼의 이름으로 `"pin"`, `"lock"`, `"close"`, `"put-back"`을 사용합니다. 눌린 고정이나 잠금 버튼에는 `aria-pressed="true"`도 있습니다.
-- `data-chat-settings-control`은 Chat settings의 추가 제목 표시줄 버튼을 구분합니다. `"reset-view"`, `"favorite-layout"`, `"tracker-panel"`입니다. 현재 배치가 저장한 즐겨찾기와 같으면 별 아이콘이 채워지고 `aria-pressed="true"`가 됩니다.
+- `data-chat-settings-control`은 Chat settings의 추가 제목 표시줄 버튼을 구분합니다. `"reset-view"`, `"favorite-layout"`, `"tracker-panel"`입니다. 현재 배치가 저장한 즐겨찾기와 같으면 핀 아이콘이 채워지고 `aria-pressed="true"`가 됩니다.
 - 각 크기 조절 손잡이의 `data-edge`는 `"n"`, `"s"`, `"e"`, `"w"`, `"ne"`, `"nw"`, `"se"`, `"sw"`입니다.
 - 열린 드로어의 `.mari-drawer__header` 안에 있는 토글 버튼에는 `aria-expanded="true"`가 있습니다.
 - `data-drawer-control="pop-out"`은 드로어의 별도 창 버튼을 표시합니다.

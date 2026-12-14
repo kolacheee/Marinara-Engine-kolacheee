@@ -171,7 +171,25 @@ GM이 실수할 때마다 벌을 주지 않고 이야기와 캐릭터를 즐기�
 
 휴대폰이나 세로로 든 태블릿에서는 **Actions**(행동) 버튼 하나로 표시됩니다. 누르면 화면 아래에서 패널이 열리며, **Logs**, **Inventory**, **Combat**, **Map**(지도), **Party**(파티), **Journal**(일지), **Roll dice**(주사위 굴리기), **Collapse narration**(나레이션 접기)가 각각 한 줄 설명과 함께 나열됩니다. **Map**, **Party**, **Journal**은 해당 탭의 게임 패널을 열고, **Roll dice**는 메시지 입력란의 주사위 버튼과 같은 주사위 선택기를 엽니다(메시지를 쓸 차례가 되면 사용할 수 있습니다). GM이 보여 주는 메모나 책에서는 **Inventory**와 **Combat**이 제공되지 않습니다. 패널 밖을 탭하거나 **Close**(닫기)를 탭하거나 뒤로 스와이프하면 닫힙니다.
 
+컴퓨터에서는 문장을 수정하는 버튼(**Edit**(편집), **Copy**(복사), **Translate**(번역), **Branch before this decision**(이 결정을 내리기 전 지점에서 분기 생성))이 내레이션 상자 모서리에 있습니다. 휴대폰에서는 대신 내레이션 상자를 길게 누르세요. 채팅 메시지를 길게 누를 때처럼 **Edit**, **Copy**, **Branch**(분기), **Translate**가 있는 패널이 열립니다.
+
 ## 게임 컨트롤
+
+게임의 제어 항목은 두 곳에 나뉘어 있습니다.
+
+**게임 패널**은 게임 오른쪽에 있습니다. **Party**, **Inventory**, **Journal**, **Map**, **Sessions**(세션) 탭이 있습니다. 위쪽 막대의 게임 컨트롤러 버튼으로 표시하거나 숨깁니다(**Show game pane**(게임 패널 표시), **Hide game pane**(게임 패널 숨기기)). 창이 좁아서 장면 옆에 놓을 수 없으면 장면 위에 겹쳐 열립니다. **Party**에는 각 멤버의 카드와 전체 시트를 여는 **Open sheet ›**(시트 열기)가 표시됩니다. **Sessions**에는 세션 기록과 현재 세션의 버튼이 있습니다([Game Mode: 세션과 저장](sessions-and-saves.md) 참고).
+
+**Chat settings**에는 사용 빈도가 낮은 도구가 위쪽의 세 섹션에 있습니다. 휴대폰이나 세로로 든 태블릿에서는 Chat settings를 연 다음 **All settings**(모든 설정)를 여세요.
+
+| 섹션 | 내용 |
+| --- | --- |
+| **Session** | 세션 번호와 상태입니다. **Checkpoints**로 이전 시점으로 돌아갑니다([게임 저장 방식](sessions-and-saves.md#how-your-game-saves) 참고). **End Session**(세션 종료), 세션이 끝난 뒤에는 **New Session**이 있습니다. 스토리보드 배경에서는 다시 재생, 재생/일시정지, 음소거도 있습니다. 지도가 열려 있으면 **Show the map**이나 **Show the overworld**로 보기를 전환합니다. |
+| **Volume** | **Master**(마스터), **Music**(음악), **Sound Effects**(효과음), **TTS**, **Ambient**(앰비언트)의 음량입니다. |
+| **Game tools**(게임 도구) | **Game Assets**(장면 미디어와 Asset Browser, [게임 에셋](game-assets.md) 참고), **Edit game data**([게임 데이터 직접 편집하기](sessions-and-saves.md#editing-game-data-by-hand) 참고), **Settings → Game**(설정 → 게임)을 여는 **Narration & playback settings**(내레이션 및 재생 설정)가 있습니다. 이어서 **Retry turn**, **Retry scene analysis**, **Retry Music DJ**(Music DJ가 음악을 재생할 때), **Retry asset images**가 있습니다. |
+
+게임이 Conversation에 연결되어 있으면 **Connected chat** 컨트롤로 둘 사이를 전환합니다. [연결된 채팅](../chats/connected-chats.md#switching-between-connected-chats)을 참고하세요.
+
+### 클래식 레이아웃에서
 
 컴퓨터에서는 채팅 오른쪽 위 근처의 버튼으로 컨트롤을 엽니다. 휴대폰에서는 이동할 수 있는 점 세 개짜리 **Chat tools**(채팅 도구) 메뉴에서 찾으세요. 태블릿은 들고 있는 방향에 따라 바뀝니다. 가로로 들면 컴퓨터 레이아웃과 버튼을, 세로로 들면 휴대폰 레이아웃과 **Chat tools** 메뉴를 씁니다.
 

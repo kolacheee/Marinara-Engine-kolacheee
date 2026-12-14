@@ -23,7 +23,7 @@ Przełączenie persony w trakcie czatu nie zmienia wcześniejszych wiadomości. 
 
 1. Otwórz **Ustawienia czatu** przyciskiem w prawym górnym rogu czatu, chyba że przycisk przeniesiono w inne miejsce.
 2. Znajdź sekcję **Persona**. Jej tekst pomocy zaczyna się od "Your persona defines who you are in this chat."
-3. Kliknij **Choose Persona** (wybór persony). Gdy persona jest już ustawiona, przycisk ma napis **Change Persona** (zmiana persony). Wcześniej sekcja pokazuje napis "No persona selected."
+3. Kliknij **Wybierz personę**. Gdy persona jest już ustawiona, przycisk ma napis **Zmień personę**. Wcześniej sekcja pokazuje napis "Nie wybrano persony."
 4. Wyszukaj personę w oknie wyboru (tekst zastępczy **Search personas**) i ją kliknij.
 
 Żeby wyczyścić wybór persony, kliknij X obok niej albo wybierz **None** w oknie wyboru.

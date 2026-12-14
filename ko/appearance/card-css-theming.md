@@ -209,7 +209,7 @@ Conversation 모드에서 아바타를 클릭하면 "about me"가 담긴 프로�
 | `[data-card-css] .mari-about-me-avatar` | 확대된 아바타를 감싸는 요소. 원형에는 `... > div`를 쓰세요. |
 | `[data-card-css] .mari-about-me-status` | 접속 상태 점(캐릭터 전용). |
 | `[data-card-css] .mari-about-me-name` | 표시 이름 제목. |
-| `[data-card-css] .mari-about-me-handle` | 보조 @이름 줄. Convo 표시 이름이 다를 때 나타납니다. |
+| `[data-card-css] .mari-about-me-handle` | Conversation 표시 이름이 다를 때 표시되는 보조 @name 줄입니다. |
 | `[data-card-css] .mari-about-me-presence` | 상태나 활동 줄(캐릭터 전용). |
 | `[data-card-css] .mari-about-me-box` | About Me 내용 상자. |
 | `[data-card-css] .mari-about-me-label` | "ABOUT ME" 문구. |

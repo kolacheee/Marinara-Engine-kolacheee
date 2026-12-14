@@ -209,7 +209,7 @@ Conversationモードでアバターをクリックすると、「about me」を
 | `[data-card-css] .mari-about-me-avatar` | 拡大表示したアバターのラッパー。円形の部分には`... > div`を使います。 |
 | `[data-card-css] .mari-about-me-status` | 在席状態を示す点(キャラクターのみ)。 |
 | `[data-card-css] .mari-about-me-name` | 表示名の見出し。 |
-| `[data-card-css] .mari-about-me-handle` | 補助的な@nameの行。Convoの表示名が異なるときに表示されます。 |
+| `[data-card-css] .mari-about-me-handle` | 補助的な@nameの行。Conversationの表示名が異なるときに表示されます。 |
 | `[data-card-css] .mari-about-me-presence` | 状態やアクティビティーの行(キャラクターのみ)。 |
 | `[data-card-css] .mari-about-me-box` | About Meを囲むボックス。 |
 | `[data-card-css] .mari-about-me-label` | 「ABOUT ME」のキャプション。 |

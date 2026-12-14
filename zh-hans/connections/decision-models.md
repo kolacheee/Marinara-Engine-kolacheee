@@ -150,7 +150,7 @@ Decision 模型有这些字段。在面板里点击模型打开 **Edit model**�
 | **API key source**(API 密钥来源) | **Enter a separate key (optional for local servers)**(输入单独的密钥，本地服务器可不填)，或者用 **Use key from …**(使用……的密钥) 借用另一个连接的密钥。关联的密钥会跟随之后的密钥更改。自定义 System One 或 OpenAI 兼容模型只有在两个地址的协议、主机和端口都相同时，才能借用自定义聊天连接的密钥。 |
 | **Recent-message token budget**(最近消息 Token 预算) | 发送多少估算 Token 的聊天内容。范围 1 到 30,000。TypeSafe、OpenRouter、NanoGPT 和 Google Gemini 默认 30,000，自定义服务器默认 3,500。来自 NanoGPT、OpenRouter 或 Google Gemini 账号的判定模型如果输入上限更低，则改用该上限的四分之三。Marinara 先丢弃较旧的消息，再裁掉最新消息里最旧的部分。请求被拒绝或超出预算时，不会得到答案。 |
 | **Time limit (seconds)**(时限，秒) | 聊天中每条陈述等待多久。范围 0.5 到 30。默认 1.5，NanoGPT 和 OpenAI 兼容聊天模型默认 4。见[时限](#time-limits)。 |
-| **Custom Request Headers**(自定义请求头) | 每次判定请求附带的额外请求头，以 JSON 对象填写，例如 `{"x-billing-mode": "paygo"}`。不能用来填写密钥：认证请求头会被拒绝。 |
+| **Custom request headers**(自定义请求头) | 每次判定请求附带的额外请求头，以 JSON 对象填写，例如 `{"x-billing-mode": "paygo"}`。不能用来填写密钥：认证请求头会被拒绝。 |
 
 TypeSafe 发送到 `https://api.typesafe.ai`。可以把它的 **Base URL**(基础 URL) 换成另一台运行 TypeSafe API 的服务器，不带 `/v1/systemone`。这样仍然需要你的 TypeSafe 密钥，而密钥会发到那台服务器。**Custom System One endpoint** 接受你自己运行的 System One 服务器，例如 Open-Jev 或 [Strands decider](#run-strands-decider-yourself)。填写它的地址时不带 `/v1/systemone`。Ollama 这类聊天模型服务器不使用 System One。它要用 **OpenAI-compatible chat model**。
 
@@ -164,7 +164,7 @@ NanoGPT 列出自己的判定模型，例如 Jev Latest，并通过它的 Decisi
 
 判定模型无法聊天，所以不会出现在任何聊天模型列表里。
 
-默认由 NanoGPT 决定请求使用订阅还是余额。要始终使用余额，在判定模型上打开 **Edit model**，在 **Custom Request Headers** 里填入 `{"x-billing-mode": "paygo"}`。
+默认由 NanoGPT 决定请求使用订阅还是余额。要始终使用余额，在判定模型上打开 **Edit model**，在 **Custom request headers** 里填入 `{"x-billing-mode": "paygo"}`。
 
 ### 通过 OpenRouter 或 Google Gemini
 

@@ -6,7 +6,7 @@ O prompt é o bloco completo de instruções e histórico do chat que Marinara m
 
 ## Como abrir o Peek Prompt
 
-Há duas formas de abrir a janela **Assembled Prompt** (prompt montado).
+Há duas formas de abrir a janela **Espiar o prompt**.
 
 Por uma mensagem:
 
@@ -43,7 +43,7 @@ No cabeçalho, **tokens sent (provider count)** é a contagem que o provedor inf
 
 O resto é o prompt, em seções que abrem e fecham, cada uma com a sua própria estimativa aproximada de tokens. As mensagens do chat ficam agrupadas em **Chat History**. Em uma requisição salva exata, o serviço pode ter juntado vários turnos do chat em um só bloco, então abra cada bloco para ver todo o texto. Clique no cabeçalho de uma seção para abri-la ou fechá-la.
 
-Parte do texto é adicionada em uma profundidade do chat: a **Nota do autor**, entradas de World Info definidas como **@Prof.** e o **Prompt de profundidade** de um personagem. Com **Pós-processamento de mensagens** definido como **Merge same-role messages** (o padrão), o modelo recebe esse texto dentro da mensagem que o antecede, sua ou da IA, então ele aparece nessa mensagem de **Você** ou da IA. Peek o identifica ali com um título próprio, como **Nota do autor · enviada dentro desta mensagem** ou **World Info @depth 4 · enviado dentro desta mensagem**. As **Instruções pós-histórico** se juntam à última mensagem da mesma forma. Quando nenhuma mensagem pode recebê-lo (depois de uma chamada de ferramenta ou logo após a parte antiga de um histórico dividido, que precisa ficar igual para o cache), o texto é enviado como uma mensagem sua separada. Com **Manter mensagens separadas**, ele é enviado como uma mensagem de **Sistema** separada. Uma Nota do autor com o **Papel** definido como **Usuário** ou **Assistente** é sempre enviada dentro de uma mensagem desse papel, e Peek a identifica ali da mesma forma.
+Parte do texto é adicionada em uma profundidade do chat: a **Nota do autor**, entradas de World Info definidas como **@Prof.** e o **Prompt de profundidade** de um personagem. Com **Pós-processamento de mensagens** definido como **Merge same-role messages** (o padrão), o modelo recebe esse texto dentro da mensagem que o antecede, sua ou da IA, então ele aparece nessa mensagem de **Você** ou da IA. Peek o identifica ali com um título próprio, como **Nota do autor · enviada dentro desta mensagem**, **World Info @depth 4 · enviado dentro desta mensagem** ou **Prompt de profundidade do personagem @depth 4 · enviado dentro desta mensagem**. As **Instruções pós-histórico** se juntam à última mensagem da mesma forma. Quando nenhuma mensagem pode recebê-lo (depois de uma chamada de ferramenta ou logo após a parte antiga de um histórico dividido, que precisa ficar igual para o cache), o texto é enviado como uma mensagem sua separada. Com **Manter mensagens separadas**, ele é enviado como uma mensagem de **Sistema** separada. Uma Nota do autor com o **Papel** definido como **Usuário** ou **Assistente** é sempre enviada dentro de uma mensagem desse papel, e Peek a identifica ali da mesma forma.
 
 Uma **Exact request** é a requisição do jeito que foi enviada para aquela resposta. Ela foi salva antes de tudo o que foi executado depois da resposta, como um resumo automático ou a ocultação de mensagens, então pode conter mensagens que a próxima resposta não vai receber. Clique em **Show current context** (mostrar o contexto atual) para montar o prompt a partir do chat como ele está agora, sem enviá-lo. Clique em **Show sent request** (mostrar a requisição enviada) para voltar.
 
@@ -79,7 +79,7 @@ Quando ajuda, um link leva direto à configuração que deve ser mudada, como **
 
 ## Investigar uma resposta inesperada
 
-Abra **Assembled Prompt** e verifique:
+Abra **Espiar o prompt** e verifique:
 
 - **Informações ausentes.** Se uma entrada de lorebook, uma memória ou um detalhe da persona não está em nenhuma seção, o modelo nunca viu esse conteúdo.
 - **Tags de parâmetros.** Um valor alto de **Temperature** pode deixar as respostas aleatórias, e um valor baixo de **Max Output Tokens** pode cortá-las no meio.

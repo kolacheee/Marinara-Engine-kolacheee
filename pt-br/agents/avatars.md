@@ -10,7 +10,7 @@ Os dois agentes estão em **Biblioteca → Agentes**, na aba **Todos**, para tod
 
 1. Abra **Biblioteca → Agentes** e instale **2D Avatars**, **3D Avatars** ou os dois. Nenhum deles exige reiniciar.
 2. Configure cada avatar na página do agente (veja [Configurar um avatar](#set-up-an-avatar)).
-3. Em um chat de Roleplay ou de Game, abra **Configurações do chat → Agents → Misc Agents** (configurações do chat → agentes → agentes diversos) e adicione o agente.
+3. Em um chat de Roleplay ou de Game, abra **Configurações do chat → Agentes → Personagens ganham vida** e adicione o agente.
 
 Um avatar aparece em um chat de Roleplay, Visual Novel ou Game quando os agentes estão ativados e o agente correspondente foi adicionado. Ele funciona com ou sem o Expression Engine. O avatar não esconde o sprite de corpo inteiro, então desligue esse sprite você mesmo se o avatar for substituí-lo. Os avatares ficam onde o sprite de corpo inteiro ficaria e têm o mesmo tamanho dele.
 
@@ -43,7 +43,7 @@ O layout é salvo para aquele chat neste dispositivo. Ele não sincroniza com ou
 
 ### Onde ficam os arquivos de avatar
 
-Os arquivos importados são verificados antes de serem armazenados. O único limite de tamanho é o limite normal de upload do servidor. Os arquivos ficam na pasta de dados, em `avatar-models/<character or persona>/<id>/`, ao lado de um `avatar.json` com as configurações. Os backups e as exportações de perfil incluem essa pasta. Excluir um personagem ou uma persona exclui o avatar correspondente, e o mesmo acontece quando você limpa toda a categoria **Characters**, **Personas** ou **Media & Assets** em **Configurações → Dados → Excluir dados**. As exportações de card de personagem nunca incluem avatares.
+Os arquivos importados são verificados antes de serem armazenados. O único limite de tamanho é o limite normal de upload do servidor. Os arquivos ficam na pasta de dados, em `avatar-models/<character or persona>/<id>/`, ao lado de um `avatar.json` com as configurações. Os backups e as exportações de perfil incluem essa pasta. Excluir um personagem ou uma persona exclui o avatar correspondente, e o mesmo acontece quando você limpa toda a categoria **Characters**, **Personas** ou **Media & assets** em **Configurações → Dados → Excluir dados**. As exportações de card de personagem nunca incluem avatares.
 
 ### Chats em grupo
 
@@ -233,7 +233,7 @@ Na página **2D Avatars**, escolha um personagem ou uma persona e depois use **M
 
 1. Escolha **Todos os rostos** (todos os 29 sentimentos), **Rostos principais** (os seis) ou escolha os rostos você mesmo. Cada sentimento extra fica na linha do rosto principal dele até ter um rosto próprio. **Rostos ausentes** escolhe os rostos ainda não salvos.
 2. Os rostos são desenhados em lotes, primeiro os principais. Os modelos GPT Image mais antigos desenham um rosto por imagem. Uma imagem que falha é tentada mais uma vez. Se falhar de novo, a execução para com **Tentar a imagem novamente** (tentar a imagem novamente). **Cancelar** (cancelar) mantém os rostos já criados. **Revisar prompt** mostra o prompt e o motivo da falha. Edite e use **Tentar a imagem novamente**; só essa imagem muda.
-3. Com **Expose media prompts before sending** (mostrar os prompts de mídia antes de enviar) ligado, você revisa todos os prompts de uma vez antes de o primeiro ser enviado. Todo rosto é desenhado com os olhos abertos e a boca fechada, para que as imagens de piscada e de fala tenham o que fechar e abrir.
+3. Com **Revisar prompts antes de enviar** ligado, você revisa todos os prompts de uma vez antes de o primeiro ser enviado. Todo rosto é desenhado com os olhos abertos e a boca fechada, para que as imagens de piscada e de fala tenham o que fechar e abrir.
 4. Marinara desenha os rostos sobre uma cor lisa, remove essa cor e os salva como sprites do personagem ou da persona. Um sprite novo substitui o que tem o mesmo nome, então renomeie-o no último passo para manter o antigo.
 
 Sob **Criar rostos a partir do avatar**, uma linha como `Faces saved: 24 of 29. Missing: Love, Relief, Confusion, Fear, Realization.` conta sprites salvos e continua certa ao voltar. Conta o nome do rosto em qualquer pasta, como `happy`, `Happy`, `happy_2`; outro nome, como `joy`, deixa happy faltando. Após interrupção, **Criar rostos ausentes** abre o criador só com faltantes. **Rostos ausentes** nunca escolhe um já salvo.
@@ -249,7 +249,7 @@ Cada rosto que o avatar mostra para um sentimento é uma linha, com as imagens *
 A linha sob o título conta todas as imagens, como `Pictures saved: 40 of 58. Still to make: 8. Waiting for a missing face: 10.` Rosto não feito não tem linha porque as imagens derivam dele; sprite apagado também as deixa esperando. Rosto próprio sob outro nome, como `scared` para fear, usa suas imagens e não fica pendente. O último card lista os rostos com **Criar rostos ausentes**. Salvá-los adiciona linhas e mantém imagens existentes.
 
 1. Confira **Image model** (modelo de imagem); a sua conexão de imagem padrão já vem escolhida.
-2. Clique em **Make** (criar) para uma imagem que falta, ou no botão **Make N pictures** (criar N imagens) para todas. Cada imagem é uma solicitação de imagem. Com **Expose media prompts before sending** ligado (nas configurações), você vê e edita cada prompt antes.
+2. Clique em **Make** (criar) para uma imagem que falta, ou no botão **Make N pictures** (criar N imagens) para todas. Cada imagem é uma solicitação de imagem. Com **Revisar prompts antes de enviar** ligado (nas configurações), você vê e edita cada prompt antes.
 3. As imagens novas aparecem uma de cada vez. Selecione **Keep** (manter) nas que ficaram boas e **Try again** (tentar de novo) nas outras. **Try again** também redesenha uma imagem que você já tem. A imagem que está sendo redesenhada fica esmaecida, com um indicador de carregamento. **Cancel** interrompe a criação, também no servidor. Se **Try again** falhar, a imagem antiga fica. Para refazer uma imagem mantida, selecione **Kept** (mantida) para liberá-la antes.
 4. Selecione **Save kept pictures** (salvar as imagens mantidas). Elas viram as imagens de piscada e de fala do avatar, ao lado de uma cópia do sprite a partir do qual foram desenhadas, para ficarem sempre alinhadas. Se você substituir um sprite antes de salvar, crie as imagens dele de novo.
 
@@ -268,7 +268,7 @@ Algumas conexões não conseguem editar imagens, como Pollinations, Together AI,
 
 Um avatar de malha gerado mexe a cabeça, os olhos, as sobrancelhas e a boca, e pisca e fala com as próprias pálpebras e a própria boca. O cabelo se mexe junto com a cabeça. As mãos, as mechas soltas de cabelo e os acessórios pendurados não são articulados. Os sprites pequenos são montados a partir de uma cópia maior, para que a boca se encaixe no rosto. Quando o rosto ocupa a maior parte de um sprite grande, uma cópia menor é usada para a criação continuar rápida.
 
-O seu sprite vai para a conexão de imagem para as imagens de piscada e de fala (e para a conexão de imagem de reserva dela, se houver uma definida e se ela aceitar uma referência), e para o modelo de chat para um avatar de malha. Uma conexão que não consegue editar imagens recebe só o prompt, que inclui a aparência. Os prompts vêm com o agente 2D Avatars. Com **Expose media prompts before sending** ligado, você pode ler e mudar cada prompt. Com o modo de depuração ligado, todo prompt é gravado no log do servidor.
+O seu sprite vai para a conexão de imagem para as imagens de piscada e de fala (e para a conexão de imagem de reserva dela, se houver uma definida e se ela aceitar uma referência), e para o modelo de chat para um avatar de malha. Uma conexão que não consegue editar imagens recebe só o prompt, que inclui a aparência. Os prompts vêm com o agente 2D Avatars. Com **Revisar prompts antes de enviar** ligado, você pode ler e mudar cada prompt. Com o modo de depuração ligado, todo prompt é gravado no log do servidor.
 
 ## Faça o seu próprio modelo
 

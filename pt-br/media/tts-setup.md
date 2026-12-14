@@ -7,7 +7,7 @@ O Text to Speech (TTS), a conversão de texto em voz, lê em voz alta as mensage
 1. Abra **Biblioteca → Conexões** e clique em **Nova conexão**.
 2. Clique na aba **Voz**, escolha um serviço e cole a chave em **Chave de API**. Clique em **Conectar**.
 3. Em **Found in … — use it for:**, marque **Voz** e clique em **Concluído**. Escolher um modelo de voz ativa a conversão de texto em voz.
-4. Clique em **Tarefas ›** abaixo de **Modelo principal**, clique em **Voz**, depois em **Configurações de voz** na parte inferior da janela e em **Ouvir** para ouvir uma amostra. Em um chat, clique em **Falar** abaixo de uma mensagem.
+4. Clique em **Tarefas ›** abaixo de **Modelo principal**. Clique no ícone de controles deslizantes no fim da linha **Voz** para abrir **Configurações de voz** e depois em **Ouvir** para ouvir uma amostra. Em um chat, clique em **Falar** abaixo de uma mensagem. No celular ou tablet, mantenha a mensagem pressionada e toque em **Falar**.
 
 ## Ative o Text to Speech
 
@@ -17,6 +17,8 @@ Escolher um modelo para a tarefa **Voz** ativa a conversão de texto em voz. Iss
 2. Escolha um modelo de voz de uma das suas conexões ou um mecanismo de voz neste dispositivo, como **PocketTTS local**. A tarefa **Voz** mostra a sua escolha.
 3. Ainda não tem uma conexão de voz? Clique em **Nova conexão** na parte inferior da janela ou em **Nova conexão** na página Conexões e abra a aba **Voz**.
 4. Para desativar a conversão de texto em voz, clique em **Voz** de novo e escolha **Turn voice off**. Enquanto estiver desativada, nada é lido em voz alta.
+
+Para abrir **Configurações de voz**, clique no ícone de controles deslizantes no fim da linha **Voz** na página **Tarefas**. Para um motor de voz neste dispositivo, como **PocketTTS local**, você também pode abrir **Biblioteca → Conexões**, clicar nele em **Neste dispositivo** e depois em **Abrir as configurações**.
 
 Um serviço de voz é o serviço que produz o áudio. Marinara tem suporte a estes:
 
@@ -34,7 +36,7 @@ As requisições passam pelo próprio servidor do Marinara. A sua chave de API �
 Se você já adicionou uma conexão **Audio** (veja [Provedores de IA compatíveis](../connections/providers-reference.md#audio)), não precisa digitar os dados dela de novo. Os modelos de voz dela aparecem no seletor **Voz**.
 
 1. Clique em **Voz** na página **Tarefas** e escolha o modelo.
-2. Clique em **Configurações de voz** na parte inferior da janela. Escolha as vozes e as outras configurações.
+2. Clique no ícone de controles deslizantes no fim da linha **Voz** para abrir **Configurações de voz**. Escolha as vozes e as outras configurações.
 
 Marinara passa a usar o endereço, a chave, o modelo e o **Request timeout (seconds)** (tempo limite da requisição, em segundos) dessa conexão, então as configurações de voz não mostram esses campos. A chave fica na conexão e nunca é copiada para as configurações de voz nem enviada ao seu navegador. As mudanças na conexão, como uma chave nova, valem na hora.
 
@@ -67,7 +69,7 @@ O PocketTTS não vem embutido no Marinara. Instale [o servidor oficial do Pocket
 
 Use **Servidor de voz próprio** para um servidor de voz próprio que aceite o formato de fala da OpenAI, como Kokoro ou AllTalk. Marinara não o instala nem inicia.
 
-1. Clique em **Conexões** na barra superior, depois em **Adicionar**.
+1. Abra **Biblioteca → Conexões** e clique em **Nova conexão**.
 2. Clique em **Voz** nas opções de tipo, depois em **Servidor de voz próprio**. Ele tem a tag **Auto-hospedado**.
 3. Digite o endereço em **Endereço do servidor**. Pode ser o endereço `/v1` do servidor, como `http://localhost:8880/v1`, ou a URL completa de fala terminada em `/audio/speech`.
 4. Se o servidor precisar de uma chave, cole-a em **Chave de API (opcional)**. Clique em **Conectar**.
@@ -79,7 +81,7 @@ Se não funcionar: um erro que diz "TTS provider unreachable" significa que Mari
 
 ### Tempo limite da requisição
 
-Marinara espera até 60 segundos por cada fala. Um servidor de voz no seu computador, especialmente em um notebook, pode precisar de mais tempo para uma fala longa. Aumente **Tempo limite da requisição (segundos)** em **Mais**, dentro de **Configurações de voz** (abra **Voz** na página **Tarefas**, depois **Configurações de voz**). O intervalo vai de 10 a 3.600 segundos.
+Marinara espera até 60 segundos por cada fala. Um servidor de voz no seu computador, especialmente em um notebook, pode precisar de mais tempo para uma fala longa. Aumente **Tempo limite da requisição (segundos)** em **Mais**, dentro de **Configurações de voz** (na página **Tarefas**, clique no ícone de controles deslizantes no fim da linha **Voz**). O intervalo vai de 10 a 3.600 segundos.
 
 Uma conexão Audio tem o próprio **Request timeout (seconds)**, abaixo de **Default voice** (voz padrão), na janela **Editar modelo** do modelo dela e nas **Configurações de voz**. Os chats que falam por uma conexão Audio, inclusive uma escolhida para a tarefa **Voz**, usam esse limite. O limite das **Configurações de voz** vale para a fala feita por essas configurações, inclusive pelo **Ouvir**. Se uma fala demorar demais, o erro diz quantos segundos Marinara esperou e qual configuração aumentar.
 
@@ -179,7 +181,7 @@ Ative **Roleplay speaker extractor** (identificação de falantes em Roleplay) p
 
 ## Falar uma mensagem
 
-Com um modelo na tarefa **Voz**, um botão **Speak** (um ícone de microfone) aparece na barra de ferramentas embaixo de cada mensagem de personagem ou de narrador.
+Com um modelo na tarefa **Voz**, um botão **Falar** (um ícone de alto-falante) aparece na barra de ferramentas embaixo de cada mensagem de personagem ou de narrador. No celular ou tablet, mantenha a mensagem pressionada e toque em **Falar** nas ações que aparecem.
 
 - Clique em **Speak** para ler a mensagem. O botão mostra um estado de carregamento enquanto busca o áudio.
 - Com **Identificação de falantes em Roleplay** ativado, **Falar** em uma resposta de Roleplay primeiro pergunta ao extrator quem diz cada fala, a menos que a reprodução automática já tenha feito isso. É uma requisição extra, e o estado de carregamento cobre essa espera.

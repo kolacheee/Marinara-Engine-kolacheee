@@ -29,7 +29,7 @@ Bevor du anfängst: Installiere den Agenten unter **Library → Agents** (Biblio
 1. Öffne in einem Roleplay-Chat **Chat-Einstellungen**.
 2. Such den Bereich **Agents** und schalte **Agenten aktivieren** ein.
 3. Klick auf **Add Agent** (Agent hinzufügen).
-4. Öffne die Gruppe **Writer Agents** und wähle **Knowledge Retrieval** oder **Knowledge Router**.
+4. Öffne die Gruppe **Erinnerungen & Weltwissen** und wähle **Knowledge Retrieval** oder **Knowledge Router**.
 5. Wähle im Einrichtungsfenster deine Quellen (siehe unten).
 
 Danach erscheint die Einstellungskarte des Agenten unter **Agents**, und er läuft bei jedem neuen Zug mit. Während Knowledge Retrieval arbeitet, kann die Fortschrittsanzeige **Retrieving knowledge...** zeigen.

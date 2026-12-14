@@ -5,30 +5,30 @@
 ## 打开 Achievements 窗口
 
 1. 回到主页。
-2. 点击 **Widgets**(小组件)，开启 **Achievements**(成就) 小组件。
+2. 点击 **Widgets**(小组件)，开启 **Achievements widget**(成就小组件)。
 3. 点击这个小组件。
 
 在经典布局中，主页还有 **Achievements** 书签（奖杯图标）。在手机上，先点击标签页左侧的书签按钮。
 
-**Achievements** 窗口随即打开。顶部是一行汇总，比如 **12 of 24 achievements unlocked in this profile.** 档案就是你保存下来的那一套 Marinara 数据。下面是成就卡片组成的网格。
+**Achievements** 窗口随即打开。顶部是一行汇总，比如 **此资料已解锁 52 项成就中的 12 项。** 档案就是你保存下来的那一套 Marinara 数据。下面是成就卡片组成的网格。
 
 - 未解锁的卡片显示 **?????** 和一个锁形图标。解锁之前看不到具体内容。
 - 已解锁的卡片会显示 **unlocked** 标签。
 - 带目标数量的卡片还会显示一行 **Progress**(进度) 和一条进度条。
 
-**Achievements** 小组件会显示 **12 of 24 unlocked** 这样的计数，以及你 **Last obtained**(最近获得) 的成就和 **Closest next**(最接近完成) 的成就。加载时显示 **Checking the collection...**。点击它即可打开窗口。见[主页小组件](welcome.md#home-widgets)。
+**Achievements** 小组件会显示 **已解锁 12 / 52** 这样的计数，以及你 **Last obtained**(最近获得) 的成就和 **Closest next**(最接近完成) 的成就。加载时显示 **Checking the collection...**。点击它即可打开窗口。见[主页小组件](welcome.md#home-widgets)。
 
 如果没有成功：只有 **Achievements** 设置开启时，书签、小组件和窗口才会显示。见[开启或关闭成就](#turn-achievements-on-or-off)。
 
 你的进度保存在当前使用的档案里。换一份档案或者全新安装，就会从零开始，什么都没解锁。完整备份会保存解锁记录。
 
-## 24 项成就
+## 内置成就
 
-一共 24 项，分成四类：**Milestone**(里程碑)、**Community**(社区)、**Creation**(创作) 和 **Collection**(收藏)。**Creation** 和 **Collection** 两类成就有三个等级：**I**、**II** 和 **III**，对应 5、25、100 三个门槛。到了第二级，徽章标题会变成 **Hoarder II** 这样。
+Marinara 有 52 项内置成就：下表中有 24 项，分成四类（**Milestone**(里程碑)、**Community**(社区)、**Creation**(创作) 和 **Collection**(收藏)；**Creation** 和 **Collection** 的每一行按等级分别计数），另外 28 项属于 **Explorer**(探索者) 分类（见[探索者成就](#explorer-achievements)）。已安装智能体提供的成就另算。**Creation** 和 **Collection** 两类成就有三个等级：**I**、**II** 和 **III**，对应 5、25、100 三个门槛。到了第二级，徽章标题会变成 **Hoarder II** 这样。
 
 | 成就 | 分类 | 解锁条件 |
 | --- | --- | --- |
-| **Diligent Student** | Milestone | 完成或跳过首次使用教程。 |
+| **Diligent Student** | Milestone | 通过 **开始使用**（或最后一张卡片的 **X**，或 **带我了解 AI 基础知识**）完成首次使用教程。**跳过** 不算。见[首次使用的引导教程](tutorial.md#skip-the-tutorial)。 |
 | **Hello World** | Milestone | 给 Professor Mari 发出第一条消息。 |
 | **Please Handle With Care** | Milestone | 把 Professor Mari 的图片在屏幕上拖来拖去。 |
 | **One Of Us** | Community | 点击 **Discord** 书签，或 **Community** 小组件里的 **Discord** 链接。 |
@@ -47,7 +47,7 @@
 
 ## 探索者成就
 
-完成 **Things to try**(试试这些) 一条路线的所有任务，就会解锁 **Explorer**(探索者) 分类里对应的成就。每条路线各有一项：Core(基础功能) 对应 **Fresh Out Of The Oven**(新鲜出炉)，接着是 **Cast Of Thousands**(千人千面)、**Shutterbug**(快门狂魔)、**Chronically Online**(全年在线)、**Set Dresser**(布景高手)、**Keeper Of Lore**(设定守护者)、**Plot Armor**(主角光环)、**Roll For Initiative**(先攻掷起来)、**Prompt Whisperer**(提示词知音)、**Interior Decorator**(装修大师) 和 **Bells And Whistles**(十八般才艺)。新布局中还有 **Tab Hoarder**(标签页收藏家)、**Neat Freak**(收纳强迫症)、**Storm Chaser**(追风逐雨) 和 **Dress To Impress**(盛装登场)。跳过的任务不计入，所以做过的任务要勾选完成。见[入门](welcome.md#things-to-try)。
+完成 **Things to try**(试试这些) 一条路线的所有任务，就会解锁 **Explorer**(探索者) 分类里对应的成就。每条路线各有一项：Core(基础功能) 对应 **Fresh Out Of The Oven**(新鲜出炉)，接着是 **Cast Of Thousands**(千人千面)、**Shutterbug**(快门狂魔)、**Chronically Online**(全年在线)、**Set Dresser**(布景高手)、**Keeper Of Lore**(设定守护者)、**Plot Armor**(主角光环)、**Roll For Initiative**(先攻掷起来)、**Prompt Whisperer**(提示词知音)、**Interior Decorator**(装修大师) 和 **Bells And Whistles**(十八般才艺)。新布局中还有 **Tab Hoarder**(标签页收藏家) 和 **Dress To Impress**(盛装登场)。**Neat Freak**(收纳强迫症) 和 **Storm Chaser**(追风逐雨) 原来所属的路线已并入“你的工作区”和“主题”：已经获得的会保留，但现在无法再获得。跳过的任务不计入，所以做过的任务要勾选完成。见[入门](welcome.md#things-to-try)。
 
 **AI basics**(AI 入门) 导览和 **Deep dives**(深入探索) 的每个分组也各有一项成就：AI 入门对应 **Training Wheels Off**(拆掉辅助轮)，接着是 **Read Receipts**(已读回执)（对话）、**Method Actor**(戏精本精)（角色扮演）、**Rules Lawyer**(规则律师)（游戏）、**Knob Twiddler**(调参达人)（所有模式通用）、**Card Shark**(玩卡高手)（角色与卡片）、**Footnote Fanatic**(脚注狂魔)（世界书技巧）、**Macro Magician**(宏法师)（提示词与宏技巧）、**Secret Keeper**(守口如瓶)（消息技巧）、**Puppet Master**(提线大师)（智能体与连接）、**Sound And Vision**(有声有色)（语音、图片与音乐）和 **Under The Hood**(揭开引擎盖)（主题与扩展）。完成所有分组里的每一项深入探索，会解锁 **Off The Deep End**(一头扎到底)。
 

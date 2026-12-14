@@ -38,15 +38,17 @@ http://127.0.0.1:7860
 
 `127.0.0.1` 指的就是这台设备。`7860` 是默认端口，也就是应用监听的那个数字。启动脚本（用来启动 Marinara 的脚本）也会让同一网络里的其他设备连到它，但在你设置登录之前，这些设备都会被挡在外面。在你修改端口那一行之前，Docker 或 Podman 安装只响应这台设备的访问；参见[容器指南](installation/containers.md#open-marinara-from-another-device)。
 
-## 在手机上打开 Marinara
+## 在手机上打开 Marinara（同一 Wi-Fi）
 
-1. 在电脑、家用服务器或 Android 手机上安装并启动 Marinara。
-   用 Docker 或 Podman 时，先按照[从其他设备打开 Marinara](installation/containers.md#open-marinara-from-another-device) 操作。
-2. 在那台设备上设置登录。参见[远程访问](REMOTE_ACCESS.md#option-1-login-recommended)。
-3. 找到那台设备的 IP 地址。[常见问题](FAQ.md#how-do-i-access-marinara-engine-from-my-phone-or-another-device)里有方法。
-4. 在手机上打开 `http://`，后面接上 IP 地址和 `:7860`。
+最常见的情况是：Marinara 跑在家里的电脑上，你想在同一 Wi-Fi 下的手机或平板上使用它。
 
-iPhone 的做法见 [iOS / iPadOS](installation/ios-pwa.md)。
+1. 在电脑上用启动脚本启动 Marinara：`start.bat`、`start.sh`、`start-termux.sh` 或 Windows 安装程序。这些启动脚本允许其他设备连接。如果改用 `pnpm start`，先在 `.env` 文件中添加 `HOST=0.0.0.0`。用 Docker 或 Podman 时，先按照[从其他设备打开 Marinara](installation/containers.md#open-marinara-from-another-device)操作。
+2. 设置登录。在电脑上打开 `http://localhost:7860`，进入 **设置 → 高级 → 访问**，在 **远程登录** 下设置用户名和密码。（也可以在手机上打开 Marinara：拦截访问的页面可以输入服务器日志中的一次性设置代码。）
+3. 找到电脑的本地 IP 地址。Windows 上运行 `ipconfig`，查看 **IPv4 地址**。macOS 或 Linux 上运行 `hostname -I`。地址类似 `192.168.1.50`。
+4. 在连接同一 Wi-Fi 的手机上，用浏览器打开 `http://192.168.1.50:7860`。换成你自己的地址；如果改过 `PORT`，也要换成自己的端口。
+5. 用用户名和密码登录。浏览器会保持登录状态。
+
+不在家，或使用其他网络？用 Tailscale：见[通过 Tailscale 随时随地连接](REMOTE_ACCESS.md#connect-from-anywhere-with-tailscale)。iPhone 的做法见 [iOS / iPadOS](installation/ios-pwa.md)。页面无法加载时，见[故障排查](TROUBLESHOOTING.md)。
 
 ## 装好之后
 

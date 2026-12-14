@@ -50,7 +50,7 @@ Les faits enregistrés avec `<note>` apparaissent dans une section **Notes de Co
 
 ## Passer d'un chat connecté à l'autre
 
-Une fois le lien en place, un bouton **Connected chat** (chat connecté), avec une icône en double flèche, apparaît dans les deux chats. Sur ordinateur, il se trouve d'abord en haut à droite, et tu peux le faire glisser. Sur téléphone, ouvre le menu à trois points **Chat tools** (outils du chat), ouvre **Connected chat**, puis choisis **Switch to** (passer à) et le nom de l'autre chat.
+Une fois le lien en place, un bouton **Connected chat** (chat connecté), avec une icône en double flèche, apparaît dans les deux chats. Sur ordinateur, il se trouve d'abord en haut à droite, et tu peux le faire glisser. Dans la disposition classique sur téléphone, ouvre le menu à trois points **Chat tools** (outils du chat), ouvre **Connected chat**, puis choisis **Switch to** (passer à) et le nom de l'autre chat.
 
 Pour garder la commande dans Réglages du chat, choisis **Remettre dans Réglages du chat**. Elle apparaît alors comme une section **Chat connecté** à part entière. Utilise le bouton de détachement de cette section pour en refaire une fenêtre séparée.
 

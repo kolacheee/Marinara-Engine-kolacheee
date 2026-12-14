@@ -12,16 +12,16 @@ Uma variável com várias opções é, por padrão, uma escolha única. O usuár
 
 | Tipo | Como obter | Comportamento |
 | --- | --- | --- |
-| **Boolean Toggle** | Dê à variável exatamente uma opção. | Um botão liga/desliga. Ligado, insere o valor da opção. Desligado, não insere nada. |
+| **Botão liga/desliga** | Dê à variável exatamente uma opção. | Um botão liga/desliga. Ligado, insere o valor da opção. Desligado, não insere nada. |
 | **Multi-Select** (seleção múltipla) | Ative **Multi-Select**. | O usuário escolhe várias opções. Os valores são unidos por um separador, `, ` por padrão. Romance, Fantasy e Action viram "Romance, Fantasy, Action". |
-| **Random Pick** (escolha aleatória) | Ative **Random Pick**. | Em uma variável de seleção única, Marinara pré-seleciona uma opção aleatória para cada chat novo, e a escolha fica fixa até você mudá-la. Com **Multi-Select** ativado, o usuário escolhe um conjunto e cada resposta sorteia uma opção dele. |
+| **Escolha aleatória** | Ative **Escolha aleatória**. | Em uma variável de seleção única, Marinara pré-seleciona uma opção aleatória para cada chat novo, e a escolha fica fixa até você mudá-la. Com **Multi-Select** ativado, o usuário escolhe um conjunto e cada resposta sorteia uma opção dele. |
 
 ## Como adicionar uma variável de preset
 
 1. Abra **Biblioteca → Presets** e clique em um preset para abrir o **Editor de presets**.
 2. Clique em **Variáveis** na coluna esquerda do editor. No layout clássico, vá para a aba **Seções** e role até o painel **Variáveis de preset**, lá embaixo.
 3. Clique em **Adicionar variável**. Um novo cartão de variável aparece. Clique nele para expandi-lo.
-4. Defina o **Variable Name** (nome da variável). O campo aceita só letras, números e sublinhados. É esse o nome que você digita entre chaves.
+4. Defina o **Nome da variável**. O campo aceita só letras, números e sublinhados. É esse o nome que você digita entre chaves.
 5. Preencha **Question (shown to user)** (a pergunta mostrada ao usuário). O usuário lê esse texto na hora de escolher.
 6. Edite a lista **Options** (opções). Cada opção tem um **Label**, que o usuário vê, e um **Value**, o texto inserido no prompt. Um valor em branco não insere nada.
 7. Em **Presentation**, escolha **Auto**, um estilo de botões (**Radios** ou **Checkboxes**) ou um estilo compacto (**Dropdown** ou **Listbox**). Ative **Alphabetical option display** (exibição das opções em ordem alfabética) para ordenar as opções pelo rótulo.
@@ -33,19 +33,19 @@ Uma variável sempre mantém pelo menos uma opção. Se você tentar excluir a �
 
 ## Como responder às variáveis
 
-Quando você atribui a um chat um preset que tem variáveis, a janela **Configure Preset Variables** (configurar as variáveis do preset) se abre. Ela diz: "This preset has configurable variables. Select option(s) for each to customize your experience."
+Quando você atribui a um chat um preset que tem variáveis, a janela **Configurar as variáveis do preset** se abre. Ela diz: "This preset has configurable variables. Select option(s) for each to customize your experience."
 
 Cada variável mostra a pergunta, o token dela, como `{{tone}}`, e um selo (**Boolean toggle**, **Multi-select** ou **Random pick**) quando se aplica.
 
 1. Escolha um valor para cada variável.
-2. Clique em **Confirm Choices** (confirmar as escolhas).
+2. Clique em **Confirmar as escolhas**.
 
 Os outros botões:
 
 - **Save as default** (salvar como padrão) guarda as suas escolhas no preset, para elas já virem preenchidas na próxima vez.
 - **Skip** (pular) fecha a janela sem salvar.
 
-**Confirm Choices** fica desativado até toda variável de escolha única ter um valor. As variáveis **Boolean toggle** e **Multi-select** não o bloqueiam, mesmo sem nada escolhido. Ao trocar para outro preset, as suas escolhas para o anterior são descartadas.
+**Confirmar as escolhas** fica desativado até toda variável de escolha única ter um valor. As variáveis **Boolean toggle** e **Multi-select** não o bloqueiam, mesmo sem nada escolhido. Ao trocar para outro preset, as suas escolhas para o anterior são descartadas.
 
 ## Como mudar as respostas depois
 
@@ -57,7 +57,7 @@ Marinara resolve primeiro as macros nativas, como `{{user}}` e `{{char}}`. Depoi
 
 ## Blocos de decisão nas opções
 
-O valor de uma opção pode conter um bloco de decisão, `{{#if decision:"..."}}`, como qualquer outro texto de prompt. Só as opções que o chat selecionou são perguntadas, e elas contam para **Decision statements per turn** (declarações de decisão por turno). Em uma variável **Random Pick**, todas as opções do conjunto são perguntadas, porque qualquer uma pode ser sorteada. Veja [Consultar o modelo de decisão](conditional-prompts.md#asking-the-decision-model).
+O valor de uma opção pode conter um bloco de decisão, `{{#if decision:"..."}}`, como qualquer outro texto de prompt. Só as opções que o chat selecionou são perguntadas, e elas contam para **Decision statements per turn** (declarações de decisão por turno). Em uma variável **Escolha aleatória**, todas as opções do conjunto são perguntadas, porque qualquer uma pode ser sorteada. Veja [Consultar o modelo de decisão](conditional-prompts.md#asking-the-decision-model).
 
 O valor de uma variável vai para onde está o `{{name}}` dela. Se uma decisão mudar esse valor perto do início de um preset, você pode perder boa parte da reutilização do cache de prompt do serviço. Coloque o conteúdo que muda com frequência mais adiante. Veja [Blocos de decisão e cache de prompts](presets.md#decision-blocks-and-prompt-caching).
 

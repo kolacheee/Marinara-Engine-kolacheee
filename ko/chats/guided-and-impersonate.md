@@ -127,7 +127,7 @@ Impersonate는 내 다음 메시지를 모델이 페르소나의 말투로 대�
 
 Quick replies는 **Send** 대신 쓸 수 있는 원클릭 동작을 추가하므로, 슬래시 명령어를 입력할 필요가 없습니다.
 
-Quick replies는 기본적으로 세 동작이 모두 켜져 있습니다. 변경하려면 다음과 같이 하세요.
+Quick replies는 기본적으로 Settings에서 고를 수 있는 세 동작이 모두 켜져 있습니다. Roleplay 채팅에서는 **Impersonate**에 짝이 되는 동작(**Impersonate as draft** 또는 **Impersonate and post**)이 함께 표시되므로 메뉴에 네 가지가 나옵니다. 변경하려면 다음과 같이 하세요.
 
 1. **Settings → Chatting → Message box**를 여세요.
 2. 버튼을 숨기려면 **Quick replies**를 끄고, 표시할 동작을 고르려면 펼치세요.

@@ -46,7 +46,7 @@ O cartão do Storyboard tem dois botões liga/desliga:
 
 A geração automática só roda enquanto o agente está ativo naquele jogo, e não refaz o storyboard de um turno que já tem um. Use a ação manual da Gallery quando quiser outro storyboard do último turno.
 
-Com **Expose media prompts before sending** (mostrar os prompts de mídia antes de enviar) ativado nas configurações de geração, um storyboard manual do Game pode mostrar os prompts de imagem compilados para revisão. Os storyboards automáticos pulam a revisão, para não interromper a partida.
+Com **Revisar prompts antes de enviar** ativado em **Configurações → Mídia → Padrões de geração**, um storyboard manual do Game pode mostrar os prompts de imagem compilados para revisão. Os storyboards automáticos pulam a revisão, para não interromper a partida.
 
 ### Configurações do Game
 
@@ -90,7 +90,7 @@ O planejador escolhe os momentos da história e os coloca em ordem. O prompt de 
 - **Floating viewer** (visualizador flutuante) é um painel arrastável e redimensionável sobre o jogo. Ele acompanha o ponto da narração em que você está lendo e mostra o quadro correspondente. O vídeo toca quando fica pronto; até lá, aparece a imagem do quadro. Fechar o visualizador o esconde no turno atual. Use **Gallery → View storyboard** para reabri-lo.
 - **Game background** (plano de fundo do Game) coloca o quadro ativo atrás do restante da tela. Enquanto está ligado, ele substitui o plano de fundo de cena gerado, então **Generate background** fica indisponível. Os clipes de fundo tocam uma vez e ficam parados no último quadro.
 
-Para repetir, reproduzir/pausar e silenciar, abra **Game controls** (controles do jogo), o botão de controle de videogame perto do canto superior direito do chat. Ele abre como uma janela no computador ou como um painel no celular. Se você o moveu para Configurações do chat, abra ali a seção **Game controls**.
+Para repetir, reproduzir/pausar e silenciar, abra a seção **Sessão** de **Configurações do chat**. No layout clássico, abra **Game controls** (controles do jogo), o botão de controle de videogame perto do canto superior direito do chat. Ele abre como uma janela no computador ou como um painel no celular. Se você o moveu para Configurações do chat, abra ali a seção **Game controls**.
 
 ### A apresentação Storyboard Optimized não é o botão do agente
 

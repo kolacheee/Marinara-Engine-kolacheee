@@ -40,9 +40,9 @@ Wie du einen auswählst, steht in [Erste Schritte mit Marinara Engine](home/welc
 
 ## Hat jeder Conversation-Chat einen eigenen Zeitplan?
 
-Nein. Ein Zeitplan gehört zum Charakter, deshalb nutzt ihn jeder Conversation-Chat mit diesem Charakter. Du bearbeitest ihn unter **Character Editor → Convo → Weekly schedule** (Charakter-Editor → Convo → Wochenplan).
+Nein. Ein Zeitplan gehört zum Charakter, deshalb nutzt ihn jeder Conversation-Chat mit diesem Charakter. Du bearbeitest ihn im Editor des Charakters unter **Conversation-Profil → Wochenplan**.
 
-Für sofortige Antworten in einem einzelnen Chat schaltest du in dessen Chat-Einstellungen **Conversation schedules** (Conversation-Zeitpläne) aus. Eine manuelle Statusüberschreibung wie **dnd** gilt trotzdem, und sie gehört in jedem Chat zum Charakter. Mit **clear** entfernst du sie.
+Für sofortige Antworten in einem einzelnen Chat schaltest du unter **Chat-Einstellungen → Autonome Nachrichten** dieses Chats **Zeitpläne** aus. Eine manuelle Statusüberschreibung wie `/status dnd` (**Beschäftigt**) gilt trotzdem, und sie gehört in jedem Chat zum Charakter. Mit `/status clear` entfernst du sie.
 
 ## Brauche ich einen API-Key für Marinara?
 
@@ -136,8 +136,9 @@ Klick in der oberen Leiste auf **Docs** (Doku). Auf dem Handy findest du die Dok
 
 - **Search all guides** (Alle Anleitungen durchsuchen) oben auf der Doku-Seite durchsucht alle Anleitungen und zeigt jeweils die passende Zeile. In der geöffneten Anleitung wird jeder Treffer markiert: Mit <kbd>Enter</kbd> oder den Pfeilen springst du von Treffer zu Treffer.
 - **On this page** (Auf dieser Seite) listet die Abschnitte der geöffneten Anleitung. Ein Klick springt dorthin.
+- Auf einem sehr breiten Bildschirm (ab etwa 2.560 Pixeln) zeigt eine geöffnete Anleitung links die Anleitungsliste mit **Alle Anleitungen durchsuchen** und rechts **Auf dieser Seite**, beide neben der Anleitung geöffnet. **Auf dieser Seite** markiert den Abschnitt, den du gerade liest. **Panel ausblenden** unter einer der Listen blendet beide aus; **Panel anzeigen** neben dem Suchfeld holt sie zurück.
 - **All guides** (Alle Anleitungen) listet alle Anleitungen nach Thema. **Previous** (Zurück) und **Next** (Weiter) am Ende einer Anleitung führen zu den benachbarten Anleitungen.
-- Um die Anleitungen in einer anderen Sprache zu lesen, wähl sie unter **Settings → General → Language → Documentation Language** (Einstellungen → Allgemein → Sprache → Sprache der Dokumentation).
+- Um die Anleitungen in einer anderen Sprache zu lesen, wähl sie unter **Einstellungen → Allgemein → Sprache → Dokumentationssprache**.
 
 ## Kann ich zum alten Layout zurück?
 

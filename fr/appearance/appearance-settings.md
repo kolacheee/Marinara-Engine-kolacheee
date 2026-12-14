@@ -2,6 +2,8 @@
 
 L'onglet **Appearance** (apparence) change l'aspect de Marinara : les couleurs, la taille du texte, l'espacement, les arrière-plans ainsi que les boutons et les fenêtres du chat. Les onglets **Conversation**, **Roleplay** et **Game** à côté règlent le style de chaque mode de chat.
 
+Quatre sélecteurs changent l'apparence. La ligne sous **Thème** explique le rôle de chacun : **Style visuel** définit l'apparence de base, un **Thème CSS** change ensuite le style de toute l'application, **Style des widgets du chat** (**Boutons et fenêtres du chat**) change uniquement les boutons et les fenêtres du chat, et le **Thème** propre au chat dans **Réglages du chat** est prioritaire pour ce chat. Sur téléphone, touche **?** à côté de **Apparence** pour lire cette explication.
+
 Tu cherches autre chose ?
 
 - Une apparence toute faite ou ton propre thème : [Thèmes CSS personnalisés](custom-css-themes.md).
@@ -15,14 +17,16 @@ Tu cherches autre chose ?
 2. Clique sur l'onglet **Appearance**.
 3. Clique sur le nom d'une section dans la rangée sous les onglets pour y accéder directement, ou fais défiler la page.
 
+Sur téléphone, **Paramètres → Apparence** présente une liste des sections. Touche une section pour l'ouvrir. **Disposition** n'apparaît sur téléphone ou tablette que dans l'application Android.
+
 | Onglet | Sections |
 | --- | --- |
-| **Appearance** | **Theme**, **Polices et taille du texte**, **Accessibility**, **Couleurs du texte**, **Layout**, **Effects**, **Backgrounds**, **Boutons et fenêtres du chat**, **Thèmes CSS** |
-| **Conversation** | **Disposition Conversation**, **Arrière-plan Conversation** |
+| **Apparence** | **Thème**, **Thèmes CSS**, **Polices et taille du texte**, **Accessibilité**, **Couleurs du texte**, **Disposition**, **Effets**, **Arrière-plans**, **Boutons et fenêtres du chat** |
+| **Conversation** | **Disposition Conversation**, **Emplois du temps et fuseau horaire**, **Arrière-plan Conversation** |
 | **Roleplay** | **Panneau des trackers**, **Messages Roleplay**, **Avatars**, **Visual Novel** |
 | **Game** | **Texte du jeu**, **Illustrations du jeu**, **Ressources du jeu** |
 
-Pour repartir de zéro, clique sur **Réinitialiser l'apparence** en haut de **Theme**. Ce bouton ramène l'apparence aux valeurs par défaut de Marinara, efface l'arrière-plan du chat en cours et désactive tout thème personnalisé.
+Pour repartir de zéro, clique sur **Réinitialiser l'apparence** en bas de **Thème**. Ce bouton ramène l'apparence aux valeurs par défaut de Marinara, efface l'arrière-plan du chat en cours et désactive tout thème personnalisé.
 
 Dans la disposition classique, ces sections se trouvent dans l'onglet **Appearance**, derrière quatre boutons : **App**, **Conversation**, **Roleplay** et **Game**.
 
@@ -30,7 +34,7 @@ Dans la disposition classique, ces sections se trouvent dans l'onglet **Appearan
 
 | Réglage | Rôle |
 | --- | --- |
-| **Style visuel** | **Default (Marinara)** est un look rétro Y2K avec des effets de halo. **SillyTavern** est un rendu épuré et minimaliste. Ce choix ne change que l'apparence et n'a rien à voir avec l'import depuis SillyTavern. **Stage** reprend les tons prune, laiton et cramoisi de la nouvelle disposition. Un style modifie l'accent, les surfaces et les effets ; les couleurs des modes de chat (cyan pour Conversation, orange pour Roleplay, rose pour Game) restent les mêmes dans tous les styles, tout comme les widgets et les badges de l'accueil qui les reprennent. |
+| **Style visuel** | Un menu déroulant, avec la description du style choisi en dessous. **Par défaut (Marinara)** utilise des tons prune et rose, sur un fond étoilé. **SillyTavern** est un rendu épuré et minimaliste, comme le SillyTavern d'origine. Ce choix ne change que l'apparence et n'a rien à voir avec l'import depuis SillyTavern. **Stage** reprend les tons prune, laiton et cramoisi de la nouvelle disposition. Un style modifie l'accent, les surfaces et les effets ; les couleurs des modes de chat (cyan pour Conversation, orange pour Roleplay, rose pour Game) restent les mêmes dans tous les styles, tout comme les widgets et les badges de l'accueil qui les reprennent. |
 | **Nouvelle disposition** | Activé par défaut. Désactive-le pour revenir à la disposition classique. Ces guides décrivent d'abord la nouvelle disposition. |
 | **Look on this device** (apparence sur cet appareil) | **Same as my other devices** (comme sur mes autres appareils, valeur par défaut) partage ton style visuel, tes couleurs, ta police et ton thème personnalisé avec tous tes appareils. **Only this device** (uniquement cet appareil) donne à cet appareil sa propre apparence, par exemple un thème clair sur ton téléphone et sombre sur ton ordinateur. |
 | **Jeu de couleurs** | **Dark** (valeur par défaut), **Light**, **Follow system** ou **Follow time of day**, qui change selon l'horloge de cet appareil aux heures que tu choisis. |
@@ -72,13 +76,15 @@ Sur un téléphone, avec les grandes tailles, les écrans font de la place au te
 | **Strong focus rings** (contours de focus renforcés) | Ajoute un contour épais à l'élément sélectionné au clavier. <kbd>Tab</kbd> propose aussi des liens **Skip to content**. |
 | **Reduce motion** (réduire les animations) | Arrête les animations, les transitions, **Pulsation de l'accent** et les effets de thème. Ce réglage s'active tout seul lorsque ton appareil demande moins d'animations. |
 | **Theme art strength** (intensité des illustrations du thème) | Règle la visibilité de l'image d'arrière-plan et de la surcouche d'un thème personnalisé (pluie, feuilles, lignes de balayage). Réduis-la si les illustrations d'un thème rendent le texte difficile à lire. |
-| **Colour-blind-safe colours** (couleurs adaptées au daltonisme) | Utilise du bleu et de l'orange au lieu du vert et du rouge pour les points d'état, les jauges et les boutons Delete. |
+| **Couleurs adaptées au daltonisme** | Utilise du bleu et de l'orange au lieu du vert et du rouge pour les points d'état, les jauges et les boutons Supprimer. |
 
 ## Couleurs du texte
 
-- **Chat Text Color** (couleur du texte du chat) est la couleur principale du texte des messages. Par défaut : `#d4d4d4` en Dark et `#1a1025` en Light.
+Chaque couleur a sa propre valeur pour les modes sombre et clair, et son nom se termine par **(Sombre)** ou **(Clair)** selon le jeu de couleurs utilisé.
+
+- **Couleur du texte du chat** est la couleur principale du texte des messages. Par défaut : `#d4d4d4` en mode sombre et `#1a1025` en mode clair.
 - **Couleur des dialogues par défaut** colore les dialogues entre guillemets quand un personnage ou un persona n'a pas sa propre Dialogue Highlight Color. Les couleurs des fiches ont la priorité. Tant que **Apply preset colors** (appliquer les couleurs du preset) est activé dans **Boutons et fenêtres du chat**, les dialogues prennent la couleur de texte de ce style.
-- **Couleur du texte de l'interface du chat** définit le texte des contrôles autour du chat : les widgets de tracker, les libellés de dossier, les descriptions de réglages et les fenêtres ouvertes depuis les boutons du chat. Mêmes valeurs par défaut que **Chat Text Color**.
+- **Couleur du texte de l'interface du chat** définit le texte des contrôles autour du chat : les widgets de tracker, les libellés de dossier, les descriptions de réglages et les fenêtres ouvertes depuis les boutons du chat. Mêmes valeurs par défaut que **Couleur du texte du chat**.
 - **Contour du texte** ajoute un contour pour que le texte reste lisible sur les arrière-plans chargés. Règle la couleur et une largeur (**Width**) de 0 à 5 px. Par défaut : 0,5 px, et 0 supprime le contour. En mode **Clair**, le contour noir par défaut n'est pas dessiné (il donnait au texte sombre un aspect gras) ; choisis une couleur de contour pour ce mode pour en utiliser un.
 
 ## Disposition
@@ -92,30 +98,34 @@ Sur un téléphone, avec les grandes tailles, les écrans font de la place au te
 ## Effets
 
 - **Dynamic weather effects (rain, snow, fog, etc.)** (effets météo dynamiques : pluie, neige, brouillard, etc.) est activé par défaut. Il affiche la météo selon celle de l'histoire et le moment de la journée, et nécessite que l'agent **World State** soit activé pour le chat. Voir [Agents : des aides IA pour tes chats](../agents/agents-overview.md).
-- **Reduce Ambient Animations & Effects** (réduire les animations et effets d'ambiance) arrête les animations décoratives, les particules, les aperçus qui tournent et l'apparition progressive du texte.
+- **Réduire les effets d'ambiance** arrête les animations décoratives, les particules, les aperçus qui tournent et l'apparition progressive du texte.
 - **Afficher les jets de dés en texte** (désactivé par défaut) affiche chaque jet sous forme de courte ligne avec les dés, leurs résultats et le total, au lieu de dés animés. Les jets ont toujours lieu et le modèle comme le jeu reçoivent leurs résultats. Cela vaut dans tous les modes de chat, y compris pour les dés des tests de compétence.
 - **Reduced paint effects** (effets de rendu réduits) aplatit les panneaux transparents et les ombres coûteux pour que les appareils plus lents restent fluides.
 
 ## Arrière-plans
 
-Cette section contient le sélecteur **Chat Background** (fond du chat) et le curseur **Flou de l'arrière-plan**. Le sélecteur affiche l'arrière-plan du chat en cours (ou **Default background**) et tes choix récents. Clique sur l'image ou sur **Browse library** (parcourir la bibliothèque) pour en choisir un autre. La section contient aussi :
+La section commence par le nom **Fond du chat ouvert** ; son sélecteur se trouve à la fin. Les réglages entre les deux s'appliquent à tous les chats :
 
+- **Flou de l'arrière-plan** : adoucit l'arrière-plan derrière le chat, de **Désactivé** à 24 px.
+- **Surcouches du thème** : l'intensité de la teinte, de la grille et de l'ombrage des bords du thème sur l'image d'arrière-plan : **Complètes**, **Doux** ou **Désactivé**.
 - **Conversation background image opacity** (opacité de l'image d'arrière-plan en Conversation) : la visibilité de l'arrière-plan du chat en mode Conversation.
 - **Chat background behind side panels** (arrière-plan du chat derrière les panneaux latéraux) : étend l'arrière-plan du chat ouvert, en l'adoucissant, derrière les barres latérales et la barre supérieure.
-- **Fonds dans la liste des chats** : affiche l'arrière-plan de chaque chat sous forme de bandeau atténué derrière sa ligne, dans la liste des chats. Choisis **Active & Hovered**, **Every Row** ou **Off**.
+- **Fonds dans la liste des chats** : affiche l'arrière-plan de chaque chat sous forme de bandeau atténué derrière sa ligne, dans la liste des chats. Choisis **Actif et survolé**, **Chaque ligne** ou **Désactivé**.
+
+Le sélecteur à la fin de la section affiche l'arrière-plan du chat ouvert (ou **Fond par défaut**) et jusqu'à trois choix **Récents**. Clique sur une image pour l'utiliser dans ce chat, ou sur **Parcourir la bibliothèque** pour en choisir une autre. Dans un chat, **Réglages du chat → Arrière-plan** fait la même chose.
 
 Voir [Bibliothèque d'arrière-plans](chat-backgrounds.md).
 
 ## Boutons et fenêtres du chat
 
-**Chat widget style** (style des widgets du chat) règle l'apparence des boutons, des fenêtres et des sections déplaçables du chat. Choisis **Default**, **Dottore** (bleu glacé, métal pâle et coins coupés) ou **Prof. Mari** (cadres de livre d'histoires bordés d'or). Ce choix réinitialise les contrôles en dessous.
+**Style des widgets du chat** règle l'apparence des boutons, des fenêtres et des sections déplaçables du chat. Choisis **Par défaut**, **Dottore** (bleu glacé, métal pâle et coins coupés) ou **Professor Mari** (cadres de livre d'histoires bordés d'or et bleus de pierres précieuses). Ce choix réinitialise les contrôles en dessous.
 
 | Contrôle | Rôle |
 | --- | --- |
 | **Font** | **Preset font**, **App font**, **Sans serif**, **Storybook serif** ou **Technical monospace**. |
 | **Shape** (forme) | **Preset shape**, **Rounded**, **Square**, **Cut corners** ou **Arched**. |
 | **Button size (px)** (taille des boutons en pixels) | Change la taille des boutons déplaçables du chat et de leurs icônes. Saisis une valeur de 32 à 96, ou laisse le champ vide pour la valeur par défaut. |
-| **Couleur des bordures et des boutons**, **Couleur d'arrière-plan**, **Text Color** (couleur du texte) | Les trois couleurs principales. Réinitialise l'une d'elles pour qu'elle suive le preset et Dark ou Light. |
+| **Couleur des bordures et des boutons**, **Couleur d'arrière-plan**, **Couleur du texte** | Les trois couleurs principales. Réinitialise l'une d'elles pour qu'elle suive le preset et le mode sombre ou clair. |
 | **Apply preset font** (appliquer la police du preset), **Apply preset shape** (appliquer la forme du preset), **Apply preset colors** | Étend aussi le style aux messages, aux champs de saisie et aux contrôles du chat. Désactivé par défaut. |
 
 Professor Mari peut créer un style de chat personnalisé pour toi. Demande-le-lui dans son chat.
@@ -182,7 +192,7 @@ La section **Ressources du jeu** est décrite dans [Ressources de jeu](../game/g
 
 ## Les réglages qui restent sur cet appareil
 
-La plupart des réglages d'apparence se synchronisent avec tes autres appareils. **Taille d'affichage**, **Taille de police du chat**, le style d'avatar et **Échelle des avatars des messages**, non. Ils sont enregistrés dans le navigateur que tu utilises. Pour donner une apparence entièrement différente à un appareil, utilise **Look on this device** dans **Theme**. Pour savoir ce qui se synchronise, voir [Vue d'ensemble des paramètres](../settings/settings-overview.md).
+La plupart des réglages d'apparence se synchronisent avec tes autres appareils. Ceux qui portent la mention **Sur cet appareil uniquement**, non. Ils sont enregistrés dans le navigateur que tu utilises : **Nouvelle disposition**, **Pulsation de l'accent**, **Mode RGB**, **Taille d'affichage**, **Taille de police du chat**, **Largeur de la barre latérale sur ordinateur**, **Effets graphiques réduits**, le style d'avatar et **Échelle des avatars des messages**. Pour donner une apparence entièrement différente à un appareil, utilise **Apparence sur cet appareil** dans **Thème**. Pour savoir ce qui se synchronise, voir [Vue d'ensemble des paramètres](../settings/settings-overview.md).
 
 ## Guides associés
 

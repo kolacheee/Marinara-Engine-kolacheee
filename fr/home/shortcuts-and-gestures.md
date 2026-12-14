@@ -1,6 +1,6 @@
 # Raccourcis clavier et gestes tactiles
 
-Marinara répond au clavier sur ordinateur et aux gestes sur téléphone ou tablette. Ce guide les liste tous, comme **Paramètres › Raccourcis**. <kbd>?</kbd> ouvre cette page partout, hors saisie dans un champ. Sur tablette, l'onglet Raccourcis apparaît dès qu'un clavier (ou un pavé tactile ou une souris) est connecté ; jusque-là, les gestes tactiles se trouvent à la fin de **Paramètres › Général**.
+Marinara répond aux touches sur ordinateur et aux balayages et glissements sur téléphone ou tablette. Ce guide les répertorie tous. Sur ordinateur, les mêmes listes se trouvent dans **Paramètres › Raccourcis**, et appuyer sur <kbd>?</kbd> n'importe où (hors d'un champ de saisie) ouvre cette page. Sur téléphone ou tablette, les gestes tactiles se trouvent dans **Paramètres › Gestes tactiles**. Une tablette affiche aussi les raccourcis clavier dès qu'un clavier (ou un pavé tactile ou une souris) est connecté.
 
 Sur Mac, <kbd>Ctrl</kbd> signifie <kbd>⌘</kbd> et <kbd>Alt</kbd> signifie <kbd>⌥</kbd> (Option), sauf indication contraire. Search (<kbd>⌘</kbd>+<kbd>K</kbd>) et le chat de Professor Mari (<kbd>⌘</kbd>+<kbd>J</kbd>) s'ouvrent aussi avec <kbd>Ctrl</kbd> sur Mac ou iPad quand tu ne saisis rien dans un champ.
 
@@ -39,18 +39,20 @@ Quand un chat ou Professor Mari s'ouvre au clavier (Search, raccourcis d'onglets
 | <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>9</kbd>                                        | Dernier onglet |
 | <kbd>Alt</kbd>+<kbd>W</kbd>                                                         | Fermer l’onglet affiché |
 | <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>T</kbd>                                       | Rouvrir le dernier onglet fermé à sa place |
+| <kbd>F6</kbd>, <kbd>Shift</kbd>+<kbd>F6</kbd> | En vue partagée : passer à la zone suivante ou précédente parmi la barre du haut et les deux côtés |
 
 Les raccourcis d’onglets utilisent <kbd>Alt</kbd>+<kbd>Shift</kbd>, car le navigateur réserve <kbd>Ctrl</kbd>+<kbd>Tab</kbd>, <kbd>Ctrl</kbd>+<kbd>W</kbd> et <kbd>Ctrl</kbd>+<kbd>1</kbd> à <kbd>9</kbd>. Chrome et Firefox sous Linux réservent aussi <kbd>Alt</kbd>+<kbd>1</kbd> à <kbd>9</kbd>. <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>T</kbd> atteint Marinara uniquement dans Firefox ou en app installée ; ailleurs utilise **Rouvrir l'onglet fermé** dans le menu contextuel.
 
 ### Partout
 
 | Raccourci | Action |
-| ------------------------------------------ | ------------------------------------------------------------------------------ |
+| ------------------------------------------ | ------------------------------------------------------------------------------------------- |
 | <kbd>Ctrl</kbd>+<kbd>K</kbd>               | Ouvrir/fermer Search |
 | <kbd>Ctrl</kbd>+<kbd>J</kbd>               | Ouvrir Professor Mari (Windows/Linux, hors saisie) |
 | <kbd>↑</kbd> <kbd>↓</kbd> <kbd>Enter</kbd> | Parcourir et ouvrir les résultats Search (un interrupteur n'est jamais sélectionné à ta place) |
 | <kbd>Tab</kbd>                             | Accepter la complétion suggérée |
 | <kbd>Alt</kbd>+<kbd>M</kbd>                | Ouvrir le choix de modèle du message |
+| <kbd>Alt</kbd>+<kbd>V</kbd> | Ouvrir **Quelques choix pour l'histoire** du preset dans les réglages du chat (chats Roleplay dont le preset en propose) |
 | <kbd>?</kbd>                               | Ouvrir **Settings › Raccourcis** (hors saisie) |
 | <kbd>Esc</kbd>                             | Fermer menu, popover ou dialogue |
 
@@ -69,9 +71,9 @@ Les raccourcis d’onglets utilisent <kbd>Alt</kbd>+<kbd>Shift</kbd>, car le nav
 ### Messages
 
 | Raccourci | Action |
-| -------------------------------- | --------------------------------------------------------------------------------------------- |
+| -------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
 | <kbd>↑</kbd> <kbd>↓</kbd>        | Passer au message précédent ou suivant quand un message ou l'un de ses boutons a le focus |
-| <kbd>Home</kbd> <kbd>End</kbd>   | Aller au premier ou au dernier message quand un message a le focus |
+| <kbd>Home</kbd> <kbd>End</kbd> | Aller au premier message (appuie encore sur <kbd>Home</kbd> pour en charger de plus anciens) ou au dernier, quand un message a le focus |
 | <kbd>Alt</kbd>+<kbd>R</kbd>      | Régénérer la dernière réponse (hors Game Mode ; sur Mac, hors saisie dans un champ) |
 | <kbd>←</kbd> <kbd>→</kbd>        | Réponse précédente/suivante du dernier message (nécessite **Flèches gauche/droite pour changer de swipe**) |
 | <kbd>Ctrl</kbd>+<kbd>Enter</kbd> | Enregistrer la modification |
@@ -118,11 +120,11 @@ Maintiens un message appuyé pour ouvrir ses actions. Chaque balayage et glissem
 
 - **Retour :** **‹** en haut de page ou **Accueil**.
 - **Onglets :** le bouton en haut à droite montre **Tous les onglets**.
-- **Recherche :** le bouton **+** de la barre supérieure.
+- **Recherche :** appuie sur le titre dans la barre du haut sur téléphone ou tablette en mode portrait, ou sur le bouton **+** sur ordinateur ou tablette en mode paysage.
 - **Actualiser :** **Actualiser la liste** dans **⋯** de Chats (sur ordinateur, flèche circulaire en haut).
-- **Réponses :** **Reply 1 of 3** sur la dernière montre les autres versions.
+- **Réponses :** sur téléphone, **‹ 2 / 3 ›** sous la dernière réponse indique la version affichée. Appuie dessus, ou fais un appui long sur le message, pour ouvrir ses actions, qui listent les autres versions. Sur ordinateur, les flèches **‹ 2 / 3 ›** sous la réponse changent de version, et cliquer sur le compteur les affiche toutes.
 - **Actions du chat :** appui long sur la ligne.
 
 ### Désactiver les balayages
 
-**Paramètres › Raccourcis › Gestes tactiles** (sur une tablette sans clavier, **Paramètres › Général › Gestes tactiles**) contient **Gestes de balayage sur écran tactile**. Le désactiver coupe les gestes du titre, réponses et lignes ; glisser horizontalement ne fait que défiler. Le bord, tirer vers le bas et l'appui long restent actifs.
+**Paramètres › Gestes tactiles** sur téléphone (à la fin de **Paramètres › Général** sur tablette) contient l'interrupteur **Gestes de balayage sur écran tactile**. Le désactiver arrête les balayages du titre, des réponses et des lignes de chat : un glissement horizontal fait alors seulement défiler. Le retour depuis le bord, le glissement vers le bas et l'appui long continuent de fonctionner.

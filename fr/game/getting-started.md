@@ -165,7 +165,25 @@ Sous la boîte de narration se trouvent **Journaux** (tout ce que le GM a racont
 
 Sur téléphone, ou sur une tablette tenue à la verticale, ils sont regroupés dans un bouton **Actions**. Il ouvre un panneau depuis le bas de l'écran qui liste **Journaux**, **Inventaire**, **Combat**, **Carte**, **Équipe**, **Journal**, **Lancer les dés** et **Replier la narration**, chacun avec une ligne d'explication. **Carte**, **Équipe** et **Journal** ouvrent le panneau de jeu sur l'onglet correspondant, et **Lancer les dés** ouvre le même sélecteur de dés que le bouton de dés de la zone de message (il est disponible quand c'est à toi d'écrire). Sur une note ou un livre que le GM te montre, **Inventaire** et **Combat** ne sont pas proposés. Touche l'extérieur du panneau, touche **Fermer** ou fais le geste de retour pour le fermer.
 
+Les boutons qui corrigent une ligne (**Modifier**, **Copier**, **Traduire** et **Créer une branche avant cette décision**) se trouvent dans le coin de la boîte de narration sur ordinateur. Sur téléphone, appuie plutôt longuement sur la boîte de narration : un panneau s'ouvre avec **Modifier**, **Copier**, **Branche** et **Traduire**, comme quand tu appuies longuement sur un message de chat.
+
 ## Les contrôles du jeu
+
+Les commandes d'une partie sont réparties à deux endroits.
+
+**Le panneau de jeu** se trouve à droite du jeu. Ses onglets sont **Équipe**, **Inventaire**, **Journal**, **Carte** et **Sessions**. Le bouton de manette de la barre supérieure l'affiche ou le masque (**Afficher le volet de jeu**, **Masquer le volet de jeu**). Quand la fenêtre est trop étroite pour placer le panneau à côté de la scène, il s'ouvre par-dessus. **Équipe** affiche la fiche de chaque membre, avec **Ouvrir la fiche ›** pour sa fiche complète. **Sessions** contient l'historique des sessions et les boutons de la session en cours (voir [Game Mode : sessions et sauvegardes](sessions-and-saves.md)).
+
+**Réglages du chat** contient les outils dont tu as moins souvent besoin, dans trois sections en haut. Sur téléphone, ou sur une tablette tenue à la verticale, ouvre Réglages du chat, puis **Tous les réglages**.
+
+| Section | Ce qu'elle contient |
+| --- | --- |
+| **Session** | Le numéro et le statut de la session. **Points de contrôle** revient à un moment antérieur (voir [Comment ta partie s'enregistre](sessions-and-saves.md#how-your-game-saves)). **Terminer la session**, ou **Nouvelle session** une fois la session terminée. Pour un arrière-plan de storyboard, aussi relecture, lecture/pause et coupure du son. Avec une carte ouverte, **Afficher la carte** ou **Afficher la carte du monde** change la vue. |
+| **Volume** | Le volume **Général**, de la **Musique**, des **Effets sonores**, de la **Synthèse vocale** et de l'**Ambiance**. |
+| **Outils de jeu** | **Ressources du jeu** (médias de scène et Asset Browser, voir [Ressources de jeu](game-assets.md)), **Modifier les données de jeu** (voir [Modifier les données de la partie à la main](sessions-and-saves.md#editing-game-data-by-hand)) et **Réglages de narration et de lecture**, qui ouvre **Paramètres → Game Mode**. Puis **Relancer le tour**, **Relancer l'analyse de scène**, **Relancer Music DJ** (quand Music DJ joue la musique) et **Relancer les images des ressources**. |
+
+Quand la partie est liée à une Conversation, la commande **Chat connecté** permet de passer de l'une à l'autre. Voir [Chats connectés](../chats/connected-chats.md#switching-between-connected-chats).
+
+### Dans la disposition classique
 
 Sur ordinateur, les contrôles s'ouvrent avec les boutons près du coin supérieur droit du chat. Sur téléphone, ils se trouvent dans le menu à trois points déplaçable **Chat tools** (outils du chat). Une tablette s'adapte à son orientation : à l'horizontale, elle utilise la disposition de l'ordinateur et ses boutons ; à la verticale, celle du téléphone et le menu **Outils du chat**.
 

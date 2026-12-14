@@ -43,7 +43,7 @@ Marque **Lembrar estas escolhas para este preset** para começar com as mesmas r
 
 **Plano de fundo** define a imagem de fundo do chat. Clique em **Mais opções** para ver o restante: **Lorebooks** (conjuntos de fatos do mundo que a IA lê quando as palavras-chave deles aparecem), **Agentes**, **Parâmetros** e **Estilo de exibição** (**Clássico** ou **Visual Novel**). Os agentes só aparecem aqui depois que você os baixa de **Biblioteca → Agentes**.
 
-Quando o roleplay começa, o botão de ajuda **?** no chat abre uma breve sobreposição de ajuda que numera as partes do chat; clique em qualquer lugar para fechá-la. Digite a primeira mensagem na caixa de mensagem e pressione <kbd>Ctrl</kbd>+<kbd>Enter</kbd> (<kbd>Cmd</kbd>+<kbd>Enter</kbd> no Mac) ou o botão de enviar. No Roleplay, <kbd>Enter</kbd> começa uma nova linha.
+Quando o roleplay começa, **Configurações do chat → ⋯ → What's on this screen?** abre uma breve sobreposição de ajuda que numera as partes do chat (no celular ou tablet, fica no final de **Configurações do chat → Todas as configurações**); clique em qualquer lugar para fechá-la. Digite a primeira mensagem na caixa de mensagem e pressione <kbd>Ctrl</kbd>+<kbd>Enter</kbd> (<kbd>Cmd</kbd>+<kbd>Enter</kbd> no Mac) ou o botão de enviar. No Roleplay, <kbd>Enter</kbd> começa uma nova linha.
 
 ## O palco: plano de fundo, sprites e HUD
 
@@ -180,7 +180,7 @@ Ative **Whisper** (sussurro) para comentários privados, segredos e visões dent
 
 - **Reveal a secret** (revelar um segredo) mostra um sussurro na sua tela. Isso muda só o que você vê, não o que os personagens sabem. Os sussurros para a sua persona ficam visíveis imediatamente.
 - **Edit whisper** (editar sussurro) permite mudar o texto; depois, use **Save** (salvar). Para remover um sussurro, apague o texto e use **Save**. **Cancel** (cancelar) deixa tudo como estava.
-- Você pode escrever um sussurro na sua própria mensagem para sussurrar a um personagem. Os mesmos colchetes funcionam quando você edita a mensagem de um personagem ou do narrador. O texto pode ocupar várias linhas e manter as aspas, por exemplo `text=""I love you.""`.
+- Você pode escrever um sussurro na sua própria mensagem para sussurrar a um personagem. Os mesmos colchetes funcionam quando você edita a mensagem de um personagem ou do narrador. O texto pode ocupar várias linhas, por exemplo `text="I love you."`.
 - Uma mensagem que contém só um sussurro fica oculta para os personagens que ele não alcança.
 - Se você usar **Hide from AI** (ocultar da IA) em uma mensagem para alguns personagens, o destinatário do sussurro ainda recebe o sussurro, mas nada do restante da mensagem.
 
@@ -197,9 +197,9 @@ Ative **Personal Notes** e escreva `[notes: content="your private note"]` na sua
 
 Você também pode guardar uma nota em uma única mensagem:
 
-1. Escolha **Bookmark, pin or note** (marcar, fixar ou adicionar nota) abaixo da mensagem.
+1. Clique em **⋯** (**Mais ações**) na mensagem e escolha **Marcar, fixar ou adicionar nota**. No celular ou tablet, mantenha a mensagem pressionada.
 2. Escreva uma **Private note** (nota privada). Por padrão, ela continua privada e não é enviada ao modelo.
-3. Para compartilhá-la com o modelo, ative **Show the note to the narrator character** (mostrar a nota ao personagem narrador) e escolha um personagem. Só esse personagem recebe a nota, junto àquela mensagem. Compartilhar exige um chat solo ou a geração em grupo **Individual**.
+3. Para compartilhá-la com o modelo, ative **O narrador vê a nota**. Em um grupo, escolha o personagem na lista abaixo. Só esse personagem recebe a nota, junto àquela mensagem. Compartilhar exige um chat solo ou a geração em grupo **Individual**.
 
 **Remove note** (remover nota) também interrompe o compartilhamento.
 

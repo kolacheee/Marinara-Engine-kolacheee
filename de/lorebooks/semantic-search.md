@@ -51,22 +51,22 @@ Nachdem du **Vektoren** eingeschaltet hast, erscheint das Panel in den **Loreboo
 
 | Einstellung | Wirkung | Standard | Bereich |
 | --- | --- | --- | --- |
-| **Query Messages** | Mit wie vielen deiner letzten Nachrichten gesucht wird. 0 nutzt alle verfügbaren Nachrichten. | 10 | 0 bis 100 |
-| **Score Threshold** | Die Ähnlichkeit, die ein Eintrag zum Aktivieren braucht. Höher heißt strenger. | 0.3 | 0 bis 1 |
-| **Vector Limit** | Die Höchstzahl an Einträgen, die dieses Lorebook in einer Antwort über die Bedeutung beisteuern kann. | 10 | 1 bis 100 |
+| **Abfragenachrichten** | Mit wie vielen deiner letzten Nachrichten gesucht wird. 0 nutzt alle verfügbaren Nachrichten. | 10 | 0 bis 100 |
+| **Schwellenwert** | Die Ähnlichkeit, die ein Eintrag zum Aktivieren braucht. Höher heißt strenger. | 0.3 | 0 bis 1 |
+| **Vektorlimit** | Die Höchstzahl an Einträgen, die dieses Lorebook in einer Antwort über die Bedeutung beisteuern kann. | 10 | 1 bis 100 |
 
-**Include character context** (Charakterkontext einbeziehen) durchsucht zusätzlich die letzten Antworten der Charaktere, getrennt von deinen Nachrichten, und behält den stärkeren Treffer. Die Option bettet zusätzlichen Text ein und ist standardmäßig aus. **Query Messages** gilt dann auch für die Antworten der Charaktere.
+**Include character context** (Charakterkontext einbeziehen) durchsucht zusätzlich die letzten Antworten der Charaktere, getrennt von deinen Nachrichten, und behält den stärkeren Treffer. Die Option bettet zusätzlichen Text ein und ist standardmäßig aus. **Abfragenachrichten** gilt dann auch für die Antworten der Charaktere.
 
-Ein niedriger **Score Threshold** wie 0.2 lässt mehr Einträge durch, riskiert aber themenfremde Treffer. Ein hoher wie 0.5 trifft nur eng verwandte Bedeutungen. Beginne mit dem Standard.
+Ein niedriger **Schwellenwert** wie 0.2 lässt mehr Einträge durch, riskiert aber themenfremde Treffer. Ein hoher wie 0.5 trifft nur eng verwandte Bedeutungen. Beginne mit dem Standard.
 
-**Vector Limit** zählt nur Treffer über die Bedeutung. Deine normalen Token-Budgets gelten weiterhin.
+**Vektorlimit** zählt nur Treffer über die Bedeutung. Deine normalen Token-Budgets gelten weiterhin.
 
 ## Neu vektorisieren, löschen und auslassen
 
 - **Re-vectorize N entries** erscheint, wenn jeder Eintrag einen Vektor hat. Die Schaltfläche berechnet nach deiner Bestätigung alle Vektoren neu.
 - **Re-vectorize all** erscheint, wenn manche Einträge Vektoren haben und andere nicht. Damit baust du alles in einem Durchlauf neu auf.
 - **Delete vectors** entfernt nur die gespeicherten Vektoren. Eintragstexte und Schlüsselwörter bleiben, und die Schlüsselwörter funktionieren weiter.
-- **No Vector** (kein Vektor) an einem Eintrag lässt ihn aus. Laut seinem Hilfetext überspringt das Vektorisieren aller Einträge diesen Eintrag und entfernt ein gespeichertes Embedding. Der Eintrag wird weiterhin über Schlüsselwörter aktiv.
+- **Kein Vektor** an einem Eintrag lässt ihn aus. Laut seinem Hilfetext überspringt das Vektorisieren aller Einträge diesen Eintrag und entfernt ein gespeichertes Embedding. Der Eintrag wird weiterhin über Schlüsselwörter aktiv.
 
 ### Nach einem Wechsel des Embedding-Modells
 

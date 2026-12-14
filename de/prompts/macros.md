@@ -101,10 +101,10 @@ Diese vier Makros funktionieren nur im Conversation Mode. In allen anderen Modi 
 
 | Makro | Ergibt |
 | --- | --- |
-| `{{convo_display}}` | Den **Convo Display Name** des Charakters, oder den Kartennamen, wenn das Feld leer ist. |
-| `{{char_about}}` | Das aktuelle **About Me** des Charakters (die Überschreibung für diesen Chat, falls gesetzt, sonst den Kartenstandard). |
+| `{{convo_display}}` | Den Wert unter **Anzeigename in Conversation** des Charakters, oder den Kartennamen, wenn das Feld leer ist. |
+| `{{char_about}}` | Das aktuelle **Über mich** des Charakters (die Überschreibung für diesen Chat, falls gesetzt, sonst den Kartenstandard). |
 | `{{persona_about}}` | Das aktuelle About Me deiner Persona. |
-| `{{convo_behavior}}` | Den Text **Convo Behavior** des Charakters, aber nur, wenn seine Einfügeeinstellung ihn an diesem Makro platziert. |
+| `{{convo_behavior}}` | Den Text **Verhalten in Conversation** des Charakters, aber nur, wenn seine Einfügeeinstellung ihn an diesem Makro platziert. |
 
 Bearbeiten kannst du diese Felder im Bereich **Conversation-Profil** im **Charakter-Editor** und im **Persona-Editor**. Die komplette Einrichtung beschreibt [Conversation-Mode-Profile](../conversation/profiles.md).
 
@@ -144,7 +144,7 @@ Der Wert von `{{lastGenerationType}}` ist eine schlichte Bezeichnung. In der App
 
 `{{gameStoryboardKeyframeCount}}` steht den GM-Prompts im Game Mode zur Verfügung, auch dem eingebauten **Storyboard Game Prompt**. Der Wert ist ein erzählerischer Richtwert, keine Vorgabe für exakt so viele Absätze. Enthält ein Zug zu wenige eigenständige visuelle Momente, liefert die Storyboard-Planung weiterhin weniger Aufnahmen.
 
-Das Makro `{{agent::TYPE}}` fügt die gespeicherte Ausgabe eines Agenten ein, also eines Helfers im Hintergrund, der etwa einen Szenen-Tracker füllt. Am einfachsten fügst du es im **Preset Editor** hinzu: Klick auf **Add Section** (Abschnitt hinzufügen), öffne die Gruppe **Agent Sections** und wähl einen Agenten aus. Marinara legt einen Abschnitt an, der bereits das passende `{{agent::TYPE}}`-Tag enthält. Dieses Makro wird zuletzt aufgelöst, deshalb kann Agent-Text keine weiteren Makros in deinen Prompt einschleusen.
+Das Makro `{{agent::TYPE}}` fügt die gespeicherte Ausgabe eines Agenten ein, also eines Helfers im Hintergrund, der etwa einen Szenen-Tracker füllt. Am einfachsten fügst du es im **Preset Editor** hinzu: Klick auf **Abschnitt hinzufügen**, öffne die Gruppe **Agenten-Abschnitte** und wähl einen Agenten aus. Marinara legt einen Abschnitt an, der bereits das passende `{{agent::TYPE}}`-Tag enthält. Dieses Makro wird zuletzt aufgelöst, deshalb kann Agent-Text keine weiteren Makros in deinen Prompt einschleusen.
 
 In der **Prompt-Vorlage** eines Agenten fügt `{{agent::TYPE}}` den gespeicherten Zustand eines im Chat aktiven Trackers ein: `world-state`, `character-tracker`, `persona-stats`, `quest`, `custom-tracker`, `inventory-tracker` oder `beholder`. Es ist derselbe Text wie im Preset-Abschnitt des Trackers, nur ohne den Hinweis, den Zustand nicht erneut zu beschreiben, wenn das Preset Markdown nutzt. Bei einer normalen Antwort sieht der Agent den Zustand davor. Führst du einen Post-Processing-Agenten erneut für eine Nachricht aus, sieht er deren gespeicherten Zustand.
 

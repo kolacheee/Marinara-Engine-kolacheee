@@ -38,15 +38,17 @@ http://127.0.0.1:7860
 
 `127.0.0.1`은 이 기기를 뜻합니다. `7860`은 앱이 요청을 받는 번호인 기본 포트입니다. 런처(Marinara를 시작하는 스크립트)는 같은 네트워크의 다른 기기도 Marinara에 접속할 수 있게 하지만, 로그인을 설정하기 전까지 그 기기들은 차단됩니다. Docker나 Podman 설치는 포트 줄을 바꾸기 전까지 이 기기에서만 응답합니다. [컨테이너로 실행하기](installation/containers.md#open-marinara-from-another-device)를 참고하세요.
 
-## 휴대폰에서 Marinara 열기
+## 휴대폰에서 Marinara 열기(같은 Wi-Fi)
 
-1. 컴퓨터, 홈 서버 또는 Android 휴대폰에 Marinara를 설치하고 시작하세요.
-   Docker나 Podman이라면 먼저 [다른 기기에서 Marinara 열기](installation/containers.md#open-marinara-from-another-device)를 따라 하세요.
-2. 그 기기에서 로그인을 설정하세요. [원격 접근](REMOTE_ACCESS.md#option-1-login-recommended)을 참고하세요.
-3. 그 기기의 IP 주소를 찾으세요. 방법은 [자주 묻는 질문](FAQ.md#how-do-i-access-marinara-engine-from-my-phone-or-another-device)에 나와 있습니다.
-4. 휴대폰에서 `http://` 뒤에 IP 주소와 `:7860`을 붙인 주소를 여세요.
+집의 컴퓨터에서 Marinara를 실행하고 같은 Wi-Fi에 연결된 휴대폰이나 태블릿으로 여는 일반적인 경우입니다.
 
-iPhone이라면 [iOS / iPadOS](installation/ios-pwa.md)를 참고하세요.
+1. 컴퓨터에서 런처인 `start.bat`, `start.sh`, `start-termux.sh` 또는 Windows 설치 프로그램으로 Marinara를 시작하세요. 런처는 다른 기기의 연결을 허용합니다. 대신 `pnpm start`를 쓴다면 먼저 `.env` 파일에 `HOST=0.0.0.0`을 추가하세요. Docker나 Podman이라면 먼저 [다른 기기에서 Marinara 열기](installation/containers.md#open-marinara-from-another-device)를 따라 하세요.
+2. 로그인을 설정하세요. 컴퓨터에서 `http://localhost:7860`을 열고 **Settings → Advanced → Access**(설정 → 고급 → 접근)로 이동해 **Remote login**(원격 로그인)에서 사용자 이름과 비밀번호를 설정하세요. (또는 휴대폰에서 Marinara를 여세요. 접근을 차단하는 페이지에 서버 로그의 일회용 설정 코드를 입력할 수 있습니다.)
+3. 컴퓨터의 로컬 IP 주소를 찾으세요. Windows에서는 `ipconfig`를 실행하고 **IPv4 Address**를 확인하세요. macOS나 Linux에서는 `hostname -I`를 실행하세요. 주소는 `192.168.1.50`과 같은 형태입니다.
+4. 같은 Wi-Fi에 연결된 휴대폰의 브라우저에서 `http://192.168.1.50:7860`을 여세요. 실제 주소를 사용하고, `PORT`를 바꿨다면 해당 포트를 쓰세요.
+5. 사용자 이름과 비밀번호로 로그인하세요. 브라우저는 로그인 상태를 유지합니다.
+
+집 밖이나 다른 네트워크에서는 Tailscale을 쓰세요. [Tailscale로 어디서나 연결하기](REMOTE_ACCESS.md#connect-from-anywhere-with-tailscale)를 참고하세요. iPhone이라면 [iOS / iPadOS](installation/ios-pwa.md)를 참고하세요. 페이지가 열리지 않으면 [문제 해결](TROUBLESHOOTING.md)을 참고하세요.
 
 ## 설치 후
 

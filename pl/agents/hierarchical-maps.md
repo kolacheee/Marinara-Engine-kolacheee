@@ -86,7 +86,7 @@ Strona World Maps pokazuje zainstalowaną wersję i gotowość pakietu, bibliote
 
 1. Otwórz czat Roleplay i kliknij **Ustawienia czatu**.
 2. Włącz przełącznik **Włącz agentów**.
-3. W sekcji **Tracker Agents** włącz pakiet **World Maps**.
+3. W sekcji **Narzędzia przygodowe** włącz pakiet **World Maps**.
 4. Otwórz edytor **Edit world map** albo bibliotekę **World map library**. W obsługiwanych wersjach Engine tę samą bibliotekę otwiera ikona globusa na górnym pasku na komputerze. Na telefonie użyj globusa w panelu bocznym Chats.
 
 Biblioteka działa tak samo, niezależnie od tego, gdzie ją otworzysz. Przycisk **Add to chat** tworzy niezależną kopię szablonu, a przycisk **Link to chat** podpina trwały wspólny świat.
@@ -663,7 +663,7 @@ dane. Nie edytuj wyeksportowanego pliku JSON, żeby obejść te zabezpieczenia.
 
 ### Brakuje pakietu World Maps w panelu Ustawienia czatu
 
-Zainstaluj pakiet i uruchom aplikację Marinara Engine ponownie. Czat musi być typu Roleplay albo Game. Włącz przełącznik **Włącz agentów**, a potem pakiet **World Maps** w sekcji **Tracker Agents**.
+Zainstaluj pakiet i uruchom aplikację Marinara Engine ponownie. Czat musi być typu Roleplay albo Game. Włącz przełącznik **Włącz agentów**, a potem pakiet **World Maps** w sekcji **Narzędzia przygodowe**.
 
 ### Brakuje przycisku Add to chat albo Link to chat w bibliotece światów
 

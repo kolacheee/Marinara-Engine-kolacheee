@@ -124,7 +124,7 @@ Docker Desktop, OrbStack और rootless Docker पर लॉगिन **Setting
 docker compose pull && docker compose up -d
 ```
 
-Podman के साथ इसकी जगह `podman compose` इस्तेमाल करें। ऐप में **Settings → Advanced → Updates → Check for Updates** (सेटिंग्स → एडवांस्ड → अपडेट → अपडेट जाँचें) इमेज टैग और यही कमांड दिखाता है। कंटेनर के लिए ऐप खुद अपडेट लागू नहीं कर सकता।
+Podman के साथ इसकी जगह `podman compose` इस्तेमाल करें। ऐप में **सेटिंग्स → एडवांस्ड → अपडेट → अपडेट जाँचें** इमेज टैग और यही कमांड दिखाता है। कंटेनर के लिए ऐप खुद अपडेट लागू नहीं कर सकता।
 
 किसी पुराने रिलीज़ पर वापस जाने के लिए `docker-compose.yml` की `image:` वाली पंक्ति में उसका टैग लिखें, फिर `docker compose up -d` चलाएँ। उससे पहले [पुराने वर्ज़न पर वापस जाना](../UPGRADING.md#downgrading-to-an-older-version) पढ़ें। नए बिल्ड का सेव किया हुआ डेटा पुराने बिल्ड नहीं खोल सकते।
 

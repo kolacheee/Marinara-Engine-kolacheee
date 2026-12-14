@@ -24,11 +24,11 @@
 
 ### 페르소나 질문 추가하기
 
-**Persona Questions**(페르소나 질문) 아래에서 **Add Question**(질문 추가)을 클릭하세요. 각 질문은 프리셋 변수, 즉 답변으로 채워지는 이름 붙은 빈칸처럼 동작합니다. [Preset Editor와 프롬프트 관리](../prompts/presets.md)를 참고하세요. 카드 하나에 질문을 최대 100개까지 넣을 수 있습니다.
+**Persona questions**(페르소나 질문) 아래에서 **Add question**(질문 추가)을 클릭하세요. 각 질문은 프리셋 변수, 즉 답변으로 채워지는 이름 붙은 빈칸처럼 동작합니다. [Preset Editor와 프롬프트 관리](../prompts/presets.md)를 참고하세요. 카드 하나에 질문을 최대 100개까지 넣을 수 있습니다.
 
 | 필드 | 하는 일 |
 | --- | --- |
-| **Variable Name**(변수 이름) | 필드 안에서 쓰는 이름입니다. 예를 들면 `faction`입니다. 영문자, 숫자, 밑줄을 쓰고, 영문자나 밑줄로 시작하세요. 이름은 대소문자를 구분하므로 `Gender`와 `gender`는 서로 다릅니다. |
+| **Variable name**(변수 이름) | 필드 안에서 쓰는 이름입니다. 예를 들면 `faction`입니다. 영문자, 숫자, 밑줄을 쓰고, 영문자나 밑줄로 시작하세요. 이름은 대소문자를 구분하므로 `Gender`와 `gender`는 서로 다릅니다. |
 | **Question (shown to user)**(질문(사용자에게 표시)) | 플레이어가 읽는 질문입니다. `What does {{player}} look like?`처럼 앞선 답변을 쓸 수 있습니다. `{{char}}`는 카드의 이름이고 `{{user}}`는 플레이어의 이름입니다. |
 | **Options**(옵션) | 질문을 선택지로 바꿉니다. 첫 번째 옵션이 기본으로 선택됩니다. 옵션이 없으면 플레이어가 자유롭게 답을 입력합니다. |
 | **Value**(값) | 페르소나에 들어가는 내용입니다. 대소문자는 입력한 그대로 유지되며, 값 안의 매크로는 채워집니다. 비워 두면 옵션의 라벨을 씁니다. 답이 문장 중간에 들어간다면 `ranger`처럼 소문자 값을 쓰세요. |
@@ -64,7 +64,7 @@ Role: {{player}} is a {{class}} sworn to {{faction}}.
 
 ### 캐릭터 질문
 
-같은 탭에는 두 번째 목록인 **Character Questions**(캐릭터 질문)가 있습니다. 페르소나 질문처럼 동작하지만, 답변은 페르소나가 아니라 채팅에 저장됩니다. 이름은 카드 자체의 필드(**Description**, **Personality**, **Backstory**, **Appearance**, **Scenario**) 중 하나에 넣으세요. 모델이 읽는 필드가 바로 이 필드들이기 때문입니다. Conversation 채팅에서는 모델이 **Convo**(대화(콘보)) 탭의 **About Me**(내 소개)와 **Convo Behavior**(대화(콘보) 동작)도 읽으므로, 그곳에 넣은 이름도 작동하며 Convo 탭에도 같은 **Available variables**가 있습니다.
+같은 탭에는 두 번째 목록인 **Character questions**(캐릭터 질문)가 있습니다. 페르소나 질문처럼 동작하지만, 답변은 페르소나가 아니라 채팅에 저장됩니다. 이름은 카드 자체의 필드(**Description**, **Personality**, **Backstory**, **Appearance**, **Scenario**) 중 하나에 넣으세요. 모델이 읽는 필드가 바로 이 필드들이기 때문입니다. Conversation 채팅에서는 모델이 **Convo**(대화(콘보)) 탭의 **About me**(내 소개)와 **Convo behavior**(대화(콘보) 동작)도 읽으므로, 그곳에 넣은 이름도 작동하며 Convo 탭에도 같은 **Available variables**가 있습니다.
 
 ```text
 {{char}} treats {{relationshipToUser}} with open warmth.

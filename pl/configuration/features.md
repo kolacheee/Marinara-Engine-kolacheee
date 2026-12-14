@@ -3,25 +3,40 @@
 Niektóre zachowania serwera są opcjonalne. Wszystkie przełączniki są początkowo wyłączone z wyjątkiem **Odzyskuj usunięte wiadomości czatu**, który jest włączony, aby usuniętą wiadomość można było przywrócić przyciskiem **Cofnij**. Znajdują się w różnych miejscach w **Ustawieniach**:
 
 - **Stabilne wybory lorebooka**, **Statystyki aktywacji lorebooka** i **Wektory włączone dla nowych lorebooków**: **Ustawienia → Zaawansowane → Księgi wiedzy**.
-- **Ponawiaj nieudane wywołania dostawcy**: **Ustawienia → Zaawansowane → Limity czasu i ponawianie**.
-- **Odzyskuj usunięte wiadomości czatu**: **Ustawienia → Dane → Kopie zapasowe i przywracanie**.
+- **Ponawiaj nieudane wywołania dostawcy** i **Shuffle z wagami**: **Ustawienia → Zaawansowane → Limity czasu i ponawianie**.
+- **Odzyskuj usunięte wiadomości czatu**: **Ustawienia → Dane → Ostatnio usunięte**.
 
-W klasycznym układzie wyszukaj nazwę przełącznika w ustawieniach.
+Możesz też wyszukać nazwę przełącznika w ustawieniach: każdy przełącznik ma własny wynik.
 
 Zmiany obowiązują od razu, bez restartu serwera ani odświeżania strony.
 
 ## Przegląd
 
-| Przełącznik | Klucz ustawienia | Domyślnie | Zmienna środowiskowa |
-| --- | --- | --- | --- |
-| **Stable lorebook picks** (stałe wybory lorebooka) | `stableLorebookGroupPicks` | Wyłączony | `LOREBOOK_STABLE_GROUP_WINNERS` |
-| **Retry failed provider calls** (ponawiaj nieudane wywołania dostawcy) | `providerRetry` | Wyłączony | `PROVIDER_RETRY_TRANSIENT_ERRORS` |
-| **Lorebook activation stats** (statystyki aktywacji lorebooków) | `usageAndActivationStats` | Wyłączony | brak |
-| **Odzyskuj usunięte wiadomości czatu** | `messageTrash` | Włączone | brak |
-| **Wektory włączone dla nowych lorebooków** | `newLorebookVectors` | Wyłączony | `LOREBOOK_NEW_BOOK_VECTORS` |
-| **Shuffle z wagami** | `weightedShuffle` | Wyłączone | brak |
+To jedyna lista przełączników. Inne przewodniki odsyłają tutaj.
 
-Wyszukanie nazwy przełącznika w ustawieniach prowadzi do niego.
+| Przełącznik | Domyślnie | Miejsce w ustawieniach | Zmienna środowiskowa | Wymaga restartu |
+| --- | --- | --- | --- | --- |
+| **Stabilne wybory lorebooka** | Wyłączony | **Ustawienia → Zaawansowane → Księgi wiedzy** | `LOREBOOK_STABLE_GROUP_WINNERS` | Nie |
+| **Ponawiaj nieudane wywołania dostawcy** | Wyłączony | **Ustawienia → Zaawansowane → Limity czasu i ponawianie** | `PROVIDER_RETRY_TRANSIENT_ERRORS` | Nie |
+| **Statystyki aktywacji lorebooka** | Wyłączony | **Ustawienia → Zaawansowane → Księgi wiedzy** | brak | Nie |
+| **Odzyskuj usunięte wiadomości czatu** | Włączone | **Ustawienia → Dane → Ostatnio usunięte** | brak | Nie |
+| **Wektory włączone dla nowych lorebooków** | Wyłączony | **Ustawienia → Zaawansowane → Księgi wiedzy** | `LOREBOOK_NEW_BOOK_VECTORS` | Nie |
+| **Shuffle z wagami** | Wyłączone | **Ustawienia → Zaawansowane → Limity czasu i ponawianie** | brak | Nie |
+
+"Wymaga restartu" dotyczy zarówno przełącznika, jak i jego zmiennej: zmiana w ustawieniach działa od razu, a zmiana zmiennej w `.env` obowiązuje, gdy tylko Marinara odczyta plik (zobacz [Restart lub przeładowanie bez restartu](../CONFIGURATION.md#restart-or-hot-reload)). Klucze ustawień podano w sekcji [Przełączniki](#switches).
+
+## Przełączniki serwera w .env
+
+To nie są przełączniki funkcji, ale włączają kod innych osób albo funkcję serwera, więc często pojawiają się w pytaniach razem z nimi. Każdy jest domyślnie wyłączony i ustawia się go tylko w `.env`.
+
+| Zmienna | Co odblokowuje | Wymaga restartu |
+| --- | --- | --- |
+| `CUSTOM_TOOL_SCRIPT_ENABLED` | Typ **Skrypt** w edytorze własnych narzędzi. Zobacz [Własne narzędzia](../extending/custom-tools.md#script). | Nie |
+| `ENABLE_EXTERNAL_EXTENSIONS` | Przełącznik **Zezwalaj na import rozszerzeń innych firm** w **Ustawienia → Zaawansowane → Bezpieczeństwo**. Zobacz [Rozszerzenia osobiste](../extending/personal-extensions.md#allow-third-party-imports). | Nie |
+| `ENABLE_CUSTOM_AGENT_REPOS` | Repozytoria agentów w serwisie GitHub w **Biblioteka → Agenci → Własne źródła**, przy włączonym **Zezwalaj na import własnych agentów**. | Nie |
+| `MULTIPLAYER_ENABLED` | Pokoje wieloosobowe. Zobacz [Opcjonalny tryb wieloosobowy](../CONFIGURATION.md#optional-multiplayer). | Tak |
+
+"Nie" oznacza, że Marinara sama odczytuje zmianę w `.env`. Potem odśwież stronę, żeby aplikacja ją zobaczyła. Jeśli obserwowanie `.env` jest wyłączone (`MARINARA_ENV_WATCH=0`), zamiast tego uruchom aplikację ponownie.
 
 ## Gdzie zapisano ustawienia
 
@@ -86,7 +101,7 @@ Wyłączone: każdy model w puli ma taką samą szansę jak wcześniej. Zapisane
 ## Pierwszeństwo
 
 1. **Zmienna środowiskowa.** Jeśli jest ustawiona, wygrywa z zapisanym przełącznikiem zarówno przy włączaniu, jak i wyłączaniu. Settings pokazuje blokadę z nazwą zmiennej. Pusta wartość oznacza brak ustawienia.
-2. **Zapisany przełącznik.** Wartość zapisana w Ustawienia > Zaawansowane > Księgi wiedzy.
+2. **Zapisany przełącznik.** Wartość zapisana w ustawieniach, w miejscu podanym w tabeli [Przegląd](#overview).
 3. **Domyślne.** Wyłączone z wyjątkiem **Odzyskuj usunięte wiadomości czatu**, który jest włączony.
 
 | Zmienna | Steruje | Wartości |

@@ -15,7 +15,7 @@ Zanim zaczniesz: najpierw zainstaluj agenta. Otwórz **Biblioteka → Agenci**, 
 1. Otwórz czat.
 2. Otwórz **Ustawienia czatu** i znajdź sekcję **Agents**.
 3. Włącz **Włącz agentów**. To główny przełącznik: kiedy jest wyłączony, w tym czacie nie działa żaden agent.
-4. Kliknij **Add Agent** (dodanie agenta), otwórz grupę, do której należy agent (na przykład **Writer Agents** (agenci piszący) albo **Misc Agents** (pozostali agenci)), i wybierz go.
+4. Kliknij **Dodaj agenta**, otwórz grupę, do której należy agent (na przykład **Pomoc w pisaniu** albo **Obrazy i dźwięk**, te same sekcje co na stronie Agenci), i wybierz go.
 
 Dodani agenci pojawiają się jako aktywni, każdy z małym przyciskiem usuwania. Agentów można dodawać i usuwać w każdej chwili.
 
@@ -25,9 +25,9 @@ Jeśli agent nie zadziałał, sprawdź, czy **Włącz agentów** jest włączone
 
 ### Więcej opcji w sekcji Agents
 
-Te opcje są w tej samej sekcji **Agents**.
+Te opcje są w tej samej sekcji **Agents**. Karta ustawień agenta, taka jak **Sterowanie trackerami** albo **Illustrator**, początkowo jest zwinięta do jednego wiersza: nazwy i opisu działania. Kliknij ją, żeby ją otworzyć. Otwarta jest jedna karta naraz, więc otwarcie kolejnej zwija poprzednią, a grupy dodawania agentów pozostają widoczne. Każdy czat pamięta, którą kartę pozostawiono otwartą.
 
-- **Menu agentów** (menu agentów; tylko Roleplay): kliknij nazwę agenta, aby przejść do jego ustawień.
+- **Menu agentów** (menu agentów; tylko Roleplay): kliknij nazwę agenta, aby otworzyć jego kartę ustawień i do niej przejść.
 - **Sterowanie trackerami** (sterowanie trackerami; tylko Roleplay): zwinięta karta z opisanymi niżej opcjami trackerów.
 - **Agent Suite**: otwiera podgląd, w którym można przeczytać i zmienić to, co agenci zapisali dla tego czatu.
 - **Przeglądaj wyniki agentów**: sprawia, że zmiany w lorebooku, podsumowaniu i karcie postaci czekają na twoje zatwierdzenie. W trybie Roleplay ta opcja jest w karcie **Sterowanie trackerami**. Zobacz [Zatwierdzanie zapisów agentów i Agent Suite](approvals-and-agent-suite.md).
@@ -65,7 +65,9 @@ Każdy agent działa w jednym punkcie wokół odpowiedzi, nazywanym jego **pipel
 
 ## Sprawdzanie, którego modelu używa każdy agent
 
-Każdy agent w panelu **Agenci** pokazuje model, którego używa podczas pracy, więc możesz sprawdzić wszystkich agentów bez otwierania ich edytorów. Gdy czat jest otwarty, grupa **W tym czacie** pokazuje jego agentów.
+W nowym układzie otwórz agenta z **Biblioteka → Agenci**. **Zastąpienie połączenia** w jego edytorze pokazuje własny model agenta. Gdy pole jest puste, agent używa modelu przypisanego do zadania **Agenci** (**Biblioteka → Połączenia → Zadania ›**) albo modelu czatu. Sama lista **Agenci** nie pokazuje modeli.
+
+Panel **Agenci** w klasycznym układzie pokazuje model w wierszu każdego agenta, więc możesz sprawdzić wszystkich agentów bez otwierania ich edytorów. Gdy czat jest otwarty, grupa **W tym czacie** pokazuje jego agentów. Każdy wiersz zawiera:
 
 - Etykieta przed modelem wskazuje, skąd pochodzi wybór modelu. **Zastąpienie** oznacza własne ustawienie **Zastąpienie połączenia** agenta. **Dziedziczone** oznacza model przypisany do zadania **Agenci** w panelu **Połączenia** albo model czatu. **Zastąpienie w czacie** oznacza model wybrany dla tego agenta w ustawieniach tego czatu.
 - **Jeśli zawiedzie** podaje model, który ma przejąć pracę, gdy model agenta zawiedzie, albo **brak**. Pokazuje konfigurację, która może różnić się od modelu użytego przy ostatniej odpowiedzi.
@@ -94,7 +96,7 @@ Otwórz **Biblioteka → Agenci**. Działa na komputerze i na telefonie.
 - Agent przeznaczony dla nowszej wersji aplikacji Marinara pokazuje **Needs app update** (wymaga aktualizacji aplikacji) zamiast **Pobierz**. Zaktualizuj aplikację, a potem go pobierz. **Zainstaluj wszystkie** pomija takiego agenta.
 - Menu **⋯** obok tytułu zawiera opcje **Update all** (aktualizacja wszystkich), **Install all** (instalacja wszystkich), **Refresh catalog** (odświeżenie katalogu) i **Uninstall all** (odinstalowanie wszystkich).
 
-Zainstalowani agenci trafiają do grup **Apps**, **Writer Agents**, **Tracker Agents** (agenci trackerów) i **Misc Agents**, a dodatkowo jest grupa **Custom Agents** (agenci własni) na agentów, których tworzysz. **Apps** to pakiety z własną zakładką Home, takie jak Noodle i Slurp. Używa się ich osobno, zamiast dodawać je do czatu.
+Formularz nowego czatu i **Ustawienia czatu → Agenci** grupują zainstalowanych agentów w tych samych sekcjach, a dodatkowo w sekcji **Własni agenci** na agentów, których tworzysz. **Apps** to pakiety z własną zakładką Home, takie jak Noodle i Slurp. Używa się ich osobno, zamiast dodawać je do czatu.
 
 Pakiet oznaczony **Rules** (zasady) nie jest agentem. Dodaje zestaw zasad trybu Game Mode, na przykład 5e (SRD 5.1), który wybiera się w **Rules** podczas tworzenia gry. Zobacz [Gra z zestawem zasad](../game/rulesets.md). Pakiet 5e jest wersją podglądową, więc katalog pokazuje go tylko w aplikacji Engine na gałęzi `staging`.
 

@@ -42,7 +42,7 @@ CharacterTavern rehízo su sitio y ya no ofrece la conexión que Marinara usaba.
 
 1. Haz clic en **Open CharacterTavern** (Abrir CharacterTavern) en el aviso. El sitio se abre en una pestaña nueva.
 2. Descarga el archivo de la tarjeta desde character-tavern.com.
-3. Haz clic en **Import Character** (Importar personaje) en el aviso y elige el archivo. Consulta [Importar y exportar tarjetas de personaje](import-export.md).
+3. Haz clic en **Importar personaje** en el aviso y elige el archivo. Consulta [Importar y exportar tarjetas de personaje](import-export.md).
 
 Los personajes que ya importaste desde CharacterTavern siguen en tu biblioteca.
 
@@ -90,7 +90,7 @@ En **Wyvern**, las casillas **Lorebook** y **Alt Greetings** y los cuadros de to
 
 Haz clic en un resultado para abrir su vista de detalle. **Back to results** (Volver a los resultados) regresa a la lista.
 
-La vista de detalle muestra el avatar, el nombre, el creador, un lema corto, hasta veinte chips de etiqueta y un enlace **View on** a la página original. Debajo están los detalles completos cuando la fuente los proporciona, con encabezados como **Creator's Notes**, **Personality**, **Scenario**, **First Message** y **Alternate Greetings**. Aparece una insignia ámbar **Has embedded lorebook** (Tiene lorebook incrustado) cuando la tarjeta lleva un lorebook. Si una fuente no devuelve detalles, la vista dice que aun así puedes importar con la información básica.
+La vista de detalle muestra el avatar, el nombre, el creador, un lema corto, hasta veinte chips de etiqueta y un enlace **View on** a la página original. Debajo están los detalles completos cuando la fuente los proporciona, con encabezados como **Creator's Notes**, **Personality**, **Scenario**, **First Message** y **Saludos alternativos**. Aparece una insignia ámbar **Has embedded lorebook** (Tiene lorebook incrustado) cuando la tarjeta lleva un lorebook. Si una fuente no devuelve detalles, la vista dice que aun así puedes importar con la información básica.
 
 ## Importar un personaje
 
@@ -101,7 +101,7 @@ Antes de empezar: para chatear con el personaje necesitarás una conexión de te
 3. Haz clic en **Import** (Importar). Se abre una ventana **Import Card** (Importar tarjeta) que pregunta **Where should this card live?** (¿Dónde debe guardarse esta tarjeta?).
 4. Opcionalmente, marca **Split description into fields** (Dividir la descripción en campos). Consulta [Opciones de importación](import-export.md#import-options).
 5. Haz clic en **Import as Character** (Importar como personaje) para añadirla a **Characters**, o en **Import as Persona** (Importar como persona) para añadirla a **Personas**.
-6. Si la tarjeta tiene un lorebook incrustado, un panel **Embedded lorebook found** (Lorebook incrustado encontrado) muestra cuántas entradas tiene. Haz clic en **Import Lorebook** (Importar lorebook) para crear además un lorebook independiente, o en **No Import** (No importar) para mantenerlo solo dentro de la tarjeta. **Back** (Atrás) vuelve al paso 5.
+6. Si la tarjeta tiene un lorebook incrustado, un panel **Embedded lorebook found** (Lorebook incrustado encontrado) muestra cuántas entradas tiene. Haz clic en **Importar lorebook** para crear además un lorebook independiente, o en **No Import** (No importar) para mantenerlo solo dentro de la tarjeta. **Back** (Atrás) vuelve al paso 5.
 7. Espera mientras el botón muestra **Importing...** (Importando...). Un mensaje dice `Imported "Name" successfully!`
 8. Abre **Characters** (o **Personas**) para encontrarlo.
 

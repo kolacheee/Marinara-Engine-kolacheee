@@ -5,7 +5,7 @@
 ## 가장 먼저 해 볼 것
 
 1. 페이지를 강제로 새로 고치세요. Windows나 Linux에서는 <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>R</kbd>, Mac에서는 <kbd>⌘</kbd>+<kbd>Shift</kbd>+<kbd>R</kbd>을 누르세요.
-2. 서버 콘솔(Marinara를 실행하는 터미널 창)에 빨간색 오류 줄이 있는지 확인하세요. 대개 그 줄이 진짜 원인을 알려 줍니다. 서버가 다른 곳(NAS, VPS, Docker)에서 실행된다면 **Settings → Advanced → Open Console**(설정 → 고급 → 콘솔 열기)을 열어 앱에서 같은 줄을 읽으세요.
+2. 서버 콘솔(Marinara를 실행하는 터미널 창)에 빨간색 오류 줄이 있는지 확인하세요. 대개 그 줄이 진짜 원인을 알려 줍니다. 서버가 다른 곳(NAS, VPS, Docker)에서 실행된다면 **Settings → Advanced → Troubleshooting → Open console**(설정 → 고급 → 문제 해결 → 콘솔 열기)을 열어 앱에서 같은 줄을 읽으세요.
 3. 도움을 요청하려면 먼저 **Debug mode**(디버그 모드)를 켜세요. [도움 더 받기](#get-more-help)를 참고하세요.
 
 <a id="my-character-does-not-reply"></a>
@@ -50,20 +50,20 @@
 
 1. **Settings → Advanced → Troubleshooting**(설정 → 고급 → 문제 해결)을 열고 **Show tap timings**를 켜세요. 이 기기에만 적용됩니다.
 2. 평소처럼 앱을 쓰세요. 왼쪽 아래의 작은 어두운 상자에 최근 탭한 항목이 표시됩니다.
-3. 각 줄에는 탭한 항목과 `shown · smooth · longest frame · server`가 차례로 표시됩니다. 시간 단위는 모두 밀리초(ms, 1초의 1,000분의 1)입니다.
+3. 각 줄에는 탭한 항목과 `shown · smooth · longest frame · loads`가 차례로 표시됩니다. 시간 단위는 모두 밀리초(ms, 1초의 1,000분의 1)입니다.
 
 | 측정값 | 의미 |
 | --- | --- |
 | **shown** | 탭한 뒤 화면이 처음 바뀔 때까지 걸린 시간입니다. |
 | **smooth** | 화면이 바뀌는 동작을 마칠 때까지 걸린 시간입니다. 초록색이면 양호합니다. 400을 넘으면 빨간색으로 바뀌며, 기다림이 느껴집니다. |
 | **longest frame** | 그동안 한 번에 가장 오래 끊긴 시간입니다. |
-| **server** | 탭으로 발생한 요청 수와 마지막 요청이 끝난 시점입니다. 대시는 요청이 없다는 뜻입니다. |
+| **loads** | 탭으로 발생한 요청 수와 마지막 요청이 끝난 시점입니다. 대시는 요청이 없다는 뜻입니다. |
 
 시도해 볼 방법은 다음과 같습니다.
 
-- **server**가 **smooth**의 대부분을 차지하면 화면이 아니라 서버나 네트워크에서 기다리는 것입니다. 같은 Wi-Fi에 있는 서버가 인터넷으로 접속하는 서버보다 빠릅니다.
-- **smooth**가 높고 **server**가 대시이면 화면이 느린 것입니다. 테마를 잠시 끄고(<kbd>Esc</kbd>를 세 번 누르거나 주소 끝에 `?safe`를 붙이세요) 같은 항목을 다시 탭하세요. 훨씬 빨라지면 테마가 원인입니다. 제작자에게 알리거나 [테마를 빠르게 유지하기](appearance/theme-author-guide.md#keeping-a-theme-fast)를 참고하세요.
-- **Settings → Appearance → Effects**(설정 → 모양 → 효과)에는 **Reduce Ambient Animations & Effects**(앰비언트 애니메이션 및 효과 줄이기)와 **Reduced paint effects**(렌더링 효과 간소화)가 있습니다. 둘 다 느린 기기에서 화면을 더 부드럽게 만듭니다.
+- **loads**가 **smooth**의 대부분을 차지하면 화면이 아니라 서버나 네트워크에서 기다리는 것입니다. 같은 Wi-Fi에 있는 서버가 인터넷으로 접속하는 서버보다 빠릅니다.
+- **smooth**가 높고 **loads**가 대시이면 화면이 느린 것입니다. 테마를 잠시 끄고(<kbd>Esc</kbd>를 세 번 누르거나 주소 끝에 `?safe`를 붙이세요) 같은 항목을 다시 탭하세요. 훨씬 빨라지면 테마가 원인입니다. 제작자에게 알리거나 [테마를 빠르게 유지하기](appearance/theme-author-guide.md#keeping-a-theme-fast)를 참고하세요.
+- **Settings → Appearance → Effects**(설정 → 모양 → 효과)에는 **Reduce ambient effects**(앰비언트 효과 줄이기)와 **Reduced paint effects**(렌더링 효과 간소화)가 있습니다. 둘 다 느린 기기에서 화면을 더 부드럽게 만듭니다.
 
 느린 부분을 제보할 때는 해당 항목의 탭 시간 측정 줄을 함께 보내세요. 끝나면 **Show tap timings**를 다시 끄세요.
 
@@ -88,11 +88,18 @@ CSRF_TRUSTED_ORIGINS=http://203.0.113.10:7831,https://chat.example.com
 | **No API connection configured for this chat** | 채팅에 연결이 없습니다. **Connections**에서 연결을 추가한 다음 채팅에 지정하세요. [AI 제공자에 연결하기](connections/connecting-to-a-provider.md)를 참고하세요. |
 | 모델이 파라미터를 받지 않는 경우 | **Chat settings → Advanced parameters**(채팅 설정 → 고급 매개변수)를 열고 토스트에 나온 파라미터 옆의 스위치를 끄세요. |
 | 모델이 파라미터가 필요하다고 하는 경우 | 그 파라미터의 스위치를 켜세요. |
-| **This model's chat template needs user and assistant messages to take turns** | llama.cpp에서 실행하는 Mistral 기반 모델 같은 일부 로컬 모델은 메시지가 번갈아 와야 합니다. Marinara는 연달아 이어진 메시지를 합친 뒤 한 번 다시 시도합니다. 그래도 계속되면 **Chat settings → Advanced parameters**에서 **Post-Processing Messages**(메시지 후처리)를 **Single User Message**(단일 사용자 메시지)로 설정하거나, 덜 엄격한 채팅 템플릿으로 모델을 실행하세요. |
+| **This model's chat template needs user and assistant messages to take turns** | llama.cpp에서 실행하는 Mistral 기반 모델 같은 일부 로컬 모델은 메시지가 번갈아 와야 합니다. Marinara는 연달아 이어진 메시지를 합친 뒤 한 번 다시 시도합니다. 그래도 계속되면 **Chat settings → Advanced parameters**에서 **Post-processing messages**(메시지 후처리)를 **Send history as one message**(기록을 메시지 하나로 전송)로 설정하거나, 덜 엄격한 채팅 템플릿으로 모델을 실행하세요. |
 | **The AI returned an empty response. Try sending your message again.** | 다시 보내세요. 같은 문제가 반복되면 다른 모델이나 연결을 써 보세요. |
 | **The model declined this request** | 모델이 이 답변 작성을 거부했습니다. Game Mode에서는 [모델이 턴을 거부할 때](game/getting-started.md#the-model-declines-a-turn)를 참고하세요. 다른 모드에서는 다시 시도한 뒤 다른 모델, 프리셋이나 캐릭터 카드를 사용하세요. |
 | **A generation is already in progress for this chat** | 답변이 아직 스트리밍 중입니다. 기다리거나 **Stop**(중지)을 클릭한 다음 다시 시도하세요. |
 | **No connections are marked for the random pool** | 무작위 라우팅이 켜져 있지만 풀에 연결이 없습니다. 연결을 하나 추가하거나 무작위 라우팅을 끄세요. |
+| **The server refused the connection. It may be off, or the port may be wrong.**, **... refused the connection. Is that server running?**, **The server refused the connection. It may be off.** | 그 주소에서 요청을 받는 서버가 없습니다. 서버(Ollama, LM Studio, KoboldCpp 등)를 시작하고 연결 주소의 포트를 확인하세요. [로컬 또는 자체 호스팅 모델 연결하기](connections/local-self-hosted.md#test-the-connection)를 참고하세요. |
+| **Marinara couldn't reach the server. Check the address, and that the server is running.**, **Couldn't reach ...**, **Marinara could not reach ...**, **No answer at this address. Is the server running?**, **Couldn't get a reply: your AI connection couldn't be reached.** | Marinara가 응답을 받지 못했습니다. 주소에 오타가 없는지, 인터넷에 연결되어 있는지 확인하세요. 같은 네트워크의 다른 컴퓨터에 있는 서버라면 [다른 컴퓨터의 서버에 연결하기](connections/local-self-hosted.md#reach-a-server-on-another-computer)를 참고하세요. 터널 주소라면 만료되었을 수 있으므로 새 주소를 붙여넣으세요. |
+| **Couldn't reach the server. Check your connection, then use Retry on the reply.**, **Server unreachable** | 브라우저가 AI 서비스가 아니라 Marinara 자체와의 연결을 잃었습니다. Marinara가 아직 실행 중인지 확인한 다음 답변의 **Retry**(재시도)를 누르세요. Android에서는 [Termux를 포그라운드로 가져올 때까지 Marinara가 응답하지 않음](#marinara-stops-responding-until-termux-is-in-the-foreground)을 참고하세요. |
+| **The service turned the key down (401). Check the key, or sign in again.**, **Key not accepted (401). Check that you copied all of it.**, **Couldn't get a reply: your AI connection turned the request down. Check its key or account.** | 서비스가 키를 받아들이지 않았습니다(401 또는 403). 연결에 키를 공백 없이 다시 붙여넣고 계정이 활성 상태이며 크레딧이 있는지 확인하세요. |
+| **Nothing was found at this address or model ID (404). Check both.**, **The server answered 404. Check the address.**, **Address not found.** | 주소에 연결할 수 있지만 올바른 주소가 아닙니다. OpenAI 호환 주소는 보통 `/v1`으로 끝납니다(예: `http://localhost:1234/v1`). 모델 이름도 확인하세요. [주요 로컬 서버의 주소](connections/local-self-hosted.md#addresses-of-common-local-servers)를 참고하세요. |
+| **This model or its server doesn't accept tool calls. Pick a model that does.**, **One of Professor Mari's tools could not run.** | 일부 로컬 서버와 프록시처럼 Professor Mari의 연결이 도구 호출을 지원하지 않을 수 있습니다. 다른 연결이나 도구 호출을 지원하는 모델을 고르세요. [Professor Mari의 연결 고르기](home/professor-mari.md#pick-a-connection-for-her)를 참고하세요. |
+| **The server took too long to answer. It may be busy; try again in a moment.** | 서버가 제한 시간 안에 답하지 않았습니다. 로컬 서버가 아직 모델을 불러오는 중이거나 온라인 서비스가 바쁠 수 있습니다. 잠시 기다렸다가 다시 보내세요. 테스트 메시지는 120초 후에 중단됩니다. **Cancel**(취소)을 누르면 더 빨리 멈출 수 있습니다. |
 | 모든 메시지가 네트워크 오류로 실패하고, 컴퓨터가 프록시를 거쳐야만 인터넷에 접속할 수 있는 경우 | Marinara에 프록시를 알려 주세요. [아웃바운드 HTTP 프록시](CONFIGURATION.md#outbound-http-proxy)를 참고하세요. |
 
 ## 업데이트 후
@@ -301,7 +308,7 @@ pnpm --config.trustPolicy=off --config.confirmModulesPurge=false install --froze
 
 ## Card Browser 문제
 
-**Card Browser**(카드 브라우저)는 공개 캐릭터 사이트를 검색합니다. **Characters**(캐릭터) 패널이나 **Personas**(페르소나) 패널 위쪽의 **Download**(다운로드) 버튼으로 여세요.
+**Card Browser**(카드 브라우저)는 공개 캐릭터 사이트를 검색합니다. **Library → Characters**(라이브러리 → 캐릭터)나 **Library → Personas**(라이브러리 → 페르소나) 위쪽의 **Browse online**(온라인에서 찾아보기)으로 여세요. (클래식 레이아웃에서는 **Characters**(캐릭터)나 **Personas**(페르소나) 패널 위쪽의 **Download**(다운로드) 버튼입니다.)
 
 - **JannyAI에 Cloudflare 차단이 표시됨.** 같은 브라우저에서 JannyAI 사이트를 한 번 방문해 확인 절차를 통과한 다음 다시 시도하세요.
 - **다시 시작한 뒤 Pygmalion 로그인이 풀림.** 정상입니다. 이 로그인은 서버 메모리에만 있습니다. 로그인 창을 열고 토큰을 다시 붙여넣으세요.

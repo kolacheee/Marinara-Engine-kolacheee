@@ -40,9 +40,9 @@ Android 上还可以[下载最新 APK](https://github.com/Pasta-Devs/Marinara-En
 
 ## 每个 Conversation 聊天都有自己的日程吗？
 
-没有。日程属于角色，所以和这个角色的每个 Conversation 聊天都用同一份日程。在 **Character Editor → Convo → Weekly schedule**(角色编辑器 → Convo → 每周日程) 里编辑。
+没有。日程属于角色，所以和这个角色的每个 Conversation 聊天都用同一份日程。在角色编辑器的 **Conversation profile → Weekly schedule**(对话资料 → 每周日程) 下编辑。
 
-想在某个聊天里立刻得到回复，就在那个聊天的 Chat Settings 里关掉 **Conversation schedules**(Conversation 日程)。**dnd**(请勿打扰) 这样的手动状态覆盖仍然生效，而且它属于角色，在每个聊天里都适用。用 **clear**(清除) 移除它。
+想在某个聊天里立刻得到回复，就在那个聊天的 **Chat settings → Autonomous messaging**(聊天设置 → 自主消息发送) 里关掉 **Schedules**(日程)。`/status dnd`（**Busy**(忙碌)）这样的手动状态覆盖仍然生效，而且它属于角色，在每个聊天里都适用。用 `/status clear` 移除它。
 
 ## 用 Marinara 一定要有 API 密钥吗？
 
@@ -136,8 +136,9 @@ Professor Mari 是主页上的内置助手。她能讲解这个应用，也能�
 
 - 文档页面顶部的 **Search all guides**(搜索所有指南) 会搜索所有指南，并显示每篇里匹配的那一行。在打开的指南里，每处匹配都会高亮：按 <kbd>Enter</kbd> 或方向键在它们之间跳转。
 - **On this page**(本页内容) 列出所打开指南的各个章节。点击一项即可跳到那里。
+- 在很宽的屏幕上（约 2560 像素及以上），打开的指南左侧会显示指南列表和 **Search all guides**，右侧会显示 **On this page**，两者同时展开在指南旁；**On this page** 会标出正在阅读的小节。任一列表下的 **Hide panel**(隐藏面板) 都会收起两侧面板；搜索框旁的 **Show panel**(显示面板) 可以再次展开。
 - **All guides**(所有指南) 按主题列出全部指南。指南末尾的 **Previous**(上一页) 和 **Next**(下一页) 会跳到相邻的指南。
-- 要用其他语言阅读指南，在 **Settings → General → Language → Documentation Language**(设置 → 常规 → 语言 → 文档语言) 里选择。
+- 要用其他语言阅读指南，在 **Settings → General → Language → Documentation language**(设置 → 常规 → 语言 → 文档语言) 里选择。
 
 ## 能换回旧布局吗？
 

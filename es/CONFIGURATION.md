@@ -136,6 +136,7 @@ Los valores están en milisegundos a menos que el nombre diga lo contrario. Los 
 | Variable | Predeterminado | Qué hace |
 | --- | --- | --- |
 | `CHAT_GENERATION_TIMEOUT_MS` | `300000` (5 min) | Tiempo hasta el primer token (un fragmento de texto) y entre fragmentos para las respuestas de Conversation, Roleplay y Game. También es el presupuesto de los trabajos en segundo plano sin tiempo de espera propio (Professor Mari, actualización de Noodle, respuestas de Slurp). Rango `10000`-`3600000`. No cambia los tiempos de espera de agentes, medios, embeddings ni herramientas. |
+| `FALLBACK_FIRST_OUTPUT_TIMEOUT_MS` | `90000` (90 s) | Solo para un modelo que tenga un modelo **Si falla**: cuánto tiempo puede permanecer en silencio antes de sus primeras palabras. Pasado ese tiempo, responde el modelo **Si falla**. El razonamiento que un modelo envía en streaming cuenta como palabras. Rango `10000`-`3600000`. Los modelos sin un modelo **Si falla** conservan `CHAT_GENERATION_TIMEOUT_MS`. |
 | `AGENT_CALL_TIMEOUT_MS` | `300000` (5 min) | Silencio máximo antes o durante una llamada al modelo de un agente, incluidos los agentes descargables. Los datos entrantes lo reinician. Rango `10000`-`3600000`. El Illustrator mantiene al menos su presupuesto integrado de 30 minutos de inactividad. |
 | `GAME_DYNAMIC_IMAGE_PROMPT_TIMEOUT_MS` | `45000` (45 s) | Límite de tiempo total para la llamada al modelo que convierte una escena de Game en un prompt de imagen. Rango `10000`-`3600000`. |
 | `EMBEDDING_TIMEOUT_MS` | `300000` (5 min) | Tiempo para una solicitud de embedding. |
@@ -192,7 +193,7 @@ Para conectar un modelo local o autoalojado, consulta [Conectar un modelo local 
 
 ## Interruptores de funciones
 
-Los comportamientos opcionales del servidor, como reintentar las llamadas fallidas al proveedor (**Configuración → Avanzado → Tiempos de espera y reintentos**) o mantener estables las selecciones de grupos del lorebook (**Settings → Advanced → Lorebooks** (Configuración → Avanzado → Lorebooks)), son interruptores de Configuración. Todos están desactivados de forma predeterminada. Algunos tienen una variable que, cuando está definida, tiene prioridad sobre el interruptor. Consulta [Interruptores de funciones](configuration/features.md).
+Los comportamientos opcionales del servidor, como reintentar las llamadas fallidas al proveedor (**Configuración → Avanzado → Tiempos de espera y reintentos**) o mantener estables las selecciones de grupos del lorebook (**Settings → Advanced → Lorebooks** (Configuración → Avanzado → Lorebooks)), son interruptores de Configuración. Todos empiezan desactivados excepto **Recuperar mensajes de chat eliminados**, que empieza activado. Algunos tienen una variable que, cuando está definida, tiene prioridad sobre el interruptor. [Interruptores de funciones](configuration/features.md#overview) contiene la tabla completa de interruptores: su valor predeterminado, dónde están en Configuración, su variable y si un cambio necesita un reinicio. También enumera los interruptores exclusivos de `.env` para scripts, extensiones de terceros, repositorios de agentes y multijugador.
 
 ## Avisos de Marinara
 

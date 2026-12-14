@@ -8,7 +8,7 @@ Nada de esto requiere generación de imágenes. Sin un modelo de imágenes, elig
 
 | Quieres | Usa | Guía |
 | --- | --- | --- |
-| Una imagen detrás de este chat | **Chat Background** (Fondo del chat) | [Fijar un fondo para un solo chat](#set-a-background-for-one-chat) |
+| Una imagen detrás de este chat | **Ajustes del chat → Fondo** | [Fijar un fondo para un solo chat](#set-a-background-for-one-chat) |
 | Que la imagen cambie con la escena | El agente **Background** | [Dejar que el agente Background elija](#let-the-background-agent-pick) |
 | Que un lugar siempre se vea igual | Un lugar fijado | [Fijar un fondo a un lugar](#pin-a-background-to-a-place) |
 | La habitación de un personaje en todos sus chats | Un fondo de galería | [Fondos que acompañan a un personaje](#backgrounds-that-follow-a-character) |
@@ -19,10 +19,10 @@ Cuando la historia llega a un lugar, Marinara decide en este orden: un fondo fij
 
 ## Fijar un fondo para un solo chat
 
-1. Abre el chat. Luego abre **Settings → Appearance → Backgrounds** (Configuración → Apariencia → Fondos).
-2. En **Chat Background**, haz clic en **Browse library** (Explorar la biblioteca) y elige una imagen.
+1. Abre el chat. Luego abre **Ajustes del chat → Fondo**.
+2. Haz clic en una imagen de **Recientes**, o en **Explorar la biblioteca** y elige una imagen.
 
-Solo cambia ese chat. Para volver al fondo predeterminado, haz clic en **Remove** (Quitar) junto a **Chat Background**. También puedes elegir uno desde **Ajustes del chat → Fondo** en el chat. ¿Todavía no tienes imágenes? Consulta [Importar un fondo](../appearance/chat-backgrounds.md#import-a-background).
+Solo cambia ese chat. Para volver al fondo predeterminado, haz clic en la X (**Borrar la selección**) de la vista previa. El selector al final de **Configuración → Apariencia → Fondos** hace lo mismo para el chat abierto. ¿Todavía no tienes imágenes? Consulta [Importar un fondo](../appearance/chat-backgrounds.md#import-a-background).
 
 ## Crear tú mismo una versión de clima u hora del día
 

@@ -8,15 +8,17 @@ Ein Chat-Hintergrund erscheint in allen Chat-Modi. In Conversation-Chats bleibt 
 
 ## Wo du sie findest
 
-Öffne **Einstellungen → Erscheinungsbild** und suche den Abschnitt **Hintergründe**. Er enthält die Auswahl **Chat-Hintergrund**, den Schieberegler **Hintergrundunschärfe** sowie die Bedienelemente **Deckkraft des Hintergrundbilds in Conversation** und **Hintergründe der Chatliste**.
+Öffne in einem Roleplay- oder Game-Chat **Chat-Einstellungen → Hintergrund**. Die Auswahl legt den Hintergrund dieses Chats fest, auch auf dem Handy.
 
-Die Auswahl zeigt eine Vorschau des aktuellen Hintergrunds oder **Standardhintergrund**, wenn keiner gewählt ist. Darunter liegen unter **Zuletzt verwendet** bis zu drei Hintergründe, die du mit einem Tipp wählst. **Bibliothek durchstöbern** öffnet das Fenster **Hintergrundbibliothek**. In einem Chat öffnet **Chat-Einstellungen → Hintergrund** dieselbe Bibliothek für diesen Chat.
+Du kannst auch **Einstellungen → Erscheinungsbild** öffnen und den Abschnitt **Hintergründe** suchen. Er beginnt mit **Hintergrund des geöffneten Chats** und endet mit dieser Auswahl. Dazwischen stehen **Hintergrundunschärfe**, **Theme-Überlagerungen**, **Deckkraft des Hintergrundbilds in Conversation**, **Chat-Hintergrund hinter Seitenpanels** und **Hintergründe der Chatliste**.
+
+Die Auswahl zeigt eine Vorschau des Hintergrunds des geöffneten Chats oder **Standardhintergrund**, wenn keiner gewählt ist. Darunter liegen unter **Zuletzt verwendet** bis zu drei Hintergründe, die du mit einem Tipp wählst. **Bibliothek durchstöbern** öffnet das Fenster **Hintergrundbibliothek**. Die Schaltfläche zeigt, wie viele Hintergründe du hast. Auf dem Handy gibt es keine eigene Schaltfläche: Tippe auf das Bild mit der Beschriftung **Bibliothek durchstöbern** und der Anzahl, um die Bibliothek zu öffnen.
 
 ## Einen Hintergrund für einen Chat wählen
 
 Bevor du anfängst: Öffne den Chat, den du ändern willst. Das gewählte Bild gilt nur für diesen Chat.
 
-1. Öffne **Einstellungen → Erscheinungsbild → Hintergründe** und klick auf **Bibliothek durchstöbern**.
+1. Öffne **Chat-Einstellungen → Hintergrund** oder klick unter **Einstellungen → Erscheinungsbild → Hintergründe** auf **Bibliothek durchstöbern**.
 2. Klick auf ein Bild. Ein Häkchen erscheint, es wird zum Hintergrund dieses Chats, und das Fenster schließt sich.
 3. Zurück zum Standard geht es mit einem erneuten Klick auf das gewählte Bild oder mit dem X (**Auswahl aufheben**) auf der Vorschau.
 
@@ -68,7 +70,7 @@ Die Zeile **Find by picture** unter der Werkzeugleiste zeigt, wie viele Bilder g
 
 - **Read new pictures automatically** (Standard) liest jedes noch nicht gelesene Bild, sobald etwas darauf angewiesen ist. **Read pictures only when I ask** liest nichts von selbst.
 - **Read all now** liest alle noch nicht gelesenen Bilder. Um nur einige zu lesen, öffne das Menü **⋯** eines Ordners und wähle **Read pictures in this folder**, oder öffne das Menü **⋯** eines Bildes und wähle **Read this picture now**.
-- **Pause** hält nach dem gerade gelesenen Bild an. Weitere Bilder werden erst gelesen, wenn du **Read all now** wählst oder einen Ordner oder ein Bild lesen lässt.
+- **Pausieren** hält nach dem gerade gelesenen Bild an: Bis es fertig ist, steht in der Zeile „wird nach diesem Bild pausiert“, danach „pausiert“. **Fortsetzen** liest die übrigen Bilder weiter. Auch wenn du einen Ordner oder ein Bild über sein Menü **⋯** lesen lässt, geht es weiter.
 
 Während Bilder gelesen werden, zeigt die obere Leiste **Working**. Klick darauf, um zu sehen, was gerade läuft und mit welchem Modell. Dieselbe Liste zeigt andere Arbeiten, die die Engine selbstständig ausführt; siehe [Orientierung in der Oberfläche](../home/welcome.md#finding-your-way-around). Wenn nichts läuft, verschwindet sie.
 
@@ -140,7 +142,7 @@ Bei 0 zeigt er **Off**, und die Hintergründe bleiben scharf. Der Standard ist 0
 
 | Einstellung | Gespeichert |
 | --- | --- |
-| Der **Chat Background** eines Chats | Mit diesem Chat auf dem Server. Er begleitet den Chat auf jedes Gerät. |
+| Der Hintergrund eines Chats | Mit diesem Chat auf dem Server. Er begleitet den Chat auf jedes Gerät. |
 | Ordner und ihre Zuordnungen | Auf dem Server, zusammen mit der Bibliothek. |
 | Der Standard-Hintergrund für Roleplay und **Hintergrundunschärfe** | Pro Gerät. Sie werden nicht zwischen Browsern oder Geräten synchronisiert. |
 

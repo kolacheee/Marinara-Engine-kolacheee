@@ -42,7 +42,7 @@ CharacterTavern hat seine Website neu aufgebaut und bietet den Zugang, den Marin
 
 1. Klick im Hinweis auf **Open CharacterTavern** (CharacterTavern öffnen). Die Seite öffnet sich in einem neuen Tab.
 2. Lade die Kartendatei von character-tavern.com herunter.
-3. Klick im Hinweis auf **Import Character** (Charakter importieren) und wähl die Datei aus. Siehe [Charakterkarten importieren und exportieren](import-export.md).
+3. Klick im Hinweis auf **Charakter importieren** und wähl die Datei aus. Siehe [Charakterkarten importieren und exportieren](import-export.md).
 
 Charaktere, die du bereits von dort importiert hast, bleiben in deiner Bibliothek.
 
@@ -90,7 +90,7 @@ Bei **Wyvern** erscheinen die Kontrollkästchen **Lorebook** und **Alt Greetings
 
 Klick auf ein Ergebnis, um seine Detailansicht zu öffnen. **Back to results** (Zurück zu den Ergebnissen) führt zur Liste zurück.
 
-Die Detailansicht zeigt Avatar, Name, Ersteller, einen kurzen Slogan, bis zu zwanzig Tag-Chips und einen Link **View on** zur Originalseite. Darunter stehen die vollständigen Details, sofern die Quelle sie liefert, unter Überschriften wie **Creator's Notes**, **Personality**, **Scenario**, **First Message** und **Alternate Greetings**. Trägt die Karte ein Lorebook mit sich, erscheint ein bernsteinfarbenes Badge **Has embedded lorebook**. Liefert eine Quelle keine Details, weist die Ansicht darauf hin, dass du trotzdem mit den Grunddaten importieren kannst.
+Die Detailansicht zeigt Avatar, Name, Ersteller, einen kurzen Slogan, bis zu zwanzig Tag-Chips und einen Link **View on** zur Originalseite. Darunter stehen die vollständigen Details, sofern die Quelle sie liefert, unter Überschriften wie **Creator's Notes**, **Personality**, **Scenario**, **First Message** und **Alternative Begrüßungen**. Trägt die Karte ein Lorebook mit sich, erscheint ein bernsteinfarbenes Badge **Has embedded lorebook**. Liefert eine Quelle keine Details, weist die Ansicht darauf hin, dass du trotzdem mit den Grunddaten importieren kannst.
 
 ## Einen Charakter importieren
 
@@ -101,7 +101,7 @@ Bevor du anfängst: Zum Chatten mit dem Charakter brauchst du eine funktionieren
 3. Klick auf **Import** (Importieren). Das Fenster **Import Card** öffnet sich und fragt **Where should this card live?**
 4. Kreuz optional **Split description into fields** (Beschreibung in Felder aufteilen) an. Siehe [Importoptionen](import-export.md#import-options).
 5. Klick auf **Import as Character**, um die Karte zu **Characters** hinzuzufügen, oder auf **Import as Persona**, um sie zu **Personas** hinzuzufügen.
-6. Hat die Karte ein eingebettetes Lorebook, zeigt ein Panel **Embedded lorebook found**, wie viele Einträge es hat. Klick auf **Import Lorebook**, um zusätzlich ein eigenständiges Lorebook anzulegen, oder auf **No Import**, um es nur in der Karte zu behalten. **Back** führt zurück zu Schritt 5.
+6. Hat die Karte ein eingebettetes Lorebook, zeigt ein Panel **Embedded lorebook found**, wie viele Einträge es hat. Klick auf **Lorebook importieren**, um zusätzlich ein eigenständiges Lorebook anzulegen, oder auf **No Import**, um es nur in der Karte zu behalten. **Back** führt zurück zu Schritt 5.
 7. Warte, solange die Schaltfläche **Importing...** zeigt. Eine Meldung lautet `Imported "Name" successfully!`
 8. Öffne **Characters** (oder **Personas**), um die importierte Karte zu finden.
 

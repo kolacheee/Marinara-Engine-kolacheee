@@ -1,6 +1,6 @@
 # 채팅 목록 관리
 
-채팅은 오른쪽 사이드바의 **Chats**(채팅)에 모여 있습니다. 오른쪽 위의 **Library**(라이브러리)를 클릭해 사이드바를 표시하고, 사이드바 위쪽 전환 버튼에서 **Chats**를 고르세요(반대쪽은 **Library**입니다). 사이드바가 표시되는 동안에는 **Library** 버튼이 켜져 있으며, 다시 클릭하면 사이드바가 숨겨집니다. 휴대폰이나 태블릿에서는 오른쪽 위의 겹친 모양 버튼을 탭하세요. 같은 전환 버튼이 있는 사이드바가 페이지 위로 펼쳐집니다. Chats 목록에서 채팅을 시작하고, 찾고, 정렬하고, 정리하고, 삭제할 수 있습니다.
+채팅은 오른쪽 사이드바의 **Chats**(채팅)에 모여 있습니다. 오른쪽 위의 **Library**(라이브러리)를 클릭해 사이드바를 표시하고, 사이드바 위쪽 전환 버튼에서 **Chats**를 고르세요(반대쪽은 **Library**입니다). 사이드바에 Library가 표시되는 동안에는 **Library** 버튼이 켜져 있으며, 다시 클릭하면 사이드바가 숨겨집니다. **Chats**가 표시되는 동안에는 버튼을 누르면 Library로 전환됩니다. 휴대폰이나 태블릿에서는 오른쪽 위의 겹친 모양 버튼을 탭하세요. 같은 전환 버튼이 있는 사이드바가 페이지 위로 펼쳐집니다. Chats 목록에서 채팅을 시작하고, 찾고, 정렬하고, 정리하고, 삭제할 수 있습니다.
 
 ## 채팅 목록과 모드 탭
 
@@ -12,7 +12,7 @@
 | **Roleplay** | Roleplay(롤플레이): 캐릭터와 세계 상태를 함께 따라가는 장면입니다. |
 | **Game** | Game: AI가 진행하는 1인용 RPG입니다. |
 
-각 줄에는 채팅 이름과 참여 캐릭터의 아바타가 표시됩니다. Conversation 채팅에서는 아바타에 붙은 색점으로 그 캐릭터의 상태를 알 수 있습니다. 빨간 배지는 읽지 않은 메시지 개수입니다. 작은 분기 아이콘과 숫자가 붙은 줄은 분기가 여러 개인 채팅을 한 줄로 묶은 것입니다. [채팅 분기](branches.md)를 참고하세요. 각 줄 끝에는 채팅을 마지막으로 사용한 시점과 메시지 개수가 표시됩니다. **Settings → Appearance → Layout**(설정 → 모양 → 레이아웃)에서 각각 끌 수 있습니다. 줄 맨 끝에는 **More actions**(추가 작업)(⋯)가 있습니다. 클릭하면 줄을 마우스 오른쪽 버튼으로 클릭했을 때와 같은 메뉴가 열립니다. **Rename**(이름 변경), **Tags**, **Move to folder**, **Pin**, **Export**(내보내기), **Archive**, **Delete**가 Library 행의 메뉴와 같은 순서로 있습니다. **Move to folder**는 해당 탭에 폴더가 하나 이상 있어야 표시됩니다. 터치 화면에서는 줄을 길게 눌렀을 때와 같은 메뉴가 시트 형태로 열립니다. 분기 줄과 폴더 줄에도 ⋯ 메뉴가 있습니다. 사이드바가 좁으면 줄에 마우스를 올릴 때 ⋯가 나타납니다. 컴퓨터에서는 줄에 마우스를 올리면 채팅 미리보기도 표시됩니다.
+각 줄에는 채팅 이름과 참여 캐릭터의 아바타가 표시됩니다. Conversation 채팅에서는 아바타에 붙은 색점으로 그 캐릭터의 상태를 알 수 있습니다. 빨간 배지는 읽지 않은 메시지 개수입니다. 작은 분기 아이콘과 숫자가 붙은 줄은 분기가 여러 개인 채팅을 한 줄로 묶은 것입니다. [채팅 분기](branches.md)를 참고하세요. 각 줄 끝에는 채팅을 마지막으로 사용한 시점과 메시지 개수가 표시됩니다. **Settings → Appearance → Layout**(설정 → 모양 → 레이아웃)에서 각각 끌 수 있습니다. 휴대폰에서 글자 크기를 크게 쓰면 이름을 표시할 공간을 확보하기 위해 이 정보는 생략됩니다. 줄 맨 끝에는 **More actions**(추가 작업)(⋯)가 있습니다. 클릭하면 줄을 마우스 오른쪽 버튼으로 클릭했을 때와 같은 메뉴가 열립니다. **Rename**(이름 변경), **Tags**, **Move to folder**, **Pin**, **Export**(내보내기), **Archive**, **Delete**가 Library 행의 메뉴와 같은 순서로 있습니다. **Move to folder**는 해당 탭에 폴더가 하나 이상 있어야 표시됩니다. 터치 화면에서는 줄을 길게 눌렀을 때와 같은 메뉴가 시트 형태로 열립니다. 분기 줄과 폴더 줄에도 ⋯ 메뉴가 있습니다. 사이드바가 좁으면 줄에 마우스를 올릴 때 ⋯가 나타납니다. 컴퓨터에서는 줄에 마우스를 올리면 채팅 미리보기도 표시됩니다.
 
 고정한 채팅은 목록 맨 앞에 표시됩니다. 채팅을 고정하려면 해당 채팅의 ⋯ 버튼을 클릭하거나 마우스 오른쪽 버튼으로 클릭하고(터치 화면에서는 왼쪽으로 스와이프하고) **Pin**(고정)을 고르세요.
 
@@ -35,7 +35,7 @@
 1. 원하는 모드의 탭을 클릭하세요.
 2. 목록 위쪽의 **New**(새로 만들기)를 클릭하세요. 툴팁은 탭에 따라 **New Conversation**(새 대화), **New Roleplay**(새 롤플레이), **New Game**(새 게임) 중 하나입니다. 홈의 **Conversation**(대화), **Roleplay**, **Game**에서도 채팅을 시작할 수 있습니다.
 
-Marinara가 채팅을 만들고 새 탭에 설정 페이지를 엽니다. 주요 선택 항목은 한 페이지에 모여 있고, 나머지는 **More options**(옵션 더 보기)에 있습니다. [Conversation 모드 시작하기](../conversation/getting-started.md), [Roleplay 모드 시작하기](../roleplay/getting-started.md), [Game Mode 시작하기](../game/getting-started.md)를 참고하세요. 설정을 마치기 전에는 채팅이 목록에 표시되지 않습니다. 설정을 나갈 때 보관하기로 선택하면 **Setup not finished**(설정이 완료되지 않음)로 표시되어 나중에 돌아올 수 있습니다. 채팅의 처음 이름은 **New Conversation**, **New Roleplay**, **New Game** 중 하나입니다. 캐릭터를 고르면 홈, Chats 목록, 캐릭터 페이지 중 어디에서 시작했든 **Luna**나 **Luna, Sam**처럼 캐릭터 이름을 채팅 이름으로 사용합니다. 같은 이름의 채팅이 이미 있으면 새 채팅에 **Luna (2)**, **Luna (3)**처럼 번호를 붙입니다. 모드는 모든 목록에서 이름 옆에 표시되므로 이름에 포함하지 않습니다. Conversation이나 Roleplay용 기본 채팅 구성을 별표로 저장해 두었다면 Marinara가 새 채팅에 그 구성을 적용합니다. [채팅 구성](settings-profiles.md)을 참고하세요.
+Marinara가 채팅을 만들고 새 탭에 설정 페이지를 엽니다. 주요 선택 항목은 한 페이지에 모여 있고, 나머지는 **More options**(옵션 더 보기)에 있습니다. [Conversation 모드 시작하기](../conversation/getting-started.md), [Roleplay 모드 시작하기](../roleplay/getting-started.md), [Game Mode 시작하기](../game/getting-started.md)를 참고하세요. 설정을 마치기 전에는 채팅이 목록에 표시되지 않습니다. 설정을 나갈 때 보관하기로 선택하면 **Setup not finished**(설정이 완료되지 않음)로 표시되어 나중에 돌아올 수 있습니다. 채팅의 처음 이름은 **New Conversation**, **New Roleplay**, **New Game** 중 하나입니다. 캐릭터를 고르면 홈, Chats 목록, 캐릭터 페이지 중 어디에서 시작했든 **Luna**나 **Luna, Sam**처럼 캐릭터 이름을 채팅 이름으로 사용합니다. 같은 이름의 채팅이 이미 있으면 새 채팅에 **Luna (2)**, **Luna (3)**처럼 번호를 붙입니다. 모드는 모든 목록에서 이름 옆에 표시되므로 이름에 포함하지 않습니다. Conversation이나 Roleplay용 기본 채팅 구성을 고정해 두었다면 Marinara가 새 채팅에 그 구성을 적용합니다. [채팅 구성](settings-profiles.md)을 참고하세요.
 
 작동하지 않는 경우: 저장된 연결이 없으면 채팅 대신 **New connection**(새 연결) 창이 열립니다. 서비스를 고르고 **Connect**(연결)를 클릭한 다음 모델을 고르세요. 전체 단계는 [AI 제공자에 연결하기](../connections/connecting-to-a-provider.md)에 있습니다.
 
@@ -64,7 +64,7 @@ Marinara가 채팅을 만들어 열고 **Imported N messages**(메시지 N개를
 ## 채팅 삭제하기
 
 1. 채팅 줄의 ⋯ 버튼을 클릭하거나 줄을 마우스 오른쪽 버튼으로 클릭하고 **Delete**를 고르세요. 터치 화면에서는 줄을 왼쪽으로 스와이프하거나 길게 누른 다음 **Delete**를 탭할 수도 있습니다.
-2. **Delete Chat**(채팅 삭제) 창에서 **Delete**(삭제)를 클릭하세요.
+2. 채팅은 즉시 Recently deleted로 이동합니다. **Confirm deletes you can undo**(삭제 전 확인하기)를 켰다면 **Delete "chat name"?** 창에서 먼저 확인을 요청합니다. **Delete**(삭제)를 클릭하세요.
 
 채팅이 목록에서 즉시 사라지고, **Undo**(되돌리기)가 있는 **Moved … to Recently deleted**(…을(를) 최근 삭제 항목으로 이동했습니다) 메시지가 몇 초 동안 표시됩니다. **Undo**는 채팅을 원래대로 되돌립니다(열려 있던 채팅이면 다시 엽니다). 메시지가 사라진 뒤에도 30일 동안 채팅을 복원할 수 있습니다. [최근 삭제 항목](#recently-deleted)을 참고하세요. 삭제하면 그 채팅에서 아직 작성 중이던 답변도 함께 멈춥니다. 한 번에 여러 개를 삭제하려면 [채팅 여러 개 선택하기](#selecting-multiple-chats)를 참고하세요. 여러 채팅을 삭제하면 하나의 **Undo**로 모두 되돌립니다.
 
@@ -75,11 +75,11 @@ Marinara가 채팅을 만들어 열고 **Imported N messages**(메시지 N개를
 
 채팅을 지우지 않고 분기를 관리하려면 [채팅 분기](branches.md)를 참고하세요.
 
-이 확인 창은 앱 전체 설정인 **Confirm before deleting**(삭제 전 확인하기)이 제어합니다. 기본값은 켜짐입니다. **Settings → General → Confirmations & help**(설정 → 일반 → 확인 및 도움말)에 있습니다.
+앱 전체 설정인 **Confirm deletes you can undo**는 채팅, 캐릭터, 페르소나, 로어북, 프리셋을 Recently deleted로 옮기기 전에 Marinara가 확인을 요청할지 정합니다. **Undo**와 **Recently deleted**로 항목을 되돌릴 수 있으므로 기본값은 꺼짐입니다. **Settings → General → Confirmations & help**(설정 → 일반 → 확인 및 도움말)에 있습니다. 영구 삭제(Recently deleted의 **Delete now**나 **Empty trash**)는 항상 확인을 요청합니다.
 
 ### 최근 삭제 항목
 
-삭제한 채팅, 캐릭터, 페르소나, 로어북, 프리셋은 **Recently deleted**에 30일 동안 보관된 뒤 영구 삭제됩니다. 열려면 Chats 목록 위쪽의 **Recently deleted**(휴지통)를 클릭하세요. 휴대폰에서는 **New** 옆의 **⋯** 메뉴에 있습니다. 검색(<kbd>Ctrl</kbd>+<kbd>K</kbd>)으로도 찾을 수 있습니다. **Settings → Data → Backup & restore → Recently deleted → Open Recently deleted**(설정 → 데이터 → 백업 및 복원 → 최근 삭제 항목 → 최근 삭제 항목 열기)에서도 열 수 있습니다.
+삭제한 채팅, 캐릭터, 페르소나, 로어북, 프리셋은 **Recently deleted**에 30일 동안 보관된 뒤 영구 삭제됩니다. 열려면 Chats 목록 위쪽의 **Recently deleted**(복원 화살표가 있는 휴지통)를 클릭하세요. 휴대폰에서는 **New** 옆의 **⋯** 메뉴에 있습니다. 검색(<kbd>Ctrl</kbd>+<kbd>K</kbd>)으로도 찾을 수 있습니다. **Settings → Data → Recently deleted → Open Recently deleted**(설정 → 데이터 → 최근 삭제 항목 → 최근 삭제 항목 열기)에서도 열 수 있습니다.
 
 **Show** 메뉴에서 목록에 표시할 항목을 고릅니다. **Everything**, **Chats**(채팅), **Characters**(캐릭터), **Personas**(페르소나), **Lorebooks**(로어북), **Presets**(프리셋) 중 하나입니다. **Type**(유형) 열에는 각 행의 종류가 표시됩니다.
 
@@ -154,7 +154,7 @@ Marinara가 채팅을 만들어 열고 **Imported N messages**(메시지 N개를
 2. 원하는 채팅을 하나씩 클릭하세요. 채팅이 열리지 않고 줄에 체크박스가 표시됩니다.
 3. 아래쪽 막대를 쓰세요. 막대에는 선택한 채팅 개수가 표시됩니다.
 
-**Export**는 선택한 채팅을 `.jsonl` 파일들이 담긴 `.zip` 파일 하나로 다운로드합니다. **Delete**는 **Delete Chats** 대화 상자에서 확인을 받은 뒤 삭제하며, **Undo**가 있는 **Moved N chats to Recently deleted**(채팅 N개를 최근 삭제 항목으로 이동했습니다) 메시지를 몇 초 동안 표시합니다. **Undo**는 삭제한 채팅을 모두 되돌립니다. 그 뒤에는 30일 이내에 [최근 삭제 항목](#recently-deleted)에서 복원하세요. 선택 모드를 끝내려면 체크 표시 버튼을 다시 클릭하세요. 탭을 바꿔도 선택이 해제됩니다.
+**Export**는 선택한 채팅을 `.jsonl` 파일들이 담긴 `.zip` 파일 하나로 다운로드합니다. **Delete**는 선택한 채팅을 삭제하며(**Confirm deletes you can undo**가 켜져 있으면 **Delete N chats?** 대화 상자에서 먼저 확인을 요청합니다), **Undo**가 있는 **Moved N chats to Recently deleted**(채팅 N개를 최근 삭제 항목으로 이동했습니다) 메시지를 몇 초 동안 표시합니다. **Undo**는 삭제한 채팅을 모두 되돌립니다. 그 뒤에는 30일 이내에 [최근 삭제 항목](#recently-deleted)에서 복원하세요. 선택 모드를 끝내려면 체크 표시 버튼을 다시 클릭하세요. 탭을 바꿔도 선택이 해제됩니다.
 
 ## 홈 화면의 최근 채팅
 

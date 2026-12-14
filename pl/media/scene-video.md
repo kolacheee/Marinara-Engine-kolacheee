@@ -79,7 +79,7 @@ Przycisk **Video** w rzędzie akcji na górze galerii tworzy klip z najnowszej o
 
 - **First frame**: klip korzysta z ustawienia **First frame** agenta Illustrator. To nowy obraz najnowszej odpowiedzi od agenta Illustrator (najpierw narysowany, potem animowany), awatar lub sprite postaci albo brak obrazu. Bez wybranej pierwszej klatki klip powstaje wyłącznie na podstawie fabuły.
 - **Awatar**: klip zaczyna się od osoby wymienionej jako pierwsza w opisie, także od twojej persony. Wystarczy część imienia lub nazwiska, której nie ma nikt inny, zapisana wielką literą ("Lena" dla "Dr. Lena Kowalski"). Bez wskazanej osoby klip zaczyna się od postaci czatu.
-- **Przegląd**: przy włączonej opcji **Expose media prompts before sending** (pokazywanie promptów mediów przed wysłaniem) możesz najpierw przejrzeć i poprawić prompt klipu.
+- **Przegląd**: przy włączonej opcji **Przeglądaj prompty przed wysłaniem** możesz najpierw przejrzeć i poprawić prompt klipu.
 - **Kontekst**: AI czyta tyle ostatnich wiadomości, ile agent Illustrator przy tworzeniu obrazu (ustawienie **Historia czatu** agenta Illustrator w sekcji **Agent Budget** (budżet agenta) na jego ekranie konfiguracji).
 - **Bez obrazu**: gdy klip zaczyna się bez obrazu lub od awatara, AI samo opisuje scenę. Jego instrukcje to **Roleplay Clip Director** (reżyser klipów Roleplay) w **Ustawienia → Media → Nadpisania promptów** (ustawienia, generowanie, nadpisywanie promptów generowania wideo).
 
@@ -89,7 +89,7 @@ Gotowy klip odtwarza się bezpośrednio w czacie, pod najnowszą odpowiedzią, n
 
 1. Sprawdź, czy w zakładce **Images** jest przynajmniej jeden obraz. Użyj przycisku **Illustrate** albo wgraj obraz.
 2. Kliknij przycisk **Video** w rzędzie akcji na górze galerii.
-3. Jeśli opcja **Expose media prompts before sending** jest włączona (**Ustawienia → Media → Domyślne ustawienia generowania**), przejrzyj lub popraw prompt i kliknij **Generate**. Anulowanie nie wysyła żadnego żądania.
+3. Jeśli opcja **Przeglądaj prompty przed wysłaniem** jest włączona (**Ustawienia → Media → Domyślne ustawienia generowania**), przejrzyj lub popraw prompt i kliknij **Generate**. Anulowanie nie wysyła żadnego żądania.
 4. Przycisk pokazuje **Generating...**, a baner informuje, że generowanie wideo trwa.
 5. Po zakończeniu klip pojawia się w zakładce **Videos**.
 

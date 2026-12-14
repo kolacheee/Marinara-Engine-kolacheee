@@ -1,12 +1,24 @@
 # Acesso remoto: login e lista de IPs permitidos
 
-Neste guia você aprende a acessar Marinara Engine a partir de outro dispositivo, como o celular, um notebook ou um contêiner Docker. Ele cobre a opção principal, um login. Também trata da lista de IPs permitidos, dos proxies de login, do HTTPS, do segredo de administrador e da mensagem de bloqueio ao salvar (CSRF). Quase tudo aqui é configurado no arquivo `.env` do servidor, e não dentro do aplicativo.
+Neste guia você aprende a acessar Marinara Engine a partir de outro dispositivo, como o celular, um notebook ou um contêiner Docker. Para abri-lo no celular no Wi-Fi de casa, bastam os cinco passos logo abaixo. O restante cobre a opção principal, um login, depois a lista de IPs permitidos, o HTTPS e o segredo de administrador. Os proxies reversos, os proxies de login e a mensagem de bloqueio ao salvar (CSRF) ficam na [Referência](#reference), no fim.
 
 Um rápido glossário para acompanhar o guia:
 
 - Arquivo `.env`: um arquivo de configurações em texto simples, na pasta do Marinara Engine, ao lado do arquivo `package.json`.
 - Loopback: a própria máquina que está rodando o servidor. O endereço dela é `127.0.0.1` ou `localhost`.
 - Acesso remoto: abrir Marinara em qualquer dispositivo que NÃO seja a máquina que roda o servidor.
+
+## Abrir Marinara no celular (mesmo Wi-Fi)
+
+Este é o caso comum: Marinara roda em um computador em casa, e você quer acessá-lo em um celular ou tablet no mesmo Wi-Fi.
+
+1. Inicie Marinara no computador pelo inicializador: `start.bat`, `start.sh`, `start-termux.sh` ou o instalador do Windows. Os inicializadores permitem que outros dispositivos se conectem. Se você executa `pnpm start`, primeiro adicione `HOST=0.0.0.0` ao arquivo `.env`. Para Docker ou Podman, primeiro siga [Abrir Marinara de outro dispositivo](installation/containers.md#open-marinara-from-another-device).
+2. Defina um login. No computador, abra `http://localhost:7860`, vá em **Configurações → Avançado → Acesso** e defina um nome de usuário e uma senha em **Login remoto**. (Ou abra Marinara no celular: a página que o bloqueia aceita o código de configuração de uso único do log do servidor.)
+3. Descubra o endereço IP local do computador. No Windows, execute `ipconfig` e leia **Endereço IPv4**. No macOS ou Linux, execute `hostname -I`. Ele se parece com `192.168.1.50`.
+4. No celular, conectado ao mesmo Wi-Fi, abra `http://192.168.1.50:7860` em um navegador. Use o seu próprio endereço e a sua `PORT`, se você a alterou.
+5. Entre com o seu nome de usuário e a sua senha. O navegador continua conectado.
+
+Fora de casa ou em outra rede? Use Tailscale: veja [Conectar de qualquer lugar com o Tailscale](REMOTE_ACCESS.md#connect-from-anywhere-with-tailscale). Para iPhone, veja [iOS e iPadOS](installation/ios-pwa.md). Se a página não carregar, veja [Solução de problemas](TROUBLESHOOTING.md).
 
 <a id="connect-from-anywhere-with-tailscale"></a>
 
@@ -127,6 +139,8 @@ Alguns clientes pulam a senha mesmo com Basic Auth ativo:
 
 Importante: Basic Auth apenas codifica a senha. Não criptografa. Quem estiver observando uma conexão sem criptografia consegue ler a senha. Se você expõe Marinara à internet pública, combine Basic Auth com HTTPS (veja abaixo).
 
+<a id="option-2-ip-allowlist"></a>
+
 ## Opção 2: lista de IPs permitidos
 
 A lista de IPs permitidos libera endereços específicos sem senha. É uma boa opção quando os dispositivos têm endereços IP estáveis. Defina uma lista de endereços ou faixas separados por vírgula:
@@ -142,6 +156,7 @@ Uma faixa pública ampla, como `0.0.0.0/0`, pode deixar clientes da internet ent
 Como a lista de IPs permitidos funciona:
 
 - Qualquer endereço fora da lista é recusado com **403 Forbidden**. Pares confiáveis do Tailscale e do Docker e um `TRUSTED_AUTH_PROXY` ainda passam, como o loopback.
+- Um dispositivo na lista só pula a senha quando abre Marinara por um endereço IP, `localhost`, o nome deste computador (como `mypc` ou `mypc.local`) ou um nome em `TRUSTED_HOSTS`. Qualquer dispositivo na rede pode responder por outros nomes `.local`, `.home.arpa` e nomes de rótulo único, então, com um desses, o dispositivo precisa fazer login. No Docker, o nome do contêiner não é o nome do computador, então adicione a `TRUSTED_HOSTS` o nome da LAN que você usa.
 - Loopback é sempre permitido, então você não corre o risco de perder o acesso local. Os visitantes que um proxy reverso ou túnel na mesma máquina repassa não são loopback, então a lista os bloqueia. Atrás de um proxy, use Basic Auth.
 - No Docker Desktop, no OrbStack e no Docker sem root, todo dispositivo chega ao contêiner pelo mesmo endereço de gateway, então a lista não consegue diferenciá-los. Nesses casos, use Basic Auth.
 - O tráfego direto do Tailscale também ignora a lista. O tráfego de bridge/gateway do Docker só a ignora enquanto nenhum login, lista de IPs permitidos ou `TRUSTED_AUTH_PROXY` válido estiver definido (veja [Liberação para Tailscale e Docker](#tailscale-and-docker-bypass)).
@@ -156,23 +171,120 @@ A lista não cria uma configuração mista em que os dispositivos listados pulam
 IP_ALLOWLIST_ENABLED=false
 ```
 
-## Liberação para redes privadas (referência)
+<a id="serving-over-https"></a>
 
-Algumas chaves removem o bloqueio de uma rede privada confiável. Elas servem para configurações especiais. Um login é a melhor escolha. Veja [Controle de acesso](CONFIGURATION.md#access-control) para as chaves e seus riscos.
+## Servir por HTTPS
+
+HTTPS criptografa a conexão usando TLS. TLS é a criptografia que transforma um endereço `http` comum em um endereço `https` seguro. Use sempre HTTPS em qualquer instalação acessível fora de uma rede privada totalmente confiável, principalmente com Basic Auth.
+
+Há duas formas de fazer isso.
+
+1. TLS integrado. Aponte o servidor para um arquivo de certificado e um de chave privada:
+
+```env
+SSL_CERT=/path/to/cert.pem
+SSL_KEY=/path/to/key.pem
+```
+
+2. Proxy reverso. Coloque Marinara atrás do nginx, Caddy, Traefik ou de um Cloudflare Tunnel. O proxy cuida da parte de HTTPS e encaminha para Marinara por HTTP simples na mesma máquina. Leia antes [Proxies reversos e túneis no mesmo computador](#reverse-proxies-and-tunnels-on-the-same-computer).
+
+Você precisa de um certificado e de uma chave antes de definir as variáveis `SSL_CERT` e `SSL_KEY`. Uma ferramenta como o `mkcert` cria um certificado para uso local, e o `certbot` cria um para um domínio público. Se os arquivos estiverem faltando ou ilegíveis, o servidor para na inicialização e informa os caminhos exatos que tentou usar.
+
+<a id="the-admin-secret-and-privileged-actions"></a>
+
+## O segredo de administrador e ações privilegiadas
+
+Algumas ações são especialmente delicadas: limpar dados, criar ou baixar backups, importar e exportar perfis, instalar temas e agentes e instalar o runtime de modelo local. Elas exigem um segredo compartilhado à parte, chamado segredo de administrador, além da opção de acesso que você escolheu acima.
+
+Na máquina de loopback, essas ações costumam funcionar sem o segredo de administrador. Em um dispositivo remoto, você precisa configurar o segredo. Você pode criá-lo no aplicativo ou defini-lo no `.env`.
+
+Os agentes instalados, como os da tela inicial, não precisam do segredo de administrador. Um dispositivo que entrou com o login pode usá-los. Instalar, atualizar e remover um agente ainda exige o segredo.
+
+### Criar o segredo de administrador no aplicativo
+
+1. No computador que roda Marinara, abra **Settings** (Configurações), depois a aba **Advanced** e então a seção **Segurança**.
+2. Clique em **Make admin secret** (criar segredo de administrador). Marinara mostra o novo segredo uma única vez e o salva neste navegador.
+3. Em cada dispositivo remoto, abra **Settings** → **Advanced** → **Segurança**, digite o segredo no campo e clique em **Save**. Letras maiúsculas, espaços e traços não importam.
+
+Um dispositivo que já tem o segredo também pode criá-lo. Um dispositivo que só entrou com o login não pode. Isso impede que um login roubado assuma o controle das ações arriscadas.
+
+No Docker, o seu navegador alcança Marinara pela rede do Docker, então Marinara não o trata como o mesmo computador. Nesse caso, defina o primeiro segredo no `.env` (veja abaixo).
+
+Para mudar o segredo, clique em **Replace admin secret** (substituir segredo de administrador). O segredo antigo deixa de funcionar em todos os dispositivos. Para desativá-lo, clique em **Remove admin secret** (remover segredo de administrador). Marinara guarda só uma impressão digital do segredo, em `.admin-secret.json` na pasta de dados. Excluir esse arquivo também remove o segredo.
+
+<a id="set-the-admin-secret-in-env"></a>
+
+### Definir o segredo de administrador no .env
+
+1. No arquivo `.env`, defina um valor aleatório forte e salve. Ele entra em vigor em poucos segundos, sem reiniciar.
+
+```env
+ADMIN_SECRET=some-long-random-string
+```
+
+2. No dispositivo remoto, abra **Settings** → **Advanced** → **Segurança**.
+3. Cole o mesmo valor no campo (o texto de exemplo dele diz **ADMIN_SECRET**) e clique em **Save**.
+4. A mensagem **Admin secret saved for this browser** deve aparecer.
+
+O `ADMIN_SECRET` do `.env` prevalece sobre um segredo criado no aplicativo. Enquanto ele estiver definido, a seção **Segurança** informa isso, e você muda o segredo apenas no `.env`.
+
+### Bom saber
+
+- Cada navegador guarda a sua própria cópia. Ela não sincroniza entre dispositivos.
+- Clicar em **Save** com o campo vazio limpa o valor e mostra **Admin secret cleared**.
+- Se quem administra o servidor definir `MARINARA_REQUIRE_ADMIN_SECRET_ON_LOOPBACK=true`, até a máquina de loopback passa a precisar do segredo. Nesse caso, você precisa do segredo atual para criá-lo, substituí-lo ou removê-lo no aplicativo, então defina o primeiro no `.env`.
+- Depois de 10 segredos de administrador errados diferentes em 15 minutos, Marinara recusa o acesso de administrador desse endereço com **429 Too Many Requests** até os 15 minutos acabarem, mesmo com o segredo correto. Reiniciar o servidor também zera essa restrição.
+- Isso é independente de Basic Auth. Os dois podem ser usados juntos. Basic Auth protege o aplicativo inteiro, e o segredo de administrador protege as ações perigosas.
+
+Quando uma ação privilegiada falha em um dispositivo remoto, Marinara mostra uma mensagem de erro com duas soluções. Uma é abrir o aplicativo pelo localhost. A outra é configurar o segredo de administrador como descrito acima.
+
+## Uma observação sobre provedores locais bloqueados
+
+Digamos que você conecte Marinara a um provedor de IA local, por exemplo um que roda na sua própria máquina. A requisição pode ser recusada com uma mensagem sobre uma "private, loopback, metadata, or reserved IP range". Essa é outra verificação de segurança, chamada proteção contra SSRF. SSRF quer dizer server-side request forgery, ou falsificação de requisição pelo lado do servidor. Ela impede o servidor de chamar endereços privados sem a sua autorização. Endereços no computador que roda Marinara (`localhost`, `127.0.0.1`) e nomes `.local` são sempre permitidos; outros endereços na sua rede local são recusados até você definir `PROVIDER_LOCAL_URLS_ENABLED=true` (serviços de imagem: `IMAGE_LOCAL_URLS_ENABLED`). O erro e a verificação de endereço no editor de conexões informam a variável. Veja [Conectar um modelo local ou auto-hospedado](connections/local-self-hosted.md#reach-a-server-on-another-computer) e a [Referência de configuração do servidor](CONFIGURATION.md) para a lista completa.
+
+<a id="locked-out-after-updating"></a>
+
+## Bloqueado depois de atualizar
+
+As versões mais novas pedem login quando uma visita chega por um proxy reverso, um túnel, o Tailscale Serve ou o Tailscale Funnel. As versões antigas deixavam essas visitas entrarem sem senha. Se agora você vê uma página de login, uma página de configuração ou um **403**, é por isso.
+
+**Nota de atualização:** se você usa o Tailscale Serve, ou outro proxy no mesmo computador, e nunca definiu uma senha, os seus outros dispositivos ficam bloqueados depois da atualização. Um proxy no mesmo computador geralmente fala com um servidor que escuta só no loopback, então o servidor não imprime código de configuração. Defina o login no computador que roda Marinara.
+
+Para voltar a entrar:
+
+1. Abra Marinara no computador que o executa, em `http://localhost:7860` (ou na sua própria `PORT`). O uso local não precisa de senha. Em um servidor sem navegador, primeiro execute `ssh -L 7860:127.0.0.1:7860 user@server` no seu próprio computador, depois abra `http://localhost:7860` ali. No Docker, isso só vale enquanto não houver login nem `IP_ALLOWLIST` definidos. Caso contrário, digite o código de configuração do log do servidor (`docker logs <container> 2>&1 | grep "setup code"`) na página que bloqueia você ou em **Settings → Advanced → Access**, ou use um navegador que ainda esteja conectado.
+2. Vá em **Settings → Advanced → Access** e defina um nome de usuário e uma senha em **Remote login**. Ou abra o arquivo `.env` nesse computador e defina `BASIC_AUTH_USER` e `BASIC_AUTH_PASS`. Se `IP_ALLOWLIST` estiver definido, adicione o endereço do seu outro dispositivo a ele ou remova-o, porque um dispositivo que não está na lista recebe um **403** mesmo com login.
+3. Entre pelo seu outro dispositivo com esse nome de usuário e essa senha.
+
+## Mecanismos de busca
+
+O Marinara pede aos mecanismos de busca que não indexem as suas páginas (`X-Robots-Tag: noindex, nofollow`). Isso não protege a sua instalação nem remove páginas que já foram indexadas. Use os controles de acesso acima para manter a sua instalação privada.
+
+<a id="reference"></a>
+
+## Referência
+
+Os detalhes abaixo são para configurações que vão além de uma rede doméstica: redes confiáveis, um proxy reverso ou túnel, um proxy de login e a mensagem de bloqueio ao salvar (CSRF).
+
+<a id="private-network-bypass-reference"></a>
+
+### Liberação para redes privadas (referência)
+
+Algumas chaves removem o bloqueio de uma rede privada confiável. Elas servem para configurações especiais. Um login é a melhor escolha. Assim como a lista de IPs permitidos, elas precisam de um endereço IP, `localhost`, o nome deste computador ou um nome em `TRUSTED_HOSTS` na barra de endereços (veja [Opção 2](#option-2-ip-allowlist)). Veja [Controle de acesso](CONFIGURATION.md#access-control) para as chaves e seus riscos.
 
 <a id="tailscale-and-docker-bypass"></a>
 
-## Liberação para Tailscale e Docker
+### Liberação para Tailscale e Docker
 
-Por padrão, Marinara confia em um dispositivo que se conecta diretamente pela sua rede Tailscale. Ela também confia no próprio host de um contêiner Docker. Um login, uma lista de IPs permitidos ou `TRUSTED_AUTH_PROXY` interrompe a confiança automática no Docker, então todo dispositivo passa a precisar do seu login ou do seu lugar na lista. Para as chaves que mudam isso, veja [Controle de acesso](CONFIGURATION.md#access-control).
+Por padrão, Marinara confia em um dispositivo que se conecta diretamente pela sua rede Tailscale. Ela também confia no próprio host de um contêiner Docker. Assim como a lista de IPs permitidos, essa confiança precisa de um endereço IP, `localhost`, o nome deste computador ou um nome em `TRUSTED_HOSTS` na barra de endereços (veja [Opção 2](#option-2-ip-allowlist)). Um login, uma lista de IPs permitidos ou `TRUSTED_AUTH_PROXY` interrompe a confiança automática no Docker, então todo dispositivo passa a precisar do seu login ou do seu lugar na lista. Para as chaves que mudam isso, veja [Controle de acesso](CONFIGURATION.md#access-control).
 
 O Docker Desktop, o OrbStack e o Docker sem root mostram todo dispositivo que usa uma porta publicada no endereço do gateway do Docker. Se você publicar a porta em todas as interfaces (`-p 7860:7860`) e não definir um login, qualquer pessoa na sua rede entra. Mantenha a porta em `127.0.0.1` ou defina um login primeiro. O log do servidor avisa sobre isso na inicialização.
 
 <a id="reverse-proxies-and-tunnels-on-the-same-computer"></a>
 
-## Proxies reversos e túneis no mesmo computador
+### Proxies reversos e túneis no mesmo computador
 
-Um proxy reverso ou túnel na máquina que roda Marinara, como nginx, Caddy, Traefik, Cloudflare Tunnel, Tailscale Serve ou Funnel, ou ngrok, se conecta a Marinara pelo loopback. Marinara reconhece isso pelos cabeçalhos de encaminhamento que o proxy acrescenta: `Forwarded`, `X-Forwarded-For`, `X-Real-IP`, `X-Forwarded-Host`, `X-Forwarded-Proto`, `CF-Connecting-IP`, `True-Client-IP`, os cabeçalhos de identidade do Tailscale ou `Via`. Marinara também reconhece uma requisição que chega por HTTP/1.0, porque os navegadores nunca o usam, mas o `proxy_pass` padrão do nginx usa. Marinara também reconhece uma requisição cujo Host aponta para outro computador, como um domínio ou um endereço da LAN, mesmo quando o proxy não acrescenta cabeçalhos. Ela então trata cada requisição como o visitante remoto que ela é realmente:
+Um proxy reverso ou túnel na máquina que roda Marinara, como nginx, Caddy, Traefik, HAProxy, Cloudflare Tunnel, Tailscale Serve ou Funnel, ou ngrok, se conecta a Marinara pelo loopback. Marinara distingue os visitantes dele de você pelo cabeçalho de encaminhamento que o proxy acrescenta: `Forwarded`, `X-Forwarded-For`, `X-Real-IP`, `X-Forwarded-Host`, `X-Forwarded-Proto`, `CF-Connecting-IP`, `True-Client-IP`, os cabeçalhos de identidade do Tailscale ou `Via`. Ela então trata cada requisição como o visitante remoto que ela é realmente:
 
 - O login se aplica (veja [Opção 1](#option-1-login-recommended)). Sem um, os visitantes veem a página de configuração. Defina o login em **Settings** neste computador ou no `.env`.
 - `IP_ALLOWLIST` bloqueia os visitantes encaminhados, porque o proxy esconde os endereços reais deles.
@@ -180,19 +292,40 @@ Um proxy reverso ou túnel na máquina que roda Marinara, como nginx, Caddy, Tra
 
 O seu próprio navegador nessa máquina, aberto em `http://127.0.0.1:7860` ou `http://localhost:7860`, continua sem senha.
 
-Caddy, Traefik, Cloudflare Tunnel, Tailscale e ngrok acrescentam cabeçalhos de encaminhamento por padrão. No nginx, esta linha continua recomendada no bloco `location`:
+#### Adicionar um cabeçalho de encaminhamento
+
+O proxy precisa adicionar um cabeçalho de encaminhamento. Caddy, Traefik, Cloudflare Tunnel, Tailscale e ngrok adicionam um por padrão. nginx e HAProxy não.
+
+No nginx, adicione esta linha ao bloco `location`:
 
 ```nginx
 proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
 ```
 
-Ferramentas que encaminham conexões brutas, como `socat` ou `ssh -R`, não acrescentam cabeçalhos, então o tráfego delas parece local. Não as use para publicar Marinara.
+No HAProxy, adicione esta linha à seção `defaults` ou `backend`:
+
+```text
+option forwardfor
+```
+
+Sem um cabeçalho de encaminhamento, Marinara só consegue distinguir um visitante de você por um Host que nomeia outro computador (um domínio ou um endereço da LAN), por uma página do navegador em outro endereço ou por HTTP/1.0, que o nginx anterior à versão 1.29.7 usa por padrão. Todo o resto conta como este computador e pula o login. O nginx 1.29.7 e posteriores usam HTTP/1.1 e enviam `Host: 127.0.0.1:7860`, então um script que chama o proxy parece ser o seu próprio navegador. Um proxy que repassa o Host do visitante permite que ele envie `Host: localhost`. Quando Marinara identifica um visitante que um proxy repassou sem cabeçalho de encaminhamento, o log do servidor avisa, e **Configurações → Avançado → Acesso** lista os visitantes do proxy em **These can open Marinara without a password:**.
+
+Ferramentas que encaminham conexões brutas, como `socat` ou `ssh -R`, não conseguem adicionar cabeçalhos, então o tráfego delas parece local. Não as use para publicar Marinara.
+
+Quando outras pessoas podem acessar o proxy, mantenha também estas duas configurações no `.env`:
+
+```env
+REQUIRE_AUTH_FOR_LOOPBACK_PROXY=true
+MARINARA_REQUIRE_ADMIN_SECRET_ON_LOOPBACK=true
+```
+
+`REQUIRE_AUTH_FOR_LOOPBACK_PROXY=true` é o padrão: os visitantes do proxy precisam do login. `MARINARA_REQUIRE_ADMIN_SECRET_ON_LOOPBACK=true` faz as ações arriscadas pedirem o segredo de administrador também neste computador, então uma requisição que passar sem cabeçalho ainda não poderá usá-las. Defina primeiro o segredo de administrador no `.env` (veja [Definir o segredo de administrador no .env](#set-the-admin-secret-in-env)).
 
 Se o seu proxy já faz todo visitante entrar com um login antes de encaminhar qualquer coisa, veja [Proxies de login (forward auth)](#login-proxies-forward-auth).
 
 <a id="login-proxies-forward-auth"></a>
 
-## Proxies de login (forward auth)
+### Proxies de login (forward auth)
 
 Um proxy de forward auth, como [tinyauth](https://tinyauth.app), [Authelia](https://www.authelia.com), [Authentik](https://goauthentik.io) ou oauth2-proxy, pede a cada visitante que faça login antes de encaminhar a requisição. Se esse proxy é o único jeito de alcançar Marinara, você pode pular o segundo login do Marinara. Não faça isso sem um proxy assim.
 
@@ -242,73 +375,9 @@ marinara.example.com {
 
 Para Traefik e nginx, siga o guia de forward auth do seu proxy. Marinara não precisa de nada além do endereço do proxy.
 
-<a id="serving-over-https"></a>
-
-## Servir por HTTPS
-
-HTTPS criptografa a conexão usando TLS. TLS é a criptografia que transforma um endereço `http` comum em um endereço `https` seguro. Use sempre HTTPS em qualquer instalação acessível fora de uma rede privada totalmente confiável, principalmente com Basic Auth.
-
-Há duas formas de fazer isso.
-
-1. TLS integrado. Aponte o servidor para um arquivo de certificado e um de chave privada:
-
-```env
-SSL_CERT=/path/to/cert.pem
-SSL_KEY=/path/to/key.pem
-```
-
-2. Proxy reverso. Coloque Marinara atrás do nginx, Caddy, Traefik ou de um Cloudflare Tunnel. O proxy cuida da parte de HTTPS e encaminha para Marinara por HTTP simples na mesma máquina. Leia antes [Proxies reversos e túneis no mesmo computador](#reverse-proxies-and-tunnels-on-the-same-computer).
-
-Você precisa de um certificado e de uma chave antes de definir as variáveis `SSL_CERT` e `SSL_KEY`. Uma ferramenta como o `mkcert` cria um certificado para uso local, e o `certbot` cria um para um domínio público. Se os arquivos estiverem faltando ou ilegíveis, o servidor para na inicialização e informa os caminhos exatos que tentou usar.
-
-<a id="the-admin-secret-and-privileged-actions"></a>
-
-## O segredo de administrador e ações privilegiadas
-
-Algumas ações são especialmente delicadas: limpar dados, criar ou baixar backups, importar e exportar perfis, instalar temas e agentes e instalar o runtime de modelo local. Elas exigem um segredo compartilhado à parte, chamado segredo de administrador, além da opção de acesso que você escolheu acima.
-
-Na máquina de loopback, essas ações costumam funcionar sem o segredo de administrador. Em um dispositivo remoto, você precisa configurar o segredo. Você pode criá-lo no aplicativo ou defini-lo no `.env`.
-
-Os agentes instalados, como os da tela inicial, não precisam do segredo de administrador. Um dispositivo que entrou com o login pode usá-los. Instalar, atualizar e remover um agente ainda exige o segredo.
-
-### Criar o segredo de administrador no aplicativo
-
-1. No computador que roda Marinara, abra **Settings** (Configurações), depois a aba **Advanced** e então a seção **Segurança**.
-2. Clique em **Make admin secret** (criar segredo de administrador). Marinara mostra o novo segredo uma única vez e o salva neste navegador.
-3. Em cada dispositivo remoto, abra **Settings** → **Advanced** → **Segurança**, digite o segredo no campo e clique em **Save**. Letras maiúsculas, espaços e traços não importam.
-
-Um dispositivo que já tem o segredo também pode criá-lo. Um dispositivo que só entrou com o login não pode. Isso impede que um login roubado assuma o controle das ações arriscadas.
-
-No Docker, o seu navegador alcança Marinara pela rede do Docker, então Marinara não o trata como o mesmo computador. Nesse caso, defina o primeiro segredo no `.env` (veja abaixo).
-
-Para mudar o segredo, clique em **Replace admin secret** (substituir segredo de administrador). O segredo antigo deixa de funcionar em todos os dispositivos. Para desativá-lo, clique em **Remove admin secret** (remover segredo de administrador). Marinara guarda só uma impressão digital do segredo, em `.admin-secret.json` na pasta de dados. Excluir esse arquivo também remove o segredo.
-
-### Definir o segredo de administrador no .env
-
-1. No arquivo `.env`, defina um valor aleatório forte e salve. Ele entra em vigor em poucos segundos, sem reiniciar.
-
-```env
-ADMIN_SECRET=some-long-random-string
-```
-
-2. No dispositivo remoto, abra **Settings** → **Advanced** → **Segurança**.
-3. Cole o mesmo valor no campo (o texto de exemplo dele diz **ADMIN_SECRET**) e clique em **Save**.
-4. A mensagem **Admin secret saved for this browser** deve aparecer.
-
-O `ADMIN_SECRET` do `.env` prevalece sobre um segredo criado no aplicativo. Enquanto ele estiver definido, a seção **Segurança** informa isso, e você muda o segredo apenas no `.env`.
-
-### Bom saber
-
-- Cada navegador guarda a sua própria cópia. Ela não sincroniza entre dispositivos.
-- Clicar em **Save** com o campo vazio limpa o valor e mostra **Admin secret cleared**.
-- Se quem administra o servidor definir `MARINARA_REQUIRE_ADMIN_SECRET_ON_LOOPBACK=true`, até a máquina de loopback passa a precisar do segredo. Nesse caso, você precisa do segredo atual para criá-lo, substituí-lo ou removê-lo no aplicativo, então defina o primeiro no `.env`.
-- Isso é independente de Basic Auth. Os dois podem ser usados juntos. Basic Auth protege o aplicativo inteiro, e o segredo de administrador protege as ações perigosas.
-
-Quando uma ação privilegiada falha em um dispositivo remoto, Marinara mostra uma mensagem de erro com duas soluções. Uma é abrir o aplicativo pelo localhost. A outra é configurar o segredo de administrador como descrito acima.
-
 <a id="why-is-my-save-blocked-csrf"></a>
 
-## Por que o salvamento está bloqueado (CSRF)
+### Por que o salvamento está bloqueado (CSRF)
 
 CSRF quer dizer cross-site request forgery, ou falsificação de requisição entre sites. É uma proteção que impede outro site aberto no navegador de fazer mudanças no Marinara sem a sua permissão, sem você perceber. Ela funciona automaticamente. Não existe configuração para ativá-la.
 
@@ -329,43 +398,9 @@ Ao usar um domínio público ou de proxy reverso, libere também o nome do host:
 TRUSTED_HOSTS=chat.example.com
 ```
 
-Endereços diretos de LAN, Tailscale, IPv4 e IPv6 não precisam da variável `TRUSTED_HOSTS`. Nomes locais `.local`/`.home.arpa` e nomes de máquina de rótulo único são aceitos automaticamente. Um nome de host exato já listado na variável `CSRF_TRUSTED_ORIGINS` também é aceito.
+Endereços diretos de LAN, Tailscale, IPv4 e IPv6 não precisam da variável `TRUSTED_HOSTS`. Nomes locais `.local`/`.home.arpa` e nomes de máquina de rótulo único são aceitos automaticamente. Um nome de host exato já listado na variável `CSRF_TRUSTED_ORIGINS` também é aceito. Um dispositivo que pula a senha por causa do endereço ou de uma chave de [liberação para redes privadas](#private-network-bypass-reference) precisa de `TRUSTED_HOSTS` para um nome local que não seja o deste computador (veja [Opção 2](#option-2-ip-allowlist)).
 
 Origens de loopback, endereços comuns de LAN, Tailscale (`100.64.0.0/10`) e bridge do Docker (`172.16.0.0/12`) são confiáveis automaticamente. Você só precisa listar endereços IP públicos e nomes de domínio. A mudança entra em vigor em poucos segundos, sem reiniciar.
-
-## Uma observação sobre provedores locais bloqueados
-
-Digamos que você conecte Marinara a um provedor de IA local, por exemplo um que roda na sua própria máquina. A requisição pode ser recusada com uma mensagem sobre uma "private, loopback, metadata, or reserved IP range". Essa é outra verificação de segurança, chamada proteção contra SSRF. SSRF quer dizer server-side request forgery, ou falsificação de requisição pelo lado do servidor. Ela impede o servidor de chamar endereços privados sem a sua autorização. Endereços no computador que roda Marinara (`localhost`, `127.0.0.1`) e nomes `.local` são sempre permitidos; outros endereços na sua rede local são recusados até você definir `PROVIDER_LOCAL_URLS_ENABLED=true` (serviços de imagem: `IMAGE_LOCAL_URLS_ENABLED`). O erro e a verificação de endereço no editor de conexões informam a variável. Veja [Conectar um modelo local ou auto-hospedado](connections/local-self-hosted.md#reach-a-server-on-another-computer) e a [Referência de configuração do servidor](CONFIGURATION.md) para a lista completa.
-
-## Acesso pelo celular ou tablet
-
-Para abrir Marinara no celular ou no tablet dentro da mesma rede:
-
-1. Verifique se o servidor escuta em todas as interfaces, com `HOST=0.0.0.0` no arquivo `.env`.
-2. Defina um login (Opção 1 acima). No celular, você pode fazê-lo na página que bloqueia o dispositivo, com o código de configuração do log do servidor.
-3. Descubra o endereço IP local da máquina do servidor (por exemplo `192.168.1.50`).
-4. No celular, abra `http://192.168.1.50:7860` em um navegador. A porta padrão é `7860`.
-5. Entre com o seu nome de usuário e a sua senha.
-
-Se a página não carregar de jeito nenhum, talvez o servidor não esteja acessível. Confira `HOST=0.0.0.0` e o valor da variável `PORT`. Se aparecer um 403, o dispositivo alcança o servidor, mas ainda não tem permissão. Revise a opção que você escolheu acima.
-
-<a id="locked-out-after-updating"></a>
-
-## Bloqueado depois de atualizar
-
-As versões mais novas pedem login quando uma visita chega por um proxy reverso, um túnel, o Tailscale Serve ou o Tailscale Funnel. As versões antigas deixavam essas visitas entrarem sem senha. Se agora você vê uma página de login, uma página de configuração ou um **403**, é por isso.
-
-**Nota de atualização:** se você usa o Tailscale Serve, ou outro proxy no mesmo computador, e nunca definiu uma senha, os seus outros dispositivos ficam bloqueados depois da atualização. Um proxy no mesmo computador geralmente fala com um servidor que escuta só no loopback, então o servidor não imprime código de configuração. Defina o login no computador que roda Marinara.
-
-Para voltar a entrar:
-
-1. Abra Marinara no computador que o executa, em `http://localhost:7860` (ou na sua própria `PORT`). O uso local não precisa de senha. Em um servidor sem navegador, primeiro execute `ssh -L 7860:127.0.0.1:7860 user@server` no seu próprio computador, depois abra `http://localhost:7860` ali. No Docker, isso só vale enquanto não houver login nem `IP_ALLOWLIST` definidos. Caso contrário, digite o código de configuração do log do servidor (`docker logs <container> 2>&1 | grep "setup code"`) na página que bloqueia você ou em **Settings → Advanced → Access**, ou use um navegador que ainda esteja conectado.
-2. Vá em **Settings → Advanced → Access** e defina um nome de usuário e uma senha em **Remote login**. Ou abra o arquivo `.env` nesse computador e defina `BASIC_AUTH_USER` e `BASIC_AUTH_PASS`. Se `IP_ALLOWLIST` estiver definido, adicione o endereço do seu outro dispositivo a ele ou remova-o, porque um dispositivo que não está na lista recebe um **403** mesmo com login.
-3. Entre pelo seu outro dispositivo com esse nome de usuário e essa senha.
-
-## Mecanismos de busca
-
-O Marinara pede aos mecanismos de busca que não indexem as suas páginas (`X-Robots-Tag: noindex, nofollow`). Isso não protege a sua instalação nem remove páginas que já foram indexadas. Use os controles de acesso acima para manter a sua instalação privada.
 
 ## Guias relacionados
 

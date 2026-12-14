@@ -73,7 +73,7 @@ World Mapsのページには、インストール済みのバージョンと利�
 
 1. Roleplayのチャットを開き、**Chat settings**(チャット設定)をクリックします。
 2. **Enable agents**をオンにします。
-3. **Tracker Agents**の下で**World Maps**を有効にします。
+3. **冒険のツール**の下で**World Maps**を有効にします。
 4. **Edit world map**または**World map library**を開きます。対応しているEngineでは、デスクトップの上部バーにある地球儀のアイコンから同じライブラリーを開けます。モバイルでは、Chatsのドロワーにある地球儀のアイコンを使います。
 
 ライブラリーは、どこから開いても同じように動作します。独立したテンプレートのコピーがほしいときは**Add to chat**、継続して使う共有ワールドにつなぐときは**Link to chat**を使います。
@@ -460,7 +460,7 @@ World Mapsは、ロアを2つの形で使います。
 
 ### Chat settingsにWorld Mapsが表示されない
 
-パッケージをインストールして、Marinaraを再起動します。チャットはRoleplayまたはGameである必要があります。**Enable agents**をオンにしてから、**Tracker Agents**の下で**World Maps**を有効にします。
+パッケージをインストールして、Marinaraを再起動します。チャットはRoleplayまたはGameである必要があります。**Enable agents**をオンにしてから、**冒険のツール**の下で**World Maps**を有効にします。
 
 ### ワールドライブラリーにAdd to chatやLink to chatがない
 

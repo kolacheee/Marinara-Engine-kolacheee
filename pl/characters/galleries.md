@@ -123,7 +123,7 @@ Każdy obraz z galerii postaci może się pojawić w treści czatu: w powitaniu,
 
 Gdzie to działa:
 
-- Pola **First Message**, **Alternate Greetings** i **Example Dialogue** na karcie postaci. Podgląd Markdown pola pokazuje obraz już podczas edycji.
+- Pola **Pierwsza wiadomość**, **Alternatywne powitania** i **Przykładowy dialog** na karcie postaci. Podgląd Markdown pola pokazuje obraz już podczas edycji.
 - Każda wiadomość wysyłana przez postać, w trybie Roleplay i Conversation.
 - Czaty grupowe. W odpowiedzi wielu rozmówców `self` jest rozwiązywane osobno dla każdego z nich. Jeśli galeria rozmówcy nie ma pliku, Marinara sprawdza pozostałe postacie z czatu w kolejności czatu. Jeśli dwie postacie mają plik o tej samej nazwie, wygrywa obraz samego rozmówcy.
 
@@ -137,9 +137,9 @@ Pełne łącze zawiera wewnętrzny identyfikator postaci, a identyfikatory powst
 
 ### Zapisywanie obrazów z sieci w powitaniach
 
-Wiele kart pokazuje w powitaniach obrazy z innych stron internetowych, a takie łącza mogą przestać działać. Gdy pola **First Message** lub **Alternate Greetings** pokazują obrazy z sieci, sekcja **Dialogue & Greetings** ma przycisk **Save images locally** (zapisanie obrazów lokalnie).
+Wiele kart pokazuje w powitaniach obrazy z innych stron internetowych, a takie łącza mogą przestać działać. Gdy pola **Pierwsza wiadomość** lub **Alternatywne powitania** pokazują obrazy z sieci, sekcja **Dialogi i powitania** ma przycisk **Zapisz obrazy lokalnie**.
 
-1. Otwórz zakładkę **Card** i znajdź sekcję **Dialogue & Greetings**.
+1. Otwórz zakładkę **Karta** i znajdź sekcję **Dialogi i powitania**.
 2. Kliknij **Save images locally**. Marinara pobiera obrazy do galerii i zamienia każde łącze na odwołanie `card://self/gallery/...`.
 3. Kliknij **Save** (zapis), żeby zachować nowe łącza.
 

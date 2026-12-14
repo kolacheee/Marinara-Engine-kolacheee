@@ -13,7 +13,7 @@ Um `.zip` é um único arquivo que guarda vários arquivos. As duas opções e a
 
 **Antes de começar:** no computador que executa o Marinara, essas ferramentas funcionam de imediato. Em um celular, um tablet ou qualquer outro dispositivo, defina o segredo de administrador no servidor e digite o mesmo valor em **Configurações → Avançado → Segurança**. O segredo de administrador é uma senha no arquivo `.env` do servidor, com o nome `ADMIN_SECRET`. Veja a seção "Privileged APIs (ADMIN_SECRET)" da [Referência de configuração do servidor](../CONFIGURATION.md) e o guia de [Acesso remoto](../REMOTE_ACCESS.md).
 
-## Download Backup
+## Baixar o backup
 
 1. Abra **Configurações → Dados**.
 2. Em **Backup e restauração**, clique em **Baixar o backup**. O botão mostra **Criando o backup…**.
@@ -88,7 +88,7 @@ Se você importar o mesmo perfil duas vezes, o Marinara atualiza os seus itens e
 
 ### Adicionar só o que falta
 
-Para recuperar algo que você excluiu sem perder as mudanças feitas desde então, ative **Keep my current versions, only add what's missing** (manter minhas versões atuais e adicionar só o que falta) acima de **Importar perfil (JSON/ZIP)** e importe como descrito acima. Todo item e arquivo que já está no Marinara fica como está, e só o que falta é adicionado. Isso inclui tudo o que você excluiu desde que o arquivo foi salvo, como mensagens individuais ou entradas de lorebook, não apenas o item que queria recuperar. A memória de longo prazo conta como um único item: se Marinara já tiver alguma, a do arquivo não é adicionada.
+Para recuperar algo que você excluiu sem perder as mudanças feitas desde então, ative **Keep my current versions, only add what's missing** (manter minhas versões atuais e adicionar só o que falta) abaixo de **Importar perfil (JSON/ZIP)** e importe como descrito acima. Todo item e arquivo que já está no Marinara fica como está, e só o que falta é adicionado. Isso inclui tudo o que você excluiu desde que o arquivo foi salvo, como mensagens individuais ou entradas de lorebook, não apenas o item que queria recuperar. A memória de longo prazo conta como um único item: se Marinara já tiver alguma, a do arquivo não é adicionada.
 
 Nada é substituído, então Marinara não salva uma cópia de segurança, e **Desfazer última importação** ainda desfaz a importação anterior a esta.
 
@@ -107,7 +107,7 @@ Desfazer restaura as suas versões dos itens e arquivos que a última importaç�
 Desfazer não reativa o que a importação desativou por segurança. Ative estes itens de novo manualmente:
 
 - o seu tema ativo;
-- Personal Extensions (revise-as de novo em **Configurações → Complementos**);
+- Personal Extensions (revise-as de novo em **Biblioteca → Extensões**);
 - ferramentas personalizadas que executam um script ou webhook;
 - memórias da Professor Mari.
 

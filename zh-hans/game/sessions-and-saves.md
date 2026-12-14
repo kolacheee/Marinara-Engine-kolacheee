@@ -16,22 +16,23 @@ Game Mode(游戏模式) 把一场冒险切分成带编号的会话，相当于�
 
 ## 打开 Session
 
-**Session**(会话) 用来结束会话、开始新会话，以及查看历史记录。
+游戏面板的 **Sessions**(会话) 选项卡用来结束会话、开始新会话，以及查看历史记录。
 
 1. 打开一个 Game Mode 聊天。
-2. 点击或点按聊天右上角附近的 **Session** 按钮（羽毛图标）。它可以拖到别处（见[控制窗口及其按钮](../chats/chat-settings.md#control-windows-and-their-buttons)）。
-3. **Session** 在电脑上是窗口，在手机上是全宽面板。第一行显示当前会话的编号和状态。
-4. 它有两个选项卡：**Session History**(会话历史) 和 **Journal**(日志)。会话控制都在 **Session History** 里。
+2. 如果游戏面板已隐藏，点击或点按顶栏的游戏手柄按钮（**Show game pane**(显示游戏面板)）。
+3. 打开 **Sessions** 选项卡。当前会话位于顶部，标为 **Session N (Current)**(会话 N（当前）)，旁边有操作按钮。已结束的会话列在后面。
 
-如果用 **Put back in Chat settings** 把这个窗口放回过聊天设置，就改为打开 Chat settings 里的 **Session** 区域。
+**Chat settings**(聊天设置) 的 **Session**(会话) 区域显示会话编号和状态，以及 **End Session**(结束会话)（或 **New Session**(新会话)）和 **Checkpoints**(检查点)。日志在游戏面板的 **Journal**(日志) 选项卡中。
+
+经典布局中，点击或点按聊天右上角附近的 **Session** 按钮（羽毛图标）；手机上则在 **Chat tools**(聊天工具) 菜单里。它会打开一个窗口，包含 **Session History**(会话历史) 和 **Journal** 两个选项卡。下面的步骤都在 **Session History** 中操作。
 
 ## 结束会话
 
 想给一章收尾、让 GM 写一段摘要时，就结束会话。
 
-1. 打开 **Session**，停留在 **Session History**。
+1. 打开游戏面板的 **Sessions** 选项卡（经典布局中是 **Session History**）。
 2. 顶部就是当前会话，标为 **Session N (Current)**。
-3. 在这一行点击 **End Session**(结束会话) 按钮（小方块图标）。这一行有好几个小图标按钮，把指针悬停在上面就能看到提示文字。随后会弹出标题为 **End Session** 的窗口，要求确认。
+3. 在这一行点击 **End Session** 按钮（小方块图标）。这一行有好几个小图标按钮，把指针悬停在上面就能看到提示文字。**Chat settings** 的 **Session** 区域中的 **End Session** 作用相同。随后会弹出标题为 **End Session** 的窗口，要求确认。
 4. 可选：在 **What do you want to happen in the next session (optional)?** 里写一条备注（最多 5,000 个字符）。留空则由 GM 来引导。
 5. 点击窗口里的 **End Session**。点击 **Cancel**(取消) 则退出。
 
@@ -43,7 +44,7 @@ GM 写摘要期间，窗口标题会变成 **Ending Session**。请留在这个�
 
 会话结束后，它那一行的同一个按钮会变成 **New Session**(新会话)。
 
-1. 打开 **Session**，切到 **Session History**。
+1. 打开游戏面板的 **Sessions** 选项卡（经典布局中是 **Session History**）。
 2. 在当前会话那一行点击 **New Session** 按钮（播放图标）。
 
 GM 会根据上一份摘要，以及你结束会话时写下的备注，接着往下讲。
@@ -95,8 +96,8 @@ GM 会根据上一份摘要，以及你结束会话时写下的备注，接着�
 
 每次新建战役，Game Mode 都会保存一份当时创建配置的快照。可以先玩起来，觉得这套组合好用之后再分享出去。
 
-1. 打开这个战役，再打开 **Session**。
-2. 在 **Session History** 里展开 **Initial Game Setup**(初始游戏配置)。
+1. 打开这个战役，再打开游戏面板的 **Sessions** 选项卡（经典布局中是 **Session History**）。
+2. 展开 **Initial Game Setup**(初始游戏配置)。
 3. 查看保存下来的冒险设定、出场角色、模型、提示词、生成参数，以及视觉、分镜和世界工具方面的设置。
 4. 点击 **Copy setup**(复制配置) 复制这段文本，或者点击 **Download setup**(下载配置) 保存成一个文本文件。
 
@@ -108,7 +109,7 @@ GM 会根据上一份摘要，以及你结束会话时写下的备注，接着�
 
 当前会话那一行里的眼睛图标 **Show Spoilers** 会显示 GM 为当前会话写的私密笔记。看了可能会剧透剧情转折。
 
-1. 打开 **Session**，切到 **Session History**。
+1. 打开游戏面板的 **Sessions** 选项卡（经典布局中是 **Session History**）。
 2. 在当前会话那一行点击 **Show Spoilers** 按钮（眼睛图标）。
 
 这个视图可能显示 **World Overview**(世界概览)、**Story Arc**、**Plot Twists**、**Party Arcs**，以及保存下来的 **Maps**(地图)、**NPCs** 和 **Character Cards**(角色卡)。再点一次同一个按钮（此时显示为 **Hide Spoilers**(隐藏剧透)），就能把它们藏起来。
@@ -119,7 +120,7 @@ GM 会根据上一份摘要，以及你结束会话时写下的备注，接着�
 
 当 GM 搞错了什么，例如某个 NPC 的好感度，或者一个一直没结束的任务，你可以自己修正保存的数据。
 
-1. 打开 **Game controls**(游戏控制)，选择 **Edit game data**(编辑游戏数据)。手机上的 **Game controls** 在三点 **Chat tools**(聊天工具) 菜单里。
+1. 打开 **Chat settings → Game tools**(聊天设置 → 游戏工具)，选择 **Edit game data**(编辑游戏数据)。经典布局中，它位于 **Game controls**(游戏控制)，手机上则把它放在三点 **Chat tools** 菜单里。
 2. **Game Data**(游戏数据) 窗口会打开。其中有一条警告：“Hand edits can break a game. Every change is checked before it saves, and names can't change here.”
 3. 从列表里选一个分区（手机上是一排小标签）。搜索框可以一次在所有分区中查找某个值。
 4. 在 **Fields**(字段) 里修改值，或者切换到 **JSON** 编辑原始数据。
@@ -149,12 +150,12 @@ Marinara 还会自动记录检查点：会话开始、会话结束、战斗开�
 
 要回到过去：
 
-1. 打开 **Game controls → Checkpoints**(游戏控制 → 检查点)。检查点按时间倒序排列。
+1. 打开 **Chat settings → Session**(聊天设置 → 会话)，点击 **Checkpoints**（经典布局中是 **Game controls → Checkpoints**(游戏控制 → 检查点)）。检查点按时间倒序排列。
 2. 在想要回到的那一刻上点击 **Load**(读取)。
 
 **Load** 会让游戏回到那一刻。追踪器、地图、**World Edits**、故事、队伍的卡片和人物卡、NPC、日志、你的笔记、物品栏、会话摘要、GM 的故事规划、HUD 小组件，以及时间、天气和士气，全都会回到那一刻。一条系统消息会标出游戏回退的位置。你的设置保持不变。**Delete**(删除) 会永久删除一个检查点。
 
-只想撤销一个糟糕的回合，就用 **Game controls** 里的 **Retry turn**(重试本回合)，或者换到另一条备选回复。
+只想撤销一个糟糕的回合，就用 **Chat settings → Game tools**（经典布局中是 **Game controls**）里的 **Retry turn**(重试本回合)，或者换到另一条备选回复。
 
 想自己留一份数据副本，见[备份与恢复](../data/backup-and-restore.md)。
 

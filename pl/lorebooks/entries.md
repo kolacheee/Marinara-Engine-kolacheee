@@ -12,8 +12,8 @@ Nad listą:
 
 - Pole **Search entries…** filtruje wpisy po nazwie, słowach kluczowych lub treści.
 - **Kolejność promptów** otwiera menu sortowania: **Kolejność promptów**, **Entries**, **Name A→Z**, **Name Z→A**, **Tokens ↓**, **Keys ↓**, **Fired ↓**, **Newest** i **Oldest**. Opcje ze strzałką ↓ sortują od najwyższej do najniższej wartości.
-- **Select** (zaznaczanie) włącza wielokrotny wybór, dzięki czemu można skopiować, przenieść lub usunąć kilka wpisów.
-- **Nowy folder** tworzy folder (zobacz [Foldery wpisów](#entry-folders)).
+- **Nowy folder** (ikona folderu) tworzy folder (zobacz [Foldery wpisów](#entry-folders)).
+- **Zaznacz** (ikona zaznaczenia) włącza wielokrotny wybór, dzięki czemu można skopiować, przenieść lub usunąć kilka wpisów.
 - **Nowy wpis** dodaje pusty wpis i go otwiera. Jeśli otworzysz inny wpis lub opuścisz lorebook bez wpisania czegokolwiek, pusty wpis zostanie usunięty.
 
 Góra strony pokazuje liczbę wpisów i szacowaną łączną liczbę tokenów w treści wszystkich wpisów (token to mały kawałek tekstu).
@@ -22,7 +22,7 @@ Góra strony pokazuje liczbę wpisów i szacowaną łączną liczbę tokenów w 
 
 1. Kliknij **Nowy wpis**. Nowy wpis o nazwie **Nowy wpis** otwiera się w edytorze wpisu.
 2. Wpisz nazwę w polu **Nazwa**. Każdy wpis musi ją mieć. Nazwa jest dla ciebie i dla wyszukiwania, a nie dla AI.
-3. Wpisz słowo kluczowe w polu **Klucze główne** i naciśnij <kbd>Enter</kbd>. Potem napisz tekst dla AI w polu **Treść**. Zobacz [Treść i słowa kluczowe](#content-and-keys).
+3. Wpisz słowo kluczowe w polu **Klucze główne**, tuż pod **Nazwa**, i naciśnij <kbd>Enter</kbd>. Potem napisz tekst dla AI w polu **Treść**, pod słowami kluczowymi. Zobacz [Treść i słowa kluczowe](#content-and-keys).
 4. Kliknij **Zapisz** u góry. Do tego czasu u góry widać **Niezapisane zmiany**. Jeśli spróbujesz wyjść bez zapisywania, Marinara najpierw zapyta: **Zapisz**, **Nie zapisuj** albo **Edytuj dalej**.
 
 Aby skopiować wpis, kliknij **Duplikuj wpis** na dole edytora wpisu. Aby go usunąć, kliknij tam **Usuń** i potwierdź.
@@ -33,7 +33,7 @@ W klasycznym układzie wpisy są wierszami na zakładce **Wpisy**. Kliknij **Dod
 
 | Pole | Czym jest |
 | --- | --- |
-| **Primary Keys** | Słowa, które wyzwalają wpis. Wpisz słowo kluczowe i naciśnij <kbd>Enter</kbd>, żeby je dodać. Wpis typu **Normal** aktywuje się po dopasowaniu dowolnego z nich. |
+| **Klucze główne** | Słowa, które wyzwalają wpis. Wpisz słowo kluczowe i naciśnij <kbd>Enter</kbd>, żeby je dodać. Wpis typu **Normal** aktywuje się po dopasowaniu dowolnego z nich. |
 | **Content** | Tekst wysyłany do AI. Zapisz zwykły fakt. Może zawierać [makra](../prompts/macros.md), a pod polem widać szacowaną liczbę tokenów. |
 | **Secondary Keys** | Dodatkowe słowa kluczowe, używane tylko przez wpisy typu **Selective**. |
 | **Description** | Krótkie streszczenie, które czyta tylko agent **Knowledge Router**. Nigdy nie trafia do głównego modelu. Zobacz [Źródła wiedzy](../agents/knowledge-sources.md). |
@@ -79,7 +79,7 @@ Jeśli to nie zadziałało: wpis typu **Normal** bez słów kluczowych nie ma cz
 
 ## Position, Depth i Order
 
-Te kontrolki decydują o tym, w którym miejscu promptu ląduje aktywowany wpis. Znajdują się na górze bocznej kolumny panelu wpisu (na telefonie lub tablecie trzymanym pionowo w sekcji **Położenie**). Na liście wpisów każdy wiersz pokazuje, gdzie trafia wpis, na przykład **Przed**, **Po** lub **Głębokość 4**, a następnie jego **Kolejność**. Przy sortowaniu według **Kolejność promptów**, jeśli lista obejmuje różne miejsca, nad każdym z nich pojawia się nagłówek, na przykład **Przed definicjami postaci** lub **W czacie, najgłębsze najpierw**. W klasycznym układzie kontrolki są w zwartym wierszu (na wąskim ekranie pod przyciskiem **Szybkie ustawienia wpisu**) i mają etykiety **↑Post.**, **↓Post.** oraz **@Głęb.**.
+Te kontrolki decydują o tym, w którym miejscu promptu ląduje aktywowany wpis. Znajdują się blisko góry panelu wpisu, w jego bocznej kolumnie, gdy okno jest wystarczająco szerokie (na telefonie lub tablecie trzymanym pionowo w sekcji **Położenie**). Na liście wpisów każdy wiersz pokazuje, gdzie trafia wpis, na przykład **Przed**, **Po** lub **Głębokość 4**, a następnie jego **Kolejność**. Przy sortowaniu według **Kolejność promptów**, jeśli lista obejmuje różne miejsca, nad każdym z nich pojawia się nagłówek, na przykład **Przed definicjami postaci** lub **W czacie, najgłębsze najpierw**. W klasycznym układzie kontrolki są w zwartym wierszu (na wąskim ekranie pod przyciskiem **Szybkie ustawienia wpisu**) i mają etykiety **↑Post.**, **↓Post.** oraz **@Głęb.**.
 
 | Kontrolka | Co robi |
 | --- | --- |
@@ -105,7 +105,7 @@ Wpis z pozycją **Outlet** pojawia się tylko tam, gdzie umieścisz makro.
 2. Wpisz dokładną nazwę, z uwzględnieniem wielkości liter, na przykład `character_rules`.
 3. Umieść `{{outlet::character_rules}}` w sekcji promptu swojego [presetu](../prompts/presets.md).
 
-Wpisy o tej samej nazwie łączą się w kolejności **Order**, rozdzielone znakami nowej linii. Makra outletu działają w sekcjach promptu czatów w trybach Conversation, Roleplay i Game. Pojawiają się tylko wpisy aktywowane dla tej odpowiedzi. Nadal podlegają słowom kluczowym, prawdopodobieństwu, filtrom, czasowi działania oraz ustawieniom **Entry Limit** (limit wpisów) i **Token Budget** (limit tokenów). Bez aktywnych wpisów makro nic nie dodaje. Wpis Outlet nie może wywołać innego makra outletu. Samo makro opisuje przewodnik [Makra promptów](../prompts/macros.md).
+Wpisy o tej samej nazwie łączą się w kolejności **Order**, rozdzielone znakami nowej linii. Makra outletu działają w sekcjach promptu czatów w trybach Conversation, Roleplay i Game. Pojawiają się tylko wpisy aktywowane dla tej odpowiedzi. Nadal podlegają słowom kluczowym, prawdopodobieństwu, filtrom, czasowi działania oraz ustawieniom **Limit wpisów** i **Token Budget** (limit tokenów). Bez aktywnych wpisów makro nic nie dodaje. Wpis Outlet nie może wywołać innego makra outletu. Samo makro opisuje przewodnik [Makra promptów](../prompts/macros.md).
 
 ## Prawdopodobieństwo i czas działania
 
@@ -164,11 +164,12 @@ Bez modelu odczytującego obrazy te opcje są wyszarzone, a ⓘ wyjaśnia przycz
 
 ## Grupy, filtry i inne opcje
 
-Panel wpisu zawiera więcej pól. **Grupa** i **Tag** znajdują się w sekcji **Grupa i tag**. Przełączniki są w sekcji **Zachowanie**.
+Panel wpisu zawiera więcej pól. **Grupa**, **Waga** i **Tag** znajdują się w sekcji **Grupa i tag**. Przełączniki są w sekcji **Zachowanie**.
 
 | Pole | Co robi |
 | --- | --- |
-| **Group** (grupa) | Wpisy w tej samej grupie wykluczają się nawzajem. Na jedną odpowiedź aktywuje się tylko jeden z nich. Używaj tego do alternatyw, takich jak trzy wpisy "pogoda na dziś". Połącz to z niskim **Probability**, żeby plotki pojawiały się tylko czasem. |
+| **Grupa** | Wpisy w tej samej grupie wykluczają się nawzajem. Na jedną odpowiedź aktywuje się tylko jeden z nich. Używaj tego do alternatyw, takich jak trzy wpisy "pogoda na dziś". Połącz to z niskim **Probability**, żeby plotki pojawiały się tylko czasem. Domyślnie zwycięzca jest losowany na nowo przy każdej odpowiedzi; żeby zachować tego samego zwycięzcę w czacie, dopóki pasują te same wpisy, włącz **Stabilne wybory lorebooka** w **Ustawienia → Zaawansowane → Księgi wiedzy** (zobacz [Stałe wybory lorebooka](../configuration/features.md#stable-lorebook-picks)). |
+| **Waga** | Jak często ten wpis wygrywa w swojej grupie w porównaniu z innymi. Puste pole oznacza 100. Wpis o wadze 200 wygrywa około dwa razy częściej niż wpis o wadze 100. |
 | **Tag** | Dowolna etykieta tekstowa do własnego sortowania. Nie wpływa na aktywację. |
 | **Locked** (zablokowany) | Nie pozwala agentowi **Lorebook Keeper** zmieniać tego wpisu. Zobacz [Agenci do pobrania: przegląd pakietów](../agents/built-in-agents.md). |
 | **Zapobiegaj rekursji** | Treść tego wpisu nie może wyzwalać innych wpisów. Włączone dla nowego wpisu. |
@@ -188,7 +189,7 @@ Zadaj sobie pytanie, kiedy AI ma zobaczyć dany fakt, a potem skorzystaj z tej t
 | --- | --- |
 | Zawsze prawdziwy | **Constant**. Rób takich wpisów mało. |
 | Liczy się tylko wtedy, gdy pada jego nazwa | **Normal** z konkretnymi słowami kluczowymi, takimi jak `Castle Dracul`, `the castle`, `the fortress`. |
-| Jego słowo kluczowe jest pospolite, na przykład `king` albo `home` | **Whole Words** albo **Selective** z dodatkowymi słowami kluczowymi. |
+| Jego słowo kluczowe jest pospolite, na przykład `king` albo `home` | **Całe słowa** albo **Selective** z dodatkowymi słowami kluczowymi. |
 | Ważny, ale rzadko wymieniany | **Normal** z [wyszukiwaniem semantycznym](semantic-search.md) albo szersze słowa kluczowe. |
 | Kilka wersji, które nie mogą pojawić się razem | Ta sama grupa **Group**. |
 | Reguła, o której model zapomina w środku sceny | **@ Depth** w okolicach od 1 do 4. |
@@ -200,7 +201,7 @@ Nawyki, dzięki którym lorebook pozostaje niewielki:
 - Buduj duże światy jak drzewo. Obok wpisu dla każdego członka grupy dodaj wpis zbiorczy dla całej grupy, na przykład wpis o Cesarstwie, który wymienia jego członków.
 - We wpisach zbiorczych zostaw **Zapobiegaj rekursji** włączone. Inaczej samo wymienienie grupy wciąga do promptu naraz pełne wpisy wszystkich członków.
 
-Weźmy na przykład regułę mówiącą, jak można zabić złoczyńcę – fakt, o którym AI ma skłonność zapominać. Ustaw typ **Selective** z logiką **AND Any**, włącz **Whole Words** i ustaw **Order** na 10. Użyj głównych słów kluczowych `weakness`, `kill`, `destroy`, `stake` i dodatkowych słów kluczowych `Vlad`, `the count`. Dzięki dodatkowym słowom kluczowym wpis milczy, gdy drużyna zabija wilka. **Whole Words** nie pozwala, żeby `stake` pasowało do "mistake". Niska wartość Order chroni wpis przed przycięciem w zatłoczonej scenie.
+Weźmy na przykład regułę mówiącą, jak można zabić złoczyńcę – fakt, o którym AI ma skłonność zapominać. Ustaw typ **Selective** z logiką **AND Any**, włącz **Całe słowa** i ustaw **Order** na 10. Użyj głównych słów kluczowych `weakness`, `kill`, `destroy`, `stake` i dodatkowych słów kluczowych `Vlad`, `the count`. Dzięki dodatkowym słowom kluczowym wpis milczy, gdy drużyna zabija wilka. **Całe słowa** nie pozwala, żeby `stake` pasowało do "mistake". Niska wartość Order chroni wpis przed przycięciem w zatłoczonej scenie.
 
 Miejsce, w którym znajduje się lorebook, decyduje o tym, które czaty go widzą. Lorebooki globalne, powiązane i osadzone opisują przewodniki [Lorebooki – przegląd](overview.md) i [Podpinanie lorebooków do postaci i person](linking-to-characters.md).
 
@@ -220,10 +221,11 @@ Przy włączonym przełączniku **Rekurencyjny** w sekcji **Ustawienia lorebooka
 
 ## Narzędzie Keyword test
 
-Panel **Test słów kluczowych** sprawdza słowa kluczowe bez czatu. Otwórz go przyciskiem **Test słów kluczowych** nad listą wpisów (w klasycznym układzie u góry zakładki **Wpisy**).
+Panel **Test słów kluczowych** sprawdza słowa kluczowe bez czatu. Na komputerze kliknij **Test słów kluczowych** pod **Lorebook** u góry lewej kolumny; panel otworzy się po prawej. Na telefonie lub tablecie trzymanym pionowo otwórz **⋯** u góry lorebooka i wybierz **Test słów kluczowych**; otworzy się jako osobna strona. W klasycznym układzie jest u góry zakładki **Wpisy**.
 
 1. Rozwiń **Keyword test**.
 2. Wklej do pola przykładowy akapit albo kilka wiadomości.
+3. Żeby przetestować działanie tak jak przy prawdziwej odpowiedzi, wybierz **Wklejony tekst** albo **Bieżący czat** i kliknij **Uruchom skaner**. Pokazuje wpisy, które by się aktywowały, wraz z powodami, oraz te, które pasowały, ale zostały wstrzymane.
 
 Wpisy, które by pasowały, dostają zielone wyróżnienie i kafelek **Would activate** (aktywowałby się). Wpisy typu **Constant** dostają kafelek **Always active** (zawsze aktywny). Linia z licznikiem pokazuje, ile włączonych wpisów by się aktywowało. Przełącznik **Include other lorebooks** (uwzględnianie innych lorebooków) sprawdza też włączone wpisy w twoich pozostałych lorebookach.
 
@@ -233,7 +235,7 @@ Test pomija czas działania, prawdopodobieństwo, filtry postaci i person oraz d
 
 Foldery grupują wpisy wewnątrz jednego lorebooka. To co innego niż foldery biblioteki w panelu **Lorebooks**.
 
-- Kliknij **Nowy folder** nad listą wpisów, a potem zmień nazwę folderu na miejscu.
+- Kliknij **Nowy folder** (ikona folderu) nad listą wpisów, a potem zmień nazwę folderu na miejscu.
 - Przeciągnij wpis na folder albo użyj selektora **Folder** we wpisie (działa też przez dotknięcie).
 - Przeciągnij folder na inny, żeby go zagnieździć, albo na górny pasek, żeby wyciągnąć go z zagnieżdżenia.
 - Każdy folder ma przełącznik włączenia (podpowiedź "Folder enabled"). Gdy jest wyłączony, żaden wpis w środku się nie aktywuje.
@@ -248,7 +250,7 @@ Foldery wyświetlają się jako grupy tylko wtedy, gdy lista jest sortowana wed�
 | --- | --- |
 | Wpis nigdy się nie uruchamia. | Daj mu słowa kluczowe albo ustaw typ **Constant**. Sprawdź, czy lorebook jest włączony i aktywny w czacie. |
 | Słowo kluczowe działało, a potem przestało. | Marinara skanuje tylko kilka ostatnich wiadomości – tyle, ile wskazuje **Scan Depth** (głębokość skanowania), domyślnie 2. Podnieś **Scan Depth**, dodaj **Sticky** albo ustaw typ **Constant**. |
-| Wpis uruchamia się w niewłaściwych scenach. | Użyj **Whole Words**, dodatkowych słów kluczowych typu **Selective** albo filtra postaci. |
+| Wpis uruchamia się w niewłaściwych scenach. | Użyj **Całe słowa**, dodatkowych słów kluczowych typu **Selective** albo filtra postaci. |
 | Ważna wiedza wypada. | Ustaw jej niższe **Kolejność** albo podnieś **Budżet tokenów**. Sekcja **Aktywny kontekst** (aktywny kontekst) w **Ustawienia czatu** (ustawienia czatu) pokazuje, co zostało pominięte i dlaczego. Zobacz [Limity tokenów i rekurencja w lorebookach](token-budgets.md). |
 | AI ignoruje wpis. | Sprawdź w **Aktywny kontekst**, czy wpis się aktywował. Fakt daleko od najnowszej wiadomości ciągnie słabiej niż fakt umieszczony blisko najnowszej wiadomości za pomocą **@ Depth**. |
 

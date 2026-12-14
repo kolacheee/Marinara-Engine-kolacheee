@@ -2,6 +2,8 @@
 
 SillyTavern 데이터를 Marinara Engine으로 가져옵니다. 파일을 하나씩 가져올 수도 있고, SillyTavern 폴더 전체를 검사해서 한 번에 모두 가져올 수도 있습니다.
 
+Character.AI나 JanitorAI에서 옮기려면 [Character.AI나 JanitorAI에서 옮겨 오기](coming-from-character-ai.md)를 참고하세요.
+
 ## 옮길 수 있는 것
 
 | SillyTavern 데이터 | Marinara에서는 |
@@ -37,7 +39,7 @@ SillyTavern 데이터를 Marinara Engine으로 가져옵니다. 파일을 하나
 
 SillyTavern은 스캔 깊이와 재귀 설정을 전역 설정에 보관하므로, World Info 파일 하나에는 자체 스캔 깊이나 재귀 설정이 없습니다. 스캔 깊이는 2, 재귀 스캔은 꺼진 상태로 가져오지만, 항목이 재귀 스위치를 사용하면 재귀가 켜집니다. 가져오기 결과에 어느 설정인지 표시됩니다. 로어북 설정에서 바꾸세요.
 
-**Import chat (JSONL)**은 파일에 다른 모드가 기록되어 있지 않은 한 **Roleplay** 채팅을 만들고, 그 채팅을 엽니다. 작가 노트, 페르소나, 채팅 변수, AI에 숨긴 상태로 유지되는 메시지 등 함께 가져온 내용을 짧은 메시지로 알려 줍니다.
+**Import chat (JSONL)**은 파일에 다른 모드가 기록되어 있지 않으면 Roleplay 채팅을 만들고 엽니다. 보고서에는 함께 가져온 Author's Note, 페르소나, 채팅 변수, AI에 숨겨진 메시지가 표시됩니다. **Close**(닫기)를 클릭할 때까지 표시됩니다. 채팅 사용자와 같은 이름의 페르소나가 없으면 **Create persona "name"**(페르소나 "name" 만들기)이 표시됩니다. 이 버튼은 해당 페르소나를 만들고 채팅에서 사용하도록 설정합니다.
 
 ### JSON 파일에서 정규식 스크립트 가져오기
 

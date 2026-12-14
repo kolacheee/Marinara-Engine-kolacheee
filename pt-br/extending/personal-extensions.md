@@ -14,22 +14,22 @@ Uma Personal Extension (extensão pessoal) é um pequeno trecho de código que a
 
 ## Instalar uma extensão que alguém compartilhou
 
-Antes de começar, faça os dois passos de [Permitir importações de terceiros](#allow-third-party-imports). Sem eles, os botões de importação ficam ocultos.
+Antes de começar, faça os dois passos de [Permitir importações de terceiros](#allow-third-party-imports). Até concluir os dois, **Importar** na página Extensões explica os passos em vez de abrir um seletor de arquivos.
 
-1. Abra **Biblioteca → Extensões**. Em **External Extensions** (extensões externas), escolha **Import Extension File** (importar arquivo de extensão) para um arquivo `.zip`, `.json`, `.css` ou `.js`. Para uma pasta, escolha **Import Extension Folder** (importar pasta de extensão).
+1. Abra **Biblioteca → Extensões**. Clique em **Importar** para um arquivo `.zip`, `.json`, `.css` ou `.js`, ou em **Importar pasta** para uma pasta. No layout clássico, são **Importar arquivo de extensão** e **Importar pasta de extensão**, em **Extensões externas**.
 2. Abra o rascunho novo. Ele fica desativado e mostra o código e um hash, uma impressão digital curta daquele código exato (Marinara usa SHA-256).
 3. Leia o código e a lista **Requested access** (acesso solicitado).
 4. Escolha **Review and Run** (revisar e executar) só se você aceitar aquela versão exata. A extensão então aparece como ativada.
 
-Se não funcionou: se os botões de importação não aparecem, um dos dois passos não foi feito. Lembre-se de reiniciar o Marinara depois de mudar o `.env`.
+Se não funcionou: se **Importar** abre **Importações de terceiros desativadas** em vez de um seletor de arquivos, um dos dois passos não foi feito. O botão **Abrir as configurações de Segurança** leva ao segundo passo. Depois de mudar o `.env`, recarregue a página. Veja [Chaves de recursos](../configuration/features.md#server-switches-in-env) para saber quando é preciso reiniciar.
 
 ## Revisar uma extensão da Professor Mari
 
 Antes de começar, peça à [Professor Mari](../home/professor-mari.md) para criar uma extensão. Ela consegue salvar o código, mas não consegue aprová-lo nem ativá-lo. Esta seção não tem botão New Draft nem controle de importação.
 
-1. Abra **Biblioteca → Extensões**. Sem rascunhos, a seção mostra: "Ask Professor Mari to create an extension for you. Nothing runs until you enable it and approve the exact code hash."
-2. Abra o rascunho e leia o código. Confira o hash e a lista **Requested access**.
-3. Escolha **Review and Run** só se você aceitar aquela versão exata.
+1. Abra **Biblioteca → Extensões**. Sem extensões, a seção mostra: "Peça à Professor Mari para escrever uma extensão para você. Nada é executado até você ativar a extensão e aprovar o código exato dela."
+2. Abra o rascunho e leia o código. Confira o hash e a lista **Acesso** (**Acesso solicitado** no layout clássico).
+3. Ative **Ativado** no topo da extensão só se você aceitar aquela versão exata. Você a aprova na revisão que abre. No layout clássico, o botão é **Revisar e executar**.
 
 Todo rascunho começa desativado. Qualquer edição no código, mudança de permissão ou revisão restaurada desativa a extensão e exige uma nova aprovação.
 
@@ -77,10 +77,10 @@ No Windows e no Android não existe sandbox de processo compatível, então as S
 
 As importações de terceiros ficam bloqueadas e ocultas por padrão, porque executam código escrito por outras pessoas. Dois passos as liberam:
 
-1. No computador que executa o Marinara, defina `ENABLE_EXTERNAL_EXTENSIONS=true` no arquivo `.env` e depois reinicie o Marinara. Veja a [Referência de configuração do servidor](../CONFIGURATION.md).
+1. No computador que executa Marinara, defina `ENABLE_EXTERNAL_EXTENSIONS=true` no arquivo `.env`. Marinara detecta a mudança sozinho; recarregue a página. Veja [Chaves de recursos](../configuration/features.md#server-switches-in-env).
 2. Abra **Configurações → Avançado → Segurança**, leia o aviso e ative **Allow third-party extension imports** (permitir a importação de extensões de terceiros).
 
-Então **Biblioteca → Extensões** mostra **External Extensions** com os controles de importação de arquivo e de pasta. Formatos compatíveis:
+Então **Importar** e **Importar pasta** em **Biblioteca → Extensões** abrem um seletor de arquivos ou pastas. Formatos compatíveis:
 
 - `.personal-extension.zip` e pacotes `.zip` compatíveis
 - manifestos `.json`
@@ -99,15 +99,15 @@ Registros antigos, importados de um perfil, guardados manualmente ou de origem d
 
 Desligar qualquer um dos passos desativa todas as extensões importadas. Ligá-lo de novo não as faz rodar outra vez. Recarregue a página se uma extensão de página inteira tiver deixado alterações para trás.
 
-Se não funcionou: se os controles de importação não aparecem, confira se os dois passos estão feitos e se você está no computador do servidor ou salvou o segredo de administrador em **Configurações → Avançado → Segurança**.
+Se não funcionou: se **Importar** ainda abre **Importações de terceiros desativadas**, confira se os dois passos estão feitos e se você está no computador do servidor ou salvou o segredo de administrador em **Configurações → Avançado → Segurança**.
 
 ## Exportação, revisões e recuperação
 
 Use a ação de exportação da extensão para baixar um pacote portátil. Pacotes exportados e restaurados continuam desativados. Restaurar uma revisão também devolve a extensão à condição de rascunho desativado.
 
-**Biblioteca → Extensões → Histórico de revisões de extensões** define quantas versões anteriores do código são mantidas para todas as extensões pessoais e externas. O padrão é **10**. Escolha de **0** a **10**, em que **0** desativa o histórico. Reduzir o limite pede confirmação antes de remover permanentemente as revisões antigas. O código atual, as aprovações, o estado de ativação e os dados salvos da extensão são mantidos. As edições feitas pela Professor Mari seguem o mesmo limite.
+A página de cada extensão lista as versões salvas em **Revisões**, cada uma com **Restaurar**. No layout clássico, **Configurações → Complementos → Histórico de revisões de extensões** define quantas versões anteriores do código são mantidas para todas as extensões pessoais e externas; o novo layout não tem um controle para esse limite, e o valor definido ali (10 por padrão) continua valendo. O padrão é **10**. Escolha de **0** a **10**, em que **0** desativa o histórico. Reduzir o limite pede confirmação antes de remover permanentemente as revisões antigas. O código atual, as aprovações, o estado de ativação e os dados salvos da extensão são mantidos. As edições feitas pela Professor Mari seguem o mesmo limite.
 
-Se uma extensão se comportar mal, escolha **Disable** (desativar). Se a interface não estiver disponível, pare o Marinara e mude para `"false"` o valor de `enabled` do registro correspondente em `installed_extensions`. Nunca defina `approvedHash` na mão.
+Se uma extensão se comportar mal, desligue o botão **Ativado** (**Desativar** no layout clássico). Se a interface não estiver disponível, pare o Marinara e mude para `"false"` o valor de `enabled` do registro correspondente em `installed_extensions`. Nunca defina `approvedHash` na mão.
 
 ## Guias relacionados
 

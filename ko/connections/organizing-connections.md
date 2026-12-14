@@ -85,7 +85,7 @@ Shuffle을 쓰면 채팅이 답변을 쓸 때마다 다른 모델을 고릅니�
 
 모델에 가중치를 지정하지 않으면 풀 안의 모든 모델은 같은 확률로 선택됩니다. 한 모델이 대부분의 답변을 쓰고 나머지 모델이 변화를 더하게 하려면 가중치를 쓰세요.
 
-1. **Settings → Advanced → Features**(설정 → 고급 → 기능)를 열고 **Weighted Shuffle**(가중치 셔플)을 켜세요.
+1. **Settings → Advanced → Timeouts & retries**(설정 → 고급 → 타임아웃 및 재시도)를 열고 **Weighted Shuffle**(가중치 셔플)을 켜세요. Settings에서 `weighted`를 검색해도 됩니다.
 2. 채팅에서 **Model for this chat**을 열고 **Shuffle**을 고르세요.
 3. 풀 안의 각 모델 옆에 있는 상자에 가중치를 입력한 다음 <kbd>Enter</kbd>를 누르거나 상자 바깥을 클릭하세요.
 

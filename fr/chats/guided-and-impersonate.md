@@ -127,7 +127,7 @@ Pour revenir à la valeur par défaut, saisis `/impersonate_prompt reset`. L'ali
 
 Les Quick replies ajoutent des alternatives à **Send** en un clic : plus besoin de saisir une commande slash.
 
-Les réponses rapides sont activées par défaut, avec les trois actions. Pour les modifier :
+Les réponses rapides sont activées par défaut, avec les trois actions que tu peux choisir dans les Paramètres. Dans un chat Roleplay, le menu en affiche quatre, car **Incarner** est accompagné de son autre action (**Incarner en brouillon** ou **Incarner et publier**). Pour les modifier :
 
 1. Ouvre **Paramètres → En discussion → Zone de saisie**.
 2. Désactive **Réponses rapides** pour masquer le bouton, ou déplie ce réglage pour choisir les actions affichées.

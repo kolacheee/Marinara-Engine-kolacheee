@@ -18,7 +18,7 @@ Pour un premier essai, choisis **Static Result** (résultat fixe) : il n'a besoi
 2. Saisis un nom en minuscules et en snake_case, comme `check_weather`. C'est exactement ce nom que l'IA appelle. Il commence par une lettre minuscule, puis n'emploie que des lettres minuscules, des chiffres et des tirets bas.
 3. Remplis **Description** (description). Rédige-la comme une consigne adressée à l'IA, car c'est ce texte qu'elle lit pour décider quand appeler l'outil. Exemple : `Get the current weather for a city the user names.`
 4. Ajoute les paramètres dont l'outil a besoin (voir [Ajouter des paramètres](#add-parameters)).
-5. Choisis un **Execution Type** (type d'exécution) : **Static Result**, **Webhook** ou **Script**.
+5. Choisis un type dans le menu déroulant **Type d'exécution** : **Résultat fixe**, **Webhook** ou **Script**. La description du type s'affiche sous le menu déroulant.
 6. Remplis le champ correspondant à ce type (voir [Choisir un type d'exécution](#choose-an-execution-type)).
 7. Clique sur **Save** (enregistrer). Un **Saved** vert s'affiche brièvement près du bouton.
 
@@ -37,7 +37,7 @@ Sur la page **Custom tools**, chaque outil de la liste affiche son nom, son type
 - Le bouton **⋯** d'un outil, ou un clic droit dessus, propose **Export** (exporter), **Select** (sélectionner) et **Delete** (supprimer).
 - **Select**, au-dessus de la liste, te permet de choisir plusieurs outils, puis de les **Export** ou de les **Delete** depuis la barre sous la liste.
 
-Dans la disposition classique, l'en-tête de **Functions** comporte **Create function**, **Import functions from ZIP or JSON** et **Export functions to ZIP**, et chaque ligne propose **Edit function** et **Delete Function**.
+Dans la disposition classique, l'en-tête **Outils** comporte **Créer une fonction**, **Importer des fonctions depuis un ZIP ou un JSON** et **Exporter les fonctions en ZIP**, et chaque ligne propose **Modifier la fonction** et **Supprimer l'outil**.
 
 ## Ajouter des paramètres
 
@@ -57,7 +57,7 @@ Si l'IA ne semble jamais appeler un outil importé, ses paramètres sont peut-ê
 
 ### Static Result
 
-Un outil **Static Result** renvoie le même texte à chaque fois. Il n'a besoin d'aucun service extérieur. Sa carte indique **Returns a fixed string when called.**
+Un outil **Static Result** renvoie le même texte à chaque fois. Il n'a besoin d'aucun service extérieur. Sa description indique **Returns a fixed string when called.**
 
 Le seul champ est **Static Result**, une zone de texte multiligne. Si tu le laisses vide, l'outil renvoie `OK`.
 
@@ -71,7 +71,7 @@ Quand l'IA appelle `store_hours`, elle reçoit ce texte avec le nom de l'outil e
 
 ### Webhook
 
-Un outil **Webhook** envoie l'appel à une adresse web et renvoie la réponse de ce service à l'IA. Un webhook est une adresse qui accepte des données et en renvoie. Sa carte indique **Sends a POST request to an external URL.**
+Un outil **Webhook** envoie l'appel à une adresse web et renvoie la réponse de ce service à l'IA. Un webhook est une adresse qui accepte des données et en renvoie. Sa description indique **Sends a POST request to an external URL.**
 
 Le seul champ est **Webhook URL** (URL du webhook). L'application envoie une requête POST, une façon d'envoyer des données à un service web. Le corps est du JSON, un format texte pour les données structurées, de cette forme :
 
@@ -102,9 +102,9 @@ Si ça n'a pas marché : vérifie que l'adresse commence par `https://` et qu'el
 
 ### Script
 
-Un outil **Script** exécute un court morceau de JavaScript sur le serveur et en renvoie le résultat. JavaScript est un langage de programmation courant. Sa carte indique **Runs a JavaScript expression server-side.**
+Un outil **Script** exécute un court morceau de JavaScript sur le serveur et en renvoie le résultat. JavaScript est un langage de programmation courant. Sa description indique **Runs a JavaScript expression server-side.**
 
-Les outils de type script sont désactivés par défaut. Si ton serveur ne les a pas activés, la carte **Script** est grisée et une pastille ambre **Script disabled** s'affiche. Pour les activer, l'administrateur du serveur ajoute cette ligne dans le fichier `.env` du serveur et redémarre Marinara :
+Les outils de type Script sont désactivés par défaut. Si ton serveur ne les a pas activés, **Script** est grisé dans le menu déroulant **Type d'exécution**, et un bandeau ambré indique **Les outils Script sont désactivés sur ce serveur.** Pour les activer, l'administrateur du serveur ajoute cette ligne au fichier `.env` du serveur. Marinara prend le changement en compte tout seul : aucun redémarrage n'est nécessaire (voir [Interrupteurs de fonctionnalités](../configuration/features.md#server-switches-in-env)) ; recharge ensuite la page.
 
 ```text
 CUSTOM_TOOL_SCRIPT_ENABLED=true
@@ -129,7 +129,7 @@ Un script exécute du vrai code sur ton serveur, dans un bac à sable (un espace
 
 Le bac à sable n'est pas une isolation complète au niveau du système d'exploitation. Quelqu'un qui peut créer des outils reste capable d'écrire un script qui gaspille le processeur ou la mémoire. N'active les outils de type script que sur des serveurs de confiance, et sois prudent avec les scripts écrits par d'autres personnes.
 
-Si ça n'a pas marché : quand la carte **Script** est grisée, demande à l'administrateur de définir `CUSTOM_TOOL_SCRIPT_ENABLED=true` et de redémarrer.
+Si ça n'a pas marché : quand **Script** est grisé, demande à l'administrateur de définir `CUSTOM_TOOL_SCRIPT_ENABLED=true`, puis recharge la page.
 
 ### Inclure le contexte caché du chat
 
@@ -161,7 +161,7 @@ Pour limiter un chat à une sélection :
 2. Coche les outils voulus. La liste mélange outils intégrés et outils personnalisés.
 3. Clique sur **Ajouter la sélection**.
 
-Dès que tu ajoutes des outils, seuls ces outils fonctionnent dans ce chat. **Nouvelle fonction personnalisée**, dans le sélecteur, mène directement à l'éditeur d'outil.
+Dès que tu ajoutes des outils, seuls ceux-là fonctionnent dans ce chat. **Nouvelle fonction personnalisée**, le bouton sous **Ajouter des fonctions**, ouvre l'éditeur d'outils pour un nouvel outil.
 
 Les chats Game peuvent utiliser une connexion séparée pour planifier les outils. Consulte [Planification facultative des outils et recherches dans le lore](../game/getting-started.md#optional-tool-planning-and-lore-searches) pour connaître son coût et son fonctionnement.
 
@@ -179,9 +179,11 @@ Tu dois quand même activer **Autoriser le modèle à utiliser des outils** dans
 
 ## Exporter et importer des outils
 
-- Pour exporter un seul outil, ouvre-le et clique sur **Export tool** (exporter l'outil). Un fichier `.json` est enregistré.
-- Pour exporter tous les outils, clique sur **Export tools to ZIP** (exporter les outils en ZIP).
-- Pour importer, clique sur **Import tools from ZIP or JSON** (importer des outils depuis un fichier ZIP ou JSON) et choisis un fichier `.json` ou `.zip`. Un message indique combien d'outils ont été importés.
+- Pour exporter un outil, ouvre-le et choisis **Exporter** dans le menu **⋯** en haut de l'éditeur, ou choisis **Exporter** dans le menu **⋯** de l'outil dans la liste. Cela enregistre un fichier `.json`.
+- Pour exporter tous les outils, clique sur **Tout exporter** au-dessus de la liste.
+- Pour importer, clique sur **Importer** au-dessus de la liste et choisis un fichier `.json` ou `.zip`. Un message indique combien d'outils ont été importés.
+
+Dans la disposition classique, ces commandes sont **Exporter l'outil**, **Exporter les fonctions en ZIP** et **Importer des fonctions depuis un ZIP ou un JSON**.
 
 Un export omet chaque **URL du webhook** enregistrée. Après avoir importé un outil webhook, saisis à nouveau son adresse.
 

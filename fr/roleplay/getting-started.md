@@ -43,7 +43,7 @@ Coche **Mémoriser ces choix pour ce preset** pour commencer avec les mêmes ré
 
 **Arrière-plan** définit l'image d'arrière-plan du chat. Clique sur **Plus d'options** pour le reste : **Lorebooks** (recueils de faits sur l'univers que l'IA lit quand leurs mots-clés apparaissent), **Agents**, **Paramètres** et **Style d'affichage** (**Classique** ou **Roman visuel**). Les agents ne s'affichent ici qu'après leur téléchargement depuis **Bibliothèque → Agents**.
 
-Quand le roleplay démarre, le bouton d'aide **?** du chat ouvre une courte aide superposée qui numérote les parties du chat ; clique n'importe où pour la fermer. Saisis ton premier message dans la zone de saisie et appuie sur <kbd>Ctrl</kbd>+<kbd>Enter</kbd> (<kbd>Cmd</kbd>+<kbd>Enter</kbd> sur Mac) ou sur le bouton d'envoi. En Roleplay, <kbd>Enter</kbd> commence une nouvelle ligne.
+Quand le roleplay démarre, **Réglages du chat → ⋯ → Qu'y a-t-il sur cet écran ?** ouvre une courte aide superposée qui numérote les parties du chat (sur téléphone ou tablette, cette commande se trouve à la fin de **Réglages du chat → Tous les réglages**) ; clique n'importe où pour la fermer. Saisis ton premier message dans la zone de saisie et appuie sur <kbd>Ctrl</kbd>+<kbd>Enter</kbd> (<kbd>Cmd</kbd>+<kbd>Enter</kbd> sur Mac) ou sur le bouton d'envoi. En Roleplay, <kbd>Enter</kbd> commence une nouvelle ligne.
 
 ## Le plateau : arrière-plan, sprites et HUD
 
@@ -180,7 +180,7 @@ Active **Murmure** pour les apartés privés, les secrets et les visions dans un
 
 - **Reveal a secret** (révéler un secret) affiche un murmure sur ton écran. Cela change seulement ce que tu vois, pas ce que savent les personnages. Les murmures adressés à ton persona sont visibles tout de suite.
 - **Edit whisper** (modifier le murmure) te permet de changer le texte, puis de choisir **Save** (enregistrer). Pour retirer un murmure, efface son texte et choisis **Save**. **Cancel** (annuler) le laisse tel quel.
-- Tu peux écrire un murmure dans ton propre message pour murmurer à un personnage. La même commande entre crochets fonctionne quand tu modifies le message d'un personnage ou du narrateur. Le texte peut s'étendre sur plusieurs lignes et garder des guillemets, comme `text=""I love you.""`.
+- Tu peux écrire un murmure dans ton propre message pour murmurer à un personnage. La même commande entre crochets fonctionne quand tu modifies le message d'un personnage ou du narrateur. Le texte peut s'étendre sur plusieurs lignes, comme `text="I love you."`.
 - Un message qui ne contient qu'un murmure est masqué pour les personnages qu'il n'atteint pas.
 - Si tu utilises **Hide from AI** (masquer à l'IA) sur un message pour certains personnages, le destinataire du murmure reçoit quand même le murmure, mais rien du reste du message.
 
@@ -197,9 +197,9 @@ Active **Personal Notes**, puis écris `[notes: content="your private note"]` da
 
 Tu peux aussi garder une note sur un seul message :
 
-1. Choisis **Bookmark, pin or note** (ajouter un signet, épingler ou annoter) sous le message.
+1. Clique sur **⋯** (**Plus d'actions**) sur le message et choisis **Marque-page, épingle ou note**. Sur téléphone ou tablette, appuie plutôt longuement sur le message.
 2. Écris une **Private note** (note privée). Par défaut, elle reste privée et n'est pas envoyée au modèle.
-3. Pour la partager avec le modèle, active **Show the note to the narrator character** (montrer la note au personnage narrateur) et choisis un personnage. Seul ce personnage reçoit la note, à côté de ce message. Le partage nécessite un chat solo ou la génération de groupe **Individual**.
+3. Pour la partager avec le modèle, active **Le narrateur voit la note**. Dans un groupe, choisis le personnage dans la liste en dessous. Seul ce personnage reçoit la note, à côté de ce message. Le partage nécessite un chat solo ou la génération de groupe **Individual**.
 
 **Remove note** (supprimer la note) met aussi fin à son partage.
 

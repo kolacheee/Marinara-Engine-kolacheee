@@ -29,7 +29,7 @@
 1. Roleplayのチャットで、**Chat settings**(チャット設定)を開きます。
 2. **Agents**(エージェント)セクションを探し、**Enable agents**(エージェントを有効にする)をオンにします。
 3. **Add Agent**(エージェントの追加)をクリックします。
-4. **Writer Agents**(執筆エージェント)のグループを開き、**Knowledge Retrieval**か**Knowledge Router**を選びます。
+4. **記憶とロア**のグループを開き、**Knowledge Retrieval**か**Knowledge Router**を選びます。
 5. 設定ウィンドウで、ソースを選びます(下記を参照)。
 
 すると、そのエージェントの設定カードが**Agents**に表示され、新しいターンごとにエージェントが動きます。Knowledge Retrievalの実行中は、進行状況の表示に**Retrieving knowledge...**と出ることがあります。

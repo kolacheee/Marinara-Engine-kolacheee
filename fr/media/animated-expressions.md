@@ -21,12 +21,12 @@ Installe ffmpeg de façon que ton système le trouve, ou définis la variable d'
 
 ## Générer des expressions animées
 
-Tu utilises la même fenêtre que pour les sprites fixes.
+Tu utilises le même générateur de sprites que pour les sprites fixes.
 
 1. Ouvre le **Character Editor** (éditeur de personnage) d'un personnage, ou le **Persona Editor** (éditeur de persona) d'un persona.
-2. Ouvre l'onglet **Sprites**, puis la catégorie **Facial Expressions** (expressions du visage).
-3. Clique sur **Generate Sprite** (générer un sprite). La fenêtre **Generate Sprites** s'ouvre.
-4. Coche **Generate animated portraits** (générer des portraits animés). La fenêtre passe en mode animé. Le sélecteur d'images devient un sélecteur de vidéos, les réglages de grille des planches de sprites disparaissent, et Marinara crée une expression à la fois.
+2. Clique sur l'onglet **Images**, puis sur **Sprites** en haut de celui-ci. Dans **Sprites du personnage**, choisis la catégorie **Expressions du visage**.
+3. Clique sur **Ajouter des sprites**, puis sur **Générer un sprite**. Le générateur s'ouvre à la place de la liste des sprites.
+4. Coche **Générer des portraits animés**. Le générateur passe en mode animé. Le sélecteur d'images devient un sélecteur de vidéos, et Marinara crée une expression à la fois, chacune dans son propre clip.
 5. Choisis ta connexion vidéo.
 6. Remplis le champ **Description de l'apparence** pour que le service sache à quoi ressemble le personnage.
 7. Choisis les expressions à générer.
@@ -36,7 +36,7 @@ Pendant le traitement, tu vois "Generating animated portrait GIFs...". Une fois 
 
 Les expressions animées prennent plus de temps que les sprites fixes, car elles sont créées une par une. Commence par quelques-unes.
 
-Quand le réglage **Expose media prompts before sending** (afficher les prompts médias avant l'envoi) est activé dans **Paramètres → Médias → Valeurs de génération par défaut**, Marinara marque une pause pour que tu puisses lire et modifier chaque prompt – le texte que Marinara envoie à l'IA – avant qu'il parte vers le service.
+Quand le réglage **Vérifier les prompts avant l'envoi** est activé dans **Paramètres → Médias → Valeurs de génération par défaut**, Marinara marque une pause pour que tu puisses lire et modifier chaque prompt – le texte que Marinara envoie à l'IA – avant qu'il parte vers le service.
 
 ## Durée et format
 

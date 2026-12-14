@@ -32,14 +32,14 @@ Można wgrać obrazy PNG, JPEG, GIF, WebP, AVIF i SVG. Najlepiej wyglądają pli
 
 Nazwa każdego pliku staje się nazwą sprite'a (jego etykietą). Nazwa postaci na początku jest pomijana, więc `wren-happy.png` lub `Wren_happy.png` dla Wren staje się `happy`, zgodnie z częstym nazewnictwem paczek sprite'ów. Okno **Importuj obrazy** pokazuje każdy plik z nazwą, którą otrzyma, więc możesz anulować import, zanim zostanie zapisana błędna nazwa. Żeby później zmienić nazwę, otwórz sprite'a. Nowe sprite'y pojawiają się w siatce, poza folderami. Podfoldery nie są skanowane. Żeby uporządkować zaimportowane sprite'y, użyj przycisku **New folder** (nowy folder).
 
-W edytorze persony pojedynczy sprite wgrywa się przez pole nazwy w sekcji **Add Sprite** (dodawanie sprite'a) i przycisk **Upload** (wgranie).
+W edytorze persony pojedynczy sprite wgrywa się przez pole nazwy w sekcji **Dodaj sprite** i przycisk **Upload** (wgranie).
 
 ### Wgrywanie całego folderu
 
 Wgrywanie całego folderu jest dostępne w edytorze persony. W przypadku postaci użyj opisanego wyżej przycisku **Upload images** i zaznacz obrazy w swoim folderze.
 
 1. Otwórz zakładkę **Obrazy** persony i kliknij **Sprite'y**.
-2. W sekcji **Add Sprite** kliknij **Upload Folder** (wgranie folderu).
+2. W sekcji **Dodaj sprite** kliknij **Prześlij folder**.
 3. Wskaż folder z obrazami.
 
 Nazwa każdego pliku bez rozszerzenia i bez nazwy persony na początku staje się nazwą sprite'a. Wiersz postępu pokazuje "Uploading X/Y sprites". Podfoldery stają się opcjonalnymi folderami sprite'ów. Plik `catalog.json` z eksportu przywraca też foldery i zmienione etykiety. Nieprawidłowy wpis folderu zostaje zgłoszony, a nadające się obrazy i tak się importują.
@@ -101,7 +101,7 @@ Rozmiar i stopień przezroczystości ustawiają cztery suwaki. **Rozmiar ekspres
 
 Zanim zaczniesz: dodaj połączenie do generowania obrazów. Do animowanych sprite'ów potrzebne jest też połączenie wideo. Zobacz [Łączenie z dostawcą AI](../connections/connecting-to-a-provider.md).
 
-1. Otwórz **Add sprites** i kliknij **Generate Sprite** (generowanie sprite'a). W edytorze persony ten przycisk jest w sekcji **Add Sprite**. Otwiera się okno **Generate Sprites**.
+1. Otwórz **Dodaj sprite'y** i kliknij **Wygeneruj sprite**. W edytorze persony ten przycisk jest w sekcji **Dodaj sprite**. Otwiera się okno **Generate Sprites**.
 2. Na górze wybierz źródło: **Expressions (Portrait)** albo **Full-body**.
 3. Wybierz połączenie w polu **Image Generation Connection** (połączenie do generowania obrazów).
 4. Opcjonalnie dodaj maksymalnie cztery **Obrazy referencyjne** (Obrazy referencyjne) albo zaznacz pole wyboru, żeby użyć bieżącego awatara lub arkusza postaci jako referencji. Gdy postać ma już sprite'y, opcja **Use a saved sprite as a reference image** (Użyj zapisanego sprite'a jako obrazu referencyjnego) jest włączona: do żądania dołączana jest jej twarz w spoczynku (neutralna, jeśli taka istnieje), żeby nowe sprite'y wyglądały podobnie do tych, które już masz.
@@ -125,7 +125,7 @@ W źródle **Expressions (Portrait)** opcja **Generate animated portraits** (gen
 
 Sprite wygląda najlepiej, kiedy widać samą postać. Wygenerowane sprite'y korzystają z natywnej przezroczystości, o ile model ją obsługuje. W przeciwnym razie Marinara usuwa jednolity, dobrany kolor tła z miękką krawędzią i wypłukuje ten kolor z włosów, tkanin oraz innych częściowo przezroczystych pikseli. Starsze sprite'y z białym tłem nadal działają.
 
-Obraz, który już ma przezroczyste tło, nigdy nie jest czyszczony ponownie: usuwanie tła tylko zmiękczyłoby dobre krawędzie. Gdy model rysujący obrazy z przezroczystym tłem mimo to zwróci obraz z jednolitym tłem, Marinara zachowuje go bez zmian i informuje o tym na etapie przeglądania wyników. Kliknij **Apply cleanup** (Zastosuj czyszczenie), żeby usunąć to tło, albo zachowaj obrazy takie, jakie są.
+Obraz, który już ma przezroczyste tło, nigdy nie jest czyszczony ponownie: usuwanie tła tylko zmiękczyłoby dobre krawędzie. Gdy model rysujący obrazy z przezroczystym tłem mimo to zwróci obraz z jednolitym tłem, Marinara zachowuje go bez zmian i informuje o tym na etapie przeglądania wyników. Kliknij **Zastosuj czyszczenie**, żeby usunąć to tło, albo zachowaj obrazy takie, jakie są.
 
 ### Ręczne czyszczenie jednego sprite'a
 
@@ -134,11 +134,11 @@ Otwórz podgląd sprite'a postaci i użyj jego działania czyszczenia z ikoną r
 ### Czyszczenie wielu sprite'ów naraz
 
 1. W edytorze postaci kliknij **Select** (zaznaczanie) i wybierz sprite'y. W edytorze persony przycisk czyszczenia działa na zaznaczone sprite'y albo, gdy nic nie zaznaczono, na widoczną kategorię.
-2. Kliknij **Clean Backgrounds** (czyszczenie teł).
+2. Kliknij **Wyczyść tła**.
 3. Ustaw suwak **Cleanup strength** (siła czyszczenia) w zakresie od **Soft** (łagodnie) do **Aggressive** (agresywnie), od 0 do 100. Startuje na 35. Wyższa wartość usuwa więcej tła, ale może podgryźć samą postać.
 4. Potwierdź.
 
-Marinara zachowuje kopię bezpieczeństwa. Pojawia się wiersz "Last cleanup has a restore point" z przyciskiem **Undo Cleanup** (cofnięcie czyszczenia). Kliknij go, żeby przywrócić każdy zmieniony sprite.
+Marinara zachowuje kopię bezpieczeństwa. Pojawia się wiersz "Last cleanup has a restore point" z przyciskiem **Cofnij czyszczenie**. Kliknij go, żeby przywrócić każdy zmieniony sprite.
 
 Czyszczenie działa na obrazach PNG, JPG, JPEG, WEBP i AVIF. Nie działa na plikach GIF ani SVG.
 
@@ -153,7 +153,7 @@ Otwórz sprite'a postaci, żeby zobaczyć jego podgląd i dostępne działania. 
 - **Replace** (zamiana) wgrywa nowy obraz pod tą samą nazwą.
 - **Rename** (zmiana nazwy; w podglądzie postaci) zmienia etykietę, do 160 znaków, i zachowuje uchwyt pliku oraz adres URL, więc istniejące odwołania do obrazu dalej działają.
 - **Folder** (folder; w podglądzie postaci) albo **Move sprite** (przeniesienie sprite'a; na kafelku persony) wybiera folder albo **No folder** (bez folderu) bez przeciągania.
-- **Delete** (usunięcie) usuwa ten sprite po potwierdzeniu. W edytorze persony **Delete All** (usunięcie wszystkich) z nazwą kategorii usuwa całą kategorię, nawet przy aktywnym wyszukiwaniu.
+- **Delete** (usunięcie) usuwa ten sprite po potwierdzeniu. W edytorze persony **Usuń wszystkie** z nazwą kategorii usuwa całą kategorię, nawet przy aktywnym wyszukiwaniu.
 
 ### Foldery i zaznaczanie
 
@@ -170,7 +170,7 @@ Kliknij **Select**, żeby pokazać pola wyboru i **Select all sprites** (zaznacz
 ## Eksportowanie sprite'ów
 
 1. Otwórz **Obrazy → Sprite'y**.
-2. Kliknij **Export** (eksport) nad siatką postaci albo w sekcji **Add Sprite** persony.
+2. Kliknij **Export** (eksport) nad siatką postaci albo w sekcji **Dodaj sprite** persony.
 3. Wybierz **Expressions only** albo **Full-body only**, żeby wyeksportować bieżącą kategorię, albo **All sprites**, żeby wyeksportować wszystko.
 
 Dostajesz plik zip z plikami sprite'ów i plikiem `catalog.json` z etykietami i folderami. Natywne eksporty postaci i person oraz kopie zapasowe profilu również zachowują te dane.

@@ -13,7 +13,7 @@ Eine `.zip` ist eine Datei, die viele Dateien enthält. Beide Optionen und die W
 
 **Bevor du anfängst:** Auf dem Rechner, auf dem Marinara läuft, funktionieren diese Funktionen sofort. Von einem Handy, Tablet oder anderen Gerät aus musst du das Admin-Secret auf dem Server festlegen und denselben Wert unter **Settings → Advanced → Security** (Einstellungen → Erweitert → Sicherheit) eingeben. Das Admin-Secret ist ein Passwort in der `.env`-Datei des Servers, unter `ADMIN_SECRET`. Siehe den Abschnitt „Privileged APIs (ADMIN_SECRET)“ in der [Referenz zur Server-Konfiguration](../CONFIGURATION.md) und [Fernzugriff](../REMOTE_ACCESS.md).
 
-## Download Backup
+## Backup herunterladen
 
 1. Öffne **Settings → Data**.
 2. Klick unter **Backup & Wiederherstellung** auf **Backup herunterladen**. Die Schaltfläche zeigt **Creating backup…**.
@@ -88,7 +88,7 @@ Importierst du dasselbe Profil zweimal, aktualisiert Marinara die vorhandenen El
 
 ### Nur Fehlendes hinzufügen
 
-Um etwas Gelöschtes zurückzuholen, ohne seitdem vorgenommene Änderungen zu verlieren, schalte **Keep my current versions, only add what's missing** über **Profil importieren (JSON/ZIP)** ein und importiere dann wie oben beschrieben. Alle bereits in Marinara vorhandenen Elemente und Dateien bleiben unverändert; nur Fehlendes wird hinzugefügt. Dazu gehört alles, was du seit dem Speichern der Datei gelöscht hast, etwa einzelne Nachrichten oder Lorebook-Einträge, nicht nur das Element, das du zurückhaben wolltest. Das Langzeitgedächtnis zählt als ein Element: Hat Marinara bereits Erinnerungen darin, werden die aus der Datei nicht hinzugefügt.
+Um etwas Gelöschtes zurückzuholen, ohne seitdem vorgenommene Änderungen zu verlieren, schalte **Keep my current versions, only add what's missing** unter **Profil importieren (JSON/ZIP)** ein und importiere dann wie oben beschrieben. Alle bereits in Marinara vorhandenen Elemente und Dateien bleiben unverändert; nur Fehlendes wird hinzugefügt. Dazu gehört alles, was du seit dem Speichern der Datei gelöscht hast, etwa einzelne Nachrichten oder Lorebook-Einträge, nicht nur das Element, das du zurückhaben wolltest. Das Langzeitgedächtnis zählt als ein Element: Hat Marinara bereits Erinnerungen darin, werden die aus der Datei nicht hinzugefügt.
 
 Da nichts ersetzt wird, speichert Marinara keine Sicherheitskopie, und **Letzten Import rückgängig machen** macht weiterhin den Import davor rückgängig.
 
@@ -107,7 +107,7 @@ Beim Rückgängigmachen werden deine Versionen der Elemente und Dateien wiederhe
 Was der Import aus Sicherheitsgründen ausgeschaltet hat, wird beim Rückgängigmachen nicht wieder eingeschaltet. Schalte Folgendes von Hand wieder ein:
 
 - dein aktives Theme;
-- Personal Extensions (prüfe sie erneut unter **Einstellungen → Add-ons**);
+- Personal Extensions (prüfe sie erneut unter **Bibliothek → Erweiterungen**);
 - eigene Tools, die ein Skript oder einen Webhook ausführen;
 - Erinnerungen von Professor Mari.
 

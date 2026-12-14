@@ -38,7 +38,7 @@ Jeśli to nie zadziałało: czerwony komunikat pod polem **Find Pattern (Regex)*
 
 ### Zarządzanie skryptami
 
-Na stronie **Skrypty regex** każdy skrypt na liście pokazuje numer w kolejności wykonywania, nazwę, wzorzec i przełącznik włącz/wyłącz. **Importuj** u góry wczytuje skrypty z pliku, a **Eksportuj** w edytorze zapisuje wybrany skrypt.
+Na stronie **Skrypty regex** każdy skrypt na liście pokazuje numer w kolejności wykonywania, nazwę, wzorzec i przełącznik włącz/wyłącz. **Importuj** u góry wczytuje skrypty z pliku, a **Eksportuj** w menu **⋯** edytora zapisuje wybrany skrypt.
 
 - Przeciągnij skrypt w górę lub w dół listy, żeby zmienić kolejność wykonywania.
 - **⋯** przy skrypcie (lub kliknięcie go prawym przyciskiem myszy) udostępnia **Duplikuj**, **Eksportuj**, **Eksportuj do aplikacji SillyTavern**, **Zaznacz** i **Usuń**. Na ekranie dotykowym naciśnij i przytrzymaj skrypt. **Eksportuj do aplikacji SillyTavern** zapisuje skrypt w formacie importowanym przez rozszerzenie Regex aplikacji SillyTavern. Ta opcja jest też w menu **⋯** edytora skryptu. Ograniczenia skryptu do postaci i presetów pozostają w aplikacji Marinara.
@@ -160,9 +160,9 @@ Skrypt może należeć do wybranych postaci, zamiast działać wszędzie. Są dw
 
 Otwarcie pełnego edytora z tej sekcji opuszcza edytor postaci (Character Editor). Jeśli postać ma niezapisane zmiany, aplikacja najpierw cię ostrzega.
 
-### Ustawienie **Skrypty regex z zakresem** dla pojedynczego czatu
-
 Usunięcie postaci usuwa też skrypty przypisane tylko do niej. Skrypt przypisany do kilku postaci pozostaje, przypisany do pozostałych.
+
+### Ustawienie **Skrypty regex z zakresem** dla pojedynczego czatu
 
 Skrypty przypisane do postaci nie działają same z siebie w każdym czacie. Steruje nimi ustawienie osobne dla każdego czatu. Otwórz **Ustawienia czatu**. Sekcja **Skrypty regex z zakresem** pojawia się tylko wtedy, gdy co najmniej jedna postać w tym czacie ma przypisane skrypty.
 

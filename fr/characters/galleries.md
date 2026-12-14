@@ -125,7 +125,7 @@ Toute image de la galerie d'un personnage peut s'afficher dans le texte du chat 
 
 Cela fonctionne dans :
 
-- **First Message** (message d'accueil), **Alternate Greetings** (salutations alternatives) et **Example Dialogue** (exemples de dialogue) sur la fiche de personnage. L'aperçu Markdown du champ affiche l'image pendant que tu modifies le texte.
+- **First Message** (message d'accueil), **Salutations alternatives** et **Example Dialogue** (exemples de dialogue) sur la fiche de personnage. L'aperçu Markdown du champ affiche l'image pendant que tu modifies le texte.
 - Tout message envoyé par un personnage, en mode Roleplay comme en mode Conversation.
 - Les chats de groupe. Dans une réponse à plusieurs intervenants, `self` est résolu pour chaque intervenant. Si la galerie de l'intervenant ne contient pas le fichier, Marinara le cherche chez les autres personnages du chat, dans l'ordre du chat. Si deux personnages ont le même nom de fichier, l'image propre à l'intervenant l'emporte.
 
@@ -141,9 +141,9 @@ Un lien complet contient l'id interne du personnage, et les id sont régénéré
 
 ### Enregistrer les images web des salutations
 
-Beaucoup de fiches affichent dans leurs salutations des images venues d'autres sites web, et ces liens peuvent cesser de fonctionner. Quand **First Message** ou **Alternate Greetings** affichent des images web, **Dialogue & Greetings** (dialogues et salutations) propose un bouton **Save images locally** (enregistrer les images localement).
+Beaucoup de fiches affichent dans leurs salutations des images venues d'autres sites web, et ces liens peuvent cesser de fonctionner. Quand **First Message** ou **Salutations alternatives** affichent des images web, **Dialogues et salutations** propose un bouton **Save images locally** (enregistrer les images localement).
 
-1. Ouvre l'onglet **Card** (fiche) et trouve **Dialogue & Greetings**.
+1. Ouvre l'onglet **Card** (fiche) et trouve **Dialogues et salutations**.
 2. Clique sur **Save images locally**. Marinara télécharge les images dans la galerie et remplace chaque lien par une référence `card://self/gallery/...`.
 3. Clique sur **Save** (enregistrer) pour conserver les nouveaux liens.
 

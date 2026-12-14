@@ -18,15 +18,15 @@ La plupart du temps, lie le lorebook. Ne l'intègre que si tu comptes partager l
 L'éditeur de personnage comme l'éditeur de persona ont un onglet **Lorebook**.
 
 1. Ouvre un personnage ou un persona en édition.
-2. Clique sur l'onglet **Lorebook**. La section **Lorebooks** a deux boutons, **New** (nouveau) et **Assign Lorebook** (assigner un lorebook).
+2. Clique sur l'onglet **Lorebook**. La section **Lorebooks** a deux boutons, **New** (nouveau) et **Attribuer un lorebook**.
 
-**New** crée un lorebook déjà lié à ce personnage ou à ce persona, avec sa catégorie réglée sur **Character**. **Assign Lorebook** lie un lorebook que tu as déjà.
+**New** crée un lorebook déjà lié à ce personnage ou à ce persona, avec sa catégorie réglée sur **Character**. **Attribuer un lorebook** lie un lorebook que tu as déjà.
 
 ## Assigner un lorebook existant
 
 Avant de commencer : le sélecteur n'affiche que les lorebooks dont le champ **Catégorie** vaut **Personnage**, y compris pour les personas. S'il manque un lorebook, ouvre-le, règle **Catégorie** sur **Personnage** dans **Réglages du lorebook** (l'onglet **Vue d'ensemble** dans la disposition classique), enregistre, puis réessaie.
 
-1. Dans l'onglet **Lorebook**, clique sur **Assign Lorebook**.
+1. Dans l'onglet **Lorebook**, clique sur **Attribuer un lorebook**.
 2. Tape une partie du nom dans le champ de recherche.
 3. Clique sur le lorebook. Une coche apparaît.
 4. Laisse **Scope** (portée) sur **All chats with** suivi du nom, ou change-le (voir plus bas).
@@ -70,7 +70,7 @@ Quand une fiche a un lorebook intégré, ces contrôles apparaissent sous la lis
 - Une ligne sous les boutons indique dans quel sens chacun effectue la copie.
 - **Remove from card** (retirer de la fiche) supprime la copie intégrée. Un lorebook lié séparément n'est pas touché.
 
-Beaucoup de fiches importées depuis d'autres outils arrivent avec un lorebook intégré. Clique sur **Import Embedded Lorebook** pour en obtenir une version modifiable.
+Beaucoup de fiches importées depuis d'autres outils arrivent avec un lorebook intégré. Clique sur **Importer le lorebook intégré** pour en obtenir une version modifiable.
 
 ## La section Lorebooks des Réglages du chat
 

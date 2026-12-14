@@ -87,7 +87,7 @@ Du kannst Sidecar auch als Decision-Modell wählen. Siehe [Decision-Modelle](dec
 
 So chattest du mit Sidecar:
 
-1. Öffne einen Chat und klick im Eingabebereich des Chats auf die Modell-Schaltfläche (das Link-Symbol).
+1. Öffne einen Chat und klick im Eingabebereich des Chats auf die Modell-Schaltfläche (das Chip-Symbol).
 2. Wähl in **Modell für diesen Chat** den Eintrag **Sidecar (auf dem Gerät)**. Er steht ganz unten in der Liste und erscheint, sobald das Modell heruntergeladen ist.
 3. Schick eine Nachricht. Eine Warnung weist darauf hin, dass das Modell klein ist und Antworten deshalb langsam, kurz oder von geringer Qualität sein können.
 

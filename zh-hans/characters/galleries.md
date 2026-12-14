@@ -4,7 +4,7 @@
 
 ## 找到 Gallery
 
-每个角色和用户角色都有自己的图库。在 Character Editor(角色编辑器) 里打开角色，或者在 Persona Editor(用户角色编辑器) 里打开用户角色。点击 **Images** 选项卡，再点击顶部的 **Gallery**。角色的图库标题是 **Character Gallery**(角色图库)，用户角色的是 **Persona Gallery**(用户角色图库)。两者的用法相同。
+每个角色和用户角色都有自己的图库。在 Character Editor(角色编辑器) 里打开角色，或者在 Persona Editor(用户角色编辑器) 里打开用户角色。点击 **Images** 选项卡，再点击顶部的 **Gallery**。角色的图库标题是 **Character gallery**(角色图库)，用户角色的是 **Persona gallery**(用户角色图库)。两者的用法相同。
 
 Gallery 下面有两个子选项卡：
 
@@ -125,7 +125,7 @@ Gallery 里的 **Create with AI**(用 AI 创建) 会通过图像生成连接，�
 
 适用的地方：
 
-- 角色卡上的 **First Message**(首条消息)、**Alternate Greetings**(备选开场白) 和 **Example Dialogue**(对话示例)。编辑时，字段的 Markdown 预览会显示这张图片。
+- 角色卡上的 **First Message**(首条消息)、**Alternate greetings**(备选开场白) 和 **Example Dialogue**(对话示例)。编辑时，字段的 Markdown 预览会显示这张图片。
 - 角色发送的任何消息，Roleplay(角色扮演) 和 Conversation 模式都一样。
 - 群聊。在包含多个说话者的回复中，`self` 会针对每位说话者分别解析。如果说话者的图库里没有该文件，Marinara 会按聊天中的顺序检查其他角色。如果两个角色有相同的文件名，说话者自己的图片优先。
 
@@ -141,9 +141,9 @@ Gallery 里的 **Create with AI**(用 AI 创建) 会通过图像生成连接，�
 
 ### 保存开场白中的网络图片
 
-很多角色卡会在开场白里显示其他网站上的图片，而这些链接可能失效。当 **First Message** 或 **Alternate Greetings** 显示了网络图片时，**Dialogue & Greetings**(对白与开场白) 里会有一个 **Save images locally**(保存图片到本地) 按钮。
+很多角色卡会在开场白里显示其他网站上的图片，而这些链接可能失效。当 **First Message** 或 **Alternate greetings** 显示了网络图片时，**Dialogue & greetings**(对白与开场白) 里会有一个 **Save images locally**(保存图片到本地) 按钮。
 
-1. 打开 **Card**(卡片) 选项卡，找到 **Dialogue & Greetings**。
+1. 打开 **Card**(卡片) 选项卡，找到 **Dialogue & greetings**。
 2. 点击 **Save images locally**。Marinara 会把图片下载到 Gallery，并把每个链接换成 `card://self/gallery/...` 引用。
 3. 点击 **Save**(保存)，保留新的链接。
 

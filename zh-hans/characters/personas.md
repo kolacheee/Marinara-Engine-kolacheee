@@ -36,7 +36,7 @@ Marinara 会在每一次提示词里把你的用户角色发给 AI。在聊天�
 | **Download**(下载) | 打开 [Card Browser](bot-browser.md)，在那里也能找到 PlotLight 上的用户角色。 |
 | **Open Library**(打开资料库) | 打开整页的 Persona Library(用户角色库)，它和 Character Library 用的是同一套网格和预览。 |
 | **New** | 创建用户角色。 |
-| **Import**(导入) | 打开 **Import Persona**(导入用户角色) 窗口。 |
+| **Import**(导入) | 打开 **Import persona**(导入人设) 窗口。 |
 | **Select**(选择) | 开启选择模式，用于批量删除和导出。 |
 | 搜索框 | 占位文字是 **Search personas/tags**(搜索用户角色/标签)。它会匹配名称、描述、备注和标签。按标签搜索的方法见[搜索](library-organization.md#search)。 |
 | 排序下拉菜单 | **Manual order**(手动排序)、**A-Z**、**Z-A**、**Newest**、**Oldest**、**Most tokens**(Token 最多) 或 **Fewest tokens**(Token 最少)（估算大小，每行也会显示）。 |
@@ -69,21 +69,21 @@ Persona Editor 会在自己的标签页里打开为一个页面。顶部路径�
 | **卡片** | 见下文的[卡片](#card)。 |
 | **对话资料** | 只在 Conversation(对话模式) 下使用的字段，见 [Conversation Mode 个人资料](../conversation/profiles.md)。 |
 | **Lorebook** | 挂上世界书条目，这个用户角色在聊天里时，这些条目就会触发。见[世界书总览](../lorebooks/overview.md)。 |
-| **Images** | **Character Sheet**(角色设定图)、**Sprites**(立绘)（Game 和 Roleplay 中使用的立绘，包含 **Facial Expressions**(面部表情)、**Full-body**(全身)、**Clips**(片段) 和 **Upload Folder**(上传文件夹)）以及 **Gallery**(图库)（参考图和视频，提供 **上传人设图像** 和 **上传人设视频**）。见[角色立绘](sprites.md)和[角色与用户角色图库](galleries.md)。 |
+| **Images** | **Character Sheet**(角色设定图)、**Sprites**(立绘)（Game 和 Roleplay 中使用的立绘，包含 **Facial Expressions**(面部表情)、**Full-body**(全身)、**Clips**(片段) 和 **Upload folder**(上传文件夹)）以及 **Gallery**(图库)（参考图和视频，提供 **上传人设图像** 和 **上传人设视频**）。见[角色立绘](sprites.md)和[角色与用户角色图库](galleries.md)。 |
 | **Colors** | 名字、对话和消息框的颜色。见[角色颜色与角色扮演属性](colors-and-stats.md)。 |
 | **角色扮演属性** 和 **Game Mode** | 状态条、角色扮演属性和 Game Mode 区块。见下文的[角色扮演属性与 Game Mode](#roleplay-stats-and-game-mode)。 |
 
-**详情**（分区标题为 **元数据**）显示：
+**详情** 显示：
 
 - **Persona ID**，带 **Copy**(复制)。
 - 头像裁剪。
 - **Name** 和 **Creator**(作者)。
 - **Other names**(其他名字)。用户角色还会用到的昵称、全名或头衔。在 Roleplay 聊天中，这些名字也可以显示为名字颜色。见[为消息中的用户角色名字着色](choosing-your-persona.md#color-your-name-in-messages)。
 - **Phonetic name**(读音名)，只在语音合成朗读你的名字时使用。
-- **Title / Comment**(标题/备注)，一段简短的标签。
+- **Title / comment**(标题 / 备注)，一段简短的标签。
 - **Version**(版本)，默认是 `1.0`，带一个 **版本历史** 开关。
 - **Tags**。
-- **Creator Notes**(创作者备注)，永远不会发给 AI。
+- **Creator notes**(创建者注释)，永远不会发给 AI。
 
 ### 卡片
 
@@ -113,16 +113,16 @@ Persona Editor 会在自己的标签页里打开为一个页面。顶部路径�
 
 **角色扮演属性** 分成两个独立的区块。两者都会送到 HUD，也就是聊天时显示在屏幕上的属性面板。
 
-- **Enable Persona Stats**(启用用户角色属性) 会开启状态条，也就是饥饿、心情这类需求的量表。新开启时会有 Satiety、Energy、Hygiene 和 Mood 四条，数值都是 100，满值 100。**Persona Stats** 智能体会随着剧情推进调整它们。
-- **Enable Roleplay Stats**(启用角色扮演属性) 会开启 Pools(HP、MP 这类条) 和 Attributes(力量这类数值)。两者的说明见[角色颜色与角色扮演属性](colors-and-stats.md)。新开启时，HP 和 MP 都是 100，满值 100，STR、DEX、CON、INT、WIS 和 CHA 都是 10。这些数值会随用户角色一起发送，用于战斗和 Game Mode，以及可选的掷骰。智能体不会更新它们。
+- **Enable Persona stats**(启用人设状态) 会开启状态条，也就是饥饿、心情这类需求的量表。新开启时会有 Satiety、Energy、Hygiene 和 Mood 四条，数值都是 100，满值 100。**Persona Stats** 智能体会随着剧情推进调整它们。
+- **Enable Roleplay stats**(启用角色扮演属性) 会开启 Pools(HP、MP 这类条) 和 Attributes(力量这类数值)。两者的说明见[角色颜色与角色扮演属性](colors-and-stats.md)。新开启时，HP 和 MP 都是 100，满值 100，STR、DEX、CON、INT、WIS 和 CHA 都是 10。这些数值会随用户角色一起发送，用于战斗和 Game Mode，以及可选的掷骰。智能体不会更新它们。
 
-在 **Game Mode** 下，**Game Mode Icon**(游戏模式图标) 区块设置你在 Game Mode 战斗中的棋子图片，见 [Game Mode 图标](colors-and-stats.md#game-mode-icon)。安装了 Game Mode 规则集（桌游式玩法的一套规则）后，**Ruleset sheets**(规则集人物卡) 区块会保存你在该规则集下的初始配置，见[规则集人物卡](colors-and-stats.md#ruleset-sheets)。这里设置的数值是新聊天的起始默认值。
+在 **Game Mode** 下，**Game Mode icon**(游戏模式图标) 区块设置你在 Game Mode 战斗中的棋子图片，见 [Game Mode 图标](colors-and-stats.md#game-mode-icon)。安装了 Game Mode 规则集（桌游式玩法的一套规则）后，**Ruleset sheets**(规则集人物卡) 区块会保存你在该规则集下的初始配置，见[规则集人物卡](colors-and-stats.md#ruleset-sheets)。这里设置的数值是新聊天的起始默认值。
 
 ## 导入和导出用户角色
 
-要导入，在 **用户角色** 页面里点击 **Import**。**Import Persona** 窗口接受 `.marinara` 和 `.json` 文件，也可以一次导入多个。Marinara 文件会完整恢复细节、立绘和图库结构。其他工具导出的普通 JSON 文件会逐字段映射成一个新的用户角色，其中名称是必需的。每个文件都会显示成功或失败的标记。
+要导入，在 **用户角色** 页面里点击 **Import**。**Import persona** 窗口接受 `.marinara` 和 `.json` 文件，也可以一次导入多个。Marinara 文件会完整恢复细节、立绘和图库结构。其他工具导出的普通 JSON 文件会逐字段映射成一个新的用户角色，其中名称是必需的。每个文件都会显示成功或失败的标记。
 
-要导出，在编辑器里点击 **⋯**，再点击 **Export persona**，或者在选择模式下用 **Export**(导出)。**Export Persona**(导出用户角色) 窗口提供两种格式：
+要导出，在编辑器里点击 **⋯**，再点击 **Export Persona**，或者在选择模式下用 **Export**(导出)。**Export Persona**(导出用户角色) 窗口提供两种格式：
 
 | 格式 | 得到的内容 |
 | --- | --- |
@@ -135,7 +135,7 @@ Persona Editor 会在自己的标签页里打开为一个页面。顶部路径�
 
 要复制，点击某一行上的 **Duplicate**，或者编辑器 **⋯** 菜单里的 **Duplicate persona**。副本名为“{original name} (Copy)”，保留全部卡片字段、颜色、属性和 Convo 字段。任何聊天所用的用户角色都不会改变。
 
-要删除，点击某一行上或编辑器 **⋯** 菜单里的 **删除**，然后确认。用户角色会移到 **Recently deleted**(最近删除)，确认提示中提供 **撤销**。可以在 30 天内从[最近删除](../chats/managing-chats.md#recently-deleted)恢复。Personas 标题旁的 **Recently deleted** 按钮会打开该页面，并只显示用户角色。要一次删除多个，点击 **Select**，勾选要删的用户角色，然后用选择栏里的 **Delete**。如果有删除失败的，这些用户角色会保持勾选，方便你重试。
+要删除，点击某一行上或编辑器 **⋯** 菜单里的 **删除**，然后确认。用户角色会移到 **Recently deleted**(最近删除)，确认提示中提供 **撤销**。可以在 30 天内从[最近删除](../chats/managing-chats.md#recently-deleted)恢复。要打开该页面，点击聊天列表顶部的 **Recently deleted**（带恢复箭头的垃圾桶图标），或进入 **设置 → 数据 → 最近删除**，再在 **显示** 菜单里选择 **用户角色**。要一次删除多个，点击 **Select**，勾选要删的用户角色，然后用选择栏里的 **Delete**。如果有删除失败的，这些用户角色会保持勾选，方便你重试。
 
 ## 在角色和用户角色库之间移动卡片
 

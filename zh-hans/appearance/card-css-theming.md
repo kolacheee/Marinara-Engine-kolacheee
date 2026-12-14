@@ -209,7 +209,7 @@ Roleplay 和 Conversation 用的是同一套骨架。请只用下表里的 `mari
 | `[data-card-css] .mari-about-me-avatar` | 放大后的头像容器。圆形本身用 `... > div`。 |
 | `[data-card-css] .mari-about-me-status` | 在线状态圆点（仅角色有）。 |
 | `[data-card-css] .mari-about-me-name` | 显示名标题。 |
-| `[data-card-css] .mari-about-me-handle` | 第二行的 @name，Convo 显示名不同时才出现。 |
+| `[data-card-css] .mari-about-me-handle` | 第二行的 @name，Conversation 显示名不同时才出现。 |
 | `[data-card-css] .mari-about-me-presence` | 状态或活动那一行（仅角色有）。 |
 | `[data-card-css] .mari-about-me-box` | About Me 的容器方框。 |
 | `[data-card-css] .mari-about-me-label` | “ABOUT ME”那行小标题。 |

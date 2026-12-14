@@ -18,7 +18,7 @@
 2. 用小写 snake_case 填一个名称，例如 `check_weather`。AI 调用时用的就是这个确切的名称。名称以小写字母开头，之后使用小写字母、数字和下划线。
 3. 填写 **Description**(说明)。把它写成给 AI 的指令，因为 AI 要靠它判断何时调用该工具。例如：`Get the current weather for a city the user names.`
 4. 添加工具需要的参数（见[添加参数](#add-parameters)）。
-5. 选择一个 **Execution Type**(执行类型)：**Static Result**、**Webhook** 或 **Script**(脚本)。
+5. 在 **Execution Type**(执行类型) 下拉菜单中选择类型：**Static Result**、**Webhook** 或 **Script**(脚本)。菜单下方会显示所选类型的说明。
 6. 填写该类型对应的字段（见[选择执行类型](#choose-an-execution-type)）。
 7. 点击 **Save**(保存)。按钮附近会闪现绿色的 **Saved** 提示。
 
@@ -37,7 +37,7 @@
 - 工具上的 **⋯** 菜单（也可以右键点击工具）包含 **Export**(导出)、**Select**(选择) 和 **Delete**(删除)。
 - 列表上方的 **Select** 可以选择多个工具，然后在列表下方的操作栏中 **Export** 或 **Delete**。
 
-在经典布局中，**Functions** 标题栏有 **Create function**(创建函数)、**Import functions from ZIP or JSON**(从 ZIP 或 JSON 导入函数) 和 **Export functions to ZIP**(导出函数为 ZIP)，每行有 **Edit function**(编辑函数) 和 **Delete Function**(删除函数)。
+在经典布局中，**Tools**(工具) 标题栏有 **Create tool**(创建工具)、**Import tools from ZIP or JSON**(从 ZIP 或 JSON 导入工具) 和 **Export tools to ZIP**(导出工具为 ZIP)，每行有 **Edit tool**(编辑工具) 和 **Delete tool**(删除工具)。
 
 ## 添加参数
 
@@ -57,7 +57,7 @@
 
 ### Static Result
 
-**Static Result** 工具每次都返回同一段文字。它不需要任何外部服务。它的卡片上写着 **Returns a fixed string when called.**
+**Static Result** 工具每次都返回同一段文字。它不需要任何外部服务。它的说明写着 **Returns a fixed string when called.**
 
 唯一的字段是 **Static Result**，一个多行文本框。如果留空，工具会返回 `OK`。
 
@@ -71,7 +71,7 @@ AI 调用 `store_hours` 时，会收到这段文字，连同工具名和它传�
 
 ### Webhook
 
-**Webhook** 工具会把调用发送到一个网址，再把该服务的回复交给 AI。Webhook 是一个能接收数据并返回数据的地址。它的卡片上写着 **Sends a POST request to an external URL.**
+**Webhook** 工具会把调用发送到一个网址，再把该服务的回复交给 AI。Webhook 是一个能接收数据并返回数据的地址。它的说明写着 **Sends a POST request to an external URL.**
 
 唯一的字段是 **Webhook URL**。应用会发送一个 POST 请求，这是向网络服务发送数据的一种方式。请求体是 JSON，一种表示结构化数据的纯文本格式，形式如下：
 
@@ -102,9 +102,9 @@ AI 以 `city` 为 Tokyo 调用它时，你的服务会查好天气并回复，AI
 
 ### Script
 
-**Script** 工具会在服务器上运行一小段 JavaScript 并返回结果。JavaScript 是一种常见的编程语言。它的卡片上写着 **Runs a JavaScript expression server-side.**
+**Script** 工具会在服务器上运行一小段 JavaScript 并返回结果。JavaScript 是一种常见的编程语言。它的说明写着 **Runs a JavaScript expression server-side.**
 
-脚本工具默认关闭。如果你的服务器没有开启它们，**Script** 卡片会变灰，并显示一个琥珀色的 **Script disabled** 标记。要开启脚本工具，服务器管理员需要在服务器的 `.env` 文件中加入这一行，然后重启 Marinara：
+脚本工具默认关闭。如果服务器没有开启它们，**Execution Type** 下拉菜单中的 **Script** 会变灰，并显示琥珀色横幅 **Script tools are disabled on this server.** 要开启脚本工具，服务器管理员需要在服务器的 `.env` 文件中加入这一行。Marinara 会自动读取更改，不用重启（见[功能开关](../configuration/features.md#server-switches-in-env)）；之后重新载入页面。
 
 ```text
 CUSTOM_TOOL_SCRIPT_ENABLED=true
@@ -129,7 +129,7 @@ AI 以 `x` 为 2、`y` 为 3 调用它时，工具返回的和为 5。如果脚�
 
 沙箱并不是完整的操作系统级隔离。能创建工具的人仍然可以写出浪费 CPU 或内存的脚本。只在你信任的服务器上开启脚本工具，对别人写的脚本也要多加小心。
 
-如果没有成功：**Script** 卡片显示为灰色时，请管理员设置 `CUSTOM_TOOL_SCRIPT_ENABLED=true` 并重启。
+如果没有成功：**Script** 显示为灰色时，让管理员设置 `CUSTOM_TOOL_SCRIPT_ENABLED=true`，然后重新载入页面。
 
 ### 附带隐藏的聊天上下文
 
@@ -161,7 +161,7 @@ AI 以 `x` 为 2、`y` 为 3 调用它时，工具返回的和为 5。如果脚�
 2. 勾选你想要的工具。列表中内置工具和自定义工具混在一起。
 3. 点击 **添加所选项**。
 
-一旦添加了任何工具，该聊天中就只有这些工具可用。选择器里的 **新建自定义函数** 会跳转到工具编辑器。
+一旦添加了任何工具，该聊天中就只有这些工具可用。**添加函数** 下方的 **新建自定义函数** 按钮会打开工具编辑器，新建一个工具。
 
 Game 聊天可以为工具规划使用单独的连接。其费用和行为见[可选的工具规划与世界设定搜索](../game/getting-started.md#optional-tool-planning-and-lore-searches)。
 
@@ -179,9 +179,11 @@ Game 聊天可以为工具规划使用单独的连接。其费用和行为见[�
 
 ## 导出与导入工具
 
-- 要导出单个工具，打开它并点击 **Export tool**(导出工具)。这会保存一个 `.json` 文件。
-- 要导出全部工具，点击 **Export tools to ZIP**。
-- 要导入，点击 **Import tools from ZIP or JSON**，选择一个 `.json` 或 `.zip` 文件。会有一条消息报告导入了多少个工具。
+- 要导出单个工具，打开它，在编辑器顶部的 **⋯** 菜单中选择 **Export**(导出)，或在列表里该工具的 **⋯** 菜单中选择 **Export**。这会保存一个 `.json` 文件。
+- 要导出全部工具，点击列表上方的 **Export all**(全部导出)。
+- 要导入，点击列表上方的 **Import**(导入)，选择一个 `.json` 或 `.zip` 文件。会有一条消息报告导入了多少个工具。
+
+经典布局中的对应按钮为 **Export tool**(导出工具)、**Export tools to ZIP** 和 **Import tools from ZIP or JSON**。
 
 导出时不会包含各工具已保存的 **Webhook URL**。导入 Webhook 工具后，需要重新填写地址。
 

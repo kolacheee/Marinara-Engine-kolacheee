@@ -7,7 +7,7 @@ Text to Speech (TTS) liest Chat-Nachrichten und Spielerzählungen laut vor. In d
 1. Öffne **Bibliothek → Verbindungen** und klick auf **Neue Verbindung**.
 2. Klick auf den Tab **Stimme**, wähle einen Dienst und füge deinen Key in **API-Schlüssel** ein. Klick auf **Verbinden**.
 3. Setz unter **Found in … — use it for:** ein Häkchen bei **Stimme** und klick auf **Fertig**. Mit der Auswahl eines Modells für die Sprachausgabe schaltest du sie ein.
-4. Klick unter **Hauptmodell** auf **Aufgaben ›**, dann auf **Stimme (Text to Speech)**, unten im Fenster auf **Voice settings** und auf **Vorschau**, um eine Hörprobe abzuspielen. Klick in einem Chat unter einer Nachricht auf **Sprechen**.
+4. Klick unter **Hauptmodell** auf **Aufgaben ›**. Klick auf das Schieberegler-Symbol am Ende der Zeile **Stimme**, um **Voice settings** zu öffnen, und dann auf **Vorschau**, um eine Hörprobe abzuspielen. Klick in einem Chat unter einer Nachricht auf **Sprechen**. Halte auf einem Handy oder Tablet die Nachricht gedrückt und tippe auf **Sprechen**.
 
 ## Text to Speech einschalten
 
@@ -17,6 +17,8 @@ Wählst du ein Modell für die Aufgabe **Stimme (Text to Speech)**, schaltest du
 2. Wähle ein Sprachmodell aus einer deiner Verbindungen oder eine Sprach-Engine auf diesem Gerät wie **Lokales PocketTTS**. Die Aufgabe **Stimme (Text to Speech)** zeigt deine Auswahl.
 3. Noch keine Sprachverbindung? Klick unten im Fenster auf **Neue Verbindung** oder auf der Seite Verbindungen auf **Neue Verbindung** und öffne den Tab **Stimme**.
 4. Um Text to Speech auszuschalten, klick erneut auf **Stimme (Text to Speech)** und wähle **Turn voice off**. Solange es aus ist, wird nichts vorgelesen.
+
+Um **Voice settings** zu öffnen, klick auf der Seite **Aufgaben** auf das Schieberegler-Symbol am Ende der Zeile **Stimme**. Für eine Sprach-Engine auf diesem Gerät wie **Lokales PocketTTS** kannst du auch **Bibliothek → Verbindungen** öffnen, unter **Auf diesem Gerät** darauf klicken und dann auf **Einstellungen öffnen**.
 
 Ein Sprachdienst ist der Dienst, der das Audio erzeugt. Marinara unterstützt diese:
 
@@ -34,7 +36,7 @@ Anfragen laufen über Marinaras eigenen Server. Dein API-Key wird verschlüsselt
 Hast du bereits eine **Audio**-Verbindung hinzugefügt (siehe [Unterstützte KI-Anbieter](../connections/providers-reference.md#audio)), musst du ihre Daten nicht noch einmal eintragen. Ihre Sprachmodelle erscheinen in der Auswahl **Stimme (Text to Speech)**.
 
 1. Klick auf der Seite **Aufgaben** auf **Stimme (Text to Speech)** und wähle das Modell.
-2. Klick unten im Fenster auf **Voice settings**. Wähle deine Stimmen und die übrigen Einstellungen.
+2. Klick auf das Schieberegler-Symbol am Ende der Zeile **Stimme**, um **Voice settings** zu öffnen. Wähle deine Stimmen und die übrigen Einstellungen.
 
 Marinara verwendet dann Adresse, Key, Modell und **Anfrage-Zeitlimit (Sekunden)** dieser Verbindung, deshalb zeigen die Spracheinstellungen diese Felder nicht. Der Key bleibt in der Verbindung. Er wird weder in die Spracheinstellungen kopiert noch an deinen Browser geschickt. Änderungen an der Verbindung, etwa ein neuer Key, gelten sofort.
 
@@ -67,7 +69,7 @@ PocketTTS ist nicht in Marinara eingebaut. Installiere [den offiziellen PocketTT
 
 Verwende **Eigener Sprachserver** für einen selbst betriebenen Sprachserver, der das Sprachformat von OpenAI akzeptiert, etwa Kokoro oder AllTalk. Marinara installiert oder startet ihn nicht.
 
-1. Klick in der oberen Leiste auf **Verbindungen** und dann auf **Hinzufügen**.
+1. Öffne **Bibliothek → Verbindungen** und klick auf **Neue Verbindung**.
 2. Klick bei den Typfiltern auf **Stimme** und dann auf **Eigener Sprachserver**. Er trägt das Tag **Selbst gehostet**.
 3. Gib die Adresse unter **Serveradresse** ein. Das kann die `/v1`-Adresse des Servers sein, etwa `http://localhost:8880/v1`, oder seine vollständige Sprach-URL, die auf `/audio/speech` endet.
 4. Braucht der Server einen Schlüssel, füge ihn unter **API-Schlüssel (optional)** ein. Klick auf **Verbinden**.
@@ -79,7 +81,7 @@ Wenn es nicht funktioniert hat: Die Fehlermeldung „TTS provider unreachable“
 
 ### Zeitlimit für Anfragen
 
-Marinara wartet bis zu 60 Sekunden auf jede gesprochene Zeile. Ein Sprachserver auf deinem eigenen Rechner, vor allem auf einem Laptop, kann für eine lange Zeile länger brauchen. Erhöhe dann **Anfrage-Zeitlimit (Sekunden)** unter **Mehr** in **Voice settings** (öffne **Stimme (Text to Speech)** auf der Seite **Aufgaben**, dann **Voice settings**). Möglich sind 10 bis 3.600 Sekunden.
+Marinara wartet bis zu 60 Sekunden auf jede gesprochene Zeile. Ein Sprachserver auf deinem eigenen Rechner, vor allem auf einem Laptop, kann für eine lange Zeile länger brauchen. Erhöhe dann **Anfrage-Zeitlimit (Sekunden)** unter **Mehr** in **Voice settings** (klick auf der Seite **Aufgaben** auf das Schieberegler-Symbol am Ende der Zeile **Stimme**). Möglich sind 10 bis 3.600 Sekunden.
 
 Eine Audio-Verbindung hat ein eigenes Feld **Anfrage-Zeitlimit (Sekunden)** unter **Standardstimme**, sowohl im Fenster **Modell bearbeiten** ihres Modells als auch in **Voice settings**. Chats, die über eine Audio-Verbindung sprechen, auch über eine, die für die Aufgabe **Stimme (Text to Speech)** gewählt ist, nutzen dieses Limit. Das Limit in **Voice settings** gilt für Sprachausgabe mit diesen Einstellungen, einschließlich **Vorschau**. Dauert eine Zeile zu lange, nennt die Fehlermeldung, wie viele Sekunden Marinara gewartet hat und welche Einstellung du erhöhen solltest.
 
@@ -179,7 +181,7 @@ Schalte **Roleplay speaker extractor** (Sprechererkennung in Roleplay) ein, dami
 
 ## Eine einzelne Nachricht vorlesen
 
-Sobald für die Aufgabe **Stimme (Text to Speech)** ein Modell gewählt ist, erscheint in der Werkzeugleiste unter jeder Charakter- oder Erzählernachricht eine Schaltfläche **Sprechen** (ein Mikrofonsymbol).
+Sobald für die Aufgabe **Stimme** ein Modell gewählt ist, erscheint in der Werkzeugleiste unter jeder Charakter- oder Erzählernachricht eine Schaltfläche **Sprechen** (ein Lautsprechersymbol). Halte auf einem Handy oder Tablet die Nachricht gedrückt und tippe in den eingeblendeten Aktionen auf **Sprechen**.
 
 - Klick auf **Speak**, um die Nachricht vorzulesen. Während das Audio geladen wird, zeigt die Schaltfläche einen Ladezustand.
 - Ist **Sprechererkennung in Roleplay** an, fragt **Sprechen** bei einer Roleplay-Antwort zuerst die Sprechererkennung, wer welche Zeile spricht, sofern die automatische Wiedergabe das noch nicht getan hat. Das ist eine zusätzliche Anfrage; während der Wartezeit zeigt die Schaltfläche den Ladezustand.

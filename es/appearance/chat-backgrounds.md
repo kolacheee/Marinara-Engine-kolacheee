@@ -8,15 +8,17 @@ Un fondo de chat se muestra en todos los modos de chat. En los chats de Conversa
 
 ## Dónde encontrarla
 
-Abre **Settings → Appearance** (Configuración → Apariencia) y busca la sección **Backgrounds** (Fondos). Tiene el selector **Chat Background** (Fondo del chat), el control deslizante **Desenfoque del fondo** y los controles **Conversation background image opacity** y **Fondos en la lista de chats**.
+En un chat de Roleplay o de Game, abre **Ajustes del chat → Fondo**. Su selector fija el fondo de ese chat, también en un teléfono.
 
-El selector muestra una vista previa del fondo actual, o **Default background** (Fondo predeterminado) cuando no hay ninguno elegido. Debajo, hasta tres fondos **Recent** (Recientes) están a un toque. **Browse library** (Explorar la biblioteca) abre la ventana **Background Library** (Biblioteca de fondos). En un chat, **Ajustes del chat → Fondo** abre la misma biblioteca para ese chat.
+También puedes abrir **Configuración → Apariencia** y buscar la sección **Fondos**. Empieza con **Fondo del chat abierto** y termina con ese selector. Entre ambos están **Desenfoque del fondo**, **Superposiciones del tema**, **Opacidad de la imagen de fondo de Conversation**, **Fondo del chat detrás de los paneles laterales** y **Fondos en la lista de chats**.
+
+El selector muestra una vista previa del fondo del chat abierto, o **Fondo predeterminado** cuando no hay ninguno elegido. Debajo, hasta tres fondos **Recientes** están a un toque. **Explorar la biblioteca** abre la ventana **Biblioteca de fondos**. Su botón muestra cuántos fondos tienes. En un teléfono no hay un botón aparte: toca la imagen, que muestra **Explorar la biblioteca** y el recuento, para abrir la biblioteca.
 
 ## Elegir un fondo para un chat
 
 Antes de empezar: abre el chat que quieres cambiar. La imagen que elijas se aplica solo a ese chat.
 
-1. Abre **Settings → Appearance → Backgrounds** (Configuración → Apariencia → Fondos) y haz clic en **Browse library**.
+1. Abre **Ajustes del chat → Fondo**, o haz clic en **Explorar la biblioteca** en **Configuración → Apariencia → Fondos**.
 2. Haz clic en una imagen. Aparece una marca de verificación, se convierte en el fondo de este chat y la ventana se cierra.
 3. Para volver al predeterminado, haz clic de nuevo en la imagen seleccionada, o haz clic en la X (**Clear selection**, Borrar la selección) de la vista previa.
 
@@ -68,7 +70,7 @@ La línea **Find by picture** (Buscar por imagen) debajo de la barra de herramie
 
 - **Read new pictures automatically** (Leer imágenes nuevas automáticamente), el valor predeterminado, lee cada imagen que aún no se haya leído en cuanto algo las necesita. **Read pictures only when I ask** (Leer imágenes solo cuando lo pida) no lee nada por su cuenta.
 - **Read all now** (Leer todas ahora) lee cada imagen que aún no se haya leído. Para leer algunas, abre el menú **⋯** de una carpeta y elige **Read pictures in this folder** (Leer imágenes de esta carpeta), o el menú **⋯** de una imagen y elige **Read this picture now** (Leer esta imagen ahora).
-- **Pause** (Pausar) se detiene después de la imagen que se está leyendo. No se lee nada más hasta que elijas **Read all now** o leas una carpeta o imagen.
+- **Pausar** se detiene después de la imagen que se está leyendo: la línea muestra "se pausará después de esta imagen" hasta que termina y luego "en pausa". **Reanudar** continúa con las demás. Leer una carpeta o una imagen desde su menú **⋯** también reanuda la lectura.
 
 Mientras se leen imágenes, la barra superior muestra **Working** (Trabajando). Haz clic para ver qué se está ejecutando y con qué modelo. La misma lista muestra otros trabajos que el Engine hace por su cuenta; consulta [Orientarte por la app](../home/welcome.md#finding-your-way-around). Desaparece cuando no se ejecuta nada.
 
@@ -140,7 +142,7 @@ En 0 se lee **Off** y los fondos se mantienen nítidos. El predeterminado es 0.
 
 | Ajuste | Dónde se guarda |
 | --- | --- |
-| El **Chat Background** de un chat | Con ese chat en el servidor. Sigue al chat en cualquier dispositivo. |
+| El fondo de un chat | Con ese chat en el servidor. Sigue al chat en cualquier dispositivo. |
 | Las carpetas y sus asignaciones | En el servidor, con la biblioteca. |
 | El fondo de Roleplay predeterminado y **Desenfoque del fondo** | Por dispositivo. No se sincronizan entre navegadores ni dispositivos. |
 

@@ -36,7 +36,7 @@ O painel clássico **Personas** mostra as mesmas pastas e a mesma ordem em uma l
 | **Download** (baixar) | Abre o [Card Browser](bot-browser.md), onde você também encontra personas no PlotLight. |
 | **Open Library** (abrir a biblioteca) | Abre a Persona Library em página inteira, com a mesma grade e a mesma prévia da Character Library. |
 | **New** | Cria uma persona. |
-| **Import** (importar) | Abre a janela **Import Persona**. |
+| **Import** (importar) | Abre a janela **Importar persona**. |
 | **Select** (selecionar) | Liga o modo de seleção para excluir e exportar em massa. |
 | Caixa de busca | Texto de exemplo **Search personas/tags** (buscar personas/tags). Procura no nome, na descrição, no comentário e nas tags. Para buscas por tag, veja [Busca](library-organization.md#search). |
 | Menu suspenso de ordenação | **Manual order** (ordem manual), **A-Z**, **Z-A**, **Newest**, **Oldest**, **Most tokens** (mais tokens) ou **Fewest tokens** (menos tokens), com o tamanho estimado também mostrado em cada linha. |
@@ -73,17 +73,17 @@ O editor de persona funciona como o [Character Editor](creating-and-editing-char
 | **Colors** | Cores do nome, do diálogo e da caixa de mensagem. Veja [Cores do personagem e Status de Roleplay](colors-and-stats.md). |
 | **Status de Roleplay** e **Game Mode** | Barras de status, atributos de RPG e blocos do Game Mode. Veja [Status de Roleplay e Game Mode](#roleplay-stats-and-game-mode) abaixo. |
 
-**Detalhes** (a seção tem o título **Metadados**) mostra:
+**Detalhes** mostra:
 
 - **Persona ID**, com **Copy** (copiar).
 - O recorte do avatar.
 - **Name** e **Creator**.
 - **Other names** (outros nomes), como apelidos, nomes completos ou títulos pelos quais a persona também é conhecida. Nos chats de Roleplay, eles podem aparecer na cor do nome. Veja [Dê cor ao nome nas mensagens](choosing-your-persona.md#color-your-name-in-messages).
 - **Phonetic name**, usado só quando o Text to Speech (TTS) lê o seu nome em voz alta.
-- **Title / Comment**, um rótulo curto.
+- **Título / comentário**, um rótulo curto.
 - **Version**, com padrão `1.0`, e um botão liga/desliga **Histórico de versões**.
 - **Tags**.
-- **Creator Notes**, que nunca são enviadas à IA.
+- **Notas do criador**, que nunca são enviadas à IA.
 
 ### Card
 
@@ -113,8 +113,8 @@ Estes recursos funcionam como nos personagens, com a persona como assunto:
 
 **Status de Roleplay** tem dois blocos separados. Os dois alimentam o HUD, o painel de estatísticas mostrado na tela durante um chat.
 
-- **Enable Persona Stats** liga as barras de status, medidores de necessidades como fome e humor. Ao ativar do zero, você recebe Satiety, Energy, Hygiene e Mood, cada uma em 100 de 100. O agente **Persona Stats** ajusta esses valores conforme a história avança.
-- **Enable Roleplay Stats** (Ativar Status de Roleplay) liga os Pools (barras como HP e MP) e os Attributes (números como força). Os dois são explicados em [Cores do personagem e Status de Roleplay](colors-and-stats.md). Ao ativar do zero, você recebe HP e MP em 100 de 100 e STR, DEX, CON, INT, WIS e CHA em 10. Esses valores são enviados com a persona para o combate e o Game Mode, e para as rolagens opcionais. Os agentes não os atualizam.
+- **Ativar o Persona Stats** liga as barras de status, medidores de necessidades como fome e humor. Ao ativar do zero, você recebe Satiety, Energy, Hygiene e Mood, cada uma em 100 de 100. O agente **Persona Stats** ajusta esses valores conforme a história avança.
+- **Ativar atributos de Roleplay** liga os Pools (barras como HP e MP) e os Attributes (números como força). Os dois são explicados em [Cores do personagem e Status de Roleplay](colors-and-stats.md). Ao ativar do zero, você recebe HP e MP em 100 de 100 e STR, DEX, CON, INT, WIS e CHA em 10. Esses valores são enviados com a persona para o combate e o Game Mode, e para as rolagens opcionais. Os agentes não os atualizam.
 
 Em **Game Mode**, um bloco **Ícone de Game Mode** define a imagem do seu marcador em um combate do Game Mode. Veja [Ícone de Game Mode](colors-and-stats.md#game-mode-icon). Quando um conjunto de regras do Game Mode (regras para jogos no estilo RPG de mesa) está instalado, um bloco **Fichas de conjuntos de regras** contém a sua configuração inicial para ele. Veja [Fichas de conjuntos de regras](colors-and-stats.md#ruleset-sheets). Os valores que você define são os padrões iniciais para novos chats.
 
@@ -135,7 +135,7 @@ A exportação em massa baixa um único zip, com um arquivo por persona.
 
 Para duplicar, clique em **Duplicar** em uma linha ou em **Duplicar a persona** no menu **⋯** do editor. A cópia recebe o nome "{nome original} (Cópia)" e mantém todos os campos do card, cores, estatísticas e campos de conversa. Nenhum chat muda de persona.
 
-Para excluir, clique em **Excluir** em uma linha ou no menu **⋯** do editor e confirme. A persona vai para **Recently deleted**, e a mensagem de confirmação tem **Desfazer**. Você pode restaurá-la em [Excluídos recentemente](../chats/managing-chats.md#recently-deleted) por 30 dias. O botão **Recently deleted** ao lado do título Personas abre essa área mostrando personas. Para excluir várias, clique em **Selecionar**, marque as personas e use **Excluir** na barra de seleção. Se uma exclusão falhar, essas personas continuam selecionadas para você tentar de novo.
+Para excluir, clique em **Excluir** em uma linha ou no menu **⋯** do editor e confirme. A persona vai para **Recently deleted**, e a mensagem de confirmação tem **Desfazer**. Você pode restaurá-la em [Excluídos recentemente](../chats/managing-chats.md#recently-deleted) por 30 dias. Para abrir essa área, clique em **Excluídos recentemente** (a lixeira com uma seta de restauração) no topo da lista de Chats, ou vá em **Configurações → Dados → Excluídos recentemente** e escolha **Personas** no menu **Mostrar**. Para excluir várias, clique em **Selecionar**, marque as personas e use **Excluir** na barra de seleção. Se uma exclusão falhar, essas personas continuam selecionadas para você tentar de novo.
 
 ## Mover um card entre Personagens e Personas
 

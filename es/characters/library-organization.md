@@ -14,7 +14,7 @@ Abre **Library → Characters** (Biblioteca → Personajes). La página muestra 
 - **Favourites** (Favoritos) y **Recently edited** (Editados recientemente) restringen las tarjetas. En un teléfono, están en una sola lista **Filter** (Filtrar).
 - El menú de orden ofrece **A to Z** (De la A a la Z), **Z to A** (De la Z a la A), **Newest** (Más recientes), **Oldest** (Más antiguos) y **My order** (Mi orden).
 - Los tres botones de tamaño hacen que las tarjetas sean pequeñas, medianas o grandes.
-- **New folder** (Nueva carpeta; el icono de carpeta) y **Select** (Seleccionar; el icono de marca de verificación) están junto al título de la página. Los personajes eliminados permanecen en [Eliminados recientemente](../chats/managing-chats.md#recently-deleted) durante 30 días.
+- **New folder** (Nueva carpeta; el icono de carpeta) y **Select** (Seleccionar; el icono de marca de verificación) están junto al título de la página. Los personajes eliminados permanecen en [Eliminados recientemente](../chats/managing-chats.md#recently-deleted) durante 30 días. Ábrelo con el botón **Eliminados recientemente** (una papelera con una flecha de restauración) en la parte superior de la lista de Chats, o desde **Configuración → Datos → Eliminados recientemente**.
 
 En cada página de listas de la Biblioteca, **Nuevo** abre un elemento nuevo sin guardar como una página. No se guarda nada hasta que haces clic en **Guardar**.
 
@@ -24,7 +24,7 @@ Haz clic en una tarjeta para abrir el personaje. Su botón **Chat** inicia un ch
 
 ### Ventanas muy anchas: el panel lateral
 
-Cuando la propia página es muy ancha (unos 2.560 píxeles o más con la barra lateral abierta, como en un monitor ultrapanorámico), Personajes, Personas, Lorebooks y Presets muestran un **panel lateral** junto a la lista, y ambos llenan la página. Las ventanas más estrechas, incluidas las de 1.920 y 1.440 píxeles, no cambian. Las páginas sin panel lateral (los editores, Conexiones, Configuraciones de chat, Scripts regex, la página de Professor Mari y los chats de Conversation) se centran con un ancho de unos 1.300 píxeles en lugar de extenderse por toda la pantalla.
+Cuando la propia página es muy ancha (unos 2.560 píxeles o más con la barra lateral abierta, como en un monitor ultrapanorámico), Personajes, Personas, Lorebooks y Presets muestran un **panel lateral** junto a la lista. La lista conserva su ancho habitual de unos 1.300 píxeles, el panel está justo a su lado y ambos se centran juntos en la página. Documentación, Configuración, Inicio y un chat con ventanas acopladas a su lado siguen la misma regla. Las ventanas más estrechas, incluidas las de 1.920 y 1.440 píxeles, no cambian. Las páginas sin panel lateral (los editores, Conexiones, Configuraciones de chat, Scripts regex y los chats de Conversation) se centran con ese mismo ancho en lugar de extenderse por toda la pantalla. En la página de Professor Mari, sus respuestas y el cuadro donde escribes conservan un ancho de lectura de unos 800 píxeles, centrado, en todas las pantallas.
 
 - Un **clic** abre una tarjeta o fila como página completa, igual que en las demás pantallas. El panel muestra la tarjeta o fila sobre la que descansa el puntero del ratón, o a la que llegas con <kbd>Tab</kbd> o las teclas de flecha; <kbd>Enter</kbd> la abre.
 - Para un personaje, el panel muestra la imagen, la descripción, el primer mensaje, tus chats con él, sus lorebooks y el presupuesto de tokens por campo, con **Chat**, **Editar** y **Abrir al lado**. Una persona muestra el mismo tipo de datos y los chats donde la interpretas.
@@ -34,7 +34,7 @@ Cuando la propia página es muy ancha (unos 2.560 píxeles o más con la barra l
 
 ### Acciones de una tarjeta
 
-Pasa el cursor sobre una tarjeta y haz clic en **⋯** en la esquina superior izquierda, o haz clic derecho en la tarjeta. En una pantalla táctil, mantén pulsada la tarjeta. El menú tiene:
+Pasa el cursor sobre una tarjeta y haz clic en **⋯** en la esquina superior izquierda, o haz clic derecho en la tarjeta. En una pantalla táctil, toca **⋯** en la esquina superior derecha de la tarjeta, o mantén pulsada la tarjeta. El menú tiene:
 
 - **Duplicate** (Duplicar) crea una copia del personaje.
 - **Move to folder** (Mover a una carpeta) mete el personaje en una carpeta, o lo saca con **No folder** (Sin carpeta).
@@ -74,7 +74,7 @@ Desde la parte superior del panel puedes:
 
 - Haz clic en **Download** (Descargar) para abrir el [Card Browser](bot-browser.md) y encontrar personajes en sitios públicos.
 - Haz clic en **Open Library** (Abrir biblioteca) para abrir una cuadrícula más grande, a página completa, con los mismos personajes.
-- Haz clic en **New** (Nuevo; el icono de más) para abrir la ventana **Create Character** (Crear personaje).
+- Haz clic en **New** (Nuevo; el icono de más) para abrir la ventana **Crear personaje**.
 - Haz clic en **Import** (Importar; el icono de descarga) para importar un archivo de personaje. Consulta [Importar y exportar tarjetas de personaje](import-export.md).
 - Haz clic en **Select** (Seleccionar; el icono de marca de verificación) para activar el modo de selección y hacer acciones en lote.
 

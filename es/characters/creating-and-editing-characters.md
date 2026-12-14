@@ -50,7 +50,7 @@ Debajo, **En esta tarjeta** enumera las partes que usa la tarjeta: siempre **Tar
 
 Mientras escribes una etiqueta en **+ etiqueta**, debajo aparecen las etiquetas coincidentes que tu biblioteca ya usa: haz clic en una (o pulsa <kbd>↓</kbd> y <kbd>Enter</kbd>) para añadirla con esa misma escritura. Una etiqueta escrita con mayúsculas o minúsculas distintas de una existente adopta la escritura de la existente.
 
-En una tableta o una ventana estrecha, la imagen es pequeña y está junto al comentario, la línea del creador y las etiquetas, con **Recortar**, **Generar** y **Reemplazar** debajo. En un teléfono, toca la imagen para mostrar **Recortar**, **Generar** y **Reemplazar**; también están en el menú **⋯** como **Recortar imagen**, **Generar imagen** y **Reemplazar imagen**. Las partes de la tarjeta forman una fila de botones por la que puedes desplazarte horizontalmente, y las partes **+** forman otra, de modo que el primer campo queda cerca de la parte superior de la pantalla.
+En una tableta o una ventana estrecha, la imagen es pequeña y está junto al comentario, la línea del creador y las etiquetas, con **Recortar**, **Generar** y **Reemplazar** debajo. En un teléfono, **Recortar**, **Generar** y **Reemplazar** son pequeños botones con iconos debajo de la imagen (pasa el cursor o mantén pulsado uno para ver su nombre); también están en el menú **⋯** de la esquina superior derecha como **Recortar imagen**, **Generar imagen** y **Reemplazar imagen**. Las partes de la tarjeta forman una fila de botones por la que puedes desplazarte horizontalmente, y las partes **+** forman otra, de modo que el primer campo queda cerca de la parte superior de la pantalla.
 
 ### El Inspector en una ventana muy ancha
 
@@ -90,7 +90,7 @@ Las secciones de abajo cubren **Detalles**, **Tarjeta**, **Imágenes**, **Voz** 
 
 ## Detalles
 
-**Detalles** (su sección se titula **Metadatos**) contiene los detalles de identidad y organización. Te ayudan a ordenar, compartir y hacer seguimiento de una tarjeta. La mayoría no se envían a la IA.
+**Detalles** contiene los detalles de identidad y organización. Te ayudan a ordenar, compartir y hacer seguimiento de una tarjeta. La mayoría no se envían a la IA.
 
 - **Character ID**. Solo lectura. Aparece después de guardar la tarjeta. Haz clic en **Copy** (Copiar) para copiarlo.
 - **Name**. El nombre mostrado. Es `{{char}}` en los prompts (las instrucciones enviadas a la IA), un marcador de posición que Marinara reemplaza por el nombre del personaje.
@@ -98,8 +98,8 @@ Las secciones de abajo cubren **Detalles**, **Tarjeta**, **Imágenes**, **Voz** 
 - **Creator**. Quién creó la tarjeta, para dar crédito cuando la compartes.
 - **Versión**. El número de versión de la tarjeta, como `1.0`, que se incluye en las tarjetas exportadas (Chub lo muestra). Una tarjeta nueva empieza en `1.0`. Puedes escribir un número en cualquier momento. Con el interruptor **Historial de versiones** activado, el número sube un paso (1.0 → 1.1) solo cuando usas **Guardar versión** en la parte superior del editor. **Guardar** conserva el número. Nada más lo cambia: ni crear la tarjeta o poner su primera imagen, ni los cambios guardados desde el editor de tarjetas de un chat, ni los agentes, Professor Mari, las importaciones o las exportaciones. El historial de versiones conserva las versiones anteriores solo mientras este interruptor está activado. Con el interruptor desactivado, el número se queda como está y **Guardar versión** se oculta.
 - **Talkativeness**. Un control deslizante del 0 al 100 por ciento. Define con qué frecuencia habla este personaje en los chats grupales. El valor predeterminado es 50 por ciento.
-- **Tags**. Escribe etiquetas en el campo de añadir etiqueta y pulsa <kbd>Enter</kbd> o haz clic en **Add** (Añadir). Separa varias etiquetas con comas. El campo sugiere etiquetas que tu biblioteca ya usa, primero las más usadas. Quita una etiqueta con su X, o quítalas todas con **Remove All** (Quitar todas).
-- **Creator Notes**. Notas privadas que nunca se envían a la IA.
+- **Tags**. Escribe etiquetas en el campo de añadir etiqueta y pulsa <kbd>Enter</kbd> o haz clic en **Add** (Añadir). Separa varias etiquetas con comas. El campo sugiere etiquetas que tu biblioteca ya usa, primero las más usadas. Quita una etiqueta con su X, o quítalas todas con **Quitar todas**.
+- **Notas del creador**. Notas privadas que nunca se envían a la IA.
 
 **Dividir la descripción en campos** es un botón debajo de **Versión**. Mueve el texto etiquetado (personalidad, apariencia, historia, escenario, reglas, diálogo de ejemplo) de **Descripción** a sus propios campos. Primero ves un resumen breve, y al aplicarlo la tarjeta se guarda, con la tarjeta sin dividir conservada en el historial de versiones. El botón está desactivado mientras **Descripción** está vacío.
 
@@ -107,7 +107,7 @@ El panel **Historial de versiones** también está aquí. Consulta [Historial de
 
 ## Tarjeta
 
-**Tarjeta** es el espacio principal de escritura. **Descripción** y **Diálogo y saludos iniciales** se muestran siempre. Los demás campos empiezan como botones **+** debajo (**Resumen**, **Personalidad**, **Trasfondo**, **Apariencia**, **Escenario**, **Resumen público** y **Diálogo de ejemplo**); haz clic en uno para añadir el campo. Cada campo muestra una estimación del número de tokens.
+**Tarjeta** es el espacio principal de escritura. **Descripción** y **Diálogo y saludos iniciales** se muestran siempre. Los demás campos empiezan como botones **+** en una fila al final de la sección **Tarjeta**, debajo del último campo: **+ Resumen**, **+ Personalidad**, **+ Trasfondo**, **+ Apariencia**, **+ Vestuario**, **+ Escenario**, **+ Resumen público** y **+ Diálogo de ejemplo**. Un campo que ya contiene texto se muestra como campo. Haz clic en uno para añadir el campo. Cada campo muestra una estimación del número de tokens.
 
 | Campo | Qué escribir | Se envía a la IA |
 | ------------------ | ---------------------------------------------------------------- | ----------------------------------------- |
@@ -194,7 +194,7 @@ Antes de empezar: añade una conexión de generación de imágenes. El botón de
 5. Haz clic en **Generate** (Generar). Para volver a intentarlo, haz clic en **Regenerate** (Regenerar).
 6. Haz clic en **Use Avatar** (Usar avatar) cuando te guste el resultado.
 
-El tamaño de la imagen viene del lienzo **Retratos** en **Biblioteca → Configuraciones de chat → Ajustes de imagen → Lienzos**. De forma predeterminada es 1024 por 1024. Si **Expose media prompts before sending** (Mostrar los prompts de medios antes de enviarlos) está activado, aparece un paso de revisión del prompt antes de cada solicitud.
+El tamaño de la imagen viene del lienzo **Retratos** en **Biblioteca → Configuraciones de chat → Ajustes de imagen → Lienzos**. De forma predeterminada es 1024 por 1024. Si **Revisar los prompts antes de enviarlos** está activado, aparece un paso de revisión del prompt antes de cada solicitud.
 
 ## Voz
 
@@ -208,17 +208,17 @@ Si Text to Speech está desactivado, o todos los personajes comparten una sola v
 
 ## Avanzado
 
-**Avanzado** contiene controles de prompt. Déjalos vacíos para un personaje normal. Se aplican en los modos Conversation, Roleplay y Game. Un preset (ajuste guardado) de Conversation o Game cambia el prompt que los rodea, pero no desactiva las Post-History Instructions ni el Depth Prompt del personaje.
+**Avanzado** contiene controles de prompt. Déjalos vacíos para un personaje normal. Se aplican en los modos Conversation, Roleplay y Game. En Conversation y Game, el preset (ajuste guardado) solo aporta el prompt del modo (su prompt de Conversation o Game). No desactiva las Post-History Instructions ni el Depth Prompt del personaje.
 
 - **Prompt del sistema**. Instrucciones específicas del personaje que se añaden a través del bloque de personaje del preset activo, el contexto de personaje de Conversation o la tarjeta de personaje de Game. No reemplaza el prompt de sistema principal del chat, salvo como en SillyTavern: en un chat de Roleplay con un personaje, un Prompt del sistema que contiene `{{original}}` reemplaza el **Main Prompt** del preset, y `{{original}}` representa el texto del Prompt principal.
 - **Post-History Instructions**. Texto colocado después del historial del chat, justo antes de que la IA escriba, como "Stay in character".
 - **Prompt de profundidad**. Texto inyectado en el historial del chat. **Profundidad** es cuántos mensajes hacia atrás: 0 es justo después del último mensaje. El valor predeterminado es 4. **Rol** es **Sistema**, **Usuario** o **Asistente**. El valor predeterminado es Sistema. Con **Posprocesamiento de mensajes** en **Merge same-role messages** (Aplicar, el valor predeterminado), un prompt de profundidad de Sistema se envía dentro del mensaje tras el que se ubica, tuyo o de la IA; consulta [Ver el prompt](../chats/peek-prompt.md).
 
-La sección **Regex Scripts** contiene scripts de buscar y reemplazar para este único personaje. Consulta [Scripts de regex](../extending/regex-scripts.md).
+La sección **Scripts regex** contiene scripts de buscar y reemplazar para este único personaje. Consulta [Scripts de regex](../extending/regex-scripts.md).
 
 ## Usar un campo alternativo en chats seleccionados
 
-Un campo alternativo da al mismo personaje otra descripción, apariencia, historia u otro detalle en los chats que elijas, mientras todos los demás conservan el original. Cada uno de los ocho campos de la tarjeta tiene **Añadir campo alternativo** debajo.
+Un campo alternativo da al mismo personaje otra descripción, apariencia, historia u otro detalle en los chats que elijas, mientras todos los demás conservan el original. Cada uno de los ocho campos de la tarjeta tiene **Añadir campo alternativo** debajo. Un campo que aún no hayas añadido no tiene esa opción: primero haz clic en su botón **+** al final de la sección **Tarjeta** (por ejemplo, **+ Trasfondo**).
 
 1. Haz clic en **Añadir campo alternativo** debajo del campo que quieras variar. Marinara copia el texto del campo en una nueva alternativa.
 2. Opcional: haz clic en su título, como **Alternativa 1 de Trasfondo**, y escribe un nombre como `Young`. Los nombres admiten hasta 60 caracteres. Deja el nombre vacío para conservar el título numerado.

@@ -123,7 +123,7 @@ Jedes Bild in der Galerie eines Charakters kann im Chattext erscheinen: in einer
 
 Es funktioniert:
 
-- In **First Message**, **Alternate Greetings** und **Example Dialogue** auf der Charakterkarte. Die Markdown-Vorschau des Felds zeigt das Bild schon beim Bearbeiten.
+- In **First Message**, **Alternative Begrüßungen** und **Example Dialogue** auf der Charakterkarte. Die Markdown-Vorschau des Felds zeigt das Bild schon beim Bearbeiten.
 - In jeder Nachricht, die ein Charakter sendet, in Roleplay und im Conversation Mode.
 - In Gruppenchats. Bei einer Antwort mit mehreren Sprechern wird `self` für jeden Sprecher aufgelöst. Fehlt die Datei in der Galerie des Sprechers, prüft Marinara die anderen Charaktere im Chat, in der Reihenfolge des Chats. Haben zwei Charaktere denselben Dateinamen, gewinnt das eigene Bild des Sprechers.
 
@@ -137,9 +137,9 @@ Ein vollständiger Link enthält die interne ID des Charakters, und IDs werden b
 
 ### Webbilder aus Begrüßungen speichern
 
-Viele Karten zeigen in ihren Begrüßungen Bilder von anderen Websites, und solche Links können ins Leere laufen. Zeigen **First Message** oder **Alternate Greetings** Webbilder, hat **Dialogue & Greetings** die Schaltfläche **Save images locally** (Bilder lokal speichern).
+Viele Karten zeigen in ihren Begrüßungen Bilder von anderen Websites, und solche Links können ins Leere laufen. Zeigen **First Message** oder **Alternative Begrüßungen** Webbilder, hat **Dialog & Begrüßungen** die Schaltfläche **Save images locally** (Bilder lokal speichern).
 
-1. Öffne den Tab **Card** und such **Dialogue & Greetings**.
+1. Öffne den Tab **Card** und such **Dialog & Begrüßungen**.
 2. Klick auf **Save images locally**. Marinara lädt die Bilder in die Galerie herunter und ersetzt jeden Link durch einen Verweis `card://self/gallery/...`.
 3. Klick auf **Save** (Speichern), um die neuen Links zu behalten.
 

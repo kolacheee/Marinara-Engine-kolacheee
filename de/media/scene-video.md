@@ -79,7 +79,7 @@ Roleplay- und Game-Chats können Szenenvideos aus der Galerie erstellen. Öffne 
 
 - **First frame**: folgt Illustrators Einstellung **First frame**. Das ist ein neues Illustrator-Bild der neuesten Antwort (erst gezeichnet, dann animiert), der Avatar oder das Sprite des Charakters oder gar kein Bild. Ist keines gewählt, entsteht der Clip allein aus der Geschichte.
 - **Avatar**: Der Clip beginnt mit der Person, die deine Beschreibung zuerst nennt, einschließlich deiner Persona. Ein Namensteil, den niemand sonst teilt, genügt, wenn er großgeschrieben ist („Lena“ für „Dr. Lena Kowalski“). Ist niemand genannt, beginnt er mit dem Charakter des Chats.
-- **Prüfen**: Ist **Expose media prompts before sending** (Medien-Prompts vor dem Senden anzeigen) eingeschaltet, kannst du den Prompt des Clips vorher prüfen und bearbeiten.
+- **Prüfen**: Ist **Prompts vor dem Senden prüfen** eingeschaltet, kannst du den Prompt des Clips vorher prüfen und bearbeiten.
 - **Kontext**: Die KI liest so viele aktuelle Nachrichten wie Illustrator für ein Bild (Illustrators **Chatverlauf** unter **Agent Budget** auf seinem Setup-Bildschirm).
 - **Ohne Bild**: Beginnt der Clip ohne Bild oder mit einem Avatar, beschreibt die KI die Szene selbst. Ihre Anweisungen stehen unter **Roleplay Clip Director** (Clip-Regie für Roleplay) in **Einstellungen → Medien → Prompt-Überschreibungen**.
 
@@ -89,7 +89,7 @@ Der fertige Clip läuft direkt im Chat unter der neuesten Antwort, auch wenn das
 
 1. Achte darauf, dass unter **Images** mindestens ein Bild liegt. Nutze **Illustrate** (Illustrieren) oder lade eines hoch.
 2. Klick auf **Video** in der Aktionsleiste oben in der Galerie.
-3. Ist **Expose media prompts before sending** eingeschaltet (**Einstellungen → Medien → Generierungsstandards**), prüf oder bearbeite den Prompt und klick auf **Generate** (Generieren). Brichst du ab, wird keine Anfrage gestartet.
+3. Ist **Prompts vor dem Senden prüfen** eingeschaltet (**Einstellungen → Medien → Generierungsstandards**), prüf oder bearbeite den Prompt und klick auf **Generate** (Generieren). Brichst du ab, wird keine Anfrage gestartet.
 4. Die Schaltfläche zeigt **Generating...**, und ein Banner meldet die laufende Videogenerierung.
 5. Ist sie fertig, erscheint der Clip unter **Videos**.
 

@@ -5,30 +5,30 @@ Errungenschaften sind kosmetische Abzeichen, die sich freischalten, während du 
 ## Das Fenster Achievements öffnen
 
 1. Geh auf den Home-Bildschirm.
-2. Klick auf **Widgets** und schalte das Widget **Achievements** (Errungenschaften) ein.
+2. Klick auf **Widgets** und schalte **Erfolge** ein.
 3. Klick auf das Widget.
 
 Im klassischen Layout hat Home außerdem ein Lesezeichen **Achievements** mit dem Pokal-Symbol. Auf dem Handy tippst du vorher links neben den Tabs auf die Lesezeichen-Schaltfläche.
 
-Das Fenster **Achievements** öffnet sich. Ganz oben steht eine Übersicht wie **12 of 24 achievements unlocked in this profile.** Ein Profil ist dein gespeicherter Bestand an Marinara-Daten. Darunter liegt ein Raster aus Karten.
+Das Fenster **Achievements** öffnet sich. Ganz oben steht eine Übersicht wie **12 von 52 Erfolgen in diesem Profil entsperrt.** Ein Profil ist dein gespeicherter Bestand an Marinara-Daten. Darunter liegt ein Raster aus Karten.
 
 - Eine gesperrte Karte zeigt **?????** und ein Schloss-Symbol. Was sie enthält, kannst du erst nach dem Freischalten lesen.
 - Eine freigeschaltete Karte trägt die Markierung **unlocked**.
 - Eine Karte mit Zielwert zeigt außerdem eine Zeile **Progress** (Fortschritt) und einen Balken.
 
-Das Widget **Achievements** zeigt einen Zähler wie **12 of 24 unlocked**, deine Errungenschaft unter **Last obtained** (zuletzt erhalten) und die unter **Closest next** (als Nächstes in Reichweite). Solange es lädt, steht dort **Checking the collection...**. Ein Klick darauf öffnet das Fenster. Siehe [Home-Widgets](welcome.md#home-widgets).
+Das Widget **Achievements** zeigt einen Zähler wie **12 von 52 entsperrt**, deine Errungenschaft unter **Last obtained** (zuletzt erhalten) und die unter **Closest next** (als Nächstes in Reichweite). Solange es lädt, steht dort **Checking the collection...**. Ein Klick darauf öffnet das Fenster. Siehe [Home-Widgets](welcome.md#home-widgets).
 
 Wenn es nicht funktioniert hat: Lesezeichen, Widget und Fenster erscheinen nur, wenn die Einstellung **Achievements** eingeschaltet ist. Siehe [Errungenschaften ein- oder ausschalten](#turn-achievements-on-or-off).
 
 Dein Fortschritt wird im verwendeten Profil gespeichert. In einem anderen Profil oder nach einer Neuinstallation ist noch nichts freigeschaltet. Freischaltungen werden in einem vollständigen Backup mitgesichert.
 
-## Die 24 Errungenschaften
+## Die integrierten Errungenschaften
 
-Es gibt 24, in vier Kategorien: **Milestone**, **Community**, **Creation** und **Collection**. Die Errungenschaften aus **Creation** und **Collection** haben drei Stufen, **I**, **II** und **III**, bei 5, 25 und 100. Ein Abzeichentitel kann **Hoarder II** lauten, sobald du die zweite Stufe erreichst.
+Marinara hat 52 integrierte Errungenschaften: 24 in der Tabelle unten, in vier Kategorien (**Meilenstein**, **Gemeinschaft**, **Kreation** und **Sammlung**; jede Zeile unter **Kreation** und **Sammlung** zählt einmal pro Stufe), sowie 28 in der Kategorie **Entdecker** (siehe [Entdecker-Errungenschaften](#explorer-achievements)). Errungenschaften installierter Agenten kommen hinzu. Die Errungenschaften aus **Kreation** und **Sammlung** haben drei Stufen, **I**, **II** und **III**, bei 5, 25 und 100. Ein Abzeichentitel kann **Sammler II** lauten, sobald du die zweite Stufe erreichst.
 
 | Errungenschaft | Kategorie | So schaltest du sie frei |
 | --- | --- | --- |
-| **Diligent Student** | Milestone | Schließ das Tutorial beim ersten Start ab oder überspring es. |
+| **Fleißiger Schüler** | Meilenstein | Schließ das Tutorial beim ersten Start mit **Erste Schritte** ab (oder mit dem **X** auf seiner letzten Karte oder **Erklär mir die KI-Grundlagen**). **Überspringen** zählt nicht. Siehe [Das Tutorial für den ersten Start](tutorial.md#skip-the-tutorial). |
 | **Hello World** | Milestone | Schick deine erste Nachricht an Professor Mari. |
 | **Please Handle With Care** | Milestone | Zieh das Bild von Professor Mari über den Bildschirm. |
 | **One Of Us** | Community | Klick auf das Lesezeichen **Discord** oder auf den Link **Discord** im Widget **Community**. |
@@ -47,7 +47,7 @@ Es gibt 24, in vier Kategorien: **Milestone**, **Community**, **Creation** und *
 
 ## Entdecker-Errungenschaften
 
-Wenn du alle Aufgaben einer Tour unter **Zum Ausprobieren** erledigst, schaltest du die Errungenschaft dieser Tour in der Kategorie **Entdecker** frei. Jede Tour hat eine: **Frisch aus dem Ofen** für Grundlagen, danach **Ein ganzes Ensemble**, **Immer schön lächeln**, **Daueronline**, **Bühne frei!**, **Hüter des Wissens**, **Vom Plot beschützt**, **Auf die Würfel, fertig, los!**, **Prompt-Flüsterer**, **Schöner wohnen** und **Mit Pauken und Trompeten**. Im neuen Layout kommen **Tab-Sammler**, **Ordnung muss sein**, **Dem Sturm auf der Spur** und **Gut angezogen** dazu. Übersprungene Aufgaben zählen nicht; hake eine Aufgabe also ab, wenn du sie erledigt hast. Siehe [Erste Schritte](welcome.md#things-to-try).
+Wenn du alle Aufgaben einer Tour unter **Zum Ausprobieren** erledigst, schaltest du die Errungenschaft dieser Tour in der Kategorie **Entdecker** frei. Jede Tour hat eine: **Frisch aus dem Ofen** für Grundlagen, danach **Ein ganzes Ensemble**, **Immer schön lächeln**, **Daueronline**, **Bühne frei!**, **Hüter des Wissens**, **Vom Plot beschützt**, **Auf die Würfel, fertig, los!**, **Prompt-Flüsterer**, **Schöner wohnen** und **Mit Pauken und Trompeten**. Im neuen Layout kommen **Tab-Sammler** und **Gut angezogen** dazu. **Ordnung muss sein** und **Dem Sturm auf der Spur** gehörten zu Touren, die in Dein Arbeitsbereich und Themes aufgegangen sind: Wenn du sie verdient hast, bleiben sie erhalten, aber du kannst sie nicht mehr neu verdienen. Übersprungene Aufgaben zählen nicht; hake eine Aufgabe also ab, wenn du sie erledigt hast. Siehe [Erste Schritte](welcome.md#things-to-try).
 
 Auch die Tour **KI-Grundlagen** und jede Gruppe unter **Vertiefungen** haben eine eigene Errungenschaft: **Ohne Stützräder** für KI-Grundlagen, dann **Lesebestätigung** (Conversation), **Voll in der Rolle** (Roleplay), **Regelreiter** (Game), **Reglerdreher** (Alle Modi), **Kartenhai** (Charaktere und Karten), **Fußnotenfanatiker** (Lorebook-Tricks), **Makro-Magier** (Prompt- und Makro-Tricks), **Geheimnisträger** (Nachrichten-Tricks), **Puppenspieler** (Agenten und Verbindungen), **Mit Bild und Ton** (Stimme, Bilder und Musik) und **Unter der Haube** (Themes und Erweiterungen). Wenn du alle Vertiefungen in allen Gruppen abschließt, schaltest du **Völlig abgetaucht** frei.
 

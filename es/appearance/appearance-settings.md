@@ -2,6 +2,8 @@
 
 La pestaña **Appearance** (Apariencia) cambia el aspecto de Marinara: colores, tamaño del texto, espaciado, fondos y los botones y ventanas del chat. Las pestañas **Conversation**, **Roleplay** y **Game** que están a su lado dan estilo a cada modo de chat.
 
+Cuatro selectores cambian el aspecto. La línea debajo de **Tema** explica qué hace cada uno: **Estilo visual** es el aspecto base, un **tema CSS** cambia el estilo de toda la app sobre esa base, **Estilo de widgets del chat** (**Botones y ventanas del chat**) cambia solo los botones y las ventanas del chat, y el **Tema** propio de un chat en **Ajustes del chat** tiene prioridad para ese chat. En un teléfono, toca **?** junto a **Apariencia** para leerla.
+
 ¿Buscas otra cosa?
 
 - Un aspecto ya preparado o tu propio tema: [Temas de CSS personalizado](custom-css-themes.md).
@@ -15,14 +17,16 @@ La pestaña **Appearance** (Apariencia) cambia el aspecto de Marinara: colores, 
 2. Haz clic en la pestaña **Appearance** (Apariencia).
 3. Haz clic en el nombre de una sección en la fila situada debajo de las pestañas para ir a ella, o desplázate.
 
+En un teléfono, **Configuración → Apariencia** es una lista de las secciones. Toca una para abrirla. **Distribución** solo aparece en un teléfono o una tableta en la app de Android.
+
 | Pestaña | Secciones |
 | --- | --- |
-| **Appearance** | **Theme** (Tema), **Fuentes y tamaño del texto**, **Accessibility** (Accesibilidad), **Colores del texto**, **Layout** (Distribución), **Effects** (Efectos), **Backgrounds** (Fondos), **Botones y ventanas del chat**, **Temas CSS** |
-| **Conversation** | **Distribución de Conversation**, **Fondo de Conversation** |
+| **Appearance** | **Theme** (Tema), **Temas CSS**, **Fuentes y tamaño del texto**, **Accessibility** (Accesibilidad), **Colores del texto**, **Layout** (Distribución), **Effects** (Efectos), **Backgrounds** (Fondos), **Botones y ventanas del chat** |
+| **Conversation** | **Distribución de Conversation**, **Horarios y zona horaria**, **Fondo de Conversation** |
 | **Roleplay** | **Panel de trackers**, **Mensajes de Roleplay**, **Avatars** (Avatares), **Visual Novel** (Novela visual) |
 | **Game** | **Texto del juego**, **Arte del juego**, **Recursos del juego** |
 
-Para empezar de cero, haz clic en **Restablecer apariencia** en la parte superior de **Theme**. Restablece el aspecto a los valores predeterminados de Marinara, borra el fondo del chat actual y desactiva cualquier tema personalizado.
+Para empezar de cero, haz clic en **Restablecer apariencia** en la parte inferior de **Theme**. Restablece el aspecto a los valores predeterminados de Marinara, borra el fondo del chat actual y desactiva cualquier tema personalizado.
 
 En la distribución clásica, estas secciones están en la pestaña **Appearance**, detrás de cuatro botones: **App**, **Conversation**, **Roleplay** y **Game**.
 
@@ -30,7 +34,7 @@ En la distribución clásica, estas secciones están en la pestaña **Appearance
 
 | Ajuste | Qué hace |
 | --- | --- |
-| **Estilo visual** | **Default (Marinara)** es un aspecto retro Y2K con efectos de brillo. **SillyTavern** es un aspecto limpio y minimalista. Solo cambia el aspecto y no tiene nada que ver con importar desde SillyTavern. **Stage** usa los tonos ciruela, latón y carmesí de la nueva distribución. Un estilo cambia el acento, las superficies y los efectos; los colores de los modos de chat (cian para Conversation, naranja para Roleplay y rosa para Game) son los mismos en todos los estilos, al igual que los widgets y las insignias de Inicio que usan esos colores. |
+| **Estilo visual** | Un menú desplegable, con la descripción del estilo elegido debajo. **Default (Marinara)** usa tonos ciruela y rosa, con un fondo estrellado. **SillyTavern** es limpio y minimalista, como el SillyTavern original. Solo cambia el aspecto y no tiene nada que ver con importar desde SillyTavern. **Stage** usa los tonos ciruela, latón y carmesí de la nueva distribución. Un estilo cambia el acento, las superficies y los efectos; los colores de los modos de chat (cian para Conversation, naranja para Roleplay y rosa para Game) son los mismos en todos los estilos, al igual que los widgets y las insignias de Inicio que usan esos colores. |
 | **Nueva distribución** | Está activada de forma predeterminada. Desactívala para volver a la distribución clásica. Estas guías describen primero la nueva distribución. |
 | **Look on this device** (Aspecto en este dispositivo) | **Same as my other devices** (Igual que en mis otros dispositivos), la opción predeterminada, comparte tu estilo visual, colores, fuente y tema personalizado con todos los dispositivos. **Only this device** (Solo este dispositivo) da a este dispositivo un aspecto propio, por ejemplo, claro en el teléfono y oscuro en la computadora. |
 | **Esquema de color** | **Dark** (el predeterminado), **Light**, **Follow system** (Seguir el sistema) o **Follow time of day** (Seguir la hora del día), que cambia según el reloj de este dispositivo a las horas que elijas. |
@@ -72,13 +76,15 @@ En un teléfono con los tamaños más grandes, las pantallas dejan espacio para 
 | **Strong focus rings** (Anillos de foco marcados) | Un contorno grueso alrededor del elemento que tiene el foco del teclado. <kbd>Tab</kbd> también ofrece enlaces **Skip to content** (Saltar al contenido). |
 | **Reduce motion** (Reducir movimiento) | Detiene las animaciones, las transiciones, **Pulso del acento** y los efectos del tema. Se activa por sí solo cuando tu dispositivo pide menos movimiento. |
 | **Theme art strength** (Intensidad del arte del tema) | La intensidad con la que se muestran la imagen de fondo y la capa superpuesta de un tema personalizado (lluvia, hojas, líneas de escaneo). Bájala cuando el arte de un tema dificulte la lectura del texto. |
-| **Colour-blind-safe colours** (Colores aptos para el daltonismo) | Azul y naranja en vez de verde y rojo para los puntos de estado, indicadores y botones Eliminar. |
+| **Colores aptos para daltonismo** | Azul y naranja en vez de verde y rojo para los puntos de estado, indicadores y botones Eliminar. |
 
 ## Colores del texto
 
-- **Chat Text Color** (color del texto del chat) es el color principal del texto de los mensajes. El predeterminado es `#d4d4d4` en Dark y `#1a1025` en Light.
+Cada color tiene su propio valor para Dark y Light, y su nombre termina en **(Oscuro)** o **(Claro)** según el esquema que estés usando.
+
+- **Color del texto del chat** es el color principal del texto de los mensajes. El predeterminado es `#d4d4d4` en Dark y `#1a1025` en Light.
 - **Color de diálogo predeterminado** da color al diálogo entrecomillado cuando un personaje o una persona no tiene su propio Dialogue Highlight Color. Los colores de la tarjeta tienen prioridad. Mientras **Apply preset colors** (aplicar colores del preset) está activado en **Botones y ventanas del chat**, el diálogo usa el color del texto de ese estilo.
-- **Color del texto de la interfaz del chat** fija el texto de los controles alrededor del chat: los widgets del tracker, las etiquetas de las carpetas, las descripciones de la configuración y las ventanas abiertas desde los botones del chat. Tiene los mismos valores predeterminados que **Chat Text Color**.
+- **Color del texto de la interfaz del chat** fija el texto de los controles alrededor del chat: los widgets del tracker, las etiquetas de las carpetas, las descripciones de la configuración y las ventanas abiertas desde los botones del chat. Tiene los mismos valores predeterminados que **Color del texto del chat**.
 - **Contorno del texto** añade un contorno para que el texto siga siendo legible sobre fondos recargados. Fija el color y un **Width** (ancho) de 0 a 5 px. El predeterminado es 0,5 px, y 0 lo desactiva. En **Claro**, no se dibuja el contorno negro predeterminado (hacía que el texto oscuro pareciera en negrita); elige un color de contorno para Claro si quieres usar uno.
 
 ## Distribución
@@ -92,30 +98,34 @@ En un teléfono con los tamaños más grandes, las pantallas dejan espacio para 
 ## Efectos
 
 - **Dynamic weather effects (rain, snow, fog, etc.)** (efectos de clima dinámicos: lluvia, nieve, niebla, etc.) está activado de forma predeterminada. Muestra el clima según el clima y la hora del día de la historia, y necesita que el agente **World State** esté activado para el chat. Consulta [Agentes: ayudantes de IA para tus chats](../agents/agents-overview.md).
-- **Reduce Ambient Animations & Effects** (reducir animaciones y efectos ambientales) detiene la animación decorativa, las partículas, las vistas previas giratorias y la aparición gradual del texto.
+- **Reducir efectos ambientales** detiene la animación decorativa, las partículas, las vistas previas giratorias y la aparición gradual del texto.
 - **Mostrar tiradas como texto** (desactivado por defecto) muestra cada tirada como una línea breve con los dados, sus resultados y el total, en lugar de dados animados. Las tiradas siguen ocurriendo y el modelo y el juego reciben sus resultados. Se aplica en todos los modos de chat, incluidos los dados de las pruebas de habilidad.
 - **Reduced paint effects** (efectos de pintura reducidos) aplana las transparencias y las sombras costosas, para que los dispositivos más lentos sigan funcionando con fluidez.
 
 ## Fondos
 
-Esta sección contiene el selector **Chat Background** (Fondo del chat) y **Desenfoque del fondo**. El selector muestra el fondo del chat actual (o **Default background**, Fondo predeterminado) y tus elecciones recientes. Haz clic en la imagen o en **Browse library** (Explorar la biblioteca) para elegir otro. También tiene:
+La sección empieza con el nombre **Fondo del chat abierto**; su selector está al final. Los ajustes intermedios se aplican a todos los chats:
 
+- **Desenfoque del fondo**: suaviza el fondo detrás del chat, desde **Desactivado** hasta 24 px.
+- **Superposiciones del tema**: cuánto del tinte, la cuadrícula y el sombreado de los bordes de un tema se superpone a la imagen de fondo: **Completa**, **Suave** o **Desactivado**.
 - **Conversation background image opacity** (Opacidad de la imagen de fondo de Conversation): con qué intensidad se ve el fondo del chat en el modo Conversation.
 - **Chat background behind side panels** (Fondo del chat detrás de los paneles laterales): extiende el fondo suavizado del chat abierto detrás de las barras laterales y la barra superior.
-- **Fondos en la lista de chats**: muestra el fondo de cada chat como un banner atenuado detrás de su fila en la lista de chats. Elige **Active & Hovered**, **Every Row** u **Off**.
+- **Fondos en la lista de chats**: muestra el fondo de cada chat como un banner atenuado detrás de su fila en la lista de chats. Elige **Activo y al pasar el cursor**, **Todas las filas** o **Desactivado**.
+
+El selector al final de la sección muestra el fondo del chat abierto (o **Fondo predeterminado**) y hasta tres elecciones **Recientes**. Haz clic en una imagen para usarla en este chat, o en **Explorar la biblioteca** para elegir otra. En un chat, **Ajustes del chat → Fondo** hace lo mismo.
 
 Consulta [Biblioteca de fondos](chat-backgrounds.md).
 
 ## Botones y ventanas del chat
 
-**Chat widget style** (Estilo de widgets del chat) fija el aspecto de los botones, las ventanas y las secciones móviles del chat. Elige **Default**, **Dottore** (azul helado, metal pálido y esquinas cortadas) o **Prof. Mari** (marcos de cuento con ribetes dorados). Al elegir uno se restablecen los controles que aparecen debajo.
+**Chat widget style** (Estilo de widgets del chat) fija el aspecto de los botones, las ventanas y las secciones móviles del chat. Elige **Default**, **Dottore** (azul helado, metal pálido y esquinas cortadas) o **Professor Mari** (marcos de cuento con ribetes dorados y azules de piedras preciosas). Al elegir uno se restablecen los controles que aparecen debajo.
 
 | Control | Qué hace |
 | --- | --- |
 | **Font** | **Preset font** (Fuente del preset), **App font** (Fuente de la app), **Sans serif** (Sin serifas), **Storybook serif** (Serif de cuento) o **Technical monospace** (Monoespaciada técnica). |
 | **Shape** (Forma) | **Preset shape** (Forma del preset), **Rounded** (Redondeada), **Square** (Cuadrada), **Cut corners** (Esquinas cortadas) o **Arched** (En arco). |
 | **Button size (px)** (Tamaño del botón en píxeles) | Cambia el tamaño de los botones móviles del chat y de sus iconos. Introduce un valor de 32 a 96, o deja el campo vacío para usar el predeterminado. |
-| **Color de bordes y botones**, **Color de fondo**, **Text Color** (Color del texto) | Los tres colores principales. Restablece uno para que siga el preset y Dark o Light. |
+| **Color de bordes y botones**, **Color de fondo**, **Color del texto** | Los tres colores principales. Restablece uno para que siga el preset y Dark o Light. |
 | **Apply preset font** (Aplicar fuente del preset), **Apply preset shape** (Aplicar forma del preset), **Apply preset colors** | Llevan el estilo también a los mensajes, los campos de entrada y los controles del chat. Están desactivados de forma predeterminada. |
 
 Professor Mari puede crear un estilo de chat personalizado para ti. Pídelo en su chat.
@@ -182,7 +192,7 @@ Los interruptores del menú de swipes están en **Configuración → Chateando �
 
 ## Configuraciones que se quedan en este dispositivo
 
-La mayoría de las configuraciones de Appearance se sincronizan con tus otros dispositivos. **Tamaño de visualización**, **Tamaño de letra del chat**, el estilo del avatar y **Escala del avatar de los mensajes** no. Se guardan en el navegador que usas. Para dar un aspecto completamente distinto a un dispositivo, usa **Look on this device** en **Theme**. Consulta [Resumen de configuración](../settings/settings-overview.md) para ver qué se sincroniza.
+La mayoría de las configuraciones de Appearance se sincronizan con tus otros dispositivos. Las que están marcadas como **Solo este dispositivo** no. Se guardan en el navegador que usas: **Nueva distribución**, **Pulso del acento**, **Modo RGB**, **Tamaño de visualización**, **Tamaño de letra del chat**, **Ancho de las barras laterales en el escritorio**, **Efectos de pintura reducidos**, el estilo del avatar y **Escala del avatar de los mensajes**. Para dar un aspecto completamente distinto a un dispositivo, usa **Look on this device** en **Theme**. Consulta [Resumen de configuración](../settings/settings-overview.md) para ver qué se sincroniza.
 
 ## Guías relacionadas
 

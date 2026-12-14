@@ -32,14 +32,14 @@ Você pode fazer upload de imagens PNG, JPEG, GIF, WebP, AVIF e SVG. Arquivos PN
 
 Cada nome de arquivo vira o nome do sprite (o rótulo dele). O nome do personagem no início é removido, então `wren-happy.png` ou `Wren_happy.png` na Wren vira `happy`, como os pacotes de sprites costumam ser nomeados. **Importar imagens** lista cada arquivo com o nome que vai receber, para você poder cancelar antes de importar um nome errado. Abra um sprite para renomeá-lo depois. Os novos sprites aparecem na grade, fora de qualquer pasta. As subpastas não são examinadas. Use **Nova pasta** para organizar os sprites importados.
 
-No editor de persona, use o campo de nome e o botão **Upload** de **Add Sprite** (adicionar sprite) para um único sprite.
+No editor de persona, use o campo de nome e o botão **Upload** de **Adicionar sprite** para um único sprite.
 
 ### Faça upload de uma pasta inteira
 
 O upload de uma pasta inteira está disponível no editor de persona. Para personagens, use **Upload images**, como acima, e selecione as imagens dentro da sua pasta.
 
 1. Abra a aba **Imagens** da persona e clique em **Sprites**.
-2. Na caixa **Add Sprite**, clique em **Upload Folder** (enviar pasta).
+2. Na caixa **Adicionar sprite**, clique em **Enviar pasta**.
 3. Escolha a pasta que contém as imagens.
 
 Cada nome de arquivo, sem a extensão e sem o nome da persona no início, vira o nome do sprite. Uma linha de progresso mostra "Enviando X/Y sprites". As subpastas viram pastas opcionais de sprites. Um `catalog.json` de uma exportação também restaura pastas e rótulos editados. Uma entrada de pasta inválida é informada, mas as imagens utilizáveis continuam sendo importadas.
@@ -101,7 +101,7 @@ Quatro controles deslizantes definem o tamanho e o nível de transparência. **T
 
 Antes de começar: adicione uma conexão de geração de imagens. Para sprites animados, você também precisa de uma conexão de vídeo. Veja [Conectando a um provedor de IA](../connections/connecting-to-a-provider.md).
 
-1. Abra **Add sprites** e clique em **Generate Sprite**. No editor de persona, o botão fica em **Add Sprite**. A janela **Generate Sprites** abre.
+1. Abra **Add sprites** e clique em **Gerar sprite**. No editor de persona, o botão fica em **Adicionar sprite**. A janela **Generate Sprites** abre.
 2. Escolha uma origem no topo: **Expressions (Portrait)** ou **Full-body**.
 3. Escolha uma **Image Generation Connection** (conexão de geração de imagens).
 4. Se quiser, adicione até quatro **Imagens de referência**, ou marque uma caixa para usar o avatar atual ou a ficha de personagem como referência. Quando o personagem já tem sprites, **Use a saved sprite as a reference image** (usar um sprite salvo como imagem de referência) fica ativado: o rosto em repouso (neutro, quando houver) acompanha a requisição, para que os novos sprites se pareçam com os que você já tem.
@@ -125,7 +125,7 @@ Na origem **Expressions (Portrait)**, **Generate animated portraits** cria clipe
 
 O sprite fica melhor quando só o personagem aparece. Os sprites gerados usam transparência nativa quando o modelo tem suporte a ela. Caso contrário, Marinara remove uma cor de fundo uniforme e adaptativa, com borda suave, e limpa essa cor do cabelo, do tecido e de outros pixels parcialmente transparentes. Sprites antigos com fundo branco continuam funcionando.
 
-Uma imagem que já tem fundo transparente nunca passa pela limpeza de novo: a remoção do fundo só suavizaria bordas que já estão boas. Quando um modelo que desenha imagens transparentes ainda assim retorna uma com fundo sólido, Marinara a mantém como foi desenhada e informa isso na etapa de revisão. Clique em **Apply cleanup** (aplicar a limpeza) para remover esse fundo, ou mantenha as imagens como estão.
+Uma imagem que já tem fundo transparente nunca passa pela limpeza de novo: a remoção do fundo só suavizaria bordas que já estão boas. Quando um modelo que desenha imagens transparentes ainda assim retorna uma com fundo sólido, Marinara a mantém como foi desenhada e informa isso na etapa de revisão. Clique em **Aplicar a limpeza** para remover esse fundo, ou mantenha as imagens como estão.
 
 ### Limpe um sprite à mão
 
@@ -134,11 +134,11 @@ Abra a prévia do sprite de personagem e use a ação de limpeza com a varinha, 
 ### Limpe vários sprites de uma vez
 
 1. No editor de personagem, clique em **Select** (selecionar) e escolha os sprites. No editor de persona, o botão de limpeza vale para os sprites selecionados ou, se nenhum estiver selecionado, para a categoria visível.
-2. Clique em **Clean Backgrounds**.
+2. Clique em **Limpar os fundos**.
 3. Ajuste o controle deslizante **Cleanup strength** (intensidade da limpeza), de **Soft** a **Aggressive**, de 0 a 100. Ele começa em 35. Um valor maior remove mais plano de fundo, mas pode cortar parte do personagem.
 4. Confirme.
 
-Marinara guarda uma cópia de proteção. Uma linha mostra "Last cleanup has a restore point" com **Undo Cleanup**. Clique nele para devolver cada sprite afetado ao estado anterior.
+Marinara guarda uma cópia de proteção. Uma linha mostra "Last cleanup has a restore point" com **Desfazer a limpeza**. Clique nele para devolver cada sprite afetado ao estado anterior.
 
 A limpeza funciona em PNG, JPG, JPEG, WEBP e AVIF. Não funciona em GIF nem em SVG.
 
@@ -153,7 +153,7 @@ Abra um sprite de personagem para ver a prévia e as ações dele. Sprites de pe
 - **Replace** (substituir) faz upload de uma nova imagem com o mesmo nome.
 - **Rename** (renomear; na prévia do personagem) muda o rótulo, com até 160 caracteres, e mantém o identificador do arquivo e a URL, então as referências à imagem que já existem continuam funcionando.
 - **Folder** (pasta; na prévia do personagem) ou **Move sprite** (mover sprite; no bloco da persona) escolhe uma pasta, ou **No folder** (sem pasta), sem arrastar.
-- **Delete** (excluir) remove esse sprite depois que você confirma. No editor de persona, **Delete All** com o nome da categoria remove a categoria inteira, mesmo com uma busca ativa.
+- **Delete** (excluir) remove esse sprite depois que você confirma. No editor de persona, **Excluir tudo** com o nome da categoria remove a categoria inteira, mesmo com uma busca ativa.
 
 ### Pastas e seleção
 
@@ -170,7 +170,7 @@ A **Ficha de personagem** fica no topo da aba **Imagens**, acima dos sprites, e 
 ## Exporte os sprites
 
 1. Abra **Imagens → Sprites**.
-2. Clique em **Export** acima da grade do personagem, ou na caixa **Add Sprite** da persona.
+2. Clique em **Export** acima da grade do personagem, ou na caixa **Adicionar sprite** da persona.
 3. Escolha **Expressions only** ou **Full-body only** para exportar a categoria atual, ou **All sprites** para exportar tudo.
 
 Você recebe um zip com os arquivos dos sprites e um `catalog.json` com os rótulos e as pastas. As exportações nativas de personagens e personas e os backups de perfil também mantêm esses dados.

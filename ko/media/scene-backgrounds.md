@@ -29,7 +29,7 @@ Marinara는 장면을 바탕으로 프롬프트를 만듭니다. 게임에서는
 
 이 기능을 켜면 이야기가 배경 없는 장소에 도착할 때 Illustrator가 배경을 그려 라이브러리에 저장하고 표시합니다.
 
-1. 채팅에 **Illustrator**를 추가하세요. **Chat settings → Agents**(채팅 설정 → 에이전트)에서 **Enable agents**(에이전트 활성화)를 켠 다음 **Misc Agents**(기타 에이전트)에서 **Illustrator**를 추가하세요.
+1. 채팅에 **Illustrator**를 추가하세요. **Chat settings → Agents**(채팅 설정 → 에이전트)에서 **Enable agents**(에이전트 활성화)를 켠 다음 **Pictures & sound**(그림 및 사운드)에서 **Illustrator**를 추가하세요.
 2. **Illustrator** 카드에서 **Generate scene backgrounds**(장면 배경 생성)를 켜세요.
 
 Illustrator는 **Image Run Interval**(이미지 실행 간격)에 따라 장면을 확인합니다(바꾸지 않으면 메시지 5개마다). 답변마다 확인하게 하려면 [Decision 모델 확인](#check-every-reply-with-a-decision-model)을 쓰세요. Game Mode에서는 **Game Illustrator** 스위치가 배경에도 적용됩니다.
@@ -128,7 +128,7 @@ Illustrator는 보통 실행 간격에 따라 장면을 확인하므로 새 장�
 ## 전송 전에 프롬프트 검토하기
 
 1. **Settings → Media → Generation defaults**(설정 → 미디어 → 생성 기본값)를 여세요.
-2. **Expose media prompts before sending**(전송 전에 미디어 프롬프트 표시)을 켜세요.
+2. **Review prompts before sending**(전송 전 프롬프트 검토)를 켜세요.
 
 그러면 생성할 배경을 포함해 이미지 요청마다 **Review Image Prompt** 창이 열립니다. 프롬프트와 부정 프롬프트를 수정한 다음 **Generate**(생성)를 클릭해 전송하거나 **Cancel**(취소)을 클릭해 중단하세요. 입력한 글은 적은 그대로 전송됩니다.
 

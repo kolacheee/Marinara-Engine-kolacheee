@@ -88,7 +88,7 @@ Marinara는 이 기능을 켠 직후에 첫 백업을 만듭니다. 실행이 �
 
 ### 빠진 항목만 추가하기
 
-이후에 변경한 내용을 잃지 않고 삭제한 항목을 되찾으려면 **Import profile (JSON/ZIP)** 위의 **Keep my current versions, only add what's missing**를 켠 뒤 위의 방법대로 가져오세요. Marinara에 이미 있는 모든 항목과 파일은 그대로 유지되고, 없는 것만 추가됩니다. 되찾으려던 항목뿐 아니라 개별 메시지나 로어북 항목처럼 파일을 저장한 이후 삭제한 모든 내용이 포함됩니다. 장기 기억은 하나의 항목으로 취급합니다. Marinara에 장기 기억이 이미 있으면 파일의 장기 기억은 추가하지 않습니다.
+이후에 변경한 내용을 잃지 않고 삭제한 항목을 되찾으려면 **Import profile (JSON/ZIP)** 아래의 **Keep my current versions, only add what's missing**를 켠 뒤 위의 방법대로 가져오세요. Marinara에 이미 있는 모든 항목과 파일은 그대로 유지되고, 없는 것만 추가됩니다. 되찾으려던 항목뿐 아니라 개별 메시지나 로어북 항목처럼 파일을 저장한 이후 삭제한 모든 내용이 포함됩니다. 장기 기억은 하나의 항목으로 취급합니다. Marinara에 장기 기억이 이미 있으면 파일의 장기 기억은 추가하지 않습니다.
 
 아무것도 교체하지 않으므로 Marinara는 안전 사본을 저장하지 않으며, **Undo last import**는 여전히 이번 가져오기 이전의 가져오기를 되돌립니다.
 
@@ -107,7 +107,7 @@ Marinara는 이 기능을 켠 직후에 첫 백업을 만듭니다. 실행이 �
 가져오기가 안전을 위해 꺼 둔 기능은 되돌리기로 다시 켜지지 않습니다. 다음 항목은 직접 다시 켜세요.
 
 - 활성 테마;
-- Personal Extensions(**Settings → Addons**(설정 → 애드온)에서 다시 검토하세요);
+- Personal Extensions(**Library → Extensions**에서 다시 검토하세요);
 - 스크립트나 웹훅을 실행하는 사용자 지정 도구;
 - Professor Mari 기억.
 

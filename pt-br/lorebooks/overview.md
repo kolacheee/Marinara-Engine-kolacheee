@@ -36,11 +36,11 @@ O lorebook só alimenta a IA quando está ativo no chat aberto. Há três formas
 
 | Forma | Onde definir | Ativo em |
 | --- | --- | --- |
-| Global | O botão liga/desliga **Vinculado a:** em **Configurações do lorebook**, definido como **Global, todos os chats** | Todos os chats |
+| Global | O botão liga/desliga **Ativo em todos os chats (global)** em **Configurações do lorebook**, ativado | Todos os chats |
 | Vinculado | **Personagens vinculados** e **Personas vinculadas** em **Configurações do lorebook**, ou o editor de personagem ou persona | Chats com esse personagem ou persona |
 | Adicionado a um chat | **Configurações do chat → Lorebooks** | Só esse chat |
 
-Um lorebook não pode ser global e vinculado ao mesmo tempo. Com o botão liga/desliga em **Só vinculados**, **Escopo** informa onde ele fica ativo. Mudar para **Global, todos os chats** remove os vínculos com personagens e personas quando você salva.
+Um lorebook não pode ser global e vinculado ao mesmo tempo. Com o botão liga/desliga desativado (**Desativado: só onde estiver vinculado abaixo**), o texto ao lado dele informa onde fica ativo, por exemplo, **Ainda não está ativo em nenhum lugar**. Ativá-lo remove os vínculos com personagens e personas quando você salva.
 
 Um lorebook ativo ainda precisa do botão **Enabled** ligado. Para os vínculos, veja [Vincular lorebooks a personagens e personas](linking-to-characters.md).
 
@@ -53,14 +53,14 @@ Abra um lorebook e clique em **Configurações do lorebook** no topo para defini
 | **Profundidade de análise** | Quantas mensagens recentes Marinara verifica em busca de palavras-chave. 0 varre o chat inteiro. | 2 |
 | **Orçamento de tokens** | O máximo de tokens que este lorebook pode acrescentar a uma resposta. 0 significa sem limite. | 2048 |
 | **Limite de entradas** | O máximo de entradas que este lorebook pode acrescentar a uma resposta. Faixa de 1 a 1000. | 100 |
-| **Max Depth** | Passagens extras de recursão. Só aparece com **Recursive** ativado. Faixa de 1 a 10. | 3 |
+| **Profundidade máxima** | Passagens extras de recursão. Só aparece com **Recursive** ativado. Faixa de 1 a 10. | 3 |
 
 Os tokens são pedacinhos de texto que os modelos contam; em inglês, cerca de três quartos de uma palavra. Para saber o que cada limite faz e o que significa recursão, veja [Orçamento de tokens e recursão em lorebooks](token-budgets.md).
 
-**Configurações do lorebook** também tem estes botões liga/desliga.
+**Configurações do lorebook** também tem estes botões liga/desliga. **Ativado** e **Ativo em todos os chats (global)** são linhas de largura total abaixo de **Tags**, com o botão liga/desliga à direita, como nas Configurações.
 
-- **Enabled** liga ou desliga o lorebook inteiro. Vem ligado por padrão.
-- **Vinculado a:** definido como **Global, todos os chats** deixa o lorebook ativo em todos os chats.
+- **Ativado** (**As entradas podem ser ativadas**) liga ou desliga o lorebook inteiro. Vem ligado por padrão.
+- **Ativo em todos os chats (global)** deixa o lorebook ativo em todos os chats.
 - **Recursive** permite que o texto de uma entrada ativada acione outras entradas. Vem desligado por padrão.
 - **Vectors** permite que as entradas também correspondam pelo sentido. Vem desligado por padrão, e as palavras-chave funcionam de qualquer jeito.
 
@@ -70,7 +70,7 @@ O painel **Semantic search (embeddings)**, abaixo dos botões liga/desliga, é t
 
 A imagem aparece na página **Lorebooks** (na tabela e nos cartões da galeria) e nos seletores de lorebook.
 
-1. Abra o lorebook e clique em **Book settings** (configurações do livro). **Picture** (imagem) fica ao lado de **Enabled**.
+1. Abra o lorebook e clique em **Configurações do lorebook**. **Imagem** fica ao lado de **Nome** e **Categoria** (abaixo deles em uma janela estreita).
 2. Clique em **Upload** (enviar) ou **Replace** (substituir) e escolha um arquivo, ou clique em **Generate with AI** (gerar com IA) para criar uma capa com a sua conexão de geração de imagens. **Generate with AI** aparece depois que você configura uma.
 3. Clique em **Adjust crop** (ajustar o recorte) ou na imagem pequena. Arraste o quadrado sobre a imagem para escolher a parte que aparece e arraste os cantos para mudar o tamanho dele.
 4. Clique em **Save** (salvar).
@@ -93,7 +93,7 @@ Em uma janela muito larga (cerca de 2560 pixels ou mais), um painel lateral ao l
 
 ### Organize os seus lorebooks
 
-- **⋯** no fim de uma linha (ou um clique com o botão direito na linha) oferece **Duplicate** (duplicar), **Move to folder** (mover para uma pasta), **Export**, **Select** e **Delete**. Em uma tela sensível ao toque, pressione e segure a linha. **Duplicate** copia o lorebook com todas as entradas e abre a cópia.
+- **⋯** no fim de uma linha (ou um clique com o botão direito na linha) oferece **Tags**, **Duplicate** (duplicar), **Move to folder** (mover para uma pasta), **Export**, **Select** e **Delete**. Em uma tela sensível ao toque, pressione e segure a linha. **Duplicate** copia o lorebook com todas as entradas e abre a cópia. **Tags** adiciona uma das tags da página ao lorebook ou a remove, e **Nova tag…** cria uma nova.
 - Arraste uma linha para cima ou para baixo de outra para definir a sua própria ordem. O menu de ordenação muda para **My order**.
 - **New folder** (nova pasta, o ícone de pasta ao lado do título) adiciona uma pasta de biblioteca. Arraste um lorebook para cima dela ou use **Move to folder**. Essas pastas são diferentes das pastas de entradas dentro de um lorebook. Clique em uma pasta para recolhê-la e use o **⋯** dela para renomeá-la ou excluí-la. Excluir uma pasta mantém os lorebooks dela.
 - **Excluir** move o lorebook para **Excluídos recentemente**, com **Desfazer** na mensagem de confirmação. Restaure-o ali em até 30 dias para recuperar as entradas e os vínculos com personagens e chats. Veja [Excluídos recentemente](../chats/managing-chats.md#recently-deleted).
@@ -101,11 +101,11 @@ Em uma janela muito larga (cerca de 2560 pixels ou mais), um painel lateral ao l
 
 ## No layout clássico: o painel Lorebooks
 
-O painel clássico mostra as mesmas pastas e a mesma ordem em uma lista. No topo do painel, **Download** (baixar) abre o Card Browser nos lorebooks disponíveis para download, e **Open Library** (abrir biblioteca) abre a biblioteca de lorebooks, uma página inteira com os seus lorebooks, suas imagens, descrições e contagens de entradas. Clique em um lorebook ali para vê-lo maior; **Edit Lorebook** (editar lorebook) abre o editor, e **Active** (ativo) liga ou desliga o lorebook para todos os chats.
+O painel clássico mostra as mesmas pastas e a mesma ordem em uma lista. No topo do painel, **Download** (baixar) abre o Card Browser nos lorebooks disponíveis para download, e **Open Library** (abrir biblioteca) abre a biblioteca de lorebooks, uma página inteira com os seus lorebooks, suas imagens, descrições e contagens de entradas. Clique em um lorebook ali para vê-lo maior; **Editar lorebook** abre o editor, e **Active** (ativo) liga ou desliga o lorebook para todos os chats.
 
 Abaixo deles, três botões de ícone mostram o nome quando você passa o mouse sobre eles.
 
-- **New** abre a janela **Create Lorebook**.
+- **New** abre a janela **Criar lorebook**.
 - **Importar** abre a faixa **Importar lorebook** no topo da página, com as opções de importação e um botão **Procurar…**. Veja [Importar e exportar lorebooks](import-export.md).
 - **Select** (selecionar) liga a seleção múltipla, para você exportar ou excluir vários lorebooks de uma vez.
 

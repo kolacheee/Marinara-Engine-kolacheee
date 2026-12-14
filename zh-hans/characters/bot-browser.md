@@ -42,7 +42,7 @@ CharacterTavern 重建了网站，不再提供 Marinara 原先使用的连接。
 
 1. 点击说明里的 **Open CharacterTavern**(打开 CharacterTavern)。网站会在新选项卡里打开。
 2. 从 character-tavern.com 下载角色卡文件。
-3. 点击说明里的 **Import Character**(导入角色)，选择这个文件。参见[导入和导出角色卡](import-export.md)。
+3. 点击说明里的 **Import character**(导入角色)，选择这个文件。参见[导入和导出角色卡](import-export.md)。
 
 之前从它导入的角色仍然留在角色库里。
 
@@ -90,7 +90,7 @@ PlotLight 会限制应用向它发请求的速度。太快的话，Marinara 会�
 
 点击一条结果，打开它的详情视图。**Back to results**(返回结果) 回到列表。
 
-详情视图显示头像、名字、作者、一句简短的介绍语、最多二十个标签小标，以及一个指向原始页面的 **View on** 链接。再往下是来源提供的完整信息，标题包括 **Creator's Notes**、**Personality**、**Scenario**、**First Message** 和 **Alternate Greetings**。角色卡带有世界书时，会显示一个琥珀色的 **Has embedded lorebook** 角标。如果来源没有返回任何详情，视图里会说明仍然可以按基本信息导入。
+详情视图显示头像、名字、作者、一句简短的介绍语、最多二十个标签小标，以及一个指向原始页面的 **View on** 链接。再往下是来源提供的完整信息，标题包括 **Creator's Notes**、**Personality**、**Scenario**、**First Message** 和 **Alternate greetings**。角色卡带有世界书时，会显示一个琥珀色的 **Has embedded lorebook** 角标。如果来源没有返回任何详情，视图里会说明仍然可以按基本信息导入。
 
 ## 导入角色
 
@@ -101,7 +101,7 @@ PlotLight 会限制应用向它发请求的速度。太快的话，Marinara 会�
 3. 点击 **Import**(导入)。**Import Card**(导入角色卡) 窗口会打开，并询问 **Where should this card live?**
 4. 可以勾选 **Split description into fields**(把描述拆分到各字段)。参见[导入选项](import-export.md#import-options)。
 5. 点击 **Import as Character**(导入为角色) 把它加入 **Characters**，或者点击 **Import as Persona**(导入为用户角色) 把它加入 **Personas**。
-6. 如果角色卡内嵌了世界书，**Embedded lorebook found**(发现内嵌世界书) 面板会显示它有多少条目。点击 **Import Lorebook**(导入世界书) 另外创建一本独立的世界书，或者点击 **No Import**(不导入) 只把它留在角色卡里。**Back**(返回) 回到第 5 步。
+6. 如果角色卡内嵌了世界书，**Embedded lorebook found**(发现内嵌世界书) 面板会显示它有多少条目。点击 **Import lorebook**(导入世界书) 另外创建一本独立的世界书，或者点击 **No Import**(不导入) 只把它留在角色卡里。**Back**(返回) 回到第 5 步。
 7. 按钮显示 **Importing...** 时稍等。随后会出现一条消息：`Imported "Name" successfully!`
 8. 打开 **Characters** 或 **Personas** 找到它。
 

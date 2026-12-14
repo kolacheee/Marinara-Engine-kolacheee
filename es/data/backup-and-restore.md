@@ -13,7 +13,7 @@ Un `.zip` es un solo archivo que contiene muchos archivos. Las dos opciones y la
 
 **Antes de empezar:** en la computadora que ejecuta Marinara, estas herramientas funcionan de inmediato. Desde un teléfono, una tableta o cualquier otro dispositivo, define el secreto de administrador en el servidor y escribe el mismo valor en **Settings → Advanced → Security** (Configuración → Avanzado → Seguridad). El secreto de administrador es una contraseña que va en el archivo `.env` del servidor, como el ajuste `ADMIN_SECRET`. Consulta la sección "Privileged APIs (ADMIN_SECRET)" de la [Referencia de configuración del servidor](../CONFIGURATION.md) y de [Acceso remoto](../REMOTE_ACCESS.md).
 
-## Download Backup
+## Descargar copia de seguridad
 
 1. Abre **Settings → Data**.
 2. En **Copias de seguridad y restauración**, haz clic en **Descargar copia de seguridad**. El botón muestra **Creating backup…**.
@@ -88,7 +88,7 @@ Si importas el mismo perfil dos veces, Marinara actualiza tus elementos y no los
 
 ### Solo agregar lo que falta
 
-Para recuperar algo que borraste sin perder los cambios que hiciste desde entonces, activa **Keep my current versions, only add what's missing** (Conservar mis versiones actuales, solo agregar lo que falta) encima de **Importar perfil (JSON/ZIP)** y luego importa como se indica arriba. Todos los elementos y archivos que ya están en Marinara se quedan como están, y solo se agrega lo que Marinara no tiene. Eso incluye todo lo que borraste desde que se guardó el archivo, como mensajes individuales o entradas de lorebook, no solo el elemento que querías recuperar. La memoria a largo plazo cuenta como un solo elemento: si Marinara ya tiene alguna, no se agrega la del archivo.
+Para recuperar algo que borraste sin perder los cambios que hiciste desde entonces, activa **Keep my current versions, only add what's missing** (Conservar mis versiones actuales, solo agregar lo que falta) debajo de **Importar perfil (JSON/ZIP)** y luego importa como se indica arriba. Todos los elementos y archivos que ya están en Marinara se quedan como están, y solo se agrega lo que Marinara no tiene. Eso incluye todo lo que borraste desde que se guardó el archivo, como mensajes individuales o entradas de lorebook, no solo el elemento que querías recuperar. La memoria a largo plazo cuenta como un solo elemento: si Marinara ya tiene alguna, no se agrega la del archivo.
 
 No se reemplaza nada, así que Marinara no guarda ninguna copia de seguridad, y **Deshacer última importación** sigue deshaciendo la importación anterior a esta.
 
@@ -107,7 +107,7 @@ Deshacer restaura tus versiones de los elementos y archivos que reemplazó la ú
 Deshacer no vuelve a activar lo que la importación desactivó por seguridad. Vuelve a activar estas cosas a mano:
 
 - tu tema activo;
-- Personal Extensions (revísalas de nuevo en **Settings → Addons**, Configuración → Complementos);
+- Personal Extensions (revísalas de nuevo en **Biblioteca → Extensiones**);
 - las herramientas personalizadas que ejecutan un script o un webhook;
 - los recuerdos de Professor Mari.
 

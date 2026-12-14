@@ -47,7 +47,7 @@ Ein Bild sieht ein Modell nur, wenn es Bilder verarbeiten kann (Vision). Bei ein
 2. Optional: Hake unter **Who's in it** die Charaktere im Bild an und **Me** für deine Persona. Ihr Aussehen wird zur Beschreibung hinzugefügt.
 3. Optional: Schalte **Write the prompt for me** ein. Das Prompt-Modell des Chats macht dann aus deiner Beschreibung und dem Aussehen der ausgewählten Personen den Bild-Prompt, statt deinen Text unverändert zu senden. Es liest nur diese Angaben, nicht den Chat. Der Schalter wird für alle Chats gespeichert. Hat der Chat kein Prompt-Modell oder schlägt das Modell fehl, zeigt das Formular den Grund und es wird nichts gezeichnet.
 4. Wähle eine **Shape**: **Square**, **Wide** oder **Tall**. Sie nutzen die Größen für **Porträts**, **Hintergründe** und **Illustrationen** in den Einstellungen für **Bildgenerierung**, jeweils an die Form angepasst.
-5. Wähle **Generieren**. Ein Bild kann eine Minute dauern. Ist **Medien-Prompts vor dem Senden aussetzen** in den Einstellungen eingeschaltet, siehst du zuerst den Prompt und kannst ihn bearbeiten.
+5. Wähle **Generieren**. Ein Bild kann eine Minute dauern. Ist **Prompts vor dem Senden prüfen** in den Einstellungen eingeschaltet, siehst du zuerst den Prompt und kannst ihn bearbeiten.
 6. Wähle unter **How it's sent**, wie das Modell das Bild liest: **Sent in the chat** (das Modell liest, dass du es geschickt hast) oder **Reference for the narrator** (das Modell liest es als Referenzbild von dir, nicht als Teil der Geschichte). Bei jedem Öffnen des Formulars startet Conversation mit **Sent in the chat** und Roleplay mit **Reference for the narrator**. Deine Beschreibung ist das, was das Modell über das Bild liest.
 7. Wähle **Anhängen**. Das Bild erscheint wie eine angehängte Datei als Chip über dem Eingabefeld und wird mit deiner nächsten Nachricht gesendet.
 
@@ -145,7 +145,7 @@ Steht der Status eines Charakters auf beschäftigt oder abwesend, erscheint stat
 
 Manche Modelle geben eine verborgene Gedankenspur zurück, „Thinking“ genannt. Hat eine Antwort eine, erscheint an der Nachricht ein Gehirn-Symbol, **View model thoughts** (Gedanken des Modells anzeigen). Klick darauf, um die Gedanken zu lesen.
 
-Damit das funktioniert, muss das Modell seine Gedanken auch zurückgeben. Manche Modelle verpacken sie in einfache Text-Tags. Setz für diese Modelle **Thinking Tags** in den Generierungseinstellungen, damit Marinara die Gedanken von der Antwort trennen kann. Siehe [Generierungsparameter](../prompts/generation-parameters.md).
+Damit das funktioniert, muss das Modell seine Gedanken auch zurückgeben. Manche Modelle verpacken sie in einfache Text-Tags. Setz für diese Modelle **Thinking-Tags** in den Generierungseinstellungen, damit Marinara die Gedanken von der Antwort trennen kann. Siehe [Generierungsparameter](../prompts/generation-parameters.md).
 
 ## Eine Antwort stoppen
 

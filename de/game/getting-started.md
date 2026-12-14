@@ -165,7 +165,25 @@ Unter der Erzählbox findest du **Protokolle** (alles, was der GM erzählt hat),
 
 Auf einem Handy oder einem Tablet im Hochformat gibt es dafür eine einzige Schaltfläche **Aktionen**. Sie öffnet unten ein Panel mit **Protokolle**, **Inventar**, **Kampf**, **Karte**, **Gruppe**, **Journal**, **Würfeln** und **Erzählung einklappen**, jeweils mit einer kurzen Erklärung. **Karte**, **Gruppe** und **Journal** öffnen den jeweiligen Tab im Spiel-Panel. **Würfeln** öffnet dieselbe Würfelauswahl wie die Würfelschaltfläche im Nachrichtenfeld (sie ist bereit, wenn du mit dem Schreiben an der Reihe bist). Zeigt dir der GM eine Notiz oder ein Buch, werden **Inventar** und **Kampf** nicht angeboten. Tipp außerhalb des Panels, auf **Schließen** oder wische zurück, um es zu schließen.
 
+Die Schaltflächen zum Ändern einer Zeile (**Bearbeiten**, **Kopieren**, **Übersetzen** und **Vor dieser Entscheidung verzweigen**) stehen am Computer in der Ecke der Erzählbox. Halte auf einem Handy stattdessen die Erzählbox gedrückt: Es öffnet sich ein Panel mit **Bearbeiten**, **Kopieren**, **Verzweigung** und **Übersetzen**, wie beim Gedrückthalten einer Chat-Nachricht.
+
 ## Die Bedienelemente des Spiels
+
+Die Bedienelemente eines Spiels sind auf zwei Stellen verteilt.
+
+**Der Game-Bereich** steht rechts neben dem Spiel. Seine Tabs sind **Gruppe**, **Inventar**, **Journal**, **Karte** und **Sitzungen**. Die Gamecontroller-Schaltfläche in der oberen Leiste blendet ihn ein oder aus (**Game-Bereich anzeigen**, **Game-Bereich ausblenden**). Ist das Fenster zu schmal für den Bereich neben der Szene, öffnet er sich über ihr. **Gruppe** zeigt die Karte jedes Mitglieds mit **Bogen öffnen ›** für den vollständigen Bogen. **Sitzungen** enthält den Sitzungsverlauf und die Schaltflächen der aktuellen Sitzung (siehe [Game Mode: Sitzungen und Spielstände](sessions-and-saves.md)).
+
+**Chat-Einstellungen** enthält die seltener benötigten Tools in drei Abschnitten ganz oben. Öffne auf einem Handy oder hochkant gehaltenen Tablet die Chat-Einstellungen und dann **Alle Einstellungen**.
+
+| Abschnitt | Inhalt |
+| --- | --- |
+| **Sitzung** | Nummer und Status der Sitzung. **Checkpoints** führt zu einem früheren Moment zurück (siehe [Wie dein Spiel speichert](sessions-and-saves.md#how-your-game-saves)). **Sitzung beenden** oder **Neue Sitzung**, sobald die Sitzung vorbei ist. Bei einem Storyboard-Hintergrund außerdem Wiederholung, Wiedergabe/Pause und Stummschaltung. Bei geöffneter Karte wechselt **Karte anzeigen** oder **Oberwelt anzeigen** die Ansicht. |
+| **Lautstärke** | Lautstärke für **Gesamt**, **Musik**, **Soundeffekte**, **Sprachausgabe** und **Umgebung**. |
+| **Game-Tools** | **Spielressourcen** (Szenenmedien und der Asset Browser, siehe [Game-Assets](game-assets.md)), **Spieldaten bearbeiten** (siehe [Spieldaten von Hand bearbeiten](sessions-and-saves.md#editing-game-data-by-hand)) und **Erzählungs- & Wiedergabeeinstellungen**, das **Einstellungen → Game** öffnet. Danach **Zug wiederholen**, **Szenenanalyse wiederholen**, **Music DJ wiederholen** (wenn Music DJ die Musik spielt) und **Ressourcenbilder erneut versuchen**. |
+
+Ist das Spiel mit einem Conversation-Chat verknüpft, wechselst du mit **Verknüpfter Chat** zwischen beiden. Siehe [Verbundene Chats](../chats/connected-chats.md#switching-between-connected-chats).
+
+### Im klassischen Layout
 
 Am Computer öffnen sich die Bedienelemente über Schaltflächen nahe der oberen rechten Ecke des Chats. Am Handy findest du sie im verschiebbaren Drei-Punkte-Menü **Chat tools** (Chat-Tools). Auf einem Tablet hängt es davon ab, wie du es hältst: Im Querformat nutzt es das Computerlayout mit seinen Schaltflächen, im Hochformat das Handylayout mit dem Menü **Chat-Tools**.
 

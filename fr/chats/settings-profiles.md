@@ -2,15 +2,16 @@
 
 Une configuration de chat est un lot nommé de réglages de chat réutilisables : connexion, preset de prompt, agents, outils, traduction, rappel de mémoire, paramètres avancés et plus encore. Applique-la à un autre chat au lieu de régler à nouveau ces options.
 
-Les configurations de chat se trouvent en haut de **Réglages du chat**. Elles fonctionnent en Conversation et en Roleplay. Les chats Game n'affichent pas les contrôles de configuration de chat.
+Les configurations de chat se trouvent en haut de **Réglages du chat** : clique sur **Modifier** en haut de Réglages du chat pour afficher la ligne **Configuration de chat**. Elles fonctionnent en Conversation et en Roleplay. Les chats Game n'affichent pas les contrôles de configuration de chat.
 
 Un **prompt preset** (preset de prompt) est autre chose. Il règle la structure du prompt système (le texte que Marinara envoie à l'IA) et les valeurs de génération, et tu le modifies sur la page **Bibliothèque → Presets**. Voir [Éditeur de presets et gestionnaire de prompts](../prompts/presets.md). Une configuration de chat est le lot plus large, et elle peut inclure un preset de prompt parmi ses éléments.
 
 ## Appliquer une configuration de chat
 
 1. Ouvre le chat que tu veux modifier, puis ouvre **Réglages du chat**. Voir [Réglages du chat](chat-settings.md).
-2. Ouvre le menu déroulant **Configuration de chat**, dont l'étiquette indique **Appliquer une configuration de chat à ce chat**.
-3. Choisis une configuration de chat par son nom.
+2. Clique sur **Modifier** en haut de Réglages du chat (sur téléphone ou tablette, le crayon).
+3. Ouvre le menu déroulant **Configuration de chat** en haut (dont l'étiquette indique **Appliquer une configuration de chat à ce chat**) et choisis une configuration par son nom. Saisir `chat setup` dans **Trouver un réglage** t'y conduit aussi.
+4. Clique sur **Terminé**.
 
 Le chat se met à jour aussitôt. Si la configuration de chat active ou désactive **Masquer les messages résumés**, les messages résumés du chat sont masqués au modèle, ou lui sont de nouveau montrés, au même moment.
 
@@ -44,11 +45,11 @@ Sur la page de configuration **Nouveau roleplay**, **Utiliser une configuration 
 
 ## L'onglet Configurations de chat
 
-Pour gérer les configurations de chat en dehors d'un chat, ouvre le panneau **Presets** et choisis l'onglet **Configurations de chat**. Il répertorie toutes les configurations de chat Conversation et Roleplay, avec celle **Par défaut** de chaque mode en premier. Les pastilles au-dessus de la liste (**Tous**, **Conversation**, **Roleplay**) les filtrent par mode, et **Rechercher des configurations de chat** les filtre par nom. Une étoile indique la configuration de chat par défaut de chaque mode pour les nouveaux chats.
+Pour gérer les configurations de chat en dehors d'un chat, ouvre le panneau **Presets** et choisis l'onglet **Configurations de chat**. Il répertorie toutes les configurations de chat Conversation et Roleplay, avec celle **Par défaut** de chaque mode en premier. Les pastilles au-dessus de la liste (**Tous**, **Conversation**, **Roleplay**) les filtrent par mode, et **Rechercher des configurations de chat** les filtre par nom. Une épingle indique la configuration de chat par défaut de chaque mode pour les nouveaux chats.
 
 - Clique sur une configuration de chat pour l'ouvrir dans l'éditeur de configurations de chat au milieu de l'écran. **Retour** enregistre tes modifications ; **Annuler** les abandonne. Les configurations de chat **Par défaut** ne peuvent pas être modifiées et ne s'ouvrent donc pas.
 - **Créer une configuration de chat** ouvre une configuration de chat vide. Choisis son mode avec les pastilles **Conversation** et **Roleplay** ; une configuration de chat enregistrée conserve son mode.
-- Passe le pointeur sur une ligne pour définir le profil comme profil par défaut avec l'étoile, le dupliquer, l'exporter ou le supprimer. Sur téléphone, ces boutons restent visibles sur le bord droit de la ligne.
+- Passe le pointeur sur une ligne pour définir la configuration de chat par défaut avec l'épingle, la dupliquer, l'exporter ou la supprimer. Sur téléphone, ces boutons restent visibles sur le bord droit de la ligne.
 - **Sélectionner des configurations de chat** permet d'en exporter ou d'en supprimer plusieurs à la fois. **Sélectionner toutes les configurations de chat** ignore les configurations de chat Par défaut, qui ne peuvent pas être supprimées. Chaque configuration de chat est exportée dans son propre fichier.
 - **Importer une configuration de chat (.json)** charge un fichier `.marinara-settings-profile.json`.
 
@@ -77,7 +78,7 @@ Quand aucun autre chat n'utilise la configuration de chat, **Enregistrer** fonct
 
 ## Choisir la configuration de chat par défaut
 
-L'étoile à côté du menu déroulant marque la configuration de chat utilisée automatiquement pour les nouveaux chats de ce mode. Une seule configuration de chat par mode peut être celle par défaut. Ses étiquettes sont **Définir cette configuration de chat par défaut pour les nouveaux chats de ce mode**, **Cette configuration de chat est celle par défaut pour les nouveaux chats de ce mode** et **Sélectionne une configuration de chat pour la définir par défaut**. Tu peux aussi cocher **Définir par défaut** dans l'éditeur.
+L'épingle à côté du menu déroulant marque la configuration de chat utilisée automatiquement pour les nouveaux chats de ce mode. Une seule configuration de chat par mode peut être celle par défaut. Ses étiquettes sont **Définir cette configuration de chat par défaut pour les nouveaux chats de ce mode**, **Cette configuration de chat est celle par défaut pour les nouveaux chats de ce mode** et **Sélectionne une configuration de chat pour la définir par défaut**. Tu peux aussi cocher **Définir par défaut** dans l'éditeur.
 
 ## Importer et exporter une configuration de chat
 
@@ -91,7 +92,7 @@ Conversation et Roleplay ont chacun une configuration de chat **Par défaut** in
 
 ## Dispositions de fenêtres favorites
 
-L'étoile à côté de **Réinitialiser la vue**, dans la barre de titre de Réglages du chat, enregistre une disposition de fenêtres favorite pour les nouveaux chats. L'étoile à côté du menu déroulant **Configuration de chat** choisit plutôt la configuration de chat par défaut. Les étapes sont décrites dans [Choisir une disposition pour les nouveaux chats](chat-settings.md#choosing-a-layout-for-new-chats).
+L'épingle à côté de **Réinitialiser la vue**, dans la barre de titre de Réglages du chat, enregistre une disposition de fenêtres favorite pour les nouveaux chats. L'épingle à côté du menu déroulant **Configuration de chat** choisit plutôt la configuration de chat par défaut. Les étapes sont décrites dans [Choisir une disposition pour les nouveaux chats](chat-settings.md#choosing-a-layout-for-new-chats).
 
 Quand un nouveau chat utilise une configuration de chat par défaut qui a une disposition enregistrée, cette disposition prend le pas sur la disposition favorite. Une configuration de chat sans disposition enregistrée conserve celle du chat, y compris celle qui vient d'une favorite. Une configuration de chat applique quand même son propre réglage des conseils de disposition (les anciennes configurations de chat qui n'en ont pas affichent les conseils) et son propre mode Scripts regex ciblés, ou la valeur par défaut du preset de prompt si elle n'en a pas.
 

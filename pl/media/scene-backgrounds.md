@@ -29,7 +29,7 @@ Jeśli się nie udało: komunikat "Choose an image generation connection for the
 
 Po włączeniu tej opcji Illustrator maluje tło, gdy historia dociera do miejsca, które jeszcze go nie ma, zapisuje je w bibliotece i wyświetla.
 
-1. Dodaj agenta **Illustrator** do czatu: otwórz **Ustawienia czatu → Agenci**, włącz **Włącz agentów**, a potem dodaj agenta **Illustrator** z sekcji **Różni agenci**.
+1. Dodaj agenta **Illustrator** do czatu: otwórz **Ustawienia czatu → Agenci**, włącz **Włącz agentów**, a potem dodaj agenta **Illustrator** z sekcji **Obrazy i dźwięk**.
 2. Na karcie agenta **Illustrator** włącz **Generuj tła scen**.
 
 Illustrator sprawdza scenę zgodnie z ustawieniem **Interwał generowania obrazów** (co 5 wiadomości, chyba że je zmienisz). Żeby sprawdzał każdą odpowiedź, użyj [sprawdzania przez model decyzyjny](#check-every-reply-with-a-decision-model). W trybie Game Mode przełącznik **Ilustrator gry** obejmuje także tła.
@@ -128,7 +128,7 @@ Jeśli się nie udało: bez wybranego modelu decyzyjnego lista jest wyszarzona i
 ## Sprawdzenie promptu przed wysłaniem
 
 1. Otwórz **Ustawienia → Media → Domyślne ustawienia generowania**.
-2. Włącz opcję **Pokazuj polecenia mediów przed wysłaniem**.
+2. Włącz opcję **Przeglądaj prompty przed wysłaniem**.
 
 Przed każdym żądaniem obrazu, także malowanego tła, otwiera się wtedy okno **Review Image Prompt** (przegląd promptu obrazu). Popraw prompt i prompt negatywny, a potem kliknij **Generuj**, żeby wysłać, albo **Anuluj**, żeby przerwać. Wpisany tekst jest wysyłany dokładnie w takiej postaci.
 

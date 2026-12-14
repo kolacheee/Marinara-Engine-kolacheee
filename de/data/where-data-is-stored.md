@@ -6,11 +6,11 @@ Marinara läuft auf deinem eigenen Rechner und speichert dort deine Charaktere, 
 
 ## Den Datenordner finden
 
-Alles, was du erstellst, liegt in einem Ordner auf dem Rechner, auf dem der Server läuft. Das ist der Datenordner. Die Einstellung dafür heißt `DATA_DIR`: eine Umgebungsvariable, die du vor dem Start des Servers setzt. Sie steht nicht unter **Settings**.
+Alles, was du erstellst, liegt in einem Ordner auf dem Rechner, auf dem der Server läuft. Das ist der Datenordner. Die Einstellung dafür heißt `DATA_DIR`: eine Umgebungsvariable, die du vor dem Start des Servers setzt. Unter **Einstellungen** kannst du sie ansehen, aber nicht ändern.
 
 - Standardmäßig heißt der Ordner `data` und liegt neben den Server-Dateien.
 - Im offiziellen Docker-Container lautet der Pfad `/app/data`.
-- Den genauen Pfad findest du im Fenster, in dem du Marinara gestartet hast (Terminal oder Konsole). Beim Start erscheint eine Zeile, die mit `[storage] DATA_DIR=` beginnt; danach folgt der Pfad. Findest du das Fenster nicht mehr, suche im Marinara-Ordner nach einem Ordner namens `data`.
+- Den genauen Pfad siehst du unter **Einstellungen → Daten → Backup & Wiederherstellung**: Die Zeile **Data folder:** unter den Einstellungen für automatische Backups zeigt ihn an. Du kannst in den Einstellungen auch nach `data folder` suchen. Oder schau in das Fenster, in dem du Marinara gestartet hast (Terminal oder Konsole). Beim Start erscheint eine Zeile, die mit `[storage] DATA_DIR=` beginnt; danach folgt der Pfad. Findest du das Fenster nicht mehr, suche im Marinara-Ordner nach einem Ordner namens `data`.
 
 Um den Ordner zu verlegen, setze `DATA_DIR` und starte Marinara neu. Siehe die [Referenz zur Server-Konfiguration](../CONFIGURATION.md).
 

@@ -28,7 +28,7 @@ Bevor du loslegst: Installiere **Illustrator** unter **Library → Agents** (Bib
 1. Öffne den Roleplay-Chat, den du illustrieren möchtest.
 2. Öffne die **Chat-Einstellungen** und such **Agenten**.
 3. Schalte **Agenten aktivieren** ein.
-4. Such in der Gruppe **Misc Agents** den **Illustrator** und füge ihn über die Plus-Schaltfläche hinzu.
+4. Such in der Gruppe **Bild & Ton** den **Illustrator** und füge ihn über die Plus-Schaltfläche hinzu.
 
 Eine **Illustrator**-Karte mit eigenen Optionen erscheint. Agenten verbrauchen zusätzliche Tokens und können pro Zug weitere Modellaufrufe auslösen. Die Token-Schätzungen beziehen sich nur auf die Agent-Anweisungen.
 
@@ -162,7 +162,7 @@ Feste Merkmale stammen aus dem Feld **Appearance**. Enthält es bereits Danbooru
 
 Ist **Aussehen aus der Karte anhängen** an, bekommt das Modell außerdem den vollständigen Appearance-Text jeder Karte und Persona im Chat, damit lange Karten und Ensemble-Karten nicht gekürzt werden. Ensemble-Karten, die mehrere Charaktere als `[NAME] tags | [NAME] tags` beschreiben, werden nach Charakteren aufgeteilt. Das Modell kopiert feste Merkmale in die passende Figurenbeschreibung, behandelt die Kleidungs-Tags der Karte als Vorgabe, die der Tracker oder die Szene überschreibt, und ignoriert Charaktere, die nicht in der Szene vorkommen. Kommen Figurenbeschreibungen zurück, ergänzt Marinara den Haupt-Prompt nur für sichtbare Charaktere um eine Aussehenszeile, für die der Schreiber keine Figurenbeschreibung geliefert hat. Lässt der Schreiber die Figurenbeschreibungen ganz aus, ergänzt Marinara die Zeile nur für die von ihm als sichtbar aufgeführten Charaktere und lässt Charaktere aus, deren Tags bereits im Haupt-Prompt stehen.
 
-Du musst nichts einstellen. Figurenbeschreibungen gibt es nur bei NovelAI auf dem eigenen Host des Anbieters; ein Proxy oder ein anderer Dienst ist nicht betroffen. Ist **Expose media prompts before sending** (Medien-Prompts vor dem Senden anzeigen) an, listet das Prüffenster die Figurenbeschreibungen schreibgeschützt unter dem Haupt-Prompt auf. Den Haupt-Prompt bearbeitest du wie gewohnt.
+Du musst nichts einstellen. Figurenbeschreibungen gibt es nur bei NovelAI auf dem eigenen Host des Anbieters; ein Proxy oder ein anderer Dienst ist nicht betroffen. Ist **Prompts vor dem Senden prüfen** an, listet das Prüffenster die Figurenbeschreibungen schreibgeschützt unter dem Haupt-Prompt auf. Den Haupt-Prompt bearbeitest du wie gewohnt.
 
 ## Galeriespeicherung und Prompt-Ansicht
 

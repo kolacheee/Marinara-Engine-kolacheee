@@ -11,6 +11,8 @@ A continuación se detallan ambos.
 
 ## Perfiles de personajes
 
+En la nueva distribución, la pestaña **Grupo** del panel del juego muestra quién viaja contigo: elige un miembro para ver su tarjeta, y **Abrir ficha ›** abre su ficha completa. El resto de esta sección describe el diseño clásico.
+
 **Character Profiles** es un botón de retrato que muestra quién viaja contigo. Se queda fuera del menú **Chat tools** (Herramientas del chat). Consulta [Los controles del juego](getting-started.md#the-games-controls). Con varios miembros en el grupo, va alternando sus retratos y muestra una insignia con el número. Antes de que la historia añada a alguien, el grupo es solo tu persona.
 
 1. Haz clic o toca el botón **Character Profiles**.

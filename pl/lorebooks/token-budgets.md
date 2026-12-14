@@ -1,6 +1,6 @@
 # Limity tokenów i rekurencja w lorebookach
 
-Limity ograniczają, ile tekstu z lorebooków trafia do AI, żeby lorebooki nie wypierały samego czatu. Ten przewodnik omawia pola **Token Budget** (limit tokenów) i **Entry Limit** (limit wpisów) każdego lorebooka, pole **Budżet tokenów lorebooków** czatu, sposób, w jaki Marinara przycina wpisy, oraz skanowanie **Recursive** (rekurencyjne).
+Limity ograniczają, ile tekstu z lorebooków trafia do AI, żeby lorebooki nie wypierały samego czatu. Ten przewodnik omawia pola **Token Budget** (limit tokenów) i **Limit wpisów** każdego lorebooka, pole **Budżet tokenów lorebooków** czatu, sposób, w jaki Marinara przycina wpisy, oraz skanowanie **Recursive** (rekurencyjne).
 
 Tokeny to małe kawałki tekstu, które liczą modele. Okno kontekstu modelu to ilość tekstu, jaką model potrafi przeczytać naraz, liczona w tokenach. Tekst z lorebooków dzieli to okno z resztą promptu (tekstu, który Marinara wysyła do AI).
 
@@ -20,9 +20,9 @@ Marinara stosuje dwa limity przy każdym budowaniu promptu. Wpis zostaje pomini�
 | Ustawienie | Domyślnie | Działanie |
 | --- | --- | --- |
 | **Token Budget** | 2048 | Największa liczba tokenów, jaką ten lorebook dodaje w jednej odpowiedzi. 0 oznacza brak limitu. |
-| **Entry Limit** | 100 | Największa liczba wpisów, jaką ten lorebook dodaje w jednej odpowiedzi. Zakres od 1 do 1000. |
+| **Limit wpisów** | 100 | Największa liczba wpisów, jaką ten lorebook dodaje w jednej odpowiedzi. Zakres od 1 do 1000. |
 
-Pole **Entry Limit** liczy wpisy, a nie tokeny. Lorebook przestaje dodawać wpisy, gdy osiągnie którykolwiek z limitów.
+Pole **Limit wpisów** liczy wpisy, a nie tokeny. Lorebook przestaje dodawać wpisy, gdy osiągnie którykolwiek z limitów.
 
 Przykładowo przy polu **Token Budget** ustawionym na 2048 pojedynczy wpis o długości 3000 tokenów nigdy nie zostanie dodany. Zmniejsz limit, jeśli lorebook zajmuje za dużo miejsca. Zwiększ go, jeśli ważne wpisy stale są pomijane.
 
@@ -83,7 +83,7 @@ Każdy wpis ma też w swoim panelu trzy przełączniki w sekcji **Zachowanie**, 
 
 Tak więc przy włączonej opcji **Rekurencyjny** żaden wpis nie wyzwala kolejnych, dopóki nie wyłączysz **Zapobiegaj rekursji** w co najmniej jednym wpisie. Wpisy zaimportowane z aplikacji SillyTavern zachowują swoje ustawienia rekurencji. W klasycznym układzie każdy wpis ma zamiast tego jeden przełącznik **Rekurencja**, domyślnie wyłączony, który działa odwrotnie niż **Zapobiegaj rekursji**. Zobacz [Wpisy lorebooka: słowa kluczowe, pozycja i czas działania](entries.md#groups-filters-and-other-options).
 
-Rekurencja nie omija limitów. Wpisy znalezione w przebiegu rekurencyjnym liczą się do pól **Token Budget** i **Entry Limit** oraz do pola **Budżet tokenów lorebooków** czatu.
+Rekurencja nie omija limitów. Wpisy znalezione w przebiegu rekurencyjnym liczą się do pól **Token Budget** i **Limit wpisów** oraz do pola **Budżet tokenów lorebooków** czatu.
 
 ## Powiązane przewodniki
 

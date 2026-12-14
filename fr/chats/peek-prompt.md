@@ -6,7 +6,7 @@ Le prompt, c'est le bloc complet d'instructions et d'historique du chat que Mari
 
 ## Ouvrir Peek Prompt
 
-Il existe deux façons d'ouvrir la fenêtre **Assembled Prompt** (prompt assemblé).
+Il existe deux façons d'ouvrir la fenêtre **Voir le prompt**.
 
 Depuis un message :
 
@@ -43,7 +43,7 @@ Dans l'en-tête, **tokens sent (provider count)** (tokens envoyés, décompte du
 
 Le reste, c'est le prompt découpé en sections repliables, chacune avec sa propre estimation approximative de tokens. Les messages du chat sont regroupés sous **Chat History** (historique du chat). Pour une requête exacte enregistrée, le service a pu fusionner plusieurs tours du chat en un seul bloc : déplie chaque bloc pour voir tout le texte. Clique sur l'en-tête d'une section pour l'ouvrir ou la fermer.
 
-Certains textes sont ajoutés à une profondeur donnée dans le chat : la **Note de l'auteur**, les entrées World Info réglées sur **@Profondeur** et le **Prompt en profondeur** d'un personnage. Quand **Post-traitement des messages** est réglé sur **Merge same-role messages** (fusionner les messages de même rôle) (par défaut), le modèle reçoit ce texte dans le message après lequel il est placé, le tien ou celui de l'IA : il apparaît donc dans ce message **Toi** ou de l'IA. Peek le signale à cet endroit avec son propre titre, comme **Note de l'auteur · envoyée dans ce message** ou **World Info @depth 4 · envoyé dans ce message**. Les **Consignes après l'historique** rejoignent le dernier message de la même façon. Si aucun message ne peut les accueillir (après un appel d'outil, ou juste après la partie ancienne d'un historique scindé, qui doit rester identique pour la mise en cache), le texte est envoyé dans son propre message venant de toi. Avec **Garder les messages séparés**, il est envoyé dans son propre message **Système**. Une note de l'auteur dont le **Rôle** est réglé sur **Utilisateur** ou **Assistant** est toujours envoyée dans un message de ce rôle, et Peek la signale au même endroit de la même façon.
+Certains textes sont ajoutés à une profondeur donnée dans le chat : la **Note de l'auteur**, les entrées World Info réglées sur **@Profondeur** et le **Prompt en profondeur** d'un personnage. Quand **Post-traitement des messages** est réglé sur **Merge same-role messages** (fusionner les messages de même rôle) (par défaut), le modèle reçoit ce texte dans le message après lequel il est placé, le tien ou celui de l'IA : il apparaît donc dans ce message **Toi** ou de l'IA. Peek le signale à cet endroit avec son propre titre, comme **Note de l'auteur · envoyée dans ce message**, **World Info @depth 4 · envoyé dans ce message** ou **Prompt en profondeur du personnage @depth 4 · envoyé dans ce message**. Les **Consignes après l'historique** rejoignent le dernier message de la même façon. Si aucun message ne peut les accueillir (après un appel d'outil, ou juste après la partie ancienne d'un historique scindé, qui doit rester identique pour la mise en cache), le texte est envoyé dans son propre message venant de toi. Avec **Ne pas appliquer**, il est envoyé dans son propre message **Système**. Une note de l'auteur dont le **Rôle** est réglé sur **Utilisateur** ou **Assistant** est toujours envoyée dans un message de ce rôle, et Peek la signale au même endroit de la même façon.
 
 Avec **Requête exacte**, tu lis la requête telle qu'elle a été envoyée pour cette réponse. Elle a été enregistrée avant tout ce qui s'est exécuté après la réponse, comme un résumé automatique ou le masquage de messages : elle peut donc contenir des messages que la prochaine réponse ne recevra pas. Clique sur **Show current context** (afficher le contexte actuel) pour construire le prompt à partir du chat tel qu'il est maintenant, sans l'envoyer. Clique sur **Show sent request** (afficher la requête envoyée) pour revenir en arrière.
 
@@ -79,7 +79,7 @@ Quand c'est utile, un lien mène au réglage à changer, comme **Max output toke
 
 ## Déboguer une réponse inattendue
 
-Ouvre **Assembled Prompt** et vérifie :
+Ouvre **Voir le prompt** et vérifie :
 
 - **Informations manquantes.** Si une entrée de lorebook, un souvenir ou un détail du persona ne figure dans aucune section, le modèle ne l'a jamais vu.
 - **Pastilles de paramètres.** Une valeur de **Temperature** élevée peut rendre les réponses aléatoires, et une valeur de **Max Output Tokens** basse peut les couper.

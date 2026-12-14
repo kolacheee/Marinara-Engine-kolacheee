@@ -38,8 +38,8 @@ Le **Texte du style** de chaque profil intégré décrit un aspect, par exemple 
 Le profil par défaut s'applique à toutes les images, sauf si un chat ou un modèle d'image le remplace.
 
 1. Ouvre **Bibliothèque → Configurations de chat → Réglages des images → Styles**.
-2. Ouvre la liste **Default style** (style par défaut).
-3. Choisis un profil.
+2. Choisis un profil dans la liste **Profils**. Sur téléphone, choisis-le dans le menu déroulant **Profils**.
+3. Clique sur **Définir par défaut**. Le profil affiche **Par défaut** dans la liste, et le bouton indique **Le style par défaut**.
 
 Ton choix s'enregistre aussitôt, et les nouvelles images l'utilisent.
 
@@ -47,14 +47,14 @@ Ton choix s'enregistre aussitôt, et les nouvelles images l'utilisent.
 
 Tu peux modifier un profil intégré directement, ou utiliser **Clone** (dupliquer) pour garder l'original et construire le tien.
 
-1. Ouvre le menu déroulant **Editing** (édition) et choisis le profil le plus proche de ce que tu veux.
-2. Clique sur **Clone**. Marinara crée une copie, la sélectionne pour l'édition et en fait aussitôt le style par défaut de toute l'application.
+1. Choisis le profil le plus proche de ce que tu veux dans la liste **Profils**.
+2. Clique sur **Clone**. Marinara crée une copie nommée d'après l'original avec "Custom" ajouté, la sélectionne pour l'édition et en fait aussitôt le style par défaut de toute l'application.
 3. Remplace le contenu du champ **Name** (nom) par un intitulé que tu reconnaîtras.
 4. Choisis une **Prompt grammar** (grammaire du prompt), expliquée dans la section suivante.
 5. Renseigne le champ **Style text** (texte de style) avec une description simple du rendu voulu. Quand une IA écrit le prompt d'image, comme le font l'agent Illustrator, les selfies et Noodle, elle suit ton Style text au lieu de le recopier. Pour d'autres images, comme les avatars, le Style text peut être ajouté tel quel.
 6. Ajoute des **Positive tags** (mots à inclure) et des **Negative tags** (mots à éviter).
-7. Ouvre la section **Per-image tags** (tags par type d'image) pour ajouter des tags propres à chaque type d'image (avatar, portrait, selfie, arrière-plan, illustration, sprite).
-8. Ta copie est devenue le style par défaut de l'application à l'étape 2. Pour rendre ce rôle à un autre profil, ouvre **Default style** et choisis le profil voulu.
+7. Ouvre l'onglet **Tags par image** pour ajouter des tags propres à chaque type d'image (avatar, portrait, selfie, arrière-plan, illustration, sprite).
+8. Ta copie est devenue le style par défaut de l'application à l'étape 2. Pour rendre ce rôle à un autre profil, choisis-le dans **Profils** et clique sur **Définir par défaut**.
 
 Deux boutons aident à gérer les profils :
 
@@ -134,13 +134,13 @@ Marinara peut prendre un profil de style à trois endroits. Le choix le plus sp�
 
 1. Un profil choisi pour le chat ou la partie en cours.
 2. Le profil de style défini sur le modèle d'image, dans la section **Local image defaults** (valeurs par défaut des images locales) de son éditeur.
-3. Le **Default style** global dans **Settings**.
+3. Le style par défaut, celui marqué **Par défaut** dans **Réglages des images → Styles**.
 
-La section **Local image defaults** n'apparaît que pour AUTOMATIC1111 / SD Web UI, ComfyUI et NovelAI. Pour tous les autres services, le choix retombe sur le **Default style** global. Pour définir un profil par modèle, ouvre le modèle d'image, déplie **Local image defaults** et choisis un profil dans la liste des profils de style. Laisse-la sur **Use global default** (utiliser la valeur globale par défaut) pour suivre le choix global. Quand Marinara devine un bon profil à partir du nom du modèle, il affiche un bouton "Use ..." qui l'applique en un clic.
+La section **Local image defaults** n'apparaît que pour les services listés dans [Fournisseurs de génération d'images et configuration](image-providers.md#local-image-defaults-per-connection) : **SD Web UI (AUTOMATIC1111 / Forge)**, **ComfyUI**, **NovelAI**, **Draw Things**, **Arli AI**, **SwarmUI** et **RunPod Serverless (ComfyUI)**. Pour tous les autres services, le choix retombe sur le style par défaut. Pour définir un profil par modèle, ouvre le modèle d'image, déplie **Local image defaults** et choisis un profil dans la liste des profils de style. Laisse-la sur **Use global default** (utiliser la valeur globale par défaut) pour suivre le choix global. Quand Marinara devine un bon profil à partir du nom du modèle, il affiche un bouton "Use ..." qui l'applique en un clic.
 
 ## Style pour une seule image
 
-Les générateurs d'images que tu ouvres toi-même affichent une ligne sous le modèle d'image : **Style : <name> · Changer**. Cela concerne le générateur d'avatar des éditeurs de personnage et de persona, **Créer avec l'IA** (fiches de personnage, arrière-plans, autocollants, emoji et couvertures de lorebook) et le générateur de sprites. La ligne reprend au départ le style du chat ouvert, ou celui choisi par sa configuration de chat ou de jeu. Sans chat ouvert, ou si le chat n'a pas de style, elle affiche le style propre au modèle d'image, puis le **Style par défaut** global, dans l'ordre indiqué plus haut.
+Les générateurs d'images que tu ouvres toi-même affichent une ligne sous le modèle d'image : **Style : <name> · Changer**. Cela concerne le générateur d'avatar des éditeurs de personnage et de persona, **Créer avec l'IA** (fiches de personnage, arrière-plans, autocollants, emoji et couvertures de lorebook) et le générateur de sprites. La ligne reprend au départ le style du chat ouvert, ou celui choisi par sa configuration de chat ou de jeu. Sans chat ouvert, ou si le chat n'a pas de style, elle affiche le style propre au modèle d'image, puis le style par défaut, dans l'ordre indiqué plus haut.
 
 Sélectionne **Changer** pour choisir un autre profil dans la même liste que **Style d'image** du chat. Ce choix s'applique aux images que tu crées tant que cette fenêtre reste ouverte. Il ne modifie ni le chat, ni le modèle d'image, ni le réglage global par défaut. **Utiliser le style par défaut** revient au style de départ. Les expressions animées sont des vidéos : le générateur de sprites masque donc cette ligne pour elles.
 

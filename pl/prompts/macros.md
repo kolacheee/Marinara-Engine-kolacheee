@@ -101,10 +101,10 @@ Te cztery makra działają wyłącznie w trybie Conversation Mode. W każdym inn
 
 | Makro | Wynik |
 | --- | --- |
-| `{{convo_display}}` | Pole **Convo Display Name** postaci, a przy pustym polu nazwa z karty. |
-| `{{char_about}}` | Bieżące pole **About Me** postaci (wartość ustawiona dla danego czatu, a w jej braku wartość domyślna z karty). |
+| `{{convo_display}}` | Pole **Nazwa wyświetlana w trybie Convo** postaci, a przy pustym polu nazwa z karty. |
+| `{{char_about}}` | Bieżące pole **O mnie** postaci (wartość ustawiona dla danego czatu, a w jej braku wartość domyślna z karty). |
 | `{{persona_about}}` | Bieżące pole About Me twojej persony. |
-| `{{convo_behavior}}` | Tekst z pola **Convo Behavior** postaci, ale tylko wtedy, gdy ustawienie wstawiania kieruje go właśnie do tego makra. |
+| `{{convo_behavior}}` | Tekst z pola **Zachowanie w trybie Convo** postaci, ale tylko wtedy, gdy ustawienie wstawiania kieruje go właśnie do tego makra. |
 
 Te pola edytuje się w części **Profil Conversation** w panelu **Edytor postaci** i w panelu **Edytor persony**. Pełną konfigurację opisuje przewodnik [Profile w trybie Conversation Mode](../conversation/profiles.md).
 
@@ -144,7 +144,7 @@ Wartość `{{lastGenerationType}}` to prosta etykieta. W aplikacji pojawiają si
 
 Makro `{{gameStoryboardKeyframeCount}}` trafia do promptów mistrza gry (GM) w trybie Game Mode, w tym do wbudowanego promptu **Storyboard Game Prompt**. To cel narracyjny, a nie żądanie dokładnie takiej liczby akapitów. Planer storyboardu nadal zwraca mniej ujęć, kiedy w turze brakuje wyraźnie różnych momentów wizualnych.
 
-Makro `{{agent::TYPE}}` wstawia zapisany wynik agenta, czyli pomocnika działającego w tle – takiego jak tracker sceny. Najprościej dodać je w panelu **Preset Editor**: kliknij przycisk **Add Section** (dodanie sekcji), rozwiń grupę **Agent Sections** i wybierz agenta. Marinara tworzy sekcję, w której od razu jest właściwy tag `{{agent::TYPE}}`. To makro rozwija się na samym końcu, więc tekst od agenta nie może wstawić do promptu kolejnych makr.
+Makro `{{agent::TYPE}}` wstawia zapisany wynik agenta, czyli pomocnika działającego w tle – takiego jak tracker sceny. Najprościej dodać je w panelu **Preset Editor**: kliknij przycisk **Dodaj sekcję**, rozwiń grupę **Sekcje agentów** i wybierz agenta. Marinara tworzy sekcję, w której od razu jest właściwy tag `{{agent::TYPE}}`. To makro rozwija się na samym końcu, więc tekst od agenta nie może wstawić do promptu kolejnych makr.
 
 W **Szablon promptu** agenta `{{agent::TYPE}}` wstawia zapisany stan aktywnego w czacie trackera: `world-state`, `character-tracker`, `persona-stats`, `quest`, `custom-tracker`, `inventory-tracker` lub `beholder`. To tekst dodawany przez jego sekcję do presetu, ale w presecie Markdown bez zdania, by narrator nie opisywał stanu ponownie. Przy zwykłej odpowiedzi agent widzi stan sprzed niej. Ponowne uruchomienie agenta przetwarzania końcowego na wiadomości odczytuje stan zapisany w tej wiadomości.
 

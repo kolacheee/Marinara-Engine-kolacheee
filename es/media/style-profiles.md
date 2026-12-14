@@ -38,8 +38,8 @@ El **Texto del estilo** de cada perfil integrado describe un aspecto, como "Ilus
 El perfil predeterminado se aplica a cada imagen, a menos que un chat o un modelo de imagen lo anulen.
 
 1. Abre **Biblioteca → Configuraciones de chat → Ajustes de imagen → Estilos**.
-2. Abre la lista **Default style** (Estilo predeterminado).
-3. Elige un perfil.
+2. Elige un perfil en la lista **Perfiles**. En un teléfono, elígelo en el menú desplegable **Perfiles**.
+3. Haz clic en **Establecer como predeterminado**. El perfil muestra **Predeterminado** en la lista, y el botón dice **El estilo predeterminado**.
 
 Tu elección se guarda de inmediato, y las imágenes nuevas la usan.
 
@@ -47,14 +47,14 @@ Tu elección se guarda de inmediato, y las imágenes nuevas la usan.
 
 Puedes editar un perfil integrado en el sitio, o usar **Clone** para conservar el original y crear el tuyo.
 
-1. Abre el menú desplegable **Editing** y elige el perfil más parecido a lo que quieres.
-2. Haz clic en **Clone**. Marinara hace una copia, la selecciona para editar e inmediatamente convierte la copia en tu estilo predeterminado de toda la app.
+1. Elige el perfil más parecido a lo que quieres en la lista **Perfiles**.
+2. Haz clic en **Clonar**. Marinara hace una copia con el nombre del original y "Custom" añadido, la selecciona para editar e inmediatamente convierte la copia en tu estilo predeterminado de toda la app.
 3. Cambia el campo **Name** por algo que reconozcas.
 4. Elige una **Prompt grammar** (se explica en la siguiente sección).
 5. Rellena **Style text** con una descripción simple del aspecto que quieres. Cuando una IA escribe el prompt de imagen, como hacen el Illustrator, los selfies y Noodle, sigue tu Style text en lugar de copiarlo. A otras imágenes, como los avatares, se les puede añadir el Style text tal como está escrito.
 6. Añade **Positive tags** (palabras que incluir) y **Negative tags** (palabras que evitar).
-7. Abre la sección **Per-image tags** para añadir etiquetas extra para cada tipo de imagen (avatar, retrato, selfie, fondo, ilustración, sprite).
-8. Tu clon se convirtió en el predeterminado de toda la app en el paso 2. Para devolver ese papel a otro perfil, abre **Default style** y elige el perfil que quieras.
+7. Abre la pestaña **Etiquetas por imagen** para añadir etiquetas extra para cada tipo de imagen (avatar, retrato, selfie, fondo, ilustración, sprite).
+8. Tu clon se convirtió en el predeterminado de toda la app en el paso 2. Para devolver ese papel a otro perfil, elígelo en **Perfiles** y haz clic en **Establecer como predeterminado**.
 
 Dos botones te ayudan a gestionar los perfiles:
 
@@ -134,13 +134,13 @@ Marinara puede tomar un perfil de estilo de tres lugares. Gana la elección más
 
 1. Un perfil elegido para el chat o el juego actual.
 2. El perfil de estilo definido en el modelo de imagen, bajo **Local image defaults** (Valores predeterminados de imagen local) en su editor.
-3. El **Default style** global en **Settings**.
+3. El estilo predeterminado, el que está marcado como **Predeterminado** en **Ajustes de imagen → Estilos**.
 
-La sección **Local image defaults** aparece solo para AUTOMATIC1111 / SD Web UI, ComfyUI y NovelAI. Para cualquier otro servicio, la elección pasa al **Default style** global. Para definir un perfil por modelo, abre el modelo de imagen, despliega **Local image defaults** y elige un perfil en la lista de perfiles de estilo. Déjalo en **Use global default** (Usar el predeterminado global) para seguir la elección global. Cuando Marinara puede adivinar un buen perfil a partir del nombre del modelo, muestra un botón "Use ..." que lo aplica con un solo clic.
+La sección **Local image defaults** aparece solo para los servicios enumerados en [Proveedores de generación de imágenes y configuración](image-providers.md#local-image-defaults-per-connection): **SD Web UI (AUTOMATIC1111 / Forge)**, **ComfyUI**, **NovelAI**, **Draw Things**, **Arli AI**, **SwarmUI** y **RunPod Serverless (ComfyUI)**. Para cualquier otro servicio, la elección pasa al estilo predeterminado. Para definir un perfil por modelo, abre el modelo de imagen, despliega **Local image defaults** y elige un perfil en la lista de perfiles de estilo. Déjalo en **Use global default** (Usar el predeterminado global) para seguir la elección global. Cuando Marinara puede adivinar un buen perfil a partir del nombre del modelo, muestra un botón "Use ..." que lo aplica con un solo clic.
 
 ## Estilo para una imagen
 
-Los generadores de imágenes que abres tú muestran una línea debajo del modelo de imagen, **Estilo: <name> · Cambiar**. Son el generador de avatares de los editores de personajes y personas, **Crear con IA** (hojas de personaje, fondos, stickers, emojis y portadas de lorebooks) y el generador de sprites. La línea empieza con el estilo del chat que tienes abierto, o el estilo que eligió su configuración de chat o de partida. Si no hay un chat abierto, o el chat no tiene estilo, muestra el estilo propio del modelo de imagen y luego el **Estilo predeterminado** global, en el orden indicado arriba.
+Los generadores de imágenes que abres tú muestran una línea debajo del modelo de imagen, **Estilo: <name> · Cambiar**. Son el generador de avatares de los editores de personajes y personas, **Crear con IA** (hojas de personaje, fondos, stickers, emojis y portadas de lorebooks) y el generador de sprites. La línea empieza con el estilo del chat que tienes abierto, o el estilo que eligió su configuración de chat o de partida. Si no hay un chat abierto, o el chat no tiene estilo, muestra el estilo propio del modelo de imagen y luego el estilo predeterminado, en el orden indicado arriba.
 
 Selecciona **Cambiar** para elegir otro perfil de la misma lista que **Estilo de imagen** del chat. La elección se aplica a las imágenes que crees mientras esa ventana siga abierta. No cambia el chat, el modelo de imagen ni el valor predeterminado global. **Usar predeterminado** vuelve al estilo inicial. Las expresiones animadas son videos, así que el generador de sprites oculta esa línea para ellas.
 

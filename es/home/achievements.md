@@ -5,30 +5,30 @@ Los logros (achievements) son insignias cosméticas que se desbloquean a medida 
 ## Abrir la ventana de logros
 
 1. Ve a la pantalla de inicio.
-2. Haz clic en **Widgets** y activa el widget **Achievements** (Logros).
+2. Haz clic en **Widgets** y activa **Achievements widget** (Widget de logros).
 3. Haz clic en el widget.
 
 En el diseño clásico, Inicio también tiene un marcador **Achievements** (icono de trofeo). En un teléfono, toca primero el botón de marcadores a la izquierda de las pestañas.
 
-Se abre la ventana **Achievements**. En la parte superior hay un resumen, como **12 of 24 achievements unlocked in this profile.** (12 de 24 logros desbloqueados en este perfil). Un perfil es tu conjunto guardado de datos de Marinara. Debajo hay una cuadrícula de tarjetas.
+Se abre la ventana **Achievements**. En la parte superior hay un resumen, como **12 of 52 achievements unlocked in this profile.** (12 de 52 logros desbloqueados en este perfil). Un perfil es tu conjunto guardado de datos de Marinara. Debajo hay una cuadrícula de tarjetas.
 
 - Una tarjeta bloqueada muestra **?????** y un icono de candado. No puedes leerla hasta que la desbloqueas.
 - Una tarjeta desbloqueada muestra una etiqueta **unlocked** (desbloqueado).
 - Una tarjeta con una meta también muestra una fila **Progress** (Progreso) y una barra.
 
-El widget **Achievements** muestra un contador como **12 of 24 unlocked** (12 de 24 desbloqueados), tu logro **Last obtained** (Último obtenido) y el **Closest next** (Siguiente más cercano). Mientras carga, muestra **Checking the collection...** (Revisando la colección...). Haz clic en él para abrir la ventana. Consulta [Widgets de inicio](welcome.md#home-widgets).
+El widget **Achievements** muestra un contador como **12 of 52 unlocked** (12 de 52 desbloqueados), tu logro **Last obtained** (Último obtenido) y el **Closest next** (Siguiente más cercano). Mientras carga, muestra **Checking the collection...** (Revisando la colección...). Haz clic en él para abrir la ventana. Consulta [Widgets de inicio](welcome.md#home-widgets).
 
 Si no funcionó: el marcador, el widget y la ventana solo aparecen cuando el ajuste **Achievements** está activado. Consulta [Activar o desactivar los logros](#turn-achievements-on-or-off).
 
 Tu progreso se guarda en el perfil que usas. Un perfil distinto o una instalación nueva empiezan sin nada desbloqueado. Los desbloqueos se guardan en una copia de seguridad completa.
 
-## Los 24 logros
+## Los logros integrados
 
-Hay 24, en cuatro categorías: **Milestone** (Hito), **Community** (Comunidad), **Creation** (Creación) y **Collection** (Colección). Los logros de **Creation** y **Collection** tienen tres niveles, **I**, **II** y **III**, a los 5, 25 y 100. El título de una insignia puede mostrar **Hoarder II** cuando alcanzas el segundo nivel.
+Marinara tiene 52 logros integrados: 24 en la tabla de abajo, en cuatro categorías (**Hito**, **Comunidad**, **Creación** y **Colección**; cada fila de **Creación** y **Colección** cuenta una vez por nivel), y 28 en la categoría **Explorador** (consulta [Logros de explorador](#explorer-achievements)). Los logros de los agentes instalados se suman a estos. Los logros de **Creation** y **Collection** tienen tres niveles, **I**, **II** y **III**, a los 5, 25 y 100. El título de una insignia puede mostrar **Hoarder II** cuando alcanzas el segundo nivel.
 
 | Logro | Categoría | Cómo se desbloquea |
 | --- | --- | --- |
-| **Diligent Student** | Milestone | Termina u omite el tutorial inicial. |
+| **Diligent Student** | Milestone | Termina el tutorial inicial con **Empezar** (o la **X** de su última tarjeta, o **Enséñame lo básico de la IA**). **Omitir** no cuenta. Consulta [El tutorial inicial](tutorial.md#skip-the-tutorial). |
 | **Hello World** | Milestone | Envía tu primer mensaje a Professor Mari. |
 | **Please Handle With Care** | Milestone | Arrastra la imagen de Professor Mari por la pantalla. |
 | **One Of Us** | Community | Haz clic en el marcador **Discord**, o en el enlace **Discord** del widget **Community**. |
@@ -47,7 +47,7 @@ Hay 24, en cuatro categorías: **Milestone** (Hito), **Community** (Comunidad), 
 
 ## Logros de Explorador
 
-Completar todas las tareas de un recorrido de **Cosas para probar** desbloquea el logro de ese recorrido, en la categoría **Explorador**. Hay uno por recorrido: **Recién salido del horno** para Esenciales, y luego **Reparto de lujo**, **Sonríe para la foto**, **Siempre en línea**, **Entre bambalinas**, **Guardián del trasfondo**, **Con el guion de mi lado**, **¡Tira iniciativa!**, **Susurrador de prompts**, **Decoración de interiores** y **Con todos los adornos**. En el nuevo diseño, también **Una pestaña más**, **Cada cosa en su lugar**, **A la caza de tormentas** y **De punta en blanco**. Las tareas omitidas no cuentan, así que marca una tarea como hecha si la completaste. Consulta [Primeros pasos](welcome.md#things-to-try).
+Completar todas las tareas de un recorrido de **Cosas para probar** desbloquea el logro de ese recorrido, en la categoría **Explorador**. Hay uno por recorrido: **Recién salido del horno** para Esenciales, y luego **Reparto de lujo**, **Sonríe para la foto**, **Siempre en línea**, **Entre bambalinas**, **Guardián del trasfondo**, **Con el guion de mi lado**, **¡Tira iniciativa!**, **Susurrador de prompts**, **Decoración de interiores** y **Con todos los adornos**. En el nuevo diseño, también **Una pestaña más** y **De punta en blanco**. **Cada cosa en su lugar** y **A la caza de tormentas** pertenecían a recorridos que se integraron en Tu espacio de trabajo y Temas: si los obtuviste, se conservan, pero ya no se pueden obtener. Las tareas omitidas no cuentan, así que marca una tarea como hecha si la completaste. Consulta [Primeros pasos](welcome.md#things-to-try).
 
 El recorrido **Conceptos básicos de IA** y cada grupo de **A fondo** también tienen su logro: **Sin rueditas** por Conceptos básicos de IA, y luego **Visto y leído** (Conversation), **Actor de método** (Roleplay), **Abogado de las reglas** (Game), **A mover perillas** (Cualquier modo), **As de las tarjetas** (Personajes y tarjetas), **Fan de la letra pequeña** (Trucos de lorebooks), **Mago de las macros** (Trucos de prompts y macros), **Guardián de secretos** (Trucos de mensajes), **Maestro titiritero** (Agentes y conexiones), **Sonido y visión** (Voz, imágenes y música) y **Bajo el capó** (Temas y extensiones). Completar todas las guías de A fondo de todos los grupos desbloquea **Hasta el fondo**.
 

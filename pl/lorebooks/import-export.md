@@ -39,8 +39,8 @@ Zaimportowany lorebook od razu działa ze słowami kluczowymi. Jeśli korzystasz
 ## Eksportowanie lorebooka
 
 1. W **Biblioteka → Księgi wiedzy** kliknij lorebook, żeby go otworzyć.
-2. Kliknij **Eksportuj** u góry strony lorebooka.
-3. W oknie **Export Lorebook** (eksport lorebooka) wybierz format. Przeglądarka pobiera plik.
+2. Kliknij **⋯** u góry strony lorebooka, a potem **Eksportuj**.
+3. W oknie **Eksportuj lorebook** wybierz format. Przeglądarka pobiera plik.
 
 | Format | Co dostajesz | Do czego służy |
 | --- | --- | --- |

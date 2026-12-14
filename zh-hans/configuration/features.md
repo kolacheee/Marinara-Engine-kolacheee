@@ -3,25 +3,40 @@
 部分服务器行为是可选的。除了 **恢复已删除的聊天消息** 默认开启、让删除的消息可以通过 **撤销** 找回以外，所有开关初始都关闭。它们位于 **Settings**(设置) 的不同位置：
 
 - **Stable lorebook picks**(稳定的世界书抽选)、**Lorebook activation stats**(世界书激活统计) 和 **Vectors on for new lorebooks**(新世界书默认开启向量)：**Settings → Advanced → Lorebooks**(设置 → 高级 → 世界书)。
-- **Retry failed provider calls**(重试失败的服务商调用)：**设置 → 高级 → 超时与重试**。
-- **Recover deleted chat messages**(恢复已删除的聊天消息)：**设置 → 数据 → 备份与恢复**。
+- **Retry failed provider calls**(重试失败的服务商调用) 和 **加权 Shuffle**：**设置 → 高级 → 超时与重试**。
+- **Recover deleted chat messages**(恢复已删除的聊天消息)：**设置 → 数据 → 最近删除**。
 
-在经典布局中，在设置里搜索开关名称即可。
+也可以在设置里搜索开关名称：每个开关都有独立的搜索结果。
 
 更改立即生效，无需重启服务器或刷新页面。
 
 ## 概览
 
-| 开关 | 设置键 | 默认值 | 环境变量 |
-| --- | --- | --- | --- |
-| **Stable lorebook picks**(固定世界书选择) | `stableLorebookGroupPicks` | 关闭 | `LOREBOOK_STABLE_GROUP_WINNERS` |
-| **Retry failed provider calls**(重试失败的服务商调用) | `providerRetry` | 关闭 | `PROVIDER_RETRY_TRANSIENT_ERRORS` |
-| **Lorebook activation stats**(世界书激活统计) | `usageAndActivationStats` | 关闭 | 无 |
-| **Recover deleted chat messages**(恢复已删除的聊天消息) | `messageTrash` | 开启 | 无 |
-| **Vectors on for new lorebooks** | `newLorebookVectors` | 关闭 | `LOREBOOK_NEW_BOOK_VECTORS` |
-| **加权 Shuffle** | `weightedShuffle` | 关闭 | 无 |
+所有功能开关都列在这里，其他指南会链接到本节。
 
-在设置中搜索开关名称即可找到它。
+| 开关 | 默认值 | 设置中的位置 | 环境变量 | 是否需要重启 |
+| --- | --- | --- | --- | --- |
+| **Stable lorebook picks**(稳定的世界书抽选) | 关闭 | **设置 → 高级 → 世界书** | `LOREBOOK_STABLE_GROUP_WINNERS` | 否 |
+| **Retry failed provider calls**(重试失败的服务商调用) | 关闭 | **设置 → 高级 → 超时与重试** | `PROVIDER_RETRY_TRANSIENT_ERRORS` | 否 |
+| **Lorebook activation stats**(世界书激活统计) | 关闭 | **设置 → 高级 → 世界书** | 无 | 否 |
+| **Recover deleted chat messages**(恢复已删除的聊天消息) | 开启 | **设置 → 数据 → 最近删除** | 无 | 否 |
+| **Vectors on for new lorebooks** | 关闭 | **设置 → 高级 → 世界书** | `LOREBOOK_NEW_BOOK_VECTORS` | 否 |
+| **加权 Shuffle** | 关闭 | **设置 → 高级 → 超时与重试** | 无 | 否 |
+
+“是否需要重启”同时指开关和对应的环境变量：设置中的更改立即生效，`.env` 中变量的更改则在 Marinara 读取文件后生效（见[重启或热重载](../CONFIGURATION.md#restart-or-hot-reload)）。设置键列在[开关](#switches)一节。
+
+## .env 中的服务器开关
+
+这些不是功能开关，但它们会启用其他人写的代码或服务器功能，因此经常与功能开关一起被问到。它们默认都关闭，只能在 `.env` 中设置。
+
+| 变量 | 解锁的功能 | 是否需要重启 |
+| --- | --- | --- |
+| `CUSTOM_TOOL_SCRIPT_ENABLED` | 自定义工具编辑器中的 **Script**(脚本) 类型。见[自定义工具](../extending/custom-tools.md#script)。 | 否 |
+| `ENABLE_EXTERNAL_EXTENSIONS` | **设置 → 高级 → 安全** 中的 **允许导入第三方扩展** 开关。见[个人扩展](../extending/personal-extensions.md#allow-third-party-imports)。 | 否 |
+| `ENABLE_CUSTOM_AGENT_REPOS` | 开启 **允许导入自定义智能体** 后，**资料库 → 智能体 → 自定义来源** 下的 GitHub 智能体仓库。 | 否 |
+| `MULTIPLAYER_ENABLED` | 多人房间。见[可选的多人功能](../CONFIGURATION.md#optional-multiplayer)。 | 是 |
+
+“否”表示 Marinara 会自行读取 `.env` 的更改。之后刷新页面，让应用识别更改。如果关闭了 `.env` 监听（`MARINARA_ENV_WATCH=0`），则需要重启。
 
 ## 设置存储位置
 
@@ -86,7 +101,7 @@ API 是 `GET` 和 `PUT /api/app-settings/features`。`PUT` 替换整个对象，
 ## 优先级
 
 1. **环境变量。**只要设置了开关对应变量，无论开启还是关闭都优先于已保存开关。Settings 显示锁定状态及变量名。空值视为未设置。
-2. **已保存开关。**Settings > Advanced > Lorebooks 中保存的值。
+2. **已保存开关。**设置中保存的值，具体位置见[概览](#overview)表。
 3. **默认值。**关闭，只有 **恢复已删除的聊天消息** 默认开启。
 
 | 变量 | 控制项 | 值 |

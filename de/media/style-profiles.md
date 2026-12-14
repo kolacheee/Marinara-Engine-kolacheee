@@ -38,8 +38,8 @@ Der **Stiltext** jedes eingebauten Profils beschreibt ein Aussehen, etwa „Ausg
 Das Standardprofil gilt für jedes Bild, solange kein Chat und kein Bildmodell es überschreibt.
 
 1. Öffne **Bibliothek → Chat-Setups → Bildeinstellungen → Stile**.
-2. Öffne die Liste **Default style** (Standardstil).
-3. Wähl ein Profil.
+2. Wähl ein Profil in der Liste **Profile**. Wähl es auf einem Handy im Dropdown-Menü **Profile**.
+3. Klick auf **Als Standard festlegen**. Das Profil zeigt in der Liste **Standard**, und die Schaltfläche heißt **Der Standardstil**.
 
 Deine Auswahl wird sofort gespeichert, und neue Bilder verwenden sie.
 
@@ -47,14 +47,14 @@ Deine Auswahl wird sofort gespeichert, und neue Bilder verwenden sie.
 
 Ein mitgeliefertes Profil kannst du direkt bearbeiten, oder du nutzt **Clone** (Klonen), um das Original zu behalten und dir ein eigenes zu bauen.
 
-1. Öffne das Dropdown-Menü **Editing** (Bearbeiten) und wähl das Profil, das deiner Vorstellung am nächsten kommt.
-2. Klick auf **Clone**. Marinara erstellt eine Kopie, wählt sie zum Bearbeiten aus und macht sie sofort zu deinem app-weiten Standardstil.
+1. Wähl in der Liste **Profile** das Profil, das deiner Vorstellung am nächsten kommt.
+2. Klick auf **Klonen**. Marinara erstellt eine nach dem Original benannte Kopie mit dem Zusatz „Custom“, wählt sie zum Bearbeiten aus und macht sie sofort zu deinem app-weiten Standardstil.
 3. Ändere das Feld **Name** in etwas, das du wiedererkennst.
 4. Wähl eine **Prompt grammar** (Prompt-Grammatik, siehe nächster Abschnitt).
 5. Beschreibe unter **Style text** (Stiltext) den gewünschten Look in einfachen Worten. Schreibt eine KI den Bild-Prompt, wie beim Illustrator, bei Selfies und in Noodle, richtet sie sich nach deinem Stiltext, statt ihn zu kopieren. Andere Bilder, etwa Avatare, bekommen den Stiltext unter Umständen unverändert angehängt.
 6. Ergänze **Positive tags** (einzuschließende Wörter) und **Negative tags** (zu vermeidende Wörter).
-7. Öffne den Abschnitt **Per-image tags** (Tags pro Bildart), um für jede Bildart zusätzliche Tags zu hinterlegen (Avatar, Porträt, Selfie, Hintergrund, Illustration, Sprite).
-8. Dein Klon ist seit Schritt 2 der app-weite Standard. Willst du diese Rolle wieder an ein anderes Profil abgeben, öffne **Default style** und wähl das gewünschte Profil.
+7. Öffne den Tab **Tags pro Bild**, um für jede Bildart zusätzliche Tags zu hinterlegen (Avatar, Porträt, Selfie, Hintergrund, Illustration, Sprite).
+8. Dein Klon ist seit Schritt 2 der app-weite Standard. Willst du diese Rolle wieder an ein anderes Profil abgeben, wähl es unter **Profile** und klick auf **Als Standard festlegen**.
 
 Zwei Schaltflächen helfen bei der Verwaltung:
 
@@ -134,13 +134,13 @@ Marinara kann das Stilprofil aus drei Quellen nehmen. Die spezifischste Wahl gew
 
 1. Ein Profil, das für den aktuellen Chat oder das aktuelle Spiel gewählt wurde.
 2. Das Stilprofil am Bildmodell, unter **Local image defaults** (lokale Bild-Standardwerte) in dessen Editor.
-3. Der globale **Default style** in **Settings**.
+3. Der Standardstil, der unter **Bildeinstellungen → Stile** mit **Standard** markiert ist.
 
-Der Abschnitt **Local image defaults** erscheint nur bei AUTOMATIC1111 / SD Web UI, ComfyUI und NovelAI. Bei allen anderen Diensten greift direkt der globale **Default style**. Für ein Profil pro Modell öffnest du das Bildmodell, klappst **Local image defaults** auf und wählst in der Liste der Stilprofile ein Profil. Bleibt die Liste auf **Use global default** (globalen Standard verwenden), gilt weiterhin die globale Wahl. Kann Marinara aus dem Namen des Modells ein passendes Profil erraten, zeigt es eine Schaltfläche „Use ...“, die es mit einem Klick übernimmt.
+Der Abschnitt **Lokale Bild-Standardwerte** erscheint nur für die Dienste unter [Bildgenerierungsanbieter und Einrichtung](image-providers.md#local-image-defaults-per-connection): **SD Web UI (AUTOMATIC1111 / Forge)**, **ComfyUI**, **NovelAI**, **Draw Things**, **Arli AI**, **SwarmUI** und **RunPod Serverless (ComfyUI)**. Bei allen anderen Diensten greift der Standardstil. Für ein Profil pro Modell öffnest du das Bildmodell, klappst **Local image defaults** auf und wählst in der Liste der Stilprofile ein Profil. Bleibt die Liste auf **Use global default** (globalen Standard verwenden), gilt weiterhin die globale Wahl. Kann Marinara aus dem Namen des Modells ein passendes Profil erraten, zeigt es eine Schaltfläche „Use ...“, die es mit einem Klick übernimmt.
 
 ## Stil für ein einzelnes Bild
 
-Die Bildgeneratoren, die du selbst öffnest, zeigen unter dem Bildmodell die Zeile **Stil: <name> · Ändern**. Das sind der Avatar-Generator im Charakter- und Persona-Editor, **Mit KI erstellen** (Charakterbögen, Hintergründe, Sticker, Emoji und Lorebook-Cover) und der Sprite-Generator. Die Zeile zeigt zunächst den Stil des geöffneten Chats oder den Stil, den sein Chat-Setup oder seine Game-Einrichtung gewählt hat. Ist kein Chat geöffnet oder hat der Chat keinen Stil, zeigt sie in der oben genannten Reihenfolge den eigenen Stil des Bildmodells und danach den globalen **Standardstil**.
+Die Bildgeneratoren, die du selbst öffnest, zeigen unter dem Bildmodell die Zeile **Stil: <name> · Ändern**. Das sind der Avatar-Generator im Charakter- und Persona-Editor, **Mit KI erstellen** (Charakterbögen, Hintergründe, Sticker, Emoji und Lorebook-Cover) und der Sprite-Generator. Die Zeile zeigt zunächst den Stil des geöffneten Chats oder den Stil, den sein Chat-Setup oder seine Game-Einrichtung gewählt hat. Ist kein Chat geöffnet oder hat der Chat keinen Stil, zeigt sie in der oben genannten Reihenfolge den eigenen Stil des Bildmodells und danach den Standardstil.
 
 Wähl **Ändern**, um ein anderes Profil aus derselben Liste wie beim **Bildstil** des Chats auszuwählen. Die Auswahl gilt für die Bilder, die du erstellst, solange dieses Fenster geöffnet bleibt. Sie ändert weder den Chat noch das Bildmodell oder den globalen Standard. **Standard verwenden** kehrt zum ursprünglichen Stil zurück. Animierte Ausdrücke sind Videos; für sie blendet der Sprite-Generator die Zeile aus.
 

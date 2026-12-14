@@ -50,7 +50,7 @@ Darunter listet **Auf dieser Karte** die Teile auf, die die Karte verwendet: imm
 
 Während du unter **+ tag** ein Tag eingibst, erscheinen darunter passende Tags, die deine Bibliothek bereits verwendet. Klick auf eines (oder drück <kbd>↓</kbd> und <kbd>Enter</kbd>), um es in seiner vorhandenen Schreibweise hinzuzufügen. Unterscheidet sich dein eingegebenes Tag nur in der Groß- und Kleinschreibung von einem vorhandenen, übernimmt es dessen Schreibweise.
 
-Auf einem Tablet oder in einem schmalen Fenster ist das Bild klein und steht neben Kommentar, Erstellerzeile und Tags. Darunter stehen **Zuschneiden**, **Generieren** und **Ersetzen**. Tipp auf einem Handy auf das Bild, um **Zuschneiden**, **Generieren** und **Ersetzen** anzuzeigen; im Menü **⋯** findest du sie auch als **Bild zuschneiden**, **Bild generieren** und **Bild ersetzen**. Die Teile der Karte bilden eine seitlich scrollbare Schaltflächenreihe, die **+**-Teile eine zweite. So steht das erste Feld weit oben auf dem Bildschirm.
+Auf einem Tablet oder in einem schmalen Fenster ist das Bild klein und steht neben Kommentar, Erstellerzeile und Tags. Darunter stehen **Zuschneiden**, **Generieren** und **Ersetzen**. Auf einem Handy sind **Zuschneiden**, **Generieren** und **Ersetzen** kleine Symbol-Schaltflächen unter dem Bild (zeig darauf oder halte sie gedrückt, um den Namen zu sehen). Im Menü **⋯** oben rechts findest du sie auch als **Bild zuschneiden**, **Bild generieren** und **Bild ersetzen**. Die Teile der Karte bilden eine seitlich scrollbare Schaltflächenreihe, die **+**-Teile eine zweite. So steht das erste Feld weit oben auf dem Bildschirm.
 
 ### Der Inspektor in einem sehr breiten Fenster
 
@@ -90,7 +90,7 @@ Die Abschnitte unten behandeln **Details**, **Karte**, **Bilder**, **Stimme** un
 
 ## Details
 
-**Details** (der Abschnitt trägt den Titel **Metadaten**) enthält Angaben zu Identität und Organisation. Sie helfen dir, eine Karte zu sortieren, zu teilen und nachzuverfolgen. Die meisten gehen nicht an die KI.
+**Details** enthält Angaben zu Identität und Organisation. Sie helfen dir, eine Karte zu sortieren, zu teilen und nachzuverfolgen. Die meisten gehen nicht an die KI.
 
 - **Character ID**. Schreibgeschützt. Sie erscheint, sobald die Karte gespeichert ist. Mit **Copy** kopierst du sie.
 - **Name**. Der angezeigte Name. In Prompts steht er als `{{char}}`, ein Platzhalter, den Marinara durch den Namen des Charakters ersetzt.
@@ -98,8 +98,8 @@ Die Abschnitte unten behandeln **Details**, **Karte**, **Bilder**, **Stimme** un
 - **Creator**. Wer die Karte erstellt hat – für die Namensnennung, wenn du sie teilst.
 - **Version**. Die Versionsnummer der Karte, etwa `1.0`, die auch in exportierten Karten steht (Chub zeigt sie an). Eine neue Karte beginnt bei `1.0`. Du kannst jederzeit selbst eine Nummer eingeben. Ist **Versionsverlauf** an, steigt die Nummer nur dann um einen Schritt (1.0 → 1.1), wenn du oben im Editor **Version speichern** verwendest. **Speichern** behält die Nummer bei. Nichts anderes ändert sie: weder das Anlegen der Karte oder das Festlegen ihres ersten Bildes noch Änderungen aus dem Karteneditor eines Chats, Agenten, Professor Mari, Importe oder Exporte. Der Versionsverlauf behält frühere Versionen nur, solange dieser Schalter an ist. Ist der Schalter aus, bleibt die Nummer unverändert und **Version speichern** ist ausgeblendet.
 - **Talkativeness**. Ein Schieberegler von 0 bis 100 Prozent. Er legt fest, wie oft dieser Charakter in Gruppenchats spricht. Der Standard sind 50 Prozent.
-- **Tags**. Gib Tags (Schlagwörter) in das Feld zum Hinzufügen ein und drück <kbd>Enter</kbd> oder klick auf **Add**. Mehrere Tags trennst du mit Kommas. Das Feld schlägt Tags vor, die deine Bibliothek bereits nutzt, die meistgenutzten zuerst. Ein einzelnes Tag entfernst du über sein X, alle zusammen über **Remove All**.
-- **Creator Notes**. Private Notizen, die nie an die KI gehen.
+- **Tags**. Gib Tags (Schlagwörter) in das Feld zum Hinzufügen ein und drück <kbd>Enter</kbd> oder klick auf **Add**. Mehrere Tags trennst du mit Kommas. Das Feld schlägt Tags vor, die deine Bibliothek bereits nutzt, die meistgenutzten zuerst. Ein einzelnes Tag entfernst du über sein X, alle zusammen über **Alle entfernen**.
+- **Notizen des Erstellers**. Private Notizen, die nie an die KI gehen.
 
 **Beschreibung auf Felder aufteilen** ist eine Schaltfläche unter **Version**. Sie verschiebt gekennzeichneten Text (Persönlichkeit, Aussehen, Vorgeschichte, Szenario, Regeln, Beispieldialog) aus **Beschreibung** in eigene Felder. Zuerst siehst du eine kurze Zusammenfassung. Übernimmst du sie, wird die Karte gespeichert, und die unaufgeteilte Karte bleibt im Versionsverlauf erhalten. Die Schaltfläche ist inaktiv, solange **Beschreibung** leer ist.
 
@@ -107,7 +107,7 @@ Das Panel **Versionsverlauf** liegt ebenfalls hier. Siehe [Versionsverlauf](#ver
 
 ## Karte
 
-**Karte** ist der zentrale Schreibbereich. **Beschreibung** und **Dialog & Begrüßungen** werden immer angezeigt. Die anderen Felder erscheinen zunächst als **+**-Schaltflächen darunter (**Zusammenfassung**, **Persönlichkeit**, **Hintergrundgeschichte**, **Aussehen**, **Szenario**, **Öffentliche Zusammenfassung** und **Beispieldialog**). Klick auf eine, um das Feld hinzuzufügen. Jedes Feld zeigt eine geschätzte Token-Anzahl.
+**Karte** ist der zentrale Schreibbereich. **Beschreibung** und **Dialog & Begrüßungen** werden immer angezeigt. Die anderen Felder erscheinen zunächst als **+**-Schaltflächen in einer Reihe am Ende des Abschnitts **Karte**, unter dem letzten Feld: **+ Zusammenfassung**, **+ Persönlichkeit**, **+ Hintergrundgeschichte**, **+ Aussehen**, **+ Garderobe**, **+ Szenario**, **+ Öffentliche Zusammenfassung** und **+ Beispieldialog**. Enthält ein Feld bereits Text, wird es stattdessen als Feld angezeigt. Klick auf eine Schaltfläche, um das Feld hinzuzufügen. Jedes Feld zeigt eine geschätzte Token-Anzahl.
 
 | Feld | Was du schreibst | Geht an die KI |
 | --- | --- | --- |
@@ -194,7 +194,7 @@ Bevor du anfängst: Füg eine Verbindung zur Bildgenerierung hinzu. Die Schaltfl
 5. Klick auf **Generate**. Für einen weiteren Versuch klick auf **Regenerate**.
 6. Gefällt dir das Ergebnis, klick auf **Use Avatar**.
 
-Die Bildgröße stammt aus der Leinwand **Porträts** unter **Bibliothek → Chat-Setups → Bildeinstellungen → Leinwände**. Standardmäßig sind das 1024 mal 1024. Ist **Medien-Prompts vor dem Senden aussetzen** an, erscheint vor jeder Anfrage ein Prüfschritt für den Prompt.
+Die Bildgröße stammt aus der Leinwand **Porträts** unter **Bibliothek → Chat-Setups → Bildeinstellungen → Leinwände**. Standardmäßig sind das 1024 mal 1024. Ist **Prompts vor dem Senden prüfen** an, erscheint vor jeder Anfrage ein Prüfschritt für den Prompt.
 
 ## Stimme
 
@@ -208,17 +208,17 @@ Ist Text to Speech aus oder teilen sich alle Charaktere eine Stimme, ersetzt ein
 
 ## Erweitert
 
-**Erweitert** enthält Prompt-Einstellungen. Lass sie bei einem normalen Charakter leer. Sie gelten in Conversation, Roleplay und Game Mode. Ein Conversation- oder Game-Preset ändert den umgebenden Prompt, schaltet aber die Anweisungen nach dem Verlauf oder den Tiefen-Prompt des Charakters nicht aus.
+**Erweitert** enthält Prompt-Einstellungen. Lass sie bei einem normalen Charakter leer. Sie gelten in Conversation, Roleplay und Game Mode. In Conversation und Game liefert das Preset nur den Modus-Prompt (seinen Conversation- oder Game-Prompt). Es schaltet die Anweisungen nach dem Verlauf oder den Tiefen-Prompt des Charakters nicht aus.
 
 - **System-Prompt**. Charakterspezifische Anweisungen, die über den Charakterblock des aktiven Presets, den Conversation-Charakterkontext oder die Game-Charakterkarte hinzugefügt werden. Er ersetzt den Haupt-System-Prompt des Chats nicht, außer wie in SillyTavern: In einem Roleplay-Chat mit einem Charakter ersetzt ein System-Prompt mit `{{original}}` den **Main Prompt** des Presets. Dabei steht `{{original}}` für dessen Text.
 - **Post-History Instructions**. Text, der nach dem Chatverlauf steht, direkt bevor die KI schreibt, etwa „Stay in character“.
 - **Tiefen-Prompt**. Text, der in den Chatverlauf eingefügt wird. **Tiefe** gibt an, wie viele Nachrichten zurück: 0 ist direkt nach der neuesten Nachricht. Der Standard ist 4. **Rolle** ist **System**, **Nutzer** oder **Assistent**, standardmäßig System. Steht **Nachbearbeitung der Nachrichten** auf **Nachrichten derselben Rolle zusammenführen** (Standard), wird ein System-Tiefen-Prompt innerhalb der Nachricht gesendet, nach der er landet – deiner oder der KI-Nachricht. Siehe [Blick in den Prompt](../chats/peek-prompt.md).
 
-Der Abschnitt **Regex Scripts** enthält Suchen-und-Ersetzen-Skripte für genau diesen einen Charakter. Siehe [Regex-Skripte](../extending/regex-scripts.md).
+Der Abschnitt **Regex-Skripte** enthält Suchen-und-Ersetzen-Skripte für genau diesen einen Charakter. Siehe [Regex-Skripte](../extending/regex-scripts.md).
 
 ## Ein alternatives Feld in ausgewählten Chats verwenden
 
-Ein alternatives Feld gibt demselben Charakter in ausgewählten Chats eine andere Beschreibung, ein anderes Aussehen, eine andere Vorgeschichte oder ein anderes Detail. Alle anderen Chats behalten das Original. Unter jedem der acht Kartenfelder steht **Alternatives Feld hinzufügen**.
+Ein alternatives Feld gibt demselben Charakter in ausgewählten Chats eine andere Beschreibung, ein anderes Aussehen, eine andere Vorgeschichte oder ein anderes Detail. Alle anderen Chats behalten das Original. Unter jedem der acht Kartenfelder steht **Alternatives Feld hinzufügen**. Bei einem noch nicht hinzugefügten Feld fehlt diese Schaltfläche: Klick zuerst auf seine **+**-Schaltfläche am Ende des Abschnitts **Karte** (zum Beispiel **+ Hintergrundgeschichte**).
 
 1. Klick unter dem Feld, das du variieren möchtest, auf **Alternatives Feld hinzufügen**. Marinara kopiert den Text des Felds in eine neue Alternative.
 2. Optional: Klick auf ihren Titel, etwa **Hintergrundgeschichte – Alternative 1**, und gib einen Namen wie `Young` ein. Namen dürfen bis zu 60 Zeichen lang sein. Lässt du den Namen leer, bleibt der nummerierte Titel.

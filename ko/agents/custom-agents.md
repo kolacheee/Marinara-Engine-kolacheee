@@ -16,7 +16,7 @@
 8. **Prompt Template**(프롬프트 템플릿)에 에이전트 지시를 작성하세요.
 9. 편집기 위쪽에서 **Save**(저장)를 클릭하거나 <kbd>Ctrl</kbd>+<kbd>S</kbd>를 누르세요.
 
-이제 에이전트가 **Agents** 페이지의 **Your agents**(내 에이전트) 아래에 나타납니다. 사용하려면 채팅을 열고 **Chat settings**(채팅 설정)로 이동해 **Enable agents**(에이전트 활성화)를 켠 다음 **Custom Agents**(커스텀 에이전트)에서 에이전트를 추가하세요.
+이제 에이전트가 **Agents** 페이지의 **Your agents**(내 에이전트) 아래에 나타납니다. 사용하려면 채팅을 열고 **Chat settings**(채팅 설정)로 이동해 **Enable agents**(에이전트 활성화)를 켠 다음 **Custom agents**(커스텀 에이전트)에서 에이전트를 추가하세요.
 
 ## Pipeline Phase
 
@@ -88,7 +88,7 @@ Post-Processing 에이전트에는 **Turn Data Access**(턴 데이터 접근) �
 
 ### 이미지 에이전트의 채팅별 제어
 
-**Image generation** 능력이 있는 에이전트에는 **Chat settings → Agents → Custom Agents**에 제어 항목 2개가 더 생깁니다.
+**Image generation** 능력이 있는 에이전트에는 **Chat settings → Agents → Custom agents**에 제어 항목 2개가 더 생깁니다.
 
 - **Image model**(이미지 연결): 이 채팅에서만 이 에이전트의 이미지 연결을 재정의합니다. 에이전트 자체 설정을 유지하려면 **Agent default**(에이전트 기본값)로 두세요. 채팅의 **Image style**(이미지 스타일)도 사용자 지정 에이전트 이미지에 적용됩니다.
 - **Camera button**: 활성화 키워드를 기다리지 않고 지금 바로 이미지를 만듭니다. 에이전트 템플릿이 프롬프트를 작성하지 않으면 이미지 대신 오류 토스트가 표시됩니다.
@@ -97,7 +97,7 @@ Post-Processing 에이전트에는 **Turn Data Access**(턴 데이터 접근) �
 
 기본적으로 에이전트는 평소 주기(얼마나 자주 실행되는지)대로 실행됩니다. **Activation Keywords**(활성화 키워드)를 쓰면 장면과 관련이 없을 때 에이전트를 건너뛰므로 토큰이 절약됩니다.
 
-1. **Activation Keywords**에 키워드나 문구를 한 줄에 하나씩 입력하세요. 예를 들면 `tavern`이나 `secret door`입니다.
+1. **Activation Keywords**에 키워드나 문구를 쉼표로 구분해 입력하세요. 예를 들면 `tavern, secret door`입니다. 한 줄에 하나씩 입력해도 됩니다.
 2. **Scan Depth**(깊이 스캔)에 검색할 최근 메시지 개수를 지정하세요. 기본값은 5이고 최대는 200입니다.
 
 그러면 해당 메시지에 키워드가 나타날 때만 에이전트가 실행됩니다. 입력란을 비우면 필터가 꺼집니다. 주기와 활성화 질문은 계속 적용됩니다.
@@ -151,7 +151,7 @@ Post-Processing 에이전트에는 **Turn Data Access**(턴 데이터 접근) �
    ```
 
 5. **Save**를 클릭하세요.
-6. Roleplay 채팅을 열고 **Chat settings**에서 **Enable agents**를 켠 다음 **Custom Agents**에서 에이전트를 추가하세요.
+6. Roleplay 채팅을 열고 **Chat settings**에서 **Enable agents**를 켠 다음 **Custom agents**에서 에이전트를 추가하세요.
 
 답변이 끝날 때마다 에이전트가 다음과 같은 JSON을 반환합니다.
 
@@ -163,7 +163,7 @@ Marinara는 `editedText`를 답변에 갈아 끼웁니다. `changes`에 담긴 �
 
 ## 에이전트 가져오기와 내보내기
 
-에이전트 하나를 내보내려면 편집기 위쪽 막대에서 **Export agent**(에이전트 내보내기) 버튼(업로드 아이콘)을 클릭하거나, **Library → Agents**의 **Your agents** 아래에서 해당 에이전트의 **⋯** 메뉴에 있는 **Export**(내보내기)를 고르세요. 파일에는 에이전트의 프롬프트와 설정이 들어 있으며, 사용자 지정 도구 정의는 절대 들어가지 않습니다. 여러 에이전트를 한 번에 내보내려면 **Select**(선택) 버튼(**Agents** 제목 옆의 체크 아이콘)을 클릭하고, **Your agents** 아래에서 에이전트를 고른 다음, 아래쪽 막대에서 **Export**를 클릭하세요. 같은 **⋯** 메뉴에 **Duplicate**(복제)와 **Delete**(삭제)도 있습니다.
+에이전트 하나를 내보내려면 편집기 위쪽의 **⋯** 메뉴에서 **Export**(내보내기)를 고르거나, **Library → Agents**의 **Your agents** 아래에서 해당 에이전트의 **⋯** 메뉴에 있는 **Export**를 고르세요. 파일에는 에이전트의 프롬프트와 설정이 들어 있으며, 사용자 지정 도구 정의는 절대 들어가지 않습니다. 여러 에이전트를 한 번에 내보내려면 **Select**(선택) 버튼(**Agents** 제목 옆의 체크 아이콘)을 클릭하고, **Your agents** 아래에서 에이전트를 고른 다음, 아래쪽 막대에서 **Export**를 클릭하세요. 같은 **⋯** 메뉴에 **Duplicate**(복제)와 **Delete**(삭제)도 있습니다.
 
 외부 가져오기는 기본적으로 잠겨 있습니다.
 

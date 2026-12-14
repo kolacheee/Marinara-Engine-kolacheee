@@ -18,7 +18,7 @@
 2. `check_weather`처럼 소문자 snake_case로 이름을 입력하세요. AI가 호출할 때 쓰는 이름과 정확히 같습니다. 이름은 소문자로 시작하고, 그다음부터는 소문자, 숫자, 밑줄을 사용합니다.
 3. **Description**(설명)을 채우세요. AI가 이 글을 읽고 언제 도구를 호출할지 판단하므로, AI에게 주는 지시처럼 쓰세요. 예: `Get the current weather for a city the user names.`
 4. 도구에 필요한 파라미터를 추가하세요([파라미터 추가하기](#add-parameters) 참고).
-5. **Execution Type**(실행 유형)을 고르세요. **Static Result**, **Webhook**(웹훅), **Script**(스크립트) 중 하나입니다.
+5. **Execution Type**(실행 유형) 드롭다운에서 **Static Result**, **Webhook**(웹훅), **Script**(스크립트) 중 하나를 고르세요. 드롭다운 아래에 해당 유형의 설명이 표시됩니다.
 6. 고른 유형의 입력란을 채우세요([실행 유형 고르기](#choose-an-execution-type) 참고).
 7. **Save**(저장)를 클릭하세요. 버튼 근처에 초록색 **Saved**(저장됨) 표시가 잠깐 나타납니다.
 
@@ -37,7 +37,7 @@
 - 도구의 **⋯**를 클릭하거나 도구를 오른쪽 클릭하면 **Export**(내보내기), **Select**(선택), **Delete**(삭제)가 나옵니다.
 - 목록 위의 **Select**로 도구 여러 개를 고른 다음 목록 아래 바에서 **Export**나 **Delete**를 할 수 있습니다.
 
-클래식 레이아웃에서는 **Functions** 헤더에 **Create function**(함수 만들기), **Import functions from ZIP or JSON**(ZIP 또는 JSON에서 기능 가져오기), **Export functions to ZIP**(기능을 ZIP으로 내보내기)이 있고, 각 행에는 **Edit function**(함수 편집)과 **Delete Function**(함수 삭제)이 있습니다.
+클래식 레이아웃에서는 **Tools**(도구) 헤더에 **Create tool**(함수 만들기), **Import tools from ZIP or JSON**(ZIP 또는 JSON에서 기능 가져오기), **Export tools to ZIP**(기능을 ZIP으로 내보내기)이 있고, 각 행에는 **Edit tool**(함수 편집)과 **Delete tool**(도구 삭제)이 있습니다.
 
 <a id="add-parameters"></a>
 
@@ -61,7 +61,7 @@
 
 ### Static Result
 
-**Static Result** 도구는 매번 같은 문구를 돌려줍니다. 바깥 서비스가 필요 없습니다. 카드에는 **Returns a fixed string when called.**라고 적혀 있습니다.
+**Static Result** 도구는 매번 같은 문구를 돌려줍니다. 바깥 서비스가 필요 없습니다. 설명에는 **Returns a fixed string when called.**라고 적혀 있습니다.
 
 입력란은 여러 줄을 넣을 수 있는 상자인 **Static Result** 하나뿐입니다. 비워 두면 도구는 `OK`를 돌려줍니다.
 
@@ -75,7 +75,7 @@ AI가 `store_hours`를 호출하면 그 문구를 도구 이름 및 자신이 �
 
 ### Webhook
 
-**Webhook** 도구는 호출 내용을 웹 주소로 보내고 그 서비스의 답을 AI에게 돌려줍니다. 웹훅은 데이터를 받아서 데이터를 돌려주는 주소입니다. 카드에는 **Sends a POST request to an external URL.**이라고 적혀 있습니다.
+**Webhook** 도구는 호출 내용을 웹 주소로 보내고 그 서비스의 답을 AI에게 돌려줍니다. 웹훅은 데이터를 받아서 데이터를 돌려주는 주소입니다. 설명에는 **Sends a POST request to an external URL.**이라고 적혀 있습니다.
 
 입력란은 **Webhook URL**(웹훅 URL) 하나뿐입니다. 앱은 POST 요청을 보냅니다. POST 요청은 웹 서비스에 데이터를 보내는 방식입니다. 본문은 구조화된 데이터를 담는 일반 텍스트 형식인 JSON이며, 모양은 다음과 같습니다.
 
@@ -106,9 +106,9 @@ AI가 `city`를 Tokyo로 지정해 호출하면 서비스가 날씨를 찾아보
 
 ### Script
 
-**Script** 도구는 서버에서 짧은 JavaScript 코드를 실행하고 결과를 돌려줍니다. JavaScript는 널리 쓰이는 프로그래밍 언어입니다. 카드에는 **Runs a JavaScript expression server-side.**라고 적혀 있습니다.
+**Script** 도구는 서버에서 짧은 JavaScript 코드를 실행하고 결과를 돌려줍니다. JavaScript는 널리 쓰이는 프로그래밍 언어입니다. 설명에는 **Runs a JavaScript expression server-side.**라고 적혀 있습니다.
 
-스크립트 도구는 기본적으로 꺼져 있습니다. 서버에서 켜지 않았다면 **Script** 카드가 회색으로 비활성화되고 주황색 **Script disabled**(스크립트 비활성화됨) 표시가 나타납니다. 켜려면 서버 관리자가 서버의 `.env` 파일에 다음 줄을 넣고 Marinara를 다시 시작해야 합니다.
+스크립트 도구는 기본적으로 꺼져 있습니다. 서버에서 켜지 않았다면 **Execution Type** 드롭다운의 **Script**가 회색으로 비활성화되고 주황색 배너에 **Script tools are disabled on this server.**(이 서버에서는 스크립트 도구가 비활성화되어 있습니다.)가 표시됩니다. 켜려면 서버 관리자가 서버의 `.env` 파일에 다음 줄을 넣어야 합니다. Marinara가 변경을 자동으로 인식하므로 재시작은 필요 없습니다([기능 스위치](../configuration/features.md#server-switches-in-env) 참고). 그다음 페이지를 새로 고치세요.
 
 ```text
 CUSTOM_TOOL_SCRIPT_ENABLED=true
@@ -133,7 +133,7 @@ AI가 `x`를 2로, `y`를 3으로 지정해 호출하면 도구는 합계 5를 �
 
 샌드박스는 운영체제 수준의 완전한 격리가 아닙니다. 도구를 만들 수 있는 사람은 여전히 CPU나 메모리를 낭비하는 스크립트를 작성할 수 있습니다. 스크립트 도구는 믿을 수 있는 서버에서만 켜고, 다른 사람이 작성한 스크립트는 주의해서 다루세요.
 
-작동하지 않는 경우: **Script** 카드가 회색으로 비활성화되어 있다면 관리자에게 `CUSTOM_TOOL_SCRIPT_ENABLED=true`를 설정하고 다시 시작해 달라고 요청하세요.
+작동하지 않는 경우: **Script**가 회색으로 비활성화되어 있다면 관리자에게 `CUSTOM_TOOL_SCRIPT_ENABLED=true`를 설정해 달라고 요청한 다음 페이지를 새로 고치세요.
 
 ### 숨겨진 채팅 컨텍스트 포함하기
 
@@ -165,7 +165,7 @@ AI가 `x`를 2로, `y`를 3으로 지정해 호출하면 도구는 합계 5를 �
 2. 원하는 도구를 체크하세요. 목록에는 기본 제공 도구와 사용자 지정 도구가 섞여 있습니다.
 3. **Add selected**(선택 항목 추가)를 클릭하세요.
 
-도구를 하나라도 추가하면 그 채팅에서는 추가한 도구만 작동합니다. 선택 창의 **New custom function**(새 사용자 지정 함수)은 도구 편집기로 바로 이동합니다.
+도구를 하나라도 추가하면 그 채팅에서는 추가한 도구만 작동합니다. **Add functions** 아래의 **New custom function**(새 사용자 지정 함수) 버튼은 새 도구를 위한 도구 편집기를 엽니다.
 
 Game 채팅은 도구 계획에 별도의 연결을 쓸 수 있습니다. 비용과 동작은 [선택적 도구 계획과 로어 검색](../game/getting-started.md#optional-tool-planning-and-lore-searches)을 참고하세요.
 
@@ -183,9 +183,11 @@ Game 채팅은 도구 계획에 별도의 연결을 쓸 수 있습니다. 비용
 
 ## 도구 내보내기와 가져오기
 
-- 도구 하나를 내보내려면 그 도구를 열고 **Export tool**을 클릭하세요. `.json` 파일로 저장됩니다.
-- 도구 전체를 내보내려면 **Export tools to ZIP**을 클릭하세요.
-- 가져오려면 **Import tools from ZIP or JSON**을 클릭하고 `.json` 또는 `.zip` 파일을 고르세요. 몇 개를 가져왔는지 메시지로 알려 줍니다.
+- 도구 하나를 내보내려면 그 도구를 열고 편집기 위쪽의 **⋯** 메뉴에서 **Export**를 고르거나, 목록에서 도구의 **⋯** 메뉴에 있는 **Export**를 고르세요. `.json` 파일로 저장됩니다.
+- 도구 전체를 내보내려면 목록 위쪽의 **Export all**(모두 내보내기)을 클릭하세요.
+- 가져오려면 목록 위쪽의 **Import**를 클릭하고 `.json` 또는 `.zip` 파일을 고르세요. 가져온 도구 수가 메시지로 표시됩니다.
+
+클래식 레이아웃에서는 **Export tool**(함수 내보내기), **Export tools to ZIP**(기능을 ZIP으로 내보내기), **Import tools from ZIP or JSON**(ZIP 또는 JSON에서 기능 가져오기)입니다.
 
 내보낼 때는 저장된 **Webhook URL**이 모두 빠집니다. 웹훅 도구를 가져온 뒤에는 주소를 다시 입력하세요.
 

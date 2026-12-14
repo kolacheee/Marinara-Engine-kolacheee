@@ -10,7 +10,7 @@ Obaj agenci są dostępni w **Biblioteka → Agenci**, na zakładce **Wszystkie*
 
 1. Otwórz **Biblioteka → Agenci** i zainstaluj **2D Avatars**, **3D Avatars** albo obu agentów. Żaden z nich nie wymaga restartu.
 2. Skonfiguruj każdy awatar na stronie agenta (zobacz [Konfigurowanie awatara](#set-up-an-avatar)).
-3. W czacie w trybie Roleplay albo Game otwórz **Ustawienia czatu → Agents → Misc Agents** (ustawienia czatu, agenci, agenci różni) i dodaj agenta.
+3. W czacie w trybie Roleplay albo Game otwórz **Ustawienia czatu → Agenci → Postacie ożywają** i dodaj agenta.
 
 Awatar pojawia się w czacie w trybie Roleplay, Visual Novel albo Game, gdy agenci są włączeni, a odpowiedni agent jest dodany. Działa z agentem Expression Engine i bez niego. Awatar nie ukrywa sprite'a całej sylwetki, więc jeśli awatar ma go zastąpić, wyłącz ten sprite samodzielnie. Awatary stoją tam, gdzie stałby sprite całej sylwetki, i mają ten sam rozmiar.
 
@@ -41,7 +41,7 @@ Układ jest zapisywany dla tego czatu na tym urządzeniu. Nie synchronizuje się
 
 ### Gdzie leżą pliki awatarów
 
-Importowane pliki są sprawdzane przed zapisaniem. Jedynym limitem rozmiaru jest zwykły limit wgrywania na serwerze. Pliki leżą w folderze danych w `avatar-models/<character or persona>/<id>/`, obok pliku `avatar.json` z ustawieniami. Kopie zapasowe i eksporty profilu obejmują ten folder. Usunięcie postaci lub persony usuwa jej awatar, podobnie jak wyczyszczenie wszystkich **Characters** (postacie), **Personas** (persony) albo **Media & Assets** (multimedia i zasoby) w **Ustawienia → Dane → Usuń dane**. Eksport karty postaci nigdy nie zawiera awatarów.
+Importowane pliki są sprawdzane przed zapisaniem. Jedynym limitem rozmiaru jest zwykły limit wgrywania na serwerze. Pliki leżą w folderze danych w `avatar-models/<character or persona>/<id>/`, obok pliku `avatar.json` z ustawieniami. Kopie zapasowe i eksporty profilu obejmują ten folder. Usunięcie postaci lub persony usuwa jej awatar, podobnie jak wyczyszczenie wszystkich **Characters** (postacie), **Personas** (persony) albo **Multimedia i zasoby** w **Ustawienia → Dane → Usuń dane**. Eksport karty postaci nigdy nie zawiera awatarów.
 
 ### Czaty grupowe
 
@@ -213,7 +213,7 @@ Na stronie **2D Avatars** wybierz postać lub personę, a potem użyj sekcji **M
 
 1. Wybierz **Wszystkie miny** (wszystkie miny), czyli wszystkie 29 emocji, **Główne miny** (główne miny), czyli sześć głównych, albo wybierz miny samodzielnie. Każda dodatkowa emocja jest w wierszu swojej głównej miny, dopóki nie ma własnej miny. **Brakujące twarze** wybiera twarze jeszcze niezapisane.
 2. Miny są rysowane partiami, najpierw główne. Starsze modele GPT Image rysują jedną minę na obrazek. Obrazek, którego nie udało się utworzyć, jest ponawiany raz. Jeśli znów się nie uda, tworzenie zatrzymuje się z przyciskiem **Ponów obraz** (ponowienie obrazka). **Anuluj** (anuluj) zachowuje już utworzone miny. **Sprawdź prompt** pokazuje prompt i powód błędu obrazu. Popraw i kliknij **Ponów obraz**; zmiana dotyczy tylko tego obrazu.
-3. Przy włączonej opcji **Expose media prompts before sending** (pokazywanie promptów mediów przed wysłaniem) przeglądasz wszystkie prompty naraz, zanim zostanie wysłany pierwszy. Każda mina jest rysowana z otwartymi oczami i zamkniętymi ustami, żeby obrazki mrugania i mówienia miały co zamykać i otwierać.
+3. Przy włączonej opcji **Przeglądaj prompty przed wysłaniem** przeglądasz wszystkie prompty naraz, zanim zostanie wysłany pierwszy. Każda mina jest rysowana z otwartymi oczami i zamkniętymi ustami, żeby obrazki mrugania i mówienia miały co zamykać i otwierać.
 4. Marinara rysuje miny na jednolitym kolorze, usuwa go i zapisuje je jako sprite'y postaci lub persony. Nowy sprite zastępuje sprite o tej samej nazwie, więc jeśli chcesz zachować stary, zmień nazwę w ostatnim kroku.
 
 Pod **Utwórz miny z awatara** wiersz, np. `Faces saved: 24 of 29. Missing: Love, Relief, Confusion, Fear, Realization.`, liczy zapisane sprite’y, więc działa po powrocie. Liczy się nazwa twarzy w dowolnym folderze, np. `happy`, `Happy`, `happy_2`. Inna, np. `joy`, pozostawia happy jako brakującą. Po przerwaniu **Utwórz brakujące twarze** otwiera kreator z samymi brakującymi. **Brakujące twarze** nigdy nie wybiera zapisanych.
@@ -227,7 +227,7 @@ Każda mina, którą awatar pokazuje dla jakiejś emocji, to jeden wiersz z jej 
 Wiersz pod tytułem liczy wszystkie obrazy, np. `Pictures saved: 40 of 58. Still to make: 8. Waiting for a missing face: 10.` Niezrobiona twarz nie ma wiersza, bo jej obrazy wymagają źródła. Usunięty sprite też pozostawia je w oczekiwaniu. Własna twarz pod inną nazwą, np. `scared` dla fear, używa swoich obrazów i nie czeka. Ostatnia karta wymienia twarze do stworzenia z **Utwórz brakujące twarze**. Zapis dodaje wiersze i zachowuje wcześniejsze obrazy.
 
 1. Sprawdź **Image model** (model obrazów; twoje domyślne połączenie do generowania obrazów jest wybrane automatycznie).
-2. Kliknij **Make** (utworzenie) przy jednym brakującym obrazku albo przycisk **Make N pictures** (tworzenie N obrazków), żeby utworzyć wszystkie. Każdy obrazek to jedno zapytanie o obraz. Przy włączonej opcji **Expose media prompts before sending** (w ustawieniach) najpierw widzisz każdy prompt i możesz go edytować.
+2. Kliknij **Make** (utworzenie) przy jednym brakującym obrazku albo przycisk **Make N pictures** (tworzenie N obrazków), żeby utworzyć wszystkie. Każdy obrazek to jedno zapytanie o obraz. Przy włączonej opcji **Przeglądaj prompty przed wysłaniem** (w ustawieniach) najpierw widzisz każdy prompt i możesz go edytować.
 3. Nowe obrazki pojawiają się po kolei. Przy udanych wybierz **Keep** (zachowanie), a przy pozostałych **Try again** (ponowna próba). **Try again** rysuje też od nowa obrazek, który już masz. Rysowany ponownie obrazek pozostaje przyciemniony, z kołowrotkiem. **Cancel** zatrzymuje rysowanie, także na serwerze. Jeśli **Try again** się nie uda, zostaje stary obrazek. Aby utworzyć zachowany obrazek od nowa, najpierw wybierz **Kept** (zachowany), żeby z niego zrezygnować.
 4. Wybierz **Save kept pictures** (zapisanie zachowanych obrazków). Stają się one obrazkami mrugania i mówienia awatara i leżą obok kopii sprite'a, z którego powstały, więc zawsze się pokrywają. Jeśli przed zapisaniem podmienisz sprite, utwórz jego obrazki ponownie.
 
@@ -244,7 +244,7 @@ Niektóre połączenia nie potrafią edytować obrazów, na przykład Pollinatio
 
 Wygenerowany awatar mesh porusza głową, oczami, brwiami i ustami, a mruga i mówi własnymi powiekami i ustami. Włosy poruszają się razem z głową. Dłonie, pojedyncze kosmyki i zwisające akcesoria nie poruszają się osobno. Małe sprite'y są budowane z większej kopii, żeby usta pasowały do twarzy. Gdy twarz wypełnia większość dużego sprite'a, używana jest mniejsza kopia, żeby tworzenie trwało krótko.
 
-Twój sprite trafia do połączenia do generowania obrazów przy obrazkach mrugania i mówienia (oraz do jego zapasowego połączenia do generowania obrazów, jeśli jest ustawione i przyjmuje obraz referencyjny), a do modelu czatu przy awatarze mesh. Połączenie, które nie potrafi edytować obrazów, dostaje tylko prompt, który zawiera wygląd. Prompty są częścią agenta 2D Avatars. Przy włączonej opcji **Expose media prompts before sending** możesz przeczytać i zmienić każdy prompt. Przy włączonym trybie diagnostycznym każdy prompt trafia do logu serwera.
+Twój sprite trafia do połączenia do generowania obrazów przy obrazkach mrugania i mówienia (oraz do jego zapasowego połączenia do generowania obrazów, jeśli jest ustawione i przyjmuje obraz referencyjny), a do modelu czatu przy awatarze mesh. Połączenie, które nie potrafi edytować obrazów, dostaje tylko prompt, który zawiera wygląd. Prompty są częścią agenta 2D Avatars. Przy włączonej opcji **Przeglądaj prompty przed wysłaniem** możesz przeczytać i zmienić każdy prompt. Przy włączonym trybie diagnostycznym każdy prompt trafia do logu serwera.
 
 ## Tworzenie własnego modelu
 

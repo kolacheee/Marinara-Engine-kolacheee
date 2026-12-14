@@ -136,6 +136,7 @@ Wartości podaje się w milisekundach, chyba że nazwa mówi inaczej. Wartości 
 | Zmienna | Domyślnie | Do czego służy |
 | --- | --- | --- |
 | `CHAT_GENERATION_TIMEOUT_MS` | `300000` (5 min) | Limit czasu do pierwszego tokenu i przerwy między fragmentami dla odpowiedzi w trybach Conversation, Roleplay i Game. Także budżet czasu dla zadań w tle bez własnego limitu (Professor Mari, odświeżanie zakładki Noodle, odpowiedzi w zakładce Slurp). Zakres `10000`-`3600000`. Nie zmienia limitów dla agentów, multimediów, embeddingów ani narzędzi. |
+| `FALLBACK_FIRST_OUTPUT_TIMEOUT_MS` | `90000` (90 s) | Tylko dla modelu z ustawionym modelem **Jeśli zawiedzie**: jak długo może milczeć przed pierwszymi słowami. Po tym czasie odpowiada zamiast niego model **Jeśli zawiedzie**. Rozumowanie przesyłane strumieniowo przez model liczy się jako słowa. Zakres `10000`-`3600000`. Modele bez modelu **Jeśli zawiedzie** zachowują `CHAT_GENERATION_TIMEOUT_MS`. |
 | `AGENT_CALL_TIMEOUT_MS` | `300000` (5 min) | Najdłuższa cisza przed jednym wywołaniem modelu przez agenta lub w jego trakcie, również dla agentów do pobrania. Napływające dane odnawiają ten limit. Zakres `10000`-`3600000`. Agent Illustrator zachowuje co najmniej swój wbudowany 30-minutowy limit bezczynności. |
 | `GAME_DYNAMIC_IMAGE_PROMPT_TIMEOUT_MS` | `45000` (45 s) | Górna granica łącznego czasu wywołania modelu, które zamienia scenę w trybie Game na prompt obrazu. Zakres `10000`-`3600000`. |
 | `EMBEDDING_TIMEOUT_MS` | `300000` (5 min) | Czas na jedno żądanie embeddingu. |
@@ -192,7 +193,7 @@ Jak podłączyć model lokalny albo samodzielnie hostowany, opisuje przewodnik [
 
 ## Przełączniki funkcji
 
-Opcjonalne zachowania serwera, na przykład ponawianie nieudanych wywołań dostawcy (**Ustawienia → Zaawansowane → Limity czasu i ponawianie**) albo utrzymywanie stałych wyborów grup lorebooka (**Ustawienia → Zaawansowane → Księgi wiedzy**), mają przełączniki w ustawieniach. Wszystkie są domyślnie wyłączone. Kilka z nich ma zmienną, która po ustawieniu wygrywa z przełącznikiem. Zobacz [Przełączniki funkcji](configuration/features.md).
+Opcjonalne zachowania serwera, na przykład ponawianie nieudanych wywołań dostawcy (**Ustawienia → Zaawansowane → Limity czasu i ponawianie**) albo utrzymywanie stałych wyborów grup lorebooka (**Ustawienia → Zaawansowane → Księgi wiedzy**), mają przełączniki w ustawieniach. Wszystkie są początkowo wyłączone poza opcją **Odzyskuj usunięte wiadomości czatu**, która jest włączona. Kilka z nich ma zmienną, która po ustawieniu wygrywa z przełącznikiem. [Przełączniki funkcji](configuration/features.md#overview) zawierają jedną tabelę wszystkich przełączników: ich wartości domyślne, położenie w ustawieniach, zmienne i informacje o tym, czy zmiana wymaga restartu. Wymieniają też przełączniki dostępne tylko w pliku `.env` dla skryptów, rozszerzeń innych twórców, repozytoriów agentów i gry wieloosobowej.
 
 ## Powiadomienia Marinara
 

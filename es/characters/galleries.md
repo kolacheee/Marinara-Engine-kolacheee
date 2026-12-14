@@ -4,7 +4,7 @@ La **Gallery** (Galería), parte de la pestaña **Images** (Imágenes) de los ed
 
 ## Encontrar la galería
 
-Cada personaje y cada persona tiene su propia galería. Abre el personaje en el Character Editor o la persona en el Persona Editor, haz clic en la pestaña **Images** y luego en **Gallery** en su parte superior. La galería de un personaje se titula **Character Gallery**, y la de una persona, **Persona Gallery**. Ambas funcionan igual.
+Cada personaje y cada persona tiene su propia galería. Abre el personaje en el Character Editor o la persona en el Persona Editor, haz clic en la pestaña **Images** y luego en **Gallery** en su parte superior. La galería de un personaje se titula **Galería del personaje**, y la de una persona, **Galería de la persona**. Ambas funcionan igual.
 
 La galería tiene dos subpestañas:
 
@@ -123,7 +123,7 @@ Cualquier imagen de la galería de un personaje se puede mostrar dentro del text
 
 Funciona en:
 
-- **First Message**, **Alternate Greetings** y **Example Dialogue** de la tarjeta del personaje. La vista previa de Markdown del campo muestra la imagen mientras editas.
+- **First Message**, **Saludos alternativos** y **Example Dialogue** de la tarjeta del personaje. La vista previa de Markdown del campo muestra la imagen mientras editas.
 - Cualquier mensaje que envíe un personaje, en el modo Roleplay y en el modo Conversation.
 - Chats grupales. En una respuesta con varios hablantes, `self` se resuelve para cada hablante. Si la galería del hablante no tiene el archivo, Marinara lo busca en los demás personajes del chat, en el orden del chat. Si dos personajes tienen el mismo nombre de archivo, tiene prioridad la imagen del propio hablante.
 
@@ -137,9 +137,9 @@ Un enlace completo contiene el id interno del personaje, y los ids se vuelven a 
 
 ### Guardar imágenes web de los saludos
 
-Muchas tarjetas muestran en sus saludos imágenes de otros sitios web, y esos enlaces pueden romperse. Cuando **First Message** o **Alternate Greetings** muestran imágenes web, **Dialogue & Greetings** (Diálogo y saludos iniciales) tiene un botón **Save images locally** (Guardar imágenes localmente).
+Muchas tarjetas muestran en sus saludos imágenes de otros sitios web, y esos enlaces pueden romperse. Cuando **First Message** o **Saludos alternativos** muestran imágenes web, **Diálogo y saludos iniciales** tiene un botón **Save images locally** (Guardar imágenes localmente).
 
-1. Abre la pestaña **Card** (Tarjeta) y busca **Dialogue & Greetings**.
+1. Abre la pestaña **Card** (Tarjeta) y busca **Diálogo y saludos iniciales**.
 2. Haz clic en **Save images locally**. Marinara descarga las imágenes en la galería y cambia cada enlace por una referencia `card://self/gallery/...`.
 3. Haz clic en **Save** (Guardar) para conservar los enlaces nuevos.
 

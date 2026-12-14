@@ -10,7 +10,7 @@ Les deux agents sont dans **Library → Agents** (Bibliothèque → Agents), dan
 
 1. Ouvre **Library → Agents** et installe **2D Avatars**, **3D Avatars** ou les deux. Aucun des deux ne demande de redémarrage.
 2. Configure chaque avatar sur la page de l'agent (voir [Configurer un avatar](#set-up-an-avatar)).
-3. Dans un chat Roleplay ou Game, ouvre **Réglages du chat → Agents → Misc Agents** (réglages du chat → Agents → agents divers) et ajoute l'agent.
+3. Dans un chat Roleplay ou Game, ouvre **Réglages du chat → Agents → Les personnages prennent vie** et ajoute l'agent.
 
 Un avatar s'affiche dans un chat Roleplay, Visual Novel ou Game quand les agents sont activés et que l'agent correspondant est ajouté. Il fonctionne avec ou sans l'agent Expression Engine. L'avatar ne masque pas le sprite en pied : désactive-le toi-même si l'avatar le remplace. Les avatars se placent là où serait le sprite en pied et prennent sa taille.
 
@@ -41,7 +41,7 @@ La disposition est enregistrée pour ce chat sur cet appareil. Elle ne se synchr
 
 ### Où se trouvent les fichiers d'avatar
 
-Les fichiers importés sont vérifiés avant d'être stockés. La seule limite de taille est la limite de téléversement habituelle du serveur. Les fichiers se trouvent dans le dossier de données, sous `avatar-models/<character or persona>/<id>/`, à côté d'un fichier `avatar.json` qui contient les réglages. Les sauvegardes et les exports de profil incluent ce dossier. Supprimer un personnage ou un persona supprime son avatar, tout comme vider entièrement **Characters** (personnages), **Personas** ou **Media & Assets** (médias et ressources) dans **Paramètres → Données → Supprimer les données**. Les exports de fiches de personnage n'incluent jamais les avatars.
+Les fichiers importés sont vérifiés avant d'être stockés. La seule limite de taille est la limite de téléversement habituelle du serveur. Les fichiers se trouvent dans le dossier de données, sous `avatar-models/<character or persona>/<id>/`, à côté d'un fichier `avatar.json` qui contient les réglages. Les sauvegardes et les exports de profil incluent ce dossier. Supprimer un personnage ou un persona supprime son avatar, tout comme vider entièrement **Characters** (personnages), **Personas** ou **Médias et ressources** dans **Paramètres → Données → Supprimer les données**. Les exports de fiches de personnage n'incluent jamais les avatars.
 
 ### Chats de groupe
 
@@ -213,7 +213,7 @@ Sur la page **2D Avatars**, choisis un personnage ou un persona, puis utilise **
 
 1. Choisis **Tous les visages** (tous les visages, soit les 29 émotions), **Visages principaux** (visages principaux, soit les six) ou choisis toi-même les visages. Chaque émotion supplémentaire se trouve sur la ligne de son visage principal jusqu'à ce qu'elle ait son propre visage. **Visages manquants** choisit les visages pas encore enregistrés.
 2. Les visages sont dessinés par lots, en commençant par les visages principaux. Les anciens modèles GPT Image dessinent un visage par image. Une image qui échoue est retentée une fois. Si elle échoue encore, le traitement s'arrête avec **Réessayer l'image** (réessayer l'image). **Annuler** (annuler) garde les visages déjà créés. **Vérifier le prompt** montre le prompt et la raison de l’échec. Modifie-le puis clique **Réessayer l'image** ; seul ce dessin est modifié.
-3. Si **Expose media prompts before sending** (afficher les prompts médias avant l'envoi) est activé, tu relis d'un coup tous les prompts – le texte que Marinara envoie à l'IA – avant l'envoi du premier. Chaque visage est dessiné les yeux ouverts et la bouche fermée, pour que les images de clignement et de parole aient quelque chose à fermer et à ouvrir.
+3. Si **Vérifier les prompts avant l'envoi** est activé, tu relis d'un coup tous les prompts – le texte que Marinara envoie à l'IA – avant l'envoi du premier. Chaque visage est dessiné les yeux ouverts et la bouche fermée, pour que les images de clignement et de parole aient quelque chose à fermer et à ouvrir.
 4. Marinara dessine les visages sur une couleur unie, la retire, puis les enregistre comme sprites du personnage ou du persona. Un nouveau sprite remplace celui qui porte le même nom : renomme-le à la dernière étape pour garder l'ancien.
 
 Sous **Créer des visages à partir de l'avatar**, une ligne comme `Faces saved: 24 of 29. Missing: Love, Relief, Confusion, Fear, Realization.` compte les sprites enregistrés, même à ton retour. Un visage compte si un sprite porte son nom dans n’importe quel dossier : `happy`, `Happy`, `happy_2`. Un autre nom comme `joy` laisse happy manquant. Après un arrêt prématuré, **Créer les visages manquants** ouvre le créateur avec seulement les manquants. **Visages manquants** ne choisit jamais un visage déjà enregistré.
@@ -227,7 +227,7 @@ Chaque visage que l'avatar affiche pour une émotion forme une ligne, avec ses i
 La ligne sous le titre compte toutes les images, comme `Pictures saved: 40 of 58. Still to make: 8. Waiting for a missing face: 10.` Un visage absent n’a pas de ligne, puisque ses images en dérivent ; un sprite supprimé les laisse aussi en attente. Un visage dédié sous un autre nom, comme `scared` pour fear, utilise ses images sans attendre. La dernière carte nomme les visages à créer avec **Créer les visages manquants**. Les enregistrer ajoute leurs lignes sans perdre les images existantes.
 
 1. Vérifie **Image model** (modèle d'image) ; ta connexion d'image par défaut y est déjà choisie.
-2. Clique sur **Make** (créer) pour une image manquante, ou sur le bouton **Make N pictures** (créer N images) pour toutes. Chaque image correspond à une requête d'image. Si **Expose media prompts before sending** est activé dans Settings (Paramètres), tu vois chaque prompt et peux le modifier d'abord.
+2. Clique sur **Make** (créer) pour une image manquante, ou sur le bouton **Make N pictures** (créer N images) pour toutes. Chaque image correspond à une requête d'image. Si **Vérifier les prompts avant l'envoi** est activé dans Settings (Paramètres), tu vois chaque prompt et peux le modifier d'abord.
 3. Les nouvelles images apparaissent une à une. Sélectionne **Keep** (garder) sur celles qui sont réussies et **Try again** (réessayer) sur les autres. **Try again** redessine aussi une image que tu as déjà. L'image en cours de redessin reste grisée, avec une icône de chargement. **Cancel** l'arrête, sur le serveur aussi. Si **Try again** échoue, l'ancienne image reste. Pour refaire une image gardée, sélectionne d'abord **Kept** (gardée) pour la libérer.
 4. Sélectionne **Save kept pictures** (enregistrer les images gardées). Elles deviennent les images de clignement et de parole de l'avatar, à côté d'une copie du sprite à partir duquel elles ont été dessinées, pour qu'elles soient toujours bien alignées. Si tu remplaces un sprite avant d'enregistrer, crée de nouveau ses images.
 
@@ -244,7 +244,7 @@ Certaines connexions ne savent pas modifier les images, comme Pollinations, Toge
 
 Un avatar mesh généré bouge la tête, les yeux, les sourcils et la bouche, et cligne des yeux et parle avec ses propres paupières et sa propre bouche. Les cheveux suivent la tête. Les mains, les mèches isolées et les accessoires qui pendent ne sont pas animés. Les petits sprites sont construits à partir d'une copie agrandie, pour que la bouche corresponde au visage. Quand le visage occupe la plus grande partie d'un grand sprite, une copie plus petite est utilisée pour que la création reste rapide.
 
-Ton sprite est envoyé à la connexion d'image pour les images de clignement et de parole (et à sa connexion d'image de secours s'il y en a une et qu'elle accepte une référence), et au modèle de chat pour un avatar mesh. Une connexion qui ne sait pas modifier les images ne reçoit que le prompt, qui contient l'apparence. Les prompts sont fournis avec l'agent 2D Avatars. Avec **Expose media prompts before sending** activé, tu peux lire et modifier chaque prompt. Avec le mode débogage activé, chaque prompt est écrit dans le log du serveur.
+Ton sprite est envoyé à la connexion d'image pour les images de clignement et de parole (et à sa connexion d'image de secours s'il y en a une et qu'elle accepte une référence), et au modèle de chat pour un avatar mesh. Une connexion qui ne sait pas modifier les images ne reçoit que le prompt, qui contient l'apparence. Les prompts sont fournis avec l'agent 2D Avatars. Avec **Vérifier les prompts avant l'envoi** activé, tu peux lire et modifier chaque prompt. Avec le mode débogage activé, chaque prompt est écrit dans le log du serveur.
 
 ## Créer ton propre modèle
 

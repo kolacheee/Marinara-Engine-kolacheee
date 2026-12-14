@@ -607,7 +607,7 @@ selbst ein. Die Schalter „Preset … anwenden“ sind nicht nötig, damit die 
 
 ## Tag und Nacht
 
-Einstellungen > Darstellung > Farbschema kann dem System oder der Tageszeit folgen (standardmäßig Hell ab 07:00,
+**Einstellungen → Erscheinungsbild → Farbschema** kann dem System oder der Tageszeit folgen (standardmäßig Hell ab 07:00,
 Dunkel ab 19:00, beides anpassbar). In beiden Fällen wird nur `data-theme` auf `<html>` umgeschaltet.
 Ein Theme bekommt also eine Tages- und eine Nachtdarstellung, indem es beide gestaltet:
 

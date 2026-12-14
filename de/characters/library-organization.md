@@ -14,7 +14,7 @@ Die Seite **Characters** (Charaktere) in der Bibliothek rechts listet jeden Char
 - **Favoriten** und **Kürzlich bearbeitet** grenzen die Karten ein. Auf einem Handy stehen sie gemeinsam in einer Liste **Filter**.
 - Das Sortiermenü bietet **A to Z** (A bis Z), **Z to A** (Z bis A), **Newest** (Neueste), **Oldest** (Älteste) und **My order** (meine Reihenfolge).
 - Mit den drei Größenschaltflächen stellst du die Karten klein, mittel oder groß dar.
-- **New folder** (Neuer Ordner, das Ordnersymbol) und **Select** (Auswählen, das Häkchen-Symbol) stehen neben dem Seitentitel. Gelöschte Charaktere bleiben 30 Tage unter [Kürzlich gelöscht](../chats/managing-chats.md#recently-deleted).
+- **Neuer Ordner** (das Ordnersymbol) und **Auswählen** (das Häkchen-Symbol) stehen neben dem Seitentitel. Gelöschte Charaktere bleiben 30 Tage unter [Kürzlich gelöscht](../chats/managing-chats.md#recently-deleted). Du öffnest es über die Schaltfläche **Kürzlich gelöscht** (ein Papierkorb mit Wiederherstellungspfeil) oben in der Chat-Liste oder unter **Einstellungen → Daten → Kürzlich gelöscht**.
 
 Auf jeder Listenseite der Bibliothek öffnet **Neu** einen neuen, ungespeicherten Eintrag als Seite. Erst wenn du auf **Speichern** klickst, wird etwas gespeichert.
 
@@ -24,7 +24,7 @@ Klick auf eine Karte, um den Charakter zu öffnen. Mit ihrer Schaltfläche **Cha
 
 ### Sehr breite Fenster: das Seitenpanel
 
-Wenn die Seite selbst sehr breit ist (ab etwa 2.560 Pixeln bei geöffneter Seitenleiste, etwa auf einem Ultrawide-Monitor), zeigen Characters, Personas, Lorebooks und Presets ein **Seitenpanel** neben der Liste. Liste und Panel füllen gemeinsam die Seite. Schmalere Fenster, auch solche mit 1.920 oder 1.440 Pixeln, ändern sich nicht. Seiten ohne Seitenpanel (die Editoren, Verbindungen, Chat-Setups, Regex-Skripte, Professor Maris Seite und Conversation-Chats) stehen stattdessen zentriert mit einer festen Breite von etwa 1.300 Pixeln, statt sich über den Bildschirm zu erstrecken.
+Wenn die Seite selbst sehr breit ist (ab etwa 2.560 Pixeln bei geöffneter Seitenleiste, etwa auf einem Ultrawide-Monitor), zeigen Characters, Personas, Lorebooks und Presets ein **Seitenpanel** neben der Liste. Die Liste behält ihre übliche Breite von etwa 1.300 Pixeln, das Panel steht direkt daneben, und beide sind gemeinsam auf der Seite zentriert. Dasselbe gilt für die Dokumentation, die Einstellungen, die Startseite und einen Chat mit daneben angedockten Fenstern. Schmalere Fenster, auch solche mit 1.920 oder 1.440 Pixeln, ändern sich nicht. Seiten ohne Seitenpanel (die Editoren, Verbindungen, Chat-Setups, Regex-Skripte und Conversation-Chats) stehen stattdessen zentriert mit dieser einen Breite, statt sich über den Bildschirm zu erstrecken. Auf Professor Maris Seite bleiben ihre Antworten und dein Eingabefeld auf jedem Bildschirm bei einer zentrierten Lesebreite von etwa 800 Pixeln.
 
 - Ein **Klick** öffnet eine Karte oder Zeile als ganze Seite, wie auf jedem anderen Bildschirm. Das Panel zeigt die Karte oder Zeile, auf der dein Mauszeiger liegt oder zu der du mit <kbd>Tab</kbd> oder den Pfeiltasten wechselst; <kbd>Enter</kbd> öffnet sie.
 - Bei einem Charakter zeigt das Panel Bild, Beschreibung, erste Nachricht, deine Chats mit ihm, seine Lorebooks und das Token-Budget pro Feld sowie **Chat**, **Bearbeiten** und **Daneben öffnen**. Bei einer Persona siehst du ähnliche Angaben und die Chats, in denen du sie spielst.
@@ -34,7 +34,7 @@ Wenn die Seite selbst sehr breit ist (ab etwa 2.560 Pixeln bei geöffneter Seite
 
 ### Aktionen einer Karte
 
-Zeig auf eine Karte und klick oben links auf **⋯**, oder klick mit der rechten Maustaste auf die Karte. Auf einem Touchscreen hältst du die Karte gedrückt. Das Menü enthält:
+Zeig auf eine Karte und klick oben links auf **⋯**, oder klick mit der rechten Maustaste auf die Karte. Auf einem Touchscreen tippst du oben rechts auf der Karte auf **⋯** oder hältst die Karte gedrückt. Das Menü enthält:
 
 - **Duplicate** (Duplizieren) legt eine Kopie des Charakters an.
 - **Move to folder** (In Ordner verschieben) legt den Charakter in einen Ordner oder nimmt ihn mit **No folder** (kein Ordner) heraus.
@@ -74,7 +74,7 @@ Oben im Panel hast du diese Möglichkeiten:
 
 - Klick auf **Download** (Herunterladen), um den [Card Browser](bot-browser.md) zu öffnen und Charaktere auf öffentlichen Seiten zu finden.
 - Klick auf **Open Library** (Bibliothek öffnen), um dieselben Charaktere in einem größeren Raster über die ganze Seite zu öffnen.
-- Klick auf **New** (Neu, das Plus-Symbol), um das Fenster **Create Character** (Charakter erstellen) zu öffnen.
+- Klick auf **New** (Neu, das Plus-Symbol), um das Fenster **Charakter erstellen** zu öffnen.
 - Klick auf **Import** (das Download-Symbol), um eine Charakterdatei zu importieren. Siehe [Charakterkarten importieren und exportieren](import-export.md).
 - Klick auf **Select** (das Haken-Symbol), um den Auswahlmodus für Sammelaktionen einzuschalten.
 

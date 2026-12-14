@@ -36,7 +36,7 @@ Le panneau classique **Personas** affiche les mêmes dossiers et le même ordre 
 | **Download** (télécharger) | Ouvre le [Card Browser](bot-browser.md), où tu trouves aussi des personas sur PlotLight. |
 | **Open Library** (ouvrir la bibliothèque) | Ouvre la Persona Library en pleine page, avec la même grille et le même aperçu que la Character Library. |
 | **New** | Crée un persona. |
-| **Import** (importer) | Ouvre la fenêtre **Import Persona** (importer un persona). |
+| **Import** (importer) | Ouvre la fenêtre **Importer un persona**. |
 | **Select** (sélectionner) | Active le mode sélection, pour supprimer et exporter en bloc. |
 | Champ de recherche | Texte indicatif **Search personas/tags** (rechercher des personas/tags). Il cherche dans le nom, la description, le commentaire et les tags. Pour les recherches par tag, voir [Recherche](library-organization.md#search). |
 | Menu déroulant de tri | **Manual order** (ordre manuel), **A-Z**, **Z-A**, **Newest**, **Oldest**, **Le plus de tokens** ou **Le moins de tokens** (taille estimée, également affichée sur chaque ligne). |
@@ -73,17 +73,17 @@ L'éditeur de persona fonctionne comme le [Character Editor](creating-and-editin
 | **Colors** | Les couleurs du nom, des dialogues et de la bulle de message. Voir [Couleurs des personnages et Caractéristiques de Roleplay](colors-and-stats.md). |
 | **Caractéristiques de Roleplay** et **Game Mode** | Les barres d'état, les attributs RPG et les blocs de Game Mode. Voir [Caractéristiques de Roleplay et Game Mode](#roleplay-stats-and-game-mode) plus bas. |
 
-**Détails** (dont la section s'intitule **Métadonnées**) affiche :
+**Détails** affiche :
 
 - **Persona ID**, avec **Copy** (copier).
 - Le recadrage de l'avatar.
 - **Name** et **Creator** (créateur).
 - **Other names** (autres noms), les surnoms, noms complets ou titres que le persona porte aussi. Les chats Roleplay peuvent les afficher dans la couleur du nom ; voir [Colorer ton nom dans les messages](choosing-your-persona.md#color-your-name-in-messages).
 - **Phonetic name** (nom phonétique), utilisé uniquement quand la synthèse vocale (text-to-speech) lit ton nom.
-- **Title / Comment** (titre / commentaire), une courte étiquette.
+- **Titre / commentaire**, une courte étiquette.
 - **Version**, `1.0` par défaut, avec un interrupteur **Historique des versions**.
 - **Tags**.
-- **Creator Notes** (notes du créateur), jamais envoyées à l'IA.
+- **Notes du créateur**, jamais envoyées à l'IA.
 
 ### Fiche
 
@@ -113,14 +113,14 @@ Ces fonctions marchent comme sur les personnages, avec le persona pour sujet :
 
 **Caractéristiques de Roleplay** comporte deux blocs distincts. Tous deux alimentent le HUD, le panneau de caractéristiques affiché à l'écran pendant un chat.
 
-- **Enable Persona Stats** (activer les caractéristiques du persona) active les barres d'état, des jauges pour des besoins comme la faim et l'humeur. Au départ, il y a Satiety, Energy, Hygiene et Mood, chacune à 100 sur 100. L'agent **Persona Stats** les ajuste au fil de l'histoire.
-- **Enable Roleplay Stats** (Activer les Caractéristiques de Roleplay) active les Pools (des barres comme HP et MP) et les Attributes (des nombres comme la force). Les deux sont expliqués dans [Couleurs des personnages et Caractéristiques de Roleplay](colors-and-stats.md). Au départ, HP et MP sont à 100 sur 100, et STR, DEX, CON, INT, WIS et CHA à 10. Ces valeurs sont envoyées avec le persona pour le combat et le Game Mode, ainsi que pour les jets facultatifs. Les agents ne les mettent pas à jour.
+- **Activer Persona Stats** active les barres d'état, des jauges pour des besoins comme la faim et l'humeur. Au départ, il y a Satiety, Energy, Hygiene et Mood, chacune à 100 sur 100. L'agent **Persona Stats** les ajuste au fil de l'histoire.
+- **Activer les statistiques Roleplay** active les Pools (des barres comme HP et MP) et les Attributes (des nombres comme la force). Les deux sont expliqués dans [Couleurs des personnages et Caractéristiques de Roleplay](colors-and-stats.md). Au départ, HP et MP sont à 100 sur 100, et STR, DEX, CON, INT, WIS et CHA à 10. Ces valeurs sont envoyées avec le persona pour le combat et le Game Mode, ainsi que pour les jets facultatifs. Les agents ne les mettent pas à jour.
 
 Sous **Game Mode**, un bloc **Icône de Game Mode** définit l'image de ton pion dans un combat en Game Mode. Voir [Icône de Game Mode](colors-and-stats.md#game-mode-icon). Quand un ensemble de règles de Game Mode (des règles pour des jeux façon jeu de table) est installé, un bloc **Fiches d'ensemble de règles** (fiches d'ensembles de règles) contient ta configuration de départ pour cet ensemble. Voir [Fiches d'ensembles de règles](colors-and-stats.md#ruleset-sheets). Les valeurs que tu définis servent de valeurs de départ par défaut pour les nouveaux chats.
 
 ## Importer et exporter des personas
 
-Pour importer, clique sur **Importer** sur la page **Personas**. La fenêtre **Import Persona** accepte les fichiers `.marinara` et `.json`, y compris plusieurs à la fois. Un fichier Marinara restaure l'intégralité des détails, les sprites et la structure de la galerie. Un fichier JSON générique venu d'un autre outil est transposé champ par champ dans un nouveau persona. Le nom est obligatoire. Chaque fichier affiche une marque de réussite ou d'échec.
+Pour importer, clique sur **Importer** sur la page **Personas**. La fenêtre **Importer un persona** accepte les fichiers `.marinara` et `.json`, y compris plusieurs à la fois. Un fichier Marinara restaure l'intégralité des détails, les sprites et la structure de la galerie. Un fichier JSON générique venu d'un autre outil est transposé champ par champ dans un nouveau persona. Le nom est obligatoire. Chaque fichier affiche une marque de réussite ou d'échec.
 
 Pour exporter, clique sur **⋯**, puis sur **Exporter le persona** dans l'éditeur, ou utilise **Exporter** en mode sélection. La fenêtre **Exporter le persona** propose deux formats :
 
@@ -135,7 +135,7 @@ Un export groupé télécharge un seul zip, avec un fichier par persona.
 
 Pour dupliquer, clique sur **Dupliquer** dans une ligne ou sur **Dupliquer le persona** dans le menu **⋯** de l'éditeur. La copie s'appelle "{original name} (Copy)" et garde tous les champs de fiche, les couleurs, les caractéristiques et les champs Convo. Aucun chat ne change de persona.
 
-Pour supprimer, clique sur **Supprimer** dans une ligne ou dans le menu **⋯** de l'éditeur, puis confirme. Le persona passe dans **Recently deleted** (éléments récemment supprimés), et le message de confirmation propose **Annuler**. Tu peux le restaurer depuis [Recently deleted](../chats/managing-chats.md#recently-deleted) pendant 30 jours. Le bouton **Recently deleted** à côté du titre Personas ouvre cette page en affichant les personas. Pour en supprimer plusieurs, clique sur **Sélectionner**, coche les personas et utilise **Supprimer** dans la barre de sélection. Si une suppression échoue, ces personas restent sélectionnés pour que tu puisses réessayer.
+Pour supprimer, clique sur **Supprimer** dans une ligne ou dans le menu **⋯** de l'éditeur, puis confirme. Le persona passe dans **Recently deleted** (éléments récemment supprimés), et le message de confirmation propose **Annuler**. Tu peux le restaurer depuis [Recently deleted](../chats/managing-chats.md#recently-deleted) pendant 30 jours. Pour l'ouvrir, clique sur **Suppressions récentes** (la corbeille avec une flèche de restauration) en haut de la liste des chats, ou va dans **Paramètres → Données → Suppressions récentes**, puis choisis **Personas** dans son menu **Afficher**. Pour en supprimer plusieurs, clique sur **Sélectionner**, coche les personas et utilise **Supprimer** dans la barre de sélection. Si une suppression échoue, ces personas restent sélectionnés pour que tu puisses réessayer.
 
 ## Déplacer une fiche entre Personnages et Personas
 

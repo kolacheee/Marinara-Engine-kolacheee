@@ -79,7 +79,7 @@ Os chats de Roleplay e de Game Mode podem criar vídeos de cena pela galeria. Ab
 
 - **First frame**: segue a configuração **First frame** do Illustrator. Pode ser uma nova imagem do Illustrator da resposta mais recente (desenhada primeiro e depois animada), o avatar ou sprite do personagem, ou nenhuma imagem. Sem nenhuma escolhida, o clipe é criado só a partir da história.
 - **Avatar**: o clipe parte de quem a sua descrição mencionar primeiro, incluindo a sua persona. Basta uma parte do nome que ninguém mais compartilhe, com inicial maiúscula ("Lena" para "Dr. Lena Kowalski"). Sem ninguém mencionado, ele parte do personagem do chat.
-- **Revisão**: com **Expose media prompts before sending** (mostrar os prompts de mídia antes de enviar) ativado, você pode revisar e editar o prompt do clipe antes.
+- **Revisão**: com **Revisar prompts antes de enviar** ativado, você pode revisar e editar o prompt do clipe antes.
 - **Contexto**: a IA lê a mesma quantidade de mensagens recentes que o Illustrator lê para uma imagem (o **Histórico do chat** do Illustrator, em **Agent Budget**, na tela de configuração dele).
 - **Sem imagem**: quando o clipe parte de nenhuma imagem ou de um avatar, a IA descreve a própria cena. As instruções dela são o **Roleplay Clip Director**, em **Configurações → Mídia → Substituições de prompt**.
 
@@ -89,7 +89,7 @@ O clipe pronto toca no próprio chat, abaixo da resposta mais recente, mesmo qua
 
 1. Verifique se há pelo menos uma imagem em **Images**. Use **Illustrate** (ilustrar) ou faça upload de uma.
 2. Clique em **Video** na linha de ações no topo da galeria.
-3. Se **Expose media prompts before sending** estiver ativado (**Configurações → Mídia → Padrões de geração**), revise ou edite o prompt e clique em **Generate** (gerar). Cancelar não inicia nenhuma requisição.
+3. Se **Revisar prompts antes de enviar** estiver ativado (**Configurações → Mídia → Padrões de geração**), revise ou edite o prompt e clique em **Generate** (gerar). Cancelar não inicia nenhuma requisição.
 4. O botão mostra **Generating...**, e uma faixa avisa que a geração de vídeo está em andamento.
 5. Quando terminar, o clipe aparece em **Videos**.
 

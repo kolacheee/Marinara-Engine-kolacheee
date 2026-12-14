@@ -12,11 +12,11 @@ La traduction se règle chat par chat. Chaque chat garde son propre service, ses
 
 Tous les réglages ci-dessous se trouvent dans cette section.
 
-## Choisir un fournisseur
+## Choisir un service
 
-La liste **Provider** (fournisseur) propose quatre options.
+La liste **Service** propose quatre options.
 
-| Fournisseur | Ce qu'il demande | Remarques |
+| Service | Ce qu'il demande | Remarques |
 | --- | --- | --- |
 | **Google Translate** | Rien | Option par défaut. Gratuit, sans clé. Jusqu'à 5 000 caractères par requête. |
 | **DeepL API** | Une clé API DeepL | Meilleure qualité. Les clés gratuites comme payantes fonctionnent. |
@@ -36,7 +36,7 @@ Par exemple, si tu écris en espagnol et que l'IA fonctionne mieux en anglais, r
 
 Pour Google Translate, DeepL API et DeepLX, saisis un code court comme `en`, `ja`, `es`, `de`, `fr`, `zh` ou `ko`. Pour AI (via connection), saisis un nom de langue comme `English`, `Japanese` ou `Spanish`.
 
-Si ça n'a pas marché : un code ou un nom erroné donne une erreur ou un texte inchangé. Vérifie le format attendu par ton fournisseur.
+Si ça n'a pas marché : un code ou un nom erroné donne une erreur ou un texte inchangé. Vérifie le format attendu par ton service.
 
 ### DeepL API
 
@@ -73,7 +73,7 @@ Output ONLY the translated text, nothing else -- no explanations, no extra comme
 
 ## Activer la traduction automatique
 
-Quatre interrupteurs se trouvent sous les réglages du fournisseur. Tous sont désactivés au départ.
+Quatre interrupteurs se trouvent sous les réglages du service. Tous sont désactivés au départ.
 
 - **Traduire automatiquement les réponses** : traduit chaque réponse de l'IA dès qu'elle est générée. En Game Mode, Marinara retire d'abord de la narration les balises réservées au GM (le maître du jeu).
 - **Traduire mes messages** : traduit ton message dans la langue **Langue du modèle** juste avant qu'il ne parte vers l'IA, en remplaçant le texte que tu as saisi. Si la traduction échoue, Marinara envoie ton texte d'origine et affiche une erreur.
@@ -90,16 +90,16 @@ La clé API DeepL et l'URL DeepLX restent sur cette installation de Marinara. Le
 
 ## Traduire un seul message
 
-Chaque message, qu'il vienne de toi ou de l'IA, a un bouton **Translate** (une icône de langues) dans sa barre d'actions. Il fonctionne sans aucun des interrupteurs ci-dessus.
+Chaque message, qu'il vienne de toi ou de l'IA, a une action **Traduire** (une icône de langues). Elle fonctionne sans aucun des interrupteurs ci-dessus.
 
-1. Passe le pointeur sur le message, ou touche-le sur un téléphone, pour afficher sa barre d'actions.
-2. Clique sur **Translate**.
+1. Sur ordinateur, passe le pointeur sur le message et clique sur **⋯** (**Plus d'actions**). Sur téléphone ou tablette, fais un appui long sur le message.
+2. Choisis **Traduire**. Si tu as placé **Traduire** sur le message dans **Paramètres → En discussion → Boutons des messages**, clique plutôt dessus à cet endroit.
 3. La traduction s'affiche sous le message, ou à sa place si **Afficher seulement la traduction** est activé.
-4. Clique de nouveau sur le bouton pour la masquer. Son libellé indique alors **Hide translation**.
+4. Choisis à nouveau cette action pour masquer la traduction. Son libellé indique alors **Masquer la traduction**.
 
-La traduction est enregistrée avec le message. Elle survit à un rechargement de la page comme à un changement de chat. Elle utilise le même fournisseur et la même langue **Ma langue** que la section ci-dessus.
+La traduction est enregistrée avec le message. Elle survit à un rechargement de la page comme à un changement de chat. Elle utilise le même service et la même langue **Ma langue** que la section ci-dessus.
 
-## Limites des fournisseurs
+## Limites des services
 
 - **Google Translate** refuse les textes de plus de 5 000 caractères avec "Text too long for Google Translate (max 5000 characters). Use DeepL or AI provider for longer texts."
 - **DeepL API**, **DeepLX (self-hosted)** et **AI (via connection)** acceptent des textes plus longs, jusqu'à une limite serveur de 50 000 caractères par requête.

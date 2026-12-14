@@ -1,4 +1,4 @@
-# AIO
+# AIO : visualiseur de prompt tout-en-un
 
 AIO place côte à côte preset, lorebooks, personnages et persona, puis montre le prompt qu'ils composent dans l'ordre d'envoi de Marinara. Clique sur une partie pour la modifier sur place. Les modifications sont enregistrées dans le véritable preset, lorebook, fiche ou persona et apparaissent aussitôt dans les autres éditeurs.
 

@@ -209,7 +209,7 @@ Karta panelu jest elementem wyznaczającym zakres. Obejmij ją zapisem `[data-ca
 | `[data-card-css] .mari-about-me-avatar` | Element obejmujący powiększony awatar. Do kółka użyj `... > div`. |
 | `[data-card-css] .mari-about-me-status` | Kropka statusu obecności (tylko postacie). |
 | `[data-card-css] .mari-about-me-name` | Nagłówek z wyświetlaną nazwą. |
-| `[data-card-css] .mari-about-me-handle` | Dodatkowa linia z @nazwą, widoczna, gdy nazwa wyświetlana w trybie Convo jest inna. |
+| `[data-card-css] .mari-about-me-handle` | Dodatkowa linia z @nazwą, widoczna, gdy nazwa wyświetlana w trybie Conversation jest inna. |
 | `[data-card-css] .mari-about-me-presence` | Linia statusu lub aktywności (tylko postacie). |
 | `[data-card-css] .mari-about-me-box` | Ramka z treścią About Me. |
 | `[data-card-css] .mari-about-me-label` | Podpis "ABOUT ME". |

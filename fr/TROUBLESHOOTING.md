@@ -5,7 +5,7 @@ Trouve ton symptôme, puis applique la solution. La plupart des problèmes dispa
 ## Les premiers réflexes
 
 1. Force le rafraîchissement de la page : <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>R</kbd> sous Windows ou Linux, <kbd>⌘</kbd>+<kbd>Shift</kbd>+<kbd>R</kbd> sur un Mac.
-2. Regarde la console du serveur (la fenêtre de terminal qui fait tourner Marinara) et cherche les lignes d'erreur en rouge. Elles désignent en général le vrai problème. Si le serveur tourne ailleurs (un NAS, un VPS, Docker), ouvre **Paramètres → Avancé → Ouvrir la console** pour lire les mêmes lignes dans l'application.
+2. Regarde la console du serveur (la fenêtre de terminal qui fait tourner Marinara) et cherche les lignes d'erreur en rouge. Elles désignent en général le vrai problème. Si le serveur tourne ailleurs (un NAS, un VPS, Docker), ouvre **Paramètres → Avancé → Dépannage → Ouvrir la console** pour lire les mêmes lignes dans l'application.
 3. Pour demander de l'aide, active d'abord le **Debug mode** (mode débogage). Voir [Obtenir de l'aide](#get-more-help).
 
 ## Mon personnage ne répond pas
@@ -48,20 +48,20 @@ La première ouverture d'une page peut prendre un moment, le temps de charger le
 
 1. Ouvre **Paramètres → Avancé → Dépannage** et active **Show tap timings** (afficher les temps de réponse aux appuis). Ce réglage concerne uniquement cet appareil.
 2. Utilise l'application comme d'habitude. Un petit encadré sombre près du coin inférieur gauche liste tes derniers appuis.
-3. Chaque ligne indique l'élément touché, puis `shown · smooth · longest frame · server`, le tout en millisecondes (ms, millièmes de seconde).
+3. Chaque ligne indique l'élément touché, puis `shown · smooth · longest frame · loads`, le tout en millisecondes (ms, millièmes de seconde).
 
 | Mesure | Signification |
 | --- | --- |
 | **shown** | Le temps écoulé jusqu'au premier changement à l'écran après l'appui. |
 | **smooth** | Le temps écoulé jusqu'à la fin des changements à l'écran. Le vert indique que tout va bien ; au-delà de 400, la valeur passe au rouge et l'attente se remarque. |
 | **longest frame** | La plus longue saccade pendant ce temps. |
-| **server** | Le nombre de requêtes déclenchées par l'appui et le moment où la dernière s'est terminée. Un tiret indique qu'il n'y en a eu aucune. |
+| **loads** | Le nombre de requêtes déclenchées par l'appui et le moment où la dernière s'est terminée. Un tiret indique qu'il n'y en a eu aucune. |
 
 À essayer :
 
-- Si **server** représente l'essentiel de **smooth**, l'attente vient du serveur ou du réseau, pas de l'écran. Un serveur sur le même Wi-Fi est plus rapide qu'un serveur accessible par Internet.
-- Si **smooth** est élevé et que **server** affiche un tiret, c'est l'écran qui est lent. Désactive le thème un instant (appuie trois fois sur <kbd>Esc</kbd>, ou ajoute `?safe` à la fin de l'adresse) et touche à nouveau le même élément. Si c'est beaucoup plus rapide, le thème est en cause. Préviens son auteur, ou consulte [Garder un thème rapide](appearance/theme-author-guide.md#keeping-a-theme-fast).
-- **Paramètres → Apparence → Effets** contient **Réduire les animations et effets d'ambiance** et **Effets graphiques réduits**. Ces deux réglages rendent les appareils lents plus fluides.
+- Si **loads** représente l'essentiel de **smooth**, l'attente vient du serveur ou du réseau, pas de l'écran. Un serveur sur le même Wi-Fi est plus rapide qu'un serveur accessible par Internet.
+- Si **smooth** est élevé et que **loads** affiche un tiret, c'est l'écran qui est lent. Désactive le thème un instant (appuie trois fois sur <kbd>Esc</kbd>, ou ajoute `?safe` à la fin de l'adresse) et touche à nouveau le même élément. Si c'est beaucoup plus rapide, le thème est en cause. Préviens son auteur, ou consulte [Garder un thème rapide](appearance/theme-author-guide.md#keeping-a-theme-fast).
+- **Paramètres → Apparence → Effets** contient **Réduire les effets d'ambiance** et **Effets graphiques réduits**. Ces deux réglages rendent les appareils lents plus fluides.
 
 Quand tu signales une lenteur, joins la ligne des temps de réponse de l'appui concerné. Désactive **Show tap timings** quand tu as terminé.
 
@@ -89,6 +89,13 @@ Les erreurs de génération s'affichent sous forme de notification en bas de l'�
 | **The model declined this request** | Le modèle a refusé d'écrire cette réponse. En Game Mode, voir [Le modèle refuse un tour](game/getting-started.md#the-model-declines-a-turn). Ailleurs, réessaie, puis essaie un autre modèle, preset ou fiche de personnage. |
 | **A generation is already in progress for this chat** | Une réponse est encore en cours de streaming, c'est-à-dire d'affichage au fil de l'écriture. Attends, ou clique sur **Stop** (arrêter), puis réessaie. |
 | **No connections are marked for the random pool** | Le routage aléatoire est activé, mais aucune connexion n'est dans le pool. Ajoutes-en une, ou désactive le routage aléatoire. |
+| **The server refused the connection. It may be off, or the port may be wrong.**, **... refused the connection. Is that server running?**, **The server refused the connection. It may be off.** | Rien n'écoute à cette adresse. Démarre le serveur (Ollama, LM Studio, KoboldCpp, etc.) et vérifie le port dans l'adresse de la connexion. Voir [Connecter un modèle local ou auto-hébergé](connections/local-self-hosted.md#test-the-connection). |
+| **Marinara couldn't reach the server. Check the address, and that the server is running.**, **Couldn't reach ...**, **Marinara could not reach ...**, **No answer at this address. Is the server running?**, **Couldn't get a reply: your AI connection couldn't be reached.** | Marinara n'a reçu aucune réponse. Vérifie que l'adresse ne contient pas de faute et que ta connexion internet fonctionne. Pour un serveur sur un autre ordinateur de ton réseau, voir [Atteindre un serveur sur un autre ordinateur](connections/local-self-hosted.md#reach-a-server-on-another-computer). Si l'adresse est celle d'un tunnel, il a peut-être expiré : colle sa nouvelle adresse. |
+| **Couldn't reach the server. Check your connection, then use Retry on the reply.**, **Server unreachable** | Ton navigateur a perdu le contact avec Marinara lui-même, pas avec le service d'IA. Vérifie que Marinara fonctionne encore, puis utilise **Réessayer** sur la réponse. Sur Android, voir [Marinara ne répond plus tant que Termux n'est pas au premier plan](#marinara-stops-responding-until-termux-is-in-the-foreground). |
+| **The service turned the key down (401). Check the key, or sign in again.**, **Key not accepted (401). Check that you copied all of it.**, **Couldn't get a reply: your AI connection turned the request down. Check its key or account.** | Le service n'a pas accepté la clé (401 ou 403). Colle de nouveau la clé dans la connexion, sans espaces, et vérifie que le compte est actif et dispose de crédit. |
+| **Nothing was found at this address or model ID (404). Check both.**, **The server answered 404. Check the address.**, **Address not found.** | L'adresse est joignable, mais incorrecte. Une adresse compatible OpenAI se termine généralement par `/v1` (par exemple `http://localhost:1234/v1`). Vérifie aussi le nom du modèle. Voir [Adresses des serveurs locaux courants](connections/local-self-hosted.md#addresses-of-common-local-servers). |
+| **This model or its server doesn't accept tool calls. Pick a model that does.**, **One of Professor Mari's tools could not run.** | La connexion de Professor Mari ne prend peut-être pas en charge les appels d'outils, comme certains serveurs locaux et proxys. Choisis pour elle une autre connexion ou un modèle qui prend en charge les appels d'outils. Voir [Choisir sa connexion](home/professor-mari.md#pick-a-connection-for-her). |
+| **The server took too long to answer. It may be busy; try again in a moment.** | Le serveur n'a pas répondu à temps. Un serveur local peut encore être en train de charger le modèle, ou un service en ligne peut être occupé. Attends un peu et envoie de nouveau. Un message de test abandonne après 120 secondes ; **Annuler** l'arrête plus tôt. |
 | Chaque message échoue avec une erreur réseau, et ton ordinateur n'accède à Internet que par un proxy | Indique ce proxy à Marinara. Voir [Proxy HTTP sortant](CONFIGURATION.md#outbound-http-proxy). |
 
 ## Après une mise à jour
@@ -285,7 +292,7 @@ Les résumés ont besoin d'une connexion texte fonctionnelle.
 
 ## Problèmes de Card Browser
 
-Le **Card Browser** (navigateur de fiches) cherche sur les sites publics de personnages. Ouvre-le avec le bouton **Download** (télécharger) en haut du panneau **Characters** (personnages) ou **Personas** (personas).
+Le **Navigateur de fiches** recherche sur les sites publics de personnages. Ouvre-le avec **Parcourir en ligne** en haut de **Bibliothèque → Personnages** ou **Bibliothèque → Personas**. (Dans la disposition classique, c'est le bouton **Télécharger** en haut du panneau **Personnages** ou **Personas**.)
 
 - **JannyAI affiche un blocage Cloudflare.** Visite une fois le site JannyAI dans le même navigateur pour passer la vérification, puis réessaie.
 - **La connexion à Pygmalion ne tient pas après un redémarrage.** C'est normal. Cette connexion ne vit que dans la mémoire du serveur. Ouvre la fenêtre de connexion et recolle ton token.

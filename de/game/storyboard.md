@@ -46,7 +46,7 @@ Die Karte Storyboard hat zwei Schalter:
 
 Die Automatik läuft nur, solange der Agent für dieses Spiel aktiv ist, und legt für einen Zug, der schon ein Storyboard hat, kein neues an. Willst du für den letzten Zug ein weiteres, nimm die manuelle Aktion in der Gallery.
 
-Ist **Expose media prompts before sending** (Medien-Prompts vor dem Senden anzeigen) in den Generation-Einstellungen an, kann ein manuelles Game-Storyboard seine kompilierten Bild-Prompts zur Prüfung zeigen. Automatische Storyboards überspringen die Prüfung, damit das Spiel nicht stockt.
+Ist **Prompts vor dem Senden prüfen** unter **Einstellungen → Medien → Generierungsstandards** an, kann ein manuelles Game-Storyboard seine kompilierten Bild-Prompts zur Prüfung zeigen. Automatische Storyboards überspringen die Prüfung, damit das Spiel nicht stockt.
 
 ### Game-Einstellungen
 
@@ -90,7 +90,7 @@ Der Planner wählt die Handlungsmomente aus und bringt sie in eine Reihenfolge. 
 - **Floating viewer** ist ein verschiebbares, in der Größe veränderbares Panel über dem Spiel. Es folgt deiner Leseposition in der Erzählung und zeigt das passende Bild. Ein Video läuft, sobald es fertig ist, sonst erscheint das Bild des Keyframes. Schließt du den Viewer, bleibt er für den aktuellen Zug verborgen. Über **Gallery → View storyboard** öffnest du ihn wieder.
 - **Game background** legt das aktive Bild hinter den restlichen Bildschirm. Solange diese Option an ist, ersetzt sie den erzeugten Szenen-Hintergrund, deshalb ist **Generate background** (Hintergrund erzeugen) nicht verfügbar. Hintergrund-Clips laufen einmal durch und bleiben auf ihrem letzten Bild stehen.
 
-Für Wiederholung, Wiedergabe/Pause und Stummschaltung öffnest du **Game controls** (Spielsteuerung), die Schaltfläche mit dem Gamecontroller nahe der oberen rechten Ecke des Chats. Am Computer öffnet sie sich als Fenster, am Telefon als Panel. Hast du die Steuerung in die Chat-Einstellungen verschoben, öffne dort den Abschnitt **Game controls**.
+Für Wiederholung, Wiedergabe/Pause und Stummschaltung öffnest du den Abschnitt **Sitzung** in den **Chat-Einstellungen**. Im klassischen Layout öffnest du **Game controls** (Spielsteuerung), die Schaltfläche mit dem Gamecontroller nahe der oberen rechten Ecke des Chats. Am Computer öffnet sie sich als Fenster, am Telefon als Panel. Hast du die Steuerung in die Chat-Einstellungen verschoben, öffne dort den Abschnitt **Game controls**.
 
 ### Storyboard Optimized ist nicht der Agent-Schalter
 

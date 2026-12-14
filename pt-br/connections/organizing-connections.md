@@ -85,7 +85,7 @@ A partir daí, cada resposta sorteia um modelo do seu conjunto do Shuffle.
 
 Todos os modelos do conjunto têm a mesma chance, a menos que você atribua pesos a eles. Use pesos quando um modelo deve escrever a maioria das respostas e os outros devem trazer variedade.
 
-1. Abra **Configurações → Avançado → Funcionalidades** e ative **Shuffle com pesos**.
+1. Abra **Configurações → Avançado → Tempos limite e novas tentativas** e ative **Shuffle com pesos**. Você também pode buscar `weighted` nas Configurações.
 2. Em um chat, abra **Modelo deste chat** e escolha **Shuffle**.
 3. Digite um peso na caixa ao lado de cada modelo do conjunto e pressione <kbd>Enter</kbd> ou clique fora da caixa.
 

@@ -124,7 +124,7 @@ Container aktualisieren sich nicht selbst. Leg zuerst ein Backup an (siehe [Mari
 docker compose pull && docker compose up -d
 ```
 
-Mit Podman nimmst du stattdessen `podman compose`. In der App zeigt **Settings → Advanced → Updates → Check for Updates** das Image-Tag und diesen Befehl. Bei einem Container kann die App das Update nicht selbst einspielen.
+Mit Podman nimmst du stattdessen `podman compose`. In der App zeigt **Einstellungen → Erweitert → Updates → Nach Updates suchen** das Image-Tag und diesen Befehl. Bei einem Container kann die App das Update nicht selbst einspielen.
 
 Um zu einem älteren Release zurückzukehren, trag dessen Tag in der Zeile `image:` der `docker-compose.yml` ein und führ dann `docker compose up -d` aus. Lies vorher [Zurück zu einer älteren Version](../UPGRADING.md#downgrading-to-an-older-version). Ältere Builds können Daten, die neuere Builds gespeichert haben, nicht öffnen.
 

@@ -24,8 +24,8 @@
 | **Delete** | 메시지를 삭제합니다. |
 | **Translate**(번역) / **Hide translation**(번역 숨기기) | 메시지를 내 언어로 번역하고, 번역을 다시 숨깁니다. |
 | **Add reaction**(반응 추가) | 이모지 선택기를 엽니다. Conversation에서만 표시됩니다. |
-| **Hide from AI**(AI에게서 숨기기) / **Unhide from AI**(AI에게 다시 표시) | 이 메시지를 모델에 보내지 않거나 다시 보냅니다. Roleplay 그룹 채팅에서는 캐릭터 선택기가 열립니다. |
-| **Bookmark, pin or note**(북마크, 핀 또는 메모) | 메시지를 북마크하거나, 기록 한도를 넘어서도 프롬프트에 남도록 고정하거나(채팅당 최대 10개), **Private note**(비공개 메모)를 추가합니다. **Show the note to the narrator character**(내레이터 캐릭터에게 메모 보여 주기)를 켜지 않으면 모델은 메모를 절대 보지 않습니다. 이 설정은 캐릭터가 하나인 채팅과 개별 답변을 쓰는 그룹 채팅에서 작동합니다. |
+| **Hide from AI**(AI에게서 숨기기) / **Unhide from AI**(AI에게 다시 표시) | 이 메시지를 모델에 보내지 않거나 다시 보냅니다. Roleplay 그룹 채팅에서는 **Choose who to hide this from**(숨길 대상 선택)으로 표시되며 캐릭터 선택기가 열립니다. |
+| **Bookmark, pin or note**(북마크, 핀 또는 메모) | 메시지를 북마크하거나, 기록 한도를 넘어서도 프롬프트에 남도록 고정하거나(채팅당 최대 10개), **Private note**(비공개 메모)를 추가합니다. **Narrator sees the note**(서술자에게 메모 표시)를 켜지 않으면 모델은 메모를 절대 보지 않습니다. 이 설정은 캐릭터가 하나인 채팅과 개별 답변을 쓰는 그룹 채팅에서 작동합니다. |
 | **Branch from here**(여기서 분기 생성) | 이 메시지까지의 채팅을 새 분기로 복사합니다. 장면 채팅에는 없습니다. |
 | **Clone from here**(여기서 복제) | 이 메시지까지의 장면 채팅을 새 Roleplay로 복사합니다. 장면 채팅에만 있습니다. |
 | **Peek prompt**(프롬프트 미리보기) | 이 답변에 쓰인 프롬프트를 그대로 보여 줍니다. 가장 최근 AI 메시지에만 표시됩니다. |
@@ -91,9 +91,9 @@
 - **메시지를 길게 누르면** Regenerate, Edit, Copy, Branch 등의 동작이 표시됩니다. 길게 눌러도 텍스트는 선택되지 않습니다. 메시지의 일부를 복사하려면 **Edit**를 열고 그 안에서 단어를 선택하세요. 가장 최근 답변 아래의 **⋯**를 탭해도 같은 동작이 열립니다.
 - 채팅 목록에서 **채팅을 길게 누르면** 같은 동작이 표시됩니다.
 
-**Settings › Shortcuts › Touch gestures**(설정 › 단축키 › 터치 동작)의 **Swipe gestures on touch screens**(터치 화면 스와이프 제스처)로 스와이프를 끌 수 있습니다. 길게 누르기는 이 설정과 관계없이 계속 작동합니다. [단축키와 제스처](../home/shortcuts-and-gestures.md#turning-swipes-off)를 참고하세요.
+휴대폰에서는 **Settings › Touch gestures**(설정 › 터치 동작), 태블릿에서는 **Settings › General**(설정 › 일반) 맨 아래의 **Swipe gestures on touch screens**(터치 화면 스와이프 제스처)로 스와이프를 끌 수 있습니다. 길게 누르기는 이 설정과 관계없이 계속 작동합니다. [단축키와 제스처](../home/shortcuts-and-gestures.md#turning-swipes-off)를 참고하세요.
 
-Marinara를 휴대폰, 태블릿, 컴퓨터에서 처음 열면 해당 기기에서 기능이 어디에 있는지 짧은 안내가 표시되며, 터치 화면에서는 이 제스처도 안내합니다. 채팅의 첫 답변 뒤에 작은 팁이 하나 표시될 수 있습니다. 채팅에 방문할 때마다 최대 하나만 표시됩니다. 각 채팅 모드의 도움말은 채팅의 **?** 버튼에서 엽니다. **Settings › General › Confirmations & help › Walkthroughs**(설정 › 일반 › 확인 및 도움말 › 안내)에서 원하는 안내를 다시 볼 수 있습니다.
+Marinara를 휴대폰, 태블릿, 컴퓨터에서 처음 열면 해당 기기에서 기능이 어디에 있는지 짧은 안내가 표시되며, 터치 화면에서는 이 제스처도 안내합니다. 채팅의 첫 답변 뒤에 작은 팁이 하나 표시될 수 있습니다. 채팅에 방문할 때마다 최대 하나만 표시됩니다. 각 채팅 모드의 도움말은 Chat settings의 **What's on this screen?**에서 엽니다([채팅 모드별 도움말](../home/tutorial.md#help-for-each-chat-mode) 참고). **Settings › General › Confirmations & help › Walkthroughs**(설정 › 일반 › 확인 및 도움말 › 안내)에서 안내를 다시 보거나 팁을 초기화할 수 있습니다.
 
 ## 재생성, 이어 쓰기, 다시 시도
 
@@ -127,7 +127,7 @@ Marinara는 새 텍스트 앞에 빈 줄을 하나 넣습니다. 마지막 글�
 
 **Hide from AI**를 클릭하면 이후 턴부터 그 메시지가 프롬프트에서 빠집니다. 메시지는 화면에 그대로 보이고 **Hidden from AI** 라벨이 붙습니다. 다시 보내려면 **Unhide from AI**를 클릭하세요.
 
-Roleplay 그룹 채팅에서는 **Hide from AI**를 누르면 아바타 선택기가 열립니다. 그룹 아바타를 고르면 모두에게서 메시지를 숨기고, 캐릭터를 하나 이상 고르면 그 캐릭터에게만 숨깁니다. 메시지에 붙는 눈 가림 표시로 누가 그 메시지를 볼 수 없는지 알 수 있습니다. 캐릭터가 하나뿐인 채팅에서는 버튼이 곧바로 메시지를 숨기거나 다시 표시합니다.
+Roleplay 그룹 채팅에서는 **Choose who to hide this from**(이미 숨긴 경우 **Change who this is hidden from**(숨김 대상 변경))으로 표시되며, 누르면 아바타 선택기가 열립니다. 그룹 아바타를 고르면 모두에게서 메시지를 숨기고, 캐릭터를 하나 이상 고르면 그 캐릭터에게만 숨깁니다. 메시지에 붙는 눈 가림 표시로 누가 그 메시지를 볼 수 없는지 알 수 있습니다. 캐릭터가 하나뿐인 채팅에서는 버튼이 곧바로 메시지를 숨기거나 다시 표시합니다.
 
 메시지를 한 캐릭터에게서 숨겨도, 그 캐릭터는 메시지 안의 귓속말은 계속 받고 나머지 부분은 받지 않습니다. 모두에게서 숨기면 귓속말도 함께 빠집니다. [귓속말과 비밀](../roleplay/getting-started.md#whispers-and-secrets)을 참고하세요.
 

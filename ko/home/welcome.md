@@ -13,7 +13,7 @@ Marinara Engine은 AI 캐릭터와 채팅하고 롤플레이하는 앱입니다.
 3. 연결에서 쓸 모델을 고르세요. 방법은 같은 가이드에서 설명합니다.
 4. 캐릭터를 만들거나 가져오세요. 오른쪽 위의 **Library**(라이브러리)를 클릭해 **Library → Characters**(라이브러리 → 캐릭터)를 열고 **New character**(새 캐릭터)를 클릭하거나, **Import**(가져오기)를 클릭해 파일에서 카드를 불러오세요. [캐릭터 만들기와 편집](../characters/creating-and-editing-characters.md)을 참고하세요.
 5. 홈에서 **Conversation**(대화), **Roleplay**(롤플레이), **Game**(게임)을 클릭하세요. 또는 채팅 목록을 여세요. 오른쪽 위의 **Library**를 클릭하고 사이드바 위쪽에서 **Chats**(채팅)를 고른 다음, **Conversation**, **Roleplay**, **Game** 탭 중 하나를 선택하고 **New**(새로 만들기)를 클릭하세요.
-6. 새 탭에서 설정 페이지가 열립니다. 캐릭터와 **Content**(콘텐츠) 옵션을 고른 다음 **Start**(시작)를 클릭하세요.
+6. 새 탭에서 설정 페이지가 열립니다. 캐릭터를 고른 다음 **Start**(시작)를 클릭하세요. Roleplay에서는 **Content rating**(콘텐츠 등급)도 고를 수 있으며, 선택 사항입니다.
 
 결과: 새 채팅이 열리고 첫 메시지를 쓸 수 있습니다.
 
@@ -47,9 +47,9 @@ Engine이 현재 보고 있지 않은 작업을 하는 동안 상단 바의 **+*
 
 ## 홈 화면 한눈에 보기
 
-홈은 열려 있는 채팅이 없을 때 보입니다. 위쪽에는 인사말, 버전 번호, 그리고 각 모드로 새 채팅을 시작하는 **Conversation**, **Roleplay**, **Game**이 있습니다. 아직 모델을 설정하지 않았다면 **Connect a model to start chatting**(채팅을 시작하려면 모델을 연결하세요)을 누르면 Connections 페이지가 열립니다. **Professor**(교수님)는 Professor Mari를 별도 탭에서 열며, 설치한 앱(예: Story Writer)도 여기에 버튼을 추가합니다. **Widgets**(위젯)로 아래의 카드를 배치할 수 있습니다.
+홈은 열려 있는 채팅이 없을 때 보입니다. 위쪽에는 인사말, 버전 번호, 그리고 각 모드로 새 채팅을 시작하는 **Conversation**, **Roleplay**, **Game**이 있습니다. 아직 모델을 설정하지 않았다면 **New connection**(새 연결)을 누르면 **New connection** 창이 열립니다. **Professor**(교수님)는 Professor Mari를 별도 탭에서 열며, 설치한 앱(예: Story Writer)도 여기에 버튼을 추가합니다. **Widgets**(위젯)로 아래의 카드를 배치할 수 있습니다.
 
-**Continue 패널(아주 넓은 화면).** 약 2560픽셀 이상의 화면에서는 위젯이 왼쪽에 세 열로 배치되고 오른쪽에는 **Continue**(계속하기) 패널이 표시됩니다. 너비는 페이지 자체를 기준으로 하므로 분할 보기에서는 각 영역을 따로 셉니다. 패널에는 마지막 Conversation 또는 Roleplay 채팅의 최근 턴, 해당 채팅에 보내는 답장 입력란(**Send**(전송)를 클릭하거나 <kbd>Ctrl</kbd>+<kbd>Enter</kbd>를 누르세요), **Open chat**(채팅 열기), **Open beside**(옆에 열기)([분할 보기](tabs-and-drafts.md#split-view-two-pages-at-once)의 반대쪽에 채팅을 엽니다), 다른 최근 채팅을 보여 주는 **Also waiting for you**(답장을 기다리는 다른 채팅)가 있습니다. **Hide panel**(패널 숨기기)로 숨기고, **Widgets** 옆의 **Show panel**(패널 표시)로 다시 표시할 수 있습니다. 그보다 좁은 화면에서는 홈이 그대로입니다.
+**Continue 패널(아주 넓은 화면).** 약 2560픽셀 이상의 화면에서는 위젯이 홈의 평소 너비를 유지하며 각 위젯의 높이는 내용에 맞춰집니다. 바로 옆에는 **Continue**(계속하기) 패널이 표시되며, 위젯과 패널이 함께 페이지 가운데에 배치됩니다. 너비는 페이지 자체를 기준으로 하므로 분할 보기에서는 각 영역을 따로 셉니다. 패널에는 마지막 Conversation 또는 Roleplay 채팅의 최근 턴, 해당 채팅에 보내는 답장 입력란(**Send**(전송)를 클릭하거나 <kbd>Ctrl</kbd>+<kbd>Enter</kbd>를 누르세요), **Open chat**(채팅 열기), **Open beside**(옆에 열기)([분할 보기](tabs-and-drafts.md#split-view-two-pages-at-once)의 반대쪽에 채팅을 엽니다), 다른 최근 채팅을 보여 주는 **Also waiting for you**(답장을 기다리는 다른 채팅)가 있습니다. **Hide panel**(패널 숨기기)로 숨기고, **Widgets** 옆의 **Show panel**(패널 표시)로 다시 표시할 수 있습니다. 그보다 좁은 화면에서는 홈이 그대로입니다.
 
 클래식 레이아웃(**Settings → Appearance → Theme → New layout**(설정 → 모양 → 테마 → 새 레이아웃)에서 새 레이아웃을 끄면 적용됨)에서는 홈이 웹 브라우저처럼 보입니다. 탭, 검색 바, **Discord**, **Support**(지원), **Credits**(크레딧), **Documentation**(문서), **Tutorial**(튜토리얼), **FAQ**, **Achievements**(업적), **Widgets** 북마크가 있습니다.
 
@@ -81,8 +81,8 @@ Professor Mari에게 부탁하면 개인 위젯을 만들어 줍니다. 설치�
 | --- | --- | --- |
 | **Professor Mari** | **Ask Professor Mari**(Professor Mari에게 묻기)는 Professor Mari와의 채팅을 엽니다. | 예 |
 | **Recent chats**(최근 채팅) | 최근 채팅입니다. 하나를 클릭하면 다시 열립니다. 비어 있으면 **Your chats will show here**(채팅이 여기에 표시됩니다)라고 표시됩니다. | 예 |
-| **Things to try**(시도해 볼 것) | 기능 하나씩을 다루는 다음 세 가지 작은 시도를 제안합니다. 모두 해 보거나 팁을 끄면 대신 **Documentation**, **Replay tutorial**(튜토리얼 다시 보기), **Read FAQ**(FAQ 보기)를 표시합니다. [시도해 볼 것](#things-to-try)을 참고하세요. | 예 |
-| **What's new**(새 소식) | **See what's new**(새로운 기능 보기)와 **Read release notes**(릴리스 노트 보기)입니다. | 예 |
+| **Things to try**(시도해 볼 것) | 기능 하나씩을 다루는 다음 세 가지 작은 시도를 제안합니다. 모두 해 보거나 팁을 끄면 대신 **Documentation**, **Replay the welcome tour**(환영 둘러보기 다시 보기), **Read FAQ**(FAQ 보기)를 표시합니다. [시도해 볼 것](#things-to-try)을 참고하세요. | 예 |
+| **What's new**(새 소식) | 현재 실행 중인 버전, **See what's new**(새로운 기능 보기)와 **Read release notes**(릴리스 노트 보기)입니다. | 예 |
 | **Community**(커뮤니티) | **Discord**, **Support**, **Credits**로 가는 링크입니다. | 예 |
 | **Character library**(캐릭터 라이브러리) | 날마다 새로 고른 내 캐릭터입니다. | 아니요 |
 | **Agents to try** | 아직 설치하지 않은 에이전트입니다. **Browse agents**(에이전트 둘러보기)는 카탈로그를 엽니다. | 아니요 |
@@ -94,12 +94,12 @@ Professor Mari에게 부탁하면 개인 위젯을 만들어 줍니다. 설치�
 
 **Things to try** 위젯은 다음에 시도할 기능 세 가지를 제안합니다. 각 과제는 이전 과제에 이어집니다. 갤러리 사진을 스티커로 만들고, 그 스티커를 채팅에서 보내는 식입니다.
 
-처음에는 새 사용자에게 필요한 첫 작업을 담은 **Core**(기본: 여기서 시작) 코스부터 시작합니다. AI 제공자 연결, 캐릭터 찾기(온라인에서 찾아보거나 카드 파일 가져오기), 페르소나 만들기, Conversation과 Roleplay 채팅 시작, 다른 답변으로 스와이프하기, 메시지 편집, 검색으로 찾기를 다룹니다. SillyTavern에서 옮겨 온다면 **Coming from SillyTavern? Import your data**(SillyTavern에서 왔나요? 데이터 가져오기)가 처음부터 표시됩니다. 선택 사항이므로 해당하지 않으면 건너뛰세요. 직접 캐릭터를 만들면 **Find a character**(캐릭터 찾기)는 더 이상 추천되지 않고, 채팅을 시작하면 SillyTavern 가져오기도 추천되지 않습니다. 둘 다 **See all**에는 남습니다. Game을 시작하면 **Game mode**(Game Mode) 코스가 열리고, 홈 위젯 추가와 Chat settings 배치 저장은 **Your workspace**(내 작업 공간)에 있습니다.
+처음에는 새 사용자에게 필요한 첫 작업을 담은 **Core**(기본: 여기서 시작) 코스부터 시작합니다. **New connection**으로 AI 모델 추가, 캐릭터 찾기(온라인에서 찾아보거나 카드 파일 가져오기), 페르소나 만들기, Conversation과 Roleplay 채팅 시작, 다른 답변으로 스와이프하기, 메시지 편집, 검색으로 찾기를 다룹니다. SillyTavern이나 Character.AI에서 옮겨 온다면 **Coming from SillyTavern or Character.AI? Bring your data**(SillyTavern에서 왔나요? 데이터 가져오기)가 처음부터 표시됩니다. 선택 사항이므로 해당하지 않으면 건너뛰세요. 직접 캐릭터를 만들면 **Find a character**(캐릭터 찾기)는 더 이상 추천되지 않고, 채팅을 시작하면 SillyTavern 가져오기도 추천되지 않습니다. 둘 다 **See all**에는 남습니다. Game을 시작하면 **Game mode**(Game Mode) 코스가 열리고, 홈 위젯 추가와 Chat settings 배치 저장은 **Your workspace**(내 작업 공간)에 있습니다.
 
-- 과제를 클릭하면 앱의 해당 위치가 열립니다. 검색 과제는 검색을 열고, 시작 과제는 해당 채팅의 설정을 시작합니다. 해당 위치가 없으면 가이드가 열립니다. 휴대폰이나 태블릿에서는 스와이프와 편집 과제를 누르면 터치 제스처가 열립니다.
+- 과제를 클릭하면 앱의 해당 위치가 열립니다. 검색 과제는 검색을 열고, 시작 과제는 해당 채팅의 설정을 시작하며, 위젯 과제는 **Widgets** 버튼에 테두리 표시를 합니다. 해당 위치가 없으면 가이드에서 그 과제를 설명하는 섹션이 열립니다. 휴대폰이나 태블릿에서는 스와이프와 편집 과제를 누르면 터치 제스처가 열립니다.
 - 체크 표시를 클릭하면 완료로 표시하고, 가위표를 클릭하면 건너뜁니다. 건너뛴 과제는 다시 표시되지 않습니다.
 - 해당 모드의 채팅, 스와이프나 편집, 스티커 라벨처럼 Marinara가 완료를 확인할 수 있는 과제는 대부분 자동으로 체크됩니다. 나머지는 직접 체크하세요.
-- **See all**은 모든 과제를 코스별로 나열하고 **Show me**(위치 보기)를 함께 표시합니다. Core 코스를 마치기 전에는 버튼이 Core만 집계합니다. 예를 들면 **See all (3/10 to start)**(모두 보기(시작 과제 3/10))입니다. 코스의 과제는 먼저 해야 할 과제를 마치면 나타납니다. **Only in this layout**(이 레이아웃에서만) 아래의 코스는 새 레이아웃의 기능을 다룹니다.
+- 카드 아래쪽의 **See all**은 모든 과제를 코스별로 나열하고 **Show me**(위치 보기)를 함께 표시합니다. Core 코스를 마치기 전에는 버튼이 Core만 집계합니다. 예를 들면 **See all (3/10 to start)**(모두 보기(시작 과제 3/10))입니다. 코스의 과제는 먼저 해야 할 과제를 마치면 나타납니다. **Only in this layout**(이 레이아웃에서만) 아래의 코스는 새 레이아웃의 기능을 다룹니다. 위쪽 막대 스와이프처럼 휴대폰 전용 과제는 휴대폰이나 태블릿에서만 표시됩니다. Things to try는 주요 기능을 다루며, 나머지는 문서에서 설명합니다.
 - 코스를 마치면 해당 **Explorer** 업적이 열립니다. 선택 과제는 완료하지 않아도 됩니다.
 
 위젯은 **Settings > General > Confirmations & help**(설정 > 일반 > 확인 및 도움말)의 **Feature tips** 설정을 따릅니다. 팁을 끄면 가이드 링크가 표시됩니다. 진행 상황은 이 브라우저에 저장됩니다.
@@ -108,8 +108,8 @@ Professor Mari에게 부탁하면 개인 위젯을 만들어 줍니다. 설치�
 
 **See all**(모두 보기)에는 탭이 두 개 더 있습니다.
 
-- **AI basics**(AI 기초): AI가 처음인 사람을 위한 짧은 투어입니다. 모델이 무엇인지, Marinara가 어떤 종류를 쓰는지, 토큰과 컨텍스트가 무엇인지 설명하고, 원한다면 모델 설정도 돕습니다. 설정 단계는 건너뛸 수 있습니다. 마지막에는 Professor Mari를 만납니다. 환영 튜토리얼의 마지막 카드에서 제안합니다. 튜토리얼을 건너뛰면 첫 Main 모델을 설정한 뒤 작은 창에서 한 번 묻습니다. [AI 기초](ai-basics.md)를 참고하세요.
-- **Deep dives**(심화 탐구): 선택 기준이 명확하지 않은 설정과, 카드의 **Creator's Notes**(제작자 노트)에 넣는 CSS처럼 잘 알려지지 않은 기능을 다룹니다. 자주 쓰는 그룹이 먼저 표시됩니다.
+- **AI basics**(AI 기초): AI가 처음인 사람을 위한 짧은 투어입니다. 모델이 무엇인지, Marinara가 어떤 종류를 쓰는지, 토큰과 컨텍스트, 캐릭터, 페르소나, 로어북이 무엇인지 설명하고, 원한다면 모델 설정도 돕습니다. 설정 단계는 건너뛸 수 있습니다. 마지막에는 Professor Mari를 만납니다. 환영 튜토리얼의 마지막 카드에서 제안합니다. 튜토리얼을 건너뛰면 첫 Main 모델을 설정한 뒤 작은 창에서 한 번 묻습니다. [AI 기초](ai-basics.md)를 참고하세요.
+- **Deep dives**(심화 탐구): 선택 기준이 명확하지 않은 설정과, 카드의 **Creator notes**(제작자 노트)에 넣는 CSS처럼 잘 알려지지 않은 기능을 다룹니다. 자주 쓰는 그룹이 먼저 표시됩니다. 심화 탐구 카드의 **Got it**을 눌러야만 완료로 표시되며, 행에는 별도의 체크가 없습니다.
 
 각 항목을 열면 가이드의 관련 부분으로 이동해 강조 표시하고, 그 아래 카드에서 쉬운 말로 설명합니다. **Got it**(확인)을 클릭하면 완료로 표시됩니다. AI basics에서는 다음 단계도 열립니다. **Core**(기본) 코스를 마치면 위젯의 마지막 줄에 심화 탐구 하나가 추천됩니다. AI basics나 Deep dives의 그룹 하나를 마치면 **Explorer**(탐험가) 업적이 열리고, 모든 심화 탐구를 마치면 업적이 하나 더 열립니다. 투어를 제안하는 창도 **Feature tips**(기능 팁) 설정을 따릅니다.
 

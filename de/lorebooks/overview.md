@@ -36,11 +36,11 @@ Ein Lorebook speist die KI nur, wenn es im geöffneten Chat aktiv ist. Dafür gi
 
 | Weg | Wo du ihn einstellst | Aktiv in |
 | --- | --- | --- |
-| Global | Schalter **Verknüpft mit:** in den **Lorebook-Einstellungen**, eingestellt auf **Global, in jedem Chat** | Jedem Chat |
+| Global | Schalter **In jedem Chat aktiv (global)** in den **Lorebook-Einstellungen**, eingeschaltet | Jedem Chat |
 | Verknüpft | **Verknüpfte Charaktere** und **Verknüpfte Personas** in den **Lorebook-Einstellungen** oder Charakter- bzw. Persona-Editor | Chats mit diesem Charakter oder dieser Persona |
 | Zu einem Chat hinzugefügt | **Chat-Einstellungen → Lorebooks** | Nur diesem Chat |
 
-Ein Lorebook kann nicht zugleich global und verknüpft sein. Steht der Schalter auf **Nur verknüpfte**, zeigt **Geltungsbereich**, wo es aktiv ist. Stellst du ihn auf **Global, in jedem Chat**, entfernt Marinara beim Speichern seine Charakter- und Persona-Verknüpfungen.
+Ein Lorebook kann nicht zugleich global und verknüpft sein. Ist der Schalter aus (**Aus: nur dort, wo es unten verknüpft ist**), zeigt der Text daneben, wo es aktiv ist, etwa **Not active anywhere yet**. Schaltest du ihn ein, entfernt Marinara beim Speichern seine Charakter- und Persona-Verknüpfungen.
 
 Auch ein aktives Lorebook braucht einen eingeschalteten Schalter **Enabled**. Wie du Lorebooks verknüpfst, steht unter [Lorebooks mit Charakteren und Personas verknüpfen](linking-to-characters.md).
 
@@ -53,14 +53,14 @@ Auch ein aktives Lorebook braucht einen eingeschalteten Schalter **Enabled**. Wi
 | **Scan-Tiefe** | Wie viele der letzten Nachrichten Marinara auf Schlüsselwörter prüft. 0 durchsucht den ganzen Chat. | 2 |
 | **Token-Budget** | Die Höchstzahl an Tokens, die dieses Lorebook zu einer Antwort beisteuern kann. 0 bedeutet keine Grenze. | 2048 |
 | **Eintragslimit** | Die Höchstzahl an Einträgen, die dieses Lorebook zu einer Antwort beisteuern kann. Bereich 1 bis 1000. | 100 |
-| **Max Depth** | Zusätzliche Durchläufe für die Rekursion. Erscheint nur, wenn **Recursive** an ist. Bereich 1 bis 10. | 3 |
+| **Maximale Tiefe** | Zusätzliche Durchläufe für die Rekursion. Erscheint nur, wenn **Recursive** an ist. Bereich 1 bis 10. | 3 |
 
 Tokens sind kleine Textstücke, die Modelle zählen; im Englischen entspricht ein Token etwa drei Vierteln eines Worts. Was jede Grenze bewirkt und was Rekursion bedeutet, steht unter [Token-Budgets und Rekursion bei Lorebooks](token-budgets.md).
 
-Die **Lorebook-Einstellungen** haben außerdem diese Schalter.
+Die **Lorebook-Einstellungen** haben außerdem diese Schalter. **Aktiviert** und **In jedem Chat aktiv (global)** stehen unter **Tags** in Zeilen über die ganze Breite, mit dem Schalter rechts wie in den Einstellungen.
 
-- **Enabled** schaltet das ganze Lorebook ein oder aus. Standardmäßig ist es an.
-- **Verknüpft mit:** macht das Lorebook mit der Einstellung **Global, in jedem Chat** in jedem Chat aktiv.
+- **Aktiviert** (**Entries can activate**) schaltet das ganze Lorebook ein oder aus. Standardmäßig ist es an.
+- **In jedem Chat aktiv (global)** macht das Lorebook in jedem Chat aktiv.
 - **Recursive** erlaubt, dass der Text eines aktivierten Eintrags weitere Einträge auslöst. Standardmäßig ist es aus.
 - **Vectors** erlaubt Einträgen, auch über ihre Bedeutung zu passen. Standardmäßig ist es aus, und Schlüsselwörter funktionieren in jedem Fall.
 
@@ -70,7 +70,7 @@ Das Panel **Semantic search (embeddings)** unter den Schaltern beschreibt [Seman
 
 Das Bild erscheint auf der Seite **Lorebooks** (in der Tabelle und auf den Galeriekacheln) und in der Lorebook-Auswahl.
 
-1. Öffne das Lorebook und klick auf **Book settings** (Bucheinstellungen). **Bild** steht neben **Aktiviert**.
+1. Öffne das Lorebook und klick auf **Book settings** (Bucheinstellungen). **Bild** steht neben **Name** und **Kategorie** (in einem schmalen Fenster darunter).
 2. Klick auf **Hochladen** (oder **Ersetzen**) und wähle eine Datei, oder klick auf **Mit KI generieren**, um mit deiner Verbindung zur Bildgenerierung ein Titelbild zu erstellen. **Mit KI generieren** erscheint, sobald du eine solche Verbindung eingerichtet hast.
 3. Klick auf **Zuschnitt anpassen** (oder das kleine Bild). Verschiebe das Quadrat auf dem Bild, um den sichtbaren Ausschnitt zu wählen, und zieh an seinen Ecken, um die Größe zu ändern.
 4. Klick auf **Speichern**.
@@ -93,7 +93,7 @@ In einem sehr breiten Fenster (etwa ab 2.560 Pixeln) zeigt ein Seitenpanel neben
 
 ### Deine Lorebooks ordnen
 
-- **⋯** am Ende einer Zeile (oder ein Rechtsklick auf die Zeile) bietet **Duplicate** (Duplizieren), **Move to folder** (in Ordner verschieben), **Export** (Exportieren), **Select** (Auswählen) und **Delete** (Löschen). Auf einem Touchscreen hältst du die Zeile gedrückt. **Duplicate** kopiert das Lorebook mit allen Einträgen und öffnet die Kopie.
+- **⋯** am Ende einer Zeile (oder ein Rechtsklick auf die Zeile) bietet **Tags**, **Duplicate** (Duplizieren), **Move to folder** (in Ordner verschieben), **Export** (Exportieren), **Select** (Auswählen) und **Delete** (Löschen). Auf einem Touchscreen hältst du die Zeile gedrückt. **Duplicate** kopiert das Lorebook mit allen Einträgen und öffnet die Kopie. Mit **Tags** fügst du dem Lorebook einen Tag der Seite hinzu oder entfernst ihn; **Neuer Tag…** legt einen neuen an.
 - Zieh eine Zeile über oder unter eine andere, um deine eigene Reihenfolge festzulegen. Das Sortiermenü wechselt zu **My order**.
 - **New folder** (neuer Ordner; das Ordnersymbol neben dem Titel) fügt einen Bibliotheksordner hinzu. Zieh ein Lorebook darauf oder nutze **Move to folder**. Diese Ordner sind von den Eintragsordnern innerhalb eines Lorebooks getrennt. Klick auf einen Ordner, um ihn ein- oder auszuklappen, und nutze sein **⋯**, um ihn umzubenennen oder zu löschen. Beim Löschen eines Ordners bleiben seine Lorebooks erhalten.
 - **Löschen** verschiebt das Lorebook nach **Kürzlich gelöscht**; die Bestätigungsmeldung bietet **Rückgängig** an. Stellst du es dort innerhalb von 30 Tagen wieder her, kommen seine Einträge und Verknüpfungen mit Charakteren und Chats zurück. Siehe [Kürzlich gelöscht](../chats/managing-chats.md#recently-deleted).
@@ -105,7 +105,7 @@ Das klassische Panel zeigt dieselben Ordner und dieselbe Reihenfolge als Liste. 
 
 Darunter sitzen drei Symbol-Schaltflächen. Zeig mit der Maus darauf, um ihren Namen einzublenden.
 
-- **New** öffnet das Fenster **Create Lorebook**.
+- **New** öffnet das Fenster **Lorebook erstellen**.
 - **Importieren** öffnet die Leiste **Lorebook importieren** oben auf der Seite mit den Importoptionen und einer Schaltfläche **Durchsuchen…**. Siehe [Lorebooks importieren und exportieren](import-export.md).
 - **Select** (Auswählen) schaltet die Mehrfachauswahl ein, damit du mehrere Lorebooks auf einmal exportieren oder löschen kannst.
 

@@ -42,7 +42,7 @@ Serwis CharacterTavern przebudował swoją stronę i nie udostępnia już połą
 
 1. Kliknij **Open CharacterTavern** (otwórz CharacterTavern) w komunikacie. Strona otwiera się w nowej karcie przeglądarki.
 2. Pobierz plik karty ze strony character-tavern.com.
-3. Kliknij **Import Character** (import postaci) w komunikacie i wybierz plik. Zobacz [Importowanie i eksportowanie kart postaci](import-export.md).
+3. Kliknij **Importuj postać** w komunikacie i wybierz plik. Zobacz [Importowanie i eksportowanie kart postaci](import-export.md).
 
 Postacie zaimportowane wcześniej z tego serwisu zostają w bibliotece.
 
@@ -90,7 +90,7 @@ W źródle **Wyvern** pola wyboru **Lorebook** i **Alt Greetings** oraz pola tok
 
 Kliknij wynik, żeby otworzyć widok szczegółów. **Back to results** (powrót do wyników) wraca na listę.
 
-Widok szczegółów pokazuje awatar, imię, autora, krótkie hasło, do dwudziestu kafelków z tagami i link **View on** do oryginalnej strony. Poniżej są pełne szczegóły, gdy źródło je udostępnia, pod nagłówkami takimi jak **Creator's Notes**, **Personality**, **Scenario**, **First Message** i **Alternate Greetings**. Bursztynowa plakietka **Has embedded lorebook** (zawiera wbudowany lorebook) pojawia się, gdy karta niesie ze sobą lorebook. Jeśli źródło nie zwraca szczegółów, widok informuje, że nadal można zaimportować postać z podstawowymi danymi.
+Widok szczegółów pokazuje awatar, imię, autora, krótkie hasło, do dwudziestu kafelków z tagami i link **View on** do oryginalnej strony. Poniżej są pełne szczegóły, gdy źródło je udostępnia, pod nagłówkami takimi jak **Creator's Notes**, **Personality**, **Scenario**, **First Message** i **Alternatywne powitania**. Bursztynowa plakietka **Has embedded lorebook** (zawiera wbudowany lorebook) pojawia się, gdy karta niesie ze sobą lorebook. Jeśli źródło nie zwraca szczegółów, widok informuje, że nadal można zaimportować postać z podstawowymi danymi.
 
 ## Importowanie postaci
 
@@ -101,7 +101,7 @@ Zanim zaczniesz: do czatu z postacią potrzebne będzie działające połączeni
 3. Kliknij **Import**. Otwiera się okno **Import Card** (import karty) z pytaniem **Where should this card live?** (gdzie ma się znaleźć ta karta).
 4. Opcjonalnie zaznacz **Split description into fields** (podział opisu na pola). Zobacz [Opcje importu](import-export.md#import-options).
 5. Kliknij **Import as Character** (import jako postać), żeby dodać ją do panelu **Characters**, albo **Import as Persona** (import jako persona), żeby dodać ją do panelu **Personas**.
-6. Jeśli karta ma wbudowany lorebook, panel **Embedded lorebook found** (znaleziono wbudowany lorebook) pokazuje, ile ma wpisów. Kliknij **Import Lorebook** (import lorebooka), żeby utworzyć też osobny lorebook, albo **No Import** (bez importu), żeby zostawić go tylko w karcie. **Back** (wstecz) wraca do kroku 5.
+6. Jeśli karta ma wbudowany lorebook, panel **Embedded lorebook found** (znaleziono wbudowany lorebook) pokazuje, ile ma wpisów. Kliknij **Importuj lorebook** (import lorebooka), żeby utworzyć też osobny lorebook, albo **No Import** (bez importu), żeby zostawić go tylko w karcie. **Back** (wstecz) wraca do kroku 5.
 7. Czekaj, dopóki przycisk pokazuje napis **Importing...**. Pojawia się komunikat `Imported "Name" successfully!`
 8. Otwórz **Characters** (albo **Personas**), żeby ją znaleźć.
 

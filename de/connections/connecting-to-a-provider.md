@@ -25,7 +25,7 @@ Bei den meisten Diensten musst du dich erst registrieren, bei manchen auch Gutha
 1. Öffne **Bibliothek → Verbindungen**. (Klick oben rechts auf **Bibliothek** und dann auf **Verbindungen**. Oder drück <kbd>Ctrl</kbd>+<kbd>K</kbd> und tipp `connections` ein. Auf einem Handy oder Tablet tippst du zum Suchen auf den Titel in der oberen Leiste.)
 2. Klick auf **Neue Verbindung**. Wähl oben, wo das Modell läuft:
    - **Onlinedienst**: ein gehosteter Dienst wie OpenAI, Anthropic, Google oder OpenRouter mit seinem Schlüssel. Diese Anleitung folgt dieser Auswahl.
-   - **Proxy**: eine OpenAI-kompatible Adresse, etwa ein Proxy, den jemand mit dir geteilt hat. Siehe [Einen Proxy hinzufügen](#adding-a-proxy).
+   - **Proxy**: jede OpenAI-kompatible Adresse (eine eigene URL), etwa ein Proxy, den jemand mit dir geteilt hat, oder ein Dienst, der nicht in der Liste steht. Deine eigene OpenAI-kompatible Adresse gehört hierher, auch wenn sie eigentlich kein Proxy ist. Siehe [Einen Proxy hinzufügen](#adding-a-proxy).
    - **Auf diesem Rechner**: ein Server, den du selbst betreibst, etwa Ollama oder LM Studio. Siehe [Ein lokales oder selbst gehostetes Modell verbinden](local-self-hosted.md).
 
    Marinara merkt sich deine Auswahl auf diesem Gerät. Beim ersten Mal öffnet sich **Proxy**, oder **Onlinedienst**, wenn du noch keine Chat-Verbindung hast.
@@ -50,7 +50,7 @@ Wenn es nicht funktioniert hat:
 
 ### Einen Proxy hinzufügen
 
-Ein Proxy ist ein Server, der deine Anfragen an ein Modell weiterleitet, etwa ein Reverse-Proxy einer Community. Die meisten Proxys akzeptieren das Anfrageformat von OpenAI.
+Ein Proxy ist ein Server, der deine Anfragen an ein Modell weiterleitet, etwa ein Reverse-Proxy einer Community. Die meisten Proxys akzeptieren das Anfrageformat von OpenAI. Nutze den Tab **Proxy** auch für jede andere OpenAI-kompatible Adresse: ein Gateway, einen gehosteten Dienst, der nicht in der Liste steht, oder eine eigene URL, die dir jemand gegeben hat.
 
 1. Klick unter **Bibliothek → Verbindungen** auf **Neue Verbindung** und dann auf **Proxy**.
 2. Gib unter **Serveradresse** die Adresse des Proxys ein, etwa `https://proxy.example.com/v1`.
@@ -63,12 +63,12 @@ Einen Proxy, der nur das Format von Claude oder Gemini versteht, richtest du unt
 
 ### Optionale Verbindungsfelder
 
-Klick beim Schritt für den Key auf **More options** (Weitere Optionen), um diese Felder zu sehen. Lass sie leer, solange du sie nicht brauchst.
+Lass diese Felder leer, solange du sie nicht brauchst. Beim Schritt für den Key ist der Name der Fenstertitel: Klick darauf, um ihn zu ändern. Die übrigen Felder findest du in diesem Schritt unter **Weitere Optionen**.
 
-- **Name (optional)**: der Name, den die Connections-Seite anzeigt. Leer bedeutet: der Name des Dienstes oder bei einer OpenAI-kompatiblen Adresse unter **Proxy** die Adresse selbst (etwa `127.0.0.1:5001`). Eine zweite Verbindung für denselben Dienst bekommt die letzten 4 Zeichen ihres Keys, etwa `OpenAI · …a1b2`.
-- **Adresse**: wohin Marinara die Anfragen schickt. Ist das Feld leer, nutzt Marinara die eigene Adresse des Dienstes. Füll es nur für einen Proxy, ein Gateway oder einen Server aus, den du selbst betreibst. Dienste mit Anmeldung auf deinem Rechner zeigen es nicht an. Bei einem Dienst, der das OpenAI-Chat-Format nutzt, funktioniert auch eine vollständige Adresse mit `/chat/completions` am Ende. Marinara nutzt für jede Anfrage den Teil davor.
+- **Name (optional)**: der Name, den die Connections-Seite anzeigt. Er steht oben als Fenstertitel; überschreib ihn dort. Leer bedeutet: der Name des Dienstes oder bei einer OpenAI-kompatiblen Adresse unter **Proxy** die Adresse selbst (etwa `127.0.0.1:5001`). Eine zweite Verbindung für denselben Dienst bekommt die letzten 4 Zeichen ihres Keys, etwa `OpenAI · …a1b2`.
+- **Adresse**: wohin Marinara die Anfragen schickt. Nur bei einem unter **Online-Dienst** gewählten Dienst steht es unter **Weitere Optionen**; unter **Proxy** und **Auf diesem Computer** ist es das Feld **Serveradresse** oben. Ist das Feld leer, nutzt Marinara die eigene Adresse des Dienstes. Füll es nur für einen Proxy, ein Gateway oder einen Server aus, den du selbst betreibst. Dienste mit Anmeldung auf deinem Rechner zeigen es nicht an. Bei einem Dienst, der das OpenAI-Chat-Format nutzt, funktioniert auch eine vollständige Adresse mit `/chat/completions` am Ende. Marinara nutzt für jede Anfrage den Teil davor.
 - **Requests per minute** (Anfragen pro Minute): bremst Marinara bei dieser Verbindung. Leer bedeutet kein Limit. Erlaubt sind Werte von 1 bis 600.
-- **Parallel jobs** (parallele Aufgaben): wie viele Anfragen gleichzeitig laufen. Leer bedeutet kein Limit – außer bei einer OpenAI-kompatiblen Verbindung auf deinem eigenen Rechner oder in deinem Heimnetzwerk (oder einer als selbst gehostet markierten Verbindung). Dort bedeutet leer: zwei Anfragen gleichzeitig. Erlaubt sind Werte von 1 bis 16. In **Verbindung bearbeiten** heißt dieselbe Einstellung **Parallel requests** (parallele Anfragen). Warten Anfragen auf einen freien Platz, kommen sie in dieser Aufgabenreihenfolge dran: zuerst Agenten, die vor der Antwort laufen, dann die Antwort, dann Agenten, die parallel dazu oder danach laufen, und schließlich alles andere. Bei zwei oder mehr parallelen Anfragen bleibt immer ein Platz für die Antwort frei.
+- **Parallele Anfragen**: wie viele Anfragen gleichzeitig laufen. Leer bedeutet kein Limit – außer bei einer OpenAI-kompatiblen Verbindung auf deinem eigenen Rechner oder in deinem Heimnetzwerk (oder einer als selbst gehostet markierten Verbindung). Dort bedeutet leer: zwei Anfragen gleichzeitig. Erlaubt sind Werte von 1 bis 16. Warten Anfragen auf einen freien Platz, kommen sie in dieser Aufgabenreihenfolge dran: zuerst Agenten, die vor der Antwort laufen, dann die Antwort, dann Agenten, die parallel dazu oder danach laufen, und schließlich alles andere. Bei zwei oder mehr parallelen Anfragen bleibt immer ein Platz für die Antwort frei.
 
 Manche Dienste nutzen statt eines Keys eine Anmeldung auf deinem Rechner. Sie tragen die Markierung **Sign in** und haben kein Key-Feld. Siehe [Abo-Verbindungen für Claude, ChatGPT und Grok](subscription-clis.md). Für einen Server auf deinem eigenen Rechner siehe [Ein lokales oder selbst gehostetes Modell verbinden](local-self-hosted.md). Nach einem fehlgeschlagenen Test erscheint **Continue anyway** (trotzdem fortfahren). Damit speicherst du die Verbindung ohne bestandenen Test.
 
@@ -90,7 +90,7 @@ Startest du einen Chat, bevor du ein Modell hast, öffnet Marinara zuerst das Fe
 
 ## Die Connections-Seite
 
-Verbindungen verwaltest du auf der Seite **Verbindungen** (**Bibliothek → Verbindungen**). Der Titel zeigt, wie viele Verbindungen und Modelle du hast. Von oben nach unten zeigt sie:
+Verbindungen verwaltest du auf der Seite **Verbindungen** (**Bibliothek → Verbindungen**). Der Eintrag **Verbindungen** in der Bibliotheksliste zeigt, wie viele Verbindungen du hast. Von oben nach unten zeigt sie:
 
 - **Importieren** (eine Verbindungsdatei laden), die Export-Schaltfläche und **Neue Verbindung**.
 - **Hauptmodell**: das Modell, das deine Antworten schreibt. Klick darauf, um ein anderes zu wählen. Darunter steht, welche Aufgaben Main nutzen und welche ein eigenes Modell haben, mit **Aufgaben ›**. **Aufgaben ›** öffnet die Seite **Aufgaben** (siehe [Das Modell für jede Aufgabe wählen](#choosing-the-model-for-each-job)). Braucht eine Aufgabe ein Modell, zeigt die Zeile, wie viele Aufgaben den Hinweis **erfordern Aufmerksamkeit** tragen.
@@ -141,14 +141,14 @@ Eine Funktion, die ohne eine bestimmte Art von Modell nicht arbeiten kann, zeigt
 
 ## Ein Modell für einen einzelnen Chat wählen
 
-Ein neuer Chat nutzt dein **Main**-Modell. Um einem einzelnen Chat ein anderes Modell zu geben, klick im Eingabebereich des Chats auf die Modell-Schaltfläche (das Link-Symbol, beschriftet mit dem aktuellen Modell) oder nutze das Feld **Model** (Modell) unter **Chat Settings → Connection** (Chat-Einstellungen → Verbindung). Beide öffnen **Model for this chat** (Modell für diesen Chat):
+Ein neuer Chat nutzt dein **Main**-Modell. Um einem einzelnen Chat ein anderes Modell zu geben, klick im Eingabebereich des Chats auf die Modell-Schaltfläche (das Chip-Symbol; zeig darauf, um das aktuelle Modell zu sehen) oder nutze das Feld **Model** (Modell) unter **Chat Settings → Connection** (Chat-Einstellungen → Verbindung). Beide öffnen **Model for this chat** (Modell für diesen Chat):
 
-- **Jetzt** zeigt das Modell, das der Chat nutzt. **Nur dieser Chat** bedeutet, dass der Chat eine eigene Auswahl hat. **Wie Main** bedeutet, dass er Main nutzt.
+- **Jetzt** zeigt das Modell, das der Chat nutzt. **Jetzt · nur dieser Chat** bedeutet, dass der Chat eine eigene Auswahl hat. **Jetzt · wie Main** bedeutet, dass er Main nutzt.
 - **Recent** (zuletzt genutzt) und **Starred** listen deine Modelle nach Verbindung.
-- **Search models or paste an ID…** (Modelle suchen oder ID einfügen) durchsucht alle Verbindungen. **Browse** (Durchsuchen) öffnet die vollständige Liste einer Verbindung.
+- **Alle Verbindungen durchsuchen oder Modell-ID einfügen …** durchsucht alle Verbindungen. **Browse** (Durchsuchen) öffnet die vollständige Liste einer Verbindung.
 - **Wie Main** hebt die eigene Auswahl des Chats auf. **Shuffle** wählt jedes Mal ein anderes Modell.
 
-Eine Auswahl ändert nur diesen Chat. Ein Modell, das du aus der vollständigen Liste einer Verbindung (**Alle Modelle**) auswählst, wird nicht zu deinen Modellen hinzugefügt: Der Chat nutzt es nur. Markier es mit einem Stern, um es zu deinen Modellen hinzuzufügen. Die Meldung nach einer Auswahl bietet **Make it my Main model** (zu meinem Main-Modell machen) und **Undo** (rückgängig) an. Um sie abzuschalten, schalte **Einstellungen → Chatten → Nachrichteninfos → Show model switch notice** aus. Im Game Mode heißt das Feld **Game Master model**.
+Eine Auswahl ändert nur diesen Chat. Ein Modell, das du aus der vollständigen Liste einer Verbindung (**Alle Modelle**) auswählst, wird nicht zu deinen Modellen hinzugefügt: Der Chat probiert es nur aus. Auf dem Gerät, auf dem du es gewählt hast, erscheint über dem Nachrichtenfeld ein Hinweis mit **wird ausprobiert** und dem Modell sowie **Mit Stern markieren** (zu deinen Modellen hinzufügen), **Anpassen** (hinzufügen und seine Einstellungen öffnen) und **Rückgängig**. Der Hinweis verschwindet nach der nächsten Antwort im Chat oder wenn du ihn schließt. Nach der Auswahl eines deiner eigenen Modelle bietet eine Meldung **Make it my Main model** (zu meinem Main-Modell machen) und **Undo** (rückgängig) an. Um sie abzuschalten, schalte **Einstellungen → Chatten → Nachrichteninfos → Show model switch notice** aus. Im Game Mode heißt das Feld **Game Master model**.
 
 ## Häufige Fehler
 

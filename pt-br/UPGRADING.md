@@ -26,6 +26,8 @@ Faça um backup antes de qualquer salto grande entre versões, e sempre que houv
 
 O botão mostra **Creating backup…** enquanto trabalha. Quando termina, o navegador salva um `.zip` com os seus dados. Para restaurar, veja [Fazer backup e restaurar o Marinara](data/backup-and-restore.md).
 
+No celular ou tablet: **Biblioteca → Configurações → Dados → Backup e restauração** e depois **Baixar o backup**.
+
 ## Atualização por plataforma
 
 Escolha a seção que corresponde à forma como você instalou Marinara. Uma instalação via Git é uma cópia instalada com a ferramenta Git, o que inclui o instalador do Windows e qualquer `git clone`.
@@ -142,9 +144,9 @@ Marinara pode consultar o GitHub para ver se existe uma versão mais nova. Algum
 
 **Canal de versões** define quais compilações você acompanha.
 
-- **Latest Stable:** as versões marcadas como `vX.Y.Z`. É a escolha normal.
+- **Latest stable:** as versões marcadas como `vX.Y.Z`. É a escolha normal.
 - **Staging/UAT:** compilações de teste, anteriores ao lançamento, que podem estar inacabadas. Ao escolher esse canal, aparece o aviso "Staging builds are pre-release tester builds. Back up your app data before applying them."
-- **ui/kolacheee (UI overhaul playtest):** a branch `ui/kolacheee` com o novo layout, para participantes dos testes. Ela acompanha staging. Faça um backup dos dados do aplicativo primeiro: depois que ela atualizar os dados, **Latest Stable** talvez não consiga lê-los até a próxima versão. Instalações Git (Windows, macOS, Linux e Termux) podem mudar para ela aqui. O Docker não tem uma imagem para ela, então, em um contêiner, o canal só mostra uma orientação.
+- **ui/kolacheee:** o teste da reformulação da interface, a branch `ui/kolacheee` com o novo layout, para participantes dos testes. Ela acompanha staging. Faça um backup dos dados do aplicativo primeiro: depois que ela atualizar os dados, **Latest stable** talvez não consiga lê-los até a próxima versão. Instalações Git (Windows, macOS, Linux e Termux) podem mudar para ela aqui. O Docker não tem uma imagem para ela, então, em um contêiner, o canal só mostra uma orientação.
 
 Quando você escolhe outro canal em um navegador no próprio computador do servidor, o botão de atualização mostra **Switch to** (mudar para) seguido do nome do canal. Ele funciona mesmo com as atualizações normais dentro do aplicativo desligadas, e mostra **Switching…** enquanto roda. Os dispositivos remotos só conseguem fazer isso se atenderem às condições de **Aplicar a atualização** descritas abaixo.
 

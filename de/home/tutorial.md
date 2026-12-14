@@ -7,21 +7,24 @@ Das Tutorial ist eine geführte Tour, die startet, wenn du Marinara Engine zum e
 1. Öffne **Einstellungen → Allgemein → Bestätigungen & Hilfe**.
 2. Klick unter **Walkthroughs** (Touren) auf **Replay the welcome tour** (Willkommenstour wiederholen).
 
-Du kannst auf Home auch im Widget **Zum Ausprobieren** auf **Alle ansehen** und dann auf **Tutorial wiedergeben** klicken. Die Tour beginnt dann wieder beim ersten Schritt.
+Du kannst auf Home auch im Widget **Zum Ausprobieren** auf **Alle ansehen** und dann auf **Willkommenstour erneut abspielen** klicken. Die Tour beginnt dann wieder beim ersten Schritt.
 
-Unter **Walkthroughs** gibt es zwei weitere Schaltflächen. **Replay the computer walkthrough** (Computer-Tour wiederholen; beziehungsweise Tablet oder Handy) wiederholt die kurze Tour für dein aktuelles Gerät. **Show chat mode tips again** (Tipps zu Chat-Modi erneut anzeigen) bringt die Tipps der einzelnen Chat-Modi zurück. Siehe [Touren für die einzelnen Geräte](#walkthroughs-for-each-device).
+Unter **Einführungen** gibt es zwei weitere Schaltflächen. **Einführung für Computer erneut abspielen** (beziehungsweise Tablet oder Handy) wiederholt die kurze Tour für dein aktuelles Gerät. **Reset chat tips** bringt die einmaligen Tipps in Chats zurück. Siehe [Touren für die einzelnen Geräte](#walkthroughs-for-each-device).
+
+Wenn du eine wiederholte Tour über **Überspringen** oder **Erste Schritte** beendest, kehrst du dorthin zurück, wo du sie gestartet hast, etwa in die Einstellungen.
 
 ## Das Tutorial überspringen
 
-Jede Karte hat eine Schaltfläche zum Überspringen. Auf der ersten Karte heißt sie **Skip Tutorial** (Tutorial überspringen), auf den späteren Karten **Skip** (Überspringen). Klick darauf, um die Tour sofort zu beenden.
+Jede Karte außer der letzten hat eine Schaltfläche **Überspringen**, und jede Karte hat oben in der Ecke ein **X** (**Tour schließen**). Klick auf eine davon, um die Tour sofort zu beenden.
 
-- **Überspringen**, **Tutorial überspringen** und die Schaltfläche auf der letzten Karte markieren die Tour alle als erledigt, sodass sie nicht mehr von allein startet. Nur die Schaltfläche **Erste Schritte** auf der letzten Karte schaltet die Errungenschaft **Fleißiger Schüler** frei.
-- Die letzte Karte bietet außerdem die Tour **KI-Grundlagen** für alle an, die neu beim Chatten mit KI sind: Klick auf **Erklär mir die KI-Grundlagen**, um sie zu starten, oder auf **Erste Schritte**, um sie später zu machen. Überspringst du das Tutorial, fragt später einmal ein kleines Fenster nach, sobald du dein erstes Hauptmodell eingerichtet hast. In beiden Fällen bleibt die Tour auf der Startseite unter **Zum Ausprobieren → Alle ansehen → KI-Grundlagen** verfügbar. Siehe [KI-Grundlagen](ai-basics.md).
-- Auf der letzten Karte gibt es eine Liste, in der du die Sprache der Anleitungen in der App auswählst. Nur die Schaltfläche auf dieser Karte speichert sie; **Skip** lässt sie, wie sie war. Ändern kannst du sie später unter **Settings → General → Language → Documentation Language**.
+- **Überspringen** und die Schaltflächen auf der letzten Karte markieren die Tour alle als erledigt, sodass sie nicht mehr von allein startet.
+- Die letzte Karte bietet zum Abschließen **Erste Schritte**. Ihr **X** hat dieselbe Wirkung. **Erste Schritte**, das **X** auf der letzten Karte und **Erklär mir die KI-Grundlagen** schalten die Errungenschaft **Fleißiger Schüler** frei; **Überspringen** nicht.
+- Die letzte Karte bietet außerdem die Tour **KI-Grundlagen** für alle an, die neu beim Chatten mit KI sind: Klick auf **Erklär mir die KI-Grundlagen**, um sie zu starten, oder auf **Erste Schritte**, um sie später zu machen. Überspringst du das Tutorial, fragt später einmal ein kleines Fenster nach, sobald du dein erstes Main-Modell eingerichtet hast. In beiden Fällen bleibt die Tour auf der Startseite unter **Zum Ausprobieren → Alle ansehen → KI-Grundlagen** verfügbar. Siehe [KI-Grundlagen](ai-basics.md).
+- Auf der letzten Karte gibt es eine Liste, in der du die Sprache der Anleitungen in der App auswählst. **Erste Schritte**, **Erklär mir die KI-Grundlagen** und das **X** auf der letzten Karte speichern sie; **Überspringen** lässt sie, wie sie war. Ändern kannst du sie später unter **Einstellungen → Allgemein → Sprache → Dokumentationssprache**.
 
 ## So funktioniert die Tour
 
-Die Tour beginnt auf der Startseite und zeigt immer nur eine Karte auf einmal. Jede Karte hat einen Titel, eine kurze Erklärung und Fortschrittspunkte. Ein Ring hebt den Teil des Bildschirms hervor, um den es auf der Karte geht, und manche Schritte öffnen diesen Bereich für dich: Der Bibliotheksschritt öffnet die Ansicht **Bibliothek** der Seitenleiste und die Seite Charaktere, der Chats-Schritt wechselt die Seitenleiste zu **Chats**, und die Schritte für Verbindungen und Einstellungen öffnen diese Seiten. Ist dein Browser im Vollbildmodus, bleibt die obere Leiste während der Tour sichtbar.
+Die Tour beginnt auf der Startseite und zeigt immer nur eine Karte auf einmal. Jede Karte hat einen Titel, eine kurze Erklärung und Fortschrittspunkte. Ein Ring hebt den Teil des Bildschirms hervor, um den es auf der Karte geht, und manche Schritte öffnen diesen Bereich für dich: Der Bibliotheksschritt öffnet die Ansicht **Bibliothek** der Seitenleiste und die Seite Charaktere, der Chats-Schritt wechselt die Seitenleiste zu **Chats**, der Schritt für Verbindungen öffnet die Seite Verbindungen und hebt **Neue Verbindung** mit einem Ring hervor, und der Schritt für Einstellungen öffnet **Einstellungen** unter **Daten → SillyTavern-Import**. Ist dein Browser im Vollbildmodus, bleibt die obere Leiste während der Tour sichtbar.
 
 Klick auf **Weiter**, um zur nächsten Karte zu kommen. Auf dem Handy oder Tablet funktionieren Karten und Hervorhebungen genauso und erklären, wo du die Elemente auf einem Touchscreen findest.
 
@@ -30,21 +33,31 @@ Klick auf **Weiter**, um zur nächsten Karte zu kommen. Auf dem Handy oder Table
 | # | Kartentitel | Worum es geht |
 | --- | --- | --- |
 | 1 | **Welcome to Marinara Engine!** | Professor Mari bietet dir eine kleine Führung an. |
-| 2 | **Die Bibliothek** | Öffnet die Seite Charaktere. Die Seitenleiste rechts und ihre Ansicht **Bibliothek**, beginnend mit den drei wichtigsten Bereichen für den Einstieg: Charaktere, Personas und Verbindungen. Die Schaltfläche **Bibliothek** in der oberen Leiste öffnet die Bibliotheksansicht der Seitenleiste und blendet sie beim erneuten Drücken aus. |
+| 2 | **Die Bibliothek** | Öffnet die Seite Charaktere. Die Seitenleiste rechts und ihre Ansicht **Bibliothek**, beginnend mit den drei wichtigsten Bereichen für den Einstieg: Charaktere, Personas und Verbindungen. Die Schaltfläche **Bibliothek** in der oberen Leiste öffnet die Bibliotheksansicht der Seitenleiste und blendet sie beim erneuten Drücken aus. **Einstellungen** findest du unten in der Bibliothek. |
 | 3 | **Deine Chats** | Die Ansicht **Chats** derselben Seitenleiste und **Chat-Einstellungen** innerhalb eines Chats. |
 | 4 | **Drei Arten zu chatten** | Die Tabs **Conversation**, **Roleplay** und **Game** und wofür die einzelnen Modi gedacht sind. |
-| 5 | **Connections: Set This Up First** | Öffnet die Connections-Seite. Füg eine Verbindung hinzu, bevor du chattest. |
-| 6 | **Einstellungen und SillyTavern-Importe** | Öffnet **Einstellungen** im Tab **Allgemein** und erklärt, dass SillyTavern-Importe unter **Daten → SillyTavern-Import** zu finden sind. |
-| 7 | **Tabs und Suche** | Die Tabs in der oberen Leiste und die Schaltfläche **+** für die Suche (<kbd>Ctrl</kbd>+<kbd>K</kbd>). Auf einem Handy oder hochkant gehaltenen Tablet sollst du zum Suchen auf den Titel in der Mitte der oberen Leiste tippen. Auf einem quer gehaltenen Tablet sollst du auf **+** tippen. |
+| 5 | **Verbindungen: Zuerst einrichten** | Öffnet die Seite Verbindungen und hebt **Neue Verbindung** mit einem Ring hervor. Füg eine Verbindung hinzu, bevor du chattest. |
+| 6 | **Einstellungen und SillyTavern-Importe** | Öffnet **Einstellungen** unter **Daten → SillyTavern-Import**, wo du deine Charaktere, Chats und Presets aus SillyTavern übernehmen kannst. |
+| 7 | **Tabs und Suche** | Die Tabs in der oberen Leiste (eine Seite, die du nur ansiehst, erscheint kursiv, bis du sie behältst) und die Schaltfläche **+** für die Suche (<kbd>Ctrl</kbd>+<kbd>K</kbd>). Auf einem Handy oder hochkant gehaltenen Tablet sollst du zum Suchen auf den Titel in der Mitte der oberen Leiste tippen. Auf einem quer gehaltenen Tablet sollst du auf **+** tippen. |
 | 8 | **Die Dokumentation – und schon kann es losgehen!** | Die Schaltfläche **Dokumentation**, die Sprachauswahl für die Anleitungen und **Erklär mir die KI-Grundlagen**. |
 
-Auf dem Handy oder Tablet fügt die Tour eine Karte **Praktische Gesten** hinzu (insgesamt neun Schritte). Zum Schluss erklärt sie, wo du die Wischgesten ausschaltest: **Einstellungen → Kürzel → Touch-Gesten** (auf einem Handy oder Tablet ohne Tastatur stehen die **Touch-Gesten** am Ende von **Einstellungen → Allgemein**).
+Auf dem Handy oder Tablet fügt die Tour vor der letzten Karte eine Karte **Praktische Gesten** hinzu (insgesamt neun Schritte). Zum Schluss erklärt sie, wo du die Wischgesten ausschaltest: auf dem Handy unter **Einstellungen → Touch-Gesten**, auf dem Tablet am Ende von **Einstellungen → Allgemein**.
 
 Ein Handy und ein Tablet im Hochformat verwenden das Handy-Layout: Die Bibliothek liegt hinter der Stapel-Schaltfläche oben rechts, Chats stehen oben auf derselben Seite, die Suche liegt hinter dem Titel (mit Tastatur auch <kbd>⌘</kbd>/<kbd>Ctrl</kbd>+<kbd>K</kbd>) und die Dokumentation in der Bibliothek. Ein Tablet im Querformat verwendet das Computer-Layout mit der Schaltfläche **Dokumentation** und der Suche in der oberen Leiste. Die Tour zeigt das Layout für die Ausrichtung, in der du das Gerät hältst.
 
 ## Touren für die einzelnen Geräte
 
-Jede Geräteart (Computer, Tablet, Handy) bekommt eine kurze Tour, wenn du Marinara zum ersten Mal auf dieser Geräteart nutzt, selbst wenn du die vollständige Tour schon auf einem anderen Gerät abgeschlossen hast. Hast du sie auf einem Computer gesehen, überspringen deine anderen Computer sie. Sie zeigt, wo sich die Chats, die Bibliothek und die Suche auf diesem Gerät befinden; auf einem Touchscreen kommt die Karte **Praktische Gesten** hinzu. Jede Karte hat eine Schaltfläche **Überspringen**. Die Tour wartet, solange ein eingeblendetes Panel, eine Seite oder ein Fenster geöffnet ist. Tippst du an der ersten Karte vorbei, um etwas anderes zu tun, macht sie Platz und erscheint beim nächsten Öffnen von Marinara auf diesem Gerät. Nach der ersten Antwort eines Chats erscheint möglicherweise ein kleiner Tipp (am Computer, wo die **Chat-Einstellungen** sind; auf Handy oder Tablet, dass du eine Nachricht für weitere Optionen gedrückt halten kannst). Ein Chat zeigt höchstens einen Tipp pro Besuch, nie bei geöffnetem Menü oder Fenster. Die übrigen warten auf einen anderen Chat. Die Hilfe jedes Chat-Modus öffnest du über die Schaltfläche **?** im Chat; sie öffnet sich nicht mehr von selbst. Wiederholen kannst du die Tipps unter **Einstellungen → Allgemein → Bestätigungen & Hilfe → Einführungen**.
+Jede Geräteart (Computer, Tablet, Handy) bekommt eine kurze Tour, wenn du Marinara zum ersten Mal auf dieser Geräteart nutzt, selbst wenn du die vollständige Tour schon auf einem anderen Gerät abgeschlossen hast. Hast du sie auf einem Computer gesehen, überspringen deine anderen Computer sie. Sie zeigt, wo sich die Chats, die Bibliothek und die Suche auf diesem Gerät befinden; auf einem Touchscreen kommt die Karte **Praktische Gesten** hinzu. Am Computer zeigt sie außerdem die nur dort verfügbaren Funktionen: das Tab-Menü, die geteilte Ansicht und neben dem Chat angedockte Fenster. Eine über die Einstellungen wiederholte Computer-Tour zeigt nur diese Funktionen, weil die Willkommenstour den Rest bereits erklärt hat. Jede Karte hat eine Schaltfläche **Überspringen**. Die Tour wartet, solange ein eingeblendetes Panel, eine Seite oder ein Fenster geöffnet ist. Tippst du an der ersten Karte vorbei, um etwas anderes zu tun, macht sie Platz und erscheint beim nächsten Öffnen von Marinara auf diesem Gerät. Nach der ersten Antwort eines Chats erscheint möglicherweise ein kleiner Tipp (am Computer, wo die **Chat-Einstellungen** sind; auf Handy oder Tablet, dass du eine Nachricht für weitere Optionen gedrückt halten kannst). Ein Chat zeigt höchstens einen Tipp pro Besuch, nie bei geöffnetem Menü oder Fenster. Die übrigen warten auf einen anderen Chat. **Reset chat tips** unter **Einstellungen → Allgemein → Bestätigungen & Hilfe → Einführungen** bringt diese Tipps zurück.
+
+## Hilfe für jeden Chat-Modus
+
+Jeder Chat-Modus hat eine Hilfe-Einblendung, die seine Bildschirmbereiche benennt und die Symbole unter Nachrichten erklärt. Sie öffnet sich nur auf deinen Wunsch:
+
+- **Computer:** Öffne in einem Chat **Chat-Einstellungen**, klick auf **⋯** und wähle **What's on this screen?**.
+- **Handy oder Tablet:** Öffne in einem Chat **Chat-Einstellungen**, tippe auf **Alle Einstellungen** und wähle am Ende der Liste **What's on this screen?**.
+- **Suche:** Drück in einem Chat <kbd>Ctrl</kbd>+<kbd>K</kbd> (tippe auf dem Handy auf den Titel in der oberen Leiste), gib **help** ein und wähle **Chat help: what's on this screen**.
+
+Um **What's on this screen?** aus den Chat-Einstellungen zu entfernen, schalte **Einstellungen → Allgemein → Bestätigungen & Hilfe → Show chat help in Chat settings** aus. Die Suche findet es weiterhin.
 
 ## Verwandte Anleitungen
 

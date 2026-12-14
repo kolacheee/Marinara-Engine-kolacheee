@@ -1,6 +1,6 @@
 # KI-Grundlagen: Modelle, Tokens und Kontext
 
-Neu beim Chatten mit KI? In dieser Anleitung erfährst du, was die wenigen Fachbegriffe bedeuten, die in den anderen Anleitungen vorkommen. Zum Lesen brauchst du kein Konto. Die Tour **KI-Grundlagen** auf der Startseite führt dich in 12 kurzen Stationen durch das Thema, dauert etwa 7 Minuten und hilft dir dabei, ein Modell einzurichten.
+Neu beim Chatten mit KI? In dieser Anleitung erfährst du, was die wenigen Fachbegriffe bedeuten, die in den anderen Anleitungen vorkommen. Zum Lesen brauchst du kein Konto. Die Tour **KI-Grundlagen** auf der Startseite führt dich in 13 kurzen Stationen durch das Thema, dauert etwa 7 Minuten und hilft dir dabei, ein Modell einzurichten.
 
 ## Was ein KI-Modell ist
 
@@ -18,7 +18,7 @@ Marinara ist die App, in der du chattest. Sie enthält selbst kein großes Model
 
 Zum kostenlosen Chatten nutze **AI Horde** (kein Konto nötig; Freiwillige betreiben die Modelle, daher kann eine Antwort dauern) oder ein kostenloses Modell auf **OpenRouter** (kostenloses Konto und Key nötig; wähle ein als kostenlos markiertes Modell). Kostenpflichtige Dienste sind meist schneller und schreiben besser.
 
-Wie du eines hinzufügst, steht unter [Verbindung zu einem KI-Anbieter herstellen](../connections/connecting-to-a-provider.md).
+Wie du eines hinzufügst, steht unter [Verbindung zu einem KI-Anbieter herstellen](../connections/connecting-to-a-provider.md). Eine OpenAI-kompatible Adresse (eine eigene URL, etwa ein Proxy oder ein nicht aufgeführter Dienst) gehört in den Tab **Proxy** unter **Neue Verbindung**.
 
 ## Tokens
 

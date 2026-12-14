@@ -5,30 +5,30 @@ Les succès sont des badges décoratifs qui se débloquent au fil de ton utilisa
 ## Ouvrir la fenêtre Achievements
 
 1. Va sur l'écran d'accueil.
-2. Clique sur **Widgets** et active le widget **Achievements** (succès).
+2. Clique sur **Widgets** et active **Succès**.
 3. Clique sur le widget.
 
 Dans la disposition classique, l'accueil comporte aussi un marque-page **Achievements** avec une icône de trophée. Sur téléphone, touche d'abord le bouton des marque-pages à gauche des onglets.
 
-La fenêtre **Achievements** s'ouvre. En haut figure un résumé, par exemple **12 of 24 achievements unlocked in this profile.** Un profil, c'est l'ensemble de tes données Marinara enregistrées. En dessous s'affiche une grille de cartes.
+La fenêtre **Achievements** s'ouvre. En haut figure un résumé, par exemple **12 succès débloqués sur 52 dans ce profil.** Un profil, c'est l'ensemble de tes données Marinara enregistrées. En dessous s'affiche une grille de cartes.
 
 - Une carte verrouillée affiche **?????** et une icône de cadenas. Impossible de la lire avant de l'avoir débloquée.
 - Une carte débloquée porte l'étiquette **unlocked**.
 - Une carte avec un objectif affiche aussi une ligne **Progress** (progression) et une barre.
 
-Le widget **Achievements** affiche un compteur du type **12 of 24 unlocked**, ton succès **Last obtained** (dernier obtenu) et ton succès **Closest next** (prochain le plus proche). Pendant le chargement, il indique **Checking the collection...**. Clique dessus pour ouvrir la fenêtre. Voir [Les widgets de l'accueil](welcome.md#home-widgets).
+Le widget **Achievements** affiche un compteur du type **12 débloqués sur 52**, ton succès **Last obtained** (dernier obtenu) et ton succès **Closest next** (prochain le plus proche). Pendant le chargement, il indique **Checking the collection...**. Clique dessus pour ouvrir la fenêtre. Voir [Les widgets de l'accueil](welcome.md#home-widgets).
 
 Si ça n'a pas marché : le marque-page, le widget et la fenêtre n'apparaissent que si le réglage **Achievements** est activé. Voir [Activer ou désactiver les succès](#turn-achievements-on-or-off).
 
 Ta progression est enregistrée dans le profil que tu utilises. Un autre profil ou une nouvelle installation démarre sans aucun succès débloqué. Les déblocages sont inclus dans une sauvegarde complète.
 
-## Les 24 succès
+## Les succès intégrés
 
-Il y en a 24, répartis en quatre catégories : **Milestone**, **Community**, **Creation** et **Collection**. Les succès **Creation** et **Collection** ont trois paliers, **I**, **II** et **III**, à 5, 25 et 100. Le titre d'un badge peut indiquer **Hoarder II** une fois le deuxième palier atteint.
+Marinara compte 52 succès intégrés : 24 dans le tableau ci-dessous, répartis en quatre catégories (**Étape importante**, **Communauté**, **Création** et **Collection** ; chaque ligne de **Création** et de **Collection** compte une fois par palier), et 28 dans la catégorie **Explorateur** (voir [Succès Explorateur](#explorer-achievements)). Les succès des agents installés s'y ajoutent. Les succès **Creation** et **Collection** ont trois paliers, **I**, **II** et **III**, à 5, 25 et 100. Le titre d'un badge peut indiquer **Hoarder II** une fois le deuxième palier atteint.
 
 | Succès | Catégorie | Comment le débloquer |
 | --- | --- | --- |
-| **Diligent Student** | Milestone | Terminer ou passer le tutoriel de première ouverture. |
+| **Élève studieux** | Étape importante | Terminer le tutoriel de première ouverture avec **Commencer** (ou le **X** de sa dernière carte, ou **Apprends-moi les bases de l'IA**). **Passer** ne compte pas. Voir [Le tutoriel de première ouverture](tutorial.md#skip-the-tutorial). |
 | **Hello World** | Milestone | Envoyer ton premier message à Professor Mari. |
 | **Please Handle With Care** | Milestone | Faire glisser l'image de Professor Mari sur l'écran. |
 | **One Of Us** | Community | Cliquer sur le marque-page **Discord**, ou sur le lien **Discord** du widget **Community** (communauté). |
@@ -47,7 +47,7 @@ Il y en a 24, répartis en quatre catégories : **Milestone**, **Community**, **
 
 ## Les succès Explorateur
 
-Terminer toutes les tâches d'un parcours **À essayer** débloque le succès de ce parcours, dans la catégorie **Explorateur**. Il y en a un par parcours : **Tout chaud sorti du four** pour Les bases, puis **Toute une troupe**, **L'œil du photographe**, **Toujours en ligne**, **L'envers du décor**, **Gardien des légendes**, **Le scénario me protège**, **À toi de jouer**, **À l'oreille des prompts**, **Architecte d'intérieur** et **La totale**. Dans la nouvelle disposition, il y a aussi **Collectionneur d'onglets**, **Chaque chose à sa place**, **Chasseur d'orages** et **Sur son trente-et-un**. Les tâches passées ne comptent pas : coche plutôt une tâche si tu l'as faite. Voir [Premiers pas](welcome.md#things-to-try).
+Terminer toutes les tâches d'un parcours **À essayer** débloque le succès de ce parcours, dans la catégorie **Explorateur**. Il y en a un par parcours : **Tout chaud sorti du four** pour Les bases, puis **Toute une troupe**, **L'œil du photographe**, **Toujours en ligne**, **L'envers du décor**, **Gardien des légendes**, **Le scénario me protège**, **À toi de jouer**, **À l'oreille des prompts**, **Architecte d'intérieur** et **La totale**. Dans la nouvelle disposition, il y a aussi **Collectionneur d'onglets** et **Sur son trente-et-un**. **Chaque chose à sa place** et **Chasseur d'orages** appartenaient à des parcours intégrés à Ton espace de travail et Thèmes : si tu les as obtenus, ils restent, mais on ne peut plus les obtenir. Les tâches passées ne comptent pas : coche plutôt une tâche si tu l'as faite. Voir [Premiers pas](welcome.md#things-to-try).
 
 La visite **Les bases de l'IA** et chaque groupe de **Pour aller plus loin** ont aussi leur succès : **Sans les petites roues** pour Les bases de l'IA, puis **Lu et approuvé** (Conversation), **Dans la peau du rôle** (Roleplay), **Avocat du règlement** (Game Mode), **Tourneur de boutons** (Tous les modes), **As des fiches** (Personnages et fiches), **Mordu des notes** (Astuces de lorebook), **Magicien des macros** (Astuces de prompts et de macros), **Gardien des secrets** (Astuces de messages), **Tireur de ficelles** (Agents et connexions), **Son et lumière** (Voix, images et musique) et **Sous le capot** (Thèmes et extensions). Terminer tous les guides approfondis de tous les groupes débloque **Le grand plongeon**.
 

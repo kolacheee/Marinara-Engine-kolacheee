@@ -209,7 +209,7 @@ La tarjeta del panel emergente es el elemento de alcance. Apunta a ella con `[da
 | `[data-card-css] .mari-about-me-avatar` | El envoltorio del avatar ampliado. Usa `... > div` para el círculo. |
 | `[data-card-css] .mari-about-me-status` | El punto de estado de presencia (solo personajes). |
 | `[data-card-css] .mari-about-me-name` | El encabezado del nombre visible. |
-| `[data-card-css] .mari-about-me-handle` | La línea secundaria @name, que se muestra cuando un nombre visible de Convo es distinto. |
+| `[data-card-css] .mari-about-me-handle` | La línea secundaria @name, que se muestra cuando un nombre visible de Conversation es distinto. |
 | `[data-card-css] .mari-about-me-presence` | La línea de estado o actividad (solo personajes). |
 | `[data-card-css] .mari-about-me-box` | La caja contenedora de About Me. |
 | `[data-card-css] .mari-about-me-label` | El texto "ABOUT ME". |

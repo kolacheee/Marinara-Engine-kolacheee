@@ -14,22 +14,22 @@ Rozszerzenie osobiste to niewielki fragment kodu, który dodaje do aplikacji Mar
 
 ## Instalowanie rozszerzenia udostępnionego przez inną osobę
 
-Zanim zaczniesz: wykonaj dwa kroki z sekcji [Zezwolenie na import rozszerzeń od osób trzecich](#allow-third-party-imports). Bez nich przyciski importu są ukryte.
+Zanim zaczniesz: wykonaj dwa kroki z sekcji [Zezwolenie na import rozszerzeń od osób trzecich](#allow-third-party-imports). Dopóki oba nie są wykonane, **Importuj** na stronie Rozszerzenia wyjaśnia te kroki zamiast otwierać okno wyboru pliku.
 
-1. Otwórz **Biblioteka → Rozszerzenia**. W sekcji **External Extensions** (rozszerzenia zewnętrzne) wybierz **Import Extension File** (import pliku rozszerzenia) dla pliku `.zip`, `.json`, `.css` lub `.js` albo **Import Extension Folder** (import folderu rozszerzenia) dla folderu.
+1. Otwórz **Biblioteka → Rozszerzenia**. Kliknij **Importuj** dla pliku `.zip`, `.json`, `.css` lub `.js` albo **Importuj folder** dla folderu. W klasycznym układzie są to **Importuj plik rozszerzenia** i **Importuj folder rozszerzenia** w sekcji **Rozszerzenia zewnętrzne**.
 2. Otwórz nowy szkic. Jest wyłączony i pokazuje swój kod oraz skrót (hash), czyli krótki odcisk dokładnie tego kodu (Marinara używa algorytmu SHA-256).
 3. Przeczytaj kod i listę **Requested access** (żądany zakres dostępu).
 4. Wybierz **Review and Run** (przegląd i uruchomienie) tylko wtedy, gdy akceptujesz dokładnie tę wersję. Rozszerzenie jest wtedy widoczne jako włączone.
 
-Jeśli to nie zadziałało: gdy brakuje przycisków importu, jeden z dwóch kroków nie został wykonany. Pamiętaj, żeby po zmianie pliku `.env` uruchomić aplikację Marinara Engine ponownie.
+Jeśli to nie zadziałało: gdy **Importuj** otwiera **Import rozszerzeń innych firm jest wyłączony** zamiast okna wyboru pliku, jeden z dwóch kroków nie został wykonany. Przycisk **Otwórz ustawienia w sekcji Bezpieczeństwo** prowadzi do drugiego kroku. Po zmianie `.env` odśwież stronę. O tym, kiedy potrzebny jest restart, przeczytasz w przewodniku [Przełączniki funkcji](../configuration/features.md#server-switches-in-env).
 
 ## Przegląd rozszerzenia od Professor Mari
 
 Zanim zaczniesz: poproś [Professor Mari](../home/professor-mari.md) o utworzenie rozszerzenia. Asystentka może zapisać kod, ale nie może go zatwierdzić ani włączyć. W tej sekcji nie ma przycisku New Draft ani kontrolki importu.
 
-1. Otwórz **Biblioteka → Rozszerzenia**. Gdy nie ma żadnych szkiców, widać komunikat: "Ask Professor Mari to create an extension for you. Nothing runs until you enable it and approve the exact code hash."
-2. Otwórz szkic i przeczytaj kod. Sprawdź skrót i listę **Requested access**.
-3. Wybierz **Review and Run** tylko wtedy, gdy akceptujesz dokładnie tę wersję.
+1. Otwórz **Biblioteka → Rozszerzenia**. Gdy nie ma rozszerzeń, widać komunikat: "Poproś asystentkę Professor Mari o napisanie rozszerzenia. Nic się nie uruchomi, dopóki nie włączysz rozszerzenia i nie zatwierdzisz jego dokładnego kodu."
+2. Otwórz szkic i przeczytaj kod. Sprawdź skrót i listę **Dostęp** (**Żądany dostęp** w klasycznym układzie).
+3. Włącz **Wł.** u góry rozszerzenia tylko wtedy, gdy akceptujesz dokładnie tę wersję. Zatwierdzisz ją w oknie przeglądu, które się otworzy. W klasycznym układzie przycisk ma nazwę **Przejrzyj i uruchom**.
 
 Każdy szkic jest na początku wyłączony. Każda zmiana kodu, zmiana uprawnień albo przywrócona wersja wyłącza rozszerzenie i wymaga ponownego zatwierdzenia.
 
@@ -73,10 +73,10 @@ W systemach Windows i Android nie ma obsługiwanej piaskownicy procesów, więc 
 
 Import rozszerzeń od osób trzecich jest domyślnie zablokowany i ukryty, ponieważ uruchamia kod napisany przez inne osoby. Odblokowują go dwa kroki:
 
-1. Na komputerze, na którym działa aplikacja Marinara Engine, ustaw `ENABLE_EXTERNAL_EXTENSIONS=true` w pliku `.env`, a potem uruchom aplikację Marinara Engine ponownie. Zobacz przewodnik [Konfiguracja serwera](../CONFIGURATION.md).
+1. Na komputerze, na którym działa aplikacja Marinara Engine, ustaw `ENABLE_EXTERNAL_EXTENSIONS=true` w pliku `.env`. Marinara sama odczyta zmianę; odśwież stronę. Zobacz [Przełączniki funkcji](../configuration/features.md#server-switches-in-env).
 2. Otwórz **Ustawienia → Zaawansowane → Bezpieczeństwo**, przeczytaj ostrzeżenie i włącz **Allow third-party extension imports** (zezwolenie na import rozszerzeń od osób trzecich).
 
-Wtedy w **Biblioteka → Rozszerzenia** pojawia się sekcja **External Extensions** z kontrolkami importu plików i folderów. Obsługiwane formaty:
+Wtedy **Importuj** i **Importuj folder** na stronie **Biblioteka → Rozszerzenia** otwierają okno wyboru pliku lub folderu. Obsługiwane formaty:
 
 - `.personal-extension.zip` oraz zgodne paczki `.zip`
 - manifesty `.json`
@@ -95,15 +95,15 @@ Wpisy starsze, zaimportowane z profilu, zapisane ręcznie oraz te o nieznanym po
 
 Cofnięcie któregokolwiek z tych kroków wyłącza wszystkie zaimportowane rozszerzenia. Ponowne włączenie nie uruchamia ich znowu. Jeśli rozszerzenie z pełnym dostępem do strony zostawiło po sobie zmiany, odśwież stronę.
 
-Jeśli to nie zadziałało: gdy kontrolki importu się nie pojawiają, sprawdź, czy oba kroki są wykonane i czy korzystasz z komputera z serwerem albo masz zapisany sekret administratora w **Ustawienia → Zaawansowane → Bezpieczeństwo**.
+Jeśli to nie zadziałało: gdy **Importuj** nadal otwiera **Import rozszerzeń innych firm jest wyłączony**, sprawdź, czy oba kroki są wykonane i czy korzystasz z komputera z serwerem albo masz zapisany sekret administratora w **Ustawienia → Zaawansowane → Bezpieczeństwo**.
 
 ## Eksport, wersje i odzyskiwanie
 
 Użyj akcji eksportu rozszerzenia, aby pobrać przenośną paczkę. Paczki wyeksportowane i przywrócone pozostają wyłączone. Przywrócenie wcześniejszej wersji też zamienia rozszerzenie z powrotem w wyłączony szkic.
 
-**Biblioteka → Rozszerzenia → Historia wersji rozszerzeń** określa, ile poprzednich wersji kodu jest przechowywanych dla każdego rozszerzenia osobistego i zewnętrznego. Domyślna wartość to **10**. Wybierz od **0** do **10**, przy czym **0** wyłącza historię. Przy zmniejszeniu limitu aplikacja prosi o potwierdzenie, zanim trwale usunie starsze wersje. Bieżący kod, zatwierdzenia, stan włączenia i zapisane dane rozszerzeń zostają zachowane. Zmiany wprowadzane przez Professor Mari podlegają temu samemu limitowi.
+Strona każdego rozszerzenia pokazuje zapisane wersje w sekcji **Wersje**, każdą z przyciskiem **Przywróć**. W klasycznym układzie **Ustawienia → Dodatki → Historia wersji rozszerzeń** określa, ile poprzednich wersji kodu jest przechowywanych dla każdego rozszerzenia osobistego i zewnętrznego; w nowym układzie nie ma kontrolki tego limitu i nadal obowiązuje ustawiona tam wartość (domyślnie 10). Domyślna wartość to **10**. Wybierz od **0** do **10**, przy czym **0** wyłącza historię. Przy zmniejszeniu limitu aplikacja prosi o potwierdzenie, zanim trwale usunie starsze wersje. Bieżący kod, zatwierdzenia, stan włączenia i zapisane dane rozszerzeń zostają zachowane. Zmiany wprowadzane przez Professor Mari podlegają temu samemu limitowi.
 
-Jeśli rozszerzenie zachowuje się nieprawidłowo, wybierz **Disable** (wyłączenie). Jeśli interfejs jest niedostępny, zatrzymaj aplikację Marinara Engine i ustaw wartość `enabled` we właściwym wpisie `installed_extensions` na `"false"`. Nigdy nie ustawiaj `approvedHash` ręcznie.
+Jeśli rozszerzenie zachowuje się nieprawidłowo, wyłącz przełącznik **Wł.** (**Wyłącz** w klasycznym układzie). Jeśli interfejs jest niedostępny, zatrzymaj aplikację Marinara Engine i ustaw wartość `enabled` we właściwym wpisie `installed_extensions` na `"false"`. Nigdy nie ustawiaj `approvedHash` ręcznie.
 
 ## Powiązane przewodniki
 

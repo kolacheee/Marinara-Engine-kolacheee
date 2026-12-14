@@ -32,14 +32,14 @@ Du kannst PNG-, JPEG-, GIF-, WebP-, AVIF- und SVG-Bilder hochladen. Transparente
 
 Jeder Dateiname wird zum Namen des Sprites (seiner Bezeichnung). Ein vorangestellter Charaktername wird weggelassen: `wren-happy.png` oder `Wren_happy.png` wird bei Wren zu `happy`, wie es bei Sprite-Paketen oft üblich ist. **Bilder importieren** listet jede Datei mit ihrem künftigen Namen auf, damit du abbrechen kannst, bevor ein falscher Name übernommen wird. Umbenennen kannst du ein Sprite später, indem du es öffnest. Die neuen Sprites erscheinen im Raster, außerhalb aller Ordner. Unterordner werden nicht durchsucht. Mit **New folder** (Neuer Ordner) sortierst du die importierten Sprites in Ordner.
 
-Im Persona-Editor nutzt du für ein einzelnes Sprite das Namensfeld unter **Add Sprite** (Sprite hinzufügen) und die Schaltfläche **Upload** (Hochladen).
+Im Persona-Editor nutzt du für ein einzelnes Sprite das Namensfeld unter **Sprite hinzufügen** und die Schaltfläche **Upload** (Hochladen).
 
 ### Einen ganzen Ordner hochladen
 
 Einen ganzen Ordner hochladen kannst du im Persona-Editor. Für Charaktere nutzt du oben **Upload images** und wählst die Bilder in deinem Ordner aus.
 
 1. Öffne den Tab **Bilder** der Persona und klick auf **Sprites**.
-2. Klick im Bereich **Add Sprite** auf **Upload Folder** (Ordner hochladen).
+2. Klick im Bereich **Sprite hinzufügen** auf **Ordner hochladen**.
 3. Wähl den Ordner mit deinen Bildern aus.
 
 Jeder Dateiname wird ohne Endung und ohne den vorangestellten Namen der Persona zum Sprite-Namen. Eine Fortschrittszeile meldet „Uploading X/Y sprites“. Unterordner werden zu optionalen Sprite-Ordnern. Eine `catalog.json` aus einem Export stellt außerdem Ordner und bearbeitete Namen wieder her. Ein fehlerhafter Ordnereintrag wird gemeldet, während verwendbare Bilder trotzdem importiert werden.
@@ -101,7 +101,7 @@ Vier Regler bestimmen Größe und Durchsichtigkeit. **Größe der Ausdrücke** u
 
 Bevor du anfängst: Füg eine Verbindung zur Bildgenerierung hinzu. Für animierte Sprites brauchst du außerdem eine Videoverbindung. Siehe [Verbindung zu einem KI-Anbieter herstellen](../connections/connecting-to-a-provider.md).
 
-1. Öffne **Add sprites** und klick auf **Generate Sprite** (Sprite generieren). Im Persona-Editor liegt die Schaltfläche unter **Add Sprite**. Das Fenster **Generate Sprites** öffnet sich.
+1. Öffne **Add sprites** und klick auf **Sprite generieren**. Im Persona-Editor liegt die Schaltfläche unter **Sprite hinzufügen**. Das Fenster **Generate Sprites** öffnet sich.
 2. Wähl oben eine Quelle: **Expressions (Portrait)** oder **Full-body**.
 3. Wähl eine **Image Generation Connection** (Verbindung zur Bildgenerierung).
 4. Füg optional bis zu vier **Referenzbilder** hinzu, oder kreuz ein Kästchen an, um den aktuellen Avatar oder den Charakterbogen als Referenz zu verwenden. Hat der Charakter bereits Sprites, ist **Use a saved sprite as a reference image** (Gespeichertes Sprite als Referenzbild verwenden) eingeschaltet: Ein Gesicht mit ruhendem Ausdruck (neutral, falls vorhanden) wird mit der Anfrage gesendet, damit die neuen Sprites zu den vorhandenen passen.
@@ -125,7 +125,7 @@ Bei der Quelle **Expressions (Portrait)** erstellt **Generate animated portraits
 
 Ein Sprite sieht am besten aus, wenn nur der Charakter zu sehen ist. Generierte Sprites nutzen echte Transparenz, wenn das Modell sie unterstützt. Andernfalls entfernt Marinara eine einfarbige, adaptiv gewählte Hintergrundfarbe mit weicher Kante und rechnet diese Farbe aus Haaren, Stoffen und anderen teilweise durchsichtigen Pixeln heraus. Ältere Sprites mit weißem Hintergrund funktionieren weiterhin.
 
-Ein Bild mit bereits transparentem Hintergrund wird nie erneut bereinigt: Eine Hintergrundentfernung würde nur die sauberen Kanten aufweichen. Liefert ein Modell, das transparente Bilder erzeugt, dennoch eines mit undurchsichtigem Hintergrund, lässt Marinara es unverändert und weist bei der Prüfung darauf hin. Klick auf **Apply cleanup** (Bereinigung anwenden), um diesen Hintergrund zu entfernen, oder behalte die Bilder, wie sie sind.
+Ein Bild mit bereits transparentem Hintergrund wird nie erneut bereinigt: Eine Hintergrundentfernung würde nur die sauberen Kanten aufweichen. Liefert ein Modell, das transparente Bilder erzeugt, dennoch eines mit undurchsichtigem Hintergrund, lässt Marinara es unverändert und weist bei der Prüfung darauf hin. Klick auf **Bereinigung anwenden**, um diesen Hintergrund zu entfernen, oder behalte die Bilder, wie sie sind.
 
 ### Ein Sprite von Hand bereinigen
 
@@ -134,11 +134,11 @@ Ein Bild mit bereits transparentem Hintergrund wird nie erneut bereinigt: Eine H
 ### Viele Sprites auf einmal bereinigen
 
 1. Klick im Charakter-Editor auf **Select** (Auswählen) und wähl Sprites aus. Im Persona-Editor gilt die Bereinigungsschaltfläche für die ausgewählten Sprites oder, wenn keine ausgewählt sind, für die sichtbare Kategorie.
-2. Klick auf **Clean Backgrounds** (Hintergründe bereinigen).
+2. Klick auf **Hintergründe bereinigen**.
 3. Stell den Regler **Cleanup strength** (Bereinigungsstärke) ein, von **Soft** bis **Aggressive**, also von 0 bis 100. Er steht anfangs auf 35. Ein höherer Wert entfernt mehr Hintergrund, kann aber in den Charakter hineinschneiden.
 4. Bestätige.
 
-Marinara legt eine Sicherheitskopie an. Eine Zeile meldet „Last cleanup has a restore point“, dazu die Schaltfläche **Undo Cleanup** (Bereinigung rückgängig machen). Ein Klick darauf setzt alle betroffenen Sprites zurück.
+Marinara legt eine Sicherheitskopie an. Eine Zeile meldet „Last cleanup has a restore point“, dazu die Schaltfläche **Bereinigung rückgängig machen**. Ein Klick darauf setzt alle betroffenen Sprites zurück.
 
 Die Bereinigung funktioniert bei PNG, JPG, JPEG, WEBP und AVIF. Bei GIF oder SVG funktioniert sie nicht.
 
@@ -153,7 +153,7 @@ Die automatische Bereinigung analysiert zuerst das Bild. Die schnelle eingebaute
 - **Replace** (Ersetzen) lädt ein neues Bild unter demselben Namen hoch.
 - **Rename** (Umbenennen; in der Charakter-Vorschau) ändert die Bezeichnung, bis zu 160 Zeichen, und behält Datei-Handle und URL, damit bestehende Bildverweise weiter funktionieren.
 - **Folder** (Ordner; in der Charakter-Vorschau) oder **Move sprite** (Sprite verschieben; auf der Persona-Kachel) wählt einen Ordner oder **No folder** (kein Ordner), ohne zu ziehen.
-- **Delete** (Löschen) entfernt dieses Sprite nach einer Rückfrage. Im Persona-Editor entfernt **Delete All** mit dem Kategorienamen die ganze Kategorie, auch während eine Suche aktiv ist.
+- **Delete** (Löschen) entfernt dieses Sprite nach einer Rückfrage. Im Persona-Editor entfernt **Alle löschen** mit dem Kategorienamen die ganze Kategorie, auch während eine Suche aktiv ist.
 
 ### Ordner und Auswahl
 
@@ -170,7 +170,7 @@ Der **Charakterbogen** steht oben im Tab **Bilder**, über den Sprites, und läs
 ## Sprites exportieren
 
 1. Öffne **Bilder → Sprites**.
-2. Klick über dem Raster des Charakters auf **Export** oder im Bereich **Add Sprite** der Persona.
+2. Klick über dem Raster des Charakters auf **Export** oder im Bereich **Sprite hinzufügen** der Persona.
 3. Wähl **Expressions only** oder **Full-body only**, um die aktuelle Kategorie zu exportieren, oder **All sprites** für alles.
 
 Du bekommst ein ZIP-Archiv mit den Sprite-Dateien und einer `catalog.json` für Namen und Ordner. Native Exporte von Charakteren und Personas sowie Profil-Backups behalten diese Daten ebenfalls.

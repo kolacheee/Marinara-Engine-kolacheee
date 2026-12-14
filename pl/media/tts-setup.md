@@ -7,7 +7,7 @@ Synteza mowy (TTS) czyta na głos wiadomości czatu i narrację gry. Z tego prze
 1. Otwórz **Biblioteka → Połączenia** i kliknij **Nowe połączenie**.
 2. Kliknij zakładkę **Głos**, wybierz usługę i wklej klucz w pole **Klucz API**. Kliknij **Połącz**.
 3. Kliknij **Preview** (Odsłuchaj), żeby usłyszeć próbkę.
-4. Kliknij **Zadania ›** pod **Model Main**, kliknij **Głos**, potem **Ustawienia głosu** u dołu okna i **Odsłuchaj**, żeby usłyszeć próbkę. W czacie kliknij **Czytaj na głos** pod wiadomością.
+4. Kliknij **Zadania ›** pod **Model Main**. Kliknij ikonę suwaków na końcu wiersza **Głos**, żeby otworzyć **Ustawienia głosu**, a potem **Odsłuchaj**, żeby usłyszeć próbkę. W czacie kliknij **Czytaj na głos** pod wiadomością. Na telefonie lub tablecie przytrzymaj wiadomość i dotknij **Czytaj na głos**.
 
 ## Włączanie syntezy mowy
 
@@ -17,6 +17,8 @@ Prawie wszystkie ustawienia TTS mieszczą się w jednej sekcji. Samo włączenie
 2. Wybierz model głosu z jednego ze swoich połączeń albo silnik głosu na tym urządzeniu, na przykład **Lokalny PocketTTS**. Zadanie **Głos** pokazuje twój wybór.
 3. Nie masz jeszcze połączenia głosu? Kliknij **Nowe połączenie** u dołu okna albo **Nowe połączenie** na stronie Połączenia i otwórz zakładkę **Głos**.
 4. Aby wyłączyć syntezę mowy, kliknij ponownie **Głos** i wybierz **Turn voice off** (wyłącz głos). Dopóki jest wyłączona, nic nie jest czytane na głos.
+
+Żeby otworzyć **Ustawienia głosu**, kliknij ikonę suwaków na końcu wiersza **Głos** na stronie **Zadania**. Dla silnika głosu na tym urządzeniu, na przykład **Local PocketTTS**, możesz też otworzyć **Biblioteka → Połączenia**, kliknąć go w **Na tym urządzeniu**, a potem kliknąć **Otwórz jego ustawienia**.
 
 **Source** to usługa, która tworzy dźwięk.
 
@@ -34,7 +36,7 @@ Marinara trzyma osobny zapisany profil dla każdego źródła: jego klucz, adres
 Jeśli masz już dodane połączenie **Audio** (zobacz [Obsługiwani dostawcy AI](../connections/providers-reference.md#audio)), nie musisz ponownie wpisywać jego danych. Jego modele głosu pojawiają się w oknie wyboru **Głos**.
 
 1. Kliknij **Głos** na stronie **Zadania** i wybierz model.
-2. Kliknij **Ustawienia głosu** u dołu okna. Wybierz głosy i pozostałe ustawienia.
+2. Kliknij ikonę suwaków na końcu wiersza **Głos**, żeby otworzyć **Ustawienia głosu**. Wybierz głosy i pozostałe ustawienia.
 
 Marinara używa wtedy adresu, klucza, modelu i wartości **Limit czasu żądania (sekundy)** tego połączenia, więc ustawienia głosu nie pokazują tych pól. Klucz zostaje w połączeniu i nigdy nie jest kopiowany do ustawień głosu ani wysyłany do przeglądarki. Zmiany w połączeniu, na przykład nowy klucz, działają od razu.
 
@@ -67,7 +69,7 @@ PocketTTS nie jest wbudowany w aplikację Marinara Engine. Zainstaluj osobno [of
 
 Wybierz **Własny serwer mowy**, jeśli uruchamiasz serwer mowy przyjmujący format mowy OpenAI, taki jak Kokoro lub AllTalk. Marinara go nie instaluje ani nie uruchamia.
 
-1. Kliknij **Połączenia** na górnym pasku, a potem **Dodaj**.
+1. Otwórz **Biblioteka → Połączenia** i kliknij **Nowe połączenie**.
 2. Kliknij **Głos** wśród przycisków typów, a potem **Własny serwer mowy**. Ma tag **Samodzielnie hostowane**.
 3. Wpisz adres w polu **Adres serwera**. Może to być adres `/v1` serwera, taki jak `http://localhost:8880/v1`, albo pełny URL mowy zakończony na `/audio/speech`.
 4. Jeśli serwer wymaga klucza, wklej go w pole **Klucz API (opcjonalnie)**. Kliknij **Połącz**.
@@ -79,7 +81,7 @@ Jeśli to nie zadziałało: błąd "TTS provider unreachable" oznacza, że Marin
 
 ### Limit czasu żądania
 
-Marinara czeka na każdą wypowiadaną kwestię do 60 sekund. Serwer głosu działający na twoim komputerze, zwłaszcza na laptopie, może potrzebować więcej czasu na długą kwestię. Zwiększ **Limit czasu żądania (sekundy)** w sekcji **Więcej** w **Ustawienia głosu** (otwórz **Głos** na stronie **Zadania**, a potem **Ustawienia głosu**). Zakres wynosi od 10 do 3 600 sekund.
+Marinara czeka na każdą wypowiadaną kwestię do 60 sekund. Serwer głosu działający na twoim komputerze, zwłaszcza na laptopie, może potrzebować więcej czasu na długą kwestię. Zwiększ **Limit czasu żądania (sekundy)** w sekcji **Więcej** w **Ustawienia głosu** (na stronie **Zadania** kliknij ikonę suwaków na końcu wiersza **Głos**). Zakres wynosi od 10 do 3 600 sekund.
 
 Połączenie Audio ma własne pole **Limit czasu żądania (sekundy)**, pod **Domyślny głos** w oknie **Edytuj model** jego modelu i w **Ustawienia głosu**. Czaty, które mówią przez połączenie Audio, także wybrane dla zadania **Głos**, używają tego limitu. Limit w **Ustawienia głosu** dotyczy mowy z tych ustawień, w tym przycisku **Podgląd**. Jeśli kwestia trwa zbyt długo, komunikat błędu podaje, ile sekund Marinara czekała i które ustawienie trzeba zwiększyć.
 
@@ -179,7 +181,7 @@ Włącz **Roleplay speaker extractor** (rozpoznawanie mówców w trybie Roleplay
 
 ## Odczytanie pojedynczej wiadomości
 
-Kiedy TTS jest włączony, na pasku narzędzi pod każdą wiadomością postaci lub narratora pojawia się przycisk **Speak** (ikona mikrofonu).
+Gdy model jest przypisany do zadania **Głos**, na pasku narzędzi pod każdą wiadomością postaci lub narratora pojawia się przycisk **Czytaj na głos** (ikona głośnika). Na telefonie lub tablecie przytrzymaj wiadomość i dotknij **Czytaj na głos** w otwartych akcjach.
 
 - Kliknij **Speak**, żeby odczytać wiadomość. W czasie pobierania dźwięku przycisk pokazuje stan wczytywania.
 - Przy włączonym **Rozpoznawanie mówiących w trybie Roleplay** przycisk **Czytaj na głos** przy odpowiedzi w trybie Roleplay najpierw pyta moduł rozpoznawania, kto wypowiada każdą kwestię, chyba że zrobiło to już automatyczne odtwarzanie. To jedno dodatkowe żądanie, a stan wczytywania obejmuje czas oczekiwania.

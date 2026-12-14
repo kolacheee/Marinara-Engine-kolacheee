@@ -38,7 +38,7 @@ Si no funcionó: un error rojo bajo **Find Pattern (Regex)** bloquea el guardado
 
 ### Gestionar tus scripts
 
-En la página **Regex scripts**, cada script de la lista muestra su número de ejecución, su nombre, su patrón y un interruptor de activar/desactivar. **Import** (Importar), en la parte superior, carga scripts desde un archivo, y **Export** (Exportar), en el editor, guarda el script seleccionado.
+En la página **Regex scripts**, cada script de la lista muestra su número de ejecución, su nombre, su patrón y un interruptor de activar/desactivar. **Import** (Importar), en la parte superior, carga scripts desde un archivo, y **Exportar**, en el menú **⋯** del editor, guarda el script seleccionado.
 
 - Arrastra un script hacia arriba o hacia abajo en la lista para cambiar su orden de ejecución.
 - **⋯** en un script (o haz clic en él con el botón derecho) contiene **Duplicate** (Duplicar), **Export**, **Exportar para SillyTavern**, **Select** (Seleccionar) y **Delete** (Eliminar). En una pantalla táctil, mantén pulsado el script. **Exportar para SillyTavern** guarda el script en el formato que importa la extensión Regex de SillyTavern. El menú **⋯** del editor de scripts también incluye esta opción. Los límites de personajes y presets de un script se quedan en Marinara.
@@ -166,11 +166,11 @@ Un script puede pertenecer a personajes concretos en lugar de ejecutarse en toda
 
 Abrir el editor completo desde esta tarjeta te saca del Character Editor (Editor de personajes). Si el personaje tiene cambios sin guardar, la app te avisa primero.
 
+Al eliminar un personaje también se eliminan los scripts limitados solo a él. Un script limitado a varios personajes se conserva, limitado a los demás.
+
 <a id="the-per-chat-scoped-regex-scripts-setting"></a>
 
 ### El ajuste por chat Scripts regex limitados
-
-Al eliminar un personaje también se eliminan los scripts limitados solo a él. Un script limitado a varios personajes se conserva, limitado a los demás.
 
 Los scripts limitados a un personaje no se ejecutan por sí solos en todos los chats. Un ajuste por chat los controla. Abre **Ajustes del chat**. La sección **Scripts regex limitados** aparece solo cuando al menos un personaje de ese chat tiene scripts limitados.
 

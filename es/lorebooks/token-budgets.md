@@ -1,6 +1,6 @@
 # Presupuestos de tokens y recursión en lorebooks
 
-Los presupuestos limitan cuánto texto de los lorebooks (libros de trasfondo) llega a la IA, para que los lorebooks no desplacen el chat. Esta guía cubre el **Token Budget** (Presupuesto de tokens) y el **Entry Limit** (Límite de entradas) de cada lorebook, el **Lorebook token budget** (Presupuesto de tokens del lorebook) del chat, cómo Marinara recorta las entradas y el escaneo **Recursive** (Recursivo).
+Los presupuestos limitan cuánto texto de los lorebooks (libros de trasfondo) llega a la IA, para que los lorebooks no desplacen el chat. Esta guía cubre el **Token Budget** (Presupuesto de tokens) y el **Límite de entradas** de cada lorebook, el **Lorebook token budget** (Presupuesto de tokens del lorebook) del chat, cómo Marinara recorta las entradas y el escaneo **Recursive** (Recursivo).
 
 Los tokens son fragmentos pequeños de texto que los modelos cuentan. La ventana de contexto de un modelo es cuánto texto puede leer de una vez, contado en tokens. El texto de los lorebooks comparte esa ventana con el resto del prompt (las instrucciones enviadas a la IA).
 
@@ -20,9 +20,9 @@ Marinara aplica dos presupuestos cada vez que arma un prompt. Una entrada se omi
 | Ajuste | Predeterminado | Qué hace |
 | --- | --- | --- |
 | **Token Budget** | 2048 | La mayor cantidad de tokens que este lorebook añade en una respuesta. 0 significa ilimitado. |
-| **Entry Limit** | 100 | La mayor cantidad de entradas que este lorebook añade en una respuesta. Rango de 1 a 1000. |
+| **Límite de entradas** | 100 | La mayor cantidad de entradas que este lorebook añade en una respuesta. Rango de 1 a 1000. |
 
-**Entry Limit** cuenta entradas, no tokens. Un lorebook deja de añadir entradas cuando alcanza cualquiera de los dos límites.
+**Límite de entradas** cuenta entradas, no tokens. Un lorebook deja de añadir entradas cuando alcanza cualquiera de los dos límites.
 
 Por ejemplo, con un **Token Budget** de 2048, una sola entrada de 3000 tokens nunca se puede añadir. Baja un presupuesto si un lorebook ocupa demasiado espacio. Súbelo si entradas importantes se siguen omitiendo.
 
@@ -83,7 +83,7 @@ Cada entrada también tiene tres interruptores en **Comportamiento**, en su pane
 
 Así que, con **Recursivo** activado, nada se encadena hasta que desactives **Impedir recursión** en al menos una entrada. Las entradas importadas de SillyTavern conservan los ajustes de recursión que tenían allí. En el diseño clásico, cada entrada tiene en su lugar un solo interruptor **Recursión**, desactivado de forma predeterminada, que es lo contrario de **Impedir recursión**. Consulta [Entradas de lorebook: claves, posición y tiempo](entries.md#groups-filters-and-other-options).
 
-La recursión no se salta los presupuestos. Las entradas encontradas por una pasada recursiva cuentan contra el **Token Budget**, el **Entry Limit** y el **Lorebook token budget** del chat.
+La recursión no se salta los presupuestos. Las entradas encontradas por una pasada recursiva cuentan contra el **Token Budget**, el **Límite de entradas** y el **Lorebook token budget** del chat.
 
 ## Guías relacionadas
 

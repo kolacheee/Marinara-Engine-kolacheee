@@ -28,7 +28,7 @@ Antes de empezar: instala **Illustrator** desde **Library → Agents** (Bibliote
 1. Abre el chat de Roleplay que quieres ilustrar.
 2. Abre **Ajustes del chat** y busca **Agents** (Agentes).
 3. Activa **Activar agentes**.
-4. En el grupo **Misc Agents**, busca **Illustrator** y agrégalo con el botón del signo más.
+4. En el grupo **Imágenes y sonido**, busca **Illustrator** y agrégalo con el botón del signo más.
 
 Aparece una tarjeta **Illustrator** con sus propias opciones. Los agentes usan tokens (fragmentos de texto) adicionales y pueden añadir llamadas al modelo por turno. Las estimaciones de tokens solo incluyen las instrucciones de los agentes.
 
@@ -162,7 +162,7 @@ Los rasgos fijos provienen del campo **Appearance**. Si ya contiene etiquetas Da
 
 Con **Adjuntar la apariencia de la tarjeta** activado, el modelo también recibe el texto completo de Appearance de todas las tarjetas y personas del chat, para que no se recorten las tarjetas largas o de varios personajes. Las tarjetas de varios personajes que los describen con el formato `[NAME] tags | [NAME] tags` se desglosan por personaje. El modelo copia los rasgos fijos en la descripción correspondiente, trata las etiquetas de ropa de la tarjeta como un valor predeterminado sobre el que tienen prioridad el tracker o la escena, e ignora a los personajes que no están en la escena. Cuando vuelven descripciones, Marinara solo añade una línea de apariencia al prompt principal para un personaje visible que el escritor haya dejado sin descripción. Cuando el escritor omite todas las descripciones, Marinara solo añade la línea para los personajes que haya indicado como visibles, y excluye a aquellos cuyas etiquetas ya estén en el prompt principal.
 
-No hace falta ningún ajuste. Las descripciones solo aparecen con NovelAI en su propio servidor, así que un proxy u otro servicio no se ven afectados. Con **Expose media prompts before sending** (Mostrar los prompts de medios antes de enviar) activado, la ventana de revisión lista las descripciones debajo del prompt principal, en solo lectura. Edita el prompt principal como siempre.
+No hace falta ningún ajuste. Las descripciones solo aparecen con NovelAI en su propio servidor, así que un proxy u otro servicio no se ven afectados. Con **Revisar los prompts antes de enviarlos** activado, la ventana de revisión lista las descripciones debajo del prompt principal, en solo lectura. Edita el prompt principal como siempre.
 
 ## Guardado en galerías e inspección del prompt
 

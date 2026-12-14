@@ -5,30 +5,30 @@ Osiągnięcia to ozdobne odznaki, które odblokowują się w trakcie korzystania
 ## Otwieranie okna Achievements
 
 1. Przejdź na ekran główny.
-2. Kliknij **Widgety** i włącz widget **Osiągnięcia**.
+2. Kliknij **Widgety** i włącz **Osiągnięcia**.
 3. Kliknij widget.
 
 W klasycznym układzie ekran główny ma też skrót **Osiągnięcia** (ikona pucharu). Na telefonie najpierw dotknij przycisku skrótów po lewej stronie zakładek.
 
-Otworzy się okno **Achievements**. Na górze jest podsumowanie, na przykład **12 of 24 achievements unlocked in this profile.** Profil to twój zapisany zestaw danych aplikacji Marinara. Pod nim jest siatka kart.
+Otworzy się okno **Achievements**. Na górze jest podsumowanie, na przykład **W tym profilu odblokowano 12 z 52 osiągnięć.** Profil to twój zapisany zestaw danych aplikacji Marinara. Pod nim jest siatka kart.
 
 - Zablokowana karta pokazuje **?????** i ikonę kłódki. Jej treści nie da się odczytać przed odblokowaniem.
 - Odblokowana karta pokazuje znacznik **unlocked** (odblokowane).
 - Karta z celem liczbowym pokazuje też wiersz **Progress** (postęp) i pasek postępu.
 
-Widget **Osiągnięcia** pokazuje licznik, na przykład **12 of 24 unlocked**, twoje osiągnięcie **Last obtained** (ostatnio zdobyte) i to **Closest next** (najbliższe kolejne). Podczas wczytywania widnieje na nim napis **Checking the collection...**. Kliknij widget, żeby otworzyć okno. Zobacz [Widgety ekranu głównego](welcome.md#home-widgets).
+Widget **Osiągnięcia** pokazuje licznik, na przykład **Odblokowano 12 z 52**, twoje osiągnięcie **Last obtained** (ostatnio zdobyte) i to **Closest next** (najbliższe kolejne). Podczas wczytywania widnieje na nim napis **Checking the collection...**. Kliknij widget, żeby otworzyć okno. Zobacz [Widgety ekranu głównego](welcome.md#home-widgets).
 
 Jeśli to nie zadziałało: skrót, widget i okno pojawiają się tylko wtedy, gdy ustawienie **Achievements** jest włączone. Zobacz [Włączanie i wyłączanie osiągnięć](#turn-achievements-on-or-off).
 
 Postępy zapisują się w używanym profilu. Inny profil albo świeża instalacja zaczyna bez żadnych odblokowanych osiągnięć. Odblokowania trafiają do pełnej kopii zapasowej.
 
-## 24 osiągnięcia
+## Wbudowane osiągnięcia
 
-Jest ich 24, w czterech kategoriach: **Milestone**, **Community**, **Creation** i **Collection**. Osiągnięcia z kategorii **Creation** i **Collection** mają trzy poziomy, **I**, **II** i **III**, przypadające na 5, 25 i 100. Po dojściu do drugiego poziomu tytuł odznaki może brzmieć na przykład **Hoarder II**.
+Marinara ma 52 wbudowane osiągnięcia: 24 w tabeli poniżej, w czterech kategoriach (**Kamień milowy**, **Społeczność**, **Tworzenie** i **Kolekcja**; każdy wiersz **Tworzenie** i **Kolekcja** liczy się raz na poziom), oraz 28 w kategorii **Odkrywca** (zobacz [Osiągnięcia odkrywcy](#explorer-achievements)). Do tego dochodzą osiągnięcia z zainstalowanych agentów. Osiągnięcia z kategorii **Creation** i **Collection** mają trzy poziomy, **I**, **II** i **III**, przypadające na 5, 25 i 100. Po dojściu do drugiego poziomu tytuł odznaki może brzmieć na przykład **Hoarder II**.
 
 | Osiągnięcie | Kategoria | Jak je odblokować |
 | --- | --- | --- |
-| **Diligent Student** | Milestone | Ukończ albo pomiń samouczek przy pierwszym uruchomieniu. |
+| **Pilna nauka** | Kamień milowy | Ukończ samouczek pierwszego uruchomienia przyciskiem **Zaczynamy** (albo **X** na ostatniej karcie lub **Naucz mnie podstaw AI**). **Pomiń** się nie liczy. Zobacz [Samouczek pierwszego uruchomienia](tutorial.md#skip-the-tutorial). |
 | **Hello World** | Milestone | Wyślij pierwszą wiadomość do asystentki Professor Mari. |
 | **Please Handle With Care** | Milestone | Przeciągnij obrazek asystentki Professor Mari po ekranie. |
 | **One Of Us** | Community | Kliknij skrót **Discord** albo link **Discord** w widgecie **Community** (społeczność). |
@@ -47,7 +47,7 @@ Jest ich 24, w czterech kategoriach: **Milestone**, **Community**, **Creation** 
 
 ## Osiągnięcia Odkrywcy
 
-Ukończenie każdego zadania na ścieżce **Do wypróbowania** odblokowuje osiągnięcie tej ścieżki w kategorii **Odkrywca**. Każda ścieżka ma jedno: **Prosto z pieca** za Podstawy, a dalej **Obsada jak stąd do Hollywood**, **Fotograficzny bakcyl**, **Wiecznie online**, **Mistrz scenografii**, **Strażnik opowieści**, **Pancerz fabularny**, **Rzuć na inicjatywę**, **Zaklinanie promptów**, **Czas na przemeblowanie** i **Na pełnych bajerach**. W nowym układzie dochodzą **Jeszcze jedna zakładka**, **Porządek musi być**, **W pogoni za burzą** i **Jak cię widzą, tak cię piszą**. Pominięte zadania się nie liczą, więc jeśli zadanie jest wykonane, zaznacz je zamiast pomijać. Zobacz [Pierwsze kroki](welcome.md#things-to-try).
+Ukończenie każdego zadania na ścieżce **Do wypróbowania** odblokowuje osiągnięcie tej ścieżki w kategorii **Odkrywca**. Każda ścieżka ma jedno: **Prosto z pieca** za Podstawy, a dalej **Obsada jak stąd do Hollywood**, **Fotograficzny bakcyl**, **Wiecznie online**, **Mistrz scenografii**, **Strażnik opowieści**, **Pancerz fabularny**, **Rzuć na inicjatywę**, **Zaklinanie promptów**, **Czas na przemeblowanie** i **Na pełnych bajerach**. W nowym układzie dochodzą **Jeszcze jedna zakładka** i **Jak cię widzą, tak cię piszą**. **Porządek musi być** i **W pogoni za burzą** należały do ścieżek włączonych do ścieżek Twoja przestrzeń robocza i Motywy: jeśli już je masz, zostają, ale nie da się ich już zdobyć. Pominięte zadania się nie liczą, więc jeśli zadanie jest wykonane, zaznacz je zamiast pomijać. Zobacz [Pierwsze kroki](welcome.md#things-to-try).
 
 Oprowadzenie **Podstawy AI** i każda grupa z sekcji **Zajrzyj głębiej** również mają własne osiągnięcie: **Bez bocznych kółek** za Podstawy AI, a dalej **Odczytano** (Conversation), **Żyję tą rolą** (Roleplay), **Paragraf na smoka** (Game), **Kręcę, więc jestem** (Dowolny tryb), **As w rękawie** (Postacie i karty), **Jeszcze jeden przypis** (Sztuczki z lorebookami), **Makroczary** (Sztuczki z promptami i makrami), **Usta na kłódkę** (Sztuczki z wiadomościami), **Za sznurki pociągam ja** (Agenci i połączenia), **Dźwięk i wizja** (Głos, obrazy i muzyka) i **Pod maską** (Motywy i rozszerzenia). Ukończenie wszystkich tematów we wszystkich grupach sekcji Zajrzyj głębiej odblokowuje **Na głęboką wodę**.
 

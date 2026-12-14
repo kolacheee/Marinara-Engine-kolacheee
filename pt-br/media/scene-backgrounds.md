@@ -29,7 +29,7 @@ Se não funcionou: "Choose an image generation connection for the Illustrator ag
 
 Com essa opção ativada, o Illustrator pinta um plano de fundo quando a história chega a um lugar que não tem um, salva a imagem na sua biblioteca e a mostra.
 
-1. Adicione o **Illustrator** ao chat: em **Configurações do chat → Agentes**, ative **Ativar agentes** e adicione o **Illustrator** em **Agentes diversos**.
+1. Adicione o **Illustrator** ao chat: em **Configurações do chat → Agentes**, ative **Ativar agentes** e adicione o **Illustrator** em **Imagens e som**.
 2. No cartão do **Illustrator**, ative **Gerar planos de fundo de cena**.
 
 O Illustrator examina a cena no **Intervalo de execução de imagem** (a cada 5 mensagens, a menos que você mude esse valor). Para verificar a cada resposta, use as [verificações do modelo de decisão](#check-every-reply-with-a-decision-model). No Game Mode, o botão liga/desliga **Game Illustrator** também cobre os planos de fundo.
@@ -128,7 +128,7 @@ Se não funcionou: sem um modelo de decisão escolhido, a lista fica desativada 
 ## Revisar o prompt antes do envio
 
 1. Abra **Configurações → Mídia → Padrões de geração**.
-2. Ative **Mostrar os prompts de mídia antes de enviar**.
+2. Ative **Revisar prompts antes de enviar**.
 
 Uma janela **Revisar prompt de imagem** passa a abrir antes de cada requisição de imagem, incluindo os planos de fundo pintados. Edite o prompt e o prompt negativo e clique em **Gerar** para enviar ou em **Cancelar** para parar. O texto que você digita é enviado exatamente como está.
 

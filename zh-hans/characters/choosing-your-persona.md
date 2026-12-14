@@ -23,7 +23,7 @@
 
 1. 打开 **Chat Settings**。除非移动过，否则它的按钮在聊天的右上角。
 2. 找到 **Persona**(用户角色) 区域，它的说明文字开头是“Your persona defines who you are in this chat.”
-3. 点击 **Choose Persona**(选择用户角色)。设好用户角色之后，这个按钮会变成 **Change Persona**(更换用户角色)。在那之前，这个区域显示“No persona selected.”
+3. 点击 **Choose persona**(选择用户角色)。设好用户角色之后，这个按钮会变成 **Change persona**(更换用户角色)。在那之前，这个区域显示“No persona selected.”
 4. 在选择器里搜索（占位文字是 **Search personas**），然后点中一个用户角色。
 
 想清掉用户角色，点它旁边的 X，或者在选择器里选 **None**。

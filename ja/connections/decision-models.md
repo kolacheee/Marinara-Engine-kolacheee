@@ -150,7 +150,7 @@ Decisionモデルには、次の欄があります。パネルでモデルをク
 | **API key source**(APIキーの取得元) | **Enter a separate key (optional for local servers)**(別のキーを入力、ローカルサーバーでは任意)か、ほかの接続の**Use key from …**(…のキーを使用)です。リンクしたキーは、後からのキーの変更に追従します。カスタムSystem OneモデルやOpenAI互換モデルがカスタムチャット接続のキーを借りられるのは、両方のアドレスのスキーム、ホスト、ポートが同じ場合だけです。 |
 | **Recent-message token budget**(最近のメッセージのトークン予算) | 送信するチャットの推定トークン数です。1から30,000まで。デフォルトは、TypeSafe、OpenRouter、NanoGPT、Google Geminiで30,000、カスタムサーバーで3,500です。NanoGPT、OpenRouter、Google Geminiのアカウントの判定モデルで入力上限がこれより小さい場合は、代わりにその上限の4分の3になります。Marinaraは古いメッセージから除外し、続いて最新メッセージの最も古い部分を切り詰めます。拒否されたリクエストや予算を超えたリクエストは、回答なしになります。 |
 | **Time limit (seconds)**(制限時間、秒) | チャット中に、判定文ごとに回答を待つ時間です。0.5から30まで。デフォルトは1.5、NanoGPTとOpenAI互換チャットモデルでは4です。[制限時間](#time-limits)を参照してください。 |
-| **Custom Request Headers**(カスタムリクエストヘッダー) | 判定リクエストごとに送る追加のヘッダーを、`{"x-billing-mode": "paygo"}`のようなJSONオブジェクトで指定します。キー用ではなく、認証ヘッダーは拒否されます。 |
+| **カスタムリクエストヘッダー** | 判定リクエストごとに送る追加のヘッダーを、`{"x-billing-mode": "paygo"}`のようなJSONオブジェクトで指定します。キー用ではなく、認証ヘッダーは拒否されます。 |
 
 TypeSafeは`https://api.typesafe.ai`に送信します。**Base URL**(ベースURL)は、TypeSafeのAPIを動かしている別のサーバーのアドレスに置き換えられます。アドレスには`/v1/systemone`を含めません。その場合もTypeSafeのキーが必要で、キーはそのサーバーに送信されます。**Custom System One endpoint**には、Open-Jevや[Strands decider](#run-strands-decider-yourself)など、自分で動かしているSystem Oneサーバーを指定できます。アドレスは`/v1/systemone`を含めずに入力します。OllamaなどのチャットモデルサーバーはSystem Oneに対応していません。その場合は**OpenAI-compatible chat model**を使ってください。
 
@@ -164,7 +164,7 @@ NanoGPTにはJev Latestなどの独自の判定モデルがあり、NanoGPTの�
 
 判定モデルはチャットできないため、すべてのチャットモデルの一覧から除かれます。
 
-デフォルトでは、リクエストにサブスクリプションと残高のどちらを使うかはNanoGPTが決めます。常に残高を使うには、判定モデルの**Edit model**(モデルの編集)を開き、**Custom Request Headers**(カスタムリクエストヘッダー)に`{"x-billing-mode": "paygo"}`を入力してください。
+デフォルトでは、リクエストにサブスクリプションと残高のどちらを使うかはNanoGPTが決めます。常に残高を使うには、判定モデルの**Edit model**(モデルの編集)を開き、**カスタムリクエストヘッダー**に`{"x-billing-mode": "paygo"}`を入力してください。
 
 ### OpenRouterまたはGoogle Gemini経由
 

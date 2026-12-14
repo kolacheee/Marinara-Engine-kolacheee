@@ -1,6 +1,6 @@
 # Podstawy AI: modele, tokeny i kontekst
 
-Dopiero zaczynasz czatować z AI? Ta strona wyjaśnia kilka pojęć używanych w pozostałych przewodnikach. Nie potrzebujesz konta, żeby ją przeczytać. Oprowadzenie **Podstawy AI** na ekranie głównym przechodzi przez te zagadnienia w 12 krótkich etapach, przez około 7 minut, i przy okazji pomaga skonfigurować model.
+Dopiero zaczynasz czatować z AI? Ta strona wyjaśnia kilka pojęć używanych w pozostałych przewodnikach. Nie potrzebujesz konta, żeby ją przeczytać. Oprowadzenie **Podstawy AI** na ekranie głównym przechodzi przez te zagadnienia w 13 krótkich etapach, przez około 7 minut, i przy okazji pomaga skonfigurować model.
 
 ## Czym jest model AI
 
@@ -18,7 +18,7 @@ Marinara to aplikacja, w której czatujesz. Sama nie zawiera dużego modelu. Wys
 
 Żeby czatować za darmo, użyj **AI Horde** (bez konta; modele uruchamiają wolontariusze, więc odpowiedź może trochę potrwać) albo darmowego modelu w usłudze **OpenRouter** (darmowe konto i klucz; wybierz model oznaczony jako darmowy). Płatne usługi są zwykle szybsze i lepiej piszą.
 
-Żeby dodać model, zobacz [Łączenie z dostawcą AI](../connections/connecting-to-a-provider.md).
+Żeby dodać model, zobacz [Łączenie z dostawcą AI](../connections/connecting-to-a-provider.md). Adres zgodny z OpenAI (własny URL, na przykład proxy albo usługi spoza listy) wpisz w zakładce **Proxy** w **Nowe połączenie**.
 
 ## Tokeny
 

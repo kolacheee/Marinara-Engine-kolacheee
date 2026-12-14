@@ -85,7 +85,7 @@ Chaque réponse pioche alors un modèle au hasard parmi ceux que tu as ajoutés 
 
 Tous les modèles de la réserve ont la même chance, sauf si tu leur attribues des poids. Utilise des poids quand un modèle doit écrire la plupart des réponses et que les autres doivent apporter de la variété.
 
-1. Ouvre **Paramètres → Avancé → Fonctionnalités** et active **Shuffle pondéré**.
+1. Ouvre **Paramètres → Avancé → Délais et nouvelles tentatives** et active **Shuffle pondéré**. Tu peux aussi rechercher `weighted` dans les réglages.
 2. Dans un chat, ouvre **Modèle pour ce chat** et choisis **Shuffle**.
 3. Saisis un poids dans le champ à côté de chaque modèle de la réserve, puis appuie sur <kbd>Enter</kbd> ou clique en dehors du champ.
 

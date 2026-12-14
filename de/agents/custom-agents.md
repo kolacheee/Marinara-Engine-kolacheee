@@ -16,7 +16,7 @@ Bevor du loslegst: Lies [Agenten: KI-Helfer für deine Chats](agents-overview.md
 8. Schreib die Anweisungen des Agenten unter **Prompt Template** (Prompt-Vorlage).
 9. Klick oben im Editor auf **Save** (Speichern) oder drück <kbd>Ctrl</kbd>+<kbd>S</kbd>.
 
-Der Agent erscheint jetzt unter **Your agents** (Deine Agenten) auf der Seite **Agents**. Zum Einsetzen öffnest du einen Chat, gehst zu **Chat-Einstellungen**, schaltest **Agenten aktivieren** ein und fügst den Agenten aus **Custom Agents** hinzu.
+Der Agent erscheint jetzt unter **Your agents** (Deine Agenten) auf der Seite **Agents**. Zum Einsetzen öffnest du einen Chat, gehst zu **Chat-Einstellungen**, schaltest **Agenten aktivieren** ein und fügst den Agenten aus **Eigene Agenten** hinzu.
 
 ## Pipeline Phase
 
@@ -88,7 +88,7 @@ Weitere Typen, jeweils mit eigener Fähigkeit:
 
 ### Steuerelemente für Bildagenten in einem Chat
 
-Ein Agent mit der Fähigkeit **Image generation** erhält unter **Chat-Einstellungen → Agents → Custom Agents** zwei zusätzliche Steuerelemente.
+Ein Agent mit der Fähigkeit **Image generation** erhält unter **Chat-Einstellungen → Agenten → Eigene Agenten** zwei zusätzliche Steuerelemente.
 
 - **Image model** (Bildmodell): überschreibt nur für diesen Agenten in diesem Chat die Bildverbindung. Belass es auf **Agent default** (Agent-Standard), um die eigene Einstellung des Agenten zu behalten. Der **Bildstil** des Chats gilt auch für Bilder eigener Agenten.
 - **Camera button**: erzeugt sofort ein Bild, ohne auf Aktivierungs-Schlüsselwörter zu warten. Lehnt die Vorlage des Agenten es ab, einen Prompt zu schreiben, erhältst du statt eines Bildes eine Fehlermeldung.
@@ -97,7 +97,7 @@ Ein Agent mit der Fähigkeit **Image generation** erhält unter **Chat-Einstellu
 
 Standardmäßig läuft ein Agent in seinem normalen Takt (der Takt bestimmt, wie oft er läuft). Mit **Activation Keywords** (Aktivierungs-Schlüsselwörter) wird der Agent übersprungen, solange die Szene nicht dazu passt. Das spart Tokens.
 
-1. Trag unter **Activation Keywords** ein Schlüsselwort oder eine Wendung pro Zeile ein, etwa `tavern` oder `secret door`.
+1. Trag unter **Aktivierungs-Schlüsselwörter** durch Kommas getrennte Schlüsselwörter oder Wendungen ein, etwa `tavern, secret door`. Eines pro Zeile funktioniert auch.
 2. Stell **Scan Depth** (Scan-Tiefe) auf die Anzahl der letzten Nachrichten, die durchsucht werden. Der Standard ist 5, das Maximum 200.
 
 Der Agent läuft dann nur, wenn in diesen Nachrichten ein Schlüsselwort vorkommt. Lass das Feld leer, um den Filter auszuschalten. Takt und eine eventuelle Aktivierungsfrage gelten weiterhin.
@@ -151,7 +151,7 @@ Dieser Agent schreibt jede Antwort in britisches Englisch um.
    ```
 
 5. Klick auf **Save**.
-6. Öffne einen Roleplay-Chat, schalte in den **Chat-Einstellungen** **Agenten aktivieren** ein und füge den Agenten aus **Custom Agents** hinzu.
+6. Öffne einen Roleplay-Chat, schalte in den **Chat-Einstellungen** **Agenten aktivieren** ein und füge den Agenten aus **Eigene Agenten** hinzu.
 
 Nach jeder Antwort liefert der Agent JSON wie dieses:
 
@@ -163,7 +163,7 @@ Marinara setzt `editedText` in die Antwort ein. Die Notizen aus `changes` ersche
 
 ## Agenten importieren und exportieren
 
-Um einen Agenten zu exportieren, klickst du im Editor oben in der Leiste auf **Export agent** (Agent exportieren), das Upload-Symbol, oder wählst in seinem Menü **⋯** unter **Your agents** auf **Library → Agents** den Punkt **Export** (Exportieren). Die Datei enthält Prompt und Einstellungen des Agenten, aber nie Definitionen eigener Tools. Um mehrere Agenten auf einmal zu exportieren, klick auf **Select** (Auswählen; das Häkchen neben dem Titel **Agents**), wähl Agenten unter **Your agents** aus und klick unten in der Leiste auf **Export**. Dasselbe Menü **⋯** enthält auch **Duplicate** (Duplizieren) und **Delete** (Löschen).
+Um einen Agenten zu exportieren, wählst du im Menü **⋯** oben im Editor **Exportieren** oder wählst in seinem Menü **⋯** unter **Your agents** auf **Library → Agents** den Punkt **Export** (Exportieren). Die Datei enthält Prompt und Einstellungen des Agenten, aber nie Definitionen eigener Tools. Um mehrere Agenten auf einmal zu exportieren, klick auf **Select** (Auswählen; das Häkchen neben dem Titel **Agents**), wähl Agenten unter **Your agents** aus und klick unten in der Leiste auf **Export**. Dasselbe Menü **⋯** enthält auch **Duplicate** (Duplizieren) und **Delete** (Löschen).
 
 Externe Importe sind standardmäßig gesperrt.
 

@@ -124,7 +124,7 @@ docker logs <container> 2>&1 | grep "setup code"
 docker compose pull && docker compose up -d
 ```
 
-用 Podman 时改用 `podman compose`。在应用里，**Settings → Advanced → Updates → Check for Updates**(设置 → 高级 → 更新 → 检查更新) 会显示镜像标签和这条命令。对于容器，应用没法自己应用更新。
+用 Podman 时改用 `podman compose`。在应用里，**Settings → Advanced → Updates → Check for updates**(设置 → 高级 → 更新 → 检查更新) 会显示镜像标签和这条命令。对于容器，应用没法自己应用更新。
 
 要回到较早的发布版本，在 `docker-compose.yml` 的 `image:` 一行写上它的标签，然后运行 `docker compose up -d`。在这之前先读[回到旧版本](../UPGRADING.md#downgrading-to-an-older-version)。旧构建打不开新构建保存的数据。
 

@@ -8,7 +8,7 @@ Ouvre **Library → Settings** (Bibliothèque → Paramètres) : clique sur **Li
 
 Le champ **Rechercher dans tous les réglages** en haut de la page trouve un réglage par son nom. Saisis un mot comme `delete`, `streaming` ou `quotes`, et Marinara saute à la section correspondante. Chaque mot saisi doit correspondre, dans n'importe quel ordre. La recherche trouve les noms dans la langue de ton interface et en anglais. Elle indique quand rien ne correspond. Pour des mots comme `temperature`, `max tokens` ou `stop`, elle indique sous les résultats où les trouver : ils se règlent par chat dans **Réglages du chat → Paramètres avancés**, et par connexion.
 
-Réglages comporte dix onglets. Sur une tablette sans clavier, il en comporte neuf : l'onglet **Raccourcis** est absent et **Gestes tactiles** se trouve à la fin de **Général**. Sous les onglets, une rangée de boutons permet d'accéder à chaque section de l'onglet ouvert. Sur ordinateur, les sections sont disposées en deux colonnes, à lire de haut en bas à gauche, puis à droite. Une section n'est jamais répartie entre les colonnes. Sur un écran très large (à partir d'environ 2 560 pixels, mesurés sur la page elle-même : chaque côté d'une vue partagée compte séparément), les colonnes gardent une largeur lisible, et une troisième colonne s'ajoute à partir d'environ 3 440 pixels. Les réglages sont alors centrés sur la page, avec de la place pour l'aperçu en direct (ci-dessous) dans chaque onglet, afin que le titre et les onglets restent en place quand tu changes d'onglet.
+Réglages comporte dix onglets. Sur une tablette, **Gestes tactiles** se trouve à la fin de **Général**, et l'onglet **Raccourcis** s'appelle **Raccourcis clavier** et n'apparaît qu'une fois un clavier connecté ; sans clavier, il y a donc neuf onglets. Sur téléphone, les réglages forment une liste : **Gestes tactiles** a sa propre ligne, et une ligne **Raccourcis clavier** apparaît une fois un clavier connecté. Sous les onglets, une rangée de boutons permet d'accéder à chaque section de l'onglet ouvert. Sur ordinateur, les sections sont disposées en deux colonnes, à lire de haut en bas à gauche, puis à droite. Une section n'est jamais répartie entre les colonnes. Sur un écran très large (à partir d'environ 2 560 pixels, mesurés sur la page elle-même : chaque côté d'une vue partagée compte séparément), les deux colonnes gardent la largeur habituelle de la page, environ 1 300 pixels, et l'aperçu en direct (ci-dessous) se place juste à côté. Les réglages et l'aperçu sont centrés ensemble sur la page, avec la place de l'aperçu réservée dans chaque onglet, afin que le titre et les onglets restent en place quand tu changes d'onglet. Quand le panneau est masqué, les réglages sont centrés seuls.
 
 **Aperçu en direct (écrans très larges).** Dans **Apparence**, **En discussion**, **Conversation** et **Roleplay**, un panneau **Aperçu en direct** se trouve à côté des colonnes : il affiche ton dernier chat de ce type avec tes réglages actuels, pour montrer aussitôt les changements. Choisis **Roleplay** ou **Conversation** en haut du panneau. Si tu n'as pas encore de chat, il montre un court exemple. Rien ne peut être envoyé ou modifié dans cet aperçu. **Masquer le panneau** le masque sur tous tes appareils ; **Afficher le panneau**, à côté du champ de recherche, le fait revenir. En dessous de cette largeur, ou quand la page est partagée, il n'y a pas de panneau et Réglages garde son aspect habituel. Dans ces guides, un chemin comme **Réglages → En discussion → Zone de saisie** signifie : l'onglet **En discussion**, puis la section **Zone de saisie**.
 
@@ -21,12 +21,12 @@ Réglages comporte dix onglets. Sur une tablette sans clavier, il en comporte ne
 | Agrandir le texte | **Réglages → Apparence → Polices et taille du texte** |
 | Changer le thème ou les couleurs | **Settings → Appearance → Theme**, ou une apparence prête à l'emploi dans **Réglages → Apparence → Thèmes CSS** |
 | Définir un son de notification | **Settings → General → Notifications** |
-| Arrêter la confirmation de suppression | **Réglages → Général → Confirmations et aide** |
+| Demander avant chaque suppression | **Réglages → Général → Confirmations et aide** |
 | Relancer la visite | **Réglages → Général → Confirmations et aide → Walkthroughs** |
 | Ajouter des réponses rapides | **Réglages → En discussion → Zone de saisie** |
 | Choisir les boutons sur chaque message | **Réglages → En discussion → Boutons des messages** |
-| Voir tous les raccourcis clavier | **Réglages → Raccourcis → Raccourcis clavier** |
-| Désactiver les swipes tactiles | **Réglages → Raccourcis → Gestes tactiles** |
+| Voir tous les raccourcis clavier | **Réglages → Raccourcis → Raccourcis clavier** (sur téléphone ou tablette avec clavier, **Paramètres → Raccourcis clavier**) |
+| Désactiver les swipes tactiles | **Paramètres → Gestes tactiles** (sur tablette, à la fin de **Paramètres → Général**) |
 | Importer depuis SillyTavern | **Réglages → Données → Import SillyTavern** |
 | Faire une sauvegarde | **Réglages → Données → Sauvegarde et restauration** |
 | Supprimer mes données | **Réglages → Données → Supprimer les données** |
@@ -42,12 +42,12 @@ Réglages comporte dix onglets. Sur une tablette sans clavier, il en comporte ne
 | **Général** | **Langue**, **Accueil**, **Confirmations et aide**, **Extras**, **Professor Mari**, **Notifications** |
 | **En discussion** | **Réponses**, **Zone de saisie**, **Modification et swipes**, **Réflexion**, **Mise en forme du texte**, **Informations des messages**, **Boutons des messages** |
 | **Raccourcis** | **Raccourcis clavier**, **Gestes tactiles**. Voir [Raccourcis clavier et gestes tactiles](../home/shortcuts-and-gestures.md). |
-| **Appearance** | **Theme**, **Polices et taille du texte**, **Accessibility**, **Couleurs du texte**, **Layout**, **Effects**, **Backgrounds**, **Boutons et fenêtres du chat**, **Thèmes CSS**. Voir [Réglages d'apparence](../appearance/appearance-settings.md). |
-| **Conversation** | **Disposition Conversation**, **Arrière-plan Conversation** |
+| **Appearance** | **Theme**, **Thèmes CSS**, **Polices et taille du texte**, **Accessibility**, **Couleurs du texte**, **Layout**, **Effects**, **Backgrounds**, **Boutons et fenêtres du chat**. Voir [Réglages d'apparence](../appearance/appearance-settings.md). |
+| **Conversation** | **Disposition Conversation**, **Emplois du temps et fuseau horaire** (le fuseau horaire suivi par l'emploi du temps de chaque personnage, et **Emplois du temps des personnages**), **Arrière-plan Conversation**. Voir [Emplois du temps](../conversation/schedules.md). |
 | **Roleplay** | **Panneau des trackers**, **Messages de roleplay**, **Avatars**, **Visual Novel** |
 | **Game** | **Texte du jeu**, **Illustrations du jeu**, **Ressources du jeu**. Voir [Ressources de jeu](../game/game-assets.md). |
-| **Media** | **Valeurs de génération par défaut**, **Génération d'images**, **Génération de vidéos**, **Remplacements de prompt**. Les tailles d'image (formats), les styles et les modèles de prompt d'image se trouvent dans **Bibliothèque → Configurations de chat → Réglages des images** ; **Génération d'images** affiche ici les réglages définis et permet de les ouvrir. Tant que tu n'as pas installé l'agent Illustrator, cet onglet propose seulement de le télécharger. Voir [Profils de style](../media/style-profiles.md) et [Remplacements de prompts](../prompts/prompt-overrides.md). |
-| **Data** | **Import SillyTavern**, **Sauvegarde et restauration**, **Exportations de chats**, **Nettoyage du stockage**, **Supprimer les données**. Voir [Sauvegarder et restaurer Marinara](../data/backup-and-restore.md) et [Effacer ou réinitialiser tes données](../data/clearing-data.md). |
+| **Media** | **Valeurs de génération par défaut**, **Génération d'images**, **Génération de vidéos**, **Remplacements de prompt**. Les tailles d'image (formats), les styles et les modèles de prompt d'image se trouvent dans **Bibliothèque → Configurations de chat → Réglages des images** ; **Génération d'images** affiche ici les réglages définis et permet de les ouvrir. Tant que tu n'as pas installé l'agent Illustrator, cet onglet affiche seulement **Télécharger l'agent Illustrator** : ses autres sections (valeurs de génération par défaut, file d'attente des médias, remplacements de prompt) apparaissent une fois l'agent installé. Créer des images depuis un chat ou une galerie fonctionne sans lui. Voir [Profils de style](../media/style-profiles.md) et [Remplacements de prompts](../prompts/prompt-overrides.md). |
+| **Data** | **Import SillyTavern**, **Sauvegarde et restauration**, **Suppressions récentes**, **Exportations de chats**, **Nettoyage du stockage**, **Supprimer les données**. Voir [Sauvegarder et restaurer Marinara](../data/backup-and-restore.md) et [Effacer ou réinitialiser tes données](../data/clearing-data.md). |
 | **Advanced** | **Updates**, **Server**, **Délais et nouvelles tentatives**, **Paramètres de requête personnalisés**, **Lorebooks**, **Security**, **Access**, **Multiplayer**, **Troubleshooting**. Voir [L'onglet Advanced](#the-advanced-tab). |
 
 Les extensions personnelles et externes ne se trouvent pas dans Settings. Elles ont leur propre page, **Library → Extensions**. Voir [Extensions personnelles](../extending/personal-extensions.md).
@@ -71,8 +71,8 @@ Si tu as désactivé **New layout** dans **Settings → Appearance → Theme**, 
 | --- | --- |
 | **Language** | La langue de l'interface et celle de ces guides. Voir [Langue](#language). |
 | **Accueil** | Un interrupteur par widget d'accueil, sous **Intégrés**, **Agents** et **Personnels**. **Widgets** sur l'accueil ouvre cette section. Voir [Widgets d'accueil](../home/welcome.md#home-widgets). |
-| **Confirmations et aide** | **Confirmer avant de supprimer**, **Show the Help button in chats**, **Conseils sur les fonctionnalités** (avec **Réafficher les conseils**) et **Guides**. |
-| **Extras** | **Achievements**, **Seasonal themes** et **Music Player**. |
+| **Confirmations et aide** | **Confirmer avant de supprimer**, **Afficher le bouton Aide dans les chats**, **Conseils sur les fonctionnalités** (avec **Réafficher les conseils**) et **Guides**. |
+| **Extras** | **Achievements**, **Seasonal themes** et **Lecteur de musique**. |
 | **Professor Mari** | La recherche, les réponses rapides, la taille des fenêtres de Recherche et de Professor Mari, ses autorisations et son apparence. Voir [Professor Mari](../home/professor-mari.md). |
 | **Notifications** | Position des avis, sons, notifications navigateur et Android, et push via ntfy. Voir [Notifications](#notifications). |
 
@@ -85,18 +85,18 @@ Si tu as désactivé **New layout** dans **Settings → Appearance → Theme**, 
 
 Les langues de l'interface sont l'arabe, le chinois simplifié, l'anglais, le français, l'allemand, l'hindi, le japonais, le coréen, le polonais, le portugais brésilien, le russe et l'espagnol. Pour améliorer une traduction ou ajouter une langue, voir [Localisation de l'interface](../development/localization.md).
 
-Pour **Langue de la documentation**, l'anglais est intégré. Choisis une autre langue et clique sur **Download & Replace** (télécharger et remplacer). Marinara télécharge ce pack de langue une fois et supprime le précédent, donc il garde une seule langue téléchargée. Les guides pas encore traduits s'ouvrent en anglais avec un petit badge `EN`. La recherche dans la documentation fonctionne dans la langue active. Ton choix survit aux mises à jour, et le pack se rafraîchit après une mise à jour quand ses traductions ont changé. Si les guides téléchargés disparaissent ou sont endommagés, un bouton **Fix documentation** apparaît. Il retélécharge le pack, ou remet les guides en anglais quand la source de téléchargement est injoignable.
+Pour **Langue de la documentation**, l'anglais est intégré. Choisis une autre langue et clique sur **Télécharger et remplacer**. Marinara télécharge ce pack de langue une fois et supprime le précédent, donc il garde une seule langue téléchargée. Les guides pas encore traduits s'ouvrent en anglais avec un petit badge `EN`. La recherche dans la documentation fonctionne dans la langue active. Ton choix survit aux mises à jour, et le pack se rafraîchit après une mise à jour quand ses traductions ont changé. Si les guides téléchargés disparaissent ou sont endommagés, un bouton **Fix documentation** apparaît. Il retélécharge le pack, ou remet les guides en anglais quand la source de téléchargement est injoignable.
 
 ### Confirmations, aide et extras
 
 | Réglage | Ce qu'il fait |
 | --- | --- |
-| **Confirm before deleting** | Demande confirmation avant que Marinara supprime définitivement un chat, un personnage ou un autre élément. Par défaut : activé. |
-| **Show the Help button in chats** (afficher le bouton d'aide dans les chats) | Affiche le bouton **Aide** dans les chats Conversation, Roleplay et Game. Désactive-le pour retirer le bouton. Par défaut : activé. |
-| **Walkthroughs** | **Replay the welcome tour**, relancer le guide de cet appareil, ou **Show chat mode tips again**. Voir [Le tutoriel de première utilisation](../home/tutorial.md). |
+| **Confirmer avant de supprimer** | Demande confirmation avant qu'un chat, un personnage, un persona, un lorebook ou un preset aille dans Suppressions récentes. Par défaut : désactivé, car Annuler et Suppressions récentes permettent de le récupérer. La suppression définitive demande toujours confirmation. |
+| **Afficher le bouton Aide dans les chats** | Affiche **Qu'y a-t-il sur cet écran ?** dans les réglages du chat en Conversation, Roleplay et Game Mode (le bouton **?** dans la disposition classique). Désactive-le pour retirer cette commande. Par défaut : activé. |
+| **Walkthroughs** | **Relancer la visite d'accueil**, relancer le guide de cet appareil, ou **Réafficher les conseils des modes de chat**. Voir [Le tutoriel de première utilisation](../home/tutorial.md). |
 | **Achievements** | Suit les succès, affiche les avis de déblocage et le widget Achievements. Voir [Succès](../home/achievements.md). Par défaut : activé. |
 | **Seasonal themes** (thèmes saisonniers) | Les apparences saisonnières de Marinara s'activent automatiquement à la période correspondante de l'année. Désactive cette option pour conserver ta propre apparence. Par défaut : activé. |
-| **Music Player** | Affiche le lecteur de musique compact. Il a besoin de l'agent **Music DJ** de **Library → Agents**, et reste grisé tant que tu ne l'as pas installé. Voir [Musique](../media/music.md). Par défaut : activé. |
+| **Lecteur de musique** | Affiche le lecteur de musique compact. Il a besoin de l'agent **Music DJ** de **Library → Agents**, et reste grisé tant que tu ne l'as pas installé. Voir [Musique](../media/music.md). Par défaut : activé. |
 
 **Show Android status bar** et **Open Android launcher** se trouvent dans **Settings → Appearance → Layout**, et seulement dans l'application Android.
 
@@ -154,7 +154,7 @@ Si le test échoue, Marinara explique pourquoi. Le plus souvent, le serveur ne p
 | **Afficher les flèches des swipes dès la première réponse (Conversation)** / **(Roleplay)** | Modification et swipes | Affiche les flèches des swipes et le compteur dès la première réponse. Quand ce réglage est désactivé, ils n'apparaissent qu'après une régénération. |
 | **Demander avant de régénérer sur écran tactile** | Modification et swipes | Sur téléphone ou tablette, la prochaine régénération ou le prochain nouveau swipe demande une fois "Générer une nouvelle réponse ?". Choisir **Générer** désactive de nouveau ce réglage. |
 
-**Gestes de balayage sur écran tactile** se trouve dans **Réglages → Raccourcis → Gestes tactiles**. Voir [L'onglet Raccourcis](#the-shortcuts-tab).
+**Gestes de balayage sur écran tactile** se trouve dans **Paramètres → Gestes tactiles** sur téléphone, et à la fin de **Paramètres → Général** sur tablette. Voir [L'onglet Raccourcis](#the-shortcuts-tab).
 
 ### Boutons des messages
 
@@ -211,6 +211,8 @@ Ces interrupteurs sont dans **Réglages → En discussion → Informations des m
 - **Raccourcis clavier** liste toutes les touches auxquelles Marinara répond, regroupées selon l'endroit où elles fonctionnent, avec **Lire le guide**. Appuie sur <kbd>?</kbd> quand tu ne saisis pas de texte pour l'ouvrir.
 - **Gestes tactiles** liste les balayages et les glissements sur téléphone et tablette, et contient **Gestes de balayage sur écran tactile** (activé par défaut). Maintiens un message appuyé pour ouvrir ses actions.
 
+Sur téléphone ou tablette, les deux sont séparés : **Gestes tactiles** a sa propre ligne sur téléphone et se trouve à la fin de **Général** sur tablette, et les touches sont dans une ligne ou un onglet **Raccourcis clavier** qui apparaît une fois un clavier connecté.
+
 Voir [Raccourcis clavier et gestes tactiles](../home/shortcuts-and-gestures.md) et [Gestes tactiles](../chats/messages.md#touch-gestures).
 
 ## L'onglet Advanced
@@ -251,7 +253,7 @@ Un réglage portant la mention **Sur cet appareil uniquement** à côté de son 
 | **Effets graphiques réduits** | **Paramètres → Apparence → Effets** |
 | **Avatars du roleplay** (style des avatars), **Échelle des avatars des messages** | **Réglages → Apparence → Avatars** |
 | **Envoyer avec Entrée** | **Paramètres → En discussion → Zone de saisie** |
-| **Gestes de balayage sur écran tactile** | **Paramètres → Raccourcis** |
+| **Gestes de balayage sur écran tactile** | **Paramètres → Raccourcis** (téléphone ou tablette : **Gestes tactiles**) |
 | **Mode débogage**, **Afficher les durées des interactions** | **Paramètres → Avancé → Dépannage** |
 
 La disposition propre à ton appareil y reste aussi : onglets et groupes d'onglets ouverts, vue partagée, panneaux ouverts, tailles des fenêtres, brouillons non envoyés, son du jeu et historique de recherche. Un appareil qui a sa propre apparence (**Paramètres → Apparence → Thème**) la conserve.

@@ -14,22 +14,22 @@
 
 ## 安装别人分享的扩展
 
-开始之前，先完成[允许第三方导入](#allow-third-party-imports)中的两个步骤。不完成这两步，导入按钮就不会显示。
+开始之前，先完成[允许第三方导入](#allow-third-party-imports)中的两个步骤。在两步都完成之前，扩展页面的 **导入** 会显示这两步的说明，而不会打开文件选择器。
 
-1. 打开 **Library → Extensions**。在 **External Extensions**(外部扩展) 下，导入 `.zip`、`.json`、`.css` 或 `.js` 文件时选择 **Import Extension File**(导入扩展文件)，导入文件夹时选择 **Import Extension Folder**(导入扩展文件夹)。
+1. 打开 **Library → Extensions**。点击 **导入** 选择 `.zip`、`.json`、`.css` 或 `.js` 文件，或点击 **导入文件夹** 选择文件夹。经典布局中，这两个操作位于 **External Extensions**(外部扩展) 下，分别叫 **Import extension file**(导入扩展文件) 和 **Import extension folder**(导入扩展文件夹)。
 2. 打开新的草稿。它处于禁用状态，并显示自己的代码和一个哈希值。哈希值是这段确切代码的简短指纹（Marinara 使用 SHA-256）。
 3. 阅读代码和 **Requested access**(申请的权限) 列表。
 4. 只有在你认可这个确切版本时，才选择 **Review and Run**(审查并运行)。之后扩展会显示为已启用。
 
-如果没有成功：如果导入按钮不见了，说明那两个步骤中有一步还没完成。修改 `.env` 之后，记得重启 Marinara。
+如果没有成功：如果 **导入** 打开的是 **第三方导入已关闭**，而不是文件选择器，说明那两个步骤中有一步还没完成。其中的 **打开安全设置** 按钮会带你前往第二步。修改 `.env` 后，刷新页面。何时需要重启，见[功能开关](../configuration/features.md#server-switches-in-env)。
 
 ## 审查 Professor Mari 写的扩展
 
 开始之前，先请 [Professor Mari](../home/professor-mari.md) 创建一个扩展。她可以保存代码，但不能批准或启用它。这个区块没有 New Draft(新建草稿) 按钮，也没有导入控件。
 
-1. 打开 **Library → Extensions**。没有草稿时，这里显示：“Ask Professor Mari to create an extension for you. Nothing runs until you enable it and approve the exact code hash.”
-2. 打开草稿并阅读代码。核对哈希值和 **Requested access** 列表。
-3. 只有在你认可这个确切版本时，才选择 **Review and Run**。
+1. 打开 **Library → Extensions**。没有扩展时，这里显示：“Ask Professor Mari to write one for you. Nothing runs until you turn it on and approve its exact code.”
+2. 打开草稿并阅读代码。核对哈希值和 **访问权限** 列表（经典布局中叫 **Requested access**）。
+3. 只有在你认可这个确切版本时，才开启扩展顶部的 **开启**，并在随后打开的审查窗口中批准它。经典布局中的按钮叫 **Review and run**(审阅并运行)。
 
 每份草稿一开始都是禁用状态。任何代码修改、权限变更或恢复的修订版本，都会让扩展禁用，需要重新批准。
 
@@ -77,10 +77,10 @@ Windows 和 Android 上没有受支持的进程沙箱，所以服务器扩展不
 
 第三方导入默认是锁定并隐藏的，因为它们会运行别人写的代码。打开它需要两步：
 
-1. 在运行 Marinara 的电脑上，在 `.env` 文件里设置 `ENABLE_EXTERNAL_EXTENSIONS=true`，然后重启 Marinara。参见[服务器配置参考](../CONFIGURATION.md)。
+1. 在运行 Marinara 的电脑上，在 `.env` 文件里设置 `ENABLE_EXTERNAL_EXTENSIONS=true`。Marinara 会自行读取更改；刷新页面即可。见[功能开关](../configuration/features.md#server-switches-in-env)。
 2. 打开 **Settings → Advanced → Security**(设置 → 高级 → 安全)，阅读警告，然后开启 **Allow third-party extension imports**(允许导入第三方扩展)。
 
-之后，**Library → Extensions** 里会显示 **External Extensions**，其中有文件和文件夹导入控件。支持的格式：
+之后，**Library → Extensions** 里的 **导入** 和 **导入文件夹** 就会打开文件或文件夹选择器。支持的格式：
 
 - `.personal-extension.zip` 和兼容的 `.zip` 扩展包
 - `.json` 清单文件
@@ -99,15 +99,15 @@ Windows 和 Android 上没有受支持的进程沙箱，所以服务器扩展不
 
 关闭其中任何一步，都会禁用所有导入的扩展。重新开启不会让它们再次运行。如果某个整页扩展留下了改动，请刷新页面。
 
-如果没有成功：如果导入控件没有出现，请确认两步都已完成，并且你是在服务器电脑上操作，或者已经在 **Settings → Advanced → Security**(设置 → 高级 → 安全) 中保存了管理员密钥。
+如果没有成功：如果 **导入** 仍然打开 **第三方导入已关闭**，请确认两步都已完成，并且你是在服务器电脑上操作，或者已经在 **Settings → Advanced → Security**(设置 → 高级 → 安全) 中保存了管理员密钥。
 
 ## 导出、修订版本与恢复
 
 用扩展的导出操作可以下载一个可移植的扩展包。导出和恢复的扩展包都保持禁用状态。恢复某个修订版本，也会让它回到禁用的草稿状态。
 
-**Library → Extensions → Extension revision history**(资料库 → 扩展 → 扩展版本历史) 决定每个个人扩展和外部扩展保留多少个旧代码版本。默认是 **10**。可选 **0** 到 **10**，其中 **0** 表示关闭历史记录。降低上限时，会在永久删除较早的修订版本之前要求确认。当前代码、批准状态、启用状态和已保存的扩展数据都会保留。通过 Professor Mari 进行的修改也遵循同一上限。
+每个扩展的页面都会在 **版本历史** 下列出已保存的版本，每个版本都有 **恢复** 操作。在经典布局中，**Settings → Addons → Extension revision history**(设置 → 插件 → 扩展版本历史) 决定每个个人扩展和外部扩展保留多少个旧代码版本；新布局没有设置此上限的控件，经典布局中设定的值（默认 10）仍然有效。默认是 **10**。可选 **0** 到 **10**，其中 **0** 表示关闭历史记录。降低上限时，会在永久删除较早的修订版本之前要求确认。当前代码、批准状态、启用状态和已保存的扩展数据都会保留。通过 Professor Mari 进行的修改也遵循同一上限。
 
-如果扩展出了问题，选择 **Disable**(禁用)。如果界面无法使用，请停止 Marinara，把对应 `installed_extensions` 记录的 `enabled` 值设为 `"false"`。绝不要手动设置 `approvedHash`。
+如果扩展出了问题，关闭它的 **开启** 开关（经典布局中为 **Disable**(禁用)）。如果界面无法使用，请停止 Marinara，把对应 `installed_extensions` 记录的 `enabled` 值设为 `"false"`。绝不要手动设置 `approvedHash`。
 
 ## 相关指南
 

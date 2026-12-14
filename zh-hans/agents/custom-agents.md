@@ -16,7 +16,7 @@
 8. 在 **Prompt Template**(提示词模板) 下写它的指令。
 9. 点击编辑器顶部的 **Save**(保存)，或者按 <kbd>Ctrl</kbd>+<kbd>S</kbd>。
 
-智能体现在会出现在 **Agents** 页面的 **Your agents**(你的智能体) 下。要使用它，打开一个聊天，进入 **Chat settings**(聊天设置)，开启 **Enable agents**(启用智能体)，再从 **Custom Agents**(自定义智能体) 里添加这个智能体。
+智能体现在会出现在 **Agents** 页面的 **Your agents**(你的智能体) 下。要使用它，打开一个聊天，进入 **Chat settings**(聊天设置)，开启 **Enable agents**(启用智能体)，再从 **Custom agents**(自定义智能体) 里添加这个智能体。
 
 ## Pipeline Phase
 
@@ -88,7 +88,7 @@ Post-Processing 智能体还会多出一个 **Turn Data Access**(回合数据访
 
 ### 图像智能体在聊天中的控制项
 
-拥有 **Image generation** 能力的智能体会在 **Chat settings → Agents → Custom Agents**(聊天设置 → 智能体 → 自定义智能体) 里多出两个控制项。
+拥有 **Image generation** 能力的智能体会在 **Chat settings → Agents → Custom agents**(聊天设置 → 智能体 → 自定义智能体) 里多出两个控制项。
 
 - **Image model**(图像模型)：只在这个聊天里为这个智能体覆盖图像连接。保持 **Agent default**(智能体默认值) 就会沿用智能体自己的设置。聊天的 **Image style**(图像风格) 也会作用于自定义智能体生成的图像。
 - **Camera button**(相机按钮)：立即生成一张图像，不等激活关键词。如果智能体的模板决定不写提示词，你会看到一条错误通知，而不是图像。
@@ -97,7 +97,7 @@ Post-Processing 智能体还会多出一个 **Turn Data Access**(回合数据访
 
 默认情况下，智能体按它正常的节奏（也就是多久运行一次）运行。**Activation Keywords**(激活关键词) 会在场景不相关时跳过智能体，省下 Token。
 
-1. 在 **Activation Keywords** 里每行填一个关键词或短语，例如 `tavern` 或 `secret door`。
+1. 在 **Activation Keywords** 里输入关键词或短语，用逗号分隔，例如 `tavern, secret door`。每行一个也可以。
 2. 把 **Scan Depth**(扫描深度) 设为要搜索的最近消息条数。默认是 5，最大是 200。
 
 之后只有当这些消息里出现某个关键词时，智能体才会运行。框留空就关闭这个筛选。频率和激活问题仍然适用。
@@ -151,7 +151,7 @@ Post-Processing 智能体还会多出一个 **Turn Data Access**(回合数据访
    ```
 
 5. 点击 **Save**。
-6. 打开一个 Roleplay 聊天，在 **Chat settings** 里开启 **Enable agents**，再从 **Custom Agents** 添加这个智能体。
+6. 打开一个 Roleplay 聊天，在 **Chat settings** 里开启 **Enable agents**，再从 **Custom agents** 添加这个智能体。
 
 每条回复之后，智能体会返回这样的 JSON：
 
@@ -163,7 +163,7 @@ Marinara 把 `editedText` 换进回复里。`changes` 里的说明会显示为�
 
 ## 导入和导出智能体
 
-要导出一个智能体，点击编辑器顶栏的 **Export agent**(导出智能体)（上传图标），或者在 **Library → Agents** 的 **Your agents** 下，打开它的 **⋯** 菜单，选择 **Export**(导出)。文件里包含智能体的提示词和设置，但永远不包含自定义工具的定义。要一次导出多个，点击 **Select**(选择)（**Agents** 标题旁的勾选图标），在 **Your agents** 下选好智能体，再点击底栏的 **Export**。同一个 **⋯** 菜单里还有 **Duplicate**(创建副本) 和 **Delete**(删除)。
+要导出一个智能体，在编辑器顶部的 **⋯** 菜单里选择 **Export**(导出)，或者在 **Library → Agents** 的 **Your agents** 下，打开它的 **⋯** 菜单，选择 **Export**(导出)。文件里包含智能体的提示词和设置，但永远不包含自定义工具的定义。要一次导出多个，点击 **Select**(选择)（**Agents** 标题旁的勾选图标），在 **Your agents** 下选好智能体，再点击底栏的 **Export**。同一个 **⋯** 菜单里还有 **Duplicate**(创建副本) 和 **Delete**(删除)。
 
 外部导入默认是锁住的。
 

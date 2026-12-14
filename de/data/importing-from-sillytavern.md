@@ -2,6 +2,8 @@
 
 Hol deine SillyTavern-Daten in Marinara Engine. Importiere jeweils eine Datei oder lass einen ganzen SillyTavern-Ordner durchsuchen und importiere alles auf einmal.
 
+Kommst du stattdessen von Character.AI oder JanitorAI? Siehe [Umstieg von Character.AI oder JanitorAI](coming-from-character-ai.md).
+
 ## Was du übernehmen kannst
 
 | SillyTavern-Daten | In Marinara |
@@ -37,7 +39,7 @@ Nach dem Import einer Karte zeigt ihre Zeile, was mitgekommen ist: ihre Regex-Sk
 
 Eine einzelne World-Info-Datei hat keine eigene Einstellung für Suchtiefe oder Rekursion, da SillyTavern sie in den globalen Einstellungen speichert. Sie erhält Suchtiefe 2 mit ausgeschalteter rekursiver Suche, sofern ihre Einträge nicht die Rekursionsschalter nutzen (dann ist die Rekursion an). Der Import nennt die verwendeten Einstellungen. Du kannst sie in den Einstellungen des Lorebooks ändern.
 
-**Chat importieren (JSONL)** erstellt einen Roleplay-Chat, sofern die Datei keinen anderen Modus festhält, und öffnet ihn. Eine kurze Meldung zeigt, was übernommen wurde: die Autorennotizen, die Persona, die Chat-Variablen und Nachrichten, die für die KI ausgeblendet bleiben.
+**Chat importieren (JSONL)** erstellt einen Roleplay-Chat, sofern die Datei keinen anderen Modus festhält, und öffnet ihn. Ein Bericht zeigt, was übernommen wurde: die Autorennotizen, die Persona, die Chat-Variablen und Nachrichten, die für die KI ausgeblendet bleiben. Er bleibt sichtbar, bis du auf **Schließen** klickst. Hat keine Persona den Namen des Nutzers im Chat, bietet er **Persona „name“ erstellen** an. Das erstellt die Persona und weist sie dem Chat zu.
 
 ### Regex-Skripte aus einer JSON-Datei importieren
 

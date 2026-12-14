@@ -38,15 +38,17 @@ http://127.0.0.1:7860
 
 `127.0.0.1` significa este dispositivo. `7860` é a porta padrão, o número em que o aplicativo escuta. Os inicializadores (os scripts que iniciam Marinara) também deixam outros dispositivos da sua rede alcançá-lo, mas esses dispositivos ficam bloqueados até você definir um login. Uma instalação com Docker ou Podman só responde neste dispositivo até você mudar a linha da porta; veja [Contêineres](installation/containers.md#open-marinara-from-another-device).
 
-## Abrir Marinara no celular
+## Abrir Marinara no celular (mesmo Wi-Fi)
 
-1. Instale e inicie Marinara em um computador, em um servidor doméstico ou em um celular Android.
-   Com Docker ou Podman, siga antes [Abrir Marinara a partir de outro dispositivo](installation/containers.md#open-marinara-from-another-device).
-2. Defina um login nesse dispositivo. Veja [Acesso remoto](REMOTE_ACCESS.md#option-1-login-recommended).
-3. Descubra o endereço IP desse dispositivo. As [Perguntas frequentes](FAQ.md#how-do-i-access-marinara-engine-from-my-phone-or-another-device) mostram como.
-4. No celular, abra `http://` seguido do endereço IP e de `:7860`.
+Este é o caso comum: Marinara roda em um computador em casa, e você quer acessá-lo em um celular ou tablet no mesmo Wi-Fi.
 
-Para iPhone, veja [Guia do PWA para iOS / iPadOS](installation/ios-pwa.md).
+1. Inicie Marinara no computador com o inicializador: `start.bat`, `start.sh`, `start-termux.sh` ou o instalador do Windows. Os inicializadores permitem que outros dispositivos se conectem. Se você usa `pnpm start`, adicione primeiro `HOST=0.0.0.0` ao arquivo `.env`. Para Docker ou Podman, siga antes [Abrir Marinara a partir de outro dispositivo](installation/containers.md#open-marinara-from-another-device).
+2. Defina um login. No computador, abra `http://localhost:7860`, vá em **Configurações → Avançado → Acesso** e defina um nome de usuário e uma senha em **Login remoto**. (Ou abra Marinara no celular: a página que bloqueia o acesso aceita o código de configuração de uso único do log do servidor.)
+3. Descubra o endereço IP local do computador. No Windows, execute `ipconfig` e leia **Endereço IPv4**. No macOS ou Linux, execute `hostname -I`. Ele se parece com `192.168.1.50`.
+4. No celular, conectado ao mesmo Wi-Fi, abra `http://192.168.1.50:7860` em um navegador. Use o seu próprio endereço e o seu `PORT`, se você o alterou.
+5. Entre com seu nome de usuário e senha. O navegador continua conectado.
+
+Fora de casa ou em outra rede? Use Tailscale: veja [Conectar de qualquer lugar com Tailscale](REMOTE_ACCESS.md#connect-from-anywhere-with-tailscale). Para iPhone, veja [Guia do PWA para iOS / iPadOS](installation/ios-pwa.md). Se a página não carregar, veja [Solução de problemas](TROUBLESHOOTING.md).
 
 ## Depois de instalar
 

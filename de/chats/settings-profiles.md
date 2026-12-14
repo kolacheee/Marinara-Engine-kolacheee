@@ -2,15 +2,16 @@
 
 Ein Chat-Setup ist ein benanntes Bündel wiederverwendbarer Chat-Einstellungen: Verbindung, Prompt-Preset, Agenten, Tools, Übersetzung, Memory Recall, erweiterte Parameter und mehr. Wende es auf einen anderen Chat an, statt diese Optionen noch einmal einzustellen.
 
-Chat-Setups sitzen ganz oben in **Chat-Einstellungen**. Sie funktionieren in Conversation und Roleplay. Game-Chats zeigen die Chat-Setup-Bedienelemente nicht.
+Chat-Setups sitzen ganz oben in **Chat-Einstellungen**: Klick oben in den Chat-Einstellungen auf **Bearbeiten**, um die Zeile **Chat-Setup** einzublenden. Sie funktionieren in Conversation und Roleplay. Game-Chats zeigen die Chat-Setup-Bedienelemente nicht.
 
 Ein **Prompt-Preset** ist etwas anderes. Es steuert den Aufbau des System-Prompts und die Generierungswerte, und du bearbeitest es auf der Seite **Library → Presets**. Siehe [Preset-Editor und Prompt-Manager](../prompts/presets.md). Ein Chat-Setup ist das umfassendere Bündel und kann ein Prompt-Preset als einen Bestandteil enthalten.
 
 ## Ein Chat-Setup anwenden
 
 1. Öffne den Chat, den du ändern willst, und dann **Chat-Einstellungen**. Siehe [Chat-Einstellungen im Überblick](chat-settings.md).
-2. Öffne das Dropdown-Menü **Chat-Setup** mit der Beschriftung **Ein Chat-Setup auf diesen Chat anwenden**.
-3. Wähl ein Chat-Setup über seinen Namen aus.
+2. Klick oben in den Chat-Einstellungen auf **Bearbeiten** (auf einem Handy oder Tablet auf den Stift).
+3. Öffne oben das Dropdown-Menü **Chat-Setup** mit der Beschriftung **Ein Chat-Setup auf diesen Chat anwenden** und wähl ein Chat-Setup über seinen Namen aus. Auch die Eingabe `chat setup` in **Einstellung suchen** führt dich dorthin.
+4. Klick auf **Fertig**.
 
 Der Chat übernimmt die Werte sofort. Schaltet das Chat-Setup **Hide summarised messages** (zusammengefasste Nachrichten ausblenden) ein oder aus, werden die zusammengefassten Nachrichten des Chats im selben Moment vor dem Modell verborgen oder ihm wieder gezeigt.
 
@@ -44,11 +45,11 @@ Auf der Einrichtungsseite **Neues Roleplay** öffnet **Chat-Setup verwenden** un
 
 ## Der Tab „Chat-Setups“
 
-Um Chat-Setups außerhalb eines Chats zu verwalten, öffne das Panel **Voreinstellungen** und wähle den Tab **Chat-Setups**. Er listet alle Conversation- und Roleplay-Chat-Setups auf, jeweils mit dem **Standard-Chat-Setup** des Modus an erster Stelle. Die Schaltflächen darüber (**Alle**, **Conversation**, **Roleplay**) filtern nach Modus, **Chat-Setups suchen** nach Namen. Ein Stern kennzeichnet das Standard-Chat-Setup jedes Modus für neue Chats.
+Um Chat-Setups außerhalb eines Chats zu verwalten, öffne das Panel **Voreinstellungen** und wähle den Tab **Chat-Setups**. Er listet alle Conversation- und Roleplay-Chat-Setups auf, jeweils mit dem **Standard-Chat-Setup** des Modus an erster Stelle. Die Schaltflächen darüber (**Alle**, **Conversation**, **Roleplay**) filtern nach Modus, **Chat-Setups suchen** nach Namen. Eine Stecknadel kennzeichnet das Standard-Chat-Setup jedes Modus für neue Chats.
 
 - Klick auf ein Chat-Setup, um es im Chat-Setup-Editor in der Bildschirmmitte zu öffnen. **Zurück** speichert deine Änderungen; **Abbrechen** verwirft sie. Die **Standard-Chat-Setup**-Einträge können nicht bearbeitet werden und lassen sich deshalb nicht öffnen.
 - **Chat-Setup erstellen** öffnet ein leeres Chat-Setup. Wähl seinen Modus über die Schaltflächen **Conversation** und **Roleplay**; ein gespeichertes Chat-Setup behält seinen Modus.
-- Zeig auf eine Zeile, um das Profil mit einem Stern als Standard zu markieren, zu duplizieren, zu exportieren oder zu löschen. Auf dem Telefon sind diese Schaltflächen am rechten Rand der Zeile immer sichtbar.
+- Zeig auf eine Zeile, um das Profil als Standard anzuheften, zu duplizieren, zu exportieren oder zu löschen. Auf dem Telefon sind diese Schaltflächen am rechten Rand der Zeile immer sichtbar.
 - Mit **Chat-Setups auswählen** exportierst oder löschst du mehrere auf einmal. **Alle Chat-Setups auswählen** überspringt die Standard-Chat-Setups, die nicht gelöscht werden können. Jedes Chat-Setup wird als eigene Datei exportiert.
 - **Chat-Setup importieren (.json)** lädt eine `.marinara-settings-profile.json`-Datei.
 
@@ -77,7 +78,7 @@ Nutzt kein anderer Chat das Chat-Setup, funktioniert **Save** ohne Rückfrage. R
 
 ## Das Standard-Chat-Setup festlegen
 
-Der Stern neben dem Dropdown-Menü markiert das Chat-Setup, das neue Chats in diesem Modus automatisch bekommen. Pro Modus kann nur ein Chat-Setup der Standard sein. Die Beschriftungen lauten **Dieses Chat-Setup als Standard für neue Chats in diesem Modus markieren**, **Dieses Chat-Setup ist der Standard für neue Chats in diesem Modus** und **Wähle ein Chat-Setup, um es als Standard zu markieren**. Du kannst auch im Builder **Als Standard festlegen** anhaken.
+Die Stecknadel neben dem Dropdown-Menü markiert das Chat-Setup, das neue Chats in diesem Modus automatisch bekommen. Pro Modus kann nur ein Chat-Setup der Standard sein. Die Beschriftungen lauten **Dieses Chat-Setup als Standard für neue Chats in diesem Modus markieren**, **Dieses Chat-Setup ist der Standard für neue Chats in diesem Modus** und **Wähle ein Chat-Setup, um es als Standard zu markieren**. Du kannst auch im Builder **Als Standard festlegen** anhaken.
 
 ## Ein Chat-Setup importieren und exportieren
 
@@ -91,7 +92,7 @@ Conversation und Roleplay haben jeweils ein eingebautes **Standard-Chat-Setup**.
 
 ## Bevorzugte Fensteranordnungen
 
-Der Stern neben **Ansicht zurücksetzen** in der Titelleiste von Chat-Einstellungen speichert eine Lieblingsanordnung für neue Chats. Der Stern neben dem Dropdown-Menü **Chat-Setup** legt dagegen das Standard-Chat-Setup fest. Die Schritte stehen unter [Eine Anordnung für neue Chats wählen](chat-settings.md#choosing-a-layout-for-new-chats).
+Die Stecknadel neben **Ansicht zurücksetzen** in der Titelleiste von Chat-Einstellungen speichert eine Lieblingsanordnung für neue Chats. Die Stecknadel neben dem Dropdown-Menü **Chat-Setup** legt dagegen das Standard-Chat-Setup fest. Die Schritte stehen unter [Eine Anordnung für neue Chats wählen](chat-settings.md#choosing-a-layout-for-new-chats).
 
 Nutzt ein neuer Chat ein Standard-Chat-Setup mit gespeicherter Anordnung, hat diese Anordnung Vorrang vor der Lieblingsanordnung. Ein Chat-Setup ohne gespeicherte Anordnung behält die Anordnung des Chats bei, auch wenn sie von einem Favoriten stammt. Ein Chat-Setup übernimmt weiterhin seine eigene Einstellung für die Hinweise zur Anordnung (ältere Chat-Setups ohne diese Einstellung zeigen die Hinweise an) und seinen eigenen Modus für Zugeordnete Regex-Skripte oder, wenn es keinen hat, den Standard des Prompt-Presets.
 

@@ -40,9 +40,9 @@ Ouvre un chat Conversation, puis choisis **Schedule timezone** (fuseau horaire d
 
 ## Chaque chat Conversation a-t-il son propre emploi du temps ?
 
-Non. Un emploi du temps appartient au personnage : tous les chats Conversation avec ce personnage l'utilisent donc. Modifie-le dans **Character Editor → Convo → Weekly schedule** (éditeur de personnage → Convo → emploi du temps hebdomadaire).
+Non. Un emploi du temps appartient au personnage : tous les chats Conversation avec lui l'utilisent donc. Modifie-le dans l'éditeur du personnage, sous **Profil Conversation → Emploi du temps hebdomadaire**.
 
-Pour obtenir des réponses immédiates dans un seul chat, désactive **Conversation schedules** (emplois du temps Conversation) dans les Chat Settings de ce chat. Un forçage manuel du statut, comme **dnd**, s'applique toujours, et il appartient au personnage dans tous les chats. Utilise **clear** pour le retirer.
+Pour obtenir des réponses immédiates dans un chat, désactive **Emplois du temps** dans **Réglages du chat → Messagerie autonome** pour ce chat. Un statut imposé manuellement comme `/status dnd` (**Occupé**) s'applique toujours, et appartient au personnage dans tous ses chats. Utilise `/status clear` pour le retirer.
 
 ## Ai-je besoin d'une clé API pour utiliser Marinara ?
 
@@ -136,8 +136,9 @@ Clique sur **Docs** (documentation) dans la barre supérieure. Sur téléphone, 
 
 - **Rechercher dans tous les guides**, en haut de la page Docs, cherche dans tous les guides et affiche la ligne correspondante de chacun. Dans le guide que tu ouvres, chaque résultat est surligné : appuie sur <kbd>Enter</kbd> ou sur les flèches pour passer de l'un à l'autre.
 - **On this page** (sur cette page) liste les sections du guide ouvert. Clique sur l'une d'elles pour y aller.
+- Sur un écran très large (environ 2 560 pixels et plus), un guide ouvert affiche à sa gauche la liste des guides avec **Rechercher dans tous les guides**, et à sa droite **Sur cette page**, tous deux ouverts à côté du guide ; **Sur cette page** indique la section que tu lis. **Masquer le panneau**, sous l'une ou l'autre liste, masque les deux ; **Afficher le panneau**, à côté du champ de recherche, les fait réapparaître.
 - **All guides** (tous les guides) liste tous les guides par thème. **Previous** (précédent) et **Next** (suivant), à la fin d'un guide, mènent aux guides voisins.
-- Pour lire les guides dans une autre langue, choisis-la dans **Settings → General → Language → Documentation Language** (Paramètres → Général → Langue → Langue de la documentation).
+- Pour lire les guides dans une autre langue, choisis-la dans **Paramètres → Général → Langue → Langue de la documentation**.
 
 ## Puis-je revenir à l'ancienne disposition ?
 

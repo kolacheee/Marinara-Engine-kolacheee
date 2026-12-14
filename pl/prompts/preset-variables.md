@@ -12,16 +12,16 @@ Zmienna z kilkoma opcjami to domyślnie pojedynczy wybór. Użytkownik wskazuje 
 
 | Rodzaj | Jak go uzyskać | Działanie |
 | --- | --- | --- |
-| **Boolean Toggle** (przełącznik dwustanowy) | Daj zmiennej dokładnie jedną opcję. | Przełącznik włącz/wyłącz. Po włączeniu wstawiana jest wartość opcji. Po wyłączeniu nie wstawia się nic. |
+| **Przełącznik tak/nie** | Daj zmiennej dokładnie jedną opcję. | Przełącznik włącz/wyłącz. Po włączeniu wstawiana jest wartość opcji. Po wyłączeniu nie wstawia się nic. |
 | **Multi-Select** (wybór wielokrotny) | Włącz **Multi-Select**. | Użytkownik wskazuje kilka opcji. Wartości łączą się za pomocą separatora, domyślnie `, `. Romance, Fantasy i Action dają "Romance, Fantasy, Action". |
-| **Random Pick** (losowy wybór) | Włącz **Random Pick**. | Przy zmiennej z pojedynczym wyborem Marinara losowo zaznacza opcję przy każdym nowym czacie, a wybór pozostaje stały, dopóki go nie zmienisz. Przy włączonym **Multi-Select** użytkownik wybiera pulę, a każda odpowiedź losuje z niej jedną opcję. |
+| **Losowy wybór** | Włącz **Losowy wybór**. | Przy zmiennej z pojedynczym wyborem Marinara losowo zaznacza opcję przy każdym nowym czacie, a wybór pozostaje stały, dopóki go nie zmienisz. Przy włączonym **Multi-Select** użytkownik wybiera pulę, a każda odpowiedź losuje z niej jedną opcję. |
 
 ## Dodawanie zmiennej presetu
 
 1. Otwórz **Biblioteka → Presety** i kliknij preset, żeby otworzyć okno **Edytor presetów**.
 2. Kliknij **Zmienne** w lewej kolumnie edytora. W klasycznym układzie przejdź do zakładki **Sekcje** i przewiń na dół, do panelu **Zmienne presetu**.
 3. Kliknij **Dodaj zmienną**. Pojawia się nowa karta zmiennej. Kliknij ją, żeby ją rozwinąć.
-4. Wypełnij pole **Variable Name** (nazwa zmiennej). Pole zachowuje tylko litery, cyfry i podkreślenia. To tę nazwę wpisujesz w klamrach.
+4. Wypełnij pole **Nazwa zmiennej**. Pole zachowuje tylko litery, cyfry i podkreślenia. To tę nazwę wpisujesz w klamrach.
 5. Wypełnij pole **Question (shown to user)** (pytanie widoczne dla użytkownika). Użytkownik czyta je przy wybieraniu.
 6. Uzupełnij listę **Options** (opcje). Każda opcja ma pole **Label** (etykieta), które widzi użytkownik, oraz **Value** (tekst wstawiany do promptu). Pusta wartość nie wstawia niczego.
 7. W sekcji **Presentation** (sposób wyświetlania) wybierz **Auto**, styl przyciskowy (**Radios** lub **Checkboxes**) albo styl kompaktowy (**Dropdown** lub **Listbox**). Włącz **Alphabetical option display**, żeby posortować opcje według etykiet.
@@ -33,19 +33,19 @@ Zmienna zawsze zachowuje co najmniej jedną opcję. Przy próbie usunięcia osta
 
 ## Odpowiadanie na zmienne
 
-Kiedy przypisujesz do czatu preset ze zmiennymi, otwiera się okno **Configure Preset Variables** (konfiguracja zmiennych presetu). Widnieje w nim napis: "This preset has configurable variables. Select option(s) for each to customize your experience."
+Kiedy przypisujesz do czatu preset ze zmiennymi, otwiera się okno **Skonfiguruj zmienne presetu**. Widnieje w nim napis: "This preset has configurable variables. Select option(s) for each to customize your experience."
 
 Przy każdej zmiennej widać jej pytanie, jej symbol, na przykład `{{tone}}`, oraz plakietkę (**Boolean toggle**, **Multi-select** albo **Random pick**) tam, gdzie ma to zastosowanie.
 
 1. Wskaż wartość dla każdej zmiennej.
-2. Kliknij **Confirm Choices** (potwierdzenie wyborów).
+2. Kliknij **Potwierdź wybory**.
 
 Pozostałe przyciski:
 
 - **Save as default** (zapisanie jako domyślne) zapisuje wybory w presecie, więc następnym razem są już wypełnione.
 - **Skip** (pominięcie) zamyka okno bez zapisywania.
 
-**Confirm Choices** pozostaje nieaktywny, dopóki każda zmienna pojedynczego wyboru nie ma wartości. Zmienne **Boolean toggle** i **Multi-select** go nie blokują, nawet gdy nic nie jest wskazane. Przełączenie na inny preset kasuje wybory dla poprzedniego.
+Przycisk **Potwierdź wybory** pozostaje nieaktywny, dopóki każda zmienna pojedynczego wyboru nie ma wartości. Zmienne **Boolean toggle** i **Multi-select** go nie blokują, nawet gdy nic nie jest wskazane. Przełączenie na inny preset kasuje wybory dla poprzedniego.
 
 ## Późniejsza zmiana odpowiedzi
 
@@ -57,7 +57,7 @@ Marinara najpierw rozwiązuje wbudowane makra, takie jak `{{user}}` i `{{char}}`
 
 ## Bloki decyzyjne w opcjach
 
-Wartość opcji może zawierać blok decyzyjny, `{{#if decision:"..."}}`, jak każdy tekst promptu. Pytane są tylko opcje wybrane w czacie i liczą się do **Decision statements per turn** (stwierdzenia decyzyjne na turę). Dla zmiennej **Random Pick** pytane są wszystkie opcje z puli, bo każda może zostać wylosowana. Zobacz [Pytanie modelu decyzyjnego](conditional-prompts.md#asking-the-decision-model).
+Wartość opcji może zawierać blok decyzyjny, `{{#if decision:"..."}}`, jak każdy tekst promptu. Pytane są tylko opcje wybrane w czacie i liczą się do **Decision statements per turn** (stwierdzenia decyzyjne na turę). Dla zmiennej **Losowy wybór** pytane są wszystkie opcje z puli, bo każda może zostać wylosowana. Zobacz [Pytanie modelu decyzyjnego](conditional-prompts.md#asking-the-decision-model).
 
 Wartość zmiennej trafia tam, gdzie stoi jej `{{name}}`. Jeśli decyzja zmienia tę wartość blisko początku presetu, możesz stracić dużą część ponownego użycia pamięci podręcznej promptu w usłudze. Często zmienianą treść umieszczaj dalej. Zobacz [Bloki decyzyjne i pamięć podręczna promptu](presets.md#decision-blocks-and-prompt-caching).
 

@@ -6,11 +6,11 @@ O Marinara roda no seu próprio computador e salva ali os seus personagens, chat
 
 ## Encontre a pasta de dados
 
-Tudo o que você cria fica em uma pasta no computador que executa o servidor. Essa é a pasta de dados. A configuração dela é `DATA_DIR`, um valor que você dá ao servidor antes de ele iniciar (uma variável de ambiente). Ela não está em **Settings**.
+Tudo o que você cria fica em uma pasta no computador que executa o servidor. Essa é a pasta de dados. A configuração dela é `DATA_DIR`, um valor que você dá ao servidor antes de ele iniciar (uma variável de ambiente). Você não pode alterá-la nas **Configurações**, mas pode vê-la ali.
 
 - Por padrão, é uma pasta chamada `data`, ao lado dos arquivos do servidor.
 - No contêiner oficial do Docker, é `/app/data`.
-- Para ver o caminho exato, olhe a janela em que você iniciou o Marinara (o terminal ou console). Ao iniciar, ele imprime uma linha que começa com `[storage] DATA_DIR=` seguida do caminho. Se você não encontra essa janela, procure uma pasta chamada `data` dentro da pasta do Marinara.
+- Para ver o caminho exato, abra **Configurações → Dados → Backup e restauração**: a linha **Pasta de dados:** abaixo das configurações de backup automático mostra o caminho. Você também pode buscar `data folder` nas Configurações. Ou olhe a janela em que você iniciou o Marinara (o terminal ou console). Ao iniciar, ele imprime uma linha que começa com `[storage] DATA_DIR=` seguida do caminho. Se você não encontra essa janela, procure uma pasta chamada `data` dentro da pasta do Marinara.
 
 Para mover a pasta, defina `DATA_DIR` e reinicie o Marinara. Veja a [Referência de configuração do servidor](../CONFIGURATION.md).
 

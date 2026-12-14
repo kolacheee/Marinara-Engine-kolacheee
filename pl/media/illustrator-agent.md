@@ -28,7 +28,7 @@ Zanim zaczniesz: zainstaluj agenta **Illustrator** z **Biblioteka → Agenci**. 
 1. Otwórz czat Roleplay, który chcesz ilustrować.
 2. Otwórz **Ustawienia czatu** i znajdź sekcję **Agents** (Agenci).
 3. Włącz **Włącz agentów**.
-4. W grupie **Misc Agents** (pozostali agenci) znajdź **Illustrator** i dodaj go przyciskiem z plusem.
+4. W grupie **Obrazy i dźwięk** znajdź **Illustrator** i dodaj go przyciskiem z plusem.
 
 Pojawia się karta **Illustrator** z własnymi opcjami. Agenci zużywają dodatkowe tokeny i mogą dodawać wywołania modelu w każdej turze. Szacunkowe liczby tokenów obejmują tylko instrukcje agentów.
 
@@ -162,7 +162,7 @@ Stałe cechy pochodzą z pola **Appearance**. Jeśli zawiera ono już tagi Danbo
 
 Po włączeniu **Dołączaj wygląd z karty** model piszący prompt dostaje też pełną treść pola Appearance każdej karty i persony w czacie, więc długie karty i karty zbiorowe nie są ucinane. Karty zbiorowe opisujące kilka postaci w formacie `[NAME] tags | [NAME] tags` są rozpisywane osobno dla każdej postaci. Model kopiuje stałe cechy do pasującego opisu, traktuje tagi ubrań z karty jako ustawienie domyślne, które tracker lub scena zastępuje, i pomija postacie nieobecne w scenie. Gdy opisy wrócą, Marinara dopisuje wiersz z wyglądem do głównego promptu tylko dla widocznej postaci, którą model piszący prompt pozostawił bez opisu. Gdy model całkowicie pomija opisy, Marinara dopisuje ten wiersz tylko dla postaci wskazanych przez niego jako widoczne i pomija postać, której tagi są już w głównym prompcie.
 
-Nie trzeba niczego ustawiać. Opisy pojawiają się tylko dla usługi NovelAI na jej własnym serwerze, więc proxy ani inna usługa nie są tym objęte. Po włączeniu **Expose media prompts before sending** (pokazywanie promptów mediów przed wysłaniem) okno podglądu pokazuje opisy pod głównym promptem, tylko do odczytu. Główny prompt edytuje się jak zwykle.
+Nie trzeba niczego ustawiać. Opisy pojawiają się tylko dla usługi NovelAI na jej własnym serwerze, więc proxy ani inna usługa nie są tym objęte. Po włączeniu **Przeglądaj prompty przed wysłaniem** okno podglądu pokazuje opisy pod głównym promptem, tylko do odczytu. Główny prompt edytuje się jak zwykle.
 
 ## Zapisywanie w galeriach i podgląd promptu
 

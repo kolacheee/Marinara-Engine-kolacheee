@@ -21,12 +21,12 @@ Instala ffmpeg de modo que tu sistema pueda encontrarlo, o define la variable de
 
 ## Generar expresiones animadas
 
-Usas la misma ventana que para los sprites fijos.
+Usas el mismo generador de sprites que para los sprites fijos.
 
 1. Abre el **Character Editor** (Editor de personaje) de un personaje, o el **Persona Editor** (Editor de persona) de una persona.
-2. Abre la pestaña **Sprites** y luego la categoría **Facial Expressions**.
-3. Haz clic en **Generate Sprite**. Se abre la ventana **Generate Sprites**.
-4. Marca **Generate animated portraits**. La ventana cambia al modo animado. El selector de imagen se convierte en un selector de video, los controles de cuadrícula para las hojas de sprites desaparecen y Marinara crea una expresión a la vez.
+2. Haz clic en la pestaña **Imágenes** y luego en **Sprites** en su parte superior. En **Sprites del personaje**, elige la categoría **Expresiones faciales**.
+3. Haz clic en **Añadir sprites** y luego en **Generar sprite**. El generador se abre en lugar de la lista de sprites.
+4. Marca **Generate animated portraits**. El generador cambia al modo animado. El selector de imagen se convierte en un selector de video, y Marinara crea una expresión a la vez, cada una como un clip independiente.
 5. Elige tu conexión de video.
 6. Rellena **Descripción del aspecto** para que el servicio sepa cómo se ve el personaje.
 7. Elige las expresiones que quieres generar.
@@ -36,7 +36,7 @@ Mientras se ejecuta, ves "Generating animated portrait GIFs...". Cuando termina,
 
 Las expresiones animadas tardan más que los sprites fijos, porque se crean una a la vez. Empieza con unas pocas.
 
-Con **Expose media prompts before sending** activado (**Configuración → Medios → Valores predeterminados de generación**), Marinara se detiene para que puedas leer y editar cada prompt (las instrucciones enviadas a la IA) antes de que vaya al servicio.
+Con **Revisar los prompts antes de enviarlos** activado (**Configuración → Medios → Valores predeterminados de generación**), Marinara se detiene para que puedas leer y editar cada prompt (las instrucciones enviadas a la IA) antes de que vaya al servicio.
 
 ## Duración y forma
 

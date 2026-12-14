@@ -10,7 +10,7 @@ Los dos agentes están en **Library → Agents** (Biblioteca → Agentes), en la
 
 1. Abre **Library → Agents** e instala **2D Avatars**, **3D Avatars** o los dos. Ninguno necesita reiniciar.
 2. Configura cada avatar en la página del agente (consulta [Configurar un avatar](#set-up-an-avatar)).
-3. En un chat de Roleplay o Game, abre **Ajustes del chat → Agentes → Agentes varios** y añade el agente.
+3. En un chat de Roleplay o Game, abre **Ajustes del chat → Agentes → Los personajes cobran vida** y añade el agente.
 
 Un avatar se muestra en un chat de Roleplay, de novela visual o de Game cuando los agentes están activados y el agente correspondiente está añadido. Funciona con o sin el agente Expression Engine. El avatar no oculta el sprite de cuerpo completo, así que desactívalo tú si el avatar lo reemplaza. Los avatares se colocan donde iría el sprite de cuerpo completo y comparten su tamaño.
 
@@ -41,7 +41,7 @@ La disposición se guarda para ese chat en este dispositivo. No se sincroniza co
 
 ### Dónde se guardan los archivos de avatar
 
-Los archivos importados se comprueban antes de guardarse. El único límite de tamaño es el límite de subida normal del servidor. Los archivos están en la carpeta de datos, en `avatar-models/<character or persona>/<id>/`, junto a un `avatar.json` con los ajustes. Las copias de seguridad y las exportaciones de perfil incluyen esta carpeta. Borrar un personaje o una persona borra su avatar, y lo mismo pasa al borrar todos los **Characters** (Personajes), todas las **Personas** o todo **Media & Assets** (Multimedia y recursos) en **Configuración → Datos → Eliminar datos**. Las exportaciones de tarjetas de personaje nunca incluyen avatares.
+Los archivos importados se comprueban antes de guardarse. El único límite de tamaño es el límite de subida normal del servidor. Los archivos están en la carpeta de datos, en `avatar-models/<character or persona>/<id>/`, junto a un `avatar.json` con los ajustes. Las copias de seguridad y las exportaciones de perfil incluyen esta carpeta. Borrar un personaje o una persona borra su avatar, y lo mismo pasa al borrar todos los **Characters** (Personajes), todas las **Personas** o todo **Multimedia y recursos** en **Configuración → Datos → Eliminar datos**. Las exportaciones de tarjetas de personaje nunca incluyen avatares.
 
 ### Chats de grupo
 
@@ -213,7 +213,7 @@ En la página **2D Avatars**, elige un personaje o una persona y luego usa **Mak
 
 1. Elige **Todas las caras** (Todas las caras: las 29 emociones), **Caras principales** (Caras principales: las seis) o elige tú las caras. Cada emoción extra está en la fila de su cara principal hasta que tiene su propia cara. **Caras faltantes** elige los rostros aún no guardados.
 2. Las caras se dibujan por lotes, primero las principales. Los modelos GPT Image más antiguos dibujan una cara por imagen. Una imagen que falla se vuelve a intentar una vez. Si vuelve a fallar, el proceso se detiene con **Reintentar imagen** (Reintentar imagen). **Cancelar** (Cancelar) conserva las caras ya creadas. **Revisar prompt** muestra el prompt de esa imagen y el motivo del fallo. Edítalo y pulsa **Reintentar imagen**; el cambio solo afecta a esa imagen.
-3. Con **Expose media prompts before sending** (Mostrar los prompts de medios antes de enviar) activado, revisas todos los prompts a la vez antes de que se envíe el primero. Cada cara se dibuja con los ojos abiertos y la boca cerrada, para que las imágenes de parpadeo y de habla tengan algo que cerrar y abrir.
+3. Con **Revisar los prompts antes de enviarlos** activado, revisas todos los prompts a la vez antes de que se envíe el primero. Cada cara se dibuja con los ojos abiertos y la boca cerrada, para que las imágenes de parpadeo y de habla tengan algo que cerrar y abrir.
 4. Marinara dibuja las caras sobre un color liso, quita ese color y las guarda como sprites del personaje o de la persona. Un sprite nuevo reemplaza al que tiene el mismo nombre, así que cámbiale el nombre en el último paso para conservar el anterior.
 
 Bajo **Crear caras a partir del avatar**, una línea como `Faces saved: 24 of 29. Missing: Love, Relief, Confusion, Fear, Realization.` cuenta los sprites guardados, incluso al volver después. Cuenta un sprite con el nombre del rostro en cualquier carpeta, como `happy`, `Happy` o `happy_2`; otro nombre, como `joy`, deja happy faltante. Tras una interrupción, **Crear caras faltantes** abre el creador solo con los faltantes. **Caras faltantes** nunca selecciona uno guardado.
@@ -227,7 +227,7 @@ Cada cara que muestra el avatar para una emoción es una fila, con sus imágenes
 La línea bajo el título cuenta todas las imágenes, como `Pictures saved: 40 of 58. Still to make: 8. Waiting for a missing face: 10.` Un rostro sin crear no tiene fila porque sus imágenes parten de él; borrar su sprite también las deja esperando. Un rostro propio con otro nombre, como `scared` para fear, usa sus imágenes y no cuenta como pendiente. La última tarjeta nombra los rostros por crear con **Crear caras faltantes**. Guardarlos añade filas y conserva imágenes existentes.
 
 1. Revisa **Image model** (Modelo de imagen). Tu conexión de imagen predeterminada ya viene elegida.
-2. Haz clic en **Make** (Crear) para una imagen que falta, o en el botón **Make N pictures** (Crear N imágenes) para todas. Cada imagen es una solicitud de imagen. Con **Expose media prompts before sending** activado (en la configuración), ves y editas cada prompt primero.
+2. Haz clic en **Make** (Crear) para una imagen que falta, o en el botón **Make N pictures** (Crear N imágenes) para todas. Cada imagen es una solicitud de imagen. Con **Revisar los prompts antes de enviarlos** activado (en la configuración), ves y editas cada prompt primero.
 3. Las imágenes nuevas aparecen de una en una. Selecciona **Keep** (Conservar) en las buenas y **Try again** (Intentar de nuevo) en las demás. **Try again** también vuelve a dibujar una imagen que ya tienes. La imagen que se está volviendo a dibujar se queda atenuada, con un indicador de carga. **Cancel** la detiene, también en el servidor. Si **Try again** falla, la imagen anterior se queda. Para rehacer una imagen conservada, selecciona primero **Kept** (Conservada) para soltarla.
 4. Selecciona **Save kept pictures** (Guardar imágenes conservadas). Se convierten en las imágenes de parpadeo y de habla del avatar, junto a una copia del sprite a partir del cual se dibujaron, para que siempre queden alineadas. Si reemplazas un sprite antes de guardar, vuelve a crear sus imágenes.
 
@@ -244,7 +244,7 @@ Algunas conexiones no pueden editar imágenes, como Pollinations, Together AI, H
 
 Un avatar de malla generado mueve la cabeza, los ojos, las cejas y la boca, y parpadea y habla con sus propios párpados y su propia boca. El cabello se mueve con la cabeza. Las manos, los mechones de cabello sueltos y los accesorios colgantes no tienen rigging. Los sprites pequeños se construyen a partir de una copia más grande para que la boca encaje en la cara. Cuando la cara ocupa la mayor parte de un sprite grande, se usa una copia más pequeña para que siga siendo rápido.
 
-Tu sprite se envía a la conexión de imagen para las imágenes de parpadeo y de habla (y a su conexión de imagen de respaldo si hay una configurada y acepta una referencia), y al modelo de chat para un avatar de malla. Una conexión que no puede editar imágenes solo recibe el prompt, que incluye la apariencia. Los prompts vienen con el agente 2D Avatars. Con **Expose media prompts before sending** activado, puedes leer y cambiar cada prompt. Con el modo de depuración activado, cada prompt se escribe en el registro del servidor.
+Tu sprite se envía a la conexión de imagen para las imágenes de parpadeo y de habla (y a su conexión de imagen de respaldo si hay una configurada y acepta una referencia), y al modelo de chat para un avatar de malla. Una conexión que no puede editar imágenes solo recibe el prompt, que incluye la apariencia. Los prompts vienen con el agente 2D Avatars. Con **Revisar los prompts antes de enviarlos** activado, puedes leer y cambiar cada prompt. Con el modo de depuración activado, cada prompt se escribe en el registro del servidor.
 
 ## Crea tu propio modelo
 

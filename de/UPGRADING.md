@@ -22,6 +22,8 @@ Leg vor jedem großen Versionssprung ein Backup an, und immer dann, wenn du viel
 4. Klick auf **Backup herunterladen**.
 5. Speichere die `.zip`-Datei an einem sicheren Ort.
 
+Auf einem Handy oder Tablet: **Bibliothek → Einstellungen → Daten → Backup & Wiederherstellung**, dann **Backup herunterladen**.
+
 Während der Arbeit zeigt die Schaltfläche **Creating backup…**. Danach speichert dein Browser eine `.zip` mit deinen Daten. Wie du sie wiederherstellst, steht unter [Marinara sichern und wiederherstellen](data/backup-and-restore.md).
 
 ## Update nach Plattform
@@ -37,7 +39,7 @@ Der Launcher aktualisiert Marinara, wenn du es startest.
 
 Der Launcher holt den neuesten Code, installiert Geändertes neu, baut die App neu und startet die neue Version. Hast du den Code selbst geändert, legt er deine Änderungen beiseite und holt sie nach dem Update zurück. Gelingt das nicht, behält er deine aktuelle Version und gibt einen Hinweis aus. Vor dem Update kopiert er deine Daten, und er überspringt ein Update, das auf einer Version landen würde, die älter ist als deine Daten (siehe [Downgrade auf eine ältere Version](#downgrading-to-an-older-version)). Die Kopie lässt deine automatischen Backups aus (die ZIP-Dateien `marinara-automatic-backup` im Ordner `backups/` innerhalb des Datenordners). Andere Backups in diesem Ordner werden weiterhin kopiert.
 
-Um das Update einmal zu überspringen, führ `start.bat --skip-update` aus. Soll deine installierte Version über mehrere Starts hinweg bleiben, setz `AUTO_UPDATE_ENABLED=false` in der `.env` des Projekts. Das schaltet nur die automatischen Updates ab. Manuelle Befehle und **Settings → Advanced → Updates → Check for Updates** funktionieren weiterhin.
+Um das Update einmal zu überspringen, führ `start.bat --skip-update` aus. Soll deine installierte Version über mehrere Starts hinweg bleiben, setz `AUTO_UPDATE_ENABLED=false` in der `.env` des Projekts. Das schaltet nur die automatischen Updates ab. Manuelle Befehle und **Einstellungen → Erweitert → Updates → Nach Updates suchen** funktionieren weiterhin.
 
 Meldet der Launcher, dass Node.js zu alt ist, installier Node.js 24 LTS (Long Term Support, die empfohlene stabile Ausgabe) und starte Marinara danach erneut. Du kannst auch den neuesten Installer von der GitHub-Releases-Seite herunterladen und ausführen.
 
@@ -132,9 +134,9 @@ Marinara kann bei GitHub nach einer neueren Version suchen. Manche Installatione
 
 **Release-Kanal** legt fest, welche Builds du verfolgst.
 
-- **Latest Stable:** getaggte `vX.Y.Z`-Releases. Das ist die übliche Wahl.
+- **Latest stable:** getaggte `vX.Y.Z`-Releases. Das ist die übliche Wahl.
 - **Staging/UAT:** Vorab-Builds für Testende, die unfertig sein können. Bei dieser Wahl erscheint die Warnung „Staging builds are pre-release tester builds. Back up your app data before applying them.“
-- **ui/kolacheee (UI overhaul playtest):** der Branch `ui/kolacheee` mit dem neuen Layout für Playtester. Er folgt Staging. Erstelle zuerst ein Backup deiner App-Daten: Sobald er deine Daten aktualisiert hat, kann **Latest Stable** sie möglicherweise bis zum nächsten Release nicht mehr lesen. Git-Installationen (Windows, macOS, Linux und Termux) können hier zu diesem Kanal wechseln. Für Docker gibt es kein Image dafür, daher zeigt der Kanal in einem Container nur einen Hinweis.
+- **ui/kolacheee:** der Playtest der überarbeiteten Oberfläche, der Branch `ui/kolacheee` mit dem neuen Layout für Playtester. Er folgt Staging. Erstelle zuerst ein Backup deiner App-Daten: Sobald er deine Daten aktualisiert hat, kann **Latest stable** sie möglicherweise bis zum nächsten Release nicht mehr lesen. Git-Installationen (Windows, macOS, Linux und Termux) können hier zu diesem Kanal wechseln. Für Docker gibt es kein Image dafür, daher zeigt der Kanal in einem Container nur einen Hinweis.
 
 Wählst du in einem Browser auf dem Rechner des Servers einen anderen Kanal, heißt die Update-Schaltfläche **Switch to**, gefolgt vom Kanalnamen. Sie funktioniert selbst dann, wenn gewöhnliche Updates in der App abgeschaltet sind, und zeigt **Switching…**, solange der Wechsel läuft. Entfernte Geräte können das nur, wenn sie die Bedingungen für **Update einspielen** unten erfüllen.
 
@@ -191,7 +193,7 @@ Nutz sie, wenn die App veraltet oder leer aussieht, obwohl der Server schon aktu
 Ein Update ersetzt den Programmcode, nicht deinen Datenordner oder das Volume `marinara-data`. Chats, Charaktere, Personas, Lorebooks, Presets, Verbindungen und Einstellungen bleiben, wo sie sind. Wo die Daten liegen, steht unter [Marinara sichern und wiederherstellen](data/backup-and-restore.md).
 
 - **Optionale Pakete.** Kommst du von einer Version, die Erstanbieter-Agenten, Karten, Anrufe oder Conversation-Spiele mitgeliefert hat, lädt der erste Start die passenden optionalen Pakete herunter. Deine Auswahl, deine Einstellungen und der Verlauf bleiben erhalten. Lass den Server für diesen ersten Start online. Ist die Download-Quelle nicht erreichbar, versucht Marinara es beim nächsten Start erneut und löscht nichts.
-- **Sprache der Anleitungen.** Nutzt du eine heruntergeladene Doku-Sprache (**Settings → General → Language → Documentation Language**), frischt der erste Start nach einem Update sie auf. Ist die Quelle nicht erreichbar, behält Marinara dein installiertes Paket, zeigt fehlende Anleitungen auf Englisch und versucht es beim nächsten Start erneut.
+- **Sprache der Anleitungen.** Nutzt du eine heruntergeladene Doku-Sprache (**Einstellungen → Allgemein → Sprache → Dokumentationssprache**), frischt der erste Start nach einem Update sie auf. Ist die Quelle nicht erreichbar, behält Marinara dein installiertes Paket, zeigt fehlende Anleitungen auf Englisch und versucht es beim nächsten Start erneut.
 - **Sprache der Oberfläche.** Sprachpakete für die Oberfläche lädst du separat und von Hand herunter. Beim ersten Update von einer Version mit mitgelieferten Übersetzungen kehrt die Oberfläche zu Englisch zurück. Wähl deine Sprache unter **Settings → General → Language** erneut aus. Spätere Updates behalten heruntergeladene Pakete. Mit **Refresh language pack** (Sprachpaket aktualisieren) holst du neue Übersetzungen. Fehlende Übersetzungen erscheinen auf Englisch.
 
 ## Update von 2.5.0

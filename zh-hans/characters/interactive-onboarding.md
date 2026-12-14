@@ -24,11 +24,11 @@
 
 ### 添加用户角色问题
 
-在 **Persona Questions**(用户角色问题) 下点击 **Add Question**(添加问题)。每个问题的用法都和预设变量一样，也就是一个有名字、等着答案来填的空位，见[预设](../prompts/presets.md)。一张角色卡最多可以有 100 个问题。
+在 **Persona questions**(用户角色问题) 下点击 **Add question**(添加问题)。每个问题的用法都和预设变量一样，也就是一个有名字、等着答案来填的空位，见[预设](../prompts/presets.md)。一张角色卡最多可以有 100 个问题。
 
 | 字段 | 作用 |
 | --- | --- |
-| **Variable Name**(变量名) | 你在字段里使用的名字，比如 `faction`。只能用字母、数字和下划线，并且要以字母或下划线开头。名字区分大小写：`Gender` 和 `gender` 是不同的名字。 |
+| **Variable name**(变量名) | 你在字段里使用的名字，比如 `faction`。只能用字母、数字和下划线，并且要以字母或下划线开头。名字区分大小写：`Gender` 和 `gender` 是不同的名字。 |
 | **Question (shown to user)**(向用户展示的提问) | 玩家读到的问题。它可以引用前面的答案，比如 `What does {{player}} look like?`。`{{char}}` 是角色卡的名字，`{{user}}` 是玩家的名字。 |
 | **Options**(选项) | 把问题变成选择题。默认选中第一个选项。没有选项时，玩家自己输入自由文本答案。 |
 | **Value**(值) | 写进用户角色的内容。大小写按你输入的原样保留，其中的宏会被填入。留空就使用该选项的标签。如果答案要放在句子中间，就用小写的值，比如 `ranger`。 |
@@ -62,7 +62,7 @@ Role: {{player}} is a {{class}} sworn to {{faction}}.
 
 ### 角色问题
 
-同一个选项卡里还有第二个列表，**Character Questions**(角色问题)。它们的用法和用户角色问题一样，但回答保存在聊天里，而不是用户角色里。把名称写进角色卡自己的某个字段（**Description**、**Personality**、**Backstory**、**Appearance** 或 **Scenario**），因为模型读取的正是这些字段。在 Conversation 聊天中，模型还会读取角色卡 **对话** 选项卡上的 **关于我** 和 **对话行为**，因此名称写在那里也有效；对话选项卡也提供同样的 **可用变量**。
+同一个选项卡里还有第二个列表，**Character questions**(角色问题)。它们的用法和用户角色问题一样，但回答保存在聊天里，而不是用户角色里。把名称写进角色卡自己的某个字段（**Description**、**Personality**、**Backstory**、**Appearance** 或 **Scenario**），因为模型读取的正是这些字段。在 Conversation 聊天中，模型还会读取角色卡 **对话** 选项卡上的 **关于我** 和 **对话行为**，因此名称写在那里也有效；对话选项卡也提供同样的 **可用变量**。
 
 ```text
 {{char}} treats {{relationshipToUser}} with open warmth.

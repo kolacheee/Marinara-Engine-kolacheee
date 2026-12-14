@@ -14,9 +14,10 @@ Ouvre **Library → Settings → Appearance** (Bibliothèque → Réglages → A
 
 La section contient :
 
-- Les boutons **Create Theme** (créer un thème) et **Import File** (importer un fichier) en haut.
+- Les boutons **Nouveau thème** et **Importer un fichier** en haut.
 - L'interrupteur **Allow themes with HTML (I accept the risk)** (autoriser les thèmes avec du HTML, j'accepte le risque), désactivé par défaut. Voir [Thèmes avec du HTML](#themes-with-html).
-- La liste **Thèmes installés** : **Default Theme** (thème par défaut), puis tes propres thèmes, puis les thèmes de départ que tu as téléchargés.
+- **Thèmes installés** : **Thème par défaut**, puis tes propres thèmes.
+- **Thèmes de départ** : les thèmes de départ que tu as téléchargés, sous leur propre titre en dessous de **Thèmes installés**.
 - L'option **Browse the theme gallery** (parcourir la galerie de thèmes) : les thèmes de départ que tu peux télécharger.
 
 ## Thèmes de départ
@@ -25,7 +26,7 @@ Les thèmes de départ ne font pas partie de l'installation et ne prennent donc 
 
 1. Clique sur **Browse the theme gallery** sous **Thèmes installés**. Marinara a besoin d'une connexion à Internet pour cette opération.
 2. Chaque thème affiche un aperçu, une courte description, sa taille et ses tags.
-3. Clique sur **Download** (télécharger) à côté de ceux qui te plaisent. Ils apparaissent sous **Starter themes** (thèmes de départ) dans **Thèmes installés**, prêts à être activés.
+3. Clique sur **Télécharger** à côté de ceux qui te plaisent. Ils apparaissent sous **Thèmes de départ**, en dessous de **Thèmes installés**, prêts à être activés.
 
 | Thème | Apparence |
 | --- | --- |
@@ -58,15 +59,15 @@ Les thèmes de départ téléchargés sont en lecture seule, afin de toujours re
 - **Export** (exporter), l'icône de téléversement : enregistre le thème dans un fichier.
 - **Remove** (supprimer), l'icône de corbeille : retire le thème de cette installation. Tu peux le retélécharger depuis la galerie à tout moment.
 
-Tu peux aussi obtenir les fichiers de thèmes sans passer par l'application : ils se trouvent dans le dossier `themes` de la galerie de thèmes sur GitHub ([branche kolacheee-themes](https://github.com/kolacheee/Marinara-Engine-kolacheee/tree/kolacheee-themes/themes)). Télécharge un fichier `.json` depuis cette page et utilise **Import File**.
+Tu peux aussi obtenir les fichiers de thèmes sans passer par l'application : ils se trouvent dans le dossier `themes` de la galerie de thèmes sur GitHub ([branche kolacheee-themes](https://github.com/kolacheee/Marinara-Engine-kolacheee/tree/kolacheee-themes/themes)). Télécharge un fichier `.json` depuis cette page et utilise **Importer un fichier**.
 
 ## Activer un thème
 
-1. Clique sur le nom d'un thème dans **Thèmes installés**. Le thème s'active dans cet onglet du navigateur.
+1. Clique sur le nom d'un thème dans **Thèmes installés** ou **Thèmes de départ**. Le thème s'active dans cet onglet du navigateur.
 2. Une barre affiche **Garder ce thème ?** et lance un compte à rebours de 30 secondes. Pointer la barre, ou utiliser l'application pour voir le rendu du thème, interrompt le compte à rebours.
 3. Clique sur **Keep theme** (garder le thème) pour le conserver. Il apparaît maintenant aussi sur tes autres appareils. Clique sur **Go back** (revenir), ou laisse le compte à rebours se terminer, pour retrouver ton apparence précédente.
 
-Clique sur **Default Theme** pour désactiver les thèmes personnalisés. **Réinitialiser l'apparence**, en haut de **Settings → Appearance → Theme** (Réglages → Apparence → Thème), désactive aussi le thème.
+Clique sur **Thème par défaut** pour désactiver les thèmes personnalisés. **Réinitialiser l'apparence**, en bas de **Paramètres → Apparence → Thème**, désactive aussi le thème.
 
 Pour utiliser un thème différent sur un seul appareil, règle d'abord **Look on this device** (apparence sur cet appareil) sur **Only this device** (cet appareil uniquement) dans **Settings → Appearance → Theme**.
 
@@ -82,7 +83,7 @@ Marinara protège aussi la barre supérieure, les barres latérales, <kbd>Ctrl</
 
 ## Importer un thème
 
-1. Clique sur **Import File**.
+1. Clique sur **Importer un fichier**.
 2. Choisis un fichier de thème `.json` ou `.css`.
 3. Un aperçu affiche le nom du thème, son auteur, sa version, ses images et sa taille, ainsi que ses crédits et sa licence. Il indique tout ce que tu dois savoir avant l'installation, comme la présence d'images animées, le texte ajouté par le thème ou les éléments qui ne fonctionneront pas.
 4. Choisis ce que tu veux importer avec lui. L'aperçu propose les réglages recommandés par le thème, tels que sa palette de couleurs, sa couleur d'accentuation et sa police, la plupart étant cochés. Il peut aussi ajouter les arrière-plans du thème à ta galerie d'arrière-plans de chat.
@@ -98,7 +99,7 @@ Certains thèmes ajoutent une petite boîte HTML à chaque message, appelée mod
 
 ## Créer un thème
 
-Clique sur **Create Theme**, ou sur **Cloner et modifier** pour un thème de départ afin de commencer à partir d'une apparence déjà réussie. L'éditeur contient un champ de nom, une grande zone de CSS, **Preview** (aperçu) et **Save** (enregistrer). Un nouveau thème s'active quand tu l'enregistres et affiche **Keep this theme?**.
+Clique sur **Nouveau thème**, ou sur **Cloner et modifier** pour un thème de départ afin de commencer à partir d'une apparence déjà réussie. L'éditeur contient un champ de nom, une grande zone de CSS, **Preview** (aperçu) et **Save** (enregistrer). Un nouveau thème s'active quand tu l'enregistres et affiche **Keep this theme?**.
 
 Le [Guide de création de thèmes](theme-author-guide.md#your-first-theme-step-by-step) propose une procédure pas à pas pour ton premier thème.
 
@@ -254,7 +255,7 @@ Les classes, attributs de données et variables ci-dessous permettent à un thè
 | Barre de titre | `.mari-window__header` |
 | Titre et son icône | `.mari-window__title-row` |
 | Titre | `.mari-window__title` |
-| Boutons de la barre de titre (Réinitialiser la vue, étoile de disposition favorite, Panneau des trackers, épingler, verrouiller, fermer, Put back) | `.mari-window__controls` (chaque bouton est `.mari-window__control`) |
+| Boutons de la barre de titre (Réinitialiser la vue, épingle de disposition favorite, Panneau des trackers, épingler, verrouiller, fermer, Put back) | `.mari-window__controls` (chaque bouton est `.mari-window__control`) |
 | Contenu de la fenêtre | `.mari-window__body` |
 | Bords et coins de redimensionnement | `.mari-window__resize-handle` |
 | Repère de coin visible quand le pointeur ou le focus est dans une fenêtre | `.mari-window__resize-grip` |
@@ -277,7 +278,7 @@ Les classes, attributs de données et variables ci-dessous permettent à un thè
 - `data-presentation` vaut `"window"` sur une fenêtre d'ordinateur ou `"sheet"` sur un panneau de téléphone.
 - `data-pinned` et `data-locked` valent `"true"` quand la fenêtre est épinglée ou verrouillée.
 - `data-window-control` identifie chaque bouton de la barre de titre : `"pin"`, `"lock"`, `"close"` ou `"put-back"`. Un bouton d'épinglage ou de verrouillage enfoncé possède aussi `aria-pressed="true"`.
-- `data-chat-settings-control` identifie les boutons supplémentaires de la barre de titre de Réglages du chat : `"reset-view"`, `"favorite-layout"` et `"tracker-panel"`. L'étoile favorite possède `aria-pressed="true"` et une icône remplie quand la disposition actuelle correspond à la favorite enregistrée.
+- `data-chat-settings-control` identifie les boutons supplémentaires de la barre de titre de Réglages du chat : `"reset-view"`, `"favorite-layout"` et `"tracker-panel"`. L'épingle favorite possède `aria-pressed="true"` et une icône remplie quand la disposition actuelle correspond à la favorite enregistrée.
 - `data-edge` vaut `"n"`, `"s"`, `"e"`, `"w"`, `"ne"`, `"nw"`, `"se"` ou `"sw"` sur chaque poignée de redimensionnement.
 - Le bouton de bascule d'un tiroir ouvert, dans `.mari-drawer__header`, possède `aria-expanded="true"`.
 - `data-drawer-control="pop-out"` marque le bouton de détachement d'un tiroir.

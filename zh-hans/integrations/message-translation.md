@@ -12,11 +12,11 @@ Marinara Engine 可以把聊天消息在不同语言之间互译。本指南介�
 
 下面的所有设置都在这一节里。
 
-## 选择服务商
+## 选择服务
 
-**Provider**(服务商) 列表有四个选项。
+**Service**(服务) 列表有四个选项。
 
-| 服务商 | 需要什么 | 说明 |
+| 服务 | 需要什么 | 说明 |
 | --- | --- | --- |
 | **Google Translate** | 什么都不用 | 默认选项。免费，不需要密钥。单次请求最多 5000 个字符。 |
 | **DeepL API** | 一个 DeepL API 密钥 | 质量更高。免费密钥和付费密钥都能用。 |
@@ -36,7 +36,7 @@ Google Translate 不需要任何设置。只有需要别的服务商提供的能
 
 Google Translate、DeepL API 和 DeepLX 填简短的语言代码，例如 `en`、`ja`、`es`、`de`、`fr`、`zh` 或 `ko`。AI (via connection) 填语言名称，例如 `English`、`Japanese` 或 `Spanish`。
 
-如果没有成功：代码或名称填错时，会报错，或者文本原样不变。检查一下服务商要求的格式。
+如果没有成功：代码或名称填错时，会报错，或者文本原样不变。检查一下服务要求的格式。
 
 ### DeepL API
 
@@ -73,7 +73,7 @@ Output ONLY the translated text, nothing else -- no explanations, no extra comme
 
 ## 开启自动翻译
 
-服务商设置下面有四个开关，默认全部关闭。
+服务设置下面有四个开关，默认全部关闭。
 
 - **Auto-translate responses**：在 AI 回复生成完成后立刻翻译。在 Game Mode 下，Marinara 会先把叙述里只给游戏主持人（GM）看的标记去掉。
 - **Translate my messages**：在你的消息发给 AI 之前，先把它翻译成 **Model language**，译文替换你输入的原文。翻译失败时，Marinara 会发送原文，并显示一条错误提示。
@@ -90,16 +90,16 @@ DeepL API 密钥和 DeepLX 地址只保存在这个 Marinara 安装实例里。�
 
 ## 翻译单条消息
 
-每条消息，不管是你的还是 AI 的，操作栏里都有一个 **Translate** 按钮（语言图标）。它不需要上面任何一个开关就能用。
+每条消息，不管是你的还是 AI 的，都有一个 **Translate** 操作（语言图标）。它不需要上面任何一个开关就能用。
 
-1. 把指针移到消息上，手机上则点一下，让操作栏显示出来。
-2. 点击 **Translate**。
+1. 电脑上，把指针移到消息上，点击 **⋯**（**More actions**(更多操作)）。手机或平板上，长按消息。
+2. 选择 **Translate**。如果在 **Settings → Chatting → Message buttons**(设置 → 聊天中 → 消息按钮) 里把 **Translate** 放到了消息上，也可以直接点击它。
 3. 译文出现在这条消息下方；开启 **Show only translation** 时则代替原文显示。
-4. 再点一次这个按钮就能收起译文，此时它的标签变成 **Hide translation**(隐藏译文)。
+4. 再选择一次就能收起译文，此时它的标签变成 **Hide translation**(隐藏译文)。
 
-译文会跟消息一起保存下来，刷新页面或切换聊天都不会丢。它使用上面那一节设置的服务商和 **My language**。
+译文会跟消息一起保存下来，刷新页面或切换聊天都不会丢。它使用上面那一节设置的服务和 **My language**。
 
-## 各服务商的限制
+## 各服务的限制
 
 - **Google Translate** 不接受超过 5000 个字符的文本，会报错“Text too long for Google Translate (max 5000 characters). Use DeepL or AI provider for longer texts.”
 - **DeepL API**、**DeepLX (self-hosted)** 和 **AI (via connection)** 能处理更长的文本，服务器端的上限是单次请求 50000 个字符。

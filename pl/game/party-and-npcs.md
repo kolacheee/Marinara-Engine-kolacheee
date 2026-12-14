@@ -11,6 +11,8 @@ Szczegóły obu opisano niżej.
 
 ## Character Profiles
 
+W nowym układzie zakładka **Drużyna** w panelu gry pokazuje, kto z tobą podróżuje: wybierz uczestnika, żeby zobaczyć jego kartę, a **Otwórz arkusz ›** otworzy pełny arkusz postaci. Reszta tej sekcji opisuje klasyczny układ.
+
 **Character Profiles** to przycisk z portretem, który pokazuje, kto podróżuje razem z tobą. Zostaje poza menu **Chat tools** (narzędzia czatu; zobacz [Kontrolki gry](getting-started.md#the-games-controls)). Przy kilku członkach drużyny pokazuje po kolei ich portrety i plakietkę z liczbą. Zanim opowieść kogokolwiek doda, drużyna składa się tylko z twojej persony.
 
 1. Kliknij albo dotknij przycisku **Character Profiles**.

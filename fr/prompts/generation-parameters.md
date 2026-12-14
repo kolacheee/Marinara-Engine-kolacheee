@@ -7,7 +7,7 @@ Les paramètres de génération sont les réglages qui pilotent la façon dont l
 | Quoi | Où |
 | --- | --- |
 | Les valeurs de départ d'un preset | **Presets**, ouvre un preset, onglet **Parameters** (paramètres) |
-| Les valeurs enregistrées sur un modèle | **Bibliothèque → Connexions**, ouvre le modèle, section **Paramètres de chat par défaut**, puis active **Utiliser des valeurs par défaut personnalisées pour cette connexion** |
+| Les valeurs enregistrées sur un modèle | **Bibliothèque → Connexions**, ouvre le modèle, **Paramètres de chat par défaut** sous **Paramètres**, puis active **Utiliser des valeurs par défaut personnalisées pour cette connexion** |
 | Les remplacements pour un chat | **Réglages du chat**, section **Paramètres avancés** |
 
 Les presets ne fixent pas de limites de tokens de contexte ou de sortie. Règle la fenêtre de contexte dans **Connections**, et les limites de sortie dans **Connections** ou **Paramètres avancés**. Les anciens fichiers de preset se chargent toujours, mais leurs limites de tokens enregistrées sont ignorées. Le **Marinara's Universal Preset** intégré ne fournit aucun paramètre de génération.
@@ -16,7 +16,7 @@ Pour remplacer les paramètres d'un chat :
 
 1. Ouvre le chat.
 2. Ouvre **Réglages du chat**.
-3. Repère la section **Paramètres avancés** et clique dessus pour la déplier.
+3. Repère la section **Paramètres avancés** et clique dessus pour la déplier. Sur téléphone ou tablette, touche **Tous les réglages**, puis **Paramètres avancés**, qui s'ouvre dans sa propre page.
 4. Repère le paramètre, par exemple **Temperature**, et saisis une nouvelle valeur.
 5. Vérifie le petit interrupteur à côté de son nom. S'il est désactivé, active-le. Un paramètre dont l'interrupteur est désactivé n'est pas envoyé : ta modification n'a donc aucun effet (voir [L'interrupteur Send](#the-send-switch)).
 
@@ -102,7 +102,7 @@ Une valeur reste affichée dans le champ quand son interrupteur Send est désact
 
 **Assistant Reasoning Prefill** (préremplissage du raisonnement de l'assistant) est un texte caché facultatif ajouté au tout début du raisonnement de l'IA, avant la réponse visible. Ne l'utilise qu'avec les modèles qui prennent en charge un préremplissage de raisonnement distinct, comme Kimi K3. Il peut s'utiliser avec **Assistant Prefill**.
 
-**Thinking Tags** (balises de réflexion) indiquent à Marinara comment un modèle délimite son raisonnement caché dans le texte brut, pour qu'il puisse masquer ce raisonnement derrière **View model thoughts** (voir les pensées du modèle). Écris une encapsulation par ligne, avec un emplacement au milieu pour le texte caché. Les encapsulations courantes, comme think, thinking, thought, pipe, channel et les paires de crochets, sont déjà reconnues. Tu n'en as besoin que pour une encapsulation inhabituelle.
+**Balises de réflexion** indiquent à Marinara comment un modèle délimite son raisonnement caché dans le texte brut, pour qu'il puisse masquer ce raisonnement derrière **View model thoughts** (voir les pensées du modèle). Écris une encapsulation par ligne, avec un emplacement au milieu pour le texte caché. Les encapsulations courantes, comme think, thinking, thought, pipe, channel et les paires de crochets, sont déjà reconnues. Tu n'en as besoin que pour une encapsulation inhabituelle.
 
 ## Custom Parameters
 
@@ -124,7 +124,7 @@ Un point d'accès personnalisé, ainsi qu'un serveur sur ton ordinateur ou ton r
 
 ## Service Tier
 
-**Service Tier** (niveau de service) n'apparaît que si la connexion du chat utilise OpenRouter ou NanoGPT. Il choisit la façon dont le service achemine ta requête. **Default** n'envoie aucun niveau. **Flex** peut coûter moins cher et être plus lent. **Priority** peut aller plus vite et coûter davantage.
+**Niveau de service** n'apparaît que si la connexion du chat utilise OpenRouter ou NanoGPT. Il choisit la façon dont le service achemine ta requête. **Default** n'envoie aucun niveau. **Flex** peut coûter moins cher et être plus lent. **Priority** peut aller plus vite et coûter davantage.
 
 ## Limite de messages de contexte
 
@@ -180,7 +180,7 @@ Si ça n'a pas marché : quand la description échoue, parce que la connexion ut
 
 ## Enregistrer comme valeur par défaut de la connexion
 
-Tout en bas de **Paramètres avancés**, **Enregistrer comme valeur par défaut de la connexion** inscrit tes valeurs actuelles sur la connexion. Les nouveaux chats qui utilisent cette connexion partent ensuite de ces valeurs. Le bouton n'apparaît que pour une connexion normale et enregistrée. Il est masqué pour le pool aléatoire et pour le modèle intégré.
+Tout en bas de **Paramètres avancés**, **Enregistrer comme valeur par défaut de la connexion** inscrit tes valeurs actuelles sur la connexion. Les nouveaux chats qui utilisent cette connexion partent ensuite de ces valeurs. Le bouton n'apparaît que si le chat a son propre modèle sur une connexion normale et enregistrée. Il est masqué quand le chat utilise **Comme Principal** (définis plutôt les valeurs par défaut sur le modèle Principal dans **Connexions**), pour le pool aléatoire et pour le modèle intégré.
 
 **Réinitialiser les valeurs par défaut** efface toutes les modifications propres au chat et rétablit ses réglages hérités. Les interrupteurs Send hérités suivent la connexion sélectionnée. Un interrupteur Send que tu as modifié toi-même reste un remplacement propre au chat jusqu'à ce que tu le réinitialises.
 
@@ -194,7 +194,7 @@ Marinara détermine chaque paramètre en suivant cette liste. Les éléments plu
 4. Les règles du mode. Un chat de scène actif fixe la sortie à 8 192, le raisonnement à **Maximum** et la verbosité à **High**. Game utilise les paramètres enregistrés de la connexion et du chat sans imposer l'échantillonnage, le raisonnement ni une taille minimale de sortie.
 5. Les limites de sortie. Game Mode applique la limite de sortie connue du modèle, et le **Nombre maximal de tokens en sortie (plafond)** de la connexion plafonne les requêtes dans tous les modes. Le contexte disponible peut encore réduire le budget.
 
-La ligne **Utilisé** à côté d'un paramètre affiche la valeur qui l'emporte et la couche d'où elle vient, par exemple **Utilisé : 16384 · ce chat**, ou **Utilisé : 4096 · plafond de tokens de sortie** quand un plafond du modèle s'applique. Un interrupteur Send désactivé affiche **not sent**. Les services peuvent malgré tout imposer des paramètres ou adapter des valeurs non prises en charge. Custom Parameters et l'ajustement au contexte peuvent modifier la requête finale. Réinitialiser les paramètres du chat ne supprime que le remplacement de ce chat (élément 3). La valeur vient alors des **Paramètres de chat par défaut** du modèle s'ils sont définis, sinon du preset. Les règles du mode et les limites de sortie (éléments 4 et 5) s'appliquent toujours ensuite.
+La ligne **Utilisé** à côté d'un paramètre affiche la valeur qui l'emporte et la couche d'où elle vient, par exemple **Utilisé : 16384 · ce chat**, ou **Utilisé : 4096 · plafond de tokens de sortie** quand un plafond du modèle s'applique. Un interrupteur Send désactivé affiche **not sent**. Quand la connexion définit un nombre maximal de tokens de sortie inférieur à la valeur du champ, la ligne affiche **Limité par la connexion (400)**, avec la valeur de la connexion. Top K, Min P et les deux pénalités à 0 sont omis de la requête ; leur ligne affiche donc **Envoi : désactivé (0)**. Les services peuvent malgré tout imposer des paramètres ou adapter des valeurs non prises en charge. Custom Parameters et l'ajustement au contexte peuvent modifier la requête finale. Réinitialiser les paramètres du chat ne supprime que le remplacement de ce chat (élément 3). La valeur vient alors des **Paramètres de chat par défaut** du modèle s'ils sont définis, sinon du preset. Les règles du mode et les limites de sortie (éléments 4 et 5) s'appliquent toujours ensuite.
 
 ## Paramètres des agents
 
@@ -212,7 +212,7 @@ Les packages d'agents installés suivent les mêmes valeurs de la connexion. Une
 
 ## Certains modèles ignorent certains paramètres
 
-Tous les modèles n’acceptent pas tous les paramètres. Quand Marinara sait qu’un modèle ignore ou rejette un réglage, il l’omet de la requête et masque son contrôle. Ainsi, **Paramètres avancés** et la section **Paramètres de chat par défaut** d'un modèle n’affichent que ce que le modèle reçoit réellement. C’est fréquent avec les modèles de raisonnement, qui refusent les réglages d’échantillonnage comme la température. Par exemple, les modèles Gemini 3 et Gemini 4 n’acceptent ni **Temperature**, ni **Top P**, ni **Top K**, ni **Frequency**, ni **Presence**. Un modèle inconnu de Marinara chez un fournisseur doté d’une liste de modèles intégrée ne reçoit que **Max Output Tokens** et Custom Parameters.
+Tous les modèles n’acceptent pas tous les paramètres. Quand Marinara sait qu’un modèle ignore ou rejette un réglage, il l’omet de la requête et masque son contrôle. Ainsi, **Paramètres avancés** et la **Paramètres de chat par défaut** sous **Paramètres** d'un modèle n’affichent que ce que le modèle reçoit réellement. C’est fréquent avec les modèles de raisonnement, qui refusent les réglages d’échantillonnage comme la température. Par exemple, les modèles Gemini 3 et Gemini 4 n’acceptent ni **Temperature**, ni **Top P**, ni **Top K**, ni **Frequency**, ni **Presence**. Un modèle inconnu de Marinara chez un fournisseur doté d’une liste de modèles intégrée ne reçoit que **Max Output Tokens** et Custom Parameters.
 
 Certains services bloquent aussi un réglage même si le modèle lui-même l’accepte. OpenRouter indique ce que chaque modèle accepte, et Marinara masque le reste. D’autres services ne le signalent qu’en refusant une requête. Si le refus nomme l’un de ces réglages, Marinara renvoie le message sans lui pour que la réponse arrive quand même, puis omet ce réglage pour ce service et ce modèle à partir de ce moment. Son contrôle est masqué comme les autres. Marinara s’en souvient pendant 30 jours. Un réglage que tu ajoutes toi-même dans Custom Parameters est toujours envoyé tel que tu l’as écrit.
 

@@ -40,7 +40,7 @@ Se não funcionou: um erro em vermelho abaixo de **Find Pattern (Regex)** bloque
 
 ### Gerenciar os seus scripts
 
-Na página **Scripts de regex**, cada script da lista mostra o número de execução, o nome, o padrão e um botão liga/desliga. **Importar**, no topo, carrega scripts de um arquivo, e **Exportar**, no editor, salva o script selecionado.
+Na página **Scripts de regex**, cada script da lista mostra o número de execução, o nome, o padrão e um botão liga/desliga. **Importar**, no topo, carrega scripts de um arquivo, e **Exportar**, no menu **⋯** do editor, salva o script selecionado.
 
 - Arraste um script para cima ou para baixo na lista para mudar a ordem de execução.
 - **⋯** em um script (ou um clique com o botão direito nele) oferece **Duplicar**, **Exportar**, **Exportar para SillyTavern**, **Selecionar** e **Excluir**. Em uma tela sensível ao toque, mantenha o script pressionado. **Exportar para SillyTavern** salva o script no formato que a extensão Regex do SillyTavern importa. O menu **⋯** do editor de scripts também oferece essa opção. As restrições de personagem e preset de um script ficam no Marinara.
@@ -168,11 +168,11 @@ Um script pode pertencer a personagens específicos em vez de rodar em todo luga
 
 Abrir o editor completo a partir desse cartão faz você sair do Character Editor. Se o personagem tiver alterações não salvas, o aplicativo avisa antes.
 
+Excluir um personagem também exclui os scripts limitados só a ele. Um script limitado a vários personagens continua existindo, limitado aos outros.
+
 <a id="the-per-chat-scoped-regex-scripts-setting"></a>
 
 ### A configuração Scripts de regex com escopo, por chat
-
-Excluir um personagem também exclui os scripts limitados só a ele. Um script limitado a vários personagens continua existindo, limitado aos outros.
 
 Os scripts limitados a personagens não rodam sozinhos em todo chat. Uma configuração de cada chat os controla. Abra **Configurações do chat**. A seção **Scripts de regex com escopo** só aparece quando pelo menos um personagem daquele chat tem scripts limitados.
 

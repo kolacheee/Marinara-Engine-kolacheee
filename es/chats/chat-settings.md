@@ -6,10 +6,10 @@
 
 Abre un chat y haz clic en **Ajustes del chat** arriba a la derecha. En un teléfono o una tableta en posición vertical, toca el icono de controles deslizantes arriba a la derecha. La forma de abrir las secciones depende de la pantalla:
 
-- **Computadora o tableta en posición horizontal**: Ajustes del chat se abre como un panel a la derecha del chat, junto a la barra lateral. Haz clic en el título de una sección para abrirla y otra vez para contraerla. **Editar**, arriba, permite reordenar, ocultar o separar secciones, elegir **Acoplado** o **Flotante** para el panel y elegir una configuración de chat. Haz clic en **Listo** al terminar. **X** cierra el panel.
-- **Teléfono o tableta en posición vertical**: se abre un panel (desde abajo en un teléfono; en una tableta, a la derecha y de toda la altura, que conserva su tamaño al pasar de una página a otra) con las filas más usadas (**Conexión**, **Preset de prompt**, **Persona**, **Lorebooks**), interruptores para **Agentes**, **Trackers** y **Traducir**, y **Todos los ajustes**. **Todos los ajustes** enumera todas las secciones por grupos: **Modelo**, **Personas**, **Memoria**, **Agentes y herramientas**, **Apariencia**, **Escritura** y **Este chat**. Toca una fila para abrir esa sección como página propia y toca la flecha de atrás para volver.
+- **Computadora o tableta en posición horizontal**: Ajustes del chat se abre como un panel a la derecha del chat, junto a la barra lateral. En una ventana más pequeña donde eso dejaría menos de 560 píxeles para tus mensajes (por ejemplo, 1.280 píxeles con la barra lateral en su ancho habitual), la barra lateral se aparta mientras Ajustes del chat está abierto. Vuelve cuando cierras Ajustes del chat, lo conviertes en ventana o ensanchas la ventana. Pulsa **Biblioteca** para que vuelva antes. Haz clic en el título de una sección para abrirla y otra vez para contraerla. **Editar**, arriba, permite reordenar, ocultar o separar secciones y elegir una configuración de chat. Haz clic en **Listo** al terminar. **X** cierra el panel.
+- **Teléfono o tableta en posición vertical**: se abre un panel (desde abajo en un teléfono; en una tableta, a la derecha y de toda la altura, que conserva su tamaño al pasar de una página a otra) con las filas más usadas (**Conexión**, **Preset de prompt**, **Persona**, **Lorebooks**), interruptores para **Agentes**, **Panel de trackers** y **Traducir**, y **Todos los ajustes**. **Todos los ajustes** enumera todas las secciones por grupos: **Modelo**, **Personas**, **Memoria**, **Agentes y herramientas**, **Apariencia**, **Escritura** y **Este chat**. Toca una fila para abrir esa sección como página propia y toca la flecha de atrás para volver.
 
-Ajustes del chat no se abre por sí solo al crear un chat. Después de la primera respuesta en tu primer chat, cuando llevas unos segundos sin escribir ni tocar la pantalla, un pequeño consejo señala **Ajustes del chat**; haz clic en **Entendido**. Si abres Ajustes del chat antes, el consejo no aparece. El botón **?** de ayuda del chat abre una capa de ayuda que numera las partes del chat y explica los iconos debajo de los mensajes. Haz clic o toca en cualquier sitio para cerrarla. **Ocultar el botón Ayuda permanentemente**, al final de la capa, quita el botón de ayuda de tus chats.
+Ajustes del chat no se abre por sí solo al crear un chat. Después de la primera respuesta en tu primer chat, cuando llevas unos segundos sin escribir ni tocar la pantalla, un pequeño consejo señala **Ajustes del chat**; haz clic en **Entendido**. Si abres Ajustes del chat antes, el consejo no aparece. Cada modo de chat tiene una capa de ayuda que numera las partes del chat y explica los iconos debajo de los mensajes. Ábrela desde Ajustes del chat: en una computadora, haz clic en **⋯** y luego en **¿Qué hay en esta pantalla?**; en un teléfono o una tableta, toca **Todos los ajustes** y luego **¿Qué hay en esta pantalla?** al final de la lista. Haz clic o toca en cualquier sitio para cerrarla. **Quitar de Ajustes del chat**, al final de la capa, quita **¿Qué hay en esta pantalla?** de Ajustes del chat. Consulta [Ayuda para cada modo de chat](../home/tutorial.md#help-for-each-chat-mode).
 
 En el diseño clásico, Ajustes del chat se abre desde un botón de controles deslizantes dentro del chat. Puedes arrastrarlo a un lugar mejor, y cada chat recuerda su posición. Un punto pequeño indica que los agentes están trabajando. En un chat de Roleplay con Advanced Memory Recall, un punto fijo en la otra esquina indica que algunas memorias de escenas necesitan atención. Consulta [Reparar problemas de memoria](../agents/memory.md#fixing-memory-problems).
 
@@ -125,7 +125,7 @@ Una configuración de chat es un paquete guardado de ajustes del chat que puedes
 
 ## Mover, fijar y bloquear la ventana
 
-En una computadora, Ajustes del chat empieza **Acoplado** a la derecha. Para convertirlo en una ventana que flota sobre el chat, haz clic en **Editar** y elige **Flotante**. Un panel acoplado se ensancha o se estrecha al arrastrar el tirador de su borde izquierdo, como el de Biblioteca. Comparte el ancho de Biblioteca. Haz doble clic en el tirador, o haz clic en **Ancho predeterminado** dentro de **Editar**, para restablecerlo. El contenido de una ventana flotante se reorganiza para ajustarse a su tamaño, y la ventana se abre en su posición guardada.
+En una computadora, Ajustes del chat empieza **Acoplado** a la derecha. Para convertirlo en una ventana que flota sobre el chat, haz clic en **⋯** en su barra de título y luego en **Volver a convertir en ventana**. **Acoplar a la izquierda** o **Acoplar a la derecha** en el mismo menú vuelve a acoplarlo. En la vista dividida, ese menú no tiene opciones de acoplamiento, así que haz clic en **Editar** y elige **Flotante** o **Acoplado**. Un panel acoplado se ensancha o se estrecha al arrastrar el tirador de su borde izquierdo, como el de Biblioteca. Comparte el ancho de Biblioteca. Haz doble clic en el tirador, o haz clic en **Ancho predeterminado** dentro de **Editar**, para restablecerlo. El contenido de una ventana flotante se reorganiza para ajustarse a su tamaño, y la ventana se abre en su posición guardada.
 
 - Moverla: arrastra su barra de título. O coloca el foco en la barra de título y usa las teclas de flecha, con <kbd>Shift</kbd> para dar pasos más grandes.
 - Cambiar su tamaño: arrastra un borde o una esquina. O coloca el foco en el tirador de la esquina inferior derecha y usa las teclas de flecha.
@@ -141,10 +141,10 @@ Las ventanas permanecen dentro del área del chat. Una ventana o un botón puede
 
 Estos botones están en la barra de título.
 
-- **Help** (el **?**) muestra etiquetas que explican los controles del chat. En un teléfono, primero cierra Ajustes del chat. Para ocultarlo, desactiva **Configuración → General → Confirmaciones y ayuda → Mostrar el botón de ayuda en los chats**.
+- **¿Qué hay en esta pantalla?** (en el menú **⋯**; en un teléfono o una tableta, al final de **Todos los ajustes**) muestra etiquetas que explican los controles del chat. En un teléfono o una tableta, primero cierra Ajustes del chat. Para quitarlo, desactiva **Configuración → General → Confirmaciones y ayuda → Mostrar la ayuda del chat en Ajustes del chat**. En el diseño clásico es el botón **?** de la barra de título.
 - **Restablecer vista** (la flecha circular) pide confirmación y luego restaura el diseño inicial de este chat: las secciones separadas vuelven a su sitio y se restablecen los tamaños, las posiciones, las fijaciones y los bloqueos de las ventanas.
-- **Favorite layout** (la estrella) guarda esta disposición para los chats nuevos. Consulta [Elegir un diseño para chats nuevos](#choosing-a-layout-for-new-chats).
-- **Panel de trackers** (el dado) activa o desactiva el panel en un chat de Roleplay que use agentes o Advanced Memory. Está en la barra de título tanto si Ajustes del chat está acoplado como si está flotante. El interruptor **Panel de trackers** de la vista **Acceso rápido** (junto a **Agentes** y **Traducir**) y la fila **Panel de trackers** de **Agentes → Control de trackers** son el mismo interruptor, y puedes encontrarlo buscando "tracker" en **Buscar un ajuste** o **Ctrl+K**. En una computadora, el panel se abre junto al chat (sobre el borde del chat en un iPad en horizontal). En un teléfono o una tableta en vertical, lo abre la franja de escena debajo de la barra superior. También cambia la preferencia de Panel de trackers en **Configuración → Roleplay → Panel de trackers**.
+- **Favorite layout** (la chincheta) guarda esta disposición para los chats nuevos. Consulta [Elegir un diseño para chats nuevos](#choosing-a-layout-for-new-chats).
+- **Panel de trackers** (el dado) activa o desactiva el panel en un chat de Roleplay que use agentes o Advanced Memory. Está en la barra de título tanto si Ajustes del chat está acoplado como si está flotante. El interruptor **Panel de trackers** de la vista **Acceso rápido** (junto a **Agentes** y **Traducir**) y la fila **Panel de trackers** de **Agentes → Control de trackers** son el mismo interruptor, y puedes encontrarlo buscando "tracker" en **Buscar un ajuste** o **Ctrl+K**. En una computadora, el panel se abre junto al chat (sobre el borde del chat en un iPad en horizontal). En un teléfono o una tableta en cualquier orientación, lo abre la franja de escena debajo de la barra superior. También cambia la preferencia de Panel de trackers en **Configuración → Roleplay → Panel de trackers**.
 
 Cuando el panel de trackers no se muestra, los trackers de computadora usan la [ventana Trackers](../roleplay/hud-and-trackers.md#the-trackers-window). Si hay poco espacio junto a tus mensajes, empieza como un botón pequeño **Trackers**. Usa el dado para volver a mostrar el panel de trackers.
 
@@ -158,7 +158,7 @@ Saca una sección para darle su propia ventana.
 
 **X** reduce la sección a un botón pequeño con su icono. Arrastra el botón donde quieras y haz clic en él para volver a abrir la ventana. Los trackers salen de la ventana Trackers del mismo modo, y su botón de retorno es **Put back in Trackers**.
 
-En un teléfono, sacar una sección cierra Ajustes del chat y la añade al menú de tres puntos **Chat tools** (Herramientas del chat). Toca los puntos y luego el icono redondo de la sección. Toca **Devolver a Ajustes del chat** para devolverla.
+En el diseño clásico en un teléfono, sacar una sección cierra Ajustes del chat y la añade al menú de tres puntos **Chat tools** (Herramientas del chat). Toca los puntos y luego el icono redondo de la sección. Toca **Devolver a Ajustes del chat** para devolverla.
 
 ## Acoplar ventanas junto al chat
 
@@ -173,21 +173,21 @@ En una computadora o un iPad en horizontal, una ventana puede acoplarse en una c
 
 Cada lado admite hasta tres columnas. El chat siempre conserva al menos 480 píxeles en pantallas de 1.280 píxeles de ancho o más (352 píxeles en las más pequeñas). Cuando no cabe una columna nueva, la ventana se apila debajo de la ventana acoplada más cercana, y el mensaje te lo indica. Cuando la ventana se estrecha, las columnas se integran en las vecinas. Vuelven a aparecer cuando hay espacio de nuevo.
 
-En una pantalla táctil, mantén pulsada una pestaña un momento antes de arrastrarla, para que un swipe rápido siga desplazando las pestañas. Mantenla pulsada un poco más para abrir su menú. En pantallas ultrapanorámicas, las columnas se sitúan justo al lado del chat en lugar de en los extremos de la pantalla.
+En una pantalla táctil, mantén pulsada una pestaña un momento antes de arrastrarla, para que un swipe rápido siga desplazando las pestañas. Mantenla pulsada un poco más para abrir su menú. En pantallas muy anchas (a partir de unos 2.560 píxeles, medidos en la propia página), el chat conserva el ancho habitual de página de unos 1.300 píxeles, las columnas se sitúan justo a su lado y el conjunto queda centrado, por ejemplo, Trackers, tus mensajes y Ajustes del chat uno al lado del otro.
 
-Ajustes del chat acoplado tiene su propia columna a la derecha cuando hay espacio junto al chat. De lo contrario, se acopla como panel en el borde derecho, igual que antes. La disposición de acoplamiento se guarda en este dispositivo. Las ventanas acopladas conservan tu estilo de widgets del chat, como Dottore o Professor Mari: las pestañas quedan dentro del marco de la propia ventana, con sus colores y fuente. Los botones de una ventana acoplada permanecen en **⋯**, al final de su fila de pestañas. Los teléfonos y las tabletas en vertical no acoplan ventanas; sus ventanas se abren como paneles de ancho completo.
+Ajustes del chat acoplado tiene su propia columna a la derecha, junto a la barra lateral, cuando hay espacio junto al chat. Si la columna dejaría menos de 560 píxeles para tus mensajes, la barra lateral se aparta mientras Ajustes del chat está acoplado (consulta más arriba). Si no hay espacio para una columna, Ajustes del chat ocupa el lugar de la barra lateral en el borde derecho. La disposición de acoplamiento se guarda en este dispositivo. Las ventanas acopladas conservan tu estilo de widgets del chat, como Dottore o Professor Mari: las pestañas quedan dentro del marco de la propia ventana, con sus colores y fuente. Los botones de una ventana acoplada permanecen en **⋯**, al final de su fila de pestañas. Los teléfonos y las tabletas en vertical no acoplan ventanas; sus ventanas se abren como paneles de ancho completo.
 
 ## El menú Chat tools del teléfono
 
-El botón móvil de tres puntos reúne las herramientas que sacaste de Ajustes del chat. Tócalo para desplegar botones redondos con iconos y luego toca una herramienta. Vuelve a tocar los puntos para plegarlos. Los botones de los trackers, el botón del mapa de Game y Character Profiles siguen separados.
+Este menú forma parte del diseño clásico. El botón móvil de tres puntos reúne las herramientas que sacaste de Ajustes del chat. Tócalo para desplegar botones redondos con iconos y luego toca una herramienta. Vuelve a tocar los puntos para plegarlos. Los botones de los trackers, el botón del mapa de Game y Character Profiles siguen separados.
 
 Arrastra el botón de tres puntos para mover el menú. Ábrelo y usa el candado de arriba para dejarlo fijo en su sitio. Mientras está desbloqueado, arrastra una herramienta hacia arriba o hacia abajo para cambiar su orden, o coloca el foco en ella y usa las teclas de flecha. Bloquearlo impide tanto moverlo como cambiar el orden. El menú sigue tu estilo de widgets del chat.
 
 ## Ventanas de controles y sus botones
 
-Algunas herramientas abren sus propias ventanas pequeñas: **Game controls**, **Session**, **Volume** y **Game Assets** de un juego; **Connected chat**; y los controles de los paquetes instalados.
+Algunas herramientas abren sus propias ventanas pequeñas: **Connected chat** y los controles de los paquetes instalados. En un juego, la nueva distribución mantiene sus herramientas en las secciones **Sesión**, **Volumen** y **Herramientas del juego** de Ajustes del chat (consulta [Los controles del juego](../game/getting-started.md#the-games-controls)). En el diseño clásico, **Game controls**, **Session**, **Volume** y **Game Assets** de un juego también son ventanas de controles.
 
-En una computadora, estos botones empiezan cerca de la esquina superior derecha del chat. Haz clic en uno para abrir su ventana. Al cerrar la ventana, vuelve el botón. En un teléfono, están en el menú **Chat tools** y se abren como paneles de ancho completo.
+En una computadora, estos botones empiezan cerca de la esquina superior derecha del chat. Haz clic en uno para abrir su ventana. Al cerrar la ventana, vuelve el botón. En el diseño clásico en un teléfono, están en el menú **Chat tools** y se abren como paneles de ancho completo.
 
 Para guardar una dentro de Ajustes del chat, abre su ventana y elige **Devolver a Ajustes del chat**. Usa el botón de separar de la sección para volver a separarla. **Restablecer vista** restaura la disposición inicial.
 
@@ -199,19 +199,19 @@ Cada chat recuerda los tamaños y las posiciones de las ventanas, las fijaciones
 
 ## Elegir un diseño para chats nuevos
 
-La estrella junto a **Restablecer vista** convierte tu disposición actual en el diseño inicial de los chats nuevos del mismo modo. Conversation, Roleplay y Game tienen cada uno su propio favorito.
+La chincheta junto a **Restablecer vista** convierte tu disposición actual en el diseño inicial de los chats nuevos del mismo modo. Conversation, Roleplay y Game tienen cada uno su propio favorito.
 
 1. Organiza las ventanas y los botones. Guarda las herramientas dentro de Ajustes del chat o sácalas.
 2. Oculta los consejos de diseño si los chats nuevos también deben ocultarlos.
-3. Haz clic en la estrella. Se rellena cuando el diseño actual, los consejos y el modo de Scripts regex limitados coinciden con tu favorito guardado.
+3. Haz clic en la chincheta. Se rellena cuando el diseño actual, los consejos y el modo de Scripts regex limitados coinciden con tu favorito guardado.
 
 El favorito guarda las posiciones, los tamaños, las fijaciones, los bloqueos, las herramientas separadas o acopladas, la elección de los consejos de diseño y el modo de [Scripts regex limitados](../extending/regex-scripts.md#the-per-chat-scoped-regex-scripts-setting) del chat. Un chat en **Use preset default** (Usar el valor predeterminado del preset) no guarda ningún modo, así que los chats nuevos siguen su preset de prompt. Los personajes, el modelo, los ajustes de IA y los mensajes se quedan con el chat.
 
-Para reemplazar el favorito, cambia la disposición y vuelve a hacer clic en la estrella. Para dejar de usarlo, haz clic en la estrella rellena. Esto solo afecta a los chats que crees después.
+Para reemplazar el favorito, cambia la disposición y vuelve a hacer clic en la chincheta. Para dejar de usarlo, haz clic en la chincheta rellena. Esto solo afecta a los chats que crees después.
 
 Una configuración de chat con su propio diseño guardado tiene prioridad sobre el favorito al aplicarla. Una configuración de chat sin diseño guardado deja la disposición favorita en su sitio. Las configuraciones de chat siguen aplicando su propio ajuste de consejos de diseño y su propio modo de Scripts regex limitados. Consulta [Configuraciones de chat](settings-profiles.md#favorite-window-layouts).
 
-Después de actualizar desde una versión anterior, tu antigua disposición de botones de herramientas ya está marcada con estrella en los tres modos, hasta que la reemplaces o la borres. Una instalación nueva tiene las herramientas dentro de Ajustes del chat y ningún favorito.
+Después de actualizar desde una versión anterior, tu antigua disposición de botones de herramientas ya es la favorita de los tres modos, hasta que la reemplaces o la borres. Una instalación nueva tiene las herramientas dentro de Ajustes del chat y ningún favorito.
 
 ## Cambiar el aspecto de las ventanas del chat
 

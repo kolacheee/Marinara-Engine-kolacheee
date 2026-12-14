@@ -12,16 +12,16 @@
 
 | 类型 | 怎么得到 | 行为 |
 | --- | --- | --- |
-| **Boolean Toggle**(布尔开关) | 给变量恰好一个选项。 | 一个开关。开启时插入该选项的值，关闭时什么都不插入。 |
+| **Boolean toggle**(布尔开关) | 给变量恰好一个选项。 | 一个开关。开启时插入该选项的值，关闭时什么都不插入。 |
 | **Multi-Select**(多选) | 打开 **Multi-Select**。 | 用户可以选多个选项。各个值用分隔符连接，默认是 `, `。Romance、Fantasy 和 Action 会变成“Romance, Fantasy, Action”。 |
-| **Random Pick**(随机抽取) | 打开 **Random Pick**。 | 对于单选变量，Marinara 会在每个新聊天中随机预选一个选项，这个选择会一直保持，直到你修改它。开启 **Multi-Select** 时，用户圈定一个选项池，每条回复从中抽取一个选项。 |
+| **Random pick**(随机选择) | 打开 **Random pick**。 | 对于单选变量，Marinara 会在每个新聊天中随机预选一个选项，这个选择会一直保持，直到你修改它。开启 **Multi-Select** 时，用户圈定一个选项池，每条回复从中抽取一个选项。 |
 
 ## 添加预设变量
 
 1. 打开 **资料库 → 预设**，点击一个预设，打开 **预设编辑器**。
 2. 点击编辑器左栏的 **变量**。在经典布局中，切换到 **分区** 选项卡，滚动到底部的 **预设变量** 面板。
 3. 点击 **添加变量**。会出现一张新的变量卡片，点击它展开。
-4. 设置 **Variable Name**(变量名)。这个字段只保留字母、数字和下划线。这就是要写进花括号里的名字。
+4. 设置 **Variable name**(变量名称)。这个字段只保留字母、数字和下划线。这就是要写进花括号里的名字。
 5. 填写 **Question (shown to user)**(向用户展示的提问)。用户挑选时会读到它。
 6. 编辑 **Options**(选项) 列表。每个选项都有 **Label**(标题)，即用户看到的文字，还有 **Value**(值)，即插入提示词的文本。值留空就什么都不插入。
 7. 在 **Presentation**(呈现方式) 下，选择 **Auto**、按钮样式（**Radios** 或 **Checkboxes**）或紧凑样式（**Dropdown** 或 **Listbox**）。打开 **Alphabetical option display**(选项按字母排序显示)，选项就会按标题排序。
@@ -33,19 +33,19 @@
 
 ## 回答变量
 
-把带变量的预设分配给聊天时，**Configure Preset Variables**(配置预设变量) 窗口会打开。它写着：“This preset has configurable variables. Select option(s) for each to customize your experience.”
+把带变量的预设分配给聊天时，**Configure preset variables**(配置预设变量) 窗口会打开。它写着：“This preset has configurable variables. Select option(s) for each to customize your experience.”
 
 每个变量都会显示自己的问题、它的占位符（比如 `{{tone}}`），以及适用时的一个角标（**Boolean toggle**、**Multi-select** 或 **Random pick**）。
 
 1. 为每个变量选一个值。
-2. 点击 **Confirm Choices**(确认选择)。
+2. 点击 **Confirm choices**(确认选择)。
 
 其他按钮：
 
 - **Save as default**(保存为默认) 把你的选择存到预设上，下次会预先填好。
 - **Skip**(跳过) 关闭窗口，不保存。
 
-只要还有单选变量没有取值，**Confirm Choices** 就一直不可用。**Boolean toggle** 和 **Multi-select** 变量不会挡住它，一个都没选也一样。切换到别的预设，会清空你对旧预设做的选择。
+只要还有单选变量没有取值，**Confirm choices** 就一直不可用。**Boolean toggle** 和 **Multi-select** 变量不会挡住它，一个都没选也一样。切换到别的预设，会清空你对旧预设做的选择。
 
 ## 之后再改答案
 
@@ -57,7 +57,7 @@ Marinara 会先解析 `{{user}}` 和 `{{char}}` 这类内置宏。然后，它�
 
 ## 选项里的判定块
 
-选项值和其他提示词文本一样，可以包含判定块 `{{#if decision:"..."}}`。只会询问聊天已选中的选项，它们会计入 **Decision statements per turn**(每回合判定陈述数)。对于 **Random Pick** 变量，池子里的每个选项都会被询问，因为任何一个都可能被抽中。见[询问 Decision 模型](conditional-prompts.md#asking-the-decision-model)。
+选项值和其他提示词文本一样，可以包含判定块 `{{#if decision:"..."}}`。只会询问聊天已选中的选项，它们会计入 **Decision statements per turn**(每回合判定陈述数)。对于 **Random pick** 变量，池子里的每个选项都会被询问，因为任何一个都可能被抽中。见[询问 Decision 模型](conditional-prompts.md#asking-the-decision-model)。
 
 变量值会出现在它的 `{{name}}` 所在的位置。如果判定在预设靠前的位置改变了这个值，可能会损失服务商的大部分提示词缓存复用。把频繁变化的内容放到后面。见[判定块与提示词缓存](presets.md#decision-blocks-and-prompt-caching)。
 
